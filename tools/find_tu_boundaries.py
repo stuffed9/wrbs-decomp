@@ -110,8 +110,9 @@ def is_private(name, sym):
 
 
 def parse_functions(start, end, symbols):
-    """[(name, addr, set of private symbol names)] for functions in [start, end)."""
+    """[(name, addr, set of referenced symbol names)] for functions in [start, end)."""
     funcs = []
+    seen = set()  # stale asm files from before a split repeat functions
     for path in sorted(ASM_DIR.rglob("*.s")):
         current = None
         for line in open(path, encoding="utf-8"):
@@ -120,7 +121,8 @@ def parse_functions(start, end, symbols):
                 current = None
                 name = m[1].strip('"')
                 sym = symbols.get(name)
-                if sym and start <= sym["addr"] < end:
+                if sym and start <= sym["addr"] < end and name not in seen:
+                    seen.add(name)
                     current = (name, sym["addr"], set())
                     funcs.append(current)
                 continue
@@ -131,11 +133,15 @@ def parse_functions(start, end, symbols):
                 continue
             for token in OPERAND_SPLIT_RE.split(m[2]):
                 token = token.split("@")[0].strip('"')
-                sym = symbols.get(token)
-                if sym and is_private(token, sym):
+                if token in symbols and token != current[0]:
                     current[2].add(token)
     funcs.sort(key=lambda f: f[1])
     return funcs
+
+
+def private_refs(funcs, symbols):
+    """Same list, keeping only references to TU-private data."""
+    return [(n, a, {s for s in refs if is_private(s, symbols[s])}) for n, a, refs in funcs]
 
 
 def drop_cross_tu_refs(funcs, symbols):
@@ -188,7 +194,7 @@ def main():
     args = ap.parse_args()
 
     symbols = load_symbols()
-    funcs = parse_functions(args.start, args.end, symbols)
+    funcs = private_refs(parse_functions(args.start, args.end, symbols), symbols)
     dropped = drop_cross_tu_refs(funcs, symbols)
     possible = possible_boundaries(funcs, symbols)
 

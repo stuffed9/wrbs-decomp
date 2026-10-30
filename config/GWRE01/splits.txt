@@ -18,6 +18,183 @@ wrMain.c:
 wave.c:
 	.text       start:0x80008DA8 end:0x80011960
 
+waveBG.c:
+	.text       start:0x80011960 end:0x8001D2E0
+
+waveUnk_8001D2E0.c:
+	.text       start:0x8001D2E0 end:0x80023A2C
+
+wrReplay.c:
+	.text       start:0x80023A2C end:0x8002DC9C
+
+wrEffects.c:
+	.text       start:0x8002DC9C end:0x8003569C
+
+wrGroundTracks.c:
+	.text       start:0x8003569C end:0x80036AA0
+
+soundstack.c:
+	.text       start:0x80036AA0 end:0x8003D848
+
+wrSoundQueue.c:
+	.text       start:0x8003D848 end:0x8003E260
+
+wrMusic.c:
+	.text       start:0x8003E260 end:0x8003F530
+
+wrSpatialSound.c:
+	.text       start:0x8003F530 end:0x800402C4
+
+wrStream.c:
+	.text       start:0x800402C4 end:0x80041244
+
+wrAudioVisualizer.c:
+	.text       start:0x80041244 end:0x800449D8
+
+quickView.c:
+	.text       start:0x800449D8 end:0x80044F94
+
+binView.c:
+	.text       start:0x80044F94 end:0x800487D4
+
+ptclObj.c:
+	.text       start:0x800487D4 end:0x80048B34
+
+wrAnim.c:
+	.text       start:0x80048B34 end:0x8004D6BC
+
+wrJetSkiCpu.c:
+	.text       start:0x8004D6BC end:0x80051344
+
+wrAnimal.c:
+	.text       start:0x80051344 end:0x8005D1C0
+
+wrAnimData.c:
+	.text       start:0x8005D1C0 end:0x8007B15C
+
+wrBuoy.c:
+	.text       start:0x8007B15C end:0x8008018C
+
+wrCamera.c:
+	.text       start:0x8008018C end:0x80081D4C
+
+wrSaveData.c:
+	.text       start:0x80081D4C end:0x80082AB8
+
+wrRaceLogic.c:
+	.text       start:0x80082AB8 end:0x80088BA8
+
+wrCollision.c:
+	.text       start:0x80088BA8 end:0x8008CEA8
+
+wrPad.c:
+	.text       start:0x8008CEA8 end:0x8008D880
+
+wrCourse.c:
+	.text       start:0x8008D880 end:0x80091304
+
+wrBreakable.c:
+	.text       start:0x80091304 end:0x80091C04
+
+wrjetski.c:
+	.text       start:0x80091C04 end:0x80099F88
+
+mathUnk_80099F88.c:
+	.text       start:0x80099F88 end:0x8009AA40
+
+mathUnk_8009AA40.c:
+	.text       start:0x8009AA40 end:0x8009AA94
+
+wrMainMenu.c:
+	.text       start:0x8009AA94 end:0x800B560C
+
+wrPause.c:
+	.text       start:0x800B560C end:0x800B7560
+
+wrParticle.c:
+	.text       start:0x800B7560 end:0x800BAF9C
+
+wrRace.c:
+	.text       start:0x800BAF9C end:0x800BD538
+
+wrRumble.c:
+	.text       start:0x800BD538 end:0x800BDCA0
+
+wrWater.c:
+	.text       start:0x800BDCA0 end:0x800BF384
+
+wrSetCourse.c:
+	.text       start:0x800BF384 end:0x800C2414
+
+wrStatus.c:
+	.text       start:0x800C2414 end:0x800CD394
+
+wrIntroMovie.c:
+	.text       start:0x800CD394 end:0x800CD558
+
+wrCredits.c:
+	.text       start:0x800CD558 end:0x800CEBD0
+
+wrReward.c:
+	.text       start:0x800CEBD0 end:0x800CF998
+
+wrOpening.c:
+	.text       start:0x800CF998 end:0x800D0EA8
+
+wrMemCard.c:
+	.text       start:0x800D0EA8 end:0x800D9D54
+
+wrNameEntry.c:
+	.text       start:0x800D9D54 end:0x800DDE78
+
+wrWeather.c:
+	.text       start:0x800DDE78 end:0x800E227C
+
+wrFreeRoam.c:
+	.text       start:0x800E227C end:0x800E3070
+
+wrTutorial.c:
+	.text       start:0x800E3070 end:0x800E77C4
+
+wrLighthouse.c:
+	.text       start:0x800E77C4 end:0x800E88B8
+
+wrResult.c:
+	.text       start:0x800E88B8 end:0x800EFC9C
+
+image.c:
+	.text       start:0x800EFC9C end:0x800F4BA8
+
+wrGuiDrawText.c:
+	.text       start:0x800F4BA8 end:0x800F9078
+
+wrTransition.c:
+	.text       start:0x800F9078 end:0x800FA154
+
+wrjetskidraw.c:
+	.text       start:0x800FA154 end:0x80103A74
+
+wrjetskishadow.c:
+	.text       start:0x80103A74 end:0x8010439C
+
+MTHPMain.c:
+	.text       start:0x8010439C end:0x8010560C
+
+THPDraw.c:
+	.text       start:0x8010560C end:0x80105E70
+
+wrGhost.c:
+	.text       start:0x80105E70 end:0x80107380
+
+wrLoader.c:
+	.text       start:0x80107380 end:0x801074C8
+
+wrReset.c:
+	.text       start:0x801074C8 end:0x80107708
+
+wrhudmap.c:
+	.text       start:0x80107708 end:0x801080D8
+
 dolphin/base/PPCArch.c:
 	.text       start:0x801080D8 end:0x8010813C
 
