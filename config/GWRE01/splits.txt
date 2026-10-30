@@ -12,6 +12,12 @@ Sections:
 	.sbss       type:bss align:16
 	.sdata2     type:rodata align:16
 
+wrMain.c:
+	.text       start:0x80006720 end:0x80008DA8
+
+wave.c:
+	.text       start:0x80008DA8 end:0x80011960
+
 dolphin/base/PPCArch.c:
 	.text       start:0x801080D8 end:0x8010813C
 

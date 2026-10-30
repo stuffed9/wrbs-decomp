@@ -3,8 +3,10 @@
 
 The Dolphin map format ("addr size vaddr align name<TAB>Global") carries no
 translation-unit info, so it can't be fed to dtk's `map:` config key. Instead,
-this script only renames symbols that dtk auto-named (fn_XXXXXXXX, lbl_XXXXXXXX)
-at the same address, keeping dtk's own section/size/type analysis.
+this script renames symbols at the same address, keeping dtk's own
+section/size/type analysis. Names dtk found itself (SDK/runtime signatures,
+@etb/@eti) are kept; they are the ones with a `scope:` attribute. Re-running it
+after renaming things in Ghidra picks up the new names.
 
 Usage:
     python tools/apply_ghidra_map.py GWRE01.map config/GWRE01/symbols.txt [--write]
@@ -81,19 +83,24 @@ def main():
         old = m["name"]
         if old == new:
             stats["already same"] += 1
-        elif not DTK_AUTO_RE.match(old):
+        elif old.startswith("@") or "scope:" in m["rest"]:
             stats["kept dtk name"] += 1
             conflicts.append(f"{addr:08X}: dtk={old} ghidra={new}")
         else:
             if taken[new]:
                 new = f"{new}_{addr:08x}" if not new.endswith(f"_{addr:08x}") else new
+            if new == old:
+                stats["already same"] += 1
+                out.append(line)
+                continue
             if taken[new]:
                 stats["skipped duplicate"] += 1
                 out.append(line)
                 continue
             taken[old] -= 1
             taken[new] += 1
-            stats["renamed function" if is_function else "renamed data/label"] += 1
+            kind = "renamed" if DTK_AUTO_RE.match(old) else "updated"
+            stats[f"{kind} {'function' if is_function else 'data/label'}"] += 1
             line = f"{new} = {m['section']}:0x{m['addr']};{m['rest']}"
         out.append(line)
 
