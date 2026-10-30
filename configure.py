@@ -190,25 +190,25 @@ config.reconfig_deps = []
 # Can be overridden in libraries or objects
 config.scratch_preset_id = None
 
-# Base flags, common to most GC/Wii games.
-# Generally leave untouched, with overrides added below.
+# Base flags, taken from the Melee decomp (refs/melee/configure.py).
 cflags_base = [
-    "-nodefaults",
-    "-proc gekko",
-    "-align powerpc",
-    "-enum int",
-    "-fp hardware",
+    "-nowraplines",
+    "-cwd source",
     "-Cpp_exceptions off",
-    "-O4,p",
-    "-inline auto",
+    "-proc gekko",
+    "-fp hardware",
+    "-align powerpc",
+    "-nosyspath",
+    "-fp_contract on",
+    "-multibyte",
+    "-enum int",
+    "-nodefaults",
     '-pragma "cats off"',
     '-pragma "warn_notinlined off"',
-    "-maxerrors 1",
-    "-nosyspath",
     "-RTTI off",
-    "-fp_contract on",
     "-str reuse",
-    "-multibyte",  # For Wii compilers, replace with `-enc SJIS`
+    "-O4,p",
+    "-maxerrors 1",
     "-i include",
     f"-i build/{config.version}/include",
     f"-DBUILD_VERSION={version_num}",
@@ -235,39 +235,84 @@ cflags_runtime = [
     *cflags_base,
     "-use_lmw_stmw on",
     "-str reuse,pool,readonly",
-    "-gccinc",
     "-common off",
     "-inline auto",
 ]
 
-# REL flags
-cflags_rel = [
+# Metrowerks libc flags
+cflags_libc = [
     *cflags_base,
+    "-use_lmw_stmw on",
+    "-str pool,readonly",
+    "-common off",
+    "-inline deferred,auto",
+]
+
+# MetroTRK flags
+cflags_trk = [
+    *cflags_base,
+    "-use_lmw_stmw on",
+    "-pool off",
     "-sdata 0",
     "-sdata2 0",
+    "-rostr",
+    "-inline on,noauto",
 ]
 
 config.linker_version = "GC/1.3.2"
 
 
-# Helper function for Dolphin libraries
-def DolphinLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
+# Game code. GC/1.2.5n is GC/1.2.5 with the epilogue fix, as in Melee.
+def GameLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     return {
         "lib": lib_name,
         "mw_version": "GC/1.2.5n",
-        "cflags": cflags_base,
+        "cflags": [*cflags_base, "-inline auto"],
+        "progress_category": "game",
+        "objects": objects,
+    }
+
+
+# Helper function for Dolphin SDK libraries
+def DolphinLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
+    return {
+        "lib": lib_name,
+        "mw_version": "GC/1.2.5",
+        "cflags": [*cflags_base, "-fp_contract off", "-inline auto"],
         "progress_category": "sdk",
         "objects": objects,
     }
 
 
-# Helper function for REL script objects
-def Rel(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
+# Metrowerks runtime (Runtime.PPCEABI.H)
+def RuntimeLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     return {
         "lib": lib_name,
-        "mw_version": "GC/1.3.2",
-        "cflags": cflags_rel,
-        "progress_category": "game",
+        "mw_version": "GC/1.2.5",
+        "cflags": cflags_runtime,
+        "progress_category": "sdk",
+        "objects": objects,
+    }
+
+
+# Metrowerks libc (MSL_C)
+def Libc(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
+    return {
+        "lib": lib_name,
+        "mw_version": "GC/1.2.5",
+        "cflags": cflags_libc,
+        "progress_category": "sdk",
+        "objects": objects,
+    }
+
+
+# MetroTRK debugger stub
+def TRKLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
+    return {
+        "lib": lib_name,
+        "mw_version": "GC/1.1p1",
+        "cflags": cflags_trk,
+        "progress_category": "sdk",
         "objects": objects,
     }
 
@@ -285,16 +330,13 @@ def MatchingFor(*versions):
 config.warn_missing_config = True
 config.warn_missing_source = False
 config.libs = [
-    {
-        "lib": "Runtime.PPCEABI.H",
-        "mw_version": config.linker_version,
-        "cflags": cflags_runtime,
-        "progress_category": "sdk",  # str | List[str]
-        "objects": [
+    RuntimeLib(
+        "Runtime.PPCEABI.H",
+        [
             Object(NonMatching, "Runtime.PPCEABI.H/global_destructor_chain.c"),
             Object(NonMatching, "Runtime.PPCEABI.H/__init_cpp_exceptions.cpp"),
         ],
-    },
+    ),
 ]
 
 
