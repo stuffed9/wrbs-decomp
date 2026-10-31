@@ -5,7 +5,8 @@
 #   e.g.   permuter_setup.py wrSoundQueue QueueVoiceSfx
 #
 # Unlike the permuter's import.py, this works on Windows and keeps static functions
-# in base.c, so inlined helpers still get inlined.
+# in base.c (marked inline, or the permuter drops their bodies), so inlined helpers
+# still get inlined.
 
 import os
 import re
@@ -60,8 +61,13 @@ def strip_other_functions(source, keep):
                 if depth == 0:
                     break
         header = source[m.start():m.end() - 1].rstrip()
-        if m.group(1) == keep or header.lstrip().startswith("static"):
+        if m.group(1) == keep:
             out += source[pos:end + 1]
+        elif header.lstrip().startswith("static"):
+            # The permuter drops the bodies of other functions unless they're inline
+            if "inline" not in header:
+                header = header.replace("static", "static inline", 1)
+            out += source[pos:m.start()] + header + source[m.end() - 1:end + 1]
         else:
             out += source[pos:m.start()] + header + ";"
         pos = end + 1
