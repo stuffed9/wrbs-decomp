@@ -128,6 +128,11 @@ wrRace.c:
 
 wrRumble.c:
 	.text       start:0x800BD538 end:0x800BDCA0
+	.rodata     start:0x80173498 end:0x801734E0
+	.bss        start:0x80632BA0 end:0x80632BF0
+	.sdata      start:0x80690AB8 end:0x80690AC0
+	.sbss       start:0x80691880 end:0x80691888
+	.sdata2     start:0x80693B70 end:0x80693BA0
 
 wrWater.c:
 	.text       start:0x800BDCA0 end:0x800BF384

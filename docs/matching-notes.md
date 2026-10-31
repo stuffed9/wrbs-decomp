@@ -46,6 +46,15 @@ our own work. "Seen here" means we hit it in WRBS.
   loop copies the parameter and theirs doesn't (or the other way round). The permuter scores the two
   as equal, so it can't help with this.
 - Loops only unroll when the counter is exactly `int` (not `s32`).
+  (Not always: `StopAllRumble`'s 4-store loop unrolled with an `s32` counter too.) An unrolled loop can
+  still grow the stack frame: 4 stores in a row with a frame 0x10 too big were a `for` loop.
+- **`fp_contract` is off for game code**: no game TU has `fmadds`/`fmsubs`. With it on, `a + b * b`
+  came out as `fmadds` (UpdateRumbleFromImpacts).
+- **`int` vs `s32` (`long`) for float conversions**: `v = (s32)f;` stores the `fctiwz` result to the
+  stack twice when `v` is a `long`, once when it's an `int`. Two `stfd`s of one `fctiwz` mean a `long`
+  variable (UpdateRumbleFromImpacts uses both).
+- **Float locals change the frame**: a float expression split into locals (`ax = 3*x; ...`) can add
+  stack slots; that, not padding, fixed UpdateRumbleFromImpacts' frame.
 - `-common on` puts uninitialized globals at the end of `.bss` (see common_bss.md). Not checked yet for
   WRBS.
 
