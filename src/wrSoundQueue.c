@@ -228,12 +228,13 @@ void QueueVoiceSfx(u32 fxId, u16 sndFlag0Value, u16 priority, u16 delay, u16 tim
 }
 
 
-// Non-matching: register allocation (volume and the idleCountdownMaybe pointer are swapped)
+// Non-matching: entry->flags is loaded into r3 instead of r4
 void UpdateSoundQueue(void) {
     VoiceQueueEntry* entry;
     VoiceQueueEntry* next;
     BOOL idle = FALSE;
     s32 volume;
+    s32 volumeScale;
 
     if (TransitionStateMaybe != -1) {
         return;
@@ -266,7 +267,8 @@ void UpdateSoundQueue(void) {
                     volume = 0x7F;
                 }
                 if (entry->flags & 0x8000) {
-                    entry->voiceId = PlaySfx(entry->fxId, volume * ((entry->flags >> 8) & 0x7F) / 0x7F, 0x40);
+                    volumeScale = (entry->flags >> 8) & 0x7F;
+                    entry->voiceId = PlaySfx(entry->fxId, volume * volumeScale / 0x7F, 0x40);
                 } else {
                     entry->voiceId = PlaySfx(entry->fxId, volume, 0x40);
                 }

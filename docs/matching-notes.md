@@ -56,8 +56,23 @@ When only register numbers differ:
 7. If none of that works, use the permuter (below).
 
 Registers are handed out roughly in order: params get the highest saved regs (r31 down), in order,
-then locals. A local that lands right after the params is often the param itself (QueueVoiceSfx:
-`fx` sits where `fxId` should be).
+then locals. A local that lands right after the params is often the param itself.
+
+Seen here (QueueVoiceSfx, all three needed to match):
+- **Reused parameter**: a param moved to a saved register at entry (`addi r24, r3, 0`) and later
+  truncated in place (`clrlwi r24, r24, 16`) is one variable: `fxId &= 0xFFFF;`, not
+  `u16 fx = fxId;`. (`fxId = (u16)fxId;` was worse.)
+- **No local pointer to a global**: a saved register holding `&Global` from the prologue is usually
+  the compiler caching the address, not a `Foo* p = &Global;` in the source. Write `Global.field`.
+- **Operand registers of `a * b` swapped**: compute one operand into a temp on its own line, with the
+  temp declared at the top of the function (declaring it in the inner block did not work).
+
+## Permuter results
+
+Most of what the permuter finds is noise that matches by accident. We want what the developers
+wrote, so take the idea, not the text. Ignore candidates that rely on:
+comma expressions `(0, x)`, `x += 0`, wrapper `inline_fn`s, `(&Global)->field`, or pointless casts.
+Look at several score-0 outputs and pick the most natural one, or rewrite the idea by hand.
 
 ## Tools
 
