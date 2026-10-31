@@ -38,6 +38,7 @@ soundstack.c:
 
 wrSoundQueue.c:
 	.text       start:0x8003D848 end:0x8003E260
+	.bss        start:0x805A3470 end:0x805A3630
 
 wrMusic.c:
 	.text       start:0x8003E260 end:0x8003F530
