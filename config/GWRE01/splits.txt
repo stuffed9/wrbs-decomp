@@ -98,6 +98,8 @@ wrCollision.c:
 
 wrPad.c:
 	.text       start:0x8008CEA8 end:0x8008D880
+	.bss        start:0x8061C218 end:0x8061C270
+	.sbss       start:0x80691680 end:0x80691690
 
 wrCourse.c:
 	.text       start:0x8008D880 end:0x80091304

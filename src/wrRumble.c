@@ -66,7 +66,7 @@ typedef struct RaceContext {
 #define ANIM_GET_UP_FAST 1
 #define ANIM_GET_UP_STRUGGLE 0x18
 
-extern s32 lbl_8061C238[4]; // pad channel of each player
+extern s32 PlayerPadChan[4]; // pad channel of each player
 extern JetSki JetSkis[];
 extern RaceContext RaceContexts[];
 extern f32 HullBuoyancyForceTotal[];
@@ -148,7 +148,7 @@ void StopAllRumble(void) {
 }
 
 void AddRumble(s32 player, s32 intensity, s32 decay) {
-    RumbleChannel* ch = &RumbleChannels[lbl_8061C238[player]];
+    RumbleChannel* ch = &RumbleChannels[PlayerPadChan[player]];
 
     if (RumbleEnabledMaybe && intensity > ch->intensity) {
         ch->intensity = intensity;
@@ -157,7 +157,7 @@ void AddRumble(s32 player, s32 intensity, s32 decay) {
 }
 
 void StartTurboRumble(s32 player) {
-    RumbleChannel* ch = &RumbleChannels[lbl_8061C238[player]];
+    RumbleChannel* ch = &RumbleChannels[PlayerPadChan[player]];
 
     if (!RumbleEnabledMaybe) {
         return;
@@ -217,7 +217,7 @@ void UpdateRumbleFromImpacts(s32 player, JetSki* jetSki) {
                 duration = 15;
             }
             if ((f32)intensity > 0.0f) {
-                RumbleChannels[lbl_8061C238[player]].accum = 255;
+                RumbleChannels[PlayerPadChan[player]].accum = 255;
             }
         } else {
             intensity = 0;

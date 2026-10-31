@@ -75,5 +75,9 @@
   `DrawMiniMap`'s arrow position math (f1/f3/f5/f6 temporaries). Its frame needs two float locals
   (`centerX`/`centerZ` are a guess). About 35 minutes of permuter got 5700 to 3590, with noise only
   (temps, `inline_fn`s, comma expressions). `lbl_80691E40` (map y offset, set by wrStatus) not renamed.
+- **wrPad.c**: `ResetControllerAssignments` and `CopyPadsToPlayerInputs` match, and the `.bss`/`.sbss` layout matches.
+  `PollPadsAndMapControllers` only differs in the volatile registers of its auto-assignment loop (see the TODO there).
+  `PadStatus` and the `Button*Bitfield` arrays are at the start of `.bss`, outside wrPad's range: maybe common `.bss`, owner unknown.
+  `PlayerPadIdxMaybe[n]` is always set to `n`, so its purpose is unclear.
 - MusyX functions are named `SndWriteFlag`, `SndFXKeyOff`... in our symbols, but the real API is
   `sndWriteFlag`... (refs/MusyX/MusyXSDK_1.5/include/musyx.h). Library names should be kept exactly.

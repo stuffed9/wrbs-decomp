@@ -82,6 +82,8 @@ Use it to explain a codegen difference, then find a source spelling that a perso
   Making it `static` made MWCC address it from `...bss.0`, like the original.
   A function that touches only one object may still use that object's own symbol (`LoaderIsQueueEmpty`).
 - **`.bss`/`.sbss` order**: globals come out in *reverse* declaration order, statics in declaration order (wrLoader, quickView).
+  Not always: wrPad's four global `.bss` arrays came out in declaration order, while its `.sbss` globals came out reversed.
+  TODO: find the rule (arrays vs scalars? referenced from other TUs?); check our objects with `powerpc-eabi-nm -n`.
   `.data` keeps declaration order.
 - **Stripped functions leave their strings.**
   The linker strips unused functions, but their string literals stay in `.data`, in source order (quickView: `QvInit`'s messages).
@@ -233,6 +235,10 @@ More seen here:
 - **`a + i` as a counter**: a value stored with `extsh` and incremented each iteration (`addi r4, r4, 1`) can be `base + i` that MWCC turned into its own induction variable, not a `base++` in the source.
 - **Stores out of source order**: two assignments in a row can come out in the other order.
   When the registers of `x = Global; y = -1;` look swapped, try swapping the statements (IntroMovieUpdate: `NextGameState = lbl_80690FF0; TransitionStateMaybe = -1;` gives `sth` before `stw`).
+- **One counter for every loop**: a long function may reuse a single loop variable for all its loops.
+  In PollPadsAndMapControllers, a separate `int i` and `u32 n` gave other callee-saved registers in the later loops; one `u32 i` for all of them fixed it (228 to 34 wrong lines).
+  Try it when the counters' registers are off in later loops.
+- **`a[i] = c++;` vs `a[i] = c; ... c++;`**: an `mr r0, rC` before the store means the increment is a separate statement (PollPadsAndMapControllers).
 
 ## Loops
 
