@@ -145,7 +145,15 @@ QvLoadTexture the match needed a 64-bit mask on `wrapT`: noise, but it pointed a
 the call, and the real answer was ternaries in the call.
 
 How long to run: the best scores came at 14 s and 160 s in two runs (4 and 8 minutes), and nothing
-new came after about 5 minutes. Run 3-5 minutes; if nothing useful by then, rethink the source.
+new came after about 5 minutes. Run 3-5 minutes; if nothing useful by then, rethink the source. Confirmed again later: 35-minute runs
+on StartTurboRumble and DrawMiniMap gave only noise. Two runs at once with `-j12` each work fine.
+Noise can still hint at the shape: when the best candidates move locals into a stack array, the
+original probably keeps those locals on the stack (a struct, an array, or an inline's locals).
+
+**Trying variants by hand**: for a handful of candidates (declaration orders, a pointer local vs
+indexing), a small script that rewrites the function, runs ninja and counts `func_diff.py` lines is
+faster than the permuter and keeps the source natural. Filter out lines that only differ by pooled
+names (`...bss.0`, `...data.0`, `"@92"`) or they swamp the count.
 
 ## Headers
 
@@ -193,6 +201,11 @@ Game copies of SDK code exist: quickView's `UnpackTexPalette` is texPalette.c's 
 6. If the TU emits a second copy of a constant like `0.0f`, `1.0f` or `0x4330000080000000` (int to
   float), it is probably two TUs.
 7. Change `NonMatching` to `Matching` in configure.py, run ninja; `ninja diff` explains link failures.
-8. If the DOL comes out short, the linker stripped functions nothing relocates to. Compare symbol
+8. Big data tables (wrBreakable: 13 KB of point arrays and definitions with pointers) are best
+  generated from the DOL with a script: read the DOL section table, dump each object in order, and
+  turn pointers into the names of the objects they point to. Check the result by comparing
+  `objcopy -O binary -j .data` of our .o against the DOL bytes; only the pointer fields (unrelocated
+  in the .o) and the trailing padding should differ.
+9. If the DOL comes out short, the linker stripped functions nothing relocates to. Compare symbol
   addresses with `build/binutils/powerpc-eabi-nm.exe build/GWRE01/main.elf`, and add the stripped
   ones to `force_active` in config.yml (wrIntroMovie: called only through `main`'s state table).
