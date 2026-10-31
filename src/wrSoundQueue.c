@@ -154,11 +154,11 @@ static VoiceQueueEntry* SoundQueueNewEntry(VoiceQueue* queue, u16 fxId, u16 sndF
     return NULL;
 }
 
-// Non-matching: register allocation (fxId should share fxId's register, r24)
 void QueueVoiceSfx(u32 fxId, u16 sndFlag0Value, u16 priority, u16 delay, u16 timeout, u32 flags) {
     VoiceQueueEntry* entry;
     VoiceQueueEntry* newEntry;
     u16 fl;
+    s32 volumeScale;
     BOOL replacePlaying;
     BOOL replace;
 
@@ -178,7 +178,8 @@ void QueueVoiceSfx(u32 fxId, u16 sndFlag0Value, u16 priority, u16 delay, u16 tim
     fxId &= 0xFFFF;
     if (flags & 8) {
         if (fl & 0x8000) {
-            PlaySfx(fxId, -VoiceVolSetting * ((fl >> 8) & 0x7F) / 0x7F, 0x40);
+            volumeScale = (fl >> 8) & 0x7F;
+            PlaySfx(fxId, -VoiceVolSetting * volumeScale / 0x7F, 0x40);
         } else {
             PlaySfx(fxId, -VoiceVolSetting, 0x40);
         }
