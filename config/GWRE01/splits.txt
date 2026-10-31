@@ -63,6 +63,11 @@ binView.c:
 
 ptclObj.c:
 	.text       start:0x800487D4 end:0x80048B34
+	.data       start:0x8025FCA8 end:0x8025FD08
+	.bss        start:0x805A4540 end:0x805A4640
+	.sdata      start:0x80690760 end:0x80690768
+	.sbss       start:0x80691340 end:0x80691348
+	.sdata2     start:0x80692BE0 end:0x80692BF0
 
 wrAnim.c:
 	.text       start:0x80048B34 end:0x8004D6BC

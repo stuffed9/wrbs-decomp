@@ -9,7 +9,7 @@
   (0x80039488), has 13 crossings and 13 inversions. Revisit once some of it is decompiled.
 - **`SetFogTypeOnly` (0x80044F6C)** is at the end of `quickView.c`, but could be the first function of
   `binView.c`. Neither the data nor the callers decide it.
-- Only `.text` is split for game files (except wrSoundQueue.c and quickView.c, which have their data too). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
+- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c and ptclObj.c, which have their data too). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
   still needed before a game file can match.
 - Several file names are guesses (any name without a file name string in the DOL). Only the names
   in `tools/find_tu_boundaries.py`'s `ANCHORS` are proven.
@@ -41,5 +41,7 @@
   - `VtxAttrTables` groups two 8-byte tables into a struct only because they're in `.data`, not
     `.sdata`. The real grouping is unknown.
   - Before linking: check that the linker strips the `StrippedQvInit*` dummies.
+- **ptclObj.c** is linked (`Matching`). `DrawPtclObj` has an unused 4-byte local declared first,
+  needed for the stack frame size; its type is a guess.
 - MusyX functions are named `SndWriteFlag`, `SndFXKeyOff`... in our symbols, but the real API is
   `sndWriteFlag`... (refs/MusyX/MusyXSDK_1.5/include/musyx.h). Library names should be kept exactly.

@@ -26,6 +26,10 @@ our own work. "Seen here" means we hit it in WRBS.
 - **The stack frame shows unused locals.** Unused locals (structs and scalars alike) get a stack slot,
   used scalars don't. If the frame is bigger than ours and the code is the same, add the unused
   locals (QvInitDynamicNODVDLOAD: a `DVDFileInfo` and a 4-byte local, left over from copy-paste).
+  Where you declare it matters: the first local declared gets the highest stack address. In
+  DrawPtclObj, a 4-byte local declared first matched; declared last, it changed the register allocation.
+- **Assigning in the condition**: `cmpwi r3; stw r3, global` (compare before store, no reload) comes
+  from `if ((global = f()) > N)`. Writing `global = f(); if (global > N)` reloads the global (PtclObjInit).
 - **`addi rX, rY, 0` vs `mr rX, rY`**: MWCC uses `addi` to move a parameter into its saved register at
   entry and `mr` for an assignment. So `mr r30, r4` where the original has `addi r30, r4, 0` means our
   loop copies the parameter and theirs doesn't (or the other way round). The permuter scores the two
