@@ -9,7 +9,7 @@
   (0x80039488), has 13 crossings and 13 inversions. Revisit once some of it is decompiled.
 - **`SetFogTypeOnly` (0x80044F6C)** is at the end of `quickView.c`, but could be the first function of
   `binView.c`. Neither the data nor the callers decide it.
-- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c and wrhudmap.c, which have their data too). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
+- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c and wrIntroMovie.c, which have their data too). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
   still needed before a game file can match.
 - Several file names are guesses (any name without a file name string in the DOL). Only the names
   in `tools/find_tu_boundaries.py`'s `ANCHORS` are proven.
@@ -20,8 +20,10 @@
   `@ha` halves of function addresses to the stack (`lis r0, 0x800d` / `stw r0, 0x100(r1)`) and adding
   the `@l` half after reloading them (`lwz r4, 0x104(r1)` / `subi r29, r4, 0x4224`). dtk can't follow
   values through the stack, so those state functions (intro movie, opening, menus...) get no relocation.
-  For now `config.yml` has `force_active: [IntroMovieInit, OpeningStateInit]` so the linker doesn't
-  strip their TUs. Proper fix: `add_relocations` in `config.yml` for each pair, or decompile `main`.
+  For now `config.yml` lists every function `main` reaches this way in `force_active` (found by
+  following the stack spills by hand), so the linker doesn't strip them. `main` also reaches some
+  `.data` near 0x80250100 this way (base `CourseCharaVideoMaskTexPalette + 0xE0000`), which will need
+  the same once that data is split. Proper fix: `add_relocations` in `config.yml` for each pair, or decompile `main`.
 
 ## Compiler
 
@@ -50,6 +52,8 @@
 - **wrReset.c** is linked (`Matching`). `SmthDvdCheckDiskFailed` is set by `QuitRaceToMenu` when it goes
   back to the menu (cleared every frame by `main`, polled by wrMemCard), so it may be a "quit requested"
   flag; not renamed yet.
+- **wrIntroMovie.c** is linked (`Matching`). `lbl_80691A08` is cleared by `IntroMovieInit` and never
+  read.
 - **Stack padding added for the frame size.** Unknown padding is `PAD_STACK(n)`, or `u8 _[n];` where
   its position matters (include/placeholder.h; grep `PAD_STACK\|u8 _\[`): `DrawPtclObj`,
   `CheckResetRequest`, `QuitRaceToMenu`. Plausible leftover locals are named and commented

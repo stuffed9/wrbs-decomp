@@ -167,6 +167,10 @@ Game copies of SDK code exist: quickView's `UnpackTexPalette` is texPalette.c's 
   Its `PERM_*` macros (`PERM_GENERAL`, `PERM_LINESWAP`...) in base.c limit what it tries.
   Needs `build/binutils` (`ninja build/binutils`), MSYS2 `cpp` on PATH and the `toml` package in venv.
 
+- **Stores out of source order**: two assignments in a row can come out in the other order. When the
+  registers of `x = Global; y = -1;` look swapped, try swapping the statements (IntroMovieUpdate:
+  `NextGameState = lbl_80690FF0; TransitionStateMaybe = -1;` gives `sth` before `stw`).
+
 ## Linking a TU (melee wiki, Guide-to-Linking-TUs)
 
 1. All functions at 100%. If they are and `.text` still isn't, the function order is wrong.
@@ -179,3 +183,6 @@ Game copies of SDK code exist: quickView's `UnpackTexPalette` is texPalette.c's 
 6. If the TU emits a second copy of a constant like `0.0f`, `1.0f` or `0x4330000080000000` (int to
   float), it is probably two TUs.
 7. Change `NonMatching` to `Matching` in configure.py, run ninja; `ninja diff` explains link failures.
+8. If the DOL comes out short, the linker stripped functions nothing relocates to. Compare symbol
+  addresses with `build/binutils/powerpc-eabi-nm.exe build/GWRE01/main.elf`, and add the stripped
+  ones to `force_active` in config.yml (wrIntroMovie: called only through `main`'s state table).

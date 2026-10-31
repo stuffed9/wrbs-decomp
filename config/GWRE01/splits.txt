@@ -145,6 +145,9 @@ wrStatus.c:
 
 wrIntroMovie.c:
 	.text       start:0x800CD394 end:0x800CD558
+	.data       start:0x802E3F60 end:0x802E3F78
+	.sbss       start:0x80691A08 end:0x80691A18
+	.sdata2     start:0x80693DF8 end:0x80693E00
 
 wrCredits.c:
 	.text       start:0x800CD558 end:0x800CEBD0
