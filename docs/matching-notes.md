@@ -17,12 +17,18 @@ our own work. "Seen here" means we hit it in WRBS.
   Seen here: our `VoiceSfxQueue` uses show up as `...bss.0`; objdiff resolves them fine.
   Seen here: quickView's functions address its whole `.data` (tables, then strings) from `TexCoordIds`,
   so our `.data` must match byte for byte before their offsets do.
+- **Pooling needs `static` objects** (seen in wrLoader). With a global queue struct, `LoaderAddFile`
+  addressed it directly. Making it `static` made MWCC address it from `...bss.0`, like the original.
+  A function that touches only one object may still use that object's own symbol (`LoaderIsQueueEmpty`).
+- **`.bss`/`.sbss` order**: globals come out in *reverse* declaration order, statics in declaration
+  order (wrLoader, quickView). `.data` keeps declaration order.
 - **Small arrays go to `.sdata` too.** An 8-byte table found in `.data` was part of a bigger object
   (quickView `VtxAttrTables`).
 - **Stripped functions leave their strings.** The linker strips unused functions, but their string
   literals stay in `.data`, in source order (quickView: `QvInit`'s messages). To rebuild the data, put
   them in a static dummy function where the stripped one was (tww's `DEAD_STRING`):
-  `static void StrippedQvInit(void) { OSReport("QvInit: error, ..."); }`. MWCC still emits it.
+  `static void StrippedQvInit(void) { OSReport("QvInit: error, ..."); }`. MWCC still emits it, and
+  the linker strips it again (wrLoader links with three of them).
 - **The stack frame shows unused locals.** Unused locals (structs and scalars alike) get a stack slot,
   used scalars don't. If the frame is bigger than ours and the code is the same, add the unused
   locals (QvInitDynamicNODVDLOAD: a `DVDFileInfo` and a 4-byte local, left over from copy-paste).
@@ -143,7 +149,9 @@ Game copies of SDK code exist: quickView's `UnpackTexPalette` is texPalette.c's 
 2. Remove unused declarations or includes that emit data.
 3. Split the TU's data sections in splits.txt and map our symbols to the originals in objdiff.
 4. Put data in the right section (`const`, size), in the right order (declaration order for
-  `.data`/`.bss`, first use order for `.sdata2` constants).
-5. If the TU emits a second copy of a constant like `0.0f`, `1.0f` or `0x4330000080000000` (int to
+  `.data` and static `.bss`, reverse for global `.bss`/`.sbss`, first use order for `.sdata2` constants).
+5. If `.data` comes out short by the padding before the next file, the next file's first object is
+  aligned: add `align:32` (or whatever fits) to it in symbols.txt (wrLoader: `lbl_8033F5E0`).
+6. If the TU emits a second copy of a constant like `0.0f`, `1.0f` or `0x4330000080000000` (int to
   float), it is probably two TUs.
-6. Change `NonMatching` to `Matching` in configure.py, run ninja; `ninja diff` explains link failures.
+7. Change `NonMatching` to `Matching` in configure.py, run ninja; `ninja diff` explains link failures.

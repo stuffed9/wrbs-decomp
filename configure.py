@@ -348,6 +348,7 @@ config.libs = [
             Object(NonMatching, "wrAnimal.c"),
             Object(NonMatching, "quickView.c"),
             Object(Matching, "ptclObj.c"),
+            Object(Matching, "wrLoader.c"),
         ],
     ),
 ]
