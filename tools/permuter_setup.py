@@ -8,6 +8,7 @@
 # in base.c (marked inline, or the permuter drops their bodies), so inlined helpers
 # still get inlined.
 
+import json
 import os
 import re
 import shlex
@@ -103,6 +104,12 @@ def main():
         f.write("#!/bin/bash\n")
         f.write(f'cd {shlex.quote(root)}\n')
         f.write(f'build/compilers/{mw_version}/mwcceppc.exe {cflags} -c "$1" -o "$3"\n')
+    # Same command for our patched permuter (../tools/decomp-permuter/src/compiler.py), which
+    # runs it directly: starting bash costs ~20 ms per candidate on Windows
+    with open(os.path.join(out_dir, "compile.json"), "w") as f:
+        argv = [exe(f"build/compilers/{mw_version}/mwcceppc.exe"), *shlex.split(cflags),
+                "-c", "{c}", "-o", "{o}"]
+        json.dump({"cwd": os.getcwd(), "argv": argv}, f, indent=2)
 
     with open(os.path.join(out_dir, "settings.toml"), "w") as f:
         f.write(f'func_name = "{fn}"\ncompiler_type = "mwcc"\n')

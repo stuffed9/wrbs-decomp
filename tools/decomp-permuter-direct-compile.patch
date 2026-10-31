@@ -1,0 +1,51 @@
+diff --git a/src/compiler.py b/src/compiler.py
+index d9161dd..b423417 100644
+--- a/src/compiler.py
++++ b/src/compiler.py
+@@ -1,4 +1,6 @@
+ from typing import Optional
++import json
++import os
+ import tempfile
+ import subprocess
+ import shutil
+@@ -14,6 +16,15 @@ class Compiler:
+         self.show_errors = show_errors
+         self.debug_mode = debug_mode
+ 
++        # Local patch (wrbs-decomp): if compile.json sits next to compile.sh, run the
++        # compiler directly instead of through bash, which is slow to start on Windows.
++        # Format: {"cwd": "...", "argv": ["compiler", ..., "{c}", "-o", "{o}"]}
++        self._direct: Optional[dict] = None
++        json_path = os.path.join(os.path.dirname(compile_cmd), "compile.json")
++        if os.path.exists(json_path):
++            with open(json_path) as f:
++                self._direct = json.load(f)
++
+         bash = shutil.which("bash")
+         if bash is None:
+             raise Exception(
+@@ -48,11 +59,18 @@ class Compiler:
+ 
+         try:
+             stderr = 2 if show_errors else subprocess.DEVNULL
+-            subprocess.check_call(
+-                [self._bash, self.compile_cmd, c_name, "-o", o_name],
+-                stdout=stderr,
+-                stderr=stderr,
+-            )
++            if self._direct is not None:
++                argv = [a.replace("{c}", c_name).replace("{o}", o_name)
++                        for a in self._direct["argv"]]
++                subprocess.check_call(
++                    argv, cwd=self._direct.get("cwd"), stdout=stderr, stderr=stderr
++                )
++            else:
++                subprocess.check_call(
++                    [self._bash, self.compile_cmd, c_name, "-o", o_name],
++                    stdout=stderr,
++                    stderr=stderr,
++                )
+         except subprocess.CalledProcessError:
+             if not show_errors:
+                 try_remove(c_name)

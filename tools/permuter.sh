@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs decomp-permuter on a directory made by tools/permuter_setup.py.
 # Run from wrbs-decomp.
-#   usage: tools/permuter.sh <function> [permuter args, e.g. -j8 --debug]
+#   usage: tools/permuter.sh <function> [permuter args, e.g. -j24 --debug]
 fn=$1; shift
 export PATH="$PWD/build/binutils:$PATH"
 # The permuter writes thousands of temp files per minute. Keeping them in one folder lets that folder

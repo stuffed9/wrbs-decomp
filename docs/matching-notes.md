@@ -90,8 +90,14 @@ Look at several score-0 outputs and pick the most natural one, or rewrite the id
   1. `../venv/Scripts/python.exe tools/permuter_setup.py <unit> <function>` makes
      `build/permuter/<function>/` from the current `src/<unit>.c` (rebuild first). Static functions
      are kept, so inlines still inline.
-  2. `tools/permuter.sh <function> -j12 --best-only` runs it (`--debug` compiles once and shows the
+  2. `tools/permuter.sh <function> -j24 --best-only` runs it (`--debug` compiles once and shows the
      score). Better candidates land in `build/permuter/<function>/output-<score>-<n>/`.
+     `-j24` is the sweet spot on this 12-core/24-thread machine (about 380 iterations/s).
+  Speed: our permuter clone is patched (`tools/decomp-permuter-direct-compile.patch`, apply with
+  `git apply` in `../tools/decomp-permuter` after a fresh clone) to run the compiler from
+  `compile.json` instead of through bash. That made it 2.6x faster, since starting Git Bash on
+  Windows is slow, and much slower with many processes at once. Temp files go to
+  `build/permuter/tmp`, which is excluded from Windows Defender.
   Its `PERM_*` macros (`PERM_GENERAL`, `PERM_LINESWAP`...) in base.c limit what it tries.
   Needs `build/binutils` (`ninja build/binutils`), MSYS2 `cpp` on PATH and the `toml` package in venv.
 
