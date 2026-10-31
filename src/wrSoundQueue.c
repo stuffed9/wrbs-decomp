@@ -1,3 +1,4 @@
+#include <string.h>
 #include "types.h"
 
 // Announcer voice queue: priority-sorted doubly-linked list over a pool of entries.
@@ -44,7 +45,6 @@ extern JetSki JetSkis[];
 extern u8 lbl_806912F0;
 extern const CharacterVoices lbl_8016DC28[];
 
-void* memset(void* dst, int c, u32 n);
 u32 PlaySfx(u16 fxId, s16 volume, u8 pan);
 BOOL SndFXKeyOff(u32 vid);
 u32 SndFXCheck(u32 vid);

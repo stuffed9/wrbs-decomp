@@ -210,6 +210,7 @@ cflags_base = [
     "-O4,p",
     "-maxerrors 1",
     "-i include",
+    "-i include/libc",
     f"-i build/{config.version}/include",
     f"-DBUILD_VERSION={version_num}",
     f"-DVERSION_{config.version}",
@@ -345,6 +346,7 @@ config.libs = [
             Object(NonMatching, "wrMain.c"),
             Object(NonMatching, "wrSoundQueue.c"),
             Object(NonMatching, "wrAnimal.c"),
+            Object(NonMatching, "quickView.c"),
         ],
     ),
 ]

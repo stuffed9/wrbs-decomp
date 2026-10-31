@@ -39,6 +39,7 @@ def preprocess(c_file):
     # m2c and the permuter can't parse the #line directives it leaves.
     out = subprocess.run(
         [exe("build/compilers/GC/1.2.5/mwcceppc.exe"), "-E", "-nosyspath", "-i", "include",
+         "-i", "include/libc",
          "-i", f"{BUILD}/include", "-lang=c", c_file],
         check=True, capture_output=True, text=True).stdout
     return "\n".join(l for l in out.splitlines() if not l.startswith("#")) + "\n"

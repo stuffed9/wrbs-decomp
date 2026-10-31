@@ -15,6 +15,21 @@ our own work. "Seen here" means we hit it in WRBS.
   run of globals reached from one base register is not necessarily a struct. A direct reference to a
   symbol anywhere means it really existed as its own object. `.sbss` never pools.
   Seen here: our `VoiceSfxQueue` uses show up as `...bss.0`; objdiff resolves them fine.
+  Seen here: quickView's functions address its whole `.data` (tables, then strings) from `TexCoordIds`,
+  so our `.data` must match byte for byte before their offsets do.
+- **Small arrays go to `.sdata` too.** An 8-byte table found in `.data` was part of a bigger object
+  (quickView `VtxAttrTables`).
+- **Stripped functions leave their strings.** The linker strips unused functions, but their string
+  literals stay in `.data`, in source order (quickView: `QvInit`'s messages). To rebuild the data, put
+  them in a static dummy function where the stripped one was (tww's `DEAD_STRING`):
+  `static void StrippedQvInit(void) { OSReport("QvInit: error, ..."); }`. MWCC still emits it.
+- **The stack frame shows unused locals.** Unused locals (structs and scalars alike) get a stack slot,
+  used scalars don't. If the frame is bigger than ours and the code is the same, add the unused
+  locals (QvInitDynamicNODVDLOAD: a `DVDFileInfo` and a 4-byte local, left over from copy-paste).
+- **`addi rX, rY, 0` vs `mr rX, rY`**: MWCC uses `addi` to move a parameter into its saved register at
+  entry and `mr` for an assignment. So `mr r30, r4` where the original has `addi r30, r4, 0` means our
+  loop copies the parameter and theirs doesn't (or the other way round). The permuter scores the two
+  as equal, so it can't help with this.
 - Loops only unroll when the counter is exactly `int` (not `s32`).
 - `-common on` puts uninitialized globals at the end of `.bss` (see common_bss.md). Not checked yet for
   WRBS.
@@ -33,6 +48,10 @@ our own work. "Seen here" means we hit it in WRBS.
   static helper returning a pointer (`SoundQueueNewEntry` in QueueVoiceSfx).
 - **Dead computations survive.** A comparison whose result is never used can stay in the asm
   (OnMusicStreamStatusFetched). Ghidra hides it; read the asm.
+- **Function arguments are evaluated right to left.** If the code for the last argument comes first,
+  the expressions were probably written inside the call. QvLoadTexture computes the T wrap mode before
+  S: `GXInitTexObjWrapMode(&obj, (f & 4) ? GX_MIRROR : ..., (f & 8) ? GX_MIRROR : ...)`. With
+  `wrapS`/`wrapT` locals the code was the same but the register allocation wasn't.
 - Two branches in a row after a compare with a constant: probably a `switch`; after a compare with a
   variable: probably a ternary / MIN / MAX.
 - Repeated blocks are usually a `for` loop.
@@ -73,6 +92,19 @@ Most of what the permuter finds is noise that matches by accident. We want what 
 wrote, so take the idea, not the text. Ignore candidates that rely on:
 comma expressions `(0, x)`, `x += 0`, wrapper `inline_fn`s, `(&Global)->field`, or pointless casts.
 Look at several score-0 outputs and pick the most natural one, or rewrite the idea by hand.
+To see what a candidate changed, compile its function into our TU and isolate each change. In
+QvLoadTexture the match needed a 64-bit mask on `wrapT`: noise, but it pointed at how `wrapT` reached
+the call, and the real answer was ternaries in the call.
+
+How long to run: the best scores came at 14 s and 160 s in two runs (4 and 8 minutes), and nothing
+new came after about 5 minutes. Run 3-5 minutes; if nothing useful by then, rethink the source.
+
+## Headers
+
+`include/dolphin/`, `include/charPipeline/`, `include/libc/` and friends are copied from
+`refs/dolsdk2001/include` (commit eb1234c). Our `types.h` just includes `dolphin/types.h`. The game
+links SDK code that the 2001-05 SDK doesn't always match exactly, so a prototype may need fixing.
+Game copies of SDK code exist: quickView's `UnpackTexPalette` is texPalette.c's static one, exported.
 
 ## Tools
 

@@ -9,7 +9,7 @@
   (0x80039488), has 13 crossings and 13 inversions. Revisit once some of it is decompiled.
 - **`SetFogTypeOnly` (0x80044F6C)** is at the end of `quickView.c`, but could be the first function of
   `binView.c`. Neither the data nor the callers decide it.
-- Only `.text` is split for game files (except wrSoundQueue.c, which also has `.bss`). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
+- Only `.text` is split for game files (except wrSoundQueue.c and quickView.c, which have their data too). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
   still needed before a game file can match.
 - Several file names are guesses (any name without a file name string in the DOL). Only the names
   in `tools/find_tu_boundaries.py`'s `ANCHORS` are proven.
@@ -33,7 +33,13 @@
 
 ## Decomp
 
-- **wrSoundQueue.c** is done except for register allocation in `QueueVoiceSfx` and `UpdateSoundQueue`.
-  Once they match it can be marked `Matching` (it only owns `.bss` `VoiceSfxQueue`).
+- **wrSoundQueue.c** is done except for register allocation in `UpdateSoundQueue`.
+  Once it matches it can be marked `Matching` (it only owns `.bss` `VoiceSfxQueue`).
+- **quickView.c**: all functions and data match. Open questions before marking it `Matching`:
+  - `lbl_805A4448` (0xF8 bytes of `.bss`) is passed to `BinViewInitDynamic`, which ignores it. Maybe
+    used by the stripped `QvInit`/`QvInitDynamic`.
+  - `VtxAttrTables` groups two 8-byte tables into a struct only because they're in `.data`, not
+    `.sdata`. The real grouping is unknown.
+  - Before linking: check that the linker strips the `StrippedQvInit*` dummies.
 - MusyX functions are named `SndWriteFlag`, `SndFXKeyOff`... in our symbols, but the real API is
   `sndWriteFlag`... (refs/MusyX/MusyXSDK_1.5/include/musyx.h). Library names should be kept exactly.

@@ -54,6 +54,9 @@ wrAudioVisualizer.c:
 
 quickView.c:
 	.text       start:0x800449D8 end:0x80044F94
+	.data       start:0x8025F620 end:0x8025FA38
+	.bss        start:0x805A4428 end:0x805A4540
+	.sdata2     start:0x80692B88 end:0x80692BA0
 
 binView.c:
 	.text       start:0x80044F94 end:0x800487D4
