@@ -56,7 +56,9 @@
   match; `DrawAnimatedBreakableGeometry` is one register off (99%): the original keeps the
   fragment index and `&Fragments[idx]` in separate registers. `ApplyImpactVelocityToFragmentsMaybe`
   has a 0x40 frame saving r31 (ours 8 bytes) and different registers from the start, so the source
-  shape is probably different (an inline with locals?). Some point arrays are longer than any
+  shape is probably different (an inline with locals?).
+  10 minutes of permuter (1920 to 1355) got closer by putting `objIdx` and `mirror` in a stack
+  array (`s16 v[2]`): noise, but a hint that the original keeps some locals on the stack. Some point arrays are longer than any
   definition uses (tfence, wallbrN, Icewall3, breaktable), probably points of removed types.
   `BreakableDefinition` fields 0x0-0x16 and 0x24/0x28 (sound ids?) are unknown.
 - **wrIntroMovie.c** is linked (`Matching`). `lbl_80691A08` is cleared by `IntroMovieInit` and never
