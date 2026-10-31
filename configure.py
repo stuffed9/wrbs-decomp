@@ -337,6 +337,14 @@ config.libs = [
             Object(NonMatching, "Runtime.PPCEABI.H/__init_cpp_exceptions.cpp"),
         ],
     ),
+    GameLib(
+        "game",
+        [
+            Object(NonMatching, "wrMain.c"),
+            Object(NonMatching, "wrSoundQueue.c"),
+            Object(NonMatching, "wrAnimal.c"),
+        ],
+    ),
 ]
 
 
