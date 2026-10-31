@@ -1,221 +1,363 @@
 # Matching notes
 
-Techniques and tools for getting WRBS functions to match, collected from other decomps (refs/) and from
-our own work. "Seen here" means we hit it in WRBS.
+Techniques and tools for getting WRBS functions to match, collected from other decomps (`refs/`) and from our own work.
+
+Where a fact comes from:
+
+- **Seen here**: we hit it in WRBS.
+- **(SMS)**: measured by the Super Mario Sunshine decomp (`refs/sms/docs/AGENT_MATCHING_TIPS.md`).
+  SMS uses GC/1.2.5 like us, but it is C++ with `-inline deferred`, and we may really be on 1.0 or 1.1.
+  Treat these as strong leads, not facts, until a WRBS function confirms one: then change the mark to "Seen here".
+- Other facts name their source (melee wiki, tww docs).
+
+When the notes disagree with what you see, trust the asm and fix the notes.
+
+## Where to start
+
+Fix the differences in this order (SMS):
+
+1. control flow and the order of calls,
+2. the order of loads and stores,
+3. instruction selection,
+4. registers,
+5. the stack frame.
+
+The frame, the prologue/epilogue shape and the registers look easy but are the hardest to fix directly.
+They often fix themselves when steps 1 to 3 are right.
+Registers can depend on the frame: the temps of a correct inline change the colouring order.
+
+For problems that don't yield to guesswork (a register rotation when every instruction matches, a frame a few slots off, a load that MWCC keeps or drops for no visible reason), read the compiler.
+`refs/mwcc` is a matching decompilation of `mwcceppc.exe` for GC/1.0 to 1.3:
+
+| Topic | Files |
+|---|---|
+| Parser, expressions, inlining | `src/frontend/` (`CInline.c`, `CExpr.c`, `CDecl.c`, `CParser.c`) |
+| IR optimizer: copy propagation, CSE, struct scalarization | `src/optimizer/Iro*.c` (`IroCSE.c`, `IroPropagate.c`, `IroSubable.c`, `IroVars.c`, `IroLinearForm.c`) |
+| Code generation, register colouring, scheduling, stack frame, peephole | `src/backend/` (`CodeGen.c`, `Coloring.c`, `InterferenceGraph.c`, `Scheduler.c`, `StackFrameEABI.c`, `Peephole.c`, `StrengthReduction.c`) |
+
+Use it to explain a codegen difference, then find a source spelling that a person would write.
 
 ## Compiler facts
 
-- Game code: GC/1.0, 1.1 or 1.2.5 (we use 1.2.5). Not 1.2.5n: the game has instructions scheduled
-  after `addi r1, r1, N` (stack frame freed), which the 1.2.5n patch prevents. Not 1.3+: those store
-  LR after the `stwu`, the game stores it before (`mflr r0; stw r0, 0x4(r1); stwu ...`).
+- Game code: GC/1.0, 1.1 or 1.2.5 (we use 1.2.5).
+  Not 1.2.5n: the game has instructions scheduled after `addi r1, r1, N` (stack frame freed), which the 1.2.5n patch prevents.
+  Not 1.3+: those store LR after the `stwu`, the game stores it before (`mflr r0; stw r0, 0x4(r1); stwu ...`).
+- Game code is built with `-inline auto` and without `-inline deferred`.
+  So MWCC can inline a `static` helper only into functions defined **after** it in the file (SMS), and functions come out in source order.
+- **`fp_contract` is off for game code**: no game TU has `fmadds`/`fmsubs`.
+  With it on, `a + b * b` came out as `fmadds` (UpdateRumbleFromImpacts).
+- **`int` vs `s32` (`long`) for float conversions**: two `stfd`s of one `fctiwz` mean one type, one `stfd` the other.
+  Seen here: `v = (s32)f;` stores the result twice when `v` is a `long`, once when it's an `int` (UpdateRumbleFromImpacts uses both).
+  SMS measured the opposite (`int` twice, `s32` once; `MSHandle::MSACos`).
+  TODO: find out why; it may depend on how the value is used afterwards, or on C vs C++.
+- **Plain `char` is unsigned, and compares signed**: `lbz` + `cmpwi` is a `char` variable; `u8` gives `cmplwi`, `s8` gives `extsb` (EndOfRacePhase).
+- **`x / 2.0f` vs `x * 0.5f`**: MWCC turns both into a multiply, but `* 0.5f` puts the constant first (`fmuls fD, fHalf, fX`) and `/ 2.0f` puts it second (wrhudmap).
+- **`-x` vs `-1.0f * x`**: `-x` gives `fneg`; an `fmuls` by a `-1.0` constant means the source wrote `-1.0f * x` (SMS).
+- **`r4` loaded before an `OSReport`** that doesn't seem to need it: the message has a `%d` and the value is its argument.
+- **Signedness and width show in the compare**: `cmpwi` vs `cmplwi`, `extsb`/`extsh` vs `clrlwi`.
+  Fix the declared type (of a parameter, a return value, a local, a field) before you add a cast (SMS).
+- **A cast on a store**: `clrlwi r0, r3, 24; sth r0` after a call is `field = (u8)f();`; without the cast, MWCC stores `r3` directly (SMS).
+- **Redundant casts are not free**: `((u16)x & 0xFFF0)` emits a dead `rlwinm` that the scheduler sees before MWCC removes it, and that changes registers (SMS).
+  Casts between pointer types change nothing.
+- Never access a field through a byte offset and a cast: the codegen almost always differs from a real field access (SMS).
+  Add the field to the struct.
+
+## Data and sections
+
 - `.sdata`/`.sbss`/`.sdata2` hold objects of 8 bytes or less; bigger ones go to `.data`/`.bss`/`.rodata`.
   `const` initialized data goes to `.rodata`/`.sdata2` (float literals end up in `.sdata2`).
-- **Global pooling** (melee wiki, Matching-Tricks): when a function makes 3+ references into one
-  `.data`/`.bss` section, MWCC addresses them all from the section base (`...bss.0` + offset). So a
-  run of globals reached from one base register is not necessarily a struct. A direct reference to a
-  symbol anywhere means it really existed as its own object. `.sbss` never pools.
+- **Small arrays go to `.sdata` too.** An 8-byte table found in `.data` was part of a bigger object (quickView `VtxAttrTables`).
+  An array declared without a size (`names[]`) always goes to `.data` (SMS).
+- **String literals of 8 bytes or less go to `.sdata`**, longer ones to `.data`, each in order of first use.
+  Literals in a data initializer are emitted before the object (wrBreakable's `BreakableDefinitions` names).
+- **A float constant in `.sdata`** (writable) instead of `.sdata2` is a temp made for a `const T*`/by-reference argument, not a literal (SMS, from C++ `const T&`; may not apply to C).
+- **Global pooling** (melee wiki, Matching-Tricks): when a function makes 3+ references into one `.data`/`.bss` section, MWCC addresses them all from the section base (`...bss.0` + offset).
+  So a run of globals reached from one base register is not necessarily a struct.
+  A direct reference to a symbol anywhere means it really existed as its own object.
+  `.sbss` never pools.
   Seen here: our `VoiceSfxQueue` uses show up as `...bss.0`; objdiff resolves them fine.
-  Seen here: quickView's functions address its whole `.data` (tables, then strings) from `TexCoordIds`,
-  so our `.data` must match byte for byte before their offsets do.
-- **Pooling needs `static` objects** (seen in wrLoader). With a global queue struct, `LoaderAddFile`
-  addressed it directly. Making it `static` made MWCC address it from `...bss.0`, like the original.
+  Seen here: quickView's functions address its whole `.data` (tables, then strings) from `TexCoordIds`, so our `.data` must match byte for byte before their offsets do.
+- **Pooling needs `static` objects** (seen in wrLoader).
+  With a global queue struct, `LoaderAddFile` addressed it directly.
+  Making it `static` made MWCC address it from `...bss.0`, like the original.
   A function that touches only one object may still use that object's own symbol (`LoaderIsQueueEmpty`).
-- **`.bss`/`.sbss` order**: globals come out in *reverse* declaration order, statics in declaration
-  order (wrLoader, quickView). `.data` keeps declaration order.
-- **String literals of 8 bytes or less go to `.sdata`**, longer ones to `.data`, each in order of
-  first use. Literals in a data initializer are emitted before the object (wrBreakable's
-  `BreakableDefinitions` names).
-- **Small arrays go to `.sdata` too.** An 8-byte table found in `.data` was part of a bigger object
-  (quickView `VtxAttrTables`).
-- **Stripped functions leave their strings.** The linker strips unused functions, but their string
-  literals stay in `.data`, in source order (quickView: `QvInit`'s messages). To rebuild the data, put
-  them in a static dummy function where the stripped one was (tww's `DEAD_STRING`):
-  `static void StrippedQvInit(void) { OSReport("QvInit: error, ..."); }`. MWCC still emits it, and
-  the linker strips it again (wrLoader links with three of them).
-- **The stack frame shows unused locals.** Unused locals (structs and scalars alike) get a stack slot,
-  used scalars don't. If the frame is bigger than ours and the code is the same, add the unused
-  locals (QvInitDynamicNODVDLOAD: a `DVDFileInfo` and a 4-byte local, left over from copy-paste).
-  Where you declare it matters: the first local declared gets the highest stack address. In
-  DrawPtclObj, a 4-byte local declared first matched; declared last, it changed the register allocation.
-  One 4-byte local takes a frame with r31 saved from 0x10 to 0x18 (wrReset).
-  Like melee, write unknown padding as `PAD_STACK(n)` (include/placeholder.h), which goes after the
-  declarations and so gets the lowest address. Where it has to go first, declare `u8 _[n];` as the
-  first local (DrawPtclObj). Only name a local when there's a reason to think it existed
-  (QvInitDynamicNODVDLOAD's leftovers), with `// unused, needed for the stack frame size`.
-- **Assigning in the condition**: `cmpwi r3; stw r3, global` (compare before store, no reload) comes
-  from `if ((global = f()) > N)`. Writing `global = f(); if (global > N)` reloads the global (PtclObjInit).
-- **`addi rX, rY, 0` vs `mr rX, rY`**: MWCC uses `addi` to move a parameter into its saved register at
-  entry and `mr` for an assignment. So `mr r30, r4` where the original has `addi r30, r4, 0` means our
-  loop copies the parameter and theirs doesn't (or the other way round). The permuter scores the two
-  as equal, so it can't help with this.
-- Loops only unroll when the counter is exactly `int` (not `s32`).
-  (Not always: `StopAllRumble`'s 4-store loop unrolled with an `s32` counter too.) An unrolled loop can
-  still grow the stack frame: 4 stores in a row with a frame 0x10 too big were a `for` loop.
-- **`fp_contract` is off for game code**: no game TU has `fmadds`/`fmsubs`. With it on, `a + b * b`
-  came out as `fmadds` (UpdateRumbleFromImpacts).
-- **`int` vs `s32` (`long`) for float conversions**: `v = (s32)f;` stores the `fctiwz` result to the
-  stack twice when `v` is a `long`, once when it's an `int`. Two `stfd`s of one `fctiwz` mean a `long`
-  variable (UpdateRumbleFromImpacts uses both).
-- **Plain `char` is unsigned, and compares signed**: `lbz` + `cmpwi` is a `char` variable; `u8` gives
-  `cmplwi`, `s8` gives `extsb` (EndOfRacePhase).
-- **`x / 2.0f` vs `x * 0.5f`**: MWCC turns both into a multiply, but `* 0.5f` puts the constant first
-  (`fmuls fD, fHalf, fX`) and `/ 2.0f` puts it second (wrhudmap).
-- **Range checks**: `subi; clrlwi 16; cmplwi 2` on an `s16` is `(u16)(x - 3) <= 2`; `x >= 3 && x <= 5`
-  and a `switch` give two compares (wrhudmap's multiplayer check).
-- **`r4` loaded before an `OSReport`** that doesn't seem to need it: the message has a `%d` and the
-  value is its argument.
-- **Float locals change the frame**: a float expression split into locals (`ax = 3*x; ...`) can add
-  stack slots; that, not padding, fixed UpdateRumbleFromImpacts' frame.
-- `-common on` puts uninitialized globals at the end of `.bss` (see common_bss.md). Not checked yet for
-  WRBS.
+- **`.bss`/`.sbss` order**: globals come out in *reverse* declaration order, statics in declaration order (wrLoader, quickView).
+  `.data` keeps declaration order.
+- **Stripped functions leave their strings.**
+  The linker strips unused functions, but their string literals stay in `.data`, in source order (quickView: `QvInit`'s messages).
+  To rebuild the data, put them in a static dummy function where the stripped one was (tww's `DEAD_STRING`): `static void StrippedQvInit(void) { OSReport("QvInit: error, ..."); }`.
+  MWCC still emits it, and the linker strips it again (wrLoader links with three of them).
+- **A whole-function `asm` turns off the peephole** for every function after it in the TU (SMS).
+  Signature: functions at the end of a TU with no record-form instructions (`rlwinm rX; cmpwi rX, 0` instead of `rlwinm.`) and no `lbzu`/`stbu`.
+- `-common on` puts uninitialized globals at the end of `.bss` (see common_bss.md).
+  Not checked yet for WRBS.
 
-## Control flow patterns (seen here)
+## Control flow
 
-- **Branch order follows source order.** If our blocks come out in a different order, swap the
-  `if`/`else` bodies or invert the condition (SoundQueueInsertBefore, UpdateSoundQueue).
-- **Code repeated in each branch is in the source.** MWCC doesn't duplicate tails, so if every branch
-  ends with the same store, write it in every branch (SoundQueueUnlink).
-- **Store then re-read** (`stw; lwz; cmpwi`) means two statements: `x--; if (x == 0)`, not
-  `if (--x == 0)`, which gives `subic.`.
-- **`bgt body; b end` instead of `ble end`**: the condition is an early `return`, not part of the
-  `if` around the body. `if (!A || B) { if (!C || D <= 30) return; } body;` (CheckResetRequest).
+- **Branch order follows source order.** MWCC never swaps the true and false blocks of an `if` (SMS).
+  If our blocks come out in a different order, swap the `if`/`else` bodies or invert the condition (SoundQueueInsertBefore, UpdateSoundQueue).
+  To find where an `if` ends, find the unconditional `b` at the end of the true block: its target is the first statement after the `if`.
+- **Ternary vs early return** (SMS): MWCC can load the "else" value into the result register before the compare.
+  A branch target whose only instruction is `mr`/`fmr` into the result register is a ternary.
+  A branch target that loads a constant is an early `return`.
+- **Switches**: a jump table uses `mtctr`/`bctr`.
+  Two branches in a row after a compare with a constant are probably a `switch` compiled as branches; after a compare with a variable, probably a ternary / MIN / MAX.
+  MWCC never reorders the cases (SMS).
+  A compare constant is not always a case value: MWCC compares against the start of a default range between cases (SMS).
+- **Range checks**: `subi; clrlwi 16; cmplwi 2` on an `s16` is `(u16)(x - 3) <= 2`; `x >= 3 && x <= 5` and a `switch` give two compares (wrhudmap's multiplayer check).
+  SMS saw MWCC turn `a == 8 || a == 9 || a == 10` into the `a - 8 <= 2` shape itself, so with an enum-like value, try the separate `==` compares too.
+- **Code repeated in each branch is in the source.**
+  MWCC doesn't duplicate tails, so if every branch ends with the same store, write it in every branch (SoundQueueUnlink).
+- **Store then re-read** (`stw; lwz; cmpwi`) means two statements: `x--; if (x == 0)`, not `if (--x == 0)`, which gives `subic.`.
+- **Assigning in the condition**: `cmpwi r3; stw r3, global` (compare before store, no reload) comes from `if ((global = f()) > N)`.
+  Writing `global = f(); if (global > N)` reloads the global (PtclObjInit).
+- **`bgt body; b end` instead of `ble end`**: the condition is an early `return`, not part of the `if` around the body.
+  `if (!A || B) { if (!C || D <= 30) return; } body;` (CheckResetRequest).
 - **Test, then assign**: `lwz r30, head; cmplwi r30` comes from `if (q.head) { e = q.head; ...}`.
   `e = q.head; if (e)` gives `lwz r0; cmplwi r0; mr r30, r0` (FlushSoundQueue, UpdateSoundQueue).
-- **`r3` reused for a pointer after a loop** (`li r3, 0` on the not-found path) suggests an inlined
-  static helper returning a pointer (`SoundQueueNewEntry` in QueueVoiceSfx).
-- **Dead computations survive.** A comparison whose result is never used can stay in the asm
-  (OnMusicStreamStatusFetched). Ghidra hides it; read the asm.
-- **Function arguments are evaluated right to left.** If the code for the last argument comes first,
-  the expressions were probably written inside the call. QvLoadTexture computes the T wrap mode before
-  S: `GXInitTexObjWrapMode(&obj, (f & 4) ? GX_MIRROR : ..., (f & 8) ? GX_MIRROR : ...)`. With
-  `wrapS`/`wrapT` locals the code was the same but the register allocation wasn't.
-- Two branches in a row after a compare with a constant: probably a `switch`; after a compare with a
-  variable: probably a ternary / MIN / MAX.
+- **Control flow that looks like a `goto`** is almost always a `return` inside an inlined function, and the jump target is the end of the expansion (SMS).
+  Write a `static` helper with early returns.
+- **`r3` reused for a pointer after a loop** (`li r3, 0` on the not-found path) suggests an inlined static helper returning a pointer (`SoundQueueNewEntry` in QueueVoiceSfx).
+- **`&&`/`||` assigned to a variable** (SMS): `x = a && b && c;` makes flag temps: several `li rN, 0`, `li rN, 1` at the success points, then `clrlwi.`/`beq` merges.
+  Nested `if`s branch to the body directly instead.
+  A ternary chain writes one register in each arm.
+- **Dead computations survive.**
+  A comparison whose result is never used can stay in the asm (OnMusicStreamStatusFetched).
+  Ghidra hides it; read the asm.
+  Stripped debug code can explain it (SMS): `if (cond) {}` keeps the compare as dead nodes that still take registers, while `(void)0` (what a release `ASSERT` expands to) drops it early.
+  An unused `unsigned >= 0` leaves a `li 0; li -1; subfc; subfze` sequence.
+- **Function arguments are evaluated right to left.**
+  If the code for the last argument comes first, the expressions were probably written inside the call.
+  QvLoadTexture computes the T wrap mode before S: `GXInitTexObjWrapMode(&obj, (f & 4) ? GX_MIRROR : ..., (f & 8) ? GX_MIRROR : ...)`.
+  With `wrapS`/`wrapT` locals the code was the same but the register allocation wasn't.
 - Repeated blocks are usually a `for` loop.
 - Struct copies (`a = b;`) use `lwz`/`stw` even for float fields; field by field copies use `lfs`/`stfs`.
 - `if (v != 0.0f)` and `if (v)` compare in opposite operand order (`fcmpu f2,f1` vs `f1,f2`).
+  The compare keeps the source's operand order: `a > b` gives `fcmpo cr0, a, b` (SMS).
 
-## Register allocation (tww/docs/regalloc.md)
+## Inlining (SMS)
+
+With `-inline auto`, MWCC inlines small functions on its own, so a `static` helper that the developers wrote can leave no symbol at all.
+Missing inlines explain many odd shapes: a `goto`-like jump, repeated lookups, a frame that is too small, registers that don't fit.
+The original authors also copied code by hand, so don't assume every repeated block is an inline.
+
+- **The 15-statement gate**: a function is inlinable only with at most 15 statements and at most 1024 bytes of locals (`CInline_IsSmallFunction`).
+  The decision is per function, so it is the same at every call site: a difference between two sites is never caused by the callee.
+  Counting: a declaration with an initializer is 1, one without is 0, `if (c) x;` is 2, `while`/`for` is 4, `return` is 1 (also the implicit one at the end of a `void` function), `break`/`continue` is 1, `(void)0;` is 1, `{}` and `;` are 0, an `&&` chain in one `if` is still 1.
+  If the target inlines a function that our build calls, its body was 15 statements or fewer, and the reverse.
+- **The inline pass ladder**: calls written in the source are expanded at pass 0, with no size limit.
+  Calls uncovered by a pass-0 expansion are pass 1 (callee of 10 statements at most), then pass 2 (7), then pass 3 (3).
+  There is no pass 4: calls in a body inserted at pass 3 stay a `bl`.
+  A call in the argument of an expanded call moves down one pass.
+- **A pass-0 call stays a `bl`** when it is in a conditional part (right of `&&`/`||`, an arm of `?:`), when it is the full expression of a `return`/`if`/`switch` and the callee returns early, or when the callee isn't compiled yet (defined later in the file, for us).
+  An `if` condition is not a conditional part.
+- **`#pragma dont_inline`** applies to the whole function and also stops that function from being inlined.
+  It hides a real cause, so treat it as a placeholder, never as a fix.
+- **A lookup repeated before every operation** (`p = Get(x); p->a = 1; p = Get(x); p->b = 2;` in m2c) is an inlined wrapper: `SetA(x, 1); SetB(x, 2);`.
+- **An inlined function loads its pointer argument once.** If the original loads a pointer once where our two calls load it twice, the two calls may be inside one inline.
+
+## Loads, stores and CSE (SMS)
+
+- **MWCC doesn't reorder** memory stores, loads and calls relative to each other.
+  Write them in the target's order; this is a good first thing to fix.
+- **Every write in the source is in the asm.** If the asm stores the same location twice, the source wrote it twice.
+  MWCC can remove redundant reads, but not always.
+- **A call removes all cached loads**, and so do most stores through a pointer.
+  A store to a plain local does not.
+  Use this to find where the original read a field again.
+- **An inline accessor breaks load merging**: a read inside an inlined function is a separate load from a direct read of the same field.
+  An extra `lwz` of a field that MWCC could have kept in a register is a hint of an inline.
+  A `const` pointer parameter on an inline also stops the merge.
+- **A global base vs a local base**: `lwz rX, 0xNN(rBase)` everywhere in the target, but `addi rT, rBase, 0xNN; lwz rX, 0(rT)` in ours, means the target's base was a local or a parameter and ours is the global.
+  The reverse means we added a local that the original didn't have.
+  `T* p = &Global;` propagates back into the global, so it doesn't help.
+- **A local in memory is not a spill.**
+  MWCC spills only when it runs out of the 18 callee-saved registers.
+  A local lives in memory when its address is taken, when it is a struct or union, or sometimes when it is a `u8`/`u16`.
+- **Local structs stay in registers only when touched field by field.**
+  A whole-struct copy or a cast puts the whole local in memory, and every field is then reloaded after a call.
+- **Small local arrays** can live in registers and get reordered; a fill written as a short `for` loop keeps them on the stack in order.
+
+## Register allocation (tww/docs/regalloc.md, SMS)
 
 When only register numbers differ:
 
-1. First make sure the code is equivalent. In objdiff, click a swapped register on each side: the
-   highlighted uses should line up.
-2. Shuffle local declaration order. Seen here: in QueueVoiceSfx it moved things a lot.
-3. Add or remove temp variables, or split an expression over several lines. To swap the operands of
-   `a * (b - c)`, put `b - c` in a temp.
+1. First make sure the code is equivalent.
+   In objdiff, click a swapped register on each side: the highlighted uses should line up.
+2. Shuffle local declaration order.
+   Seen here: in QueueVoiceSfx it moved things a lot.
+3. Add or remove temp variables, or split an expression over several lines.
+   To swap the operands of `a * (b - c)`, put `b - c` in a temp.
 4. Casts (even pointless ones) and `const` change regalloc.
 5. Inlines: the exact inline matters, and so does how it's written.
-6. Aliases: a local copy of a parameter or global (`VoiceQueue* queue = &VoiceSfxQueue;`, `u32 id = fxId;`)
-   is a separate variable to MWCC and can get another register. Removing an alias can help just as
-   much. Seen here: in QueueVoiceSfx, `queue->` and `VoiceSfxQueue.` give different regalloc.
-7. If none of that works, use the permuter (below).
+6. Aliases: a local copy of a parameter or global (`VoiceQueue* queue = &VoiceSfxQueue;`, `u32 id = fxId;`) is a separate variable to MWCC and can get another register.
+   Removing an alias can help just as much.
+   Seen here: in QueueVoiceSfx, `queue->` and `VoiceSfxQueue.` give different regalloc.
+7. If none of that works, use the permuter (below), or read `Coloring.c`.
 
-Registers are handed out roughly in order: params get the highest saved regs (r31 down), in order,
-then locals. A local that lands right after the params is often the param itself.
+How MWCC colours registers (SMS, from `CodeGen.c` and `Coloring.c`):
+
+- Parameters are numbered first, then named locals in **reverse** declaration order, then compiler temps.
+  Nodes are coloured roughly in reverse of that, and each new callee-saved register counts down from r31.
+- **The first-declared local gets the highest callee-saved register**, and declaring a local earlier moves it towards r31.
+  For a rotated callee-saved block, try moving each declaration to the front first.
+- **Every compiler temp outranks every named local**, and a local in an inner block outranks the outer ones.
+- **Inside an inlined helper the order flips**: its last-declared local gets the highest register.
+- **A reused variable starts a new web at each assignment**, and later webs rank like temps.
+  To lower a value's priority, give it its own variable; to raise it, reuse one.
+- **A named local that feeds a call argument** moves its computation before the argument moves (`mr r3, ...`).
+  If the target computes an argument in `r3` before setting `r3` up, the value was a local.
+- **Constant locals**: `li rN, K` next to `slwi rM, rV, n` where `rV` also holds `K` is one variable used twice.
+- **Chained assignment**: `f32 y; f32 g = y = p->y;` gives one load and one `fmr`; `f32 y = p->y; f32 g = y;` gives a temp and two copies.
+- **One value written twice into one variable is one node**: `u32 v = s->x; v <<= 16; r |= v;` uses one register, `r |= s->x << 16;` two.
+- **A move between two named locals never coalesces.** A dead `fmr f1, f0` before the epilogue means two variables: an inner one feeding an outer one that the function returns.
 
 Seen here (QueueVoiceSfx, all three needed to match):
-- **Reused parameter**: a param moved to a saved register at entry (`addi r24, r3, 0`) and later
-  truncated in place (`clrlwi r24, r24, 16`) is one variable: `fxId &= 0xFFFF;`, not
-  `u16 fx = fxId;`. (`fxId = (u16)fxId;` was worse.)
-- **No local pointer to a global**: a saved register holding `&Global` from the prologue is usually
-  the compiler caching the address, not a `Foo* p = &Global;` in the source. Write `Global.field`.
-- **Operand registers of `a * b` swapped**: compute one operand into a temp on its own line, with the
-  temp declared at the top of the function (declaring it in the inner block did not work).
-- **`Array[i].field` vs a pointer local**: indexing a global array directly (`Fragments[i].pos.x`)
-  lets MWCC strength-reduce it into a pointer in a saved register, set up with a single `addi`. A
-  `frag = &Fragments[i]` or `frag++` local gives an extra `mr` and other registers (wrBreakable's
-  UpdateBreakableFragments and BuildFallingChunkMatrices only matched with plain indexing).
-- **`x = ++x % n`**: a store of `x + 1` followed by a modulo of the same value without reloading it
-  (wrBreakable `NextFragment`). `x++; x = x % n;` reloads, `x = (x + 1) % n` stores once.
-- **`a + i` as a counter**: a value stored with `extsh` and incremented each iteration (`addi r4, r4, 1`)
-  can be `base + i` that MWCC turned into its own induction variable, not a `base++` in the source.
-- **Stores out of source order**: two assignments in a row can come out in the other order. When the
-  registers of `x = Global; y = -1;` look swapped, try swapping the statements (IntroMovieUpdate:
-  `NextGameState = lbl_80690FF0; TransitionStateMaybe = -1;` gives `sth` before `stw`).
+
+- **Reused parameter**: a param moved to a saved register at entry (`addi r24, r3, 0`) and later truncated in place (`clrlwi r24, r24, 16`) is one variable: `fxId &= 0xFFFF;`, not `u16 fx = fxId;`.
+  (`fxId = (u16)fxId;` was worse.)
+- **No local pointer to a global**: a saved register holding `&Global` from the prologue is usually the compiler caching the address, not a `Foo* p = &Global;` in the source.
+  Write `Global.field`.
+- **Operand registers of `a * b` swapped**: compute one operand into a temp on its own line, with the temp declared at the top of the function (declaring it in the inner block did not work).
+
+More seen here:
+
+- **`addi rX, rY, 0` vs `mr rX, rY`**: MWCC uses `addi` to move a parameter into its saved register at entry and `mr` for an assignment.
+  So `mr r30, r4` where the original has `addi r30, r4, 0` means our loop copies the parameter and theirs doesn't (or the other way round).
+  The permuter scores the two as equal, so it can't help with this.
+  SMS found the mechanism: a late peephole turns `mr` into `addi rD, rS, 0` only when the copy is not the first instruction of its basic block, so a dead instruction before it can also make the difference.
+- **`Array[i].field` vs a pointer local**: indexing a global array directly (`Fragments[i].pos.x`) lets MWCC strength-reduce it into a pointer in a saved register, set up with a single `addi`.
+  A `frag = &Fragments[i]` or `frag++` local gives an extra `mr` and other registers (wrBreakable's UpdateBreakableFragments and BuildFallingChunkMatrices only matched with plain indexing).
+- **`x = ++x % n`**: a store of `x + 1` followed by a modulo of the same value without reloading it (wrBreakable `NextFragment`).
+  `x++; x = x % n;` reloads, `x = (x + 1) % n` stores once.
+- **`a + i` as a counter**: a value stored with `extsh` and incremented each iteration (`addi r4, r4, 1`) can be `base + i` that MWCC turned into its own induction variable, not a `base++` in the source.
+- **Stores out of source order**: two assignments in a row can come out in the other order.
+  When the registers of `x = Global; y = -1;` look swapped, try swapping the statements (IntroMovieUpdate: `NextGameState = lbl_80690FF0; TransitionStateMaybe = -1;` gives `sth` before `stw`).
+
+## Loops
+
+- Loops only unroll when the counter is exactly `int` (not `s32`).
+  (Not always: `StopAllRumble`'s 4-store loop unrolled with an `s32` counter too.)
+  An unrolled loop can still grow the stack frame: 4 stores in a row with a frame 0x10 too big were a `for` loop.
+- A signed counter against an unsigned bound (`int i < u32 n`) gives a shorter unrolled body than a `u32` counter (SMS).
+- **The index type changes strength reduction** (SMS): `array[i]` in a loop normally becomes a pointer that advances by `sizeof` (`addi`), even with `-opt nostrength`.
+  A `u16` index adds a `clrlwi` that breaks it, and the `mulli` stays in the loop.
+- **Constant hoisting** (SMS): MWCC hoists float constant loads out of loops.
+  If the target hoists one and we don't, the loop body or an inline in it is different; don't try to move the load.
+- **Pointer advances merge** (SMS): `*p++ = a; *p++ = b;` and `p[0]`/`p[1]` plus `p += 2` all give one `addi`.
+
+## The stack frame
+
+The frame is the last thing to fix, and a frame match alone is not evidence (see Fakematches in `../CLAUDE.md`).
+
+Frame arithmetic (SMS): `frame = round8(8 + round8(locals) + 4 × saved GPRs + 8 × saved FPRs)`.
+Because of the rounding, one 4-byte slot can change the frame by 8 or by 0.
+A 4-byte gap between the highest local and the saved registers is rounding, not an object.
+Compare local offsets from the **top** of the frame, not from `r1`.
+
+What reserves a slot:
+
+- **Unused locals.** Unused locals (structs and scalars alike) get a stack slot; used scalars of 4 bytes or less get a register and no slot.
+  Seen here: QvInitDynamicNODVDLOAD has a `DVDFileInfo` and a 4-byte local, left over from copy-paste.
+- **Inline expansions** (SMS). MWCC keeps the slot of each temp, even when the optimizer removes every instruction that used it.
+  An expansion makes a temp for each argument that is an expression (not a plain variable), for the return value when there is one, and for each named local in the inlined body.
+  So **a frame that is too small usually means a missing inlined helper**, or a deeper chain of them, and rarely a missing local.
+  A frame that is too big usually means one inline too many.
+- **Float locals** change the frame: a float expression split into locals (`ax = 3*x; ...`) can add stack slots; that, not padding, fixed UpdateRumbleFromImpacts' frame.
+- Each int-to-float conversion site reserves 8 bytes (SMS).
+  A struct or array local reserves its slot even when it lives in registers.
+  A constant local that MWCC folds at every use keeps its slot.
+- **`T x = f();` vs `T x; x = f();`** (SMS): with `f` inlined, the first form builds the result in a temp and copies it, so it costs one more object.
+  Frame one object too big: look for an initialization to split; too small: look for a call result that should have a name.
+
+Where locals go:
+
+- The first local declared gets the highest stack address.
+  In DrawPtclObj, a 4-byte local declared first matched; declared last, it changed the register allocation.
+- One 4-byte local takes a frame with r31 saved from 0x10 to 0x18 (wrReset).
+- The locals of an inline expansion are below the function's own, in reverse declaration order (SMS).
+
+What to do with a frame difference:
+
+1. Remove every pad and probe first: a pad sets the frame, so a correct candidate measures worse than it is.
+2. Count the missing bytes and find where they are by lining up every `r1` access of both sides.
+3. Look for a cause with other evidence: a `static` helper that would explain other differences too, a sibling function written the same way, a leftover local like QvInitDynamicNODVDLOAD's.
+4. If nothing explains it, write unknown padding as `PAD_STACK(n)` (`include/placeholder.h`, from melee), which goes after the declarations and so gets the lowest address.
+   Where it has to go first, declare `u8 _[n];` as the first local (DrawPtclObj).
+   Both are placeholders that say "we don't know": find them with `grep -rn 'PAD_STACK\|u8 _\['`.
+   Only name a local when there's a reason to think it existed, with `// unused, needed for the stack frame size`.
 
 ## Permuter results
 
-Most of what the permuter finds is noise that matches by accident. We want what the developers
-wrote, so take the idea, not the text. Ignore candidates that rely on:
-comma expressions `(0, x)`, `x += 0`, wrapper `inline_fn`s, `(&Global)->field`, or pointless casts.
+Most of what the permuter finds is noise that matches by accident.
+We want what the developers wrote, so take the idea, not the text.
+Ignore candidates that rely on comma expressions `(0, x)`, `x += 0`, wrapper `inline_fn`s, `(&Global)->field`, or pointless casts.
 Look at several score-0 outputs and pick the most natural one, or rewrite the idea by hand.
-To see what a candidate changed, compile its function into our TU and isolate each change. In
-QvLoadTexture the match needed a 64-bit mask on `wrapT`: noise, but it pointed at how `wrapT` reached
-the call, and the real answer was ternaries in the call.
+To see what a candidate changed, compile its function into our TU and isolate each change.
+In QvLoadTexture the match needed a 64-bit mask on `wrapT`: noise, but it pointed at how `wrapT` reached the call, and the real answer was ternaries in the call.
 
-How long to run: **3 minutes** normally, **5 minutes** for a long run, **10 minutes** at most, as an
-exception. The best scores came at 14 s and 160 s in two runs (4 and 8 minutes), nothing new came
-after about 5 minutes, and 35-minute runs on StartTurboRumble and DrawMiniMap gave only noise. If
-nothing useful comes by then, rethink the source. Two runs at once with `-j12` each work fine.
-Noise can still hint at the shape: when the best candidates move locals into a stack array, the
-original probably keeps those locals on the stack (a struct, an array, or an inline's locals).
+How long to run: **3 minutes** normally, **5 minutes** for a long run, **10 minutes** at most, as an exception.
+The best scores came at 14 s and 160 s in two runs (4 and 8 minutes), nothing new came after about 5 minutes, and 35-minute runs on StartTurboRumble and DrawMiniMap gave only noise.
+If nothing useful comes by then, rethink the source, or read the compiler.
+Two runs at once with `-j12` each work fine.
+Noise can still hint at the shape: when the best candidates move locals into a stack array, the original probably keeps those locals on the stack (a struct, an array, or an inline's locals).
 
-**Try a handful of variants first** (declaration orders, a pointer local vs indexing, a type) with
-`tools/try_variants.py` (see Tools): it's faster than the permuter and keeps the source natural.
+**Try a handful of variants first** (declaration orders, a pointer local vs indexing, a type) with `tools/try_variants.py` (see Tools): it's faster than the permuter and keeps the source natural.
 `--decl-orders` made wrBreakable's DrawAnimatedBreakableGeometry match after a hand search missed it.
 
 ## Headers
 
-`include/dolphin/`, `include/charPipeline/`, `include/libc/` and friends are copied from
-`refs/dolsdk2001/include` (commit eb1234c). Our `types.h` just includes `dolphin/types.h`. The game
-links SDK code that the 2001-05 SDK doesn't always match exactly, so a prototype may need fixing.
+`include/dolphin/`, `include/charPipeline/`, `include/libc/` and friends are copied from `refs/dolsdk2001/include` (commit eb1234c).
+Our `types.h` just includes `dolphin/types.h`.
+The game links SDK code that the 2001-05 SDK doesn't always match exactly, so a prototype may need fixing.
 Game copies of SDK code exist: quickView's `UnpackTexPalette` is texPalette.c's static one, exported.
 
 ## Tools
 
-- **tools/func_diff.py** (ours): per-function diff of our .o against the original asm, ignoring
-  addresses and label names. `../venv/Scripts/python.exe tools/func_diff.py <unit> <function>`.
-- **tools/try_variants.py** (ours): tries source variants of one function and prints how many asm
-  lines each gets wrong, ignoring symbol names (pooled `...bss.0`, `"@92"`). Variants are text
-  replacements in a Python file, or `--decl-orders` for every order of the function's declarations.
+- **tools/func_diff.py** (ours): per-function diff of our .o against the original asm, ignoring addresses and label names.
+  `../venv/Scripts/python.exe tools/func_diff.py <unit> <function>`.
+- **tools/try_variants.py** (ours): tries source variants of one function and prints how many asm lines each gets wrong, ignoring symbol names (pooled `...bss.0`, `"@92"`).
+  Variants are text replacements in a Python file, or `--decl-orders` for every order of the function's declarations.
   The source is restored unless `--keep` (keeps the best).
   `../venv/Scripts/python.exe tools/try_variants.py <unit> <function> (<variants.py> | --decl-orders) [--keep]`.
-- **tools/dump_data.py** (ours): prints C initializers for the objects starting in an address range of
-  the DOL, using symbols.txt; pointers become names, pointed-to strings become literals.
-  `--fmt` gives the fields of one element (`fff` for a Vec array, `ffffhhhhhhpsII` for
-  wrBreakable's definitions; letters in the script). Without it, words are guessed (pointer, float, hex).
+- **tools/dump_data.py** (ours): prints C initializers for the objects starting in an address range of the DOL, using symbols.txt; pointers become names, pointed-to strings become literals.
+  `--fmt` gives the fields of one element (`fff` for a Vec array, `ffffhhhhhhpsII` for wrBreakable's definitions; letters in the script).
+  Without it, words are guessed (pointer, float, hex).
   `../venv/Scripts/python.exe tools/dump_data.py 0x802D29E8 0x802D4EC0 --fmt fff`.
-- **objdiff**: the GUI shows the same with symbol mapping. For data, set "Function relocation diffs"
-  to "Name or Address" to see relocation mismatches.
-- **m2c** (`../tools/m2c`): decompiles asm to C. Gets branch order, types (`u16` casts...) and
-  switches (including jump tables) right more often than Ghidra, so it's a good first draft.
-  `../venv/Scripts/python.exe tools/m2c.py <unit> <function>` uses our `src/<unit>.c` as context (types,
-  prototypes), preprocessed by MWCC. Quirk: `x != 0xFFFFFFFF` comes out as
-  `(u32)(x + 0x10000) != -1U`.
-- **decomp-permuter** (`../tools/decomp-permuter`): randomly rewrites a function and keeps changes
-  that lower the diff score. Made for regalloc problems.
-  1. `../venv/Scripts/python.exe tools/permuter_setup.py <unit> <function>` makes
-     `build/permuter/<function>/` from the current `src/<unit>.c` (rebuild first). Static functions
-     are kept, so inlines still inline.
-  2. `tools/permuter.sh <function> -j24 --best-only` runs it (`--debug` compiles once and shows the
-     score). Better candidates land in `build/permuter/<function>/output-<score>-<n>/`.
+- **objdiff**: the GUI shows the same with symbol mapping.
+  For data, set "Function relocation diffs" to "Name or Address" to see relocation mismatches.
+- **m2c** (`../tools/m2c`): decompiles asm to C.
+  Gets branch order, types (`u16` casts...) and switches (including jump tables) right more often than Ghidra, so it's a good first draft.
+  `../venv/Scripts/python.exe tools/m2c.py <unit> <function>` uses our `src/<unit>.c` as context (types, prototypes), preprocessed by MWCC.
+  Its output is rough (placeholder names, odd casts, broken expressions); use it for orientation, never over the asm.
+  Quirk: `x != 0xFFFFFFFF` comes out as `(u32)(x + 0x10000) != -1U`.
+- **decomp-permuter** (`../tools/decomp-permuter`): randomly rewrites a function and keeps changes that lower the diff score.
+  Made for regalloc problems.
+  1. `../venv/Scripts/python.exe tools/permuter_setup.py <unit> <function>` makes `build/permuter/<function>/` from the current `src/<unit>.c` (rebuild first).
+     Static functions are kept, so inlines still inline.
+  2. `tools/permuter.sh <function> -j24 --best-only` runs it (`--debug` compiles once and shows the score).
+     Better candidates land in `build/permuter/<function>/output-<score>-<n>/`.
      `-j24` is the sweet spot on this 12-core/24-thread machine (about 380 iterations/s).
-  Speed: our permuter clone is patched (`tools/decomp-permuter-direct-compile.patch`, apply with
-  `git apply` in `../tools/decomp-permuter` after a fresh clone) to run the compiler from
-  `compile.json` instead of through bash. That made it 2.6x faster, since starting Git Bash on
-  Windows is slow, and much slower with many processes at once. Temp files go to
-  `build/permuter/tmp`, which is excluded from Windows Defender.
+
+  Speed: our permuter clone is patched (`tools/decomp-permuter-direct-compile.patch`, apply with `git apply` in `../tools/decomp-permuter` after a fresh clone) to run the compiler from `compile.json` instead of through bash.
+  That made it 2.6x faster, since starting Git Bash on Windows is slow, and much slower with many processes at once.
+  Temp files go to `build/permuter/tmp`, which is excluded from Windows Defender.
   Its `PERM_*` macros (`PERM_GENERAL`, `PERM_LINESWAP`...) in base.c limit what it tries.
   Needs `build/binutils` (`ninja build/binutils`), MSYS2 `cpp` on PATH and the `toml` package in venv.
+- **refs/mwcc**: the compiler's source (see Where to start).
 
 ## Linking a TU (melee wiki, Guide-to-Linking-TUs)
 
-1. All functions at 100%. If they are and `.text` still isn't, the function order is wrong.
+1. All functions at 100%.
+   If they are and `.text` still isn't, the function order is wrong.
 2. Remove unused declarations or includes that emit data.
 3. Split the TU's data sections in splits.txt and map our symbols to the originals in objdiff.
-4. Put data in the right section (`const`, size), in the right order (declaration order for
-  `.data` and static `.bss`, reverse for global `.bss`/`.sbss`, first use order for `.sdata2` constants).
-5. If `.data` comes out short by the padding before the next file, the next file's first object is
-  aligned: add `align:32` (or whatever fits) to it in symbols.txt (wrLoader: `lbl_8033F5E0`).
-6. If the TU emits a second copy of a constant like `0.0f`, `1.0f` or `0x4330000080000000` (int to
-  float), it is probably two TUs.
+4. Put data in the right section (`const`, size), in the right order (declaration order for `.data` and static `.bss`, reverse for global `.bss`/`.sbss`, first use order for `.sdata2` constants).
+5. If `.data` comes out short by the padding before the next file, the next file's first object is aligned: add `align:32` (or whatever fits) to it in symbols.txt (wrLoader: `lbl_8033F5E0`).
+6. If the TU emits a second copy of a constant like `0.0f`, `1.0f` or `0x4330000080000000` (int to float), it is probably two TUs.
 7. Change `NonMatching` to `Matching` in configure.py, run ninja; `ninja diff` explains link failures.
-8. Generate big data tables with `tools/dump_data.py` (wrBreakable: 13 KB of point arrays and
-  definitions with pointers). Name the objects in symbols.txt first, so pointers come out named.
-  Check the result by comparing
-  `objcopy -O binary -j .data` of our .o against the DOL bytes; only the pointer fields (unrelocated
-  in the .o) and the trailing padding should differ.
-9. If the DOL comes out short, the linker stripped functions nothing relocates to. Compare symbol
-  addresses with `build/binutils/powerpc-eabi-nm.exe build/GWRE01/main.elf`, and add the stripped
-  ones to `force_active` in config.yml (wrIntroMovie: called only through `main`'s state table).
+8. Generate big data tables with `tools/dump_data.py` (wrBreakable: 13 KB of point arrays and definitions with pointers).
+   Name the objects in symbols.txt first, so pointers come out named.
+   Check the result by comparing `objcopy -O binary -j .data` of our .o against the DOL bytes; only the pointer fields (unrelocated in the .o) and the trailing padding should differ.
+9. If the DOL comes out short, the linker stripped functions nothing relocates to.
+   Compare symbol addresses with `build/binutils/powerpc-eabi-nm.exe build/GWRE01/main.elf`, and add the stripped ones to `force_active` in config.yml (wrIntroMovie: called only through `main`'s state table).

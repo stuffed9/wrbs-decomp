@@ -1,0 +1,121 @@
+# Agent guide for the WRBS decomp
+
+This is the decompilation of Wave Race: Blue Storm (GameCube, `GWRE01`), written in C and compiled with Metrowerks CodeWarrior (MWCC).
+The project-wide guide (Ghidra, Dolphin, naming conventions) is `../CLAUDE.md`.
+This file is about the decomp itself.
+
+Write `.md` files with one sentence per line.
+Markdown joins the lines into one paragraph, and a git diff of a reworded sentence then shows only that line.
+
+## Goal
+
+We reconstruct C source that compiles to the same bytes as the original game, so the target is a matching decomp.
+But the source is the real goal: human-readable C that the NST developers could plausibly have written in 2001.
+A match that needs code no developer would write is worth less than an honest nonmatching function.
+
+## Mindset
+
+Get into the heads of the original developers with the evidence that we have: the binary, the compiler's behavior, the SDK and the reference decomps.
+Doubt every guess, including names, types, control flow and whether a function "looks right".
+
+When a function stalls on a hard choice and there is no strong evidence, leave it nonmatching, write a `TODO`, and move on.
+Evidence often comes later: from a neighboring function, from another TU, from a reference decomp or from Dolphin.
+A wrong commitment is harder to undo than a `TODO`.
+Use judgment: don't give up early on a function that is still making progress either.
+
+Tell the user about the hard calls (ambiguous structure, an uncertain name, a change to a shared header) at the end of the turn, rather than burying them.
+
+## Evidence
+
+WRBS has no linker map and almost no strings, so we rarely have hard proof of names.
+In order of strength, our evidence is:
+
+1. Names from the Dolphin SDK, MusyX and other libraries, matched to `refs/dolsdk2001` or another decomp.
+2. Strings in the binary: OSPanic/OSReport messages with function names, and file names.
+3. Code that matches a reference decomp's source (see the list in `../CLAUDE.md`).
+   Melee and ac-decomp come first: they are launch-era titles with shipped maps.
+   Luigi's Mansion has no map, so its names are its decompilers' guesses, not evidence.
+4. Runtime behavior seen in Dolphin.
+5. How the value is used: what it is passed to, what it is compared with, what sets it.
+
+Our own names (Ghidra, `GWRE01.map`, `symbols.txt`, earlier source) are labels that we gave, often with good reason, but they are not proof.
+Don't use one of them to justify another.
+Reference decomps use other MWCC versions and C++: take source-level facts from them (names, field order, control flow), not register or frame details.
+
+## Fakematches
+
+A fakematch is code that compiles to the same bytes but is clearly not what the developers wrote: pointless casts, temporaries with no meaning, odd control flow, compiler tricks.
+Don't commit fakematches.
+If only a fakematch matches, leave the function nonmatching with a `TODO` that says what is left.
+
+- **The frame is not evidence.** A frame difference can be closed in many ways, so a frame match alone says nothing about the source.
+  If every instruction matches and only the frame or the `r1` offsets differ, the function is "frame-only": say so, and don't add locals whose only job is the frame.
+  A frame that is too small usually means a missing inlined `static` helper, not a missing local (see the stack frame section of `docs/matching-notes.md`).
+  `PAD_STACK(n)` (from melee) is our placeholder for frame space that we can't explain: it says "unknown" and is easy to grep, so prefer it to an invented local.
+  Name an unused local only when there is a reason to think it existed (a copy-paste leftover, like `QvInitDynamicNODVDLOAD`'s `DVDFileInfo`).
+- **When two spellings both match, choose the one that invents nothing.** A plain local beats a new helper, and an existing helper beats a new one.
+- **Follow the file's own idioms.** A form that no other function in the file or the game uses is suspect.
+- **Permuter output is a hint, not source.** Take the idea and write it the way a person would (see Permuter results in `docs/matching-notes.md`).
+- Temporary tricks (`volatile` pads, marker calls, `#pragma dont_inline`) are fine for diagnosis, but remove them before you finish.
+
+## Workflow
+
+Read `docs/matching-notes.md` before you decompile or match anything.
+It has the compiler facts, our tools (`func_diff.py`, `try_variants.py`, `m2c.py`, `dump_data.py`, the permuter) and how to link a TU.
+Add to it when you find a new pattern, and mark where the fact comes from.
+
+Build with `../venv/Scripts/ninja.exe` and use `../venv/Scripts/python.exe` for the tools.
+The user doesn't run objdiff or work in the tree at the same time, so you can use git freely, and you must run the diffs yourself.
+
+### Matching
+
+- Start from a draft: m2c (`tools/m2c.py`) gets branch order, switches and casts right more often than Ghidra.
+  Use it for orientation only, never over the asm.
+- Fix the differences in this order: control flow and call order, then the order of loads and stores, then instruction selection, then registers, then the frame.
+  Registers and the frame often fix themselves once the rest is right.
+- Make one change at a time and rebuild: small changes have non-local effects on registers and scheduling.
+- Read the whole diff before you act, and work on the biggest cluster first.
+- To map source to asm where there are no anchors, call a temporary `extern void marker__(void);`, then remove it.
+- Use a tool (Python, a shell) for arithmetic: offsets, sizes, hex.
+- For register or frame problems that resist guessing, read the compiler: a matching decompilation of `mwcceppc.exe` is in `../refs/mwcc` (it has 1.0, 1.1, 1.2.5 and others).
+  `src/frontend/CInline.c` covers inlining, `src/optimizer/Iro*.c` covers CSE and copy propagation, and `src/backend/` covers register colouring (`Coloring.c`, `InterferenceGraph.c`), the stack frame (`StackFrameEABI.c`), scheduling and the peephole.
+  Use it to explain a difference, then find a source spelling that a person would write.
+
+### A high match % is not correct code
+
+objdiff ignores register names and scores a different offset as a small difference, so a logic bug can hide in the last few percent.
+In SMS, real bugs were found in functions at 97-99.8%:
+
+- a field load at the wrong offset, or a wrong array index,
+- a wrong bit in a mask, or a wrong constant in a compare,
+- a `bl` to the wrong function,
+- two values stored into swapped slots,
+- a misplaced closing brace (only one branch target differs),
+- a wrong stack local passed to a call, hidden because every `r1` offset differs,
+- `MAX` written where the original has `MIN`.
+
+For each operand difference in the diff, check the data flow: which offset feeds which store, which register goes to the call, which branch writes the result.
+
+### Comments in source
+
+Keep comments short and use these markers:
+
+- `// TODO: ...`: a known problem, a suspected inaccuracy, a guess that needs checking, or what is left to match.
+  Keep a `TODO` until a change resolves it, and delete it when it is no longer true.
+- `// fabricated`: the code or name has no evidence; it was invented to make things compile.
+- `// unused, needed for the stack frame size`: an unused local that we think existed.
+- `PAD_STACK(n)` needs no comment.
+
+Field offsets in structs go in comments, like `// 0xDB8`.
+Explain reasoning and evidence in the commit message or in `docs/`, not in long comments in the source.
+
+## Editing files on Windows
+
+These traps have emptied files or silently skipped edits in other projects:
+
+- Don't edit source files with a `python -c` one-liner. Write a script file.
+- PowerShell 5 removes embedded `"` from the arguments of native programs, so a replacement with quotes can silently fail to match.
+- Git Bash `sed -i`, and Python text mode with `newline=""`, can change CRLF files to LF.
+- `Set-Content -Encoding utf8` in PowerShell 5 adds a BOM.
+
+After a scripted edit, check the result with `git diff --stat`.
