@@ -22,6 +22,9 @@ our own work. "Seen here" means we hit it in WRBS.
   A function that touches only one object may still use that object's own symbol (`LoaderIsQueueEmpty`).
 - **`.bss`/`.sbss` order**: globals come out in *reverse* declaration order, statics in declaration
   order (wrLoader, quickView). `.data` keeps declaration order.
+- **String literals of 8 bytes or less go to `.sdata`**, longer ones to `.data`, each in order of
+  first use. Literals in a data initializer are emitted before the object (wrBreakable's
+  `BreakableDefinitions` names).
 - **Small arrays go to `.sdata` too.** An 8-byte table found in `.data` was part of a bigger object
   (quickView `VtxAttrTables`).
 - **Stripped functions leave their strings.** The linker strips unused functions, but their string
@@ -119,6 +122,14 @@ Seen here (QueueVoiceSfx, all three needed to match):
   the compiler caching the address, not a `Foo* p = &Global;` in the source. Write `Global.field`.
 - **Operand registers of `a * b` swapped**: compute one operand into a temp on its own line, with the
   temp declared at the top of the function (declaring it in the inner block did not work).
+- **`Array[i].field` vs a pointer local**: indexing a global array directly (`Fragments[i].pos.x`)
+  lets MWCC strength-reduce it into a pointer in a saved register, set up with a single `addi`. A
+  `frag = &Fragments[i]` or `frag++` local gives an extra `mr` and other registers (wrBreakable's
+  UpdateBreakableFragments and BuildFallingChunkMatrices only matched with plain indexing).
+- **`x = ++x % n`**: a store of `x + 1` followed by a modulo of the same value without reloading it
+  (wrBreakable `NextFragment`). `x++; x = x % n;` reloads, `x = (x + 1) % n` stores once.
+- **`a + i` as a counter**: a value stored with `extsh` and incremented each iteration (`addi r4, r4, 1`)
+  can be `base + i` that MWCC turned into its own induction variable, not a `base++` in the source.
 - **Stores out of source order**: two assignments in a row can come out in the other order. When the
   registers of `x = Global; y = -1;` look swapped, try swapping the statements (IntroMovieUpdate:
   `NextGameState = lbl_80690FF0; TransitionStateMaybe = -1;` gives `sth` before `stw`).

@@ -9,7 +9,7 @@
   (0x80039488), has 13 crossings and 13 inversions. Revisit once some of it is decompiled.
 - **`SetFogTypeOnly` (0x80044F6C)** is at the end of `quickView.c`, but could be the first function of
   `binView.c`. Neither the data nor the callers decide it.
-- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c and wrIntroMovie.c, which have their data too). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
+- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c and wrBreakable.c, which have their data too). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
   still needed before a game file can match.
 - Several file names are guesses (any name without a file name string in the DOL). Only the names
   in `tools/find_tu_boundaries.py`'s `ANCHORS` are proven.
@@ -52,6 +52,13 @@
 - **wrReset.c** is linked (`Matching`). `SmthDvdCheckDiskFailed` is set by `QuitRaceToMenu` when it goes
   back to the menu (cleared every frame by `main`, polled by wrMemCard), so it may be a "quit requested"
   flag; not renamed yet.
+- **wrBreakable.c**: all data, and every function except `ApplyImpactVelocityToFragmentsMaybe` (91%)
+  match; `DrawAnimatedBreakableGeometry` is one register off (99%): the original keeps the
+  fragment index and `&Fragments[idx]` in separate registers. `ApplyImpactVelocityToFragmentsMaybe`
+  has a 0x40 frame saving r31 (ours 8 bytes) and different registers from the start, so the source
+  shape is probably different (an inline with locals?). Some point arrays are longer than any
+  definition uses (tfence, wallbrN, Icewall3, breaktable), probably points of removed types.
+  `BreakableDefinition` fields 0x0-0x16 and 0x24/0x28 (sound ids?) are unknown.
 - **wrIntroMovie.c** is linked (`Matching`). `lbl_80691A08` is cleared by `IntroMovieInit` and never
   read.
 - **Stack padding added for the frame size.** Unknown padding is `PAD_STACK(n)`, or `u8 _[n];` where

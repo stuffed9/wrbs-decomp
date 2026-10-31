@@ -104,6 +104,11 @@ wrCourse.c:
 
 wrBreakable.c:
 	.text       start:0x80091304 end:0x80091C04
+	.data       start:0x802D29E8 end:0x802D5E90
+	.bss        start:0x8061C948 end:0x80620278
+	.sdata      start:0x806908D0 end:0x806909E0
+	.sbss       start:0x806916E8 end:0x806916F8
+	.sdata2     start:0x80693630 end:0x80693650
 
 wrjetski.c:
 	.text       start:0x80091C04 end:0x80099F88
