@@ -119,6 +119,9 @@ Seen here (QueueVoiceSfx, all three needed to match):
   the compiler caching the address, not a `Foo* p = &Global;` in the source. Write `Global.field`.
 - **Operand registers of `a * b` swapped**: compute one operand into a temp on its own line, with the
   temp declared at the top of the function (declaring it in the inner block did not work).
+- **Stores out of source order**: two assignments in a row can come out in the other order. When the
+  registers of `x = Global; y = -1;` look swapped, try swapping the statements (IntroMovieUpdate:
+  `NextGameState = lbl_80690FF0; TransitionStateMaybe = -1;` gives `sth` before `stw`).
 
 ## Permuter results
 
@@ -166,10 +169,6 @@ Game copies of SDK code exist: quickView's `UnpackTexPalette` is texPalette.c's 
   `build/permuter/tmp`, which is excluded from Windows Defender.
   Its `PERM_*` macros (`PERM_GENERAL`, `PERM_LINESWAP`...) in base.c limit what it tries.
   Needs `build/binutils` (`ninja build/binutils`), MSYS2 `cpp` on PATH and the `toml` package in venv.
-
-- **Stores out of source order**: two assignments in a row can come out in the other order. When the
-  registers of `x = Global; y = -1;` look swapped, try swapping the statements (IntroMovieUpdate:
-  `NextGameState = lbl_80690FF0; TransitionStateMaybe = -1;` gives `sth` before `stw`).
 
 ## Linking a TU (melee wiki, Guide-to-Linking-TUs)
 
