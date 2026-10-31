@@ -350,6 +350,7 @@ config.libs = [
             Object(Matching, "ptclObj.c"),
             Object(Matching, "wrLoader.c"),
             Object(Matching, "wrReset.c"),
+            Object(Matching, "mathUnk_8009AA40.c"),
         ],
     ),
 ]
