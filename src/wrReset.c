@@ -1,5 +1,6 @@
 #include <dolphin.h>
 #include <dolphin/si.h>
+#include "placeholder.h"
 
 // Reset button and the "quit race" button combo: shut down sound and graphics, then reset the console
 // or go back to the menu.
@@ -28,8 +29,9 @@ u8 ResetButtonLatched;
 s16 SmthDvdCheckDiskFailed;
 
 void CheckResetRequest(void) {
-    s32 unused; // unused, needed for the stack frame size (type is a guess)
     u32 retrace = VIGetRetraceCount();
+
+    PAD_STACK(4);
 
     if (!ResetButtonLatched) {
         ResetButtonLatched = OSGetResetButtonState();
@@ -77,7 +79,7 @@ BOOL CheckQuitRaceButtonCombo(void) {
 }
 
 void QuitRaceToMenu(void) {
-    s32 unused; // unused, needed for the stack frame size (type is a guess)
+    PAD_STACK(4);
 
     if (DVDCheckDisk() == 0) {
         VISetBlack(TRUE);

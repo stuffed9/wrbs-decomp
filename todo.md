@@ -50,9 +50,10 @@
 - **wrReset.c** is linked (`Matching`). `SmthDvdCheckDiskFailed` is set by `QuitRaceToMenu` when it goes
   back to the menu (cleared every frame by `main`, polled by wrMemCard), so it may be a "quit requested"
   flag; not renamed yet.
-- **Unused locals added for the stack frame size.** Each has the comment
-  `// unused, needed for the stack frame size` (grep for it). Four functions so far with no other reason
-  for them: `DrawPtclObj`, `QvInitDynamicNODVDLOAD` (2), `CheckResetRequest`, `QuitRaceToMenu`. That's
+- **Stack padding added for the frame size.** Unknown padding is `PAD_STACK(n)`, or `u8 _[n];` where
+  its position matters (include/placeholder.h; grep `PAD_STACK\|u8 _\[`): `DrawPtclObj`,
+  `CheckResetRequest`, `QuitRaceToMenu`. Plausible leftover locals are named and commented
+  `// unused, needed for the stack frame size`: `QvInitDynamicNODVDLOAD` (2). That's
   common enough that it may be something else (a macro, an inline, a compiler setting). Revisit when
   we know more.
 - MusyX functions are named `SndWriteFlag`, `SndFXKeyOff`... in our symbols, but the real API is

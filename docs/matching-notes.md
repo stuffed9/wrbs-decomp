@@ -34,8 +34,11 @@ our own work. "Seen here" means we hit it in WRBS.
   locals (QvInitDynamicNODVDLOAD: a `DVDFileInfo` and a 4-byte local, left over from copy-paste).
   Where you declare it matters: the first local declared gets the highest stack address. In
   DrawPtclObj, a 4-byte local declared first matched; declared last, it changed the register allocation.
-  One 4-byte local takes a frame with r31 saved from 0x10 to 0x18 (wrReset). Mark each one with
-  `// unused, needed for the stack frame size` so we can find them again (list in todo.md).
+  One 4-byte local takes a frame with r31 saved from 0x10 to 0x18 (wrReset).
+  Like melee, write unknown padding as `PAD_STACK(n)` (include/placeholder.h), which goes after the
+  declarations and so gets the lowest address. Where it has to go first, declare `u8 _[n];` as the
+  first local (DrawPtclObj). Only name a local when there's a reason to think it existed
+  (QvInitDynamicNODVDLOAD's leftovers), with `// unused, needed for the stack frame size`.
 - **Assigning in the condition**: `cmpwi r3; stw r3, global` (compare before store, no reload) comes
   from `if ((global = f()) > N)`. Writing `global = f(); if (global > N)` reloads the global (PtclObjInit).
 - **`addi rX, rY, 0` vs `mr rX, rY`**: MWCC uses `addi` to move a parameter into its saved register at

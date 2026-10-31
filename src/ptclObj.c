@@ -1,4 +1,5 @@
 #include <dolphin.h>
+#include "placeholder.h"
 
 // Particle objects: scene objects of kind 4, a set of camera-facing quads (e.g. the sun sprites).
 
@@ -57,7 +58,7 @@ s32 PtclObjInit(PtclObj* obj, void* scene) {
 }
 
 void DrawPtclObj(PtclObj* obj, Mtx viewMtx) {
-    s32 unused; // unused, needed for the stack frame size (type is a guess)
+    u8 _[4]; // like PAD_STACK, but it has to be declared first (highest stack address)
     Mtx viewT;
     Mtx m;
     Mtx out;
