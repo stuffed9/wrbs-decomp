@@ -33,3 +33,6 @@ compile_commands.json
 # Miscellaneous
 /*.txt
 *.exe
+
+# From the permuter
+debug_source.c
