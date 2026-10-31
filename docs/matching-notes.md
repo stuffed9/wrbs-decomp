@@ -392,5 +392,7 @@ Game copies of SDK code exist: quickView's `UnpackTexPalette` is texPalette.c's 
    Check the result by comparing `objcopy -O binary -j .data` of our .o against the DOL bytes; only the pointer fields (unrelocated in the .o) and the trailing padding should differ.
    Opaque binary blobs with no pointers (embedded TPL textures) are extracted by dtk instead, as melee, ac-decomp, tww and SFA do: add the symbol to `extract:` in config.yml with `header_type: raw`, and write `static u8 Name[size] ATTRIBUTE_ALIGN(32) = { #include "assets/Name.inc" };`.
    dtk writes the header to `build/GWRE01/include/assets/` and the file itself to `build/GWRE01/bin/assets/` (wrTransition's `WaveMaskTexPalette`, wrhudmap's `MiniMapArrowTexPalette`).
+   Data with typed values (floats, structs, pointers) stays C: small tables in the .c, big ones in a typed `.h` next to it, included where the data goes (`wrBreakableFrags.h`, `wrBreakableDefinitions.h`).
+   pikmin and sms have tool-generated tables as typed C in their own source files (`RumbleData.cpp`).
 9. If the DOL comes out short, the linker stripped functions nothing relocates to.
    Compare symbol addresses with `build/binutils/powerpc-eabi-nm.exe build/GWRE01/main.elf`, and add the stripped ones to `force_active` in config.yml (wrIntroMovie: called only through `main`'s state table).
