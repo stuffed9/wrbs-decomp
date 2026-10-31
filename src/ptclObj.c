@@ -56,9 +56,8 @@ s32 PtclObjInit(PtclObj* obj, void* scene) {
     return 0;
 }
 
-// The unused local is needed for the stack frame size; its name and type are guesses.
 void DrawPtclObj(PtclObj* obj, Mtx viewMtx) {
-    s32 unused;
+    s32 unused; // unused, needed for the stack frame size (type is a guess)
     Mtx viewT;
     Mtx m;
     Mtx out;

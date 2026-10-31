@@ -9,7 +9,7 @@
   (0x80039488), has 13 crossings and 13 inversions. Revisit once some of it is decompiled.
 - **`SetFogTypeOnly` (0x80044F6C)** is at the end of `quickView.c`, but could be the first function of
   `binView.c`. Neither the data nor the callers decide it.
-- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c and wrLoader.c, which have their data too). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
+- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c and wrReset.c, which have their data too). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
   still needed before a game file can match.
 - Several file names are guesses (any name without a file name string in the DOL). Only the names
   in `tools/find_tu_boundaries.py`'s `ANCHORS` are proven.
@@ -41,12 +41,19 @@
   - `VtxAttrTables` groups two 8-byte tables into a struct only because they're in `.data`, not
     `.sdata`. The real grouping is unknown.
   - The linker does strip `Stripped*` dummies (wrLoader links with them), so this is no longer a blocker.
-- **ptclObj.c** is linked (`Matching`). `DrawPtclObj` has an unused 4-byte local declared first,
-  needed for the stack frame size; its type is a guess.
+- **ptclObj.c** is linked (`Matching`).
 - **wrLoader.c** is linked (`Matching`). Only `LoaderAddFile` and `LoaderIsQueueEmpty` are left; the
   loader thread (`LoaderInit`, `LoaderUpdate`, `LoaderDoneCallBack`) was stripped, so `LoaderThread` is
   never set and `LoaderAddFile` would always panic. The 0x5360 bytes before the queue (`lbl_80661440`)
   are probably the thread and its stack. The `align:32` on wrhudmap's `lbl_8033F5E0` is inferred from
   the padding.
+- **wrReset.c** is linked (`Matching`). `SmthDvdCheckDiskFailed` is set by `QuitRaceToMenu` when it goes
+  back to the menu (cleared every frame by `main`, polled by wrMemCard), so it may be a "quit requested"
+  flag; not renamed yet.
+- **Unused locals added for the stack frame size.** Each has the comment
+  `// unused, needed for the stack frame size` (grep for it). Four functions so far with no other reason
+  for them: `DrawPtclObj`, `QvInitDynamicNODVDLOAD` (2), `CheckResetRequest`, `QuitRaceToMenu`. That's
+  common enough that it may be something else (a macro, an inline, a compiler setting). Revisit when
+  we know more.
 - MusyX functions are named `SndWriteFlag`, `SndFXKeyOff`... in our symbols, but the real API is
   `sndWriteFlag`... (refs/MusyX/MusyXSDK_1.5/include/musyx.h). Library names should be kept exactly.

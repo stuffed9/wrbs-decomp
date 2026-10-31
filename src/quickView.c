@@ -95,10 +95,10 @@ static void StrippedQvInitDynamic(void) {
 }
 
 // Copy of QvInitDynamic for data that's already in memory (it reuses one of its messages). The unused
-// locals are left over from it: they're needed for the stack frame size, their names and types are guesses.
+// locals are probably left over from it.
 s32 QvInitDynamicNODVDLOAD(QvStruct* qv) {
-    DVDFileInfo fileInfo;
-    u32 length;
+    DVDFileInfo fileInfo; // unused, needed for the stack frame size (type is a guess)
+    u32 length;           // unused, needed for the stack frame size (type is a guess)
     u8* scene = lbl_805A4448;
 
     if (qv == NULL) {

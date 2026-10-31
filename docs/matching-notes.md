@@ -34,6 +34,8 @@ our own work. "Seen here" means we hit it in WRBS.
   locals (QvInitDynamicNODVDLOAD: a `DVDFileInfo` and a 4-byte local, left over from copy-paste).
   Where you declare it matters: the first local declared gets the highest stack address. In
   DrawPtclObj, a 4-byte local declared first matched; declared last, it changed the register allocation.
+  One 4-byte local takes a frame with r31 saved from 0x10 to 0x18 (wrReset). Mark each one with
+  `// unused, needed for the stack frame size` so we can find them again (list in todo.md).
 - **Assigning in the condition**: `cmpwi r3; stw r3, global` (compare before store, no reload) comes
   from `if ((global = f()) > N)`. Writing `global = f(); if (global > N)` reloads the global (PtclObjInit).
 - **`addi rX, rY, 0` vs `mr rX, rY`**: MWCC uses `addi` to move a parameter into its saved register at
@@ -52,6 +54,8 @@ our own work. "Seen here" means we hit it in WRBS.
   ends with the same store, write it in every branch (SoundQueueUnlink).
 - **Store then re-read** (`stw; lwz; cmpwi`) means two statements: `x--; if (x == 0)`, not
   `if (--x == 0)`, which gives `subic.`.
+- **`bgt body; b end` instead of `ble end`**: the condition is an early `return`, not part of the
+  `if` around the body. `if (!A || B) { if (!C || D <= 30) return; } body;` (CheckResetRequest).
 - **Test, then assign**: `lwz r30, head; cmplwi r30` comes from `if (q.head) { e = q.head; ...}`.
   `e = q.head; if (e)` gives `lwz r0; cmplwi r0; mr r30, r0` (FlushSoundQueue, UpdateSoundQueue).
 - **`r3` reused for a pointer after a loop** (`li r3, 0` on the not-found path) suggests an inlined

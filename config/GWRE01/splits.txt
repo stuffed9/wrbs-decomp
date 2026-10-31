@@ -203,6 +203,7 @@ wrLoader.c:
 
 wrReset.c:
 	.text       start:0x801074C8 end:0x80107708
+	.sbss       start:0x80691E20 end:0x80691E28
 
 wrhudmap.c:
 	.text       start:0x80107708 end:0x801080D8
