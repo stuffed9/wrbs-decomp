@@ -9,7 +9,7 @@
   (0x80039488), has 13 crossings and 13 inversions. Revisit once some of it is decompiled.
 - **`SetFogTypeOnly` (0x80044F6C)** is at the end of `quickView.c`, but could be the first function of
   `binView.c`. Neither the data nor the callers decide it.
-- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c and wrBreakable.c, which have their data too). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
+- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c and THPDraw.c, which have their data too). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
   still needed before a game file can match.
 - Several file names are guesses (any name without a file name string in the DOL). Only the names
   in `tools/find_tu_boundaries.py`'s `ANCHORS` are proven.
@@ -62,6 +62,7 @@
   `BreakableDefinition` fields 0x0-0x16 and 0x24/0x28 (sound ids?) are unknown.
 - **wrIntroMovie.c** is linked (`Matching`). `lbl_80691A08` is cleared by `IntroMovieInit` and never
   read.
+- **THPDraw.c** is linked (`Matching`). It is the SDK's THP player sample, modified by NST (see the comment at the top of the file).
 - **Stack padding added for the frame size.** Unknown padding is `PAD_STACK(n)`, or `u8 _[n];` where
   its position matters (include/placeholder.h; grep `PAD_STACK\|u8 _\[`): `DrawPtclObj`,
   `CheckResetRequest`, `QuitRaceToMenu`. Plausible leftover locals are named and commented

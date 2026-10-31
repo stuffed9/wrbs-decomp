@@ -206,6 +206,7 @@ MTHPMain.c:
 
 THPDraw.c:
 	.text       start:0x8010560C end:0x80105E70
+	.sdata2     start:0x80694270 end:0x80694298
 
 wrGhost.c:
 	.text       start:0x80105E70 end:0x80107380

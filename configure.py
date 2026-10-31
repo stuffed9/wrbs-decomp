@@ -357,6 +357,7 @@ config.libs = [
             Object(Matching, "wrIntroMovie.c"),
             Object(NonMatching, "wrBreakable.c"),
             Object(NonMatching, "wrPad.c"),
+            Object(Matching, "THPDraw.c"),
         ],
     ),
 ]
