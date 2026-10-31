@@ -212,6 +212,11 @@ wrReset.c:
 
 wrhudmap.c:
 	.text       start:0x80107708 end:0x801080D8
+	.data       start:0x8033F5E0 end:0x8033FB48
+	.bss        start:0x806672A8 end:0x806672E8
+	.sdata      start:0x80690E88 end:0x80690E90
+	.sbss       start:0x80691E28 end:0x80691E48
+	.sdata2     start:0x80694330 end:0x80694368
 
 dolphin/base/PPCArch.c:
 	.text       start:0x801080D8 end:0x8010813C

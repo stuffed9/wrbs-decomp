@@ -353,6 +353,7 @@ config.libs = [
             Object(Matching, "wrReset.c"),
             Object(Matching, "mathUnk_8009AA40.c"),
             Object(NonMatching, "wrRumble.c"),
+            Object(NonMatching, "wrhudmap.c"),
         ],
     ),
 ]

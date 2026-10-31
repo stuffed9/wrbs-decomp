@@ -53,6 +53,14 @@ our own work. "Seen here" means we hit it in WRBS.
 - **`int` vs `s32` (`long`) for float conversions**: `v = (s32)f;` stores the `fctiwz` result to the
   stack twice when `v` is a `long`, once when it's an `int`. Two `stfd`s of one `fctiwz` mean a `long`
   variable (UpdateRumbleFromImpacts uses both).
+- **Plain `char` is unsigned, and compares signed**: `lbz` + `cmpwi` is a `char` variable; `u8` gives
+  `cmplwi`, `s8` gives `extsb` (EndOfRacePhase).
+- **`x / 2.0f` vs `x * 0.5f`**: MWCC turns both into a multiply, but `* 0.5f` puts the constant first
+  (`fmuls fD, fHalf, fX`) and `/ 2.0f` puts it second (wrhudmap).
+- **Range checks**: `subi; clrlwi 16; cmplwi 2` on an `s16` is `(u16)(x - 3) <= 2`; `x >= 3 && x <= 5`
+  and a `switch` give two compares (wrhudmap's multiplayer check).
+- **`r4` loaded before an `OSReport`** that doesn't seem to need it: the message has a `%d` and the
+  value is its argument.
 - **Float locals change the frame**: a float expression split into locals (`ax = 3*x; ...`) can add
   stack slots; that, not padding, fixed UpdateRumbleFromImpacts' frame.
 - `-common on` puts uninitialized globals at the end of `.bss` (see common_bss.md). Not checked yet for
