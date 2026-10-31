@@ -1,0 +1,92 @@
+# Matching notes
+
+Techniques and tools for getting WRBS functions to match, collected from other decomps (refs/) and from
+our own work. "Seen here" means we hit it in WRBS.
+
+## Compiler facts
+
+- Game code: GC/1.0, 1.1 or 1.2.5 (we use 1.2.5). Not 1.2.5n: the game has instructions scheduled
+  after `addi r1, r1, N` (stack frame freed), which the 1.2.5n patch prevents. Not 1.3+: those store
+  LR after the `stwu`, the game stores it before (`mflr r0; stw r0, 0x4(r1); stwu ...`).
+- `.sdata`/`.sbss`/`.sdata2` hold objects of 8 bytes or less; bigger ones go to `.data`/`.bss`/`.rodata`.
+  `const` initialized data goes to `.rodata`/`.sdata2` (float literals end up in `.sdata2`).
+- **Global pooling** (melee wiki, Matching-Tricks): when a function makes 3+ references into one
+  `.data`/`.bss` section, MWCC addresses them all from the section base (`...bss.0` + offset). So a
+  run of globals reached from one base register is not necessarily a struct. A direct reference to a
+  symbol anywhere means it really existed as its own object. `.sbss` never pools.
+  Seen here: our `VoiceSfxQueue` uses show up as `...bss.0`; objdiff resolves them fine.
+- Loops only unroll when the counter is exactly `int` (not `s32`).
+- `-common on` puts uninitialized globals at the end of `.bss` (see common_bss.md). Not checked yet for
+  WRBS.
+
+## Control flow patterns (seen here)
+
+- **Branch order follows source order.** If our blocks come out in a different order, swap the
+  `if`/`else` bodies or invert the condition (SoundQueueInsertBefore, UpdateSoundQueue).
+- **Code repeated in each branch is in the source.** MWCC doesn't duplicate tails, so if every branch
+  ends with the same store, write it in every branch (SoundQueueUnlink).
+- **Store then re-read** (`stw; lwz; cmpwi`) means two statements: `x--; if (x == 0)`, not
+  `if (--x == 0)`, which gives `subic.`.
+- **Test, then assign**: `lwz r30, head; cmplwi r30` comes from `if (q.head) { e = q.head; ...}`.
+  `e = q.head; if (e)` gives `lwz r0; cmplwi r0; mr r30, r0` (FlushSoundQueue, UpdateSoundQueue).
+- **`r3` reused for a pointer after a loop** (`li r3, 0` on the not-found path) suggests an inlined
+  static helper returning a pointer (`SoundQueueNewEntry` in QueueVoiceSfx).
+- **Dead computations survive.** A comparison whose result is never used can stay in the asm
+  (OnMusicStreamStatusFetched). Ghidra hides it; read the asm.
+- Two branches in a row after a compare with a constant: probably a `switch`; after a compare with a
+  variable: probably a ternary / MIN / MAX.
+- Repeated blocks are usually a `for` loop.
+- Struct copies (`a = b;`) use `lwz`/`stw` even for float fields; field by field copies use `lfs`/`stfs`.
+- `if (v != 0.0f)` and `if (v)` compare in opposite operand order (`fcmpu f2,f1` vs `f1,f2`).
+
+## Register allocation (tww/docs/regalloc.md)
+
+When only register numbers differ:
+
+1. First make sure the code is equivalent. In objdiff, click a swapped register on each side: the
+   highlighted uses should line up.
+2. Shuffle local declaration order. Seen here: in QueueVoiceSfx it moved things a lot.
+3. Add or remove temp variables, or split an expression over several lines. To swap the operands of
+   `a * (b - c)`, put `b - c` in a temp.
+4. Casts (even pointless ones) and `const` change regalloc.
+5. Inlines: the exact inline matters, and so does how it's written.
+6. Aliases: a local copy of a parameter or global (`VoiceQueue* queue = &VoiceSfxQueue;`, `u32 id = fxId;`)
+   is a separate variable to MWCC and can get another register. Removing an alias can help just as
+   much. Seen here: in QueueVoiceSfx, `queue->` and `VoiceSfxQueue.` give different regalloc.
+7. If none of that works, use the permuter (below).
+
+Registers are handed out roughly in order: params get the highest saved regs (r31 down), in order,
+then locals. A local that lands right after the params is often the param itself (QueueVoiceSfx:
+`fx` sits where `fxId` should be).
+
+## Tools
+
+- **tools/func_diff.py** (ours): per-function diff of our .o against the original asm, ignoring
+  addresses and label names. `../venv/Scripts/python.exe tools/func_diff.py <unit> <function>`.
+- **objdiff**: the GUI shows the same with symbol mapping. For data, set "Function relocation diffs"
+  to "Name or Address" to see relocation mismatches.
+- **m2c** (`../tools/m2c`): decompiles asm to C. Gets branch order, types (`u16` casts...) and
+  switches (including jump tables) right more often than Ghidra, so it's a good first draft.
+  `../venv/Scripts/python.exe tools/m2c.py <unit> <function>` uses our `src/<unit>.c` as context (types,
+  prototypes), preprocessed by MWCC. Quirk: `x != 0xFFFFFFFF` comes out as
+  `(u32)(x + 0x10000) != -1U`.
+- **decomp-permuter** (`../tools/decomp-permuter`): randomly rewrites a function and keeps changes
+  that lower the diff score. Made for regalloc problems.
+  1. `../venv/Scripts/python.exe tools/permuter_setup.py <unit> <function>` makes
+     `build/permuter/<function>/` from the current `src/<unit>.c` (rebuild first). Static functions
+     are kept, so inlines still inline.
+  2. `tools/permuter.sh <function> -j12 --best-only` runs it (`--debug` compiles once and shows the
+     score). Better candidates land in `build/permuter/<function>/output-<score>-<n>/`.
+  Its `PERM_*` macros (`PERM_GENERAL`, `PERM_LINESWAP`...) in base.c limit what it tries.
+  Needs `build/binutils` (`ninja build/binutils`), MSYS2 `cpp` on PATH and the `toml` package in venv.
+
+## Linking a TU (melee wiki, Guide-to-Linking-TUs)
+
+1. All functions at 100%. If they are and `.text` still isn't, the function order is wrong.
+2. Remove unused declarations or includes that emit data.
+3. Split the TU's data sections in splits.txt and map our symbols to the originals in objdiff.
+4. Put data in the right section (`const`, size), in the right order (declaration order for
+  `.data`/`.bss`, first use order for `.sdata2` constants).
+5. If the TU emits a second copy of a constant like `0.0f`, `1.0f` or `0x4330000080000000` (int to
+  float), it is probably two TUs.
+6. Change `NonMatching` to `Matching` in configure.py, run ninja; `ninja diff` explains link failures.
