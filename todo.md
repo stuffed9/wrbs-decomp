@@ -9,7 +9,7 @@
   (0x80039488), has 13 crossings and 13 inversions. Revisit once some of it is decompiled.
 - **`SetFogTypeOnly` (0x80044F6C)** is at the end of `quickView.c`, but could be the first function of
   `binView.c`. Neither the data nor the callers decide it.
-- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c and THPDraw.c, which have their data too). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
+- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, which have their data too). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
   still needed before a game file can match.
 - Several file names are guesses (any name without a file name string in the DOL). Only the names
   in `tools/find_tu_boundaries.py`'s `ANCHORS` are proven.
@@ -80,5 +80,10 @@
   `PollPadsAndMapControllers` only differs in the volatile registers of its auto-assignment loop (see the TODO there).
   `PadStatus` and the `Button*Bitfield` arrays are at the start of `.bss`, outside wrPad's range: maybe common `.bss`, owner unknown.
   `PlayerPadIdxMaybe[n]` is always set to `n`, so its purpose is unclear.
+- **wrjetskishadow.c**: `InitJetSkiShadow` and `FreeJetSkiShadow` match, and the data layout matches.
+  `RenderP1JetSkiShadowTexture` differs only in three registers of its last draw loop (see the TODO there).
+  It is not a shadow: it renders P1's jetski into the reflection texture.
+  Every object in its `.bss`/`.sbss` must be global for the layout to match, even ones only this file uses.
+  `lbl_80691DD8` (a `GXColor`, the copy clear color set by wrWeather) lives here although this file never uses it.
 - MusyX functions are named `SndWriteFlag`, `SndFXKeyOff`... in our symbols, but the real API is
   `sndWriteFlag`... (refs/MusyX/MusyXSDK_1.5/include/musyx.h). Library names should be kept exactly.

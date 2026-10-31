@@ -200,6 +200,10 @@ wrjetskidraw.c:
 
 wrjetskishadow.c:
 	.text       start:0x80103A74 end:0x8010439C
+	.data       start:0x8033F028 end:0x8033F0A8
+	.bss        start:0x8065D188 end:0x8065D5E8
+	.sbss       start:0x80691DC8 end:0x80691DE0
+	.sdata2     start:0x80694230 end:0x80694258
 
 MTHPMain.c:
 	.text       start:0x8010439C end:0x8010560C

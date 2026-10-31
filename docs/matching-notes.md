@@ -133,6 +133,7 @@ Use it to explain a codegen difference, then find a source spelling that a perso
   Writing `global = f(); if (global > N)` reloads the global (PtclObjInit).
 - **`bgt body; b end` instead of `ble end`**: the condition is an early `return`, not part of the `if` around the body.
   `if (!A || B) { if (!C || D <= 30) return; } body;` (CheckResetRequest).
+  Seen here: `beq end; ...; beq body; b end` came from `if (a == 0 || b != -1) return;`; two separate `if (...) return;` gave `bne end` (RenderP1JetSkiShadowTexture).
 - **Test, then assign**: `lwz r30, head; cmplwi r30` comes from `if (q.head) { e = q.head; ...}`.
   `e = q.head; if (e)` gives `lwz r0; cmplwi r0; mr r30, r0` (FlushSoundQueue, UpdateSoundQueue).
 - **Control flow that looks like a `goto`** is almost always a `return` inside an inlined function, and the jump target is the end of the expansion (SMS).
@@ -229,6 +230,7 @@ How MWCC colours registers (SMS, from `CodeGen.c` and `Coloring.c`):
   If the target computes an argument in `r3` before setting `r3` up, the value was a local.
 - **Constant locals**: `li rN, K` next to `slwi rM, rV, n` where `rV` also holds `K` is one variable used twice.
 - **Chained assignment**: `f32 y; f32 g = y = p->y;` gives one load and one `fmr`; `f32 y = p->y; f32 g = y;` gives a temp and two copies.
+  Seen here: `scene = CurScenePtr = x;` instead of `scene = x; CurScenePtr = scene;` changed the colouring of the whole function (RenderP1JetSkiShadowTexture: 166 to 28 wrong lines).
 - **One value written twice into one variable is one node**: `u32 v = s->x; v <<= 16; r |= v;` uses one register, `r |= s->x << 16;` two.
 - **A move between two named locals never coalesces.** A dead `fmr f1, f0` before the epilogue means two variables: an inner one feeding an outer one that the function returns.
 
