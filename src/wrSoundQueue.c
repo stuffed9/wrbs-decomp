@@ -154,35 +154,33 @@ static VoiceQueueEntry* SoundQueueNewEntry(VoiceQueue* queue, u16 fxId, u16 sndF
     return NULL;
 }
 
-// Non-matching: register allocation (fx should share fxId's register, r24)
+// Non-matching: register allocation (fxId should share fxId's register, r24)
 void QueueVoiceSfx(u32 fxId, u16 sndFlag0Value, u16 priority, u16 delay, u16 timeout, u32 flags) {
-    VoiceQueue* queue = &VoiceSfxQueue;
     VoiceQueueEntry* entry;
     VoiceQueueEntry* newEntry;
-    u16 fx;
     u16 fl;
     BOOL replacePlaying;
     BOOL replace;
 
-    if (queue->flags & 1) {
-        queue->flags &= ~1;
-        queue->flags |= 2;
-    } else if (queue->flags & 2) {
+    if (VoiceSfxQueue.flags & 1) {
+        VoiceSfxQueue.flags &= ~1;
+        VoiceSfxQueue.flags |= 2;
+    } else if (VoiceSfxQueue.flags & 2) {
         return;
     }
     if (fxId == 0xFFFFFFFF) {
         return;
     }
     if (!(fxId & 0x80000000)) {
-        fxId += queue->fxIdBase;
+        fxId += VoiceSfxQueue.fxIdBase;
     }
     fl = flags;
-    fx = fxId;
+    fxId &= 0xFFFF;
     if (flags & 8) {
         if (fl & 0x8000) {
-            PlaySfx(fx, -VoiceVolSetting * ((fl >> 8) & 0x7F) / 0x7F, 0x40);
+            PlaySfx(fxId, -VoiceVolSetting * ((fl >> 8) & 0x7F) / 0x7F, 0x40);
         } else {
-            PlaySfx(fx, -VoiceVolSetting, 0x40);
+            PlaySfx(fxId, -VoiceVolSetting, 0x40);
         }
         return;
     }
@@ -190,10 +188,10 @@ void QueueVoiceSfx(u32 fxId, u16 sndFlag0Value, u16 priority, u16 delay, u16 tim
     replacePlaying = fl & 1;
     replace = FALSE;
     if (fl & 0x10) {
-        SndFXAssignVolGroup2FXId(fx, 0xFE);
+        SndFXAssignVolGroup2FXId(fxId, 0xFE);
     }
-    for (entry = queue->head; entry != NULL; entry = entry->next) {
-        if ((fl & 0x40) && entry->fxId == fx) {
+    for (entry = VoiceSfxQueue.head; entry != NULL; entry = entry->next) {
+        if ((fl & 0x40) && entry->fxId == fxId) {
             return;
         }
         if (entry->voiceId != 0xFFFFFFFF) {
@@ -212,13 +210,13 @@ void QueueVoiceSfx(u32 fxId, u16 sndFlag0Value, u16 priority, u16 delay, u16 tim
         }
     }
     if (!replace) {
-        newEntry = SoundQueueNewEntry(queue, fx, sndFlag0Value, priority, delay, timeout, flags);
+        newEntry = SoundQueueNewEntry(&VoiceSfxQueue, fxId, sndFlag0Value, priority, delay, timeout, flags);
         if (newEntry != NULL) {
-            SoundQueueInsertBefore(queue, entry, newEntry);
+            SoundQueueInsertBefore(&VoiceSfxQueue, entry, newEntry);
         }
     } else {
         SndFXKeyOff(entry->voiceId);
-        entry->fxId = fx;
+        entry->fxId = fxId;
         entry->delay = delay;
         entry->timeout = timeout;
         entry->priority = priority;
