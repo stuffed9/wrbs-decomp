@@ -1264,8 +1264,8 @@ void BuildFallingChunkMatricesMaybe_80091948(void) {
 
 void DrawAnimatedBreakableGeometry(void) {
     s16 i;
-    Mtx* mtxs;
     s16 idx;
+    Mtx* mtxs;
 
     if (IsDrawingReflection) {
         mtxs = FragmentReflectionMtx[PlayerWindowToRender];

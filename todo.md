@@ -53,8 +53,7 @@
   back to the menu (cleared every frame by `main`, polled by wrMemCard), so it may be a "quit requested"
   flag; not renamed yet.
 - **wrBreakable.c**: all data, and every function except `ApplyImpactVelocityToFragmentsMaybe` (91%)
-  match; `DrawAnimatedBreakableGeometry` is one register off (99%): the original keeps the
-  fragment index and `&Fragments[idx]` in separate registers. `ApplyImpactVelocityToFragmentsMaybe`
+  match. `ApplyImpactVelocityToFragmentsMaybe`
   has a 0x40 frame saving r31 (ours 8 bytes) and different registers from the start, so the source
   shape is probably different (an inline with locals?).
   10 minutes of permuter (1920 to 1355) got closer by putting `objIdx` and `mirror` in a stack

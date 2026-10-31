@@ -144,16 +144,16 @@ To see what a candidate changed, compile its function into our TU and isolate ea
 QvLoadTexture the match needed a 64-bit mask on `wrapT`: noise, but it pointed at how `wrapT` reached
 the call, and the real answer was ternaries in the call.
 
-How long to run: the best scores came at 14 s and 160 s in two runs (4 and 8 minutes), and nothing
-new came after about 5 minutes. Run 3-5 minutes; if nothing useful by then, rethink the source. Confirmed again later: 35-minute runs
-on StartTurboRumble and DrawMiniMap gave only noise. Two runs at once with `-j12` each work fine.
+How long to run: **3 minutes** normally, **5 minutes** for a long run, **10 minutes** at most, as an
+exception. The best scores came at 14 s and 160 s in two runs (4 and 8 minutes), nothing new came
+after about 5 minutes, and 35-minute runs on StartTurboRumble and DrawMiniMap gave only noise. If
+nothing useful comes by then, rethink the source. Two runs at once with `-j12` each work fine.
 Noise can still hint at the shape: when the best candidates move locals into a stack array, the
 original probably keeps those locals on the stack (a struct, an array, or an inline's locals).
 
-**Trying variants by hand**: for a handful of candidates (declaration orders, a pointer local vs
-indexing), a small script that rewrites the function, runs ninja and counts `func_diff.py` lines is
-faster than the permuter and keeps the source natural. Filter out lines that only differ by pooled
-names (`...bss.0`, `...data.0`, `"@92"`) or they swamp the count.
+**Try a handful of variants first** (declaration orders, a pointer local vs indexing, a type) with
+`tools/try_variants.py` (see Tools): it's faster than the permuter and keeps the source natural.
+`--decl-orders` made wrBreakable's DrawAnimatedBreakableGeometry match after a hand search missed it.
 
 ## Headers
 
@@ -166,6 +166,16 @@ Game copies of SDK code exist: quickView's `UnpackTexPalette` is texPalette.c's 
 
 - **tools/func_diff.py** (ours): per-function diff of our .o against the original asm, ignoring
   addresses and label names. `../venv/Scripts/python.exe tools/func_diff.py <unit> <function>`.
+- **tools/try_variants.py** (ours): tries source variants of one function and prints how many asm
+  lines each gets wrong, ignoring symbol names (pooled `...bss.0`, `"@92"`). Variants are text
+  replacements in a Python file, or `--decl-orders` for every order of the function's declarations.
+  The source is restored unless `--keep` (keeps the best).
+  `../venv/Scripts/python.exe tools/try_variants.py <unit> <function> (<variants.py> | --decl-orders) [--keep]`.
+- **tools/dump_data.py** (ours): prints C initializers for the objects starting in an address range of
+  the DOL, using symbols.txt; pointers become names, pointed-to strings become literals.
+  `--fmt` gives the fields of one element (`fff` for a Vec array, `ffffhhhhhhpsII` for
+  wrBreakable's definitions; letters in the script). Without it, words are guessed (pointer, float, hex).
+  `../venv/Scripts/python.exe tools/dump_data.py 0x802D29E8 0x802D4EC0 --fmt fff`.
 - **objdiff**: the GUI shows the same with symbol mapping. For data, set "Function relocation diffs"
   to "Name or Address" to see relocation mismatches.
 - **m2c** (`../tools/m2c`): decompiles asm to C. Gets branch order, types (`u16` casts...) and
@@ -201,9 +211,9 @@ Game copies of SDK code exist: quickView's `UnpackTexPalette` is texPalette.c's 
 6. If the TU emits a second copy of a constant like `0.0f`, `1.0f` or `0x4330000080000000` (int to
   float), it is probably two TUs.
 7. Change `NonMatching` to `Matching` in configure.py, run ninja; `ninja diff` explains link failures.
-8. Big data tables (wrBreakable: 13 KB of point arrays and definitions with pointers) are best
-  generated from the DOL with a script: read the DOL section table, dump each object in order, and
-  turn pointers into the names of the objects they point to. Check the result by comparing
+8. Generate big data tables with `tools/dump_data.py` (wrBreakable: 13 KB of point arrays and
+  definitions with pointers). Name the objects in symbols.txt first, so pointers come out named.
+  Check the result by comparing
   `objcopy -O binary -j .data` of our .o against the DOL bytes; only the pointer fields (unrelocated
   in the .o) and the trailing padding should differ.
 9. If the DOL comes out short, the linker stripped functions nothing relocates to. Compare symbol
