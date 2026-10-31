@@ -33,3 +33,15 @@ force_active:
   - ResultStateUpdate
   - ResultStateDraw
   - ResultStateEnd
+
+# Binary data embedded in game code. The .c files #include the headers (dtk writes them to
+# build/GWRE01/include); the binaries go to build/GWRE01/bin.
+extract:
+  - symbol: WaveMaskTexPalette
+    binary: assets/WaveMaskTexPalette.tpl
+    header: assets/WaveMaskTexPalette.inc
+    header_type: raw
+  - symbol: MiniMapArrowTexPalette
+    binary: assets/MiniMapArrowTexPalette.tpl
+    header: assets/MiniMapArrowTexPalette.inc
+    header_type: raw

@@ -194,6 +194,11 @@ wrGuiDrawText.c:
 
 wrTransition.c:
 	.text       start:0x800F9078 end:0x800FA154
+	.data       start:0x80336C60 end:0x80338CD8
+	.bss        start:0x8065AA70 end:0x8065AA90
+	.sdata      start:0x80690CE0 end:0x80690D08
+	.sbss       start:0x80691D60 end:0x80691D90
+	.sdata2     start:0x80694188 end:0x806941C8
 
 wrjetskidraw.c:
 	.text       start:0x800FA154 end:0x80103A74

@@ -72,6 +72,7 @@ Use it to explain a codegen difference, then find a source spelling that a perso
 - **`x / 2.0f` vs `x * 0.5f`**: MWCC turns both into a multiply, but `* 0.5f` puts the constant first (`fmuls fD, fHalf, fX`) and `/ 2.0f` puts it second (wrhudmap).
 - **`-x` vs `-1.0f * x`**: `-x` gives `fneg`; an `fmuls` by a `-1.0` constant means the source wrote `-1.0f * x` (SMS).
 - **`r4` loaded before an `OSReport`** that doesn't seem to need it: the message has a `%d` and the value is its argument.
+- **`extsh` on a `u8` passed as an `s16` argument** means an `int` expression: `GXPosition3s16(0 + off, ...)` sign-extends, `GXPosition3s16(off, ...)` doesn't (wrTransition, where the x values are `-128 - off`, `0 - off`, `0 + off`, `128 + off`).
 - **Signedness and width show in the compare**: `cmpwi` vs `cmplwi`, `extsb`/`extsh` vs `clrlwi`.
   Fix the declared type (of a parameter, a return value, a local, a field) before you add a cast (SMS).
 - **A cast on a store**: `clrlwi r0, r3, 24; sth r0` after a call is `field = (u8)f();`; without the cast, MWCC stores `r3` directly (SMS).
@@ -92,6 +93,8 @@ Use it to explain a codegen difference, then find a source spelling that a perso
 - **Global pooling** (melee wiki, Matching-Tricks): when a function makes 3+ references into one `.data`/`.bss` section, MWCC addresses them all from the section base (`...bss.0` + offset).
   So a run of globals reached from one base register is not necessarily a struct.
   A direct reference to a symbol anywhere means it really existed as its own object.
+  Except for the first object of a section: the DOL has no relocations, so dtk names a pooled `...bss.0 + 0` with that object's symbol.
+  Seen here: wrTransition's `ScreenTransition2_ConvergingImages` shows `WaveMaskTexObj@ha` in the original asm, but only matches with the object defined in the TU (pooled, base hoisted to the prologue); as an `extern` the base was loaded at first use.
   `.sbss` never pools.
   Seen here: our `VoiceSfxQueue` uses show up as `...bss.0`; objdiff resolves them fine.
   Seen here: quickView's functions address its whole `.data` (tables, then strings) from `TexCoordIds`, so our `.data` must match byte for byte before their offsets do.
@@ -290,6 +293,8 @@ What reserves a slot:
   So **a frame that is too small usually means a missing inlined helper**, or a deeper chain of them, and rarely a missing local.
   A frame that is too big usually means one inline too many.
 - **Float locals** change the frame: a float expression split into locals (`ax = 3*x; ...`) can add stack slots; that, not padding, fixed UpdateRumbleFromImpacts' frame.
+- **A loop counter passed to a narrower inline parameter** costs frame space.
+  Seen here: wrTransition's WaveWipe had a frame 0x10 too big with `for (s32 i...) GXPosition1x8(i);`; writing the 4 vertices out (or a `u8 i`) matched.
 - Each int-to-float conversion site reserves 8 bytes (SMS).
   A struct or array local reserves its slot even when it lives in registers.
   A constant local that MWCC folds at every use keeps its slot.
@@ -385,5 +390,7 @@ Game copies of SDK code exist: quickView's `UnpackTexPalette` is texPalette.c's 
 8. Generate big data tables with `tools/dump_data.py` (wrBreakable: 13 KB of point arrays and definitions with pointers).
    Name the objects in symbols.txt first, so pointers come out named.
    Check the result by comparing `objcopy -O binary -j .data` of our .o against the DOL bytes; only the pointer fields (unrelocated in the .o) and the trailing padding should differ.
+   Opaque binary blobs with no pointers (embedded TPL textures) are extracted by dtk instead, as melee, ac-decomp, tww and SFA do: add the symbol to `extract:` in config.yml with `header_type: raw`, and write `static u8 Name[size] ATTRIBUTE_ALIGN(32) = { #include "assets/Name.inc" };`.
+   dtk writes the header to `build/GWRE01/include/assets/` and the file itself to `build/GWRE01/bin/assets/` (wrTransition's `WaveMaskTexPalette`, wrhudmap's `MiniMapArrowTexPalette`).
 9. If the DOL comes out short, the linker stripped functions nothing relocates to.
    Compare symbol addresses with `build/binutils/powerpc-eabi-nm.exe build/GWRE01/main.elf`, and add the stripped ones to `force_active` in config.yml (wrIntroMovie: called only through `main`'s state table).
