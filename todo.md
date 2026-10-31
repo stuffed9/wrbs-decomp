@@ -62,9 +62,10 @@
   we know more.
 - **wrRumble.c**: all functions match except `StartTurboRumble`. The original has
   `bne set; blr` for the `RacePhaseMaybe != 0` check, ours `beqlr`. Every if/return/else shape, a
-  switch, an inline, and 3 minutes of permuter (best score 100) didn't help.
+  switch, an inline, and about 35 minutes of permuter over two runs (best score 100, all noise) didn't help.
 - **wrhudmap.c**: all functions and data written; everything matches except register allocation in
   `DrawMiniMap`'s arrow position math (f1/f3/f5/f6 temporaries). Its frame needs two float locals
-  (`centerX`/`centerZ` are a guess). `lbl_80691E40` (map y offset, set by wrStatus) not renamed.
+  (`centerX`/`centerZ` are a guess). About 35 minutes of permuter got 5700 to 3590, with noise only
+  (temps, `inline_fn`s, comma expressions). `lbl_80691E40` (map y offset, set by wrStatus) not renamed.
 - MusyX functions are named `SndWriteFlag`, `SndFXKeyOff`... in our symbols, but the real API is
   `sndWriteFlag`... (refs/MusyX/MusyXSDK_1.5/include/musyx.h). Library names should be kept exactly.
