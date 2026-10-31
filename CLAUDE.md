@@ -7,6 +7,20 @@ This file is about the decomp itself.
 Write `.md` files with one sentence per line.
 Markdown joins the lines into one paragraph, and a git diff of a reworded sentence then shows only that line.
 
+## Contents
+
+This file is longer than a first read shows: read all of it, every section below applies.
+
+- [Goal](#goal): a matching decomp, but readable C that the developers could have written comes first.
+- [Mindset](#mindset): doubt guesses, leave hard functions nonmatching with a `TODO`, report hard calls.
+- [Evidence](#evidence): the ranked kinds of evidence for names and code, and what doesn't count.
+- [Fakematches](#fakematches): what not to commit, the frame is not evidence, `PAD_STACK`, permuter output.
+- [Workflow](#workflow): read `docs/matching-notes.md` first, how to build and which tools to use.
+  - [Matching](#matching): m2c drafts, the order to fix diffs in, markers, reading the MWCC source.
+  - [A high match % is not correct code](#a-high-match--is-not-correct-code): logic bugs that hide in the last few percent.
+  - [Comments in source](#comments-in-source): `TODO`, `// fabricated` and the other markers, field offset comments.
+- [Editing files on Windows](#editing-files-on-windows): shell and encoding traps that empty files or skip edits.
+
 ## Goal
 
 We reconstruct C source that compiles to the same bytes as the original game, so the target is a matching decomp.

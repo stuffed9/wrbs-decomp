@@ -12,6 +12,24 @@ Where a fact comes from:
 
 When the notes disagree with what you see, trust the asm and fix the notes.
 
+## Contents
+
+This file is long: read the sections that apply to your problem, and skim the rest so you know what's there.
+
+- [Where to start](#where-to-start): the order to fix differences in, and where in `refs/mwcc` to read the compiler.
+- [Compiler facts](#compiler-facts): compiler version and flags, `fp_contract`, `int` vs `s32`, `char`, float constants, casts and signedness.
+- [Data and sections](#data-and-sections): `.sdata` vs `.data`, string literals, global pooling, `.bss` order, stripped functions.
+- [Control flow](#control-flow): branch order, ternaries, switches, range checks, `goto`-like returns, argument evaluation order.
+- [Inlining (SMS)](#inlining-sms): the 15-statement gate, the inline pass ladder, when a call stays a `bl`, spotting inlined wrappers.
+- [Loads, stores and CSE (SMS)](#loads-stores-and-cse-sms): no reordering, cache-killing calls and stores, global vs local base, locals in memory.
+- [Register allocation](#register-allocation-twwdocsregallocmd-sms): what to try for regalloc, and how declaration order, temps and aliases pick registers.
+- [Loops](#loops): unrolling and the counter type, strength reduction, constant hoisting, pointer advances.
+- [The stack frame](#the-stack-frame): frame arithmetic, what reserves a slot, where locals go, what to do with a frame difference.
+- [Permuter results](#permuter-results): how to read permuter output, how long to run it, `try_variants.py` first.
+- [Headers](#headers): where the SDK headers come from.
+- [Tools](#tools): `func_diff.py`, `try_variants.py`, `dump_data.py`, objdiff, m2c, decomp-permuter, with command lines.
+- [Linking a TU](#linking-a-tu-melee-wiki-guide-to-linking-tus): the steps from all functions at 100% to a linked TU.
+
 ## Where to start
 
 Fix the differences in this order (SMS):
