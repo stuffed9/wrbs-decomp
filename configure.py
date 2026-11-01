@@ -370,6 +370,7 @@ config.libs = [
             Object(Matching, "THPDraw.c"),
             Object(NonMatching, "wrjetskishadow.c"),
             Object(NonMatching, "wrTransition.c"),
+            Object(NonMatching, "wrReward.c"),
         ],
     ),
     DolphinLib(

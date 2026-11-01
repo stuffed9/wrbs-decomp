@@ -162,6 +162,9 @@ wrCredits.c:
 
 wrReward.c:
 	.text       start:0x800CEBD0 end:0x800CF998
+	.data       start:0x802E4CA8 end:0x802E4D00
+	.sbss       start:0x80691A40 end:0x80691A78
+	.sdata2     start:0x80693E28 end:0x80693E38
 
 wrOpening.c:
 	.text       start:0x800CF998 end:0x800D0EA8
