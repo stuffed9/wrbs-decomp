@@ -9,7 +9,7 @@
   (0x80039488), has 13 crossings and 13 inversions. Revisit once some of it is decompiled.
 - **`SetFogTypeOnly` (0x80044F6C)** is at the end of `quickView.c`, but could be the first function of
   `binView.c`. Neither the data nor the callers decide it.
-- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c and wrReward.c, which have their data too). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
+- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c, wrReward.c and wrGroundTracks.c, which have their data too). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
   still needed before a game file can match.
 - Several file names are guesses (any name without a file name string in the DOL). Only the names
   in `tools/find_tu_boundaries.py`'s `ANCHORS` are proven.
@@ -108,3 +108,11 @@
   Its `.data` (step frame tables), `.sbss` and `.sdata2` are split and defined in the source; the trailing 4 bytes of `.data` and `.sdata2` are padding.
   `lbl_8016E870` (announcer timings, only used here, but its `.rodata` bounds are unclear) and `lbl_8016DD08` (shared with wrRaceLogic and wrResult) are still extern.
   `RewardOverlayDraw` has an unexplained 8-byte local (`u8 _[8]`) after `color`.
+- **wrGroundTracks.c**: `InitJetSkiGroundTracks` and `FreeJetSkiGroundTracks` match (the data layout too, except `.rodata` and the `.sdata2` constants, which are not defined here).
+  `DrawJetSkiGroundTracks` has the right structure and differs in registers and the frame (loop variables of the strip loop).
+  `UpdateJetSkiGroundTracks` is a draft: the original keeps its loop counter on the stack and the pointers to `GroundTrackHullPointIdxMaybe` in registers, and has a 0xA0 frame (ours 0x98).
+  The 8-bit mask of hull points is probably built by an inline, the `HullPointLeavesTrack` / `StartTrackRun` helpers are guesses.
+  The `.bss` blob `JetSkiGroundTracksTexObj` was split into the ribbon arrays from how the code indexes them.
+  The hull point indices are two separate 4-entry `.sdata` arrays (the second was `lbl_806906D8`), so the 8 indices are not one array.
+  `lbl_8016DA20` (track texture per surface type) and `lbl_8016DA44` (texture coordinates) are `.rodata` that may be shared; not split yet.
+  `JetSkiGroundTracksSource` is written but its readers (if any) are not checked.

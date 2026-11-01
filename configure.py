@@ -371,6 +371,7 @@ config.libs = [
             Object(NonMatching, "wrjetskishadow.c"),
             Object(NonMatching, "wrTransition.c"),
             Object(NonMatching, "wrReward.c"),
+            Object(NonMatching, "wrGroundTracks.c"),
         ],
     ),
     DolphinLib(
