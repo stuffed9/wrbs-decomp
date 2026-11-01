@@ -9,7 +9,7 @@
   (0x80039488), has 13 crossings and 13 inversions. Revisit once some of it is decompiled.
 - **`SetFogTypeOnly` (0x80044F6C)** is at the end of `quickView.c`, but could be the first function of
   `binView.c`. Neither the data nor the callers decide it.
-- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c, wrReward.c and wrGroundTracks.c, which have their data too). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
+- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c, wrReward.c, wrGroundTracks.c and wrFreeRoam.c, which have their data too). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
   still needed before a game file can match.
 - Several file names are guesses (any name without a file name string in the DOL). Only the names
   in `tools/find_tu_boundaries.py`'s `ANCHORS` are proven.
@@ -116,3 +116,10 @@
   The hull point indices are two separate 4-entry `.sdata` arrays (the second was `lbl_806906D8`), so the 8 indices are not one array.
   `lbl_8016DA20` (track texture per surface type) and `lbl_8016DA44` (texture coordinates) are `.rodata` that may be shared; not split yet.
   `JetSkiGroundTracksSource` is written but its readers (if any) are not checked.
+- **wrFreeRoam.c**: all six functions written, `.text` and every data section split.
+  `LoadFreeRoamMapTPL` and `EndFreeRoamMap` match.
+  `InitFreeRoamMap` and `UpdateFreeRoamMapIconRotation` are close (loop base register, `cmplwi` vs `cmpwi` on the d-pad test, frame 8 bytes small).
+  `DrawFreeRoamMapMaybe` and `DrawFreeRoamCompass` are unchecked m2c-based drafts (the order of the two int-to-float constants in `.sdata2` differs).
+  `.data`, `.sdata`, `.rodata` and the `.sbss` layout match; `.bss` and `.rodata` are 4 bytes short of the split only because of trailing alignment.
+  `FreeRoamMapBoundsArray` is a fabricated name for the 9x4 floats after the path table.
+  `lbl_806579C8` is a `DVDFileInfo` followed by the six map `GXTexObj`s.

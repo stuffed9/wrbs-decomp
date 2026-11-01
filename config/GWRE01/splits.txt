@@ -184,6 +184,12 @@ wrWeather.c:
 
 wrFreeRoam.c:
 	.text       start:0x800E227C end:0x800E3070
+	.rodata     start:0x80173670 end:0x80173680
+	.data       start:0x8032FDE0 end:0x8032FF38
+	.bss        start:0x806579C8 end:0x80657AC8
+	.sdata      start:0x80690C08 end:0x80690C18
+	.sbss       start:0x80691BE8 end:0x80691C10
+	.sdata2     start:0x80693FF0 end:0x80694040
 
 wrTutorial.c:
 	.text       start:0x800E3070 end:0x800E77C4
