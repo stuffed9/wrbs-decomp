@@ -89,6 +89,10 @@
   Every `.sbss` object must be global, declared in reverse address order, like wrjetskishadow.
   The TPL has one texture, but ConvergingImages loads `WaveMaskTexObj[0..3]`, reading past it into wrjetskidraw's `.bss`: probably a leftover transition.
   `GetTranslationMatrix` is the SDK's `MTXTrans` (mtx.c order and body); its neighbours `GetAxisRotationMatrix`, `GetRotationMatrixSinCos` and `GetDiagonalMatrix34` are probably `MTXRotRad`, `MTXRotTrig` and `MTXScale`, not checked yet.
+- **wrSaveData.c**: `LoadGameDataFromSaveSlot`, `StoreGameDataToSaveSlot` and `SaveGhostToCard` match.
+  `ResetGameDataToDefaults` has the right structure but the first loop (record copies) uses more callee-saved registers.
+  The default record tables are generated into `wrSaveDataDefaults.h` as pooled `static const` arrays (they come out as `...rodata.0`).
+  Its other data is not split yet, and `TimeRecord` and the save buffer offsets are unverified guesses at the layout.
 - **Dolphin SDK**: base, os, db, mtx, ai, ar, dsp, gx and some card files match on code (see SDK sources in `docs/matching-notes.md`).
   None are linked yet: their `.data`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges aren't split.
   dvd, vi, pad and most of card differ from dolsdk2001: port pikmin's GPIE01_00 versions (vi has `VERSION_GPIE01_00` code).
