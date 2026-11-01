@@ -1,5 +1,6 @@
 #include <dolphin.h>
 #include <math.h>
+#include "placeholder.h"
 
 // Positional (3D) sounds: emitters placed in the course by the per-course .ssl files,
 // plus the volume/pan/pitch maths that places them around the player(s).
@@ -11,12 +12,12 @@ typedef struct SoundInstance {
     f32* offsetZ;  // 0xC
     f32 maxDist;   // 0x10 TODO: fabricated name
     f32 minDist;   // 0x14 TODO: fabricated name
-    s16 pitch;     // 0x18
+    u16 pitch;     // 0x18
     u8 volume;     // 0x1A
     u8 counter;    // 0x1B
     u16 sfxId;     // 0x1C
     u32 voice;     // 0x20, -1 when not playing
-    u32 flags;     // 0x24
+    s32 flags;     // 0x24
 } SoundInstance;
 
 // One source in a loaded .ssl file
@@ -25,8 +26,8 @@ typedef struct SslSource {
     f32 z;       // 0x4
     f32 maxDist; // 0x8
     f32 minDist; // 0xC
-    u16 sfxId;   // 0x10 TODO: the file stores a word here, check the high half
-    u32 flags;   // 0x14
+    s32 sfxId;   // 0x10
+    s32 flags;   // 0x14
 } SslSource;
 
 typedef struct SslFile {
@@ -60,6 +61,11 @@ typedef struct RacerSfxState {
     f32 fade; // 0x28
     u8 unk2C[0xA4 - 0x2C];
 } RacerSfxState;
+
+// Only the field that this file reads
+typedef struct RaceContext {
+    s16 currentLap;
+} RaceContext;
 
 #define SOUND_MAX_INSTANCES 25
 #define SOUND_MAX_PLAYERS 4
@@ -105,40 +111,43 @@ extern u8* SoundDefaultVolumes;
 
 extern s16 NumHumanPlayers;
 extern s32 NextGameState;
-extern s16 RaceContexts;
+extern RaceContext RaceContexts[];
 extern RacerSfxState RacerSfxStates[];
 
+extern f32 log10f(f32 x);
+extern f64 pow(f64 x, f64 y);
 extern s32* LoadSndFile(char* name, void* buf, s32 flags);
 extern s32 StartSfxWithVolume(u16 sfxId, u8 volume, s32 a, s32 b);
 extern void SndFXCtrl(u32 voice, u32 ctrl, u8 value);
 extern void SndFXCtrl14(u32 voice, u32 ctrl, s32 value);
 extern void SndFXKeyOff(u32 voice);
-extern s32 SndFXCheck(u32 voice);
+extern u32 SndFXCheck(u32 voice);
 
 void InitSpatialSoundData(void) {
+    CourseSslEntry* entry;
     s32 i;
     s32 j;
     s32 buf[3];
-    CourseSslEntry* entry;
+    PAD_STACK(0x1C);
 
     SoundVolumeCurve[0] = 0;
     for (i = 1; i < 128; i++) {
         SoundVolumeCurve[i] =
-            127.0 - 127.0 * pow(SoundVolumeCurveBase, (20.0f * log10f((f32)((127 - i) * (127 - i)) / 16129.0f)) / 20.0f);
+            (f32)(127.0 - 127.0 * pow(SoundVolumeCurveBase, (20.0f * log10f((f32)((127 - i) * (127 - i)) / 16129.0f)) / 20.0f));
     }
 
-    entry = CourseSslTable;
-    for (i = 0; i < 10; i++, entry++) {
+    for (i = 0; i < 10; i++) {
+        entry = &CourseSslTable[i];
         if (entry->name != NULL) {
             entry->data = (SslFile*)LoadSndFile(entry->name, buf, 0);
             if (entry->data != NULL) {
                 for (j = 0; j < entry->data->count; j++) {
                     SslSource* src = &entry->data->sources[j];
                     // positions are stored as integers
-                    src->x = (f32)*(s32*)&src->x / 65536.0f;
-                    src->z = (f32)*(s32*)&src->z / 65536.0f;
-                    src->maxDist = (f32)*(s32*)&src->maxDist / 65536.0f;
-                    src->minDist = (f32)*(s32*)&src->minDist / 65536.0f;
+                    entry->data->sources[j].x = (f32)*(s32*)&src->x / 65536.0f;
+                    entry->data->sources[j].z = (f32)*(s32*)&src->z / 65536.0f;
+                    entry->data->sources[j].maxDist = (f32)*(s32*)&src->maxDist / 65536.0f;
+                    entry->data->sources[j].minDist = (f32)*(s32*)&src->minDist / 65536.0f;
                 }
             }
         }
@@ -157,13 +166,24 @@ void InitCourseSoundInstances(s32 courseId) {
     if (courseId >= 10) {
         courseId = 0;
     }
-    file = CourseSslTable[courseId].data;
-    if (file != NULL) {
+    if (CourseSslTable[courseId].data != NULL) {
+        file = CourseSslTable[courseId].data;
         for (i = 0; i < file->count; i++) {
             SslSource* src = &file->sources[i];
             SoundStackPushAtPosition(src->maxDist, src->minDist, &src->x, &src->z, &SoundZeroXZ[0], &SoundZeroXZ[1], src->sfxId, src->flags);
         }
     }
+}
+
+static SoundInstance* FindFreeSoundInstance(void) {
+    s32 i;
+
+    for (i = 0; i < SOUND_MAX_INSTANCES; i++) {
+        if (SoundInstances[i].emitterX == NULL) {
+            return &SoundInstances[i];
+        }
+    }
+    return NULL;
 }
 
 void SoundStackPushAtPosition(f32 maxDist, f32 minDist, f32* emitterX, f32* emitterZ, f32* offsetX, f32* offsetZ, u16 sfxId, u32 flags) {
@@ -181,13 +201,7 @@ void SoundStackPushAtPosition(f32 maxDist, f32 minDist, f32* emitterX, f32* emit
             }
         }
     }
-    inst = NULL;
-    for (i = 0; i < SOUND_MAX_INSTANCES; i++) {
-        if (SoundInstances[i].emitterX == NULL) {
-            inst = &SoundInstances[i];
-            break;
-        }
-    }
+    inst = FindFreeSoundInstance();
     if (inst == NULL) {
         return;
     }
@@ -219,25 +233,22 @@ void SoundStackPushAtPosition(f32 maxDist, f32 minDist, f32* emitterX, f32* emit
 }
 
 void UpdateSoundSpatialization(SoundInstance* inst, SoundListener* listener, f32* delta, f32 distSq, f32 fade) {
+    f32 dx;
+    f32 dz;
     f32 dist;
     f32 oldDist;
     f32 shift;
     f32 vol;
     f32 pitchScale;
     f32 dot;
-    u8 pan;
+    f32 side;
     u8 rearPan;
+    u8 pan;
 
-    dist = distSq;
-    if (dist > 0.0f) {
-        dist = sqrtf(dist);
-    }
-    delta[0] += listener->offsetX - *inst->offsetX;
-    delta[1] += listener->offsetZ - *inst->offsetZ;
-    oldDist = delta[0] * delta[0] + delta[1] * delta[1];
-    if (oldDist > 0.0f) {
-        oldDist = sqrtf(oldDist);
-    }
+    dx = listener->offsetX - *inst->offsetX;
+    dz = listener->offsetZ - *inst->offsetZ;
+    dist = sqrtf(distSq);
+    oldDist = sqrtf((delta[0] + dx) * (delta[0] + dx) + (delta[1] + dz) * (delta[1] + dz));
     shift = dist - oldDist;
     if (shift > 300.0f) {
         shift = 300.0f;
@@ -255,14 +266,14 @@ void UpdateSoundSpatialization(SoundInstance* inst, SoundListener* listener, f32
         pan = 0x40;
         rearPan = 0;
     } else {
-        f32 inv = 1.0f / dist;
-        dot = inv * (listener->dirZ * delta[1] + listener->dirX * delta[0]);
+        side = 1.0f / dist * (listener->dirZ * delta[0] - listener->dirX * delta[1]);
+        dot = 1.0f / dist * (listener->dirZ * delta[1] + listener->dirX * delta[0]);
         if (dot < 0.0f) {
             rearPan = (s32)(0.5f + 127.0f * -dot);
         } else {
             rearPan = 0;
         }
-        pan = 0x7F - (s32)(0.5f + 63.5f * (1.0f + inv * (listener->dirZ * delta[0] - listener->dirX * delta[1])));
+        pan = 0x7F - (s32)(0.5f + 63.5f * (1.0f + side));
     }
     if (inst->flags & SOUND_FADE_OUT) {
         vol *= 1.0f - fade;
@@ -287,18 +298,21 @@ void UpdateSoundSpatialization(SoundInstance* inst, SoundListener* listener, f32
 }
 
 void UpdatePositionalSounds(SoundListener* players) {
+    SoundListener* listener;
     s32 i;
     s32 n;
-    s32 j;
-    s32 k;
+    SoundInstance* inst;
+    int j;
+    u32 k;
     s32 best;
     f32 bestDistSq;
+    f32 bestDx;
+    f32 bestDz;
     f32 distSq;
     f32 fade;
     f32 delta[2];
-    SoundInstance* inst;
-    SoundListener* listener;
     f32 r;
+    PAD_STACK(8);
 
     n = NumSoundInstances;
     if (NextGameState == 9) {
@@ -317,19 +331,21 @@ void UpdatePositionalSounds(SoundListener* players) {
             bestDistSq = 1e30f;
             best = -1;
             for (j = 0; j < NumHumanPlayers; j++) {
-                f32 dx = *inst->emitterX - players[j].x;
-                f32 dz = *inst->emitterZ - players[j].z;
-                f32 d = dx * dx + dz * dz;
-                if (d < bestDistSq) {
-                    bestDistSq = d;
+                delta[0] = *inst->emitterX - players[j].x;
+                delta[1] = *inst->emitterZ - players[j].z;
+                distSq = delta[0] * delta[0] + delta[1] * delta[1];
+                if (distSq < bestDistSq) {
+                    bestDistSq = distSq;
                     best = j;
-                    delta[0] = dx;
-                    delta[1] = dz;
+                    bestDx = delta[0];
+                    bestDz = delta[1];
                 }
             }
             if (best < 0) {
                 continue;
             }
+            delta[0] = bestDx;
+            delta[1] = bestDz;
             distSq = bestDistSq;
             fade = RacerSfxStates[best].fade;
             listener = &players[best];
@@ -354,7 +370,7 @@ void UpdatePositionalSounds(SoundListener* players) {
             inst->counter++;
         }
         if (inst->flags & SOUND_COUNT_LAPS) {
-            inst->counter = RaceContexts;
+            inst->counter = RaceContexts[0].currentLap;
         }
         if (inst->flags & SOUND_USE_COUNTER) {
             s32 max = (inst->flags >> 24) & 0x7F;
@@ -371,7 +387,7 @@ void UpdatePositionalSounds(SoundListener* players) {
         if (inst->voice == -1 && (!(inst->flags & SOUND_USE_COUNTER) || inst->counter == ((inst->flags >> 24) & 0x7F))) {
             inst->voice = StartSfxWithVolume(inst->sfxId, inst->volume, 0, 0x40);
             if (inst->flags & SOUND_RANDOM_PITCH) {
-                u8 p = inst->flags >> 12;
+                u32 p = (inst->flags >> 12) & 0xFF;
                 if (p > 0x7F) {
                     inst->pitch = ((rand() % (p - 0x7F)) << 6) + 0x2000;
                 } else if (p != 0) {
@@ -381,7 +397,7 @@ void UpdatePositionalSounds(SoundListener* players) {
         }
         if (inst->voice != -1) {
             UpdateSoundSpatialization(inst, listener, delta, distSq, fade);
-            if ((inst->flags & (SOUND_USE_COUNTER | SOUND_ALWAYS_ON)) && SndFXCheck(inst->voice) == -1) {
+            if ((inst->flags & (SOUND_USE_COUNTER | SOUND_ALWAYS_ON)) && SndFXCheck(inst->voice) == 0xFFFFFFFF) {
                 // one-shot finished: free the instance and close the gap in the list
                 memset(inst, 0, sizeof(SoundInstance));
                 for (j = 0; j < NumSoundInstances; j++) {

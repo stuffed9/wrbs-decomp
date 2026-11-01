@@ -123,10 +123,17 @@
   `.data`, `.sdata`, `.rodata` and the `.sbss` layout match; `.bss` and `.rodata` are 4 bytes short of the split only because of trailing alignment.
   `FreeRoamMapBoundsArray` is a fabricated name for the 9x4 floats after the path table.
   `lbl_806579C8` is a `DVDFileInfo` followed by the six map `GXTexObj`s.
-- **wrSpatialSound.c**: all seven functions written from m2c drafts; `StopLoopingPositionalSounds` and `StopAndClearSoundInstances` match, the others are 75-98%.
-  Every data section is split and defined here: `.data` (the `.ssl` names and `CourseSslTable`) and `.bss` match byte for byte.
+- **wrSpatialSound.c**: five of seven functions match (all but `UpdateSoundSpatialization` and `UpdatePositionalSounds`).
+  Every data section is split and defined here: `.data` and `.bss` match byte for byte.
   `.sdata` and `.sbss` are 4 bytes short only because of trailing alignment (`SoundVolumeCurveBase` is an int in an 8-byte slot, `NumSoundInstances` is listed as 8 bytes).
-  `.sdata2` is 0x10 bytes longer than the split: the code makes constants the original doesn't (check the int-to-float magic and the `1e30f` / `0.5f` uses).
+  `.sdata2` is longer than the split: check which constants the code makes that the original doesn't.
   `SoundDefaultVolumes` (`.sbss` 0x80691258) belongs to another TU and stays extern.
-  The functions that still differ: `InitSpatialSoundData` (frame 0x68 vs 0x80), `InitCourseSoundInstances` (the `.ssl` source fields load in another order, so `SslSource` may be wrong) and the three that use `SoundInstances` etc.: register and base-pointer details.
+  `InitSpatialSoundData` has `PAD_STACK(0x1C)` and `UpdatePositionalSounds` has `PAD_STACK(8)`: unexplained frame space.
+  `UpdateSoundSpatialization`: the frame and all control flow match.
+  The float code of the pan/rear-pan block differs (the original keeps `1.0f / dist` in a register and copies it with `fmr`, and reuses the `0.0f` it loaded for the `dist == 0.0f` test).
+  `pan`/`rearPan` also land in other callee-saved registers than the original (r29/r31), and no declaration order or type changed that.
+  `UpdatePositionalSounds`: the original unrolls the loop that closes the gap in `ActiveSoundInstances` with a signed counter and a `(n - 1) > 8` guard.
+  Ours unrolls with a trip count (`int` counter) or an unsigned compare (`u32` counter, kept because it is closer).
+  `is_loop_unrollable` in `refs/mwcc` says a signed counter with a non-constant start can't be unrolled, so the original counter or its start is something else.
+  `best` (the nearest player) is in r6 in the original and in r0 here.
   `SoundInstance` field names (`maxDist`/`minDist`, `offsetX`) are guesses; `SoundListener` (0x154 bytes, one per human player) is probably a camera.
