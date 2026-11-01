@@ -34,10 +34,10 @@ void CheckResetRequest(void) {
     PAD_STACK(4);
 
     if (!ResetButtonLatched) {
-        ResetButtonLatched = OSGetResetButtonState();
+        ResetButtonLatched = OSGetResetSwitchState();
     }
     // Reset when the reset button is released, or when the reset combo has been held for half a second
-    if (!ResetButtonLatched || OSGetResetButtonState()) {
+    if (!ResetButtonLatched || OSGetResetSwitchState()) {
         if (ResetComboStartRetrace == 0 || retrace - ResetComboStartRetrace <= 30) {
             return;
         }

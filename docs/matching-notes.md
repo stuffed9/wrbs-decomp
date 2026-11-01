@@ -27,6 +27,7 @@ This file is long: read the sections that apply to your problem, and skim the re
 - [The stack frame](#the-stack-frame): frame arithmetic, what reserves a slot, where locals go, what to do with a frame difference.
 - [Permuter results](#permuter-results): how to read permuter output, how long to run it, `try_variants.py` first.
 - [Headers](#headers): where the SDK headers come from.
+- [SDK sources](#sdk-sources): our SDK version (pikmin's), which ref to take each file from, dtk symbol quirks.
 - [Tools](#tools): `func_diff.py`, `try_variants.py`, `dump_data.py`, objdiff, m2c, decomp-permuter, with command lines.
 - [Linking a TU](#linking-a-tu-melee-wiki-guide-to-linking-tus): the steps from all functions at 100% to a linked TU.
 
@@ -342,6 +343,20 @@ Noise can still hint at the shape: when the best candidates move locals into a s
 Our `types.h` just includes `dolphin/types.h`.
 The game links SDK code that the 2001-05 SDK doesn't always match exactly, so a prototype may need fixing.
 Game copies of SDK code exist: quickView's `UnpackTexPalette` is texPalette.c's static one, exported.
+
+## SDK sources
+
+Seen here: the DOL has `Dolphin OS $Revision: 37 $` built `Jul 19 2001 05:43:42`, the same OS as pikmin's GPIJ01/GPIE01 (`OS_BUILD_VERSION 20010719L` in `refs/pikmin/include/Dolphin/OS/OSVersion.h`).
+The DSP library says `May 22 2001`, the dolsdk2001 date.
+
+- Start from `refs/dolsdk2001/src` (our headers come from it): most files match as they are.
+- When a function differs, take pikmin's version, with its `OS_BUILD_VERSION` and `VERSION_GPIE01_00` conditionals resolved (OSRtc, OSReset, OSResetSW, OSReboot, OSUartExi were done this way).
+  pikmin's `STACK_PAD_VAR`s were not needed for any of them.
+- `DolphinLib` in configure.py uses the release flags of the dolsdk2001 Makefile: `-char unsigned`, but `-char signed` for dvd, mtx and CARDOpen, and `-ir src/dolphin` for the private headers.
+- **An `asm` function that ends in `blr` gets a second `blr`** from the compiler, and dtk makes it a separate 4-byte function (`PSVECSquareMag`); the same for `frfree; blr` after an inline `blr` (OSReboot's `Run`).
+  Merge them into one symbol in symbols.txt.
+- `nofralloc` asm functions with `entry` labels (`__OSDBJump`, `SystemCallVector`) are named after their first label by dtk; give them the function's name with `scope:local`.
+- Several of our SDK symbol names were guesses that the sources corrected (`OSSetAbsAlarm`, `OSGetResetSwitchState`, `MTXRotRad`...): check our name against the source order and sizes before trusting it.
 
 ## Tools
 
