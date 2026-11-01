@@ -89,6 +89,7 @@ wrCamera.c:
 
 wrSaveData.c:
 	.text       start:0x80081D4C end:0x80082AB8
+	.rodata     start:0x80170A50 end:0x80171770
 
 wrRaceLogic.c:
 	.text       start:0x80082AB8 end:0x80088BA8

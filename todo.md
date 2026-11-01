@@ -9,7 +9,7 @@
   (0x80039488), has 13 crossings and 13 inversions. Revisit once some of it is decompiled.
 - **`SetFogTypeOnly` (0x80044F6C)** is at the end of `quickView.c`, but could be the first function of
   `binView.c`. Neither the data nor the callers decide it.
-- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c and wrTransition.c, which have their data too). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
+- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c and wrSaveData.c, which have their data too). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
   still needed before a game file can match.
 - Several file names are guesses (any name without a file name string in the DOL). Only the names
   in `tools/find_tu_boundaries.py`'s `ANCHORS` are proven.
@@ -92,7 +92,9 @@
 - **wrSaveData.c**: `LoadGameDataFromSaveSlot`, `StoreGameDataToSaveSlot` and `SaveGhostToCard` match.
   `ResetGameDataToDefaults` has the right structure but the first loop (record copies) uses more callee-saved registers.
   The default record tables are generated into `wrSaveDataDefaults.h` as pooled `static const` arrays (they come out as `...rodata.0`).
-  Its other data is not split yet, and `TimeRecord` and the save buffer offsets are unverified guesses at the layout.
+  Its `.rodata` is split and matches byte for byte.
+  It defines no other data: the records, settings and flags it touches are owned by other TUs.
+  `TimeRecord` and the save buffer offsets are unverified guesses at the layout.
 - **Dolphin SDK**: base, os, db, mtx, ai, ar, dsp, gx and some card files match on code (see SDK sources in `docs/matching-notes.md`).
   None are linked yet: their `.data`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges aren't split.
   dvd, vi, pad and most of card differ from dolsdk2001: port pikmin's GPIE01_00 versions (vi has `VERSION_GPIE01_00` code).
