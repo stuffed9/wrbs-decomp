@@ -1,0 +1,418 @@
+#include <dolphin.h>
+#include <math.h>
+
+// Positional (3D) sounds: emitters placed in the course by the per-course .ssl files,
+// plus the volume/pan/pitch maths that places them around the player(s).
+
+typedef struct SoundInstance {
+    f32* emitterX; // 0x0
+    f32* emitterZ; // 0x4
+    f32* offsetX;  // 0x8, TODO: maybe the previous emitter position
+    f32* offsetZ;  // 0xC
+    f32 maxDist;   // 0x10 TODO: fabricated name
+    f32 minDist;   // 0x14 TODO: fabricated name
+    s16 pitch;     // 0x18
+    u8 volume;     // 0x1A
+    u8 counter;    // 0x1B
+    u16 sfxId;     // 0x1C
+    u32 voice;     // 0x20, -1 when not playing
+    u32 flags;     // 0x24
+} SoundInstance;
+
+// One source in a loaded .ssl file
+typedef struct SslSource {
+    f32 x;       // 0x0 (an s32 in the file)
+    f32 z;       // 0x4
+    f32 maxDist; // 0x8
+    f32 minDist; // 0xC
+    u16 sfxId;   // 0x10 TODO: the file stores a word here, check the high half
+    u32 flags;   // 0x14
+} SslSource;
+
+typedef struct SslFile {
+    s32 count;
+    SslSource sources[1];
+} SslFile;
+
+typedef struct CourseSslEntry {
+    char* name;
+    SslFile* data;
+} CourseSslEntry;
+
+// TODO: the real struct is 0x154 bytes, probably a camera
+typedef struct SoundListener {
+    u8 unk0[0x20];
+    f32 x;         // 0x20
+    u8 unk24[4];
+    f32 z;         // 0x28
+    f32 offsetX;   // 0x2C
+    u8 unk30[4];
+    f32 offsetZ;   // 0x34
+    u8 unk38[0x70 - 0x38];
+    f32 dirX;      // 0x70
+    f32 dirZ;      // 0x74
+    u8 unk78[0x154 - 0x78];
+} SoundListener;
+
+// Only the field that this file reads
+typedef struct RacerSfxState {
+    u8 unk0[0x28];
+    f32 fade; // 0x28
+    u8 unk2C[0xA4 - 0x2C];
+} RacerSfxState;
+
+#define SOUND_MAX_INSTANCES 25
+#define SOUND_MAX_PLAYERS 4
+
+// SoundInstance flags
+#define SOUND_ALWAYS_ON 0x1       // not stopped when out of range
+#define SOUND_IN_RANGE 0x2
+#define SOUND_WAS_IN_RANGE 0x4
+#define SOUND_NO_PITCH 0x8
+#define SOUND_UNIQUE 0x10         // only one instance per sfx
+#define SOUND_COUNT_LAPS 0x20
+#define SOUND_FADE_OUT 0x40       // scaled by 1 - listener fade
+#define SOUND_FADE_IN 0x80        // scaled by listener fade
+#define SOUND_NO_PAN 0x100
+#define SOUND_FULL_VOLUME 0x200
+#define SOUND_COUNTER_WRAP 0x100000
+#define SOUND_COUNTER_CLAMP 0x200000
+#define SOUND_RANDOM_PITCH 0x400000
+#define SOUND_RANDOM_COUNTER 0x800000
+#define SOUND_USE_COUNTER 0x80000000
+
+extern CourseSslEntry CourseSslTable[10];
+extern SoundInstance SoundInstances[SOUND_MAX_INSTANCES]; // lbl_805A3F58
+extern SoundInstance* ActiveSoundInstances[SOUND_MAX_INSTANCES]; // lbl_805A4340
+extern s8 SoundVolumeCurve[128]; // lbl_805A43A4
+extern s32 NumSoundInstances; // lbl_80691300
+extern f32 SoundZeroXZ[2]; // lbl_80690740
+extern s32 SoundVolumeCurveBase; // lbl_80690748
+extern u8* SoundDefaultVolumes; // lbl_80691258
+
+extern s16 NumHumanPlayers;
+extern s32 NextGameState;
+extern s16 RaceContexts;
+extern RacerSfxState RacerSfxStates[];
+
+extern s32* LoadSndFile(char* name, void* buf, s32 flags);
+extern s32 StartSfxWithVolume(u16 sfxId, u8 volume, s32 a, s32 b);
+extern void SndFXCtrl(u32 voice, u32 ctrl, u8 value);
+extern void SndFXCtrl14(u32 voice, u32 ctrl, s32 value);
+extern void SndFXKeyOff(u32 voice);
+extern s32 SndFXCheck(u32 voice);
+
+void InitSpatialSoundData(void) {
+    s32 i;
+    s32 j;
+    s32 buf[3];
+    CourseSslEntry* entry;
+
+    SoundVolumeCurve[0] = 0;
+    for (i = 1; i < 128; i++) {
+        SoundVolumeCurve[i] =
+            127.0 - 127.0 * pow(SoundVolumeCurveBase, 10.0f * log10f((f32)((127 - i) * (127 - i)) / 16129.0f) / 10.0f); // TODO: constants unchecked
+    }
+
+    entry = CourseSslTable;
+    for (i = 0; i < 10; i++, entry++) {
+        if (entry->name != NULL) {
+            entry->data = (SslFile*)LoadSndFile(entry->name, buf, 0);
+            if (entry->data != NULL) {
+                for (j = 0; j < entry->data->count; j++) {
+                    SslSource* src = &entry->data->sources[j];
+                    // positions are stored as integers
+                    src->x = (f32)*(s32*)&src->x / 100.0f; // TODO: divisor unchecked
+                    src->z = (f32)*(s32*)&src->z / 100.0f;
+                    src->maxDist = (f32)*(s32*)&src->maxDist / 100.0f;
+                    src->minDist = (f32)*(s32*)&src->minDist / 100.0f;
+                }
+            }
+        }
+    }
+}
+
+void SoundStackPushAtPosition(f32 maxDist, f32 minDist, f32* emitterX, f32* emitterZ, f32* offsetX, f32* offsetZ, u16 sfxId, u32 flags);
+
+void InitCourseSoundInstances(s32 courseId) {
+    s32 i;
+    SslFile* file;
+
+    NumSoundInstances = 0;
+    memset(SoundInstances, 0, sizeof(SoundInstances));
+    memset(ActiveSoundInstances, 0, sizeof(ActiveSoundInstances));
+    if (courseId >= 10) {
+        courseId = 0;
+    }
+    file = CourseSslTable[courseId].data;
+    if (file != NULL) {
+        for (i = 0; i < file->count; i++) {
+            SslSource* src = &file->sources[i];
+            SoundStackPushAtPosition(src->maxDist, src->minDist, &src->x, &src->z, &SoundZeroXZ[0], &SoundZeroXZ[1], src->sfxId, src->flags);
+        }
+    }
+}
+
+void SoundStackPushAtPosition(f32 maxDist, f32 minDist, f32* emitterX, f32* emitterZ, f32* offsetX, f32* offsetZ, u16 sfxId, u32 flags) {
+    SoundInstance* inst;
+    s32 i;
+    u32 n;
+
+    if (NumSoundInstances >= SOUND_MAX_INSTANCES) {
+        return;
+    }
+    if (flags & SOUND_UNIQUE) {
+        for (i = 0; i < NumSoundInstances; i++) {
+            if (sfxId == ActiveSoundInstances[i]->sfxId) {
+                return;
+            }
+        }
+    }
+    inst = NULL;
+    for (i = 0; i < SOUND_MAX_INSTANCES; i++) {
+        if (SoundInstances[i].emitterX == NULL) {
+            inst = &SoundInstances[i];
+            break;
+        }
+    }
+    if (inst == NULL) {
+        return;
+    }
+    ActiveSoundInstances[NumSoundInstances++] = inst;
+    inst->emitterX = emitterX;
+    inst->emitterZ = emitterZ;
+    inst->offsetX = offsetX;
+    inst->offsetZ = offsetZ;
+    inst->maxDist = maxDist;
+    inst->minDist = minDist;
+    inst->volume = SoundDefaultVolumes[sfxId * 2];
+    inst->counter = 0;
+    inst->sfxId = sfxId;
+    inst->voice = -1;
+    inst->flags = flags;
+    inst->pitch = 0x2000;
+    if (inst->flags & SOUND_RANDOM_COUNTER) {
+        n = (inst->flags >> 24) & 0x7F;
+        if (n != 0) {
+            n = ((rand() >> 8) % n) + 1;
+        }
+        inst->flags &= 0x80FFFFFF;
+        inst->flags |= n << 24;
+    }
+    if (NumHumanPlayers > 1) {
+        inst->volume = inst->volume * 5 / 6;
+        inst->flags |= SOUND_NO_PITCH | SOUND_NO_PAN;
+    }
+}
+
+void UpdateSoundSpatialization(SoundInstance* inst, SoundListener* listener, f32* delta, f32 distSq, f32 fade) {
+    f32 dist;
+    f32 oldDist;
+    f32 shift;
+    f32 vol;
+    f32 pitchScale;
+    f32 dot;
+    u8 pan;
+    u8 rearPan;
+
+    dist = distSq;
+    if (dist > 0.0f) {
+        dist = sqrtf(dist);
+    }
+    delta[0] += listener->offsetX - *inst->offsetX;
+    delta[1] += listener->offsetZ - *inst->offsetZ;
+    oldDist = delta[0] * delta[0] + delta[1] * delta[1];
+    if (oldDist > 0.0f) {
+        oldDist = sqrtf(oldDist);
+    }
+    shift = dist - oldDist;
+    if (shift > 20.0f) { // TODO: constants unchecked
+        shift = 20.0f;
+    }
+    pitchScale = 1.0f + 1.0f / (1.0f - shift / 340.0f);
+    if (dist < inst->minDist) {
+        vol = 127.0f;
+    } else {
+        vol = 127.0f - (127.0f * (dist - inst->minDist)) / (inst->maxDist - inst->minDist);
+    }
+    if (vol < 0.0f) {
+        vol = 0.0f;
+    }
+    if (dist == 0.0f) {
+        pan = 0x40;
+        rearPan = 0;
+    } else {
+        f32 inv = 1.0f / dist;
+        dot = inv * (listener->dirZ * delta[1] + listener->dirX * delta[0]);
+        if (dot < 0.0f) {
+            rearPan = (s32)(0.5f + 127.0f * -dot);
+        } else {
+            rearPan = 0;
+        }
+        pan = 0x7F - (s32)(0.5f + 64.0f * (1.0f + inv * (listener->dirZ * delta[0] - listener->dirX * delta[1])));
+    }
+    if (inst->flags & SOUND_FADE_OUT) {
+        vol *= 1.0f - fade;
+    } else if (inst->flags & SOUND_FADE_IN) {
+        vol *= fade;
+    }
+    if (vol > 127.0f) {
+        vol = 127.0f;
+    }
+    if (!(inst->flags & SOUND_FULL_VOLUME)) {
+        SndFXCtrl(inst->voice, 7, SoundVolumeCurve[(u8)(s32)vol]);
+    } else {
+        SndFXCtrl(inst->voice, 7, 0x7F);
+    }
+    if (!(inst->flags & SOUND_NO_PITCH)) {
+        SndFXCtrl14(inst->voice, 0x84, (s32)(pitchScale * (f32)inst->pitch));
+    }
+    if (!(inst->flags & SOUND_NO_PAN)) {
+        SndFXCtrl(inst->voice, 10, pan);
+        SndFXCtrl(inst->voice, 0x83, rearPan);
+    }
+}
+
+void UpdatePositionalSounds(SoundListener* players) {
+    s32 i;
+    s32 n;
+    s32 j;
+    s32 k;
+    s32 best;
+    f32 bestDistSq;
+    f32 distSq;
+    f32 fade;
+    f32 delta[2];
+    SoundInstance* inst;
+    SoundListener* listener;
+    f32 r;
+
+    n = NumSoundInstances;
+    if (NextGameState == 9) {
+        return;
+    }
+    for (i = 0; i < n; i++) {
+        inst = ActiveSoundInstances[i];
+        if (NumHumanPlayers == 1) {
+            listener = players;
+            delta[0] = *inst->emitterX - players->x;
+            delta[1] = *inst->emitterZ - players->z;
+            fade = RacerSfxStates[0].fade;
+            distSq = delta[0] * delta[0] + delta[1] * delta[1];
+        } else {
+            // nearest player
+            bestDistSq = 1e30f; // TODO: constant unchecked
+            best = -1;
+            for (j = 0; j < NumHumanPlayers; j++) {
+                f32 dx = *inst->emitterX - players[j].x;
+                f32 dz = *inst->emitterZ - players[j].z;
+                f32 d = dx * dx + dz * dz;
+                if (d < bestDistSq) {
+                    bestDistSq = d;
+                    best = j;
+                    delta[0] = dx;
+                    delta[1] = dz;
+                }
+            }
+            if (best < 0) {
+                continue;
+            }
+            distSq = bestDistSq;
+            fade = RacerSfxStates[best].fade;
+            listener = &players[best];
+        }
+
+        inst->flags = (inst->flags & ~SOUND_WAS_IN_RANGE) | ((inst->flags << 1) & SOUND_WAS_IN_RANGE);
+        r = inst->maxDist;
+        if (distSq >= r * r) {
+            inst->flags &= ~SOUND_IN_RANGE;
+            if (!(inst->flags & SOUND_ALWAYS_ON)) {
+                if (!(inst->flags & SOUND_USE_COUNTER) && inst->voice != -1) {
+                    SndFXKeyOff(inst->voice);
+                    inst->voice = -1;
+                }
+                continue;
+            }
+        } else {
+            inst->flags |= SOUND_IN_RANGE;
+        }
+
+        if ((inst->flags & (SOUND_IN_RANGE | SOUND_WAS_IN_RANGE)) == SOUND_IN_RANGE) {
+            inst->counter++;
+        }
+        if (inst->flags & SOUND_COUNT_LAPS) {
+            inst->counter = RaceContexts;
+        }
+        if (inst->flags & SOUND_USE_COUNTER) {
+            s32 max = (inst->flags >> 24) & 0x7F;
+            if (inst->flags & SOUND_COUNTER_WRAP) {
+                inst->counter = inst->counter % (max + 1);
+            } else if ((inst->flags & SOUND_COUNTER_CLAMP) && inst->counter > max) {
+                inst->counter = max;
+            }
+            if (inst->counter != max) {
+                continue;
+            }
+        }
+
+        if (inst->voice == -1 && (!(inst->flags & SOUND_USE_COUNTER) || inst->counter == ((inst->flags >> 24) & 0x7F))) {
+            inst->voice = StartSfxWithVolume(inst->sfxId, inst->volume, 0, 0x40);
+            if (inst->flags & SOUND_RANDOM_PITCH) {
+                u8 p = inst->flags >> 12;
+                if (p > 0x7F) {
+                    inst->pitch = ((rand() % (p - 0x7F)) << 6) + 0x2000;
+                } else if (p != 0) {
+                    inst->pitch = 0x2000 - ((rand() % p) << 6);
+                }
+            }
+        }
+        if (inst->voice != -1) {
+            UpdateSoundSpatialization(inst, listener, delta, distSq, fade);
+            if ((inst->flags & (SOUND_USE_COUNTER | SOUND_ALWAYS_ON)) && SndFXCheck(inst->voice) == -1) {
+                // one-shot finished: free the instance and close the gap in the list
+                memset(inst, 0, sizeof(SoundInstance));
+                for (j = 0; j < NumSoundInstances; j++) {
+                    if (ActiveSoundInstances[j] == inst) {
+                        break;
+                    }
+                }
+                for (k = j + 1; k < NumSoundInstances; k++) {
+                    ActiveSoundInstances[k - 1] = ActiveSoundInstances[k];
+                }
+                if (NumSoundInstances != 0) {
+                    NumSoundInstances--;
+                }
+                i--;
+                n--;
+            }
+        }
+    }
+}
+
+void StopLoopingPositionalSounds(void) {
+    s32 i;
+    SoundInstance* inst;
+
+    for (i = 0; i < NumSoundInstances; i++) {
+        inst = ActiveSoundInstances[i];
+        if (inst->voice != -1 && !(inst->flags & SOUND_ALWAYS_ON)) {
+            SndFXKeyOff(inst->voice);
+            inst->voice = -1;
+        }
+    }
+}
+
+void StopAndClearSoundInstances(void) {
+    s32 i;
+    SoundInstance* inst;
+
+    for (i = 0; i < NumSoundInstances; i++) {
+        inst = ActiveSoundInstances[i];
+        if (inst->voice != -1) {
+            SndFXKeyOff(inst->voice);
+            inst->voice = -1;
+        }
+    }
+    NumSoundInstances = 0;
+    memset(SoundInstances, 0, sizeof(SoundInstances));
+}

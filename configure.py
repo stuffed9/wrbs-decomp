@@ -373,6 +373,7 @@ config.libs = [
             Object(NonMatching, "wrReward.c"),
             Object(NonMatching, "wrGroundTracks.c"),
             Object(NonMatching, "wrFreeRoam.c"),
+            Object(NonMatching, "wrSpatialSound.c"),
         ],
     ),
     DolphinLib(

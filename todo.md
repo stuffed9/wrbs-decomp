@@ -123,3 +123,10 @@
   `.data`, `.sdata`, `.rodata` and the `.sbss` layout match; `.bss` and `.rodata` are 4 bytes short of the split only because of trailing alignment.
   `FreeRoamMapBoundsArray` is a fabricated name for the 9x4 floats after the path table.
   `lbl_806579C8` is a `DVDFileInfo` followed by the six map `GXTexObj`s.
+- **wrSpatialSound.c**: all seven functions written from m2c drafts; `StopLoopingPositionalSounds` and `StopAndClearSoundInstances` match.
+  The others have the right structure but differ in details, not worked on yet:
+  `InitSpatialSoundData` (frame 0x68 vs 0x80, float constants), `InitCourseSoundInstances` (the `.ssl` source fields are loaded in another order, so `SslSource` is probably wrong),
+  `SoundStackPushAtPosition`, `UpdateSoundSpatialization` and `UpdatePositionalSounds` (the original addresses `SoundInstances`, `ActiveSoundInstances` and `RaceContexts` from one pooled `.bss` base, so those objects must be defined in this TU: split `.bss` first).
+  Only `.text` is split.
+  The constants marked `TODO: unchecked` in the source are guesses from the `.sdata2` values and not verified.
+  `SoundInstance` field names (`maxDist`/`minDist`, `offsetX`) are guesses; `SoundListener` (0x154 bytes, one per human player) is probably a camera.
