@@ -9,7 +9,7 @@
   (0x80039488), has 13 crossings and 13 inversions. Revisit once some of it is decompiled.
 - **`SetFogTypeOnly` (0x80044F6C)** is at the end of `quickView.c`, but could be the first function of
   `binView.c`. Neither the data nor the callers decide it.
-- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c, wrReward.c, wrGroundTracks.c and wrFreeRoam.c, which have their data too). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
+- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c, wrReward.c, wrGroundTracks.c and wrFreeRoam.c and wrSpatialSound.c, which have their data too). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
   still needed before a game file can match.
 - Several file names are guesses (any name without a file name string in the DOL). Only the names
   in `tools/find_tu_boundaries.py`'s `ANCHORS` are proven.
@@ -123,10 +123,10 @@
   `.data`, `.sdata`, `.rodata` and the `.sbss` layout match; `.bss` and `.rodata` are 4 bytes short of the split only because of trailing alignment.
   `FreeRoamMapBoundsArray` is a fabricated name for the 9x4 floats after the path table.
   `lbl_806579C8` is a `DVDFileInfo` followed by the six map `GXTexObj`s.
-- **wrSpatialSound.c**: all seven functions written from m2c drafts; `StopLoopingPositionalSounds` and `StopAndClearSoundInstances` match.
-  The others have the right structure but differ in details, not worked on yet:
-  `InitSpatialSoundData` (frame 0x68 vs 0x80, float constants), `InitCourseSoundInstances` (the `.ssl` source fields are loaded in another order, so `SslSource` is probably wrong),
-  `SoundStackPushAtPosition`, `UpdateSoundSpatialization` and `UpdatePositionalSounds` (the original addresses `SoundInstances`, `ActiveSoundInstances` and `RaceContexts` from one pooled `.bss` base, so those objects must be defined in this TU: split `.bss` first).
-  Only `.text` is split.
-  The constants marked `TODO: unchecked` in the source are guesses from the `.sdata2` values and not verified.
+- **wrSpatialSound.c**: all seven functions written from m2c drafts; `StopLoopingPositionalSounds` and `StopAndClearSoundInstances` match, the others are 75-98%.
+  Every data section is split and defined here: `.data` (the `.ssl` names and `CourseSslTable`) and `.bss` match byte for byte.
+  `.sdata` and `.sbss` are 4 bytes short only because of trailing alignment (`SoundVolumeCurveBase` is an int in an 8-byte slot, `NumSoundInstances` is listed as 8 bytes).
+  `.sdata2` is 0x10 bytes longer than the split: the code makes constants the original doesn't (check the int-to-float magic and the `1e30f` / `0.5f` uses).
+  `SoundDefaultVolumes` (`.sbss` 0x80691258) belongs to another TU and stays extern.
+  The functions that still differ: `InitSpatialSoundData` (frame 0x68 vs 0x80), `InitCourseSoundInstances` (the `.ssl` source fields load in another order, so `SslSource` may be wrong) and the three that use `SoundInstances` etc.: register and base-pointer details.
   `SoundInstance` field names (`maxDist`/`minDist`, `offsetX`) are guesses; `SoundListener` (0x154 bytes, one per human player) is probably a camera.

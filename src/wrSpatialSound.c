@@ -81,14 +81,27 @@ typedef struct RacerSfxState {
 #define SOUND_RANDOM_COUNTER 0x800000
 #define SOUND_USE_COUNTER 0x80000000
 
-extern CourseSslEntry CourseSslTable[10];
-extern SoundInstance SoundInstances[SOUND_MAX_INSTANCES]; // lbl_805A3F58
-extern SoundInstance* ActiveSoundInstances[SOUND_MAX_INSTANCES]; // lbl_805A4340
-extern s8 SoundVolumeCurve[128]; // lbl_805A43A4
-extern s32 NumSoundInstances; // lbl_80691300
-extern f32 SoundZeroXZ[2]; // lbl_80690740
-extern s32 SoundVolumeCurveBase; // lbl_80690748
-extern u8* SoundDefaultVolumes; // lbl_80691258
+// .ssl file per course, filled in by InitSpatialSoundData. Only the first 10 entries are used.
+CourseSslEntry CourseSslTable[13] = {
+    { "dolphinSnds.ssl", NULL },
+    { "beachSnds.ssl", NULL },
+    { "bcbSnds.ssl", NULL },
+    { "marineSnds.ssl", NULL },
+    { "drakeSnds.ssl", NULL },
+    { NULL, NULL },
+    { "veniceSnds.ssl", NULL },
+    { "southSnds.ssl", NULL },
+    { "sinSnds.ssl", NULL },
+};
+
+static SoundInstance SoundInstances[SOUND_MAX_INSTANCES];
+static SoundInstance* ActiveSoundInstances[SOUND_MAX_INSTANCES];
+static s8 SoundVolumeCurve[128 + 4];
+static s32 NumSoundInstances;
+static f32 SoundZeroXZ[2] = { 0.0f, 0.0f };
+static s32 SoundVolumeCurveBase = 10;
+
+extern u8* SoundDefaultVolumes;
 
 extern s16 NumHumanPlayers;
 extern s32 NextGameState;
@@ -111,7 +124,7 @@ void InitSpatialSoundData(void) {
     SoundVolumeCurve[0] = 0;
     for (i = 1; i < 128; i++) {
         SoundVolumeCurve[i] =
-            127.0 - 127.0 * pow(SoundVolumeCurveBase, 10.0f * log10f((f32)((127 - i) * (127 - i)) / 16129.0f) / 10.0f); // TODO: constants unchecked
+            127.0 - 127.0 * pow(SoundVolumeCurveBase, (20.0f * log10f((f32)((127 - i) * (127 - i)) / 16129.0f)) / 20.0f);
     }
 
     entry = CourseSslTable;
@@ -122,10 +135,10 @@ void InitSpatialSoundData(void) {
                 for (j = 0; j < entry->data->count; j++) {
                     SslSource* src = &entry->data->sources[j];
                     // positions are stored as integers
-                    src->x = (f32)*(s32*)&src->x / 100.0f; // TODO: divisor unchecked
-                    src->z = (f32)*(s32*)&src->z / 100.0f;
-                    src->maxDist = (f32)*(s32*)&src->maxDist / 100.0f;
-                    src->minDist = (f32)*(s32*)&src->minDist / 100.0f;
+                    src->x = (f32)*(s32*)&src->x / 65536.0f;
+                    src->z = (f32)*(s32*)&src->z / 65536.0f;
+                    src->maxDist = (f32)*(s32*)&src->maxDist / 65536.0f;
+                    src->minDist = (f32)*(s32*)&src->minDist / 65536.0f;
                 }
             }
         }
@@ -226,10 +239,10 @@ void UpdateSoundSpatialization(SoundInstance* inst, SoundListener* listener, f32
         oldDist = sqrtf(oldDist);
     }
     shift = dist - oldDist;
-    if (shift > 20.0f) { // TODO: constants unchecked
-        shift = 20.0f;
+    if (shift > 300.0f) {
+        shift = 300.0f;
     }
-    pitchScale = 1.0f + 1.0f / (1.0f - shift / 340.0f);
+    pitchScale = 0.1f + 1.0f / (1.0f - shift / 400.0f);
     if (dist < inst->minDist) {
         vol = 127.0f;
     } else {
@@ -249,7 +262,7 @@ void UpdateSoundSpatialization(SoundInstance* inst, SoundListener* listener, f32
         } else {
             rearPan = 0;
         }
-        pan = 0x7F - (s32)(0.5f + 64.0f * (1.0f + inv * (listener->dirZ * delta[0] - listener->dirX * delta[1])));
+        pan = 0x7F - (s32)(0.5f + 63.5f * (1.0f + inv * (listener->dirZ * delta[0] - listener->dirX * delta[1])));
     }
     if (inst->flags & SOUND_FADE_OUT) {
         vol *= 1.0f - fade;
@@ -301,7 +314,7 @@ void UpdatePositionalSounds(SoundListener* players) {
             distSq = delta[0] * delta[0] + delta[1] * delta[1];
         } else {
             // nearest player
-            bestDistSq = 1e30f; // TODO: constant unchecked
+            bestDistSq = 1e30f;
             best = -1;
             for (j = 0; j < NumHumanPlayers; j++) {
                 f32 dx = *inst->emitterX - players[j].x;
