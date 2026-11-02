@@ -122,6 +122,8 @@ Use it to explain a codegen difference, then find a source spelling that a perso
 - **Record tables are probably `[course][rank]`.**
   `Table[i * 3 + j]` is not strength-reduced into pointer steps, `Table[i][j]` is (a 650-line diff became 0 in ResetGameDataToDefaults).
   When the original steps several arrays by a constant per iteration, try 2D arrays first.
+- **Initialized `.sdata` objects come out in declaration order**, uninitialized `.sbss` globals in reverse (wrGhost).
+  A mix of `static` and global `.sbss` objects is not interleaved by address, so an interleaved run means they are all globals (wrGhost: `GhostDataFinished`, `TimeAttackFrameCount`, `GhostModeMaybe`, ...).
 - **`.bss`/`.sbss` order**: globals come out in *reverse* declaration order, statics in declaration order (wrLoader, quickView).
   Not always: wrPad's four global `.bss` arrays came out in declaration order, while its `.sbss` globals came out reversed.
   TODO: find the rule (arrays vs scalars? referenced from other TUs?); check our objects with `powerpc-eabi-nm -n`.
@@ -160,6 +162,9 @@ Use it to explain a codegen difference, then find a source spelling that a perso
 - **`bgt body; b end` instead of `ble end`**: the condition is an early `return`, not part of the `if` around the body.
   `if (!A || B) { if (!C || D <= 30) return; } body;` (CheckResetRequest).
   Seen here: `beq end; ...; beq body; b end` came from `if (a == 0 || b != -1) return;`; two separate `if (...) return;` gave `bne end` (RenderP1JetSkiShadowTexture).
+- **`beq body; b end` or `bne body; b end` after a compare** is the last operand of an `||` chain of early returns: `if ((state != A && state != B) || mode != 2 || !loaded || hidden == -1) return;` (DrawTimeAttackGhost, UpdateTimeAttackGhost, UpdateGhostAnimal).
+  Nested `if`s and `&&` gave a direct `beq end`.
+  A `switch` with a single `case` gives the same `beq case; b end` and also matched UpdateTimeAttackGhost; the `||` chain invents less.
 - **Test, then assign**: `lwz r30, head; cmplwi r30` comes from `if (q.head) { e = q.head; ...}`.
   `e = q.head; if (e)` gives `lwz r0; cmplwi r0; mr r30, r0` (FlushSoundQueue, UpdateSoundQueue).
 - **Control flow that looks like a `goto`** is almost always a `return` inside an inlined function, and the jump target is the end of the expansion (SMS).
@@ -279,6 +284,10 @@ More seen here:
 - **`x = ++x % n`**: a store of `x + 1` followed by a modulo of the same value without reloading it (wrBreakable `NextFragment`).
   `x++; x = x % n;` reloads, `x = (x + 1) % n` stores once.
 - **`a + i` as a counter**: a value stored with `extsh` and incremented each iteration (`addi r4, r4, 1`) can be `base + i` that MWCC turned into its own induction variable, not a `base++` in the source.
+- **The inline `sqrtf` costs a 4-byte stack slot per call** (its `volatile float y`): UpdateGhostAnimal has seven calls and its `stfs`/`lfs` pairs at 0x8 to 0x20(r1).
+  `len = sqrtf(x * x + z * z); if (len != 0.0f) { x /= len; z /= len; }` is a normalize; `if (len != 0.0f)` gave the original's `fcmpu 0.0, len`.
+- **A clamp with the `fmr` before the compare is a ternary**: `scale = scale < 0.3f ? 0.3f : scale;` gave `fcmpo; fmr f5, f2; bge; fmr f5, f3` where `if (scale < 0.3f) scale = 0.3f;` did not (UpdateGhostAnimal).
+- **An `s16` field compared to a float and also read into a float local** is converted twice, and each conversion reserves its own 8-byte slot: `y = p->posY; if (p->posY > 40.0f + water) y += 40.0f;` (UpdateGhostAnimal).
 - **Stores out of source order**: two assignments in a row can come out in the other order.
   Independent stores of constants to globals can also be reordered by the scheduler: four settings stores in ResetGameDataToDefaults matched with six different source orders, so the first one that matches is not evidence of the original order.
   When the registers of `x = Global; y = -1;` look swapped, try swapping the statements (IntroMovieUpdate: `NextGameState = lbl_80690FF0; TransitionStateMaybe = -1;` gives `sth` before `stw`).

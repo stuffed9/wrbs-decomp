@@ -59,6 +59,10 @@
 - **wrReset.c** is linked (`Matching`). `SmthDvdCheckDiskFailed` is set by `QuitRaceToMenu` when it goes
   back to the menu (cleared every frame by `main`, polled by wrMemCard), so it may be a "quit requested"
   flag; not renamed yet.
+- **wrGhost.c** (time attack ghost): all functions are at 100% except `UpdateGhostAnimal` (99.6%) and `DrawAnimalModel` (92.8%).
+  `UpdateGhostAnimal` only differs in the callee-saved registers of a few pointers (`forward.x`/`forward.z`, `up`, `stuntState`) and in the unknown padding `_[0x4C]`: the original's `Mtx rot` sits at 0x24, ours is 8-aligned at 0x28.
+  `DrawAnimalModel`: the original computes `numMtxs / 10` twice from one `mulhw` and loads the scene pointer twice; its batch loop keeps `count` in two registers.
+  The TU is `NonMatching` until those two functions match.
 - **wrBreakable.c**: all data, and every function except `ApplyImpactVelocityToFragmentsMaybe` (91%)
   match. `ApplyImpactVelocityToFragmentsMaybe`
   has a 0x40 frame saving r31 (ours 8 bytes) and different registers from the start, so the source

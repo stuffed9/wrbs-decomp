@@ -38,7 +38,7 @@ extern TimeRecord BestLapRecordsHard[10];
 extern TimeRecord BestLapRecordsExpert[10];
 extern s16 ChampionshipPodiumFinishes[3];
 extern s32 NumGhostPoints;
-extern u8* lbl_80690E74; // TODO: points at LoadedReplayGhostData (0x2000 bytes)
+extern u8* LoadedGhostPoints; // TODO: points at LoadedReplayGhostData (0x2000 bytes)
 extern s16 LoadedGhostCourseId;
 extern s16 LoadedGhostWeather;
 extern s16 LoadedGhostDifficulty;
@@ -158,7 +158,7 @@ void LoadGameDataFromSaveSlot(void) {
     getCardData(BestLapRecordsExpert, 0xCB6, 0xA0);
     getCardData(ChampionshipPodiumFinishes, 0x20, 6);
     getCardData(&NumGhostPoints, 0x1300, 4);
-    getCardData(lbl_80690E74, 0x1310, 0x2000);
+    getCardData(LoadedGhostPoints, 0x1310, 0x2000);
     getCardData(&LoadedGhostCourseId, 0x1304, 2);
     getCardData(&LoadedGhostWeather, 0x1306, 2);
     getCardData(&LoadedGhostDifficulty, 0x1308, 2);
@@ -197,7 +197,7 @@ void StoreGameDataToSaveSlot(void) {
     setCardData(BestLapRecordsExpert, 0xCB6, 0xA0);
     setCardData(ChampionshipPodiumFinishes, 0x20, 6);
     setCardData(&NumGhostPoints, 0x1300, 4);
-    setCardData(lbl_80690E74, 0x1310, 0x2000);
+    setCardData(LoadedGhostPoints, 0x1310, 0x2000);
     setCardData(&LoadedGhostCourseId, 0x1304, 2);
     setCardData(&LoadedGhostWeather, 0x1306, 2);
     setCardData(&LoadedGhostDifficulty, 0x1308, 2);
@@ -220,7 +220,7 @@ void StoreGameDataToSaveSlot(void) {
 
 void SaveGhostToCard(void) {
     setCardData(&NumGhostPoints, 0x1300, 4);
-    setCardData(lbl_80690E74, 0x1310, 0x2000);
+    setCardData(LoadedGhostPoints, 0x1310, 0x2000);
     setCardData(&LoadedGhostCourseId, 0x1304, 2);
     setCardData(&LoadedGhostWeather, 0x1306, 2);
     setCardData(&LoadedGhostDifficulty, 0x1308, 2);

@@ -379,6 +379,7 @@ config.libs = [
             Object(NonMatching, "wrStream.c"),
             Object(NonMatching, "wrLighthouse.c"),
             Object(NonMatching, "wrViewport.c"),
+            Object(NonMatching, "wrGhost.c"),
         ],
     ),
     DolphinLib(

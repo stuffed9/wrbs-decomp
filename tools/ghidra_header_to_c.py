@@ -1,6 +1,6 @@
 """Convert structs from a Ghidra "Export C header" file into a header in the style of this project.
 
-Usage: ghidra_header_to_c.py <ghidra.h> <out.h> [--config jetski|camera] [--check-c <out check.c>]
+Usage: ghidra_header_to_c.py <ghidra.h> <out.h> [--config jetski|camera|replayghost|animal] [--check-c <out check.c>]
 
 Types are mapped to the project's (s32, f32, Vec...), padding is merged into u8 arrays, and the long
 Ghidra comments are dropped in favor of offset comments (the comments stay in Ghidra).
@@ -23,15 +23,22 @@ CONFIGS = {
     "camera": dict(
         structs=["Camera"], main="Camera", name="camera", includes=[], enum=False,
         prelude=["typedef struct Vec2 {", "    f32 x;", "    f32 y;", "} Vec2;", ""]),
+    "replayghost": dict(
+        structs=["ReplayGhostPoint", "ReplayGhostAnimal"], main="ReplayGhostAnimal", name="replayghost",
+        includes=[], enum=False, prelude=[]),
+    "animal": dict(
+        structs=["AnimalDefinition"], main="AnimalDefinition", name="animal", includes=[], enum=False,
+        prelude=["typedef struct AnimData AnimData;", "typedef union AnimalCollisionShape AnimalCollisionShape;", ""]),
 }
 STRUCTS = []
 # Not exported: Vector3f is Vec, Matrix34f is Mtx, Matrix44f is Mtx44, Vector2f is Vec2 (defined in the
 # camera header) and QvStruct has its own header
-EXTERNAL = {"Vec": (12, 4), "QvStruct": (36, 4), "Mtx": (48, 4), "Mtx44": (64, 4), "Vec2": (8, 4)}
+EXTERNAL = {"Vec": (12, 4), "QvStruct": (36, 4), "Mtx": (48, 4), "Mtx44": (64, 4), "Vec2": (8, 4),
+            "GXColor": (4, 1)}
 ALIASES = {"Vector3f": "Vec", "Matrix34f": "Mtx", "Matrix44f": "Mtx44", "Vector2f": "Vec2"}
 PRIMS = {
     "float": ("f32", 4), "int": ("s32", 4), "uint": ("u32", 4), "short": ("s16", 2), "ushort": ("u16", 2),
-    "byte": ("u8", 1), "bool": ("u8", 1), "s8": ("s8", 1), "u8": ("u8", 1), "u16": ("u16", 2),
+    "byte": ("u8", 1), "char": ("char", 1), "bool": ("u8", 1), "s8": ("s8", 1), "u8": ("u8", 1), "u16": ("u16", 2),
     "undefined1": ("u8", 1), "undefined4": ("u32", 4), "enum RiderAnim": ("RiderAnim", 4),
 }
 # Function pointers and other fields that are written by hand
@@ -40,7 +47,7 @@ HAND = {
     "riderStateAnimFrameFunc": ("void (*riderStateAnimFrameFunc)(JetSki*, s32, u32)", 4),
 }
 
-FIELD_RE = re.compile(r"^\s+(.+?)\s+(\*?)(\w+)((?:\[\d+\])*);(?:\s*/\*.*\*/)?\s*$")
+FIELD_RE = re.compile(r"^\s+(.+?)\s+(\*{0,2})(\w+)((?:\[\d+\])*);(?:\s*/\*.*\*/)?\s*$")
 
 
 def parse(path):
@@ -67,7 +74,7 @@ def parse(path):
             count = 1
             for d in re.findall(r"\[(\d+)\]", dims):
                 count *= int(d)
-            fields.append(dict(gtype=gtype, ptr=bool(star), name=fname, count=count, dims=dims,
+            fields.append(dict(gtype=gtype, ptr=star, name=fname, count=count, dims=dims,
                                undefined=gtype == "undefined", raw=line))
         out[name] = fields
     return out
@@ -82,12 +89,12 @@ def resolve(sizes, f):
     if f["undefined"]:
         f.update(ctype="u8", elem=1, align=1)
     elif f["ptr"]:
-        t = PRIMS[g][0] if g in PRIMS else ALIASES.get(g.replace("struct ", ""), g.replace("struct ", ""))
-        f.update(ctype=t + "*", elem=4, align=4)
+        t = PRIMS[g][0] if g in PRIMS else ALIASES.get(g.replace("struct ", "").replace("union ", ""), g.replace("struct ", "").replace("union ", ""))
+        f.update(ctype=t + f["ptr"], elem=4, align=4)
     elif g in PRIMS:
         f.update(ctype=PRIMS[g][0], elem=PRIMS[g][1], align=PRIMS[g][1])
     else:
-        sname = ALIASES.get(g.replace("struct ", ""), g.replace("struct ", ""))
+        sname = ALIASES.get(g.replace("struct ", "").replace("union ", ""), g.replace("struct ", "").replace("union ", ""))
         if sname in EXTERNAL:
             size, align = EXTERNAL[sname]
         elif sname in sizes:

@@ -252,6 +252,10 @@ THPDraw.c:
 
 wrGhost.c:
 	.text       start:0x80105E70 end:0x80107380
+	.bss        start:0x8065D6F0 end:0x80661440
+	.sdata      start:0x80690E70 end:0x80690E88
+	.sbss       start:0x80691E00 end:0x80691E18
+	.sdata2     start:0x80694298 end:0x80694330
 
 wrLoader.c:
 	.text       start:0x80107380 end:0x801074C8
