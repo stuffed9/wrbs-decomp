@@ -1,5 +1,6 @@
 #include <dolphin.h>
 #include <math.h>
+#include <wr/racecontext.h>
 #include "placeholder.h"
 
 // Positional (3D) sounds: emitters placed in the course by the per-course .ssl files,
@@ -61,11 +62,6 @@ typedef struct RacerSfxState {
     f32 fade; // 0x28
     u8 unk2C[0xA4 - 0x2C];
 } RacerSfxState;
-
-// Only the field that this file reads
-typedef struct RaceContext {
-    s16 currentLap;
-} RaceContext;
 
 #define SOUND_MAX_INSTANCES 25
 #define SOUND_MAX_PLAYERS 4

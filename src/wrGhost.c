@@ -3,9 +3,11 @@
 #include <string.h>
 #include "placeholder.h"
 #include <wr/animal.h>
+#include <wr/buoy.h>
 #include <wr/camera.h>
 #include <wr/jetski.h>
 #include <wr/qvstruct.h>
+#include <wr/racecontext.h>
 #include <wr/replayghost.h>
 
 // The time attack ghost: the player's positions are recorded every 8 frames while racing, and the
@@ -24,21 +26,6 @@
 #define GHOST_RECORD_INTERVAL 8
 #define GHOST_MAX_FRAMES 0x1C20 // 7200 frames: 4 minutes at 30 fps, so 900 points
 #define GHOST_RECORD_SIZE 0x1C28
-
-typedef struct RaceContext {
-    u8 unk0[0x190];
-    s32 curTotalTimeMs; // 0x190
-    u8 unk194[0x2FF - 0x194];
-    s8 raceFinished; // 0x2FF
-    u8 unk300[0x33C - 0x300];
-} RaceContext;
-
-typedef struct Buoy {
-    u8 unk0[0x90];
-    f32 forwardDirX; // 0x90
-    f32 forwardDirZ; // 0x94
-    u8 unk98[0x168 - 0x98];
-} Buoy;
 
 typedef struct GeomStruct GeomStruct;
 
@@ -279,9 +266,9 @@ void UpdateGhostAnimal(void) {
                 TimeAttackGhost.vel.z /= len;
             }
             TimeAttackGhost.vel.x +=
-                GhostFinishedFrames * (RacingLineLap1BuoyArray[StartFinishBuoyIndex].forwardDirX - TimeAttackGhost.vel.x) / 30.0f;
+                GhostFinishedFrames * (RacingLineLap1BuoyArray[StartFinishBuoyIndex].forwardDirXZ.x - TimeAttackGhost.vel.x) / 30.0f;
             TimeAttackGhost.vel.z +=
-                GhostFinishedFrames * (RacingLineLap1BuoyArray[StartFinishBuoyIndex].forwardDirZ - TimeAttackGhost.vel.z) / 30.0f;
+                GhostFinishedFrames * (RacingLineLap1BuoyArray[StartFinishBuoyIndex].forwardDirXZ.y - TimeAttackGhost.vel.z) / 30.0f;
             TimeAttackGhost.vel.x *= len;
             TimeAttackGhost.vel.z *= len;
         }

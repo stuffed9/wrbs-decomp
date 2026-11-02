@@ -1,6 +1,7 @@
 #include <dolphin.h>
 #include <string.h>
 #include <wr/jetski.h>
+#include <wr/racecontext.h>
 
 // Controller rumble. Each pad has a rumble intensity (0-256) that decays every frame; the motor is
 // switched on and off so that it runs for intensity/256 of the frames.
@@ -16,14 +17,6 @@ typedef struct SurfaceRumble {
     s16 intensity;
     s16 duration; // frames
 } SurfaceRumble;
-
-typedef struct RaceContext {
-    u8 unk0[0x2FD];
-    s8 retireStatus; // 0x2FD
-    u8 unk2FE;
-    s8 raceFinished; // 0x2FF
-    u8 unk300[0x33C - 0x300];
-} RaceContext;
 
 extern s32 PlayerPadChan[4]; // pad channel of each player
 extern JetSki JetSkis[];

@@ -1,6 +1,6 @@
 """Convert structs from a Ghidra "Export C header" file into a header in the style of this project.
 
-Usage: ghidra_header_to_c.py <ghidra.h> <out.h> [--config jetski|camera|replayghost|animal] [--check-c <out check.c>]
+Usage: ghidra_header_to_c.py <ghidra.h> <out.h> [--config jetski|camera|replayghost|animal|racecontext|buoy] [--check-c <out check.c>]
 
 Types are mapped to the project's (s32, f32, Vec...), padding is merged into u8 arrays, and the long
 Ghidra comments are dropped in favor of offset comments (the comments stay in Ghidra).
@@ -26,6 +26,12 @@ CONFIGS = {
     "replayghost": dict(
         structs=["ReplayGhostPoint", "ReplayGhostAnimal"], main="ReplayGhostAnimal", name="replayghost",
         includes=[], enum=False, prelude=[]),
+    "racecontext": dict(
+        structs=["LapCheckpointTimes", "RaceContext"], main="RaceContext", name="racecontext", includes=[],
+        enum=False, prelude=["typedef struct Buoy Buoy;", ""]),
+    "buoy": dict(
+        structs=["Buoy"], main="Buoy", name="buoy", includes=["wr/camera.h", "wr/qvstruct.h"],
+        enum="BuoyType", prelude=["typedef struct WorldOBB WorldOBB;", ""]),
     "animal": dict(
         structs=["AnimalDefinition"], main="AnimalDefinition", name="animal", includes=[], enum=False,
         prelude=["typedef struct AnimData AnimData;", "typedef union AnimalCollisionShape AnimalCollisionShape;", ""]),
@@ -38,8 +44,8 @@ EXTERNAL = {"Vec": (12, 4), "QvStruct": (36, 4), "Mtx": (48, 4), "Mtx44": (64, 4
 ALIASES = {"Vector3f": "Vec", "Matrix34f": "Mtx", "Matrix44f": "Mtx44", "Vector2f": "Vec2"}
 PRIMS = {
     "float": ("f32", 4), "int": ("s32", 4), "uint": ("u32", 4), "short": ("s16", 2), "ushort": ("u16", 2),
-    "byte": ("u8", 1), "char": ("char", 1), "bool": ("u8", 1), "s8": ("s8", 1), "u8": ("u8", 1), "u16": ("u16", 2),
-    "undefined1": ("u8", 1), "undefined4": ("u32", 4), "enum RiderAnim": ("RiderAnim", 4),
+    "byte": ("u8", 1), "sbyte": ("s8", 1), "char": ("char", 1), "bool": ("u8", 1), "s8": ("s8", 1), "u8": ("u8", 1), "u16": ("u16", 2),
+    "undefined1": ("u8", 1), "undefined2": ("u16", 2), "undefined4": ("u32", 4), "enum BuoyType": ("u16", 2),  # Ghidra's enum is 2 bytes here: the game stores it as a u16 "enum RiderAnim": ("RiderAnim", 4),
 }
 # Function pointers and other fields that are written by hand
 HAND = {
@@ -146,15 +152,15 @@ def layout(structs):
     return order, sizes
 
 
-def parse_enum(path):
-    """RiderAnim, with an ANIM_ prefix: names like IDLE and SAD are too generic for the global scope."""
+def parse_enum(path, name, prefix):
+    """RiderAnim gets an ANIM_ prefix: names like IDLE and SAD are too generic for the global scope."""
     text = open(path, encoding="utf-8").read()
-    m = re.search(r"typedef enum RiderAnim \{[^\n]*\n(.*?)\} RiderAnim;", text, re.S)
-    lines = ["typedef enum RiderAnim {"]
+    m = re.search(r"typedef enum %s \{[^\n]*\n(.*?)\} %s;" % (name, name), text, re.S)
+    lines = ["typedef enum %s {" % name]
     ents = re.findall(r"(\w+)=(-?\d+)", m.group(1))
     for i, ent in enumerate(ents):
-        lines.append("    ANIM_%s = %s%s" % (ent + ("," if i < len(ents) - 1 else "",)))
-    lines += ["} RiderAnim;", ""]
+        lines.append("    %s%s = %s%s" % ((prefix,) + ent + ("," if i < len(ents) - 1 else "",)))
+    lines += ["} %s;" % name, ""]
     return lines
 
 
@@ -246,7 +252,8 @@ def main():
             if m and int(m.group(1), 16) != f["offset"]:
                 sys.exit("%s.%s is at 0x%X" % (name, f["name"], f["offset"]))
     with open(sys.argv[2], "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(emit(structs, order, sizes, parse_enum(sys.argv[1]) if cfg["enum"] else [], cfg))
+        fh.write(emit(structs, order, sizes, parse_enum(sys.argv[1], "RiderAnim" if cfg["enum"] is True else cfg["enum"],
+                                              "ANIM_" if cfg["enum"] is True else "") if cfg["enum"] else [], cfg))
     if "--check-c" in sys.argv:
         with open(sys.argv[sys.argv.index("--check-c") + 1], "w", encoding="utf-8", newline="\n") as fh:
             fh.write(emit_check(structs, order, sizes, "wr/%s.h" % cfg["name"]))
