@@ -49,7 +49,7 @@ typedef struct Buoy {
     f32 angleToNextDegMaybe; // 0xB8
     Vec2 dirFromPrevXZ; // 0xBC
     Vec2 offsetDirFromPathXZ; // 0xC4
-    u16 type; // 0xCC
+    u16 type; // 0xCC, ::BuoyType
     u16 isLine; // 0xCE
     s16 nextCourseIdx; // 0xD0
     u16 field27_0xd2; // 0xD2

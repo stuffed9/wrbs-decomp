@@ -45,7 +45,9 @@ ALIASES = {"Vector3f": "Vec", "Matrix34f": "Mtx", "Matrix44f": "Mtx44", "Vector2
 PRIMS = {
     "float": ("f32", 4), "int": ("s32", 4), "uint": ("u32", 4), "short": ("s16", 2), "ushort": ("u16", 2),
     "byte": ("u8", 1), "sbyte": ("s8", 1), "char": ("char", 1), "bool": ("u8", 1), "s8": ("s8", 1), "u8": ("u8", 1), "u16": ("u16", 2),
-    "undefined1": ("u8", 1), "undefined2": ("u16", 2), "undefined4": ("u32", 4), "enum BuoyType": ("u16", 2),  # Ghidra's enum is 2 bytes here: the game stores it as a u16 "enum RiderAnim": ("RiderAnim", 4),
+    "undefined1": ("u8", 1), "undefined2": ("u16", 2), "undefined4": ("u32", 4), "enum RiderAnim": ("RiderAnim", 4),
+    # Ghidra's enum is 2 bytes here: the game stores it as a u16. The header names the enum in a comment
+    "enum BuoyType": ("u16", 2),
 }
 # Function pointers and other fields that are written by hand
 HAND = {
@@ -99,6 +101,8 @@ def resolve(sizes, f):
         f.update(ctype=t + f["ptr"], elem=4, align=4)
     elif g in PRIMS:
         f.update(ctype=PRIMS[g][0], elem=PRIMS[g][1], align=PRIMS[g][1])
+        if g.startswith("enum ") and PRIMS[g][0] != g[5:]:
+            f["enumdoc"] = g[5:]
     else:
         sname = ALIASES.get(g.replace("struct ", "").replace("union ", ""), g.replace("struct ", "").replace("union ", ""))
         if sname in EXTERNAL:
@@ -211,7 +215,8 @@ def emit(structs, order, sizes, enum_lines, cfg):
             dims = f["dims"] if not f["undefined"] else "[%d]" % f["count"]
             if f["undefined"] and f["count"] == 1:
                 dims = ""
-            lines.append("    %s%s%s%s; // 0x%X" % (t, sp, f["name"], dims, f["offset"]))
+            doc = ", ::%s" % f["enumdoc"] if f.get("enumdoc") else ""
+            lines.append("    %s%s%s%s; // 0x%X%s" % (t, sp, f["name"], dims, f["offset"], doc))
         lines.append("} %s;" % name)
         lines.append("")
     size = sizes[main_name][0]
