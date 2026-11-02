@@ -1,5 +1,6 @@
 #include <dolphin.h>
 #include <string.h>
+#include <wr/jetski.h>
 
 // Controller rumble. Each pad has a rumble intensity (0-256) that decays every frame; the motor is
 // switched on and off so that it runs for intensity/256 of the frames.
@@ -16,45 +17,6 @@ typedef struct SurfaceRumble {
     s16 duration; // frames
 } SurfaceRumble;
 
-typedef struct HullPoint {
-    u32 flags; // bit 2: touching the ground
-    u8 unk4[0x14 - 0x4];
-    s16 groundSurfaceType; // 0x14
-    u8 unk16[0x34 - 0x16];
-} HullPoint;
-
-typedef struct JetSkiInput {
-    u16 held;
-    u16 pressed;
-} JetSkiInput;
-
-typedef struct JetSki {
-    u8 unk0[0xAC];
-    HullPoint hullPoints[12]; // 0xAC
-    u8 unk31C[0xCA8 - 0x31C];
-    JetSkiInput input; // 0xCA8
-    u8 unkCAC[0xCF8 - 0xCAC];
-    Vec acceleration; // 0xCF8
-    f32 curSpeed;     // 0xD04
-    u8 unkD08[0xDAC - 0xD08];
-    f32 impactMagWithBuoys;          // 0xDAC
-    f32 impactMagWithCourseOutBuoys; // 0xDB0
-    f32 impactMagWithOtherJetSki;    // 0xDB4
-    f32 impactMagWithWallsMaybe;     // 0xDB8
-    f32 impactMagWithRamps;          // 0xDBC
-    u8 unkDC0[0x4];
-    f32 impactMagWithBreakables; // 0xDC4
-    u8 unkDC8[0x4];
-    s32 anim; // 0xDCC
-    u8 unkDD0[0xDF0 - 0xDD0];
-    s32 numSubmergedHullPoints; // 0xDF0
-    u8 unkDF4[0xE90 - 0xDF4];
-    Vec collNormal; // 0xE90
-    u8 unkE9C[0x10BA - 0xE9C];
-    s16 rumbleContactLatch; // 0x10BA
-    u8 unk10BC[0x119C - 0x10BC];
-} JetSki;
-
 typedef struct RaceContext {
     u8 unk0[0x2FD];
     s8 retireStatus; // 0x2FD
@@ -62,9 +24,6 @@ typedef struct RaceContext {
     s8 raceFinished; // 0x2FF
     u8 unk300[0x33C - 0x300];
 } RaceContext;
-
-#define ANIM_GET_UP_FAST 1
-#define ANIM_GET_UP_STRUGGLE 0x18
 
 extern s32 PlayerPadChan[4]; // pad channel of each player
 extern JetSki JetSkis[];

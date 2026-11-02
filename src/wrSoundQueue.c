@@ -1,5 +1,6 @@
 #include <string.h>
 #include "types.h"
+#include <wr/jetski.h>
 
 // Announcer voice queue: priority-sorted doubly-linked list over a pool of entries.
 
@@ -26,12 +27,6 @@ typedef struct VoiceQueue {
     s32 idleFxIdMaybe;
     VoiceQueueEntry pool[15];
 } VoiceQueue;
-
-typedef struct JetSki {
-    u8 unk0[0x108C];
-    u16 dolphinMode;
-    u8 unk108E[0x119C - 0x108E];
-} JetSki;
 
 typedef struct CharacterVoices {
     u32 unk0[3];

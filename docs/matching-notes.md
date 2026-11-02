@@ -368,6 +368,13 @@ Our `types.h` just includes `dolphin/types.h`.
 The game links SDK code that the 2001-05 SDK doesn't always match exactly, so a prototype may need fixing.
 Game copies of SDK code exist: quickView's `UnpackTexPalette` is texPalette.c's static one, exported.
 
+`include/wr/jetski.h` is the shared `JetSki` and its nested structs (`HullPoint`, `PlayerInput`, `RiderAnim`...).
+It is generated from the Ghidra "Export C header" file by `tools/ghidra_header_to_c.py` (see its docstring): re-export from Ghidra and rerun it, don't edit the header by hand.
+The script fails when an offset differs from what the compiler would compute, and it writes a C file of `offsetof` checks.
+Ghidra's field types can be wrong where the code proves otherwise: `dolphinMode` was `short` but the game loads it with `lhz`.
+Fix such a type in Ghidra, then re-export, so that the header never needs hand edits.
+To check a header change, rebuild the TUs that include it and compare the `.o` files byte for byte against a build from before the change.
+
 ## SDK sources
 
 Seen here: the DOL has `Dolphin OS $Revision: 37 $` built `Jul 19 2001 05:43:42`, the same OS as pikmin's GPIJ01/GPIE01 (`OS_BUILD_VERSION 20010719L` in `refs/pikmin/include/Dolphin/OS/OSVersion.h`).

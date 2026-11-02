@@ -2,6 +2,7 @@
 #include <charPipeline/texPalette.h>
 #include <math.h>
 #include "placeholder.h"
+#include <wr/jetski.h>
 
 // Free roam minimap and compass overlay.
 // The textures come from the TPL "misc/mapNN.tpl" of the course.
@@ -10,14 +11,6 @@ typedef struct FileContents {
     void* addr;
     u32 length;
 } FileContents;
-
-typedef struct JetSki {
-    u8 unk0[0x44];
-    Vec position; // 0x44
-    u8 unk50[0x6C - 0x50];
-    Vec forward; // 0x6C
-    u8 unk78[0x119C - 0x78];
-} JetSki;
 
 // Texture indices in the TPL
 enum {
@@ -145,9 +138,9 @@ void UpdateFreeRoamMapIconRotation(void) {
         lbl_80691BF4 = 0;
     }
 
-    forward.x = JetSkis[0].forward.x;
+    forward.x = JetSkis[0].forwardDir.x;
     forward.y = 0.0f;
-    forward.z = JetSkis[0].forward.z;
+    forward.z = JetSkis[0].forwardDir.z;
     if (forward.x || forward.z) {
         PSVECNormalize(&forward, &forward);
         deg = 57.29578f * acosf(PSVECDotProduct(&forward, &north));

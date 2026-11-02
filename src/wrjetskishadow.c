@@ -1,5 +1,6 @@
 #include <dolphin.h>
 #include <charPipeline/texPalette.h>
+#include <wr/jetski.h>
 
 // Despite the file name, this is not a shadow: it renders player 1's jetski and rider, mirrored,
 // into a texture (JetSkiShadowTexData) that the water draws as the jetski's reflection
@@ -38,27 +39,6 @@ typedef struct Scene {
     u8 unkA[0x1C - 0xA];
     GeomStruct** objectPtrArray; // 0x1C
 } Scene;
-
-typedef struct QvStruct {
-    u32 unk0;
-    u32 flags;
-    Scene* scenePtr; // 0x8
-    u32 sceneSizeBytes;
-    u32 totalSizeAligned32;
-    TEXPalettePtr texPalette; // 0x14
-    void* setupDLListP;
-    s32 sizeOfSetupDLListP;
-    s32 setupDLCount;
-} QvStruct;
-
-typedef struct JetSki {
-    u8 unk0[0xDCC];
-    s32 anim; // 0xDCC
-    u8 unkDD0[0x108C - 0xDD0];
-    u16 dolphinMode; // 0x108C
-    u8 unk108E[0x10D0 - 0x108E];
-    QvStruct qvStructs[4]; // 0x10D0
-} JetSki;
 
 typedef struct WeatherParams {
     u8 unk0[0x17C];

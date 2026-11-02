@@ -1,5 +1,6 @@
 #include <dolphin.h>
 #include <charPipeline/texPalette.h>
+#include <wr/jetski.h>
 
 // Reward screen shown after a championship: the podium (3rd, 2nd, 1st place characters) with
 // announcer voice lines, or the "championship lost" screen. The overlay draws the texts from a TPL.
@@ -8,16 +9,6 @@ typedef struct FileContents {
     void* addr;
     u32 length;
 } FileContents;
-
-typedef struct JetSki {
-    u8 unk0[0xCD8];
-    s32 unkCD8;
-    s32 unkCDC;
-    s32 unkCE0;
-    u8 unkCE4[0x1170 - 0xCE4];
-    s32 unk1170;
-    u8 unk1174[0x119C - 0x1174];
-} JetSki;
 
 typedef struct GameKindInfo {
     u8 unk0[0xA];
@@ -102,13 +93,13 @@ void RewardStateInit(void) {
 
     for (i = 0; i < 8; i++) {
         if (lbl_80632B10[GameKind.unkA][i] <= 2) {
-            PodiumCharacters[lbl_80632B10[GameKind.unkA][i]] = JetSkis[i].unkCD8;
+            PodiumCharacters[lbl_80632B10[GameKind.unkA][i]] = JetSkis[i].character;
         }
     }
-    lbl_80691A40 = JetSkis[0].unkCD8;
-    lbl_80691A44 = JetSkis[0].unk1170;
-    lbl_80691A48 = JetSkis[0].unkCDC;
-    lbl_80691A4C = JetSkis[0].unkCE0;
+    lbl_80691A40 = JetSkis[0].character;
+    lbl_80691A44 = JetSkis[0].customColorIdx;
+    lbl_80691A48 = JetSkis[0].looseTight;
+    lbl_80691A4C = JetSkis[0].accelSpeed;
     RaceStateInit(JetSkis);
     RaceControlModeMaybe = 0;
     if (ChampionshipLost != 0) {
@@ -138,10 +129,10 @@ void RewardStateEnd(void) {
     WeatherOrRaceIndex = 0;
     DefaultStateEnd();
     RewardOverlayFree();
-    JetSkis[0].unkCD8 = lbl_80691A40;
-    JetSkis[0].unk1170 = lbl_80691A44;
-    JetSkis[0].unkCDC = lbl_80691A48;
-    JetSkis[0].unkCE0 = lbl_80691A4C;
+    JetSkis[0].character = lbl_80691A40;
+    JetSkis[0].customColorIdx = lbl_80691A44;
+    JetSkis[0].looseTight = lbl_80691A48;
+    JetSkis[0].accelSpeed = lbl_80691A4C;
     SndSilence();
     MenuMusicTrackIdMaybe = 0;
 }

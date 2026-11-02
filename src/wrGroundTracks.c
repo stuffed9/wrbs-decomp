@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "placeholder.h"
+#include <wr/jetski.h>
 
 // Tire tracks that the jetskis leave on the ground (sand, grass...): a strip of quads per jetski, drawn
 // as a textured, fading ribbon. Each frame a jetski that touches the ground adds a new pair of points
@@ -12,26 +13,6 @@
 #define MAX_PLAYERS 8
 #define MAX_POINTS 150 // points per ribbon, 2 vertices each
 #define NUM_UV_COLUMNS 11 // columns of the track texture coordinate table
-
-typedef struct HullPoint {
-    Vec pos;
-    u8 unkC[0x1C - 0xC];
-    u32 flags; // 0x1C: bit 2 = touching the ground
-    Vec groundNormalMaybe; // 0x20
-    f32 groundDistMaybe;   // 0x2C
-    s16 groundSurfaceType; // 0x30
-    u8 unk32[0x34 - 0x32];
-} HullPoint;
-
-typedef struct JetSki {
-    u8 unk0[0x44];
-    Vec position; // 0x44
-    u8 unk50[0x90 - 0x50];
-    HullPoint hullPoints[12]; // 0x90
-    u8 unk300[0xD60 - 0x300];
-    Vec prevFramePosition; // 0xD60
-    u8 unkD6C[0x119C - 0xD6C];
-} JetSki;
 
 typedef struct WeatherParams {
     u8 unk0[0x175];

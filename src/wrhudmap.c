@@ -1,5 +1,6 @@
 #include <dolphin.h>
 #include <charPipeline/texPalette.h>
+#include <wr/jetski.h>
 
 // HUD minimap: the course map (OHMaps/CrsNN_D.tpl) in the top-left corner, with an arrow for player 1.
 
@@ -11,13 +12,6 @@ typedef struct FileContents {
 typedef struct RaceContext {
     s16 currentLap;
 } RaceContext;
-
-typedef struct JetSki {
-    u8 unk0[0x44];
-    Vec position; // 0x44
-    u8 unk50[0xE30 - 0x50];
-    f32 headingMtx2d[2][2]; // 0xE30
-} JetSki;
 
 extern s32 NextGameState;
 extern char EndOfRacePhase; // char: compared with cmpwi everywhere
