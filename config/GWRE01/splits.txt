@@ -572,12 +572,12 @@ dolphin/gx/GXStubs.c:
 
 dolphin/gx/GXDisplayList.c:
 	.text       start:0x80127F90 end:0x8012819C
-	.bss        start:0x80668B80 end:0x806690A8
-	.sbss       start:0x806920F0 end:0x80692100
+	.bss        start:0x80668B80 end:0x80669098
+	.sbss       start:0x806920F0 end:0x806920F8
 
 dolphin/gx/GXTransform.c:
 	.text       start:0x8012819C end:0x80128AE8
-	.sdata2     start:0x806944B8 end:0x806944E0
+	.sdata2     start:0x806944B8 end:0x806944D8
 
 musyx/seq.c:
 	extab       start:0x80005480 end:0x800054E8

@@ -149,11 +149,11 @@ void OSInit() {
             BootInfo->consoleType = OS_CONSOLE_RETAIL1;
         }
         BootInfo->consoleType += (__PIRegs[11] & 0xF0000000) >> 28;
-        OSReport("\nDolphin OS $Revision: 36 $.\n");
+        OSReport("\nDolphin OS $Revision: 37 $.\n");
 #if DEBUG
         OSReport("Kernel built : %s %s\n", "May 22 2001", "01:47:06");
 #else
-        OSReport("Kernel built : %s %s\n", "May 22 2001", "02:04:48");
+        OSReport("Kernel built : %s %s\n", "Jul 19 2001", "05:43:42");
 #endif
         OSReport("Console Type : ");
 
