@@ -39,8 +39,8 @@
 
 ## Decomp
 
-- **mathUnk_80099F88.c** (sin table, acos, atan2, rand, matrix builders): `acos`, `roundToInt` and the three
-  rand functions match; `atan2` differs only in its frame (8 bytes too big). `InitSinTable`, `MakeTRMtx`,
+- **mathUnk_80099F88.c** (sin table, acos, atan2, rand, matrix builders): `acos`, `atan2`, `roundToInt` and the three
+  rand functions match. `InitSinTable`, `MakeTRMtx`,
   `BuildAxisAngleRotationMtx`, `MTXLookAt2` and `Camera_MTXPerspectiveOffset` don't (see the TODOs in the source).
   Data is not split yet: `SinTable` (.bss), `ARCCOS_TABLE`, `randNext` and the .sdata2 constants.
 - **wrSoundQueue.c** is done except for register allocation in `UpdateSoundQueue`.

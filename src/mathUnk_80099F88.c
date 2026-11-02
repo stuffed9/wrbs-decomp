@@ -62,8 +62,6 @@ int roundToInt(f32 x) {
     return (int)(0.5f + x);
 }
 
-// TODO: frame-only difference (ours 0x30, original 0x28).
-// The int flags are a guess: the original tests are flag values, as in acos.
 f32 atan2(f32 y, f32 x) {
     f32 absX;
     f32 absY;
@@ -71,7 +69,6 @@ f32 atan2(f32 y, f32 x) {
     int negY;
     f32 len;
     f32 angle;
-    int q;
 
     if (0.0f == x && 0.0f == y) {
         return 0.0f;
@@ -86,16 +83,13 @@ f32 atan2(f32 y, f32 x) {
     } else {
         angle = 90.0f - ARCCOS_TABLE[(int)(511.0f * (absY / len))];
     }
-    q = negX && !negY;
-    if (q) {
+    if ((negX && !negY) != 0) {
         return 180.0f - angle;
     }
-    q = negX && negY;
-    if (q) {
+    if ((negX && negY) != 0) {
         return 180.0f + angle;
     }
-    q = !negX && negY;
-    if (q) {
+    if ((!negX && negY) != 0) {
         return 360.0f - angle;
     }
     return angle;

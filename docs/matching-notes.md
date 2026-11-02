@@ -144,8 +144,8 @@ Use it to explain a codegen difference, then find a source spelling that a perso
 - **Code repeated in each branch is in the source.**
   MWCC doesn't duplicate tails, so if every branch ends with the same store, write it in every branch (SoundQueueUnlink).
 - **Store then re-read** (`stw; lwz; cmpwi`) means two statements: `x--; if (x == 0)`, not `if (--x == 0)`, which gives `subic.`.
-- **`li rN, 1` ... `li rN, 0`, then `cmpwi rN, 0; beq`** is a condition stored in an `int` first: `int outside = x < -1.0f || x > 1.0f; if (outside)` (acos).
-  A plain `if (a || b)` branches directly.
+- **`li rN, 1` ... `li rN, 0`, then `cmpwi rN, 0; beq`** is a condition compared with 0: `if ((x < -1.0f || x > 1.0f) != 0)` (acos), `if ((negX && !negY) != 0)` (atan2).
+  A plain `if (a || b)` branches directly; `== 1` and `!!` don't give the flag, and neither does a named `int` local in atan2 (right code, wrong frame).
   A flag from a compare that is `li 1; b; li 0` is `neg = x < 0.0f ? 1 : 0;`; `neg = x < 0.0f;` gives `mfcr; srwi` instead (atan2).
 - **Assigning in the condition**: `cmpwi r3; stw r3, global` (compare before store, no reload) comes from `if ((global = f()) > N)`.
   Writing `global = f(); if (global > N)` reloads the global (PtclObjInit).
