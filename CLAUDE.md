@@ -13,7 +13,7 @@ This file is longer than a first read shows: read all of it, every section below
 
 - [Goal](#goal): a matching decomp, but readable C that the developers could have written comes first.
 - [Mindset](#mindset): doubt guesses, leave hard functions nonmatching with a `TODO`, report hard calls.
-- [Evidence](#evidence): the ranked kinds of evidence for names and code, and what doesn't count.
+- [Evidence](#evidence): the ranked kinds of evidence for code, and what doesn't count.
 - [Fakematches](#fakematches): what not to commit, the frame is not evidence, `PAD_STACK`, permuter output.
 - [Workflow](#workflow): read `docs/matching-notes.md` first, how to build and which tools to use.
   - [Matching](#matching): m2c drafts, the order to fix diffs in, markers, reading the MWCC source.
@@ -30,7 +30,6 @@ A match that needs code no developer would write is worth less than an honest no
 ## Mindset
 
 Get into the heads of the original developers with the evidence that we have: the binary, the compiler's behavior, the SDK and the reference decomps.
-Doubt every guess, including names, types, control flow and whether a function "looks right".
 
 When a function stalls on a hard choice and there is no strong evidence, leave it nonmatching, write a `TODO`, and move on.
 Evidence often comes later: from a neighboring function, from another TU, from a reference decomp or from Dolphin.
@@ -52,8 +51,7 @@ In order of strength, our evidence is:
 4. Runtime behavior seen in Dolphin.
 5. How the value is used: what it is passed to, what it is compared with, what sets it.
 
-Our own names (Ghidra, `GWRE01.map`, `symbols.txt`, earlier source) are labels that we gave, often with good reason, but they are not proof.
-Don't use one of them to justify another.
+Our own names (Ghidra, `GWRE01.map`, `symbols.txt`, earlier source) are labels that we gave, often with good reason, but they are deductions.
 Reference decomps use other MWCC versions and C++: take source-level facts from them (names, field order, control flow), not register or frame details.
 
 ## Fakematches
