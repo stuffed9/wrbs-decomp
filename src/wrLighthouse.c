@@ -166,7 +166,7 @@ void DrawLighthouse(void) {
         DrawQvObject(&LighthouseQvStruct, 0);
         GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
         if (VECDotProduct(&camForward, &toLight) > 0.0f
-            && LighthouseBeamToCamDot[PlayerWindowToRender] > cosf(0.5235988f)) {
+            && LighthouseBeamToCamDot[PlayerWindowToRender] > cosf((f32)(M_PI / 6.0))) {
             MTXRotRad(rot, 'y', (f32)(M_PI / 180.0) * LighthouseBeamAngle);
             MTXTrans(trans, LighthousePositions[CourseId].x,
                      40.0f + LighthousePositions[CourseId].y,

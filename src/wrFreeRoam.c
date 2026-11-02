@@ -4,6 +4,8 @@
 #include "placeholder.h"
 #include <wr/jetski.h>
 
+#define M_PI 3.14159265358979323846
+
 // Free roam minimap and compass overlay.
 // The textures come from the TPL "misc/mapNN.tpl" of the course.
 
@@ -99,7 +101,7 @@ void InitFreeRoamMap(void) {
     lbl_80691BF4 = 0;
     lbl_80691C04 = lbl_80690C08;
     lbl_80691C08 = 0.0f;
-    PulseAnimStep = 0.0625f;
+    PulseAnimStep = 1.0f / 16;
 }
 
 void EndFreeRoamMap(void) {
@@ -143,13 +145,13 @@ void UpdateFreeRoamMapIconRotation(void) {
     forward.z = JetSkis[0].forwardDir.z;
     if (forward.x || forward.z) {
         PSVECNormalize(&forward, &forward);
-        deg = 57.29578f * acosf(PSVECDotProduct(&forward, &north));
+        deg = (f32)(180.0 / M_PI) * acosf(PSVECDotProduct(&forward, &north));
         if (forward.z < 0.0f) {
             deg = 360.0f - deg;
         }
         deg -= FreeRoamMapRotAdjusts[CourseId];
         FreeRoamMapIconRotDegrees = -deg;
-        lbl_80691BFC = 0.03125f + deg / 360.0f;
+        lbl_80691BFC = 1.0f / 32 + deg / 360.0f;
     }
 
     inv = 1.0f - lbl_80691C08;
@@ -244,7 +246,7 @@ void DrawFreeRoamMapMaybe(s32 y) {
     // The icon texture rotates with the jetski
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
     MTXTrans(trans, -0.5f, -0.5f, 0.0f);
-    MTXRotRad(rot, 'z', 0.017453292f * FreeRoamMapIconRotDegrees);
+    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * FreeRoamMapIconRotDegrees);
     PSMTXConcat(rot, trans, tmp);
     MTXTrans(trans, 0.5f, 0.5f, 0.0f);
     PSMTXConcat(trans, tmp, rot);
@@ -260,7 +262,7 @@ void DrawFreeRoamMapMaybe(s32 y) {
             (FreeRoamMapBoundsArray[CourseId].maxZ - FreeRoamMapBoundsArray[CourseId].minZ);
     pos.z = 0.0f;
     MTXTrans(trans, -0.5f, -0.5f, 0.0f);
-    MTXRotRad(rot, 'z', 0.017453292f * -FreeRoamMapRotAdjusts[CourseId]);
+    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * -FreeRoamMapRotAdjusts[CourseId]);
     PSMTXConcat(rot, trans, tmp);
     MTXTrans(trans, 0.5f, 0.5f, 0.0f);
     PSMTXConcat(trans, tmp, rot);
@@ -345,24 +347,24 @@ void DrawFreeRoamCompass(s32 y) {
     GXLoadTexObj(&FreeRoamMapTexObjs[MAP_TEX_COMPASS1], GX_TEXMAP0);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition2s16(0xF0, y + 0x20);
-    GXTexCoord2f32(-0.15625f, 0.0f);
+    GXTexCoord2f32(-5.0f / 32, 0.0f);
     GXPosition2s16(0xF0, y + 0x40);
-    GXTexCoord2f32(-0.15625f, 1.0f);
+    GXTexCoord2f32(-5.0f / 32, 1.0f);
     GXPosition2s16(0x190, y + 0x40);
-    GXTexCoord2f32(0.15625f, 1.0f);
+    GXTexCoord2f32(5.0f / 32, 1.0f);
     GXPosition2s16(0x190, y + 0x20);
-    GXTexCoord2f32(0.15625f, 0.0f);
+    GXTexCoord2f32(5.0f / 32, 0.0f);
 
     GXLoadTexObj(&FreeRoamMapTexObjs[MAP_TEX_COMPASS2], GX_TEXMAP0);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition2s16(0x130, y + 0x24);
-    GXTexCoord2f32(-0.03125f, 0.0f);
+    GXTexCoord2f32(-1.0f / 32, 0.0f);
     GXPosition2s16(0x130, y + 0x44);
-    GXTexCoord2f32(-0.03125f, 1.0f);
+    GXTexCoord2f32(-1.0f / 32, 1.0f);
     GXPosition2s16(0x150, y + 0x44);
-    GXTexCoord2f32(0.03125f, 1.0f);
+    GXTexCoord2f32(1.0f / 32, 1.0f);
     GXPosition2s16(0x150, y + 0x24);
-    GXTexCoord2f32(0.03125f, 0.0f);
+    GXTexCoord2f32(1.0f / 32, 0.0f);
 
     // The bar over them, centered
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
