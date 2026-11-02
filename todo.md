@@ -39,6 +39,10 @@
 
 ## Decomp
 
+- **mathUnk_80099F88.c** (sin table, acos, atan2, rand, matrix builders): `acos`, `roundToInt` and the three
+  rand functions match; `atan2` differs only in its frame (8 bytes too big). `InitSinTable`, `MakeTRMtx`,
+  `BuildAxisAngleRotationMtx`, `MTXLookAt2` and `Camera_MTXPerspectiveOffset` don't (see the TODOs in the source).
+  Data is not split yet: `SinTable` (.bss), `ARCCOS_TABLE`, `randNext` and the .sdata2 constants.
 - **wrSoundQueue.c** is done except for register allocation in `UpdateSoundQueue`.
   Once it matches it can be marked `Matching` (it only owns `.bss` `VoiceSfxQueue`).
 - **quickView.c**: all functions and data match. Open questions before marking it `Matching`:
