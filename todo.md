@@ -13,7 +13,7 @@
   (see docs/matching-notes.md). `musyx/`, `MSL_C`, `Runtime` and `TRK_` TUs still have only `.text`:
   `--write musyx/ MSL_C Runtime TRK_` adds them. The sources in `src/dolphin` don't define all of their data
   yet (and some still have debug-assert strings the original lacks), so most SDK data isn't matched yet.
-- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c, wrReward.c, wrGroundTracks.c and wrFreeRoam.c and wrSpatialSound.c, which have their data too). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
+- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c, wrReward.c, wrGroundTracks.c and wrFreeRoam.c and wrSpatialSound.c, which have their data too; wrStream.c has none yet). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
   still needed before a game file can match.
 - Several file names are guesses (any name without a file name string in the DOL). Only the names
   in `tools/find_tu_boundaries.py`'s `ANCHORS` are proven.
@@ -104,6 +104,15 @@
   Its `.rodata` is split and matches byte for byte.
   It defines no other data: the records, settings and flags it touches are owned by other TUs.
   `TimeRecord` and the save buffer offsets are unverified guesses at the layout.
+- **wrStream.c** (disc streaming through a MusyX stereo stream, ADPCM or PCM): 12 of 16 functions match.
+  `StreamPcmReadCallback` (2 lines): the original compares `size == 0x3800` unsigned (`cmplwi`), unlike the ADPCM callback's `cmpwi`.
+  `StreamOpen` (12 lines): the original masks `volume` to a `u8` before the inlined `SetStreamVolume` (`clrlwi`), and the second `memset` has other registers.
+  `SetStreamVolume` only matches with an `s32` parameter: with `u8` MWCC folds `volume < 0` away.
+  `StreamCopyChannelSamples` (32 lines) is register allocation only.
+  `AdpDecodeStereo` (122 lines): the logic is right, the original frame is 0x38 bytes bigger and it advances `outL`/`outR` on every sample.
+  The two `AdpDecodeNibble` calls are a `static` helper: it is the only way `AdpClampSample` stays a `bl` (the calls come out of an expansion, pass 1, and `AdpClampSample` is over that budget).
+  `StreamState` (`.sbss`) and the `.text` are split; no other data.
+  `StreamPcmReadCallback` re-reads a looping PCM file with `StreamAdpReadCallback`, probably a copy-paste bug in the original.
 - **Dolphin SDK**: base, os, db, mtx, ai, ar, dsp, gx and some card files match on code (see SDK sources in `docs/matching-notes.md`).
   None are linked yet: their `.data`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges aren't split.
   dvd, vi, pad and most of card differ from dolsdk2001: port pikmin's GPIE01_00 versions (vi has `VERSION_GPIE01_00` code).

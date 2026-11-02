@@ -288,6 +288,15 @@ More seen here:
   Try it when the counters' registers are off in later loops.
 - **`a[i] = c++;` vs `a[i] = c; ... c++;`**: an `mr r0, rC` before the store means the increment is a separate statement (PollPadsAndMapControllers).
 
+- **A `volatile` field reloads on every access.** `lwzu r3, 0x1454(r4)` followed by `lwz r0, 0(r4)` for the same field, or two loads of one field in a row, means the field is `volatile` (wrStream's `AudioStream.flags`, written by DVD callbacks).
+  A busy-wait `while (s->flags & X) {}` also reloads inside the loop.
+- **A small function that stays a `bl` although it is defined above its caller** is called from inside an inlined `static` helper (pass 1 or later, and over that pass's budget).
+  Seen here: `AdpClampSample` (5 statements) is called by `AdpDecodeStereo` through `bl`, because the calls sit in a `static` helper `AdpDecodeNibble` that is expanded twice per sample.
+  The bigger frame of the original (0xA8 against 0x58) agreed.
+- **A param/arg width mismatch shows as `clrlwi`/`extsh` at the inline site**: an `s16` helper parameter gives `extsh` on the argument (`AdpDecodeNibble`'s nibble), a `u8` parameter gives `clrlwi`.
+- **`s32` vs `u8` parameter and `x < 0`**: with a `u8` parameter MWCC folds `volume < 0` away, with `s32` it keeps `cmpwi r3, 0` (`SetStreamVolume`).
+- **Declaration order with initializers** moved callee-saved registers in wrStream's callbacks: `AudioStream* s; s32 size; int done; BOOL enabled;` matched where `int done = 0; AudioStream* s = ...` did not.
+
 ## Loops
 
 - Loops only unroll when the counter is exactly `int` (not `s32`).
