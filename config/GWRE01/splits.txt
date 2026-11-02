@@ -46,6 +46,9 @@ wrSoundQueue.c:
 
 wrMusic.c:
 	.text       start:0x8003E260 end:0x8003F530
+	.bss        start:0x805A3630 end:0x805A3F58
+	.sdata      start:0x80690738 end:0x80690740
+	.sbss       start:0x806912F8 end:0x80691300
 
 wrSpatialSound.c:
 	.text       start:0x8003F530 end:0x800402C4

@@ -13,7 +13,7 @@
   (see docs/matching-notes.md). `musyx/`, `MSL_C`, `Runtime` and `TRK_` TUs still have only `.text`:
   `--write musyx/ MSL_C Runtime TRK_` adds them. The sources in `src/dolphin` don't define all of their data
   yet (and some still have debug-assert strings the original lacks), so most SDK data isn't matched yet.
-- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c, wrReward.c, wrGroundTracks.c and wrFreeRoam.c and wrSpatialSound.c, which have their data too; wrStream.c has none yet). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
+- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c, wrReward.c, wrGroundTracks.c and wrFreeRoam.c and wrSpatialSound.c, which have their data too; wrMusic.c has .bss, .sdata and .sbss; wrStream.c has none yet). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
   still needed before a game file can match.
 - Several file names are guesses (any name without a file name string in the DOL). Only the names
   in `tools/find_tu_boundaries.py`'s `ANCHORS` are proven.
@@ -34,8 +34,8 @@
 - Game code is GC/1.0, 1.1 or 1.2.5 (not 1.2.5n, not 1.3+). Using 1.2.5 for now. Look out for any
   function that matches on one of these but not the others.
 - **`OnMusicStreamStatusFetched` (0x8003E260)** has a dead `0 > x` comparison and spills `result` to a
-  0x18 stack frame. Closest attempt: `AudioStatus s = *(AudioStatus*)&result; M.status = s; ...`, but
-  the dead compare and the register allocation still differ.
+  0x18 stack frame. Closest attempt: a local `MusicStreamStatus st; st.word = result; Music.audioStatus = st;`
+  and a dead `if (st.word < 0) {}`, but the dead compare, its registers and the stack slot still differ (see wrMusic.c).
 
 ## Decomp
 
@@ -104,6 +104,13 @@
   Its `.rodata` is split and matches byte for byte.
   It defines no other data: the records, settings and flags it touches are owned by other TUs.
   `TimeRecord` and the save buffer offsets are unverified guesses at the layout.
+- **wrMusic.c** (background music streamed from disc through the AI stream): 21 of 25 functions match.
+  The state is one `.bss` blob (`MusicStream`, symbol `FileIdxToDvdEntry` in symbols.txt) that only this TU touches.
+  `OnMusicStreamStatusFetched`, `RegisterMusicTrack` (frame 8 bytes too small), `PlayMusicStream` (registers) and
+  `FadeOutMusic` (one extra dead volatile load) do not match yet (see the TODOs in the source).
+  `UpdateMusicFadeOutAndStop`, `UpdateMusicStream` and `ShutdownMusicStreamBlocking` have a `PAD_STACK(8)`: all three inline `OnMusicStreamCancelled(0, NULL)`.
+  A named `s32` local passed as the result argument gave the same frame, so the cause is probably in that inline.
+  Data is not split to `.data`/`.sdata` completely: `MusicFileDefaultVolumes` (a pointer in `.sdata`) belongs to the sound code before it.
 - **wrStream.c** (disc streaming through a MusyX stereo stream, ADPCM or PCM): 12 of 16 functions match.
   `StreamPcmReadCallback` (2 lines): the original compares `size == 0x3800` unsigned (`cmplwi`), unlike the ADPCM callback's `cmpwi`.
   `StreamOpen` (12 lines): the original masks `volume` to a `u8` before the inlined `SetStreamVolume` (`clrlwi`), and the second `memset` has other registers.

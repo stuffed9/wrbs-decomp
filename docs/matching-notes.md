@@ -299,6 +299,8 @@ More seen here:
 
 ## Loops
 
+- **`s32` counter: an unrolled loop keeps its entry guard.** `for (s32 i = 0; i < 60; i++) tbl[i] = i;` unrolls by 8 and keeps `li rI, 0; cmpwi rI, 60; bge` before the loop, which is what the original has.
+  With `int i` the guard is folded away (wrMusic `InitMusicStreamState`, `ShuffleMusicTracks`).
 - Loops only unroll when the counter is exactly `int` (not `s32`).
   (Not always: `StopAllRumble`'s 4-store loop unrolled with an `s32` counter too.)
   An unrolled loop can still grow the stack frame: 4 stores in a row with a frame 0x10 too big were a `for` loop.
