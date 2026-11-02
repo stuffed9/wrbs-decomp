@@ -390,6 +390,14 @@ The DSP library says `May 22 2001`, the dolsdk2001 date.
   Variants are text replacements in a Python file, or `--decl-orders` for every order of the function's declarations.
   The source is restored unless `--keep` (keeps the best).
   `../venv/Scripts/python.exe tools/try_variants.py <unit> <function> (<variants.py> | --decl-orders) [--keep]`.
+- **tools/propose_sdk_data_splits.py** (ours): proposes `.data`/`.bss`/`.sdata`/`.sbss`/`.sdata2`/`.rodata` ranges for library TUs (dolphin, musyx, MSL, Runtime, TRK).
+  The DOL has no relocations, but dtk's asm in `build/GWRE01/asm` names every data symbol each function uses, so a TU's data is what its code references.
+  Data is laid out in TU order, so it walks the symbols by address and gives each to the first referring TU at or after the current one.
+  Data nothing references (strings and tables reached by offset from a pooled base, padding) goes to the preceding TU.
+  `OVERRIDES` in the script lists symbols defined by a later TU than the one that uses them (`GXNtsc480IntDf` is defined in GXFrameBuf.c but used by GXInit.c; checked in `refs/dolsdk2001`).
+  `../venv/Scripts/python.exe tools/propose_sdk_data_splits.py [--prefix dolphin/]` prints the ranges, `--write dolphin/` adds them to splits.txt for TUs with that prefix.
+  Only `dolphin/` is written so far.
+  Our sources are not a check of the ranges: they still have debug-assert strings, unused SDK tables and missing data, so section sizes differ for those reasons.
 - **tools/dump_data.py** (ours): prints C initializers for the objects starting in an address range of the DOL, using symbols.txt; pointers become names, pointed-to strings become literals.
   `--fmt` gives the fields of one element (`fff` for a Vec array, `ffffhhhhhhpsII` for wrBreakable's definitions; letters in the script).
   Without it, words are guessed (pointer, float, hex).
