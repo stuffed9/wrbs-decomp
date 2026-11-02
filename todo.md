@@ -173,3 +173,11 @@
   `UpdatePositionalSounds`: the loop that closes the gap in `ActiveSoundInstances` reuses `j` from the search loop as its counter (`for (j = j + 1; j < N; j++)`), which gives the original's signed unroll guard.
   Only `best` (r6 in the original, r0 here) and the `j` / pointer register swap in that loop differ.
   `SoundInstance` field names (`maxDist`/`minDist`, `offsetX`) are guesses; `SoundListener` (0x154 bytes, one per human player) is probably a camera.
+- **MTHPMain.c** (the .mvm movie player, see `docs/MVM movie format.md` in the project root): 27 of 30 functions match; the data is split and named.
+  `MTHPCalcNeedMemory`, `MTHPSetBuffer` and `MTHPAdvanceFrameAndDecode` differ in registers and have 8 unexplained bytes of frame each (`PAD_STACK(8)`).
+  `LoadTPHMovie` has `PAD_STACK(0x48)`: 0x48 bytes of locals that nothing in the code explains.
+  The "start the next ring read" block is copied by hand in `THPCallback`, `MTHPSetBuffer` and `MTHPReadNextFrameAsync`; it is too big to inline.
+  It only matches with a function-level `u32 next` incremented in place.
+  `THPMovieRequestStateMachineUnused` is driven by `MovieRequestedState`/`MovieRequestedFlags`, which nothing sets, so the state stays -1.
+  `MovieRequestPath` (0x20 bytes of `.bss`) is never written either.
+  The `MTHP*` and `THP*` names of the decoder are in `refs/melee/src/melee/lb/lbmthp.c`, which has the same player in a later version.
