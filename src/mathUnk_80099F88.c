@@ -11,7 +11,7 @@ extern s32 randNext;
 #define M_PI 3.14159265358979323846
 
 // Angle in degrees to a SinTable index.
-#define SIN_IDX_PER_DEG 11.377778f
+#define SIN_IDX_PER_DEG (4096 / 360.0f)
 
 #define SIN(deg) SIN_IDX((int)(SIN_IDX_PER_DEG * (deg)))
 #define COS(deg) COS_IDX((int)(SIN_IDX_PER_DEG * (deg)))
@@ -211,7 +211,7 @@ void MTXLookAt2(Mtx m, f32 fwdX, f32 fwdY, f32 fwdZ, f32 upX, f32 upY, f32 upZ, 
 
 // TODO: the original copies nearZ, farZ and the half sizes to temps before MTXFrustum (an inlined helper?).
 void Camera_MTXPerspectiveOffset(f32 fov, f32 aspect, f32 nearZ, f32 farZ, f32 offX, f32 offY, Mtx44 out) {
-    int i = roundToInt(5.688889f * fov);
+    int i = roundToInt((SIN_IDX_PER_DEG / 2) * fov);
     f32 top = nearZ * (SIN_IDX(i) / COS_IDX(i));
     f32 right = top * aspect;
 
