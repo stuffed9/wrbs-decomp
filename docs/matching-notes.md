@@ -72,6 +72,9 @@ Use it to explain a codegen difference, then find a source spelling that a perso
 - **Plain `char` is unsigned, and compares signed**: `lbz` + `cmpwi` is a `char` variable; `u8` gives `cmplwi`, `s8` gives `extsb` (EndOfRacePhase).
 - **`x += -2.0f` vs `x -= 2.0f`**: the first gives `fadds` with a `-2.0` constant, the second `fsubs` with `2.0` (UpdateLighthouseBeam).
 - **A 1-iteration `for (i = 0; i < 1; i++)`** keeps `i` in a register (`li r0, 0; slwi r0, r0, 5`) when it indexes an array of structs, with the base reused from a neighbouring `.bss` object (InitLighthouse).
+- **Write folded constants as expressions.** MWCC folds `1.0f / 16` and `(f32)(M_PI / 180.0)` into one `.sdata2` constant, so the expression matches the same bytes as the decimal and is what a person would write (see Goal in `../CLAUDE.md`).
+  The cast to `f32` is needed: `M_PI / 180.0 * x` is double arithmetic (`fmul` + `frsp`), `(f32)(M_PI / 180.0) * x` gives `fmuls` (wrLighthouse).
+  Some TUs use a truncated `3.14159f` instead of `M_PI`; check the constant before choosing.
 - **`x / 2.0f` vs `x * 0.5f`**: MWCC turns both into a multiply, but `* 0.5f` puts the constant first (`fmuls fD, fHalf, fX`) and `/ 2.0f` puts it second (wrhudmap).
 - **`-x` vs `-1.0f * x`**: `-x` gives `fneg`; an `fmuls` by a `-1.0` constant means the source wrote `-1.0f * x` (SMS).
 - **`r4` loaded before an `OSReport`** that doesn't seem to need it: the message has a `%d` and the value is its argument.

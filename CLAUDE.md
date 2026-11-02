@@ -27,6 +27,13 @@ We reconstruct C source that compiles to the same bytes as the original game, so
 But the source is the real goal: human-readable C that the NST developers could plausibly have written in 2001.
 A match that needs code no developer would write is worth less than an honest nonmatching function.
 
+We can never recover the exact text that the developers wrote, so we aim for what a reasonable programmer would write.
+When several spellings compile to the same bytes, pick the one that shows the meaning.
+Constants are the common case: write them as the expression a person would think in, not as the decimal that the compiler folded them to.
+`1.0f / 16` instead of `0.0625f`, `(f32)(M_PI / 180.0)` instead of `0.017453292f`, `4096 / 360.0f` instead of `11.377778f`.
+The exception is values that people do write as decimals: `0.5f`, `0.1f`, `0.01f`, `2.7f`.
+Constants that are not simple fractions or pi expressions stay literals.
+
 ## Mindset
 
 Get into the heads of the original developers with the evidence that we have: the binary, the compiler's behavior, the SDK and the reference decomps.
