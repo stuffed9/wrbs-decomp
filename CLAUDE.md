@@ -82,6 +82,8 @@ If only a fakematch matches, leave the function nonmatching with a `TODO` that s
 Read `docs/matching-notes.md` before you decompile or match anything.
 It has the compiler facts, our tools (`func_diff.py`, `try_variants.py`, `m2c.py`, `dump_data.py`, the permuter) and how to link a TU.
 Add to it when you find a new pattern, and mark where the fact comes from.
+If a file uses structs, check Ghidra and see if a struct already exists.
+If a struct already exists, ask the user to export a header file for you, and then you can then use `./tools/ghidra_header_to_c.py`.
 
 Build with `../venv/Scripts/ninja.exe` and use `../venv/Scripts/python.exe` for the tools.
 The user doesn't run objdiff or work in the tree at the same time, so you can use git freely, and you must run the diffs yourself.
