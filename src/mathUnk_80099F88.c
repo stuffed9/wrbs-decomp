@@ -8,6 +8,8 @@ extern f32 ARCCOS_TABLE[512];
 
 extern s32 randNext;
 
+#define M_PI 3.14159265358979323846
+
 // Angle in degrees to a SinTable index.
 #define SIN_IDX_PER_DEG 11.377778f
 
@@ -27,7 +29,7 @@ void InitSinTable(void) {
     f64 den;
 
     for (i = 0; i < 4096; i++) {
-        x = 6.283185307179586 * i / 4096.0;
+        x = 2 * M_PI * i / 4096.0;
         negX2 = -x * x;
         sum = x;
         num = x * negX2;
