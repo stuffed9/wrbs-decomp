@@ -243,7 +243,6 @@ void StreamAdpReadCallback(s32 result, DVDFileInfo* fileInfo) {
     }
 }
 
-// TODO: the original compares size with 0x3800 unsigned (cmplwi)
 // The loop re-read uses StreamAdpReadCallback, as in the original (probably a copy-paste bug)
 void StreamPcmReadCallback(s32 result, DVDFileInfo* fileInfo) {
     AudioStream* s = fileInfo->cb.userData;
@@ -262,12 +261,12 @@ void StreamPcmReadCallback(s32 result, DVDFileInfo* fileInfo) {
         }
         memcpy(s->pcm[bufIdx][1] + s->readDstOffset, s->pcm[bufIdx][0] + s->readDstOffset, size);
         if (size != 0) {
-            if (size == 0x3800) {
+            if (size == sizeof(s->pcm[0][0])) {
                 done = 1;
             }
             s->filePos += size;
             if (s->filePos >= s->fileLength) {
-                remaining = 0x3800 - size;
+                remaining = sizeof(s->pcm[0][0]) - size;
                 if (s->flags & STREAM_LOOP) {
                     s->filePos = remaining;
                     s->readSize = -remaining;

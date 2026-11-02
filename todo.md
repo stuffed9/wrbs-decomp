@@ -51,7 +51,6 @@
   - `VtxAttrTables` groups two 8-byte tables into a struct only because they're in `.data`, not
     `.sdata`. The real grouping is unknown.
   - The linker does strip `Stripped*` dummies (wrLoader links with them), so this is no longer a blocker.
-- **ptclObj.c** is linked (`Matching`).
 - **wrLoader.c** is linked (`Matching`). Only `LoaderAddFile` and `LoaderIsQueueEmpty` are left; the
   loader thread (`LoaderInit`, `LoaderUpdate`, `LoaderDoneCallBack`) was stripped, so `LoaderThread` is
   never set and `LoaderAddFile` would always panic. The 0x5360 bytes before the queue (`lbl_80661440`)
@@ -96,7 +95,6 @@
 - **wrTransition.c**: all data and five functions match. `ScreenTransition1_GradientWipe` and `ScreenTransition2_ConvergingImages` are frame-only (the original frames are 8 bytes bigger).
   Every `.sbss` object must be global, declared in reverse address order, like wrjetskishadow.
   The TPL has one texture, but ConvergingImages loads `WaveMaskTexObj[0..3]`, reading past it into wrjetskidraw's `.bss`: probably a leftover transition.
-  `GetTranslationMatrix` is the SDK's `MTXTrans` (mtx.c order and body); its neighbours `GetAxisRotationMatrix`, `GetRotationMatrixSinCos` and `GetDiagonalMatrix34` are probably `MTXRotRad`, `MTXRotTrig` and `MTXScale`, not checked yet.
 - **wrSaveData.c**: all four functions match.
   The record tables are `[course][rank]` arrays (`TimeRecord x[10][3]`): with `[i * 3 + j]` indexing MWCC does not strength-reduce them into pointer steps.
   `ResetGameDataToDefaults` has an unexplained `PAD_STACK(0x10)`.
@@ -111,8 +109,7 @@
   `UpdateMusicFadeOutAndStop`, `UpdateMusicStream` and `ShutdownMusicStreamBlocking` have a `PAD_STACK(8)`: all three inline `OnMusicStreamCancelled(0, NULL)`.
   A named `s32` local passed as the result argument gave the same frame, so the cause is probably in that inline.
   Data is not split to `.data`/`.sdata` completely: `MusicFileDefaultVolumes` (a pointer in `.sdata`) belongs to the sound code before it.
-- **wrStream.c** (disc streaming through a MusyX stereo stream, ADPCM or PCM): 12 of 16 functions match.
-  `StreamPcmReadCallback` (2 lines): the original compares `size == 0x3800` unsigned (`cmplwi`), unlike the ADPCM callback's `cmpwi`.
+- **wrStream.c** (disc streaming through a MusyX stereo stream, ADPCM or PCM): 13 of 16 functions match.
   `StreamOpen` (12 lines): the original masks `volume` to a `u8` before the inlined `SetStreamVolume` (`clrlwi`), and the second `memset` has other registers.
   `SetStreamVolume` only matches with an `s32` parameter: with `u8` MWCC folds `volume < 0` away.
   `StreamCopyChannelSamples` (32 lines) is register allocation only.
