@@ -85,7 +85,7 @@ void SndVolume(s32 a, s32 b, s32 c);
 void SndSilence(void);
 void SndFXAssignVolGroup2FXId(s32 fxId, s32 group);
 void RaceStateInit(JetSki* jetSkis);
-void RaceStateUpdate(s16* shotIndex);
+void RaceStateUpdate(void);
 void DefaultStateEnd(void);
 void DefaultStateDraw(void);
 void UnpackTexPalette(TEXPalettePtr pal);
@@ -146,11 +146,10 @@ void RewardStateEnd(void) {
     MenuMusicTrackIdMaybe = 0;
 }
 
-// TODO: the original passes the CurrentShotIndex address in r3 without an extra mr
 void RewardStateUpdate(void) {
     s16 prevShotIndex = CurrentShotIndex[0];
 
-    RaceStateUpdate(CurrentShotIndex);
+    RaceStateUpdate();
     RewardOverlayUpdate();
     if (FireworksActive != 0 && prevShotIndex != CurrentShotIndex[0] && CurrentShotIndex[0] == 1) {
         SndFXAssignVolGroup2FXId(0xCF, 0xFE);
@@ -192,7 +191,6 @@ static void RewardOverlayFree(void) {
     RewardOverlayTexFile = NULL;
 }
 
-// TODO: case 3 uses r3/r0 the other way round for the zero and the incremented phase
 static void RewardOverlayUpdate(void) {
     s32 step = RewardOverlayStep;
 
@@ -225,8 +223,8 @@ static void RewardOverlayUpdate(void) {
         case 3:
             RewardOverlayAlpha = 255;
             if (RewardOverlayStep < RewardStepCount && RewardOverlayPhaseTimer > 90) {
-                RewardOverlayPhaseTimer = 0;
                 RewardOverlayFadePhase++;
+                RewardOverlayPhaseTimer = 0;
                 RewardOverlayAlpha = 0;
                 return;
             }

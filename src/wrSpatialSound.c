@@ -303,7 +303,6 @@ void UpdatePositionalSounds(SoundListener* players) {
     s32 n;
     SoundInstance* inst;
     int j;
-    u32 k;
     s32 best;
     f32 bestDistSq;
     f32 bestDx;
@@ -405,8 +404,8 @@ void UpdatePositionalSounds(SoundListener* players) {
                         break;
                     }
                 }
-                for (k = j + 1; k < NumSoundInstances; k++) {
-                    ActiveSoundInstances[k - 1] = ActiveSoundInstances[k];
+                for (j = j + 1; j < NumSoundInstances; j++) {
+                    ActiveSoundInstances[j - 1] = ActiveSoundInstances[j];
                 }
                 if (NumSoundInstances != 0) {
                     NumSoundInstances--;

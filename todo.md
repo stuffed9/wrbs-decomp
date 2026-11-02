@@ -89,8 +89,9 @@
   Every `.sbss` object must be global, declared in reverse address order, like wrjetskishadow.
   The TPL has one texture, but ConvergingImages loads `WaveMaskTexObj[0..3]`, reading past it into wrjetskidraw's `.bss`: probably a leftover transition.
   `GetTranslationMatrix` is the SDK's `MTXTrans` (mtx.c order and body); its neighbours `GetAxisRotationMatrix`, `GetRotationMatrixSinCos` and `GetDiagonalMatrix34` are probably `MTXRotRad`, `MTXRotTrig` and `MTXScale`, not checked yet.
-- **wrSaveData.c**: `LoadGameDataFromSaveSlot`, `StoreGameDataToSaveSlot` and `SaveGhostToCard` match.
-  `ResetGameDataToDefaults` has the right structure but the first loop (record copies) uses more callee-saved registers.
+- **wrSaveData.c**: all four functions match.
+  The record tables are `[course][rank]` arrays (`TimeRecord x[10][3]`): with `[i * 3 + j]` indexing MWCC does not strength-reduce them into pointer steps.
+  `ResetGameDataToDefaults` has an unexplained `PAD_STACK(0x10)`.
   The default record tables are generated into `wrSaveDataDefaults.h` as pooled `static const` arrays (they come out as `...rodata.0`).
   Its `.rodata` is split and matches byte for byte.
   It defines no other data: the records, settings and flags it touches are owned by other TUs.
@@ -103,37 +104,40 @@
   Ghidra has no functions at the OSUartExi addresses (0x8010F620-0x8010F870).
 - MusyX functions are named `SndWriteFlag`, `SndFXKeyOff`... in our symbols, but the real API is
   `sndWriteFlag`... (refs/MusyX/MusyXSDK_1.5/include/musyx.h). Library names should be kept exactly.
-- **wrReward.c**: `RewardStateEnd`, `RewardStateDraw`, `RewardOverlayInit`, `RewardOverlayFree`, `RewardOverlayDraw` and `RewardOverlayDrawQuad` match.
-  `RewardStateInit` (registers, frame 8 bytes short), `RewardStateUpdate` (extra `mr r3`) and `RewardOverlayUpdate` (r0/r3 swap in case 3) don't.
+- **wrReward.c**: all functions match except `RewardStateInit` (86%).
+  `RewardStateInit`: the frame is 8 bytes small, the saved registers are rotated, and the original passes the `JetSkis` base in r3 without a `mr`.
+  Its `character` clamp copies an `extsb`'d byte (`lbz r3; extsb r3, r3`) into a second variable; `s8`, `int` and ternary spellings did not fix it.
   Its `.data` (step frame tables), `.sbss` and `.sdata2` are split and defined in the source; the trailing 4 bytes of `.data` and `.sdata2` are padding.
   `lbl_8016E870` (announcer timings, only used here, but its `.rodata` bounds are unclear) and `lbl_8016DD08` (shared with wrRaceLogic and wrResult) are still extern.
   `RewardOverlayDraw` has an unexplained 8-byte local (`u8 _[8]`) after `color`.
 - **wrGroundTracks.c**: `InitJetSkiGroundTracks` and `FreeJetSkiGroundTracks` match (the data layout too, except `.rodata` and the `.sdata2` constants, which are not defined here).
-  `DrawJetSkiGroundTracks` has the right structure and differs in registers and the frame (loop variables of the strip loop).
-  `UpdateJetSkiGroundTracks` is a draft: the original keeps its loop counter on the stack and the pointers to `GroundTrackHullPointIdxMaybe` in registers, and has a 0xA0 frame (ours 0x98).
-  The 8-bit mask of hull points is probably built by an inline, the `HullPointLeavesTrack` / `StartTrackRun` helpers are guesses.
+  `DrawJetSkiGroundTracks` (99%) has a `PAD_STACK(4)`; only the strip loop's registers differ (the original keeps `start` and a short-lived `end` apart).
+  `UpdateJetSkiGroundTracks` is a draft (74%) with a 0xA0 frame in the original (ours 0x98).
+  The original spills `i` and `added` to the stack because it uses all 18 callee-saved registers.
+  The cause is the mask: it evaluates all 8 `HullPointLeavesTrack(...) ? bit : 0` terms into separate registers, then ORs them (`or r5, t1, t2; or r5, t4, r5; ...`, then `clrlwi.` for the `u16`).
+  That is one expression (or an inline returning it), not eight `mask |=` statements.
+  The terms are evaluated in the order 2, 1, 4, 8, 16, 32, 64, 128, and no left-to-right spelling of the OR chain reproduced that order yet.
+  The original reuses one base for the 8 expansions (`jetSki->hullPoints` + `idx * 0x34`), so the helper probably takes `(JetSki*, idx)` instead of a `HullPoint*`; that alone did not match either.
+  The `HullPointLeavesTrack` / `StartTrackRun` helpers are guesses.
   The `.bss` blob `JetSkiGroundTracksTexObj` was split into the ribbon arrays from how the code indexes them.
   The hull point indices are two separate 4-entry `.sdata` arrays (the second was `lbl_806906D8`), so the 8 indices are not one array.
   `lbl_8016DA20` (track texture per surface type) and `lbl_8016DA44` (texture coordinates) are `.rodata` that may be shared; not split yet.
   `JetSkiGroundTracksSource` is written but its readers (if any) are not checked.
-- **wrFreeRoam.c**: all six functions written, `.text` and every data section split.
-  `LoadFreeRoamMapTPL` and `EndFreeRoamMap` match.
-  `InitFreeRoamMap` and `UpdateFreeRoamMapIconRotation` are close (loop base register, `cmplwi` vs `cmpwi` on the d-pad test, frame 8 bytes small).
-  `DrawFreeRoamMapMaybe` and `DrawFreeRoamCompass` are unchecked m2c-based drafts (the order of the two int-to-float constants in `.sdata2` differs).
+- **wrFreeRoam.c**: five of six functions match, `.text` and every data section split.
+  `DrawFreeRoamMapMaybe` (96%): 4 unknown bytes of stack between `color` and `proj`, and the original schedules the `pos.x` / `pos.y` division differently.
+  `UpdateFreeRoamMapIconRotation`, `DrawFreeRoamCompass` and `DrawJetSkiGroundTracks` each have 4 unexplained bytes at the low end of the frame (`PAD_STACK(4)`): maybe one common cause.
   `.data`, `.sdata`, `.rodata` and the `.sbss` layout match; `.bss` and `.rodata` are 4 bytes short of the split only because of trailing alignment.
   `FreeRoamMapBoundsArray` is a fabricated name for the 9x4 floats after the path table.
-  `lbl_806579C8` is a `DVDFileInfo` followed by the six map `GXTexObj`s.
-- **wrSpatialSound.c**: five of seven functions match (all but `UpdateSoundSpatialization` and `UpdatePositionalSounds`).
+  The old `lbl_806579C8` is two statics: a `DVDFileInfo` and the six map `GXTexObj`s (`symbols.txt` updated).
+- **wrSpatialSound.c**: five of seven functions match (all but `UpdateSoundSpatialization` at 96% and `UpdatePositionalSounds` at 99%).
   Every data section is split and defined here: `.data` and `.bss` match byte for byte.
   `.sdata` and `.sbss` are 4 bytes short only because of trailing alignment (`SoundVolumeCurveBase` is an int in an 8-byte slot, `NumSoundInstances` is listed as 8 bytes).
   `.sdata2` is longer than the split: check which constants the code makes that the original doesn't.
   `SoundDefaultVolumes` (`.sbss` 0x80691258) belongs to another TU and stays extern.
   `InitSpatialSoundData` has `PAD_STACK(0x1C)` and `UpdatePositionalSounds` has `PAD_STACK(8)`: unexplained frame space.
   `UpdateSoundSpatialization`: the frame and all control flow match.
-  The float code of the pan/rear-pan block differs (the original keeps `1.0f / dist` in a register and copies it with `fmr`, and reuses the `0.0f` it loaded for the `dist == 0.0f` test).
+  The original reloads `0.0f` and `1.0f` at each use, and copies `1.0f / dist` with an `fmr`; a local for it, chained assignments and swapping `side` / `dot` did not change that.
   `pan`/`rearPan` also land in other callee-saved registers than the original (r29/r31), and no declaration order or type changed that.
-  `UpdatePositionalSounds`: the original unrolls the loop that closes the gap in `ActiveSoundInstances` with a signed counter and a `(n - 1) > 8` guard.
-  Ours unrolls with a trip count (`int` counter) or an unsigned compare (`u32` counter, kept because it is closer).
-  `is_loop_unrollable` in `refs/mwcc` says a signed counter with a non-constant start can't be unrolled, so the original counter or its start is something else.
-  `best` (the nearest player) is in r6 in the original and in r0 here.
+  `UpdatePositionalSounds`: the loop that closes the gap in `ActiveSoundInstances` reuses `j` from the search loop as its counter (`for (j = j + 1; j < N; j++)`), which gives the original's signed unroll guard.
+  Only `best` (r6 in the original, r0 here) and the `j` / pointer register swap in that loop differ.
   `SoundInstance` field names (`maxDist`/`minDist`, `offsetX`) are guesses; `SoundListener` (0x154 bytes, one per human player) is probably a camera.

@@ -3,6 +3,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
+#include "placeholder.h"
 
 // Tire tracks that the jetskis leave on the ground (sand, grass...): a strip of quads per jetski, drawn
 // as a textured, fading ribbon. Each frame a jetski that touches the ground adds a new pair of points
@@ -318,11 +319,11 @@ void DrawJetSkiGroundTracks(void) {
     s16 player;
     s16 head;
     s16 start;
-    s16 end;
     s16 k;
     s16 stage;
     Camera* cam;
 
+    PAD_STACK(4);
     DCStoreRangeNoSync(JetSkiGroundTracksVerts[GameStateFrameCounter & 1], NumCharactersInRace * MAX_POINTS * 2 * sizeof(Vec));
 
     memcpy(proj, Cameras[PlayerWindowToRender].projMtx, sizeof(Mtx44));
@@ -389,13 +390,13 @@ void DrawJetSkiGroundTracks(void) {
             GXInitTexObjWrapMode(&texObj, GX_MIRROR, GX_CLAMP);
             GXLoadTexObj(&texObj, GX_TEXMAP0);
             k = start;
-            end = k + JetSkiGroundTracksRunLen[player][head];
-            if (end > MAX_POINTS) {
-                end = MAX_POINTS;
+            start += JetSkiGroundTracksRunLen[player][head];
+            if (start > MAX_POINTS) {
+                start = MAX_POINTS;
             }
             head = (head + 1) % MAX_POINTS;
-            if (end - k >= 2) {
-                GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (end - k) * 2);
+            if (start - k >= 2) {
+                GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (start - k) * 2);
                 GXPosition1x16(player * MAX_POINTS * 2 + k * 2);
                 GXColor1x16(head == (JetSkiGroundTracksRunHead[player] + 1) % MAX_POINTS
                                 ? JetSkiGroundTracksFade[player][k]
@@ -406,7 +407,7 @@ void DrawJetSkiGroundTracks(void) {
                                 ? JetSkiGroundTracksFade[player][k]
                                 : 0);
                 GXTexCoord1x16(JetSkiGroundTracksUvColumn[player][k] * 2 + 1);
-                for (k++; k < end - 1; k++) {
+                for (k++; k < start - 1; k++) {
                     GXPosition1x16(player * MAX_POINTS * 2 + k * 2);
                     GXColor1x16(JetSkiGroundTracksFade[player][k]);
                     GXTexCoord1x16(JetSkiGroundTracksUvColumn[player][k] * 2);
@@ -421,8 +422,7 @@ void DrawJetSkiGroundTracks(void) {
                 GXColor1x16(0);
                 GXTexCoord1x16(JetSkiGroundTracksUvColumn[player][k] * 2 + 1);
             }
-            start = end;
-        } while (end < MAX_POINTS && JetSkiGroundTracksRunLen[player][head] > 0);
+        } while (start < MAX_POINTS && JetSkiGroundTracksRunLen[player][head] > 0);
     }
 
     GXSetCullMode(GX_CULL_FRONT);

@@ -1,5 +1,6 @@
 #include <dolphin.h>
 #include <charPipeline/texPalette.h>
+#include <math.h>
 #include "placeholder.h"
 
 // Free roam minimap and compass overlay.
@@ -28,11 +29,6 @@ enum {
     MAP_TEX_BG,       // background of the map
     MAP_TEX_COUNT
 };
-
-typedef struct FreeRoamMapGfx {
-    DVDFileInfo fileInfo;
-    GXTexObj texObjs[MAP_TEX_COUNT];
-} FreeRoamMapGfx;
 
 // Per course: area of the map in world units
 typedef struct FreeRoamMapBounds {
@@ -71,7 +67,8 @@ static FreeRoamMapBounds FreeRoamMapBoundsArray[9] = {
 // Degrees to subtract from the jetski heading and the map, per course
 static f32 FreeRoamMapRotAdjusts[9] = { 0.0f, 90.0f, -90.0f, 180.0f, 0.0f, 0.0f, 0.0f, 90.0f, 90.0f };
 
-FreeRoamMapGfx lbl_806579C8;
+static DVDFileInfo FreeRoamMapFileInfo;
+static GXTexObj FreeRoamMapTexObjs[MAP_TEX_COUNT];
 
 // Globals are laid out in reverse declaration order.
 f32 PulseAnimStep;
@@ -89,7 +86,7 @@ void LoadFileCallback(s32 result, DVDFileInfo* fileInfo);
 void UnpackTexPalette(TEXPalettePtr pal);
 
 void LoadFreeRoamMapTPL(s32 course) {
-    LoadFileAsync(FreeRoamMapTplArray[course], &FreeRoamMapTplFileContents, &lbl_806579C8.fileInfo, LoadFileCallback);
+    LoadFileAsync(FreeRoamMapTplArray[course], &FreeRoamMapTplFileContents, &FreeRoamMapFileInfo, LoadFileCallback);
 }
 
 void InitFreeRoamMap(void) {
@@ -98,13 +95,13 @@ void InitFreeRoamMap(void) {
     FreeRoamMapTEXPalettePtr = FreeRoamMapTplFileContents.addr;
     UnpackTexPalette(FreeRoamMapTEXPalettePtr);
     for (i = 0; i < MAP_TEX_COUNT; i++) {
-        TEXGetGXTexObjFromPalette(FreeRoamMapTEXPalettePtr, &lbl_806579C8.texObjs[i], i);
-        GXInitTexObjLOD(&lbl_806579C8.texObjs[i], GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE,
+        TEXGetGXTexObjFromPalette(FreeRoamMapTEXPalettePtr, &FreeRoamMapTexObjs[i], i);
+        GXInitTexObjLOD(&FreeRoamMapTexObjs[i], GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE,
                         GX_ANISO_1);
     }
-    GXInitTexObjWrapMode(&lbl_806579C8.texObjs[MAP_TEX_ICON], GX_CLAMP, GX_CLAMP);
-    GXInitTexObjWrapMode(&lbl_806579C8.texObjs[MAP_TEX_COMPASS1], GX_REPEAT, GX_CLAMP);
-    GXInitTexObjWrapMode(&lbl_806579C8.texObjs[MAP_TEX_COMPASS2], GX_REPEAT, GX_CLAMP);
+    GXInitTexObjWrapMode(&FreeRoamMapTexObjs[MAP_TEX_ICON], GX_CLAMP, GX_CLAMP);
+    GXInitTexObjWrapMode(&FreeRoamMapTexObjs[MAP_TEX_COMPASS1], GX_REPEAT, GX_CLAMP);
+    GXInitTexObjWrapMode(&FreeRoamMapTexObjs[MAP_TEX_COMPASS2], GX_REPEAT, GX_CLAMP);
     lbl_80691BF8 = 0;
     lbl_80691BF4 = 0;
     lbl_80691C04 = lbl_80690C08;
@@ -120,16 +117,20 @@ void EndFreeRoamMap(void) {
 }
 
 void UpdateFreeRoamMapIconRotation(void) {
-    Vec north = { 1.0f, 0.0f, 0.0f }; // direction of "north" on the map
     Vec forward;
+    Vec north = { 1.0f, 0.0f, 0.0f }; // direction of "north" on the map
     f32 deg;
     f32 inv;
+    s32 dpad;
+
+    PAD_STACK(4);
 
     // Any d-pad direction toggles the overlay
-    if ((ButtonDownBitfield[0] & 0xF) != 0 && lbl_80691BF4 == 0) {
+    dpad = ButtonDownBitfield[0] & 0xF;
+    if (dpad != 0 && lbl_80691BF4 == 0) {
         lbl_80691BF8 = 0x20;
     }
-    if ((ButtonDownBitfield[0] & 0xF) != 0 && lbl_80691BF4 == 0xFF) {
+    if (dpad != 0 && lbl_80691BF4 == 0xFF) {
         lbl_80691BF8 = -0x20;
     }
     if (lbl_80691BF8 > 0) {
@@ -147,7 +148,7 @@ void UpdateFreeRoamMapIconRotation(void) {
     forward.x = JetSkis[0].forward.x;
     forward.y = 0.0f;
     forward.z = JetSkis[0].forward.z;
-    if (forward.x != 0.0f || forward.z != 0.0f) {
+    if (forward.x || forward.z) {
         PSVECNormalize(&forward, &forward);
         deg = 57.29578f * acosf(PSVECDotProduct(&forward, &north));
         if (forward.z < 0.0f) {
@@ -168,34 +169,33 @@ void UpdateFreeRoamMapIconRotation(void) {
     }
 }
 
-// TODO: draft from m2c, not compared yet
+// TODO: nonmatching. The original has 4 bytes of unknown stack space between `color` and `proj`, and schedules the
+// pos.x / pos.y computation differently (the UpdateFreeRoamMapIconRotation and DrawFreeRoamCompass frames also have 4 unknown bytes).
 void DrawFreeRoamMapMaybe(s32 y) {
-    GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
-    Mtx44 proj;
     Mtx posMtx;
+    Mtx44 proj;
+    GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
+    Vec pos;
     Mtx rot;
     Mtx trans;
     Mtx tmp;
-    Mtx texMtx;
-    Vec pos;
-    FreeRoamMapBounds* bounds;
-    GXTexObj* mapTex = &lbl_806579C8.texObjs[MAP_TEX_MAP];
+    GXTexObj* mapTex = &FreeRoamMapTexObjs[MAP_TEX_MAP];
     s16 mapW;
     s16 mapH;
     s16 left;
     s16 right;
     s16 bottom;
+    s16 mapX;
+    s16 mapY;
     s16 iconX0;
     s16 iconX1;
     s16 iconY0;
     s16 iconY1;
-    s16 cx;
 
     mapW = GXGetTexObjWidth(mapTex);
     mapH = GXGetTexObjHeight(mapTex);
-    cx = pRenderMode->fbWidth / 2;
-    left = cx - mapW / 2;
-    right = cx + mapW / 2;
+    left = pRenderMode->fbWidth / 2 - mapW / 2;
+    right = pRenderMode->fbWidth / 2 + mapW / 2;
     bottom = mapH + 0x34;
 
     MTXOrtho(proj, 0.0f, pRenderMode->xfbHeight, 0.0f, pRenderMode->fbWidth, 1.0f, 1000.0f);
@@ -224,7 +224,7 @@ void DrawFreeRoamMapMaybe(s32 y) {
     GXSetArray(GX_VA_TEX0, lbl_80690C10, 2);
 
     // Background
-    GXLoadTexObj(&lbl_806579C8.texObjs[MAP_TEX_BG], GX_TEXMAP0);
+    GXLoadTexObj(&FreeRoamMapTexObjs[MAP_TEX_BG], GX_TEXMAP0);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition2s16(0x12, y + 0x194);
     GXTexCoord1x8(0);
@@ -254,30 +254,31 @@ void DrawFreeRoamMapMaybe(s32 y) {
     MTXRotRad(rot, 'z', 0.017453292f * FreeRoamMapIconRotDegrees);
     PSMTXConcat(rot, trans, tmp);
     MTXTrans(trans, 0.5f, 0.5f, 0.0f);
-    PSMTXConcat(trans, tmp, texMtx);
-    GXLoadTexMtxImm(texMtx, GX_TEXMTX0, GX_MTX2x4);
+    PSMTXConcat(trans, tmp, rot);
+    GXLoadTexMtxImm(rot, GX_TEXMTX0, GX_MTX2x4);
 
     // Jetski position on the map, in 0..1
     pos.x = JetSkis[0].position.x;
     pos.y = 0.0f;
     pos.z = JetSkis[0].position.z;
-    bounds = &FreeRoamMapBoundsArray[CourseId];
-    pos.x = (pos.x - bounds->minX) / (bounds->maxX - bounds->minX);
-    pos.y = (pos.z - bounds->minZ) / (bounds->maxZ - bounds->minZ);
+    pos.x = (pos.x - FreeRoamMapBoundsArray[CourseId].minX) /
+            (FreeRoamMapBoundsArray[CourseId].maxX - FreeRoamMapBoundsArray[CourseId].minX);
+    pos.y = (pos.z - FreeRoamMapBoundsArray[CourseId].minZ) /
+            (FreeRoamMapBoundsArray[CourseId].maxZ - FreeRoamMapBoundsArray[CourseId].minZ);
     pos.z = 0.0f;
     MTXTrans(trans, -0.5f, -0.5f, 0.0f);
     MTXRotRad(rot, 'z', 0.017453292f * -FreeRoamMapRotAdjusts[CourseId]);
     PSMTXConcat(rot, trans, tmp);
     MTXTrans(trans, 0.5f, 0.5f, 0.0f);
-    PSMTXConcat(trans, tmp, texMtx);
-    PSMTXMultVec(texMtx, &pos, &pos);
+    PSMTXConcat(trans, tmp, rot);
+    PSMTXMultVec(rot, &pos, &pos);
 
-    iconX0 = (s16)(0.5f + pos.x * mapW) + left;
-    iconY0 = (s16)(0.5f + pos.y * mapH);
-    iconX1 = iconX0 + 0x10;
-    iconX0 = iconX0 - 0x10;
-    iconY1 = iconY0 + 0x44;
-    iconY0 = iconY0 + 0x24;
+    mapX = 0.5f + pos.x * mapW;
+    mapY = 0.5f + pos.y * mapH;
+    iconX0 = mapX + left - 0x10;
+    iconX1 = mapX + left + 0x10;
+    iconY0 = mapY + 0x24;
+    iconY1 = mapY + 0x44;
     // Keep the icon inside the map
     if (iconX0 < left) {
         iconX0 = left;
@@ -297,7 +298,7 @@ void DrawFreeRoamMapMaybe(s32 y) {
     color = lbl_80691C04;
     color.a = lbl_80691BF4;
     GXSetChanMatColor(GX_COLOR0A0, color);
-    GXLoadTexObj(&lbl_806579C8.texObjs[MAP_TEX_ICON], GX_TEXMAP0);
+    GXLoadTexObj(&FreeRoamMapTexObjs[MAP_TEX_ICON], GX_TEXMAP0);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition2s16(iconX0, iconY0 + y);
     GXTexCoord1x8(0);
@@ -314,18 +315,17 @@ void DrawFreeRoamMapMaybe(s32 y) {
     GXSetCullMode(GX_CULL_FRONT);
 }
 
-// TODO: draft from m2c, not compared yet
 void DrawFreeRoamCompass(s32 y) {
+    Mtx texMtx;
     Mtx44 proj;
     Mtx posMtx;
-    Mtx texMtx;
-    GXTexObj* barTex = &lbl_806579C8.texObjs[MAP_TEX_BAR];
+    GXTexObj* barTex;
     s16 barW;
     s16 barH;
     s16 left;
     s16 right;
-    s16 cx;
 
+    PAD_STACK(4);
     MTXOrtho(proj, 0.0f, pRenderMode->xfbHeight, 0.0f, pRenderMode->fbWidth, 1.0f, 1000.0f);
     GXSetProjection(proj, GX_ORTHOGRAPHIC);
     MTXTrans(posMtx, 0.0f, 0.0f, -10.0f);
@@ -349,7 +349,7 @@ void DrawFreeRoamCompass(s32 y) {
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
 
     // The scrolling strips, left and right of the center
-    GXLoadTexObj(&lbl_806579C8.texObjs[MAP_TEX_COMPASS1], GX_TEXMAP0);
+    GXLoadTexObj(&FreeRoamMapTexObjs[MAP_TEX_COMPASS1], GX_TEXMAP0);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition2s16(0xF0, y + 0x20);
     GXTexCoord2f32(-0.15625f, 0.0f);
@@ -360,7 +360,7 @@ void DrawFreeRoamCompass(s32 y) {
     GXPosition2s16(0x190, y + 0x20);
     GXTexCoord2f32(0.15625f, 0.0f);
 
-    GXLoadTexObj(&lbl_806579C8.texObjs[MAP_TEX_COMPASS2], GX_TEXMAP0);
+    GXLoadTexObj(&FreeRoamMapTexObjs[MAP_TEX_COMPASS2], GX_TEXMAP0);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition2s16(0x130, y + 0x24);
     GXTexCoord2f32(-0.03125f, 0.0f);
@@ -373,12 +373,12 @@ void DrawFreeRoamCompass(s32 y) {
 
     // The bar over them, centered
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+    barTex = &FreeRoamMapTexObjs[MAP_TEX_BAR];
     GXLoadTexObj(barTex, GX_TEXMAP0);
     barW = GXGetTexObjWidth(barTex);
     barH = GXGetTexObjHeight(barTex);
-    cx = pRenderMode->fbWidth / 2;
-    left = cx - barW / 2;
-    right = cx + barW / 2;
+    left = pRenderMode->fbWidth / 2 - barW / 2;
+    right = pRenderMode->fbWidth / 2 + barW / 2;
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition2s16(left, y + 0x14);
     GXTexCoord2f32(0.0f, 0.0f);

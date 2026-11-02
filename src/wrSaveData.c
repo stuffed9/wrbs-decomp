@@ -1,4 +1,5 @@
 #include <dolphin.h>
+#include "placeholder.h"
 
 // Copies the game's persistent data (records, settings, unlocks, ghost) to and from the memory card save buffer.
 // The offsets are into that buffer.
@@ -26,12 +27,12 @@ void setCardData(void* src, s32 offset, s32 size);
 void SetSoundOutputMode(s32 mode);
 void SetMusicAndSfxVolume(s32 musicVol, s32 sfxVol);
 
-extern TimeRecord StuntRecordsNormal[30];
-extern TimeRecord StuntRecordsHard[30];
-extern TimeRecord StuntRecordsExpert[30];
-extern TimeRecord BestTimeRecordsNormal[30];
-extern TimeRecord BestTimeRecordsHard[30];
-extern TimeRecord BestTimeRecordsExpert[30];
+extern TimeRecord StuntRecordsNormal[10][3];
+extern TimeRecord StuntRecordsHard[10][3];
+extern TimeRecord StuntRecordsExpert[10][3];
+extern TimeRecord BestTimeRecordsNormal[10][3];
+extern TimeRecord BestTimeRecordsHard[10][3];
+extern TimeRecord BestTimeRecordsExpert[10][3];
 extern TimeRecord BestLapRecordsNormal[10];
 extern TimeRecord BestLapRecordsHard[10];
 extern TimeRecord BestLapRecordsExpert[10];
@@ -67,18 +68,18 @@ void ClearLoadedGhost(void);
 
 #include "wrSaveDataDefaults.h"
 
-// TODO: nonmatching. The first loop uses more callee-saved registers than the original (r15-r31, original r24-r31),
-// the rest has the same shape with other registers. Default* names are Ghidra's labels, and the layout is unverified.
+// TODO: the 0x10 bytes of PAD_STACK are unexplained. Default* names are Ghidra's labels, and the layout is unverified.
 void ResetGameDataToDefaults(void) {
     int i;
     int j;
     int k;
 
+    PAD_STACK(0x10);
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 3; j++) {
-            BestTimeRecordsNormal[i * 3 + j] = DefaultBestTimeRecordsNormal[i * 3 + j];
-            BestTimeRecordsHard[i * 3 + j] = DefaultBestTimeRecordsHard[i * 3 + j];
-            BestTimeRecordsExpert[i * 3 + j] = DefaultBestTimeRecordsExpert[i * 3 + j];
+            BestTimeRecordsNormal[i][j] = DefaultBestTimeRecordsNormal[i][j];
+            BestTimeRecordsHard[i][j] = DefaultBestTimeRecordsHard[i][j];
+            BestTimeRecordsExpert[i][j] = DefaultBestTimeRecordsExpert[i][j];
         }
         BestLapRecordsNormal[i] = DefaultBestLapRecordsNormal[i];
         BestLapRecordsHard[i] = DefaultBestLapRecordsHard[i];
@@ -101,9 +102,9 @@ void ResetGameDataToDefaults(void) {
     }
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 3; j++) {
-            StuntRecordsNormal[i * 3 + j] = DefaultStuntRecordsNormal[i * 3 + j];
-            StuntRecordsHard[i * 3 + j] = DefaultStuntRecordsHard[i * 3 + j];
-            StuntRecordsExpert[i * 3 + j] = DefaultStuntRecordsExpert[i * 3 + j];
+            StuntRecordsNormal[i][j] = DefaultStuntRecordsNormal[i][j];
+            StuntRecordsHard[i][j] = DefaultStuntRecordsHard[i][j];
+            StuntRecordsExpert[i][j] = DefaultStuntRecordsExpert[i][j];
         }
     }
     for (i = 0; i < NumCharactersInRace; i++) {
@@ -131,8 +132,8 @@ void ResetGameDataToDefaults(void) {
             CourseSelectStates[i].champCourseRaced[j] = 0;
         }
     }
-    MusicVolSetting = 0x7F;
     lbl_8069170E = 3;
+    MusicVolSetting = 0x7F;
     SfxVolSetting = 0x7F;
     VoiceVolSetting = 0x7F;
     ClearLoadedGhost();
