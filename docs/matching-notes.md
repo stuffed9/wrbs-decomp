@@ -70,6 +70,8 @@ Use it to explain a codegen difference, then find a source spelling that a perso
   SMS measured the opposite (`int` twice, `s32` once; `MSHandle::MSACos`).
   TODO: find out why; it may depend on how the value is used afterwards, or on C vs C++.
 - **Plain `char` is unsigned, and compares signed**: `lbz` + `cmpwi` is a `char` variable; `u8` gives `cmplwi`, `s8` gives `extsb` (EndOfRacePhase).
+- **`x += -2.0f` vs `x -= 2.0f`**: the first gives `fadds` with a `-2.0` constant, the second `fsubs` with `2.0` (UpdateLighthouseBeam).
+- **A 1-iteration `for (i = 0; i < 1; i++)`** keeps `i` in a register (`li r0, 0; slwi r0, r0, 5`) when it indexes an array of structs, with the base reused from a neighbouring `.bss` object (InitLighthouse).
 - **`x / 2.0f` vs `x * 0.5f`**: MWCC turns both into a multiply, but `* 0.5f` puts the constant first (`fmuls fD, fHalf, fX`) and `/ 2.0f` puts it second (wrhudmap).
 - **`-x` vs `-1.0f * x`**: `-x` gives `fneg`; an `fmuls` by a `-1.0` constant means the source wrote `-1.0f * x` (SMS).
 - **`r4` loaded before an `OSReport`** that doesn't seem to need it: the message has a `%d` and the value is its argument.
@@ -106,6 +108,9 @@ Use it to explain a codegen difference, then find a source spelling that a perso
   With a global queue struct, `LoaderAddFile` addressed it directly.
   Making it `static` made MWCC address it from `...bss.0`, like the original.
   A function that touches only one object may still use that object's own symbol (`LoaderIsQueueEmpty`).
+- **A pooled `.bss` base that is not at the start of the TU's `.bss` means a TU boundary.**
+  Seen here: wrLighthouse's viewport functions address their statics from `WindowViewportTables`, 0x58 bytes after the lighthouse globals.
+  So they are a separate TU (wrViewport.c), and the pool begins at its first static.
 - **Pooling counts references.**
   Seen here: a function that reads `Bounds[CourseId].minX`, `.maxX`, `.minZ`, `.maxZ` and `RotAdjusts[CourseId]` addressed both statics from one `.data` base.
   Through a local `bounds = &Bounds[CourseId]` it counted one reference and each static got its own `lis`/`addi` (DrawFreeRoamMapMaybe).
@@ -387,6 +392,7 @@ It is generated from the Ghidra "Export C header" file by `tools/ghidra_header_t
 The script fails when an offset differs from what the compiler would compute, and it writes a C file of `offsetof` checks.
 Ghidra's field types can be wrong where the code proves otherwise: `dolphinMode` was `short` but the game loads it with `lhz`.
 Fix such a type in Ghidra, then re-export, so that the header never needs hand edits.
+`include/wr/camera.h` is generated the same way from `headers/camera.h` (`--config camera`).
 To check a header change, rebuild the TUs that include it and compare the `.o` files byte for byte against a build from before the change.
 
 ## SDK sources

@@ -150,6 +150,13 @@
   `.data`, `.sdata`, `.rodata` and the `.sbss` layout match; `.bss` and `.rodata` are 4 bytes short of the split only because of trailing alignment.
   `FreeRoamMapBoundsArray` is a fabricated name for the 9x4 floats after the path table.
   The old `lbl_806579C8` is two statics: a `DVDFileInfo` and the six map `GXTexObj`s (`symbols.txt` updated).
+- **wrLighthouse.c** / **wrViewport.c**: every function matches in code except `DrawLighthouse` (the matrices sit 4 bytes lower than in the original).
+  `UpdateLighthouseBeam` and `DrawLighthouseGlare` have big unexplained frames (`PAD_STACK(0xAC)`, `PAD_STACK(0x78)`): maybe leftover locals of copy-pasted code.
+  The two files were one split; the `.bss` pool base of the viewport functions (0x80658C58) showed that they are a separate TU.
+  `wrViewport.c` is a guessed name.
+  `ScreenQuad` (24 bytes of `.data`, 32-aligned, between the lighthouse tables and the strings) is not used by any function we have; it is probably a leftover or belongs to a stripped function.
+  `LighthouseCourseSkyPairs` has 13 pairs but `InitLighthouseEnabled` checks only 12, so (course 7, sky 3) never enables the lighthouse.
+  Neither is marked `Matching` yet: the `.data` is 2 bytes short only by trailing alignment, but `DrawLighthouse` and the frames differ.
 - **wrSpatialSound.c**: five of seven functions match (all but `UpdateSoundSpatialization` at 96% and `UpdatePositionalSounds` at 99%).
   Every data section is split and defined here: `.data` and `.bss` match byte for byte.
   `.sdata` and `.sbss` are 4 bytes short only because of trailing alignment (`SoundVolumeCurveBase` is an int in an 8-byte slot, `NumSoundInstances` is listed as 8 bytes).

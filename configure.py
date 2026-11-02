@@ -377,6 +377,8 @@ config.libs = [
             Object(NonMatching, "wrFreeRoam.c"),
             Object(NonMatching, "wrSpatialSound.c"),
             Object(NonMatching, "wrStream.c"),
+            Object(NonMatching, "wrLighthouse.c"),
+            Object(NonMatching, "wrViewport.c"),
         ],
     ),
     DolphinLib(

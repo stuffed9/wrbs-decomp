@@ -203,7 +203,18 @@ wrTutorial.c:
 	.text       start:0x800E3070 end:0x800E77C4
 
 wrLighthouse.c:
-	.text       start:0x800E77C4 end:0x800E88B8
+	.text       start:0x800E77C4 end:0x800E7F7C
+	.data       start:0x80332320 end:0x803324A8
+	.bss        start:0x80658C00 end:0x80658C58
+	.sdata      start:0x80690C40 end:0x80690C48
+	.sbss       start:0x80691C98 end:0x80691CA8
+	.sdata2     start:0x80694090 end:0x806940B0
+
+wrViewport.c:
+	.text       start:0x800E7F7C end:0x800E88B8
+	.bss        start:0x80658C58 end:0x80658E38
+	.sbss       start:0x80691CA8 end:0x80691CB8
+	.sdata2     start:0x806940B0 end:0x806940C8
 
 wrResult.c:
 	.text       start:0x800E88B8 end:0x800EFC9C
