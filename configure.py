@@ -384,6 +384,7 @@ config.libs = [
             Object(Matching, "wrCredits.c"),
             Object(NonMatching, "wrOpening.c"),
             Object(NonMatching, "wrPause.c"),
+            Object(NonMatching, "wrCamera.c"),
         ],
     ),
     DolphinLib(

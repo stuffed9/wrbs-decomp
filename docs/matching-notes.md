@@ -114,6 +114,9 @@ Use it to explain a codegen difference, then find a source spelling that a perso
 - **Pooling needs `static` objects** (seen in wrLoader).
   With a global queue struct, `LoaderAddFile` addressed it directly.
   Making it `static` made MWCC address it from `...bss.0`, like the original.
+  Globals can share a pool, though.
+  Seen here: wrCamera's global `Cameras` (other TUs use it) is reached from `...bss.0`, which starts at the `static` `CameraControllers` before it.
+  Statics are laid out before globals, so making `CameraControllers` static fixed the order; with two globals, declaration order changed nothing.
   A function that touches only one object may still use that object's own symbol (`LoaderIsQueueEmpty`).
 - **A pooled `.bss` base that is not at the start of the TU's `.bss` means a TU boundary.**
   Seen here: wrLighthouse's viewport functions address their statics from `WindowViewportTables`, 0x58 bytes after the lighthouse globals.
@@ -183,6 +186,7 @@ Use it to explain a codegen difference, then find a source spelling that a perso
   Write a `static` helper with early returns.
 - **`r3` reused for a pointer after a loop** (`li r3, 0` on the not-found path) suggests an inlined static helper returning a pointer (`SoundQueueNewEntry` in QueueVoiceSfx).
 - **`&&`/`||` assigned to a variable** (SMS): `x = a && b && c;` makes flag temps: several `li rN, 0`, `li rN, 1` at the success points, then `clrlwi.`/`beq` merges.
+  Seen here: `li r0, 0; ...; li r3, 1; ...; li r0, 1; extsh r0, r0` is `s16 x = a != 0 && !(b || c);` (UpdateCameraInputAndTargets).
   Nested `if`s branch to the body directly instead.
   A ternary chain writes one register in each arm.
 - **Dead computations survive.**
@@ -197,6 +201,8 @@ Use it to explain a codegen difference, then find a source spelling that a perso
 - Repeated blocks are usually a `for` loop.
 - Struct copies (`a = b;`) use `lwz`/`stw` even for float fields; field by field copies use `lfs`/`stfs`.
 - `if (v != 0.0f)` and `if (v)` compare in opposite operand order (`fcmpu f2,f1` vs `f1,f2`).
+  Seen here: a chain of `if (a) { x = a; } else if (b) { x = b; }` with `x` starting at `0.0f` compares `fcmpu fField, fX`; `field != x` gave the operands reversed (UpdateCameraImpactWobble).
+- **`a = b = v;` stores `b` first**, so the stores tell you the order of the chain (InitCameras).
   The compare keeps the source's operand order: `a > b` gives `fcmpo cr0, a, b` (SMS).
 
 ## Inlining (SMS)
@@ -388,6 +394,9 @@ What reserves a slot:
 - **A loop counter passed to a narrower inline parameter** costs frame space.
   Seen here: wrTransition's WaveWipe had a frame 0x10 too big with `for (s32 i...) GXPosition1x8(i);`; writing the 4 vertices out (or a `u8 i`) matched.
 - **4 unexplained bytes at the low end of the frame.**
+- **8 unexplained bytes right below the float-to-int slots.**
+  Seen here in UpdateCameraImpactWobble and UpdateCameraFollowJetSki: `u8 _[8];` as the first local fixed them, and `PAD_STACK` at the low end did not.
+  The cause is not found yet.
   Seen here in UpdateFreeRoamMapIconRotation, DrawFreeRoamCompass, DrawJetSkiGroundTracks and (between two locals) DrawFreeRoamMapMaybe: the original's locals sit 4 bytes higher than ours, and `PAD_STACK(4)` fixes the offsets.
   All of them have `Vec`/`Mtx` locals and call GX, MTX or PSVEC functions; the cause is not found yet.
 - Each int-to-float conversion site reserves 8 bytes (SMS).
@@ -447,6 +456,7 @@ Ghidra's field types can be wrong where the code proves otherwise: `dolphinMode`
 Fix such a type in Ghidra, then re-export, so that the header never needs hand edits.
 `include/wr/camera.h` is generated the same way from `headers/camera.h` (`--config camera`).
 `include/wr/weatherparams.h` is generated from `headers/all_USE_GREP.h` (`--config weatherparams`).
+`include/wr/cpuracerstate.h` is generated the same way (`--config cpuracerstate`).
 `gamekind.h`, `sprite.h`, `scene.h`, `filecontents.h` and `timerecord.h` in `include/wr/` are written by hand, because they are small or because the generator doesn't handle their unions.
 Put a struct that more than one TU uses in `include/wr/`, not in the `.c` files.
 To check a header change, rebuild the TUs that include it and compare the `.o` files byte for byte against a build from before the change.

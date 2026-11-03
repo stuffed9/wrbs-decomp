@@ -45,7 +45,8 @@ typedef struct Camera {
     s32 racerCatchingUp[8]; // 0x114
     s32 catchUpWarnCooldown; // 0x134
     u8 aa; // 0x138
-    u8 unk139[19]; // 0x139
+    u8 unk139[15]; // 0x139
+    s32 unk148; // 0x148
     s32 field52_0x14c; // 0x14C
     s32 field53_0x150; // 0x150
 } Camera;

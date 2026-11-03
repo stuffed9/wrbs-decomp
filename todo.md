@@ -39,6 +39,12 @@
 
 ## Decomp
 
+- **wrCamera.c** (race camera): 10 of 12 functions are at 100%; the TU stays `NonMatching`.
+  `UpdateCameraInputAndTargets` (97.9%): the `CamYFollowCurves` lookup comes out with an `lfsu` where the original has `lfs` and a later `addi`, and the prologue is scheduled differently.
+  `GetFallenCamBehindDirMaybe` (93.7%): the frame matches, but the original keeps `out` in r31 and ours keeps it in r29, which moves every register after it; the inlined `FallenCamDirFromBuoy` is fabricated.
+  Frames with unknown padding: `UpdateCameraImpactWobble`, `UpdateCameraInputAndTargets`, `UpdateCameraFollowJetSki`, `UpdateRacerCatchingUpWarning`.
+  `.sdata2` has 0x20 extra bytes at the start: `include/libc/math.h` emits the `_half`/`_three` constants of `sqrtf` and `sqrt` first (wrGhost has them too), so the header needs a fix before any TU with `sqrtf` can link.
+  Who writes `Camera.unk148` is unknown: nothing found so far, so the `CamSettle*` branch may be dead code.
 - **mathUnk_80099F88.c** (sin table, acos, atan2, rand, matrix builders): `acos`, `atan2`, `roundToInt` and the three
   rand functions match. `InitSinTable`, `MakeTRMtx`,
   `BuildAxisAngleRotationMtx`, `MTXLookAt2` and `Camera_MTXPerspectiveOffset` don't (see the TODOs in the source).
