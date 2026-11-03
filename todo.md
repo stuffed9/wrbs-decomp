@@ -39,6 +39,14 @@
 
 ## Decomp
 
+- **wrWater.c** (water level per lap, hull buoyancy): `UpdateWaterAndWaves` matches; the other three are not at 100%.
+  `InitWaterAndWaves` has one register (r4 vs r0) and `ApplySubmergedHullKeelDamping` a few at the start (ours copies `lenSq` for `sqrtf`).
+  `ApplyHullBuoyancy`: float registers and the loop preheader order differ, and the fade check's `bge; b` only comes out with a `k = k;` in an empty branch, which is not committed.
+  3 minutes of permuter gave no usable idea.
+  It has `PAD_STACK(4)`, which lines up every stack slot.
+  `.data` and `.sdata` match; `.sdata2` has the extra `sqrtf` header constants first (see wrCamera).
+  `0.045f - 0.01f` is a guess at where 0.035000004f comes from; the meanings of `lbl_80690AC0`..`AD8` are deductions.
+  `lbl_8016B1D4` (params per course and weather) is only used here, but its `.rodata` address is before wrPause's, so it stays extern.
 - **wrCamera.c** (race camera): 10 of 12 functions are at 100%; the TU stays `NonMatching`.
   `UpdateCameraInputAndTargets` (97.9%): the `CamYFollowCurves` lookup comes out with an `lfsu` where the original has `lfs` and a later `addi`, and the prologue is scheduled differently.
   `GetFallenCamBehindDirMaybe` (93.7%): the frame matches, but the original keeps `out` in r31 and ours keeps it in r29, which moves every register after it; the inlined `FallenCamDirFromBuoy` is fabricated.

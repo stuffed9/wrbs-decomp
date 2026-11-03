@@ -364,6 +364,7 @@ config.libs = [
             Object(NonMatching, "mathUnk_80099F88.c"),
             Object(Matching, "mathUnk_8009AA40.c"),
             Object(NonMatching, "wrRumble.c"),
+            Object(NonMatching, "wrWater.c"),
             Object(NonMatching, "wrhudmap.c"),
             Object(Matching, "wrIntroMovie.c"),
             Object(NonMatching, "wrBreakable.c"),
