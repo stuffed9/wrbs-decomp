@@ -1,14 +1,10 @@
 #include <dolphin.h>
 #include <charPipeline/texPalette.h>
+#include <wr/filecontents.h>
 #include <wr/jetski.h>
 #include <wr/racecontext.h>
 
 // HUD minimap: the course map (OHMaps/CrsNN_D.tpl) in the top-left corner, with an arrow for player 1.
-
-typedef struct FileContents {
-    void* addr;
-    u32 length;
-} FileContents;
 
 extern s32 NextGameState;
 extern char EndOfRacePhase; // char: compared with cmpwi everywhere

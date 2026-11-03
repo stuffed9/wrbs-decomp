@@ -1,49 +1,15 @@
 #include <dolphin.h>
 #include <charPipeline/texPalette.h>
+#include <wr/filecontents.h>
 #include <wr/jetski.h>
+#include <wr/scene.h>
+#include <wr/weatherparams.h>
 
 // Despite the file name, this is not a shadow: it renders player 1's jetski and rider, mirrored,
 // into a texture (JetSkiShadowTexData) that the water draws as the jetski's reflection
 // (SetupJetSkiShadowDraw, DrawJetSkiShadow). Its error message says "REFLECTION TEXTURE".
 
 #define FALLEN 31 // RiderAnim
-
-typedef struct AramFile {
-    u32 aramAddr;
-    u32 length;
-} AramFile;
-
-typedef struct DisplayList {
-    u8 unk0[0x8];
-    void* data; // 0x8
-    u32 size;   // 0xC
-} DisplayList;
-
-typedef struct SubMesh {
-    DisplayList* dl;
-    s16 unk4;
-    s16 materialIdx; // 0x6
-    u32 unk8;
-} SubMesh;
-
-typedef struct GeomStruct {
-    u8 unk0[0x46];
-    u16 numSubMeshes; // 0x46
-    u8 unk48[0xB0 - 0x48];
-    SubMesh subMeshes[1]; // 0xB0
-} GeomStruct;
-
-typedef struct Scene {
-    u8 unk0[0x8];
-    u16 numObjects; // 0x8
-    u8 unkA[0x1C - 0xA];
-    GeomStruct** objectPtrArray; // 0x1C
-} Scene;
-
-typedef struct WeatherParams {
-    u8 unk0[0x17C];
-    u8 jetSkiReflectionAlpha; // 0x17C
-} WeatherParams;
 
 extern s16 KeepCourseDataLoadedMaybe;
 extern s16 CourseId;

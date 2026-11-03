@@ -2,17 +2,13 @@
 #include <charPipeline/texPalette.h>
 #include <math.h>
 #include "placeholder.h"
+#include <wr/filecontents.h>
 #include <wr/jetski.h>
 
 #define M_PI 3.14159265358979323846
 
 // Free roam minimap and compass overlay.
 // The textures come from the TPL "misc/mapNN.tpl" of the course.
-
-typedef struct FileContents {
-    void* addr;
-    u32 length;
-} FileContents;
 
 // Texture indices in the TPL
 enum {

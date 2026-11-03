@@ -1,22 +1,12 @@
 #include <dolphin.h>
 #include <charPipeline/texPalette.h>
+#include <wr/filecontents.h>
+#include <wr/gamekind.h>
 #include <wr/jetski.h>
 
 // Reward screen shown after a championship: the podium (3rd, 2nd, 1st place characters) with
 // announcer voice lines, or the "championship lost" screen. The overlay draws the texts from a TPL.
 
-typedef struct FileContents {
-    void* addr;
-    u32 length;
-} FileContents;
-
-typedef struct GameKindInfo {
-    u8 unk0[0xA];
-    s16 unkA;
-    u8 unkC[0x14 - 0xC];
-} GameKindInfo;
-
-extern GameKindInfo GameKind;
 extern JetSki JetSkis[];
 extern FileContents courseEnvFileContents[];
 extern Mtx44 lbl_803462F4; // orthographic projection for the HUD
@@ -92,8 +82,8 @@ void RewardStateInit(void) {
     s8 character;
 
     for (i = 0; i < 8; i++) {
-        if (lbl_80632B10[GameKind.unkA][i] <= 2) {
-            PodiumCharacters[lbl_80632B10[GameKind.unkA][i]] = JetSkis[i].character;
+        if (lbl_80632B10[GameKind.difficulty][i] <= 2) {
+            PodiumCharacters[lbl_80632B10[GameKind.difficulty][i]] = JetSkis[i].character;
         }
     }
     lbl_80691A40 = JetSkis[0].character;
@@ -108,7 +98,7 @@ void RewardStateInit(void) {
         RewardStepFrameTable = lbl_802E4CE4[CourseDifficulty];
     } else {
         PlayMusicStream(0x18, -1, 0, 0);
-        QueueVoiceSfx(0x2C, GameKind.unkA, 0xFFFF, 30.0f * lbl_8016E870[CourseId][0], 0, 0x14);
+        QueueVoiceSfx(0x2C, GameKind.difficulty, 0xFFFF, 30.0f * lbl_8016E870[CourseId][0], 0, 0x14);
         RewardStepCount = 4;
         RewardStepFrameTable = lbl_802E4CA8[CourseDifficulty];
         for (j = 2; j >= 0; j--) {

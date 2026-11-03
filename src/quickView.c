@@ -1,31 +1,9 @@
 #include <dolphin.h>
 #include <charPipeline/texPalette.h>
 #include <string.h>
+#include <wr/scene.h>
 
 // QuickView: loads and draws scenes (models) made of GeomStruct objects, with their texture palette.
-
-typedef struct GeomStruct {
-    s32 type; // bits 0-3: kind (0 = mesh, 4 = particle object); bits 4-7 must be 0
-    u8 unk4[0x46 - 0x4];
-    u16 numSubMeshes; // 0x46
-} GeomStruct;
-
-typedef struct Scene {
-    u8 unk0[0x1C];
-    GeomStruct** objectPtrArray; // 0x1C
-} Scene;
-
-typedef struct QvStruct {
-    u32 unk0;
-    u32 flags; // bit 0: texPalette is ours to free
-    Scene* scenePtr;
-    u32 sceneSizeBytes;
-    u32 totalSizeAligned32;
-    TEXPalettePtr texPalette; // 0x14
-    void* setupDLListP;
-    s32 sizeOfSetupDLListP;
-    s32 setupDLCount; // 0x20
-} QvStruct;
 
 extern TEXPalettePtr CurTexPalette;
 extern Scene* CurScenePtr;

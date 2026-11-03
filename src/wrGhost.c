@@ -9,6 +9,7 @@
 #include <wr/qvstruct.h>
 #include <wr/racecontext.h>
 #include <wr/replayghost.h>
+#include <wr/scene.h>
 
 // The time attack ghost: the player's positions are recorded every 8 frames while racing, and the
 // best run is kept as the ghost, a flying animal that replays them.
@@ -26,13 +27,6 @@
 #define GHOST_RECORD_INTERVAL 8
 #define GHOST_MAX_FRAMES 0x1C20 // 7200 frames: 4 minutes at 30 fps, so 900 points
 #define GHOST_RECORD_SIZE 0x1C28
-
-typedef struct GeomStruct GeomStruct;
-
-typedef struct Scene {
-    u8 unk0[0x1C];
-    GeomStruct** objectPtrArray; // 0x1C
-} Scene;
 
 extern s16 CourseId;
 extern s16 WeatherIndex;

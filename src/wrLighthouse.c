@@ -3,22 +3,13 @@
 #include <math.h>
 #include "placeholder.h"
 #include <wr/camera.h>
+#include <wr/filecontents.h>
 #include <wr/qvstruct.h>
+#include <wr/weatherparams.h>
 
 // The rotating lighthouse beam of the courses with a lighthouse (Strongwater Keep...).
 
 #define M_PI 3.14159265358979323846
-
-typedef struct FileContents {
-    void* addr;
-    u32 length;
-} FileContents;
-
-typedef struct WeatherParams {
-    u8 unk0[0x175];
-    u8 skyId;   // 0x175
-    u8 fogType; // 0x176
-} WeatherParams;
 
 extern s16 CourseId;
 extern s16 NumHumanPlayers;

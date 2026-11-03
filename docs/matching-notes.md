@@ -76,6 +76,7 @@ Use it to explain a codegen difference, then find a source spelling that a perso
   The cast to `f32` is needed: `M_PI / 180.0 * x` is double arithmetic (`fmul` + `frsp`), `(f32)(M_PI / 180.0) * x` gives `fmuls` (wrLighthouse).
   Some TUs use a truncated `3.14159f` instead of `M_PI`; check the constant before choosing.
 - **`x / 2.0f` vs `x * 0.5f`**: MWCC turns both into a multiply, but `* 0.5f` puts the constant first (`fmuls fD, fHalf, fX`) and `/ 2.0f` puts it second (wrhudmap).
+- **`0.0f + y` vs `0.0f * x + y`**: MWCC folds the first away, but the second keeps an `fadds` with a `0.0` constant (the `fmuls` is gone) (`PausePulseColor` in wrPause, a lerp from 255, 200, 0).
 - **`-x` vs `-1.0f * x`**: `-x` gives `fneg`; an `fmuls` by a `-1.0` constant means the source wrote `-1.0f * x` (SMS).
 - **Check an argument against the callee.**
   m2c lists whatever is left in `r3`/`r5` as an argument, and the source then has a call with an argument that does not exist: `WaveBGUpdate(CreditsLetters)` emitted a real `addi r3`, and `WaveBGDraw` never reads `r3` (wrCredits).
@@ -157,6 +158,8 @@ Use it to explain a codegen difference, then find a source spelling that a perso
   A compare constant is not always a case value: MWCC compares against the start of a default range between cases (SMS).
 - **Range checks**: `subi; clrlwi 16; cmplwi 2` on an `s16` is `(u16)(x - 3) <= 2`; `x >= 3 && x <= 5` and a `switch` give two compares (wrhudmap's multiplayer check).
   SMS saw MWCC turn `a == 8 || a == 9 || a == 10` into the `a - 8 <= 2` shape itself, so with an enum-like value, try the separate `==` compares too.
+- **`bne body; b end` with nothing else in the skip path can be a dead statement before a `continue`.**
+  Seen here: `if (x == -1) { skipped++; continue; }` with `skipped` never read again gave it, and without `skipped++` the compiler wrote `beq end` (wrPause's confirmation lists, copied from the pause lists, which do use `skipped`).
 - **Code repeated in each branch is in the source.**
   MWCC doesn't duplicate tails, so if every branch ends with the same store, write it in every branch (SoundQueueUnlink).
 - **Store then re-read** (`stw; lwz; cmpwi`) means two statements: `x--; if (x == 0)`, not `if (--x == 0)`, which gives `subic.`.
@@ -390,6 +393,8 @@ What reserves a slot:
 - Each int-to-float conversion site reserves 8 bytes (SMS).
   A struct or array local reserves its slot even when it lives in registers.
   A constant local that MWCC folds at every use keeps its slot.
+- **An inlined function with a return value costs 8 bytes per expansion**, even when its result is stored at once.
+  Seen here: `PausePulseColor` fixed the frames of wrPause's draw lists, and the one with three expansions (`DrawStuntModePauseMenuList`) matched with no padding.
 - **`T x = f();` vs `T x; x = f();`** (SMS): with `f` inlined, the first form builds the result in a temp and copies it, so it costs one more object.
   Frame one object too big: look for an initialization to split; too small: look for a call result that should have a name.
 
@@ -441,6 +446,9 @@ The script fails when an offset differs from what the compiler would compute, an
 Ghidra's field types can be wrong where the code proves otherwise: `dolphinMode` was `short` but the game loads it with `lhz`.
 Fix such a type in Ghidra, then re-export, so that the header never needs hand edits.
 `include/wr/camera.h` is generated the same way from `headers/camera.h` (`--config camera`).
+`include/wr/weatherparams.h` is generated from `headers/all_USE_GREP.h` (`--config weatherparams`).
+`gamekind.h`, `sprite.h`, `scene.h`, `filecontents.h` and `timerecord.h` in `include/wr/` are written by hand, because they are small or because the generator doesn't handle their unions.
+Put a struct that more than one TU uses in `include/wr/`, not in the `.c` files.
 To check a header change, rebuild the TUs that include it and compare the `.o` files byte for byte against a build from before the change.
 
 ## SDK sources

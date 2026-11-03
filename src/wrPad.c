@@ -1,17 +1,9 @@
 #include <dolphin.h>
 #include <string.h>
+#include <wr/jetski.h>
 
 // Controller polling: reads the pads, fixes up the sticks and the d-pad, and maps the connected controllers
 // to players, so that player n's pad is PadStatus[n] afterwards.
-
-typedef struct PlayerInput {
-    u16 held;
-    u16 pressed;
-    u16 released;
-    u16 prev;
-    s8 stickX;
-    s8 stickY;
-} PlayerInput;
 
 extern PADStatus PadStatus[PAD_MAX_CONTROLLERS];
 extern u32 ButtonPressedBitfield[PAD_MAX_CONTROLLERS];

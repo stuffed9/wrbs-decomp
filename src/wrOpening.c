@@ -1,25 +1,12 @@
 #include <dolphin.h>
 #include <placeholder.h>
+#include <wr/gamekind.h>
 #include <wr/jetski.h>
+#include <wr/sprite.h>
+#include <wr/timerecord.h>
 
 // The course intro shown before a race: a flyover of the course with a side panel (weather, waves, points
 // or records), while the announcer reads a few voice lines streamed from disc. A skips it after 30 frames.
-
-typedef struct GameKindInfo {
-    s16 kind; // 0x0
-    u8 unk2[0x6 - 0x2];
-    s16 course; // 0x6
-    u8 unk8[0xA - 0x8];
-    s16 difficulty; // 0xA
-    u8 unkC[0x14 - 0xC];
-} GameKindInfo;
-
-typedef struct Sprite {
-    u8 unk0[0x6A];
-    s16 descriptor; // 0x6A
-    u32 color1; // 0x6C
-    u32 color2; // 0x70
-} Sprite;
 
 typedef struct CameraShot {
     u8 unk0[0xC0];
@@ -44,14 +31,6 @@ typedef struct SndDataTable {
     SndDataEntry entries[1];
 } SndDataTable;
 
-typedef struct TimeRecord {
-    s32 timeMs; // or score in stunt mode
-    s32 character;
-    s32 weather;
-    char name[4];
-} TimeRecord;
-
-extern GameKindInfo GameKind;
 extern JetSki JetSkis[];
 extern PADStatus PadStatus[PAD_MAX_CONTROLLERS];
 extern CameraShot lbl_803DFEAC[];

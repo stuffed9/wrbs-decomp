@@ -13,7 +13,7 @@
   (see docs/matching-notes.md). `musyx/`, `MSL_C`, `Runtime` and `TRK_` TUs still have only `.text`:
   `--write musyx/ MSL_C Runtime TRK_` adds them. The sources in `src/dolphin` don't define all of their data
   yet (and some still have debug-assert strings the original lacks), so most SDK data isn't matched yet.
-- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c, wrReward.c, wrGroundTracks.c and wrFreeRoam.c and wrSpatialSound.c and wrCredits.c and wrOpening.c, which have their data too; wrMusic.c has .bss, .sdata and .sbss; wrStream.c has none yet). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
+- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c, wrReward.c, wrGroundTracks.c and wrFreeRoam.c and wrSpatialSound.c and wrCredits.c and wrOpening.c and wrPause.c, which have their data too; wrMusic.c has .bss, .sdata and .sbss; wrStream.c has none yet). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
   still needed before a game file can match.
 - Several file names are guesses (any name without a file name string in the DOL). Only the names
   in `tools/find_tu_boundaries.py`'s `ANCHORS` are proven.
@@ -186,6 +186,16 @@
   `OpeningPulse` is written but nothing reads it.
   `DrawOpeningStuntScore` starts drawing at `text[n]`, which is never written: probably a bug in the original.
   The names of `waves`, the voice line tables and `OpeningStartSfx` are deductions from how they are used.
+- **wrPause.c** (the pause menu): 15 of 16 functions match, and every data section is split and matches the DOL (`.data` differs only in the unrelocated jump tables).
+  `UpdatePauseMenuAndInputsMaybe` differs in the unrolled loop of `RestoreButtonsAfterPause` (registers, address temps, `stwu` where the original has `addi; stw`), and in `i` and the frame: of the spellings tried, only writing the four iterations by hand changed it much (102 to 86 wrong lines), and the best permuter candidate after 3 minutes changes the logic.
+  So the TU is `NonMatching`, and the linker stripping its inlined helpers is not checked yet.
+  Every pause list except `DrawStuntModePauseMenuList` has an unexplained `PAD_STACK(8)`, and so do both confirmation lists.
+  `MovePauseSelection`, `UpdatePausePulse`, `PausePulseColor` and `RestoreButtonsAfterPause` are fabricated names of inlined helpers: the first explains an `extsh` and a frame, the second the `.sdata2` order, the third the frames, and the last is only a guess.
+  The confirmation lists read `ButtonDownBitfield[0]` for up and down, not the pausing player's, probably a bug in the original that doesn't show because only championship has them.
+  Entries 2, 7 and 9 of `UpdatePauseMenu` are in no list, so they are leftovers.
+  The meaning of the entries comes from the menu they open, not from seeing the sprites, so check them in Dolphin.
+  `lbl_80690A88` (0x18 bytes of `.sdata`: zeros, then `{0, 1, 2, 3}`) is referenced by nothing and is left out of the split, so its owner is unknown.
+  `lbl_80691828` and `lbl_80691844` are not renamed; see the comments in the source.
 - **MTHPMain.c** (the .mvm movie player, see `docs/MVM movie format.md` in the project root): 27 of 30 functions match; the data is split and named.
   `MTHPCalcNeedMemory`, `MTHPSetBuffer` and `MTHPAdvanceFrameAndDecode` differ in registers and have 8 unexplained bytes of frame each (`PAD_STACK(8)`).
   `LoadTPHMovie` has `PAD_STACK(0x48)`: 0x48 bytes of locals that nothing in the code explains.

@@ -1,6 +1,6 @@
 """Convert structs from a Ghidra "Export C header" file into a header in the style of this project.
 
-Usage: ghidra_header_to_c.py <ghidra.h> <out.h> [--config jetski|camera|replayghost|animal|racecontext|buoy] [--check-c <out check.c>]
+Usage: ghidra_header_to_c.py <ghidra.h> <out.h> [--config jetski|camera|replayghost|animal|racecontext|buoy|weatherparams] [--check-c <out check.c>]
 
 Types are mapped to the project's (s32, f32, Vec...), padding is merged into u8 arrays, and the long
 Ghidra comments are dropped in favor of offset comments (the comments stay in Ghidra).
@@ -32,6 +32,9 @@ CONFIGS = {
     "buoy": dict(
         structs=["Buoy"], main="Buoy", name="buoy", includes=["wr/camera.h", "wr/qvstruct.h"],
         enum="BuoyType", prelude=["typedef struct WorldOBB WorldOBB;", ""]),
+    "weatherparams": dict(
+        structs=["WaterGradientStop", "WaterGradientParams", "WeatherParams"], main="WeatherParams", name="weatherparams",
+        includes=[], enum=False, prelude=[]),
     "animal": dict(
         structs=["AnimalDefinition"], main="AnimalDefinition", name="animal", includes=[], enum=False,
         prelude=["typedef struct AnimData AnimData;", "typedef union AnimalCollisionShape AnimalCollisionShape;", ""]),

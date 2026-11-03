@@ -1,15 +1,9 @@
 #include <dolphin.h>
 #include "placeholder.h"
+#include <wr/timerecord.h>
 
 // Copies the game's persistent data (records, settings, unlocks, ghost) to and from the memory card save buffer.
 // The offsets are into that buffer.
-
-typedef struct TimeRecord {
-    s32 timeMs; // or score in stunt mode
-    s32 character;
-    s32 weather;
-    char name[4]; // three-letter initials
-} TimeRecord;
 
 typedef struct CourseFile {
     u8 unk0[0x3C];

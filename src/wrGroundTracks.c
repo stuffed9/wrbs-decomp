@@ -4,7 +4,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include "placeholder.h"
+#include <wr/camera.h>
+#include <wr/filecontents.h>
 #include <wr/jetski.h>
+#include <wr/weatherparams.h>
 
 // Tire tracks that the jetskis leave on the ground (sand, grass...): a strip of quads per jetski, drawn
 // as a textured, fading ribbon. Each frame a jetski that touches the ground adds a new pair of points
@@ -13,23 +16,6 @@
 #define MAX_PLAYERS 8
 #define MAX_POINTS 150 // points per ribbon, 2 vertices each
 #define NUM_UV_COLUMNS 11 // columns of the track texture coordinate table
-
-typedef struct WeatherParams {
-    u8 unk0[0x175];
-    u8 skyId; // 0x175
-} WeatherParams;
-
-typedef struct Camera {
-    u8 unk0[0x5C];
-    f32 currentFov; // 0x5C
-    f32 unk60;
-    f32 unk64;
-    f32 nearZ; // 0x68
-    f32 farZ;  // 0x6C
-    u8 unk70[0xC4 - 0x70];
-    Mtx44 projMtx; // 0xC4
-    u8 unk104[0x154 - 0x104];
-} Camera;
 
 extern s16 KeepCourseDataLoadedMaybe;
 extern s16 CourseId;
@@ -44,11 +30,6 @@ extern JetSki JetSkis[];
 extern Camera Cameras[];
 extern GXTexObj ProjectedOverlayTexObj;
 extern Mtx WorldToCourseMapTexMtx;
-
-typedef struct AramFile {
-    u32 aramAddr;
-    u32 length;
-} AramFile;
 
 extern AramFile lbl_803462B4[];
 
@@ -310,7 +291,7 @@ void DrawJetSkiGroundTracks(void) {
     memcpy(proj, Cameras[PlayerWindowToRender].projMtx, sizeof(Mtx44));
     cam = &Cameras[PlayerWindowToRender];
     Camera_MTXPerspectiveOffset(cam->currentFov, (f32)pRenderMode->fbWidth / (f32)pRenderMode->xfbHeight,
-                                2.0f + cam->nearZ, cam->farZ, cam->unk60, cam->unk64, offsetProj);
+                                2.0f + cam->nearZ, cam->farZ, cam->field9_0x60, cam->tiltMaybe, offsetProj);
     proj[2][2] = offsetProj[2][2];
     proj[2][3] = offsetProj[2][3];
     GXSetProjection(proj, GX_PERSPECTIVE);
