@@ -354,7 +354,7 @@ config.libs = [
         "game",
         [
             Object(NonMatching, "wrMain.c"),
-            Object(NonMatching, "wrSoundQueue.c"),
+            Object(Matching, "wrSoundQueue.c"),
             Object(NonMatching, "wrMusic.c"),
             Object(NonMatching, "wrAnimal.c"),
             Object(NonMatching, "quickView.c"),

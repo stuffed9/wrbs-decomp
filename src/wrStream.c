@@ -65,33 +65,31 @@ void StreamAdpReadCallback(s32 result, DVDFileInfo* fileInfo);
 void AdpResetHistory(AdpHistory* hist);
 int AdpDecodeStereo(AdpHistory* hist, u8* src, int size, s16* outL, s16* outR, u8 volume);
 
-// TODO: registers differ: the original keeps channel in r29 and bytes in r28, and computes &s->playPos[channel] first
 void StreamCopyChannelSamples(AudioStream* s, void* dest, u32 samples, u32 channel) {
     u32 pos;
     u32 bufIdx;
-    u32 bytes;
     int n;
 
-    bytes = samples * 2;
-    n = bytes;
-    pos = s->playPos[channel];
+    samples *= 2; // now in bytes
+    n = samples;
     bufIdx = (s->flags >> channel) & 1;
-    if (pos + bytes >= 0x3800) {
+    pos = s->playPos[channel];
+    if (pos + samples >= 0x3800) {
         n = 0x3800 - pos;
     }
     if (n > 0) {
         memcpy(dest, s->pcm[bufIdx][channel] + pos, n);
     }
     pos += n;
-    bytes -= n;
+    samples -= n;
     dest = (u8*)dest + n;
     if (pos >= 0x3800) {
         s->flags ^= 1 << channel;
         s->flags |= 4 << channel;
-        pos = bytes;
+        pos = samples;
         bufIdx ^= 1;
-        if (bytes != 0) {
-            memcpy(dest, s->pcm[bufIdx][channel], bytes);
+        if (samples != 0) {
+            memcpy(dest, s->pcm[bufIdx][channel], samples);
         }
         StreamRequestNextBlock();
     }
@@ -141,8 +139,10 @@ void SetStreamVolume(s32 volume) {
     }
 }
 
-// TODO: the original masks volume to a u8 before the inlined SetStreamVolume (clrlwi), and the second memset differs in registers
-void StreamOpen(char* path, u32 offset, u32 length, u32 flags, u8 volume, u32 frequency) {
+// TODO: volume's type and cast and the size local are guesses: the plainest spellings that match
+void StreamOpen(char* path, u32 offset, u32 length, u32 flags, s32 volume, u32 frequency) {
+    u32 size;
+
     if (StreamState != NULL && StreamState->flags != -1) {
         if (StreamState->flags & STREAM_FILE_OPEN) {
             DVDCancel(&StreamState->fileInfo.cb);
@@ -154,7 +154,8 @@ void StreamOpen(char* path, u32 offset, u32 length, u32 flags, u8 volume, u32 fr
         }
         StreamState->fileInfo.cb.userData = StreamState;
         memset(StreamState, 0, 0x1400);
-        memset(StreamState->pcm, 0, sizeof(StreamState->pcm));
+        size = sizeof(StreamState->pcm);
+        memset(StreamState->pcm, 0, size);
         StreamState->playPos[1] = 0;
         StreamState->playPos[0] = 0;
         StreamState->filePos = 0;
@@ -166,6 +167,7 @@ void StreamOpen(char* path, u32 offset, u32 length, u32 flags, u8 volume, u32 fr
         }
         AdpResetHistory(&StreamState->hist[0]);
         AdpResetHistory(&StreamState->hist[1]);
+        volume = (u8)volume;
         SetStreamVolume(volume);
         if (flags & STREAM_OPEN_PRELOAD) {
             StreamState->flags |= STREAM_NEED_BOTH;

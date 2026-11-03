@@ -223,7 +223,6 @@ void QueueVoiceSfx(u32 fxId, u16 sndFlag0Value, u16 priority, u16 delay, u16 tim
 }
 
 
-// Non-matching: entry->flags is loaded into r3 instead of r4
 void UpdateSoundQueue(void) {
     VoiceQueueEntry* entry;
     VoiceQueueEntry* next;
@@ -262,7 +261,7 @@ void UpdateSoundQueue(void) {
                     volume = 0x7F;
                 }
                 if (entry->flags & 0x8000) {
-                    volumeScale = (entry->flags >> 8) & 0x7F;
+                    volumeScale = (entry->flags & 0x7F00) >> 8;
                     entry->voiceId = PlaySfx(entry->fxId, volume * volumeScale / 0x7F, 0x40);
                 } else {
                     entry->voiceId = PlaySfx(entry->fxId, volume, 0x40);

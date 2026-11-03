@@ -40,7 +40,8 @@
 ## Decomp
 
 - **wrWater.c** (water level per lap, hull buoyancy): `UpdateWaterAndWaves` matches; the other three are not at 100%.
-  `InitWaterAndWaves` has one register (r4 vs r0) and `ApplySubmergedHullKeelDamping` a few at the start (ours copies `lenSq` for `sqrtf`).
+  `InitWaterAndWaves` has one register (`NumHumanPlayers` in r4 vs r0, so something in r0 and r3 interferes with it in the original); 6 minutes of permuter gave only noise at the same score, and neither an inline helper nor a `while` changes it.
+  `ApplySubmergedHullKeelDamping` a few at the start (ours copies `lenSq` for `sqrtf`).
   `ApplyHullBuoyancy`: float registers and the loop preheader order differ, and the fade check's `bge; b` only comes out with a `k = k;` in an empty branch, which is not committed.
   3 minutes of permuter gave no usable idea.
   It has `PAD_STACK(4)`, which lines up every stack slot.
@@ -50,6 +51,7 @@
 - **wrCamera.c** (race camera): 10 of 12 functions are at 100%; the TU stays `NonMatching`.
   `UpdateCameraInputAndTargets` (97.9%): the `CamYFollowCurves` lookup comes out with an `lfsu` where the original has `lfs` and a later `addi`, and the prologue is scheduled differently.
   `GetFallenCamBehindDirMaybe` (93.7%): the frame matches, but the original keeps `out` in r31 and ours keeps it in r29, which moves every register after it; the inlined `FallenCamDirFromBuoy` is fabricated.
+  6 minutes of permuter (675 to 485) gave only dead statements and one logic change, and `Vec2` or float locals in the helper were worse.
   Frames with unknown padding: `UpdateCameraImpactWobble`, `UpdateCameraInputAndTargets`, `UpdateCameraFollowJetSki`, `UpdateRacerCatchingUpWarning`.
   `.sdata2` has 0x20 extra bytes at the start: `include/libc/math.h` emits the `_half`/`_three` constants of `sqrtf` and `sqrt` first (wrGhost has them too), so the header needs a fix before any TU with `sqrtf` can link.
   Who writes `Camera.unk148` is unknown: nothing found so far, so the `CamSettle*` branch may be dead code.
@@ -57,8 +59,7 @@
   rand functions match. `InitSinTable`, `MakeTRMtx`,
   `BuildAxisAngleRotationMtx`, `MTXLookAt2` and `Camera_MTXPerspectiveOffset` don't (see the TODOs in the source).
   Data is not split yet: `SinTable` (.bss), `ARCCOS_TABLE`, `randNext` and the .sdata2 constants.
-- **wrSoundQueue.c** is done except for register allocation in `UpdateSoundQueue`.
-  Once it matches it can be marked `Matching` (it only owns `.bss` `VoiceSfxQueue`).
+- **wrSoundQueue.c** is linked (`Matching`).
 - **quickView.c**: all functions and data match. Open questions before marking it `Matching`:
   - `lbl_805A4448` (0xF8 bytes of `.bss`) is passed to `BinViewInitDynamic`, which ignores it. Maybe
     used by the stripped `QvInit`/`QvInitDynamic`.
@@ -124,13 +125,13 @@
   The state is one `.bss` blob (`MusicStream`, symbol `FileIdxToDvdEntry` in symbols.txt) that only this TU touches.
   `OnMusicStreamStatusFetched`, `RegisterMusicTrack` (frame 8 bytes too small), `PlayMusicStream` (registers) and
   `FadeOutMusic` (one extra dead volatile load) do not match yet (see the TODOs in the source).
+  For `PlayMusicStream`, declaration order changes nothing, and 6 minutes of permuter gave only noise that moves or repeats stores.
   `UpdateMusicFadeOutAndStop`, `UpdateMusicStream` and `ShutdownMusicStreamBlocking` have a `PAD_STACK(8)`: all three inline `OnMusicStreamCancelled(0, NULL)`.
   A named `s32` local passed as the result argument gave the same frame, so the cause is probably in that inline.
   Data is not split to `.data`/`.sdata` completely: `MusicFileDefaultVolumes` (a pointer in `.sdata`) belongs to the sound code before it.
-- **wrStream.c** (disc streaming through a MusyX stereo stream, ADPCM or PCM): 13 of 16 functions match.
-  `StreamOpen` (12 lines): the original masks `volume` to a `u8` before the inlined `SetStreamVolume` (`clrlwi`), and the second `memset` has other registers.
+- **wrStream.c** (disc streaming through a MusyX stereo stream, ADPCM or PCM): 15 of 16 functions match.
+  `StreamOpen` matches with an `s32 volume` parameter, `volume = (u8)volume;` and a `size` local for the second `memset`: these are the plainest spellings found, not proven (a `u8` local for the volume also matches).
   `SetStreamVolume` only matches with an `s32` parameter: with `u8` MWCC folds `volume < 0` away.
-  `StreamCopyChannelSamples` (32 lines) is register allocation only.
   `AdpDecodeStereo` (122 lines): the logic is right, the original frame is 0x38 bytes bigger and it advances `outL`/`outR` on every sample.
   The two `AdpDecodeNibble` calls are a `static` helper: it is the only way `AdpClampSample` stays a `bl` (the calls come out of an expansion, pass 1, and `AdpClampSample` is over that budget).
   `StreamState` (`.sbss`) and the `.text` are split; no other data.
@@ -212,6 +213,8 @@
   `lbl_80691828` and `lbl_80691844` are not renamed; see the comments in the source.
 - **MTHPMain.c** (the .mvm movie player, see `docs/MVM movie format.md` in the project root): 27 of 30 functions match; the data is split and named.
   `MTHPCalcNeedMemory`, `MTHPSetBuffer` and `MTHPAdvanceFrameAndDecode` differ in registers and have 8 unexplained bytes of frame each (`PAD_STACK(8)`).
+  In `MTHPAdvanceFrameAndDecode` the original puts `now` above the constant 0 (r31/r30 vs r27), and an inlined helper returning the elapsed frames explains the frame without the pad, but it does not change those registers, so it is not committed.
+  In `MTHPSetBuffer`, a copy of `p->header->frames` before the non-streaming loop gets slightly closer (52 to 49 wrong lines), which is not enough to commit.
   `LoadTPHMovie` has `PAD_STACK(0x48)`: 0x48 bytes of locals that nothing in the code explains.
   The "start the next ring read" block is copied by hand in `THPCallback`, `MTHPSetBuffer` and `MTHPReadNextFrameAsync`; it is too big to inline.
   It only matches with a function-level `u32 next` incremented in place.

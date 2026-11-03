@@ -297,6 +297,17 @@ Seen here (QueueVoiceSfx, all three needed to match):
 
 More seen here:
 
+- **Colouring takes the lowest free register** (`Coloring_SelectColors` in `Coloring.c`), `r0` first, then `r3` and up.
+  So a short-lived value in `r4` means that something in `r0` and `r3` interferes with it before scheduling and the peephole, even if nothing in the final asm shows why.
+  Look for a statement that makes one more step or changes the order of the steps.
+- **`(x & 0x7F00) >> 8` vs `(x >> 8) & 0x7F`**: both end up as the same `extrwi`, but the steps before the peephole differ, and with them the registers.
+  Seen here: `(flags & 0x7F00) >> 8` put `entry->flags` in `r4` as in the original, while the other spelling gave `r3` (UpdateSoundQueue, which 6 minutes of permuter did not fix).
+- **Callee-saved registers in parameter order mean that a value lives in a parameter.**
+  Seen here: the original has `s`, `dest`, `bytes`, `channel` in `r26` to `r29`, and `bytes` is the third parameter, reused: `samples *= 2;`, not `u32 bytes = samples * 2;` (StreamCopyChannelSamples, 32 wrong lines to 0).
+  Named locals (`pos`, `n`) sit below those parameters.
+- **Reassigning a parameter or naming a call's value also stops copy propagation and changes the order.**
+  Seen here: `volume = (u8)volume;` before an inlined call gave the original's early `clrlwi`, and the store and the compare both use its result; `f(volume)` and `f(volume & 0xFF)` moved the `clrlwi` after the store.
+  `size = sizeof(x); memset(p, 0, size);` gave `lwz r3; lis r4`, where a constant in the call gave `lwz r4; lis r3` (StreamOpen).
 - **`addi rX, rY, 0` vs `mr rX, rY`**: MWCC uses `addi` to move a parameter into its saved register at entry and `mr` for an assignment.
   So `mr r30, r4` where the original has `addi r30, r4, 0` means our loop copies the parameter and theirs doesn't (or the other way round).
   The permuter scores the two as equal, so it can't help with this.
