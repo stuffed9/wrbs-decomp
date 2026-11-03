@@ -77,6 +77,9 @@ Use it to explain a codegen difference, then find a source spelling that a perso
   Some TUs use a truncated `3.14159f` instead of `M_PI`; check the constant before choosing.
 - **`x / 2.0f` vs `x * 0.5f`**: MWCC turns both into a multiply, but `* 0.5f` puts the constant first (`fmuls fD, fHalf, fX`) and `/ 2.0f` puts it second (wrhudmap).
 - **`-x` vs `-1.0f * x`**: `-x` gives `fneg`; an `fmuls` by a `-1.0` constant means the source wrote `-1.0f * x` (SMS).
+- **Check an argument against the callee.**
+  m2c lists whatever is left in `r3`/`r5` as an argument, and the source then has a call with an argument that does not exist: `WaveBGUpdate(CreditsLetters)` emitted a real `addi r3`, and `WaveBGDraw` never reads `r3` (wrCredits).
+  A function without a prototype also compiles as a `bl`: `abs` without `<stdlib.h>` is a call to a function, not the intrinsic.
 - **`r4` loaded before an `OSReport`** that doesn't seem to need it: the message has a `%d` and the value is its argument.
 - **`extsh` on a `u8` passed as an `s16` argument** means an `int` expression: `GXPosition3s16(0 + off, ...)` sign-extends, `GXPosition3s16(off, ...)` doesn't (wrTransition, where the x values are `-128 - off`, `0 - off`, `0 + off`, `128 + off`).
 - **Signedness and width show in the compare**: `cmpwi` vs `cmplwi`, `extsb`/`extsh` vs `clrlwi`.
@@ -157,6 +160,9 @@ Use it to explain a codegen difference, then find a source spelling that a perso
 - **`li rN, 1` ... `li rN, 0`, then `cmpwi rN, 0; beq`** is a condition compared with 0: `if ((x < -1.0f || x > 1.0f) != 0)` (acos), `if ((negX && !negY) != 0)` (atan2).
   A plain `if (a || b)` branches directly; `== 1` and `!!` don't give the flag, and neither does a named `int` local in atan2 (right code, wrong frame).
   A flag from a compare that is `li 1; b; li 0` is `neg = x < 0.0f ? 1 : 0;`; `neg = x < 0.0f;` gives `mfcr; srwi` instead (atan2).
+- **Assigning in a condition also keeps fields in registers.**
+  `subi r7, r5, 12; extsh r5, r7; sth r7, y; cmpw r5, r8` is `if ((p->y -= 12) < p->targetY)`: the `extsh` models the truncated value of the assignment, and no field is reloaded (CreditsStateUpdate).
+  An extra `addi rL, rT, 0` after every `lha` of a search loop went away with `if ((l = &a[i])->state == 0) break;` (same function).
 - **Assigning in the condition**: `cmpwi r3; stw r3, global` (compare before store, no reload) comes from `if ((global = f()) > N)`.
   Writing `global = f(); if (global > N)` reloads the global (PtclObjInit).
 - **`bgt body; b end` instead of `ble end`**: the condition is an early `return`, not part of the `if` around the body.
@@ -303,6 +309,12 @@ More seen here:
 - **A reused counter plus a short-lived copy**: `k = start; start += len; end = start (clamped); ... start = end;` keeps `start` and `end` in different registers, while a single `start` does not (DrawJetSkiGroundTracks, not matched yet).
   In PollPadsAndMapControllers, a separate `int i` and `u32 n` gave other callee-saved registers in the later loops; one `u32 i` for all of them fixed it (228 to 34 wrong lines).
   Try it when the counters' registers are off in later loops.
+- **A counter that is reused by other loops ranks too high.**
+  Seen here: `i` shared by three loops took `r22` where the original has `r20`, below `x` and `timer`; a separate `charIdx` for the middle loop fixed it (CreditsStateUpdate).
+- **A value that is computed in place**: `add r0, r0, r3` after a ternary, with the first operand computed before the branch, is `plate = (flags >> 4) & 3; plate += c ? 5 : 1;` (CreditsStateDraw).
+- **A named local fixes a compare's operand order.**
+  `a / n != next` always gave `cmpw next, a` in either order; `cur = a / n; next = ...; if (cur != next)` gave `cmpw cur, next`.
+  Locals in an inner block moved the stack objects by 4 bytes, locals at the top of the function did not (CreditsStateUpdate).
 - **`a[i] = c++;` vs `a[i] = c; ... c++;`**: an `mr r0, rC` before the store means the increment is a separate statement (PollPadsAndMapControllers).
 
 - **A `volatile` field reloads on every access.** `lwzu r3, 0x1454(r4)` followed by `lwz r0, 0(r4)` for the same field, or two loads of one field in a row, means the field is `volatile` (wrStream's `AudioStream.flags`, written by DVD callbacks).
@@ -325,6 +337,15 @@ More seen here:
 
 - **`s32` counter: an unrolled loop keeps its entry guard.** `for (s32 i = 0; i < 60; i++) tbl[i] = i;` unrolls by 8 and keeps `li rI, 0; cmpwi rI, 60; bge` before the loop, which is what the original has.
   With `int i` the guard is folded away (wrMusic `InitMusicStreamState`, `ShuffleMusicTracks`).
+- **A chained init makes the loop's start unknown.**
+  `li rJ, 0; mulli rP, rJ, 0x14; subfic rC, rJ, 0xd2; cmpwi rJ, 0xd2; mtctr rC; ...; bge`, with no unrolling and a guard kept, is `for (j = total = ready = 0; ...)` (CreditsStateUpdate).
+  Seen here: the outer loop's `li; mulli; ...; b cond` came from `for (i = active = 0; ...)`, while `i = 0, active = 0` and separate statements fold the guard.
+  The cause is in `detect_counting_loop` (`LoopDetection.c`): the counter's definition is a copy, not a `li`, so it becomes an `isUnknownCountingLoop`.
+  A second loop in the same function with a plain `j = 0` was unrolled as usual.
+- **Loads through a pointer are never hoisted out of a loop.**
+  `move_instructions_to_preheader` (`CodeMotion.c`) skips instructions with `fIsPtrOp`, so `lha rX, off(rP)` staying inside a loop that has no stores means `rP` is a real pointer.
+  `Array[i].field` with an index is hoisted.
+  Seen here: `letter = &CreditsLetters[i];` at the top of the loop body, and the same for the inner loops, also fixed the compare's load order and the frame (CreditsStateUpdate).
 - Loops only unroll when the counter is exactly `int` (not `s32`).
   (Not always: `StopAllRumble`'s 4-store loop unrolled with an `s32` counter too.)
   An unrolled loop can still grow the stack frame: 4 stores in a row with a frame 0x10 too big were a `for` loop.

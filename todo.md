@@ -13,7 +13,7 @@
   (see docs/matching-notes.md). `musyx/`, `MSL_C`, `Runtime` and `TRK_` TUs still have only `.text`:
   `--write musyx/ MSL_C Runtime TRK_` adds them. The sources in `src/dolphin` don't define all of their data
   yet (and some still have debug-assert strings the original lacks), so most SDK data isn't matched yet.
-- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c, wrReward.c, wrGroundTracks.c and wrFreeRoam.c and wrSpatialSound.c, which have their data too; wrMusic.c has .bss, .sdata and .sbss; wrStream.c has none yet). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
+- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c, wrReward.c, wrGroundTracks.c and wrFreeRoam.c and wrSpatialSound.c and wrCredits.c, which have their data too; wrMusic.c has .bss, .sdata and .sbss; wrStream.c has none yet). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
   still needed before a game file can match.
 - Several file names are guesses (any name without a file name string in the DOL). Only the names
   in `tools/find_tu_boundaries.py`'s `ANCHORS` are proven.
@@ -173,6 +173,10 @@
   `UpdatePositionalSounds`: the loop that closes the gap in `ActiveSoundInstances` reuses `j` from the search loop as its counter (`for (j = j + 1; j < N; j++)`), which gives the original's signed unroll guard.
   Only `best` (r6 in the original, r0 here) and the `j` / pointer register swap in that loop differ.
   `SoundInstance` field names (`maxDist`/`minDist`, `offsetX`) are guesses; `SoundListener` (0x154 bytes, one per human player) is probably a camera.
+- **wrCredits.c** is linked (`Matching`).
+  `CreditsUnusedCounter` is only incremented, never read.
+  `lbl_80691100` (set to start the wave background's fade out) and `lbl_80691102` (0 when it is done) belong to waveBG.c; their exact meaning is not checked.
+  The abs in `CreditsStateUpdate` is spelled `(dx ^ (dx >> 31)) + ((dx >> 31) & 1)`, the only spelling tried that gives the original's code.
 - **MTHPMain.c** (the .mvm movie player, see `docs/MVM movie format.md` in the project root): 27 of 30 functions match; the data is split and named.
   `MTHPCalcNeedMemory`, `MTHPSetBuffer` and `MTHPAdvanceFrameAndDecode` differ in registers and have 8 unexplained bytes of frame each (`PAD_STACK(8)`).
   `LoadTPHMovie` has `PAD_STACK(0x48)`: 0x48 bytes of locals that nothing in the code explains.

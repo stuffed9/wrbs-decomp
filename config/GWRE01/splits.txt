@@ -171,6 +171,11 @@ wrIntroMovie.c:
 
 wrCredits.c:
 	.text       start:0x800CD558 end:0x800CEBD0
+	.data       start:0x802E3F78 end:0x802E4CA8
+	.bss        start:0x806336B8 end:0x80634720
+	.sdata      start:0x80690B38 end:0x80690B70
+	.sbss       start:0x80691A18 end:0x80691A40
+	.sdata2     start:0x80693E00 end:0x80693E28
 
 wrReward.c:
 	.text       start:0x800CEBD0 end:0x800CF998
