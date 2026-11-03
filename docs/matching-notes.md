@@ -135,6 +135,9 @@ Use it to explain a codegen difference, then find a source spelling that a perso
   The linker strips unused functions, but their string literals stay in `.data`, in source order (quickView: `QvInit`'s messages).
   To rebuild the data, put them in a static dummy function where the stripped one was (tww's `DEAD_STRING`): `static void StrippedQvInit(void) { OSReport("QvInit: error, ..."); }`.
   MWCC still emits it, and the linker strips it again (wrLoader links with three of them).
+- **Constants reveal an inlined helper's position.**
+  `.sdata2` follows source order, and an inlined `static` function still emits its constants where it is defined.
+  Seen here: `OpeningStateDraw`'s fade constants come before those of the function defined before it, so they belong to a helper defined earlier, not to code written in `OpeningStateDraw` (wrOpening).
 - **A whole-function `asm` turns off the peephole** for every function after it in the TU (SMS).
   Signature: functions at the end of a TU with no record-form instructions (`rlwinm rX; cmpwi rX, 0` instead of `rlwinm.`) and no `lbzu`/`stbu`.
 - `-common on` puts uninitialized globals at the end of `.bss` (see common_bss.md).
@@ -209,6 +212,8 @@ The original authors also copied code by hand, so don't assume every repeated bl
   A call in the argument of an expanded call moves down one pass.
 - **A pass-0 call stays a `bl`** when it is in a conditional part (right of `&&`/`||`, an arm of `?:`), when it is the full expression of a `return`/`if`/`switch` and the callee returns early, or when the callee isn't compiled yet (defined later in the file, for us).
   An `if` condition is not a conditional part.
+- **A sibling with its locals in the opposite order was inlined.**
+  Seen here: three panels pass `&a, &b` at falling stack addresses and exist as functions, while the same code inside `OpeningStateDraw` has them at rising addresses: a small `static` helper, confirmed by a 0-line diff (wrOpening's `DrawOpeningMultiplayer`).
 - **`#pragma dont_inline`** applies to the whole function and also stops that function from being inlined.
   It hides a real cause, so treat it as a placeholder, never as a fix.
 - **A lookup repeated before every operation** (`p = Get(x); p->a = 1; p = Get(x); p->b = 2;` in m2c) is an inlined wrapper: `SetA(x, 1); SetB(x, 2);`.
@@ -290,6 +295,9 @@ More seen here:
 - **`x = ++x % n`**: a store of `x + 1` followed by a modulo of the same value without reloading it (wrBreakable `NextFragment`).
   `x++; x = x % n;` reloads, `x = (x + 1) % n` stores once.
 - **`a + i` as a counter**: a value stored with `extsh` and incremented each iteration (`addi r4, r4, 1`) can be `base + i` that MWCC turned into its own induction variable, not a `base++` in the source.
+- **Values computed before the statements that store them**: a `mulli` for `% 60` and `% 1000` ahead of the first `stb` means `secs = ...; ms = ...;` come first, followed by the stores (DrawOpeningRecordTime: 64 wrong lines to 0).
+- **A clamp with `mr` between the compare and the branch** (`cmplwi r0, 8; mr r4, r0; blt; li r4, 0`) is two variables: `c = x; idx = c; if (c >= 8) idx = 0;` (OpeningStateInit).
+- **Reassociated sums**: `width + x + 6` gave the original's `addi r0, x, 6; add r0, width, r0`, while `x + 6 + width` gave `add; addi` (DrawOpeningStuntScore).
 - **The inline `sqrtf` costs a 4-byte stack slot per call** (its `volatile float y`): UpdateGhostAnimal has seven calls and its `stfs`/`lfs` pairs at 0x8 to 0x20(r1).
   `len = sqrtf(x * x + z * z); if (len != 0.0f) { x /= len; z /= len; }` is a normalize; `if (len != 0.0f)` gave the original's `fcmpu 0.0, len`.
 - **A clamp with the `fmr` before the compare is a ternary**: `scale = scale < 0.3f ? 0.3f : scale;` gave `fcmpo; fmr f5, f2; bge; fmr f5, f3` where `if (scale < 0.3f) scale = 0.3f;` did not (UpdateGhostAnimal).
