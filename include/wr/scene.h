@@ -4,8 +4,8 @@
 #include <dolphin.h>
 #include <wr/qvstruct.h>
 
-// The model data of a QvStruct. Written by hand from Ghidra's Scene and GeomStruct: only the fields that
-// decompiled code uses have their real type.
+// The model data of a QvStruct. Written by hand from Ghidra's Scene and GeomStruct, because the generator
+// doesn't handle unions.
 
 typedef struct DisplayList {
     u8 unk0[0x8];
@@ -20,17 +20,51 @@ typedef struct SubMesh {
     u32 vtxFormat; // 0x8
 } SubMesh;
 
+typedef struct AABB3 {
+    f32 minX;
+    f32 minY;
+    f32 minZ;
+    f32 maxX;
+    f32 maxY;
+    f32 maxZ;
+} AABB3;
+
+typedef union VtxPosArray {
+    Vec* f32;
+    S16Vec* s16;
+} VtxPosArray;
+
+// One vertex attribute array of a mesh
+typedef struct VtxArray {
+    u32 count;
+    void* data;
+} VtxArray;
+
 typedef struct GeomStruct {
     s32 type; // 0x0: bits 0-3: kind (0 = mesh, 4 = particle object); bits 4-7 must be 0
-    u8 unk4[0x46 - 0x4];
+    Vec position; // 0x4
+    void* setupDL; // 0x10
+    u32 setupDLSize; // 0x14: used & 0xFFFF
+    u32 unk18; // 0x18
+    u32 unk1C; // 0x1C
+    Vec scaleMaybe; // 0x20
+    AABB3 aabb; // 0x2C
+    u16 texAnimTimer; // 0x44
     u16 numSubMeshes; // 0x46
     u32 numVerts; // 0x48
-    void* verts; // 0x4C: Vec, or s16 triples if type bit 8 is set
-    u32 numNormals; // 0x50
-    Vec* nrm; // 0x54
-    u8 unk58[0xB0 - 0x58];
+    VtxPosArray verts; // 0x4C: .f32 if type bit 8 is clear, .s16 if it is set
+    VtxArray nrm; // 0x50
+    VtxArray nbt; // 0x58
+    u32 clr0Count; // 0x60
+    GXColor* clr0; // 0x64
+    u32 clr1Count; // 0x68
+    GXColor* clr1; // 0x6C
+    VtxArray tex[8]; // 0x70
     SubMesh subMeshes[1]; // 0xB0: numSubMeshes entries
 } GeomStruct;
+
+// Fails to compile (negative array size) when the offset is wrong
+typedef char GeomStructSubMeshesCheck[(u32)&((GeomStruct*)0)->subMeshes == 0xB0 ? 1 : -1];
 
 struct Scene {
     u16 numColors; // 0x0

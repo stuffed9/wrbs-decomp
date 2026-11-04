@@ -624,7 +624,7 @@ void SpawnJetSkiSparkleParticles(ParticleSystem* ps) {
 
     particles = ps->particles;
     scene = JetSkiSparkleQvPerWindow[PlayerWindowToRender].scenePtr;
-    normals = scene->objectPtrArray[0]->nrm;
+    normals = scene->objectPtrArray[0]->nrm.data;
     for (i = 0; i < scene->numObjects; i++) {
         numVerts[i] = scene->objectPtrArray[i]->numVerts;
     }
@@ -691,13 +691,13 @@ void AgeJetSkiSparkleParticles(ParticleSystem* ps) {
 
 // TODO: registers, and the frame
 void DrawJetSkiSparkleParticles(ParticleSystem* ps) {
-    s16* verts[8];
+    S16Vec* verts[8];
     Mtx m;
     Vec* verts0;
     Scene* scene;
     PSParticle* particles;
     Vec* v;
-    s16* sv;
+    S16Vec* sv;
     s32 i;
     f32 x;
     f32 y;
@@ -734,9 +734,9 @@ void DrawJetSkiSparkleParticles(ParticleSystem* ps) {
     scene = JetSkiSparkleQvPerWindow[PlayerWindowToRender].scenePtr;
     for (i = 0; i < scene->numObjects; i++) {
         if (i == 0) {
-            verts0 = scene->objectPtrArray[i]->verts;
+            verts0 = scene->objectPtrArray[i]->verts.f32;
         } else {
-            verts[i] = scene->objectPtrArray[i]->verts;
+            verts[i] = scene->objectPtrArray[i]->verts.s16;
         }
     }
 
@@ -757,10 +757,10 @@ void DrawJetSkiSparkleParticles(ParticleSystem* ps) {
     for (; i < ps->desc.maxParticles; i++) {
         if (particles[i].alive) {
             GXSetCurrentMtx(GXPosMtxIds[particles[i].unk1A]);
-            sv = &verts[particles[i].unk1A][particles[i].unk10 * 3];
-            sx = sv[0];
-            sy = sv[1];
-            sz = sv[2];
+            sv = &verts[particles[i].unk1A][particles[i].unk10];
+            sx = sv->x;
+            sy = sv->y;
+            sz = sv->z;
             GXBegin(GX_POINTS, GX_VTXFMT0, 1);
             GXPosition3s16(sx, sy + 0x40, sz);
             GXTexCoord2u8(0, 0);

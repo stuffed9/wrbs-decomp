@@ -187,7 +187,8 @@
   `pan`/`rearPan` also land in other callee-saved registers than the original (r29/r31), and no declaration order or type changed that.
   `UpdatePositionalSounds`: the loop that closes the gap in `ActiveSoundInstances` reuses `j` from the search loop as its counter (`for (j = j + 1; j < N; j++)`), which gives the original's signed unroll guard.
   Only `best` (r6 in the original, r0 here) and the `j` / pointer register swap in that loop differ.
-  `SoundInstance` field names (`maxDist`/`minDist`, `offsetX`) are guesses; `SoundListener` (0x154 bytes, one per human player) is probably a camera.
+  `SoundInstance` field names (`maxDist`/`minDist`, `offsetX`) are guesses.
+  The listeners are `Cameras`, the only caller passes it; `field13_0x70` and `field14_0x74` are used as a direction there.
 - **wrCredits.c** is linked (`Matching`).
   `CreditsUnusedCounter` is only incremented, never read.
   `lbl_80691100` (set to start the wave background's fade out) and `lbl_80691102` (0 when it is done) belong to waveBG.c; their exact meaning is not checked.

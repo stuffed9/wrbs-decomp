@@ -14,7 +14,13 @@ typedef struct Ptcl {
 
 typedef struct PtclObj {
     u32 type; // same as GeomStruct.type; kind 4
-    u8 unk4[0x44 - 0x4];
+    Vec position; // 0x4: 0 in the files
+    void* setupDL; // 0x10
+    u32 unk14; // 0x14
+    u32 unk18; // 0x18
+    u32 unk1C; // 0x1C
+    Vec scaleMaybe; // 0x20: (1,1,1) in the files
+    f32 unknown_0x2c[6]; // 0x2C: not an AABB, meaning unknown
     Ptcl* particles; // 0x44
     s32 numParticles;
 } PtclObj;

@@ -5,20 +5,37 @@
 // splash into the water. Each breakable type has a list of fragment start positions.
 
 typedef struct QvStruct QvStruct;
+typedef struct WorldOBB WorldOBB;
 
+// Wooden fences, boxes... and stunt mode rings
 typedef struct Breakable {
-    Vec position;
-    u8 unkC[0x30 - 0xC];
+    Vec position; // 0x0: current position, collision checks use this
+    f32 angle1; // 0xC: degrees
+    f32 angle2; // 0x10: degrees
+    f32 angle3; // 0x14: degrees
+    Vec velocity; // 0x18: or maybe acceleration
+    Vec targetPosition; // 0x24: the object slowly approaches this position
     Quaternion quat; // 0x30
-    f32 sphereRadius;
-    f32 unk44;
-    u8 unk48[0x4E - 0x48];
-    s16 type; // 0x4E: index into BreakableDefinitions
-    u8 unk50[0x64 - 0x50];
-    Mtx matrix; // 0x64
-    QvStruct* qv;
+    f32 sphereRadius; // 0x40
+    f32 float_0x44; // 0x44
+    f32 angleDeg_0x48; // 0x48: degrees
+    s16 kind; // 0x4C: 1 jump, 2-7, 9-11 misc objects, 8 ring, 12 breakable
+    s16 type; // 0x4E: index into BreakableDefinitions, ::StuntRingType for rings
+    u8 unk50[2]; // 0x50
+    s16 enum_0x52; // 0x52: if 1, the object floats and slowly approaches targetPosition
+    s16 field14_0x54; // 0x54
+    s16 counter_0x56; // 0x56
+    s16 sizeOf0x60; // 0x58
+    s16 field17_0x5a; // 0x5A
+    s16 turboRingCooldown; // 0x5C: non-stunt rings: frames until the ring can give turbo again
+    u8 unk5E[2]; // 0x5E
+    WorldOBB* arr_0x60; // 0x60
+    Mtx matrix; // 0x64: used for drawing
+    QvStruct* qv; // 0x94
     s16 objIdx; // 0x98
-    u8 unk9A[0xA0 - 0x9A];
+    u16 ringCollectedMask; // 0x9A: rings: bit N is set when human player N went through it
+    s16 ringIdx; // 0x9C: rings: order in the course
+    u8 pad_0x9e[2]; // 0x9E
 } Breakable;
 
 typedef struct BreakableDefinition {
@@ -28,7 +45,7 @@ typedef struct BreakableDefinition {
     f32 unkC;
     s16 unk10;
     s16 unk12;
-    s16 unk14;
+    s16 enum_0x14;
     s16 unk16;
     s16 numFragments; // 0x18
     s16 splashSize;   // 0x1A
@@ -162,7 +179,7 @@ void UpdateBreakableFragments(void) {
             Fragments[i].pos.z += 0.3f * Fragments[i].vel.z;
             Fragments[i].vel.y -= 6.0f;
             Fragments[i].age++;
-            if (Fragments[i].pos.y + (Fragments[i].breakable->position.y + Fragments[i].breakable->unk44) <
+            if (Fragments[i].pos.y + (Fragments[i].breakable->position.y + Fragments[i].breakable->float_0x44) <
                 FragmentSinkLevel) {
                 Fragments[i].active = FALSE;
                 if (Fragments[i].splashSize != 0) {

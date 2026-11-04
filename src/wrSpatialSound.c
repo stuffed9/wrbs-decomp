@@ -1,5 +1,6 @@
 #include <dolphin.h>
 #include <math.h>
+#include <wr/camera.h>
 #include <wr/racecontext.h>
 #include "placeholder.h"
 
@@ -41,27 +42,68 @@ typedef struct CourseSslEntry {
     SslFile* data;
 } CourseSslEntry;
 
-// TODO: the real struct is 0x154 bytes, probably a camera
-typedef struct SoundListener {
-    u8 unk0[0x20];
-    f32 x;         // 0x20
-    u8 unk24[4];
-    f32 z;         // 0x28
-    f32 offsetX;   // 0x2C
-    u8 unk30[4];
-    f32 offsetZ;   // 0x34
-    u8 unk38[0x70 - 0x38];
-    f32 dirX;      // 0x70
-    f32 dirZ;      // 0x74
-    u8 unk78[0x154 - 0x78];
-} SoundListener;
+typedef struct SfxGroup SfxGroup;
 
-// Only the field that this file reads
+// Per-racer sound state: 4 human slots and 1 for the nearest CPU racer
 typedef struct RacerSfxState {
-    u8 unk0[0x28];
-    f32 fade; // 0x28
-    u8 unk2C[0xA4 - 0x2C];
+    char speedLevel; // 0x0: 16 * JetSki+0xD04 (speed)
+    char prevSpeedLevel; // 0x1
+    char landingLevel; // 0x2
+    char landingCooldown; // 0x3: set to 10 frames
+    char prevLandingLevel; // 0x4
+    u8 impactCooldown; // 0x5: set to 7 frames
+    char impactKind; // 0x6
+    char prevImpactKind; // 0x7
+    u8 crashSfxState; // 0x8
+    u8 crashSfxTimer; // 0x9: set to 0x78
+    char rank; // 0xA
+    char prevRank; // 0xB
+    u8 rankJingleCooldown; // 0xC
+    char prevFlag_0xe; // 0xD
+    char flag_0xe; // 0xE: JetSki+0xDDE != 0
+    char flagRisingEdge_0xe; // 0xF
+    u8 unk_0x10; // 0x10: championship, player 0 only
+    u8 prevUnk_0x10; // 0x11
+    s16 engineCrossfade; // 0x12: 0..0x7F, +-9 per frame
+    f32 unk_0x14; // 0x14: 0..1, fades engineInput out above a threshold
+    f32 impactVolume; // 0x18: 0..127
+    f32 prevUnk_0xdac; // 0x1C: copy of JetSki+0xDAC
+    f32 prevUnk_0xdb4; // 0x20: copy of JetSki+0xDB4
+    f32 prevUnk_0xdb0; // 0x24: copy of JetSki+0xDB0
+    f32 ambientZoneLevel; // 0x28
+    s16 prevUnk_0x10a0; // 0x2C
+    s16 prevUnk_0xee6; // 0x2E
+    s32 unk_0x30; // 0x30: copy of JetSki+0xE74, 3 selects landingGroupAlt
+    s32 champTimer_0x34; // 0x34: reset to 0x1C2
+    s32 champTimer_0x38; // 0x38
+    s32 prevCharState_0xdcc; // 0x3C
+    f32 prevEngineInput; // 0x40
+    f32 engineInput; // 0x44: 0..1, 0 when throttle is not held
+    u32 countdownRevVoice; // 0x48: revving SFX during the start countdown, 0xFFFFFFFF = none
+    u8 unk4C[0x50 - 0x4C];
+    f32 prevUnk_0xcf0; // 0x50
+    f32 prevVec_0x84[3]; // 0x54: copy of JetSki+0x84..0x8C
+    f32 prevInput_0x90; // 0x60
+    f32 input_0x90; // 0x64
+    f32 prevInput_0x94; // 0x68
+    f32 input_0x94; // 0x6C
+    f32 rate_0x94; // 0x70
+    f32 target_0x94; // 0x74
+    f32 input_0x98; // 0x78
+    f32 target_0x98; // 0x7C
+    f32 unk_0x80; // 0x80
+    s32 timer_0x84; // 0x84
+    SfxGroup* engineGroup; // 0x88
+    SfxGroup* engineGroupAlt; // 0x8C: humans only
+    SfxGroup* loopGroup_0x90; // 0x90
+    SfxGroup* loopGroup_0x94; // 0x94
+    SfxGroup* loopGroup_0x98; // 0x98
+    SfxGroup* landingGroup; // 0x9C: one-shot
+    SfxGroup* landingGroupAlt; // 0xA0: one-shot, used when unk_0x30 == 3
 } RacerSfxState;
+
+// Fails to compile (negative array size) when the size is wrong
+typedef char RacerSfxStateSizeCheck[sizeof(RacerSfxState) == 0xA4 ? 1 : -1];
 
 #define SOUND_MAX_INSTANCES 25
 #define SOUND_MAX_PLAYERS 4
@@ -228,7 +270,7 @@ void SoundStackPushAtPosition(f32 maxDist, f32 minDist, f32* emitterX, f32* emit
     }
 }
 
-void UpdateSoundSpatialization(SoundInstance* inst, SoundListener* listener, f32* delta, f32 distSq, f32 fade) {
+void UpdateSoundSpatialization(SoundInstance* inst, Camera* listener, f32* delta, f32 distSq, f32 fade) {
     f32 dx;
     f32 dz;
     f32 dist;
@@ -241,8 +283,8 @@ void UpdateSoundSpatialization(SoundInstance* inst, SoundListener* listener, f32
     u8 rearPan;
     u8 pan;
 
-    dx = listener->offsetX - *inst->offsetX;
-    dz = listener->offsetZ - *inst->offsetZ;
+    dx = listener->camPosDelta.x - *inst->offsetX;
+    dz = listener->camPosDelta.z - *inst->offsetZ;
     dist = sqrtf(distSq);
     oldDist = sqrtf((delta[0] + dx) * (delta[0] + dx) + (delta[1] + dz) * (delta[1] + dz));
     shift = dist - oldDist;
@@ -262,8 +304,8 @@ void UpdateSoundSpatialization(SoundInstance* inst, SoundListener* listener, f32
         pan = 0x40;
         rearPan = 0;
     } else {
-        side = 1.0f / dist * (listener->dirZ * delta[0] - listener->dirX * delta[1]);
-        dot = 1.0f / dist * (listener->dirZ * delta[1] + listener->dirX * delta[0]);
+        side = 1.0f / dist * (listener->field14_0x74 * delta[0] - listener->field13_0x70 * delta[1]);
+        dot = 1.0f / dist * (listener->field14_0x74 * delta[1] + listener->field13_0x70 * delta[0]);
         if (dot < 0.0f) {
             rearPan = (s32)(0.5f + 127.0f * -dot);
         } else {
@@ -293,8 +335,8 @@ void UpdateSoundSpatialization(SoundInstance* inst, SoundListener* listener, f32
     }
 }
 
-void UpdatePositionalSounds(SoundListener* players) {
-    SoundListener* listener;
+void UpdatePositionalSounds(Camera* players) {
+    Camera* listener;
     s32 i;
     s32 n;
     SoundInstance* inst;
@@ -317,17 +359,17 @@ void UpdatePositionalSounds(SoundListener* players) {
         inst = ActiveSoundInstances[i];
         if (NumHumanPlayers == 1) {
             listener = players;
-            delta[0] = *inst->emitterX - players->x;
-            delta[1] = *inst->emitterZ - players->z;
-            fade = RacerSfxStates[0].fade;
+            delta[0] = *inst->emitterX - players->camPos.x;
+            delta[1] = *inst->emitterZ - players->camPos.z;
+            fade = RacerSfxStates[0].ambientZoneLevel;
             distSq = delta[0] * delta[0] + delta[1] * delta[1];
         } else {
             // nearest player
             bestDistSq = 1e30f;
             best = -1;
             for (j = 0; j < NumHumanPlayers; j++) {
-                delta[0] = *inst->emitterX - players[j].x;
-                delta[1] = *inst->emitterZ - players[j].z;
+                delta[0] = *inst->emitterX - players[j].camPos.x;
+                delta[1] = *inst->emitterZ - players[j].camPos.z;
                 distSq = delta[0] * delta[0] + delta[1] * delta[1];
                 if (distSq < bestDistSq) {
                     bestDistSq = distSq;
@@ -342,7 +384,7 @@ void UpdatePositionalSounds(SoundListener* players) {
             delta[0] = bestDx;
             delta[1] = bestDz;
             distSq = bestDistSq;
-            fade = RacerSfxStates[best].fade;
+            fade = RacerSfxStates[best].ambientZoneLevel;
             listener = &players[best];
         }
 
