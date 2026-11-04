@@ -51,8 +51,8 @@ typedef struct BreakableDefinition {
     s16 splashSize;   // 0x1A
     Vec* fragmentPos; // 0x1C
     char* name;       // 0x20
-    u32 unk24;        // these look like sound ids
-    u32 unk28;
+    u32 breakSfx;     // 0x24: low 16 bits: sfx id, bits 30 and 31: flags, 0xFFFFFFFF = none
+    u32 hitSfx;       // 0x28: same, when the object is hit but does not break
 } BreakableDefinition;
 
 typedef struct BreakableFragment {
