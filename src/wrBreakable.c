@@ -1,4 +1,5 @@
 #include <dolphin.h>
+#include <wr/particle.h>
 
 // Breakable objects (fences, windows, ice walls...) shatter into fragments that fly off, fall, and
 // splash into the water. Each breakable type has a list of fragment start positions.
@@ -51,7 +52,6 @@ typedef struct BreakableFragment {
 #define MAX_FRAGMENTS 30
 
 void BuildAxisAngleRotationMtx(Mtx m, f32 angle, f32 axisX, f32 axisY, f32 axisZ, f32 x, f32 y, f32 z);
-void PSCreate(void* system, Vec* pos, Vec* scale);
 void LoadWaterClipTexMtxs(Mtx m);
 void DrawQvMeshObject(QvStruct* qv, s32 idx);
 void DrawQvMeshObjectReflectionVariant(QvStruct* qv, s32 idx);
@@ -61,7 +61,6 @@ extern s16 PlayerWindowToRender;
 extern s16 IsDrawingReflection;
 extern Mtx CurViewMtx;
 extern Mtx lbl_8039E134;
-extern void* lbl_802DFD38[];
 extern QvStruct BreakableGeometryQvStruct;
 
 s16 MaxBreakableType = 80;

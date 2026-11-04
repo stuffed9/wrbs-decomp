@@ -24,7 +24,11 @@ typedef struct GeomStruct {
     s32 type; // 0x0: bits 0-3: kind (0 = mesh, 4 = particle object); bits 4-7 must be 0
     u8 unk4[0x46 - 0x4];
     u16 numSubMeshes; // 0x46
-    u8 unk48[0xB0 - 0x48];
+    u32 numVerts; // 0x48
+    void* verts; // 0x4C: Vec, or s16 triples if type bit 8 is set
+    u32 numNormals; // 0x50
+    Vec* nrm; // 0x54
+    u8 unk58[0xB0 - 0x58];
     SubMesh subMeshes[1]; // 0xB0: numSubMeshes entries
 } GeomStruct;
 

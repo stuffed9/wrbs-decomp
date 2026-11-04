@@ -1,0 +1,1082 @@
+#include <dolphin.h>
+#include <stdlib.h>
+#include <string.h>
+#include "placeholder.h"
+#include <wr/camera.h>
+#include <wr/jetski.h>
+#include <wr/particle.h>
+#include <wr/scene.h>
+
+// The particle types: the weather (rain, snow, tumbling particles), the sparkles on a jetski, the fireworks
+// and the splashes. Each one is a PSDescriptor, see lbl_802DFD38.
+
+#define M_PI 3.14159265358979323846
+
+extern s16 CourseId;
+extern s16 CurrentWaterLevel;
+extern s16 NumHumanPlayers;
+extern s16 PlayerWindowToRender;
+extern s32 NextGameState;
+extern s16 PlayerCamOverrideMaybe[];
+extern Camera Cameras[];
+extern JetSki JetSkis[];
+extern Mtx CurViewMtx;
+extern GXTexObj ProjectedOverlayTexObj;
+extern Mtx WorldToCourseMapTexMtx;
+extern Vec WeatherWind;
+extern QvStruct JetSkiSparkleQvPerWindow[];
+extern Mtx sJetSkiViewPosMtx[][20];
+extern u32 GXPosMtxIds[];
+extern u8 lbl_80691BC0[]; // set by wrWeather
+
+f32 cosf(f32 x);
+
+void UnknownEmptyParticleFunction(ParticleSystem* ps);
+void RespawnRainParticles(ParticleSystem* ps);
+void MoveRainParticles(ParticleSystem* ps);
+void DrawRainParticles(ParticleSystem* ps);
+void RespawnSnowParticles(ParticleSystem* ps);
+void MoveSnowParticles(ParticleSystem* ps);
+void DrawSnowParticles(ParticleSystem* ps);
+void RespawnTumblingParticles(ParticleSystem* ps);
+void MoveTumblingParticles(ParticleSystem* ps);
+void DrawTumblingParticles(ParticleSystem* ps);
+void SpawnJetSkiSparkleParticles(ParticleSystem* ps);
+void AgeJetSkiSparkleParticles(ParticleSystem* ps);
+void DrawJetSkiSparkleParticles(ParticleSystem* ps);
+void LaunchPSFireworkShells(ParticleSystem* ps);
+void UpdatePSFireworks(ParticleSystem* ps);
+void DrawPSFireworks(ParticleSystem* ps);
+void InitSplashParticles(ParticleSystem* ps);
+void CopyPrevSplashParticleBufs(ParticleSystem* ps);
+void UpdateSplashParticles(ParticleSystem* ps);
+void DrawSplashParticles(ParticleSystem* ps);
+
+// All 0: DrawTumblingParticles divides by the entry of the course, and doesn't use the result
+static u32 lbl_802DFB80[20] = { 0 };
+
+// TODO: nothing uses it, and its 4th word points to itself: a list head?
+static void* lbl_802DFBD0[14] = { 0, 0, 0, lbl_802DFBD0 };
+
+static PSDescriptor RainPSDescriptor = {
+    UnknownEmptyParticleFunction, RespawnRainParticles, MoveRainParticles, 1, 0x800, DrawRainParticles,
+};
+static Vec RainVelocity = { 0.0f, -96.0f, 0.0f };
+// The alpha of each pair is set by DrawRainParticles
+static GXColor RainColors[8] = {
+    { 0xFF, 0xFF, 0xFF, 0x28 }, { 0xFF, 0xFF, 0xFF, 0x30 }, { 0xA0, 0xA0, 0xA0, 0x18 }, { 0xA0, 0xA0, 0xA0, 0x20 },
+    { 0xC0, 0xC0, 0xC0, 0x38 }, { 0xC0, 0xC0, 0xC0, 0x40 }, { 0xE0, 0xE0, 0xE0, 0x20 }, { 0xE0, 0xE0, 0xE0, 0x28 },
+};
+
+static PSDescriptor SnowPSDescriptor = {
+    NULL, RespawnSnowParticles, MoveSnowParticles, 1, 0x800, DrawSnowParticles,
+};
+static Vec SnowVelocity = { 0.0f, -2.0f, 0.0f };
+
+static PSDescriptor TumblingPSDescriptor = {
+    NULL, RespawnTumblingParticles, MoveTumblingParticles, 1, 8, DrawTumblingParticles,
+};
+
+static PSDescriptor JetSkiSparklePSDescriptor = {
+    NULL, SpawnJetSkiSparkleParticles, AgeJetSkiSparkleParticles, 1, 0x80, DrawJetSkiSparkleParticles,
+};
+static s32 JetSkiSparkleMeshIds[8] = { 4, 3, 4, 4, 3, 4, 4, 4 };
+
+static PSDescriptor PSFireworksDescriptor ATTRIBUTE_ALIGN(32) = {
+    NULL, LaunchPSFireworkShells, UpdatePSFireworks, 1, 0x100, DrawPSFireworks,
+};
+static Vec PSFireworkGravity = { 0.0f, -0.5f, 0.0f };
+static GXColor PSFireworkColors[8] ATTRIBUTE_ALIGN(32) = {
+    { 0xFF, 0x00, 0x00, 0xFF }, { 0x00, 0xFF, 0x00, 0xFF }, { 0x00, 0x00, 0xFF, 0xFF }, { 0x00, 0xFF, 0xFF, 0xFF },
+    { 0x80, 0x00, 0xFF, 0xFF }, { 0xFF, 0xFF, 0x00, 0xFF }, { 0xFF, 0x80, 0x00, 0xFF }, { 0xFF, 0x00, 0xFF, 0xFF },
+};
+
+static PSDescriptor SplashPSDescriptor = {
+    InitSplashParticles, CopyPrevSplashParticleBufs, UpdateSplashParticles, 1, 4, DrawSplashParticles,
+};
+
+PSDescriptor* lbl_802DFD38[] = {
+    NULL,
+    &RainPSDescriptor,
+    &SnowPSDescriptor,
+    &TumblingPSDescriptor,
+    &JetSkiSparklePSDescriptor,
+    &SplashPSDescriptor,
+    &PSFireworksDescriptor,
+    NULL,
+};
+
+// Indexed in turn by DrawSnowParticles
+static u8 SnowTexCoords[4][2] = { { 0, 0 }, { 1, 0 }, { 2, 0 }, { 3, 0 } };
+
+s32 PSFireworkLaunchTimer;
+
+void UnknownEmptyParticleFunction(ParticleSystem* ps) {
+}
+
+// TODO: registers: the original adds perPlayer to a separate end bound each iteration, ours computes it in the loop
+void RespawnRainParticles(ParticleSystem* ps) {
+    Vec forward;
+    Vec up;
+    Vec side;
+    u32 player;
+    u32 i;
+    s32 perPlayer;
+    PSParticle* particles;
+    Vec* positions;
+    PSParticle* p;
+    u16 vtx;
+
+    perPlayer = ps->desc.maxParticles / NumHumanPlayers;
+    particles = ps->particles;
+    positions = ps->posBufs[PSPosBufferIdx];
+    for (player = 0; player < NumHumanPlayers; player++) {
+        forward.x = Cameras[player].camForward.x;
+        forward.y = Cameras[player].camForward.y;
+        forward.z = Cameras[player].camForward.z;
+        up.x = Cameras[player].camUp.x;
+        up.y = Cameras[player].camUp.y;
+        up.z = Cameras[player].camUp.z;
+        PSVECCrossProduct(&forward, &up, &side);
+        if (0.0f == side.x && 0.0f == side.z) {
+            side = up;
+        }
+        side.y = 0.0f;
+        PSVECNormalize(&side, &side);
+        forward.y = 0.0f;
+        PSVECNormalize(&forward, &forward);
+
+        for (i = perPlayer * player, p = &particles[i]; i < perPlayer + perPlayer * player; i++) {
+            vtx = p->vtxIdx;
+            if (p->alive) {
+                positions[vtx] = ps->posBufs[PSPosBufferIdx ^ 1][vtx];
+            } else {
+                positions[vtx].x = forward.x * (f32)(s32)(rand() & 0x7FF) + side.x * (f32)(s32)((rand() & 0x7FF) - 0x400);
+                positions[vtx].y = (s32)((rand() & 0x1FF) + 0x100);
+                positions[vtx].z = forward.z * (f32)(s32)(rand() & 0x7FF) + side.z * (f32)(s32)((rand() & 0x7FF) - 0x400);
+                positions[vtx].x += Cameras[player].camPos.x;
+                positions[vtx].y += Cameras[player].camPos.y;
+                positions[vtx].z += Cameras[player].camPos.z;
+                positions[vtx + 1] = positions[vtx];
+                positions[vtx + 1].y += 48.0f;
+                p->velocity.x = (s32)((rand() & 7) - 4);
+                p->velocity.y = 0.0f;
+                p->velocity.z = (s32)((rand() & 7) - 4);
+                p->alive = 1;
+            }
+            p++;
+        }
+    }
+}
+
+// TODO: the original saves f28-f31 and r25-r31, so it keeps more values live than this
+void MoveRainParticles(ParticleSystem* ps) {
+    u32 player;
+    u32 i;
+    s32 perPlayer;
+    PSParticle* particles;
+    Vec* positions;
+    PSParticle* p;
+    f32 moveX;
+    f32 moveZ;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+
+    perPlayer = ps->desc.maxParticles / NumHumanPlayers;
+    particles = ps->particles;
+    positions = ps->posBufs[PSPosBufferIdx];
+    for (player = 0; player < NumHumanPlayers; player++) {
+        moveZ = moveX = 0.0f;
+        if (NextGameState != 8 && NextGameState != 2 && PlayerCamOverrideMaybe[player] == -1) {
+            moveX = 2.0f * JetSkis[player].velocity.x;
+            moveZ = 2.0f * JetSkis[player].velocity.z;
+        }
+        for (i = perPlayer * player, p = &particles[i]; i < perPlayer + perPlayer * player; i++) {
+            positions[p->vtxIdx + 1] = positions[p->vtxIdx];
+            positions[p->vtxIdx].x += RainVelocity.x + WeatherWind.x + p->velocity.x - moveX;
+            dx = positions[p->vtxIdx].x - Cameras[player].camPos.x;
+            positions[p->vtxIdx].y += RainVelocity.y + WeatherWind.y + p->velocity.y;
+            dy = positions[p->vtxIdx].y - Cameras[player].camPos.y;
+            positions[p->vtxIdx].z += RainVelocity.z + WeatherWind.z + p->velocity.z - moveZ;
+            dz = positions[p->vtxIdx].z - Cameras[player].camPos.z;
+            if (positions[p->vtxIdx].y <= CurrentWaterLevel) {
+                p->alive = 0;
+            } else if (dx < -1024.0f || dx > 1024.0f || dz < -1024.0f || dz > 1024.0f) {
+                p->alive = 0;
+            } else if (dz * Cameras[player].camForward.z
+                           + (dx * Cameras[player].camForward.x + dy * Cameras[player].camForward.y)
+                       < 0.0f)
+            {
+                p->alive = 0;
+            }
+            p++;
+        }
+    }
+    DCStoreRangeNoSync(ps->posBufs[PSPosBufferIdx], 2 * sizeof(Vec) * ps->desc.maxParticles);
+}
+
+// TODO: registers of start, end and count, and the frame padding is a guess
+void DrawRainParticles(ParticleSystem* ps) {
+    u8 _[0x98];
+    Mtx view;
+    Vec eye;
+    Vec up = { 0.0f, 1.0f, 0.0f };
+    Vec target;
+    u32 start;
+    u32 end;
+    s32 count;
+    int i;
+    u8 color;
+    PAD_STACK(0x44);
+
+    RainColors[0].a = lbl_80691BC0[0];
+    RainColors[1].a = lbl_80691BC0[4];
+    RainColors[2].a = lbl_80691BC0[1];
+    RainColors[3].a = lbl_80691BC0[5];
+    RainColors[4].a = lbl_80691BC0[2];
+    RainColors[5].a = lbl_80691BC0[6];
+    RainColors[6].a = lbl_80691BC0[3];
+    RainColors[7].a = lbl_80691BC0[7];
+    DCStoreRange(RainColors, sizeof(RainColors));
+
+    GXSetNumTexGens(1);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
+    GXLoadTexObj(&ProjectedOverlayTexObj, GX_TEXMAP0);
+    GXSetNumChans(1);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetNumTevStages(1);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_RASC);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_TEXA, GX_CA_RASA, GX_CA_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetLineWidth(6, GX_TO_ONE);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_INDEX16);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXSetArray(GX_VA_POS, ps->posBufs[PSPosBufferIdx], sizeof(Vec));
+    GXSetVtxDesc(GX_VA_CLR0, GX_INDEX8);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXSetArray(GX_VA_CLR0, RainColors, sizeof(GXColor));
+    GXSetZMode(GX_TRUE, GX_LESS, GX_FALSE);
+    GXSetZCompLoc(GX_FALSE);
+    GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
+
+    start = PlayerWindowToRender * (ps->desc.maxParticles / NumHumanPlayers * 2);
+    count = ps->numToDraw / NumHumanPlayers * 2;
+    end = start + count;
+    if (NextGameState != 8 && NextGameState != 2 && NextGameState != 9) {
+        eye.x = Cameras[PlayerWindowToRender].camPos.x;
+        eye.y = 0.0f;
+        eye.z = Cameras[PlayerWindowToRender].camPos.z;
+        target.x = JetSkis[PlayerWindowToRender].position.x;
+        target.y = 0.0f;
+        target.z = JetSkis[PlayerWindowToRender].position.z;
+        C_MTXLookAt(view, &eye, &up, &target);
+        GXLoadPosMtxImm(view, GX_PNMTX0);
+    } else {
+        GXLoadPosMtxImm(CurViewMtx, GX_PNMTX0);
+    }
+    GXLoadTexMtxImm(WorldToCourseMapTexMtx, GX_TEXMTX0, GX_MTX2x4);
+
+    color = 0;
+    GXBegin(GX_LINES, GX_VTXFMT0, count);
+    for (i = start; i < end; i += 2) {
+        GXPosition1x16(i + 1);
+        GXColor1x8(color);
+        GXPosition1x16(i);
+        GXColor1x8(color + 1);
+        color = (color + 2) & 7;
+    }
+
+    GXSetZCompLoc(GX_TRUE);
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
+    GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_NOOP);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+    GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
+    GXTexModeSync();
+}
+
+// TODO: same loop bound as RespawnRainParticles, and the side and forward terms are not checked yet
+void RespawnSnowParticles(ParticleSystem* ps) {
+    Vec forward;
+    Vec up;
+    Vec side;
+    u32 player;
+    u32 i;
+    s32 perPlayer;
+    PSParticle* particles;
+    Vec* positions;
+    PSParticle* p;
+    f32 sideTerm;
+
+    perPlayer = ps->desc.maxParticles / NumHumanPlayers;
+    particles = ps->particles;
+    positions = ps->posBufs[PSPosBufferIdx];
+    for (player = 0; player < NumHumanPlayers; player++) {
+        forward.x = Cameras[player].camForward.x;
+        forward.y = Cameras[player].camForward.y;
+        forward.z = Cameras[player].camForward.z;
+        up.x = Cameras[player].camUp.x;
+        up.y = Cameras[player].camUp.y;
+        up.z = Cameras[player].camUp.z;
+        PSVECCrossProduct(&forward, &up, &side);
+        if (0.0f == side.x && 0.0f == side.z) {
+            side = up;
+        }
+        side.y = 0.0f;
+        PSVECNormalize(&side, &side);
+        forward.y = 0.0f;
+        PSVECNormalize(&forward, &forward);
+
+        for (i = perPlayer * player, p = &particles[i]; i < perPlayer + perPlayer * player; i++) {
+            if (p->alive) {
+                positions[p->vtxIdx] = ps->posBufs[PSPosBufferIdx ^ 1][p->vtxIdx];
+            } else {
+                if (i & 1) {
+                    sideTerm = (f32)(s32)((rand() & 0x1FF) - 0x100);
+                    positions[p->vtxIdx].x = forward.x * (f32)(s32)(rand() & 0xFF) + side.x * sideTerm;
+                    if (NextGameState == 9) {
+                        positions[p->vtxIdx].y = (s32)((rand() & 0x1FF) - 0x100);
+                    } else {
+                        positions[p->vtxIdx].y = (s32)((rand() & 0xFF) - 0x80);
+                    }
+                    sideTerm = (f32)(s32)((rand() & 0x1FF) - 0x100);
+                    positions[p->vtxIdx].z = forward.z * (f32)(s32)(rand() & 0xFF) + side.z * sideTerm;
+                } else {
+                    sideTerm = (f32)(s32)((rand() & 0x3FF) - 0x200);
+                    positions[p->vtxIdx].x = forward.x * (f32)(s32)((rand() & 0x1FF) + 0x80) + side.x * sideTerm;
+                    if (NextGameState == 9) {
+                        positions[p->vtxIdx].y = (s32)((rand() & 0x1FF) - 0x100);
+                    } else {
+                        positions[p->vtxIdx].y = (s32)((rand() & 0xFF) - 0x80);
+                    }
+                    sideTerm = (f32)(s32)((rand() & 0x3FF) - 0x200);
+                    positions[p->vtxIdx].z = forward.z * (f32)(s32)((rand() & 0x1FF) + 0x80) + side.z * sideTerm;
+                }
+                positions[p->vtxIdx].x += Cameras[player].camPos.x;
+                positions[p->vtxIdx].y += Cameras[player].camPos.y;
+                positions[p->vtxIdx].z += Cameras[player].camPos.z;
+                p->velocity.x = (s32)((rand() & 3) - 2);
+                p->velocity.y = 0.0f;
+                p->velocity.z = (s32)((rand() & 3) - 2);
+                p->alive = 1;
+            }
+            p++;
+        }
+    }
+}
+
+// TODO: the original saves f31 and r27-r31, so it keeps more values live than this
+void MoveSnowParticles(ParticleSystem* ps) {
+    s32 player;
+    s32 i;
+    s32 perPlayer;
+    Vec* positions;
+    PSParticle* p;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+
+    perPlayer = ps->desc.maxParticles / NumHumanPlayers;
+    positions = ps->posBufs[PSPosBufferIdx];
+    for (player = 0; player < NumHumanPlayers; player++) {
+        for (i = perPlayer * player, p = &ps->particles[i]; i < perPlayer + perPlayer * player; i++) {
+            positions[p->vtxIdx].x += SnowVelocity.x + WeatherWind.x + p->velocity.x;
+            dx = positions[p->vtxIdx].x - Cameras[player].camPos.x;
+            positions[p->vtxIdx].y += SnowVelocity.y + WeatherWind.y + p->velocity.y;
+            dy = positions[p->vtxIdx].y - Cameras[player].camPos.y;
+            positions[p->vtxIdx].z += SnowVelocity.z + WeatherWind.z + p->velocity.z;
+            dz = positions[p->vtxIdx].z - Cameras[player].camPos.z;
+            if (positions[p->vtxIdx].y < CurrentWaterLevel) {
+                p->alive = 0;
+            } else if (dx > 512.0f || dx < -512.0f || dz > 512.0f || dz < -512.0f) {
+                p->alive = 0;
+            } else if (Cameras[player].camForward.z * dz
+                           + (Cameras[player].camForward.x * dx + Cameras[player].camForward.y * dy)
+                       < 0.0f)
+            {
+                p->alive = 0;
+            }
+            p++;
+        }
+    }
+    DCStoreRangeNoSync(positions, 2 * sizeof(Vec) * ps->desc.maxParticles);
+}
+
+// TODO: only the registers around the mullw of start differ
+void DrawSnowParticles(ParticleSystem* ps) {
+    PSParticle* particles;
+    u32 start;
+    u32 end;
+    s32 count;
+    int i;
+    u8 corner;
+    PAD_STACK(0x98);
+
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
+    GXSetZMode(GX_TRUE, GX_LESS, GX_FALSE);
+    GXSetNumChans(0);
+    GXSetNumTexGens(2);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+    GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
+    GXEnableTexOffsets(GX_TEXCOORD0, GX_FALSE, GX_TRUE);
+    GXSetNumTevStages(2);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_TEXA);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_TEXA, GX_CA_APREV, GX_CA_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_INDEX16);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXSetArray(GX_VA_POS, ps->posBufs[PSPosBufferIdx], sizeof(Vec));
+    GXSetVtxDesc(GX_VA_TEX0, GX_INDEX8);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U8, 2);
+    GXSetArray(GX_VA_TEX0, SnowTexCoords, sizeof(SnowTexCoords[0]));
+    GXLoadPosMtxImm(CurViewMtx, GX_PNMTX0);
+    GXLoadTexMtxImm(WorldToCourseMapTexMtx, GX_TEXMTX0, GX_MTX2x4);
+    PSLoadTexObj(GX_TEXMAP0, 0);
+    GXLoadTexObj(&ProjectedOverlayTexObj, GX_TEXMAP1);
+    GXSetZCompLoc(GX_FALSE);
+    GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 255);
+
+    particles = ps->particles;
+    count = ps->numToDraw / NumHumanPlayers;
+    start = PlayerWindowToRender * (ps->desc.maxParticles / NumHumanPlayers);
+    end = start + count;
+    if (NumHumanPlayers == 1) {
+        GXSetPointSize(60, GX_TO_ONE - 2);
+    } else {
+        GXSetPointSize(30, GX_TO_ONE - 2);
+    }
+
+    corner = 0;
+    GXBegin(GX_POINTS, GX_VTXFMT0, count);
+    for (i = start; i < end; i++) {
+        GXPosition1x16(particles[i].vtxIdx);
+        GXTexCoord1x8(corner);
+        corner = (corner + 1) & 3;
+    }
+
+    GXSetZCompLoc(GX_TRUE);
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 255);
+    GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_NOOP);
+    GXEnableTexOffsets(GX_TEXCOORD0, GX_FALSE, GX_FALSE);
+    GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
+}
+
+// TODO: registers of the loop, the PlayerWindowToRender load comes first in the original
+void RespawnTumblingParticles(ParticleSystem* ps) {
+    s32 i;
+    PSParticle* p;
+    Vec* positions;
+    f32 x;
+    f32 y;
+    f32 z;
+    PAD_STACK(0x10);
+
+    memcpy(ps->posBufs[PSPosBufferIdx], ps->posBufs[PSPosBufferIdx ^ 1], 2 * sizeof(Vec) * ps->desc.maxParticles);
+    p = ps->particles;
+    x = 100.0f * JetSkis[PlayerWindowToRender].forwardDir.x;
+    y = 100.0f * JetSkis[PlayerWindowToRender].forwardDir.y;
+    z = 100.0f * JetSkis[PlayerWindowToRender].forwardDir.z;
+    positions = ps->posBufs[PSPosBufferIdx];
+    for (i = 0; i < ps->desc.maxParticles; i++) {
+        if (!p->alive) {
+            p->alive = 1;
+            p->unk19 = 0;
+            positions[p->vtxIdx].x = x + JetSkis[PlayerWindowToRender].position.x;
+            positions[p->vtxIdx].y = 50.0f + (y + JetSkis[PlayerWindowToRender].position.y);
+            positions[p->vtxIdx].z = z + JetSkis[PlayerWindowToRender].position.z;
+            p->velocity.x = rand() % 360;
+            p->velocity.y = rand() % 360;
+            p->velocity.z = rand() % 360;
+            p->unk1C = 0x20;
+        }
+        p++;
+    }
+}
+
+// TODO: only the registers of the PlayerWindowToRender and PSPosBufferIdx loads differ
+void MoveTumblingParticles(ParticleSystem* ps) {
+    u8 _[8];
+    Vec wind = { 0.0f, 0.0f, 0.0f };
+    s32 i;
+    PSParticle* p;
+    Vec* positions;
+    JetSki* jetSki;
+    f32 x;
+    f32 z;
+    PAD_STACK(0x10);
+
+    if (0.0f != WeatherWind.z + (WeatherWind.x + WeatherWind.y)) {
+        wind.x = 0.25f * WeatherWind.x;
+        wind.y = 0.25f * WeatherWind.y;
+        wind.z = 0.25f * WeatherWind.z;
+    }
+    jetSki = &JetSkis[PlayerWindowToRender];
+    p = ps->particles;
+    x = jetSki->position.x;
+    z = jetSki->position.z;
+    positions = ps->posBufs[PSPosBufferIdx];
+    for (i = 0; i < ps->desc.maxParticles; i++) {
+        p->velocity.x += 3.4f;
+        p->velocity.y += 2.8f;
+        p->velocity.z += 2.1f;
+        positions[p->vtxIdx].x += wind.x;
+        positions[p->vtxIdx].y += wind.y;
+        positions[p->vtxIdx].z += wind.z;
+        if (positions[p->vtxIdx].x > 512.0f + x || positions[p->vtxIdx].x < -512.0f + x
+            || positions[p->vtxIdx].z > 512.0f + z || positions[p->vtxIdx].z < -512.0f + z)
+        {
+            p->alive = 0;
+        }
+        p++;
+    }
+    DCStoreRange(ps->posBufs[PSPosBufferIdx], 2 * sizeof(Vec) * ps->desc.maxParticles);
+}
+
+// TODO: the dead i % n, and the n and fifo registers that follow from it
+void DrawTumblingParticles(ParticleSystem* ps) {
+    Mtx rotX;
+    Mtx rotY;
+    Mtx rotZ;
+    Mtx m;
+    u8 _[0x18];
+    Vec corners[4] = {
+        { -5.0f, 5.0f, -5.0f }, { -5.0f, 5.0f, -5.0f }, { 5.0f, 5.0f, 0.0f }, { 0.0f, 0.0f, 0.0f },
+    };
+    Vec out[4];
+    s32 i;
+    s32 n;
+    PSParticle* p;
+    Vec* positions;
+    PAD_STACK(0x14);
+
+    GXSetCullMode(GX_CULL_NONE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
+    GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0);
+    GXSetZCompLoc(GX_FALSE);
+    GXSetNumChans(0);
+    GXSetNumTexGens(1);
+    GXSetNumTevStages(1);
+    GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
+    GXLoadPosMtxImm(CurViewMtx, GX_PNMTX0);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U8, 0);
+
+    n = ps->desc.maxParticles / lbl_802DFB80[CourseId];
+    positions = ps->posBufs[PSPosBufferIdx];
+    p = ps->particles;
+    for (i = 0; i < ps->desc.maxParticles; i++) {
+        // TODO: the original computes i % n here with a dead subf., and this empty if compiles to nothing
+        if (i % n) {
+        }
+        MTXRotRad(rotX, 'x', (f32)(M_PI / 180.0) * p->velocity.x);
+        MTXRotRad(rotY, 'y', (f32)(M_PI / 180.0) * p->velocity.y);
+        MTXRotRad(rotZ, 'z', (f32)(M_PI / 180.0) * p->velocity.z);
+        PSMTXConcat(rotY, rotX, m);
+        PSMTXConcat(rotZ, m, m);
+        m[0][3] = positions[p->vtxIdx].x;
+        m[1][3] = positions[p->vtxIdx].y;
+        m[2][3] = positions[p->vtxIdx].z;
+        PSMTXMultVecArray(m, corners, out, 4);
+        PSLoadTexObj(GX_TEXMAP0, 1);
+        GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+        GXPosition3f32(out[0].x, out[0].y, out[0].z);
+        GXTexCoord2u8(0, 0);
+        GXPosition3f32(out[1].x, out[1].y, out[1].z);
+        GXTexCoord2u8(0, 1);
+        GXPosition3f32(out[2].x, out[2].y, out[2].z);
+        GXTexCoord2u8(1, 1);
+        GXPosition3f32(out[3].x, out[3].y, out[3].z);
+        GXTexCoord2u8(1, 0);
+        p++;
+    }
+
+    GXSetZCompLoc(GX_TRUE);
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
+    GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_NOOP);
+    GXSetCullMode(GX_CULL_BACK);
+}
+
+// TODO: the original keeps &p->alive in a register and saves one more register
+void SpawnJetSkiSparkleParticles(ParticleSystem* ps) {
+    s32 numVerts[8];
+    PSParticle* particles;
+    PSParticle* p;
+    Scene* scene;
+    Vec* normals;
+    s32 i;
+    s32 v;
+    s32 slot;
+    s32 mesh;
+    PAD_STACK(4);
+
+    particles = ps->particles;
+    scene = JetSkiSparkleQvPerWindow[PlayerWindowToRender].scenePtr;
+    normals = scene->objectPtrArray[0]->nrm;
+    for (i = 0; i < scene->numObjects; i++) {
+        numVerts[i] = scene->objectPtrArray[i]->numVerts;
+    }
+
+    // The first half sits on the vertices of the first mesh that point up
+    i = 0;
+    v = 0;
+    while (i < ps->desc.maxParticles / 2) {
+        p = &particles[i];
+        if (p->alive) {
+            i++;
+            continue;
+        }
+        for (; v < numVerts[0]; v++) {
+            if (normals[v].y > cosf(75.0f * (f32)(M_PI / 180.0))) {
+                break;
+            }
+        }
+        if (v >= numVerts[0]) {
+            break;
+        }
+        if ((rand() & 3) == 0) {
+            p->alive = 1;
+            p->unk19 = 1;
+            p->unk10 = v;
+            i++;
+        }
+        v++;
+    }
+
+    // The second half sits on any vertex of the other meshes
+    slot = 0;
+    i = ps->desc.maxParticles / 2;
+    while (i < ps->desc.maxParticles) {
+        p = &particles[i];
+        if (p->alive) {
+            i++;
+        } else if ((rand() & 3) == 0) {
+            mesh = JetSkiSparkleMeshIds[slot];
+            p->alive = 1;
+            p->unk19 = 1;
+            p->unk1A = mesh;
+            p->unk10 = rand() % numVerts[mesh];
+            slot = (slot + 1) % 7;
+            i++;
+        }
+    }
+}
+
+void AgeJetSkiSparkleParticles(ParticleSystem* ps) {
+    PSParticle* p;
+    s32 i;
+
+    p = ps->particles;
+    for (i = 0; i < ps->desc.maxParticles; i++) {
+        if (p->alive) {
+            if (--p->unk19 < 0) {
+                p->alive = 0;
+            }
+        }
+        p++;
+    }
+}
+
+// TODO: registers, and the frame
+void DrawJetSkiSparkleParticles(ParticleSystem* ps) {
+    s16* verts[8];
+    Mtx m;
+    Vec* verts0;
+    Scene* scene;
+    PSParticle* particles;
+    Vec* v;
+    s16* sv;
+    s32 i;
+    f32 x;
+    f32 y;
+    f32 z;
+    s16 sx;
+    s16 sy;
+    s16 sz;
+
+    GXLoadPosMtxImm(CurViewMtx, GX_PNMTX0);
+    PSMTXConcat(CurViewMtx, sJetSkiViewPosMtx[PlayerWindowToRender][10], m);
+    GXLoadPosMtxImm(m, GX_PNMTX1);
+    PSMTXConcat(CurViewMtx, sJetSkiViewPosMtx[PlayerWindowToRender][17], m);
+    GXLoadPosMtxImm(m, GX_PNMTX2);
+    PSMTXConcat(CurViewMtx, sJetSkiViewPosMtx[PlayerWindowToRender][18], m);
+    GXLoadPosMtxImm(m, GX_PNMTX3);
+    PSMTXConcat(CurViewMtx, sJetSkiViewPosMtx[PlayerWindowToRender][19], m);
+    GXLoadPosMtxImm(m, GX_PNMTX4);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
+    GXSetZCompLoc(GX_FALSE);
+    GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0);
+    PSLoadTexObj(GX_TEXMAP0, 3);
+    GXSetNumChans(0);
+    GXSetNumTexGens(1);
+    GXEnableTexOffsets(GX_TEXCOORD0, GX_FALSE, GX_TRUE);
+    GXSetPointSize(48, GX_TO_ONE);
+    GXSetNumTevStages(1);
+    GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U8, 0);
+
+    scene = JetSkiSparkleQvPerWindow[PlayerWindowToRender].scenePtr;
+    for (i = 0; i < scene->numObjects; i++) {
+        if (i == 0) {
+            verts0 = scene->objectPtrArray[i]->verts;
+        } else {
+            verts[i] = scene->objectPtrArray[i]->verts;
+        }
+    }
+
+    particles = ps->particles;
+    for (i = 0; i < ps->desc.maxParticles / 2; i++) {
+        if (particles[i].alive) {
+            v = &verts0[particles[i].unk10];
+            x = v->x;
+            y = v->y;
+            z = v->z;
+            GXBegin(GX_POINTS, GX_VTXFMT0, 1);
+            GXPosition3f32(x, y, z);
+            GXTexCoord2u8(0, 0);
+        }
+    }
+
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 6);
+    for (; i < ps->desc.maxParticles; i++) {
+        if (particles[i].alive) {
+            GXSetCurrentMtx(GXPosMtxIds[particles[i].unk1A]);
+            sv = &verts[particles[i].unk1A][particles[i].unk10 * 3];
+            sx = sv[0];
+            sy = sv[1];
+            sz = sv[2];
+            GXBegin(GX_POINTS, GX_VTXFMT0, 1);
+            GXPosition3s16(sx, sy + 0x40, sz);
+            GXTexCoord2u8(0, 0);
+        }
+    }
+
+    GXSetCurrentMtx(GX_PNMTX0);
+    GXEnableTexOffsets(GX_TEXCOORD0, GX_FALSE, GX_FALSE);
+    GXSetPointSize(6, GX_TO_ONE);
+    GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_NOOP);
+    GXSetZCompLoc(GX_TRUE);
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
+}
+
+// TODO: registers, and the side.x + side.z check is not checked against the asm yet
+void LaunchPSFireworkShells(ParticleSystem* ps) {
+    Vec forward;
+    Vec up;
+    Vec side;
+    PSParticle* particles;
+    Vec* positions;
+    s32 i;
+    s32 launched;
+    s32 count;
+    f32 a;
+    f32 b;
+    PAD_STACK(4);
+
+    memcpy(ps->posBufs[PSPosBufferIdx], ps->posBufs[PSPosBufferIdx ^ 1], 2 * sizeof(Vec) * ps->desc.maxParticles);
+    if (PSFireworkLaunchTimer > 0) {
+        PSFireworkLaunchTimer--;
+        return;
+    }
+    forward.x = Cameras[0].camForward.x;
+    forward.y = Cameras[0].camForward.y;
+    forward.z = Cameras[0].camForward.z;
+    up.x = Cameras[0].camUp.x;
+    up.y = Cameras[0].camUp.y;
+    up.z = Cameras[0].camUp.z;
+    PSVECCrossProduct(&forward, &up, &side);
+    if (0.0f == side.x + side.z) {
+        side = up;
+    }
+    side.y = 0.0f;
+    PSVECNormalize(&side, &side);
+    forward.y = 0.0f;
+    PSVECNormalize(&forward, &forward);
+
+    particles = ps->particles;
+    positions = ps->posBufs[PSPosBufferIdx];
+    count = rand() & 3;
+    launched = 0;
+    for (i = 0; i < ps->desc.maxParticles; i++) {
+        if (!particles[i].alive) {
+            particles[i].alive = 1;
+            particles[i].unk19 = 1;
+            particles[i].unk1A = rand() & 7;
+            a = (f32)(s32)(rand() & 0x3FF) - 512.0f;
+            b = 1024.0f + (f32)(s32)(rand() & 0x3FF);
+            positions[particles[i].vtxIdx].x = forward.x * b + side.x * a;
+            positions[particles[i].vtxIdx].y = 0.0f;
+            a = (f32)(s32)(rand() & 0x3FF) - 512.0f;
+            b = 1024.0f + (f32)(s32)(rand() & 0x3FF);
+            positions[particles[i].vtxIdx].z = forward.z * b + side.z * a;
+            particles[i].velocity.x = 0.0f;
+            particles[i].velocity.y = (s32)((rand() & 0xF) + 12);
+            particles[i].velocity.z = 0.0f;
+            particles[i].unk10 = (rand() & 0xF) + 16;
+            launched++;
+            if (launched >= count) {
+                break;
+            }
+        }
+    }
+    PSFireworkLaunchTimer = 60;
+}
+
+void UpdatePSFireworks(ParticleSystem* ps) {
+    PSParticle* particles;
+    s32 i;
+    s32 j;
+    Vec* positions;
+    s32 n;
+
+    particles = ps->particles;
+    positions = ps->posBufs[PSPosBufferIdx];
+    for (i = 0; i < ps->desc.maxParticles; i++) {
+        if (particles[i].alive) {
+            positions[particles[i].vtxIdx].x += particles[i].velocity.x;
+            positions[particles[i].vtxIdx].y += particles[i].velocity.y;
+            positions[particles[i].vtxIdx].z += particles[i].velocity.z;
+            particles[i].velocity.x += PSFireworkGravity.x;
+            particles[i].velocity.y += PSFireworkGravity.y;
+            particles[i].velocity.z += PSFireworkGravity.z;
+            particles[i].unk10--;
+            if (particles[i].unk10 <= 0) {
+                particles[i].alive = 0;
+                if (particles[i].unk19 == 1) {
+                    n = 0;
+                    j = i + 1;
+                    for (; j < ps->desc.maxParticles; j++) {
+                        if (!particles[j].alive) {
+                            particles[j].alive = 1;
+                            particles[j].unk19 = 0;
+                            particles[j].unk1A = particles[i].unk1A;
+                            positions[particles[j].vtxIdx].x = positions[particles[i].vtxIdx].x;
+                            positions[particles[j].vtxIdx].y = positions[particles[i].vtxIdx].y;
+                            positions[particles[j].vtxIdx].z = positions[particles[i].vtxIdx].z;
+                            particles[j].velocity.x = (s32)((rand() & 0xF) - 8);
+                            particles[j].velocity.y = (s32)(rand() & 0xF);
+                            particles[j].velocity.z = (s32)((rand() & 0xF) - 8);
+                            particles[j].unk10 = (rand() & 0xF) + 8;
+                            n++;
+                            if (n >= 32) {
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    DCStoreRange(ps->posBufs[PSPosBufferIdx], 2 * sizeof(Vec) * ps->desc.maxParticles);
+}
+
+void DrawPSFireworks(ParticleSystem* ps) {
+    Mtx trans;
+    Mtx m;
+    PSParticle* p;
+    s32 i;
+    PAD_STACK(4);
+
+    ps->numToDraw = ps->desc.maxParticles;
+    MTXTrans(trans, JetSkis[0].position.x, 0.0f, JetSkis[0].position.z);
+    PSMTXConcat(CurViewMtx, trans, m);
+    GXLoadPosMtxImm(m, GX_PNMTX0);
+    GXSetZMode(GX_TRUE, GX_LESS, GX_FALSE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
+    PSLoadTexObj(GX_TEXMAP0, 5);
+    GXSetPointSize(24, GX_TO_ONE);
+    GXSetNumChans(1);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetNumTexGens(1);
+    GXEnableTexOffsets(GX_TEXCOORD0, GX_FALSE, GX_TRUE);
+    GXSetNumTevStages(1);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_INDEX16);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXSetArray(GX_VA_POS, ps->posBufs[PSPosBufferIdx], sizeof(Vec));
+    GXSetVtxDesc(GX_VA_CLR0, GX_INDEX8);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXSetArray(GX_VA_CLR0, PSFireworkColors, sizeof(GXColor));
+    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U8, 0);
+
+    p = ps->particles;
+    for (i = 0; i < ps->numToDraw; i++) {
+        if (p->alive) {
+            GXBegin(GX_POINTS, GX_VTXFMT0, 1);
+            GXPosition1x16(p->vtxIdx);
+            GXColor1x8(p->unk1A);
+            GXTexCoord2u8(0, 0);
+        }
+        p++;
+    }
+
+    GXEnableTexOffsets(GX_TEXCOORD0, GX_FALSE, GX_FALSE);
+    GXSetPointSize(6, GX_TO_ONE);
+    GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
+}
+
+void InitSplashParticles(ParticleSystem* ps) {
+    Vec pos;
+    Vec* positions;
+    PSParticle* particles;
+    GXColor* colors;
+    s32 i;
+    f32 spread;
+
+    ps->numToDraw = ps->desc.maxParticles * ps->params.x;
+    ps->drawFraction = ps->params.x;
+    if (ps->numToDraw < 1) {
+        ps->numToDraw = 1;
+        ps->drawFraction = 1.0f / ps->desc.maxParticles;
+    }
+    positions = ps->posBufs[PSPosBufferIdx];
+    pos = ps->pos;
+    particles = ps->particles;
+    colors = ps->colorBufs[PSPosBufferIdx];
+    for (i = 0; i < ps->numToDraw; i++) {
+        positions[i].x = pos.x;
+        positions[i].y = pos.y;
+        positions[i].z = pos.z;
+        if (i > 0) {
+            spread = ps->params.z;
+            positions[i].x += 1.4f * ((f32)(s32)(rand() % (s32)spread) - spread / 2.0f);
+            spread = ps->params.z;
+            positions[i].z += 1.4f * ((f32)(s32)(rand() % (s32)spread) - spread / 2.0f);
+        }
+        particles[i].velocity.x = 0.0f;
+        particles[i].velocity.y = 0.0f;
+        particles[i].velocity.z = 0.0f;
+        particles[i].unk19 = (rand() & 7) + 16;
+        particles[i].size = 10.0f;
+        particles[i].unk10 = (s32)ps->params.z + rand() % (s32)ps->params.y;
+        colors[i].a = 255;
+        particles[i].alive = 1;
+    }
+}
+
+void CopyPrevSplashParticleBufs(ParticleSystem* ps) {
+    memcpy(ps->posBufs[PSPosBufferIdx], ps->posBufs[PSPosBufferIdx ^ 1], 2 * sizeof(Vec) * ps->numToDraw);
+    memcpy(ps->colorBufs[PSPosBufferIdx], ps->colorBufs[PSPosBufferIdx ^ 1], ps->numToDraw * sizeof(GXColor));
+}
+
+// TODO: only the registers of colors and positions differ, no declaration order fixes them
+void UpdateSplashParticles(ParticleSystem* ps) {
+    PSParticle* particles;
+    GXColor* colors;
+    Vec* positions;
+    s32 i;
+    PAD_STACK(8);
+
+    particles = ps->particles;
+    colors = ps->colorBufs[PSPosBufferIdx];
+    positions = ps->posBufs[PSPosBufferIdx];
+    for (i = 0; i < ps->numToDraw; i++) {
+        if (particles[i].alive) {
+            particles[i].size += 0.1f * ((f32)particles[i].unk10 - particles[i].size);
+            if (colors[i].a - 4 > 0) {
+                colors[i].a -= 4;
+            } else {
+                particles[i].alive = 0;
+                ps->numDead++;
+            }
+            positions[i].y += particles[i].velocity.y;
+            particles[i].velocity.y -= 0.5f;
+        }
+    }
+    DCStoreRange(positions, 2 * sizeof(Vec) * ps->numToDraw);
+    DCStoreRange(colors, ps->numToDraw * sizeof(GXColor));
+    if (ps->numDead == ps->numToDraw) {
+        ps->numDead = ps->desc.maxParticles;
+    }
+    PSFreeIfFinished(ps);
+}
+
+// TODO: registers: the original keeps ps below its loop pointers, and the frame padding is a guess
+void DrawSplashParticles(ParticleSystem* ps) {
+    u8 _[8];
+    Mtx scale;
+    Mtx billboard;
+    Mtx m;
+    Vec corners[4] = {
+        { -1.0f, 1.0f, 0.0f }, { -1.0f, -1.0f, 0.0f }, { 1.0f, -1.0f, 0.0f }, { 1.0f, 1.0f, 0.0f },
+    };
+    Vec out[4];
+    PSParticle* particles;
+    Vec* positions;
+    GXColor* colors;
+    s32 i;
+    s32 waterY;
+    f32 t;
+    u8 a;
+
+    particles = ps->particles;
+    positions = ps->posBufs[PSPosBufferIdx];
+    colors = ps->colorBufs[PSPosBufferIdx];
+    GXSetZMode(GX_TRUE, GX_LESS, GX_FALSE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
+    GXSetNumChans(1);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetNumTexGens(1);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+    GXSetNumTevStages(1);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
+    PSLoadTexObj(GX_TEXMAP0, 4);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U8, 7);
+    PSMTXTranspose(CurViewMtx, billboard);
+    GXLoadPosMtxImm(CurViewMtx, GX_PNMTX0);
+
+    for (i = 0; i < ps->numToDraw; i++) {
+        if (particles[i].alive) {
+            MTXScale(scale, particles[i].size, particles[i].size, 1.0f);
+            PSMTXConcat(billboard, scale, m);
+            m[0][3] = positions[i].x;
+            m[1][3] = positions[i].y;
+            m[2][3] = positions[i].z;
+            PSMTXMultVecArray(m, corners, out, 4);
+            GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+            waterY = CurrentWaterLevel - 20;
+            a = colors[i].a;
+            GXPosition3f32(out[0].x, out[0].y, out[0].z);
+            GXColor4u8(255, 255, 255, a);
+            GXTexCoord2u8(0, 0);
+            t = 128.0f - 128.0f * ((f32)waterY - out[1].y) / (2.0f * particles[i].size);
+            GXPosition3f32(out[1].x, waterY, out[1].z);
+            GXColor4u8(255, 255, 255, a);
+            GXTexCoord2u8(0, t);
+            GXPosition3f32(out[2].x, waterY, out[2].z);
+            GXColor4u8(255, 255, 255, a);
+            GXTexCoord2u8(128, t);
+            GXPosition3f32(out[3].x, out[3].y, out[3].z);
+            GXColor4u8(255, 255, 255, a);
+            GXTexCoord2u8(128, 0);
+        }
+    }
+
+    GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
+}

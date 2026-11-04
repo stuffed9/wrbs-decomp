@@ -13,7 +13,7 @@
   (see docs/matching-notes.md). `musyx/`, `MSL_C`, `Runtime` and `TRK_` TUs still have only `.text`:
   `--write musyx/ MSL_C Runtime TRK_` adds them. The sources in `src/dolphin` don't define all of their data
   yet (and some still have debug-assert strings the original lacks), so most SDK data isn't matched yet.
-- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c, wrReward.c, wrGroundTracks.c and wrFreeRoam.c and wrSpatialSound.c and wrCredits.c and wrOpening.c and wrPause.c, which have their data too; wrMusic.c has .bss, .sdata and .sbss; wrStream.c has none yet). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
+- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c, wrReward.c, wrGroundTracks.c and wrFreeRoam.c and wrSpatialSound.c and wrCredits.c and wrOpening.c and wrPause.c and wrParticle.c and wrParticleTypes.c, which have their data too; wrMusic.c has .bss, .sdata and .sbss; wrStream.c has none yet). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
   still needed before a game file can match.
 - Several file names are guesses (any name without a file name string in the DOL). Only the names
   in `tools/find_tu_boundaries.py`'s `ANCHORS` are proven.
@@ -201,6 +201,19 @@
   `OpeningPulse` is written but nothing reads it.
   `DrawOpeningStuntScore` starts drawing at `text[n]`, which is never written: probably a bug in the original.
   The names of `waves`, the voice line tables and `OpeningStartSfx` are deductions from how they are used.
+- **wrParticle.c** is linked (`Matching`).
+  Its `.sdata2` has its own `1.0f`, `0.5f` and int-to-float double, and the same constants come again from 0x80693B10, so the old split was two TUs.
+  `wrParticleTypes.c` is a guessed name.
+  `UnknownEmptyParticleFunction` is in the second TU because it is the rain descriptor's init callback, which proves nothing.
+  `ps = &ParticleSystems[i];` before the first NULL check in `PSCreate` is the only placement tried that gives the original's registers, and it is an odd place for it.
+- **wrParticleTypes.c** (rain, snow, tumbling particles, jetski sparkles, fireworks, splashes): 6 of 20 functions match.
+  The rest have a `TODO` each, and they are not linked.
+  `MoveRainParticles`, `MoveSnowParticles`, `DrawRainParticles`, `RespawnSnowParticles` and `DrawSplashParticles` are the furthest away.
+  `DrawTumblingParticles` computes `i % n` and ignores it, with `n` from the all-zero `lbl_802DFB80[CourseId]`: no spelling tried keeps that dead code.
+  `lbl_802DFB80` and `lbl_802DFBD0` are 0x88 bytes that nothing else uses, the second with a pointer to itself.
+  `PSParticle.unk1C` is only set to 0x20, by `RespawnTumblingParticles`.
+  Several frames have unexplained padding (`PAD_STACK`, `u8 _[n]`), and the amounts in `DrawRainParticles` and `DrawSplashParticles` are guesses.
+  `ParticleSystem` is flat in Ghidra, but `PSCreate` copies the descriptor with one struct copy, so `include/wr/particle.h` nests a `PSDescriptor` by hand.
 - **wrPause.c** (the pause menu): 15 of 16 functions match, and every data section is split and matches the DOL (`.data` differs only in the unrelocated jump tables).
   `UpdatePauseMenuAndInputsMaybe` differs in the unrolled loop of `RestoreButtonsAfterPause` (registers, address temps, `stwu` where the original has `addi; stw`), and in `i` and the frame: of the spellings tried, only writing the four iterations by hand changed it much (102 to 86 wrong lines), and the best permuter candidate after 3 minutes changes the logic.
   So the TU is `NonMatching`, and the linker stripping its inlined helpers is not checked yet.

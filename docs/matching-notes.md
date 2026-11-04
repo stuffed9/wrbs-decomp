@@ -131,6 +131,12 @@ Use it to explain a codegen difference, then find a source spelling that a perso
   When the original steps several arrays by a constant per iteration, try 2D arrays first.
 - **Initialized `.sdata` objects come out in declaration order**, uninitialized `.sbss` globals in reverse (wrGhost).
   A mix of `static` and global `.sbss` objects is not interleaved by address, so an interleaved run means they are all globals (wrGhost: `GhostDataFinished`, `TimeAttackFrameCount`, `GhostModeMaybe`, ...).
+- **An unreferenced object can vanish when a split isolates it.**
+  Seen here: `lbl_80690A88` (`.sdata`) sat in an auto-generated chunk with used data, and splitting off wrParticleTypes.c left it alone, so the linker stripped it and everything after it moved.
+  Add such a symbol to `force_active` in config.yml.
+- **A local object can be referenced by data that only looks like a pointer.**
+  Seen here: two words of texture data in `.data` have values inside the particle TPL, so dtk made relocations to it, and `static` then gave an undefined symbol at link time.
+  List their addresses in `block_relocations` in config.yml (melee does the same).
 - **`.bss`/`.sbss` order**: globals come out in *reverse* declaration order, statics in declaration order (wrLoader, quickView).
   Not always: wrPad's four global `.bss` arrays came out in declaration order, while its `.sbss` globals came out reversed.
   TODO: find the rule (arrays vs scalars? referenced from other TUs?); check our objects with `powerpc-eabi-nm -n`.
@@ -384,6 +390,12 @@ More seen here:
   A `u16` index adds a `clrlwi` that breaks it, and the `mulli` stays in the loop.
 - **Constant hoisting** (SMS): MWCC hoists float constant loads out of loops.
   If the target hoists one and we don't, the loop body or an inline in it is different; don't try to move the load.
+- **A range per player is `n * player`, not a running `first`.**
+  Seen here: `first` is `li 0; add first, first, n` and `mulli rP, first, 0x28` stays inside the outer loop (RespawnRainParticles).
+  With a source variable `first += n`, MWCC strength-reduces the `mulli` too and hoists `n * 0x28`.
+  `for (i = n * player, p = &particles[i]; ...)` keeps the `mulli` in the loop.
+- **`mr rP, rBase` before a loop is `Base[i]` with a local base.**
+  Seen here: indexing `particles[i]`, `positions[i]` and `colors[i]` gave the original's copies, and pointer locals did not (wrParticleTypes: UpdatePSFireworks, InitSplashParticles).
 - **Pointer advances merge** (SMS): `*p++ = a; *p++ = b;` and `p[0]`/`p[1]` plus `p += 2` all give one `addi`.
 
 ## The stack frame
