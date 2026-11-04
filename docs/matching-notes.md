@@ -141,6 +141,9 @@ Use it to explain a codegen difference, then find a source spelling that a perso
   Not always: wrPad's four global `.bss` arrays came out in declaration order, while its `.sbss` globals came out reversed.
   TODO: find the rule (arrays vs scalars? referenced from other TUs?); check our objects with `powerpc-eabi-nm -n`.
   `.data` keeps declaration order.
+- **A small array in `.data` too.**
+  Seen here: tables of 8 bytes or less between big lists went to `.sdata` and moved everything after them by 0x1C.
+  `extern T name[];` before a non-`static` definition keeps them in `.data`, in order, and in the pool; `static T name[];` is an error ("data type is incomplete") (wrSetCourse).
 - **A small array in `.bss` was declared without a size first.**
   Seen here: `s16 WaterLevelPerLap[3]` (6 bytes) is in the original's `.bss`, and only comes out there (and in the pool) with an `extern s16 WaterLevelPerLap[];` before the definition, probably from a header (wrWater).
 - **Stripped functions leave their strings.**
@@ -231,6 +234,9 @@ The original authors also copied code by hand, so don't assume every repeated bl
   An `if` condition is not a conditional part.
 - **A sibling with its locals in the opposite order was inlined.**
   Seen here: three panels pass `&a, &b` at falling stack addresses and exist as functions, while the same code inside `OpeningStateDraw` has them at rising addresses: a small `static` helper, confirmed by a 0-line diff (wrOpening's `DrawOpeningMultiplayer`).
+- **A `bl` to a small function defined earlier in the file.**
+  Seen here: `FreeJumps` calls `FreeJumpQv` (10 statements) through `bl`, and the same for `GetBuoyChainGroupFromSubtype` in `LoadStuntLayoutFromBlock`.
+  `#pragma auto_inline off` at the top of the file matches them and still inlines `extern inline` functions like `sqrtf` (wrSetCourse); it is a deduction, not proof.
 - **`#pragma dont_inline`** applies to the whole function and also stops that function from being inlined.
   It hides a real cause, so treat it as a placeholder, never as a fix.
 - **A lookup repeated before every operation** (`p = Get(x); p->a = 1; p = Get(x); p->b = 2;` in m2c) is an inlined wrapper: `SetA(x, 1); SetB(x, 2);`.
@@ -326,6 +332,9 @@ More seen here:
 - **Values computed before the statements that store them**: a `mulli` for `% 60` and `% 1000` ahead of the first `stb` means `secs = ...; ms = ...;` come first, followed by the stores (DrawOpeningRecordTime: 64 wrong lines to 0).
 - **A clamp with `mr` between the compare and the branch** (`cmplwi r0, 8; mr r4, r0; blt; li r4, 0`) is two variables: `c = x; idx = c; if (c >= 8) idx = 0;` (OpeningStateInit).
 - **Reassociated sums**: `width + x + 6` gave the original's `addi r0, x, 6; add r0, width, r0`, while `x + 6 + width` gave `add; addi` (DrawOpeningStuntScore).
+- **`sqrtf` and `sqrt` use literals, not `static const double`s.**
+  The SDK header's `_half` and `_three` were emitted at the start of `.sdata2`, where the original has `.5` and `3.0` in first-use order, in the middle of the section.
+  With literals in `include/libc/math.h`, wrSetCourse's `.sdata2` matches byte for byte, and the 8 other TUs that include it keep their `.text` and lose exactly those 0x20 bytes.
 - **The inline `sqrtf` costs a 4-byte stack slot per call** (its `volatile float y`): UpdateGhostAnimal has seven calls and its `stfs`/`lfs` pairs at 0x8 to 0x20(r1).
   `len = sqrtf(x * x + z * z); if (len != 0.0f) { x /= len; z /= len; }` is a normalize; `if (len != 0.0f)` gave the original's `fcmpu 0.0, len`.
 - **A clamp with the `fmr` before the compare is a ternary**: `scale = scale < 0.3f ? 0.3f : scale;` gave `fcmpo; fmr f5, f2; bge; fmr f5, f3` where `if (scale < 0.3f) scale = 0.3f;` did not (UpdateGhostAnimal).
@@ -494,7 +503,8 @@ Fix such a type in Ghidra, then re-export, so that the header never needs hand e
 `include/wr/camera.h` is generated the same way from `headers/camera.h` (`--config camera`).
 `include/wr/weatherparams.h` is generated from `headers/all_USE_GREP.h` (`--config weatherparams`).
 `include/wr/cpuracerstate.h` is generated the same way (`--config cpuracerstate`).
-`gamekind.h`, `sprite.h`, `scene.h`, `filecontents.h` and `timerecord.h` in `include/wr/` are written by hand, because they are small or because the generator doesn't handle their unions.
+`include/wr/coursecollision.h` is generated the same way (`--config coursecollision`).
+`gamekind.h`, `sprite.h`, `scene.h`, `filecontents.h`, `timerecord.h`, `breakable.h` and `quickview.h` in `include/wr/` are written by hand, because they are small or because the generator doesn't handle their unions.
 Put a struct that more than one TU uses in `include/wr/`, not in the `.c` files.
 To check a header change, rebuild the TUs that include it and compare the `.o` files byte for byte against a build from before the change.
 

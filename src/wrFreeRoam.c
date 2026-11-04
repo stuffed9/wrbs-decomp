@@ -1,6 +1,7 @@
 #include <dolphin.h>
 #include <charPipeline/texPalette.h>
 #include <math.h>
+#include <wr/quickview.h>
 #include "placeholder.h"
 #include <wr/filecontents.h>
 #include <wr/jetski.h>
@@ -74,7 +75,6 @@ FileContents FreeRoamMapTplFileContents;
 
 void LoadFileAsync(char* filename, FileContents* dest, DVDFileInfo* fileInfo, DVDCallback callback);
 void LoadFileCallback(s32 result, DVDFileInfo* fileInfo);
-void UnpackTexPalette(TEXPalettePtr pal);
 
 void LoadFreeRoamMapTPL(s32 course) {
     LoadFileAsync(FreeRoamMapTplArray[course], &FreeRoamMapTplFileContents, &FreeRoamMapFileInfo, LoadFileCallback);

@@ -29,8 +29,6 @@ double floor(double x);
 
 extern inline float sqrtf(float x)
 {
-    static const double _half = .5;
-    static const double _three = 3.0;
     volatile float y;
     if (x > 0.0f)
     {
@@ -40,9 +38,9 @@ extern inline float sqrtf(float x)
         double guess;
         asm("frsqrte %0, %1" : "=f"(guess) : "f"(x));
 #endif
-        guess = _half*guess*(_three - guess*guess*x);  // now have 12 sig bits
-        guess = _half*guess*(_three - guess*guess*x);  // now have 24 sig bits
-        guess = _half*guess*(_three - guess*guess*x);  // now have 32 sig bits
+        guess = .5*guess*(3.0 - guess*guess*x);  // now have 12 sig bits
+        guess = .5*guess*(3.0 - guess*guess*x);  // now have 24 sig bits
+        guess = .5*guess*(3.0 - guess*guess*x);  // now have 32 sig bits
         y = (float)(x*guess);
         return y ;
     }
@@ -52,8 +50,6 @@ extern inline float sqrtf(float x)
 // TODO: this isn't correct! It's just to generate sdata2 in GXDraw.o
 extern inline float sqrt(float x)
 {
-    static const double _half = .5;
-    static const double _three = 3.0;
     volatile float y;
     if (x > 0.0f)
     {
@@ -63,9 +59,9 @@ extern inline float sqrt(float x)
         double guess;
         asm("frsqrte %0, %1" : "=f"(guess) : "f"(x));
 #endif
-        guess = _half*guess*(_three - guess*guess*x);  // now have 12 sig bits
-        guess = _half*guess*(_three - guess*guess*x);  // now have 24 sig bits
-        guess = _half*guess*(_three - guess*guess*x);  // now have 32 sig bits
+        guess = .5*guess*(3.0 - guess*guess*x);  // now have 12 sig bits
+        guess = .5*guess*(3.0 - guess*guess*x);  // now have 24 sig bits
+        guess = .5*guess*(3.0 - guess*guess*x);  // now have 32 sig bits
         y = (float)(x*guess);
         return y ;
     }

@@ -3,6 +3,7 @@
 #include <wr/filecontents.h>
 #include <wr/gamekind.h>
 #include <wr/jetski.h>
+#include <wr/quickview.h>
 
 // Reward screen shown after a championship: the podium (3rd, 2nd, 1st place characters) with
 // announcer voice lines, or the "championship lost" screen. The overlay draws the texts from a TPL.
@@ -69,7 +70,6 @@ void RaceStateInit(JetSki* jetSkis);
 void RaceStateUpdate(void);
 void DefaultStateEnd(void);
 void DefaultStateDraw(void);
-void UnpackTexPalette(TEXPalettePtr pal);
 
 static void RewardOverlayFree(void);
 static void RewardOverlayUpdate(void);

@@ -389,6 +389,7 @@ config.libs = [
             Object(Matching, "wrParticle.c"),
             Object(NonMatching, "wrParticleTypes.c"),
             Object(NonMatching, "wrAudioVisualizer.c"),
+            Object(NonMatching, "wrSetCourse.c"),
         ],
     ),
     DolphinLib(

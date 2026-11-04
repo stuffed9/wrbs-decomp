@@ -3,6 +3,7 @@
 #include <wr/filecontents.h>
 #include <wr/jetski.h>
 #include <wr/racecontext.h>
+#include <wr/quickview.h>
 
 // HUD minimap: the course map (OHMaps/CrsNN_D.tpl) in the top-left corner, with an arrow for player 1.
 
@@ -24,7 +25,6 @@ extern DVDFileInfo courseEnvFileInfo[];
 
 void LoadFileAsync(char* filename, FileContents* dest, DVDFileInfo* fileInfo, DVDCallback callback);
 void LoadFileCallback(s32 result, DVDFileInfo* fileInfo);
-void UnpackTexPalette(TEXPalettePtr pal);
 
 // Screen position of the map, by difficulty and course
 static f32 MapPosNormal[10][2] = {

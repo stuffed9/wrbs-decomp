@@ -2,6 +2,7 @@
 #include <charPipeline/texPalette.h>
 #include <string.h>
 #include <wr/scene.h>
+#include <wr/quickview.h>
 
 // QuickView: loads and draws scenes (models) made of GeomStruct objects, with their texture palette.
 

@@ -52,7 +52,7 @@ typedef struct Buoy {
     u16 type; // 0xCC, ::BuoyType
     u16 isLine; // 0xCE
     s16 nextCourseIdx; // 0xD0
-    u16 field27_0xd2; // 0xD2
+    s16 field27_0xd2; // 0xD2
     s16 prevCourseIdx; // 0xD4
     s16 nextBuoyIndex; // 0xD6
     s16 prevBuoyIndex; // 0xD8

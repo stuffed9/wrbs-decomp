@@ -1,6 +1,6 @@
 """Convert structs from a Ghidra "Export C header" file into a header in the style of this project.
 
-Usage: ghidra_header_to_c.py <ghidra.h> <out.h> [--config jetski|camera|replayghost|animal|racecontext|buoy|cpuracerstate|weatherparams] [--check-c <out check.c>]
+Usage: ghidra_header_to_c.py <ghidra.h> <out.h> [--config jetski|camera|replayghost|animal|racecontext|buoy|coursecollision|cpuracerstate|weatherparams] [--check-c <out check.c>]
 
 Types are mapped to the project's (s32, f32, Vec...), padding is merged into u8 arrays, and the long
 Ghidra comments are dropped in favor of offset comments (the comments stay in Ghidra).
@@ -37,6 +37,9 @@ CONFIGS = {
     "weatherparams": dict(
         structs=["WaterGradientStop", "WaterGradientParams", "WeatherParams"], main="WeatherParams", name="weatherparams",
         includes=[], enum=False, prelude=[]),
+    "coursecollision": dict(
+        structs=["AABB2", "WorldOBB", "JumpDefinition", "StartLineCollisionInfo", "CourseOutBuoy"],
+        main="CourseOutBuoy", name="coursecollision", includes=["wr/qvstruct.h"], enum=False, prelude=[]),
     "animal": dict(
         structs=["AnimalDefinition"], main="AnimalDefinition", name="animal", includes=[], enum=False,
         prelude=["typedef struct AnimData AnimData;", "typedef union AnimalCollisionShape AnimalCollisionShape;", ""]),
@@ -53,6 +56,7 @@ PRIMS = {
     "undefined1": ("u8", 1), "undefined2": ("u16", 2), "undefined4": ("u32", 4), "enum RiderAnim": ("RiderAnim", 4),
     # Ghidra's enum is 2 bytes here: the game stores it as a u16. The header names the enum in a comment
     "enum BuoyType": ("u16", 2),
+    "enum CourseOutBuoyType": ("s32", 4),
 }
 # Function pointers and other fields that are written by hand
 HAND = {

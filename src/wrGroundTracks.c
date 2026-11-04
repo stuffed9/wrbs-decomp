@@ -3,6 +3,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
+#include <wr/quickview.h>
 #include "placeholder.h"
 #include <wr/camera.h>
 #include <wr/filecontents.h>
@@ -39,7 +40,6 @@ extern u8 lbl_8016DA20[][2];
 extern f32 lbl_8016DA44[NUM_UV_COLUMNS][2];
 
 void* CopyARAMToSRAM(u32 aramAddr, u32 length);
-void UnpackTexPalette(TEXPalettePtr pal);
 void Camera_MTXPerspectiveOffset(f32 fov, f32 aspect, f32 nearZ, f32 farZ, f32 offX, f32 offY, Mtx44 out);
 
 // Indices into JetSki.hullPoints of the points that sample the ground: left and right of the nose,

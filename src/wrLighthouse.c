@@ -1,6 +1,7 @@
 #include <dolphin.h>
 #include <charPipeline/texPalette.h>
 #include <math.h>
+#include <wr/quickview.h>
 #include "placeholder.h"
 #include <wr/camera.h>
 #include <wr/filecontents.h>
@@ -22,9 +23,6 @@ extern GXColor lbl_80690BA0;
 extern f32 lbl_80691BC8;
 extern f32 lbl_80691BCC;
 
-void UnpackTexPalette(TEXPalettePtr pal);
-s32 QvInitDynamicNODVDLOAD(QvStruct* qv);
-void DrawQvObject(QvStruct* qv, s32 idx);
 
 // Where the lighthouse of each course stands. Only courses 2, 3 and 7 have one.
 static Vec LighthousePositions[11] = {

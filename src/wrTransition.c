@@ -1,5 +1,6 @@
 #include <dolphin.h>
 #include <charPipeline/texPalette.h>
+#include <wr/quickview.h>
 
 // Screen transitions (fades and wipes) between game states and menus.
 // main calls InvokeScreenTransitionFunction every frame while TransitionStateMaybe != -1.
@@ -10,7 +11,6 @@ extern s32 NextGameState;
 extern s32 lbl_80690FF0;
 extern s32 lbl_80690650;
 
-void UnpackTexPalette(TEXPalettePtr pal);
 void SetNextMenu(s32 menu, s32 unused);
 
 void ScreenTransition0_Fade(void);

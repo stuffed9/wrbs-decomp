@@ -1,6 +1,7 @@
 #include <dolphin.h>
 #include <charPipeline/texPalette.h>
 #include <wr/particle.h>
+#include <wr/quickview.h>
 
 // The particle system slots. The particle types themselves are in wrParticleTypes.c.
 
@@ -8,7 +9,6 @@
 
 extern s16 TransitionStateMaybe;
 
-void UnpackTexPalette(TEXPalettePtr pal);
 
 // particle.tpl
 static u8 EmbeddedParticleTexPalette[0x8520] ATTRIBUTE_ALIGN(32) = {

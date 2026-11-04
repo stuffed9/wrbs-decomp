@@ -39,13 +39,24 @@
 
 ## Decomp
 
+- **wrSetCourse.c** (course layout from the .env file, course-out buoys and their grid, area checks): 20 of 30 functions match, ignoring symbol names; the TU stays `NonMatching`.
+  Close: `LoadStuntRingsFromBlock` and `InitRaceLayoutFromEnvFile` differ by registers in a few lines, `InitJumpQv` and `AdvanceQvTexAnim` too.
+  `AdvanceQvTexAnim` has an `addi r9, r3, 0x44` for the address of the timer that our source doesn't produce.
+  Mostly registers, with the right structure: `InitBreakables`, `InitBuoys_800c0688`, `BuildCourseOutBuoyGrid`, `AddCourseOutBuoys_ByDifficulty`, `LoadStuntLayoutFromBlock`.
+  Least done: `LoadRaceBuoysFromBlock` (lap 1 is written differently from laps 2 and 3 in the original, and ours are one template).
+  `#pragma auto_inline off` is a deduction: it matches the `bl`s in `FreeJumps` and `LoadStuntLayoutFromBlock`, but nothing else shows that it existed.
+  `.sdata2` and the `.data` lists match the DOL; `.data` still needs the pointer tables checked at link time.
+  `lbl_802E21A0` is one stray terminator before a list, unreferenced in the original; our table points at `lbl_802E21A0 + 1` to keep it (fabricated).
+  `lbl_80171770` and the jump/OBB tables at 0x8033C1CC stay `extern`: their addresses are outside this TU's data.
+  `Buoy.field27_0xd2` is now `short` in Ghidra (the original stores it with `li r0, -1`), and `include/wr/buoy.h` has it by hand until the next export.
+  `wrGhost.c` declares `AdvanceQvTexAnim` with an `s32` second parameter, here it is `s16`; check which is right.
 - **wrWater.c** (water level per lap, hull buoyancy): `UpdateWaterAndWaves` matches; the other three are not at 100%.
   `InitWaterAndWaves` has one register (`NumHumanPlayers` in r4 vs r0, so something in r0 and r3 interferes with it in the original); 6 minutes of permuter gave only noise at the same score, and neither an inline helper nor a `while` changes it.
   `ApplySubmergedHullKeelDamping` a few at the start (ours copies `lenSq` for `sqrtf`).
   `ApplyHullBuoyancy`: float registers and the loop preheader order differ, and the fade check's `bge; b` only comes out with a `k = k;` in an empty branch, which is not committed.
   3 minutes of permuter gave no usable idea.
   It has `PAD_STACK(4)`, which lines up every stack slot.
-  `.data` and `.sdata` match; `.sdata2` has the extra `sqrtf` header constants first (see wrCamera).
+  `.data` and `.sdata` match.
   `0.045f - 0.01f` is a guess at where 0.035000004f comes from; the meanings of `lbl_80690AC0`..`AD8` are deductions.
   `lbl_8016B1D4` (params per course and weather) is only used here, but its `.rodata` address is before wrPause's, so it stays extern.
 - **wrCamera.c** (race camera): 10 of 12 functions are at 100%; the TU stays `NonMatching`.
@@ -53,7 +64,6 @@
   `GetFallenCamBehindDirMaybe` (93.7%): the frame matches, but the original keeps `out` in r31 and ours keeps it in r29, which moves every register after it; the inlined `FallenCamDirFromBuoy` is fabricated.
   6 minutes of permuter (675 to 485) gave only dead statements and one logic change, and `Vec2` or float locals in the helper were worse.
   Frames with unknown padding: `UpdateCameraImpactWobble`, `UpdateCameraInputAndTargets`, `UpdateCameraFollowJetSki`, `UpdateRacerCatchingUpWarning`.
-  `.sdata2` has 0x20 extra bytes at the start: `include/libc/math.h` emits the `_half`/`_three` constants of `sqrtf` and `sqrt` first (wrGhost has them too), so the header needs a fix before any TU with `sqrtf` can link.
   Who writes `Camera.unk148` is unknown: nothing found so far, so the `CamSettle*` branch may be dead code.
 - **mathUnk_80099F88.c** (sin table, acos, atan2, rand, matrix builders): `acos`, `atan2`, `roundToInt` and the three
   rand functions match. `InitSinTable`, `MakeTRMtx`,
