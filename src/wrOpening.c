@@ -139,16 +139,19 @@ void DrawText(s16 x, s16 y, u32 color, char* str);
 void Setup2DRenderState(void);
 void InvokeScreenTransitionFunction(void);
 
-// TODO: one store differs: the original writes OpeningVoiceLines[1] as 0x4(r31) where ours is 0x0(r29).
-// `lines` is a guess that makes the other stores match, and the 0x18 bytes of padding are unexplained.
+// fabricated: the stores through an inline don't share the addresses that the clears above and below keep
+// in registers, which the original shows. The 0x10 bytes of padding in its caller are unexplained.
+static void SetOpeningVoiceLine(s32 idx, s32 line) {
+    OpeningVoiceLines[idx] = line;
+}
+
 void OpeningStateInit(void) {
     u8 _[6];
     s16 waves;
     s16 weather;
     u32 character;
     s32 idx;
-    s32* lines = OpeningVoiceLines;
-    PAD_STACK(0x12);
+    PAD_STACK(0xA);
 
     RaceStateInit();
     OpeningFadeOut = 0;
@@ -159,8 +162,8 @@ void OpeningStateInit(void) {
     OpeningVoiceLines[2] = -1;
     OpeningVoiceLines[3] = -1;
     OpeningVoiceLines[4] = -1;
-    lines[0] = OpeningCourseLines[GameKind.course] + (rand() & 1);
-    lines[1] = WeatherOrRaceIndex + OpeningRaceLines[GameKind.difficulty].first;
+    SetOpeningVoiceLine(0, OpeningCourseLines[GameKind.course] + (rand() & 1));
+    SetOpeningVoiceLine(1, WeatherOrRaceIndex + OpeningRaceLines[GameKind.difficulty].first);
     if (weather < 0 || weather >= 5) {
         weather = 0;
     }
@@ -175,9 +178,9 @@ void OpeningStateInit(void) {
                 idx = 0;
             }
             if (SoundTestCheatEnabled == 0) {
-                lines[2] = lbl_8016DBC8[idx] + 0x65;
+                SetOpeningVoiceLine(2, lbl_8016DBC8[idx] + 0x65);
             } else {
-                lines[2] = 0x6D;
+                SetOpeningVoiceLine(2, 0x6D);
             }
         }
     } else {
@@ -211,9 +214,9 @@ void OpeningStateInit(void) {
                 weather = 7;
             }
         }
-        lines[2] = OpeningWeatherLines[weather].first + rand() % OpeningWeatherLines[weather].count;
-        lines[3] = OpeningWaveLines[waves].first + rand() % OpeningWaveLines[waves].count;
-        lines[4] = rand() % 3 + 0x5B;
+        SetOpeningVoiceLine(2, OpeningWeatherLines[weather].first + rand() % OpeningWeatherLines[weather].count);
+        SetOpeningVoiceLine(3, OpeningWaveLines[waves].first + rand() % OpeningWaveLines[waves].count);
+        SetOpeningVoiceLine(4, rand() % 3 + 0x5B);
     }
     if ((u16)(GameKind.kind - 1) <= 3) {
         OpeningVoiceLines[1] = -1;

@@ -52,7 +52,7 @@ static u8 FallbackTexData[32] ATTRIBUTE_ALIGN(32) = {
 
 char QvFileName[256] = "test.geo";
 
-GXTexObj FallbackTexObjMaybe;
+static GXTexObj FallbackTexObjMaybe;
 u8 lbl_805A4448[0xF8];
 
 // QvInit and QvInitDynamic were stripped by the linker, but their strings were not. These dummies put

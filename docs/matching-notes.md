@@ -79,6 +79,7 @@ Use it to explain a codegen difference, then find a source spelling that a perso
 - **`0.0f + y` vs `0.0f * x + y`**: MWCC folds the first away, but the second keeps an `fadds` with a `0.0` constant (the `fmuls` is gone) (`PausePulseColor` in wrPause, a lerp from 255, 200, 0).
 - **`-x` vs `-1.0f * x`**: `-x` gives `fneg`; an `fmuls` by a `-1.0` constant means the source wrote `-1.0f * x` (SMS).
 - **Check an argument against the callee.**
+  Seen here: `RaceStateInit(JetSkis)` had a phantom argument that added a `mr r3, r4` and moved registers (RewardStateInit).
   m2c lists whatever is left in `r3`/`r5` as an argument, and the source then has a call with an argument that does not exist: `WaveBGUpdate(CreditsLetters)` emitted a real `addi r3`, and `WaveBGDraw` never reads `r3` (wrCredits).
   A function without a prototype also compiles as a `bl`: `abs` without `<stdlib.h>` is a call to a function, not the intrinsic.
 - **`r4` loaded before an `OSReport`** that doesn't seem to need it: the message has a `%d` and the value is its argument.
@@ -137,6 +138,8 @@ Use it to explain a codegen difference, then find a source spelling that a perso
 - **A local object can be referenced by data that only looks like a pointer.**
   Seen here: two words of texture data in `.data` have values inside the particle TPL, so dtk made relocations to it, and `static` then gave an undefined symbol at link time.
   List their addresses in `block_relocations` in config.yml (melee does the same).
+- **Uninitialized `.bss` globals did not follow declaration order in quickView**: swapping two changed nothing, and making the first one `static` fixed it.
+- **One global in `.sbss` makes the others global too**, when it has to come first: statics always come before globals (wrBreakable).
 - **`.bss`/`.sbss` order**: globals come out in *reverse* declaration order, statics in declaration order (wrLoader, quickView).
   Not always: wrPad's four global `.bss` arrays came out in declaration order, while its `.sbss` globals came out reversed.
   TODO: find the rule (arrays vs scalars? referenced from other TUs?); check our objects with `powerpc-eabi-nm -n`.
@@ -215,6 +218,9 @@ Use it to explain a codegen difference, then find a source spelling that a perso
   Seen here: a chain of `if (a) { x = a; } else if (b) { x = b; }` with `x` starting at `0.0f` compares `fcmpu fField, fX`; `field != x` gave the operands reversed (UpdateCameraImpactWobble).
 - **`a = b = v;` stores `b` first**, so the stores tell you the order of the chain (InitCameras).
   The compare keeps the source's operand order: `a > b` gives `fcmpo cr0, a, b` (SMS).
+
+- **`bne next; blr` in a frameless function is the same `||` shape** as `beq body; b end`: `if ((s != 5 && s != 14) || phase == 0) return;` (StartTurboRumble, which 35 minutes of permuter did not fix).
+- **`splash = a < 5 || (i & 3) == 0;`** with the flag then tested fixed a loop's registers and got `frag` into `r31`, where an `if` that clears the flag did not (ApplyImpactVelocityToFragmentsMaybe).
 
 ## Inlining (SMS)
 
@@ -378,6 +384,11 @@ More seen here:
 - **A block that is too big to inline but appears several times** was copied by hand: the 15-statement gate cannot be passed by a `static` helper (MTHPMain's ring read).
   An inline helper for the wrap `i = (i + 1 >= n) ? 0 : i + 1` also matched the code, but its argument and return temps added 8 bytes of frame.
 
+- **`Array[Global] = v` instead of pointer locals**: `PlayerPadIdxMaybe[NumPads] = NumPads;` gave the original's registers in a conditional store loop, where `*p++` did not (PollPadsAndMapControllers).
+- **A statement computed early shows in the `subfic` order**: `k = 2 - j;` at the top of a loop, before a clamp, with `k * 2` at the uses, matched where `(2 - j) * 2` at the uses did not (RewardStateInit).
+- **One load used for a store and a later sum** is `x = a[i].x; p->x = x; ... p->v = x + v;`, with the sums computed before their stores (ApplyImpactVelocityToFragmentsMaybe).
+- **Stores that skip the address registers other stores share** can go through an inlined setter: `OpeningVoiceLines[1]` is `0x4(r31)` while `r29` already holds that address (OpeningStateInit).
+
 ## Loops
 
 - **`s32` counter: an unrolled loop keeps its entry guard.** `for (s32 i = 0; i < 60; i++) tbl[i] = i;` unrolls by 8 and keeps `li rI, 0; cmpwi rI, 60; bge` before the loop, which is what the original has.
@@ -445,6 +456,10 @@ What reserves a slot:
   The cause is not found yet.
   Seen here in UpdateFreeRoamMapIconRotation, DrawFreeRoamCompass, DrawJetSkiGroundTracks and (between two locals) DrawFreeRoamMapMaybe: the original's locals sit 4 bytes higher than ours, and `PAD_STACK(4)` fixes the offsets.
   All of them have `Vec`/`Mtx` locals and call GX, MTX or PSVEC functions; the cause is not found yet.
+- **A `GXColor` local passed by value keeps an unused slot where it is declared**, and the argument copy goes at the bottom of the frame.
+  Seen here: the "4 unknown bytes" between `tmp` and `camForward` were `fogColor2` declared there, with no padding needed (DrawLighthouse).
+  Try this first for the other unexplained 4-byte gaps with GX colors.
+- **Padding inside a loop or inner block goes below the conversion slots**, where function-level `PAD_STACK` does not (RewardStateInit).
 - Each int-to-float conversion site reserves 8 bytes (SMS).
   A struct or array local reserves its slot even when it lives in registers.
   A constant local that MWCC folds at every use keeps its slot.

@@ -125,13 +125,12 @@ void UpdateLighthouseBeam(void) {
 
 void DrawLighthouseGlare(void);
 
-// TODO: the original has 4 more bytes of stack between camForward and tmp (its matrices sit 4 bytes higher)
 void DrawLighthouse(void) {
     GXColor fogColor;
-    GXColor fogColor2;
     Mtx rot;
     Mtx trans;
     Mtx tmp;
+    GXColor fogColor2;
     Vec camForward;
     Vec toLight;
 
@@ -185,7 +184,7 @@ void DrawLighthouseGlare(void) {
     for (i = 0; i < 24; i++) {
         size *= LighthouseBeamToCamDot[PlayerWindowToRender];
     }
-    size *= 748.0f;
+    size *= 750.0f;
     GXLoadTexObj(&LighthouseGlareTexObj[0], GX_TEXMAP0);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
     GXSetNumChans(0);

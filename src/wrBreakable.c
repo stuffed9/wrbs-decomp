@@ -1,4 +1,5 @@
 #include <dolphin.h>
+#include <placeholder.h>
 #include <wr/breakable.h>
 #include <wr/particle.h>
 #include <wr/quickview.h>
@@ -41,10 +42,11 @@ static s16 FragmentDrawList[4][MAX_FRAGMENTS];
 static Mtx FragmentReflectionMtx[4][MAX_FRAGMENTS];
 static Vec MirroredFragmentPos[MAX_FRAGMENTS];
 
+// Global .sbss comes out in reverse declaration order
+f32 FragmentSinkLevel;
+s16 FragmentDrawCount[4];
+s16 NextFragment;
 s16 NumActiveBreakableFragments;
-static s16 NextFragment;
-static s16 FragmentDrawCount[4];
-static f32 FragmentSinkLevel;
 
 void InitBreakableFragments(void) {
     s16 i;
@@ -63,16 +65,20 @@ void ApplyImpactVelocityToFragmentsMaybe(f32 velX, f32 velY, f32 velZ, Breakable
     Vec* pos;
     s16 i;
     s16 numFragments;
-    s16 splashSize;
     s16 objIdx;
+    s16 splashSize;
     s16 mirror;
     BOOL splash;
+    f32 x;
+    f32 y;
+    f32 z;
+    PAD_STACK(0x10);
 
     if (breakable->type < MaxBreakableType) {
+        objIdx = breakable->objIdx + 2;
         numFragments = BreakableDefinitions[breakable->type].numFragments;
         pos = BreakableDefinitions[breakable->type].fragmentPos;
         splashSize = BreakableDefinitions[breakable->type].splashSize;
-        objIdx = breakable->objIdx + 2;
     } else {
         OSReport("UNKNOWN BREAKABLE TYPE (coP->tp :%d)\n", breakable->type);
         return;
@@ -91,23 +97,21 @@ void ApplyImpactVelocityToFragmentsMaybe(f32 velX, f32 velY, f32 velZ, Breakable
 
     for (i = 0; i < numFragments; i++) {
         frag = &Fragments[NextFragment];
-        splash = TRUE;
         frag->active = TRUE;
         frag->age = 0;
-        // Only every fourth fragment splashes when there are many
-        if (numFragments >= 5 && (i & 3) != 0) {
-            splash = FALSE;
-        }
+        splash = numFragments < 5 || (i & 3) == 0;
         frag->splashSize = splash ? splashSize : 0;
         frag->objIdx = objIdx + i;
         frag->breakable = breakable;
-        frag->pos.x = pos->x;
-        frag->pos.y = pos->y;
-        frag->pos.z = pos->z;
-        frag->vel.x = pos->x + velX;
-        frag->vel.y = pos->y + velY;
-        frag->vel.z = pos->z + velZ;
-        pos++;
+        x = pos[i].x;
+        frag->pos.x = x;
+        y = pos[i].y;
+        frag->pos.y = y;
+        z = pos[i].z;
+        frag->pos.z = z;
+        frag->vel.x = x + velX;
+        frag->vel.y = y + velY;
+        frag->vel.z = z + velZ;
         NextFragment = ++NextFragment % MAX_FRAGMENTS;
     }
 }

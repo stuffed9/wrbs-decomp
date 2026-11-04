@@ -32,15 +32,10 @@ void ResetControllerAssignments(void) {
     MultiplayerPortDroppedOut[3] = 0;
 }
 
-// TODO: matches except for the volatile registers of the auto-assignment loop (playerIdx, playerChan and i
-// are r8, r9 and r10 in the original, r10, r9 and r8 here). Declaration order and spelling variants don't
-// change it; the permuter only matched with a pointer alias of MultiplayerPortDroppedOut (noise).
 void PollPadsAndMapControllers(void) {
     u32 i;
     u32 resetBits;
     u32 chan;
-    s32* playerChan;
-    s32* playerIdx;
 
     PADRead(PadStatus);
     resetBits = 0;
@@ -78,14 +73,12 @@ void PollPadsAndMapControllers(void) {
     // No assignment yet: every connected controller gets a player, in channel order
     if (AssignedPadChanMask == 0xFF) {
         NumPads = 0;
-        playerIdx = PlayerPadIdxMaybe;
-        playerChan = PlayerPadChan;
         AssignedPadChanMask = 0;
         for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
             if (PadStatus[i].err == PAD_ERR_NONE && !MultiplayerPortDroppedOut[i]) {
                 AssignedPadChanMask |= 1 << i;
-                *playerIdx++ = NumPads;
-                *playerChan++ = i;
+                PlayerPadIdxMaybe[NumPads] = NumPads;
+                PlayerPadChan[NumPads] = i;
                 NumPads++;
             }
         }

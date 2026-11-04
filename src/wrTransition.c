@@ -1,6 +1,7 @@
 #include <dolphin.h>
 #include <charPipeline/texPalette.h>
 #include <wr/quickview.h>
+#include "placeholder.h"
 
 // Screen transitions (fades and wipes) between game states and menus.
 // main calls InvokeScreenTransitionFunction every frame while TransitionStateMaybe != -1.
@@ -164,10 +165,10 @@ void ScreenTransition0_Fade(void) {
     GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
 }
 
-// TODO: frame-only: the original frame is 8 bytes bigger (a 4-byte slot below mv)
 void ScreenTransition1_GradientWipe(void) {
     Mtx44 proj;
     Mtx mv;
+    PAD_STACK(4);
 
     if (ScreenTransitionNeedsInit == TRUE) {
         GradientWipeAlpha = 0;
@@ -218,10 +219,10 @@ void ScreenTransition1_GradientWipe(void) {
     GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
 }
 
-// TODO: frame-only: the original frame is 8 bytes bigger (4 more bytes below mv)
 void ScreenTransition2_ConvergingImages(void) {
     Mtx44 proj;
     Mtx mv;
+    PAD_STACK(4);
 
     if (ScreenTransitionNeedsInit == TRUE) {
         ConvergingImagesAlpha = 0;

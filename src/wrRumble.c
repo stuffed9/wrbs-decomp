@@ -114,13 +114,11 @@ void StartTurboRumble(s32 player) {
     if (!RumbleEnabledMaybe) {
         return;
     }
-    if (NextGameState == 5 || NextGameState == 14) {
-        if (RacePhaseMaybe == 0) {
-            return;
-        }
-        ch->intensity = 256;
-        ch->decay = 3;
+    if ((NextGameState != 5 && NextGameState != 14) || RacePhaseMaybe == 0) {
+        return;
     }
+    ch->intensity = 256;
+    ch->decay = 3;
 }
 
 void UpdateRumbleFromImpacts(s32 player, JetSki* jetSki) {

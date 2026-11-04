@@ -1,5 +1,6 @@
 #include <dolphin.h>
 #include <charPipeline/texPalette.h>
+#include <placeholder.h>
 #include <wr/filecontents.h>
 #include <wr/gamekind.h>
 #include <wr/jetski.h>
@@ -66,7 +67,7 @@ u32 PlaySfx(u16 fxId, s16 volume, u8 pan);
 void SndVolume(s32 a, s32 b, s32 c);
 void SndSilence(void);
 void SndFXAssignVolGroup2FXId(s32 fxId, s32 group);
-void RaceStateInit(JetSki* jetSkis);
+void RaceStateInit(void);
 void RaceStateUpdate(void);
 void DefaultStateEnd(void);
 void DefaultStateDraw(void);
@@ -75,11 +76,12 @@ static void RewardOverlayFree(void);
 static void RewardOverlayUpdate(void);
 static void RewardOverlayDrawQuad(s32 x, s32 y, s32 w, s32 h);
 
-// TODO: registers and frame differ (ours 8 bytes smaller, JetSkis base kept in r4, saved registers rotated)
 void RewardStateInit(void) {
     s16 i;
     s16 j;
-    s8 character;
+    s32 character;
+    s32 c;
+    s32 k;
 
     for (i = 0; i < 8; i++) {
         if (lbl_80632B10[GameKind.difficulty][i] <= 2) {
@@ -90,25 +92,27 @@ void RewardStateInit(void) {
     lbl_80691A44 = JetSkis[0].customColorIdx;
     lbl_80691A48 = JetSkis[0].looseTight;
     lbl_80691A4C = JetSkis[0].accelSpeed;
-    RaceStateInit(JetSkis);
+    RaceStateInit();
     RaceControlModeMaybe = 0;
     if (ChampionshipLost != 0) {
         PlayMusicStream(0x1E, -1, 0, 1);
-        RewardStepCount = 1;
         RewardStepFrameTable = lbl_802E4CE4[CourseDifficulty];
+        RewardStepCount = 1;
     } else {
         PlayMusicStream(0x18, -1, 0, 0);
         QueueVoiceSfx(0x2C, GameKind.difficulty, 0xFFFF, 30.0f * lbl_8016E870[CourseId][0], 0, 0x14);
-        RewardStepCount = 4;
         RewardStepFrameTable = lbl_802E4CA8[CourseDifficulty];
+        RewardStepCount = 4;
         for (j = 2; j >= 0; j--) {
-            character = PodiumCharacters[j];
-            if ((u32)character >= 8) {
+            PAD_STACK(8);
+            k = 2 - j;
+            c = PodiumCharacters[j];
+            character = c;
+            if ((u32)c >= 8) {
                 character = 7;
             }
-            QueueVoiceSfx(0x2D, j, 0xFFFE - (2 - j) * 2, 30.0f * lbl_8016E870[CourseId][(2 - j) * 2 + 2], 0, 0x14);
-            QueueVoiceSfx(lbl_8016DD08[character], 0, 0xFFFD - (2 - j) * 2,
-                          30.0f * lbl_8016E870[CourseId][(2 - j) * 2 + 3], 0, 0x14);
+            QueueVoiceSfx(0x2D, j, 0xFFFE - k * 2, 30.0f * lbl_8016E870[CourseId][k * 2 + 2], 0, 0x14);
+            QueueVoiceSfx(lbl_8016DD08[character], 0, 0xFFFD - k * 2, 30.0f * lbl_8016E870[CourseId][k * 2 + 3], 0, 0x14);
         }
         QueueVoiceSfx(0x2E, 0, 0xFFF7, 30.0f * lbl_8016E870[CourseId][8], 0, 0x14);
     }

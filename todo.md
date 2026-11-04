@@ -70,12 +70,9 @@
   `BuildAxisAngleRotationMtx`, `MTXLookAt2` and `Camera_MTXPerspectiveOffset` don't (see the TODOs in the source).
   Data is not split yet: `SinTable` (.bss), `ARCCOS_TABLE`, `randNext` and the .sdata2 constants.
 - **wrSoundQueue.c** is linked (`Matching`).
-- **quickView.c**: all functions and data match. Open questions before marking it `Matching`:
-  - `lbl_805A4448` (0xF8 bytes of `.bss`) is passed to `BinViewInitDynamic`, which ignores it. Maybe
-    used by the stripped `QvInit`/`QvInitDynamic`.
-  - `VtxAttrTables` groups two 8-byte tables into a struct only because they're in `.data`, not
-    `.sdata`. The real grouping is unknown.
-  - The linker does strip `Stripped*` dummies (wrLoader links with them), so this is no longer a blocker.
+- **quickView.c** is linked (`Matching`). `FallbackTexObjMaybe` had to be `static` to come before `lbl_805A4448` in `.bss`.
+  `lbl_805A4448` (0xF8 bytes) is passed to `BinViewInitDynamic`, which ignores it.
+  `VtxAttrTables` groups two 8-byte tables only because they're in `.data`; the real grouping is unknown.
 - **wrLoader.c** is linked (`Matching`). Only `LoaderAddFile` and `LoaderIsQueueEmpty` are left; the
   loader thread (`LoaderInit`, `LoaderUpdate`, `LoaderDoneCallBack`) was stripped, so `LoaderThread` is
   never set and `LoaderAddFile` would always panic. The 0x5360 bytes before the queue (`lbl_80661440`)
@@ -88,13 +85,8 @@
   `UpdateGhostAnimal` only differs in the callee-saved registers of a few pointers (`forward.x`/`forward.z`, `up`, `stuntState`) and in the unknown padding `_[0x4C]`: the original's `Mtx rot` sits at 0x24, ours is 8-aligned at 0x28.
   `DrawAnimalModel`: the original computes `numMtxs / 10` twice from one `mulhw` and loads the scene pointer twice; its batch loop keeps `count` in two registers.
   The TU is `NonMatching` until those two functions match.
-- **wrBreakable.c**: all data, and every function except `ApplyImpactVelocityToFragmentsMaybe` (91%)
-  match. `ApplyImpactVelocityToFragmentsMaybe`
-  has a 0x40 frame saving r31 (ours 8 bytes) and different registers from the start, so the source
-  shape is probably different (an inline with locals?).
-  10 minutes of permuter (1920 to 1355) got closer by putting `objIdx` and `mirror` in a stack
-  array (`s16 v[2]`): noise, but a hint that the original keeps some locals on the stack. Some point arrays are longer than any
-  definition uses (tfence, wallbrN, Icewall3, breaktable), probably points of removed types.
+- **wrBreakable.c** is linked (`Matching`). `ApplyImpactVelocityToFragmentsMaybe` has an unexplained `PAD_STACK(0x10)`.
+  Some point arrays are longer than any definition uses (tfence, wallbrN, Icewall3, breaktable), probably points of removed types.
   `BreakableDefinition` fields 0x0-0x16 are unknown.
 - **wrIntroMovie.c** is linked (`Matching`). `lbl_80691A08` is cleared by `IntroMovieInit` and never
   read.
@@ -105,15 +97,12 @@
   `// unused, needed for the stack frame size`: `QvInitDynamicNODVDLOAD` (2). That's
   common enough that it may be something else (a macro, an inline, a compiler setting). Revisit when
   we know more.
-- **wrRumble.c**: all functions match except `StartTurboRumble`. The original has
-  `bne set; blr` for the `RacePhaseMaybe != 0` check, ours `beqlr`. Every if/return/else shape, a
-  switch, an inline, and about 35 minutes of permuter over two runs (best score 100, all noise) didn't help.
+- **wrRumble.c** is linked (`Matching`).
 - **wrhudmap.c**: all functions and data written; everything matches except register allocation in
   `DrawMiniMap`'s arrow position math (f1/f3/f5/f6 temporaries). Its frame needs two float locals
   (`centerX`/`centerZ` are a guess). About 35 minutes of permuter got 5700 to 3590, with noise only
   (temps, `inline_fn`s, comma expressions). `lbl_80691E40` (map y offset, set by wrStatus) not renamed.
-- **wrPad.c**: `ResetControllerAssignments` and `CopyPadsToPlayerInputs` match, and the `.bss`/`.sbss` layout matches.
-  `PollPadsAndMapControllers` only differs in the volatile registers of its auto-assignment loop (see the TODO there).
+- **wrPad.c** is linked (`Matching`).
   `PadStatus` and the `Button*Bitfield` arrays are at the start of `.bss`, outside wrPad's range: maybe common `.bss`, owner unknown.
   `PlayerPadIdxMaybe[n]` is always set to `n`, so its purpose is unclear.
 - **wrjetskishadow.c**: `InitJetSkiShadow` and `FreeJetSkiShadow` match, and the data layout matches.
@@ -121,15 +110,12 @@
   It is not a shadow: it renders P1's jetski into the reflection texture.
   Every object in its `.bss`/`.sbss` must be global for the layout to match, even ones only this file uses.
   `lbl_80691DD8` (a `GXColor`, the copy clear color set by wrWeather) lives here although this file never uses it.
-- **wrTransition.c**: all data and five functions match. `ScreenTransition1_GradientWipe` and `ScreenTransition2_ConvergingImages` are frame-only (the original frames are 8 bytes bigger).
+- **wrTransition.c** is linked (`Matching`). `ScreenTransition1_GradientWipe` and `ScreenTransition2_ConvergingImages` each have an unexplained `PAD_STACK(4)`.
   Every `.sbss` object must be global, declared in reverse address order, like wrjetskishadow.
   The TPL has one texture, but ConvergingImages loads `WaveMaskTexObj[0..3]`, reading past it into wrjetskidraw's `.bss`: probably a leftover transition.
-- **wrSaveData.c**: all four functions match.
+- **wrSaveData.c** is linked (`Matching`).
   The record tables are `[course][rank]` arrays (`TimeRecord x[10][3]`): with `[i * 3 + j]` indexing MWCC does not strength-reduce them into pointer steps.
   `ResetGameDataToDefaults` has an unexplained `PAD_STACK(0x10)`.
-  The default record tables are generated into `wrSaveDataDefaults.h` as pooled `static const` arrays (they come out as `...rodata.0`).
-  Its `.rodata` is split and matches byte for byte.
-  It defines no other data: the records, settings and flags it touches are owned by other TUs.
   `TimeRecord` and the save buffer offsets are unverified guesses at the layout.
 - **wrMusic.c** (background music streamed from disc through the AI stream): 21 of 25 functions match.
   The state is one `.bss` blob (`MusicStream`, symbol `FileIdxToDvdEntry` in symbols.txt) that only this TU touches.
@@ -154,12 +140,8 @@
   Ghidra has no functions at the OSUartExi addresses (0x8010F620-0x8010F870).
 - MusyX functions are named `SndWriteFlag`, `SndFXKeyOff`... in our symbols, but the real API is
   `sndWriteFlag`... (refs/MusyX/MusyXSDK_1.5/include/musyx.h). Library names should be kept exactly.
-- **wrReward.c**: all functions match except `RewardStateInit` (86%).
-  `RewardStateInit`: the frame is 8 bytes small, the saved registers are rotated, and the original passes the `JetSkis` base in r3 without a `mr`.
-  Its `character` clamp copies an `extsb`'d byte (`lbz r3; extsb r3, r3`) into a second variable; `s8`, `int` and ternary spellings did not fix it.
-  Its `.data` (step frame tables), `.sbss` and `.sdata2` are split and defined in the source; the trailing 4 bytes of `.data` and `.sdata2` are padding.
-  `lbl_8016E870` (announcer timings, only used here, but its `.rodata` bounds are unclear) and `lbl_8016DD08` (shared with wrRaceLogic and wrResult) are still extern.
-  `RewardOverlayDraw` has an unexplained 8-byte local (`u8 _[8]`) after `color`.
+- **wrReward.c** is linked (`Matching`). `RewardStateInit` has an unexplained `PAD_STACK(8)` in its voice line loop, and `RewardOverlayDraw` an unexplained 8-byte local.
+  `lbl_8016E870` (announcer timings) and `lbl_8016DD08` (shared with wrRaceLogic and wrResult) are still extern.
 - **wrGroundTracks.c**: `InitJetSkiGroundTracks` and `FreeJetSkiGroundTracks` match (the data layout too, except `.rodata` and the `.sdata2` constants, which are not defined here).
   `DrawJetSkiGroundTracks` (99%) has a `PAD_STACK(4)`; only the strip loop's registers differ (the original keeps `start` and a short-lived `end` apart).
   `UpdateJetSkiGroundTracks` is a draft (74%) with a 0xA0 frame in the original (ours 0x98).
@@ -179,13 +161,10 @@
   `.data`, `.sdata`, `.rodata` and the `.sbss` layout match; `.bss` and `.rodata` are 4 bytes short of the split only because of trailing alignment.
   `FreeRoamMapBoundsArray` is a fabricated name for the 9x4 floats after the path table.
   The old `lbl_806579C8` is two statics: a `DVDFileInfo` and the six map `GXTexObj`s (`symbols.txt` updated).
-- **wrLighthouse.c** / **wrViewport.c**: every function matches in code except `DrawLighthouse` (the matrices sit 4 bytes lower than in the original).
+- **wrLighthouse.c** / **wrViewport.c** are linked (`Matching`). `wrViewport.c` is a guessed name.
   `UpdateLighthouseBeam` and `DrawLighthouseGlare` have big unexplained frames (`PAD_STACK(0xAC)`, `PAD_STACK(0x78)`): maybe leftover locals of copy-pasted code.
-  The two files were one split; the `.bss` pool base of the viewport functions (0x80658C58) showed that they are a separate TU.
-  `wrViewport.c` is a guessed name.
-  `ScreenQuad` (24 bytes of `.data`, 32-aligned, between the lighthouse tables and the strings) is not used by any function we have; it is probably a leftover or belongs to a stripped function.
+  `ScreenQuad` (24 bytes of `.data`) is not used by any function we have.
   `LighthouseCourseSkyPairs` has 13 pairs but `InitLighthouseEnabled` checks only 12, so (course 7, sky 3) never enables the lighthouse.
-  Neither is marked `Matching` yet: the `.data` is 2 bytes short only by trailing alignment, but `DrawLighthouse` and the frames differ.
 - **wrSpatialSound.c**: five of seven functions match (all but `UpdateSoundSpatialization` at 96% and `UpdatePositionalSounds` at 99%).
   Every data section is split and defined here: `.data` and `.bss` match byte for byte.
   `.sdata` and `.sbss` are 4 bytes short only because of trailing alignment (`SoundVolumeCurveBase` is an int in an 8-byte slot, `NumSoundInstances` is listed as 8 bytes).
@@ -203,15 +182,12 @@
   `CreditsUnusedCounter` is only incremented, never read.
   `lbl_80691100` (set to start the wave background's fade out) and `lbl_80691102` (0 when it is done) belong to waveBG.c; their exact meaning is not checked.
   The abs in `CreditsStateUpdate` is spelled `(dx ^ (dx >> 31)) + ((dx >> 31) & 1)`, the only spelling tried that gives the original's code.
-- **wrOpening.c** (the course intro: side panel, announcer voice lines): 9 of 10 functions match, and every data section is split and matches the DOL byte for byte (`.rodata`, `.data` and `.sdata` are short only by trailing alignment).
-  `OpeningStateInit` differs in one store: the original writes `OpeningVoiceLines[1]` as `0x4(r31)`, ours as `0x0(r29)`.
-  The local `lines` is a guess: without it the other voice line stores also go through `r26`-`r29`.
-  Its frame has 0x18 unexplained bytes (`u8 _[6]`, `PAD_STACK(0x12)`), which may point to a missing inline.
-  `DrawOpeningTimeAttack` and `DrawOpeningStuntMode` each have `PAD_STACK(4)`.
-  `UpdateOpeningPulse` and `DrawOpeningMultiplayer` are inlined helpers with fabricated names; the linker should strip their bodies, which is not checked yet because the TU is not linked.
+- **wrOpening.c** is linked (`Matching`). `SetOpeningVoiceLine` is a fabricated inline: it is the spelling found that keeps the middle voice line stores from sharing the address registers of the clears.
+  `OpeningStateInit` has 0x10 unexplained bytes (`u8 _[6]`, `PAD_STACK(0xA)`), and `DrawOpeningTimeAttack` and `DrawOpeningStuntMode` each have `PAD_STACK(4)`.
+  `UpdateOpeningPulse`, `DrawOpeningMultiplayer` and `SetOpeningVoiceLine` are fabricated names of inlined helpers.
   `OpeningPulse` is written but nothing reads it.
   `DrawOpeningStuntScore` starts drawing at `text[n]`, which is never written: probably a bug in the original.
-  The names of `waves`, the voice line tables and `OpeningStartSfx` are deductions from how they are used.
+  The `align:32` on `CardFileBuffer` in symbols.txt is inferred from the padding.
 - **wrParticle.c** is linked (`Matching`).
   Its `.sdata2` has its own `1.0f`, `0.5f` and int-to-float double, and the same constants come again from 0x80693B10, so the old split was two TUs.
   `wrParticleTypes.c` is a guessed name.
