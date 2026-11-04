@@ -388,6 +388,7 @@ config.libs = [
             Object(NonMatching, "wrCamera.c"),
             Object(Matching, "wrParticle.c"),
             Object(NonMatching, "wrParticleTypes.c"),
+            Object(NonMatching, "wrAudioVisualizer.c"),
         ],
     ),
     DolphinLib(

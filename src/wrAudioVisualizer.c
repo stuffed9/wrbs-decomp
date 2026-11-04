@@ -1,0 +1,1084 @@
+#include <dolphin.h>
+#include <string.h>
+#include <stdlib.h>
+#include "wr/jetski.h"
+#include "placeholder.h"
+
+// The visualizer of the sound test screen: draws the audio captured from the AI DMA into a C8 texture.
+// TODO: only AudioSettingsDMACallback, AudioVisualizerLerpPalette and AudioVisualizerFree match; see todo.md.
+
+#define VIS_PALETTE_SIZE 256
+#define VIS_FFT_SIZE 512
+#define VIS_PALETTE_FADE_STEPS 32
+
+// The texture is C8, in tiles of 8x4 texels
+#define VIS_TEXEL(s, x, y) ((s)->texture[((((x) >> 3) + ((y) >> 2) * (s)->tilesX) << 5) + ((x) & 7) + (((y) & 3) << 3)])
+
+typedef struct FFTComplex {
+    f32 re;
+    f32 im;
+} FFTComplex;
+
+typedef struct FFTStereoSample {
+    FFTComplex l;
+    FFTComplex r;
+} FFTStereoSample;
+
+typedef struct StereoSample {
+    s16 l;
+    s16 r;
+} StereoSample;
+
+typedef struct VisualizerState {
+    AIDCallback prevDMACallback;                 // 0x0
+    s16 sampleBuffers[2][0x1180 / 2];            // 0x4, double-buffered PCM
+    volatile s32 sampleBytesWritten;             // 0x2304
+    s32 sampleBytesLastFrame;                    // 0x2308
+    s32 sampleBufCapacity;                       // 0x230C
+    s32 textureSize;                             // 0x2310
+    u8 sampleBufWriteIdx;                        // 0x2314
+    u8 mode;                                     // 0x2315, 0 blur, 1 zoom, 2 spectrum, 3 fire
+    u8* texture;                                 // 0x2318
+    u8* workBuffer;                              // 0x231C
+    u16* tlutData;                               // 0x2320
+    s32 paletteFadeStep;                         // 0x2324
+    u16 paletteFrom[VIS_PALETTE_SIZE];           // 0x2328
+    u16 paletteTo[VIS_PALETTE_SIZE];             // 0x2528
+    s32 width;                                   // 0x2728
+    s32 height;                                  // 0x272C
+    s32 tilesX;                                  // 0x2730
+    s32 tilesY;                                  // 0x2734
+    GXTexObj texObj;                             // 0x2738
+    GXTlutObj tlutObj;                           // 0x2758
+    FFTStereoSample fftBuffer[VIS_FFT_SIZE];     // 0x2764
+    s32 fftBitReverseTable[VIS_FFT_SIZE];        // 0x4764
+    u8 spectrumPeaks[VIS_FFT_SIZE][3];           // 0x4F64, y, hold timer, fall speed
+    u8 spectrumBars[VIS_FFT_SIZE][2];            // 0x5564, y, speed
+} VisualizerState;
+
+u8 SoundTestCheatProgress;
+VisualizerState* AudioVisualizerState;
+static f32 Pi = 3.14159f;
+
+extern u8 SoundTestCheatEnabled;
+extern u8 SoundTestCheatCharacter;
+extern f32 SinTable[4096];
+extern s32 ButtonDownBitfield[4];
+extern JetSki JetSkis[];
+
+u32 PlaySfx(u16 fxId, s16 volume, u8 pan);
+
+#define VIS_ABS(x) ((x) >= 0 ? (x) : -(x))
+
+// fabricated names; with them the frames of Init (with its pad), UpdateSpectrum and UpdateBlurWaveform match
+static u8 AudioVisualizerGetTexel(int x, int y) {
+    int tileX = x >> 3;
+    int tileY = y >> 2;
+    int subX = x & 7;
+    int subY = y & 3;
+    int offset = ((tileX + tileY * AudioVisualizerState->tilesX) << 5) + subX + (subY << 3);
+    return AudioVisualizerState->texture[offset];
+}
+
+static void AudioVisualizerSetTexel(int x, int y, u8 color) {
+    if (y >= 0 && y < AudioVisualizerState->height) {
+        int tileX = x >> 3;
+        int tileY = y >> 2;
+        int subX = x & 7;
+        int subY = y & 3;
+        int offset = ((tileX + tileY * AudioVisualizerState->tilesX) << 5) + subX + (subY << 3);
+        AudioVisualizerState->texture[offset] = color;
+    }
+}
+
+void AudioSettingsDMACallback(void) {
+    u32 addr = AIGetDMAStartAddr() + 0x80000000;
+    u32 length = AIGetDMALength();
+    DCInvalidateRange((void*)addr, length);
+    if (AudioVisualizerState->sampleBytesWritten + length > AudioVisualizerState->sampleBufCapacity) {
+        length = AudioVisualizerState->sampleBufCapacity - AudioVisualizerState->sampleBytesWritten;
+    }
+    if (length != 0) {
+        memcpy(&AudioVisualizerState->sampleBuffers[AudioVisualizerState->sampleBufWriteIdx]
+                   [AudioVisualizerState->sampleBytesWritten >> 1],
+               (void*)addr, length);
+    }
+    AudioVisualizerState->sampleBytesWritten += length;
+    AudioVisualizerState->prevDMACallback();
+}
+
+// TODO: registers only (i and the inner counter are swapped)
+void FFTInitBitReverseTable(s32* table, s32 n) {
+    int i;
+    int j;
+    s32 half = n / 2;
+
+    table[0] = 0;
+    for (i = 1; i < n; i *= 2) {
+        for (j = 0; j < i; j++) {
+            table[i + j] = half + table[j];
+        }
+        half >>= 1;
+    }
+    // Keep one entry of each pair to swap
+    for (i = 0; i < n; i++) {
+        if (i == table[i]) {
+            table[i] = 0;
+        } else {
+            table[table[i]] = 0;
+        }
+    }
+}
+
+// TODO: the frame is 0x20 too small and the butterflies are scheduled differently
+void FFTStereo(FFTStereoSample* data, s32* table, s32 n) {
+    FFTComplex tempL;
+    FFTComplex tempR;
+    f32 toSinIdx = 4096.0f / (2.0f * Pi);
+    int i;
+    s32 le;
+
+    for (i = 0; i < n; i++) {
+        if (table[i] != 0) {
+            tempL = data[i].l;
+            data[i].l = data[table[i]].l;
+            data[table[i]].l = tempL;
+            tempR = data[i].r;
+            data[i].r = data[table[i]].r;
+            data[table[i]].r = tempR;
+        }
+    }
+
+    for (le = 1; le < n; le *= 2) {
+        f32 angle = -Pi / le;
+        f32 stepIm = -SinTable[(s32)(angle * toSinIdx) & 0xFFF];
+        f32 stepRe = SinTable[((s32)(angle * toSinIdx) + 0x400) & 0xFFF];
+        f32 wRe = 1.0f;
+        f32 wIm = 0.0f;
+        int m;
+
+        for (m = 0; m < le; m++) {
+            FFTStereoSample* p = &data[m];
+            f32 next;
+            for (i = m; i < n; i += le * 2) {
+                FFTStereoSample* q = &data[i + le];
+                FFTComplex* pr = &p->r;
+                f32 tRe = wRe * q->l.re - wIm * q->l.im;
+                f32 tIm = wRe * q->l.im + wIm * q->l.re;
+                q->l.re = p->l.re - tRe;
+                q->l.im = p->l.im - tIm;
+                p->l.re += tRe;
+                p->l.im += tIm;
+                p += le * 2;
+                tRe = wRe * q->r.re - wIm * q->r.im;
+                tIm = wRe * q->r.im + wIm * q->r.re;
+                q->r.re = pr->re - tRe;
+                q->r.im = pr->im - tIm;
+                pr->re += tRe;
+                pr->im += tIm;
+            }
+            next = wRe * stepRe - wIm * stepIm;
+            wIm = wRe * stepIm + wIm * stepRe;
+            wRe = next;
+        }
+    }
+}
+
+#define RGB565(r, g, b) ((((r) & 0xF8) << 8) | (((g) & 0xFC) << 3) | (((b) & 0xF8) >> 3))
+
+// fabricated; the end loops only unroll by 4 as in the original with this inline
+static u16 PackRGB565(u8* color) {
+    return RGB565(color[0], color[1], color[2]);
+}
+
+// TODO: the four palette functions differ in the registers of r, g and b; declaration order and types change nothing
+void AudioVisualizerPurpleWhitePalette(u16* palette, s32 n) {
+    u8 colors[6][3] = {
+        {0x00, 0x00, 0x00}, {0x8C, 0x00, 0xFA}, {0x8C, 0x8C, 0xFF},
+        {0x8C, 0xFF, 0xFF}, {0xFF, 0xFF, 0xFF}, {0xFF, 0xFF, 0xFF},
+    };
+    s32 segLen = n / 5;
+    int i;
+    int j;
+
+    memset(palette, 0, n * 2);
+    for (i = 0; i < segLen; i++) {
+        for (j = 0; j < 5; j++) {
+            s32 r = colors[j][0] + i * (colors[j + 1][0] - colors[j][0]) / segLen;
+            s32 g = colors[j][1] + i * (colors[j + 1][1] - colors[j][1]) / segLen;
+            s32 b = colors[j][2] + i * (colors[j + 1][2] - colors[j][2]) / segLen;
+            palette[i + j * segLen] = RGB565(r, g, b);
+        }
+    }
+    for (i = segLen * 5; i < n; i++) {
+        palette[i] = PackRGB565(colors[5]);
+    }
+}
+
+void AudioVisualizerRedYellowPalette(u16* palette, s32 n) {
+    u8 colors[6][3] = {
+        {0x00, 0x00, 0x00}, {0xFF, 0x00, 0x00}, {0xFF, 0xFF, 0x00},
+        {0xFF, 0xFF, 0xFF}, {0xFF, 0xFF, 0xFF}, {0xFF, 0xFF, 0xFF},
+    };
+    s32 segLen = n / 5;
+    int i;
+    int j;
+
+    memset(palette, 0, n * 2);
+    for (i = 0; i < segLen; i++) {
+        for (j = 0; j < 5; j++) {
+            s32 r = colors[j][0] + i * (colors[j + 1][0] - colors[j][0]) / segLen;
+            s32 g = colors[j][1] + i * (colors[j + 1][1] - colors[j][1]) / segLen;
+            s32 b = colors[j][2] + i * (colors[j + 1][2] - colors[j][2]) / segLen;
+            palette[i + j * segLen] = RGB565(r, g, b);
+        }
+    }
+    for (i = segLen * 5; i < n; i++) {
+        palette[i] = PackRGB565(colors[5]);
+    }
+}
+
+void AudioVisualizerRandomGradientPalette(u16* palette, s32 n) {
+    u8 gradients[6][2][3] = {
+        // TODO: green twice and no blue: probably a typo in the original
+        {{0, 0, 0}, {0xFF, 0x00, 0x00}}, {{0, 0, 0}, {0x00, 0xFF, 0x00}}, {{0, 0, 0}, {0x00, 0xFF, 0x00}},
+        {{0, 0, 0}, {0xFF, 0xFF, 0x00}}, {{0, 0, 0}, {0x00, 0xFF, 0xFF}}, {{0, 0, 0}, {0xFF, 0x00, 0xFF}},
+    };
+    u8 (*colors)[3] = gradients[rand() % 6];
+    s32 segLen = n;
+    int i;
+    int j;
+
+    memset(palette, 0, n * 2);
+    for (i = 0; i < segLen; i++) {
+        for (j = 0; j < 1; j++) {
+            s32 r = colors[j][0] + i * (colors[j + 1][0] - colors[j][0]) / segLen;
+            s32 g = colors[j][1] + i * (colors[j + 1][1] - colors[j][1]) / segLen;
+            s32 b = colors[j][2] + i * (colors[j + 1][2] - colors[j][2]) / segLen;
+            palette[i + j * segLen] = RGB565(r, g, b);
+        }
+    }
+    for (i = segLen * 1; i < n; i++) {
+        palette[i] = PackRGB565(colors[1]);
+    }
+}
+
+void AudioVisualizerPurpleCyanPalette(u16* palette, s32 n) {
+    u8 colors[5][3] = {
+        {0x00, 0x00, 0x00}, {0x50, 0x00, 0x80}, {0x8C, 0x00, 0xFA}, {0x00, 0x50, 0xFF}, {0x00, 0xFF, 0xFF},
+    };
+    s32 segLen = n / 4;
+    int i;
+    int j;
+
+    memset(palette, 0, n * 2);
+    for (i = 0; i < segLen; i++) {
+        for (j = 0; j < 4; j++) {
+            s32 r = colors[j][0] + i * (colors[j + 1][0] - colors[j][0]) / segLen;
+            s32 g = colors[j][1] + i * (colors[j + 1][1] - colors[j][1]) / segLen;
+            s32 b = colors[j][2] + i * (colors[j + 1][2] - colors[j][2]) / segLen;
+            palette[i + j * segLen] = RGB565(r, g, b);
+        }
+    }
+    for (i = segLen * 4; i < n; i++) {
+        palette[i] = PackRGB565(colors[4]);
+    }
+}
+
+void AudioVisualizerLerpPalette(u16* from, u16* to, u16* out, s32 n, s32 step, s32 steps) {
+    int i;
+    int j;
+    s32 b[3];
+    s32 a[3];
+
+    for (i = 0; i < n; i++) {
+        a[0] = (*from >> 8) & 0xF8;
+        a[1] = (*from >> 3) & 0xFC;
+        a[2] = (*from++ << 3) & 0xF8;
+        b[0] = (*to >> 8) & 0xF8;
+        b[1] = (*to >> 3) & 0xFC;
+        b[2] = (*to++ << 3) & 0xF8;
+        for (j = 0; j < 3; j++) {
+            a[j] += step * (b[j] - a[j]) / steps;
+        }
+        out[i] = RGB565(a[0], a[1], a[2]);
+    }
+    DCStoreRange(out, n * 2);
+}
+
+void AudioVisualizerUpdateFire(StereoSample* samples, s32 numSamples) {
+    s32 width = AudioVisualizerState->width;
+    s32 height = AudioVisualizerState->height;
+    u8* work = AudioVisualizerState->workBuffer;
+    u8* row = &work[width * (height - 1)];
+    int x;
+    int y;
+    s32 v;
+
+    for (x = 0; x < width; x++) {
+        s32 idx = x * numSamples / width;
+        v = (VIS_ABS(samples[idx].l) + VIS_ABS(samples[idx].r)) / 48;
+        if (v > 255) {
+            v = 255;
+        }
+        row[x] = v;
+    }
+    for (y = 1; y < height - 1; y++) {
+        row = &work[y * AudioVisualizerState->width];
+        for (x = 1; x < width - 1; x++) {
+            u8* below = &row[x + AudioVisualizerState->width];
+            v = (row[x - 1] + row[x + 1] + below[-1] + below[1] + below[0]) / 5 - 1;
+            if (v < 0) {
+                v = 0;
+            }
+            AudioVisualizerSetTexel(x, y - 1, v);
+            (row - AudioVisualizerState->width)[x] = v;
+        }
+    }
+    DCStoreRange(AudioVisualizerState->texture, AudioVisualizerState->textureSize);
+}
+
+void AudioVisualizerInit(s32 width, s32 height) {
+    int x;
+    int y;
+    u8* out;
+    BOOL enabled;
+    PAD_STACK(8);
+
+    AudioVisualizerState = OSAllocFromHeap(__OSCurrHeap, sizeof(VisualizerState));
+    memset(AudioVisualizerState, 0, sizeof(VisualizerState));
+    AudioVisualizerState->sampleBufCapacity = 0x1180;
+    FFTInitBitReverseTable(AudioVisualizerState->fftBitReverseTable, VIS_FFT_SIZE);
+    AudioVisualizerState->width = width;
+    AudioVisualizerState->height = height;
+    AudioVisualizerState->textureSize = AudioVisualizerState->width * AudioVisualizerState->height;
+    AudioVisualizerState->tilesX = AudioVisualizerState->width >> 3;
+    AudioVisualizerState->tilesY = AudioVisualizerState->height >> 2;
+    AudioVisualizerState->texture = OSAllocFromHeap(__OSCurrHeap, AudioVisualizerState->textureSize);
+    memset(AudioVisualizerState->texture, 0, AudioVisualizerState->textureSize);
+    AudioVisualizerState->workBuffer = OSAllocFromHeap(__OSCurrHeap, AudioVisualizerState->textureSize);
+    memset(AudioVisualizerState->workBuffer, 0, AudioVisualizerState->textureSize);
+    AudioVisualizerState->tlutData = OSAllocFromHeap(__OSCurrHeap, VIS_PALETTE_SIZE * sizeof(u16));
+    memset(AudioVisualizerState->tlutData, 0, VIS_PALETTE_SIZE * sizeof(u16));
+    GXInitTlutObj(&AudioVisualizerState->tlutObj, AudioVisualizerState->tlutData, GX_TL_RGB565, VIS_PALETTE_SIZE);
+    AudioVisualizerRedYellowPalette(AudioVisualizerState->paletteTo, VIS_PALETTE_SIZE);
+    memcpy(AudioVisualizerState->paletteFrom, AudioVisualizerState->tlutData, VIS_PALETTE_SIZE * sizeof(u16));
+    AudioVisualizerState->paletteFadeStep = 0;
+    for (y = 1; y < AudioVisualizerState->height - 2; y++) {
+        out = AudioVisualizerState->workBuffer + y * AudioVisualizerState->width;
+        out++;
+        for (x = 1; x < AudioVisualizerState->width - 1; x++) {
+            *out++ = AudioVisualizerGetTexel(x, y);
+        }
+    }
+    GXInitTexObjCI(&AudioVisualizerState->texObj, AudioVisualizerState->texture, AudioVisualizerState->width,
+                   AudioVisualizerState->height, GX_TF_C8, GX_CLAMP, GX_CLAMP, GX_FALSE, GX_TLUT0);
+    GXInitTexObjLOD(&AudioVisualizerState->texObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    enabled = OSDisableInterrupts();
+    AudioVisualizerState->prevDMACallback = AIRegisterDMACallback(AudioSettingsDMACallback);
+    OSRestoreInterrupts(enabled);
+}
+
+static const u16 SoundTestCheatButtonSequence[11] = {
+    PAD_BUTTON_UP,   PAD_BUTTON_UP,    PAD_BUTTON_DOWN, PAD_BUTTON_DOWN, PAD_BUTTON_LEFT, PAD_BUTTON_RIGHT,
+    PAD_BUTTON_LEFT, PAD_BUTTON_RIGHT, PAD_BUTTON_A,    PAD_BUTTON_X,    PAD_TRIGGER_Z,
+};
+
+void AudioVisualizerUpdate(void) {
+    int x;
+    int y;
+    u8* out;
+    BOOL enabled;
+
+    if (AudioVisualizerState == NULL) {
+        return;
+    }
+    if (ButtonDownBitfield[0] & PAD_TRIGGER_Z) {
+        AudioVisualizerState->mode++;
+        if (AudioVisualizerState->mode >= 4) {
+            AudioVisualizerState->mode = 0;
+        }
+        switch (AudioVisualizerState->mode) {
+        case 2:
+            memset(AudioVisualizerState->spectrumPeaks, 0xFF, sizeof(AudioVisualizerState->spectrumPeaks));
+            memset(AudioVisualizerState->spectrumBars, 0xFF, sizeof(AudioVisualizerState->spectrumBars));
+            AudioVisualizerPurpleCyanPalette(AudioVisualizerState->paletteTo, VIS_PALETTE_SIZE);
+            memcpy(AudioVisualizerState->paletteFrom, AudioVisualizerState->tlutData, VIS_PALETTE_SIZE * sizeof(u16));
+            AudioVisualizerState->paletteFadeStep = 0;
+            memcpy(AudioVisualizerState->workBuffer, AudioVisualizerState->texture, AudioVisualizerState->textureSize);
+            break;
+        case 3:
+            AudioVisualizerPurpleWhitePalette(AudioVisualizerState->paletteTo, VIS_PALETTE_SIZE);
+            memcpy(AudioVisualizerState->paletteFrom, AudioVisualizerState->tlutData, VIS_PALETTE_SIZE * sizeof(u16));
+            AudioVisualizerState->paletteFadeStep = 0;
+            memset(AudioVisualizerState->workBuffer, 0, AudioVisualizerState->textureSize);
+            for (y = 1; y < AudioVisualizerState->height - 2; y++) {
+                out = AudioVisualizerState->workBuffer + y * AudioVisualizerState->width;
+                out++;
+                for (x = 1; x < AudioVisualizerState->width - 1; x++) {
+                    *out++ = VIS_TEXEL(AudioVisualizerState, x, y);
+                }
+            }
+            break;
+        case 1:
+            AudioVisualizerRandomGradientPalette(AudioVisualizerState->paletteTo, VIS_PALETTE_SIZE);
+            memcpy(AudioVisualizerState->paletteFrom, AudioVisualizerState->tlutData, VIS_PALETTE_SIZE * sizeof(u16));
+            AudioVisualizerState->paletteFadeStep = 0;
+            for (y = 1; y < AudioVisualizerState->height - 2; y++) {
+                out = AudioVisualizerState->workBuffer + y * AudioVisualizerState->width;
+                out++;
+                for (x = 1; x < AudioVisualizerState->width - 1; x++) {
+                    *out++ = VIS_TEXEL(AudioVisualizerState, x, y);
+                }
+            }
+            break;
+        default:
+        case 0:
+            AudioVisualizerRedYellowPalette(AudioVisualizerState->paletteTo, VIS_PALETTE_SIZE);
+            memcpy(AudioVisualizerState->paletteFrom, AudioVisualizerState->tlutData, VIS_PALETTE_SIZE * sizeof(u16));
+            AudioVisualizerState->paletteFadeStep = 0;
+            for (y = 1; y < AudioVisualizerState->height - 2; y++) {
+                out = AudioVisualizerState->workBuffer + y * AudioVisualizerState->width;
+                out++;
+                for (x = 1; x < AudioVisualizerState->width - 1; x++) {
+                    *out++ = VIS_TEXEL(AudioVisualizerState, x, y);
+                }
+            }
+            break;
+        }
+    }
+    if (ButtonDownBitfield[0] != 0) {
+        if (ButtonDownBitfield[0] == SoundTestCheatButtonSequence[SoundTestCheatProgress]
+            && (SoundTestCheatProgress != 10 || AudioVisualizerState->mode == 0)) {
+            SoundTestCheatProgress++;
+            if (SoundTestCheatProgress == 11) {
+                SoundTestCheatEnabled = 1;
+                SoundTestCheatCharacter = JetSkis[0].character;
+                if (SoundTestCheatCharacter >= 8) {
+                    SoundTestCheatCharacter = 0;
+                }
+                PlaySfx(0xCC, 0x7F, 0x40);
+            }
+        } else {
+            SoundTestCheatProgress = 0;
+        }
+    }
+    enabled = OSDisableInterrupts();
+    AudioVisualizerState->sampleBytesLastFrame = AudioVisualizerState->sampleBytesWritten;
+    AudioVisualizerState->sampleBytesWritten = 0;
+    AudioVisualizerState->sampleBufWriteIdx ^= 1;
+    OSRestoreInterrupts(enabled);
+}
+
+// TODO: registers, and the frame is 8 too big, but it saves 3 registers where the original saves 6
+void AudioVisualizerDrawLine(s32 x0, s32 y0, s32 x1, s32 y1, s32 color, s32 colorStep) {
+    s32 c = color << 14;
+    s32 dx = x1 - x0;
+    s32 stepX = 1;
+    s32 stepY = 1;
+    s32 dy;
+    int i;
+    s32 err;
+    s32 inc;
+
+    if (dx < 0) {
+        dx = -dx;
+        stepX = -1;
+    }
+    dy = y1 - y0;
+    if (dy < 0) {
+        dy = -dy;
+        stepY = -1;
+    }
+    AudioVisualizerSetTexel(x0, y0, c >> 14);
+    if (dy > dx) {
+        inc = dx * 2;
+        err = inc - dy;
+        for (i = dy; i != 0; i--) {
+            c += colorStep;
+            y0 += stepY;
+            if (err > 0) {
+                x0 += stepX;
+                err += (dx - dy) * 2;
+            } else {
+                err += inc;
+            }
+            AudioVisualizerSetTexel(x0, y0, c >> 14);
+        }
+    } else {
+        // TODO: this path shifts again and stores without shifting back, probably a bug in the original
+        c <<= 14;
+        colorStep <<= 14;
+        inc = dy * 2;
+        err = inc - dx;
+        for (i = dx; i != 0; i--) {
+            c += colorStep;
+            x0 += stepX;
+            if (err > 0) {
+                y0 += stepY;
+                err += (dy - dx) * 2;
+            } else {
+                err += inc;
+            }
+            AudioVisualizerSetTexel(x0, y0, c);
+        }
+    }
+}
+
+// A y coordinate from a stereo sample, written like this for the two separate divisions in the asm
+#define SAMPLE_Y(h, sample) ((h) / 2 + (h) * (((sample).l + (sample).r) >> 9) / 2 / 64)
+
+// TODO: registers only
+void AudioVisualizerDrawWaveform(StereoSample* samples, s32 numSamples) {
+    s32 endS = numSamples << 14;
+    s32 endX = AudioVisualizerState->width << 14;
+    s32 size = AudioVisualizerState->textureSize;
+    s32 stepX = endX / numSamples;
+    s32 stepS = 0x4000;
+    s32 prevX = 0;
+    s32 prevY = SAMPLE_Y(AudioVisualizerState->height, samples[0]);
+    s32 x;
+    s32 s;
+    PAD_STACK(8);
+
+    if (stepX < 0x4000) {
+        stepS = endS / AudioVisualizerState->width;
+        stepX = 0x4000;
+    }
+    for (x = stepX, s = stepS; s < endS && x < endX; x += stepX, s += stepS) {
+        s32 y = SAMPLE_Y(AudioVisualizerState->height, samples[s >> 14]);
+        AudioVisualizerDrawLine(prevX >> 14, prevY, x >> 14, y, 0xFF, 0);
+        prevX = x;
+        prevY = y;
+    }
+    DCStoreRange(AudioVisualizerState->texture, size);
+}
+
+// TODO: the frame is 8 too small; the original goes through a pointer to peak[1] and peak[2]
+void AudioVisualizerDrawSpectrumBars(StereoSample* samples, u8 (*peaks)[3], u8 (*bars)[2], s32 numSamples) {
+    s32 endS = numSamples << 14;
+    s32 endX = AudioVisualizerState->width << 14;
+    s32 size = AudioVisualizerState->textureSize;
+    s32 stepX = endX / numSamples;
+    s32 colorStep = 0x200000 / AudioVisualizerState->height;
+    s32 stepS = 0x4000;
+    s32 x;
+    s32 s;
+
+    if (stepX < 0x4000) {
+        stepS = endS / AudioVisualizerState->width;
+        stepX = 0x4000;
+    }
+    stepS *= 2;
+    stepX *= 2;
+    for (x = 0, s = stepS; s < endS && x < endX; x += stepX, s += stepS) {
+        s32 idx = s >> 14;
+        s32 y = SAMPLE_Y(AudioVisualizerState->height, samples[idx]);
+        u8* bar;
+        u8* peak;
+        s32 pixelX;
+        s32 top;
+        s32 fall;
+        s32 next;
+
+        if (y < 1) {
+            y = 1;
+        }
+        bar = bars[idx];
+        if (y < bar[0]) {
+            bar[0] = y;
+            bar[1] = 1;
+        }
+        peak = peaks[idx];
+        if (y < peak[0]) {
+            peak[0] = y;
+            peak[1] = 3;
+            peak[2] = 0;
+        } else if (peak[1] != 0) {
+            peak[1]--;
+        } else {
+            fall = peak[2] >> 2;
+            if (peak[0] < AudioVisualizerState->height - 1 - fall) {
+                peak[0] += fall;
+            } else {
+                peak[0] = AudioVisualizerState->height - 1;
+            }
+            if (peak[2] < 0xFF) {
+                peak[2]++;
+            }
+        }
+        pixelX = x >> 14;
+        top = bar[0];
+        AudioVisualizerDrawLine(pixelX, AudioVisualizerState->height - 1, pixelX, top, 0x80, colorStep);
+        AudioVisualizerSetTexel(pixelX, peak[0], 0xFF);
+        next = top + bar[1];
+        if (next >= AudioVisualizerState->height) {
+            next = AudioVisualizerState->height - 1;
+        }
+        bar[0] = next;
+        if (bar[1] < 0xFA) {
+            bar[1] += next;
+        }
+    }
+    DCStoreRange(AudioVisualizerState->texture, size);
+}
+
+// TODO: the original folds (u >> 14) >> 3 into u >> 17, which the locals of AudioVisualizerGetTexel prevent
+void AudioVisualizerDrawTexturedSpan(s32 x, s32 y, s32 len, s32 u, s32 v, s32 stepU, s32 stepV, u8* out, s32 stride) {
+    int i;
+
+    if (y < 0 || y >= AudioVisualizerState->height) {
+        return;
+    }
+    if (x < 0) {
+        s32 skip = -x;
+        len -= skip;
+        u += stepU * skip;
+        v += stepV * skip;
+        x = 0;
+    }
+    if (x + len > AudioVisualizerState->width) {
+        len -= x + len - AudioVisualizerState->width;
+    }
+    if (len > 0) {
+        out += y * stride + x;
+        for (i = 0; i < len; i++) {
+            *out++ = AudioVisualizerGetTexel(u >> 14, v >> 14);
+            u += stepU;
+            v += stepV;
+        }
+    }
+}
+
+// TODO: logic follows the asm, but the order of the setup loads and the spills differ
+void AudioVisualizerDrawTexturedQuad(s32 (*quad)[2], s32 (*uvs)[2], u8* out, s32 stride) {
+    s32 minY = quad[0][1];
+    s32 first = 0;
+    int i;
+    s32 left;
+    s32 right;
+    s32 edges;
+    s32 leftHeight;
+    s32 rightHeight;
+    s32 leftU, leftV, leftX, stepLeftU, stepLeftV, stepLeftX;
+    s32 rightU, rightV, rightX, stepRightU, stepRightV, stepRightX;
+    s32 x;
+    s32 u;
+    s32 v;
+    s32 y;
+
+    for (i = 0; i < 4; i++) {
+        if (quad[i][1] < minY) {
+            first = i;
+            minY = quad[i][1];
+        }
+    }
+    left = (first + 1) & 3;
+    right = (first - 1) & 3;
+    x = quad[first][0];
+    u = uvs[first][0];
+    y = quad[first][1];
+    v = uvs[first][1];
+    leftHeight = (quad[left][1] - y) >> 14;
+    rightHeight = (quad[right][1] - y) >> 14;
+    if (leftHeight != 0) {
+        stepLeftU = (uvs[left][0] - u) / leftHeight;
+        stepLeftV = (uvs[left][1] - v) / leftHeight;
+        stepLeftX = ((quad[left][0] - x) << 14) / leftHeight;
+    } else {
+        stepLeftV = stepLeftU = stepLeftX = 0;
+    }
+    if (rightHeight != 0) {
+        stepRightU = (uvs[right][0] - u) / rightHeight;
+        stepRightV = (uvs[right][1] - v) / rightHeight;
+        stepRightX = (quad[right][0] - x) / rightHeight;
+    } else {
+        // TODO: stepRightX stays uninitialized here, probably a bug in the original
+        stepRightV = stepRightU = 0;
+    }
+    rightV = v;
+    rightU = u;
+    rightX = x;
+    leftU = rightU;
+    leftV = rightV;
+    leftX = rightX;
+    y >>= 14;
+    edges = 4;
+    while (edges > 0) {
+        while (leftHeight > 0 && rightHeight > 0) {
+            s32 width = (rightX - leftX) >> 14;
+            s32 spanX = leftX >> 14;
+            s32 spanU = leftU;
+            s32 spanV = leftV;
+            s32 du = rightU - leftU;
+            s32 dv = rightV - leftV;
+            if (width > 0) {
+                AudioVisualizerDrawTexturedSpan(spanX, y, width, spanU, spanV, du / width, dv / width, out, stride);
+            }
+            leftU += stepLeftU;
+            rightU += stepRightU;
+            leftV += stepLeftV;
+            rightV += stepRightV;
+            leftX += stepLeftX;
+            rightX += stepRightX;
+            y++;
+            leftHeight--;
+            rightHeight--;
+        }
+        if (leftHeight <= 0) {
+            x = quad[left][0];
+            u = uvs[left][0];
+            v = uvs[left][1];
+            leftHeight = quad[left][1];
+            left = (left + 1) & 3;
+            leftHeight = (quad[left][1] - leftHeight) >> 14;
+            edges--;
+            if (leftHeight != 0) {
+                stepLeftU = (uvs[left][0] - u) / leftHeight;
+                stepLeftV = (uvs[left][1] - v) / leftHeight;
+                stepLeftX = (quad[left][0] - x) / leftHeight;
+            } else {
+                stepLeftV = stepLeftU = stepLeftX = 0;
+            }
+            leftX = x;
+            leftU = u;
+            leftV = v;
+        }
+        if (rightHeight <= 0) {
+            x = quad[right][0];
+            u = uvs[right][0];
+            v = uvs[right][1];
+            rightHeight = quad[right][1];
+            right = (right - 1) & 3;
+            rightHeight = (quad[right][1] - rightHeight) >> 14;
+            edges--;
+            if (rightHeight != 0) {
+                stepRightU = (uvs[right][0] - u) / rightHeight;
+                stepRightV = (uvs[right][1] - v) / rightHeight;
+                stepRightX = (quad[right][0] - x) / rightHeight;
+            } else {
+                stepRightV = stepRightU = stepRightX = 0;
+            }
+            rightX = x;
+            rightU = u;
+            rightV = v;
+        }
+    }
+}
+
+void AudioVisualizerUpdateSpectrum(StereoSample* samples, u8 (*peaks)[3], u8 (*bars)[2], s32 numSamples) {
+    s32 width = AudioVisualizerState->width;
+    int x;
+    int y;
+
+    for (y = 1; y < AudioVisualizerState->height - 1; y++) {
+        u8* out = AudioVisualizerState->workBuffer + y * width + 1;
+        for (x = 1; x < width - 1; x++) {
+            *out++ = AudioVisualizerGetTexel(x, y);
+        }
+    }
+    for (y = 1; y < AudioVisualizerState->height - 1; y++) {
+        u8* row = &AudioVisualizerState->workBuffer[y * width];
+        for (x = 1; x < width - 1; x++) {
+            u8* p = &row[x];
+            u8* above = &row[x - width];
+            u8* below = &row[x + width];
+            AudioVisualizerSetTexel(x, y, (p[0] + above[0] + above[-1] + above[1] + p[-1] + p[1] + below[0] + below[-1] + below[1]) / 10);
+        }
+    }
+    AudioVisualizerDrawSpectrumBars(samples, peaks, bars, numSamples);
+}
+
+void AudioVisualizerUpdateBlurWaveform(StereoSample* samples, s32 numSamples) {
+    s32 width = AudioVisualizerState->width;
+    int x;
+    int y;
+
+    for (y = 1; y < AudioVisualizerState->height - 1; y++) {
+        u8* out = AudioVisualizerState->workBuffer + y * width + 1;
+        for (x = 1; x < width - 1; x++) {
+            *out++ = AudioVisualizerGetTexel(x, y);
+        }
+    }
+    for (y = 1; y < AudioVisualizerState->height - 1; y++) {
+        u8* row = &AudioVisualizerState->workBuffer[y * width];
+        for (x = 1; x < width - 1; x++) {
+            u8* p = &row[x];
+            u8* above = &row[x - width];
+            u8* below = &row[x + width];
+            AudioVisualizerSetTexel(x, y, (p[0] + above[0] + above[-1] + above[1] + p[-1] + p[1] + below[0] + below[-1] + below[1]) / 11);
+        }
+    }
+    AudioVisualizerDrawWaveform(samples, numSamples);
+}
+
+// TODO: registers, and the frame is 8 too small. quad and uvs are flat because only that unrolls like the original.
+void AudioVisualizerUpdateZoomWaveform(StereoSample* samples, s32 numSamples) {
+    s32 quad[8] = {-1, -1, -1, 1, 1, 1, 1, -1};
+    s32 uvs[8] = {0, 0, 0, 1, 1, 1, 1, 0};
+    s32 endX;
+    s32 endY;
+    s32 halfX;
+    s32 halfY;
+    s32 width;
+    int x;
+    int y;
+    int i;
+
+    width = AudioVisualizerState->width;
+    endX = width << 14;
+    endY = AudioVisualizerState->height << 14;
+    halfX = endX / 2;
+    halfY = endY / 2;
+
+    for (i = 0; i < 8; i += 2) {
+        quad[i] = halfX * quad[i] * 66 / 64;
+        quad[i + 1] = halfY * quad[i + 1] * 66 / 64;
+        quad[i] += halfX;
+        quad[i + 1] += halfY;
+        uvs[i] *= endX;
+        uvs[i + 1] *= endY;
+    }
+    memset(AudioVisualizerState->workBuffer, 0, AudioVisualizerState->textureSize);
+    AudioVisualizerDrawTexturedQuad((s32(*)[2])quad, (s32(*)[2])uvs, AudioVisualizerState->workBuffer, width);
+    for (y = 1; y < AudioVisualizerState->height - 1; y++) {
+        u8* row = &AudioVisualizerState->workBuffer[y * width];
+        for (x = 1; x < width - 1; x++) {
+            u8* p = &row[x];
+            u8* above = &row[x - width];
+            u8* below = &row[x + width];
+            AudioVisualizerSetTexel(x, y, (p[0] + above[0] + above[-1] + above[1] + p[-1] + p[1] + below[0] + below[-1] + below[1]) / 10);
+        }
+    }
+    AudioVisualizerDrawWaveform(samples, numSamples);
+}
+
+// fabricated; .sdata2 has its constants before the white of AudioVisualizerDraw, so it is defined before that function
+static void AudioVisualizerFFTToSamples(StereoSample* samples) {
+    FFTStereoSample* fft = AudioVisualizerState->fftBuffer;
+    int i;
+
+    for (i = 0; i < VIS_FFT_SIZE; i++) {
+        s16 l = 16384.0f + (fft[i].l.re - fft[i].l.im) * 0.5f;
+        s16 r = 16384.0f + (fft[i].r.re - fft[i].r.im) * 0.5f;
+        samples[i].l = l;
+        samples[i].r = r;
+    }
+}
+
+// TODO: registers, and the frame is 8 too small; the original saves fewer registers and has a pointer to pos in r28
+void AudioVisualizerDraw(GXTexObj* mask, s32 x0, s32 y0, s32 x1, s32 y1, GXColor* color, f32 u0, f32 v0, f32 u1,
+                         f32 v1) {
+    s16 pos[4][2] = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
+    f32 uv[4][2] = {{0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}};
+    f32 maskUv[4][2] = {{0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}};
+    GXColor white = {0xFF, 0xFF, 0xFF, 0xFF};
+    FFTStereoSample* fft;
+    s32* table;
+    StereoSample* samples;
+    s32 numBytes;
+    int i;
+    s32 w;
+    s32 h;
+
+    if (AudioVisualizerState == NULL) {
+        return;
+    }
+    numBytes = AudioVisualizerState->sampleBytesLastFrame;
+    samples = (StereoSample*)AudioVisualizerState->sampleBuffers[AudioVisualizerState->sampleBufWriteIdx ^ 1];
+    fft = AudioVisualizerState->fftBuffer;
+    table = AudioVisualizerState->fftBitReverseTable;
+    for (i = 0; i < VIS_FFT_SIZE; i++) {
+        fft[i].r.im = 0.0f;
+        fft[i].l.im = 0.0f;
+        fft[i].l.re = samples[i].l;
+        fft[i].r.re = samples[i].r;
+    }
+    FFTStereo(fft, table, VIS_FFT_SIZE);
+    if (AudioVisualizerState->paletteFadeStep <= VIS_PALETTE_FADE_STEPS) {
+        AudioVisualizerLerpPalette(AudioVisualizerState->paletteFrom, AudioVisualizerState->paletteTo,
+                                   AudioVisualizerState->tlutData, VIS_PALETTE_SIZE,
+                                   AudioVisualizerState->paletteFadeStep, VIS_PALETTE_FADE_STEPS);
+        AudioVisualizerState->paletteFadeStep++;
+        if (AudioVisualizerState->paletteFadeStep == VIS_PALETTE_FADE_STEPS + 1 && AudioVisualizerState->mode == 1) {
+            AudioVisualizerState->paletteFadeStep = 0;
+            AudioVisualizerRandomGradientPalette(AudioVisualizerState->paletteTo, VIS_PALETTE_SIZE);
+            memcpy(AudioVisualizerState->paletteFrom, AudioVisualizerState->tlutData, VIS_PALETTE_SIZE * sizeof(u16));
+        }
+    }
+    switch (AudioVisualizerState->mode) {
+    case 2:
+        AudioVisualizerFFTToSamples(samples);
+        AudioVisualizerUpdateSpectrum(samples, AudioVisualizerState->spectrumPeaks, AudioVisualizerState->spectrumBars, 0x100);
+        break;
+    case 3:
+        AudioVisualizerUpdateFire(samples, numBytes / 4);
+        break;
+    case 1:
+        AudioVisualizerUpdateZoomWaveform(samples, numBytes / 4);
+        break;
+    default:
+    case 0:
+        AudioVisualizerUpdateBlurWaveform(samples, numBytes / 4);
+        break;
+    }
+    GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
+    GXSetNumChans(1);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetChanMatColor(GX_COLOR0A0, white);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+    GXLoadTlut(&AudioVisualizerState->tlutObj, GX_TLUT0);
+    GXLoadTexObj(&AudioVisualizerState->texObj, GX_TEXMAP0);
+    w = x1 - x0;
+    h = y1 - y0;
+    for (i = 0; i < 4; i++) {
+        pos[i][0] = x0 + w * pos[i][0];
+        pos[i][1] = y0 + h * pos[i][1];
+    }
+    if (mask == NULL) {
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
+        GXSetNumTexGens(1);
+        GXSetNumTevStages(1);
+        GXSetTevColor(GX_TEVREG1, *color);
+        GXSetTevKAlphaSel(GX_TEVSTAGE0, GX_TEV_KASEL_1);
+        GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+        GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_TEXC, GX_CC_C1, GX_CC_ZERO);
+        GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ONE, GX_CA_A1, GX_CA_ZERO);
+        GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXClearVtxDesc();
+        GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+        GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_S16, 0);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
+        GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+        for (i = 0; i < 4; i++) {
+            GXPosition2s16(pos[i][0], pos[i][1]);
+            GXTexCoord2f32(uv[i][0], uv[i][1]);
+        }
+        GXEnd();
+    } else {
+        GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR0A0);
+        GXSetNumTexGens(2);
+        GXSetNumTevStages(2);
+        GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
+        GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);
+        GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_RASA, GX_CA_TEXA, GX_CA_ZERO);
+        GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXLoadTexObj(mask, GX_TEXMAP1);
+        GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX1, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_S16, 0);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 14);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX1, GX_TEX_ST, GX_F32, 14);
+        GXClearVtxDesc();
+        GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+        GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+        GXSetVtxDesc(GX_VA_TEX1, GX_DIRECT);
+        maskUv[0][0] = u0;
+        maskUv[0][1] = v0;
+        maskUv[1][0] = u1;
+        maskUv[1][1] = v0;
+        maskUv[2][0] = u1;
+        maskUv[2][1] = v1;
+        maskUv[3][0] = u0;
+        maskUv[3][1] = v1;
+        GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+        for (i = 0; i < 4; i++) {
+            GXPosition2s16(pos[i][0], pos[i][1]);
+            GXTexCoord2f32(uv[i][0], uv[i][1]);
+            GXTexCoord2f32(maskUv[i][0], maskUv[i][1]);
+        }
+        GXEnd();
+    }
+}
+
+void AudioVisualizerFree(void) {
+    BOOL enabled;
+    PAD_STACK(8);
+
+    enabled = OSDisableInterrupts();
+    AIRegisterDMACallback(AudioVisualizerState->prevDMACallback);
+    OSRestoreInterrupts(enabled);
+    if (AudioVisualizerState != NULL) {
+        if (AudioVisualizerState->texture != NULL) {
+            OSFreeToHeap(__OSCurrHeap, AudioVisualizerState->texture);
+        }
+        if (AudioVisualizerState->workBuffer != NULL) {
+            OSFreeToHeap(__OSCurrHeap, AudioVisualizerState->workBuffer);
+        }
+        if (AudioVisualizerState->tlutData != NULL) {
+            OSFreeToHeap(__OSCurrHeap, AudioVisualizerState->tlutData);
+        }
+        OSFreeToHeap(__OSCurrHeap, AudioVisualizerState);
+    }
+    AudioVisualizerState = NULL;
+}
+
+
+
+// TODO: registers and frame (0x10 too small). It reads n / 2 consecutive samples, not every second one.
+void AudioSettingsComputeSpeakerLevels(s32 mode, u8* levels) {
+    s32 sums[4];
+    StereoSample* samples;
+    StereoSample* s;
+    s32 n;
+    int i;
+
+    for (i = 0; i < 4; i++) {
+        levels[i] = 0;
+        sums[i] = 0;
+    }
+    if (AudioVisualizerState == NULL) {
+        return;
+    }
+    n = (u32)AudioVisualizerState->sampleBytesLastFrame / 4;
+    samples = (StereoSample*)AudioVisualizerState->sampleBuffers[AudioVisualizerState->sampleBufWriteIdx ^ 1];
+    switch (mode) {
+    case 0:
+        s = samples;
+        for (i = 0; i < n; i += 2) {
+            s32 mono = (s->l + s->r) / 2;
+            sums[2] += VIS_ABS(mono);
+            s++;
+        }
+        levels[2] = sums[2] / n;
+        break;
+    case 1:
+        s = samples;
+        for (i = 0; i < n; i += 2) {
+            sums[1] += VIS_ABS(s->l);
+            sums[0] += VIS_ABS(s->r);
+            s++;
+        }
+        levels[1] = sums[1] / n;
+        levels[0] = sums[0] / n;
+        break;
+    case 2:
+        s = samples;
+        for (i = 0; i < n; i += 2) {
+            s16 l = s->l;
+            s16 r = s->r;
+            s16 absL = VIS_ABS(l);
+            s16 absR = VIS_ABS(r);
+            s32 diff = absL - absR;
+            s32 sum = l + r;
+            s16 rear = sum - VIS_ABS(diff);
+            s16 d;
+            sums[2] += VIS_ABS(rear) >> 1;
+            sums[3] += (s16)(absL + absR - VIS_ABS(sum)) >> 1;
+            d = absR - absL;
+            sums[0] += d < 0 ? 0 : d;
+            d = absL - absR;
+            sums[1] += d < 0 ? 0 : d;
+            s++;
+        }
+        levels[0] = sums[0] / n;
+        levels[1] = sums[1] / n;
+        levels[2] = sums[2] / n;
+        levels[3] = sums[3] / n;
+        break;
+    }
+}

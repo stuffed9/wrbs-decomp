@@ -396,6 +396,13 @@ More seen here:
   `for (i = n * player, p = &particles[i]; ...)` keeps the `mulli` in the loop.
 - **`mr rP, rBase` before a loop is `Base[i]` with a local base.**
   Seen here: indexing `particles[i]`, `positions[i]` and `colors[i]` gave the original's copies, and pointer locals did not (wrParticleTypes: UpdatePSFireworks, InitSplashParticles).
+- **Two unrolled shapes tell you which pass unrolled.**
+  Seen here: `cmpwi rN, 8; ble; ...; srwi r0, rC, 3` is the front-end unroller (`IRO_LoopUnroller`), which gives a factor of 8 and a guard, while `srwi. r0, rN, 2; mtctr; beq` is the back-end `unroll_ctr_loop`.
+  The front-end refuses loops of more than 100 IR nodes (`is_loop_unrollable`), so the back-end shape can mean a bigger source body, like an inline with locals, or a macro with more operators: writing `RGB565` with masks before the shifts changed the factor of a fill loop from 8 to 4 (wrAudioVisualizer).
+- **A loop writing `a[j]` in a stack array keeps it in memory**, reloading after each store; straight-line `a[0]`, `a[1]` is scalarized into registers.
+  Seen here: `for (j = 0; j < 3; j++) a[j] += ...` unrolled into `lwz; ...; stw` against fixed `r1` offsets (AudioVisualizerLerpPalette, 136 wrong lines to 0).
+  In AudioSettingsComputeSpeakerLevels, clearing `sums` in a `for` loop has the same effect on every later access.
+- **A 1-iteration `for (j = 0; j < 1; j++)` also stops the outer loop from being strength-reduced and unrolled**: the index stays `slwi; sthx` (AudioVisualizerRandomGradientPalette, which is the same template as its siblings with one segment).
 - **Pointer advances merge** (SMS): `*p++ = a; *p++ = b;` and `p[0]`/`p[1]` plus `p += 2` all give one `addi`.
 
 ## The stack frame
@@ -409,6 +416,9 @@ Compare local offsets from the **top** of the frame, not from `r1`.
 
 What reserves a slot:
 
+- **Slot counts can suggest an inline's locals.**
+  Seen here: counting 4 bytes per named local, 4 per expression argument and 8 for a return value, a getter (5 locals + return = 0x1C) and a setter (5 locals + 1 argument = 0x18) gave the original frames of UpdateBlurWaveform and UpdateSpectrum.
+  The helpers are still guesses: AudioVisualizerUpdate has the same copy loops with no room for them in its frame.
 - **Unused locals.** Unused locals (structs and scalars alike) get a stack slot; used scalars of 4 bytes or less get a register and no slot.
   Seen here: QvInitDynamicNODVDLOAD has a `DVDFileInfo` and a 4-byte local, left over from copy-paste.
 - **Inline expansions** (SMS). MWCC keeps the slot of each temp, even when the optimizer removes every instruction that used it.

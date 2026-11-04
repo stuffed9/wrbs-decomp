@@ -63,6 +63,10 @@ wrStream.c:
 
 wrAudioVisualizer.c:
 	.text       start:0x80041244 end:0x800449D8
+	.rodata     start:0x8016DD40 end:0x8016DE48
+	.sdata      start:0x80690750 end:0x80690758
+	.sbss       start:0x80691310 end:0x80691318
+	.sdata2     start:0x80692B60 end:0x80692B88
 
 quickView.c:
 	.text       start:0x800449D8 end:0x80044F94

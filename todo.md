@@ -225,6 +225,16 @@
   The meaning of the entries comes from the menu they open, not from seeing the sprites, so check them in Dolphin.
   `lbl_80690A88` (0x18 bytes of `.sdata`: zeros, then `{0, 1, 2, 3}`) is referenced by nothing and is left out of the split, so its owner is unknown.
   `lbl_80691828` and `lbl_80691844` are not renamed; see the comments in the source.
+- **wrAudioVisualizer.c** (the sound test visualizer, its FFT and the sound test cheat): 3 of 22 functions match, and `.rodata`, `.sdata` and `.sdata2` match the DOL (short only by trailing alignment).
+  The rest are drafts that follow the asm, and most only differ in registers or the frame: run `tools/func_diff.py` per function; the source has a `TODO` on each.
+  `AudioVisualizerGetTexel` and `AudioVisualizerSetTexel` are fabricated inline helpers: with them the frames of `UpdateBlurWaveform`, `UpdateSpectrum` and `Init` match, and the copy loops of the first two get the back-end unrolled shape.
+  `AudioVisualizerUpdate` has the same copy loops with a frame of 8, so it can't use them, and its loops use the `VIS_TEXEL` macro: no explanation yet for two spellings of one thing.
+  `AudioVisualizerDrawLine` shifts the color again in its x-major path and stores it without shifting back, `AudioVisualizerDrawTexturedQuad` leaves `stepRightX` uninitialized in one path, and the third random gradient repeats green: these look like bugs in the original.
+  `Init` and `Free` have an unexplained `PAD_STACK(8)`, and so does `DrawWaveform`.
+  Frames still differ in `FFTStereo` (0x20 too small), `AudioSettingsComputeSpeakerLevels` (0x10 too small), `DrawSpectrumBars`, `UpdateZoomWaveform` and `Draw` (8 too small), and `DrawLine` (8 too big, while saving fewer registers).
+  The old `M_PI` symbol is an `.sdata` float with the truncated value `3.14159f`, used only here, now `Pi`.
+  `ButtonDownBitfield` compares signed here (`cmpwi`), while wrPause declares it `u32`; the shared declaration needs checking.
+  The owner of `SoundTestCheatEnabled` and `SoundTestCheatCharacter` is `soundstack.c`, by address and by who reads them.
 - **MTHPMain.c** (the .mvm movie player, see `docs/MVM movie format.md` in the project root): 27 of 30 functions match; the data is split and named.
   `MTHPCalcNeedMemory`, `MTHPSetBuffer` and `MTHPAdvanceFrameAndDecode` differ in registers and have 8 unexplained bytes of frame each (`PAD_STACK(8)`).
   In `MTHPAdvanceFrameAndDecode` the original puts `now` above the constant 0 (r31/r30 vs r27), and an inlined helper returning the elapsed frames explains the frame without the pad, but it does not change those registers, so it is not committed.
