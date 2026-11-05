@@ -123,6 +123,8 @@ Use it to explain a codegen difference, then find a source spelling that a perso
 - **A pooled `.bss` base that is not at the start of the TU's `.bss` means a TU boundary.**
   Seen here: wrLighthouse's viewport functions address their statics from `WindowViewportTables`, 0x58 bytes after the lighthouse globals.
   So they are a separate TU (wrViewport.c), and the pool begins at its first static.
+- **The pool base shows where a TU's `.data` really starts, even far above the code's own data.**
+  Seen here: `InitCourseNST` addresses its strings at `base + 0x3E58`, and `base` is a course name 16 KB before them, so the file name tables at the start of that range are wrCourse's, though the code never touches them.
 - **Pooling counts references.**
   Seen here: a function that reads `Bounds[CourseId].minX`, `.maxX`, `.minZ`, `.maxZ` and `RotAdjusts[CourseId]` addressed both statics from one `.data` base.
   Through a local `bounds = &Bounds[CourseId]` it counted one reference and each static got its own `lis`/`addi` (DrawFreeRoamMapMaybe).
@@ -143,6 +145,8 @@ Use it to explain a codegen difference, then find a source spelling that a perso
 - **A local object can be referenced by data that only looks like a pointer.**
   Seen here: two words of texture data in `.data` have values inside the particle TPL, so dtk made relocations to it, and `static` then gave an undefined symbol at link time.
   List their addresses in `block_relocations` in config.yml (melee does the same).
+- **A `const` global is read through a copy of its value.**
+  Seen here: `const f32 x = 1.33333f;` emitted the object and a literal with the same value, and the original has one: it was a literal in the call (`UpdateCourseCulling_80090044`).
 - **Uninitialized `.bss` globals did not follow declaration order in quickView**: swapping two changed nothing, and making the first one `static` fixed it.
 - **One global in `.sbss` makes the others global too**, when it has to come first: statics always come before globals (wrBreakable).
 - **`.bss`/`.sbss` order**: globals come out in *reverse* declaration order, statics in declaration order (wrLoader, quickView).
@@ -194,6 +198,8 @@ Use it to explain a codegen difference, then find a source spelling that a perso
 - **Assigning in a condition also keeps fields in registers.**
   `subi r7, r5, 12; extsh r5, r7; sth r7, y; cmpw r5, r8` is `if ((p->y -= 12) < p->targetY)`: the `extsh` models the truncated value of the assignment, and no field is reloaded (CreditsStateUpdate).
   An extra `addi rL, rT, 0` after every `lha` of a search loop went away with `if ((l = &a[i])->state == 0) break;` (same function).
+- **Two conversions of one value that are read back separately are a `s32` local read twice.**
+  Seen here: `s32 cellZ = expr; if (grid[(cellZ << 5) + cellX] == -1) grid[(cellZ << 5) + cellX] = i;` gives one `fctiwz` with two `stfd`s (`InitCourseNST`, `UpdateCourseCulling_80090044`).
 - **Assigning in the condition**: `cmpwi r3; stw r3, global` (compare before store, no reload) comes from `if ((global = f()) > N)`.
   Writing `global = f(); if (global > N)` reloads the global (PtclObjInit).
 - **`bgt body; b end` instead of `ble end`**: the condition is an early `return`, not part of the `if` around the body.
@@ -325,6 +331,9 @@ Seen here (QueueVoiceSfx, all three needed to match):
 - **Reassigning a truncated parameter**: `extsh r0, r4; mr r3, r0` before a `blr`, with other paths using `r4` without `extsh`, is `s32 weather` with `weather = (s16)weather; return weather;`; `return (s16)weather;` gives `extsh r3, r4` (GetWeatherIndexForDifficulty).
 - **Reused parameter**: a param moved to a saved register at entry (`addi r24, r3, 0`) and later truncated in place (`clrlwi r24, r24, 16`) is one variable: `fxId &= 0xFFFF;`, not `u16 fx = fxId;`.
   (`fxId = (u16)fxId;` was worse.)
+- **Spilled address registers mean no pointer locals.**
+  Seen here: `InitCourseNST` keeps `&CourseSceneQvStruct` at `0xB4(r1)` and has `addi r14, r4, 0x8`, `addi r3, r18, 0x14; lwz r3, 0(r3)`.
+  Writing the globals directly instead of through `qv` and `courseQv` locals gave all of those, and about 70 wrong lines went away.
 - **No local pointer to a global**: a saved register holding `&Global` from the prologue is usually the compiler caching the address, not a `Foo* p = &Global;` in the source.
   Write `Global.field`.
 - **Operand registers of `a * b` swapped**: compute one operand into a temp on its own line, with the temp declared at the top of the function (declaring it in the inner block did not work).
@@ -371,6 +380,9 @@ More seen here:
   Eight `HullPointLeavesTrack(...) ? bit : 0` terms in one OR expression keep eight registers live; together with the other loop state that uses all 18 callee-saved registers, and the compiler spills `i` and a `u8` flag to the stack (UpdateJetSkiGroundTracks).
   Eight `mask |= ...` statements do not.
   So "the original keeps its loop counter on the stack" means register pressure, not `volatile` or an address-taken local.
+- **`x & ~(x >> 31)`** (`srawi rT, rX, 31; andc rD, rX, rT`) is in the source.
+  Seen here: a clamp to 0..31 written as `x = 31 - x; x &= ~(x >> 31); x = 31 - x; x &= ~(x >> 31);` matches the instructions (`DrawCourseGeometry`).
+  A ternary wasn't tried here, so this doesn't rule one out.
 - **A local for a derived value adds a truncation.**
   `s16 cx = fbWidth / 2; left = cx - w / 2; right = cx + w / 2;` gave an `extsh` that the original lacks; writing `fbWidth / 2` in both expressions matched (DrawFreeRoamCompass).
 - **A reused counter plus a short-lived copy**: `k = start; start += len; end = start (clamped); ... start = end;` keeps `start` and `end` in different registers, while a single `start` does not (DrawJetSkiGroundTracks, not matched yet).
@@ -459,6 +471,8 @@ More seen here:
 - **A 1-iteration `for (j = 0; j < 1; j++)` also stops the outer loop from being strength-reduced and unrolled**: the index stays `slwi; sthx` (AudioVisualizerRandomGradientPalette, which is the same template as its siblings with one segment).
 - **A chained init also keeps `slwi rP, rI, 2` for the base of the first loop.**
   Seen here: `for (i = count = 0; ...)` gave `li rI, 0; slwi rP, rI, 2`, where `count = 0; for (i = 0; ...)` folds the shift (GetSizeOfSetupDLListP).
+- **A full `for (c = 0; c < 4; c++)` can stay in the code with its tests of a constant.**
+  Seen here: `clrlwi. r0, r5, 31` on `li r5, 0`, then `li r5, 1`, and so on, comes from `(c & 1) ? a : b` in a loop that MWCC unrolled completely without propagating `c` (`IsCullCellInFrustum`).
 - **Pointer advances merge** (SMS): `*p++ = a; *p++ = b;` and `p[0]`/`p[1]` plus `p += 2` all give one `addi`.
 
 ## The stack frame
@@ -590,6 +604,12 @@ The DSP library says `May 22 2001`, the dolsdk2001 date.
 - **tools/func_shape.py** (ours): diffs one function with registers and symbol names masked, then prints which original register maps to which of ours.
   So it shows what is structural, and a table like `r25 -> r28, r20 -> r23` shows a rotation at a glance.
   `../venv/Scripts/python.exe tools/func_shape.py <unit> <function>`.
+- **tools/score_unit.py** (ours): rebuilds units and prints the wrong lines per function, with symbol names masked, and how many functions match.
+  `../venv/Scripts/python.exe tools/score_unit.py <unit> [<unit>...]`.
+- **tools/check_unit_data.py** (ours): compares a unit's data sections with its ranges in splits.txt and the DOL, ignoring unrelocated pointers, and lists the symbols of the `.o`.
+  `../venv/Scripts/python.exe tools/check_unit_data.py <unit>`.
+- **tools/gen_course_data.py** (ours): generates `src/wrCourseData.h` and `src/wrCourseCullData.h` from the DOL.
+  `../venv/Scripts/python.exe tools/gen_course_data.py`.
 - **tools/propose_sdk_data_splits.py** (ours): proposes `.data`/`.bss`/`.sdata`/`.sbss`/`.sdata2`/`.rodata` ranges for library TUs (dolphin, musyx, MSL, Runtime, TRK).
   The DOL has no relocations, but dtk's asm in `build/GWRE01/asm` names every data symbol each function uses, so a TU's data is what its code references.
   Data is laid out in TU order, so it walks the symbols by address and gives each to the first referring TU at or after the current one.

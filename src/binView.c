@@ -1,6 +1,7 @@
 #include <dolphin.h>
 #include <math.h>
 #include "placeholder.h"
+#include <wr/course.h>
 #include <wr/scene.h>
 #include <wr/quickview.h>
 
@@ -11,15 +12,6 @@
 
 // TODO: this file's .sdata2 starts with 0.5f, 0.0f, and the original has 0.0f, 0.5f; the rest of it matches.
 
-typedef struct Plane {
-    Vec normal;
-    f32 d; // 0xC
-} Plane;
-
-typedef struct FrustumPlanes {
-    Plane sides[4];
-    Plane nearFar[2]; // 0x40
-} FrustumPlanes;
 
 extern s32 CurFogType;
 

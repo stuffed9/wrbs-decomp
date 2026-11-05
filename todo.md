@@ -11,7 +11,7 @@
   (see docs/matching-notes.md). `musyx/`, `MSL_C`, `Runtime` and `TRK_` TUs still have only `.text`:
   `--write musyx/ MSL_C Runtime TRK_` adds them. The sources in `src/dolphin` don't define all of their data
   yet (and some still have debug-assert strings the original lacks), so most SDK data isn't matched yet.
-- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c, wrReward.c, wrGroundTracks.c and wrFreeRoam.c and wrSpatialSound.c and wrCredits.c and wrOpening.c and wrPause.c and wrParticle.c and wrParticleTypes.c and wrRace.c and binView.c and editMesh.c, which have their data too; wrMusic.c has .bss, .sdata and .sbss; wrStream.c has none yet). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
+- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c, wrReward.c, wrGroundTracks.c and wrFreeRoam.c and wrSpatialSound.c and wrCredits.c and wrOpening.c and wrPause.c and wrParticle.c and wrParticleTypes.c and wrRace.c and binView.c and editMesh.c and wrCourse.c and wrCourseCull.c, which have their data too; wrMusic.c has .bss, .sdata and .sbss; wrStream.c has none yet). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
   still needed before a game file can match.
 - Several file names are guesses (any name without a file name string in the DOL). Only the names
   in `tools/find_tu_boundaries.py`'s `ANCHORS` are proven.
@@ -37,6 +37,23 @@
 
 ## Decomp
 
+- **wrCourse.c** (loads the course scenes from the .env file, sorts them into a cell grid and into draw passes, draws them and their sprites): 2 of 7 functions match; the TU stays `NonMatching`.
+  The name is proven by the `__FILE__` string, and `.data`, `.bss`, `.sdata` and `.sdata2` match the DOL byte for byte, ignoring the pointers.
+  `.data` starts at 0x802C99C0, because the pool base of `InitCourseNST` and `SpriteInit` is there, so the tables of course names, movies and file names belong here.
+  `InitCourseNST`, `DrawCourseGeometry`, `SpriteInit` and `DrawSprites` have the right structure and differ almost only in registers; run `tools/func_shape.py` on them.
+  `UpdateCourseSceneAndCulling` differs in 3 registers.
+  Unexplained frame space: `InitCourseNST` (`PAD_STACK(0x40)`), `SpriteInit` (`PAD_STACK(4)`), `DrawSprites` (`u8 _[0x18]`, `PAD_STACK(0x18)`).
+  `lbl_806916BC` is 4 bytes of `.sbss` that nothing uses, so its definition is fabricated.
+  `GET_MATERIAL_PASS` is a macro and not an inline, because the asm keeps `pass` from the previous iteration when a material's kind is neither 0 nor 1.
+- **wrCourseCull.c** (which cells of the 32x32 grid each player sees, and the point queries the rest of the game uses): 9 of 13 functions match; the TU stays `NonMatching`.
+  The file name is a guess.
+  The boundary comes from `.sdata2`: `0.0f`, `16.0f`, `2048.0f`, `32768.0f`, `1.0f` and the int-to-float double all come a second time from 0x80693608, and the pool base of `.data` moves to `CullCellOffsets`.
+  `InitCourseCulling`, `UpdateCourseCulling_80090044`, `IsCullCellInFrustum` and `IsLineOccludedByCullWalls` differ in registers; the source has a `TODO` on each.
+  `IsCullCellInFrustum` (`PAD_STACK(0x30)`) and `IsPointCulledForPlayer_XYZ` (`PAD_STACK(8)`) have unexplained frame space.
+  `.data`, `.bss` and `.sdata2` match the DOL, ignoring the pointers; `.data` and `.sbss` are 4 bytes short only because of trailing alignment.
+  `src/wrCourseCullData.h` is generated from the DOL, and its objects keep their `lbl_` names because only their course says what they are.
+  `ATTRIBUTE_ALIGN(4)` on `CullGrid`s and cell lists is what gets the layout right; the original's real types may explain it instead.
+  `AspectRatio` in symbols.txt is only the literal `1.33333f`: nothing outside `UpdateCourseCulling_80090044` reads it.
 - **binView.c** (loads a scene, GX state of its materials): 4 of 12 functions match, ignoring symbol names; the TU stays `NonMatching`.
   Run `tools/func_shape.py` on the rest, the source has a `TODO` on each.
   Almost all of what is left is registers, and the frames line up.

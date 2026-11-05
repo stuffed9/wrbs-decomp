@@ -132,7 +132,19 @@ wrPad.c:
 	.sbss       start:0x80691680 end:0x80691690
 
 wrCourse.c:
-	.text       start:0x8008D880 end:0x80091304
+	.text       start:0x8008D880 end:0x8008FE88
+	.data       start:0x802C99C0 end:0x802CDBB0
+	.bss        start:0x8061C270 end:0x8061C2B8
+	.sdata      start:0x806908C0 end:0x806908D0
+	.sbss       start:0x80691690 end:0x806916C8
+	.sdata2     start:0x806935C8 end:0x80693608
+
+wrCourseCull.c:
+	.text       start:0x8008FE88 end:0x80091304
+	.data       start:0x802CDBB0 end:0x802D29E8
+	.bss        start:0x8061C2B8 end:0x8061C948
+	.sbss       start:0x806916C8 end:0x806916E8
+	.sdata2     start:0x80693608 end:0x80693630
 
 wrBreakable.c:
 	.text       start:0x80091304 end:0x80091C04
