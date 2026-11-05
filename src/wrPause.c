@@ -276,7 +276,7 @@ void UpdatePauseMenu(void) {
             if (GameKind.kind == 7) {
                 SetEndOfRacePhase(0);
                 GameKind.kind = 0;
-                GameKind.unk4 = 8;
+                GameKind.numCharacters = 8;
                 ScreenTransitionFlags = 0xD0000000;
                 FadeTransitionStartAlpha = 0x80;
                 TransitionStateMaybe = TRANSITION_FADING;

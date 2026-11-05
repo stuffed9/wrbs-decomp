@@ -1,23 +1,10 @@
 #include <dolphin.h>
 #include "placeholder.h"
+#include <wr/coursefiles.h>
 #include <wr/timerecord.h>
 
 // Copies the game's persistent data (records, settings, unlocks, ghost) to and from the memory card save buffer.
 // The offsets are into that buffer.
-
-typedef struct CourseFiles {
-    char normalEnvFile[20]; // 0x0
-    char stuntEnvFile[20]; // 0x14: stunt mode
-    char weatherFile[20]; // 0x28
-    u8 weatherType; // 0x3C: 0..4, the 5 options given to the player
-    u8 field4_0x3d; // 0x3D
-} CourseFiles; // 0x3E
-
-typedef struct CourseSelectDifficultyState {
-    s16 champCourseRaced[10]; // 0x0: indexed by CourseId, set when a championship race on that course ends
-    s16 courseSelection; // 0x14: cursor index into CourseMenuOrder
-    u8 unk16[0x1C - 0x16];
-} CourseSelectDifficultyState; // 0x1C
 
 void getCardData(void* dst, s32 offset, s32 size);
 void setCardData(void* src, s32 offset, s32 size);

@@ -306,7 +306,7 @@ typedef struct JetSki {
     u32 field198_0x1084; // 0x1084
     RiderAnim requestedAnimMaybe; // 0x1088
     u16 dolphinMode; // 0x108C
-    s16 isCpuControlled; // 0x108E
+    u16 isCpuControlled; // 0x108E
     s32 framesBeached; // 0x1090
     s32 upsideDownFlipCount; // 0x1094
     u32 impactSfxMaybe; // 0x1098

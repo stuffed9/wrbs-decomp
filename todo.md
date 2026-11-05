@@ -13,7 +13,7 @@
   (see docs/matching-notes.md). `musyx/`, `MSL_C`, `Runtime` and `TRK_` TUs still have only `.text`:
   `--write musyx/ MSL_C Runtime TRK_` adds them. The sources in `src/dolphin` don't define all of their data
   yet (and some still have debug-assert strings the original lacks), so most SDK data isn't matched yet.
-- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c, wrReward.c, wrGroundTracks.c and wrFreeRoam.c and wrSpatialSound.c and wrCredits.c and wrOpening.c and wrPause.c and wrParticle.c and wrParticleTypes.c, which have their data too; wrMusic.c has .bss, .sdata and .sbss; wrStream.c has none yet). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
+- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c, wrReward.c, wrGroundTracks.c and wrFreeRoam.c and wrSpatialSound.c and wrCredits.c and wrOpening.c and wrPause.c and wrParticle.c and wrParticleTypes.c and wrRace.c, which have their data too; wrMusic.c has .bss, .sdata and .sbss; wrStream.c has none yet). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
   still needed before a game file can match.
 - Several file names are guesses (any name without a file name string in the DOL). Only the names
   in `tools/find_tu_boundaries.py`'s `ANCHORS` are proven.
@@ -179,6 +179,13 @@
   Only `best` (r6 in the original, r0 here) and the `j` / pointer register swap in that loop differ.
   `SoundInstance` field names (`maxDist`/`minDist`, `offsetX`) are guesses.
   The listeners are `Cameras`, the only caller passes it; `field13_0x70` and `field14_0x74` are used as a direction there.
+- **wrRace.c** is linked (`Matching`).
+  `DefaultStateUpdate` has an unexplained `PAD_STACK(8)`, while `RaceStateUpdate` needs none.
+  The empty countdown loop at the end of `InitRaceSessionAndPlayers` only unrolls with a dead read in its body (`JetSkis[i].character;`); the field is a guess, and it is probably stripped debug code.
+  `lbl_802DFD6C`, `lbl_802DFD80`, `lbl_802DFDA0` and the pointer table `lbl_802DFDC8` are not referenced by any code found, and their meaning (rectangles per window for 2, 3 and 4 players) is a guess.
+  `StrippedWeatherCheck` is a fabricated stand-in for a stripped function, to keep the "MATCHING WEATHER VARIATION PROBLEM" string in `.data`.
+  `lbl_80690AA8` (a pointer read only by wrMainMenu) may belong to wrParticleTypes.c instead: nothing decides the boundary.
+  `JetSki.isCpuControlled` is now `ushort` in Ghidra (52 of 53 reads at that offset in `build/GWRE01/asm/wr*.s` are `lhz`), and `include/wr/jetski.h` has it by hand until the next export.
 - **wrCredits.c** is linked (`Matching`).
   `CreditsUnusedCounter` is only incremented, never read.
   `lbl_80691100` (set to start the wave background's fade out) and `lbl_80691102` (0 when it is done) belong to waveBG.c; their exact meaning is not checked.
