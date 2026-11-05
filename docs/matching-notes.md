@@ -59,6 +59,7 @@ Use it to explain a codegen difference, then find a source spelling that a perso
 ## Compiler facts
 
 - Game code: GC/1.0, 1.1 or 1.2.5 (we use 1.2.5).
+  Seen here: wrFreeRoam's functions compile the same on all three, and 1.1p1 is worse (`DrawFreeRoamCompass` goes from 0 to 58 wrong lines), so the version doesn't explain its stack differences.
   Not 1.2.5n: the game has instructions scheduled after `addi r1, r1, N` (stack frame freed), which the 1.2.5n patch prevents.
   Not 1.3+: those store LR after the `stwu`, the game stores it before (`mflr r0; stw r0, 0x4(r1); stwu ...`).
 - Game code is built with `-inline auto` and without `-inline deferred`.
@@ -388,6 +389,22 @@ More seen here:
 - **A statement computed early shows in the `subfic` order**: `k = 2 - j;` at the top of a loop, before a clamp, with `k * 2` at the uses, matched where `(2 - j) * 2` at the uses did not (RewardStateInit).
 - **One load used for a store and a later sum** is `x = a[i].x; p->x = x; ... p->v = x + v;`, with the sums computed before their stores (ApplyImpactVelocityToFragmentsMaybe).
 - **Stores that skip the address registers other stores share** can go through an inlined setter: `OpeningVoiceLines[1]` is `0x4(r31)` while `r29` already holds that address (OpeningStateInit).
+- **The asm's load order is not the source's.**
+  The scheduler moves loads, but the colouring keeps the source order, so swapping two statements can fix the registers and leave the instructions in the same order.
+  Seen here: `positions = ...; colors = ...;` matches although the asm loads `colors` first (UpdateSplashParticles), and `NumStuntRings++; total = ++NumBreakables;` matches although the asm stores `NumBreakables` first (LoadStuntRingsFromBlock).
+  Try this before temps or aliases: it is cheap, and both functions had failed on spellings with more variables.
+- **`addi rA, rP, off` used only by a store, next to a load `off(rP)`**: the left side was written through an expression that MWCC keeps as an address, and the load is a separate statement.
+  Seen here: `u16 timer = scene->objs[i]->t; scene->objs[i]->t = (timer + step) % n;` matches, where a `GeomStruct* obj` local has no `addi` and a single expression swaps the operands of the `add` (AdvanceQvTexAnim).
+  The same shape is in `SpawnJetSkiSparkleParticles` (`alive`), not solved yet.
+- **`if ((x = expr) == 0.0f)` removes the `fmr` before an inlined `sqrtf`**, where `x = expr; if (x == 0.0f)` copies `x` into the inline's parameter (ApplySubmergedHullKeelDamping).
+- **A named result of an inlined call explains 8 bytes of frame**: `int idx = AddMusicTrack(path); return idx;` matches with no padding, where `return AddMusicTrack(path);` is 8 bytes short (RegisterMusicTrack).
+  This is the "call result that should have a name" case below.
+- **A statement after the loop body vs in the `for`**: `for (...; i *= 2, half >>= 1)` gives `slwi` before `srawi`, and `half >>= 1;` at the end of the body gives them in the other order (FFTInitBitReverseTable).
+- **A dead volatile load** comes from a bare `Music.state;`; a named local gets a slot and other registers (FadeOutMusic).
+- **`j + i` vs `i + j` and the order of `int j; int i;`** together fixed swapped counters where neither did alone (FFTInitBitReverseTable), and `p` before `i` in the declarations together with the statement order fixed another (RespawnTumblingParticles).
+  So when one change does nothing, try it in combination with the others.
+- **A wrong field width can hide**: `stb` vs `stw` counts as one line and the score stays near 100%; `PSParticle.unk1C` is one byte, not an `s32` (RespawnTumblingParticles).
+  `tools/func_shape.py` lists these on their own.
 
 ## Loops
 
@@ -459,7 +476,10 @@ What reserves a slot:
 - **A `GXColor` local passed by value keeps an unused slot where it is declared**, and the argument copy goes at the bottom of the frame.
   Seen here: the "4 unknown bytes" between `tmp` and `camForward` were `fogColor2` declared there, with no padding needed (DrawLighthouse).
   Try this first for the other unexplained 4-byte gaps with GX colors.
+  It didn't help in DrawFreeRoamMapMaybe: there the frame grows, because ours has its own 4-byte object above the argument copies.
 - **Padding inside a loop or inner block goes below the conversion slots**, where function-level `PAD_STACK` does not (RewardStateInit).
+- **`Mtx` and `Vec` are not 8-aligned**: `StackFrameEABI_GetTypeAlignment` gives them 4, so a local sitting 4 bytes off from the original is a missing or extra object, not alignment.
+  `refs/mwcc` allocates the `locals` list from the bottom up, then the temporaries, and rounds the total to 8.
 - Each int-to-float conversion site reserves 8 bytes (SMS).
   A struct or array local reserves its slot even when it lives in registers.
   A constant local that MWCC folds at every use keeps its slot.
@@ -545,6 +565,10 @@ The DSP library says `May 22 2001`, the dolsdk2001 date.
   Variants are text replacements in a Python file, or `--decl-orders` for every order of the function's declarations.
   The source is restored unless `--keep` (keeps the best).
   `../venv/Scripts/python.exe tools/try_variants.py <unit> <function> (<variants.py> | --decl-orders) [--keep]`.
+  A replacement changes the first place the text is found, so sibling functions with the same lines need a longer anchor: when every variant gets the same score, check that the edit landed in the right function (the four palette functions in wrAudioVisualizer).
+- **tools/func_shape.py** (ours): diffs one function with registers and symbol names masked, then prints which original register maps to which of ours.
+  So it shows what is structural, and a table like `r25 -> r28, r20 -> r23` shows a rotation at a glance.
+  `../venv/Scripts/python.exe tools/func_shape.py <unit> <function>`.
 - **tools/propose_sdk_data_splits.py** (ours): proposes `.data`/`.bss`/`.sdata`/`.sbss`/`.sdata2`/`.rodata` ranges for library TUs (dolphin, musyx, MSL, Runtime, TRK).
   The DOL has no relocations, but dtk's asm in `build/GWRE01/asm` names every data symbol each function uses, so a TU's data is what its code references.
   Data is laid out in TU order, so it walks the symbols by address and gives each to the first referring TU at or after the current one.

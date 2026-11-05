@@ -39,9 +39,9 @@
 
 ## Decomp
 
-- **wrSetCourse.c** (course layout from the .env file, course-out buoys and their grid, area checks): 20 of 30 functions match, ignoring symbol names; the TU stays `NonMatching`.
-  Close: `LoadStuntRingsFromBlock` and `InitRaceLayoutFromEnvFile` differ by registers in a few lines, `InitJumpQv` and `AdvanceQvTexAnim` too.
-  `AdvanceQvTexAnim` has an `addi r9, r3, 0x44` for the address of the timer that our source doesn't produce.
+- **wrSetCourse.c** (course layout from the .env file, course-out buoys and their grid, area checks): 22 of 30 functions match, ignoring symbol names; the TU stays `NonMatching`.
+  Close: `InitRaceLayoutFromEnvFile` and `InitJumpQv` differ by registers in a few lines.
+  `InitJumpQv` skips `r3` and `r5` for the file pointer and the offsets, as if two more values were live; spellings with a `FileContents*` local or direct reads were not closer.
   Mostly registers, with the right structure: `InitBreakables`, `InitBuoys_800c0688`, `BuildCourseOutBuoyGrid`, `AddCourseOutBuoys_ByDifficulty`, `LoadStuntLayoutFromBlock`.
   Least done: `LoadRaceBuoysFromBlock` (lap 1 is written differently from laps 2 and 3 in the original, and ours are one template).
   `#pragma auto_inline off` is a deduction: it matches the `bl`s in `FreeJumps` and `LoadStuntLayoutFromBlock`, but nothing else shows that it existed.
@@ -50,9 +50,8 @@
   `lbl_80171770` and the jump/OBB tables at 0x8033C1CC stay `extern`: their addresses are outside this TU's data.
   `Buoy.field27_0xd2` is now `short` in Ghidra (the original stores it with `li r0, -1`), and `include/wr/buoy.h` has it by hand until the next export.
   `wrGhost.c` declares `AdvanceQvTexAnim` with an `s32` second parameter, here it is `s16`; check which is right.
-- **wrWater.c** (water level per lap, hull buoyancy): `UpdateWaterAndWaves` matches; the other three are not at 100%.
+- **wrWater.c** (water level per lap, hull buoyancy): `UpdateWaterAndWaves` and `ApplySubmergedHullKeelDamping` match; the other two are not at 100%.
   `InitWaterAndWaves` has one register (`NumHumanPlayers` in r4 vs r0, so something in r0 and r3 interferes with it in the original); 6 minutes of permuter gave only noise at the same score, and neither an inline helper nor a `while` changes it.
-  `ApplySubmergedHullKeelDamping` a few at the start (ours copies `lenSq` for `sqrtf`).
   `ApplyHullBuoyancy`: float registers and the loop preheader order differ, and the fade check's `bge; b` only comes out with a `k = k;` in an empty branch, which is not committed.
   3 minutes of permuter gave no usable idea.
   It has `PAD_STACK(4)`, which lines up every stack slot.
@@ -117,11 +116,11 @@
   The record tables are `[course][rank]` arrays (`TimeRecord x[10][3]`): with `[i * 3 + j]` indexing MWCC does not strength-reduce them into pointer steps.
   `ResetGameDataToDefaults` has an unexplained `PAD_STACK(0x10)`.
   `TimeRecord` and the save buffer offsets are unverified guesses at the layout.
-- **wrMusic.c** (background music streamed from disc through the AI stream): 21 of 25 functions match.
+- **wrMusic.c** (background music streamed from disc through the AI stream): 23 of 25 functions match.
   The state is one `.bss` blob (`MusicStream`, symbol `FileIdxToDvdEntry` in symbols.txt) that only this TU touches.
-  `OnMusicStreamStatusFetched`, `RegisterMusicTrack` (frame 8 bytes too small), `PlayMusicStream` (registers) and
-  `FadeOutMusic` (one extra dead volatile load) do not match yet (see the TODOs in the source).
-  For `PlayMusicStream`, declaration order changes nothing, and 6 minutes of permuter gave only noise that moves or repeats stores.
+  `OnMusicStreamStatusFetched` and `PlayMusicStream` (registers) do not match yet (see the TODOs in the source).
+  For `PlayMusicStream`, declaration order, the type of `fileIdx` and the order of the `flags` statements change nothing, and 6 minutes of permuter gave only noise that moves or repeats stores.
+  `FadeOutMusic` matches with a bare `Music.state;` statement: the original has a dead volatile load, and this is the only spelling tried that gives it (`int state = Music.state;` does not), so it may be a stripped debug macro.
   `UpdateMusicFadeOutAndStop`, `UpdateMusicStream` and `ShutdownMusicStreamBlocking` have a `PAD_STACK(8)`: all three inline `OnMusicStreamCancelled(0, NULL)`.
   A named `s32` local passed as the result argument gave the same frame, so the cause is probably in that inline.
   Data is not split to `.data`/`.sdata` completely: `MusicFileDefaultVolumes` (a pointer in `.sdata`) belongs to the sound code before it.
@@ -156,7 +155,9 @@
   `lbl_8016DA20` (track texture per surface type) and `lbl_8016DA44` (texture coordinates) are `.rodata` that may be shared; not split yet.
   `JetSkiGroundTracksSource` is written but its readers (if any) are not checked.
 - **wrFreeRoam.c**: five of six functions match, `.text` and every data section split.
-  `DrawFreeRoamMapMaybe` (96%): 4 unknown bytes of stack between `color` and `proj`, and the original schedules the `pos.x` / `pos.y` division differently.
+  `DrawFreeRoamMapMaybe` (96%): the original has a 4-byte object at 0xB4 between `color` and `proj`, and ours has one at 0x14, right above the two `GXColor` argument copies; the second is not a named local or the `color` initializer, so moving it is the open question.
+  A `GXColor` declared at 0xB4 (the DrawLighthouse lead) only grows the frame to 0x1A0, because our 0x14 slot stays.
+  The original also schedules the `pos.x` / `pos.y` division differently, and `left`, `right` and `bottom` are in r31 to r29, above the `y` parameter in r28, which no declaration order gives.
   `UpdateFreeRoamMapIconRotation`, `DrawFreeRoamCompass` and `DrawJetSkiGroundTracks` each have 4 unexplained bytes at the low end of the frame (`PAD_STACK(4)`): maybe one common cause.
   `.data`, `.sdata`, `.rodata` and the `.sbss` layout match; `.bss` and `.rodata` are 4 bytes short of the split only because of trailing alignment.
   `FreeRoamMapBoundsArray` is a fabricated name for the 9x4 floats after the path table.
@@ -193,8 +194,9 @@
   `wrParticleTypes.c` is a guessed name.
   `UnknownEmptyParticleFunction` is in the second TU because it is the rain descriptor's init callback, which proves nothing.
   `ps = &ParticleSystems[i];` before the first NULL check in `PSCreate` is the only placement tried that gives the original's registers, and it is an odd place for it.
-- **wrParticleTypes.c** (rain, snow, tumbling particles, jetski sparkles, fireworks, splashes): 6 of 20 functions match.
+- **wrParticleTypes.c** (rain, snow, tumbling particles, jetski sparkles, fireworks, splashes): 8 of 20 functions match.
   The rest have a `TODO` each, and they are not linked.
+  `DrawSnowParticles` differs in 2 registers of one `mullw` (4 lines) and `MoveTumblingParticles` in the registers of two loads (10 lines); 3 minutes of permuter each gave no match.
   `MoveRainParticles`, `MoveSnowParticles`, `DrawRainParticles`, `RespawnSnowParticles` and `DrawSplashParticles` are the furthest away.
   `DrawTumblingParticles` computes `i % n` and ignores it, with `n` from the all-zero `lbl_802DFB80[CourseId]`: no spelling tried keeps that dead code.
   `lbl_802DFB80` and `lbl_802DFBD0` are 0x88 bytes that nothing else uses, the second with a pointer to itself.
@@ -211,7 +213,7 @@
   The meaning of the entries comes from the menu they open, not from seeing the sprites, so check them in Dolphin.
   `lbl_80690A88` (0x18 bytes of `.sdata`: zeros, then `{0, 1, 2, 3}`) is referenced by nothing and is left out of the split, so its owner is unknown.
   `lbl_80691828` and `lbl_80691844` are not renamed; see the comments in the source.
-- **wrAudioVisualizer.c** (the sound test visualizer, its FFT and the sound test cheat): 3 of 22 functions match, and `.rodata`, `.sdata` and `.sdata2` match the DOL (short only by trailing alignment).
+- **wrAudioVisualizer.c** (the sound test visualizer, its FFT and the sound test cheat): 4 of 22 functions match, and `.rodata`, `.sdata` and `.sdata2` match the DOL (short only by trailing alignment).
   The rest are drafts that follow the asm, and most only differ in registers or the frame: run `tools/func_diff.py` per function; the source has a `TODO` on each.
   `AudioVisualizerGetTexel` and `AudioVisualizerSetTexel` are fabricated inline helpers: with them the frames of `UpdateBlurWaveform`, `UpdateSpectrum` and `Init` match, and the copy loops of the first two get the back-end unrolled shape.
   `AudioVisualizerUpdate` has the same copy loops with a frame of 8, so it can't use them, and its loops use the `VIS_TEXEL` macro: no explanation yet for two spellings of one thing.
