@@ -425,6 +425,10 @@ More seen here:
 - **`addi rA, rP, off` used only by a store, next to a load `off(rP)`**: the left side was written through an expression that MWCC keeps as an address, and the load is a separate statement.
   Seen here: `u16 timer = scene->objs[i]->t; scene->objs[i]->t = (timer + step) % n;` matches, where a `GeomStruct* obj` local has no `addi` and a single expression swaps the operands of the `add` (AdvanceQvTexAnim).
   The same shape is in `SpawnJetSkiSparkleParticles` (`alive`), not solved yet.
+- **A pointer local to a field also gives `addi rA, rP, off` next to a load `off(rP)`**, because copy propagation folds the load back into `off(rP)`.
+  Seen here: `timer = &obj->t; *timer = (*timer + 16) % n;` swapped two registers into place where a `u16 timer` value did not, and only with `u16* timer` declared second (UpdateCourseSceneAndCulling: 12 wrong lines to 0).
+  A named local is coloured after the compiler's temps, so when an address temp takes the lower register in ours and the higher in the original, it may be a named pointer.
+  This one is doubtful: the near-identical loop in `AdvanceQvTexAnim` gets 10 to 16 wrong lines with the pointer and only matches with the `u16` value, so the pointer may be matching by accident.
 - **`if ((x = expr) == 0.0f)` removes the `fmr` before an inlined `sqrtf`**, where `x = expr; if (x == 0.0f)` copies `x` into the inline's parameter (ApplySubmergedHullKeelDamping).
 - **A named result of an inlined call explains 8 bytes of frame**: `int idx = AddMusicTrack(path); return idx;` matches with no padding, where `return AddMusicTrack(path);` is 8 bytes short (RegisterMusicTrack).
   This is the "call result that should have a name" case below.

@@ -389,18 +389,17 @@ void InitCourseNST(u8 course) {
     SpriteInit();
 }
 
-// TODO: 3 registers differ in the inner loop.
 void UpdateCourseSceneAndCulling(void) {
     Scene* scene;
+    u16* timer; // TODO: suspicious, AdvanceQvTexAnim's near-identical loop only matches with a u16 value, not a pointer
     s32 i;
     s32 k;
 
     for (k = 0; k < 2 && (scene = CourseSceneQvStruct[k].scenePtr) != NULL; k++) {
         for (i = 0; i < scene->numObjects; i++) {
             if ((scene->objectPtrArray[i]->type & 0xF) == 0) {
-                u16 timer = scene->objectPtrArray[i]->texAnimTimer;
-
-                scene->objectPtrArray[i]->texAnimTimer = (timer + 16) % 0xE100;
+                timer = &scene->objectPtrArray[i]->texAnimTimer;
+                *timer = (*timer + 16) % 0xE100;
             }
         }
     }

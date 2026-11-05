@@ -1348,6 +1348,7 @@ void LoadJumpsOldFile(void) {
     LoadFileAsync(filename, &courseEnvFileContents[9], &courseEnvFileInfo[9], LoadFileCallback);
 }
 
+// TODO: file, geoOffset and texOffset are in r5, r3, r6; the original has r4, r6, r7. The padding may be a missing inline.
 void InitJumpQv(void) {
     u32* file;
     u32 geoOffset;
