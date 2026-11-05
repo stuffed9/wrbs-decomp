@@ -157,7 +157,7 @@
 - **wrFreeRoam.c**: five of six functions match, `.text` and every data section split.
   `DrawFreeRoamMapMaybe` (96%): the original has a 4-byte object at 0xB4 between `color` and `proj`, and ours has one at 0x14, right above the two `GXColor` argument copies; the second is not a named local or the `color` initializer, so moving it is the open question.
   A `GXColor` declared at 0xB4 (the DrawLighthouse lead) only grows the frame to 0x1A0, because our 0x14 slot stays.
-  The original also schedules the `pos.x` / `pos.y` division differently, and `left`, `right` and `bottom` are in r31 to r29, above the `y` parameter in r28, which no declaration order gives.
+  The original also schedules the `pos.x` / `pos.y` division differently, and `left`, `right` and `bottom` are in r31 to r29, above the `y` parameter in r28, which declaring them first does not give (ours stays r22 to r20).
   `UpdateFreeRoamMapIconRotation`, `DrawFreeRoamCompass` and `DrawJetSkiGroundTracks` each have 4 unexplained bytes at the low end of the frame (`PAD_STACK(4)`): maybe one common cause.
   `.data`, `.sdata`, `.rodata` and the `.sbss` layout match; `.bss` and `.rodata` are 4 bytes short of the split only because of trailing alignment.
   `FreeRoamMapBoundsArray` is a fabricated name for the 9x4 floats after the path table.

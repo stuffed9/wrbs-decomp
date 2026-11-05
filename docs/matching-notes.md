@@ -59,7 +59,7 @@ Use it to explain a codegen difference, then find a source spelling that a perso
 ## Compiler facts
 
 - Game code: GC/1.0, 1.1 or 1.2.5 (we use 1.2.5).
-  Seen here: wrFreeRoam's functions compile the same on all three, and 1.1p1 is worse (`DrawFreeRoamCompass` goes from 0 to 58 wrong lines), so the version doesn't explain its stack differences.
+  Seen here: three wrFreeRoam functions (`DrawFreeRoamMapMaybe`, `UpdateFreeRoamMapIconRotation`, `DrawFreeRoamCompass`) get the same score on all three versions, and 1.1p1 is worse (`DrawFreeRoamCompass` goes from 0 to 58 wrong lines), so the version doesn't explain their stack differences.
   Not 1.2.5n: the game has instructions scheduled after `addi r1, r1, N` (stack frame freed), which the 1.2.5n patch prevents.
   Not 1.3+: those store LR after the `stwu`, the game stores it before (`mflr r0; stw r0, 0x4(r1); stwu ...`).
 - Game code is built with `-inline auto` and without `-inline deferred`.
@@ -392,7 +392,7 @@ More seen here:
 - **The asm's load order is not the source's.**
   The scheduler moves loads, but the colouring keeps the source order, so swapping two statements can fix the registers and leave the instructions in the same order.
   Seen here: `positions = ...; colors = ...;` matches although the asm loads `colors` first (UpdateSplashParticles), and `NumStuntRings++; total = ++NumBreakables;` matches although the asm stores `NumBreakables` first (LoadStuntRingsFromBlock).
-  Try this before temps or aliases: it is cheap, and both functions had failed on spellings with more variables.
+  Try this before temps or aliases: it is cheap, and in UpdateSplashParticles it beat every spelling with extra pointer variables.
 - **`addi rA, rP, off` used only by a store, next to a load `off(rP)`**: the left side was written through an expression that MWCC keeps as an address, and the load is a separate statement.
   Seen here: `u16 timer = scene->objs[i]->t; scene->objs[i]->t = (timer + step) % n;` matches, where a `GeomStruct* obj` local has no `addi` and a single expression swaps the operands of the `add` (AdvanceQvTexAnim).
   The same shape is in `SpawnJetSkiSparkleParticles` (`alive`), not solved yet.
