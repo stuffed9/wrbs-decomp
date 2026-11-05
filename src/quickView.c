@@ -30,15 +30,9 @@ GXTexMapID TexMapIds[8] = {
     GX_TEXMAP0, GX_TEXMAP1, GX_TEXMAP2, GX_TEXMAP3,
     GX_TEXMAP4, GX_TEXMAP5, GX_TEXMAP6, GX_TEXMAP7,
 };
-// Used by binView. These two 8-byte tables are in .data, not .sdata, so they must be part of one
-// bigger object; a struct is a guess.
-struct {
-    GXAttrType indexTypes[2]; // by "16-bit indices" flag
-    GXAttr clrAttrs[2];
-} VtxAttrTables = {
-    { GX_INDEX8, GX_INDEX16 },
-    { GX_VA_CLR0, GX_VA_CLR1 },
-};
+// by "16-bit indices" flag
+GXAttrType VtxIndexTypes[2] = { GX_INDEX8, GX_INDEX16 };
+GXAttr VtxClrAttrs[2] = { GX_VA_CLR0, GX_VA_CLR1 };
 GXAttr TexAttrIds[8] = {
     GX_VA_TEX0, GX_VA_TEX1, GX_VA_TEX2, GX_VA_TEX3,
     GX_VA_TEX4, GX_VA_TEX5, GX_VA_TEX6, GX_VA_TEX7,
@@ -195,11 +189,4 @@ void DrawQvObjectRange(QvStruct* qv, s32 first, s32 last) {
         obj = CurScenePtr->objectPtrArray[i];
         DrawQvGeomSubMeshes(obj, 0, obj->numSubMeshes, 0);
     }
-}
-
-void SetFogTypeOnly(GXFogType type) {
-    GXWGFifo.u8 = 0x61;
-    GXWGFifo.u32 = 0xFEE00000;
-    GXWGFifo.u8 = 0x61;
-    GXWGFifo.u32 = 0xF1000000 | (type << 21);
 }

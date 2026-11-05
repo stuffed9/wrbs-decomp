@@ -7,13 +7,11 @@
   and game sound (`SetWeatherSoundParams`, racer sfx, Dgn groups, rain sfx, course SRM).
   `tools/score_tu_boundaries.py` finds no boundary between them; the best spot, `SetWeatherSoundParams`
   (0x80039488), has 13 crossings and 13 inversions. Revisit once some of it is decompiled.
-- **`SetFogTypeOnly` (0x80044F6C)** is at the end of `quickView.c`, but could be the first function of
-  `binView.c`. Neither the data nor the callers decide it.
 - **Library data splits.** `dolphin/` TUs have their data ranges, proposed by `tools/propose_sdk_data_splits.py`
   (see docs/matching-notes.md). `musyx/`, `MSL_C`, `Runtime` and `TRK_` TUs still have only `.text`:
   `--write musyx/ MSL_C Runtime TRK_` adds them. The sources in `src/dolphin` don't define all of their data
   yet (and some still have debug-assert strings the original lacks), so most SDK data isn't matched yet.
-- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c, wrReward.c, wrGroundTracks.c and wrFreeRoam.c and wrSpatialSound.c and wrCredits.c and wrOpening.c and wrPause.c and wrParticle.c and wrParticleTypes.c and wrRace.c, which have their data too; wrMusic.c has .bss, .sdata and .sbss; wrStream.c has none yet). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
+- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c, wrReward.c, wrGroundTracks.c and wrFreeRoam.c and wrSpatialSound.c and wrCredits.c and wrOpening.c and wrPause.c and wrParticle.c and wrParticleTypes.c and wrRace.c and binView.c and editMesh.c, which have their data too; wrMusic.c has .bss, .sdata and .sbss; wrStream.c has none yet). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
   still needed before a game file can match.
 - Several file names are guesses (any name without a file name string in the DOL). Only the names
   in `tools/find_tu_boundaries.py`'s `ANCHORS` are proven.
@@ -39,6 +37,21 @@
 
 ## Decomp
 
+- **binView.c** (loads a scene, GX state of its materials): 4 of 12 functions match, ignoring symbol names; the TU stays `NonMatching`.
+  Run `tools/func_shape.py` on the rest, the source has a `TODO` on each.
+  Almost all of what is left is registers, and the frames line up.
+  Least done: `SetAnimatedMaterialTextures` (217 wrong lines), `loadBinScene` (106) and `BinViewMakeObjSetupDL` (94).
+  `SetFogTypeOnly` moved here from `quickView.c`, because `SetMaterialRenderState` inlines it.
+  `PAD_STACK` in `loadBinScene`, `SetMaterialRenderState`, `SetMaterialTevStages` and `GetFrustumPlanes` is unexplained.
+  The two bodies of `SetMaterialTevStages` reuse `numLayers` and `tex` for different things; that is what gets closest, not proof.
+  `.sdata2` has `0.5f` and `0.0f` swapped at its start, and nothing in the code explains the original's order yet.
+  `lbl_80691338` is only written, and `lbl_80691334` is set by wrCourse and changes how setup display lists are baked; neither is named.
+  The `QV_MODE_*` names are deductions and `QvLoadMode` values 0 and 6 aren't seen in these files.
+  The owner of `CurTexPalette` is `quickView.c`, by the alignment gap before `QvLoadMode`; it isn't defined there yet.
+- **editMesh.c** (relocates and draws mesh objects, bakes their setup display lists): 3 of 9 functions match; the TU stays `NonMatching`.
+  The file name is a guess.
+  The boundary comes from a gap in `.data` before the `EditMeshInit` string, which is 8-aligned, and it also explains why the Draw functions call the small `SetMaterialTextures` through `bl`.
+  Whether `lbl_80691338` belongs here is unknown: its `.sbss` could be split at 0x80691338, and for now `binView.c` defines it.
 - **wrSetCourse.c** (course layout from the .env file, course-out buoys and their grid, area checks): 22 of 30 functions match, ignoring symbol names; the TU stays `NonMatching`.
   Close: `InitRaceLayoutFromEnvFile` and `InitJumpQv` differ by registers in a few lines.
   `InitJumpQv` skips `r3` and `r5` for the file pointer and the offsets, as if two more values were live; spellings with a `FileContents*` local or direct reads were not closer.
@@ -71,7 +84,6 @@
 - **wrSoundQueue.c** is linked (`Matching`).
 - **quickView.c** is linked (`Matching`). `FallbackTexObjMaybe` had to be `static` to come before `lbl_805A4448` in `.bss`.
   `lbl_805A4448` (0xF8 bytes) is passed to `BinViewInitDynamic`, which ignores it.
-  `VtxAttrTables` groups two 8-byte tables only because they're in `.data`; the real grouping is unknown.
 - **wrLoader.c** is linked (`Matching`). Only `LoaderAddFile` and `LoaderIsQueueEmpty` are left; the
   loader thread (`LoaderInit`, `LoaderUpdate`, `LoaderDoneCallBack`) was stripped, so `LoaderThread` is
   never set and `LoaderAddFile` would always panic. The 0x5360 bytes before the queue (`lbl_80661440`)

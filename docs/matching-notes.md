@@ -100,7 +100,7 @@ Use it to explain a codegen difference, then find a source spelling that a perso
 
 - `.sdata`/`.sbss`/`.sdata2` hold objects of 8 bytes or less; bigger ones go to `.data`/`.bss`/`.rodata`.
   `const` initialized data goes to `.rodata`/`.sdata2` (float literals end up in `.sdata2`).
-- **Small arrays go to `.sdata` too.** An 8-byte table found in `.data` was part of a bigger object (quickView `VtxAttrTables`).
+- **Small arrays go to `.sdata` too.** An 8-byte table found in `.data` was declared without a size first (quickView's `VtxIndexTypes` and `VtxClrAttrs`, which binView reaches through separate bases).
   An array declared without a size (`names[]`) always goes to `.data` (SMS).
 - **String literals of 8 bytes or less go to `.sdata`**, longer ones to `.data`, each in order of first use.
   Literals in a data initializer are emitted before the object (wrBreakable's `BreakableDefinitions` names).
@@ -133,6 +133,10 @@ Use it to explain a codegen difference, then find a source spelling that a perso
   When the original steps several arrays by a constant per iteration, try 2D arrays first.
 - **Initialized `.sdata` objects come out in declaration order**, uninitialized `.sbss` globals in reverse (wrGhost).
   A mix of `static` and global `.sbss` objects is not interleaved by address, so an interleaved run means they are all globals (wrGhost: `GhostDataFinished`, `TimeAttackFrameCount`, `GhostModeMaybe`, ...).
+- **A gap before an object in `.data` can be a TU boundary.**
+  Seen here: 4 zero bytes before the `EditMeshInit` string put it on an 8-byte boundary, so `editMesh.c` starts there.
+  It agreed with the code: every `bl` to a small function defined earlier crossed that boundary, and an `auto_inline off` pragma that had seemed necessary became unnecessary.
+  So before you add such a pragma, check whether the callers are in another TU.
 - **An unreferenced object can vanish when a split isolates it.**
   Seen here: `lbl_80690A88` (`.sdata`) sat in an auto-generated chunk with used data, and splitting off wrParticleTypes.c left it alone, so the linker stripped it and everything after it moved.
   Add such a symbol to `force_active` in config.yml.
@@ -251,6 +255,9 @@ The original authors also copied code by hand, so don't assume every repeated bl
   `#pragma auto_inline off` at the top of the file matches them and still inlines `extern inline` functions like `sqrtf` (wrSetCourse); it is a deduction, not proof.
 - **`#pragma dont_inline`** applies to the whole function and also stops that function from being inlined.
   It hides a real cause, so treat it as a placeholder, never as a fix.
+- **Inlined code tells you which TU a function is in.**
+  Seen here: `SetMaterialRenderState` has the body of `SetFogTypeOnly` inline, so `SetFogTypeOnly` is in binView.c, not at the end of quickView.c.
+  It stays global because other TUs call it through `bl`.
 - **A lookup repeated before every operation** (`p = Get(x); p->a = 1; p = Get(x); p->b = 2;` in m2c) is an inlined wrapper: `SetA(x, 1); SetB(x, 2);`.
 - **An inlined function loads its pointer argument once.** If the original loads a pointer once where our two calls load it twice, the two calls may be inside one inline.
 
@@ -274,6 +281,8 @@ The original authors also copied code by hand, so don't assume every repeated bl
   A local lives in memory when its address is taken, when it is a struct or union, or sometimes when it is a `u8`/`u16`.
 - **Local structs stay in registers only when touched field by field.**
   A whole-struct copy or a cast puts the whole local in memory, and every field is then reloaded after a call.
+- **A pointer to a local struct keeps it in memory.**
+  Seen here: `uv = &lerped;` with the writes through `lerped.` and the reads through `uv->` took two extra saved FPRs away, and it lets the code be the same as the static version's, which has a `UVTransform* uv` (SetAnimatedMaterialTextures).
 - **Small local arrays** can live in registers and get reordered; a fill written as a short `for` loop keeps them on the stack in order.
 
 ## Register allocation (tww/docs/regalloc.md, SMS)
@@ -448,6 +457,8 @@ More seen here:
   Seen here: `for (j = 0; j < 3; j++) a[j] += ...` unrolled into `lwz; ...; stw` against fixed `r1` offsets (AudioVisualizerLerpPalette, 136 wrong lines to 0).
   In AudioSettingsComputeSpeakerLevels, clearing `sums` in a `for` loop has the same effect on every later access.
 - **A 1-iteration `for (j = 0; j < 1; j++)` also stops the outer loop from being strength-reduced and unrolled**: the index stays `slwi; sthx` (AudioVisualizerRandomGradientPalette, which is the same template as its siblings with one segment).
+- **A chained init also keeps `slwi rP, rI, 2` for the base of the first loop.**
+  Seen here: `for (i = count = 0; ...)` gave `li rI, 0; slwi rP, rI, 2`, where `count = 0; for (i = 0; ...)` folds the shift (GetSizeOfSetupDLListP).
 - **Pointer advances merge** (SMS): `*p++ = a; *p++ = b;` and `p[0]`/`p[1]` plus `p += 2` all give one `addi`.
 
 ## The stack frame
@@ -493,6 +504,8 @@ What reserves a slot:
   A constant local that MWCC folds at every use keeps its slot.
 - **An inlined function with a return value costs 8 bytes per expansion**, even when its result is stored at once.
   Seen here: `PausePulseColor` fixed the frames of wrPause's draw lists, and the one with three expansions (`DrawStuntModePauseMenuList`) matched with no padding.
+- **A pointer local that only feeds one load can cost 8 bytes of frame.**
+  Seen here: `key0 = &mat->keys[k0]` and `key1` in a block, each read once, put 8 bytes between the argument copy and the first `Mtx`; without them every slot lines up (SetAnimatedMaterialTextures).
 - **`T x = f();` vs `T x; x = f();`** (SMS): with `f` inlined, the first form builds the result in a temp and copies it, so it costs one more object.
   Frame one object too big: look for an initialization to split; too small: look for a call result that should have a name.
 
