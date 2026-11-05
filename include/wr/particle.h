@@ -29,7 +29,7 @@ typedef struct PSParticle {
     s8 unk19; // 0x19
     s8 unk1A; // 0x1A
     u8 unk1B[0x1C - 0x1B];
-    s32 unk1C; // 0x1C
+    u8 unk1C; // 0x1C
     u8 unk20[0x28 - 0x20];
 } PSParticle;
 

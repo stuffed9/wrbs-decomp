@@ -154,7 +154,6 @@ void UpdateWaterAndWaves(void) {
         (p)->vel.z = keel * (along * dirZ) + jetSki->lateralVelocityRetention * (p)->vel.z; \
     }
 
-// TODO: only the registers of the first lines differ: ours copies lenSq for sqrtf (fmr), the original does not.
 void ApplySubmergedHullKeelDamping(JetSki* jetSki) {
     f32 dirX;
     f32 dirZ;
@@ -165,8 +164,7 @@ void ApplySubmergedHullKeelDamping(JetSki* jetSki) {
     HullPoint* b;
 
     keel = 1.0f - jetSki->lateralVelocityRetention;
-    lenSq = jetSki->forwardDir.x * jetSki->forwardDir.x + jetSki->forwardDir.z * jetSki->forwardDir.z;
-    if (lenSq == 0.0f) {
+    if ((lenSq = jetSki->forwardDir.x * jetSki->forwardDir.x + jetSki->forwardDir.z * jetSki->forwardDir.z) == 0.0f) {
         dirX = dirZ = 0.0f;
     } else {
         f32 inv = 1.0f / sqrtf(lenSq);

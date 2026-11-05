@@ -545,8 +545,8 @@ StuntRingRecord* LoadStuntRingsFromBlock(s16 count, StuntRingRecord* rec) {
         b->type = type;
         b->ringIdx = ringIdx;
         b->angleDeg_0x48 = angle;
-        total = ++NumBreakables;
         NumStuntRings++;
+        total = ++NumBreakables;
         if (total >= MAX_BREAKABLES) {
             break;
         }
@@ -1397,8 +1397,8 @@ void AdvanceQvTexAnim(QvStruct* qv, s16 step) {
     s16 i;
 
     for (i = 0; i < scene->numObjects; i++) {
-        GeomStruct* obj = scene->objectPtrArray[i];
-        obj->texAnimTimer = (obj->texAnimTimer + step) % 57600;
+        u16 timer = scene->objectPtrArray[i]->texAnimTimer;
+        scene->objectPtrArray[i]->texAnimTimer = (timer + step) % 57600;
     }
 }
 

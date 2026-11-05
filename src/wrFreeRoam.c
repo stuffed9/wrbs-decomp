@@ -163,6 +163,11 @@ void UpdateFreeRoamMapIconRotation(void) {
 // TODO: nonmatching. The original has 4 bytes of unknown stack space between `color` and `proj`, and schedules the
 // pos.x / pos.y computation differently (the UpdateFreeRoamMapIconRotation and DrawFreeRoamCompass frames also have 4 unknown bytes).
 void DrawFreeRoamMapMaybe(s32 y) {
+    s16 left;
+    s16 right;
+    s16 bottom;
+    s16 mapW;
+    s16 mapH;
     Mtx posMtx;
     Mtx44 proj;
     GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
@@ -171,11 +176,6 @@ void DrawFreeRoamMapMaybe(s32 y) {
     Mtx trans;
     Mtx tmp;
     GXTexObj* mapTex = &FreeRoamMapTexObjs[MAP_TEX_MAP];
-    s16 mapW;
-    s16 mapH;
-    s16 left;
-    s16 right;
-    s16 bottom;
     s16 mapX;
     s16 mapY;
     s16 iconX0;

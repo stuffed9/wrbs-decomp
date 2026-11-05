@@ -107,18 +107,16 @@ void AudioSettingsDMACallback(void) {
     AudioVisualizerState->prevDMACallback();
 }
 
-// TODO: registers only (i and the inner counter are swapped)
 void FFTInitBitReverseTable(s32* table, s32 n) {
-    int i;
     int j;
+    int i;
     s32 half = n / 2;
 
     table[0] = 0;
-    for (i = 1; i < n; i *= 2) {
+    for (i = 1; i < n; i *= 2, half >>= 1) {
         for (j = 0; j < i; j++) {
-            table[i + j] = half + table[j];
+            table[j + i] = half + table[j];
         }
-        half >>= 1;
     }
     // Keep one entry of each pair to swap
     for (i = 0; i < n; i++) {

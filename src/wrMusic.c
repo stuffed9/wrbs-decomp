@@ -206,10 +206,10 @@ int AddMusicTrack(char* filePath) {
     return idx;
 }
 
-// TODO: frame is 8 bytes too small, same as the PAD_STACK(8) functions below
 int RegisterMusicTrack(char* filePath, int fileIdx) {
     if (fileIdx >= Music.numTracks) {
-        return AddMusicTrack(filePath);
+        int idx = AddMusicTrack(filePath);
+        return idx;
     }
     if (Music.numTracks >= MAX_MUSIC_TRACKS) {
         return -1;
@@ -360,11 +360,11 @@ void ResumeMusicStream(void) {
     }
 }
 
-// TODO: the original has one extra, unused volatile load of state before the first compare
 void FadeOutMusic(int frames) {
     BOOL level;
 
     level = OSDisableInterrupts();
+    Music.state; // TODO: a dead volatile read, maybe left by a stripped debug macro
     if (Music.state > MUSIC_IDLE && Music.state < MUSIC_FADING_OUT) {
         if (Music.cur.flags.loop == 0) {
             Music.fadeStep = -1;

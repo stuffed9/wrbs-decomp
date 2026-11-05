@@ -406,7 +406,7 @@ void MoveSnowParticles(ParticleSystem* ps) {
     DCStoreRangeNoSync(positions, 2 * sizeof(Vec) * ps->desc.maxParticles);
 }
 
-// TODO: only the registers around the mullw of start differ
+// TODO: only the two registers of the mullw of start differ (max / n in r4 and the player in r3, ours swapped)
 void DrawSnowParticles(ParticleSystem* ps) {
     PSParticle* particles;
     u32 start;
@@ -447,8 +447,8 @@ void DrawSnowParticles(ParticleSystem* ps) {
     GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 255);
 
     particles = ps->particles;
-    count = ps->numToDraw / NumHumanPlayers;
     start = PlayerWindowToRender * (ps->desc.maxParticles / NumHumanPlayers);
+    count = ps->numToDraw / NumHumanPlayers;
     end = start + count;
     if (NumHumanPlayers == 1) {
         GXSetPointSize(60, GX_TO_ONE - 2);
@@ -471,10 +471,9 @@ void DrawSnowParticles(ParticleSystem* ps) {
     GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
 }
 
-// TODO: registers of the loop, the PlayerWindowToRender load comes first in the original
 void RespawnTumblingParticles(ParticleSystem* ps) {
-    s32 i;
     PSParticle* p;
+    s32 i;
     Vec* positions;
     f32 x;
     f32 y;
@@ -483,10 +482,10 @@ void RespawnTumblingParticles(ParticleSystem* ps) {
 
     memcpy(ps->posBufs[PSPosBufferIdx], ps->posBufs[PSPosBufferIdx ^ 1], 2 * sizeof(Vec) * ps->desc.maxParticles);
     p = ps->particles;
+    positions = ps->posBufs[PSPosBufferIdx];
     x = 100.0f * JetSkis[PlayerWindowToRender].forwardDir.x;
     y = 100.0f * JetSkis[PlayerWindowToRender].forwardDir.y;
     z = 100.0f * JetSkis[PlayerWindowToRender].forwardDir.z;
-    positions = ps->posBufs[PSPosBufferIdx];
     for (i = 0; i < ps->desc.maxParticles; i++) {
         if (!p->alive) {
             p->alive = 1;
@@ -978,7 +977,6 @@ void CopyPrevSplashParticleBufs(ParticleSystem* ps) {
     memcpy(ps->colorBufs[PSPosBufferIdx], ps->colorBufs[PSPosBufferIdx ^ 1], ps->numToDraw * sizeof(GXColor));
 }
 
-// TODO: only the registers of colors and positions differ, no declaration order fixes them
 void UpdateSplashParticles(ParticleSystem* ps) {
     PSParticle* particles;
     GXColor* colors;
@@ -987,8 +985,8 @@ void UpdateSplashParticles(ParticleSystem* ps) {
     PAD_STACK(8);
 
     particles = ps->particles;
-    colors = ps->colorBufs[PSPosBufferIdx];
     positions = ps->posBufs[PSPosBufferIdx];
+    colors = ps->colorBufs[PSPosBufferIdx];
     for (i = 0; i < ps->numToDraw; i++) {
         if (particles[i].alive) {
             particles[i].size += 0.1f * ((f32)particles[i].unk10 - particles[i].size);
