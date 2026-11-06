@@ -124,7 +124,7 @@ typedef struct JetSki {
     f32 buoyancyForceCapScaleMaybe; // 0x1C
     f32 hullConstraintSoftness; // 0x20
     s32 field9_0x24; // 0x24
-    s32 lastHullPointIdx; // 0x28
+    u32 lastHullPointIdx; // 0x28
     s32 lastConstraintIdx; // 0x2C
     HullPoint* hullPointsPtr; // 0x30
     HullConstraint* hullConstraintsPtr; // 0x34

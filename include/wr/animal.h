@@ -8,6 +8,7 @@
 
 typedef struct AnimData AnimData;
 typedef union AnimalCollisionShape AnimalCollisionShape;
+typedef struct WorldOBB WorldOBB;
 
 typedef struct AnimalDefinition {
     char name[10]; // 0x0
@@ -27,8 +28,74 @@ typedef struct AnimalDefinition {
     f32 arrivalRadius; // 0x2C
     s16 field17_0x30; // 0x30
     u8 minLap; // 0x32
-    u8 unk33[5]; // 0x33
+    u8 unk33; // 0x33
+    u32 impactSfx; // 0x34
 } AnimalDefinition;
+
+typedef struct AnimalPrism {
+    Vec point; // 0x0
+    Vec normal; // 0xC
+    Vec edge1; // 0x18
+    Vec edge2; // 0x24
+    Vec edge3; // 0x30
+    f32 edge3Dist; // 0x3C
+    u32 surface; // 0x40
+} AnimalPrism;
+
+typedef struct AnimalStruct {
+    s16 type; // 0x0, ::AnimalType
+    s16 floatMode; // 0x2
+    Vec position; // 0x4
+    f32 pitch; // 0x10
+    f32 yaw; // 0x14
+    f32 roll; // 0x18
+    Vec velocity; // 0x1C
+    Vec forwardMaybe; // 0x28
+    Vec upMaybe; // 0x34
+    f32 scale; // 0x40
+    f32 targetSpeed; // 0x44
+    Vec samplePoint1; // 0x48
+    Vec samplePoint2; // 0x54
+    Vec samplePoint3; // 0x60
+    f32 samplePoint1VelY; // 0x6C
+    f32 samplePoint2VelY; // 0x70
+    f32 samplePoint3VelY; // 0x74
+    s16 state; // 0x78
+    s16 stateTimer; // 0x7A
+    f32 velY; // 0x7C
+    f32 field20_0x80; // 0x80
+    f32 field21_0x84; // 0x84
+    f32 field22_0x88; // 0x88
+    f32 triggerRadius; // 0x8C
+    Vec targetOffsetMaybe; // 0x90
+    s16 animIdx; // 0x9C
+    s16 animFrame; // 0x9E
+    s16 field27_0xa0; // 0xA0
+    s16 curBuoyIdx; // 0xA2
+    s16 nextBuoyIdx; // 0xA4
+    s16 field30_0xa6; // 0xA6
+    s16 field31_0xa8; // 0xA8
+    s16 field32_0xaa; // 0xAA
+    s16 animChangeStateMaybe; // 0xAC
+    s16 numParts; // 0xAE
+    s16 visibilityPerPlayer[4]; // 0xB0
+    void (*updateFunc)(s32); // 0xB8
+    void (*cullAndMatricesFunc)(s32); // 0xBC
+    Mtx* mtxs[4]; // 0xC0
+    Mtx* reflectionMtxs[4]; // 0xD0
+    u8 reflectLODmode; // 0xE0
+    u8 minLap; // 0xE1
+    s16 collisionType; // 0xE2
+    WorldOBB* obbList; // 0xE4
+    s16 obbOutIdx; // 0xE8
+    s16 numOBBs; // 0xEA
+    AnimalPrism* prismList; // 0xEC
+    s16 prismOutIdx; // 0xF0
+    s16 numPrisms; // 0xF2
+    s16 sphereRadius; // 0xF4
+    s16 splashFrame; // 0xF6
+    Mtx mtx; // 0xF8
+} AnimalStruct;
 
 // Fails to compile (negative array size) when the size is wrong
 typedef char AnimalDefinitionSizeCheck[sizeof(AnimalDefinition) == 0x38 ? 1 : -1];

@@ -432,6 +432,11 @@ More seen here:
   Seen here: `timer = &obj->t; *timer = (*timer + 16) % n;` swapped two registers into place where a `u16 timer` value did not, and only with `u16* timer` declared second (UpdateCourseSceneAndCulling: 12 wrong lines to 0).
   A named local is coloured after the compiler's temps, so when an address temp takes the lower register in ours and the higher in the original, it may be a named pointer.
   This one is doubtful: the near-identical loop in `AdvanceQvTexAnim` gets 10 to 16 wrong lines with the pointer and only matches with the `u16` value, so the pointer may be matching by accident.
+- **`lhz` then `cmpwi` in a loop over a `u16` list is the value assigned to an `s32` in the condition.**
+  Seen here: `for (; (n = *idx) != 0; idx++) { wall = &WallSegments[n]; ...}` gave the original's `cmpwi`, where `*idx != 0` gives `cmplwi` (wrCollision's grid lookups).
+- **Locals for fields that are read twice can fix swapped float registers.**
+  Seen here: `sx = wall->start.x; sz = wall->start.y;` used in both dot products matched `GetPointPenetrationInWalls`, where reading the fields in each expression swapped two FPRs; Ghidra's output had those locals too.
+- **A compare with a double `0.0` loads an 8-byte zero from `.sdata2`** (`lfd`, then `fcmpu` with the constant first): `if (det == 0.0)`, not `0.0f` (SegmentsIntersect2D).
 - **`if ((x = expr) == 0.0f)` removes the `fmr` before an inlined `sqrtf`**, where `x = expr; if (x == 0.0f)` copies `x` into the inline's parameter (ApplySubmergedHullKeelDamping).
 - **A named result of an inlined call explains 8 bytes of frame**: `int idx = AddMusicTrack(path); return idx;` matches with no padding, where `return AddMusicTrack(path);` is 8 bytes short (RegisterMusicTrack).
   This is the "call result that should have a name" case below.
@@ -581,6 +586,8 @@ Fix such a type in Ghidra, then re-export, so that the header never needs hand e
 `include/wr/weatherparams.h` is generated from `headers/all_USE_GREP.h` (`--config weatherparams`).
 `include/wr/cpuracerstate.h` is generated the same way (`--config cpuracerstate`).
 `include/wr/coursecollision.h` is generated the same way (`--config coursecollision`).
+`include/wr/staticcollision.h` (the wall and terrain grids of the .env file), `include/wr/wavezone.h` and `include/wr/animal.h` are generated the same way (`--config staticcollision`, `wavezone`, `animal`).
+`headers/all_USE_GREP.h` can fall behind Ghidra: regenerate an existing header first and check that it comes out unchanged before trusting the export, and when a field is changed in Ghidra, make the same change in the export (or re-export).
 `gamekind.h`, `sprite.h`, `scene.h`, `filecontents.h`, `timerecord.h`, `breakable.h` and `quickview.h` in `include/wr/` are written by hand, because they are small or because the generator doesn't handle their unions.
 Put a struct that more than one TU uses in `include/wr/`, not in the `.c` files.
 To check a header change, rebuild the TUs that include it and compare the `.o` files byte for byte against a build from before the change.

@@ -130,6 +130,11 @@ wrRaceLogic.c:
 
 wrCollision.c:
 	.text       start:0x80088BA8 end:0x8008CEA8
+	.data       start:0x802C9968 end:0x802C99C0
+	.bss        start:0x8061C210 end:0x8061C218
+	.sdata      start:0x806908B8 end:0x806908C0
+	.sbss       start:0x80691640 end:0x80691680
+	.sdata2     start:0x80693550 end:0x806935C8
 
 wrPad.c:
 	.text       start:0x8008CEA8 end:0x8008D880

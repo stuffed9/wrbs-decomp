@@ -1,6 +1,6 @@
 """Convert structs from a Ghidra "Export C header" file into a header in the style of this project.
 
-Usage: ghidra_header_to_c.py <ghidra.h> <out.h> [--config jetski|camera|replayghost|animal|racecontext|buoy|coursecollision|cpuracerstate|weatherparams] [--check-c <out check.c>]
+Usage: ghidra_header_to_c.py <ghidra.h> <out.h> [--config jetski|camera|replayghost|animal|racecontext|buoy|coursecollision|cpuracerstate|weatherparams|staticcollision|wavezone] [--check-c <out check.c>]
 
 Types are mapped to the project's (s32, f32, Vec...), padding is merged into u8 arrays, and the long
 Ghidra comments are dropped in favor of offset comments (the comments stay in Ghidra).
@@ -41,8 +41,16 @@ CONFIGS = {
         structs=["AABB2", "WorldOBB", "JumpDefinition", "StartLineCollisionInfo", "CourseOutBuoy"],
         main="CourseOutBuoy", name="coursecollision", includes=["wr/qvstruct.h"], enum=False, prelude=[]),
     "animal": dict(
-        structs=["AnimalDefinition"], main="AnimalDefinition", name="animal", includes=[], enum=False,
-        prelude=["typedef struct AnimData AnimData;", "typedef union AnimalCollisionShape AnimalCollisionShape;", ""]),
+        structs=["AnimalDefinition", "AnimalPrism", "AnimalStruct"], main="AnimalDefinition", name="animal",
+        includes=[], enum=False,
+        prelude=["typedef struct AnimData AnimData;", "typedef union AnimalCollisionShape AnimalCollisionShape;",
+                 "typedef struct WorldOBB WorldOBB;", ""]),
+    "staticcollision": dict(
+        structs=["StaticCollisionBlock", "CollisionGridDesc", "WallGridHeader", "TerrainGridHeader", "WallSegment",
+                 "TerrainTriangle", "RecPipesHeader"],
+        main="TerrainTriangle", name="staticcollision", includes=["wr/camera.h"], enum=False, prelude=[]),
+    "wavezone": dict(
+        structs=["WaveZone"], main="WaveZone", name="wavezone", includes=[], enum=False, prelude=[]),
 }
 STRUCTS = []
 # Not exported: Vector3f is Vec, Matrix34f is Mtx, Matrix44f is Mtx44, Vector2f is Vec2 (defined in the
@@ -53,15 +61,19 @@ ALIASES = {"Vector3f": "Vec", "Matrix34f": "Mtx", "Matrix44f": "Mtx44", "Vector2
 PRIMS = {
     "float": ("f32", 4), "int": ("s32", 4), "uint": ("u32", 4), "short": ("s16", 2), "ushort": ("u16", 2),
     "byte": ("u8", 1), "sbyte": ("s8", 1), "char": ("char", 1), "bool": ("u8", 1), "s8": ("s8", 1), "u8": ("u8", 1), "u16": ("u16", 2),
+    "u32": ("u32", 4), "uchar": ("u8", 1),
     "undefined1": ("u8", 1), "undefined2": ("u16", 2), "undefined4": ("u32", 4), "enum RiderAnim": ("RiderAnim", 4),
     # Ghidra's enum is 2 bytes here: the game stores it as a u16. The header names the enum in a comment
     "enum BuoyType": ("u16", 2),
     "enum CourseOutBuoyType": ("s32", 4),
+    "enum AnimalType": ("s16", 2),
 }
 # Function pointers and other fields that are written by hand
 HAND = {
     "riderStateUpdateFunc": ("void (*riderStateUpdateFunc)(JetSki*, s32)", 4),
     "riderStateAnimFrameFunc": ("void (*riderStateAnimFrameFunc)(JetSki*, s32, u32)", 4),
+    "updateFunc": ("void (*updateFunc)(s32)", 4),
+    "cullAndMatricesFunc": ("void (*cullAndMatricesFunc)(s32)", 4),
 }
 
 FIELD_RE = re.compile(r"^\s+(.+?)\s+(\*{0,2})(\w+)((?:\[\d+\])*);(?:\s*/\*.*\*/)?\s*$")
