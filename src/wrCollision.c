@@ -174,8 +174,7 @@ void AppendRecPipesToWorldOBBs(RecPipesHeader* block, WorldOBB* obbs, s16* numOb
 
 // TODO: the second parameter is the same JetSki at the only call site; it may be the physics part of it (the
 // fields before hullPoints) with its own type.
-// TODO: our frame is 8 bytes bigger, and impact is computed in f1 and copied to f5 (an fmr) where the original
-// computes it in f5
+// TODO: frame-only: ours is 8 bytes bigger, with the float-to-int slot at 0x18 instead of 0x10
 void CollideHullWithStaticWalls(JetSki* jetSki, JetSki* hull) {
     s16 i;
     HullPoint* p;
@@ -216,8 +215,7 @@ void CollideHullWithStaticWalls(JetSki* jetSki, JetSki* hull) {
                 along = wall->direction.x * (p->pos.x - wall->start.x) + wall->direction.y * (p->pos.z - wall->start.y);
                 if (along > 0.0f && along < wall->length) {
                     p->flags |= 2;
-                    impact = -p->vel.x * wall->normal.x - p->vel.z * wall->normal.y;
-                    if (impact > 0.0f) {
+                    if ((impact = -p->vel.x * wall->normal.x - p->vel.z * wall->normal.y) > 0.0f) {
                         if (CourseId == 6) { // La Razza
                             mag = 0.6f * impact;
                         } else {
@@ -1669,7 +1667,8 @@ f32 GetPointPenetrationInWorldOBBs(f32 x, f32 y, f32 z, f32* outNormalX, f32* ou
 }
 
 // Whether the segments a0-a1 and b0-b1 cross, in the XZ plane.
-// TODO: every instruction matches, the float registers don't; declaration order changes nothing
+// TODO: every instruction matches, the float registers don't. Declaration order, an assignment in the det
+// condition and compilers 1.0 to 1.2.5 change nothing. IsLineOccludedByCullWalls (wrCourseCull) has the same problem.
 s16 SegmentsIntersect2D(Vec2* a0, Vec2* a1, Vec2* b0, Vec2* b1) {
     f32 ady;
     f32 bdx;

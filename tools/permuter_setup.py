@@ -40,7 +40,7 @@ def preprocess(c_file):
     out = subprocess.run(
         [exe("build/compilers/GC/1.2.5/mwcceppc.exe"), "-E", "-nosyspath", "-i", "include",
          "-i", "include/libc",
-         "-i", f"{BUILD}/include", "-lang=c", c_file],
+         "-i", f"{BUILD}/include", "-i", os.path.dirname(c_file) or ".", "-lang=c", c_file],
         check=True, capture_output=True, text=True).stdout
     return "\n".join(l for l in out.splitlines() if not l.startswith("#")) + "\n"
 

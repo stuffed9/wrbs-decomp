@@ -261,7 +261,8 @@ s32 IsCullCellInFrustum(s32 player, s32 x, s32 z, s32 useObjectBounds) {
     return i < 5 ? 0 : 1;
 }
 
-// TODO: float registers only.
+// TODO: float registers only. Declaration order, block scope, statement order, locals for the camera position and
+// compilers 1.0 to 1.2.5 change nothing. SegmentsIntersect2D (wrCollision) has the same problem.
 s32 IsLineOccludedByCullWalls(Camera* cam, f32 x, f32 z) {
     f32 camX;
     f32 camZ;

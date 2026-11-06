@@ -122,9 +122,9 @@ void InitCpuRacerStates(void) {
 
 // TODO: the profile assignment loop reads the free slot through a local; check its registers.
 void AssignRandomCpuProfiles(void) {
-    s32 i;
-    s8 profile;
-    s32 slot;
+    int i;
+    int profile;
+    int slot;
 
     for (i = 0; i < NumCharactersInRace; i++) {
         CpuRacerStates[i].cpuProfileIdx = -1;
@@ -132,7 +132,8 @@ void AssignRandomCpuProfiles(void) {
     for (profile = 0; profile < NumCharactersInRace - 1; profile++) {
         slot = (anotherRand() >> 8) & 7;
         while (CpuRacerStates[slot].cpuProfileIdx != -1 || slot == 0) {
-            slot = (slot + 1) % NumCharactersInRace;
+            slot++;
+            slot %= NumCharactersInRace;
         }
         CpuRacerStates[slot].cpuProfileIdx = profile;
     }
@@ -169,10 +170,12 @@ void UpdateCpuRacingLineNodes(void) {
             CpuRaceStruct->targetPrevNodeIdx = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].lanePrevIdx[CpuRaceStruct->character];
             CpuRaceStruct->prevTargetNodeKind = (s16)CpuBuoyArray[CpuRaceStruct->targetPrevNodeIdx].type;
             if (CpuRaceStruct->stuckFrameCount < 60) {
-                node = &CpuBuoyArray[CpuRaceStruct->progressNodeIdx];
-                if (node->forwardDirXZ.x * (CpuJetSki->position.x - node->position.x)
-                        + node->forwardDirXZ.y * (CpuJetSki->position.z - node->position.z) > 0.0f) {
-                    RaceContexts[CpuRaceStruct->playerIdMaybe].cpuLaneNodeIdx = node->laneNextIdx[CpuRaceStruct->character];
+                if (CpuBuoyArray[CpuRaceStruct->progressNodeIdx].forwardDirXZ.x
+                            * (CpuJetSki->position.x - CpuBuoyArray[CpuRaceStruct->progressNodeIdx].position.x)
+                        + CpuBuoyArray[CpuRaceStruct->progressNodeIdx].forwardDirXZ.y
+                            * (CpuJetSki->position.z - CpuBuoyArray[CpuRaceStruct->progressNodeIdx].position.z) > 0.0f) {
+                    RaceContexts[CpuRaceStruct->playerIdMaybe].cpuLaneNodeIdx
+                        = CpuBuoyArray[CpuRaceStruct->progressNodeIdx].laneNextIdx[CpuRaceStruct->character];
                 }
                 prevIdx = CpuBuoyArray[CpuRaceStruct->progressNodeIdx].lanePrevIdx[CpuRaceStruct->character];
                 if (NextGameState != 10 || prevIdx != RaceContexts[CpuRaceStruct->playerIdMaybe].lapProgressBoolsLength - 1) {
@@ -225,14 +228,11 @@ void CpuStartCountdownThrottle(void) {
 }
 
 void CpuUpdateRacer(s32 racer) {
-    RaceContext* context;
-
     CpuJetSki = &JetSkis[racer];
     CpuRaceStruct = &CpuRacerStates[racer];
-    context = &RaceContexts[racer];
-    CpuBuoyArray = context->startFinishBuoy;
-    CpuRaceStruct->progressNodeIdx = context->cpuLaneNodeIdx;
-    CpuRaceStruct->targetNodeIdx = context->cpuLaneNodeIdx;
+    CpuBuoyArray = RaceContexts[racer].startFinishBuoy;
+    CpuRaceStruct->progressNodeIdx = RaceContexts[racer].cpuLaneNodeIdx;
+    CpuRaceStruct->targetNodeIdx = RaceContexts[racer].cpuLaneNodeIdx;
     CpuRaceStruct->targetNodeKind = (s16)CpuBuoyArray[CpuRaceStruct->targetNodeIdx].type;
     CpuRaceStruct->targetNextNodeIdx = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].laneNextIdx[CpuRaceStruct->character];
     CpuRaceStruct->nextTargetNodeKind = (s16)CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].type;
@@ -543,7 +543,7 @@ void CpuUpdateTargetNode(void) {
 }
 
 void CpuRefreshTargetNodeInfo(void) {
-    s32 kind;
+    int kind;
 
     CpuRaceStruct->targetNodeKind = (s16)CpuBuoyArray[CpuRaceStruct->targetNodeIdx].type;
     CpuRaceStruct->targetNextNodeIdx = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].laneNextIdx[CpuRaceStruct->character];
@@ -795,10 +795,12 @@ void CpuUpdateRecoveryButtons(void) {
     }
 }
 
+// TODO: two differences left: ours folds the +0x2FF of raceFinished into the RaceContexts base (lbzx), and
+// onRamp = 1 is a copy of full's register in the original (mr r5, r4). GetCpuRubberBandSpeedFactor has the same mr.
 void CpuUpdatePostFinishThrottle(void) {
     s32 full;
     s32 onRamp;
-    s8 stick;
+    s32 stick;
 
     if (RaceContexts[CpuRaceStruct->playerIdMaybe].raceFinished == 0) {
         CpuRaceStruct->bumpSlowdownTimer = CpuRaceStruct->bumpSlowdownTimer != 0 ? CpuRaceStruct->bumpSlowdownTimer - 1 : 0;
@@ -1029,7 +1031,7 @@ void CpuUpdateGroundReferenceDirection(void) {
     f32 x;
     f32 z;
 
-    if (CpuJetSki->impactMagWithCourseGround != 0.0f && CpuJetSki->isWet == 0) {
+    if (CpuJetSki->impactMagWithCourseGround && CpuJetSki->isWet == 0) {
         CpuRaceStruct->strandedFrameCount++;
     } else {
         CpuRaceStruct->strandedFrameCount = 0;
@@ -1047,8 +1049,7 @@ void Normalize2D(f32* x, f32* z) {
     f32 lenSq;
     f32 scale;
 
-    lenSq = *x * *x + *z * *z;
-    if (lenSq != 0.0f) {
+    if ((lenSq = *x * *x + *z * *z) != 0.0f) {
         scale = 1.0f / sqrtf(lenSq);
         *x *= scale;
         *z *= scale;
@@ -1117,8 +1118,7 @@ s32 CheckPointOrientation(f32 px, f32 pz, f32 ax, f32 az, f32 bx, f32 bz) {
 void ComputeSegment2DDirAndLength(CpuSegment2D* seg) {
     seg->dirX = seg->x1 - seg->x0;
     seg->dirZ = seg->z1 - seg->z0;
-    seg->length = seg->dirX * seg->dirX + seg->dirZ * seg->dirZ;
-    if (seg->length != 0.0f) {
+    if ((seg->length = seg->dirX * seg->dirX + seg->dirZ * seg->dirZ) != 0.0f) {
         seg->length = sqrtf(seg->length);
         seg->dirX /= seg->length;
         seg->dirZ /= seg->length;
