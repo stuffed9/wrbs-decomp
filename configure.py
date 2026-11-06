@@ -397,6 +397,7 @@ config.libs = [
             Object(NonMatching, "wrCourse.c"),
             Object(NonMatching, "wrCourseCull.c"),
             Object(NonMatching, "wrCollision.c"),
+            Object(NonMatching, "wrGuiDrawText.c"),
         ],
     ),
     DolphinLib(

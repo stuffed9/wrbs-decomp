@@ -5,6 +5,7 @@
 #include <wr/cpuracerstate.h>
 #include <wr/filecontents.h>
 #include <wr/gamekind.h>
+#include <wr/guitext.h>
 #include <wr/jetski.h>
 #include <wr/racecontext.h>
 #include <wr/stuntscore.h>
@@ -153,8 +154,6 @@ void CopyFileFragmentFromDVDToSRAM(FileContents* fragment, FileContents* dest, D
 void SndVolume(s32 a, s32 b, s32 c);
 void SndSilence(void);
 void ResetSoundQueue(void);
-void SetFont(s32 font);
-void DrawText(s16 x, s16 y, u32 color, char* str);
 void SetEndOfRacePhase(s32 phase);
 void SetEndOfRaceCameraShot(s32 shot, s16 player);
 void InitReplayCameraShotsMaybe_800253d4(void);

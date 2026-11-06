@@ -213,6 +213,9 @@ Use it to explain a codegen difference, then find a source spelling that a perso
   Nested `if`s and `&&` gave a direct `beq end`.
   A `switch` with a single `case` gives the same `beq case; b end` and also matched UpdateTimeAttackGhost; the `||` chain invents less.
   Seen here: `beq then; b else` around an `if`/`else` was `switch (profile) { case -1: ...; break; default: ... }`, with no `||` to explain it (CpuStartCountdownThrottle).
+- **`a[i++]` in the body loads again what the loop condition loaded.**
+  Seen here: `while (glyphs[i] != -1) width += adv[glyphs[i++]];` gives the original's second `lbzx` of `glyphs[i]`, where `for (...; i++) width += adv[glyphs[i]];` reuses the condition's load (GetGlyphStringWidth).
+  Inlined, the condition was strength-reduced to a pointer and the body kept the index, which is how the original's three callers of it look.
 - **Test, then assign**: `lwz r30, head; cmplwi r30` comes from `if (q.head) { e = q.head; ...}`.
   `e = q.head; if (e)` gives `lwz r0; cmplwi r0; mr r30, r0` (FlushSoundQueue, UpdateSoundQueue).
 - **Control flow that looks like a `goto`** is almost always a `return` inside an inlined function, and the jump target is the end of the expansion (SMS).
@@ -389,6 +392,7 @@ More seen here:
 - **The inline `sqrtf` costs a 4-byte stack slot per call** (its `volatile float y`): UpdateGhostAnimal has seven calls and its `stfs`/`lfs` pairs at 0x8 to 0x20(r1).
   `len = sqrtf(x * x + z * z); if (len != 0.0f) { x /= len; z /= len; }` is a normalize; `if (len != 0.0f)` gave the original's `fcmpu 0.0, len`.
 - **A clamp with the `fmr` before the compare is a ternary**: `scale = scale < 0.3f ? 0.3f : scale;` gave `fcmpo; fmr f5, f2; bge; fmr f5, f3` where `if (scale < 0.3f) scale = 0.3f;` did not (UpdateGhostAnimal).
+  Seen here too with the `fmr` in a branch of its own: `bne a; lfs f29, 0.1; b end; a: fmr f29, f1` on a parameter is `scale = scale <= 0.0f ? 0.1f : scale;`, where the `if` gave `fmr f29, f1` before the compare (DrawTextScaled).
 - **An `s16` field compared to a float and also read into a float local** is converted twice, and each conversion reserves its own 8-byte slot: `y = p->posY; if (p->posY > 40.0f + water) y += 40.0f;` (UpdateGhostAnimal).
 - **Stores out of source order**: two assignments in a row can come out in the other order.
   Independent stores of constants to globals can also be reordered by the scheduler: four settings stores in ResetGameDataToDefaults matched with six different source orders, so the first one that matches is not evidence of the original order.

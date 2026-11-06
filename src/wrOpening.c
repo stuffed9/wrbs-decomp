@@ -1,6 +1,7 @@
 #include <dolphin.h>
 #include <placeholder.h>
 #include <wr/gamekind.h>
+#include <wr/guitext.h>
 #include <wr/jetski.h>
 #include <wr/sprite.h>
 #include <wr/timerecord.h>
@@ -134,8 +135,6 @@ void FadeOutMusic(int frames);
 u32 PlaySfx(u16 fxId, s16 volume, u8 pan);
 s32 DrawSpriteUntinted(Sprite* sprite, f32 x, f32 y);
 s32 DrawSpriteDuotone(Sprite* sprite, f32 x, f32 y);
-void SetFont(s32 font);
-void DrawText(s16 x, s16 y, u32 color, char* str);
 void Setup2DRenderState(void);
 void InvokeScreenTransitionFunction(void);
 
