@@ -201,13 +201,15 @@ void CpuStartCountdownThrottle(void) {
     CpuJetSki->input.stickX = 0;
     CpuJetSki->input.stickY = 0;
     profile = CpuRaceStruct->cpuProfileIdx;
-    if (profile == -1) {
+    switch (profile) {
+    case -1:
         if (StartCountdownFramesLeftMaybe <= StartCountdownFramesPerStep - 1) {
             CpuJetSki->input.held |= PAD_BUTTON_A;
         } else {
             CpuJetSki->input.held &= ~PAD_BUTTON_A;
         }
-    } else {
+        break;
+    default:
         switch (CourseDifficulty) {
         case 0:
             delay = CpuStartDelayFrames[0][profile];
@@ -224,6 +226,7 @@ void CpuStartCountdownThrottle(void) {
         } else {
             CpuJetSki->input.pressed &= ~PAD_BUTTON_A;
         }
+        break;
     }
 }
 
@@ -250,8 +253,7 @@ void CpuUpdateRacer(s32 racer) {
 }
 
 void CpuFullDrive(void) {
-    s8 id;
-    u8 dive;
+    s16 id;
 
     if (CpuStartDelay <= 0.0f) {
         CpuUpdateRecoveryAndRacerProximity();
@@ -279,10 +281,9 @@ void CpuFullDrive(void) {
         CpuStartDelay -= 1.0f;
     }
 
-    dive = CpuRaceStruct->wantDiveMaybe;
-    if ((s8)dive != 0 && CpuJetSki->numSubmergedHullPoints == 0 && CpuJetSki->curSpeed > 70.0f / 2.7f
+    if (CpuRaceStruct->wantDiveMaybe != 0 && CpuJetSki->numSubmergedHullPoints == 0 && CpuJetSki->curSpeed > 70.0f / 2.7f
             && CpuJetSki->onRampMaybe != 0 && CpuJetSki->diveState == 0 && CpuJetSki->trickState == 0) {
-        switch ((s8)dive) {
+        switch (CpuRaceStruct->wantDiveMaybe) {
         case 3:
             break;
         case 2:
@@ -389,13 +390,13 @@ void CpuUpdateTargetNode(void) {
         if (CpuJetSki->smthCanCollide == 0) {
             // Nobody can see this racer: put it back on the target node
             CpuRaceStruct->stuckFrameCount = 0;
-            CpuJetSki->prevFramePosition.x = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.x
-                                             - (CpuJetSki->position.x - CpuJetSki->prevFramePosition.x);
+            dx = CpuJetSki->position.x - CpuJetSki->prevFramePosition.x;
             dz = CpuJetSki->position.z - CpuJetSki->prevFramePosition.z;
+            CpuJetSki->prevFramePosition.x = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.x - dx;
             CpuJetSki->prevFramePosition.z = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.z - dz;
             dx = CpuJetSki->position.x - CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.x;
-            CpuJetSki->position.x = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.x;
             dz = CpuJetSki->position.z - CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.z;
+            CpuJetSki->position.x = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.x;
             CpuJetSki->position.z = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.z;
             // TODO: this loop never runs, and it moves the same point: probably a bug in the original
             for (i = 0; i > CpuJetSki->lastHullPointIdx; i++) {
@@ -404,7 +405,7 @@ void CpuUpdateTargetNode(void) {
             }
         } else {
             CpuRaceStruct->targetNodeIdx = CpuRaceStruct->targetPrevNodeIdx;
-            RaceContexts[CpuRaceStruct->playerIdMaybe].cpuLaneNodeIdx = CpuRaceStruct->progressNodeIdx = (s16)CpuRaceStruct->targetNodeIdx;
+            CpuRaceStruct->progressNodeIdx = RaceContexts[CpuRaceStruct->playerIdMaybe].cpuLaneNodeIdx = CpuRaceStruct->targetNodeIdx;
             CpuRefreshTargetNodeInfo();
             CpuRaceStruct->stuckFrameCount++;
             return;
@@ -765,9 +766,7 @@ void CpuUpdateRecoveryButtons(void) {
     if (CpuJetSki->isWet == 0 && CpuRaceStruct->nearRampOBB == 0) {
         CpuJetSki->input.held ^= PAD_BUTTON_B;
     }
-    switch (CpuJetSki->anim) {
-    case ANIM_FALLEN:
-    case ANIM_GET_UP_FAST:
+    if (CpuJetSki->anim == ANIM_FALLEN || CpuJetSki->anim == ANIM_GET_UP_FAST) {
         if (RaceContexts[CpuRaceStruct->playerIdMaybe].retireStatus == 0) {
             if (lbl_80691358 == 0) {
                 CpuJetSki->input.held |= PAD_BUTTON_A;
@@ -775,23 +774,16 @@ void CpuUpdateRecoveryButtons(void) {
                 CpuJetSki->input.held &= ~PAD_BUTTON_A;
             }
         }
-        break;
-    case ANIM_HOLD_ON:
-        if (CpuRaceStruct->unk50 == 0) {
-            if (CpuJetSki->nextAnim != ANIM_GET_UP_FAST && CpuJetSki->isWet == 1) {
-                CpuJetSki->input.held &= ~PAD_BUTTON_A;
-            } else {
-                CpuJetSki->input.held |= PAD_BUTTON_A;
-            }
-            break;
-        }
-    default:
-        if (CpuRaceStruct->recoveryPhase == 3) {
-            CpuJetSki->input.held ^= PAD_BUTTON_A;
+    } else if (CpuJetSki->anim == ANIM_HOLD_ON && CpuRaceStruct->unk50 == 0) {
+        if (CpuJetSki->nextAnim != ANIM_GET_UP_FAST && CpuJetSki->isWet == 1) {
+            CpuJetSki->input.held &= ~PAD_BUTTON_A;
         } else {
             CpuJetSki->input.held |= PAD_BUTTON_A;
         }
-        break;
+    } else if (CpuRaceStruct->recoveryPhase == 3) {
+        CpuJetSki->input.held ^= PAD_BUTTON_A;
+    } else {
+        CpuJetSki->input.held |= PAD_BUTTON_A;
     }
 }
 
@@ -856,25 +848,27 @@ void CpuAdjustPitchForWaveAndWater(void) {
 
 // TODO: dz is computed from x as well; it looks like a bug in the original, and the asm agrees.
 void CpuAdjustAimToAvoidPlayer(void) {
+    JetSki* player;
     f32 dx;
     f32 dz;
     f32 lenSq;
     f32 offset;
 
-    dx = JetSkis[0].hullPointsPtr[3].pos.x - JetSkis[0].hullPointsPtr[0].pos.x;
-    dz = JetSkis[0].hullPointsPtr[3].pos.x - JetSkis[0].hullPointsPtr[0].pos.x;
+    player = &JetSkis[0];
+    dx = player->hullPointsPtr[3].pos.x - player->hullPointsPtr[0].pos.x;
+    dz = player->hullPointsPtr[3].pos.x - player->hullPointsPtr[0].pos.x;
     lenSq = dx * dx + dz * dz;
     offset = 2.0f * sqrtf(lenSq);
-    dx = JetSkis[0].position.x - CpuJetSki->position.x;
-    dz = JetSkis[0].position.z - CpuJetSki->position.z;
+    dx = player->position.x - CpuJetSki->position.x;
+    dz = player->position.z - CpuJetSki->position.z;
     Normalize2D(&dx, &dz);
     if (CpuAimSegment.dirX * dx + CpuAimSegment.dirZ * dz > 0.995) {
         if (CpuJetSki->leftDir.x * dx + CpuJetSki->leftDir.z * dz > 0.0f) {
-            CpuAimSegment.x1 = JetSkis[0].position.x - offset * CpuJetSki->leftDir.x;
-            CpuAimSegment.z1 = JetSkis[0].position.z - offset * CpuJetSki->leftDir.z;
+            CpuAimSegment.x1 = player->position.x - offset * CpuJetSki->leftDir.x;
+            CpuAimSegment.z1 = player->position.z - offset * CpuJetSki->leftDir.z;
         } else {
-            CpuAimSegment.x1 = JetSkis[0].position.x + offset * CpuJetSki->leftDir.x;
-            CpuAimSegment.z1 = JetSkis[0].position.z + offset * CpuJetSki->leftDir.z;
+            CpuAimSegment.x1 = player->position.x + offset * CpuJetSki->leftDir.x;
+            CpuAimSegment.z1 = player->position.z + offset * CpuJetSki->leftDir.z;
         }
         ComputeSegment2DDirAndLength(&CpuAimSegment);
     }
@@ -1059,9 +1053,11 @@ void Normalize2D(f32* x, f32* z) {
     }
 }
 
+// TODO: `margin` is a guess for 8 bytes of frame (a constant local keeps its slot, like `length`). The two
+// `addi r6, r4, 0x8` of segments 2 and 3 come before their `lwz r0, 0x8(r4)` in the original and after it here.
 void CpuUpdateNodeLineDistancesAndDirections(void) {
-    Buoy* node;
     f32 length;
+    f32 margin;
 
     CpuNodeSegments[0].x0 = CpuJetSki->position.x;
     CpuNodeSegments[0].z0 = CpuJetSki->position.z;
@@ -1075,29 +1071,30 @@ void CpuUpdateNodeLineDistancesAndDirections(void) {
     CpuNodeSegments[1].z1 = CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].position.z;
     ComputeSegment2DDirAndLength(&CpuNodeSegments[1]);
 
+    margin = 50.0f;
     CpuNodeSegments[2].x0 = CpuJetSki->position.x;
     CpuNodeSegments[2].z0 = CpuJetSki->position.z;
-    CpuNodeSegments[2].x1 = CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].linePoint1.x - 50.0f * CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].sideDirXZ.x;
-    CpuNodeSegments[2].z1 = CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].linePoint1.z - 50.0f * CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].sideDirXZ.y;
+    CpuNodeSegments[2].x1 = CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].linePoint1.x - margin * CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].sideDirXZ.x;
+    CpuNodeSegments[2].z1 = CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].linePoint1.z - margin * CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].sideDirXZ.y;
     ComputeSegment2DDirAndLength(&CpuNodeSegments[2]);
 
     CpuNodeSegments[3].x0 = CpuJetSki->position.x;
     CpuNodeSegments[3].z0 = CpuJetSki->position.z;
-    CpuNodeSegments[3].x1 = CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].linePoint2.x + 50.0f * CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].sideDirXZ.x;
-    CpuNodeSegments[3].z1 = CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].linePoint2.z + 50.0f * CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].sideDirXZ.y;
+    CpuNodeSegments[3].x1 = CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].linePoint2.x + margin * CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].sideDirXZ.x;
+    CpuNodeSegments[3].z1 = CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].linePoint2.z + margin * CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].sideDirXZ.y;
     ComputeSegment2DDirAndLength(&CpuNodeSegments[3]);
 
     length = 256.0f;
-    node = &CpuBuoyArray[CpuRaceStruct->progressNodeIdx];
-    CpuRaceStruct->distToProgressGateLine = DistPointToLine2D(CpuJetSki->position.x, CpuJetSki->position.z,
-                                                              node->position.x, node->position.z,
-                                                              node->position.x + length * node->sideDirXZ.x,
-                                                              node->position.z + length * node->sideDirXZ.y);
-    node = &CpuBuoyArray[CpuRaceStruct->targetNodeIdx];
-    CpuRaceStruct->distToTargetNodeLine = DistPointToLine2D(CpuJetSki->position.x, CpuJetSki->position.z,
-                                                            node->position.x, node->position.z,
-                                                            node->position.x + length * node->sideDirXZ.x,
-                                                            node->position.z + length * node->sideDirXZ.y);
+    CpuRaceStruct->distToProgressGateLine = DistPointToLine2D(
+        CpuJetSki->position.x, CpuJetSki->position.z, CpuBuoyArray[CpuRaceStruct->progressNodeIdx].position.x,
+        CpuBuoyArray[CpuRaceStruct->progressNodeIdx].position.z,
+        CpuBuoyArray[CpuRaceStruct->progressNodeIdx].position.x + length * CpuBuoyArray[CpuRaceStruct->progressNodeIdx].sideDirXZ.x,
+        CpuBuoyArray[CpuRaceStruct->progressNodeIdx].position.z + length * CpuBuoyArray[CpuRaceStruct->progressNodeIdx].sideDirXZ.y);
+    CpuRaceStruct->distToTargetNodeLine = DistPointToLine2D(
+        CpuJetSki->position.x, CpuJetSki->position.z, CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.x,
+        CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.z,
+        CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.x + length * CpuBuoyArray[CpuRaceStruct->targetNodeIdx].sideDirXZ.x,
+        CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.z + length * CpuBuoyArray[CpuRaceStruct->targetNodeIdx].sideDirXZ.y);
 }
 
 f32 DistPointToLine2D(f32 px, f32 pz, f32 ax, f32 az, f32 bx, f32 bz) {

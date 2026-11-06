@@ -71,6 +71,7 @@ Use it to explain a codegen difference, then find a source spelling that a perso
   SMS measured the opposite (`int` twice, `s32` once; `MSHandle::MSACos`).
   TODO: find out why; it may depend on how the value is used afterwards, or on C vs C++.
 - **Plain `char` is unsigned, and compares signed**: `lbz` + `cmpwi` is a `char` variable; `u8` gives `cmplwi`, `s8` gives `extsb` (EndOfRacePhase).
+  Check a field's type against every read of it in the DOL (`grep -n "0x55(" build/GWRE01/asm/*.s`): `CpuRacerState.recoveryPhase` is compared with `cmpwi` everywhere, so it is `char` (CpuUpdateRecoveryButtons), and `JetSki.smthCanCollide` is tested with `extsb.` everywhere, so it is `s8` (CpuUpdateTargetNode).
 - **`x += -2.0f` vs `x -= 2.0f`**: the first gives `fadds` with a `-2.0` constant, the second `fsubs` with `2.0` (UpdateLighthouseBeam).
 - **A 1-iteration `for (i = 0; i < 1; i++)`** keeps `i` in a register (`li r0, 0; slwi r0, r0, 5`) when it indexes an array of structs, with the base reused from a neighbouring `.bss` object (InitLighthouse).
 - **Write folded constants as expressions.** MWCC folds `1.0f / 16` and `(f32)(M_PI / 180.0)` into one `.sdata2` constant, so the expression matches the same bytes as the decimal and is what a person would write (see Goal in `../CLAUDE.md`).
@@ -211,6 +212,7 @@ Use it to explain a codegen difference, then find a source spelling that a perso
 - **`beq body; b end` or `bne body; b end` after a compare** is the last operand of an `||` chain of early returns: `if ((state != A && state != B) || mode != 2 || !loaded || hidden == -1) return;` (DrawTimeAttackGhost, UpdateTimeAttackGhost, UpdateGhostAnimal).
   Nested `if`s and `&&` gave a direct `beq end`.
   A `switch` with a single `case` gives the same `beq case; b end` and also matched UpdateTimeAttackGhost; the `||` chain invents less.
+  Seen here: `beq then; b else` around an `if`/`else` was `switch (profile) { case -1: ...; break; default: ... }`, with no `||` to explain it (CpuStartCountdownThrottle).
 - **Test, then assign**: `lwz r30, head; cmplwi r30` comes from `if (q.head) { e = q.head; ...}`.
   `e = q.head; if (e)` gives `lwz r0; cmplwi r0; mr r30, r0` (FlushSoundQueue, UpdateSoundQueue).
 - **Control flow that looks like a `goto`** is almost always a `return` inside an inlined function, and the jump target is the end of the expansion (SMS).
@@ -269,11 +271,17 @@ The original authors also copied code by hand, so don't assume every repeated bl
   It stays global because other TUs call it through `bl`.
 - **A lookup repeated before every operation** (`p = Get(x); p->a = 1; p = Get(x); p->b = 2;` in m2c) is an inlined wrapper: `SetA(x, 1); SetB(x, 2);`.
 - **An inlined function loads its pointer argument once.** If the original loads a pointer once where our two calls load it twice, the two calls may be inside one inline.
+- **SDK calls can go through the SDK's own inline wrappers.**
+  Seen here: `GXSetTexCoordGen2(..., GX_FALSE, GX_PTIDENTITY)` written as `GXSetTexCoordGen(...)` (the `static inline` in `GXGeometry.h`) changed the order of the argument loads and the start of a strength-reduced array pointer (`TexCoordIds` set up without adding `i << 2`), 29 wrong lines to 8 (SetStaticMaterialTextures).
+  When a call passes the default arguments of an SDK inline, try the inline.
 
 ## Loads, stores and CSE (SMS)
 
 - **MWCC doesn't reorder** memory stores, loads and calls relative to each other.
   Write them in the target's order; this is a good first thing to fix.
+  The scheduler can't help either: a load through a pointer always depends on an earlier store to a global (`add_memory_dependencies` in `Scheduler.c`).
+  So loads through a pointer that come before stores to globals were written first in the source.
+  Seen here, not solved: `InitWallCollisionGrid` reads all four offsets of its parameter before storing four globals, and locals for them only got close (16 to 12 wrong lines).
 - **Every write in the source is in the asm.** If the asm stores the same location twice, the source wrote it twice.
   MWCC can remove redundant reads, but not always.
 - **A call removes all cached loads**, and so do most stores through a pointer.
@@ -328,6 +336,7 @@ How MWCC colours registers (SMS, from `CodeGen.c` and `Coloring.c`):
   It only looks through chains of blocks with a single predecessor, only in the late passes (`options == 1`), and only for virtual registers made during code generation (`gGPRCoalesceFirst` to `gGPRCoalesceLast`: locals and temps, not parameters, not temps made later by code motion).
   Seen here, not solved: `onRamp = 1;` is `mr r5, r4` from `full = 1;` in the original and `li` in ours (CpuUpdatePostFinishThrottle, GetCpuRubberBandSpeedFactor), and the reverse in PrepareSceneObjectsMaybe, where the original keeps a separate `li` for the stored 0 and ours copies it from `j = 0`.
   The release compiler's debug listing (`#pragma debug_listing`) is stubbed out, so these passes can't be watched.
+- **The store order of a chained assignment names the inner target**: `progressNodeIdx = ctx.cpuLaneNodeIdx = idx;` stores the `s16` field first and gives both the `extsh` value; the other order stored the `s32` first (CpuUpdateTargetNode).
 - **Chained assignment**: `f32 y; f32 g = y = p->y;` gives one load and one `fmr`; `f32 y = p->y; f32 g = y;` gives a temp and two copies.
   Seen here: `scene = CurScenePtr = x;` instead of `scene = x; CurScenePtr = scene;` changed the colouring of the whole function (RenderP1JetSkiShadowTexture: 166 to 28 wrong lines).
 - **One value written twice into one variable is one node**: `u32 v = s->x; v <<= 16; r |= v;` uses one register, `r |= s->x << 16;` two.
@@ -343,6 +352,7 @@ Seen here (QueueVoiceSfx, all three needed to match):
   Writing the globals directly instead of through `qv` and `courseQv` locals gave all of those, and about 70 wrong lines went away.
 - **No local pointer to a global**: a saved register holding `&Global` from the prologue is usually the compiler caching the address, not a `Foo* p = &Global;` in the source.
   Write `Global.field`.
+  Not always: `JetSki* player = &JetSkis[0];` kept the array in a saved register across a `sqrtf` and a call, where `JetSkis[0].field` computed it again and took two saved registers for `&JetSkis[0].position.x` and `.z` (CpuAdjustAimToAvoidPlayer, 66 wrong lines to 0).
 - **Operand registers of `a * b` swapped**: compute one operand into a temp on its own line, with the temp declared at the top of the function (declaring it in the inner block did not work).
 
 More seen here:
@@ -395,6 +405,8 @@ More seen here:
   A ternary wasn't tried here, so this doesn't rule one out.
 - **A local for a derived value adds a truncation.**
   `s16 cx = fbWidth / 2; left = cx - w / 2; right = cx + w / 2;` gave an `extsh` that the original lacks; writing `fbWidth / 2` in both expressions matched (DrawFreeRoamCompass).
+- **Flag locals tested in ternaries can swap their registers.**
+  Seen here: `mirrorT = wrap & 8; scaleT = mirrorT ? 2.0f : 1.0f;` and the same for `mirrorS` had the two in swapped registers in every declaration order; writing `(wrap & 8) ? ...` at each use matched, with `wrap` an `s32` for the original's `cmpwi` (SetStaticMaterialTextures).
 - **Locals for loop-invariant tests rotate the callee-saved registers.**
   Seen here: `hasClr0 = fmt & 4; hasClr1 = fmt & 8; numTex = (fmt >> 4) & 0xF;` before two loops gave the same instructions with rotated registers; writing `(fmt & 4)`, `(fmt & 8)` and `((fmt >> 4) & 0xF)` in the conditions matched SetupSubMeshVtxDesc and SetSubMeshVtxDescFmtAndArrays (18 and 50 wrong lines to 0).
   MWCC hoists the expressions out of the loops either way, but as temps they rank above the named locals.
@@ -458,6 +470,9 @@ More seen here:
   So when one change does nothing, try it in combination with the others.
 - **A wrong field width can hide**: `stb` vs `stw` counts as one line and the score stays near 100%; `PSParticle.unk1C` is one byte, not an `s32` (RespawnTumblingParticles).
   `tools/func_shape.py` lists these on their own.
+- **A field read twice instead of a local, and an `s16` index.**
+  Seen here: `u8 dive = field; if ((s8)dive != 0 ...) switch ((s8)dive)` became `if (field != 0 ...) switch (field)`, and `s8 id` became `s16 id` for an `s8` field used as an index; together 38 wrong lines to 0, each alone did not (CpuFullDrive).
+- **Locals for values that are both computed before their stores**: `dx = a.x - b.x; dz = a.z - b.z; a.x = b.x; a.z = b.z;` is what the original's load order shows, where interleaving each store gave `lfsu` (CpuUpdateTargetNode).
 - **`int` vs `s32` locals colour differently.** `s32` is `long`, so an `int` local is another type to MWCC, even where the code is the same.
   Seen here: `int kind = CpuRaceStruct->targetNodeKind;` (an `s32` field) swapped `kind` and the struct pointer into the original's registers, where `s32 kind` did not (CpuRefreshTargetNodeInfo).
   `int` counters kept `li r5, 0; cmpw r5, r4` as the guard of the first loop, where `s32` folded it to `cmpwi r4, 0` (AssignRandomCpuProfiles).
@@ -605,6 +620,7 @@ It is generated from the Ghidra "Export C header" file by `tools/ghidra_header_t
 The script fails when an offset differs from what the compiler would compute, and it writes a C file of `offsetof` checks.
 Ghidra's field types can be wrong where the code proves otherwise: `dolphinMode` was `short` but the game loads it with `lhz`.
 Fix such a type in Ghidra, then re-export, so that the header never needs hand edits.
+TODO: `headers/jetski.h` is behind `include/wr/jetski.h` (regenerating would undo five field fixes), so `smthCanCollide` (`s8`, changed in Ghidra too) was edited by hand; re-export the JetSki struct from Ghidra.
 `include/wr/camera.h` is generated the same way from `headers/camera.h` (`--config camera`).
 `include/wr/weatherparams.h` is generated from `headers/all_USE_GREP.h` (`--config weatherparams`).
 `include/wr/cpuracerstate.h` is generated the same way (`--config cpuracerstate`).

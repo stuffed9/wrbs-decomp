@@ -265,18 +265,15 @@ void SetMaterialTextures(s32 idx, s32 time) {
     }
 }
 
-// TODO: the original addresses TexCoordIds without adding i << 2 before the loop, and some registers differ.
 void SetStaticMaterialTextures(Material* mat) {
     Mtx tmp;
     Mtx texMtx;
     s32 i;
     s32 numLayers;
-    s32 mirrorS;
-    s32 mirrorT;
     f32 scaleS;
     f32 scaleT;
     u32* texRef;
-    u32 wrap;
+    s32 wrap;
     UVTransform* uv;
 
     numLayers = MATERIAL_NUM_LAYERS(mat->header);
@@ -293,14 +290,12 @@ void SetStaticMaterialTextures(Material* mat) {
             MTXRotRad(tmp, 'z', (f32)(M_PI / 180.0) * uv->rotDeg);
             PSMTXConcat(tmp, texMtx, texMtx);
         }
-        mirrorT = wrap & 8;
-        scaleT = mirrorT ? 2.0f : 1.0f;
-        mirrorS = wrap & 4;
-        scaleS = mirrorS ? 2.0f : 1.0f;
+        scaleT = (wrap & 8) ? 2.0f : 1.0f;
+        scaleS = (wrap & 4) ? 2.0f : 1.0f;
         MTXScale(tmp, uv->scaleU * scaleS, uv->scaleV * scaleT, 1.0f);
         PSMTXConcat(tmp, texMtx, texMtx);
-        texMtx[0][3] += mirrorS ? 1.0f : 0.5f;
-        texMtx[1][3] += mirrorT ? 1.0f : 0.5f;
+        texMtx[0][3] += (wrap & 4) ? 1.0f : 0.5f;
+        texMtx[1][3] += (wrap & 8) ? 1.0f : 0.5f;
         texMtx[1][0] = -texMtx[1][0];
         texMtx[1][1] = -texMtx[1][1];
         texMtx[1][2] = -texMtx[1][2];
@@ -308,15 +303,15 @@ void SetStaticMaterialTextures(Material* mat) {
         GXLoadTexMtxImm(texMtx, TexMtxIds[i], GX_MTX2x4);
 
         if (QvLoadMode != QV_MODE_FIXED_TEXGENS) {
-            GXSetTexCoordGen2(TexCoordIds[i], GX_TG_MTX2x4, TexGenSrcTable[(mat->texGenSrcs >> (i * 4)) & 0xF],
-                              TexMtxIds[i], GX_FALSE, GX_PTIDENTITY);
+            GXSetTexCoordGen(TexCoordIds[i], GX_TG_MTX2x4, TexGenSrcTable[(mat->texGenSrcs >> (i * 4)) & 0xF],
+                             TexMtxIds[i]);
         }
         QvLoadTexture(*texRef, i, numLayers, wrap, (mat->header >> (numLayers * 2 + 8)) & 3);
     }
 }
 
-// TODO: registers, and the color indices: the original has `add r16, mat, k0 * 0x26; lhz 0x34(r16)` where ours has
-// `lhzx`. With key pointer locals the frame gets 8 bytes too big, so that isn't it.
+// TODO: registers, the order of two hoisted float constants, and the color indices: the original has
+// `add r16, mat, k0 * 0x26; lhz 0x34(r16)` where ours has `lhzx`. Key pointer locals make it much worse.
 void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {
     UVTransform lerped;
     GXColor color;
@@ -329,11 +324,9 @@ void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {
     s32 k1;
     s32 t;
     f32 frac;
-    s32 mirrorS;
-    s32 mirrorT;
     f32 scaleS;
     f32 scaleT;
-    u32 wrap;
+    s32 wrap;
     u32* texRef;
     UVTransform* uv;
     UVTransform* uv0;
@@ -387,14 +380,12 @@ void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {
             MTXRotRad(tmp, 'z', (f32)(M_PI / 180.0) * uv->rotDeg);
             PSMTXConcat(tmp, texMtx, texMtx);
         }
-        mirrorT = wrap & 8;
-        scaleT = mirrorT ? 2.0f : 1.0f;
-        mirrorS = wrap & 4;
-        scaleS = mirrorS ? 2.0f : 1.0f;
+        scaleT = (wrap & 8) ? 2.0f : 1.0f;
+        scaleS = (wrap & 4) ? 2.0f : 1.0f;
         MTXScale(tmp, uv->scaleU * scaleS, uv->scaleV * scaleT, 1.0f);
         PSMTXConcat(tmp, texMtx, texMtx);
-        texMtx[0][3] += mirrorS ? 1.0f : 0.5f;
-        texMtx[1][3] += mirrorT ? 1.0f : 0.5f;
+        texMtx[0][3] += (wrap & 4) ? 1.0f : 0.5f;
+        texMtx[1][3] += (wrap & 8) ? 1.0f : 0.5f;
         texMtx[1][0] = -texMtx[1][0];
         texMtx[1][1] = -texMtx[1][1];
         texMtx[1][2] = -texMtx[1][2];
@@ -402,8 +393,8 @@ void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {
         GXLoadTexMtxImm(texMtx, TexMtxIds[i], GX_MTX2x4);
 
         if (QvLoadMode != QV_MODE_FIXED_TEXGENS) {
-            GXSetTexCoordGen2(TexCoordIds[i], GX_TG_MTX2x4, TexGenSrcTable[(mat->texGenSrcs >> (i * 4)) & 0xF],
-                              TexMtxIds[i], GX_FALSE, GX_PTIDENTITY);
+            GXSetTexCoordGen(TexCoordIds[i], GX_TG_MTX2x4, TexGenSrcTable[(mat->texGenSrcs >> (i * 4)) & 0xF],
+                             TexMtxIds[i]);
         }
         QvLoadTexture(*texRef, i, numLayers, wrap, (mat->header >> (numLayers * 2 + 8)) & 3);
     }

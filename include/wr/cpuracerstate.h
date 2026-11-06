@@ -35,7 +35,7 @@ typedef struct CpuRacerState {
     s8 playerIdMaybe; // 0x52
     s8 character; // 0x53
     char nearTargetNode; // 0x54
-    u8 recoveryPhase; // 0x55
+    char recoveryPhase; // 0x55
     s8 bumpSlowdownTimer; // 0x56
     s8 closeBehindP1; // 0x57
     s8 farBehindP1; // 0x58
