@@ -137,7 +137,7 @@ s32 loadBinScene(char* filename, Scene* scene, s32 size) {
 
 // Removes the empty objects and sub-meshes, and sorts the sub-meshes of each mesh by draw pass, the static
 // materials after the animated ones.
-// TODO: registers. The `li` of the constant 0 for dlSize32 is also separate in the original.
+// TODO: the `li` of the constant 0 for dlSize32 is separate in the original; ours copies it from `j = 0`.
 void PrepareSceneObjectsMaybe(Scene* scene) {
     GeomStruct* obj;
     s32 i;
@@ -145,10 +145,10 @@ void PrepareSceneObjectsMaybe(Scene* scene) {
     s32 k;
     s32 passA;
     s32 passB;
-    s32 staticA;
-    s32 staticB;
     s32 matA;
     s32 matB;
+    s32 staticA;
+    s32 staticB;
     Material* mat;
     s32 kind;
 
@@ -961,6 +961,7 @@ s32 BinViewMakeObjSetupDL(QvStruct* qv, s32 size) {
 }
 
 // TODO: the second loop has `lwzx r0; cmplwi r0; mr r27, r0` in the original, and no spelling tried gives that `mr`.
+// The permuter matches it by loading the first loop's object into another named local and copying it to `obj`.
 s32 GetSizeOfSetupDLListP(QvStruct* qv) {
     Scene* scene = qv->scenePtr;
     s32 i;

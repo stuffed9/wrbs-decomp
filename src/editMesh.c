@@ -163,12 +163,8 @@ void SetEditMeshVtxArrays(GeomStruct* obj) {
     }
 }
 
-// TODO: registers.
 void SetupSubMeshVtxDesc(GeomStruct* obj, s32 idx) {
     s32 fmt = obj->subMeshes[idx].vtxFormat;
-    s32 hasClr0;
-    s32 hasClr1;
-    s32 numTex;
     s32 i;
 
     GXClearVtxDesc();
@@ -182,27 +178,20 @@ void SetupSubMeshVtxDesc(GeomStruct* obj, s32 idx) {
     if (fmt & 2) {
         GXSetVtxDesc(GX_VA_NBT, VtxIndexTypes[(fmt >> 18) & 1]);
     }
-    hasClr0 = fmt & 4;
-    hasClr1 = fmt & 8;
     for (i = 0; i < 2; i++) {
-        if ((i != 0 || hasClr0) && (i != 1 || hasClr1)) {
+        if ((i != 0 || (fmt & 4)) && (i != 1 || (fmt & 8))) {
             GXSetVtxDesc(VtxClrAttrs[i], VtxIndexTypes[(fmt >> (i + 19)) & 1]);
         }
     }
-    numTex = (fmt >> 4) & 0xF;
-    for (i = 0; i < numTex; i++) {
+    for (i = 0; i < ((fmt >> 4) & 0xF); i++) {
         GXSetVtxDesc(TexAttrIds[i], VtxIndexTypes[(fmt >> (i + 21)) & 1]);
     }
 }
 
-// TODO: registers, and the order of two instructions before the color and texture loops.
 void SetSubMeshVtxDescFmtAndArrays(GeomStruct* obj, s32 idx) {
     s32 posFrac = -1;
     s32 posFmt = obj->type & 0xF00;
     s32 fmt;
-    s32 hasClr0;
-    s32 hasClr1;
-    s32 numTex;
     s32 i;
 
     if ((posFmt >> 8) & 1) {
@@ -241,17 +230,14 @@ void SetSubMeshVtxDescFmtAndArrays(GeomStruct* obj, s32 idx) {
             GXSetArray(GX_VA_NBT, obj->nbt.data, 36);
         }
     }
-    hasClr0 = fmt & 4;
-    hasClr1 = fmt & 8;
     for (i = 0; i < 2; i++) {
-        if ((i != 0 || hasClr0) && (i != 1 || hasClr1)) {
+        if ((i != 0 || (fmt & 4)) && (i != 1 || (fmt & 8))) {
             GXSetVtxDesc(VtxClrAttrs[i], VtxIndexTypes[(fmt >> (i + 19)) & 1]);
             GXSetVtxAttrFmt(GX_VTXFMT0, VtxClrAttrs[i], GX_CLR_RGBA, GX_RGBA8, 0);
             GXSetArray(VtxClrAttrs[i], obj->clr[i].data, 4);
         }
     }
-    numTex = (fmt >> 4) & 0xF;
-    for (i = 0; i < numTex; i++) {
+    for (i = 0; i < ((fmt >> 4) & 0xF); i++) {
         GXSetVtxDesc(TexAttrIds[i], VtxIndexTypes[(fmt >> (i + 21)) & 1]);
         if (obj->type & 0x1000) {
             GXSetVtxAttrFmt(GX_VTXFMT0, TexAttrIds[i], GX_TEX_ST, GX_S16, 10);

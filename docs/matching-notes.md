@@ -324,6 +324,10 @@ How MWCC colours registers (SMS, from `CodeGen.c` and `Coloring.c`):
 - **A named local that feeds a call argument** moves its computation before the argument moves (`mr r3, ...`).
   If the target computes an argument in `r3` before setting `r3` up, the value was a local.
 - **Constant locals**: `li rN, K` next to `slwi rM, rV, n` where `rV` also holds `K` is one variable used twice.
+- **`mr rA, rB` where the source sets a constant comes from value numbering** (`ValueNumbering.c`): a `li` is replaced by a copy of a register that already holds the same constant.
+  It only looks through chains of blocks with a single predecessor, only in the late passes (`options == 1`), and only for virtual registers made during code generation (`gGPRCoalesceFirst` to `gGPRCoalesceLast`: locals and temps, not parameters, not temps made later by code motion).
+  Seen here, not solved: `onRamp = 1;` is `mr r5, r4` from `full = 1;` in the original and `li` in ours (CpuUpdatePostFinishThrottle, GetCpuRubberBandSpeedFactor), and the reverse in PrepareSceneObjectsMaybe, where the original keeps a separate `li` for the stored 0 and ours copies it from `j = 0`.
+  The release compiler's debug listing (`#pragma debug_listing`) is stubbed out, so these passes can't be watched.
 - **Chained assignment**: `f32 y; f32 g = y = p->y;` gives one load and one `fmr`; `f32 y = p->y; f32 g = y;` gives a temp and two copies.
   Seen here: `scene = CurScenePtr = x;` instead of `scene = x; CurScenePtr = scene;` changed the colouring of the whole function (RenderP1JetSkiShadowTexture: 166 to 28 wrong lines).
 - **One value written twice into one variable is one node**: `u32 v = s->x; v <<= 16; r |= v;` uses one register, `r |= s->x << 16;` two.
@@ -358,6 +362,9 @@ More seen here:
   So `mr r30, r4` where the original has `addi r30, r4, 0` means our loop copies the parameter and theirs doesn't (or the other way round).
   The permuter scores the two as equal, so it can't help with this.
   SMS found the mechanism: a late peephole turns `mr` into `addi rD, rS, 0` only when the copy is not the first instruction of its basic block, so a dead instruction before it can also make the difference.
+  The exact rule (`rewrite_as_addi` in `Peephole.c`): the instruction right before or right after the `mr` must be an integer ALU instruction (`(flags & 3) == 1` in `PCodeInfo.c`: `addi`, `li`, `mr`, `extsh`..., not loads, stores or branches).
+  The peephole runs on the order of the first scheduling pass (before register colouring), and a second pass reorders again, so the final neighbours tell you nothing.
+  Seen here: the parameter copy `addi r26, r4, 0` of AppendRecPipesToWorldOBBs only matched with a dead `if (block == NULL) {}` at the top, probably left by stripped debug code (found by 6 minutes of permuter).
 - **`Array[i].field` vs a pointer local**: indexing a global array directly (`Fragments[i].pos.x`) lets MWCC strength-reduce it into a pointer in a saved register, set up with a single `addi`.
   A `frag = &Fragments[i]` or `frag++` local gives an extra `mr` and other registers (wrBreakable's UpdateBreakableFragments and BuildFallingChunkMatrices only matched with plain indexing).
 - **`x = ++x % n`**: a store of `x + 1` followed by a modulo of the same value without reloading it (wrBreakable `NextFragment`).
@@ -388,6 +395,10 @@ More seen here:
   A ternary wasn't tried here, so this doesn't rule one out.
 - **A local for a derived value adds a truncation.**
   `s16 cx = fbWidth / 2; left = cx - w / 2; right = cx + w / 2;` gave an `extsh` that the original lacks; writing `fbWidth / 2` in both expressions matched (DrawFreeRoamCompass).
+- **Locals for loop-invariant tests rotate the callee-saved registers.**
+  Seen here: `hasClr0 = fmt & 4; hasClr1 = fmt & 8; numTex = (fmt >> 4) & 0xF;` before two loops gave the same instructions with rotated registers; writing `(fmt & 4)`, `(fmt & 8)` and `((fmt >> 4) & 0xF)` in the conditions matched SetupSubMeshVtxDesc and SetSubMeshVtxDescFmtAndArrays (18 and 50 wrong lines to 0).
+  MWCC hoists the expressions out of the loops either way, but as temps they rank above the named locals.
+  The permuter pointed at it by reusing one variable for two of these values.
 - **A reused counter plus a short-lived copy**: `k = start; start += len; end = start (clamped); ... start = end;` keeps `start` and `end` in different registers, while a single `start` does not (DrawJetSkiGroundTracks, not matched yet).
   In PollPadsAndMapControllers, a separate `int i` and `u32 n` gave other callee-saved registers in the later loops; one `u32 i` for all of them fixed it (228 to 34 wrong lines).
   Try it when the counters' registers are off in later loops.
@@ -452,6 +463,9 @@ More seen here:
   `int` counters kept `li r5, 0; cmpw r5, r4` as the guard of the first loop, where `s32` folded it to `cmpwi r4, 0` (AssignRandomCpuProfiles).
   wrJetSkiCpu's author seems to use `int`; try it on a file's locals when registers resist.
 - **`x++; x %= n;` on a local keeps `x` in one register** (`addi r5, r5, 1; divw r0, r5, r4`), where `x = (x + 1) % n;` puts `x + 1` in another (AssignRandomCpuProfiles).
+- **A field offset folded into a hoisted array base** (`addi rB, rArr, 0x2ff` once, then `lbzx r0, rB, rIdx` at each use) means two reads of the same field of `Array[i]` and `Array[j]`.
+  The original's `add r3, rArr, rIdx; lbz r0, 0x2ff(r3)` came from a pointer to the element: `ctx = &RaceContexts[id]; if (ctx->raceFinished == 0)` fixed both reads (CpuUpdatePostFinishThrottle, 11 wrong lines to 2).
+  `(&A[i])->f` and `(A + i)->f` don't change anything, only a separate statement does.
 - **A temp vs a named pointer local**: a callee-saved register shared with a later temp means the value was a temp too.
   Seen here: `node = &CpuBuoyArray[idx]` took r30 where the original has r31; indexing `CpuBuoyArray[idx].field` each time, the way the rest of the file is written, matched (UpdateCpuRacingLineNodes).
 - **A float compared with zero right after it is stored, with no reload**, is an assignment in the condition: `if ((seg->length = dx * dx + dz * dz) != 0.0f)` (ComputeSegment2DDirAndLength, Normalize2D, CollideHullWithStaticWalls).
@@ -664,6 +678,7 @@ The DSP library says `May 22 2001`, the dolsdk2001 date.
   That made it 2.6x faster, since starting Git Bash on Windows is slow, and much slower with many processes at once.
   Temp files go to `build/permuter/tmp`, which is excluded from Windows Defender.
   Its `PERM_*` macros (`PERM_GENERAL`, `PERM_LINESWAP`...) in base.c limit what it tries.
+  If every candidate fails to compile, check the log: pycparser reads `n * sizeof(T) + 0x40` (from `OSRoundUp32B`) as a cast of `+0x40` to `T`, so put parentheses around `n * sizeof(T)` in `base.c` (GetSizeOfSetupDLListP).
   Needs `build/binutils` (`ninja build/binutils`), MSYS2 `cpp` on PATH and the `toml` package in venv.
 - **refs/mwcc**: the compiler's source (see Where to start).
 

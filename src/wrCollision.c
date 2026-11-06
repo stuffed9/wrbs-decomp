@@ -157,10 +157,12 @@ void AppendRecPipesToWorldOBBs(RecPipesHeader* block, WorldOBB* obbs, s16* numOb
     s16 i;
     s16 count;
 
+    // TODO: an empty check, probably left by stripped debug code; only its dead compare gives addi r26, r4, 0
+    if (block == NULL) {
+    }
     i = 0;
     count = block->count;
     src = (WorldOBB*)((u8*)block + block->obbsOffset);
-    // TODO: only the move of obbs to its saved register differs (mr instead of addi)
     for (; i < count; i++) {
         memcpy(&obbs[*numObbs], src, sizeof(WorldOBB));
         (*numObbs)++;

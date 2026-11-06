@@ -795,14 +795,17 @@ void CpuUpdateRecoveryButtons(void) {
     }
 }
 
-// TODO: two differences left: ours folds the +0x2FF of raceFinished into the RaceContexts base (lbzx), and
-// onRamp = 1 is a copy of full's register in the original (mr r5, r4). GetCpuRubberBandSpeedFactor has the same mr.
+// TODO: onRamp = 1 is a copy of full's register in the original (mr r5, r4), which value numbering makes from a
+// `li`; GetCpuRubberBandSpeedFactor has the same mr. `ctx` is a guess: it keeps the +0x2FF of raceFinished out of the
+// RaceContexts base (no lbzx) in both reads.
 void CpuUpdatePostFinishThrottle(void) {
     s32 full;
     s32 onRamp;
     s32 stick;
+    RaceContext* ctx;
 
-    if (RaceContexts[CpuRaceStruct->playerIdMaybe].raceFinished == 0) {
+    ctx = &RaceContexts[CpuRaceStruct->playerIdMaybe];
+    if (ctx->raceFinished == 0) {
         CpuRaceStruct->bumpSlowdownTimer = CpuRaceStruct->bumpSlowdownTimer != 0 ? CpuRaceStruct->bumpSlowdownTimer - 1 : 0;
         return;
     }
