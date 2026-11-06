@@ -125,6 +125,9 @@ Use it to explain a codegen difference, then find a source spelling that a perso
   So they are a separate TU (wrViewport.c), and the pool begins at its first static.
 - **The pool base shows where a TU's `.data` really starts, even far above the code's own data.**
   Seen here: `InitCourseNST` addresses its strings at `base + 0x3E58`, and `base` is a course name 16 KB before them, so the file name tables at the start of that range are wrCourse's, though the code never touches them.
+- **Another TU's object can sit inside a pool.**
+  Seen here: wrJetSkiCpu addresses its `.rodata` tables from one base up to `base + 0x1274`, and wrReward's announcer table `lbl_8016E870` lies in the middle of that range, so it is defined in wrJetSkiCpu.c and wrReward.c has an `extern`.
+  dtk had named the whole rest of the pool after it (size 0xAC8).
 - **Pooling counts references.**
   Seen here: a function that reads `Bounds[CourseId].minX`, `.maxX`, `.minZ`, `.maxZ` and `RotAdjusts[CourseId]` addressed both statics from one `.data` base.
   Through a local `bounds = &Bounds[CourseId]` it counted one reference and each static got its own `lis`/`addi` (DrawFreeRoamMapMaybe).

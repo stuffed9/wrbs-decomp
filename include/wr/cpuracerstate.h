@@ -26,14 +26,14 @@ typedef struct CpuRacerState {
     f32 waveHeightAhead; // 0x40
     f32 field17_0x44; // 0x44
     f32 field18_0x48; // 0x48
-    u8 smthSeenType0x11Maybe; // 0x4C
-    u8 wantDiveMaybe; // 0x4D
-    u8 cpuProfileIdx; // 0x4E
-    u8 field22_0x4f; // 0x4F
-    u8 unk50; // 0x50
-    u8 nearRampOBB; // 0x51
-    char playerIdMaybe; // 0x52
-    char character; // 0x53
+    s8 smthSeenType0x11Maybe; // 0x4C
+    s8 wantDiveMaybe; // 0x4D
+    s8 cpuProfileIdx; // 0x4E
+    s8 field22_0x4f; // 0x4F
+    s8 unk50; // 0x50
+    s8 nearRampOBB; // 0x51
+    s8 playerIdMaybe; // 0x52
+    s8 character; // 0x53
     char nearTargetNode; // 0x54
     u8 recoveryPhase; // 0x55
     s8 bumpSlowdownTimer; // 0x56
@@ -43,9 +43,9 @@ typedef struct CpuRacerState {
     s8 closeBehindP1_b; // 0x5A
     s8 farBehindP1_b; // 0x5B
     s8 prevFarBehindP1_b; // 0x5C
-    u8 field36_0x5d; // 0x5D
-    u8 field37_0x5e; // 0x5E
-    u8 field38_0x5f; // 0x5F
+    s8 field36_0x5d; // 0x5D
+    s8 field37_0x5e; // 0x5E
+    s8 field38_0x5f; // 0x5F
 } CpuRacerState;
 
 // Fails to compile (negative array size) when the size is wrong

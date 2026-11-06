@@ -209,7 +209,7 @@ typedef struct JetSki {
     RiderAnim nextAnim; // 0xDD4
     u32 nextAnimFrame; // 0xDD8
     s16 freezeNextAnimFrameInBlend; // 0xDDC
-    s16 throtte; // 0xDDE
+    u16 throtte; // 0xDDE
     s32 simulateHandlebar; // 0xDE0
     s32 stillFramesBeforeIdle; // 0xDE4
     s32 int_0xde8; // 0xDE8
@@ -257,8 +257,7 @@ typedef struct JetSki {
     f32 field147_0xea8; // 0xEA8
     f32 hullBuoyancyHeightOffsetMaybe; // 0xEAC
     f32 crouchDipFactor; // 0xEB0
-    u8 inputEnabledMaybe; // 0xEB4
-    u8 unkEB5; // 0xEB5
+    s16 inputEnabledMaybe; // 0xEB4
     s16 onRampMaybe; // 0xEB6
     f32 steerCos; // 0xEB8
     f32 steerSin; // 0xEBC
