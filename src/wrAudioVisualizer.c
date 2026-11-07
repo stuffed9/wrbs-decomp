@@ -532,10 +532,10 @@ void AudioVisualizerDrawWaveform(StereoSample* samples, s32 numSamples) {
     s32 endX = AudioVisualizerState->width << 14;
     s32 size = AudioVisualizerState->textureSize;
     s32 stepX = endX / numSamples;
-    s32 stepS = 0x4000;
     s32 prevX = 0;
     s32 prevY = SAMPLE_Y(AudioVisualizerState->height, samples[0]);
     s32 x;
+    s32 stepS = 0x4000;
     s32 s;
     PAD_STACK(8);
 
