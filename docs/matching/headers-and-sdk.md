@@ -21,7 +21,8 @@ TODO: `headers/jetski.h` is behind `include/wr/jetski.h` (regenerating would und
 `include/wr/cpuracerstate.h` is generated the same way (`--config cpuracerstate`).
 `include/wr/coursecollision.h` is generated the same way (`--config coursecollision`).
 `include/wr/staticcollision.h` (the wall and terrain grids of the .env file), `include/wr/wavezone.h` and `include/wr/animal.h` are generated the same way (`--config staticcollision`, `wavezone`, `animal`).
-`headers/all_USE_GREP.h` can fall behind Ghidra: regenerate an existing header first and check that it comes out unchanged before trusting the export, and when a field is changed in Ghidra, make the same change in the export (or re-export).
+`headers/all_USE_GREP.h` is written by the Ghidra script `ExportTypesForDecomp.py` (in the user's `ghidra_scripts`), together with `headers/types/`, from the types selected in the Data Type Manager.
+It can fall behind Ghidra: regenerate an existing header first and check that it comes out unchanged before trusting the export, and when a field is changed in Ghidra, make the same change in the export (or re-export).
 `gamekind.h`, `sprite.h`, `scene.h`, `filecontents.h`, `timerecord.h`, `breakable.h` and `quickview.h` in `include/wr/` are written by hand, because they are small or because the generator doesn't handle their unions.
 Put a struct that more than one TU uses in `include/wr/`, not in the `.c` files.
 To check a header change, rebuild the TUs that include it and compare the `.o` files byte for byte against a build from before the change.

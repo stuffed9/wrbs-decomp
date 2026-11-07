@@ -84,9 +84,10 @@ It is short, and its table says which topic file in `docs/matching/` to open for
 The topics hold the compiler facts, our tools (`func_diff.py`, `try_variants.py`, `m2c.py`, `dump_data.py`, the permuter) and how to link a TU.
 Open a topic file when your diff shows its symptom, not before.
 Add to the matching topic file when you find a new pattern, and mark where the fact comes from.
-If a file uses structs, check Ghidra and see if a struct already exists.
-If a struct already exists, check `all_USE_GREP.h`, which the user exports from Ghidra sometimes (may be out of date).
-Then, you can use `./tools/ghidra_header_to_c.py`.
+If a file uses structs, look the type up in `../headers/types/<Name>.h`: one file per Ghidra struct, union and enum, with exact offsets, its size, and what it uses and is used by.
+`../headers/types/INDEX.md` lists every type with its size and Ghidra's description, to find one by meaning or size.
+The user regenerates both every few days with the Ghidra script `ExportTypesForDecomp.py`, so for a type that changed since then, or one that isn't there, ask Ghidra through the MCP.
+To turn a Ghidra struct into a project header in `include/wr/`, run `tools/ghidra_header_to_c.py` on `../headers/all_USE_GREP.h` (see `docs/matching/headers-and-sdk.md`).
 
 Build with `../venv/Scripts/ninja.exe` and use `../venv/Scripts/python.exe` for the tools.
 The user doesn't run objdiff or work in the tree at the same time, so you can use git freely, and you must run the diffs yourself.

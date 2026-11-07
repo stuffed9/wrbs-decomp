@@ -14,7 +14,9 @@ Target: $ARGUMENTS
 1. Read `docs/matching-notes.md` (the core, about 4 KB).
    Don't open the topic files in `docs/matching/` yet: open one when your diff shows its symptom.
 2. Find the TU in `configure.py` and `config/GWRE01/splits.txt`, and check `todo.md` for notes on it.
-3. For structs, look in Ghidra and `include/wr/` before writing a new one (see the Headers section of `docs/matching/headers-and-sdk.md`).
+3. For structs, look in `include/wr/` first, then in `../headers/types/<Name>.h` (Ghidra's layout with exact offsets; `INDEX.md` there to find a type by description or size), before writing a new one.
+   For a type that's missing there or changed since the last export, ask Ghidra through the MCP.
+   Turning a Ghidra struct into a project header is in the Headers section of `docs/matching/headers-and-sdk.md`.
 
 ## The loop, per function
 
