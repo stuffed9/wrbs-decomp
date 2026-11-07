@@ -1,0 +1,22 @@
+# Linking a TU
+
+The steps from all functions at 100% to a linked TU (melee wiki, Guide-to-Linking-TUs).
+Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
+
+1. All functions at 100%.
+   If they are and `.text` still isn't, the function order is wrong.
+2. Remove unused declarations or includes that emit data.
+3. Split the TU's data sections in splits.txt and map our symbols to the originals in objdiff.
+4. Put data in the right section (`const`, size), in the right order (declaration order for `.data` and static `.bss`, reverse for global `.bss`/`.sbss`, first use order for `.sdata2` constants).
+5. If `.data` comes out short by the padding before the next file, the next file's first object is aligned: add `align:32` (or whatever fits) to it in symbols.txt (wrLoader: `lbl_8033F5E0`).
+6. If the TU emits a second copy of a constant like `0.0f`, `1.0f` or `0x4330000080000000` (int to float), it is probably two TUs.
+7. Change `NonMatching` to `Matching` in configure.py, run ninja; `ninja diff` explains link failures.
+8. Generate big data tables with `tools/dump_data.py` (wrBreakable: 13 KB of point arrays and definitions with pointers).
+   Name the objects in symbols.txt first, so pointers come out named.
+   Check the result by comparing `objcopy -O binary -j .data` of our .o against the DOL bytes; only the pointer fields (unrelocated in the .o) and the trailing padding should differ.
+   Opaque binary blobs with no pointers (embedded TPL textures) are extracted by dtk instead, as melee, ac-decomp, tww and SFA do: add the symbol to `extract:` in config.yml with `header_type: raw`, and write `static u8 Name[size] ATTRIBUTE_ALIGN(32) = { #include "assets/Name.inc" };`.
+   dtk writes the header to `build/GWRE01/include/assets/` and the file itself to `build/GWRE01/bin/assets/` (wrTransition's `WaveMaskTexPalette`, wrhudmap's `MiniMapArrowTexPalette`).
+   Data with typed values (floats, structs, pointers) stays C: small tables in the .c, big ones in a typed `.h` next to it, included where the data goes (`wrBreakableFrags.h`, `wrBreakableDefinitions.h`).
+   pikmin and sms have tool-generated tables as typed C in their own source files (`RumbleData.cpp`).
+9. If the DOL comes out short, the linker stripped functions nothing relocates to.
+   Compare symbol addresses with `build/binutils/powerpc-eabi-nm.exe build/GWRE01/main.elf`, and add the stripped ones to `force_active` in config.yml (wrIntroMovie: called only through `main`'s state table).

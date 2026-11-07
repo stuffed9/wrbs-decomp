@@ -1,0 +1,82 @@
+# Data and sections
+
+`.sdata` vs `.data`, string literals, global pooling, `.bss` order, stripped functions, TU boundaries seen in data.
+Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
+
+- `.sdata`/`.sbss`/`.sdata2` hold objects of 8 bytes or less; bigger ones go to `.data`/`.bss`/`.rodata`.
+  `const` initialized data goes to `.rodata`/`.sdata2` (float literals end up in `.sdata2`).
+- **Small arrays go to `.sdata` too.** An 8-byte table found in `.data` was declared without a size first (quickView's `VtxIndexTypes` and `VtxClrAttrs`, which binView reaches through separate bases).
+  An array declared without a size (`names[]`) always goes to `.data` (SMS).
+- **String literals of 8 bytes or less go to `.sdata`**, longer ones to `.data`, each in order of first use.
+  Literals in a data initializer are emitted before the object (wrBreakable's `BreakableDefinitions` names).
+- **A float constant in `.sdata`** (writable) instead of `.sdata2` is a temp made for a `const T*`/by-reference argument, not a literal (SMS, from C++ `const T&`; may not apply to C).
+- **Global pooling** (melee wiki, Matching-Tricks): when a function makes 3+ references into one `.data`/`.bss` section, MWCC addresses them all from the section base (`...bss.0` + offset).
+  So a run of globals reached from one base register is not necessarily a struct.
+  A direct reference to a symbol anywhere means it really existed as its own object.
+  Except for the first object of a section: the DOL has no relocations, so dtk names a pooled `...bss.0 + 0` with that object's symbol.
+  Seen here: wrTransition's `ScreenTransition2_ConvergingImages` shows `WaveMaskTexObj@ha` in the original asm, but only matches with the object defined in the TU (pooled, base hoisted to the prologue); as an `extern` the base was loaded at first use.
+  `.sbss` never pools.
+  Seen here: our `VoiceSfxQueue` uses show up as `...bss.0`; objdiff resolves them fine.
+  Seen here: quickView's functions address its whole `.data` (tables, then strings) from `TexCoordIds`, so our `.data` must match byte for byte before their offsets do.
+- **Pooling needs `static` objects** (seen in wrLoader).
+  With a global queue struct, `LoaderAddFile` addressed it directly.
+  Making it `static` made MWCC address it from `...bss.0`, like the original.
+  Globals can share a pool, though.
+  Seen here: wrCamera's global `Cameras` (other TUs use it) is reached from `...bss.0`, which starts at the `static` `CameraControllers` before it.
+  Statics are laid out before globals, so making `CameraControllers` static fixed the order; with two globals, declaration order changed nothing.
+  A function that touches only one object may still use that object's own symbol (`LoaderIsQueueEmpty`).
+- **A pooled `.bss` base that is not at the start of the TU's `.bss` means a TU boundary.**
+  Seen here: wrLighthouse's viewport functions address their statics from `WindowViewportTables`, 0x58 bytes after the lighthouse globals.
+  So they are a separate TU (wrViewport.c), and the pool begins at its first static.
+- **The pool base shows where a TU's `.data` really starts, even far above the code's own data.**
+  Seen here: `InitCourseNST` addresses its strings at `base + 0x3E58`, and `base` is a course name 16 KB before them, so the file name tables at the start of that range are wrCourse's, though the code never touches them.
+- **Another TU's object can sit inside a pool.**
+  Seen here: wrJetSkiCpu addresses its `.rodata` tables from one base up to `base + 0x1274`, and wrReward's announcer table `lbl_8016E870` lies in the middle of that range, so it is defined in wrJetSkiCpu.c and wrReward.c has an `extern`.
+  dtk had named the whole rest of the pool after it (size 0xAC8).
+- **Pooling counts references.**
+  Seen here: a function that reads `Bounds[CourseId].minX`, `.maxX`, `.minZ`, `.maxZ` and `RotAdjusts[CourseId]` addressed both statics from one `.data` base.
+  Through a local `bounds = &Bounds[CourseId]` it counted one reference and each static got its own `lis`/`addi` (DrawFreeRoamMapMaybe).
+- **One `.bss` blob can be several statics.**
+  A `DVDFileInfo` (0x3C) followed by `GXTexObj[6]` at +0x3C: with one struct, MWCC folded the +0x3C into every access; with two statics it computed `base + i * 0x20 + 0x3C` once (InitFreeRoamMap).
+- **Record tables are probably `[course][rank]`.**
+  `Table[i * 3 + j]` is not strength-reduced into pointer steps, `Table[i][j]` is (a 650-line diff became 0 in ResetGameDataToDefaults).
+  When the original steps several arrays by a constant per iteration, try 2D arrays first.
+- **Initialized `.sdata` objects come out in declaration order**, uninitialized `.sbss` globals in reverse (wrGhost).
+  A mix of `static` and global `.sbss` objects is not interleaved by address, so an interleaved run means they are all globals (wrGhost: `GhostDataFinished`, `TimeAttackFrameCount`, `GhostModeMaybe`, ...).
+- **A gap before an object in `.data` can be a TU boundary.**
+  Seen here: 4 zero bytes before the `EditMeshInit` string put it on an 8-byte boundary, so `editMesh.c` starts there.
+  It agreed with the code: every `bl` to a small function defined earlier crossed that boundary, and an `auto_inline off` pragma that had seemed necessary became unnecessary.
+  So before you add such a pragma, check whether the callers are in another TU.
+- **An unreferenced object can vanish when a split isolates it.**
+  Seen here: `lbl_80690A88` (`.sdata`) sat in an auto-generated chunk with used data, and splitting off wrParticleTypes.c left it alone, so the linker stripped it and everything after it moved.
+  Add such a symbol to `force_active` in config.yml.
+- **A local object can be referenced by data that only looks like a pointer.**
+  Seen here: two words of texture data in `.data` have values inside the particle TPL, so dtk made relocations to it, and `static` then gave an undefined symbol at link time.
+  List their addresses in `block_relocations` in config.yml (melee does the same).
+- **A `const` global is read through a copy of its value.**
+  Seen here: `const f32 x = 1.33333f;` emitted the object and a literal with the same value, and the original has one: it was a literal in the call (`UpdateCourseCulling_80090044`).
+- **Uninitialized `.bss` globals did not follow declaration order in quickView**: swapping two changed nothing, and making the first one `static` fixed it.
+- **One global in `.sbss` makes the others global too**, when it has to come first: statics always come before globals (wrBreakable).
+- **`.bss`/`.sbss` order**: globals come out in *reverse* declaration order, statics in declaration order (wrLoader, quickView).
+  Not always: wrPad's four global `.bss` arrays came out in declaration order, while its `.sbss` globals came out reversed.
+  TODO: find the rule (arrays vs scalars? referenced from other TUs?); check our objects with `powerpc-eabi-nm -n`.
+  `.data` keeps declaration order.
+- **A small array in `.data` too.**
+  Seen here: tables of 8 bytes or less between big lists went to `.sdata` and moved everything after them by 0x1C.
+  `extern T name[];` before a non-`static` definition keeps them in `.data`, in order, and in the pool; `static T name[];` is an error ("data type is incomplete") (wrSetCourse).
+- **A small array in `.bss` was declared without a size first.**
+  Seen here: `s16 WaterLevelPerLap[3]` (6 bytes) is in the original's `.bss`, and only comes out there (and in the pool) with an `extern s16 WaterLevelPerLap[];` before the definition, probably from a header (wrWater).
+- **Initialized `.sdata` objects and string literals interleave in source order.**
+  Seen here: a `""` at 0x80690AB4 with `s8` data right after it only came out that way with the `s8` defined after the function that uses the literal (wrRace).
+- **Two `.bss` arrays came out swapped while the four before them kept declaration order** (wrRace's `ChampionshipCareerPoints` and `SavedChampionshipCareerPoints`, both `s32[4]`): check with `powerpc-eabi-nm -n`, and swap the declarations.
+- **Stripped functions leave their strings.**
+  The linker strips unused functions, but their string literals stay in `.data`, in source order (quickView: `QvInit`'s messages).
+  To rebuild the data, put them in a static dummy function where the stripped one was (tww's `DEAD_STRING`): `static void StrippedQvInit(void) { OSReport("QvInit: error, ..."); }`.
+  MWCC still emits it, and the linker strips it again (wrLoader links with three of them).
+- **Constants reveal an inlined helper's position.**
+  `.sdata2` follows source order, and an inlined `static` function still emits its constants where it is defined.
+  Seen here: `OpeningStateDraw`'s fade constants come before those of the function defined before it, so they belong to a helper defined earlier, not to code written in `OpeningStateDraw` (wrOpening).
+- **A whole-function `asm` turns off the peephole** for every function after it in the TU (SMS).
+  Signature: functions at the end of a TU with no record-form instructions (`rlwinm rX; cmpwi rX, 0` instead of `rlwinm.`) and no `lbzu`/`stbu`.
+- `-common on` puts uninitialized globals at the end of `.bss` (see common_bss.md).
+  Not checked yet for WRBS.

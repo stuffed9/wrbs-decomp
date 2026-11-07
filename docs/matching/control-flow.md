@@ -1,0 +1,71 @@
+# Control flow
+
+Branch order, ternaries, switches, range checks, `goto`-like returns, argument evaluation order.
+Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
+
+- **Branch order follows source order.** MWCC never swaps the true and false blocks of an `if` (SMS).
+  If our blocks come out in a different order, swap the `if`/`else` bodies or invert the condition (SoundQueueInsertBefore, UpdateSoundQueue).
+  To find where an `if` ends, find the unconditional `b` at the end of the true block: its target is the first statement after the `if`.
+- **Ternary vs early return** (SMS): MWCC can load the "else" value into the result register before the compare.
+  A branch target whose only instruction is `mr`/`fmr` into the result register is a ternary.
+  A branch target that loads a constant is an early `return`.
+- **Switches**: a jump table uses `mtctr`/`bctr`.
+  Two branches in a row after a compare with a constant are probably a `switch` compiled as branches; after a compare with a variable, probably a ternary / MIN / MAX.
+  MWCC never reorders the cases (SMS).
+  A compare constant is not always a case value: MWCC compares against the start of a default range between cases (SMS).
+- **Range checks**: `subi; clrlwi 16; cmplwi 2` on an `s16` is `(u16)(x - 3) <= 2`; `x >= 3 && x <= 5` and a `switch` give two compares (wrhudmap's multiplayer check).
+  SMS saw MWCC turn `a == 8 || a == 9 || a == 10` into the `a - 8 <= 2` shape itself, so with an enum-like value, try the separate `==` compares too.
+- **`bne body; b end` with nothing else in the skip path can be a dead statement before a `continue`.**
+  Seen here: `if (x == -1) { skipped++; continue; }` with `skipped` never read again gave it, and without `skipped++` the compiler wrote `beq end` (wrPause's confirmation lists, copied from the pause lists, which do use `skipped`).
+- **Code repeated in each branch is in the source.**
+  MWCC doesn't duplicate tails, so if every branch ends with the same store, write it in every branch (SoundQueueUnlink).
+- **Store then re-read** (`stw; lwz; cmpwi`) means two statements: `x--; if (x == 0)`, not `if (--x == 0)`, which gives `subic.`.
+- **`li rN, 1` ... `li rN, 0`, then `cmpwi rN, 0; beq`** is a condition compared with 0: `if ((x < -1.0f || x > 1.0f) != 0)` (acos), `if ((negX && !negY) != 0)` (atan2).
+  A plain `if (a || b)` branches directly; `== 1` and `!!` don't give the flag, and neither does a named `int` local in atan2 (right code, wrong frame).
+  A flag from a compare that is `li 1; b; li 0` is `neg = x < 0.0f ? 1 : 0;`; `neg = x < 0.0f;` gives `mfcr; srwi` instead (atan2).
+- **Assigning in a condition also keeps fields in registers.**
+  `subi r7, r5, 12; extsh r5, r7; sth r7, y; cmpw r5, r8` is `if ((p->y -= 12) < p->targetY)`: the `extsh` models the truncated value of the assignment, and no field is reloaded (CreditsStateUpdate).
+  An extra `addi rL, rT, 0` after every `lha` of a search loop went away with `if ((l = &a[i])->state == 0) break;` (same function).
+- **Two conversions of one value that are read back separately are a `s32` local read twice.**
+  Seen here: `s32 cellZ = expr; if (grid[(cellZ << 5) + cellX] == -1) grid[(cellZ << 5) + cellX] = i;` gives one `fctiwz` with two `stfd`s (`InitCourseNST`, `UpdateCourseCulling_80090044`).
+- **Assigning in the condition**: `cmpwi r3; stw r3, global` (compare before store, no reload) comes from `if ((global = f()) > N)`.
+  Writing `global = f(); if (global > N)` reloads the global (PtclObjInit).
+- **`bgt body; b end` instead of `ble end`**: the condition is an early `return`, not part of the `if` around the body.
+  `if (!A || B) { if (!C || D <= 30) return; } body;` (CheckResetRequest).
+  Seen here: `beq end; ...; beq body; b end` came from `if (a == 0 || b != -1) return;`; two separate `if (...) return;` gave `bne end` (RenderP1JetSkiShadowTexture).
+- **`beq body; b end` or `bne body; b end` after a compare** is the last operand of an `||` chain of early returns: `if ((state != A && state != B) || mode != 2 || !loaded || hidden == -1) return;` (DrawTimeAttackGhost, UpdateTimeAttackGhost, UpdateGhostAnimal).
+  Nested `if`s and `&&` gave a direct `beq end`.
+  A `switch` with a single `case` gives the same `beq case; b end` and also matched UpdateTimeAttackGhost; the `||` chain invents less.
+  Seen here: `beq then; b else` around an `if`/`else` was `switch (profile) { case -1: ...; break; default: ... }`, with no `||` to explain it (CpuStartCountdownThrottle).
+- **`a[i++]` in the body loads again what the loop condition loaded.**
+  Seen here: `while (glyphs[i] != -1) width += adv[glyphs[i++]];` gives the original's second `lbzx` of `glyphs[i]`, where `for (...; i++) width += adv[glyphs[i]];` reuses the condition's load (GetGlyphStringWidth).
+  Inlined, the condition was strength-reduced to a pointer and the body kept the index, which is how the original's three callers of it look.
+- **Test, then assign**: `lwz r30, head; cmplwi r30` comes from `if (q.head) { e = q.head; ...}`.
+  `e = q.head; if (e)` gives `lwz r0; cmplwi r0; mr r30, r0` (FlushSoundQueue, UpdateSoundQueue).
+- **Control flow that looks like a `goto`** is almost always a `return` inside an inlined function, and the jump target is the end of the expansion (SMS).
+  Write a `static` helper with early returns.
+- **`r3` reused for a pointer after a loop** (`li r3, 0` on the not-found path) suggests an inlined static helper returning a pointer (`SoundQueueNewEntry` in QueueVoiceSfx).
+- **`&&`/`||` assigned to a variable** (SMS): `x = a && b && c;` makes flag temps: several `li rN, 0`, `li rN, 1` at the success points, then `clrlwi.`/`beq` merges.
+  Seen here: `li r0, 0; ...; li r3, 1; ...; li r0, 1; extsh r0, r0` is `s16 x = a != 0 && !(b || c);` (UpdateCameraInputAndTargets).
+  Nested `if`s branch to the body directly instead.
+  A ternary chain writes one register in each arm.
+- **An empty loop that unrolls had a dead read in its body.**
+  Seen here: `srwi. r0, r3, 3; mtctr; beq; bdnz; andi. r3, r3, 7; ...; bdnz` with nothing inside comes from a bare `JetSkis[i].character;` in the body; `{}`, `;`, `(void)0`, `if (i) {}` and a dead local keep a plain `bdnz` (InitRaceSessionAndPlayers).
+- **Dead computations survive.**
+  A comparison whose result is never used can stay in the asm (OnMusicStreamStatusFetched).
+  Ghidra hides it; read the asm.
+  Stripped debug code can explain it (SMS): `if (cond) {}` keeps the compare as dead nodes that still take registers, while `(void)0` (what a release `ASSERT` expands to) drops it early.
+  An unused `unsigned >= 0` leaves a `li 0; li -1; subfc; subfze` sequence.
+- **Function arguments are evaluated right to left.**
+  If the code for the last argument comes first, the expressions were probably written inside the call.
+  QvLoadTexture computes the T wrap mode before S: `GXInitTexObjWrapMode(&obj, (f & 4) ? GX_MIRROR : ..., (f & 8) ? GX_MIRROR : ...)`.
+  With `wrapS`/`wrapT` locals the code was the same but the register allocation wasn't.
+- Repeated blocks are usually a `for` loop.
+- Struct copies (`a = b;`) use `lwz`/`stw` even for float fields; field by field copies use `lfs`/`stfs`.
+- `if (v != 0.0f)` and `if (v)` compare in opposite operand order (`fcmpu f2,f1` vs `f1,f2`).
+  Seen here: a chain of `if (a) { x = a; } else if (b) { x = b; }` with `x` starting at `0.0f` compares `fcmpu fField, fX`; `field != x` gave the operands reversed (UpdateCameraImpactWobble).
+- **`a = b = v;` stores `b` first**, so the stores tell you the order of the chain (InitCameras).
+  The compare keeps the source's operand order: `a > b` gives `fcmpo cr0, a, b` (SMS).
+
+- **`bne next; blr` in a frameless function is the same `||` shape** as `beq body; b end`: `if ((s != 5 && s != 14) || phase == 0) return;` (StartTurboRumble, which 35 minutes of permuter did not fix).
+- **`splash = a < 5 || (i & 3) == 0;`** with the flag then tested fixed a loop's registers and got `frag` into `r31`, where an `if` that clears the flag did not (ApplyImpactVelocityToFragmentsMaybe).

@@ -8,7 +8,7 @@
   `tools/score_tu_boundaries.py` finds no boundary between them; the best spot, `SetWeatherSoundParams`
   (0x80039488), has 13 crossings and 13 inversions. Revisit once some of it is decompiled.
 - **Library data splits.** `dolphin/` TUs have their data ranges, proposed by `tools/propose_sdk_data_splits.py`
-  (see docs/matching-notes.md). `musyx/`, `MSL_C`, `Runtime` and `TRK_` TUs still have only `.text`:
+  (see docs/matching/tools.md). `musyx/`, `MSL_C`, `Runtime` and `TRK_` TUs still have only `.text`:
   `--write musyx/ MSL_C Runtime TRK_` adds them. The sources in `src/dolphin` don't define all of their data
   yet (and some still have debug-assert strings the original lacks), so most SDK data isn't matched yet.
 - Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c, wrReward.c, wrGroundTracks.c and wrFreeRoam.c and wrSpatialSound.c and wrCredits.c and wrOpening.c and wrPause.c and wrParticle.c and wrParticleTypes.c and wrRace.c and binView.c and editMesh.c and wrCourse.c and wrCourseCull.c and wrJetSkiCpu.c and wrCollision.c and wrGuiDrawText.c, which have their data too; wrMusic.c has .bss, .sdata and .sbss; wrStream.c has none yet). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
@@ -179,7 +179,7 @@
   The two `AdpDecodeNibble` calls are a `static` helper: it is the only way `AdpClampSample` stays a `bl` (the calls come out of an expansion, pass 1, and `AdpClampSample` is over that budget).
   `StreamState` (`.sbss`) and the `.text` are split; no other data.
   `StreamPcmReadCallback` re-reads a looping PCM file with `StreamAdpReadCallback`, probably a copy-paste bug in the original.
-- **Dolphin SDK**: base, os, db, mtx, ai, ar, dsp, gx and some card files match on code (see SDK sources in `docs/matching-notes.md`).
+- **Dolphin SDK**: base, os, db, mtx, ai, ar, dsp, gx and some card files match on code (see SDK sources in `docs/matching/headers-and-sdk.md`).
   None are linked yet: their `.data`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges aren't split.
   dvd, vi, pad and most of card differ from dolsdk2001: port pikmin's GPIE01_00 versions (vi has `VERSION_GPIE01_00` code).
   EXIBios.c, SIBios.c and dvderror.c have no source yet (pikmin has `exi/EXIBios.c`, `si/SIBios.c`).

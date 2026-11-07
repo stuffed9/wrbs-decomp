@@ -1,0 +1,44 @@
+# Headers and SDK sources
+
+Where the SDK headers come from, which ref to take each SDK file from, generated headers, dtk symbol quirks.
+Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
+
+## Headers
+
+`include/dolphin/`, `include/charPipeline/`, `include/libc/` and friends are copied from `refs/dolsdk2001/include` (commit eb1234c).
+Our `types.h` just includes `dolphin/types.h`.
+The game links SDK code that the 2001-05 SDK doesn't always match exactly, so a prototype may need fixing.
+Game copies of SDK code exist: quickView's `UnpackTexPalette` is texPalette.c's static one, exported.
+
+`include/wr/jetski.h` is the shared `JetSki` and its nested structs (`HullPoint`, `PlayerInput`, `RiderAnim`...).
+It is generated from the Ghidra "Export C header" file by `tools/ghidra_header_to_c.py` (see its docstring): re-export from Ghidra and rerun it, don't edit the header by hand.
+The script fails when an offset differs from what the compiler would compute, and it writes a C file of `offsetof` checks.
+Ghidra's field types can be wrong where the code proves otherwise: `dolphinMode` was `short` but the game loads it with `lhz`.
+Fix such a type in Ghidra, then re-export, so that the header never needs hand edits.
+TODO: `headers/jetski.h` is behind `include/wr/jetski.h` (regenerating would undo five field fixes), so `smthCanCollide` (`s8`, changed in Ghidra too) was edited by hand; re-export the JetSki struct from Ghidra.
+`include/wr/camera.h` is generated the same way from `headers/camera.h` (`--config camera`).
+`include/wr/weatherparams.h` is generated from `headers/all_USE_GREP.h` (`--config weatherparams`).
+`include/wr/cpuracerstate.h` is generated the same way (`--config cpuracerstate`).
+`include/wr/coursecollision.h` is generated the same way (`--config coursecollision`).
+`include/wr/staticcollision.h` (the wall and terrain grids of the .env file), `include/wr/wavezone.h` and `include/wr/animal.h` are generated the same way (`--config staticcollision`, `wavezone`, `animal`).
+`headers/all_USE_GREP.h` can fall behind Ghidra: regenerate an existing header first and check that it comes out unchanged before trusting the export, and when a field is changed in Ghidra, make the same change in the export (or re-export).
+`gamekind.h`, `sprite.h`, `scene.h`, `filecontents.h`, `timerecord.h`, `breakable.h` and `quickview.h` in `include/wr/` are written by hand, because they are small or because the generator doesn't handle their unions.
+Put a struct that more than one TU uses in `include/wr/`, not in the `.c` files.
+To check a header change, rebuild the TUs that include it and compare the `.o` files byte for byte against a build from before the change.
+- **`sqrtf` and `sqrt` use literals, not `static const double`s.**
+  The SDK header's `_half` and `_three` were emitted at the start of `.sdata2`, where the original has `.5` and `3.0` in first-use order, in the middle of the section.
+  With literals in `include/libc/math.h`, wrSetCourse's `.sdata2` matches byte for byte, and the 8 other TUs that include it keep their `.text` and lose exactly those 0x20 bytes.
+
+## SDK sources
+
+Seen here: the DOL has `Dolphin OS $Revision: 37 $` built `Jul 19 2001 05:43:42`, the same OS as pikmin's GPIJ01/GPIE01 (`OS_BUILD_VERSION 20010719L` in `refs/pikmin/include/Dolphin/OS/OSVersion.h`).
+The DSP library says `May 22 2001`, the dolsdk2001 date.
+
+- Start from `refs/dolsdk2001/src` (our headers come from it): most files match as they are.
+- When a function differs, take pikmin's version, with its `OS_BUILD_VERSION` and `VERSION_GPIE01_00` conditionals resolved (OSRtc, OSReset, OSResetSW, OSReboot, OSUartExi were done this way).
+  pikmin's `STACK_PAD_VAR`s were not needed for any of them.
+- `DolphinLib` in configure.py uses the release flags of the dolsdk2001 Makefile: `-char unsigned`, but `-char signed` for dvd, mtx and CARDOpen, and `-ir src/dolphin` for the private headers.
+- **An `asm` function that ends in `blr` gets a second `blr`** from the compiler, and dtk makes it a separate 4-byte function (`PSVECSquareMag`); the same for `frfree; blr` after an inline `blr` (OSReboot's `Run`).
+  Merge them into one symbol in symbols.txt.
+- `nofralloc` asm functions with `entry` labels (`__OSDBJump`, `SystemCallVector`) are named after their first label by dtk; give them the function's name with `scope:local`.
+- Several of our SDK symbol names were guesses that the sources corrected (`OSSetAbsAlarm`, `OSGetResetSwitchState`, `MTXRotRad`...): check our name against the source order and sizes before trusting it.

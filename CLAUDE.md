@@ -15,7 +15,7 @@ This file is longer than a first read shows: read all of it, every section below
 - [Mindset](#mindset): doubt guesses, leave hard functions nonmatching with a `TODO`, report hard calls.
 - [Evidence](#evidence): the ranked kinds of evidence for code, and what doesn't count.
 - [Fakematches](#fakematches): what not to commit, the frame is not evidence, `PAD_STACK`, permuter output.
-- [Workflow](#workflow): read `docs/matching-notes.md` first, how to build and which tools to use.
+- [Workflow](#workflow): read `docs/matching-notes.md` first (it points to topic files in `docs/matching/`), how to build and which tools to use.
   - [Matching](#matching): m2c drafts, the order to fix diffs in, markers, reading the MWCC source.
   - [A high match % is not correct code](#a-high-match--is-not-correct-code): logic bugs that hide in the last few percent.
   - [Comments in source](#comments-in-source): `TODO`, `// fabricated` and the other markers, field offset comments.
@@ -69,19 +69,21 @@ If only a fakematch matches, leave the function nonmatching with a `TODO` that s
 
 - **The frame is not evidence.** A frame difference can be closed in many ways, so a frame match alone says nothing about the source.
   If every instruction matches and only the frame or the `r1` offsets differ, the function is "frame-only": say so, and don't add locals whose only job is the frame.
-  A frame that is too small usually means a missing inlined `static` helper, not a missing local (see the stack frame section of `docs/matching-notes.md`).
+  A frame that is too small usually means a missing inlined `static` helper, not a missing local (see `docs/matching/stack-frame.md`).
   `PAD_STACK(n)` (from melee) is our placeholder for frame space that we can't explain: it says "unknown" and is easy to grep, so prefer it to an invented local.
   Name an unused local only when there is a reason to think it existed (a copy-paste leftover, like `QvInitDynamicNODVDLOAD`'s `DVDFileInfo`).
 - **When two spellings both match, choose the one that invents nothing.** A plain local beats a new helper, and an existing helper beats a new one.
 - **Follow the file's own idioms.** A form that no other function in the file or the game uses is suspect.
-- **Permuter output is a hint, not source.** Take the idea and write it the way a person would (see Permuter results in `docs/matching-notes.md`).
+- **Permuter output is a hint, not source.** Take the idea and write it the way a person would (see `docs/matching/permuter.md`).
 - Temporary tricks (`volatile` pads, marker calls, `#pragma dont_inline`) are fine for diagnosis, but remove them before you finish.
 
 ## Workflow
 
 Read `docs/matching-notes.md` before you decompile or match anything.
-It has the compiler facts, our tools (`func_diff.py`, `try_variants.py`, `m2c.py`, `dump_data.py`, the permuter) and how to link a TU.
-Add to it when you find a new pattern, and mark where the fact comes from.
+It is short, and its table says which topic file in `docs/matching/` to open for which symptom.
+The topics hold the compiler facts, our tools (`func_diff.py`, `try_variants.py`, `m2c.py`, `dump_data.py`, the permuter) and how to link a TU.
+Open a topic file when your diff shows its symptom, not before.
+Add to the matching topic file when you find a new pattern, and mark where the fact comes from.
 If a file uses structs, check Ghidra and see if a struct already exists.
 If a struct already exists, check `all_USE_GREP.h`, which the user exports from Ghidra sometimes (may be out of date).
 Then, you can use `./tools/ghidra_header_to_c.py`.

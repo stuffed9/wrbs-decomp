@@ -1,0 +1,33 @@
+# Loads, stores and CSE
+
+No reordering, cache-killing calls and stores, global vs local base, locals in memory.
+Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
+
+- **MWCC doesn't reorder** memory stores, loads and calls relative to each other.
+  Write them in the target's order; this is a good first thing to fix.
+  The scheduler can't help either: a load through a pointer always depends on an earlier store to a global (`add_memory_dependencies` in `Scheduler.c`).
+  So loads through a pointer that come before stores to globals were written first in the source.
+  Seen here, not solved: `InitWallCollisionGrid` reads all four offsets of its parameter before storing four globals, and locals for them only got close (16 to 12 wrong lines).
+- **Every write in the source is in the asm.** If the asm stores the same location twice, the source wrote it twice.
+  MWCC can remove redundant reads, but not always.
+- **A call removes all cached loads**, and so do most stores through a pointer.
+  A store to a plain local does not.
+  Use this to find where the original read a field again.
+- **An inline accessor breaks load merging**: a read inside an inlined function is a separate load from a direct read of the same field.
+  An extra `lwz` of a field that MWCC could have kept in a register is a hint of an inline.
+  A `const` pointer parameter on an inline also stops the merge.
+- **A global base vs a local base**: `lwz rX, 0xNN(rBase)` everywhere in the target, but `addi rT, rBase, 0xNN; lwz rX, 0(rT)` in ours, means the target's base was a local or a parameter and ours is the global.
+  The reverse means we added a local that the original didn't have.
+  `T* p = &Global;` propagates back into the global, so it doesn't help.
+- **A local in memory is not a spill.**
+  MWCC spills only when it runs out of the 18 callee-saved registers.
+  A local lives in memory when its address is taken, when it is a struct or union, or sometimes when it is a `u8`/`u16`.
+- **Local structs stay in registers only when touched field by field.**
+  A whole-struct copy or a cast puts the whole local in memory, and every field is then reloaded after a call.
+- **A pointer to a local struct keeps it in memory.**
+  Seen here: `uv = &lerped;` with the writes through `lerped.` and the reads through `uv->` took two extra saved FPRs away, and it lets the code be the same as the static version's, which has a `UVTransform* uv` (SetAnimatedMaterialTextures).
+- **Small local arrays** can live in registers and get reordered; a fill written as a short `for` loop keeps them on the stack in order.
+- **A `volatile` field reloads on every access.** `lwzu r3, 0x1454(r4)` followed by `lwz r0, 0(r4)` for the same field, or two loads of one field in a row, means the field is `volatile` (wrStream's `AudioStream.flags`, written by DVD callbacks).
+  A busy-wait `while (s->flags & X) {}` also reloads inside the loop.
+  Not always: `lhau r0, 0xa(r4)` then `lha r0, 0(r4)` came from reading `RaceContexts[racer].cpuLaneNodeIdx` twice with plain indexing; a `RaceContext* context` local gave two `lha 0xa(r4)` (CpuUpdateRacer).
+- **A dead volatile load** comes from a bare `Music.state;`; a named local gets a slot and other registers (FadeOutMusic).

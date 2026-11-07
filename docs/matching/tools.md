@@ -1,0 +1,55 @@
+# Tools
+
+`func_diff.py`, `try_variants.py`, `func_shape.py`, `score_unit.py`, `dump_data.py`, objdiff, m2c, decomp-permuter, with command lines.
+Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
+
+- **tools/func_diff.py** (ours): per-function diff of our .o against the original asm, ignoring addresses and label names.
+  `../venv/Scripts/python.exe tools/func_diff.py <unit> <function>`.
+- **tools/try_variants.py** (ours): tries source variants of one function and prints how many asm lines each gets wrong, ignoring symbol names (pooled `...bss.0`, `"@92"`).
+  Variants are text replacements in a Python file, or `--decl-orders` for every order of the function's declarations.
+  The source is restored unless `--keep` (keeps the best).
+  `../venv/Scripts/python.exe tools/try_variants.py <unit> <function> (<variants.py> | --decl-orders) [--keep]`.
+  A replacement changes the first place the text is found, so sibling functions with the same lines need a longer anchor: when every variant gets the same score, check that the edit landed in the right function (the four palette functions in wrAudioVisualizer).
+- **tools/func_shape.py** (ours): diffs one function with registers and symbol names masked, then prints which original register maps to which of ours.
+  So it shows what is structural, and a table like `r25 -> r28, r20 -> r23` shows a rotation at a glance.
+  `../venv/Scripts/python.exe tools/func_shape.py <unit> <function>`.
+- **tools/score_unit.py** (ours): rebuilds units and prints the wrong lines per function, with symbol names masked, and how many functions match.
+  `../venv/Scripts/python.exe tools/score_unit.py <unit> [<unit>...]`.
+- **tools/check_unit_data.py** (ours): compares a unit's data sections with its ranges in splits.txt and the DOL, ignoring unrelocated pointers, and lists the symbols of the `.o`.
+  `../venv/Scripts/python.exe tools/check_unit_data.py <unit>`.
+- **tools/gen_course_data.py** (ours): generates `src/wrCourseData.h` and `src/wrCourseCullData.h` from the DOL.
+  `../venv/Scripts/python.exe tools/gen_course_data.py`.
+- **tools/propose_sdk_data_splits.py** (ours): proposes `.data`/`.bss`/`.sdata`/`.sbss`/`.sdata2`/`.rodata` ranges for library TUs (dolphin, musyx, MSL, Runtime, TRK).
+  The DOL has no relocations, but dtk's asm in `build/GWRE01/asm` names every data symbol each function uses, so a TU's data is what its code references.
+  Data is laid out in TU order, so it walks the symbols by address and gives each to the first referring TU at or after the current one.
+  Data nothing references (strings and tables reached by offset from a pooled base, padding) goes to the preceding TU.
+  `OVERRIDES` in the script lists symbols defined by a later TU than the one that uses them (`GXNtsc480IntDf` is defined in GXFrameBuf.c but used by GXInit.c; checked in `refs/dolsdk2001`).
+  `../venv/Scripts/python.exe tools/propose_sdk_data_splits.py [--prefix dolphin/]` prints the ranges, `--write dolphin/` adds them to splits.txt for TUs with that prefix.
+  Only `dolphin/` is written so far.
+  Our sources are not a check of the ranges: they still have debug-assert strings, unused SDK tables and missing data, so section sizes differ for those reasons.
+- **tools/dump_data.py** (ours): prints C initializers for the objects starting in an address range of the DOL, using symbols.txt; pointers become names, pointed-to strings become literals.
+  `--fmt` gives the fields of one element (`fff` for a Vec array, `ffffhhhhhhpsII` for wrBreakable's definitions; letters in the script).
+  Without it, words are guessed (pointer, float, hex).
+  `../venv/Scripts/python.exe tools/dump_data.py 0x802D29E8 0x802D4EC0 --fmt fff`.
+- **objdiff**: the GUI shows the same with symbol mapping.
+  For data, set "Function relocation diffs" to "Name or Address" to see relocation mismatches.
+- **m2c** (`../tools/m2c`): decompiles asm to C.
+  Gets branch order, types (`u16` casts...) and switches (including jump tables) right more often than Ghidra, so it's a good first draft.
+  `../venv/Scripts/python.exe tools/m2c.py <unit> <function>` uses our `src/<unit>.c` as context (types, prototypes), preprocessed by MWCC.
+  Its output is rough (placeholder names, odd casts, broken expressions); use it for orientation, never over the asm.
+  Quirk: `x != 0xFFFFFFFF` comes out as `(u32)(x + 0x10000) != -1U`.
+- **decomp-permuter** (`../tools/decomp-permuter`): randomly rewrites a function and keeps changes that lower the diff score.
+  Made for regalloc problems.
+  1. `../venv/Scripts/python.exe tools/permuter_setup.py <unit> <function>` makes `build/permuter/<function>/` from the current `src/<unit>.c` (rebuild first).
+     Static functions are kept, so inlines still inline.
+  2. `tools/permuter.sh <function> -j24 --best-only` runs it (`--debug` compiles once and shows the score).
+     Better candidates land in `build/permuter/<function>/output-<score>-<n>/`.
+     `-j24` is the sweet spot on this 12-core/24-thread machine (about 380 iterations/s).
+
+  Speed: our permuter clone is patched (`tools/decomp-permuter-direct-compile.patch`, apply with `git apply` in `../tools/decomp-permuter` after a fresh clone) to run the compiler from `compile.json` instead of through bash.
+  That made it 2.6x faster, since starting Git Bash on Windows is slow, and much slower with many processes at once.
+  Temp files go to `build/permuter/tmp`, which is excluded from Windows Defender.
+  Its `PERM_*` macros (`PERM_GENERAL`, `PERM_LINESWAP`...) in base.c limit what it tries.
+  If every candidate fails to compile, check the log: pycparser reads `n * sizeof(T) + 0x40` (from `OSRoundUp32B`) as a cast of `+0x40` to `T`, so put parentheses around `n * sizeof(T)` in `base.c` (GetSizeOfSetupDLListP).
+  Needs `build/binutils` (`ninja build/binutils`), MSYS2 `cpp` on PATH and the `toml` package in venv.
+- **refs/mwcc**: the compiler's source (see Where to start).

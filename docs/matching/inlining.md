@@ -1,0 +1,40 @@
+# Inlining
+
+The 15-statement gate, the inline pass ladder, when a call stays a `bl`, spotting inlined wrappers.
+Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
+
+With `-inline auto`, MWCC inlines small functions on its own, so a `static` helper that the developers wrote can leave no symbol at all.
+Missing inlines explain many odd shapes: a `goto`-like jump, repeated lookups, a frame that is too small, registers that don't fit.
+The original authors also copied code by hand, so don't assume every repeated block is an inline.
+
+- **The 15-statement gate**: a function is inlinable only with at most 15 statements and at most 1024 bytes of locals (`CInline_IsSmallFunction`).
+  The decision is per function, so it is the same at every call site: a difference between two sites is never caused by the callee.
+  Counting: a declaration with an initializer is 1, one without is 0, `if (c) x;` is 2, `while`/`for` is 4, `return` is 1 (also the implicit one at the end of a `void` function), `break`/`continue` is 1, `(void)0;` is 1, `{}` and `;` are 0, an `&&` chain in one `if` is still 1.
+  If the target inlines a function that our build calls, its body was 15 statements or fewer, and the reverse.
+- **The inline pass ladder**: calls written in the source are expanded at pass 0, with no size limit.
+  Calls uncovered by a pass-0 expansion are pass 1 (callee of 10 statements at most), then pass 2 (7), then pass 3 (3).
+  There is no pass 4: calls in a body inserted at pass 3 stay a `bl`.
+  A call in the argument of an expanded call moves down one pass.
+- **A pass-0 call stays a `bl`** when it is in a conditional part (right of `&&`/`||`, an arm of `?:`), when it is the full expression of a `return`/`if`/`switch` and the callee returns early, or when the callee isn't compiled yet (defined later in the file, for us).
+  An `if` condition is not a conditional part.
+- **A sibling with its locals in the opposite order was inlined.**
+  Seen here: three panels pass `&a, &b` at falling stack addresses and exist as functions, while the same code inside `OpeningStateDraw` has them at rising addresses: a small `static` helper, confirmed by a 0-line diff (wrOpening's `DrawOpeningMultiplayer`).
+- **A `bl` to a small function defined earlier in the file.**
+  Seen here: `FreeJumps` calls `FreeJumpQv` (10 statements) through `bl`, and the same for `GetBuoyChainGroupFromSubtype` in `LoadStuntLayoutFromBlock`.
+  `#pragma auto_inline off` at the top of the file matches them and still inlines `extern inline` functions like `sqrtf` (wrSetCourse); it is a deduction, not proof.
+- **`#pragma dont_inline`** applies to the whole function and also stops that function from being inlined.
+  It hides a real cause, so treat it as a placeholder, never as a fix.
+- **Inlined code tells you which TU a function is in.**
+  Seen here: `SetMaterialRenderState` has the body of `SetFogTypeOnly` inline, so `SetFogTypeOnly` is in binView.c, not at the end of quickView.c.
+  It stays global because other TUs call it through `bl`.
+- **A lookup repeated before every operation** (`p = Get(x); p->a = 1; p = Get(x); p->b = 2;` in m2c) is an inlined wrapper: `SetA(x, 1); SetB(x, 2);`.
+- **An inlined function loads its pointer argument once.** If the original loads a pointer once where our two calls load it twice, the two calls may be inside one inline.
+- **SDK calls can go through the SDK's own inline wrappers.**
+  Seen here: `GXSetTexCoordGen2(..., GX_FALSE, GX_PTIDENTITY)` written as `GXSetTexCoordGen(...)` (the `static inline` in `GXGeometry.h`) changed the order of the argument loads and the start of a strength-reduced array pointer (`TexCoordIds` set up without adding `i << 2`), 29 wrong lines to 8 (SetStaticMaterialTextures).
+  When a call passes the default arguments of an SDK inline, try the inline.
+- **A small function that stays a `bl` although it is defined above its caller** is called from inside an inlined `static` helper (pass 1 or later, and over that pass's budget).
+  Seen here: `AdpClampSample` (5 statements) is called by `AdpDecodeStereo` through `bl`, because the calls sit in a `static` helper `AdpDecodeNibble` that is expanded twice per sample.
+  The bigger frame of the original (0xA8 against 0x58) agreed.
+- **A block that is too big to inline but appears several times** was copied by hand: the 15-statement gate cannot be passed by a `static` helper (MTHPMain's ring read).
+  An inline helper for the wrap `i = (i + 1 >= n) ? 0 : i + 1` also matched the code, but its argument and return temps added 8 bytes of frame.
+- **Stores that skip the address registers other stores share** can go through an inlined setter: `OpeningVoiceLines[1]` is `0x4(r31)` while `r29` already holds that address (OpeningStateInit).

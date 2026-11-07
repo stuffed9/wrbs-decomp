@@ -1,0 +1,74 @@
+# The stack frame
+
+Frame arithmetic, what reserves a slot, where locals go, what to do with a frame difference.
+Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
+
+The frame is the last thing to fix, and a frame match alone is not evidence (see Fakematches in `../../CLAUDE.md`).
+
+Frame arithmetic (SMS): `frame = round8(8 + round8(locals) + 4 × saved GPRs + 8 × saved FPRs)`.
+Because of the rounding, one 4-byte slot can change the frame by 8 or by 0.
+A 4-byte gap between the highest local and the saved registers is rounding, not an object.
+Compare local offsets from the **top** of the frame, not from `r1`.
+
+What reserves a slot:
+
+- **Slot counts can suggest an inline's locals.**
+  Seen here: counting 4 bytes per named local, 4 per expression argument and 8 for a return value, a getter (5 locals + return = 0x1C) and a setter (5 locals + 1 argument = 0x18) gave the original frames of UpdateBlurWaveform and UpdateSpectrum.
+  The helpers are still guesses: AudioVisualizerUpdate has the same copy loops with no room for them in its frame.
+- **Unused locals.** Unused locals (structs and scalars alike) get a stack slot; used scalars of 4 bytes or less get a register and no slot.
+  Seen here: QvInitDynamicNODVDLOAD has a `DVDFileInfo` and a 4-byte local, left over from copy-paste.
+- **Inline expansions** (SMS). MWCC keeps the slot of each temp, even when the optimizer removes every instruction that used it.
+  An expansion makes a temp for each argument that is an expression (not a plain variable), for the return value when there is one, and for each named local in the inlined body.
+  So **a frame that is too small usually means a missing inlined helper**, or a deeper chain of them, and rarely a missing local.
+  A frame that is too big usually means one inline too many.
+- **A value computed before an earlier store doesn't need a temp.**
+  Seen here: `keel * (along * dirZ)` is computed before the store to `vel.x`, but one-line assignments give the same order, and removing the temps took the frame from 0x60 to the original's 0x10 (ApplySubmergedHullKeelDamping).
+- **Float locals** change the frame: a float expression split into locals (`ax = 3*x; ...`) can add stack slots; that, not padding, fixed UpdateRumbleFromImpacts' frame.
+- **A loop counter passed to a narrower inline parameter** costs frame space.
+  Seen here: wrTransition's WaveWipe had a frame 0x10 too big with `for (s32 i...) GXPosition1x8(i);`; writing the 4 vertices out (or a `u8 i`) matched.
+- **4 unexplained bytes at the low end of the frame.**
+- **8 unexplained bytes right below the float-to-int slots.**
+  Seen here in UpdateCameraImpactWobble and UpdateCameraFollowJetSki: `u8 _[8];` as the first local fixed them, and `PAD_STACK` at the low end did not.
+  The cause is not found yet.
+  Seen here in UpdateFreeRoamMapIconRotation, DrawFreeRoamCompass, DrawJetSkiGroundTracks and (between two locals) DrawFreeRoamMapMaybe: the original's locals sit 4 bytes higher than ours, and `PAD_STACK(4)` fixes the offsets.
+  All of them have `Vec`/`Mtx` locals and call GX, MTX or PSVEC functions; the cause is not found yet.
+- **A `GXColor` local passed by value keeps an unused slot where it is declared**, and the argument copy goes at the bottom of the frame.
+  Seen here: the "4 unknown bytes" between `tmp` and `camForward` were `fogColor2` declared there, with no padding needed (DrawLighthouse).
+  Try this first for the other unexplained 4-byte gaps with GX colors.
+  It didn't help in DrawFreeRoamMapMaybe: there the frame grows, because ours has its own 4-byte object above the argument copies.
+- **Padding inside a loop or inner block goes below the conversion slots**, where function-level `PAD_STACK` does not (RewardStateInit).
+- **`Mtx` and `Vec` are not 8-aligned**: `StackFrameEABI_GetTypeAlignment` gives them 4, so a local sitting 4 bytes off from the original is a missing or extra object, not alignment.
+  `refs/mwcc` allocates the `locals` list from the bottom up, then the temporaries, and rounds the total to 8.
+- Each int-to-float conversion site reserves 8 bytes (SMS).
+  A struct or array local reserves its slot even when it lives in registers.
+  A constant local that MWCC folds at every use keeps its slot.
+- **An inlined function with a return value costs 8 bytes per expansion**, even when its result is stored at once.
+  Seen here: `PausePulseColor` fixed the frames of wrPause's draw lists, and the one with three expansions (`DrawStuntModePauseMenuList`) matched with no padding.
+- **A pointer local that only feeds one load can cost 8 bytes of frame.**
+  Seen here: `key0 = &mat->keys[k0]` and `key1` in a block, each read once, put 8 bytes between the argument copy and the first `Mtx`; without them every slot lines up (SetAnimatedMaterialTextures).
+- **`T x = f();` vs `T x; x = f();`** (SMS): with `f` inlined, the first form builds the result in a temp and copies it, so it costs one more object.
+  Frame one object too big: look for an initialization to split; too small: look for a call result that should have a name.
+- **The inline `sqrtf` costs a 4-byte stack slot per call** (its `volatile float y`): UpdateGhostAnimal has seven calls and its `stfs`/`lfs` pairs at 0x8 to 0x20(r1).
+  `len = sqrtf(x * x + z * z); if (len != 0.0f) { x /= len; z /= len; }` is a normalize; `if (len != 0.0f)` gave the original's `fcmpu 0.0, len`.
+- **An `s16` field compared to a float and also read into a float local** is converted twice, and each conversion reserves its own 8-byte slot: `y = p->posY; if (p->posY > 40.0f + water) y += 40.0f;` (UpdateGhostAnimal).
+- **A manually aligned stack buffer** is `u8 raw[0x20 + 0x1F]; u8* buf = (u8*)OSRoundUp32B(raw);`: `addi r0, r1, 0x2f; clrrwi r, r0, 5`.
+  `ATTRIBUTE_ALIGN(32)` on a local is ignored and `__declspec(align)` is rejected (OnTHPMovieHeaderLoaded).
+- **A named result of an inlined call explains 8 bytes of frame**: `int idx = AddMusicTrack(path); return idx;` matches with no padding, where `return AddMusicTrack(path);` is 8 bytes short (RegisterMusicTrack).
+  This is the "call result that should have a name" case above.
+
+Where locals go:
+
+- The first local declared gets the highest stack address.
+  In DrawPtclObj, a 4-byte local declared first matched; declared last, it changed the register allocation.
+- One 4-byte local takes a frame with r31 saved from 0x10 to 0x18 (wrReset).
+- The locals of an inline expansion are below the function's own, in reverse declaration order (SMS).
+
+What to do with a frame difference:
+
+1. Remove every pad and probe first: a pad sets the frame, so a correct candidate measures worse than it is.
+2. Count the missing bytes and find where they are by lining up every `r1` access of both sides.
+3. Look for a cause with other evidence: a `static` helper that would explain other differences too, a sibling function written the same way, a leftover local like QvInitDynamicNODVDLOAD's.
+4. If nothing explains it, write unknown padding as `PAD_STACK(n)` (`include/placeholder.h`, from melee), which goes after the declarations and so gets the lowest address.
+   Where it has to go first, declare `u8 _[n];` as the first local (DrawPtclObj).
+   Both are placeholders that say "we don't know": find them with `grep -rn 'PAD_STACK\|u8 _\['`.
+   Only name a local when there's a reason to think it existed, with `// unused, needed for the stack frame size`.

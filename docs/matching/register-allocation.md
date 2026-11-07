@@ -1,0 +1,58 @@
+# Register allocation
+
+What to try when only register numbers differ, and how MWCC colours registers.
+Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
+
+When only register numbers differ:
+
+1. First make sure the code is equivalent.
+   In objdiff, click a swapped register on each side: the highlighted uses should line up.
+2. Shuffle local declaration order.
+   Seen here: in QueueVoiceSfx it moved things a lot.
+3. Add or remove temp variables, or split an expression over several lines.
+   To swap the operands of `a * (b - c)`, put `b - c` in a temp.
+4. Casts (even pointless ones) and `const` change regalloc.
+5. Inlines: the exact inline matters, and so does how it's written.
+6. Aliases: a local copy of a parameter or global (`VoiceQueue* queue = &VoiceSfxQueue;`, `u32 id = fxId;`) is a separate variable to MWCC and can get another register.
+   Removing an alias can help just as much.
+   Seen here: in QueueVoiceSfx, `queue->` and `VoiceSfxQueue.` give different regalloc.
+7. If none of that works, use the permuter (below), or read `Coloring.c`.
+
+How MWCC colours registers (SMS, from `CodeGen.c` and `Coloring.c`):
+
+- Parameters are numbered first, then named locals in **reverse** declaration order, then compiler temps.
+  Nodes are coloured roughly in reverse of that, and each new callee-saved register counts down from r31.
+- **The first-declared local gets the highest callee-saved register**, and declaring a local earlier moves it towards r31.
+  For a rotated callee-saved block, try moving each declaration to the front first.
+- **Every compiler temp outranks every named local**, and a local in an inner block outranks the outer ones.
+- **Inside an inlined helper the order flips**: its last-declared local gets the highest register.
+- **A reused variable starts a new web at each assignment**, and later webs rank like temps.
+  To lower a value's priority, give it its own variable; to raise it, reuse one.
+- **A named local that feeds a call argument** moves its computation before the argument moves (`mr r3, ...`).
+  If the target computes an argument in `r3` before setting `r3` up, the value was a local.
+- **Constant locals**: `li rN, K` next to `slwi rM, rV, n` where `rV` also holds `K` is one variable used twice.
+- **`mr rA, rB` where the source sets a constant comes from value numbering** (`ValueNumbering.c`): a `li` is replaced by a copy of a register that already holds the same constant.
+  It only looks through chains of blocks with a single predecessor, only in the late passes (`options == 1`), and only for virtual registers made during code generation (`gGPRCoalesceFirst` to `gGPRCoalesceLast`: locals and temps, not parameters, not temps made later by code motion).
+  Seen here, not solved: `onRamp = 1;` is `mr r5, r4` from `full = 1;` in the original and `li` in ours (CpuUpdatePostFinishThrottle, GetCpuRubberBandSpeedFactor), and the reverse in PrepareSceneObjectsMaybe, where the original keeps a separate `li` for the stored 0 and ours copies it from `j = 0`.
+  The release compiler's debug listing (`#pragma debug_listing`) is stubbed out, so these passes can't be watched.
+- **The store order of a chained assignment names the inner target**: `progressNodeIdx = ctx.cpuLaneNodeIdx = idx;` stores the `s16` field first and gives both the `extsh` value; the other order stored the `s32` first (CpuUpdateTargetNode).
+- **Chained assignment**: `f32 y; f32 g = y = p->y;` gives one load and one `fmr`; `f32 y = p->y; f32 g = y;` gives a temp and two copies.
+  Seen here: `scene = CurScenePtr = x;` instead of `scene = x; CurScenePtr = scene;` changed the colouring of the whole function (RenderP1JetSkiShadowTexture: 166 to 28 wrong lines).
+- **One value written twice into one variable is one node**: `u32 v = s->x; v <<= 16; r |= v;` uses one register, `r |= s->x << 16;` two.
+- **A move between two named locals never coalesces.** A dead `fmr f1, f0` before the epilogue means two variables: an inner one feeding an outer one that the function returns.
+- **Colouring takes the lowest free register** (`Coloring_SelectColors` in `Coloring.c`), `r0` first, then `r3` and up.
+  So a short-lived value in `r4` means that something in `r0` and `r3` interferes with it before scheduling and the peephole, even if nothing in the final asm shows why.
+  Look for a statement that makes one more step or changes the order of the steps.
+
+Seen here (QueueVoiceSfx, all three needed to match):
+
+- **Reassigning a truncated parameter**: `extsh r0, r4; mr r3, r0` before a `blr`, with other paths using `r4` without `extsh`, is `s32 weather` with `weather = (s16)weather; return weather;`; `return (s16)weather;` gives `extsh r3, r4` (GetWeatherIndexForDifficulty).
+- **Reused parameter**: a param moved to a saved register at entry (`addi r24, r3, 0`) and later truncated in place (`clrlwi r24, r24, 16`) is one variable: `fxId &= 0xFFFF;`, not `u16 fx = fxId;`.
+  (`fxId = (u16)fxId;` was worse.)
+- **Spilled address registers mean no pointer locals.**
+  Seen here: `InitCourseNST` keeps `&CourseSceneQvStruct` at `0xB4(r1)` and has `addi r14, r4, 0x8`, `addi r3, r18, 0x14; lwz r3, 0(r3)`.
+  Writing the globals directly instead of through `qv` and `courseQv` locals gave all of those, and about 70 wrong lines went away.
+- **No local pointer to a global**: a saved register holding `&Global` from the prologue is usually the compiler caching the address, not a `Foo* p = &Global;` in the source.
+  Write `Global.field`.
+  Not always: `JetSki* player = &JetSkis[0];` kept the array in a saved register across a `sqrtf` and a call, where `JetSkis[0].field` computed it again and took two saved registers for `&JetSkis[0].position.x` and `.z` (CpuAdjustAimToAvoidPlayer, 66 wrong lines to 0).
+- **Operand registers of `a * b` swapped**: compute one operand into a temp on its own line, with the temp declared at the top of the function (declaring it in the inner block did not work).
