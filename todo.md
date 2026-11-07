@@ -11,7 +11,7 @@
   (see docs/matching/tools.md). `musyx/`, `MSL_C`, `Runtime` and `TRK_` TUs still have only `.text`:
   `--write musyx/ MSL_C Runtime TRK_` adds them. The sources in `src/dolphin` don't define all of their data
   yet (and some still have debug-assert strings the original lacks), so most SDK data isn't matched yet.
-- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c, wrReward.c, wrGroundTracks.c and wrFreeRoam.c and wrSpatialSound.c and wrCredits.c and wrOpening.c and wrPause.c and wrParticle.c and wrParticleTypes.c and wrRace.c and binView.c and editMesh.c and wrCourse.c and wrCourseCull.c and wrJetSkiCpu.c and wrCollision.c and wrGuiDrawText.c, which have their data too; wrMusic.c has .bss, .sdata and .sbss; wrStream.c has none yet). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
+- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c, wrReward.c, wrGroundTracks.c and wrFreeRoam.c and wrSpatialSound.c and wrCredits.c and wrOpening.c and wrPause.c and wrParticle.c and wrParticleTypes.c and wrRace.c and binView.c and editMesh.c and wrCourse.c and wrCourseCull.c and wrJetSkiCpu.c and wrCollision.c and wrGuiDrawText.c and image.c, which have their data too; wrMusic.c has .bss, .sdata and .sbss; wrStream.c has none yet). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
   still needed before a game file can match.
 - Several file names are guesses (any name without a file name string in the DOL). Only the names
   in `tools/find_tu_boundaries.py`'s `ANCHORS` are proven.
@@ -56,6 +56,14 @@
   The `StringToGlyphs_Enc` functions each miss a reload of `*str` (1 to 3 lines), and `DrawTextScaledRightAligned`, `DrawTextRightAligned` and `DrawTextCenteredX` have rotated registers around the inlined `GetGlyphStringWidth`; the source has a `TODO` on each.
   The fonts are declared as `Fonts[10]`, but `SetFont` is a switch, so they may have been ten separate statics; the bytes are the same.
   `TextUseCustomTevMaybe` is only set by wrResult; check what it draws with it.
+- **image.c** (2D sprites: loading TPLs from the disc or from the HudData file, and drawing them as screen quads, plain, tinted, scaled, duotone or on the menu's water): 25 of 27 functions match; the TU stays `NonMatching`.
+  The name is proven by the `__FILE__` string of `UnpackTexPalette_image`.
+  `.data`, `.bss`, `.sdata` and `.sdata2` match the DOL, short only by trailing alignment.
+  `.sbss` is 0x1C bytes short: nothing references the words between `Menu2DYOffset` and `HudDataFile`, so we don't know what they are.
+  `LoadMenuSprite` (92 wrong lines) has another loop guard and register use in its HudData loop, and `DrawSpriteTintedOnWater` (3) stores the initializer of its `black` local where the original doesn't; the source has a `TODO` on each.
+  The OnWater draws have an unexplained 4-byte local after their `GXTexObj` (`u8 _[4]`).
+  The OSPanic line numbers (121, 168, 210, 337, 369, 424) don't follow the order of the functions: `InitHudData` (210) comes near the end of `.text`.
+  The prototypes of the image.c functions are still copied into each file that calls them; a `wr/image.h` would replace them.
 - **wrCourse.c** (loads the course scenes from the .env file, sorts them into a cell grid and into draw passes, draws them and their sprites): 2 of 7 functions match; the TU stays `NonMatching`.
   The name is proven by the `__FILE__` string, and `.data`, `.bss`, `.sdata` and `.sdata2` match the DOL byte for byte, ignoring the pointers.
   `.data` starts at 0x802C99C0, because the pool base of `InitCourseNST` and `SpriteInit` is there, so the tables of course names, movies and file names belong here.

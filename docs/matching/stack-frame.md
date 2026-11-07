@@ -42,6 +42,11 @@ What reserves a slot:
 - Each int-to-float conversion site reserves 8 bytes (SMS).
   A struct or array local reserves its slot even when it lives in registers.
   A constant local that MWCC folds at every use keeps its slot.
+  Seen here: 8 unexplained bytes between a `GXColor` and its argument copy were `f32 u = 1.0f; f32 v = 1.0f;` declared after the color and used as `offsetX + u`; they also fixed two `fadds` operand orders, 4 wrong lines to 0 (DrawSpriteUntintedCenteredX, and five siblings).
+  The siblings that assign `u = 1.0f` in both branches of an `if` keep them in callee-saved FPRs instead (DrawSpriteResized).
+- **A ternary costs a 4-byte slot**: `sx = scaleX <= 0.0f ? 0.1f : scaleX;` twice made the frame 8 bytes too big, and the same as `if (scaleX <= 0.0f) { sx = 0.1f; } else { sx = scaleX; }` matched, 126 wrong lines to 20 (DrawSpriteScaledCenteredTinted).
+  The branch order is the same both ways, so the frame is what tells them apart.
+  The ternary with a `double` constant in DrawSpriteScaledOnWater (`lfd`, then `frsp` after the merge) does match as a ternary.
 - **An inlined function with a return value costs 8 bytes per expansion**, even when its result is stored at once.
   Seen here: `PausePulseColor` fixed the frames of wrPause's draw lists, and the one with three expansions (`DrawStuntModePauseMenuList`) matched with no padding.
 - **A pointer local that only feeds one load can cost 8 bytes of frame.**

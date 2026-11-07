@@ -138,6 +138,11 @@ When the same operation comes out with other steps or another operand order.
 
 - **`(x & 0x7F00) >> 8` vs `(x >> 8) & 0x7F`**: both end up as the same `extrwi`, but the steps before the peephole differ, and with them the registers.
   Seen here: `(flags & 0x7F00) >> 8` put `entry->flags` in `r4` as in the original, while the other spelling gave `r3` (UpdateSoundQueue, which 6 minutes of permuter did not fix).
+- **`(c >> 16) & 0xFF` vs `c >> 16` stored to a `u8`**: the same `extrwi`, but with the mask the original's two extracts get registers of their own before the stores, and without it one register is reused between them.
+  Seen here: `color.g = (sprite->color1 >> 16) & 0xFF;` for the bytes of a `GXColor` took DrawSpriteDuotone from 26 wrong lines to 0, and the four OnWater draws too; `(u8)(c >> 16)` and a `u32` local changed nothing.
+  Functions that matched without the mask still match with it.
+- **A pointer local vs repeating the access chain**: `header = pal->descriptorArray[d].textureHeader; w = s * header->width; header->wrapS = ...;` swapped two registers (`r6`/`r7`), and writing the whole chain at each use, which MWCC CSEs into one load, matched, 20 wrong lines to 0 (DrawSpriteScaledCentered).
+  Removing the now unused `header` declaration didn't change the frame.
 - **Reassociated sums**: `width + x + 6` gave the original's `addi r0, x, 6; add r0, width, r0`, while `x + 6 + width` gave `add; addi` (DrawOpeningStuntScore).
 - **`x & ~(x >> 31)`** (`srawi rT, rX, 31; andc rD, rX, rT`) is in the source.
   Seen here: a clamp to 0..31 written as `x = 31 - x; x &= ~(x >> 31); x = 31 - x; x &= ~(x >> 31);` matches the instructions (`DrawCourseGeometry`).

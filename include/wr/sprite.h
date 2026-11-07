@@ -9,13 +9,13 @@ typedef struct Sprite {
     char filename[64]; // 0x0
     GXTexObj texObj; // 0x40
     TEXPalettePtr texPalette; // 0x60
-    u16 flags; // 0x64: 8 probably mirrors (DrawPauseMenu draws the title twice, the second time with it)
+    u16 flags; // 0x64: 8 mirrors it horizontally, in the Draw functions that check it
     u16 alpha; // 0x66
-    s16 texNumDescriptors; // 0x68
+    u16 texNumDescriptors; // 0x68
     s16 descriptor; // 0x6A
-    u32 color1; // 0x6C
-    u32 color2; // 0x70: set, but never used
-    f32 offsetX; // 0x74
+    u32 color1; // 0x6C: RGBA, the tint of the Tinted Draw functions and the dark end of DrawSpriteDuotone
+    u32 color2; // 0x70: RGBA, the light end of DrawSpriteDuotone
+    f32 offsetX; // 0x74: added to the texture coordinates
     f32 offsetY; // 0x78
 } Sprite;
 
