@@ -61,7 +61,7 @@ ALIASES = {"Vector3f": "Vec", "Matrix34f": "Mtx", "Matrix44f": "Mtx44", "Vector2
 PRIMS = {
     "float": ("f32", 4), "int": ("s32", 4), "uint": ("u32", 4), "short": ("s16", 2), "ushort": ("u16", 2),
     "byte": ("u8", 1), "sbyte": ("s8", 1), "char": ("char", 1), "bool": ("u8", 1), "s8": ("s8", 1), "u8": ("u8", 1), "u16": ("u16", 2),
-    "u32": ("u32", 4), "uchar": ("u8", 1),
+    "u32": ("u32", 4), "uchar": ("u8", 1), "s16": ("s16", 2), "s32": ("s32", 4), "f32": ("f32", 4),
     "undefined1": ("u8", 1), "undefined2": ("u16", 2), "undefined4": ("u32", 4), "enum RiderAnim": ("RiderAnim", 4),
     # Ghidra's enum is 2 bytes here: the game stores it as a u16. The header names the enum in a comment
     "enum BuoyType": ("u16", 2),

@@ -302,7 +302,7 @@ typedef struct JetSki {
     s32 lookAtRacerState; // 0x1070
     s32 lookAtRacerTimer; // 0x1074
     Vec barrelRollImpulsePrev; // 0x1078
-    u32 field198_0x1084; // 0x1084
+    u32 field197_0x1084; // 0x1084
     RiderAnim requestedAnimMaybe; // 0x1088
     u16 dolphinMode; // 0x108C
     u16 isCpuControlled; // 0x108E
@@ -315,8 +315,8 @@ typedef struct JetSki {
     s16 airTrickStarted; // 0x10A4
     u8 unk10A6[2]; // 0x10A6
     s32 animLoopRepeatCount; // 0x10A8
-    s32 field212_0x10ac; // 0x10AC
-    s32 field213_0x10b0; // 0x10B0
+    s32 field211_0x10ac; // 0x10AC
+    s32 field212_0x10b0; // 0x10B0
     s16 isUpsideDown; // 0x10B4
     s16 wasUpsideDown; // 0x10B6
     u8 unk10B8[2]; // 0x10B8

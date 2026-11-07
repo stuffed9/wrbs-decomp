@@ -15,7 +15,6 @@ It is generated from the Ghidra "Export C header" file by `tools/ghidra_header_t
 The script fails when an offset differs from what the compiler would compute, and it writes a C file of `offsetof` checks.
 Ghidra's field types can be wrong where the code proves otherwise: `dolphinMode` was `short` but the game loads it with `lhz`.
 Fix such a type in Ghidra, then re-export, so that the header never needs hand edits.
-TODO: `headers/jetski.h` is behind `include/wr/jetski.h` (regenerating would undo five field fixes), so `smthCanCollide` (`s8`, changed in Ghidra too) was edited by hand; re-export the JetSki struct from Ghidra.
 `include/wr/camera.h` is generated the same way from `headers/camera.h` (`--config camera`).
 `include/wr/weatherparams.h` is generated from `headers/all_USE_GREP.h` (`--config weatherparams`).
 `include/wr/cpuracerstate.h` is generated the same way (`--config cpuracerstate`).
