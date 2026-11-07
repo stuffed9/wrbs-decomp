@@ -38,3 +38,6 @@ The original authors also copied code by hand, so don't assume every repeated bl
 - **A block that is too big to inline but appears several times** was copied by hand: the 15-statement gate cannot be passed by a `static` helper (MTHPMain's ring read).
   An inline helper for the wrap `i = (i + 1 >= n) ? 0 : i + 1` also matched the code, but its argument and return temps added 8 bytes of frame.
 - **Stores that skip the address registers other stores share** can go through an inlined setter: `OpeningVoiceLines[1]` is `0x4(r31)` while `r29` already holds that address (OpeningStateInit).
+- **Not solved: an inlined `if (p != NULL)` on an `&local` argument is not folded.**
+  Seen here: `LoadSndFile` inlines `FindSndFileOffset(name, &size)`, and ours keeps `addic. r0, r1, 0x14; beq` for each `size != NULL`, while the original has no check and still keeps `size` on the stack.
+  GC/1.0, 1.1, 1.1p1 and 1.2.5 all keep the checks; an inline without the checks puts `size` in a register.

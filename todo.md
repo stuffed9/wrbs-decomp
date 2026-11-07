@@ -2,16 +2,25 @@
 
 ## Splits
 
-- **soundstack.c may be two files.** It currently covers `AXFXAllocFunction` .. `FreeCourseSrmData`
-  (0x80036AA0-0x8003D848): core sound (`InitSound`, `UpdateAudio`, sound archive, `LoadSoundStateStack`)
-  and game sound (`SetWeatherSoundParams`, racer sfx, Dgn groups, rain sfx, course SRM).
-  `tools/score_tu_boundaries.py` finds no boundary between them; the best spot, `SetWeatherSoundParams`
-  (0x80039488), has 13 crossings and 13 inversions. Revisit once some of it is decompiled.
+- **soundstack.c may be two files.** It now covers `LoadSoundBanksToAram` .. `FreeCourseSrmData`
+  (0x800381D4-0x8003D848): the sound group stack (`LoadSoundStateStack`) and game sound (`SetWeatherSoundParams`,
+  racer sfx, Dgn groups, rain sfx, course SRM). The `soundstack.c` string is in its `.data`.
+  `tools/score_tu_boundaries.py` finds no boundary inside it. `EvalSfxCurve` and the course SRM code use
+  `SineTableQ16` and `CourseSrmFileTable`, which come after the panic strings in `.data`, and the `.sdata2` after
+  0x80692AB8 is only used from `StartRainSfxLoop` on, so `CreateDgnGroup` (0x8003C4CC) may start another file.
+  Revisit once it is decompiled.
+- **The code before soundstack.c is three files**, split by their `.bss` pool bases: wrSound.c (0x80036AA0, base
+  `AuxChorus`), wrSongBank.c (base `SongBank`) and wrSndArchive.c (0x80037C84, base `SndDataArchivePath`).
+  The names are guesses. `LoadSoundBanksToAram` starts soundstack.c: it calls `FindSndFileOffset` and
+  `SndDVDReadSync` with `bl` where wrSndArchive.c inlines them, its `.data` pool base is 0x8025B0A0, and `.sdata`,
+  `.sbss` and `.sdata2` all split there too.
+  TODO: wrSongBank.c starts somewhere from `PlaySfx` to `AllocUnusedSoundBuffers`; the split is at
+  `AllocUnusedSoundBuffers` for now. Nothing in the data tells them apart.
 - **Library data splits.** `dolphin/` TUs have their data ranges, proposed by `tools/propose_sdk_data_splits.py`
   (see docs/matching/tools.md). `musyx/`, `MSL_C`, `Runtime` and `TRK_` TUs still have only `.text`:
   `--write musyx/ MSL_C Runtime TRK_` adds them. The sources in `src/dolphin` don't define all of their data
   yet (and some still have debug-assert strings the original lacks), so most SDK data isn't matched yet.
-- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c, wrReward.c, wrGroundTracks.c and wrFreeRoam.c and wrSpatialSound.c and wrCredits.c and wrOpening.c and wrPause.c and wrParticle.c and wrParticleTypes.c and wrRace.c and binView.c and editMesh.c and wrCourse.c and wrCourseCull.c and wrJetSkiCpu.c and wrCollision.c and wrGuiDrawText.c and image.c, which have their data too; wrMusic.c has .bss, .sdata and .sbss; wrStream.c has none yet). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
+- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c, wrReward.c, wrGroundTracks.c and wrFreeRoam.c and wrSpatialSound.c and wrCredits.c and wrOpening.c and wrPause.c and wrParticle.c and wrParticleTypes.c and wrRace.c and binView.c and editMesh.c and wrCourse.c and wrCourseCull.c and wrJetSkiCpu.c and wrCollision.c and wrGuiDrawText.c and image.c and wrSound.c, wrSongBank.c and wrSndArchive.c, which have their data too; wrMusic.c has .bss, .sdata and .sbss; wrStream.c has none yet). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
   still needed before a game file can match.
 - Several file names are guesses (any name without a file name string in the DOL). Only the names
   in `tools/find_tu_boundaries.py`'s `ANCHORS` are proven.
@@ -56,6 +65,21 @@
   The `StringToGlyphs_Enc` functions each miss a reload of `*str` (1 to 3 lines), and `DrawTextScaledRightAligned`, `DrawTextRightAligned` and `DrawTextCenteredX` have rotated registers around the inlined `GetGlyphStringWidth`; the source has a `TODO` on each.
   The fonts are declared as `Fonts[10]`, but `SetFont` is a switch, so they may have been ten separate statics; the bytes are the same.
   `TextUseCustomTevMaybe` is only set by wrResult; check what it draws with it.
+- **wrSound.c** (MusyX setup, the volume tables, the race music, pausing, starting sfx): 15 of 17 functions match; the TU stays `NonMatching`.
+  The file name is a guess.
+  `.data`, `.bss` and `.sdata2` match the DOL; `.sdata` and `.sbss` are short only by trailing alignment.
+  `InitSound` differs in registers and `LoadSoundVolumeTables` in registers and frame; the source has a `TODO` on each.
+  `UpdateAudio` has an unexplained `PAD_STACK(0x10)`, and compares and stores a local `track` that is never set (see `../docs/maybe bugs.md`).
+  `lbl_8025AFA8` (0xF8 bytes, what `MusicFileDefaultVolumes` points to) doesn't look like volumes: find out what it is.
+  The 4th entry of `OutputModes` (0, mono) is in the DOL; nothing seen indexes it.
+  `RainDgnGroup` and the other `.data` objects are defined after `InitSound`, so that `InitSound`'s string literal comes before them; a header would declare `RainDgnGroup`.
+- **wrSongBank.c** is linked (`Matching`). `LoadSongBank` has an unexplained `PAD_STACK(0x40)`.
+  No `.stk` state in `SoundStateTable` has a song bank, so `LoadSongBank` is never called; the names of the `SongBankState` fields are deductions.
+- **wrSndArchive.c** (reads files from sound/snddata.obj by name): 5 of 7 functions match; the TU stays `NonMatching`.
+  The file name is a guess.
+  `LoadSndFile` and `LoadSndFileAsync` inline `FindSndFileOffset`, but the original has no `size != NULL` checks there and still keeps `size` on the stack (see the `TODO`).
+  GC/1.0, 1.1, 1.1p1 and 1.2.5 all keep the checks; `-inline deferred` drops them but breaks `OpenSndDataArchive`.
+  `FindSndFileOffset` has an unexplained `PAD_STACK(8)`.
 - **image.c** (2D sprites: loading TPLs from the disc or from the HudData file, and drawing them as screen quads, plain, tinted, scaled, duotone or on the menu's water): 25 of 27 functions match; the TU stays `NonMatching`.
   The name is proven by the `__FILE__` string of `UnpackTexPalette_image`.
   `.data`, `.bss`, `.sdata` and `.sdata2` match the DOL, short only by trailing alignment.

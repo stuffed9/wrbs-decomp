@@ -37,8 +37,25 @@ wrGroundTracks.c:
 	.sbss       start:0x80691210 end:0x80691220
 	.sdata2     start:0x80692988 end:0x806929B8
 
+wrSound.c:
+	.text       start:0x80036AA0 end:0x80037794
+	.data       start:0x8025AF30 end:0x8025B0A0
+	.bss        start:0x805A29B0 end:0x805A2BA0
+	.sdata      start:0x806906E0 end:0x80690710
+	.sbss       start:0x80691220 end:0x80691268
+	.sdata2     start:0x806929B8 end:0x806929D0
+
+wrSongBank.c:
+	.text       start:0x80037794 end:0x80037C84
+	.bss        start:0x805A2BA0 end:0x805A2BE8
+
+wrSndArchive.c:
+	.text       start:0x80037C84 end:0x800381D4
+	.bss        start:0x805A2BE8 end:0x805A2C48
+	.sbss       start:0x80691268 end:0x80691278
+
 soundstack.c:
-	.text       start:0x80036AA0 end:0x8003D848
+	.text       start:0x800381D4 end:0x8003D848
 
 wrSoundQueue.c:
 	.text       start:0x8003D848 end:0x8003E260

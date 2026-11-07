@@ -8,6 +8,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The scheduler can't help either: a load through a pointer always depends on an earlier store to a global (`add_memory_dependencies` in `Scheduler.c`).
   So loads through a pointer that come before stores to globals were written first in the source.
   Seen here, not solved: `InitWallCollisionGrid` reads all four offsets of its parameter before storing four globals, and locals for them only got close (16 to 12 wrong lines).
+- **A pointer to the element, not its field**: `add rE, rBase, rJ8; lwz r0, 0x4(rE)` is `entry = &list->entries[j]; entry->data = ...`, while `list->entries[j].data` folds the field offset into the index first (`addi r6, rJ8, 0x4; add r6, rBase, r6; lwz r0, 0x0(r6)`).
+  Seen here: 71 wrong lines to 38 in `LoadSongBank`.
 - **Every write in the source is in the asm.** If the asm stores the same location twice, the source wrote it twice.
   MWCC can remove redundant reads, but not always.
 - **A call removes all cached loads**, and so do most stores through a pointer.

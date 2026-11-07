@@ -28,6 +28,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A pooled `.bss` base that is not at the start of the TU's `.bss` means a TU boundary.**
   Seen here: wrLighthouse's viewport functions address their statics from `WindowViewportTables`, 0x58 bytes after the lighthouse globals.
   So they are a separate TU (wrViewport.c), and the pool begins at its first static.
+  Seen here: in the old soundstack.c range, `InitSound` addresses its statics from `AuxChorus`, the song bank functions from `UnusedSoundBuffers` (now `SongBank`) and the archive functions from the archive path.
+  With all of them in one TU, both statics and globals came out pooled from `...bss.0`; split into wrSound.c, wrSongBank.c and wrSndArchive.c, `FreeSongBank`, `OpenSndDataArchive` and `CloseSndDataArchive` matched at once.
+- **A last object padded to 8 bytes marks the end of a TU's section.**
+  Seen here: `AuxReverbStd` (a 0x150-byte `SND_AUX_REVERBSTD`) has 0x154 bytes before the next `.bss` object, and `SoundHeap` (4 bytes) has 8 before the next `.sbss` object; both are the last object of wrSound.c.
 - **The pool base shows where a TU's `.data` really starts, even far above the code's own data.**
   Seen here: `InitCourseNST` addresses its strings at `base + 0x3E58`, and `base` is a course name 16 KB before them, so the file name tables at the start of that range are wrCourse's, though the code never touches them.
 - **Another TU's object can sit inside a pool.**
@@ -68,6 +72,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `s16 WaterLevelPerLap[3]` (6 bytes) is in the original's `.bss`, and only comes out there (and in the pool) with an `extern s16 WaterLevelPerLap[];` before the definition, probably from a header (wrWater).
 - **Initialized `.sdata` objects and string literals interleave in source order.**
   Seen here: a `""` at 0x80690AB4 with `s8` data right after it only came out that way with the `s8` defined after the function that uses the literal (wrRace).
+  Seen here: wrSound's `.data` has `InitSound`'s literals before `RainDgnGroup`, `OutputModes` and a table: defined at the top of the file, the objects came out before every literal, and defined after `InitSound` (with an `extern` declaration before it) they match.
+  Named `char[]` arrays for the strings also matched, but plain literals invent no names.
 - **Two `.bss` arrays came out swapped while the four before them kept declaration order** (wrRace's `ChampionshipCareerPoints` and `SavedChampionshipCareerPoints`, both `s32[4]`): check with `powerpc-eabi-nm -n`, and swap the declarations.
 - **Stripped functions leave their strings.**
   The linker strips unused functions, but their string literals stay in `.data`, in source order (quickView: `QvInit`'s messages).

@@ -18,6 +18,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   (Not always: `StopAllRumble`'s 4-store loop unrolled with an `s32` counter too.)
   An unrolled loop can still grow the stack frame: 4 stores in a row with a frame 0x10 too big were a `for` loop.
 - A signed counter against an unsigned bound (`int i < u32 n`) gives a shorter unrolled body than a `u32` counter (SMS).
+- **An `s16` counter against an `s16` bound is not a counting loop**: `for (s16 i = 0; i < NumHumanPlayers; i++)` compares with `extsh` each time, and `s32 i` gives `mtctr` and `bdnz`.
+  Seen here: `UpdateAudio`.
 - **The index type changes strength reduction** (SMS): `array[i]` in a loop normally becomes a pointer that advances by `sizeof` (`addi`), even with `-opt nostrength`.
   A `u16` index adds a `clrlwi` that breaks it, and the `mulli` stays in the loop.
 - **Constant hoisting** (SMS): MWCC hoists float constant loads out of loops.

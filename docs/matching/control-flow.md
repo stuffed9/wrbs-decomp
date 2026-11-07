@@ -65,7 +65,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - `if (v != 0.0f)` and `if (v)` compare in opposite operand order (`fcmpu f2,f1` vs `f1,f2`).
   Seen here: a chain of `if (a) { x = a; } else if (b) { x = b; }` with `x` starting at `0.0f` compares `fcmpu fField, fX`; `field != x` gave the operands reversed (UpdateCameraImpactWobble).
   Seen here too: `fcmpu fWidth, f0.0` is `if (width)`, where `width != 0.0f` and `0.0f != width` both give `fcmpu f0.0, fWidth` (DrawSpriteResized, DrawSpriteResizedCentered).
-- **`a = b = v;` stores `b` first**, so the stores tell you the order of the chain (InitCameras).
+- **`a = b = v;` stores `b` first**, so the stores tell you the order of the chain (InitCameras, StopSongSeqs, LoadSongBank).
   The compare keeps the source's operand order: `a > b` gives `fcmpo cr0, a, b` (SMS).
 
 - **`bne next; blr` in a frameless function is the same `||` shape** as `beq body; b end`: `if ((s != 5 && s != 14) || phase == 0) return;` (StartTurboRumble, which 35 minutes of permuter did not fix).
