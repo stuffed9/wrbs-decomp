@@ -18,9 +18,27 @@ Target: $ARGUMENTS
    For a type that's missing there or changed since the last export, ask Ghidra through the MCP.
    Turning a Ghidra struct into a project header is in the Headers section of `docs/matching/headers-and-sdk.md`.
 
+## Precompute the brief
+
+Run `../venv/Scripts/python.exe tools/tu_brief.py <unit>` at the start of the session, before anything else.
+It writes `build/brief/<unit>.md` (functions smallest first, with address, size, match status, callees, data symbols, `todo.md` mentions) and `build/brief/<unit>.m2c.c` (m2c drafts of the functions that don't match yet, with `src/<unit>.c` as context; `--all` drafts every function).
+Status is `no` (not in `src/`), `match`, or how many asm lines differ: a function that is in `src/` may still need work.
+Rerun it to refresh the status after a batch of functions, not after each one.
+Read the table, then read the drafts a few functions at a time.
+Do the functions in the table's order, but do a unit-local callee before its callers (the bold names).
+Don't explore the unit with Ghidra or one-off greps: the brief replaces that, and every big tool result is paid for again on each later call.
+
+## Keep Ghidra decompiles out of the loop
+
+The m2c draft plus the asm are the working material.
+Use Ghidra only for what they can't answer: a struct layout missing from `../headers/types`, the xrefs of a global, or a rename.
+Don't call `decompile_function*` to compare against m2c or to read a function that m2c already drafted.
+
 ## The loop, per function
 
-1. Draft with `../venv/Scripts/python.exe tools/m2c.py <unit> <function>`, then read the asm, not just the draft.
+1. Take the draft from `build/brief/<unit>.m2c.c`.
+   For one function again after the source changed, use `tools/m2c.py <unit> <function>`.
+   Read the asm, not just the draft.
 2. Build with `../venv/Scripts/ninja.exe`.
 3. Diff with `tools/func_diff.py`; when only registers differ, use `tools/func_shape.py`.
    `tools/score_unit.py <unit>` scores the whole TU.

@@ -3,6 +3,9 @@
 `func_diff.py`, `try_variants.py`, `func_shape.py`, `score_unit.py`, `dump_data.py`, objdiff, m2c, decomp-permuter, with command lines.
 Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
 
+- **tools/tu_brief.py** (ours): precomputes the context for a whole unit.
+  Writes `build/brief/<unit>.md` (functions smallest first, with address, size, match status from `score_unit.py`, callees, data symbols, `todo.md` mentions) and `build/brief/<unit>.m2c.c` (m2c drafts of the functions that don't match yet).
+  `../venv/Scripts/python.exe tools/tu_brief.py <unit> [--all]`, where `--all` drafts every function.
 - **tools/func_diff.py** (ours): per-function diff of our .o against the original asm, ignoring addresses and label names.
   `../venv/Scripts/python.exe tools/func_diff.py <unit> <function>`.
 - **tools/try_variants.py** (ours): tries source variants of one function and prints how many asm lines each gets wrong, ignoring symbol names (pooled `...bss.0`, `"@92"`).
