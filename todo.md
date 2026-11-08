@@ -43,6 +43,8 @@
 - **`OnMusicStreamStatusFetched` (0x8003E260)** has a dead `0 > x` comparison and spills `result` to a
   0x18 stack frame. Closest attempt: a local `MusicStreamStatus st; st.word = result; Music.audioStatus = st;`
   and a dead `if (st.word < 0) {}`, but the dead compare, its registers and the stack slot still differ (see wrMusic.c).
+- Consider writing a permuter specific to our compiler and version.
+  Maybe more relevant when we have a lot of fuzzy non-matching code done
 
 ## Decomp
 - **waveBG.c** (the water behind the menus and the title screen: a 128x96 ripple grid): 8 of 31 functions match; the TU stays `NonMatching`.
