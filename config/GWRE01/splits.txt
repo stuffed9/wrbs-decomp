@@ -110,8 +110,16 @@ ptclObj.c:
 	.sbss       start:0x80691340 end:0x80691348
 	.sdata2     start:0x80692BE0 end:0x80692BF0
 
+wrAnimUnk_80048B34.c:
+	.text       start:0x80048B34 end:0x80049F70
+	.rodata     start:0x8016DE48 end:0x8016DEE8
+	.bss        start:0x805A4640 end:0x805A4A00
+	.sdata2     start:0x80692BF0 end:0x80692C28
+
 wrAnim.c:
-	.text       start:0x80048B34 end:0x8004D6BC
+	.text       start:0x80049F70 end:0x8004D6BC
+	.bss        start:0x805A4A00 end:0x805A4AE0
+	.sdata2     start:0x80692C28 end:0x80692C98
 
 wrJetSkiCpu.c:
 	.text       start:0x8004D6BC end:0x80051344

@@ -25,6 +25,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: wrCamera's global `Cameras` (other TUs use it) is reached from `...bss.0`, which starts at the `static` `CameraControllers` before it.
   Statics are laid out before globals, so making `CameraControllers` static fixed the order; with two globals, declaration order changed nothing.
   A function that touches only one object may still use that object's own symbol (`LoaderIsQueueEmpty`).
+- **The same float constant twice in one `.sdata2` range suggests a TU boundary, since MWCC merges equal constants within a TU.**
+  Seen here: in the old wrAnim range, 1/16, 1/127, 0.5, 3.0 and the int-to-float constant appear before and after 0x80692C28, and no function uses constants from both groups, so it became two TUs at OrthonormalizeBoneFrame (0x80049F70).
+  The 4 zero bytes at 0x80692C24 before a `float` are the padding at the end of the first TU's pool, and the second TU's compiled pool has the same order as the original.
 - **A pooled `.bss` base that is not at the start of the TU's `.bss` means a TU boundary.**
   Seen here: wrLighthouse's viewport functions address their statics from `WindowViewportTables`, 0x58 bytes after the lighthouse globals.
   So they are a separate TU (wrViewport.c), and the pool begins at its first static.

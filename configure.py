@@ -360,6 +360,8 @@ config.libs = [
             Object(Matching, "wrSoundQueue.c"),
             Object(NonMatching, "wrMusic.c"),
             Object(NonMatching, "wrAnimal.c"),
+            Object(NonMatching, "wrAnimUnk_80048B34.c"),
+            Object(NonMatching, "wrAnim.c"),
             Object(NonMatching, "wrJetSkiCpu.c"),
             Object(Matching, "quickView.c"),
             Object(NonMatching, "binView.c"),
