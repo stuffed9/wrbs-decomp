@@ -45,6 +45,11 @@
   and a dead `if (st.word < 0) {}`, but the dead compare, its registers and the stack slot still differ (see wrMusic.c).
 
 ## Decomp
+- **wrMemCard.c** (the memory card: save file buffers, the cipher for passwords and the memory card screens): 22 of 38 functions match.
+  `MemCardUpdate`, `MemCardDraw`, `CreateCardSaveFile`, `VerifyAndRepairCardSaveFile` and `UpdateMemCardSaveStateMachine` aren't decompiled yet.
+  `ComputeSaveChecksum`, `encryptData`, `dataToStr` and `strToData` differ only by a dead `b` after the return; see docs/matching/control-flow.md.
+  Nonmatching by registers or scheduling: `DecryptData`, `DrawMemCardMessageBox`, `DrawSaveSlotSelect`, `DrawSaveSlotPanel`, `DrawSaveMenuScreen`, `SaveConfirmPopupDraw` and `DrawTexturedPanelWithOverlayMaybe_800d5574`.
+  `lbl_80656768` (0x3C, the size of a `DVDFileInfo`) and `lbl_80656814` (0x28) in `.bss` are unreferenced so far.
 
 - **wrJetSkiCpu.c** (the CPU racers: target node on the racing line, aim point, stick and buttons, rubber band speed factor): 5 of 26 functions match; the TU stays `NonMatching`.
   The file name is a guess.

@@ -284,6 +284,12 @@ wrOpening.c:
 
 wrMemCard.c:
 	.text       start:0x800D0EA8 end:0x800D9D54
+	.rodata     start:0x801735E8 end:0x80173640
+	.data       start:0x802E4D40 end:0x802E5380
+	.bss        start:0x80634740 end:0x80656878
+	.sdata      start:0x80690B80 end:0x80690B88
+	.sbss       start:0x80691A98 end:0x80691B08
+	.sdata2     start:0x80693EA8 end:0x80693F10
 
 wrNameEntry.c:
 	.text       start:0x800D9D54 end:0x800DDE78

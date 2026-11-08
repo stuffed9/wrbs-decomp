@@ -70,3 +70,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 
 - **`bne next; blr` in a frameless function is the same `||` shape** as `beq body; b end`: `if ((s != 5 && s != 14) || phase == 0) return;` (StartTurboRumble, which 35 minutes of permuter did not fix).
 - **`splash = a < 5 || (i & 3) == 0;`** with the flag then tested fixed a loop's registers and got `frag` into `r31`, where an `if` that clears the flag did not (ApplyImpactVelocityToFragmentsMaybe).
+- **`beq`-free early exit: `cmpwi r3, 2; bne next; b end; next:`** after a test of the same value against 0 came from `if (a == 0 || a == 2) { return; }`.
+  Seen here: the nested `if (a != 0) { if (a == 2) return; ... }` gave `beq end` and 22 wrong lines (SaveConfirmPopupUpdate, 0 after the change).
+- **Not solved: a dead `b` right after the return, `mr r3, r6; b end; b loop; end:`, where `loop` is the head of the last unrolled loop.**
+  Seen here: ComputeSaveChecksum, encryptData, dataToStr and strToData differ only by this (also DecryptData).
+  Compiler versions 1.0, 1.1 and 1.2.5, the optimizer pragmas and wrapping the loop in `while (1)` or `goto` don't produce it.

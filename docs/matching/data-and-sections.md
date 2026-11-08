@@ -86,3 +86,5 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Signature: functions at the end of a TU with no record-form instructions (`rlwinm rX; cmpwi rX, 0` instead of `rlwinm.`) and no `lbzu`/`stbu`.
 - `-common on` puts uninitialized globals at the end of `.bss` (see common_bss.md).
   Not checked yet for WRBS.
+- **An unreferenced copy of a function's `.rodata` initializers** comes from a sibling function with the same initialized local that it never uses.
+  Seen here: `MemCardSystemInit`'s unused `Vec`s left a 0x24 block before the one `InitMemCardBuffersAndDefaults` reads, and moved its `.rodata` offsets from `+0x0` to `+0x24`.
