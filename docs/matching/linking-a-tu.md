@@ -9,6 +9,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 3. Split the TU's data sections in splits.txt and map our symbols to the originals in objdiff.
 4. Put data in the right section (`const`, size), in the right order (declaration order for `.data` and static `.bss`, reverse for global `.bss`/`.sbss`, first use order for `.sdata2` constants).
 5. If `.data` comes out short by the padding before the next file, the next file's first object is aligned: add `align:32` (or whatever fits) to it in symbols.txt (wrLoader: `lbl_8033F5E0`).
+   The same goes for `.bss`: when every pointer after a newly linked TU is off by the same small amount, align the next file's first object (dvdlow: `tmpBuffer`, a −0x10 shift).
 6. If the TU emits a second copy of a constant like `0.0f`, `1.0f` or `0x4330000080000000` (int to float), it is probably two TUs.
 7. Change `NonMatching` to `Matching` in configure.py, run ninja; `ninja diff` explains link failures.
 8. Generate big data tables with `tools/dump_data.py` (wrBreakable: 13 KB of point arrays and definitions with pointers).
