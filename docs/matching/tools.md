@@ -20,6 +20,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   `../venv/Scripts/python.exe tools/score_unit.py <unit> [<unit>...]`.
   A function with a jump table can only score 0 once its TU has a `.data` range in `splits.txt`: without one, the original asm has no labels for the table's targets, and each case shows up as a difference.
   Seen here: adding `.data` to waveBG took `WaveBGUpdate` from 8 wrong lines to 0, with no source change.
+  `missing` means no function of that name is in our .o, which can just be a name mismatch with `symbols.txt`.
+  Seen here: the `static` `WriteCallback` and `EraseCallback` of CARDBlock, CARDDir and CARDWrite were `missing` under prefixed names, and scored 0 once `symbols.txt` used the SDK names with `scope:local`.
 - **tools/check_unit_data.py** (ours): compares a unit's data sections with its ranges in splits.txt and the DOL, ignoring unrelocated pointers, and lists the symbols of the `.o`.
   `../venv/Scripts/python.exe tools/check_unit_data.py <unit>`.
 - **tools/gen_course_data.py** (ours): generates `src/wrCourseData.h` and `src/wrCourseCullData.h` from the DOL.

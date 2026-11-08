@@ -62,7 +62,6 @@ extern s32 MusicVolSetting;
 extern u8* MusicFileDefaultVolumes;
 extern s8 MenuMusicTrackIdMaybe;
 
-void strNCopy(char* dst, const char* src, int n);
 
 s32* ActiveVolSettingPtr = &MusicVolSetting;
 s32 MusicStreamStatusPollCounter;
@@ -199,7 +198,7 @@ int AddMusicTrack(char* filePath) {
     if (Music.numTracks >= MAX_MUSIC_TRACKS) {
         return -1;
     }
-    strNCopy(Music.filePath[Music.numTracks], filePath, 0x20);
+    strncpy(Music.filePath[Music.numTracks], filePath, 0x20);
     Music.fileIdxToDvdEntry[Music.numTracks] = DVDConvertPathToEntrynum(Music.filePath[Music.numTracks]);
     idx = Music.numTracks;
     Music.numTracks++;
@@ -214,7 +213,7 @@ int RegisterMusicTrack(char* filePath, int fileIdx) {
     if (Music.numTracks >= MAX_MUSIC_TRACKS) {
         return -1;
     }
-    strNCopy(Music.filePath[fileIdx], filePath, 0x20);
+    strncpy(Music.filePath[fileIdx], filePath, 0x20);
     Music.fileIdxToDvdEntry[fileIdx] = DVDConvertPathToEntrynum(Music.filePath[fileIdx]);
     return fileIdx;
 }

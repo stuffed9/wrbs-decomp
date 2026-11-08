@@ -15,33 +15,37 @@ static void CreateCallbackFat(long chan, long result) {
     callback = card->apiCallback;
     card->apiCallback = NULL;
 
-    if (result >= 0) {
-        dir = __CARDGetDirBlock(card);
-        ent = &dir[card->freeNo];
-        memcpy(ent->gameName, __CARDDiskID->gameName, sizeof(ent->gameName));
-        memcpy(ent->company,  __CARDDiskID->company, sizeof(ent->company));
-        ent->permission = 4;
-        ent->copyTimes = 0;
-        ASSERTLINE(0x66, CARDIsValidBlockNo(card, card->startBlock));
-        ent->startBlock = (u16) card->startBlock;
-        ent->bannerFormat = 0;
-        ent->iconAddr = -1;
-        ent->iconFormat = 0;
-        ent->iconSpeed = 0;
-        ent->commentAddr = -1;
-        card->fileInfo->offset = 0;
-        card->fileInfo->iBlock = ent->startBlock;
-        ent->time = OSTicksToSeconds(OSGetTime());
-        result = __CARDUpdateDir(chan, callback);
-        if (result < 0) {
-            goto after;
-        }
-    } else {
-after:;
-        __CARDPutControlBlock(card, result);
-        if (callback) {
-            callback(chan, result);
-        }
+    if (result < 0) {
+        goto error;
+    }
+
+    dir = __CARDGetDirBlock(card);
+    ent = &dir[card->freeNo];
+    memcpy(ent->gameName, __CARDDiskID->gameName, sizeof(ent->gameName));
+    memcpy(ent->company,  __CARDDiskID->company, sizeof(ent->company));
+    ent->permission = 4;
+    ent->copyTimes = 0;
+    ASSERTLINE(0x66, CARDIsValidBlockNo(card, card->startBlock));
+    ent->startBlock = (u16) card->startBlock;
+    ent->bannerFormat = 0;
+    ent->iconAddr = -1;
+    ent->iconFormat = 0;
+    ent->iconSpeed = 0;
+    ent->commentAddr = -1;
+    CARDSetIconSpeed(ent, 0, CARD_STAT_SPEED_FAST);
+    card->fileInfo->offset = 0;
+    card->fileInfo->iBlock = ent->startBlock;
+    ent->time = OSTicksToSeconds(OSGetTime());
+    result = __CARDUpdateDir(chan, callback);
+    if (result < 0) {
+        goto error;
+    }
+    return;
+
+error:
+    __CARDPutControlBlock(card, result);
+    if (callback) {
+        callback(chan, result);
     }
 }
 
