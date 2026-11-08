@@ -37,7 +37,8 @@ The DSP library says `May 22 2001`, the dolsdk2001 date.
 - Start from `refs/dolsdk2001/src` (our headers come from it): most files match as they are.
 - When a function differs, take pikmin's version, with its `OS_BUILD_VERSION` and `VERSION_GPIE01_00` conditionals resolved (OSRtc, OSReset, OSResetSW, OSReboot, OSUartExi were done this way).
   pikmin's `STACK_PAD_VAR`s were not needed for any of them.
-- `DolphinLib` in configure.py uses the release flags of the dolsdk2001 Makefile: `-char unsigned`, but `-char signed` for dvd, mtx and CARDOpen, and `-ir src/dolphin` for the private headers.
+- `DolphinLib` in configure.py uses the release flags of the dolsdk2001 Makefile: `-char unsigned`, but `-char signed` for mtx and CARDOpen, and `-ir src/dolphin` for the private headers.
+  dvd is `-char unsigned` here, unlike that Makefile: seen here, `-char signed` left six `extsb` in `__fstLoad` and 78 more wrong lines in dvdfs.c.
 - **An `asm` function that ends in `blr` gets a second `blr`** from the compiler, and dtk makes it a separate 4-byte function (`PSVECSquareMag`); the same for `frfree; blr` after an inline `blr` (OSReboot's `Run`).
   Merge them into one symbol in symbols.txt.
 - `nofralloc` asm functions with `entry` labels (`__OSDBJump`, `SystemCallVector`) are named after their first label by dtk; give them the function's name with `scope:local`.

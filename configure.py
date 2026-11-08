@@ -279,7 +279,7 @@ def GameLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
 
 # Helper function for Dolphin SDK libraries.
 # Release flags of refs/dolsdk2001's Makefile: -O4,p -inline auto -char unsigned
-# (dvd, mtx and two card files use -char signed: pass it in extra_cflags).
+# (mtx and two card files use -char signed: pass it in extra_cflags).
 # -ir src/dolphin is for the SDK's private headers ("__os.h", "os/__os.h"), like the SDK's -ir src.
 def DolphinLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     return {
@@ -458,12 +458,12 @@ config.libs = [
     DolphinLib(
         "dvd",
         [
-            Object(NonMatching, "dolphin/dvd/dvdlow.c", extra_cflags=["-char signed"]),
-            Object(NonMatching, "dolphin/dvd/dvdfs.c", extra_cflags=["-char signed"]),
-            Object(NonMatching, "dolphin/dvd/dvd.c", extra_cflags=["-char signed"]),
-            Object(NonMatching, "dolphin/dvd/dvdqueue.c", extra_cflags=["-char signed"]),
-            Object(Matching, "dolphin/dvd/dvderror.c", extra_cflags=["-char signed"]),
-            Object(NonMatching, "dolphin/dvd/fstload.c", extra_cflags=["-char signed"]),
+            Object(NonMatching, "dolphin/dvd/dvdlow.c"),
+            Object(NonMatching, "dolphin/dvd/dvdfs.c"),
+            Object(NonMatching, "dolphin/dvd/dvd.c"),
+            Object(Matching, "dolphin/dvd/dvdqueue.c"),
+            Object(Matching, "dolphin/dvd/dvderror.c"),
+            Object(Matching, "dolphin/dvd/fstload.c"),
         ],
     ),
     DolphinLib(
