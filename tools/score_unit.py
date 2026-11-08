@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Rebuilds one or more units and prints how many asm lines each of their functions gets wrong, with symbol
-names masked, and how many functions match. Run from wrbs-decomp.
+names masked, and how many functions match. A function that isn't in our .o prints as "missing" and doesn't
+count as a match. Run from wrbs-decomp.
   usage: score_unit.py <unit> [<unit>...]
 """
 import difflib
@@ -24,9 +25,11 @@ def functions(unit):
 
 
 def wrong_lines(unit, fn):
-    """How many asm lines of fn differ from the original, with symbol names masked."""
-    out = subprocess.run([PY, "tools/func_diff.py", unit, fn], capture_output=True, text=True).stdout
-    out = re.sub(r'("[^"]*"|[\w.$]+)(@ha|@l|@sda21)', r"SYM\2", out)
+    """How many asm lines of fn differ from the original, with symbol names masked. None if fn isn't in our .o."""
+    r = subprocess.run([PY, "tools/func_diff.py", unit, fn], capture_output=True, text=True)
+    if r.returncode:
+        return None
+    out = re.sub(r'("[^"]*"|[\w.$]+)(@ha|@l|@sda21)', r"SYM\2", r.stdout)
     # A changed line that is the same after masking is no difference.
     ls = out.splitlines()
     minus = [l[1:] for l in ls if l.startswith("-") and not l.startswith("---")]
@@ -50,12 +53,17 @@ def main():
         fns = functions(u)
         total = 0
         matched = 0
+        missing = 0
         for fn in fns:
             wrong = wrong_lines(u, fn)
+            if wrong is None:
+                missing += 1
+                print("%-40s missing" % fn)
+                continue
             total += wrong
             matched += wrong == 0
             print("%-40s %d" % (fn, wrong))
-        print(u, "total", total, "matched", matched, "of", len(fns))
+        print(u, "total", total, "matched", matched, "of", len(fns), "missing", missing)
 
 
 if __name__ == "__main__":

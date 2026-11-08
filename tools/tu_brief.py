@@ -86,7 +86,7 @@ def main():
             f["status"] = "?"
         else:
             n = wrong_lines(unit, f["name"])
-            f["status"] = "match" if n == 0 else f"{n} wrong"
+            f["status"] = "?" if n is None else "match" if n == 0 else f"{n} wrong"
     matched = sum(f["status"] == "match" for f in funcs)
 
     out = [f"# Brief: {unit}", "",
