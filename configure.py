@@ -462,7 +462,7 @@ config.libs = [
             Object(NonMatching, "dolphin/dvd/dvdfs.c", extra_cflags=["-char signed"]),
             Object(NonMatching, "dolphin/dvd/dvd.c", extra_cflags=["-char signed"]),
             Object(NonMatching, "dolphin/dvd/dvdqueue.c", extra_cflags=["-char signed"]),
-            Object(NonMatching, "dolphin/dvd/dvderror.c", extra_cflags=["-char signed"]),
+            Object(Matching, "dolphin/dvd/dvderror.c", extra_cflags=["-char signed"]),
             Object(NonMatching, "dolphin/dvd/fstload.c", extra_cflags=["-char signed"]),
         ],
     ),

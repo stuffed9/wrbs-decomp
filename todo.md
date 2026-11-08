@@ -225,7 +225,7 @@
 - **Dolphin SDK**: base, os, db, mtx, ai, ar, dsp, gx and some card files match on code (see SDK sources in `docs/matching/headers-and-sdk.md`).
   None are linked yet: their `.data`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges aren't split.
   dvd, vi, pad and most of card differ from dolsdk2001: port pikmin's GPIE01_00 versions (vi has `VERSION_GPIE01_00` code).
-  EXIBios.c, SIBios.c and dvderror.c have no source yet (pikmin has `exi/EXIBios.c`, `si/SIBios.c`).
+  EXIBios.c and SIBios.c have no source yet (pikmin has `exi/EXIBios.c`, `si/SIBios.c`).
   `C_MTXLookAt` is named like in melee's and ac-decomp's maps; the 2001-05 SDK calls it `MTXLookAt`.
   Ghidra has no functions at the OSUartExi addresses (0x8010F620-0x8010F870).
 - MusyX functions are named `SndWriteFlag`, `SndFXKeyOff`... in our symbols, but the real API is
