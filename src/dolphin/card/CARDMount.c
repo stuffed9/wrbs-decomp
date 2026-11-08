@@ -19,7 +19,7 @@ static u32 LatencyTable[8] =
 
 // functions
 static s32 DoMount(s32 chan);
-static void DoUnmount(s32 chan);
+static void DoUnmount(s32 chan, s32 result);
 
 int CARDProbe(long chan) {
     EXIProbe(chan);
@@ -30,6 +30,7 @@ s32 CARDProbeEx(s32 chan, s32 *memSize, s32 *sectorSize) {
     CARDControl *card;
     BOOL enabled;
     s32 result;
+    s32 probe;
 
     if (chan < 0 || 2 <= chan)
         return CARD_RESULT_FATAL_ERROR;
@@ -37,16 +38,21 @@ s32 CARDProbeEx(s32 chan, s32 *memSize, s32 *sectorSize) {
     card = &__CARDBlock[chan];
     enabled = OSDisableInterrupts();
 
-    if (EXIProbe(chan) == 0)
+    probe = EXIProbeEx(chan);
+    if (probe == -1)
         result = CARD_RESULT_NOCARD;
+    else if (probe == 0)
+        result = CARD_RESULT_BUSY;
     else if (card->attached)
     {
         if (card->mountStep < 1)
             result = CARD_RESULT_BUSY;
         else
         {
-            *memSize = card->size;
-            *sectorSize = card->sectorSize;
+            if (memSize)
+                *memSize = card->size;
+            if (sectorSize)
+                *sectorSize = card->sectorSize;
             result = CARD_RESULT_READY;
         }
     }
@@ -58,8 +64,10 @@ s32 CARDProbeEx(s32 chan, s32 *memSize, s32 *sectorSize) {
         result = CARD_RESULT_WRONGDEVICE;
     else
     {
-        *memSize = (s32)(id & 0xfc);
-        *sectorSize = SectorSizeTable[(id & 0x00003800) >> 11];
+        if (memSize)
+            *memSize = (s32)(id & 0xfc);
+        if (sectorSize)
+            *sectorSize = SectorSizeTable[(id & 0x00003800) >> 11];
         result = CARD_RESULT_READY;
     }
 
@@ -166,7 +174,7 @@ static s32 DoMount(s32 chan) {
 
 error:
     EXIUnlock(chan);
-    DoUnmount(chan);
+    DoUnmount(chan, result);
     return result;
 }
 
@@ -195,7 +203,7 @@ void __CARDMountCallback(s32 chan, s32 result) {
             return;
         break;
     case CARD_RESULT_IOERROR:
-    case CARD_RESULT_NOCARD: DoUnmount(chan); break;
+    case CARD_RESULT_NOCARD: DoUnmount(chan, result); break;
     }
 
     callback = card->apiCallback;
@@ -246,6 +254,7 @@ s32 CARDMountAsync(s32 chan, void *workArea, CARDCallback detachCallback, CARDCa
     card->mountStep = 0;
     card->attached = TRUE;
     EXISetExiCallback(chan, 0);
+    OSCancelAlarm(&card->alarm);
 
     card->currentDir = 0;
     card->currentFat = 0;
@@ -268,7 +277,7 @@ s32 CARDMount(s32 chan, void *workArea, CARDCallback detachCallback) {
     return __CARDSync(chan);
 }
 
-static void DoUnmount(s32 chan) {
+static void DoUnmount(s32 chan, s32 result) {
     CARDControl *card;
     BOOL enabled;
 
@@ -280,8 +289,9 @@ static void DoUnmount(s32 chan) {
     {
         EXISetExiCallback(chan, 0);
         EXIDetach(chan);
+        OSCancelAlarm(&card->alarm);
         card->attached = FALSE;
-        card->result = CARD_RESULT_NOCARD;
+        card->result = result;
         card->mountStep = 0;
     }
     OSRestoreInterrupts(enabled);
@@ -296,6 +306,6 @@ s32 CARDUnmount(s32 chan) {
     result = __CARDGetControlBlock(chan, &card);
     if (result < 0)
         return result;
-    DoUnmount(chan);
+    DoUnmount(chan, CARD_RESULT_NOCARD);
     return CARD_RESULT_READY;
 }

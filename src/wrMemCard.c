@@ -31,7 +31,7 @@ void DrawScreenSpaceWaterOverlay(GXTexObj* tex, s32 x, s32 y, s32 width, s32 hei
 void SndQuit(void);
 void ShutdownMusicStreamBlocking(void);
 void LCDisable(void);
-s32 __CARDFormatRegionAsync(s32 chan, u16 encode);
+s32 CARDFormatAsync(s32 chan, void (*callback)(s32, s32));
 void WaveLoadTPLAdd(void* dst, const char* path);
 void CancelDVDReadByFilename(const char* path);
 void LoadGameDataFromSaveSlot(void);
@@ -716,7 +716,7 @@ void MemCardUpdate(void) {
         }
         break;
     case 10:
-        if (__CARDFormatRegionAsync(MemCardChannel, 0) != 0) {
+        if (CARDFormatAsync(MemCardChannel, NULL) != 0) {
             CARDUnmount(MemCardChannel);
             MemCardNextState = 0;
             lbl_80691AB0 = 2;
