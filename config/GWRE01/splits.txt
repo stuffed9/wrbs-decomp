@@ -851,6 +851,7 @@ Runtime.PPCEABI.H/__va_arg.c:
 Runtime.PPCEABI.H/global_destructor_chain.c:
 	.text       start:0x8014A030 end:0x8014A078
 	.dtors      start:0x801535C8 end:0x801535CC
+	.sbss       start:0x806923C8 end:0x806923D0
 
 Runtime.PPCEABI.H/Gecko_ExceptionPPC.cp:
 	.text       start:0x8014A078 end:0x8014A0E8
