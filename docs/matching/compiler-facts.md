@@ -43,3 +43,6 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   An int-to-float conversion right after a `bl` to a float function means a missing prototype.
 - **`x / 8` vs `x * (1.0f / 8)`**: with a float constant folded to a multiply, `x / 8` puts the constant second (`fmuls f0, f1, fConst`) and `x * 0.125f` puts it first (MTHPCalcNeedMemory, like `/ 2.0f` in wrhudmap).
 - **A compare with a double `0.0` loads an 8-byte zero from `.sdata2`** (`lfd`, then `fcmpu` with the constant first): `if (det == 0.0)`, not `0.0f` (SegmentsIntersect2D).
+
+- **`extsh` of the new value before the `sth`, with no reload**, comes from the assignment being inside the condition.
+  Seen here: `if ((WaveBGFadeAlpha -= 0x10) < -0x10)` (WaveBGUpdateWaves, 8 wrong lines to 5); a separate statement before the `if` reloads with `lha`.

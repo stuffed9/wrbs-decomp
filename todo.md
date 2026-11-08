@@ -45,6 +45,11 @@
   and a dead `if (st.word < 0) {}`, but the dead compare, its registers and the stack slot still differ (see wrMusic.c).
 
 ## Decomp
+- **waveBG.c** (the water behind the menus and the title screen: a 128x96 ripple grid): 8 of 31 functions match; the TU stays `NonMatching`.
+  Not written yet: `WaveBGInit`, `WaveBGUpdateTitleScreen`, `WaveBGUpdateWidget` and `WaveBGDrawVariantA` to `D`.
+  The `.bss` objects are `static` because the original reaches them from one pooled base, but `splits.txt` has no `.bss` range for this TU yet.
+  The vertex and TEV logic of the large `Draw*` functions has not been checked line by line, and their names and the new array names are guesses.
+
 - **wrMemCard.c** (the memory card: save file buffers, the cipher for passwords and the memory card screens): all 38 functions are decompiled.
   `MemCardUpdate` matches except for one block that the original lays out like a loop; see the `TODO` above the function.
   `CreateCardSaveFile` differs only in its frame, and `UpdateMemCardSaveStateMachine` only in registers.
