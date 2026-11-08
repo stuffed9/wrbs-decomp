@@ -23,14 +23,24 @@ struct AnimData {
 };
 
 typedef struct RiderDims {
-    u8 unk0[0x10]; // 0x0
+    f32 unk0; // 0x0
+    f32 unk4; // 0x4
+    f32 unk8; // 0x8
+    f32 unkC; // 0xC
     f32 unk10; // 0x10
     f32 unk14; // 0x14
-    u8 unk18[0x14]; // 0x18
+    f32 unk18; // 0x18
+    f32 unk1C; // 0x1C
+    f32 unk20; // 0x20
+    f32 unk24; // 0x24
+    f32 unk28; // 0x28
     f32 unk2C; // 0x2C
     f32 unk30; // 0x30
     f32 unk34; // 0x34
-    u8 unk38[0x10]; // 0x38
+    f32 unk38; // 0x38
+    f32 unk3C; // 0x3C
+    f32 unk40; // 0x40
+    f32 unk44; // 0x44
 } RiderDims;
 
 typedef struct RiderTables {

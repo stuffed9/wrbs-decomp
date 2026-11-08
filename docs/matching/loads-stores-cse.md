@@ -20,6 +20,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   A `const` pointer parameter on an inline also stops the merge.
 - **A global base vs a local base**: `lwz rX, 0xNN(rBase)` everywhere in the target, but `addi rT, rBase, 0xNN; lwz rX, 0(rT)` in ours, means the target's base was a local or a parameter and ours is the global.
   The reverse means we added a local that the original didn't have.
+- **`addi rT, rBase, 0xNN` for a field of a table entry, kept across statements, means the source indexes the table every time.**
+  Seen here: `lbl_805A4640.dims[skeleton].unk28` in each statement gave the original's `addi` bases for 0x28, 0x34 and 0x3C, where a `dims` pointer local loads `0x28(r3)` directly (InitRiderJointsFromPoseMaybe, 132 wrong lines to 0; FillRiderJointsFromPoseMaybe with `JetSkis[playerId]` in place of a `jetSki` local, 140 to 8).
   `T* p = &Global;` propagates back into the global, so it doesn't help.
 - **A local in memory is not a spill.**
   MWCC spills only when it runs out of the 18 callee-saved registers.

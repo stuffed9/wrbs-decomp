@@ -1,12 +1,11 @@
 #include <dolphin.h>
+#include <placeholder.h>
 #include <libc/math.h>
 #include <libc/string.h>
 #include <wr/jetski.h>
 #include <wr/rideranim.h>
 
 // Rider skeleton animation: samples AnimData into PoseSlots, blends them and solves the arms and legs.
-// TODO: not written yet: FillRiderJointsFromPoseMaybe, InitRiderJointsFromPoseMaybe,
-// WriteRiderJointsToPoseSlot, FinalizePoseSlotMaybe, SolveArmElbowsMaybe.
 
 typedef struct AvgSpeedRing {
     s32 frameCounters[8]; // 0x0
@@ -16,6 +15,8 @@ typedef struct AvgSpeedRing {
 
 extern JetSki JetSkis[];
 extern AvgSpeedRing lbl_805A4A00;
+
+extern Mtx sJetSkiViewPosMtx[][20];
 
 f32 ProbeTerrainTriangle(HullPoint* probe);
 
@@ -312,6 +313,361 @@ void BlendPoseSlotsMaybe(PoseSlot* out, PoseSlot* a, PoseSlot* b, f32 t) {
     }
 }
 
+void FillRiderJointsFromPoseMaybe(s32 playerId, PoseSlot* slot, RiderJoint* joints) {
+    s32 skeleton;
+
+    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;
+    joints[0].targetPos.x = slot->bones[10].pos.x + (slot->bones[10].dir.x * lbl_805A4640.dims[skeleton].unk0);
+    joints[0].targetPos.y = slot->bones[10].pos.y + (slot->bones[10].dir.y * lbl_805A4640.dims[skeleton].unk0);
+    joints[0].targetPos.z = slot->bones[10].pos.z + (slot->bones[10].dir.z * lbl_805A4640.dims[skeleton].unk0);
+    joints[1].targetPos.x = slot->bones[10].pos.x;
+    joints[1].targetPos.y = slot->bones[10].pos.y;
+    joints[1].targetPos.z = slot->bones[10].pos.z;
+    joints[2].targetPos.x = slot->bones[9].pos.x;
+    joints[2].targetPos.y = slot->bones[9].pos.y;
+    joints[2].targetPos.z = slot->bones[9].pos.z;
+    joints[3].targetPos.x = slot->bones[8].pos.x;
+    joints[3].targetPos.y = slot->bones[8].pos.y;
+    joints[3].targetPos.z = slot->bones[8].pos.z;
+    joints[4].targetPos.x = slot->bones[6].pos.x;
+    joints[4].targetPos.y = slot->bones[6].pos.y;
+    joints[4].targetPos.z = slot->bones[6].pos.z;
+    joints[5].targetPos.x = slot->bones[13].pos.x;
+    joints[5].targetPos.y = slot->bones[13].pos.y;
+    joints[5].targetPos.z = slot->bones[13].pos.z;
+    joints[6].targetPos.x = slot->bones[12].pos.x;
+    joints[6].targetPos.y = slot->bones[12].pos.y;
+    joints[6].targetPos.z = slot->bones[12].pos.z;
+    joints[7].targetPos.x = slot->bones[11].pos.x;
+    joints[7].targetPos.y = slot->bones[11].pos.y;
+    joints[7].targetPos.z = slot->bones[11].pos.z;
+    joints[8].targetPos.x = slot->bones[11].pos.x + (slot->bones[11].dir.x * lbl_805A4640.dims[skeleton].unk28);
+    joints[8].targetPos.y = slot->bones[11].pos.y + (slot->bones[11].dir.y * lbl_805A4640.dims[skeleton].unk28);
+    joints[8].targetPos.z = slot->bones[11].pos.z + (slot->bones[11].dir.z * lbl_805A4640.dims[skeleton].unk28);
+    joints[9].targetPos.x = slot->bones[2].pos.x;
+    joints[9].targetPos.y = slot->bones[2].pos.y;
+    joints[9].targetPos.z = slot->bones[2].pos.z;
+    joints[10].targetPos.x = slot->bones[1].pos.x;
+    joints[10].targetPos.y = slot->bones[1].pos.y;
+    joints[10].targetPos.z = slot->bones[1].pos.z;
+    joints[11].targetPos.x = slot->bones[0].pos.x;
+    joints[11].targetPos.y = slot->bones[0].pos.y;
+    joints[11].targetPos.z = slot->bones[0].pos.z;
+    joints[12].targetPos.x = slot->bones[0].pos.x + (slot->bones[0].dir.x * lbl_805A4640.dims[skeleton].unk34);
+    joints[12].targetPos.y = slot->bones[0].pos.y + (slot->bones[0].dir.y * lbl_805A4640.dims[skeleton].unk34);
+    joints[12].targetPos.z = slot->bones[0].pos.z + (slot->bones[0].dir.z * lbl_805A4640.dims[skeleton].unk34);
+    joints[13].targetPos.x = slot->bones[16].pos.x;
+    joints[13].targetPos.y = slot->bones[16].pos.y;
+    joints[13].targetPos.z = slot->bones[16].pos.z;
+    joints[14].targetPos.x = slot->bones[15].pos.x;
+    joints[14].targetPos.y = slot->bones[15].pos.y;
+    joints[14].targetPos.z = slot->bones[15].pos.z;
+    joints[15].targetPos.x = slot->bones[14].pos.x;
+    joints[15].targetPos.y = slot->bones[14].pos.y;
+    joints[15].targetPos.z = slot->bones[14].pos.z;
+    joints[16].targetPos.x = slot->bones[14].pos.x + (slot->bones[14].dir.x * lbl_805A4640.dims[skeleton].unk28);
+    joints[16].targetPos.y = slot->bones[14].pos.y + (slot->bones[14].dir.y * lbl_805A4640.dims[skeleton].unk28);
+    joints[16].targetPos.z = slot->bones[14].pos.z + (slot->bones[14].dir.z * lbl_805A4640.dims[skeleton].unk28);
+    joints[17].targetPos.x = slot->bones[5].pos.x;
+    joints[17].targetPos.y = slot->bones[5].pos.y;
+    joints[17].targetPos.z = slot->bones[5].pos.z;
+    joints[18].targetPos.x = slot->bones[4].pos.x;
+    joints[18].targetPos.y = slot->bones[4].pos.y;
+    joints[18].targetPos.z = slot->bones[4].pos.z;
+    joints[19].targetPos.x = slot->bones[3].pos.x;
+    joints[19].targetPos.y = slot->bones[3].pos.y;
+    joints[19].targetPos.z = slot->bones[3].pos.z;
+    joints[20].targetPos.x = slot->bones[3].pos.x + (slot->bones[3].dir.x * lbl_805A4640.dims[skeleton].unk34);
+    joints[20].targetPos.y = slot->bones[3].pos.y + (slot->bones[3].dir.y * lbl_805A4640.dims[skeleton].unk34);
+    joints[20].targetPos.z = slot->bones[3].pos.z + (slot->bones[3].dir.z * lbl_805A4640.dims[skeleton].unk34);
+    joints[21].targetPos.x = slot->bones[19].pos.x;
+    joints[21].targetPos.y = slot->bones[19].pos.y;
+    joints[21].targetPos.z = slot->bones[19].pos.z;
+    joints[26].targetPos.x = slot->bones[19].pos.x + (10.0f * slot->bones[19].dir.x);
+    joints[26].targetPos.y = slot->bones[19].pos.y + (10.0f * slot->bones[19].dir.y);
+    joints[26].targetPos.z = slot->bones[19].pos.z + (10.0f * slot->bones[19].dir.z);
+    joints[22].targetPos.x = slot->bones[18].pos.x;
+    joints[22].targetPos.y = slot->bones[18].pos.y;
+    joints[22].targetPos.z = slot->bones[18].pos.z;
+    joints[23].targetPos.x = slot->bones[17].pos.x;
+    joints[23].targetPos.y = slot->bones[17].pos.y;
+    joints[23].targetPos.z = slot->bones[17].pos.z;
+    if (JetSkis[playerId].dolphinMode == 1) {
+        if (JetSkis[playerId].anim == ANIM_REGULAR || JetSkis[playerId].anim == ANIM_HOLD_ON) {
+            return;
+        }
+    }
+    joints[24].targetPos.x = slot->bones[17].pos.x + (slot->bones[18].dir.x * lbl_805A4640.dims[skeleton].unk3C) + (slot->bones[17].dir.x * lbl_805A4640.dims[skeleton].unk40);
+    joints[24].targetPos.y = slot->bones[17].pos.y + (slot->bones[18].dir.y * lbl_805A4640.dims[skeleton].unk3C) + (slot->bones[17].dir.y * lbl_805A4640.dims[skeleton].unk40);
+    joints[24].targetPos.z = slot->bones[17].pos.z + (slot->bones[18].dir.z * lbl_805A4640.dims[skeleton].unk3C) + (slot->bones[17].dir.z * lbl_805A4640.dims[skeleton].unk40);
+    joints[25].targetPos.x = (slot->bones[17].pos.x + (slot->bones[18].dir.x * lbl_805A4640.dims[skeleton].unk3C)) - (slot->bones[17].dir.x * lbl_805A4640.dims[skeleton].unk40);
+    joints[25].targetPos.y = (slot->bones[17].pos.y + (slot->bones[18].dir.y * lbl_805A4640.dims[skeleton].unk3C)) - (slot->bones[17].dir.y * lbl_805A4640.dims[skeleton].unk40);
+    joints[25].targetPos.z = (slot->bones[17].pos.z + (slot->bones[18].dir.z * lbl_805A4640.dims[skeleton].unk3C)) - (slot->bones[17].dir.z * lbl_805A4640.dims[skeleton].unk40);
+}
+
+void InitRiderJointsFromPoseMaybe(s32 playerId, PoseSlot* slot, RiderJoint* joints) {
+    s32 skeleton;
+
+    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;
+    joints[0].pos.x = slot->bones[10].pos.x + (slot->bones[10].dir.x * lbl_805A4640.dims[skeleton].unk0);
+    joints[0].pos.y = slot->bones[10].pos.y + (slot->bones[10].dir.y * lbl_805A4640.dims[skeleton].unk0);
+    joints[0].pos.z = slot->bones[10].pos.z + (slot->bones[10].dir.z * lbl_805A4640.dims[skeleton].unk0);
+    joints[1].pos.x = slot->bones[10].pos.x;
+    joints[1].pos.y = slot->bones[10].pos.y;
+    joints[1].pos.z = slot->bones[10].pos.z;
+    joints[2].pos.x = slot->bones[9].pos.x;
+    joints[2].pos.y = slot->bones[9].pos.y;
+    joints[2].pos.z = slot->bones[9].pos.z;
+    joints[3].pos.x = slot->bones[8].pos.x;
+    joints[3].pos.y = slot->bones[8].pos.y;
+    joints[3].pos.z = slot->bones[8].pos.z;
+    joints[4].pos.x = slot->bones[6].pos.x;
+    joints[4].pos.y = slot->bones[6].pos.y;
+    joints[4].pos.z = slot->bones[6].pos.z;
+    joints[5].pos.x = slot->bones[13].pos.x;
+    joints[5].pos.y = slot->bones[13].pos.y;
+    joints[5].pos.z = slot->bones[13].pos.z;
+    joints[6].pos.x = slot->bones[12].pos.x;
+    joints[6].pos.y = slot->bones[12].pos.y;
+    joints[6].pos.z = slot->bones[12].pos.z;
+    joints[7].pos.x = slot->bones[11].pos.x;
+    joints[7].pos.y = slot->bones[11].pos.y;
+    joints[7].pos.z = slot->bones[11].pos.z;
+    joints[8].pos.x = slot->bones[11].pos.x + (slot->bones[11].dir.x * lbl_805A4640.dims[skeleton].unk28);
+    joints[8].pos.y = slot->bones[11].pos.y + (slot->bones[11].dir.y * lbl_805A4640.dims[skeleton].unk28);
+    joints[8].pos.z = slot->bones[11].pos.z + (slot->bones[11].dir.z * lbl_805A4640.dims[skeleton].unk28);
+    joints[9].pos.x = slot->bones[2].pos.x;
+    joints[9].pos.y = slot->bones[2].pos.y;
+    joints[9].pos.z = slot->bones[2].pos.z;
+    joints[10].pos.x = slot->bones[1].pos.x;
+    joints[10].pos.y = slot->bones[1].pos.y;
+    joints[10].pos.z = slot->bones[1].pos.z;
+    joints[11].pos.x = slot->bones[0].pos.x;
+    joints[11].pos.y = slot->bones[0].pos.y;
+    joints[11].pos.z = slot->bones[0].pos.z;
+    joints[12].pos.x = slot->bones[0].pos.x + (slot->bones[0].dir.x * lbl_805A4640.dims[skeleton].unk34);
+    joints[12].pos.y = slot->bones[0].pos.y + (slot->bones[0].dir.y * lbl_805A4640.dims[skeleton].unk34);
+    joints[12].pos.z = slot->bones[0].pos.z + (slot->bones[0].dir.z * lbl_805A4640.dims[skeleton].unk34);
+    joints[13].pos.x = slot->bones[16].pos.x;
+    joints[13].pos.y = slot->bones[16].pos.y;
+    joints[13].pos.z = slot->bones[16].pos.z;
+    joints[14].pos.x = slot->bones[15].pos.x;
+    joints[14].pos.y = slot->bones[15].pos.y;
+    joints[14].pos.z = slot->bones[15].pos.z;
+    joints[15].pos.x = slot->bones[14].pos.x;
+    joints[15].pos.y = slot->bones[14].pos.y;
+    joints[15].pos.z = slot->bones[14].pos.z;
+    joints[16].pos.x = slot->bones[14].pos.x + (slot->bones[14].dir.x * lbl_805A4640.dims[skeleton].unk28);
+    joints[16].pos.y = slot->bones[14].pos.y + (slot->bones[14].dir.y * lbl_805A4640.dims[skeleton].unk28);
+    joints[16].pos.z = slot->bones[14].pos.z + (slot->bones[14].dir.z * lbl_805A4640.dims[skeleton].unk28);
+    joints[17].pos.x = slot->bones[5].pos.x;
+    joints[17].pos.y = slot->bones[5].pos.y;
+    joints[17].pos.z = slot->bones[5].pos.z;
+    joints[18].pos.x = slot->bones[4].pos.x;
+    joints[18].pos.y = slot->bones[4].pos.y;
+    joints[18].pos.z = slot->bones[4].pos.z;
+    joints[19].pos.x = slot->bones[3].pos.x;
+    joints[19].pos.y = slot->bones[3].pos.y;
+    joints[19].pos.z = slot->bones[3].pos.z;
+    joints[20].targetPos.x = slot->bones[3].pos.x + (slot->bones[3].dir.x * lbl_805A4640.dims[skeleton].unk34);
+    joints[20].targetPos.y = slot->bones[3].pos.y + (slot->bones[3].dir.y * lbl_805A4640.dims[skeleton].unk34);
+    joints[20].targetPos.z = slot->bones[3].pos.z + (slot->bones[3].dir.z * lbl_805A4640.dims[skeleton].unk34);
+    joints[21].pos.x = slot->bones[19].pos.x;
+    joints[21].pos.y = slot->bones[19].pos.y;
+    joints[21].pos.z = slot->bones[19].pos.z;
+    joints[26].pos.x = slot->bones[19].pos.x + (10.0f * slot->bones[19].dir.x);
+    joints[26].pos.y = slot->bones[19].pos.y + (10.0f * slot->bones[19].dir.y);
+    joints[26].pos.z = slot->bones[19].pos.z + (10.0f * slot->bones[19].dir.z);
+    joints[22].pos.x = slot->bones[18].pos.x;
+    joints[22].pos.y = slot->bones[18].pos.y;
+    joints[22].pos.z = slot->bones[18].pos.z;
+    joints[23].pos.x = slot->bones[17].pos.x;
+    joints[23].pos.y = slot->bones[17].pos.y;
+    joints[23].pos.z = slot->bones[17].pos.z;
+    joints[24].pos.x = slot->bones[17].pos.x + (slot->bones[18].dir.x * lbl_805A4640.dims[skeleton].unk3C) + (slot->bones[17].dir.x * lbl_805A4640.dims[skeleton].unk40);
+    joints[24].pos.y = slot->bones[17].pos.y + (slot->bones[18].dir.y * lbl_805A4640.dims[skeleton].unk3C) + (slot->bones[17].dir.y * lbl_805A4640.dims[skeleton].unk40);
+    joints[24].pos.z = slot->bones[17].pos.z + (slot->bones[18].dir.z * lbl_805A4640.dims[skeleton].unk3C) + (slot->bones[17].dir.z * lbl_805A4640.dims[skeleton].unk40);
+    joints[25].pos.x = (slot->bones[17].pos.x + (slot->bones[18].dir.x * lbl_805A4640.dims[skeleton].unk3C)) - (slot->bones[17].dir.x * lbl_805A4640.dims[skeleton].unk40);
+    joints[25].pos.y = (slot->bones[17].pos.y + (slot->bones[18].dir.y * lbl_805A4640.dims[skeleton].unk3C)) - (slot->bones[17].dir.y * lbl_805A4640.dims[skeleton].unk40);
+    joints[25].pos.z = (slot->bones[17].pos.z + (slot->bones[18].dir.z * lbl_805A4640.dims[skeleton].unk3C)) - (slot->bones[17].dir.z * lbl_805A4640.dims[skeleton].unk40);
+}
+
+void WriteRiderJointsToPoseSlot(s32 playerId) {
+    JetSki* jetSki;
+    PoseSlot* slot;
+
+    jetSki = &JetSkis[playerId];
+    slot = &jetSki->poseSlots[jetSki->poseSlotCur];
+    slot->bones[10].pos.x = jetSki->riderJoints[1].pos.x;
+    slot->bones[10].pos.y = jetSki->riderJoints[1].pos.y;
+    slot->bones[10].pos.z = jetSki->riderJoints[1].pos.z;
+    slot->bones[9].pos.x = jetSki->riderJoints[2].pos.x;
+    slot->bones[9].pos.y = jetSki->riderJoints[2].pos.y;
+    slot->bones[9].pos.z = jetSki->riderJoints[2].pos.z;
+    slot->bones[8].pos.x = jetSki->riderJoints[3].pos.x;
+    slot->bones[8].pos.y = jetSki->riderJoints[3].pos.y;
+    slot->bones[8].pos.z = jetSki->riderJoints[3].pos.z;
+    slot->bones[7].pos.x = jetSki->riderJoints[4].pos.x;
+    slot->bones[7].pos.y = jetSki->riderJoints[4].pos.y;
+    slot->bones[7].pos.z = jetSki->riderJoints[4].pos.z;
+    slot->bones[6].pos.x = jetSki->riderJoints[4].pos.x;
+    slot->bones[6].pos.y = jetSki->riderJoints[4].pos.y;
+    slot->bones[6].pos.z = jetSki->riderJoints[4].pos.z;
+    slot->bones[13].pos.x = jetSki->riderJoints[5].pos.x;
+    slot->bones[13].pos.y = jetSki->riderJoints[5].pos.y;
+    slot->bones[13].pos.z = jetSki->riderJoints[5].pos.z;
+    slot->bones[12].pos.x = jetSki->riderJoints[6].pos.x;
+    slot->bones[12].pos.y = jetSki->riderJoints[6].pos.y;
+    slot->bones[12].pos.z = jetSki->riderJoints[6].pos.z;
+    slot->bones[11].pos.x = jetSki->riderJoints[7].pos.x;
+    slot->bones[11].pos.y = jetSki->riderJoints[7].pos.y;
+    slot->bones[11].pos.z = jetSki->riderJoints[7].pos.z;
+    slot->bones[2].pos.x = jetSki->riderJoints[9].pos.x;
+    slot->bones[2].pos.y = jetSki->riderJoints[9].pos.y;
+    slot->bones[2].pos.z = jetSki->riderJoints[9].pos.z;
+    slot->bones[1].pos.x = jetSki->riderJoints[10].pos.x;
+    slot->bones[1].pos.y = jetSki->riderJoints[10].pos.y;
+    slot->bones[1].pos.z = jetSki->riderJoints[10].pos.z;
+    slot->bones[0].pos.x = jetSki->riderJoints[11].pos.x;
+    slot->bones[0].pos.y = jetSki->riderJoints[11].pos.y;
+    slot->bones[0].pos.z = jetSki->riderJoints[11].pos.z;
+    slot->bones[16].pos.x = jetSki->riderJoints[13].pos.x;
+    slot->bones[16].pos.y = jetSki->riderJoints[13].pos.y;
+    slot->bones[16].pos.z = jetSki->riderJoints[13].pos.z;
+    slot->bones[15].pos.x = jetSki->riderJoints[14].pos.x;
+    slot->bones[15].pos.y = jetSki->riderJoints[14].pos.y;
+    slot->bones[15].pos.z = jetSki->riderJoints[14].pos.z;
+    slot->bones[14].pos.x = jetSki->riderJoints[15].pos.x;
+    slot->bones[14].pos.y = jetSki->riderJoints[15].pos.y;
+    slot->bones[14].pos.z = jetSki->riderJoints[15].pos.z;
+    slot->bones[5].pos.x = jetSki->riderJoints[17].pos.x;
+    slot->bones[5].pos.y = jetSki->riderJoints[17].pos.y;
+    slot->bones[5].pos.z = jetSki->riderJoints[17].pos.z;
+    slot->bones[4].pos.x = jetSki->riderJoints[18].pos.x;
+    slot->bones[4].pos.y = jetSki->riderJoints[18].pos.y;
+    slot->bones[4].pos.z = jetSki->riderJoints[18].pos.z;
+    slot->bones[3].pos.x = jetSki->riderJoints[19].pos.x;
+    slot->bones[3].pos.y = jetSki->riderJoints[19].pos.y;
+    slot->bones[3].pos.z = jetSki->riderJoints[19].pos.z;
+    slot->bones[19].pos.x = jetSki->riderJoints[21].pos.x;
+    slot->bones[19].pos.y = jetSki->riderJoints[21].pos.y;
+    slot->bones[19].pos.z = jetSki->riderJoints[21].pos.z;
+    slot->bones[18].pos.x = jetSki->riderJoints[22].pos.x;
+    slot->bones[18].pos.y = jetSki->riderJoints[22].pos.y;
+    slot->bones[18].pos.z = jetSki->riderJoints[22].pos.z;
+    slot->bones[17].pos.x = jetSki->riderJoints[23].pos.x;
+    slot->bones[17].pos.y = jetSki->riderJoints[23].pos.y;
+    slot->bones[17].pos.z = jetSki->riderJoints[23].pos.z;
+    slot->bones[10].dir.x = jetSki->riderJoints[0].pos.x - jetSki->riderJoints[1].pos.x;
+    slot->bones[10].dir.y = jetSki->riderJoints[0].pos.y - jetSki->riderJoints[1].pos.y;
+    slot->bones[10].dir.z = jetSki->riderJoints[0].pos.z - jetSki->riderJoints[1].pos.z;
+    slot->bones[9].dir.x = jetSki->riderJoints[1].pos.x - jetSki->riderJoints[2].pos.x;
+    slot->bones[9].dir.y = jetSki->riderJoints[1].pos.y - jetSki->riderJoints[2].pos.y;
+    slot->bones[9].dir.z = jetSki->riderJoints[1].pos.z - jetSki->riderJoints[2].pos.z;
+    slot->bones[8].dir.x = jetSki->riderJoints[2].pos.x - jetSki->riderJoints[3].pos.x;
+    slot->bones[8].dir.y = jetSki->riderJoints[2].pos.y - jetSki->riderJoints[3].pos.y;
+    slot->bones[8].dir.z = jetSki->riderJoints[2].pos.z - jetSki->riderJoints[3].pos.z;
+    slot->bones[7].dir.x = jetSki->riderJoints[3].pos.x - jetSki->riderJoints[4].pos.x;
+    slot->bones[7].dir.y = jetSki->riderJoints[3].pos.y - jetSki->riderJoints[4].pos.y;
+    slot->bones[7].dir.z = jetSki->riderJoints[3].pos.z - jetSki->riderJoints[4].pos.z;
+    slot->bones[6].dir.x = (0.5 * (jetSki->riderJoints[9].pos.x + jetSki->riderJoints[17].pos.x)) - jetSki->riderJoints[4].pos.x;
+    slot->bones[6].dir.y = (0.5 * (jetSki->riderJoints[9].pos.y + jetSki->riderJoints[17].pos.y)) - jetSki->riderJoints[4].pos.y;
+    slot->bones[6].dir.z = (0.5 * (jetSki->riderJoints[9].pos.z + jetSki->riderJoints[17].pos.z)) - jetSki->riderJoints[4].pos.z;
+    slot->bones[13].dir.x = jetSki->riderJoints[6].pos.x - jetSki->riderJoints[5].pos.x;
+    slot->bones[13].dir.y = jetSki->riderJoints[6].pos.y - jetSki->riderJoints[5].pos.y;
+    slot->bones[13].dir.z = jetSki->riderJoints[6].pos.z - jetSki->riderJoints[5].pos.z;
+    slot->bones[12].dir.x = jetSki->riderJoints[7].pos.x - jetSki->riderJoints[6].pos.x;
+    slot->bones[12].dir.y = jetSki->riderJoints[7].pos.y - jetSki->riderJoints[6].pos.y;
+    slot->bones[12].dir.z = jetSki->riderJoints[7].pos.z - jetSki->riderJoints[6].pos.z;
+    slot->bones[11].dir.x = jetSki->riderJoints[8].pos.x - jetSki->riderJoints[7].pos.x;
+    slot->bones[11].dir.y = jetSki->riderJoints[8].pos.y - jetSki->riderJoints[7].pos.y;
+    slot->bones[11].dir.z = jetSki->riderJoints[8].pos.z - jetSki->riderJoints[7].pos.z;
+    slot->bones[2].dir.x = jetSki->riderJoints[10].pos.x - jetSki->riderJoints[9].pos.x;
+    slot->bones[2].dir.y = jetSki->riderJoints[10].pos.y - jetSki->riderJoints[9].pos.y;
+    slot->bones[2].dir.z = jetSki->riderJoints[10].pos.z - jetSki->riderJoints[9].pos.z;
+    slot->bones[1].dir.x = jetSki->riderJoints[11].pos.x - jetSki->riderJoints[10].pos.x;
+    slot->bones[1].dir.y = jetSki->riderJoints[11].pos.y - jetSki->riderJoints[10].pos.y;
+    slot->bones[1].dir.z = jetSki->riderJoints[11].pos.z - jetSki->riderJoints[10].pos.z;
+    slot->bones[0].dir.x = jetSki->riderJoints[12].pos.x - jetSki->riderJoints[11].pos.x;
+    slot->bones[0].dir.y = jetSki->riderJoints[12].pos.y - jetSki->riderJoints[11].pos.y;
+    slot->bones[0].dir.z = jetSki->riderJoints[12].pos.z - jetSki->riderJoints[11].pos.z;
+    slot->bones[16].dir.x = jetSki->riderJoints[14].pos.x - jetSki->riderJoints[13].pos.x;
+    slot->bones[16].dir.y = jetSki->riderJoints[14].pos.y - jetSki->riderJoints[13].pos.y;
+    slot->bones[16].dir.z = jetSki->riderJoints[14].pos.z - jetSki->riderJoints[13].pos.z;
+    slot->bones[15].dir.x = jetSki->riderJoints[15].pos.x - jetSki->riderJoints[14].pos.x;
+    slot->bones[15].dir.y = jetSki->riderJoints[15].pos.y - jetSki->riderJoints[14].pos.y;
+    slot->bones[15].dir.z = jetSki->riderJoints[15].pos.z - jetSki->riderJoints[14].pos.z;
+    slot->bones[14].dir.x = jetSki->riderJoints[16].pos.x - jetSki->riderJoints[15].pos.x;
+    slot->bones[14].dir.y = jetSki->riderJoints[16].pos.y - jetSki->riderJoints[15].pos.y;
+    slot->bones[14].dir.z = jetSki->riderJoints[16].pos.z - jetSki->riderJoints[15].pos.z;
+    slot->bones[5].dir.x = jetSki->riderJoints[18].pos.x - jetSki->riderJoints[17].pos.x;
+    slot->bones[5].dir.y = jetSki->riderJoints[18].pos.y - jetSki->riderJoints[17].pos.y;
+    slot->bones[5].dir.z = jetSki->riderJoints[18].pos.z - jetSki->riderJoints[17].pos.z;
+    slot->bones[4].dir.x = jetSki->riderJoints[19].pos.x - jetSki->riderJoints[18].pos.x;
+    slot->bones[4].dir.y = jetSki->riderJoints[19].pos.y - jetSki->riderJoints[18].pos.y;
+    slot->bones[4].dir.z = jetSki->riderJoints[19].pos.z - jetSki->riderJoints[18].pos.z;
+    slot->bones[3].dir.x = jetSki->riderJoints[20].pos.x - jetSki->riderJoints[19].pos.x;
+    slot->bones[3].dir.y = jetSki->riderJoints[20].pos.y - jetSki->riderJoints[19].pos.y;
+    slot->bones[3].dir.z = jetSki->riderJoints[20].pos.z - jetSki->riderJoints[19].pos.z;
+    slot->bones[19].dir.x = jetSki->riderJoints[26].pos.x - jetSki->riderJoints[21].pos.x;
+    slot->bones[19].dir.y = jetSki->riderJoints[26].pos.y - jetSki->riderJoints[21].pos.y;
+    slot->bones[19].dir.z = jetSki->riderJoints[26].pos.z - jetSki->riderJoints[21].pos.z;
+    slot->bones[18].dir.x = jetSki->riderJoints[23].pos.x - jetSki->riderJoints[22].pos.x;
+    slot->bones[18].dir.y = jetSki->riderJoints[23].pos.y - jetSki->riderJoints[22].pos.y;
+    slot->bones[18].dir.z = jetSki->riderJoints[23].pos.z - jetSki->riderJoints[22].pos.z;
+    slot->bones[17].dir.x = jetSki->riderJoints[24].pos.x - jetSki->riderJoints[25].pos.x;
+    slot->bones[17].dir.y = jetSki->riderJoints[24].pos.y - jetSki->riderJoints[25].pos.y;
+    slot->bones[17].dir.z = jetSki->riderJoints[24].pos.z - jetSki->riderJoints[25].pos.z;
+}
+
+void FinalizePoseSlotMaybe(s32 playerId, PoseSlot* slot) {
+    Mtx* out;
+    BoneFrame* bone;
+    f32 lenSq;
+    f32 scale;
+    f32 sideX;
+    f32 sideY;
+    f32 sideZ;
+    s32 i;
+    PAD_STACK(8);
+
+    out = sJetSkiViewPosMtx[playerId];
+    for (i = 0; i < 20; i++) {
+        bone = &slot->bones[i];
+        if ((lenSq = bone->dir.x * bone->dir.x + bone->dir.y * bone->dir.y + bone->dir.z * bone->dir.z) == 0.0f) {
+            return;
+        }
+        scale = 1.0f / sqrtf(lenSq);
+        (*out)[0][2] = bone->dir.x *= scale;
+        (*out)[1][2] = bone->dir.y *= scale;
+        (*out)[2][2] = bone->dir.z *= scale;
+
+        sideX = bone->up.y * bone->dir.z - bone->up.z * bone->dir.y;
+        sideY = bone->up.z * bone->dir.x - bone->up.x * bone->dir.z;
+        sideZ = bone->up.x * bone->dir.y - bone->up.y * bone->dir.x;
+
+        bone->up.x = bone->dir.y * sideZ - bone->dir.z * sideY;
+        bone->up.y = bone->dir.z * sideX - bone->dir.x * sideZ;
+        bone->up.z = bone->dir.x * sideY - bone->dir.y * sideX;
+
+        if ((lenSq = bone->up.x * bone->up.x + bone->up.y * bone->up.y + bone->up.z * bone->up.z) == 0.0f) {
+            return;
+        }
+        lenSq = sqrtf(lenSq);
+        scale = 1.0f / lenSq;
+        (*out)[0][1] = bone->up.x *= scale;
+        (*out)[1][1] = bone->up.y *= scale;
+        (*out)[2][1] = bone->up.z *= scale;
+        (*out)[0][0] = bone->up.y * bone->dir.z - bone->up.z * bone->dir.y;
+        (*out)[1][0] = bone->up.z * bone->dir.x - bone->up.x * bone->dir.z;
+        (*out)[2][0] = bone->up.x * bone->dir.y - bone->up.y * bone->dir.x;
+        (*out)[0][3] = bone->pos.x;
+        (*out)[1][3] = bone->pos.y;
+        (*out)[2][3] = bone->pos.z;
+        out++;
+    }
+}
+
 // TODO: nonmatching, the load order of the first two edge vectors differs.
 void ConstrainPoseSegmentLengthMaybe(JetSki* jetSki) {
     BoneFrame* bones;
@@ -368,6 +724,101 @@ void ConstrainPoseSegmentLengthMaybe(JetSki* jetSki) {
     b7->dir.x = b8->pos.x - b7->pos.x;
     b7->dir.y = b8->pos.y - b7->pos.y;
     b7->dir.z = b8->pos.z - b7->pos.z;
+}
+
+// TODO: nonmatching, the frame is 0x48 too small, so something inlined or a struct on the stack is missing.
+void SolveArmElbowsMaybe(JetSki* jetSki, Vec* root, Vec* gripA, Vec* gripB) {
+    Vec* elbowA;
+    Vec* handA;
+    Vec* shoulderB;
+    Vec* elbowB;
+    Vec* handB;
+    Vec* shoulderA;
+    BoneFrame* bones;
+    BoneFrame* bone;
+    f32 offX;
+    f32 offY;
+    f32 offZ;
+    f32 lenSqA;
+    f32 lenSqB;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+    f32 dot;
+    f32 t;
+    f32 invT;
+    f32 hintX;
+    f32 hintY;
+    f32 hintZ;
+
+    elbowA = &jetSki->riderJoints[10].pos;
+    handA = &jetSki->riderJoints[11].pos;
+    shoulderB = &jetSki->riderJoints[17].pos;
+    elbowB = &jetSki->riderJoints[18].pos;
+    handB = &jetSki->riderJoints[19].pos;
+    offX = jetSki->riderJoints[4].pos.x - root->x;
+    shoulderA = &jetSki->riderJoints[9].pos;
+    lenSqA = lbl_805A4640.dims[jetSki->e00_riderOrSkeletonIndexMaybe].unk2C * lbl_805A4640.dims[jetSki->e00_riderOrSkeletonIndexMaybe].unk2C;
+    lenSqB = lbl_805A4640.dims[jetSki->e00_riderOrSkeletonIndexMaybe].unk30 * lbl_805A4640.dims[jetSki->e00_riderOrSkeletonIndexMaybe].unk30;
+    offY = jetSki->riderJoints[4].pos.y - root->y;
+    offZ = jetSki->riderJoints[4].pos.z - root->z;
+    if (jetSki->anim != ANIM_REGULAR || !(jetSki->curSpeed > 7.4074073f)) {
+        shoulderA->x = gripA->x + offX;
+        shoulderA->y = gripA->y + offY;
+        shoulderA->z = gripA->z + offZ;
+        shoulderB->x = gripB->x + offX;
+        shoulderB->y = gripB->y + offY;
+        shoulderB->z = gripB->z + offZ;
+
+        if (jetSki->anim != ANIM_REGULAR) {
+            dx = handA->x - shoulderA->x;
+            dy = handA->y - shoulderA->y;
+            bone = &jetSki->poseSlots[jetSki->poseSlotCur].bones[2];
+            dz = handA->z - shoulderA->z;
+            dot = dx * bone->up.x + dy * bone->up.y + dz * bone->up.z;
+            *(s32*)&dot &= 0x7FFFFFFF;
+            t = dot / sqrtf(dx * dx + dy * dy + dz * dz);
+            invT = 1.0 - t;
+            hintX = t * (elbowA->x - 0.5 * (shoulderA->x + handA->x)) + invT * bone->up.x;
+            hintY = t * (elbowA->y - 0.5 * (shoulderA->y + handA->y)) + invT * bone->up.y;
+            hintZ = t * (elbowA->z - 0.5 * (shoulderA->z + handA->z)) + invT * bone->up.z;
+        } else {
+            bones = jetSki->poseSlots[jetSki->poseSlotCur].bones;
+            hintX = bones[1].pos.x - 0.5 * (bones[2].pos.x + bones[0].pos.x);
+            hintY = bones[1].pos.y - 0.5 * (bones[2].pos.y + bones[0].pos.y);
+            hintZ = bones[1].pos.z - 0.5 * (bones[2].pos.z + bones[0].pos.z);
+        }
+        SolveTwoBoneIkMaybe(&elbowA->x, &elbowA->y, &elbowA->z, shoulderA->x, shoulderA->y, shoulderA->z, handA->x, handA->y, handA->z, lenSqA, lenSqB, hintX, hintY, hintZ);
+
+        if (jetSki->anim != ANIM_REGULAR) {
+            dx = handB->x - shoulderB->x;
+            dy = handB->y - shoulderB->y;
+            bone = &jetSki->poseSlots[jetSki->poseSlotCur].bones[5];
+            dz = handB->z - shoulderB->z;
+            dot = dx * bone->up.x + dy * bone->up.y + dz * bone->up.z;
+            *(s32*)&dot &= 0x7FFFFFFF;
+            t = dot / sqrtf(dx * dx + dy * dy + dz * dz);
+            invT = 1.0 - t;
+            hintX = t * (elbowB->x - 0.5 * (shoulderB->x + handB->x)) + invT * bone->up.x;
+            hintY = t * (elbowB->y - 0.5 * (shoulderB->y + handB->y)) + invT * bone->up.y;
+            hintZ = t * (elbowB->z - 0.5 * (shoulderB->z + handB->z)) + invT * bone->up.z;
+        } else {
+            bones = jetSki->poseSlots[jetSki->poseSlotCur].bones;
+            hintX = bones[4].pos.x - 0.5 * (bones[5].pos.x + bones[3].pos.x);
+            hintY = bones[4].pos.y - 0.5 * (bones[5].pos.y + bones[3].pos.y);
+            hintZ = bones[4].pos.z - 0.5 * (bones[5].pos.z + bones[3].pos.z);
+        }
+        SolveTwoBoneIkMaybe(&elbowB->x, &elbowB->y, &elbowB->z, shoulderB->x, shoulderB->y, shoulderB->z, handB->x, handB->y, handB->z, lenSqA, lenSqB, hintX, hintY, hintZ);
+
+        bones = jetSki->poseSlots[jetSki->poseSlotPrev].bones;
+        bones[1].pos.x = elbowA->x;
+        bones[1].pos.y = elbowA->y;
+        bones[1].pos.z = elbowA->z;
+        bones = jetSki->poseSlots[jetSki->poseSlotPrev].bones;
+        bones[4].pos.x = elbowB->x;
+        bones[4].pos.y = elbowB->y;
+        bones[4].pos.z = elbowB->z;
+    }
 }
 
 // TODO: nonmatching, the frame is 8 bytes too small and the float registers differ.
