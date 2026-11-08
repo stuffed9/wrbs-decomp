@@ -117,13 +117,13 @@ int DVDInquiryAsync(struct DVDCommandBlock * block, struct DVDDriveInfo * info, 
 long DVDInquiry(struct DVDCommandBlock * block, struct DVDDriveInfo * info);
 void DVDReset();
 int DVDResetRequired();
-long DVDGetCommandBlockStatus(struct DVDCommandBlock * block);
+long DVDGetCommandBlockStatus(const struct DVDCommandBlock * block);
 long DVDGetDriveStatus();
 int DVDSetAutoInvalidation(int autoInval);
 void DVDPause();
 void DVDResume();
 int DVDCancelAsync(struct DVDCommandBlock * block, void (* callback)(long, struct DVDCommandBlock *));
-long DVDCancel(volatile struct DVDCommandBlock * block);
+long DVDCancel(struct DVDCommandBlock * block);
 int DVDCancelAllAsync(void (* callback)(long, struct DVDCommandBlock *));
 long DVDCancelAll();
 struct DVDDiskID * DVDGetCurrentDiskID();

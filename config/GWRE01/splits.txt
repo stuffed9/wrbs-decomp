@@ -566,7 +566,7 @@ dolphin/dvd/fstload.c:
 dolphin/vi/vi.c:
 	.text       start:0x80114DA0 end:0x801164A4
 	.data       start:0x80340E08 end:0x80340F70
-	.bss        start:0x806681A8 end:0x80668368
+	.bss        start:0x806681A8 end:0x806682F0
 	.sbss       start:0x80691F90 end:0x80691FD0
 
 dolphin/pad/Padclamp.c:
