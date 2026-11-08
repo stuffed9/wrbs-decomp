@@ -35,3 +35,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   A busy-wait `while (s->flags & X) {}` also reloads inside the loop.
   Not always: `lhau r0, 0xa(r4)` then `lha r0, 0(r4)` came from reading `RaceContexts[racer].cpuLaneNodeIdx` twice with plain indexing; a `RaceContext* context` local gave two `lha 0xa(r4)` (CpuUpdateRacer).
 - **A dead volatile load** comes from a bare `Music.state;`; a named local gets a slot and other registers (FadeOutMusic).
+
+- **A chained assignment reuses the value without a reload**: `stw r4, 4(r8); stw r4, 0(r7)` comes from `a[i] = b[i][1] = f(...)`.
+  Seen here: two statements, with the second reading `b[i][1]` back, added a `lwz` (CreateCardSaveFile).
+- **Not solved: loads scheduled before stores to a local array**: `li r0, 8; lha r5, global; stw r0, 0x74(r1)`, where our build keeps the store first.
+  Seen here: MemCardDraw, DrawSaveMenuScreen and SaveConfirmPopupDraw.
+  `int lines[]` and `u32 lines[]` don't compile without casts at the call, and wrapping the array in a struct made it worse (527 to 572 wrong lines).

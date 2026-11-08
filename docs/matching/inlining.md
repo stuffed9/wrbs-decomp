@@ -41,3 +41,7 @@ The original authors also copied code by hand, so don't assume every repeated bl
 - **Not solved: an inlined `if (p != NULL)` on an `&local` argument is not folded.**
   Seen here: `LoadSndFile` inlines `FindSndFileOffset(name, &size)`, and ours keeps `addic. r0, r1, 0x14; beq` for each `size != NULL`, while the original has no check and still keeps `size` on the stack.
   GC/1.0, 1.1, 1.1p1 and 1.2.5 all keep the checks; an inline without the checks puts `size` in a register.
+
+- **An auto-inlined function becomes a `bl` when it is called from inside a `static inline` helper.**
+  So a `bl` to a function that is inlined everywhere else in the caller is evidence for a helper around that call.
+  Seen here: `ComputeSaveChecksum` is inlined in CreateCardSaveFile and VerifyAndRepairCardSaveFile, except for the call that builds the file header, which matched as a call inside `BuildCardFileHeader`.

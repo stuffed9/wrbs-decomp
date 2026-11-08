@@ -13,6 +13,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Two branches in a row after a compare with a constant are probably a `switch` compiled as branches; after a compare with a variable, probably a ternary / MIN / MAX.
   MWCC never reorders the cases (SMS).
   A compare constant is not always a case value: MWCC compares against the start of a default range between cases (SMS).
+- **`subi r0, r3, 0x3a; cmplwi r0, 2` on an `s32` is `x == 0x3A || x == 0x3B || x == 0x3C`**: MWCC folds consecutive equalities into one range check.
+  Seen here: `x >= 0x3A && x <= 0x3C` gave two compares, and a `switch` gave a jump table for the whole chain, 423 wrong lines against 303 (VerifyAndRepairCardSaveFile).
 - **Range checks**: `subi; clrlwi 16; cmplwi 2` on an `s16` is `(u16)(x - 3) <= 2`; `x >= 3 && x <= 5` and a `switch` give two compares (wrhudmap's multiplayer check).
   SMS saw MWCC turn `a == 8 || a == 9 || a == 10` into the `a - 8 <= 2` shape itself, so with an enum-like value, try the separate `==` compares too.
 - **`bne body; b end` with nothing else in the skip path can be a dead statement before a `continue`.**
@@ -72,6 +74,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **`splash = a < 5 || (i & 3) == 0;`** with the flag then tested fixed a loop's registers and got `frag` into `r31`, where an `if` that clears the flag did not (ApplyImpactVelocityToFragmentsMaybe).
 - **`beq`-free early exit: `cmpwi r3, 2; bne next; b end; next:`** after a test of the same value against 0 came from `if (a == 0 || a == 2) { return; }`.
   Seen here: the nested `if (a != 0) { if (a == 2) return; ... }` gave `beq end` and 22 wrong lines (SaveConfirmPopupUpdate, 0 after the change).
+- **Not solved: an `if` body laid out like a loop, `b test; body; test: lha r3, flag; cmpwi r3, 0; bne body`.**
+  Seen here: in MemCardUpdate, only `while (flag) { ...; break; }` gives this shape (the whole function then matches), and we did not keep that spelling because it is not plausible source.
 - **Not solved: a dead `b` right after the return, `mr r3, r6; b end; b loop; end:`, where `loop` is the head of the last unrolled loop.**
   Seen here: ComputeSaveChecksum, encryptData, dataToStr and strToData differ only by this (also DecryptData).
   Compiler versions 1.0, 1.1 and 1.2.5, the optimizer pragmas and wrapping the loop in `while (1)` or `goto` don't produce it.

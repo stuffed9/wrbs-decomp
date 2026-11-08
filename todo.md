@@ -45,11 +45,12 @@
   and a dead `if (st.word < 0) {}`, but the dead compare, its registers and the stack slot still differ (see wrMusic.c).
 
 ## Decomp
-- **wrMemCard.c** (the memory card: save file buffers, the cipher for passwords and the memory card screens): 22 of 38 functions match.
-  `MemCardUpdate`, `MemCardDraw`, `CreateCardSaveFile`, `VerifyAndRepairCardSaveFile` and `UpdateMemCardSaveStateMachine` aren't decompiled yet.
+- **wrMemCard.c** (the memory card: save file buffers, the cipher for passwords and the memory card screens): all 38 functions are decompiled.
+  `MemCardUpdate` matches except for one block that the original lays out like a loop; see the `TODO` above the function.
+  `CreateCardSaveFile` differs only in its frame, and `UpdateMemCardSaveStateMachine` only in registers.
   `ComputeSaveChecksum`, `encryptData`, `dataToStr` and `strToData` differ only by a dead `b` after the return; see docs/matching/control-flow.md.
-  Nonmatching by registers or scheduling: `DecryptData`, `DrawMemCardMessageBox`, `DrawSaveSlotSelect`, `DrawSaveSlotPanel`, `DrawSaveMenuScreen`, `SaveConfirmPopupDraw` and `DrawTexturedPanelWithOverlayMaybe_800d5574`.
-  `lbl_80656768` (0x3C, the size of a `DVDFileInfo`) and `lbl_80656814` (0x28) in `.bss` are unreferenced so far.
+  Nonmatching by registers or scheduling: `DecryptData`, `DrawMemCardMessageBox`, `DrawSaveSlotSelect`, `DrawSaveSlotPanel`, `DrawSaveMenuScreen`, `SaveConfirmPopupDraw`, `DrawTexturedPanelWithOverlayMaybe_800d5574`, `MemCardDraw` and `VerifyAndRepairCardSaveFile`.
+  `lbl_80656768` (0x3C, the size of a `DVDFileInfo`) in `.bss` is still unreferenced.
 
 - **wrJetSkiCpu.c** (the CPU racers: target node on the racing line, aim point, stick and buttons, rubber band speed factor): 5 of 26 functions match; the TU stays `NonMatching`.
   The file name is a guess.
@@ -162,9 +163,9 @@
   never set and `LoaderAddFile` would always panic. The 0x5360 bytes before the queue (`lbl_80661440`)
   are probably the thread and its stack. The `align:32` on wrhudmap's `lbl_8033F5E0` is inferred from
   the padding.
-- **wrReset.c** is linked (`Matching`). `SmthDvdCheckDiskFailed` is set by `QuitRaceToMenu` when it goes
-  back to the menu (cleared every frame by `main`, polled by wrMemCard), so it may be a "quit requested"
-  flag; not renamed yet.
+- **wrReset.c** is linked (`Matching`). `SmthDvdCheckDiskFailed` is set only by `QuitRaceToMenu`, when `DVDCheckDisk()` passes, so the name is backwards.
+  `main` clears it once per game state change and wrMemCard polls it, so it is probably a "quit to menu requested" flag; not renamed yet.
+  It is only set in game states 5, 8 and 9, so the check in `MemCardUpdate` may never fire: check which states run that function.
 - **wrGhost.c** (time attack ghost): all functions are at 100% except `UpdateGhostAnimal` (99.6%) and `DrawAnimalModel` (92.8%).
   `UpdateGhostAnimal` only differs in the callee-saved registers of a few pointers (`forward.x`/`forward.z`, `up`, `stuntState`) and in the unknown padding `_[0x4C]`: the original's `Mtx rot` sits at 0x24, ours is 8-aligned at 0x28.
   `DrawAnimalModel`: the original computes `numMtxs / 10` twice from one `mulhw` and loads the scene pointer twice; its batch loop keeps `count` in two registers.
