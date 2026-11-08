@@ -23,7 +23,6 @@ extern f32 lbl_802BCA60[];
 void ComputeRiderSegmentLengths(s32 playerId) {
     JetSki* jetSki;
     AnimData* anim;
-    const RiderBodyParams* params;
     AnimFrame* a;
     AnimFrame* b;
     AnimFrame* c;
@@ -40,12 +39,11 @@ void ComputeRiderSegmentLengths(s32 playerId) {
     jetSki = &JetSkis[playerId];
     skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
     anim = RiderAnimSets[skeleton][0];
-    params = &lbl_8016DE48[playerId];
     lbl_805A4640.dims[skeleton].unk0 = lbl_8016DE48[playerId].unk0;
-    lbl_805A4640.dims[skeleton].unk28 = params->unk4;
-    lbl_805A4640.dims[skeleton].unk34 = params->unk8;
-    lbl_805A4640.dims[skeleton].unk3C = params->unkC;
-    lbl_805A4640.dims[skeleton].unk40 = params->unk10;
+    lbl_805A4640.dims[skeleton].unk28 = lbl_8016DE48[playerId].unk4;
+    lbl_805A4640.dims[skeleton].unk34 = lbl_8016DE48[playerId].unk8;
+    lbl_805A4640.dims[skeleton].unk3C = lbl_8016DE48[playerId].unkC;
+    lbl_805A4640.dims[skeleton].unk40 = lbl_8016DE48[playerId].unk10;
 
     a = anim->tracks[10]->frames;
     b = anim->tracks[9]->frames;
@@ -162,24 +160,22 @@ void ComputeRiderRestOffsetsMaybe(s32 playerId) {
     AnimFrame* hips;
     AnimFrame* bone;
     Vec* offsets;
-    RiderDims* dims;
     s32 skeleton;
 
     jetSki = &JetSkis[playerId];
     skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
     tracks = RiderAnimSets[skeleton][0]->tracks;
     offsets = lbl_805A4640.restOffsets[jetSki->character];
-    dims = &lbl_805A4640.dims[skeleton];
     bone = tracks[0]->frames;
     hips = tracks[19]->frames;
     offsets[0].x = (1.0f / 16) * (bone->pos[2] - hips->pos[2]);
     offsets[0].y = (1.0f / 16) * (bone->pos[0] - hips->pos[0]);
-    offsets[0].z = (1.0f / 16) * (bone->pos[1] - hips->pos[1]) + (1.0f / 127) * dims->unk34;
+    offsets[0].z = (1.0f / 16) * (bone->pos[1] - hips->pos[1]) + (1.0f / 127) * lbl_805A4640.dims[skeleton].unk34;
     bone = tracks[3]->frames;
     hips = tracks[19]->frames;
     offsets[1].x = (1.0f / 16) * (bone->pos[2] - hips->pos[2]);
     offsets[1].y = (1.0f / 16) * (bone->pos[0] - hips->pos[0]);
-    offsets[1].z = (1.0f / 16) * (bone->pos[1] - hips->pos[1]) + (1.0f / 127) * dims->unk34;
+    offsets[1].z = (1.0f / 16) * (bone->pos[1] - hips->pos[1]) + (1.0f / 127) * lbl_805A4640.dims[skeleton].unk34;
     bone = tracks[6]->frames;
     hips = tracks[19]->frames;
     offsets[2].x = (1.0f / 16) * (bone->pos[2] - hips->pos[2]);
