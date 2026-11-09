@@ -54,3 +54,7 @@ extract:
     binary: assets/MiniMapArrowTexPalette.tpl
     header: assets/MiniMapArrowTexPalette.inc
     header_type: raw
+  - symbol: DspSlave
+    binary: assets/DspSlave.bin
+    header: assets/DspSlave.inc
+    header_type: raw

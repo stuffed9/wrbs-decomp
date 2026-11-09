@@ -54,6 +54,11 @@ void SeqVolume(u8 volume, u16 time, u32 seqId, u8 mode);
 void HwDisableIrq(void);
 void HwEnableIrq(void);
 
+// hw_dspctrl.c
+extern u16 DspCmdFirstSize;
+extern u16* DspCmdList;
+void SalBuildCommandList(u16* dest, u32 nsDelay);
+
 // synth.c
 extern SYNTH_INFO SynthInfo;
 extern u8 SynthIdleWaitActive;
