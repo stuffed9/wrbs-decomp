@@ -227,6 +227,7 @@
 - **Dolphin SDK**: every SDK object in `configure.py` matches and is linked (see SDK sources in `docs/matching/headers-and-sdk.md`).
   dvd, vi, pad and most of card come from pikmin's GPIE01_00 versions, which are the same OS build as the game.
   EXIBios.c and SIBios.c come from pikmin too, except `EXIGetID`: pikmin has no body for it at this OS build, so it is written from the asm.
+  THPDec.c comes from melee, adapted: the game has `THPDecompress512x448` and its own row decoder where melee has a generic `NxN` one, and `THPInit` keeps melee's struct overlay.
   `C_MTXLookAt` is named like in melee's and ac-decomp's maps; the 2001-05 SDK calls it `MTXLookAt`.
   Ghidra has no functions at the OSUartExi addresses (0x8010F620-0x8010F870).
 - MusyX functions are named `SndWriteFlag`, `SndFXKeyOff`... in our symbols, but the real API is

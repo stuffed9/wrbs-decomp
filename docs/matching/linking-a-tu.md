@@ -23,5 +23,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
    dtk writes the header to `build/GWRE01/include/assets/` and the file itself to `build/GWRE01/bin/assets/` (wrTransition's `WaveMaskTexPalette`, wrhudmap's `MiniMapArrowTexPalette`).
    Data with typed values (floats, structs, pointers) stays C: small tables in the .c, big ones in a typed `.h` next to it, included where the data goes (`wrBreakableFrags.h`, `wrBreakableDefinitions.h`).
    pikmin and sms have tool-generated tables as typed C in their own source files (`RumbleData.cpp`).
-9. If the DOL comes out short, the linker stripped functions nothing relocates to.
+9. If a linked TU still counts as unmatched data, the target's symbols are probably `lbl_` or `jumptable_` labels and merged string blobs, while ours have real names and per-string `@N` symbols.
+   `dtk dol apply config/GWRE01/config.yml build/GWRE01/main.elf` imports the linked ELF's symbols.
+   It rewrites all of symbols.txt, so keep only the ranges you want, drop its `...data.0` labels, and delete the old auto-named blobs that now overlap (SDK data, 51% to 100%).
+10. If the DOL comes out short, the linker stripped functions nothing relocates to.
    Compare symbol addresses with `build/binutils/powerpc-eabi-nm.exe build/GWRE01/main.elf`, and add the stripped ones to `force_active` in config.yml (wrIntroMovie: called only through `main`'s state table).

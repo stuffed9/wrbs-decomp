@@ -479,6 +479,12 @@ config.libs = [
         ],
     ),
     DolphinLib(
+        "thp",
+        [
+            Object(Matching, "dolphin/thp/THPDec.c"),
+        ],
+    ),
+    DolphinLib(
         "vi",
         [
             Object(Matching, "dolphin/vi/vi.c"),
