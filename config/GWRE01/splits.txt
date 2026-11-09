@@ -794,7 +794,7 @@ musyx/synth_adsr.c:
 	extab       start:0x80005878 end:0x800058A8
 	extabindex  start:0x800061D4 end:0x8000621C
 	.text       start:0x80138A78 end:0x8013911C
-	.data       start:0x80342038 end:0x803425BC
+	.data       start:0x80342038 end:0x803427F8
 	.sdata2     start:0x80694578 end:0x806945A0
 
 musyx/s_data.c:
@@ -815,7 +815,7 @@ musyx/hw_volconv.c:
 	extab       start:0x80005928 end:0x80005930
 	extabindex  start:0x800062DC end:0x800062E8
 	.text       start:0x8013CB88 end:0x8013D320
-	.data       start:0x803425BC end:0x80342A20
+	.data       start:0x803427F8 end:0x80342A20
 	.sdata2     start:0x806945A0 end:0x806945C8
 
 musyx/snd3d.c:

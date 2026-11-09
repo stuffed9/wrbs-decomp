@@ -35,8 +35,23 @@ typedef struct SND_FMATRIX {
     f32 t[3];
 } SND_FMATRIX;
 
+typedef struct SAL_VOLINFO {
+    f32 volL;
+    f32 volR;
+    f32 volS;
+    f32 volAuxAL;
+    f32 volAuxAR;
+    f32 volAuxAS;
+    f32 volAuxBL;
+    f32 volAuxBR;
+    f32 volAuxBS;
+} SAL_VOLINFO;
+
 // hardware.c
 extern SND_HOOKS salHooks;
+
+// hw_volconv.c
+void SalCalcVolume(u8 voltab_index, SAL_VOLINFO* vi, f32 vol, u32 pan, u32 span, f32 auxa, f32 auxb, u32 itd, u32 dpl2);
 
 // seq.c
 extern u8 SndActive;
