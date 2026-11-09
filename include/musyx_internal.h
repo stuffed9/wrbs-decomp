@@ -74,8 +74,114 @@ extern u16 DspCmdFirstSize;
 extern u16* DspCmdList;
 void SalBuildCommandList(u16* dest, u32 nsDelay);
 
+typedef struct CTRL_SOURCE {
+    u8 midiCtrl;
+    u8 combine;
+    u16 pad;
+    s32 scale;
+} CTRL_SOURCE;
+
+typedef struct CTRL_DEST {
+    CTRL_SOURCE source[4];
+    u16 oldValue;
+    u8 numSource;
+    u8 pad;
+} CTRL_DEST; // 0x24
+
+typedef struct SYNTH_LFO {
+    u32 time;
+    u32 period;
+    s16 value;
+    s16 lastValue;
+} SYNTH_LFO; // 0xC
+
+// Partial: the fields that the MIDI controller code uses, at the offsets of this MusyX version.
+// It is 4 bytes bigger than the 2.0 layout from 0x12? on (in the 2.0 layout midiDirtyFlags is at 0x214).
+// TODO: fill the rest in when the synth TUs are decompiled.
+typedef struct SYNTH_VOICE {
+    u8 pad_0[0x90];
+    u64 macStartTime; // 0x90
+    u8 pad_98[0xA8 - 0x98];
+    u8 timeUsedByInput; // 0xA8
+    u8 pad_A9[0xF4 - 0xA9];
+    u32 id; // 0xF4
+    u8 pad_F8[0x121 - 0xF8];
+    u8 midi; // 0x121
+    u8 midiSet; // 0x122
+    u8 pad_123[0x133 - 0x123];
+    u8 orgNote; // 0x133
+    u8 pad_134[0x15C - 0x134];
+    u32 orgVolume; // 0x15C
+    u8 pad_160[0x1C0 - 0x160];
+    SYNTH_LFO lfo[2]; // 0x1C0
+    u8 lfoUsedByInput[2]; // 0x1D8
+    u8 pbLowerKeyRange; // 0x1DA
+    u8 pbUpperKeyRange; // 0x1DB
+    u8 pad_1DC[0x218 - 0x1DC];
+    u32 midiDirtyFlags; // 0x218
+    CTRL_DEST inpVolume; // 0x21C
+    CTRL_DEST inpPanning; // 0x240
+    CTRL_DEST inpSurroundPanning; // 0x264
+    CTRL_DEST inpPitchBend; // 0x288
+    CTRL_DEST inpDoppler; // 0x2AC
+    CTRL_DEST inpModulation; // 0x2D0
+    CTRL_DEST inpPedal; // 0x2F4
+    CTRL_DEST inpPortamento; // 0x318
+    CTRL_DEST inpPreAuxA; // 0x33C
+    CTRL_DEST inpReverb; // 0x360
+    CTRL_DEST inpPreAuxB; // 0x384
+    CTRL_DEST inpPostAuxB; // 0x3A8
+    CTRL_DEST inpTremolo; // 0x3CC
+    u8 pad_3F0[0x408 - 0x3F0];
+} SYNTH_VOICE; // 0x408
+
 // synth.c
 extern SYNTH_INFO SynthInfo;
+extern SYNTH_VOICE* SynthVoice;
+extern u64 SynthRealTime;
+void SynthKeyStateUpdate(SYNTH_VOICE* svoice);
+s16 VarGet(SYNTH_VOICE* svoice, u32 ctrl, u8 index);
+
+// Defined in the .bss of another TU.
+extern CTRL_DEST InpAuxA[4][4];
+extern CTRL_DEST InpAuxB[4][4];
+
+// snd_midictrl.c
+typedef struct CHANNEL_DEFAULTS {
+    u8 pbRange;
+} CHANNEL_DEFAULTS;
+void InpSetGlobalMIDIDirtyFlag(u8 chan, u8 midiSet, s32 flag);
+void InpSetMidiCtrl(u8 ctrl, u8 channel, u8 set, u8 value);
+void InpSetMidiCtrl14(u8 ctrl, u8 channel, u8 set, u16 value);
+void InpResetMidiCtrl(u8 ch, u8 set, u32 coldReset);
+u16 InpGetMidiCtrl(u8 ctrl, u8 channel, u8 set);
+CHANNEL_DEFAULTS* InpGetChannelDefaults(u8 midi, u8 midiSet);
+void InpResetChannelDefaults(u8 midi, u8 midiSet);
+void InpAddCtrl(CTRL_DEST* dest, u8 ctrl, s32 scale, u8 comb, u32 isVar);
+void InpFXCopyCtrl(u8 ctrl, SYNTH_VOICE* dvoice, SYNTH_VOICE* svoice);
+void InpSetMidiLastNote(u8 midi, u8 midiSet, u8 key);
+u8 InpGetMidiLastNote(u8 midi, u8 midiSet);
+void InpSetMidiPortState(u8 midi, u8 midiSet, u8 state);
+u8 InpGetMidiPortState(u8 midi, u8 midiSet);
+u16 InpGetVolume(SYNTH_VOICE* svoice);
+u16 InpGetPanning(SYNTH_VOICE* svoice);
+u16 InpGetSurPanning(SYNTH_VOICE* svoice);
+u16 InpGetPitchBend(SYNTH_VOICE* svoice);
+u16 InpGetDoppler(SYNTH_VOICE* svoice);
+u16 InpGetModulation(SYNTH_VOICE* svoice);
+u16 InpGetPedal(SYNTH_VOICE* svoice);
+u16 InpGetPortamento(SYNTH_VOICE* svoice);
+u16 InpGetPreAuxA(SYNTH_VOICE* svoice);
+u16 InpGetReverb(SYNTH_VOICE* svoice);
+u16 InpGetPreAuxB(SYNTH_VOICE* svoice);
+u16 InpGetPostAuxB(SYNTH_VOICE* svoice);
+u16 InpGetTremolo(SYNTH_VOICE* svoice);
+u16 InpGetAuxA(u8 studio, u8 index, u8 midi, u8 midiSet);
+u16 InpGetAuxB(u8 studio, u8 index, u8 midi, u8 midiSet);
+void InpInit(SYNTH_VOICE* svoice);
+u8 InpTranslateExCtrl(u8 ctrl);
+u16 InpGetExCtrl(SYNTH_VOICE* svoice, u8 ctrl);
+void InpSetExCtrl(SYNTH_VOICE* svoice, u8 ctrl, s16 v);
 extern u8 SynthIdleWaitActive;
 
 s32 HwInit(u32* frq, u8 numVoices, u32 flags);

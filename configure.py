@@ -450,7 +450,7 @@ config.libs = [
             Object(NonMatching, "musyx/snd3d.c"),
             Object(Matching, "musyx/snd_init.c"),
             Object(NonMatching, "musyx/snd_math.c"),
-            Object(NonMatching, "musyx/snd_midictrl.c"),
+            Object(Matching, "musyx/snd_midictrl.c"),
             Object(NonMatching, "musyx/snd_service.c"),
             Object(NonMatching, "musyx/hardware.c"),
             Object(NonMatching, "musyx/hw_aramdma.c"),
