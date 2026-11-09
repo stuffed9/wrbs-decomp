@@ -41,6 +41,19 @@ extern SND_HOOKS salHooks;
 // seq.c
 extern u8 SndActive;
 
+// seq.c
+extern u16 SeqMIDIPriority[8][16];
+u32 SeqGetPrivateId(u32 seqId);
+void SeqStop(u32 seqId);
+void SeqSpeed(u32 seqId, u16 speed);
+void SeqContinue(u32 seqId);
+void SeqMute(u32 seqId, u32 mask1, u32 mask2);
+void SeqVolume(u8 volume, u16 time, u32 seqId, u8 mode);
+
+// hardware.c
+void HwDisableIrq(void);
+void HwEnableIrq(void);
+
 // synth.c
 extern SYNTH_INFO SynthInfo;
 extern u8 SynthIdleWaitActive;
@@ -56,6 +69,8 @@ void SynthExit(void);
 void StreamInit(void);
 void S3dInit(void);
 void S3dExit(void);
+
+u32 SynthGetTicksPerSecond(u32 voice);
 
 // creverb.c
 void ReverbSTDCallback(s32* left, s32* right, s32* surround, SND_AUX_REVERBSTD* rv);
