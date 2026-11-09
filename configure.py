@@ -458,7 +458,7 @@ config.libs = [
             Object(Matching, "musyx/hw_memory.c"),
             Object(Matching, "musyx/creverb_fx.c"),
             Object(Matching, "musyx/creverb.c"),
-            Object(NonMatching, "musyx/chorus_fx.c"),
+            Object(Matching, "musyx/chorus_fx.c"),
         ],
     ),
     GameLib(

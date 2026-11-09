@@ -63,3 +63,6 @@ The DSP library says `May 22 2001`, the dolsdk2001 date.
   Merge them into one symbol in symbols.txt.
 - `nofralloc` asm functions with `entry` labels (`__OSDBJump`, `SystemCallVector`) are named after their first label by dtk; give them the function's name with `scope:local`.
 - Several of our SDK symbol names were guesses that the sources corrected (`OSSetAbsAlarm`, `OSGetResetSwitchState`, `MTXRotRad`...): check our name against the source order and sizes before trusting it.
+- **MusyX's hand-written asm functions** (`HandleReverb` in creverb, `do_src1` and `do_src2` in chorus_fx) are `asm static` functions with `nofralloc`, generated from the dtk `.s` of the unit (strip the address comments, `.L_xxx` becomes `L_xxx`).
+  They match as they are, and the Dolphin SDK's `axfx/reverb_std.c` and `chorus.c` have the same asm with other register numbers, so the rest of the unit can be taken from there with `salMalloc` for `OSAllocFromHeap`.
+  Seen here: creverb and chorus_fx, 0 wrong lines on the first build.
