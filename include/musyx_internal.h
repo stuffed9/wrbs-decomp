@@ -72,9 +72,12 @@ void S3dExit(void);
 
 u32 SynthGetTicksPerSecond(u32 voice);
 
+void* salMalloc(u32 size);
+void salFree(void* addr);
+
 // creverb.c
-void ReverbSTDCallback(s32* left, s32* right, s32* surround, SND_AUX_REVERBSTD* rv);
-void ReverbSTDCreate(f32 coloration, f32 time, f32 mix, f32 damping, f32 preDelay);
-void ReverbSTDModify(f32 coloration, f32 time, f32 mix, f32 damping, f32 preDelay);
+void ReverbSTDCallback(s32* left, s32* right, s32* surround, _SND_REVSTD_WORK* rv);
+s32 ReverbSTDCreate(_SND_REVSTD_WORK* rv, f32 coloration, f32 time, f32 mix, f32 damping, f32 preDelay);
+s32 ReverbSTDModify(_SND_REVSTD_WORK* rv, f32 coloration, f32 time, f32 mix, f32 damping, f32 preDelay);
 
 #endif
