@@ -187,6 +187,74 @@ extern u8 SynthIdleWaitActive;
 s32 HwInit(u32* frq, u8 numVoices, u32 flags);
 void HwExit(void);
 void DataInitStack(void);
+
+// Pool data of a sound group (macros, curves, keymaps, layers), found by s_data.c and consumed by synthdata.c.
+typedef struct MusyxLayer {
+    u16 id;
+    u8 keyLow;
+    u8 keyHigh;
+    s8 transpose;
+    u8 volume;
+    s16 priorityOffset;
+    u8 panning;
+    u8 reserved[3];
+} MusyxLayer;
+
+typedef struct MusyxKeymap {
+    u16 id;
+    s8 transpose;
+    u8 panning;
+    s16 priorityOffset;
+    u8 reserved[2];
+} MusyxKeymap;
+
+typedef struct MusyxPoolEntry {
+    u32 nextOffset;
+    u16 id;
+    u16 reserved;
+    union {
+        struct {
+            u32 count;
+            MusyxLayer entries[1];
+        } layer;
+        MusyxKeymap keymaps[128];
+        u8 curve[1];
+        u32 macros[1][2];
+    } data;
+} MusyxPoolEntry;
+
+typedef struct MusyxPoolData {
+    u32 macroOffset;
+    u32 curveOffset;
+    u32 keymapOffset;
+    u32 layerOffset;
+} MusyxPoolData;
+
+// synthdata.c
+s32 DataInsertMacro(u16 id, void* data);
+s32 DataRemoveMacro(u16 id);
+s32 DataInsertKeymap(u16 id, void* data);
+s32 DataRemoveKeymap(u16 id);
+s32 DataInsertLayer(u16 id, void* data, u16 count);
+s32 DataRemoveLayer(u16 id);
+s32 DataInsertCurve(u16 id, void* data);
+s32 DataRemoveCurve(u16 id);
+s32 DataAddSampleReference(u16 id);
+s32 DataRemoveSampleReference(u16 id);
+u32 DataInsertSDir(void* sdir, void* samples);
+void DataInsertFX(u16 gid, void* fx, u16 num);
+void DataRemoveFX(u16 gid);
+
+// seq.c, synth.c, snd3d.c, hardware.c
+u32 SeqStartPlay(void* norm, void* drum, void* midiSetup, void* arrfile, void* para, u8 studio, u16 sgid);
+void SeqKillInstancesByGroupID(u16 gid);
+void SynthKillVoicesByMacroReferences(void* macros);
+void S3dKillEmitterByFXID(void* fx, u16 num);
+void* HwTransAddr(void* samples);
+void HwSyncSampleMem(void);
+
+// s_data.c
+u32 SeqPlaySong(u16 sgid, u16 sid, void* arrfile, void* para, u8 irq_call, u8 studio);
 void DataInit(u32 smpBase, u32 smpLength);
 void DataExit(void);
 void SeqInit(void);

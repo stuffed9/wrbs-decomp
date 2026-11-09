@@ -51,3 +51,11 @@ The original authors also copied code by hand, so don't assume every repeated bl
 - **A `static` helper with a loop and a switch is inlined only with the `inline` keyword.**
   `-inline auto` expands the small ones on its own and leaves a `bl` for the others, so a call that the original expands but ours doesn't can be fixed by `static inline`, with no other change.
   Seen here: `InpSetMidiCtrl`'s four RPN handlers (`inpSetRPNHi`, `Lo`, `Dec`, `Inc`): without the keyword `Hi` expanded and `Dec` and `Inc` stayed `bl`, with it all four expand and the function goes from 566 wrong lines to 0.
+- **A static helper with a loop that is `bl`'d in the original is still expanded at 16 statements.**
+  Seen here: `ScanIDList` (while, if/else, inner while, 4 calls) is expanded by `-inline auto` into `SndPushGroup` and `SndPopGroup`, and adding `(void)0;` or moving the `id` declaration did not stop it (s_data.c).
+  `#pragma auto_inline off` at the top of the file gave the `bl`s (`SndPushGroup` 152 wrong lines to 0), but then the pool lookups that the original expands in `InsertData` needed `static inline` (119 to 0), `GetPoolAddr` included.
+  This is a deduction like the `FreeJumps` case above, not proof.
+- **Not solved: `lis`/`addi`/`slwi` order of an array element address.**
+  Seen here: in `SndPushGroup` the original emits `addi r0, base@l` before `slwi r4, r6, 3`, ours the reverse.
+  Tried: a pointer local, `gs + sp`, a local `sp`, a nested `if`, every declaration order, storing `prjAddr` first (all 2 wrong lines or worse).
+  `score_unit.py` reported 0 for this function while `func_diff.py` and the DOL hash showed the swap: trust `func_diff.py` before linking.
