@@ -6,8 +6,16 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **tools/tu_brief.py** (ours): precomputes the context for a whole unit.
   Writes `build/brief/<unit>.md` (functions smallest first, with address, size, match status from `score_unit.py`, callees, data symbols, `todo.md` mentions) and `build/brief/<unit>.m2c.c` (m2c drafts of the functions that don't match yet).
   `../venv/Scripts/python.exe tools/tu_brief.py <unit> [--all]`, where `--all` drafts every function.
-- **tools/func_diff.py** (ours): per-function diff of our .o against the original asm, ignoring addresses and label names.
-  `../venv/Scripts/python.exe tools/func_diff.py <unit> <function>`.
+- **tools/func_diff.py** (ours): rebuilds the unit, then diffs one function of our .o against the original asm, ignoring addresses and label names.
+  `../venv/Scripts/python.exe tools/func_diff.py <unit> <function> [context lines] [--mask] [--no-build]`.
+  A compiler error is printed and the exit code is 1.
+  The last line, on stderr, counts the wrong lines: `NameEntryInit: 4 wrong lines (0 with symbol names masked)`.
+  When the two counts differ, only symbol names are left: pooled `...bss.0` or `...data.0` against the original's names, or `"@92"` strings.
+  That is the normal state of a unit whose `.data`/`.bss` isn't split yet.
+  `--mask` also hides those lines in the diff.
+  It doesn't mask offsets, so a wrong field or a wrong string offset still shows, but it does hide a wrong global of the same kind: read the unmasked diff before calling a function done.
+  `--no-build` skips ninja (`score_unit.py` builds once for all functions).
+  A new `src/<unit>.c` needs `../venv/Scripts/python.exe configure.py` once, so that ninja knows the target; the tool says so.
 - **tools/try_variants.py** (ours): tries source variants of one function and prints how many asm lines each gets wrong, ignoring symbol names (pooled `...bss.0`, `"@92"`).
   Variants are text replacements in a Python file, or `--decl-orders` for every order of the function's declarations.
   The source is restored unless `--keep` (keeps the best).

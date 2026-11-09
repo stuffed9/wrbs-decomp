@@ -11,8 +11,9 @@ Target: $ARGUMENTS
 
 ## Before you start
 
-1. Read `docs/matching-notes.md` (the core, about 4 KB).
-   Don't open the topic files in `docs/matching/` yet: open one when your diff shows its symptom.
+1. Read `docs/matching-notes.md` (the core, about 4 KB) and `docs/matching/tools.md` (about 2k tokens).
+   Always read `tools.md`: it lists the tools that already exist (`func_diff.py`, `try_variants.py`, `score_unit.py`, `dump_data.py`...), and without it you rebuild them by hand.
+   Don't open the other topic files in `docs/matching/` yet: open one when your diff shows its symptom.
 2. Find the TU in `configure.py` and `config/GWRE01/splits.txt`, and check `todo.md` for notes on it.
 3. For structs, look in `include/wr/` first, then in `../headers/types/<Name>.h` (Ghidra's layout with exact offsets; `INDEX.md` there to find a type by description or size), before writing a new one.
    For a type that's missing there or changed since the last export, ask Ghidra through the MCP.
@@ -39,8 +40,9 @@ Don't call `decompile_function*` to compare against m2c or to read a function th
 1. Take the draft from `build/brief/<unit>.m2c.c`.
    For one function again after the source changed, use `tools/m2c.py <unit> <function>`.
    Read the asm, not just the draft.
-2. Build with `../venv/Scripts/ninja.exe`.
-3. Diff with `tools/func_diff.py`; when only registers differ, use `tools/func_shape.py`.
+2. Build and diff with `tools/func_diff.py <unit> <function>`: it runs ninja itself and prints the compiler error if the build fails.
+   Its last line counts the wrong lines, and the count in parentheses ignores symbol names, which is what is left in a unit whose data isn't split yet.
+3. When only registers differ, use `tools/func_shape.py`.
    `tools/score_unit.py <unit>` scores the whole TU.
 4. Fix in the order of "Where to start" in the core, one change per rebuild.
    Open the topic file that the core's table names for the symptom.

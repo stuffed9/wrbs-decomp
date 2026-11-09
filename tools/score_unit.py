@@ -26,7 +26,7 @@ def functions(unit):
 
 def wrong_lines(unit, fn):
     """How many asm lines of fn differ from the original, with symbol names masked. None if fn isn't in our .o."""
-    r = subprocess.run([PY, "tools/func_diff.py", unit, fn], capture_output=True, text=True)
+    r = subprocess.run([PY, "tools/func_diff.py", unit, fn, "--no-build"], capture_output=True, text=True)
     if r.returncode:
         return None
     out = re.sub(r'("[^"]*"|[\w.$]+)(@ha|@l|@sda21)', r"SYM\2", r.stdout)
