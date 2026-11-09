@@ -137,7 +137,7 @@ void SndSetAuxProcessingCallbacks(u8 studio, void (*auxA)(u8 reason, SND_AUX_INF
                                   u8 midiA, SND_SEQID seqIDA, void (*auxB)(u8 reason, SND_AUX_INFO* info, void* user),
                                   void* userB, u8 midiB, SND_SEQID seqIDB);
 void SndAuxCallbackReverbSTD(u8 reason, SND_AUX_INFO* info, void* user);
-u32 SndAuxCallbackPrepareReverbSTD(SND_AUX_REVERBSTD* rev);
+void SndAuxCallbackPrepareReverbSTD(SND_AUX_REVERBSTD* rev);
 u32 SndAuxCallbackUpdateSettingsReverbSTD(SND_AUX_REVERBSTD* rev);
 void SndAuxCallbackChorus(u8 reason, SND_AUX_INFO* info, void* user);
 u32 SndAuxCallbackPrepareChorus(SND_AUX_CHORUS* ch);

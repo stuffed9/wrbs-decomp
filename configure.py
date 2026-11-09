@@ -335,13 +335,19 @@ def MusyXLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     return {
         "lib": lib_name,
         "mw_version": "GC/1.2.5",
-        "cflags": [*cflags_base, "-fp_contract off", "-inline auto"],
+        # The original splits have extab/extabindex, so MusyX was built with exceptions on.
+        "cflags": [
+            *[f for f in cflags_base if f != "-Cpp_exceptions off"],
+            "-Cpp_exceptions on",
+            "-fp_contract off",
+            "-inline auto",
+        ],
         "progress_category": "sdk",
         "objects": objects,
     }
 
 
-Matching = True                   # Object matches and should be linked
+Matching = True                  # Object matches and should be linked
 NonMatching = False               # Object does not match and should not be linked
 Equivalent = config.non_matching  # Object should be linked when configured with --non-matching
 
@@ -442,14 +448,14 @@ config.libs = [
             Object(NonMatching, "musyx/hw_dspctrl.c"),
             Object(NonMatching, "musyx/hw_volconv.c"),
             Object(NonMatching, "musyx/snd3d.c"),
-            Object(NonMatching, "musyx/snd_init.c"),
+            Object(Matching, "musyx/snd_init.c"),
             Object(NonMatching, "musyx/snd_math.c"),
             Object(NonMatching, "musyx/snd_midictrl.c"),
             Object(NonMatching, "musyx/snd_service.c"),
             Object(NonMatching, "musyx/hardware.c"),
             Object(NonMatching, "musyx/hw_aramdma.c"),
             Object(NonMatching, "musyx/hw_dolphin.c"),
-            Object(NonMatching, "musyx/hw_memory.c"),
+            Object(Matching, "musyx/hw_memory.c"),
             Object(NonMatching, "musyx/creverb_fx.c"),
             Object(NonMatching, "musyx/creverb.c"),
             Object(NonMatching, "musyx/chorus_fx.c"),

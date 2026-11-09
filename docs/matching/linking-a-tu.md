@@ -28,3 +28,6 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
    It rewrites all of symbols.txt, so keep only the ranges you want, drop its `...data.0` labels, and delete the old auto-named blobs that now overlap (SDK data, 51% to 100%).
 10. If the DOL comes out short, the linker stripped functions nothing relocates to.
    Compare symbol addresses with `build/binutils/powerpc-eabi-nm.exe build/GWRE01/main.elf`, and add the stripped ones to `force_active` in config.yml (wrIntroMovie: called only through `main`'s state table).
+11. If every function is at 100% and the DOL hash still fails, check whether the TU's split has `extab`/`extabindex`.
+   Our default flags have `-Cpp_exceptions off`, which emits none.
+   Seen here: all MusyX TUs have them, so `MusyXLib` in configure.py uses `-Cpp_exceptions on` (hw_memory.c: hash failed with it off, passes with it on).
