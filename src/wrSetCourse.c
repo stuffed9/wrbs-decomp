@@ -9,6 +9,10 @@
 #include <placeholder.h>
 #include <wr/quickview.h>
 #include <wr/scene.h>
+#include <wr/mathUnk_80099F88.h>
+#include <wr/wrBuoy.h>
+#include <wr/wrMain.h>
+#include <wr/wrSetCourse.h>
 
 // Builds the course layout from the .env file: buoys, jumps, stunt rings, objects and the buoys that
 // delimit the course. Also holds the per-course tables of areas that the race logic checks.
@@ -103,13 +107,6 @@ typedef struct JumpsObjectsBlockHeader {
     LayoutArrayDesc jumps;
     LayoutArrayDesc objects;
 } JumpsObjectsBlockHeader;
-
-void LoadFileAsync(char* filename, FileContents* dest, DVDFileInfo* fileInfo, DVDCallback callback);
-void LoadFileCallback(s32 result, DVDFileInfo* fileInfo);
-void LoadRaceBuoysFromBuiltinTables(void);
-void MakeTRMtx(Mtx m, f32 rotX, f32 rotY, f32 rotZ, f32 tx, f32 ty, f32 tz);
-void MTXLookAt2(Mtx m, f32 fwdX, f32 fwdY, f32 fwdZ, f32 upX, f32 upY, f32 upZ, f32 tx, f32 ty, f32 tz);
-f32 acos(f32 x);
 
 extern s16 CourseId;
 extern s16 WeatherIndex;
@@ -245,22 +242,6 @@ s16 GetBuoyChainGroupFromSubtype(s16 subtype) {
         return 0;
     }
 }
-
-void LoadRaceBuoysFromBlock(s16* block);
-void LoadRaceBreakablesFromBlock(JumpsObjectsBlockHeader* block);
-void LoadStuntLayoutFromBlock(StuntLayoutBlockHeader* block);
-JumpRecord* LoadJumpsFromBlock(s16 count, JumpRecord* rec);
-StuntRingRecord* LoadStuntRingsFromBlock(s16 count, StuntRingRecord* rec);
-LayoutObjectRecord* LoadObjectsFromBlock(s16 count, LayoutObjectRecord* rec);
-void InitCourseOutBuoyArray(void);
-void AddCourseOutBuoys_ByDifficulty(void);
-void AddCourseOutBuoys_ByType5(void);
-void AddCourseOutBuoys_OuterRed(void);
-void InitBuoys_800c0688(Buoy* buoys, s16 numBuoys);
-void AssignBuoyTypesAndChainGroups(Buoy* buoys, s16 numBuoys);
-void InitBreakables(void);
-void DecodeObjectCode(Breakable* b);
-void BuildCourseOutBuoyGrid(void);
 
 void InitRaceLayoutFromEnvFile(void) {
     s32 slot = WeatherIndex * 2 + 13;

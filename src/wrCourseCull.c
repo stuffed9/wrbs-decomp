@@ -1,6 +1,8 @@
 #include <dolphin.h>
 #include <placeholder.h>
 #include <wr/course.h>
+#include <wr/binView.h>
+#include <wr/wrCourseCull.h>
 
 // The course is a 32x32 grid of 2048-unit cells, with a scene object per cell. Each frame, this decides per
 // player which cells are visible, from a list of cells around the camera, the course's level per cell, the
@@ -14,12 +16,6 @@ extern s16 IsDrawingReflection;
 extern s32 NextGameState;
 extern Camera Cameras[];
 extern f32 SinTable[4096];
-
-void GetFrustumPlanes(f32 fov, f32 aspect, f32 nearZ, f32 farZ, FrustumPlanes* out, Vec* camPos, Vec* camForward, Vec* camUp);
-// TODO: float registers, and an extra `fmr` for minX in ours. The 0x30 bytes of frame are unexplained, and they may
-// be what explains the rest: a struct local or an inline for the bounds.
-s32 IsCullCellInFrustum(s32 player, s32 x, s32 z, s32 useObjectBounds);
-s16 CheckCullGridCellMaybe(s32 x, s32 z, u8 level);
 
 // Declared without a size first, so that they stay in .data even when they are 8 bytes or less.
 #define CULL_CELLS(name) extern u8 name[][2]; u8 name[][2] ATTRIBUTE_ALIGN(4)
@@ -201,6 +197,8 @@ s16 CheckCullGridCellMaybe(s32 x, s32 z, u8 level) {
     return 0;
 }
 
+// TODO: float registers, and an extra `fmr` for minX in ours. The 0x30 bytes of frame are unexplained, and they may
+// be what explains the rest: a struct local or an inline for the bounds.
 s32 IsCullCellInFrustum(s32 player, s32 x, s32 z, s32 useObjectBounds) {
     f32 maxX;
     f32 maxZ;

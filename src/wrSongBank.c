@@ -2,6 +2,8 @@
 #include <musyx.h>
 #include <string.h>
 #include "placeholder.h"
+#include <wr/wrSndArchive.h>
+#include <wr/wrSongBank.h>
 
 // The song bank: MusyX songs whose sample banks are copied to ARAM.
 // No state stack in this build has a song bank, so LoadSongBank is never called.
@@ -78,9 +80,6 @@ typedef struct SongBankState {
 extern OSHeapHandle SoundHeap;
 extern s32 MusicVolSetting;
 extern u32* GroupOffsets;
-
-void* LoadSndFile(char* name, u32* outSize, s32 useCurrHeap);
-void FreeSongBank(void);
 
 static SongBankState SongBank;
 
@@ -194,4 +193,3 @@ void FreeSongBank(void) {
         SongBank.tracks = NULL;
     }
 }
-

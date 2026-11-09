@@ -6,6 +6,8 @@
 #include <wr/jetski.h>
 #include <wr/particle.h>
 #include <wr/scene.h>
+#include <math.h>
+#include <wr/wrParticleTypes.h>
 
 // The particle types: the weather (rain, snow, tumbling particles), the sparkles on a jetski, the fireworks
 // and the splashes. Each one is a PSDescriptor, see lbl_802DFD38.
@@ -28,29 +30,6 @@ extern QvStruct JetSkiSparkleQvPerWindow[];
 extern Mtx sJetSkiViewPosMtx[][20];
 extern u32 GXPosMtxIds[];
 extern u8 lbl_80691BC0[]; // set by wrWeather
-
-f32 cosf(f32 x);
-
-void UnknownEmptyParticleFunction(ParticleSystem* ps);
-void RespawnRainParticles(ParticleSystem* ps);
-void MoveRainParticles(ParticleSystem* ps);
-void DrawRainParticles(ParticleSystem* ps);
-void RespawnSnowParticles(ParticleSystem* ps);
-void MoveSnowParticles(ParticleSystem* ps);
-void DrawSnowParticles(ParticleSystem* ps);
-void RespawnTumblingParticles(ParticleSystem* ps);
-void MoveTumblingParticles(ParticleSystem* ps);
-void DrawTumblingParticles(ParticleSystem* ps);
-void SpawnJetSkiSparkleParticles(ParticleSystem* ps);
-void AgeJetSkiSparkleParticles(ParticleSystem* ps);
-void DrawJetSkiSparkleParticles(ParticleSystem* ps);
-void LaunchPSFireworkShells(ParticleSystem* ps);
-void UpdatePSFireworks(ParticleSystem* ps);
-void DrawPSFireworks(ParticleSystem* ps);
-void InitSplashParticles(ParticleSystem* ps);
-void CopyPrevSplashParticleBufs(ParticleSystem* ps);
-void UpdateSplashParticles(ParticleSystem* ps);
-void DrawSplashParticles(ParticleSystem* ps);
 
 // All 0: DrawTumblingParticles divides by the entry of the course, and doesn't use the result
 static u32 lbl_802DFB80[20] = { 0 };

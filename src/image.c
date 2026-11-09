@@ -2,6 +2,13 @@
 #include <charPipeline/texPalette.h>
 #include <string.h>
 #include <wr/sprite.h>
+#include <wr/image.h>
+#include <wr/waveBG.h>
+#include <wr/wrMain.h>
+#include <wr/wrMainMenu.h>
+#include <wr/wrMusic.h>
+#include <wr/wrReset.h>
+#include <wr/wrStatus.h>
 
 // 2D sprites: loading TPLs (from the disc, or from the HudData file) and drawing their textures as screen quads.
 
@@ -15,27 +22,6 @@ typedef struct LoadedSprite {
 extern GXRenderModeObj* pRenderMode;
 extern Mtx44 lbl_803462F4; // orthographic projection for the HUD
 extern Mtx lbl_802500D0;
-
-void MenuDraw(void);
-void MenuUpdate(void);
-void EndFrameAndPresent(void);
-void CheckResetRequest(s32);
-void HandleDiscError(void);
-void UpdateMusicStream(void);
-void BeginFrameGX(void);
-void LoadHudSprites(void);
-void SetupWaveBGPerspective(void);
-void DrawTexQuadOnWater(GXTexObj* texObj, s32 alpha, GXColor color, f32 x, f32 y, f32 width, f32 height, f32 strength);
-void DrawTintedWaterEffectPanel_80016de8(GXTexObj* texObj, s32 x, s32 y, s32 width, s32 height, s32 alpha, GXColor color1,
-                                         GXColor color2, f32 strength);
-
-void UnpackTexPalette_image(TEXPalettePtr pal);
-void MenuTexLoadCallback(s32 result, DVDFileInfo* fileInfo);
-LoadedSprite* FindSprite(DVDFileInfo* fileInfo);
-void LoadTPLWhileDrawingMenu(Sprite* sprite, char* path);
-void LoadTPLWhileUpdatingMenu(Sprite* sprite, char* path);
-void FreeSprite(Sprite** sprite, s32 hudIndex);
-void Setup2DRenderState(void);
 
 s32 MenuFadeAlpha = 255;
 f32 SpriteScale = 1.0f;

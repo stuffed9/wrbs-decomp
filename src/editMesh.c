@@ -2,6 +2,7 @@
 #include "placeholder.h"
 #include <wr/scene.h>
 #include <wr/quickview.h>
+#include <wr/editMesh.h>
 
 // EditMesh: the mesh objects of a scene. Relocates them, sets up their vertex formats and arrays, bakes their setup
 // display lists and draws their sub-meshes. The file name is a guess, from the function names and from the alignment
@@ -9,8 +10,6 @@
 
 extern s16 lbl_80691334; // set by wrCourse
 extern s32 lbl_80691338; // only written
-
-void SetupSubMeshVtxDesc(GeomStruct* obj, s32 idx);
 
 // Turns the offsets in the object into pointers
 s32 EditMeshInit(GeomStruct* obj, void* base) {

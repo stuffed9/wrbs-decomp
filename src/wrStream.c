@@ -1,5 +1,8 @@
 #include <dolphin.h>
 #include <string.h>
+#include <musyx.h>
+#include <wr/wrSound.h>
+#include <wr/wrStream.h>
 
 // Music/voice streaming from disc through a MusyX stereo stream.
 // The file is either 4-bit ADPCM (decoded here) or raw 16-bit PCM, and is read in blocks
@@ -49,21 +52,9 @@ u32 SndStreamAllocStereo(u8 prio, void* lBuffer, void* rBuffer, u32 samples, u32
                          u8 auxa, u8 auxb, u8 studio, u32 flags,
                          u32 (*updateFunction)(void* buffer1, u32 len1, void* buffer2, u32 len2, u32 user),
                          u32 lUser, u32 rUser, void* adpcmInfoL, void* adpcmInfoR);
-void SndStreamMixParameter(u32 stid, u8 vol, u8 pan, u8 span, u8 fxvol);
-void SndStreamFrq(u32 stid, u32 frq);
-BOOL SndStreamActivate(u32 stid);
-void SndStreamDeactivate(u32 stid);
-void SndStreamFree(u32 stid);
-
-void SetSoundOutputMode(u8 mode);
 
 extern AudioStream* StreamState; // .sbss is not split yet
 extern u32 SoundMode;
-
-void StreamRequestNextBlock(void);
-void StreamAdpReadCallback(s32 result, DVDFileInfo* fileInfo);
-void AdpResetHistory(AdpHistory* hist);
-int AdpDecodeStereo(AdpHistory* hist, u8* src, int size, s16* outL, s16* outR, u8 volume);
 
 void StreamCopyChannelSamples(AudioStream* s, void* dest, u32 samples, u32 channel) {
     u32 pos;

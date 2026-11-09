@@ -1,8 +1,13 @@
 #include <dolphin.h>
 #include <math.h>
+#include <stdlib.h>
 #include <wr/camera.h>
 #include <wr/racecontext.h>
 #include "placeholder.h"
+#include <musyx.h>
+#include <wr/wrSndArchive.h>
+#include <wr/wrSound.h>
+#include <wr/wrSpatialSound.h>
 
 // Positional (3D) sounds: emitters placed in the course by the per-course .ssl files,
 // plus the volume/pan/pitch maths that places them around the player(s).
@@ -154,18 +159,12 @@ extern RacerSfxState RacerSfxStates[];
 
 extern f32 log10f(f32 x);
 extern f64 pow(f64 x, f64 y);
-extern s32* LoadSndFile(char* name, void* buf, s32 flags);
-extern s32 StartSfxWithVolume(u16 sfxId, u8 volume, s32 a, s32 b);
-extern void SndFXCtrl(u32 voice, u32 ctrl, u8 value);
-extern void SndFXCtrl14(u32 voice, u32 ctrl, s32 value);
-extern void SndFXKeyOff(u32 voice);
-extern u32 SndFXCheck(u32 voice);
 
 void InitSpatialSoundData(void) {
     CourseSslEntry* entry;
     s32 i;
     s32 j;
-    s32 buf[3];
+    u32 buf[3];
     PAD_STACK(0x1C);
 
     SoundVolumeCurve[0] = 0;
@@ -191,8 +190,6 @@ void InitSpatialSoundData(void) {
         }
     }
 }
-
-void SoundStackPushAtPosition(f32 maxDist, f32 minDist, f32* emitterX, f32* emitterZ, f32* offsetX, f32* offsetZ, u16 sfxId, u32 flags);
 
 void InitCourseSoundInstances(s32 courseId) {
     s32 i;
@@ -327,7 +324,7 @@ void UpdateSoundSpatialization(SoundInstance* inst, Camera* listener, f32* delta
         SndFXCtrl(inst->voice, 7, 0x7F);
     }
     if (!(inst->flags & SOUND_NO_PITCH)) {
-        SndFXCtrl14(inst->voice, 0x84, (s32)(pitchScale * (f32)inst->pitch));
+        SndFXCtrl14(inst->voice, 0x84, pitchScale * (f32)inst->pitch);
     }
     if (!(inst->flags & SOUND_NO_PAN)) {
         SndFXCtrl(inst->voice, 10, pan);

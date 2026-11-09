@@ -1,4 +1,5 @@
 #include <dolphin.h>
+#include <wr/mathUnk_8009AA40.h>
 
 // MTXLookAt with the eye, target and up vectors passed as floats (gluLookAt order).
 void MTXLookAtFromFloats(Mtx m, f32 eyeX, f32 eyeY, f32 eyeZ, f32 targetX, f32 targetY, f32 targetZ, f32 upX,

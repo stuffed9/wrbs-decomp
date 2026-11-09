@@ -1,21 +1,11 @@
 #include <dolphin.h>
+#include <musyx.h>
+#include <wr/MTHPMain.h>
+#include <wr/soundstack.h>
+#include <wr/wrIntroMovie.h>
+#include <wr/wrMusic.h>
 
 // The intro movie that plays before the title screen. Pressing A fades it out.
-
-void LoadSoundStateStack(s32 a, s32 b);
-void PlayMusicStream(s32 stream, s32 a, s32 b, s32 flags);
-void UpdateMusicStream(void);
-BOOL IsMusicStreamPaused(void);
-void ResumeMusicStream(void);
-void FadeOutMusic(s32 frames);
-void SndSilence(void);
-void LoadTPHMovie(char* path, s32 a);
-void StartTHPMoviePlayback(void);
-void StopTHPVideoAndFree(void);
-void THPMovieUpdate(void);
-BOOL IsTHPMovieReadyToStart(void);
-BOOL IsTHPMovieInLast30Frames(void);
-void DrawTHPMovie(GXColor color);
 
 extern s32 NextGameState;
 extern s32 lbl_80690FF0;

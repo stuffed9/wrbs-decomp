@@ -11,6 +11,11 @@
 #include <wr/jetski.h>
 #include <wr/staticcollision.h>
 #include <wr/wavezone.h>
+#include <wr/wrBreakable.h>
+#include <wr/wrCollision.h>
+#include <wr/wrSetCourse.h>
+#include <wr/wrSpatialSound.h>
+#include <wr/wrjetski.h>
 
 // Collision of the jet skis with the course: the static walls and terrain of the .env file (looked up in a grid
 // of cells), the oriented boxes of ramps and posts, buoys, animals, course-out buoys and breakables.
@@ -46,37 +51,6 @@ extern f32 CourseOutBuoyRadius;
 extern f32 lbl_806914D8;
 extern f32 lbl_806914DC;
 extern const f32 lbl_80692FC0;
-
-void TranslateHullPoints(f32 x, f32 y, f32 z, JetSki* jetSki);
-void ApplyImpactVelocityToFragmentsMaybe(f32 x, f32 y, f32 z, Breakable* breakable);
-void SoundStackPushAtPosition(f32 maxDist, f32 minDist, f32* emitterX, f32* emitterZ, f32* offsetX, f32* offsetZ,
-                              u16 sfxId, u32 flags);
-s32 GetCourseOutBuoyGridCell(f32 x, f32 z, u8** cell);
-
-void InitStaticCollisionFromEnvFile(void);
-void InitWallCollisionGrid(CollisionGridDesc* grid);
-void InitTerrainCollisionGrid(CollisionGridDesc* grid);
-void AppendRecPipesToWorldOBBs(RecPipesHeader* block, WorldOBB* obbs, s16* numObbs, s16 maxObbs);
-void CollideHullWithStaticWalls(JetSki* jetSki, JetSki* hull);
-void CollideHullWithStaticTerrain(JetSki* jetSki, JetSki* hull);
-f32 ProbeTerrainTriangle(HullPoint* probe);
-void CollideHullWithWorldOBBs(JetSki* jetSki, WorldOBB* obbs, s16 n);
-void CollideHullWithAnimalOBBs(f32 impactScale, JetSki* jetSki, WorldOBB* obbs, s16 n);
-void CollideJetSkiWithBuoys(JetSki* jetSki);
-void CollideProbeWithBuoys(JetSki* jetSki, JetSkiCollisionProbes* probe);
-void CollideHullWithAnimalPrisms(JetSki* jetSki);
-void CollideJetSkiWithAnimals(JetSki* jetSki);
-void CollideProbeWithAnimalSpheres(JetSki* jetSki, JetSkiCollisionProbes* probe);
-void CollideJetSkiWithCourseOutBuoys(JetSki* jetSki);
-void CollideProbeWithCourseOutBuoys(s32 last, u8* cell, JetSki* jetSki, JetSkiCollisionProbes* probe);
-void CollideProbesWithBreakables(s16 playerId);
-void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe);
-void CollideProbeWithBreakableSpheres(s16 playerId, JetSki* jetSki, JetSkiCollisionProbes* probe);
-f32 GetPointPenetrationInWalls(f32 x, f32 z, f32* outNormalX, f32* outNormalZ);
-f32 GetPointPenetrationInTerrain(f32 x, f32 y, f32 z, f32* outNormalX, f32* outNormalY, f32* outNormalZ);
-f32 GetPointPenetrationInWorldOBBs(f32 x, f32 y, f32 z, f32* outNormalX, f32* outNormalY, f32* outNormalZ);
-s16 SegmentsIntersect2D(Vec2* a0, Vec2* a1, Vec2* b0, Vec2* b1);
-void PredictWallHitAhead(s32 playerId, s32 steps);
 
 extern u8 WallHitPredictedAhead[];
 u8 WallHitPredictedAhead[8];
@@ -1000,7 +974,7 @@ void CollideJetSkiWithCourseOutBuoys(JetSki* jetSki) {
     u8* cell;
     s32 last;
 
-    last = GetCourseOutBuoyGridCell(jetSki->position.x, jetSki->position.z, &cell) - 1;
+    last = GetCourseOutBuoyGridCell(&cell, jetSki->position.x, jetSki->position.z) - 1;
     CollideProbeWithCourseOutBuoys(last, cell, jetSki, &jetSki->collisionProbesMaybe[0]);
     CollideProbeWithCourseOutBuoys(last, cell, jetSki, &jetSki->collisionProbesMaybe[2]);
 }

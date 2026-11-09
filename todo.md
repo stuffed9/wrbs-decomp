@@ -47,6 +47,9 @@
   Maybe more relevant when we have a lot of fuzzy non-matching code done
 
 ## Decomp
+- **`MTHPMain.c` THP prototypes**: it still declares the `THP*` functions itself, because its `MTHPDecodeDesc` has the same layout as `thp.h`'s fabricated `THPVideoDesc` but a different name.
+  One struct should replace both, with the real field names.
+
 - **waveBG.c** (the water behind the menus and the title screen: a 128x96 ripple grid): 8 of 31 functions match; the TU stays `NonMatching`.
   Not written yet: `WaveBGInit`, `WaveBGUpdateTitleScreen`, `WaveBGUpdateWidget` and `WaveBGDrawVariantA` to `D`.
   The `.bss` objects are `static` because the original reaches them from one pooled base, but `splits.txt` has no `.bss` range for this TU yet.
@@ -100,7 +103,6 @@
   `LoadMenuSprite` (92 wrong lines) has another loop guard and register use in its HudData loop, and `DrawSpriteTintedOnWater` (3) stores the initializer of its `black` local where the original doesn't; the source has a `TODO` on each.
   The OnWater draws have an unexplained 4-byte local after their `GXTexObj` (`u8 _[4]`).
   The OSPanic line numbers (121, 168, 210, 337, 369, 424) don't follow the order of the functions: `InitHudData` (210) comes near the end of `.text`.
-  The prototypes of the image.c functions are still copied into each file that calls them; a `wr/image.h` would replace them.
 - **wrCourse.c** (loads the course scenes from the .env file, sorts them into a cell grid and into draw passes, draws them and their sprites): 2 of 7 functions match; the TU stays `NonMatching`.
   The name is proven by the `__FILE__` string, and `.data`, `.bss`, `.sdata` and `.sdata2` match the DOL byte for byte, ignoring the pointers.
   `.data` starts at 0x802C99C0, because the pool base of `InitCourseNST` and `SpriteInit` is there, so the tables of course names, movies and file names belong here.

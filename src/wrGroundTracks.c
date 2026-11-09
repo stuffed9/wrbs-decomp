@@ -9,6 +9,9 @@
 #include <wr/filecontents.h>
 #include <wr/jetski.h>
 #include <wr/weatherparams.h>
+#include <wr/mathUnk_80099F88.h>
+#include <wr/wrGroundTracks.h>
+#include <wr/wrMain.h>
 
 // Tire tracks that the jetskis leave on the ground (sand, grass...): a strip of quads per jetski, drawn
 // as a textured, fading ribbon. Each frame a jetski that touches the ground adds a new pair of points
@@ -38,9 +41,6 @@ extern AramFile lbl_803462B4[];
 extern u8 lbl_8016DA20[][2];
 // Texture coordinates of the track texture, one (u, v) pair per column
 extern f32 lbl_8016DA44[NUM_UV_COLUMNS][2];
-
-void* CopyARAMToSRAM(u32 aramAddr, u32 length);
-void Camera_MTXPerspectiveOffset(f32 fov, f32 aspect, f32 nearZ, f32 farZ, f32 offX, f32 offY, Mtx44 out);
 
 // Indices into JetSki.hullPoints of the points that sample the ground: left and right of the nose,
 // the middle and the tail (not sure which is which)

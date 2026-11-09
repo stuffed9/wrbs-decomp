@@ -10,6 +10,11 @@
 #include <wr/racecontext.h>
 #include <wr/replayghost.h>
 #include <wr/scene.h>
+#include <wr/wrAnimal.h>
+#include <wr/wrGhost.h>
+#include <wr/wrReplay.h>
+#include <wr/wrSetCourse.h>
+#include <wr/wrSpatialSound.h>
 
 // The time attack ghost: the player's positions are recorded every 8 frames while racing, and the
 // best run is kept as the ghost, a flying animal that replays them.
@@ -50,15 +55,6 @@ extern Mtx CurViewMtx;
 extern Mtx lbl_8039E134;
 extern TEXPalettePtr CurTexPalette;
 extern Scene* CurScenePtr;
-
-void GetCubicBezier(Vec* ctrl, Vec* out, f32 t);
-f32 CosSmoothstep(f32 x);
-void SoundStackPushAtPosition(f32 maxDist, f32 minDist, f32* emitterX, f32* emitterZ, f32* offsetX, f32* offsetZ, u16 sfxId, u32 flags);
-void AdvanceQvTexAnim(QvStruct* qv, s32 speed);
-void DrawAnimalPart(GeomStruct* part);
-void UpdateGhostAnimal(void);
-void DrawAnimalModel(s16 animalIdx);
-void GetGhostModelViewMtx(Mtx out, s16 idx);
 
 // Bss
 static ReplayGhostPoint LoadedReplayGhostData[0x2000 / sizeof(ReplayGhostPoint)];

@@ -1,8 +1,7 @@
 #include "types.h"
-
-void SystemAndGraphicsInit(s32 arg);
-void MemCardSystemInit(void);
-void ResetGameModeMenuSettings(void);
+#include <wr/wrMain.h>
+#include <wr/wrMainMenu.h>
+#include <wr/wrMemCard.h>
 
 void BootInit(void) {
     SystemAndGraphicsInit(0);

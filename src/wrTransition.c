@@ -2,6 +2,8 @@
 #include <charPipeline/texPalette.h>
 #include <wr/quickview.h>
 #include "placeholder.h"
+#include <wr/wrMainMenu.h>
+#include <wr/wrTransition.h>
 
 // Screen transitions (fades and wipes) between game states and menus.
 // main calls InvokeScreenTransitionFunction every frame while TransitionStateMaybe != -1.
@@ -11,14 +13,6 @@ extern s16 TransitionStateMaybe;
 extern s32 NextGameState;
 extern s32 lbl_80690FF0;
 extern s32 lbl_80690650;
-
-void SetNextMenu(s32 menu, s32 unused);
-
-void ScreenTransition0_Fade(void);
-void ScreenTransition1_GradientWipe(void);
-void ScreenTransition2_ConvergingImages(void);
-void ScreenTransition3_WaveWipe(void);
-void ScreenTransition4_Instant(void);
 
 // TPL file with the 64x64 IA8 wave edge texture
 static u8 WaveMaskTexPalette[0x2040] ATTRIBUTE_ALIGN(32) = {

@@ -1,5 +1,7 @@
 #include <dolphin.h>
 #include "placeholder.h"
+#include <wr/ptclObj.h>
+#include <wr/quickview.h>
 
 // Particle objects: scene objects of kind 4, a set of camera-facing quads (e.g. the sun sprites).
 
@@ -24,9 +26,6 @@ typedef struct PtclObj {
     Ptcl* particles; // 0x44
     s32 numParticles;
 } PtclObj;
-
-void SetMaterialTevStages(s32 idx, s32 arg1);
-void SetMaterialTextures(s32 idx, s32 arg1);
 
 static u8 sPtclDL[0x100] ATTRIBUTE_ALIGN(32);
 static s8 sPtclDLNeedsInit = TRUE;

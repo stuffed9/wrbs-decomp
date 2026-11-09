@@ -1,5 +1,7 @@
 #include <dolphin.h>
 #include <wr/camera.h>
+#include <wr/waveUnk_8001D2E0.h>
+#include <wr/wrViewport.h>
 
 // Viewport and scissor tables of the 1 to 4 player split screens and the replay.
 
@@ -29,8 +31,6 @@ extern s8 WaterReflectionEnabled;
 extern GXRenderModeObj* pRenderMode;
 extern Camera Cameras[];
 extern Mtx CurViewMtx;
-
-void BuildWaterReflectionViewMtx(void);
 
 // Globals are laid out in reverse declaration order.
 WindowViewport* CurWindowViewports;

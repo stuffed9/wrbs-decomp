@@ -4,6 +4,10 @@
 #include <wr/course.h>
 #include <wr/scene.h>
 #include <wr/quickview.h>
+#include <wr/binView.h>
+#include <wr/ptclObj.h>
+#include <wr/waveUnk_8001D2E0.h>
+#include <wr/wrjetskidraw.h>
 
 // BinView: loads a scene from a .bin blob, sets up the GX state of its materials, and has the setup display lists of
 // its meshes baked by editMesh.c.
@@ -12,20 +16,7 @@
 
 // TODO: this file's .sdata2 starts with 0.5f, 0.0f, and the original has 0.0f, 0.5f; the rest of it matches.
 
-
 extern s32 CurFogType;
-
-s32 PtclObjInit(void* obj, void* scene);
-s32 AddEnvMapTevStage(u8 stage, u8 texCoord, u8 texMap);
-void AddJetSkiSpecularStageBody(s32 stage, s32 texCoord, s32 texMap);
-void AddJetSkiSpecularStageBodyOther(s32 stage, s32 texCoord, s32 texMap);
-s32 AddProjectedOverlayStageMaybe_8001f69c(u8 stage, u8 texCoord, u8 texMap);
-void AddWaterClipTevStages(u8 stage, u8 texCoord, u8 texMap);
-
-void SetStaticMaterialTextures(Material* mat);
-void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time);
-s32 BinViewMakeObjSetupDL(QvStruct* qv, s32 size);
-s32 GetSizeOfSetupDLListP(QvStruct* qv);
 
 s32 JetSkiDrawNoExtraStageMaybe = 1;
 
@@ -113,7 +104,7 @@ s32 loadBinScene(char* filename, Scene* scene, s32 size) {
                     ret = EditMeshInit(obj, scene);
                     break;
                 case 4:
-                    ret = PtclObjInit(obj, scene);
+                    ret = PtclObjInit((PtclObj*)obj, scene);
                     break;
                 case 3:
                 default:

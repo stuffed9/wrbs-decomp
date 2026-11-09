@@ -2,6 +2,8 @@
 #include <math.h>
 #include "placeholder.h"
 #include <wr/jetski.h>
+#include <wr/wave.h>
+#include <wr/wrWater.h>
 
 // The water as the jetskis see it: the water level that changes between laps, and the buoyancy force
 // on each hull point.
@@ -40,14 +42,6 @@ extern s32 (*GetWaveHeightAt)(s32 x, s32 z);
 
 extern HullBuoyancyParams lbl_8016B1D4[NUM_COURSES][NUM_WEATHERS];
 
-void WaveGenInit(s16 course, s16 weather);
-void InitOceanWaves(void);
-void WavePatchInit(s32 player);
-void SetWavePatchPlayerPosMaybe(s32 player, f32 x, f32 z, f32 dirX, f32 dirZ);
-void UpdateOceanRippleSim(void);
-void UpdateWaveZones(void);
-void UpdateWavePatches(void);
-
 HullBuoyancyParams RewardStateHullBuoyancyParams = {1, 64, 24, 8, 0, 16, 5, 5, 15, 15, 5};
 
 // Vertical push from the wave zone: strength, speed range, zone range with its ramps
@@ -78,7 +72,7 @@ void InitWaterAndWaves(void) {
     WaveGenInit(CourseId, WeatherIndex);
     InitOceanWaves();
     for (i = 0; i < NumHumanPlayers; i++) {
-        WavePatchInit(i);
+        WavePatchInit(i, NumHumanPlayers);
     }
     for (i = 0; i < 4; i++) {
         HullBuoyancyForceTotal[i] = 0.0f;

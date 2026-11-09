@@ -2,14 +2,13 @@
 #include "placeholder.h"
 #include <wr/coursefiles.h>
 #include <wr/timerecord.h>
+#include <wr/wrGhost.h>
+#include <wr/wrMemCard.h>
+#include <wr/wrSaveData.h>
+#include <wr/wrSound.h>
 
 // Copies the game's persistent data (records, settings, unlocks, ghost) to and from the memory card save buffer.
 // The offsets are into that buffer.
-
-void getCardData(void* dst, s32 offset, s32 size);
-void setCardData(void* src, s32 offset, s32 size);
-void SetSoundOutputMode(s32 mode);
-void SetMusicAndSfxVolume(s32 musicVol, s32 sfxVol);
 
 extern TimeRecord StuntRecordsNormal[10][3];
 extern TimeRecord StuntRecordsHard[10][3];
@@ -47,8 +46,6 @@ extern s32 NumCharactersInRace;
 extern s16 lbl_8069170E;
 extern CourseSelectDifficultyState CourseSelectStates[3];
 extern CourseFiles lbl_802C9FC4[10][21];
-
-void ClearLoadedGhost(void);
 
 #include "wrSaveDataDefaults.h"
 
@@ -157,7 +154,7 @@ void LoadGameDataFromSaveSlot(void) {
     soundMode = 3;
     getCardData(&soundMode, 0x32, 4);
     if (soundMode != 3) {
-        SetSoundOutputMode((u8)soundMode);
+        SetSoundOutputMode(soundMode);
         setCardData(&SoundMode, 0x32, 4);
     }
     SetMusicAndSfxVolume(MusicVolSetting, SfxVolSetting);

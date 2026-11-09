@@ -5,6 +5,16 @@
 #include <wr/jetski.h>
 #include <wr/sprite.h>
 #include <wr/timerecord.h>
+#include <musyx.h>
+#include <stdlib.h>
+#include <wr/image.h>
+#include <wr/wrMainMenu.h>
+#include <wr/wrMusic.h>
+#include <wr/wrOpening.h>
+#include <wr/wrRace.h>
+#include <wr/wrSound.h>
+#include <wr/wrStream.h>
+#include <wr/wrTransition.h>
 
 // The course intro shown before a race: a flyover of the course with a side panel (weather, waves, points
 // or records), while the announcer reads a few voice lines streamed from disc. A skips it after 30 frames.
@@ -115,28 +125,6 @@ s16 OpeningPulseFalling;
 Sprite* OpeningSprite;
 s32 OpeningLineIdx;
 s32 OpeningLineTimer;
-
-void RaceStateInit(void);
-void RaceStateUpdate(void);
-void DefaultStateDraw(void);
-void DefaultStateEnd(void);
-void StreamAlloc(u8 volume);
-void SetStreamVolume(s32 volume);
-void StreamOpen(char* path, u32 offset, u32 length, u32 flags, s32 volume, u32 frequency);
-void StreamActivate(void);
-BOOL IsStreamFinished(void);
-void StreamDeactivate(void);
-void StreamFree(void);
-void GetCourseSfxEnvIdsMaybe_8009b9e0(s16 race, s16* waves, s16* weather);
-int rand(void);
-s32 SndWriteFlag(u8 num, s32 value);
-void PlayMusicStream(s32 stream, s32 a, s32 b, s32 flags);
-void FadeOutMusic(int frames);
-u32 PlaySfx(u16 fxId, s16 volume, u8 pan);
-s32 DrawSpriteUntinted(Sprite* sprite, f32 x, f32 y);
-s32 DrawSpriteDuotone(Sprite* sprite, f32 x, f32 y);
-void Setup2DRenderState(void);
-void InvokeScreenTransitionFunction(void);
 
 // fabricated: the stores through an inline don't share the addresses that the clears above and below keep
 // in registers, which the original shows. The 0x10 bytes of padding in its caller are unexplained.

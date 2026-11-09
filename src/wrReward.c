@@ -5,6 +5,12 @@
 #include <wr/gamekind.h>
 #include <wr/jetski.h>
 #include <wr/quickview.h>
+#include <musyx.h>
+#include <wr/wrMusic.h>
+#include <wr/wrRace.h>
+#include <wr/wrReward.h>
+#include <wr/wrSound.h>
+#include <wr/wrSoundQueue.h>
 
 // Reward screen shown after a championship: the podium (3rd, 2nd, 1st place characters) with
 // announcer voice lines, or the "championship lost" screen. The overlay draws the texts from a TPL.
@@ -59,18 +65,6 @@ s32 lbl_80691A40;
 extern f32 lbl_8016E870[][9];
 extern s32 lbl_8016DD08[];
 extern s16 lbl_80632B10[][8];
-
-void PlayMusicStream(s32 stream, s32 a, s32 b, s32 flags);
-void FadeOutMusic(s32 frames);
-void QueueVoiceSfx(u32 fxId, u16 sndFlag0Value, u16 priority, u16 delay, u16 timeout, u32 flags);
-u32 PlaySfx(u16 fxId, s16 volume, u8 pan);
-void SndVolume(s32 a, s32 b, s32 c);
-void SndSilence(void);
-void SndFXAssignVolGroup2FXId(s32 fxId, s32 group);
-void RaceStateInit(void);
-void RaceStateUpdate(void);
-void DefaultStateEnd(void);
-void DefaultStateDraw(void);
 
 static void RewardOverlayFree(void);
 static void RewardOverlayUpdate(void);

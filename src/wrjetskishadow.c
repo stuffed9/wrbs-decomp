@@ -5,6 +5,10 @@
 #include <wr/scene.h>
 #include <wr/weatherparams.h>
 #include <wr/quickview.h>
+#include <wr/editMesh.h>
+#include <wr/waveUnk_8001D2E0.h>
+#include <wr/wrMain.h>
+#include <wr/wrjetskishadow.h>
 
 // Despite the file name, this is not a shadow: it renders player 1's jetski and rider, mirrored,
 // into a texture (JetSkiShadowTexData) that the water draws as the jetski's reflection
@@ -23,12 +27,6 @@ extern TEXPalettePtr CurTexPalette;
 extern u32 GXPosMtxIds[];
 extern Mtx sJetSkiViewPosMtx[];
 extern s8 JetSkiLodPerWindow[];
-
-void* CopyARAMToSRAM(u32 aramAddr, u32 length);
-void SetSubMeshVtxDescFmtAndArrays(GeomStruct* obj, s32 idx);
-void SetMaterialTextures(s32 idx, s32 arg1);
-void LoadWaterClipTexMtxs(Mtx m);
-void AddWaterClipTevStages(s32 a, s32 b, s32 c);
 
 GXTexObj JetSkiShadowTplTexObjs[2]; // from shadow.tpl, used by SetupJetSkiShadowDraw
 GXTexObj JetSkiShadowTexObj;

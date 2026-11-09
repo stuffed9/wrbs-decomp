@@ -1,6 +1,9 @@
 #include <string.h>
 #include "types.h"
 #include <wr/jetski.h>
+#include <musyx.h>
+#include <wr/wrSound.h>
+#include <wr/wrSoundQueue.h>
 
 // Announcer voice queue: priority-sorted doubly-linked list over a pool of entries.
 
@@ -39,13 +42,6 @@ extern s16 TransitionStateMaybe;
 extern JetSki JetSkis[];
 extern u8 lbl_806912F0;
 extern const CharacterVoices lbl_8016DC28[];
-
-u32 PlaySfx(u16 fxId, s16 volume, u8 pan);
-BOOL SndFXKeyOff(u32 vid);
-u32 SndFXCheck(u32 vid);
-BOOL SndFXAssignVolGroup2FXId(u16 fid, u8 vGroup);
-s32 SndReadFlag(u8 num);
-s32 SndWriteFlag(u8 num, s32 value);
 
 VoiceQueue VoiceSfxQueue;
 
@@ -222,7 +218,6 @@ void QueueVoiceSfx(u32 fxId, u16 sndFlag0Value, u16 priority, u16 delay, u16 tim
     }
 }
 
-
 void UpdateSoundQueue(void) {
     VoiceQueueEntry* entry;
     VoiceQueueEntry* next;
@@ -313,17 +308,6 @@ void UpdateSoundQueue(void) {
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
 
 BOOL IsSoundQueueEmpty(void) {
     return VoiceSfxQueue.head == NULL;

@@ -10,6 +10,45 @@
 #include <wr/racecontext.h>
 #include <wr/stuntscore.h>
 #include <wr/timerecord.h>
+#include <musyx.h>
+#include <stdlib.h>
+#include <wr/image.h>
+#include <wr/soundstack.h>
+#include <wr/wave.h>
+#include <wr/waveBG.h>
+#include <wr/waveUnk_8001D2E0.h>
+#include <wr/wrAnimal.h>
+#include <wr/wrBuoy.h>
+#include <wr/wrCamera.h>
+#include <wr/wrCourse.h>
+#include <wr/wrEffects.h>
+#include <wr/wrFreeRoam.h>
+#include <wr/wrGhost.h>
+#include <wr/wrGroundTracks.h>
+#include <wr/wrJetSkiCpu.h>
+#include <wr/wrLighthouse.h>
+#include <wr/wrMain.h>
+#include <wr/wrMainMenu.h>
+#include <wr/wrMusic.h>
+#include <wr/wrPause.h>
+#include <wr/wrRace.h>
+#include <wr/wrRaceLogic.h>
+#include <wr/wrReplay.h>
+#include <wr/wrReset.h>
+#include <wr/wrReward.h>
+#include <wr/wrSetCourse.h>
+#include <wr/wrSound.h>
+#include <wr/wrSoundQueue.h>
+#include <wr/wrStatus.h>
+#include <wr/wrTransition.h>
+#include <wr/wrTutorial.h>
+#include <wr/wrViewport.h>
+#include <wr/wrWater.h>
+#include <wr/wrWeather.h>
+#include <wr/wrhudmap.h>
+#include <wr/wrjetski.h>
+#include <wr/wrjetskidraw.h>
+#include <wr/wrjetskishadow.h>
 
 // The race game state: sets up the race from what the menus selected, updates and draws every frame,
 // decides when the race is over, and frees everything at the end.
@@ -140,164 +179,6 @@ extern s16 lbl_8069146A; // the course has deformable objects
 extern GXColor lbl_80691DD8;
 extern GXColor lbl_8069065C;
 extern GXColor lbl_80690660;
-
-int AddMusicTrack(char* filePath);
-int FindMusicTrackByPath(char* filePath);
-void PlayMusicStream(s32 stream, s32 a, s32 b, s32 flags);
-void FadeOutMusic(s32 frames);
-void UpdateMusicStream(void);
-void LoadSoundStateStack(s32 a, s32 b);
-void GetCourseSfxEnvIdsMaybe_8009b9e0(s16 race, s16* waves, s16* weather);
-void LoadFileAsync(char* filename, FileContents* dest, DVDFileInfo* fileInfo, DVDCallback callback);
-void LoadFileCallback(s32 result, DVDFileInfo* fileInfo);
-void CopyFileFragmentFromDVDToSRAM(FileContents* fragment, FileContents* dest, DVDFileInfo* fileInfo, DVDCallback callback);
-void SndVolume(s32 a, s32 b, s32 c);
-void SndSilence(void);
-void ResetSoundQueue(void);
-void SetEndOfRacePhase(s32 phase);
-void SetEndOfRaceCameraShot(s32 shot, s16 player);
-void InitReplayCameraShotsMaybe_800253d4(void);
-void SelectWindowViewportTable(void);
-void LoadDemoData(void);
-void LoadWeatherParamsFromARAM(s16 course, s16 weather);
-void SetWeather(s16 course, s16 weather);
-void InitCourseNST(u8 course);
-void InitMultiPlayerBorder(FileContents* file);
-void LoadFreeRoamMapTPL(s16 course);
-void DrawWater(s16 window);
-void DrawRaceHUD(s16 window);
-void DrawJetSkiSprayParticles(s32 a);
-void DrawJetSkisAllWindows(s16 start, s16 end);
-void DrawCloseCamRiderTranslucentAllWindows(s16 start, s16 end);
-void UpdateStuntScoreNotifications(s16 player);
-void CheckResetRequest(s32 a);
-int CheckQuitRaceButtonCombo(void);
-int UpdatePauseMenuAndInputsMaybe(void);
-int rand(void);
-
-void LCDisable(void);
-void HandleDiscError(void);
-void BeginFrameGX(void);
-void EndFrameAndPresent(void);
-void ResetGXDrawState(void);
-void Setup2DRenderState(void);
-void WaveBGInit(void);
-void WaveBGUpdate(void);
-void WaveBGDraw(void);
-void WaveBGEnd(void);
-void InitFreeRoamMap(void);
-void InitTutorial(void);
-void InitLighthouseEnabled(void);
-void InitWaterAndWaves(void);
-void InitWaterHeightmapTextures(void);
-void InitWaterRendering(void);
-void InitBuoysAndCourseObjects(void);
-void InitRaceProgressAndScores(void);
-void InitAnimalsFromMemInfo(void);
-void InitRaceHudState(void);
-void InitJetSkis(void);
-void InitTimeAttackGhost(void);
-void InitCameras(void);
-void InitAnimals(void);
-void InitJetSkiWaterEffects(void);
-void InitFireworks(void);
-void InitJetSkiGroundTracks(void);
-void InitCpuRacerStates(void);
-void InitStartSignal(void);
-void InitDeformableObjects(void);
-void InitRainDroplets(void);
-void WavePatch_ComputeRefractionTexCoordsAndTangents(void);
-void WavePatch_ComputeWaterReflectionTexCoords(void);
-void InitJetSkiShadow(void);
-void InitHudMap(void);
-void RewardOverlayInit(void);
-void RewardOverlayDraw(void);
-void UpdateRaceTutorial(void);
-void CommitDeformableObjVerts(void);
-void UpdateCpuRacingLineNodes(void);
-void UpdateRaceJetSkis(void);
-void UpdateTimeAttackGhost(void);
-void UpdateCameras(void);
-void UpdateCameraShotsAndProjection(void);
-void SampleOverlayTexAlphaAtCameras(void);
-void UpdateWeatherByLapProgress(void);
-void UpdateCourseSceneAndCulling(void);
-void UpdateWaterAndWaves(void);
-void UpdateRaceLogic(void);
-void UpdateCourseObjects(void);
-void UpdateAnimals(void);
-void SetupWindowViewportAndCamera(void);
-void UpdateJetSkiLodsAndViewMatrices(void);
-void PrepareManyObjects(void);
-void PrepareAnimalsForRender(void);
-void UpdateRainDroplets(void);
-void UpdateJetSkiWaterEffects(void);
-void UpdateFireworks(void);
-void UpdateJetSkiGroundTracks(void);
-void SkinRiderVertsAllPlayersAfterDrawSync(void);
-void SkinRiderVertsPlayer0AfterDrawSync(void);
-void UpdateSunVisibility(void);
-void UpdateWaterTexGenMatrices(void);
-void UpdateDeformableObjVertHeights(void);
-void PatchWaveTexFromTexPaletteMaybe_800235cc(void);
-void UpdateLighthouseBeam(void);
-void UpdateFreeRoamMapIconRotation(void);
-void DrawTutorialMenu(void);
-void RenderWaterHeightmapToTexture(void);
-void RenderP1JetSkiShadowTexture(void);
-void DrawWaterReflectionToTexture(void);
-void DrawRace_Sky(void);
-void DrawFireworks(void);
-void DrawCourseGeometry(void);
-void DrawJetSkiGroundTracks(void);
-void DrawCourseObjects(void);
-void DrawAnimals(void);
-void DrawDeformableObjsWithoutVtxAlpha(void);
-void DrawDeformableObjsWithVtxAlpha(void);
-void DrawJetSkis(void);
-void DrawJetSkiNozzleJet(void);
-void CaptureFramebufferForWaterTransparency(void);
-void DrawTimeAttackGhost(void);
-void DrawCloseCamRiderTranslucentDeferred(void);
-void DrawSprites(void);
-void DrawJetSkiWaterEffects(void);
-void DrawEnvironmentEffects(void);
-void DrawLighthouse(void);
-void DrawRainDropletDistortion(void);
-void DrawMiniMap(void);
-void DrawMultiplayerHUDs(void);
-void DrawPauseMenu(void);
-void DrawFadeOverlay(void);
-void InvokeScreenTransitionFunction(void);
-void FreeRaceSounds(void);
-void FreeMultiPlayerBorder(void);
-void FreeCourseWeatherData(void);
-void FreeStartSignal(void);
-void FreeDeformableObjects(void);
-void FreeCourseNST(void);
-void WaveFreeBuffers(void);
-void FreeAnimals(void);
-void FreeJetSkiWaterEffectsTextures(void);
-void FreeFireworks(void);
-void FreeJetSkiGroundTracks(void);
-void FreeJetSkiMemory(void);
-void FreeWaterRenderingBuffers(void);
-void FreeRainDroplets(void);
-void FreeJumps(void);
-void FreeJetSkiShadow(void);
-void FreeTutorial(void);
-void EndFreeRoamMap(void);
-void FreeHudMap(void);
-void InitAndLoadAnimals(void);
-void LoadJumpsOldFile(void);
-void LoadTutorialTPLs(void);
-void LoadHudMapTex(void);
-void LoadStartSignalFile(void);
-
-void ConfigureRaceCourseAndRules(void);
-void InitRaceSessionAndPlayers(void);
-void UpdateRaceEnd(void);
-void LoadCourseFilesAndRaceAssets(void);
 
 s32 GetWeatherIndexForDifficulty(s16 difficulty, s32 weather) {
     if (difficulty == 2) {

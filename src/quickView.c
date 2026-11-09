@@ -3,16 +3,15 @@
 #include <string.h>
 #include <wr/scene.h>
 #include <wr/quickview.h>
+#include <wr/binView.h>
+#include <wr/editMesh.h>
+#include <wr/ptclObj.h>
 
 // QuickView: loads and draws scenes (models) made of GeomStruct objects, with their texture palette.
 
 extern TEXPalettePtr CurTexPalette;
 extern Scene* CurScenePtr;
 extern Mtx CurViewMtx;
-
-s32 BinViewInitDynamic(void* unused, char* filename, QvStruct* qv);
-void DrawQvGeomSubMeshes(GeomStruct* obj, s32 first, s32 count, s32 setupDLCount);
-void DrawPtclObj(GeomStruct* obj, Mtx viewMtx);
 
 GXTexCoordID TexCoordIds[8] = {
     GX_TEXCOORD0, GX_TEXCOORD1, GX_TEXCOORD2, GX_TEXCOORD3,
@@ -162,7 +161,7 @@ void DrawQvObject(QvStruct* qv, s32 idx) {
         if ((obj->type & 0xF) == 0) {
             DrawQvGeomSubMeshes(obj, 0, obj->numSubMeshes, 0);
         } else if ((obj->type & 0xF) == 4) {
-            DrawPtclObj(obj, CurViewMtx);
+            DrawPtclObj((PtclObj*)obj, CurViewMtx);
         }
     }
 }

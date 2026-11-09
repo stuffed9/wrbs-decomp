@@ -5,6 +5,8 @@
 #include "placeholder.h"
 #include <wr/filecontents.h>
 #include <wr/jetski.h>
+#include <wr/wrFreeRoam.h>
+#include <wr/wrMain.h>
 
 #define M_PI 3.14159265358979323846
 
@@ -72,9 +74,6 @@ s32 lbl_80691BF8; // overlay alpha step
 s32 lbl_80691BF4; // overlay alpha
 TEXPalettePtr FreeRoamMapTEXPalettePtr;
 FileContents FreeRoamMapTplFileContents;
-
-void LoadFileAsync(char* filename, FileContents* dest, DVDFileInfo* fileInfo, DVDCallback callback);
-void LoadFileCallback(s32 result, DVDFileInfo* fileInfo);
 
 void LoadFreeRoamMapTPL(s32 course) {
     LoadFileAsync(FreeRoamMapTplArray[course], &FreeRoamMapTplFileContents, &FreeRoamMapFileInfo, LoadFileCallback);

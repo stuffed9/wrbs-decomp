@@ -5,6 +5,13 @@
 #include <wr/racecontext.h>
 #include <wr/camera.h>
 #include "placeholder.h"
+#include <wr/soundstack.h>
+#include <wr/wrMusic.h>
+#include <wr/wrSndArchive.h>
+#include <wr/wrSongBank.h>
+#include <wr/wrSound.h>
+#include <wr/wrSoundQueue.h>
+#include <wr/wrSpatialSound.h>
 
 // The sound system's core: MusyX setup, the volume tables, the race music, pausing, and starting sfx.
 // The file name is a guess.
@@ -43,46 +50,6 @@ extern SND_VOICEID OpeningStartSfx;
 extern s32 lbl_80691284;
 extern u8 MenuMusicTrackIdMaybe;
 extern u8* lbl_80691294;
-
-void InitMusicStreamState(void);
-void InitSpatialSoundData(void);
-void PlayMusicStream(int trackIdx, int volume, int fadeInFrames, int flags);
-void FadeOutMusic(int frames);
-void PauseMusicStream(void);
-void ResumeMusicStream(void);
-void ApplyMusicStreamVolume(void);
-BOOL IsMusicStreamIdle(void);
-void SetActiveVolSettingPtr(s32* ptr);
-void UpdateMusicStream(void);
-void UpdateSoundQueue(void);
-void FlushSoundQueue(void);
-void StopSoundQueueHeadEntry(void);
-void QueueVoiceSfx(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
-void UpdatePositionalSounds(Camera* cameras);
-void StopAndClearSoundInstances(void);
-void StopLoopingPositionalSounds(void);
-void AllocUnusedSoundBuffers(void);
-void MuteMasterVolume(void);
-void RestoreMasterVolume(void);
-BOOL IsSongSeqActiveMaybe(void);
-void OpenSndDataArchive(char* path);
-void* LoadSndFile(char* name, u32* outSize, s32 useCurrHeap);
-void LoadSoundBanksToAram(void);
-void LoadSoundStateStack(u32 state, s32 arg);
-void FreeRaceSoundGroups(void);
-void StopRaceSfxLoopGroups(void);
-void ResumeRaceSfxLoopGroups(void);
-SfxGroup* LoadDgnGroup(DgnGroupDesc* desc);
-void StopRainSfxLoop(void);
-void ResumeRainSfxLoop(void);
-void StopCourseSrmSfxLoopGroups(void);
-void ResumeCourseSrmSfxLoopGroups(void);
-
-void LoadSoundVolumeTables(void);
-void SetSoundOutputMode(u8 mode);
-void SetMusicAndSfxVolume(s32 musicVol, s32 sfxVol);
-u32 PlaySfx(u16 fxId, s16 volume, u8 pan);
-u32 StartSfxWithVolume(u16 fxId, u8 vol, s16 volume, u8 pan);
 
 extern DgnGroupDesc RainDgnGroup;
 
@@ -484,4 +451,3 @@ void* ReadFromAram(void* dst, u32 aramAddr, u32 size, u8 useCurrHeap) {
     while (ARGetDMAStatus()) {}
     return dst;
 }
-

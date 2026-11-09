@@ -3,6 +3,18 @@
 #include <wr/gamekind.h>
 #include <wr/racecontext.h>
 #include <wr/sprite.h>
+#include <musyx.h>
+#include <wr/image.h>
+#include <wr/wrMainMenu.h>
+#include <wr/wrMusic.h>
+#include <wr/wrPad.h>
+#include <wr/wrPause.h>
+#include <wr/wrRace.h>
+#include <wr/wrReplay.h>
+#include <wr/wrRumble.h>
+#include <wr/wrSound.h>
+#include <wr/wrTutorial.h>
+#include <wr/wrViewport.h>
 
 // The pause menu. Each game kind has a list of entries (what A does) and a list of sprite descriptors (the
 // text drawn for each line). A descriptor of -1 is a blank line, which doesn't count as a selectable entry.
@@ -56,25 +68,6 @@ extern u32 PreviousButtonBitfield[4];
 extern u32 ButtonDownBitfield[4];
 extern u32 ButtonUpBitfield[4];
 extern RaceContext RaceContexts[];
-
-void PauseAllSfxAndMusic(void);
-void ResumeAllSfxAndMusic(void);
-void PlayRetireMusic(void);
-u32 PlaySfx(u16 fxId, s16 volume, u8 pan);
-void PauseGame(void);
-void ResumeRumbleAfterPause(void);
-void UpdateButtonBitmasks(void);
-void CopyPadsToPlayerInputs(void);
-void SetEndOfRacePhase(s32 phase);
-void FadeOutMusic(int frames);
-void PlayMusicStream(s32 stream, s32 a, s32 b, s32 flags);
-void SndSilence(void);
-void RaceStateInit(void);
-void ResetTutorialLessonProgress(void);
-void Setup2DRenderState(void);
-void SetupWindowViewportAndCamera(void);
-s32 DrawSpriteTinted(Sprite* sprite, s32 x, s32 y);
-s32 DrawSpriteUntinted(Sprite* sprite, f32 x, f32 y);
 
 static const s16 PauseLineY[7] = { 0x95, 0xB1, 0xCD, 0xE9, 0x105, 0x121, 0x135 };
 

@@ -41,6 +41,12 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A missing `#include` makes the function implicitly `int`.**
   Seen here: `acosf` without `<math.h>` gave `xoris; lfd` int-to-float code after the call and a different frame (UpdateFreeRoamMapIconRotation).
   An int-to-float conversion right after a `bl` to a float function means a missing prototype.
+- **A `clrlwi` or `extsh` on an argument right before a `bl`, or none where the value is a wider type, shows the parameter's width.**
+  Seen here: with `u8 alpha` on `DrawTexQuadOnWater`, `image.c`'s callers gained a `clrlwi` that the original doesn't have, so the parameter is `s32`.
+- **`fctiwz` going straight into a `u16` argument, with no `clrlwi`**: pass the float expression and let the parameter convert it.
+  Seen here: `(s32)(x)` before a `u16` parameter adds a `clrlwi`; dropping the cast matches (UpdateSoundSpatialization, 95.40% back to 95.89%).
+- **An argument register that the caller seems not to set**: a value loaded for a nearby expression can be the argument too.
+  Seen here: `WavePatchInit`'s second argument is `NumHumanPlayers`, loaded into `r4` by the loop condition; the extern was missing the parameter (InitWaterAndWaves).
 - **`x / 8` vs `x * (1.0f / 8)`**: with a float constant folded to a multiply, `x / 8` puts the constant second (`fmuls f0, f1, fConst`) and `x * 0.125f` puts it first (MTHPCalcNeedMemory, like `/ 2.0f` in wrhudmap).
 - **A compare with a double `0.0` loads an 8-byte zero from `.sdata2`** (`lfd`, then `fcmpu` with the constant first): `if (det == 0.0)`, not `0.0f` (SegmentsIntersect2D).
 

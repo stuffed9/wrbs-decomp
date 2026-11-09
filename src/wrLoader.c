@@ -1,5 +1,6 @@
 #include <dolphin.h>
 #include <string.h>
+#include <wr/wrLoader.h>
 
 // Background file loader: a thread that reads (and decompresses) the files queued by LoaderAddFile.
 // Only the queueing functions are left: LoaderInit, LoaderUpdate and LoaderDoneCallBack were stripped.

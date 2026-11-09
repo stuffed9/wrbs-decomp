@@ -2,6 +2,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "placeholder.h"
+#include <wr/wrMusic.h>
 
 // Background music streamed from disc with the DVD streaming audio feature (AI stream).
 // One track plays at a time. A request while another track plays is parked as "pending",
@@ -62,17 +63,10 @@ extern s32 MusicVolSetting;
 extern u8* MusicFileDefaultVolumes;
 extern s8 MenuMusicTrackIdMaybe;
 
-
 s32* ActiveVolSettingPtr = &MusicVolSetting;
 s32 MusicStreamStatusPollCounter;
 
 static MusicStream Music;
-
-void StartPendingMusic(void);
-void UpdateMusicFadeIn(void);
-void PauseMusicStream(void);
-void FadeOutMusic(int frames);
-void ApplyMusicStreamVolume(void);
 
 // TODO: the original spills result to the stack (a local MusicStreamStatus, copied into audioStatus) and
 // ends with a dead signed compare of it against 0 (eqv/subfc/addze); no spelling matched it yet

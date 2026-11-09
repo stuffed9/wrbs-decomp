@@ -6,6 +6,9 @@
 #include <wr/cpuracerstate.h>
 #include <wr/jetski.h>
 #include <wr/racecontext.h>
+#include <wr/mathUnk_80099F88.h>
+#include <wr/wrJetSkiCpu.h>
+#include <wr/wrSetCourse.h>
 
 // The CPU racers: which racing line node each one heads for, where it aims, and the stick, buttons and
 // speed factor that follow from that.
@@ -49,32 +52,6 @@ extern u32 StartCountdownFramesPerStep;
 extern const s32 lbl_802BCD20[][42];
 extern const f32 lbl_80171E08[];
 extern const f32 lbl_80171E48[];
-
-u32 anotherRand(void);
-void FindAABBsContainingXZ(s16* first, s16* second, f32 x, f32 z);
-
-void AssignRandomCpuProfiles(void);
-void CpuStartCountdownThrottle(void);
-void CpuFullDrive(void);
-void CpuUpdateTargetNode(void);
-void CpuRefreshTargetNodeInfo(void);
-void CpuUpdateRecoveryAndRacerProximity(void);
-void CpuCheckNearRampOBB(void);
-void CpuUpdateRecoveryButtons(void);
-void CpuUpdatePostFinishThrottle(void);
-void CpuAdjustPitchForWaveAndWater(void);
-void CpuAdjustAimToAvoidPlayer(void);
-s16 CheckCpuLookaheadOutsideCorridorMaybe(f32* outDot);
-void CpuComputeSteeringInput(void);
-void CpuApplyStuckRecoverySteering(f32 steer);
-void CpuUpdateGroundReferenceDirection(void);
-void Normalize2D(f32* x, f32* z);
-void CpuUpdateNodeLineDistancesAndDirections(void);
-f32 DistPointToLine2D(f32 px, f32 pz, f32 ax, f32 az, f32 bx, f32 bz);
-s32 CheckPointOrientation(f32 px, f32 pz, f32 ax, f32 az, f32 bx, f32 bz);
-void ComputeSegment2DDirAndLength(CpuSegment2D* seg);
-void CpuUpdateAimPoint(void);
-void CpuComputeAimPoint(s32 nearTarget);
 
 #include "wrJetSkiCpuData.h"
 

@@ -2,6 +2,7 @@
 #include <string.h>
 #include <wr/jetski.h>
 #include <wr/racecontext.h>
+#include <wr/wrRumble.h>
 
 // Controller rumble. Each pad has a rumble intensity (0-256) that decays every frame; the motor is
 // switched on and off so that it runs for intensity/256 of the frames.
@@ -27,8 +28,6 @@ extern s32 NextGameState;
 extern s32 RacePhaseMaybe;
 extern s16 RaceControlModeMaybe;
 extern s8 IntroCameraActive;
-
-void StopAllRumble(void);
 
 static const SurfaceRumble SurfaceRumbles[18] = {
     { 50, 30 },  { 70, 50 }, { 50, 30 }, { 50, 50 },  { 50, 30 }, { 50, 30 },  { 64, 30 }, { 100, 70 }, { 50, 70 },

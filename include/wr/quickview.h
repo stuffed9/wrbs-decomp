@@ -46,4 +46,7 @@ void DrawQvMeshObject(QvStruct* qv, s32 idx);
 void DrawQvMeshObjectReflectionVariant(QvStruct* qv, s32 idx);
 void DrawQvObjectRange(QvStruct* qv, s32 first, s32 last);
 
+typedef struct QvStruct QvStruct;
+void FreeQvStruct(QvStruct* qv);
+
 #endif // WR_QUICKVIEW_H

@@ -3,6 +3,14 @@
 #include <string.h>
 #include <charPipeline/texPalette.h>
 #include "placeholder.h"
+#include <musyx.h>
+#include <wr/wave.h>
+#include <wr/waveBG.h>
+#include <wr/wrMainMenu.h>
+#include <wr/wrMemCard.h>
+#include <wr/wrMusic.h>
+#include <wr/wrSaveData.h>
+#include <wr/wrSound.h>
 
 // The memory card: the save file buffers, the password cipher and the memory card screens.
 
@@ -21,24 +29,7 @@ extern u32 ButtonDownBitfield[PAD_MAX_CONTROLLERS];
 extern PADStatus PadStatus[PAD_MAX_CONTROLLERS];
 extern s16 SmthDvdCheckDiskFailed;
 
-u32 PlaySfx(u16 fxId, s16 volume, u8 pan);
-void WaveBGInit(void);
-void WaveBGEnd(void);
-void WaveBGUpdate(void);
-void WaveBGDraw(void);
-void SetupWaveBGPerspective(void);
-void DrawScreenSpaceWaterOverlay(GXTexObj* tex, s32 x, s32 y, s32 width, s32 height, s32 alpha, f32 refraction);
-void SndQuit(void);
-void ShutdownMusicStreamBlocking(void);
-void LCDisable(void);
 s32 CARDFormatAsync(s32 chan, void (*callback)(s32, s32));
-void WaveLoadTPLAdd(void* dst, const char* path);
-void CancelDVDReadByFilename(const char* path);
-void LoadGameDataFromSaveSlot(void);
-void ResetGameDataToDefaults(void);
-void ResetCharacterAndControllerMenuSettings(void);
-void StoreGameDataToSaveSlot(void);
-s32 PollAsyncTexPaletteLoadsMaybe_80011350(void);
 
 char* CardFileName = "WAVERACE BLUESTORM";
 
@@ -92,21 +83,6 @@ s16 SaveSlotPanelBrightness[3];
 s8 lbl_80691AFA;
 s32 lbl_80691AFC;
 s16 lbl_80691B00[4];
-
-void InitCardSaveFile(s32 index);
-void ReadCardSaveFile(void);
-void WriteSaveSlotToCard(void);
-void CreateCardSaveFile(void);
-void VerifyAndRepairCardSaveFile(void);
-void CreateNewSaveInSlot(void);
-void LoadSelectedSaveSlot(void);
-void BeginSaveSlotSelect(void);
-void UpdateSaveSlotSelect(void);
-void DrawFullscreenColorQuad(s32 red, s32 green, s32 blue, s32 alpha);
-void DrawTintedTextureAt(s32 index, s32 x, s32 y, GXColor color0, GXColor color1);
-void DrawTexturedPanelWithOverlayMaybe_800d5574(s32 x, s32 y, s32 width, s32 height, s32 fadeAlpha, s32 progress);
-void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha);
-void DrawSaveSlotSelect(void);
 
 // CRC-32, with a nonstandard initial value and with the bits fed in at the bottom
 // TODO: 3 lines left: the original has a dead `b` after the return, like the cipher functions below.
@@ -280,8 +256,6 @@ s32 strToData(char* str, char* data, s32 length) {
     memcpy(str, copy, length);
     return size;
 }
-
-void InitMemCardBuffersAndDefaults(void);
 
 // TODO: these unused vectors only explain the first copy of them in .rodata, which nothing reads.
 void MemCardSystemInit(void) {

@@ -1,5 +1,6 @@
 #include <dolphin.h>
 #include <math.h>
+#include <wr/mathUnk_80099F88.h>
 
 // Sine lookup table: 4096 entries for a full turn, filled by InitSinTable.
 extern f32 SinTable[4096];

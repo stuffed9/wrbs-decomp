@@ -142,4 +142,13 @@ u32 SndAuxCallbackUpdateSettingsReverbSTD(SND_AUX_REVERBSTD* rev);
 void SndAuxCallbackChorus(u8 reason, SND_AUX_INFO* info, void* user);
 u32 SndAuxCallbackPrepareChorus(SND_AUX_CHORUS* ch);
 
+void SndQuit(void);
+s32 SndReadFlag(u8 num);
+BOOL SndStreamActivate(u32 stid);
+void SndStreamDeactivate(u32 stid);
+void SndStreamFree(u32 stid);
+void SndStreamFrq(u32 stid, u32 frq);
+void SndStreamMixParameter(u32 stid, u8 vol, u8 pan, u8 span, u8 fxvol);
+s32 SndWriteFlag(u8 num, s32 value);
+
 #endif // MUSYX_H

@@ -6,6 +6,9 @@
 #include <wr/cpuracerstate.h>
 #include <wr/jetski.h>
 #include <wr/racecontext.h>
+#include <wr/mathUnk_80099F88.h>
+#include <wr/wrCamera.h>
+#include <wr/wrSoundQueue.h>
 
 // The race camera: follows the jetski, zooms with the speed and the player's proximity setting.
 
@@ -96,20 +99,6 @@ extern RaceContext RaceContexts[];
 extern Buoy TrackBuoyArray[];
 extern CpuRacerState CpuRacerStates[];
 extern f32 SinTable[4096];
-
-f32 atan2(f32 y, f32 x);
-void Camera_MTXPerspectiveOffset(f32 fov, f32 aspect, f32 nearZ, f32 farZ, f32 offX, f32 offY, Mtx44 out);
-void QueueVoiceSfx(u32 fxId, u16 sndFlag0Value, u16 priority, u16 delay, u16 timeout, u32 flags);
-
-void UpdateCameraImpactWobble(s32 player);
-void UpdateCameraInputAndTargets(void);
-void UpdateCameraFollowJetSki(s32 player);
-void GetFallenCamBehindDirMaybe(s32 player, Vec2* out);
-s16 FindNearestBuoy(f32 x, f32 z);
-void CopyCamPosToCamera(s32 player);
-void CameraUpdateForwardAndUp(Camera* cam);
-void BuildCameraViewAndProjMtx(s32 player);
-s32 UpdateRacerCatchingUpWarning(s32 player);
 
 // Rodata
 static const CameraController DefaultCameraController = {

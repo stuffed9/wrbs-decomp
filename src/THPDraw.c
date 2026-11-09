@@ -1,4 +1,5 @@
 #include <dolphin.h>
+#include <wr/THPDraw.h>
 
 // The Dolphin SDK's THP player sample (THPDraw.c), modified by NST.
 // Changes from the SDK version: THPGXRestore also enables alpha updates,

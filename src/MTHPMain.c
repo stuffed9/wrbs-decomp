@@ -1,6 +1,8 @@
 #include <dolphin.h>
 #include <string.h>
 #include "placeholder.h"
+#include <wr/MTHPMain.h>
+#include <wr/THPDraw.h>
 
 // The movie player, built on the early THP decoder library. The .mvm files are not standard THP
 // (see docs/MVM movie format.md): a small header, a frame table and baseline JPEG frames.
@@ -83,30 +85,6 @@ s32 THPCalcDecodeWorkSize(MTHPDecodeDesc* desc, u16 height);
 THPFileInfo* THPVideoDecode(MTHPFrameSize* size, s32* status, THPFileInfo* work, void* data, MTHPDecodeDesc* desc);
 void THPDecompress640x480(THPFileInfo* work, u8* y, u8* u, u8* v);
 void THPDecompress512x448(THPFileInfo* work, u8* y, u8* u, u8* v);
-void THPGXRestore(void);
-void THPGXYuv2RgbSetup(GXColor color);
-void THPGXYuv2RgbDraw(u8* y_data, u8* u_data, u8* v_data, s16 x, s16 y, s16 textureWidth, s16 textureHeight,
-                      s16 polygonWidth, s16 polygonHeight);
-
-void LoadTPHMovie(char* path, u8 flags);
-BOOL IsTHPMovieReadyToStart(void);
-void StartTHPMoviePlayback(void);
-BOOL HasTHPMovieDecodedFrame(void);
-void StopTHPMovieReadsAndPlayback(void);
-BOOL IsTHPMovieReadIdle(void);
-void StopTHPVideoAndFree(void);
-void THPCallback(s32 result, DVDFileInfo* fileInfo);
-void MTHPSetStreaming(MTHPPlayer* p, s32 streaming);
-s32 MTHPCalcNeedMemory(MTHPPlayer* p);
-void MTHPSetBuffer(MTHPPlayer* p, void* buf);
-void MTHPSetLoop(MTHPPlayer* p, s32 loop);
-void MTHPResetPlaybackState(MTHPPlayer* p);
-BOOL MTHPOpen(MTHPPlayer* p, char* path);
-void MTHPStartPlayback(MTHPPlayer* p);
-BOOL MTHPAdvanceFrameAndDecode(MTHPPlayer* p);
-void MTHPReadNextFrameAsync(MTHPPlayer* p);
-void MTHPDrawCurrentFrame(MTHPPlayer* p, s16 x, s16 y, GXColor color);
-void THPCloseFileAndWait(MTHPPlayer* p);
 
 extern s32 MovieFinished; // wrIntroMovie.c
 

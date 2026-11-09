@@ -2,6 +2,7 @@
 #include <libc/math.h>
 #include <wr/jetski.h>
 #include <wr/rideranim.h>
+#include <wr/wrAnimUnk_80048B34.h>
 
 // Computes the rider's bone lengths and rest offsets from the first animation of its set.
 // TODO: the name of this file is unknown; it holds the code from 0x80048B34 to OrthonormalizeBoneFrame.

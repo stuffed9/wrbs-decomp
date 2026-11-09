@@ -1,6 +1,11 @@
 #include <dolphin.h>
 #include <charPipeline/texPalette.h>
 #include <string.h>
+#include <wr/soundstack.h>
+#include <wr/wave.h>
+#include <wr/waveBG.h>
+#include <wr/wrCredits.h>
+#include <wr/wrMusic.h>
 
 // The staff credits: a new line starts every 45 frames. Its letters fly in underwater with some decoys,
 // move to their place, surface together and scroll up, then sink.
@@ -30,21 +35,6 @@ typedef struct CreditsMusic {
     s32 track;
     s32 frames; // how long it plays before it fades out
 } CreditsMusic;
-
-void LoadSoundStateStack(s32 a, s32 b);
-void PlayMusicStream(s32 stream, s32 a, s32 b, s32 flags);
-void FadeOutMusic(s32 frames);
-u32 RngStateRand(void);
-void WaveBGInit(void);
-void WaveBGEnd(void);
-void WaveBGUpdate(void);
-void WaveBGDraw(void);
-void WaveBGCrossfadeBGImage(GXTexObj* tex, s32 frames);
-void SetupWaveBGPerspective(void);
-void WaveBG_AddRippleCircle(s32 x, s32 y, s32 radius, s32 strength);
-void WaveLoadTPL(TEXPalettePtr* pal, char* path);
-void DrawScreenSpaceWaterOverlay(GXTexObj* tex, s32 x, s32 y, s32 width, s32 height, s32 alpha, f32 refraction);
-void DrawScreenSpaceWaterTint(GXTexObj* tex, s32 x, s32 y, s32 width, s32 height, s32 alpha, f32 refraction);
 
 extern s32 NextGameState;
 extern u32 ButtonDownBitfield[];

@@ -29,6 +29,13 @@ To check a header change, rebuild the TUs that include it and compare the `.o` f
   The SDK header's `_half` and `_three` were emitted at the start of `.sdata2`, where the original has `.5` and `3.0` in first-use order, in the middle of the section.
   With literals in `include/libc/math.h`, wrSetCourse's `.sdata2` matches byte for byte, and the 8 other TUs that include it keep their `.text` and lose exactly those 0x20 bytes.
 
+Each TU's external functions are declared in `include/wr/<TU>.h`, and the `.c` file includes its own header, so the compiler rejects a definition that disagrees with it.
+`quickView.c` uses the existing `wr/quickview.h`, and `wrParticle.c` uses `wr/particle.h`.
+Don't write a local declaration of another TU's function: add the prototype to that TU's header.
+The section "Not decompiled yet" holds signatures deduced from callers, and they should move up and be checked when the function is written.
+Where a type is only passed by pointer, the header forward-declares it, like `typedef struct JetSki JetSki;`.
+Check for calls without a prototype by compiling with `-requireprotos`: MWCC otherwise accepts them silently.
+
 ## SDK sources
 
 Seen here: the DOL has `Dolphin OS $Revision: 37 $` built `Jul 19 2001 05:43:42`, the same OS as pikmin's GPIJ01/GPIE01 (`OS_BUILD_VERSION 20010719L` in `refs/pikmin/include/Dolphin/OS/OSVersion.h`).

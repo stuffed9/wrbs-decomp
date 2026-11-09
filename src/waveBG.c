@@ -2,6 +2,11 @@
 #include <charPipeline/texPalette.h>
 #include <placeholder.h>
 #include <string.h>
+#include <wr/waveBG.h>
+#include <wr/wrMain.h>
+#include <wr/wrMusic.h>
+#include <wr/wrPad.h>
+#include <wr/wrSound.h>
 
 // The animated water behind menus and the title screen: a 128x96 grid of ripple cells that is
 // simulated every frame and drawn as a warped full screen image.
@@ -106,40 +111,6 @@ extern u8 MenuMusicTrackIdMaybe;
 
 u32 OSGetProgressiveMode(void);
 void OSSetProgressiveMode(u32 mode);
-
-void PollPadsAndMapControllers(void);
-u32 PlaySfx(u16 fxId, s16 volume, u8 pan);
-void FadeOutMusic(s32 frames);
-s32 GetPlayingMusicFileIdx(void);
-void PlayMusicStream(s32 stream, s32 a, s32 b, s32 flags);
-void UpdateMusicStream(void);
-void BeginFrameGX(void);
-void EndFrameAndPresent(void);
-
-void WaveBG_AddRippleCircle(s32 x, s32 y, s32 radius, s32 strength);
-void WaveBG_AddRippleRect(s32 x, s32 y, s32 w, s32 h, s32 strength);
-void WaveBG_AddRippleFromTexture(s32 x, s32 y, s32 width, s32 height, s32 strength, GXTexObj* maskTex);
-void WaveBG_SpawnSplashParticlesMaybe(s32 x, s32 y, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8);
-void WaveBGSpawnSweepingWaveFront(s32 arg0);
-void WaveBGUpdateRippleEmitters(s32 count);
-void WaveBGSpawnRandomDrops(s32 interval, s32 amplitude);
-void WaveBGSimulateRippleGrid(void);
-void WaveBGUpdateTitleScreen(void);
-void WaveBGUpdateProgressiveScanPrompt(void);
-void WaveBGUpdateWidget(void);
-void WaveBGUpdateWaves(void);
-void DrawOceanWaterMeshStrip_800156f8(void);
-void DrawScreenSpaceWaterOverlay(f32 refraction, GXTexObj* tex, s32 x, s32 y, s32 width, s32 height, s32 alpha);
-void DrawTexQuadOnWater(f32 x, f32 y, f32 w, f32 h, f32 rippleStrength, GXTexObj* tex, u8 alpha, GXColor* tint);
-void DrawTintedWaterEffectPanel_80016de8(f32 refraction, GXTexObj* tex, s32 x, s32 y, s32 width, s32 height, u8 alpha, GXColor* tint0, GXColor* tint1);
-void DrawScreenSpaceWaterTint(f32 refraction, GXTexObj* tex, s32 x, s32 y, s32 width, s32 height, u8 alpha);
-void DrawRippledTileOverlay(f32 rippleStrength, GXTexObj* glyphTex, s32 x, s32 y, s32 width, s32 height, u8 alpha, GXColor* tintColor, GXTexObj* baseTex);
-void WaveBG_DrawWaterMeshMaybe(void);
-void WaveBGDrawVariantA(void);
-void WaveBGDrawVariantB(void);
-void WaveBGDrawVariantC(void);
-void WaveBGDrawVariantD(void);
-void WaveBGCrossfadeBGImage(GXTexObj* tex, s32 duration);
 
 void WaveBGUpdate(void) {
     if (lbl_806910B2 != 4 && lbl_806910B2 != 6 && lbl_806910B2 != 11 && lbl_806910B2 != 12 && lbl_806910B2 != 13 &&
@@ -678,7 +649,7 @@ void DrawOceanWaterMeshStrip_800156f8(void) {
 
 // TODO: far from matching: the original keeps more values in FPRs (10 saved) and nests the clip tests, and the vertex expressions still differ in order.
 // The TEV, vertex and mesh logic was read from the m2c draft and the asm, but not yet checked line by line.
-void DrawScreenSpaceWaterOverlay(f32 refraction, GXTexObj* tex, s32 x, s32 y, s32 width, s32 height, s32 alpha) {
+void DrawScreenSpaceWaterOverlay(GXTexObj* tex, s32 x, s32 y, s32 width, s32 height, s32 alpha, f32 refraction) {
     s32 left;
     s32 right;
     s32 top;
@@ -802,7 +773,7 @@ void DrawScreenSpaceWaterOverlay(f32 refraction, GXTexObj* tex, s32 x, s32 y, s3
 }
 
 // TODO: as DrawScreenSpaceWaterOverlay.
-void DrawTexQuadOnWater(f32 x, f32 y, f32 w, f32 h, f32 rippleStrength, GXTexObj* tex, u8 alpha, GXColor* tint) {
+void DrawTexQuadOnWater(GXTexObj* tex, s32 alpha, GXColor tint, f32 x, f32 y, f32 w, f32 h, f32 rippleStrength) {
     s32 left;
     s32 right;
     s32 top;
@@ -853,7 +824,7 @@ void DrawTexQuadOnWater(f32 x, f32 y, f32 w, f32 h, f32 rippleStrength, GXTexObj
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     color.r = color.g = color.b = color.a = alpha;
     GXSetTevColor(GX_TEVREG0, color);
-    GXSetTevColor(GX_TEVREG1, *tint);
+    GXSetTevColor(GX_TEVREG1, tint);
     GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
@@ -934,7 +905,7 @@ void DrawTexQuadOnWater(f32 x, f32 y, f32 w, f32 h, f32 rippleStrength, GXTexObj
 }
 
 // TODO: as DrawScreenSpaceWaterOverlay.
-void DrawTintedWaterEffectPanel_80016de8(f32 refraction, GXTexObj* tex, s32 x, s32 y, s32 width, s32 height, u8 alpha, GXColor* tint0, GXColor* tint1) {
+void DrawTintedWaterEffectPanel_80016de8(GXTexObj* tex, s32 x, s32 y, s32 width, s32 height, s32 alpha, GXColor tint0, GXColor tint1, f32 refraction) {
     s32 left;
     s32 right;
     s32 top;
@@ -980,8 +951,8 @@ void DrawTintedWaterEffectPanel_80016de8(f32 refraction, GXTexObj* tex, s32 x, s
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     color.r = color.g = color.b = color.a = alpha;
     GXSetTevColor(GX_TEVREG0, color);
-    GXSetTevColor(GX_TEVREG1, *tint0);
-    GXSetTevColor(GX_TEVREG2, *tint1);
+    GXSetTevColor(GX_TEVREG1, tint0);
+    GXSetTevColor(GX_TEVREG2, tint1);
     GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
@@ -1038,7 +1009,7 @@ void DrawTintedWaterEffectPanel_80016de8(f32 refraction, GXTexObj* tex, s32 x, s
 }
 
 // TODO: as DrawScreenSpaceWaterOverlay.
-void DrawScreenSpaceWaterTint(f32 refraction, GXTexObj* tex, s32 x, s32 y, s32 width, s32 height, u8 alpha) {
+void DrawScreenSpaceWaterTint(GXTexObj* tex, s32 x, s32 y, s32 width, s32 height, s32 alpha, f32 refraction) {
     s32 left;
     s32 right;
     s32 top;
@@ -1649,10 +1620,10 @@ void WaveBGEnd(void) {
             UpdateMusicStream();
             TEXGetGXTexObjFromPalette(lbl_8069108C, &tex, 15);
             width = GXGetTexObjWidth(&tex);
-            DrawScreenSpaceWaterOverlay(0.0f, &tex, 210, 129, width, GXGetTexObjHeight(&tex), alpha);
+            DrawScreenSpaceWaterOverlay(&tex, 210, 129, width, GXGetTexObjHeight(&tex), alpha, 0.0f);
             TEXGetGXTexObjFromPalette(lbl_8069108C, &tex, (ProgressiveScanPrompt & 4) ? 14 : 13);
             width = GXGetTexObjWidth(&tex);
-            DrawScreenSpaceWaterOverlay(0.0f, &tex, 207, 211, width, GXGetTexObjHeight(&tex), alpha);
+            DrawScreenSpaceWaterOverlay(&tex, 207, 211, width, GXGetTexObjHeight(&tex), alpha, 0.0f);
             EndFrameAndPresent();
         }
         VIWaitForRetrace();

@@ -1,6 +1,9 @@
 #include <dolphin.h>
 #include <string.h>
 #include "placeholder.h"
+#include <wr/wrMain.h>
+#include <wr/wrReset.h>
+#include <wr/wrSndArchive.h>
 
 // The sound data archive, sound/snddata.obj: every sound file is read from it by name.
 // The file name is a guess.
@@ -21,10 +24,6 @@ typedef struct SndArchiveEntry {
 } SndArchiveEntry;
 
 extern OSHeapHandle SoundHeap;
-
-void CheckResetRequest(s32);
-void HandleDiscError(void);
-void CloseSndDataArchive(void);
 
 static char SndDataArchivePath[0x20];
 DVDFileInfo SoundEffectsDVDFileInfo;

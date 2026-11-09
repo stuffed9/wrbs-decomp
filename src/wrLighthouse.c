@@ -7,6 +7,7 @@
 #include <wr/filecontents.h>
 #include <wr/qvstruct.h>
 #include <wr/weatherparams.h>
+#include <wr/wrLighthouse.h>
 
 // The rotating lighthouse beam of the courses with a lighthouse (Strongwater Keep...).
 
@@ -22,7 +23,6 @@ extern Mtx CurViewMtx;
 extern GXColor lbl_80690BA0;
 extern f32 lbl_80691BC8;
 extern f32 lbl_80691BCC;
-
 
 // Where the lighthouse of each course stands. Only courses 2, 3 and 7 have one.
 static Vec LighthousePositions[11] = {
@@ -123,8 +123,6 @@ void UpdateLighthouseBeam(void) {
     }
 }
 
-void DrawLighthouseGlare(void);
-
 void DrawLighthouse(void) {
     GXColor fogColor;
     Mtx rot;
@@ -169,7 +167,6 @@ void DrawLighthouse(void) {
                  Cameras[PlayerWindowToRender].farZ, fogColor2);
     }
 }
-
 
 // Texture coordinates of the glare quad
 u8 LighthouseGlareTexCoords[4][2] = { { 0, 0 }, { 0, 1 }, { 1, 1 }, { 1, 0 } };

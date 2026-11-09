@@ -4,6 +4,8 @@
 #include <libc/string.h>
 #include <wr/jetski.h>
 #include <wr/rideranim.h>
+#include <wr/wrAnim.h>
+#include <wr/wrCollision.h>
 
 // Rider skeleton animation: samples AnimData into PoseSlots, blends them and solves the arms and legs.
 
@@ -17,8 +19,6 @@ extern JetSki JetSkis[];
 extern AvgSpeedRing lbl_805A4A00;
 
 extern Mtx sJetSkiViewPosMtx[][20];
-
-f32 ProbeTerrainTriangle(HullPoint* probe);
 
 void OrthonormalizeBoneFrame(BoneFrame* bone) {
     f32 lenSq;

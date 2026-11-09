@@ -6,6 +6,9 @@
 #include <wr/coursefiles.h>
 #include <wr/filecontents.h>
 #include <wr/quickview.h>
+#include <wr/binView.h>
+#include <wr/editMesh.h>
+#include <wr/wrCourse.h>
 
 // The course: loads its scenes from the .env file, sorts their objects into a grid of cells and their submeshes
 // into draw passes, draws the visible ones, and draws the scenes' sprites.
@@ -32,11 +35,6 @@ extern Mtx lbl_8039E200;
 extern Mtx WorldYToHeightRampTexMtx_Bias5;
 extern Mtx WorldXZToWavePatchUVTexMtx;
 extern GXColor WhiteColor;
-
-s32 GetSizeOfSetupDLListP(QvStruct* qv);
-s32 BinViewMakeObjSetupDL(QvStruct* qv, s32 size);
-void DrawQvGeomSubMeshRangeSorted(GeomStruct* obj, s32 first, s32 count);
-void SetFogTypeOnly(GXFogType type);
 
 #include "wrCourseData.h"
 
@@ -668,7 +666,6 @@ void SpriteInit(void) {
 
             if (remap[i] >= 0) {
                 s32 ref = refs[i];
-
 
                 if (ref < 0) {
                     GXInitTexObj(&SpriteTexObjs[k][remap[i]], SpriteFallbackTexture, 8, 8, GX_TF_I4, GX_CLAMP, GX_CLAMP, GX_FALSE);

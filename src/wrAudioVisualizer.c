@@ -3,6 +3,8 @@
 #include <stdlib.h>
 #include "wr/jetski.h"
 #include "placeholder.h"
+#include <wr/wrAudioVisualizer.h>
+#include <wr/wrSound.h>
 
 // The visualizer of the sound test screen: draws the audio captured from the AI DMA into a C8 texture.
 // TODO: only AudioSettingsDMACallback, AudioVisualizerLerpPalette and AudioVisualizerFree match; see todo.md.
@@ -65,8 +67,6 @@ extern u8 SoundTestCheatCharacter;
 extern f32 SinTable[4096];
 extern s32 ButtonDownBitfield[4];
 extern JetSki JetSkis[];
-
-u32 PlaySfx(u16 fxId, s16 volume, u8 pan);
 
 #define VIS_ABS(x) ((x) >= 0 ? (x) : -(x))
 
@@ -1014,8 +1014,6 @@ void AudioVisualizerFree(void) {
     }
     AudioVisualizerState = NULL;
 }
-
-
 
 // TODO: registers and frame (0x10 too small). It reads n / 2 consecutive samples, not every second one.
 void AudioSettingsComputeSpeakerLevels(s32 mode, u8* levels) {

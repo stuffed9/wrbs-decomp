@@ -1,6 +1,7 @@
 #include <dolphin.h>
 #include <string.h>
 #include <wr/jetski.h>
+#include <wr/wrPad.h>
 
 // Controller polling: reads the pads, fixes up the sticks and the d-pad, and maps the connected controllers
 // to players, so that player n's pad is PadStatus[n] afterwards.
