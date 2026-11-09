@@ -19,18 +19,32 @@ extern s32 PasswordBestLapTimeMs;
 extern s32 PasswordScore;
 extern s32 PasswordTotalTimeMs;
 
+// A sprite tile of the name entry and result screens, drawn with a ripple
+typedef struct NameEntryTile {
+    s16 targetX; // 0x0, where the tile rests
+    s16 targetY; // 0x2
+    s16 startX; // 0x4, where it flies in from
+    s16 startY; // 0x6
+    s16 x; // 0x8
+    s16 y; // 0xA
+    s16 phase; // 0xC
+    s16 timer; // 0xE
+    s16 glyphIndex; // 0x10, sprite of the TPL, negative when the tile is not used
+    s16 baseIndex; // 0x12
+} NameEntryTile;
+
 typedef struct NameEntryBuf {
-    u8 unk0[0xA0];
+    NameEntryTile tiles[8];
     char name[8]; // 0xA0
     u8 unkA8[4]; // 0xA8
 } NameEntryBuf;
 
 // .bss, declared in reverse order of address
-u8 lbl_80656D1C[0x640]; // TODO: the object is 0x644 bytes in symbols.txt
+NameEntryTile lbl_80656D1C[80]; // TODO: the object is 0x644 bytes in symbols.txt
 char ResultPasswordCode[16]; // lbl_80656CA8, 0 when the player does not qualify
 char ResultTextLines[5][20]; // lbl_80656CB8
 NameEntryBuf lbl_80656BFC;
-u8 lbl_806568B4[0x348];
+NameEntryTile lbl_806568B4[42];
 DVDFileInfo NameEntryTPLDVDFileInfo;
 extern s32 lbl_80691B34;
 extern s8 lbl_80691B38;
@@ -39,13 +53,32 @@ extern TEXPalettePtr NameEntryTexPalette;
 extern s16 lbl_80691B0C;
 extern s32 lbl_80691B10;
 extern s16 lbl_80691B14;
+extern s16 lbl_80691B18;
+extern s16 lbl_80691B30;
+extern f32 SinTable[];
+extern u32 ButtonDownBitfield[];
 extern s16 lbl_80691B26;
 extern s16 lbl_80691B28;
 extern s16 lbl_80691B2A;
+extern s16 lbl_80691B58;
+extern s16 lbl_80691B16;
+extern s16 lbl_80691B54;
+extern s16 lbl_80691B56;
+extern s32 lbl_80691B2C;
+extern s16 NormalChampionshipCleared[4];
+extern char lbl_802E54BC[];
+void NameEntryDraw(void);
+void UnpackTexPalette(TEXPalettePtr pal);
+extern s16 lbl_80691B5A;
+extern s16 PasswordAcceptedOrDolphinMode;
+extern Mtx44 lbl_806567A4;
+extern Mtx lbl_806567E4;
 extern s16 lbl_80691B3C;
 extern s16 lbl_80691B50;
 
 #define MENU_STATE 4
+#define MAX_ZERO(x) ((x) & ~((x) >> 31))
+#define BIT(x, n) (((x) >> (n)) & 1)
 
 void NameEntryInit(void) {
     PAD_STACK(16);
@@ -72,6 +105,86 @@ void NameEntryEnd(void) {
         OSFreeToHeap(__OSCurrHeap, NameEntryTexPalette);
     }
     NameEntryTexPalette = NULL;
+}
+
+void DrawRecordNameEntryBackgroundMaybe(void) {
+    GXColor color = {0x80, 0xC4, 0xFF, 0x00};
+    GXTexObj glyphTex;
+    GXTexObj baseTex;
+    GXTexObj glyphTex2;
+    GXTexObj baseTex2;
+    NameEntryTile* tile;
+    s32 i;
+
+    if (lbl_80691B0C != 0 && lbl_80691B3C != 0) {
+        SetupWaveBGPerspective();
+        lbl_80691B30 = (lbl_80691B30 + 0x80) & 0xFFF;
+        tile = lbl_806568B4;
+        for (i = 0; i < 42; i++, tile++) {
+            s32 halfW;
+            s32 h;
+            s32 halfH;
+            u8 alpha;
+            f32 ripple;
+
+            TEXGetGXTexObjFromPalette(NameEntryTexPalette, &baseTex, (tile->glyphIndex & (NextGameState == MENU_STATE)) + 0x2A);
+            TEXGetGXTexObjFromPalette(NameEntryTexPalette, &glyphTex, tile->glyphIndex);
+            halfW = GXGetTexObjWidth(&glyphTex) / 2;
+            h = GXGetTexObjHeight(&glyphTex) / 2;
+            if (lbl_80691B10 == 2) {
+                halfW = halfW * (tile->phase + 0x300) / 1024;
+                halfH = h * (tile->phase + 0x300) / 1024;
+                color.a = 0x80 - (tile->phase >> 1);
+                alpha = (tile->phase << 6 >> 8) + 0xBF;
+                ripple = (0x100 - tile->phase) * (1.0f / 512);
+            } else {
+                ripple = 0.5f;
+                color.a = 0x80;
+                halfW = halfW * 3 / 4;
+                halfH = h * 3 / 4;
+                alpha = 0xBF;
+            }
+                DrawRippledTileOverlay(ripple * 0.5f, &glyphTex, tile->x - halfW, tile->y - halfH, halfW * 2, halfH * 2, alpha,
+                                   color, &baseTex);
+            if (lbl_80691B10 == 2) {
+                if (i == lbl_80691B18) {
+                    WaveBG_AddRippleCircle(tile->x, tile->y, halfW, 32.0f * SinTable[lbl_80691B30 & 0xFFF]);
+                    if (ButtonDownBitfield[0] & 0xF) {
+                        WaveBG_SpawnSplashParticlesMaybe(tile->x, tile->y, halfW, halfW * 3, 12, 5, 12, 60, 8);
+                    }
+                }
+            } else if (lbl_80691B10 == 1 || lbl_80691B10 == 6) {
+                WaveBG_AddRippleCircle(tile->x, tile->y, halfW, 80.0f * tile->phase / 30.0f);
+            }
+        }
+        tile = lbl_80656BFC.tiles;
+        for (i = 0; i < lbl_80691B14; i++, tile++) {
+            s32 halfW;
+            s32 halfH;
+
+            if (tile->timer <= 0) {
+                continue;
+            }
+            TEXGetGXTexObjFromPalette(NameEntryTexPalette, &baseTex2, (tile->glyphIndex & (NextGameState == MENU_STATE)) + 0x2A);
+            TEXGetGXTexObjFromPalette(NameEntryTexPalette, &glyphTex2, tile->glyphIndex);
+            halfW = GXGetTexObjWidth(&glyphTex2) / 2;
+            color.a = 0;
+            halfH = GXGetTexObjHeight(&glyphTex2) / 2;
+                DrawRippledTileOverlay((0xFF - tile->timer) / 255.0f, &glyphTex2, tile->x - halfW, tile->y - halfH, halfW * 2,
+                                   halfH * 2, tile->timer, color, &baseTex2);
+            if (tile->phase != 2) {
+                WaveBG_AddRippleCircle(tile->x, tile->y, halfW, 0x60);
+                WaveBG_SpawnSplashParticlesMaybe(tile->x, tile->y, halfW, halfW * 2, 4, 5, 10, 40, 8);
+            }
+        }
+        if (lbl_80691B10 == 4) {
+            WaveBG_AddRippleRect(0x134 - (lbl_80691B14 - 1) * 0x32 / 2, 0x184, (lbl_80691B14 * 2 - 1) * 0x32 / 2, 0x19,
+                                 0x80);
+        } else if (lbl_80691B10 != 6) {
+            WaveBG_AddRippleRect(0x134 - (lbl_80691B14 - 1) * 0x32 / 2, 0x184, (lbl_80691B14 * 2 - 1) * 0x32 / 2, 0x19,
+                                 32.0f * SinTable[lbl_80691B30 & 0xFFF]);
+        }
+    }
 }
 
 void PasswordEntryInit(void) {
@@ -104,7 +217,7 @@ void PasswordEntryEnd(void) {
 }
 
 // Draws sprite `index` of the TPL at (x, y) on the screen plane, tinted from `color0` (black of the texture) to `color1` (white)
-void DrawNameEntrySpriteDuotone(s32 index, s32 x, s32 y, GXColor* color0, GXColor* color1) {
+void DrawNameEntrySpriteDuotone(s32 index, s32 x, s32 y, GXColor color0, GXColor color1) {
     GXTexObj texObj;
     s32 width;
     s32 height;
@@ -119,8 +232,8 @@ void DrawNameEntrySpriteDuotone(s32 index, s32 x, s32 y, GXColor* color0, GXColo
         return;
     }
     GXInitTexObjWrapMode(&texObj, GX_CLAMP, GX_CLAMP);
-    GXSetTevColor(GX_TEVREG0, *color0);
-    GXSetTevColor(GX_TEVREG1, *color1);
+    GXSetTevColor(GX_TEVREG0, color0);
+    GXSetTevColor(GX_TEVREG1, color1);
     GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_C0, GX_CC_C1, GX_CC_TEXC, GX_CC_ZERO);
     GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_A0, GX_CA_A1, GX_CA_TEXA, GX_CA_ZERO);
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
@@ -251,5 +364,454 @@ void GenerateResultPasswordCode(void) {
             data.b[i] ^= lbl_80691B20[i % 5];
         }
         dataToStr((char*)data.b, ResultPasswordCode, 10);
+    }
+}
+
+void DrawPasswordEntryBackgroundMaybe(void) {
+    GXTexObj glyphTex;
+    GXColor color = {0x80, 0xC4, 0xFF, 0x00};
+    GXTexObj baseTex;
+    s32 height;
+    s32 i;
+    NameEntryTile* tile;
+
+    if (lbl_80691B0C == 0) {
+        return;
+    }
+    SetupWaveBGPerspective();
+    TEXGetGXTexObjFromPalette(NameEntryTexPalette, &glyphTex, 0x2E);
+    height = GXGetTexObjHeight(&glyphTex);
+    DrawScreenSpaceWaterOverlay(&glyphTex, 0, 0x20, GXGetTexObjWidth(&glyphTex), height, lbl_80691B3A, 0.0f);
+    if (lbl_80691B50 == 0) {
+        return;
+    }
+    tile = lbl_80656D1C;
+    for (i = 0; i < 80; i++, tile++) {
+        s32 radius;
+        s32 radiusY;
+        u8 alpha;
+        f32 ripple;
+
+        if (tile->glyphIndex < 0) {
+            continue;
+        }
+        TEXGetGXTexObjFromPalette(NameEntryTexPalette, &baseTex, tile->baseIndex);
+        TEXGetGXTexObjFromPalette(NameEntryTexPalette, &glyphTex, tile->glyphIndex);
+        if (tile->phase < 0) {
+            s32 t = -tile->phase;
+
+            radius = radiusY = ((t + 0x300) * 20) / 1024;
+            color.a = 0x80 - (t >> 1);
+            alpha = (t * 64 >> 8) + 0xBF;
+            ripple = (0x100 - t) * (1.0f / 256);
+        } else {
+            ripple = 1.0f;
+            color.a = 0x80;
+            radius = radiusY = 15;
+            alpha = 0xBF;
+        }
+        DrawRippledTileOverlay(ripple, &glyphTex, tile->x - radius, tile->y - radiusY, radius * 2, radiusY * 2, alpha,
+                               color, &baseTex);
+        if (lbl_80691B34 == 1 || lbl_80691B34 == 6) {
+            WaveBG_AddRippleCircle(tile->x, tile->y, radius, 80.0f * tile->phase / 30.0f);
+        }
+    }
+}
+
+// TODO: one instruction is scheduled differently (`li r4, 0x64` and `addi r3, r3, 0x33` before the call of sprite 0x33 + row + col).
+void PasswordEntryDraw(void) {
+    GXColor black = {0, 0, 0, 0};
+    GXColor white = {0xFF, 0xFF, 0xFF, 0xFF};
+    s32 t;
+    s32 row;
+    s32 col;
+    PAD_STACK(0x28);
+
+    if (lbl_80691B0C == 0 || lbl_80691B50 == 0 || lbl_80691B26 <= 0) {
+        return;
+    }
+    SetupWaveBGPerspective();
+    GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
+    DrawRecordNameEntryBackgroundMaybe();
+    GXSetProjection(lbl_806567A4, GX_PERSPECTIVE);
+    GXLoadPosMtxImm(lbl_806567E4, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR0A0);
+    GXSetTevOrder(GX_TEVSTAGE2, GX_TEXCOORD2, GX_TEXMAP2, GX_COLOR0A0);
+    GXSetNumTexGens(1);
+    GXSetNumTevStages(1);
+    GXSetNumChans(1);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 8);
+    white.r = 8;
+    white.g = 0x13;
+    white.b = 0x75;
+    white.a = lbl_80691B26 * 0x49 / 100;
+    DrawNameEntrySpriteDuotone(0x2C, 0, 0, black, white);
+    white.r = white.g = white.b = 0xFF;
+    white.a = lbl_80691B26;
+    DrawNameEntrySpriteDuotone(0x2D, 0, 0x18, black, white);
+    DrawNameEntrySpriteDuotone(0x2E, 0, 0x20, black, white);
+    if (lbl_80691B2A > 0) {
+        white.a = lbl_80691B2A;
+        DrawNameEntrySpriteDuotone(0x2F, 0x50, 0xA0, black, white);
+        t = VIGetRetraceCount() % 40 - 20;
+        t = (t ^ (t >> 31)) + ((t >> 31) & 1);
+        white.r = ((20 - t) * 0xFF + t * 128) / 20;
+        white.g = ((20 - t) * 0xDC + t * 128) / 20;
+        white.b = t * 128 / 20;
+        white.a = lbl_80691B2A;
+        DrawNameEntrySpriteDuotone(0x30, 0x64, 0x104, black, white);
+        if (PasswordAcceptedOrDolphinMode != 0) {
+            white.r = white.g = white.b = 0xFF;
+            DrawNameEntrySpriteDuotone(0x32, 0x64, 0xB4, black, white);
+            if (lbl_80691B5A == 0x40) {
+                row = 0;
+            } else if (lbl_80691B5A == 0x80) {
+                row = 3;
+            } else if (lbl_80691B5A == 0xC0) {
+                row = 6;
+            } else {
+                row = 9;
+            }
+            if (lbl_80691B58 == 0x10) {
+                col = 0;
+            } else if (lbl_80691B58 == 0x20) {
+                col = 1;
+            } else {
+                col = 2;
+            }
+            white.r = 0xFF;
+            white.g = 0xFF;
+            white.b = 0;
+            DrawNameEntrySpriteDuotone(0x33 + row + col, 0x64, 0xC8, black, white);
+        } else {
+            white.r = white.g = white.b = 0xFF;
+            DrawNameEntrySpriteDuotone(0x31, 0x64, 0xB4, black, white);
+        }
+    }
+    GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
+}
+
+// TODO: the sum of the 8 bits of the mode (its parity is checked) adds the bits in another order (bit 1 last, the original adds bits 1 to 7 and then bit 0).
+// The frame is 8 bytes smaller than the original's.
+void PasswordEntryUpdate(void) {
+    s32 prevState;
+    s32 prevFlag;
+    s16 savedCleared[4];
+    s32 d;
+
+    prevState = lbl_80691B10;
+    if (lbl_80691B50 == 0) {
+        return;
+    }
+    if (lbl_80691B3C != 0) {
+        prevFlag = lbl_80691B16;
+        NameEntryDraw();
+        if (lbl_80691B0C == 0) {
+            return;
+        }
+        if (prevFlag == 0 && lbl_80691B10 == 2 && (ButtonDownBitfield[0] & 0x200)) {
+            PlaySfx(0x27, 0x7F, 0x40);
+            lbl_80691B10 = 3;
+        }
+        lbl_80691B26 += 0x20;
+        d = 0xFF - lbl_80691B26;
+        lbl_80691B26 = 0xFF - MAX_ZERO(d);
+    } else {
+        lbl_80691B26 -= 0x20;
+        if (lbl_80691B26 < -0x40) {
+            lbl_80691B50 = 0;
+        }
+    }
+    if (prevState != 5 && lbl_80691B10 == 5 && lbl_80691B16 != 0) {
+        PasswordAcceptedOrDolphinMode = 0;
+        lbl_80691B56 = -1;
+        lbl_80691B54 = -1;
+        lbl_80691B58 = -1;
+        lbl_80691B5A = -1;
+        PasswordScore = 0;
+        PasswordBestLapIndex = 0;
+        PasswordBestLapTimeMs = 0;
+        PasswordTotalTimeMs = 0;
+        memset(ResultPasswordCode, 0, sizeof(ResultPasswordCode));
+        lbl_80690C48[2] = ' ';
+        lbl_80690C48[1] = ' ';
+        lbl_80690C48[0] = ' ';
+        lbl_80691B2C = 0;
+        if (strcmp(lbl_80656BFC.name, lbl_802E54BC) == 0) {
+            lbl_80691B5A = 0;
+            lbl_80691B58 = 0x10;
+            lbl_80691B54 = 0;
+            lbl_80691B56 = 0;
+            PasswordAcceptedOrDolphinMode = 1;
+        } else if (DecryptData((char*)lbl_80691B20, strToData(lbl_80656BFC.name, (char*)lbl_80691B20, 8)) == 0) {
+            PasswordAcceptedOrDolphinMode = (s8)lbl_80691B20[0];
+            lbl_80691B5A = (s8)lbl_80691B20[2] & 0xC0;
+            lbl_80691B58 = (s8)lbl_80691B20[2] & 0x30;
+            if (lbl_80691B5A == 0x40) {
+                lbl_80691B56 = 0;
+                lbl_80691B54 = lbl_80691B20[1];
+            } else {
+                lbl_80691B54 = (s8)lbl_80691B20[1] & 0xF;
+                lbl_80691B56 = ((s8)lbl_80691B20[1] >> 4) & 0xF;
+            }
+            if (!((BIT(PasswordAcceptedOrDolphinMode, 0) + (BIT(PasswordAcceptedOrDolphinMode, 1) + BIT(PasswordAcceptedOrDolphinMode, 2) + BIT(PasswordAcceptedOrDolphinMode, 3) + BIT(PasswordAcceptedOrDolphinMode, 4) + BIT(PasswordAcceptedOrDolphinMode, 5) + BIT(PasswordAcceptedOrDolphinMode, 6) + BIT(PasswordAcceptedOrDolphinMode, 7))) & 1)
+                || lbl_80691B5A == 0 || lbl_80691B58 == 0 || lbl_80691B54 < 0
+                || (lbl_80691B5A == 0x40 && lbl_80691B54 >= 0xC0)
+                || (lbl_80691B5A == 0xC0 && lbl_80691B54 != 0)
+                || (lbl_80691B5A == 0xC0 && lbl_80691B58 == 0x10 && lbl_80691B56 == 6)
+                || (lbl_80691B5A == 0xC0 && lbl_80691B58 == 0x10 && lbl_80691B56 == 3)
+                || (lbl_80691B5A == 0xC0 && lbl_80691B58 == 0x20 && lbl_80691B56 == 0)
+                || (lbl_80691B5A == 0xC0 && lbl_80691B58 == 0x20 && lbl_80691B56 == 3)
+                || (lbl_80691B5A == 0xC0 && lbl_80691B58 == 0x30 && lbl_80691B56 == 0)
+                || (lbl_80691B5A == 0x80 && lbl_80691B58 == 0x10 && lbl_80691B54 >= 5)
+                || (lbl_80691B5A == 0x80 && lbl_80691B58 == 0x20 && lbl_80691B54 >= 7)
+                || (lbl_80691B5A == 0x80 && lbl_80691B58 == 0x30 && lbl_80691B54 >= 8)
+                || (lbl_80691B5A == 0x80 && lbl_80691B58 == 0x10 && lbl_80691B56 == 6)
+                || (lbl_80691B5A == 0x80 && lbl_80691B58 == 0x10 && lbl_80691B56 == 3)
+                || (lbl_80691B5A == 0x80 && lbl_80691B58 == 0x20 && lbl_80691B56 == 3)
+                || (lbl_80691B5A == 0x80 && lbl_80691B56 == 0)
+                || lbl_80691B56 < 0 || lbl_80691B56 >= 10 || lbl_80691B56 == 9 || lbl_80691B56 == 5) {
+                lbl_80691B56 = -1;
+                lbl_80691B54 = -1;
+                lbl_80691B58 = -1;
+                lbl_80691B5A = -1;
+                PasswordAcceptedOrDolphinMode = 0;
+            }
+        }
+        if (PasswordAcceptedOrDolphinMode != 0) {
+            memcpy(savedCleared, NormalChampionshipCleared, 8);
+            ClearCardSaveFileBuffers();
+            ResetGameDataToDefaults();
+            if (lbl_80691B5A == 0) {
+                memcpy(NormalChampionshipCleared, savedCleared, 8);
+            }
+        }
+        lbl_80691B28 = 0;
+        lbl_80691B2A = 0;
+    }
+    if (lbl_80691B10 == 5 && lbl_80691B16 == 0) {
+        lbl_80691B10 = 6;
+    }
+    if (prevState == 5) {
+        if (ButtonDownBitfield[0] & 0x100) {
+            lbl_80691B28 = 1;
+            PlaySfx(0x18, 0x7F, 0x40);
+        }
+        switch (lbl_80691B28) {
+        case 0:
+            lbl_80691B2A += 0x20;
+            if (lbl_80691B2A >= 0xFF) {
+                lbl_80691B28 = 2;
+                lbl_80691B2A = 0xFF;
+            }
+            break;
+        case 1:
+            lbl_80691B2A -= 0x20;
+            if (lbl_80691B2A < -0x20) {
+                lbl_80691B28 = 3;
+                lbl_80691B2A = 0;
+                lbl_80691B10 = (PasswordAcceptedOrDolphinMode != 0) ? 6 : 2;
+                if (lbl_80691B10 == 6) {
+                    PlaySfx(0x1F, 0x7F, 0x40);
+                }
+            }
+            break;
+        }
+    }
+}
+
+// TODO: the logic follows the asm, but the original keeps row, idx, i and active in stack slots (0x8, 0xC, 0x10) and recomputes every address.
+// `volatile` locals and `#pragma optimization_level 0/1` did not reproduce it (880 wrong lines in both).
+// The result screen: the tiles of the text fly in, wait for A, then fly out
+void NameEntryUpdate(void) {
+    s32 row;
+    s32 idx;
+    s32 i;
+    s32 len;
+    s32 active;
+    NameEntryTile* tile;
+
+    if (lbl_80691B0C == 0) {
+        if (DVDGetCommandBlockStatus(&NameEntryTPLDVDFileInfo.cb) != 0) {
+            return;
+        }
+        lbl_80691B0C = 1;
+        UnpackTexPalette(NameEntryTexPalette);
+        if (NameEntryTexPalette->numDescriptors < 0x2A) {
+            OSReport("NameEntryUpdate: %d < %d\n", NameEntryTexPalette->numDescriptors, 0x2A);
+            OSPanic(__FILE__, 0x718, "NameEntryUpdate: number of texture in TPL is invalid\n");
+        }
+        for (i = 0; i < NameEntryTexPalette->numDescriptors; i++) {
+            NameEntryTexPalette->descriptorArray[i].textureHeader->wrapS = GX_CLAMP;
+            NameEntryTexPalette->descriptorArray[i].textureHeader->wrapT = GX_CLAMP;
+        }
+    }
+    switch (lbl_80691B34) {
+    case 0:
+        idx = 0;
+        for (row = 0; row < 5; row++) {
+            len = strlen(ResultTextLines[row]);
+            for (i = 0; i < len; i++, idx++) {
+                char c;
+
+                tile = &lbl_80656D1C[idx];
+                tile->targetX = 0x140 - (len - 1) * 0x28 / 2 + i * 0x28;
+                tile->targetY = row * 0x30 + 0xA8;
+                tile->startX = tile->x = tile->targetX + 0x280;
+                tile->startY = tile->y = tile->targetY;
+                tile->phase = 0x1E;
+                tile->timer = idx;
+                tile->baseIndex = ((lbl_80691B38 >> row) & 1) + 0x2A;
+                c = ResultTextLines[row][i];
+                if (c >= '0' && c <= '9') {
+                    tile->glyphIndex = c - '0';
+                } else if (c >= 'A' && c <= 'Z') {
+                    tile->glyphIndex = c - 'A' + 10;
+                } else if (c == '-') {
+                    tile->glyphIndex = 36;
+                } else if (c == '.') {
+                    tile->glyphIndex = 37;
+                } else if (c == '\'') {
+                    tile->glyphIndex = 38;
+                } else {
+                    tile->glyphIndex = -1;
+                }
+                if (ResultPasswordCode[0] != 0 && row > 1) {
+                    tile->y += 0x18;
+                    tile->targetY += 0x18;
+                    tile->startY += 0x18;
+                }
+            }
+        }
+        lbl_80691B34 = 1;
+        PlaySfx(0x27, 0x7F, 0x40);
+        break;
+    case 1:
+        active = 0;
+        tile = lbl_80656D1C;
+        for (i = 0; i < 80; i++, tile++) {
+            if (tile->glyphIndex < 0) {
+                continue;
+            }
+            if (tile->timer != 0) {
+                tile->timer--;
+                active++;
+            } else if (tile->phase >= 0) {
+                f32 t = (f32)tile->phase / 30.0f;
+                f32 cube = t * (t * t);
+                f32 inv = 1.0f - cube;
+
+                tile->x = inv * tile->targetX + cube * tile->startX;
+                tile->y = inv * tile->targetY + cube * tile->startY;
+                tile->phase--;
+                active++;
+            } else if (tile->phase > -0x100) {
+                s32 v;
+
+                tile->phase -= 0x40;
+                v = tile->phase + 0x100;
+                tile->phase = MAX_ZERO(v) - 0x100;
+                active++;
+            }
+        }
+        if (active == 0) {
+            lbl_80691B34 = 2;
+        }
+        break;
+    case 2:
+        if (ButtonDownBitfield[0] & 0x100) {
+            lbl_80691B34 = 4;
+            PlaySfx(0x1F, 0x7F, 0x40);
+        }
+        break;
+    case 4:
+        idx = 0;
+        for (row = 0; row < 5; row++) {
+            len = strlen(ResultTextLines[row]);
+            for (i = 0; i < len; i++, idx++) {
+                char c;
+
+                tile = &lbl_80656D1C[idx];
+                tile->targetX = tile->x = 0x140 - (len - 1) * 0x28 / 2 + i * 0x28;
+                tile->targetY = tile->y = row * 0x30 + 0xA8;
+                tile->startX = tile->targetX - 0x280;
+                tile->startY = tile->targetY;
+                tile->phase = -0x100;
+                tile->timer = idx;
+                tile->baseIndex = ((lbl_80691B38 >> row) & 1) + 0x2A;
+                c = ResultTextLines[row][i];
+                if (c >= '0' && c <= '9') {
+                    tile->glyphIndex = c - '0';
+                } else if (c >= 'A' && c <= 'Z') {
+                    tile->glyphIndex = c - 'A' + 10;
+                } else if (c == '-') {
+                    tile->glyphIndex = 36;
+                } else if (c == '.') {
+                    tile->glyphIndex = 37;
+                } else if (c == '\'') {
+                    tile->glyphIndex = 38;
+                } else {
+                    tile->glyphIndex = -1;
+                }
+                if (ResultPasswordCode[0] != 0 && row > 1) {
+                    tile->y += 0x18;
+                    tile->targetY += 0x18;
+                    tile->startY += 0x18;
+                }
+            }
+        }
+        lbl_80691B34 = 6;
+        break;
+    case 6:
+        active = 0;
+        tile = lbl_80656D1C;
+        for (i = 0; i < 80; i++, tile++) {
+            if (tile->glyphIndex < 0) {
+                continue;
+            }
+            if (tile->timer != 0) {
+                tile->timer--;
+                active++;
+            } else if (tile->phase < 0) {
+                s32 v;
+
+                tile->phase += 0x64;
+                v = -tile->phase;
+                tile->phase = -MAX_ZERO(v);
+                active++;
+            } else if (tile->phase <= 0x1E) {
+                f32 t = (f32)tile->phase / 30.0f;
+                f32 cube = t * (t * t);
+                f32 inv = 1.0f - cube;
+
+                tile->x = inv * tile->targetX + cube * tile->startX;
+                tile->y = inv * tile->targetY + cube * tile->startY;
+                tile->phase++;
+                active++;
+            }
+        }
+        break;
+    }
+    if (lbl_80691B34 != 6) {
+        lbl_80691B3A += 0x10;
+        if (lbl_80691B3A > 0xFF) {
+            lbl_80691B3A = 0xFF;
+        }
+    } else if (GameKind_80690fe6 == 0 && ResultPasswordCode[0] == 0) {
+        lbl_80691B3A -= 0x10;
+        if (lbl_80691B3A < 0) {
+            lbl_80691B3A = 0;
+        }
+        if (active == 0 && lbl_80691B3A == 0) {
+            lbl_80691B50 = 0;
+        }
+    } else if (active == 0) {
+        lbl_80691B50 = 0;
     }
 }

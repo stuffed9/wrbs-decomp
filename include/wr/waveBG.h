@@ -18,7 +18,7 @@ void DrawScreenSpaceWaterOverlay(GXTexObj* tex, s32 x, s32 y, s32 width, s32 hei
 void DrawTexQuadOnWater(GXTexObj* tex, s32 alpha, GXColor tint, f32 x, f32 y, f32 w, f32 h, f32 rippleStrength);
 void DrawTintedWaterEffectPanel_80016de8(GXTexObj* tex, s32 x, s32 y, s32 width, s32 height, s32 alpha, GXColor tint0, GXColor tint1, f32 refraction);
 void DrawScreenSpaceWaterTint(GXTexObj* tex, s32 x, s32 y, s32 width, s32 height, s32 alpha, f32 refraction);
-void DrawRippledTileOverlay(f32 rippleStrength, GXTexObj* glyphTex, s32 x, s32 y, s32 width, s32 height, u8 alpha, GXColor* tintColor, GXTexObj* baseTex);
+void DrawRippledTileOverlay(f32 rippleStrength, GXTexObj* glyphTex, s32 x, s32 y, s32 width, s32 height, u8 alpha, GXColor tintColor, GXTexObj* baseTex);
 void WaveBG_DrawWaterMeshMaybe(void);
 void WaveBG_AddRippleCircle(s32 x, s32 y, s32 radius, s32 strength);
 void ShakeWaveBGWater(s32 x, s32 y, s32 radius, s32 strength);

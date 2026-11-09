@@ -62,3 +62,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **`extrwi` for a byte of a signed value** needs the explicit `& 0xFF`: `data[5] = (x >> 8) & 0xFF` gives `extrwi`, `data[5] = x >> 8` gives `srawi` (wrNameEntry's `GenerateResultPasswordCode`).
 - **A `u8` store to a local array reloads globals read earlier** (char stores may alias), so a global read twice around a `stb` is loaded twice (same function).
 - **A `GXColor` argument made from `*ptr`** needs no local: a named `GXColor c0 = *p` local added 8 bytes of frame (wrNameEntry's `DrawNameEntrySpriteDuotone`).
+- **A struct passed by value (`GXColor`) is copied to a fresh stack slot for each call and the callee gets a pointer to the copy**, so `lwz r0, N(r1); stw r0, M(r1); addi r9, r1, M` before each call, one slot per call site, and a pointer that a loop keeps in a callee-saved register (`mr r9, r31`).
+  A prototype with `GXColor*` and a local copy per call gives the same copies but keeps `&tint` out of a register, and never matches the saved-register count.
+  Seen here: `DrawNameEntrySpriteDuotone(.., GXColor color0, GXColor color1)` and `DrawRippledTileOverlay(.., GXColor tintColor, ..)` taking the colors by value (DrawRecordNameEntryBackgroundMaybe 113 to 58 wrong lines, DrawPasswordEntryBackgroundMaybe 45 to 26, PasswordEntryDraw 108 to 2).
+  The callee's code is the same for both spellings (waveBG's score didn't change).

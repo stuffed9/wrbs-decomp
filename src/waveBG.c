@@ -1137,7 +1137,7 @@ void DrawScreenSpaceWaterTint(GXTexObj* tex, s32 x, s32 y, s32 width, s32 height
 }
 
 // TODO: as DrawScreenSpaceWaterOverlay; the order of the four GXGetTexObj calls in the texture matrix also differs.
-void DrawRippledTileOverlay(f32 rippleStrength, GXTexObj* glyphTex, s32 x, s32 y, s32 width, s32 height, u8 alpha, GXColor* tintColor, GXTexObj* baseTex) {
+void DrawRippledTileOverlay(f32 rippleStrength, GXTexObj* glyphTex, s32 x, s32 y, s32 width, s32 height, u8 alpha, GXColor tintColor, GXTexObj* baseTex) {
     s32 left;
     s32 right;
     s32 top;
@@ -1195,7 +1195,7 @@ void DrawRippledTileOverlay(f32 rippleStrength, GXTexObj* glyphTex, s32 x, s32 y
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     color.r = color.g = color.b = color.a = alpha;
     GXSetTevColor(GX_TEVREG0, color);
-    GXSetTevColor(GX_TEVREG1, *tintColor);
+    GXSetTevColor(GX_TEVREG1, tintColor);
     GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR0A0);
