@@ -17,8 +17,9 @@
   `.sbss` and `.sdata2` all split there too.
   TODO: wrSongBank.c starts somewhere from `PlaySfx` to `AllocUnusedSoundBuffers`; the split is at
   `AllocUnusedSoundBuffers` for now. Nothing in the data tells them apart.
-- **MSL_C math files still in `auto_` chunks.** From pikmin's link order and SFA, `0x8014DEF0..0x8014EF9C` should be `w_pow.c`, `hyperbolicsf.c` (`fabsf__Ff`), `inverse_trig.c`, a `log10f`/`tanf` unit, `math_inlines.c` (`sqrt`) and `exponentialsf.c` (`powf`).
-- **MetroTRK units that are not linked yet:** `dispatch`, `dolphin_trk`, `mpc_7xx_603e`, `msgbuf`, `msghndlr`, `notify`, `serpoll`, `support` and `targimpl` have sources from melee with differences left, and `dolphin_trk_glue.c` has no source (melee's is a newer, different version).
+- **`log10f.c`** (`log10f`, `tanf`) has no reference; its name is a guess and `log10f` is close but doesn't match yet (see the `TODO` in the file).
+- **MetroTRK units that are not linked yet:** `msgbuf` (register choice in `TRKAppendBuffer_ui8`), `notify` (one store order), `serpoll` (`TRKProcessInput`), `support`, and the large handlers in `msghndlr` and `targimpl`, which were rewritten between v0.5 and melee's v0.8.
+  `dolphin_trk_glue.c` has no source (melee's is a newer, different version).
   `mem_TRK.c` and `__exception.s` live in the `.init` chunks.
 - **Library data splits.** `dolphin/` TUs have their data ranges, proposed by `tools/propose_sdk_data_splits.py`
   (see docs/matching/tools.md). `musyx/`, `MSL_C`, `Runtime` and `TRK_` TUs still have only `.text`:

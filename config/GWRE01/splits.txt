@@ -1017,12 +1017,41 @@ MSL_C.PPCEABI.bare.H/s_ldexp.c:
 	.text       start:0x8014DD78 end:0x8014DEF0
 	.sdata2     start:0x806947F8 end:0x80694820
 
+MSL_C.PPCEABI.bare.H/w_pow.c:
+	.text       start:0x8014DEF0 end:0x8014DF10
+
+MSL_C.PPCEABI.bare.H/hyperbolicsf.c:
+	.text       start:0x8014DF10 end:0x8014DF18
+
+MSL_C.PPCEABI.bare.H/inverse_trig.c:
+	.text       start:0x8014DF18 end:0x8014E1E0
+	.rodata     start:0x80173C40 end:0x80173CF8
+	.sdata2     start:0x80694820 end:0x80694840
+
+MSL_C.PPCEABI.bare.H/log10f.c:
+	.text       start:0x8014E1E0 end:0x8014E3F8
+	.rodata     start:0x80173CF8 end:0x80173D08
+	.sdata2     start:0x80694840 end:0x80694860
+
 MSL_C.PPCEABI.bare.H/trigf.c:
 	.text       start:0x8014E3F8 end:0x8014E7A0
 	.ctors      start:0x801535A4 end:0x801535A8
 	.rodata     start:0x80173D08 end:0x80173D18
 	.data       start:0x80345838 end:0x80345848
 	.sdata2     start:0x80694860 end:0x80694878
+
+MSL_C.PPCEABI.bare.H/common_float_tables.c:
+	.data       start:0x80345848 end:0x80345A98
+
+MSL_C.PPCEABI.bare.H/math_inlines.c:
+	.text       start:0x8014E7A0 end:0x8014E820
+	.sdata2     start:0x80694878 end:0x80694890
+
+MSL_C.PPCEABI.bare.H/exponentialsf.c:
+	.text       start:0x8014E820 end:0x8014EF9C
+	.data       start:0x80345A98 end:0x80345CE0
+	.sdata      start:0x80690FA8 end:0x80690FB8
+	.sdata2     start:0x80694890 end:0x806948A8
 
 TRK_MINNOW_DOLPHIN/mainloop.c:
 	.text       start:0x8014EF9C end:0x8014F104
@@ -1053,7 +1082,7 @@ TRK_MINNOW_DOLPHIN/usr_put.c:
 TRK_MINNOW_DOLPHIN/dispatch.c:
 	.text       start:0x8014FF30 end:0x8014FFC8
 	.data       start:0x80345CE0 end:0x80345D68
-	.bss        start:0x806900B0 end:0x806900BC
+	.bss        start:0x806900B0 end:0x806900B8
 
 TRK_MINNOW_DOLPHIN/msghndlr.c:
 	.text       start:0x8014FFC8 end:0x80151234
@@ -1074,16 +1103,14 @@ TRK_MINNOW_DOLPHIN/targimpl.c:
 	.text       start:0x801517D4 end:0x80152DA4
 	.rodata     start:0x80173D38 end:0x80173D84
 	.data       start:0x80345D68 end:0x80345D98
-	.bss        start:0x806900BC end:0x80690160
+	.bss        start:0x806900B8 end:0x80690638
 
 TRK_MINNOW_DOLPHIN/dolphin_trk.c:
 	.text       start:0x80152DA4 end:0x80152F78
 	.data       start:0x80345D98 end:0x80345DD4
-	.bss        start:0x80690160 end:0x80690208
 
 TRK_MINNOW_DOLPHIN/mpc_7xx_603e.c:
 	.text       start:0x80152F78 end:0x801532F4
-	.bss        start:0x80690208 end:0x80690638
 
 TRK_MINNOW_DOLPHIN/main_TRK.c:
 	.text       start:0x801532F4 end:0x8015333C

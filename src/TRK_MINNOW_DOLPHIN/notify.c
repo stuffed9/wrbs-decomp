@@ -1,5 +1,7 @@
 #include "notify.h"
 
+#include "placeholder.h"
+
 #include "msgbuf.h"
 #include "support.h"
 #include "targimpl.h"
@@ -7,11 +9,13 @@
 DSError TRKDoNotifyStopped(u8 cmdId)
 {
     DSError result;
-    int sp8;
+    u8 _[4];
+    int reqIdx;
+    int bufIdx;
     MessageBuffer* buffer;
-    int spC;
+    PAD_STACK(4);
 
-    result = TRKGetFreeBuffer(&spC, &buffer);
+    result = TRKGetFreeBuffer(&bufIdx, &buffer);
 
     if (result == kNoError) {
         result = TRKAppendBuffer1_ui8(buffer, cmdId);
@@ -24,13 +28,13 @@ DSError TRKDoNotifyStopped(u8 cmdId)
             }
         }
 
-        result = TRKRequestSend(buffer, &sp8, 2, 3, 1);
+        result = TRKRequestSend(buffer, &reqIdx, 2, 3, 1);
 
         if (result == kNoError) {
-            TRKReleaseBuffer(sp8);
+            TRKReleaseBuffer(reqIdx);
         }
 
-        TRKReleaseBuffer(spC);
+        TRKReleaseBuffer(bufIdx);
     }
 
     return result;

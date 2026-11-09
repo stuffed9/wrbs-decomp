@@ -51,7 +51,11 @@ The DSP library says `May 22 2001`, the dolsdk2001 date.
   Seen here: the DOL says `MetroTRK for Dolphin v0.5`, and melee has v0.8.
   `TRK_flush_cache` has no `dcbf`, and `TRKTargetCPUMinorType` is in `mpc_7xx_603e.c`.
   Compile it with GC/1.2.5: melee's GC/1.1p1 gives `addi r1; lwz r0, 4(r1)` where the original has `lwz r0, 0xc(r1); addi r1` (GC/1.0, 1.1 and 1.2.5 all gave the same score here).
-  Not solved: `TRKDispatchMessage`, `TRKDoNotifyStopped` and `TRKTestForPacket` have frames 8 bytes larger than melee's source gives.
+  Seen here: compiler versions and `-O` or `-inline` options don't change those frames, so the larger frames come from the source (`TRKDispatchMessage` and `TRKTestForPacket` match with `u8 _[n]` padding at the right position, see `include/placeholder.h`).
+  Name the `msghndlr` functions from `gTRKDispatchTable`: the table's slots are the same as melee's.
+- **MSL math has weak out-of-line copies of `math.h` inlines.** Seen here: `fabs__Fd` (8 bytes, before `__ieee754_pow`) is the weak copy of `math.h`'s `fabs` kept from `e_asin.c`, whose `asin` the linker dropped, so it is its own unit; `fabsf__Ff` is the same in `hyperbolicsf.c`.
+  In `e_pow.c`, `scalbn` is the same kind of copy and `#pragma dont_inline on` keeps the call (without it, `scalbn` is inlined and dead-stripped, and `.text` is 0x20 short).
+- **`powf` needs SFA's flags.** Seen here: `exponentialsf.c` matches with `-O2,p -opt nopeephole,nopropagation`.
 - **After adding a new source file, rerun `configure.py`.** Until then, `score_unit.py` reports every function of that unit as missing.
 - `DolphinLib` in configure.py uses the release flags of the dolsdk2001 Makefile: `-char unsigned`, but `-char signed` for mtx and CARDOpen, and `-ir src/dolphin` for the private headers.
   dvd is `-char unsigned` here, unlike that Makefile: seen here, `-char signed` left six `extsb` in `__fstLoad` and 78 more wrong lines in dvdfs.c.

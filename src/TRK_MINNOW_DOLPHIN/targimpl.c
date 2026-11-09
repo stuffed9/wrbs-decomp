@@ -86,14 +86,12 @@ static void TRKExceptionHandler(u16);
 
 asm u32 __TRK_get_MSR(void)
 {
-    nofralloc
     mfmsr r3
     blr
 }
 
 asm void __TRK_set_MSR(register u32 val)
 {
-    nofralloc
     mtmsr val
     blr
 }
@@ -428,9 +426,9 @@ DSError TRKTargetAccessExtended2(u32 firstRegister, u32 lastRegister,
 DSError TRKTargetVersions(DSVersions* version)
 {
     version->kernelMajor = 0;
-    version->kernelMinor = 8;
+    version->kernelMinor = 5;
     version->protocolMajor = 1;
-    version->protocolMinor = 10;
+    version->protocolMinor = 9;
     return kNoError;
 }
 

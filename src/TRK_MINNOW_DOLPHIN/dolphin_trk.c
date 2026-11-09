@@ -17,7 +17,6 @@
 #define EXCEPTION_SIZE 0x100
 #define NUM_EXCEPTIONS 15
 
-int MTRK_NubInit_804A50C8;
 
 static u32 TRK_ISR_OFFSETS[NUM_EXCEPTIONS] = {
     PPC_SYSTEMRESET,
@@ -41,16 +40,11 @@ extern int TRK_main(void);
 
 void __TRK_copy_vectors(void);
 
-SECTION_INIT void __TRK_reset(void)
-{
-    __TRK_copy_vectors();
-}
 
 /// Debugger stack
 extern u8 _db_stack_addr[];
 extern u8 _db_stack_end[];
 
-/// r5: hardware id
 asm void InitMetroTRK(void)
 {
     nofralloc
@@ -86,27 +80,6 @@ asm void InitMetroTRK(void)
     //Restore stack pointer
     lis r1, _db_stack_addr@h
     ori r1, r1, _db_stack_addr@l
-    mr r3, r5
-    bl InitMetroTRKCommTable //Initialize comm table
-    /*
-    If InitMetroTRKCommTable returned 1 (failure), an invalid hardware
-    id or the id for GDEV was somehow passed. Since only BBA or NDEV
-    are supported, we return early. Otherwise, we proceed with
-    starting up TRK.
-    */
-    cmpwi r3, 1
-    bne initCommTableSuccess
-    /*
-    BUG: The code probably orginally reloaded gTRKCPUState here, but
-    as is it will read the returned value of InitMetroTRKCommTable
-    as a TRKCPUState struct pointer, causing the CPU to return to
-    a garbage code address.
-    */
-    lwz r4, ProcessorState_PPC.Default.LR(r3)
-    mtlr r4
-    lmw r0, ProcessorState_PPC.Default.GPR(r3) //Restore the gprs
-    blr
-initCommTableSuccess:
     b TRK_main //Jump to TRK_main
 }
 
@@ -117,12 +90,6 @@ void EnableMetroTRKInterrupts(void)
 
 u32 TRKTargetTranslate(u32 addr)
 {
-    if (addr >= (u32) MTRK_NubInit_804A50C8 &&
-        addr < (u32) MTRK_NubInit_804A50C8 + 0x4000 &&
-        (gTRKCPUState.Extended1.DBAT3U & 3))
-    {
-        return addr;
-    }
     return ((addr & 0x3FFFFFFF) | BOOTINFO);
 }
 
@@ -152,6 +119,5 @@ DSError TRKInitializeTarget(void)
 {
     gTRKState.stopped = true;
     gTRKState.MSR = __TRK_get_MSR();
-    MTRK_NubInit_804A50C8 = 0xE0000000;
     return kNoError;
 }

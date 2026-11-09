@@ -172,6 +172,7 @@ asm void TRKRestoreExtended1Block(void)
         mtspr     SPR_GQR6, r26
         mtspr     SPR_GQR7, r27
         mtspr     SPR_HID2, r28
+        mtspr     SPR_WPAR, r29
         mtspr     SPR_DMAU, r30
         mtspr     SPR_DMAL, r31
 

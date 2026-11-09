@@ -1,5 +1,7 @@
 #include "dispatch.h"
 
+#include "placeholder.h"
+
 #include "msghndlr.h"
 
 u32 gTRKDispatchTableSize;
@@ -52,7 +54,9 @@ DSError TRKInitializeDispatcher(void)
 DSError TRKDispatchMessage(MessageBuffer* buffer)
 {
     DSError result = kDispatchError;
+    u8 _[4];
     u8 command;
+    PAD_STACK(4);
 
     TRKSetBufferPosition(buffer, 0);
     TRKReadBuffer1_ui8(buffer, &command);

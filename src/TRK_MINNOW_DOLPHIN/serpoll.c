@@ -1,5 +1,7 @@
 #include "serpoll.h"
 
+#include "placeholder.h"
+
 #include "dolphin_trk_glue.h"
 #include "msgbuf.h"
 #include "msghndlr.h"
@@ -13,8 +15,9 @@ MessageBufferID TRKTestForPacket(void)
     int bytes;
     int batch;
     DSError err;
-    MessageBuffer* b;
+    u8 _[8];
     int id;
+    MessageBuffer* b;
 
     bytes = TRKPollUART();
 

@@ -701,25 +701,9 @@ DSError TRKDoStep(MessageBuffer* b)
 
 DSError TRKDoStop(MessageBuffer* b)
 {
-    enum DSReplyError reply;
-
-    switch (TRKTargetStop()) {
-    case kNoError:
-        reply = kDSReplyNoError;
-        break;
-    case kInvalidProcessId:
-        reply = kDSReplyInvalidProcessId;
-        break;
-    case kInvalidThreadId:
-        reply = kDSReplyInvalidThreadId;
-        break;
-    case kOsError:
-        reply = kDSReplyOsError;
-        break;
-    default:
-        reply = kDSReplyError;
-        break;
+    if (TRKTargetStop() == kNoError) {
+        return TRKStandardACK(b, kDSReplyACK, kDSReplyNoError);
     }
 
-    return TRKStandardACK(b, kDSReplyACK, reply);
+    return TRKStandardACK(b, kDSReplyACK, kDSReplyError);
 }
