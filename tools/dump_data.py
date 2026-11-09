@@ -2,7 +2,7 @@
 # Prints C initializers for the data objects starting in an address range of the original DOL, one object per
 # symbol in symbols.txt. Pointers become the names of what they point to, and strings pointed to
 # become literals. Run from wrbs-decomp. The output is a first draft: rename and retype by hand.
-#   usage: dump_data.py <start> <end> [--fmt FMT] [--name NAME]
+#   usage: dump_data.py <start> <end> [--fmt FMT | --strings [--min N]] [--name NAME]
 #   e.g.   dump_data.py 0x802D29E8 0x802D4EC0 --fmt fff
 #          dump_data.py 0x802D507C 0x802D5E68 --fmt ffffhhhhhhpsII
 #
@@ -10,6 +10,10 @@
 #   f f32   i s32   I u32 (hex)   h s16   H u16 (hex)   b s8   B u8 (hex)
 #   p pointer (symbol name)   s char* (string literal)
 # Without --fmt, each 4-byte word is printed as a pointer, a float or hex, whichever looks right.
+# --strings lists the NUL-terminated printable strings inside each object instead (a blob of packed string
+# literals shows up as floats and hex otherwise): the offset in the object, the address and the text, and a
+# note for every gap that isn't plain NUL padding. --min is the shortest string listed (default 4).
+#   e.g.   dump_data.py 0x802E5380 0x802E54A0 --strings
 # --name only filters the symbols to those whose name contains NAME.
 
 import argparse
@@ -176,12 +180,33 @@ def dump(dol, namer, addr, name, size, kind, fmt):
     print("};\n")
 
 
+def dump_strings(dol, addr, name, size, min_len):
+    print(f"// {name}: 0x{addr:08X}, size 0x{size:X}")
+    data = dol.read(addr, size)
+    i = 0
+    end_of_last = 0
+    while i < size:
+        j = i
+        while j < size and (0x20 <= data[j] < 0x7F or data[j] in (9, 10)):
+            j += 1
+        if j < size and data[j] == 0 and j - i >= min_len and (i == 0 or data[i - 1] == 0):
+            if i != end_of_last and any(data[end_of_last:i]):
+                print(f"  // 0x{end_of_last:X}..0x{i:X}: not NUL padding: {data[end_of_last:i].hex()}")
+            print(f"  +0x{i:03X}  0x{addr + i:08X}  {c_string(data[i:j].decode('latin1'))}")
+            i = end_of_last = j + 1
+        else:
+            i += 1
+    print()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("start", type=lambda s: int(s, 0))
     ap.add_argument("end", type=lambda s: int(s, 0))
     ap.add_argument("--fmt")
     ap.add_argument("--name")
+    ap.add_argument("--strings", action="store_true")
+    ap.add_argument("--min", type=int, default=4)
     args = ap.parse_args()
     if args.fmt and any(c not in FIELD_SIZES for c in args.fmt):
         ap.error("unknown letter in --fmt")
@@ -190,7 +215,10 @@ def main():
     namer = Namer(syms, dol)
     for addr, name, size, kind in syms:
         if args.start <= addr < args.end and (not args.name or args.name in name):
-            dump(dol, namer, addr, name, size, kind, args.fmt)
+            if args.strings:
+                dump_strings(dol, addr, name, size, args.min)
+            else:
+                dump(dol, namer, addr, name, size, kind, args.fmt)
 
 
 if __name__ == "__main__":

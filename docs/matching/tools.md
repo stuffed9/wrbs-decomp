@@ -47,6 +47,11 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Without it, words are guessed (pointer, float, hex).
   The guess reads a `double` as two words: `0x3FB999999999999A` (0.1) came out as `1.4499999f, 0x9999999A`, and a function matched with `1.45` because only `.sdata2` differed (DrawSpriteScaledOnWater); check `.sdata2` constants with `check_unit_data.py`.
   `../venv/Scripts/python.exe tools/dump_data.py 0x802D29E8 0x802D4EC0 --fmt fff`.
+  `--strings [--min N]` lists the NUL-terminated strings inside each object instead, with their offset in the object: `+0x058  0x802E53D8  "NameEntryInit: error, cannot allocate memory for TPL\n"`.
+  Use it for a blob of packed string literals, which the default mode prints as floats and hex (`lbl_802E5380` in wrNameEntry hid `LoadScr/namEntry.tpl`, a misspelled `namEntry`, behind `3815.2778f`).
+  The offsets also tell you the order and the padding of the literals, which a matching `.data` needs.
+  A gap that isn't NUL padding is printed as hex.
+  `../venv/Scripts/python.exe tools/dump_data.py 0x802E5380 0x802E54A0 --strings`.
 - **objdiff**: the GUI shows the same with symbol mapping.
   For data, set "Function relocation diffs" to "Name or Address" to see relocation mismatches.
 - **m2c** (`../tools/m2c`): decompiles asm to C.
