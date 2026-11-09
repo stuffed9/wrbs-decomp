@@ -76,8 +76,8 @@ double fabs(double x);
 float fabsf(float x);
 #endif
 
-long __fpclassifyf(float x);
-long __fpclassifyd(double x);
+extern "C" long __fpclassifyf(float x);
+extern "C" long __fpclassifyd(double x);
 
 #define FP_NAN       1
 #define FP_INFINITE  2

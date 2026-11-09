@@ -44,6 +44,15 @@ The DSP library says `May 22 2001`, the dolsdk2001 date.
 - Start from `refs/dolsdk2001/src` (our headers come from it): most files match as they are.
 - When a function differs, take pikmin's version, with its `OS_BUILD_VERSION` and `VERSION_GPIE01_00` conditionals resolved (OSRtc, OSReset, OSResetSW, OSReboot, OSUartExi were done this way).
   pikmin's `STACK_PAD_VAR`s were not needed for any of them.
+- **Runtime, MSL_C and MetroTRK come from melee first, then ac-decomp.**
+  Seen here: most of melee's Runtime and MSL files match as they are, and `string.c` is ac-decomp's with melee's `strcpy` and `strcmp`.
+  This game's `__va_arg` needs melee's `type == 4` case, which ac-decomp's doesn't have.
+- **Our MetroTRK is older than melee's.**
+  Seen here: the DOL says `MetroTRK for Dolphin v0.5`, and melee has v0.8.
+  `TRK_flush_cache` has no `dcbf`, and `TRKTargetCPUMinorType` is in `mpc_7xx_603e.c`.
+  Compile it with GC/1.2.5: melee's GC/1.1p1 gives `addi r1; lwz r0, 4(r1)` where the original has `lwz r0, 0xc(r1); addi r1` (GC/1.0, 1.1 and 1.2.5 all gave the same score here).
+  Not solved: `TRKDispatchMessage`, `TRKDoNotifyStopped` and `TRKTestForPacket` have frames 8 bytes larger than melee's source gives.
+- **After adding a new source file, rerun `configure.py`.** Until then, `score_unit.py` reports every function of that unit as missing.
 - `DolphinLib` in configure.py uses the release flags of the dolsdk2001 Makefile: `-char unsigned`, but `-char signed` for mtx and CARDOpen, and `-ir src/dolphin` for the private headers.
   dvd is `-char unsigned` here, unlike that Makefile: seen here, `-char signed` left six `extsb` in `__fstLoad` and 78 more wrong lines in dvdfs.c.
 - **An `asm` function that ends in `blr` gets a second `blr`** from the compiler, and dtk makes it a separate 4-byte function (`PSVECSquareMag`); the same for `frfree; blr` after an inline `blr` (OSReboot's `Run`).

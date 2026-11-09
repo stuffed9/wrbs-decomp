@@ -907,6 +907,9 @@ dolphin/thp/THPDec.c:
 	.sbss       start:0x806922C0 end:0x806923C8
 	.sdata2     start:0x80694688 end:0x806946B0
 
+MSL_C.PPCEABI.bare.H/ansi_files.c:
+	.data       start:0x80345538 end:0x80345610
+
 Runtime.PPCEABI.H/__va_arg.c:
 	.text       start:0x80149F3C end:0x8014A030
 
@@ -917,6 +920,7 @@ Runtime.PPCEABI.H/global_destructor_chain.c:
 
 Runtime.PPCEABI.H/Gecko_ExceptionPPC.cp:
 	.text       start:0x8014A078 end:0x8014A0E8
+	.bss        start:0x8068E4A8 end:0x8068E4B8
 
 Runtime.PPCEABI.H/runtime.c:
 	.text       start:0x8014A0E8 end:0x8014A748
@@ -930,7 +934,11 @@ Runtime.PPCEABI.H/__init_cpp_exceptions.cpp:
 
 MSL_C.PPCEABI.bare.H/abort_exit.c:
 	.text       start:0x8014A7C4 end:0x8014A8D0
-	.sbss       start:0x806923D0 end:0x806923F4
+	.bss        start:0x8068E4B8 end:0x8068E6B8
+	.sbss       start:0x806923D0 end:0x806923E4
+
+MSL_C.PPCEABI.bare.H/errno.c:
+	.sbss       start:0x806923E8 end:0x806923F0
 
 MSL_C.PPCEABI.bare.H/ansi_fp.c:
 	.text       start:0x8014A8D0 end:0x8014AC84
@@ -964,9 +972,13 @@ MSL_C.PPCEABI.bare.H/misc_io.c:
 
 MSL_C.PPCEABI.bare.H/printf.c:
 	.text       start:0x8014B4F4 end:0x8014CE80
-	.rodata     start:0x80173C00 end:0x80173D08
-	.data       start:0x80345538 end:0x80345838
-	.sdata2     start:0x806946D8 end:0x806947F0
+	.rodata     start:0x80173C00 end:0x80173C10
+	.data       start:0x80345610 end:0x80345830
+	.sdata      start:0x80690F90 end:0x80690F98
+	.sdata2     start:0x806946D8 end:0x806946E0
+
+MSL_C.PPCEABI.bare.H/float.c:
+	.data       start:0x80345830 end:0x80345838
 
 MSL_C.PPCEABI.bare.H/rand.c:
 	.text       start:0x8014CE80 end:0x8014CEAC
@@ -974,13 +986,25 @@ MSL_C.PPCEABI.bare.H/rand.c:
 
 MSL_C.PPCEABI.bare.H/string.c:
 	.text       start:0x8014CEAC end:0x8014D1F0
-	.sdata      start:0x80690FA0 end:0x80690FB8
+	.sdata      start:0x80690FA0 end:0x80690FA8
+
+MSL_C.PPCEABI.bare.H/uart_console_io.c:
+	.text       start:0x8014D1F0 end:0x8014D370
+	.sbss       start:0x806923F0 end:0x806923F4
 
 MSL_C.PPCEABI.bare.H/wchar_io.c:
 	.text       start:0x8014D370 end:0x8014D3F0
 
-MSL_C.PPCEABI.bare.H/arith.c:
+MSL_C.PPCEABI.bare.H/e_asin.c:
 	.text       start:0x8014D3F0 end:0x8014D3F8
+
+MSL_C.PPCEABI.bare.H/e_pow.c:
+	.text       start:0x8014D3F8 end:0x8014DC30
+	.rodata     start:0x80173C10 end:0x80173C40
+	.sdata2     start:0x806946E0 end:0x806947F0
+
+MSL_C.PPCEABI.bare.H/fminmaxdim.c:
+	.text       start:0x8014DC30 end:0x8014DCB0
 
 MSL_C.PPCEABI.bare.H/s_copysign.c:
 	.text       start:0x8014DCB0 end:0x8014DCDC
@@ -991,14 +1015,14 @@ MSL_C.PPCEABI.bare.H/s_frexp.c:
 
 MSL_C.PPCEABI.bare.H/s_ldexp.c:
 	.text       start:0x8014DD78 end:0x8014DEF0
-	.sdata2     start:0x806947F8 end:0x80694860
+	.sdata2     start:0x806947F8 end:0x80694820
 
 MSL_C.PPCEABI.bare.H/trigf.c:
 	.text       start:0x8014E3F8 end:0x8014E7A0
 	.ctors      start:0x801535A4 end:0x801535A8
 	.rodata     start:0x80173D08 end:0x80173D18
-	.data       start:0x80345838 end:0x80345CE0
-	.sdata2     start:0x80694860 end:0x806948A8
+	.data       start:0x80345838 end:0x80345848
+	.sdata2     start:0x80694860 end:0x80694878
 
 TRK_MINNOW_DOLPHIN/mainloop.c:
 	.text       start:0x8014EF9C end:0x8014F104
@@ -1010,13 +1034,14 @@ TRK_MINNOW_DOLPHIN/nubevent.c:
 TRK_MINNOW_DOLPHIN/nubinit.c:
 	.text       start:0x8014F360 end:0x8014F4F4
 	.rodata     start:0x80173D18 end:0x80173D38
+	.bss        start:0x8068E6E0 end:0x8068E6E8
 
 TRK_MINNOW_DOLPHIN/msg.c:
 	.text       start:0x8014F4F4 end:0x8014F51C
 
 TRK_MINNOW_DOLPHIN/msgbuf.c:
 	.text       start:0x8014F51C end:0x8014FD64
-	.bss        start:0x8068E6E0 end:0x80690098
+	.bss        start:0x8068E6E8 end:0x80690098
 
 TRK_MINNOW_DOLPHIN/serpoll.c:
 	.text       start:0x8014FD64 end:0x8014FF2C
