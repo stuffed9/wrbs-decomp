@@ -209,7 +209,8 @@ void MTXLookAt2(Mtx m, f32 fwdX, f32 fwdY, f32 fwdZ, f32 upX, f32 upY, f32 upZ, 
     }
 }
 
-// TODO: the original copies nearZ, farZ and the half sizes to temps before MTXFrustum (an inlined helper?).
+// TODO: naming offY + top, offY - top, offX + right, offX - right as locals (in that order) gets the code close;
+// what is left is `top` and `right` swapped between f0 and f3, and a frame 8 bytes too small.
 void Camera_MTXPerspectiveOffset(f32 fov, f32 aspect, f32 nearZ, f32 farZ, f32 offX, f32 offY, Mtx44 out) {
     int i = roundToInt((SIN_IDX_PER_DEG / 2) * fov);
     f32 top = nearZ * (SIN_IDX(i) / COS_IDX(i));
