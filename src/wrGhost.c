@@ -425,7 +425,7 @@ void DrawAnimalModel(s16 animalIdx) {
                 GXLoadPosMtxImm(mtx, GXPosMtxIds[j]);
             }
             for (j = 0; j < count; j++) {
-                DrawAnimalPart(scene->objectPtrArray[start + j]);
+                DrawAnimalPart((GeomStruct*)scene->objectPtrArray[start + j]);
             }
             start += 10;
         }
@@ -435,7 +435,7 @@ void DrawAnimalModel(s16 animalIdx) {
             GXLoadPosMtxImm(mtx, GXPosMtxIds[i]);
         }
         for (i = 0; i < numMtxs; i++) {
-            DrawAnimalPart(scene->objectPtrArray[i]);
+            DrawAnimalPart((GeomStruct*)scene->objectPtrArray[i]);
         }
     }
 }

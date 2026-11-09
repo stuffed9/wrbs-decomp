@@ -217,7 +217,7 @@ s32 IsCullCellInFrustum(s32 player, s32 x, s32 z, s32 useObjectBounds) {
         s32 idx = CourseSpatialGrid[0][x + (z << 5)];
 
         if (idx != -1) {
-            GeomStruct* obj = CourseSceneQvStruct[0].scenePtr->objectPtrArray[idx];
+            GeomStruct* obj = (GeomStruct*)CourseSceneQvStruct[0].scenePtr->objectPtrArray[idx];
 
             if (obj->aabb.minX < minX) {
                 minX = obj->aabb.minX;

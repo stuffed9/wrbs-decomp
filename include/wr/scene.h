@@ -42,8 +42,21 @@ typedef struct VtxArray {
     void* data;
 } VtxArray;
 
+// The first 0x44 bytes of every object in a scene. `type` says which struct the object really is.
+typedef struct BinObj {
+    s32 type; // 0x0: bits 0-3: kind (0, 5, 6 = GeomStruct; 4 = PtclObj); bits 4-7 must be 0
+    Vec position; // 0x4
+    void* setupDL; // 0x10
+    u32 setupDLSize; // 0x14: used & 0xFFFF
+    u32 unk18; // 0x18
+    u32 unk1C; // 0x1C
+    Vec scaleMaybe; // 0x20
+    AABB3 aabb; // 0x2C
+} BinObj;
+
+// A mesh. Starts with the fields of BinObj.
 typedef struct GeomStruct {
-    s32 type; // 0x0: bits 0-3: kind (0 = mesh, 4 = particle object); bits 4-7 must be 0
+    s32 type; // 0x0: see BinObj; bits 8-12 are the vertex formats
     Vec position; // 0x4
     void* setupDL; // 0x10
     u32 setupDLSize; // 0x14: used & 0xFFFF
@@ -127,7 +140,7 @@ struct Scene {
     u32* textureRefArray; // 0x10
     UVTransform* uvTransformArray; // 0x14
     Material** materialArray; // 0x18
-    GeomStruct** objectPtrArray; // 0x1C
+    BinObj** objectPtrArray; // 0x1C
 };
 
 #endif // WR_SCENE_H

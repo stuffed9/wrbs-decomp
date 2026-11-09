@@ -1379,8 +1379,8 @@ void AdvanceQvTexAnim(QvStruct* qv, s16 step) {
     s16 i;
 
     for (i = 0; i < scene->numObjects; i++) {
-        u16 timer = scene->objectPtrArray[i]->texAnimTimer;
-        scene->objectPtrArray[i]->texAnimTimer = (timer + step) % 57600;
+        u16 timer = ((GeomStruct*)scene->objectPtrArray[i])->texAnimTimer;
+        ((GeomStruct*)scene->objectPtrArray[i])->texAnimTimer = (timer + step) % 57600;
     }
 }
 

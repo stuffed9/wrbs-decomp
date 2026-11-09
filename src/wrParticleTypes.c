@@ -602,9 +602,9 @@ void SpawnJetSkiSparkleParticles(ParticleSystem* ps) {
 
     particles = ps->particles;
     scene = JetSkiSparkleQvPerWindow[PlayerWindowToRender].scenePtr;
-    normals = scene->objectPtrArray[0]->nrm.data;
+    normals = ((GeomStruct*)scene->objectPtrArray[0])->nrm.data;
     for (i = 0; i < scene->numObjects; i++) {
-        numVerts[i] = scene->objectPtrArray[i]->numVerts;
+        numVerts[i] = ((GeomStruct*)scene->objectPtrArray[i])->numVerts;
     }
 
     // The first half sits on the vertices of the first mesh that point up
@@ -712,9 +712,9 @@ void DrawJetSkiSparkleParticles(ParticleSystem* ps) {
     scene = JetSkiSparkleQvPerWindow[PlayerWindowToRender].scenePtr;
     for (i = 0; i < scene->numObjects; i++) {
         if (i == 0) {
-            verts0 = scene->objectPtrArray[i]->verts.f32;
+            verts0 = ((GeomStruct*)scene->objectPtrArray[i])->verts.f32;
         } else {
-            verts[i] = scene->objectPtrArray[i]->verts.s16;
+            verts[i] = ((GeomStruct*)scene->objectPtrArray[i])->verts.s16;
         }
     }
 

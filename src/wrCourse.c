@@ -271,7 +271,7 @@ void InitCourseNST(u8 course) {
 
         // Remove the objects that are missing or are not meshes or particle objects.
         for (i = 0; i < scene->numObjects && scene->numObjects != 0; i++) {
-            obj = scene->objectPtrArray[i];
+            obj = (GeomStruct*)scene->objectPtrArray[i];
             if (obj == NULL) {
                 scene->objectPtrArray[i] = scene->objectPtrArray[scene->numObjects - 1];
                 scene->objectPtrArray[scene->numObjects - 1] = NULL;
@@ -294,8 +294,8 @@ void InitCourseNST(u8 course) {
         // Meshes first.
         for (i = 0; i < scene->numObjects - 1; i++) {
             for (j = i + 1; j < scene->numObjects; j++) {
-                GeomStruct* a;
-                GeomStruct* b;
+                BinObj* a;
+                BinObj* b;
 
                 if (scene->objectPtrArray[i] == NULL || scene->objectPtrArray[j] == NULL) {
                     OSPanic(__FILE__, 549, "InitCourseNST: error, in sorting\n");
@@ -314,7 +314,7 @@ void InitCourseNST(u8 course) {
 
         // Each mesh's submeshes get sorted by draw pass and put in the grid.
         for (i = 0; i < scene->numObjects; i++) {
-            obj = scene->objectPtrArray[i];
+            obj = (GeomStruct*)scene->objectPtrArray[i];
             CourseObjPassRanges[k][i].pass[0].first =
                 CourseObjPassRanges[k][i].pass[0].count =
                 CourseObjPassRanges[k][i].pass[1].first =
@@ -396,7 +396,7 @@ void UpdateCourseSceneAndCulling(void) {
     for (k = 0; k < 2 && (scene = CourseSceneQvStruct[k].scenePtr) != NULL; k++) {
         for (i = 0; i < scene->numObjects; i++) {
             if ((scene->objectPtrArray[i]->type & 0xF) == 0) {
-                timer = &scene->objectPtrArray[i]->texAnimTimer;
+                timer = &((GeomStruct*)scene->objectPtrArray[i])->texAnimTimer;
                 *timer = (*timer + 16) % 0xE100;
             }
         }
@@ -504,7 +504,7 @@ void DrawCourseGeometry(void) {
                     range += pass;
                     count = range->count;
                     if (count != 0) {
-                        DrawQvGeomSubMeshRangeSorted(scene->objectPtrArray[idx], range->first, count);
+                        DrawQvGeomSubMeshRangeSorted((GeomStruct*)scene->objectPtrArray[idx], range->first, count);
                         total += count;
                     }
                 }
@@ -522,7 +522,7 @@ void DrawCourseGeometry(void) {
                         range += pass;
                         count = range->count;
                         if (count != 0) {
-                            DrawQvGeomSubMeshRangeSorted(scene->objectPtrArray[idx], range->first, count);
+                            DrawQvGeomSubMeshRangeSorted((GeomStruct*)scene->objectPtrArray[idx], range->first, count);
                             total += count;
                         }
                     }

@@ -45,7 +45,7 @@ s32 loadBinScene(char* filename, Scene* scene, s32 size) {
     s32 rounded;
     s32 i;
     s32 ret;
-    GeomStruct* obj;
+    BinObj* obj;
     PAD_STACK(4);
 
     if (scene == NULL || size <= 0) {
@@ -81,7 +81,7 @@ s32 loadBinScene(char* filename, Scene* scene, s32 size) {
     scene->textureRefArray = (u32*)((u32)scene->textureRefArray + (u32)scene);
     scene->uvTransformArray = (UVTransform*)((u32)scene->uvTransformArray + (u32)scene);
     scene->materialArray = (Material**)((u32)scene->materialArray + (u32)scene);
-    scene->objectPtrArray = (GeomStruct**)((u32)scene->objectPtrArray + (u32)scene);
+    scene->objectPtrArray = (BinObj**)((u32)scene->objectPtrArray + (u32)scene);
 
     for (i = 0; i < scene->numMaterials; i++) {
         if (scene->materialArray[i] != NULL) {
@@ -91,17 +91,17 @@ s32 loadBinScene(char* filename, Scene* scene, s32 size) {
 
     for (i = 0; i < scene->numObjects; i++) {
         if (scene->objectPtrArray[i] != NULL) {
-            scene->objectPtrArray[i] = (GeomStruct*)((u32)scene + (u32)scene->objectPtrArray[i]);
+            scene->objectPtrArray[i] = (BinObj*)((u32)scene + (u32)scene->objectPtrArray[i]);
             obj = scene->objectPtrArray[i];
             switch (obj->type & 0xF0) {
             case 0:
                 switch (obj->type & 0xF) {
                 case 0:
-                    ret = EditMeshInit(obj, scene);
+                    ret = EditMeshInit((GeomStruct*)obj, scene);
                     break;
                 case 5:
                 case 6:
-                    ret = EditMeshInit(obj, scene);
+                    ret = EditMeshInit((GeomStruct*)obj, scene);
                     break;
                 case 4:
                     ret = PtclObjInit((PtclObj*)obj, scene);
@@ -154,7 +154,7 @@ void PrepareSceneObjectsMaybe(Scene* scene) {
     }
 
     for (i = 0; i < scene->numObjects; i++) {
-        obj = scene->objectPtrArray[i];
+        obj = (GeomStruct*)scene->objectPtrArray[i];
         if (obj == NULL || (obj->type & 0xF0) != 0) {
             continue;
         }
@@ -857,7 +857,7 @@ s32 BinViewMakeObjSetupDL(QvStruct* qv, s32 size) {
     s32 ret;
 
     for (i = count = 0; i < scene->numObjects; i++) {
-        obj = scene->objectPtrArray[i];
+        obj = (GeomStruct*)scene->objectPtrArray[i];
         if (obj == NULL) {
             continue;
         }
@@ -893,7 +893,7 @@ s32 BinViewMakeObjSetupDL(QvStruct* qv, s32 size) {
     records2End = (DisplayList*)((u8*)recordsEnd + recordsSize);
 
     for (i = 0; i < scene->numObjects; i++) {
-        obj = scene->objectPtrArray[i];
+        obj = (GeomStruct*)scene->objectPtrArray[i];
         if (obj == NULL) {
             continue;
         }
@@ -955,7 +955,7 @@ s32 GetSizeOfSetupDLListP(QvStruct* qv) {
     GeomStruct* obj;
 
     for (i = count = 0; i < scene->numObjects; i++) {
-        obj = scene->objectPtrArray[i];
+        obj = (GeomStruct*)scene->objectPtrArray[i];
         if (obj == NULL) {
             continue;
         }
@@ -979,7 +979,7 @@ s32 GetSizeOfSetupDLListP(QvStruct* qv) {
         size += ((count + 1) << 4) & ~0x1F;
     }
     for (i = 0; i < scene->numObjects; i++) {
-        obj = scene->objectPtrArray[i];
+        obj = (GeomStruct*)scene->objectPtrArray[i];
         if (obj == NULL) {
             continue;
         }

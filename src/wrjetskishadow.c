@@ -170,7 +170,7 @@ void RenderP1JetSkiShadowTexture(void) {
             GXLoadPosMtxImm(Player1JetSkiReflectionPartMtxs[i], GXPosMtxIds[i]);
         }
         for (i = 0; i < 10; i++) {
-            obj = scene->objectPtrArray[i];
+            obj = (GeomStruct*)scene->objectPtrArray[i];
             for (j = 0; j < obj->numSubMeshes; j++) {
                 SetSubMeshVtxDescFmtAndArrays(obj, j);
                 SetMaterialTextures(obj->subMeshes[j].materialIdx, 0);
@@ -197,7 +197,7 @@ void RenderP1JetSkiShadowTexture(void) {
         count = scene->numObjects;
     }
     for (; first < count; first++) {
-        obj = scene->objectPtrArray[first];
+        obj = (GeomStruct*)scene->objectPtrArray[first];
         for (i = 0; i < obj->numSubMeshes; i++) {
             SetSubMeshVtxDescFmtAndArrays(obj, i);
             SetMaterialTextures(obj->subMeshes[i].materialIdx, 0);

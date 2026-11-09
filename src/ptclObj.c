@@ -22,7 +22,7 @@ typedef struct PtclObj {
     u32 unk18; // 0x18
     u32 unk1C; // 0x1C
     Vec scaleMaybe; // 0x20: (1,1,1) in the files
-    f32 unknown_0x2c[6]; // 0x2C: not an AABB, meaning unknown
+    AABB3 aabb; // 0x2C
     Ptcl* particles; // 0x44
     s32 numParticles;
 } PtclObj;
