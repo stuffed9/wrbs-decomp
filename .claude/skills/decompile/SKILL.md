@@ -11,8 +11,8 @@ Target: $ARGUMENTS
 
 ## Before you start
 
-1. Read `docs/matching-notes.md` (the core, about 4 KB) and `docs/matching/tools.md` (about 2k tokens).
-   Always read `tools.md`: it lists the tools that already exist (`func_diff.py`, `try_variants.py`, `score_unit.py`, `dump_data.py`...), and without it you rebuild them by hand.
+1. Read `docs/matching-notes.md` (the core) and `docs/matching/tools.md`.
+   Always read `tools.md`: it lists the useful tools that already exist (`func_diff.py`, `try_variants.py`, `score_unit.py`, `dump_data.py`...)
    Don't open the other topic files in `docs/matching/` yet: open one when your diff shows its symptom.
 2. Find the TU in `configure.py` and `config/GWRE01/splits.txt`, and check `todo.md` for notes on it.
 3. For structs, look in `include/wr/` first, then in `../headers/types/<Name>.h` (Ghidra's layout with exact offsets; `INDEX.md` there to find a type by description or size), before writing a new one.
