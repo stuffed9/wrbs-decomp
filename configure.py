@@ -330,6 +330,17 @@ def TRKLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     }
 
 
+# MusyX audio library. The flags are a guess until a MusyX file is decompiled.
+def MusyXLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
+    return {
+        "lib": lib_name,
+        "mw_version": "GC/1.2.5",
+        "cflags": [*cflags_base, "-fp_contract off", "-inline auto"],
+        "progress_category": "sdk",
+        "objects": objects,
+    }
+
+
 Matching = True                   # Object matches and should be linked
 NonMatching = False               # Object does not match and should not be linked
 Equivalent = config.non_matching  # Object should be linked when configured with --non-matching
@@ -346,8 +357,89 @@ config.libs = [
     RuntimeLib(
         "Runtime.PPCEABI.H",
         [
+            Object(NonMatching, "Runtime.PPCEABI.H/__va_arg.c"),
+            Object(NonMatching, "Runtime.PPCEABI.H/Gecko_ExceptionPPC.cp"),
+            Object(NonMatching, "Runtime.PPCEABI.H/runtime.c"),
             Object(Matching, "Runtime.PPCEABI.H/global_destructor_chain.c"),
             Object(Matching, "Runtime.PPCEABI.H/__init_cpp_exceptions.cpp"),
+        ],
+    ),
+    Libc(
+        "MSL_C.PPCEABI.bare.H",
+        [
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/abort_exit.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/ansi_fp.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/buffer_io.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/critical_regions.gamecube.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/ctype.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/direct_io.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/mbstring.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/mem.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/mem_funcs.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/misc_io.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/printf.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/rand.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/string.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/wchar_io.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/arith.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/s_copysign.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/s_frexp.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/s_ldexp.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/trigf.c"),
+        ],
+    ),
+    TRKLib(
+        "TRK_MINNOW_DOLPHIN",
+        [
+            Object(NonMatching, "TRK_MINNOW_DOLPHIN/mainloop.c"),
+            Object(NonMatching, "TRK_MINNOW_DOLPHIN/nubevent.c"),
+            Object(NonMatching, "TRK_MINNOW_DOLPHIN/nubinit.c"),
+            Object(NonMatching, "TRK_MINNOW_DOLPHIN/msg.c"),
+            Object(NonMatching, "TRK_MINNOW_DOLPHIN/msgbuf.c"),
+            Object(NonMatching, "TRK_MINNOW_DOLPHIN/serpoll.c"),
+            Object(NonMatching, "TRK_MINNOW_DOLPHIN/usr_put.c"),
+            Object(NonMatching, "TRK_MINNOW_DOLPHIN/dispatch.c"),
+            Object(NonMatching, "TRK_MINNOW_DOLPHIN/msghndlr.c"),
+            Object(NonMatching, "TRK_MINNOW_DOLPHIN/support.c"),
+            Object(NonMatching, "TRK_MINNOW_DOLPHIN/mutex_TRK.c"),
+            Object(NonMatching, "TRK_MINNOW_DOLPHIN/notify.c"),
+            Object(NonMatching, "TRK_MINNOW_DOLPHIN/flush_cache.c"),
+            Object(NonMatching, "TRK_MINNOW_DOLPHIN/targimpl.c"),
+            Object(NonMatching, "TRK_MINNOW_DOLPHIN/dolphin_trk.c"),
+            Object(NonMatching, "TRK_MINNOW_DOLPHIN/mpc_7xx_603e.c"),
+            Object(NonMatching, "TRK_MINNOW_DOLPHIN/main_TRK.c"),
+            Object(NonMatching, "TRK_MINNOW_DOLPHIN/dolphin_trk_glue.c"),
+            Object(NonMatching, "TRK_MINNOW_DOLPHIN/targcont.c"),
+        ],
+    ),
+    MusyXLib(
+        "musyx",
+        [
+            Object(NonMatching, "musyx/seq.c"),
+            Object(NonMatching, "musyx/synth.c"),
+            Object(NonMatching, "musyx/seq_api.c"),
+            Object(NonMatching, "musyx/snd_synthapi.c"),
+            Object(NonMatching, "musyx/stream.c"),
+            Object(NonMatching, "musyx/synthdata.c"),
+            Object(NonMatching, "musyx/synthmacros.c"),
+            Object(NonMatching, "musyx/synthvoice.c"),
+            Object(NonMatching, "musyx/synth_ac.c"),
+            Object(NonMatching, "musyx/synth_adsr.c"),
+            Object(NonMatching, "musyx/s_data.c"),
+            Object(NonMatching, "musyx/hw_dspctrl.c"),
+            Object(NonMatching, "musyx/hw_volconv.c"),
+            Object(NonMatching, "musyx/snd3d.c"),
+            Object(NonMatching, "musyx/snd_init.c"),
+            Object(NonMatching, "musyx/snd_math.c"),
+            Object(NonMatching, "musyx/snd_midictrl.c"),
+            Object(NonMatching, "musyx/snd_service.c"),
+            Object(NonMatching, "musyx/hardware.c"),
+            Object(NonMatching, "musyx/hw_aramdma.c"),
+            Object(NonMatching, "musyx/hw_dolphin.c"),
+            Object(NonMatching, "musyx/hw_memory.c"),
+            Object(NonMatching, "musyx/creverb_fx.c"),
+            Object(NonMatching, "musyx/creverb.c"),
+            Object(NonMatching, "musyx/chorus_fx.c"),
         ],
     ),
     GameLib(

@@ -718,11 +718,17 @@ musyx/seq.c:
 	extab       start:0x80005480 end:0x800054E8
 	extabindex  start:0x80005BE0 end:0x80005C7C
 	.text       start:0x80128D5C end:0x8012C074
+	.data       start:0x803417A0 end:0x803417F0
+	.bss        start:0x806690A8 end:0x806762C8
+	.sbss       start:0x80692100 end:0x80692120
 
 musyx/synth.c:
 	extab       start:0x800054E8 end:0x800055A0
 	extabindex  start:0x80005C7C end:0x80005D90
 	.text       start:0x8012C074 end:0x8012F084
+	.bss        start:0x806762C8 end:0x80676EDC
+	.sbss       start:0x80692120 end:0x80692160
+	.sdata2     start:0x806944E0 end:0x80694520
 
 musyx/seq_api.c:
 	extab       start:0x800055A0 end:0x800055D0
@@ -733,56 +739,81 @@ musyx/snd_synthapi.c:
 	extab       start:0x800055D0 end:0x80005658
 	extabindex  start:0x80005DD8 end:0x80005EA4
 	.text       start:0x8012F248 end:0x8012FADC
+	.bss        start:0x80676EDC end:0x806773E0
 
 musyx/stream.c:
 	extab       start:0x80005658 end:0x800056A0
 	extabindex  start:0x80005EA4 end:0x80005F10
 	.text       start:0x8012FADC end:0x80131720
+	.bss        start:0x806773E0 end:0x80678BE0
+	.sbss       start:0x80692160 end:0x80692168
+	.sdata2     start:0x80694520 end:0x80694538
 
 musyx/synthdata.c:
 	extab       start:0x800056A0 end:0x80005750
 	extabindex  start:0x80005F10 end:0x80006018
 	.text       start:0x80131720 end:0x80133500
+	.bss        start:0x80678BE0 end:0x80683218
+	.sbss       start:0x80692168 end:0x806921B0
 
 musyx/synthmacros.c:
 	extab       start:0x80005750 end:0x80005828
 	extabindex  start:0x80006018 end:0x8000615C
 	.text       start:0x80133500 end:0x80137010
+	.data       start:0x803417F0 end:0x80341C38
+	.bss        start:0x80683218 end:0x80683238
+	.sbss       start:0x806921B0 end:0x806921D0
+	.sdata2     start:0x80694538 end:0x80694560
 
 musyx/synthvoice.c:
 	extab       start:0x80005828 end:0x80005870
 	extabindex  start:0x8000615C end:0x800061C8
 	.text       start:0x80137010 end:0x8013894C
+	.bss        start:0x80683238 end:0x806841F8
+	.sbss       start:0x806921D0 end:0x806921E8
 
 musyx/synth_ac.c:
 	extab       start:0x80005870 end:0x80005878
 	extabindex  start:0x800061C8 end:0x800061D4
 	.text       start:0x8013894C end:0x80138A78
+	.data       start:0x80341C38 end:0x80342038
+	.sdata2     start:0x80694560 end:0x80694578
 
 musyx/synth_adsr.c:
 	extab       start:0x80005878 end:0x800058A8
 	extabindex  start:0x800061D4 end:0x8000621C
 	.text       start:0x80138A78 end:0x8013911C
+	.data       start:0x80342038 end:0x803425BC
+	.sdata2     start:0x80694578 end:0x806945A0
 
 musyx/s_data.c:
 	extab       start:0x800058A8 end:0x800058E0
 	extabindex  start:0x8000621C end:0x80006270
 	.text       start:0x8013911C end:0x801398A0
+	.bss        start:0x806841F8 end:0x806845F8
+	.sbss       start:0x806921E8 end:0x806921F0
 
 musyx/hw_dspctrl.c:
 	extab       start:0x800058E0 end:0x80005928
 	extabindex  start:0x80006270 end:0x800062DC
 	.text       start:0x801398A0 end:0x8013CB88
+	.bss        start:0x806845F8 end:0x80684CD8
+	.sbss       start:0x806921F0 end:0x80692230
 
 musyx/hw_volconv.c:
 	extab       start:0x80005928 end:0x80005930
 	extabindex  start:0x800062DC end:0x800062E8
 	.text       start:0x8013CB88 end:0x8013D320
+	.data       start:0x803425BC end:0x80342A20
+	.sdata2     start:0x806945A0 end:0x806945C8
 
 musyx/snd3d.c:
 	extab       start:0x80005930 end:0x80005978
 	extabindex  start:0x800062E8 end:0x80006354
 	.text       start:0x8013D320 end:0x8013E9B4
+	.bss        start:0x80684CD8 end:0x806853F8
+	.sbss       start:0x80692230 end:0x80692250
+	.sdata2     start:0x806945C8 end:0x80694610
 
 musyx/snd_init.c:
 	extab       start:0x80005978 end:0x80005988
@@ -791,31 +822,47 @@ musyx/snd_init.c:
 
 musyx/snd_math.c:
 	.text       start:0x8013EAC0 end:0x8013EC20
+	.sdata2     start:0x80694610 end:0x80694628
 
 musyx/snd_midictrl.c:
 	extab       start:0x80005988 end:0x80005A38
 	extabindex  start:0x8000636C end:0x80006474
 	.text       start:0x8013EC20 end:0x801407CC
+	.rodata     start:0x801736C0 end:0x801737D0
+	.data       start:0x80342A20 end:0x80342A68
+	.bss        start:0x806853F8 end:0x8068BCB8
 
 musyx/snd_service.c:
 	extab       start:0x80005A38 end:0x80005A48
 	extabindex  start:0x80006474 end:0x8000648C
 	.text       start:0x801407CC end:0x80140950
+	.data       start:0x80342A68 end:0x80343280
+	.sdata      start:0x80690F68 end:0x80690F70
 
 musyx/hardware.c:
 	extab       start:0x80005A48 end:0x80005AF8
 	extabindex  start:0x8000648C end:0x80006594
 	.text       start:0x80140950 end:0x801418EC
+	.rodata     start:0x801737D0 end:0x801738D0
+	.sdata      start:0x80690F70 end:0x80690F80
+	.sbss       start:0x80692250 end:0x80692260
+	.sdata2     start:0x80694628 end:0x80694640
 
 musyx/hw_aramdma.c:
 	extab       start:0x80005AF8 end:0x80005B18
 	extabindex  start:0x80006594 end:0x800065C4
 	.text       start:0x801418EC end:0x80142254
+	.bss        start:0x8068BCB8 end:0x8068C2C0
+	.sbss       start:0x80692260 end:0x80692280
 
 musyx/hw_dolphin.c:
 	extab       start:0x80005B18 end:0x80005B88
 	extabindex  start:0x800065C4 end:0x8000666C
 	.text       start:0x80142254 end:0x80142750
+	.data       start:0x80343280 end:0x80344C60
+	.bss        start:0x8068C2C0 end:0x8068E320
+	.sdata      start:0x80690F80 end:0x80690F88
+	.sbss       start:0x80692280 end:0x806922C0
 
 musyx/hw_memory.c:
 	extab       start:0x80005B88 end:0x80005B98
@@ -831,11 +878,15 @@ musyx/creverb.c:
 	extab       start:0x80005BB0 end:0x80005BC8
 	extabindex  start:0x800066A8 end:0x800066CC
 	.text       start:0x80142890 end:0x8014322C
+	.data       start:0x80344C60 end:0x80344C70
+	.sdata2     start:0x80694640 end:0x80694680
 
 musyx/chorus_fx.c:
 	extab       start:0x80005BC8 end:0x80005BD8
 	extabindex  start:0x800066CC end:0x800066E4
 	.text       start:0x8014322C end:0x80143B80
+	.data       start:0x80344C70 end:0x80345470
+	.sdata2     start:0x80694680 end:0x80694688
 
 dolphin/thp/THPDec.c:
 	.text       start:0x80143B80 end:0x80149F3C
@@ -858,6 +909,7 @@ Runtime.PPCEABI.H/Gecko_ExceptionPPC.cp:
 
 Runtime.PPCEABI.H/runtime.c:
 	.text       start:0x8014A0E8 end:0x8014A748
+	.rodata     start:0x80173960 end:0x80173978
 
 Runtime.PPCEABI.H/__init_cpp_exceptions.cpp:
 	.text       start:0x8014A748 end:0x8014A7C4
@@ -867,9 +919,12 @@ Runtime.PPCEABI.H/__init_cpp_exceptions.cpp:
 
 MSL_C.PPCEABI.bare.H/abort_exit.c:
 	.text       start:0x8014A7C4 end:0x8014A8D0
+	.sbss       start:0x806923D0 end:0x806923F4
 
 MSL_C.PPCEABI.bare.H/ansi_fp.c:
 	.text       start:0x8014A8D0 end:0x8014AC84
+	.rodata     start:0x80173978 end:0x80173A00
+	.sdata2     start:0x806946B0 end:0x806946D8
 
 MSL_C.PPCEABI.bare.H/buffer_io.c:
 	.text       start:0x8014AC84 end:0x8014AD84
@@ -879,6 +934,7 @@ MSL_C.PPCEABI.bare.H/critical_regions.gamecube.c:
 
 MSL_C.PPCEABI.bare.H/ctype.c:
 	.text       start:0x8014AD88 end:0x8014ADB0
+	.rodata     start:0x80173A00 end:0x80173C00
 
 MSL_C.PPCEABI.bare.H/direct_io.c:
 	.text       start:0x8014ADB0 end:0x8014B08C
@@ -897,12 +953,17 @@ MSL_C.PPCEABI.bare.H/misc_io.c:
 
 MSL_C.PPCEABI.bare.H/printf.c:
 	.text       start:0x8014B4F4 end:0x8014CE80
+	.rodata     start:0x80173C00 end:0x80173D08
+	.data       start:0x80345538 end:0x80345838
+	.sdata2     start:0x806946D8 end:0x806947F0
 
 MSL_C.PPCEABI.bare.H/rand.c:
 	.text       start:0x8014CE80 end:0x8014CEAC
+	.sdata      start:0x80690F98 end:0x80690FA0
 
 MSL_C.PPCEABI.bare.H/string.c:
 	.text       start:0x8014CEAC end:0x8014D1F0
+	.sdata      start:0x80690FA0 end:0x80690FB8
 
 MSL_C.PPCEABI.bare.H/wchar_io.c:
 	.text       start:0x8014D370 end:0x8014D3F0
@@ -915,37 +976,48 @@ MSL_C.PPCEABI.bare.H/s_copysign.c:
 
 MSL_C.PPCEABI.bare.H/s_frexp.c:
 	.text       start:0x8014DCDC end:0x8014DD78
+	.sdata2     start:0x806947F0 end:0x806947F8
 
 MSL_C.PPCEABI.bare.H/s_ldexp.c:
 	.text       start:0x8014DD78 end:0x8014DEF0
+	.sdata2     start:0x806947F8 end:0x80694860
 
 MSL_C.PPCEABI.bare.H/trigf.c:
 	.text       start:0x8014E3F8 end:0x8014E7A0
 	.ctors      start:0x801535A4 end:0x801535A8
+	.rodata     start:0x80173D08 end:0x80173D18
+	.data       start:0x80345838 end:0x80345CE0
+	.sdata2     start:0x80694860 end:0x806948A8
 
 TRK_MINNOW_DOLPHIN/mainloop.c:
 	.text       start:0x8014EF9C end:0x8014F104
 
 TRK_MINNOW_DOLPHIN/nubevent.c:
 	.text       start:0x8014F104 end:0x8014F360
+	.bss        start:0x8068E6B8 end:0x8068E6E0
 
 TRK_MINNOW_DOLPHIN/nubinit.c:
 	.text       start:0x8014F360 end:0x8014F4F4
+	.rodata     start:0x80173D18 end:0x80173D38
 
 TRK_MINNOW_DOLPHIN/msg.c:
 	.text       start:0x8014F4F4 end:0x8014F51C
 
 TRK_MINNOW_DOLPHIN/msgbuf.c:
 	.text       start:0x8014F51C end:0x8014FD64
+	.bss        start:0x8068E6E0 end:0x80690098
 
 TRK_MINNOW_DOLPHIN/serpoll.c:
 	.text       start:0x8014FD64 end:0x8014FF2C
+	.bss        start:0x80690098 end:0x806900B0
 
 TRK_MINNOW_DOLPHIN/usr_put.c:
 	.text       start:0x8014FF2C end:0x8014FF30
 
 TRK_MINNOW_DOLPHIN/dispatch.c:
 	.text       start:0x8014FF30 end:0x8014FFC8
+	.data       start:0x80345CE0 end:0x80345D68
+	.bss        start:0x806900B0 end:0x806900BC
 
 TRK_MINNOW_DOLPHIN/msghndlr.c:
 	.text       start:0x8014FFC8 end:0x80151234
@@ -964,15 +1036,22 @@ TRK_MINNOW_DOLPHIN/flush_cache.c:
 
 TRK_MINNOW_DOLPHIN/targimpl.c:
 	.text       start:0x801517D4 end:0x80152DA4
+	.rodata     start:0x80173D38 end:0x80173D84
+	.data       start:0x80345D68 end:0x80345D98
+	.bss        start:0x806900BC end:0x80690160
 
 TRK_MINNOW_DOLPHIN/dolphin_trk.c:
 	.text       start:0x80152DA4 end:0x80152F78
+	.data       start:0x80345D98 end:0x80345DD4
+	.bss        start:0x80690160 end:0x80690208
 
 TRK_MINNOW_DOLPHIN/mpc_7xx_603e.c:
 	.text       start:0x80152F78 end:0x801532F4
+	.bss        start:0x80690208 end:0x80690638
 
 TRK_MINNOW_DOLPHIN/main_TRK.c:
 	.text       start:0x801532F4 end:0x8015333C
+	.bss        start:0x80690638 end:0x8069063C
 
 TRK_MINNOW_DOLPHIN/dolphin_trk_glue.c:
 	.text       start:0x8015333C end:0x8015353C
