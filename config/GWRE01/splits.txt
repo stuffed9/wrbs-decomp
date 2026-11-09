@@ -56,7 +56,18 @@ wrSndArchive.c:
 	.sbss       start:0x80691268 end:0x80691278
 
 soundstack.c:
-	.text       start:0x800381D4 end:0x8003D848
+	.text       start:0x800381D4 end:0x80039524
+	.data       start:0x8025B0A0 end:0x8025B438
+	.bss        start:0x805A2C48 end:0x805A2F40
+
+wrRaceSfx.c:
+	.text       start:0x80039524 end:0x8003CD24
+	.data       start:0x8025B438 end:0x8025F458
+	.bss        start:0x805A2F40 end:0x805A3470
+
+wrAmbientSfx.c:
+	.text       start:0x8003CD24 end:0x8003D848
+	.data       start:0x8025F458 end:0x8025F540
 
 wrSoundQueue.c:
 	.text       start:0x8003D848 end:0x8003E260

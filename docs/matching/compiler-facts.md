@@ -52,3 +52,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 
 - **`extsh` of the new value before the `sth`, with no reload**, comes from the assignment being inside the condition.
   Seen here: `if ((WaveBGFadeAlpha -= 0x10) < -0x10)` (WaveBGUpdateWaves, 8 wrong lines to 5); a separate statement before the `if` reloads with `lha`.
+- **`li r0, N; sraw rD, rS, r0` for a constant shift is a compound assignment.**
+  `x >> 2` gives `srawi`, or folds with a mask into `extrwi`, while `x >>= 2` loads the count into a register.
+  Seen here: `u8 zoneIdx = zone & 0xC; zoneIdx >>= 2;` (GetAmbientZoneReverb, 5 wrong lines to 0, and UpdateAmbientZoneCrossfadeMaybe_8003d584, 17 to 0); MemCardUpdate has the same shape for `lbl_80691AB4 >>= 1`.
+- **`cmplw` followed by `divw` on one parameter can be a signed parameter compared with an unsigned field.**
+  Seen here: with `s32 x`, `x <= points[0].x` compares unsigned, and after `x -= x0` the division is signed; with `u32 x` the division was `divwu` (EvalSfxCurve, instruction selection only, its registers still differ).

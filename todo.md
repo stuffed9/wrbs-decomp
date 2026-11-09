@@ -2,13 +2,14 @@
 
 ## Splits
 
-- **soundstack.c may be two files.** It now covers `LoadSoundBanksToAram` .. `FreeCourseSrmData`
-  (0x800381D4-0x8003D848): the sound group stack (`LoadSoundStateStack`) and game sound (`SetWeatherSoundParams`,
-  racer sfx, Dgn groups, rain sfx, course SRM). The `soundstack.c` string is in its `.data`.
-  `tools/score_tu_boundaries.py` finds no boundary inside it. `EvalSfxCurve` and the course SRM code use
-  `SineTableQ16` and `CourseSrmFileTable`, which come after the panic strings in `.data`, and the `.sdata2` after
-  0x80692AB8 is only used from `StartRainSfxLoop` on, so `CreateDgnGroup` (0x8003C4CC) may start another file.
-  Revisit once it is decompiled.
+- **The old soundstack.c range is three files.**
+  `soundstack.c` (`LoadSoundBanksToAram` .. `SetWeatherSoundParams`), `wrRaceSfx.c` (`InitRaceSoundGroups` .. `FreeDgnGroup`) and `wrAmbientSfx.c` (`StartRainSfxLoop` .. `FreeCourseSrmData`); the last two names are guesses.
+  `wrRaceSfx.c` starts where the `.bss` pool base changes to 0x805A2F40.
+  `SetWeatherSoundParams` could be on either side of that boundary by address, and it stays in `soundstack.c` by meaning: it writes the music selection table `lbl_806906EC`, which `LoadSoundStateStack` reads and no `wrRaceSfx.c` code touches.
+  `wrAmbientSfx.c` starts where the `.sdata2` constants repeat, and it calls `StopSfxLoopGroup` with `bl` where `wrRaceSfx.c` inlines it.
+  `AuxReverbStd` is `static` in wrSound.c but `wrAmbientSfx.c` uses it, so it has to become global before these TUs link.
+  `SfxNumGroupNames` is `u32` in wrSound.c but `CreateDgnGroup` compares it signed, so the shared type needs checking.
+  `LoadSoundStateStack` is still far off (604 wrong lines), and `UpdateRacerEngineAndImpactSfx` and `UpdateRaceSfxMaybe_8003b48c` are not written yet.
 - **The code before soundstack.c is three files**, split by their `.bss` pool bases: wrSound.c (0x80036AA0, base
   `AuxChorus`), wrSongBank.c (base `SongBank`) and wrSndArchive.c (0x80037C84, base `SndDataArchivePath`).
   The names are guesses. `LoadSoundBanksToAram` starts soundstack.c: it calls `FindSndFileOffset` and

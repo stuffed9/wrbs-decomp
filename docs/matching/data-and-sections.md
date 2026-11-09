@@ -33,6 +33,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   So they are a separate TU (wrViewport.c), and the pool begins at its first static.
   Seen here: in the old soundstack.c range, `InitSound` addresses its statics from `AuxChorus`, the song bank functions from `UnusedSoundBuffers` (now `SongBank`) and the archive functions from the archive path.
   With all of them in one TU, both statics and globals came out pooled from `...bss.0`; split into wrSound.c, wrSongBank.c and wrSndArchive.c, `FreeSongBank`, `OpenSndDataArchive` and `CloseSndDataArchive` matched at once.
+- **A helper that is inlined in some callers and called with `bl` in later ones means a TU boundary between them.**
+  Seen here: `RestartSfxLoopGroup` and `FreeDgnGroup` inline `StopSfxLoopGroup`, but `StopRainSfxLoop` and the code after it use `bl`; splitting at `StartRainSfxLoop` took those functions to 0 wrong lines at once, and the `.sdata2` constants repeat at the same place.
 - **A last object padded to 8 bytes marks the end of a TU's section.**
   Seen here: `AuxReverbStd` (a 0x150-byte `SND_AUX_REVERBSTD`) has 0x154 bytes before the next `.bss` object, and `SoundHeap` (4 bytes) has 8 before the next `.sbss` object; both are the last object of wrSound.c.
 - **The pool base shows where a TU's `.data` really starts, even far above the code's own data.**

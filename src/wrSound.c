@@ -6,6 +6,7 @@
 #include <wr/camera.h>
 #include "placeholder.h"
 #include <wr/soundstack.h>
+#include <wr/wrRaceSfx.h>
 #include <wr/wrMusic.h>
 #include <wr/wrSndArchive.h>
 #include <wr/wrSongBank.h>
@@ -26,18 +27,6 @@ typedef struct SfxVolFile {
     u32 numNames;  // 0x8
     u8 volumes[1]; // 0xC: two bytes per sfx, its default volume and whether it is in volume group 4
 } SfxVolFile;
-
-typedef struct DgnGroupDesc {
-    char name[0x10];
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
-} DgnGroupDesc;
-
-typedef struct SfxGroup SfxGroup;
 
 extern JetSki JetSkis[];
 extern RaceContext RaceContexts[];

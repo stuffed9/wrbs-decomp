@@ -503,6 +503,8 @@ config.libs = [
             Object(NonMatching, "wrReplay.c"),
             Object(NonMatching, "wrEffects.c"),
             Object(NonMatching, "soundstack.c"),
+            Object(NonMatching, "wrRaceSfx.c"),
+            Object(NonMatching, "wrAmbientSfx.c"),
             Object(NonMatching, "wrAnimData.c"),
             Object(NonMatching, "wrBuoy.c"),
             Object(NonMatching, "wrRaceLogic.c"),
