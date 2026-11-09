@@ -113,7 +113,7 @@ void SalCalcVolume(u8 voltab_index, SAL_VOLINFO* vi, f32 vol, u32 pan, u32 span,
     f32* volTab;
     f32 p;
     f32 sp;
-    f32 q;
+    f32 q; // TODO: not in the pkmn-colosseum source, but the constants load in the wrong order without it
     SAL_PANINFO pi;
 
     volTab = voltab_index == 0 ? VolTab : DspDLSVolTab;

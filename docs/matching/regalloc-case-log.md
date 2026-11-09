@@ -159,6 +159,11 @@ When the `mr`/`fmr` around a compare and a branch is in another place.
 - **A clamp with the `fmr` before the compare is a ternary**: `scale = scale < 0.3f ? 0.3f : scale;` gave `fcmpo; fmr f5, f2; bge; fmr f5, f3` where `if (scale < 0.3f) scale = 0.3f;` did not (UpdateGhostAnimal).
   Seen here too with the `fmr` in a branch of its own: `bne a; lfs f29, 0.1; b end; a: fmr f29, f1` on a parameter is `scale = scale <= 0.0f ? 0.1f : scale;`, where the `if` gave `fmr f29, f1` before the compare (DrawTextScaled).
 
+- **A pointer chosen by an `if`/`else` that gets `addi r0, ...; mr r29, r0`** is a ternary in the original: `addi r29, r3, lo` directly.
+  Seen here: `volTab = voltab_index == 0 ? VolTab : DspDLSVolTab;` took SalCalcVolume from 121 wrong lines to 14.
+- **An expression used twice as the argument of an inlined helper and as a store** can need a named local when the constants load in the other order.
+  Seen here: the original loads `2.0f` into f1 and `1.0f` into f0 for `rpan_fm = fmodf(2.0f - p, 1.0f); rpan_im = 2.0f - p;`, and `q = 2.0f - p; rpan_fm = fmodf(q, 1.0f); rpan_im = q;` matches (SalCalcVolume, 14 wrong lines to 0).
+  The reference decomp (refs/pkmn-colosseum) has no `q`, so this may be a compiler version difference: not proven to be in the original source.
 ## Assignment in a condition
 
 When a value is compared right after it is stored, with no reload.
@@ -171,3 +176,6 @@ When a value is compared right after it is stored, with no reload.
   Seen here: `dist = sqrtf(x * x + y * y + z * z);` matched, where `dist = x * x + y * y + z * z; dist = sqrtf(dist);` adds an `fmr` (StartFallMaybe, 26 wrong lines to 0).
   Seen here for the no-`else` shape after a zero check: `lenSq = sqrtf(lenSq); scale = 1.0f / lenSq;` inside `if ((lenSq = ...) != 0.0f)` (OrthonormalizeBoneFrame, 5 wrong lines to 0).
 - **A float compared with zero right after it is stored, with no reload**, is an assignment in the condition: `if ((seg->length = dx * dx + dz * dz) != 0.0f)` (ComputeSegment2DDirAndLength, Normalize2D, CollideHullWithStaticWalls).
+- **Not solved: a sum that must stay in f1 through an inlined `sqrtf` with a `volatile f32 y` result.**
+  Seen here: `SalNormalizeVector`: the instructions match but ours keeps the sum in f4 (the `x` parameter copy stays), whatever the spelling: `sqrtf(a*a+b*b+c*c)` (27 wrong lines), a named sum local, or `x = y; return x;` at the end of the inline.
+  The m2c draft reuses one variable for the sum and the root, so the original's `sqrtf` may have no separate parameter copy (a macro or a different inline).

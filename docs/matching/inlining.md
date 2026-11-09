@@ -48,3 +48,6 @@ The original authors also copied code by hand, so don't assume every repeated bl
 - **An auto-inlined function becomes a `bl` when it is called from inside a `static inline` helper.**
   So a `bl` to a function that is inlined everywhere else in the caller is evidence for a helper around that call.
   Seen here: `ComputeSaveChecksum` is inlined in CreateCardSaveFile and VerifyAndRepairCardSaveFile, except for the call that builds the file header, which matched as a call inside `BuildCardFileHeader`.
+- **A `static` helper with a loop and a switch is inlined only with the `inline` keyword.**
+  `-inline auto` expands the small ones on its own and leaves a `bl` for the others, so a call that the original expands but ours doesn't can be fixed by `static inline`, with no other change.
+  Seen here: `InpSetMidiCtrl`'s four RPN handlers (`inpSetRPNHi`, `Lo`, `Dec`, `Inc`): without the keyword `Hi` expanded and `Dec` and `Inc` stayed `bl`, with it all four expand and the function goes from 566 wrong lines to 0.
