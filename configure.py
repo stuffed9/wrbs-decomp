@@ -467,6 +467,18 @@ config.libs = [
         ],
     ),
     DolphinLib(
+        "exi",
+        [
+            Object(Matching, "dolphin/exi/EXIBios.c"),
+        ],
+    ),
+    DolphinLib(
+        "si",
+        [
+            Object(Matching, "dolphin/si/SIBios.c"),
+        ],
+    ),
+    DolphinLib(
         "vi",
         [
             Object(Matching, "dolphin/vi/vi.c"),

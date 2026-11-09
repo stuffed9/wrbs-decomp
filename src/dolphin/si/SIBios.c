@@ -1,0 +1,332 @@
+#include <dolphin.h>
+#include <dolphin/si.h>
+#include <dolphin/vi.h>
+#include <string.h>
+
+#include "os/__os.h"
+
+#define SI_POLL 12
+#define SI_CC_STAT 13
+#define SI_STAT 14
+#define SI_IO_BUFFER 32
+
+#define SI_MAX_COMCSR_INLNGTH 128
+#define SI_MAX_COMCSR_OUTLNGTH 128
+
+typedef struct SICommFlags {
+    u32 tcint : 1;
+    u32 tcintmsk : 1;
+    u32 comerr : 1;
+    u32 rdstint : 1;
+    u32 rdstintmsk : 1;
+    u32 pad0 : 4;
+    u32 outlngth : 7;
+    u32 pad1 : 1;
+    u32 inlngth : 7;
+    u32 pad2 : 5;
+    u32 channel : 2;
+    u32 tstart : 1;
+} SICommFlags;
+
+typedef union SIComm {
+    u32 val;
+    SICommFlags flags;
+} SIComm;
+
+static struct SIControl Si = { -1, 0, 0, NULL, NULL };
+static struct SIPacket Packet[SI_MAX_CHAN];
+static OSAlarm Alarm[SI_MAX_CHAN];
+
+static BOOL __SITransfer(s32 chan, void* output, u32 outputBytes, void* input, u32 inputBytes, SICallback callback);
+static BOOL SIGetResponseRaw(s32 chan);
+static void GetTypeCallback(s32 chan, u32 error, OSContext* context);
+
+BOOL SIBusy(void)
+{
+    return Si.chan != -1 ? TRUE : FALSE;
+}
+
+static u32 CompleteTransfer(void)
+{
+    u32 sr;
+    u32 i;
+    u32 rLen;
+    u8* input;
+    u32 temp;
+
+    sr = __SIRegs[SI_STAT];
+
+    __SIRegs[SI_CC_STAT] = 1 << 31;
+
+    if (Si.chan != -1) {
+
+        input = Si.input;
+        rLen  = Si.inputBytes / 4;
+        for (i = 0; i < rLen; i++) {
+            *(u32*)input = __SIRegs[SI_IO_BUFFER + i];
+            input += 4;
+        }
+
+        rLen = Si.inputBytes & 3;
+        if (rLen != 0) {
+            temp = __SIRegs[SI_IO_BUFFER + i];
+            for (i = 0; i < rLen; i++) {
+                *input++ = temp >> (8 * (SI_MAX_CHAN - 1 - i));
+            }
+        }
+
+        sr >>= 8 * (SI_MAX_CHAN - 1 - Si.chan);
+        sr &= 0xF;
+        Si.chan = -1;
+    }
+    return sr;
+}
+
+static void SITransferNext(s32 chan)
+{
+    int i;
+    struct SIPacket* packet;
+
+    for (i = 0; i < SI_MAX_CHAN; ++i) {
+        ++chan;
+        chan %= SI_MAX_CHAN;
+        packet = &Packet[chan];
+        if (packet->chan != -1 && packet->time <= OSGetTime())
+        {
+            if (__SITransfer(packet->chan, packet->output, packet->outputBytes, packet->input, packet->inputBytes, packet->callback)) {
+                OSCancelAlarm(&Alarm[chan]);
+                packet->chan = -1;
+            }
+            break;
+        }
+    }
+}
+
+static void SIIntrruptHandler(__OSInterrupt interrupt, OSContext* context)
+{
+
+        s32 chan;
+        u32 sr;
+        SICallback callback;
+
+        chan        = Si.chan;
+        sr          = CompleteTransfer();
+        callback    = Si.callback;
+        Si.callback = NULL;
+
+        SITransferNext(chan);
+
+        if (callback) {
+            callback(chan, sr, context);
+        }
+
+}
+
+void SIInit(void)
+{
+    Packet[0].chan = Packet[1].chan = Packet[2].chan = Packet[3].chan = -1;
+
+    __SIRegs[SI_POLL] = 0;
+
+    while (__SIRegs[SI_CC_STAT] & 1)
+        ;
+
+    __SIRegs[SI_CC_STAT] = 0x80000000;
+
+    __OSSetInterruptHandler(__OS_INTERRUPT_PI_SI, SIIntrruptHandler);
+    __OSUnmaskInterrupts(OS_INTERRUPTMASK_PI_SI);
+
+}
+
+static BOOL __SITransfer(s32 chan, void* output, u32 outputBytes, void* input, u32 inputBytes, SICallback callback)
+{
+    BOOL enabled;
+    u32 rLen;
+    u32 i;
+    u32 sr;
+    SIComm comcsr;
+
+    enabled = OSDisableInterrupts();
+    if (Si.chan != -1) {
+        OSRestoreInterrupts(enabled);
+        return FALSE;
+    }
+
+    sr = __SIRegs[SI_STAT];
+    sr &= (0xf000000) >> (8 * chan);
+    __SIRegs[SI_STAT] = sr;
+
+    Si.chan       = chan;
+    Si.callback   = callback;
+    Si.inputBytes = inputBytes;
+    Si.input      = input;
+
+    rLen = ROUND(outputBytes, 4) / 4;
+    for (i = 0; i < rLen; i++) {
+        __SIRegs[SI_IO_BUFFER + i] = ((u32*)output)[i];
+    }
+
+    comcsr.val = 0;
+    comcsr.flags.tcint    = 1;
+    comcsr.flags.tcintmsk = callback ? 1 : 0;
+    comcsr.flags.outlngth = (outputBytes == SI_MAX_COMCSR_OUTLNGTH) ? 0 : outputBytes;
+    comcsr.flags.inlngth  = (inputBytes == SI_MAX_COMCSR_INLNGTH) ? 0 : inputBytes;
+    comcsr.flags.channel  = chan;
+    comcsr.flags.tstart   = 1;
+    __SIRegs[SI_CC_STAT]  = comcsr.val;
+
+    OSRestoreInterrupts(enabled);
+
+    return TRUE;
+}
+
+u32 SIGetStatus(s32 chan)
+{
+    return __SIRegs[SI_STAT];
+}
+
+void SISetCommand(s32 chan, u32 command)
+{
+    __SIRegs[3 * chan] = command;
+}
+
+u32 SIGetCommand(s32 chan)
+{
+    return __SIRegs[3 * chan];
+}
+
+void SITransferCommands(void)
+{
+    __SIRegs[SI_STAT] = 0x80000000;
+}
+
+u32 SISetXY(u32 x, u32 y)
+{
+    u32 poll;
+    BOOL enabled;
+
+    poll = x << 16;
+    poll |= y << 8;
+
+    enabled = OSDisableInterrupts();
+    Si.poll &= ~(0x03ff0000 | 0x0000ff00);
+    Si.poll |= poll;
+    poll = Si.poll;
+    OSRestoreInterrupts(enabled);
+    return poll;
+}
+
+u32 SIEnablePolling(u32 poll)
+{
+    BOOL enabled;
+    u32 en;
+
+    if (poll == 0) {
+        return Si.poll;
+    }
+
+    enabled = OSDisableInterrupts();
+
+    poll >>= (31 - 7);
+    en = poll & 0xf0;
+
+    poll &= (en >> 4) | 0x03fffff0;
+
+    poll &= ~0x03ffff00;
+
+    Si.poll &= ~(en >> 4);
+
+    Si.poll |= poll;
+
+    poll = Si.poll;
+
+    SITransferCommands();
+
+    __SIRegs[SI_POLL] = poll;
+
+    OSRestoreInterrupts(enabled);
+
+    return poll;
+}
+
+u32 SIDisablePolling(u32 poll)
+{
+    BOOL enabled;
+
+    if (poll == 0) {
+        return Si.poll;
+    }
+
+    enabled = OSDisableInterrupts();
+
+    poll >>= (31 - 7);
+    poll &= 0xf0;
+
+    poll = Si.poll & ~poll;
+
+    __SIRegs[SI_POLL] = poll;
+    Si.poll           = poll;
+
+    OSRestoreInterrupts(enabled);
+    return poll;
+}
+
+void SIGetResponse(s32 chan, void* data)
+{
+    ((u32*)data)[0] = __SIRegs[chan * 3 + 1];
+    ((u32*)data)[1] = __SIRegs[chan * 3 + 2];
+}
+
+static void AlarmHandler(OSAlarm* alarm, OSContext* context)
+{
+    s32 chan;
+    struct SIPacket* packet;
+
+    chan   = alarm - Alarm;
+    packet = &Packet[chan];
+    if (packet->chan != -1) {
+        if (__SITransfer(packet->chan, packet->output, packet->outputBytes, packet->input, packet->inputBytes, packet->callback)) {
+            packet->chan = -1;
+        }
+    }
+}
+
+BOOL SITransfer(s32 chan, void* output, u32 outputBytes, void* input, u32 inputBytes, SICallback callback, OSTime delay)
+{
+    BOOL enabled;
+    struct SIPacket* packet;
+    OSTime now;
+
+    packet  = &Packet[chan];
+    enabled = OSDisableInterrupts();
+
+    if (packet->chan != -1)
+    {
+        OSRestoreInterrupts(enabled);
+        return FALSE;
+    }
+
+    now = OSGetTime();
+    if (delay == 0) {
+        delay = now;
+    }
+    if (now < delay) {
+        OSSetAbsAlarm(&Alarm[chan], delay, AlarmHandler);
+    }
+    else if (__SITransfer(chan, output, outputBytes, input, inputBytes, callback)) {
+        OSRestoreInterrupts(enabled);
+        return TRUE;
+    }
+
+    packet->chan        = chan;
+    packet->output      = output;
+    packet->outputBytes = outputBytes;
+    packet->input       = input;
+    packet->inputBytes  = inputBytes;
+    packet->callback    = callback;
+    packet->time = delay;
+
+    OSRestoreInterrupts(enabled);
+    return TRUE;
+}
+

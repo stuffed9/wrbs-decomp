@@ -11,6 +11,9 @@ The original authors also copied code by hand, so don't assume every repeated bl
   The decision is per function, so it is the same at every call site: a difference between two sites is never caused by the callee.
   Counting: a declaration with an initializer is 1, one without is 0, `if (c) x;` is 2, `while`/`for` is 4, `return` is 1 (also the implicit one at the end of a `void` function), `break`/`continue` is 1, `(void)0;` is 1, `{}` and `;` are 0, an `&&` chain in one `if` is still 1.
   If the target inlines a function that our build calls, its body was 15 statements or fewer, and the reverse.
+- **An `else if` chain can keep a function out of the gate where early `return`s do not.**
+  Seen here: `EXIAttach` with `rc` and `if`/`else if`/`else` (14 statements by the count above) matches on its own but stays a `bl` in `EXIGetID`.
+  With early `return`s it matches the same and `EXIGetID` inlines it, 204 wrong lines to 0.
 - **The inline pass ladder**: calls written in the source are expanded at pass 0, with no size limit.
   Calls uncovered by a pass-0 expansion are pass 1 (callee of 10 statements at most), then pass 2 (7), then pass 3 (3).
   There is no pass 4: calls in a body inserted at pass 3 stay a `bl`.

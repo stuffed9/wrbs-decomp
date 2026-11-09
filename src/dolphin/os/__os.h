@@ -103,4 +103,6 @@ long long __get_clock(void);
 unsigned long __get_time(void);
 int __to_gm_time(void);
 
+u32 __OSGetDIConfig(void);
+
 #endif // _DOLPHIN_OS_INTERNAL_H_
