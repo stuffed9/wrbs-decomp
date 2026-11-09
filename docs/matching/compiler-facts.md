@@ -57,3 +57,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `u8 zoneIdx = zone & 0xC; zoneIdx >>= 2;` (GetAmbientZoneReverb, 5 wrong lines to 0, and UpdateAmbientZoneCrossfadeMaybe_8003d584, 17 to 0); MemCardUpdate has the same shape for `lbl_80691AB4 >>= 1`.
 - **`cmplw` followed by `divw` on one parameter can be a signed parameter compared with an unsigned field.**
   Seen here: with `s32 x`, `x <= points[0].x` compares unsigned, and after `x -= x0` the division is signed; with `u32 x` the division was `divwu` (EvalSfxCurve, instruction selection only, its registers still differ).
+- **`clrlwi rX, r3, 16` right after a call that returns `u16`, instead of at the use** means the local is `s32`, not `u16`.
+  Seen here: wrNameEntry's `DrawNameEntrySpriteDuotone`: `u16 width = GXGetTexObjWidth(..)` delayed the clrlwi and swapped the registers (6 wrong lines); `s32 width` matched.
+- **`extrwi` for a byte of a signed value** needs the explicit `& 0xFF`: `data[5] = (x >> 8) & 0xFF` gives `extrwi`, `data[5] = x >> 8` gives `srawi` (wrNameEntry's `GenerateResultPasswordCode`).
+- **A `u8` store to a local array reloads globals read earlier** (char stores may alias), so a global read twice around a `stb` is loaded twice (same function).
+- **A `GXColor` argument made from `*ptr`** needs no local: a named `GXColor c0 = *p` local added 8 bytes of frame (wrNameEntry's `DrawNameEntrySpriteDuotone`).

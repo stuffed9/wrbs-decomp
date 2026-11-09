@@ -15,6 +15,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   A direct reference to a symbol anywhere means it really existed as its own object.
   Except for the first object of a section: the DOL has no relocations, so dtk names a pooled `...bss.0 + 0` with that object's symbol.
   Seen here: wrTransition's `ScreenTransition2_ConvergingImages` shows `WaveMaskTexObj@ha` in the original asm, but only matches with the object defined in the TU (pooled, base hoisted to the prologue); as an `extern` the base was loaded at first use.
+  Seen here: wrNameEntry's `NameEntryInit` kept `&NameEntryTPLDVDFileInfo` in `r30` and a `length` pointer in `r29` (a frame 0x10 bigger and 29 wrong lines) with all `.bss` objects `extern`; with them defined in the TU, `NameEntryInit` and `PasswordEntryInit` matched except for their symbol names.
+  A `.bss` struct whose member addresses the original builds as `base + const` for every use (no cached `lines` address) was two separate objects, not one struct: `char code[16]` and `char lines[5][20]` (wrNameEntry's `PrepareEndOfChallengeStrings`, 45 to 0 non-offset diffs; as one struct the compiler cached `&lines[0]` in an extra callee-saved register).
   `.sbss` never pools.
   Seen here: our `VoiceSfxQueue` uses show up as `...bss.0`; objdiff resolves them fine.
   Seen here: quickView's functions address its whole `.data` (tables, then strings) from `TexCoordIds`, so our `.data` must match byte for byte before their offsets do.
