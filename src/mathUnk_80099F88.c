@@ -19,10 +19,9 @@ extern s32 randNext;
 #define SIN_IDX(i) SinTable[(i) & 0xFFF]
 #define COS_IDX(i) SinTable[((i) + 0x400) & 0xFFF]
 
-// TODO: the original keeps a k <= 13 check before the unrolled loop; ours folds it away.
 void InitSinTable(void) {
     int i;
-    int k;
+    s32 k;
     f64 x;
     f64 negX2;
     f64 sum;

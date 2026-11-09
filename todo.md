@@ -166,7 +166,7 @@
   Frames with unknown padding: `UpdateCameraImpactWobble`, `UpdateCameraInputAndTargets`, `UpdateCameraFollowJetSki`, `UpdateRacerCatchingUpWarning`.
   Who writes `Camera.unk148` is unknown: nothing found so far, so the `CamSettle*` branch may be dead code.
 - **mathUnk_80099F88.c** (sin table, acos, atan2, rand, matrix builders): `acos`, `atan2`, `roundToInt` and the three
-  rand functions match. `InitSinTable`, `MakeTRMtx`,
+  rand functions match. `InitSinTable` matches now; `MakeTRMtx`,
   `BuildAxisAngleRotationMtx`, `MTXLookAt2` and `Camera_MTXPerspectiveOffset` don't (see the TODOs in the source).
   Data is not split yet: `SinTable` (.bss), `ARCCOS_TABLE`, `randNext` and the .sdata2 constants.
 - **wrSoundQueue.c** is linked (`Matching`).
