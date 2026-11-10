@@ -258,7 +258,7 @@ void CpuFullDrive(void) {
         CpuStartDelay -= 1.0f;
     }
 
-    if (CpuRaceStruct->wantDiveMaybe != 0 && CpuJetSki->numSubmergedHullPoints == 0 && CpuJetSki->curSpeed > 70.0f / 2.7f
+    if (CpuRaceStruct->wantDiveMaybe != 0 && CpuJetSki->numSubmergedHullPoints == 0 && CpuJetSki->curSpeed > KMH_TO_UNITS(70.0f)
             && CpuJetSki->onRampMaybe != 0 && CpuJetSki->diveState == 0 && CpuJetSki->trickState == 0) {
         switch (CpuRaceStruct->wantDiveMaybe) {
         case 3:
@@ -596,7 +596,7 @@ void CpuUpdateRecoveryAndRacerProximity(void) {
 
     if (CpuJetSki->inputEnabledMaybe != 0 && RaceContexts[CpuRaceStruct->playerIdMaybe].raceFinished == 0) {
         context = &RaceContexts[CpuRaceStruct->playerIdMaybe];
-        if (2.7f * CpuJetSki->curSpeed < 30.0f && context->currentLap > 0 && CpuJetSki->throtte != 0) {
+        if (UNITS_TO_KMH(CpuJetSki->curSpeed) < 30.0f && context->currentLap > 0 && CpuJetSki->throtte != 0) {
             hit = CpuRaceStruct->stuckFrameCount;
             if (hit < 60) {
                 hit++;
@@ -606,7 +606,7 @@ void CpuUpdateRecoveryAndRacerProximity(void) {
         } else if (CpuRaceStruct->stuckFrameCount < 60) {
             CpuRaceStruct->stuckFrameCount = 0;
         }
-    } else if (2.7f * CpuJetSki->curSpeed < 20.0f && RaceContexts[CpuRaceStruct->playerIdMaybe].raceFinished == 1
+    } else if (UNITS_TO_KMH(CpuJetSki->curSpeed) < 20.0f && RaceContexts[CpuRaceStruct->playerIdMaybe].raceFinished == 1
                && CpuJetSki->throtte != 0) {
         hit = CpuRaceStruct->stuckFrameCount;
         if (hit < 60) {

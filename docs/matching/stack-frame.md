@@ -77,3 +77,9 @@ What to do with a frame difference:
    Where it has to go first, declare `u8 _[n];` as the first local (DrawPtclObj).
    Both are placeholders that say "we don't know": find them with `grep -rn 'PAD_STACK\|u8 _\['`.
    Only name a local when there's a reason to think it existed, with `// unused, needed for the stack frame size`.
+
+- **Inline return values, measured by turning each helper into a macro.**
+  Seen here: ProcessJetSkiInput_800948e0 had a frame 0x10 too big with every instruction matching; each of `IsTrackedRiderAnim` and `RiderAnimLastFrame` cost 8 bytes as a `static inline`, and with both as macros (the same text as writing the expression out) the function matched.
+  `IsRaceOverAnim` stayed an inline: the original's frame has room for exactly one, which is a way to tell which helpers can be real functions.
+- **An array local is scalarized into registers unless its address escapes.**
+  Seen here: UpdateJetSkiPhysicsParamsAndTricks stores two `s16` flags to the stack and reloads them; plain `s16 roll[2]` kept them in registers (2174 wrong lines), and reading them through `s16* rollPtr = roll` kept them on the stack (1190), the same as `volatile`.

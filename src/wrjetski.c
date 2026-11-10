@@ -26,7 +26,7 @@
 
 // Speeds are in units per physics substep; there are 4 substeps per frame
 #define SUBSTEPS 4
-#define KMH(x) ((x) / 2.7f / SUBSTEPS)
+#define KMH(x) (KMH_TO_UNITS(x) / SUBSTEPS)
 
 extern RaceContext RaceContexts[];
 extern CpuRacerState CpuRacerStates[];
@@ -252,7 +252,7 @@ void UpdateRaceJetSkis(void) {
     } while (0)
 
 // One physics substep of one racer: thrust, torques from the rider and the tricks, buoyancy, collisions, integration.
-// TODO: nonmatching, written from the m2c draft and not yet diffed function by function
+// TODO: nonmatching: first draft from m2c, the frame is 0x10 too small
 void ApplyForcesAndStepJetSkiPhysics(s32 racer) {
     JetSki* jetSki = &JetSkis[racer];
     Vec p0;
@@ -414,7 +414,7 @@ void ApplyForcesAndStepJetSkiPhysics(s32 racer) {
     }
     if (jetSki->anim == ANIM_FALLEN) {
         if (jetSki->upDir.y < 0.6f && jetSki->upDir.y > -0.6f &&
-            ((jetSki->curSpeed < KMH(60.0f) && jetSki->numSubmergedHullPoints >= 4) || jetSki->fallenRecoveryCounter >= lbl_8069086E)) {
+            ((jetSki->curSpeed < KMH_TO_UNITS(15.0f) && jetSki->numSubmergedHullPoints >= 4) || jetSki->fallenRecoveryCounter >= lbl_8069086E)) {
             if (jetSki->isCpuControlled) {
                 jetSki->hullPoints[1].vel.y += 0.6f;
                 jetSki->hullPoints[4].vel.y += 0.6f;
@@ -837,14 +837,13 @@ void PlayerControlJetSki(s32 racer, s32 pad) {
     JetSki* jetSki = &JetSkis[racer];
     s16 c = jetSki->committedCharacter;
     PADStatus* status;
+    f32 len;
     f32 ax;
     f32 ay;
-    f32 len;
     f32 scale;
     f32 limit;
     f32 extra;
     f32 trigger;
-    s32 stunned;
 
     if (ctx->raceFinished || ctx->retireStatus) {
         if (GameKind_80690fe6 != 3) {
@@ -880,14 +879,22 @@ void PlayerControlJetSki(s32 racer, s32 pad) {
             extra = 70.0f - lbl_80171C68[6][c];
             if (jetSki->input.stickX >= 12) {
                 status = &PadStatus[PlayerPadIdxMaybe[PlayerWindowToRender]];
-                trigger = status->triggerRight < 12 ? status->triggerLeft : status->triggerRight;
+                if (status->triggerRight < 12) {
+                    trigger = status->triggerLeft;
+                } else {
+                    trigger = status->triggerRight;
+                }
                 scale = 0.5 + extra * (trigger / lbl_80171C68[5][c]);
                 if (scale > extra) {
                     scale = extra;
                 }
             } else if (jetSki->input.stickX <= -12) {
                 status = &PadStatus[PlayerPadIdxMaybe[PlayerWindowToRender]];
-                trigger = status->triggerRight < 12 ? -status->triggerLeft : -status->triggerRight;
+                if (status->triggerRight < 12) {
+                    trigger = -status->triggerLeft;
+                } else {
+                    trigger = -status->triggerRight;
+                }
                 scale = 0.5 + extra * (trigger / lbl_80171C68[5][c]);
                 if (scale < -extra) {
                     scale = -extra;
@@ -906,25 +913,20 @@ void PlayerControlJetSki(s32 racer, s32 pad) {
     }
     jetSki->input.stickX = (jetSki->input.stickX >= 0 ? jetSki->input.stickX : -jetSki->input.stickX) < 2 ? 0 : jetSki->input.stickX;
     if (jetSki->impactStunFramesMaybe != 0) {
-        stunned = jetSki->anim == ANIM_FALLEN || jetSki->anim == ANIM_HOLD_ON;
-        jetSki->impactStunFramesMaybe = stunned ? 0 : --jetSki->impactStunFramesMaybe;
+        jetSki->impactStunFramesMaybe = (jetSki->anim == ANIM_FALLEN || jetSki->anim == ANIM_HOLD_ON) ? 0 : --jetSki->impactStunFramesMaybe;
         jetSki->input.stickX = 0;
         jetSki->input.stickY = 0;
     }
 }
 
-static inline BOOL IsTrackedRiderAnim(RiderAnim anim) {
-    return anim > ANIM_JANKY && anim < 26;
-}
+#define IS_TRACKED_RIDER_ANIM(anim) ((anim) > ANIM_JANKY && (anim) < 26)
 
 static inline BOOL IsRaceOverAnim(JetSki* jetSki, RiderAnim anim) {
     return anim == ANIM_CELEBRATE_BIG || anim == ANIM_CELEBRATE || anim == ANIM_SAD || anim == ANIM_RETIRE ||
            (jetSki->requestedAnimMaybe >= 0 && anim == ANIM_CELEBRATE_SMALL);
 }
 
-static inline s32 RiderAnimLastFrame(s32 skeleton, RiderAnim anim) {
-    return RiderAnimSets[skeleton][IsTrackedRiderAnim(anim) ? anim : ANIM_JANKY]->tracks[0]->numFrames - 1;
-}
+#define RIDER_ANIM_LAST_FRAME(skeleton, anim) (RiderAnimSets[skeleton][IS_TRACKED_RIDER_ANIM(anim) ? (anim) : ANIM_JANKY]->tracks[0]->numFrames - 1)
 
 // Turns the raw input into the jet ski's controls: the smoothed stick, the throttle, and the stick history for tricks
 void ProcessJetSkiInput_800948e0(s16 racer) {
@@ -950,8 +952,8 @@ void ProcessJetSkiInput_800948e0(s16 racer) {
     jetSki->throtte = input->held & PAD_BUTTON_A;
     anim = jetSki->anim;
     if (anim == ANIM_FALLEN || jetSki->capsizeTimerMaybe != 0 ||
-        (anim == ANIM_GET_UP_FAST && jetSki->animFrame < RiderAnimLastFrame(skeleton, anim) - GetUpHoldActionFrames[jetSki->character]) ||
-        (anim == ANIM_GET_UP_STRUGGLE && jetSki->animFrame < RiderAnimLastFrame(skeleton, anim) - lbl_8016F8C0[jetSki->character]) ||
+        (anim == ANIM_GET_UP_FAST && jetSki->animFrame < RIDER_ANIM_LAST_FRAME(skeleton, anim) - GetUpHoldActionFrames[jetSki->character]) ||
+        (anim == ANIM_GET_UP_STRUGGLE && jetSki->animFrame < RIDER_ANIM_LAST_FRAME(skeleton, anim) - lbl_8016F8C0[jetSki->character]) ||
         IsRaceOverAnim(jetSki, anim) || (u32)RacePhaseMaybe <= 1 || (jetSki->skipCpuUpdate && NextGameState == 10)) {
         input->stickX = input->stickY = 0;
         jetSki->throtte = 0;
@@ -1095,13 +1097,10 @@ s32 QuadraticScalingTo70AndRounding(f32 x) {
     return result;
 }
 
-static inline BOOL IsHumanHitByCpu(JetSki* human, JetSki* cpu) {
-    return !human->isCpuControlled && cpu->isCpuControlled;
-}
+#define IS_HUMAN_HIT_BY_CPU(human, cpu) (!(human)->isCpuControlled && (cpu)->isCpuControlled)
 
-static inline BOOL IsSlowerCpuBumpedByPeakSpeedRacer(JetSki* cpu, JetSki* other) {
-    return cpu->isCpuControlled && cpu->hullSubstepSpeed < other->hullSubstepSpeed && other->hullSubstepSpeed >= other->peakThrustSpeed;
-}
+#define IS_SLOWER_CPU_BUMPED_BY_PEAK_SPEED_RACER(cpu, other)                                                            \
+    ((cpu)->isCpuControlled && (cpu)->hullSubstepSpeed < (other)->hullSubstepSpeed && (other)->hullSubstepSpeed >= (other)->peakThrustSpeed)
 
 // Pushes each pair of racers apart where their collision probes overlap
 void CollideRacersWithEachOther(void) {
@@ -1162,7 +1161,7 @@ void CollideRacersWithEachOther(void) {
                                 }
                                 closing = x * (probeB->vel.x - probeA->vel.x) + y * (probeB->vel.y - probeA->vel.y) + z * (probeB->vel.z - probeA->vel.z);
                                 if (closing > a->impactMagWithOtherJetSki) {
-                                    a->impactMagWithOtherJetSki = IsHumanHitByCpu(a, b) ? 0.6f * closing : closing;
+                                    a->impactMagWithOtherJetSki = IS_HUMAN_HIT_BY_CPU(a, b) ? 0.6f * closing : closing;
                                     a->collNormal.x = x;
                                     a->collNormal.y = y;
                                     a->collNormal.z = z;
@@ -1182,8 +1181,8 @@ void CollideRacersWithEachOther(void) {
                                 } else if ((!a->isCpuControlled && b->isCpuControlled) || (a->isCpuControlled && !b->isCpuControlled)) {
                                     otherScale = 2.0f;
                                     push = 4.0f * (24.0f - dist);
-                                    stateB->bumpSlowdownTimer = IsSlowerCpuBumpedByPeakSpeedRacer(b, a) ? 15 : 0;
-                                    stateA->bumpSlowdownTimer = IsSlowerCpuBumpedByPeakSpeedRacer(a, b) ? 15 : 0;
+                                    stateB->bumpSlowdownTimer = IS_SLOWER_CPU_BUMPED_BY_PEAK_SPEED_RACER(b, a) ? 15 : 0;
+                                    stateA->bumpSlowdownTimer = IS_SLOWER_CPU_BUMPED_BY_PEAK_SPEED_RACER(a, b) ? 15 : 0;
                                 } else {
                                     push = 0.3f * (24.0f - dist);
                                 }
@@ -1248,10 +1247,10 @@ void TranslateHullPoints(f32 x, f32 y, f32 z, JetSki* jetSki) {
 }
 
 #define IS_STUNT_POSE(anim)                                                                                             \
-    ((anim) == ANIM_HEEL_CLICKER || ((anim) >= ANIM_LEFT_CANCAN && (anim) <= ANIM_NACNAC) || ((anim) >= ANIM_BULLET && (anim) <= ANIM_SUPERMAN))
+    ((anim) == ANIM_HEEL_CLICKER || (anim) == ANIM_LEFT_CANCAN || (anim) == ANIM_RIGHT_CANCAN || (anim) == ANIM_NACNAC || (anim) == ANIM_BULLET || (anim) == ANIM_SUPERMAN)
 
 // Blend of a [character] table's two rows by the turbo meter, full meter (75) giving `full`
-#define TURBO_BLEND(full, empty) ((jetSki->turboMeter * (full) + (75 - jetSki->turboMeter) * (empty)) * (1.0f / 75))
+#define TURBO_BLEND(full, empty) (jetSki->turboMeter * (full) + (75 - jetSki->turboMeter) * (empty))
 
 #define START_AIR_TRICK()                                                                                               \
     do {                                                                                                                \
@@ -1263,28 +1262,20 @@ void TranslateHullPoints(f32 x, f32 y, f32 z, JetSki* jetSki) {
         }                                                                                                               \
     } while (0)
 
-static inline BOOL IsStickYCentered(JetSki* jetSki) {
-    return jetSki->input.stickY <= 12 && jetSki->input.stickY >= -12;
-}
+#define IS_STICK_Y_CENTERED() (jetSki->input.stickY <= 12 && jetSki->input.stickY >= -12)
 
-static inline BOOL IsHighAboveWave(JetSki* jetSki) {
-    return jetSki->position.y > 142.0f + (CurrentWaterLevel + GetWaveHeightAt(jetSki->position.x, jetSki->position.z)) || jetSki->onRampMaybe;
-}
+#define IS_HIGH_ABOVE_WAVE() (jetSki->position.y > 142.0f + (CurrentWaterLevel + GetWaveHeightAt(jetSki->position.x, jetSki->position.z)) || jetSki->onRampMaybe)
 
-static inline BOOL IsStickFullLeft(JetSki* jetSki, s32 c) {
-    return jetSki->input.stickX <= -lbl_80171C68[6][c] || (jetSki->input.stickX <= -lbl_80171C68[4][c] && jetSki->turboFramesLeft != 0);
-}
+#define IS_STICK_FULL_LEFT() (jetSki->input.stickX <= -lbl_80171C68[6][c] || (jetSki->input.stickX <= -lbl_80171C68[4][c] && jetSki->turboFramesLeft != 0))
 
-static inline BOOL IsStickFullRight(JetSki* jetSki, s32 c) {
-    return jetSki->input.stickX >= lbl_80171C68[6][c] || (jetSki->input.stickX >= lbl_80171C68[4][c] && jetSki->turboFramesLeft != 0);
-}
+#define IS_STICK_FULL_RIGHT() (jetSki->input.stickX >= lbl_80171C68[6][c] || (jetSki->input.stickX >= lbl_80171C68[4][c] && jetSki->turboFramesLeft != 0))
 
 static inline BOOL JustLanded(JetSki* jetSki) {
     return jetSki->isWet && !jetSki->wasWet;
 }
 
 // Once per frame, before the substeps: per-frame tuning (gravity, turn rate, crash thresholds), and the barrel roll and dive input
-// TODO: nonmatching, written from the m2c draft and not yet diffed function by function
+// TODO: nonmatching: the frame needs an unexplained PAD_STACK(8), and a few loads and operand orders differ
 void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
     JetSki* jetSki = &JetSkis[racer];
     HullPoint* p;
@@ -1296,8 +1287,10 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
     s32 c;
     s32 committed;
     s32 steer;
-    s16 rollLeft;
-    s16 rollRight;
+    // TODO: the original keeps these two on the stack; a pointer to them is what makes MWCC do the same here
+    s16 roll[2]; // 0: to the left, 1: to the right
+    s16* rollPtr = roll;
+    PAD_STACK(8);
 
     for (p = &jetSki->hullPointsPtr[jetSki->lastHullPointIdx]; p >= jetSki->hullPointsPtr; p--) {
         p->flags = 0;
@@ -1311,7 +1304,7 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
         jetSki->lateralVelocityRetention = 0.8f + 0.14f * jetSki->lateralVelocityRetentionBase;
         jetSki->landingSlideFramesLeft = 0;
         jetSki->landingSlideEndedMaybe = 0;
-    } else if ((2.7f * jetSki->curSpeed >= 30.0f && !jetSki->landingSlideEndedMaybe && jetSki->isWet && !jetSki->wasWet) ||
+    } else if ((UNITS_TO_KMH(jetSki->curSpeed) >= 30.0f && !jetSki->landingSlideEndedMaybe && jetSki->isWet && !jetSki->wasWet) ||
                jetSki->landingSlideFramesLeft > 2) {
         jetSki->landingSlideDuration = jetSki->landingSlideFramesLeft == 0 ? 0.9 * jetSki->numFramesInAir : jetSki->landingSlideDuration;
         jetSki->landingSlideDuration = jetSki->landingSlideDuration == 0 ? 1 : jetSki->landingSlideDuration;
@@ -1343,21 +1336,21 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
     } else {
         scale = ImpactThresholdAnimScaleMaybe[jetSki->anim];
     }
+    c = NextGameState == 10 ? 0 : jetSki->committedCharacter;
     committed = jetSki->committedCharacter;
-    c = NextGameState == 10 ? 0 : committed;
     if (!jetSki->isCpuControlled) {
-        jetSki->crashThresholdBuoys = scale * TURBO_BLEND(ImpactAnimThresholds[0][0][c], ImpactAnimThresholds[1][0][c]);
-        jetSki->crashThresholdCourseOutBuoys = scale * TURBO_BLEND(ImpactAnimThresholds[0][1][c], ImpactAnimThresholds[1][1][c]);
-        jetSki->crashThresholdWalls = scale * TURBO_BLEND(ImpactAnimThresholds[0][3][c], ImpactAnimThresholds[1][3][c]);
-        jetSki->crashThresholdGround = scale * TURBO_BLEND(ImpactAnimThresholds[0][5][c], ImpactAnimThresholds[1][5][c]);
-        jetSki->crashThresholdRamps = scale * TURBO_BLEND(ImpactAnimThresholds[0][4][c], ImpactAnimThresholds[1][4][c]);
-        jetSki->crashThresholdOtherJetSki = scale * TURBO_BLEND(ImpactAnimThresholds[0][2][c], ImpactAnimThresholds[1][2][c]);
-        ImpactThresholdsYellowRedBuoysAndBreakables[committed] = TURBO_BLEND(DefaultImpactThresholds[0][0][c], DefaultImpactThresholds[1][0][c]);
-        ImpactThresholdsCourseOutBuoys[committed] = TURBO_BLEND(DefaultImpactThresholds[0][1][c], DefaultImpactThresholds[1][1][c]);
-        ImpactThresholdsOtherJetSkis[committed] = TURBO_BLEND(DefaultImpactThresholds[0][2][c], DefaultImpactThresholds[1][2][c]);
-        ImpactThresholdsWalls[committed] = TURBO_BLEND(DefaultImpactThresholds[0][3][c], DefaultImpactThresholds[1][3][c]);
-        ImpactThresholdsRampsMaybe[committed] = TURBO_BLEND(DefaultImpactThresholds[0][4][c], DefaultImpactThresholds[1][4][c]);
-        ImpactThresholdsCourseGroundMaybe[committed] = TURBO_BLEND(DefaultImpactThresholds[0][5][c], DefaultImpactThresholds[1][5][c]);
+        jetSki->crashThresholdBuoys = (1.0f / 75) * (scale * TURBO_BLEND(ImpactAnimThresholds[0][0][c], ImpactAnimThresholds[1][0][c]));
+        jetSki->crashThresholdCourseOutBuoys = (1.0f / 75) * (scale * TURBO_BLEND(ImpactAnimThresholds[0][1][c], ImpactAnimThresholds[1][1][c]));
+        jetSki->crashThresholdWalls = (1.0f / 75) * (scale * TURBO_BLEND(ImpactAnimThresholds[0][3][c], ImpactAnimThresholds[1][3][c]));
+        jetSki->crashThresholdGround = (1.0f / 75) * (scale * TURBO_BLEND(ImpactAnimThresholds[0][5][c], ImpactAnimThresholds[1][5][c]));
+        jetSki->crashThresholdRamps = (1.0f / 75) * (scale * TURBO_BLEND(ImpactAnimThresholds[0][4][c], ImpactAnimThresholds[1][4][c]));
+        jetSki->crashThresholdOtherJetSki = (1.0f / 75) * (scale * TURBO_BLEND(ImpactAnimThresholds[0][2][c], ImpactAnimThresholds[1][2][c]));
+        ImpactThresholdsYellowRedBuoysAndBreakables[committed] = (1.0f / 75) * TURBO_BLEND(DefaultImpactThresholds[0][0][c], DefaultImpactThresholds[1][0][c]);
+        ImpactThresholdsCourseOutBuoys[committed] = (1.0f / 75) * TURBO_BLEND(DefaultImpactThresholds[0][1][c], DefaultImpactThresholds[1][1][c]);
+        ImpactThresholdsOtherJetSkis[committed] = (1.0f / 75) * TURBO_BLEND(DefaultImpactThresholds[0][2][c], DefaultImpactThresholds[1][2][c]);
+        ImpactThresholdsWalls[committed] = (1.0f / 75) * TURBO_BLEND(DefaultImpactThresholds[0][3][c], DefaultImpactThresholds[1][3][c]);
+        ImpactThresholdsRampsMaybe[committed] = (1.0f / 75) * TURBO_BLEND(DefaultImpactThresholds[0][4][c], DefaultImpactThresholds[1][4][c]);
+        ImpactThresholdsCourseGroundMaybe[committed] = (1.0f / 75) * TURBO_BLEND(DefaultImpactThresholds[0][5][c], DefaultImpactThresholds[1][5][c]);
     } else {
         jetSki->crashThresholdBuoys = 3.3333333f * (scale * ImpactAnimThresholds[2][0][c]);
         jetSki->crashThresholdCourseOutBuoys = 3.3333333f * (scale * ImpactAnimThresholds[2][1][c]);
@@ -1377,15 +1370,17 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
     if (NextGameState == 10) {
         grav = -0.19f;
     }
-    if (!jetSki->isWet) {
+    if (jetSki->isWet) {
+        grav = grav; // TODO: an empty branch in the original; what was here?
+    } else {
         if (jetSki->rollWindupDir == 2 || jetSki->rollWindupDir == 1 || jetSki->diveState == 1 || jetSki->diveState == 2 || jetSki->diveState == 4) {
             grav *= lbl_80172328[jetSki->character];
-        } else if (2.7f * jetSki->curSpeed <= 30.0f && jetSki->throtte == 0 && !jetSki->isCpuControlled && jetSki->numFramesInAir <= 5) {
-            grav *= 0.2f;
+        } else if (UNITS_TO_KMH(jetSki->curSpeed) <= 30.0f && jetSki->throtte == 0 && !jetSki->isCpuControlled && jetSki->numFramesInAir <= 5) {
+            grav = 0.2f * grav;
         } else if (IS_STUNT_POSE(jetSki->anim) && jetSki->turboFramesLeft == 0 && jetSki->animFrame < 15) {
-            grav += 0.05f;
+            grav = 0.05f + grav;
         } else if (IS_STUNT_POSE(jetSki->anim) && jetSki->turboFramesLeft > 0 && jetSki->animFrame < 15) {
-            grav += 0.0085f;
+            grav = 0.0085f + grav;
         } else if (WaveBounceFramesLeft[racer] > 0) {
             grav = grav * lbl_80171C68[1][c] * (1.0f - 0.015f * WaveBounceFramesLeft[racer]);
         } else if (jetSki->turboFramesLeft > 0) {
@@ -1401,7 +1396,7 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
         grav *= 1.0f + 7.5f * (1.0f - jetSki->crouchDipFactor);
     } else if (jetSki->input.stickY > 12 && !jetSki->isCpuControlled) {
         // TODO: the original converts stickY to a float here and does not use it
-        grav *= 1.0f;
+        grav *= 1.0f; // TODO: not dropped in the original, which also converts stickY to a float here
     } else if (jetSki->input.stickY < -12 && !jetSki->isCpuControlled && jetSki->numFramesInAir <= 10 && jetSki->turboFramesLeft == 0) {
         // TODO: this integer division is only ever 0 or 1
         grav *= 1.0f + (0.9f - 1.0f) * (-jetSki->input.stickY / 70);
@@ -1440,8 +1435,8 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
         jetSki->steerSin = 0.0f;
         jetSki->steerCos = 1.0f;
     }
-    if ((jetSki->curSpeed < KMH(120.0f) && (jetSki->anim == ANIM_REGULAR || jetSki->anim == ANIM_GET_UP_FAST || jetSki->anim == ANIM_GET_UP_STRUGGLE)) ||
-        jetSki->impactMagWithWallsMaybe != 0.0f) {
+    if ((jetSki->curSpeed < KMH_TO_UNITS(30.0f) && (jetSki->anim == ANIM_REGULAR || jetSki->anim == ANIM_GET_UP_FAST || jetSki->anim == ANIM_GET_UP_STRUGGLE)) ||
+        0.0f != jetSki->impactMagWithWallsMaybe) {
         jetSki->lowSpeedYawForce = jetSki->input.stickX * lbl_80171F28[c];
     } else {
         jetSki->lowSpeedYawForce = 0.0f;
@@ -1466,28 +1461,23 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
             }
             jetSki->stickPitchTorque *= 1.0f - 0.25f * jetSki->input.stickX * jetSki->input.stickX / 4900.0f;
         }
-        if (speedXZ < KMH(120.0f)) {
-            factor = speedXZ / KMH(120.0f);
+        if (speedXZ < KMH_TO_UNITS(30.0f)) {
+            factor = speedXZ / KMH_TO_UNITS(30.0f);
             jetSki->stickPitchTorque *= factor < 0.7f ? 0.7f : factor;
         }
     }
     if (jetSki->dolphinMode) {
         jetSki->hullBuoyancyHeightOffsetMaybe = CurrentWaterLevel - 10.0f;
     } else {
-        if (speedXZ < KMH(240.0f)) {
-            jetSki->hullBuoyancyHeightOffsetMaybe = CurrentWaterLevel + 3.0f * (speedXZ / KMH(240.0f));
+        if (speedXZ < KMH_TO_UNITS(60.0f)) {
+            jetSki->hullBuoyancyHeightOffsetMaybe = CurrentWaterLevel + 3.0f * (speedXZ / KMH_TO_UNITS(60.0f));
         } else {
             jetSki->hullBuoyancyHeightOffsetMaybe = 3.0f + CurrentWaterLevel;
         }
-        switch (c) {
-            case 1:
-            case 5:
-                jetSki->hullBuoyancyHeightOffsetMaybe -= 5.0f;
-                break;
-            case 2:
-            case 6:
-                jetSki->hullBuoyancyHeightOffsetMaybe += 2.0f;
-                break;
+        if (c == 1 || c == 5) {
+            jetSki->hullBuoyancyHeightOffsetMaybe -= 5.0f;
+        } else if (c == 2 || c == 6) {
+            jetSki->hullBuoyancyHeightOffsetMaybe += 2.0f;
         }
     }
     jetSki->wasUpsideDown = jetSki->isUpsideDown;
@@ -1503,10 +1493,10 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
         switch (jetSki->diveState) {
             case 0:
                 if (!(jetSki->input.held & PAD_BUTTON_B) && jetSki->rollWindupDir == 0) {
-                    if (jetSki->numSubmergedHullPoints <= 0 && jetSki->curSpeed > KMH(240.0f) && jetSki->throtte != 0) {
-                        rollRight = IsStickYCentered(jetSki) && IsStickFullLeft(jetSki, c) && IsHighAboveWave(jetSki);
-                        rollLeft = IsStickYCentered(jetSki) && IsStickFullRight(jetSki, c) && IsHighAboveWave(jetSki);
-                        if (rollRight) {
+                    if (jetSki->numSubmergedHullPoints <= 0 && jetSki->curSpeed > KMH_TO_UNITS(60.0f) && jetSki->throtte != 0) {
+                        roll[1] = IS_STICK_Y_CENTERED() && IS_STICK_FULL_LEFT() && IS_HIGH_ABOVE_WAVE();
+                        roll[0] = IS_STICK_Y_CENTERED() && IS_STICK_FULL_RIGHT() && IS_HIGH_ABOVE_WAVE();
+                        if (rollPtr[1]) {
                             if ((u32)(GameStateFrameCounter - jetSki->lastFrameRight) < (u32)lbl_8069086C || jetSki->someCommandMaybe_0xedc == 3) {
                                 if (jetSki->rightRollWindupFrames < 4) {
                                     jetSki->rollWindupDir = 2;
@@ -1516,17 +1506,13 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
                                 } else {
                                     jetSki->someCommandMaybe_0xedc = 0;
                                     jetSki->diveState = 2;
-                                    if (jetSki->onRampMaybe) {
-                                        jetSki->trickTorque = -lbl_80171E08[0][c];
-                                    } else {
-                                        jetSki->trickTorque = -lbl_80171E08[1][c];
-                                    }
+                                    jetSki->trickTorque = jetSki->onRampMaybe ? -lbl_80171E08[0][c] : -lbl_80171E08[1][c];
                                     START_AIR_TRICK();
                                     jetSki->field211_0x10ac = 3;
                                     jetSki->field212_0x10b0 = 0;
                                 }
                             }
-                        } else if (rollLeft) {
+                        } else if (rollPtr[0]) {
                             if ((u32)(GameStateFrameCounter - jetSki->lastFrameLeft) < (u32)lbl_8069086C || jetSki->someCommandMaybe_0xedc == 4) {
                                 if (jetSki->leftRollWindupFrames < 4) {
                                     jetSki->rollWindupDir = 1;
@@ -1536,11 +1522,7 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
                                 } else {
                                     jetSki->someCommandMaybe_0xedc = 0;
                                     jetSki->diveState = 1;
-                                    if (jetSki->onRampMaybe) {
-                                        jetSki->trickTorque = lbl_80171E08[0][c];
-                                    } else {
-                                        jetSki->trickTorque = lbl_80171E08[1][c];
-                                    }
+                                    jetSki->trickTorque = jetSki->onRampMaybe ? lbl_80171E08[0][c] : lbl_80171E08[1][c];
                                     START_AIR_TRICK();
                                     jetSki->field211_0x10ac = 3;
                                     jetSki->field212_0x10b0 = 0;
@@ -1567,10 +1549,8 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
                             }
                         }
                     }
-                } else {
+                } else if (jetSki->rollWindupDir != 0) {
                     switch (jetSki->rollWindupDir) {
-                        case 0:
-                            break;
                         case 2:
                             if (++jetSki->rightRollWindupFrames <= 4) {
                                 jetSki->input.stickX = 70;
@@ -1580,11 +1560,7 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
                                 jetSki->diveState = 2;
                                 jetSki->input.stickX = 0;
                                 jetSki->input.stickY = 0;
-                                if (jetSki->onRampMaybe) {
-                                    jetSki->trickTorque = -lbl_80171E08[0][c];
-                                } else {
-                                    jetSki->trickTorque = -lbl_80171E08[1][c];
-                                }
+                                jetSki->trickTorque = jetSki->onRampMaybe ? -lbl_80171E08[0][c] : -lbl_80171E08[1][c];
                                 START_AIR_TRICK();
                             }
                             break;
@@ -1597,11 +1573,7 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
                                 jetSki->input.stickX = 0;
                                 jetSki->input.stickY = 0;
                                 jetSki->diveState = 1;
-                                if (jetSki->onRampMaybe) {
-                                    jetSki->trickTorque = lbl_80171E08[0][c];
-                                } else {
-                                    jetSki->trickTorque = lbl_80171E08[1][c];
-                                }
+                                jetSki->trickTorque = jetSki->onRampMaybe ? lbl_80171E08[0][c] : lbl_80171E08[1][c];
                                 START_AIR_TRICK();
                             }
                             break;
@@ -1660,7 +1632,7 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
     jetSki->prevFramePosition.x = jetSki->position.x;
     jetSki->prevFramePosition.y = jetSki->position.y;
     jetSki->prevFramePosition.z = jetSki->position.z;
-    if (0.0f != jetSki->impactMagWithRamps + jetSki->impactMagWithCourseGround + jetSki->impactMagWithWallsMaybe + jetSki->impactMagWithOtherJetSki +
+    if (0.0f != jetSki->impactMagWithCourseGround + jetSki->impactMagWithRamps + jetSki->impactMagWithWallsMaybe + jetSki->impactMagWithOtherJetSki +
                     jetSki->impactMagWithCourseOutBuoys + jetSki->impactMagWithBreakables + jetSki->impactMagWithBuoys) {
         ReseedHullIfMisoriented(racer);
     }
@@ -1683,12 +1655,12 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
     (jetSki->dir.x * (p[i].pos.x - x) + jetSki->dir.y * (p[i].pos.y - y) +                            \
      jetSki->dir.z * (p[i].pos.z - z))
 
-// TODO: 20 lines differ (registers and two load orders).
 // Puts the hull points back in their rest shape when one is on the wrong side of the center (the hull was turned
 // inside out), or at the start of a fall.
 void ReseedHullIfMisoriented(s32 racer) {
     JetSki* jetSki = &JetSkis[racer];
     HullPoint* p = jetSki->hullPoints;
+    HullPoint* q;
     f32 x = jetSki->position.x;
     f32 y = jetSki->position.y;
     f32 z = jetSki->position.z;
@@ -1699,14 +1671,15 @@ void ReseedHullIfMisoriented(s32 racer) {
         0.0f < HULL_DOT(upDir, 0) || 0.0f < HULL_DOT(upDir, 2) || 0.0f < HULL_DOT(upDir, 3) || 0.0f < HULL_DOT(upDir, 5) ||
         0.0f > HULL_DOT(forwardDir, 3) || 0.0f > HULL_DOT(forwardDir, 4) || 0.0f > HULL_DOT(forwardDir, 5) ||
         0.0f < HULL_DOT(forwardDir, 0) || 0.0f < HULL_DOT(forwardDir, 1) || 0.0f < HULL_DOT(forwardDir, 2)) {
+        q = jetSki->hullPoints;
         for (i = 0; i < NUM_HULL_POINTS; i++) {
             f32 ox = HullLocalOffsets[i].x;
             f32 oy = HullLocalOffsets[i].y;
             f32 oz = HullLocalOffsets[i].z;
 
-            p[i].pos.x = x + (jetSki->leftDir.x * ox + jetSki->upDir.x * oy + jetSki->forwardDir.x * oz);
-            p[i].pos.y = y + (jetSki->leftDir.y * ox + jetSki->upDir.y * oy + jetSki->forwardDir.y * oz);
-            p[i].pos.z = z + (jetSki->leftDir.z * ox + jetSki->upDir.z * oy + jetSki->forwardDir.z * oz);
+            q[i].pos.x = x + (jetSki->leftDir.x * ox + jetSki->upDir.x * oy + jetSki->forwardDir.x * oz);
+            q[i].pos.y = y + (jetSki->leftDir.y * ox + jetSki->upDir.y * oy + jetSki->forwardDir.y * oz);
+            q[i].pos.z = z + (jetSki->leftDir.z * ox + jetSki->upDir.z * oy + jetSki->forwardDir.z * oz);
         }
     }
 }
@@ -1746,7 +1719,7 @@ void UpdateJetSkiAfterMove(s32 racer) {
         jetSki->maxAchievedSpeed = jetSki->curSpeed > jetSki->maxAchievedSpeed ? jetSki->curSpeed : jetSki->maxAchievedSpeed;
     }
     if ((jetSki->impactMagWithCourseGround != 0.0f || jetSki->impactMagWithRamps != 0.0f) && jetSki->throtte != 0) {
-        if (jetSki->numFramesAccelOnGround < 40 && jetSki->curSpeed < KMH(20.0f)) {
+        if (jetSki->numFramesAccelOnGround < 40 && jetSki->curSpeed < KMH_TO_UNITS(5.0f)) {
             jetSki->numFramesAccelOnGround++;
         }
     } else {

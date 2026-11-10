@@ -762,7 +762,7 @@ void SolveArmElbowsMaybe(JetSki* jetSki, Vec* root, Vec* gripA, Vec* gripB) {
     lenSqB = lbl_805A4640.dims[jetSki->e00_riderOrSkeletonIndexMaybe].unk30 * lbl_805A4640.dims[jetSki->e00_riderOrSkeletonIndexMaybe].unk30;
     offY = jetSki->riderJoints[4].pos.y - root->y;
     offZ = jetSki->riderJoints[4].pos.z - root->z;
-    if (jetSki->anim != ANIM_REGULAR || !(jetSki->curSpeed > 7.4074073f)) {
+    if (jetSki->anim != ANIM_REGULAR || !(jetSki->curSpeed > KMH_TO_UNITS(20.0f))) {
         shoulderA->x = gripA->x + offX;
         shoulderA->y = gripA->y + offY;
         shoulderA->z = gripA->z + offZ;
@@ -887,7 +887,7 @@ void PinHandToPoseAtLowSpeedMaybe(JetSki* jetSki) {
 
     skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
     slot = &jetSki->poseSlots[jetSki->poseSlotCur];
-    if (jetSki->curSpeed >= 11.111111f) {
+    if (jetSki->curSpeed >= KMH_TO_UNITS(30.0f)) {
         return;
     }
     bones = slot->bones;

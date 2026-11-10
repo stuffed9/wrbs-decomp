@@ -7,6 +7,10 @@
 #include <dolphin.h>
 #include <wr/qvstruct.h>
 
+// A speed in world units per frame, in km/h
+#define UNITS_TO_KMH(speed) (2.7f * (speed))
+#define KMH_TO_UNITS(speed) ((speed) / 2.7f)
+
 typedef struct JetSki JetSki;
 typedef struct HullPoint HullPoint;
 typedef struct RiderJoint RiderJoint;

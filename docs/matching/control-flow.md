@@ -83,3 +83,6 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **m2c's `switch (x) /* irregular */` with three or four cases can be an `if`/`else if` chain.**
   Seen here: in ProcessJetSkiInput_800948e0, `if (anim == ANIM_HOLD_ON) ... else if (anim == ANIM_BACKWARDS || anim == ANIM_STANDING) ... else if (anim == ANIM_HANDSTAND)` reloads the field for each test, as the original does, and a `switch` tests it in sorted order instead.
   Together with putting the "input disabled" branch first, this took the function from 223 wrong lines to 39.
+
+- **`extsh. r0, rX; beq end` right before a compare tree on the same `rX` is `else if (x != 0) { switch (x) ... }`.**
+  Seen here: the roll windup in UpdateJetSkiPhysicsParamsAndTricks; `case 0: break;` inside the `switch` gives another tree.

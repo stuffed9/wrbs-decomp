@@ -240,7 +240,7 @@ void CollideHullWithStaticTerrain(JetSki* jetSki, JetSki* hull) {
     f32 py;
     f32 pz;
 
-    speed = 2.7f * jetSki->curSpeed;
+    speed = UNITS_TO_KMH(jetSki->curSpeed);
     for (i = hull->lastHullPointIdx; i >= 0; i--) {
         p = &hull->hullPointsPtr[i];
         x = (s32)p->pos.x - TerrainGrid->minX;
@@ -1141,7 +1141,7 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
     x = probe->pos.x;
     y = probe->pos.y;
     z = probe->pos.z;
-    speed = 2.7f * jetSki->curSpeed;
+    speed = UNITS_TO_KMH(jetSki->curSpeed);
     apex = probe->hullApexPoint;
     left = probe->leftBottomPoint;
     right = probe->rightBottomPoint;
@@ -1253,7 +1253,7 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
                     if (impact < 0.0f) {
                         continue;
                     }
-                    speed = 2.7f * jetSki->curSpeed;
+                    speed = UNITS_TO_KMH(jetSki->curSpeed);
                     if (speed > def->unk12 || jetSki->turboFramesLeft > 0) {
                         BreakBreakable(jetSki, breakable, p);
                         jetSki->impactSfxMaybe = def->breakSfx;

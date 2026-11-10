@@ -929,7 +929,7 @@ s32 UpdateRacerCatchingUpWarning(s32 player) {
             } else {
                 Cameras[player].racerCatchingUp[j] = 0;
             }
-        } else if (2.7f * JetSkis[player].curSpeed > 70.0f) {
+        } else if (UNITS_TO_KMH(JetSkis[player].curSpeed) > 70.0f) {
             if ((CpuRacerStates[j].prevFarBehindP1_b & CpuRacerStates[j].closeBehindP1_b)
                 && JetSkis[player].anim == ANIM_REGULAR && anyCatchingUp == 0 && !lbl_806912F0) {
                 QueueVoiceSfx(0x18, 0, 7, 0, 10, 0);

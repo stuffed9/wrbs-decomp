@@ -66,6 +66,9 @@ When a value's register is too high or too low: a named local ranks below every 
 
 When an address `addi`/`mr` differs, or a base or element pointer is in the wrong register: switch between `Array[i].field`, a pointer local and the global.
 
+- **The same `addi rB, rJ, offset` twice in one function can be two pointer locals to the same array.**
+  Seen here: ReseedHullIfMisoriented has `p = jetSki->hullPoints` for its tests and `q = jetSki->hullPoints` for the loop that follows, which took it from 23 wrong lines to 0 in two steps; indexing `jetSki->hullPoints` directly was worse (29).
+
 - **`Array[i].field` vs a pointer local**: indexing a global array directly (`Fragments[i].pos.x`) lets MWCC strength-reduce it into a pointer in a saved register, set up with a single `addi`.
   A `frag = &Fragments[i]` or `frag++` local gives an extra `mr` and other registers (wrBreakable's UpdateBreakableFragments and BuildFallingChunkMatrices only matched with plain indexing).
 - **`Array[Global] = v` instead of pointer locals**: `PlayerPadIdxMaybe[NumPads] = NumPads;` gave the original's registers in a conditional store loop, where `*p++` did not (PollPadsAndMapControllers).
