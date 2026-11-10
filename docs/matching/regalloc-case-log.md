@@ -66,6 +66,9 @@ When a value's register is too high or too low: a named local ranks below every 
 
 When an address `addi`/`mr` differs, or a base or element pointer is in the wrong register: switch between `Array[i].field`, a pointer local and the global.
 
+- **Float loads from a `Vec` field in another order can be a `Vec*` local to that field.**
+  Seen here: `forward = &jetSki->forwardDir;` for the probe positions in ResetJetSki, 5 wrong lines to 4 and a permuter score of 220 to 20 (found by the permuter).
+
 - **The same `addi rB, rJ, offset` twice in one function can be two pointer locals to the same array.**
   Seen here: ReseedHullIfMisoriented has `p = jetSki->hullPoints` for its tests and `q = jetSki->hullPoints` for the loop that follows, which took it from 23 wrong lines to 0 in two steps; indexing `jetSki->hullPoints` directly was worse (29).
 
@@ -182,3 +185,8 @@ When a value is compared right after it is stored, with no reload.
 - **Not solved: a sum that must stay in f1 through an inlined `sqrtf` with a `volatile f32 y` result.**
   Seen here: `SalNormalizeVector`: the instructions match but ours keeps the sum in f4 (the `x` parameter copy stays), whatever the spelling: `sqrtf(a*a+b*b+c*c)` (27 wrong lines), a named sum local, or `x = y; return x;` at the end of the inline.
   The m2c draft reuses one variable for the sum and the root, so the original's `sqrtf` may have no separate parameter copy (a macro or a different inline).
+
+- **Not solved: an `fmr` and a separate result register around an inlined `sqrtf` after a zero check.**
+  `if ((n = expr) != 0.0f) { n = sqrtf(n); ... }` matches in wrAnim, but in RecomputeJetSkiBasisFromHullPoints, IntegrateHullPointsAndConstraints and ApplyForcesAndStepJetSkiPhysics the same spelling leaves `fmr` on the path that skips the root.
+  In the first and the last of those the original also compares `fcmpu n, 0`, with the operands the other way round from ours.
+  Neither `0.0f != n` nor using one variable for all the roots of the function made a difference.

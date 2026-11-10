@@ -18,3 +18,6 @@ Noise can still hint at the shape: when the best candidates move locals into a s
 
 **Try a handful of variants first** (declaration orders, a pointer local vs indexing, a type) with `tools/try_variants.py` (see Tools): it's faster than the permuter and keeps the source natural.
 `--decl-orders` made wrBreakable's DrawAnimatedBreakableGeometry match after a hand search missed it.
+
+Worth a run when the diff is small and the function is short: on ResetJetSki and GetJetSkiStartMatrix it took the scores from 220 to 20 and from 970 to 40 in 3 minutes, and both ideas were natural once rewritten.
+On large functions whose diff is many float registers (CollideRacersWithEachOther, RecomputeJetSkiBasisFromHullPoints, IntegrateHullPointsAndConstraints) it found only noise.

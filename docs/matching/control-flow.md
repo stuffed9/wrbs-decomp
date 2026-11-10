@@ -86,3 +86,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 
 - **`extsh. r0, rX; beq end` right before a compare tree on the same `rX` is `else if (x != 0) { switch (x) ... }`.**
   Seen here: the roll windup in UpdateJetSkiPhysicsParamsAndTricks; `case 0: break;` inside the `switch` gives another tree.
+
+- **`ble L; b M; L: fmr rX, rY; M:` is a clamp written as a ternary that assigns a variable to itself.**
+  `scale = -extra; scale = pushed < scale ? scale : pushed;` (PlayerControlJetSki, 149 wrong lines to 75) and `one = 1.0f; one = s > one ? one : s;` (ApplyForcesAndStepJetSkiPhysics).
+  An `if` with an empty `then` does not give this shape: MWCC drops the empty branch.

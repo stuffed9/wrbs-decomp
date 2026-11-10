@@ -63,3 +63,7 @@ The original authors also copied code by hand, so don't assume every repeated bl
 - **A chain of `li rN, 1` flags tested one after the other is a `static inline BOOL` returning `a || b || c`.**
   Each `||` in the returned value gets its own flag, tested by the next one, and the same `&&` form gives `li rN, 0` flags.
   Seen here: IsRaceOverAnim in ProcessJetSkiInput_800948e0; the same expression written into a local before the `if` was computed too early and did not match.
+
+- **Fields reloaded after a stack argument was stored, when the same fields were read just before, can be a small inline that returns the base pointer.**
+  Seen here: `buoy = GetStartFinishBuoy();` instead of `buoy = &RacingLineLap1BuoyArray[StartFinishBuoyIndex];` in GetJetSkiStartMatrix fixed the reloaded `forwardDirXZ`, 54 wrong lines to 12.
+  Found by the permuter (its candidates used an `inline_fn` there); `GetRacingLineBuoy(index)` with a parameter was worse (122).
