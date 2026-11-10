@@ -45,3 +45,6 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   `int lines[]` and `u32 lines[]` don't compile without casts at the call, and wrapping the array in a struct made it worse (527 to 572 wrong lines).
 - **`addi rN, r1, off` kept in a callee-saved register for two of three out-parameters means one local struct.**
   Seen here: `&screen.y` and `&screen.z` are hoisted out of the loop while `&screen.x` is built in place, which `Vec screen` gives and three separate `f32` locals don't (UpdateSunVisibility, passed to `GXProject`).
+- **`addi rZ, rA, 8` kept for a later `lfs 0x0(rZ)`, while an earlier load uses `0x8(rA)`, is a repeated array expression with no pointer local.**
+  The address stays CSE'd across a store that kills the CSE of the loaded value, so `x` is reused from its register and `z` is loaded again.
+  Seen here: `Table[CourseId][i][2]` written out each time matched, and a pointer local dropped the `addi` (DrawAspenLakeMistMaybe, 3 wrong lines to 0).

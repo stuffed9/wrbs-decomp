@@ -27,7 +27,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **Write folded constants as expressions.** MWCC folds `1.0f / 16` and `(f32)(M_PI / 180.0)` into one `.sdata2` constant, so the expression matches the same bytes as the decimal and is what a person would write (see Goal in `../../CLAUDE.md`).
   The cast to `f32` is needed: `M_PI / 180.0 * x` is double arithmetic (`fmul` + `frsp`), `(f32)(M_PI / 180.0) * x` gives `fmuls` (wrLighthouse).
   Some TUs use a truncated `3.14159f` instead of `M_PI`; check the constant before choosing.
-- **`x / 2.0f` vs `x * 0.5f`**: MWCC turns both into a multiply, but `* 0.5f` puts the constant first (`fmuls fD, fHalf, fX`) and `/ 2.0f` puts it second (wrhudmap).
+- **`x / 2.0f` vs `x * 0.5f`**: MWCC turns both into a multiply, but `* 0.5f` puts the constant first (`fmuls fD, fHalf, fX`) and `/ 2.0f` puts it second (wrhudmap, and `viewport->width / 2.0f` in DrawRace_Sky, `(rand() & 0xFF) / 1024.0f` in UpdateLightning).
+- **The same integer converted to float several times, each with its own stack slots, is a float local set from an int expression.**
+  Copy propagation puts the conversion at each use and redoes it, while the integer subtraction is CSE'd.
+  Seen here: `f32 fx; fx = verts[i].x - ref->x; if (fx + fy + fz != 0.0f)` matched, and `s32 dx` with `(f32)dx` had the same instructions in other registers (ComputeOneOverDistToVert, 38 wrong lines to 0).
 - **`0.0f + y` vs `0.0f * x + y`**: MWCC folds the first away, but the second keeps an `fadds` with a `0.0` constant (the `fmuls` is gone) (`PausePulseColor` in wrPause, a lerp from 255, 200, 0).
 - **`-x` vs `-1.0f * x`**: `-x` gives `fneg`; an `fmuls` by a `-1.0` constant means the source wrote `-1.0f * x` (SMS).
 - **Check an argument against the callee.**

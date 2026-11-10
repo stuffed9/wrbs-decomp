@@ -30,6 +30,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   `for (i = n * player, p = &particles[i]; ...)` keeps the `mulli` in the loop.
 - **`mr rP, rBase` before a loop is `Base[i]` with a local base.**
   Seen here: indexing `particles[i]`, `positions[i]` and `colors[i]` gave the original's copies, and pointer locals did not (wrParticleTypes: UpdatePSFireworks, InitSplashParticles).
+- **A table with no `slwi`/`add` of the index, next to one that has them in the same loop, is walked with a pointer.**
+  Seen here: `GXPosMtxIds[i]` has the `slwi`/`add`, and `SunFlareDists` and `SunFlareScales` have only their `addis`/`subi`, which `f32* dist` with `dist++` reproduces, while `SunFlareColors[i]` stays indexed (DrawSunLensFlare, 72 to 62; the registers are not solved).
 - **Two unrolled shapes tell you which pass unrolled.**
   Seen here: `cmpwi rN, 8; ble; ...; srwi r0, rC, 3` is the front-end unroller (`IRO_LoopUnroller`), which gives a factor of 8 and a guard, while `srwi. r0, rN, 2; mtctr; beq` is the back-end `unroll_ctr_loop`.
   The front-end refuses loops of more than 100 IR nodes (`is_loop_unrollable`), so the back-end shape can mean a bigger source body, like an inline with locals, or a macro with more operators: writing `RGB565` with masks before the shifts changed the factor of a fill loop from 8 to 4 (wrAudioVisualizer).

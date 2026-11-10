@@ -65,6 +65,11 @@ When a value's register is too high or too low: a named local ranks below every 
   Seen here: `committed = jetSki->committedCharacter;` before `c = NextGameState == 10 ? 0 : committed;` gives `committed` r6 and the temps r7 and r8, where the original has the temps in r6 and r7 and `committed` in r8 (UpdateJetSkiPhysicsParamsAndTricks).
   `c = jetSki->committedCharacter; committed = c; c = NextGameState == 10 ? 0 : c;` fixes every register (38 wrong lines to 2), but leaves one extra `addi r0, r8, 0` before the branch.
   Declaration order, `u32`/`int`, a chained assignment and an inner block didn't help.
+- **A field of a global compared several times, in a higher register than a local gets: write the field each time, with no local.**
+  The compiler keeps the byte in a CSE temp, and a temp is coloured differently from a named local.
+  Seen here: `SkyFeatures[CurWeatherParams->skyId][24] != 0 && (CourseId != 1 || CurWeatherParams->skyId != 7) && ...` keeps the byte in `r5`, while `u8 skyId` shared `r4` with the pointer (DrawRace_Sky, 32 wrong lines to 0).
+- **A float local for one step of an expression moves the registers around it.**
+  Seen here: `fog = 1.0f - powf(...); a = 0.5f + 255.0f * fog;` took 10 lines off the same expression written inline, and `fog = powf(...)` or `fog = 255.0f * (1.0f - powf(...))` did not (DrawRace_Sky, 42 to 32).
 
 ## Pointer locals vs indexing
 
@@ -93,6 +98,8 @@ When an address `addi`/`mr` differs, or a base or element pointer is in the wron
   Seen here: `node = &CpuBuoyArray[idx]` took r30 where the original has r31; indexing `CpuBuoyArray[idx].field` each time, the way the rest of the file is written, matched (UpdateCpuRacingLineNodes).
 - **A short-lived pointer local can be wrong even if every load matches.**
   Seen here: indexing `RaceContexts[racer].raceFinished` and `RaceContexts[racer].retireStatus` directly instead of through `RaceContext* ctx`, and writing `PadStatus[PlayerPadIdxMaybe[PlayerWindowToRender]].triggerRight` out at each use instead of through `status`, let the compiler share the address and took the function from 42 wrong lines to 11 (PlayerControlJetSki).
+- **A loop pointer set up with no copy before the loop is `Array[i]`, even when the loop reads many fields.**
+  Seen here: `Cameras[i].camPos.x` and `SunVisible[i]` matched, and `Camera* cam` with `cam++` added a `mr` and put the setup in another order (UpdateSunVisibility, 83 wrong lines to 0).
 
 ## Parameters
 

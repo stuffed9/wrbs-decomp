@@ -232,7 +232,6 @@ void SetWeather(s16 course, s16 weather) {
     Vec pos;
     Vec params;
     int i;
-    int j;
     f32 tmp;
     s32 offs0;
     s32 offs1;
@@ -313,11 +312,8 @@ void SetWeather(s16 course, s16 weather) {
     SetWeatherSoundParams(CurWeatherParams->soundParams);
     CurWeatherParams->fogType = CurFogType;
     if (CurWeatherParams->fogType != 0) {
-        f32 nearZ = Cameras[PlayerWindowToRender].nearZ;
-        f32 farZ = Cameras[PlayerWindowToRender].farZ;
-
-        lbl_80691BCC = (1.0f - CurWeatherParams->fogStartPerLap[0]) * nearZ + CurWeatherParams->fogStartPerLap[0] * farZ;
-        lbl_80691BC8 = (1.0f - CurWeatherParams->fogEndPerLap[0]) * nearZ + CurWeatherParams->fogEndPerLap[0] * farZ;
+        lbl_80691BCC = (1.0f - CurWeatherParams->fogStartPerLap[0]) * Cameras[PlayerWindowToRender].nearZ + CurWeatherParams->fogStartPerLap[0] * Cameras[PlayerWindowToRender].farZ;
+        lbl_80691BC8 = (1.0f - CurWeatherParams->fogEndPerLap[0]) * Cameras[PlayerWindowToRender].nearZ + CurWeatherParams->fogEndPerLap[0] * Cameras[PlayerWindowToRender].farZ;
         lbl_80690BA0.r = CurWeatherParams->fogColorPerLap[0].r;
         lbl_80690BA0.g = CurWeatherParams->fogColorPerLap[0].g;
         lbl_80690BA0.b = CurWeatherParams->fogColorPerLap[0].b;
@@ -354,10 +350,10 @@ void SetWeather(s16 course, s16 weather) {
     lbl_80691DD8.g = CurWeatherParams->clearColor[0].g;
     lbl_80691DD8.b = CurWeatherParams->clearColor[0].b;
     ((GeomStruct*)WeatherDomeQvStruct.scenePtr->objectPtrArray[2])->texAnimTimer = 0;
-    for (j = 0; j < 2; j++) {
-        DomeFlashTimer[j] = rand() & 0x7F;
-        DomeFlashPatternIdx[j] = (u8)j;
-        DomeFlashStep[j] = 0;
+    for (i = 0; i < 2; i++) {
+        DomeFlashTimer[i] = rand() & 0x7F;
+        DomeFlashPatternIdx[i] = (u8)i;
+        DomeFlashStep[i] = 0;
     }
     SunPosition = ((PtclObj*)WeatherDomeQvStruct.scenePtr->objectPtrArray[23])->particles[0].position;
     PSVECNormalize(&SunPosition, &SunDirection);
@@ -411,7 +407,7 @@ void FreeCourseWeatherData(void) {
     EndRainSfxLoop();
 }
 
-// TODO: UpdateWeatherByLapProgress still has registers and the order of the int to float conversions to fix
+// TODO: UpdateWeatherByLapProgress: a register rotation is left, p is in r31 in the original and r25 here
 #define BLEND_U8(a, b) ((u8)(((u32)((invT * ((a) << 8)) + (t * ((b) << 8)))) >> 16))
 #define LERP_U8(a, b) ((u8)(0.5f + (((f32)(a) * inv) + ((f32)(b) * lbl_80691BD0))))
 
@@ -561,8 +557,8 @@ void UpdateWeatherByLapProgress(void) {
         AnimatedMaterial* mat = (AnimatedMaterial*)WeatherDomeQvStruct.scenePtr->materialArray[geom->subMeshes[0].materialIdx];
         s32 maxTime;
 
-        geom->texAnimTimer += 16;
         maxTime = mat->keys[mat->numKeys - 1].time[0] * 16;
+        geom->texAnimTimer += 16;
         if (geom->texAnimTimer > maxTime) {
             geom->texAnimTimer = maxTime;
         }
@@ -620,7 +616,6 @@ void UpdateWeatherByLapProgress(void) {
     }
 }
 
-// TODO: two float registers are swapped in the flash intensity (1 line left)
 static void UpdateLightning(void) {
     int i;
 
@@ -659,7 +654,7 @@ static void UpdateLightning(void) {
 
                 SndFXCtrl14(PlaySfx(0x2F, vol, 0xFF), 0x84, pitch);
             }
-            LightningFlashIntensity = 0.5f + (rand() & 0xFF) * (1.0f / 1024);
+            LightningFlashIntensity = 0.5f + (rand() & 0xFF) / 1024.0f;
             LightningBoltAlpha = 0xFF;
             LightningBoltType = rand() & 3;
             LightningBoltFlipU ^= 1;
@@ -687,7 +682,7 @@ static void UpdateLightning(void) {
     }
 }
 
-// TODO: instruction order left around the fog alpha and the sun; the 4 bytes of padding are a guess
+// TODO: the 4 bytes of padding are a guess
 void DrawRace_Sky(void) {
     Mtx view;
     Mtx trans;
@@ -709,7 +704,7 @@ void DrawRace_Sky(void) {
         WindowViewport* viewport = &CurWindowViewports[PlayerWindowToRender];
 
         GXInitFogAdjTable(&fogAdj, viewport->width, Cameras[PlayerWindowToRender].projMtx);
-        GXSetFogRangeAdj(GX_TRUE, viewport->left + 0.5f * viewport->width, &fogAdj);
+        GXSetFogRangeAdj(GX_TRUE, viewport->left + viewport->width / 2.0f, &fogAdj);
     }
     GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
     GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
@@ -720,9 +715,11 @@ void DrawRace_Sky(void) {
     if (CurWeatherParams->fogType != 0) {
         f32 farZ = Cameras[PlayerWindowToRender].farZ;
         f32 z;
+        f32 fog;
 
         z = farZ < lbl_80691BCC ? lbl_80691BCC : (farZ > lbl_80691BC8 ? lbl_80691BC8 : farZ);
-        tevColor.a = 0.5f + (1.0f - powf(2.0f, -8.0f * ((z - lbl_80691BCC) / (lbl_80691BC8 - lbl_80691BCC)))) * 255.0f;
+        fog = 1.0f - powf(2.0f, -8.0f * ((z - lbl_80691BCC) / (lbl_80691BC8 - lbl_80691BCC)));
+        tevColor.a = 0.5f + 255.0f * fog;
     }
     GXSetTevColor(GX_TEVREG2, tevColor);
     GXSetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, lbl_80690BA0);
@@ -765,27 +762,27 @@ void DrawRace_Sky(void) {
     }
     GXLoadPosMtxImm(view, GX_PNMTX0);
     GXSetTevColor(GX_TEVREG2, tevColor);
-    skyId = CurWeatherParams->skyId;
-    if (SkyFeatures[skyId][24] != 0 && (CourseId != 1 || skyId != 7) && (CourseId != 7 || skyId != 2) && (CourseId != 1 || skyId != 2)) {
+    if (SkyFeatures[CurWeatherParams->skyId][24] != 0 && (CourseId != 1 || CurWeatherParams->skyId != 7) && (CourseId != 7 || CurWeatherParams->skyId != 2) && (CourseId != 1 || CurWeatherParams->skyId != 2)) {
         sunDir = SunDirection;
         sunDir.y = 0.0f;
         PSVECNormalize(&sunDir, &sunDir);
         camDir.x = Cameras[PlayerWindowToRender].camForward.x;
-        camDir.y = 0.0f;
         camDir.z = Cameras[PlayerWindowToRender].camForward.z;
+        camDir.y = 0.0f;
         PSVECNormalize(&camDir, &camDir);
         dot = sunDir.x * camDir.x + sunDir.z * camDir.z;
         if (dot > 0.0f) {
+            f32 scale = 1.5f * (dot * (dot * (dot * dot)));
+
             if (CourseId != 2) {
-                MTXScale(model, 1.5f * (dot * (dot * (dot * dot))), 1.5f * (dot * (dot * (dot * dot))), 1.0f);
+                MTXScale(model, scale, scale, 1.0f);
             } else {
                 MTXScale(model, 1.0f, 1.0f, 1.0f);
             }
             DrawQvBillboardObject((PtclObj*)WeatherDomeQvStruct.scenePtr->objectPtrArray[24], view, model);
         }
     }
-    skyId = CurWeatherParams->skyId;
-    if (SkyFeatures[skyId][23] != 0 && (CourseId != 1 || skyId != 7) && (CourseId != 7 || skyId != 2) && (CourseId != 1 || skyId != 2)) {
+    if (SkyFeatures[CurWeatherParams->skyId][23] != 0 && (CourseId != 1 || CurWeatherParams->skyId != 7) && (CourseId != 7 || CurWeatherParams->skyId != 2) && (CourseId != 1 || CurWeatherParams->skyId != 2)) {
         PtclObj* obj = (PtclObj*)WeatherDomeQvStruct.scenePtr->objectPtrArray[23];
 
         PSMTXIdentity(model);
@@ -852,7 +849,6 @@ void DrawEnvironmentEffects(void) {
     GXSetProjection(Cameras[PlayerWindowToRender].projMtx, GX_PERSPECTIVE);
 }
 
-// TODO: only registers differ
 static void ComputeOneOverDistToVert(S16Vec* verts, int numVerts, u32 refVert, f32* dists) {
     S16Vec* ref = &verts[refVert];
     f32 maxDist = 0.0f;
@@ -861,21 +857,15 @@ static void ComputeOneOverDistToVert(S16Vec* verts, int numVerts, u32 refVert, f
     PAD_STACK(0x10);
 
     for (i = 0; i < numVerts; i++) {
-        s32 dx;
-        s32 dy;
-        s32 dz;
         f32 fx;
         f32 fy;
         f32 fz;
 
         dists[i] = 0.0f;
-        dx = verts[i].x - ref->x;
-        dy = verts[i].y - ref->y;
-        dz = verts[i].z - ref->z;
-        fx = dx;
-        fy = dy;
-        fz = dz;
-        if ((f32)dz + ((f32)dx + (f32)dy) != 0.0f) {
+        fx = verts[i].x - ref->x;
+        fy = verts[i].y - ref->y;
+        fz = verts[i].z - ref->z;
+        if (fx + fy + fz != 0.0f) {
             dists[i] = sqrtf(fz * fz + (fx * fx + fy * fy));
         }
         if (dists[i] > maxDist) {
@@ -988,7 +978,6 @@ static void DrawQvBillboardObject(PtclObj* obj, Mtx view, Mtx model) {
     GXSetCurrentMtx(GX_PNMTX0);
 }
 
-// TODO: register allocation and the order of the setup before the loop are left
 void UpdateSunVisibility(void) {
     Vec sunDir;
     Vec camDir;
@@ -998,48 +987,41 @@ void UpdateSunVisibility(void) {
     Mtx view;
     u32 z;
     Vec screen;
-    Camera* cam;
-    u32* visible;
     int i;
 
-    cam = Cameras;
-    visible = SunVisible;
-    i = 0;
     viewport[2] = pRenderMode->fbWidth;
     viewport[3] = pRenderMode->xfbHeight;
-    for (; i < NumHumanPlayers; i++) {
-        *visible = FALSE;
+    for (i = 0; i < NumHumanPlayers; i++) {
+        SunVisible[i] = FALSE;
         sunDir = SunPosition;
         sunDir.y = 0.0f;
         PSVECNormalize(&sunDir, &sunDir);
-        camDir.x = cam->camForward.x;
+        camDir.x = Cameras[i].camForward.x;
         camDir.y = 0.0f;
-        camDir.z = cam->camForward.z;
+        camDir.z = Cameras[i].camForward.z;
         PSVECNormalize(&camDir, &camDir);
         if (!(PSVECDotProduct(&sunDir, &camDir) < 0.0f)) {
             proj[0] = 0.0f;
-            proj[1] = cam->projMtx[0][0];
-            proj[2] = cam->projMtx[0][2];
-            proj[3] = cam->projMtx[1][1];
-            proj[4] = cam->projMtx[1][2];
-            proj[5] = cam->projMtx[2][2];
-            proj[6] = cam->projMtx[2][3];
-            MTXTrans(trans, cam->camPos.x, cam->camPos.y, cam->camPos.z);
+            proj[1] = Cameras[i].projMtx[0][0];
+            proj[2] = Cameras[i].projMtx[0][2];
+            proj[3] = Cameras[i].projMtx[1][1];
+            proj[4] = Cameras[i].projMtx[1][2];
+            proj[5] = Cameras[i].projMtx[2][2];
+            proj[6] = Cameras[i].projMtx[2][3];
+            MTXTrans(trans, Cameras[i].camPos.x, Cameras[i].camPos.y, Cameras[i].camPos.z);
             PSMTXConcat(CurViewMtx, trans, view);
             GXProject(SunPosition.x, SunPosition.y, SunPosition.z, view, proj, viewport, &screen.x, &screen.y, &screen.z);
             if (!(screen.x < 0.0f || screen.x >= pRenderMode->fbWidth || screen.y < 0.0f || screen.y >= pRenderMode->efbHeight)) {
                 GXPeekZ(screen.x, screen.y, &z);
                 if (z >= 0xFFFFFF) {
-                    *visible = TRUE;
+                    SunVisible[i] = TRUE;
                 }
             }
         }
-        visible++;
-        cam++;
     }
 }
 
-// TODO: the original walks the three flare tables with pointers from one base; the padding is a guess
+// TODO: only registers are left; the padding is a guess
 static void DrawSunLensFlare(void) {
     Vec sunDir;
     Vec camDir;
@@ -1053,9 +1035,12 @@ static void DrawSunLensFlare(void) {
     Vec toCenter;
     Vec center = { 320.0f, 240.0f, 0.0f };
     f32 dot;
-    int i;
     Camera* cam;
     WindowViewport* vp;
+    f32* dist;
+    f32* scl;
+    u8 alpha;
+    int i;
     PAD_STACK(4);
 
     center.x = pRenderMode->fbWidth / 2;
@@ -1109,14 +1094,17 @@ static void DrawSunLensFlare(void) {
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U8, 0);
     GXSetArray(GX_VA_TEX0, SunFlareTexCoords, 2);
     if (SunVisible[PlayerWindowToRender] != 0) {
-        u8 alpha = 0.5f + (dot * (dot * (dot * (255.0f * dot * dot))));
-
+        alpha = 0.5f + (dot * (dot * (dot * (255.0f * dot * dot))));
+        dist = SunFlareDists;
+        scl = SunFlareScales;
         for (i = 0; i < 6; i++) {
-            MTXTrans(trans, sunScreen.x + toCenter.x * SunFlareDists[i], sunScreen.y + toCenter.y * SunFlareDists[i], 0.0f);
-            MTXScale(scale, SunFlareScales[i], SunFlareScales[i], 1.0f);
+            MTXTrans(trans, sunScreen.x + toCenter.x * *dist, sunScreen.y + toCenter.y * *dist, 0.0f);
+            MTXScale(scale, *scl, *scl, 1.0f);
             PSMTXConcat(trans, scale, mtx);
             GXLoadPosMtxImm(mtx, GXPosMtxIds[i]);
             SunFlareColors[i].a = alpha;
+            dist++;
+            scl++;
         }
         for (i = 0; i < 6; i++) {
             GXLoadTexObj(&WeatherTexObjs[SunFlareTexIdx[i]], GX_TEXMAP0);
@@ -1142,7 +1130,7 @@ static void DrawSunLensFlare(void) {
     GXSetProjection(Cameras[PlayerWindowToRender].projMtx, GX_PERSPECTIVE);
 }
 
-// TODO: the corners are computed in another order; the padding is a guess
+// TODO: the original computes all the corner products before the first store; the padding is a guess
 static void DrawLightningBolt(u8 alpha) {
     Mtx trans;
     Mtx mtx;
@@ -1300,14 +1288,12 @@ static void DrawLightningBoltQuad(void) {
     GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
 }
 
-// TODO: the original keeps the address of z in a register (2 lines left)
 static void DrawAspenLakeMistMaybe(u8 alpha) {
     Mtx invView;
     Mtx texMtx;
     Mtx mtx;
     GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
     int i;
-    f32(*pos)[3];
 
     GXSetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, lbl_80690BA0);
     PSMTXTranspose(CurViewMtx, invView);
@@ -1339,11 +1325,10 @@ static void DrawAspenLakeMistMaybe(u8 alpha) {
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX1, GX_TEX_ST, GX_U8, 0);
     GXSetArray(GX_VA_TEX1, MistTexCoords, 2);
     for (i = 0; i < lbl_8033F3D8[CourseId]; i++) {
-        pos = &lbl_8033F36C[CourseId][i];
-        if ((1 << ((s32)(32768.0f + ((*pos)[0] - CourseCenterXZ)) >> 11)) & VisibleCellGrid[PlayerWindowToRender][(s32)(32768.0f + ((*pos)[2] - CourseCenterZ)) >> 11]) {
-            invView[0][3] = (*pos)[0];
-            invView[1][3] = (*pos)[1];
-            invView[2][3] = (*pos)[2];
+        if ((1 << ((s32)(32768.0f + (lbl_8033F36C[CourseId][i][0] - CourseCenterXZ)) >> 11)) & VisibleCellGrid[PlayerWindowToRender][(s32)(32768.0f + (lbl_8033F36C[CourseId][i][2] - CourseCenterZ)) >> 11]) {
+            invView[0][3] = lbl_8033F36C[CourseId][i][0];
+            invView[1][3] = lbl_8033F36C[CourseId][i][1];
+            invView[2][3] = lbl_8033F36C[CourseId][i][2];
             PSMTXConcat(CurViewMtx, invView, mtx);
             GXLoadPosMtxImm(mtx, GX_PNMTX0);
             GXBegin(GX_QUADS, GX_VTXFMT0, 4);
