@@ -70,8 +70,8 @@
 - **wrjetski.c** (the jet skis: input, hull physics, tricks, race setup): all 21 functions are written and 12 match; the TU stays `NonMatching`.
   Wrong-line counts below ignore symbol names.
   `ResetJetSki` (2) and `GetJetSkiStartMatrix` (5): a few loads and registers.
-  `UpdateJetSkiPhysicsParamsAndTricks` (19): needs an unexplained `u8 _[8]` and a pointer to `roll[2]` to keep it on the stack (the natural source is unknown); `grav *= 1.0f` is kept in the original, with a dead float conversion of `stickY`.
-  `PlayerControlJetSki` (42): registers around the trigger code.
+  `UpdateJetSkiPhysicsParamsAndTricks` (2): one extra register copy before the ternary that sets `c`; it still has 4 unexplained bytes above `roll` and a pointer to `roll[2]` to keep it on the stack (the natural source is unknown).
+  `PlayerControlJetSki` (11): float registers around the clamp after the left-trigger branch.
   `UpdateJetSkiAfterMove` (61): frame 8 too big and float registers; `fell` is stored to the stack in the original but never reloaded.
   `IntegrateHullPointsAndConstraints` (107), `RecomputeJetSkiBasisFromHullPoints` (140) and `ApplyForcesAndStepJetSkiPhysics` (224, with two unexplained pads): float register rotation, and an `fmr` copy around the `sqrtf` after a zero check (not solved, see `docs/matching/regalloc-case-log.md`).
   `CollideRacersWithEachOther` (108): only float registers differ.

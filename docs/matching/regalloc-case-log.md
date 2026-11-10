@@ -61,6 +61,10 @@ When a value's register is too high or too low: a named local ranks below every 
   So when one change does nothing, try it in combination with the others.
 - **A field read twice instead of a local, and an `s16` index.**
   Seen here: `u8 dive = field; if ((s8)dive != 0 ...) switch ((s8)dive)` became `if (field != 0 ...) switch (field)`, and `s8 id` became `s16 id` for an `s8` field used as an index; together 38 wrong lines to 0, each alone did not (CpuFullDrive).
+- **Not solved: a value that gets a higher register than the temps around it.**
+  Seen here: `committed = jetSki->committedCharacter;` before `c = NextGameState == 10 ? 0 : committed;` gives `committed` r6 and the temps r7 and r8, where the original has the temps in r6 and r7 and `committed` in r8 (UpdateJetSkiPhysicsParamsAndTricks).
+  `c = jetSki->committedCharacter; committed = c; c = NextGameState == 10 ? 0 : c;` fixes every register (38 wrong lines to 2), but leaves one extra `addi r0, r8, 0` before the branch.
+  Declaration order, `u32`/`int`, a chained assignment and an inner block didn't help.
 
 ## Pointer locals vs indexing
 
@@ -87,6 +91,8 @@ When an address `addi`/`mr` differs, or a base or element pointer is in the wron
   `(&A[i])->f` and `(A + i)->f` don't change anything, only a separate statement does.
 - **A temp vs a named pointer local**: a callee-saved register shared with a later temp means the value was a temp too.
   Seen here: `node = &CpuBuoyArray[idx]` took r30 where the original has r31; indexing `CpuBuoyArray[idx].field` each time, the way the rest of the file is written, matched (UpdateCpuRacingLineNodes).
+- **A short-lived pointer local can be wrong even if every load matches.**
+  Seen here: indexing `RaceContexts[racer].raceFinished` and `RaceContexts[racer].retireStatus` directly instead of through `RaceContext* ctx`, and writing `PadStatus[PlayerPadIdxMaybe[PlayerWindowToRender]].triggerRight` out at each use instead of through `status`, let the compiler share the address and took the function from 42 wrong lines to 11 (PlayerControlJetSki).
 
 ## Parameters
 
