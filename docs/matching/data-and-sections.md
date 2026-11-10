@@ -52,6 +52,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **Record tables are probably `[course][rank]`.**
   `Table[i * 3 + j]` is not strength-reduced into pointer steps, `Table[i][j]` is (a 650-line diff became 0 in ResetGameDataToDefaults).
   When the original steps several arrays by a constant per iteration, try 2D arrays first.
+- **Uninitialized `.bss` globals are laid out in order of first use in the code, not of declaration.**
+  Seen here: swapping the declarations of `IsMeterTurboActive` and `lbl_80629018` changed nothing; `lbl_80629018` moved in front when `UpdateJetSkiAfterMove`, which uses it, was added before `InitJetSkis` (wrjetski).
 - **Initialized `.sdata` objects come out in declaration order**, uninitialized `.sbss` globals in reverse (wrGhost).
   A mix of `static` and global `.sbss` objects is not interleaved by address, so an interleaved run means they are all globals (wrGhost: `GhostDataFinished`, `TimeAttackFrameCount`, `GhostModeMaybe`, ...).
 - **A gap before an object in `.data` can be a TU boundary.**

@@ -270,13 +270,13 @@ typedef struct JetSki {
     u16 lastNewStickDirMask; // 0xED4
     s16 framesSinceNewStickDir; // 0xED6
     s16 hardStickInput; // 0xED8
-    s16 hitOtherJetSkiMaybe; // 0xEDA
+    u16 hitOtherJetSkiMaybe; // 0xEDA
     s16 someCommandMaybe_0xedc; // 0xEDC
     u8 unkEDE[2]; // 0xEDE
     s16 trickState; // 0xEE0
     s16 trickLandCelebrateStateMaybe; // 0xEE2
     s16 landingCountdownMaybe; // 0xEE4
-    s16 capsizeTimerMaybe; // 0xEE6
+    u16 capsizeTimerMaybe; // 0xEE6
     s16 hullStationFactorsModifiedMaybe; // 0xEE8
     u8 unkEEA[2]; // 0xEEA
     JetSkiCollisionProbes collisionProbesMaybe[4]; // 0xEEC
@@ -309,7 +309,7 @@ typedef struct JetSki {
     s32 upsideDownFlipCount; // 0x1094
     u32 impactSfxMaybe; // 0x1098
     s32 numFramesInAir; // 0x109C
-    s16 crashPendingMaybe; // 0x10A0
+    u16 crashPendingMaybe; // 0x10A0
     s16 fallOntoGroundMaybe; // 0x10A2
     s16 airTrickStarted; // 0x10A4
     u8 unk10A6[2]; // 0x10A6
