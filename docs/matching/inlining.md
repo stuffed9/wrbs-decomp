@@ -59,3 +59,7 @@ The original authors also copied code by hand, so don't assume every repeated bl
   Seen here: in `SndPushGroup` the original emits `addi r0, base@l` before `slwi r4, r6, 3`, ours the reverse.
   Tried: a pointer local, `gs + sp`, a local `sp`, a nested `if`, every declaration order, storing `prjAddr` first (all 2 wrong lines or worse).
   `score_unit.py` reported 0 for this function while `func_diff.py` and the DOL hash showed the swap: trust `func_diff.py` before linking.
+
+- **A chain of `li rN, 1` flags tested one after the other is a `static inline BOOL` returning `a || b || c`.**
+  Each `||` in the returned value gets its own flag, tested by the next one, and the same `&&` form gives `li rN, 0` flags.
+  Seen here: IsRaceOverAnim in ProcessJetSkiInput_800948e0; the same expression written into a local before the `if` was computed too early and did not match.

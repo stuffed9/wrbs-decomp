@@ -79,3 +79,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **Not solved: a dead `b` right after the return, `mr r3, r6; b end; b loop; end:`, where `loop` is the head of the last unrolled loop.**
   Seen here: ComputeSaveChecksum, encryptData, dataToStr and strToData differ only by this (also DecryptData).
   Compiler versions 1.0, 1.1 and 1.2.5, the optimizer pragmas and wrapping the loop in `while (1)` or `goto` don't produce it.
+
+- **m2c's `switch (x) /* irregular */` with three or four cases can be an `if`/`else if` chain.**
+  Seen here: in ProcessJetSkiInput_800948e0, `if (anim == ANIM_HOLD_ON) ... else if (anim == ANIM_BACKWARDS || anim == ANIM_STANDING) ... else if (anim == ANIM_HANDSTAND)` reloads the field for each test, as the original does, and a `switch` tests it in sorted order instead.
+  Together with putting the "input disabled" branch first, this took the function from 223 wrong lines to 39.

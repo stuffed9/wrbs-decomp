@@ -64,8 +64,8 @@ typedef struct MovingAvg30 {
 } MovingAvg30;
 
 typedef struct HullConstraint {
-    Vec* a; // 0x0
-    Vec* b; // 0x4
+    HullPoint* a; // 0x0
+    HullPoint* b; // 0x4
     f32 corrFactorMaybe; // 0x8
 } HullConstraint;
 
@@ -264,11 +264,11 @@ typedef struct JetSki {
     f32 airSpinAmountMaybe; // 0xEC4
     s32 lastFrameDownWithoutA; // 0xEC8
     u16 stickDirMask; // 0xECC
-    s16 stickDirPrevMask; // 0xECE
-    s16 stickCircleCountCCW; // 0xED0
-    s16 stickCircleCountCW; // 0xED2
+    u16 stickDirPrevMask; // 0xECE
+    u16 stickCircleCountCCW; // 0xED0
+    u16 stickCircleCountCW; // 0xED2
     u16 lastNewStickDirMask; // 0xED4
-    s16 framesSinceNewStickDir; // 0xED6
+    u16 framesSinceNewStickDir; // 0xED6
     s16 hardStickInput; // 0xED8
     u16 hitOtherJetSkiMaybe; // 0xEDA
     s16 someCommandMaybe_0xedc; // 0xEDC
