@@ -166,7 +166,7 @@ void ComputeRiderRestOffsetsMaybe(s32 playerId) {
     jetSki = &JetSkis[playerId];
     skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
     tracks = RiderAnimSets[skeleton][0]->tracks;
-    offsets = lbl_805A4640.restOffsets[jetSki->character];
+    offsets = lbl_805A4880[jetSki->character];
     bone = tracks[0]->frames;
     hips = tracks[19]->frames;
     offsets[0].x = (1.0f / 16) * (bone->pos[2] - hips->pos[2]);

@@ -45,10 +45,11 @@ typedef struct RiderDims {
 
 typedef struct RiderTables {
     RiderDims dims[8]; // 0x0
-    Vec restOffsets[8][4]; // 0x240
 } RiderTables;
 
 extern AnimData* RiderAnimSets[][26];
 extern RiderTables lbl_805A4640;
+// Rest offsets of the rider for [character]. A separate object: wrAnimUnk_80048B34 and wrjetski address it by its own symbol
+extern Vec lbl_805A4880[8][4];
 
 #endif

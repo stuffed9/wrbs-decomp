@@ -141,7 +141,7 @@ typedef struct JetSki {
     HullPoint hullPoints[12]; // 0x90
     HullConstraint hullConstraints[66]; // 0x300
     f32 hullConstraintRestLen[66]; // 0x618
-    u32 baseStationFactorsMaybe[12]; // 0x720
+    f32 baseStationFactorsMaybe[12]; // 0x720
     RiderJoint riderJoints[27]; // 0x750
     RiderJointLink riderLinks[24]; // 0xB88
     PlayerInput input; // 0xCA8
@@ -153,8 +153,7 @@ typedef struct JetSki {
     RiderAnim lastStuntAnim; // 0xCC4
     s32 lastStuntAnimFrame; // 0xCC8
     s32 stuntRepeatCount; // 0xCCC
-    s8 smoothedStickX; // 0xCD0
-    u8 unkCD1[3]; // 0xCD1
+    s32 smoothedStickX; // 0xCD0
     s32 committedCharacter; // 0xCD4
     s32 character; // 0xCD8
     s32 looseTight; // 0xCDC
@@ -205,7 +204,7 @@ typedef struct JetSki {
     u8 lastGroundSurfaceType; // 0xDCA
     u8 contactHistoryBits; // 0xDCB
     RiderAnim anim; // 0xDCC
-    u32 animFrame; // 0xDD0
+    s32 animFrame; // 0xDD0
     RiderAnim nextAnim; // 0xDD4
     u32 nextAnimFrame; // 0xDD8
     s16 freezeNextAnimFrameInBlend; // 0xDDC
@@ -319,7 +318,7 @@ typedef struct JetSki {
     s32 field212_0x10b0; // 0x10B0
     s16 isUpsideDown; // 0x10B4
     s16 wasUpsideDown; // 0x10B6
-    u8 unk10B8[2]; // 0x10B8
+    s16 unk10B8; // 0x10B8
     s16 rumbleContactLatch; // 0x10BA
     s32 riderState; // 0x10BC
     void (*riderStateUpdateFunc)(JetSki*, s32); // 0x10C0
@@ -334,7 +333,7 @@ typedef struct JetSki {
     s32* riderVertViewNormal; // 0x1168
     s32 numRiderVerts; // 0x116C
     s32 customColorIdx; // 0x1170
-    u8 skipCpuUpdate; // 0x1174
+    s8 skipCpuUpdate; // 0x1174
     u8 unk1175; // 0x1175
     s16 landingSlideFramesLeft; // 0x1176
     s16 landingSlideEndedMaybe; // 0x1178

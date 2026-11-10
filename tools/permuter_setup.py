@@ -42,6 +42,8 @@ def preprocess(c_file):
          "-i", "include/libc",
          "-i", f"{BUILD}/include", "-i", os.path.dirname(c_file) or ".", "-lang=c", c_file],
         check=True, capture_output=True, text=True).stdout
+    # math.h declares __fpclassifyf with extern "C", which pycparser can't parse.
+    out = out.replace('extern "C"', "extern ")
     return "\n".join(l for l in out.splitlines() if not l.startswith("#")) + "\n"
 
 
