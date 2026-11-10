@@ -97,3 +97,6 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Not checked yet for WRBS.
 - **An unreferenced copy of a function's `.rodata` initializers** comes from a sibling function with the same initialized local that it never uses.
   Seen here: `MemCardSystemInit`'s unused `Vec`s left a 0x24 block before the one `InitMemCardBuffersAndDefaults` reads, and moved its `.rodata` offsets from `+0x0` to `+0x24`.
+- **A gap with no symbol between two splits disappears too.**
+  Seen here: 0x18 zero bytes before wrWeather's `.sdata` had no label, so after adding the split the linker dropped them and every later `.sdata` address moved by 0x18 (the DOL hash failed, with hundreds of `sda21` differences in `.text`).
+  Give the gap a symbol in symbols.txt and add it to `force_active` in config.yml.

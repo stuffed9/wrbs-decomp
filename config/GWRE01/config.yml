@@ -14,6 +14,7 @@ block_relocations:
 # TUs are linked. main() reaches some .data around 0x80250100 the same way.
 force_active:
   - lbl_80690A88 # .sdata that nothing references, between wrPause.c and wrParticleTypes.c
+  - lbl_80690B88 # .sdata that nothing references, zeros before the first object of wrWeather.c
   - DefaultStateUpdate
   - DefaultStateDraw
   - DefaultStateEnd
@@ -45,6 +46,10 @@ extract:
   - symbol: EmbeddedParticleTexPalette
     binary: assets/EmbeddedParticleTexPalette.tpl
     header: assets/EmbeddedParticleTexPalette.inc
+    header_type: raw
+  - symbol: EmbeddedWeatherParticleTexPalette
+    binary: assets/EmbeddedWeatherParticleTexPalette.tpl
+    header: assets/EmbeddedWeatherParticleTexPalette.inc
     header_type: raw
   - symbol: WaveMaskTexPalette
     binary: assets/WaveMaskTexPalette.tpl

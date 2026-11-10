@@ -44,7 +44,7 @@ typedef struct WeatherParams {
     GXColor rainHeadAlphas[2]; // 0xF4
     GXColor clearColor[2]; // 0xFC
     WaterGradientParams waterGradient[2]; // 0x104
-    s32 domeColorRefVertex; // 0x144
+    u32 domeColorRefVertex; // 0x144
     s32 lightningIntervalPerLap[4]; // 0x148
     s16 waveColorMinY; // 0x158
     s16 waveColorMaxY; // 0x15A

@@ -5,28 +5,6 @@
 
 // Particle objects: scene objects of kind 4, a set of camera-facing quads (e.g. the sun sprites).
 
-typedef struct Ptcl {
-    Vec position;
-    GXColor cornerColors[4]; // 0x0C: CLR0 array, one per quad corner
-    f32 scaleX;              // 0x1C
-    f32 scaleY;              // 0x20
-    s16 materialIdx;         // 0x24
-    s16 flags;               // 0x26: bit 0 = hidden
-} Ptcl;
-
-typedef struct PtclObj {
-    u32 type; // same as GeomStruct.type; kind 4
-    Vec position; // 0x4: 0 in the files
-    void* setupDL; // 0x10
-    u32 unk14; // 0x14
-    u32 unk18; // 0x18
-    u32 unk1C; // 0x1C
-    Vec scaleMaybe; // 0x20: (1,1,1) in the files
-    AABB3 aabb; // 0x2C
-    Ptcl* particles; // 0x44
-    s32 numParticles;
-} PtclObj;
-
 static u8 sPtclDL[0x100] ATTRIBUTE_ALIGN(32);
 static s8 sPtclDLNeedsInit = TRUE;
 static s32 sPtclDLDrawSize;

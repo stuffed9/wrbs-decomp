@@ -71,3 +71,5 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   A prototype with `GXColor*` and a local copy per call gives the same copies but keeps `&tint` out of a register, and never matches the saved-register count.
   Seen here: `DrawNameEntrySpriteDuotone(.., GXColor color0, GXColor color1)` and `DrawRippledTileOverlay(.., GXColor tintColor, ..)` taking the colors by value (DrawRecordNameEntryBackgroundMaybe 113 to 58 wrong lines, DrawPasswordEntryBackgroundMaybe 45 to 26, PasswordEntryDraw 108 to 2).
   The callee's code is the same for both spellings (waveBG's score didn't change).
+- **`clrlwi r0, r3, 24; xoris r0, r0, 0x8000` before an int-to-float conversion is `x & 0xFF`, not a `(u8)` cast.**
+  Seen here: `(u8)rand() * c` used the unsigned conversion with no `xoris`, `(f32)rand() * c` had no `clrlwi`, and `(rand() & 0xFF) * c` gave both, as the original does (UpdateLightning).

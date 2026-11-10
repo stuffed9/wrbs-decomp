@@ -43,3 +43,5 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **Not solved: loads scheduled before stores to a local array**: `li r0, 8; lha r5, global; stw r0, 0x74(r1)`, where our build keeps the store first.
   Seen here: MemCardDraw, DrawSaveMenuScreen and SaveConfirmPopupDraw.
   `int lines[]` and `u32 lines[]` don't compile without casts at the call, and wrapping the array in a struct made it worse (527 to 572 wrong lines).
+- **`addi rN, r1, off` kept in a callee-saved register for two of three out-parameters means one local struct.**
+  Seen here: `&screen.y` and `&screen.z` are hoisted out of the loop while `&screen.x` is built in place, which `Vec screen` gives and three separate `f32` locals don't (UpdateSunVisibility, passed to `GXProject`).

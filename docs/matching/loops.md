@@ -43,3 +43,5 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `clrlwi. r0, r5, 31` on `li r5, 0`, then `li r5, 1`, and so on, comes from `(c & 1) ? a : b` in a loop that MWCC unrolled completely without propagating `c` (`IsCullCellInFrustum`).
 - **Pointer advances merge** (SMS): `*p++ = a; *p++ = b;` and `p[0]`/`p[1]` plus `p += 2` all give one `addi`.
 - **A statement after the loop body vs in the `for`**: `for (...; i *= 2, half >>= 1)` gives `slwi` before `srawi`, and `half >>= 1;` at the end of the body gives them in the other order (FFTInitBitReverseTable).
+- **An `s32` bound keeps the loop guard as a compare of the counter; an `int` bound folds it.**
+  Seen here: with `int i` and `s32 numColors`, the unrolled copy loop started with `cmpw rI, rN; bge`, and with `int numColors` it became the original's `cmpwi rN, 0; ble` (SetWeather; the same for the `numVerts` parameter of ComputeOneOverDistToVert).

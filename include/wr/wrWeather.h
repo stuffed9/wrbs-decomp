@@ -5,8 +5,8 @@
 
 #include <dolphin.h>
 
-// Not decompiled yet: these signatures come from their callers.
-void LoadWeatherParamsFromARAM(s16 course, s16 weather);
+void InitWeatherParticleTextures(void);
+void LoadWeatherParamsFromARAM(s32 course, s32 weather);
 void SetWeather(s16 course, s16 weather);
 void FreeCourseWeatherData(void);
 void UpdateWeatherByLapProgress(void);

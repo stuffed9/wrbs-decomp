@@ -316,6 +316,12 @@ wrNameEntry.c:
 
 wrWeather.c:
 	.text       start:0x800DDE78 end:0x800E227C
+	.rodata     start:0x80173640 end:0x80173670
+	.data       start:0x802E5560 end:0x8032FDE0
+	.bss        start:0x80657360 end:0x806579C8
+	.sdata      start:0x80690BA0 end:0x80690C08
+	.sbss       start:0x80691B60 end:0x80691BE8
+	.sdata2     start:0x80693F58 end:0x80693FF0
 
 wrFreeRoam.c:
 	.text       start:0x800E227C end:0x800E3070

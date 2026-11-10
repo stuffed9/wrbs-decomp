@@ -5,15 +5,6 @@
 
 // Viewport and scissor tables of the 1 to 4 player split screens and the replay.
 
-typedef struct WindowViewport {
-    f32 left;
-    f32 top;
-    f32 width;
-    f32 height;
-    f32 nearZ;
-    f32 farZ;
-} WindowViewport; // 0x18
-
 typedef struct WindowScissor {
     s16 left;
     s16 top;
