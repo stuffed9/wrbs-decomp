@@ -334,6 +334,12 @@ wrFreeRoam.c:
 
 wrTutorial.c:
 	.text       start:0x800E3070 end:0x800E77C4
+	.rodata     start:0x80173680 end:0x801736B0
+	.data       start:0x8032FF38 end:0x80332308
+	.bss        start:0x80657AC8 end:0x80658C00
+	.sdata      start:0x80690C18 end:0x80690C40
+	.sbss       start:0x80691C10 end:0x80691C98
+	.sdata2     start:0x80694040 end:0x80694090
 
 wrLighthouse.c:
 	.text       start:0x800E77C4 end:0x800E7F7C

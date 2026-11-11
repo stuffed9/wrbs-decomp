@@ -46,7 +46,7 @@ Each one starts with a line on what it covers.
 
 | You see | Read |
 |---|---|
-| Only register numbers differ | [register-allocation.md](matching/register-allocation.md), then [regalloc-case-log.md](matching/regalloc-case-log.md) |
+| Only register numbers differ | [register-allocation.md](matching/register-allocation.md), then [regalloc-case-log.md](matching/regalloc-case-log.md) and [regalloc-case-log-2.md](matching/regalloc-case-log-2.md) |
 | The frame size or `r1` offsets differ | [stack-frame.md](matching/stack-frame.md) |
 | An extra or missing load, an address built another way | [loads-stores-cse.md](matching/loads-stores-cse.md) |
 | A `bl` where the original inlines, or the reverse | [inlining.md](matching/inlining.md) |
@@ -59,7 +59,7 @@ Each one starts with a line on what it covers.
 | How to run a tool | [tools.md](matching/tools.md) |
 | All functions match and the TU is next | [linking-a-tu.md](matching/linking-a-tu.md) |
 
-[regalloc-case-log.md](matching/regalloc-case-log.md) is the largest file.
+[regalloc-case-log.md](matching/regalloc-case-log.md) and its second part are the largest files.
 It is grouped by the source change to try (statement order, named locals, pointer locals, parameters, counters, types...), and its top lists the sections with their symptoms: read that list, then only the section that fits.
 
 ## Adding a note

@@ -1,0 +1,70 @@
+# Register allocation: case log, part 2
+
+The sections of [regalloc-case-log.md](regalloc-case-log.md) on types, expression spelling, clamps and assignments in conditions; its top lists every section.
+Read [register-allocation.md](register-allocation.md) first: it has the method and how MWCC colours registers.
+Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
+
+## Types
+
+When a `clrlwi`/`extsh`/`addc` appears or vanishes, or registers move with no other difference.
+
+- **A param/arg width mismatch shows as `clrlwi`/`extsh` at the inline site**: an `s16` helper parameter gives `extsh` on the argument (`AdpDecodeNibble`'s nibble), a `u8` parameter gives `clrlwi`.
+- **`s32` vs `u8` parameter and `x < 0`**: with a `u8` parameter MWCC folds `volume < 0` away, with `s32` it keeps `cmpwi r3, 0` (`SetStreamVolume`).
+- **A 64-bit expression added to a `u32` field** gives `addc`; store it in an `s32` local first to get a plain `add` (MTHPAdvanceFrameAndDecode).
+- **A wrong field width can hide**: `stb` vs `stw` counts as one line and the score stays near 100%; `PSParticle.unk1C` is one byte, not an `s32` (RespawnTumblingParticles).
+  `tools/func_shape.py` lists these on their own.
+- **`int` vs `s32` locals colour differently.** `s32` is `long`, so an `int` local is another type to MWCC, even where the code is the same.
+  Seen here: `int kind = CpuRaceStruct->targetNodeKind;` (an `s32` field) swapped `kind` and the struct pointer into the original's registers, where `s32 kind` did not (CpuRefreshTargetNodeInfo).
+  `int` counters kept `li r5, 0; cmpw r5, r4` as the guard of the first loop, where `s32` folded it to `cmpwi r4, 0` (AssignRandomCpuProfiles).
+  wrJetSkiCpu's author seems to use `int`; try it on a file's locals when registers resist.
+
+## Expression spelling
+
+When the same operation comes out with other steps or another operand order.
+
+- **`(x & 0x7F00) >> 8` vs `(x >> 8) & 0x7F`**: both end up as the same `extrwi`, but the steps before the peephole differ, and with them the registers.
+  Seen here: `(flags & 0x7F00) >> 8` put `entry->flags` in `r4` as in the original, while the other spelling gave `r3` (UpdateSoundQueue, which 6 minutes of permuter did not fix).
+- **`(c >> 16) & 0xFF` vs `c >> 16` stored to a `u8`**: the same `extrwi`, but with the mask the original's two extracts get registers of their own before the stores, and without it one register is reused between them.
+  Seen here: `color.g = (sprite->color1 >> 16) & 0xFF;` for the bytes of a `GXColor` took DrawSpriteDuotone from 26 wrong lines to 0, and the four OnWater draws too; `(u8)(c >> 16)` and a `u32` local changed nothing.
+  Functions that matched without the mask still match with it.
+- **A pointer local vs repeating the access chain**: `header = pal->descriptorArray[d].textureHeader; w = s * header->width; header->wrapS = ...;` swapped two registers (`r6`/`r7`), and writing the whole chain at each use, which MWCC CSEs into one load, matched, 20 wrong lines to 0 (DrawSpriteScaledCentered).
+  Removing the now unused `header` declaration didn't change the frame.
+- **Reassociated sums**: `width + x + 6` gave the original's `addi r0, x, 6; add r0, width, r0`, while `x + 6 + width` gave `add; addi` (DrawOpeningStuntScore).
+- **`x & ~(x >> 31)`** (`srawi rT, rX, 31; andc rD, rX, rT`) is in the source.
+  Seen here: a clamp to 0..31 written as `x = 31 - x; x &= ~(x >> 31); x = 31 - x; x &= ~(x >> 31);` matches the instructions (`DrawCourseGeometry`).
+  A ternary wasn't tried here, so this doesn't rule one out.
+- **A value that is computed in place**: `add r0, r0, r3` after a ternary, with the first operand computed before the branch, is `plate = (flags >> 4) & 3; plate += c ? 5 : 1;` (CreditsStateDraw).
+
+## Clamps and ternaries
+
+When the `mr`/`fmr` around a compare and a branch is in another place.
+
+- **A clamp with `mr` between the compare and the branch** (`cmplwi r0, 8; mr r4, r0; blt; li r4, 0`) is two variables: `c = x; idx = c; if (c >= 8) idx = 0;` (OpeningStateInit).
+- **A clamp with the `fmr` before the compare is a ternary**: `scale = scale < 0.3f ? 0.3f : scale;` gave `fcmpo; fmr f5, f2; bge; fmr f5, f3` where `if (scale < 0.3f) scale = 0.3f;` did not (UpdateGhostAnimal).
+  Seen here too with the `fmr` in a branch of its own: `bne a; lfs f29, 0.1; b end; a: fmr f29, f1` on a parameter is `scale = scale <= 0.0f ? 0.1f : scale;`, where the `if` gave `fmr f29, f1` before the compare (DrawTextScaled).
+
+- **A pointer chosen by an `if`/`else` that gets `addi r0, ...; mr r29, r0`** is a ternary in the original: `addi r29, r3, lo` directly.
+  Seen here: `volTab = voltab_index == 0 ? VolTab : DspDLSVolTab;` took SalCalcVolume from 121 wrong lines to 14.
+- **An expression used twice as the argument of an inlined helper and as a store** can need a named local when the constants load in the other order.
+  Seen here: the original loads `2.0f` into f1 and `1.0f` into f0 for `rpan_fm = fmodf(2.0f - p, 1.0f); rpan_im = 2.0f - p;`, and `q = 2.0f - p; rpan_fm = fmodf(q, 1.0f); rpan_im = q;` matches (SalCalcVolume, 14 wrong lines to 0).
+  The reference decomp (refs/pkmn-colosseum) has no `q`, so this may be a compiler version difference: not proven to be in the original source.
+## Assignment in a condition
+
+When a value is compared right after it is stored, with no reload.
+
+- **`lhz` then `cmpwi` in a loop over a `u16` list is the value assigned to an `s32` in the condition.**
+  Seen here: `for (; (n = *idx) != 0; idx++) { wall = &WallSegments[n]; ...}` gave the original's `cmpwi`, where `*idx != 0` gives `cmplwi` (wrCollision's grid lookups).
+- **`if ((x = expr) == 0.0f)` removes the `fmr` before an inlined `sqrtf`**, where `x = expr; if (x == 0.0f)` copies `x` into the inline's parameter (ApplySubmergedHullKeelDamping).
+  Seen here too with `!= 0.0f`: `if ((lenSq = x * x + y * y + z * z) != 0.0f) { scale = 1.0f / sqrtf(lenSq); ... }` took LerpBoneFrame from 49 wrong lines to 0.
+- **`frsqrte` on the same register that the sum went to, with no `fmr` and no `else` copy, is the sum passed straight to `sqrtf`.**
+  Seen here: `dist = sqrtf(x * x + y * y + z * z);` matched, where `dist = x * x + y * y + z * z; dist = sqrtf(dist);` adds an `fmr` (StartFallMaybe, 26 wrong lines to 0).
+  Seen here for the no-`else` shape after a zero check: `lenSq = sqrtf(lenSq); scale = 1.0f / lenSq;` inside `if ((lenSq = ...) != 0.0f)` (OrthonormalizeBoneFrame, 5 wrong lines to 0).
+- **A float compared with zero right after it is stored, with no reload**, is an assignment in the condition: `if ((seg->length = dx * dx + dz * dz) != 0.0f)` (ComputeSegment2DDirAndLength, Normalize2D, CollideHullWithStaticWalls).
+- **Not solved: a sum that must stay in f1 through an inlined `sqrtf` with a `volatile f32 y` result.**
+  Seen here: `SalNormalizeVector`: the instructions match but ours keeps the sum in f4 (the `x` parameter copy stays), whatever the spelling: `sqrtf(a*a+b*b+c*c)` (27 wrong lines), a named sum local, or `x = y; return x;` at the end of the inline.
+  The m2c draft reuses one variable for the sum and the root, so the original's `sqrtf` may have no separate parameter copy (a macro or a different inline).
+
+- **Not solved: an `fmr` and a separate result register around an inlined `sqrtf` after a zero check.**
+  `if ((n = expr) != 0.0f) { n = sqrtf(n); ... }` matches in wrAnim, but in RecomputeJetSkiBasisFromHullPoints, IntegrateHullPointsAndConstraints and ApplyForcesAndStepJetSkiPhysics the same spelling leaves `fmr` on the path that skips the root.
+  In the first and the last of those the original also compares `fcmpu n, 0`, with the operands the other way round from ours.
+  Neither `0.0f != n` nor using one variable for all the roots of the function made a difference.

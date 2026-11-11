@@ -47,3 +47,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A statement after the loop body vs in the `for`**: `for (...; i *= 2, half >>= 1)` gives `slwi` before `srawi`, and `half >>= 1;` at the end of the body gives them in the other order (FFTInitBitReverseTable).
 - **An `s32` bound keeps the loop guard as a compare of the counter; an `int` bound folds it.**
   Seen here: with `int i` and `s32 numColors`, the unrolled copy loop started with `cmpw rI, rN; bge`, and with `int numColors` it became the original's `cmpwi rN, 0; ble` (SetWeather; the same for the `numVerts` parameter of ComputeOneOverDistToVert).
+- **`subi rE, rC, 1; add rE, rN, rE; cmpw rN, rE; bgt` before an unrolled loop is `for (i = n; i <= n + count - 1; i++)` with `n` and `count` both locals.**
+  Seen here: `count = Lessons[screen]; n = count * 2; for (i = n; i <= n + count - 1; i++)` matched UpdateRaceTutorial (120 wrong lines to 0).
+  With the array read in the bound the loop was not unrolled, and `i < n * 2` or `i < n + n` lost the `subi`.
+  Not solved: the same shape with `n` and `count` equal (`n + n - 1`) in SetupTutorialMenuScreenSprites has two registers swapped.

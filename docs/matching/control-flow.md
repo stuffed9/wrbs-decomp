@@ -77,6 +77,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: the nested `if (a != 0) { if (a == 2) return; ... }` gave `beq end` and 22 wrong lines (SaveConfirmPopupUpdate, 0 after the change).
 - **Not solved: an `if` body laid out like a loop, `b test; body; test: lha r3, flag; cmpwi r3, 0; bne body`.**
   Seen here: in MemCardUpdate, only `while (flag) { ...; break; }` gives this shape (the whole function then matches), and we did not keep that spelling because it is not plausible source.
+- **One extra `blr` at the very end of ours, after an out-of-line block that ends in `b`, is a 4-byte `fn_` that dtk split off the original function.**
+  Seen here: `GetTutorialLessonIndex` ends with `lis; slwi; addi; add; b loop` and its last `blr` was `fn_800E5294` (size 0x4); giving the function that size in `symbols.txt` and deleting `fn_800E5294` made it match.
+  See also the `asm` functions in [headers-and-sdk.md](headers-and-sdk.md).
 - **Not solved: a dead `b` right after the return, `mr r3, r6; b end; b loop; end:`, where `loop` is the head of the last unrolled loop.**
   Seen here: ComputeSaveChecksum, encryptData, dataToStr and strToData differ only by this (also DecryptData).
   Compiler versions 1.0, 1.1 and 1.2.5, the optimizer pragmas and wrapping the loop in `while (1)` or `goto` don't produce it.

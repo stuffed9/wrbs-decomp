@@ -19,4 +19,22 @@ typedef struct Sprite {
     f32 offsetY; // 0x78
 } Sprite;
 
+// flags of a SpriteDrawEntry
+#define SPRITE_REVERSE 0x8 // play the frames backwards
+#define SPRITE_MULTIPLY 0x10 // multiply with the framebuffer
+#define SPRITE_HIDDEN 0x80000000
+
+// One textured quad of a menu screen, drawn with the texture texObjs[texIdx + frame].
+// A list of them ends with x == -1 or y == -1.
+typedef struct SpriteDrawEntry {
+    s16 x; // 0x0
+    s16 y; // 0x2
+    s32 texIdx; // 0x4
+    s32 frame; // 0x8
+    s32 numFrames; // 0xC
+    u32 flags; // 0x10
+    GXColor color; // 0x14
+    s32 unused[4]; // 0x18
+} SpriteDrawEntry;
+
 #endif // WR_SPRITE_H

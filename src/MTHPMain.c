@@ -263,7 +263,7 @@ BOOL IsTHPMovieInLast30Frames(void) {
     return FALSE;
 }
 
-u32 GetTHPMovieCurrentFrame(void) {
+s32 GetTHPMovieCurrentFrame(void) {
     return Movie.curFrame;
 }
 

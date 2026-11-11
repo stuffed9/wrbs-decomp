@@ -21,7 +21,7 @@ BOOL IsTHPMovieReadyToStart(void);
 BOOL HasTHPMovieDecodedFrame(void);
 void DrawTHPMovie(GXColor color);
 BOOL IsTHPMovieInLast30Frames(void);
-u32 GetTHPMovieCurrentFrame(void);
+s32 GetTHPMovieCurrentFrame(void);
 void THPCallback(s32 result, DVDFileInfo* fileInfo);
 BOOL MTHPOpen(MTHPPlayer* p, char* path);
 void THPCancelCallback(s32 result, DVDCommandBlock* block);

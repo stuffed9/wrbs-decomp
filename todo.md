@@ -25,7 +25,7 @@
   (see docs/matching/tools.md). `musyx/`, `MSL_C`, `Runtime` and `TRK_` TUs still have only `.text`:
   `--write musyx/ MSL_C Runtime TRK_` adds them. The sources in `src/dolphin` don't define all of their data
   yet (and some still have debug-assert strings the original lacks), so most SDK data isn't matched yet.
-- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c, wrReward.c, wrGroundTracks.c and wrFreeRoam.c and wrSpatialSound.c and wrCredits.c and wrOpening.c and wrPause.c and wrParticle.c and wrParticleTypes.c and wrRace.c and binView.c and editMesh.c and wrCourse.c and wrCourseCull.c and wrJetSkiCpu.c and wrCollision.c and wrGuiDrawText.c and image.c and wrSound.c, wrSongBank.c and wrSndArchive.c, which have their data too; wrMusic.c has .bss, .sdata and .sbss; wrStream.c has none yet). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
+- Only `.text` is split for game files (except wrSoundQueue.c, quickView.c, ptclObj.c, wrLoader.c, wrReset.c, wrRumble.c, wrhudmap.c, wrIntroMovie.c, wrBreakable.c, THPDraw.c and wrjetskishadow.c, wrTransition.c, wrSaveData.c, wrReward.c, wrGroundTracks.c and wrFreeRoam.c and wrSpatialSound.c and wrCredits.c and wrOpening.c and wrPause.c and wrParticle.c and wrParticleTypes.c and wrRace.c and binView.c and editMesh.c and wrCourse.c and wrCourseCull.c and wrJetSkiCpu.c and wrCollision.c and wrGuiDrawText.c and image.c and wrSound.c, wrSongBank.c and wrSndArchive.c and wrTutorial.c, which have their data too; wrMusic.c has .bss, .sdata and .sbss; wrStream.c has none yet). `.data`/`.rodata`/`.bss`/`.sdata`/`.sbss`/`.sdata2` ranges are
   still needed before a game file can match.
 - Several file names are guesses (any name without a file name string in the DOL). Only the names
   in `tools/find_tu_boundaries.py`'s `ANCHORS` are proven.
@@ -354,3 +354,14 @@
   `THPMovieRequestStateMachineUnused` is driven by `MovieRequestedState`/`MovieRequestedFlags`, which nothing sets, so the state stays -1.
   `MovieRequestPath` (0x20 bytes of `.bss`) is never written either.
   The `MTHP*` and `THP*` names of the decoder are in `refs/melee/src/melee/lb/lbmthp.c`, which has the same player in a later version.
+
+- **wrTutorial.c** (the tutorial: its lesson menu, the demo movies and the checks of each lesson): all 17 functions are written and 11 match; the TU stays `NonMatching`.
+  Wrong-line counts below ignore symbol names.
+  `TutorialCheckSuccessConditionsMaybe_800e5298` (1): one reload of `TutorialTrickHistoryPos`.
+  `InitTutorial` (13): frame 8 bytes too small and the order of three `li`.
+  `ShowTutorialControlHints` (18): the original hoists two loads out of the hint loop.
+  `SetupTutorialMenuScreenSprites` (19) and `UpdateTutorialMenu` (144): the original reloads `TutorialMenuScreen` (and `lbl_80691C21`) right after storing them, where ours reuses the stored value, and keeps `TutorialMenuScreen` in r0; GC/1.0 and 1.1 give the same as 1.2.5.
+  `ShowTutorialLessonClearedIcons` (42): registers only.
+  `.sdata` has 0xC unreferenced zero bytes after `TutorialPraiseSprite` that our file doesn't emit, and `.sbss` ends 4 bytes short; `.data`, `.rodata` and `.sdata2` match.
+  The 160 sprites in `.data` are split into 7 lists at their `{-1, -1}` terminators; one array with indices would compile the same, so the split is a guess.
+  `SpriteDrawEntry` (now in `include/wr/sprite.h`) is shared with wrResult.c, which also calls `Setup2DUIRendering`, `SetTutorialTexObjs` and `DrawTexturedQuad`.
