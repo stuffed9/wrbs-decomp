@@ -35,6 +35,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **Two unrolled shapes tell you which pass unrolled.**
   Seen here: `cmpwi rN, 8; ble; ...; srwi r0, rC, 3` is the front-end unroller (`IRO_LoopUnroller`), which gives a factor of 8 and a guard, while `srwi. r0, rN, 2; mtctr; beq` is the back-end `unroll_ctr_loop`.
   The front-end refuses loops of more than 100 IR nodes (`is_loop_unrollable`), so the back-end shape can mean a bigger source body, like an inline with locals, or a macro with more operators: writing `RGB565` with masks before the shifts changed the factor of a fill loop from 8 to 4 (wrAudioVisualizer).
+  Seen here too: a copy loop indexed as `orig[j].x = src[j].x; ... sumX += src[j].x;` came out with the back-end factor 4 like the original, where the same body with pointer locals (`o->x = src->x; ... o++;`) was unrolled by 8 (InitDeformableObjects, 292 wrong lines to 68).
+- **A struct pointer that the original builds with `addi` right before the loop, where ours gets `addi r0; mr`, can be `p = &Array[i];` at the top of the body.**
+  Seen here: `zone = &WaveZones[i];` instead of `zone = WaveZones; ... zone++` took LinkBreakablesToWaveZones from 53 wrong lines to 2, and gave the original's frame, 8 bytes bigger.
 - **A loop writing `a[j]` in a stack array keeps it in memory**, reloading after each store; straight-line `a[0]`, `a[1]` is scalarized into registers.
   Seen here: `for (j = 0; j < 3; j++) a[j] += ...` unrolled into `lwz; ...; stw` against fixed `r1` offsets (AudioVisualizerLerpPalette, 136 wrong lines to 0).
   In AudioSettingsComputeSpeakerLevels, clearing `sums` in a `for` loop has the same effect on every later access.

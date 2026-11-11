@@ -32,7 +32,7 @@ typedef struct Breakable {
     Mtx matrix; // 0x64: used for drawing
     QvStruct* qv; // 0x94
     s16 objIdx; // 0x98
-    u16 ringCollectedMask; // 0x9A: rings: bit N is set when human player N went through it
+    s16 ringCollectedMask; // 0x9A: rings: bit N is set when human player N went through it
     s16 ringIdx; // 0x9C: rings: order in the course
     s16 code; // 0x9E: the LayoutObjectRecord code, decoded by DecodeObjectCode
 } Breakable;

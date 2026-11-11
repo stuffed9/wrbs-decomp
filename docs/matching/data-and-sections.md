@@ -88,6 +88,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The linker strips unused functions, but their string literals stay in `.data`, in source order (quickView: `QvInit`'s messages).
   To rebuild the data, put them in a static dummy function where the stripped one was (tww's `DEAD_STRING`): `static void StrippedQvInit(void) { OSReport("QvInit: error, ..."); }`.
   MWCC still emits it, and the linker strips it again (wrLoader links with three of them).
+- **Not solved: a `.sdata2` constant that only the last function uses, placed among the constants of functions far before it.**
+  Seen here: wrBuoy's unsigned int-to-float constant (`0x4330000000000000`, used only by DrawRaceRankIndicators) sits after UpdateDeformableObjVertHeights' constants.
+  An inlined `static` helper for the color fade defined at that spot did not move it, so it may come from a function the linker stripped.
 - **Constants reveal an inlined helper's position.**
   `.sdata2` follows source order, and an inlined `static` function still emits its constants where it is defined.
   Seen here: `OpeningStateDraw`'s fade constants come before those of the function defined before it, so they belong to a helper defined earlier, not to code written in `OpeningStateDraw` (wrOpening).

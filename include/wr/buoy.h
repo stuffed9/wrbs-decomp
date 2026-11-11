@@ -50,7 +50,7 @@ typedef struct Buoy {
     Vec2 dirFromPrevXZ; // 0xBC
     Vec2 offsetDirFromPathXZ; // 0xC4
     s16 type; // 0xCC, ::BuoyType
-    u16 isLine; // 0xCE
+    s16 isLine; // 0xCE
     s16 nextCourseIdx; // 0xD0
     s16 field27_0xd2; // 0xD2
     s16 prevCourseIdx; // 0xD4

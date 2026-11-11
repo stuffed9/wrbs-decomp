@@ -147,3 +147,5 @@ When later loops have the wrong registers, or counters spill to the stack.
   Seen here: two counters left `i` in r30 and the table in r31, with no declaration order or block scope changing it; one `s32 i` for all five loops plus `for (i = lbl_80690AB5 = 0; ...)` fixed it (LoadCourseFilesAndRaceAssets, found by 3 minutes of permuter).
 - **A counter that is reused by other loops ranks too high.**
   Seen here: `i` shared by three loops took `r22` where the original has `r20`, below `x` and `timer`; a separate `charIdx` for the middle loop fixed it (CreditsStateUpdate).
+- **The increments in a `for` header come out in source order**, and the order moves the registers of the loop variables.
+  Seen here: an `addi rP, rP, 0xa0` before `addi rI, rI, 1` in the original is `for (...; ring++, i++)`, which took CheckPlayerTurboRings from 7 wrong lines to 5 and UpdateBreakables from 28 to 26; `i++, ring++` gives the other order.

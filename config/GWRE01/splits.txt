@@ -149,6 +149,10 @@ wrAnimData.c:
 
 wrBuoy.c:
 	.text       start:0x8007B15C end:0x8008018C
+	.rodata     start:0x8016FBA8 end:0x80170970
+	.data       start:0x802BD460 end:0x802C8C80
+	.sdata      start:0x80690890 end:0x806908A8
+	.sdata2     start:0x80693378 end:0x80693458
 
 wrCamera.c:
 	.text       start:0x8008018C end:0x80081D4C

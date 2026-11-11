@@ -59,6 +59,14 @@ extract:
     binary: assets/MiniMapArrowTexPalette.tpl
     header: assets/MiniMapArrowTexPalette.inc
     header_type: raw
+  - symbol: BuoyArrowTexPalette
+    binary: assets/BuoyArrowTexPalette.tpl
+    header: assets/BuoyArrowTexPalette.inc
+    header_type: raw
+  - symbol: RankIndicatorTexPalette
+    binary: assets/RankIndicatorTexPalette.tpl
+    header: assets/RankIndicatorTexPalette.inc
+    header_type: raw
   - symbol: DspSlave
     binary: assets/DspSlave.bin
     header: assets/DspSlave.inc

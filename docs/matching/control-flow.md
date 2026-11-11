@@ -94,3 +94,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **`ble L; b M; L: fmr rX, rY; M:` is a clamp written as a ternary that assigns a variable to itself.**
   `scale = -extra; scale = pushed < scale ? scale : pushed;` (PlayerControlJetSki, 149 wrong lines to 75) and `one = 1.0f; one = s > one ? one : s;` (ApplyForcesAndStepJetSkiPhysics).
   An `if` with an empty `then` does not give this shape: MWCC drops the empty branch.
+- **`fcmpo; cror eq, gt, eq; bne L; b M; L: fneg; M:` is an absolute value written as a ternary.**
+  Seen here: `along = along >= 0.0f ? along : -along;` (CheckPlayerTurboRings, 117 wrong lines to 103), where `if (along >= 0.0f) {} else { along = -along; }` gave `beq M; fneg`.
+- **The zero check of the inline `sqrtf` twice in a row (`fcmpo; ble; ble`) is a `sqrtf` inside an `if (x > 0.0f)`.**
+  The inline already returns `x` when `x <= 0`, so the original wrote `dist = sqrtf(dx * dx + dz * dz);` with no test.
+  Seen here: 7 places in wrBuoy; PrepareRacerAheadIndicator went from 518 wrong lines to 279.
