@@ -59,7 +59,9 @@
   The `.bss` objects are `static` because the original reaches them from one pooled base, but `splits.txt` has no `.bss` range for this TU yet.
   The vertex and TEV logic of the large `Draw*` functions has not been checked line by line, and their names and the new array names are guesses.
 
-- **waveDraw.c** (was waveUnk_8001D2E0.c; the water surface rendering and the jetski reflection drawn on it): 14 of 28 functions written, 8 match, and the TU stays `NonMatching`.
+- **waveDraw.c** (was waveUnk_8001D2E0.c; the water surface rendering and the jetski reflection drawn on it): 21 of 28 functions written, 12 match (and SaveOrRestoreStrongwaterKeepOverlayTexPatch is frame-only), and the TU stays `NonMatching`.
+  Its `.bss` is one pool based at `CurWaterGradient` (0x80399780 to 0x8039E260), and MWCC lays `.bss` out in order of first use, so the pool can only be laid out once the earlier functions (DrawJetSkiShadow, InitWaterRendering) are written; UpdateWaterTexGenMatrices and the radial gradient functions wait on it.
+  The pool has unnamed objects: a `GXTexObj`-sized gap after WorldToCourseMapTexMtx, 0x60 bytes after ScreenCopyTexObj, 0xC after WorldXZToWavePatchUVTexMtx, and the radial gradient `GXTexObj` at 0x8039E230 (`CurWaterGradient + 0x4AB0`).
   Not written yet: `DrawJetSkiShadow`, `SetupJetSkiShadowDraw`, `InitWaterRendering`, `RenderWaterHeightmapToTexture`, `UpdateWaterTexGenMatrices`, the two `WavePatch_Compute*` functions, `ClearEFBRightStripToBlack_OCH`, `DrawWaterReflectionToTexture`, `SetupWaterSurfaceDraw`, the two radial gradient functions, `SaveOrRestoreStrongwaterKeepOverlayTexPatch` and `WavePatch_ApplyFoamAndSprayColorsMaybe_80023734`.
   Its `.bss` starts at `CurWaterGradient` (0x80399780) and reaches at least past `WorldYToHeightRampTexMtx_Bias5` (0x8039E1C4): the original reaches `HeightRampTexObj` and `WaterHeightmapTexObj` from that pooled base, so they are defined in this TU, and `InitWaterHeightmapTextures` only differs by their offset from the base until the `.bss` is laid out.
 

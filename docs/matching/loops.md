@@ -26,6 +26,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   If the target hoists one and we don't, the loop body or an inline in it is different; don't try to move the load.
 - **Loop-invariant bounds computed once per outer iteration, as `x + w` first and then `x - r` and `(x + w) + r`, are locals widened in place.**
   Seen here: `minX = AllCourseOutBuoysMinX + cellW * i; maxX = minX + cellW; minX -= CourseOutBuoyRadius; maxX += CourseOutBuoyRadius;` matched the original's order, where `cellX - R` and `cellX + cellW + R` written in the inner loop's condition were hoisted to the middle loop and computed as `R + (x + w)`, and named `minX = cellX - R; maxX = cellX + cellW + R;` got the operands in another order (BuildCourseOutBuoyGrid, 84 to 54 by `try_variants.py`).
+- **Two copies of an inner loop behind one `if`, with `beq copy2; b copy1` and a dead `b` after the first copy, are one loop with the `if` inside**: MWCC unswitches it, and hoists the invariants (and the `x = 0`) above the `if`.
+  An expression of the outer counter that the original keeps inside the inner loop, like `srawi rT, rDy, 2` next to a global load, was a local of the inner loop (`s16 dy = y + 120;` after `s16 dx = x + 147;`), not of the outer one.
+  Seen here: `for (x...) { if (restore) { d = s... } else { s = d... } }` with `dy` moved into the inner loop and a `u8* save = lbl_803997A0;` base local took SaveOrRestoreStrongwaterKeepOverlayTexPatch from 137 wrong lines to 1 (the frame); `dy` moved inward in ApplyStrongwaterKeepOverlayTexPatch took it from 46 to 35.
 - **A range per player is `n * player`, not a running `first`.**
   Seen here: `first` is `li 0; add first, first, n` and `mulli rP, first, 0x28` stays inside the outer loop (RespawnRainParticles).
   With a source variable `first += n`, MWCC strength-reduces the `mulli` too and hoists `n * 0x28`.

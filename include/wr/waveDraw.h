@@ -21,13 +21,17 @@ s32 AddProjectedOverlayStageMaybe_8001f69c(u8 stage, u8 texCoord, u8 texMap);
 void CaptureFramebufferForWaterTransparency(void);
 void BlendTexObjData(GXTexObj* a, GXTexObj* b, u8 t, GXTexObj* dst);
 void ApplyStrongwaterKeepOverlayTexPatch(void);
+void SaveOrRestoreStrongwaterKeepOverlayTexPatch(s32 restore);
+void ClearEFBRightStripToBlack_OCH(void);
+void RenderWaterHeightmapToTexture(void);
+void UpdateWaterTexGenMatrices(void);
+void DrawWaterReflectionToTexture(void);
+void SetupJetSkiShadowDraw(void);
+void WavePatch_ApplyFoamAndSprayColorsMaybe_80023734(WavePatch* patch);
 
 // Not decompiled yet: these signatures come from their callers.
 void InitWaterRendering(void);
-void RenderWaterHeightmapToTexture(void);
-void UpdateWaterTexGenMatrices(void);
 void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch);
 void WavePatch_ComputeWaterReflectionTexCoords(WavePatch* patch);
-void DrawWaterReflectionToTexture(void);
 
 #endif // WR_WAVEDRAW_H

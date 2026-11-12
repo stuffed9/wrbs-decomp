@@ -15,7 +15,7 @@ struct WavePatch {
     f32 projCenterZ; // 0xC
     s32 charaX_64; // 0x10: jet ski position X rounded to nearest 64
     s32 charaZ_64; // 0x14: jet ski position Z rounded to nearest 64
-    u32 gridDim; // 0x18: 48 for 1 or 2 players; 24 for 3 or 4 players
+    s32 gridDim; // 0x18: 48 for 1 or 2 players; 24 for 3 or 4 players
     u32 numVerts; // 0x1C
     s32 minX; // 0x20
     s32 maxX; // 0x24
@@ -37,5 +37,11 @@ struct WavePatch {
 
 // Fails to compile (negative array size) when the size is wrong
 typedef char WavePatchSizeCheck[sizeof(WavePatch) == 0x6C ? 1 : -1];
+
+// One row of the circular footprint of a wave patch: columns [start, start + width) are inside the disc
+typedef struct WavePatchRowSpan {
+    s32 start; // 0x0
+    s32 width; // 0x4
+} WavePatchRowSpan;
 
 #endif // WR_WAVEPATCH_H
