@@ -12,6 +12,7 @@
 #include <wr/timerecord.h>
 #include <wr/wrMain.h>
 #include <wr/wrMemCard.h>
+#include <wr/wrMusic.h>
 #include <wr/wrReplay.h>
 #include <wr/wrReset.h>
 #include <wr/wrSaveData.h>
@@ -68,6 +69,16 @@ extern s32 StuntModeTimeScorePlayer1[];
 extern s32 StuntModeStuntScorePlayer1[];
 extern s16 StuntModeNumStuntsPlayer[4];
 extern s16 PassedRingsPlayer1[4];
+extern s32 TutorialPhase;
+extern s16 TransitionStateMaybe;
+extern s32 lbl_80691284;
+extern u32 ScreenTransitionFlags;
+extern s32 lbl_80690FF0;
+extern s32 ScreenTransition;
+extern s32 GhostModeMaybe;
+extern s32 IsGhostDataLoadedMaybe;
+extern s32 ReplayTargetPlayer;
+extern PADStatus PadStatus[PAD_MAX_CONTROLLERS];
 
 // TODO: the .sbss of this unit, from 0x80691180; define them here once the unit's data is split.
 extern GXColor FadeOverlayColor;
@@ -75,10 +86,10 @@ extern char lbl_80691188;
 extern s16 NumReplayCameraShots;
 extern s8 IntroCameraActive;
 extern s8 lbl_8069118B;
-extern s32 lbl_8069118C;
+extern u32 lbl_8069118C;
 extern s16 lbl_806911A0[4];
 extern s16 lbl_806911A8[4];
-extern s32 lbl_80691190;
+extern u32 lbl_80691190;
 extern s8 lbl_806911B0;
 extern s32 ReplayEntriesPerPlayer;
 extern s16 NumReplayCamTriggers;
@@ -177,8 +188,8 @@ static Vec SmoothedSide[4]; // 0x41C14
 extern s16 CurrentShotIndex[];
 s16 CurrentShotIndex[4]; // 0x41C44
 CameraShot CurrentShots[4]; // 0x41C4C: the shot that each player's window is showing
-u8 lbl_803E01EC[0x34]; // 0x41F8C, TODO: layout
-ReplayCamFileSlot ReplayCamFileSlots[2]; // 0x41FC0: the course's replay cameras, then the course intro's
+PADStatus ReplayPrevPads[4]; // 0x41F8C: the pads of the previous frame of the replay, for presses
+ReplayCamFileSlot ReplayCamFileSlots[2] ATTRIBUTE_ALIGN(32); // 0x41FC0: the course's replay cameras, then the course intro's
 u8 lbl_803E6F60[0x120]; // 0x48D00, TODO: layout
 
 void SetEndOfRacePhase(s8 phase) {
@@ -401,6 +412,144 @@ void ApplyNewRecordsFromShadow(void) {
     }
 }
 
+// Records the players' pads in the race (phase 1, before the inputs are read), and plays them back in the replay
+// (phase 3, after the inputs are read), with the pad of player 1 choosing the camera.
+void RecordOrPlaybackReplayInput(s8 afterInput) {
+    int i;
+
+    if (GameKind_80690fe6 == 5 && TutorialPhase != 1) {
+        return;
+    }
+    if (EndOfRacePhase == 1 && afterInput == 1) {
+        if (TransitionStateMaybe == -1 && lbl_80691190 + 1 < ReplayEntriesPerPlayer) {
+            lbl_80691190++;
+            for (i = 0; i < NumHumanPlayers; i++) {
+                ReplayPlayerInputs[i][lbl_80691190 - 1] = PadStatus[i];
+                ReplayPlayerInputs[i][lbl_80691190 - 1].button &= ~PAD_BUTTON_START;
+            }
+        }
+    } else if (EndOfRacePhase == 3 && afterInput == 0) {
+        if (lbl_8069118C == 15 && lbl_80691284 >= 0 && (GameKind_80690fe6 == 0 || GameKind_80690fe6 == 1)) {
+            lbl_80691284 = -1;
+        }
+        if (((PadStatus[0].button & PAD_BUTTON_A) && ScreenTransitionFlags == 0) || lbl_8069118C + 1 >= lbl_80691190) {
+            if (NextGameState == 2) {
+                lbl_80691284 = -1;
+                FadeOutMusic(15);
+                TransitionStateMaybe = 12;
+                lbl_80690FF0 = 0;
+                ScreenTransitionFlags = 0x40000000;
+                return;
+            }
+            lbl_80691284 = -1;
+            FadeOutMusic(15);
+            RaceContexts[0].raceFinished = 1;
+            TransitionStateMaybe = 12;
+            lbl_80690FF0 = 6;
+            ScreenTransitionFlags = 0x40000000;
+            ScreenTransition = 4;
+            ApplyNewRecordsFromShadow();
+            for (i = 0; i < 8; i++) {
+                RankOrder[i] = SavedRankOrder[i];
+                RaceContexts[i].rankScoreMaybe = SavedRankScores[i];
+                ChampionshipScore[i] = SavedChampionshipScores[i];
+                RaceContexts[i].rank = SavedRanks[i];
+                RaceContexts[i].bestLapTimeMs = SavedBestLapTimes[i];
+                RaceContexts[i].curTotalTimeMs = SavedTotalTimes[i];
+                RaceContexts[i].raceNumFrames = SavedRaceFrames[i];
+                RaceContexts[i].retireStatus = SavedRetireStatus[i];
+                RaceContexts[i].raceFinished = SavedRaceFinished[i];
+            }
+            for (i = 0; i < 9; i++) {
+                RaceContexts[0].lapTimes[i] = SavedLapTimes[i];
+            }
+            for (i = 0; i < 4; i++) {
+                StuntModeScorePlayer1[i] = SavedStuntScores[i];
+                StuntModeRingScorePlayer1[i] = SavedStuntRingScores[i];
+                StuntModeStuntScorePlayer1[i] = SavedStuntStuntScores[i];
+                StuntModeTimeScorePlayer1[i] = SavedStuntTimeScores[i];
+                StuntModeNumStuntsPlayer[i] = lbl_806911A0[i];
+                PassedRingsPlayer1[i] = lbl_806911A8[i];
+            }
+            return;
+        }
+        if (++lbl_8069118C >= lbl_80691190) {
+            return;
+        }
+        if (NextGameState == 8 && !IntroCameraActive) {
+            if (NumHumanPlayers > 1) {
+                if ((PadStatus[0].button & PAD_BUTTON_UP) && !(ReplayPrevPads[0].button & PAD_BUTTON_UP)) {
+                    ReplayTargetMode--;
+                    if (ReplayTargetMode < 0) {
+                        ReplayTargetMode = NumHumanPlayers;
+                    }
+                } else if ((PadStatus[0].button & PAD_BUTTON_DOWN) && !(ReplayPrevPads[0].button & PAD_BUTTON_DOWN)) {
+                    ReplayTargetMode++;
+                    if (ReplayTargetMode > NumHumanPlayers) {
+                        ReplayTargetMode = 0;
+                    }
+                }
+            } else if (GhostModeMaybe == 2 && IsGhostDataLoadedMaybe) {
+                if (ReplayTargetMode == 7 && ReplayCameraSelection == 1) {
+                    CurrentShots[ReplayTargetPlayer].yaw +=
+                        0.1f * (-(180.0f * (PadStatus[0].stickX / 87.0f)) - CurrentShots[ReplayTargetPlayer].yaw);
+                }
+                if ((PadStatus[0].button & PAD_BUTTON_UP) && !(ReplayPrevPads[0].button & PAD_BUTTON_UP)) {
+                    ReplayTargetMode--;
+                    if (ReplayTargetMode < 6) {
+                        ReplayTargetMode = 7;
+                    }
+                } else if ((PadStatus[0].button & PAD_BUTTON_DOWN) && !(ReplayPrevPads[0].button & PAD_BUTTON_DOWN)) {
+                    ReplayTargetMode++;
+                    if (ReplayTargetMode >= 8) {
+                        ReplayTargetMode = 6;
+                    }
+                }
+            }
+            if (PadStatus[0].substickY > 40 && ReplayCameraSelection != -1) {
+                ReplayCameraSelection = -1;
+                for (i = 0; i < 4; i++) {
+                    if (PlayerCamOverrideMaybe[i] == -1) {
+                        CurrentShots[i] = ReplayCamShots[CurrentShotIndex[i]];
+                        CameraCutFlag[i] = 1;
+                    }
+                }
+            } else {
+                i = 0;
+                if (PadStatus[0].substickY < -40 && ReplayCameraSelection != 0) {
+                    ReplayCameraSelection = 0;
+                } else if (PadStatus[0].substickX < -40 && ReplayCameraSelection != 1) {
+                    ReplayCameraSelection = 1;
+                } else if (PadStatus[0].substickX > 40 && ReplayCameraSelection != 2) {
+                    ReplayCameraSelection = 2;
+                } else {
+                    i = 4;
+                }
+                for (; i < 4; i++) {
+                    if (PlayerCamOverrideMaybe[i] == -1) {
+                        CurrentShots[i] = lbl_80254870[ReplayCameraSelection];
+                        CurrentShots[i].nextShots[0] = ReplayCamShots[CurrentShotIndex[i]].nextShots[0];
+                        CurrentShots[i].nextShots[1] = ReplayCamShots[CurrentShotIndex[i]].nextShots[1];
+                        CurrentShots[i].nextShots[2] = ReplayCamShots[CurrentShotIndex[i]].nextShots[2];
+                        CurrentShots[i].nextShots[3] = ReplayCamShots[CurrentShotIndex[i]].nextShots[3];
+                        CurrentShots[i].gates[0] = ReplayCamShots[CurrentShotIndex[i]].gates[0];
+                        CurrentShots[i].gates[1] = ReplayCamShots[CurrentShotIndex[i]].gates[1];
+                        CurrentShots[i].gates[2] = ReplayCamShots[CurrentShotIndex[i]].gates[2];
+                        CurrentShots[i].gates[3] = ReplayCamShots[CurrentShotIndex[i]].gates[3];
+                        CameraCutFlag[i] = 1;
+                    }
+                }
+            }
+        }
+        for (i = 0; i < NumHumanPlayers; i++) {
+            ReplayPrevPads[i] = PadStatus[i];
+        }
+        for (i = 0; i < NumHumanPlayers; i++) {
+            PadStatus[i] = ReplayPlayerInputs[i][lbl_8069118C - 1];
+        }
+    }
+}
+
 // The replay camera files were written on a little-endian machine.
 #define SWAP16(x) ((((x) >> 8) & 0xFF) | (((x) & 0xFF) << 8))
 #define SWAP32(x) ((((x) & 0xFF) << 24) | (((x) & 0xFF00) << 8) | (((x) & 0xFF0000) >> 8) | (((x) & 0xFF000000) >> 24))
@@ -410,7 +559,7 @@ void ApplyNewRecordsFromShadow(void) {
 // Loads the replay camera shots and triggers for the course, and the course intro's into the second slot.
 // TODO: every SWAP32 compiles to stwbrx here, where the original builds it with rlwinm, two rlwimi, slwi and or
 // (the game never uses stwbrx), so the macro was spelled some other way. 4 bytes at the bottom of the frame are
-// unexplained, and ReplayCamFileSlots will move to 0x41FC0 once RecordOrPlaybackReplayInput uses lbl_803E01EC first.
+// unexplained.
 void LoadReplayCameraFiles(void) {
     char path[52];
     DVDFileInfo introFileInfo;
