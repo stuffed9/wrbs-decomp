@@ -753,7 +753,7 @@ void WavePatch_ApplyFoamAndSprayColorsMaybe_80023734(WavePatch* patch) {
             } else {
                 alpha = c + CurWeatherParams->waveColorLow.a;
             }
-            ((u32*)patch->colorsCur)[col + row * patch->gridDim] = (r << 24) + (g << 16) + (b << 8) + alpha;
+            patch->colorsCur[col + row * patch->gridDim] = (r << 24) + (g << 16) + (b << 8) + alpha;
         }
     }
 }

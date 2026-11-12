@@ -27,12 +27,9 @@ struct WavePatch {
     s32* tex1Cur; // 0x3C
     Vec* vertsBuf[2]; // 0x40
     Vec* nbtBuf[2]; // 0x48: array of normal, binormal, tangent
-    s32* tex0VertsCopy; // 0x50
-    s32* tex1VertsCopy; // 0x54
-    s32* field20_0x58; // 0x58
-    s32* field21_0x5c; // 0x5C
-    GXColor* colorsCur; // 0x60
-    GXColor* colorsBuf[2]; // 0x64
+    s32* texBuf[2][2]; // 0x50: [buffer][tex0, tex1]
+    u32* colorsCur; // 0x60: RGBA8
+    u32* colorsBuf[2]; // 0x64
 };
 
 // Fails to compile (negative array size) when the size is wrong

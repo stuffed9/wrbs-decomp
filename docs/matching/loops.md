@@ -10,6 +10,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: the outer loop's `li; mulli; ...; b cond` came from `for (i = active = 0; ...)`, while `i = 0, active = 0` and separate statements fold the guard.
   The cause is in `detect_counting_loop` (`LoopDetection.c`): the counter's definition is a copy, not a `li`, so it becomes an `isUnknownCountingLoop`.
   A second loop in the same function with a plain `j = 0` was unrolled as usual.
+  Seen here: a count loop after another loop, `pending = 0; for (i = 0; i < 8; i++)`, was unrolled 8 times, and `for (i = pending = 0; ...)` gave the original's `subfic; cmpwi; mtctr; bge` (PollAsyncTexPaletteLoadsMaybe_80011350, 77 wrong lines to 0).
+  The same in GetWakeHeightAt: `li r9, 0; mulli r5, r9, 0x34` is `for (i = height = 0, left = NumWakes; ...)`.
+  The kept loop also changed the pooling: the function addressed its `.bss` from the pool base only with the chained init.
 - **Loads through a pointer are never hoisted out of a loop.**
   `move_instructions_to_preheader` (`CodeMotion.c`) skips instructions with `fIsPtrOp`, so `lha rX, off(rP)` staying inside a loop that has no stores means `rP` is a real pointer.
   `Array[i].field` with an index is hoisted.

@@ -46,6 +46,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: wrJetSkiCpu addresses its `.rodata` tables from one base up to `base + 0x1274`, and wrReward's announcer table `lbl_8016E870` lies in the middle of that range, so it is defined in wrJetSkiCpu.c and wrReward.c has an `extern`.
   dtk had named the whole rest of the pool after it (size 0xAC8).
 - **Pooling counts references.**
+  The count is taken after the IR optimizer (`add_toc_reference` in `refs/mwcc` `TOC.c` pools an object on its third reference), so references that CSE or loop hoisting merged count once.
+  Seen here: DrawWavePatchGridStrips reads `WavePatchArray[index].gridDim` and `WavePatchRowSpans[r].start` and `.width`, and stayed unpooled with `if (row > half) r = row + 1; else r = row;`; with `r = row > half ? row + 1 : row;` it addressed both from the pool base like the original (29 wrong lines to 17).
+  Reading `gridDim` again inside the loop also pooled it, but the original loads it once.
   Seen here: a function that reads `Bounds[CourseId].minX`, `.maxX`, `.minZ`, `.maxZ` and `RotAdjusts[CourseId]` addressed both statics from one `.data` base.
   Through a local `bounds = &Bounds[CourseId]` it counted one reference and each static got its own `lis`/`addi` (DrawFreeRoamMapMaybe).
 - **GX vertex arrays in a pool are 32-byte aligned (`ATTRIBUTE_ALIGN(32)`), the other statics are not.**
@@ -57,6 +60,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   `Table[i * 3 + j]` is not strength-reduced into pointer steps, `Table[i][j]` is (a 650-line diff became 0 in ResetGameDataToDefaults).
   When the original steps several arrays by a constant per iteration, try 2D arrays first.
 - **Uninitialized `.bss` globals are laid out in order of first use in the code, not of declaration.**
+  Statics come first, in declaration order; globals that no function uses come last, in reverse declaration order.
+  Seen here: wave.c's pool is 5 statics and then 12 globals, which came out by first use; until all the functions that use them first are written, a placeholder function (`PoolOrderPlaceholder`) that touches them in the original's order keeps the offsets right.
   Seen here: swapping the declarations of `IsMeterTurboActive` and `lbl_80629018` changed nothing; `lbl_80629018` moved in front when `UpdateJetSkiAfterMove`, which uses it, was added before `InitJetSkis` (wrjetski).
   The first use in the source text counts, even in a `static` function that nothing calls.
   Seen here: wrRaceLogic's pool starts with `PendingTurboMeterGain` and then `RaceContexts`, but the first function uses `RaceContexts`; a `static` function that clears `PendingTurboMeterGain`, put before it, gave the original's order (UpdateRaceLogic 1413 wrong lines to 1339, InitRaceProgressAndScores 465 to 427).
@@ -84,6 +89,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A small array in `.data` too.**
   Seen here: tables of 8 bytes or less between big lists went to `.sdata` and moved everything after them by 0x1C.
   `extern T name[];` before a non-`static` definition keeps them in `.data`, in order, and in the pool; `static T name[];` is an error ("data type is incomplete") (wrSetCourse).
+- **A 4-byte object inside a `.bss` pool is a member of a bigger object.**
+  Objects of 8 bytes or less go to `.sbss`, so scalars at offsets like `0x80C0`, `0x80C4`, ... of wave.c's pool can't be separate variables; they are in a struct for now (`OceanRippleSim`), whose exact extent is a guess.
 - **A small array in `.bss` was declared without a size first.**
   Seen here: `s16 WaterLevelPerLap[3]` (6 bytes) is in the original's `.bss`, and only comes out there (and in the pool) with an `extern s16 WaterLevelPerLap[];` before the definition, probably from a header (wrWater).
 - **Initialized `.sdata` objects and string literals interleave in source order.**
