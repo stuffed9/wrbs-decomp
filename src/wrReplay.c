@@ -9,6 +9,7 @@
 #include <wr/jetski.h>
 #include <wr/mathUnk_80099F88.h>
 #include <wr/racecontext.h>
+#include <wr/replayghost.h>
 #include <wr/timerecord.h>
 #include <wr/wrMain.h>
 #include <wr/wrMemCard.h>
@@ -16,6 +17,8 @@
 #include <wr/wrReplay.h>
 #include <wr/wrReset.h>
 #include <wr/wrSaveData.h>
+#include <wr/wrSound.h>
+#include <wr/wrViewport.h>
 
 // The end of race sequence and the replays: recording and playing back the inputs, the scripted camera shots
 // (UpdateCameraMode0 to 17, picked by CameraShot.cameraType) that cut on trigger lines, and the demo data.
@@ -79,6 +82,11 @@ extern s32 GhostModeMaybe;
 extern s32 IsGhostDataLoadedMaybe;
 extern s32 ReplayTargetPlayer;
 extern PADStatus PadStatus[PAD_MAX_CONTROLLERS];
+extern ReplayGhostAnimal TimeAttackGhost;
+extern WindowViewport* CurWindowViewports;
+extern s16 RaceControlModeMaybe;
+extern u32 GameStateFrameCounter;
+extern BOOL IsRaceEndLeaderboardCameraActive;
 
 // TODO: the .sbss of this unit, from 0x80691180; define them here once the unit's data is split.
 extern GXColor FadeOverlayColor;
@@ -98,9 +106,12 @@ extern s32 lbl_8069119C;
 extern s8 ReplayCameraSelection;
 extern CameraTrigger* ReplayCamTriggers;
 extern CameraShot* ReplayCamShots;
+extern CameraShot* BuiltinCamShotsPtrMaybe;
 extern s32 ReplayTargetMode;
 
 void SaveRaceSnapshot(void);
+void LoadReplayCameraFiles(void);
+void UpdateCameraShotTriggers(void);
 void RestoreRaceSnapshotAndCommitRecords(void);
 void UpdateCameraMode0(void);
 void UpdateCameraMode1(void);
@@ -546,6 +557,306 @@ void RecordOrPlaybackReplayInput(s8 afterInput) {
         }
         for (i = 0; i < NumHumanPlayers; i++) {
             PadStatus[i] = ReplayPlayerInputs[i][lbl_8069118C - 1];
+        }
+    }
+}
+
+// Sets up the replay: splits the record buffer between the players, loads the camera files, and picks the first shots.
+// TODO: the slot block is scheduled differently, and from the second normalization of lbl_8025ACE8 on the original
+// keeps only the y and z addresses in registers where ours keeps x, y and z.
+void InitReplayCameraShotsMaybe_800253d4(void) {
+    s32 group[4];
+    ReplayCamFileSlot* slot;
+    f32 scale;
+    s16 i;
+
+    FadeOverlayColor.a = 0;
+    lbl_8069118B = 0;
+    ReplayCameraSelection = -1;
+    if (GhostModeMaybe == 2 && IsGhostDataLoadedMaybe) {
+        ReplayTargetMode = 6;
+    } else {
+        ReplayTargetMode = 0;
+    }
+    ReplayTargetPlayer = 0;
+    switch (NumHumanPlayers) {
+    case 1:
+        ReplayEntriesPerPlayer = 21600;
+        break;
+    case 2:
+        ReplayEntriesPerPlayer = 21600 / 2;
+        break;
+    case 3:
+        ReplayEntriesPerPlayer = 21600 / 3;
+        break;
+    case 4:
+        ReplayEntriesPerPlayer = 21600 / 4;
+        break;
+    }
+    for (i = 0; i < NumHumanPlayers; i++) {
+        ReplayPlayerInputs[i] = &ReplayRecordBuffer[i * ReplayEntriesPerPlayer];
+    }
+    PlayerCamOverrideMaybe[0] = -1;
+    PlayerCamOverrideMaybe[1] = -1;
+    PlayerCamOverrideMaybe[2] = -1;
+    PlayerCamOverrideMaybe[3] = -1;
+    LoadReplayCameraFiles();
+    i = NextGameState == 9 ? 1 : 0;
+    slot = &ReplayCamFileSlots[i];
+    NumReplayCameraShots = slot->numShots;
+    ReplayCamShots = (CameraShot*)slot->data;
+    NumReplayCamTriggers = slot->numTriggers;
+    ReplayCamTriggers = (CameraTrigger*)((u8*)ReplayCamShots + OSRoundUp32B(NumReplayCameraShots * sizeof(CameraShot)));
+    if (NextGameState == 9 || NextGameState == 10 || GameKind_80690fe6 == 5) {
+        for (i = 0; i < 4; i++) {
+            CurrentShotIndex[i] = 0;
+            CurrentShots[i] = ReplayCamShots[CurrentShotIndex[i]];
+            CameraCutFlag[i] = 1;
+        }
+    } else if (IntroCameraActive && EndOfRacePhase != 3) {
+        for (i = 0; i < 4; i++) {
+            CurrentShotIndex[i] = 0;
+            group[i] = (RaceContexts[i].rank >= 1) + (RaceContexts[i].rank >= 7);
+            if (CourseId == 1 && CourseDifficulty != 0) {
+                CurrentShots[i] = lbl_8025AC1C[9][group[i]][CurrentShotIndex[i]];
+            } else {
+                CurrentShots[i] = lbl_8025AC1C[CourseId][group[i]][CurrentShotIndex[i]];
+            }
+            CameraCutFlag[i] = 1;
+        }
+        if (CourseId == 1 && CourseDifficulty != 0) {
+            BuiltinCamShotsPtrMaybe = lbl_8025AC1C[9][group[0]];
+            NumReplayCameraShots = lbl_8025AB98[9][group[0]];
+        } else {
+            BuiltinCamShotsPtrMaybe = lbl_8025AC1C[CourseId][group[0]];
+            NumReplayCameraShots = lbl_8025AB98[CourseId][group[0]];
+        }
+    } else {
+        for (i = 0; i < 4; i++) {
+            CurrentShotIndex[i] = 1;
+            CurrentShots[i] = ReplayCamShots[CurrentShotIndex[i]];
+            CameraCutFlag[i] = 1;
+        }
+        if (GhostModeMaybe == 2 && IsGhostDataLoadedMaybe) {
+            CurrentShots[2] = lbl_80254870[1];
+        }
+    }
+    if (NextGameState == 9 || KeepCourseDataLoadedMaybe != 1) {
+        scale = 1.0f / sqrt(lbl_8025ACE8[0].x * lbl_8025ACE8[0].x + lbl_8025ACE8[0].y * lbl_8025ACE8[0].y +
+                             lbl_8025ACE8[0].z * lbl_8025ACE8[0].z);
+        lbl_8025ACE8[0].x *= scale;
+        lbl_8025ACE8[0].y *= scale;
+        lbl_8025ACE8[0].z *= scale;
+        scale = 1.0f / sqrt(lbl_8025ACE8[1].x * lbl_8025ACE8[1].x + lbl_8025ACE8[1].y * lbl_8025ACE8[1].y +
+                             lbl_8025ACE8[1].z * lbl_8025ACE8[1].z);
+        lbl_8025ACE8[1].x *= scale;
+        lbl_8025ACE8[1].y *= scale;
+        lbl_8025ACE8[1].z *= scale;
+        scale = 1.0f / sqrt(lbl_8025ACE8[2].x * lbl_8025ACE8[2].x + lbl_8025ACE8[2].y * lbl_8025ACE8[2].y +
+                             lbl_8025ACE8[2].z * lbl_8025ACE8[2].z);
+        lbl_8025ACE8[2].x *= scale;
+        lbl_8025ACE8[2].y *= scale;
+        lbl_8025ACE8[2].z *= scale;
+        scale = 1.0f / sqrt(lbl_8025ACE8[3].x * lbl_8025ACE8[3].x + lbl_8025ACE8[3].y * lbl_8025ACE8[3].y +
+                             lbl_8025ACE8[3].z * lbl_8025ACE8[3].z);
+        lbl_8025ACE8[3].x *= scale;
+        lbl_8025ACE8[3].y *= scale;
+        lbl_8025ACE8[3].z *= scale;
+        scale = 1.0f / sqrt(lbl_8025ACE8[4].x * lbl_8025ACE8[4].x + lbl_8025ACE8[4].y * lbl_8025ACE8[4].y +
+                             lbl_8025ACE8[4].z * lbl_8025ACE8[4].z);
+        lbl_8025ACE8[4].x *= scale;
+        lbl_8025ACE8[4].y *= scale;
+        lbl_8025ACE8[4].z *= scale;
+    }
+}
+
+// Picks the jetski that the replay follows, runs the camera shot of each window and sets up its view and
+// projection, then fades between the shots of the course intro and the ending.
+// TODO: r5 and r6 are swapped around the fov check (the jump table labels differ until the unit's .data is split).
+void UpdateCameraShotsAndProjection(void) {
+    f32 len;
+    f32 elapsed;
+    f32 shotFrames;
+    int numWindows;
+    int i;
+
+    FadeOverlayColor.a = 0;
+    lbl_8069118B = 0;
+    switch (ReplayTargetMode) {
+    case 0:
+        // Follow the leader, unless it's close to the jetski followed now
+        for (i = 0; i < NumHumanPlayers; i++) {
+            if (RaceContexts[i].rank == 0 && ReplayTargetPlayer != i) {
+                if ((JetSkis[ReplayTargetPlayer].position.x - JetSkis[i].position.x) * (JetSkis[ReplayTargetPlayer].position.x - JetSkis[i].position.x) +
+                        (JetSkis[ReplayTargetPlayer].position.z - JetSkis[i].position.z) * (JetSkis[ReplayTargetPlayer].position.z - JetSkis[i].position.z) >
+                    10000.0f) {
+                    ReplayTargetPlayer = i;
+                }
+            }
+        }
+        break;
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+        ReplayTargetPlayer = ReplayTargetMode - 1;
+        break;
+    case 6:
+        ReplayTargetPlayer = 0;
+        break;
+    case 7:
+        ReplayTargetPlayer = 1;
+        break;
+    case 9:
+        ReplayTargetPlayer = 2;
+        break;
+    }
+    if (GhostModeMaybe == 2 && IsGhostDataLoadedMaybe && NextGameState == 8) {
+        // The time attack ghost takes the place of jetskis 1 and 2
+        JetSkis[1].position.x = JetSkis[2].position.x = TimeAttackGhost.modelMtx[0][3];
+        JetSkis[1].position.y = JetSkis[2].position.y = TimeAttackGhost.modelMtx[1][3];
+        JetSkis[1].position.z = JetSkis[2].position.z = TimeAttackGhost.modelMtx[2][3];
+        JetSkis[1].leftDir.x = JetSkis[2].leftDir.x = TimeAttackGhost.modelMtx[0][0];
+        JetSkis[1].leftDir.y = JetSkis[2].leftDir.y = TimeAttackGhost.modelMtx[1][0];
+        JetSkis[1].leftDir.z = JetSkis[2].leftDir.z = TimeAttackGhost.modelMtx[2][0];
+        JetSkis[1].upDir.x = JetSkis[2].upDir.x = TimeAttackGhost.modelMtx[0][1];
+        JetSkis[1].upDir.y = JetSkis[2].upDir.y = TimeAttackGhost.modelMtx[1][1];
+        JetSkis[1].upDir.z = JetSkis[2].upDir.z = TimeAttackGhost.modelMtx[2][1];
+        JetSkis[1].forwardDir.x = JetSkis[2].forwardDir.x = TimeAttackGhost.modelMtx[0][2];
+        JetSkis[1].forwardDir.y = JetSkis[2].forwardDir.y = TimeAttackGhost.modelMtx[1][2];
+        JetSkis[1].forwardDir.z = JetSkis[2].forwardDir.z = TimeAttackGhost.modelMtx[2][2];
+        JetSkis[1].prevFramePosition.x = JetSkis[2].prevFramePosition.x = TimeAttackGhost.prevPos.x;
+        JetSkis[1].prevFramePosition.y = JetSkis[2].prevFramePosition.y = TimeAttackGhost.prevPos.y;
+        JetSkis[1].prevFramePosition.z = JetSkis[2].prevFramePosition.z = TimeAttackGhost.prevPos.z;
+        JetSkis[1].diveState = JetSkis[2].diveState = TimeAttackGhost.stuntState;
+        numWindows = 3;
+    } else {
+        numWindows = NumHumanPlayers;
+    }
+    for (PlayerWindowToRender = 0; PlayerWindowToRender < numWindows; PlayerWindowToRender++) {
+        if (IsRaceEndLeaderboardCameraActive && PlayerCamOverrideMaybe[PlayerWindowToRender] != 4) {
+            SetEndOfRaceCameraShot(4, PlayerWindowToRender);
+        }
+        if (EndOfRacePhase != 3 && EndOfRacePhase != 4 && !IntroCameraActive && NextGameState != 10 && NextGameState != 9 &&
+            PlayerCamOverrideMaybe[PlayerWindowToRender] == -1) {
+            continue;
+        }
+        {
+            if (CurrentShots[PlayerWindowToRender].segDurationSecs0 == 0.0f) {
+                CurrentShots[PlayerWindowToRender].segDurationSecs0 = 1.0f;
+            }
+            if (!IntroCameraActive && NextGameState != 10 && NextGameState != 9 && PlayerCamOverrideMaybe[PlayerWindowToRender] == -1) {
+                UpdateCameraShotTriggers();
+            }
+            UpdateReplayCameraFunctionArray[CurrentShots[PlayerWindowToRender].cameraType]();
+            if (!CurrentShots[PlayerWindowToRender].fov) {
+                CurrentShots[PlayerWindowToRender].fov = 30.0f;
+            }
+            if (IntroCameraActive && NextGameState == 5 && lbl_8069118B) {
+                Camera_MTXPerspectiveOffset(CurrentShots[PlayerWindowToRender].fov,
+                                            CurWindowViewports[PlayerWindowToRender].width / CurWindowViewports[PlayerWindowToRender].height,
+                                            10.0f, 16138.0f, ((f32*)CurrentShots[PlayerWindowToRender].nextShots)[0],
+                                            ((f32*)CurrentShots[PlayerWindowToRender].nextShots)[1], Cameras[PlayerWindowToRender].projMtx);
+            } else {
+                MTXPerspective(Cameras[PlayerWindowToRender].projMtx, CurrentShots[PlayerWindowToRender].fov,
+                               CurWindowViewports[PlayerWindowToRender].width / CurWindowViewports[PlayerWindowToRender].height, 10.0f, 16138.0f);
+            }
+            PSMTXCopy(CurViewMtx, Cameras[PlayerWindowToRender].viewMtxMaybe);
+            if (CameraCutFlag[PlayerWindowToRender]) {
+                Cameras[PlayerWindowToRender].camPosDelta.x = Cameras[PlayerWindowToRender].camPosDelta.y = Cameras[PlayerWindowToRender].camPosDelta.z = 0.0f;
+            } else {
+                Cameras[PlayerWindowToRender].camPosDelta.x = CurrentShots[PlayerWindowToRender].pos.x - Cameras[PlayerWindowToRender].camPos.x;
+                Cameras[PlayerWindowToRender].camPosDelta.y = CurrentShots[PlayerWindowToRender].pos.y - Cameras[PlayerWindowToRender].camPos.y;
+                Cameras[PlayerWindowToRender].camPosDelta.z = CurrentShots[PlayerWindowToRender].pos.z - Cameras[PlayerWindowToRender].camPos.z;
+            }
+            Cameras[PlayerWindowToRender].camPos.x = CurrentShots[PlayerWindowToRender].pos.x;
+            Cameras[PlayerWindowToRender].camPos.y = CurrentShots[PlayerWindowToRender].pos.y;
+            Cameras[PlayerWindowToRender].camPos.z = CurrentShots[PlayerWindowToRender].pos.z;
+            Cameras[PlayerWindowToRender].camForward.x = CurrentShots[PlayerWindowToRender].forward.x;
+            Cameras[PlayerWindowToRender].camForward.y = CurrentShots[PlayerWindowToRender].forward.y;
+            Cameras[PlayerWindowToRender].camForward.z = CurrentShots[PlayerWindowToRender].forward.z;
+            Cameras[PlayerWindowToRender].camUp.x = CurrentShots[PlayerWindowToRender].up.x;
+            Cameras[PlayerWindowToRender].camUp.y = CurrentShots[PlayerWindowToRender].up.y;
+            Cameras[PlayerWindowToRender].camUp.z = CurrentShots[PlayerWindowToRender].up.z;
+            Cameras[PlayerWindowToRender].camLookAt.x = CurrentShots[PlayerWindowToRender].lookAt.x;
+            Cameras[PlayerWindowToRender].camLookAt.y = CurrentShots[PlayerWindowToRender].lookAt.y;
+            Cameras[PlayerWindowToRender].camLookAt.z = CurrentShots[PlayerWindowToRender].lookAt.z;
+            len = sqrtf(Cameras[PlayerWindowToRender].camForward.x * Cameras[PlayerWindowToRender].camForward.x +
+                        Cameras[PlayerWindowToRender].camForward.z * Cameras[PlayerWindowToRender].camForward.z);
+            Cameras[PlayerWindowToRender].field13_0x70 = Cameras[PlayerWindowToRender].camForward.x / len;
+            Cameras[PlayerWindowToRender].field14_0x74 = Cameras[PlayerWindowToRender].camForward.z / len;
+            Cameras[PlayerWindowToRender].currentFov = CurrentShots[PlayerWindowToRender].fov;
+            Cameras[PlayerWindowToRender].field9_0x60 = Cameras[PlayerWindowToRender].tiltMaybe = 0.0f;
+            Cameras[PlayerWindowToRender].nearZ = 10.0f;
+            Cameras[PlayerWindowToRender].farZ = 16138.0f;
+            CameraCutFlag[PlayerWindowToRender] = 0;
+        }
+    }
+    PlayerWindowToRender = 0;
+    if (GhostModeMaybe == 2 && IsGhostDataLoadedMaybe && NextGameState == 8) {
+        Cameras[0] = Cameras[ReplayTargetPlayer];
+    }
+    if (IntroCameraActive) {
+        shotFrames = 30.0f * (CurrentShots[0].segDurationSecs0 + CurrentShots[0].segDurationSecs1 + CurrentShots[0].segDurationSecs2);
+        for (PlayerWindowToRender = 0; PlayerWindowToRender < NumHumanPlayers; PlayerWindowToRender++) {
+            FadeOverlayColor.r = FadeOverlayColor.g = FadeOverlayColor.b = 255;
+            elapsed = CurrentShots[PlayerWindowToRender].elapsedTimeFrames;
+            if (elapsed < 8.0f && CurrentShotIndex[PlayerWindowToRender] > 0) {
+                FadeOverlayColor.a = 255.0f - 255.0f * (elapsed / 8.0f);
+            } else if (elapsed > shotFrames - 4.0f && CurrentShotIndex[PlayerWindowToRender] < NumReplayCameraShots - 1) {
+                FadeOverlayColor.a = 255.0f - 255.0f * ((shotFrames - elapsed) / 4.0f);
+            } else {
+                FadeOverlayColor.a = 0;
+            }
+            if (RaceControlModeMaybe == 0 && GameStateFrameCounter >= 135) {
+                RaceControlModeMaybe = 1;
+                if (NextGameState != 5) {
+                    IntroCameraActive = 0;
+                }
+            }
+            if (NextGameState == 5 &&
+                elapsed >= 30.0f * (CurrentShots[PlayerWindowToRender].segDurationSecs0 + CurrentShots[PlayerWindowToRender].segDurationSecs2 +
+                                    CurrentShots[PlayerWindowToRender].segDurationSecs1)) {
+                if (NumReplayCameraShots - 1 == CurrentShotIndex[PlayerWindowToRender]) {
+                    IntroCameraActive = 0;
+                } else {
+                    CurrentShotIndex[PlayerWindowToRender]++;
+                    CurrentShots[PlayerWindowToRender] = BuiltinCamShotsPtrMaybe[CurrentShotIndex[PlayerWindowToRender]];
+                    CameraCutFlag[PlayerWindowToRender] = 1;
+                    PlaySfx(0xBD, 0x7F, 0x40);
+                    UpdateReplayCameraFunctionArray[CurrentShots[PlayerWindowToRender].cameraType]();
+                }
+            }
+        }
+    }
+    if (NextGameState == 10) {
+        shotFrames = 30.0f * (CurrentShots[0].segDurationSecs0 + CurrentShots[0].segDurationSecs1 + CurrentShots[0].segDurationSecs2);
+        if (RaceControlModeMaybe == 0 &&
+            CurrentShots[PlayerWindowToRender].elapsedTimeFrames >=
+                30.0f * (CurrentShots[PlayerWindowToRender].segDurationSecs0 + CurrentShots[PlayerWindowToRender].segDurationSecs2 +
+                         CurrentShots[PlayerWindowToRender].segDurationSecs1)) {
+            RaceControlModeMaybe = 1;
+            IntroCameraActive = 0;
+        }
+        FadeOverlayColor.r = FadeOverlayColor.g = FadeOverlayColor.b = 255;
+        elapsed = CurrentShots[0].elapsedTimeFrames;
+        if (elapsed < 8.0f && CurrentShotIndex[0] > 0 && CurrentShotIndex[0] == 1) {
+            FadeOverlayColor.a = 255.0f - 255.0f * (elapsed / 8.0f);
+        } else if (elapsed > shotFrames - 4.0f && CurrentShotIndex[0] < NumReplayCameraShots - 1 && CurrentShotIndex[0] == 0) {
+            FadeOverlayColor.a = 255.0f - 255.0f * ((shotFrames - elapsed) / 4.0f);
+        } else {
+            FadeOverlayColor.a = 0;
+        }
+    }
+    if (NextGameState == 9 || NextGameState == 10 || lbl_80691188 == 1) {
+        if (CurrentShotIndex[PlayerWindowToRender] < NumReplayCameraShots - 1 &&
+            CurrentShots[PlayerWindowToRender].elapsedTimeFrames >=
+                30.0f * (CurrentShots[PlayerWindowToRender].segDurationSecs0 + CurrentShots[PlayerWindowToRender].segDurationSecs2 +
+                         CurrentShots[PlayerWindowToRender].segDurationSecs1)) {
+            CurrentShotIndex[PlayerWindowToRender]++;
+            CurrentShots[PlayerWindowToRender] = ReplayCamShots[CurrentShotIndex[PlayerWindowToRender]];
+            CameraCutFlag[PlayerWindowToRender] = 1;
+            UpdateReplayCameraFunctionArray[CurrentShots[PlayerWindowToRender].cameraType]();
         }
     }
 }
