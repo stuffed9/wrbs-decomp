@@ -35,6 +35,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   A `volatile` loop counter reloads the same way, with the loop still unrolled: `lwz r0, 0x18(r1)` before each use, and `str[i] = str[i] + 0x32` reloads where `str[i] += 0x32` doesn't.
   Seen here: dataToStr went from 509 wrong lines to 15 and strToData from 545 to 12 (also encryptData and DecryptData).
   A busy-wait `while (s->flags & X) {}` also reloads inside the loop.
+  A `volatile` pointer parameter does it too: `lbz r5, 0(r3)` again before the stored value, where the compare chain uses the `c` of `while ((c = *str) != 0)`, came from `volatile char* str`.
+  Seen here: the seven StringToGlyphs_Enc functions, 1 to 3 wrong lines each to 0; `s8*` and `u8*` parameters keep the CSE, and a `*(s8*)str` cast on either load breaks it too, since MWCC doesn't merge loads of `char` and `signed char`.
   Not always: `lhau r0, 0xa(r4)` then `lha r0, 0(r4)` came from reading `RaceContexts[racer].cpuLaneNodeIdx` twice with plain indexing; a `RaceContext* context` local gave two `lha 0xa(r4)` (CpuUpdateRacer).
 - **A dead volatile load** comes from a bare `Music.state;`; a named local gets a slot and other registers (FadeOutMusic).
 

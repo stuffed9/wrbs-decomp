@@ -195,9 +195,9 @@ u16 GetGlyphStringWidth(s8* glyphs) {
 }
 
 // Digits and punctuation; letters are skipped
-// TODO: all the StringToGlyphs_Enc functions load *str again for the value they store (`lbz` before
-// `subi`), and n++ comes before it; ours reuses c. The permuter only matched with a second pointer to *str.
-void StringToGlyphs_Enc0(char* str, s8* glyphs) {
+// TODO: `volatile` on str is a guess: the StringToGlyphs_Enc functions load *str again for the value
+// they store, which volatile gives (a `*(s8*)str` cast does too).
+void StringToGlyphs_Enc0(volatile char* str, s8* glyphs) {
     u16 n = 0;
     s8 c;
     int i;
@@ -224,7 +224,7 @@ void StringToGlyphs_Enc0(char* str, s8* glyphs) {
 }
 
 // Digits and punctuation; letters are skipped
-void StringToGlyphs_Enc1(char* str, s8* glyphs) {
+void StringToGlyphs_Enc1(volatile char* str, s8* glyphs) {
     u16 n = 0;
     s8 c;
     int i;
@@ -251,7 +251,7 @@ void StringToGlyphs_Enc1(char* str, s8* glyphs) {
 }
 
 // Digits and punctuation; letters are skipped
-void StringToGlyphs_Enc7(char* str, s8* glyphs) {
+void StringToGlyphs_Enc7(volatile char* str, s8* glyphs) {
     u16 n = 0;
     s8 c;
     int i;
@@ -278,7 +278,7 @@ void StringToGlyphs_Enc7(char* str, s8* glyphs) {
 }
 
 // Letters only, upper and lower case alike
-void StringToGlyphs_Enc2(char* str, s8* glyphs) {
+void StringToGlyphs_Enc2(volatile char* str, s8* glyphs) {
     u16 n = 0;
     s8 c;
 
@@ -297,7 +297,7 @@ void StringToGlyphs_Enc2(char* str, s8* glyphs) {
 }
 
 // Letters (upper and lower case alike), digits and punctuation
-void StringToGlyphs_Enc8(char* str, s8* glyphs) {
+void StringToGlyphs_Enc8(volatile char* str, s8* glyphs) {
     u16 n = 0;
     s8 c;
     int i;
@@ -326,7 +326,7 @@ void StringToGlyphs_Enc8(char* str, s8* glyphs) {
 }
 
 // Letters (upper and lower case alike), digits and punctuation
-void StringToGlyphs_Enc5(char* str, s8* glyphs) {
+void StringToGlyphs_Enc5(volatile char* str, s8* glyphs) {
     u16 n = 0;
     s8 c;
     int i;
@@ -355,7 +355,7 @@ void StringToGlyphs_Enc5(char* str, s8* glyphs) {
 }
 
 // Same as encoding 8
-void StringToGlyphs_Enc9(char* str, s8* glyphs) {
+void StringToGlyphs_Enc9(volatile char* str, s8* glyphs) {
     u16 n = 0;
     s8 c;
     int i;
