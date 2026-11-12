@@ -9,7 +9,7 @@
 // The signatures of the functions not decompiled yet come from their callers.
 void InitOceanWaves(void);
 void UpdateOceanRippleSim(void);
-void WaveGenInit(s16 course, s16 weather);
+void WaveGenInit(s32 course, s32 weather);
 void UpdateWaveZones(void);
 void WavePatchInit(s32 player, s32 numPatches);
 void WaveFreeBuffers(void);

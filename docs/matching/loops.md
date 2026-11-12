@@ -27,6 +27,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `UpdateAudio`.
 - **The index type changes strength reduction** (SMS): `array[i]` in a loop normally becomes a pointer that advances by `sizeof` (`addi`), even with `-opt nostrength`.
   A `u16` index adds a `clrlwi` that breaks it, and the `mulli` stays in the loop.
+  Seen here: `prev = &grid[z * 64]` at the top of an outer loop became a pointer that advances by 0x100, while `&grid[z << 6]` kept the original's byte-offset counter and `add rP, rBase, rOff; addi rP, rP, 0xc0` (UpdateOceanRippleSim, about 75 wrong lines).
 - **Constant hoisting** (SMS): MWCC hoists float constant loads out of loops.
   If the target hoists one and we don't, the loop body or an inline in it is different; don't try to move the load.
 - **Loop-invariant bounds computed once per outer iteration, as `x + w` first and then `x - r` and `(x + w) + r`, are locals widened in place.**
@@ -45,6 +46,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **Two unrolled shapes tell you which pass unrolled.**
   Seen here: `cmpwi rN, 8; ble; ...; srwi r0, rC, 3` is the front-end unroller (`IRO_LoopUnroller`), which gives a factor of 8 and a guard, while `srwi. r0, rN, 2; mtctr; beq` is the back-end `unroll_ctr_loop`.
   The front-end refuses loops of more than 100 IR nodes (`is_loop_unrollable`), so the back-end shape can mean a bigger source body, like an inline with locals, or a macro with more operators: writing `RGB565` with masks before the shifts changed the factor of a fill loop from 8 to 4 (wrAudioVisualizer).
+  Seen here: a 129-iteration coupling loop whose body called an `inline` with two shift parameters came out of the back end unrolled by 3 (129 = 3 * 43, no guard), where the original has the front-end factor 8 with its guard; the same body as a macro with block-scoped temps gave the front-end shape (UpdateJetSkiWake: 928 instructions to the original's 1221).
+  The parameter copies of the inline are enough to pass the node limit: with constant shifts the same inline was unrolled by the front end (UpdateOceanRippleSim).
   Seen here too: a copy loop indexed as `orig[j].x = src[j].x; ... sumX += src[j].x;` came out with the back-end factor 4 like the original, where the same body with pointer locals (`o->x = src->x; ... o++;`) was unrolled by 8 (InitDeformableObjects, 292 wrong lines to 68).
 - **The back-end shape with `addic. rN, rK, n; ...; srwi. r0, rN, 2; mtctr` and a remainder loop after `andi. rN, rN, 3` is a down-counting `while (n--)`.**
   Seen here: `u32 n = 128 * 128 * 2; while (n--) { *pd++ = ...; }` took BlendTexObjData from 113 wrong lines to a register rotation, which the declaration order then fixed (0); `for (i = 0; i < 0x8000; i++)` was unrolled by 8 by the front end, with an `s32`, `int` or `u32` counter.

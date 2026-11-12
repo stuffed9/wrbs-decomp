@@ -45,7 +45,7 @@ typedef struct WaveZone {
     void* cells; // 0x78
     s32 overlapCount; // 0x7C
     s32 gridPadding; // 0x80
-    u32 flags; // 0x84
+    s32 flags; // 0x84
     s32 triggerPlayerIndex; // 0x88
 } WaveZone;
 
