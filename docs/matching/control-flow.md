@@ -117,3 +117,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **Identical bodies after compares with different constants are separate `else if` branches.**
   Seen here: `else if (anim == ANIM_HEEL_CLICKER && frame == last) {...} else if (anim == ANIM_SUPERMAN && ...)` with the same body; one `if (a == X || a == Y || ...)` merged them (AwardStuntTurboMaybe, 145 wrong lines to 15).
   A compare that fails jumps to the next value's test, so the frame check is in the `else if` condition, not inside the branch.
+- **A store after a conditional `ori`, reached from both paths (`andi.; beq L; ori rX; L: sth rX`), is a ternary that assigns a value to itself.**
+  Seen here: `p->button = (p->button & m) ? p->button | m : p->button;` where `if (p->button & m) p->button |= m;` put the `sth` inside the branch (RunGameState, 46 wrong lines to 7).
+  The same shape on a global: `ResetComboStartRetrace = ResetComboStartRetrace == 0 ? VIGetRetraceCount() : ResetComboStartRetrace;` (HandleDiscError).
+- **Exit code in the middle of a loop, ending with `b <epilogue>`, is a `return` inside the loop, not a `break`.**
+  Seen here: the cleanup after the disc error loop sits where `DVDCheckDisk() == TRUE` is tested, as the `else` of `if (DVDCheckDisk() != TRUE) {...}`; with `break` and the cleanup after the loop, MWCC put it at the end (HandleDiscError, 82 wrong lines to 7).
+- **`mr. rF, r0` after a flag assigned from a condition is `flag == FALSE` in the next test; `!flag` gives `cmpwi r0, 0; mr rF, r0`.**
+  Seen here: `error = status == ... || ...; if (error == FALSE && fade == 0)` (HandleDiscError, 7 wrong lines to 0, jump-table labels aside); `if (!(error = ...) && fade == 0)` also matched.

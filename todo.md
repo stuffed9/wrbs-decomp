@@ -26,6 +26,12 @@
 - **Data splits.** Every library TU has its data ranges in `splits.txt` (proposed by `tools/propose_sdk_data_splits.py`, see docs/matching/tools.md), except `dolphin/base/PPCArch.c`, `dolphin/os/OSLink.c` and `dolphin/os/OSMutex.c`, which have none.
   These game TUs have no data ranges yet, which a TU needs before it can be linked: wrMain.c, wrAnimal.c, mathUnk_80099F88.c, mathUnk_8009AA40.c, wrStream.c, wave.c, waveDraw.c, wrReplay.c, wrRainDroplets.c, wrEffects.c, wrAnimData.c, wrjetski.c, wrMainMenu.c, wrStatus.c, wrNameEntry.c and wrjetskidraw.c.
   Some TUs have only part of their data (wrMusic.c, wrBuoy.c without `.bss` and `.sbss`): see their entries below.
+- **wrMain.c data.** All 23 functions are written; the rest of its diff is mostly data.
+  Its `.data` pool starts at `CourseCharaVideoMaskTexPalette` (0x80173DA0): about 0xDC260 bytes of embedded TPLs (more at 0x80181440, 0x801C2280, 0x802009C0), then from 0x80250000 the file name strings, `MiscFileNames`, `IdentityMtx`, the state names and the other strings, up to about 0x80250460.
+  The TPLs could go through `extract` in `config.yml` like `EmbeddedParticleTexPalette`.
+  As a test, a 0xDC260-byte placeholder array defined before `MiscFileNames` made all 8 loader functions match (LoadFileAsync to CopyARAMToSRAM, SystemAndGraphicsInit); `main`, `HandleDiscError` and `InitDiscErrorMsgTextures` then differ only by relocations, jump-table labels and the TPL symbol.
+  Its `.bss` pool is 0x80345DE0 to 0x803463C8 and is already defined in `src/wrMain.c` in the original's order; its first 0x38 bytes (`lbl_80345DE0`) are used by no code in the TU.
+  Its `.sbss`/`.sdata` globals (`GameStateInitFunc`, `XfbA`, `pRenderMode`, `lbl_8069065C`...) are still `extern`.
 - **wrEffects.c** (jetski water effects, retire splash, fireworks): `UpdateJetSkiSprayParticles` is not written yet.
   `UpdateJetSkiWakes` waits for the `.rodata` pool: it reads `lbl_8016D698` as `lbl_8016D678 + 0x28`, so the pool's objects have to be `static` in the TU, and their extent (up to at least `0x8016D898`) comes from `UpdateJetSkiSprayParticles`.
   Its `.rodata` (from `0x8016D678`, pooled) is still `extern`: `UpdateJetSkiSprayParticles` reads more objects in it, and two `Vec[4][4]` local initializers sit at `0x8016D8A0` and `0x8016D960`.
@@ -40,9 +46,14 @@
   the `@l` half after reloading them (`lwz r4, 0x104(r1)` / `subi r29, r4, 0x4224`). dtk can't follow
   values through the stack, so those state functions (intro movie, opening, menus...) get no relocation.
   For now `config.yml` lists every function `main` reaches this way in `force_active` (found by
-  following the stack spills by hand), so the linker doesn't strip them. `main` also reaches some
-  `.data` near 0x80250100 this way (base `CourseCharaVideoMaskTexPalette + 0xE0000`), which will need
-  the same once that data is split. Proper fix: `add_relocations` in `config.yml` for each pair, or decompile `main`.
+  following the stack spills by hand), so the linker doesn't strip them. `main` is now written: it is a
+  plain `switch (NextGameState)` in an endless loop, and MWCC hoists every state function and string
+  address out of the loop and runs out of registers, hence the spills. Each spilled pair is one of the
+  `force_active` functions (the list is complete), or `GameKind` (0x802DFD58), or the `.data` near
+  0x80250100 (state name strings and the jump table at 0x802501C8, base
+  `CourseCharaVideoMaskTexPalette + 0xE0000`), which needs the same once that data is split.
+  Once wrMain.c is linked, its own `.o` carries these relocations and the `force_active` entries can go.
+  Until then, `main`'s diff shows `lis r0, 0x800c` against our `X@ha` for each of them, which is expected.
 
 ## Compiler
 

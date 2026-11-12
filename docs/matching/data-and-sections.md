@@ -129,3 +129,6 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Give the gap a symbol in symbols.txt and add it to `force_active` in config.yml.
 - **A loop over two ranges of one array, unrolled by 8 with two pointers, is two arrays.**
   Seen here: `StartingGrid[8 + i] = 0; StartingGrid[18 + i] = 0;` for 10 iterations was unrolled completely, and two arrays of 10 after an 8-entry `StartingGrid` gave the original's `addi r6, rB, 0x1e30; addi r7, rB, 0x1e58` and the factor of 8 (InitRaceProgressAndScores, 505 wrong lines to 465).
+- **To check that a function's remaining diff is only the `.data` pool base, define a placeholder array of the right size at the start of the TU's `.data` for one build.**
+  Seen here: wrMain's pool starts at `CourseCharaVideoMaskTexPalette`, 0xDC260 bytes of embedded TPLs before its strings, so the original builds string addresses as `addis base, 0xe; subi -0x3b68`.
+  A temporary `u8 CourseCharaVideoMaskTexPalette[0xDC260] = { 1 };` made 8 loader functions match (LoadFileAsync and its siblings, SystemAndGraphicsInit) with no other change; remove it afterwards, it is not source.
