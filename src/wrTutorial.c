@@ -15,6 +15,7 @@
 #include <wr/wrMain.h>
 #include <wr/wrMemCard.h>
 #include <wr/wrMusic.h>
+#include <wr/wrRaceLogic.h>
 #include <wr/wrSound.h>
 #include <wr/wrSoundQueue.h>
 #include <wr/wrTransition.h>
@@ -38,7 +39,6 @@ typedef struct TutorialControlHint {
 // Not decompiled yet
 void ClearRainDroplets(void);
 void InitRaceTutorialHudState(void);
-void SetTurboMeter(s32 player, s32 value);
 
 extern s32 MovieFinished;
 extern s16 MemCardScreenActive;

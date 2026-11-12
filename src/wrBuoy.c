@@ -25,6 +25,7 @@
 #include <wr/wrSetCourse.h>
 #include <wr/wrSound.h>
 #include <wr/wrSoundQueue.h>
+#include <wr/wrStatus.h>
 
 // The objects of a course: buoys, breakables (jumps, rings, floating objects), the buoys that delimit
 // the course, deformable objects that follow the waves, and the arrows and rank indicators drawn over
@@ -65,9 +66,6 @@ typedef struct BuiltinRaceBuoy {
     f32 angle;
     s16 subtype; // < 0 ends the list
 } BuiltinRaceBuoy;
-
-// Not decompiled yet
-void AddStuntScoreNotification(s16 player, s32 kind, s32 points, s32 unk);
 
 extern s16 CourseId;
 extern s16 WeatherIndex;

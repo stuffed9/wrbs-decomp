@@ -60,6 +60,11 @@ What reserves a slot:
   `ATTRIBUTE_ALIGN(32)` on a local is ignored and `__declspec(align)` is rejected (OnTHPMovieHeaderLoaded).
 - **A named result of an inlined call explains 8 bytes of frame**: `int idx = AddMusicTrack(path); return idx;` matches with no padding, where `return AddMusicTrack(path);` is 8 bytes short (RegisterMusicTrack).
   This is the "call result that should have a name" case above.
+- **Two float-to-int conversions computed before an `if`, as statements, made the frame 0x10 bigger** than the same conversions inside the condition.
+  Seen here: `oldBars = before / 15.0f; bars = after / 15.0f; if (amount > 0 && oldBars != bars && ...)` matched the frame (0x30 to the original's 0x40) and the order of the `fctiwz`s, 64 wrong lines to 14, where `bars = after / 15.0f; if (amount > 0 && (s32)(before / 15.0f) != bars && ...)` converted `before` after the test (AddTurboMeter).
+  Computing `bars` first, then `oldBars`, got 20.
+- **Not solved: float-to-int slots 0x10 higher than ours, with every instruction and register matching** (FindRacingLineBuoyIndexAheadOfPlayer, an inlined 4-step `sqrt` and two `(s16)` conversions of the jet ski position).
+  UpdatePassiveTurboRecharge, in the same file, has its one conversion slot 8 bytes higher than ours.
 
 Where locals go:
 

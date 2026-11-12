@@ -47,7 +47,7 @@ extern inline float sqrtf(float x)
     return x;
 }
 
-// TODO: this isn't correct! It's just to generate sdata2 in GXDraw.o
+// Four steps: FindRacingLineBuoyIndexAheadOfPlayer (wrRaceLogic) calls it on a float
 extern inline float sqrt(float x)
 {
     volatile float y;
@@ -61,6 +61,7 @@ extern inline float sqrt(float x)
 #endif
         guess = .5*guess*(3.0 - guess*guess*x);  // now have 12 sig bits
         guess = .5*guess*(3.0 - guess*guess*x);  // now have 24 sig bits
+        guess = .5*guess*(3.0 - guess*guess*x);  // now have 32 sig bits
         guess = .5*guess*(3.0 - guess*guess*x);  // now have 32 sig bits
         y = (float)(x*guess);
         return y ;

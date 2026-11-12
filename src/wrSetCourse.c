@@ -1530,7 +1530,7 @@ s32 SmthAABBCheck_800c232c(f32 x, f32 z) {
     return 0;
 }
 
-s32 CheckPosIsInsideSlowdownDeformableObject(f32 x, f32 z) {
+s16 CheckPosIsInsideSlowdownDeformableObject(f32 x, f32 z) {
     AABB2* aabb;
 
     for (aabb = SlowdownDeformableObjectAABBListPtr; aabb->minX != aabb->maxX; aabb++) {

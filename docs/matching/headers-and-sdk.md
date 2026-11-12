@@ -28,6 +28,8 @@ To check a header change, rebuild the TUs that include it and compare the `.o` f
 - **`sqrtf` and `sqrt` use literals, not `static const double`s.**
   The SDK header's `_half` and `_three` were emitted at the start of `.sdata2`, where the original has `.5` and `3.0` in first-use order, in the middle of the section.
   With literals in `include/libc/math.h`, wrSetCourse's `.sdata2` matches byte for byte, and the 8 other TUs that include it keep their `.text` and lose exactly those 0x20 bytes.
+- **A 4-step `frsqrte` with a `volatile float` result is the float `sqrt`** of `include/libc/math.h`, where `sqrtf` has 3 steps.
+  Seen here: FindRacingLineBuoyIndexAheadOfPlayer (wrRaceLogic) has 4 Newton steps and `stfs`/`lfs` of the result; no other TU called `sqrt`, so giving it the 4th step changed no other `.o`.
 
 Each TU's external functions are declared in `include/wr/<TU>.h`, and the `.c` file includes its own header, so the compiler rejects a definition that disagrees with it.
 `quickView.c` uses the existing `wr/quickview.h`, and `wrParticle.c` uses `wr/particle.h`.

@@ -42,7 +42,7 @@ s32 GetCourseOutBuoyGridCell(u8** indices, f32 x, f32 z);
 s32 CheckPosIsOutOfCourse(f32 x, f32 z);
 void FindAABBsContainingXZ(s16* first, s16* second, f32 x, f32 z);
 s32 SmthAABBCheck_800c232c(f32 x, f32 z);
-s32 CheckPosIsInsideSlowdownDeformableObject(f32 x, f32 z);
+s16 CheckPosIsInsideSlowdownDeformableObject(f32 x, f32 z);
 void FreeJumps(void);
 
 #endif // WR_WRSETCOURSE_H

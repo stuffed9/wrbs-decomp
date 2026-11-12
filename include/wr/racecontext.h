@@ -53,7 +53,7 @@ typedef struct RaceContext {
     u8 arrowColorB; // 0x2F6
     u8 unk2F7; // 0x2F7
     s32 courseOutCountdownFrames; // 0x2F8
-    u8 isOutOfCourse; // 0x2FC
+    char isOutOfCourse; // 0x2FC
     s8 retireStatus; // 0x2FD
     u8 unk2FE; // 0x2FE
     s8 raceFinished; // 0x2FF

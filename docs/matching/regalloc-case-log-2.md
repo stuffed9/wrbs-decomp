@@ -13,6 +13,8 @@ When a `clrlwi`/`extsh`/`addc` appears or vanishes, or registers move with no ot
 - **A 64-bit expression added to a `u32` field** gives `addc`; store it in an `s32` local first to get a plain `add` (MTHPAdvanceFrameAndDecode).
 - **A wrong field width can hide**: `stb` vs `stw` counts as one line and the score stays near 100%; `PSParticle.unk1C` is one byte, not an `s32` (RespawnTumblingParticles).
   `tools/func_shape.py` lists these on their own.
+- **Not solved: an `s16` loop counter passed to an `s32` parameter with no `extsh`**, while the loop compare does `extsh` it (UpdatePassiveTurboRecharge's call to `AddTurboMeter(i, 15)`).
+  An `s16` parameter on AddTurboMeter removes the `extsh` but breaks AddTurboMeter itself and wrjetski, and an `s32` counter scored worse; another caller in the same file (UpdatePlayerRaceProgress) passes its `s16` parameter with an `extsh`.
 - **`int` vs `s32` locals colour differently.** `s32` is `long`, so an `int` local is another type to MWCC, even where the code is the same.
   Seen here: `int kind = CpuRaceStruct->targetNodeKind;` (an `s32` field) swapped `kind` and the struct pointer into the original's registers, where `s32 kind` did not (CpuRefreshTargetNodeInfo).
   `int` counters kept `li r5, 0; cmpw r5, r4` as the guard of the first loop, where `s32` folded it to `cmpwi r4, 0` (AssignRandomCpuProfiles).
@@ -33,6 +35,7 @@ When the same operation comes out with other steps or another operand order.
 - **`x & ~(x >> 31)`** (`srawi rT, rX, 31; andc rD, rX, rT`) is in the source.
   Seen here: a clamp to 0..31 written as `x = 31 - x; x &= ~(x >> 31); x = 31 - x; x &= ~(x >> 31);` matches the instructions (`DrawCourseGeometry`).
   A ternary wasn't tried here, so this doesn't rule one out.
+- **`old = x; x += n; new = x;` vs `old = x; x = old + n; new = x;`**: the second copies `old` into another register (`mr r7, r3`) after the add, the first keeps the loaded value where it is (AddTurboMeter, 78 to 64 in `try_variants.py`).
 - **A value that is computed in place**: `add r0, r0, r3` after a ternary, with the first operand computed before the branch, is `plate = (flags >> 4) & 3; plate += c ? 5 : 1;` (CreditsStateDraw).
 
 ## Clamps and ternaries

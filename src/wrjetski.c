@@ -13,6 +13,7 @@
 #include <wr/wrAnimal.h>
 #include <wr/wrCollision.h>
 #include <wr/wrJetSkiCpu.h>
+#include <wr/wrRaceLogic.h>
 #include <wr/wrRaceSfx.h>
 #include <wr/wrRumble.h>
 #include <wr/wrSoundQueue.h>
@@ -82,8 +83,6 @@ void BuildHullPairConstraints(JetSki* jetSki, s32 first, s32 last);
 void InitHullConstraintRestLengths(JetSki* jetSki);
 void ResetRiderPoseStateMaybe(s32 racer);
 void UpdateRiderPoseAndJoints(s32 racer);
-void AddTurboMeter(s32 racer, s32 amount);
-void FlushPendingTurboMeterGain(s32 racer);
 
 #include "wrjetskiData.h"
 
