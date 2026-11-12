@@ -65,3 +65,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `def = &BreakableDefinitions[b->type]; b->sphereRadius = def->unk0; ...` where `BreakableDefinitions[b->type].unk0` reloaded `b->type` after each store to `b` (InitBreakables, 32 wrong lines to 3); in the same function the jump table `lbl_8033C1CC[b->type]` is reloaded each time in the original too.
 - **An `sda21` `lwz` of a table's base where ours builds it with `lis; addi` is a pointer global, not an array.**
   Seen here: `AnimalDefinitions` is a 4-byte `.sbss` pointer, which wrGhost declared right and wrCollision as `AnimalDefinition[]` (CollideProbeWithAnimalSpheres); `symbols.txt` gives the size.
+- **A global read once before a loop with a call in it, where ours reads it in each iteration, is a pointer local assigned before the loop.**
+  MWCC can't move a load of a global across a `bl`, so the original's `GameStateFrameCounter & 1` before the loop was in the source there.
+  Seen here: `verts = NozzleVerts[GameStateFrameCounter & 1][i][0];` and the same for the colours and texture coordinates, before a loop that calls `PSMTXMultVec`, where `NozzleVerts[GameStateFrameCounter & 1][i][0][k]` in the loop reloaded the counter for each store (UpdateJetSkiNozzleJet, 702 asm lines to the original's 572 together with the next note).
+- **Nine floats loaded into registers before nine `+=` stores through the same pointer are `f32` locals, not `Vec` copies.**
+  Seen here: `x0 = verts[0].x; ... z2 = verts[2].z;` then `verts[0].x += spread * (x2 + (x1 - x0) - x0) + ...`; `Vec p0 = verts[0]` copied each `Vec` to the stack with `lwz`/`stw`, and `Vec p[3]` did the same (UpdateJetSkiNozzleJet).

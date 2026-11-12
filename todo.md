@@ -26,7 +26,8 @@
 - **Data splits.** Every library TU has its data ranges in `splits.txt` (proposed by `tools/propose_sdk_data_splits.py`, see docs/matching/tools.md), except `dolphin/base/PPCArch.c`, `dolphin/os/OSLink.c` and `dolphin/os/OSMutex.c`, which have none.
   These game TUs have no data ranges yet, which a TU needs before it can be linked: wrMain.c, wrAnimal.c, mathUnk_80099F88.c, mathUnk_8009AA40.c, wrStream.c, wave.c, waveDraw.c, wrReplay.c, wrRainDroplets.c, wrEffects.c, wrAnimData.c, wrjetski.c, wrMainMenu.c, wrStatus.c, wrNameEntry.c and wrjetskidraw.c.
   Some TUs have only part of their data (wrMusic.c, wrBuoy.c without `.bss` and `.sbss`): see their entries below.
-- **wrEffects.c** (jetski water effects, retire splash, fireworks): `UpdateJetSkiWakes`, `UpdateJetSkiSprayParticles`, `UpdateJetSkiNozzleJet` and `UpdateFireworks` are not written yet.
+- **wrEffects.c** (jetski water effects, retire splash, fireworks): `UpdateJetSkiSprayParticles` is not written yet.
+  `UpdateJetSkiWakes` waits for the `.rodata` pool: it reads `lbl_8016D698` as `lbl_8016D678 + 0x28`, so the pool's objects have to be `static` in the TU, and their extent (up to at least `0x8016D898`) comes from `UpdateJetSkiSprayParticles`.
   Its `.rodata` (from `0x8016D678`, pooled) is still `extern`: `UpdateJetSkiSprayParticles` reads more objects in it, and two `Vec[4][4]` local initializers sit at `0x8016D8A0` and `0x8016D960`.
   wrRainDroplets.c was split off at `0x8002EF00` (see its commit); both file names are guesses.
 - Several file names are guesses (any name without a file name string in the DOL). Only the names

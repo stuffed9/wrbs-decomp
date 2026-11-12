@@ -24,6 +24,8 @@ What reserves a slot:
 - **A value computed before an earlier store doesn't need a temp.**
   Seen here: `keel * (along * dirZ)` is computed before the store to `vel.x`, but one-line assignments give the same order, and removing the temps took the frame from 0x60 to the original's 0x10 (ApplySubmergedHullKeelDamping).
 - **Float locals** change the frame: a float expression split into locals (`ax = 3*x; ...`) can add stack slots; that, not padding, fixed UpdateRumbleFromImpacts' frame.
+  Seen here: `yaw = (4096 / 360.0f) * (...)` as `f32` locals, then `SinTable[(s32)yaw & 0xFFF]`, made the frame 8 bytes short and scheduled the conversions in another order; `s32` degree locals with `(s32)((4096 / 360.0f) * yawDeg)` written at each use matched, because the int-to-float slots are then laid out in the order of the uses (`dist`, yaw, pitch) (UpdateFireworks, 170 wrong lines to 0).
+  A 2-argument inline `RandRange(min, max)` also fixed that frame (170 to 34), but it loaded `max` before the `rand()` call, which the original doesn't: a frame fix alone is not evidence for a helper.
 - **A loop counter passed to a narrower inline parameter** costs frame space.
   Seen here: wrTransition's WaveWipe had a frame 0x10 too big with `for (s32 i...) GXPosition1x8(i);`; writing the 4 vertices out (or a `u8 i`) matched.
 - **4 unexplained bytes at the low end of the frame.**
