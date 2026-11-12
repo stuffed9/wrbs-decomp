@@ -87,7 +87,7 @@ When an address `addi`/`mr` differs, or a base or element pointer is in the wron
   Seen here: `forward = &jetSki->forwardDir;` for the probe positions in ResetJetSki, 5 wrong lines to 4 and a permuter score of 220 to 20 (found by the permuter).
 
 - **The same `addi rB, rJ, offset` twice in one function can be two pointer locals to the same array.**
-  Seen here: ReseedHullIfMisoriented has `p = jetSki->hullPoints` for its tests and `q = jetSki->hullPoints` for the loop that follows, which took it from 23 wrong lines to 0 in two steps; indexing `jetSki->hullPoints` directly was worse (29).
+  Seen here: ReseedHullIfMisoriented has `p = jetSki->hullPoints` for its tests and `q = jetSki->hullPoints` for the loop that follows, which took it from 23 wrong lines to 4 in two steps (two `lfs` scheduled one place off are left); indexing `jetSki->hullPoints` directly was worse (29).
 
 - **`Array[i].field` vs a pointer local**: indexing a global array directly (`Fragments[i].pos.x`) lets MWCC strength-reduce it into a pointer in a saved register, set up with a single `addi`.
   A `frag = &Fragments[i]` or `frag++` local gives an extra `mr` and other registers (wrBreakable's UpdateBreakableFragments and BuildFallingChunkMatrices only matched with plain indexing).

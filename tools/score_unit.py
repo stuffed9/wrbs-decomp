@@ -4,7 +4,6 @@ names masked, and how many functions match. A function that isn't in our .o prin
 count as a match. Run from wrbs-decomp.
   usage: score_unit.py <unit> [<unit>...]
 """
-import difflib
 import re
 import subprocess
 import sys
@@ -29,16 +28,10 @@ def wrong_lines(unit, fn):
     r = subprocess.run([PY, "tools/func_diff.py", unit, fn, "--no-build"], capture_output=True, text=True)
     if r.returncode:
         return None
-    out = re.sub(r'("[^"]*"|[\w.$]+)(@ha|@l|@sda21)', r"SYM\2", r.stdout)
-    # A changed line that is the same after masking is no difference.
-    ls = out.splitlines()
-    minus = [l[1:] for l in ls if l.startswith("-") and not l.startswith("---")]
-    plus = [l[1:] for l in ls if l.startswith("+") and not l.startswith("+++")]
-    wrong = 0
-    for tag, a, b, c, d in difflib.SequenceMatcher(None, minus, plus, autojunk=False).get_opcodes():
-        if tag != "equal":
-            wrong += max(b - a, d - c)
-    return wrong
+    # func_diff's last line: "<fn>: N wrong lines", then " (M with symbol names masked)" when M differs.
+    # Its count diffs the whole function, so two swapped lines count as a difference.
+    m = re.search(r": (\d+) wrong lines(?: \((\d+) with symbol names masked\))?\s*$", r.stderr)
+    return int(m.group(2) or m.group(1))
 
 
 def main():

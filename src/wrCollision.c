@@ -835,8 +835,8 @@ void CollideHullWithAnimalPrisms(JetSki* jetSki) {
     f32 nz;
 
     for (p = &jetSki->hullPointsPtr[jetSki->lastHullPointIdx]; p >= jetSki->hullPointsPtr; p--) {
-        prism = AnimalPrisms;
-        for (i = 0; i < NumAnimalPrisms; i++, prism++) {
+        for (i = 0; i < NumAnimalPrisms; i++) {
+            prism = &AnimalPrisms[i];
             dx = prism->point.x - p->pos.x;
             dy = prism->point.y - p->pos.y;
             dz = prism->point.z - p->pos.z;
@@ -858,8 +858,7 @@ void CollideHullWithAnimalPrisms(JetSki* jetSki) {
             if (dist < 0.0f || dist > 16.0f) {
                 continue;
             }
-            impact = -p->vel.x * prism->normal.x - p->vel.y * prism->normal.y - p->vel.z * prism->normal.z;
-            if (impact <= 0.0f) {
+            if ((impact = -p->vel.x * prism->normal.x - p->vel.y * prism->normal.y - p->vel.z * prism->normal.z) <= 0.0f) {
                 continue;
             }
             p->flags |= 4;

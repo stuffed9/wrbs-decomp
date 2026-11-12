@@ -25,6 +25,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   So it shows what is structural, and a table like `r25 -> r28, r20 -> r23` shows a rotation at a glance.
   `../venv/Scripts/python.exe tools/func_shape.py <unit> <function>`.
 - **tools/score_unit.py** (ours): rebuilds units and prints the wrong lines per function, with symbol names masked, and how many functions match.
+  It takes the masked count from `func_diff.py`.
+  Until 2026-11 it diffed only the changed lines against each other, so two swapped instructions scored 0: LinkBreakablesToWaveZones, DrawFullscreenColorQuad, PasswordEntryDraw, MarkTutorialLessonCleared and ReseedHullIfMisoriented were counted as matching with 2 to 4 wrong lines.
   `../venv/Scripts/python.exe tools/score_unit.py <unit> [<unit>...]`.
   A function with a jump table can only score 0 once its TU has a `.data` range in `splits.txt`: without one, the original asm has no labels for the table's targets, and each case shows up as a difference.
   Seen here: adding `.data` to waveBG took `WaveBGUpdate` from 8 wrong lines to 0, with no source change.

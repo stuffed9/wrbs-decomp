@@ -1367,6 +1367,7 @@ void UpdateSaveSlotSelect(void) {
     }
 }
 
+// TODO: the original schedules `mtlr r0` two restores earlier in the epilogue; a GXEnd() at the end doesn't move it.
 void DrawFullscreenColorQuad(s32 red, s32 green, s32 blue, s32 alpha) {
     u8 r = CLAMP_BYTE(red);
     u8 g = CLAMP_BYTE(green);

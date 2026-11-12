@@ -359,7 +359,6 @@ void LoadRaceBuoysFromBuiltinTables(void) {
     memset(RacingLineLap3BuoyArray, 0, sizeof(RacingLineLap3BuoyArray));
 
     defs = BuiltinRaceBuoysLap1[CourseId];
-    buoy = RacingLineLap1BuoyArray;
     n = 0;
     def = defs;
     while (def->subtype >= 0) {
@@ -438,7 +437,7 @@ void LoadRaceBuoysFromBuiltinTables(void) {
 }
 
 // Copies the collidable buoys of lap 1 to TrackBuoyArray, with their geometry and their OBBs.
-// TODO: registers: the OBB loop's counter and offset are swapped, which shifts the loop after it.
+// TODO: the OBB loop increments j and the offset of src in the other order (2 lines).
 void BuildTrackBuoyArray(void) {
     Buoy* buoy;
     s16 i;
@@ -449,8 +448,8 @@ void BuildTrackBuoyArray(void) {
     memset(TrackBuoyArray, 0, sizeof(TrackBuoyArray));
     memset(BuoyOBBs, 0, sizeof(BuoyOBBs));
 
-    buoy = RacingLineLap1BuoyArray;
-    for (i = 0; i < RacingLineLap1NumBuoys; buoy++, i++) {
+    for (i = 0; i < RacingLineLap1NumBuoys; i++) {
+        buoy = &RacingLineLap1BuoyArray[i];
         if ((GameKind_80690fe6 == 7 || GameKind_80690fe6 == 4 || GameKind_80690fe6 == 5) && i > 0) {
             break;
         }
@@ -486,8 +485,8 @@ void BuildTrackBuoyArray(void) {
                         if (NumBuoyOBBs >= MAX_BUOY_OBBS) {
                             break;
                         }
-                        src = &buoy->obbTemplates[j];
                         dst = &BuoyOBBs[NumBuoyOBBs];
+                        src = &buoy->obbTemplates[j];
 
                         PSMTXMultVec(buoy->matrix, &src->corner, &dst->corner);
                         MTXMultVecSR(buoy->matrix, &src->axes[0], &dst->axes[0]);
@@ -519,10 +518,10 @@ void BuildTrackBuoyArray(void) {
         }
     }
 
-    buoy = TrackBuoyArray;
-    for (i = 0; i < NumBuoys; i++, buoy++) {
+    for (i = 0; i < NumBuoys; i++) {
         Buoy* next;
 
+        buoy = &TrackBuoyArray[i];
         next = &TrackBuoyArray[(s16)((i + 1) % NumBuoys)];
         buoy->forwardPlaneD = -buoy->forwardDirXZ.x * buoy->position.x - buoy->forwardDirXZ.y * buoy->position.z;
         buoy->dirToNextTrackBuoy.x = next->position.x - buoy->position.x;
@@ -539,7 +538,8 @@ void BuildTrackBuoyArray(void) {
     BuildProgressGates();
 }
 
-// TODO: the original addresses the buoy as `&TrackBuoyArray[i]` and caches `&ProgressGates[n]`; not worked on.
+// TODO: the original keeps `&ProgressGates[n]` in a register after the first two stores, and its frame is 8
+// bytes smaller.
 void BuildProgressGates(void) {
     ExtraProgressGate* extras;
     Buoy* buoy;
@@ -547,11 +547,11 @@ void BuildProgressGates(void) {
 
     NumProgressGates = 0;
     extras = ExtraProgressGatesPerCourseWeather[CourseId][WeatherIndex];
-    buoy = TrackBuoyArray;
-    for (i = 0; i < NumBuoys; i++, buoy++, NumProgressGates++) {
+    for (i = 0; i < NumBuoys; i++, NumProgressGates++) {
         ExtraProgressGate* extra;
         s16 j;
 
+        buoy = &TrackBuoyArray[i];
         ProgressGates[NumProgressGates].x = buoy->position.x;
         ProgressGates[NumProgressGates].z = buoy->position.z;
         ProgressGates[NumProgressGates].dirX = buoy->forwardDirXZ.x;
@@ -623,11 +623,12 @@ void PrepareManyObjects(void) {
 // TODO: the Vec locals are 4 bytes higher in the original frame, and the arguments of MTXLookAt2 are loaded
 // in another order.
 void UpdateBuoys(void) {
-    Buoy* buoy = TrackBuoyArray;
+    Buoy* buoy;
     s16 i;
     s16 n = NumBuoys;
 
-    for (i = 0; i < n; buoy++, i++) {
+    for (i = 0; i < n; i++) {
+        buoy = &TrackBuoyArray[i];
         if (buoy->isLine == 0) {
             Vec a;
             Vec b;
@@ -742,10 +743,11 @@ void UpdateBuoyLinePointsPhysics(Buoy* buoy) {
 
 // TODO: registers of the OBB loop, and BreakableArray's address is built in another order.
 void UpdateBreakables(void) {
-    Breakable* b = BreakableArray;
+    Breakable* b;
     s16 i;
 
-    for (i = 0; i < NumBreakables; b++, i++) {
+    for (i = 0; i < NumBreakables; i++) {
+        b = &BreakableArray[i];
         if (b->kind == 10) {
             if (b->ringCollectedMask != 0) {
                 b->field12_0x50 = 0;
@@ -880,9 +882,8 @@ void PrepareBreakables(void) {
     }
 }
 
-// TODO: CourseOutBuoys's address goes through r0 and an `mr`.
 void UpdateCourseOutBuoys(void) {
-    CourseOutBuoy* buoy = CourseOutBuoys;
+    CourseOutBuoy* buoy;
     s16 i;
     Camera* cam;
     f32 refX;
@@ -892,7 +893,8 @@ void UpdateCourseOutBuoys(void) {
     f32 len;
     f32 angle;
 
-    for (i = 0; i < NumCourseOutBuoys; buoy++, i++) {
+    for (i = 0; i < NumCourseOutBuoys; i++) {
+        buoy = &CourseOutBuoys[i];
         if (buoy->type != 4 && buoy->type != 5) {
             buoy->position.y = CurrentWaterLevel;
         }
@@ -924,7 +926,6 @@ void UpdateCourseOutBuoys(void) {
     }
 }
 
-// TODO: registers.
 void PrepareCourseOutBuoys(void) {
     CourseOutBuoy* buoy;
     s16 i;
@@ -935,10 +936,10 @@ void PrepareCourseOutBuoys(void) {
     f32 dz;
 
     slot = 0;
-    buoy = CourseOutBuoys;
     VisibleCourseOutBuoyCount[PlayerWindowToRender] = 0;
     cam = &Cameras[PlayerWindowToRender];
-    for (i = 0; i < NumCourseOutBuoys; buoy++, i++) {
+    for (i = 0; i < NumCourseOutBuoys; i++) {
+        buoy = &CourseOutBuoys[i];
         if (buoy->type == 5 || buoy->type == 4) {
             CourseOutBuoyVisible[PlayerWindowToRender][i] = 0;
             continue;
@@ -1092,13 +1093,13 @@ void CheckPlayerStuntRings(s16 player) {
         return;
     }
     bit = 1 << player;
-    ring = BreakableArray;
     y = 8.0f + jetSki->position.y;
     x = jetSki->position.x;
     z = jetSki->position.z;
     nextChainIdx = &StuntRingNextChainIdx[player];
     chainLength = &StuntRingChainLength[player];
-    for (i = 0; i < NumBreakables; ring++, i++) {
+    for (i = 0; i < NumBreakables; i++) {
+        ring = &BreakableArray[i];
         if (ring->kind == 8) {
             if (ring->ringCollectedMask == 0xFF) {
                 ring->field17_0x5a += ring->field17_0x5a < 0xFF ? 1 : 0;

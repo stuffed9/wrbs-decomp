@@ -490,7 +490,7 @@ void LoadTutorialTPLs(void) {
     LoadFileAsync("misc/control.tpl", &TutorialTplFiles[1], &TutorialTplFileInfos[1], LoadFileCallback);
 }
 
-// TODO: 13 wrong lines: the original's frame is 8 bytes bigger, and it sets the lesson counters to 0 in another order.
+// TODO: frame-only: the original's frame is 8 bytes bigger.
 void InitTutorial(void) {
     s32 i;
     s32 group;
@@ -537,14 +537,11 @@ void InitTutorial(void) {
     lbl_80691C80 = 0;
     AllTutorialLessonsCleared = 0;
     lbl_80691C88 = 0;
-    total = 0;
-    cleared = 0;
-    for (group = 0; group < 8; group++) {
-        for (j = 0; j < TutorialLessonsPerGroup[group]; j++) {
+    for (group = 0, total = 0, cleared = 0; group < 8; group++) {
+        for (j = 0; j < TutorialLessonsPerGroup[group]; j++, total++) {
             if (TutorialLessonCleared[group][j] == 1) {
                 cleared++;
             }
-            total++;
         }
     }
     if (cleared == total) {
@@ -1291,8 +1288,8 @@ static s32 GetTutorialLessonIndex(s32 screen, s32 cursor) {
         }                                                                                                              \
     }
 
-// TODO: 1 wrong line: the original doesn't reload TutorialTrickHistoryPos before `&= 31`, and the counting loop
-// near the end has two additions in the other order. The mix of `jetSki->` and `JetSkis[0].` follows the asm,
+// TODO: 1 wrong line: the original doesn't reload TutorialTrickHistoryPos before `&= 31` (only the undefined
+// `Pos = ++Pos & 31` does that). The mix of `jetSki->` and `JetSkis[0].` follows the asm,
 // which keeps &JetSkis[0] in a register only for the `switch` and rebuilds it in the branches that use JetSkis[0].
 static void TutorialCheckSuccessConditionsMaybe_800e5298(void) {
     s32 found;
@@ -1544,14 +1541,11 @@ static void TutorialCheckSuccessConditionsMaybe_800e5298(void) {
         if (TutorialLessonCleared[TutorialMenuScreen][TutorialMenuCursor[TutorialMenuScreen]] == 0) {
             lbl_80691C80 = 8;
             TutorialLessonCleared[TutorialMenuScreen][TutorialMenuCursor[TutorialMenuScreen]] = 1;
-            total = 0;
-            cleared = 0;
-            for (i = 0; i < 8; i++) {
-                for (j = 0; j < TutorialLessonsPerGroup[i]; j++) {
+            for (i = 0, total = 0, cleared = 0; i < 8; i++) {
+                for (j = 0; j < TutorialLessonsPerGroup[i]; j++, total++) {
                     if (TutorialLessonCleared[i][j] == 1) {
                         cleared++;
                     }
-                    total++;
                 }
             }
             if (cleared == total) {
@@ -1641,14 +1635,11 @@ void MarkTutorialLessonCleared(void) {
         if (TutorialLessonCleared[TutorialMenuScreen][TutorialMenuCursor[TutorialMenuScreen]] == 0) {
             lbl_80691C80 = 8;
             TutorialLessonCleared[TutorialMenuScreen][TutorialMenuCursor[TutorialMenuScreen]] = 1;
-            total = 0;
-            cleared = 0;
-            for (i = 0; i < 8; i++) {
-                for (j = 0; j < TutorialLessonsPerGroup[i]; j++) {
+            for (i = 0, total = 0, cleared = 0; i < 8; i++) {
+                for (j = 0; j < TutorialLessonsPerGroup[i]; j++, total++) {
                     if (TutorialLessonCleared[i][j] == 1) {
                         cleared++;
                     }
-                    total++;
                 }
             }
             if (cleared == total) {
