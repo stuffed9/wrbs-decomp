@@ -8,6 +8,8 @@
 // Not decompiled yet: these signatures come from their callers.
 void InitRainDroplets(void);
 void FreeRainDroplets(void);
+void ClearRainDroplets(void);
+s8 SpawnRainDroplet(s16 x, s16 y, s16 lifetime);
 void UpdateRainDroplets(void);
 void DrawRainDropletDistortion(void);
 void InitJetSkiWaterEffects(void);
