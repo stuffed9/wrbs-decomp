@@ -1,10 +1,13 @@
 #include <dolphin.h>
 #include <string.h>
+#include <libc/math.h>
 #include <placeholder.h>
 #include <charPipeline/texPalette.h>
 #include <wr/animal.h>
 #include <wr/camera.h>
 #include <wr/camerashot.h>
+#include <wr/course.h>
+#include <wr/wrCourseCull.h>
 #include <wr/filecontents.h>
 #include <wr/jetski.h>
 #include <wr/quickview.h>
@@ -74,6 +77,10 @@ void DrawJetSkiCloseCamLod1Or2Night(void);
 void InitJetSkiModelsMultiOrReward(void);
 void ReadJetSkiSkinARAM(u8* skin, s32 playerIdx);
 void initJetDolphin(void);
+void UpdateDolphinModeAnim(void);
+void UpdateMenuJetSki(void);
+
+#define M_PI 3.14159265358979323846
 
 // The 3x3 matrix type of later SDKs, for GXLoadNrmMtxImm3x3
 typedef f32 Mtx33[3][3];
@@ -211,6 +218,17 @@ extern FileContents courseEnvFileContents[];
 extern AnimalDefinition* AnimalDefinitions;
 extern QvStruct* CurJetSkiQv;
 extern QvStruct AnimalQvStructArray[];
+extern f32 DolphinAnimTime;
+extern Mtx44 FullscreenProjMtxMaybe;
+extern Mtx Player1JetSkiReflectionPartMtxs[20];
+extern f32 CullWallMaxCamYPerCourse[];
+extern s16 CurrentWaterLevel;
+extern GXRenderModeObj* pRenderMode;
+extern s32 (*GetWaveHeightAt)(s32 x, s32 z);
+extern u16 lbl_80691DBE;
+extern u16 lbl_80691DC0[4];
+extern AnimFrame lbl_805B0140;
+extern AnimFrame lbl_805B014C;
 extern GeomStruct* DrawJetSkiCurGeom;
 extern Scene* DrawJetSkiScene;
 extern Scene* CurScenePtr;
@@ -239,9 +257,9 @@ static void PoolOrderPlaceholder(void) {
 
 #include "wrjetskidraw.fn"
 
-// TODO: the up vector of a C_MTXLookAt in UpdateJetSkiLodsAndViewMatrices; it comes after the
-// strings of wrjetskidraw.fn
-Vec lbl_8033EC14 = { 0.0f, -1.0f, 0.0f };
+// The up vector of player 1's reflection camera, upside down. It comes after the strings of
+// wrjetskidraw.fn.
+Vec JetSkiReflectionCamUp = { 0.0f, -1.0f, 0.0f };
 
 // Draws the jetskis in the current window: the close camera's jetski last, then the ones in lod 3
 // without lighting.
@@ -656,6 +674,179 @@ void InitJetSkiMemory(void) {
     }
 }
 
+// Chooses the lod of each jetski in the current window (-1 when it is hidden), and computes the
+// view matrices of their parts and the reflection matrices of player 1's jetski.
+// TODO: 209 wrong lines: the original keeps hidden in a stack slot (its frame is 8 bytes bigger),
+// and registers.
+void UpdateJetSkiLodsAndViewMatrices(void) {
+    s32 i;
+    s16 j;
+    s8 hidden;
+    BOOL outOfView;
+    BOOL occluded;
+    f32 dist;
+    Camera* cam;
+    Camera reflCam;
+    Mtx reflView;
+    Vec eye;
+    Vec target;
+    Mtx m;
+    Mtx t;
+    s32 waterY;
+
+    memset(CloseCamCharPerWindow, -1, sizeof(CloseCamCharPerWindow));
+    memset(DeferCloseCamRiderPerWindow, 0, sizeof(DeferCloseCamRiderPerWindow));
+    if (NumHumanPlayers == 1) {
+        for (i = 0; i < NumCharactersInRace; i++) {
+            if (i == 0) {
+                JetSkiLodPerWindow[PlayerWindowToRender][i] = JetSkis[i].character * 4;
+                continue;
+            }
+            hidden = TRUE;
+            outOfView = TRUE;
+            dist = Cameras[0].camForward.x * (JetSkis[i].position.x - Cameras[0].camPos.x) +
+                   Cameras[0].camForward.y * (JetSkis[i].position.y - Cameras[0].camPos.y) +
+                   Cameras[0].camForward.z * (JetSkis[i].position.z - Cameras[0].camPos.z);
+            if (!(dist < 0.0f) &&
+                (VisibleCellGrid[PlayerWindowToRender][(s32)(32768.0f + (JetSkis[i].position.z - CourseCenterZ)) >> 11] &
+                 (1 << ((s32)(32768.0f + (JetSkis[i].position.x - CourseCenterXZ)) >> 11)))) {
+                outOfView = FALSE;
+            }
+            if (!outOfView && !IsLineOccludedByCullWalls(&Cameras[0], JetSkis[i].position.x, JetSkis[i].position.z)) {
+                hidden = FALSE;
+            }
+            if (RaceControlModeMaybe != 3) {
+                JetSkiLodPerWindow[PlayerWindowToRender][i] = JetSkis[i].character * 4 + 1;
+            } else if (NextGameState == 10) {
+                JetSkiLodPerWindow[PlayerWindowToRender][i] = JetSkis[i].character * 4;
+            } else if (hidden) {
+                JetSkiLodPerWindow[PlayerWindowToRender][i] = -1;
+            } else {
+                JetSkiLodPerWindow[PlayerWindowToRender][i] = JetSkis[i].character * 4;
+                if (dist > 1000.0f) {
+                    JetSkiLodPerWindow[PlayerWindowToRender][i] += 3;
+                } else if (dist > 250.0f) {
+                    JetSkiLodPerWindow[PlayerWindowToRender][i] += 2;
+                } else {
+                    JetSkiLodPerWindow[PlayerWindowToRender][i] += 1;
+                }
+            }
+        }
+    } else if (NumHumanPlayers >= 2) {
+        cam = &Cameras[PlayerWindowToRender];
+        for (i = 0; i < NumCharactersInRace; i++) {
+            if (i == PlayerWindowToRender) {
+                JetSkiLodPerWindow[PlayerWindowToRender][i] = NumHumanPlayers <= 2 ? JetSkis[i].character * 4 : JetSkis[i].character * 4 + 1;
+                continue;
+            }
+            hidden = TRUE;
+            outOfView = TRUE;
+            dist = cam->camForward.x * (JetSkis[i].position.x - cam->camPos.x) +
+                   cam->camForward.y * (JetSkis[i].position.y - cam->camPos.y) +
+                   cam->camForward.z * (JetSkis[i].position.z - cam->camPos.z);
+            if (!(dist < 0.0f) &&
+                (VisibleCellGrid[PlayerWindowToRender][(s32)(32768.0f + (JetSkis[i].position.z - CourseCenterZ)) >> 11] &
+                 (1 << ((s32)(32768.0f + (JetSkis[i].position.x - CourseCenterXZ)) >> 11)))) {
+                outOfView = FALSE;
+            }
+            if (!outOfView) {
+                occluded = FALSE;
+                if (12.0f + JetSkis[i].position.y < CullWallMaxCamYPerCourse[CourseId] &&
+                    IsLineOccludedByCullWalls(cam, JetSkis[i].position.x, JetSkis[i].position.z)) {
+                    occluded = TRUE;
+                }
+                if (!occluded) {
+                    hidden = FALSE;
+                }
+            }
+            if (RaceControlModeMaybe != 3) {
+                JetSkiLodPerWindow[PlayerWindowToRender][i] = JetSkis[i].character * 4 + 1;
+            } else if (hidden) {
+                JetSkiLodPerWindow[PlayerWindowToRender][i] = -1;
+            } else {
+                JetSkiLodPerWindow[PlayerWindowToRender][i] = JetSkis[i].character * 4;
+                if (dist > 1000.0f) {
+                    JetSkiLodPerWindow[PlayerWindowToRender][i] += 3;
+                } else if (dist > 250.0f) {
+                    JetSkiLodPerWindow[PlayerWindowToRender][i] += 2;
+                } else {
+                    JetSkiLodPerWindow[PlayerWindowToRender][i] += 1;
+                }
+            }
+        }
+    }
+
+    // The camera reflected in the water. The matrix is not used.
+    reflCam = Cameras[PlayerWindowToRender];
+    reflCam.camPos.y = CurrentWaterLevel - (Cameras[PlayerWindowToRender].camPos.y - CurrentWaterLevel);
+    reflCam.camUp.y = -Cameras[PlayerWindowToRender].camUp.y;
+    reflCam.camForward.y = -Cameras[PlayerWindowToRender].camForward.y;
+    reflCam.camLookAt.y = CurrentWaterLevel - (Cameras[PlayerWindowToRender].camLookAt.y - CurrentWaterLevel);
+    C_MTXLookAt(reflView, &reflCam.camPos, &reflCam.camUp, &reflCam.camLookAt);
+
+    if (NumHumanPlayers <= 2 || NextGameState == 10) {
+        ViewNrmMtxPerWindow[PlayerWindowToRender][0][0] = CurViewMtx[0][0];
+        ViewNrmMtxPerWindow[PlayerWindowToRender][0][1] = CurViewMtx[0][1];
+        ViewNrmMtxPerWindow[PlayerWindowToRender][0][2] = CurViewMtx[0][2];
+        ViewNrmMtxPerWindow[PlayerWindowToRender][1][0] = CurViewMtx[1][0];
+        ViewNrmMtxPerWindow[PlayerWindowToRender][1][1] = CurViewMtx[1][1];
+        ViewNrmMtxPerWindow[PlayerWindowToRender][1][2] = CurViewMtx[1][2];
+        ViewNrmMtxPerWindow[PlayerWindowToRender][2][0] = CurViewMtx[2][0];
+        ViewNrmMtxPerWindow[PlayerWindowToRender][2][1] = CurViewMtx[2][1];
+        ViewNrmMtxPerWindow[PlayerWindowToRender][2][2] = CurViewMtx[2][2];
+    }
+    if (NumHumanPlayers == 1) {
+        MTXPerspective(FullscreenProjMtxMaybe, Cameras[PlayerWindowToRender].currentFov,
+                       (f32)pRenderMode->fbWidth / (f32)pRenderMode->xfbHeight, Cameras[PlayerWindowToRender].nearZ,
+                       Cameras[PlayerWindowToRender].farZ);
+    }
+    for (i = 0; i < NumCharactersInRace; i++) {
+        if (JetSkiLodPerWindow[PlayerWindowToRender][i] == -1) {
+            continue;
+        }
+        for (j = 0; j < 20; j++) {
+            PSMTXConcat(CurViewMtx, sJetSkiViewPosMtx[i][j], JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][i * 20 + j]);
+            JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][i * 20 + j][0][0] =
+                JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][i * 20 + j][0][0];
+            JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][i * 20 + j][0][1] =
+                JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][i * 20 + j][0][1];
+            JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][i * 20 + j][0][2] =
+                JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][i * 20 + j][0][2];
+            JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][i * 20 + j][1][0] =
+                JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][i * 20 + j][1][0];
+            JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][i * 20 + j][1][1] =
+                JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][i * 20 + j][1][1];
+            JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][i * 20 + j][1][2] =
+                JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][i * 20 + j][1][2];
+            JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][i * 20 + j][2][0] =
+                JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][i * 20 + j][2][0];
+            JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][i * 20 + j][2][1] =
+                JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][i * 20 + j][2][1];
+            JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][i * 20 + j][2][2] =
+                JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][i * 20 + j][2][2];
+        }
+    }
+    if (JetSkis[0].dolphinMode) {
+        UpdateDolphinModeAnim();
+    }
+    // Player 1's jetski reflected in the water under it
+    if (NumHumanPlayers == 1 && PlayerWindowToRender == 0) {
+        waterY = CurrentWaterLevel + GetWaveHeightAt(JetSkis[0].position.x, JetSkis[0].position.z);
+        eye.x = Cameras[0].camPos.x;
+        eye.y = -(Cameras[0].camPos.y - waterY);
+        eye.z = Cameras[0].camPos.z;
+        target.x = eye.x + Cameras[0].camForward.x;
+        target.y = eye.y - Cameras[0].camForward.y;
+        target.z = eye.z + Cameras[0].camForward.z;
+        C_MTXLookAt(m, &eye, &JetSkiReflectionCamUp, &target);
+        MTXTrans(t, 0.0f, -(f32)waterY, 0.0f);
+        PSMTXConcat(m, t, m);
+        for (i = 0; i < 20; i++) {
+            PSMTXConcat(m, sJetSkiViewPosMtx[0][i], Player1JetSkiReflectionPartMtxs[i]);
+        }
+    }
+}
+
 // Copies a part of the jetski model file to ARAM: its header is a count, then the file offset of
 // each of its 48 entries. Part 0 is the jetski geometry (4 lods per character), 1 and 2 the
 // jsrtplus colors, 3 the rider skins.
@@ -1053,6 +1244,184 @@ void FreeCharacterSelectRiderDataMaybe(void) {
         FreePlayer1RiderModel();
         FreeMenuJetSki();
         FreeJsrtplusFileContents();
+    }
+}
+
+// The menu jetski (character select): two light positions per character, in the world
+Vec MenuJetSkiLightPos[8][2] = {
+    { { -100.0f, 120.0f, 10.0f }, { 170.0f, 20.0f, 30.0f } },
+    { { -630.0f, 230.0f, 30.0f }, { 2260.0f, -840.0f, 850.0f } },
+    { { -560.0f, 270.0f, -90.0f }, { 210.0f, 40.0f, 400.0f } },
+    { { -350.0f, 250.0f, 50.0f }, { 2620.0f, -650.0f, 2040.0f } },
+    { { -710.0f, 180.0f, 180.0f }, { 360.0f, 0.0f, 90.0f } },
+    { { -240.0f, 230.0f, 40.0f }, { 410.0f, -150.0f, 60.0f } },
+    { { -430.0f, 180.0f, -180.0f }, { 310.0f, 40.0f, 90.0f } },
+    { { -180.0f, 150.0f, 30.0f }, { 280.0f, -90.0f, 100.0f } },
+};
+
+// Per character: the colors of the two lights, the ambient color and the material color
+GXColor MenuJetSkiColors[8][4] = {
+    { { 0xFF, 0xFF, 0xFF, 0xFF }, { 0x6E, 0xB4, 0xD2, 0xFF }, { 0x7D, 0x78, 0x78, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF } },
+    { { 0xFF, 0xFF, 0xFF, 0xFF }, { 0x64, 0x8C, 0xA0, 0xFF }, { 0x5A, 0x5A, 0x5A, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF } },
+    { { 0xD7, 0xC8, 0xC8, 0xFF }, { 0x32, 0x46, 0x50, 0xFF }, { 0x73, 0x6E, 0x6E, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF } },
+    { { 0xFF, 0xFF, 0xFF, 0xFF }, { 0x4B, 0x6E, 0x78, 0xFF }, { 0x73, 0x73, 0x73, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF } },
+    { { 0xFF, 0xFF, 0xFF, 0xFF }, { 0x3C, 0x64, 0x82, 0xFF }, { 0x50, 0x46, 0x46, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF } },
+    { { 0xFF, 0xFA, 0xFA, 0xFF }, { 0x78, 0xD2, 0xFF, 0xFF }, { 0x73, 0x6E, 0x6E, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF } },
+    { { 0xFF, 0xFF, 0xFF, 0xFF }, { 0x32, 0x8C, 0xA0, 0xFF }, { 0x96, 0x8C, 0x8C, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF } },
+    { { 0xFF, 0xFF, 0xFF, 0xFF }, { 0x96, 0xA0, 0xAA, 0xFF }, { 0x60, 0x5A, 0x5A, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF } },
+};
+
+f32 MenuJetSkiViewport[6] = { 292.0f, 60.0f, 320.0f, 420.0f, 0.0f, 1.0f };
+f32 MenuJetSkiScissor[4] = { 292.0f, 60.0f, 320.0f, 420.0f };
+
+void DrawMenuJetSki(void) {
+    u16 character;
+    Vec pos0;
+    Vec pos1;
+    GXColor light0Color;
+    GXColor light1Color;
+    Vec light0Pos;
+    Vec light1Pos;
+    f32 viewport[6];
+    u32 scissor[4];
+
+    character = JetSkis[0].character;
+    if (MenuJetSkiReloadDelay > 0) {
+        return;
+    }
+    PlayerWindowToRender = NextGameState == 4 ? 0 : PlayerWindowToRender;
+    DrawJetSkiCharIdx = 0;
+    PSMTXCopy(Cameras[0].viewMtxMaybe, CurViewMtx);
+    GXGetScissor(&scissor[0], &scissor[1], &scissor[2], &scissor[3]);
+    GXGetViewportv(viewport);
+    GXSetProjection(Cameras[0].projMtx, GX_PERSPECTIVE);
+    GXSetViewport(MenuJetSkiViewport[0], MenuJetSkiViewport[1], MenuJetSkiViewport[2], MenuJetSkiViewport[3],
+                  MenuJetSkiViewport[4], MenuJetSkiViewport[5]);
+    GXSetScissor(MenuJetSkiScissor[0], MenuJetSkiScissor[1], MenuJetSkiScissor[2], MenuJetSkiScissor[3]);
+    GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
+    GXSetZCompLoc(GX_TRUE);
+    GXSetCullMode(GX_CULL_BACK);
+    light0Color = MenuJetSkiColors[character][0];
+    light1Color = MenuJetSkiColors[character][1];
+    JetSkiAmbientColor = MenuJetSkiColors[character][2];
+    JetSkiMatColor = MenuJetSkiColors[character][3];
+    JetSkiMatColor.a = MenuJetSkiAlpha;
+    light0Pos = MenuJetSkiLightPos[character][0];
+    light1Pos = MenuJetSkiLightPos[character][1];
+    GXSetNumChans(1);
+    GXSetChanCtrl(GX_COLOR0, GX_TRUE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT6 | GX_LIGHT7, GX_DF_CLAMP, GX_AF_NONE);
+    GXSetChanCtrl(GX_ALPHA0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    pos0.x = -1048576.0f * (sJetSkiViewPosMtx[0][19][0][3] - light0Pos.x);
+    pos0.y = -1048576.0f * (100.0f + sJetSkiViewPosMtx[0][19][1][3] - light0Pos.y);
+    pos0.z = -1048576.0f * (sJetSkiViewPosMtx[0][19][2][3] - light0Pos.z);
+    PSMTXMultVec(Cameras[0].viewMtxMaybe, &pos0, &pos0);
+    pos1.x = -1048576.0f * (sJetSkiViewPosMtx[0][19][0][3] - light1Pos.x);
+    pos1.y = -1048576.0f * (100.0f + sJetSkiViewPosMtx[0][19][1][3] - light1Pos.y);
+    pos1.z = -1048576.0f * (sJetSkiViewPosMtx[0][19][2][3] - light1Pos.z);
+    PSMTXMultVec(Cameras[0].viewMtxMaybe, &pos1, &pos1);
+    GXInitLightPos(&JetSkiLightObjs[0], pos0.x, pos0.y, pos0.z);
+    GXInitLightPos(&JetSkiLightObjs[1], pos1.x, pos1.y, pos1.z);
+    GXSetChanAmbColor(GX_COLOR0A0, JetSkiAmbientColor);
+    GXSetChanMatColor(GX_COLOR0A0, JetSkiMatColor);
+    GXInitLightColor(&JetSkiLightObjs[0], light0Color);
+    GXInitLightColor(&JetSkiLightObjs[1], light1Color);
+    GXLoadLightObjImm(&JetSkiLightObjs[0], GX_LIGHT6);
+    GXLoadLightObjImm(&JetSkiLightObjs[1], GX_LIGHT7);
+    DrawJetSkiLod0Menu();
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_CLAMP, GX_AF_NONE);
+    GXSetScissor(scissor[0], scissor[1], scissor[2], scissor[3]);
+    GXSetViewport(viewport[0], viewport[1], viewport[2], viewport[3], viewport[4], viewport[5]);
+    GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
+}
+
+// The menu jetski's camera
+Vec MenuJetSkiCamPos = { -180.0f, 16.0f, 330.0f };
+Vec MenuJetSkiCamTarget = { -6.0f, 9.0f, -2.0f };
+Vec MenuJetSkiCamUp = { 0.0f, 1.0f, 0.0f };
+
+// Animates the rider of the menu jetski with two idle animations in turn, reloads the model when
+// the character changes and the texture palette when the color changes.
+// TODO: 187 wrong lines. The original doesn't unroll the two loops that copy the 3x3 part of a
+// matrix (s16 counters; a chained init keeps them but changes their setup), and its frame is 8
+// bytes bigger.
+void UpdateMenuJetSki(void) {
+    s16 i;
+    s16 j;
+    AnimFrame* frame;
+    Mtx m;
+    Mtx rot;
+
+    if (CurrentMenu == 1 && NextMenu == -1 && CharacterSelection != JetSkis[0].character) {
+        CharacterSelection = JetSkis[0].character;
+        FreePlayer1RiderModel();
+        MenuJetSkiReloadDelay = 2;
+    }
+    if (MenuJetSkiReloadDelay > 0) {
+        MenuJetSkiReloadDelay--;
+        if (MenuJetSkiReloadDelay == 0) {
+            LoadMenuJetSkiModel();
+            MenuJetSkiAnimFrame[0] = 0;
+            MenuJetSkiAnimIdx[0] = 0;
+        } else {
+            return;
+        }
+    }
+    C_MTXLookAt(Cameras[0].viewMtxMaybe, &MenuJetSkiCamPos, &MenuJetSkiCamUp, &MenuJetSkiCamTarget);
+    for (i = 0; i < 3; i++) {
+        ViewNrmMtxPerWindow[0][i][0] = Cameras[0].viewMtxMaybe[i][0];
+        ViewNrmMtxPerWindow[0][i][1] = Cameras[0].viewMtxMaybe[i][1];
+        ViewNrmMtxPerWindow[0][i][2] = Cameras[0].viewMtxMaybe[i][2];
+    }
+    MTXPerspective(Cameras[0].projMtx, 20.0f, 320.0f / 420.0f, 1.0f, 1000.0f);
+    MTXRotRad(rot, 'y', (f32)(-M_PI / 2));
+    for (i = 0; i < 20; i++) {
+        frame = &RiderAnimSets[0][MenuJetSkiAnimIdx[0]]->tracks[i]->frames[MenuJetSkiAnimFrame[0]];
+        m[0][2] = (1.0f / 127) * frame->dir[0];
+        m[1][2] = (1.0f / 127) * frame->dir[1];
+        m[2][2] = (1.0f / 127) * frame->dir[2];
+        m[0][1] = (1.0f / 127) * frame->up[0];
+        m[1][1] = (1.0f / 127) * frame->up[1];
+        m[2][1] = (1.0f / 127) * frame->up[2];
+        m[0][0] = m[1][1] * m[2][2] - m[2][1] * m[1][2];
+        m[1][0] = m[2][1] * m[0][2] - m[0][1] * m[2][2];
+        m[2][0] = m[0][1] * m[1][2] - m[1][1] * m[0][2];
+        m[0][3] = (1.0f / 16) * frame->pos[0];
+        m[1][3] = (1.0f / 16) * frame->pos[1];
+        m[2][3] = (1.0f / 16) * frame->pos[2];
+        PSMTXConcat(rot, m, sJetSkiViewPosMtx[0][i]);
+        PSMTXConcat(Cameras[0].viewMtxMaybe, sJetSkiViewPosMtx[0][i], JetSkiPartModelViewMtxsPerWindow[0][i]);
+        for (j = 0; j < 3; j++) {
+            JetSkiPartNrmMtxsPerWindow[0][i][j][0] = JetSkiPartModelViewMtxsPerWindow[0][i][j][0];
+            JetSkiPartNrmMtxsPerWindow[0][i][j][1] = JetSkiPartModelViewMtxsPerWindow[0][i][j][1];
+            JetSkiPartNrmMtxsPerWindow[0][i][j][2] = JetSkiPartModelViewMtxsPerWindow[0][i][j][2];
+        }
+    }
+    lbl_80691DBE = lbl_80691DC0[0] ? 1 : lbl_80691DBE;
+    if (++MenuJetSkiAnimFrame[0] >= RiderAnimSets[0][MenuJetSkiAnimIdx[0]]->tracks[0]->numFrames) {
+        MenuJetSkiAnimIdx[0] ^= 1;
+        MenuJetSkiAnimFrame[0] = 0;
+        lbl_80691DC0[0] = 0;
+    }
+    {
+        u16 token;
+
+        do {
+            token = GXReadDrawSync();
+        } while (token != RiderDrawnDrawSyncToken && token != 0xB000);
+    }
+    DrawJetSkiScene = JetSkis[0].qvStructs[0].scenePtr;
+    DrawJetSkiCurGeom = (GeomStruct*)DrawJetSkiScene->objectPtrArray[0];
+    JetSkis[0].riderVertViewPos = DrawJetSkiCurGeom->verts.f32;
+    JetSkis[0].riderVertViewNormal = DrawJetSkiCurGeom->nrm.data;
+    SkinRiderVertsToViewSpace(0);
+    DCStoreRange(JetSkis[0].riderVertViewPos, JetSkis[0].numRiderVerts * sizeof(Vec));
+    DCStoreRange(JetSkis[0].riderVertViewNormal, JetSkis[0].numRiderVerts * sizeof(Vec));
+    if (CurrentMenu == 2 && NextMenu == -1 && CharacterColor != JetSkis[0].customColorIdx) {
+        CharacterColor = JetSkis[0].customColorIdx;
+        memcpy(CurJetSkiQv->texPalette, Player1JsrtplusVariants[CharacterColor].addr,
+               Player1JsrtplusVariants[CharacterColor].length);
+        DCStoreRange(CurJetSkiQv->texPalette, Player1JsrtplusVariants[CharacterColor].length);
+        UnpackTexPalette(CurJetSkiQv->texPalette);
     }
 }
 
@@ -2066,6 +2435,123 @@ void DrawJetSkiLod3Unlit(void) {
             GXCallDisplayList(dl->setupDL, dl->setupDLSize & 0xFFFF);
             GXCallDisplayList(DrawJetSkiCurGeom->subMeshes[j].dl->data, DrawJetSkiCurGeom->subMeshes[j].dl->size);
         }
+    }
+}
+
+// LerpBoneFrame (wrAnim.c) for the packed frames of an animation: lerps the position and the two
+// directions, normalizes them and makes them orthogonal again.
+// TODO: float registers only.
+void LerpAnimFrame(AnimFrame* out, AnimFrame* a, AnimFrame* b, f32 t) {
+    f32 dx;
+    f32 dy;
+    f32 dz;
+    f32 ux;
+    f32 uy;
+    f32 uz;
+    f32 sx;
+    f32 sy;
+    f32 sz;
+    f32 lenSq;
+    f32 scale;
+
+    out->pos[0] = a->pos[0] + t * (b->pos[0] - a->pos[0]);
+    out->pos[1] = a->pos[1] + t * (b->pos[1] - a->pos[1]);
+    out->pos[2] = a->pos[2] + t * (b->pos[2] - a->pos[2]);
+
+    dx = a->dir[0] + t * (b->dir[0] - a->dir[0]);
+    dy = a->dir[1] + t * (b->dir[1] - a->dir[1]);
+    dz = a->dir[2] + t * (b->dir[2] - a->dir[2]);
+    if ((lenSq = dx * dx + dy * dy + dz * dz) != 0.0f) {
+        scale = 1.0f / sqrtf(lenSq);
+        dx *= scale;
+        dy *= scale;
+        dz *= scale;
+
+        ux = a->up[0] + t * (b->up[0] - a->up[0]);
+        uy = a->up[1] + t * (b->up[1] - a->up[1]);
+        uz = a->up[2] + t * (b->up[2] - a->up[2]);
+        if ((lenSq = ux * ux + uy * uy + uz * uz) != 0.0f) {
+            scale = 1.0f / sqrtf(lenSq);
+            ux *= scale;
+            uy *= scale;
+            uz *= scale;
+
+            sx = uy * dz - uz * dy;
+            sy = uz * dx - ux * dz;
+            sz = ux * dy - uy * dx;
+            if ((lenSq = sx * sx + sy * sy + sz * sz) != 0.0f) {
+                scale = 1.0f / sqrtf(lenSq);
+                sx *= scale;
+                sy *= scale;
+                sz *= scale;
+                out->up[0] = (dy * sz - dz * sy) / (1.0f / 127);
+                out->up[1] = (dz * sx - dx * sz) / (1.0f / 127);
+                out->up[2] = (dx * sy - dy * sx) / (1.0f / 127);
+                out->dir[0] = dx / (1.0f / 127);
+                out->dir[1] = dy / (1.0f / 127);
+                out->dir[2] = dz / (1.0f / 127);
+            }
+        }
+    }
+}
+
+// Advances the animation of the dolphin that the rider rides, at the jetski's speed, and builds
+// its part matrices on the jetski's bone 19.
+// TODO: the original doesn't reload dolphin->type for numFrames after the store to DolphinAnimTime
+// (RiderDolphin.type read directly is worse), and registers.
+void UpdateDolphinModeAnim(void) {
+    AnimalStruct* dolphin;
+    AnimData** anims;
+    f32 speed;
+    s32 numFrames;
+    f32 frac;
+    s32 i;
+    AnimFrame* frames;
+    AnimFrame* frame;
+    AnimFrame tmp;
+    Mtx base;
+    Mtx m;
+
+    dolphin = &RiderDolphin;
+    anims = AnimalDefinitions[dolphin->type].anims;
+    speed = (5.0f + JetSkis[0].curSpeed) / 25.0f;
+    if (speed > 1.0f) {
+        speed = 1.0f;
+    }
+    DolphinAnimTime += speed;
+    numFrames = AnimalDefinitions[dolphin->type].anims[dolphin->animIdx]->tracks[0]->numFrames;
+    if (DolphinAnimTime >= numFrames) {
+        DolphinAnimTime = 0.0f;
+    }
+    dolphin->animFrame = DolphinAnimTime;
+    frac = DolphinAnimTime - dolphin->animFrame;
+    frame = &tmp;
+    PSMTXCopy(JetSkiPartModelViewMtxsPerWindow[0][19], base);
+    for (i = 0; i < 6; i++) {
+        frames = anims[dolphin->animIdx]->tracks[i]->frames;
+        if (frac == 0.0f) {
+            frame = &frames[dolphin->animFrame];
+        } else {
+            LerpAnimFrame(frame, &frames[dolphin->animFrame], &frames[(dolphin->animFrame + 1) % numFrames], frac);
+        }
+        if (i == 0) {
+            memcpy(&lbl_805B014C, frame, sizeof(AnimFrame));
+        } else if (i == 1) {
+            memcpy(&lbl_805B0140, frame, sizeof(AnimFrame));
+        }
+        m[0][2] = (1.0f / 127) * frame->dir[0];
+        m[1][2] = (1.0f / 127) * frame->dir[1];
+        m[2][2] = (1.0f / 127) * frame->dir[2];
+        m[0][1] = (1.0f / 127) * frame->up[0];
+        m[1][1] = (1.0f / 127) * frame->up[1];
+        m[2][1] = (1.0f / 127) * frame->up[2];
+        m[0][0] = m[1][1] * m[2][2] - m[2][1] * m[1][2];
+        m[1][0] = m[2][1] * m[0][2] - m[0][1] * m[2][2];
+        m[2][0] = m[0][1] * m[1][2] - m[1][1] * m[0][2];
+        m[0][3] = (1.0f / 16) * frame->pos[0];
+        m[1][3] = (1.0f / 16) * frame->pos[1];
+        m[2][3] = (1.0f / 16) * frame->pos[2];
+        PSMTXConcat(base, m, dolphin->mtxs[PlayerWindowToRender][i]);
     }
 }
 

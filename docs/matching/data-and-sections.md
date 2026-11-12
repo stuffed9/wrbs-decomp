@@ -107,6 +107,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: initJetDolphin's last `OSPanic` passes `"wrjetskidraw.fn"`, and that string and the message come before `"wrjetskidraw.c"`, though initJetDolphin is in the middle of the TU.
   A non-`static` function in `src/wrjetskidraw.fn`, included before the other functions, matched: MWCC inlines it into its caller, its standalone copy puts the strings first, and the linker strips that copy.
   The same function as `static inline` put its strings after the ones of the functions before initJetDolphin.
+- **`.sdata2` constants are created when a function's code is generated, so their order is the order the functions are compiled in.**
+  A non-`static` `inline` function is not compiled at its definition: MWCC (`CInline.c`) generates it in place if something referenced it earlier (a pointer in a table), and otherwise right after the first function that references it without inlining it, with its constants there too.
+  Seen here: LerpAnimFrame, `inline` in the `.fn`, landed after its probe caller with UpdateDolphinModeAnim inlined into the caller, so it is not how the original got their constants before SetupJetSkiLighting's while their code is at the end of the TU (not solved).
 - **Not solved: a `.sdata2` constant that only the last function uses, placed among the constants of functions far before it.**
   Seen here: wrBuoy's unsigned int-to-float constant (`0x4330000000000000`, used only by DrawRaceRankIndicators) sits after UpdateDeformableObjVertHeights' constants.
   An inlined `static` helper for the color fade defined at that spot did not move it, so it may come from a function the linker stripped.
