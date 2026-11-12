@@ -25,6 +25,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **`li rN, 1` ... `li rN, 0`, then `cmpwi rN, 0; beq`** is a condition compared with 0: `if ((x < -1.0f || x > 1.0f) != 0)` (acos), `if ((negX && !negY) != 0)` (atan2).
   A plain `if (a || b)` branches directly; `== 1` and `!!` don't give the flag, and neither does a named `int` local in atan2 (right code, wrong frame).
   A flag from a compare that is `li 1; b; li 0` is `neg = x < 0.0f ? 1 : 0;`; `neg = x < 0.0f;` gives `mfcr; srwi` instead (atan2).
+  A chain of nested flags (`li r3, 1; addi r4, r3, 0; addi r5, r3, 0`, then a `li 0` for each group that fails, then `cmpwi r3, 0; beq; li r3, 1; b; li r3, 0`) is a parenthesized `||` group inside another `||`, with `? 1 : 0` on the whole: `x = (lod == 3 || (a == 2 || (a == 6 && b == 16) || (a == 3 && b == 19))) ? 1 : 0;` (initJetDolphin, 0 wrong lines; 45 without `? 1 : 0`, 85 with the `||` chain flattened).
 - **Assigning in a condition also keeps fields in registers.**
   `subi r7, r5, 12; extsh r5, r7; sth r7, y; cmpw r5, r8` is `if ((p->y -= 12) < p->targetY)`: the `extsh` models the truncated value of the assignment, and no field is reloaded (CreditsStateUpdate).
   An extra `addi rL, rT, 0` after every `lha` of a search loop went away with `if ((l = &a[i])->state == 0) break;` (same function).

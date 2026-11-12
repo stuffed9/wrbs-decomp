@@ -117,6 +117,16 @@ typedef struct JetSkiCollisionProbes {
     HullPoint* rightBottomPoint; // 0x2C
 } JetSkiCollisionProbes;
 
+// A rider vertex in the skin file, blended from 1 or 2 bones. The file stores offsets, which
+// ReadJetSkiSkinARAM turns into pointers.
+typedef struct RiderSkinVert {
+    u16 numBones; // 0x0
+    Vec* pos; // 0x4: numBones entries, in the space of each bone
+    Vec* nrm; // 0x8: numBones entries
+    u16* boneIdx; // 0xC: numBones entries
+    f32* weights; // 0x10: numBones entries, NULL with 1 bone
+} RiderSkinVert;
+
 typedef struct JetSki {
     f32 gravityY; // 0x0
     f32 stationFactorNear; // 0x4
@@ -332,9 +342,9 @@ typedef struct JetSki {
     u8 overlayTexAlphaAtPos; // 0x10CD
     u8 unk10CE[2]; // 0x10CE
     QvStruct qvStructs[4]; // 0x10D0
-    void* riderSkinVerts; // 0x1160
+    RiderSkinVert* riderSkinVerts; // 0x1160
     Vec* riderVertViewPos; // 0x1164
-    s32* riderVertViewNormal; // 0x1168
+    Vec* riderVertViewNormal; // 0x1168
     s32 numRiderVerts; // 0x116C
     s32 customColorIdx; // 0x1170
     s8 skipCpuUpdate; // 0x1174

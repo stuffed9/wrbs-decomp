@@ -70,6 +70,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **`li r0, N; sraw rD, rS, r0` for a constant shift is a compound assignment.**
   `x >> 2` gives `srawi`, or folds with a mask into `extrwi`, while `x >>= 2` loads the count into a register.
   Seen here: `u8 zoneIdx = zone & 0xC; zoneIdx >>= 2;` (GetAmbientZoneReverb, 5 wrong lines to 0, and UpdateAmbientZoneCrossfadeMaybe_8003d584, 17 to 0); MemCardUpdate has the same shape for `lbl_80691AB4 >>= 1`.
+- **Integer constants fold only when they are next to each other in the expression**: `n * 20 * sizeof(Mtx)` is `(n * 20) * 48`, two `mulli`s (`0x14`, then `0x30`), while `20 * sizeof(Mtx) * n` folds to one `mulli 0x3C0`.
+  Seen here: `OSAlloc(20 * sizeof(Mtx) * NumHumanPlayers)` (InitJetSkiMemory, 10 wrong lines to 6, the rest data offsets).
 - **`cmplw` followed by `divw` on one parameter can be a signed parameter compared with an unsigned field.**
   Seen here: with `s32 x`, `x <= points[0].x` compares unsigned, and after `x -= x0` the division is signed; with `u32 x` the division was `divwu` (EvalSfxCurve, instruction selection only, its registers still differ).
 - **`clrlwi rX, r3, 16` right after a call that returns `u16`, instead of at the use** means the local is `s32`, not `u16`.

@@ -103,6 +103,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The linker strips unused functions, but their string literals stay in `.data`, in source order (quickView: `QvInit`'s messages).
   To rebuild the data, put them in a static dummy function where the stripped one was (tww's `DEAD_STRING`): `static void StrippedQvInit(void) { OSReport("QvInit: error, ..."); }`.
   MWCC still emits it, and the linker strips it again (wrLoader links with three of them).
+- **A `__FILE__` string that is not the TU's name is an included file**, and the place of its strings in `.data` says where it was included.
+  Seen here: initJetDolphin's last `OSPanic` passes `"wrjetskidraw.fn"`, and that string and the message come before `"wrjetskidraw.c"`, though initJetDolphin is in the middle of the TU.
+  A non-`static` function in `src/wrjetskidraw.fn`, included before the other functions, matched: MWCC inlines it into its caller, its standalone copy puts the strings first, and the linker strips that copy.
+  The same function as `static inline` put its strings after the ones of the functions before initJetDolphin.
 - **Not solved: a `.sdata2` constant that only the last function uses, placed among the constants of functions far before it.**
   Seen here: wrBuoy's unsigned int-to-float constant (`0x4330000000000000`, used only by DrawRaceRankIndicators) sits after UpdateDeformableObjVertHeights' constants.
   An inlined `static` helper for the color fade defined at that spot did not move it, so it may come from a function the linker stripped.

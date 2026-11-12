@@ -67,6 +67,14 @@ extract:
     binary: assets/RankIndicatorTexPalette.tpl
     header: assets/RankIndicatorTexPalette.inc
     header_type: raw
+  - symbol: JetSkiSpecTexPalette
+    binary: assets/JetSkiSpecTexPalette.tpl
+    header: assets/JetSkiSpecTexPalette.inc
+    header_type: raw
+  - symbol: JetSkiBodySpecTexPalette
+    binary: assets/JetSkiBodySpecTexPalette.tpl
+    header: assets/JetSkiBodySpecTexPalette.inc
+    header_type: raw
   - symbol: DspSlave
     binary: assets/DspSlave.bin
     header: assets/DspSlave.inc

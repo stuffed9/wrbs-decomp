@@ -6,6 +6,7 @@
 #include <dolphin.h>
 
 typedef struct FileContents FileContents;
+typedef struct AramFile AramFile;
 
 void BootInit(void);
 
@@ -16,6 +17,7 @@ void EndFrameAndPresent(void);
 void LoadFileCallback(s32 result, DVDFileInfo* fileInfo);
 void LoadFileAsync(char* filename, FileContents* dest, DVDFileInfo* fileInfo, DVDCallback callback);
 void CopyFileFragmentFromDVDToSRAM(FileContents* fragment, FileContents* dest, DVDFileInfo* fileInfo, DVDCallback callback);
+void CopyToARAMSync(void* src, AramFile* dest);
 void* CopyARAMToSRAM(u32 aramAddr, u32 length);
 void HandleDiscError(void);
 void ResetGXDrawState(void);

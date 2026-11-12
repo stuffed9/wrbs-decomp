@@ -1,0 +1,15 @@
+// Included by wrjetskidraw.c. The game's strings have "wrjetskidraw.fn" as the __FILE__ of
+// initJetDolphin's last panic, and they come before the strings of wrjetskidraw.c, so this file
+// was included near the top. Only this function is known to come from it.
+
+// TODO: fabricated name. The OSPanic line, 1665, says that the original file was much longer.
+void InitRiderDolphin(void) {
+    memset(&RiderDolphin, 0, sizeof(AnimalStruct));
+    RiderDolphin.type = 1;
+    RiderDolphin.numParts = AnimalDefinitions[RiderDolphin.type].numMtxs_0xa;
+    RiderDolphin.scale = 1.2f;
+    RiderDolphin.animIdx = 1;
+    if ((RiderDolphin.mtxs[0] = OSAlloc(6 * sizeof(Mtx))) == NULL) {
+        OSPanic(__FILE__, 1665, "initJetDolphin: error, cannot allocate memory\n");
+    }
+}

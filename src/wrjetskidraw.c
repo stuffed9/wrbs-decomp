@@ -1,11 +1,19 @@
 #include <dolphin.h>
 #include <string.h>
+#include <placeholder.h>
 #include <charPipeline/texPalette.h>
+#include <wr/animal.h>
+#include <wr/camera.h>
+#include <wr/camerashot.h>
 #include <wr/filecontents.h>
 #include <wr/jetski.h>
 #include <wr/quickview.h>
+#include <wr/racecontext.h>
 #include <wr/rideranim.h>
+#include <wr/waveDraw.h>
+#include <wr/weatherparams.h>
 #include <wr/wrMain.h>
+#include <wr/wrViewport.h>
 #include <wr/wrjetskidraw.h>
 
 // Draws the jetskis and their riders (and the rider on the dolphin), in every lod, and loads and
@@ -18,58 +26,313 @@ extern s32 jsrtplusFileEntryNum;
 extern u32 lbl_80691DAC;
 extern s32 LoadFileInProgress;
 extern u16 RiderDrawnDrawSyncToken;
-extern u8 lbl_8033C9C0[];
-extern u8 lbl_8033DA00[];
 
 extern s16 NumHumanPlayers;
+extern s16 GameKind_80690fe6;
 extern s32 NextGameState;
+extern s32 NumCharactersInRace;
+extern s16 PlayerWindowToRender;
+extern s16 CourseId;
+extern s16 WeatherIndex;
+extern s32 CurrentMenu;
+extern s32 NextMenu;
+extern s32 CharacterSelection;
+extern s32 CharacterColor;
+extern WeatherParams* CurWeatherParams;
+extern Camera Cameras[];
+extern RaceContext RaceContexts[];
+extern CameraShot lbl_803DFEAC[];
+extern char EndOfRacePhase;
+extern s32 ReplayTargetPlayer;
+extern s16 RaceControlModeMaybe;
+extern Mtx CurViewMtx;
+extern GXColor JetSkiLight0Color[2];
+extern GXColor JetSkiAmbientColor;
+extern GXColor JetSkiMatColor;
 
 void SkinRiderVertsToViewSpace(s32 playerIdx);
+void DrawJetSkiLod3Unlit(void);
+void LoadRiderAnimsFromARAM(void);
+void DrawJetSkiLod0(void);
+void DrawJetSkiCloseCam(void);
+void DrawCloseCamRiderTranslucentParts(void);
+void DrawJetSkiLod0Night(void);
+void DrawJetSkiCloseCamNight(void);
+void DrawCloseCamRiderTranslucentPartsNight(void);
+void DrawJetSkiLod0Reward(void);
+void DrawRiderOnDolphin(void);
+void DrawRiderOnDolphinNight(void);
+void DrawRiderOnDolphinCloseCam(void);
+void DrawRiderOnDolphinCloseCamNight(void);
+void DrawJetSkiLod1Or2(void);
+void fn_80100590(void);
+void DrawCloseCamRiderTranslucentPartsLod1Or2(void);
+void DrawJetSkiLod1Or2Night(void);
+void DrawJetSkiCloseCamLod1Or2(void);
 void InitJetSkiModelsMultiOrReward(void);
+void ReadJetSkiSkinARAM(u8* skin, s32 playerIdx);
 void initJetDolphin(void);
 
 // The 3x3 matrix type of later SDKs, for GXLoadNrmMtxImm3x3
 typedef f32 Mtx33[3][3];
 
+// .data
+
+u32 GXPosMtxIds[10] = {
+    GX_PNMTX0, GX_PNMTX1, GX_PNMTX2, GX_PNMTX3, GX_PNMTX4, GX_PNMTX5, GX_PNMTX6, GX_PNMTX7, GX_PNMTX8, GX_PNMTX9,
+};
+
+Mtx lbl_8033C968 = {
+    { 1.0f, 0.0f, 0.0f, 0.0f },
+    { 0.0f, 1.0f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 1.0f, 0.0f },
+};
+
+// The jetski drawn with the close camera functions in each window, or -1
+s32 CloseCamCharPerWindow[4] = { -1, -1, -1, -1 };
+
+// TPL files of the specular textures: for the other parts, and for the body
+u8 JetSkiSpecTexPalette[0x1040] ATTRIBUTE_ALIGN(32) = {
+#include "assets/JetSkiSpecTexPalette.inc"
+};
+
+u8 JetSkiBodySpecTexPalette[0x1190] ATTRIBUTE_ALIGN(32) = {
+#include "assets/JetSkiBodySpecTexPalette.inc"
+};
+
+void (*JetSkiDrawFuncs[11])(void) = {
+    DrawJetSkiLod0,
+    DrawJetSkiCloseCam,
+    DrawCloseCamRiderTranslucentParts,
+    DrawJetSkiLod0Night,
+    DrawJetSkiCloseCamNight,
+    DrawCloseCamRiderTranslucentPartsNight,
+    DrawJetSkiLod0Reward,
+    DrawRiderOnDolphin,
+    DrawRiderOnDolphinNight,
+    DrawRiderOnDolphinCloseCam,
+    DrawRiderOnDolphinCloseCamNight,
+};
+
+// The same as the first 6 of JetSkiDrawFuncs, for lods 1 and 2.
+void (*JetSkiLod1Or2DrawFuncs[6])(void) = {
+    DrawJetSkiLod1Or2,
+    fn_80100590,
+    DrawCloseCamRiderTranslucentPartsLod1Or2,
+    DrawJetSkiLod1Or2Night,
+    DrawJetSkiCloseCamLod1Or2,
+    DrawCloseCamRiderTranslucentPartsLod1Or2,
+};
+
 // .bss, in the order of the original's pool
 
 static Mtx* JetSkiPartModelViewMtxsPerWindow[4]; // 0x0
 static Mtx33* JetSkiPartNrmMtxsPerWindow[4]; // 0x10
-static u8 lbl_8065AAB0[0xEC]; // 0x20, TODO: not split into objects yet
+static u8 lbl_8065AAB0[0x6C]; // 0x20, TODO: not split into objects yet
+static GXLightObj JetSkiLightObjs[2]; // 0x8C
 static s32 MenuJetSkiAnimIdx[4]; // 0x10C, TODO: the types of these two are a guess
 static s32 MenuJetSkiAnimFrame[4]; // 0x11C
 static DVDFileInfo Player1JsrtplusFileInfo; // 0x12C
 static FileContents Player1JsrtplusVariants[4]; // 0x168
 static FileContents JsrtplusFragments[8]; // 0x188
 static GXTexObj JetSkiSpecTexObj; // 0x1C8
-static GXTexObj lbl_8065AC78; // 0x1E8
+static GXTexObj JetSkiBodySpecTexObj; // 0x1E8
 static u8 lbl_8065AC98[0xF0]; // 0x208, TODO: not split into objects yet
 
 Mtx sJetSkiViewPosMtx[8][20]; // 0x2F8
 s8 JetSkiLodPerWindow[4][8]; // 0x20F8
-u8 lbl_8065CBA8[0x140]; // 0x2118, TODO: not split into objects yet
-AramFile lbl_8065CCE8[32]; // 0x2258
+AnimalStruct RiderDolphin; // 0x2118: the dolphin that the rider rides in dolphin mode
+Vec JetSkiLight0Pos; // 0x2240: in view space
+Vec JetSkiLight1Pos; // 0x224C
+AramFile JetSkiGeomAramFiles[32]; // 0x2258: 4 per character, one per lod
 AramFile JsrtplusAramFiles[8]; // 0x2358
-AramFile lbl_8065CE28[8]; // 0x2398
+AramFile RiderSkinAramFiles[8]; // 0x2398
 FileContents JsrtplusEntryTable[32]; // 0x23D8
 FileContents lbl_8065CF68[8]; // 0x24D8
 DVDFileInfo lbl_8065CFA8[8]; // 0x2518
 
-static TEXPalettePtr lbl_80691D98;
-static TEXPalettePtr lbl_80691D9C;
+// .sbss
+
+s32 DrawJetSkiCharIdx;
+u8 DeferCloseCamRiderPerWindow[4];
+extern s32 lbl_80691324;
+extern FileContents courseEnvFileContents[];
+extern AnimalDefinition* AnimalDefinitions;
+extern QvStruct* CurJetSkiQv;
+
+static TEXPalettePtr JetSkiSpecTpl;
+static TEXPalettePtr JetSkiBodySpecTpl;
+s32 MenuJetSkiReloadDelay;
+u8 MenuJetSkiAlpha;
 
 // TODO: fabricated. It puts the globals in their order of first use, until the functions that use
 // them first (DrawJetSkis and the others at the start of the file) are written.
 static void PoolOrderPlaceholder(void) {
     sJetSkiViewPosMtx[0][0][0][0] = 0.0f;
     JetSkiLodPerWindow[0][0] = 0;
-    lbl_8065CBA8[0] = 0;
-    lbl_8065CCE8[0].aramAddr = 0;
+    RiderDolphin.type = 0;
+    JetSkiLight0Pos.x = 0.0f;
+    JetSkiLight1Pos.x = 0.0f;
+    JetSkiGeomAramFiles[0].aramAddr = 0;
     JsrtplusAramFiles[0].aramAddr = 0;
-    lbl_8065CE28[0].aramAddr = 0;
+    RiderSkinAramFiles[0].aramAddr = 0;
     JsrtplusEntryTable[0].addr = NULL;
     lbl_8065CF68[0].addr = NULL;
     lbl_8065CFA8[0].length = 0;
+}
+
+#include "wrjetskidraw.fn"
+
+// TODO: the up vector of a C_MTXLookAt in UpdateJetSkiLodsAndViewMatrices; it comes after the
+// strings of wrjetskidraw.fn
+Vec lbl_8033EC14 = { 0.0f, -1.0f, 0.0f };
+
+void DrawCloseCamRiderTranslucentDeferred(void) {
+    if (!DeferCloseCamRiderPerWindow[PlayerWindowToRender] || NextGameState == 9 || NextGameState == 10) {
+        return;
+    }
+    SetupJetSkiLighting();
+    if (CourseId == 2 || (CourseId == 6 && WeatherIndex == 16) || (CourseId == 3 && WeatherIndex == 19)) {
+        JetSkiDrawFuncs[5]();
+    } else {
+        JetSkiDrawFuncs[2]();
+    }
+    DisableChanLighting();
+}
+
+// TODO: 2 wrong lines: the original reloads DrawJetSkiCharIdx for the compare with
+// ReplayTargetPlayer (and indexes lbl_803DFEAC with the old value).
+void DrawJetSkisAllWindows(s16 start, s16 end) {
+    s16 anyLod3;
+    s16 lod;
+
+    for (PlayerWindowToRender = start; PlayerWindowToRender < end; PlayerWindowToRender++) {
+        SetupWindowViewportAndCamera();
+        SetupJetSkiLighting();
+        anyLod3 = FALSE;
+        for (DrawJetSkiCharIdx = 0; DrawJetSkiCharIdx < NumCharactersInRace; DrawJetSkiCharIdx++) {
+            if (JetSkiLodPerWindow[PlayerWindowToRender][DrawJetSkiCharIdx] == -1) {
+                continue;
+            }
+            if (Cameras[PlayerWindowToRender].camProximity == 3 && NextGameState == 5 && RaceControlModeMaybe == 3 &&
+                DrawJetSkiCharIdx == PlayerWindowToRender && !RaceContexts[PlayerWindowToRender].raceFinished &&
+                !RaceContexts[PlayerWindowToRender].retireStatus) {
+                // Drawn last, with the close camera functions
+                CloseCamCharPerWindow[PlayerWindowToRender] = DrawJetSkiCharIdx;
+            } else if (EndOfRacePhase != 3 || DrawJetSkiCharIdx != ReplayTargetPlayer ||
+                       (lbl_803DFEAC[DrawJetSkiCharIdx].cameraType != 9 &&
+                        !lbl_803DFEAC[DrawJetSkiCharIdx].hideTargetModelMaybe)) {
+                lod = JetSkiLodPerWindow[PlayerWindowToRender][DrawJetSkiCharIdx] % 4;
+                if (lod == 0) {
+                    JetSkiDrawFuncs[3]();
+                } else if (lod == 1 || lod == 2) {
+                    JetSkiLod1Or2DrawFuncs[3]();
+                } else {
+                    anyLod3 = TRUE;
+                }
+            }
+        }
+        if (anyLod3) {
+            GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_CLAMP, GX_AF_NONE);
+            GXSetChanMatColor(GX_COLOR0A0, JetSkiLight0Color[0]);
+            for (DrawJetSkiCharIdx = 0; DrawJetSkiCharIdx < NumCharactersInRace; DrawJetSkiCharIdx++) {
+                if (JetSkiLodPerWindow[PlayerWindowToRender][DrawJetSkiCharIdx] % 4 == 3) {
+                    DrawJetSkiLod3Unlit();
+                }
+            }
+            if (CloseCamCharPerWindow[PlayerWindowToRender] != -1) {
+                GXSetChanCtrl(GX_COLOR0, GX_TRUE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT6 | GX_LIGHT7, GX_DF_CLAMP,
+                              GX_AF_NONE);
+            }
+        }
+        if (CloseCamCharPerWindow[PlayerWindowToRender] != -1) {
+            GXSetChanMatColor(GX_COLOR0A0, JetSkiLight0Color[0]);
+            for (DrawJetSkiCharIdx = 0; DrawJetSkiCharIdx < NumCharactersInRace; DrawJetSkiCharIdx++) {
+                if (JetSkiLodPerWindow[PlayerWindowToRender][DrawJetSkiCharIdx] % 4 == 3) {
+                    DrawJetSkiLod3Unlit();
+                }
+            }
+            DrawJetSkiCharIdx = CloseCamCharPerWindow[PlayerWindowToRender];
+            GXSetDrawSync(0xB004);
+            if (JetSkiLodPerWindow[PlayerWindowToRender][DrawJetSkiCharIdx] % 4 == 0) {
+                JetSkiDrawFuncs[4]();
+            } else {
+                JetSkiLod1Or2DrawFuncs[4]();
+            }
+        }
+    }
+    DisableChanLighting();
+}
+
+void DrawCloseCamRiderTranslucentAllWindows(s16 start, s16 end) {
+    for (PlayerWindowToRender = start; PlayerWindowToRender < end; PlayerWindowToRender++) {
+        if (DeferCloseCamRiderPerWindow[PlayerWindowToRender]) {
+            SetupWindowViewportAndCamera();
+            SetupJetSkiLighting();
+            if (JetSkiLodPerWindow[PlayerWindowToRender][PlayerWindowToRender] % 4 == 0) {
+                JetSkiDrawFuncs[5]();
+            } else {
+                JetSkiLod1Or2DrawFuncs[5]();
+            }
+        }
+    }
+    DisableChanLighting();
+}
+
+// Two lights far away in the directions of the weather's light positions, and at night the
+// ambient color brightened by the overlay texture under the jetski.
+void SetupJetSkiLighting(void) {
+    GXColor color;
+    s16 c;
+
+    GXSetNumChans(1);
+    GXSetChanCtrl(GX_COLOR0, GX_TRUE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT6 | GX_LIGHT7, GX_DF_CLAMP, GX_AF_NONE);
+    GXSetChanCtrl(GX_ALPHA0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    JetSkiLight0Pos.x =
+        -1048576.0f * (JetSkis[PlayerWindowToRender].position.x - CurWeatherParams->jetSkiLight0Pos.x);
+    JetSkiLight0Pos.y =
+        -1048576.0f * (100.0f + JetSkis[PlayerWindowToRender].position.y - CurWeatherParams->jetSkiLight0Pos.y);
+    JetSkiLight0Pos.z =
+        -1048576.0f * (JetSkis[PlayerWindowToRender].position.z - CurWeatherParams->jetSkiLight0Pos.z);
+    PSMTXMultVec(CurViewMtx, &JetSkiLight0Pos, &JetSkiLight0Pos);
+    JetSkiLight1Pos.x =
+        -1048576.0f * (JetSkis[PlayerWindowToRender].position.x - CurWeatherParams->jetSkiLight1Pos.x);
+    JetSkiLight1Pos.y =
+        -1048576.0f * (100.0f + JetSkis[PlayerWindowToRender].position.y - CurWeatherParams->jetSkiLight1Pos.y);
+    JetSkiLight1Pos.z =
+        -1048576.0f * (JetSkis[PlayerWindowToRender].position.z - CurWeatherParams->jetSkiLight1Pos.z);
+    PSMTXMultVec(CurViewMtx, &JetSkiLight1Pos, &JetSkiLight1Pos);
+    GXInitLightPos(&JetSkiLightObjs[0], JetSkiLight0Pos.x, JetSkiLight0Pos.y, JetSkiLight0Pos.z);
+    GXInitLightPos(&JetSkiLightObjs[1], JetSkiLight1Pos.x, JetSkiLight1Pos.y, JetSkiLight1Pos.z);
+    if (GameKind_80690fe6 != 3 &&
+        (CourseId == 2 || (CourseId == 6 && WeatherIndex == 16) || (CourseId == 3 && WeatherIndex == 19))) {
+        SampleOverlayTexRGBAt(JetSkis[PlayerWindowToRender].position.x, JetSkis[PlayerWindowToRender].position.z,
+                              &color.r);
+        c = color.r + JetSkiAmbientColor.r;
+        if (c > 255) {
+            c = 255;
+        }
+        color.r = c;
+        c = color.g + JetSkiAmbientColor.g;
+        if (c > 255) {
+            c = 255;
+        }
+        color.g = c;
+        c = color.b + JetSkiAmbientColor.b;
+        if (c > 255) {
+            c = 255;
+        }
+        color.b = c;
+        GXSetChanAmbColor(GX_COLOR0A0, color);
+    } else {
+        GXSetChanAmbColor(GX_COLOR0A0, JetSkiAmbientColor);
+    }
+    JetSkiMatColor.a = 0xFF;
+    GXSetChanMatColor(GX_COLOR0A0, JetSkiMatColor);
+    GXInitLightColor(&JetSkiLightObjs[0], JetSkiLight0Color[0]);
+    GXInitLightColor(&JetSkiLightObjs[1], JetSkiLight0Color[1]);
+    GXLoadLightObjImm(&JetSkiLightObjs[0], GX_LIGHT6);
+    GXLoadLightObjImm(&JetSkiLightObjs[1], GX_LIGHT7);
 }
 
 void DisableChanLighting(void) {
@@ -87,15 +350,61 @@ void SkinRiderVertsPlayer0AfterDrawSync(void) {
     DCStoreRangeNoSync(JetSkis[0].riderVertViewNormal, JetSkis[0].numRiderVerts * sizeof(Vec));
 }
 
+void SkinRiderVertsAllPlayersAfterDrawSync(void) {
+    u16 token;
+
+    for (PlayerWindowToRender = 0; PlayerWindowToRender < NumCharactersInRace; PlayerWindowToRender++) {
+        if (NextGameState == 10 || JetSkiLodPerWindow[PlayerWindowToRender][PlayerWindowToRender] % 4 == 0) {
+            do {
+                token = GXReadDrawSync();
+            } while (token != (&RiderDrawnDrawSyncToken)[PlayerWindowToRender] && token != 0xB000);
+            SkinRiderVertsToViewSpace(PlayerWindowToRender);
+            DCStoreRangeNoSync(JetSkis[PlayerWindowToRender].riderVertViewPos,
+                               JetSkis[PlayerWindowToRender].numRiderVerts * sizeof(Vec));
+            DCStoreRangeNoSync(JetSkis[PlayerWindowToRender].riderVertViewNormal,
+                               JetSkis[PlayerWindowToRender].numRiderVerts * sizeof(Vec));
+        }
+    }
+    PlayerWindowToRender = 0;
+}
+
 void InitJetSkiSpecTextures(void) {
-    lbl_80691D98 = (TEXPalettePtr)lbl_8033C9C0;
-    UnpackTexPalette(lbl_80691D98);
-    TEXGetGXTexObjFromPalette(lbl_80691D98, &JetSkiSpecTexObj, 0);
+    JetSkiSpecTpl = (TEXPalettePtr)JetSkiSpecTexPalette;
+    UnpackTexPalette(JetSkiSpecTpl);
+    TEXGetGXTexObjFromPalette(JetSkiSpecTpl, &JetSkiSpecTexObj, 0);
     GXInitTexObjWrapMode(&JetSkiSpecTexObj, GX_CLAMP, GX_CLAMP);
-    lbl_80691D9C = (TEXPalettePtr)lbl_8033DA00;
-    UnpackTexPalette(lbl_80691D9C);
-    TEXGetGXTexObjFromPalette(lbl_80691D9C, &lbl_8065AC78, 0);
-    GXInitTexObjWrapMode(&lbl_8065AC78, GX_CLAMP, GX_CLAMP);
+    JetSkiBodySpecTpl = (TEXPalettePtr)JetSkiBodySpecTexPalette;
+    UnpackTexPalette(JetSkiBodySpecTpl);
+    TEXGetGXTexObjFromPalette(JetSkiBodySpecTpl, &JetSkiBodySpecTexObj, 0);
+    GXInitTexObjWrapMode(&JetSkiBodySpecTexObj, GX_CLAMP, GX_CLAMP);
+}
+
+void InitJetSkiMemory(void) {
+    u16 i;
+
+    for (i = 0; i < NumHumanPlayers; i++) {
+        if (GameKind_80690fe6 == 3) {
+            JetSkiPartModelViewMtxsPerWindow[i] = OSAlloc(20 * sizeof(Mtx) * NumHumanPlayers);
+            JetSkiPartNrmMtxsPerWindow[i] = OSAlloc(20 * sizeof(Mtx33) * NumHumanPlayers);
+        } else {
+            JetSkiPartModelViewMtxsPerWindow[i] = OSAlloc(8 * 20 * sizeof(Mtx));
+            JetSkiPartNrmMtxsPerWindow[i] = OSAlloc(8 * 20 * sizeof(Mtx33));
+        }
+        if (JetSkiPartModelViewMtxsPerWindow[i] == NULL || JetSkiPartNrmMtxsPerWindow[i] == NULL) {
+            OSPanic(__FILE__, 1546, "InitJetSkiMemory(): Can't allocate sJetSkiViewPosMtx memory");
+        }
+    }
+    for (i = 0; i < NumCharactersInRace; i++) {
+        JetSkis[i].poseSlots[0].numBones = JetSkis[i].poseSlots[1].numBones = JetSkis[i].poseSlots[2].numBones = 20;
+        // TODO: the size of a Mtx per bone, not a BoneFrame
+        JetSkis[i].poseSlots[0].bones = OSAlloc(20 * sizeof(Mtx));
+        JetSkis[i].poseSlots[1].bones = OSAlloc(20 * sizeof(Mtx));
+        JetSkis[i].poseSlots[2].bones = OSAlloc(20 * sizeof(Mtx));
+        if (JetSkis[i].poseSlots[0].bones == NULL || JetSkis[i].poseSlots[1].bones == NULL ||
+            JetSkis[i].poseSlots[2].bones == NULL) {
+            OSPanic(__FILE__, 1581, "InitJetSkiMemory(): Can't allocate memory for mtx tables");
+        }
+    }
 }
 
 // The header of jsrtplus.bin: a count, then the file offset of each of its 32 entries
@@ -127,6 +436,230 @@ void InitJetSkiModels(void) {
     }
 }
 
+// Loads the jetski models in single player: lod 0 and 1 for player 1 (not lod 2), lods 1 to 3 for
+// the others.
+void initJetDolphin(void) {
+    s16 i;
+    s16 lod;
+    s16 firstLod;
+    s16 idx;
+
+    for (i = 0; i < NumCharactersInRace; i++) {
+        memset(JetSkis[i].qvStructs, 0, 3 * sizeof(QvStruct));
+        JetSkis[i].riderSkinVerts = NULL;
+        JetSkis[i].riderVertViewNormal = NULL;
+        JetSkis[i].riderVertViewPos = NULL;
+        JetSkis[i].numRiderVerts = 0;
+    }
+    QvLoadMode = QV_MODE_JETSKI;
+    for (i = 0; i < NumCharactersInRace; i++) {
+        firstLod = i == 0 ? 0 : 1;
+        idx = JetSkis[i].character * 4;
+        idx = i == 0 ? idx : idx + 1;
+        for (lod = firstLod; lod < 4; lod++, idx++) {
+            if (i == 0 && lod == 2) {
+                continue;
+            }
+            // lod 3 and the night races
+            lbl_80691324 = (lod == 3 || (CourseId == 2 || (CourseId == 6 && WeatherIndex == 16) ||
+                                         (CourseId == 3 && WeatherIndex == 19)))
+                               ? 1
+                               : 0;
+            CurJetSkiQv = &JetSkis[i].qvStructs[lod];
+            if (lod == firstLod) {
+                if (NextGameState == 2) {
+                    CurJetSkiQv->texPalette = lbl_8065CF68[i].addr;
+                } else {
+                    CurJetSkiQv->texPalette =
+                        CopyARAMToSRAM(JsrtplusAramFiles[idx / 4].aramAddr, JsrtplusAramFiles[idx / 4].length);
+                }
+                UnpackTexPalette(CurJetSkiQv->texPalette);
+            } else {
+                CurJetSkiQv->texPalette = JetSkis[i].qvStructs[firstLod].texPalette;
+            }
+            CurJetSkiQv->sceneSizeBytes = JetSkiGeomAramFiles[idx].length;
+            CurJetSkiQv->scenePtr = CopyARAMToSRAM(JetSkiGeomAramFiles[idx].aramAddr, CurJetSkiQv->sceneSizeBytes);
+            if (QvInitDynamicNODVDLOAD(CurJetSkiQv) != 0) {
+                OSReport("QvInitDynamicNODVDLOAD failed for jetski geom lod0/lod1: %d\n", idx);
+                OSPanic(__FILE__, 1942, "QvInitDynamicNODVDLOAD failed for jetski geom");
+            }
+            if (i == 0 && lod == firstLod) {
+                ReadJetSkiSkinARAM(
+                    CopyARAMToSRAM(RiderSkinAramFiles[idx / 4].aramAddr, RiderSkinAramFiles[idx / 4].length), i);
+            }
+        }
+    }
+    QvLoadMode = 0;
+    if (GameKind_80690fe6 == 4 && JetSkis[0].dolphinMode == 1) {
+        InitRiderDolphin();
+    }
+}
+
+void InitJetSkiModelsMultiOrReward(void) {
+    s16 i;
+    s16 lod;
+    s16 firstLod;
+    s16 idx;
+
+    for (i = 0; i < NumCharactersInRace; i++) {
+        memset(JetSkis[i].qvStructs, 0, 3 * sizeof(QvStruct));
+        JetSkis[i].riderSkinVerts = NULL;
+        JetSkis[i].riderVertViewNormal = NULL;
+        JetSkis[i].riderVertViewPos = NULL;
+        JetSkis[i].numRiderVerts = 0;
+    }
+    lbl_80691324 = 1;
+    QvLoadMode = QV_MODE_JETSKI;
+    firstLod = (NumHumanPlayers == 2 || NextGameState == 10) ? 0 : 1;
+    for (i = 0; i < NumCharactersInRace; i++) {
+        idx = firstLod + JetSkis[i].character * 4;
+        for (lod = firstLod; lod < 4; lod++, idx++) {
+            CurJetSkiQv = &JetSkis[i].qvStructs[lod];
+            if (lod == firstLod) {
+                if (NextGameState == 10) {
+                    CurJetSkiQv->texPalette =
+                        CopyARAMToSRAM(JsrtplusAramFiles[idx / 4].aramAddr, JsrtplusAramFiles[idx / 4].length);
+                } else {
+                    CurJetSkiQv->texPalette = courseEnvFileContents[i + 2].addr;
+                }
+                UnpackTexPalette(CurJetSkiQv->texPalette);
+            } else {
+                CurJetSkiQv->texPalette = JetSkis[i].qvStructs[firstLod].texPalette;
+            }
+            CurJetSkiQv->sceneSizeBytes = JetSkiGeomAramFiles[idx].length;
+            CurJetSkiQv->scenePtr = CopyARAMToSRAM(JetSkiGeomAramFiles[idx].aramAddr, CurJetSkiQv->sceneSizeBytes);
+            if (QvInitDynamicNODVDLOAD(CurJetSkiQv) != 0) {
+                OSReport("QvInitDynamicNODVDLOAD failed for jetski geom lod0: %d\n", idx);
+                OSPanic(__FILE__, 2045, "QvInitDynamicNODVDLOAD failed for jetski geom");
+            }
+            if (lod == 0) {
+                ReadJetSkiSkinARAM(
+                    CopyARAMToSRAM(RiderSkinAramFiles[idx / 4].aramAddr, RiderSkinAramFiles[idx / 4].length), i);
+            }
+        }
+    }
+    QvLoadMode = 0;
+}
+
+// Turns the offsets in the rider skin file into pointers, and checks it against the rider geometry.
+// TODO: registers only: the original keeps skin in r31 and playerIdx * sizeof(JetSki) in r29 (we
+// swap them), and rotates i, offset and vert in the loop.
+void ReadJetSkiSkinARAM(u8* skin, s32 playerIdx) {
+    Scene* scene;
+    GeomStruct* geom;
+    s32 numVerts;
+    RiderSkinVert* vert;
+    s32 i;
+    s32 offset;
+    PAD_STACK(0x50);
+
+    scene = JetSkis[playerIdx].qvStructs[0].scenePtr;
+    if (scene == NULL) {
+        OSPanic(__FILE__, 2078, "ReadJetSkiSkinARAM(): Scene pointer is NULL!!!");
+    }
+    geom = (GeomStruct*)scene->objectPtrArray[0];
+    if (geom == NULL) {
+        OSPanic(__FILE__, 2083, "ReadJetSkiSkinARAM(): Object pointer is null!!!");
+    }
+    numVerts = geom->numVerts;
+    if (numVerts <= 0) {
+        OSPanic(__FILE__, 2088, "ReadJetSkiSkinARAM(): Vertex number is wrong!!");
+    }
+    JetSkis[playerIdx].riderVertViewPos = geom->verts.f32;
+    JetSkis[playerIdx].riderVertViewNormal = geom->nrm.data;
+    JetSkis[playerIdx].numRiderVerts = geom->numVerts;
+    if (numVerts != JetSkis[playerIdx].numRiderVerts) {
+        OSReport("ReadJetSkiSkinARAM: Number of vertices in skin does not match with geometry!!!");
+        OSPanic(__FILE__, 2108, "ReadJetSkiSkinARAM: Number of vertices in skin does not match with geometry!!!");
+    }
+    JetSkis[playerIdx].riderSkinVerts = (RiderSkinVert*)(skin + 4);
+    offset = JetSkis[playerIdx].numRiderVerts * sizeof(RiderSkinVert);
+    for (i = 0; i < JetSkis[playerIdx].numRiderVerts; i++) {
+        vert = (RiderSkinVert*)(skin + 4 + i * sizeof(RiderSkinVert));
+        vert->pos = (Vec*)(skin + 4 + offset);
+        offset += vert->numBones * sizeof(Vec);
+        vert->nrm = (Vec*)(skin + 4 + offset);
+        offset += vert->numBones * sizeof(Vec);
+        vert->boneIdx = (u16*)(skin + 4 + offset);
+        offset += vert->numBones * sizeof(u16);
+        if (vert->numBones == 1) {
+            vert->weights = NULL;
+            offset += 2;
+        } else {
+            offset += vert->numBones % 2 != 0 ? 2 : 0;
+            vert->weights = (f32*)(skin + 4 + offset);
+            offset += vert->numBones * sizeof(f32);
+        }
+    }
+}
+
+void FreeJetSkiMemory(void) {
+    u16 i;
+    u16 j;
+
+    for (i = 0; i < NumHumanPlayers; i++) {
+        if (JetSkiPartModelViewMtxsPerWindow[i] != NULL) {
+            OSFree(JetSkiPartModelViewMtxsPerWindow[i]);
+            JetSkiPartModelViewMtxsPerWindow[i] = NULL;
+        }
+        if (JetSkiPartNrmMtxsPerWindow[i] != NULL) {
+            OSFree(JetSkiPartNrmMtxsPerWindow[i]);
+            JetSkiPartNrmMtxsPerWindow[i] = NULL;
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        for (j = 0; j < 3; j++) {
+            if (JetSkis[i].poseSlots[j].bones != NULL) {
+                OSFree(JetSkis[i].poseSlots[j].bones);
+                JetSkis[i].poseSlots[j].bones = NULL;
+            }
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        // The lods can share a palette
+        if (JetSkis[i].qvStructs[0].texPalette != NULL) {
+            OSFree(JetSkis[i].qvStructs[0].texPalette);
+            JetSkis[i].qvStructs[0].texPalette = JetSkis[i].qvStructs[1].texPalette =
+                JetSkis[i].qvStructs[2].texPalette = JetSkis[i].qvStructs[3].texPalette = NULL;
+        }
+        if (JetSkis[i].qvStructs[1].texPalette != NULL) {
+            OSFree(JetSkis[i].qvStructs[1].texPalette);
+            JetSkis[i].qvStructs[1].texPalette = JetSkis[i].qvStructs[2].texPalette =
+                JetSkis[i].qvStructs[3].texPalette = NULL;
+        }
+        if (JetSkis[i].qvStructs[2].texPalette != NULL) {
+            OSFree(JetSkis[i].qvStructs[2].texPalette);
+            JetSkis[i].qvStructs[2].texPalette = JetSkis[i].qvStructs[3].texPalette = NULL;
+        }
+        if (JetSkis[i].qvStructs[3].texPalette != NULL) {
+            OSFree(JetSkis[i].qvStructs[3].texPalette);
+            JetSkis[i].qvStructs[3].texPalette = NULL;
+        }
+        FreeQvStruct(&JetSkis[i].qvStructs[0]);
+        FreeQvStruct(&JetSkis[i].qvStructs[1]);
+        FreeQvStruct(&JetSkis[i].qvStructs[2]);
+        FreeQvStruct(&JetSkis[i].qvStructs[3]);
+        if (JetSkis[i].riderSkinVerts != NULL) {
+            OSFree((u8*)JetSkis[i].riderSkinVerts - 4);
+            JetSkis[i].riderSkinVerts = NULL;
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        for (j = 0; j < 26; j++) {
+            if (RiderAnimSets[i][j] != NULL) {
+                OSFree((u8*)RiderAnimSets[i][j] - 8);
+            }
+            RiderAnimSets[i][j] = NULL;
+        }
+    }
+    if (JetSkis[0].dolphinMode == 1) {
+        if (RiderDolphin.mtxs[0] != NULL) {
+            OSFree(RiderDolphin.mtxs[0]);
+        }
+        RiderDolphin.mtxs[0] = NULL;
+    }
+}
+
 void AddJetSkiSpecularStageBodyOther(s32 stage, s32 texCoord, s32 texMap) {
     GXLoadTexObj(&JetSkiSpecTexObj, TexMapIds[texMap]);
     GXSetTexCoordGen2(TexCoordIds[texCoord], GX_TG_MTX2x4, GX_TG_NRM, GX_TEXMTX6, GX_FALSE, GX_PTIDENTITY);
@@ -139,7 +672,7 @@ void AddJetSkiSpecularStageBodyOther(s32 stage, s32 texCoord, s32 texMap) {
 }
 
 void AddJetSkiSpecularStageBody(s32 stage, s32 texCoord, s32 texMap) {
-    GXLoadTexObj(&lbl_8065AC78, TexMapIds[texMap]);
+    GXLoadTexObj(&JetSkiBodySpecTexObj, TexMapIds[texMap]);
     GXSetTexCoordGen2(TexCoordIds[texCoord], GX_TG_MTX2x4, GX_TG_NRM, GX_TEXMTX6, GX_FALSE, GX_PTIDENTITY);
     GXSetTevOrder(stage, TexCoordIds[texCoord], TexMapIds[texMap], GX_COLOR_NULL);
     GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_ONE, GX_CC_CPREV, GX_CC_TEXA);
@@ -147,6 +680,90 @@ void AddJetSkiSpecularStageBody(s32 stage, s32 texCoord, s32 texMap) {
     GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     GXSetTevSwapMode(stage, GX_TEV_SWAP0, GX_TEV_SWAP0);
+}
+
+// C_MTXConcat with a 3x3 b: rotates the 3x3 part of a by b, and keeps the translation of a.
+void MTXMul(Mtx a, Mtx33 b, Mtx ab) {
+    Mtx mTmp;
+    MtxPtr m;
+
+    if (ab == a || ab == (MtxPtr)b) {
+        m = mTmp;
+    } else {
+        m = ab;
+    }
+
+    m[0][0] = a[0][0] * b[0][0] + a[0][1] * b[1][0] + a[0][2] * b[2][0];
+    m[0][1] = a[0][0] * b[0][1] + a[0][1] * b[1][1] + a[0][2] * b[2][1];
+    m[0][2] = a[0][0] * b[0][2] + a[0][1] * b[1][2] + a[0][2] * b[2][2];
+    m[0][3] = a[0][3];
+
+    m[1][0] = a[1][0] * b[0][0] + a[1][1] * b[1][0] + a[1][2] * b[2][0];
+    m[1][1] = a[1][0] * b[0][1] + a[1][1] * b[1][1] + a[1][2] * b[2][1];
+    m[1][2] = a[1][0] * b[0][2] + a[1][1] * b[1][2] + a[1][2] * b[2][2];
+    m[1][3] = a[1][3];
+
+    m[2][0] = a[2][0] * b[0][0] + a[2][1] * b[1][0] + a[2][2] * b[2][0];
+    m[2][1] = a[2][0] * b[0][1] + a[2][1] * b[1][1] + a[2][2] * b[2][1];
+    m[2][2] = a[2][0] * b[0][2] + a[2][1] * b[1][2] + a[2][2] * b[2][2];
+    m[2][3] = a[2][3];
+
+    if (m == mTmp) {
+        PSMTXCopy(m, ab);
+    }
+}
+
+void LoadMenuJetSkiIfNeeded(void) {
+    MenuJetSkiAlpha = 0xFF;
+    MenuJetSkiReloadDelay = 0;
+    if (NextMenu == 1 && (CurrentMenu == 0 || CurrentMenu == 4 || CurrentMenu == 14 || CurrentMenu == 15)) {
+        CharacterSelection = JetSkis[0].character;
+        CharacterColor = JetSkis[0].customColorIdx;
+        LoadMenuJetSkiModel();
+        MenuJetSkiAnimFrame[0] = 0;
+        MenuJetSkiAnimIdx[0] = 0;
+        InitMenuJetSki();
+    }
+}
+
+void FreeCharacterSelectRiderDataMaybe(void) {
+    if (CurrentMenu == 2 && NextMenu == 1) {
+        CopyToARAMSync(Player1JsrtplusVariants[JetSkis[0].customColorIdx].addr, &JsrtplusAramFiles[JetSkis[0].character]);
+        FreeJsrtplusFileContents();
+    } else if (NextMenu != 2) {
+        if (Player1JsrtplusVariants[JetSkis[0].customColorIdx].addr != NULL) {
+            CopyToARAMSync(Player1JsrtplusVariants[JetSkis[0].customColorIdx].addr, &JsrtplusAramFiles[JetSkis[0].character]);
+        }
+        FreePlayer1RiderModel();
+        FreeMenuJetSki();
+        FreeJsrtplusFileContents();
+    }
+}
+
+void LoadMenuJetSkiModel(void) {
+    QvStruct* qv;
+    u16 idx;
+
+    QvLoadMode = QV_MODE_JETSKI;
+    lbl_80691324 = 1;
+    qv = JetSkis[0].qvStructs;
+    idx = JetSkis[0].character * 4;
+    memset(qv, 0, 3 * sizeof(QvStruct));
+    CurJetSkiQv = qv;
+    qv->sceneSizeBytes = JetSkiGeomAramFiles[idx].length;
+    CurJetSkiQv->scenePtr = CopyARAMToSRAM(JetSkiGeomAramFiles[idx].aramAddr, JetSkiGeomAramFiles[idx].length);
+    CurJetSkiQv->texPalette = CopyARAMToSRAM(JsrtplusAramFiles[idx / 4].aramAddr, JsrtplusAramFiles[idx / 4].length);
+    UnpackTexPalette(CurJetSkiQv->texPalette);
+    if (QvInitDynamicNODVDLOAD(CurJetSkiQv) != 0) {
+        OSPanic(__FILE__, 4242, "QvInitDynamicNODVDLOAD failed in InitMenuJetSki");
+    }
+    QvLoadMode = 0;
+    JetSkis[0].riderSkinVerts = NULL;
+    JetSkis[0].riderVertViewNormal = NULL;
+    JetSkis[0].riderVertViewPos = NULL;
+    JetSkis[0].numRiderVerts = 0;
+    ReadJetSkiSkinARAM(CopyARAMToSRAM(RiderSkinAramFiles[idx / 4].aramAddr, RiderSkinAramFiles[idx / 4].length), 0);
+    LoadRiderAnimsFromARAM();
 }
 
 // TODO: 3 wrong lines: the original copies the NULL for RiderAnimSets from the 0 of i, after the

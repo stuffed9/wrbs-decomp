@@ -7,10 +7,23 @@
 
 typedef struct FileContents FileContents;
 
+void DrawCloseCamRiderTranslucentDeferred(void);
+void DrawJetSkisAllWindows(s16 start, s16 end);
+void DrawCloseCamRiderTranslucentAllWindows(s16 start, s16 end);
+void SetupJetSkiLighting(void);
 void DisableChanLighting(void);
+void SkinRiderVertsPlayer0AfterDrawSync(void);
+void SkinRiderVertsAllPlayersAfterDrawSync(void);
+void InitJetSkiMemory(void);
 void InitJetSkiSpecTextures(void);
 void ParseJsrtplusHeader(FileContents* file);
 void InitJetSkiModels(void);
+void FreeJetSkiMemory(void);
+void AddJetSkiSpecularStageBodyOther(s32 stage, s32 texCoord, s32 texMap);
+void AddJetSkiSpecularStageBody(s32 stage, s32 texCoord, s32 texMap);
+void LoadMenuJetSkiIfNeeded(void);
+void FreeCharacterSelectRiderDataMaybe(void);
+void LoadMenuJetSkiModel(void);
 void FreePlayer1RiderModel(void);
 void InitMenuJetSki(void);
 void FreeMenuJetSki(void);
@@ -22,14 +35,6 @@ void FreeJsrtplusAllCharacters(BOOL copyToARAM);
 
 // Not decompiled yet: these signatures come from their callers.
 void DrawJetSkis(void);
-void DrawCloseCamRiderTranslucentDeferred(void);
-void DrawJetSkisAllWindows(s16 start, s16 end);
-void DrawCloseCamRiderTranslucentAllWindows(s16 start, s16 end);
-void SkinRiderVertsPlayer0AfterDrawSync(void);
-void SkinRiderVertsAllPlayersAfterDrawSync(void);
 void UpdateJetSkiLodsAndViewMatrices(void);
-void FreeJetSkiMemory(void);
-void AddJetSkiSpecularStageBodyOther(s32 stage, s32 texCoord, s32 texMap);
-void AddJetSkiSpecularStageBody(s32 stage, s32 texCoord, s32 texMap);
 
 #endif // WR_WRJETSKIDRAW_H
