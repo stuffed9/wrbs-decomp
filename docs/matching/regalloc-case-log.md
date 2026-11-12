@@ -74,6 +74,10 @@ When a value's register is too high or too low: a named local ranks below every 
   Seen here: `SkyFeatures[CurWeatherParams->skyId][24] != 0 && (CourseId != 1 || CurWeatherParams->skyId != 7) && ...` keeps the byte in `r5`, while `u8 skyId` shared `r4` with the pointer (DrawRace_Sky, 32 wrong lines to 0).
 - **A float local for one step of an expression moves the registers around it.**
   Seen here: `fog = 1.0f - powf(...); a = 0.5f + 255.0f * fog;` took 10 lines off the same expression written inline, and `fog = powf(...)` or `fog = 255.0f * (1.0f - powf(...))` did not (DrawRace_Sky, 42 to 32).
+- **A float that is updated in a loop (a running best) and gets a low register is declared last.**
+  Seen here: `f32 bestT = 2.0f;` moved from the top of the declarations to below the loop's temps took UpdateCameraShotTriggers from 92 wrong lines to 40 in `try_variants.py`; the original has it in `f0`, below every temp.
+- **A named temp for a common factor, declared after the value it multiplies, fixes two swapped FPRs.**
+  Seen here: `u = 1.0f - t; threeT = 3.0f * t; b1 = threeT * u * u; b2 = threeT * t * u;` matched GetCubicBezier (16 wrong lines to 0), where `3.0f * t * u * u` written out, or `threeT` declared before `u`, swapped the registers of `u` and `3t`.
 
 - **Declaration order of float locals moved every float register in a leaf loop.**
   Seen here: `f32 bestDistSq; f32 distSq; f32 dx; f32 dz;` matched the registers where `dx; dz; distSq; bestDistSq` had most of them wrong (FindRacingLineBuoyIndexAheadOfPlayer, 102 to 44 in `try_variants.py`, the rest was the frame).

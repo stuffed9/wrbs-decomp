@@ -45,7 +45,7 @@ extern s32 CharacterColor;
 extern WeatherParams* CurWeatherParams;
 extern Camera Cameras[];
 extern RaceContext RaceContexts[];
-extern CameraShot lbl_803DFEAC[];
+extern CameraShot CurrentShots[];
 extern char EndOfRacePhase;
 extern s32 ReplayTargetPlayer;
 extern s16 RaceControlModeMaybe;
@@ -288,8 +288,8 @@ void DrawJetSkis(void) {
             !RaceContexts[window].retireStatus) {
             CloseCamCharPerWindow[window] = DrawJetSkiCharIdx;
         } else if (EndOfRacePhase != 3 || DrawJetSkiCharIdx != ReplayTargetPlayer ||
-                   (lbl_803DFEAC[DrawJetSkiCharIdx].cameraType != 9 &&
-                    !lbl_803DFEAC[DrawJetSkiCharIdx].hideTargetModelMaybe)) {
+                   (CurrentShots[DrawJetSkiCharIdx].cameraType != 9 &&
+                    !CurrentShots[DrawJetSkiCharIdx].hideTargetModelMaybe)) {
             lod = lodEntry % 4;
             if (lod == 0) {
                 if (GameKind_80690fe6 == 4 && JetSkis[0].dolphinMode == 1) {
@@ -366,7 +366,7 @@ void DrawCloseCamRiderTranslucentDeferred(void) {
 }
 
 // TODO: 2 wrong lines: the original reloads DrawJetSkiCharIdx for the compare with
-// ReplayTargetPlayer (and indexes lbl_803DFEAC with the old value).
+// ReplayTargetPlayer (and indexes CurrentShots with the old value).
 void DrawJetSkisAllWindows(s16 start, s16 end) {
     s16 anyLod3;
     s16 lod;
@@ -385,8 +385,8 @@ void DrawJetSkisAllWindows(s16 start, s16 end) {
                 // Drawn last, with the close camera functions
                 CloseCamCharPerWindow[PlayerWindowToRender] = DrawJetSkiCharIdx;
             } else if (EndOfRacePhase != 3 || DrawJetSkiCharIdx != ReplayTargetPlayer ||
-                       (lbl_803DFEAC[DrawJetSkiCharIdx].cameraType != 9 &&
-                        !lbl_803DFEAC[DrawJetSkiCharIdx].hideTargetModelMaybe)) {
+                       (CurrentShots[DrawJetSkiCharIdx].cameraType != 9 &&
+                        !CurrentShots[DrawJetSkiCharIdx].hideTargetModelMaybe)) {
                 lod = JetSkiLodPerWindow[PlayerWindowToRender][DrawJetSkiCharIdx] % 4;
                 if (lod == 0) {
                     JetSkiDrawFuncs[3]();
@@ -1597,7 +1597,7 @@ void DrawJetSkiLod0(void) {
     }
     for (i = 0; i < 5; i++) {
         // In the first-person view of the replay, only the handlebars
-        if (!(EndOfRacePhase == 3 && DrawJetSkiCharIdx == 0 && lbl_803DFEAC[0].hideTargetModelMaybe &&
+        if (!(EndOfRacePhase == 3 && DrawJetSkiCharIdx == 0 && CurrentShots[0].hideTargetModelMaybe &&
               JetSkiLod0ObjBoneIdx[i] != 17 && JetSkiLod0ObjBoneIdx[i] != 18 && JetSkiLod0ObjBoneIdx[i] != 19)) {
             DrawJetSkiCurGeom = (GeomStruct*)DrawJetSkiScene->objectPtrArray[i];
             dl = &DrawJetSkiCurGeom->setup;
@@ -1818,7 +1818,7 @@ void DrawJetSkiLod0Night(void) {
     }
     for (i = 0; i < 5; i++) {
         // In the first-person view of the replay, only the handlebars
-        if (!(EndOfRacePhase == 3 && DrawJetSkiCharIdx == 0 && lbl_803DFEAC[0].hideTargetModelMaybe &&
+        if (!(EndOfRacePhase == 3 && DrawJetSkiCharIdx == 0 && CurrentShots[0].hideTargetModelMaybe &&
               JetSkiLod0ObjBoneIdx[i] != 17 && JetSkiLod0ObjBoneIdx[i] != 18 && JetSkiLod0ObjBoneIdx[i] != 19)) {
             DrawJetSkiCurGeom = (GeomStruct*)DrawJetSkiScene->objectPtrArray[i];
             dl = &DrawJetSkiCurGeom->setup;
@@ -2587,7 +2587,7 @@ void DrawRiderOnDolphin(void) {
     }
     for (i = 0; i < 2; i++) {
         // In the first-person view of the replay, only the handlebars
-        if (!(EndOfRacePhase == 3 && DrawJetSkiCharIdx == 0 && lbl_803DFEAC[0].hideTargetModelMaybe &&
+        if (!(EndOfRacePhase == 3 && DrawJetSkiCharIdx == 0 && CurrentShots[0].hideTargetModelMaybe &&
               JetSkiLod0ObjBoneIdx[i] != 17 && JetSkiLod0ObjBoneIdx[i] != 18 && JetSkiLod0ObjBoneIdx[i] != 19)) {
             DrawJetSkiCurGeom = (GeomStruct*)DrawJetSkiScene->objectPtrArray[i];
             dl = &DrawJetSkiCurGeom->setup;
@@ -2649,7 +2649,7 @@ void DrawRiderOnDolphinNight(void) {
     }
     for (i = 0; i < 2; i++) {
         // In the first-person view of the replay, only the handlebars
-        if (!(EndOfRacePhase == 3 && DrawJetSkiCharIdx == 0 && lbl_803DFEAC[0].hideTargetModelMaybe &&
+        if (!(EndOfRacePhase == 3 && DrawJetSkiCharIdx == 0 && CurrentShots[0].hideTargetModelMaybe &&
               JetSkiLod0ObjBoneIdx[i] != 17 && JetSkiLod0ObjBoneIdx[i] != 18 && JetSkiLod0ObjBoneIdx[i] != 19)) {
             DrawJetSkiCurGeom = (GeomStruct*)DrawJetSkiScene->objectPtrArray[i];
             dl = &DrawJetSkiCurGeom->setup;

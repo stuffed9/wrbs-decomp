@@ -92,6 +92,7 @@ What to do with a frame difference:
   Seen here: ProcessJetSkiInput_800948e0 had a frame 0x10 too big with every instruction matching; each of `IsTrackedRiderAnim` and `RiderAnimLastFrame` cost 8 bytes as a `static inline`, and with both as macros (the same text as writing the expression out) the function matched.
   `IsRaceOverAnim` stayed an inline: the original's frame has room for exactly one, which is a way to tell which helpers can be real functions.
 - **An array local is scalarized into registers unless its address escapes.**
+  Seen here too, the other way: a frame 8 bytes too small with float registers swapped was a `f32 d[2]` (the XZ step of a segment) where ours had `f32 dx, dz`; the array reserved the 8 bytes and lived in registers, and with `d[1]` computed before `d[0]` UpdateCameraShotTriggers went from 40 wrong lines to 0.
   Seen here: UpdateJetSkiPhysicsParamsAndTricks stores two `s16` flags to the stack and reloads them; plain `s16 roll[2]` kept them in registers (2174 wrong lines), and reading them through `s16* rollPtr = roll` kept them on the stack (1190), the same as `volatile`.
 - **A dead int-to-float conversion keeps its two stack stores and its 8-byte slot, and loses the `lfd`.**
   The asm shape is `xoris r0, rX, 0x8000; stw r0, 0x2c(r1); lis r0, 0x4330; stw r0, 0x28(r1)` with nothing reading the slot.

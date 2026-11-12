@@ -73,6 +73,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `def = &BreakableDefinitions[b->type]; b->sphereRadius = def->unk0; ...` where `BreakableDefinitions[b->type].unk0` reloaded `b->type` after each store to `b` (InitBreakables, 32 wrong lines to 3); in the same function the jump table `lbl_8033C1CC[b->type]` is reloaded each time in the original too.
 - **An `sda21` `lwz` of a table's base where ours builds it with `lis; addi` is a pointer global, not an array.**
   Seen here: `AnimalDefinitions` is a 4-byte `.sbss` pointer, which wrGhost declared right and wrCollision as `AnimalDefinition[]` (CollideProbeWithAnimalSpheres); `symbols.txt` gives the size.
+- **`li rX, Sym@sda21` (or an `sda21` load) where ours builds `lis; addi` can be a small array declared without a size.**
+  `extern s8 CameraCutFlag[];` is addressed with `lis; addi`, since MWCC can't know it fits in `.sdata`; `extern s8 CameraCutFlag[4];` gives the original's `li r3, CameraCutFlag@sda21; stbx` (SetEndOfRaceCameraShot, 5 wrong lines to 0).
 - **A global read once before a loop with a call in it, where ours reads it in each iteration, is a pointer local assigned before the loop.**
   MWCC can't move a load of a global across a `bl`, so the original's `GameStateFrameCounter & 1` before the loop was in the source there.
   Seen here: `verts = NozzleVerts[GameStateFrameCounter & 1][i][0];` and the same for the colours and texture coordinates, before a loop that calls `PSMTXMultVec`, where `NozzleVerts[GameStateFrameCounter & 1][i][0][k]` in the loop reloaded the counter for each store (UpdateJetSkiNozzleJet, 702 asm lines to the original's 572 together with the next note).

@@ -28,7 +28,7 @@ typedef struct VoiceLineRange {
 
 extern JetSki JetSkis[];
 extern PADStatus PadStatus[PAD_MAX_CONTROLLERS];
-extern CameraShot lbl_803DFEAC[];
+extern CameraShot CurrentShots[];
 extern GXRenderModeObj* pRenderMode;
 extern TimeRecord StuntRecordsNormal[10][3];
 extern TimeRecord StuntRecordsHard[10][3];
@@ -200,10 +200,10 @@ void OpeningStateUpdate(void) {
     if (OpeningFadeOut == 0) {
         if (((PadStatus[0].button & PAD_BUTTON_A) && OpeningSkipTimer > 30)
             || (CurrentShotIndex[0] == NumReplayCameraShots - 1
-                && lbl_803DFEAC[0].elapsedTimeFrames
+                && CurrentShots[0].elapsedTimeFrames
                     >= 30.0f
-                        * (lbl_803DFEAC[0].segDurationSecs0 + lbl_803DFEAC[0].segDurationSecs1
-                           + lbl_803DFEAC[0].segDurationSecs2)
+                        * (CurrentShots[0].segDurationSecs0 + CurrentShots[0].segDurationSecs1
+                           + CurrentShots[0].segDurationSecs2)
                 && OpeningLineIdx > 5)) {
             OpeningFadeOut = 1;
             KeepCourseDataLoadedMaybe = 1;

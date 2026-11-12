@@ -1,0 +1,812 @@
+#include <dolphin.h>
+#include <string.h>
+#include <libc/math.h>
+#include <placeholder.h>
+#include <wr/camerashot.h>
+#include <wr/cpuracerstate.h>
+#include <wr/gamekind.h>
+#include <wr/jetski.h>
+#include <wr/mathUnk_80099F88.h>
+#include <wr/racecontext.h>
+#include <wr/timerecord.h>
+#include <wr/wrMemCard.h>
+#include <wr/wrReplay.h>
+#include <wr/wrSaveData.h>
+
+// The end of race sequence and the replays: recording and playing back the inputs, the scripted camera shots
+// (UpdateCameraMode0 to 17, picked by CameraShot.cameraType) that cut on trigger lines, and the demo data.
+
+#define M_PI 3.14159265358979323846
+
+extern JetSki JetSkis[];
+extern RaceContext RaceContexts[];
+extern CpuRacerState CpuRacerStates[];
+extern s32 StartingGrid[8];
+extern TimeRecord StuntRecordsNormal[10][3];
+extern TimeRecord StuntRecordsHard[10][3];
+extern TimeRecord StuntRecordsExpert[10][3];
+extern TimeRecord BestTimeRecordsNormal[10][3];
+extern TimeRecord BestTimeRecordsHard[10][3];
+extern TimeRecord BestTimeRecordsExpert[10][3];
+extern TimeRecord BestLapRecordsNormal[10];
+extern TimeRecord BestLapRecordsHard[10];
+extern TimeRecord BestLapRecordsExpert[10];
+extern s16 NewBestTimeFlag;
+extern s16 NewBestLapFlag;
+extern s16 NewStuntRecordFlag;
+extern s32 NextGameState;
+extern s16 PlayerWindowToRender;
+extern s16 CourseId;
+extern s16 CourseDifficulty;
+extern s16 CurrentWaterLevel;
+extern s32 (*GetWaveHeightAt)(s32 x, s32 z);
+extern Mtx CurViewMtx;
+extern GXRenderModeObj* pRenderMode;
+extern s8 lbl_80690FE4;
+extern s8 CameraCutFlag[4];
+
+// TODO: the .sbss of this unit, from 0x80691180; define them here once the unit's data is split.
+extern GXColor FadeOverlayColor;
+extern s32 someSavedRand;
+extern s32 lbl_8069119C;
+extern s8 ReplayCameraSelection;
+extern CameraTrigger* ReplayCamTriggers;
+extern CameraShot* ReplayCamShots;
+extern s32 ReplayTargetMode;
+
+void UpdateCameraMode0(void);
+void UpdateCameraMode1(void);
+void UpdateCameraMode2(void);
+void UpdateCameraMode3(void);
+void UpdateCameraMode4(void);
+void UpdateCameraMode5(void);
+void UpdateCameraMode6(void);
+void UpdateCameraMode7(void);
+void UpdateCameraMode8(void);
+void UpdateCameraMode9(void);
+void UpdateCameraMode10(void);
+void UpdateCameraMode11(void);
+void UpdateCameraMode12(void);
+void UpdateCameraMode13(void);
+void UpdateCameraMode14(void);
+void UpdateCameraMode15(void);
+void UpdateCameraMode16(void);
+void UpdateCameraMode17(void);
+f32 GetCameraGateBlendFactorMaybe(void);
+
+// .data, from 0x80254870
+
+#include "wrReplayData.h"
+
+void (*UpdateReplayCameraFunctionArray[18])(void) = {
+    UpdateCameraMode0,  UpdateCameraMode1,  UpdateCameraMode2,  UpdateCameraMode3,  UpdateCameraMode4,
+    UpdateCameraMode5,  UpdateCameraMode6,  UpdateCameraMode7,  UpdateCameraMode8,  UpdateCameraMode9,
+    UpdateCameraMode10, UpdateCameraMode11, UpdateCameraMode12, UpdateCameraMode13, UpdateCameraMode14,
+    UpdateCameraMode15, UpdateCameraMode16, UpdateCameraMode17,
+};
+
+// The offsets from the jetski of cameraType 4 to 7, in its left, up and forward axes, and one more.
+static Vec lbl_8025ACE8[5] = {
+    { -50.0f, 100.0f, -200.0f },
+    { 0.0f, 50.0f, 100.0f },
+    { 0.0f, 50.0f, -100.0f },
+    { 0.0f, 200.0f, 0.0f },
+    { -100.0f, 50.0f, 0.0f },
+};
+
+// .bss, from 0x8039E260
+
+static u8 ReplayRecordBuffer[0x3F490]; // TODO: layout
+// The race state before the end of race sequence, which a replay starts again from
+static RaceContext SavedRaceContexts[8]; // 0x3F490
+static s32 SavedStartingGrid[8]; // 0x40E70
+static CpuRacerState SavedCpuRacerStates[8]; // 0x40E90
+// The records as they were before the race: the race's new records only stay once the replay is done
+static TimeRecord SavedBestTimeRecords[10][3]; // 0x41190
+static TimeRecord SavedBestLapRecords[10]; // 0x41370
+static TimeRecord SavedStuntRecords[10][3]; // 0x41410
+static TimeRecord NewBestTimeRecords[10][3]; // 0x415F0
+static TimeRecord NewBestLapRecords[10]; // 0x417D0
+static TimeRecord NewStuntRecords[10][3]; // 0x41870
+static u8 lbl_803DFCB0[0x1F4]; // 0x41A50, TODO: layout
+extern s16 CurrentShotIndex[];
+s16 CurrentShotIndex[4]; // 0x41C44
+CameraShot CurrentShots[4]; // 0x41C4C: the shot that each player's window is showing
+u8 lbl_803E01EC[0x6E94]; // 0x41F8C, TODO: layout; ReplayCamFileSlots from 0x41FC0
+
+void SetEndOfRaceCameraShot(s16 shot, s16 player) {
+    PlayerCamOverrideMaybe[player] = shot;
+    if (shot != -1) {
+        if (shot == 4) {
+            CurrentShotIndex[player] = 0;
+            CurrentShots[player] = lbl_80254EF8[CourseId][CourseDifficulty];
+        } else {
+            CurrentShotIndex[player] = shot;
+            CurrentShots[player] = lbl_80254AE0[shot];
+        }
+        CameraCutFlag[player] = 1;
+    }
+}
+
+void SaveRaceSnapshot(void) {
+    someSavedRand = anotherRandNoAdvance();
+    memcpy(SavedStartingGrid, StartingGrid, sizeof(SavedStartingGrid));
+    memcpy(SavedRaceContexts, RaceContexts, sizeof(SavedRaceContexts));
+    memcpy(SavedCpuRacerStates, CpuRacerStates, sizeof(SavedCpuRacerStates));
+    if (GameKind.kind == 2) {
+        switch (GameKind.difficulty) {
+        case 0:
+            memcpy(SavedStuntRecords, StuntRecordsNormal, sizeof(SavedStuntRecords));
+            break;
+        case 1:
+            memcpy(SavedStuntRecords, StuntRecordsHard, sizeof(SavedStuntRecords));
+            break;
+        case 2:
+            memcpy(SavedStuntRecords, StuntRecordsExpert, sizeof(SavedStuntRecords));
+            break;
+        }
+    } else {
+        switch (GameKind.difficulty) {
+        case 0:
+            memcpy(SavedBestTimeRecords, BestTimeRecordsNormal, sizeof(SavedBestTimeRecords));
+            memcpy(SavedBestLapRecords, BestLapRecordsNormal, sizeof(SavedBestLapRecords));
+            break;
+        case 1:
+            memcpy(SavedBestTimeRecords, BestTimeRecordsHard, sizeof(SavedBestTimeRecords));
+            memcpy(SavedBestLapRecords, BestLapRecordsHard, sizeof(SavedBestLapRecords));
+            break;
+        case 2:
+            memcpy(SavedBestTimeRecords, BestTimeRecordsExpert, sizeof(SavedBestTimeRecords));
+            memcpy(SavedBestLapRecords, BestLapRecordsExpert, sizeof(SavedBestLapRecords));
+            break;
+        }
+    }
+    lbl_8069119C = lbl_80690FE4;
+}
+
+void RestoreRaceSnapshotAndCommitRecords(void) {
+    anotherSRand(someSavedRand);
+    if (NextGameState != 2) {
+        memcpy(StartingGrid, SavedStartingGrid, sizeof(SavedStartingGrid));
+        memcpy(RaceContexts, SavedRaceContexts, sizeof(SavedRaceContexts));
+        memcpy(CpuRacerStates, SavedCpuRacerStates, sizeof(SavedCpuRacerStates));
+        if (NewBestTimeFlag) {
+            if (GameKind.kind == 1) {
+                SaveGhostToCard();
+            }
+            switch (GameKind.difficulty) {
+            case 0:
+                setCardData(BestTimeRecordsNormal, 0x5D6, sizeof(BestTimeRecordsNormal));
+                memcpy(NewBestTimeRecords, BestTimeRecordsNormal, sizeof(NewBestTimeRecords));
+                break;
+            case 1:
+                setCardData(BestTimeRecordsHard, 0x856, sizeof(BestTimeRecordsHard));
+                memcpy(NewBestTimeRecords, BestTimeRecordsHard, sizeof(NewBestTimeRecords));
+                break;
+            case 2:
+                setCardData(BestTimeRecordsExpert, 0xAD6, sizeof(BestTimeRecordsExpert));
+                memcpy(NewBestTimeRecords, BestTimeRecordsExpert, sizeof(NewBestTimeRecords));
+                break;
+            }
+        }
+        if (NewBestLapFlag) {
+            switch (GameKind.difficulty) {
+            case 0:
+                setCardData(BestLapRecordsNormal, 0x7B6, sizeof(BestLapRecordsNormal));
+                memcpy(NewBestLapRecords, BestLapRecordsNormal, sizeof(NewBestLapRecords));
+                break;
+            case 1:
+                setCardData(BestLapRecordsHard, 0xA36, sizeof(BestLapRecordsHard));
+                memcpy(NewBestLapRecords, BestLapRecordsHard, sizeof(NewBestLapRecords));
+                break;
+            case 2:
+                setCardData(BestLapRecordsExpert, 0xCB6, sizeof(BestLapRecordsExpert));
+                memcpy(NewBestLapRecords, BestLapRecordsExpert, sizeof(NewBestLapRecords));
+                break;
+            }
+        }
+        if (NewStuntRecordFlag) {
+            switch (GameKind.difficulty) {
+            case 0:
+                setCardData(StuntRecordsNormal, 0x36, sizeof(StuntRecordsNormal));
+                memcpy(NewStuntRecords, StuntRecordsNormal, sizeof(NewStuntRecords));
+                break;
+            case 1:
+                setCardData(StuntRecordsHard, 0x216, sizeof(StuntRecordsHard));
+                memcpy(NewStuntRecords, StuntRecordsHard, sizeof(NewStuntRecords));
+                break;
+            case 2:
+                setCardData(StuntRecordsExpert, 0x3F6, sizeof(StuntRecordsExpert));
+                memcpy(NewStuntRecords, StuntRecordsExpert, sizeof(NewStuntRecords));
+                break;
+            }
+        }
+        lbl_80690FE4 = lbl_8069119C;
+        if (GameKind.kind == 2) {
+            switch (GameKind.difficulty) {
+            case 0:
+                memcpy(StuntRecordsNormal, SavedStuntRecords, sizeof(SavedStuntRecords));
+                break;
+            case 1:
+                memcpy(StuntRecordsHard, SavedStuntRecords, sizeof(SavedStuntRecords));
+                break;
+            case 2:
+                memcpy(StuntRecordsExpert, SavedStuntRecords, sizeof(SavedStuntRecords));
+                break;
+            }
+        } else {
+            switch (GameKind.difficulty) {
+            case 0:
+                memcpy(BestTimeRecordsNormal, SavedBestTimeRecords, sizeof(SavedBestTimeRecords));
+                memcpy(BestLapRecordsNormal, SavedBestLapRecords, sizeof(SavedBestLapRecords));
+                break;
+            case 1:
+                memcpy(BestTimeRecordsHard, SavedBestTimeRecords, sizeof(SavedBestTimeRecords));
+                memcpy(BestLapRecordsHard, SavedBestLapRecords, sizeof(SavedBestLapRecords));
+                break;
+            case 2:
+                memcpy(BestTimeRecordsExpert, SavedBestTimeRecords, sizeof(SavedBestTimeRecords));
+                memcpy(BestLapRecordsExpert, SavedBestLapRecords, sizeof(SavedBestLapRecords));
+                break;
+            }
+        }
+    }
+}
+
+void ApplyNewRecordsFromShadow(void) {
+    if (NewBestTimeFlag) {
+        switch (GameKind.difficulty) {
+        case 0:
+            memcpy(BestTimeRecordsNormal, NewBestTimeRecords, sizeof(NewBestTimeRecords));
+            break;
+        case 1:
+            memcpy(BestTimeRecordsHard, NewBestTimeRecords, sizeof(NewBestTimeRecords));
+            break;
+        case 2:
+            memcpy(BestTimeRecordsExpert, NewBestTimeRecords, sizeof(NewBestTimeRecords));
+            break;
+        }
+    }
+    if (NewBestLapFlag) {
+        switch (GameKind.difficulty) {
+        case 0:
+            memcpy(BestLapRecordsNormal, NewBestLapRecords, sizeof(NewBestLapRecords));
+            break;
+        case 1:
+            memcpy(BestLapRecordsHard, NewBestLapRecords, sizeof(NewBestLapRecords));
+            break;
+        case 2:
+            memcpy(BestLapRecordsExpert, NewBestLapRecords, sizeof(NewBestLapRecords));
+            break;
+        }
+    }
+    if (NewStuntRecordFlag) {
+        switch (GameKind.difficulty) {
+        case 0:
+            memcpy(StuntRecordsNormal, NewStuntRecords, sizeof(NewStuntRecords));
+            break;
+        case 1:
+            memcpy(StuntRecordsHard, NewStuntRecords, sizeof(NewStuntRecords));
+            break;
+        case 2:
+            memcpy(StuntRecordsExpert, NewStuntRecords, sizeof(NewStuntRecords));
+            break;
+        }
+    }
+}
+
+void GetCubicBezier(Vec* ctrl, Vec* out, f32 t) {
+    f32 u = 1.0f - t;
+    f32 threeT = 3.0f * t;
+    f32 b0 = u * u * u;
+    f32 b1 = threeT * u * u;
+    f32 b2 = threeT * t * u;
+    f32 b3 = t * t * t;
+
+    out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;
+    out->y = b0 * ctrl[0].y + b1 * ctrl[1].y + b2 * ctrl[2].y + b3 * ctrl[3].y;
+    out->z = b0 * ctrl[0].z + b1 * ctrl[1].z + b2 * ctrl[2].z + b3 * ctrl[3].z;
+}
+
+// Moves from ctrlPoints[0] to ctrlPoints[3] in a straight line, between the start and end gates.
+void UpdateCameraMode0(void) {
+    Vec up = { 0.0f, 1.0f, 0.0f };
+    Mtx rot;
+    f32 t = GetCameraGateBlendFactorMaybe();
+    f32 u = 1.0f - t;
+    f32 waveY;
+    f32 lookAhead;
+
+    CurrentShots[PlayerWindowToRender].fov =
+        u * CurrentShots[PlayerWindowToRender].fovStart + t * CurrentShots[PlayerWindowToRender].fovEnd;
+    CurrentShots[PlayerWindowToRender].pos.x = u * CurrentShots[PlayerWindowToRender].ctrlPoints[0].x +
+                                               t * CurrentShots[PlayerWindowToRender].ctrlPoints[3].x;
+    CurrentShots[PlayerWindowToRender].pos.y = u * CurrentShots[PlayerWindowToRender].ctrlPoints[0].y +
+                                               t * CurrentShots[PlayerWindowToRender].ctrlPoints[3].y;
+    CurrentShots[PlayerWindowToRender].pos.z = u * CurrentShots[PlayerWindowToRender].ctrlPoints[0].z +
+                                               t * CurrentShots[PlayerWindowToRender].ctrlPoints[3].z;
+    waveY = 40.0f + (CurrentWaterLevel + GetWaveHeightAt(CurrentShots[PlayerWindowToRender].pos.x,
+                                                         CurrentShots[PlayerWindowToRender].pos.z));
+    if (CurrentShots[PlayerWindowToRender].followWaves) {
+        CurrentShots[PlayerWindowToRender].pos.y += waveY - CurrentWaterLevel;
+    }
+    if (CurrentShots[PlayerWindowToRender].pos.y < waveY) {
+        CurrentShots[PlayerWindowToRender].pos.y = waveY;
+    }
+    CurrentShots[PlayerWindowToRender].lookAt.x = JetSkis[PlayerWindowToRender].position.x;
+    CurrentShots[PlayerWindowToRender].lookAt.y = JetSkis[PlayerWindowToRender].position.y;
+    CurrentShots[PlayerWindowToRender].lookAt.z = JetSkis[PlayerWindowToRender].position.z;
+    lookAhead = u * CurrentShots[PlayerWindowToRender].lookAheadStart + t * CurrentShots[PlayerWindowToRender].lookAheadEnd;
+    CurrentShots[PlayerWindowToRender].lookAt.x += lookAhead * JetSkis[PlayerWindowToRender].forwardDir.x;
+    CurrentShots[PlayerWindowToRender].lookAt.z += lookAhead * JetSkis[PlayerWindowToRender].forwardDir.z;
+    CurrentShots[PlayerWindowToRender].roll =
+        u * CurrentShots[PlayerWindowToRender].rollStart + t * CurrentShots[PlayerWindowToRender].rollEnd;
+    C_MTXLookAt(CurViewMtx, &CurrentShots[PlayerWindowToRender].pos, &up, &CurrentShots[PlayerWindowToRender].lookAt);
+    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * CurrentShots[PlayerWindowToRender].roll);
+    PSMTXConcat(rot, CurViewMtx, CurViewMtx);
+    CurrentShots[PlayerWindowToRender].forward.x = -CurViewMtx[2][0];
+    CurrentShots[PlayerWindowToRender].forward.y = -CurViewMtx[2][1];
+    CurrentShots[PlayerWindowToRender].forward.z = -CurViewMtx[2][2];
+    CurrentShots[PlayerWindowToRender].up.x = CurViewMtx[1][0];
+    CurrentShots[PlayerWindowToRender].up.y = CurViewMtx[1][1];
+    CurrentShots[PlayerWindowToRender].up.z = CurViewMtx[1][2];
+}
+
+// Moves along the Bezier curve of ctrlPoints, between the start and end gates.
+// TODO: frame-only: every instruction matches, but up and rot are 4 bytes lower in the original.
+void UpdateCameraMode1(void) {
+    Vec up = { 0.0f, 1.0f, 0.0f };
+    Mtx rot;
+    f32 t = GetCameraGateBlendFactorMaybe();
+    f32 u = 1.0f - t;
+    f32 waveY;
+    f32 lookAhead;
+
+    CurrentShots[PlayerWindowToRender].fov = u * CurrentShots[PlayerWindowToRender].fovStart + t * CurrentShots[PlayerWindowToRender].fovEnd;
+    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &CurrentShots[PlayerWindowToRender].pos, t);
+    waveY = 40.0f + (CurrentWaterLevel + GetWaveHeightAt(CurrentShots[PlayerWindowToRender].pos.x, CurrentShots[PlayerWindowToRender].pos.z));
+    if (CurrentShots[PlayerWindowToRender].followWaves) {
+        CurrentShots[PlayerWindowToRender].pos.y += waveY - CurrentWaterLevel;
+    }
+    if (CurrentShots[PlayerWindowToRender].pos.y < waveY) {
+        CurrentShots[PlayerWindowToRender].pos.y = waveY;
+    }
+    CurrentShots[PlayerWindowToRender].lookAt.x = JetSkis[PlayerWindowToRender].position.x;
+    CurrentShots[PlayerWindowToRender].lookAt.y = JetSkis[PlayerWindowToRender].position.y;
+    CurrentShots[PlayerWindowToRender].lookAt.z = JetSkis[PlayerWindowToRender].position.z;
+    lookAhead = u * CurrentShots[PlayerWindowToRender].lookAheadStart + t * CurrentShots[PlayerWindowToRender].lookAheadEnd;
+    CurrentShots[PlayerWindowToRender].lookAt.x += lookAhead * JetSkis[PlayerWindowToRender].forwardDir.x;
+    CurrentShots[PlayerWindowToRender].lookAt.z += lookAhead * JetSkis[PlayerWindowToRender].forwardDir.z;
+    CurrentShots[PlayerWindowToRender].roll = u * CurrentShots[PlayerWindowToRender].rollStart + t * CurrentShots[PlayerWindowToRender].rollEnd;
+    C_MTXLookAt(CurViewMtx, &CurrentShots[PlayerWindowToRender].pos, &up, &CurrentShots[PlayerWindowToRender].lookAt);
+    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * CurrentShots[PlayerWindowToRender].roll);
+    PSMTXConcat(rot, CurViewMtx, CurViewMtx);
+    CurrentShots[PlayerWindowToRender].forward.x = -CurViewMtx[2][0];
+    CurrentShots[PlayerWindowToRender].forward.y = -CurViewMtx[2][1];
+    CurrentShots[PlayerWindowToRender].forward.z = -CurViewMtx[2][2];
+    CurrentShots[PlayerWindowToRender].up.x = CurViewMtx[1][0];
+    CurrentShots[PlayerWindowToRender].up.y = CurViewMtx[1][1];
+    CurrentShots[PlayerWindowToRender].up.z = CurViewMtx[1][2];
+}
+
+// Stays at ctrlPoints[0] and follows the jetski.
+void UpdateCameraMode2(void) {
+    Vec up = { 0.0f, 1.0f, 0.0f };
+    Mtx rot;
+    f32 t = GetCameraGateBlendFactorMaybe();
+    f32 u = 1.0f - t;
+    f32 waveY;
+    f32 lookAhead;
+
+    CurrentShots[PlayerWindowToRender].fov = u * CurrentShots[PlayerWindowToRender].fovStart + t * CurrentShots[PlayerWindowToRender].fovEnd;
+    CurrentShots[PlayerWindowToRender].pos = CurrentShots[PlayerWindowToRender].ctrlPoints[0];
+    waveY = 40.0f + (CurrentWaterLevel + GetWaveHeightAt(CurrentShots[PlayerWindowToRender].pos.x, CurrentShots[PlayerWindowToRender].pos.z));
+    if (CurrentShots[PlayerWindowToRender].followWaves) {
+        CurrentShots[PlayerWindowToRender].pos.y += waveY - CurrentWaterLevel;
+    }
+    if (CurrentShots[PlayerWindowToRender].pos.y < waveY) {
+        CurrentShots[PlayerWindowToRender].pos.y = waveY;
+    }
+    CurrentShots[PlayerWindowToRender].lookAt.x = JetSkis[PlayerWindowToRender].position.x;
+    CurrentShots[PlayerWindowToRender].lookAt.y = JetSkis[PlayerWindowToRender].position.y;
+    CurrentShots[PlayerWindowToRender].lookAt.z = JetSkis[PlayerWindowToRender].position.z;
+    lookAhead = u * CurrentShots[PlayerWindowToRender].lookAheadStart + t * CurrentShots[PlayerWindowToRender].lookAheadEnd;
+    CurrentShots[PlayerWindowToRender].lookAt.x += lookAhead * JetSkis[PlayerWindowToRender].forwardDir.x;
+    CurrentShots[PlayerWindowToRender].lookAt.z += lookAhead * JetSkis[PlayerWindowToRender].forwardDir.z;
+    if (CurrentShots[PlayerWindowToRender].lookAt.x == CurrentShots[PlayerWindowToRender].pos.x && CurrentShots[PlayerWindowToRender].lookAt.z == CurrentShots[PlayerWindowToRender].pos.z) {
+        CurrentShots[PlayerWindowToRender].lookAt.x += 1.0f;
+    }
+    CurrentShots[PlayerWindowToRender].roll = u * CurrentShots[PlayerWindowToRender].rollStart + t * CurrentShots[PlayerWindowToRender].rollEnd;
+    C_MTXLookAt(CurViewMtx, &CurrentShots[PlayerWindowToRender].pos, &up, &CurrentShots[PlayerWindowToRender].lookAt);
+    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * CurrentShots[PlayerWindowToRender].roll);
+    PSMTXConcat(rot, CurViewMtx, CurViewMtx);
+    CurrentShots[PlayerWindowToRender].forward.x = -CurViewMtx[2][0];
+    CurrentShots[PlayerWindowToRender].forward.y = -CurViewMtx[2][1];
+    CurrentShots[PlayerWindowToRender].forward.z = -CurViewMtx[2][2];
+    CurrentShots[PlayerWindowToRender].up.x = CurViewMtx[1][0];
+    CurrentShots[PlayerWindowToRender].up.y = CurViewMtx[1][1];
+    CurrentShots[PlayerWindowToRender].up.z = CurViewMtx[1][2];
+}
+
+// Orbits the jetski.
+void UpdateCameraMode3(void) {
+    f32 prevY = CurrentShots[PlayerWindowToRender].pos.y;
+    f32 waveY;
+
+    PAD_STACK(0x18);
+
+    CurrentShots[PlayerWindowToRender].fov = CurrentShots[PlayerWindowToRender].fovStart;
+    CurrentShots[PlayerWindowToRender].yaw += 1.5f;
+    if (CurrentShots[PlayerWindowToRender].yaw >= 360.0f) {
+        CurrentShots[PlayerWindowToRender].yaw -= 360.0f;
+    }
+    CurrentShots[PlayerWindowToRender].lookAt.x = JetSkis[PlayerWindowToRender].position.x;
+    CurrentShots[PlayerWindowToRender].lookAt.y = 25.0f + JetSkis[PlayerWindowToRender].position.y;
+    CurrentShots[PlayerWindowToRender].lookAt.z = JetSkis[PlayerWindowToRender].position.z;
+    CurrentShots[PlayerWindowToRender].up.x = 0.0f;
+    CurrentShots[PlayerWindowToRender].up.y = 1.0f;
+    CurrentShots[PlayerWindowToRender].up.z = 0.0f;
+    CurrentShots[PlayerWindowToRender].pos.x = sinf(3.14159f * CurrentShots[PlayerWindowToRender].yaw / 180.0f);
+    CurrentShots[PlayerWindowToRender].pos.y = 0.0f;
+    CurrentShots[PlayerWindowToRender].pos.z = cosf(3.14159f * CurrentShots[PlayerWindowToRender].yaw / 180.0f);
+    CurrentShots[PlayerWindowToRender].pos.x *= cosf(3.14159f * CurrentShots[PlayerWindowToRender].pitch / 180.0f);
+    CurrentShots[PlayerWindowToRender].pos.y = sinf(3.14159f * CurrentShots[PlayerWindowToRender].pitch / 180.0f);
+    CurrentShots[PlayerWindowToRender].pos.z *= cosf(3.14159f * CurrentShots[PlayerWindowToRender].pitch / 180.0f);
+    CurrentShots[PlayerWindowToRender].pos.x *= CurrentShots[PlayerWindowToRender].distance;
+    CurrentShots[PlayerWindowToRender].pos.y *= CurrentShots[PlayerWindowToRender].distance;
+    CurrentShots[PlayerWindowToRender].pos.z *= CurrentShots[PlayerWindowToRender].distance;
+    CurrentShots[PlayerWindowToRender].pos.x += JetSkis[PlayerWindowToRender].position.x;
+    CurrentShots[PlayerWindowToRender].pos.y += JetSkis[PlayerWindowToRender].position.y;
+    CurrentShots[PlayerWindowToRender].pos.z += JetSkis[PlayerWindowToRender].position.z;
+    if (!CameraCutFlag[PlayerWindowToRender]) {
+        CurrentShots[PlayerWindowToRender].pos.y = prevY + 0.03f * (CurrentShots[PlayerWindowToRender].pos.y - prevY);
+    }
+    waveY = 40.0f + (CurrentWaterLevel + GetWaveHeightAt(CurrentShots[PlayerWindowToRender].pos.x, CurrentShots[PlayerWindowToRender].pos.z));
+    if (CurrentShots[PlayerWindowToRender].pos.y < waveY) {
+        CurrentShots[PlayerWindowToRender].pos.y = waveY;
+    }
+    C_MTXLookAt(CurViewMtx, &CurrentShots[PlayerWindowToRender].pos, &CurrentShots[PlayerWindowToRender].up, &CurrentShots[PlayerWindowToRender].lookAt);
+    CurrentShots[PlayerWindowToRender].forward.x = -CurViewMtx[2][0];
+    CurrentShots[PlayerWindowToRender].forward.y = -CurViewMtx[2][1];
+    CurrentShots[PlayerWindowToRender].forward.z = -CurViewMtx[2][2];
+    CurrentShots[PlayerWindowToRender].up.x = CurViewMtx[1][0];
+    CurrentShots[PlayerWindowToRender].up.y = CurViewMtx[1][1];
+    CurrentShots[PlayerWindowToRender].up.z = CurViewMtx[1][2];
+}
+
+// Rides along behind and above the jetski, looking past it.
+void UpdateCameraMode4(void) {
+    f32 waveY;
+
+    CurrentShots[PlayerWindowToRender].fov = CurrentShots[PlayerWindowToRender].fovStart;
+    CurrentShots[PlayerWindowToRender].pos.x = JetSkis[PlayerWindowToRender].position.x + CurrentShots[PlayerWindowToRender].distance * (lbl_8025ACE8[0].x * JetSkis[PlayerWindowToRender].leftDir.x + lbl_8025ACE8[0].y * JetSkis[PlayerWindowToRender].upDir.x +
+                                                  lbl_8025ACE8[0].z * JetSkis[PlayerWindowToRender].forwardDir.x);
+    CurrentShots[PlayerWindowToRender].pos.y = JetSkis[PlayerWindowToRender].position.y + CurrentShots[PlayerWindowToRender].distance * (lbl_8025ACE8[0].x * JetSkis[PlayerWindowToRender].leftDir.y + lbl_8025ACE8[0].y * JetSkis[PlayerWindowToRender].upDir.y +
+                                                  lbl_8025ACE8[0].z * JetSkis[PlayerWindowToRender].forwardDir.y);
+    CurrentShots[PlayerWindowToRender].pos.z = JetSkis[PlayerWindowToRender].position.z + CurrentShots[PlayerWindowToRender].distance * (lbl_8025ACE8[0].x * JetSkis[PlayerWindowToRender].leftDir.z + lbl_8025ACE8[0].y * JetSkis[PlayerWindowToRender].upDir.z +
+                                                  lbl_8025ACE8[0].z * JetSkis[PlayerWindowToRender].forwardDir.z);
+    waveY = 40.0f + (CurrentWaterLevel + GetWaveHeightAt(CurrentShots[PlayerWindowToRender].pos.x, CurrentShots[PlayerWindowToRender].pos.z));
+    if (CurrentShots[PlayerWindowToRender].pos.y < waveY) {
+        CurrentShots[PlayerWindowToRender].pos.y = waveY;
+    }
+    CurrentShots[PlayerWindowToRender].lookAt.x = 10.0f * JetSkis[PlayerWindowToRender].forwardDir.x + CurrentShots[PlayerWindowToRender].pos.x;
+    CurrentShots[PlayerWindowToRender].lookAt.y = 10.0f * JetSkis[PlayerWindowToRender].forwardDir.y + CurrentShots[PlayerWindowToRender].pos.y;
+    CurrentShots[PlayerWindowToRender].lookAt.z = 10.0f * JetSkis[PlayerWindowToRender].forwardDir.z + CurrentShots[PlayerWindowToRender].pos.z;
+    CurrentShots[PlayerWindowToRender].up.x = JetSkis[PlayerWindowToRender].upDir.x;
+    CurrentShots[PlayerWindowToRender].up.y = JetSkis[PlayerWindowToRender].upDir.y;
+    CurrentShots[PlayerWindowToRender].up.z = JetSkis[PlayerWindowToRender].upDir.z;
+    C_MTXLookAt(CurViewMtx, &CurrentShots[PlayerWindowToRender].pos, &CurrentShots[PlayerWindowToRender].up, &CurrentShots[PlayerWindowToRender].lookAt);
+    CurrentShots[PlayerWindowToRender].forward.x = -CurViewMtx[2][0];
+    CurrentShots[PlayerWindowToRender].forward.y = -CurViewMtx[2][1];
+    CurrentShots[PlayerWindowToRender].forward.z = -CurViewMtx[2][2];
+    CurrentShots[PlayerWindowToRender].up.x = CurViewMtx[1][0];
+    CurrentShots[PlayerWindowToRender].up.y = CurViewMtx[1][1];
+    CurrentShots[PlayerWindowToRender].up.z = CurViewMtx[1][2];
+}
+
+// Rides along in front of the jetski, looking back at it.
+void UpdateCameraMode5(void) {
+    f32 waveY;
+
+    CurrentShots[PlayerWindowToRender].fov = CurrentShots[PlayerWindowToRender].fovStart;
+    CurrentShots[PlayerWindowToRender].pos.x = JetSkis[PlayerWindowToRender].position.x + CurrentShots[PlayerWindowToRender].distance * (lbl_8025ACE8[1].x * JetSkis[PlayerWindowToRender].leftDir.x + lbl_8025ACE8[1].y * JetSkis[PlayerWindowToRender].upDir.x +
+                                                  lbl_8025ACE8[1].z * JetSkis[PlayerWindowToRender].forwardDir.x);
+    CurrentShots[PlayerWindowToRender].pos.y = JetSkis[PlayerWindowToRender].position.y + CurrentShots[PlayerWindowToRender].distance * (lbl_8025ACE8[1].x * JetSkis[PlayerWindowToRender].leftDir.y + lbl_8025ACE8[1].y * JetSkis[PlayerWindowToRender].upDir.y +
+                                                  lbl_8025ACE8[1].z * JetSkis[PlayerWindowToRender].forwardDir.y);
+    CurrentShots[PlayerWindowToRender].pos.z = JetSkis[PlayerWindowToRender].position.z + CurrentShots[PlayerWindowToRender].distance * (lbl_8025ACE8[1].x * JetSkis[PlayerWindowToRender].leftDir.z + lbl_8025ACE8[1].y * JetSkis[PlayerWindowToRender].upDir.z +
+                                                  lbl_8025ACE8[1].z * JetSkis[PlayerWindowToRender].forwardDir.z);
+    waveY = 40.0f + (CurrentWaterLevel + GetWaveHeightAt(CurrentShots[PlayerWindowToRender].pos.x, CurrentShots[PlayerWindowToRender].pos.z));
+    if (CurrentShots[PlayerWindowToRender].pos.y < waveY) {
+        CurrentShots[PlayerWindowToRender].pos.y = waveY;
+    }
+    CurrentShots[PlayerWindowToRender].lookAt.x = -10.0f * JetSkis[PlayerWindowToRender].forwardDir.x + CurrentShots[PlayerWindowToRender].pos.x;
+    CurrentShots[PlayerWindowToRender].lookAt.y = -10.0f * JetSkis[PlayerWindowToRender].forwardDir.y + CurrentShots[PlayerWindowToRender].pos.y;
+    CurrentShots[PlayerWindowToRender].lookAt.z = -10.0f * JetSkis[PlayerWindowToRender].forwardDir.z + CurrentShots[PlayerWindowToRender].pos.z;
+    CurrentShots[PlayerWindowToRender].up.x = JetSkis[PlayerWindowToRender].upDir.x;
+    CurrentShots[PlayerWindowToRender].up.y = JetSkis[PlayerWindowToRender].upDir.y;
+    CurrentShots[PlayerWindowToRender].up.z = JetSkis[PlayerWindowToRender].upDir.z;
+    C_MTXLookAt(CurViewMtx, &CurrentShots[PlayerWindowToRender].pos, &CurrentShots[PlayerWindowToRender].up, &CurrentShots[PlayerWindowToRender].lookAt);
+    CurrentShots[PlayerWindowToRender].forward.x = -CurViewMtx[2][0];
+    CurrentShots[PlayerWindowToRender].forward.y = -CurViewMtx[2][1];
+    CurrentShots[PlayerWindowToRender].forward.z = -CurViewMtx[2][2];
+    CurrentShots[PlayerWindowToRender].up.x = CurViewMtx[1][0];
+    CurrentShots[PlayerWindowToRender].up.y = CurViewMtx[1][1];
+    CurrentShots[PlayerWindowToRender].up.z = CurViewMtx[1][2];
+}
+
+// Rides along behind the jetski, looking ahead.
+void UpdateCameraMode6(void) {
+    f32 waveY;
+
+    CurrentShots[PlayerWindowToRender].fov = CurrentShots[PlayerWindowToRender].fovStart;
+    CurrentShots[PlayerWindowToRender].pos.x = JetSkis[PlayerWindowToRender].position.x + CurrentShots[PlayerWindowToRender].distance * (lbl_8025ACE8[2].x * JetSkis[PlayerWindowToRender].leftDir.x + lbl_8025ACE8[2].y * JetSkis[PlayerWindowToRender].upDir.x +
+                                                  lbl_8025ACE8[2].z * JetSkis[PlayerWindowToRender].forwardDir.x);
+    CurrentShots[PlayerWindowToRender].pos.y = JetSkis[PlayerWindowToRender].position.y + CurrentShots[PlayerWindowToRender].distance * (lbl_8025ACE8[2].x * JetSkis[PlayerWindowToRender].leftDir.y + lbl_8025ACE8[2].y * JetSkis[PlayerWindowToRender].upDir.y +
+                                                  lbl_8025ACE8[2].z * JetSkis[PlayerWindowToRender].forwardDir.y);
+    CurrentShots[PlayerWindowToRender].pos.z = JetSkis[PlayerWindowToRender].position.z + CurrentShots[PlayerWindowToRender].distance * (lbl_8025ACE8[2].x * JetSkis[PlayerWindowToRender].leftDir.z + lbl_8025ACE8[2].y * JetSkis[PlayerWindowToRender].upDir.z +
+                                                  lbl_8025ACE8[2].z * JetSkis[PlayerWindowToRender].forwardDir.z);
+    waveY = 40.0f + (CurrentWaterLevel + GetWaveHeightAt(CurrentShots[PlayerWindowToRender].pos.x, CurrentShots[PlayerWindowToRender].pos.z));
+    if (CurrentShots[PlayerWindowToRender].pos.y < waveY) {
+        CurrentShots[PlayerWindowToRender].pos.y = waveY;
+    }
+    CurrentShots[PlayerWindowToRender].lookAt.x = 10.0f * JetSkis[PlayerWindowToRender].forwardDir.x + CurrentShots[PlayerWindowToRender].pos.x;
+    CurrentShots[PlayerWindowToRender].lookAt.y = 10.0f * JetSkis[PlayerWindowToRender].forwardDir.y + CurrentShots[PlayerWindowToRender].pos.y;
+    CurrentShots[PlayerWindowToRender].lookAt.z = 10.0f * JetSkis[PlayerWindowToRender].forwardDir.z + CurrentShots[PlayerWindowToRender].pos.z;
+    CurrentShots[PlayerWindowToRender].up.x = JetSkis[PlayerWindowToRender].upDir.x;
+    CurrentShots[PlayerWindowToRender].up.y = JetSkis[PlayerWindowToRender].upDir.y;
+    CurrentShots[PlayerWindowToRender].up.z = JetSkis[PlayerWindowToRender].upDir.z;
+    C_MTXLookAt(CurViewMtx, &CurrentShots[PlayerWindowToRender].pos, &CurrentShots[PlayerWindowToRender].up, &CurrentShots[PlayerWindowToRender].lookAt);
+    CurrentShots[PlayerWindowToRender].forward.x = -CurViewMtx[2][0];
+    CurrentShots[PlayerWindowToRender].forward.y = -CurViewMtx[2][1];
+    CurrentShots[PlayerWindowToRender].forward.z = -CurViewMtx[2][2];
+    CurrentShots[PlayerWindowToRender].up.x = CurViewMtx[1][0];
+    CurrentShots[PlayerWindowToRender].up.y = CurViewMtx[1][1];
+    CurrentShots[PlayerWindowToRender].up.z = CurViewMtx[1][2];
+}
+
+// Looks straight down at the jetski from above.
+void UpdateCameraMode7(void) {
+    f32 waveY;
+
+    CurrentShots[PlayerWindowToRender].fov = CurrentShots[PlayerWindowToRender].fovStart;
+    CurrentShots[PlayerWindowToRender].pos.x = JetSkis[PlayerWindowToRender].position.x + CurrentShots[PlayerWindowToRender].distance * (lbl_8025ACE8[3].x * JetSkis[PlayerWindowToRender].leftDir.x + lbl_8025ACE8[3].y * JetSkis[PlayerWindowToRender].upDir.x +
+                                                  lbl_8025ACE8[3].z * JetSkis[PlayerWindowToRender].forwardDir.x);
+    CurrentShots[PlayerWindowToRender].pos.y = JetSkis[PlayerWindowToRender].position.y + CurrentShots[PlayerWindowToRender].distance * (lbl_8025ACE8[3].x * JetSkis[PlayerWindowToRender].leftDir.y + lbl_8025ACE8[3].y * JetSkis[PlayerWindowToRender].upDir.y +
+                                                  lbl_8025ACE8[3].z * JetSkis[PlayerWindowToRender].forwardDir.y);
+    CurrentShots[PlayerWindowToRender].pos.z = JetSkis[PlayerWindowToRender].position.z + CurrentShots[PlayerWindowToRender].distance * (lbl_8025ACE8[3].x * JetSkis[PlayerWindowToRender].leftDir.z + lbl_8025ACE8[3].y * JetSkis[PlayerWindowToRender].upDir.z +
+                                                  lbl_8025ACE8[3].z * JetSkis[PlayerWindowToRender].forwardDir.z);
+    waveY = 40.0f + (CurrentWaterLevel + GetWaveHeightAt(CurrentShots[PlayerWindowToRender].pos.x, CurrentShots[PlayerWindowToRender].pos.z));
+    if (CurrentShots[PlayerWindowToRender].pos.y < waveY) {
+        CurrentShots[PlayerWindowToRender].pos.y = waveY;
+    }
+    CurrentShots[PlayerWindowToRender].lookAt.x = 100.0f * JetSkis[PlayerWindowToRender].forwardDir.x + JetSkis[PlayerWindowToRender].position.x;
+    CurrentShots[PlayerWindowToRender].lookAt.y = 100.0f * JetSkis[PlayerWindowToRender].forwardDir.y + JetSkis[PlayerWindowToRender].position.y;
+    CurrentShots[PlayerWindowToRender].lookAt.z = 100.0f * JetSkis[PlayerWindowToRender].forwardDir.z + JetSkis[PlayerWindowToRender].position.z;
+    CurrentShots[PlayerWindowToRender].up.x = JetSkis[PlayerWindowToRender].forwardDir.x;
+    CurrentShots[PlayerWindowToRender].up.y = JetSkis[PlayerWindowToRender].forwardDir.y;
+    CurrentShots[PlayerWindowToRender].up.z = JetSkis[PlayerWindowToRender].forwardDir.z;
+    C_MTXLookAt(CurViewMtx, &CurrentShots[PlayerWindowToRender].pos, &CurrentShots[PlayerWindowToRender].up, &CurrentShots[PlayerWindowToRender].lookAt);
+    CurrentShots[PlayerWindowToRender].forward.x = -CurViewMtx[2][0];
+    CurrentShots[PlayerWindowToRender].forward.y = -CurViewMtx[2][1];
+    CurrentShots[PlayerWindowToRender].forward.z = -CurViewMtx[2][2];
+    CurrentShots[PlayerWindowToRender].up.x = CurViewMtx[1][0];
+    CurrentShots[PlayerWindowToRender].up.y = CurViewMtx[1][1];
+    CurrentShots[PlayerWindowToRender].up.z = CurViewMtx[1][2];
+}
+
+// On the rider's head, turned by yaw: a first-person view.
+void UpdateCameraMode9(void) {
+    Mtx rot;
+    f32 upX;
+    f32 upY;
+    f32 upZ;
+    f32 waveY;
+
+    if (CameraCutFlag[PlayerWindowToRender]) {
+        CurrentShots[PlayerWindowToRender].pitch = CurrentShots[PlayerWindowToRender].yaw = CurrentShots[PlayerWindowToRender].roll = 0.0f;
+    }
+    CurrentShots[PlayerWindowToRender].fov = CurrentShots[PlayerWindowToRender].fovStart;
+    CurrentShots[PlayerWindowToRender].pos.x = JetSkis[PlayerWindowToRender].position.x + (upX = 60.0f * JetSkis[PlayerWindowToRender].upDir.x);
+    CurrentShots[PlayerWindowToRender].pos.y = JetSkis[PlayerWindowToRender].position.y + (upY = 60.0f * JetSkis[PlayerWindowToRender].upDir.y);
+    CurrentShots[PlayerWindowToRender].pos.z = JetSkis[PlayerWindowToRender].position.z + (upZ = 60.0f * JetSkis[PlayerWindowToRender].upDir.z);
+    if (ReplayTargetMode == 7 && ReplayCameraSelection == 1) {
+        CurrentShots[PlayerWindowToRender].pos.x -= upX;
+        CurrentShots[PlayerWindowToRender].pos.y -= upY;
+        CurrentShots[PlayerWindowToRender].pos.z -= upZ;
+    }
+    waveY = 10.0f + (40.0f + (CurrentWaterLevel + GetWaveHeightAt(CurrentShots[PlayerWindowToRender].pos.x, CurrentShots[PlayerWindowToRender].pos.z)));
+    if (CurrentShots[PlayerWindowToRender].pos.y < waveY) {
+        CurrentShots[PlayerWindowToRender].pos.y = waveY;
+    }
+    CurrentShots[PlayerWindowToRender].lookAt.x = 10.0f * JetSkis[PlayerWindowToRender].forwardDir.x;
+    CurrentShots[PlayerWindowToRender].lookAt.y = 10.0f * JetSkis[PlayerWindowToRender].forwardDir.y;
+    CurrentShots[PlayerWindowToRender].lookAt.z = 10.0f * JetSkis[PlayerWindowToRender].forwardDir.z;
+    CurrentShots[PlayerWindowToRender].up.x = JetSkis[PlayerWindowToRender].upDir.x;
+    CurrentShots[PlayerWindowToRender].up.y = JetSkis[PlayerWindowToRender].upDir.y;
+    CurrentShots[PlayerWindowToRender].up.z = JetSkis[PlayerWindowToRender].upDir.z;
+    MTXRotRad(rot, 'y', (f32)(M_PI / 180.0) * CurrentShots[PlayerWindowToRender].yaw);
+    PSMTXMultVec(rot, &CurrentShots[PlayerWindowToRender].lookAt, &CurrentShots[PlayerWindowToRender].lookAt);
+    CurrentShots[PlayerWindowToRender].lookAt.x += CurrentShots[PlayerWindowToRender].pos.x;
+    CurrentShots[PlayerWindowToRender].lookAt.y += CurrentShots[PlayerWindowToRender].pos.y;
+    CurrentShots[PlayerWindowToRender].lookAt.z += CurrentShots[PlayerWindowToRender].pos.z;
+    PSMTXMultVec(rot, &CurrentShots[PlayerWindowToRender].up, &CurrentShots[PlayerWindowToRender].up);
+    C_MTXLookAt(CurViewMtx, &CurrentShots[PlayerWindowToRender].pos, &CurrentShots[PlayerWindowToRender].up, &CurrentShots[PlayerWindowToRender].lookAt);
+    CurrentShots[PlayerWindowToRender].forward.x = -CurViewMtx[2][0];
+    CurrentShots[PlayerWindowToRender].forward.y = -CurViewMtx[2][1];
+    CurrentShots[PlayerWindowToRender].forward.z = -CurViewMtx[2][2];
+    CurrentShots[PlayerWindowToRender].up.x = CurViewMtx[1][0];
+    CurrentShots[PlayerWindowToRender].up.y = CurViewMtx[1][1];
+    CurrentShots[PlayerWindowToRender].up.z = CurViewMtx[1][2];
+    CurrentShots[PlayerWindowToRender].lookAt.x = 10.0f * CurrentShots[PlayerWindowToRender].forward.x + CurrentShots[PlayerWindowToRender].pos.x;
+    CurrentShots[PlayerWindowToRender].lookAt.y = 10.0f * CurrentShots[PlayerWindowToRender].forward.y + CurrentShots[PlayerWindowToRender].pos.y;
+    CurrentShots[PlayerWindowToRender].lookAt.z = 10.0f * CurrentShots[PlayerWindowToRender].forward.z + CurrentShots[PlayerWindowToRender].pos.z;
+}
+
+void UpdateCameraShotTriggers(void) {
+    s16 i;
+    s16 gate;
+    s16 crossed;
+    f32 x;
+    f32 z;
+    f32 d[2];
+    CameraTrigger* trigger;
+    f32 denom;
+    f32 t;
+    f32 ex;
+    f32 ez;
+    f32 bestT = 2.0f;
+
+    d[1] = JetSkis[PlayerWindowToRender].position.z - JetSkis[PlayerWindowToRender].prevFramePosition.z;
+    d[0] = JetSkis[PlayerWindowToRender].position.x - JetSkis[PlayerWindowToRender].prevFramePosition.x;
+    z = JetSkis[PlayerWindowToRender].prevFramePosition.z;
+    x = JetSkis[PlayerWindowToRender].prevFramePosition.x;
+
+    for (i = 0; i < 4; i++) {
+        if (i == 0) {
+            gate = CurrentShots[PlayerWindowToRender].gates[2];
+        } else if (i == 1) {
+            gate = CurrentShots[PlayerWindowToRender].gates[0];
+        } else if (i == 2) {
+            gate = CurrentShots[PlayerWindowToRender].gates[3];
+        } else {
+            gate = CurrentShots[PlayerWindowToRender].gates[1];
+        }
+        if (gate != -1) {
+            trigger = &ReplayCamTriggers[gate];
+            denom = trigger->normalX * d[0] + trigger->normalZ * d[1];
+            if (denom != 0.0f) {
+                t = -(trigger->planeD + (trigger->normalX * x + trigger->normalZ * z)) / denom;
+                if (t >= 0.0f && t <= 1.0f && t < bestT) {
+                    ex = (x + t * d[0]) - trigger->centerX;
+                    ez = (z + t * d[1]) - trigger->centerZ;
+                    if (ex * ex + ez * ez <= trigger->halfLength * trigger->halfLength) {
+                        bestT = t;
+                        crossed = i;
+                    }
+                }
+            }
+        }
+    }
+    if (bestT > 1.0f) {
+        return;
+    }
+    if (crossed == 0) {
+        CurrentShotIndex[PlayerWindowToRender] = CurrentShots[PlayerWindowToRender].nextShots[2];
+    } else if (crossed == 1) {
+        CurrentShotIndex[PlayerWindowToRender] = CurrentShots[PlayerWindowToRender].nextShots[0];
+    } else if (crossed == 2) {
+        CurrentShotIndex[PlayerWindowToRender] = CurrentShots[PlayerWindowToRender].nextShots[3];
+    } else {
+        CurrentShotIndex[PlayerWindowToRender] = CurrentShots[PlayerWindowToRender].nextShots[1];
+    }
+    if (ReplayCameraSelection == -1) {
+        CurrentShots[PlayerWindowToRender] = ReplayCamShots[CurrentShotIndex[PlayerWindowToRender]];
+        CameraCutFlag[PlayerWindowToRender] = 1;
+    } else {
+        CurrentShots[PlayerWindowToRender].nextShots[0] = ReplayCamShots[CurrentShotIndex[PlayerWindowToRender]].nextShots[0];
+        CurrentShots[PlayerWindowToRender].nextShots[1] = ReplayCamShots[CurrentShotIndex[PlayerWindowToRender]].nextShots[1];
+        CurrentShots[PlayerWindowToRender].nextShots[2] = ReplayCamShots[CurrentShotIndex[PlayerWindowToRender]].nextShots[2];
+        CurrentShots[PlayerWindowToRender].nextShots[3] = ReplayCamShots[CurrentShotIndex[PlayerWindowToRender]].nextShots[3];
+        CurrentShots[PlayerWindowToRender].gates[0] = ReplayCamShots[CurrentShotIndex[PlayerWindowToRender]].gates[0];
+        CurrentShots[PlayerWindowToRender].gates[1] = ReplayCamShots[CurrentShotIndex[PlayerWindowToRender]].gates[1];
+        CurrentShots[PlayerWindowToRender].gates[2] = ReplayCamShots[CurrentShotIndex[PlayerWindowToRender]].gates[2];
+        CurrentShots[PlayerWindowToRender].gates[3] = ReplayCamShots[CurrentShotIndex[PlayerWindowToRender]].gates[3];
+    }
+}
+
+// How far the jetski is from the start gates to the end gates of the current shot, from 0 to 1.
+f32 GetCameraGateBlendFactorMaybe(void) {
+    CameraTrigger* trigger;
+    f32 x;
+    f32 z;
+    f32 toStart;
+    f32 toEnd;
+    f32 d;
+
+    if (CurrentShots[PlayerWindowToRender].gates[0] == -1 || CurrentShots[PlayerWindowToRender].gates[2] == -1) {
+        return 0.0f;
+    }
+    trigger = &ReplayCamTriggers[CurrentShots[PlayerWindowToRender].gates[0]];
+    x = JetSkis[PlayerWindowToRender].position.x;
+    z = JetSkis[PlayerWindowToRender].position.z;
+    toStart = trigger->planeD + (trigger->normalX * x + trigger->normalZ * z);
+    if (toStart < 0.0f) {
+        toStart = -toStart;
+    }
+    if (CurrentShots[PlayerWindowToRender].gates[1] != -1) {
+        trigger = &ReplayCamTriggers[CurrentShots[PlayerWindowToRender].gates[1]];
+        d = trigger->planeD + (trigger->normalX * x + trigger->normalZ * z);
+        if (d < 0.0f) {
+            d = -d;
+        }
+        if (d < toStart) {
+            toStart = d;
+        }
+    }
+    trigger = &ReplayCamTriggers[CurrentShots[PlayerWindowToRender].gates[2]];
+    toEnd = trigger->planeD + (trigger->normalX * x + trigger->normalZ * z);
+    if (toEnd < 0.0f) {
+        toEnd = -toEnd;
+    }
+    if (CurrentShots[PlayerWindowToRender].gates[3] != -1) {
+        trigger = &ReplayCamTriggers[CurrentShots[PlayerWindowToRender].gates[3]];
+        d = trigger->planeD + (trigger->normalX * x + trigger->normalZ * z);
+        if (d < 0.0f) {
+            d = -d;
+        }
+        if (d < toEnd) {
+            toEnd = d;
+        }
+    }
+    return toStart / (toStart + toEnd);
+}
+
+void DrawFadeOverlay(void) {
+    Mtx mv;
+    Mtx44 proj;
+
+    if (FadeOverlayColor.a != 0) {
+        GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
+        GXSetZCompLoc(GX_TRUE);
+        GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
+        GXSetCullMode(GX_CULL_NONE);
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
+        PSMTXIdentity(mv);
+        GXLoadPosMtxImm(mv, GX_PNMTX0);
+        MTXOrtho(proj, 240.0f, -240.0f, -320.0f, 320.0f, 0.0f, 1.0f);
+        GXSetProjection(proj, GX_ORTHOGRAPHIC);
+        GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, pRenderMode->efbHeight, 0.0f, 1.0f);
+        GXSetScissor(0, 0, pRenderMode->fbWidth, pRenderMode->efbHeight);
+        GXSetNumChans(1);
+        GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+        GXSetChanMatColor(GX_COLOR0A0, FadeOverlayColor);
+        GXSetNumTexGens(0);
+        GXSetNumTevStages(1);
+        GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
+        GXClearVtxDesc();
+        GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_S16, 0);
+        GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+        GXPosition2s16(-320, 240);
+        GXPosition2s16(-320, -240);
+        GXPosition2s16(320, -240);
+        GXPosition2s16(320, 240);
+        GXEnd();
+        GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_NOOP);
+        GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
+        GXSetCullMode(GX_CULL_FRONT);
+    }
+}
+
+// Eases x from 0 to 1 with half a cosine wave.
+f32 CosSmoothstep(f32 x) {
+    f32 y = 0.5f + 0.5f * cosf(3.14159f + 3.14159f * x);
+
+    if (y < 0.0f) {
+        return 0.0f;
+    }
+    if (y > 1.0f) {
+        y = 1.0f;
+    }
+    return y;
+}

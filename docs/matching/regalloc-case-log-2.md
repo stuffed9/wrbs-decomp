@@ -38,6 +38,8 @@ When the same operation comes out with other steps or another operand order.
   A ternary wasn't tried here, so this doesn't rule one out.
 - **`old = x; x += n; new = x;` vs `old = x; x = old + n; new = x;`**: the second copies `old` into another register (`mr r7, r3`) after the add, the first keeps the loaded value where it is (AddTurboMeter, 78 to 64 in `try_variants.py`).
 - **A value that is computed in place**: `add r0, r0, r3` after a ternary, with the first operand computed before the branch, is `plate = (flags >> 4) & 3; plate += c ? 5 : 1;` (CreditsStateDraw).
+- **`fadds fD, fA, fB` with the product second, where ours has it first, can be an assignment inside the sum.**
+  Seen here: `pos.x = jet.x + (upX = 60.0f * up.x);` (with `upX` subtracted again later) matched UpdateCameraMode9, 26 wrong lines to 0; `upX = 60.0f * up.x; pos.x = jet.x + upX;` loaded `up.x` after `jet.x` and swapped the `fadds` operands, and a `Vec` local made it worse.
 
 ## Clamps and ternaries
 
