@@ -19,7 +19,7 @@ typedef struct RaceContext {
     s16 currentLapForBuoys; // 0x6
     s16 nextLapProgress; // 0x8
     s16 cpuLaneNodeIdx; // 0xA
-    u8 buoyCrossSide; // 0xC
+    s8 buoyCrossSide; // 0xC
     s8 buoyCrossArmed; // 0xD
     u8 buoyPassResult; // 0xE
     u8 lapProgressBools[256]; // 0xF
@@ -31,9 +31,9 @@ typedef struct RaceContext {
     f32 time; // 0x118
     s16 missesCurrentLap; // 0x11C
     s16 totalMisses; // 0x11E
-    u16 retiredByMisses; // 0x120
+    s16 retiredByMisses; // 0x120
     s16 lapMisses[9]; // 0x122
-    u16 nextStuntModeCheckpoint; // 0x134
+    s16 nextStuntModeCheckpoint; // 0x134
     u8 unk136[2]; // 0x136
     s32 currentLapTimeMs; // 0x138
     s32 raceNumFrames; // 0x13C
@@ -64,7 +64,7 @@ typedef struct RaceContext {
     s16 onLilypadStatus; // 0x30E
     s16 nearestRacingLineIdx; // 0x310
     u8 unk312[2]; // 0x312
-    u32 wasPastStartLine; // 0x314
+    s32 wasPastStartLine; // 0x314
     u32 field55_0x318; // 0x318
     f32 rankScoreMaybe; // 0x31C
     f32 unused; // 0x320

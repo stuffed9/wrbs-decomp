@@ -48,3 +48,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **`addi rZ, rA, 8` kept for a later `lfs 0x0(rZ)`, while an earlier load uses `0x8(rA)`, is a repeated array expression with no pointer local.**
   The address stays CSE'd across a store that kills the CSE of the loaded value, so `x` is reused from its register and `z` is loaded again.
   Seen here: `Table[CourseId][i][2]` written out each time matched, and a pointer local dropped the `addi` (DrawAspenLakeMistMaybe, 3 wrong lines to 0).
+- **`addi; cmpw; stw` with no load back is a compound assignment inside the condition.**
+  Seen here: `if ((ctx->currentLapTimeMs += 33) >= MAX)` keeps the sum in a register, and `ctx->currentLapTimeMs += 33; if (ctx->currentLapTimeMs >= MAX)` stores it and loads it back (`stw; lwz; cmpw`); `-=` compared with 0 gives `subic.` (UpdatePlayerStuntModeProgress, UpdatePlayerRaceProgress).
+- **A field read once and then kept across a macro's ternary can be a parameter reused as a local.**
+  Seen here: `anim = jetSki->anim;` into the unused `anim` parameter kept the anim in `r3` for the `IS_TRACKED_RIDER_ANIM(anim) ? anim : ...` of `RIDER_ANIM_LAST_FRAME`, where `jetSki->anim` in the macro loaded the field again in the ternary's arm (AwardStuntTurboMaybe, 15 wrong lines to 12).

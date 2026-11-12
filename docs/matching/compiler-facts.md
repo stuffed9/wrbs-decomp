@@ -52,6 +52,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   An int-to-float conversion right after a `bl` to a float function means a missing prototype.
 - **A `clrlwi` or `extsh` on an argument right before a `bl`, or none where the value is a wider type, shows the parameter's width.**
   Seen here: with `u8 alpha` on `DrawTexQuadOnWater`, `image.c`'s callers gained a `clrlwi` that the original doesn't have, so the parameter is `s32`.
+  Seen here: `extsh r6, r7` before `bl AddStuntScoreNotification`, for `buoyIdx == StartFinishBuoyIndex ? 1 : 0`, made its last parameter `s16` (UpdatePlayerStuntModeProgress).
 - **`fctiwz` going straight into a `u16` argument, with no `clrlwi`**: pass the float expression and let the parameter convert it.
   Seen here: `(s32)(x)` before a `u16` parameter adds a `clrlwi`; dropping the cast matches (UpdateSoundSpatialization, 95.40% back to 95.89%).
 - **An argument register that the caller seems not to set**: a value loaded for a nearby expression can be the argument too.
@@ -77,3 +78,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The callee's code is the same for both spellings (waveBG's score didn't change).
 - **`clrlwi r0, r3, 24; xoris r0, r0, 0x8000` before an int-to-float conversion is `x & 0xFF`, not a `(u8)` cast.**
   Seen here: `(u8)rand() * c` used the unsigned conversion with no `xoris`, `(f32)rand() * c` had no `clrlwi`, and `(rand() & 0xFF) * c` gave both, as the original does (UpdateLightning).
+- **`fneg` of a constant that was just stored is `b = -a;` after `a = -c;`.**
+  Seen here: `minX = -4096.0f; ...; maxX = -minX;` loads -4096 once and negates it, and `maxX = 4096.0f` reused the register of an earlier 4096 instead (InitRaceProgressAndScores).
+- **`cmpwi` with no `extsh` on a value loaded with `lha` means an `s32` local.**
+  Seen here: `s32 state = JetSkis[player].trickState;` and an `s32 points` took away the `extsh` before each compare that `s16` locals had (UpdatePlayerStuntModeProgress, 1371 to 1345 by try_variants).

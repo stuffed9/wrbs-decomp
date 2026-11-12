@@ -99,3 +99,13 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **The zero check of the inline `sqrtf` twice in a row (`fcmpo; ble; ble`) is a `sqrtf` inside an `if (x > 0.0f)`.**
   The inline already returns `x` when `x <= 0`, so the original wrote `dist = sqrtf(dx * dx + dz * dz);` with no test.
   Seen here: 7 places in wrBuoy; PrepareRacerAheadIndicator went from 518 wrong lines to 279.
+- **`li rT, 0; ...; li rT, 1; L: mr rW, rT` is a flag assigned from a condition.**
+  Seen here: `within = side >= 0.0f && side <= 2.0f * buoy->halfWidth;` where `within = 0; if (...) { within = 1; }` assigned `rW` in each arm (UpdatePlayerStuntModeProgress, about 330 wrong lines fewer by try_variants).
+  The same with `extsh` after the join is an `s16` flag: `allDone = a != 0 || b != 0;` (UpdateRaceLogic).
+- **`cror eq, lt, eq; beq <loop step>` at the top of a loop body is `if (a <= b) continue;`.**
+  Seen here: `for (i = 0; i < n; i++, idx = buoy->prevCourseIdx) { ...; if (d <= segLen) continue; ...; break; }` gave it, while `if (d > segLen) { ...; break; } idx = buoy->prevCourseIdx;` gave `ble`, and an `if (d <= segLen) { idx = ...; } else { ...; break; }` put the `idx` arm first (UpdatePlayerRaceProgress).
+- **`bge L; b M; L:` for a clamp of `t` into `[0, max]` is a nested ternary.**
+  Seen here: `frac = t < 0.0f ? 0.0f : (t > 0.9999f ? 0.9999f : t);` where `frac = 0.0f; if (!(t < frac)) { frac = 0.9999f; if (!(t > frac)) frac = t; }` gave other branches (UpdatePlayerCoursePosition, 233 to 197 by try_variants).
+- **Identical bodies after compares with different constants are separate `else if` branches.**
+  Seen here: `else if (anim == ANIM_HEEL_CLICKER && frame == last) {...} else if (anim == ANIM_SUPERMAN && ...)` with the same body; one `if (a == X || a == Y || ...)` merged them (AwardStuntTurboMaybe, 145 wrong lines to 15).
+  A compare that fails jumps to the next value's test, so the frame check is in the `else if` condition, not inside the branch.

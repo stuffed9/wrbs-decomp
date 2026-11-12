@@ -40,7 +40,7 @@ extern PADStatus PadStatus[PAD_MAX_CONTROLLERS];
 extern PlayerInput PadPlayerInputs[PAD_MAX_CONTROLLERS];
 extern s32 PlayerPadIdxMaybe[];
 extern s32 WaveBounceFramesLeft[8];
-extern s32 StartingGrid[28];
+extern s32 StartingGrid[MAX_RACERS];
 extern f32 SinTable[4096];
 extern u8 WallHitPredictedAhead[];
 extern u16 lbl_802BCD20[][21];

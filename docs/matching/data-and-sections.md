@@ -54,6 +54,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   When the original steps several arrays by a constant per iteration, try 2D arrays first.
 - **Uninitialized `.bss` globals are laid out in order of first use in the code, not of declaration.**
   Seen here: swapping the declarations of `IsMeterTurboActive` and `lbl_80629018` changed nothing; `lbl_80629018` moved in front when `UpdateJetSkiAfterMove`, which uses it, was added before `InitJetSkis` (wrjetski).
+  The first use in the source text counts, even in a `static` function that nothing calls.
+  Seen here: wrRaceLogic's pool starts with `PendingTurboMeterGain` and then `RaceContexts`, but the first function uses `RaceContexts`; a `static` function that clears `PendingTurboMeterGain`, put before it, gave the original's order (UpdateRaceLogic 1413 wrong lines to 1339, InitRaceProgressAndScores 465 to 427).
+  The original probably had a function there that the linker stripped.
 - **Initialized `.sdata` objects come out in declaration order**, uninitialized `.sbss` globals in reverse (wrGhost).
   A mix of `static` and global `.sbss` objects is not interleaved by address, so an interleaved run means they are all globals (wrGhost: `GhostDataFinished`, `TimeAttackFrameCount`, `GhostModeMaybe`, ...).
 - **A gap before an object in `.data` can be a TU boundary.**
@@ -103,3 +106,5 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A gap with no symbol between two splits disappears too.**
   Seen here: 0x18 zero bytes before wrWeather's `.sdata` had no label, so after adding the split the linker dropped them and every later `.sdata` address moved by 0x18 (the DOL hash failed, with hundreds of `sda21` differences in `.text`).
   Give the gap a symbol in symbols.txt and add it to `force_active` in config.yml.
+- **A loop over two ranges of one array, unrolled by 8 with two pointers, is two arrays.**
+  Seen here: `StartingGrid[8 + i] = 0; StartingGrid[18 + i] = 0;` for 10 iterations was unrolled completely, and two arrays of 10 after an 8-entry `StartingGrid` gave the original's `addi r6, rB, 0x1e30; addi r7, rB, 0x1e58` and the factor of 8 (InitRaceProgressAndScores, 505 wrong lines to 465).

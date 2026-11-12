@@ -129,7 +129,7 @@ extern s16 SplitPopupRivalCharacter;
 extern s16 ChampionshipSplitPopupPending;
 
 // .sdata
-extern u8 lbl_806908B2;
+extern s8 lbl_806908B2;
 
 // .sbss
 // TODO: define these here, in this order, when .sbss is split
@@ -182,7 +182,7 @@ extern s32 lbl_806915FC;
 extern s32 lbl_80691600;
 extern s32 CurrentLapRecordMs;
 extern s32 FramesSinceChampionshipFinish;
-extern u8 RaceResultsFinalized;
+extern s8 RaceResultsFinalized;
 extern s8 lbl_8069160D;
 extern s8 lbl_80691610[MAX_RACERS];
 extern s8 CurrentLapIdxMaybe;
@@ -221,8 +221,9 @@ TimeRecord BestTimeRecordsNormal[10][3];
 TimeRecord BestLapRecordsNormal[10];
 TimeRecord BestLapRecordsHard[10];
 TimeRecord BestLapRecordsExpert[10];
-// TODO: [0, 8) is the starting grid, [8, 18) and [18, 28) are per course: probably three arrays
-s32 StartingGrid[28];
+s32 StartingGrid[MAX_RACERS];
+s32 CourseNewLapRecord[10];
+s32 CourseNewTimeRecordRank[10];
 TimeRecord StuntRecordsNormal[10][3];
 TimeRecord StuntRecordsHard[10][3];
 TimeRecord StuntRecordsExpert[10][3];
@@ -230,6 +231,12 @@ s32 BestTimeLapSplitsMs[10][9];
 TimeRecord BestTimeRecordsHard[10][3];
 TimeRecord BestTimeRecordsExpert[10][3];
 s16 RankOrder[MAX_RACERS];
+
+// fabricated: the original .bss starts with PendingTurboMeterGain, so the source used it before
+// CheckTurboMeterBecameFull uses RaceContexts: probably in a function that the linker stripped.
+static void StrippedClearPendingTurboMeterGain(s32 racer) {
+    PendingTurboMeterGain[racer] = 0;
+}
 
 // Returns 1 when the meter just became full (or just reached the passive turbo threshold).
 s32 CheckTurboMeterBecameFull(s32 racer) {
@@ -330,7 +337,7 @@ s32 AddTurboMeter(s32 racer, s32 amount) {
     return result;
 }
 
-// TODO: first draft
+// TODO: registers and stack slots differ, and the frame is 8 bytes bigger than the original's
 void InitRaceProgressAndScores(void) {
     s16 i;
     s16 j;
@@ -452,8 +459,8 @@ void InitRaceProgressAndScores(void) {
         lbl_80691638 = 4096.0f;
         lbl_80691634 = -4096.0f;
         lbl_8069162C = -4096.0f;
-        lbl_80691630 = 4096.0f;
-        lbl_80691628 = 4096.0f;
+        lbl_80691630 = -lbl_80691634;
+        lbl_80691628 = -lbl_8069162C;
     }
     lbl_80691624 = lbl_80691630 - lbl_80691634;
     lbl_8069161C = 2048.0f + 1.4142f * lbl_80691638;
@@ -469,9 +476,7 @@ void InitRaceProgressAndScores(void) {
         ctx->lapProgress = 0;
         ctx->currentLapForBuoys = 0;
         ctx->rankScoreMaybe = 0.0f;
-        ctx->nearestRacingLineIdx = StartFinishBuoyIndex;
-        ctx->cpuLaneNodeIdx = StartFinishBuoyIndex;
-        ctx->nextLapProgress = StartFinishBuoyIndex;
+        ctx->nextLapProgress = ctx->cpuLaneNodeIdx = ctx->nearestRacingLineIdx = StartFinishBuoyIndex;
         ctx->nextBuoy = StartFinishBuoyIndex + 1;
         ctx->buoyCrossSide = -1;
         ctx->buoyCrossArmed = 0;
@@ -570,10 +575,9 @@ void InitRaceProgressAndScores(void) {
     NewLapRecordThisFrame = 0;
     lbl_806915E8 = 0;
     lbl_806915EC = 0;
-    lbl_8061B2F8[0] = 0;
-    lbl_8061B2F8[1] = 0;
-    lbl_8061B2F8[2] = 0;
-    lbl_8061B2F8[3] = 0;
+    for (i = 0; i < MAX_HUMAN_PLAYERS; i++) {
+        lbl_8061B2F8[i] = 0;
+    }
     lbl_80691600 = BestTimeRecordsNormal[CourseId][0].timeMs;
     switch (GameKind.difficulty) {
     case 0:
@@ -593,8 +597,8 @@ void InitRaceProgressAndScores(void) {
                 RaceContexts[i].rank = StartingGrid[i] = NumCharactersInRace - 1 - i;
             }
             for (i = 0; i < 10; i++) {
-                StartingGrid[8 + i] = 0;
-                StartingGrid[18 + i] = 0;
+                CourseNewLapRecord[i] = 0;
+                CourseNewTimeRecordRank[i] = 0;
             }
         } else if (GameKind_80690fe6 == 7) {
             for (i = 0; i < MAX_RACERS; i++) {
@@ -645,38 +649,41 @@ void UpdatePassiveTurboRecharge(void) {
 // Inserts a stunt score into the top 3 of a course.
 #define INSERT_STUNT_RECORD(records)                                                                   \
     for (j = 0; j < 3; j++) {                                                                          \
-        if (StuntModeScorePlayer1[i] > records[j].timeMs) {                                            \
+        if (StuntModeScorePlayer1[i] > records[CourseId][j].timeMs) {                                            \
             lbl_8061B2F8[i] = j + 1;                                                                   \
             lbl_806915F0 = j;                                                                          \
             NewStuntRecordFlag = 1;                                                                    \
             for (k = 2; k > j; k--) {                                                                  \
-                records[k] = records[k - 1];                                                           \
+                records[CourseId][k] = records[CourseId][k - 1];                                                           \
             }                                                                                          \
-            records[j].timeMs = StuntModeScorePlayer1[i];                                              \
-            records[j].character = JetSkis[0].character;                                               \
-            records[j].weather = WeatherIndex;                                                         \
+            records[CourseId][j].timeMs = StuntModeScorePlayer1[i];                                              \
+            records[CourseId][j].character = JetSkis[0].character;                                               \
+            records[CourseId][j].weather = WeatherIndex;                                                         \
             break;                                                                                     \
         }                                                                                              \
     }
 
 // Inserts the race time and the best lap of player 1 into the records of a course.
 #define INSERT_TIME_RECORDS(lapRecords, timeRecords)                                                   \
-    if (ctx->bestLapTimeMs < lapRecords[CourseId].timeMs) {                                            \
-        lapRecords[CourseId].timeMs = ctx->bestLapTimeMs;                                              \
-        lapRecords[CourseId].character = JetSkis[0].character;                                         \
-        lapRecords[CourseId].weather = WeatherIndex;                                                   \
+    records = &lapRecords[CourseId];                                                                   \
+    if (ctx->bestLapTimeMs < records->timeMs) {                                                        \
+        records->timeMs = ctx->bestLapTimeMs;                                                          \
+        records->character = JetSkis[0].character;                                                     \
+        records->weather = WeatherIndex;                                                               \
         lbl_806915E8 = 1;                                                                              \
         NewBestLapFlag = 1;                                                                            \
     }                                                                                                  \
+    records = timeRecords[CourseId];                                                                   \
     for (j = 0; j < 3; j++) {                                                                          \
-        if (ctx->curTotalTimeMs < timeRecords[CourseId][j].timeMs) {                                   \
+        if (ctx->curTotalTimeMs < records[j].timeMs) {                                                 \
             lbl_806915EC = j + 1;                                                                      \
+            rec = &records[j];                                                                         \
             for (k = 2; k > j; k--) {                                                                  \
-                timeRecords[CourseId][k] = timeRecords[CourseId][k - 1];                               \
+                records[k] = records[k - 1];                                                           \
             }                                                                                          \
-            timeRecords[CourseId][j].timeMs = ctx->curTotalTimeMs;                                     \
-            timeRecords[CourseId][j].character = JetSkis[0].character;                                 \
-            timeRecords[CourseId][j].weather = WeatherIndex;                                           \
+            rec->timeMs = ctx->curTotalTimeMs;                                                         \
+            rec->character = JetSkis[0].character;                                                     \
+            rec->weather = WeatherIndex;                                                               \
             NewBestTimeFlag = 1;                                                                       \
             NewBestTimeRank = j;                                                                       \
             if (j == 0) {                                                                              \
@@ -688,7 +695,8 @@ void UpdatePassiveTurboRecharge(void) {
         }                                                                                              \
     }
 
-// TODO: first draft
+// TODO: the original keeps one more saved register (the pool base is r31), and the JetSkis pointer of the
+// last loop starts as `JetSkis + 0 * size`; registers differ
 void UpdateRaceLogic(void) {
     s16 i;
     s16 j;
@@ -697,14 +705,15 @@ void UpdateRaceLogic(void) {
     s16 tmp;
     s32 time;
     s32 rivalTime;
-    s32 allDone;
-    s32 allFinished;
+    s16 allDone;
+    s16 allFinished;
     s32 notificationsDone;
     s32 scores[MAX_RACERS];
     RaceContext* ctx;
     RaceContext* other;
     JetSki* jetSki;
     TimeRecord* records;
+    TimeRecord* rec;
 
     OSGetTime();
     if (NextGameState == 9 || NextGameState == 10) {
@@ -739,16 +748,13 @@ void UpdateRaceLogic(void) {
                 lbl_8061B2F8[i] = 0;
                 switch (GameKind.difficulty) {
                 case 0:
-                    records = StuntRecordsNormal[CourseId];
-                    INSERT_STUNT_RECORD(records);
+                    INSERT_STUNT_RECORD(StuntRecordsNormal);
                     break;
                 case 1:
-                    records = StuntRecordsHard[CourseId];
-                    INSERT_STUNT_RECORD(records);
+                    INSERT_STUNT_RECORD(StuntRecordsHard);
                     break;
                 case 2:
-                    records = StuntRecordsExpert[CourseId];
-                    INSERT_STUNT_RECORD(records);
+                    INSERT_STUNT_RECORD(StuntRecordsExpert);
                     break;
                 }
             }
@@ -776,15 +782,15 @@ void UpdateRaceLogic(void) {
                     break;
                 }
             }
-            StartingGrid[18 + CourseId] = lbl_806915EC;
-            StartingGrid[8 + CourseId] = lbl_806915E8;
+            CourseNewTimeRecordRank[CourseId] = lbl_806915EC;
+            CourseNewLapRecord[CourseId] = lbl_806915E8;
         }
     }
 
     // Ranks
+    rank0 = RaceContexts[0].rank;
     if (lbl_8069160D == 0 && RaceControlModeMaybe == 3 && (GameKind_80690fe6 == 0 || GameKind_80690fe6 == 3)) {
         if (IsStuntMode == 0) {
-            rank0 = RaceContexts[0].rank;
             for (i = 0, ctx = RaceContexts; i < NumCharactersInRace; i++, ctx++) {
                 if (ctx->raceFinished == 0 && ctx->retireStatus == 0) {
                     ctx->rankScoreMaybe = ctx->buoyLapProgress;
@@ -892,17 +898,29 @@ void UpdateRaceLogic(void) {
             }
             if (ctx->rank == 1) {
                 time = ctx->lapCheckpointTimes[ctx->currentLap - 2].timesMs[ctx->nextStuntModeCheckpoint];
-                other = i == 0 ? &RaceContexts[1] : &RaceContexts[0];
-                rivalTime = other->lapCheckpointTimes[ctx->currentLap - 2].timesMs[ctx->nextStuntModeCheckpoint];
-                if (rivalTime == 0) {
-                    rivalTime = time;
+                if (i == 0) {
+                    rivalTime = RaceContexts[1].lapCheckpointTimes[ctx->currentLap - 2].timesMs[ctx->nextStuntModeCheckpoint];
+                    if (rivalTime == 0) {
+                        rivalTime = time;
+                    }
+                    ctx->splitState = 1;
+                    ctx->splitDeltaMs = time - rivalTime;
+                    ctx->splitDisplayFramesLeft = 40;
+                    RaceContexts[1].splitState = 2;
+                    RaceContexts[1].splitDeltaMs = time - rivalTime;
+                    RaceContexts[1].splitDisplayFramesLeft = 40;
+                } else {
+                    rivalTime = RaceContexts[0].lapCheckpointTimes[ctx->currentLap - 2].timesMs[ctx->nextStuntModeCheckpoint];
+                    if (rivalTime == 0) {
+                        rivalTime = time;
+                    }
+                    ctx->splitState = 1;
+                    ctx->splitDeltaMs = time - rivalTime;
+                    ctx->splitDisplayFramesLeft = 40;
+                    RaceContexts[0].splitState = 2;
+                    RaceContexts[0].splitDeltaMs = time - rivalTime;
+                    RaceContexts[0].splitDisplayFramesLeft = 40;
                 }
-                ctx->splitState = 1;
-                ctx->splitDeltaMs = time - rivalTime;
-                ctx->splitDisplayFramesLeft = 40;
-                other->splitState = 2;
-                other->splitDeltaMs = time - rivalTime;
-                other->splitDisplayFramesLeft = 40;
             } else {
                 ctx->splitState = 0;
             }
@@ -911,10 +929,7 @@ void UpdateRaceLogic(void) {
 
     if (GameKind_80690fe6 == 3) {
         allFinished = RaceContexts[0].raceFinished;
-        allDone = 1;
-        if (RaceContexts[0].raceFinished == 0 && RaceContexts[0].retireStatus == 0) {
-            allDone = 0;
-        }
+        allDone = RaceContexts[0].raceFinished != 0 || RaceContexts[0].retireStatus != 0;
         for (i = 1, ctx = &RaceContexts[1]; i < NumHumanPlayers; i++, ctx++) {
             allFinished = allFinished != 0 && ctx->raceFinished != 0;
             allDone = allDone != 0 && (ctx->raceFinished != 0 || ctx->retireStatus != 0);
@@ -953,7 +968,8 @@ void UpdateRaceLogic(void) {
     UpdateCourseOutCountdown();
 
     // Announce the rank of a human player who just finished
-    for (i = 0, jetSki = JetSkis, ctx = RaceContexts; i < NumHumanPlayers; i++, ctx++, jetSki++) {
+    for (i = 0, ctx = RaceContexts; i < NumHumanPlayers; i++, ctx++) {
+        jetSki = &JetSkis[i];
         if (!(ctx->raceFinished & 0x80)) {
             continue;
         }
@@ -977,7 +993,8 @@ void UpdateRaceLogic(void) {
     }
 }
 
-// TODO: first draft
+// TODO: the original frame is 0x10 bigger (an inlined helper with its own FindAABBsContainingXZ
+// results?), and the scheduling of the gate checks differs
 void UpdatePlayerCoursePosition(s16 player) {
     JetSki* jetSki = &JetSkis[player];
     RaceContext* ctx = &RaceContexts[player];
@@ -995,6 +1012,10 @@ void UpdatePlayerCoursePosition(s16 player) {
     s16 otherB;
     f32 dx;
     f32 dz;
+    f32 dxPrev;
+    f32 dzPrev;
+    f32 dxNext;
+    f32 dzNext;
     f32 best;
     f32 distSq;
     f32 gateX;
@@ -1013,23 +1034,22 @@ void UpdatePlayerCoursePosition(s16 player) {
     } else {
         line = RacingLineLap1BuoyArray;
     }
-    cur = &line[curIdx];
-    prev = cur->prevCourseIdx;
-    next = cur->nextCourseIdx;
+    prev = line[curIdx].prevCourseIdx;
+    next = line[curIdx].nextCourseIdx;
     nearest = curIdx;
     dx = line[curIdx].position.x - PlayerX;
-    dz = cur->position.z - PlayerZ;
+    dz = line[curIdx].position.z - PlayerZ;
+    dxPrev = line[prev].position.x - PlayerX;
+    dzPrev = line[prev].position.z - PlayerZ;
     best = dx * dx + dz * dz;
-    dx = line[prev].position.x - PlayerX;
-    dz = line[prev].position.z - PlayerZ;
-    distSq = dx * dx + dz * dz;
+    distSq = dxPrev * dxPrev + dzPrev * dzPrev;
+    dxNext = line[next].position.x - PlayerX;
+    dzNext = line[next].position.z - PlayerZ;
     if (best > distSq) {
         best = distSq;
         nearest = prev;
     }
-    dx = line[next].position.x - PlayerX;
-    dz = line[next].position.z - PlayerZ;
-    if (best > dx * dx + dz * dz) {
+    if (best > dxNext * dxNext + dzNext * dzNext) {
         nearest = next;
     }
     FindAABBsContainingXZ(&playerA, &playerB, PlayerX, PlayerZ);
@@ -1078,14 +1098,8 @@ void UpdatePlayerCoursePosition(s16 player) {
     nextGate = &ProgressGates[(ctx->nextProgressGateIdx + NumProgressGates * 100) % NumProgressGates];
     dx = nextGate->x - gate->x;
     dz = nextGate->z - gate->z;
-    t = ((PlayerX - gate->x) * dx + (PlayerZ - gate->z) * dz) / (dx * dx + dz * dz);
-    frac = 0.0f;
-    if (!(t < frac)) {
-        frac = 0.9999f;
-        if (!(t > frac)) {
-            frac = t;
-        }
-    }
+    t = (dx * (PlayerX - gate->x) + dz * (PlayerZ - gate->z)) / (dx * dx + dz * dz);
+    frac = t < 0.0f ? 0.0f : (t > 0.9999f ? 0.9999f : t);
     ctx->buoyLapProgress = ctx->progressGateIdx + frac;
 }
 
@@ -1127,7 +1141,8 @@ s16 FindRacingLineBuoyIndexAheadOfPlayer(s16 player, Buoy* fromBuoys, s16 fromNu
     return found;
 }
 
-// TODO: first draft
+// TODO: the original frame is 0x48 bigger (inlined helpers?); the inlined SetTurboMeter computes its
+// RaceContexts pointer again in the original; registers differ
 void UpdatePlayerRaceProgress(s16 player) {
     RaceContext* ctx = &RaceContexts[player];
     Buoy* buoy;
@@ -1140,7 +1155,7 @@ void UpdatePlayerRaceProgress(s16 player) {
     s16 buoyIdx;
     s16 type;
     s16 sameArea;
-    s16 passed;
+    s32 passed;
     s16 playerA;
     s16 playerB;
     s16 otherA;
@@ -1150,7 +1165,7 @@ void UpdatePlayerRaceProgress(s16 player) {
     s16 idx;
     s16 flags;
     s16 played;
-    s32 within;
+    s16 within;
     s32 sfxPlayed;
     s32 fracMs;
     s32 time;
@@ -1162,6 +1177,7 @@ void UpdatePlayerRaceProgress(s16 player) {
     f32 dz;
     f32 dist;
     f32 dot;
+    f32 cross;
     f32 side;
     f32 d1;
     f32 d2;
@@ -1199,12 +1215,10 @@ void UpdatePlayerRaceProgress(s16 player) {
     }
 
     if (ctx->raceFinished == 0 && ctx->retireStatus == 0 && lbl_806908B2 == 0 && lbl_8069160D == 0) {
-        ctx->currentLapTimeMs += MS_PER_FRAME;
-        if (ctx->currentLapTimeMs >= MAX_RACE_TIME_MS) {
+        if ((ctx->currentLapTimeMs += MS_PER_FRAME) >= MAX_RACE_TIME_MS) {
             ctx->currentLapTimeMs = MAX_RACE_TIME_MS;
         }
-        ctx->curTotalTimeMs += MS_PER_FRAME;
-        if (ctx->curTotalTimeMs >= MAX_RACE_TIME_MS) {
+        if ((ctx->curTotalTimeMs += MS_PER_FRAME) >= MAX_RACE_TIME_MS) {
             ctx->curTotalTimeMs = MAX_RACE_TIME_MS;
             if (player < NumHumanPlayers && GameKind_80690fe6 != 5) {
                 RetirePlayer(ctx);
@@ -1227,12 +1241,13 @@ void UpdatePlayerRaceProgress(s16 player) {
         dz /= dist;
     }
     dot = fx * dx + fz * dz;
-    if ((s8)ctx->buoyCrossSide == -1 && dot > 0.0f) {
-        ctx->buoyCrossSide = fz * dx - fx * dz >= 0.0f ? 1 : 0;
+    cross = fz * dx - fx * dz;
+    if (ctx->buoyCrossSide == -1 && dot > 0.0f) {
+        ctx->buoyCrossSide = cross >= 0.0f ? 1 : 0;
     } else if (dot <= 0.0f) {
         ctx->buoyCrossSide = -1;
     }
-    if (ctx->buoyCrossArmed == 0 && (s8)ctx->buoyCrossSide == -1) {
+    if (ctx->buoyCrossArmed == 0 && ctx->buoyCrossSide == -1) {
         ctx->buoyCrossArmed = 1;
     }
 
@@ -1248,7 +1263,7 @@ void UpdatePlayerRaceProgress(s16 player) {
 
     ctx->buoyPassResult = 0;
     passed = 0;
-    if (ctx->buoyCrossArmed != 0 && (s8)ctx->buoyCrossSide >= 0) {
+    if (ctx->buoyCrossArmed != 0 && ctx->buoyCrossSide >= 0) {
         type = buoy->type;
         if (buoy->isLine == 1) {
             dx = buoy->linePoint1.x - buoy->linePoint2.x;
@@ -1577,22 +1592,22 @@ void UpdatePlayerRaceProgress(s16 player) {
     proj = 0.0f;
     segLen = 0.0f;
     idx = ctx->nearestRacingLineIdx;
-    for (i = 0; i < ctx->lapProgressBoolsLength; i++) {
+    for (i = 0; i < ctx->lapProgressBoolsLength; i++, idx = buoy->prevCourseIdx) {
         buoy = &RacingLineLap1BuoyArray[idx];
         d1 = PlayerX - buoy->position.x;
         d2 = PlayerZ - buoy->position.z;
-        if (d1 * buoy->forwardDirXZ.x + d2 * buoy->forwardDirXZ.y > segLen) {
-            dx = RacingLineLap1BuoyArray[buoy->nextCourseIdx].position.x - buoy->position.x;
-            dz = RacingLineLap1BuoyArray[buoy->nextCourseIdx].position.z - buoy->position.z;
-            segLen = sqrtf(dx * dx + dz * dz);
-            if (segLen > 0.0f) {
-                dx /= segLen;
-                dz /= segLen;
-            }
-            proj = d1 * dx + d2 * dz;
-            break;
+        if (d1 * buoy->forwardDirXZ.x + d2 * buoy->forwardDirXZ.y <= segLen) {
+            continue;
         }
-        idx = buoy->prevCourseIdx;
+        dx = RacingLineLap1BuoyArray[buoy->nextCourseIdx].position.x - buoy->position.x;
+        dz = RacingLineLap1BuoyArray[buoy->nextCourseIdx].position.z - buoy->position.z;
+        segLen = sqrtf(dx * dx + dz * dz);
+        if (segLen > 0.0f) {
+            dx /= segLen;
+            dz /= segLen;
+        }
+        proj = d1 * dx + d2 * dz;
+        break;
     }
     ctx->lapProgress = idx;
     frac = 0.0f;
@@ -1605,22 +1620,21 @@ void UpdatePlayerRaceProgress(s16 player) {
     }
 }
 
-// TODO: first draft
+// TODO: the original frame is 0x10 bigger; registers differ
 void UpdatePlayerStuntModeProgress(s16 player) {
     s16* notifDelay = &StuntModeFinishTrickNotifDelay[player];
     RaceContext* ctx = &RaceContexts[player];
     JetSki* jetSki = &JetSkis[player];
-    JetSki* js;
     Buoy* buoy;
     s16* airTrick;
     s16* pending;
     s16* since;
     s8* sinceB;
-    s16 points;
-    s16 state;
+    s32 points;
+    s32 state;
     s16 prev;
     s16 buoyIdx;
-    s16 passed;
+    s32 passed;
     s16 numLaps;
     s16 i;
     s16 j;
@@ -1632,6 +1646,7 @@ void UpdatePlayerStuntModeProgress(s16 player) {
     f32 dz;
     f32 dist;
     f32 dot;
+    f32 cross;
     f32 side;
     f32 fx;
     f32 fz;
@@ -1646,17 +1661,14 @@ void UpdatePlayerStuntModeProgress(s16 player) {
     }
 
     if (ctx->raceFinished == 0 && ctx->retireStatus == 0 && lbl_806908B2 == 0 && lbl_8069160D == 0) {
-        ctx->currentLapTimeMs += MS_PER_FRAME;
-        if (ctx->currentLapTimeMs >= MAX_STUNT_TIME_MS) {
+        if ((ctx->currentLapTimeMs += MS_PER_FRAME) >= MAX_STUNT_TIME_MS) {
             ctx->currentLapTimeMs = MAX_STUNT_TIME_MS;
         }
-        ctx->curTotalTimeMs += MS_PER_FRAME;
-        if (ctx->curTotalTimeMs >= MAX_STUNT_TIME_MS) {
+        if ((ctx->curTotalTimeMs += MS_PER_FRAME) >= MAX_STUNT_TIME_MS) {
             ctx->curTotalTimeMs = MAX_STUNT_TIME_MS;
         }
         ctx->raceNumFrames = (u16)GameStateNonPausedFrameCounter;
-        ctx->stuntModeRemainingTimeMs -= MS_PER_FRAME;
-        if (ctx->stuntModeRemainingTimeMs <= 0) {
+        if ((ctx->stuntModeRemainingTimeMs -= MS_PER_FRAME) <= 0) {
             ctx->stuntModeRemainingTimeMs = 0;
         } else if (ctx->stuntModeRemainingTimeMs <= 5 * 990 && ctx->stuntModeRemainingTimeMs % 990 == 0) {
             SndWriteFlag(5, ctx->stuntModeRemainingTimeMs / 990 - 1);
@@ -1666,6 +1678,7 @@ void UpdatePlayerStuntModeProgress(s16 player) {
             ctx->int_0x324++;
             if (2.7f * JetSkis[player].curSpeed < 10.0f || ctx->int_0x324 > 300) {
                 RetirePlayer(ctx);
+                return;
             }
         } else {
             ctx->int_0x324 = 0;
@@ -1674,8 +1687,7 @@ void UpdatePlayerStuntModeProgress(s16 player) {
 
     // Tricks
     if (ctx->raceFinished == 0 && ctx->retireStatus == 0) {
-        js = &JetSkis[player];
-        state = js->trickState;
+        state = JetSkis[player].trickState;
         points = 0;
         if (state == 3) {
             StuntModeAirTrickKind[player] = 1;
@@ -1684,8 +1696,8 @@ void UpdatePlayerStuntModeProgress(s16 player) {
         } else if (state == 5) {
             StuntModeAirTrickKind[player] = 3;
         } else if (state == 6) {
-            // TODO: the compare uses the int before the s16 truncation
-            if ((points = 14.3f * js->airSpinAmountMaybe) > 0) {
+            // TODO: the original converts to int twice, through two stack slots, for the compare and for points
+            if ((points = 14.3f * JetSkis[player].airSpinAmountMaybe) > 0) {
                 switch (StuntModeAirTrickKind[player]) {
                 case 1:
                     StuntModeDidLeftBarrelRoll[player] = 1;
@@ -1701,7 +1713,7 @@ void UpdatePlayerStuntModeProgress(s16 player) {
             StuntModeAirTrickKind[player] = 0;
         } else if (state == 7) {
             StuntModeAirTrickKind[player] = 0;
-            points = 7.15f * js->airSpinAmountMaybe;
+            points = 7.15f * JetSkis[player].airSpinAmountMaybe;
         } else if (state == 8) {
             StuntModeAirTrickKind[player] = 0;
         } else {
@@ -1816,11 +1828,12 @@ void UpdatePlayerStuntModeProgress(s16 player) {
         if (StuntModeAirTrickKind[player] == 0) {
             switch (state) {
             case 12:
+                // The heel clicker scores with the superman points: heelClickerStart and heelClickerHold are not used
                 if (StuntModePrevTrickState[player] == 0) {
                     PlaySfx(0x90, 0x7F, 0x40);
-                    StuntModePendingTrickPoints[player] += StuntPoints.heelClickerStart;
+                    StuntModePendingTrickPoints[player] += StuntPoints.supermanStart;
                 } else {
-                    StuntModePendingTrickPoints[player] += StuntPoints.heelClickerHold;
+                    StuntModePendingTrickPoints[player] += StuntPoints.supermanHold;
                 }
                 break;
             case 14:
@@ -1934,11 +1947,8 @@ void UpdatePlayerStuntModeProgress(s16 player) {
     buoyIdx = ctx->nextLapProgress;
     buoy = &RacingLineLap1BuoyArray[buoyIdx];
     if (buoy->isLine == 1) {
-        within = 0;
         side = (PlayerX - buoy->linePoint2.x) * buoy->sideDirXZ.x + (PlayerZ - buoy->linePoint2.z) * buoy->sideDirXZ.y;
-        if (side >= 0.0f && side <= 2.0f * buoy->halfWidth) {
-            within = 1;
-        }
+        within = side >= 0.0f && side <= 2.0f * buoy->halfWidth;
     }
     dx = PlayerX - buoy->position.x;
     dz = PlayerZ - buoy->position.z;
@@ -1950,17 +1960,18 @@ void UpdatePlayerStuntModeProgress(s16 player) {
     fx = buoy->forwardDirXZ.x;
     fz = buoy->forwardDirXZ.y;
     dot = fx * dx + fz * dz;
-    if ((s8)ctx->buoyCrossSide == -1 && dot > 0.0f) {
-        ctx->buoyCrossSide = fz * dx - fx * dz >= 0.0f ? 1 : 0;
+    cross = fz * dx - fx * dz;
+    if (ctx->buoyCrossSide == -1 && dot > 0.0f) {
+        ctx->buoyCrossSide = cross >= 0.0f ? 1 : 0;
     } else if (dot <= 0.0f) {
         ctx->buoyCrossSide = -1;
     }
-    if (ctx->buoyCrossArmed == 0 && (s8)ctx->buoyCrossSide == -1) {
+    if (ctx->buoyCrossArmed == 0 && ctx->buoyCrossSide == -1) {
         ctx->buoyCrossArmed = 1;
     }
     ctx->buoyPassResult = 0;
     passed = 0;
-    if (ctx->buoyCrossArmed != 0 && (s8)ctx->buoyCrossSide >= 0) {
+    if (ctx->buoyCrossArmed != 0 && ctx->buoyCrossSide >= 0) {
         if (buoy->isLine == 1 && !within) {
             ctx->buoyCrossArmed = 0;
             ctx->unk2FE = 1;
@@ -1993,9 +2004,8 @@ void UpdatePlayerStuntModeProgress(s16 player) {
             }
             d1 = (PlayerX - buoy->position.x) * buoy->forwardDirXZ.x + (PlayerZ - buoy->position.z) * buoy->forwardDirXZ.y;
             d1 = d1 >= 0.0f ? d1 : -d1;
-            js = &JetSkis[player];
-            d2 = (js->prevFramePosition.x - buoy->position.x) * buoy->forwardDirXZ.x +
-                 (js->prevFramePosition.z - buoy->position.z) * buoy->forwardDirXZ.y;
+            d2 = (JetSkis[player].prevFramePosition.x - buoy->position.x) * buoy->forwardDirXZ.x +
+                 (JetSkis[player].prevFramePosition.z - buoy->position.z) * buoy->forwardDirXZ.y;
             d2 = d2 >= 0.0f ? d2 : -d2;
             fracMs = 33.0f * (d1 / (d1 + d2));
             ctx->lapCheckpointTimes[ctx->currentLap - 1].timesMs[ctx->nextStuntModeCheckpoint] = ctx->curTotalTimeMs - fracMs;
@@ -2146,8 +2156,8 @@ void RetirePlayer(RaceContext* ctx) {
     }
 }
 
-// Turbo for holding a stunt, and for finishing one. `anim` is not used: the jet ski's anim is read again.
-// TODO: first draft
+// Turbo for holding a stunt, and for finishing one. The `anim` argument is overwritten with the jet ski's anim.
+// TODO: only registers differ
 void AwardStuntTurboMaybe(JetSki* jetSki, s32 racer, s32 anim, s32 frame) {
     s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
     u16* frames;
@@ -2155,7 +2165,8 @@ void AwardStuntTurboMaybe(JetSki* jetSki, s32 racer, s32 anim, s32 frame) {
     if (jetSki->turboFramesLeft > 0) {
         return;
     }
-    if (jetSki->anim == ANIM_HANDSTAND) {
+    anim = jetSki->anim;
+    if (anim == ANIM_HANDSTAND) {
         if (jetSki->animFrame == lbl_802BCD20[jetSki->character][1]) {
             if (jetSki->lastStuntAnim != ANIM_HANDSTAND) {
                 jetSki->lastStuntAnim = ANIM_HANDSTAND;
@@ -2175,7 +2186,7 @@ void AwardStuntTurboMaybe(JetSki* jetSki, s32 racer, s32 anim, s32 frame) {
             }
         }
         jetSki->lastStuntAnimFrame = jetSki->animFrame;
-    } else if (jetSki->anim == ANIM_STANDING) {
+    } else if (anim == ANIM_STANDING) {
         if (jetSki->animFrame == lbl_802BCD20[jetSki->character][10]) {
             if (jetSki->lastStuntAnim != ANIM_STANDING) {
                 jetSki->lastStuntAnim = ANIM_STANDING;
@@ -2195,7 +2206,7 @@ void AwardStuntTurboMaybe(JetSki* jetSki, s32 racer, s32 anim, s32 frame) {
             }
         }
         jetSki->lastStuntAnimFrame = jetSki->animFrame;
-    } else if (jetSki->anim == ANIM_BACKWARDS) {
+    } else if (anim == ANIM_BACKWARDS) {
         frames = lbl_802BCD20[jetSki->character];
         if (frame == frames[3]) {
             if (jetSki->lastStuntAnim != ANIM_BACKWARDS) {
@@ -2215,7 +2226,7 @@ void AwardStuntTurboMaybe(JetSki* jetSki, s32 racer, s32 anim, s32 frame) {
             }
         }
         jetSki->lastStuntAnimFrame = jetSki->animFrame;
-    } else if (jetSki->anim == ANIM_COWBOY) {
+    } else if (anim == ANIM_COWBOY) {
         if (jetSki->animFrame == lbl_802BCD20[jetSki->character][14]) {
             if (jetSki->lastStuntAnim != ANIM_COWBOY) {
                 jetSki->lastStuntAnim = ANIM_COWBOY;
@@ -2235,7 +2246,7 @@ void AwardStuntTurboMaybe(JetSki* jetSki, s32 racer, s32 anim, s32 frame) {
             }
         }
         jetSki->lastStuntAnimFrame = jetSki->animFrame;
-    } else if (jetSki->anim == ANIM_FLIP_SUB) {
+    } else if (anim == ANIM_FLIP_SUB) {
         if (jetSki->animFrame == lbl_802BCD20[jetSki->character][16]) {
             if (jetSki->lastStuntAnim != ANIM_FLIP_SUB) {
                 jetSki->lastStuntAnim = ANIM_FLIP_SUB;
@@ -2255,7 +2266,7 @@ void AwardStuntTurboMaybe(JetSki* jetSki, s32 racer, s32 anim, s32 frame) {
             }
         }
         jetSki->lastStuntAnimFrame = jetSki->animFrame;
-    } else if (jetSki->anim == ANIM_BULLET) {
+    } else if (anim == ANIM_BULLET) {
         if (frame == lbl_802BCD20[jetSki->character][15] + 1) {
             if (jetSki->lastStuntAnim != ANIM_BULLET) {
                 jetSki->lastStuntAnim = ANIM_BULLET;
@@ -2275,11 +2286,21 @@ void AwardStuntTurboMaybe(JetSki* jetSki, s32 racer, s32 anim, s32 frame) {
             }
         }
         jetSki->lastStuntAnimFrame = jetSki->animFrame;
-    } else if (jetSki->anim == ANIM_HEEL_CLICKER || jetSki->anim == ANIM_SUPERMAN || jetSki->anim == ANIM_NACNAC ||
-               jetSki->anim == ANIM_LEFT_CANCAN || jetSki->anim == ANIM_RIGHT_CANCAN) {
-        // TODO: m2c shows these as separate branches
-        if (frame == RIDER_ANIM_LAST_FRAME(skeleton, jetSki->anim) && jetSki->dolphinMode == 0 &&
-            RaceControlModeMaybe == 3) {
+    } else if (anim == ANIM_HEEL_CLICKER && frame == RIDER_ANIM_LAST_FRAME(skeleton, anim)) {
+        if (jetSki->dolphinMode == 0 && RaceControlModeMaybe == 3) {
+            AddTurboMeter(racer, 30);
+        }
+    } else if (anim == ANIM_SUPERMAN && frame == RIDER_ANIM_LAST_FRAME(skeleton, anim)) {
+        if (jetSki->dolphinMode == 0 && RaceControlModeMaybe == 3) {
+            AddTurboMeter(racer, 30);
+        }
+    } else if (anim == ANIM_NACNAC && frame == RIDER_ANIM_LAST_FRAME(skeleton, anim)) {
+        if (jetSki->dolphinMode == 0 && RaceControlModeMaybe == 3) {
+            AddTurboMeter(racer, 30);
+        }
+    } else if ((anim == ANIM_LEFT_CANCAN || anim == ANIM_RIGHT_CANCAN) &&
+               frame == RIDER_ANIM_LAST_FRAME(skeleton, anim)) {
+        if (jetSki->dolphinMode == 0 && RaceControlModeMaybe == 3) {
             AddTurboMeter(racer, 30);
         }
     }
