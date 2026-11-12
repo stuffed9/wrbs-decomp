@@ -34,6 +34,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: the `static` `WriteCallback` and `EraseCallback` of CARDBlock, CARDDir and CARDWrite were `missing` under prefixed names, and scored 0 once `symbols.txt` used the SDK names with `scope:local`.
 - **tools/check_unit_data.py** (ours): compares a unit's data sections with its ranges in splits.txt and the DOL, ignoring unrelocated pointers, and lists the symbols of the `.o`.
   `../venv/Scripts/python.exe tools/check_unit_data.py <unit>`.
+  Run it once a unit's data is defined: it checks the literals too.
+  Seen here: StuntResultsScreenInit matched with `GXColor black = { 0, 0, 0, 0xFF }` (masked diffs hide `.sdata2` labels), and only this tool showed that the original's constant is white.
+- **tools/gen_result_data.py** (ours): generates `src/wrResultData.h`, the `.data` tables of wrResult.c, from a list of addresses, types and counts in the script; it checks that each object ends where the next starts.
+  `../venv/Scripts/python.exe tools/gen_result_data.py`.
 - **tools/gen_course_data.py** (ours): generates `src/wrCourseData.h` and `src/wrCourseCullData.h` from the DOL.
   `../venv/Scripts/python.exe tools/gen_course_data.py`.
 - **tools/propose_sdk_data_splits.py** (ours): proposes `.data`/`.bss`/`.sdata`/`.sbss`/`.sdata2`/`.rodata` ranges for library TUs (dolphin, musyx, MSL, Runtime, TRK).

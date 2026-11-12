@@ -13,7 +13,8 @@ typedef struct GameKindInfo {
     s16 difficulty; // 0xA
     s16 maxBuoyMisses; // 0xC
     s16 numLaps; // 0xE
-    u8 unk10[0x14 - 0x10];
+    s16 unk10; // 0x10: in multiplayer, 1 shows another result background
+    u8 unk12[0x14 - 0x12];
 } GameKindInfo;
 
 extern GameKindInfo GameKind;

@@ -8,6 +8,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The scheduler can't help either: a load through a pointer always depends on an earlier store to a global (`add_memory_dependencies` in `Scheduler.c`).
   So loads through a pointer that come before stores to globals were written first in the source.
   Seen here, not solved: `InitWallCollisionGrid` reads all four offsets of its parameter before storing four globals, and locals for them only got close (16 to 12 wrong lines).
+- **`mulli rT, rI, size; addi rT, rT, k * size; add rT, rBase, rT` is `p + k + i`, not `&p[k + i]`.**
+  The index form adds first (`addi rT, rI, k; mulli rT, rT, size; add`).
+  Seen here: `DrawTexturedQuad(ResultSpriteTable + 9 + JetSkis[i].character)` (and `+ 8 + rank`, `+ 47 + winner`) in DrawMultiplayerResultsScreen and DrawChampionshipResultsScreen; `&(ResultSpriteTable + 9)[i]` and `&ResultSpriteTable[i] + 9` compile the same, `&ResultSpriteTable[i + 9]` doesn't.
+  A store like `ResultSpriteTable[8 + i].color = c` folds the constant into the offset either way.
 - **A pointer to the element, not its field**: `add rE, rBase, rJ8; lwz r0, 0x4(rE)` is `entry = &list->entries[j]; entry->data = ...`, while `list->entries[j].data` folds the field offset into the index first (`addi r6, rJ8, 0x4; add r6, rBase, r6; lwz r0, 0x0(r6)`).
   Seen here: 71 wrong lines to 38 in `LoadSongBank`.
 - **Every write in the source is in the asm.** If the asm stores the same location twice, the source wrote it twice.

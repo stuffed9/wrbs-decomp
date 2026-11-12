@@ -362,6 +362,11 @@ wrViewport.c:
 
 wrResult.c:
 	.text       start:0x800E88B8 end:0x800EFC9C
+	.data       start:0x803324A8 end:0x80335608
+	.bss        start:0x80658E38 end:0x80659E58
+	.sdata      start:0x80690C48 end:0x80690C90
+	.sbss       start:0x80691CB8 end:0x80691D20
+	.sdata2     start:0x806940C8 end:0x80694128
 
 image.c:
 	.text       start:0x800EFC9C end:0x800F4BA8

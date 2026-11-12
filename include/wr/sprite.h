@@ -32,7 +32,7 @@ typedef struct SpriteDrawEntry {
     s32 texIdx; // 0x4
     s32 frame; // 0x8
     s32 numFrames; // 0xC
-    u32 flags; // 0x10
+    s32 flags; // 0x10
     GXColor color; // 0x14
     s32 unused[4]; // 0x18
 } SpriteDrawEntry;

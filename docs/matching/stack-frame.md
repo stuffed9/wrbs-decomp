@@ -71,6 +71,8 @@ Where locals go:
 - The first local declared gets the highest stack address.
   In DrawPtclObj, a 4-byte local declared first matched; declared last, it changed the register allocation.
 - One 4-byte local takes a frame with r31 saved from 0x10 to 0x18 (wrReset).
+- **Locals that live in registers still move a stack array when declared before it.**
+  Seen here: `char str[9]` sat at 0x1C instead of the original's 0x18 with `s32 minutes, seconds, ms;` declared after it, and at 0x18 with them declared before it, though all three stay in registers (FormatAndDrawRaceTime, 26 wrong lines to 0).
 - The locals of an inline expansion are below the function's own, in reverse declaration order (SMS).
 
 What to do with a frame difference:

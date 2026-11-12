@@ -31,6 +31,9 @@ Try this first when the instructions match but the registers or the load order d
 - **Values computed before the statements that store them**: a `mulli` for `% 60` and `% 1000` ahead of the first `stb` means `secs = ...; ms = ...;` come first, followed by the stores (DrawOpeningRecordTime: 64 wrong lines to 0).
 - **Stores out of source order**: two assignments in a row can come out in the other order.
   Independent stores of constants to globals can also be reordered by the scheduler: four settings stores in ResetGameDataToDefaults matched with six different source orders, so the first one that matches is not evidence of the original order.
+- **A constant stored twice gets the lower register when its first store is later in the source.**
+  `li r3, 4; li r5, 0xc; stw r3, A; lis r4, 0x6000; sth r5, B; stw r4, C; stw r3, D` (the asm stores `A` first) matched only with `B = 12; C = 0x60000000; A = 4; D = 4;`, where `A = 4; B = 12; C = ...; D = 4;` swapped r3 and r5.
+  Seen here: the "back to the menu" transition (`TransitionStateMaybe`, `ScreenTransitionFlags`, `lbl_80690FF0`, `ScreenTransitionNextMenu`) in SaveGhostScreenUpdate, ResultStateUpdate and ChampionshipResultsUpdate (5 wrong lines to 0 each); try_variants over all 120 orders found two that match.
   The source order of such stores also picks the registers of the constants.
   Seen here: permuting the order brought UpdateSaveSlotSelect from 41 wrong lines to 0 and MemCardInit from 20 to 6: `li` registers rotate when a store of one constant is moved past another.
   When the registers of `x = Global; y = -1;` look swapped, try swapping the statements (IntroMovieUpdate: `NextGameState = lbl_80690FF0; TransitionStateMaybe = -1;` gives `sth` before `stw`).
