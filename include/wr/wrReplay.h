@@ -6,7 +6,7 @@
 #include <dolphin.h>
 
 // Not decompiled yet: these signatures come from their callers.
-void SetEndOfRacePhase(s32 phase);
+void SetEndOfRacePhase(s8 phase);
 void SetEndOfRaceCameraShot(s16 shot, s16 player);
 void InitReplayCameraShotsMaybe_800253d4(void);
 void UpdateCameraShotsAndProjection(void);

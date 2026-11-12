@@ -10,8 +10,10 @@
 #include <wr/mathUnk_80099F88.h>
 #include <wr/racecontext.h>
 #include <wr/timerecord.h>
+#include <wr/wrMain.h>
 #include <wr/wrMemCard.h>
 #include <wr/wrReplay.h>
+#include <wr/wrReset.h>
 #include <wr/wrSaveData.h>
 
 // The end of race sequence and the replays: recording and playing back the inputs, the scripted camera shots
@@ -46,6 +48,26 @@ extern Mtx CurViewMtx;
 extern GXRenderModeObj* pRenderMode;
 extern s8 lbl_80690FE4;
 extern s8 CameraCutFlag[4];
+extern s32 NumCharactersInRace;
+extern s16 NumHumanPlayers;
+extern s16 GameKind_80690fe6;
+extern s16 WeatherOrRaceIndex;
+extern s32 CurChampionshipPlaceByRacer[];
+extern s32 LoadFileInProgress;
+extern char EndOfRacePhase;
+extern s16 KeepCourseDataLoadedMaybe;
+extern s16 ChampionshipLost;
+extern s16 WaterLevelPerLap[];
+extern s8 DifficultyLettersNHE[4];
+extern s16 IsStuntMode;
+extern s16 RankOrder[8];
+extern s32 ChampionshipScore[];
+extern s32 StuntModeScorePlayer1[];
+extern s32 StuntModeRingScorePlayer1[];
+extern s32 StuntModeTimeScorePlayer1[];
+extern s32 StuntModeStuntScorePlayer1[];
+extern s16 StuntModeNumStuntsPlayer[4];
+extern s16 PassedRingsPlayer1[4];
 
 // TODO: the .sbss of this unit, from 0x80691180; define them here once the unit's data is split.
 extern GXColor FadeOverlayColor;
@@ -53,6 +75,13 @@ extern char lbl_80691188;
 extern s16 NumReplayCameraShots;
 extern s8 IntroCameraActive;
 extern s8 lbl_8069118B;
+extern s32 lbl_8069118C;
+extern s16 lbl_806911A0[4];
+extern s16 lbl_806911A8[4];
+extern s32 lbl_80691190;
+extern s8 lbl_806911B0;
+extern s32 ReplayEntriesPerPlayer;
+extern s16 NumReplayCamTriggers;
 extern s32 someSavedRand;
 extern s32 lbl_8069119C;
 extern s8 ReplayCameraSelection;
@@ -60,6 +89,8 @@ extern CameraTrigger* ReplayCamTriggers;
 extern CameraShot* ReplayCamShots;
 extern s32 ReplayTargetMode;
 
+void SaveRaceSnapshot(void);
+void RestoreRaceSnapshotAndCommitRecords(void);
 void UpdateCameraMode0(void);
 void UpdateCameraMode1(void);
 void UpdateCameraMode2(void);
@@ -79,6 +110,14 @@ void UpdateCameraMode15(void);
 void UpdateCameraMode16(void);
 void UpdateCameraMode17(void);
 f32 GetCameraGateBlendFactorMaybe(void);
+
+// A replay camera file, as loaded: its shots, then from the next 32 bytes its triggers
+typedef struct ReplayCamFileSlot {
+    s16 numShots; // 0x0
+    s16 numTriggers; // 0x2
+    char originalFilename[28]; // 0x4
+    u8 data[0x36A0 - 0x20]; // 0x20
+} ReplayCamFileSlot;
 
 // .data, from 0x80254870
 
@@ -102,7 +141,9 @@ static Vec lbl_8025ACE8[5] = {
 
 // .bss, from 0x8039E260
 
-static u8 ReplayRecordBuffer[0x3F490]; // TODO: layout
+// The recorded pad inputs, 12 minutes at 30 frames a second, split between the players
+static PADStatus ReplayRecordBuffer[21600];
+static PADStatus* ReplayPlayerInputs[4]; // 0x3F480: where each player's inputs start in ReplayRecordBuffer
 // The race state before the end of race sequence, which a replay starts again from
 static RaceContext SavedRaceContexts[8]; // 0x3F490
 static s32 SavedStartingGrid[8]; // 0x40E70
@@ -114,7 +155,21 @@ static TimeRecord SavedStuntRecords[10][3]; // 0x41410
 static TimeRecord NewBestTimeRecords[10][3]; // 0x415F0
 static TimeRecord NewBestLapRecords[10]; // 0x417D0
 static TimeRecord NewStuntRecords[10][3]; // 0x41870
-static u8 lbl_803DFCB0[0x164]; // 0x41A50, TODO: layout
+// The results of the race, saved at the end of it and shown again after the replay
+static s32 SavedRankScores[8]; // 0x41A50
+static s32 SavedBestLapTimes[8]; // 0x41A70
+static s32 SavedTotalTimes[8]; // 0x41A90
+static s32 SavedRaceFrames[8]; // 0x41AB0
+static s32 SavedLapTimes[9]; // 0x41AD0: player 1's
+static s32 SavedRanks[8]; // 0x41AF4
+static s16 SavedRankOrder[8]; // 0x41B14
+static s16 SavedChampionshipScores[8]; // 0x41B24
+static s32 SavedStuntScores[4]; // 0x41B34
+static s32 SavedStuntTimeScores[4]; // 0x41B44
+static s32 SavedStuntRingScores[4]; // 0x41B54
+static s32 SavedStuntStuntScores[4]; // 0x41B64
+static s32 SavedRetireStatus[8]; // 0x41B74
+static s32 SavedRaceFinished[8]; // 0x41B94
 // The camera axes of cameraType 8, 11 and 15, eased towards the jetski's axes each frame
 static Vec SmoothedForward[4]; // 0x41BB4
 static Vec SmoothedUp[4]; // 0x41BE4
@@ -122,7 +177,48 @@ static Vec SmoothedSide[4]; // 0x41C14
 extern s16 CurrentShotIndex[];
 s16 CurrentShotIndex[4]; // 0x41C44
 CameraShot CurrentShots[4]; // 0x41C4C: the shot that each player's window is showing
-u8 lbl_803E01EC[0x6E94]; // 0x41F8C, TODO: layout; ReplayCamFileSlots from 0x41FC0
+u8 lbl_803E01EC[0x34]; // 0x41F8C, TODO: layout
+ReplayCamFileSlot ReplayCamFileSlots[2]; // 0x41FC0: the course's replay cameras, then the course intro's
+u8 lbl_803E6F60[0x120]; // 0x48D00, TODO: layout
+
+void SetEndOfRacePhase(s8 phase) {
+    int i;
+
+    EndOfRacePhase = phase;
+    if (phase == 0) {
+        lbl_8069118C = 0;
+    } else if (phase == 1) {
+        IntroCameraActive = GameKind_80690fe6 == 0 && (NextGameState == 5 || NextGameState == 8 || NextGameState == 2) && !IsStuntMode;
+        lbl_80691190 = 0;
+        SaveRaceSnapshot();
+    } else if (phase == 3) {
+        IntroCameraActive = GameKind_80690fe6 == 0 && (NextGameState == 5 || NextGameState == 8 || NextGameState == 2) && !IsStuntMode;
+        for (i = 0; i < 8; i++) {
+            SavedRankOrder[i] = RankOrder[i];
+            SavedRankScores[i] = RaceContexts[i].rankScoreMaybe;
+            SavedChampionshipScores[i] = ChampionshipScore[i];
+            SavedRanks[i] = RaceContexts[i].rank;
+            SavedBestLapTimes[i] = RaceContexts[i].bestLapTimeMs;
+            SavedTotalTimes[i] = RaceContexts[i].curTotalTimeMs;
+            SavedRaceFrames[i] = RaceContexts[i].raceNumFrames;
+            SavedRetireStatus[i] = RaceContexts[i].retireStatus;
+            SavedRaceFinished[i] = RaceContexts[i].raceFinished;
+        }
+        for (i = 0; i < 9; i++) {
+            SavedLapTimes[i] = RaceContexts[0].lapTimes[i];
+        }
+        for (i = 0; i < 4; i++) {
+            SavedStuntScores[i] = StuntModeScorePlayer1[i];
+            SavedStuntRingScores[i] = StuntModeRingScorePlayer1[i];
+            SavedStuntStuntScores[i] = StuntModeStuntScorePlayer1[i];
+            SavedStuntTimeScores[i] = StuntModeTimeScorePlayer1[i];
+            lbl_806911A0[i] = StuntModeNumStuntsPlayer[i];
+            lbl_806911A8[i] = PassedRingsPlayer1[i];
+        }
+        lbl_8069118C = 0;
+        RestoreRaceSnapshotAndCommitRecords();
+    }
+}
 
 void SetEndOfRaceCameraShot(s16 shot, s16 player) {
     PlayerCamOverrideMaybe[player] = shot;
@@ -301,6 +397,150 @@ void ApplyNewRecordsFromShadow(void) {
         case 2:
             memcpy(StuntRecordsExpert, NewStuntRecords, sizeof(NewStuntRecords));
             break;
+        }
+    }
+}
+
+// The replay camera files were written on a little-endian machine.
+#define SWAP16(x) ((((x) >> 8) & 0xFF) | (((x) & 0xFF) << 8))
+#define SWAP32(x) ((((x) & 0xFF) << 24) | (((x) & 0xFF00) << 8) | (((x) & 0xFF0000) >> 8) | (((x) & 0xFF000000) >> 24))
+#define SWAP_S16(v) ((v) = SWAP16(v))
+#define SWAP_F32(f) (*(u32*)&(f) = SWAP32(*(u32*)&(f)))
+
+// Loads the replay camera shots and triggers for the course, and the course intro's into the second slot.
+// TODO: every SWAP32 compiles to stwbrx here, where the original builds it with rlwinm, two rlwimi, slwi and or
+// (the game never uses stwbrx), so the macro was spelled some other way. 4 bytes at the bottom of the frame are
+// unexplained, and ReplayCamFileSlots will move to 0x41FC0 once RecordOrPlaybackReplayInput uses lbl_803E01EC first.
+void LoadReplayCameraFiles(void) {
+    char path[52];
+    DVDFileInfo introFileInfo;
+    DVDFileInfo fileInfo;
+    ReplayCamFileSlot* slot;
+    s16 n;
+    s16 i;
+    s32 maxWaterLevel;
+
+    if (NextGameState != 9 && KeepCourseDataLoadedMaybe == 1) {
+        return;
+    }
+    LoadFileInProgress = 0;
+    if (NextGameState == 10) {
+        if (ChampionshipLost) {
+            sprintf(path, "RepData/reward%da.bin", CourseId);
+        } else {
+            sprintf(path, "RepData/reward%d.bin", CourseId);
+        }
+    } else if (GameKind_80690fe6 == 2) {
+        sprintf(path, "RepData/repS%c%d.bin", DifficultyLettersNHE[CourseDifficulty], CourseId);
+    } else if (CourseId == 2) {
+        maxWaterLevel = WaterLevelPerLap[0];
+        if (WaterLevelPerLap[1] > maxWaterLevel) {
+            maxWaterLevel = WaterLevelPerLap[1];
+        }
+        if (WaterLevelPerLap[2] > maxWaterLevel) {
+            maxWaterLevel = WaterLevelPerLap[2];
+        }
+        if (maxWaterLevel > 0) {
+            sprintf(path, "RepData/rep%c%dH.bin", DifficultyLettersNHE[CourseDifficulty], CourseId);
+        } else {
+            sprintf(path, "RepData/rep%c%d.bin", DifficultyLettersNHE[CourseDifficulty], CourseId);
+        }
+    } else {
+        sprintf(path, "RepData/rep%c%d.bin", DifficultyLettersNHE[CourseDifficulty], CourseId);
+    }
+    if (DVDOpen(path, &fileInfo) != TRUE) {
+        OSReport("LoadReplay(): File could not be found!\n");
+        return;
+    }
+    LoadFileInProgress++;
+    DVDReadAsyncPrio(&fileInfo, &ReplayCamFileSlots[0], OSRoundUp32B(fileInfo.length), 0, LoadFileCallback, 2);
+    if (NextGameState == 9) {
+        sprintf(path, "RepData/open%d.bin", CourseId);
+        if (DVDOpen(path, &introFileInfo) != TRUE) {
+            OSReport("LoadReplay(): File could not be found!\n");
+            return;
+        }
+        LoadFileInProgress++;
+        DVDReadAsyncPrio(&introFileInfo, &ReplayCamFileSlots[1], OSRoundUp32B(introFileInfo.length), 0, LoadFileCallback, 2);
+    }
+    while (LoadFileInProgress > 0) {
+        CheckResetRequest(1);
+        HandleDiscError();
+    }
+    DVDClose(&fileInfo);
+    if (NextGameState == 9) {
+        DVDClose(&introFileInfo);
+    }
+    for (slot = ReplayCamFileSlots, n = 0; NextGameState == 9 ? n < 2 : n < 1; slot++, n++) {
+        SWAP_S16(slot->numShots);
+        SWAP_S16(slot->numTriggers);
+        NumReplayCameraShots = slot->numShots;
+        ReplayCamShots = (CameraShot*)slot->data;
+        NumReplayCamTriggers = slot->numTriggers;
+        ReplayCamTriggers = (CameraTrigger*)((u8*)ReplayCamShots + OSRoundUp32B(NumReplayCameraShots * sizeof(CameraShot)));
+        for (i = 0; i < NumReplayCameraShots; i++) {
+            SWAP_F32(ReplayCamShots[i].pos.x);
+            SWAP_F32(ReplayCamShots[i].pos.y);
+            SWAP_F32(ReplayCamShots[i].pos.z);
+            SWAP_F32(ReplayCamShots[i].lookAt.x);
+            SWAP_F32(ReplayCamShots[i].lookAt.y);
+            SWAP_F32(ReplayCamShots[i].lookAt.z);
+            SWAP_F32(ReplayCamShots[i].forward.x);
+            SWAP_F32(ReplayCamShots[i].forward.y);
+            SWAP_F32(ReplayCamShots[i].forward.z);
+            SWAP_F32(ReplayCamShots[i].up.x);
+            SWAP_F32(ReplayCamShots[i].up.y);
+            SWAP_F32(ReplayCamShots[i].up.z);
+            SWAP_F32(ReplayCamShots[i].unk34.x);
+            SWAP_F32(ReplayCamShots[i].unk34.y);
+            SWAP_F32(ReplayCamShots[i].unk34.z);
+            SWAP_F32(ReplayCamShots[i].pitch);
+            SWAP_F32(ReplayCamShots[i].yaw);
+            SWAP_F32(ReplayCamShots[i].roll);
+            SWAP_F32(ReplayCamShots[i].distance);
+            SWAP_F32(ReplayCamShots[i].fov);
+            SWAP_F32(ReplayCamShots[i].rollStart);
+            SWAP_F32(ReplayCamShots[i].rollEnd);
+            SWAP_F32(ReplayCamShots[i].lookAheadStart);
+            SWAP_F32(ReplayCamShots[i].lookAheadEnd);
+            SWAP_F32(ReplayCamShots[i].fovStart);
+            SWAP_F32(ReplayCamShots[i].fovEnd);
+            SWAP_F32(ReplayCamShots[i].ctrlPoints[0].x);
+            SWAP_F32(ReplayCamShots[i].ctrlPoints[0].y);
+            SWAP_F32(ReplayCamShots[i].ctrlPoints[0].z);
+            SWAP_F32(ReplayCamShots[i].ctrlPoints[1].x);
+            SWAP_F32(ReplayCamShots[i].ctrlPoints[1].y);
+            SWAP_F32(ReplayCamShots[i].ctrlPoints[1].z);
+            SWAP_F32(ReplayCamShots[i].ctrlPoints[2].x);
+            SWAP_F32(ReplayCamShots[i].ctrlPoints[2].y);
+            SWAP_F32(ReplayCamShots[i].ctrlPoints[2].z);
+            SWAP_F32(ReplayCamShots[i].ctrlPoints[3].x);
+            SWAP_F32(ReplayCamShots[i].ctrlPoints[3].y);
+            SWAP_F32(ReplayCamShots[i].ctrlPoints[3].z);
+            SWAP_S16(ReplayCamShots[i].nextShots[0]);
+            SWAP_S16(ReplayCamShots[i].nextShots[1]);
+            SWAP_S16(ReplayCamShots[i].nextShots[2]);
+            SWAP_S16(ReplayCamShots[i].nextShots[3]);
+            SWAP_S16(ReplayCamShots[i].gates[0]);
+            SWAP_S16(ReplayCamShots[i].gates[1]);
+            SWAP_S16(ReplayCamShots[i].gates[2]);
+            SWAP_S16(ReplayCamShots[i].gates[3]);
+            SWAP_F32(ReplayCamShots[i].pitchStart);
+            SWAP_F32(ReplayCamShots[i].pitchEnd);
+            SWAP_F32(ReplayCamShots[i].yawStart);
+            SWAP_F32(ReplayCamShots[i].yawEnd);
+            SWAP_F32(ReplayCamShots[i].elapsedTimeFrames);
+            SWAP_F32(ReplayCamShots[i].segDurationSecs0);
+            SWAP_F32(ReplayCamShots[i].segDurationSecs1);
+            SWAP_F32(ReplayCamShots[i].segDurationSecs2);
+        }
+        for (i = 0; i < NumReplayCamTriggers; i++) {
+            SWAP_F32(ReplayCamTriggers[i].centerX);
+            SWAP_F32(ReplayCamTriggers[i].centerZ);
+            SWAP_F32(ReplayCamTriggers[i].normalX);
+            SWAP_F32(ReplayCamTriggers[i].normalZ);
+            SWAP_F32(ReplayCamTriggers[i].planeD);
+            SWAP_F32(ReplayCamTriggers[i].halfLength);
         }
     }
 }
@@ -1157,4 +1397,65 @@ f32 CosSmoothstep(f32 x) {
         y = 1.0f;
     }
     return y;
+}
+
+static char* DemoDataFiles[3] = {
+    "RepData/demoDL0.bin",
+    "RepData/demoSI0.bin",
+    "RepData/demoMF0.bin",
+};
+
+// Loads the next of the three attract mode demos: the jetskis, the recorded inputs and the race settings.
+void LoadDemoData(void) {
+    DVDFileInfo fileInfo;
+    u8* data;
+    u32 offset;
+    s32 i;
+
+    ReplayEntriesPerPlayer = 21600;
+    ReplayPlayerInputs[0] = ReplayRecordBuffer;
+    data = OSAllocFromHeap(__OSCurrHeap, 110 * 1024);
+    if (data == NULL) {
+        OSReport("LoadDemoData: failed to allocate 110k!\n");
+        return;
+    }
+    if (!DVDOpen(DemoDataFiles[lbl_806911B0], &fileInfo)) {
+        OSReport("LoadDemoData: file does not exist!\n");
+        return;
+    }
+    lbl_806911B0 = (lbl_806911B0 + 1) % 3;
+    LoadFileInProgress = 0;
+    LoadFileInProgress++;
+    DVDReadAsyncPrio(&fileInfo, data, fileInfo.length, 0, LoadFileCallback, 2);
+    while (LoadFileInProgress > 0) {
+        CheckResetRequest(1);
+        HandleDiscError();
+    }
+    DVDClose(&fileInfo);
+    lbl_80690FE4 = 1;
+    memcpy(&NumCharactersInRace, data, sizeof(NumCharactersInRace));
+    memcpy(JetSkis, data + 0x20, NumCharactersInRace * sizeof(JetSki));
+    offset = OSRoundUp32B(NumCharactersInRace * sizeof(JetSki)) + 0x20;
+    for (i = 0; i < NumCharactersInRace; i++) {
+        JetSkis[i].riderSkinVerts = NULL;
+        JetSkis[i].riderVertViewPos = NULL;
+        JetSkis[i].riderVertViewNormal = NULL;
+        JetSkis[i].poseSlots[0].bones = NULL;
+        JetSkis[i].poseSlots[1].bones = NULL;
+        JetSkis[i].poseSlots[2].bones = NULL;
+    }
+    memcpy(&lbl_80691190, data + offset, sizeof(lbl_80691190));
+    offset += 0x20;
+    memcpy(ReplayPlayerInputs[0], data + offset, lbl_80691190 * sizeof(PADStatus));
+    offset += OSRoundUp32B(lbl_80691190 * sizeof(PADStatus));
+    memcpy(&GameKind, data + offset, 0x12); // TODO: GameKindInfo may be 0x12 bytes
+    GameKind_80690fe6 = GameKind.kind;
+    NumHumanPlayers = GameKind.numPlayers;
+    NumCharactersInRace = GameKind.numCharacters;
+    CourseId = GameKind.course;
+    CourseDifficulty = GameKind.difficulty;
+    memcpy(&WeatherOrRaceIndex, &data[offset + 0x20], sizeof(WeatherOrRaceIndex));
+    memcpy(&someSavedRand, &data[offset + 0x40], sizeof(someSavedRand));
+    memcpy(CurChampionshipPlaceByRacer, &data[offset + 0x60], 8 * sizeof(s32));
+    OSFreeToHeap(__OSCurrHeap, data);
 }

@@ -102,3 +102,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: a branchless max `(b & m) | (a & (m ^ -1))` with `m = (a - b) >> 31` on four color bytes; `~m` gave `andc` (WavePatch_ApplyWaveZones, 182 to 146 by try_variants).
 - **A truncated float constant can be a difference written in the source.**
   Seen here: `0x3F599999` (0.84999996, one ulp under 0.85f) is `(0.95f - 0.1f)`, the width of a ramp from 10% to 95% of a wave height (WavePatch_ApplyWaveZones).
+- **A byte swap spelled in the usual ways becomes `stwbrx`; not solved for one that the original builds with `rlwinm`, `rlwimi`, `rlwimi`, `slwi`, `or`.**
+  Seen here: the peephole `fold_rlwimi_store_to_stwbrx` (`refs/mwcc/src/backend/Peephole.c`) turns an `rlwinm` and three `rlwimi` of one register, stored with `stw`, into `stwbrx`, and every spelling tried built that chain: the four shift-and-mask terms in all 24 orders, mask-then-shift, a `u32` local, inline helpers taking the pointer, with GC/1.0, 1.1 and 1.2.5 (LoadReplayCameraFiles).
+  The original keeps `x << 24` out of the chain (`slwi` and a final `or`), and the game has no `stwbrx` at all.
+  `x + y` instead of `|` keeps the terms apart but gives `add`s; an `s32` value gives `srawi` for `x >> 24`.
+  The 16-bit swap of the same function matched as `(((x) >> 8) & 0xFF) | (((x) & 0xFF) << 8)`: `clrlslwi` then `rlwimi`, where the other order gives `extrwi` then `rlwimi`.
