@@ -47,6 +47,9 @@ When the `mr`/`fmr` around a compare and a branch is in another place.
   Seen here too with the `fmr` in a branch of its own: `bne a; lfs f29, 0.1; b end; a: fmr f29, f1` on a parameter is `scale = scale <= 0.0f ? 0.1f : scale;`, where the `if` gave `fmr f29, f1` before the compare (DrawTextScaled).
 - **A global clamped in a register and stored once after both bounds (`extsh.; bge; li r3, 0; b end; cmpwi r3, 17; ble end; li r3, 17; end: sth`) is a ternary chain.**
   Seen here: `lbl_806914A0 = lbl_806914A0 < 0 ? 0 : (lbl_806914A0 > 17 ? 17 : lbl_806914A0);` (UpdateCourseOutBuoys, 13 wrong lines to 5), where `if`/`else if` stores the global in each branch.
+- **A branchless clamp to `0..max` whose first `andc` result goes to its own register is two variables, the raw value and the clamped one.**
+  Seen here: `u = (k * (x + minX)) >> 12; tx = MAX_ZERO(u); tx = w - 1 - MAX_ZERO(w - 1 - tx);` matched, where reassigning one `tx` (`tx = MAX_ZERO(tx); ...`) kept the original's instructions but reused one register for every step (SampleOverlayTexAlphaAt, 4 wrong lines to 0).
+  The permuter found it first, as a no-op wrapper around the first step.
 
 - **A pointer chosen by an `if`/`else` that gets `addi r0, ...; mr r29, r0`** is a ternary in the original: `addi r29, r3, lo` directly.
   Seen here: `volTab = voltab_index == 0 ? VolTab : DspDLSVolTab;` took SalCalcVolume from 121 wrong lines to 14.

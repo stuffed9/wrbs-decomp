@@ -6,7 +6,7 @@
 #include <wr/weatherparams.h>
 #include <wr/quickview.h>
 #include <wr/editMesh.h>
-#include <wr/waveUnk_8001D2E0.h>
+#include <wr/waveDraw.h>
 #include <wr/wrMain.h>
 #include <wr/wrjetskishadow.h>
 

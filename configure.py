@@ -518,7 +518,7 @@ config.libs = [
             Object(NonMatching, "image.c"),
             Object(NonMatching, "wrGuiDrawText.c"),
             Object(NonMatching, "wave.c"),
-            Object(NonMatching, "waveUnk_8001D2E0.c"),
+            Object(NonMatching, "waveDraw.c"),
             Object(NonMatching, "wrReplay.c"),
             Object(NonMatching, "wrEffects.c"),
             Object(NonMatching, "soundstack.c"),

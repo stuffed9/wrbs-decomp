@@ -24,7 +24,7 @@
   `dolphin_trk_glue.c` has no source (melee's is a newer, different version).
   `mem_TRK.c` and `__exception.s` live in the `.init` chunks.
 - **Data splits.** Every library TU has its data ranges in `splits.txt` (proposed by `tools/propose_sdk_data_splits.py`, see docs/matching/tools.md), except `dolphin/base/PPCArch.c`, `dolphin/os/OSLink.c` and `dolphin/os/OSMutex.c`, which have none.
-  These game TUs have no data ranges yet, which a TU needs before it can be linked: wrMain.c, wrAnimal.c, mathUnk_80099F88.c, mathUnk_8009AA40.c, wrStream.c, wave.c, waveUnk_8001D2E0.c, wrReplay.c, wrEffects.c, wrAnimData.c, wrjetski.c, wrMainMenu.c, wrStatus.c, wrNameEntry.c, wrResult.c and wrjetskidraw.c.
+  These game TUs have no data ranges yet, which a TU needs before it can be linked: wrMain.c, wrAnimal.c, mathUnk_80099F88.c, mathUnk_8009AA40.c, wrStream.c, wave.c, waveDraw.c, wrReplay.c, wrEffects.c, wrAnimData.c, wrjetski.c, wrMainMenu.c, wrStatus.c, wrNameEntry.c, wrResult.c and wrjetskidraw.c.
   Some TUs have only part of their data (wrMusic.c, wrBuoy.c without `.bss` and `.sbss`): see their entries below.
 - Several file names are guesses (any name without a file name string in the DOL). Only the names
   in `tools/find_tu_boundaries.py`'s `ANCHORS` are proven.
@@ -58,6 +58,10 @@
   Not written yet: `WaveBGInit`, `WaveBGUpdateTitleScreen`, `WaveBGUpdateWidget` and `WaveBGDrawVariantA` to `D`.
   The `.bss` objects are `static` because the original reaches them from one pooled base, but `splits.txt` has no `.bss` range for this TU yet.
   The vertex and TEV logic of the large `Draw*` functions has not been checked line by line, and their names and the new array names are guesses.
+
+- **waveDraw.c** (was waveUnk_8001D2E0.c; the water surface rendering and the jetski reflection drawn on it): 14 of 28 functions written, 8 match, and the TU stays `NonMatching`.
+  Not written yet: `DrawJetSkiShadow`, `SetupJetSkiShadowDraw`, `InitWaterRendering`, `RenderWaterHeightmapToTexture`, `UpdateWaterTexGenMatrices`, the two `WavePatch_Compute*` functions, `ClearEFBRightStripToBlack_OCH`, `DrawWaterReflectionToTexture`, `SetupWaterSurfaceDraw`, the two radial gradient functions, `SaveOrRestoreStrongwaterKeepOverlayTexPatch` and `WavePatch_ApplyFoamAndSprayColorsMaybe_80023734`.
+  Its `.bss` starts at `CurWaterGradient` (0x80399780) and reaches at least past `WorldYToHeightRampTexMtx_Bias5` (0x8039E1C4): the original reaches `HeightRampTexObj` and `WaterHeightmapTexObj` from that pooled base, so they are defined in this TU, and `InitWaterHeightmapTextures` only differs by their offset from the base until the `.bss` is laid out.
 
 - **wrMemCard.c** (the memory card: save file buffers, the cipher for passwords and the memory card screens): all 38 functions are decompiled.
   `MemCardUpdate` matches except for one block that the original lays out like a loop; see the `TODO` above the function.

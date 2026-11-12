@@ -16,7 +16,7 @@
 #include <wr/soundstack.h>
 #include <wr/wave.h>
 #include <wr/waveBG.h>
-#include <wr/waveUnk_8001D2E0.h>
+#include <wr/waveDraw.h>
 #include <wr/wrAnimal.h>
 #include <wr/wrBuoy.h>
 #include <wr/wrCamera.h>
@@ -582,7 +582,7 @@ void RaceStateUpdate(void) {
             UpdateStuntScoreNotifications(i);
         }
     }
-    PatchWaveTexFromTexPaletteMaybe_800235cc();
+    ApplyStrongwaterKeepOverlayTexPatch();
     UpdateLighthouseBeam();
     if (GameKind_80690fe6 == 5) {
         UpdateRaceTutorial();
@@ -638,7 +638,7 @@ void DefaultStateUpdate(void) {
     if (lbl_8069146A != 0) {
         UpdateDeformableObjVertHeights();
     }
-    PatchWaveTexFromTexPaletteMaybe_800235cc();
+    ApplyStrongwaterKeepOverlayTexPatch();
     UpdateLighthouseBeam();
     SkinRiderVertsAllPlayersAfterDrawSync();
 }

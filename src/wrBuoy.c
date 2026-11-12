@@ -16,7 +16,7 @@
 #include <wr/wavepatch.h>
 #include <wr/wavezone.h>
 #include <wr/weatherparams.h>
-#include <wr/waveUnk_8001D2E0.h>
+#include <wr/waveDraw.h>
 #include <wr/wrBreakable.h>
 #include <wr/wrBuoy.h>
 #include <wr/wrCollision.h>

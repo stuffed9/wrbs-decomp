@@ -6,7 +6,7 @@
 #include <wr/quickview.h>
 #include <wr/binView.h>
 #include <wr/ptclObj.h>
-#include <wr/waveUnk_8001D2E0.h>
+#include <wr/waveDraw.h>
 #include <wr/wrjetskidraw.h>
 
 // BinView: loads a scene from a .bin blob, sets up the GX state of its materials, and has the setup display lists of

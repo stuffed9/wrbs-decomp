@@ -1,0 +1,33 @@
+#ifndef WR_WAVEDRAW_H
+#define WR_WAVEDRAW_H
+
+// Functions of waveDraw.c: drawing the water surface.
+
+#include <dolphin.h>
+
+typedef struct WavePatch WavePatch;
+
+u8 SampleOverlayTexAlphaAt(s32 x, s32 z);
+void SampleOverlayTexRGBAt(s32 x, s32 z, u8* rgb);
+void SampleOverlayTexAlphaAtCameras(void);
+void InitWaterHeightmapTextures(void);
+void FreeWaterRenderingBuffers(void);
+void BuildWaterReflectionViewMtx(void);
+void SetupWaterHeightmapDraw(void);
+void AddWaterClipTevStages(u8 stage, u8 texCoord, u8 texMap);
+void LoadWaterClipTexMtxs(Mtx m);
+void AddEnvMapTevStage(u8 stage, u8 texCoord, u8 texMap);
+s32 AddProjectedOverlayStageMaybe_8001f69c(u8 stage, u8 texCoord, u8 texMap);
+void CaptureFramebufferForWaterTransparency(void);
+void BlendTexObjData(GXTexObj* a, GXTexObj* b, u8 t, GXTexObj* dst);
+void ApplyStrongwaterKeepOverlayTexPatch(void);
+
+// Not decompiled yet: these signatures come from their callers.
+void InitWaterRendering(void);
+void RenderWaterHeightmapToTexture(void);
+void UpdateWaterTexGenMatrices(void);
+void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch);
+void WavePatch_ComputeWaterReflectionTexCoords(WavePatch* patch);
+void DrawWaterReflectionToTexture(void);
+
+#endif // WR_WAVEDRAW_H

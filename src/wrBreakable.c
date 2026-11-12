@@ -4,7 +4,7 @@
 #include <wr/particle.h>
 #include <wr/quickview.h>
 #include <wr/mathUnk_80099F88.h>
-#include <wr/waveUnk_8001D2E0.h>
+#include <wr/waveDraw.h>
 #include <wr/wrBreakable.h>
 
 // Breakable objects (fences, windows, ice walls...) shatter into fragments that fly off, fall, and

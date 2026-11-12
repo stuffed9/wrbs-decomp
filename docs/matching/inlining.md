@@ -67,3 +67,7 @@ The original authors also copied code by hand, so don't assume every repeated bl
 - **Fields reloaded after a stack argument was stored, when the same fields were read just before, can be a small inline that returns the base pointer.**
   Seen here: `buoy = GetStartFinishBuoy();` instead of `buoy = &RacingLineLap1BuoyArray[StartFinishBuoyIndex];` in GetJetSkiStartMatrix fixed the reloaded `forwardDirXZ`, 54 wrong lines to 12.
   Found by the permuter (its candidates used an `inline_fn` there); `GetRacingLineBuoy(index)` with a parameter was worse (122).
+
+- **A loop that recomputes a whole small function of this file in its body, with every global it reads hoisted above the loop, can be a call to that function, expanded by `-inline auto`.**
+  Seen here: `Cameras[i].overlayTexAlphaAtPos = SampleOverlayTexAlphaAt(Cameras[i].camPos.x, Cameras[i].camPos.z);` took SampleOverlayTexAlphaAtCameras from 73 wrong lines to 36, with no `bl`; the non-static callee is defined earlier in the file.
+  Not solved: the original's frame is 0x10 bigger and it converts `x` before `z`.

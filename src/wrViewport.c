@@ -1,6 +1,6 @@
 #include <dolphin.h>
 #include <wr/camera.h>
-#include <wr/waveUnk_8001D2E0.h>
+#include <wr/waveDraw.h>
 #include <wr/wrViewport.h>
 
 // Viewport and scissor tables of the 1 to 4 player split screens and the replay.
