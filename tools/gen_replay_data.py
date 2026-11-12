@@ -54,7 +54,7 @@ def shot(raw):
         "{ %s }" % ", ".join(vec(fl2[6 + 3 * k : 9 + 3 * k]) for k in range(4)),
         "{ %s }" % ", ".join(str(t) for t in trig[0:4]),
         "{ %s }" % ", ".join(str(t) for t in trig[4:8]),
-        vec(fl3[0:4]),
+        f(fl3[0]), f(fl3[1]), f(fl3[2]), f(fl3[3]),
         f(fl3[4]), f(fl3[5]), f(fl3[6]), f(fl3[7]),
     ]
     return "    { " + ", ".join(parts) + " },"

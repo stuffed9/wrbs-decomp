@@ -27,9 +27,13 @@ typedef struct CameraShot {
     f32 fovEnd; // 0x6C
     Vec ctrlPoints[4]; // 0x70: the path of pos, a cubic Bezier for some types
     s16 nextShots[4]; // 0xA0: the shot to cut to when the jetski crosses gates[i], -1 for none.
-                      // TODO: some types store two floats at 0xA0 and 0xA4 (a frustum shift), so maybe a union
+                      // cameraType 12 stores two floats here through a cast, the offX and offY of
+                      // Camera_MTXPerspectiveOffset: a union member doesn't make MWCC reload PlayerWindowToRender after the store.
     s16 gates[4]; // 0xA8: indexes into ReplayCamTriggers, -1 for none; 0 and 1 start the shot, 2 and 3 end it
-    f32 unkB0[4]; // 0xB0
+    f32 pitchStart; // 0xB0
+    f32 pitchEnd; // 0xB4
+    f32 yawStart; // 0xB8
+    f32 yawEnd; // 0xBC
     f32 elapsedTimeFrames; // 0xC0
     f32 segDurationSecs0; // 0xC4: three durations that add up to the shot length
     f32 segDurationSecs1; // 0xC8

@@ -22,6 +22,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   TODO: find out why; it may depend on how the value is used afterwards, or on C vs C++.
 - **Plain `char` is unsigned, and compares signed**: `lbz` + `cmpwi` is a `char` variable; `u8` gives `cmplwi`, `s8` gives `extsb` (EndOfRacePhase).
   Seen here too: `RaceContext.isOutOfCourse == 1` is `lbz` + `cmpwi` (RetirePlayer), so the field is `char`.
+  And: `lbl_80691188 == 1` after `NextGameState == 9 || NextGameState == 10` in one condition (UpdateCameraMode10, 2 wrong lines to 0).
   Check a field's type against every read of it in the DOL (`grep -n "0x55(" build/GWRE01/asm/*.s`): `CpuRacerState.recoveryPhase` is compared with `cmpwi` everywhere, so it is `char` (CpuUpdateRecoveryButtons), and `JetSki.smthCanCollide` is tested with `extsb.` everywhere, so it is `s8` (CpuUpdateTargetNode).
 - **`x += -2.0f` vs `x -= 2.0f`**: the first gives `fadds` with a `-2.0` constant, the second `fsubs` with `2.0` (UpdateLighthouseBeam).
 - **A 1-iteration `for (i = 0; i < 1; i++)`** keeps `i` in a register (`li r0, 0; slwi r0, r0, 5`) when it indexes an array of structs, with the base reused from a neighbouring `.bss` object (InitLighthouse).

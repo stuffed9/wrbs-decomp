@@ -55,6 +55,10 @@ What reserves a slot:
   Seen here: `key0 = &mat->keys[k0]` and `key1` in a block, each read once, put 8 bytes between the argument copy and the first `Mtx`; without them every slot lines up (SetAnimatedMaterialTextures).
 - **`T x = f();` vs `T x; x = f();`** (SMS): with `f` inlined, the first form builds the result in a temp and copies it, so it costs one more object.
   Frame one object too big: look for an initialization to split; too small: look for a call result that should have a name.
+- **4 unexplained bytes per `sinf`/`cosf` call fit a one-parameter inline wrapper around each call, with the radians as its argument.**
+  Seen here: `static f32 Sin(f32 x) { return sinf(x); }` called as `Sin(3.14159f * shot.yaw / 180.0f)` made UpdateCameraMode3 (which needed `PAD_STACK(0x18)`), UpdateCameraMode10 (`PAD_STACK(0x14)`) and UpdateCameraMode14 (21 wrong lines to 0, frame 0x18 short) match, five calls each.
+  A wrapper that takes degrees, `SinDeg(shot.yaw)`, also fixes the frame, but loads the field before the `3.14159f` constant, where the original loads the constant first.
+  The wrapper's real name and why it existed are unknown, so it is marked `// fabricated`.
 - **The inline `sqrtf` costs a 4-byte stack slot per call** (its `volatile float y`): UpdateGhostAnimal has seven calls and its `stfs`/`lfs` pairs at 0x8 to 0x20(r1).
   `len = sqrtf(x * x + z * z); if (len != 0.0f) { x /= len; z /= len; }` is a normalize; `if (len != 0.0f)` gave the original's `fcmpu 0.0, len`.
 - **An `s16` field compared to a float and also read into a float local** is converted twice, and each conversion reserves its own 8-byte slot: `y = p->posY; if (p->posY > 40.0f + water) y += 40.0f;` (UpdateGhostAnimal).

@@ -2,6 +2,7 @@
 #include <string.h>
 #include <libc/math.h>
 #include <placeholder.h>
+#include <wr/camera.h>
 #include <wr/camerashot.h>
 #include <wr/cpuracerstate.h>
 #include <wr/gamekind.h>
@@ -18,6 +19,7 @@
 
 #define M_PI 3.14159265358979323846
 
+extern Camera Cameras[];
 extern JetSki JetSkis[];
 extern RaceContext RaceContexts[];
 extern CpuRacerState CpuRacerStates[];
@@ -47,6 +49,10 @@ extern s8 CameraCutFlag[4];
 
 // TODO: the .sbss of this unit, from 0x80691180; define them here once the unit's data is split.
 extern GXColor FadeOverlayColor;
+extern char lbl_80691188;
+extern s16 NumReplayCameraShots;
+extern s8 IntroCameraActive;
+extern s8 lbl_8069118B;
 extern s32 someSavedRand;
 extern s32 lbl_8069119C;
 extern s8 ReplayCameraSelection;
@@ -108,7 +114,11 @@ static TimeRecord SavedStuntRecords[10][3]; // 0x41410
 static TimeRecord NewBestTimeRecords[10][3]; // 0x415F0
 static TimeRecord NewBestLapRecords[10]; // 0x417D0
 static TimeRecord NewStuntRecords[10][3]; // 0x41870
-static u8 lbl_803DFCB0[0x1F4]; // 0x41A50, TODO: layout
+static u8 lbl_803DFCB0[0x164]; // 0x41A50, TODO: layout
+// The camera axes of cameraType 8, 11 and 15, eased towards the jetski's axes each frame
+static Vec SmoothedForward[4]; // 0x41BB4
+static Vec SmoothedUp[4]; // 0x41BE4
+static Vec SmoothedSide[4]; // 0x41C14
 extern s16 CurrentShotIndex[];
 s16 CurrentShotIndex[4]; // 0x41C44
 CameraShot CurrentShots[4]; // 0x41C4C: the shot that each player's window is showing
@@ -428,12 +438,21 @@ void UpdateCameraMode2(void) {
     CurrentShots[PlayerWindowToRender].up.z = CurViewMtx[1][2];
 }
 
+// fabricated: a one-parameter inline around each sinf and cosf call explains the frames of
+// UpdateCameraMode3 and 10 exactly (4 bytes per call); without it they need PAD_STACK.
+// TODO: find what the developers really called through.
+static f32 Sin(f32 x) {
+    return sinf(x);
+}
+
+static f32 Cos(f32 x) {
+    return cosf(x);
+}
+
 // Orbits the jetski.
 void UpdateCameraMode3(void) {
     f32 prevY = CurrentShots[PlayerWindowToRender].pos.y;
     f32 waveY;
-
-    PAD_STACK(0x18);
 
     CurrentShots[PlayerWindowToRender].fov = CurrentShots[PlayerWindowToRender].fovStart;
     CurrentShots[PlayerWindowToRender].yaw += 1.5f;
@@ -446,12 +465,12 @@ void UpdateCameraMode3(void) {
     CurrentShots[PlayerWindowToRender].up.x = 0.0f;
     CurrentShots[PlayerWindowToRender].up.y = 1.0f;
     CurrentShots[PlayerWindowToRender].up.z = 0.0f;
-    CurrentShots[PlayerWindowToRender].pos.x = sinf(3.14159f * CurrentShots[PlayerWindowToRender].yaw / 180.0f);
+    CurrentShots[PlayerWindowToRender].pos.x = Sin(3.14159f * CurrentShots[PlayerWindowToRender].yaw / 180.0f);
     CurrentShots[PlayerWindowToRender].pos.y = 0.0f;
-    CurrentShots[PlayerWindowToRender].pos.z = cosf(3.14159f * CurrentShots[PlayerWindowToRender].yaw / 180.0f);
-    CurrentShots[PlayerWindowToRender].pos.x *= cosf(3.14159f * CurrentShots[PlayerWindowToRender].pitch / 180.0f);
-    CurrentShots[PlayerWindowToRender].pos.y = sinf(3.14159f * CurrentShots[PlayerWindowToRender].pitch / 180.0f);
-    CurrentShots[PlayerWindowToRender].pos.z *= cosf(3.14159f * CurrentShots[PlayerWindowToRender].pitch / 180.0f);
+    CurrentShots[PlayerWindowToRender].pos.z = Cos(3.14159f * CurrentShots[PlayerWindowToRender].yaw / 180.0f);
+    CurrentShots[PlayerWindowToRender].pos.x *= Cos(3.14159f * CurrentShots[PlayerWindowToRender].pitch / 180.0f);
+    CurrentShots[PlayerWindowToRender].pos.y = Sin(3.14159f * CurrentShots[PlayerWindowToRender].pitch / 180.0f);
+    CurrentShots[PlayerWindowToRender].pos.z *= Cos(3.14159f * CurrentShots[PlayerWindowToRender].pitch / 180.0f);
     CurrentShots[PlayerWindowToRender].pos.x *= CurrentShots[PlayerWindowToRender].distance;
     CurrentShots[PlayerWindowToRender].pos.y *= CurrentShots[PlayerWindowToRender].distance;
     CurrentShots[PlayerWindowToRender].pos.z *= CurrentShots[PlayerWindowToRender].distance;
@@ -594,6 +613,54 @@ void UpdateCameraMode7(void) {
     CurrentShots[PlayerWindowToRender].up.z = CurViewMtx[1][2];
 }
 
+// Rides along beside the jetski at distance, looking at it, with the side direction eased.
+void UpdateCameraMode8(void) {
+    Vec side;
+    Vec up = { 0.0f, 1.0f, 0.0f };
+    f32 scale;
+    f32 waveY;
+
+    CurrentShots[PlayerWindowToRender].fov = CurrentShots[PlayerWindowToRender].fovStart;
+    side.x = JetSkis[PlayerWindowToRender].forwardDir.x;
+    side.z = JetSkis[PlayerWindowToRender].forwardDir.z;
+    side.y = 0.0f;
+    PSVECCrossProduct(&side, &up, &side);
+    scale = 1.0f / sqrtf(side.x * side.x + side.z * side.z);
+    side.x *= scale;
+    side.z *= scale;
+    if (!CameraCutFlag[PlayerWindowToRender]) {
+        if (JetSkis[PlayerWindowToRender].diveState == 4) {
+            side = SmoothedForward[PlayerWindowToRender];
+        } else {
+            side.x -= SmoothedForward[PlayerWindowToRender].x;
+            side.z -= SmoothedForward[PlayerWindowToRender].z;
+            side.x = 0.2f * side.x + SmoothedForward[PlayerWindowToRender].x;
+            side.z = 0.2f * side.z + SmoothedForward[PlayerWindowToRender].z;
+        }
+    }
+    SmoothedForward[PlayerWindowToRender] = side;
+    CurrentShots[PlayerWindowToRender].pos.x = JetSkis[PlayerWindowToRender].position.x + side.x * CurrentShots[PlayerWindowToRender].distance;
+    CurrentShots[PlayerWindowToRender].pos.y = 50.0f + JetSkis[PlayerWindowToRender].position.y;
+    CurrentShots[PlayerWindowToRender].pos.z = JetSkis[PlayerWindowToRender].position.z + side.z * CurrentShots[PlayerWindowToRender].distance;
+    waveY = 40.0f + (CurrentWaterLevel + GetWaveHeightAt(CurrentShots[PlayerWindowToRender].pos.x, CurrentShots[PlayerWindowToRender].pos.z));
+    if (CurrentShots[PlayerWindowToRender].pos.y < waveY) {
+        CurrentShots[PlayerWindowToRender].pos.y = waveY;
+    }
+    CurrentShots[PlayerWindowToRender].lookAt.x = JetSkis[PlayerWindowToRender].position.x;
+    CurrentShots[PlayerWindowToRender].lookAt.y = JetSkis[PlayerWindowToRender].position.y;
+    CurrentShots[PlayerWindowToRender].lookAt.z = JetSkis[PlayerWindowToRender].position.z;
+    CurrentShots[PlayerWindowToRender].up.x = 0.0f;
+    CurrentShots[PlayerWindowToRender].up.y = 1.0f;
+    CurrentShots[PlayerWindowToRender].up.z = 0.0f;
+    C_MTXLookAt(CurViewMtx, &CurrentShots[PlayerWindowToRender].pos, &CurrentShots[PlayerWindowToRender].up, &CurrentShots[PlayerWindowToRender].lookAt);
+    CurrentShots[PlayerWindowToRender].forward.x = -CurViewMtx[2][0];
+    CurrentShots[PlayerWindowToRender].forward.y = -CurViewMtx[2][1];
+    CurrentShots[PlayerWindowToRender].forward.z = -CurViewMtx[2][2];
+    CurrentShots[PlayerWindowToRender].up.x = CurViewMtx[1][0];
+    CurrentShots[PlayerWindowToRender].up.y = CurViewMtx[1][1];
+    CurrentShots[PlayerWindowToRender].up.z = CurViewMtx[1][2];
+}
+
 // On the rider's head, turned by yaw: a first-person view.
 void UpdateCameraMode9(void) {
     Mtx rot;
@@ -640,6 +707,287 @@ void UpdateCameraMode9(void) {
     CurrentShots[PlayerWindowToRender].lookAt.x = 10.0f * CurrentShots[PlayerWindowToRender].forward.x + CurrentShots[PlayerWindowToRender].pos.x;
     CurrentShots[PlayerWindowToRender].lookAt.y = 10.0f * CurrentShots[PlayerWindowToRender].forward.y + CurrentShots[PlayerWindowToRender].pos.y;
     CurrentShots[PlayerWindowToRender].lookAt.z = 10.0f * CurrentShots[PlayerWindowToRender].forward.z + CurrentShots[PlayerWindowToRender].pos.z;
+}
+
+// Stays at ctrlPoints[0] and looks along pitch and yaw, then cuts to the next shot when its time is up.
+void UpdateCameraMode10(void) {
+    Mtx rot;
+    f32 waveY;
+
+    if (CameraCutFlag[PlayerWindowToRender]) {
+        CurrentShots[PlayerWindowToRender].elapsedTimeFrames = 0.0f;
+    }
+    CurrentShots[PlayerWindowToRender].fov = CurrentShots[PlayerWindowToRender].fovStart;
+    CurrentShots[PlayerWindowToRender].pos = CurrentShots[PlayerWindowToRender].ctrlPoints[0];
+    waveY = 40.0f + (CurrentWaterLevel + GetWaveHeightAt(CurrentShots[PlayerWindowToRender].pos.x, CurrentShots[PlayerWindowToRender].pos.z));
+    if (CurrentShots[PlayerWindowToRender].followWaves) {
+        CurrentShots[PlayerWindowToRender].pos.y += waveY - CurrentWaterLevel;
+    }
+    if (CurrentShots[PlayerWindowToRender].pos.y < waveY) {
+        CurrentShots[PlayerWindowToRender].pos.y = waveY;
+    }
+    CurrentShots[PlayerWindowToRender].up.x = 0.0f;
+    CurrentShots[PlayerWindowToRender].up.y = 1.0f;
+    CurrentShots[PlayerWindowToRender].up.z = 0.0f;
+    CurrentShots[PlayerWindowToRender].lookAt.x = Sin(3.14159f * CurrentShots[PlayerWindowToRender].yaw / 180.0f);
+    CurrentShots[PlayerWindowToRender].lookAt.y = 0.0f;
+    CurrentShots[PlayerWindowToRender].lookAt.z = Cos(3.14159f * CurrentShots[PlayerWindowToRender].yaw / 180.0f);
+    CurrentShots[PlayerWindowToRender].lookAt.x *= Cos(3.14159f * CurrentShots[PlayerWindowToRender].pitch / 180.0f);
+    CurrentShots[PlayerWindowToRender].lookAt.y = Sin(3.14159f * CurrentShots[PlayerWindowToRender].pitch / 180.0f);
+    CurrentShots[PlayerWindowToRender].lookAt.z *= Cos(3.14159f * CurrentShots[PlayerWindowToRender].pitch / 180.0f);
+    CurrentShots[PlayerWindowToRender].lookAt.x += CurrentShots[PlayerWindowToRender].pos.x;
+    CurrentShots[PlayerWindowToRender].lookAt.y += CurrentShots[PlayerWindowToRender].pos.y;
+    CurrentShots[PlayerWindowToRender].lookAt.z += CurrentShots[PlayerWindowToRender].pos.z;
+    C_MTXLookAt(CurViewMtx, &CurrentShots[PlayerWindowToRender].pos, &CurrentShots[PlayerWindowToRender].up, &CurrentShots[PlayerWindowToRender].lookAt);
+    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * CurrentShots[PlayerWindowToRender].roll);
+    PSMTXConcat(rot, CurViewMtx, CurViewMtx);
+    CurrentShots[PlayerWindowToRender].forward.x = -CurViewMtx[2][0];
+    CurrentShots[PlayerWindowToRender].forward.y = -CurViewMtx[2][1];
+    CurrentShots[PlayerWindowToRender].forward.z = -CurViewMtx[2][2];
+    CurrentShots[PlayerWindowToRender].up.x = CurViewMtx[1][0];
+    CurrentShots[PlayerWindowToRender].up.y = CurViewMtx[1][1];
+    CurrentShots[PlayerWindowToRender].up.z = CurViewMtx[1][2];
+    CurrentShots[PlayerWindowToRender].elapsedTimeFrames += 1.0f;
+    if (NextGameState == 9 || NextGameState == 10 || lbl_80691188 == 1) {
+        if (CurrentShotIndex[PlayerWindowToRender] < NumReplayCameraShots - 1 &&
+            CurrentShots[PlayerWindowToRender].elapsedTimeFrames >= 30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs2) {
+            CurrentShotIndex[PlayerWindowToRender]++;
+            CurrentShots[PlayerWindowToRender] = ReplayCamShots[CurrentShotIndex[PlayerWindowToRender]];
+            CameraCutFlag[PlayerWindowToRender] = 1;
+            UpdateReplayCameraFunctionArray[CurrentShots[PlayerWindowToRender].cameraType]();
+        }
+    }
+}
+
+// Moves along the Bezier curve of ctrlPoints, easing in and out over segDurationSecs0.
+/// In the course intro, the last shot ends on the race camera, so that the race starts without a cut.
+// TODO: frame-only, like UpdateCameraMode1: up and rot are 4 bytes lower in the original, where the inlined
+// GetCubicBezier leaves 4 bytes of alignment padding instead of our extra 4-byte object at the bottom.
+void UpdateCameraMode12(void) {
+    Vec up = { 0.0f, 1.0f, 0.0f };
+    Mtx rot;
+    f32 t;
+    f32 u;
+    f32 waveY;
+    f32 lookAhead;
+
+    if (CameraCutFlag[PlayerWindowToRender]) {
+        CurrentShots[PlayerWindowToRender].elapsedTimeFrames = 0.0f;
+        CurrentShots[PlayerWindowToRender].segDurationSecs2 = 0.0f;
+        CurrentShots[PlayerWindowToRender].segDurationSecs1 = 0.0f;
+    }
+    if (IntroCameraActive && NextGameState == 5) {
+        if (NumReplayCameraShots - 1 == CurrentShotIndex[PlayerWindowToRender]) {
+            CurrentShots[PlayerWindowToRender].ctrlPoints[3].x = Cameras[PlayerWindowToRender].camPos.x;
+            CurrentShots[PlayerWindowToRender].ctrlPoints[3].y = Cameras[PlayerWindowToRender].camPos.y;
+            CurrentShots[PlayerWindowToRender].ctrlPoints[3].z = Cameras[PlayerWindowToRender].camPos.z;
+            CurrentShots[PlayerWindowToRender].fovEnd = Cameras[PlayerWindowToRender].currentFov;
+        }
+    }
+    t = CurrentShots[PlayerWindowToRender].elapsedTimeFrames / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);
+    if (t < 0.0f) {
+        t = 0.0f;
+    } else if (t > 1.0f) {
+        t = 1.0f;
+    }
+    t = CosSmoothstep(t);
+    if (IntroCameraActive && NextGameState == 5) {
+        if (NumReplayCameraShots - 1 == CurrentShotIndex[PlayerWindowToRender]) {
+            ((f32*)CurrentShots[PlayerWindowToRender].nextShots)[0] = t * Cameras[PlayerWindowToRender].field9_0x60;
+            ((f32*)CurrentShots[PlayerWindowToRender].nextShots)[1] = t * Cameras[PlayerWindowToRender].tiltMaybe;
+            lbl_8069118B = 1;
+        }
+    }
+    u = 1.0f - t;
+    CurrentShots[PlayerWindowToRender].fov = u * CurrentShots[PlayerWindowToRender].fovStart + t * CurrentShots[PlayerWindowToRender].fovEnd;
+    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &CurrentShots[PlayerWindowToRender].pos, t);
+    waveY = 40.0f + (CurrentWaterLevel + GetWaveHeightAt(CurrentShots[PlayerWindowToRender].pos.x, CurrentShots[PlayerWindowToRender].pos.z));
+    if (CurrentShots[PlayerWindowToRender].followWaves) {
+        CurrentShots[PlayerWindowToRender].pos.y += waveY - CurrentWaterLevel;
+    }
+    if (CurrentShots[PlayerWindowToRender].pos.y < waveY) {
+        CurrentShots[PlayerWindowToRender].pos.y = waveY;
+    }
+    CurrentShots[PlayerWindowToRender].lookAt.x = JetSkis[PlayerWindowToRender].position.x;
+    CurrentShots[PlayerWindowToRender].lookAt.y = JetSkis[PlayerWindowToRender].position.y;
+    CurrentShots[PlayerWindowToRender].lookAt.z = JetSkis[PlayerWindowToRender].position.z;
+    lookAhead = u * CurrentShots[PlayerWindowToRender].lookAheadStart + t * CurrentShots[PlayerWindowToRender].lookAheadEnd;
+    CurrentShots[PlayerWindowToRender].lookAt.x += lookAhead * JetSkis[PlayerWindowToRender].forwardDir.x;
+    CurrentShots[PlayerWindowToRender].lookAt.z += lookAhead * JetSkis[PlayerWindowToRender].forwardDir.z;
+    if (IntroCameraActive && NextGameState == 5 && NumReplayCameraShots - 1 == CurrentShotIndex[PlayerWindowToRender]) {
+        CurrentShots[PlayerWindowToRender].lookAt.x = t * Cameras[PlayerWindowToRender].camLookAt.x + u * CurrentShots[PlayerWindowToRender].lookAt.x;
+        CurrentShots[PlayerWindowToRender].lookAt.y = t * Cameras[PlayerWindowToRender].camLookAt.y + u * CurrentShots[PlayerWindowToRender].lookAt.y;
+        CurrentShots[PlayerWindowToRender].lookAt.z = t * Cameras[PlayerWindowToRender].camLookAt.z + u * CurrentShots[PlayerWindowToRender].lookAt.z;
+    }
+    CurrentShots[PlayerWindowToRender].roll = u * CurrentShots[PlayerWindowToRender].rollStart + t * CurrentShots[PlayerWindowToRender].rollEnd;
+    if (CurrentShots[PlayerWindowToRender].lookAt.x == CurrentShots[PlayerWindowToRender].pos.x && CurrentShots[PlayerWindowToRender].lookAt.z == CurrentShots[PlayerWindowToRender].pos.z) {
+        CurrentShots[PlayerWindowToRender].lookAt.x += 1.0f;
+    }
+    C_MTXLookAt(CurViewMtx, &CurrentShots[PlayerWindowToRender].pos, &up, &CurrentShots[PlayerWindowToRender].lookAt);
+    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * CurrentShots[PlayerWindowToRender].roll);
+    PSMTXConcat(rot, CurViewMtx, CurViewMtx);
+    CurrentShots[PlayerWindowToRender].forward.x = -CurViewMtx[2][0];
+    CurrentShots[PlayerWindowToRender].forward.y = -CurViewMtx[2][1];
+    CurrentShots[PlayerWindowToRender].forward.z = -CurViewMtx[2][2];
+    CurrentShots[PlayerWindowToRender].up.x = CurViewMtx[1][0];
+    CurrentShots[PlayerWindowToRender].up.y = CurViewMtx[1][1];
+    CurrentShots[PlayerWindowToRender].up.z = CurViewMtx[1][2];
+    CurrentShots[PlayerWindowToRender].elapsedTimeFrames += 1.0f;
+    if (CurrentShots[PlayerWindowToRender].elapsedTimeFrames >= 30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0) {
+        CurrentShots[PlayerWindowToRender].elapsedTimeFrames = 30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0;
+    }
+}
+
+/// Moves along the Bezier curve of ctrlPoints like cameraType 12, but looks along the curve, turned by pitch, yaw and roll.
+// TODO: float registers differ in the Bezier blocks, and the frame is 0xC too big: each inlined GetCubicBezier
+// has a 4-byte object that the original doesn't (see UpdateCameraMode1 and 12).
+void UpdateCameraMode13(void) {
+    Vec up = { 0.0f, 1.0f, 0.0f };
+    Mtx rot;
+    Vec cur;
+    Vec prev;
+    f32 t;
+    f32 s;
+    f32 u;
+    f32 next;
+    f32 waveY;
+
+    if (CameraCutFlag[PlayerWindowToRender]) {
+        CurrentShots[PlayerWindowToRender].elapsedTimeFrames = 0.0f;
+    }
+    if (IntroCameraActive && NextGameState == 5) {
+        if (NumReplayCameraShots - 1 == CurrentShotIndex[PlayerWindowToRender]) {
+            CurrentShots[PlayerWindowToRender].ctrlPoints[3].x = Cameras[PlayerWindowToRender].camPos.x;
+            CurrentShots[PlayerWindowToRender].ctrlPoints[3].y = Cameras[PlayerWindowToRender].camPos.y;
+            CurrentShots[PlayerWindowToRender].ctrlPoints[3].z = Cameras[PlayerWindowToRender].camPos.z;
+            CurrentShots[PlayerWindowToRender].fovEnd = Cameras[PlayerWindowToRender].currentFov;
+        }
+    }
+    t = (CurrentShots[PlayerWindowToRender].elapsedTimeFrames - 30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs1) /
+        (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);
+    if (t < 0.0f) {
+        t = 0.0f;
+    } else if (t > 1.0f - 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0)) {
+        t = 1.0f - 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);
+    }
+    s = CosSmoothstep(t);
+    if (IntroCameraActive && NextGameState == 5) {
+        if (NumReplayCameraShots - 1 == CurrentShotIndex[PlayerWindowToRender]) {
+            ((f32*)CurrentShots[PlayerWindowToRender].nextShots)[0] = s * Cameras[PlayerWindowToRender].field9_0x60;
+            ((f32*)CurrentShots[PlayerWindowToRender].nextShots)[1] = s * Cameras[PlayerWindowToRender].tiltMaybe;
+            lbl_8069118B = 1;
+        }
+    }
+    u = 1.0f - s;
+    CurrentShots[PlayerWindowToRender].fov = u * CurrentShots[PlayerWindowToRender].fovStart + s * CurrentShots[PlayerWindowToRender].fovEnd;
+    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &CurrentShots[PlayerWindowToRender].pos, s);
+    waveY = 40.0f + (CurrentWaterLevel + GetWaveHeightAt(CurrentShots[PlayerWindowToRender].pos.x, CurrentShots[PlayerWindowToRender].pos.z));
+    if (CurrentShots[PlayerWindowToRender].followWaves) {
+        CurrentShots[PlayerWindowToRender].pos.y += waveY - CurrentWaterLevel;
+    }
+    if (CurrentShots[PlayerWindowToRender].pos.y < waveY) {
+        CurrentShots[PlayerWindowToRender].pos.y = waveY;
+    }
+    if (t >= 1.0f) {
+        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &prev, CosSmoothstep(t - 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0)));
+        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);
+        CurrentShots[PlayerWindowToRender].lookAt.x = CurrentShots[PlayerWindowToRender].pos.x + (cur.x - prev.x);
+        CurrentShots[PlayerWindowToRender].lookAt.y = CurrentShots[PlayerWindowToRender].pos.y + (cur.y - prev.y);
+        CurrentShots[PlayerWindowToRender].lookAt.z = CurrentShots[PlayerWindowToRender].pos.z + (cur.z - prev.z);
+    } else {
+        next = t + 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);
+        if (next > 1.0f) {
+            next = 1.0f;
+        }
+        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &CurrentShots[PlayerWindowToRender].lookAt, CosSmoothstep(next));
+    }
+    CurrentShots[PlayerWindowToRender].pitch = u * CurrentShots[PlayerWindowToRender].pitchStart + s * CurrentShots[PlayerWindowToRender].pitchEnd;
+    CurrentShots[PlayerWindowToRender].yaw = u * CurrentShots[PlayerWindowToRender].yawStart + s * CurrentShots[PlayerWindowToRender].yawEnd;
+    CurrentShots[PlayerWindowToRender].roll = u * CurrentShots[PlayerWindowToRender].rollStart + s * CurrentShots[PlayerWindowToRender].rollEnd;
+    C_MTXLookAt(CurViewMtx, &CurrentShots[PlayerWindowToRender].pos, &up, &CurrentShots[PlayerWindowToRender].lookAt);
+    MTXRotRad(rot, 'y', (f32)(M_PI / 180.0) * CurrentShots[PlayerWindowToRender].yaw);
+    PSMTXConcat(rot, CurViewMtx, CurViewMtx);
+    MTXRotRad(rot, 'x', (f32)(M_PI / 180.0) * CurrentShots[PlayerWindowToRender].pitch);
+    PSMTXConcat(rot, CurViewMtx, CurViewMtx);
+    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * CurrentShots[PlayerWindowToRender].roll);
+    PSMTXConcat(rot, CurViewMtx, CurViewMtx);
+    CurrentShots[PlayerWindowToRender].forward.x = -CurViewMtx[2][0];
+    CurrentShots[PlayerWindowToRender].forward.y = -CurViewMtx[2][1];
+    CurrentShots[PlayerWindowToRender].forward.z = -CurViewMtx[2][2];
+    CurrentShots[PlayerWindowToRender].up.x = CurViewMtx[1][0];
+    CurrentShots[PlayerWindowToRender].up.y = CurViewMtx[1][1];
+    CurrentShots[PlayerWindowToRender].up.z = CurViewMtx[1][2];
+    CurrentShots[PlayerWindowToRender].lookAt.x = 1000.0f * -CurViewMtx[2][0] + CurrentShots[PlayerWindowToRender].pos.x;
+    CurrentShots[PlayerWindowToRender].lookAt.y = 1000.0f * -CurViewMtx[2][1] + CurrentShots[PlayerWindowToRender].pos.y;
+    CurrentShots[PlayerWindowToRender].lookAt.z = 1000.0f * -CurViewMtx[2][2] + CurrentShots[PlayerWindowToRender].pos.z;
+    if (IntroCameraActive && NextGameState == 5 && NumReplayCameraShots - 1 == CurrentShotIndex[PlayerWindowToRender]) {
+        CurrentShots[PlayerWindowToRender].lookAt.x = s * Cameras[PlayerWindowToRender].camLookAt.x + u * CurrentShots[PlayerWindowToRender].lookAt.x;
+        CurrentShots[PlayerWindowToRender].lookAt.y = s * Cameras[PlayerWindowToRender].camLookAt.y + u * CurrentShots[PlayerWindowToRender].lookAt.y;
+        CurrentShots[PlayerWindowToRender].lookAt.z = s * Cameras[PlayerWindowToRender].camLookAt.z + u * CurrentShots[PlayerWindowToRender].lookAt.z;
+        C_MTXLookAt(CurViewMtx, &CurrentShots[PlayerWindowToRender].pos, &up, &CurrentShots[PlayerWindowToRender].lookAt);
+        CurrentShots[PlayerWindowToRender].forward.x = -CurViewMtx[2][0];
+        CurrentShots[PlayerWindowToRender].forward.y = -CurViewMtx[2][1];
+        CurrentShots[PlayerWindowToRender].forward.z = -CurViewMtx[2][2];
+        CurrentShots[PlayerWindowToRender].up.x = CurViewMtx[1][0];
+        CurrentShots[PlayerWindowToRender].up.y = CurViewMtx[1][1];
+        CurrentShots[PlayerWindowToRender].up.z = CurViewMtx[1][2];
+    }
+    CurrentShots[PlayerWindowToRender].elapsedTimeFrames += 1.0f;
+}
+
+// Stays at ctrlPoints[0] and pans from the start to the end angles, easing in and out.
+void UpdateCameraMode14(void) {
+    Mtx rot;
+    f32 t;
+    f32 u;
+    f32 waveY;
+
+    if (CameraCutFlag[PlayerWindowToRender]) {
+        CurrentShots[PlayerWindowToRender].elapsedTimeFrames = 0.0f;
+    }
+    t = (CurrentShots[PlayerWindowToRender].elapsedTimeFrames - 30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs1) /
+        (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);
+    if (t < 0.0f) {
+        t = 0.0f;
+    } else if (t > 1.0f) {
+        t = 1.0f;
+    }
+    t = CosSmoothstep(t);
+    u = 1.0f - t;
+    CurrentShots[PlayerWindowToRender].fov = u * CurrentShots[PlayerWindowToRender].fovStart + t * CurrentShots[PlayerWindowToRender].fovEnd;
+    CurrentShots[PlayerWindowToRender].pos = CurrentShots[PlayerWindowToRender].ctrlPoints[0];
+    waveY = 40.0f + (CurrentWaterLevel + GetWaveHeightAt(CurrentShots[PlayerWindowToRender].pos.x, CurrentShots[PlayerWindowToRender].pos.z));
+    if (CurrentShots[PlayerWindowToRender].followWaves) {
+        CurrentShots[PlayerWindowToRender].pos.y += waveY - CurrentWaterLevel;
+    }
+    if (CurrentShots[PlayerWindowToRender].pos.y < waveY) {
+        CurrentShots[PlayerWindowToRender].pos.y = waveY;
+    }
+    CurrentShots[PlayerWindowToRender].pitch = u * CurrentShots[PlayerWindowToRender].pitchStart + t * CurrentShots[PlayerWindowToRender].pitchEnd;
+    CurrentShots[PlayerWindowToRender].yaw = u * CurrentShots[PlayerWindowToRender].yawStart + t * CurrentShots[PlayerWindowToRender].yawEnd;
+    CurrentShots[PlayerWindowToRender].roll = u * CurrentShots[PlayerWindowToRender].rollStart + t * CurrentShots[PlayerWindowToRender].rollEnd;
+    CurrentShots[PlayerWindowToRender].up.x = 0.0f;
+    CurrentShots[PlayerWindowToRender].up.y = 1.0f;
+    CurrentShots[PlayerWindowToRender].up.z = 0.0f;
+    CurrentShots[PlayerWindowToRender].lookAt.x = Sin(3.14159f * CurrentShots[PlayerWindowToRender].yaw / 180.0f);
+    CurrentShots[PlayerWindowToRender].lookAt.y = 0.0f;
+    CurrentShots[PlayerWindowToRender].lookAt.z = Cos(3.14159f * CurrentShots[PlayerWindowToRender].yaw / 180.0f);
+    CurrentShots[PlayerWindowToRender].lookAt.x *= Cos(3.14159f * CurrentShots[PlayerWindowToRender].pitch / 180.0f);
+    CurrentShots[PlayerWindowToRender].lookAt.y = Sin(3.14159f * CurrentShots[PlayerWindowToRender].pitch / 180.0f);
+    CurrentShots[PlayerWindowToRender].lookAt.z *= Cos(3.14159f * CurrentShots[PlayerWindowToRender].pitch / 180.0f);
+    CurrentShots[PlayerWindowToRender].lookAt.x += CurrentShots[PlayerWindowToRender].pos.x;
+    CurrentShots[PlayerWindowToRender].lookAt.y += CurrentShots[PlayerWindowToRender].pos.y;
+    CurrentShots[PlayerWindowToRender].lookAt.z += CurrentShots[PlayerWindowToRender].pos.z;
+    C_MTXLookAt(CurViewMtx, &CurrentShots[PlayerWindowToRender].pos, &CurrentShots[PlayerWindowToRender].up, &CurrentShots[PlayerWindowToRender].lookAt);
+    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * CurrentShots[PlayerWindowToRender].roll);
+    PSMTXConcat(rot, CurViewMtx, CurViewMtx);
+    CurrentShots[PlayerWindowToRender].forward.x = -CurViewMtx[2][0];
+    CurrentShots[PlayerWindowToRender].forward.y = -CurViewMtx[2][1];
+    CurrentShots[PlayerWindowToRender].forward.z = -CurViewMtx[2][2];
+    CurrentShots[PlayerWindowToRender].up.x = CurViewMtx[1][0];
+    CurrentShots[PlayerWindowToRender].up.y = CurViewMtx[1][1];
+    CurrentShots[PlayerWindowToRender].up.z = CurViewMtx[1][2];
+    CurrentShots[PlayerWindowToRender].elapsedTimeFrames += 1.0f;
 }
 
 void UpdateCameraShotTriggers(void) {
