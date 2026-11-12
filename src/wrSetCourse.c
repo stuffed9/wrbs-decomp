@@ -142,7 +142,11 @@ extern CourseOutBuoy CourseOutBuoys[];
 extern f32 SinTable[4096];
 extern const s16 lbl_80171770[]; // nonzero if the course has jumps
 extern JumpDefinition lbl_8033C1CC[];
-extern WorldOBB lbl_8033C3B8[];
+// The OBBs of breakable kinds 7, 6 and 2, and the extra one of course 3 on hard: separate objects (separate addresses)
+extern WorldOBB lbl_8033C3B8;
+extern WorldOBB lbl_8033C3F8;
+extern WorldOBB lbl_8033C438;
+extern WorldOBB lbl_8033C478;
 extern StartLineCollisionInfo StartLineCollisionInfoPerCourse[][2];
 
 #include "wrSetCourseData.h"
@@ -1053,6 +1057,7 @@ void InitBreakables(void) {
     s32 j;
     s32 numObbs;
     Breakable* b;
+    BreakableDefinition* def;
 
     PAD_STACK(8);
 
@@ -1071,8 +1076,8 @@ void InitBreakables(void) {
 
     NumWorldOBBs = NumEnvFileOBBs;
     numObbs = NumWorldOBBs;
-    b = BreakableArray;
-    for (i = 0; i < NumBreakables; i++, b++) {
+    for (i = 0; i < NumBreakables; i++) {
+        b = &BreakableArray[i];
         b->position.x = b->targetPosition.x;
         b->position.y = b->targetPosition.y;
         b->position.z = b->targetPosition.z;
@@ -1159,7 +1164,7 @@ void InitBreakables(void) {
         } else if (b->kind == 2) {
             b->counter_0x56 = NumWorldOBBs;
             b->sizeOf0x60 = 1;
-            b->arr_0x60 = &lbl_8033C3B8[2];
+            b->arr_0x60 = &lbl_8033C438;
             b->qv = &ObjectGeometryQvStruct;
             b->objIdx = 3;
         } else if (b->kind == 5) {
@@ -1169,13 +1174,13 @@ void InitBreakables(void) {
         } else if (b->kind == 6) {
             b->counter_0x56 = NumWorldOBBs;
             b->sizeOf0x60 = 1;
-            b->arr_0x60 = &lbl_8033C3B8[1];
+            b->arr_0x60 = &lbl_8033C3F8;
             b->qv = &ObjectGeometryQvStruct;
             b->objIdx = 17;
         } else if (b->kind == 7) {
             b->counter_0x56 = NumWorldOBBs;
             b->sizeOf0x60 = 1;
-            b->arr_0x60 = &lbl_8033C3B8[0];
+            b->arr_0x60 = &lbl_8033C3B8;
             b->qv = &ObjectGeometryQvStruct;
             b->objIdx = 1;
         } else if (b->kind == 9) {
@@ -1190,13 +1195,14 @@ void InitBreakables(void) {
             CourseHasBreakables = 1;
             b->qv = &BreakableGeometryQvStruct;
             if (b->type < MaxBreakableType) {
-                b->sphereRadius = BreakableDefinitions[b->type].unk0;
-                b->float_0x44 = BreakableDefinitions[b->type].unk4;
-                b->objIdx = BreakableDefinitions[b->type].unk16;
-                b->field14_0x54 = BreakableDefinitions[b->type].unk10;
-                b->enum_0x52 = BreakableDefinitions[b->type].enum_0x14;
+                def = &BreakableDefinitions[b->type];
+                b->sphereRadius = def->unk0;
+                b->float_0x44 = def->unk4;
+                b->objIdx = def->unk16;
+                b->field14_0x54 = def->unk10;
+                b->enum_0x52 = def->enum_0x14;
             } else {
-                OSReport("UNKNOWN BREAKABLE TYPE (coP->tp :%d)\n");
+                OSReport("UNKNOWN BREAKABLE TYPE (coP->tp :%d)\n", b->type);
                 b->sphereRadius = 100.0f;
                 b->float_0x44 = 100.0f;
                 b->objIdx = 0;
@@ -1264,7 +1270,7 @@ void InitBreakables(void) {
     }
 
     if (CourseId == 3 && CourseDifficulty == 1) {
-        WorldOBBs[NumWorldOBBs] = lbl_8033C3B8[3];
+        WorldOBBs[NumWorldOBBs] = lbl_8033C478;
         NumWorldOBBs++;
     }
 }
@@ -1392,51 +1398,53 @@ void BuildCourseOutBuoyGrid(void) {
     s32 count;
     f32 cellW;
     f32 cellL;
-    f32 cellX;
-    f32 cellZ;
+    f32 minX;
+    f32 maxX;
+    f32 minZ;
+    f32 maxZ;
 
     AllCourseOutBuoysMinZ = 524287.0f;
     AllCourseOutBuoysMinX = 524287.0f;
     AllCourseOutBuoysMaxZ = -524288.0f;
     AllCourseOutBuoysMaxX = -524288.0f;
-    for (i = 0; i < NumCourseOutBuoys; i++) {
-        if (CourseOutBuoys[i].type != 5 && CourseOutBuoys[i].type != 4) {
-            CourseOutBuoys[i].position.y = 0.0f;
+    for (k = 0; k < NumCourseOutBuoys; k++) {
+        if (CourseOutBuoys[k].type != 5 && CourseOutBuoys[k].type != 4) {
+            CourseOutBuoys[k].position.y = 0.0f;
         }
-        if (CourseOutBuoys[i].position.x < AllCourseOutBuoysMinX) {
-            AllCourseOutBuoysMinX = CourseOutBuoys[i].position.x;
+        if (CourseOutBuoys[k].position.x < AllCourseOutBuoysMinX) {
+            AllCourseOutBuoysMinX = CourseOutBuoys[k].position.x;
         }
-        if (CourseOutBuoys[i].position.x > AllCourseOutBuoysMaxX) {
-            AllCourseOutBuoysMaxX = CourseOutBuoys[i].position.x;
+        if (CourseOutBuoys[k].position.x > AllCourseOutBuoysMaxX) {
+            AllCourseOutBuoysMaxX = CourseOutBuoys[k].position.x;
         }
-        if (CourseOutBuoys[i].position.z < AllCourseOutBuoysMinZ) {
-            AllCourseOutBuoysMinZ = CourseOutBuoys[i].position.z;
+        if (CourseOutBuoys[k].position.z < AllCourseOutBuoysMinZ) {
+            AllCourseOutBuoysMinZ = CourseOutBuoys[k].position.z;
         }
-        if (CourseOutBuoys[i].position.z > AllCourseOutBuoysMaxZ) {
-            AllCourseOutBuoysMaxZ = CourseOutBuoys[i].position.z;
+        if (CourseOutBuoys[k].position.z > AllCourseOutBuoysMaxZ) {
+            AllCourseOutBuoysMaxZ = CourseOutBuoys[k].position.z;
         }
-        CourseOutBuoys[i].aabbSize = CourseOutBuoyRadius;
-        MTXTrans(CourseOutBuoys[i].mtx, CourseOutBuoys[i].position.x, CourseOutBuoys[i].position.y,
-                 CourseOutBuoys[i].position.z);
-        CourseOutBuoys[i].qv = NULL;
-        CourseOutBuoys[i].objIdx = 0;
-        switch (CourseOutBuoys[i].type) {
+        CourseOutBuoys[k].aabbSize = CourseOutBuoyRadius;
+        MTXTrans(CourseOutBuoys[k].mtx, CourseOutBuoys[k].position.x, CourseOutBuoys[k].position.y,
+                 CourseOutBuoys[k].position.z);
+        CourseOutBuoys[k].qv = NULL;
+        CourseOutBuoys[k].objIdx = 0;
+        switch (CourseOutBuoys[k].type) {
         case 2:
         case 3:
-            CourseOutBuoys[i].field3_0x14 = 1;
-            CourseOutBuoys[i].qv = &ObjectGeometryQvStruct;
-            CourseOutBuoys[i].objIdx = 18;
-            break;
-        case 1:
-            CourseOutBuoys[i].field3_0x14 = 0;
-            CourseOutBuoys[i].qv = &ObjectGeometryQvStruct;
-            CourseOutBuoys[i].objIdx = 7;
+            CourseOutBuoys[k].field3_0x14 = 1;
+            CourseOutBuoys[k].qv = &ObjectGeometryQvStruct;
+            CourseOutBuoys[k].objIdx = 18;
             break;
         case 4:
-            CourseOutBuoys[i].field3_0x14 = 1;
+            CourseOutBuoys[k].field3_0x14 = 1;
             break;
+        case 1:
+            CourseOutBuoys[k].field3_0x14 = 0;
+            CourseOutBuoys[k].qv = &ObjectGeometryQvStruct;
+            CourseOutBuoys[k].objIdx = 7;
+            // no break in the original: it falls through and clears field3_0x14 again
         default:
-            CourseOutBuoys[i].field3_0x14 = 0;
+            CourseOutBuoys[k].field3_0x14 = 0;
             break;
         }
     }
@@ -1447,23 +1455,27 @@ void BuildCourseOutBuoyGrid(void) {
     AllCourseOutBuoysMaxZ += CourseOutBuoyRadius;
     AllCourseOutBuoysWidth = AllCourseOutBuoysMaxX - AllCourseOutBuoysMinX;
     AllCourseOutBuoysLength = AllCourseOutBuoysMaxZ - AllCourseOutBuoysMinZ;
-    cellW = AllCourseOutBuoysWidth * 0.25f;
-    cellL = AllCourseOutBuoysLength * 0.25f;
+    cellW = AllCourseOutBuoysWidth / COURSE_OUT_GRID_SIZE;
+    cellL = AllCourseOutBuoysLength / COURSE_OUT_GRID_SIZE;
 
     total = 0;
     for (i = 0; i < COURSE_OUT_GRID_SIZE; i++) {
-        cellX = AllCourseOutBuoysMinX + cellW * i;
+        minX = AllCourseOutBuoysMinX + cellW * i;
+        maxX = minX + cellW;
+        minX -= CourseOutBuoyRadius;
+        maxX += CourseOutBuoyRadius;
         for (j = 0; j < COURSE_OUT_GRID_SIZE; j++) {
-            cellZ = AllCourseOutBuoysMinZ + cellL * j;
+            minZ = AllCourseOutBuoysMinZ + cellL * j;
+            maxZ = minZ + cellL;
+            minZ -= CourseOutBuoyRadius;
+            maxZ += CourseOutBuoyRadius;
             CourseOutBuoyGridStart[i][j] = total;
             count = 0;
             for (k = 0; k < NumCourseOutBuoys; k++) {
-                if (total < COURSE_OUT_GRID_INDICES - 1 && CourseOutBuoys[k].position.x >= cellX - CourseOutBuoyRadius
-                    && CourseOutBuoys[k].position.x <= cellX + cellW + CourseOutBuoyRadius
-                    && CourseOutBuoys[k].position.z >= cellZ - CourseOutBuoyRadius
-                    && CourseOutBuoys[k].position.z <= cellZ + cellL + CourseOutBuoyRadius) {
-                    CourseOutBuoyGridIndices[total] = k;
-                    total++;
+                if (total < COURSE_OUT_GRID_INDICES - 1 && CourseOutBuoys[k].position.x >= minX
+                    && CourseOutBuoys[k].position.x <= maxX && CourseOutBuoys[k].position.z >= minZ
+                    && CourseOutBuoys[k].position.z <= maxZ) {
+                    CourseOutBuoyGridIndices[total++] = k;
                     count++;
                 }
             }

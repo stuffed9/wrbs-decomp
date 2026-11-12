@@ -89,6 +89,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Together with putting the "input disabled" branch first, this took the function from 223 wrong lines to 39.
 
 - **`extsh. r0, rX; beq end` right before a compare tree on the same `rX` is `else if (x != 0) { switch (x) ... }`.**
+- **A `case` with no `b` to the end, right before the `default` code, is a missing `break`.**
+  Seen here: `case 1: field = 0; qv = ...; objIdx = 7;` falls through into `default: field = 0; break;` in the original (BuildCourseOutBuoyGrid); the case order in the source (`2, 3`, then `4`, then `1`) is also the order of the blocks.
   Seen here: the roll windup in UpdateJetSkiPhysicsParamsAndTricks; `case 0: break;` inside the `switch` gives another tree.
 
 - **`ble L; b M; L: fmr rX, rY; M:` is a clamp written as a ternary that assigns a variable to itself.**

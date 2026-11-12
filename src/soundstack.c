@@ -98,7 +98,6 @@ extern u8 SoundTestCheatCharacter;
 extern u8 SoundTestCheatEnabled;
 extern s32 lbl_80691288;
 extern u8* lbl_8069128C;
-extern u32* lbl_806912C0;
 extern u8 lbl_806912F0;
 extern char* strchr(const char*, int);
 extern void strAppend(char* dst, const char* src);
@@ -144,6 +143,8 @@ AramSndFile SoundStateFiles[26] = {
 
 void SoundStackAsyncLoadCallback(s32 result, DVDFileInfo* fileInfo);
 
+// TODO: 2 wrong lines: `file` in the last loop is r28 in the original (the register of `offset`), r31 here.
+// Declaration orders and a separate local for the loop don't change it.
 void LoadSoundBanksToAram(void) {
     u8 buf[0x3F];
     void* file;
@@ -165,8 +166,8 @@ void LoadSoundBanksToAram(void) {
             size = (*header * 8 + 0x23) & 0xFFFFFFE0;
             lbl_806912C0 = OSAllocFromHeap(SoundHeap, size);
             SndDVDReadSync(&SoundEffectsDVDFileInfo, lbl_806912C0, size, offset);
-            for (i = 0; i < *lbl_806912C0; i++) {
-                lbl_806912C0[i * 2 + 1] += offset;
+            for (i = 0; i < lbl_806912C0->count; i++) {
+                lbl_806912C0->entries[i].offset += offset;
             }
         }
     }

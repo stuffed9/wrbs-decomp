@@ -54,3 +54,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `if ((ctx->currentLapTimeMs += 33) >= MAX)` keeps the sum in a register, and `ctx->currentLapTimeMs += 33; if (ctx->currentLapTimeMs >= MAX)` stores it and loads it back (`stw; lwz; cmpw`); `-=` compared with 0 gives `subic.` (UpdatePlayerStuntModeProgress, UpdatePlayerRaceProgress).
 - **A field read once and then kept across a macro's ternary can be a parameter reused as a local.**
   Seen here: `anim = jetSki->anim;` into the unused `anim` parameter kept the anim in `r3` for the `IS_TRACKED_RIDER_ANIM(anim) ? anim : ...` of `RIDER_ANIM_LAST_FRAME`, where `jetSki->anim` in the macro loaded the field again in the ternary's arm (AwardStuntTurboMaybe, 15 wrong lines to 12).
+- **A `lis; addi` per element where ours adds offsets to one base are separate objects, not one array.**
+  Seen here: `&lbl_8033C3B8[2]`, `[1]`, `[0]` and `[3]` came out as `addi rN, rBase, 0x80`... from one base, and four `extern WorldOBB` objects (dtk had already split them, 0x40 bytes each) gave the original's four addresses (InitBreakables, 107 wrong lines to 32).
+  Check `symbols.txt` for a symbol at each element's address before writing an array of another TU's data.
+- **One index load and one `mulli` for several fields of `Table[p->idx]`, after stores through `p`, is a pointer local to the element.**
+  Seen here: `def = &BreakableDefinitions[b->type]; b->sphereRadius = def->unk0; ...` where `BreakableDefinitions[b->type].unk0` reloaded `b->type` after each store to `b` (InitBreakables, 32 wrong lines to 3); in the same function the jump table `lbl_8033C1CC[b->type]` is reloaded each time in the original too.
+- **An `sda21` `lwz` of a table's base where ours builds it with `lis; addi` is a pointer global, not an array.**
+  Seen here: `AnimalDefinitions` is a 4-byte `.sbss` pointer, which wrGhost declared right and wrCollision as `AnimalDefinition[]` (CollideProbeWithAnimalSpheres); `symbols.txt` gives the size.

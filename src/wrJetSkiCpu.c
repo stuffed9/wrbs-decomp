@@ -97,7 +97,6 @@ void InitCpuRacerStates(void) {
     CpuStartDelay = 0.0f;
 }
 
-// TODO: the profile assignment loop reads the free slot through a local; check its registers.
 void AssignRandomCpuProfiles(void) {
     int i;
     int profile;

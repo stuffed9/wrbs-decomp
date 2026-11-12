@@ -24,6 +24,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   A `u16` index adds a `clrlwi` that breaks it, and the `mulli` stays in the loop.
 - **Constant hoisting** (SMS): MWCC hoists float constant loads out of loops.
   If the target hoists one and we don't, the loop body or an inline in it is different; don't try to move the load.
+- **Loop-invariant bounds computed once per outer iteration, as `x + w` first and then `x - r` and `(x + w) + r`, are locals widened in place.**
+  Seen here: `minX = AllCourseOutBuoysMinX + cellW * i; maxX = minX + cellW; minX -= CourseOutBuoyRadius; maxX += CourseOutBuoyRadius;` matched the original's order, where `cellX - R` and `cellX + cellW + R` written in the inner loop's condition were hoisted to the middle loop and computed as `R + (x + w)`, and named `minX = cellX - R; maxX = cellX + cellW + R;` got the operands in another order (BuildCourseOutBuoyGrid, 84 to 54 by `try_variants.py`).
 - **A range per player is `n * player`, not a running `first`.**
   Seen here: `first` is `li 0; add first, first, n` and `mulli rP, first, 0x28` stays inside the outer loop (RespawnRainParticles).
   With a source variable `first += n`, MWCC strength-reduces the `mulli` too and hoists `n * 0x28`.
@@ -40,6 +42,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `zone = &WaveZones[i];` instead of `zone = WaveZones; ... zone++` took LinkBreakablesToWaveZones from 53 wrong lines to 2, and gave the original's frame, 8 bytes bigger.
   The same change matched UpdateCourseOutBuoys (5 to 0), PrepareCourseOutBuoys (67 to 0) and CollideHullWithAnimalPrisms (137 to 5, then 0 with an assignment in the `if`), and took BuildTrackBuoyArray from 74 to 2 (its two loops both indexed), CheckPlayerStuntRings from 113 to 60 and UpdateBreakables from 26 to 21 (wrBuoy, wrCollision, counts from `try_variants.py`).
   It is not always the fix: CheckPlayerTurboRings went from 5 to 63 with it, and PrepareBuoys and PrepareBreakables didn't change.
+  Seen here too: `b = &BreakableArray[i];` in InitBreakables (wrSetCourse, 120 wrong lines to 107, and the pointer step was 40 lines worse once the rest matched).
+  In BuildCourseOutBuoyGrid, where the original has the same `addi rP, rBase, 0` and ours `mr`, the change did nothing: the `mr` went away when the grid loops that follow got their bounds right (see "Loop-invariant bounds" above).
   In BuildProgressGates the original's `mulli r3, r0, 0x168` multiplies the `0` of the counter, which is what the start of a strength-reduced `&TrackBuoyArray[i]` looks like.
 - **A counter incremented after the strength-reduced pointer of an inner loop (`addi rP, rP, 1; addi rT, rT, 1; bdnz`), and the outer counter's `li 0` before the others, is a `for` that carries the counter in its step.**
   Seen here: `for (i = 0, total = 0, cleared = 0; i < 8; i++) { for (j = 0; j < n[i]; j++, total++) { if (a[i][j] == 1) cleared++; } }` matched, where `total = 0; cleared = 0;` before the loop and `total++` in the body put both pairs in the other order (MarkTutorialLessonCleared, 4 wrong lines to 0, and the same loop in TutorialCheckSuccessConditionsMaybe_800e5298 and InitTutorial).

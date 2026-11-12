@@ -146,6 +146,8 @@ When later loops have the wrong registers, or counters spill to the stack.
 - **A reused counter plus a short-lived copy**: `k = start; start += len; end = start (clamped); ... start = end;` keeps `start` and `end` in different registers, while a single `start` does not (DrawJetSkiGroundTracks, not matched yet).
   In PollPadsAndMapControllers, a separate `int i` and `u32 n` gave other callee-saved registers in the later loops; one `u32 i` for all of them fixed it (228 to 34 wrong lines).
   Try it when the counters' registers are off in later loops.
+- **The counter of an earlier loop moves the registers of the counters in later loops**, even when its own register is right.
+  Seen here: BuildCourseOutBuoyGrid's first loop over the buoys (counter in `r27`) uses `k`, the counter of the innermost grid loop; with `i` there, `i`, `j` and `k` of the grid loops were rotated (`r10`, `r11`, `r12` against the original's `r11`, `r12`, `r10`), and no declaration order fixed it (14 wrong lines to 0).
 - **A single counter for every loop can matter even when the other registers look right.**
   Seen here: two counters left `i` in r30 and the table in r31, with no declaration order or block scope changing it; one `s32 i` for all five loops plus `for (i = lbl_80690AB5 = 0; ...)` fixed it (LoadCourseFilesAndRaceAssets, found by 3 minutes of permuter).
 - **A counter that is reused by other loops ranks too high.**

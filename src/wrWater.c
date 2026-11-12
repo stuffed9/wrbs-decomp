@@ -65,7 +65,6 @@ HullBuoyancyParams* CurrentHullBuoyancyParams;
 s32 RGN_state;
 s8 WaterLevelTick;
 
-// TODO: the original loads NumHumanPlayers into r4 in the first loop, ours into r0.
 void InitWaterAndWaves(void) {
     s32 i;
 

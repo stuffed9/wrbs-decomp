@@ -28,7 +28,7 @@ extern WorldOBB BuoyOBBs[];
 extern WorldOBB AnimalOBBs[];
 extern AnimalPrism AnimalPrisms[];
 extern AnimalStruct Animals[];
-extern AnimalDefinition AnimalDefinitions[];
+extern AnimalDefinition* AnimalDefinitions;
 extern Buoy TrackBuoyArray[];
 extern CourseOutBuoy CourseOutBuoys[];
 extern Breakable BreakableArray[];

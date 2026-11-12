@@ -11,6 +11,7 @@
 #include <wr/wrMainMenu.h>
 #include <wr/wrMusic.h>
 #include <wr/wrOpening.h>
+#include <wr/soundstack.h>
 #include <wr/wrRace.h>
 #include <wr/wrSound.h>
 #include <wr/wrStream.h>
@@ -48,16 +49,6 @@ typedef struct VoiceLineRange {
     s8 count;
 } VoiceLineRange;
 
-typedef struct SndDataEntry {
-    u32 offset;
-    u32 length;
-} SndDataEntry;
-
-typedef struct SndDataTable {
-    u32 unk0;
-    SndDataEntry entries[1];
-} SndDataTable;
-
 extern JetSki JetSkis[];
 extern PADStatus PadStatus[PAD_MAX_CONTROLLERS];
 extern CameraShot lbl_803DFEAC[];
@@ -80,7 +71,6 @@ extern GXColor lbl_80690660;
 extern s32 VoiceVolSetting;
 extern s32 lbl_8069072C;
 extern s32 lbl_80691284;
-extern SndDataTable* lbl_806912C0;
 extern u8 SoundTestCheatEnabled;
 extern s16 CourseId;
 extern s16 WeatherIndex;

@@ -71,6 +71,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: wrNameEntry's `DrawNameEntrySpriteDuotone`: `u16 width = GXGetTexObjWidth(..)` delayed the clrlwi and swapped the registers (6 wrong lines); `s32 width` matched.
 - **`extrwi` for a byte of a signed value** needs the explicit `& 0xFF`: `data[5] = (x >> 8) & 0xFF` gives `extrwi`, `data[5] = x >> 8` gives `srawi` (wrNameEntry's `GenerateResultPasswordCode`).
 - **A `u8` store to a local array reloads globals read earlier** (char stores may alias), so a global read twice around a `stb` is loaded twice (same function).
+- **A value that the original keeps in `r4` up to a call to `OSReport` (or another varargs function) is an argument we left out.**
+  Seen here: InitBreakables loaded `b->type` into `r4` for its range check and kept it there to `bl OSReport`, whose format string has a `%d`; `OSReport("UNKNOWN BREAKABLE TYPE (coP->tp :%d)\n", b->type)` matched, as wrBreakable already had it.
+- **`x / 4` and `x * 0.25f` compile to the same `fmuls`, but with the operands in another order.**
+  Seen here: `AllCourseOutBuoysWidth / COURSE_OUT_GRID_SIZE` gave the original's `fmuls f5, width, quarter` and `* 0.25f` gave the constant first, which moved the float registers after it (BuildCourseOutBuoyGrid, 54 to 22 by `try_variants.py`).
 - **A `GXColor` argument made from `*ptr`** needs no local: a named `GXColor c0 = *p` local added 8 bytes of frame (wrNameEntry's `DrawNameEntrySpriteDuotone`).
 - **A struct passed by value (`GXColor`) is copied to a fresh stack slot for each call and the callee gets a pointer to the copy**, so `lwz r0, N(r1); stw r0, M(r1); addi r9, r1, M` before each call, one slot per call site, and a pointer that a loop keeps in a callee-saved register (`mr r9, r31`).
   A prototype with `GXColor*` and a local copy per call gives the same copies but keeps `&tint` out of a register, and never matches the saved-register count.
