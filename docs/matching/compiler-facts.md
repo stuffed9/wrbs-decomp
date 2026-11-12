@@ -91,3 +91,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `minX = -4096.0f; ...; maxX = -minX;` loads -4096 once and negates it, and `maxX = 4096.0f` reused the register of an earlier 4096 instead (InitRaceProgressAndScores).
 - **`cmpwi` with no `extsh` on a value loaded with `lha` means an `s32` local.**
   Seen here: `s32 state = JetSkis[player].trickState;` and an `s32 points` took away the `extsh` before each compare that `s16` locals had (UpdatePlayerStuntModeProgress, 1371 to 1345 by try_variants).
+- **`xoris rN, rM, 0xffff; xori rN, rN, 0xffff; and` is `m ^ -1` (or `^ 0xFFFFFFFF`), not `~m`.**
+  `~m` folds into `andc`.
+  Seen here: a branchless max `(b & m) | (a & (m ^ -1))` with `m = (a - b) >> 31` on four color bytes; `~m` gave `andc` (WavePatch_ApplyWaveZones, 182 to 146 by try_variants).
+- **A truncated float constant can be a difference written in the source.**
+  Seen here: `0x3F599999` (0.84999996, one ulp under 0.85f) is `(0.95f - 0.1f)`, the width of a ramp from 10% to 95% of a wave height (WavePatch_ApplyWaveZones).

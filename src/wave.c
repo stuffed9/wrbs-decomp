@@ -4,7 +4,11 @@
 #include <string.h>
 #include <charPipeline/texPalette.h>
 #include <placeholder.h>
+#include <wr/camera.h>
+#include <wr/jetski.h>
+#include <wr/weatherparams.h>
 #include <wr/wave.h>
+#include <wr/waveDraw.h>
 #include <wr/wavepatch.h>
 #include <wr/wavezone.h>
 #include <wr/quickview.h>
@@ -18,7 +22,9 @@
 #define REWARD_STATE 10
 
 #define MAX_ZERO(x) ((x) & ~((x) >> 31))
+#define CLAMP_MAX(x, max) ((max) - MAX_ZERO((max) - (x)))
 #define ABS(x) (((x) ^ ((x) >> 31)) + (((x) >> 31) & 1))
+#define BRANCHLESS_MAX(a, b) (((b) & (((a) - (b)) >> 31)) | ((a) & ((((a) - (b)) >> 31) ^ -1)))
 
 typedef struct WaveCell {
     s16 height; // 0x0
@@ -79,11 +85,65 @@ typedef struct WavePatchEdgeRing {
 
 typedef void (*WavePatchFunc)(WavePatch* patch);
 
+#define M_PI 3.14159265358979323846
+
+// A cell of the 64x128 ocean ripple grid, wrapping around
+#define OCEAN_CELL(x, z) (((x) & 0x3F) + ((((z) + ((x) & ~0x3F) + 0x400) & 0x7F) << 6))
+
+static void InitWakes(void);
+static void InitJetSkiWake(void);
+static void WavePatch_AddWakeHeights(WavePatch* patch);
+static void WaveLinearizeTexData(GXTexObj* texObj);
+static void WavePatch_AddOceanHeights(WavePatch* patch);
+static void WavePatch_SetJetSkiWakeHeights(WavePatch* patch);
+static void WavePatch_ApplyWaveZones(WavePatch* patch);
+static void WavePatch_FadeEdgeRingsMaybe(WavePatch* patch);
+static void WavePatch_ComputeNormals(WavePatch* patch);
+static void BuildWavePatchGrid(WavePatch* patch, s16 window); // TODO: not written yet
+static void DrawWavePatchGridStrips(s32 index);
+static void wavePatchCreateDL(s32 dim);
+static f64 sqrt_800118d0(f64 x);
+
+extern Camera Cameras[];
+extern Camera* CurWavePatchCamera;
+extern MtxPtr WavePatchViewMtx; // lbl_8069105C
+extern Mtx44Ptr WavePatchProjMtx; // lbl_80691060
+extern s16 PlayerWindowToRender;
+extern s32 GameStateFrameCounter;
+
 extern s32 NextGameState;
+extern s16 CourseId;
+extern s32 FrameCounterMaybe;
+
+// The textures of the ocean ripple amplitude, per course
+char* waveAmpPaths[22] = {
+    NULL, NULL, NULL, "waveAmp/course03.tpl", "waveAmp/course04.tpl", NULL, NULL, "waveAmp/course07.tpl",
+    NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+};
 extern s16 GameKind_80690fe6;
 extern s32 NumCharactersInRace;
 extern s16 NumHumanPlayers;
 extern s16 CurrentWaterLevel;
+extern s32 NumWaveZones;
+extern s32 LastWaveZoneIndex;
+extern s32 WaveZoneAndWakeHeightMaybe;
+extern s32 JetSkiWakeHeightMaybe;
+extern s32 BaseWaveHeightMaybe;
+extern s8 IsDrawingWaterHeightmap;
+extern s8 WaterBumpMappingEnabled;
+extern WeatherParams* CurWeatherParams;
+extern JetSki JetSkis[];
+extern s8 JetSkiLodPerWindow[4][8];
+extern GXTexObj JetSkiShadowTexObj[];
+void SetupWaterSurfaceDraw(void);
+// TODO: the parameter names are guesses; this is in the TU after waveDraw.c
+void DrawJetSkiShadow(s32 window, GXTexObj* tex, Vec* top, Vec* pos, BOOL full, f32 height);
+extern s32 SmthWaveCourseMinX;
+extern s32 SmthWaveCourseMinY;
+extern s32 SmthWave_K_texW__worldSizeX;
+extern s32 SmthWave_K_texH__worldSizeZ;
+extern s32 SmthWaveTexWidth;
+extern s32 SmthWaveTexHeight;
 extern f32 SinTable[4096];
 extern f32 __float_nan[];
 extern f32 __float_huge[];
@@ -152,6 +212,101 @@ static void PoolOrderPlaceholder(void) {
     WaveTplFileInfos[0].length = 0;
     WaveTplBuffers[0] = NULL;
     WaveTplPaths[0][0] = 0;
+}
+
+// TODO: registers differ: the original allocates the pool base first (r31) and recomputes base + 0x10000
+// after the loop, as in WaveFreeBuffers.
+void InitOceanWaves(void) {
+    GXTexObj texObj;
+    s32 z;
+    s32 x;
+    u8 rng;
+    f32 amp;
+    WaveCell* cell;
+    PAD_STACK(16);
+
+    rng = 0xFF;
+    for (z = 0; z < 128; z++) {
+        for (x = 0; x < 64; x++) {
+            amp = 0.5f * ((f32)OceanSim.amplitude * rng / 255.0f);
+            rng = rng * 1103515245 + 12345;
+            cell = &OceanRippleGrid[OCEAN_CELL(x, z)];
+            cell->height = 64.0f * (amp * sinf((f32)M_PI * (0.1f * x)) * sinf((f32)M_PI * (0.05f * z)));
+            cell->velocity = 0;
+        }
+    }
+    if (OceanSim.waveAmpTexPalette == NULL) {
+        if (waveAmpPaths[CourseId] != NULL) {
+            WaveLoadTPL(&OceanSim.waveAmpTexPalette, waveAmpPaths[CourseId]);
+            TEXGetGXTexObjFromPalette(OceanSim.waveAmpTexPalette, &texObj, 0);
+            OceanSim.waveAmpTexData = (u8*)((u32)GXGetTexObjData(&texObj) | 0x80000000);
+            WaveLinearizeTexData(&texObj);
+        }
+    }
+    InitWakes();
+    InitJetSkiWake();
+    FrameCounterMaybe = 0;
+}
+
+// TODO: the original frame is 8 bytes bigger; scheduling and registers differ.
+static void WavePatch_AddOceanHeights(WavePatch* patch) {
+    s32 n = patch->gridDim * patch->gridDim;
+    s32 i;
+    s32 x;
+    s32 z;
+    s32 cellX;
+    s32 cellZ;
+    s32 fracX;
+    s32 fracZ;
+    s32 h;
+    s32 texX;
+    s32 texZ;
+    s32 crest;
+    u32 color;
+    s32 r;
+    s32 g;
+    s32 b;
+    s32 a;
+
+    for (i = 0; i < n; i++) {
+        patch->colorsCur[i] = 0xFFFFFF00;
+    }
+    WavePatch_SetJetSkiWakeHeights(patch);
+    for (i = 0; i < n; i++) {
+        if (patch->vertsCur[i].y < -5000.0f) {
+            continue;
+        }
+        x = patch->vertsCur[i].x;
+        z = patch->vertsCur[i].z;
+        cellX = x >> OceanSim.cellSizeLog2;
+        cellZ = z >> OceanSim.cellSizeLog2;
+        fracX = x & OceanSim.cellMask;
+        fracZ = z & OceanSim.cellMask;
+        h = (OceanSim.cellSize - fracZ) * ((OceanSim.cellSize - fracX) * OceanRippleGrid[OCEAN_CELL(cellX, cellZ)].height) +
+            (OceanSim.cellSize - fracZ) * (fracX * OceanRippleGrid[OCEAN_CELL(cellX + 1, cellZ)].height) +
+            fracZ * ((OceanSim.cellSize - fracX) * OceanRippleGrid[OCEAN_CELL(cellX, cellZ + 1)].height) +
+            fracZ * (fracX * OceanRippleGrid[OCEAN_CELL(cellX + 1, cellZ + 1)].height);
+        if (OceanSim.waveAmpTexData != NULL) {
+            texX = (SmthWave_K_texW__worldSizeX * (x + SmthWaveCourseMinX)) >> 12;
+            texZ = (SmthWave_K_texH__worldSizeZ * (z + SmthWaveCourseMinY)) >> 12;
+            texX = CLAMP_MAX(MAX_ZERO(texX), SmthWaveTexWidth - 1);
+            texZ = CLAMP_MAX(MAX_ZERO(texZ), SmthWaveTexHeight - 1);
+            h = h * (OceanSim.waveAmpTexData[texZ * SmthWaveTexWidth + texX] & 0xF) >> 4;
+        }
+        h /= (OceanSim.cellSize * OceanSim.cellSize) << 6;
+        if (OceanSim.crestTint[3] != 0 && h > 0) {
+            crest = 255 - h * 255 / (OceanSim.amplitude * 3 >> 2);
+            crest = 255 - MAX_ZERO(crest);
+            color = patch->colorsCur[i];
+            r = 255 - ((color >> 24) + (OceanSim.crestTint[0] * crest >> 8));
+            g = 255 - ((u8)(color >> 16) + (OceanSim.crestTint[1] * crest >> 8));
+            b = 255 - ((u8)(color >> 8) + (OceanSim.crestTint[2] * crest >> 8));
+            a = 255 - ((u8)color + (OceanSim.crestTint[3] * crest >> 8));
+            patch->colorsCur[i] = ((255 - MAX_ZERO(r)) << 24) | ((255 - MAX_ZERO(g)) << 16) | ((255 - MAX_ZERO(b)) << 8) | (255 - MAX_ZERO(a));
+        }
+        patch->vertsCur[i].y += CurrentWaterLevel + h;
+    }
+    WavePatch_AddWakeHeights(patch);
 }
 
 static void InitWakes(void) {
@@ -313,6 +468,78 @@ static void InitJetSkiWake(void) {
     JetSkiWakeArray.state.grid[3] = JetSkiWakeArray.state.grid[2] + 0x4000;
 }
 
+// TODO: registers and scheduling differ; in the multiplayer branch the original loads the int-to-float
+// constant before 1.0f / 256.
+static void WavePatch_SetJetSkiWakeHeights(WavePatch* patch) {
+    s32 n = patch->gridDim * patch->gridDim;
+    s32 i;
+    s32 j;
+    s32 x;
+    s32 z;
+    s32 dx;
+    s32 dz;
+    s32 cellX;
+    s32 cellZ;
+    s32 fracX;
+    s32 fracZ;
+    s32 x0;
+    s32 x1;
+    s32 z0;
+    s32 z1;
+    s32 sum;
+    s32 h;
+
+    if (NumHumanPlayers == 1) {
+        for (i = 0; i < n; i++) {
+            if (!(patch->vertsCur[i].y < -5000.0f)) {
+                x = patch->vertsCur[i].x;
+                z = patch->vertsCur[i].z;
+                dx = JetSkiWakeArray.state.smoothX[0] - (s32)patch->vertsCur[i].x;
+                dz = JetSkiWakeArray.state.smoothZ[0] - (s32)patch->vertsCur[i].z;
+                if (dx * dx + dz * dz <= 0x400000) {
+                    cellX = x >> 5;
+                    cellZ = z >> 5;
+                    fracX = x & 0x1F;
+                    fracZ = z & 0x1F;
+                    h = 0x300000 - ((32 - fracZ) * ((32 - fracX) * JetSkiWakeArray.cells[((cellZ & 0xFF) << 8) + (cellX & 0xFF)].height) +
+                                    (32 - fracZ) * (fracX * JetSkiWakeArray.cells[((cellZ & 0xFF) << 8) + ((cellX + 1) & 0xFF)].height) +
+                                    fracZ * ((32 - fracX) * JetSkiWakeArray.cells[(((cellZ + 1) & 0xFF) << 8) + (cellX & 0xFF)].height) +
+                                    fracZ * (fracX * JetSkiWakeArray.cells[(((cellZ + 1) & 0xFF) << 8) + ((cellX + 1) & 0xFF)].height));
+                    patch->vertsCur[i].y = (0x300000 - MAX_ZERO(h)) / 262144.0f;
+                }
+            }
+        }
+    } else {
+        for (i = 0; i < n; i++) {
+            if (!(patch->vertsCur[i].y < -5000.0f)) {
+                x = patch->vertsCur[i].x;
+                z = patch->vertsCur[i].z;
+                cellX = x >> 5;
+                cellZ = z >> 5;
+                fracX = x & 0x1F;
+                fracZ = z & 0x1F;
+                x0 = cellX & JetSkiWakeArray.state.gridMask;
+                x1 = (cellX + 1) & JetSkiWakeArray.state.gridMask;
+                z0 = (cellZ & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2;
+                z1 = ((cellZ + 1) & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2;
+                for (j = sum = 0; j < NumHumanPlayers; j++) {
+                    dx = JetSkiWakeArray.state.smoothX[j] - x;
+                    dz = JetSkiWakeArray.state.smoothZ[j] - z;
+                    if (dx * dx + dz * dz <= 0x400000) {
+                        sum += (32 - fracZ) * ((32 - fracX) * JetSkiWakeArray.state.grid[j][z0 + x0].height) +
+                               (32 - fracZ) * (fracX * JetSkiWakeArray.state.grid[j][z0 + x1].height) +
+                               fracZ * ((32 - fracX) * JetSkiWakeArray.state.grid[j][z1 + x0].height) +
+                               fracZ * (fracX * JetSkiWakeArray.state.grid[j][z1 + x1].height);
+                    }
+                }
+                h = 0xC00 - sum / 1024;
+                patch->vertsCur[i].y = (0xC00 - MAX_ZERO(h)) * (1.0f / 256);
+            }
+        }
+    }
+    WavePatch_ApplyFoamAndSprayColorsMaybe_80023734(patch);
+}
+
 s32 SegmentsIntersect(f32 x0, f32 z0, f32 x1, f32 z1, f32 x2, f32 z2, f32 x3, f32 z3) {
     f32 nx;
     f32 nz;
@@ -409,6 +636,227 @@ s32 WaveZone_SampleSimHeight(WaveZone* zone, s32 x, s32 z) {
 
 // TODO: the original keeps &OceanSim.waveAmpTexPalette in a register and addresses waveAmpTexData from the
 // pool again, which suggests that OceanRippleSim is not the right grouping (5 lines).
+// TODO: registers, the order of the loop increments, and an extra fmr in the sim branch differ.
+static void WavePatch_ApplyWaveZones(WavePatch* patch) {
+    s32 i;
+    s32 row;
+    s32 col;
+    WaveZone* zone;
+    Vec* verts;
+    u8* colors;
+    Vec* v;
+    u8* c;
+    f32 added;
+    s32 h;
+    s32 amp;
+    s32 phase;
+    s32 foam;
+
+    for (i = 0; i < NumWaveZones; i++) {
+        zone = &WaveZones[i];
+        if (zone->currentWaveHeight < 1.0f || zone->maxX < patch->minX || zone->minX > patch->maxX || zone->maxZ < patch->minZ ||
+            zone->minZ > patch->maxZ) {
+            continue;
+        }
+        verts = patch->vertsCur;
+        colors = (u8*)patch->colorsCur;
+        for (row = 0; row < patch->gridDim; row++) {
+            v = verts;
+            c = colors;
+            for (col = 0; col < patch->gridDim; col++, v++, c += 4) {
+                added = 0.0f;
+                if (v->y < -5000.0f) {
+                    continue;
+                }
+                if (zone->gridPadding != 0) {
+                    h = WaveZone_SampleSimHeight(zone, v->x, v->z);
+                    if (h > -5000) {
+                        v->y += added = h;
+                    }
+                } else {
+                    amp = WaveZone_SampleStaticGrid(zone, zone->cellAmplitudes, v->x, v->z, 0);
+                    if (amp != 0) {
+                        phase = (zone->phaseIndex + WaveZone_SampleStaticGrid(zone, zone->cellPhaseOffsets, v->x, v->z, 1)) %
+                                zone->gridIndexMaskMaybe;
+                        if (phase < zone->patternOrLimit) {
+                            added = zone->currentWaveHeight * ((1.0f / 1024) * amp * SinTable[(phase * 4) & 0xFFF]);
+                            v->y += added;
+                        }
+                    }
+                }
+                if ((zone->flags & 0x80) && added > 0.1f * zone->currentWaveHeight) {
+                    foam = 255 - (s32)(255.0f * (added - 0.1f * zone->currentWaveHeight) / ((0.95f - 0.1f) * zone->currentWaveHeight));
+                    foam = 255 - MAX_ZERO(foam);
+                    c[0] = BRANCHLESS_MAX(c[0], foam);
+                    c[1] = BRANCHLESS_MAX(c[1], foam);
+                    c[2] = BRANCHLESS_MAX(c[2], foam);
+                    foam >>= 1;
+                    c[3] = BRANCHLESS_MAX(c[3], foam);
+                }
+            }
+            verts += patch->gridDim;
+            colors += patch->gridDim * 4;
+        }
+    }
+}
+
+// TODO: the original frame is 0x20 bytes bigger, and its ring-list and normal-table loops start
+// their index from a copy of the row counter.
+void WavePatchInit(s32 player, s32 numPatches) {
+    s8 rings[48][48];
+    s32 dim;
+    s32 numVerts;
+    s32 i;
+    s32 j;
+    s32 half;
+    s32 row;
+    s32 col;
+    s32 dz;
+    s32 w;
+    s32 ring;
+    s32 index;
+    s32 x;
+    s32 z;
+    f32 len;
+
+    if (numPatches < 1) {
+        numPatches = 1;
+    } else if (numPatches > 4) {
+        numPatches = 4;
+    }
+    NumWavePatches = numPatches;
+    if (numPatches == 1) {
+        dim = 48;
+    } else if (numPatches == 2) {
+        dim = 48;
+    } else {
+        dim = 24;
+    }
+    dim &= ~3;
+    numVerts = dim * dim;
+    for (i = 0; i < NumWavePatches; i++) {
+        WavePatchArray[i].gridDim = dim;
+        WavePatchArray[i].numVerts = numVerts;
+        for (j = 0; j < 2; j++) {
+            if (WavePatchArray[i].vertsBuf[j] == NULL) {
+                WavePatchArray[i].vertsBuf[j] = OSAlloc(WavePatchArray[i].numVerts * sizeof(Vec));
+            }
+            if (WavePatchArray[i].nbtBuf[j] == NULL) {
+                WavePatchArray[i].nbtBuf[j] = OSAlloc(WavePatchArray[i].numVerts * sizeof(Vec) * 3);
+            }
+            if (WavePatchArray[i].texBuf[j][0] == NULL) {
+                WavePatchArray[i].texBuf[j][0] = OSAlloc(WavePatchArray[i].numVerts * sizeof(s32) * 2);
+            }
+            if (WavePatchArray[i].texBuf[j][1] == NULL) {
+                WavePatchArray[i].texBuf[j][1] = OSAlloc(WavePatchArray[i].numVerts * sizeof(s32) * 2);
+            }
+            if (WavePatchArray[i].colorsBuf[j] == NULL) {
+                WavePatchArray[i].colorsBuf[j] = OSAlloc(WavePatchArray[i].numVerts * sizeof(u32));
+            }
+            if (WavePatchArray[i].vertsBuf[j] == NULL || WavePatchArray[i].nbtBuf[j] == NULL ||
+                WavePatchArray[i].texBuf[j][0] == NULL || WavePatchArray[i].texBuf[j][1] == NULL ||
+                WavePatchArray[i].colorsBuf[j] == NULL) {
+                OSPanic(__FILE__, 2852, "WavePatchInit: error, cannot allocate memory!!\n");
+            }
+            memset(WavePatchArray[i].vertsBuf[j], 0, WavePatchArray[i].numVerts * sizeof(Vec));
+            memset(WavePatchArray[i].nbtBuf[j], 0, WavePatchArray[i].numVerts * sizeof(Vec) * 3);
+            memset(WavePatchArray[i].texBuf[j][0], 0, WavePatchArray[i].numVerts * sizeof(s32) * 2);
+            memset(WavePatchArray[i].texBuf[j][1], 0, WavePatchArray[i].numVerts * sizeof(s32) * 2);
+            memset(WavePatchArray[i].colorsBuf[j], 0, WavePatchArray[i].numVerts * sizeof(u32));
+        }
+    }
+    for (i = 0; i < NumWavePatches; i++) {
+        WavePatchArray[i].charaZ_64 = 0;
+        WavePatchArray[i].charaX_64 = 0;
+        WavePatchArray[i].gridDim = dim;
+        WavePatchArray[i].numVerts = numVerts;
+        WavePatchArray[i].vertsCur = WavePatchArray[i].vertsBuf[0];
+        WavePatchArray[i].nbtCur = WavePatchArray[i].nbtBuf[0];
+        WavePatchArray[i].tex0Cur = WavePatchArray[i].texBuf[0][0];
+        WavePatchArray[i].tex1Cur = WavePatchArray[i].texBuf[0][1];
+        WavePatchArray[i].colorsCur = WavePatchArray[i].colorsBuf[0];
+    }
+    for (; i < 4; i++) {
+        memset(&WavePatchArray[i], 0, sizeof(WavePatch));
+    }
+
+    // The rows of the circular footprint, mirrored around the middle
+    half = dim / 2;
+    for (row = half - 1; row >= 0; row--) {
+        dz = half - (row + 1);
+        w = 0.5 + sqrt_800118d0(half * half - dz * dz);
+        WavePatchRowSpans[dim - 1 - row].start = half - w;
+        WavePatchRowSpans[row].start = half - w;
+        WavePatchRowSpans[dim - 1 - row].width = w * 2;
+        WavePatchRowSpans[row].width = w * 2;
+    }
+    for (i = 0; i < NumWavePatches; i++) {
+        for (j = 0; j < WavePatchArray[i].numVerts; j++) {
+            WavePatchArray[i].vertsBuf[1][j].x = 0.0f;
+            WavePatchArray[i].vertsBuf[0][j].x = 0.0f;
+            WavePatchArray[i].vertsBuf[1][j].y = -10000.0f;
+            WavePatchArray[i].vertsBuf[0][j].y = -10000.0f;
+            WavePatchArray[i].vertsBuf[1][j].z = 0.0f;
+            WavePatchArray[i].vertsBuf[0][j].z = 0.0f;
+        }
+    }
+
+    // Number the 5 outer rings of the footprint, from 1 at the edge
+    memset(rings, 0, sizeof(rings));
+    for (row = 0; row < dim; row++) {
+        for (col = WavePatchRowSpans[row].start + WavePatchRowSpans[row].width - 1; col >= WavePatchRowSpans[row].start; col--) {
+            rings[row][col] = -1;
+        }
+    }
+    for (ring = 0; ring < 5; ring++) {
+        for (row = 0; row < dim; row++) {
+            for (col = WavePatchRowSpans[row].start + WavePatchRowSpans[row].width - 1; col >= WavePatchRowSpans[row].start; col--) {
+                if (rings[row][col] == -1) {
+                    if (row == 0 || row == dim - 1 || col == 0 || col == dim - 1) {
+                        rings[row][col] = ring + 1;
+                    } else if (ring == rings[row - 1][col - 1] || ring == rings[row - 1][col] || ring == rings[row - 1][col + 1] ||
+                               ring == rings[row][col - 1] || ring == rings[row][col + 1] || ring == rings[row + 1][col - 1] ||
+                               ring == rings[row + 1][col] || ring == rings[row + 1][col + 1]) {
+                        rings[row][col] = ring + 1;
+                    }
+                }
+            }
+        }
+    }
+    memset(lbl_803917D8, -1, sizeof(lbl_803917D8));
+    lbl_803917D8[0].count = 0;
+    lbl_803917D8[1].count = 0;
+    lbl_803917D8[2].count = 0;
+    lbl_803917D8[3].count = 0;
+    lbl_803917D8[4].count = 0;
+    for (row = 0, index = 0; row < dim; row++, index += dim) {
+        for (col = 0; col < dim; col++) {
+            ring = rings[row][col] - 1;
+            if (ring >= 0) {
+                lbl_803917D8[ring].verts[lbl_803917D8[ring].count] = index + col;
+                lbl_803917D8[ring].count++;
+            }
+        }
+    }
+
+    // 1 / the length of the normal (dx, 1, dz), with dx and dz in steps of 1/31
+    for (z = 0; z < 64; z++) {
+        for (x = 0; x < 64; x++) {
+            len = sqrtf(1.0f + (x * x) / 961.0f + (z * z) / 961.0f);
+            lbl_803935EC[z * 64 + x] = 1.0f / len;
+        }
+    }
+    WavePatchRefractionTexCoordsFunPtr[0] = NULL;
+    WavePatchRefractionTexCoordsFunPtr[1] = NULL;
+    lbl_80397604[0] = lbl_803463C8[0];
+    lbl_80397604[1] = lbl_803463C8[1];
+    lbl_80397604[2] = lbl_803463C8[2];
+    lbl_80397604[3] = lbl_803463C8[3];
+    lbl_80397604[4] = lbl_803463C8[4];
+    lbl_80397604[5] = lbl_803463C8[5];
+    wavePatchCreateDL(dim);
+}
+
 void WaveFreeBuffers(void) {
     s32 i;
     s32 j;
@@ -469,6 +917,188 @@ void SetWavePatchPlayerPosMaybe(s32 player, f32 x, f32 z, f32 dirX, f32 dirZ) {
     }
     WavePatchArray[player].charaX_64 = (s32)x & ~0x3F;
     WavePatchArray[player].charaZ_64 = (s32)z & ~0x3F;
+}
+
+// TODO: the original builds &WavePatchArray[0] once, before the first loop, and copies it (2 instructions).
+void UpdateWavePatches(void) {
+    s32 i;
+    s32 buf = GameStateFrameCounter & 1;
+    WavePatch* patch = WavePatchArray;
+
+    for (i = 0; i < NumWavePatches; i++) {
+        WavePatchArray[i].vertsCur = WavePatchArray[i].vertsBuf[buf];
+        WavePatchArray[i].nbtCur = WavePatchArray[i].nbtBuf[buf];
+        WavePatchArray[i].tex0Cur = WavePatchArray[i].texBuf[buf][0];
+        WavePatchArray[i].tex1Cur = WavePatchArray[i].texBuf[buf][1];
+        WavePatchArray[i].colorsCur = WavePatchArray[i].colorsBuf[buf];
+    }
+    for (i = 0; i < NumWavePatches; i++, patch++) {
+        CurWavePatchCamera = &Cameras[i];
+        WavePatchProjMtx = Cameras[i].projMtx;
+        PlayerWindowToRender = i;
+        WavePatchViewMtx = Cameras[i].viewMtxMaybe;
+        BuildWavePatchGrid(patch, i);
+        WavePatch_AddOceanHeights(patch);
+        WavePatch_ApplyWaveZones(patch);
+        WavePatch_ComputeNormals(patch);
+        WavePatch_FadeEdgeRingsMaybe(patch);
+        if (WavePatchRefractionTexCoordsFunPtr[0] != NULL) {
+            WavePatchRefractionTexCoordsFunPtr[0](patch);
+        }
+        if (WavePatchRefractionTexCoordsFunPtr[1] != NULL) {
+            WavePatchRefractionTexCoordsFunPtr[1](patch);
+        }
+    }
+    PlayerWindowToRender = 0;
+    for (i = 0; i < NumWavePatches; i++) {
+        DCStoreRangeNoSync(WavePatchArray[i].vertsCur, WavePatchArray[i].numVerts * sizeof(Vec));
+        DCStoreRangeNoSync(WavePatchArray[i].nbtCur, WavePatchArray[i].numVerts * sizeof(Vec) * 3);
+        DCStoreRangeNoSync(WavePatchArray[i].tex0Cur, WavePatchArray[i].numVerts * sizeof(s32) * 2);
+        DCStoreRangeNoSync(WavePatchArray[i].tex1Cur, WavePatchArray[i].numVerts * sizeof(s32) * 2);
+        DCStoreRangeNoSync(WavePatchArray[i].colorsCur, WavePatchArray[i].numVerts * sizeof(u32));
+    }
+}
+
+// TODO: the original clamps window in r3 and copies it to r31 after the clamp (6 lines).
+void DrawWater(s32 window) {
+    s32 stage;
+    Vec top;
+    Vec pos;
+
+    if (window < 0) {
+        window = 0;
+    } else if (window >= NumWavePatches) {
+        window = NumWavePatches - 1;
+    }
+    if (IsDrawingWaterHeightmap) {
+        SetupWaterHeightmapDraw();
+    } else {
+        SetupWaterSurfaceDraw();
+    }
+    GXClearVtxDesc();
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXSetArray(GX_VA_POS, WavePatchArray[window].vertsCur, sizeof(Vec));
+    GXSetVtxDesc(GX_VA_POS, GX_INDEX16);
+    if (IsDrawingWaterHeightmap) {
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
+        GXSetArray(GX_VA_TEX0, WavePatchArray[window].tex0Cur, sizeof(s32) * 2);
+        GXSetVtxDesc(GX_VA_TEX0, GX_INDEX16);
+    } else {
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+        GXSetArray(GX_VA_CLR0, WavePatchArray[window].colorsCur, sizeof(u32));
+        GXSetVtxDesc(GX_VA_CLR0, GX_INDEX16);
+        if (WaterBumpMappingEnabled) {
+            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_NBT, GX_NRM_NBT, GX_F32, 0);
+            GXSetArray(GX_VA_NBT, WavePatchArray[window].nbtCur, sizeof(Vec) * 3);
+            GXSetVtxDesc(GX_VA_NBT, GX_INDEX16);
+        } else {
+            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_NBT, GX_NRM_XYZ, GX_F32, 0);
+            GXSetArray(GX_VA_NRM, WavePatchArray[window].nbtCur, sizeof(Vec) * 3);
+            GXSetVtxDesc(GX_VA_NRM, GX_INDEX16);
+        }
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
+        GXSetArray(GX_VA_TEX0, WavePatchArray[window].tex0Cur, sizeof(s32) * 2);
+        GXSetVtxDesc(GX_VA_TEX0, GX_INDEX16);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX1, GX_TEX_ST, GX_F32, 0);
+        GXSetArray(GX_VA_TEX1, WavePatchArray[window].tex1Cur, sizeof(s32) * 2);
+        GXSetVtxDesc(GX_VA_TEX1, GX_INDEX16);
+    }
+    if (IsDrawingWaterHeightmap) {
+        DrawWavePatchGridStrips(window);
+    } else {
+        GXCallDisplayList(WaterPatchDisplayListSize, WaterPatchDisplayList);
+    }
+    for (stage = GX_TEVSTAGE0; stage < GX_TEVSTAGE8; stage++) {
+        GXSetTevOrder(stage, stage, stage, GX_COLOR0A0);
+        GXSetTevDirect(stage);
+    }
+    for (stage = GX_TEVSTAGE8; stage < GX_MAX_TEVSTAGE; stage++) {
+        GXSetTevOrder(stage, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR_NULL);
+        GXSetTevDirect(stage);
+    }
+    GXSetNumIndStages(0);
+    GXSetChanCtrl(GX_COLOR0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_CLAMP, GX_AF_NONE);
+    GXSetChanCtrl(GX_ALPHA0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_CLAMP, GX_AF_NONE);
+    if (NumHumanPlayers != 1 || CurWeatherParams->jetSkiReflectionAlpha == 0 || IsDrawingWaterHeightmap ||
+        JetSkiLodPerWindow[PlayerWindowToRender][PlayerWindowToRender] == -1 || NextGameState == 9) {
+        return;
+    }
+    SetupJetSkiShadowDraw();
+    pos.x = JetSkis[PlayerWindowToRender].position.x;
+    pos.y = 20.0f + JetSkis[PlayerWindowToRender].position.y;
+    pos.z = JetSkis[PlayerWindowToRender].position.z;
+    top.x = pos.x;
+    top.y = 50.0f + pos.y;
+    top.z = pos.z;
+    DrawJetSkiShadow(window, &JetSkiShadowTexObj[PlayerWindowToRender], &top, &pos,
+                     JetSkiLodPerWindow[PlayerWindowToRender][PlayerWindowToRender] % 4 != 2, 50.0f);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
+    GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX1, GX_TEXMTX1, GX_FALSE, GX_PTIDENTITY);
+    GXSetTexCoordGen2(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_TEX2, GX_TEXMTX2, GX_FALSE, GX_PTIDENTITY);
+    GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR_NULL);
+    GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_NOOP);
+    GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
+    GXSetZCompLoc(GX_TRUE);
+}
+
+// Each vertex is 5 indices: position, normal, color, texcoord 0 and 1
+static void wavePatchCreateDL(s32 dim) {
+    s32 size;
+    s32 row;
+    s32 r;
+    s32 i0;
+    s32 i1;
+    s32 j;
+
+    for (row = size = 0; row < dim; row++) {
+        size += WavePatchRowSpans[row].width * 20 + 32;
+    }
+    size = OSRoundUp32B(size);
+    if (WaterPatchDisplayListSize != NULL) {
+        return;
+    }
+    if ((WaterPatchDisplayListSize = OSAlloc(size)) == NULL) {
+        OSPanic(__FILE__, 3824, "wavePatchCreateDL: error, cannot allocate memory for display list\n");
+    }
+    DCInvalidateRange(WaterPatchDisplayListSize, size);
+    GXBeginDisplayList(WaterPatchDisplayListSize, size);
+    for (row = 0; row < dim / 2; row++) {
+        i0 = WavePatchRowSpans[row].start + row * dim;
+        i1 = i0 + dim;
+        GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, WavePatchRowSpans[row].width * 2);
+        for (j = 0; j < WavePatchRowSpans[row].width; j++) {
+            GXPosition1x16(i0 + j);
+            GXNormal1x16(i0 + j);
+            GXColor1x16(i0 + j);
+            GXTexCoord1x16(i0 + j);
+            GXTexCoord1x16(i0 + j);
+            GXPosition1x16(i1 + j);
+            GXNormal1x16(i1 + j);
+            GXColor1x16(i1 + j);
+            GXTexCoord1x16(i1 + j);
+            GXTexCoord1x16(i1 + j);
+        }
+        if (row != dim / 2 - 1) {
+            r = dim - row - 1;
+            i0 = WavePatchRowSpans[r].start + r * dim;
+            i1 = i0 - dim;
+            GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, WavePatchRowSpans[r].width * 2);
+            for (j = 0; j < WavePatchRowSpans[r].width; j++) {
+                GXPosition1x16(i1 + j);
+                GXNormal1x16(i1 + j);
+                GXColor1x16(i1 + j);
+                GXTexCoord1x16(i1 + j);
+                GXTexCoord1x16(i1 + j);
+                GXPosition1x16(i0 + j);
+                GXNormal1x16(i0 + j);
+                GXColor1x16(i0 + j);
+                GXTexCoord1x16(i0 + j);
+                GXTexCoord1x16(i0 + j);
+            }
+        }
+    }
+    WaterPatchDisplayList = GXEndDisplayList();
 }
 
 static void DrawWavePatchGridStrips(s32 index) {
@@ -563,6 +1193,240 @@ static void WavePatch_ComputeNormals(WavePatch* patch) {
             n[col * 3].z = scale * dz;
         }
     }
+}
+
+// TODO: the original frame is 8 bytes bigger (as in WavePatch_AddOceanHeights); scheduling and registers differ.
+s32 GetWaveHeightAt_OverlappingZones(s32 x, s32 z) {
+    s32 cellX;
+    s32 cellZ;
+    s32 fracX;
+    s32 fracZ;
+    s32 h;
+    s32 texX;
+    s32 texZ;
+    s32 dx;
+    s32 dz;
+    s32 x0;
+    s32 x1;
+    s32 z0;
+    s32 z1;
+    s32 j;
+    s32 i;
+    s32 amp;
+    s32 phase;
+    s32 count;
+    WaveZone* zone;
+
+    cellX = x >> OceanSim.cellSizeLog2;
+    cellZ = z >> OceanSim.cellSizeLog2;
+    fracX = x & OceanSim.cellMask;
+    fracZ = z & OceanSim.cellMask;
+    h = (OceanSim.cellSize - fracZ) * ((OceanSim.cellSize - fracX) * OceanRippleGrid[OCEAN_CELL(cellX, cellZ)].height) +
+        (OceanSim.cellSize - fracZ) * (fracX * OceanRippleGrid[OCEAN_CELL(cellX + 1, cellZ)].height) +
+        fracZ * ((OceanSim.cellSize - fracX) * OceanRippleGrid[OCEAN_CELL(cellX, cellZ + 1)].height) +
+        fracZ * (fracX * OceanRippleGrid[OCEAN_CELL(cellX + 1, cellZ + 1)].height);
+    if (OceanSim.waveAmpTexData != NULL) {
+        texX = (SmthWave_K_texW__worldSizeX * (x + SmthWaveCourseMinX)) >> 12;
+        texZ = (SmthWave_K_texH__worldSizeZ * (z + SmthWaveCourseMinY)) >> 12;
+        texX = CLAMP_MAX(MAX_ZERO(texX), SmthWaveTexWidth - 1);
+        texZ = CLAMP_MAX(MAX_ZERO(texZ), SmthWaveTexHeight - 1);
+        h = h * (OceanSim.waveAmpTexData[texZ * SmthWaveTexWidth + texX] & 0xF) >> 4;
+    }
+    BaseWaveHeightMaybe = (f32)h / (f32)((OceanSim.cellSize * OceanSim.cellSize) << 6);
+
+    if (NumHumanPlayers == 1) {
+        dx = JetSkiWakeArray.state.smoothX[0] - x;
+        dz = JetSkiWakeArray.state.smoothZ[0] - z;
+        if (dx * dx + dz * dz > 0x400000) {
+            JetSkiWakeHeightMaybe = 0;
+        } else {
+            cellX = x >> 5;
+            cellZ = z >> 5;
+            fracX = x & 0x1F;
+            fracZ = z & 0x1F;
+            h = 0x300000 - ((32 - fracZ) * ((32 - fracX) * JetSkiWakeArray.cells[((cellZ & 0xFF) << 8) + (cellX & 0xFF)].height) +
+                            (32 - fracZ) * (fracX * JetSkiWakeArray.cells[((cellZ & 0xFF) << 8) + ((cellX + 1) & 0xFF)].height) +
+                            fracZ * ((32 - fracX) * JetSkiWakeArray.cells[(((cellZ + 1) & 0xFF) << 8) + (cellX & 0xFF)].height) +
+                            fracZ * (fracX * JetSkiWakeArray.cells[(((cellZ + 1) & 0xFF) << 8) + ((cellX + 1) & 0xFF)].height));
+            JetSkiWakeHeightMaybe = (0x300000 - MAX_ZERO(h)) / 262144.0f;
+        }
+    } else {
+        cellX = x >> 5;
+        cellZ = z >> 5;
+        fracX = x & 0x1F;
+        fracZ = z & 0x1F;
+        x0 = cellX & JetSkiWakeArray.state.gridMask;
+        x1 = (cellX + 1) & JetSkiWakeArray.state.gridMask;
+        z0 = (cellZ & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2;
+        z1 = ((cellZ + 1) & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2;
+        for (j = JetSkiWakeHeightMaybe = 0; j < NumHumanPlayers; j++) {
+            dx = JetSkiWakeArray.state.smoothX[j] - x;
+            dz = JetSkiWakeArray.state.smoothZ[j] - z;
+            if (dx * dx + dz * dz <= 0x400000) {
+                JetSkiWakeHeightMaybe += (1.0f / 1024) * ((32 - fracZ) * ((32 - fracX) * JetSkiWakeArray.state.grid[j][z0 + x0].height) +
+                                                          (32 - fracZ) * (fracX * JetSkiWakeArray.state.grid[j][z0 + x1].height) +
+                                                          fracZ * ((32 - fracX) * JetSkiWakeArray.state.grid[j][z1 + x0].height) +
+                                                          fracZ * (fracX * JetSkiWakeArray.state.grid[j][z1 + x1].height));
+            }
+        }
+        JetSkiWakeHeightMaybe >>= 8;
+        JetSkiWakeHeightMaybe = 12 - MAX_ZERO(12 - JetSkiWakeHeightMaybe);
+    }
+
+    WaveZoneAndWakeHeightMaybe = 0;
+    for (i = count = 0; i < NumWaveZones; i++) {
+        zone = &WaveZones[i];
+        if (zone->gridPadding != 0) {
+            h = WaveZone_SampleSimHeight(zone, x, z);
+            if (h > -5000) {
+                count++;
+                WaveZoneAndWakeHeightMaybe += h;
+                if (count > zone->overlapCount) {
+                    break;
+                }
+            }
+        } else {
+            amp = WaveZone_SampleStaticGrid(zone, zone->cellAmplitudes, x, z, 0);
+            if (amp != 0) {
+                phase = (zone->phaseIndex + WaveZone_SampleStaticGrid(zone, zone->cellPhaseOffsets, x, z, 1)) % zone->gridIndexMaskMaybe;
+                if (phase < zone->patternOrLimit) {
+                    WaveZoneAndWakeHeightMaybe += zone->currentWaveHeight * ((1.0f / 1024) * amp * SinTable[(phase * 4) & 0xFFF]);
+                }
+                count++;
+                if (count > zone->overlapCount) {
+                    break;
+                }
+            }
+        }
+    }
+    WaveZoneAndWakeHeightMaybe += GetWakeHeightAt(x, z);
+    return BaseWaveHeightMaybe + (JetSkiWakeHeightMaybe + WaveZoneAndWakeHeightMaybe);
+}
+
+// TODO: the original frame is 8 bytes bigger (as in WavePatch_AddOceanHeights); scheduling and registers differ.
+s32 GetWaveHeightAt_SingleZone(s32 x, s32 z) {
+    s32 cellX;
+    s32 cellZ;
+    s32 fracX;
+    s32 fracZ;
+    s32 h;
+    s32 texX;
+    s32 texZ;
+    s32 dx;
+    s32 dz;
+    s32 x0;
+    s32 x1;
+    s32 z0;
+    s32 z1;
+    s32 j;
+    s32 i;
+    s32 amp;
+    s32 phase;
+    WaveZone* zone;
+
+    cellX = x >> OceanSim.cellSizeLog2;
+    cellZ = z >> OceanSim.cellSizeLog2;
+    fracX = x & OceanSim.cellMask;
+    fracZ = z & OceanSim.cellMask;
+    h = (OceanSim.cellSize - fracZ) * ((OceanSim.cellSize - fracX) * OceanRippleGrid[OCEAN_CELL(cellX, cellZ)].height) +
+        (OceanSim.cellSize - fracZ) * (fracX * OceanRippleGrid[OCEAN_CELL(cellX + 1, cellZ)].height) +
+        fracZ * ((OceanSim.cellSize - fracX) * OceanRippleGrid[OCEAN_CELL(cellX, cellZ + 1)].height) +
+        fracZ * (fracX * OceanRippleGrid[OCEAN_CELL(cellX + 1, cellZ + 1)].height);
+    if (OceanSim.waveAmpTexData != NULL) {
+        texX = (SmthWave_K_texW__worldSizeX * (x + SmthWaveCourseMinX)) >> 12;
+        texZ = (SmthWave_K_texH__worldSizeZ * (z + SmthWaveCourseMinY)) >> 12;
+        texX = CLAMP_MAX(MAX_ZERO(texX), SmthWaveTexWidth - 1);
+        texZ = CLAMP_MAX(MAX_ZERO(texZ), SmthWaveTexHeight - 1);
+        h = h * (OceanSim.waveAmpTexData[texZ * SmthWaveTexWidth + texX] & 0xF) >> 4;
+    }
+    BaseWaveHeightMaybe = (f32)h / (f32)((OceanSim.cellSize * OceanSim.cellSize) << 6);
+
+    if (NumHumanPlayers == 1) {
+        dx = JetSkiWakeArray.state.smoothX[0] - x;
+        dz = JetSkiWakeArray.state.smoothZ[0] - z;
+        if (dx * dx + dz * dz > 0x400000) {
+            JetSkiWakeHeightMaybe = 0;
+        } else {
+            cellX = x >> 5;
+            cellZ = z >> 5;
+            fracX = x & 0x1F;
+            fracZ = z & 0x1F;
+            h = 0x300000 - ((32 - fracZ) * ((32 - fracX) * JetSkiWakeArray.cells[((cellZ & 0xFF) << 8) + (cellX & 0xFF)].height) +
+                            (32 - fracZ) * (fracX * JetSkiWakeArray.cells[((cellZ & 0xFF) << 8) + ((cellX + 1) & 0xFF)].height) +
+                            fracZ * ((32 - fracX) * JetSkiWakeArray.cells[(((cellZ + 1) & 0xFF) << 8) + (cellX & 0xFF)].height) +
+                            fracZ * (fracX * JetSkiWakeArray.cells[(((cellZ + 1) & 0xFF) << 8) + ((cellX + 1) & 0xFF)].height));
+            JetSkiWakeHeightMaybe = (0x300000 - MAX_ZERO(h)) / 262144.0f;
+        }
+    } else {
+        cellX = x >> 5;
+        cellZ = z >> 5;
+        fracX = x & 0x1F;
+        fracZ = z & 0x1F;
+        x0 = cellX & JetSkiWakeArray.state.gridMask;
+        x1 = (cellX + 1) & JetSkiWakeArray.state.gridMask;
+        z0 = (cellZ & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2;
+        z1 = ((cellZ + 1) & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2;
+        for (j = JetSkiWakeHeightMaybe = 0; j < NumHumanPlayers; j++) {
+            dx = JetSkiWakeArray.state.smoothX[j] - x;
+            dz = JetSkiWakeArray.state.smoothZ[j] - z;
+            if (dx * dx + dz * dz <= 0x400000) {
+                JetSkiWakeHeightMaybe += (1.0f / 1024) * ((32 - fracZ) * ((32 - fracX) * JetSkiWakeArray.state.grid[j][z0 + x0].height) +
+                                                          (32 - fracZ) * (fracX * JetSkiWakeArray.state.grid[j][z0 + x1].height) +
+                                                          fracZ * ((32 - fracX) * JetSkiWakeArray.state.grid[j][z1 + x0].height) +
+                                                          fracZ * (fracX * JetSkiWakeArray.state.grid[j][z1 + x1].height));
+            }
+        }
+        JetSkiWakeHeightMaybe >>= 8;
+        JetSkiWakeHeightMaybe = 12 - MAX_ZERO(12 - JetSkiWakeHeightMaybe);
+    }
+
+    WaveZoneAndWakeHeightMaybe = 0;
+    for (i = LastWaveZoneIndex; i < NumWaveZones; i++) {
+        zone = &WaveZones[i];
+        if (zone->gridPadding != 0) {
+            h = WaveZone_SampleSimHeight(zone, x, z);
+            if (h > -5000) {
+                WaveZoneAndWakeHeightMaybe = h;
+                LastWaveZoneIndex = i;
+                break;
+            }
+        } else {
+            amp = WaveZone_SampleStaticGrid(zone, zone->cellAmplitudes, x, z, 0);
+            if (amp != 0) {
+                phase = (zone->phaseIndex + WaveZone_SampleStaticGrid(zone, zone->cellPhaseOffsets, x, z, 1)) % zone->gridIndexMaskMaybe;
+                if (phase < zone->patternOrLimit) {
+                    WaveZoneAndWakeHeightMaybe = zone->currentWaveHeight * ((1.0f / 1024) * amp * SinTable[(phase * 4) & 0xFFF]);
+                }
+                LastWaveZoneIndex = i;
+                break;
+            }
+        }
+    }
+    if (i != LastWaveZoneIndex) {
+        for (i = 0; i < LastWaveZoneIndex; i++) {
+            zone = &WaveZones[i];
+            if (zone->gridPadding != 0) {
+                h = WaveZone_SampleSimHeight(zone, x, z);
+                if (h > -5000) {
+                    WaveZoneAndWakeHeightMaybe = h;
+                    LastWaveZoneIndex = i;
+                    break;
+                }
+            } else {
+                amp = WaveZone_SampleStaticGrid(zone, zone->cellAmplitudes, x, z, 0);
+                if (amp != 0) {
+                    phase = (zone->phaseIndex + WaveZone_SampleStaticGrid(zone, zone->cellPhaseOffsets, x, z, 1)) % zone->gridIndexMaskMaybe;
+                    if (phase < zone->patternOrLimit) {
+                        WaveZoneAndWakeHeightMaybe = zone->currentWaveHeight * ((1.0f / 1024) * amp * SinTable[(phase * 4) & 0xFFF]);
+                    }
+                    LastWaveZoneIndex = i;
+                    break;
+                }
+            }
+        }
+    }
+    WaveZoneAndWakeHeightMaybe += GetWakeHeightAt(x, z);
+    return BaseWaveHeightMaybe + (JetSkiWakeHeightMaybe + WaveZoneAndWakeHeightMaybe);
 }
 
 void WaveLoadTPL(TEXPalettePtr* pal, char* path) {
@@ -689,3 +1553,33 @@ static f64 sqrt_800118d0(f64 x) {
     }
     return *__float_huge;
 }
+
+// Untiles an 8-bit texture (8x4 texel tiles) into rows, so the CPU can sample it
+// TODO: same instructions apart from the address of tmp + i, registers differ in the unrolled loop.
+static void WaveLinearizeTexData(GXTexObj* texObj) {
+    s32 width;
+    s32 size;
+    u8* tmp;
+    u8* data;
+    s32 i;
+
+    if (texObj == NULL) {
+        OSPanic(__FILE__, 5723, "WaveLinearizeTexData: error, invalid parameters\n");
+    }
+    if (GXGetTexObjFmt(texObj) != GX_TF_I8 && GXGetTexObjFmt(texObj) != GX_TF_IA4) {
+        OSPanic(__FILE__, 5727, "WaveLinearizeTexData: error, invalid texture format (must be IA4 or I8)\n");
+    }
+    width = GXGetTexObjWidth(texObj);
+    size = width * GXGetTexObjHeight(texObj);
+    if ((tmp = OSAlloc(size)) == NULL) {
+        OSPanic(__FILE__, 5735, "WaveLinearizeTexData: error, cannot allocate memory to arrange texture data\n");
+    }
+    data = (u8*)GXGetTexObjData(texObj) + 0x80000000;
+    memcpy(tmp, data, size);
+    for (i = 0; i < size; i++) {
+        data[(i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * 4) * width] = tmp[i];
+    }
+    OSFree(tmp);
+}
+
+

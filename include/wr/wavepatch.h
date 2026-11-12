@@ -16,7 +16,7 @@ struct WavePatch {
     s32 charaX_64; // 0x10: jet ski position X rounded to nearest 64
     s32 charaZ_64; // 0x14: jet ski position Z rounded to nearest 64
     s32 gridDim; // 0x18: 48 for 1 or 2 players; 24 for 3 or 4 players
-    u32 numVerts; // 0x1C
+    s32 numVerts; // 0x1C
     s32 minX; // 0x20
     s32 maxX; // 0x24
     s32 minZ; // 0x28

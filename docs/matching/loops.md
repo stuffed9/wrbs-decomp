@@ -13,6 +13,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: a count loop after another loop, `pending = 0; for (i = 0; i < 8; i++)`, was unrolled 8 times, and `for (i = pending = 0; ...)` gave the original's `subfic; cmpwi; mtctr; bge` (PollAsyncTexPaletteLoadsMaybe_80011350, 77 wrong lines to 0).
   The same in GetWakeHeightAt: `li r9, 0; mulli r5, r9, 0x34` is `for (i = height = 0, left = NumWakes; ...)`.
   The kept loop also changed the pooling: the function addressed its `.bss` from the pool base only with the chained init.
+  The order of the chain matters: in a sum loop, `for (row = size = 0; row < dim; row++) size += ...` gave the original's back-end unroll (`li r6, 0; slwi r0, r6, 3; cmpw r6, rN; ...; srwi. r0, rN, 3; mtctr`), while `size = row = 0` and a separate `size = 0;` were unrolled by the front end (`cmpwi rN, 8; ble`).
+  Seen here: wavePatchCreateDL, 236 wrong lines to 0 (try_variants scale).
 - **Loads through a pointer are never hoisted out of a loop.**
   `move_instructions_to_preheader` (`CodeMotion.c`) skips instructions with `fIsPtrOp`, so `lha rX, off(rP)` staying inside a loop that has no stores means `rP` is a real pointer.
   `Array[i].field` with an index is hoisted.
