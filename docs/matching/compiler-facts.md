@@ -78,6 +78,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A `u8` store to a local array reloads globals read earlier** (char stores may alias), so a global read twice around a `stb` is loaded twice (same function).
 - **A value that the original keeps in `r4` up to a call to `OSReport` (or another varargs function) is an argument we left out.**
   Seen here: InitBreakables loaded `b->type` into `r4` for its range check and kept it there to `bl OSReport`, whose format string has a `%d`; `OSReport("UNKNOWN BREAKABLE TYPE (coP->tp :%d)\n", b->type)` matched, as wrBreakable already had it.
+- **`add rD, rInt, rPtr` with the integer first is integer arithmetic on the address.**
+  MWCC puts the pointer first for any pointer plus integer, in either source order: `len + (u8*)p` and `(u8*)p + len` both gave `add rD, rP, rLen`.
+  Seen here: `(void*)(v[0].length + (u32)v[i].addr)` matched (SplitPlayer1JsrtplusVariants, 6 wrong lines to 0), which suggests that the original's struct has an integer address field.
 - **`x / 4` and `x * 0.25f` compile to the same `fmuls`, but with the operands in another order.**
   Seen here: `AllCourseOutBuoysWidth / COURSE_OUT_GRID_SIZE` gave the original's `fmuls f5, width, quarter` and `* 0.25f` gave the constant first, which moved the float registers after it (BuildCourseOutBuoyGrid, 54 to 22 by `try_variants.py`).
 - **A `GXColor` argument made from `*ptr`** needs no local: a named `GXColor c0 = *p` local added 8 bytes of frame (wrNameEntry's `DrawNameEntrySpriteDuotone`).

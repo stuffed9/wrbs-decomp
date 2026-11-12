@@ -28,6 +28,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **The index type changes strength reduction** (SMS): `array[i]` in a loop normally becomes a pointer that advances by `sizeof` (`addi`), even with `-opt nostrength`.
   A `u16` index adds a `clrlwi` that breaks it, and the `mulli` stays in the loop.
   Seen here: `prev = &grid[z * 64]` at the top of an outer loop became a pointer that advances by 0x100, while `&grid[z << 6]` kept the original's byte-offset counter and `add rP, rBase, rOff; addi rP, rP, 0xc0` (UpdateOceanRippleSim, about 75 wrong lines).
+- **A short unrolled loop with one base register per accessed field (`addi r4, r3, 0x16c; addi r5, r3, 0x174; addi r6, r3, 0x168`) and offsets `0`, `8`, `0x10` from each is a constant loop with a 16-bit or 8-bit counter.**
+  With an `s32` counter, MWCC unrolled the same loop into fixed offsets from one base.
+  Seen here: `for (i = 0; i < 3; i++) { v[i + 1].length = v[i].length; v[i + 1].addr = ...; }` with `s16 i` took SplitPlayer1JsrtplusVariants from 40 wrong lines to 12 (`u16`, `u8` and `s8` gave the same; `s32` and `u32` gave 40).
 - **Constant hoisting** (SMS): MWCC hoists float constant loads out of loops.
   If the target hoists one and we don't, the loop body or an inline in it is different; don't try to move the load.
 - **Loop-invariant bounds computed once per outer iteration, as `x + w` first and then `x - r` and `(x + w) + r`, are locals widened in place.**

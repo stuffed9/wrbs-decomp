@@ -5,6 +5,21 @@
 
 #include <dolphin.h>
 
+typedef struct FileContents FileContents;
+
+void DisableChanLighting(void);
+void InitJetSkiSpecTextures(void);
+void ParseJsrtplusHeader(FileContents* file);
+void InitJetSkiModels(void);
+void FreePlayer1RiderModel(void);
+void InitMenuJetSki(void);
+void FreeMenuJetSki(void);
+void FreeJsrtplusFileContents(void);
+void LoadPlayer1JsrtplusVariants(void);
+void SplitPlayer1JsrtplusVariants(void);
+void LoadJsrtplusVariant0AllCharacters(void);
+void FreeJsrtplusAllCharacters(BOOL copyToARAM);
+
 // Not decompiled yet: these signatures come from their callers.
 void DrawJetSkis(void);
 void DrawCloseCamRiderTranslucentDeferred(void);
