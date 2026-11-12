@@ -4,20 +4,22 @@
 // Functions of wrEffects.c.
 
 #include <dolphin.h>
+#include <wr/animal.h>
 
-// Not decompiled yet: these signatures come from their callers.
-void InitRainDroplets(void);
-void FreeRainDroplets(void);
-void ClearRainDroplets(void);
-s8 SpawnRainDroplet(s16 x, s16 y, s16 lifetime);
-void UpdateRainDroplets(void);
-void DrawRainDropletDistortion(void);
 void InitJetSkiWaterEffects(void);
 void FreeJetSkiWaterEffectsTextures(void);
 void UpdateJetSkiWaterEffects(void);
 void DrawJetSkiWaterEffects(void);
-void DrawJetSkiSprayParticles(s32 a);
+void UpdateJetSkiWakes(void);
+void DrawJetSkiWakes(void);
+void UpdateJetSkiSprayParticles(void);
+void DrawJetSkiSprayParticles(s8 opaque);
+void UpdateJetSkiNozzleJet(void);
 void DrawJetSkiNozzleJet(void);
+void SpawnRetireSplashParticles(s16 player);
+void SpawnAnimalSplashParticle(AnimalStruct* animal);
+void UpdateRetireSplashParticles(void);
+void DrawRetireSplashParticles(void);
 void InitFireworks(void);
 void FreeFireworks(void);
 void UpdateFireworks(void);

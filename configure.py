@@ -520,6 +520,7 @@ config.libs = [
             Object(NonMatching, "wave.c"),
             Object(NonMatching, "waveDraw.c"),
             Object(NonMatching, "wrReplay.c"),
+            Object(NonMatching, "wrRainDroplets.c"),
             Object(NonMatching, "wrEffects.c"),
             Object(NonMatching, "soundstack.c"),
             Object(NonMatching, "wrRaceSfx.c"),

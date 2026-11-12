@@ -22,6 +22,7 @@
 #include <wr/wrCamera.h>
 #include <wr/wrCourse.h>
 #include <wr/wrEffects.h>
+#include <wr/wrRainDroplets.h>
 #include <wr/wrFreeRoam.h>
 #include <wr/wrGhost.h>
 #include <wr/wrGroundTracks.h>

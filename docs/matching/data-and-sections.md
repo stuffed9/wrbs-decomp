@@ -28,6 +28,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Statics are laid out before globals, so making `CameraControllers` static fixed the order; with two globals, declaration order changed nothing.
   A function that touches only one object may still use that object's own symbol (`LoaderIsQueueEmpty`).
 - **The same float constant twice in one `.sdata2` range suggests a TU boundary, since MWCC merges equal constants within a TU.**
+  Seen here: 0, 0.5, 1.0, 255, 33 and 63 appear in `0x80692828`-`0x80692894` (rain droplet functions) and again after it (jetski water effects); the `.sbss` (`RainSpawnAccumulatorMaybe` padded to 8) and `.rodata` agree, so wrRainDroplets.c split off from wrEffects.c at `0x8002EF00`.
   Seen here: in the old wrAnim range, 1/16, 1/127, 0.5, 3.0 and the int-to-float constant appear before and after 0x80692C28, and no function uses constants from both groups, so it became two TUs at OrthonormalizeBoneFrame (0x80049F70).
   The 4 zero bytes at 0x80692C24 before a `float` are the padding at the end of the first TU's pool, and the second TU's compiled pool has the same order as the original.
 - **A pooled `.bss` base that is not at the start of the TU's `.bss` means a TU boundary.**
@@ -47,6 +48,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **Pooling counts references.**
   Seen here: a function that reads `Bounds[CourseId].minX`, `.maxX`, `.minZ`, `.maxZ` and `RotAdjusts[CourseId]` addressed both statics from one `.data` base.
   Through a local `bounds = &Bounds[CourseId]` it counted one reference and each static got its own `lis`/`addi` (DrawFreeRoamMapMaybe).
+- **GX vertex arrays in a pool are 32-byte aligned (`ATTRIBUTE_ALIGN(32)`), the other statics are not.**
+  Seen here: wrEffects' pool had 0x10-byte gaps before `RetireSplashVerts` and `WakeVerts`; with `ATTRIBUTE_ALIGN(32)` on every array passed to `GXSetArray`, every offset matched and `UpdateJetSkiWaterEffects` went from 8 wrong lines to 0.
+  Arrays that only the CPU reads (`RetireSplashParticles` at pool offset 0xD0) stay 16-byte aligned.
 - **One `.bss` blob can be several statics.**
   A `DVDFileInfo` (0x3C) followed by `GXTexObj[6]` at +0x3C: with one struct, MWCC folded the +0x3C into every access; with two statics it computed `base + i * 0x20 + 0x3C` once (InitFreeRoamMap).
 - **Record tables are probably `[course][rank]`.**

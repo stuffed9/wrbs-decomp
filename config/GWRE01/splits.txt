@@ -28,8 +28,11 @@ waveDraw.c:
 wrReplay.c:
 	.text       start:0x80023A2C end:0x8002DC9C
 
+wrRainDroplets.c:
+	.text       start:0x8002DC9C end:0x8002EF00
+
 wrEffects.c:
-	.text       start:0x8002DC9C end:0x8003569C
+	.text       start:0x8002EF00 end:0x8003569C
 
 wrGroundTracks.c:
 	.text       start:0x8003569C end:0x80036AA0
