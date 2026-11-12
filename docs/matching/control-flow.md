@@ -17,6 +17,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `x >= 0x3A && x <= 0x3C` gave two compares, and a `switch` gave a jump table for the whole chain, 423 wrong lines against 303 (VerifyAndRepairCardSaveFile).
 - **A `||` chain of `==` against consecutive constants gets a range check; the same test as `!(... && x != a && x != b)` keeps separate compares.**
   Seen here: `EndOfRacePhase != 3 || ... || bone == 17 || bone == 18 || bone == 19` gave `subi; clrlwi 24; cmplwi 1` for 18 and 19, and `!(EndOfRacePhase == 3 && ... && bone != 17 && bone != 18 && bone != 19)` gave the original's three `cmpwi`s with `extsb` (DrawJetSkiLod0 and DrawJetSkiLod0Night, 8 wrong lines to 1).
+  Seen here too: `if (EndOfRacePhase != 3 && EndOfRacePhase != 4 && ... && NextGameState != 10 && NextGameState != 9 && ...) continue;` kept the original's separate `cmpwi`s for both pairs, where the `||` form of the test gave two range checks (UpdateCameraShotsAndProjection, 279 to 271 by try_variants).
 - **`cmpwi 0; blt out; cmpwi 3; ble next; b out` with an `if` chain after it whose last case has no compare is `if (x < 0 || x > 3) return;` then `if`/`else if`/`else`.**
   Seen here: CopyJsrgeousToARAM (a `switch` gave a binary search of the cases, 218 wrong lines; this form matched the dispatch, 119).
 - **Range checks**: `subi; clrlwi 16; cmplwi 2` on an `s16` is `(u16)(x - 3) <= 2`; `x >= 3 && x <= 5` and a `switch` give two compares (wrhudmap's multiplayer check).

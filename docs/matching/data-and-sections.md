@@ -67,6 +67,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The first use in the source text counts, even in a `static` function that nothing calls.
   Seen here: wrRaceLogic's pool starts with `PendingTurboMeterGain` and then `RaceContexts`, but the first function uses `RaceContexts`; a `static` function that clears `PendingTurboMeterGain`, put before it, gave the original's order (UpdateRaceLogic 1413 wrong lines to 1339, InitRaceProgressAndScores 465 to 427).
   The original probably had a function there that the linker stripped.
+  Function-local `static` arrays come after all of the unit's globals, in the order of their functions, and before unused globals.
+  Seen here: the last 0x120 bytes of wrReplay's `.bss` are three `static Vec x[4]` of UpdateCameraMode16, then three of UpdateCameraMode17 (`powerpc-eabi-nm -n` shows `startSide$1961`...).
 - **Initialized `.sdata` objects come out in declaration order**, uninitialized `.sbss` globals in reverse (wrGhost).
   A mix of `static` and global `.sbss` objects is not interleaved by address, so an interleaved run means they are all globals (wrGhost: `GhostDataFinished`, `TimeAttackFrameCount`, `GhostModeMaybe`, ...).
 - **A gap before an object in `.data` can be a TU boundary.**

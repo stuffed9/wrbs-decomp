@@ -64,6 +64,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **An argument register that the caller seems not to set**: a value loaded for a nearby expression can be the argument too.
   Seen here: `WavePatchInit`'s second argument is `NumHumanPlayers`, loaded into `r4` by the loop condition; the extern was missing the parameter (InitWaterAndWaves).
 - **`x / 8` vs `x * (1.0f / 8)`**: with a float constant folded to a multiply, `x / 8` puts the constant second (`fmuls f0, f1, fConst`) and `x * 0.125f` puts it first (MTHPCalcNeedMemory, like `/ 2.0f` in wrhudmap).
+  Seen here too: `255.0f * (elapsed / 8.0f)` and `(shotFrames - elapsed) / 4.0f` gave the original's `fmuls fD, fX, fConst`, where `* (1.0f / 8)` gave the constant first (UpdateCameraShotsAndProjection, 271 to 263 by try_variants).
 - **A compare with a double `0.0` loads an 8-byte zero from `.sdata2`** (`lfd`, then `fcmpu` with the constant first): `if (det == 0.0)`, not `0.0f` (SegmentsIntersect2D).
 
 - **`extsh` of the new value before the `sth`, with no reload**, comes from the assignment being inside the condition.
