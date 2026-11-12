@@ -37,7 +37,7 @@ void DrawQvGeomSubMeshes(GeomStruct* obj, s32 first, s32 count, s32 setupDLCount
     DisplayList* record;
     s32 mat;
 
-    GXCallDisplayList(obj->setupDL, obj->setupDLSize & 0xFFFF);
+    GXCallDisplayList(obj->setup.setupDL, obj->setup.setupDLSize & 0xFFFF);
     count += first;
     for (; first < count; first++) {
         if (obj->subMeshes[first].dlSize32 == -1) {
@@ -64,7 +64,7 @@ void DrawQvGeomSubMeshRangeSorted(GeomStruct* obj, s32 first, s32 count) {
     s32 mat;
     s32 i;
 
-    GXCallDisplayList(obj->setupDL, obj->setupDLSize & 0xFFFF);
+    GXCallDisplayList(obj->setup.setupDL, obj->setup.setupDLSize & 0xFFFF);
     count += first;
     for (i = first; i < count; i++) {
         mat = obj->subMeshes[i].materialIdx;
@@ -272,11 +272,11 @@ s32 EditMeshMakeObjSetupDL(Scene* scene, GeomStruct* obj, DisplayList** recordP,
         GXSetTexCoordGen2(GX_TEXCOORD3, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX3, GX_FALSE, GX_PTIDENTITY);
     }
     size = GXEndDisplayList();
-    obj->setupDL = dl;
-    obj->setupDLSize = size;
+    obj->setup.setupDL = dl;
+    obj->setup.setupDLSize = size;
     dl = (u8*)OSRoundUp32B(dl + size);
-    obj->unk18 = 0;
-    obj->unk1C = 0;
+    obj->setup.data = NULL;
+    obj->setup.size = 0;
 
     SetMaterialTevStages(-2, 0);
     SetMaterialRenderState(-2);

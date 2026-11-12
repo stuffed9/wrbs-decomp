@@ -88,11 +88,14 @@
   The two `[3][6][8]` tables at the start of the `.rodata` are a guess from their repeating rows; only `DefaultImpactThresholds[0]` is confirmed by code so far, and `ImpactAnimThresholds` is a placeholder name.
   The prototypes of other TUs' functions at the top of the file should move to those TUs' headers.
   `lbl_802BCD20` is read as `u16[8][21]` here (`lhz`, `mulli 0x2a`), but wrJetSkiCpu.c declares it `const s32[][42]`: check that one.
-- **wrjetskidraw.c** (drawing the jetskis and riders in every lod, and loading and freeing their models and the jsrtplus.bin colors): 29 of 55 functions written, 25 match; the TU stays `NonMatching`.
+- **wrjetskidraw.c** (drawing the jetskis and riders in every lod, and loading and freeing their models and the jsrtplus.bin colors): 50 of 55 functions written, 28 match; the TU stays `NonMatching`.
+  Left to write: DrawMenuJetSki, UpdateMenuJetSki, UpdateJetSkiLodsAndViewMatrices, LerpBoneFrame_80101d50 and UpdateDolphinModeAnim.
+  13 draw functions are 1 line off for the start of their sub-mesh loop (see `docs/matching/loops.md`).
+  `ViewNrmMtxPerWindow` has room for 3 windows (0x6C bytes before the light objects), and DrawJetSkiLod0, DrawJetSkiLod0Night and DrawJetSkiLod0Menu index it with DrawJetSkiCharIdx, not the window.
   It is one TU: `UpdateJetSkiLodsAndViewMatrices`, `UpdateMenuJetSki`, `LerpBoneFrame_80101d50` and `UpdateDolphinModeAnim` share `.sdata2` constants, and none repeats.
   It includes `src/wrjetskidraw.fn`: the `__FILE__` of initJetDolphin's last panic, whose strings come before the `.c` ones, from a non-`static` function inlined into initJetDolphin (`InitRiderDolphin`, a fabricated name).
   That explains why initJetDolphin's `1.2f` is the first `.sdata2` constant; the constants of `LerpBoneFrame_80101d50` and `UpdateDolphinModeAnim` come next, before `SetupJetSkiLighting`'s, so they may come from the `.fn` file too, though their code is at the end of `.text`: find out how.
-  Its `.data` starts at `GXPosMtxIds`, with the two spec TPLs extracted to `assets/`; the strings and the tables after them are not all defined yet, and `lbl_8033EC14` (the up vector of a `C_MTXLookAt`) is defined early for the string offsets.
+  Its `.data` starts at `GXPosMtxIds`, with the two spec TPLs (0x1040 bytes each; the body one is followed by 7 matrices) extracted to `assets/`; the strings and the tables after them are not all defined yet, and `lbl_8033EC14` (the up vector of a `C_MTXLookAt`) is defined early for the string offsets.
   Its `.bss` (0x8065AA90 to 0x8065D188) is one pool based at `JetSkiPartModelViewMtxsPerWindow`: statics up to 0x2F8, then the globals from `sJetSkiViewPosMtx`.
   Two unknown ranges are placeholder `u8` arrays (`lbl_8065AAB0`, `lbl_8065AC98`), and `PoolOrderPlaceholder` (fabricated) puts the globals in their order of first use until `DrawJetSkis` and the other first functions are written.
   `RiderDolphin` at 0x8065CBA8 is an `AnimalStruct` (initJetDolphin clears 0x128 bytes and sets its type, parts, scale, anim and matrices).

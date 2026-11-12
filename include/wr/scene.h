@@ -46,10 +46,7 @@ typedef struct VtxArray {
 typedef struct BinObj {
     s32 type; // 0x0: bits 0-3: kind (0, 5, 6 = GeomStruct; 4 = PtclObj); bits 4-7 must be 0
     Vec position; // 0x4
-    void* setupDL; // 0x10
-    u32 setupDLSize; // 0x14: used & 0xFFFF
-    u32 unk18; // 0x18
-    u32 unk1C; // 0x1C
+    DisplayList setup; // 0x10: the vertex format and array setup, made by EditMeshMakeObjSetupDL
     Vec scaleMaybe; // 0x20
     AABB3 aabb; // 0x2C
 } BinObj;
@@ -58,10 +55,7 @@ typedef struct BinObj {
 typedef struct GeomStruct {
     s32 type; // 0x0: see BinObj; bits 8-12 are the vertex formats
     Vec position; // 0x4
-    void* setupDL; // 0x10
-    u32 setupDLSize; // 0x14: used & 0xFFFF
-    u32 unk18; // 0x18
-    u32 unk1C; // 0x1C
+    DisplayList setup; // 0x10: the vertex format and array setup, made by EditMeshMakeObjSetupDL
     Vec scaleMaybe; // 0x20
     AABB3 aabb; // 0x2C
     u16 texAnimTimer; // 0x44

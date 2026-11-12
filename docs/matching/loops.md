@@ -80,3 +80,6 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `count = Lessons[screen]; n = count * 2; for (i = n; i <= n + count - 1; i++)` matched UpdateRaceTutorial (120 wrong lines to 0).
   With the array read in the bound the loop was not unrolled, and `i < n * 2` or `i < n + n` lost the `subi`.
   Not solved: the same shape with `n` and `count` equal (`n + n - 1`) in SetupTutorialMenuScreenSprites has two registers swapped.
+- **The start of a strength-reduced offset as a copy of the counter (`li rJ, 0; addi rO, rJ, 0`) where ours loads 0 (`li rO, 0`)** (not solved).
+  The copy is what MWCC's `StrengthReduction.c` emits for a counter whose `li 0` reaches the loop, and in our source it happens to the counter's later loops but not to its first one.
+  Seen here: in the inner sub-mesh loops of the jetski draw functions (DrawJetSkiLod0Menu and 12 others, 1 wrong line each), the permuter matched DrawJetSkiLod0Reward only by giving `j` a use before the loop (`j = GX_PNMTX0` passed as an argument); using `j` for the first loop fixes `j` and breaks `i`, `j = 0` at the top is dropped, and `i = j = 0` changes nothing.
