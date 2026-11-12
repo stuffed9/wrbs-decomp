@@ -17,6 +17,8 @@ When a `clrlwi`/`extsh`/`addc` appears or vanishes, or registers move with no ot
   An `s16` parameter on AddTurboMeter removes the `extsh` but breaks AddTurboMeter itself and wrjetski, and an `s32` counter scored worse; another caller in the same file (UpdatePlayerRaceProgress) passes its `s16` parameter with an `extsh`.
 - **`int` vs `s32` locals colour differently.** `s32` is `long`, so an `int` local is another type to MWCC, even where the code is the same.
   Seen here: `int kind = CpuRaceStruct->targetNodeKind;` (an `s32` field) swapped `kind` and the struct pointer into the original's registers, where `s32 kind` did not (CpuRefreshTargetNodeInfo).
+- **An `s16` field read into a local that only feeds `s32` parameters can be an `s32` local**: the `lha` is the same, but the local's rank changes.
+  Seen here: `s32 mat = part->subMeshes[i].materialIdx;` swapped `mat` and the `s16` loop counter into the original's registers, where `s16 mat` did not (DrawAnimalPart, 16 wrong lines to 0; editMesh.c's copy of the same code also has `s32 mat`).
   `int` counters kept `li r5, 0; cmpw r5, r4` as the guard of the first loop, where `s32` folded it to `cmpwi r4, 0` (AssignRandomCpuProfiles).
   wrJetSkiCpu's author seems to use `int`; try it on a file's locals when registers resist.
 

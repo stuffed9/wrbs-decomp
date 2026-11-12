@@ -19,6 +19,11 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A call removes all cached loads**, and so do most stores through a pointer.
   A store to a plain local does not.
   Use this to find where the original read a field again.
+- **A global loaded once before a loop, where ours reloads it after each store, means the loop stores into a global array by index, not through a pointer.**
+  MWCC knows that `Table[i].field = ...` can't change another global, but a store through a pointer local can.
+  Seen here: `AnimalsAllEntryTable[i].length = ...; AnimalsAllEntryTable[i].addr = ...;` hoisted the `lwz` of the file size out of the loop, where `entry->length = ...; entry++;` reloaded it in each iteration; the strength-reduced pointer is the same both ways (ParseAnimalsAllHeader, 19 wrong lines to frame-only, written like its sibling ParseJsrtplusHeader).
+- **Loads of a pointer chain scheduled above a compare and its branch, where the last load stays below, are a local assigned before the `if`.**
+  Seen here: `AnimTrack* track = anims[animal->animIdx]->tracks[0]; if (animal->animIdx != animal->state && animal->animFrame >= track->numFrames - 1)` matched, where the whole chain inside the condition put every load after the branch (UpdateDefaultAnimal, 8 wrong lines to 0).
 - **An inline accessor breaks load merging**: a read inside an inlined function is a separate load from a direct read of the same field.
   An extra `lwz` of a field that MWCC could have kept in a register is a hint of an inline.
   A `const` pointer parameter on an inline also stops the merge.
