@@ -1531,7 +1531,7 @@ void FindAABBsContainingXZ(s16* first, s16* second, f32 x, f32 z) {
     }
 }
 
-s32 SmthAABBCheck_800c232c(f32 x, f32 z) {
+s16 SmthAABBCheck_800c232c(f32 x, f32 z) {
     AABB2* aabb;
 
     for (aabb = MaybeIndoorAreaAABBListPtr; aabb->minX != aabb->maxX; aabb++) {

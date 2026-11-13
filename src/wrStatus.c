@@ -2,9 +2,11 @@
 #include "placeholder.h"
 #include <dolphin.h>
 #include <libc/math.h>
+#include <musyx.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <wr/buoy.h>
 #include <wr/camera.h>
 #include <wr/gamekind.h>
 #include <wr/gamestate.h>
@@ -22,6 +24,7 @@
 #include <wr/stuntscore.h>
 #include <wr/wrMain.h>
 #include <wr/wrRaceLogic.h>
+#include <wr/wrRumble.h>
 #include <wr/wrSetCourse.h>
 #include <wr/wrSound.h>
 #include <wr/wrSoundQueue.h>
@@ -113,12 +116,21 @@ extern s16 lbl_806918CA;
 extern s16 TimeExtendBannerFrames;
 extern u32 StartCountdownFramesPerStep;
 extern s32 StartCountdownPhase;
-extern u32 StartCountdownFramesLeftMaybe;
+extern s32 StartCountdownFramesLeftMaybe;
 extern s32 lbl_806919DC;
 extern s32 lbl_806919E0;
 extern u8 lbl_806919C8[4];
 extern s16 IsStuntMode;
+extern s16 NumBuoys;
+extern Buoy TrackBuoyArray[];
+extern u32 GameStateFrameCounter;
 extern s16 CourseDifficulty;
+extern u32 OpeningStartSfx;
+extern s32 NumCharactersInRace;
+extern s32 RacePhaseMaybe;
+extern s8 StartBoostHandledFlags[8];
+extern u8 lbl_806908B2;
+extern s16 lbl_80691460;
 extern TimeRecord BestTimeRecordsNormal[10][3];
 extern TimeRecord BestTimeRecordsHard[10][3];
 extern TimeRecord BestTimeRecordsExpert[10][3];
@@ -128,6 +140,7 @@ extern s16 MaxBuoyMisses;
 extern s32 MenuFadeAlpha;
 extern u32 ScreenTransitionFlags;
 extern f32 HudSlowPulseFactor;
+extern Mtx44 lbl_803462F4; // orthographic projection for the HUD
 
 // Defined later in this file.
 void DrawLapSplitDiff(s32 timeMs, BOOL behind);
@@ -162,17 +175,26 @@ const HudPos HeadIconGridSlotPositions[2][8] = {
 // The "RETIRE" letters of MESSAGE.TPL that DrawCourseOutCountdownHUD draws, and their x positions.
 const s16 RetireLetterDescriptors[6] = { 35, 33, 36, 34, 35, 33 };
 const s16 RetireLetterX[6] = { 201, 248, 291, 333, 362, 409 };
+// The color of the lap number's banner, by lap.
+const u32 LapBannerColors[4] = { 0x4E5CFAFF, 0x4E5CFAFF, 0xFED73BFF, 0xCF0029FF };
+// TODO: placeholder name, used by a function that isn't written yet.
+const f32 lbl_80173560[8] = { 0.0f, 0.1f, 0.2f, 0.3f, 0.3f, 0.2f, 0.1f, 0.0f };
 
 // .data
 
 // TODO: placeholder types. The first 4 words look like the player colors (red, green, blue, yellow), the rest like
 // the split screen window rectangles; every use is through the pool base (DrawRetireHUD, DrawMultiplayerHUDs).
-static u32 lbl_802E36D0[49] = {
-    0xFF0000FF, 0x00FF00FF, 0x0000FFFF, 0xFFFF00FF, 0,          0xF0,       0,          0x1400000,  0xA000F0,   0,
-    0x1400000,  0xF0,       0x14000F0,  0x1400078,  0,          0xA00078,   0,          0,          0xA00078,   0,
-    0,          0,          0,          0x1400168,  0,          0x1E00078,  0,          0,          0x1E00078,  0,
-    0,          0,          0,          0,          0,          0x1400168,  0,          0,          0xA00168,   0,
-    0,          0,          0,          0,          0,          0,          0,          0,          0x1E00168,
+static u32 lbl_802E36D0[4] = { 0xFF0000FF, 0x00FF00FF, 0x0000FFFF, 0xFFFF00FF };
+// Where DrawMultiplayerHUDs draws each split screen HUD, by layout: 0-1 for 2 players, 2-4 for 3, 5-8 for 4.
+static HudPos MultiplayerHudPos[9] = {
+    { 0, 0 }, { 0, 240 }, { 0, 0 }, { 320, 0 }, { 160, 240 }, { 0, 0 }, { 320, 0 }, { 0, 240 }, { 320, 240 },
+};
+// TODO: placeholder types.
+static u32 lbl_802E3704[36] = {
+    0x1400078,  0,          0xA00078,   0,          0,          0xA00078,   0,          0,          0,          0,
+    0x1400168,  0,          0x1E00078,  0,          0,          0x1E00078,  0,          0,          0,          0,
+    0,          0,          0x1400168,  0,          0,          0xA00168,   0,          0,          0,          0,
+    0,          0,          0,          0,          0,          0x1E00168,
 };
 // TODO: placeholder types and extents (dtk's objects), used by later functions.
 s16 lbl_802E3794[40] = {
@@ -209,14 +231,16 @@ static f32 LapBannerTimerPerPlayer[MAX_HUMAN_PLAYERS]; // 0x160
 static s16 lbl_80633100[8]; // 0x170
 static s16 lbl_80633110[8]; // 0x180
 static f32 lbl_80633120[8]; // 0x190
-static s32 lbl_80633140[16]; // 0x1B0, TODO: placeholder
+static s32 lbl_80633140[4]; // 0x1B0, TODO: placeholder
+static s16 BuoyMissSlideTargetX[8]; // 0x1C0, TODO: the size is a guess
+static f32 BuoyMissSlideProgress[8]; // 0x1D0, TODO: the size is a guess
 static s16 lbl_80633180[8]; // 0x1F0
 static s32 lbl_80633190[20]; // 0x200, TODO: placeholder
 static s16 lbl_806331E0[MAX_HUMAN_PLAYERS][5]; // 0x250
 static s32 lbl_80633208[10]; // 0x278, TODO: placeholder
-static s32 lbl_80633230[MAX_HUMAN_PLAYERS]; // 0x2A0
+static s32 BuoyMissSlideFrames[MAX_HUMAN_PLAYERS]; // 0x2A0
 static s32 lbl_80633240[MAX_HUMAN_PLAYERS]; // 0x2B0
-static s32 lbl_80633250[MAX_HUMAN_PLAYERS]; // 0x2C0
+static s32 BuoyMissSlideState[MAX_HUMAN_PLAYERS]; // 0x2C0
 static s32 HudDisplayedTurboMeter[8]; // 0x2D0
 static s32 lbl_80633280[7]; // 0x2F0, TODO: placeholder
 static f32 SmthStartBoostFloat[8]; // 0x30C
@@ -341,8 +365,8 @@ void InitRaceTutorialHudState(void) {
         }
         SmthStartBoostFloat[i] = 0.0f;
         HudDisplayedTurboMeter[i] = 0;
-        // TODO: lbl_80633250 has 4 entries, so this also clears HudDisplayedTurboMeter[0..3] (see ../docs/maybe bugs.md)
-        lbl_80633250[i] = 0;
+        // TODO: BuoyMissSlideState has 4 entries, so this also clears HudDisplayedTurboMeter[0..3] (see ../docs/maybe bugs.md)
+        BuoyMissSlideState[i] = 0;
         HeadIconGridAnims[i].state = 1;
         HeadIconGridAnims[i].shownRank = RaceContexts[i].rank;
         HeadIconGridAnims[i].x = HeadIconGridAnims[i].targetX =
@@ -374,7 +398,7 @@ void InitRaceTutorialHudState(void) {
         lbl_806330E4[i] = rand() % 15 + 8;
     }
     for (i = 0; i < MAX_HUMAN_PLAYERS; i++) {
-        lbl_80633230[i] = 0;
+        BuoyMissSlideFrames[i] = 0;
         lbl_80633240[i] = 0;
         EndBannerState[i] = 0;
         EndBannerIntroFrames[i] = 0;
@@ -432,7 +456,7 @@ void InitRaceHudState(void) {
         }
         SmthStartBoostFloat[i] = 0.0f;
         HudDisplayedTurboMeter[i] = 0;
-        lbl_80633250[i] = 0;
+        BuoyMissSlideState[i] = 0;
         HeadIconGridAnims[i].state = 1;
         HeadIconGridAnims[i].shownRank = RaceContexts[i].rank;
         HeadIconGridAnims[i].x = HeadIconGridAnims[i].targetX =
@@ -463,7 +487,7 @@ void InitRaceHudState(void) {
         lbl_806330E4[i] = rand() % 15 + 8;
     }
     for (i = 0; i < MAX_HUMAN_PLAYERS; i++) {
-        lbl_80633230[i] = 0;
+        BuoyMissSlideFrames[i] = 0;
         lbl_80633240[i] = 0;
         EndBannerState[i] = 0;
         EndBannerIntroFrames[i] = 0;
@@ -1201,6 +1225,102 @@ void UpdateHeadIconGridAnim(s32 player) {
     }
 }
 
+// Draws the rank grid: the head icon of each racer (sliding ones first, so the others are drawn over them), the
+// numbered slots, with player 1's own slot pulsing, and a finish flag over the slots of the racers that finished.
+// TODO: registers: the first loop's counter is in r22 in the original (r21 here, which the original gives to the
+// last loop's color). Declaration orders, a do/while and another counter variable change nothing.
+void DrawHeadIconGridHUD(void) {
+    char str[32]; // TODO: the size is a guess from the frame
+    s32 i;
+    s32 j;
+    u32 color;
+    s32 r;
+    s32 g;
+    s32 b;
+    f32 scale;
+
+    if (TransitionStateMaybe == -1) {
+        for (i = 0; i < 8; i++) {
+            UpdateHeadIconGridAnim(i);
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        if (HeadIconGridAnims[i].state == 3) {
+            HeadIconSpritePtr->descriptor = JetSkis[i].character;
+            DrawSpriteUntinted(HeadIconSpritePtr, HeadIconGridAnims[i].x + 14, HeadIconGridAnims[i].y);
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        if (HeadIconGridAnims[i].state != 3) {
+            HeadIconSpritePtr->descriptor = JetSkis[i].character;
+            if (HeadIconGridAnims[i].pulseActive == 1) {
+                if (TransitionStateMaybe != -1) {
+                    DrawSpriteScaledCentered(HeadIconSpritePtr, HeadIconGridAnims[i].x + 14, HeadIconGridAnims[i].y,
+                                             1.8f, 1.8f);
+                } else {
+                    scale = 1.0f + 0.8f * HeadIconGridAnims[i].pulse;
+                    DrawSpriteScaledCentered(HeadIconSpritePtr, HeadIconGridAnims[i].x + 14, HeadIconGridAnims[i].y,
+                                             scale, scale);
+                }
+            } else {
+                DrawSpriteUntinted(HeadIconSpritePtr, HeadIconGridAnims[i].x + 14, HeadIconGridAnims[i].y);
+            }
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        if (i == RaceContexts[0].rank && HeadIconGridAnims[0].state == 1) {
+            HeadIconSpritePtr->descriptor = 10;
+        } else {
+            HeadIconSpritePtr->descriptor = 9;
+        }
+        DrawSpriteUntinted(HeadIconSpritePtr, HeadIconGridSlotPositions[0][i].x, HeadIconGridSlotPositions[0][i].y);
+        SetFont(3);
+        sprintf(str, "%d", i + 1);
+        if (i == RaceContexts[0].rank && HeadIconGridAnims[0].state == 1) {
+            r = 255.0f * HudPulseFactor;
+            g = 248.0f * HudPulseFactor;
+            b = 41.0f * HudPulseFactor;
+            if (TransitionStateMaybe == -1) {
+                color = r << 24 | g << 16 | b << 8 | 0xFF;
+            } else {
+                color = 0xFFF829FF;
+            }
+            DrawText(HeadIconGridSlotPositions[0][i].x + 3, HeadIconGridSlotPositions[0][i].y + 6, color, str);
+        } else {
+            DrawText(HeadIconGridSlotPositions[0][i].x + 3, HeadIconGridSlotPositions[0][i].y + 6, 0xFFFFFFFF, str);
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        for (j = 0; j < 8; j++) {
+            if (i == HeadIconGridAnims[j].shownRank && RaceContexts[j].raceFinished) {
+                if (j == 0) {
+                    HeadIconSpritePtr->descriptor = 8;
+                    DrawSpriteUntinted(HeadIconSpritePtr, HeadIconGridSlotPositions[0][i].x,
+                                       HeadIconGridSlotPositions[0][i].y);
+                    r = 255.0f * HudPulseFactor;
+                    g = 248.0f * HudPulseFactor;
+                    b = 41.0f * HudPulseFactor;
+                    if (TransitionStateMaybe == -1) {
+                        color = r << 24 | g << 16 | b << 8 | 0xFF;
+                    } else {
+                        color = 0xFFF829FF;
+                    }
+                    sprintf(str, "%d", i + 1);
+                    DrawText(HeadIconGridSlotPositions[0][i].x + 3, HeadIconGridSlotPositions[0][i].y + 6, color, str);
+                } else {
+                    HeadIconSpritePtr->descriptor = 8;
+                    DrawSpriteUntinted(HeadIconSpritePtr, HeadIconGridSlotPositions[0][i].x,
+                                       HeadIconGridSlotPositions[0][i].y);
+                    SetFont(3);
+                    sprintf(str, "%d", i + 1);
+                    DrawText(HeadIconGridSlotPositions[0][i].x + 3, HeadIconGridSlotPositions[0][i].y + 6, 0xFF0000FF,
+                             str);
+                }
+            }
+        }
+    }
+}
+
 void DrawTranslucentBlackBackground(void) {
     GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
     GXSetNumChans(1);
@@ -1652,6 +1772,205 @@ void DrawBuoyMissMarkersMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
     }
 }
 
+// Draws the HUD of player `player` in its split screen window at (x, y): the lap banner (or the stunt mode's
+// labels and score), the speed, the rank (or the stunt mode's time), the missed buoys, and the turbo meter, with
+// the turbo's flash and the missed buoy marker that slides to its slot.
+// TODO: registers: in the first branch, `spriteY` and the int-to-float temp of `x + 15` are swapped (r23/r20). The
+// locals are 4 bytes lower than in the original.
+void DrawPlayerMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
+    char rankStr[8]; // TODO: the sizes of the three buffers are guesses
+    char scoreStr[128];
+    char timeStr[8];
+    RaceContext* ctx;
+    s32 yOffset;
+    s32 spriteY;
+    s32 sec;
+    s32 frac;
+    s32 frames;
+    s16 markerX;
+    s16 markerY;
+    s16 markerW;
+    s16 markerH;
+    f32 t;
+    PAD_STACK(164);
+
+    ctx = &RaceContexts[player];
+    if (layout == 0 || layout == 2 || layout == 3 || layout == 5 || layout == 6) {
+        yOffset = 15;
+    } else {
+        yOffset = -14;
+    }
+    SetFont(3);
+    if (layout == 0 || layout == 1) {
+        if (lbl_80691460 == 3) {
+            MessageSpritePtr->descriptor = 23;
+            spriteY = y + 19 + yOffset;
+            MessageSpritePtr->color1 = 0x9D47CFFF;
+            DrawSpriteWithBlendMode(MessageSpritePtr, x + 15, spriteY, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO,
+                                    GX_LO_NOOP);
+            MessageSpritePtr->descriptor = 29;
+            DrawSpriteUntinted(MessageSpritePtr, x + 15, spriteY);
+            MessageSpritePtr->descriptor = 23;
+            MessageSpritePtr->color1 = 0x5ACF47FF;
+            DrawSpriteWithBlendMode(MessageSpritePtr, x + 550, spriteY, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO,
+                                    GX_LO_NOOP);
+            MessageSpritePtr->descriptor = 30;
+            DrawSpriteUntinted(MessageSpritePtr, x + 550, spriteY);
+            SetFont(2);
+            sprintf(scoreStr, "%d", StuntModeScorePlayer1[player]);
+            DrawTextScaled(0.5f, x + 25, y + 44 + yOffset, 0xD3BFEEFF, scoreStr);
+        } else {
+            MessageSpritePtr->descriptor = 23;
+            spriteY = y + 19 + yOffset;
+            MessageSpritePtr->color1 = 0x0D1EBAFF;
+            DrawSpriteWithBlendMode(MessageSpritePtr, x + 550, spriteY, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO,
+                                    GX_LO_NOOP);
+            MessageSpritePtr->descriptor = 28;
+            DrawSpriteUntinted(MessageSpritePtr, x + 550, spriteY);
+            MessageSpritePtr->descriptor = 23;
+            MessageSpritePtr->color1 = LapBannerColors[ctx->currentLap];
+            DrawSpriteWithBlendMode(MessageSpritePtr, x + 15, spriteY, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO,
+                                    GX_LO_NOOP);
+            MessageSpritePtr->descriptor = ctx->currentLap + 24;
+            DrawSpriteUntinted(MessageSpritePtr, x + 15, spriteY);
+        }
+    } else if (lbl_80691460 == 3) {
+        MessageSpritePtr->descriptor = 23;
+        spriteY = y + 19 + yOffset;
+        MessageSpritePtr->color1 = 0x5ACF47FF;
+        DrawSpriteWithBlendMode(MessageSpritePtr, x + 245, spriteY, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO, GX_LO_NOOP);
+        MessageSpritePtr->descriptor = 30;
+        DrawSpriteUntinted(MessageSpritePtr, x + 245, spriteY);
+        MessageSpritePtr->descriptor = 23;
+        MessageSpritePtr->color1 = 0x9D47CFFF;
+        DrawSpriteWithBlendMode(MessageSpritePtr, x + 15, spriteY, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO, GX_LO_NOOP);
+        MessageSpritePtr->descriptor = 29;
+        DrawSpriteUntinted(MessageSpritePtr, x + 15, spriteY);
+        SetFont(2);
+        sprintf(scoreStr, "%d", StuntModeScorePlayer1[player]);
+        DrawTextScaled(0.5f, x + 25, y + 44 + yOffset, 0xD3BFEEFF, scoreStr);
+    } else {
+        MessageSpritePtr->descriptor = 23;
+        spriteY = y + 19 + yOffset;
+        MessageSpritePtr->color1 = 0x0D1EBAFF;
+        DrawSpriteWithBlendMode(MessageSpritePtr, x + 240, spriteY, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO, GX_LO_NOOP);
+        MessageSpritePtr->descriptor = 28;
+        DrawSpriteUntinted(MessageSpritePtr, x + 240, spriteY);
+        MessageSpritePtr->descriptor = 23;
+        MessageSpritePtr->color1 = LapBannerColors[ctx->currentLap];
+        DrawSpriteWithBlendMode(MessageSpritePtr, x + 15, spriteY, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO, GX_LO_NOOP);
+        MessageSpritePtr->descriptor = ctx->currentLap + 24;
+        DrawSpriteUntinted(MessageSpritePtr, x + 15, spriteY);
+    }
+    DrawSpeedometer(player, TRUE, x, y + yOffset);
+    if (lbl_80691460 == 3) {
+        sec = RaceContexts[player].stuntModeRemainingTimeMs / 1000;
+        frac = RaceContexts[player].stuntModeRemainingTimeMs % 1000;
+        timeStr[0] = sec / 10 + '0';
+        timeStr[1] = sec % 10 + '0';
+        timeStr[2] = '"';
+        timeStr[3] = frac / 100 + '0';
+        // TODO: the last digit is the milliseconds' one, where DrawStuntModeRaceHUD shows the hundredths
+        timeStr[4] = frac % 10 + '0';
+        timeStr[5] = '\0';
+        SetFont(2);
+        if (layout == 0 || layout == 1) {
+            DrawTextScaledRightAligned(0.5f, 675, y + 44 + yOffset, 0xADDEA5FF, timeStr);
+        } else {
+            DrawTextScaledRightAligned(0.5f, x + 370, y + 44 + yOffset, 0xADDEA5FF, timeStr);
+        }
+    } else {
+        rankStr[0] = ctx->rank + '1';
+        rankStr[1] = '\0';
+        SetFont(2);
+        if (layout == 0 || layout == 1) {
+            DrawTextScaledRightAligned(0.5f, 620, y + 43 + yOffset, 0xF3E6BAFF, rankStr);
+        } else {
+            DrawTextScaledRightAligned(0.5f, x + 310, y + 44 + yOffset, 0xF3E6BAFF, rankStr);
+        }
+        DrawBuoyMissMarkersMultiplayerHUD(player, x, y, layout);
+    }
+
+    // The turbo meter's flash: 0.9 down to 0 when a full meter is used, -1 up to 1 when it fills up.
+    if (HudDisplayedTurboMeter[player] == 75 && JetSkis[player].turboMeter < 75 &&
+        1.0f == SmthStartBoostFloat[player]) {
+        SmthStartBoostFloat[player] = 0.9f;
+    }
+    if (SmthStartBoostFloat[player] > 0.0f && SmthStartBoostFloat[player] < 1.0f) {
+        SmthStartBoostFloat[player] -= 0.1f;
+        if (SmthStartBoostFloat[player] <= 0.0f) {
+            SmthStartBoostFloat[player] = 0.0f;
+        }
+    } else if (SmthStartBoostFloat[player] < 0.0f) {
+        SmthStartBoostFloat[player] += 0.1f;
+        if (SmthStartBoostFloat[player] >= 0.0f) {
+            SmthStartBoostFloat[player] = 1.0f;
+        }
+    }
+    if (HudDisplayedTurboMeter[player] == 75 && 1.0f == SmthStartBoostFloat[player]) {
+        SmthStartBoostFloat[player] = 1.0f;
+    }
+
+    if (ctx->buoyPassResult == 2) {
+        // A missed buoy: its marker slides from the middle of the window to its slot.
+        BuoyMissSlideState[player] = 2;
+        BuoyMissSlideFrames[player] = 25;
+        BuoyMissSlideTargetX[player] = 5.0f + 0.5f * ((4 - lbl_80633180[player]) * 20) - 50.0f;
+        BuoyMissSlideProgress[player] = 0.0f;
+    } else if ((ctx->buoyPassResult == 1 || ctx->smthBuoyMissed == 1) && HudDisplayedTurboMeter[player] < 75 &&
+               JetSkis[player].turboMeter == 75 && 0.0f == SmthStartBoostFloat[player]) {
+        SmthStartBoostFloat[player] = -1.0f;
+    }
+    if (BuoyMissSlideFrames[player] != 0) {
+        if (TransitionStateMaybe == -1) {
+            BuoyMissSlideFrames[player]--;
+        }
+        frames = BuoyMissSlideFrames[player];
+        if (frames == 0) {
+            BuoyMissSlideState[player] = 0;
+        }
+        if (BuoyMissSlideState[player] == 2 && BuoyMissSlideFrames[player] != 0) {
+            if (frames > 15) {
+                if (NumHumanPlayers == 2) {
+                    markerX = 253;
+                } else {
+                    markerX = 96;
+                }
+                markerY = 60;
+                markerW = 135;
+                markerH = 50;
+            } else {
+                if (NumHumanPlayers == 2) {
+                    markerX = 253.0f * (1.0f - BuoyMissSlideProgress[player]) +
+                              BuoyMissSlideTargetX[player] * BuoyMissSlideProgress[player];
+                } else {
+                    markerX = 96.0f * (1.0f - BuoyMissSlideProgress[player]) +
+                              BuoyMissSlideTargetX[player] * BuoyMissSlideProgress[player];
+                }
+                markerY = 240.0f * BuoyMissSlideProgress[player] + 60.0f * (1.0f - BuoyMissSlideProgress[player]);
+                markerW = 16.0f * BuoyMissSlideProgress[player] + 135.0f * (1.0f - BuoyMissSlideProgress[player]);
+                markerH = 8.0f * BuoyMissSlideProgress[player] + 50.0f * (1.0f - BuoyMissSlideProgress[player]);
+                BuoyMissSlideProgress[player] =
+                    0.1f + BuoyMissSlideProgress[player] + 0.2f * BuoyMissSlideProgress[player];
+            }
+            t = BuoyMissSlideProgress[player];
+            if (t >= 0.95f && BuoyMissMarkerState[player][MaxBuoyMisses - ctx->totalMisses] == 0) {
+                lbl_80633180[player] = ctx->totalMisses;
+                BuoyMissMarkerScale[player][MaxBuoyMisses - ctx->totalMisses] = 0.1f;
+                lbl_806331E0[player][MaxBuoyMisses - ctx->totalMisses] = 1;
+                BuoyMissMarkerState[player][MaxBuoyMisses - ctx->totalMisses] = 1;
+            }
+            if (t >= 1.0f) {
+                BuoyMissSlideProgress[player] = 1.0f;
+            } else {
+                MessageSpritePtr->descriptor = 22;
+                DrawSpriteResizedCentered(MessageSpritePtr, markerX + x, markerY + y, markerW, markerH);
+            }
+        }
+    }
+    DrawTurboMultiplayerHUD(player, x, y, layout);
+}
+
 void AddStuntScoreNotification(s16 player, s32 kind, s32 points, s32 raised) {
     s16 i;
     StuntScoreNotification* n;
@@ -1873,6 +2192,106 @@ void UpdateStuntScoreNotifications(s16 player) {
                 break;
             }
             n->kind = 0;
+        }
+    }
+}
+
+// Runs the start countdown: the beeps and the pit crew's "3, 2, 1, go", the start boost (a turbo for the racers that
+// press A close to the go, the closer the bigger), and the drop of the start lights' board before and after.
+void UpdateStartCountdown(void) {
+    int i;
+    s32 diff;
+
+    if (RaceControlModeMaybe == 0) {
+        return;
+    }
+    if (RaceControlModeMaybe == 2 && TransitionStateMaybe == -1) {
+        RacePhaseMaybe = 3;
+    }
+    if (RaceControlModeMaybe == 1 || RaceControlModeMaybe == 2) {
+        if (StartCountdownFramesLeftMaybe == StartCountdownFramesPerStep * 4 && GameKind_80690fe6 == 0) {
+            if (OpeningStartSfx != 0xFFFFFFFF) {
+                SndFXKeyOff(OpeningStartSfx);
+            }
+            OpeningStartSfx = 0xFFFFFFFF;
+        }
+        if (StartCountdownFramesLeftMaybe > StartCountdownFramesPerStep - 1 &&
+            StartCountdownFramesLeftMaybe % StartCountdownFramesPerStep == StartCountdownFramesPerStep - 1 &&
+            StartCountdownFramesLeftMaybe <= StartCountdownFramesPerStep * 4) {
+            PlaySfx(3, 127, 255);
+        }
+        if (StartCountdownFramesLeftMaybe == StartCountdownFramesPerStep * 4 - 1) {
+            QueueVoiceSfx(0x80000084, 0, 1, 0, 0, 5);
+        } else if (StartCountdownFramesLeftMaybe == StartCountdownFramesPerStep * 3 - 1) {
+            QueueVoiceSfx(0x80000083, 0, 1, 0, 0, 5);
+        } else if (StartCountdownFramesLeftMaybe == StartCountdownFramesPerStep * 2 - 1) {
+            QueueVoiceSfx(0x80000082, 0, 1, 0, 0, 5);
+        } else if (StartCountdownFramesLeftMaybe == StartCountdownFramesPerStep) {
+            PlaySfx(158, 127, 255);
+            QueueVoiceSfx(0x80000085, 0, 1, 0, 0, 5);
+            if (NumHumanPlayers == 1 && GameKind_80690fe6 == 0) {
+                PlaySfx(193, 127, 255);
+                SndFXAssignVolGroup2FXId(0, 4);
+                PlaySfx(0, 127, 64);
+                SndFXAssignVolGroup2FXId(0, 254);
+            }
+        }
+        if (StartCountdownPhase == 0) {
+            if ((lbl_806919E0 -= 3) <= 0) {
+                lbl_806919E0 = 0;
+                StartCountdownPhase = 1;
+                for (i = 0; i < NumCharactersInRace; i++) {
+                    StartBoostHandledFlags[i] = 0;
+                }
+            }
+        } else {
+            diff = StartCountdownFramesLeftMaybe - StartCountdownFramesPerStep;
+            diff = diff >= 0 ? diff : -diff;
+            if (diff < StartCountdownFramesPerStep) {
+                for (i = 0; i < NumCharactersInRace; i++) {
+                    if ((JetSkis[i].input.pressed & PAD_BUTTON_A) && !StartBoostHandledFlags[i]) {
+                        if (diff <= 1) {
+                            SetTurboMeter(i, 75);
+                            CheckTurboMeterBecameFull(i);
+                            HudDisplayedTurboMeter[i] = 75;
+                            SmthStartBoostFloat[i] = 1.0f;
+                        } else if (diff <= 2) {
+                            SetTurboMeter(i, 60);
+                            HudDisplayedTurboMeter[i] = 60;
+                        } else if (diff <= 3) {
+                            SetTurboMeter(i, 45);
+                            HudDisplayedTurboMeter[i] = 45;
+                        } else if (diff <= 4) {
+                            SetTurboMeter(i, 30);
+                            HudDisplayedTurboMeter[i] = 30;
+                        } else if (diff <= 5) {
+                            SetTurboMeter(i, 15);
+                            HudDisplayedTurboMeter[i] = 15;
+                        }
+                        if (i < NumHumanPlayers && NextGameState == 5) {
+                            AddRumble(i, (HudDisplayedTurboMeter[i] << 8) / 75,
+                                      (HudDisplayedTurboMeter[i] << 8) / 75 / 45 + 1);
+                        }
+                        if (diff <= 5) {
+                            RaceContexts[i].buoyPassResult = 1;
+                        }
+                        StartBoostHandledFlags[i] = 1;
+                    }
+                }
+            }
+            StartCountdownFramesLeftMaybe--;
+            if (StartCountdownFramesLeftMaybe == StartCountdownFramesPerStep) {
+                RaceControlModeMaybe = 2;
+                lbl_806908B2 = 0;
+                StartRaceMusic();
+            } else if (StartCountdownFramesLeftMaybe <= 0) {
+                RaceControlModeMaybe = 3;
+                StartCountdownPhase = 2;
+            }
+        }
+    } else if (StartCountdownPhase == 2 && TransitionStateMaybe == -1) {
+        if ((lbl_806919E0 += 6) >= lbl_806919DC) {
+            StartCountdownPhase = 0;
         }
     }
 }
@@ -2104,6 +2523,284 @@ void DrawCourseOutCountdownHUD(s32 player) {
             DrawSpriteUntinted(MessageSpritePtr, RetireLetterX[i], 160.0f);
         }
         MenuFadeAlpha = 255;
+    }
+}
+
+// The borders between the split screen windows, by number of players minus 1: quads of MULTI.TPL's textures, each
+// with 4 vertex positions (GX_S16 x, y), 4 texture coordinates (GX_S8) and a texture index.
+static u8 MultiPlayerBorderQuadCounts[4] = { 0, 1, 4, 5 };
+static s16 MultiPlayerBorderPos2P[4][2] = { { 0, 236 }, { 0, 244 }, { 640, 244 }, { 640, 236 } };
+static s16 MultiPlayerBorderPos3P[16][2] = {
+    { 0, 0 },     { 0, 480 },   { 640, 480 }, { 640, 0 },   { 288, 208 }, { 288, 240 }, { 352, 240 }, { 352, 208 },
+    { 159, 240 }, { 159, 272 }, { 191, 272 }, { 191, 240 }, { 448, 240 }, { 448, 272 }, { 480, 272 }, { 480, 240 },
+};
+static s16 MultiPlayerBorderPos4P[20][2] = {
+    { 288, 208 }, { 288, 272 }, { 352, 272 }, { 352, 208 }, { 352, 236 }, { 352, 244 }, { 640, 244 },
+    { 640, 236 }, { 0, 236 },   { 0, 244 },   { 288, 244 }, { 288, 236 }, { 316, 0 },   { 316, 208 },
+    { 324, 208 }, { 324, 0 },   { 316, 272 }, { 316, 480 }, { 324, 480 }, { 324, 272 },
+};
+static s8 MultiPlayerBorderTexCoords2P[4][2] = { { 0, 0 }, { 0, 1 }, { 1, 1 }, { 1, 0 } };
+static s8 MultiPlayerBorderTexCoords3P[16][2] = {
+    { 0, 0 }, { 0, 1 },  { 1, 1 },  { 1, 0 },  { -1, -1 }, { -1, 0 }, { 1, 0 },  { 1, -1 },
+    { 0, 0 }, { 0, 1 },  { 1, 1 },  { 1, 0 },  { -1, 0 },  { -1, 1 }, { 0, 1 },  { 0, 0 },
+};
+static s8 MultiPlayerBorderTexCoords4P[20][2] = {
+    { -1, -1 }, { -1, 1 }, { 1, 1 }, { 1, -1 }, { 0, 0 }, { 0, 1 }, { 1, 1 }, { 1, 0 }, { 0, 0 }, { 0, 1 },
+    { 1, 1 },   { 1, 0 },  { 1, 0 }, { 0, 0 },  { 0, 1 }, { 1, 1 }, { 1, 0 }, { 0, 0 }, { 0, 1 }, { 1, 1 },
+};
+static u8 MultiPlayerBorderTex2P[1] = { 1 };
+static u8 MultiPlayerBorderTex3P[4] = { 2, 0, 0, 0 };
+static u8 MultiPlayerBorderTex4P[5] = { 0, 1, 1, 1, 1 };
+static s16* MultiPlayerBorderPos[4] = {
+    NULL, &MultiPlayerBorderPos2P[0][0], &MultiPlayerBorderPos3P[0][0], &MultiPlayerBorderPos4P[0][0]
+};
+static s8* MultiPlayerBorderTexCoords[4] = {
+    NULL, &MultiPlayerBorderTexCoords2P[0][0], &MultiPlayerBorderTexCoords3P[0][0], &MultiPlayerBorderTexCoords4P[0][0]
+};
+static u8* MultiPlayerBorderTex[4] = { NULL, MultiPlayerBorderTex2P, MultiPlayerBorderTex3P, MultiPlayerBorderTex4P };
+
+// Draws the borders between the split screen windows, then the HUD of each window.
+// TODO: frame-only: the original frame is 0x48 bytes bigger, with `m` 4 bytes higher and 0x44 bytes above it (room
+// for an unused Mtx44?).
+void DrawMultiplayerHUDs(void) {
+    Mtx m;
+    s32 i;
+    u8 numQuads;
+
+    numQuads = MultiPlayerBorderQuadCounts[NumHumanPlayers - 1];
+    GXSetProjection(lbl_803462F4, GX_ORTHOGRAPHIC);
+    MTXTrans(m, 0.0f, 0.0f, -10.0f);
+    GXLoadPosMtxImm(m, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
+    GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, pRenderMode->xfbHeight, 0.0f, 1.0f);
+    GXSetScissor(0, 0, pRenderMode->fbWidth, pRenderMode->xfbHeight);
+    GXSetScissorBoxOffset(0, 0);
+    GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
+    GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_GREATER, 0);
+    GXSetNumChans(0);
+    GXSetNumTexGens(1);
+    GXSetNumTevStages(1);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_TEXA);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_INDEX8);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_S16, 0);
+    GXSetArray(GX_VA_POS, MultiPlayerBorderPos[NumHumanPlayers - 1], 4);
+    GXSetVtxDesc(GX_VA_TEX0, GX_INDEX8);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S8, 0);
+    GXSetArray(GX_VA_TEX0, MultiPlayerBorderTexCoords[NumHumanPlayers - 1], 2);
+    for (i = 0; i < numQuads; i++) {
+        GXLoadTexObj(&MultiPlayerBorderTexObjs[MultiPlayerBorderTex[NumHumanPlayers - 1][i]], GX_TEXMAP0);
+        GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+        GXPosition1x8(i * 4);
+        GXTexCoord1x8(i * 4);
+        GXPosition1x8(i * 4 + 1);
+        GXTexCoord1x8(i * 4 + 1);
+        GXPosition1x8(i * 4 + 2);
+        GXTexCoord1x8(i * 4 + 2);
+        GXPosition1x8(i * 4 + 3);
+        GXTexCoord1x8(i * 4 + 3);
+        GXEnd();
+    }
+    switch (NumHumanPlayers) {
+    case 2:
+        DrawPlayerMultiplayerHUD(0, MultiplayerHudPos[0].x, MultiplayerHudPos[0].y, 0);
+        DrawPlayerMultiplayerHUD(1, MultiplayerHudPos[1].x, MultiplayerHudPos[1].y, 1);
+        break;
+    case 3:
+        DrawPlayerMultiplayerHUD(0, MultiplayerHudPos[2].x, MultiplayerHudPos[2].y, 2);
+        DrawPlayerMultiplayerHUD(1, MultiplayerHudPos[3].x, MultiplayerHudPos[3].y, 3);
+        DrawPlayerMultiplayerHUD(2, MultiplayerHudPos[4].x, MultiplayerHudPos[4].y, 4);
+        break;
+    case 4:
+        DrawPlayerMultiplayerHUD(0, MultiplayerHudPos[5].x, MultiplayerHudPos[5].y, 5);
+        DrawPlayerMultiplayerHUD(1, MultiplayerHudPos[6].x, MultiplayerHudPos[6].y, 6);
+        DrawPlayerMultiplayerHUD(2, MultiplayerHudPos[7].x, MultiplayerHudPos[7].y, 7);
+        DrawPlayerMultiplayerHUD(3, MultiplayerHudPos[8].x, MultiplayerHudPos[8].y, 8);
+        break;
+    }
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
+    GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
+    GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_NOOP);
+}
+
+// Checks whether each human player goes the wrong way (facing back along the course: red arrow) or misses a buoy
+// (heading to a buoy that isn't one of the last two passed: green arrow), and places the 3D arrow that points to the
+// next buoy in front of the player's camera.
+// TODO: the three wrap-arounds of a buoy index: the original computes `x - 1` before the branch and copies it in
+// (`cmpwi; subi r0; beq; mr`, and `subic.` on `nearest` itself), with a `cmpwi` (not `extsh.`) on nextBuoy;
+// ternaries, if/else, `--nearest` and assign-then-if don't give it. The frame is 8 bytes too big, and some
+// registers rotate.
+void UpdateWrongWayArrow(void) {
+    Vec d;
+    Vec fwd;
+    Vec a;
+    s32 i;
+    s32 j;
+    s32 wrong;
+    s32 prev;
+    s32 prev2;
+    s32 nearest;
+    f32 dist;
+    f32 best;
+    f32 angle;
+    RaceContext* ctx;
+    JetSki* jetski;
+    Camera* cam;
+    Buoy* buoy;
+
+    if (GameKind_80690fe6 == 7 || GameKind_80690fe6 == 4) {
+        return;
+    }
+    d.y = 0.0f;
+    fwd.y = 0.0f;
+    for (i = 0; i < NumHumanPlayers; i++) {
+        ctx = &RaceContexts[i];
+        jetski = &JetSkis[i];
+        cam = &Cameras[i];
+        wrong = 0;
+        if (ctx->raceFinished || ctx->retireStatus) {
+            continue;
+        }
+        if (ctx->nextBuoy != 0) {
+            prev = ctx->nextBuoy - 1;
+        } else {
+            prev = NumBuoys - 1;
+        }
+        if (prev != 0) {
+            prev2 = prev - 1;
+        } else {
+            prev2 = NumBuoys - 1;
+        }
+        buoy = &TrackBuoyArray[prev];
+        d.x = buoy->position.x - jetski->position.x;
+        d.y = 0.0f;
+        d.z = buoy->position.z - jetski->position.z;
+        best = d.x * d.x + d.z * d.z;
+        nearest = prev;
+        for (j = 0; j < NumBuoys; j++) {
+            if (PointsShareAABB(TrackBuoyArray[j].position.x, TrackBuoyArray[j].position.z, jetski->position.x,
+                                jetski->position.z)) {
+                d.x = TrackBuoyArray[j].position.x - jetski->position.x;
+                d.y = 0.0f;
+                d.z = TrackBuoyArray[j].position.z - jetski->position.z;
+                dist = d.x * d.x + d.z * d.z;
+                if (dist < best) {
+                    best = dist;
+                    nearest = j;
+                }
+            }
+        }
+        buoy = &TrackBuoyArray[nearest];
+        if (buoy->forwardDirXZ.x * jetski->position.x + buoy->forwardDirXZ.y * jetski->position.z +
+                buoy->forwardPlaneD <
+            0.0f) {
+            nearest = nearest - 1 >= 0 ? nearest - 1 : NumBuoys - 1;
+        }
+        fwd.x = jetski->forwardDir.x;
+        fwd.z = jetski->forwardDir.z;
+        if (0.0f == fwd.x + fwd.z) {
+            continue;
+        }
+        PSVECNormalize(&fwd, &fwd);
+        d.x = TrackBuoyArray[nearest].dirToNextTrackBuoy.x;
+        d.z = TrackBuoyArray[nearest].dirToNextTrackBuoy.z;
+        if (PSVECDotProduct(&fwd, &d) < 0.0f) {
+            wrong = 2;
+        } else if (nearest != prev && nearest != prev2 && !IsStuntMode) {
+            wrong = 1;
+        }
+        if (!wrong && ctx->currentLapForBuoys <= 0 &&
+            TrackBuoyArray[0].forwardDirXZ.x * jetski->position.x +
+                    TrackBuoyArray[0].forwardDirXZ.y * jetski->position.z + TrackBuoyArray[0].forwardPlaneD >
+                0.0f) {
+            wrong = 1;
+        }
+        if (!wrong && ctx->currentLapForBuoys != ctx->currentLap) {
+            wrong = 1;
+        }
+        if (!wrong && ctx->arrowOpacity > 0) {
+            ctx->arrowOpacity -= 32;
+            wrong = 1;
+        }
+        if (ctx->arrowOpacity == 0 && wrong && SmthAABBCheck_800c232c(jetski->position.x, jetski->position.z)) {
+            wrong = 0;
+        }
+        if (!wrong) {
+            ctx->arrowNumFrames = 0;
+            ctx->arrowOpacity = 0;
+            ctx->numFramesWrongWay = 0;
+            continue;
+        }
+        if (ctx->numFramesWrongWay > 75) {
+            buoy = &TrackBuoyArray[(nearest + 1) % NumBuoys];
+            d.x = buoy->position.x - jetski->position.x;
+            d.y = 0.0f;
+            d.z = buoy->position.z - jetski->position.z;
+            PSVECNormalize(&d, &d);
+            if (ctx->numFramesWrongWay - 1 > 75) {
+                // Turn the arrow smoothly from where it pointed.
+                a.x = ctx->someMatrix[0][2];
+                a.y = 0.0f;
+                a.z = ctx->someMatrix[2][2];
+                angle = (f32)(180.0 / M_PI) * acosf(PSVECDotProduct(&a, &d));
+                if (angle > 3.0f) {
+                    if (180.0f == angle) {
+                        d.x += 1e-6f;
+                        d.z += 1e-6f;
+                    }
+                    d.x = 0.9f * a.x + 0.1f * d.x;
+                    d.z = 0.9f * a.z + 0.1f * d.z;
+                    PSVECNormalize(&d, &d);
+                }
+            }
+            ctx->arrowNumFrames = wrong == 2 ? ctx->arrowNumFrames + 1 : 0;
+            fwd.x = cam->camForward.x;
+            fwd.z = cam->camForward.z;
+            PSVECNormalize(&fwd, &fwd);
+            ctx->someMatrix[0][0] = d.z;
+            ctx->someMatrix[1][0] = 0.0f;
+            ctx->someMatrix[2][0] = -d.x;
+            ctx->someMatrix[0][1] = 0.0f;
+            ctx->someMatrix[1][1] = 1.0f;
+            ctx->someMatrix[2][1] = 0.0f;
+            ctx->someMatrix[0][2] = d.x;
+            ctx->someMatrix[1][2] = 0.0f;
+            ctx->someMatrix[2][2] = d.z;
+            ctx->someMatrix[0][3] = 100.0f * fwd.x + cam->camPos.x;
+            ctx->someMatrix[1][3] = 100.0f * fwd.y + cam->camPos.y;
+            ctx->someMatrix[2][3] = 100.0f * fwd.z + cam->camPos.z;
+            ctx->someMatrix[1][3] += NumHumanPlayers == 2 ? 8 : 12;
+            ctx->arrowOpacity += 16;
+            if (ctx->arrowOpacity > 255) {
+                ctx->arrowOpacity = 255;
+            }
+            if (ctx->arrowOpacity < 0) {
+                ctx->arrowOpacity = 0;
+            }
+            ctx->arrowColorR = (wrong == 2) * 255;
+            ctx->arrowColorG = (wrong == 1) * 255;
+            ctx->arrowColorB = 0;
+            ctx->numFramesWrongWay = 77;
+            if (PitCrewVoiceEnabledMaybe && ctx->arrowNumFrames == 120) {
+                QueueVoiceSfx(5, 0, 2, 0, 0, 0);
+            }
+        } else {
+            ctx->numFramesWrongWay++;
+        }
+        // Flash white every half second.
+        if (GameStateFrameCounter % 30 == 0 && ctx->arrowOpacity == 255 && wrong == 2) {
+            ctx->arrowColorR = ctx->arrowColorG = ctx->arrowColorB = 255;
+            if (ctx->arrowNumFrames) {
+                PlaySfx(128, 127, 255);
+            } else {
+                PlaySfx(21, 127, 255);
+            }
+        }
     }
 }
 

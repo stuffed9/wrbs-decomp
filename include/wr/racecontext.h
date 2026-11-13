@@ -21,7 +21,7 @@ typedef struct RaceContext {
     s16 cpuLaneNodeIdx; // 0xA
     s8 buoyCrossSide; // 0xC
     s8 buoyCrossArmed; // 0xD
-    u8 buoyPassResult; // 0xE
+    s8 buoyPassResult; // 0xE
     u8 lapProgressBools[256]; // 0xF
     u8 unk_0x10f; // 0x10F
     s16 turboBarTo7; // 0x110
