@@ -49,6 +49,8 @@ What reserves a slot:
 - **A ternary costs a 4-byte slot**: `sx = scaleX <= 0.0f ? 0.1f : scaleX;` twice made the frame 8 bytes too big, and the same as `if (scaleX <= 0.0f) { sx = 0.1f; } else { sx = scaleX; }` matched, 126 wrong lines to 20 (DrawSpriteScaledCenteredTinted).
   The branch order is the same both ways, so the frame is what tells them apart.
   The ternary with a `double` constant in DrawSpriteScaledOnWater (`lfd`, then `frsp` after the merge) does match as a ternary.
+- **A clamp ternary chained into a global's assignment costs no slot, and neither does a chained `sqrtf` result.**
+  Seen here: in a block written twice (an inline helper called twice scores the same), `lbl_806913E8 = len = len < 0.01f ? 0.01f : len;` and `AnimalRefPlayerSpeed = speed = sqrtf(...);` made the frame 0x10 smaller (the right size) than the same as separate statements, 52 wrong lines to 4 by try_variants; either one alone changed nothing (UpdateAnimals).
 - **An inlined function with a return value costs 8 bytes per expansion**, even when its result is stored at once.
   Seen here: `PausePulseColor` fixed the frames of wrPause's draw lists, and the one with three expansions (`DrawStuntModePauseMenuList`) matched with no padding.
 - **A pointer local that only feeds one load can cost 8 bytes of frame.**

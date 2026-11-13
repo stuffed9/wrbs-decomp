@@ -4,6 +4,7 @@
 #include <libc/math.h>
 #include <string.h>
 #include <wr/animal.h>
+#include <wr/course.h>
 #include <wr/coursecollision.h>
 #include <wr/editMesh.h>
 #include <wr/coursefiles.h>
@@ -11,14 +12,18 @@
 #include <wr/gamestate.h>
 #include <wr/jetski.h>
 #include <wr/mathUnk_80099F88.h>
+#include <wr/particle.h>
 #include <wr/quickview.h>
+#include <wr/racecontext.h>
 #include <wr/qvstruct.h>
 #include <wr/rideranim.h>
 #include <wr/scene.h>
 #include <wr/wrAnimal.h>
+#include <wr/wrCollision.h>
 #include <wr/wrCourseCull.h>
 #include <wr/wrEffects.h>
 #include <wr/wrMain.h>
+#include <wr/wrSetCourse.h>
 #include <wr/wrSpatialSound.h>
 
 #define MAX_ANIMAL_TYPES 80
@@ -61,6 +66,10 @@ extern f32 AnimalRefPlayerDirY;
 extern f32 AnimalRefPlayerDirZ;
 extern f32 AnimalRefPlayerSpeed;
 extern f32 AnimalRefPlayerMaxSpeed;
+extern f32 lbl_806913E8;
+extern f32 AnimalWaterHeight;
+extern RaceContext RaceContexts[];
+extern s32 RaceMusicActive;
 extern f32 AnimalRefPlayerVelX;
 extern f32 AnimalRefPlayerVelY;
 extern f32 AnimalRefPlayerVelZ;
@@ -84,10 +93,23 @@ extern s16 lbl_806913E4; // the number of orcas that follow each leader
 extern CourseFiles lbl_802C9FC4[10][21];
 extern s16 CurrentWaterLevel;
 extern s32 (*GetWaveHeightAt)(s32 x, s32 z);
+void CreateWake(s32 x, s32 z, s32 radius, s32 radiusSpeed, s32 frames, s32 waveHeight, s32 waveLength);
+
+// A circle on the XZ plane, with its radius squared
+typedef struct CircleXZ {
+    f32 radiusSq; // 0x0
+    f32 x; // 0x4
+    f32 z; // 0x8
+} CircleXZ;
+
+extern CircleXZ TutDolphinBlockedCircles[26];
 
 // .bss: the statics come first, then the globals by first use
 static u8 AnimalTypeCounts[MAX_ANIMAL_TYPES + 1]; // the last one counts the unknown types
-static u8 lbl_805A4EC4[0xCC]; // TODO: fabricated, fills the gap up to Animals (0x120)
+static u8 lbl_805A4EC4[0x3C]; // TODO: fabricated, fills the gap up to AnimalViewMtx
+static Mtx AnimalViewMtx; // the view matrix times the animal's matrix
+static Mtx AnimalBoneMtx; // the matrix of a part, relative to the animal
+static Mtx AnimalReflectionViewMtx; // the reflection view matrix times the animal's matrix
 AnimalStruct Animals[MAX_ANIMALS];
 WorldOBB AnimalOBBs[MAX_ANIMAL_OBBS];
 AnimalPrism AnimalPrisms[MAX_ANIMAL_PRISMS];
@@ -123,6 +145,10 @@ void UpdatePenguinAnimFromState(s32 idx);
 void UpdateYellowHeliAltitude(s32 idx);
 void UpdateObjectAnimal(s32 idx);
 f32 Vec2ToAngleDeg(f32 x, f32 z);
+BOOL IsTutDolphinInBlockedArea(s32 idx);
+void UpdateAnimalLookAt(AnimalStruct* animal);
+void UpdateAnimalOBBs(AnimalStruct* animal);
+void UpdateAnimalPrisms(AnimalStruct* animal);
 void UpdateTutDolphinAnimal(s32 idx);
 void UpdateDefaultAnimal(s32 idx);
 void UpdateAnimalCullingAndMatrices_AABBCull(s32 idx);
@@ -966,6 +992,62 @@ void InitAnimalsFromMemInfo(void) {
 
 // TODO: registers only: the original keeps total in r0 and the buoy in r3 (ours r6 and r5).
 // total is dead, maybe it was printed in the empty loop at the end.
+// Puts each floating animal on the water: 101 = flat water, 1 = on the waves,
+// 100 = on the waves and tilted by three points of its bounding box
+void SnapAnimalsToWaterMaybe(void) {
+    Vec edge1;
+    Vec edge2;
+    Vec normal;
+    AnimalStruct* animal;
+    BinObj* obj;
+    s16 i;
+    s32 yawIdx;
+    PAD_STACK(8);
+
+    for (i = 0; i < NumAnimals; i++) {
+        animal = &Animals[i];
+        if (animal->floatMode == 101) {
+            animal->position.y = CurrentWaterLevel;
+        } else if (animal->floatMode == 1) {
+            animal->position.y = CurrentWaterLevel + GetWaveHeightAt(animal->position.x, animal->position.z);
+        } else if (animal->floatMode == 100) {
+            obj = AnimalQvStructArray[animal->type].scenePtr->objectPtrArray[0];
+            animal->position.y = CurrentWaterLevel + GetWaveHeightAt(animal->position.x, animal->position.z);
+            animal->samplePoint1.x = obj->aabb.minX;
+            animal->samplePoint1.y = 0.0f;
+            animal->samplePoint1.z = obj->aabb.minZ;
+            animal->samplePoint2.x = obj->aabb.maxX;
+            animal->samplePoint2.y = 0.0f;
+            animal->samplePoint2.z = obj->aabb.minZ;
+            animal->samplePoint3.x = 0.5f * (obj->aabb.minX + obj->aabb.maxX);
+            animal->samplePoint3.y = 0.0f;
+            animal->samplePoint3.z = obj->aabb.maxZ;
+            PSMTXMultVec(animal->mtx, &animal->samplePoint1, &animal->samplePoint1);
+            PSMTXMultVec(animal->mtx, &animal->samplePoint2, &animal->samplePoint2);
+            PSMTXMultVec(animal->mtx, &animal->samplePoint3, &animal->samplePoint3);
+            animal->samplePoint1.y = CurrentWaterLevel + GetWaveHeightAt(animal->samplePoint1.x, animal->samplePoint1.z);
+            animal->samplePoint2.y = CurrentWaterLevel + GetWaveHeightAt(animal->samplePoint2.x, animal->samplePoint2.z);
+            animal->samplePoint3.y = CurrentWaterLevel + GetWaveHeightAt(animal->samplePoint3.x, animal->samplePoint3.z);
+            edge1.x = animal->samplePoint2.x - animal->samplePoint3.x;
+            edge1.y = animal->samplePoint2.y - animal->samplePoint3.y;
+            edge1.z = animal->samplePoint2.z - animal->samplePoint3.z;
+            edge2.x = animal->samplePoint1.x - animal->samplePoint3.x;
+            edge2.y = animal->samplePoint1.y - animal->samplePoint3.y;
+            edge2.z = animal->samplePoint1.z - animal->samplePoint3.z;
+            PSVECCrossProduct(&edge1, &edge2, &normal);
+            PSVECNormalize(&normal, &normal);
+            animal->upMaybe.x = normal.x;
+            animal->upMaybe.y = normal.y;
+            animal->upMaybe.z = normal.z;
+            yawIdx = (4096 / 360.0f) * animal->yaw;
+            animal->forwardMaybe.x = SinTable[(yawIdx + 0x400) & 0xFFF];
+            animal->forwardMaybe.y = 0.0f;
+            animal->forwardMaybe.z = SinTable[yawIdx & 0xFFF];
+            UpdateAnimalLookAt(animal);
+        }
+    }
+}
+
 void CountCourseAnimalBuoys(void) {
     AnimalBuoy* buoy;
     s16 i;
@@ -1134,6 +1216,104 @@ void FreeAnimalAnimTables(void) {
     }
 }
 
+// Copies the position, direction and speed of the player that the animals react to
+// TODO: frame only, texAnimDone is at 0x1C on the stack, 0x18 in the original (same frame size).
+void UpdateAnimals(void) {
+    u8 texAnimDone[MAX_ANIMAL_TYPES];
+    AnimalStruct* animal;
+    s16 i;
+    s16 j;
+    s16 type;
+    f32 distSq;
+    f32 minDistSq;
+    AnimData** anims;
+    s16 numFrames;
+    JetSki* jetSki;
+    f32 len;
+    f32 speed;
+
+    memset(texAnimDone, 0, sizeof(texAnimDone));
+    AnimalFrameCounter++;
+    if (GameKind_80690fe6 != 3) {
+        AnimalRefPlayerIdx = 0;
+        jetSki = &JetSkis[AnimalRefPlayerIdx];
+        AnimalRefPlayerPosX = jetSki->position.x;
+        AnimalRefPlayerPosY = jetSki->position.y;
+        AnimalRefPlayerPosZ = jetSki->position.z;
+        // TODO: maybe a bug: the length of the direction uses the distance from the start in z, not hullMoveDir.z
+        len = sqrtf(jetSki->hullMoveDir.x * jetSki->hullMoveDir.x
+            + (AnimalRefPlayerPosZ - AnimalRefPlayerInitPosZ) * (AnimalRefPlayerPosZ - AnimalRefPlayerInitPosZ));
+        lbl_806913E8 = len = len < 0.01f ? 0.01f : len;
+        AnimalRefPlayerDirX = jetSki->hullMoveDir.x / len;
+        AnimalRefPlayerDirY = jetSki->hullMoveDir.y;
+        AnimalRefPlayerDirZ = jetSki->hullMoveDir.z / len;
+        AnimalRefPlayerVelX = AnimalRefPlayerPosX - jetSki->prevFramePosition.x;
+        AnimalRefPlayerVelY = AnimalRefPlayerPosY - jetSki->prevFramePosition.y;
+        AnimalRefPlayerVelZ = AnimalRefPlayerPosZ - jetSki->prevFramePosition.z;
+        AnimalRefPlayerSpeed = speed = sqrtf(AnimalRefPlayerVelX * AnimalRefPlayerVelX + AnimalRefPlayerVelZ * AnimalRefPlayerVelZ);
+        speed = speed > AnimalRefPlayerMaxSpeed ? speed : AnimalRefPlayerMaxSpeed;
+        AnimalRefPlayerMaxSpeed = speed > 70.0f ? 70.0f : speed;
+    }
+    for (i = 0; i < NumAnimals; i++) {
+        animal = &Animals[i];
+        type = animal->type;
+        if (GameKind_80690fe6 == 3) {
+            minDistSq = (JetSkis[0].position.x - animal->position.x) * (JetSkis[0].position.x - animal->position.x)
+                + (JetSkis[0].position.z - animal->position.z) * (JetSkis[0].position.z - animal->position.z);
+            AnimalRefPlayerIdx = 0;
+            for (j = 1; j < NumHumanPlayers; j++) {
+                distSq = (JetSkis[j].position.x - animal->position.x) * (JetSkis[j].position.x - animal->position.x)
+                    + (JetSkis[j].position.z - animal->position.z) * (JetSkis[j].position.z - animal->position.z);
+                if (distSq < minDistSq) {
+                    minDistSq = distSq;
+                    AnimalRefPlayerIdx = j;
+                }
+            }
+            jetSki = &JetSkis[AnimalRefPlayerIdx];
+            AnimalRefPlayerPosX = jetSki->position.x;
+            AnimalRefPlayerPosY = jetSki->position.y;
+            AnimalRefPlayerPosZ = jetSki->position.z;
+            // TODO: maybe a bug: the length of the direction uses the distance from the start in z, not hullMoveDir.z
+            len = sqrtf(jetSki->hullMoveDir.x * jetSki->hullMoveDir.x
+                + (AnimalRefPlayerPosZ - AnimalRefPlayerInitPosZ) * (AnimalRefPlayerPosZ - AnimalRefPlayerInitPosZ));
+            lbl_806913E8 = len = len < 0.01f ? 0.01f : len;
+            AnimalRefPlayerDirX = jetSki->hullMoveDir.x / len;
+            AnimalRefPlayerDirY = jetSki->hullMoveDir.y;
+            AnimalRefPlayerDirZ = jetSki->hullMoveDir.z / len;
+            AnimalRefPlayerVelX = AnimalRefPlayerPosX - jetSki->prevFramePosition.x;
+            AnimalRefPlayerVelY = AnimalRefPlayerPosY - jetSki->prevFramePosition.y;
+            AnimalRefPlayerVelZ = AnimalRefPlayerPosZ - jetSki->prevFramePosition.z;
+            AnimalRefPlayerSpeed = speed = sqrtf(AnimalRefPlayerVelX * AnimalRefPlayerVelX + AnimalRefPlayerVelZ * AnimalRefPlayerVelZ);
+            speed = speed > AnimalRefPlayerMaxSpeed ? speed : AnimalRefPlayerMaxSpeed;
+            AnimalRefPlayerMaxSpeed = speed > 70.0f ? 70.0f : speed;
+        }
+        if (type != -1 && type < AnimalTypes) {
+            anims = AnimalDefinitions[type].anims;
+            if (anims != NULL) {
+                numFrames = anims[animal->animIdx]->tracks[0]->numFrames;
+                animal->animFrame = (animal->animFrame + 1) % numFrames;
+            }
+            AnimalWaterHeight = CurrentWaterLevel + GetWaveHeightAt(animal->position.x, animal->position.z);
+            if (!texAnimDone[type]) {
+                AdvanceQvTexAnim(&AnimalQvStructArray[type], 16);
+                texAnimDone[type] = TRUE;
+            }
+            animal->updateFunc(i);
+            if (animal->floatMode == 100) {
+                UpdateAnimalLookAt(animal);
+            } else {
+                UpdateAnimalMtx(animal);
+            }
+            animal->numParts = AnimalDefinitions[animal->type].numMtxs_0xa;
+            if (animal->collisionType == 1) {
+                UpdateAnimalOBBs(animal);
+            } else if (animal->collisionType == 5) {
+                UpdateAnimalPrisms(animal);
+            }
+        }
+    }
+}
+
 void PrepareAnimalsForRender(void) {
     AnimalStruct* animal;
     s16 i;
@@ -1286,6 +1466,53 @@ void DrawAnimalReflection(s16 idx) {
     }
 }
 
+// Moves the tutorial dolphin back to where it was when a point up to 500 units ahead is in a wall,
+// the terrain, an OBB or one of the blocked circles
+void TutDolphinUndoMoveIfBlockedAhead(AnimalStruct* animal, f32 oldX, f32 oldY, f32 oldZ) {
+    f32 nx;
+    f32 ny;
+    f32 nz;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 aheadX;
+    f32 aheadZ;
+    CircleXZ* circle;
+    s16 i;
+    s16 j;
+
+    y = animal->position.y - 10.0f;
+    aheadX = 500.0f * animal->forwardMaybe.x;
+    aheadZ = 500.0f * animal->forwardMaybe.z;
+    for (i = 0; i < 8; i++) {
+        x = animal->position.x + aheadX / 8 * i;
+        z = animal->position.z + aheadZ / 8 * i;
+        if (GetPointPenetrationInTerrain(x, y, z, &nx, &ny, &nz) + GetPointPenetrationInWorldOBBs(x, y, z, &nx, &ny, &nz)
+                + GetPointPenetrationInWalls(x, z, &nx, &nz) > 0.0) {
+            animal->position.x = oldX;
+            animal->position.y = oldY;
+            animal->position.z = oldZ;
+            animal->velocity.x = 0.0f;
+            animal->velocity.y = 0.0f;
+            animal->velocity.z = 0.0f;
+            return;
+        }
+        circle = TutDolphinBlockedCircles;
+        for (j = 0; j < 26; j++) {
+            if ((x - circle->x) * (x - circle->x) + (z - circle->z) * (z - circle->z) <= circle->radiusSq) {
+                animal->position.x = oldX;
+                animal->position.y = oldY;
+                animal->position.z = oldZ;
+                animal->velocity.x = 0.0f;
+                animal->velocity.y = 0.0f;
+                animal->velocity.z = 0.0f;
+                return;
+            }
+            circle++;
+        }
+    }
+}
+
 void UpdateDolphinAnimal(s32 idx) {
     AnimalStruct* animal = &Animals[idx];
 
@@ -1293,6 +1520,108 @@ void UpdateDolphinAnimal(s32 idx) {
     UpdateDolphinBehavior(idx);
     if (animal->animIdx == 1) {
         SpawnAnimalSplashParticle(animal);
+    }
+}
+
+// Builds the matrices of the six parts of a dolphin from the frame of its animation
+void UpdateDolphinAnimMatrices(s32 idx) {
+    s32 i;
+    AnimalStruct* animal = &Animals[idx];
+    AnimData** anims = AnimalDefinitions[animal->type].anims;
+    AnimFrame* frame;
+
+    PSMTXConcat(CurViewMtx, animal->mtx, AnimalViewMtx);
+    for (i = 0; i < 6; i++) {
+        frame = &anims[animal->animIdx]->tracks[i]->frames[animal->animFrame];
+        AnimalBoneMtx[0][2] = (1.0f / 127) * frame->dir[0];
+        AnimalBoneMtx[1][2] = (1.0f / 127) * frame->dir[1];
+        AnimalBoneMtx[2][2] = (1.0f / 127) * frame->dir[2];
+        AnimalBoneMtx[0][1] = (1.0f / 127) * frame->up[0];
+        AnimalBoneMtx[1][1] = (1.0f / 127) * frame->up[1];
+        AnimalBoneMtx[2][1] = (1.0f / 127) * frame->up[2];
+        AnimalBoneMtx[0][0] = AnimalBoneMtx[1][1] * AnimalBoneMtx[2][2] - AnimalBoneMtx[2][1] * AnimalBoneMtx[1][2];
+        AnimalBoneMtx[1][0] = AnimalBoneMtx[2][1] * AnimalBoneMtx[0][2] - AnimalBoneMtx[0][1] * AnimalBoneMtx[2][2];
+        AnimalBoneMtx[2][0] = AnimalBoneMtx[0][1] * AnimalBoneMtx[1][2] - AnimalBoneMtx[1][1] * AnimalBoneMtx[0][2];
+        AnimalBoneMtx[0][3] = (1.0f / 16) * frame->pos[0];
+        AnimalBoneMtx[1][3] = (1.0f / 16) * frame->pos[1];
+        AnimalBoneMtx[2][3] = (1.0f / 16) * frame->pos[2];
+        PSMTXConcat(AnimalViewMtx, AnimalBoneMtx, animal->mtxs[PlayerWindowToRender][i]);
+    }
+}
+
+void UpdateFishCullingAndMatrices(s32 idx) {
+    s32 i;
+    s16 numParts;
+    AnimalStruct* animal = &Animals[idx];
+    AnimData* anim;
+    AnimFrame* frame;
+
+    if (IsPointCulledForPlayer_XZ(PlayerWindowToRender, animal->position.x, animal->position.z)) {
+        animal->visibilityPerPlayer[PlayerWindowToRender] = -1;
+        return;
+    }
+    animal->visibilityPerPlayer[PlayerWindowToRender] = 0;
+    numParts = animal->numParts;
+    anim = AnimalDefinitions[animal->type].anims[animal->animIdx];
+    PSMTXConcat(CurViewMtx, animal->mtx, AnimalViewMtx);
+    for (i = 0; i < numParts; i++) {
+        frame = &anim->tracks[i]->frames[animal->animFrame];
+        AnimalBoneMtx[0][2] = (1.0f / 127) * frame->dir[0];
+        AnimalBoneMtx[1][2] = (1.0f / 127) * frame->dir[1];
+        AnimalBoneMtx[2][2] = (1.0f / 127) * frame->dir[2];
+        AnimalBoneMtx[0][1] = (1.0f / 127) * frame->up[0];
+        AnimalBoneMtx[1][1] = (1.0f / 127) * frame->up[1];
+        AnimalBoneMtx[2][1] = (1.0f / 127) * frame->up[2];
+        AnimalBoneMtx[0][0] = AnimalBoneMtx[1][1] * AnimalBoneMtx[2][2] - AnimalBoneMtx[2][1] * AnimalBoneMtx[1][2];
+        AnimalBoneMtx[1][0] = AnimalBoneMtx[2][1] * AnimalBoneMtx[0][2] - AnimalBoneMtx[0][1] * AnimalBoneMtx[2][2];
+        AnimalBoneMtx[2][0] = AnimalBoneMtx[0][1] * AnimalBoneMtx[1][2] - AnimalBoneMtx[1][1] * AnimalBoneMtx[0][2];
+        AnimalBoneMtx[0][3] = (1.0f / 16) * frame->pos[0];
+        AnimalBoneMtx[1][3] = (1.0f / 16) * frame->pos[1];
+        AnimalBoneMtx[2][3] = (1.0f / 16) * frame->pos[2];
+        PSMTXConcat(AnimalViewMtx, AnimalBoneMtx, animal->mtxs[PlayerWindowToRender][i]);
+    }
+}
+
+void UpdateAnimalCullingAndAnimMatrices(s32 idx) {
+    AnimData** anims;
+    AnimalStruct* animal = &Animals[idx];
+    s16 type = animal->type;
+    s16 i;
+    AnimFrame* frame;
+
+    if (IsPointCulledForPlayer_XYZ(PlayerWindowToRender, animal->position.x, animal->position.y, animal->position.z)) {
+        animal->visibilityPerPlayer[PlayerWindowToRender] = -1;
+        return;
+    }
+    animal->visibilityPerPlayer[PlayerWindowToRender] = 0;
+    if (animal->floatMode == 0 || animal->floatMode == 1) {
+        animal->numParts = animal->type == DUCK ? 3 : 1;
+    } else {
+        animal->numParts = AnimalDefinitions[type].numMtxs_0xa;
+    }
+    anims = AnimalDefinitions[type].anims;
+    PSMTXConcat(CurViewMtx, animal->mtx, AnimalViewMtx);
+    if (animal->reflectLODmode != 0) {
+        PSMTXConcat(lbl_8039E134, animal->mtx, AnimalReflectionViewMtx);
+    }
+    for (i = 0; i < animal->numParts; i++) {
+        frame = &anims[animal->animIdx]->tracks[i]->frames[animal->animFrame];
+        AnimalBoneMtx[0][2] = (1.0f / 127) * frame->dir[0];
+        AnimalBoneMtx[1][2] = (1.0f / 127) * frame->dir[1];
+        AnimalBoneMtx[2][2] = (1.0f / 127) * frame->dir[2];
+        AnimalBoneMtx[0][1] = (1.0f / 127) * frame->up[0];
+        AnimalBoneMtx[1][1] = (1.0f / 127) * frame->up[1];
+        AnimalBoneMtx[2][1] = (1.0f / 127) * frame->up[2];
+        AnimalBoneMtx[0][0] = AnimalBoneMtx[1][1] * AnimalBoneMtx[2][2] - AnimalBoneMtx[2][1] * AnimalBoneMtx[1][2];
+        AnimalBoneMtx[1][0] = AnimalBoneMtx[2][1] * AnimalBoneMtx[0][2] - AnimalBoneMtx[0][1] * AnimalBoneMtx[2][2];
+        AnimalBoneMtx[2][0] = AnimalBoneMtx[0][1] * AnimalBoneMtx[1][2] - AnimalBoneMtx[1][1] * AnimalBoneMtx[0][2];
+        AnimalBoneMtx[0][3] = (1.0f / 16) * frame->pos[0];
+        AnimalBoneMtx[1][3] = (1.0f / 16) * frame->pos[1];
+        AnimalBoneMtx[2][3] = (1.0f / 16) * frame->pos[2];
+        PSMTXConcat(AnimalViewMtx, AnimalBoneMtx, animal->mtxs[PlayerWindowToRender][i]);
+        if (animal->reflectLODmode != 0) {
+            PSMTXConcat(AnimalReflectionViewMtx, AnimalBoneMtx, animal->reflectionMtxs[PlayerWindowToRender][i]);
+        }
     }
 }
 
@@ -1313,6 +1642,118 @@ void UpdateDefaultAnimal(s32 idx) {
     }
 }
 
+void UpdateAnimalCullingAndMatrices_PointCull(s32 idx) {
+    AnimData** anims;
+    s16 i;
+    s16 numParts;
+    AnimalStruct* animal = &Animals[idx];
+    AnimFrame* frame;
+
+    if (IsPointCulledForPlayer_XYZNoFacing(PlayerWindowToRender, animal->position.x, animal->position.y, animal->position.z)) {
+        animal->visibilityPerPlayer[PlayerWindowToRender] = -1;
+        return;
+    }
+    animal->visibilityPerPlayer[PlayerWindowToRender] = 0;
+    PSMTXConcat(CurViewMtx, animal->mtx, AnimalViewMtx);
+    if (animal->reflectLODmode != 0) {
+        PSMTXConcat(lbl_8039E134, animal->mtx, AnimalReflectionViewMtx);
+    }
+    anims = AnimalDefinitions[animal->type].anims;
+    if (anims == NULL) {
+        PSMTXCopy(AnimalViewMtx, *animal->mtxs[PlayerWindowToRender]);
+        if (animal->reflectLODmode != 0) {
+            PSMTXCopy(AnimalReflectionViewMtx, *animal->reflectionMtxs[PlayerWindowToRender]);
+        }
+        return;
+    }
+    numParts = animal->numParts;
+    for (i = 0; i < numParts; i++) {
+        frame = &anims[animal->animIdx]->tracks[i]->frames[animal->animFrame];
+        AnimalBoneMtx[0][2] = (1.0f / 127) * frame->dir[0];
+        AnimalBoneMtx[1][2] = (1.0f / 127) * frame->dir[1];
+        AnimalBoneMtx[2][2] = (1.0f / 127) * frame->dir[2];
+        AnimalBoneMtx[0][1] = (1.0f / 127) * frame->up[0];
+        AnimalBoneMtx[1][1] = (1.0f / 127) * frame->up[1];
+        AnimalBoneMtx[2][1] = (1.0f / 127) * frame->up[2];
+        AnimalBoneMtx[0][0] = AnimalBoneMtx[1][1] * AnimalBoneMtx[2][2] - AnimalBoneMtx[2][1] * AnimalBoneMtx[1][2];
+        AnimalBoneMtx[1][0] = AnimalBoneMtx[2][1] * AnimalBoneMtx[0][2] - AnimalBoneMtx[0][1] * AnimalBoneMtx[2][2];
+        AnimalBoneMtx[2][0] = AnimalBoneMtx[0][1] * AnimalBoneMtx[1][2] - AnimalBoneMtx[1][1] * AnimalBoneMtx[0][2];
+        AnimalBoneMtx[0][3] = (1.0f / 16) * frame->pos[0];
+        AnimalBoneMtx[1][3] = (1.0f / 16) * frame->pos[1];
+        AnimalBoneMtx[2][3] = (1.0f / 16) * frame->pos[2];
+        PSMTXConcat(AnimalViewMtx, AnimalBoneMtx, animal->mtxs[PlayerWindowToRender][i]);
+        if (animal->reflectLODmode != 0) {
+            PSMTXConcat(AnimalReflectionViewMtx, AnimalBoneMtx, animal->reflectionMtxs[PlayerWindowToRender][i]);
+        }
+    }
+}
+
+void UpdateAnimalCullingAndMatrices_AABBCull(s32 idx) {
+    Vec a;
+    Vec b;
+    Vec c;
+    Vec d;
+    AnimalStruct* animal = &Animals[idx];
+    s16 type = animal->type;
+    BinObj* obj = AnimalQvStructArray[type].scenePtr->objectPtrArray[0];
+    s16 i;
+    s16 numParts;
+    AnimData** anims;
+    AnimFrame* frame;
+    PAD_STACK(4);
+
+    b.x = obj->aabb.maxX;
+    b.y = obj->aabb.minY;
+    b.z = obj->aabb.minZ;
+    c.x = obj->aabb.minX;
+    c.y = obj->aabb.maxY;
+    c.z = obj->aabb.maxZ;
+    PSMTXMultVec(animal->mtx, (Vec*)&obj->aabb.minX, &a);
+    PSMTXMultVec(animal->mtx, (Vec*)&obj->aabb.maxX, &d);
+    PSMTXMultVec(animal->mtx, &b, &b);
+    PSMTXMultVec(animal->mtx, &c, &c);
+    if (AreFourPointsInHiddenCells(PlayerWindowToRender, &a, &b, &c, &d)) {
+        if (!(VisibleCellGrid[PlayerWindowToRender][(s32)(32768.0f + (animal->position.z - CourseCenterZ)) >> 11]
+              & (1 << ((s32)(32768.0f + (animal->position.x - CourseCenterXZ)) >> 11)))) {
+            animal->visibilityPerPlayer[PlayerWindowToRender] = -1;
+            return;
+        }
+    }
+    animal->visibilityPerPlayer[PlayerWindowToRender] = 0;
+    PSMTXConcat(CurViewMtx, animal->mtx, AnimalViewMtx);
+    if (animal->reflectLODmode != 0) {
+        PSMTXConcat(lbl_8039E134, animal->mtx, AnimalReflectionViewMtx);
+    }
+    anims = AnimalDefinitions[type].anims;
+    if (anims == NULL) {
+        PSMTXCopy(AnimalViewMtx, *animal->mtxs[PlayerWindowToRender]);
+        if (animal->reflectLODmode != 0) {
+            PSMTXCopy(AnimalReflectionViewMtx, *animal->reflectionMtxs[PlayerWindowToRender]);
+        }
+        return;
+    }
+    numParts = animal->numParts;
+    for (i = 0; i < numParts; i++) {
+        frame = &anims[animal->animIdx]->tracks[i]->frames[animal->animFrame];
+        AnimalBoneMtx[0][2] = (1.0f / 127) * frame->dir[0];
+        AnimalBoneMtx[1][2] = (1.0f / 127) * frame->dir[1];
+        AnimalBoneMtx[2][2] = (1.0f / 127) * frame->dir[2];
+        AnimalBoneMtx[0][1] = (1.0f / 127) * frame->up[0];
+        AnimalBoneMtx[1][1] = (1.0f / 127) * frame->up[1];
+        AnimalBoneMtx[2][1] = (1.0f / 127) * frame->up[2];
+        AnimalBoneMtx[0][0] = AnimalBoneMtx[1][1] * AnimalBoneMtx[2][2] - AnimalBoneMtx[2][1] * AnimalBoneMtx[1][2];
+        AnimalBoneMtx[1][0] = AnimalBoneMtx[2][1] * AnimalBoneMtx[0][2] - AnimalBoneMtx[0][1] * AnimalBoneMtx[2][2];
+        AnimalBoneMtx[2][0] = AnimalBoneMtx[0][1] * AnimalBoneMtx[1][2] - AnimalBoneMtx[1][1] * AnimalBoneMtx[0][2];
+        AnimalBoneMtx[0][3] = (1.0f / 16) * frame->pos[0];
+        AnimalBoneMtx[1][3] = (1.0f / 16) * frame->pos[1];
+        AnimalBoneMtx[2][3] = (1.0f / 16) * frame->pos[2];
+        PSMTXConcat(AnimalViewMtx, AnimalBoneMtx, animal->mtxs[PlayerWindowToRender][i]);
+        if (animal->reflectLODmode != 0) {
+            PSMTXConcat(AnimalReflectionViewMtx, AnimalBoneMtx, animal->reflectionMtxs[PlayerWindowToRender][i]);
+        }
+    }
+}
+
 void UpdatePenguinAnimal(s32 idx) {
     AnimalStruct* animal = &Animals[idx];
 
@@ -1320,6 +1761,36 @@ void UpdatePenguinAnimal(s32 idx) {
         AnimalFollowBuoyPath(idx, AnimalDefinitions[animal->type].arrivalRadius);
         UpdateAnimalBuoyancy(animal);
         UpdatePenguinAnimFromState(idx);
+    }
+}
+
+void UpdatePenguinCullingAndMatrices(s32 idx) {
+    s32 i;
+    AnimalStruct* animal = &Animals[idx];
+    AnimData** anims = AnimalDefinitions[animal->type].anims;
+    AnimFrame* frame;
+
+    if (IsPointCulledForPlayer_XYZ(PlayerWindowToRender, animal->position.x, animal->position.y, animal->position.z)) {
+        animal->visibilityPerPlayer[PlayerWindowToRender] = -1;
+        return;
+    }
+    animal->visibilityPerPlayer[PlayerWindowToRender] = 0;
+    PSMTXConcat(CurViewMtx, animal->mtx, AnimalViewMtx);
+    for (i = 0; i < 6; i++) {
+        frame = &anims[animal->animIdx]->tracks[i]->frames[animal->animFrame];
+        AnimalBoneMtx[0][2] = (1.0f / 127) * frame->dir[0];
+        AnimalBoneMtx[1][2] = (1.0f / 127) * frame->dir[1];
+        AnimalBoneMtx[2][2] = (1.0f / 127) * frame->dir[2];
+        AnimalBoneMtx[0][1] = (1.0f / 127) * frame->up[0];
+        AnimalBoneMtx[1][1] = (1.0f / 127) * frame->up[1];
+        AnimalBoneMtx[2][1] = (1.0f / 127) * frame->up[2];
+        AnimalBoneMtx[0][0] = AnimalBoneMtx[1][1] * AnimalBoneMtx[2][2] - AnimalBoneMtx[2][1] * AnimalBoneMtx[1][2];
+        AnimalBoneMtx[1][0] = AnimalBoneMtx[2][1] * AnimalBoneMtx[0][2] - AnimalBoneMtx[0][1] * AnimalBoneMtx[2][2];
+        AnimalBoneMtx[2][0] = AnimalBoneMtx[0][1] * AnimalBoneMtx[1][2] - AnimalBoneMtx[1][1] * AnimalBoneMtx[0][2];
+        AnimalBoneMtx[0][3] = (1.0f / 16) * frame->pos[0];
+        AnimalBoneMtx[1][3] = (1.0f / 16) * frame->pos[1];
+        AnimalBoneMtx[2][3] = (1.0f / 16) * frame->pos[2];
+        PSMTXConcat(AnimalViewMtx, AnimalBoneMtx, animal->mtxs[PlayerWindowToRender][i]);
     }
 }
 
@@ -1418,6 +1889,79 @@ void UpdateYellowHeliAltitude(s32 idx) {
     }
 }
 
+void UpdateOrcaBehavior(s32 idx) {
+    AnimalStruct* animal = &Animals[idx];
+    PAD_STACK(8);
+
+    switch (animal->state) {
+    case 2:
+    case 5:
+        if (animal->animIdx != 2 &&
+            animal->animFrame >= AnimalDefinitions[animal->type].anims[animal->animIdx]->tracks[0]->numFrames - 1) {
+            animal->animIdx = 2;
+            animal->animFrame = 0;
+            animal->animChangeStateMaybe = 1;
+        }
+        break;
+    case 1:
+    case 4:
+        if (animal->animFrame >= AnimalDefinitions[animal->type].anims[animal->animIdx]->tracks[0]->numFrames - 1) {
+            if (animal->animIdx != 0) {
+                animal->animIdx = 0;
+                animal->animFrame = 0;
+                animal->animChangeStateMaybe = 1;
+            } else {
+                animal->animIdx = 2;
+                animal->animFrame = 0;
+                animal->state = 2;
+            }
+        }
+        break;
+    case 6:
+        if (animal->animFrame >= AnimalDefinitions[animal->type].anims[animal->animIdx]->tracks[0]->numFrames - 1 &&
+            RaceContexts[AnimalRefPlayerIdx].currentLap == 3) {
+            if (animal->animIdx != 1) {
+                animal->animIdx = 1;
+                animal->animFrame = 0;
+                animal->animChangeStateMaybe = 1;
+            } else {
+                animal->animIdx = 2;
+                animal->animFrame = 0;
+                animal->state = 2;
+            }
+        }
+        break;
+    case 0:
+    case 3:
+        if (animal->animFrame >= AnimalDefinitions[animal->type].anims[animal->animIdx]->tracks[0]->numFrames - 1) {
+            if (animal->animIdx != 1) {
+                animal->animIdx = 1;
+                animal->animFrame = 0;
+                animal->animChangeStateMaybe = 1;
+            } else {
+                animal->animIdx = 2;
+                animal->animFrame = 0;
+                animal->state = 2;
+            }
+        }
+        break;
+    }
+    if ((animal->animIdx == 0 && animal->animFrame == animal->splashFrame) || (animal->animIdx == 1 && animal->animFrame == 37)) {
+        Vec pos;
+        Vec params = { 1.0f, 225.0f, 225.0f };
+
+        if (RaceMusicActive != 0 || GameKind_80690fe6 == 4 || GameKind_80690fe6 == 5 || GameKind_80690fe6 == 7) {
+            SoundStackPushAtPosition(6000.0f, 2000.0f, &animal->position.x, &animal->position.z, &animal->velocity.x,
+                                     &animal->velocity.z, 0x94, 0x109);
+        }
+        pos.x = animal->position.x;
+        pos.y = CurrentWaterLevel;
+        pos.z = animal->position.z;
+        PSCreate(lbl_802DFD38[5], &pos, &params);
+        CreateWake(animal->position.x, animal->position.z, 190, 15, 600, 15, 1200);
+    }
+}
+
 f32 Normalize_Minus180_180(f32 angle) {
     while (angle > 180.0f) {
         angle -= 360.0f;
@@ -1485,6 +2029,25 @@ f32 Vec2ToAngleDeg(f32 x, f32 z) {
         }
     }
     return 360.0f - angle;
+}
+
+// TRUE when the point p is strictly inside the circle of center (cx, cz) and radius r on the XZ plane
+#define IN_CIRCLE(p, cx, cz, r) (((p).x - (cx)) * ((p).x - (cx)) + ((p).z - (cz)) * ((p).z - (cz)) < (r) * (r))
+
+// TRUE when the tutorial dolphin is in one of the circles where it may not go
+BOOL IsTutDolphinInBlockedArea(s32 idx) {
+    AnimalStruct* animal = &Animals[idx];
+    BOOL blocked;
+
+    blocked = IN_CIRCLE(animal->position, 112.0f, 5108.0f, 1100.0f) || IN_CIRCLE(animal->position, 3252.0f, 3922.0f, 1200.0f)
+        || IN_CIRCLE(animal->position, -3520.0f, -85.0f, 1770.0f) || IN_CIRCLE(animal->position, 179.0f, -2485.0f, 1400.0f)
+        || IN_CIRCLE(animal->position, 3063.0f, -1319.0f, 2200.0f) || IN_CIRCLE(animal->position, 1425.0f, 3603.0f, 1000.0f)
+        || IN_CIRCLE(animal->position, 1159.0f, 4182.0f, 1000.0f) || IN_CIRCLE(animal->position, 2441.0f, -5018.0f, 1000.0f)
+        || IN_CIRCLE(animal->position, 32.0f, -4958.0f, 1000.0f) || IN_CIRCLE(animal->position, -2511.0f, -4971.0f, 1000.0f);
+    if (blocked) {
+        return TRUE;
+    }
+    return FALSE;
 }
 
 // Builds the matrix from the scale, the angles in degrees and the position

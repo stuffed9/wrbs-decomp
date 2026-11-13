@@ -85,6 +85,8 @@ When a value's register is too high or too low: a named local ranks below every 
 - **Declaration order decides which counters get the low volatile registers in a long function.**
   Seen here: `s32 found; s32 done; s32 seconds; s32 inAir; s32 i; s32 j; s32 total; s32 cleared;` took TutorialCheckSuccessConditionsMaybe_800e5298 from 41 wrong lines to 5, where `i` and `j` declared first swapped a loop's `found` and `i` and the counters of a nested loop.
   Six other orders did nothing.
+- **Two loaded fields swapped between `f0` and `f1` in a chain of tests on them: drop the locals and read the fields in each test.**
+  Seen here: `f32 x = animal->position.x; f32 z = animal->position.z;` used in ten circle tests put `x` in `f0` and `z` in `f1`, the reverse of the original, and so did declaring `z` first (8 wrong lines left); a macro on `animal->position` in each test matched, MWCC loads each field once anyway (IsTutDolphinInBlockedArea).
 
 ## Pointer locals vs indexing
 

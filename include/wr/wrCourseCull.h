@@ -18,6 +18,6 @@ s16 IsPointCulledForPlayer_XZNoFacing(s16 player, f32 x, f32 z);
 s16 IsPointCulledForPlayer_XYZNoFacing(s16 player, f32 x, f32 y, f32 z);
 s16 AreBothPointsCulledForPlayer(s16 player, f32 x0, f32 z0, f32 x1, f32 z1);
 s16 AreAllBoxCornersCulledForPlayer(s16 player, GeomStruct* obj, Mtx mtx);
-s32 AreFourPointsInHiddenCells(s16 player, Vec* a, Vec* b, Vec* c, Vec* d);
+s16 AreFourPointsInHiddenCells(s16 player, Vec* a, Vec* b, Vec* c, Vec* d);
 
 #endif // WR_WRCOURSECULL_H

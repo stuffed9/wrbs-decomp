@@ -405,7 +405,7 @@ s16 AreAllBoxCornersCulledForPlayer(s16 player, GeomStruct* obj, Mtx mtx) {
     return 1;
 }
 
-s32 AreFourPointsInHiddenCells(s16 player, Vec* a, Vec* b, Vec* c, Vec* d) {
+s16 AreFourPointsInHiddenCells(s16 player, Vec* a, Vec* b, Vec* c, Vec* d) {
     if (VisibleCellGrid[player][(s32)(32768.0f + (a->z - CourseCenterZ)) >> 11] & (1 << ((s32)(32768.0f + (a->x - CourseCenterXZ)) >> 11))) {
         return 0;
     }
