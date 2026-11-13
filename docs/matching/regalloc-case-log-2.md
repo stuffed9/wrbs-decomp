@@ -50,6 +50,9 @@ When the `mr`/`fmr` around a compare and a branch is in another place.
 - **A clamp with `mr` between the compare and the branch** (`cmplwi r0, 8; mr r4, r0; blt; li r4, 0`) is two variables: `c = x; idx = c; if (c >= 8) idx = 0;` (OpeningStateInit).
 - **A clamp with the `fmr` before the compare is a ternary**: `scale = scale < 0.3f ? 0.3f : scale;` gave `fcmpo; fmr f5, f2; bge; fmr f5, f3` where `if (scale < 0.3f) scale = 0.3f;` did not (UpdateGhostAnimal).
   Seen here too with the `fmr` in a branch of its own: `bne a; lfs f29, 0.1; b end; a: fmr f29, f1` on a parameter is `scale = scale <= 0.0f ? 0.1f : scale;`, where the `if` gave `fmr f29, f1` before the compare (DrawTextScaled).
+- **Two copies of one clamp that compile differently are two variables.**
+  Seen here: DrawStuntScoreNotifications clamps the same scale twice (`x = 1.2f - 0.2f * (age - 17); x = x < 0.1f ? 0.1f : x;`), and the original has `fsubs f0; fcmpo f0; bge; fmr f1, f29; b; fmr f1, f0` both times.
+  With one `scale` for both, the second copy came out coalesced (`fsubs f1; ...; bge; fmr f1, f29`); with `scale` for the first call and `pointsScale` for the second, both matched (47 wrong lines to 0, try_variants scale).
 - **A global clamped in a register and stored once after both bounds (`extsh.; bge; li r3, 0; b end; cmpwi r3, 17; ble end; li r3, 17; end: sth`) is a ternary chain.**
   Seen here: `lbl_806914A0 = lbl_806914A0 < 0 ? 0 : (lbl_806914A0 > 17 ? 17 : lbl_806914A0);` (UpdateCourseOutBuoys, 13 wrong lines to 5), where `if`/`else if` stores the global in each branch.
 - **A branchless clamp to `0..max` whose first `andc` result goes to its own register is two variables, the raw value and the clamped one.**

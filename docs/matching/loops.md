@@ -22,6 +22,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - Loops only unroll when the counter is exactly `int` (not `s32`).
   (Not always: `StopAllRumble`'s 4-store loop unrolled with an `s32` counter too.)
   An unrolled loop can still grow the stack frame: 4 stores in a row with a frame 0x10 too big were a `for` loop.
+- **An `s16` counter against a constant is fully unrolled too, and costs no frame space where `int` does.**
+  Seen here: InitRaceTutorialHudState's small loops (4, 5, 7 and 8 stores, no counter left in the asm) matched with every counter `s16`; with `int j` for the unrolled ones, every instruction matched but the frame was 0x10 too big (and 0x18 with the 4-store loop on `int` too).
+  The nesting still shows in the registers: InitRaceHudState's `for (j < 4) for (i < 4) Notifications[j][i].kind = 0;` matched, with the outer counter in a `li rX, 0` of its own, while the same loop with `i` outside and `j` inside copied the counter from another zero register (`addi r12, r7, 0`) and grew the frame by 8.
 - A signed counter against an unsigned bound (`int i < u32 n`) gives a shorter unrolled body than a `u32` counter (SMS).
 - **An `s16` counter against an `s16` bound is not a counting loop**: `for (s16 i = 0; i < NumHumanPlayers; i++)` compares with `extsh` each time, and `s32 i` gives `mtctr` and `bdnz`.
   Seen here: `UpdateAudio`.

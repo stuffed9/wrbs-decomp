@@ -93,6 +93,8 @@ When a value's register is too high or too low: a named local ranks below every 
 
 When an address `addi`/`mr` differs, or a base or element pointer is in the wrong register: switch between `Array[i].field`, a pointer local and the global.
 
+- **An element pointer that steps by `sizeof` in a callee-saved register below the loop's other pointers can be assigned at the top of the loop body.**
+  Seen here: `for (i = 0; i < 4; i++) { n = &StuntScoreNotifications[player][i]; ... }` gave the original's `addi r27, r27, 0x1c` with `n` in r27, where `n = StuntScoreNotifications[player]; for (...; i++, n++)` put `n` in r23 below four other values (DrawStuntScoreNotifications, 48 wrong lines to 0 on the try_variants scale; indexing every access was 92).
 - **Float loads from a `Vec` field in another order can be a `Vec*` local to that field.**
   Seen here: `forward = &jetSki->forwardDir;` for the probe positions in ResetJetSki, 5 wrong lines to 4 and a permuter score of 220 to 20 (found by the permuter).
 
