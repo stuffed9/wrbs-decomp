@@ -71,6 +71,9 @@ What reserves a slot:
 - **Two float-to-int conversions computed before an `if`, as statements, made the frame 0x10 bigger** than the same conversions inside the condition.
   Seen here: `oldBars = before / 15.0f; bars = after / 15.0f; if (amount > 0 && oldBars != bars && ...)` matched the frame (0x30 to the original's 0x40) and the order of the `fctiwz`s, 64 wrong lines to 14, where `bars = after / 15.0f; if (amount > 0 && (s32)(before / 15.0f) != bars && ...)` converted `before` after the test (AddTurboMeter).
   Computing `bars` first, then `oldBars`, got 20.
+- **Not solved: 16 or 24 unexplained bytes between a `char` array and the float-to-int slots above it.**
+  Seen here: DrawClassificationRaceTime (16) and DrawLapSplitDiff (24) build a time string, then a pulsing color from three `(s32)` conversions; DrawHudLapTime, with the same code inside one more `if`, has no gap.
+  An unused `char* labels[4];` declared first matches DrawClassificationRaceTime, and `PAD_STACK` can't go there (it is a statement); an inline helper for the color changed nothing.
 - **Not solved: float-to-int slots 0x10 higher than ours, with every instruction and register matching** (FindRacingLineBuoyIndexAheadOfPlayer, an inlined 4-step `sqrt` and two `(s16)` conversions of the jet ski position).
   UpdatePassiveTurboRecharge, in the same file, has its one conversion slot 8 bytes higher than ours.
 

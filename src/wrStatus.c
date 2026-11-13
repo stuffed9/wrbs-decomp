@@ -2,7 +2,9 @@
 #include "placeholder.h"
 #include <dolphin.h>
 #include <libc/math.h>
+#include <stdio.h>
 #include <string.h>
+#include <wr/camera.h>
 #include <wr/gamekind.h>
 #include <wr/gamestate.h>
 #include <wr/guitext.h>
@@ -16,6 +18,11 @@
 #include <wr/sprite.h>
 #include <wr/stuntscore.h>
 #include <wr/wrMain.h>
+#include <wr/wrRaceLogic.h>
+#include <wr/wrSetCourse.h>
+#include <wr/wrSound.h>
+#include <wr/wrSoundQueue.h>
+#include <wr/wrTutorial.h>
 #include <wr/wrStatus.h>
 
 // The race HUD: lap and time displays, the turbo meter, the start lights, the stunt score popups, the course out
@@ -29,6 +36,18 @@ extern volatile OSHeapHandle __OSCurrHeap;
 extern s32 NextGameState;
 extern s16 PlayerWindowToRender;
 extern f32 UI_fov_Y;
+extern s16 TransitionStateMaybe;
+extern f32 HudPulseFactor;
+extern s32 CurrentLapRecordMs;
+extern s16 RaceControlModeMaybe;
+extern s16 NumHumanPlayers;
+extern s16 GameKind_80690fe6;
+extern u8 PitCrewVoiceEnabledMaybe;
+extern s16 CourseOutCountdownVisibleFrames;
+extern s16 TutorialCourseOutFadeFrames;
+extern Camera Cameras[];
+extern s16 StuntTimeLastShownSecond[MAX_HUMAN_PLAYERS];
+extern s16 StuntTimeDigitAnimActive[MAX_HUMAN_PLAYERS];
 extern JetSki JetSkis[];
 extern RaceContext RaceContexts[];
 extern s16 CourseId;
@@ -76,7 +95,11 @@ s16 lbl_802E380C[42] = {
 
 // .bss, one pool
 
-static u8 lbl_80632F90[0x3EC]; // TODO: placeholder for the objects that the later functions use
+static u8 lbl_80632F90[0xB0]; // TODO: placeholder for the objects that the later functions use
+static f32 CourseOutDigitScale[MAX_HUMAN_PLAYERS]; // 0xB0
+static f32 StuntTimeDigitScale[MAX_HUMAN_PLAYERS]; // 0xC0
+static u8 lbl_80633060[0x28]; // 0xD0, TODO: placeholder
+static s16 lbl_80633088[0x2F4 / 2]; // 0xF8, TODO: placeholder; [4] is the speedometer's y offset
 static QvStruct StartLightsQvStruct; // 0x3EC
 static GXTexObj MultiPlayerBorderTexObjs[3]; // 0x410
 static QvStruct ArrowQvStruct; // 0x470
@@ -299,11 +322,101 @@ void DrawTranslucentBlackBackground(void) {
     GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
 }
 
+// Draws a time as m'ss"cc, clamped to 9'59"99, pulsing between yellow and gray when `highlight` is set.
+// TODO: frame-only: the original has 16 more bytes between `str` and the float-to-int slots; an unused 16-byte
+// local declared first (like `char* labels[4]`) matches, but nothing says what it was.
+void DrawClassificationRaceTime(s32 timeMs, s32 x, s32 y, BOOL highlight) {
+    char str[9];
+    u32 color;
+    s32 min;
+    s32 sec;
+    s32 frac;
+    s32 r;
+    s32 g;
+    s32 b;
+
+    if (timeMs < 0) {
+        timeMs = 0;
+    }
+    timeMs = timeMs > 599999 ? 599999 : timeMs;
+    min = timeMs / 1000 / 60;
+    sec = timeMs / 1000 % 60;
+    frac = timeMs % 1000;
+    str[0] = min + '0';
+    str[1] = '\'';
+    str[2] = sec / 10 + '0';
+    str[3] = sec % 10 + '0';
+    str[4] = '"';
+    str[5] = frac / 100 + '0';
+    if (timeMs == 0) {
+        // TODO: str[8] instead of str[7], so str[7] is left uninitialized (see ../docs/maybe bugs.md)
+        str[6] = str[8] = '0';
+    } else if (timeMs == 599999) {
+        str[6] = str[8] = '9';
+    } else {
+        str[6] = frac % 100 / 10 + '0';
+        str[7] = frac % 10 + '0';
+    }
+    str[8] = '\0';
+    SetFont(8);
+    if (highlight) {
+        r = 255.0f * (1.0f - HudPulseFactor) + 80.0f * HudPulseFactor;
+        g = 200.0f * (1.0f - HudPulseFactor) + 80.0f * HudPulseFactor;
+        b = 0.0f * (1.0f - HudPulseFactor) + 80.0f * HudPulseFactor;
+        if (TransitionStateMaybe == -1) {
+            color = r << 24 | g << 16 | b << 8 | 0xFF;
+        } else {
+            color = 0xFFF829FF;
+        }
+    } else {
+        color = 0xFFFFFFFF;
+    }
+    DrawText(x, y, color, str);
+}
+
+// Draws the speed in km/h of player `player`: in the split screen windows at (x, y) when `multiplayer` is set,
+// otherwise at the bottom right of the screen.
+void DrawSpeedometer(s32 player, BOOL multiplayer, s32 x, s32 y) {
+    char str[4];
+    s16 speed;
+
+    if (RaceControlModeMaybe != 0) {
+        speed = 2.7f * JetSkis[player].curSpeed;
+        str[0] = speed / 100 + '0';
+        str[1] = speed % 100 / 10 + '0';
+        str[2] = speed % 10 + '0';
+        if (str[0] == '0') {
+            str[0] = ' ';
+            if (str[1] == '0') {
+                str[1] = ' ';
+            }
+        }
+        str[3] = '\0';
+        if (multiplayer) {
+            SetFont(2);
+            if (NumHumanPlayers == 2) {
+                DrawTextScaledRightAligned(0.5f, x + 578, y + 180, 0xAEFFE9FF, str);
+                MessageSpritePtr->descriptor = 31;
+                DrawSpriteUntinted(MessageSpritePtr, x + 543, y + 186);
+            } else {
+                DrawTextScaledRightAligned(0.5f, x + 268, y + 180, 0xAEFFE9FF, str);
+                MessageSpritePtr->descriptor = 31;
+                DrawSpriteUntinted(MessageSpritePtr, x + 233, y + 186);
+            }
+        } else {
+            SetFont(2);
+            DrawTextScaledRightAligned(0.75f, 535, y + 390 + lbl_80633088[4], 0xAEFFE9FF, str);
+            MessageSpritePtr->descriptor = 17;
+            DrawSpriteUntinted(MessageSpritePtr, 515.0f, lbl_80633088[4] + 397);
+        }
+    }
+}
+
 // Draws a time as m'ss"cc, clamped to 9'59"99.
-// TODO: the frame matches, but the original schedules the divisions in another order (43 wrong lines).
 // `str` has 8 bytes in the original too: the terminator is written past it, into the caller's back chain.
 void DrawHudTotalTime(s32 timeMs) {
     char str[8];
+    s32 min;
     s32 sec;
     s32 frac;
 
@@ -313,18 +426,19 @@ void DrawHudTotalTime(s32 timeMs) {
     if (timeMs > 599999) {
         timeMs = 599999;
     }
+    min = timeMs / 1000 / 60;
     sec = timeMs / 1000 % 60;
     frac = timeMs % 1000;
-    str[0] = timeMs / 1000 / 60 + '0';
+    str[0] = min + '0';
     str[1] = '\'';
     str[2] = sec / 10 + '0';
     str[3] = sec % 10 + '0';
     str[4] = '"';
     str[5] = frac / 100 + '0';
     if (timeMs == 0) {
-        str[7] = str[6] = '0';
+        str[6] = str[7] = '0';
     } else if (timeMs == 599999) {
-        str[7] = str[6] = '9';
+        str[6] = str[7] = '9';
     } else {
         str[6] = frac % 100 / 10 + '0';
         str[7] = frac % 10 + '0';
@@ -332,6 +446,108 @@ void DrawHudTotalTime(s32 timeMs) {
     str[8] = '\0';
     SetFont(2);
     DrawTextRightAligned(610, 65, 0xADDEA5FF, str);
+}
+
+// Draws the time of lap `lap` (0 to 2) in the lap list, with "NEW!" when it beats the lap record.
+void DrawHudLapTime(s32 lap) {
+    char str[9];
+    char* labels[3] = { "L1", "L2", "L3" };
+    s32 min;
+    s32 sec;
+    s32 frac;
+    s32 timeMs;
+    s32 y;
+    u32 color;
+    s32 r;
+    s32 g;
+    s32 b;
+
+    timeMs = RaceContexts[PlayerWindowToRender].lapTimes[lap];
+    if (timeMs > 0) {
+        if (timeMs > 599999) {
+            timeMs = 599999;
+        }
+        min = timeMs / 1000 / 60;
+        sec = timeMs / 1000 % 60;
+        frac = timeMs % 1000;
+        str[0] = min + '0';
+        str[1] = '\'';
+        str[2] = sec / 10 + '0';
+        str[3] = sec % 10 + '0';
+        str[4] = '"';
+        str[5] = frac / 100 + '0';
+        if (timeMs == 0) {
+            str[6] = str[7] = '0';
+        } else if (timeMs == 599999) {
+            str[6] = str[7] = '9';
+        } else {
+            str[6] = frac % 100 / 10 + '0';
+            str[7] = frac % 10 + '0';
+        }
+        str[8] = '\0';
+        SetFont(6);
+        y = lap * 24 + 108;
+        DrawText(490, y, 0xBEF7FEFF, str);
+        DrawText(586, y, 0xBEF7FEFF, labels[lap]);
+        if (GameKind.course != 0 && timeMs <= CurrentLapRecordMs) {
+            r = 255.0f * (1.0f - HudPulseFactor) + 80.0f * HudPulseFactor;
+            g = 200.0f * (1.0f - HudPulseFactor) + 80.0f * HudPulseFactor;
+            b = 0.0f * (1.0f - HudPulseFactor) + 80.0f * HudPulseFactor;
+            if (TransitionStateMaybe == -1) {
+                color = r << 24 | g << 16 | b << 8 | 0xFF;
+            } else {
+                color = 0xFFC800FF;
+            }
+            DrawText(435, y, color, "NEW!");
+        }
+    }
+}
+
+// Draws a lap split as +m'ss"cc or -m'ss"cc, clamped to 9'59"99.
+// TODO: frame-only: the original has 24 more bytes between `str` and the float-to-int slots.
+void DrawLapSplitDiff(s32 timeMs, BOOL behind) {
+    char str[10];
+    s32 min;
+    s32 sec;
+    s32 frac;
+    u32 color;
+    s32 r;
+    s32 g;
+    s32 b;
+
+    if (timeMs < 0) {
+        timeMs = 0;
+    }
+    timeMs = timeMs > 599999 ? 599999 : timeMs;
+    min = timeMs / 1000 / 60;
+    sec = timeMs / 1000 % 60;
+    frac = timeMs % 1000;
+    str[0] = behind ? '+' : '-';
+    str[1] = min + '0';
+    str[2] = '\'';
+    str[3] = sec / 10 + '0';
+    str[4] = sec % 10 + '0';
+    str[5] = '"';
+    str[6] = frac / 100 + '0';
+    if (timeMs == 0) {
+        str[7] = str[8] = '0';
+    } else if (timeMs == 599999) {
+        str[7] = str[8] = '9';
+    } else {
+        str[7] = frac % 100 / 10 + '0';
+        str[8] = frac % 10 + '0';
+    }
+    str[9] = '\0';
+    SetFont(8);
+    r = 255.0f * (1.0f - HudPulseFactor) + 80.0f * HudPulseFactor;
+    g = 200.0f * (1.0f - HudPulseFactor) + 80.0f * HudPulseFactor;
+    b = 0.0f * (1.0f - HudPulseFactor) + 80.0f * HudPulseFactor;
+    if (TransitionStateMaybe == -1) {
+        color = r << 24 | g << 16 | b << 8 | 0xFF;
+    } else {
+        color = 0xFFF829FF;
+    }
+    DrawText(272, 160, color, str);
 }
 
 void AddStuntScoreNotification(s16 player, s32 kind, s32 points, s32 raised) {
@@ -362,6 +578,54 @@ void AddStuntScoreNotification(s16 player, s32 kind, s32 points, s32 raised) {
         n->yBaseOffset = 0;
     } else {
         n->yBaseOffset = -32;
+    }
+}
+
+// Draws the last seconds of the stunt mode time limit in big digits, which pop up each second.
+// TODO: frame-only: `str` is at 0x10 in the original and at 0xC here, in a frame of the same size.
+void DrawStuntTimeCountdownHUD(s32 player) {
+    char str[8];
+    RaceContext* ctx = &RaceContexts[player];
+    s16 sec = ctx->stuntModeRemainingTimeMs / 1000;
+
+    if (ctx->stuntModeRemainingTimeMs / 1000.0f <= 5.0f && !ctx->raceFinished && !ctx->retireStatus &&
+        !ctx->isOutOfCourse) {
+        if (sec != StuntTimeLastShownSecond[player]) {
+            StuntTimeDigitAnimActive[player] = TRUE;
+            StuntTimeDigitScale[player] = 0.1f;
+            StuntTimeLastShownSecond[player] = sec;
+        }
+        if (GameKind.numPlayers > 1) {
+            switch (GameKind.numPlayers) {
+            case 2:
+                if (player == 0) {
+                    sprintf(str, "%d\n", sec);
+                    SetFont(7);
+                    DrawTextScaledCentered(StuntTimeDigitScale[player], 320, 200, 0xFFFFFFFF, str);
+                } else {
+                    sprintf(str, "%d\n", sec);
+                    SetFont(7);
+                    DrawTextScaledCentered(StuntTimeDigitScale[player], 320, 182, 0xFFFFFFFF, str);
+                }
+                break;
+            case 3:
+            case 4:
+                if (player == 0 || player == 1) {
+                    sprintf(str, "%d\n", sec);
+                    SetFont(7);
+                    DrawTextScaledCentered(StuntTimeDigitScale[player], 320, 200, 0xFFFFFFFF, str);
+                } else {
+                    sprintf(str, "%d\n", sec);
+                    SetFont(7);
+                    DrawTextScaledCentered(StuntTimeDigitScale[player], 320, 180, 0xFFFFFFFF, str);
+                }
+                break;
+            }
+        } else {
+            sprintf(str, "%d\n", sec);
+            SetFont(7);
+            DrawTextScaledCentered(StuntTimeDigitScale[player], 320, 170, 0xFFFFFFFF, str);
+        }
     }
 }
 
@@ -416,4 +680,121 @@ void UpdateStuntScoreNotifications(s16 player) {
             n->kind = 0;
         }
     }
+}
+
+// Starts the course out countdown of each human player who leaves the course or stays beached, and retires them
+// when it runs out (in the tutorial, it fades out and ends the lesson instead).
+// TODO: the original frame is 8 bytes bigger, loads the position before the CourseId tests, and keeps the jet ski
+// in r30 and the context in r29 (swapped here); x/z locals, pointer locals and flag types changed nothing.
+void UpdateCourseOutCountdown(void) {
+    s16 i;
+    s16 beached;
+    BOOL canBeach;
+    s16 outside;
+
+    for (i = 0; i < NumHumanPlayers; i++) {
+        if (RaceContexts[i].retireStatus || RaceContexts[i].raceFinished) {
+            continue;
+        }
+        beached = FALSE;
+        canBeach = FALSE;
+        if (CourseId != 7 && CourseId != 8) {
+            canBeach = TRUE;
+        }
+        if (canBeach && JetSkis[i].framesBeached > 120) {
+            beached = TRUE;
+        }
+        outside = CheckPosIsOutOfCourse(JetSkis[i].position.x, JetSkis[i].position.z) || beached;
+        if (RaceContexts[i].isOutOfCourse) {
+            if (!outside) {
+                RaceContexts[i].isOutOfCourse = FALSE;
+            } else if (JetSkis[i].anim != ANIM_FALLEN && JetSkis[i].anim != ANIM_GET_UP_FAST &&
+                       JetSkis[i].anim != ANIM_GET_UP_STRUGGLE) {
+                if (RaceContexts[i].courseOutCountdownFrames > 0) {
+                    if (RaceContexts[i].courseOutCountdownFrames <= CourseOutCountdownVisibleFrames) {
+                        if (RaceContexts[i].courseOutCountdownFrames == CourseOutCountdownVisibleFrames) {
+                            if (beached) {
+                                if (PitCrewVoiceEnabledMaybe) {
+                                    QueueVoiceSfx(3, 0, 2, 0, 2, 0);
+                                }
+                            } else if (PitCrewVoiceEnabledMaybe) {
+                                QueueVoiceSfx(4, 0, 2, 0, 2, 0);
+                            }
+                        } else if (RaceContexts[i].courseOutCountdownFrames % 30 == 0) {
+                            PlaySfx(21, 127, 255);
+                        }
+                    }
+                    RaceContexts[i].courseOutCountdownFrames--;
+                } else if (RaceContexts[i].courseOutCountdownFrames == 0) {
+                    if (GameKind_80690fe6 != 5) {
+                        RetirePlayer(&RaceContexts[i]);
+                        CourseOutDigitScale[i] = 0.1f;
+                    } else if (TutorialCourseOutFadeFrames == -1) {
+                        TutorialCourseOutFadeFrames = 60;
+                    }
+                }
+            }
+        } else if (outside) {
+            RaceContexts[i].isOutOfCourse = TRUE;
+            RaceContexts[i].courseOutCountdownFrames = CourseOutCountdownVisibleFrames + 30;
+            if (RaceContexts[i].courseOutCountdownFrames % 30 == 0) {
+                PlaySfx(21, 127, 255);
+            }
+        }
+    }
+    if (GameKind.kind == 5) {
+        if (TutorialCourseOutFadeFrames > 0) {
+            TutorialCourseOutFadeFrames--;
+        } else if (TutorialCourseOutFadeFrames == 0) {
+            TutorialPhaseRequest = 0;
+            MarkTutorialLessonCleared();
+            TutorialCourseOutFadeFrames = -1;
+        }
+    }
+}
+
+// Draws the 3D wrong way arrow in front of the camera of the window being rendered.
+// TODO: frame-only: the original frame is 8 bytes bigger, above `view` (all local offsets match).
+void DrawWrongWayArrow(void) {
+    Mtx view;
+    Mtx mtx;
+    Mtx rot;
+    Mtx44 proj;
+    Vec eye;
+    Vec up = { 0.0f, 1.0f, 0.0f };
+    Vec target;
+    GXColor color = { 255, 0, 0, 255 };
+    RaceContext* ctx;
+
+    if (GameKind_80690fe6 == 7 || GameKind_80690fe6 == 4) {
+        return;
+    }
+    ctx = &RaceContexts[PlayerWindowToRender];
+    if (ctx->numFramesWrongWay == 0 || ctx->raceFinished || ctx->retireStatus) {
+        return;
+    }
+    eye.x = Cameras[PlayerWindowToRender].camPos.x;
+    eye.y = Cameras[PlayerWindowToRender].camPos.y;
+    eye.z = Cameras[PlayerWindowToRender].camPos.z;
+    target.x = Cameras[PlayerWindowToRender].camForward.x;
+    target.y = 0.0f;
+    target.z = Cameras[PlayerWindowToRender].camForward.z;
+    PSVECAdd(&eye, &target, &target);
+    C_MTXLookAt(view, &eye, &up, &target);
+    MTXPerspective(proj, UI_fov_Y, 4.0f / 3.0f, 16.0f, 4096.0f);
+    GXSetProjection(proj, GX_PERSPECTIVE);
+    color.r = RaceContexts[PlayerWindowToRender].arrowColorR;
+    color.g = RaceContexts[PlayerWindowToRender].arrowColorG;
+    color.b = RaceContexts[PlayerWindowToRender].arrowColorB;
+    color.a = RaceContexts[PlayerWindowToRender].arrowOpacity;
+    GXSetChanMatColor(GX_COLOR0A0, color);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetCullMode(GX_CULL_FRONT);
+    MTXRotRad(rot, 'x', (f32)(20.0 * M_PI / 180.0));
+    PSMTXConcat(ctx->someMatrix, rot, mtx);
+    PSMTXConcat(view, mtx, mtx);
+    GXLoadPosMtxImm(mtx, GX_PNMTX0);
+    DrawQvObject(&ArrowQvStruct, 0);
+    GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_NOOP);
+    GXSetProjection(Cameras[PlayerWindowToRender].projMtx, GX_PERSPECTIVE);
 }

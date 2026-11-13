@@ -113,6 +113,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The same with `extsh` after the join is an `s16` flag: `allDone = a != 0 || b != 0;` (UpdateRaceLogic).
 - **`cror eq, lt, eq; beq <loop step>` at the top of a loop body is `if (a <= b) continue;`.**
   Seen here: `for (i = 0; i < n; i++, idx = buoy->prevCourseIdx) { ...; if (d <= segLen) continue; ...; break; }` gave it, while `if (d > segLen) { ...; break; } idx = buoy->prevCourseIdx;` gave `ble`, and an `if (d <= segLen) { idx = ...; } else { ...; break; }` put the `idx` arm first (UpdatePlayerRaceProgress).
+- **`ble L; b M; L: mr rX, rY; M:` after `if (t < 0) t = 0;` is an integer clamp written as a ternary.**
+  Seen here: `timeMs = timeMs > 599999 ? 599999 : timeMs;` (DrawClassificationRaceTime, DrawLapSplitDiff), where `if (timeMs > 599999) timeMs = 599999;` gave `ble L; mr` (that `if` is what DrawHudTotalTime and DrawHudLapTime have).
 - **`bge L; b M; L:` for a clamp of `t` into `[0, max]` is a nested ternary.**
   Seen here: `frac = t < 0.0f ? 0.0f : (t > 0.9999f ? 0.9999f : t);` where `frac = 0.0f; if (!(t < frac)) { frac = 0.9999f; if (!(t > frac)) frac = t; }` gave other branches (UpdatePlayerCoursePosition, 233 to 197 by try_variants).
 - **Identical bodies after compares with different constants are separate `else if` branches.**

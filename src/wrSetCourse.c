@@ -1497,7 +1497,7 @@ s32 GetCourseOutBuoyGridCell(u8** indices, f32 x, f32 z) {
     return CourseOutBuoyGridCount[cellX][cellZ];
 }
 
-s32 CheckPosIsOutOfCourse(f32 x, f32 z) {
+s16 CheckPosIsOutOfCourse(f32 x, f32 z) {
     AABB2* aabb;
 
     if ((GameKind_80690fe6 == 5 || (GameKind_80690fe6 == 4 && CourseId == 0))

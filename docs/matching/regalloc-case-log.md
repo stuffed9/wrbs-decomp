@@ -29,6 +29,7 @@ Try this first when the instructions match but the registers or the load order d
 - **`x = ++x % n`**: a store of `x + 1` followed by a modulo of the same value without reloading it (wrBreakable `NextFragment`).
   `x++; x = x % n;` reloads, `x = (x + 1) % n` stores once.
 - **Values computed before the statements that store them**: a `mulli` for `% 60` and `% 1000` ahead of the first `stb` means `secs = ...; ms = ...;` come first, followed by the stores (DrawOpeningRecordTime: 64 wrong lines to 0).
+  Seen here too: `min = timeMs / 1000 / 60; sec = timeMs / 1000 % 60; frac = timeMs % 1000;` before the `str[i] = ...` stores matched DrawHudTotalTime (43 wrong lines to 0, where only `sec` and `frac` were locals), DrawHudLapTime and DrawLapSplitDiff; the divisions written in each store got 116 by try_variants, `sec` and `frac` alone 58, all three 34 (DrawClassificationRaceTime).
 - **Stores out of source order**: two assignments in a row can come out in the other order.
   Independent stores of constants to globals can also be reordered by the scheduler: four settings stores in ResetGameDataToDefaults matched with six different source orders, so the first one that matches is not evidence of the original order.
 - **A constant stored twice gets the lower register when its first store is later in the source.**
