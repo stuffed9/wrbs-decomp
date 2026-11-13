@@ -5,6 +5,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 
 - `.sdata`/`.sbss`/`.sdata2` hold objects of 8 bytes or less; bigger ones go to `.data`/`.bss`/`.rodata`.
   `const` initialized data goes to `.rodata`/`.sdata2` (float literals end up in `.sdata2`).
+  So consecutive `f32` labels in `.sbss` that look like a `Vec` are separate globals: a `Vec` (12 bytes) would be in `.bss` and addressed with `lis; addi`, not `sda21` (wrAnimal's `AnimalRefPlayerPosX`, `Y`, `Z`, InitAnimals).
 - **Small arrays go to `.sdata` too.** An 8-byte table found in `.data` was declared without a size first (quickView's `VtxIndexTypes` and `VtxClrAttrs`, which binView reaches through separate bases).
   An array declared without a size (`names[]`) always goes to `.data` (SMS).
 - **String literals of 8 bytes or less go to `.sdata`**, longer ones to `.data`, each in order of first use.
@@ -21,6 +22,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   `.sbss` never pools.
   Seen here: our `VoiceSfxQueue` uses show up as `...bss.0`; objdiff resolves them fine.
   Seen here: quickView's functions address its whole `.data` (tables, then strings) from `TexCoordIds`, so our `.data` must match byte for byte before their offsets do.
+  Seen here too: with wrAnimal's `.bss` defined in the TU (a `static` count array first, then the globals by first use), ResetAnimals went from 94 wrong lines to 14 (frame only) and FreeAnimals to 0; with the objects `extern`, ours didn't keep the pool base live across the loop.
 - **Pooling needs `static` objects** (seen in wrLoader).
   With a global queue struct, `LoaderAddFile` addressed it directly.
   Making it `static` made MWCC address it from `...bss.0`, like the original.

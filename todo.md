@@ -36,7 +36,7 @@
   `UpdateJetSkiWakes` waits for the `.rodata` pool: it reads `lbl_8016D698` as `lbl_8016D678 + 0x28`, so the pool's objects have to be `static` in the TU, and their extent (up to at least `0x8016D898`) comes from `UpdateJetSkiSprayParticles`.
   Its `.rodata` (from `0x8016D678`, pooled) is still `extern`: `UpdateJetSkiSprayParticles` reads more objects in it, and two `Vec[4][4]` local initializers sit at `0x8016D8A0` and `0x8016D960`.
   wrRainDroplets.c was split off at `0x8002EF00` (see its commit); both file names are guesses.
-- **wrAnimal.c** is one TU (`find_tu_boundaries.py` finds no boundary inside it); 18 of 63 functions are written.
+- **wrAnimal.c** is one TU (`find_tu_boundaries.py` finds no boundary inside it); 33 of 63 functions are written.
   Its `.data` strings are reached from the pool base `lbl_8025FD60` (`addis; subi`), so VerifyQuickViewScene waits for `.data`.
   Its `.bss` from `0x805A4E70` holds `Animals`, `AnimalOBBs`, `AnimalPrisms` (128 entries, the limit in RegisterAnimalPrisms), then `lbl_805ADB08` (80 `FileContents`, one per animal type, filled by InitAndLoadAnimals), `lbl_805ADD88` (80 `DVDFileInfo` copies of the Animals.all file info), `AnimalsAllEntryTable` and `AnimalQvStructArray`.
   `AnimalTypes`, `ScenePointer`, `ObjectPointer` and its other `.sbss` globals are still `extern`.

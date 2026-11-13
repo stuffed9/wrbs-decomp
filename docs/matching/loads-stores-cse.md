@@ -58,6 +58,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 
 - **A chained assignment reuses the value without a reload**: `stw r4, 4(r8); stw r4, 0(r7)` comes from `a[i] = b[i][1] = f(...)`.
   Seen here: two statements, with the second reading `b[i][1]` back, added a `lwz` (CreateCardSaveFile).
+  Seen here the other way: `VelX = VelY = VelZ = 0.0f;` stores Z, Y, X and then reloads `VelX` for a later read, while `VelZ` is propagated as 0; three statements folded everything to a constant (InitAnimals, 37 wrong lines to 0).
 - **Not solved: loads scheduled before stores to a local array**: `li r0, 8; lha r5, global; stw r0, 0x74(r1)`, where our build keeps the store first.
   Seen here: MemCardDraw, DrawSaveMenuScreen and SaveConfirmPopupDraw.
   `int lines[]` and `u32 lines[]` don't compile without casts at the call, and wrapping the array in a struct made it worse (527 to 572 wrong lines).

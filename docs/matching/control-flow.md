@@ -122,5 +122,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The same shape on a global: `ResetComboStartRetrace = ResetComboStartRetrace == 0 ? VIGetRetraceCount() : ResetComboStartRetrace;` (HandleDiscError).
 - **Exit code in the middle of a loop, ending with `b <epilogue>`, is a `return` inside the loop, not a `break`.**
   Seen here: the cleanup after the disc error loop sits where `DVDCheckDisk() == TRUE` is tested, as the `else` of `if (DVDCheckDisk() != TRUE) {...}`; with `break` and the cleanup after the loop, MWCC put it at the end (HandleDiscError, 82 wrong lines to 7).
+- **An `else` that clears fields and branches straight to the epilogue, placed before a loop, is an `else` with a `return`, and the loop comes after the `if`/`else`.**
+  Seen here: `if (def->collisionType == 1) { set the list } else { clear it; return; } for (...)` where the loop inside the `if` gave a different block order (RegisterAnimalOBBs, 128 wrong lines to 0, and RegisterAnimalPrisms).
 - **`mr. rF, r0` after a flag assigned from a condition is `flag == FALSE` in the next test; `!flag` gives `cmpwi r0, 0; mr rF, r0`.**
   Seen here: `error = status == ... || ...; if (error == FALSE && fade == 0)` (HandleDiscError, 7 wrong lines to 0, jump-table labels aside); `if (!(error = ...) && fade == 0)` also matched.

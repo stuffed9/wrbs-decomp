@@ -94,6 +94,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The callee's code is the same for both spellings (waveBG's score didn't change).
 - **`clrlwi r0, r3, 24; xoris r0, r0, 0x8000` before an int-to-float conversion is `x & 0xFF`, not a `(u8)` cast.**
   Seen here: `(u8)rand() * c` used the unsigned conversion with no `xoris`, `(f32)rand() * c` had no `clrlwi`, and `(rand() & 0xFF) * c` gave both, as the original does (UpdateLightning).
+- **Not solved: `anotherRand() & 0xF` converted with the unsigned constant (`0x4330000000000000`, no `xoris`) in a file where `(anotherRand() & 0x1FF) - 256` and `buoy.x + (anotherRand() & 0x1FF)` are signed.**
+  Seen here: InitBirdAnimal and InitFishAnimal (`200.0f + 10.0f * (anotherRand() & 0xF)`) and InitDolphinAnimal (`i * (anotherRand() & 500)`, a `mullw` converted unsigned); written with `0xFU` and `500U` for now, `anotherRand` returns `s32`.
+  Maybe a macro with an unsigned cast or constant.
 - **`fneg` of a constant that was just stored is `b = -a;` after `a = -c;`.**
   Seen here: `minX = -4096.0f; ...; maxX = -minX;` loads -4096 once and negates it, and `maxX = 4096.0f` reused the register of an earlier 4096 instead (InitRaceProgressAndScores).
 - **`cmpwi` with no `extsh` on a value loaded with `lha` means an `s32` local.**
