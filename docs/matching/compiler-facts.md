@@ -79,6 +79,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: with `s32 x`, `x <= points[0].x` compares unsigned, and after `x -= x0` the division is signed; with `u32 x` the division was `divwu` (EvalSfxCurve, instruction selection only, its registers still differ).
 - **`clrlwi rX, r3, 16` right after a call that returns `u16`, instead of at the use** means the local is `s32`, not `u16`.
   Seen here: wrNameEntry's `DrawNameEntrySpriteDuotone`: `u16 width = GXGetTexObjWidth(..)` delayed the clrlwi and swapped the registers (6 wrong lines); `s32 width` matched.
+- **A `clrlwi rX, r0, 16` after `addi` for a `u16` argument means the value went through an `s32` local.**
+  MWCC drops the conversion when it can see that the expression fits in 16 bits: `f(..., 0x94 + ((type - 15) & 1), ...)` gave a bare `addi r7, r7, 0x94`.
+  Seen here: `s32 sfx = 0x94 + ((animal->type - 15) & 1);` then `f(..., sfx, ...)` gave the original's `addi r0, r7, 0x94; clrlwi r7, r0, 16` (UpdateObjectAnimal); casts inside the expression changed nothing.
 - **`extrwi` for a byte of a signed value** needs the explicit `& 0xFF`: `data[5] = (x >> 8) & 0xFF` gives `extrwi`, `data[5] = x >> 8` gives `srawi` (wrNameEntry's `GenerateResultPasswordCode`).
 - **A `u8` store to a local array reloads globals read earlier** (char stores may alias), so a global read twice around a `stb` is loaded twice (same function).
 - **A value that the original keeps in `r4` up to a call to `OSReport` (or another varargs function) is an argument we left out.**

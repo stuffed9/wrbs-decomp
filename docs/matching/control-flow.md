@@ -76,6 +76,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - `if (v != 0.0f)` and `if (v)` compare in opposite operand order (`fcmpu f2,f1` vs `f1,f2`).
   Seen here: a chain of `if (a) { x = a; } else if (b) { x = b; }` with `x` starting at `0.0f` compares `fcmpu fField, fX`; `field != x` gave the operands reversed (UpdateCameraImpactWobble).
   Seen here too: `fcmpu fWidth, f0.0` is `if (width)`, where `width != 0.0f` and `0.0f != width` both give `fcmpu f0.0, fWidth` (DrawSpriteResized, DrawSpriteResizedCentered).
+  Seen here in a ternary: `y += dist ? dy * (speed / dist) : 0.05f * dy;` gave the original's `fcmpu fDist, f0.0`, where `dist != 0.0f` and `0.0f != dist` gave it reversed (UpdateAnimalBuoyancy, 2 wrong lines to 0).
   Seen here in an `||` chain too: `... || jetSki->impactMagWithWallsMaybe)` is `lfs f1, field; lfs f0, 0.0; fcmpu f1, f0`, and the `else` reuses `f0` for its `0.0f` store (UpdateJetSkiPhysicsParamsAndTricks).
 - **`a = b = v;` stores `b` first**, so the stores tell you the order of the chain (InitCameras, StopSongSeqs, LoadSongBank).
   The compare keeps the source's operand order: `a > b` gives `fcmpo cr0, a, b` (SMS).
@@ -102,6 +103,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `case 1: field = 0; qv = ...; objIdx = 7;` falls through into `default: field = 0; break;` in the original (BuildCourseOutBuoyGrid); the case order in the source (`2, 3`, then `4`, then `1`) is also the order of the blocks.
   Seen here: the roll windup in UpdateJetSkiPhysicsParamsAndTricks; `case 0: break;` inside the `switch` gives another tree.
 
+- **`li r0, A; cmpwi; beq L; cmpwi; beq L; ...; bne M; L: li r0, B; M:` is a local set to `A`, then set to `B` by an `if` with an `||` chain.**
+  Seen here: `s32 sfx = 0x8C; if (type == 15 || type == 67 || type == 18 || type == 70) { sfx = 0x8D; }` before the call matched; the same test as a ternary in the argument (`... ? 0x8D : 0x8C`) built a flag for each `||` operand (`li r0, 1; mr r3, r0; ...`), about 25 extra lines (UpdateObjectAnimal).
 - **`ble L; b M; L: fmr rX, rY; M:` is a clamp written as a ternary that assigns a variable to itself.**
   `scale = -extra; scale = pushed < scale ? scale : pushed;` (PlayerControlJetSki, 149 wrong lines to 75) and `one = 1.0f; one = s > one ? one : s;` (ApplyForcesAndStepJetSkiPhysics).
   An `if` with an empty `then` does not give this shape: MWCC drops the empty branch.

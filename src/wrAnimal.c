@@ -9,6 +9,7 @@
 #include <wr/editMesh.h>
 #include <wr/coursefiles.h>
 #include <wr/filecontents.h>
+#include <wr/gamekind.h>
 #include <wr/gamestate.h>
 #include <wr/jetski.h>
 #include <wr/mathUnk_80099F88.h>
@@ -24,6 +25,7 @@
 #include <wr/wrEffects.h>
 #include <wr/wrMain.h>
 #include <wr/wrSetCourse.h>
+#include <wr/wrSoundQueue.h>
 #include <wr/wrSpatialSound.h>
 
 #define MAX_ANIMAL_TYPES 80
@@ -67,6 +69,10 @@ extern f32 AnimalRefPlayerDirZ;
 extern f32 AnimalRefPlayerSpeed;
 extern f32 AnimalRefPlayerMaxSpeed;
 extern f32 lbl_806913E8;
+extern u8 PitCrewVoiceEnabledMaybe;
+extern f32 AnimalHeadingDelta;
+extern f32 lbl_806913F8; // the speed that AnimalFollowBuoyPath moves the animal at
+extern f32 lbl_806913FC; // the animal's horizontal speed, in AnimalFollowBuoyPath
 extern f32 AnimalWaterHeight;
 extern RaceContext RaceContexts[];
 extern s32 RaceMusicActive;
@@ -1642,6 +1648,130 @@ void UpdateDefaultAnimal(s32 idx) {
     }
 }
 
+void UpdateObjectAnimal(s32 idx) {
+    AnimalStruct* animal = &Animals[idx];
+    AnimData** anims = AnimalDefinitions[animal->type].anims;
+
+    UpdateAnimalBuoyancy(animal);
+    AnimalFollowBuoyPath(idx, AnimalDefinitions[animal->type].arrivalRadius);
+    if (animal->type == HARBOR_FALLING_CRATE) {
+        if (animal->animFrame == 1) {
+            SoundStackPushAtPosition(8000.0f, 2500.0f, &animal->position.x, &animal->position.z, &animal->velocity.x,
+                                     &animal->velocity.z, 0x93, 1);
+            if (PitCrewVoiceEnabledMaybe != 0) {
+                QueueVoiceSfx(0x1B, 0, 0xFFFF, 5, 0, 0);
+            }
+        } else if (animal->animIdx == 0 && animal->animFrame == animal->splashFrame) {
+            Vec pos;
+            Vec params = { 0.5f, 1.0f, 600.0f };
+
+            SoundStackPushAtPosition(8000.0f, 3500.0f, &animal->position.x, &animal->position.z, &animal->velocity.x,
+                                     &animal->velocity.z, 0x94, 0x109);
+            pos.x = animal->position.x;
+            pos.y = CurrentWaterLevel;
+            pos.z = animal->position.z;
+            PSCreate(lbl_802DFD38[5], &pos, &params);
+            CreateWake(animal->position.x, animal->position.z, 190, 20, 150, 30, 1100);
+        }
+    } else if (animal->type == LAKE_FALLING_TREE) {
+        if (animal->animFrame == 1) {
+            if (GameKind.difficulty == 1) {
+                SoundStackPushAtPosition(8000.0f, 2500.0f, &animal->position.x, &animal->position.z, &animal->velocity.x,
+                                         &animal->velocity.z, 0xB3, 0x109);
+                if (PitCrewVoiceEnabledMaybe != 0) {
+                    QueueVoiceSfx(0x1B, 0, 0xFFFF, 5, 0, 0);
+                }
+            }
+        } else if (animal->animIdx == 1 && animal->animFrame == animal->splashFrame) {
+            Vec pos;
+            Vec params = { 1.0f, 250.0f, 250.0f };
+
+            pos.x = animal->position.x;
+            pos.y = CurrentWaterLevel;
+            pos.z = -320.0f + animal->position.z;
+            PSCreate(lbl_802DFD38[5], &pos, &params);
+            SoundStackPushAtPosition(8000.0f, 1500.0f, &animal->position.x, &animal->position.z, &animal->velocity.x,
+                                     &animal->velocity.z, 0x94, 0x109);
+        }
+    } else if (animal->type == FOLLOWER_TROUT) {
+        if (animal->animIdx == 0 && (animal->animFrame == 12 || animal->animFrame == 25)) {
+            Vec pos;
+            Vec params = { 1.0f, 30.0f, 30.0f };
+
+            pos.x = animal->position.x;
+            pos.y = CurrentWaterLevel;
+            pos.z = animal->position.z;
+            PSCreate(lbl_802DFD38[5], &pos, &params);
+        }
+    } else if (animal->type == SLIDING_PENGUIN) {
+        if (animal->animIdx == 1 && animal->animFrame == animal->splashFrame) {
+            Vec pos;
+            Vec params = { 1.0f, 40.0f, 40.0f };
+
+            pos.x = animal->position.x;
+            pos.y = CurrentWaterLevel;
+            pos.z = animal->position.z;
+            PSCreate(lbl_802DFD38[5], &pos, &params);
+        }
+    } else if (animal->type == SWORDFISH) {
+        if (animal->animIdx == 0) {
+            if (animal->animFrame == 7) {
+                Vec pos;
+                Vec params = { 1.0f, 40.0f, 40.0f };
+
+                pos.x = animal->position.x;
+                pos.y = CurrentWaterLevel;
+                pos.z = animal->position.z;
+                PSCreate(lbl_802DFD38[5], &pos, &params);
+            } else if (animal->animFrame == 35) {
+                Vec pos;
+                Vec params = { 1.0f, 75.0f, 75.0f };
+
+                pos.x = animal->position.x;
+                pos.y = CurrentWaterLevel;
+                pos.z = animal->position.z;
+                PSCreate(lbl_802DFD38[5], &pos, &params);
+            }
+        }
+    } else if (animal->animIdx == 0) {
+        if (animal->animFrame == 1) {
+            s32 sfx = 0x8C;
+
+            if (animal->type == 15 || animal->type == ICEBERG_NORMAL || animal->type == ICEBERG_HARD
+                || animal->type == ICEBERG_HARD_STORMY_2) {
+                sfx = 0x8D;
+            }
+            SoundStackPushAtPosition(15000.0f, 8000.0f, &animal->position.x, &animal->position.z, &animal->velocity.x,
+                                     &animal->velocity.z, sfx, 0x109);
+            if (PitCrewVoiceEnabledMaybe != 0) {
+                QueueVoiceSfx(0x1B, 0, 0xFFFF, 0, 1, 0);
+            }
+        } else if (animal->animFrame == animal->splashFrame) {
+            Vec pos;
+            Vec params = { 1.0f, 500.0f, 500.0f };
+
+            s32 sfx = 0x94 + ((animal->type - 15) & 1);
+
+            SoundStackPushAtPosition(8000.0f, 3500.0f, &animal->position.x, &animal->position.z, &animal->velocity.x,
+                                     &animal->velocity.z, sfx, 0x109);
+            pos.x = animal->position.x;
+            pos.y = CurrentWaterLevel;
+            pos.z = animal->position.z;
+            PSCreate(lbl_802DFD38[5], &pos, &params);
+            CreateWake(animal->position.x, animal->position.z, 190, 25, 250, 56, 1500);
+        }
+    }
+    if (animal->animChangeStateMaybe == -1 && anims != NULL) {
+        AnimTrack* track = anims[animal->animIdx]->tracks[0];
+
+        if (animal->animIdx != animal->state && animal->animFrame >= track->numFrames - 1) {
+            animal->animIdx = animal->state;
+            animal->animFrame = 0;
+            animal->animChangeStateMaybe = 0;
+        }
+    }
+}
+
 void UpdateAnimalCullingAndMatrices_PointCull(s32 idx) {
     AnimData** anims;
     s16 i;
@@ -1754,6 +1884,120 @@ void UpdateAnimalCullingAndMatrices_AABBCull(s32 idx) {
     }
 }
 
+void UpdateAnimalBuoyancy(AnimalStruct* animal) {
+    u8 _[8];
+    Vec edge1;
+    Vec edge2;
+    Vec normal;
+    BinObj* obj;
+    f32 depth;
+    f32 y1;
+    f32 y2;
+    f32 y3;
+    f32 targetY;
+    f32 dy;
+    f32 dist;
+    s16 type = animal->type;
+    PAD_STACK(0x10);
+
+    if (AnimalDefinitions[type].field3_0xe == 1 && animal->floatMode != 1
+        && (animal->position.y <= CurrentWaterLevel
+            || (animal->position.x - AnimalRefPlayerPosX) * (animal->position.x - AnimalRefPlayerPosX)
+                    + (animal->position.z - AnimalRefPlayerPosZ) * (animal->position.z - AnimalRefPlayerPosZ)
+                < animal->triggerRadius * animal->triggerRadius)) {
+        animal->floatMode = 1;
+    }
+    if (animal->floatMode == 101) {
+        animal->position.y = CurrentWaterLevel;
+    } else if (animal->floatMode == 1) {
+        animal->velocity.y = 0.8f * animal->velocity.y - 4.0f;
+        depth = AnimalWaterHeight - animal->position.y;
+        if (depth > 0.0f) {
+            if (depth > 40.0f) {
+                depth = 40.0f;
+            }
+            animal->velocity.y += 0.3f * depth;
+        }
+        animal->position.y += animal->velocity.y;
+    } else if (animal->floatMode == 100) {
+        obj = AnimalQvStructArray[animal->type].scenePtr->objectPtrArray[0];
+        animal->velocity.y = 0.8f * animal->velocity.y - 4.0f;
+        depth = AnimalWaterHeight - animal->position.y;
+        if (depth > 0.0f) {
+            if (depth > 40.0f) {
+                depth = 40.0f;
+            }
+            animal->velocity.y += 0.3f * depth;
+        }
+        animal->position.y += animal->velocity.y;
+        y1 = animal->samplePoint1.y;
+        y2 = animal->samplePoint2.y;
+        y3 = animal->samplePoint3.y;
+        animal->samplePoint1.x = obj->aabb.minX;
+        animal->samplePoint1.y = 0.0f;
+        animal->samplePoint1.z = obj->aabb.minZ;
+        animal->samplePoint2.x = obj->aabb.maxX;
+        animal->samplePoint2.y = 0.0f;
+        animal->samplePoint2.z = obj->aabb.minZ;
+        animal->samplePoint3.x = 0.5f * (obj->aabb.minX + obj->aabb.maxX);
+        animal->samplePoint3.y = 0.0f;
+        animal->samplePoint3.z = obj->aabb.maxZ;
+        PSMTXMultVec(animal->mtx, &animal->samplePoint1, &animal->samplePoint1);
+        PSMTXMultVec(animal->mtx, &animal->samplePoint2, &animal->samplePoint2);
+        PSMTXMultVec(animal->mtx, &animal->samplePoint3, &animal->samplePoint3);
+        animal->samplePoint1.y = y1;
+        animal->samplePoint2.y = y2;
+        animal->samplePoint3.y = y3;
+        animal->samplePoint1VelY = 0.8f * animal->samplePoint1VelY - 4.0f;
+        depth = (CurrentWaterLevel + GetWaveHeightAt(animal->samplePoint1.x, animal->samplePoint1.z)) - animal->samplePoint1.y;
+        if (depth > 0.0f) {
+            animal->samplePoint1VelY += 0.3f * (depth > 40.0f ? 40.0f : depth);
+        }
+        animal->samplePoint1.y += animal->samplePoint1VelY;
+        animal->samplePoint2VelY = 0.8f * animal->samplePoint2VelY - 4.0f;
+        depth = (CurrentWaterLevel + GetWaveHeightAt(animal->samplePoint2.x, animal->samplePoint2.z)) - animal->samplePoint2.y;
+        if (depth > 0.0f) {
+            animal->samplePoint2VelY += 0.3f * (depth > 40.0f ? 40.0f : depth);
+        }
+        animal->samplePoint2.y += animal->samplePoint2VelY;
+        animal->samplePoint3VelY = 0.8f * animal->samplePoint3VelY - 4.0f;
+        depth = (CurrentWaterLevel + GetWaveHeightAt(animal->samplePoint3.x, animal->samplePoint3.z)) - animal->samplePoint3.y;
+        if (depth > 0.0f) {
+            animal->samplePoint3VelY += 0.3f * (depth > 40.0f ? 40.0f : depth);
+        }
+        animal->samplePoint3.y += animal->samplePoint3VelY;
+        edge1.x = animal->samplePoint2.x - animal->samplePoint3.x;
+        edge1.y = animal->samplePoint2.y - animal->samplePoint3.y;
+        edge1.z = animal->samplePoint2.z - animal->samplePoint3.z;
+        edge2.x = animal->samplePoint1.x - animal->samplePoint3.x;
+        edge2.y = animal->samplePoint1.y - animal->samplePoint3.y;
+        edge2.z = animal->samplePoint1.z - animal->samplePoint3.z;
+        PSVECCrossProduct(&edge1, &edge2, &normal);
+        animal->upMaybe.x = normal.x;
+        animal->upMaybe.y = normal.y;
+        animal->upMaybe.z = normal.z;
+        edge2.x = animal->samplePoint2.x - animal->samplePoint1.x;
+        edge2.y = animal->samplePoint2.y - animal->samplePoint1.y;
+        edge2.z = animal->samplePoint2.z - animal->samplePoint1.z;
+        PSVECCrossProduct(&edge2, &normal, &edge1);
+        animal->forwardMaybe.x = edge1.x;
+        animal->forwardMaybe.y = edge1.y;
+        animal->forwardMaybe.z = edge1.z;
+    } else {
+        if (type == MANTA_RAY) {
+            targetY = CurrentWaterLevel + LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.y - 70.0f;
+        } else {
+            targetY = LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.y;
+        }
+        if (ABS(animal->position.y - targetY) > 5.0f) {
+            dy = targetY - animal->position.y;
+            dist = sqrtf((animal->position.x - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x) * (animal->position.x - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x)
+                         + (animal->position.z - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.z) * (animal->position.z - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.z));
+            animal->position.y += dist ? dy * (animal->targetSpeed / dist) : 0.05f * dy;
+        }
+    }
+}
+
 void UpdatePenguinAnimal(s32 idx) {
     AnimalStruct* animal = &Animals[idx];
 
@@ -1814,6 +2058,195 @@ void UpdateYellowHeliCullingAndMatrices(s32 idx) {
     PSMTXConcat(CurViewMtx, animal->mtx, *animal->mtxs[PlayerWindowToRender]);
     if (animal->reflectLODmode != 0) {
         PSMTXConcat(lbl_8039E134, animal->mtx, *animal->reflectionMtxs[PlayerWindowToRender]);
+    }
+}
+
+// TODO: float registers only: in the player distance test, ours puts dz in f1 and triggerRadius in f4, the original
+// triggerRadius in f1 and dz in f3.
+void AnimalFollowBuoyPath(s32 idx, f32 arrivalRadius) {
+    AnimalStruct* animal = &Animals[idx];
+    f32 targetX = animal->targetOffsetMaybe.x + LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x;
+    f32 targetZ = animal->targetOffsetMaybe.z + LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.z;
+    f32 angle = Vec2ToAngleDeg(targetX - animal->position.x, -(targetZ - animal->position.z));
+    f32 turnRate;
+    f32 fastTurn;
+    s32 yawIdx;
+
+    AnimalHeadingDelta = Normalize_Minus180_180(angle - animal->yaw);
+    if (AnimalHeadingDelta != 0.0f && angle != 0.0f) {
+        turnRate = AnimalDefinitions[animal->type].turnRate;
+        if (turnRate <= 1.0f) {
+            fastTurn = 1.0f + turnRate;
+        } else {
+            fastTurn = 2.5f * turnRate;
+        }
+        if (AnimalHeadingDelta >= turnRate) {
+            animal->yaw = Normalize0_360(animal->yaw + turnRate);
+            animal->yaw = AnimalHeadingDelta > 45.0f ? Normalize0_360(animal->yaw + fastTurn) : animal->yaw;
+        } else if (AnimalHeadingDelta <= -turnRate) {
+            animal->yaw = Normalize0_360(animal->yaw - turnRate);
+            animal->yaw = AnimalHeadingDelta < -45.0f ? Normalize0_360(animal->yaw - fastTurn) : animal->yaw;
+        }
+        animal->roll = Normalize_Minus180_180(animal->roll + 0.1f * Normalize_Minus180_180(AnimalHeadingDelta / 3.0f - animal->roll));
+        animal->roll = animal->roll > 45.0f ? 45.0f : animal->roll;
+        animal->roll = animal->roll < -45.0f ? -45.0f : animal->roll;
+    }
+    lbl_806913FC = sqrtf(animal->velocity.x * animal->velocity.x + animal->velocity.z * animal->velocity.z);
+    animal->pitch = animal->type == YELLOW_HELICOPTER ? lbl_806913FC / 7.0f : animal->pitch;
+    lbl_806913F8 = lbl_806913FC + 0.15f * (animal->targetSpeed * ((180.0f - ABS(AnimalHeadingDelta)) / 180.0f) - lbl_806913FC);
+    if ((animal->position.x - targetX) * (animal->position.x - targetX) + (animal->position.z - targetZ) * (animal->position.z - targetZ) < arrivalRadius * arrivalRadius) {
+        if ((animal->position.x - AnimalRefPlayerPosX) * (animal->position.x - AnimalRefPlayerPosX)
+                + (animal->position.z - AnimalRefPlayerPosZ) * (animal->position.z - AnimalRefPlayerPosZ)
+                < animal->triggerRadius * animal->triggerRadius
+            && (animal->minLap == 0 || animal->minLap <= RaceContexts[0].currentLap)) {
+            if (animal->type == 30 && animal->animChangeStateMaybe != -1) {
+                SoundStackPushAtPosition(15000.0f, 8000.0f, &animal->position.x, &animal->position.z, &animal->velocity.x, &animal->velocity.z, 0x91, 1);
+            }
+            if ((animal->type == ELEPHANT || animal->type == ELEPHANT_ANIMATED) && animal->animChangeStateMaybe != -1 && animal->state == 1) {
+                SoundStackPushAtPosition(8000.0f, 3500.0f, &animal->position.x, &animal->position.z, &animal->velocity.x, &animal->velocity.z, 0xAD, 0x488001);
+            }
+            if (animal->collisionType == 1 && animal->obbList == NULL) {
+                RegisterAnimalOBBs(animal);
+            } else if (animal->collisionType == 5 && animal->prismList == NULL) {
+                RegisterAnimalPrisms(animal);
+            }
+            yawIdx = (4096 / 360.0f) * animal->yaw;
+            animal->velocity.x = lbl_806913F8 * SinTable[(yawIdx + 0x400) & 0xFFF];
+            animal->velocity.z = lbl_806913F8 * SinTable[yawIdx & 0xFFF];
+            animal->position.x += animal->velocity.x;
+            animal->position.z += animal->velocity.z;
+            if (LoadedAnimalBuoys[animal->nextBuoyIdx].animIdx > -1) {
+                animal->state = LoadedAnimalBuoys[animal->nextBuoyIdx].animIdx;
+                animal->stateTimer = 0;
+                animal->animChangeStateMaybe = -1;
+            }
+            if (LoadedAnimalBuoys[animal->nextBuoyIdx].speed == -2.0f) {
+                animal->targetSpeed = AnimalRefPlayerSpeed;
+                animal->targetSpeed = animal->targetSpeed < 30.0f ? 30.0f : animal->targetSpeed;
+            } else if (LoadedAnimalBuoys[animal->nextBuoyIdx].speed == -3.0f) {
+                animal->targetSpeed = 10.0f + AnimalRefPlayerSpeed;
+                animal->targetSpeed = animal->targetSpeed < 40.0f ? 40.0f : animal->targetSpeed;
+            } else if (LoadedAnimalBuoys[animal->nextBuoyIdx].speed == -4.0f) {
+                animal->targetSpeed = 20.0f + AnimalRefPlayerSpeed;
+                animal->targetSpeed = animal->targetSpeed < 50.0f ? 50.0f : animal->targetSpeed;
+            } else if (LoadedAnimalBuoys[animal->nextBuoyIdx].speed != -1.0f) {
+                animal->targetSpeed = LoadedAnimalBuoys[animal->nextBuoyIdx].speed;
+            }
+            if (LoadedAnimalBuoys[animal->nextBuoyIdx].animIdx == -2) {
+                animal->position.x = LoadedAnimalBuoys[animal->nextBuoyIdx].initPosition.x;
+                animal->position.z = LoadedAnimalBuoys[animal->nextBuoyIdx].initPosition.z;
+            }
+            animal->curBuoyIdx = animal->nextBuoyIdx;
+            animal->nextBuoyIdx = LoadedAnimalBuoys[animal->curBuoyIdx].nextBuoyIdx;
+            animal->triggerRadius = LoadedAnimalBuoys[animal->curBuoyIdx].triggerRadius;
+        }
+    } else {
+        yawIdx = (4096 / 360.0f) * animal->yaw;
+        animal->velocity.x = lbl_806913F8 * SinTable[(yawIdx + 0x400) & 0xFFF];
+        animal->velocity.z = lbl_806913F8 * SinTable[yawIdx & 0xFFF];
+        animal->position.x += animal->velocity.x;
+        animal->position.z += animal->velocity.z;
+    }
+}
+
+void UpdateDolphinBehavior(s32 idx) {
+    AnimalStruct* animal = &Animals[idx];
+    PAD_STACK(8);
+
+    switch (animal->state) {
+    case 0:
+    case 2:
+        if (animal->animIdx != 1) {
+            if (animal->animFrame >= AnimalDefinitions[animal->type].anims[animal->animIdx]->tracks[0]->numFrames - 1) {
+                animal->animIdx = 1;
+                animal->animFrame = 0;
+                animal->animChangeStateMaybe = 1;
+            } else if (animal->animIdx == 0 && animal->animFrame == 55
+                       && (RaceMusicActive != 0 || GameKind_80690fe6 == 4 || GameKind_80690fe6 == 5 || GameKind_80690fe6 == 7)) {
+                SoundStackPushAtPosition(6000.0f, 2000.0f, &animal->position.x, &animal->position.z, &animal->velocity.x,
+                                         &animal->velocity.z, 0x50, 0x41F001);
+            }
+        }
+        if (ABS(animal->position.y - AnimalWaterHeight) > 40.0f) {
+            animal->position.y = animal->position.y > AnimalWaterHeight - 20.0f ? animal->position.y - 4.67f : 2.0f + animal->position.y;
+        } else {
+            animal->position.y = animal->position.y > AnimalWaterHeight - 20.0f ? animal->position.y - 0.67f : 0.67f + animal->position.y;
+        }
+        break;
+    case 1:
+        if (animal->animIdx != 0) {
+            if (animal->animFrame >= AnimalDefinitions[animal->type].anims[animal->animIdx]->tracks[0]->numFrames - 1) {
+                animal->animIdx = 0;
+                animal->animFrame = 0;
+                animal->animChangeStateMaybe = 1;
+            }
+        } else {
+            animal->state = 0;
+        }
+        if (ABS(animal->position.y - AnimalWaterHeight) > 40.0f) {
+            animal->position.y = animal->position.y > AnimalWaterHeight - 20.0f ? animal->position.y - 4.67f : 2.0f + animal->position.y;
+        } else {
+            animal->position.y = animal->position.y > AnimalWaterHeight - 20.0f ? animal->position.y - 0.67f : 0.67f + animal->position.y;
+        }
+        break;
+    case 3:
+        if (animal->animIdx != 3) {
+            if (animal->animFrame >= AnimalDefinitions[animal->type].anims[animal->animIdx]->tracks[0]->numFrames - 1) {
+                animal->animIdx = 3;
+                animal->animFrame = 0;
+                animal->animChangeStateMaybe = 1;
+            }
+        } else {
+            animal->state = 0;
+        }
+        break;
+    case 4:
+        if (animal->animIdx != 2) {
+            if (animal->animFrame >= AnimalDefinitions[animal->type].anims[animal->animIdx]->tracks[0]->numFrames - 1) {
+                animal->animIdx = 2;
+                animal->animFrame = 0;
+                animal->animChangeStateMaybe = 1;
+            }
+        } else {
+            animal->state = 0;
+        }
+        break;
+    case 6:
+        if (ABS(animal->position.y - AnimalWaterHeight) > 40.0f) {
+            animal->velY = animal->position.y > AnimalWaterHeight - 20.0f ? animal->velY - 4.67f : 2.0f + animal->velY;
+        } else {
+            animal->velY = animal->position.y > AnimalWaterHeight - 20.0f ? animal->velY - 0.67f : 0.67f + animal->velY;
+        }
+        animal->velY = animal->stateTimer < 3 ? animal->velY - 10.0f : animal->velY;
+        animal->velY = animal->stateTimer >= 10 && animal->stateTimer <= 15 ? 30.0f + animal->velY : animal->velY;
+        animal->velY *= 0.8f;
+        animal->pitch = Normalize_Minus180_180(-1.0 * animal->velY);
+        animal->pitch = animal->pitch > 90.0f ? 90.0f : animal->pitch;
+        animal->pitch = animal->pitch < -90.0f ? -90.0f : animal->pitch;
+        animal->position.y += animal->velY;
+        animal->stateTimer = (animal->stateTimer + 1) % 65535;
+        break;
+    }
+    if ((animal->animIdx == 2 && animal->animFrame == 58) || (animal->animIdx == 3 && animal->animFrame == 52)) {
+        Vec pos;
+        Vec params = { 1.0f, 50.0f, 50.0f };
+
+        SoundStackPushAtPosition(6000.0f, 2000.0f, &animal->position.x, &animal->position.z, &animal->velocity.x,
+                                 &animal->velocity.z, 0x6C + (rand() & 1), 1);
+        pos.x = animal->position.x;
+        pos.y = CurrentWaterLevel;
+        pos.z = animal->position.z;
+        PSCreate(lbl_802DFD38[5], &pos, &params);
+    } else if ((animal->animIdx == 2 && animal->animFrame == 32) || (animal->animIdx == 3 && animal->animFrame == 28)) {
+        Vec pos;
+        Vec params = { 1.0f, 40.0f, 40.0f };
+
+        SoundStackPushAtPosition(6000.0f, 2000.0f, &animal->position.x, &animal->position.z, &animal->velocity.x,
+                                 &animal->velocity.z, 0x6C + (rand() & 1), 1);
+        pos.x = animal->position.x;
+        pos.y = CurrentWaterLevel;
+        pos.z = animal->position.z;
+        PSCreate(lbl_802DFD38[5], &pos, &params);
     }
 }
 

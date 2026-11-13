@@ -32,6 +32,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: adding `.data` to waveBG took `WaveBGUpdate` from 8 wrong lines to 0, with no source change.
   `missing` means no function of that name is in our .o, which can just be a name mismatch with `symbols.txt`.
   Seen here: the `static` `WriteCallback` and `EraseCallback` of CARDBlock, CARDDir and CARDWrite were `missing` under prefixed names, and scored 0 once `symbols.txt` used the SDK names with `scope:local`.
+- **tools/func_diff_nolabels.py** (ours): `func_diff.py --mask` with label names and label lines ignored, for a function with a jump table in a unit whose `.data` isn't split (see `score_unit.py` below).
+  `../venv/Scripts/python.exe tools/func_diff_nolabels.py <unit> <function> [max lines]`, after a build.
+  Seen here: UpdateDolphinBehavior scores 168 in `score_unit.py` and 0 with this tool.
 - **tools/check_unit_data.py** (ours): compares a unit's data sections with its ranges in splits.txt and the DOL, ignoring unrelocated pointers, and lists the symbols of the `.o`.
   `../venv/Scripts/python.exe tools/check_unit_data.py <unit>`.
   Run it once a unit's data is defined: it checks the literals too.
