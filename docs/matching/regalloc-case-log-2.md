@@ -35,6 +35,7 @@ When the same operation comes out with other steps or another operand order.
   Removing the now unused `header` declaration didn't change the frame.
 - **`JetSkis[playerIdx].field` at each use vs a `JetSki*` local**: with the local, the pointer got `r28` and the loop's offsets the registers above it; writing `JetSkis[playerIdx]` out, which MWCC CSEs into one `r31` base, matched (SkinRiderVertsToViewSpace, 40 wrong lines to 0, after the counter and its bound were declared first: 174 to 40).
 - **Reassociated sums**: `width + x + 6` gave the original's `addi r0, x, 6; add r0, width, r0`, while `x + 6 + width` gave `add; addi` (DrawOpeningStuntScore).
+  Seen here the other way: the original's `add rT, y, yOffset; addi rT, rT, 200` before each loop is `y + 200 + yOffset`; `y + yOffset + 200` gave `addi` on `yOffset` first, or one shared `y + yOffset` for all the loops (DrawBuoyMissMarkersMultiplayerHUD, 44 wrong lines to 0; DrawTurboMultiplayerHUD, 121 to 97).
 - **`x & ~(x >> 31)`** (`srawi rT, rX, 31; andc rD, rX, rT`) is in the source.
   Seen here: a clamp to 0..31 written as `x = 31 - x; x &= ~(x >> 31); x = 31 - x; x &= ~(x >> 31);` matches the instructions (`DrawCourseGeometry`).
   A ternary wasn't tried here, so this doesn't rule one out.

@@ -3,7 +3,7 @@
 # Run from wrbs-decomp.
 #   usage: tools/permuter.sh <function> [permuter args, e.g. -j24 --debug]
 fn=$1; shift
-export PATH="$PWD/build/binutils:$PATH"
+export PATH="$(cygpath -u "$PWD")/build/binutils:$PATH"
 # The permuter writes thousands of temp files per minute. Keeping them in one folder lets that folder
 # be excluded from antivirus scanning, which otherwise eats a lot of CPU.
 tmp="$(cygpath -w "$PWD/build/permuter/tmp" 2>/dev/null || echo "$PWD/build/permuter/tmp")"

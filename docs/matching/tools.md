@@ -86,3 +86,4 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Copy `build/GWRE01/asm/<unit>.s`, put an `.L_<address>:` label before each target instruction (the `/* <address> ...` line), and append `.obj jumptable_X, local` with one `.4byte .L_<target>` per entry (the entries come from `dump_data.py` on the table, as `(u8*)Fn + offset`).
   Then run `../tools/m2c/m2c.py --target ppc-mwcc-c --context build/m2c/<unit>.ctx.c --function <fn> <copy>.s`.
   Seen here: NameEntryUpdate and NameEntryDraw (wrNameEntry), 7-entry tables each.
+  `tools/m2c_jumptable.py <unit> <function> <table symbol>` does all of this and prints the draft (UpdateHeadIconGridAnim).

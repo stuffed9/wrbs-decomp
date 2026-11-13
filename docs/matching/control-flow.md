@@ -13,6 +13,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Two branches in a row after a compare with a constant are probably a `switch` compiled as branches; after a compare with a variable, probably a ternary / MIN / MAX.
   MWCC never reorders the cases (SMS).
   A compare constant is not always a case value: MWCC compares against the start of a default range between cases (SMS).
+- **A jump table needs at least 8 case ranges** (`Switch.c`: `case_range_count < 8` gives compares).
+  A range is a run of consecutive values with the same label, and the default values below, between and above the cases count too; empty `case 4: case 5: break;` count as default.
+  Seen here: cases 0-1 (shared), 2, 3, 6, 7 make 7 ranges and compiled to a binary search, while the original's 8-entry table sends 4 and 5 to the end; `case 4: return; case 5: return;` gave two more ranges and the table (UpdateHeadIconGridAnim, 233 wrong lines to 180, most of the rest being the table's labels in a unit without `.data`).
 - **`subi r0, r3, 0x3a; cmplwi r0, 2` on an `s32` is `x == 0x3A || x == 0x3B || x == 0x3C`**: MWCC folds consecutive equalities into one range check.
   Seen here: `x >= 0x3A && x <= 0x3C` gave two compares, and a `switch` gave a jump table for the whole chain, 423 wrong lines against 303 (VerifyAndRepairCardSaveFile).
 - **A `||` chain of `==` against consecutive constants gets a range check; the same test as `!(... && x != a && x != b)` keeps separate compares.**

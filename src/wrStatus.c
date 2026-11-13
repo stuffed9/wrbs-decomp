@@ -13,6 +13,7 @@
 #include <wr/filecontents.h>
 #include <wr/image.h>
 #include <wr/jetski.h>
+#include <wr/mathUnk_8009AA40.h>
 #include <wr/quickview.h>
 #include <wr/qvstruct.h>
 #include <wr/racecontext.h>
@@ -77,6 +78,13 @@ extern f32 LapBannerTimerP1;
 extern f32 lbl_8069198C;
 extern s16 LastSeenLapPerPlayer[MAX_HUMAN_PLAYERS];
 extern s32 ShowLapSplitVsRival;
+extern s32 LapSplitRivalPlayerId;
+extern s32 LapSplitDiffVsRival;
+extern s16 HudPulseFalling;
+extern s16 HudPulseAlpha;
+extern s16 HudSlowPulseFalling;
+extern s16 HudSlowPulseAlpha;
+extern s32 lbl_80691E40;
 extern BOOL IsRaceEndLeaderboardCameraActive;
 extern s16 lbl_806918C8;
 extern s32 lbl_806918D0;
@@ -120,6 +128,9 @@ extern s16 MaxBuoyMisses;
 extern s32 MenuFadeAlpha;
 extern u32 ScreenTransitionFlags;
 extern f32 HudSlowPulseFactor;
+
+// Defined later in this file.
+void DrawLapSplitDiff(s32 timeMs, BOOL behind);
 
 // The animation of one racer's head icon in the rank grid (UpdateHeadIconGridAnim).
 typedef struct HeadIconGridAnim {
@@ -170,9 +181,11 @@ s16 lbl_802E3794[40] = {
 };
 // The turbo meter's pips (DrawTurboHUD draws the first 4).
 u16 TurboPipPositions[5][2] = { { 456, 423 }, { 485, 423 }, { 515, 423 }, { 544, 423 }, { 534, 422 } };
-s16 lbl_802E37F8[10] = { 493, 220, 515, 220, 537, 220, 559, 220, 551, 220 };
-s16 lbl_802E380C[42] = {
-    183, 220, 205, 220, 227, 220, 249, 220, 241, 220, 563, 559, 560, 559, 560, 559, 559, 560, 96, 137, 178,
+// The turbo pips of the split screen windows, right side (layouts 0 and 1) and left side.
+u16 TurboPipPositionsMultiRight[5][2] = { { 493, 220 }, { 515, 220 }, { 537, 220 }, { 559, 220 }, { 551, 220 } };
+u16 TurboPipPositionsMultiLeft[5][2] = { { 183, 220 }, { 205, 220 }, { 227, 220 }, { 249, 220 }, { 241, 220 } };
+s16 lbl_802E3820[32] = {
+    563, 559, 560, 559, 560, 559, 559, 560, 96, 137, 178,
     219, 260, 301, 342, 383, 22,  22,  23,  23,  23,  16,  23,  23,  -3,  0,   0,   2,   -1,  -1, -3, -1,
 };
 
@@ -186,7 +199,8 @@ static f32 CourseOutDigitScale[MAX_HUMAN_PLAYERS]; // 0xB0
 static f32 StuntTimeDigitScale[MAX_HUMAN_PLAYERS]; // 0xC0
 static s16 lbl_80633060[MAX_HUMAN_PLAYERS][5]; // 0xD0
 static s16 lbl_80633088[7]; // 0xF8, [4] is the speedometer's y offset
-static s32 lbl_80633098[8]; // 0x108, TODO: placeholder
+static s16 lbl_80633098[8]; // 0x108, the speed of each HUD part sliding off
+static s16 lbl_806330A8[8]; // 0x118, the slide's acceleration, by player; TODO: the size is a guess
 static s16 lbl_806330B8[7]; // 0x128
 static s16 lbl_806330C8[7]; // 0x138
 static s16 lbl_806330D8[6]; // 0x148
@@ -674,6 +688,271 @@ void DrawReplayHUD(void) {
     DrawSpriteUntinted(ReplaySpritePtr, 457.0f, 393.0f);
 }
 
+// Steps the HUD animations once a frame: the two pulsing alphas, and for each human player the end banner (and
+// with it, once lbl_80691968 is set, the HUD parts sliding off the bottom of the screen), the course out digit and
+// the stunt time digit.
+void UpdateRaceHudAnimations(void) {
+    s32 i;
+    s32 j;
+
+    if (HudPulseFalling) {
+        HudPulseAlpha -= 40;
+        if (HudPulseAlpha <= 50) {
+            HudPulseAlpha = 50;
+            HudPulseFalling = FALSE;
+        }
+    } else {
+        HudPulseAlpha += 40;
+        if (HudPulseAlpha >= 255) {
+            HudPulseAlpha = 255;
+            HudPulseFalling = TRUE;
+        }
+    }
+    if (HudSlowPulseFalling) {
+        HudSlowPulseAlpha -= 20;
+        if (HudSlowPulseAlpha <= 50) {
+            HudSlowPulseAlpha = 50;
+            HudSlowPulseFalling = FALSE;
+        }
+    } else {
+        HudSlowPulseAlpha += 20;
+        if (HudSlowPulseAlpha >= 255) {
+            HudSlowPulseAlpha = 255;
+            HudSlowPulseFalling = TRUE;
+        }
+    }
+    HudPulseFactor = HudPulseAlpha / 255.0f;
+    HudSlowPulseFactor = HudSlowPulseAlpha / 255.0f;
+    for (i = 0; i < MAX_HUMAN_PLAYERS; i++) {
+        if (EndBannerState[i] == 2) {
+            EndBannerScale[i] += 0.1f;
+            EndBannerScale[i] = EndBannerScale[i] > 1.0f ? 1.0f : EndBannerScale[i];
+            if (EndBannerScale[i] == 1.0f) {
+                EndBannerHoldFrames[i]--;
+                if (EndBannerHoldFrames[i] <= 0) {
+                    EndBannerAlpha[i] -= 20;
+                    EndBannerAlpha[i] = EndBannerAlpha[i] < 0 ? 0 : EndBannerAlpha[i];
+                }
+            } else {
+                EndBannerAlpha[i] = 255;
+                EndBannerHoldFrames[i] = 50;
+            }
+            if (lbl_80691968) {
+                for (j = 0; j < 7; j++) {
+                    if (lbl_806330B8[j] > 0) {
+                        lbl_806330B8[j]--;
+                    } else if (lbl_80633088[j] < 550) {
+                        lbl_806330C8[j]++;
+                        if (lbl_806330C8[j] < 3) {
+                            lbl_80633088[j] -= lbl_80633098[j];
+                            lbl_80633098[j] -= lbl_806330A8[i];
+                        } else {
+                            lbl_80633088[j] += lbl_80633098[j];
+                            lbl_80633098[j] += lbl_806330A8[i];
+                        }
+                        lbl_80633088[j] = lbl_80633088[j] >= 550 ? 550 : lbl_80633088[j];
+                    }
+                }
+                lbl_80691E40 = lbl_80633088[0];
+            }
+        } else if (EndBannerState[i] == 1) {
+            if (RaceContexts[i].retireStatus == 1) {
+                RetireBannerDelayFrames[i]++;
+                if (RetireBannerDelayFrames[i] > 15) {
+                    EndBannerIntroFrames[i]++;
+                    if (NumHumanPlayers == 1 &&
+                        (GameKind_80690fe6 == 0 || GameKind_80690fe6 == 1 || GameKind_80690fe6 == 2) &&
+                        EndBannerIntroFrames[i] == 15) {
+                        PlaySfx(15, 127, 64);
+                    }
+                    if (EndBannerIntroFrames[i] >= 80) {
+                        EndBannerIntroFrames[i] = 79;
+                        EndBannerState[i] = 2;
+                    }
+                }
+            } else {
+                EndBannerIntroFrames[i]++;
+                if (NumHumanPlayers == 1 &&
+                    (GameKind_80690fe6 == 0 || GameKind_80690fe6 == 1 || GameKind_80690fe6 == 2) &&
+                    EndBannerIntroFrames[i] == 15) {
+                    PlaySfx(15, 127, 64);
+                }
+                if (EndBannerIntroFrames[i] >= 80) {
+                    EndBannerIntroFrames[i] = 79;
+                    EndBannerState[i] = 2;
+                }
+            }
+        }
+        if (CourseOutDigitAnimActive[i]) {
+            CourseOutDigitScale[i] += 0.1f;
+            CourseOutDigitScale[i] = CourseOutDigitScale[i] > 1.0f ? 1.0f : CourseOutDigitScale[i];
+            if (CourseOutDigitScale[i] == 1.0f) {
+                CourseOutDigitHoldFrames[i]--;
+                if (CourseOutDigitHoldFrames[i] <= 0) {
+                    CourseOutDigitAlpha[i] -= 20;
+                    CourseOutDigitAlpha[i] = CourseOutDigitAlpha[i] < 0 ? 0 : CourseOutDigitAlpha[i];
+                }
+            } else {
+                CourseOutDigitAlpha[i] = 255;
+                CourseOutDigitHoldFrames[i] = 50;
+            }
+        }
+        if (StuntTimeDigitAnimActive[i]) {
+            StuntTimeDigitScale[i] += 0.1f;
+            StuntTimeDigitScale[i] = StuntTimeDigitScale[i] > 1.0f ? 1.0f : StuntTimeDigitScale[i];
+            if (StuntTimeDigitScale[i] == 1.0f) {
+                StuntTimeDigitHoldFrames[i]--;
+                if (StuntTimeDigitHoldFrames[i] <= 0) {
+                    StuntTimeDigitAlpha[i] -= 20;
+                    // The course out alpha, not the stunt time one: a copy-paste slip in the original.
+                    StuntTimeDigitAlpha[i] = StuntTimeDigitAlpha[i] < 0 ? 0 : CourseOutDigitAlpha[i];
+                }
+            } else {
+                StuntTimeDigitAlpha[i] = 255;
+                StuntTimeDigitHoldFrames[i] = 50;
+            }
+        }
+    }
+}
+
+// Starts the lap banner when player 0 starts a new lap, with the split against the racer one place ahead, then
+// draws both while the banner timer runs.
+// TODO: the original frame is 8 bytes bigger (maybe an inlined helper for the rival search), and the RaceContexts
+// base is in r5 with the rank in r4 (r4 and r0 here). `int lap` folds the loop guard like the original.
+void DrawLapBannerAndRivalSplit(s32 player) {
+    RaceContext* race = &RaceContexts[player];
+    s32 ahead;
+    s32 i;
+    int lap;
+    s32 mine;
+    s32 rival;
+
+    if (player == 0) {
+        if (LastSeenLapP1 != race->currentLap) {
+            if (LastSeenLapP1 > 0) {
+                ahead = RaceContexts[0].rank - 1;
+                if (ahead >= 0) {
+                    for (i = 1; i < 8; i++) {
+                        if (RaceContexts[i].rank == ahead) {
+                            mine = 0;
+                            rival = 0;
+                            for (lap = 0; lap < race->currentLap - 1; lap++) {
+                                mine += RaceContexts[0].lapTimes[lap];
+                                rival += RaceContexts[i].lapTimes[lap];
+                            }
+                            LapSplitRivalPlayerId = i;
+                            LapSplitDiffVsRival = mine - rival;
+                            ShowLapSplitVsRival = TRUE;
+                            break;
+                        }
+                    }
+                } else {
+                    ShowLapSplitVsRival = FALSE;
+                }
+            } else {
+                ShowLapSplitVsRival = FALSE;
+            }
+            LastSeenLapP1 = race->currentLap;
+            LapBannerTimerP1 = 2.0f;
+        }
+        if (LapBannerTimerP1 > 1.0f) {
+            if (TransitionStateMaybe == -1) {
+                LapBannerTimerP1 -= 0.04f;
+            }
+            if (ShowLapSplitVsRival) {
+                HeadIconSpritePtr->descriptor = JetSkis[LapSplitRivalPlayerId].character;
+                DrawSpriteUntinted(HeadIconSpritePtr, 228.0f, 166.0f);
+                DrawLapSplitDiff(LapSplitDiffVsRival, TRUE);
+            }
+            if (LastSeenLapP1 == 2) {
+                MessageSpritePtr->descriptor = 19;
+                DrawSpriteScaledCentered(MessageSpritePtr, 259.0f, 127.0f, 1.2f, 1.2f);
+                MessageSpritePtr->descriptor = 18;
+                MessageSpritePtr->alpha = HudPulseAlpha;
+                DrawSpriteScaledCentered(MessageSpritePtr, 259.0f, 127.0f, 1.2f, 1.2f);
+                MessageSpritePtr->alpha = 255;
+            } else if (LastSeenLapP1 == 3) {
+                MessageSpritePtr->descriptor = 14;
+                DrawSpriteScaledCentered(MessageSpritePtr, 213.0f, 127.0f, 1.2f, 1.2f);
+                MessageSpritePtr->descriptor = 13;
+                MessageSpritePtr->alpha = HudPulseAlpha;
+                DrawSpriteScaledCentered(MessageSpritePtr, 213.0f, 127.0f, 1.2f, 1.2f);
+                MessageSpritePtr->alpha = 255;
+            }
+        } else {
+            LapBannerTimerP1 = 1.0f;
+            ShowLapSplitVsRival = FALSE;
+        }
+    }
+}
+
+// The lap banner of one split screen window: starts it when the player starts a new lap, with the split against the
+// racer one place ahead (not drawn here), then draws it while its timer runs.
+// TODO: registers: `race` is copied to another register (`addi r9, r6, 0`) where the original keeps it in r5 with the
+// RaceContexts base in r6; `int` counters, no `race` local and the permuter didn't fix it.
+void DrawLapTextMultiplayerHUD(s32 player) {
+    RaceContext* race = &RaceContexts[player];
+    s32 mine;
+    s32 rival;
+    s32 ahead;
+    s32 i;
+    s32 lap;
+
+    if (race->currentLap != LastSeenLapPerPlayer[player]) {
+        if (LastSeenLapPerPlayer[player] > 0) {
+            ahead = race->rank - 1;
+            if (ahead >= 0) {
+                for (i = 0; i < GameKind.numCharacters; i++) {
+                    if (i != player && RaceContexts[i].rank == ahead) {
+                        mine = 0;
+                        rival = 0;
+                        for (lap = 0; lap < race->currentLap; lap++) {
+                            mine += race->lapTimes[lap];
+                            rival += RaceContexts[i].lapTimes[lap];
+                        }
+                        LapSplitDiffVsRival = mine - rival;
+                        if (race->currentLap != RaceContexts[i].currentLap) {
+                            for (lap = 0; lap < RaceContexts[i].currentLap; lap++) {
+                                LapSplitDiffVsRival += RaceContexts[i].lapTimes[lap];
+                            }
+                        }
+                        LapSplitRivalPlayerId = i;
+                        ShowLapSplitVsRival = TRUE;
+                        break;
+                    }
+                }
+            } else {
+                ShowLapSplitVsRival = FALSE;
+            }
+        } else {
+            ShowLapSplitVsRival = FALSE;
+        }
+        LastSeenLapPerPlayer[player] = race->currentLap;
+        LapBannerTimerPerPlayer[player] = 2.0f;
+    }
+    if (LapBannerTimerPerPlayer[player] > 1.0f) {
+        LapBannerTimerPerPlayer[player] -= 0.04f;
+        if (LastSeenLapPerPlayer[player] == 2) {
+            MessageSpritePtr->descriptor = 19;
+            DrawSpriteScaledCentered(MessageSpritePtr, 259.0f, 197.0f, 1.2f, 1.2f);
+            MessageSpritePtr->descriptor = 18;
+            MessageSpritePtr->alpha = HudPulseAlpha;
+            DrawSpriteScaledCentered(MessageSpritePtr, 259.0f, 197.0f, 1.2f, 1.2f);
+            MessageSpritePtr->alpha = 255;
+        } else if (LastSeenLapPerPlayer[player] == 3) {
+            MessageSpritePtr->descriptor = 14;
+            DrawSpriteScaledCentered(MessageSpritePtr, 213.0f, 197.0f, 1.2f, 1.2f);
+            MessageSpritePtr->descriptor = 13;
+            MessageSpritePtr->alpha = HudPulseAlpha;
+            DrawSpriteScaledCentered(MessageSpritePtr, 213.0f, 197.0f, 1.2f, 1.2f);
+            MessageSpritePtr->alpha = 255;
+        }
+    } else {
+        LapBannerTimerPerPlayer[player] = 1.0f;
+        ShowLapSplitVsRival = FALSE;
+    }
+}
+
 // Draws the split against the course record (a third of the record time per lap) at the start of laps 2 and 3,
 // while the lap banner is up.
 // TODO: control flow: the original branches with `cror; beq` on the timer test, with `bne; b end` on the lap 1
@@ -795,6 +1074,131 @@ void DrawStuntModeRaceHUD(s32 player) {
     Menu2DYOffset = lbl_80633088[4];
     DrawTurboHUD(player);
     Menu2DYOffset = 0;
+}
+
+// Steps the head icon of racer `player` in the rank grid: it pulses when it arrives in a slot, and when the racer's
+// rank changes it waits 4 frames, then slides one slot at a time towards the new rank.
+// TODO: the slides have DrawTurboHUD's differences (`diff` negated in place in the last FABS, `x + step` added in
+// the other order and converted as a signed int). The `return`s of states 4 and 5 give the original's jump table
+// (MWCC needs 8 case ranges); what these states are is unknown.
+void UpdateHeadIconGridAnim(s32 player) {
+    f32 diff;
+    f32 step;
+    s32 shown;
+
+    switch (HeadIconGridAnims[player].state) {
+    case 0:
+    case 1:
+        if (HeadIconGridAnims[player].pulseActive) {
+            if (HeadIconGridAnims[player].pulseGrowing == 1) {
+                HeadIconGridAnims[player].pulse += 0.3f;
+                HeadIconGridAnims[player].pulse =
+                    HeadIconGridAnims[player].pulse > 1.0f ? 1.0f : HeadIconGridAnims[player].pulse;
+                if (HeadIconGridAnims[player].pulse == 1.0f) {
+                    HeadIconGridAnims[player].pulseGrowing = 0;
+                }
+            } else {
+                HeadIconGridAnims[player].pulse -= 0.3f;
+                HeadIconGridAnims[player].pulse =
+                    HeadIconGridAnims[player].pulse < 0.0f ? 0.0f : HeadIconGridAnims[player].pulse;
+                if (HeadIconGridAnims[player].pulse == 0.0f) {
+                    HeadIconGridAnims[player].pulseActive = 0;
+                }
+            }
+        }
+        if (RaceContexts[player].rank > HeadIconGridAnims[player].shownRank) {
+            HeadIconGridAnims[player].state = 7;
+            HeadIconGridAnims[player].delay = 4;
+            HeadIconGridAnims[player].pulseActive = 0;
+        } else if (RaceContexts[player].rank < HeadIconGridAnims[player].shownRank) {
+            HeadIconGridAnims[player].state = 6;
+            HeadIconGridAnims[player].delay = 4;
+            HeadIconGridAnims[player].pulseActive = 0;
+        }
+        break;
+    case 7:
+        HeadIconGridAnims[player].delay--;
+        if (HeadIconGridAnims[player].delay == 0) {
+            if (RaceContexts[player].rank > HeadIconGridAnims[player].shownRank) {
+                HeadIconGridAnims[player].shownRank++;
+                HeadIconGridAnims[player].state = 3;
+                HeadIconGridAnims[player].pulseActive = 0;
+                HeadIconGridAnims[player].targetX = HeadIconGridSlotPositions[0][HeadIconGridAnims[player].shownRank].x;
+                HeadIconGridAnims[player].targetY = HeadIconGridSlotPositions[0][HeadIconGridAnims[player].shownRank].y;
+            } else {
+                HeadIconGridAnims[player].state = 1;
+            }
+        }
+        break;
+    case 6:
+        HeadIconGridAnims[player].delay--;
+        if (HeadIconGridAnims[player].delay == 0) {
+            if (RaceContexts[player].rank < HeadIconGridAnims[player].shownRank) {
+                HeadIconGridAnims[player].shownRank--;
+                HeadIconGridAnims[player].state = 2;
+                HeadIconGridAnims[player].targetX = HeadIconGridSlotPositions[0][HeadIconGridAnims[player].shownRank].x;
+                HeadIconGridAnims[player].targetY = HeadIconGridSlotPositions[0][HeadIconGridAnims[player].shownRank].y;
+            } else {
+                HeadIconGridAnims[player].state = 1;
+            }
+        }
+        break;
+    case 2:
+        shown = HeadIconGridAnims[player].targetX;
+        diff = HeadIconGridAnims[player].targetX - HeadIconGridAnims[player].x;
+        if (!(FABS(diff) < 1e-5f)) {
+            step = diff > 0.0f ? 4.0f : -4.0f;
+            if (!(FABS(diff) < FABS(step))) {
+                shown = HeadIconGridAnims[player].x + step;
+            }
+        }
+        HeadIconGridAnims[player].x = shown;
+        shown = HeadIconGridAnims[player].targetY;
+        diff = HeadIconGridAnims[player].targetY - HeadIconGridAnims[player].y;
+        if (!(FABS(diff) < 1e-5f)) {
+            step = diff > 0.0f ? 4.0f : -4.0f;
+            if (!(FABS(diff) < FABS(step))) {
+                shown = HeadIconGridAnims[player].y + step;
+            }
+        }
+        HeadIconGridAnims[player].y = shown;
+        if (HeadIconGridAnims[player].x == HeadIconGridAnims[player].targetX &&
+            HeadIconGridAnims[player].y == HeadIconGridAnims[player].targetY) {
+            HeadIconGridAnims[player].state = 1;
+            HeadIconGridAnims[player].pulseActive = 1;
+            HeadIconGridAnims[player].pulseGrowing = 1;
+            HeadIconGridAnims[player].pulse = 0.0f;
+        }
+        break;
+    case 3:
+        shown = HeadIconGridAnims[player].targetX;
+        diff = HeadIconGridAnims[player].targetX - HeadIconGridAnims[player].x;
+        if (!(FABS(diff) < 1e-5f)) {
+            step = diff > 0.0f ? 4.0f : -4.0f;
+            if (!(FABS(diff) < FABS(step))) {
+                shown = HeadIconGridAnims[player].x + step;
+            }
+        }
+        HeadIconGridAnims[player].x = shown;
+        shown = HeadIconGridAnims[player].targetY;
+        diff = HeadIconGridAnims[player].targetY - HeadIconGridAnims[player].y;
+        if (!(FABS(diff) < 1e-5f)) {
+            step = diff > 0.0f ? 4.0f : -4.0f;
+            if (!(FABS(diff) < FABS(step))) {
+                shown = HeadIconGridAnims[player].y + step;
+            }
+        }
+        HeadIconGridAnims[player].y = shown;
+        if (HeadIconGridAnims[player].x == HeadIconGridAnims[player].targetX &&
+            HeadIconGridAnims[player].y == HeadIconGridAnims[player].targetY) {
+            HeadIconGridAnims[player].state = 1;
+        }
+        break;
+    case 4:
+        return;
+    case 5:
+        return;
+    }
 }
 
 void DrawTranslucentBlackBackground(void) {
@@ -1098,6 +1502,156 @@ void DrawBuoyMissMarkersHUD(s32 player) {
     }
 }
 
+// Draws the turbo meter of one split screen window at (x, y): the windows on the left (layouts 0 and 1) have it on
+// the right side.
+// TODO: the turbo smoothing has DrawTurboHUD's differences (the meter copied with `mr`, `diff` not negated in place
+// in the last FABS, `step + shown` order), and `yOffset` and `i` are swapped (r26/r27).
+void DrawTurboMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
+    static u16 signAlphaFalling = TRUE;
+    static u16 signAlpha = 255;
+    static u16 blinkFrames;
+    s32 yOffset;
+    s32 shown;
+    f32 step;
+    f32 diff;
+    s32 i;
+
+    if (layout == 1 || layout == 4 || layout == 7 || layout == 8) {
+        yOffset = -30;
+    } else {
+        yOffset = 0;
+    }
+    MessageSpritePtr->descriptor = 39;
+    MessageSpritePtr->alpha = 255;
+    if (layout == 0 || layout == 1) {
+        DrawSpriteScaledCentered(MessageSpritePtr, x + 465, y + 185 + yOffset, 0.75f, 0.75f);
+    } else {
+        DrawSpriteScaledCentered(MessageSpritePtr, x + 155, y + 185 + yOffset, 0.75f, 0.75f);
+    }
+    if (TransitionStateMaybe == -1) {
+        diff = JetSkis[player].turboMeter - HudDisplayedTurboMeter[player];
+        if (FABS(diff) < 1e-5f) {
+            shown = JetSkis[player].turboMeter;
+        } else {
+            step = diff > 0.0f ? 7.0f : -7.0f;
+            if (FABS(diff) < FABS(step)) {
+                shown = JetSkis[player].turboMeter;
+            } else {
+                shown = HudDisplayedTurboMeter[player] + step;
+            }
+        }
+        HudDisplayedTurboMeter[player] = shown;
+    }
+    lbl_80633240[player] = HudDisplayedTurboMeter[player] / 15;
+    if (lbl_80633240[player] > 5) {
+        lbl_80633240[player] = 5;
+    }
+    MessageSpritePtr->descriptor = 41;
+    for (i = 0; i < lbl_80633240[player] && i < 4; i++) {
+        if (layout == 0 || layout == 1) {
+            DrawSpriteScaledCentered(MessageSpritePtr, x + TurboPipPositionsMultiRight[i][0],
+                                     y + TurboPipPositionsMultiRight[i][1] + yOffset, 0.75f, 0.75f);
+        } else {
+            DrawSpriteScaledCentered(MessageSpritePtr, x + TurboPipPositionsMultiLeft[i][0],
+                                     y + TurboPipPositionsMultiLeft[i][1] + yOffset, 0.75f, 0.75f);
+        }
+    }
+    if (HudDisplayedTurboMeter[player] >= 75) {
+        if (TransitionStateMaybe == -1) {
+            if (JetSkis[player].turboFramesLeft == 0) {
+                if (signAlphaFalling) {
+                    signAlpha -= 10;
+                    if (signAlpha <= 50) {
+                        signAlpha = 50;
+                        signAlphaFalling = FALSE;
+                    }
+                } else {
+                    signAlpha += 10;
+                    if (signAlpha >= 255) {
+                        signAlpha = 255;
+                        signAlphaFalling = TRUE;
+                    }
+                }
+                MessageSpritePtr->descriptor = 42;
+                MessageSpritePtr->alpha = signAlpha;
+                if (layout == 0 || layout == 1) {
+                    DrawSpriteScaledCentered(MessageSpritePtr, x + 575, y + 188 + yOffset, 0.75f, 0.75f);
+                } else {
+                    DrawSpriteScaledCentered(MessageSpritePtr, x + 265, y + 188 + yOffset, 0.75f, 0.75f);
+                }
+                MessageSpritePtr->alpha = 255;
+            } else {
+                if (blinkFrames % 4 == 0) {
+                    MessageSpritePtr->descriptor = 42;
+                    if (layout == 0 || layout == 1) {
+                        DrawSpriteScaledCentered(MessageSpritePtr, x + 575, y + 188 + yOffset, 0.75f, 0.75f);
+                    } else {
+                        DrawSpriteScaledCentered(MessageSpritePtr, x + 265, y + 188 + yOffset, 0.75f, 0.75f);
+                    }
+                }
+                blinkFrames++;
+            }
+        } else {
+            MessageSpritePtr->descriptor = 42;
+            if (layout == 0 || layout == 1) {
+                DrawSpriteScaledCentered(MessageSpritePtr, x + 575, y + 188 + yOffset, 0.75f, 0.75f);
+            } else {
+                DrawSpriteScaledCentered(MessageSpritePtr, x + 265, y + 188 + yOffset, 0.75f, 0.75f);
+            }
+        }
+    }
+}
+
+// Draws the buoy miss markers of one split screen window at (x, y), like DrawBuoyMissMarkersHUD at half size.
+void DrawBuoyMissMarkersMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
+    s32 i;
+    s32 yOffset;
+    BOOL growing = FALSE;
+
+    if (layout == 1 || layout == 4 || layout == 7 || layout == 8) {
+        yOffset = -30;
+    } else {
+        yOffset = 0;
+    }
+    MessageSpritePtr->descriptor = 10;
+    for (i = 0; i < MaxBuoyMisses; i++) {
+        DrawSpriteScaledCentered(MessageSpritePtr, x + (i * 20 + 5), y + 200 + yOffset, 0.5f, 0.5f);
+    }
+    if (RaceContexts[player].totalMisses >= MaxBuoyMisses) {
+        for (i = 0; i < MaxBuoyMisses; i++) {
+            MessageSpritePtr->descriptor = 9;
+            DrawSpriteScaledCentered(MessageSpritePtr, x + (i * 20 + 5), y + 198 + yOffset, 0.5f, 0.5f);
+        }
+    } else if (TransitionStateMaybe != -1) {
+        MessageSpritePtr->descriptor = 9;
+        for (i = MaxBuoyMisses - lbl_80633180[player]; i < MaxBuoyMisses; i++) {
+            DrawSpriteScaledCentered(MessageSpritePtr, x + (i * 20 + 5), y + 198 + yOffset, 0.5f, 0.5f);
+        }
+    } else {
+        MessageSpritePtr->descriptor = 9;
+        for (i = MaxBuoyMisses - lbl_80633180[player]; i < MaxBuoyMisses; i++) {
+            if (growing) {
+                BuoyMissMarkerState[player][i] = 2;
+                DrawSpriteScaledCentered(MessageSpritePtr, x + (i * 20 + 5), y + 198 + yOffset, 0.5f, 0.5f);
+            }
+            if (BuoyMissMarkerState[player][i] == 2) {
+                growing = TRUE;
+                DrawSpriteScaledCentered(MessageSpritePtr, x + (i * 20 + 5), y + 198 + yOffset, 0.5f, 0.5f);
+            } else if (BuoyMissMarkerState[player][i] == 1) {
+                growing = TRUE;
+                BuoyMissMarkerScale[player][i] += 0.3f;
+                BuoyMissMarkerScale[player][i] = BuoyMissMarkerScale[player][i] > 1.4f ? 1.4f : BuoyMissMarkerScale[player][i];
+                DrawSpriteScaledCentered(MessageSpritePtr, x + (i * 20 + 5), y + 198 + yOffset,
+                                         0.5f * BuoyMissMarkerScale[player][i], 0.5f * BuoyMissMarkerScale[player][i]);
+                if (BuoyMissMarkerScale[player][i] == 1.4f) {
+                    BuoyMissMarkerState[player][i] = 2;
+                }
+                lbl_806331E0[player][i]++;
+            }
+        }
+    }
+}
+
 void AddStuntScoreNotification(s16 player, s32 kind, s32 points, s32 raised) {
     s16 i;
     StuntScoreNotification* n;
@@ -1321,6 +1875,80 @@ void UpdateStuntScoreNotifications(s16 player) {
             n->kind = 0;
         }
     }
+}
+
+// Draws the start lights: three red lights that come on one by one during the countdown and the green light at the
+// start, each fading out when it goes off, on a board that drops by lbl_806919E0 and swings.
+// TODO: frame-only: the original has 8 more bytes between the matrices and the int-to-float temps (a fade inline
+// for the four lights changed the code, not the frame).
+void DrawStartLights(void) {
+    Mtx trans;
+    Mtx mv;
+    Mtx rot;
+    Mtx proj; // TODO: MTXPerspective writes a Mtx44, the last row lands in `rot`
+    Mtx view;
+    GXColor color = { 255, 255, 255, 255 };
+    s32 step;
+    f32 angle;
+    s32 i;
+
+    step = (StartCountdownFramesLeftMaybe - 1) / StartCountdownFramesPerStep;
+    if (step < 0) {
+        step = 0;
+    }
+    if (StartCountdownPhase == 0) {
+        step = 4;
+    }
+    if (step > 0 && step <= 3) {
+        lbl_806919C8[0] = 255;
+    } else if (lbl_806919C8[0] - 48 > 0) {
+        lbl_806919C8[0] -= 48;
+    } else {
+        lbl_806919C8[0] = 0;
+    }
+    if (step > 0 && step <= 2) {
+        lbl_806919C8[1] = 255;
+    } else if (lbl_806919C8[1] - 48 > 0) {
+        lbl_806919C8[1] -= 48;
+    } else {
+        lbl_806919C8[1] = 0;
+    }
+    if (step == 1) {
+        lbl_806919C8[2] = 255;
+    } else if (lbl_806919C8[2] - 48 > 0) {
+        lbl_806919C8[2] -= 48;
+    } else {
+        lbl_806919C8[2] = 0;
+    }
+    if (step == 0) {
+        lbl_806919C8[3] = 255;
+    } else if (lbl_806919C8[3] - 48 > 0) {
+        lbl_806919C8[3] -= 48;
+    } else {
+        lbl_806919C8[3] = 0;
+    }
+    MTXPerspective(proj, 60.0f, (f32)pRenderMode->fbWidth / (f32)pRenderMode->xfbHeight, 100.0f, 30024.0f);
+    GXSetProjection(proj, GX_PERSPECTIVE);
+    MTXLookAtFromFloats(view, 0.0f, 0.0f, 60.0f + 50.0f * (NumHumanPlayers == 2), 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
+    MTXTrans(trans, 0.0f, lbl_806919E0 + 30, -100.0f);
+    angle = 120.0f * (lbl_806919E0 / 100.0f);
+    MTXRotRad(rot, 'y', (f32)(M_PI / 180.0) * (StartCountdownPhase == 2 ? -angle : angle));
+    PSMTXConcat(view, trans, mv);
+    PSMTXConcat(mv, rot, mv);
+    GXLoadPosMtxImm(mv, GX_PNMTX0);
+    GXSetZCompLoc(GX_TRUE);
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
+    GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_NOOP);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
+    DrawQvObject(&StartLightsQvStruct, 0);
+    DrawQvObject(&StartLightsQvStruct, 1);
+    for (i = 0; i < 8; i++) {
+        color.a = lbl_806919C8[i % 4];
+        GXSetTevColor(GX_TEVREG2, color);
+        DrawQvObject(&StartLightsQvStruct, i + 2);
+    }
+    GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
 }
 
 // Starts the course out countdown of each human player who leaves the course or stays beached, and retires them
