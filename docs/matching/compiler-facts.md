@@ -44,6 +44,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: wave.c's `ABS` macro (GetWakeHeightAt, WavePatch_ComputeNormals).
 - **A float-to-int conversion stored twice (`fctiwz; stfd` to two slots) is a macro argument evaluated twice.**
   Seen here: `ABS((s32)(31.0f * dx))` converted at each use of the argument; with `s32 ix = 31.0f * dx;` and `ABS(ix)` it is converted once like the original (WavePatch_ComputeNormals, 97 wrong lines to 75).
+  Seen here too: a float truncated to whole degrees and then scaled, `s32 camAngle = Normalize0_360(...); s32 camAngleIdx = (4096 / 360.0f) * camAngle;`, got the original's float registers; `(4096 / 360.0f) * (s32)Normalize0_360(...)` in one expression, with or without an `(f32)` cast, did not (UpdateFishAnimal, 19 to 5 by `try_variants.py`).
 - **`r4` loaded before an `OSReport`** that doesn't seem to need it: the message has a `%d` and the value is its argument.
 - **`extsh` on a `u8` passed as an `s16` argument** means an `int` expression: `GXPosition3s16(0 + off, ...)` sign-extends, `GXPosition3s16(off, ...)` doesn't (wrTransition, where the x values are `-128 - off`, `0 - off`, `0 + off`, `128 + off`).
 - **Signedness and width show in the compare**: `cmpwi` vs `cmplwi`, `extsb`/`extsh` vs `clrlwi`.

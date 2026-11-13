@@ -61,6 +61,14 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A chained assignment reuses the value without a reload**: `stw r4, 4(r8); stw r4, 0(r7)` comes from `a[i] = b[i][1] = f(...)`.
   Seen here: two statements, with the second reading `b[i][1]` back, added a `lwz` (CreateCardSaveFile).
   Seen here the other way: `VelX = VelY = VelZ = 0.0f;` stores Z, Y, X and then reloads `VelX` for a later read, while `VelZ` is propagated as 0; three statements folded everything to a constant (InitAnimals, 37 wrong lines to 0).
+- **`pos += vel = expr` computes the sum before it stores `vel`**: `fmuls f1, ...; fadds f0, f2, f1; stfs f1, vel; stfs f0, pos`, with `pos` loaded before the product.
+  Seen here: `animal->position.x += animal->velocity.x = lbl_806913F8 * SinTable[...]`; two statements (`vel = ...; pos += vel;`) stored `vel` first and reloaded it (UpdateOrcaAnimal 38 wrong lines to 14, then UpdateFishAnimal).
+- **An expression written out twice is computed once across a store to a named global**: a store to `glob` doesn't kill a load of another named global like `SinTable[k]`, so the repeated `(400.0f + 200.0f * SinTable[k])` is one CSE.
+  Seen here: `glob1 = x + SinTable[a] * (400.0f + 200.0f * SinTable[k]); glob2 = z + SinTable[b] * (400.0f + 200.0f * SinTable[k]);` matched, where a `radius` local set before both scheduled the loads in another order (UpdateOrcaAnimal, 142 wrong lines to 38).
+- **A distance computed before an `&&` chain is a local set before the `if`**: the `fsubs`/`fmuls` of `dx*dx + dz*dz` are scheduled among the `lha`/`cmpwi` of the first tests.
+  Seen here: `distSq = ...; if (state > 2 && state < 6 && distSq < 4000.0f * 4000.0f)`; with the sum inside the condition, it was computed after the integer tests (UpdateOrcaAnimal, 14 wrong lines to 0).
+- **A value used in both branches of an `if` is computed before it, ahead of a call or `sqrtf`**: `fsubs f0, f28, f2` (reusing the `position.y` loaded for the test) at the top of a branch that calls the inline `sqrtf`.
+  Seen here: `dy = targetY - animal->position.y;` before `if (type == PIGEON) { ... sqrtf ...; y += d != 0.0f ? dy * ... : 0.05f * dy; } else { y += 0.05f * dy; }`; with `targetY - animal->position.y` written in each use, `position.y` was loaded again after the `sqrtf` (UpdateBirdAnimal).
 - **A chained store of one constant stores the rightmost target first.**
   Seen here: `li r0, 0x30; stb r0, 0x17(r1); stb r0, 0x16(r1)` is `str[6] = str[7] = '0';`, and `str[7] = str[6] = '0';` swapped the two `stb`s (DrawHudTotalTime, DrawHudLapTime, DrawClassificationRaceTime).
 - **Not solved: loads scheduled before stores to a local array**: `li r0, 8; lha r5, global; stw r0, 0x74(r1)`, where our build keeps the store first.

@@ -40,6 +40,7 @@ extern volatile OSHeapHandle __OSCurrHeap;
 extern Mtx CurViewMtx;
 extern Mtx lbl_8039E134; // the view matrix of reflections
 extern s16 PlayerWindowToRender;
+extern Camera Cameras[];
 extern GXColor WhiteColor;
 extern u32 GXPosMtxIds[];
 extern QvStruct* CurQvStruct;
@@ -69,6 +70,8 @@ extern f32 AnimalRefPlayerDirZ;
 extern f32 AnimalRefPlayerSpeed;
 extern f32 AnimalRefPlayerMaxSpeed;
 extern f32 lbl_806913E8;
+extern f32 lbl_806913EC; // the orca leader's yaw - 180, in UpdateOrcaAnimal
+extern f32 lbl_806913F0;
 extern u8 PitCrewVoiceEnabledMaybe;
 extern f32 AnimalHeadingDelta;
 extern f32 lbl_806913F8; // the speed that AnimalFollowBuoyPath moves the animal at
@@ -92,6 +95,7 @@ extern AnimalBuoy* LoadedAnimalBuoys;
 extern s16 NumLoadedAnimalBuoys;
 extern s16 NumTutDolphinAnimals;
 extern s16 NumHumanPlayers;
+extern s32 NumCharactersInRace;
 extern void* lbl_8069138C;
 extern s32 lbl_806913DC;
 extern s32 lbl_806913E0; // the number of tutorial dolphins that follow the leader
@@ -147,6 +151,7 @@ void DrawAnimalReflection(s16 idx);
 void UpdateAnimalBuoyancy(AnimalStruct* animal);
 void AnimalFollowBuoyPath(s32 idx, f32 arrivalRadius);
 void UpdateDolphinBehavior(s32 idx);
+void UpdateOrcaBehavior(s32 idx);
 void UpdatePenguinAnimFromState(s32 idx);
 void UpdateYellowHeliAltitude(s32 idx);
 void UpdateObjectAnimal(s32 idx);
@@ -1555,6 +1560,167 @@ void UpdateDolphinAnimMatrices(s32 idx) {
     }
 }
 
+// TODO: registers only: in floatMode 5 state 0, the absolute value of delta goes to r0 through an mr (r28 in place in
+// the original); the same lines in state 1 and floatMode 10 match.
+void UpdateFishAnimal(s32 idx) {
+    AnimalStruct* animal = &Animals[idx];
+    s32 camAngle = Normalize0_360(-Vec2ToAngleDeg(Cameras[0].field13_0x70, Cameras[0].field14_0x74));
+    s32 camAngleIdx = (4096 / 360.0f) * camAngle;
+    f32 circleRadius = 200.0f + (anotherRand() & 100U);
+    f32 targetX;
+    f32 targetZ;
+    f32 playerRadius;
+    s32 delta;
+    s32 yawIdx;
+    PAD_STACK(8);
+
+    if (animal->field27_0xa0 == 0xFF) {
+        switch (animal->state) {
+        case 0:
+            playerRadius = 300.0f + 10.0f * AnimalRefPlayerSpeed;
+            targetX = animal->targetOffsetMaybe.x + playerRadius * SinTable[(camAngleIdx + 0x400) & 0xFFF];
+            targetZ = animal->targetOffsetMaybe.z + playerRadius * SinTable[camAngleIdx & 0xFFF];
+            targetX += AnimalRefPlayerPosX;
+            targetZ += AnimalRefPlayerPosZ;
+            if (animal->animIdx != 0 &&
+                animal->animFrame >= AnimalDefinitions[animal->type].anims[animal->animIdx]->tracks[0]->numFrames - 1) {
+                animal->animIdx = 0;
+                animal->animFrame = 0;
+            }
+            break;
+        case 1:
+            targetX = animal->targetOffsetMaybe.x + circleRadius * SinTable[(camAngleIdx + 0x400) & 0xFFF];
+            targetZ = animal->targetOffsetMaybe.z + circleRadius * SinTable[camAngleIdx & 0xFFF];
+            targetX += LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x;
+            targetZ += LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.z;
+            if (animal->animIdx != 0 &&
+                animal->animFrame >= AnimalDefinitions[animal->type].anims[animal->animIdx]->tracks[0]->numFrames - 1) {
+                animal->animIdx = 0;
+                animal->animFrame = 0;
+            }
+            break;
+        }
+    } else {
+        switch (animal->state) {
+        case 0:
+            playerRadius = 300.0f + 10.0f * AnimalRefPlayerSpeed;
+            targetX = animal->targetOffsetMaybe.x + playerRadius * SinTable[(camAngleIdx + 0x400) & 0xFFF];
+            targetZ = animal->targetOffsetMaybe.z + playerRadius * SinTable[camAngleIdx & 0xFFF];
+            targetX += Animals[animal->field27_0xa0].position.x;
+            targetZ += Animals[animal->field27_0xa0].position.z;
+            break;
+        case 1:
+            targetX = animal->targetOffsetMaybe.x + circleRadius * SinTable[(camAngleIdx + 0x400) & 0xFFF];
+            targetZ = animal->targetOffsetMaybe.z + circleRadius * SinTable[camAngleIdx & 0xFFF];
+            targetX += Animals[animal->field27_0xa0].position.x;
+            targetZ += Animals[animal->field27_0xa0].position.z;
+            break;
+        }
+    }
+    switch (animal->floatMode) {
+    case 5:
+        switch (animal->state) {
+        case 0:
+            delta = Normalize_Minus180_180(Vec2ToAngleDeg(targetX - animal->position.x, -(targetZ - animal->position.z)) - animal->yaw);
+            lbl_806913F8 = animal->type == ORANGE_FISH ? 0.5f : lbl_806913F8;
+            lbl_806913F8 = animal->type == YELLOW_FISH ? 0.7f : lbl_806913F8;
+            lbl_806913F8 = animal->type == BLUE_YELLOW_FISH ? 1.0f : lbl_806913F8;
+            lbl_806913F8 = animal->type == TROUT ? 0.7f : lbl_806913F8;
+            if (delta > 0.0f) {
+                animal->yaw = Normalize0_360(animal->yaw + lbl_806913F8);
+                animal->yaw = delta > 45.0f ? Normalize0_360(animal->yaw + 2.0f * lbl_806913F8) : animal->yaw;
+            } else {
+                animal->yaw = Normalize0_360(animal->yaw - lbl_806913F8);
+                animal->yaw = delta < -45.0f ? Normalize0_360(animal->yaw - 2.0f * lbl_806913F8) : animal->yaw;
+            }
+            delta = delta >= 0.0f ? delta : -delta;
+            lbl_806913F8 = 10.0f * ((180.0f - delta) / 180.0f);
+            AnimalHeadingDelta = sqrtf(animal->velocity.x * animal->velocity.x + animal->velocity.z * animal->velocity.z);
+            lbl_806913F8 = AnimalHeadingDelta + 0.1f * (lbl_806913F8 - AnimalHeadingDelta);
+            yawIdx = (4096 / 360.0f) * animal->yaw;
+            animal->position.x += animal->velocity.x = lbl_806913F8 * SinTable[(yawIdx + 0x400) & 0xFFF];
+            animal->position.z += animal->velocity.z = lbl_806913F8 * SinTable[yawIdx & 0xFFF];
+            if ((animal->position.x - AnimalRefPlayerPosX) * (animal->position.x - AnimalRefPlayerPosX) +
+                    (animal->position.z - AnimalRefPlayerPosZ) * (animal->position.z - AnimalRefPlayerPosZ) <
+                (500.0f * AnimalRefPlayerSpeed) * (500.0f * AnimalRefPlayerSpeed)) {
+                animal->floatMode = 10;
+                animal->floatMode = (AnimalRefPlayerPosX - animal->position.x) * (AnimalRefPlayerPosX - animal->position.x) +
+                                            (AnimalRefPlayerPosZ - animal->position.z) * (AnimalRefPlayerPosZ - animal->position.z) >
+                                        1000.0f * 1000.0f
+                                    ? 5
+                                    : animal->floatMode;
+            }
+            break;
+        case 1:
+            delta = Normalize_Minus180_180(Vec2ToAngleDeg(targetX - animal->position.x, -(targetZ - animal->position.z)) - animal->yaw);
+            lbl_806913F8 = animal->type == ORANGE_FISH ? 0.5f : lbl_806913F8;
+            lbl_806913F8 = animal->type == YELLOW_FISH ? 0.7f : lbl_806913F8;
+            lbl_806913F8 = animal->type == BLUE_YELLOW_FISH ? 1.0f : lbl_806913F8;
+            lbl_806913F8 = animal->type == TROUT ? 0.7f : lbl_806913F8;
+            if (delta > 0.0f) {
+                animal->yaw = Normalize0_360(animal->yaw + lbl_806913F8);
+                animal->yaw = delta > 45.0f ? Normalize0_360(animal->yaw + 2.0f * lbl_806913F8) : animal->yaw;
+            } else {
+                animal->yaw = Normalize0_360(animal->yaw - lbl_806913F8);
+                animal->yaw = delta < -45.0f ? Normalize0_360(animal->yaw - 2.0f * lbl_806913F8) : animal->yaw;
+            }
+            delta = delta >= 0.0f ? delta : -delta;
+            lbl_806913F8 = 10.0f * ((180.0f - delta) / 180.0f);
+            AnimalHeadingDelta = sqrtf(animal->velocity.x * animal->velocity.x + animal->velocity.z * animal->velocity.z);
+            lbl_806913F8 = AnimalHeadingDelta + 0.1f * (lbl_806913F8 - AnimalHeadingDelta);
+            yawIdx = (4096 / 360.0f) * animal->yaw;
+            animal->position.x += animal->velocity.x = lbl_806913F8 * SinTable[(yawIdx + 0x400) & 0xFFF];
+            animal->position.z += animal->velocity.z = lbl_806913F8 * SinTable[yawIdx & 0xFFF];
+            if ((targetX - AnimalRefPlayerPosX) * (targetX - AnimalRefPlayerPosX) +
+                    (targetZ - AnimalRefPlayerPosZ) * (targetZ - AnimalRefPlayerPosZ) <
+                animal->triggerRadius * animal->triggerRadius) {
+                animal->curBuoyIdx = animal->nextBuoyIdx;
+                animal->nextBuoyIdx = LoadedAnimalBuoys[animal->curBuoyIdx].nextBuoyIdx;
+                animal->triggerRadius = LoadedAnimalBuoys[animal->curBuoyIdx].triggerRadius;
+                animal->state = LoadedAnimalBuoys[animal->curBuoyIdx].animIdx;
+            }
+            if ((animal->position.x - AnimalRefPlayerPosX) * (animal->position.x - AnimalRefPlayerPosX) +
+                    (animal->position.z - AnimalRefPlayerPosZ) * (animal->position.z - AnimalRefPlayerPosZ) <
+                (500.0f * AnimalRefPlayerSpeed) * (500.0f * AnimalRefPlayerSpeed)) {
+                animal->floatMode = 10;
+                animal->floatMode = (AnimalRefPlayerPosX - animal->position.x) * (AnimalRefPlayerPosX - animal->position.x) +
+                                            (AnimalRefPlayerPosZ - animal->position.z) * (AnimalRefPlayerPosZ - animal->position.z) >
+                                        1000.0f * 1000.0f
+                                    ? 5
+                                    : animal->floatMode;
+            }
+            break;
+        }
+        break;
+    case 10:
+        delta = Normalize_Minus180_180(180.0f + (Vec2ToAngleDeg(AnimalRefPlayerPosX - animal->position.x, -(AnimalRefPlayerPosZ - animal->position.z)) - animal->yaw));
+        lbl_806913F8 = animal->type == ORANGE_FISH ? 0.5f : lbl_806913F8;
+        lbl_806913F8 = animal->type == YELLOW_FISH ? 0.7f : lbl_806913F8;
+        lbl_806913F8 = animal->type == BLUE_YELLOW_FISH ? 1.0f : lbl_806913F8;
+        lbl_806913F8 = animal->type == TROUT ? 0.7f : lbl_806913F8;
+        if (delta > 0.0f) {
+            animal->yaw = Normalize0_360(animal->yaw + 3.0f * lbl_806913F8);
+            animal->yaw = delta > 45.0f ? Normalize0_360(animal->yaw + 6.0f * lbl_806913F8) : animal->yaw;
+        } else {
+            animal->yaw = Normalize0_360(animal->yaw - 3.0f * lbl_806913F8);
+            animal->yaw = delta < -45.0f ? Normalize0_360(animal->yaw - 6.0f * lbl_806913F8) : animal->yaw;
+        }
+        delta = delta >= 0.0f ? delta : -delta;
+        lbl_806913F8 = 25.0f * ((180.0f - delta) / 180.0f);
+        AnimalHeadingDelta = sqrtf(animal->velocity.x * animal->velocity.x + animal->velocity.z * animal->velocity.z);
+        lbl_806913F8 = AnimalHeadingDelta + 0.1f * (lbl_806913F8 - AnimalHeadingDelta);
+        yawIdx = (4096 / 360.0f) * animal->yaw;
+        animal->position.x += animal->velocity.x = lbl_806913F8 * SinTable[(yawIdx + 0x400) & 0xFFF];
+        animal->position.z += animal->velocity.z = lbl_806913F8 * SinTable[yawIdx & 0xFFF];
+        animal->floatMode = (AnimalRefPlayerPosX - animal->position.x) * (AnimalRefPlayerPosX - animal->position.x) +
+                                    (AnimalRefPlayerPosZ - animal->position.z) * (AnimalRefPlayerPosZ - animal->position.z) >
+                                1000.0f * 1000.0f
+                            ? 5
+                            : animal->floatMode;
+        break;
+    }
+}
+
 void UpdateFishCullingAndMatrices(s32 idx) {
     s32 i;
     s16 numParts;
@@ -2035,6 +2201,134 @@ void UpdatePenguinCullingAndMatrices(s32 idx) {
         AnimalBoneMtx[1][3] = (1.0f / 16) * frame->pos[1];
         AnimalBoneMtx[2][3] = (1.0f / 16) * frame->pos[2];
         PSMTXConcat(AnimalViewMtx, AnimalBoneMtx, animal->mtxs[PlayerWindowToRender][i]);
+    }
+}
+
+void UpdateOrcaAnimal(s32 idx) {
+    AnimalStruct* animal = &Animals[idx];
+    f32 angle;
+    s32 angleIdx;
+    f32 distSq;
+    s32 yawIdx;
+
+    if (animal->field27_0xa0 != 0xFF) {
+        lbl_806913EC = Animals[animal->field27_0xa0].yaw - 180.0f;
+        animal->curBuoyIdx = Animals[animal->field27_0xa0].curBuoyIdx;
+        animal->nextBuoyIdx = Animals[animal->field27_0xa0].nextBuoyIdx;
+        switch (idx - animal->field27_0xa0) {
+        case 1:
+            angleIdx = (4096 / 360.0f) * (lbl_806913EC - 20.0f);
+            lbl_806913E8 = Animals[animal->field27_0xa0].position.x + SinTable[(angleIdx + 0x400) & 0xFFF] * (400.0f + 200.0f * SinTable[(AnimalFrameCounter * 2) & 0xFFF]);
+            lbl_806913F0 = Animals[animal->field27_0xa0].position.z + SinTable[angleIdx & 0xFFF] * (400.0f + 200.0f * SinTable[(AnimalFrameCounter * 2) & 0xFFF]);
+            switch (Animals[animal->field27_0xa0].state) {
+            case 0:
+                if (Animals[animal->field27_0xa0].stateTimer == 50) {
+                    animal->state = 0;
+                    animal->stateTimer = 0;
+                }
+                break;
+            case 3:
+                if (Animals[animal->field27_0xa0].stateTimer == 50) {
+                    animal->state = 3;
+                    animal->stateTimer = 0;
+                }
+                break;
+            case 6:
+                if (Animals[animal->field27_0xa0].stateTimer == 50) {
+                    animal->state = 6;
+                    animal->stateTimer = 0;
+                }
+                break;
+            case 1:
+                if (Animals[animal->field27_0xa0].stateTimer == 50) {
+                    animal->state = 1;
+                    animal->stateTimer = 0;
+                }
+                break;
+            case 4:
+                if (Animals[animal->field27_0xa0].stateTimer == 50) {
+                    animal->state = 4;
+                    animal->stateTimer = 0;
+                }
+                break;
+            }
+            break;
+        case 2:
+            angleIdx = (4096 / 360.0f) * (20.0f + lbl_806913EC);
+            lbl_806913E8 = Animals[animal->field27_0xa0].position.x + SinTable[(angleIdx + 0x400) & 0xFFF] * (400.0f + 200.0f * SinTable[(AnimalFrameCounter * 2) & 0xFFF]);
+            lbl_806913F0 = Animals[animal->field27_0xa0].position.z + SinTable[angleIdx & 0xFFF] * (400.0f + 200.0f * SinTable[(AnimalFrameCounter * 2) & 0xFFF]);
+            switch (Animals[animal->field27_0xa0].state) {
+            case 0:
+                if (Animals[animal->field27_0xa0].stateTimer == 55) {
+                    animal->state = 0;
+                    animal->stateTimer = 0;
+                }
+                break;
+            case 3:
+                if (Animals[animal->field27_0xa0].stateTimer == 55) {
+                    animal->state = 3;
+                    animal->stateTimer = 0;
+                }
+                break;
+            case 6:
+                if (Animals[animal->field27_0xa0].stateTimer == 55) {
+                    animal->state = 6;
+                    animal->stateTimer = 0;
+                }
+                break;
+            case 1:
+                if (Animals[animal->field27_0xa0].stateTimer == 55) {
+                    animal->state = 1;
+                    animal->stateTimer = 0;
+                }
+                break;
+            case 4:
+                if (Animals[animal->field27_0xa0].stateTimer == 55) {
+                    animal->state = 4;
+                    animal->stateTimer = 0;
+                }
+                break;
+            }
+            break;
+        }
+        animal->targetSpeed = sqrtf((lbl_806913E8 - animal->position.x) * (lbl_806913E8 - animal->position.x) +
+                                    (lbl_806913F0 - animal->position.z) * (lbl_806913F0 - animal->position.z)) /
+                              10.0f;
+        animal->targetSpeed = animal->targetSpeed > 80.0f ? 80.0f : animal->targetSpeed;
+        angle = Vec2ToAngleDeg(lbl_806913E8 - animal->position.x, -(lbl_806913F0 - animal->position.z));
+        AnimalHeadingDelta = Normalize_Minus180_180(angle - animal->yaw);
+        if (AnimalHeadingDelta >= 2.0f) {
+            animal->yaw = Normalize0_360(animal->yaw + 2.0f);
+            animal->yaw = AnimalHeadingDelta > 45.0f ? Normalize0_360(animal->yaw + 5.0f) : animal->yaw;
+        }
+        if (AnimalHeadingDelta <= -2.0f) {
+            animal->yaw = Normalize0_360(animal->yaw - 2.0f);
+            animal->yaw = AnimalHeadingDelta < -45.0f ? Normalize0_360(animal->yaw - 5.0f) : animal->yaw;
+        }
+        if (ABS(AnimalHeadingDelta) < 2.0f) {
+            animal->yaw = Normalize0_360(angle);
+        }
+        animal->roll = 0.0f;
+        lbl_806913FC = sqrtf(animal->velocity.x * animal->velocity.x + animal->velocity.z * animal->velocity.z);
+        lbl_806913F8 = lbl_806913FC + 0.15f * (animal->targetSpeed * ((180.0f - ABS(AnimalHeadingDelta)) / 180.0f) - lbl_806913FC);
+        yawIdx = (4096 / 360.0f) * animal->yaw;
+        animal->position.x += animal->velocity.x = lbl_806913F8 * SinTable[(yawIdx + 0x400) & 0xFFF];
+        animal->position.z += animal->velocity.z = lbl_806913F8 * SinTable[yawIdx & 0xFFF];
+        UpdateAnimalBuoyancy(animal);
+        UpdateOrcaBehavior(idx);
+    } else if (animal->floatMode == 0) {
+        AnimalFollowBuoyPath(idx, AnimalDefinitions[animal->type].arrivalRadius);
+        distSq = (animal->position.x - AnimalRefPlayerPosX) * (animal->position.x - AnimalRefPlayerPosX) +
+                 (animal->position.z - AnimalRefPlayerPosZ) * (animal->position.z - AnimalRefPlayerPosZ);
+        if (animal->state > 2 && animal->state < 6 && distSq < 4000.0f * 4000.0f) {
+            animal->state = 5;
+            LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.y -= 200.0f;
+            UpdateAnimalBuoyancy(animal);
+            LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.y += 200.0f;
+        } else {
+            UpdateAnimalBuoyancy(animal);
+        }
+        UpdateOrcaBehavior(idx);
     }
 }
 
@@ -2555,5 +2849,264 @@ void UpdateAnimalPrisms(AnimalStruct* animal) {
             dst++;
             src++;
         }
+    }
+}
+
+// TODO: 307 lines with the labels ignored, mostly registers and stack offsets. Left:
+// the frame is 0x78, 0x98 in the original; the loops over the jet skis reload the buoy position in each
+// iteration (ours keeps it from the playerDistSq computation); the -170/170 heading clamp reuses the
+// compare's 170.0f in the original; the yaw updates in floatMode 2 load the yaw in another order.
+void UpdateBirdAnimal(s32 idx) {
+    AnimalStruct* animal = &Animals[idx];
+    f32 targetX = animal->targetOffsetMaybe.x + LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x;
+    f32 targetY = animal->targetOffsetMaybe.y + LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.y;
+    f32 targetZ = animal->targetOffsetMaybe.z + LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.z;
+    f32 speed = sqrtf(animal->velocity.x * animal->velocity.x + animal->velocity.z * animal->velocity.z);
+    f32 triggerRadiusSq = animal->triggerRadius * animal->triggerRadius;
+    AnimalBuoy* buoy = &LoadedAnimalBuoys[animal->curBuoyIdx];
+    f32 playerDistSq = (AnimalRefPlayerPosX - buoy->initPosition.x) * (AnimalRefPlayerPosX - buoy->initPosition.x) +
+                       (AnimalRefPlayerPosZ - buoy->initPosition.z) * (AnimalRefPlayerPosZ - buoy->initPosition.z);
+    f32 distSq;
+    f32 delta;
+    f32 savedSpeed;
+    f32 maxSpeed;
+    f32 dy;
+    s32 yawIdx;
+    s16 i;
+
+    if (GameKind_80690fe6 == 3) {
+        for (i = 1; i < NumHumanPlayers; i++) {
+            distSq = (JetSkis[i].position.x - buoy->initPosition.x) * (JetSkis[i].position.x - buoy->initPosition.x) +
+                     (JetSkis[i].position.z - buoy->initPosition.z) * (JetSkis[i].position.z - buoy->initPosition.z);
+            playerDistSq = distSq < playerDistSq ? distSq : playerDistSq;
+        }
+    } else if (animal->visibilityPerPlayer[0] == 0) {
+        for (i = 1; i < NumCharactersInRace; i++) {
+            distSq = (JetSkis[i].position.x - buoy->initPosition.x) * (JetSkis[i].position.x - buoy->initPosition.x) +
+                     (JetSkis[i].position.z - buoy->initPosition.z) * (JetSkis[i].position.z - buoy->initPosition.z);
+            playerDistSq = distSq < playerDistSq ? distSq : playerDistSq;
+        }
+    }
+    switch (animal->floatMode) {
+    case 2:
+        delta = Normalize_Minus180_180(Vec2ToAngleDeg(targetX - animal->position.x, -(targetZ - animal->position.z)) - animal->yaw);
+        if (ABS(delta) > 170.0f) {
+            delta = idx % 2 == 0 ? 170.0f : -170.0f;
+        }
+        if (delta > 0.0f) {
+            animal->yaw += 2.0f;
+            animal->yaw = delta > 45.0f ? animal->yaw + 3.0f : animal->yaw;
+        } else {
+            animal->yaw -= 2.0f;
+            animal->yaw = delta < -45.0f ? animal->yaw - 3.0f : animal->yaw;
+        }
+        maxSpeed = 30.0f * ((180.0f - ABS(delta)) / 180.0f);
+        animal->roll = Normalize_Minus180_180(animal->roll + 0.1 * Normalize_Minus180_180(delta - animal->roll));
+        animal->roll = animal->roll > 45.0f ? 45.0f : animal->roll;
+        animal->roll = animal->roll < -45.0f ? -45.0f : animal->roll;
+        speed += 0.1f * (maxSpeed - speed);
+        yawIdx = (4096 / 360.0f) * animal->yaw;
+        animal->velocity.x = speed * SinTable[(yawIdx + 0x400) & 0xFFF];
+        animal->velocity.z = speed * SinTable[yawIdx & 0xFFF];
+        animal->position.x += animal->velocity.x;
+        animal->position.z += animal->velocity.z;
+        if (sqrtf((targetX - animal->position.x) * (targetX - animal->position.x) + (targetZ - animal->position.z) * (targetZ - animal->position.z)) <
+                animal->animChangeStateMaybe ||
+            --animal->field30_0xa6 <= 0) {
+            animal->floatMode = 7;
+            animal->field30_0xa6 = 0;
+            animal->field31_0xa8 = (anotherRand() & 0xF) + 10;
+        }
+        if (playerDistSq < triggerRadiusSq) {
+            // TODO: the next buoy is the current one, so the bird stays at this buoy
+            animal->curBuoyIdx = animal->nextBuoyIdx;
+            animal->nextBuoyIdx = animal->curBuoyIdx;
+            animal->targetSpeed = LoadedAnimalBuoys[animal->curBuoyIdx].speed;
+            animal->triggerRadius = 12000.0f;
+            animal->state = LoadedAnimalBuoys[animal->curBuoyIdx].animIdx;
+            animal->floatMode = 3;
+            animal->field31_0xa8 = 0;
+            animal->field30_0xa6 = 0;
+        }
+        if (animal->animFrame >= AnimalDefinitions[animal->type].anims[animal->animIdx]->tracks[0]->numFrames - 1) {
+            animal->animFrame = 0;
+        }
+        break;
+    case 7:
+        if (speed < animal->targetSpeed) {
+            yawIdx = (4096 / 360.0f) * animal->yaw;
+            animal->velocity.x += 2.0f * SinTable[(yawIdx + 0x400) & 0xFFF];
+            animal->velocity.z += 2.0f * SinTable[yawIdx & 0xFFF];
+        }
+        animal->position.x += animal->velocity.x;
+        animal->position.z += animal->velocity.z;
+        if (ABS(animal->position.y - targetY) > 10.0f) {
+            dy = targetY - animal->position.y;
+            if (animal->type == PIGEON) {
+                buoy = &LoadedAnimalBuoys[animal->curBuoyIdx];
+                distSq = sqrtf((animal->position.x - buoy->initPosition.x) * (animal->position.x - buoy->initPosition.x) +
+                               (animal->position.z - buoy->initPosition.z) * (animal->position.z - buoy->initPosition.z));
+                animal->position.y += distSq != 0.0f ? dy * (animal->targetSpeed / distSq) : 0.05f * dy;
+            } else {
+                animal->position.y += 0.05f * dy;
+            }
+        }
+        animal->field30_0xa6++;
+        if (animal->field30_0xa6 >= animal->field31_0xa8) {
+            animal->field30_0xa6 = anotherRand() & 40;
+            animal->field32_0xaa = 0;
+            animal->field31_0xa8 = 0;
+            animal->floatMode = animal->state;
+            if (animal->state == 2) {
+                animal->targetOffsetMaybe.y = 20.0f + (anotherRand() & 0x7FU);
+            } else {
+                animal->targetOffsetMaybe.y = 0.0f;
+            }
+        }
+        if (playerDistSq < triggerRadiusSq && animal->triggerRadius != 12000.0f) {
+            animal->curBuoyIdx = animal->nextBuoyIdx;
+            animal->nextBuoyIdx = animal->curBuoyIdx;
+            animal->targetSpeed = LoadedAnimalBuoys[animal->curBuoyIdx].speed;
+            animal->triggerRadius = 12000.0f;
+            animal->state = LoadedAnimalBuoys[animal->curBuoyIdx].animIdx;
+            animal->floatMode = 3;
+            animal->field31_0xa8 = 0;
+            animal->field30_0xa6 = 0;
+        }
+        break;
+    case 0:
+    case 1:
+        animal->position.x = targetX;
+        animal->position.y = animal->floatMode == 1 ? AnimalWaterHeight : targetY;
+        animal->position.z = targetZ;
+        animal->roll = 0.0f;
+        if (playerDistSq >= triggerRadiusSq) {
+            break;
+        }
+        animal->pitch = 0.0f;
+        animal->floatMode = 5;
+        if (animal->type == PIGEON && (RaceMusicActive != 0 || GameKind_80690fe6 == 4 || GameKind_80690fe6 == 5 || GameKind_80690fe6 == 7)) {
+            SoundStackPushAtPosition(3000.0f, 700.0f, &animal->position.x, &animal->position.z, &animal->velocity.x,
+                                     &animal->velocity.z, 0xBE, 0x11);
+        }
+        animal->animFrame = 0;
+        animal->animIdx = animal->type == DUCK ? 0 : 1;
+        animal->animIdx = animal->type == PIGEON ? 0 : animal->animIdx;
+        animal->field31_0xa8 = 0;
+        animal->field30_0xa6 = 0;
+        animal->yaw = Normalize_Minus180_180(Vec2ToAngleDeg(animal->position.x - AnimalRefPlayerPosX, -(animal->position.z - AnimalRefPlayerPosZ)) +
+                                             ((anotherRand() & 0xFF) - 128));
+        animal->velocity.x = animal->velocity.z = 0.0f;
+        animal->velocity.y = (anotherRand() & (s32)(animal->targetSpeed - 1.0f)) + 1U;
+        animal->field32_0xaa = (anotherRand() & 0xF) + 4;
+        animal->curBuoyIdx = animal->nextBuoyIdx;
+        animal->nextBuoyIdx = animal->curBuoyIdx;
+        animal->targetSpeed = LoadedAnimalBuoys[animal->curBuoyIdx].speed;
+        animal->triggerRadius = LoadedAnimalBuoys[animal->curBuoyIdx].triggerRadius;
+        if (LoadedAnimalBuoys[animal->curBuoyIdx].animIdx == 0 || LoadedAnimalBuoys[animal->curBuoyIdx].animIdx == 1) {
+            animal->targetOffsetMaybe.y = 250.0f;
+            animal->velocity.y = 40.0f;
+        }
+        animal->state = LoadedAnimalBuoys[animal->curBuoyIdx].animIdx;
+        break;
+    case 5:
+        if (animal->field32_0xaa <= 0) {
+            animal->field32_0xaa--;
+        } else {
+            animal->field30_0xa6++;
+            animal->animFrame += 3;
+            if (animal->animFrame >= AnimalDefinitions[animal->type].anims[animal->animIdx]->tracks[0]->numFrames - 1) {
+                animal->animFrame = 0;
+            }
+            if (animal->field30_0xa6 >= 10) {
+                animal->floatMode = 3;
+                animal->triggerRadius = 12000.0f;
+                animal->field32_0xaa = 0;
+                animal->field30_0xa6 = 0;
+                animal->field31_0xa8 = (anotherRand() & 0x17) + 15;
+            }
+        }
+        break;
+    case 3:
+        savedSpeed = animal->targetSpeed;
+        AnimalFollowBuoyPath(idx, animal->animChangeStateMaybe);
+        if (ABS(animal->position.y - targetY) > 10.0f) {
+            dy = targetY - animal->position.y;
+            if (animal->type == PIGEON) {
+                buoy = &LoadedAnimalBuoys[animal->curBuoyIdx];
+                distSq = sqrtf((animal->position.x - buoy->initPosition.x) * (animal->position.x - buoy->initPosition.x) +
+                               (animal->position.z - buoy->initPosition.z) * (animal->position.z - buoy->initPosition.z));
+                animal->position.y += distSq != 0.0f ? dy * (animal->targetSpeed / distSq) : 0.05f * dy;
+            } else {
+                animal->position.y += 0.05f * dy;
+            }
+        }
+        if (animal->animChangeStateMaybe < 0) {
+            animal->floatMode = animal->state;
+            animal->animChangeStateMaybe = 200.0f + 10.0f * (anotherRand() & 0xFU);
+            switch (animal->floatMode) {
+            case 0:
+            case 1:
+                animal->floatMode = 6;
+                animal->targetOffsetMaybe.x = (anotherRand() & 0x1FF) - 256;
+                animal->targetOffsetMaybe.z = (anotherRand() & 0xFF) - 128;
+                animal->nextBuoyIdx = animal->curBuoyIdx;
+                animal->targetSpeed = savedSpeed;
+                animal->targetOffsetMaybe.y = 0.0f;
+                animal->triggerRadius = 12000.0f;
+                break;
+            case 3:
+                animal->targetOffsetMaybe.x = 0.0f;
+                animal->targetOffsetMaybe.y = 20.0f + (anotherRand() & 0x7FU);
+                animal->targetOffsetMaybe.z = 0.0f;
+                animal->field30_0xa6 = 0;
+                animal->field32_0xaa = 0;
+                animal->field31_0xa8 = 0;
+                break;
+            case 2:
+                animal->targetOffsetMaybe.x = 0.0f;
+                animal->targetOffsetMaybe.y = 20.0f + (anotherRand() & 0x7FU);
+                animal->targetOffsetMaybe.z = 0.0f;
+                animal->field30_0xa6 = anotherRand() & 40;
+                animal->field32_0xaa = 0;
+                animal->field31_0xa8 = 0;
+                break;
+            }
+        }
+        break;
+    case 6:
+        savedSpeed = animal->targetSpeed;
+        if (animal->animChangeStateMaybe > 0) {
+            AnimalFollowBuoyPath(idx, animal->animChangeStateMaybe);
+        }
+        if (animal->animChangeStateMaybe < 0) {
+            if (playerDistSq < LoadedAnimalBuoys[animal->curBuoyIdx].triggerRadius * LoadedAnimalBuoys[animal->curBuoyIdx].triggerRadius) {
+                animal->floatMode = 7;
+                animal->field30_0xa6 = 0;
+                animal->field31_0xa8 = (anotherRand() & 0xF) + 10;
+                animal->nextBuoyIdx = animal->curBuoyIdx;
+                animal->triggerRadius = 12000.0f;
+                animal->targetOffsetMaybe.y = 200.0f;
+                animal->animChangeStateMaybe = 200.0f + 10.0f * (anotherRand() & 0xFU);
+                animal->targetSpeed = savedSpeed;
+                animal->state = 6;
+            }
+            if (ABS(animal->position.y - targetY) > 5.0f) {
+                dy = targetY - animal->position.y;
+                if (animal->type == PIGEON) {
+                    buoy = &LoadedAnimalBuoys[animal->curBuoyIdx];
+                    distSq = sqrtf((animal->position.x - buoy->initPosition.x) * (animal->position.x - buoy->initPosition.x) +
+                                   (animal->position.z - buoy->initPosition.z) * (animal->position.z - buoy->initPosition.z));
+                    animal->position.y += distSq != 0.0f ? dy * (animal->targetSpeed / distSq) : 0.05f * dy;
+                } else {
+                    animal->position.y += 0.05f * dy;
+                }
+            } else {
+                animal->floatMode = animal->state;
+                animal->animChangeStateMaybe = 200.0f + 10.0f * (anotherRand() & 0xFU);
+                animal->type = LoadedAnimalBuoys[animal->curBuoyIdx].type;
+            }
+        }
+        break;
     }
 }

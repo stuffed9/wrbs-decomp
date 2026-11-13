@@ -137,3 +137,5 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `if (lenSq != 0.0f) { invLen = 1.0f / sqrtf(lenSq); } else { return 0.0f; }` put `fmr f1, f4; b end` right after the divide (Vec2ToAngleDeg, 63 wrong lines to 30), where `if (lenSq == 0.0f) return 0.0f;` put it first and wrapping the rest in `if (lenSq != 0.0f)` put it last.
 - **`mr. rF, r0` after a flag assigned from a condition is `flag == FALSE` in the next test; `!flag` gives `cmpwi r0, 0; mr rF, r0`.**
   Seen here: `error = status == ... || ...; if (error == FALSE && fade == 0)` (HandleDiscError, 7 wrong lines to 0, jump-table labels aside); `if (!(error = ...) && fade == 0)` also matched.
+- **`fcmpo; cror eq, gt, eq; beq <end of the switch>` around a case body is an early `break`**: `if (a >= b) { break; }`, then the body.
+  Seen here: `if (playerDistSq < triggerRadiusSq) { ... }` gave `bge` with no `cror`; `if (playerDistSq >= triggerRadiusSq) break;` matched the original (UpdateBirdAnimal, floatMode 0 and 1).
