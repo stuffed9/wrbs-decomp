@@ -18,7 +18,7 @@ void InitRaceHudState(void);
 void DrawRaceHUD(s16 window);
 void UpdateStuntScoreNotifications(s16 player);
 void DrawMultiplayerHUDs(void);
-void AddStuntScoreNotification(s16 player, s32 kind, s32 points, s16 unk);
+void AddStuntScoreNotification(s16 player, s32 kind, s32 points, s32 raised);
 void UpdateStartCountdown(void);
 void UpdateCourseOutCountdown(void);
 void UpdateWrongWayArrow(void);

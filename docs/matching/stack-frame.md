@@ -82,6 +82,9 @@ Where locals go:
 - One 4-byte local takes a frame with r31 saved from 0x10 to 0x18 (wrReset).
 - **Locals that live in registers still move a stack array when declared before it.**
   Seen here: `char str[9]` sat at 0x1C instead of the original's 0x18 with `s32 minutes, seconds, ms;` declared after it, and at 0x18 with them declared before it, though all three stay in registers (FormatAndDrawRaceTime, 26 wrong lines to 0).
+  Seen here too, the other way: `char str[8]` sat at 0xC in a 0x18 frame with no other locals, and at the original's 0x10 with `s32 sec; s32 frac;` (register-allocated) declared after it; `PAD_STACK(4)` also moved it but is not evidence (DrawHudTotalTime, still nonmatching by scheduling).
+- **A store just past the top of the frame is a buffer overrun in the original, not a bigger frame.**
+  Seen here: DrawHudTotalTime has a 0x18 frame, its string at 0x10(r1), and writes the NUL at 0x18(r1), so the buffer is `char str[8]` with `str[8] = '\0';`.
 - The locals of an inline expansion are below the function's own, in reverse declaration order (SMS).
 
 What to do with a frame difference:
