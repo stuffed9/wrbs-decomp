@@ -12,6 +12,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The index form adds first (`addi rT, rI, k; mulli rT, rT, size; add`).
   Seen here: `DrawTexturedQuad(ResultSpriteTable + 9 + JetSkis[i].character)` (and `+ 8 + rank`, `+ 47 + winner`) in DrawMultiplayerResultsScreen and DrawChampionshipResultsScreen; `&(ResultSpriteTable + 9)[i]` and `&ResultSpriteTable[i] + 9` compile the same, `&ResultSpriteTable[i + 9]` doesn't.
   A store like `ResultSpriteTable[8 + i].color = c` folds the constant into the offset either way.
+- **`addi rT, rI4, 8; stwx rV, rBase, rT` is a byte offset `*(T**)(base + 8 + i * 4)`, not `((T**)(base + 8))[i]`** (which keeps `base + 8` in a register).
+  Seen here: `*(AnimTrack**)(data + sizeof(AnimData) + i * sizeof(AnimTrack*)) = track;` in a function that computes every other address in bytes too (LoadAnimalAnimation, 115 wrong lines to 39 by try_variants).
 - **A pointer to the element, not its field**: `add rE, rBase, rJ8; lwz r0, 0x4(rE)` is `entry = &list->entries[j]; entry->data = ...`, while `list->entries[j].data` folds the field offset into the index first (`addi r6, rJ8, 0x4; add r6, rBase, r6; lwz r0, 0x0(r6)`).
   Seen here: 71 wrong lines to 38 in `LoadSongBank`.
 - **Every write in the source is in the asm.** If the asm stores the same location twice, the source wrote it twice.

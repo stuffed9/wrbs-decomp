@@ -15,11 +15,11 @@ void DrawAnimals(void);
 void DrawAnimalPart(GeomStruct* part);
 f32 Normalize_Minus180_180(f32 angle);
 f32 Normalize0_360(f32 angle);
+void InitAnimalsFromMemInfo(void);
 
 // Not decompiled yet: these signatures come from their callers.
 void InitAnimals(void);
 void InitAndLoadAnimals(void);
-void InitAnimalsFromMemInfo(void);
 void FreeAnimals(void);
 void UpdateAnimals(void);
 

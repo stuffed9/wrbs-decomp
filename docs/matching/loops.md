@@ -41,6 +41,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **Two copies of an inner loop behind one `if`, with `beq copy2; b copy1` and a dead `b` after the first copy, are one loop with the `if` inside**: MWCC unswitches it, and hoists the invariants (and the `x = 0`) above the `if`.
   An expression of the outer counter that the original keeps inside the inner loop, like `srawi rT, rDy, 2` next to a global load, was a local of the inner loop (`s16 dy = y + 120;` after `s16 dx = x + 147;`), not of the outer one.
   Seen here: `for (x...) { if (restore) { d = s... } else { s = d... } }` with `dy` moved into the inner loop and a `u8* save = lbl_803997A0;` base local took SaveOrRestoreStrongwaterKeepOverlayTexPatch from 137 wrong lines to 1 (the frame); `dy` moved inward in ApplyStrongwaterKeepOverlayTexPatch took it from 46 to 35.
+  The same with a ternary value: `li rV, 0` before one copy and `li rV, -1` before the other, each with its own `extsh; cmpwi 4` loop that isn't unrolled, is one loop that assigns `cond ? 0 : -1`.
+  Seen here: `for (j = 0; j < 4; j++) animal->visibilityPerPlayer[j] = lbl_806913E0 >= i + 1 ? 0 : -1;` (InitTutDolphinAnimal, 57 wrong lines to 15), where two loops behind an `if` were fully unrolled into four `sth` each.
 - **A range per player is `n * player`, not a running `first`.**
   Seen here: `first` is `li 0; add first, first, n` and `mulli rP, first, 0x28` stays inside the outer loop (RespawnRainParticles).
   With a source variable `first += n`, MWCC strength-reduces the `mulli` too and hoists `n * 0x28`.
