@@ -36,6 +36,12 @@
   `UpdateJetSkiWakes` waits for the `.rodata` pool: it reads `lbl_8016D698` as `lbl_8016D678 + 0x28`, so the pool's objects have to be `static` in the TU, and their extent (up to at least `0x8016D898`) comes from `UpdateJetSkiSprayParticles`.
   Its `.rodata` (from `0x8016D678`, pooled) is still `extern`: `UpdateJetSkiSprayParticles` reads more objects in it, and two `Vec[4][4]` local initializers sit at `0x8016D8A0` and `0x8016D960`.
   wrRainDroplets.c was split off at `0x8002EF00` (see its commit); both file names are guesses.
+- **The old wrAnimData.c range (0x8005D1C0-0x8007B15C) is eight TUs**, split where the `.sdata2` pool starts over: each group has its own `1.0f` and no function uses constants from two groups.
+  wrRider.c (InitHullConstraintRestLengths .. LevelBasisPitchWhenSlow), wrAnimData.c (BuildUnusedAnimPoseStub .. BlendRiderPoseMaybe; the name is proven by `CopyAnimFromARAMToSRAM`'s panic string), wrRiderPose.c (ComputeRiderLeanPoseBlendMaybe .. BuildRegularPose), wrRiderAnim.c (ResetRiderPoseStateMaybe .. OnAnimFinishedMaybe), wrRiderPlayer.c, wrRiderCpu.c, wrRiderReward.c (the three rider state machines) and wrRiderStuntPose.c (BuildStandingPose .. BuildFlipSubPose).
+  Every name but wrAnimData.c is a guess.
+  The functions with no `.sdata2` at the edges were placed by meaning: BuildUnusedAnimPoseStub with the other pose builders in wrAnimData.c, BlendRiderPoseMaybe next to the anchor.
+  The `.data` tables at 0x802BC9C0-0x802BCE70 (used by wrRider, wrRiderPose, wrRiderPlayer, wrRiderCpu and wrRiderStuntPose) come before wrRider.c's own data, so wrRider.c probably defines them; the `.rodata` tables at 0x8016F720-0x8016FAA0 are used across the TUs out of function order, so they are globals of one TU too.
+  `SavedJetSkiBasis` (0x805AFE48, 0x24 bytes padded to 0x28) is wrRider.c's only `.bss` object.
 - **wrAnimal.c** is one TU (`find_tu_boundaries.py` finds no boundary inside it); 55 of 63 functions are written.
   Its `.data` strings are reached from the pool base `lbl_8025FD60` (`addis; subi`), so VerifyQuickViewScene waits for `.data`.
   Its `.bss` from `0x805A4E70` holds `Animals`, `AnimalOBBs`, `AnimalPrisms` (128 entries, the limit in RegisterAnimalPrisms), then `lbl_805ADB08` (80 `FileContents`, one per animal type, filled by InitAndLoadAnimals), `lbl_805ADD88` (80 `DVDFileInfo` copies of the Animals.all file info), `AnimalsAllEntryTable` and `AnimalQvStructArray`.

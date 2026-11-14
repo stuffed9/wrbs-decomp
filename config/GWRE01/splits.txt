@@ -147,8 +147,29 @@ wrJetSkiCpu.c:
 wrAnimal.c:
 	.text       start:0x80051344 end:0x8005D1C0
 
+wrRider.c:
+	.text       start:0x8005D1C0 end:0x800600A4
+
 wrAnimData.c:
-	.text       start:0x8005D1C0 end:0x8007B15C
+	.text       start:0x800600A4 end:0x8006D378
+
+wrRiderPose.c:
+	.text       start:0x8006D378 end:0x80071144
+
+wrRiderAnim.c:
+	.text       start:0x80071144 end:0x80072C88
+
+wrRiderPlayer.c:
+	.text       start:0x80072C88 end:0x8007638C
+
+wrRiderCpu.c:
+	.text       start:0x8007638C end:0x800777D8
+
+wrRiderReward.c:
+	.text       start:0x800777D8 end:0x80078450
+
+wrRiderStuntPose.c:
+	.text       start:0x80078450 end:0x8007B15C
 
 wrBuoy.c:
 	.text       start:0x8007B15C end:0x8008018C

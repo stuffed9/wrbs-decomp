@@ -45,6 +45,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   `if (!A || B) { if (!C || D <= 30) return; } body;` (CheckResetRequest).
   Seen here: `beq end; ...; beq body; b end` came from `if (a == 0 || b != -1) return;`; two separate `if (...) return;` gave `bne end` (RenderP1JetSkiShadowTexture).
 - **`beq body; b end` or `bne body; b end` after a compare** is the last operand of an `||` chain of early returns: `if ((state != A && state != B) || mode != 2 || !loaded || hidden == -1) return;` (DrawTimeAttackGhost, UpdateTimeAttackGhost, UpdateGhostAnimal).
+  Seen here: a float operand also gives it: `if (dist > 1000.0f || dist < 0.1f) return;` compiled to `bgt end; ...; bge body; b end`, and two `if (...) return;` gave `blt end` (TriggerOvertakeWaveMaybe).
   Nested `if`s and `&&` gave a direct `beq end`.
   A `switch` with a single `case` gives the same `beq case; b end` and also matched UpdateTimeAttackGhost; the `||` chain invents less.
   Seen here: `beq then; b else` around an `if`/`else` was `switch (profile) { case -1: ...; break; default: ... }`, with no `||` to explain it (CpuStartCountdownThrottle).

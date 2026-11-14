@@ -49,7 +49,8 @@ typedef enum RiderAnim {
     ANIM_UNUSED_29 = 29,
     ANIM_REGULAR = 30,
     ANIM_FALLEN = 31,
-    ANIM_HOLD_ON = 32
+    ANIM_HOLD_ON = 32,
+    ANIM_33 = 33 // TODO: name. Posed like ANIM_REGULAR, from frame 9 of ANIM_JANKY (SampleAnimToPoseSlot)
 } RiderAnim;
 
 typedef struct PlayerInput {
