@@ -181,10 +181,10 @@
   Unexplained frame space: `InitCourseNST` (`PAD_STACK(0x40)`), `SpriteInit` (`PAD_STACK(4)`), `DrawSprites` (`u8 _[0x18]`, `PAD_STACK(0x18)`).
   `lbl_806916BC` is 4 bytes of `.sbss` that nothing uses, so its definition is fabricated.
   `GET_MATERIAL_PASS` is a macro and not an inline, because the asm keeps `pass` from the previous iteration when a material's kind is neither 0 nor 1.
-- **wrCourseCull.c** (which cells of the 32x32 grid each player sees, and the point queries the rest of the game uses): 9 of 13 functions match; the TU stays `NonMatching`.
+- **wrCourseCull.c** (which cells of the 32x32 grid each player sees, and the point queries the rest of the game uses): 10 of 13 functions match; the TU stays `NonMatching`.
   The file name is a guess.
   The boundary comes from `.sdata2`: `0.0f`, `16.0f`, `2048.0f`, `32768.0f`, `1.0f` and the int-to-float double all come a second time from 0x80693608, and the pool base of `.data` moves to `CullCellOffsets`.
-  `InitCourseCulling`, `UpdateCourseCulling_80090044`, `IsCullCellInFrustum` and `IsLineOccludedByCullWalls` differ in registers; the source has a `TODO` on each.
+  `UpdateCourseCulling_80090044`, `IsCullCellInFrustum` and `IsLineOccludedByCullWalls` differ in registers; the source has a `TODO` on each.
   `IsCullCellInFrustum` (`PAD_STACK(0x30)`) and `IsPointCulledForPlayer_XYZ` (`PAD_STACK(8)`) have unexplained frame space.
   `.data`, `.bss` and `.sdata2` match the DOL, ignoring the pointers; `.data` and `.sbss` are 4 bytes short only because of trailing alignment.
   `src/wrCourseCullData.h` is generated from the DOL, and its objects keep their `lbl_` names because only their course says what they are.

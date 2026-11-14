@@ -36,19 +36,13 @@ s16 NumCullPortals;
 CullPortal* CullPortals;
 s16 NumCullWallSegments;
 
-// TODO: registers; the original tests and walks the lists in one register, and ours copies it.
 void InitCourseCulling(void) {
     CullGrid* grid;
-    CullWallSegment* wall;
-    CullPortal* portal;
-    s16 kind;
-    s16 course;
 
     memset(VisibleCellGrid_Main, 0, sizeof(VisibleCellGrid_Main));
     memset(VisibleCellGrid_Reflection, 0, sizeof(VisibleCellGrid_Reflection));
-    kind = GameKind_80690fe6;
     VisibleCellGrid = VisibleCellGrid_Main;
-    if (kind == 4) {
+    if (GameKind_80690fe6 == 4) {
         grid = CullGridsPerCourse[CourseId][3];
         NumCullLevels = grid->numLevels;
         CullGridCells = grid->cells;
@@ -57,27 +51,24 @@ void InitCourseCulling(void) {
         NumCullLevels = grid->numLevels;
         CullGridCells = grid->cells;
     }
-    course = CourseId;
-    CullWallSegments = CullWallsPerCourse[course];
+    CullWallSegments = CullWallsPerCourse[CourseId];
     NumCullWallSegments = 0;
     if (CullWallSegments != NULL) {
-        wall = CullWallSegments;
-        while (wall->x0 != 0.0f && wall->z0 != 0.0f && wall->x1 != 0.0f && wall->z1 != 0.0f) {
+        while (CullWallSegments[NumCullWallSegments].x0 != 0.0f && CullWallSegments[NumCullWallSegments].z0 != 0.0f &&
+               CullWallSegments[NumCullWallSegments].x1 != 0.0f && CullWallSegments[NumCullWallSegments].z1 != 0.0f) {
             NumCullWallSegments++;
-            wall++;
         }
     }
-    if (kind == 4) {
-        CullPortals = CullPortalsPerCourse[course][3];
+    if (GameKind_80690fe6 == 4) {
+        CullPortals = CullPortalsPerCourse[CourseId][3];
     } else {
-        CullPortals = CullPortalsPerCourse[course][CourseDifficulty];
+        CullPortals = CullPortalsPerCourse[CourseId][CourseDifficulty];
     }
     NumCullPortals = 0;
     if (CullPortals != NULL) {
-        portal = CullPortals;
-        while (portal->x != 0 && portal->z != 0 && portal->count != 0 && portal->cells != NULL) {
+        while (CullPortals[NumCullPortals].x != 0 && CullPortals[NumCullPortals].z != 0 &&
+               CullPortals[NumCullPortals].count != 0 && CullPortals[NumCullPortals].cells != NULL) {
             NumCullPortals++;
-            portal++;
         }
     }
 }
@@ -120,8 +111,8 @@ void UpdateCourseCulling_80090044(void) {
         up.y = Cameras[i].camUp.y;
         up.z = Cameras[i].camUp.z;
         GetFrustumPlanes(Cameras[i].currentFov, 1.33333f, Cameras[i].nearZ, Cameras[i].farZ, &FrustumPlanesPerCam[i], &pos, &forward, &up);
-        cellZ = 16.0f + (Cameras[i].camPos.z - CourseCenterZ) / 2048.0f;
         cellX = 16.0f + (Cameras[i].camPos.x - CourseCenterXZ) / 2048.0f;
+        cellZ = 16.0f + (Cameras[i].camPos.z - CourseCenterZ) / 2048.0f;
         level = CullGridCells[(cellZ << 5) + cellX];
         for (j = 0; j < 32; j++) {
             VisibleCellGrid[i][j] = 0;
@@ -197,11 +188,14 @@ s16 CheckCullGridCellMaybe(s32 x, s32 z, u8 level) {
     return 0;
 }
 
-// TODO: float registers, and an extra `fmr` for minX in ours. The 0x30 bytes of frame are unexplained, and they may
-// be what explains the rest: a struct local or an inline for the bounds.
+// TODO: 6 wrong lines: ours computes minX and minZ in f3/f4 and copies them to f9/f10 with `fmr`. The 0x30 bytes of
+// frame are unexplained, and they may be what explains the rest: a struct local or an inline for the bounds.
 s32 IsCullCellInFrustum(s32 player, s32 x, s32 z, s32 useObjectBounds) {
     f32 maxX;
     f32 maxZ;
+    f32 nz;
+    f32 nx;
+    f32 d;
     f32 minX;
     f32 minZ;
     Plane* plane;
@@ -234,12 +228,8 @@ s32 IsCullCellInFrustum(s32 player, s32 x, s32 z, s32 useObjectBounds) {
         }
     }
     plane = FrustumPlanesPerCam[player].sides;
-    for (i = 0; i < 5; i++, plane++) {
+    for (i = 0; i < 5; plane++, i++) {
         if (i == 0 || i == 2) {
-            f32 nx;
-            f32 nz;
-            f32 d;
-
             nz = plane->normal.z;
             nx = plane->normal.x;
             d = plane->d;
