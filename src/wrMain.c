@@ -66,7 +66,6 @@ void CountAnimalTypes(void);
 void CopyJsranimToARAM(FileContents* file, s32 part);
 void CopyMenuanimToARAM(FileContents* file);
 void ParseAnimalsAllHeader(FileContents* file);
-void InitMaskTexture(void* pal);
 void InitArrow(FileContents* arrowBin);
 
 extern void (*GameStateInitFunc)(void);
@@ -536,7 +535,7 @@ void WaveRaceHWInit(void) {
 
     InitHudData((u32**)&MiscFileContents[2].addr);
     SetupFonts((TEXPalettePtr)lbl_802009C0);
-    InitMaskTexture(CourseCharaVideoMaskTexPalette);
+    InitMaskTexture((TEXPalettePtr)CourseCharaVideoMaskTexPalette);
     InitSpriteFromTexPalette(&OpeningSprite, (TEXPalettePtr)lbl_801C2280, "Opening.tpl");
     InitLighthouse(&MiscFileContents[0]);
     InitArrow(&MiscFileContents[1]);

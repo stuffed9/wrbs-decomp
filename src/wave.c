@@ -97,7 +97,6 @@ static void InitJetSkiWake(void);
 void UpdateJetSkiWake(void);
 void UpdateWakes(void);
 static void WavePatch_AddWakeHeights(WavePatch* patch);
-static void WaveLinearizeTexData(GXTexObj* texObj);
 static void WavePatch_AddOceanHeights(WavePatch* patch);
 static void WavePatch_SetJetSkiWakeHeights(WavePatch* patch);
 static void WavePatch_ApplyWaveZones(WavePatch* patch);
@@ -2512,7 +2511,7 @@ static f64 sqrt_800118d0(f64 x) {
 
 // Untiles an 8-bit texture (8x4 texel tiles) into rows, so the CPU can sample it
 // TODO: same instructions apart from the address of tmp + i, registers differ in the unrolled loop.
-static void WaveLinearizeTexData(GXTexObj* texObj) {
+void WaveLinearizeTexData(GXTexObj* texObj) {
     s32 width;
     s32 size;
     u8* tmp;

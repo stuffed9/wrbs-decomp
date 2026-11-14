@@ -83,6 +83,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here in a ternary: `y += dist ? dy * (speed / dist) : 0.05f * dy;` gave the original's `fcmpu fDist, f0.0`, where `dist != 0.0f` and `0.0f != dist` gave it reversed (UpdateAnimalBuoyancy, 2 wrong lines to 0).
   Seen here in an `||` chain too: `... || jetSki->impactMagWithWallsMaybe)` is `lfs f1, field; lfs f0, 0.0; fcmpu f1, f0`, and the `else` reuses `f0` for its `0.0f` store (UpdateJetSkiPhysicsParamsAndTricks).
 - **`a = b = v;` stores `b` first**, so the stores tell you the order of the chain (InitCameras, StopSongSeqs, LoadSongBank).
+  Seen here too: four word stores at 0xC, 0x8, 0x4, 0x0 of one array were `a[0] = a[1] = a[2] = a[3] = 0;`, where a loop stored them upwards (ResetGameModeMenuSettings, ResetCharacterAndControllerMenuSettings).
   The compare keeps the source's operand order: `a > b` gives `fcmpo cr0, a, b` (SMS).
 
 - **`bne next; blr` in a frameless function is the same `||` shape** as `beq body; b end`: `if ((s != 5 && s != 14) || phase == 0) return;` (StartTurboRumble, which 35 minutes of permuter did not fix).

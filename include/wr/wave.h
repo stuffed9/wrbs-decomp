@@ -16,6 +16,7 @@ void WaveFreeBuffers(void);
 void SetWavePatchPlayerPosMaybe(s32 player, f32 x, f32 z, f32 dirX, f32 dirZ);
 void UpdateWavePatches(void);
 void DrawWater(s32 window);
+void WaveLinearizeTexData(GXTexObj* texObj);
 void WaveLoadTPL(TEXPalettePtr* pal, char* path);
 void WaveLoadTPLAdd(TEXPalettePtr* pal, const char* path);
 void CancelDVDReadByFilename(const char* path);

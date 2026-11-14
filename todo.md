@@ -46,6 +46,8 @@
   Its `.sdata2` constants (0x80693860-0x80693A64) are one pool, used from `MenuItemsHighlightInit` to `RumbleFeatureDraw` (`0.0f` at 0x80693864 by nearly every function), and two functions in the middle, `CourseSelectUpdate` and `InitCourseMenu`, carry the `wrMainMenu.c` panic string, so the name is proven.
   Only the edges have no `.sdata2`, but `DrawMenuHeaderRect` (first) and the password functions and `InitMaskTexture` (last) use the same `.sbss` globals as the rest (`MainMenuSubmenuOpen`, `BackMenu`, `lbl_8069175C`), so they belong to it too.
   The audio settings, records, options, memory card, rumble and password screens are in it as well, after `MenuUpdate`/`MenuDraw`.
+  RecordsCycleCourse reads `CourseSelectStates` (0x8062D164) as `CourseInModeAndDifficulty + 0x13C`, so both are defined in this TU's `.bss`, pooled from 0x8062D028; it can only match once that `.bss` is defined.
+  `CourseVariantUnlocked` is compared with `cmpwi` after `lbz`, so it is plain `char` here (declared `u8` in wrResult.c and wrSaveData.c).
 - **wrAnimal.c** is one TU (`find_tu_boundaries.py` finds no boundary inside it); 62 of 63 functions are written (not `UpdateTutDolphinAnimal`), and 45 match.
   Its `.data` strings are reached from the pool base `lbl_8025FD60` (`addis; subi`), so VerifyQuickViewScene waits for `.data`.
   Its `.bss` from `0x805A4E70` holds `Animals`, `AnimalOBBs`, `AnimalPrisms` (128 entries, the limit in RegisterAnimalPrisms), then `lbl_805ADB08` (80 `FileContents`, one per animal type, filled by InitAndLoadAnimals), `lbl_805ADD88` (80 `DVDFileInfo` copies of the Animals.all file info), `AnimalsAllEntryTable` and `AnimalQvStructArray`.
