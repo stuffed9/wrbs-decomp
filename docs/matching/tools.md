@@ -32,6 +32,12 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   A result is a spelling a developer could write, not proof: check each `check:` line (aliasing, value ranges) and compare equal scores by plausibility.
   Seen here: from the sources before this session's fixes, it found the UpdateAnimals, SaveOrRestoreStrongwaterKeepOverlayTexPatch and ApplyStrongwaterKeepOverlayTexPatch fixes as its first candidate (2 to 4 s each), and took UpdateCameraMode17 from 126 to 0 in about a minute (GetCubicBezier without its `u` and `threeT` locals, a re-read of the jet ski position, a declaration move), with UpdateCameraMode1 and 12 matching too.
   It did not help where only registers differ (RegisterAnimalPrisms, DrawHeadIconGridHUD, UpdateFishAnimal...).
+  Seen here too: over the 179 game functions 1 to 40 lines off (2026-11-14), it improved about 50 and matched 12 outright; with a few changes by hand on top of its lead, 16 matched.
+  Its leads are often better than its candidates: a candidate that re-reads a list head in a loop condition changes the logic (InitCourseCulling), and its "replace by the expression" candidates write `(&Array[i])->x`; write the spelling they point to (`Array[Count].x`, `Array[i].x`) and check that one.
+  Many top candidates change an integer type (`s16` to `u8`) or swap statements in opposite directions in different cases; skip them unless the type is supported by what the variable holds.
+- **tools/rewrite_batch.py** (ours): runs `rewrite_search.py` on every function of some units that is 1 to 40 lines off (`--min`, `--max`), smallest first, and prints the candidates that are not STRUCTURE WORSE.
+  Without units it takes every game unit marked `NonMatching` in `configure.py`; a full run takes about 25 minutes.
+  `../venv/Scripts/python.exe tools/rewrite_batch.py [--max 40] [<unit>...]`; the full output goes to `build/rewrite_batch.txt`, and `rewrite_search.py <unit> <function> --apply <id>` works afterwards until the unit changes.
 - **tools/func_shape.py** (ours): diffs one function with registers and symbol names masked, then prints which original register maps to which of ours.
   So it shows what is structural, and a table like `r25 -> r28, r20 -> r23` shows a rotation at a glance.
   `../venv/Scripts/python.exe tools/func_shape.py <unit> <function>`.
