@@ -117,7 +117,7 @@
   `lbl_802BCD20` is read as `u16[8][21]` here (`lhz`, `mulli 0x2a`), but wrJetSkiCpu.c declares it `const s32[][42]`: check that one.
 - **wrjetskidraw.c** (drawing the jetskis and riders in every lod, and loading and freeing their models and the jsrtplus.bin colors): 55 of 55 functions written, 29 match; the TU stays `NonMatching`.
   The furthest off: UpdateJetSkiLodsAndViewMatrices (208, `hidden` is in a stack slot in the original), UpdateMenuJetSki (187, its 3x3 copy loops are not unrolled in the original), CopyJsrgeousToARAM (94), LerpAnimFrame (87, float registers).
-  13 draw functions are 1 line off for the start of their sub-mesh loop (see `docs/matching/loops.md`).
+  11 draw functions are 1 line off for the start of their sub-mesh loop (see `docs/matching/loops.md`), and nothing else.
   `ViewNrmMtxPerWindow` has room for 3 windows (0x6C bytes before the light objects), and DrawJetSkiLod0, DrawJetSkiLod0Night and DrawJetSkiLod0Menu index it with DrawJetSkiCharIdx, not the window.
   It is one TU: `UpdateJetSkiLodsAndViewMatrices`, `UpdateMenuJetSki`, `LerpBoneFrame_80101d50` and `UpdateDolphinModeAnim` share `.sdata2` constants, and none repeats.
   It includes `src/wrjetskidraw.fn`: the `__FILE__` of initJetDolphin's last panic, whose strings come before the `.c` ones, from a non-`static` function inlined into initJetDolphin (`InitRiderDolphin`, a fabricated name).

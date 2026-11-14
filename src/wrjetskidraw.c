@@ -2397,11 +2397,10 @@ void DrawJetSkiCloseCamLod1Or2Night(void) {
     GXSetChanMatColor(GX_COLOR0A0, JetSkiMatColor);
 }
 
-// TODO: 4 wrong lines: the submesh offset as in DrawJetSkiLod0Menu, and the first loop's counter
-// is r26 in the original.
+// TODO: 1 wrong line: the submesh offset as in DrawJetSkiLod0Menu.
 void DrawJetSkiLod3Unlit(void) {
-    s16 i;
     s16 j;
+    s16 i;
     s16 firstMtx;
     DisplayList* dl;
 
@@ -2556,10 +2555,10 @@ void UpdateDolphinModeAnim(void) {
 }
 
 // The rider in lod 0 (objects 0 and 1 of the jetski model), and the dolphin
-// TODO: the submesh offset as in DrawJetSkiLod0Menu, and registers.
+// TODO: 1 wrong line: the submesh offset as in DrawJetSkiLod0Menu.
 void DrawRiderOnDolphin(void) {
-    s16 i;
     s16 j;
+    s16 i;
     s16 firstMtx;
     DisplayList* dl;
     Mtx texMtx; // unused, needed for the stack frame size
