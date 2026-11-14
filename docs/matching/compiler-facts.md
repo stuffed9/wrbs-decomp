@@ -63,6 +63,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A `clrlwi` or `extsh` on an argument right before a `bl`, or none where the value is a wider type, shows the parameter's width.**
   Seen here: with `u8 alpha` on `DrawTexQuadOnWater`, `image.c`'s callers gained a `clrlwi` that the original doesn't have, so the parameter is `s32`.
   Seen here: `extsh r6, r7` before `bl AddStuntScoreNotification`, for `buoyIdx == StartFinishBuoyIndex ? 1 : 0`, made its last parameter `s16` (UpdatePlayerStuntModeProgress).
+  Seen here too: `u16` loop counters passed with `clrlwi` (`clrlwi r4, r28, 16`) made CopyAnimFromARAMToSRAM's first two parameters `s32`; with `u16` parameters the counters went in unextended (LoadRiderAnimsFromARAM, 48 wrong lines to 45, then 0 with the other fixes).
+- **`clrrwi r0, i, 1; subf r0, r0, i` for the second index of a `[n][2]` table is `i - i / 2 * 2`, not `i % 2`.**
+  Seen here: `MenuanimAramTable[i / 2][i - i / 2 * 2]` on a `u32 i` matched CopyMenuanimToARAM (42 to 0 by try_variants), where `i % 2` gave a mask (`clrlslwi r0, i, 31, 3`).
+  The same spelling for `[i / 26][i - i / 26 * 26]` shares one division between both indexes, where `i % 26` computed the quotient twice (CopyJsranimToARAM, 17 to 10).
 - **`fctiwz` going straight into a `u16` argument, with no `clrlwi`**: pass the float expression and let the parameter convert it.
   Seen here: `(s32)(x)` before a `u16` parameter adds a `clrlwi`; dropping the cast matches (UpdateSoundSpatialization, 95.40% back to 95.89%).
 - **An argument register that the caller seems not to set**: a value loaded for a nearby expression can be the argument too.

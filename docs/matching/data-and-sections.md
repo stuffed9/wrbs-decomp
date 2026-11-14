@@ -47,6 +47,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `AuxReverbStd` (a 0x150-byte `SND_AUX_REVERBSTD`) has 0x154 bytes before the next `.bss` object, and `SoundHeap` (4 bytes) has 8 before the next `.sbss` object; both are the last object of wrSound.c.
 - **The pool base shows where a TU's `.data` really starts, even far above the code's own data.**
   Seen here: `InitCourseNST` addresses its strings at `base + 0x3E58`, and `base` is a course name 16 KB before them, so the file name tables at the start of that range are wrCourse's, though the code never touches them.
+  Seen here too: UpdateRiderSwayAndLeanMaybe reads the per-character table `lbl_802BCA80` as `lbl_802BC9C0 + 0x100`, so wrRider.c defines every table from 0x802BC9C0 on, though four other TUs use some of them; with them defined, the two jump-table functions of wrRider scored 0.
 - **Another TU's object can sit inside a pool.**
   Seen here: wrJetSkiCpu addresses its `.rodata` tables from one base up to `base + 0x1274`, and wrReward's announcer table `lbl_8016E870` lies in the middle of that range, so it is defined in wrJetSkiCpu.c and wrReward.c has an `extern`.
   dtk had named the whole rest of the pool after it (size 0xAC8).

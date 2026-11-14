@@ -913,14 +913,10 @@ void PlayerControlJetSki(s32 racer, s32 pad) {
     }
 }
 
-#define IS_TRACKED_RIDER_ANIM(anim) ((anim) > ANIM_JANKY && (anim) < 26)
-
 static inline BOOL IsRaceOverAnim(JetSki* jetSki, RiderAnim anim) {
     return anim == ANIM_CELEBRATE_BIG || anim == ANIM_CELEBRATE || anim == ANIM_SAD || anim == ANIM_RETIRE ||
            (jetSki->requestedAnimMaybe >= 0 && anim == ANIM_CELEBRATE_SMALL);
 }
-
-#define RIDER_ANIM_LAST_FRAME(skeleton, anim) (RiderAnimSets[skeleton][IS_TRACKED_RIDER_ANIM(anim) ? (anim) : ANIM_JANKY]->tracks[0]->numFrames - 1)
 
 // Turns the raw input into the jet ski's controls: the smoothed stick, the throttle, and the stick history for tricks
 void ProcessJetSkiInput_800948e0(s16 racer) {

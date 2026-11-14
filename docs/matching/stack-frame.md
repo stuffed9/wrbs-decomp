@@ -56,6 +56,8 @@ What reserves a slot:
   Seen here: in a block written twice (an inline helper called twice scores the same), `lbl_806913E8 = len = len < 0.01f ? 0.01f : len;` and `AnimalRefPlayerSpeed = speed = sqrtf(...);` made the frame 0x10 smaller (the right size) than the same as separate statements, 52 wrong lines to 4 by try_variants; either one alone changed nothing (UpdateAnimals).
 - **An inlined function with a return value costs 8 bytes per expansion**, even when its result is stored at once.
   Seen here: `PausePulseColor` fixed the frames of wrPause's draw lists, and the one with three expansions (`DrawStuntModePauseMenuList`) matched with no padding.
+  Seen here too: RelaxRiderJointLinks was frame-only, 8 bytes short, and `static inline f32 RiderLinkSlack(JetSki*)` for its `0.5f / (1.0f + 19.0f * table[character])` matched it (4 wrong lines to 0); the same expression is written out in wrAnimUnk_80048B34, so the helper may be shared.
+  An inline that only moves the frame proves little: in UpdateRiderJointSpringsMaybe, four different invented inlines each fixed the frame by the same 8 bytes (444 to 402) and nothing else.
 - **A pointer local that only feeds one load can cost 8 bytes of frame.**
   Seen here: `key0 = &mat->keys[k0]` and `key1` in a block, each read once, put 8 bytes between the argument copy and the first `Mtx`; without them every slot lines up (SetAnimatedMaterialTextures).
 - **`T x = f();` vs `T x; x = f();`** (SMS): with `f` inlined, the first form builds the result in a temp and copies it, so it costs one more object.

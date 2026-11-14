@@ -78,6 +78,8 @@ When a value is compared right after it is stored, with no reload.
   Seen here: `dist = sqrtf(x * x + y * y + z * z);` matched, where `dist = x * x + y * y + z * z; dist = sqrtf(dist);` adds an `fmr` (StartFallMaybe, 26 wrong lines to 0).
   Seen here for the no-`else` shape after a zero check: `lenSq = sqrtf(lenSq); scale = 1.0f / lenSq;` inside `if ((lenSq = ...) != 0.0f)` (OrthonormalizeBoneFrame, 5 wrong lines to 0).
 - **A float compared with zero right after it is stored, with no reload**, is an assignment in the condition: `if ((seg->length = dx * dx + dz * dz) != 0.0f)` (ComputeSegment2DDirAndLength, Normalize2D, CollideHullWithStaticWalls).
+- **A clamp whose compare comes after the store of the new value (`fadds f0; fcmpo f0, f2; stfs f0, x; ble L; b M; L: lfs f2, x; M: stfs f2, x`) is an assignment inside the ternary.**
+  Seen here: `jetSki->crouchDipFactor = (jetSki->crouchDipFactor += 0.01f) > 1.0f ? 1.0f : jetSki->crouchDipFactor;` matched UpdateRiderPoseAndJoints (5 wrong lines to 0 in `try_variants.py`); `x += 0.01f; x = x > 1.0f ? 1.0f : x;` reloaded `x` before the compare and put `fmr f2, f0` in the branch.
 - **Not solved: a sum that must stay in f1 through an inlined `sqrtf` with a `volatile f32 y` result.**
   Seen here: `SalNormalizeVector`: the instructions match but ours keeps the sum in f4 (the `x` parameter copy stays), whatever the spelling: `sqrtf(a*a+b*b+c*c)` (27 wrong lines), a named sum local, or `x = y; return x;` at the end of the inline.
   The m2c draft reuses one variable for the sum and the root, so the original's `sqrtf` may have no separate parameter copy (a macro or a different inline).

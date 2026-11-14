@@ -31,15 +31,73 @@ typedef struct AnimFrameHold {
 
 extern JetSki JetSkis[];
 extern JetSkiBasis SavedJetSkiBasis;
-extern AnimFrameHold lbl_802BCE70[]; // TODO: name. [player], all { 0, 0, { 1, 1 } }
 extern const s8 lbl_8016FA60[24][2]; // TODO: name. The two riderJoints of each riderLink
 extern RaceContext RaceContexts[];
 extern s16 RaceControlModeMaybe;
 extern s16 GameKind_80690fe6;
 extern s32 NumCharactersInRace;
+extern s32 RacePhaseMaybe;
+extern s16 NumHumanPlayers;
+extern f64 pow(f64 x, f64 y);
+
+// The tables below are [character] unless noted.
+// TODO: names. Several are used by the other rider TUs (wrRiderPose, wrRiderPlayer, wrRiderCpu, wrRiderStuntPose).
+f32 lbl_802BC9C0[2][8] = {
+    { 0.57f, 0.7f, 0.47f, 0.77f, 0.47f, 0.7f, 0.47f, 0.77f },
+    { 0.47f, 0.7f, 0.4f, 0.6f, 0.4f, 0.5f, 0.4f, 0.5f },
+};
+f32 lbl_802BCA00[2][8] = {
+    { 0.6f, 0.6f, 0.6f, 0.6f, 0.6f, 0.6f, 0.6f, 0.6f },
+    { 22.222221f, 22.222221f, 22.222221f, 22.222221f, 22.222221f, 22.222221f, 22.222221f, 22.222221f },
+};
+f32 lbl_802BCA40[8] = { 1.4814814f, 1.4814814f, 1.4814814f, 1.4814814f, 1.4814814f, 1.4814814f, 1.4814814f, 1.4814814f };
+f32 lbl_802BCA60[8] = { 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f };
+f32 lbl_802BCA80[7][8] = {
+    { 0.8f, 0.8f, 0.8f, 0.8f, 0.8f, 0.8f, 0.8f, 0.8f },
+    { 0.7f, 0.7f, 0.7f, 0.7f, 0.7f, 0.7f, 0.7f, 0.7f },
+    { 0.4f, 0.4f, 0.4f, 0.4f, 0.4f, 0.4f, 0.4f, 0.4f }, // riderVertSway gain when it drops
+    { 0.2f, 0.2f, 0.2f, 0.2f, 0.2f, 0.2f, 0.2f, 0.2f }, // riderVertSway gain when it rises
+    { 0.2f, 0.2f, 0.2f, 0.2f, 0.2f, 0.2f, 0.2f, 0.2f }, // riderForeAftSway gain
+    { -0.7f, -0.7f, -0.7f, -0.7f, -0.7f, -0.7f, -0.7f, -0.7f },
+    { 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
+};
+// [anim]
+f32 ImpactThresholdAnimScaleMaybe[26] = {
+    1.0f, 0.5f, 1.0f, 0.8f, 0.8f, 0.8f, 0.8f, 0.7f, 1.0f, 1.0f, 1.0f, 0.1f, 0.15f,
+    0.6f, 0.2f, 0.25f, 0.5f, 0.2f, 0.2f, 0.2f, 0.1f, 0.1f, 0.5f, 0.15f, 0.5f, 1.0f,
+};
+f32 lbl_802BCBC8[8] = { -10.0f, -10.0f, -10.0f, -10.0f, -5.0f, -10.0f, -10.0f, -10.0f };
+f32 lbl_802BCBE8[8] = { -5.0f, -1.0f, -0.0f, -1.0f, -5.0f, -1.0f, -0.0f, -1.0f };
+f32 lbl_802BCC08[8] = { -5.5f, -6.0f, -7.0f, -5.0f, -6.0f, -4.5f, -5.8f, -6.8f };
+f32 lbl_802BCC28[8] = { -2.0f, -3.0f, -2.0f, -2.0f, -2.0f, -1.0f, -2.0f, -2.0f };
+f32 lbl_802BCC48[8] = { -4.0f, -4.0f, -4.0f, -4.0f, -4.0f, -4.0f, -4.0f, -9.0f };
+f32 lbl_802BCC68[8] = { -9.0f, -5.0f, -7.0f, -5.0f, -9.0f, -2.0f, -10.0f, -9.0f };
+// The frame lists of the unused animations 26 to 29: a count, then triples
+s16 lbl_802BCC88[18] = { 458, 1, 1, 5, 27, 32, 32, 120, 120, 10, 150, 150, 111, 310, 310, 60, 0, 0 };
+s16 lbl_802BCCAC[24] = { 400, 1, 1, 28, 20, 28, 20, 65, 75, 7, 115, 115, 20, 140, 140, 27, 290, 290, 30, 330, 330, 81, 0, 0 };
+s16 lbl_802BCCDC[20] = { 335, 70, 76, 9, 140, 146, 4, 180, 185, 51, 230, 230, 73, 245, 245, 46, 285, 290, 5, 0 };
+s16 lbl_802BCD04[6] = { 40, 1, 1, 473, 0, 0 };
+s16* lbl_802BCD10[4] = { lbl_802BCC88, lbl_802BCCAC, lbl_802BCCDC, lbl_802BCD04 };
+// Animation event frames
+u16 lbl_802BCD20[8][21] = {
+    { 21, 34, 46, 41, 62, 83, 29, 65, 57, 93, 34, 58, 60, 99, 47, 33, 55, 129, 84, 105, 16 },
+    { 26, 37, 47, 50, 79, 94, 38, 101, 86, 124, 47, 66, 67, 100, 51, 34, 53, 122, 19, 67, 9 },
+    { 22, 34, 43, 37, 63, 76, 30, 70, 64, 97, 29, 56, 58, 98, 34, 30, 50, 105, 29, 89, 9 },
+    { 19, 31, 43, 41, 61, 82, 29, 65, 57, 97, 34, 58, 60, 99, 45, 28, 54, 76, 41, 71, 9 },
+    { 18, 32, 43, 48, 72, 84, 26, 66, 40, 82, 35, 58, 60, 99, 45, 32, 53, 140, 69, 86, 9 },
+    { 30, 42, 51, 47, 68, 84, 45, 90, 52, 99, 34, 58, 60, 99, 45, 33, 54, 143, 84, 101, 10 },
+    { 19, 29, 35, 37, 55, 67, 29, 79, 56, 97, 29, 56, 58, 97, 49, 30, 49, 96, 39, 75, 9 },
+    { 25, 36, 44, 38, 63, 82, 36, 86, 47, 99, 35, 58, 60, 99, 45, 39, 56, 140, 65, 89, 9 },
+};
+// [player]
+AnimFrameHold lbl_802BCE70[8] = {
+    { 0, 0, { 1, 1 } }, { 0, 0, { 1, 1 } }, { 0, 0, { 1, 1 } }, { 0, 0, { 1, 1 } },
+    { 0, 0, { 1, 1 } }, { 0, 0, { 1, 1 } }, { 0, 0, { 1, 1 } }, { 0, 0, { 1, 1 } },
+};
 
 
 // Not decompiled yet: these signatures come from the calls in this file.
+void UpdateRiderAnimation(s32 playerId);
 void BlendRiderPoseMaybe(s32 playerId, RiderAnim anim, s32 frame, s32* outA, s32* outB);
 void BuildRegularPose(s32 playerId, PoseSlot* slot);
 void BuildRegularPoseDolphinMode(s32 playerId, PoseSlot* slot);
@@ -364,6 +422,364 @@ s32 SetRiderAnim(s32 playerId, RiderAnim anim, s32 frame, s16 freezeNextFrame, f
     return 0;
 }
 
+// TODO: 258 lines left with symbols masked; the instructions match except:
+// - the original reloads jetSki->anim for the `pinned` test, and keeps ANIM_CELEBRATE_SMALL and ANIM_HEEL_CLICKER
+//   out of the 17..19 range check, where ours CSEs the load and makes one 15..19 range.
+// - the inline sqrtf keeps the sum and the root in one register in the original.
+// - the frame is 8 bytes bigger in the original (an inline helper with a return value?), and registers differ.
+void UpdateRiderJointSpringsMaybe(s32 playerId) {
+    JetSki* jetSki = &JetSkis[playerId];
+    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
+    RiderJoint* joint;
+    s32 pinned;
+    f32 fade;
+    f32 upX;
+    f32 upY;
+    f32 upZ;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+    f32 dist;
+    f32 k;
+    f32 height;
+    f32 minHeight;
+
+    fade = (f32)(RIDER_ANIM_LAST_FRAME(skeleton, jetSki->anim) - jetSki->animFrame) / 10.0f;
+    if (fade < 0.0f) {
+        fade = 0.0f;
+    }
+    if (fade > 1.0f) {
+        fade = 1.0f;
+    }
+    upX = jetSki->upDir.x;
+    upY = jetSki->upDir.y;
+    upZ = jetSki->upDir.z;
+    if ((jetSki->numSubmergedHullPoints <= 0 && jetSki->impactMagWithCourseGround == 0.0f && jetSki->impactMagWithRamps == 0.0f &&
+         jetSki->curSpeed >= 40.0f / 2.7f) ||
+        jetSki->anim == ANIM_CELEBRATE_SMALL || jetSki->anim == ANIM_SUPERMAN || jetSki->anim == ANIM_HEEL_CLICKER ||
+        jetSki->anim == ANIM_LEFT_CANCAN || jetSki->anim == ANIM_RIGHT_CANCAN || jetSki->anim == ANIM_NACNAC ||
+        jetSki->anim == ANIM_FALLEN || jetSki->anim == ANIM_HOLD_ON ||
+        (jetSki->anim == ANIM_HANDSTAND &&
+         (jetSki->animFrame <= lbl_802BCD20[jetSki->character][0] || jetSki->animFrame >= lbl_802BCD20[jetSki->character][2]))) {
+        pinned = 1;
+    } else {
+        pinned = 0;
+    }
+
+    for (joint = &jetSki->riderJoints[20]; joint >= jetSki->riderJoints; joint--) {
+        if (pinned) {
+            if (joint->mode == 2) {
+                joint->pos = jetSki->riderJoints[24].pos;
+            } else if (joint->mode == 3) {
+                joint->pos = jetSki->riderJoints[25].pos;
+            } else {
+                joint->pos = joint->targetPos;
+            }
+            continue;
+        }
+        switch (joint->mode) {
+        case 0:
+            joint->pos = joint->targetPos;
+            break;
+        case 1:
+            if (jetSki->anim == ANIM_REGULAR && jetSki->dolphinMode == 0) {
+                joint->pos = joint->targetPos;
+                break;
+            }
+            dx = joint->targetPos.x - joint->pos.x;
+            dy = joint->targetPos.y - joint->pos.y;
+            dz = joint->targetPos.z - joint->pos.z;
+            if ((dist = dx * dx + dy * dy + dz * dz) > 2500.0f) {
+                k = 50.0f / sqrtf(dist);
+                dx *= k;
+                dy *= k;
+                dz *= k;
+                joint->pos.x = joint->targetPos.x - dx;
+                joint->pos.y = joint->targetPos.y - dy;
+                joint->pos.z = joint->targetPos.z - dz;
+            }
+            k = upX * joint->delta.x + upY * joint->delta.y + upZ * joint->delta.z;
+            if (k < 0.0f) {
+                k *= lbl_802BCA80[1][jetSki->character];
+            } else {
+                k *= 0.0f;
+            }
+            k += (lbl_802BCA80[0][jetSki->character] - 1.0f) * (upX * dx + upY * dy + upZ * dz);
+            if (jetSki->anim != ANIM_REGULAR && jetSki->anim != ANIM_IDLE && jetSki->anim != ANIM_HANDSTAND &&
+                jetSki->anim != ANIM_STANDING) {
+                k *= 0.7f;
+            }
+            if (jetSki->anim == ANIM_BACKWARDS || jetSki->anim == ANIM_FLIP_SUB || jetSki->dolphinMode == 1) {
+                k *= 0.7f;
+                if (joint == &jetSki->riderJoints[3]) {
+                    k *= 0.4f;
+                }
+            }
+            k *= fade;
+            joint->pos.x += dx + k * upX;
+            joint->pos.y += dy + k * upY;
+            joint->pos.z += dz + k * upZ;
+            break;
+        case 2:
+            joint->pos = jetSki->riderJoints[24].pos;
+            break;
+        case 3:
+            joint->pos = jetSki->riderJoints[25].pos;
+            break;
+        case 4:
+        case 5:
+            k = upX * joint->delta.x + upY * joint->delta.y + upZ * joint->delta.z;
+            dx = joint->targetPos.x - joint->pos.x;
+            dy = joint->targetPos.y - joint->pos.y;
+            dz = joint->targetPos.z - joint->pos.z;
+            if (k < 0.0f) {
+                k *= lbl_802BCA80[1][jetSki->character];
+            } else {
+                k *= 0.0f;
+            }
+            k += (lbl_802BCA80[0][jetSki->character] - 1.0f) * (upX * dx + upY * dy + upZ * dz);
+            joint->pos.x += dx + k * upX;
+            joint->pos.y += dy + k * upY;
+            joint->pos.z += dz + k * upZ;
+            height = upX * (joint->pos.x - jetSki->position.x) + upY * (joint->pos.y - jetSki->position.y) +
+                     upZ * (joint->pos.z - jetSki->position.z);
+            if (joint->mode == 4) {
+                minHeight = lbl_805A4880[jetSki->character][0].z;
+            } else {
+                minHeight = 3.0f + lbl_805A4880[jetSki->character][0].z;
+            }
+            if (height < minHeight) {
+                minHeight -= height;
+                joint->pos.x += minHeight * upX;
+                joint->pos.y += minHeight * upY;
+                joint->pos.z += minHeight * upZ;
+            }
+            break;
+        }
+    }
+}
+
+// fabricated name. wrAnimUnk_80048B34 computes the same value
+static inline f32 RiderLinkSlack(JetSki* jetSki) {
+    return 0.5f / (1.0f + 19.0f * lbl_802BCA60[jetSki->character]);
+}
+
+void RelaxRiderJointLinks(s32 playerId) {
+    JetSki* jetSki = &JetSkis[playerId];
+    f32 slack;
+    RiderJoint* joint;
+    RiderJoint* a;
+    RiderJoint* b;
+    RiderJointLink* link;
+    s32 iterations;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+    f32 dist;
+    f32 k;
+
+    if (jetSki->anim == ANIM_HANDSTAND && jetSki->animFrame == lbl_802BCD20[jetSki->character][1]) {
+        return;
+    }
+    slack = RiderLinkSlack(jetSki);
+    if (playerId < NumHumanPlayers) {
+        iterations = 8;
+    } else {
+        iterations = 3;
+    }
+    if (jetSki->anim == ANIM_REGULAR) {
+        iterations = 1;
+    }
+    for (; iterations != 0; iterations--) {
+        for (joint = &jetSki->riderJoints[20]; joint >= jetSki->riderJoints; joint--) {
+            joint->delta.x = joint->delta.y = joint->delta.z = 0.0f;
+        }
+        for (link = &jetSki->riderLinks[23]; link >= jetSki->riderLinks; link--) {
+            a = link->a;
+            b = link->b;
+            dx = b->pos.x - a->pos.x;
+            dy = b->pos.y - a->pos.y;
+            dz = b->pos.z - a->pos.z;
+            if ((dist = dx * dx + dy * dy + dz * dz) != 0.0f) {
+                dist = sqrtf(dist);
+                k = link->restLength / dist - slack;
+                if (a->mode == 0 || a->mode == 2 || a->mode == 3) {
+                    k *= 2.0f;
+                    b->delta.x += k * dx;
+                    b->delta.y += k * dy;
+                    b->delta.z += k * dz;
+                } else if (b->mode == 0 || b->mode == 2 || b->mode == 3) {
+                    k *= 2.0f;
+                    a->delta.x -= k * dx;
+                    a->delta.y -= k * dy;
+                    a->delta.z -= k * dz;
+                } else {
+                    dx *= k;
+                    dy *= k;
+                    dz *= k;
+                    b->delta.x += dx;
+                    b->delta.y += dy;
+                    b->delta.z += dz;
+                    a->delta.x -= dx;
+                    a->delta.y -= dy;
+                    a->delta.z -= dz;
+                }
+            }
+        }
+        for (joint = &jetSki->riderJoints[20]; joint >= jetSki->riderJoints; joint--) {
+            joint->pos.x += joint->delta.x;
+            joint->pos.y += joint->delta.y;
+            joint->pos.z += joint->delta.z;
+        }
+    }
+}
+
+// TODO: 2 lines left: f4 and f5 swap in the riderForeAftSway update.
+void UpdateRiderSwayAndLeanMaybe(s32 playerId) {
+    JetSki* jetSki = &JetSkis[playerId];
+    f32 delta;
+    f32 target;
+    f32 stickScale;
+
+    jetSki->sideSlipMaybe = jetSki->sideSlipGain *
+                            (jetSki->leftDir.x * jetSki->riderAnchorVelMaybe.x + jetSki->leftDir.y * jetSki->riderAnchorVelMaybe.y +
+                             jetSki->leftDir.z * jetSki->riderAnchorVelMaybe.z);
+    if (jetSki->diveState != 0) {
+        jetSki->sideSlipMaybe *= 0.7f;
+    }
+    if (jetSki->sideSlipMaybe < -1.0f) {
+        jetSki->sideSlipMaybe = -1.0f;
+    } else if (jetSki->sideSlipMaybe > 1.0f) {
+        jetSki->sideSlipMaybe = 1.0f;
+    }
+
+    delta = jetSki->riderVertSwayRest +
+            -2.5f * (jetSki->upDir.x * jetSki->riderAnchorAccelMaybe.x + jetSki->upDir.y * jetSki->riderAnchorAccelMaybe.y +
+                     jetSki->upDir.z * jetSki->riderAnchorAccelMaybe.z) -
+            jetSki->riderVertSway;
+    if (delta < 0.0f) {
+        jetSki->riderVertSway += delta * lbl_802BCA80[2][jetSki->character];
+    } else {
+        jetSki->riderVertSway += delta * lbl_802BCA80[3][jetSki->character];
+    }
+    jetSki->riderVertSway = jetSki->riderVertSway < 10.0f ? 10.0f : jetSki->riderVertSway;
+    jetSki->riderVertSwayRatio = jetSki->riderVertSway / jetSki->riderVertSwayRest;
+
+    target = lbl_805A4880[jetSki->character][2].x +
+             5.0f * (jetSki->forwardDir.x * jetSki->riderAnchorAccelMaybe.x + jetSki->forwardDir.y * jetSki->riderAnchorAccelMaybe.y +
+                     jetSki->forwardDir.z * jetSki->riderAnchorAccelMaybe.z);
+    stickScale = powf(0.75f, jetSki->crouchBlend);
+    jetSki->riderForeAftSway += (target - jetSki->riderForeAftSway) * lbl_802BCA80[4][jetSki->character] +
+                                stickScale * (s8)jetSki->input.stickY / 40.0f;
+    jetSki->riderForeAftSwayRatio = jetSki->riderForeAftSway / lbl_805A4880[jetSki->character][2].x;
+}
+
+// TODO: 96 lines left with symbols masked: float registers. The original keeps more values in f27-f31
+// (a 0x40 frame against our 0x30) and computes the plane vectors in another order.
+void SolveHandlebarPoleJointsMaybe(s32 playerId) {
+    JetSki* jetSki = &JetSkis[playerId];
+    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
+    f32 dot;
+    f32 len;
+    f32 dz;
+    f32 dy;
+    f32 dx;
+    f32 mz;
+    f32 my;
+    f32 mx;
+    f32 nz;
+    f32 ny;
+    f32 nx;
+    f32 bz;
+    f32 by;
+    f32 bx;
+    f32 az;
+    f32 ay;
+    f32 ax;
+    f32 k;
+
+    jetSki->riderJoints[21].pos = jetSki->riderJoints[21].targetPos;
+    jetSki->riderJoints[26].pos = jetSki->riderJoints[26].targetPos;
+    jetSki->riderJoints[22].pos = jetSki->riderJoints[22].targetPos;
+    switch (jetSki->simulateHandlebar) {
+    case 0:
+        jetSki->riderJoints[23].pos = jetSki->riderJoints[23].targetPos;
+        jetSki->riderJoints[24].pos = jetSki->riderJoints[24].targetPos;
+        jetSki->riderJoints[25].pos = jetSki->riderJoints[25].targetPos;
+        break;
+    case 1:
+        dx = jetSki->riderJoints[23].targetPos.x - jetSki->riderJoints[23].pos.x;
+        dy = jetSki->riderJoints[23].targetPos.y - jetSki->riderJoints[23].pos.y;
+        dz = jetSki->riderJoints[23].targetPos.z - jetSki->riderJoints[23].pos.z;
+        k = jetSki->upDir.x * jetSki->riderJoints[23].delta.x + jetSki->upDir.y * jetSki->riderJoints[23].delta.y +
+            jetSki->upDir.z * jetSki->riderJoints[23].delta.z;
+        if (k < 0.0f) {
+            k *= 0.8f;
+        } else {
+            k *= 0.0f;
+        }
+        k += (lbl_802BCA80[0][jetSki->character] - 1.0f) * (jetSki->upDir.x * dx + jetSki->upDir.y * dy + jetSki->upDir.z * dz);
+        if (k < -3.0f) {
+            k = -3.0f;
+        }
+        jetSki->riderJoints[23].pos.x += dx + k * jetSki->upDir.x;
+        jetSki->riderJoints[23].pos.y += dy + k * jetSki->upDir.y;
+        jetSki->riderJoints[23].pos.z += dz + k * jetSki->upDir.z;
+        break;
+    }
+
+    if (jetSki->simulateHandlebar != 0) {
+        dx = jetSki->riderJoints[23].pos.x - jetSki->riderJoints[22].pos.x;
+        dy = jetSki->riderJoints[23].pos.y - jetSki->riderJoints[22].pos.y;
+        dz = jetSki->riderJoints[23].pos.z - jetSki->riderJoints[22].pos.z;
+        ax = jetSki->riderJoints[22].pos.x - jetSki->riderJoints[26].pos.x;
+        ay = jetSki->riderJoints[22].pos.y - jetSki->riderJoints[26].pos.y;
+        az = jetSki->riderJoints[22].pos.z - jetSki->riderJoints[26].pos.z;
+        bx = jetSki->riderJoints[26].pos.x - jetSki->riderJoints[21].pos.x;
+        by = jetSki->riderJoints[26].pos.y - jetSki->riderJoints[21].pos.y;
+        bz = jetSki->riderJoints[26].pos.z - jetSki->riderJoints[21].pos.z;
+        nx = ay * bz - az * by;
+        ny = az * bx - ax * bz;
+        nz = ax * by - ay * bx;
+        mx = by * nz - bz * ny;
+        my = bz * nx - bx * nz;
+        mz = bx * ny - by * nx;
+        if (dx * mx + dy * my + dz * mz < 0.0f) {
+            if (dx * bx + dy * by + dz * bz < 0.0f) {
+                len = -lbl_805A4640.dims[skeleton].unk38;
+            } else {
+                len = lbl_805A4640.dims[skeleton].unk38;
+            }
+        } else {
+            len = 1.0f / sqrtf(nx * nx + ny * ny + nz * nz);
+            nx *= len;
+            ny *= len;
+            nz *= len;
+            dot = dx * nx + dy * ny + dz * nz;
+            jetSki->riderJoints[23].pos.x = jetSki->riderJoints[22].pos.x + (dx - dot * nx);
+            jetSki->riderJoints[23].pos.y = jetSki->riderJoints[22].pos.y + (dy - dot * ny);
+            jetSki->riderJoints[23].pos.z = jetSki->riderJoints[22].pos.z + (dz - dot * nz);
+            bx = jetSki->riderJoints[23].pos.x - jetSki->riderJoints[22].pos.x;
+            by = jetSki->riderJoints[23].pos.y - jetSki->riderJoints[22].pos.y;
+            bz = jetSki->riderJoints[23].pos.z - jetSki->riderJoints[22].pos.z;
+            len = lbl_805A4640.dims[skeleton].unk38;
+        }
+        len /= sqrtf(bx * bx + by * by + bz * bz);
+        jetSki->riderJoints[23].pos.x = jetSki->riderJoints[22].pos.x + len * bx;
+        jetSki->riderJoints[23].pos.y = jetSki->riderJoints[22].pos.y + len * by;
+        jetSki->riderJoints[23].pos.z = jetSki->riderJoints[22].pos.z + len * bz;
+        dx = jetSki->riderJoints[23].pos.x - jetSki->riderJoints[23].targetPos.x;
+        dy = jetSki->riderJoints[23].pos.y - jetSki->riderJoints[23].targetPos.y;
+        dz = jetSki->riderJoints[23].pos.z - jetSki->riderJoints[23].targetPos.z;
+        jetSki->riderJoints[24].pos.x = jetSki->riderJoints[24].targetPos.x + dx;
+        jetSki->riderJoints[24].pos.y = jetSki->riderJoints[24].targetPos.y + dy;
+        jetSki->riderJoints[24].pos.z = jetSki->riderJoints[24].targetPos.z + dz;
+        jetSki->riderJoints[25].pos.x = jetSki->riderJoints[25].targetPos.x + dx;
+        jetSki->riderJoints[25].pos.y = jetSki->riderJoints[25].targetPos.y + dy;
+        jetSki->riderJoints[25].pos.z = jetSki->riderJoints[25].targetPos.z + dz;
+    }
+}
+
 // TODO: 9 lines left: the original sets up the counter (`li r0, 3; mtctr`) before the JetSkis address.
 void InitRiderJointLinks(s32 playerId) {
     JetSki* jetSki = &JetSkis[playerId];
@@ -487,6 +903,125 @@ void TriggerRivalBumpDodgeMaybe(s32 playerId) {
     }
 }
 
+void UpdateRiderPoseAndJoints(s32 playerId) {
+    JetSki* jetSki = &JetSkis[playerId];
+    s32 slot;
+    s32 i;
+    RiderJoint* joint;
+    PoseSlot* pose;
+    Vec root;
+    Vec gripA;
+    Vec gripB;
+    s32 blendA;
+    s32 blendB;
+    PAD_STACK(8);
+
+    if (RacePhaseMaybe == 0) {
+        FinalizePoseSlotMaybe(playerId, &jetSki->poseSlots[jetSki->poseSlotCur]);
+        return;
+    }
+    slot = jetSki->poseSlotPrev;
+    jetSki->poseSlotPrev = jetSki->poseSlotCur;
+    jetSki->poseSlotCur = jetSki->poseSlotSpare;
+    jetSki->poseSlotSpare = slot;
+
+    UpdateRiderSwayAndLeanMaybe(playerId);
+    SaveJetSkiBasis(playerId);
+    LevelBasisRollWhenSlow(playerId);
+    LevelBasisPitchWhenSlow(playerId);
+    UpdateAvgSpeedRingBuffer(playerId);
+    if ((GameKind_80690fe6 == 0 || GameKind_80690fe6 == 3) && jetSki->dolphinMode == 0 && RaceContexts[playerId].rank == 1) {
+        for (i = 0; i < NumCharactersInRace; i++) {
+            if (RaceContexts[i].rank == 0) {
+                TriggerOvertakeWaveMaybe(jetSki, &JetSkis[i]);
+                break;
+            }
+        }
+    }
+    TriggerRivalBumpDodgeMaybe(playerId);
+    UpdateRiderAnimation(playerId);
+    if (jetSki->anim == ANIM_IDLE) {
+        BlendRiderPoseMaybe(playerId, jetSki->anim, jetSki->animFrame, &blendA, &blendB);
+    }
+
+    FillRiderJointsFromPoseMaybe(playerId, &jetSki->poseSlots[jetSki->poseSlotCur], jetSki->riderJoints);
+    root.x = jetSki->riderJoints[4].targetPos.x;
+    root.y = jetSki->riderJoints[4].targetPos.y;
+    root.z = jetSki->riderJoints[4].targetPos.z;
+    gripA.x = jetSki->riderJoints[9].targetPos.x;
+    gripA.y = jetSki->riderJoints[9].targetPos.y;
+    gripA.z = jetSki->riderJoints[9].targetPos.z;
+    gripB.x = jetSki->riderJoints[17].targetPos.x;
+    gripB.y = jetSki->riderJoints[17].targetPos.y;
+    gripB.z = jetSki->riderJoints[17].targetPos.z;
+    SolveHandlebarPoleJointsMaybe(playerId);
+    if (jetSki->crouchDipFactor < 1.0f) {
+        if (jetSki->input.held & 0x200) {
+            jetSki->crouchDipFactor = (jetSki->crouchDipFactor += 0.01f) > 1.0f ? 1.0f : jetSki->crouchDipFactor;
+        } else {
+            jetSki->crouchDipFactor = 1.0f;
+        }
+    }
+    UpdateRiderJointSpringsMaybe(playerId);
+    if (jetSki->anim == ANIM_REGULAR || jetSki->anim == ANIM_IDLE) {
+        PullTorsoWhenArmsOverstretchedMaybe(jetSki);
+        PinHandToPoseAtLowSpeedMaybe(jetSki);
+    }
+    RelaxRiderJointLinks(playerId);
+    SolveArmElbowsMaybe(jetSki, &root, &gripA, &gripB);
+
+    FillRiderJointsFromPoseMaybe(playerId, &jetSki->poseSlots[jetSki->poseSlotPrev], jetSki->riderJoints);
+    for (joint = &jetSki->riderJoints[26]; joint >= jetSki->riderJoints; joint--) {
+        joint->delta.x = joint->pos.x - joint->targetPos.x;
+        joint->delta.y = joint->pos.y - joint->targetPos.y;
+        joint->delta.z = joint->pos.z - joint->targetPos.z;
+    }
+    WriteRiderJointsToPoseSlot(playerId);
+    pose = &jetSki->poseSlots[jetSki->poseSlotCur];
+    ConstrainPoseSegmentLengthMaybe(jetSki);
+    OrthonormalizePoseSlot(pose);
+    FinalizePoseSlotMaybe(playerId, pose);
+    RestoreJetSkiBasis(playerId);
+}
+
+// TODO: 7 lines left: registers around `0.1f * scale` (the original loads 0.1f before the division).
+void LevelBasisRollWhenSlow(s32 playerId) {
+    JetSki* jetSki = &JetSkis[playerId];
+    Vec flat;
+    Vec v;
+    f32 scale;
+    f32 t;
+
+    if (sqrtf(jetSki->velocity.x * jetSki->velocity.x + jetSki->velocity.z * jetSki->velocity.z) >= 5.0 / 2.7f) {
+        return;
+    }
+    flat.x = jetSki->leftDir.x;
+    flat.y = 0.0f;
+    flat.z = jetSki->leftDir.z;
+    scale = 1.0f / sqrtf(flat.x * flat.x + flat.z * flat.z);
+    flat.x *= scale;
+    flat.z *= scale;
+    t = 1.0 - pow(jetSki->leftDir.x * flat.x + jetSki->leftDir.z * flat.z, 8.0);
+    v.x = 0.7 * jetSki->leftDir.x + t * flat.x;
+    v.y = 0.7 * jetSki->leftDir.y + t * flat.y;
+    v.z = 0.7 * jetSki->leftDir.z + t * flat.z;
+    scale = 1.0f / sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
+    v.x = 0.9f * jetSki->leftDir.x + 0.1f * scale * v.x;
+    v.y = 0.9f * jetSki->leftDir.y + 0.1f * scale * v.y;
+    v.z = 0.9f * jetSki->leftDir.z + 0.1f * scale * v.z;
+    scale = 1.0f / sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
+    jetSki->leftDir.x = scale * v.x;
+    jetSki->leftDir.y = scale * v.y;
+    jetSki->leftDir.z = scale * v.z;
+    v.x = jetSki->forwardDir.y * jetSki->leftDir.z - jetSki->forwardDir.z * jetSki->leftDir.y;
+    v.y = jetSki->forwardDir.z * jetSki->leftDir.x - jetSki->forwardDir.x * jetSki->leftDir.z;
+    v.z = jetSki->forwardDir.x * jetSki->leftDir.y - jetSki->forwardDir.y * jetSki->leftDir.x;
+    scale = 1.0f / sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
+    jetSki->upDir.x = scale * v.x;
+    jetSki->upDir.y = scale * v.y;
+    jetSki->upDir.z = scale * v.z;
+}
+
 void SaveJetSkiBasis(s32 playerId) {
     JetSki* jetSki = &JetSkis[playerId];
 
@@ -511,4 +1046,38 @@ void RestoreJetSkiBasis(s32 playerId) {
     JetSkis[playerId].forwardDir.x = SavedJetSkiBasis.forward.x;
     JetSkis[playerId].forwardDir.y = SavedJetSkiBasis.forward.y;
     JetSkis[playerId].forwardDir.z = SavedJetSkiBasis.forward.z;
+}
+
+void LevelBasisPitchWhenSlow(s32 playerId) {
+    JetSki* jetSki = &JetSkis[playerId];
+    Vec flat;
+    Vec v;
+    f32 scale;
+    f32 t;
+    PAD_STACK(8);
+
+    if (sqrtf(jetSki->velocity.x * jetSki->velocity.x + jetSki->velocity.z * jetSki->velocity.z) >= 5.0 / 2.7f) {
+        return;
+    }
+    flat.x = jetSki->forwardDir.x;
+    flat.y = 0.0f;
+    flat.z = jetSki->forwardDir.z;
+    scale = 1.0f / sqrtf(flat.x * flat.x + flat.z * flat.z);
+    flat.x *= scale;
+    flat.z *= scale;
+    t = 1.0 - pow(jetSki->forwardDir.x * flat.x + jetSki->forwardDir.z * flat.z, 6.0);
+    v.x = 0.9 * jetSki->forwardDir.x + t * flat.x;
+    v.y = 0.9 * jetSki->forwardDir.y + t * flat.y;
+    v.z = 0.9 * jetSki->forwardDir.z + t * flat.z;
+    scale = 1.0f / sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
+    jetSki->forwardDir.x = scale * v.x;
+    jetSki->forwardDir.y = scale * v.y;
+    jetSki->forwardDir.z = scale * v.z;
+    v.x = jetSki->forwardDir.y * jetSki->leftDir.z - jetSki->forwardDir.z * jetSki->leftDir.y;
+    v.y = jetSki->forwardDir.z * jetSki->leftDir.x - jetSki->forwardDir.x * jetSki->leftDir.z;
+    v.z = jetSki->forwardDir.x * jetSki->leftDir.y - jetSki->forwardDir.y * jetSki->leftDir.x;
+    scale = 1.0f / sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
+    jetSki->upDir.x = scale * v.x;
+    jetSki->upDir.y = scale * v.y;
+    jetSki->upDir.z = scale * v.z;
 }

@@ -48,6 +48,10 @@ typedef struct RiderTables {
 } RiderTables;
 
 extern AnimData* RiderAnimSets[][26];
+
+// The animations 1 to 25 have tracks of their own; the others use the tracks of ANIM_JANKY
+#define IS_TRACKED_RIDER_ANIM(anim) ((anim) > ANIM_JANKY && (anim) < 26)
+#define RIDER_ANIM_LAST_FRAME(skeleton, anim) (RiderAnimSets[skeleton][IS_TRACKED_RIDER_ANIM(anim) ? (anim) : ANIM_JANKY]->tracks[0]->numFrames - 1)
 extern RiderTables lbl_805A4640;
 // Rest offsets of the rider for [character]. A separate object: wrAnimUnk_80048B34 and wrjetski address it by its own symbol
 extern Vec lbl_805A4880[8][4];

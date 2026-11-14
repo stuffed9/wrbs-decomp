@@ -31,10 +31,6 @@
 #define MAX_STUNT_TIME_MS 299999
 #define MS_PER_FRAME 33
 
-// TODO: copied from wrjetski.c, move to a shared header
-#define IS_TRACKED_RIDER_ANIM(anim) ((anim) > ANIM_JANKY && (anim) < 26)
-#define RIDER_ANIM_LAST_FRAME(skeleton, anim) (RiderAnimSets[skeleton][IS_TRACKED_RIDER_ANIM(anim) ? (anim) : ANIM_JANKY]->tracks[0]->numFrames - 1)
-
 // A line across the course that a racer has to cross (see wrBuoy.c).
 typedef struct ProgressGate {
     f32 x;
