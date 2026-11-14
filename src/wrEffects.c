@@ -996,11 +996,13 @@ void UpdateRetireSplashParticles(void) {
     }
 }
 
+// TODO: 14 wrong lines: the original's draw loop has a second counter that also steps by 1 (r26 and r25), one more
+// saved register and a frame 8 bytes bigger, so it probably has one more variable.
 void DrawRetireSplashParticles(void) {
     GXTexObj texObj;
-    s32 i;
-    u8 numStages;
+    s16 numStages;
     SplashParticle* p;
+    s16 i;
 
     DCStoreRangeNoSync(RetireSplashVerts[GameStateFrameCounter & 1], sizeof(RetireSplashVerts[0]));
     DCStoreRangeNoSync(RetireSplashColors[GameStateFrameCounter & 1], sizeof(RetireSplashColors[0]));
