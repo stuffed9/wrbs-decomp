@@ -214,7 +214,6 @@ void MTXLookAt2(Mtx m, f32 fwdX, f32 fwdY, f32 fwdZ, f32 upX, f32 upY, f32 upZ, 
 void Camera_MTXPerspectiveOffset(f32 fov, f32 aspect, f32 nearZ, f32 farZ, f32 offX, f32 offY, Mtx44 out) {
     int i = roundToInt((SIN_IDX_PER_DEG / 2) * fov);
     f32 top = nearZ * (SIN_IDX(i) / COS_IDX(i));
-    f32 right = top * aspect;
 
-    MTXFrustum(out, offY + top, offY - top, offX - right, offX + right, nearZ, farZ);
+    MTXFrustum(out, offY + top, offY - top, offX - top * aspect, offX + top * aspect, nearZ, farZ);
 }
