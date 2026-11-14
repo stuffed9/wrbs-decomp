@@ -382,11 +382,11 @@ void UpdateOceanRippleSim(void) {
 static void WavePatch_AddOceanHeights(WavePatch* patch) {
     s32 n = patch->gridDim * patch->gridDim;
     s32 i;
+    s32 fracX;
     s32 x;
     s32 z;
     s32 cellX;
     s32 cellZ;
-    s32 fracX;
     s32 fracZ;
     s32 h;
     s32 texX;
@@ -1435,14 +1435,14 @@ s32 WaveZone_SampleSimHeight(WaveZone* zone, s32 x, s32 z) {
 // pool again, which suggests that OceanRippleSim is not the right grouping (5 lines).
 // TODO: registers, the order of the loop increments, and an extra fmr in the sim branch differ.
 static void WavePatch_ApplyWaveZones(WavePatch* patch) {
-    s32 i;
-    s32 row;
+    u8* c;
     s32 col;
+    s32 i;
+    Vec* v;
+    s32 row;
     WaveZone* zone;
     Vec* verts;
     u8* colors;
-    Vec* v;
-    u8* c;
     f32 added;
     s32 h;
     s32 amp;
@@ -2000,7 +2000,6 @@ static void BuildWavePatchGrid(WavePatch* patch, s16 window) {
     f32 dist;
     f32 halfFov;
     f32 c;
-    f32 tanHalfFov;
     Vec fwd;
     f32 d;
     f32 dirX;
@@ -2008,9 +2007,10 @@ static void BuildWavePatchGrid(WavePatch* patch, s16 window) {
     f32 dirZ;
     f32 h;
     f32 t;
-    f32 blend;
     f32 centerX;
     f32 centerZ;
+    f32 tanHalfFov;
+    f32 blend;
     f32 dx;
     f32 dy;
     f32 dz;
