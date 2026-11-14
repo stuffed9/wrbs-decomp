@@ -77,8 +77,8 @@
 - **`OnMusicStreamStatusFetched` (0x8003E260)** has a dead `0 > x` comparison and spills `result` to a
   0x18 stack frame. Closest attempt: a local `MusicStreamStatus st; st.word = result; Music.audioStatus = st;`
   and a dead `if (st.word < 0) {}`, but the dead compare, its registers and the stack slot still differ (see wrMusic.c).
-- Consider writing a permuter specific to our compiler and version.
-  Maybe more relevant when we have a lot of fuzzy non-matching code done
+- `tools/rewrite_search.py` searches the source-level fixes of `docs/matching/` (see docs/matching/tools.md); add a rewrite kind to it when a new note describes a source change that could be tried mechanically.
+  Not covered yet: register-only differences (the remaining near-misses, like `RegisterAnimalPrisms` and `DrawHeadIconGridHUD`, are all of that kind), a pointer local for an array element, inlined helpers that don't exist yet, and loop shapes.
 
 ## Decomp
 - **`MTHPMain.c` THP prototypes**: it still declares the `THP*` functions itself, because its `MTHPDecodeDesc` has the same layout as `thp.h`'s fabricated `THPVideoDesc` but a different name.

@@ -16,6 +16,12 @@ If nothing useful comes by then, rethink the source, or read the compiler.
 Two runs at once with `-j12` each work fine.
 Noise can still hint at the shape: when the best candidates move locals into a stack array, the original probably keeps those locals on the stack (a struct, an array, or an inline's locals).
 
+**The weight profile.** `tools/permuter_setup.py` writes a WRBS weight profile into `settings.toml` (`WRBS_WEIGHTS` in the script): the passes that can only add dead code (`x ^ 0`, `(0, x)`, `x = x`, `if (x) {}`, padding variables) or that change the logic (deleting statements or variables, repeating an assignment) are off, and declaration order, statement order, chained and split assignments, temporaries, types and inline helpers get more weight.
+`--all-passes` keeps the permuter's own weights.
+Seen here: with the profile, RegisterAnimalPrisms (4 wrong lines, registers only) gave 34 candidates at score 0 in 60 s; all of them read `type` through one more copy (a second local, or an inline returning `animal->type`), which is a hint for the real source, not the source.
+
+**Try `tools/rewrite_search.py` first** (see Tools): it tries every source rewrite from our notes and their combinations in about a minute, with no dead code in its output.
+
 **Try a handful of variants first** (declaration orders, a pointer local vs indexing, a type) with `tools/try_variants.py` (see Tools): it's faster than the permuter and keeps the source natural.
 `--decl-orders` made wrBreakable's DrawAnimatedBreakableGeometry match after a hand search missed it.
 

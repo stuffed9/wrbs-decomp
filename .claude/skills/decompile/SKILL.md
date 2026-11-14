@@ -12,7 +12,7 @@ Target: $ARGUMENTS
 ## Before you start
 
 1. Read `docs/matching-notes.md` (the core) and `docs/matching/tools.md`.
-   Always read `tools.md`: it lists the useful tools that already exist (`func_diff.py`, `try_variants.py`, `score_unit.py`, `dump_data.py`...)
+   Always read `tools.md`: it lists the useful tools that already exist (`func_diff.py`, `rewrite_search.py`, `try_variants.py`, `score_unit.py`, `dump_data.py`...)
    Don't open the other topic files in `docs/matching/` yet: open one when your diff shows its symptom.
 2. Find the TU in `configure.py` and `config/GWRE01/splits.txt`, and check `todo.md` for notes on it.
 3. For structs, look in `include/wr/` first, then in `../headers/types/<Name>.h` (Ghidra's layout with exact offsets; `INDEX.md` there to find a type by description or size), before writing a new one.
@@ -46,7 +46,8 @@ Don't call `decompile_function*` to compare against m2c or to read a function th
    `tools/score_unit.py <unit>` scores the whole TU.
 4. Fix in the order of "Where to start" in the core, one change per rebuild.
    Open the topic file that the core's table names for the symptom.
-5. When guesses run out: `tools/try_variants.py` first, then the permuter (`docs/matching/permuter.md` for how long to run it), then `refs/mwcc`.
+5. When guesses run out: `tools/rewrite_search.py <unit> <function>` first (about a minute; it tries the source rewrites from `docs/matching/` and their combinations, and ranks what lowers the score), then `tools/try_variants.py` for your own ideas, then the permuter (`docs/matching/permuter.md` for how long to run it), then `refs/mwcc`.
+   A rewrite_search result is a candidate, not proof: check its `check:` caveats and the Fakematches section before you keep it, and see `docs/matching/tools.md` for how to read its output.
 6. Stop when a function stalls with no new evidence: leave it nonmatching with a `TODO` that says what is left, and move on.
 
 Before you call a function done, remove probes, markers and pads that you added for diagnosis, and check it against Fakematches and "A high match % is not correct code" in `CLAUDE.md`.

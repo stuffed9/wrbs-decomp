@@ -54,7 +54,7 @@ Each one starts with a line on what it covers.
 | Loop unrolling, a kept guard, pointer steps | [loops.md](matching/loops.md) |
 | `extsh`/`clrlwi`/`cmpwi` vs `cmplwi`, float constants, casts, a missing prototype | [compiler-facts.md](matching/compiler-facts.md) |
 | `.data`/`.bss`/`.sdata` order or size, pooled bases, TU boundaries | [data-and-sections.md](matching/data-and-sections.md) |
-| Everything else is stuck | [permuter.md](matching/permuter.md) and `tools/try_variants.py` |
+| Everything else is stuck | `tools/rewrite_search.py` first (see [tools.md](matching/tools.md)), then `tools/try_variants.py` and [permuter.md](matching/permuter.md) |
 | An SDK file or a shared header | [headers-and-sdk.md](matching/headers-and-sdk.md) |
 | How to run a tool | [tools.md](matching/tools.md) |
 | All functions match and the TU is next | [linking-a-tu.md](matching/linking-a-tu.md) |

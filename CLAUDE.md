@@ -81,7 +81,7 @@ If only a fakematch matches, leave the function nonmatching with a `TODO` that s
 
 Read `docs/matching-notes.md` before you decompile or match anything.
 It is short, and its table says which topic file in `docs/matching/` to open for which symptom.
-The topics hold the compiler facts, our tools (`func_diff.py`, `try_variants.py`, `m2c.py`, `dump_data.py`, the permuter) and how to link a TU.
+The topics hold the compiler facts, our tools (`func_diff.py`, `rewrite_search.py`, `try_variants.py`, `m2c.py`, `dump_data.py`, the permuter) and how to link a TU.
 Open a topic file when your diff shows its symptom, not before.
 Add to the matching topic file when you find a new pattern, and mark where the fact comes from.
 If a file uses structs, look the type up in `../headers/types/<Name>.h`: one file per Ghidra struct, union and enum, with exact offsets, its size, and what it uses and is used by.

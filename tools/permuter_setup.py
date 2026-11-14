@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 # Sets up a decomp-permuter directory for one function, under build/permuter/<function>.
 # Run from wrbs-decomp after building. Then run tools/permuter.sh <function>.
-#   usage: permuter_setup.py <unit> <function>
+#   usage: permuter_setup.py <unit> <function> [--all-passes]
 #   e.g.   permuter_setup.py wrSoundQueue QueueVoiceSfx
+#
+# settings.toml gets the WRBS weight profile below, which turns off the randomization passes that
+# can only give fakematches or change the logic. --all-passes keeps the permuter's own mwcc weights.
 #
 # Unlike the permuter's import.py, this works on Windows and keeps static functions
 # in base.c (marked inline, or the permuter drops their bodies), so inlined helpers
@@ -85,8 +88,59 @@ def extract_asm(unit, fn):
     return f'.include "macros.inc"\n.text\n.balign 4\n{body}\n'
 
 
+# Weights of the permuter's randomization passes (see ../tools/decomp-permuter/default_weights.toml).
+# 0 turns a pass off. Passes that only add code no developer would write (`x ^ 0`, `(0, x)`, `x = x`,
+# `if (x) {}`, unused padding variables) or that change the logic (deleting statements or variables,
+# repeating an assignment) are off: their candidates can never be committed, and they crowd out the
+# rest. The passes that match fixes in docs/matching/ (declaration order, statement order, chained
+# and split assignments, temporaries, types, inline helpers, condition forms) get more weight.
+WRBS_WEIGHTS = {
+    "perm_temp_for_expr": 40,
+    "perm_expand_expr": 20,
+    "perm_reorder_stmts": 30,
+    "perm_reorder_decls": 40,
+    "perm_add_mask": 0,
+    "perm_xor_zero": 0,
+    "perm_cast_simple": 3,
+    "perm_refer_to_var": 0,
+    "perm_float_literal": 1,
+    "perm_randomize_internal_type": 15,
+    "perm_randomize_external_type": 2,
+    "perm_randomize_function_type": 2,
+    "perm_split_assignment": 15,
+    "perm_sameline": 0,
+    "perm_ins_block": 2,
+    "perm_struct_ref": 3,
+    "perm_empty_stmt": 0,
+    "perm_condition": 10,
+    "perm_mult_zero": 0,
+    "perm_factor_mult": 2,
+    "perm_factor_shift": 2,
+    "perm_dummy_comma_expr": 0,
+    "perm_add_self_assignment": 0,
+    "perm_commutative": 10,
+    "perm_add_sub": 3,
+    "perm_inequalities": 5,
+    "perm_compound_assignment": 5,
+    "perm_remove_ast": 0,
+    "perm_duplicate_assignment": 0,
+    "perm_chain_assignment": 15,
+    "perm_long_chain_assignment": 3,
+    "perm_pad_var_decl": 0,
+    "perm_inline": 15,
+    "perm_var_cond_block": 0,
+    "perm_alias_array": 0,
+    "perm_remove_var": 0,
+    "perm_reverse_cond": 5,
+}
+
+
 def main():
-    unit, fn = sys.argv[1], sys.argv[2]
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    flags = {a for a in sys.argv[1:] if a.startswith("--")}
+    if len(args) != 2 or not flags <= {"--all-passes"}:
+        sys.exit("usage: permuter_setup.py <unit> <function> [--all-passes]")
+    unit, fn = args
     out_dir = os.path.join("build", "permuter", fn)
     os.makedirs(out_dir, exist_ok=True)
     root = os.getcwd().replace("\\", "/")
@@ -116,6 +170,10 @@ def main():
 
     with open(os.path.join(out_dir, "settings.toml"), "w") as f:
         f.write(f'func_name = "{fn}"\ncompiler_type = "mwcc"\n')
+        if "--all-passes" not in flags:
+            f.write("\n[weight_overrides]\n")
+            for name, weight in WRBS_WEIGHTS.items():
+                f.write(f"{name} = {weight}\n")
 
     print(f"Set up {out_dir}. Run: tools/permuter.sh {fn}")
 

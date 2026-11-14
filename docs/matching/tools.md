@@ -21,6 +21,17 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The source is restored unless `--keep` (keeps the best).
   `../venv/Scripts/python.exe tools/try_variants.py <unit> <function> (<variants.py> | --decl-orders) [--keep]`.
   A replacement changes the first place the text is found, so sibling functions with the same lines need a longer anchor: when every variant gets the same score, check that the edit landed in the right function (the four palette functions in wrAudioVisualizer).
+- **tools/rewrite_search.py** (ours): searches source rewrites of one function, taken from the fixes in these notes, and ranks the ones that lower its score.
+  The kinds (`--list` names the note behind each): declaration order (every order of a block of up to 5, single moves above that, scalars first or structs first), block locals moved to the top, split or merged initializers, ternary vs if, chained assignments, `x++` forms, integer types, swapped independent statements, a local replaced by its expression (also in a unit-local callee that MWCC inlines), a re-read instead of a local copy, flipped if/else, `PAD_STACK` removed.
+  It tries every single rewrite, then pairs of the 10 best, then searches again on top of the best result while that improves (4 rounds at most).
+  Candidates compile in parallel in `build/permuter/tmp/rewrite`, with the same command as ninja; `src/` is only written by `--apply`.
+  `../venv/Scripts/python.exe tools/rewrite_search.py <unit> <function>`, then `--apply <id>` to write a candidate into `src/<unit>.c`; `--only decl_order,int_type` limits the kinds.
+  Output: a summary on stdout, the source diff of every candidate in `build/rewrite/<function>.md`.
+  `score` is the target's wrong lines with symbol names masked, `regs` the same with registers masked too (marked STRUCTURE WORSE when it goes up: the rewrite changed the code, not the colouring), and `net` the change summed over every function a callee rewrite touches (candidates rank by it).
+  A candidate that changes a callee is listed with each function's score before and after, so a fix for one function that breaks the others that inline the callee shows up as such.
+  A result is a spelling a developer could write, not proof: check each `check:` line (aliasing, value ranges) and compare equal scores by plausibility.
+  Seen here: from the sources before this session's fixes, it found the UpdateAnimals, SaveOrRestoreStrongwaterKeepOverlayTexPatch and ApplyStrongwaterKeepOverlayTexPatch fixes as its first candidate (2 to 4 s each), and took UpdateCameraMode17 from 126 to 0 in about a minute (GetCubicBezier without its `u` and `threeT` locals, a re-read of the jet ski position, a declaration move), with UpdateCameraMode1 and 12 matching too.
+  It did not help where only registers differ (RegisterAnimalPrisms, DrawHeadIconGridHUD, UpdateFishAnimal...).
 - **tools/func_shape.py** (ours): diffs one function with registers and symbol names masked, then prints which original register maps to which of ours.
   So it shows what is structural, and a table like `r25 -> r28, r20 -> r23` shows a rotation at a glance.
   `../venv/Scripts/python.exe tools/func_shape.py <unit> <function>`.
