@@ -321,11 +321,11 @@ void WaveBGSpawnRandomDrops(s32 interval, s32 amplitude) {
 
 // TODO: the damping loops are not unrolled by 9 and 7 as in the original (the trip count of 126 is not folded), which suggests another loop shape; the neighbour passes differ in registers.
 void WaveBGSimulateRippleGrid(void) {
-    WaveCell* a;
-    WaveCell* b;
     WaveCell* cell;
     s32 x;
     s32 y;
+    WaveCell* a;
+    WaveCell* b;
     s32 spread;
     s32 average;
 
@@ -379,7 +379,8 @@ void WaveBGSimulateRippleGrid(void) {
     }
 }
 
-// TODO: registers only. The original computes WaveBGStateFlags & 0xFF00 again for the switch, where ours reuses it.
+// TODO: 4 wrong lines: the original computes WaveBGStateFlags & 0xFF00 again for the switch, where ours reuses it.
+// A (s32) cast on the flags in either the `if` or the `switch` gives that (0 wrong lines), but nothing explains a cast.
 void WaveBGUpdateProgressiveScanPrompt(void) {
     s32 isProgressive;
 
@@ -411,8 +412,8 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
     if (!(WaveBGStateFlags & 0xFF00) && WaveBGFadeAlpha < 0xFF) {
         WaveBGFadeAlpha += 8;
         if (WaveBGFadeAlpha >= 0xFF) {
-            WaveBGStateFlags = (WaveBGStateFlags & 0xFFFF00FF) | 0x100;
             WaveBGFadeAlpha = 0x5460;
+            WaveBGStateFlags = (WaveBGStateFlags & 0xFFFF00FF) | 0x100;
         }
     } else {
         WaveBGFadeAlpha -= 8;
@@ -437,8 +438,8 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
                     } else if ((WaveBGBrushXOrProgScanChoice == 0 && PadStatus[0].stickX > 0) ||
                                (WaveBGBrushXOrProgScanChoice == 1 && PadStatus[0].stickX < 0)) {
                         PlaySfx(0xE1, 0x7F, 0x40);
-                        WaveBGProgScanStickDelay = 15;
                         WaveBGBrushXOrProgScanChoice ^= 1;
+                        WaveBGProgScanStickDelay = 15;
                     }
                     if (PadStatus[0].button & (PAD_BUTTON_A | PAD_BUTTON_START)) {
                         ProgressiveScanPrompt |= 2;
@@ -456,8 +457,8 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
                             FadeOutMusic(30);
                         }
                         PlaySfx(0xE0, 0x7F, 0x40);
-                        WaveBGFadeAlpha = 0xFF;
                         WaveBGStateFlags = (WaveBGStateFlags & 0xFFFF00FF) | 0x200;
+                        WaveBGFadeAlpha = 0xFF;
                         return;
                     }
                 }
