@@ -999,7 +999,6 @@ void UpdatePlayerCoursePosition(s16 player) {
     JetSki* jetSki = &JetSkis[player];
     RaceContext* ctx = &RaceContexts[player];
     Buoy* line;
-    Buoy* cur;
     ProgressGate* gate;
     ProgressGate* nextGate;
     s16 curIdx;

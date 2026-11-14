@@ -2,6 +2,7 @@
 #include <charPipeline/texPalette.h>
 #include <math.h>
 #include <musyx.h>
+#include <stdlib.h>
 #include "placeholder.h"
 #include <wr/buoy.h>
 #include <wr/camera.h>

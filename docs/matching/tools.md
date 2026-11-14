@@ -63,6 +63,11 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The offsets also tell you the order and the padding of the literals, which a matching `.data` needs.
   A gap that isn't NUL padding is printed as hex.
   `../venv/Scripts/python.exe tools/dump_data.py 0x802E5380 0x802E54A0 --strings`.
+- **Compiler warnings**: ninja only shows the warnings of the files it recompiles, so an up-to-date build prints none.
+  To see them all, touch the sources and rebuild: `find src -name '*.c' -exec touch {} +` then `../venv/Scripts/ninja.exe`.
+  The default level reports little (an uninitialized local is the useful one: it found a dropped `buoy = RacingLineLap1BuoyArray;` in LoadRaceBuoysFromBuiltinTables).
+  For more, run `configure.py --warn all`, touch, `ninja -k 0` (some SDK and MSL files fail with `function has no prototype` errors), then `configure.py` again to restore the flags.
+  Most of `-W all` is noise (trailing enum commas, implicit int conversions, redeclared typedefs, `PAD_STACK`'s `_`); the useful ones are `function has no prototype` on a call, `not initialized`, `return value expected`, and unused locals (but see "Unused locals" in [stack-frame.md](stack-frame.md) before you delete one).
 - **objdiff**: the GUI shows the same with symbol mapping.
   For data, set "Function relocation diffs" to "Name or Address" to see relocation mismatches.
 - **m2c** (`../tools/m2c`): decompiles asm to C.

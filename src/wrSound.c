@@ -6,6 +6,7 @@
 #include <wr/camera.h>
 #include "placeholder.h"
 #include <wr/soundstack.h>
+#include <wr/wrAmbientSfx.h>
 #include <wr/wrRaceSfx.h>
 #include <wr/wrMusic.h>
 #include <wr/wrSndArchive.h>

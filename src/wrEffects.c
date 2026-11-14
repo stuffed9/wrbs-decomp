@@ -7,6 +7,7 @@
 #include <wr/camera.h>
 #include <wr/filecontents.h>
 #include <wr/jetski.h>
+#include <wr/quickview.h>
 #include <wr/racecontext.h>
 #include <placeholder.h>
 #include <wr/weatherparams.h>

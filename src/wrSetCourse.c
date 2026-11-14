@@ -705,13 +705,12 @@ void InitBuoys_800c0688(Buoy* buoys, s16 numBuoys) {
     f32 halfWidth;
     f32 dx;
     f32 dz;
-    f32 lenSq;
     f32 len;
     f32 lineX;
     f32 lineZ;
     f32 angle;
     Buoy* b;
-    Buoy* next;
+    PAD_STACK(4);
 
     for (i = 0; i < n; i++) {
         buoys[i].position.x = buoys[i].initPosition.x;

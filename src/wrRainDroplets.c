@@ -7,6 +7,7 @@
 #include <wr/filecontents.h>
 #include <wr/jetski.h>
 #include <wr/particle.h>
+#include <wr/quickview.h>
 #include <wr/weatherparams.h>
 #include <wr/wrEffects.h>
 #include <wr/wrMain.h>

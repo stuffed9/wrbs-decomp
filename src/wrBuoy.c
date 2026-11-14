@@ -1,6 +1,7 @@
 #include <dolphin.h>
 #include <charPipeline/texPalette.h>
 #include <libc/math.h>
+#include <musyx.h>
 #include <string.h>
 #include <placeholder.h>
 #include <wr/breakable.h>
@@ -359,6 +360,7 @@ void LoadRaceBuoysFromBuiltinTables(void) {
     memset(RacingLineLap3BuoyArray, 0, sizeof(RacingLineLap3BuoyArray));
 
     defs = BuiltinRaceBuoysLap1[CourseId];
+    buoy = RacingLineLap1BuoyArray;
     n = 0;
     def = defs;
     while (def->subtype >= 0) {

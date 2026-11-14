@@ -611,7 +611,6 @@ static u8 SpriteFallbackTexture[32] ATTRIBUTE_ALIGN(32) = {
 void SpriteInit(void) {
     Scene* scene;
     SpriteList* list;
-    GXTexObj* texObjs;
     char* name;
     s32 k;
     s32 off;

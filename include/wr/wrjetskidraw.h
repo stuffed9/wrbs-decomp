@@ -17,6 +17,7 @@ void SkinRiderVertsAllPlayersAfterDrawSync(void);
 void InitJetSkiMemory(void);
 void InitJetSkiSpecTextures(void);
 void ParseJsrtplusHeader(FileContents* file);
+void CopyJsrgeousToARAM(FileContents* file, s32 part);
 void InitJetSkiModels(void);
 void FreeJetSkiMemory(void);
 void AddJetSkiSpecularStageBodyOther(s32 stage, s32 texCoord, s32 texMap);

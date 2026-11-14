@@ -6,6 +6,8 @@
 #include <wr/jetski.h>
 #include <wr/waveBG.h>
 #include <wr/wrMemCard.h>
+#include <wr/wrSaveData.h>
+#include <wr/wrSound.h>
 
 // The record name entry screen and the password entry screen: both load namEntry.tpl and share their state.
 

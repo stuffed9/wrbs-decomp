@@ -17,6 +17,9 @@ What reserves a slot:
   The helpers are still guesses: AudioVisualizerUpdate has the same copy loops with no room for them in its frame.
 - **Unused locals.** Unused locals (structs and scalars alike) get a stack slot; used scalars of 4 bytes or less get a register and no slot.
   Seen here: QvInitDynamicNODVDLOAD has a `DVDFileInfo` and a 4-byte local, left over from copy-paste.
+  So deleting a "dead" local from a written function can break its frame: the warning `variable / argument 'x' is not used in function` is not a safe cleanup list.
+  Seen here: removing an unused `Buoy* next` took InitBuoys_800c0688's frame from the original's 0xF8 to 0xF0 (218 wrong lines to 272), and `PAD_STACK(4)` in its place scored 218 again; removing waveBG's unused `s32 sy` cost DrawRippledTileOverlay 665 to 684.
+  Removing an unused 4-byte local from 5 other functions changed nothing, because of the round8 above.
 - **Inline expansions** (SMS). MWCC keeps the slot of each temp, even when the optimizer removes every instruction that used it.
   An expansion makes a temp for each argument that is an expression (not a plain variable), for the return value when there is one, and for each named local in the inlined body.
   So **a frame that is too small usually means a missing inlined helper**, or a deeper chain of them, and rarely a missing local.

@@ -2,6 +2,7 @@
 #include "placeholder.h"
 #include <dolphin.h>
 #include <libc/math.h>
+#include <stdlib.h>
 #include <string.h>
 #include <wr/animal.h>
 #include <wr/course.h>
