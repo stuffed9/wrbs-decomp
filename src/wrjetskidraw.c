@@ -263,9 +263,8 @@ Vec JetSkiReflectionCamUp = { 0.0f, -1.0f, 0.0f };
 
 // Draws the jetskis in the current window: the close camera's jetski last, then the ones in lod 3
 // without lighting.
-// TODO: 7 wrong lines: the reload of DrawJetSkiCharIdx of DrawJetSkisAllWindows, the original
-// sign-extends lodEntry at each use (but as an s8 it costs 66 lines), and it sign-extends window
-// before storing it back.
+// TODO: 5 wrong lines: the original reloads DrawJetSkiCharIdx for the compare with PlayerWindowToRender
+// (as in DrawJetSkisAllWindows) and sign-extends lodEntry at each use (but as an s8 it costs 25 lines).
 void DrawJetSkis(void) {
     s16 anyLod3;
     s32 window;
@@ -278,15 +277,14 @@ void DrawJetSkis(void) {
     SetupJetSkiLighting();
     anyLod3 = FALSE;
     for (DrawJetSkiCharIdx = 0; DrawJetSkiCharIdx < NumCharactersInRace; DrawJetSkiCharIdx++) {
-        window = PlayerWindowToRender;
-        lodEntry = JetSkiLodPerWindow[window][DrawJetSkiCharIdx];
+        lodEntry = JetSkiLodPerWindow[PlayerWindowToRender][DrawJetSkiCharIdx];
         if (lodEntry == -1) {
             continue;
         }
-        if (Cameras[window].camProximity == 3 && (NextGameState == 5 || NextGameState == 14) &&
-            RaceControlModeMaybe == 3 && DrawJetSkiCharIdx == window && !RaceContexts[window].raceFinished &&
-            !RaceContexts[window].retireStatus) {
-            CloseCamCharPerWindow[window] = DrawJetSkiCharIdx;
+        if (Cameras[PlayerWindowToRender].camProximity == 3 && (NextGameState == 5 || NextGameState == 14) &&
+            RaceControlModeMaybe == 3 && DrawJetSkiCharIdx == PlayerWindowToRender && !RaceContexts[PlayerWindowToRender].raceFinished &&
+            !RaceContexts[PlayerWindowToRender].retireStatus) {
+            CloseCamCharPerWindow[PlayerWindowToRender] = DrawJetSkiCharIdx;
         } else if (EndOfRacePhase != 3 || DrawJetSkiCharIdx != ReplayTargetPlayer ||
                    (CurrentShots[DrawJetSkiCharIdx].cameraType != 9 &&
                     !CurrentShots[DrawJetSkiCharIdx].hideTargetModelMaybe)) {
@@ -302,6 +300,7 @@ void DrawJetSkis(void) {
                     JetSkiDrawFuncs[3]();
                 } else if (NextGameState == 10) {
                     // Each jetski of the reward screen is lit for its own position
+                    window = PlayerWindowToRender;
                     PlayerWindowToRender = DrawJetSkiCharIdx;
                     SetupJetSkiLighting();
                     PlayerWindowToRender = window;
@@ -919,8 +918,8 @@ void CopyJsrgeousToARAM(FileContents* file, s32 part) {
 // TODO: 22 wrong lines. The original recomputes the load offsets from i in each iteration (we
 // step a pointer), and compares i == 31 signed (cmpwi), as if i were copied to an int first.
 void ParseJsrtplusHeader(FileContents* file) {
-    u16 i;
     u32 start;
+    u16 i;
     u32 end;
 
     for (i = 0; i < 32; i++) {

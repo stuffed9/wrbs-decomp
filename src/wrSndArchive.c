@@ -102,8 +102,8 @@ s32 FindSndFileOffset(char* name, u32* size) {
 // FindSndFileOffset's unexplained PAD_STACK(8) may be part of the same story.
 void* LoadSndFile(char* name, u32* outSize, s32 useCurrHeap) {
     u32 size;
-    s32 offset;
     void* buf;
+    s32 offset;
 
     offset = FindSndFileOffset(name, &size);
     if (offset < 0) {
@@ -130,8 +130,8 @@ void* LoadSndFile(char* name, u32* outSize, s32 useCurrHeap) {
 // TODO: the same as LoadSndFile
 void* LoadSndFileAsync(char* name, u32* outSize, s32 useCurrHeap, DVDCallback callback, s32 prio) {
     u32 size;
-    s32 offset;
     void* buf;
+    s32 offset;
 
     offset = FindSndFileOffset(name, &size);
     if (offset < 0) {

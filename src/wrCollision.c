@@ -119,8 +119,8 @@ void InitWallCollisionGrid(CollisionGridDesc* grid) {
 }
 
 void InitTerrainCollisionGrid(CollisionGridDesc* grid) {
-    TerrainGrid = (TerrainGridHeader*)((u8*)grid + grid->headerOffset);
     TerrainTriangles = (TerrainTriangle*)((u8*)grid + grid->primitivesOffset);
+    TerrainGrid = (TerrainGridHeader*)((u8*)grid + grid->headerOffset);
     TerrainGridIndexList = (u16*)((u8*)grid + grid->indexListsOffset);
     TerrainGridCells = (u16*)((u8*)grid + grid->cellsOffset);
     lbl_806908B8 = lbl_802C9968[CourseId];

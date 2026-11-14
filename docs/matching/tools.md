@@ -38,6 +38,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **tools/rewrite_batch.py** (ours): runs `rewrite_search.py` on every function of some units that is 1 to 40 lines off (`--min`, `--max`), smallest first, and prints the candidates that are not STRUCTURE WORSE.
   Without units it takes every game unit marked `NonMatching` in `configure.py`; a full run takes about 25 minutes.
   `../venv/Scripts/python.exe tools/rewrite_batch.py [--max 40] [<unit>...]`; the full output goes to `build/rewrite_batch.txt`, and `rewrite_search.py <unit> <function> --apply <id>` works afterwards until the unit changes.
+  Seen here: a second full run, after the first one's fixes, listed 25 of 165 functions and matched none outright, but a hand-written spelling of one lead matched InitRaceLayoutFromEnvFile, and declaration moves alone took off a few lines elsewhere.
+  Reject these candidates: a split initializer that leaves the variable read before its assignment (InitRiderJointLinks), a re-read of a global across a call that may change it (PasswordEntryUpdate), `x = cond ? a : x` ternaries (InitSound), and narrower types for counts or file offsets (`u8 n` for an `s16` count in PrepareBuoys).
+  When its swaps all go the same way in some cases of a switch, try that order in every case: `numLayers = ...; tex = ...;` in all 13 cases scored the same as its 6 (SetMaterialTevStages, 38 to 32).
 - **tools/func_shape.py** (ours): diffs one function with registers and symbol names masked, then prints which original register maps to which of ours.
   So it shows what is structural, and a table like `r25 -> r28, r20 -> r23` shows a rotation at a glance.
   `../venv/Scripts/python.exe tools/func_shape.py <unit> <function>`.

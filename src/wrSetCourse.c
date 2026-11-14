@@ -258,7 +258,7 @@ void InitRaceLayoutFromEnvFile(void) {
     if (NextGameState == 10) {
         LoadRaceBuoysFromBuiltinTables();
     } else {
-        LoadRaceBuoysFromBlock((s16*)((u8*)offsets + buoysOffset));
+        LoadRaceBuoysFromBlock((s16*)((u8*)courseEnvFileContents[0].addr + buoysOffset));
     }
     LoadRaceBreakablesFromBlock((JumpsObjectsBlockHeader*)((u8*)courseEnvFileContents[0].addr + objectsOffset));
 }

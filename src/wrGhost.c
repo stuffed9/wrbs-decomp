@@ -396,19 +396,19 @@ void DrawTimeAttackGhost(void) {
     GXSetCullMode(GX_CULL_FRONT);
 }
 
-// TODO: registers differ. The original computes numMtxs / 10 twice from one mulhw, loads the scene
-// pointer a second time for CurScenePtr, and keeps one more value live in the batch loop (r24/r25 for count).
+// TODO: 13 lines off. The original loads the scene pointer a second time for CurScenePtr (a local
+// assigned before or after the stores doesn't do it), and keeps `start` in another register in the batch loop.
 void DrawAnimalModel(s16 animalIdx) {
     Mtx mtx;
+    s16 numBatches;
     s16 numMtxs = AnimalDefinitions[animalIdx].numMtxs_0xa;
     Scene* scene = AnimalQvStructArray[animalIdx].scenePtr;
+    s16 start;
     s16 i;
     s16 j;
-    s16 numBatches;
     s16 quot;
     s16 remainder;
     s16 count;
-    s16 start;
 
     CurTexPalette = AnimalQvStructArray[animalIdx].texPalette;
     CurScenePtr = AnimalQvStructArray[animalIdx].scenePtr;

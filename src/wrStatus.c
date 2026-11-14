@@ -2376,8 +2376,8 @@ void UpdateCourseOutCountdown(void) {
         if (RaceContexts[i].retireStatus || RaceContexts[i].raceFinished) {
             continue;
         }
-        beached = FALSE;
         canBeach = FALSE;
+        beached = FALSE;
         if (CourseId != 7 && CourseId != 8) {
             canBeach = TRUE;
         }

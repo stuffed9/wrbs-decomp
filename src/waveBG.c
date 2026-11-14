@@ -586,13 +586,13 @@ void WaveBGDraw(void) {
 // TODO: registers only, and the s16 position steps are kept in other registers.
 void DrawOceanWaterMeshStrip_800156f8(void) {
     s32 left = WaveBGBrushXOrProgScanChoice - WaveBGBrushHalfWidth;
-    s32 top = WaveBGBrushY - WaveBGBrushHalfHeight;
     s32 right = WaveBGBrushXOrProgScanChoice + (WaveBGBrushHalfWidth + 1);
     s32 bottom = WaveBGBrushY + (WaveBGBrushHalfHeight + 1);
     s32 x;
     s32 y;
     s32 xs;
     s32 ys0;
+    s32 top = WaveBGBrushY - WaveBGBrushHalfHeight;
     s32 ys1;
     s32 pulse;
     s32 sign;

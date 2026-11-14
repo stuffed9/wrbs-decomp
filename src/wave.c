@@ -383,8 +383,8 @@ static void WavePatch_AddOceanHeights(WavePatch* patch) {
     s32 n = patch->gridDim * patch->gridDim;
     s32 i;
     s32 fracX;
-    s32 x;
     s32 z;
+    s32 x;
     s32 cellX;
     s32 cellZ;
     s32 fracZ;
@@ -393,8 +393,8 @@ static void WavePatch_AddOceanHeights(WavePatch* patch) {
     s32 texZ;
     s32 crest;
     u32 color;
-    s32 r;
     s32 g;
+    s32 r;
     s32 b;
     s32 a;
 
@@ -1729,7 +1729,7 @@ void UpdateWavePatches(void) {
         WavePatchArray[i].tex1Cur = WavePatchArray[i].texBuf[buf][1];
         WavePatchArray[i].colorsCur = WavePatchArray[i].colorsBuf[buf];
     }
-    for (i = 0; i < NumWavePatches; i++, patch++) {
+    for (i = 0; i < NumWavePatches; patch++, i++) {
         CurWavePatchCamera = &Cameras[i];
         WavePatchProjMtx = Cameras[i].projMtx;
         PlayerWindowToRender = i;
@@ -2016,12 +2016,12 @@ static void BuildWavePatchGrid(WavePatch* patch, s16 window) {
     f32 dz;
     s32 half;
     s32 row;
-    s32 col;
-    s32 end;
     s32 x;
     s32 z;
     s32 vx;
     s32 startX;
+    s32 col;
+    s32 end;
     s32 vz;
     f32 scale;
     Vec* verts;
