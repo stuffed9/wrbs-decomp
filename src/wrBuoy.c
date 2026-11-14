@@ -439,8 +439,9 @@ void LoadRaceBuoysFromBuiltinTables(void) {
 }
 
 // Copies the collidable buoys of lap 1 to TrackBuoyArray, with their geometry and their OBBs.
-// TODO: the OBB loop increments j and the offset of src in the other order (2 lines).
 void BuildTrackBuoyArray(void) {
+    WorldOBB* dst;
+    WorldOBB* src;
     Buoy* buoy;
     s16 i;
     s16 j;
@@ -481,9 +482,6 @@ void BuildTrackBuoyArray(void) {
                 }
                 if (buoy->numOBBs != 0) {
                     for (j = 0; j < buoy->numOBBs; j++) {
-                        WorldOBB* dst;
-                        WorldOBB* src;
-
                         if (NumBuoyOBBs >= MAX_BUOY_OBBS) {
                             break;
                         }
@@ -560,15 +558,13 @@ void BuildProgressGates(void) {
         ProgressGates[NumProgressGates].dirZ = buoy->forwardDirXZ.y;
         for (j = 0, extra = extras; j < 4 && extra->buoyIdx >= 0; j++, extra++) {
             if (i == extra->buoyIdx) {
-                Buoy* next;
                 f32 len;
 
                 NumProgressGates++;
-                next = &TrackBuoyArray[(i + 1) % NumBuoys];
                 ProgressGates[NumProgressGates].x = extras[j].x;
                 ProgressGates[NumProgressGates].z = extras[j].z;
-                ProgressGates[NumProgressGates].dirX = next->position.x - buoy->position.x;
-                ProgressGates[NumProgressGates].dirZ = next->position.z - buoy->position.z;
+                ProgressGates[NumProgressGates].dirX = TrackBuoyArray[(i + 1) % NumBuoys].position.x - buoy->position.x;
+                ProgressGates[NumProgressGates].dirZ = TrackBuoyArray[(i + 1) % NumBuoys].position.z - buoy->position.z;
                 len = sqrtf(ProgressGates[NumProgressGates].dirX * ProgressGates[NumProgressGates].dirX
                             + ProgressGates[NumProgressGates].dirZ * ProgressGates[NumProgressGates].dirZ);
                 if (len > 0.001f) {
@@ -743,7 +739,6 @@ void UpdateBuoyLinePointsPhysics(Buoy* buoy) {
     buoy->linePoint3.z += buoy->linePoint3Vel.z;
 }
 
-// TODO: registers of the OBB loop, and BreakableArray's address is built in another order.
 void UpdateBreakables(void) {
     Breakable* b;
     s16 i;
@@ -774,11 +769,7 @@ void UpdateBreakables(void) {
                     Mtx scale;
                     f32 s;
 
-                    if (b->field17_0x5a >= 8) {
-                        s = 1.0f - (b->field17_0x5a - 8) * 0.125f;
-                    } else {
-                        s = 1.0f;
-                    }
+                    s = b->field17_0x5a >= 8 ? 1.0f - (b->field17_0x5a - 8) / 8.0f : 1.0f;
                     MTXScale(scale, s, s, s);
                     PSMTXConcat(b->matrix, scale, b->matrix);
                 }
@@ -811,11 +802,11 @@ void UpdateBreakables(void) {
             }
             MakeTRMtx(b->matrix, b->angle1, b->angle2, b->angle3, b->position.x, b->position.y, b->position.z);
             if (b->sizeOf0x60 > 0) {
-                WorldOBB* src = b->arr_0x60;
-                WorldOBB* dst = &WorldOBBs[b->counter_0x56];
                 s16 j;
+                WorldOBB* dst = &WorldOBBs[b->counter_0x56];
+                WorldOBB* src = b->arr_0x60;
 
-                for (j = 0; j < b->sizeOf0x60; j++, src++, dst++) {
+                for (j = 0; j < b->sizeOf0x60; dst++, src++, j++) {
                     PSMTXMultVec(b->matrix, &src->corner, &dst->corner);
                 }
             }
@@ -1058,12 +1049,11 @@ void DrawCourseOutBuoys(void) {
         GXLoadPosMtxImm(mtxs[CourseOutBuoyMtxSlot[PlayerWindowToRender][idx]], GX_PNMTX0);
         if (IsDrawingReflection) {
             CourseOutBuoy* buoy = &CourseOutBuoys[idx];
-            Camera* cam = &Cameras[PlayerWindowToRender];
             Mtx m;
             // TODO: mirrors all three coordinates of the camera through the water level, not just y
-            f32 dx = (CurrentWaterLevel * 2 - cam->camPos.x) - buoy->position.x;
-            f32 dy = (CurrentWaterLevel * 2 - cam->camPos.y) - buoy->position.y;
-            f32 dz = (CurrentWaterLevel * 2 - cam->camPos.z) - buoy->position.z;
+            f32 dx = (CurrentWaterLevel * 2 - Cameras[PlayerWindowToRender].camPos.x) - buoy->position.x;
+            f32 dy = (CurrentWaterLevel * 2 - Cameras[PlayerWindowToRender].camPos.y) - buoy->position.y;
+            f32 dz = (CurrentWaterLevel * 2 - Cameras[PlayerWindowToRender].camPos.z) - buoy->position.z;
 
             if (0.0f != dx || 0.0f != dz) {
                 MTXLookAt2(m, dx, dy, dz, 0.0f, 1.0f, 0.0f, buoy->position.x, buoy->position.y, buoy->position.z);
