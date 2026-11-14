@@ -25,6 +25,12 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   A `.bss` struct whose member addresses the original builds as `base + const` for every use (no cached `lines` address) was two separate objects, not one struct: `char code[16]` and `char lines[5][20]` (wrNameEntry's `PrepareEndOfChallengeStrings`, 45 to 0 non-offset diffs; as one struct the compiler cached `&lines[0]` in an extra callee-saved register).
   An induction pointer that starts at another object's address shows that both are one struct: the original walked `splashSources[i]` with a pointer based at the ripple grid (`addi r4, r5, 0` with `r5 = pool + 0xC0`, then `addis; lha -0x7fe6`), so the grid is the first member of the sim struct; with the grid in the struct, WaveFreeBuffers matched (5 to 0) and UpdateOceanRippleSim went from 589 to 556 wrong lines.
   `.sbss` never pools.
+- **`.rodata` pools too, and its objects are 4-byte aligned.**
+  A `static const s16 a[5]` is followed by 2 bytes of padding, so an odd-length `s16` table in the DOL ends with a zero that is not an element.
+  An unreferenced `static const` array is still emitted, and one of 8 bytes or less goes to `.sdata2` (measured on a test file with GC/1.2.5).
+  So a run of short arrays inside a dtk `.rodata` object can't be split into separate statics of 8 bytes or less.
+  Seen here: wrMainMenu reads its weather tables as `CourseMenuOrder + 0xDCC`, `+ 0xDE0` and `+ 0xE98`; with them `extern` the weather fade functions were 55 to 90 lines off, and with the TU's whole `.rodata` defined as statics in address order (`src/wrMainMenuData.h`) they went to 10 to 39 (frame and registers), and nothing that matched before broke.
+  An index with a constant folds into the displacement: `WeatherIconSlideX[(s32)t - 70]` reads `base + 0xDE0`, 0x8C bytes before the table at `+ 0xE6C` (DrawStuntModeCourseSelectWeatherFadeIn).
   Seen here: our `VoiceSfxQueue` uses show up as `...bss.0`; objdiff resolves them fine.
   Seen here: quickView's functions address its whole `.data` (tables, then strings) from `TexCoordIds`, so our `.data` must match byte for byte before their offsets do.
   Seen here too: with wrAnimal's `.bss` defined in the TU (a `static` count array first, then the globals by first use), ResetAnimals went from 94 wrong lines to 14 (frame only) and FreeAnimals to 0; with the objects `extern`, ours didn't keep the pool base live across the loop.

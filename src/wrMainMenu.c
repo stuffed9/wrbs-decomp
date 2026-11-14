@@ -18,7 +18,10 @@
 #include <wr/wrSound.h>
 #include <wr/wrSoundQueue.h>
 #include <wr/wrStream.h>
+#include <wr/wrTransition.h>
 #include <musyx.h>
+
+#include "wrMainMenuData.h"
 
 // The front-end menus: the main menu, character select and customize, the multiplayer menus, course select, the
 // audio settings, the records, the options, the memory card, rumble and password screens.
@@ -29,6 +32,39 @@ void PasswordEntryDraw(void);
 
 // Not decompiled yet.
 void ExitPasswordMenu(void);
+void CourseSelectExhibitionUpdate(void);
+void CourseSelectChampionshipUpdate(void);
+void CourseSelectStuntModeUpdate(void);
+void CourseSelectTimeAttackUpdate(void);
+void CourseSelectMultiplayerUpdate(void);
+void CourseSelectFreeRoamUpdate(void);
+void MenuMovieFadeUpdate(void);
+void SwitchToNextMenu(void);
+void MainMenuGameModeSelectUpdate(void);
+void MainMenuSubmenuUpdate(void);
+void CharacterSelectUpdate(void);
+void CharacterCustomizeUpdate(void);
+void MultiplayerCharacterSelectUpdate(void);
+void MultiplayerPlayerCountMenuUpdate_800a55cc(void);
+void AudioSettingsUpdate(void);
+void RecordsMenuUpdate(void);
+void OptionsMenuUpdate(void);
+void RumbleFeatureUpdate(void);
+void MainMenuDraw(void);
+void DrawCharacterSelectFadeIn(void);
+void DrawCharacterSelectTransitionToCustomize(void);
+void DrawCharacterSelectFadeOut(void);
+void DrawCharacterSelect(void);
+void DrawCharacterCustomize_maybeunused_800a1c74(void);
+void DrawCharacterCustomize(void);
+void MultiplayerCharacterSelectDraw(void);
+void CourseSelectDraw(void);
+void AudioSettingsDraw(void);
+void RecordsMenuDraw(void);
+void UnusedOptionsDrawMaybe(void);
+void MemoryCardDraw(void);
+void RumbleFeatureDraw(void);
+void PasswordDraw(void);
 void ResetChampionshipProgress(void);
 
 extern OSHeapHandle MainHeap;
@@ -46,17 +82,26 @@ extern s16 MultiplayerActiveControllerBitfield;
 extern s32 MultiplayerPortDroppedOut[4];
 extern char CourseVariantUnlocked[10][21];
 extern CourseFiles lbl_802C9FC4[10][21];
-extern const s16 CourseMenuOrder[];
+extern s16 IsExhibition;
+extern s16 lbl_802CD2A0[10][3];
+extern s16 lbl_80632A70[10][8];
+extern u8* lbl_80690AA8;
+extern char* MovieFilePathList[10][5][3];
+extern s32 MenuFadeAlpha;
+extern s32 MainMenuSubmenuOpen;
+extern s32 ScreenTransitionFadeSpeed;
+extern u32 ScreenTransitionFlags;
+extern s16 TransitionStateMaybe;
+extern s16 InCharacterCustomizeScreen;
+extern u32 ButtonDownBitfield[4];
+extern s16 lbl_8069173C;
 extern s8 CourseInModeAndDifficulty[2][12];
 extern s16 MenuFadeInPulsePeaked[12];
 extern f32 MenuFadeInPulseValues[27];
 extern GXTexObj lbl_80631E60;
 extern MenuItemAnim lbl_8062D27C[8];
 extern f32 CharToCourseTransitionVal;
-extern const f32 lbl_8017239C[8][40];
-extern const f32 lbl_8017289C[8][40];
 extern MenuItemAnim lbl_8062D378[4];
-extern const s16 lbl_80172DBC[8];
 extern s16 SubmenuSelection;
 extern s16 lbl_80691716;
 extern s8 MainMenuSubmenuItemEnabled[8];
@@ -246,6 +291,67 @@ void ExitCurrentMenu(void) {
         ExitPasswordMenu();
         break;
     }
+}
+
+// TODO: the original loads the paths with lwzx (ours: add, lwz) and sign-extends difficulty after the free roam
+// overrides, which hints at an s16, but s16 gets a copy of it and many more register differences than s32.
+char* GetCourseMovieFilePath(void) {
+    s32 difficulty;
+    s16 course;
+    s16 weather;
+
+    difficulty = GameKind.difficulty;
+    course = CourseMenuOrder[CourseSelectStates[difficulty].courseSelection];
+    if (IsExhibition) {
+        return "Movies/dolphin.mvm";
+    }
+    if (course == 3 && lbl_80632A70[course][WeatherOrRaceIndex] == 19) {
+        return "Movies/mfnight.mvm";
+    }
+    if (GameKind.kind == 4) {
+        weather = lbl_802C9FC4[course][20].weatherType;
+        if (course == 1) {
+            difficulty = 2;
+        } else if (course == 8) {
+            difficulty = 2;
+        } else if (course == 6) {
+            difficulty = 1;
+        } else if (course == 3) {
+            difficulty = 2;
+        }
+        return MovieFilePathList[course][weather][difficulty];
+    }
+    if (GameKind.kind == 2 || (GameKind.unk10 == 1 && GameKind.kind == 3)) {
+        return MovieFilePathList[course][lbl_802C9FC4[course][lbl_802CD2A0[course][difficulty]].weatherType][difficulty];
+    }
+    return MovieFilePathList[course][lbl_80690AA8[WeatherOrRaceIndex]][difficulty];
+}
+
+void GetCourseSfxEnvIdsMaybe_8009b9e0(s16 race, s16* waves, s16* weather) {
+    CourseSelectDifficultyState* state;
+    s16 course;
+    s16 variant;
+
+    state = &CourseSelectStates[GameKind.difficulty];
+    if (IsExhibition) {
+        *waves = 2;
+        *weather = 0;
+        return;
+    }
+    if (PasswordAcceptedOrDolphinMode && GameKind.kind != 0) {
+        *weather = lbl_802C9FC4[GameKind.course][GameKind.weather].weatherType;
+        *waves = lbl_802C9FC4[GameKind.course][GameKind.weather].field4_0x3d;
+        return;
+    }
+    course = CourseMenuOrder[state->courseSelection];
+    if (GameKind.kind == 2 || (GameKind.kind == 3 && GameKind.unk10 == 1)) {
+        variant = lbl_802CD2A0[course][GameKind.difficulty];
+        *weather = lbl_802C9FC4[course][variant].weatherType;
+    } else {
+        variant = lbl_80632A70[course][race];
+        *weather = lbl_80690AA8[race];
+    }
+    *waves = lbl_802C9FC4[course][variant].field4_0x3d;
 }
 
 // TODO: the original addresses CourseSelectStates from the pooled base CourseInModeAndDifficulty (+0x13C), so it waits
@@ -458,6 +564,27 @@ void ExitMultiplayerCharacterSelectMenu(void) {
     OSCheckHeap(MainHeap);
 }
 
+void DrawMultiplayerCharSelectDividerLines(void) {
+    GXColor color = { 0x00, 0x00, 0x00, 0xFF };
+
+    color.a = MenuTransitionState == 1 ? color.a : MenuFadeInOutVar;
+    GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
+    GXSetLineWidth(12, GX_TO_ZERO);
+    GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
+    GXSetChanMatColor(GX_COLOR0A0, color);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_F32, 0);
+    GXBegin(GX_LINES, GX_VTXFMT0, 2);
+    GXPosition2f32(1.0f, 267.0f);
+    GXPosition2f32(640.0f, 267.0f);
+    GXBegin(GX_LINES, GX_VTXFMT0, 2);
+    GXPosition2f32(320.0f, 87.0f);
+    GXPosition2f32(320.0f, 480.0f);
+    GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
+    GXSetLineWidth(6, GX_TO_ZERO);
+}
+
 void GoToMultiplayerPlayerCountMenuMaybe(void) {
     OSCheckHeap(MainHeap);
     if (CurrentMenuSpritePtr != NULL) {
@@ -481,9 +608,12 @@ void ExitMultiplayerPlayerCountMenuMaybe(void) {
     OSCheckHeap(MainHeap);
 }
 
-// TODO: in case 2 the original loads the floats before the sprite pointer and stores the alpha after the multiply,
-// and its frame is 8 bytes bigger; a Sprite* local for that store gives the frame and leaves 4 lines.
+// TODO: in case 2 the original loads the floats before the sprite pointer and stores the alpha after the multiply.
+// MenuDraw calls this function where ours is inlined, so the original has more than 15 statements: something is
+// missing.
 void UnknownMenu6Draw(void) {
+    s32 blink;
+
     Setup2DRenderState();
     CurrentMenuSpritePtr->descriptor = CurrentMenuSpritePtr->texNumDescriptors - 1;
     CurrentMenuSpritePtr->alpha = 255;
@@ -494,7 +624,8 @@ void UnknownMenu6Draw(void) {
         CurrentMenuSpritePtr->descriptor = GameKind.numPlayers - 1;
     } else if (MenuTransitionState == 2) {
         CurrentMenuSpritePtr->alpha = 255;
-        if ((s32)(10.0f * GameStateTimer) & 1) {
+        blink = 10.0f * GameStateTimer;
+        if (blink & 1) {
             CurrentMenuSpritePtr->descriptor = GameKind.numPlayers - 1;
         }
     }
@@ -565,6 +696,43 @@ void CourseSelectCycleWeather(s16 dir) {
     }
 }
 
+void CourseSelectUpdate(void) {
+    s32 prevState;
+
+    prevState = MenuTransitionState;
+    switch (GameKind.kind) {
+    case 0:
+    case 7:
+        if (IsExhibition == 1) {
+            CourseSelectExhibitionUpdate();
+        } else {
+            CourseSelectChampionshipUpdate();
+        }
+        break;
+    case 2:
+        CourseSelectStuntModeUpdate();
+        break;
+    case 1:
+        CourseSelectTimeAttackUpdate();
+        break;
+    case 3:
+        CourseSelectMultiplayerUpdate();
+        break;
+    case 4:
+        CourseSelectFreeRoamUpdate();
+        break;
+    case 5:
+    case 6:
+    default:
+        OSPanic("wrMainMenu.c", 9407, "don't mess with game kind");
+        break;
+    }
+    if ((prevState == 0 && MenuTransitionState == 1) || (prevState == 8 && MenuTransitionState == 1)) {
+        MenuMovieState = 1;
+    }
+    MenuMovieFadeUpdate();
+}
+
 // TODO: registers differ: the original keeps the files pointer in r3 and the counter in r5, and converts weather later.
 // weather is s16, not u8: CourseSelectCycleWeather passes WeatherOrRaceIndex with no clrlwi.
 s32 IsWeatherAvailableForCourse(s32 course, s16 weather) {
@@ -590,6 +758,173 @@ s32 IsWeatherAvailableForCourse(s32 course, s16 weather) {
     return 0;
 }
 
+// TODO: the frames of the six weather fade functions are 0x20 bytes bigger than ours (the original's float
+// conversion temps are at 0x30), and no local here explains it.
+// TODO: registers: the original keeps x in r8 and the difficulty in r9, ours the other way round.
+void DrawStuntModeCourseSelectWeatherFadeIn(void) {
+    CourseSelectDifficultyState* state;
+    s16 course;
+    s16 weather;
+    s16 x;
+
+    if (CharToCourseTransitionVal < 80.0f) {
+        x = WeatherIconSlideX[(s32)CharToCourseTransitionVal - 70];
+    } else {
+        x = 0;
+    }
+    state = &CourseSelectStates[GameKind.difficulty];
+    course = CourseMenuOrder[state->courseSelection];
+    weather = lbl_802C9FC4[course][lbl_802CD2A0[course][GameKind.difficulty]].weatherType;
+    CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
+    DrawSpriteUntinted(CurrentMenuSpritePtr, x + 83, 178.0f);
+    if (CharToCourseTransitionVal > 30.0f) {
+        MenuFadeAlpha = MenuFadeInOutVar;
+        CurrentMenuSpritePtr->color1 = 0xBEF7FEFF;
+        CurrentMenuSpritePtr->descriptor = WeatherNameDescriptors[weather];
+        DrawSpriteTinted(CurrentMenuSpritePtr, 64, 246);
+        MenuFadeAlpha = 255;
+    }
+}
+
+// TODO: the original converts t to an int twice before the compare (two stack slots); ours converts again in the
+// else branch.
+void DrawStuntModeCourseSelectWeatherFadeOut(void) {
+    CourseSelectDifficultyState* state;
+    s16 course;
+    s16 weather;
+    s16 x;
+    f32 t;
+
+    if (CharToCourseTransitionVal > 60.0f) {
+        t = CharToCourseTransitionVal - 60.0f;
+        if (10 - (s32)t < 0) {
+            x = WeatherIconSlideX[0];
+        } else {
+            x = WeatherIconSlideX[10 - (s32)t];
+        }
+    } else {
+        x = 0;
+    }
+    state = &CourseSelectStates[GameKind.difficulty];
+    course = CourseMenuOrder[state->courseSelection];
+    weather = lbl_802C9FC4[course][lbl_802CD2A0[course][GameKind.difficulty]].weatherType;
+    CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
+    DrawSpriteUntinted(CurrentMenuSpritePtr, x + 83, 178.0f);
+    if (CharToCourseTransitionVal < 60.0f) {
+        MenuFadeAlpha = MenuFadeInOutVar;
+        CurrentMenuSpritePtr->color1 = 0xBEF7FEFF;
+        CurrentMenuSpritePtr->descriptor = WeatherNameDescriptors[weather];
+        DrawSpriteTinted(CurrentMenuSpritePtr, 64, 246);
+        MenuFadeAlpha = 255;
+    }
+}
+
+void DrawExhibitionCourseSelectWeatherFadeIn(void) {
+    s16 waves;
+    s16 weather;
+    s16 x;
+
+    if (CharToCourseTransitionVal < 80.0f) {
+        x = WeatherIconSlideX[(s32)CharToCourseTransitionVal - 70];
+    } else {
+        x = 0;
+    }
+    GetCourseSfxEnvIdsMaybe_8009b9e0(WeatherOrRaceIndex, &waves, &weather);
+    CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
+    DrawSpriteUntinted(CurrentMenuSpritePtr, x + 83, 178.0f);
+    if (CharToCourseTransitionVal > 30.0f) {
+        MenuFadeAlpha = MenuFadeInOutVar;
+        CurrentMenuSpritePtr->color1 = 0xBEF7FEFF;
+        CurrentMenuSpritePtr->descriptor = WeatherNameDescriptors[weather];
+        DrawSpriteTinted(CurrentMenuSpritePtr, 64, 246);
+        MenuFadeAlpha = 255;
+    }
+}
+
+// TODO: the original converts t to an int twice before the compare (two stack slots); ours converts again in the
+// else branch.
+void DrawExhibitionCourseSelectWeatherFadeOut(void) {
+    s16 waves;
+    s16 weather;
+    s16 x;
+    f32 t;
+
+    if (CharToCourseTransitionVal > 60.0f) {
+        t = CharToCourseTransitionVal - 60.0f;
+        if (10 - (s32)t < 0) {
+            x = WeatherIconSlideX[0];
+        } else {
+            x = WeatherIconSlideX[10 - (s32)t];
+        }
+    } else {
+        x = 0;
+    }
+    GetCourseSfxEnvIdsMaybe_8009b9e0(WeatherOrRaceIndex, &waves, &weather);
+    CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
+    DrawSpriteUntinted(CurrentMenuSpritePtr, x + 83, 178.0f);
+    if (CharToCourseTransitionVal < 60.0f) {
+        MenuFadeAlpha = MenuFadeInOutVar;
+        CurrentMenuSpritePtr->color1 = 0xBEF7FEFF;
+        CurrentMenuSpritePtr->descriptor = WeatherNameDescriptors[weather];
+        DrawSpriteTinted(CurrentMenuSpritePtr, 64, 246);
+        MenuFadeAlpha = 255;
+    }
+}
+
+void DrawFreeRoamCourseSelectWeatherFadeIn(void) {
+    CourseSelectDifficultyState* state;
+    s16 weather;
+    s16 x;
+
+    if (CharToCourseTransitionVal < 80.0f) {
+        x = WeatherIconSlideX[(s32)CharToCourseTransitionVal - 70];
+    } else {
+        x = 0;
+    }
+    state = &CourseSelectStates[GameKind.difficulty];
+    weather = lbl_802C9FC4[CourseMenuOrder[state->courseSelection]][20].weatherType;
+    CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
+    DrawSpriteUntinted(CurrentMenuSpritePtr, x + 83, 178.0f);
+    if (CharToCourseTransitionVal > 30.0f) {
+        MenuFadeAlpha = MenuFadeInOutVar;
+        CurrentMenuSpritePtr->color1 = 0xBEF7FEFF;
+        CurrentMenuSpritePtr->descriptor = WeatherNameDescriptors[weather];
+        DrawSpriteTinted(CurrentMenuSpritePtr, 64, 246);
+        MenuFadeAlpha = 255;
+    }
+}
+
+// TODO: the original converts t to an int twice before the compare (two stack slots); ours converts again in the
+// else branch.
+void DrawFreeRoamCourseSelectWeatherFadeOut(void) {
+    CourseSelectDifficultyState* state;
+    s16 weather;
+    s16 x;
+    f32 t;
+
+    if (CharToCourseTransitionVal > 60.0f) {
+        t = CharToCourseTransitionVal - 60.0f;
+        if (10 - (s32)t < 0) {
+            x = WeatherIconSlideX[0];
+        } else {
+            x = WeatherIconSlideX[10 - (s32)t];
+        }
+    } else {
+        x = 0;
+    }
+    state = &CourseSelectStates[GameKind.difficulty];
+    weather = lbl_802C9FC4[CourseMenuOrder[state->courseSelection]][20].weatherType;
+    CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
+    DrawSpriteUntinted(CurrentMenuSpritePtr, x + 83, 178.0f);
+    if (CharToCourseTransitionVal < 60.0f) {
+        MenuFadeAlpha = MenuFadeInOutVar;
+        CurrentMenuSpritePtr->color1 = 0xBEF7FEFF;
+        CurrentMenuSpritePtr->descriptor = WeatherNameDescriptors[weather];
+        DrawSpriteTinted(CurrentMenuSpritePtr, 64, 246);
+        MenuFadeAlpha = 255;
+    }
+}
+
 void SetNextMenu(s32 menu, s32 unused) {
     NextMenu = menu;
 }
@@ -602,6 +937,135 @@ void MenuMovieStartFadeOut(void) {
         } else {
             MenuMovieState = 6;
         }
+    }
+}
+
+void MenuUpdate(void) {
+    if (CurrentMenu != 14 && CurrentMenu != 12) {
+        UpdateButtonBitmasks();
+    }
+    if (NextMenu != -1 && CurrentMenu != 15) {
+        SwitchToNextMenu();
+    }
+    WaveBGUpdate();
+    if (MenuTransitionState == 7) {
+        return;
+    }
+    switch (CurrentMenu) {
+    case 15:
+        ScreenTransitionFadeSpeed = 10;
+        break;
+    case 0:
+        switch (MainMenuSubmenuOpen) {
+        case 0:
+            MainMenuGameModeSelectUpdate();
+            break;
+        case 1:
+            MainMenuSubmenuUpdate();
+            break;
+        default:
+            MainMenuSubmenuOpen = 0;
+            MainMenuGameModeSelectUpdate();
+            break;
+        }
+        break;
+    case 1:
+        CharacterSelectUpdate();
+        break;
+    case 2:
+        CharacterCustomizeUpdate();
+        break;
+    case 3:
+        MultiplayerCharacterSelectUpdate();
+        break;
+    case 6:
+        MultiplayerPlayerCountMenuUpdate_800a55cc();
+        break;
+    case 4:
+        CourseSelectUpdate();
+        break;
+    case 9:
+        AudioSettingsUpdate();
+        break;
+    case 10:
+        RecordsMenuUpdate();
+        break;
+    case 11:
+        OptionsMenuUpdate();
+        break;
+    case 12:
+        MemoryCardMenuUpdate();
+        break;
+    case 13:
+        RumbleFeatureUpdate();
+        break;
+    case 14:
+        PasswordMenuUpdate();
+        break;
+    }
+}
+
+// TODO: the original calls UnknownMenu6Draw, ours inlines it (see there).
+void MenuDraw(void) {
+    MenuFadeAlpha = MenuFadeInOutVar;
+    switch (CurrentMenu) {
+    case 15:
+        WaveBGDraw();
+        break;
+    case 0:
+        MainMenuDraw();
+        break;
+    case 1:
+        if (MenuTransitionState == 8) {
+            DrawCharacterSelectFadeIn();
+        } else if (InCharacterCustomizeScreen) {
+            DrawCharacterSelectTransitionToCustomize();
+        } else if (MenuTransitionState == 9 || MenuTransitionState == 10) {
+            DrawCharacterSelectFadeOut();
+        } else {
+            DrawCharacterSelect();
+        }
+        break;
+    case 2:
+        if (MenuTransitionState == 9 || MenuTransitionState == 10) {
+            DrawCharacterCustomize_maybeunused_800a1c74();
+        } else {
+            DrawCharacterCustomize();
+        }
+        break;
+    case 3:
+        MultiplayerCharacterSelectDraw();
+        break;
+    case 6:
+        UnknownMenu6Draw();
+        break;
+    case 4:
+        CourseSelectDraw();
+        break;
+    case 9:
+        AudioSettingsDraw();
+        break;
+    case 10:
+        RecordsMenuDraw();
+        break;
+    case 11:
+        UnusedOptionsDrawMaybe();
+        break;
+    case 12:
+        MemoryCardDraw();
+        break;
+    case 13:
+        RumbleFeatureDraw();
+        break;
+    case 14:
+        PasswordDraw();
+        break;
+    }
+    MenuFadeAlpha = 255;
+    if (TransitionStateMaybe == 12 || (ScreenTransitionFlags & 0x80000000)) {
+        InvokeScreenTransitionFunction();
+    } else {
+        GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
     }
 }
 
@@ -797,6 +1261,43 @@ void ExitOptionsMenu(void) {
         FreeSprite(&CurrentMenuSpritePtr, -1);
     }
     OSCheckHeap(MainHeap);
+}
+
+void OptionsMenuUpdate(void) {
+    if (MenuTransitionState == 0) {
+        MenuFadeInUpdate();
+    } else if (MenuTransitionState == 4) {
+        MenuFadeInOutVar -= 10;
+        if (MenuFadeInOutVar <= 0) {
+            MenuFadeInOutVar = 0;
+            if (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0) {
+                if (WentForwardBackwardInMenus == 1) {
+                    MenuTransitionState = 5;
+                } else {
+                    MenuTransitionState = 6;
+                }
+            }
+        }
+        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+        MenuArrowTransparencyVal = 0.0f;
+    } else if (MenuTransitionState == 2) {
+        lbl_8069173C--;
+        if (lbl_8069173C == 0) {
+            MenuTransitionState = 5;
+        }
+    } else if (MenuTransitionState == 5) {
+        NextMenu = BackMenu;
+    } else {
+        MenuArrowBlinkUpdate();
+        if (ButtonDownBitfield[0] & PAD_BUTTON_A) {
+            PlaySfx(0x18, 0x7F, 0x40);
+            lbl_8069173C = 1;
+            MenuTransitionState = 2;
+        } else if (ButtonDownBitfield[0] & PAD_BUTTON_B) {
+            PlaySfx(0x17, 0x7F, 0x40);
+            NextMenu = BackMenu;
+        }
+    }
 }
 
 void UnusedOptionsDrawMaybe(void) {

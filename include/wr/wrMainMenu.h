@@ -58,13 +58,17 @@ void ExitRumbleFeatureMenu(void);
 void GoToPasswordMenu(void);
 void PasswordMenuUpdate(void);
 void InitMaskTexture(TEXPalettePtr pal);
-
-// Not decompiled yet: these signatures come from their callers.
+char* GetCourseMovieFilePath(void);
 void GetCourseSfxEnvIdsMaybe_8009b9e0(s16 race, s16* waves, s16* weather);
-void UpdateButtonBitmasks(void);
 void MenuUpdate(void);
 void MenuDraw(void);
 void ResetGameModeMenuSettings(void);
 void ResetCharacterAndControllerMenuSettings(void);
+void CourseSelectUpdate(void);
+void OptionsMenuUpdate(void);
+void DrawMultiplayerCharSelectDividerLines(void);
+
+// Not decompiled yet: these signatures come from their callers.
+void UpdateButtonBitmasks(void);
 
 #endif // WR_WRMAINMENU_H
