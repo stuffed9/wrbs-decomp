@@ -841,23 +841,22 @@ void UpdateRaceHudAnimations(void) {
 
 // Starts the lap banner when player 0 starts a new lap, with the split against the racer one place ahead, then
 // draws both while the banner timer runs.
-// TODO: the original frame is 8 bytes bigger (maybe an inlined helper for the rival search), and the RaceContexts
-// base is in r5 with the rank in r4 (r4 and r0 here). `int lap` folds the loop guard like the original.
+// TODO: 5 wrong lines: the RaceContexts base is in r5 with the rank in r4 (r4 and r0 here). The PAD_STACK is also
+// what an unused `ahead = RaceContexts[0].rank - 1;` gives. `int lap` folds the loop guard like the original.
 void DrawLapBannerAndRivalSplit(s32 player) {
     RaceContext* race = &RaceContexts[player];
-    s32 ahead;
     s32 i;
     int lap;
     s32 mine;
     s32 rival;
+    PAD_STACK(8);
 
     if (player == 0) {
         if (LastSeenLapP1 != race->currentLap) {
             if (LastSeenLapP1 > 0) {
-                ahead = RaceContexts[0].rank - 1;
-                if (ahead >= 0) {
+                if (RaceContexts[0].rank - 1 >= 0) {
                     for (i = 1; i < 8; i++) {
-                        if (RaceContexts[i].rank == ahead) {
+                        if (RaceContexts[i].rank == RaceContexts[0].rank - 1) {
                             mine = 0;
                             rival = 0;
                             for (lap = 0; lap < race->currentLap - 1; lap++) {
@@ -1624,16 +1623,16 @@ void DrawBuoyMissMarkersHUD(s32 player) {
 // Draws the turbo meter of one split screen window at (x, y): the windows on the left (layouts 0 and 1) have it on
 // the right side.
 // TODO: the turbo smoothing has DrawTurboHUD's differences (the meter copied with `mr`, `diff` not negated in place
-// in the last FABS, `step + shown` order), and `yOffset` and `i` are swapped (r26/r27).
+// in the last FABS, `step + shown` order).
 void DrawTurboMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
     static u16 signAlphaFalling = TRUE;
     static u16 signAlpha = 255;
     static u16 blinkFrames;
-    s32 yOffset;
     s32 shown;
     f32 step;
     f32 diff;
     s32 i;
+    s32 yOffset;
 
     if (layout == 1 || layout == 4 || layout == 7 || layout == 8) {
         yOffset = -30;
@@ -1774,15 +1773,13 @@ void DrawBuoyMissMarkersMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
 // Draws the HUD of player `player` in its split screen window at (x, y): the lap banner (or the stunt mode's
 // labels and score), the speed, the rank (or the stunt mode's time), the missed buoys, and the turbo meter, with
 // the turbo's flash and the missed buoy marker that slides to its slot.
-// TODO: registers: in the first branch, `spriteY` and the int-to-float temp of `x + 15` are swapped (r23/r20). The
-// locals are 4 bytes lower than in the original.
+// TODO: frame-only: the original has timeStr at 0x1C, ours at 0xC0 (the buffer sizes and the pad are guesses).
 void DrawPlayerMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
     char rankStr[8]; // TODO: the sizes of the three buffers are guesses
     char scoreStr[128];
     char timeStr[8];
     RaceContext* ctx;
     s32 yOffset;
-    s32 spriteY;
     s32 sec;
     s32 frac;
     s32 frames;
@@ -1803,63 +1800,59 @@ void DrawPlayerMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
     if (layout == 0 || layout == 1) {
         if (lbl_80691460 == 3) {
             MessageSpritePtr->descriptor = 23;
-            spriteY = y + 19 + yOffset;
             MessageSpritePtr->color1 = 0x9D47CFFF;
-            DrawSpriteWithBlendMode(MessageSpritePtr, x + 15, spriteY, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO,
+            DrawSpriteWithBlendMode(MessageSpritePtr, x + 15, y + 19 + yOffset, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO,
                                     GX_LO_NOOP);
             MessageSpritePtr->descriptor = 29;
-            DrawSpriteUntinted(MessageSpritePtr, x + 15, spriteY);
+            DrawSpriteUntinted(MessageSpritePtr, x + 15, y + 19 + yOffset);
             MessageSpritePtr->descriptor = 23;
             MessageSpritePtr->color1 = 0x5ACF47FF;
-            DrawSpriteWithBlendMode(MessageSpritePtr, x + 550, spriteY, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO,
+            DrawSpriteWithBlendMode(MessageSpritePtr, x + 550, y + 19 + yOffset, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO,
                                     GX_LO_NOOP);
             MessageSpritePtr->descriptor = 30;
-            DrawSpriteUntinted(MessageSpritePtr, x + 550, spriteY);
+            DrawSpriteUntinted(MessageSpritePtr, x + 550, y + 19 + yOffset);
             SetFont(2);
             sprintf(scoreStr, "%d", StuntModeScorePlayer1[player]);
             DrawTextScaled(0.5f, x + 25, y + 44 + yOffset, 0xD3BFEEFF, scoreStr);
         } else {
             MessageSpritePtr->descriptor = 23;
-            spriteY = y + 19 + yOffset;
             MessageSpritePtr->color1 = 0x0D1EBAFF;
-            DrawSpriteWithBlendMode(MessageSpritePtr, x + 550, spriteY, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO,
+            DrawSpriteWithBlendMode(MessageSpritePtr, x + 550, y + 19 + yOffset, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO,
                                     GX_LO_NOOP);
             MessageSpritePtr->descriptor = 28;
-            DrawSpriteUntinted(MessageSpritePtr, x + 550, spriteY);
+            DrawSpriteUntinted(MessageSpritePtr, x + 550, y + 19 + yOffset);
             MessageSpritePtr->descriptor = 23;
             MessageSpritePtr->color1 = LapBannerColors[ctx->currentLap];
-            DrawSpriteWithBlendMode(MessageSpritePtr, x + 15, spriteY, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO,
+            DrawSpriteWithBlendMode(MessageSpritePtr, x + 15, y + 19 + yOffset, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO,
                                     GX_LO_NOOP);
             MessageSpritePtr->descriptor = ctx->currentLap + 24;
-            DrawSpriteUntinted(MessageSpritePtr, x + 15, spriteY);
+            DrawSpriteUntinted(MessageSpritePtr, x + 15, y + 19 + yOffset);
         }
     } else if (lbl_80691460 == 3) {
         MessageSpritePtr->descriptor = 23;
-        spriteY = y + 19 + yOffset;
         MessageSpritePtr->color1 = 0x5ACF47FF;
-        DrawSpriteWithBlendMode(MessageSpritePtr, x + 245, spriteY, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO, GX_LO_NOOP);
+        DrawSpriteWithBlendMode(MessageSpritePtr, x + 245, y + 19 + yOffset, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO, GX_LO_NOOP);
         MessageSpritePtr->descriptor = 30;
-        DrawSpriteUntinted(MessageSpritePtr, x + 245, spriteY);
+        DrawSpriteUntinted(MessageSpritePtr, x + 245, y + 19 + yOffset);
         MessageSpritePtr->descriptor = 23;
         MessageSpritePtr->color1 = 0x9D47CFFF;
-        DrawSpriteWithBlendMode(MessageSpritePtr, x + 15, spriteY, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO, GX_LO_NOOP);
+        DrawSpriteWithBlendMode(MessageSpritePtr, x + 15, y + 19 + yOffset, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO, GX_LO_NOOP);
         MessageSpritePtr->descriptor = 29;
-        DrawSpriteUntinted(MessageSpritePtr, x + 15, spriteY);
+        DrawSpriteUntinted(MessageSpritePtr, x + 15, y + 19 + yOffset);
         SetFont(2);
         sprintf(scoreStr, "%d", StuntModeScorePlayer1[player]);
         DrawTextScaled(0.5f, x + 25, y + 44 + yOffset, 0xD3BFEEFF, scoreStr);
     } else {
         MessageSpritePtr->descriptor = 23;
-        spriteY = y + 19 + yOffset;
         MessageSpritePtr->color1 = 0x0D1EBAFF;
-        DrawSpriteWithBlendMode(MessageSpritePtr, x + 240, spriteY, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO, GX_LO_NOOP);
+        DrawSpriteWithBlendMode(MessageSpritePtr, x + 240, y + 19 + yOffset, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO, GX_LO_NOOP);
         MessageSpritePtr->descriptor = 28;
-        DrawSpriteUntinted(MessageSpritePtr, x + 240, spriteY);
+        DrawSpriteUntinted(MessageSpritePtr, x + 240, y + 19 + yOffset);
         MessageSpritePtr->descriptor = 23;
         MessageSpritePtr->color1 = LapBannerColors[ctx->currentLap];
-        DrawSpriteWithBlendMode(MessageSpritePtr, x + 15, spriteY, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO, GX_LO_NOOP);
+        DrawSpriteWithBlendMode(MessageSpritePtr, x + 15, y + 19 + yOffset, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO, GX_LO_NOOP);
         MessageSpritePtr->descriptor = ctx->currentLap + 24;
-        DrawSpriteUntinted(MessageSpritePtr, x + 15, spriteY);
+        DrawSpriteUntinted(MessageSpritePtr, x + 15, y + 19 + yOffset);
     }
     DrawSpeedometer(player, TRUE, x, y + yOffset);
     if (lbl_80691460 == 3) {
@@ -1959,7 +1952,7 @@ void DrawPlayerMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
                 lbl_806331E0[player][MaxBuoyMisses - ctx->totalMisses] = 1;
                 BuoyMissMarkerState[player][MaxBuoyMisses - ctx->totalMisses] = 1;
             }
-            if (t >= 1.0f) {
+            if (BuoyMissSlideProgress[player] >= 1.0f) {
                 BuoyMissSlideProgress[player] = 1.0f;
             } else {
                 MessageSpritePtr->descriptor = 22;
