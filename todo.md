@@ -42,6 +42,10 @@
   The functions with no `.sdata2` at the edges were placed by meaning: BuildUnusedAnimPoseStub with the other pose builders in wrAnimData.c, BlendRiderPoseMaybe next to the anchor.
   The `.data` tables at 0x802BC9C0-0x802BCE70 (used by wrRider, wrRiderPose, wrRiderPlayer, wrRiderCpu and wrRiderStuntPose) are defined in wrRider.c, whose `.data` (0x802BC9C0-0x802BCFC8) is now in splits.txt and matches: UpdateRiderSwayAndLeanMaybe addresses them from the pool base 0x802BC9C0; the `.rodata` tables at 0x8016F720-0x8016FAA0 are used across the TUs out of function order, so they are globals of one TU too.
   `SavedJetSkiBasis` (0x805AFE48, 0x24 bytes padded to 0x28) is wrRider.c's only `.bss` object.
+- **wrMainMenu.c** (0x8009AA94-0x800B560C, 153 functions) is one TU: no split was found.
+  Its `.sdata2` constants (0x80693860-0x80693A64) are one pool, used from `MenuItemsHighlightInit` to `RumbleFeatureDraw` (`0.0f` at 0x80693864 by nearly every function), and two functions in the middle, `CourseSelectUpdate` and `InitCourseMenu`, carry the `wrMainMenu.c` panic string, so the name is proven.
+  Only the edges have no `.sdata2`, but `DrawMenuHeaderRect` (first) and the password functions and `InitMaskTexture` (last) use the same `.sbss` globals as the rest (`MainMenuSubmenuOpen`, `BackMenu`, `lbl_8069175C`), so they belong to it too.
+  The audio settings, records, options, memory card, rumble and password screens are in it as well, after `MenuUpdate`/`MenuDraw`.
 - **wrAnimal.c** is one TU (`find_tu_boundaries.py` finds no boundary inside it); 62 of 63 functions are written (not `UpdateTutDolphinAnimal`), and 45 match.
   Its `.data` strings are reached from the pool base `lbl_8025FD60` (`addis; subi`), so VerifyQuickViewScene waits for `.data`.
   Its `.bss` from `0x805A4E70` holds `Animals`, `AnimalOBBs`, `AnimalPrisms` (128 entries, the limit in RegisterAnimalPrisms), then `lbl_805ADB08` (80 `FileContents`, one per animal type, filled by InitAndLoadAnimals), `lbl_805ADD88` (80 `DVDFileInfo` copies of the Animals.all file info), `AnimalsAllEntryTable` and `AnimalQvStructArray`.
