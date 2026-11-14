@@ -490,13 +490,15 @@ void LoadTutorialTPLs(void) {
     LoadFileAsync("misc/control.tpl", &TutorialTplFiles[1], &TutorialTplFileInfos[1], LoadFileCallback);
 }
 
-// TODO: frame-only: the original's frame is 8 bytes bigger.
+// TODO: the original's frame is 8 bytes bigger, probably a missing inlined helper.
 void InitTutorial(void) {
     s32 i;
     s32 group;
     s32 j;
     s32 total;
     s32 cleared;
+
+    PAD_STACK(8);
 
     MovieFinished = 0;
     TutorTpl = TutorialTplFiles[0].addr;
