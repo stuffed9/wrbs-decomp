@@ -41,6 +41,9 @@ What reserves a slot:
   The cause is not found yet.
   Seen here in UpdateFreeRoamMapIconRotation, DrawFreeRoamCompass, DrawJetSkiGroundTracks and (between two locals) DrawFreeRoamMapMaybe: the original's locals sit 4 bytes higher than ours, and `PAD_STACK(4)` fixes the offsets.
   All of them have `Vec`/`Mtx` locals and call GX, MTX or PSVEC functions; the cause is not found yet.
+  Seen here too in the rider state machines (wrRiderPlayer.c, wrRiderCpu.c), which have no `Vec` locals: 9 functions of wrRiderCpu.c are 8 bytes short, and `PAD_STACK(4)` after the declarations matches all of them (`PAD_STACK(8)` matches the same functions, except the one below, because of the round8).
+  In RiderUpdateFallenCpu the frame size was already right but its `volatile s8` sat 4 bytes low: `PAD_STACK(4)` matched, `PAD_STACK(8)` and `u8 _[4];` as the first local did not.
+  An inline helper with an `f32` parameter also filled the gap in RiderUpdateNormalCpu, so the 4 bytes may be an inline's temp; not solved.
 - **A `GXColor` local passed by value keeps an unused slot where it is declared**, and the argument copy goes at the bottom of the frame.
   Seen here: the "4 unknown bytes" between `tmp` and `camForward` were `fogColor2` declared there, with no padding needed (DrawLighthouse).
   Try this first for the other unexplained 4-byte gaps with GX colors.
