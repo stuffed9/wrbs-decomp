@@ -911,7 +911,6 @@ s32 DrawSpriteTintedOnWater(Sprite* sprite, s32 x, s32 y, f32 strength, f32 scal
     s16 descriptor;
     s32 alpha;
     GXColor color;
-    GXColor black = {0, 0, 0, 0};
 
     if (GetSpriteDescriptor(sprite, &descriptor)) {
         TEXGetGXTexObjFromPalette(sprite->texPalette, &texObj, descriptor);
@@ -938,8 +937,12 @@ s32 DrawSpriteTintedOnWater(Sprite* sprite, s32 x, s32 y, f32 strength, f32 scal
     color.g = (sprite->color1 >> 16) & 0xFF;
     color.b = (sprite->color1 >> 8) & 0xFF;
     color.a = 255;
-    DrawTintedWaterEffectPanel_80016de8(&texObj, x, y, scale * GXGetTexObjWidth(&texObj),
-                                        scale * GXGetTexObjHeight(&texObj), alpha, black, color, 0.5f * strength);
+    {
+        GXColor black = {0, 0, 0, 0};
+        DrawTintedWaterEffectPanel_80016de8(&texObj, x, y, scale * GXGetTexObjWidth(&texObj),
+                                            scale * GXGetTexObjHeight(&texObj), alpha, black, color,
+                                            0.5f * strength);
+    }
     Setup2DRenderState();
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
     return 1;
