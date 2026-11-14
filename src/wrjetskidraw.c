@@ -268,7 +268,6 @@ Vec JetSkiReflectionCamUp = { 0.0f, -1.0f, 0.0f };
 void DrawJetSkis(void) {
     s16 anyLod3;
     s32 window;
-    s32 lodEntry;
     s16 lod;
 
     if (NextGameState == 9) {
@@ -277,10 +276,11 @@ void DrawJetSkis(void) {
     SetupJetSkiLighting();
     anyLod3 = FALSE;
     for (DrawJetSkiCharIdx = 0; DrawJetSkiCharIdx < NumCharactersInRace; DrawJetSkiCharIdx++) {
-        lodEntry = JetSkiLodPerWindow[PlayerWindowToRender][DrawJetSkiCharIdx];
-        if (lodEntry == -1) {
+        if (JetSkiLodPerWindow[PlayerWindowToRender][DrawJetSkiCharIdx] == -1) {
             continue;
         }
+        // TODO: the original reloads DrawJetSkiCharIdx for the ReplayTargetPlayer compare
+        // (but not for the CurrentShots index); ours reuses the register.
         if (Cameras[PlayerWindowToRender].camProximity == 3 && (NextGameState == 5 || NextGameState == 14) &&
             RaceControlModeMaybe == 3 && DrawJetSkiCharIdx == PlayerWindowToRender && !RaceContexts[PlayerWindowToRender].raceFinished &&
             !RaceContexts[PlayerWindowToRender].retireStatus) {
@@ -288,7 +288,7 @@ void DrawJetSkis(void) {
         } else if (EndOfRacePhase != 3 || DrawJetSkiCharIdx != ReplayTargetPlayer ||
                    (CurrentShots[DrawJetSkiCharIdx].cameraType != 9 &&
                     !CurrentShots[DrawJetSkiCharIdx].hideTargetModelMaybe)) {
-            lod = lodEntry % 4;
+            lod = JetSkiLodPerWindow[PlayerWindowToRender][DrawJetSkiCharIdx] % 4;
             if (lod == 0) {
                 if (GameKind_80690fe6 == 4 && JetSkis[0].dolphinMode == 1) {
                     if (CourseId == 2 || (CourseId == 6 && WeatherIndex == 16) || (CourseId == 3 && WeatherIndex == 19)) {
