@@ -2447,8 +2447,8 @@ void LerpAnimFrame(AnimFrame* out, AnimFrame* a, AnimFrame* b, f32 t) {
     f32 ux;
     f32 uy;
     f32 uz;
-    f32 sx;
     f32 sy;
+    f32 sx;
     f32 sz;
     f32 lenSq;
     f32 scale;
@@ -2500,13 +2500,13 @@ void LerpAnimFrame(AnimFrame* out, AnimFrame* a, AnimFrame* b, f32 t) {
 // (RiderDolphin.type read directly is worse), and registers.
 void UpdateDolphinModeAnim(void) {
     AnimalStruct* dolphin;
-    AnimData** anims;
+    AnimFrame* frame;
     f32 speed;
     s32 numFrames;
     f32 frac;
     s32 i;
+    AnimData** anims;
     AnimFrame* frames;
-    AnimFrame* frame;
     AnimFrame tmp;
     Mtx base;
     Mtx m;

@@ -71,8 +71,8 @@ extern s32 IsRaceEndLeaderboardCameraActive;
 void InitRaceSoundGroups(void) {
     DgnFile* file;
     DgnFileEntry* entries;
-    s32 i;
     s32 j;
+    s32 i;
     s32 character;
 
     lbl_806912CC = 0.0f;
@@ -497,9 +497,9 @@ void ResumeSfxLoopGroup(SfxGroup* group, u32 input) {
 }
 
 u32 EvalSfxCurve(SfxCurve* curve, s32 x) {
-    SfxCurvePoint* points = curve->points;
     u32 n = curve->numPoints;
     u32 i;
+    SfxCurvePoint* points = curve->points;
     s32 x0;
     s32 x1;
     s32 y0;
