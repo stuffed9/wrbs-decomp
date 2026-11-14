@@ -635,9 +635,12 @@ void BlendTexObjData(GXTexObj* a, GXTexObj* b, u8 t, GXTexObj* dst) {
 // Saves the colors of the 17x14 patch of the overlay texture that ApplyStrongwaterKeepOverlayTexPatch
 // changes, or restores them
 // TODO: texObj is never initialized, so the width of the save buffer is garbage (a game bug?)
-// TODO: frame-only, the original has texObj at 0xC instead of 0x10
 void SaveOrRestoreStrongwaterKeepOverlayTexPatch(s32 restore) {
     u8* save = lbl_803997A0;
+    s16 dx;
+    s16 dy;
+    u8* tex;
+    u8* buf;
     GXTexObj texObj;
     s16 y;
     s16 x;
@@ -646,10 +649,10 @@ void SaveOrRestoreStrongwaterKeepOverlayTexPatch(s32 restore) {
     bufTilesPerRow = (GXGetTexObjWidth(&texObj) + 3) / 4;
     for (y = 0; y < 14; y++) {
         for (x = 0; x < 17; x++) {
-            s16 dx = x + 147;
-            s16 dy = y + 120;
-            u8* tex = SmthWaveTexObjDataPtr + ((dx >> 2) + (dy >> 2) * SmthWaveTilesPerRow) * 64 + (dy & 3) * 8 + (dx & 3) * 2;
-            u8* buf = save + ((x >> 2) + (y >> 2) * bufTilesPerRow) * 64 + (y & 3) * 8 + (x & 3) * 2;
+            dx = x + 147;
+            dy = y + 120;
+            tex = SmthWaveTexObjDataPtr + ((dx >> 2) + (dy >> 2) * SmthWaveTilesPerRow) * 64 + (dy & 3) * 8 + (dx & 3) * 2;
+            buf = save + ((x >> 2) + (y >> 2) * bufTilesPerRow) * 64 + (y & 3) * 8 + (x & 3) * 2;
 
             if (restore) {
                 tex[1] = buf[1];
@@ -667,8 +670,11 @@ void SaveOrRestoreStrongwaterKeepOverlayTexPatch(s32 restore) {
 
 // Copies the colors of a 17x14 patch from the second texture of lbl_8069117C into the overlay
 // texture, after a small ring is broken in Strongwater Keep
-// TODO: the original has texObj at 0x8 instead of 0xC, and the registers of the inner loop differ
 void ApplyStrongwaterKeepOverlayTexPatch(void) {
+    s16 dx;
+    s16 dy;
+    u8* d;
+    u8* s;
     GXTexObj texObj;
     u8* src;
     s32 srcTilesPerRow;
@@ -685,10 +691,10 @@ void ApplyStrongwaterKeepOverlayTexPatch(void) {
         } while (token != 0xB003 && token != 0xB000);
         for (y = 0; y < 14; y++) {
             for (x = 0; x < 17; x++) {
-                s16 dx = x + 147;
-                s16 dy = y + 120;
-                u8* d = SmthWaveTexObjDataPtr + ((dx >> 2) + (dy >> 2) * SmthWaveTilesPerRow) * 64 + (dy & 3) * 8 + (dx & 3) * 2;
-                u8* s = src + ((x >> 2) + (y >> 2) * srcTilesPerRow) * 64 + (y & 3) * 8 + (x & 3) * 2;
+                dx = x + 147;
+                dy = y + 120;
+                d = SmthWaveTexObjDataPtr + ((dx >> 2) + (dy >> 2) * SmthWaveTilesPerRow) * 64 + (dy & 3) * 8 + (dx & 3) * 2;
+                s = src + ((x >> 2) + (y >> 2) * srcTilesPerRow) * 64 + (y & 3) * 8 + (x & 3) * 2;
 
                 d[1] = s[1];
                 d[32] = s[32];

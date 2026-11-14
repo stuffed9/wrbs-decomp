@@ -1229,9 +1229,7 @@ void FreeAnimalAnimTables(void) {
 }
 
 // Copies the position, direction and speed of the player that the animals react to
-// TODO: frame only, texAnimDone is at 0x1C on the stack, 0x18 in the original (same frame size).
 void UpdateAnimals(void) {
-    u8 texAnimDone[MAX_ANIMAL_TYPES];
     AnimalStruct* animal;
     s16 i;
     s16 j;
@@ -1243,6 +1241,7 @@ void UpdateAnimals(void) {
     JetSki* jetSki;
     f32 len;
     f32 speed;
+    u8 texAnimDone[MAX_ANIMAL_TYPES];
 
     memset(texAnimDone, 0, sizeof(texAnimDone));
     AnimalFrameCounter++;

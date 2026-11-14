@@ -42,7 +42,7 @@
   The functions with no `.sdata2` at the edges were placed by meaning: BuildUnusedAnimPoseStub with the other pose builders in wrAnimData.c, BlendRiderPoseMaybe next to the anchor.
   The `.data` tables at 0x802BC9C0-0x802BCE70 (used by wrRider, wrRiderPose, wrRiderPlayer, wrRiderCpu and wrRiderStuntPose) are defined in wrRider.c, whose `.data` (0x802BC9C0-0x802BCFC8) is now in splits.txt and matches: UpdateRiderSwayAndLeanMaybe addresses them from the pool base 0x802BC9C0; the `.rodata` tables at 0x8016F720-0x8016FAA0 are used across the TUs out of function order, so they are globals of one TU too.
   `SavedJetSkiBasis` (0x805AFE48, 0x24 bytes padded to 0x28) is wrRider.c's only `.bss` object.
-- **wrAnimal.c** is one TU (`find_tu_boundaries.py` finds no boundary inside it); 55 of 63 functions are written.
+- **wrAnimal.c** is one TU (`find_tu_boundaries.py` finds no boundary inside it); 62 of 63 functions are written (not `UpdateTutDolphinAnimal`), and 44 match.
   Its `.data` strings are reached from the pool base `lbl_8025FD60` (`addis; subi`), so VerifyQuickViewScene waits for `.data`.
   Its `.bss` from `0x805A4E70` holds `Animals`, `AnimalOBBs`, `AnimalPrisms` (128 entries, the limit in RegisterAnimalPrisms), then `lbl_805ADB08` (80 `FileContents`, one per animal type, filled by InitAndLoadAnimals), `lbl_805ADD88` (80 `DVDFileInfo` copies of the Animals.all file info), `AnimalsAllEntryTable` and `AnimalQvStructArray`.
   `AnimalTypes`, `ScenePointer`, `ObjectPointer` and its other `.sbss` globals are still `extern`.
@@ -89,10 +89,10 @@
   The `.bss` objects are `static` because the original reaches them from one pooled base, but `splits.txt` has no `.bss` range for this TU yet.
   The vertex and TEV logic of the large `Draw*` functions has not been checked line by line, and their names and the new array names are guesses.
 
-- **waveDraw.c** (was waveUnk_8001D2E0.c; the water surface rendering and the jetski reflection drawn on it): 21 of 28 functions written, 12 match (and SaveOrRestoreStrongwaterKeepOverlayTexPatch is frame-only), and the TU stays `NonMatching`.
+- **waveDraw.c** (was waveUnk_8001D2E0.c; the water surface rendering and the jetski reflection drawn on it): 21 of 28 functions written, 14 match, and the TU stays `NonMatching`.
   Its `.bss` is one pool based at `CurWaterGradient` (0x80399780 to 0x8039E260), and MWCC lays `.bss` out in order of first use, so the pool can only be laid out once the earlier functions (DrawJetSkiShadow, InitWaterRendering) are written; UpdateWaterTexGenMatrices and the radial gradient functions wait on it.
   The pool has unnamed objects: a `GXTexObj`-sized gap after WorldToCourseMapTexMtx, 0x60 bytes after ScreenCopyTexObj, 0xC after WorldXZToWavePatchUVTexMtx, and the radial gradient `GXTexObj` at 0x8039E230 (`CurWaterGradient + 0x4AB0`).
-  Not written yet: `DrawJetSkiShadow`, `SetupJetSkiShadowDraw`, `InitWaterRendering`, `RenderWaterHeightmapToTexture`, `UpdateWaterTexGenMatrices`, the two `WavePatch_Compute*` functions, `ClearEFBRightStripToBlack_OCH`, `DrawWaterReflectionToTexture`, `SetupWaterSurfaceDraw`, the two radial gradient functions, `SaveOrRestoreStrongwaterKeepOverlayTexPatch` and `WavePatch_ApplyFoamAndSprayColorsMaybe_80023734`.
+  Not written yet: `DrawJetSkiShadow`, `InitWaterRendering`, the two `WavePatch_Compute*` functions, `SetupWaterSurfaceDraw` and the two radial gradient functions.
   Its `.bss` starts at `CurWaterGradient` (0x80399780) and reaches at least past `WorldYToHeightRampTexMtx_Bias5` (0x8039E1C4): the original reaches `HeightRampTexObj` and `WaterHeightmapTexObj` from that pooled base, so they are defined in this TU, and `InitWaterHeightmapTextures` only differs by their offset from the base until the `.bss` is laid out.
 
 - **wrMemCard.c** (the memory card: save file buffers, the cipher for passwords and the memory card screens): all 38 functions are decompiled.
@@ -166,11 +166,11 @@
   `LoadSndFile` and `LoadSndFileAsync` inline `FindSndFileOffset`, but the original has no `size != NULL` checks there and still keeps `size` on the stack (see the `TODO`).
   GC/1.0, 1.1, 1.1p1 and 1.2.5 all keep the checks; `-inline deferred` drops them but breaks `OpenSndDataArchive`.
   `FindSndFileOffset` has an unexplained `PAD_STACK(8)`.
-- **image.c** (2D sprites: loading TPLs from the disc or from the HudData file, and drawing them as screen quads, plain, tinted, scaled, duotone or on the menu's water): 25 of 27 functions match; the TU stays `NonMatching`.
+- **image.c** (2D sprites: loading TPLs from the disc or from the HudData file, and drawing them as screen quads, plain, tinted, scaled, duotone or on the menu's water): 26 of 27 functions match; the TU stays `NonMatching`.
   The name is proven by the `__FILE__` string of `UnpackTexPalette_image`.
   `.data`, `.bss`, `.sdata` and `.sdata2` match the DOL, short only by trailing alignment.
   `.sbss` is 0x1C bytes short: nothing references the words between `Menu2DYOffset` and `HudDataFile`, so we don't know what they are.
-  `LoadMenuSprite` (92 wrong lines) has another loop guard and register use in its HudData loop, and `DrawSpriteTintedOnWater` (3) stores the initializer of its `black` local where the original doesn't; the source has a `TODO` on each.
+  `LoadMenuSprite` (92 wrong lines) has another loop guard and register use in its HudData loop; the source has a `TODO`.
   The OnWater draws have an unexplained 4-byte local after their `GXTexObj` (`u8 _[4]`).
   The OSPanic line numbers (121, 168, 210, 337, 369, 424) don't follow the order of the functions: `InitHudData` (210) comes near the end of `.text`.
 - **wrCourse.c** (loads the course scenes from the .env file, sorts them into a cell grid and into draw passes, draws them and their sprites): 3 of 7 functions match; the TU stays `NonMatching`.
@@ -410,10 +410,9 @@
   `MovieRequestPath` (0x20 bytes of `.bss`) is never written either.
   The `MTHP*` and `THP*` names of the decoder are in `refs/melee/src/melee/lb/lbmthp.c`, which has the same player in a later version.
 
-- **wrTutorial.c** (the tutorial: its lesson menu, the demo movies and the checks of each lesson): all 17 functions are written and 11 match (`MarkTutorialLessonCleared` now really does: `score_unit.py` used to miss swapped lines); the TU stays `NonMatching`.
+- **wrTutorial.c** (the tutorial: its lesson menu, the demo movies and the checks of each lesson): all 17 functions are written and 12 match; the TU stays `NonMatching`.
   Wrong-line counts below ignore symbol names.
   `TutorialCheckSuccessConditionsMaybe_800e5298` (1): one reload of `TutorialTrickHistoryPos`.
-  `InitTutorial`: frame-only, 8 bytes too small.
   `ShowTutorialControlHints` (18): the original hoists two loads out of the hint loop.
   `SetupTutorialMenuScreenSprites` (19) and `UpdateTutorialMenu` (144): the original reloads `TutorialMenuScreen` (and `lbl_80691C21`) right after storing them, where ours reuses the stored value, and keeps `TutorialMenuScreen` in r0; GC/1.0 and 1.1 give the same as 1.2.5.
   `ShowTutorialLessonClearedIcons` (42): registers only.
@@ -440,3 +439,6 @@
   The per-player arrays at the start of `.bss` are `static` (statics come before globals, which gives the original order); their names are ours.
   `.sbss` probably also holds `UnusedReverseDirectionFlagMaybe` and `StuntModePrevTrickState`, which other TUs use.
   `IsPointCulledForPlayer_*`, `AreBothPointsCulledForPlayer` and `AreAllBoxCornersCulledForPlayer` now return `s16` (wrBuoy tests their results with `extsh.`); `Buoy.isLine`, `Breakable.ringCollectedMask` and `RaceContext.buoyCrossArmed` are now signed (`lha`, `extsb.`); Ghidra should get the same types.
+- **wrReplay.c** (replay and course intro cameras, replay input, demo data): all 33 functions are written and 28 match, ignoring symbol names; the TU stays `NonMatching`.
+  Furthest off: `LoadReplayCameraFiles` (every `SWAP32` compiles to `stwbrx` where the original shifts and masks), `UpdateCameraMode13` (frame 8 bytes too big), `UpdateCameraMode16` (Bezier scheduling) and `UpdateCameraShotsAndProjection`; the source has a `TODO` on each.
+  Its data is not split yet, and its `.sbss` globals from 0x80691180 are still `extern`.

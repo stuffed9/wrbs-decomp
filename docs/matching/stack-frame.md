@@ -24,6 +24,8 @@ What reserves a slot:
   An expansion makes a temp for each argument that is an expression (not a plain variable), for the return value when there is one, and for each named local in the inlined body.
   So **a frame that is too small usually means a missing inlined helper**, or a deeper chain of them, and rarely a missing local.
   A frame that is too big usually means one inline too many.
+  Or one local too many in the inline: GetCubicBezier's `f32 u = 1.0f - t;` cost each expansion a 4-byte object, and writing `(1.0f - t)` at each use put the stack objects of UpdateCameraMode1 and 12 at the original's offsets (6 wrong lines each to 0).
+  The standalone GetCubicBezier then computed `3.0f * t` before `1.0f - t`, and declaring `b0` before `threeT` matched all three.
 - **A value computed before an earlier store doesn't need a temp.**
   Seen here: `keel * (along * dirZ)` is computed before the store to `vel.x`, but one-line assignments give the same order, and removing the temps took the frame from 0x60 to the original's 0x10 (ApplySubmergedHullKeelDamping).
 - **Float locals** change the frame: a float expression split into locals (`ax = 3*x; ...`) can add stack slots; that, not padding, fixed UpdateRumbleFromImpacts' frame.
@@ -91,6 +93,12 @@ Where locals go:
 - **Locals that live in registers still move a stack array when declared before it.**
   Seen here: `char str[9]` sat at 0x1C instead of the original's 0x18 with `s32 minutes, seconds, ms;` declared after it, and at 0x18 with them declared before it, though all three stay in registers (FormatAndDrawRaceTime, 26 wrong lines to 0).
   Seen here too, the other way: `char str[8]` sat at 0xC in a 0x18 frame with no other locals, and at the original's 0x10 with `s32 sec; s32 frac;` (register-allocated) declared after it; `PAD_STACK(4)` also moved it but is not evidence (DrawHudTotalTime, still nonmatching by scheduling).
+  Seen here too: `u8 texAnimDone[MAX_ANIMAL_TYPES]` sat at 0x1C instead of 0x18 when declared first, and matched declared after the eleven scalar and pointer locals (UpdateAnimals, 4 wrong lines to 0).
+  Seen here too, for `Vec`/`Mtx` locals: with the `f32` locals declared before `up`, `rot`, `points`, `side`, `forward` and `origin`, every stack object came down 4 bytes to the original's place (UpdateCameraMode17, 96 wrong lines to 0; UpdateCameraMode16 214 to 98), where UpdateCameraMode0 to 12 match with the `Vec` and `Mtx` first.
+  It didn't help UpdateFreeRoamMapIconRotation, whose `PAD_STACK(4)` stays.
+- **Block-scope locals moved to the top of the function, declared before a `GXTexObj`, moved it 4 bytes down and fixed the registers of the loop.**
+  Seen here: `s16 dx; s16 dy; u8* tex; u8* buf;` declared in the inner loop's block put `texObj` 4 bytes too high; declared at the top before `texObj` (and assigned in the loop), both functions matched (SaveOrRestoreStrongwaterKeepOverlayTexPatch 2 wrong lines to 0, ApplyStrongwaterKeepOverlayTexPatch 70 to 0).
+  Declared at the top but after `texObj`, ApplyStrongwaterKeepOverlayTexPatch scored 6.
 - **A store just past the top of the frame is a buffer overrun in the original, not a bigger frame.**
   Seen here: DrawHudTotalTime has a 0x18 frame, its string at 0x10(r1), and writes the NUL at 0x18(r1), so the buffer is `char str[8]` with `str[8] = '\0';`.
 - The locals of an inline expansion are below the function's own, in reverse declaration order (SMS).

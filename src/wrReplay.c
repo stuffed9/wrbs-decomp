@@ -1005,11 +1005,10 @@ void LoadReplayCameraFiles(void) {
 }
 
 void GetCubicBezier(Vec* ctrl, Vec* out, f32 t) {
-    f32 u = 1.0f - t;
+    f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);
     f32 threeT = 3.0f * t;
-    f32 b0 = u * u * u;
-    f32 b1 = threeT * u * u;
-    f32 b2 = threeT * t * u;
+    f32 b1 = threeT * (1.0f - t) * (1.0f - t);
+    f32 b2 = threeT * t * (1.0f - t);
     f32 b3 = t * t * t;
 
     out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;
@@ -1062,7 +1061,6 @@ void UpdateCameraMode0(void) {
 }
 
 // Moves along the Bezier curve of ctrlPoints, between the start and end gates.
-// TODO: frame-only: every instruction matches, but up and rot are 4 bytes lower in the original.
 void UpdateCameraMode1(void) {
     Vec up = { 0.0f, 1.0f, 0.0f };
     Mtx rot;
@@ -1575,8 +1573,6 @@ void UpdateCameraMode11(void) {
 
 // Moves along the Bezier curve of ctrlPoints, easing in and out over segDurationSecs0.
 /// In the course intro, the last shot ends on the race camera, so that the race starts without a cut.
-// TODO: frame-only, like UpdateCameraMode1: up and rot are 4 bytes lower in the original, where the inlined
-// GetCubicBezier leaves 4 bytes of alignment padding instead of our extra 4-byte object at the bottom.
 void UpdateCameraMode12(void) {
     Vec up = { 0.0f, 1.0f, 0.0f };
     Mtx rot;
@@ -1653,8 +1649,8 @@ void UpdateCameraMode12(void) {
 }
 
 /// Moves along the Bezier curve of ctrlPoints like cameraType 12, but looks along the curve, turned by pitch, yaw and roll.
-// TODO: float registers differ in the Bezier blocks, and the frame is 0xC too big: each inlined GetCubicBezier
-// has a 4-byte object that the original doesn't (see UpdateCameraMode1 and 12).
+// TODO: the frame is 8 bytes too big and f31 is saved, which the original doesn't; float registers differ in the
+// Bezier blocks.
 void UpdateCameraMode13(void) {
     Vec up = { 0.0f, 1.0f, 0.0f };
     Mtx rot;
@@ -1933,12 +1929,17 @@ void UpdateCameraMode15(void) {
 
 // Moves along the Bezier curve of ctrlPoints in the jetski's frame like cameraType 17, looking along the curve like
 // cameraType 13, turned by pitch, yaw and roll.
-// TODO: the frame is 8 bytes too big (the extra 4-byte object of the inlined GetCubicBezier, see UpdateCameraMode1),
-// and float registers differ in the Bezier blocks.
+// TODO: the float registers and the scheduling of the Bezier blocks differ.
 void UpdateCameraMode16(void) {
     static Vec startSide[4];
     static Vec startForward[4];
     static Vec startPos[4];
+    f32 len;
+    f32 t;
+    f32 s;
+    f32 u;
+    f32 next;
+    f32 waveY;
     Vec up = { 0.0f, 1.0f, 0.0f };
     Mtx rot;
     Vec points[4];
@@ -1947,12 +1948,6 @@ void UpdateCameraMode16(void) {
     Vec origin;
     Vec prev;
     Vec cur;
-    f32 len;
-    f32 t;
-    f32 s;
-    f32 u;
-    f32 next;
-    f32 waveY;
 
     side.x = -JetSkis[PlayerWindowToRender].leftDir.x;
     side.y = 0.0f;
@@ -1968,9 +1963,9 @@ void UpdateCameraMode16(void) {
         CurrentShots[PlayerWindowToRender].elapsedTimeFrames = 0.0f;
         startSide[PlayerWindowToRender] = side;
         startForward[PlayerWindowToRender] = forward;
-        startPos[PlayerWindowToRender].x = origin.x;
-        startPos[PlayerWindowToRender].y = origin.y;
-        startPos[PlayerWindowToRender].z = origin.z;
+        startPos[PlayerWindowToRender].x = JetSkis[PlayerWindowToRender].position.x;
+        startPos[PlayerWindowToRender].y = JetSkis[PlayerWindowToRender].position.y;
+        startPos[PlayerWindowToRender].z = JetSkis[PlayerWindowToRender].position.z;
     }
     if (IntroCameraActive && NextGameState == 5) {
         side = startSide[PlayerWindowToRender];
@@ -2069,22 +2064,21 @@ void UpdateCameraMode16(void) {
 
 // Moves along the Bezier curve of ctrlPoints like cameraType 12, with the points in the frame of the jetski as it was
 // when the shot started (its side, up and forward axes, from its position).
-// TODO: frame-only: 8 bytes too big, from the extra 4-byte object of the inlined GetCubicBezier (see UpdateCameraMode1).
 void UpdateCameraMode17(void) {
     static Vec startSide[4];
     static Vec startForward[4];
     static Vec startPos[4];
+    f32 len;
+    f32 t;
+    f32 u;
+    f32 waveY;
+    f32 lookAhead;
     Vec up = { 0.0f, 1.0f, 0.0f };
     Mtx rot;
     Vec points[4];
     Vec side;
     Vec forward;
     Vec origin;
-    f32 len;
-    f32 t;
-    f32 u;
-    f32 waveY;
-    f32 lookAhead;
 
     side.x = -JetSkis[PlayerWindowToRender].leftDir.x;
     side.y = 0.0f;
@@ -2100,9 +2094,9 @@ void UpdateCameraMode17(void) {
         CurrentShots[PlayerWindowToRender].elapsedTimeFrames = 0.0f;
         startSide[PlayerWindowToRender] = side;
         startForward[PlayerWindowToRender] = forward;
-        startPos[PlayerWindowToRender].x = origin.x;
-        startPos[PlayerWindowToRender].y = origin.y;
-        startPos[PlayerWindowToRender].z = origin.z;
+        startPos[PlayerWindowToRender].x = JetSkis[PlayerWindowToRender].position.x;
+        startPos[PlayerWindowToRender].y = JetSkis[PlayerWindowToRender].position.y;
+        startPos[PlayerWindowToRender].z = JetSkis[PlayerWindowToRender].position.z;
     }
     if (IntroCameraActive && NextGameState == 5) {
         side = startSide[PlayerWindowToRender];
