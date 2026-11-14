@@ -124,6 +124,8 @@ When an address `addi`/`mr` differs, or a base or element pointer is in the wron
 - **A loop pointer set up with no copy before the loop is `Array[i]`, even when the loop reads many fields.**
   Seen here: `Cameras[i].camPos.x` and `SunVisible[i]` matched, and `Camera* cam` with `cam++` added a `mr` and put the setup in another order (UpdateSunVisibility, 83 wrong lines to 0).
 
+- **`add rT, rBase, rOff` then `addi rS, rT, 0` at entry, with the first field load through `rT`, is the first field read through the array, not the new pointer.**
+  Seen here: `JetSki* jetSki = &JetSkis[playerId]; s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;` built the pointer straight into its saved register, where `skeleton = jetSki->e00_...` added the copy (BuildCowboyPose, BuildBulletPose, BuildFlipSubPose and BuildBackwardsPose of wrRiderStuntPose, 4 wrong lines to 0 each, found by try_variants).
 - **A global's address in a callee-saved register for only part of a function is a pointer local used there, and the global everywhere else.**
   Seen here: the original keeps `&JetSkis[0]` in r31 through the lesson `switch`, reuses r31 for a constant 1 in one branch, and rebuilds the address with `lis`/`addi` after the `switch` and in a few branches.
   `JetSki* jetSki = &JetSkis[0];` for the `switch` and `JetSkis[0].field` in those branches and after it took the function from 280 wrong lines to 44; `JetSkis[0]` everywhere left the address out of r31, and `jetSki` everywhere used one more saved register (TutorialCheckSuccessConditionsMaybe_800e5298).
