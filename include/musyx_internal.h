@@ -135,6 +135,44 @@ typedef struct SYNTH_VOICE {
     u8 pad_3F0[0x408 - 0x3F0];
 } SYNTH_VOICE; // 0x408
 
+typedef struct ADSR_VARS {
+    u8 mode;            // 0x0
+    u8 state;           // 0x1
+    u32 cnt;            // 0x4
+    s32 currentVolume;  // 0x8
+    s32 currentIndex;   // 0xC
+    s32 currentDelta;   // 0x10
+    union {
+        struct {
+            u32 aTime;  // 0x14
+            u32 dTime;  // 0x18
+            u16 sLevel; // 0x1C
+            u32 rTime;  // 0x20
+            u16 cutOff; // 0x24
+            u8 aMode;   // 0x26
+        } dls;
+        struct {
+            u32 aTime;
+            u32 dTime;
+            u16 sLevel;
+            u32 rTime;
+        } linear;
+    } data;
+} ADSR_VARS; // 0x28
+
+// synth_dbtab.c data
+extern u16 DspAttenuationTab[194];
+extern u8 DspScale2IndexTab[1024];
+
+// synth_adsr.c
+u32 AdsrConvertTimeCents(s32 tc);
+u32 SalChangeADSRState(ADSR_VARS* adsr);
+u32 AdsrSetup(ADSR_VARS* adsr);
+u32 AdsrStartRelease(ADSR_VARS* adsr, u32 rtime);
+u32 AdsrRelease(ADSR_VARS* adsr);
+u32 AdsrHandle(ADSR_VARS* adsr, u16* adsr_start, u16* adsr_delta);
+u32 AdsrHandleLowPrecision(ADSR_VARS* adsr, u16* adsr_start, u16* adsr_delta);
+
 // synth.c
 extern SYNTH_INFO SynthInfo;
 extern SYNTH_VOICE* SynthVoice;

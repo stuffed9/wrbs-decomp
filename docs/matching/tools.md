@@ -72,6 +72,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   `OVERRIDES` in the script lists symbols defined by a later TU than the one that uses them (`GXNtsc480IntDf` is defined in GXFrameBuf.c but used by GXInit.c; checked in `refs/dolsdk2001`).
   `../venv/Scripts/python.exe tools/propose_sdk_data_splits.py [--prefix dolphin/]` prints the ranges, `--write dolphin/` adds them to splits.txt for TUs with that prefix.
   Only `dolphin/` is written so far.
+  It can't see TUs with no code, so their data goes to a neighbouring TU: check a reference decomp's splits for data-only TUs.
+  Seen here: musyx/synth_adsr.c had been given the three dB tables of the data-only `synth_dbtab.c` (as in refs/pkmn-colosseum) and hw_dspctrl.c's `lbl_803427C0`, and both TUs linked once these were split off.
   Our sources are not a check of the ranges: they still have debug-assert strings, unused SDK tables and missing data, so section sizes differ for those reasons.
 - **tools/dump_data.py** (ours): prints C initializers for the objects starting in an address range of the DOL, using symbols.txt; pointers become names, pointed-to strings become literals.
   `--fmt` gives the fields of one element (`fff` for a Vec array, `ffffhhhhhhpsII` for wrBreakable's definitions; letters in the script).

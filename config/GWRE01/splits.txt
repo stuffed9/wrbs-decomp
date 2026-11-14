@@ -837,11 +837,13 @@ musyx/synth_ac.c:
 	.data       start:0x80341C38 end:0x80342038
 	.sdata2     start:0x80694560 end:0x80694578
 
+musyx/synth_dbtab.c:
+	.data       start:0x80342038 end:0x803427C0
+
 musyx/synth_adsr.c:
 	extab       start:0x80005878 end:0x800058A8
 	extabindex  start:0x800061D4 end:0x8000621C
 	.text       start:0x80138A78 end:0x8013911C
-	.data       start:0x80342038 end:0x803427F8
 	.sdata2     start:0x80694578 end:0x806945A0
 
 musyx/s_data.c:
@@ -855,6 +857,7 @@ musyx/hw_dspctrl.c:
 	extab       start:0x800058E0 end:0x80005928
 	extabindex  start:0x80006270 end:0x800062DC
 	.text       start:0x801398A0 end:0x8013CB88
+	.data       start:0x803427C0 end:0x803427F8
 	.bss        start:0x806845F8 end:0x80684CD8
 	.sbss       start:0x806921F0 end:0x80692230
 
