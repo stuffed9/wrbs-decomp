@@ -374,8 +374,8 @@ void DrawPasswordEntryBackgroundMaybe(void) {
     GXColor color = {0x80, 0xC4, 0xFF, 0x00};
     GXTexObj baseTex;
     s32 height;
-    s32 i;
     NameEntryTile* tile;
+    s32 i;
 
     if (lbl_80691B0C == 0) {
         return;
@@ -387,13 +387,13 @@ void DrawPasswordEntryBackgroundMaybe(void) {
     if (lbl_80691B50 == 0) {
         return;
     }
-    tile = lbl_80656D1C;
-    for (i = 0; i < 80; i++, tile++) {
+    for (i = 0; i < 80; i++) {
         s32 radius;
         s32 radiusY;
         u8 alpha;
         f32 ripple;
 
+        tile = &lbl_80656D1C[i];
         if (tile->glyphIndex < 0) {
             continue;
         }
@@ -402,14 +402,16 @@ void DrawPasswordEntryBackgroundMaybe(void) {
         if (tile->phase < 0) {
             s32 t = -tile->phase;
 
-            radius = radiusY = ((t + 0x300) * 20) / 1024;
+            radius = ((t + 0x300) * 20) / 1024;
+            radiusY = radius;
             color.a = 0x80 - (t >> 1);
             alpha = (t * 64 >> 8) + 0xBF;
-            ripple = (0x100 - t) * (1.0f / 256);
+            ripple = (0x100 - t) / 256.0f;
         } else {
             ripple = 1.0f;
             color.a = 0x80;
-            radius = radiusY = 15;
+            radius = 15;
+            radiusY = 15;
             alpha = 0xBF;
         }
         DrawRippledTileOverlay(ripple, &glyphTex, tile->x - radius, tile->y - radiusY, radius * 2, radiusY * 2, alpha,

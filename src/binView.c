@@ -786,9 +786,9 @@ void GetFrustumPlanes(f32 fov, f32 aspect, f32 nearZ, f32 farZ, FrustumPlanes* o
     f32 tanY;
     f32 tanX;
     f32 cosine;
-    f32 x;
     f32 y;
     f32 z;
+    f32 x;
     s32 i;
     PAD_STACK(0xC);
 

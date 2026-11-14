@@ -374,8 +374,8 @@ s32 MTHPCalcNeedMemory(MTHPPlayer* p) {
     ySize = p->width * p->height;
     p->desc.width = p->width;
     p->desc.height = p->height;
-    p->desc.sampling = 4;
     total += ySize * 2;
+    p->desc.sampling = 4;
     total += ySize / 4 * 2;
     p->desc.unk0 = 0;
     total += ySize / 4 * 2;
