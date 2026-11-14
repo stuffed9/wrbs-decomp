@@ -48,9 +48,9 @@ f32 lbl_802BC9C0[2][8] = {
 };
 f32 lbl_802BCA00[2][8] = {
     { 0.6f, 0.6f, 0.6f, 0.6f, 0.6f, 0.6f, 0.6f, 0.6f },
-    { 22.222221f, 22.222221f, 22.222221f, 22.222221f, 22.222221f, 22.222221f, 22.222221f, 22.222221f },
+    { KMH_TO_UNITS(60.0f), KMH_TO_UNITS(60.0f), KMH_TO_UNITS(60.0f), KMH_TO_UNITS(60.0f), KMH_TO_UNITS(60.0f), KMH_TO_UNITS(60.0f), KMH_TO_UNITS(60.0f), KMH_TO_UNITS(60.0f) },
 };
-f32 lbl_802BCA40[8] = { 1.4814814f, 1.4814814f, 1.4814814f, 1.4814814f, 1.4814814f, 1.4814814f, 1.4814814f, 1.4814814f };
+f32 lbl_802BCA40[8] = { KMH_TO_UNITS(4.0f), KMH_TO_UNITS(4.0f), KMH_TO_UNITS(4.0f), KMH_TO_UNITS(4.0f), KMH_TO_UNITS(4.0f), KMH_TO_UNITS(4.0f), KMH_TO_UNITS(4.0f), KMH_TO_UNITS(4.0f) };
 f32 lbl_802BCA60[8] = { 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f };
 f32 lbl_802BCA80[7][8] = {
     { 0.8f, 0.8f, 0.8f, 0.8f, 0.8f, 0.8f, 0.8f, 0.8f },
@@ -455,7 +455,7 @@ void UpdateRiderJointSpringsMaybe(s32 playerId) {
     upY = jetSki->upDir.y;
     upZ = jetSki->upDir.z;
     if ((jetSki->numSubmergedHullPoints <= 0 && jetSki->impactMagWithCourseGround == 0.0f && jetSki->impactMagWithRamps == 0.0f &&
-         jetSki->curSpeed >= 40.0f / 2.7f) ||
+         jetSki->curSpeed >= KMH_TO_UNITS(40.0f)) ||
         jetSki->anim == ANIM_CELEBRATE_SMALL || jetSki->anim == ANIM_SUPERMAN || jetSki->anim == ANIM_HEEL_CLICKER ||
         jetSki->anim == ANIM_LEFT_CANCAN || jetSki->anim == ANIM_RIGHT_CANCAN || jetSki->anim == ANIM_NACNAC ||
         jetSki->anim == ANIM_FALLEN || jetSki->anim == ANIM_HOLD_ON ||
@@ -992,7 +992,7 @@ void LevelBasisRollWhenSlow(s32 playerId) {
     f32 scale;
     f32 t;
 
-    if (sqrtf(jetSki->velocity.x * jetSki->velocity.x + jetSki->velocity.z * jetSki->velocity.z) >= 5.0 / 2.7f) {
+    if (sqrtf(jetSki->velocity.x * jetSki->velocity.x + jetSki->velocity.z * jetSki->velocity.z) >= KMH_TO_UNITS(5.0)) {
         return;
     }
     flat.x = jetSki->leftDir.x;
@@ -1056,7 +1056,7 @@ void LevelBasisPitchWhenSlow(s32 playerId) {
     f32 t;
     PAD_STACK(8);
 
-    if (sqrtf(jetSki->velocity.x * jetSki->velocity.x + jetSki->velocity.z * jetSki->velocity.z) >= 5.0 / 2.7f) {
+    if (sqrtf(jetSki->velocity.x * jetSki->velocity.x + jetSki->velocity.z * jetSki->velocity.z) >= KMH_TO_UNITS(5.0)) {
         return;
     }
     flat.x = jetSki->forwardDir.x;
