@@ -440,8 +440,8 @@ void SetupWaterHeightmapDraw(void) {
 // TODO: the original zero-extends stage into r31 at the start and keeps each stage in r30
 void AddWaterClipTevStages(u8 stage, u8 texCoord, u8 texMap) {
     GXTexCoordID coord0 = TexCoordIds[texCoord];
-    GXTexCoordID coord1 = TexCoordIds[texCoord + 1];
     GXTexMapID map0 = TexMapIds[texMap];
+    GXTexCoordID coord1 = TexCoordIds[texCoord + 1];
     GXTexMapID map1 = TexMapIds[texMap + 1];
 
     GXSetTexCoordGen2(coord0, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX6, GX_FALSE, GX_PTIDENTITY);

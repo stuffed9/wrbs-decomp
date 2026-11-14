@@ -543,8 +543,8 @@ void InitRaceHudState(void) {
 // TODO: frame-only: the original frame is 8 bytes bigger, with 4 more bytes below `toOther` and 4 between the
 // vectors (maybe a missing inline helper for the three bands).
 void ClassifyRacerBehindDistance(s16 self, s16 other, s16* near, s16* mid, s16* far) {
-    Vec forward;
     Vec toOther;
+    Vec forward;
     f32 distSq;
     f32 angle;
 
