@@ -77,7 +77,6 @@ void StartRainSfxLoop(void) {
     RainSfxKeepPlayingMaybe = NextGameState != 9;
 }
 
-// TODO: float registers (f2/f3 and the constant load order)
 void UpdateBackgroundLoopSfxMaybe_8003cd84(f32 input) {
     f32 maxLevel;
     f32 vol;
@@ -97,8 +96,8 @@ void UpdateBackgroundLoopSfxMaybe_8003cd84(f32 input) {
         }
         vol = 63.0f + 63.0f * maxLevel;
         pan = 127.0f - 127.0f * maxLevel;
-        lbl_806912E0 += 0.25f * (vol - lbl_806912E0);
         lbl_806912DC += 0.25f * (pan - lbl_806912DC);
+        lbl_806912E0 += 0.25f * (vol - lbl_806912E0);
         ActiveRainSfxLoopGroup->volume = lbl_806912E0;
         ActiveRainSfxLoopGroup->surroundPan = lbl_806912DC;
     }

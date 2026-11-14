@@ -1594,12 +1594,11 @@ void DrawChampionshipResultsVariant(void) {
     }
 }
 
-// TODO: 5 wrong lines: the original keeps the text color in r29 (the loop's pointer register), ours in r30.
 void DrawChampionshipResultsAndQualifyingPoints(void) {
     char str[260];
     char digit[2];
-    u32 color;
     SpriteDrawEntry* sprite;
+    u32 color;
 
     digit[1] = '\0';
     Setup2DUIRendering();

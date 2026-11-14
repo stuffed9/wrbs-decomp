@@ -1140,18 +1140,18 @@ void AllocateAnimalMatrixMemory(void) {
 
 // Turns the offsets of an animation in an animal file into pointers: an 8-byte header with the number of
 // tracks at 0x4 and the number of frames at 0x6, then the AnimData, its track pointers, the tracks and the frames
-// TODO: registers only: the original has i in r3 and anims in r8, ours the reverse.
 void LoadAnimalAnimation(AnimalDefinition* def, s16 animIdx, u8* file) {
     u8* data = file + 8;
     u16 numTracks = *(u16*)(file + 4);
-    u16 numFrames = *(u16*)(file + 6);
+    u16 numFrames;
+    s32 i;
     AnimData** anims = def->anims;
     s32 tracksOffset = numTracks * sizeof(AnimTrack*) + sizeof(AnimData);
     s32 framesOffset = tracksOffset + numTracks * sizeof(AnimTrack);
     AnimTrack* track;
-    s32 i;
     AnimData** slot;
 
+    numFrames = *(u16*)(file + 6);
     for (i = 0; i < numTracks; i++) {
         track = (AnimTrack*)(data + tracksOffset + i * sizeof(AnimTrack));
         *(AnimTrack**)(data + sizeof(AnimData) + i * sizeof(AnimTrack*)) = track;

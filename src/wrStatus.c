@@ -1053,12 +1053,11 @@ void DrawLapSplitVsRecord(void) {
 }
 
 // Draws the stunt mode HUD of player `player`: the time left, the score, the score popups and the turbo meter.
-// TODO: frame-only: the three buffers are 4 bytes lower in the original, in a frame of the same size.
 void DrawStuntModeRaceHUD(s32 player) {
+    RaceContext* ctx;
     char timeStr[6];
     char scoreStr[128];
     s8 glyphs[128];
-    RaceContext* ctx;
     s16 sec;
     s16 frac;
     s16 width;
