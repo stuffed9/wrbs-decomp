@@ -1104,8 +1104,8 @@ static void DrawSunLensFlare(void) {
             PSMTXConcat(trans, scale, mtx);
             GXLoadPosMtxImm(mtx, GXPosMtxIds[i]);
             SunFlareColors[i].a = alpha;
-            dist++;
             scl++;
+            dist++;
         }
         for (i = 0; i < 6; i++) {
             GXLoadTexObj(&WeatherTexObjs[SunFlareTexIdx[i]], GX_TEXMAP0);

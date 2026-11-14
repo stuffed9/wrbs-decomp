@@ -1590,12 +1590,12 @@ void DrawSaveSlotSelect(void) {
         if (slot == SelectedSaveSlot) {
             if (**file & 1) {
                 lines[1] = 0x21;
-                lines[5] = 0x22;
                 highlighted = MemCardMenuCursor * 4 + 1;
+                lines[5] = 0x22;
             } else {
                 lines[0] = 0x20;
-                lines[4] = 0x23;
                 highlighted = MemCardMenuCursor * 2 + 4;
+                lines[4] = 0x23;
                 lines[6] = 0x24;
             }
         } else if (**file & 1) {

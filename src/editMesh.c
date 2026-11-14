@@ -250,9 +250,9 @@ void SetSubMeshVtxDescFmtAndArrays(GeomStruct* obj, s32 idx) {
 
 // TODO: registers. obj is in r28 in the original, out of parameter order (r20 to r24 for the others).
 s32 EditMeshMakeObjSetupDL(Scene* scene, GeomStruct* obj, DisplayList** recordP, DisplayList* recordsEnd, u8** dlP, u8* limit) {
-    DisplayList* record = *recordP;
     u8* dl = *dlP;
     s32 mat;
+    DisplayList* record = *recordP;
     s32 size;
     s32 i;
 

@@ -83,9 +83,9 @@ static f32 lbl_802C9968[10] = {
 
 void InitStaticCollisionFromEnvFile(void) {
     CourseEnvHeader* header;
+    u32 terrainGridOffset;
     StaticCollisionBlock* block;
     s32 count;
-    u32 terrainGridOffset;
     f32 r;
 
     header = courseEnvFileContents[0].addr;
@@ -102,10 +102,10 @@ void InitStaticCollisionFromEnvFile(void) {
     }
     JetSkiBuoyCollisionDistSqr = (JETSKI_SPHERE_RADIUS + lbl_806914DC) * (JETSKI_SPHERE_RADIUS + lbl_806914DC);
     StartLinePoleHeight = StartLineCollisionInfoPerCourse[CourseId][IsPractice].poleHeight;
+    StartLinePoleRadius = StartLineCollisionInfoPerCourse[CourseId][IsPractice].poleRadius;
     LineBuoyPoleHeightMaybe = 270.0f;
     JetSkiCourseOutBuoyCollisionDistSqr =
         (JETSKI_SPHERE_RADIUS + CourseOutBuoyRadius) * (JETSKI_SPHERE_RADIUS + CourseOutBuoyRadius);
-    StartLinePoleRadius = StartLineCollisionInfoPerCourse[CourseId][IsPractice].poleRadius;
     r = JETSKI_SPHERE_RADIUS + StartLinePoleRadius;
     JetSkiStartLinePoleCollisionDistSqr = r * r;
 }
