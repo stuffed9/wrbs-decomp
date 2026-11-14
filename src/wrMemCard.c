@@ -85,14 +85,13 @@ s32 lbl_80691AFC;
 s16 lbl_80691B00[4];
 
 // CRC-32, with a nonstandard initial value and with the bits fed in at the bottom
-// TODO: 3 lines left: the original has a dead `b` after the return, like the cipher functions below.
 u32 ComputeSaveChecksum(char* data, s32 size) {
     s32 i;
     u32 carry = 0;
     u32 crc = 0x87654321;
-    s32 numBits = size * 8;
+    s32 numBits = size * 8; // unused, needed for the stack frame size
 
-    for (i = 0; i < numBits; i++) {
+    for (i = 0; i < size * 8; i++) {
         crc ^= 0x04C11DB7 >> ((carry ^ 1) << 5);
         carry = crc >> 31;
         crc <<= 1;
@@ -105,9 +104,8 @@ static inline s16 ComputeDataChecksum(char* data, s32 size) {
     s32 i;
     s16 carry = 0;
     s16 crc = 0x8421;
-    s32 numBits = size * 8;
 
-    for (i = 0; i < numBits; i++) {
+    for (i = 0; i < size * 8; i++) {
         crc ^= 0x2D >> ((carry ^ 1) * 16);
         carry = ((u32)crc >> 15) & 1;
         crc <<= 1;
@@ -116,7 +114,6 @@ static inline s16 ComputeDataChecksum(char* data, s32 size) {
     return crc;
 }
 
-// TODO: the same dead `b` as ComputeSaveChecksum (3 lines left). Also in DecryptData, dataToStr and strToData.
 s32 encryptData(char* data, s32 size) {
     volatile u32 key;
     volatile s32 i;
@@ -153,7 +150,6 @@ s32 encryptData(char* data, s32 size) {
     return 0;
 }
 
-// TODO: still nonmatching: registers in the inlined checksum, and the dead `b`.
 s32 DecryptData(char* data, s32 size) {
     volatile s32 i;
     volatile s32 j;
@@ -190,20 +186,18 @@ s32 DecryptData(char* data, s32 size) {
 }
 
 s32 dataToStr(char* data, char* str, s32 size) {
-    s32 numBits;
     s32 length;
     volatile s32 i;
 
     if (data == NULL || str == NULL || size <= 0) {
         OSPanic(__FILE__, 594, "dataToStr: invalid arguments\n");
     }
-    numBits = size * 8;
-    length = (numBits + 4) / 5;
+    length = (size * 8 + 4) / 5;
     memset(str, 0, length);
-    for (i = 0; i < numBits; i++) {
+    for (i = 0; i < size * 8; i++) {
         str[i / 5] |= ((data[i / 8] >> (7 - (i & 7))) & 1) << (i % 5);
     }
-    for (i = 0; i <= (numBits - 1) / 5; i++) {
+    for (i = 0; i <= (size * 8 - 1) / 5; i++) {
         if (str[i] < 8) {
             str[i] = str[i] + 0x32;
         } else {
@@ -220,7 +214,6 @@ s32 dataToStr(char* data, char* str, s32 size) {
 
 s32 strToData(char* str, char* data, s32 length) {
     char copy[64];
-    s32 numBits;
     s32 size;
     volatile s32 i;
 
@@ -228,8 +221,7 @@ s32 strToData(char* str, char* data, s32 length) {
         OSPanic(__FILE__, 628, "strToData: invalid arguments\n");
     }
     memcpy(copy, str, length);
-    numBits = length * 5;
-    size = (numBits + 7) / 8;
+    size = (length * 5 + 7) / 8;
     memset(data, 0, size);
     for (i = 0; i < length; i++) {
         if (str[i] < 0x32 || str[i] > 0x5A || (str[i] > 0x39 && str[i] < 0x41) || str[i] == 0x49 || str[i] == 0x4F) {
@@ -250,7 +242,7 @@ s32 strToData(char* str, char* data, s32 length) {
         memcpy(str, copy, length);
         return -1;
     }
-    for (i = 0; i < numBits; i++) {
+    for (i = 0; i < length * 5; i++) {
         data[i / 8] |= ((str[i / 5] >> (i % 5)) & 1) << (7 - (i % 8));
     }
     memcpy(str, copy, length);
@@ -1367,12 +1359,11 @@ void UpdateSaveSlotSelect(void) {
     }
 }
 
-// TODO: the original schedules `mtlr r0` two restores earlier in the epilogue; a GXEnd() at the end doesn't move it.
 void DrawFullscreenColorQuad(s32 red, s32 green, s32 blue, s32 alpha) {
-    u8 r = CLAMP_BYTE(red);
-    u8 g = CLAMP_BYTE(green);
-    u8 b = CLAMP_BYTE(blue);
-    u8 a = CLAMP_BYTE(alpha);
+    s32 r = CLAMP_BYTE(red);
+    s32 g = CLAMP_BYTE(green);
+    s32 b = CLAMP_BYTE(blue);
+    s32 a = CLAMP_BYTE(alpha);
 
     GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
     GXClearVtxDesc();
@@ -2155,7 +2146,6 @@ void SaveConfirmPopupFree(void) {
     lbl_80691A9A = 0;
 }
 
-// TODO: nonmatching, registers only.
 void UpdateMemCardSaveStateMachine(void) {
     OSCalendarTime date;
     s32 result;
@@ -2271,8 +2261,8 @@ void UpdateMemCardSaveStateMachine(void) {
     if (lbl_80691AB0 == 0 || lbl_80691AB0 == 2) {
         return;
     }
-    lbl_80691A9A = 0;
     MemCardHighlightPulse = (MemCardHighlightPulse + 11) % 20 - 10;
+    lbl_80691A9A = 0;
     switch (MemCardState) {
     case 0:
         MemCardMenuCursor = 0;

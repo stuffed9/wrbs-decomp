@@ -97,9 +97,10 @@
 
 - **wrMemCard.c** (the memory card: save file buffers, the cipher for passwords and the memory card screens): all 38 functions are decompiled.
   `MemCardUpdate` matches except for one block that the original lays out like a loop; see the `TODO` above the function.
-  `CreateCardSaveFile` differs only in its frame, and `UpdateMemCardSaveStateMachine` only in registers.
-  `ComputeSaveChecksum`, `encryptData`, `dataToStr` and `strToData` differ only by a dead `b` after the return; see docs/matching/control-flow.md.
-  Nonmatching by registers or scheduling: `DecryptData`, `DrawMemCardMessageBox`, `DrawSaveSlotSelect`, `DrawSaveSlotPanel`, `DrawSaveMenuScreen`, `SaveConfirmPopupDraw`, `DrawTexturedPanelWithOverlayMaybe_800d5574`, `MemCardDraw` and `VerifyAndRepairCardSaveFile`.
+  28 of 38 functions match.
+  `CreateCardSaveFile` differs only in its frame.
+  `ComputeSaveChecksum` has an unused `numBits` local: the three functions that inline it need its slot.
+  Nonmatching by registers or scheduling: `DrawMemCardMessageBox`, `DrawSaveSlotSelect`, `DrawSaveSlotPanel`, `DrawSaveMenuScreen`, `SaveConfirmPopupDraw`, `DrawTexturedPanelWithOverlayMaybe_800d5574`, `MemCardDraw` and `VerifyAndRepairCardSaveFile`.
   `lbl_80656768` (0x3C, the size of a `DVDFileInfo`) in `.bss` is still unreferenced.
 
 - **wrjetski.c** (the jet skis: input, hull physics, tricks, race setup): all 21 functions are written and 11 match (`ReseedHullIfMisoriented` has two loads scheduled one place off, which `score_unit.py` used to miss); the TU stays `NonMatching`.

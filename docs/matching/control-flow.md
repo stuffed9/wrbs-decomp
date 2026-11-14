@@ -91,8 +91,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **One extra `blr` at the very end of ours, after an out-of-line block that ends in `b`, is a 4-byte `fn_` that dtk split off the original function.**
   Seen here: `GetTutorialLessonIndex` ends with `lis; slwi; addi; add; b loop` and its last `blr` was `fn_800E5294` (size 0x4); giving the function that size in `symbols.txt` and deleting `fn_800E5294` made it match.
   See also the `asm` functions in [headers-and-sdk.md](headers-and-sdk.md).
-- **Not solved: a dead `b` right after the return, `mr r3, r6; b end; b loop; end:`, where `loop` is the head of the last unrolled loop.**
-  Seen here: ComputeSaveChecksum, encryptData, dataToStr and strToData differ only by this (also DecryptData).
+- **A dead `b` right after the return, `mr r3, r6; b end; b loop; end:`, where `loop` is the head of the last unrolled loop, comes from a loop bound written as an expression (`i < size * 8`) instead of a local that holds it (`numBits = size * 8; i < numBits`).**
+  Seen here: ComputeSaveChecksum, encryptData, DecryptData (through their inlined checksum), dataToStr and strToData all matched with `size * 8` or `length * 5` written at each use; found by `tools/rewrite_search.py` (its "replace a local by its expression" kind).
   Compiler versions 1.0, 1.1 and 1.2.5, the optimizer pragmas and wrapping the loop in `while (1)` or `goto` don't produce it.
 
 - **m2c's `switch (x) /* irregular */` with three or four cases can be an `if`/`else if` chain.**
