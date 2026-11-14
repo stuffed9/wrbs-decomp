@@ -8,6 +8,7 @@
 #include <wr/wrAnim.h>
 #include <wr/wrAnimUnk_80048B34.h>
 #include <wr/wrRider.h>
+#include <wr/wrRiderAnim.h>
 
 // The rider's joints: the springs and links between them, the pose sampled for the current animation,
 // and the per-frame update that blends the pose and solves the joints against the jetski.
@@ -25,9 +26,6 @@ typedef struct AnimFrameHold {
     u16 pad; // 0x2
     u16 holdFrames[2]; // 0x4
 } AnimFrameHold;
-
-// The animations 26 to 29 have no data: BuildUnusedAnimPoseStub builds them
-#define IS_UNUSED_ANIM(anim) ((anim) >= ANIM_UNUSED_26 && (anim) <= ANIM_UNUSED_29)
 
 extern JetSki JetSkis[];
 extern JetSkiBasis SavedJetSkiBasis;
@@ -97,7 +95,6 @@ AnimFrameHold lbl_802BCE70[8] = {
 
 
 // Not decompiled yet: these signatures come from the calls in this file.
-void UpdateRiderAnimation(s32 playerId);
 void BlendRiderPoseMaybe(s32 playerId, RiderAnim anim, s32 frame, s32* outA, s32* outB);
 void BuildRegularPose(s32 playerId, PoseSlot* slot);
 void BuildRegularPoseDolphinMode(s32 playerId, PoseSlot* slot);

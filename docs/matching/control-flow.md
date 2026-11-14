@@ -61,6 +61,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `li r0, 0; ...; li r3, 1; ...; li r0, 1; extsh r0, r0` is `s16 x = a != 0 && !(b || c);` (UpdateCameraInputAndTargets).
   Nested `if`s branch to the body directly instead.
   A ternary chain writes one register in each arm.
+  Seen here: the same flag shape directly in an `if` (`li r3, 1; ...; li r0, 0; ...; cmpwi r3, 0; beq`) was a `static inline` returning the `||` chain, `if (IsRaceEndAnim(jetSki))`, which matched with the original's frame (OnAnimFinishedMaybe, 51 wrong lines to 0).
+  The chain assigned to an `s32` local first gave the same code but a frame 8 bytes too big, the chain written in the `if` gave branches, and `if ((chain) != 0)` also matched.
+  The chain read `jetSki->anim` at each operand: with a local `anim`, MWCC merged `anim == 7 || anim == 8` into `subi; cmplwi 1`.
 - **An empty loop that unrolls had a dead read in its body.**
   Seen here: `srwi. r0, r3, 3; mtctr; beq; bdnz; andi. r3, r3, 7; ...; bdnz` with nothing inside comes from a bare `JetSkis[i].character;` in the body; `{}`, `;`, `(void)0`, `if (i) {}` and a dead local keep a plain `bdnz` (InitRaceSessionAndPlayers).
 - **Dead computations survive.**

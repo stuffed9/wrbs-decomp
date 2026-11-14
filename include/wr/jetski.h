@@ -222,7 +222,7 @@ typedef struct JetSki {
     s32 animFrame; // 0xDD0
     RiderAnim nextAnim; // 0xDD4
     u32 nextAnimFrame; // 0xDD8
-    s16 freezeNextAnimFrameInBlend; // 0xDDC
+    u16 freezeNextAnimFrameInBlend; // 0xDDC
     u16 throtte; // 0xDDE
     s32 simulateHandlebar; // 0xDE0
     s32 stillFramesBeforeIdle; // 0xDE4
@@ -292,7 +292,7 @@ typedef struct JetSki {
     s16 trickLandCelebrateStateMaybe; // 0xEE2
     s16 landingCountdownMaybe; // 0xEE4
     u16 capsizeTimerMaybe; // 0xEE6
-    s16 hullStationFactorsModifiedMaybe; // 0xEE8
+    u16 hullStationFactorsModifiedMaybe; // 0xEE8
     u8 unkEEA[2]; // 0xEEA
     JetSkiCollisionProbes collisionProbesMaybe[4]; // 0xEEC
     f32 crashThresholdBuoys; // 0xFAC
@@ -325,7 +325,7 @@ typedef struct JetSki {
     u32 impactSfxMaybe; // 0x1098
     s32 numFramesInAir; // 0x109C
     u16 crashPendingMaybe; // 0x10A0
-    s16 fallOntoGroundMaybe; // 0x10A2
+    u16 fallOntoGroundMaybe; // 0x10A2
     s16 airTrickStarted; // 0x10A4
     u8 unk10A6[2]; // 0x10A6
     s32 animLoopRepeatCount; // 0x10A8
@@ -338,7 +338,7 @@ typedef struct JetSki {
     s32 riderState; // 0x10BC
     void (*riderStateUpdateFunc)(JetSki*, s32); // 0x10C0
     void (*riderStateAnimFrameFunc)(JetSki*, s32, u32); // 0x10C4
-    void* setRiderStateFunc; // 0x10C8
+    void (*setRiderStateFunc)(JetSki*, s32); // 0x10C8
     s8 smthCanCollide; // 0x10CC
     u8 overlayTexAlphaAtPos; // 0x10CD
     u8 unk10CE[2]; // 0x10CE

@@ -85,8 +85,16 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `Table[CourseId][i][2]` written out each time matched, and a pointer local dropped the `addi` (DrawAspenLakeMistMaybe, 3 wrong lines to 0).
 - **`addi; cmpw; stw` with no load back is a compound assignment inside the condition.**
   Seen here: `if ((ctx->currentLapTimeMs += 33) >= MAX)` keeps the sum in a register, and `ctx->currentLapTimeMs += 33; if (ctx->currentLapTimeMs >= MAX)` stores it and loads it back (`stw; lwz; cmpw`); `-=` compared with 0 gives `subic.` (UpdatePlayerStuntModeProgress, UpdatePlayerRaceProgress).
+  Seen here with a float: `if ((jetSki->animBlendFactor += jetSki->animBlendStep) >= 1.0f)` gave `fadds f1; stfs f1; lfs f0, 1.0f; fcmpo f1, f0` with no load back (UpdateRiderAnimation).
 - **A field read once and then kept across a macro's ternary can be a parameter reused as a local.**
   Seen here: `anim = jetSki->anim;` into the unused `anim` parameter kept the anim in `r3` for the `IS_TRACKED_RIDER_ANIM(anim) ? anim : ...` of `RIDER_ANIM_LAST_FRAME`, where `jetSki->anim` in the macro loaded the field again in the ternary's arm (AwardStuntTurboMaybe, 15 wrong lines to 12).
+  Not solved in wrRiderAnim: the original tests `anim` in a register for the `IS_TRACKED_RIDER_ANIM(anim) ? anim : 0` of `RIDER_ANIM_LAST_FRAME` and writes the ternary's result back into that same register.
+  With the local `anim` in the macro, ours copies it to another register first (`mr r7, r5`, and every register of the case differs); with `jetSki->anim` in the macro, the registers match but the first operand loads the field again (SmthAnim_8007153c, CheckJetSkiCrash).
+  A `static inline` that reassigns its parameter, `if (!tracked) anim = 0;`, an `s32` local, and `(anim = jetSki->anim)` inside the `||` chain with `anim` in the macro didn't fix it.
+- **`extsb rA, rF; extsb. r0, rA; stb rA, off(r1)` (the flag tested from its register, then stored to the stack) with a later `lbz` of the same slot is a `volatile` local assigned inside the condition.**
+  Seen here: `if ((hitObstacle = a && (b || c ...)) || (tippedOver = ...) || hitByJetSki || ...)` with six `volatile s8` flags matched (CheckJetSkiCrash, 511 wrong lines to 3); the read of `hitByJetSki` in the chain is the `lbz`.
+  The flags as plain `s8` locals, an `s8` array or a struct of six `s8` all stayed in registers with no stores, and `volatile` flags assigned as statements before the `if` loaded each one back right after its store.
+  The slots of separate locals go from the highest address down in declaration order, so the declarations are in the reverse order of the slots.
 - **A `lis; addi` per element where ours adds offsets to one base are separate objects, not one array.**
   Seen here: `&lbl_8033C3B8[2]`, `[1]`, `[0]` and `[3]` came out as `addi rN, rBase, 0x80`... from one base, and four `extern WorldOBB` objects (dtk had already split them, 0x40 bytes each) gave the original's four addresses (InitBreakables, 107 wrong lines to 32).
   Check `symbols.txt` for a symbol at each element's address before writing an array of another TU's data.
