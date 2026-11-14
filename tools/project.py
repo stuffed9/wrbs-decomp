@@ -489,6 +489,7 @@ def generate_build_ninja(
 
     build_path = config.out_path()
     report_path = build_path / "report.json"
+    report_md_path = build_path / "report.md"
     build_tools_path = config.build_dir / "tools"
     download_tool = config.tools_dir / "download_tool.py"
     n.rule(
@@ -1366,6 +1367,20 @@ def generate_build_ninja(
             order_only="post-build",
         )
 
+        # Per-TU markdown report next to report.json
+        n.comment("Generate per-TU markdown report")
+        n.rule(
+            name="tu_report",
+            command="$python tools/tu_report.py --report $in -o $out",
+            description="TU REPORT $out",
+        )
+        n.build(
+            outputs=report_md_path,
+            rule="tu_report",
+            inputs=report_path,
+            implicit=[Path("tools/tu_report.py")],
+        )
+
         n.comment("Phony edge that will always be considered dirty by ninja.")
         n.comment(
             "This can be used as an implicit to a target that should always be rerun, ignoring file modified times."
@@ -1536,7 +1551,7 @@ def generate_build_ninja(
         if config.non_matching:
             n.default(link_outputs)
         elif config.progress:
-            n.default("progress")
+            n.default(["progress", report_md_path])
         else:
             n.default(ok_path)
     else:
