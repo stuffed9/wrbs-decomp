@@ -126,6 +126,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `for (i = 0; i < n; i++, idx = buoy->prevCourseIdx) { ...; if (d <= segLen) continue; ...; break; }` gave it, while `if (d > segLen) { ...; break; } idx = buoy->prevCourseIdx;` gave `ble`, and an `if (d <= segLen) { idx = ...; } else { ...; break; }` put the `idx` arm first (UpdatePlayerRaceProgress).
 - **`ble L; b M; L: mr rX, rY; M:` after `if (t < 0) t = 0;` is an integer clamp written as a ternary.**
   Seen here: `timeMs = timeMs > 599999 ? 599999 : timeMs;` (DrawClassificationRaceTime, DrawLapSplitDiff), where `if (timeMs > 599999) timeMs = 599999;` gave `ble L; mr` (that `if` is what DrawHudTotalTime and DrawHudLapTime have).
+  Seen here too: `blt L; li rX, 39; b M; L: mr rX, rT; M:` (the clamped value in a new register) is `frame = (s32)t - 20; frame = frame >= 40 ? 39 : frame;`, where the `if` form clamped in place (MenuItemsTransitionOutUpdateMaybe, 31 wrong lines to 0).
+  The same file wraps indices with two ternaries in a row: `sel = sel < 0 ? n - 1 : sel; sel = sel >= n ? 0 : sel;`, each followed by `extsh` and a store (MainMenuMoveSubmenuSelection, CourseSelectCycleWeather).
 - **`bge L; b M; L:` for a clamp of `t` into `[0, max]` is a nested ternary.**
   Seen here: `frac = t < 0.0f ? 0.0f : (t > 0.9999f ? 0.9999f : t);` where `frac = 0.0f; if (!(t < frac)) { frac = 0.9999f; if (!(t > frac)) frac = t; }` gave other branches (UpdatePlayerCoursePosition, 233 to 197 by try_variants).
 - **Identical bodies after compares with different constants are separate `else if` branches.**

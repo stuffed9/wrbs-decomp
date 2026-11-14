@@ -11,6 +11,14 @@
 #include <wr/wrMemCard.h>
 #include <wr/wrjetskidraw.h>
 #include <wr/MTHPMain.h>
+#include <wr/soundstack.h>
+#include <wr/wrAudioVisualizer.h>
+#include <wr/wrMusic.h>
+#include <wr/wrSaveData.h>
+#include <wr/wrSound.h>
+#include <wr/wrSoundQueue.h>
+#include <wr/wrStream.h>
+#include <musyx.h>
 
 // The front-end menus: the main menu, character select and customize, the multiplayer menus, course select, the
 // audio settings, the records, the options, the memory card, rumble and password screens.
@@ -20,8 +28,6 @@ void PasswordEntryUpdate(void);
 void PasswordEntryDraw(void);
 
 // Not decompiled yet.
-void ExitMultiplayerCharacterSelectMenu(void);
-void ExitAudioSettingsMenu(void);
 void ExitPasswordMenu(void);
 void ResetChampionshipProgress(void);
 
@@ -41,8 +47,37 @@ extern s32 MultiplayerPortDroppedOut[4];
 extern char CourseVariantUnlocked[10][21];
 extern CourseFiles lbl_802C9FC4[10][21];
 extern const s16 CourseMenuOrder[];
-extern s8 CourseInModeAndDifficulty[4][12]; // TODO: only rows 0 and 1 are read here
+extern s8 CourseInModeAndDifficulty[2][12];
+extern s16 MenuFadeInPulsePeaked[12];
+extern f32 MenuFadeInPulseValues[27];
 extern GXTexObj lbl_80631E60;
+extern MenuItemAnim lbl_8062D27C[8];
+extern f32 CharToCourseTransitionVal;
+extern const f32 lbl_8017239C[8][40];
+extern const f32 lbl_8017289C[8][40];
+extern MenuItemAnim lbl_8062D378[4];
+extern const s16 lbl_80172DBC[8];
+extern s16 SubmenuSelection;
+extern s16 lbl_80691716;
+extern s8 MainMenuSubmenuItemEnabled[8];
+extern MenuItemAnim lbl_80631AC8[10];
+extern MenuItemAnim lbl_80631CF8;
+extern s16 MultiplayerCharSelectPlayerState[4];
+extern s16 ChampionshipPodiumFinishes[3];
+extern s16 NumUnlockedCoursesMaybe;
+extern u8 MenuMusicTrackIdMaybe;
+extern SND_VOICEID lbl_806917D8;
+extern SND_VOICEID lbl_806917DC;
+extern s16 lbl_8069171E;
+extern u16 lbl_80691DBE;
+extern u16 lbl_80691DC0[4];
+extern s16 MenuFadeInLastPulseIdx;
+extern s16 MenuFadeInDoneMaybe;
+extern GXColor MenuTransitionOpacityR;
+extern s16 MenuArrowBlinkFadingOut;
+extern s16 MenuArrowBlinkAlpha;
+extern f32 MenuArrowTransparencyVal;
+extern s16 MenuFadeInOutVar;
 
 extern s32 CurrentMenu;
 extern s32 NextMenu;
@@ -53,9 +88,9 @@ extern s16 RecordsTabSelectionMaybe;
 extern s16 WentForwardBackwardInMenus;
 extern f32 SavedGameStateTimer;
 extern u8 CustomColorIdxPerCharArray[8];
-extern u8 LooseTightPerCharArray[8];
-extern u8 AccelSpeedPerCharArray[8];
-extern u8 LastSubmenuSelectionPerGameKind[8];
+extern s8 LooseTightPerCharArray[8];
+extern s8 AccelSpeedPerCharArray[8];
+extern s8 LastSubmenuSelectionPerGameKind[8];
 extern s16 PasswordOptionUnlocked;
 extern s16 RecordsDifficulty;
 extern f32 RumbleMenuFloat;
@@ -86,6 +121,90 @@ void MenuItemsHighlightInit(MenuItemAnim* items, s16 count, s16 selected) {
         }
         items++;
     }
+}
+
+void MenuItemsTransitionOutUpdateMaybe(MenuItemAnim* items, s16 count, s16 selected) {
+    s32 frame;
+    s32 i;
+
+    if (CharToCourseTransitionVal < 20.0) {
+        if (1.0f == CharToCourseTransitionVal) {
+            items[selected].shakeWaterPending = 1;
+        }
+        items[selected].progress = 0.1f * CharToCourseTransitionVal;
+        if (CharToCourseTransitionVal > 10.0f) {
+            items[selected].value = 0.75f + 0.25f * ((10.0f - (CharToCourseTransitionVal - 10.0f)) / 10.0f);
+        } else {
+            items[selected].value = 1.0f;
+        }
+    } else {
+        frame = (s32)CharToCourseTransitionVal - 20;
+        frame = frame >= 40 ? 39 : frame;
+        for (i = 0; i < count; i++) {
+            if (CurrentMenu == 1) {
+                items[i].value = lbl_8017239C[i][frame];
+            } else {
+                items[i].value = lbl_8017289C[i][frame];
+            }
+            if (0.1f == items[i].value) {
+                items[i].progress = 0.0f;
+            }
+        }
+    }
+}
+
+void MenuItemsTransitionInUpdateMaybe(MenuItemAnim* items, s16 count, s16 selected) {
+    f32 t;
+    s32 i;
+
+    if (CharToCourseTransitionVal > 80.0f) {
+        if (items[selected].state == 0) {
+            items[selected].progress += items[selected].speed;
+            items[selected].progress = items[selected].progress > 1.0f ? 1.0f : items[selected].progress;
+            if (1.0f == items[selected].progress) {
+                items[selected].value = 0.75f;
+                items[selected].state = 2;
+                items[selected].sfxPlayed = 1;
+            }
+        }
+    } else {
+        t = CharToCourseTransitionVal - 70.0f;
+        for (i = 0; i < count; i++) {
+            items[i].progress = 0.1f * t;
+            items[i].value = 0.75f * (t / 10.0f);
+        }
+    }
+}
+
+// TODO: the original addresses MenuFadeInPulsePeaked and MenuFadeInPulseValues from one pooled base
+// (CourseInModeAndDifficulty + 0x18 and + 0x30), so it waits for this TU's .bss.
+void MenuFadeInUpdate(void) {
+    s32 i;
+
+    for (i = 0; i <= MenuFadeInLastPulseIdx; i++) {
+        if (MenuFadeInPulsePeaked[i] == 0) {
+            MenuFadeInPulseValues[i] += 0.1f;
+            if (MenuFadeInPulseValues[i] >= 1.4f) {
+                MenuFadeInPulseValues[i] = 1.4f;
+                MenuFadeInPulsePeaked[i] = 1;
+            }
+        } else {
+            MenuFadeInPulseValues[i] -= 0.1f;
+            if (MenuFadeInPulseValues[i] <= 1.0f) {
+                MenuFadeInPulseValues[i] = 1.0f;
+            }
+        }
+    }
+    MenuFadeInOutVar += 20;
+    if (MenuFadeInOutVar >= 255) {
+        MenuFadeInOutVar = 255;
+        if (MenuFadeInPulseValues[MenuFadeInLastPulseIdx] == 1.0f && MenuFadeInPulsePeaked[MenuFadeInLastPulseIdx] != 0) {
+            MenuTransitionState = 1;
+            MenuFadeInDoneMaybe = 1;
+        }
+    }
+    MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+    MenuArrowTransparencyVal = 0.0f;
 }
 
 void ExitCurrentMenu(void) {
@@ -129,7 +248,70 @@ void ExitCurrentMenu(void) {
     }
 }
 
+// TODO: the original addresses CourseSelectStates from the pooled base CourseInModeAndDifficulty (+0x13C), so it waits
+// for this TU's .bss.
+s32 CourseSelectCycleCourse(s16 dir) {
+    CourseSelectDifficultyState* state;
+    s16 start;
+    s16 course;
+    s32 tries;
+
+    state = &CourseSelectStates[GameKind.difficulty];
+    start = state->courseSelection;
+    tries = 0;
+    while (TRUE) {
+        state->courseSelection += dir;
+        if (tries > 10) {
+            state->courseSelection = start;
+            OSReport("There is no more course to play, why am I here?");
+            return 0;
+        }
+        if (GameKind.kind != 0) {
+            if (state->courseSelection < 0) {
+                state->courseSelection = 7;
+            } else if (state->courseSelection > 7) {
+                state->courseSelection = 0;
+            }
+        } else {
+            if (state->courseSelection < 1) {
+                state->courseSelection = 8;
+            } else if (state->courseSelection > 8) {
+                state->courseSelection = 1;
+            }
+        }
+        course = CourseMenuOrder[state->courseSelection];
+        if ((state->champCourseRaced[course] == 0 || GameKind.kind != 0) && CourseInModeAndDifficulty[0][course] == 1 &&
+            CourseInModeAndDifficulty[1][course] == 1) {
+            return 1;
+        }
+        tries++;
+    }
+}
+
 void fn_8009C78C(void) {
+}
+
+void MenuArrowBlinkUpdate(void) {
+    if (MenuFadeInPulseValues[10] < 1.0f) {
+        MenuFadeInPulseValues[10] += 0.05f;
+        if (MenuFadeInPulseValues[10] > 1.0f) {
+            MenuFadeInPulseValues[10] = 1.0f;
+        }
+    }
+    if (MenuArrowBlinkFadingOut) {
+        MenuArrowBlinkAlpha -= 20;
+        if (MenuArrowBlinkAlpha <= 50) {
+            MenuArrowBlinkAlpha = 50;
+            MenuArrowBlinkFadingOut = 0;
+        }
+    } else {
+        MenuArrowBlinkAlpha += 20;
+        if (MenuArrowBlinkAlpha >= 255) {
+            MenuArrowBlinkAlpha = 255;
+            MenuArrowBlinkFadingOut = 1;
+        }
+    }
+    MenuArrowTransparencyVal = (MenuArrowBlinkAlpha - 50.0f) / 205.0f;
 }
 
 void ExitMainMenu(void) {
@@ -137,6 +319,33 @@ void ExitMainMenu(void) {
         FreeSprite(&CurrentMenuSpritePtr, -1);
     }
     OSCheckHeap(MainHeap);
+}
+
+void MainMenuMoveSubmenuSelection(s16 dir) {
+    s16 prev;
+
+    prev = SubmenuSelection;
+    SubmenuSelection += dir;
+    SubmenuSelection = SubmenuSelection < 0 ? lbl_80691716 - 1 : SubmenuSelection;
+    SubmenuSelection = SubmenuSelection >= lbl_80691716 ? 0 : SubmenuSelection;
+    while (!MainMenuSubmenuItemEnabled[SubmenuSelection]) {
+        SubmenuSelection += dir;
+        SubmenuSelection = SubmenuSelection < 0 ? lbl_80691716 - 1 : SubmenuSelection;
+        SubmenuSelection = SubmenuSelection >= lbl_80691716 ? 0 : SubmenuSelection;
+        if (SubmenuSelection == prev) {
+            SubmenuSelection = prev;
+            break;
+        }
+    }
+    if (GameKind.kind != 6) {
+        LastSubmenuSelectionPerGameKind[GameKind.kind] = SubmenuSelection;
+    }
+    if (SubmenuSelection != prev) {
+        PlaySfx(0x92, 0x7F, 0x40);
+        MenuArrowBlinkAlpha = 235;
+        MenuArrowBlinkFadingOut = 0;
+        MenuArrowTransparencyVal = 0.0f;
+    }
 }
 
 void ExitCharacterSelectMenu(void) {
@@ -148,11 +357,104 @@ void ExitCharacterSelectMenu(void) {
     OSCheckHeap(MainHeap);
 }
 
+void DrawCharacterSelectIconRow(void) {
+    s32 i;
+    s32 x;
+
+    x = 70;
+    CurrentMenuSpritePtr->alpha = 120;
+    for (i = 0; i < 8; i++) {
+        if (lbl_8062D27C[i].state != 0) {
+            CurrentMenuSpritePtr->descriptor = 16;
+            DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x, 369, lbl_8062D27C[i].progress, lbl_8062D27C[i].value);
+            CurrentMenuSpritePtr->descriptor = lbl_80172DBC[i];
+            DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x, 369, lbl_8062D27C[i].progress, lbl_8062D27C[i].value);
+        }
+        x += 60;
+    }
+    x = 70;
+    CurrentMenuSpritePtr->alpha = 255;
+    for (i = 0; i < 8; i++) {
+        if (lbl_8062D27C[i].state == 0) {
+            CurrentMenuSpritePtr->descriptor = 16;
+            DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x, 369, lbl_8062D27C[i].progress, lbl_8062D27C[i].value);
+            CurrentMenuSpritePtr->descriptor = lbl_80172DBC[i];
+            DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x, 369, lbl_8062D27C[i].progress, lbl_8062D27C[i].value);
+            if (lbl_8062D27C[i].shakeWaterPending) {
+                ShakeWaveBGWater(x + 35, 404, 45, 100);
+                lbl_8062D27C[i].shakeWaterPending = 0;
+            }
+        }
+        x += 60;
+    }
+}
+
+void DrawCharacterSelectIconRowDimmed(void) {
+    s32 i;
+    s32 x;
+
+    x = 70;
+    CurrentMenuSpritePtr->alpha = 120;
+    for (i = 0; i < 8; i++) {
+        CurrentMenuSpritePtr->descriptor = 16;
+        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x, 369, lbl_8062D27C[i].progress, lbl_8062D27C[i].value);
+        CurrentMenuSpritePtr->descriptor = lbl_80172DBC[i];
+        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x, 369, lbl_8062D27C[i].progress, lbl_8062D27C[i].value);
+        if (lbl_8062D27C[i].shakeWaterPending) {
+            ShakeWaveBGWater(x + 35, 404, 45, 100);
+            lbl_8062D27C[i].shakeWaterPending = 0;
+        }
+        x += 60;
+    }
+    CurrentMenuSpritePtr->alpha = 255;
+}
+
+void GoToCharacterCustomizeMenu(void) {
+    OSCheckHeap(MainHeap);
+    if (CurrentMenuSpritePtr != NULL) {
+        FreeSprite(&CurrentMenuSpritePtr, -1);
+    }
+    if (NextMenuSpritePtr != NULL) {
+        CurrentMenuSpritePtr = NextMenuSpritePtr;
+        NextMenuSpritePtr = NULL;
+    } else {
+        LoadMenuSprite(&CurrentMenuSpritePtr, "MENU1CST.TPL", -1);
+    }
+    RecordsTabSelectionMaybe = 0;
+    SavedGameStateTimer = GameStateTimer;
+    lbl_8069171E = 0;
+    BackMenu = 1;
+    JetSkis[0].looseTight = LooseTightPerCharArray[JetSkis[0].character];
+    JetSkis[0].accelSpeed = AccelSpeedPerCharArray[JetSkis[0].character];
+    lbl_80691DBE = 0;
+    lbl_80691DC0[0] = 0;
+    MenuItemsHighlightInit(lbl_8062D378, 4, JetSkis[0].customColorIdx);
+    LoadMenuJetSkiIfNeeded();
+}
+
 void ExitCharacterCustomizeMenu(void) {
     if (CurrentMenuSpritePtr != NULL) {
         FreeSprite(&CurrentMenuSpritePtr, -1);
     }
     FreeCharacterSelectRiderDataMaybe();
+    OSCheckHeap(MainHeap);
+}
+
+void ExitMultiplayerCharacterSelectMenu(void) {
+    s32 i;
+    s32 bit;
+
+    if (CurrentMenuSpritePtr != NULL) {
+        FreeSprite(&CurrentMenuSpritePtr, -1);
+    }
+    if (NextMenu == 4) {
+        MultiplayerActiveControllerBitfield = 0;
+        for (i = 0, bit = 1; i < 4; i++, bit <<= 1) {
+            if (MultiplayerCharSelectPlayerState[i] == 2 && MultiplayerPortDroppedOut[i] == 0) {
+                MultiplayerActiveControllerBitfield |= bit;
+            }
+        }
+    }
     OSCheckHeap(MainHeap);
 }
 
@@ -177,6 +479,25 @@ void ExitMultiplayerPlayerCountMenuMaybe(void) {
         FreeSprite(&CurrentMenuSpritePtr, -1);
     }
     OSCheckHeap(MainHeap);
+}
+
+// TODO: in case 2 the original loads the floats before the sprite pointer and stores the alpha after the multiply,
+// and its frame is 8 bytes bigger; a Sprite* local for that store gives the frame and leaves 4 lines.
+void UnknownMenu6Draw(void) {
+    Setup2DRenderState();
+    CurrentMenuSpritePtr->descriptor = CurrentMenuSpritePtr->texNumDescriptors - 1;
+    CurrentMenuSpritePtr->alpha = 255;
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 0.0f);
+    if (MenuTransitionState == 1) {
+        MenuArrowBlinkUpdate();
+        CurrentMenuSpritePtr->alpha = MenuArrowBlinkAlpha;
+        CurrentMenuSpritePtr->descriptor = GameKind.numPlayers - 1;
+    } else if (MenuTransitionState == 2) {
+        CurrentMenuSpritePtr->alpha = 255;
+        if ((s32)(10.0f * GameStateTimer) & 1) {
+            CurrentMenuSpritePtr->descriptor = GameKind.numPlayers - 1;
+        }
+    }
 }
 
 void ExitCourseSelectMenu(void) {
@@ -216,8 +537,37 @@ s32 HasUnlockedCourseVariantForWeatherMaybe(s32 course) {
     return 0;
 }
 
+// TODO: 2 lines: the original sign-extends prev again (extsh) before it restores it.
+void CourseSelectCycleWeather(s16 dir) {
+    s32 prev;
+    CourseSelectDifficultyState* state;
+    s32 tries;
+
+    tries = 0;
+    prev = WeatherOrRaceIndex;
+    state = &CourseSelectStates[GameKind.difficulty];
+    WeatherOrRaceIndex += dir;
+    WeatherOrRaceIndex = WeatherOrRaceIndex < 0 ? 4 : WeatherOrRaceIndex;
+    WeatherOrRaceIndex = WeatherOrRaceIndex > 4 ? 0 : WeatherOrRaceIndex;
+    while (!IsWeatherAvailableForCourse(CourseMenuOrder[state->courseSelection], WeatherOrRaceIndex)) {
+        WeatherOrRaceIndex += dir;
+        WeatherOrRaceIndex = WeatherOrRaceIndex < 0 ? 4 : WeatherOrRaceIndex;
+        WeatherOrRaceIndex = WeatherOrRaceIndex > 4 ? 0 : WeatherOrRaceIndex;
+        tries++;
+        if (tries >= 5) {
+            WeatherOrRaceIndex = prev;
+            break;
+        }
+    }
+    if (WeatherOrRaceIndex != prev) {
+        PlaySfx(0xBC, 0x7F, 0x40);
+        MenuMovieStartFadeOut();
+    }
+}
+
 // TODO: registers differ: the original keeps the files pointer in r3 and the counter in r5, and converts weather later.
-s32 IsWeatherAvailableForCourse(s32 course, u8 weather) {
+// weather is s16, not u8: CourseSelectCycleWeather passes WeatherOrRaceIndex with no clrlwi.
+s32 IsWeatherAvailableForCourse(s32 course, s16 weather) {
     s16 first;
     s16 count;
     s16 i;
@@ -233,7 +583,7 @@ s32 IsWeatherAvailableForCourse(s32 course, u8 weather) {
         count = 8;
     }
     for (i = first; i < first + count; i++) {
-        if (weather == lbl_802C9FC4[course][i].weatherType && CourseVariantUnlocked[course][i] == 1) {
+        if ((u8)weather == lbl_802C9FC4[course][i].weatherType && CourseVariantUnlocked[course][i] == 1) {
             return 1;
         }
     }
@@ -297,6 +647,71 @@ void ResetCharacterAndControllerMenuSettings(void) {
     RestoreJsrgeousPalettesOnMemCardExitMaybe = 1;
 }
 
+void ExitAudioSettingsMenu(void) {
+    SaveConfirmPopupFree();
+    if (CurrentMenuSpritePtr != NULL) {
+        FreeSprite(&CurrentMenuSpritePtr, -1);
+    }
+    StreamDeactivate();
+    StreamFree();
+    AudioVisualizerFree();
+    LoadSoundStateStack(3, 0);
+    PlayMusicStream(MenuMusicTrackIdMaybe, -1, 0, 1);
+    if (lbl_806917D8 != -1 || SndFXCheck(lbl_806917D8) != -1) {
+        SndFXKeyOff(lbl_806917D8);
+        lbl_806917D8 = -1;
+    }
+    if (lbl_806917DC != -1 || SndFXCheck(lbl_806917DC) != -1) {
+        SndFXKeyOff(lbl_806917DC);
+        lbl_806917DC = -1;
+    }
+    StopSoundQueueHeadEntry();
+    OSCheckHeap(MainHeap);
+}
+
+// TODO: the original addresses CourseSelectStates from the pooled base CourseInModeAndDifficulty (+0x13C), so it waits
+// for this TU's .bss; its unrolled loop also has no entry guard and steps two row pointers.
+void RecordsSetupCourseListMaybe(void) {
+    CourseSelectDifficultyState* state;
+    s32 i;
+
+    state = &CourseSelectStates[RecordsDifficulty];
+    for (i = 0; i < 10; i++) {
+        CourseInModeAndDifficulty[0][i] = 1;
+        CourseInModeAndDifficulty[1][i] = 1;
+    }
+    CourseInModeAndDifficulty[0][9] = 0;
+    CourseInModeAndDifficulty[0][5] = 0;
+    CourseInModeAndDifficulty[0][0] = 0;
+    switch (RecordsDifficulty) {
+    case 0:
+        state->courseSelection = 1;
+        CourseInModeAndDifficulty[0][6] = 0;
+        CourseInModeAndDifficulty[0][3] = 0;
+        NumUnlockedCoursesMaybe = 5;
+        break;
+    case 1:
+        state->courseSelection = 1;
+        CourseInModeAndDifficulty[0][3] = 0;
+        NumUnlockedCoursesMaybe = 6;
+        break;
+    case 2:
+        state->courseSelection = 1;
+        NumUnlockedCoursesMaybe = 7;
+        break;
+    }
+    if (ChampionshipPodiumFinishes[0] == 0) {
+        CourseInModeAndDifficulty[1][8] = 0;
+        CourseInModeAndDifficulty[1][6] = 0;
+        CourseInModeAndDifficulty[1][3] = 0;
+    } else if (ChampionshipPodiumFinishes[1] == 0) {
+        CourseInModeAndDifficulty[1][6] = 0;
+        CourseInModeAndDifficulty[1][3] = 0;
+    } else if (ChampionshipPodiumFinishes[2] == 0) {
+        CourseInModeAndDifficulty[1][3] = 0;
+    }
+}
+
 // TODO: the original addresses CourseSelectStates from the pooled base CourseInModeAndDifficulty (+0x13C), so it waits
 // for this TU's .bss; it also loads both CourseInModeAndDifficulty bytes (with extsb) before the first compare.
 s32 RecordsCycleCourse(s16 dir) {
@@ -330,6 +745,31 @@ s32 RecordsCycleCourse(s16 dir) {
 }
 
 void fn_800B2898(void) {
+}
+
+// TODO: the original addresses CourseSelectStates, lbl_80631AC8 and lbl_80631CF8 from the pooled base
+// CourseInModeAndDifficulty, so it waits for this TU's .bss.
+void GoToRecordsMenu(void) {
+    OSCheckHeap(MainHeap);
+    if (CurrentMenuSpritePtr != NULL) {
+        FreeSprite(&CurrentMenuSpritePtr, -1);
+    }
+    if (NextMenuSpritePtr != NULL) {
+        CurrentMenuSpritePtr = NextMenuSpritePtr;
+        NextMenuSpritePtr = NULL;
+    } else {
+        LoadMenuSprite(&CurrentMenuSpritePtr, "MENUREC.TPL", -1);
+    }
+    BackMenu = 0;
+    SavedGameStateTimer = GameStateTimer;
+    RecordsDifficulty = 0;
+    RecordsTabSelectionMaybe = 0;
+    lbl_8069171E = 0;
+    RecordsSetupCourseListMaybe();
+    LoadGameDataFromSaveSlot();
+    MenuItemsHighlightInit(lbl_80631AC8, 10, CourseSelectStates[0].courseSelection);
+    MenuItemsHighlightInit(&lbl_80631CF8, 1, CourseSelectStates[0].courseSelection);
+    lbl_80631CF8.unk16 = CourseSelectStates[0].courseSelection;
 }
 
 void ExitRecordsMenu(void) {

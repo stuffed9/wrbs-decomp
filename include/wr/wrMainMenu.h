@@ -14,24 +14,39 @@ typedef struct MenuItemAnim {
     f32 value; // 0xC
     f32 progress; // 0x10
     s16 shakeWaterPending; // 0x14
-    u8 unk16[0x18 - 0x16];
+    s16 unk16; // 0x16
     s16 unk18; // 0x18
     u8 unk1A[0x1C - 0x1A];
 } MenuItemAnim; // 0x1C
 
 void MenuItemsHighlightInit(MenuItemAnim* items, s16 count, s16 selected);
+void MenuItemsTransitionOutUpdateMaybe(MenuItemAnim* items, s16 count, s16 selected);
+void MenuItemsTransitionInUpdateMaybe(MenuItemAnim* items, s16 count, s16 selected);
+void MenuFadeInUpdate(void);
 void ExitCurrentMenu(void);
+s32 CourseSelectCycleCourse(s16 dir);
+void MenuArrowBlinkUpdate(void);
+void MainMenuMoveSubmenuSelection(s16 dir);
+void DrawCharacterSelectIconRow(void);
+void DrawCharacterSelectIconRowDimmed(void);
 void ExitMainMenu(void);
 void ExitCharacterSelectMenu(void);
+void GoToCharacterCustomizeMenu(void);
 void ExitCharacterCustomizeMenu(void);
+void ExitMultiplayerCharacterSelectMenu(void);
 void GoToMultiplayerPlayerCountMenuMaybe(void);
 void ExitMultiplayerPlayerCountMenuMaybe(void);
+void UnknownMenu6Draw(void);
 void ExitCourseSelectMenu(void);
 s32 HasUnlockedCourseVariantForWeatherMaybe(s32 course);
-s32 IsWeatherAvailableForCourse(s32 course, u8 weather);
+void CourseSelectCycleWeather(s16 dir);
+s32 IsWeatherAvailableForCourse(s32 course, s16 weather);
 void SetNextMenu(s32 menu, s32 unused);
 void MenuMovieStartFadeOut(void);
+void ExitAudioSettingsMenu(void);
+void RecordsSetupCourseListMaybe(void);
 s32 RecordsCycleCourse(s16 dir);
+void GoToRecordsMenu(void);
 void ExitRecordsMenu(void);
 void GoToOptionsMenu(void);
 void ExitOptionsMenu(void);

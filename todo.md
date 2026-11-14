@@ -47,6 +47,9 @@
   Only the edges have no `.sdata2`, but `DrawMenuHeaderRect` (first) and the password functions and `InitMaskTexture` (last) use the same `.sbss` globals as the rest (`MainMenuSubmenuOpen`, `BackMenu`, `lbl_8069175C`), so they belong to it too.
   The audio settings, records, options, memory card, rumble and password screens are in it as well, after `MenuUpdate`/`MenuDraw`.
   RecordsCycleCourse reads `CourseSelectStates` (0x8062D164) as `CourseInModeAndDifficulty + 0x13C`, so both are defined in this TU's `.bss`, pooled from 0x8062D028; it can only match once that `.bss` is defined.
+  The same pool blocks MenuFadeInUpdate, CourseSelectCycleCourse, RecordsSetupCourseListMaybe and GoToRecordsMenu, and it reaches at least to `+0x4CE6` (0x80631D0E), inside what dtk calls `JetSkisMenuSnapshot`.
+  The pool shows objects that dtk merged: `CourseInModeAndDifficulty` is `s8[2][12]` (0x18 bytes), then an `s16[12]` at 0x8062D040 (`MenuFadeInPulsePeaked` in the source), then `MenuFadeInPulseValues` at 0x8062D058; `MenuItemAnim` arrays start at 0x80631AC8 (`[10]` in GoToRecordsMenu) and 0x80631CF8 (one item).
+  These names are only `extern` in the source so far: symbols.txt still has the dtk sizes.
   `CourseVariantUnlocked` is compared with `cmpwi` after `lbz`, so it is plain `char` here (declared `u8` in wrResult.c and wrSaveData.c).
 - **wrAnimal.c** is one TU (`find_tu_boundaries.py` finds no boundary inside it); 62 of 63 functions are written (not `UpdateTutDolphinAnimal`), and 45 match.
   Its `.data` strings are reached from the pool base `lbl_8025FD60` (`addis; subi`), so VerifyQuickViewScene waits for `.data`.
