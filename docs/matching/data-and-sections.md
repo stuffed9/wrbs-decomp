@@ -8,6 +8,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   So consecutive `f32` labels in `.sbss` that look like a `Vec` are separate globals: a `Vec` (12 bytes) would be in `.bss` and addressed with `lis; addi`, not `sda21` (wrAnimal's `AnimalRefPlayerPosX`, `Y`, `Z`, InitAnimals).
 - **Small arrays go to `.sdata` too.** An 8-byte table found in `.data` was declared without a size first (quickView's `VtxIndexTypes` and `VtxClrAttrs`, which binView reaches through separate bases).
   An array declared without a size (`names[]`) always goes to `.data` (SMS).
+  Seen here for `const`: a 4-byte `const s8` table in `.rodata` (`lis; addi`) where every small `const` array goes to `.sdata2` (`li rX, Sym@sda21`), with `static`, without a size, local `static`, or 8 bytes long.
+  `extern const s8 Table[];` before `const s8 Table[4] = {...};` put it in `.rodata` and matched (RiderUpdateRewardCeremony's stunt table), so the original probably declared it in a header.
+  The three float tables of the same `.rodata` as one struct also put it there, but MWCC then shares one base between two of them in another function.
 - **Consecutive `f32`s in `.data` passed by address are one array of more than 8 bytes**: separate `static f32`s go to `.sdata` (`li rX, Sym@sda21`).
   Seen here: `static f32 sheepSound[3] = { -2021.18f, -6354.531f, 0.0f };` passed as `&sheepSound[0], &sheepSound[1], &sheepSound[2], &sheepSound[2]` to SoundStackPushAtPosition (InitAnimalsFromAnimalBuoys, 60 wrong lines to 46, the rest is pool offsets and jump-table labels).
 - **String literals of 8 bytes or less go to `.sdata`**, longer ones to `.data`, each in order of first use.

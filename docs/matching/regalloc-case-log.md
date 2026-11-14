@@ -48,6 +48,9 @@ Try this first when the instructions match but the registers or the load order d
 
 When a value's register is too high or too low: a named local ranks below every temp, and declaration order sets the rank among locals.
 
+- **A random index in a local fixes the register of the table load.**
+  Seen here: `SetRiderAnim(playerId, Table[rand() & 3], ...)` loaded the byte into `r0` and sign-extended it into `r4`, where the original loads into `r4`; `i = rand() & 3;` first matched (RiderUpdateRewardCeremony, 2 wrong lines to 0).
+  A cast, `% 4`, `*(Table + ...)` and an `s8` local for the element didn't help; an `s32` local for the element did too.
 - **A local for a derived value adds a truncation.**
   `s16 cx = fbWidth / 2; left = cx - w / 2; right = cx + w / 2;` gave an `extsh` that the original lacks; writing `fbWidth / 2` in both expressions matched (DrawFreeRoamCompass).
 - **Flag locals tested in ternaries can swap their registers.**

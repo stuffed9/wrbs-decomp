@@ -18,6 +18,7 @@ What reserves a slot:
 - **Unused locals.** Unused locals (structs and scalars alike) get a stack slot; used scalars of 4 bytes or less get a register and no slot.
   Seen here: QvInitDynamicNODVDLOAD has a `DVDFileInfo` and a 4-byte local, left over from copy-paste.
   So deleting a "dead" local from a written function can break its frame: the warning `variable / argument 'x' is not used in function` is not a safe cleanup list.
+  Seen here too: an unused `int i;` declared first, the leftover of the sibling's loop counter (RiderGetUpAnimFrame has a loop that RiderGetUpAnimFrameReward lacks), put the `volatile s8` flag 4 bytes lower where the original has it; `PAD_STACK(4)` after the declarations gave the right frame with the flag 4 bytes too high (RiderGetUpAnimFrameReward, 1 wrong line to 0).
   Seen here: removing an unused `Buoy* next` took InitBuoys_800c0688's frame from the original's 0xF8 to 0xF0 (218 wrong lines to 272), and `PAD_STACK(4)` in its place scored 218 again; removing waveBG's unused `s32 sy` cost DrawRippledTileOverlay 665 to 684.
   Removing an unused 4-byte local from 5 other functions changed nothing, because of the round8 above.
   In a function that others inline, an unused local costs each caller a slot only when it has an initializer.
@@ -49,6 +50,9 @@ What reserves a slot:
   Try this first for the other unexplained 4-byte gaps with GX colors.
   It didn't help in DrawFreeRoamMapMaybe: there the frame grows, because ours has its own 4-byte object above the argument copies.
 - **Padding inside a loop or inner block goes below the conversion slots**, where function-level `PAD_STACK` does not (RewardStateInit).
+- **Unexplained frame space above `volatile` flags fits flags declared in an inner block, with the padding at function level.**
+  Seen here: two `volatile s8` flags at 0x10/0x11 with 16 free bytes above them; at function level with `PAD_STACK(16)` they sat at 0x20/0x21, and declared in the `else` block of the function's one `if`/`else`, with `PAD_STACK(16)` at the top, they matched (RiderUpdateRewardCeremony, 6 wrong lines to 0).
+  The 16 bytes themselves are still unexplained.
 - **`Mtx` and `Vec` are not 8-aligned**: `StackFrameEABI_GetTypeAlignment` gives them 4, so a local sitting 4 bytes off from the original is a missing or extra object, not alignment.
   `refs/mwcc` allocates the `locals` list from the bottom up, then the temporaries, and rounds the total to 8.
 - Each int-to-float conversion site reserves 8 bytes (SMS).
