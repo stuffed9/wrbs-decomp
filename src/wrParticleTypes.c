@@ -98,17 +98,16 @@ void RespawnRainParticles(ParticleSystem* ps) {
     Vec forward;
     Vec up;
     Vec side;
-    u32 player;
     u32 i;
-    s32 perPlayer;
     PSParticle* particles;
-    Vec* positions;
+    Vec* positions = ps->posBufs[PSPosBufferIdx];
+    s32 perPlayer;
     PSParticle* p;
+    u32 player;
     u16 vtx;
 
     perPlayer = ps->desc.maxParticles / NumHumanPlayers;
     particles = ps->particles;
-    positions = ps->posBufs[PSPosBufferIdx];
     for (player = 0; player < NumHumanPlayers; player++) {
         forward.x = Cameras[player].camForward.x;
         forward.y = Cameras[player].camForward.y;

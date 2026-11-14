@@ -413,8 +413,8 @@ void DrawAnimalModel(s16 animalIdx) {
     CurTexPalette = AnimalQvStructArray[animalIdx].texPalette;
     CurScenePtr = AnimalQvStructArray[animalIdx].scenePtr;
     if (numMtxs > 10) {
-        remainder = numMtxs % 10;
         quot = numMtxs / 10;
+        remainder = numMtxs % 10;
         numBatches = remainder != 0 ? quot + 1 : quot;
         count = 10;
         start = 0;

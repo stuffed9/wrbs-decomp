@@ -840,16 +840,16 @@ void TriggerRivalBumpDodgeMaybe(s32 playerId) {
     JetSki* jetSki = &JetSkis[playerId];
     f32 minDist = 100.0f;
     u8 _[16];
-    s32 nearest;
-    s32 i;
     JetSki* other;
+    s32 i;
+    s32 nearest;
     JetSki* rival;
     f32 dist;
     f32 dot;
     f32 speedDiff;
-    Vec forward;
     Vec toRival;
     Vec cross;
+    Vec forward;
 
     if ((GameKind_80690fe6 != 0 && GameKind_80690fe6 != 3) || jetSki->impactMagWithOtherJetSki < 0.1f * jetSki->crashThresholdOtherJetSki ||
         jetSki->impactMagWithOtherJetSki > 1.5f * jetSki->crashThresholdOtherJetSki || jetSki->curSpeed < KMH_TO_UNITS(60.0f) || jetSki->dolphinMode ||
