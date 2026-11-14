@@ -460,7 +460,7 @@ void RiderUpdateCrash(JetSki* jetSki, s32 playerId) {
     HullPoint* point;
     RiderJoint* joint;
     f32 dot;
-    f32 upright;
+    PAD_STACK(8);
 
     if (jetSki->crashPendingMaybe) {
         jetSki->speedLurchPhaseMaybe = 0;
@@ -504,8 +504,7 @@ void RiderUpdateCrash(JetSki* jetSki, s32 playerId) {
             jetSki->crashPendingMaybe = 0;
             jetSki->hitOtherJetSkiMaybe = 0;
         } else {
-            upright = lbl_802BCA00[0][jetSki->character];
-            if (jetSki->upDir.y > upright + (1.0f - upright) * lbl_80171C68[0][jetSki->committedCharacter]) {
+            if (jetSki->upDir.y > lbl_802BCA00[0][jetSki->character] + (1.0f - lbl_802BCA00[0][jetSki->character]) * lbl_80171C68[0][jetSki->committedCharacter]) {
                 jetSki->fallOntoGroundMaybe = 0;
                 jetSki->crashPendingMaybe = 0;
                 jetSki->hitOtherJetSkiMaybe = 0;
