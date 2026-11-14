@@ -312,7 +312,7 @@ typedef struct JetSki {
     f32 shoulderLeanAmount; // 0x1060
     s32 overtakeWaveState; // 0x1064
     s32 dodgeAnimState; // 0x1068
-    u32 speedLurchPhaseMaybe; // 0x106C
+    s32 speedLurchPhaseMaybe; // 0x106C
     s32 lookAtRacerState; // 0x1070
     s32 lookAtRacerTimer; // 0x1074
     Vec barrelRollImpulsePrev; // 0x1078

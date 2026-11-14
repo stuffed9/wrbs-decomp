@@ -31,12 +31,6 @@ typedef struct VoiceQueue {
     VoiceQueueEntry pool[15];
 } VoiceQueue;
 
-typedef struct CharacterVoices {
-    u32 unk0[3];
-    u32 turboStartFxId; // 0x0C
-    u32 unk10[2];
-} CharacterVoices;
-
 extern s32 VoiceVolSetting;
 extern s16 TransitionStateMaybe;
 extern JetSki JetSkis[];

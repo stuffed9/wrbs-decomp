@@ -8,6 +8,14 @@
 typedef struct VoiceQueue VoiceQueue;
 typedef struct VoiceQueueEntry VoiceQueueEntry;
 
+// The voice clips of one character
+typedef struct CharacterVoices {
+    u32 unk0[3];
+    u32 turboStartFxId; // 0x0C
+    u32 unk10; // 0x10: said when a wall hit is predicted at speed (ComputeRiderLeanPoseBlendMaybe)
+    u32 unk14; // 0x14
+} CharacterVoices;
+
 void InitSoundQueue(u32 fxIdBase, u32 fxCount, s32 idleFxId, u32 flags);
 void SoundQueueInsertBefore(VoiceQueue* queue, VoiceQueueEntry* beforeEntry, VoiceQueueEntry* newEntry);
 void SoundQueueUnlink(VoiceQueue* queue, VoiceQueueEntry* entry);
