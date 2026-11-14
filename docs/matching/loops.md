@@ -75,6 +75,11 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   In BuildProgressGates the original's `mulli r3, r0, 0x168` multiplies the `0` of the counter, which is what the start of a strength-reduced `&TrackBuoyArray[i]` looks like.
 - **Two pointer steps before the counter's `addi` are `p++; q++;` at the end of the body, with only `i++` in the `for`.**
   Seen here: `for (i = 0; i < n; i++, dst++, src++)` put the counter first; moving `dst++; src++;` to the end of the body matched (UpdateAnimalPrisms, 2 wrong lines to 0, and UpdateAnimalOBBs).
+  The `addi`s of a `for` step come out in the order the step lists them, so `for (...; dst++, src++, j++)` is the same fix without moving them into the body.
+  Seen here: UpdateBreakables (3 wrong lines to 1) and IsCullCellInFrustum (`plane++, i++`, 8 to 6).
+- **A loop that counts the entries of a terminated list into a global, with the original testing and walking the list in one register, is indexed by that global**: `while (List[Count].x != 0 && ...) Count++;`, not a pointer local that walks the list.
+  Seen here: InitCourseCulling matched with both of its counting loops written that way and the `GameKind`/`CourseId` globals read at each use (24 wrong lines to 0); the pointer-walk version kept a copy of the list head.
+  rewrite_search found the lead (its best candidate read the list head in the condition, which changes the logic, but scored 2).
 - **A counter incremented after the strength-reduced pointer of an inner loop (`addi rP, rP, 1; addi rT, rT, 1; bdnz`), and the outer counter's `li 0` before the others, is a `for` that carries the counter in its step.**
   Seen here: `for (i = 0, total = 0, cleared = 0; i < 8; i++) { for (j = 0; j < n[i]; j++, total++) { if (a[i][j] == 1) cleared++; } }` matched, where `total = 0; cleared = 0;` before the loop and `total++` in the body put both pairs in the other order (MarkTutorialLessonCleared, 4 wrong lines to 0, and the same loop in TutorialCheckSuccessConditionsMaybe_800e5298 and InitTutorial).
 - **A loop writing `a[j]` in a stack array keeps it in memory**, reloading after each store; straight-line `a[0]`, `a[1]` is scalarized into registers.
