@@ -7,9 +7,11 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   With `int i` the guard is folded away (wrMusic `InitMusicStreamState`, `ShuffleMusicTracks`). Also seen here: the inner `for (k = 2; k <= 13; k++)` of `InitSinTable` kept its `cmpwi 0xd; bgt` guard once `k` was `s32` (13 wrong lines to 0).
   Seen here too: `for (i = 0; i < 24; i++)` over a table of joint index pairs kept `cmpwi 0x18; bge` with `s32 i` and lost it with `int i`, like the original; stepping a `link++` pointer instead unrolled by 6 instead of 8 (InitRiderJointLinks).
   Seen here too: `for (i = 0; i < 30; i++) samples[i] = 0.0f;` came out as 24 stores and a tail loop from 24 with no guard with `int i`, like the original, and kept a `cmpwi 0x1e; bge` guard with `s32 i` (ResetRiderPoseStateMaybe, 17 wrong lines to 0).
+  Seen here too: `for (i = 0; i < 10; i++) { a[i] = 1; b[i] = 1; }` unrolled by 8 with no guard and its tail loop came from `int i`; `s32 i` added `cmpwi 0xa; bge` (RecordsSetupCourseListMaybe, 23 wrong lines to 0).
 - **A chained init makes the loop's start unknown.**
   `li rJ, 0; mulli rP, rJ, 0x14; subfic rC, rJ, 0xd2; cmpwi rJ, 0xd2; mtctr rC; ...; bge`, with no unrolling and a guard kept, is `for (j = total = ready = 0; ...)` (CreditsStateUpdate).
   Seen here: the outer loop's `li; mulli; ...; b cond` came from `for (i = active = 0; ...)`, while `i = 0, active = 0` and separate statements fold the guard.
+  Seen here too: a count of `state[i] == 2` over 4 entries came out fully unrolled from `ready = 0; for (i = 0; i < 4; i++)`, and as the original's `li r6, 0; subfic; cmpwi r6, 4; mtctr; bge` ctr loop from `for (i = ready = 0; i < 4; i++)` (MultiplayerCharacterSelectWaitReady, 43 wrong lines to 0).
   The cause is in `detect_counting_loop` (`LoopDetection.c`): the counter's definition is a copy, not a `li`, so it becomes an `isUnknownCountingLoop`.
   A second loop in the same function with a plain `j = 0` was unrolled as usual.
   Seen here: a count loop after another loop, `pending = 0; for (i = 0; i < 8; i++)`, was unrolled 8 times, and `for (i = pending = 0; ...)` gave the original's `subfic; cmpwi; mtctr; bge` (PollAsyncTexPaletteLoadsMaybe_80011350, 77 wrong lines to 0).

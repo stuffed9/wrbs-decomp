@@ -67,6 +67,17 @@ void ResetCharacterAndControllerMenuSettings(void);
 void CourseSelectUpdate(void);
 void OptionsMenuUpdate(void);
 void DrawMultiplayerCharSelectDividerLines(void);
+void GoToAudioSettingsMenu(void);
+void MultiplayerCharacterSelectWaitReady(s32 port);
+void PickChampionshipWeatherForecast(void);
+void MultiplayerPlayerCountMenuUpdate_800a55cc(void);
+void CourseSelectDraw(void);
+void InitCourseMenu(void);
+void GoToCharacterSelectMenu(void);
+void MainMenuDraw(void);
+void AssignCpuCharacters(s32 numHumans);
+void GoToMainMenu(void);
+void GoToCourseSelectMenu(void);
 
 // Not decompiled yet: these signatures come from their callers.
 void UpdateButtonBitmasks(void);
