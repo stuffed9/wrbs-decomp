@@ -95,6 +95,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `for (i = count = 0; ...)` gave `li rI, 0; slwi rP, rI, 2`, where `count = 0; for (i = 0; ...)` folds the shift (GetSizeOfSetupDLListP).
 - **A full `for (c = 0; c < 4; c++)` can stay in the code with its tests of a constant.**
   Seen here: `clrlwi. r0, r5, 31` on `li r5, 0`, then `li r5, 1`, and so on, comes from `(c & 1) ? a : b` in a loop that MWCC unrolled completely without propagating `c` (`IsCullCellInFrustum`).
+- **`stb rI, 0(rP); addi rP, rP, 1; addi rN, rN, 1` in a conditional fill is `*p++ = i; n++;`, not `a[n++] = i`.**
+  Seen here: `p = candidates; ... if (*forecast == table[i].weather) { *p++ = i; n++; }` (PickWeatherVariantPerCourse).
+  The compared byte was loaded through an address computed once before the loop (`add r6, r0, rR` after the `lwz` of the global pointer, `lbz 0(r6)` inside), which is a pointer local, `forecast = &lbl_80690AA8[race];`: with `lbl_80690AA8[race]` in the condition, MWCC reloaded the global pointer in the loop because the `u8` stores may alias it.
+  With declaration moves from rewrite_search on top, the function went from 60 wrong lines (17 with registers masked) to 51 (7).
 - **Pointer advances merge** (SMS): `*p++ = a; *p++ = b;` and `p[0]`/`p[1]` plus `p += 2` all give one `addi`.
 - **A statement after the loop body vs in the `for`**: `for (...; i *= 2, half >>= 1)` gives `slwi` before `srawi`, and `half >>= 1;` at the end of the body gives them in the other order (FFTInitBitReverseTable).
 - **An `s32` bound keeps the loop guard as a compare of the counter; an `int` bound folds it.**

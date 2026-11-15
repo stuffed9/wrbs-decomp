@@ -66,6 +66,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The chain read `jetSki->anim` at each operand: with a local `anim`, MWCC merged `anim == 7 || anim == 8` into `subi; cmplwi 1`.
 - **An empty loop that unrolls had a dead read in its body.**
   Seen here: `srwi. r0, r3, 3; mtctr; beq; bdnz; andi. r3, r3, 7; ...; bdnz` with nothing inside comes from a bare `JetSkis[i].character;` in the body; `{}`, `;`, `(void)0`, `if (i) {}` and a dead local keep a plain `bdnz` (InitRaceSessionAndPlayers).
+  Seen here too: an empty `s16` loop that unrolled into compare-and-branch loops with `{}` too, but only the dead read `lbl_80632A70[course][race];` gave the dead `b <exit>; b <loop test>` that the original has after the outer loop (PickWeatherVariantPerCourse, 60 wrong lines to 57).
 - **Dead computations survive.**
   A comparison whose result is never used can stay in the asm (OnMusicStreamStatusFetched).
   Ghidra hides it; read the asm.
@@ -132,6 +133,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The same file wraps indices with two ternaries in a row: `sel = sel < 0 ? n - 1 : sel; sel = sel >= n ? 0 : sel;`, each followed by `extsh` and a store (MainMenuMoveSubmenuSelection, CourseSelectCycleWeather).
 - **`bge L; b M; L:` for a clamp of `t` into `[0, max]` is a nested ternary.**
   Seen here: `frac = t < 0.0f ? 0.0f : (t > 0.9999f ? 0.9999f : t);` where `frac = 0.0f; if (!(t < frac)) { frac = 0.9999f; if (!(t > frac)) frac = t; }` gave other branches (UpdatePlayerCoursePosition, 233 to 197 by try_variants).
+- **One `extsh` and one store after a chain of compares with a constant in each arm (`li rX, 1; b L; ... li rX, 4; L: extsh; sth`) is a nested ternary.**
+  Seen here: `GameKind.kind = v == 0x40 ? 0 : v == 0x80 ? 1 : v == 0xC0 ? 2 : 4;` and `GameKind.difficulty = d == 0x10 ? 0 : d == 0x20 ? 1 : 2;`, where the `if`/`else if` chains stored in every arm (ExitPasswordMenu, 62 wrong lines to 26; the rest is unsplit `.data`).
+  The same for a pointer local: `forecasts = n < 64 ? Low : n < 128 ? Mid : High;` sets `r3` in each arm, where the `if` chain gave `addi r0; mr r3, r0` (ExitPasswordMenu, 26 to 23).
+  rewrite_search tries this as `if_to_ternary`.
 - **Identical bodies after compares with different constants are separate `else if` branches.**
   Seen here: `else if (anim == ANIM_HEEL_CLICKER && frame == last) {...} else if (anim == ANIM_SUPERMAN && ...)` with the same body; one `if (a == X || a == Y || ...)` merged them (AwardStuntTurboMaybe, 145 wrong lines to 15).
   A compare that fails jumps to the next value's test, so the frame check is in the `else if` condition, not inside the branch.

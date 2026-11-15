@@ -2,7 +2,7 @@
 """Searches source rewrites of one function, taken from the fixes recorded in docs/matching/.
 
 Each rewrite is a spelling that a developer could have written (declaration order, block locals
-moved to the top, ternary vs if, split or merged initializers, chained assignments, x++ forms,
+moved to the top, ternary vs if or an if/else if chain, split or merged initializers, chained assignments, x++ forms,
 integer types, swapped independent statements, an inlined local, a re-read instead of a local copy,
 a flipped if/else, PAD_STACK removed). Unlike the permuter, it never adds dead code, so a result
 can be committed once its caveat is checked. It tries every single rewrite, then pairs of the most
@@ -67,8 +67,10 @@ KINDS = {
     "merge_init": ("a leading `x = e;` becomes the initializer of `x`",
                    "stack-frame.md: `T x = f();` vs `T x; x = f();`"),
     "ternary_to_if": ("`x = c ? a : b;` becomes an if/else", "stack-frame.md: A ternary costs a 4-byte slot"),
-    "if_to_ternary": ("an if/else that assigns one variable becomes a ternary",
-                      "stack-frame.md: A ternary costs a 4-byte slot"),
+    "if_to_ternary": ("an if/else (or an if/else if/.../else chain) that assigns one variable becomes a "
+                      "(nested) ternary",
+                      "stack-frame.md: A ternary costs a 4-byte slot; control-flow.md: One `extsh` and one store "
+                      "after a chain of compares"),
     "chain_split": ("`a = b = e;` becomes `b = e; a = b;`",
                     "stack-frame.md: A clamp ternary chained into a global's assignment costs no slot"),
     "chain_merge": ("`b = e; a = b;` becomes `a = b = e;`",
@@ -537,6 +539,26 @@ def gen_ternary(fname, lines, ll):
             new = [ind + "%s = %s ? %s : %s;" % (sa1[0], c, sa1[2], sa1[0])]
             yield "if_to_ternary", "`if (%s) %s = ...` as a ternary" % (c, sa1[0]), "", \
                 {fname: replace_ranges(lines, [(l.a, nxt.b, new)])}
+        # if / else if / ... / else, each arm assigning the same variable: a nested ternary
+        arms, j = [(c, sa1[2])], k + 2
+        while j + 1 < len(ll) and ll[j + 1].kind == "stmt":
+            me = re.match(r"^\} else if \((.*)\) \{$", ll[j].code)
+            sa = split_assign(ll[j + 1].code)
+            if not sa or sa[1] != "=" or sa[0] != sa1[0]:
+                break
+            if me:
+                arms.append((me.group(1), sa[2]))
+                j += 2
+            elif ll[j].code == "} else {" and j + 2 < len(ll) and ll[j + 2].code == "}":
+                if len(arms) >= 2:
+                    expr = sa[2]
+                    for cond, val in reversed(arms):
+                        expr = "%s ? %s : %s" % (cond, val, expr)
+                    yield "if_to_ternary", "if/else if chain on `%s` as nested ternaries" % sa1[0], "", \
+                        {fname: replace_ranges(lines, [(l.a, ll[j + 2].b, [ind + "%s = %s;" % (sa1[0], expr)])])}
+                break
+            else:
+                break
 
 
 INV = {"<": ">=", ">=": "<", ">": "<=", "<=": ">", "==": "!=", "!=": "=="}

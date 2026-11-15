@@ -3178,19 +3178,20 @@ void PickChampionshipWeatherForecast(void) {
 }
 
 // For each course and race, picks one of the course's weather variants whose weather is the forecast's.
-// TODO: the original fills candidates through a stepped pointer while still counting n, and computes
-// &lbl_80690AA8[race] once per race; it uses 16 saved registers to our 13. `*p++ = i; n++;` reloads the forecast
-// in the loop instead (61).
+// TODO: the original sign-extends race before the candidates memset and keeps it in a saved register (16 saved
+// registers to our 13, frame 0x58 to 0x50); the rest is register colouring.
 void PickWeatherVariantPerCourse(void) {
     s16 first;
     s16 count;
-    s16 course;
     s16 race;
-    s16 i;
+    s16 course;
     s16 pick;
     u8 n;
-    u8 variant;
+    s16 variant;
     u8 candidates[8];
+    u8* p;
+    u8* forecast;
+    s16 i;
 
     if (GameKind.difficulty == 0) {
         first = 0;
@@ -3207,9 +3208,12 @@ void PickWeatherVariantPerCourse(void) {
         for (race = 0; race < count; race++) {
             n = 0;
             memset(candidates, 0, sizeof(candidates));
+            forecast = &lbl_80690AA8[race];
+            p = candidates;
             for (i = first; i < first + count; i++) {
-                if (lbl_80690AA8[race] == lbl_802C9FC4[course][i].weatherType) {
-                    candidates[n++] = i;
+                if (*forecast == lbl_802C9FC4[course][i].weatherType) {
+                    *p++ = i;
+                    n++;
                 }
             }
             if (n == 0 || n > count) {
@@ -3226,7 +3230,10 @@ void PickWeatherVariantPerCourse(void) {
         }
     }
     for (course = 0; course < 10; course++) {
+        // TODO: only a dead read gives the unrolled empty loop and its trailing branches, so this is probably
+        // stripped debug code
         for (race = 0; race < count; race++) {
+            lbl_80632A70[course][race];
         }
     }
 }
@@ -3690,7 +3697,10 @@ void GoToPasswordMenu(void) {
     BackMenu = 0;
 }
 
-// TODO: the original reads the forecast tables from a pooled .data base (CharacterStatBarValues + 0xF4...).
+// TODO: the original reads the forecast tables from a pooled .data base (CharacterStatBarValues + 0xF4...), and
+// keeps that base and GameKind in r31 and r30 (frame 0x28).
+// TODO: the original stores GetWeatherIndexForDifficulty's result with no extsh, which a s16 return type in the
+// prototype here gives, but the callee in wrRace.c matches only as s32.
 void ExitPasswordMenu(void) {
     u8(*forecasts)[8];
 
@@ -3701,22 +3711,8 @@ void ExitPasswordMenu(void) {
         GameKind.maxBuoyMisses = 5;
         GameKind.numLaps = 3;
         GameKind.unk10 = 0;
-        if (lbl_80691B5A == 0x40) {
-            GameKind.kind = 0;
-        } else if (lbl_80691B5A == 0x80) {
-            GameKind.kind = 1;
-        } else if (lbl_80691B5A == 0xC0) {
-            GameKind.kind = 2;
-        } else {
-            GameKind.kind = 4;
-        }
-        if (lbl_80691B58 == 0x10) {
-            GameKind.difficulty = 0;
-        } else if (lbl_80691B58 == 0x20) {
-            GameKind.difficulty = 1;
-        } else {
-            GameKind.difficulty = 2;
-        }
+        GameKind.kind = lbl_80691B5A == 0x40 ? 0 : lbl_80691B5A == 0x80 ? 1 : lbl_80691B5A == 0xC0 ? 2 : 4;
+        GameKind.difficulty = lbl_80691B58 == 0x10 ? 0 : lbl_80691B58 == 0x20 ? 1 : 2;
         GameKind.course = lbl_80691B5A == 0x40 ? 0 : lbl_80691B56;
         if (GameKind.kind == 1) {
             GameKind.weather = GetWeatherIndexForDifficulty(GameKind.difficulty, lbl_80691B54);
@@ -3726,13 +3722,9 @@ void ExitPasswordMenu(void) {
             GameKind.weather = 20;
         } else {
             ResetChampionshipProgress();
-            if (lbl_80691B54 < 64) {
-                forecasts = ChampionshipForecastsLow;
-            } else if (lbl_80691B54 < 128) {
-                forecasts = ChampionshipForecastsMid;
-            } else {
-                forecasts = ChampionshipForecastsHigh;
-            }
+            forecasts = lbl_80691B54 < 64    ? ChampionshipForecastsLow
+                        : lbl_80691B54 < 128 ? ChampionshipForecastsMid
+                                             : ChampionshipForecastsHigh;
             lbl_80690AA8 = forecasts[lbl_80691B54 % 64];
             PickWeatherVariantPerCourse();
         }
