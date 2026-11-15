@@ -865,7 +865,7 @@ static void AudioVisualizerFFTToSamples(StereoSample* samples) {
 }
 
 // TODO: registers, and the frame is 8 too small; the original saves fewer registers and has a pointer to pos in r28
-void AudioVisualizerDraw(GXTexObj* mask, s32 x0, s32 y0, s32 x1, s32 y1, GXColor* color, f32 u0, f32 v0, f32 u1,
+void AudioVisualizerDraw(GXTexObj* mask, s32 x0, s32 y0, s32 x1, s32 y1, GXColor color, f32 u0, f32 v0, f32 u1,
                          f32 v1) {
     s16 pos[4][2] = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
     f32 uv[4][2] = {{0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}};
@@ -938,7 +938,7 @@ void AudioVisualizerDraw(GXTexObj* mask, s32 x0, s32 y0, s32 x1, s32 y1, GXColor
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
         GXSetNumTexGens(1);
         GXSetNumTevStages(1);
-        GXSetTevColor(GX_TEVREG1, *color);
+        GXSetTevColor(GX_TEVREG1, color);
         GXSetTevKAlphaSel(GX_TEVSTAGE0, GX_TEV_KASEL_1);
         GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
         GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_TEXC, GX_CC_C1, GX_CC_ZERO);

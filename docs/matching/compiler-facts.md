@@ -106,6 +106,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A struct passed by value (`GXColor`) is copied to a fresh stack slot for each call and the callee gets a pointer to the copy**, so `lwz r0, N(r1); stw r0, M(r1); addi r9, r1, M` before each call, one slot per call site, and a pointer that a loop keeps in a callee-saved register (`mr r9, r31`).
   A prototype with `GXColor*` and a local copy per call gives the same copies but keeps `&tint` out of a register, and never matches the saved-register count.
   Seen here: `DrawNameEntrySpriteDuotone(.., GXColor color0, GXColor color1)` and `DrawRippledTileOverlay(.., GXColor tintColor, ..)` taking the colors by value (DrawRecordNameEntryBackgroundMaybe 113 to 58 wrong lines, DrawPasswordEntryBackgroundMaybe 45 to 26, PasswordEntryDraw 108 to 2).
+  Seen here too: AudioSettingsDraw passes `addi r8, r1, 0x8` to AudioVisualizerDraw after copying its local color there, so that parameter is `GXColor color`, not the `GXColor*` the callee had; AudioVisualizerDraw's own code is the same either way (258 wrong lines before and after), so only the caller shows it.
   The callee's code is the same for both spellings (waveBG's score didn't change).
 - **`clrlwi r0, r3, 24; xoris r0, r0, 0x8000` before an int-to-float conversion is `x & 0xFF`, not a `(u8)` cast.**
   Seen here: `(u8)rand() * c` used the unsigned conversion with no `xoris`, `(f32)rand() * c` had no `clrlwi`, and `(rand() & 0xFF) * c` gave both, as the original does (UpdateLightning).

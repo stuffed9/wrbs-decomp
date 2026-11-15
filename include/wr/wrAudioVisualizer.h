@@ -27,7 +27,7 @@ void AudioVisualizerDrawTexturedQuad(s32 (*quad)[2], s32 (*uvs)[2], u8* out, s32
 void AudioVisualizerUpdateSpectrum(StereoSample* samples, u8 (*peaks)[3], u8 (*bars)[2], s32 numSamples);
 void AudioVisualizerUpdateBlurWaveform(StereoSample* samples, s32 numSamples);
 void AudioVisualizerUpdateZoomWaveform(StereoSample* samples, s32 numSamples);
-void AudioVisualizerDraw(GXTexObj* mask, s32 x0, s32 y0, s32 x1, s32 y1, GXColor* color, f32 u0, f32 v0, f32 u1, f32 v1);
+void AudioVisualizerDraw(GXTexObj* mask, s32 x0, s32 y0, s32 x1, s32 y1, GXColor color, f32 u0, f32 v0, f32 u1, f32 v1);
 void AudioVisualizerFree(void);
 void AudioSettingsComputeSpeakerLevels(s32 mode, u8* levels);
 
