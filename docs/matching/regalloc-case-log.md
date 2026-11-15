@@ -26,6 +26,8 @@ Try this first when the instructions match but the registers or the load order d
   The scheduler moves loads, but the colouring keeps the source order, so swapping two statements can fix the registers and leave the instructions in the same order.
   Seen here: `positions = ...; colors = ...;` matches although the asm loads `colors` first (UpdateSplashParticles), and `NumStuntRings++; total = ++NumBreakables;` matches although the asm stores `NumBreakables` first (LoadStuntRingsFromBlock).
   Try this before temps or aliases: it is cheap, and in UpdateSplashParticles it beat every spelling with extra pointer variables.
+- **A pointer local whose address is computed before the first store in the original is an initializer.**
+  Seen here: `CourseSelectDifficultyState* state = &CourseSelectStates[RecordsDifficulty];` matched, where `state = ...;` after the first `CurrentMenuSpritePtr->color1 = ...;` store scheduled the `lha`/`mulli` after it (RecordsDrawCourseTitle, 20 wrong lines to 0).
 - **`x = ++x % n`**: a store of `x + 1` followed by a modulo of the same value without reloading it (wrBreakable `NextFragment`).
   `x++; x = x % n;` reloads, `x = (x + 1) % n` stores once.
 - **Values computed before the statements that store them**: a `mulli` for `% 60` and `% 1000` ahead of the first `stb` means `secs = ...; ms = ...;` come first, followed by the stores (DrawOpeningRecordTime: 64 wrong lines to 0).
@@ -123,6 +125,7 @@ When an address `addi`/`mr` differs, or a base or element pointer is in the wron
   Seen here: indexing `RaceContexts[racer].raceFinished` and `RaceContexts[racer].retireStatus` directly instead of through `RaceContext* ctx`, and writing `PadStatus[PlayerPadIdxMaybe[PlayerWindowToRender]].triggerRight` out at each use instead of through `status`, let the compiler share the address and took the function from 42 wrong lines to 11 (PlayerControlJetSki).
 - **A loop pointer set up with no copy before the loop is `Array[i]`, even when the loop reads many fields.**
   Seen here: `Cameras[i].camPos.x` and `SunVisible[i]` matched, and `Camera* cam` with `cam++` added a `mr` and put the setup in another order (UpdateSunVisibility, 83 wrong lines to 0).
+  Seen here too with a pointer parameter: `items[i].state`, `items[i].progress`... in every case of a `switch` matched, where `items->` with `items++` at the end of the loop gave the right instructions with the parameters and the pointer in other registers (MenuItemsHighlightUpdate, 98 wrong lines to 0 on the try_variants scale; its sibling MenuItemsHighlightInit matches with `items++`).
 
 - **`add rT, rBase, rOff` then `addi rS, rT, 0` at entry, with the first field load through `rT`, is the first field read through the array, not the new pointer.**
   Seen here: `JetSki* jetSki = &JetSkis[playerId]; s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;` built the pointer straight into its saved register, where `skeleton = jetSki->e00_...` added the copy (BuildCowboyPose, BuildBulletPose, BuildFlipSubPose and BuildBackwardsPose of wrRiderStuntPose, 4 wrong lines to 0 each, found by try_variants).

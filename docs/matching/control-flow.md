@@ -102,10 +102,12 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **m2c's `switch (x) /* irregular */` with three or four cases can be an `if`/`else if` chain.**
   Seen here: in ProcessJetSkiInput_800948e0, `if (anim == ANIM_HOLD_ON) ... else if (anim == ANIM_BACKWARDS || anim == ANIM_STANDING) ... else if (anim == ANIM_HANDSTAND)` reloads the field for each test, as the original does, and a `switch` tests it in sorted order instead.
   Together with putting the "input disabled" branch first, this took the function from 223 wrong lines to 39.
+  Seen here too: `if (GameKind.difficulty == 0) ... else if (... == 1) ... else if (... == 2)` gave the original's `extsh.` and `cmpwi` chain, where a `switch` gave a compare tree (DrawCourseIcons, 67 wrong lines to 16).
 
 - **`extsh. r0, rX; beq end` right before a compare tree on the same `rX` is `else if (x != 0) { switch (x) ... }`.**
 - **A `case` with no `b` to the end, right before the `default` code, is a missing `break`.**
   Seen here: `case 1: field = 0; qv = ...; objIdx = 7;` falls through into `default: field = 0; break;` in the original (BuildCourseOutBuoyGrid); the case order in the source (`2, 3`, then `4`, then `1`) is also the order of the blocks.
+  Seen here too: m2c listed `default` first for a body shared by `case 4: case 5: case 6:` (and an uninitialized default), and writing those labels first in the `switch`, before `case 0`, put the block where the original has it (DrawMenuHeaderRect, 16 wrong lines to 0).
   Seen here: the roll windup in UpdateJetSkiPhysicsParamsAndTricks; `case 0: break;` inside the `switch` gives another tree.
 
 - **`li r0, A; cmpwi; beq L; cmpwi; beq L; ...; bne M; L: li r0, B; M:` is a local set to `A`, then set to `B` by an `if` with an `||` chain.**

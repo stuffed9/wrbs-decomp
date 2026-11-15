@@ -1,11 +1,15 @@
 #include <dolphin.h>
+#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <placeholder.h>
 #include <wr/coursefiles.h>
 #include <wr/gamekind.h>
+#include <wr/guitext.h>
 #include <wr/image.h>
 #include <wr/jetski.h>
 #include <wr/sprite.h>
+#include <wr/timerecord.h>
 #include <wr/wave.h>
 #include <wr/waveBG.h>
 #include <wr/wrMainMenu.h>
@@ -32,7 +36,7 @@ void PasswordEntryInit(void);
 void PasswordEntryUpdate(void);
 void PasswordEntryDraw(void);
 
-// Not decompiled yet.
+// Defined later in the file, or not decompiled yet.
 void ExitPasswordMenu(void);
 void CourseSelectExhibitionUpdate(void);
 void CourseSelectChampionshipUpdate(void);
@@ -41,7 +45,8 @@ void CourseSelectTimeAttackUpdate(void);
 void CourseSelectMultiplayerUpdate(void);
 void CourseSelectFreeRoamUpdate(void);
 void MenuMovieFadeUpdate(void);
-void SwitchToNextMenu(void);
+s32 SwitchToNextMenu(void);
+void GoToMultiplayerCharacterSelectMenu(void);
 void MainMenuGameModeSelectUpdate(void);
 void MainMenuSubmenuUpdate(void);
 void CharacterSelectUpdate(void);
@@ -89,6 +94,7 @@ void InitCourseSelectAvailability(void);
 void DrawMenuHeaderRect(u32 alpha);
 void MainMenuGameModeListDraw(void);
 void MainMenuSubmenuDraw(void);
+void DrawWeatherSelector(void);
 
 extern OSHeapHandle MainHeap;
 extern s32 NumPads;
@@ -104,6 +110,7 @@ extern s16 MultiplayerActiveControllerBitfield;
 extern s32 MultiplayerPortDroppedOut[4];
 extern CourseFiles lbl_802C9FC4[10][21];
 extern s16 IsExhibition;
+extern s16 NumCoursesForMode;
 extern s16 lbl_802CD2A0[10][3];
 extern s16 lbl_80632A70[10][8];
 extern u8* lbl_80690AA8;
@@ -115,6 +122,9 @@ extern u32 ScreenTransitionFlags;
 extern s16 TransitionStateMaybe;
 extern s16 InCharacterCustomizeScreen;
 extern u32 ButtonDownBitfield[4];
+extern u32 ButtonPressedBitfield[4];
+extern u32 PreviousButtonBitfield[4];
+extern PADStatus PadStatus[4];
 extern s16 lbl_8069173C;
 extern f32 CharToCourseTransitionVal;
 extern s16 SubmenuSelection;
@@ -163,6 +173,22 @@ extern s16 lbl_80691812;
 extern s16 lbl_8069171C;
 extern s16 lbl_80691722;
 extern f32 lbl_80691748;
+extern TimeRecord BestTimeRecordsNormal[10][3];
+extern TimeRecord BestTimeRecordsHard[10][3];
+extern TimeRecord BestTimeRecordsExpert[10][3];
+extern TimeRecord StuntRecordsNormal[10][3];
+extern TimeRecord StuntRecordsHard[10][3];
+extern TimeRecord StuntRecordsExpert[10][3];
+extern s32 ChampionshipScore[8];
+extern s32 lbl_80632B60[8];
+extern s8 lbl_80690FE4;
+extern s16 lbl_80691864;
+extern s16 lbl_80691B54;
+extern s16 lbl_80691B56;
+extern s16 lbl_80691B58;
+extern s16 lbl_80691B5A;
+void PasswordEntryEnd(void);
+s32 GetWeatherIndexForDifficulty(s16 difficulty, s32 weather);
 extern s16 lbl_806917C0;
 extern s16 lbl_806917C2;
 extern f32 lbl_806917C4;
@@ -189,6 +215,11 @@ extern Sprite* CurrentMenuSpritePtr;
 extern Sprite* NextMenuSpritePtr;
 extern s16 MenuTransitionState;
 extern s16 RecordsTabSelectionMaybe;
+extern s16 MultiplayerCustomizeCursorRow[4];
+extern s16 MultiplayerCharSelectUseSnapshot;
+extern u32 CustomColorSwatchColors[8][4];
+extern f32 SinTable[4096];
+extern s16 lbl_806917A8;
 extern s16 WentForwardBackwardInMenus;
 extern f32 SavedGameStateTimer;
 extern s8 CustomColorIdxPerCharArray[8];
@@ -201,9 +232,22 @@ extern f32 RumbleMenuFloat;
 extern s32 lbl_806917FC;
 extern s16 lbl_80691800;
 extern s32 MenuMovieState;
+extern s16 MenuMovieFadeTimer;
 extern s16 RestoreJsrgeousPalettesOnMemCardExitMaybe;
 extern s32 BackMenu;
 extern Sprite* lbl_8069175C;
+
+// TODO: .data, pooled from CharacterStatBarValues in the original (0x802D70E0...); not laid out in order yet.
+static s16 MainMenuModeIconDescriptors[7] = { 2, 7, 6, 4, 3, 8, 5 };
+static s16 MainMenuModeNameDescriptors[7] = { 9, 14, 13, 11, 10, 15, 12 };
+static s16 MainMenuModeIconY[7] = { 87, 140, 193, 246, 302, 342, 382 };
+static s16 MainMenuModeNameY[7] = { 104, 157, 210, 263, 320, 360, 400 };
+
+static s16 CourseIconXNormal[5] = { 252, 300, 348, 396, 489 };
+static s16 CourseIconXHard[6] = { 228, 276, 324, 372, 420, 513 };
+static s16 CourseIconXExpert[7] = { 204, 252, 300, 348, 396, 444, 537 };
+static s16 CourseIconXFreeRoam[8] = { 180, 228, 276, 324, 372, 464, 512, 560 };
+static s16 ExhibitionCourseIconX[1] = { 370 }; // .sdata
 
 // .bss, 0x8062D028-0x80631EA0: statics first, then the globals in order of first use.
 static s8 CourseInMode[12];
@@ -229,7 +273,7 @@ MenuItemAnim lbl_80631CF8;
 char CourseVariantUnlocked[10][21];
 s16 lbl_80631DE8[10];
 s16 lbl_80631DFC[10];
-u8 lbl_80631E10[4][0x10]; // TODO: layout unknown, one per pad
+s32 DirectionRepeatTimers[4][4]; // [pad][direction]
 f32 AudioSettingsSpeakerPulse[4];
 GXTexObj lbl_80631E60;
 u8 lbl_80631E80[0x1E];
@@ -251,9 +295,83 @@ static void BssOrderPlaceholder(void) {
     CourseVariantUnlocked[0][0] = 0;
     lbl_80631DE8[0] = 0;
     lbl_80631DFC[0] = 0;
-    lbl_80631E10[0][0] = 0;
+    DirectionRepeatTimers[0][0] = 0;
     AudioSettingsSpeakerPulse[0] = 0.0f;
     lbl_80631E60.dummy[0] = 0;
+}
+
+// Draws the colored band at the top of the screen, colored by game mode; alpha is the low byte.
+void DrawMenuHeaderRect(u32 alpha) {
+    u32 color;
+
+    if (CurrentMenu == 0) {
+        if ((MainMenuSubmenuOpen == 1 && MainMenuSubmenuSlideX == 293) ||
+            (MainMenuSubmenuOpen == 0 && MainMenuSubmenuSlideX > 0)) {
+            switch (GameKind.kind) {
+            case 4:
+            case 5:
+            case 6:
+                color = alpha | 0x08137500;
+                break;
+            case 0:
+                color = alpha | 0x08137500;
+                break;
+            case 1:
+                color = alpha | 0x08620000;
+                break;
+            case 2:
+                color = alpha | 0xC89F0000;
+                break;
+            case 3:
+                color = alpha | 0x84090000;
+                break;
+            }
+        } else {
+            color = alpha | 0x08137500;
+        }
+    } else {
+        switch (GameKind.kind) {
+        case 4:
+        case 5:
+        case 6:
+            color = alpha | 0x08137500;
+            break;
+        case 0:
+            color = alpha | 0x00008800;
+            break;
+        case 1:
+            color = alpha | 0x08620000;
+            break;
+        case 2:
+            color = alpha | 0xC89F0000;
+            break;
+        case 3:
+            color = alpha | 0x84090000;
+            break;
+        }
+    }
+    GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
+    GXSetNumChans(1);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
+    GXSetNumTevStages(1);
+    GXSetNumTexGens(0);
+    GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_S16, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition2s16(0, 0);
+    GXColor1u32(color);
+    GXPosition2s16(640, 0);
+    GXColor1u32(color);
+    GXPosition2s16(640, 87);
+    GXColor1u32(color);
+    GXPosition2s16(0, 87);
+    GXColor1u32(color);
+    GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
 }
 
 void MenuItemsHighlightInit(MenuItemAnim* items, s16 count, s16 selected) {
@@ -274,6 +392,69 @@ void MenuItemsHighlightInit(MenuItemAnim* items, s16 count, s16 selected) {
             items->state = 2;
         }
         items++;
+    }
+}
+
+// Grows the selected item and shrinks the others; sfx (if >= 0) plays when an item becomes selected.
+void MenuItemsHighlightUpdate(MenuItemAnim* items, s16 count, s16 selected, s32 sfx) {
+    s32 i;
+    f32 t;
+
+    for (i = 0; i < count; i++) {
+        switch (items[i].state) {
+        case 0:
+            if (i != selected) {
+                items[i].state = 1;
+                items[i].speed = 0.4f;
+            }
+            break;
+        case 4:
+            items[i].sfxPlayed = 0;
+            items[i].progress += items[i].speed;
+            items[i].progress = items[i].progress > 1.0f ? 1.0f : items[i].progress;
+            if (1.0f == items[i].progress) {
+                items[i].value = 0.75f;
+                items[i].state = 2;
+            } else {
+                items[i].value = 0.75f * items[i].progress;
+            }
+            break;
+        case 1:
+            items[i].progress += items[i].speed;
+            items[i].progress = items[i].progress > 1.0f ? 1.0f : items[i].progress;
+            if (1.0f == items[i].progress) {
+                items[i].value = 0.75f;
+                items[i].state = 2;
+            } else {
+                items[i].value = 0.75f * items[i].progress;
+            }
+            break;
+        case 2:
+            if (i == selected) {
+                items[i].state = 3;
+                items[i].speed = 0.3f;
+                items[i].shakeWaterPending = 1;
+            }
+            break;
+        case 3:
+            items[i].progress -= items[i].speed;
+            items[i].progress = items[i].progress < 0.0f ? 0.0f : items[i].progress;
+            if (0.0f == items[i].progress) {
+                items[i].state = 0;
+                items[i].value = 1.0f;
+                if (sfx >= 0 && items[i].sfxPlayed == 0) {
+                    PlaySfx(sfx, 127, 64);
+                }
+                items[i].sfxPlayed = 0;
+            } else if (items[i].progress >= 0.2f) {
+                t = 1.818f * (items[i].progress - 0.2f);
+                items[i].value = 1.2f * (1.0f - t) + 0.75f * t;
+            } else {
+                t = 1.818f * (items[i].progress - 0.2f);
+                items[i].value = (1.0f - t) + 1.2f * t;
+            }
+            break;
+        }
     }
 }
 
@@ -357,6 +538,141 @@ void MenuFadeInUpdate(void) {
     }
     MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
     MenuArrowTransparencyVal = 0.0f;
+}
+
+void EnterInitialMenu(void) {
+    int i;
+
+    ScreenTransitionFlags = 0x80000001;
+    MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuTransitionOpacityR.a = 255;
+    MenuTransitionState = 0;
+    MenuFadeInOutVar = 0;
+    MenuArrowBlinkFadingOut = 1;
+    MenuArrowBlinkAlpha = 255;
+    MenuFadeInLastPulseIdx = 0;
+    MenuFadeInDoneMaybe = 0;
+    for (i = 0; i <= 10; i++) {
+        MenuFadeInPulseValues[i] = 0.0f;
+        MenuFadeInPulsePeaked[i] = 0;
+    }
+    CurrentMenu = 15;
+    if (NextMenu < 0) {
+        LoadMenuTPL2(&NextMenuSpritePtr, "MENUMODE.TPL");
+        NextMenu = 0;
+    } else {
+        switch (NextMenu) {
+        case 0:
+            LoadMenuTPL2(&NextMenuSpritePtr, "MENUMODE.TPL");
+            NextMenu = 0;
+            break;
+        case 1:
+            LoadMenuTPL2(&NextMenuSpritePtr, "MENU1CHR.TPL");
+            NextMenu = 1;
+            break;
+        case 3:
+            LoadMenuTPL2(&NextMenuSpritePtr, "MENUMCHR.TPL");
+            NextMenu = 3;
+            break;
+        case 4:
+            LoadMenuTPL2(&NextMenuSpritePtr, "MENUCRS.TPL");
+            NextMenu = 4;
+            break;
+        default:
+            OSReport("%d is not an initial mode\n", NextMenu);
+            break;
+        }
+    }
+    switch (NextMenu) {
+    case 0:
+        GoToMainMenu();
+        break;
+    case 1:
+        GoToCharacterSelectMenu();
+        break;
+    case 3:
+        GoToMultiplayerCharacterSelectMenu();
+        break;
+    case 4:
+        GoToCourseSelectMenu();
+        break;
+    }
+    CurrentMenu = NextMenu;
+    NextMenu = -1;
+}
+
+// Leaves the current menu for NextMenu; returns 1 if there is none.
+s32 SwitchToNextMenu(void) {
+    int i;
+
+    MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuTransitionOpacityR.a = 255;
+    if (WentForwardBackwardInMenus == 1) {
+        if (lbl_8069170C != 0) {
+            MenuTransitionState = 8;
+        } else {
+            MenuTransitionState = 0;
+        }
+    } else if (WentForwardBackwardInMenus == 2) {
+        if (lbl_8069170C != 0) {
+            MenuTransitionState = 8;
+        } else {
+            MenuTransitionState = 0;
+        }
+    } else {
+        MenuTransitionState = 1;
+    }
+    MenuFadeInLastPulseIdx = 0;
+    MenuArrowBlinkFadingOut = 1;
+    MenuArrowBlinkAlpha = 255;
+    MenuFadeInDoneMaybe = 0;
+    for (i = 0; i <= 10; i++) {
+        MenuFadeInPulseValues[i] = 0.0f;
+        MenuFadeInPulsePeaked[i] = 0;
+    }
+    if (NextMenu < 0) {
+        return 1;
+    }
+    ExitCurrentMenu();
+    switch (NextMenu) {
+    case 0:
+        GoToMainMenu();
+        break;
+    case 1:
+        GoToCharacterSelectMenu();
+        break;
+    case 2:
+        GoToCharacterCustomizeMenu();
+        break;
+    case 3:
+        GoToMultiplayerCharacterSelectMenu();
+        break;
+    case 6:
+        GoToMultiplayerPlayerCountMenuMaybe();
+        break;
+    case 4:
+        GoToCourseSelectMenu();
+        break;
+    case 9:
+        GoToAudioSettingsMenu();
+        break;
+    case 10:
+        GoToRecordsMenu();
+        break;
+    case 11:
+        GoToOptionsMenu();
+        break;
+    case 12:
+        GoToMemoryCardMenu();
+        break;
+    case 13:
+        GoToRumbleFeatureMenu();
+        break;
+    case 14:
+        GoToPasswordMenu();
+        break;
+    }
+    CurrentMenu = NextMenu;
+    NextMenu = -1;
+    return 0;
 }
 
 void ExitCurrentMenu(void) {
@@ -459,6 +775,106 @@ void GetCourseSfxEnvIdsMaybe_8009b9e0(s16 race, s16* waves, s16* weather) {
         *weather = lbl_80690AA8[race];
     }
     *waves = lbl_802C9FC4[course][variant].field4_0x3d;
+}
+
+// Draws the copy of the frame buffer through the mask texture, faded by MenuTransitionOpacityR.
+// TODO: frame-only, 8 bytes short like the other GPR-saving functions of this TU.
+void DrawMaskedFrameBufCopy(s32 x, s32 y) {
+    GXColor color;
+
+    Setup2DRenderState();
+    GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR_NULL);
+    GXSetNumChans(1);
+    GXSetNumTexGens(2);
+    GXSetNumTevStages(2);
+    color = MenuTransitionOpacityR;
+    GXSetTevColor(GX_TEVREG0, color);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_TEXC, GX_CC_C0, GX_CC_ZERO);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_TEXA, GX_CA_A0, GX_CA_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_TEXA, GX_CA_APREV, GX_CA_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXLoadTexObj(&lbl_8062D0C4, GX_TEXMAP0);
+    GXLoadTexObj(&lbl_8062D0E4, GX_TEXMAP1);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+    GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX1, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_S16, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 14);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX1, GX_TEX_ST, GX_F32, 14);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_TEX1, GX_DIRECT);
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition2s16(x, y);
+    GXTexCoord2f32(0.0f, 0.0f);
+    GXTexCoord2f32(0.0f, 0.0f);
+    GXPosition2s16(x, y + 279);
+    GXTexCoord2f32(0.0f, 1.0f);
+    GXTexCoord2f32(0.0f, 1.0f);
+    GXPosition2s16(x + 389, y + 279);
+    GXTexCoord2f32(1.0f, 1.0f);
+    GXTexCoord2f32(1.0f, 1.0f);
+    GXPosition2s16(x + 389, y);
+    GXTexCoord2f32(1.0f, 0.0f);
+    GXTexCoord2f32(1.0f, 0.0f);
+    GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
+}
+
+// Like FormatAndDrawRaceTime in wrResult.c, but only the maximum time is drawn as dashes.
+void DrawRaceTime(s16 x, s16 y, s32 timeMs, u32 rgba, s32 scaled) {
+    s32 minutes;
+    s32 seconds;
+    s32 ms;
+    char str[9];
+
+    if (timeMs < 0) {
+        timeMs = 0;
+    }
+    if (timeMs > 599999) {
+        timeMs = 599999;
+    }
+    if (timeMs == 599999) {
+        str[0] = '-';
+        str[1] = '\'';
+        str[2] = '-';
+        str[3] = '-';
+        str[4] = '"';
+        str[5] = '-';
+        str[6] = '-';
+        str[7] = '-';
+        str[8] = '\0';
+    } else {
+        minutes = timeMs / 1000 / 60;
+        seconds = timeMs / 1000 % 60;
+        ms = timeMs % 1000;
+        str[0] = minutes + '0';
+        str[1] = '\'';
+        str[2] = seconds / 10 + '0';
+        str[3] = seconds % 10 + '0';
+        str[4] = '"';
+        str[5] = ms / 100 + '0';
+        if (timeMs == 0) {
+            str[6] = str[7] = '0';
+        } else if (timeMs == 599999) {
+            str[6] = str[7] = '9';
+        } else {
+            str[6] = ms % 100 / 10 + '0';
+            str[7] = ms % 10 + '0';
+        }
+        str[8] = '\0';
+    }
+    if (scaled != 0) {
+        DrawTextScaled(0.75f, x, y, rgba, str);
+    } else {
+        DrawText(x, y, rgba, str);
+    }
 }
 
 void AssignCpuCharacters(s32 numHumans) {
@@ -634,6 +1050,52 @@ void MainMenuMoveSubmenuSelection(s16 dir) {
         MenuArrowBlinkAlpha = 235;
         MenuArrowBlinkFadingOut = 0;
         MenuArrowTransparencyVal = 0.0f;
+    }
+}
+
+// TODO: the tables are .data, pooled from CharacterStatBarValues + 0x900 in the original.
+// The game mode list: the items that aren't selected first, faded, then the selected one, which slides left when
+// its submenu opens.
+void MainMenuGameModeListDraw(void) {
+    int i;
+
+    CurrentMenuSpritePtr->alpha = 120;
+    for (i = 0; i < 7; i++) {
+        if (lbl_8062D1B8[i].state != 0) {
+            CurrentMenuSpritePtr->descriptor = MainMenuModeIconDescriptors[i];
+            DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 303, MainMenuModeIconY[i], lbl_8062D1B8[i].progress,
+                                    0.9f * lbl_8062D1B8[i].value);
+            CurrentMenuSpritePtr->descriptor = MainMenuModeNameDescriptors[i];
+            DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 353, MainMenuModeNameY[i], lbl_8062D1B8[i].progress,
+                                    lbl_8062D1B8[i].value);
+        }
+    }
+    CurrentMenuSpritePtr->alpha = 255;
+    for (i = 0; i < 7; i++) {
+        if (lbl_8062D1B8[i].state == 0) {
+            CurrentMenuSpritePtr->descriptor = MainMenuModeIconDescriptors[i];
+            DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 303 - MainMenuSubmenuSlideX, MainMenuModeIconY[i],
+                                    lbl_8062D1B8[i].progress, lbl_8062D1B8[i].value);
+            CurrentMenuSpritePtr->descriptor = MainMenuModeNameDescriptors[i];
+            DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 375 - MainMenuSubmenuSlideX, MainMenuModeNameY[i],
+                                    lbl_8062D1B8[i].progress, lbl_8062D1B8[i].value);
+            if (lbl_8062D1B8[i].shakeWaterPending != 0) {
+                if (i < 5) {
+                    ShakeWaveBGWater(336, MainMenuModeIconY[i] + 33, 33, 100);
+                } else {
+                    ShakeWaveBGWater(336, MainMenuModeIconY[i] + 33, 22, 100);
+                }
+                lbl_8062D1B8[i].shakeWaterPending = 0;
+                WaveBG_AddRippleRect(383, MainMenuModeIconY[i] + 32, 250, 15, 100);
+            }
+            if (MainMenuSubmenuSlideX > 0 && MainMenuSubmenuSlideX < 293) {
+                if (i < 5) {
+                    ShakeWaveBGWater(336 - MainMenuSubmenuSlideX, MainMenuModeIconY[i] + 33, 33, 100);
+                } else {
+                    ShakeWaveBGWater(336 - MainMenuSubmenuSlideX, MainMenuModeIconY[i] + 33, 22, 100);
+                }
+            }
+        }
     }
 }
 
@@ -826,6 +1288,44 @@ void ExitCharacterCustomizeMenu(void) {
     OSCheckHeap(MainHeap);
 }
 
+// The four custom color swatches of the character customize screen; the selected one makes ripples.
+void DrawCustomizeColorSwatches(void) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        if (lbl_8062D378[i].state != 0) {
+            CurrentMenuSpritePtr->descriptor = 15;
+            DrawSpriteScaledOnWater(CurrentMenuSpritePtr, lbl_80172DF0[i], 148, lbl_8062D378[i].progress,
+                                    lbl_8062D378[i].value);
+            CurrentMenuSpritePtr->descriptor = 16;
+            CurrentMenuSpritePtr->color1 = CustomColorSwatchColors[JetSkis[0].character][i];
+            DrawSpriteTintedOnWater(CurrentMenuSpritePtr, lbl_80172DF0[i], 148, lbl_8062D378[i].progress,
+                                    lbl_8062D378[i].value);
+        }
+    }
+    CurrentMenuSpritePtr->alpha = 255;
+    for (i = 0; i < 4; i++) {
+        if (lbl_8062D378[i].state == 0) {
+            CurrentMenuSpritePtr->descriptor = 15;
+            DrawSpriteScaledOnWater(CurrentMenuSpritePtr, lbl_80172DF0[i], 148, lbl_8062D378[i].progress,
+                                    lbl_8062D378[i].value);
+            CurrentMenuSpritePtr->descriptor = 16;
+            CurrentMenuSpritePtr->color1 = CustomColorSwatchColors[JetSkis[0].character][i];
+            DrawSpriteTintedOnWater(CurrentMenuSpritePtr, lbl_80172DF0[i], 148, lbl_8062D378[i].progress,
+                                    lbl_8062D378[i].value);
+            if (lbl_8062D378[i].shakeWaterPending != 0) {
+                WaveBG_AddRippleCircle(lbl_80172DF0[i] + 31, 179, 32, 100);
+                lbl_8062D378[i].shakeWaterPending = 0;
+            } else if (RecordsTabSelectionMaybe == 0) {
+                WaveBG_AddRippleCircle(lbl_80172DF0[i] + 31, 179, 32, 70.0f * SinTable[lbl_806917A8 & 0xFFF]);
+                lbl_8062D378[i].shakeWaterPending = 0;
+                lbl_806917A8 = (lbl_806917A8 + 128) & 0xFFF;
+            }
+        }
+    }
+    CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+}
+
 void ExitMultiplayerCharacterSelectMenu(void) {
     s32 i;
     s32 bit;
@@ -871,6 +1371,50 @@ void MultiplayerCharacterSelectWaitReady(s32 port) {
         MultiplayerReadyArrowFrame[PlayerPadChan[port]]++;
         MultiplayerReadyArrowFrame[PlayerPadChan[port]] =
             MultiplayerReadyArrowFrame[PlayerPadChan[port]] >= 8 ? 0 : MultiplayerReadyArrowFrame[PlayerPadChan[port]];
+    }
+}
+
+// The four custom color swatches of one player's customize panel.
+// TODO: the original reads CustomColorSwatchColors from the pooled .data base (CharacterStatBarValues + 0x50), which
+// changes the scheduling of the prologue; its frame is 8 bytes bigger.
+void DrawMultiplayerCustomColorSwatches(s32 port) {
+    s32 xs[4] = { 194, 504, 194, 504 };
+    s32 ys[4] = { 142, 142, 322, 322 };
+    JetSki* snapshot = &JetSkisMenuSnapshot[port];
+    JetSki* jetski = &JetSkis[port];
+    s32 x = xs[port];
+    s32 y = ys[port];
+    s32 i;
+    f32 scale;
+
+    for (i = 0; i < 4; i++) {
+        if (i == jetski->customColorIdx) {
+            CurrentMenuSpritePtr->descriptor = 27;
+            if (MultiplayerCharSelectUseSnapshot != 0) {
+                CurrentMenuSpritePtr->color1 = CustomColorSwatchColors[snapshot->character][i];
+            } else {
+                CurrentMenuSpritePtr->color1 = CustomColorSwatchColors[jetski->character][i];
+            }
+            if (MultiplayerCustomizeCursorRow[port] == 0) {
+                if (MultiplayerCharSelectPlayerState[port] < 2) {
+                    scale = 0.7f + 0.3f * MenuArrowTransparencyVal;
+                    DrawSpriteScaledCenteredTinted(CurrentMenuSpritePtr, x, y, scale, scale);
+                } else {
+                    DrawSpriteTinted(CurrentMenuSpritePtr, x, y);
+                }
+            } else {
+                DrawSpriteTinted(CurrentMenuSpritePtr, x, y);
+            }
+        } else {
+            CurrentMenuSpritePtr->descriptor = 27;
+            if (MultiplayerCharSelectUseSnapshot != 0) {
+                CurrentMenuSpritePtr->color1 = CustomColorSwatchColors[snapshot->character][i];
+            } else {
+                CurrentMenuSpritePtr->color1 = CustomColorSwatchColors[jetski->character][i];
+            }
+            DrawSpriteScaledCenteredTinted(CurrentMenuSpritePtr, x, y, 0.7f, 0.7f);
+        }
+        x += 20;
     }
 }
 
@@ -1133,6 +1677,155 @@ void CourseSelectUpdate(void) {
     MenuMovieFadeUpdate();
 }
 
+// TODO: the x tables are .data (pooled from CharacterStatBarValues + 0xA5C...), and the frame is 8 bytes short.
+// The course icons: first the unselected ones (faded) and the locked ones, then the selected one.
+void DrawCourseIcons(void) {
+    s16 i;
+    s16 n;
+    s16* xs;
+
+    if (IsExhibition == 1) {
+        xs = ExhibitionCourseIconX;
+    } else if (GameKind.kind == 4 || (GameKind.kind == 3 && GameKind.unk10 == 1)) {
+        xs = CourseIconXFreeRoam;
+    } else {
+        if (GameKind.difficulty == 0) {
+            if (GameKind.kind == 3 && GameKind.unk10 == 1) {
+                xs = CourseIconXHard;
+            } else {
+                xs = CourseIconXNormal;
+            }
+        } else if (GameKind.difficulty == 1) {
+            xs = CourseIconXHard;
+        } else if (GameKind.difficulty == 2) {
+            xs = CourseIconXExpert;
+        }
+    }
+    CurrentMenuSpritePtr->alpha = 120;
+    for (i = n = 0; i < 10 && n < NumCoursesForMode; i++) {
+        if (CourseInMode[CourseMenuOrder[i]] != 0) {
+            if (CourseInDifficulty[CourseMenuOrder[i]] == 0) {
+                CurrentMenuSpritePtr->alpha = 255;
+                CurrentMenuSpritePtr->descriptor = 45;
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, 0.0f, lbl_80631AC8[i].value);
+                CurrentMenuSpritePtr->descriptor = 50;
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, 0.0f, lbl_80631AC8[i].value);
+                CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+                CurrentMenuSpritePtr->alpha = 120;
+            } else if (lbl_80631AC8[i].state != 0) {
+                CurrentMenuSpritePtr->descriptor = 45;
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, lbl_80631AC8[i].progress,
+                                        lbl_80631AC8[i].value);
+                CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+                if (CourseInDifficulty[CourseMenuOrder[i]] == 0) {
+                    CurrentMenuSpritePtr->descriptor = 50;
+                    DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, lbl_80631AC8[i].progress,
+                                            lbl_80631AC8[i].value);
+                } else {
+                    CurrentMenuSpritePtr->descriptor = CourseIconDescriptors[i][0];
+                    DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, lbl_80631AC8[i].progress,
+                                            lbl_80631AC8[i].value);
+                }
+            }
+            n++;
+        }
+    }
+    CurrentMenuSpritePtr->alpha = 255;
+    for (i = n = 0; i < 10 && n < NumCoursesForMode; i++) {
+        if (CourseInMode[CourseMenuOrder[i]] != 0) {
+            if (CourseInDifficulty[CourseMenuOrder[i]] != 0 && lbl_80631AC8[i].state == 0) {
+                CurrentMenuSpritePtr->descriptor = 45;
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, lbl_80631AC8[i].progress,
+                                        lbl_80631AC8[i].value);
+                CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+                CurrentMenuSpritePtr->descriptor = CourseIconDescriptors[i][0];
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, lbl_80631AC8[i].progress,
+                                        lbl_80631AC8[i].value);
+                if (lbl_80631AC8[i].shakeWaterPending != 0) {
+                    ShakeWaveBGWater(xs[n] + 35, 404, 45, 100);
+                    lbl_80631AC8[i].shakeWaterPending = 0;
+                }
+            }
+            n++;
+        }
+    }
+}
+
+void DrawTimeAttackCourseBestRecord(void) {
+    CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
+
+    switch (GameKind.difficulty) {
+    case 0:
+        SetFont(0);
+        if (BestTimeRecordsNormal[CourseMenuOrder[state->courseSelection]][0].character == -1) {
+            DrawText(340, 108, 0xFFE785FF, "---");
+        } else {
+            DrawText(340, 108, 0xFFE785FF, BestTimeRecordsNormal[CourseMenuOrder[state->courseSelection]][0].name);
+        }
+        DrawRaceTime(390, 108, BestTimeRecordsNormal[CourseMenuOrder[state->courseSelection]][0].timeMs, 0xFFE785FF,
+                     0);
+        break;
+    case 1:
+        SetFont(0);
+        if (BestTimeRecordsHard[CourseMenuOrder[state->courseSelection]][0].character == -1) {
+            DrawText(340, 108, 0xFFE785FF, "---");
+        } else {
+            DrawText(340, 108, 0xFFE785FF, BestTimeRecordsHard[CourseMenuOrder[state->courseSelection]][0].name);
+        }
+        DrawRaceTime(390, 108, BestTimeRecordsHard[CourseMenuOrder[state->courseSelection]][0].timeMs, 0xFFE785FF, 0);
+        break;
+    case 2:
+        SetFont(0);
+        if (BestTimeRecordsExpert[CourseMenuOrder[state->courseSelection]][0].character == -1) {
+            DrawText(340, 108, 0xFFE785FF, "---");
+        } else {
+            DrawText(340, 108, 0xFFE785FF, BestTimeRecordsExpert[CourseMenuOrder[state->courseSelection]][0].name);
+        }
+        DrawRaceTime(390, 108, BestTimeRecordsExpert[CourseMenuOrder[state->courseSelection]][0].timeMs, 0xFFE785FF,
+                     0);
+        break;
+    }
+}
+
+void DrawStuntModeCourseSelectBestRecord(void) {
+    CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
+    char str[64];
+    char score[64];
+
+    SetFont(0);
+    switch (GameKind.difficulty) {
+    case 0:
+        if (StuntRecordsNormal[CourseMenuOrder[state->courseSelection]][0].character == -1) {
+            sprintf(str, "%s ", "---");
+            sprintf(score, "%s", "-");
+        } else {
+            sprintf(str, "%s ", StuntRecordsNormal[CourseMenuOrder[state->courseSelection]][0].name);
+            sprintf(score, "%d", StuntRecordsNormal[CourseMenuOrder[state->courseSelection]][0].timeMs);
+        }
+        break;
+    case 1:
+        if (StuntRecordsHard[CourseMenuOrder[state->courseSelection]][0].character == -1) {
+            sprintf(str, "%s ", "---");
+            sprintf(score, "%s", "-");
+        } else {
+            sprintf(str, "%s ", StuntRecordsHard[CourseMenuOrder[state->courseSelection]][0].name);
+            sprintf(score, "%d", StuntRecordsHard[CourseMenuOrder[state->courseSelection]][0].timeMs);
+        }
+        break;
+    case 2:
+        if (StuntRecordsExpert[CourseMenuOrder[state->courseSelection]][0].character == -1) {
+            sprintf(str, "%s ", "---");
+            sprintf(score, "%s", "-");
+        } else {
+            sprintf(str, "%s ", StuntRecordsExpert[CourseMenuOrder[state->courseSelection]][0].name);
+            sprintf(score, "%d", StuntRecordsExpert[CourseMenuOrder[state->courseSelection]][0].timeMs);
+        }
+        break;
+    }
+    strcat(str, score);
+    DrawTextCenteredX(410, 108, 0xFFE785FF, str);
+}
+
 // TODO: registers differ: the original keeps the files pointer in r3 and the counter in r5, and converts weather later.
 // weather is s16, not u8: CourseSelectCycleWeather passes WeatherOrRaceIndex with no clrlwi.
 s32 IsWeatherAvailableForCourse(s32 course, s16 weather) {
@@ -1325,6 +2018,275 @@ void DrawFreeRoamCourseSelectWeatherFadeOut(void) {
     }
 }
 
+// The title of the selected course: it shrinks away when the selection changes, then grows back with the new one.
+void CourseSelectDrawCourseTitle(void) {
+    CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
+    f32 t;
+
+    switch (lbl_80631CF8.state) {
+    case 0:
+        if (lbl_80631CF8.unk16 != state->courseSelection) {
+            lbl_80631CF8.state = 1;
+            lbl_80631CF8.speed = 0.2f;
+        }
+        break;
+    case 1:
+        lbl_80631CF8.progress += lbl_80631CF8.speed;
+        lbl_80631CF8.progress = lbl_80631CF8.progress > 1.0f ? 1.0f : lbl_80631CF8.progress;
+        if (1.0f == lbl_80631CF8.progress) {
+            lbl_80631CF8.state = 3;
+            lbl_80631CF8.unk16 = state->courseSelection;
+        }
+        lbl_80631CF8.value = (1.0f - lbl_80631CF8.progress) + 0.8f * lbl_80631CF8.progress;
+        break;
+    case 2:
+        lbl_80631CF8.value = 0.75f;
+        lbl_80631CF8.state = 3;
+        break;
+    case 3:
+        lbl_80631CF8.progress -= lbl_80631CF8.speed;
+        lbl_80631CF8.progress = lbl_80631CF8.progress < 0.0f ? 0.0f : lbl_80631CF8.progress;
+        if (0.0f == lbl_80631CF8.progress) {
+            WaveBG_AddRippleRect(283, 290, 260, 60, 100);
+            lbl_80631CF8.state = 0;
+            lbl_80631CF8.value = 1.0f;
+        } else if (lbl_80631CF8.progress >= 0.25f) {
+            t = 1.818f * (lbl_80631CF8.progress - 0.2f);
+            lbl_80631CF8.value = 1.1f * (1.0f - t) + 0.85f * t;
+        } else {
+            t = 1.818f * (lbl_80631CF8.progress - 0.2f);
+            lbl_80631CF8.value = (1.0f - t) + 1.1f * t;
+        }
+        break;
+    }
+    CurrentMenuSpritePtr->descriptor = CourseTitleSpriteDescriptors[lbl_80631CF8.unk16];
+    CurrentMenuSpritePtr->alpha = 255;
+    if (lbl_80631CF8.state != 0) {
+        lbl_80631CF8.value = lbl_80631CF8.value < 0.1f ? 0.1f : lbl_80631CF8.value;
+        CurrentMenuSpritePtr->alpha = 255.0f * lbl_80631CF8.value;
+        CurrentMenuSpritePtr->alpha = CurrentMenuSpritePtr->alpha > 255 ? 255 : CurrentMenuSpritePtr->alpha;
+    }
+    DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 283, 290, lbl_80631CF8.progress, lbl_80631CF8.value);
+    CurrentMenuSpritePtr->alpha = 255;
+}
+
+// TODO: frame 0x38 bytes bigger (see DrawFreeRoamCourseSelect), and the original loads the difficulty once for both
+// table lookups.
+void DrawStuntModeCourseSelect(void) {
+    GXColor white = { 255, 255, 255, 255 };
+    s16 course;
+    s16 weather;
+
+    if (MenuFadeInOutVar > 128) {
+        Setup2DRenderState();
+        DrawTHPMovie(white);
+        GXSetTexCopySrc(0, 5, 389, 279);
+        GXSetTexCopyDst(389, 279, GX_TF_RGB565, GX_FALSE);
+        GXCopyTex(FrameBufCopy, GX_FALSE);
+        GXPixModeSync();
+    }
+    WaveBGDraw();
+    DrawMaskedFrameBufCopy(216, 88);
+    Setup2DRenderState();
+    DrawMenuHeaderRect(MenuFadeInOutVar * 186 / 255);
+    CurrentMenuSpritePtr->descriptor = 10;
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    CurrentMenuSpritePtr->descriptor = 3;
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    CurrentMenuSpritePtr->descriptor = lbl_801732D4[GameKind.difficulty];
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 62.0f);
+    CurrentMenuSpritePtr->descriptor = 65;
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
+    CurrentMenuSpritePtr->descriptor = 13;
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 363.0f, 96.0f);
+    DrawStuntModeCourseSelectBestRecord();
+    course = CourseMenuOrder[CourseSelectStates[GameKind.difficulty].courseSelection];
+    weather = lbl_802C9FC4[course][lbl_802CD2A0[course][GameKind.difficulty]].weatherType;
+    CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 83.0f, 178.0f);
+    CurrentMenuSpritePtr->color1 = 0xBEF7FEFF;
+    CurrentMenuSpritePtr->descriptor = WeatherNameDescriptors[weather];
+    DrawSpriteTinted(CurrentMenuSpritePtr, 64, 246);
+    DrawCourseIcons();
+    CourseSelectDrawCourseTitle();
+    CurrentMenuSpritePtr->descriptor = 20;
+    CurrentMenuSpritePtr->color1 = 0xFFC800FF;
+    CurrentMenuSpritePtr->alpha = 255.0f * MenuArrowTransparencyVal;
+    DrawSpriteTinted(CurrentMenuSpritePtr, 241, 311);
+    CurrentMenuSpritePtr->alpha = 255;
+    MenuFadeAlpha = 255;
+}
+
+// TODO: the original's frame is 0x30 bytes bigger, with the color's argument copy just above it (like an inline
+// with a GXColor parameter?), and it computes the CourseSelectStates address in other registers.
+void DrawFreeRoamCourseSelect(void) {
+    GXColor white = { 255, 255, 255, 255 };
+    s16 weather;
+
+    if (MenuFadeInOutVar > 128) {
+        Setup2DRenderState();
+        DrawTHPMovie(white);
+        GXSetTexCopySrc(0, 5, 389, 279);
+        GXSetTexCopyDst(389, 279, GX_TF_RGB565, GX_FALSE);
+        GXCopyTex(FrameBufCopy, GX_FALSE);
+        GXPixModeSync();
+    }
+    WaveBGDraw();
+    DrawMaskedFrameBufCopy(216, 88);
+    Setup2DRenderState();
+    DrawMenuHeaderRect(MenuFadeInOutVar * 186 / 255);
+    CurrentMenuSpritePtr->descriptor = 10;
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    CurrentMenuSpritePtr->descriptor = 1;
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    CurrentMenuSpritePtr->descriptor = 65;
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
+    weather = lbl_802C9FC4[CourseMenuOrder[CourseSelectStates[GameKind.difficulty].courseSelection]][20].weatherType;
+    CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 83.0f, 178.0f);
+    CurrentMenuSpritePtr->color1 = 0xBEF7FEFF;
+    CurrentMenuSpritePtr->descriptor = WeatherNameDescriptors[weather];
+    DrawSpriteTinted(CurrentMenuSpritePtr, 64, 246);
+    DrawCourseIcons();
+    CourseSelectDrawCourseTitle();
+    CurrentMenuSpritePtr->descriptor = 20;
+    CurrentMenuSpritePtr->color1 = 0xFFC800FF;
+    CurrentMenuSpritePtr->alpha = 255.0f * MenuArrowTransparencyVal;
+    DrawSpriteTinted(CurrentMenuSpritePtr, 241, 311);
+    CurrentMenuSpritePtr->alpha = 255;
+    MenuFadeAlpha = 255;
+}
+
+// TODO: like DrawStuntModeCourseSelect.
+void DrawMultiplayerStuntModeCourseSelect(void) {
+    GXColor white = { 255, 255, 255, 255 };
+    u8 alpha = MenuTransitionOpacityR.a;
+    s16 course;
+    s16 weather;
+
+    if (MenuFadeInOutVar > 128) {
+        Setup2DRenderState();
+        DrawTHPMovie(white);
+        GXSetTexCopySrc(0, 5, 389, 279);
+        GXSetTexCopyDst(389, 279, GX_TF_RGB565, GX_FALSE);
+        GXCopyTex(FrameBufCopy, GX_FALSE);
+        GXPixModeSync();
+    }
+    WaveBGDraw();
+    if (MenuTransitionState == 4) {
+        MenuTransitionOpacityR.a = MenuTransitionOpacityR.a * MenuFadeInOutVar / 255;
+    }
+    DrawMaskedFrameBufCopy(216, 88);
+    MenuTransitionOpacityR.a = alpha;
+    Setup2DRenderState();
+    DrawMenuHeaderRect(MenuFadeInOutVar * 186 / 255);
+    CurrentMenuSpritePtr->descriptor = 10;
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    CurrentMenuSpritePtr->descriptor = 2;
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    CurrentMenuSpritePtr->descriptor = 9;
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 62.0f);
+    CurrentMenuSpritePtr->descriptor = 65;
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
+    course = CourseMenuOrder[CourseSelectStates[GameKind.difficulty].courseSelection];
+    weather = lbl_802C9FC4[course][lbl_802CD2A0[course][GameKind.difficulty]].weatherType;
+    CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 83.0f, 178.0f);
+    CurrentMenuSpritePtr->color1 = 0xBEF7FEFF;
+    CurrentMenuSpritePtr->descriptor = WeatherNameDescriptors[weather];
+    DrawSpriteTinted(CurrentMenuSpritePtr, 64, 246);
+    DrawCourseIcons();
+    CourseSelectDrawCourseTitle();
+    CurrentMenuSpritePtr->descriptor = 20;
+    CurrentMenuSpritePtr->color1 = 0xFFC800FF;
+    CurrentMenuSpritePtr->alpha = 255.0f * MenuArrowTransparencyVal;
+    DrawSpriteTinted(CurrentMenuSpritePtr, 241, 311);
+    CurrentMenuSpritePtr->alpha = 255;
+    MenuFadeAlpha = 255;
+}
+
+// TODO: frame 0x10 bytes bigger, with the color's argument copy just above it, and it loads the white color after
+// MenuFadeInOutVar.
+void DrawMultiplayerCourseSelect(void) {
+    GXColor white = { 255, 255, 255, 255 };
+    u8 alpha = MenuTransitionOpacityR.a;
+
+    if (MenuFadeInOutVar > 128) {
+        Setup2DRenderState();
+        DrawTHPMovie(white);
+        GXSetTexCopySrc(0, 5, 389, 279);
+        GXSetTexCopyDst(389, 279, GX_TF_RGB565, GX_FALSE);
+        GXCopyTex(FrameBufCopy, GX_FALSE);
+        GXPixModeSync();
+    }
+    WaveBGDraw();
+    if (MenuTransitionState == 4) {
+        MenuTransitionOpacityR.a = MenuTransitionOpacityR.a * MenuFadeInOutVar / 255;
+    }
+    DrawMaskedFrameBufCopy(216, 88);
+    MenuTransitionOpacityR.a = alpha;
+    Setup2DRenderState();
+    DrawMenuHeaderRect(MenuFadeInOutVar * 186 / 255);
+    CurrentMenuSpritePtr->descriptor = 10;
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    CurrentMenuSpritePtr->descriptor = 2;
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    CurrentMenuSpritePtr->descriptor = lbl_801732D4[GameKind.difficulty];
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 62.0f);
+    CurrentMenuSpritePtr->descriptor = 65;
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
+    DrawWeatherSelector();
+    DrawCourseIcons();
+    CourseSelectDrawCourseTitle();
+    CurrentMenuSpritePtr->descriptor = 20;
+    CurrentMenuSpritePtr->color1 = 0xFFC800FF;
+    CurrentMenuSpritePtr->alpha = 255.0f * MenuArrowTransparencyVal;
+    DrawSpriteTinted(CurrentMenuSpritePtr, 241, 311);
+    CurrentMenuSpritePtr->alpha = 255;
+    MenuFadeAlpha = 255;
+}
+
+// TODO: frame-only, 0x28 bytes bigger, with the color's argument copy just above it.
+void DrawExhibitionCourseSelect(void) {
+    GXColor white = { 255, 255, 255, 255 };
+    s16 weather;
+    s16 waves;
+
+    if (MenuFadeInOutVar > 128) {
+        Setup2DRenderState();
+        DrawTHPMovie(white);
+        GXSetTexCopySrc(0, 5, 389, 279);
+        GXSetTexCopyDst(389, 279, GX_TF_RGB565, GX_FALSE);
+        GXCopyTex(FrameBufCopy, GX_FALSE);
+        GXPixModeSync();
+    }
+    WaveBGDraw();
+    DrawMaskedFrameBufCopy(216, 88);
+    Setup2DRenderState();
+    DrawMenuHeaderRect(MenuFadeInOutVar * 186 / 255);
+    CurrentMenuSpritePtr->descriptor = 10;
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    CurrentMenuSpritePtr->descriptor = 0;
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    CurrentMenuSpritePtr->descriptor = 5;
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 62.0f);
+    CurrentMenuSpritePtr->descriptor = 65;
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
+    CurrentMenuSpritePtr->descriptor = 41;
+    CurrentMenuSpritePtr->color1 = 0x166782FF;
+    CurrentMenuSpritePtr->color2 = 0xFFFFFFFF;
+    DrawSpriteDuotone(CurrentMenuSpritePtr, 330.0f, 91.0f);
+    GetCourseSfxEnvIdsMaybe_8009b9e0(WeatherOrRaceIndex, &waves, &weather);
+    CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 83.0f, 178.0f);
+    CurrentMenuSpritePtr->color1 = 0xBEF7FEFF;
+    CurrentMenuSpritePtr->descriptor = WeatherNameDescriptors[weather];
+    DrawSpriteTinted(CurrentMenuSpritePtr, 64, 246);
+    DrawCourseIcons();
+    CourseSelectDrawCourseTitle();
+    MenuFadeAlpha = 255;
+}
+
 void CourseSelectDraw(void) {
     switch (GameKind.kind) {
     case 0:
@@ -1392,6 +2354,40 @@ void SetNextMenu(s32 menu, s32 unused) {
     NextMenu = menu;
 }
 
+// Turns the control stick into d-pad bits, and repeats a held direction in ButtonDownBitfield: after 20 frames,
+// then every 5.
+void UpdateButtonBitmasks(void) {
+    static const u16 dirs[4] = { PAD_BUTTON_LEFT, PAD_BUTTON_RIGHT, PAD_BUTTON_DOWN, PAD_BUTTON_UP };
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < GameKind.numPlayers; i++) {
+        if (PadStatus[i].stickX < -65) {
+            ButtonPressedBitfield[i] |= PAD_BUTTON_LEFT;
+        } else if (PadStatus[i].stickX > 65) {
+            ButtonPressedBitfield[i] |= PAD_BUTTON_RIGHT;
+        }
+        if (PadStatus[i].stickY < -65) {
+            ButtonPressedBitfield[i] |= PAD_BUTTON_DOWN;
+        } else if (PadStatus[i].stickY > 65) {
+            ButtonPressedBitfield[i] |= PAD_BUTTON_UP;
+        }
+        ButtonDownBitfield[i] = ButtonPressedBitfield[i] & ~PreviousButtonBitfield[i];
+        for (j = 0; j < 4; j++) {
+            if (ButtonPressedBitfield[i] & dirs[j]) {
+                if (DirectionRepeatTimers[i][j] > 0) {
+                    DirectionRepeatTimers[i][j]--;
+                } else {
+                    ButtonDownBitfield[i] |= dirs[j];
+                    DirectionRepeatTimers[i][j] = 5;
+                }
+            } else {
+                DirectionRepeatTimers[i][j] = 20;
+            }
+        }
+    }
+}
+
 // TODO: frame-only: the original's frame is 8 bytes bigger (the color at 0x18, ours at 0x10).
 void InitCourseMenu(void) {
     GXColor black = { 0, 0, 0, 0xFF };
@@ -1435,6 +2431,80 @@ void MenuMovieStartFadeOut(void) {
         } else {
             MenuMovieState = 6;
         }
+    }
+}
+
+// Fades the course preview movie in (states 1 to 4) and out (5 to 9, or 10 to 12) through MenuTransitionOpacityR.a.
+void MenuMovieFadeUpdate(void) {
+    switch (MenuMovieState) {
+    case 1:
+        MenuMovieState = 3;
+        MenuMovieFadeTimer = 20;
+        break;
+    case 10:
+        MenuMovieFadeTimer = 5;
+        MenuMovieState = 11;
+        break;
+    case 11:
+        MenuMovieFadeTimer--;
+        if (MenuMovieFadeTimer < 0) {
+            MenuMovieFadeTimer = 0;
+        }
+        if (MenuMovieFadeTimer == 0) {
+            MenuMovieState = 12;
+        }
+        break;
+    case 2:
+        MenuMovieFadeTimer--;
+        if (MenuMovieFadeTimer < 0) {
+            MenuMovieFadeTimer = 0;
+        }
+        if (MenuMovieFadeTimer == 0) {
+            MenuMovieState = 3;
+            MenuMovieFadeTimer = 20;
+        }
+        break;
+    case 3:
+        if (HasTHPMovieDecodedFrame()) {
+            MenuMovieFadeTimer--;
+            if (MenuMovieFadeTimer < 0) {
+                MenuMovieFadeTimer = 0;
+            }
+            MenuTransitionOpacityR.a = (20 - MenuMovieFadeTimer) * 255 / 20;
+            if (MenuMovieFadeTimer == 0) {
+                MenuMovieState = 4;
+            }
+        }
+        break;
+    case 5:
+        MenuMovieState = 7;
+        MenuMovieFadeTimer = 20;
+        break;
+    case 6:
+        MenuMovieState = 7;
+        MenuMovieFadeTimer = 20 - MenuMovieFadeTimer;
+        break;
+    case 7:
+        if (HasTHPMovieDecodedFrame()) {
+            MenuMovieFadeTimer--;
+            if (MenuMovieFadeTimer < 0) {
+                MenuMovieFadeTimer = 0;
+            }
+            MenuTransitionOpacityR.a = MenuMovieFadeTimer * 255 / 20;
+            if (MenuMovieFadeTimer == 0) {
+                MenuMovieState = 9;
+            }
+        }
+        break;
+    case 8:
+        MenuMovieFadeTimer--;
+        if (MenuMovieFadeTimer < 0) {
+            MenuMovieFadeTimer = 0;
+        }
+        if (MenuMovieFadeTimer == 0) {
+            MenuMovieState = 9;
+        }
+        break;
     }
 }
 
@@ -1636,6 +2706,85 @@ void PickChampionshipWeatherForecast(void) {
     lbl_80690AA8 = forecasts[idx];
 }
 
+// For each course and race, picks one of the course's weather variants whose weather is the forecast's.
+// TODO: the original fills candidates through a stepped pointer while still counting n, and computes
+// &lbl_80690AA8[race] once per race; it uses 16 saved registers to our 13. `*p++ = i; n++;` reloads the forecast
+// in the loop instead (61).
+void PickWeatherVariantPerCourse(void) {
+    s16 first;
+    s16 count;
+    s16 course;
+    s16 race;
+    s16 i;
+    s16 pick;
+    u8 n;
+    u8 variant;
+    u8 candidates[8];
+
+    if (GameKind.difficulty == 0) {
+        first = 0;
+        count = 5;
+    } else if (GameKind.difficulty == 1) {
+        first = 5;
+        count = 7;
+    } else {
+        first = 12;
+        count = 8;
+    }
+    memset(lbl_80632A70, 0, sizeof(lbl_80632A70));
+    for (course = 0; course < 10; course++) {
+        for (race = 0; race < count; race++) {
+            n = 0;
+            memset(candidates, 0, sizeof(candidates));
+            for (i = first; i < first + count; i++) {
+                if (lbl_80690AA8[race] == lbl_802C9FC4[course][i].weatherType) {
+                    candidates[n++] = i;
+                }
+            }
+            if (n == 0 || n > count) {
+                variant = first;
+            } else {
+                if (GameKind.kind == 1 || lbl_80691B50 != 0) {
+                    pick = 0;
+                } else {
+                    pick = rand() % n;
+                }
+                variant = candidates[pick];
+            }
+            lbl_80632A70[course][race] = variant;
+        }
+    }
+    for (course = 0; course < 10; course++) {
+        for (race = 0; race < count; race++) {
+        }
+    }
+}
+
+void ResetChampionshipProgress(void) {
+    s16 i;
+
+    for (i = 0; i < 8; i++) {
+        ChampionshipScore[i] = 0;
+    }
+    for (i = 1; i < 8; i++) {
+        JetSkis[i].character = i;
+        JetSkis[i].customColorIdx = 0;
+        JetSkis[i].accelSpeed = 5;
+        JetSkis[i].looseTight = 5;
+    }
+    for (i = 0; i < 8; i++) {
+        lbl_80632B60[i] = 0;
+    }
+    lbl_80690FE4 = 1;
+    WeatherOrRaceIndex = 0;
+    lbl_80691864 = 0;
+    for (i = 0; i < 10; i++) {
+        CourseSelectStates[GameKind.difficulty].champCourseRaced[i] = 0;
+        lbl_80631DE8[i] = -1;
+        lbl_80631DFC[i] = -1;
+    }
+}
+
 // TODO: the original's frame is 8 bytes bigger, and it loads the -1 for lbl_806917D8 into r0 and the 0 into r3.
 void GoToAudioSettingsMenu(void) {
     s32 i;
@@ -1805,6 +2954,111 @@ void ExitRecordsMenu(void) {
     OSCheckHeap(MainHeap);
 }
 
+// TODO: frame-only, 8 bytes short like the other GPR-saving functions of this TU.
+// The course icons of the records screen: the unselected and locked ones first, then the selected one.
+void RecordsDrawCourseList(void) {
+    s32 i;
+    s32 n;
+
+    CurrentMenuSpritePtr->alpha = 120;
+    for (i = n = 0; i < 10 && n < NumUnlockedCoursesMaybe; i++) {
+        if (CourseInMode[CourseMenuOrder[i]] != 0) {
+            if (CourseInDifficulty[CourseMenuOrder[i]] == 0) {
+                CurrentMenuSpritePtr->alpha = 255;
+                CurrentMenuSpritePtr->descriptor = 16;
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, RecordsCourseIconX[n], 145, 0.0f, lbl_80631AC8[i].value);
+                CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+                CurrentMenuSpritePtr->descriptor = 21;
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, RecordsCourseIconX[n], 145, 0.0f, lbl_80631AC8[i].value);
+                CurrentMenuSpritePtr->alpha = 120;
+            } else if (lbl_80631AC8[i].state != 0) {
+                CurrentMenuSpritePtr->descriptor = 16;
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, RecordsCourseIconX[n], 145, lbl_80631AC8[i].progress,
+                                        lbl_80631AC8[i].value);
+                CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+                CurrentMenuSpritePtr->descriptor = RecordsCourseIconDescriptors[i];
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, RecordsCourseIconX[n], 145, lbl_80631AC8[i].progress,
+                                        lbl_80631AC8[i].value);
+            }
+            n++;
+        }
+    }
+    CurrentMenuSpritePtr->alpha = 255;
+    for (i = n = 0; i < 10 && n < NumUnlockedCoursesMaybe; i++) {
+        if (CourseInMode[CourseMenuOrder[i]] != 0) {
+            if (lbl_80631AC8[i].state == 0) {
+                CurrentMenuSpritePtr->descriptor = 16;
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, RecordsCourseIconX[n], 145, lbl_80631AC8[i].progress,
+                                        lbl_80631AC8[i].value);
+                CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+                CurrentMenuSpritePtr->descriptor = RecordsCourseIconDescriptors[i];
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, RecordsCourseIconX[n], 145, lbl_80631AC8[i].progress,
+                                        lbl_80631AC8[i].value);
+                if (lbl_80631AC8[i].shakeWaterPending != 0 || lbl_8069171E != 0) {
+                    ShakeWaveBGWater(RecordsCourseIconX[n] + 25, 180, 25, 120);
+                    lbl_80631AC8[i].shakeWaterPending = 0;
+                    lbl_8069171E = 0;
+                }
+            }
+            n++;
+        }
+    }
+}
+
+// The arrow and the title of the selected course of the records screen, animated like CourseSelectDrawCourseTitle.
+void RecordsDrawCourseTitle(void) {
+    CourseSelectDifficultyState* state = &CourseSelectStates[RecordsDifficulty];
+    f32 t;
+
+    CurrentMenuSpritePtr->color1 = 0xFFC800FF;
+    CurrentMenuSpritePtr->alpha = 255.0f * MenuArrowTransparencyVal;
+    CurrentMenuSpritePtr->descriptor = 43;
+    DrawSpriteTinted(CurrentMenuSpritePtr, 227, 101);
+    CurrentMenuSpritePtr->alpha = 255;
+    switch (lbl_80631CF8.state) {
+    case 0:
+        if (lbl_80631CF8.unk16 != state->courseSelection) {
+            lbl_80631CF8.state = 1;
+            lbl_80631CF8.speed = 0.2f;
+        }
+        break;
+    case 1:
+        lbl_80631CF8.progress += lbl_80631CF8.speed;
+        lbl_80631CF8.progress = lbl_80631CF8.progress > 1.0f ? 1.0f : lbl_80631CF8.progress;
+        if (1.0f == lbl_80631CF8.progress) {
+            lbl_80631CF8.state = 3;
+            lbl_80631CF8.unk16 = state->courseSelection;
+        }
+        lbl_80631CF8.value = (1.0f - lbl_80631CF8.progress) + 0.8f * lbl_80631CF8.progress;
+        break;
+    case 2:
+        lbl_80631CF8.value = 0.75f;
+        lbl_80631CF8.state = 3;
+        break;
+    case 3:
+        lbl_80631CF8.progress -= lbl_80631CF8.speed;
+        lbl_80631CF8.progress = lbl_80631CF8.progress < 0.0f ? 0.0f : lbl_80631CF8.progress;
+        if (0.0f == lbl_80631CF8.progress) {
+            WaveBG_AddRippleRect(259, 104, 230, 40, 100);
+            lbl_80631CF8.state = 0;
+            lbl_80631CF8.value = 1.0f;
+        } else if (lbl_80631CF8.progress >= 0.25f) {
+            t = 1.818f * (lbl_80631CF8.progress - 0.2f);
+            lbl_80631CF8.value = 1.1f * (1.0f - t) + 0.85f * t;
+        } else {
+            t = 1.818f * (lbl_80631CF8.progress - 0.2f);
+            lbl_80631CF8.value = (1.0f - t) + 1.1f * t;
+        }
+        break;
+    }
+    CurrentMenuSpritePtr->descriptor = RecordsCourseTitleSpriteDescriptors[lbl_80631CF8.unk16];
+    if (lbl_80631CF8.state != 0) {
+        CurrentMenuSpritePtr->alpha = 255.0f - 255.0f * lbl_80631CF8.progress;
+    }
+    DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 259, 84, lbl_80631CF8.progress, lbl_80631CF8.value);
+    CurrentMenuSpritePtr->alpha = 255;
+}
+
 void GoToOptionsMenu(void) {
     OSCheckHeap(MainHeap);
     if (CurrentMenuSpritePtr != NULL) {
@@ -1926,6 +3180,55 @@ void ExitRumbleFeatureMenu(void) {
 void GoToPasswordMenu(void) {
     PasswordEntryInit();
     BackMenu = 0;
+}
+
+// TODO: the original reads the forecast tables from a pooled .data base (CharacterStatBarValues + 0xF4...).
+void ExitPasswordMenu(void) {
+    u8(*forecasts)[8];
+
+    PasswordEntryEnd();
+    if (PasswordAcceptedOrDolphinMode != 0) {
+        GameKind.numPlayers = 1;
+        GameKind.numCharacters = lbl_80691B5A == 0x40 ? 8 : 1;
+        GameKind.maxBuoyMisses = 5;
+        GameKind.numLaps = 3;
+        GameKind.unk10 = 0;
+        if (lbl_80691B5A == 0x40) {
+            GameKind.kind = 0;
+        } else if (lbl_80691B5A == 0x80) {
+            GameKind.kind = 1;
+        } else if (lbl_80691B5A == 0xC0) {
+            GameKind.kind = 2;
+        } else {
+            GameKind.kind = 4;
+        }
+        if (lbl_80691B58 == 0x10) {
+            GameKind.difficulty = 0;
+        } else if (lbl_80691B58 == 0x20) {
+            GameKind.difficulty = 1;
+        } else {
+            GameKind.difficulty = 2;
+        }
+        GameKind.course = lbl_80691B5A == 0x40 ? 0 : lbl_80691B56;
+        if (GameKind.kind == 1) {
+            GameKind.weather = GetWeatherIndexForDifficulty(GameKind.difficulty, lbl_80691B54);
+        } else if (GameKind.kind == 2) {
+            GameKind.weather = lbl_802CD2A0[GameKind.course][GameKind.difficulty];
+        } else if (GameKind.kind == 4) {
+            GameKind.weather = 20;
+        } else {
+            ResetChampionshipProgress();
+            if (lbl_80691B54 < 64) {
+                forecasts = ChampionshipForecastsLow;
+            } else if (lbl_80691B54 < 128) {
+                forecasts = ChampionshipForecastsMid;
+            } else {
+                forecasts = ChampionshipForecastsHigh;
+            }
+            lbl_80690AA8 = forecasts[lbl_80691B54 % 64];
+            PickWeatherVariantPerCourse();
+        }
+    }
 }
 
 void PasswordMenuUpdate(void) {

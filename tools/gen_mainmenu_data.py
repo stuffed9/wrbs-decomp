@@ -28,8 +28,11 @@ SPEC = [
     (0x80172DDC, "lbl_80172DDC[10]", "s16", 10, "layout unknown"),
     (0x80172DF0, "lbl_80172DF0[38]", "s16", 38, "layout unknown"),
     (0x80172E3C, "lbl_80172E3C[68]", "x32", 68, "layout unknown"),
-    (0x80172F4C, "lbl_80172F4C[4]", "x32", 4, "layout unknown"),
-    (0x80172F5C, "lbl_80172F5C[110]", "x32", 110, "layout unknown"),
+    (0x80172F4C, "lbl_80172F4C[4]", "x32", 4, "the initializer of xs in DrawMultiplayerCustomColorSwatches"),
+    (0x80172F5C, "lbl_80172F5C[4]", "x32", 4, "the initializer of ys in DrawMultiplayerCustomColorSwatches"),
+    (0x80172F6C, "lbl_80172F6C[73]", "x32", 73, "layout unknown"),
+    (0x80173090, "CourseIconDescriptors[8][2]", "x32", 16, "by course menu position: descriptor, then a color"),
+    (0x801730D0, "lbl_801730D0[34]", "s16", 34, "layout unknown"),
     (0x80173114, "WeatherIconDescriptors[5]", "s16", 5, "by weather type"),
     (0x80173120, "lbl_80173120[74]", "s16", 74, "layout unknown"),
     (0x801731B4, "WeatherIconSlideX[10]", "s16", 10, "by frame of the slide"),
@@ -40,7 +43,10 @@ SPEC = [
     (0x801732D4, "lbl_801732D4[12]", "s16", 12, "layout unknown"),
     (0x801732EC, "lbl_801732EC[6]", "s16", 6, "layout unknown"),
     (0x801732F8, "lbl_801732F8[10]", "s16", 10, "layout unknown"),
-    (0x8017330C, "RecordsCourseTitleSpriteDescriptors[66]", "s16", 66, ""),
+    (0x8017330C, "RecordsCourseTitleSpriteDescriptors[8]", "s16", 8, ""),
+    (0x8017331C, "RecordsCourseIconDescriptors[8]", "s16", 8, "by course menu position"),
+    (0x8017332C, "RecordsCourseIconX[8]", "s16", 8, ""),
+    (0x8017333C, "lbl_8017333C[42]", "s16", 42, "layout unknown"),
 ]
 END = 0x80173390  # wrPause.c's PauseLineY follows
 
