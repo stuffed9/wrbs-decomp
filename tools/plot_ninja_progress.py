@@ -268,21 +268,30 @@ def main() -> int:
         # rebases), so order the exported time series by the actual x-axis.
         results.sort(key=lambda result: result.date)
 
+        # Commits whose build failed have no progress; skip them so the lines
+        # continue across the gap instead of breaking.
+        total_count = len(results)
+        results = [
+            result for result in results
+            if any(value is not None for value in result.values.values())
+        ]
+        if not results:
+            raise RuntimeError("No commit produced any progress values.")
+
         csv_path = cache_dir / "progress.csv"
         plot_path = cache_dir / "progress.png"
         write_csv(csv_path, results)
         make_plot(plot_path, results)
 
-        parsed_count = sum(
-            any(value is not None for value in result.values.values())
-            for result in results
-        )
-        print(f"\nParsed progress for {parsed_count}/{len(results)} commits.")
+        parsed_count = len(results)
+        print(f"\nParsed progress for {parsed_count}/{total_count} commits.")
         print(f"CSV:  {csv_path}")
         print(f"Plot: {plot_path}")
-        if parsed_count != len(results):
-            print("Some commits had missing progress values; see warnings above.", file=sys.stderr)
-            return 1
+        if parsed_count != total_count:
+            print(
+                f"Skipped {total_count - parsed_count} commits without progress values "
+                "(failed builds); see warnings above.", file=sys.stderr,
+            )
         return 0
     finally:
         # Return to the exact original branch/commit, including on Ctrl+C or errors.
