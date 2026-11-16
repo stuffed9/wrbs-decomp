@@ -190,8 +190,8 @@ extern s16 lbl_80691796;
 extern s16 GhostIconBobFrame;
 extern s8 lbl_80691784[4];
 extern s16 lbl_80691812;
-extern s16 lbl_8069171C;
-extern s16 lbl_80691722;
+extern s16 GhostPromptActive; // time attack: the "race the saved ghost?" prompt is open
+extern s16 GhostPromptYes; // its answer, copied to IsGhostDataLoadedMaybe
 extern f32 lbl_80691748;
 extern TimeRecord BestTimeRecordsNormal[10][3];
 extern TimeRecord BestTimeRecordsHard[10][3];
@@ -312,7 +312,7 @@ MenuItemAnim lbl_80631AC8[10];
 MenuItemAnim lbl_80631BE0[10]; // TODO: layout unknown
 MenuItemAnim lbl_80631CF8;
 char CourseVariantUnlocked[10][21];
-s16 lbl_80631DE8[10];
+s16 ChampionshipCourseRank[10]; // by course: the 0-based place, -1 not raced, -2 retired, -3 retire status 4
 s16 lbl_80631DFC[10];
 s32 DirectionRepeatTimers[4][4]; // [pad][direction]
 f32 AudioSettingsSpeakerPulse[4];
@@ -334,7 +334,7 @@ static void BssOrderPlaceholder(void) {
     lbl_80631BE0[0].state = 0;
     lbl_80631CF8.state = 0;
     CourseVariantUnlocked[0][0] = 0;
-    lbl_80631DE8[0] = 0;
+    ChampionshipCourseRank[0] = 0;
     lbl_80631DFC[0] = 0;
     DirectionRepeatTimers[0][0] = 0;
     AudioSettingsSpeakerPulse[0] = 0.0f;
@@ -2740,8 +2740,8 @@ void GoToCourseSelectMenu(void) {
         WeatherOrRaceIndex = 0;
     }
     SavedGameStateTimer = GameStateTimer;
-    lbl_8069171C = 0;
-    lbl_80691722 = 0;
+    GhostPromptActive = 0;
+    GhostPromptYes = 0;
     lbl_80691748 = 0.0f;
     MenuFadeInOutVar = 0;
     lbl_806917C0 = 0;
@@ -3036,9 +3036,9 @@ void CourseSelectTimeAttackUpdate(void) {
                 IsGhostDataLoadedMaybe = 0;
                 if (LoadedGhostCourseId == CourseMenuOrder[state->courseSelection] && GameKind.difficulty == LoadedGhostDifficulty &&
                     courseWeather == LoadedGhostWeather) {
-                    if (lbl_8069171C > 0) {
+                    if (GhostPromptActive > 0) {
                         PlaySfx(0xCC, 0x7F, 0x40);
-                        IsGhostDataLoadedMaybe = lbl_80691722;
+                        IsGhostDataLoadedMaybe = GhostPromptYes;
                         GameKind.course = CourseMenuOrder[state->courseSelection];
                         lbl_8069171E = 1;
                         ScreenTransitionFlags = 0xC0000000;
@@ -3051,7 +3051,7 @@ void CourseSelectTimeAttackUpdate(void) {
                         return;
                     }
                     PlaySfx(0x18, 0x7F, 0x40);
-                    lbl_8069171C++;
+                    GhostPromptActive++;
                     return;
                 }
                 PlaySfx(0xCC, 0x7F, 0x40);
@@ -3069,9 +3069,9 @@ void CourseSelectTimeAttackUpdate(void) {
         }
         if (ButtonDownBitfield[0] & PAD_BUTTON_B) {
             PlaySfx(0x17, 0x7F, 0x40);
-            if (lbl_8069171C > 0) {
-                lbl_80691722 = 0;
-                lbl_8069171C = 0;
+            if (GhostPromptActive > 0) {
+                GhostPromptYes = 0;
+                GhostPromptActive = 0;
             } else {
                 WentForwardBackwardInMenus = 2;
                 MenuTransitionState = 9;
@@ -3088,7 +3088,7 @@ void CourseSelectTimeAttackUpdate(void) {
             }
         }
         THPMovieUpdate();
-        if (lbl_8069171C == 0) {
+        if (GhostPromptActive == 0) {
             if (ButtonDownBitfield[0] & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
                 lbl_8069171E = 1;
                 SavedGameStateTimer = GameStateTimer;
@@ -3106,11 +3106,11 @@ void CourseSelectTimeAttackUpdate(void) {
             }
         } else {
             if (ButtonDownBitfield[0] & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
-                if (lbl_80691722 == 1 && (ButtonDownBitfield[0] & PAD_BUTTON_DOWN)) {
-                    lbl_80691722 = 0;
+                if (GhostPromptYes == 1 && (ButtonDownBitfield[0] & PAD_BUTTON_DOWN)) {
+                    GhostPromptYes = 0;
                     PlaySfx(0x92, 0x7F, 0x40);
-                } else if (lbl_80691722 == 0 && (ButtonDownBitfield[0] & PAD_BUTTON_UP)) {
-                    lbl_80691722 = 1;
+                } else if (GhostPromptYes == 0 && (ButtonDownBitfield[0] & PAD_BUTTON_UP)) {
+                    GhostPromptYes = 1;
                     PlaySfx(0x92, 0x7F, 0x40);
                 }
             }
@@ -3122,7 +3122,7 @@ void CourseSelectTimeAttackUpdate(void) {
                 MenuMovieState = 1;
             }
         }
-        if (lbl_8069171C == 0) {
+        if (GhostPromptActive == 0) {
             if (ButtonDownBitfield[0] & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
                 SavedGameStateTimer = GameStateTimer;
                 lbl_8069171E = 1;
@@ -3744,12 +3744,12 @@ void DrawChampionshipCourseIcons(void) {
                 DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, 0.0f, lbl_80631AC8[i].value);
                 CurrentMenuSpritePtr->descriptor = CourseIconDescriptors[i][0];
                 DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, 0.0f, lbl_80631AC8[i].value);
-                if (lbl_80631DE8[CourseMenuOrder[i]] == -3) {
+                if (ChampionshipCourseRank[CourseMenuOrder[i]] == -3) {
                     CurrentMenuSpritePtr->descriptor = 78;
-                } else if (lbl_80631DE8[CourseMenuOrder[i]] == -2) {
+                } else if (ChampionshipCourseRank[CourseMenuOrder[i]] == -2) {
                     CurrentMenuSpritePtr->descriptor = 77;
                 } else {
-                    CurrentMenuSpritePtr->descriptor = RankDescriptors[lbl_80631DE8[CourseMenuOrder[i]]];
+                    CurrentMenuSpritePtr->descriptor = RankDescriptors[ChampionshipCourseRank[CourseMenuOrder[i]]];
                 }
                 CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
                 DrawSpriteScaledCentered(CurrentMenuSpritePtr, xs[n] + 6, y, lbl_80631AC8[i].value,
@@ -4286,14 +4286,14 @@ void DrawChampionshipMenuCourseSelect(void) {
     DrawChampionshipDayWeatherTable();
     DrawChampionshipCourseIcons();
     CourseSelectDrawCourseTitle();
-    if (lbl_8069171C == 1) {
+    if (GhostPromptActive == 1) {
         CurrentMenuSpritePtr->descriptor = 98;
         CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
         DrawSpriteUntintedCenteredX(CurrentMenuSpritePtr, 410.0f, 166.0f);
         r = 255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
         g = 200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
         b = 0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
-        if (lbl_80691722 != 0) {
+        if (GhostPromptYes != 0) {
             CurrentMenuSpritePtr->descriptor = 99;
             CurrentMenuSpritePtr->color1 = (r << 24) | (g << 16) | (b << 8) | 0xFF;
             DrawSpriteTintedCenteredX(CurrentMenuSpritePtr, 410.0f, 218.0f);
@@ -4367,14 +4367,14 @@ void DrawChampionshipMenuCourseSelectFadeIn(void) {
         CurrentMenuSpritePtr->alpha = 255;
     }
     MenuFadeAlpha = MenuFadeInOutVar;
-    if (lbl_8069171C == 1) {
+    if (GhostPromptActive == 1) {
         CurrentMenuSpritePtr->descriptor = 98;
         CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
         DrawSpriteUntintedCenteredX(CurrentMenuSpritePtr, 410.0f, 166.0f);
         r = 255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
         g = 200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
         b = 0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
-        if (lbl_80691722 != 0) {
+        if (GhostPromptYes != 0) {
             CurrentMenuSpritePtr->descriptor = 99;
             CurrentMenuSpritePtr->color1 = (r << 24) | (g << 16) | (b << 8) | 0xFF;
             DrawSpriteTintedCenteredX(CurrentMenuSpritePtr, 410.0f, 218.0f);
@@ -4437,14 +4437,14 @@ void DrawChampionshipMenuCourseSelectFadeOut(void) {
         CurrentMenuSpritePtr->alpha = 255;
     }
     MenuFadeAlpha = MenuFadeInOutVar;
-    if (lbl_8069171C == 1) {
+    if (GhostPromptActive == 1) {
         CurrentMenuSpritePtr->descriptor = 98;
         CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
         DrawSpriteUntintedCenteredX(CurrentMenuSpritePtr, 410.0f, 166.0f);
         r = 255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
         g = 200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
         b = 0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
-        if (lbl_80691722 != 0) {
+        if (GhostPromptYes != 0) {
             CurrentMenuSpritePtr->descriptor = 99;
             CurrentMenuSpritePtr->color1 = (r << 24) | (g << 16) | (b << 8) | 0xFF;
             DrawSpriteTintedCenteredX(CurrentMenuSpritePtr, 410.0f, 218.0f);
@@ -4493,14 +4493,14 @@ void DrawTimeAttackCourseSelect(void) {
     DrawWeatherSelector();
     DrawCourseIcons();
     CourseSelectDrawCourseTitle();
-    if (lbl_8069171C == 1) {
+    if (GhostPromptActive == 1) {
         CurrentMenuSpritePtr->descriptor = 56;
         CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
         DrawSpriteUntintedCenteredX(CurrentMenuSpritePtr, 410.0f, 154.0f);
         r = 255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
         g = 200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
         b = 0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
-        if (lbl_80691722 != 0) {
+        if (GhostPromptYes != 0) {
             CurrentMenuSpritePtr->descriptor = 99;
             CurrentMenuSpritePtr->color1 = (r << 24) | (g << 16) | (b << 8) | 0xFF;
             DrawSpriteTintedCenteredX(CurrentMenuSpritePtr, 410.0f, 218.0f);
@@ -4576,14 +4576,14 @@ void DrawTimeAttackCourseSelectFadeIn(void) {
     CurrentMenuSpritePtr->descriptor = 14;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 363.0f, 96.0f);
     DrawTimeAttackCourseBestRecord();
-    if (lbl_8069171C == 1) {
+    if (GhostPromptActive == 1) {
         CurrentMenuSpritePtr->descriptor = 56;
         CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
         DrawSpriteUntintedCenteredX(CurrentMenuSpritePtr, 410.0f, 154.0f);
         r = 255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
         g = 200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
         b = 0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
-        if (lbl_80691722 != 0) {
+        if (GhostPromptYes != 0) {
             CurrentMenuSpritePtr->descriptor = 99;
             CurrentMenuSpritePtr->color1 = (r << 24) | (g << 16) | (b << 8) | 0xFF;
             DrawSpriteTintedCenteredX(CurrentMenuSpritePtr, 410.0f, 218.0f);
@@ -4650,14 +4650,14 @@ void DrawTimeAttackCourseSelectFadeOut(void) {
     CurrentMenuSpritePtr->descriptor = 14;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 363.0f, 96.0f);
     DrawTimeAttackCourseBestRecord();
-    if (lbl_8069171C == 1) {
+    if (GhostPromptActive == 1) {
         CurrentMenuSpritePtr->descriptor = 56;
         CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
         DrawSpriteUntintedCenteredX(CurrentMenuSpritePtr, 410.0f, 154.0f);
         r = 255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
         g = 200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
         b = 0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
-        if (lbl_80691722 != 0) {
+        if (GhostPromptYes != 0) {
             CurrentMenuSpritePtr->descriptor = 99;
             CurrentMenuSpritePtr->color1 = (r << 24) | (g << 16) | (b << 8) | 0xFF;
             DrawSpriteTintedCenteredX(CurrentMenuSpritePtr, 410.0f, 218.0f);
@@ -5750,7 +5750,7 @@ void ResetChampionshipProgress(void) {
     lbl_80691864 = 0;
     for (i = 0; i < 10; i++) {
         CourseSelectStates[GameKind.difficulty].champCourseRaced[i] = 0;
-        lbl_80631DE8[i] = -1;
+        ChampionshipCourseRank[i] = -1;
         lbl_80631DFC[i] = -1;
     }
 }

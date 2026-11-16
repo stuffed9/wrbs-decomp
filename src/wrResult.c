@@ -132,7 +132,7 @@ extern s16 lbl_80691B50;
 extern s32 GhostDataFinished;
 extern u32 GameStateFrameCounter;
 extern s32 lbl_80690FE8;
-extern s16 lbl_80631DE8[10];
+extern s16 ChampionshipCourseRank[10];
 extern s16 lbl_80631DFC[10];
 extern CourseSelectDifficultyState CourseSelectStates[3];
 extern CourseFiles lbl_802C9FC4[10][21];
@@ -842,11 +842,11 @@ void RaceResultsScreenInit(void) {
         points = ChampionshipPointsPerRank[RaceContexts[0].rank];
     } else if (RaceContexts[0].retireStatus && GameKind_80690fe6 == 0) {
         if (RaceContexts[0].retireStatus == 4) {
-            lbl_80631DE8[CourseId] = -3;
+            ChampionshipCourseRank[CourseId] = -3;
             CourseSelectStates[GameKind.difficulty].champCourseRaced[CourseId] = 1;
             lbl_80631DFC[WeatherOrRaceIndex] = CourseId;
         } else {
-            lbl_80631DE8[CourseId] = -2;
+            ChampionshipCourseRank[CourseId] = -2;
             CourseSelectStates[GameKind.difficulty].champCourseRaced[CourseId] = 1;
             lbl_80631DFC[WeatherOrRaceIndex] = CourseId;
         }
@@ -1246,7 +1246,7 @@ void ChampionshipResultsUpdate(void) {
                 CourseSelectStates[GameKind.difficulty].champCourseRaced[CourseId] = 1;
                 lbl_80631DFC[WeatherOrRaceIndex] = CourseId;
                 if (RaceContexts[0].raceFinished) {
-                    lbl_80631DE8[CourseId] = RaceContexts[0].rank;
+                    ChampionshipCourseRank[CourseId] = RaceContexts[0].rank;
                 }
                 if (ChampionshipScore[0] >= ChampionshipQualifyingPoints[CourseDifficulty][WeatherOrRaceIndex]) {
                     if (!(ScreenTransitionFlags & 0x40000000)) {
