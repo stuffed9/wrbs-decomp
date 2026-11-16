@@ -988,7 +988,6 @@ s32 CourseSelectCycleCourse(s16 dir) {
 
 // Marks which courses the selected mode and difficulty offer, then moves the course selection to an offered one.
 // Returns 0 (and keeps the selection) when there is none.
-// TODO: ours ends with an unreachable blr after the loop, the original doesn't.
 s32 InitCourseSelectAvailability(void) {
     CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
     s16 prev = state->courseSelection;

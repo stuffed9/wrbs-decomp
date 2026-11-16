@@ -95,6 +95,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: in MemCardUpdate, only `while (flag) { ...; break; }` gives this shape (the whole function then matches), and we did not keep that spelling because it is not plausible source.
 - **One extra `blr` at the very end of ours, after an out-of-line block that ends in `b`, is a 4-byte `fn_` that dtk split off the original function.**
   Seen here: `GetTutorialLessonIndex` ends with `lis; slwi; addi; add; b loop` and its last `blr` was `fn_800E5294` (size 0x4); giving the function that size in `symbols.txt` and deleting `fn_800E5294` made it match.
+  Seen here too: `InitCourseSelectAvailability` (a `while (TRUE)` loop that only leaves by `return`, last block `addi r6, r3, 0x9; b L10`) and its `blr` `fn_8009C78C`; 5 wrong lines to 0 with names masked.
+  The original has the same unreachable `blr`: nothing branches to it, so dtk's function scan ends the function at the `b` and makes the `blr` its own function.
+  Check the next line of `symbols.txt` for a 4-byte `fn_` before you change the source.
   See also the `asm` functions in [headers-and-sdk.md](headers-and-sdk.md).
 - **A dead `b` right after the return, `mr r3, r6; b end; b loop; end:`, where `loop` is the head of the last unrolled loop, comes from a loop bound written as an expression (`i < size * 8`) instead of a local that holds it (`numBits = size * 8; i < numBits`).**
   Seen here: ComputeSaveChecksum, encryptData, DecryptData (through their inlined checksum), dataToStr and strToData all matched with `size * 8` or `length * 5` written at each use; found by `tools/rewrite_search.py` (its "replace a local by its expression" kind).
