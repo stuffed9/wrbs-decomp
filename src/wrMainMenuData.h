@@ -131,11 +131,32 @@ const s16 MenuDifficultyTitleDescriptors[3] = {
     9, 8, 7,
 };
 
-// 0x80172DF0: layout unknown
-static const s16 lbl_80172DF0[26] = {
-    111, 174, 237, 300, 0, 4, 3, 2, 1, 5,
-    9, 8, 7, 0, 29, 19, 13, 24, 14, 28,
-    27, 30, 17, 20, 21, 0,
+// 0x80172DF0
+extern const s16 CustomColorSwatchX[];
+const s16 CustomColorSwatchX[4] = {
+    111, 174, 237, 300,
+};
+
+// 0x80172DF8: by game kind
+static const s16 CustomizeModeTitleDescriptors[6] = {
+    0, 4, 3, 2, 1, 5,
+};
+
+// 0x80172E04: by difficulty
+extern const s16 CustomizeDifficultyTitleDescriptors[];
+const s16 CustomizeDifficultyTitleDescriptors[3] = {
+    9, 8, 7,
+};
+
+// 0x80172E0C: by character
+static const s16 CustomizeCharNameDescriptors[8] = {
+    29, 19, 13, 24, 14, 28, 27, 30,
+};
+
+// 0x80172E1C: by customize row
+extern const s16 CustomizeRowDescriptors[];
+const s16 CustomizeRowDescriptors[3] = {
+    17, 20, 21,
 };
 
 // 0x80172E24: by difficulty
@@ -290,10 +311,22 @@ static const s16 CourseTitleSpriteDescriptors[8] = {
     42, 57, 83, 12, 68, 11, 54, 85,
 };
 
-// 0x801732D4: layout unknown
-static const s16 lbl_801732D4[12] = {
-    8, 7, 6, 0, 231, 259, 287, 0, 5, 16,
-    17, 0,
+// 0x801732D4: by difficulty
+extern const s16 CourseSelectDifficultyTitleDescriptors[];
+const s16 CourseSelectDifficultyTitleDescriptors[3] = {
+    8, 7, 6,
+};
+
+// 0x801732DC: music, sound effects, voice
+extern const s16 AudioSettingsVolumeBarY[];
+const s16 AudioSettingsVolumeBarY[3] = {
+    231, 259, 287,
+};
+
+// 0x801732E4: by SoundMode
+extern const s16 SoundModeDescriptors[];
+const s16 SoundModeDescriptors[3] = {
+    5, 16, 17,
 };
 
 // 0x801732EC
