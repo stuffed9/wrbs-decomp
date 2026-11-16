@@ -25,6 +25,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: CopyJsrgeousToARAM (a `switch` gave a binary search of the cases, 218 wrong lines; this form matched the dispatch, 119).
 - **Range checks**: `subi; clrlwi 16; cmplwi 2` on an `s16` is `(u16)(x - 3) <= 2`; `x >= 3 && x <= 5` and a `switch` give two compares (wrhudmap's multiplayer check).
   SMS saw MWCC turn `a == 8 || a == 9 || a == 10` into the `a - 8 <= 2` shape itself, so with an enum-like value, try the separate `==` compares too.
+- **The pivot of a switch's compare tree shows its highest case**: MWCC compares with the middle case first, so `cmpwi 3` first for cases 0 to 4 means the source also has a case 5, even an empty one.
+  Seen here: AudioSettingsUpdate's row switches (rows 0 to 4 change a setting, row 5 is "default settings") matched the tree with `case 5: break;` added, 60 wrong lines to 14.
 - **`bne body; b end` with nothing else in the skip path can be a dead statement before a `continue`.**
   Seen here: `if (x == -1) { skipped++; continue; }` with `skipped` never read again gave it, and without `skipped++` the compiler wrote `beq end` (wrPause's confirmation lists, copied from the pause lists, which do use `skipped`).
 - **Code repeated in each branch is in the source.**

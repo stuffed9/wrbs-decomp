@@ -56,6 +56,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `DrawMaskedFrameBufCopy(s32 x, s32 y)` with `GXPosition2s16(x, y + 279)` matched; `s16 x, s16 y` stored the parameters as they are and sign-extended the sums (78 wrong lines to 14 on the try_variants scale, the rest is the frame).
 - **Signedness and width show in the compare**: `cmpwi` vs `cmplwi`, `extsb`/`extsh` vs `clrlwi`.
   Fix the declared type (of a parameter, a return value, a local, a field) before you add a cast (SMS).
+- **A bit test kept in a register and tested again compares like its type**: `rlwinm. r4, r3, 0, 22, 22` then a later `cmpwi r4, 0` is a signed bitfield; with a `u32` it is `cmplwi`.
+  Seen here: `ButtonDownBitfield[0] & PAD_BUTTON_B` tested twice in CharacterCustomizeUpdate matched with `extern s32 ButtonDownBitfield[4]` (as wrAudioVisualizer.c declares it), 1 wrong line to 0, no other function of wrMainMenu changed.
 - **A cast on a store**: `clrlwi r0, r3, 24; sth r0` after a call is `field = (u8)f();`; without the cast, MWCC stores `r3` directly (SMS).
 - **Redundant casts are not free**: `((u16)x & 0xFFF0)` emits a dead `rlwinm` that the scheduler sees before MWCC removes it, and that changes registers (SMS).
   Casts between pointer types change nothing.

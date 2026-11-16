@@ -140,7 +140,7 @@ extern s32 ScreenTransitionFadeSpeed;
 extern u32 ScreenTransitionFlags;
 extern s16 TransitionStateMaybe;
 extern s16 InCharacterCustomizeScreen;
-extern u32 ButtonDownBitfield[4];
+extern s32 ButtonDownBitfield[4];
 extern u32 ButtonPressedBitfield[4];
 extern u32 PreviousButtonBitfield[4];
 extern PADStatus PadStatus[4];
@@ -199,6 +199,15 @@ extern TimeRecord BestTimeRecordsExpert[10][3];
 extern TimeRecord StuntRecordsNormal[10][3];
 extern TimeRecord StuntRecordsHard[10][3];
 extern TimeRecord StuntRecordsExpert[10][3];
+extern TimeRecord BestLapRecordsNormal[10];
+extern TimeRecord BestLapRecordsHard[10];
+extern TimeRecord BestLapRecordsExpert[10];
+extern const s16 ChampionshipPointsPerRank[10];
+extern const s16 ChampionshipQualifyingPoints[3][8];
+extern u8 AssignedPadChanMask;
+extern u8* MusicFileDefaultVolumes;
+extern u8 SoundTestCheatCharacter;
+extern const CharacterVoices lbl_8016DC28[];
 extern s32 ChampionshipScore[8];
 extern s32 lbl_80632B60[8];
 extern s8 lbl_80690FE4;
@@ -283,12 +292,18 @@ static s16 MainMenuModeIconDescriptors[7] = { 2, 7, 6, 4, 3, 8, 5 };
 static s16 MainMenuModeNameDescriptors[7] = { 9, 14, 13, 11, 10, 15, 12 };
 static s16 MainMenuModeIconY[7] = { 87, 140, 193, 246, 302, 342, 382 };
 static s16 MainMenuModeNameY[7] = { 104, 157, 210, 263, 320, 360, 400 };
+static s16 OptionsSubmenuDescriptorsPassword[6] = { 29, 30, 16, 25, 31, 17 };
+static s16 OptionsSubmenuDescriptors[5] = { 30, 16, 25, 31, 17 };
 
 static s16 CourseIconXNormal[5] = { 252, 300, 348, 396, 489 };
 static s16 CourseIconXHard[6] = { 228, 276, 324, 372, 420, 513 };
 static s16 CourseIconXExpert[7] = { 204, 252, 300, 348, 396, 444, 537 };
 static s16 CourseIconXFreeRoam[8] = { 180, 228, 276, 324, 372, 464, 512, 560 };
 static s16 ExhibitionCourseIconX[1] = { 370 }; // .sdata
+static s16 ChampionshipSubmenuDescriptors[4] = { 18, 26, 22, 19 }; // .sdata
+static s16 StuntSubmenuDescriptors[3] = { 28, 24, 21 }; // .sdata
+static s16 TimeAttackSubmenuDescriptors[3] = { 28, 24, 21 }; // .sdata
+static s16 MultiplayerSubmenuDescriptors[4] = { 27, 23, 20, 32 }; // .sdata
 
 // .bss, 0x8062D028-0x80631EA0: statics first, then the globals in order of first use.
 static s8 CourseInMode[12];
@@ -1721,6 +1736,132 @@ void MainMenuGameModeListDraw(void) {
     }
 }
 
+// TODO: frame-only, 0x10 bytes short.
+// The items of the open submenu, below the game mode's icon: gray when locked, pulsing when selected.
+// The time attack submenu shows the ghost icon next to the difficulty of the loaded ghost.
+void MainMenuSubmenuDraw(void) {
+    s32 i;
+    s32 y;
+
+    switch (GameKind.kind) {
+    case 0:
+        y = MainMenuModeIconY[0] + 60;
+        for (i = 0; i < 4; i++, y += 30) {
+            if (MainMenuSubmenuItemEnabled[i] == 0) {
+                CurrentMenuSpritePtr->color1 = 0x808080FF;
+            } else if (SubmenuSelection == i) {
+                CurrentMenuSpritePtr->color1 =
+                    ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
+                    ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
+                    ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+            } else {
+                CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+            }
+            CurrentMenuSpritePtr->descriptor = ChampionshipSubmenuDescriptors[i];
+            DrawSpriteTinted(CurrentMenuSpritePtr, 82, y);
+        }
+        break;
+    case 2:
+        y = MainMenuModeIconY[2] + 60;
+        for (i = 0; i < 3; i++, y += 30) {
+            if (MainMenuSubmenuItemEnabled[i] == 0) {
+                CurrentMenuSpritePtr->color1 = 0x808080FF;
+            } else if (SubmenuSelection == i) {
+                CurrentMenuSpritePtr->color1 =
+                    ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
+                    ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
+                    ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+            } else {
+                CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+            }
+            CurrentMenuSpritePtr->descriptor = StuntSubmenuDescriptors[i];
+            DrawSpriteTinted(CurrentMenuSpritePtr, 82, y);
+        }
+        break;
+    case 1:
+        y = MainMenuModeIconY[1] + 60;
+        for (i = 0; i < 3; i++, y += 30) {
+            if (MainMenuSubmenuItemEnabled[i] == 0) {
+                CurrentMenuSpritePtr->color1 = 0x808080FF;
+            } else if (SubmenuSelection == i) {
+                CurrentMenuSpritePtr->color1 =
+                    ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
+                    ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
+                    ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+            } else {
+                CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+            }
+            CurrentMenuSpritePtr->descriptor = TimeAttackSubmenuDescriptors[i];
+            DrawSpriteTinted(CurrentMenuSpritePtr, 82, y);
+            if (LoadedGhostDifficulty == i) {
+                s16 ghostX[3] = { 166, 139, 162 };
+                s16 ghostY[3] = { 206, 236, 266 };
+
+                CurrentMenuSpritePtr->descriptor = 1;
+                DrawSpriteUntinted(CurrentMenuSpritePtr, ghostX[i], ghostY[i] + GhostIconBobOffsets[GhostIconBobFrame]);
+                if (MenuTransitionState != 1) {
+                    GhostIconBobFrame = 1;
+                } else if (GameStateFrameCounter & 1) {
+                    GhostIconBobFrame++;
+                    GhostIconBobFrame = GhostIconBobFrame >= 8 ? 0 : GhostIconBobFrame;
+                }
+            }
+        }
+        break;
+    case 3:
+        y = MainMenuModeIconY[3] + 60;
+        for (i = 0; i < 4; i++, y += 30) {
+            if (MainMenuSubmenuItemEnabled[i] == 0) {
+                CurrentMenuSpritePtr->color1 = 0x808080FF;
+            } else if (SubmenuSelection == i) {
+                CurrentMenuSpritePtr->color1 =
+                    ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
+                    ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
+                    ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+            } else {
+                CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+            }
+            CurrentMenuSpritePtr->descriptor = MultiplayerSubmenuDescriptors[i];
+            DrawSpriteTinted(CurrentMenuSpritePtr, 82, y);
+        }
+        break;
+    case 6:
+        y = MainMenuModeIconY[6] - (lbl_80691716 - 1) * 30 - 15;
+        if (PasswordOptionUnlocked == 1) {
+            for (i = 0; i < 6; i++, y += 30) {
+                if (MainMenuSubmenuItemEnabled[i] == 0) {
+                    CurrentMenuSpritePtr->color1 = 0x808080FF;
+                } else if (SubmenuSelection == i) {
+                    CurrentMenuSpritePtr->color1 =
+                        ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
+                        ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
+                        ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+                } else {
+                    CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+                }
+                CurrentMenuSpritePtr->descriptor = OptionsSubmenuDescriptorsPassword[i];
+                DrawSpriteTinted(CurrentMenuSpritePtr, 82, y);
+            }
+        } else {
+            for (i = 0; i < 5; i++, y += 30) {
+                if (MainMenuSubmenuItemEnabled[i] == 0) {
+                    CurrentMenuSpritePtr->color1 = 0x808080FF;
+                } else if (SubmenuSelection == i) {
+                    CurrentMenuSpritePtr->color1 =
+                        ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
+                        ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
+                        ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+                } else {
+                    CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+                }
+                CurrentMenuSpritePtr->descriptor = OptionsSubmenuDescriptors[i];
+                DrawSpriteTinted(CurrentMenuSpritePtr, 82, y);
+            }
+        }
+        break;
+    }
+}
+
 // TODO: frame-only: the original's frame is 8 bytes bigger.
 void MainMenuDraw(void) {
     s32 savedFadeAlpha;
@@ -1825,6 +1966,315 @@ void ExitCharacterSelectMenu(void) {
     StopTHPVideoAndFree();
     FreeCharacterSelectRiderDataMaybe();
     OSCheckHeap(MainHeap);
+}
+
+// TODO: one line: the original converts the voice to u16 again before PlaySfx (u32/s32 voice did not give it).
+// The single player character select. A picks the character (and goes on to the course select, or straight to
+// the race), Z opens the customize screen, B goes back. The selected character's music and movie start after a
+// moment on the same character.
+void CharacterSelectUpdate(void) {
+    s32 music;
+    s32 character;
+    u16 voice;
+
+    THPMovieUpdate();
+    if (MenuTransitionState == 0) {
+        SavedGameStateTimer = GameStateTimer;
+        if (InCharacterCustomizeScreen == 0) {
+            MenuFadeInUpdate();
+            MenuJetSkiAlpha = MenuFadeInOutVar;
+        } else {
+            CharToCourseTransitionVal += 1.0f;
+            if (CharToCourseTransitionVal > 80.0f) {
+                MenuFadeInOutVar = 255.0f * (CharToCourseTransitionVal - 80.0f) / 10.0f;
+            } else {
+                MenuFadeInOutVar = 0;
+            }
+            if (CharToCourseTransitionVal >= 90.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
+                MenuTransitionState = 1;
+                InCharacterCustomizeScreen = 0;
+            }
+            MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+            MenuArrowTransparencyVal = 0.0f;
+            MenuItemsTransitionInUpdateMaybe(lbl_8062D27C, 8, lbl_806917A6);
+            MenuJetSkiAlpha = 255;
+        }
+    } else if (MenuTransitionState == 4) {
+        if (InCharacterCustomizeScreen != 0) {
+            CharToCourseTransitionVal += 1.0f;
+            if (CharToCourseTransitionVal <= 60.0f) {
+                MenuFadeInOutVar = 255.0f * (1.0f - CharToCourseTransitionVal / 60.0f);
+            } else {
+                MenuFadeInOutVar = 0;
+            }
+            if (CharToCourseTransitionVal >= 70.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
+                if (WentForwardBackwardInMenus == 1) {
+                    MenuTransitionState = 10;
+                } else {
+                    MenuTransitionState = 11;
+                }
+            }
+            MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+            MenuArrowTransparencyVal = 0.0f;
+            MenuItemsTransitionOutUpdateMaybe(lbl_8062D27C, 8, lbl_806917A6);
+        } else {
+            MenuFadeInOutVar -= 10;
+            if (MenuFadeInOutVar <= 0) {
+                MenuFadeInOutVar = 0;
+                if (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0) {
+                    if (WentForwardBackwardInMenus == 1) {
+                        MenuTransitionState = 5;
+                    } else {
+                        MenuTransitionState = 6;
+                    }
+                }
+            }
+            MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+            MenuArrowTransparencyVal = 0.0f;
+            MenuJetSkiAlpha = MenuFadeInOutVar;
+        }
+    } else if (MenuTransitionState == 8) {
+        CharToCourseTransitionVal += 1.0f;
+        if (CharToCourseTransitionVal > 80.0f) {
+            MenuFadeInOutVar = 255.0f * (CharToCourseTransitionVal - 80.0f) / 10.0f;
+        } else {
+            MenuFadeInOutVar = 0;
+        }
+        if (CharToCourseTransitionVal >= 90.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
+            MenuTransitionState = 1;
+            InCharacterCustomizeScreen = 0;
+        }
+        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+        MenuArrowTransparencyVal = 0.0f;
+        MenuItemsTransitionInUpdateMaybe(lbl_8062D27C, 8, lbl_806917A6);
+        MenuJetSkiAlpha = MenuFadeInOutVar;
+        SavedGameStateTimer = GameStateTimer;
+    } else if (MenuTransitionState == 9) {
+        CharToCourseTransitionVal += 1.0f;
+        if (CharToCourseTransitionVal <= 60.0f) {
+            MenuFadeInOutVar = 255.0f * (1.0f - CharToCourseTransitionVal / 60.0f);
+        } else {
+            MenuFadeInOutVar = 0;
+        }
+        if (CharToCourseTransitionVal >= 70.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
+            if (WentForwardBackwardInMenus == 1) {
+                MenuTransitionState = 10;
+            } else {
+                MenuTransitionState = 11;
+            }
+        }
+        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+        MenuArrowTransparencyVal = 0.0f;
+        MenuItemsTransitionOutUpdateMaybe(lbl_8062D27C, 8, lbl_806917A6);
+        if (InCharacterCustomizeScreen == 0) {
+            MenuJetSkiAlpha = MenuFadeInOutVar;
+        }
+    } else if (MenuTransitionState == 2) {
+        lbl_8069173C = lbl_8069173C > 0 ? lbl_8069173C - 1 : 0;
+        MenuMovieFadeUpdate();
+        if ((lbl_8069173C == 0 && (MenuMovieState == 9 || MenuMovieState == 0) && lbl_80691DBE != 0) ||
+            InCharacterCustomizeScreen != 0) {
+            if (GameKind.kind == 3 || GameKind.kind == 5 || lbl_80691812 != 0) {
+                WentForwardBackwardInMenus = 1;
+                MenuTransitionState = 4;
+                lbl_8069170C = 0;
+            } else {
+                WentForwardBackwardInMenus = 1;
+                MenuTransitionState = 9;
+                CharToCourseTransitionVal = 0.0f;
+                lbl_80691708 = 0;
+                lbl_8069170A = 1;
+                lbl_8069170C = InCharacterCustomizeScreen == 1 ? 0 : 1;
+            }
+        }
+    } else if (MenuTransitionState == 5 || MenuTransitionState == 10) {
+        if (InCharacterCustomizeScreen == 0 && GameKind.kind == 5) {
+            JetSkis[0].committedCharacter = JetSkis[0].character;
+            AssignCpuCharacters(1);
+            NextMenu = -1;
+            ScreenTransitionFlags = 0xC0000000;
+            lbl_80690FF0 = GameKind.kind == 5 ? 14 : 5;
+            FadeOutMusic(15);
+            MenuTransitionState = 7;
+        } else if (InCharacterCustomizeScreen == 0 && lbl_80691812 != 0) {
+            JetSkis[0].committedCharacter = JetSkis[0].character;
+            AssignCpuCharacters(1);
+            NextMenu = -1;
+            NextGameState = 9;
+        } else {
+            music = JetSkis[0].character + 16;
+            if (SoundTestCheatEnabled != 0 && JetSkis[0].character == SoundTestCheatCharacter) {
+                music = 15;
+            }
+            if (music != GetPlayingMusicFileIdx()) {
+                FadeOutMusic(10);
+            }
+            PlayMusicStream(music, -1, 0, 1);
+            JetSkis[0].committedCharacter = JetSkis[0].character;
+            AssignCpuCharacters(1);
+            if (InCharacterCustomizeScreen != 0) {
+                SplitPlayer1JsrtplusVariants();
+                NextMenu = 2;
+            } else {
+                NextMenu = 4;
+            }
+        }
+    } else if (MenuTransitionState == 6) {
+        NextMenu = BackMenu;
+        if (GameKind.kind == 0) {
+            ResetChampionshipProgress();
+        }
+        PlayMusicStream(1, -1, 0, 1);
+    } else {
+        MenuArrowBlinkUpdate();
+        MenuJetSkiAlpha = 255.0f * (1.0f - lbl_8062D35C.progress);
+        if ((ButtonDownBitfield[0] & PAD_BUTTON_A) && lbl_8062D35C.state == 0 && lbl_806917A6 == JetSkis[0].character) {
+            music = JetSkis[0].character + 16;
+            if (music != GetPlayingMusicFileIdx()) {
+                FadeOutMusic(10);
+            }
+            PlayMusicStream(music, -1, 0, 1);
+            character = JetSkis[0].character;
+            if (character >= 8) {
+                character = 0;
+            }
+            voice = lbl_8016DC28[character].unk14;
+            if (SoundTestCheatEnabled != 0 && JetSkis[0].character == SoundTestCheatCharacter) {
+                voice = 221;
+            }
+            PlaySfx(voice, -VoiceVolSetting, 64);
+            if (MenuMovieState != 0 && MenuMovieState != 9) {
+                MenuMovieStartFadeOut();
+            }
+            MenuTransitionState = 2;
+            InCharacterCustomizeScreen = 0;
+            lbl_8069171E = 1;
+            MenuFadeInOutVar = 255;
+            lbl_80691DC0[0] = 1;
+            if (PasswordAcceptedOrDolphinMode != 0 && GameKind.kind != 0 && GameKind.kind != 4) {
+            PlaySfx(204, 127, 64);
+            FadeOutMusic(15);
+            JetSkis[0].committedCharacter = JetSkis[0].character;
+            AssignCpuCharacters(1);
+            ScreenTransitionFlags = 0xC0000000;
+            lbl_80690FF0 = 9;
+            MenuTransitionState = 7;
+            NextMenu = -1;
+            MenuFadeAlpha = 255;
+            SpriteScale = 1.0f;
+            return;
+            }
+            if (GameKind.kind != 5) {
+                if (lbl_80691812 != 0) {
+                PlaySfx(204, 127, 64);
+                FadeOutMusic(10);
+                JetSkis[0].committedCharacter = JetSkis[0].character;
+                AssignCpuCharacters(1);
+                ScreenTransitionFlags = 0xC0000000;
+                lbl_80690FF0 = 9;
+                MenuTransitionState = 7;
+                NextMenu = -1;
+                MenuFadeAlpha = 255;
+                SpriteScale = 1.0f;
+                return;
+                }
+                PlaySfx(217, 127, 64);
+                LoadMenuTPL(&NextMenuSpritePtr, "MENUCRS.TPL");
+                return;
+            }
+            PlaySfx(204, 127, 64);
+            return;
+        }
+        if ((ButtonDownBitfield[0] & PAD_BUTTON_B) && lbl_8062D35C.state == 0 && lbl_806917A6 == JetSkis[0].character) {
+            PlaySfx(23, 127, 64);
+            if (GetPlayingMusicFileIdx() >= 16) {
+                FadeOutMusic(10);
+            }
+            InCharacterCustomizeScreen = 0;
+            MenuTransitionState = 4;
+            WentForwardBackwardInMenus = 2;
+            lbl_8069170C = 0;
+            MenuFadeInOutVar = 255;
+            LoadMenuTPL(&NextMenuSpritePtr, "MENUMODE.TPL");
+            return;
+        }
+        if ((ButtonDownBitfield[0] & PAD_TRIGGER_Z) && lbl_8062D35C.state == 0 && lbl_806917A6 == JetSkis[0].character) {
+            music = JetSkis[0].character + 16;
+            if (music != GetPlayingMusicFileIdx()) {
+                FadeOutMusic(10);
+            }
+            PlayMusicStream(music, -1, 0, 1);
+            PlaySfx(24, 127, 64);
+            lbl_8069173C = 1;
+            MenuTransitionState = 2;
+            lbl_8069171E = 1;
+            InCharacterCustomizeScreen = 1;
+            MenuFadeInOutVar = 255;
+            CharToCourseTransitionVal = 0.0f;
+            LoadPlayer1JsrtplusVariants();
+            LoadMenuTPL(&NextMenuSpritePtr, "MENU1CST.TPL");
+            return;
+        }
+        if (ButtonDownBitfield[0] & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
+            SavedGameStateTimer = GameStateTimer;
+            if (ButtonDownBitfield[0] & PAD_BUTTON_RIGHT) {
+                lbl_8069171E = 1;
+                if (lbl_806917A6 == JetSkis[0].character) {
+                    lbl_806917A6 = JetSkis[0].character + 1;
+                    lbl_806917A6 = lbl_806917A6 > 7 ? 0 : lbl_806917A6;
+                } else {
+                    lbl_8062D27C[lbl_806917A6].state = 4;
+                    lbl_8062D27C[lbl_806917A6].speed = 0.4f;
+                    lbl_806917A6++;
+                    lbl_806917A6 = lbl_806917A6 > 7 ? 0 : lbl_806917A6;
+                }
+            } else if (ButtonDownBitfield[0] & PAD_BUTTON_LEFT) {
+                lbl_8069171E = 1;
+                if (lbl_806917A6 == JetSkis[0].character) {
+                    lbl_806917A6 = JetSkis[0].character - 1;
+                    lbl_806917A6 = lbl_806917A6 < 0 ? 7 : lbl_806917A6;
+                } else {
+                    lbl_8062D27C[lbl_806917A6].state = 4;
+                    lbl_8062D27C[lbl_806917A6].speed = 0.4f;
+                    lbl_806917A6--;
+                    lbl_806917A6 = lbl_806917A6 < 0 ? 7 : lbl_806917A6;
+                }
+            }
+        } else if (lbl_80691760 > 0 && JetSkis[0].character == lbl_806917A6 && lbl_8062D35C.state == 0) {
+            lbl_80691760--;
+            if (lbl_80691760 == 0) {
+                music = JetSkis[0].character + 16;
+                if (music != GetPlayingMusicFileIdx()) {
+                    FadeOutMusic(10);
+                }
+                PlayMusicStream(music, -1, 0, 1);
+            }
+        }
+        if (lbl_806917A6 != JetSkis[0].character && lbl_8062D35C.state == 0) {
+            FadeOutMusic(15);
+            lbl_80691760 = 15;
+            lbl_8062D35C.state = 4;
+            lbl_8062D35C.progress = 0.0f;
+            lbl_8062D35C.speed = 0.2f;
+        }
+        if (MenuJetSkiAlpha == 0) {
+            JetSkis[0].character = lbl_806917A6;
+            JetSkis[0].customColorIdx = CustomColorIdxPerCharArray[JetSkis[0].character];
+            JetSkis[0].accelSpeed = AccelSpeedPerCharArray[JetSkis[0].character];
+            JetSkis[0].looseTight = LooseTightPerCharArray[JetSkis[0].character];
+            StopTHPVideoAndFree();
+            MenuMovieState = 0;
+            MenuTransitionOpacityR.a = 0;
+        }
+        if (GameStateTimer - SavedGameStateTimer > 2.0f && MenuMovieState == 0 && MenuTransitionState != 2) {
+            MenuMovieState = 1;
+            LoadTPHMovie(CharMoviesPathArray[JetSkis[0].character], 1);
+            StartTHPMoviePlayback();
+            THPMovieUpdate();
+        }
+        MenuItemsHighlightUpdate(lbl_8062D27C, 8, lbl_806917A6, 26);
+        MenuMovieFadeUpdate();
+    }
 }
 
 void DrawCharacterSelectIconRow(void) {
@@ -2359,6 +2809,173 @@ void ExitCharacterCustomizeMenu(void) {
     OSCheckHeap(MainHeap);
 }
 
+// The single player customize screen (custom color, acceleration, handling), reached from the character select.
+// RecordsTabSelectionMaybe is the selected row here.
+void CharacterCustomizeUpdate(void) {
+    if (MenuTransitionState == 0) {
+        MenuFadeInUpdate();
+        return;
+    }
+    if (MenuTransitionState == 4) {
+        if (lbl_80691DBE != 0 || WentForwardBackwardInMenus == 2) {
+            if (WentForwardBackwardInMenus == 1) {
+                MenuJetSkiAlpha = MenuFadeInOutVar;
+            }
+            MenuFadeInOutVar -= 10;
+            if (MenuFadeInOutVar <= 0) {
+                MenuFadeInOutVar = 0;
+                if (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0) {
+                    if (WentForwardBackwardInMenus == 1) {
+                        MenuTransitionState = 5;
+                    } else {
+                        MenuTransitionState = 6;
+                    }
+                }
+            }
+            MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+            MenuArrowTransparencyVal = 0.0f;
+        }
+    } else if (MenuTransitionState == 9) {
+        CharToCourseTransitionVal += 1.0f;
+        if (CharToCourseTransitionVal <= 60.0f) {
+            MenuFadeInOutVar = 255.0f * (1.0f - CharToCourseTransitionVal / 60.0f);
+        } else {
+            MenuFadeInOutVar = 0;
+        }
+        if (CharToCourseTransitionVal >= 70.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
+            if (WentForwardBackwardInMenus == 1) {
+                MenuTransitionState = 10;
+            } else {
+                MenuTransitionState = 11;
+            }
+        }
+        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+        MenuArrowTransparencyVal = 0.0f;
+        MenuJetSkiAlpha = MenuFadeInOutVar;
+        return;
+    }
+    if (MenuTransitionState == 2) {
+        lbl_8069173C = lbl_8069173C > 0 ? lbl_8069173C - 1 : 0;
+        if (lbl_8069173C == 0 && lbl_80691DBE != 0) {
+            InCharacterCustomizeScreen = 0;
+            if (lbl_80691812 != 0) {
+                lbl_8069170C = 0;
+                MenuTransitionState = 4;
+                WentForwardBackwardInMenus = 1;
+            } else {
+                WentForwardBackwardInMenus = 1;
+                MenuTransitionState = 9;
+                CharToCourseTransitionVal = 0.0f;
+                lbl_8069170C = 1;
+            }
+        }
+    } else if (MenuTransitionState == 5 || MenuTransitionState == 10) {
+        JetSkis[0].committedCharacter = JetSkis[0].character;
+        AssignCpuCharacters(1);
+        NextMenu = 4;
+    } else if (MenuTransitionState == 6 || MenuTransitionState == 11) {
+        NextMenu = BackMenu;
+    } else {
+        MenuArrowBlinkUpdate();
+        if ((ButtonDownBitfield[0] & PAD_BUTTON_B || ButtonDownBitfield[0] & PAD_TRIGGER_Z ||
+             ButtonDownBitfield[0] & PAD_BUTTON_A) &&
+            MenuTransitionState == 1) {
+            if (ButtonDownBitfield[0] & PAD_BUTTON_B) {
+                PlaySfx(23, 127, 64);
+            } else {
+                PlaySfx(24, 127, 64);
+            }
+            MenuTransitionState = 4;
+            WentForwardBackwardInMenus = 2;
+            MenuFadeInOutVar = 255;
+            InCharacterCustomizeScreen = 1;
+            lbl_8069170C = 0;
+            MenuTransitionOpacityR.a = 255;
+            MenuMovieStartFadeOut();
+            LoadMenuTPL(&NextMenuSpritePtr, "MENU1CHR.TPL");
+            return;
+        }
+        if (MenuTransitionState == 1) {
+            if (ButtonDownBitfield[0] & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
+                SavedGameStateTimer = GameStateTimer;
+                PlaySfx(146, 127, 64);
+                if (ButtonDownBitfield[0] & PAD_BUTTON_DOWN) {
+                    RecordsTabSelectionMaybe++;
+                    RecordsTabSelectionMaybe = RecordsTabSelectionMaybe > 2 ? 0 : RecordsTabSelectionMaybe;
+                } else if (ButtonDownBitfield[0] & PAD_BUTTON_UP) {
+                    RecordsTabSelectionMaybe--;
+                    RecordsTabSelectionMaybe = RecordsTabSelectionMaybe < 0 ? 2 : RecordsTabSelectionMaybe;
+                }
+            }
+            if (ButtonDownBitfield[0] & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
+                SavedGameStateTimer = GameStateTimer;
+                if (ButtonDownBitfield[0] & PAD_BUTTON_LEFT) {
+                switch (RecordsTabSelectionMaybe) {
+                case 0:
+                    JetSkis[0].customColorIdx--;
+                    JetSkis[0].customColorIdx = JetSkis[0].customColorIdx < 0 ? 3 : JetSkis[0].customColorIdx;
+                    CustomColorIdxPerCharArray[JetSkis[0].character] = JetSkis[0].customColorIdx;
+                    break;
+                case 1:
+                    if (JetSkis[0].accelSpeed != 0) {
+                        PlaySfx(198, 127, 64);
+                    } else {
+                        PlaySfx(203, 127, 64);
+                    }
+                    JetSkis[0].accelSpeed--;
+                    JetSkis[0].accelSpeed = JetSkis[0].accelSpeed < 0 ? 0 : JetSkis[0].accelSpeed;
+                    AccelSpeedPerCharArray[JetSkis[0].character] = JetSkis[0].accelSpeed;
+                    ShakeWaveBGWater(JetSkis[0].accelSpeed * 11 + 186, 228, 5, 100);
+                    break;
+                case 2:
+                    if (JetSkis[0].looseTight != 0) {
+                        PlaySfx(198, 127, 64);
+                    } else {
+                        PlaySfx(203, 127, 64);
+                    }
+                    JetSkis[0].looseTight--;
+                    JetSkis[0].looseTight = JetSkis[0].looseTight < 0 ? 0 : JetSkis[0].looseTight;
+                    LooseTightPerCharArray[JetSkis[0].character] = JetSkis[0].looseTight;
+                    ShakeWaveBGWater(JetSkis[0].looseTight * 11 + 186, 254, 5, 100);
+                    break;
+                }
+                } else if (ButtonDownBitfield[0] & PAD_BUTTON_RIGHT) {
+                switch (RecordsTabSelectionMaybe) {
+                case 0:
+                    JetSkis[0].customColorIdx++;
+                    JetSkis[0].customColorIdx = JetSkis[0].customColorIdx > 3 ? 0 : JetSkis[0].customColorIdx;
+                    CustomColorIdxPerCharArray[JetSkis[0].character] = JetSkis[0].customColorIdx;
+                    break;
+                case 1:
+                    if (JetSkis[0].accelSpeed != 11) {
+                        PlaySfx(198, 127, 64);
+                    } else {
+                        PlaySfx(203, 127, 64);
+                    }
+                    JetSkis[0].accelSpeed++;
+                    JetSkis[0].accelSpeed = JetSkis[0].accelSpeed > 11 ? 11 : JetSkis[0].accelSpeed;
+                    AccelSpeedPerCharArray[JetSkis[0].character] = JetSkis[0].accelSpeed;
+                    ShakeWaveBGWater(JetSkis[0].accelSpeed * 11 + 186, 228, 5, 100);
+                    break;
+                case 2:
+                    if (JetSkis[0].looseTight != 11) {
+                        PlaySfx(198, 127, 64);
+                    } else {
+                        PlaySfx(203, 127, 64);
+                    }
+                    JetSkis[0].looseTight++;
+                    JetSkis[0].looseTight = JetSkis[0].looseTight > 11 ? 11 : JetSkis[0].looseTight;
+                    LooseTightPerCharArray[JetSkis[0].character] = JetSkis[0].looseTight;
+                    ShakeWaveBGWater(JetSkis[0].looseTight * 11 + 186, 254, 5, 100);
+                    break;
+                }
+                }
+            }
+        }
+        MenuItemsHighlightUpdate(lbl_8062D378, 4, JetSkis[0].customColorIdx, 26);
+    }
+}
+
 // The four custom color swatches of the character customize screen; the selected one makes ripples.
 void DrawCustomizeColorSwatches(void) {
     s32 i;
@@ -2712,6 +3329,123 @@ void MultiplayerCharacterSelectPickCharacter(s32 port) {
     }
 }
 
+// One player's input on the multiplayer customize panel: A takes the custom color and readies the player, B goes
+// back to the character, up/down pick the row, and left/right change the color, acceleration or handling.
+void MultiplayerCharacterSelectCustomize(s32 port) {
+    s32 ready;
+    s32 i;
+
+    if (ButtonDownBitfield[port] & PAD_BUTTON_A) {
+        ready = 0;
+        while (MultiplayerCustomColorTaken[JetSkis[PlayerPadChan[port]].character][JetSkis[PlayerPadChan[port]].customColorIdx] != 0) {
+            JetSkis[PlayerPadChan[port]].customColorIdx++;
+            JetSkis[PlayerPadChan[port]].customColorIdx = JetSkis[PlayerPadChan[port]].customColorIdx > 3 ? 0 : JetSkis[PlayerPadChan[port]].customColorIdx;
+        }
+        MultiplayerCustomColorIdx[PlayerPadChan[port]][JetSkis[PlayerPadChan[port]].character] = JetSkis[PlayerPadChan[port]].customColorIdx;
+        MultiplayerReadyArrowFrame[PlayerPadChan[port]] = 0;
+        MultiplayerCustomColorTaken[JetSkis[PlayerPadChan[port]].character][JetSkis[PlayerPadChan[port]].customColorIdx] = 1;
+        MultiplayerCharSelectPlayerState[PlayerPadChan[port]] = 2;
+        for (i = 0; i < GameKind.numPlayers; i++) {
+            if (MultiplayerCharSelectPlayerState[PlayerPadChan[i]] == 2) {
+                ready++;
+            }
+        }
+        if (ready != GameKind.numPlayers) {
+            PlaySfx(24, 127, 64);
+        } else {
+            PlaySfx(217, 127, 64);
+        }
+    } else if (ButtonDownBitfield[port] & PAD_BUTTON_B) {
+        PlaySfx(23, 127, 64);
+        MultiplayerCharSelectPlayerState[PlayerPadChan[port]] = 0;
+    } else if (ButtonDownBitfield[port] & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
+        if (MultiplayerCharSelectCountdownActive == 0) {
+            SavedGameStateTimer = GameStateTimer;
+        }
+        PlaySfx(146, 127, 64);
+        if (ButtonDownBitfield[port] & PAD_BUTTON_DOWN) {
+            MultiplayerCustomizeCursorRow[PlayerPadChan[port]]++;
+            MultiplayerCustomizeCursorRow[PlayerPadChan[port]] =
+                MultiplayerCustomizeCursorRow[PlayerPadChan[port]] > 2 ? 0 : MultiplayerCustomizeCursorRow[PlayerPadChan[port]];
+        } else if (ButtonDownBitfield[port] & PAD_BUTTON_UP) {
+            MultiplayerCustomizeCursorRow[PlayerPadChan[port]]--;
+            MultiplayerCustomizeCursorRow[PlayerPadChan[port]] =
+                MultiplayerCustomizeCursorRow[PlayerPadChan[port]] < 0 ? 2 : MultiplayerCustomizeCursorRow[PlayerPadChan[port]];
+        }
+    } else if (ButtonDownBitfield[port] & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
+        if (MultiplayerCharSelectCountdownActive == 0) {
+            SavedGameStateTimer = GameStateTimer;
+        }
+        if (ButtonDownBitfield[port] & PAD_BUTTON_LEFT) {
+            switch (MultiplayerCustomizeCursorRow[PlayerPadChan[port]]) {
+            case 0:
+                PlaySfx(26, 127, 64);
+                JetSkis[PlayerPadChan[port]].customColorIdx--;
+                JetSkis[PlayerPadChan[port]].customColorIdx = JetSkis[PlayerPadChan[port]].customColorIdx < 0 ? 3 : JetSkis[PlayerPadChan[port]].customColorIdx;
+                while (MultiplayerCustomColorTaken[JetSkis[PlayerPadChan[port]].character][JetSkis[PlayerPadChan[port]].customColorIdx] != 0) {
+                    JetSkis[PlayerPadChan[port]].customColorIdx--;
+                    JetSkis[PlayerPadChan[port]].customColorIdx = JetSkis[PlayerPadChan[port]].customColorIdx < 0 ? 3 : JetSkis[PlayerPadChan[port]].customColorIdx;
+                }
+                MultiplayerCustomColorIdx[PlayerPadChan[port]][JetSkis[PlayerPadChan[port]].character] = JetSkis[PlayerPadChan[port]].customColorIdx;
+                break;
+            case 1:
+                if (JetSkis[PlayerPadChan[port]].accelSpeed != 0) {
+                    PlaySfx(198, 127, 64);
+                } else {
+                    PlaySfx(203, 127, 64);
+                }
+                JetSkis[PlayerPadChan[port]].accelSpeed--;
+                JetSkis[PlayerPadChan[port]].accelSpeed = JetSkis[PlayerPadChan[port]].accelSpeed < 0 ? 0 : JetSkis[PlayerPadChan[port]].accelSpeed;
+                MultiplayerAccelSpeed[PlayerPadChan[port]][JetSkis[PlayerPadChan[port]].character] = JetSkis[PlayerPadChan[port]].accelSpeed;
+                break;
+            case 2:
+                if (JetSkis[PlayerPadChan[port]].looseTight != 0) {
+                    PlaySfx(198, 127, 64);
+                } else {
+                    PlaySfx(203, 127, 64);
+                }
+                JetSkis[PlayerPadChan[port]].looseTight--;
+                JetSkis[PlayerPadChan[port]].looseTight = JetSkis[PlayerPadChan[port]].looseTight < 0 ? 0 : JetSkis[PlayerPadChan[port]].looseTight;
+                MultiplayerLooseTight[PlayerPadChan[port]][JetSkis[PlayerPadChan[port]].character] = JetSkis[PlayerPadChan[port]].looseTight;
+                break;
+            }
+        } else if (ButtonDownBitfield[port] & PAD_BUTTON_RIGHT) {
+            switch (MultiplayerCustomizeCursorRow[PlayerPadChan[port]]) {
+            case 0:
+                PlaySfx(26, 127, 64);
+                JetSkis[PlayerPadChan[port]].customColorIdx++;
+                JetSkis[PlayerPadChan[port]].customColorIdx = JetSkis[PlayerPadChan[port]].customColorIdx > 3 ? 0 : JetSkis[PlayerPadChan[port]].customColorIdx;
+                while (MultiplayerCustomColorTaken[JetSkis[PlayerPadChan[port]].character][JetSkis[PlayerPadChan[port]].customColorIdx] != 0) {
+                    JetSkis[PlayerPadChan[port]].customColorIdx++;
+                    JetSkis[PlayerPadChan[port]].customColorIdx = JetSkis[PlayerPadChan[port]].customColorIdx > 3 ? 0 : JetSkis[PlayerPadChan[port]].customColorIdx;
+                }
+                MultiplayerCustomColorIdx[PlayerPadChan[port]][JetSkis[PlayerPadChan[port]].character] = JetSkis[PlayerPadChan[port]].customColorIdx;
+                break;
+            case 1:
+                if (JetSkis[PlayerPadChan[port]].accelSpeed != 11) {
+                    PlaySfx(198, 127, 64);
+                } else {
+                    PlaySfx(203, 127, 64);
+                }
+                JetSkis[PlayerPadChan[port]].accelSpeed++;
+                JetSkis[PlayerPadChan[port]].accelSpeed = JetSkis[PlayerPadChan[port]].accelSpeed > 11 ? 11 : JetSkis[PlayerPadChan[port]].accelSpeed;
+                MultiplayerAccelSpeed[PlayerPadChan[port]][JetSkis[PlayerPadChan[port]].character] = JetSkis[PlayerPadChan[port]].accelSpeed;
+                break;
+            case 2:
+                if (JetSkis[PlayerPadChan[port]].looseTight != 11) {
+                    PlaySfx(198, 127, 64);
+                } else {
+                    PlaySfx(203, 127, 64);
+                }
+                JetSkis[PlayerPadChan[port]].looseTight++;
+                JetSkis[PlayerPadChan[port]].looseTight = JetSkis[PlayerPadChan[port]].looseTight > 11 ? 11 : JetSkis[PlayerPadChan[port]].looseTight;
+                MultiplayerLooseTight[PlayerPadChan[port]][JetSkis[PlayerPadChan[port]].character] = JetSkis[PlayerPadChan[port]].looseTight;
+                break;
+            }
+        }
+    }
+}
+
 void MultiplayerCharacterSelectWaitReady(s32 port) {
     JetSki* jetski;
     s32 ready;
@@ -2739,6 +3473,193 @@ void MultiplayerCharacterSelectWaitReady(s32 port) {
         MultiplayerReadyArrowFrame[PlayerPadChan[port]]++;
         MultiplayerReadyArrowFrame[PlayerPadChan[port]] =
             MultiplayerReadyArrowFrame[PlayerPadChan[port]] >= 8 ? 0 : MultiplayerReadyArrowFrame[PlayerPadChan[port]];
+    }
+}
+
+// fabricated: the name. Moves the ready players' choices to the first jet skis, in order, so that the ready
+// players become players 1 to n.
+static inline void MultiplayerMoveReadyPlayersFirst(s32 ready) {
+    s32 state[4];
+    s32 i;
+    s32 j;
+    s32 n;
+
+    state[0] = MultiplayerCharSelectPlayerState[0];
+    state[1] = MultiplayerCharSelectPlayerState[1];
+    state[2] = MultiplayerCharSelectPlayerState[2];
+    state[3] = MultiplayerCharSelectPlayerState[3];
+    for (i = 0, n = 0; i < 4 && n < ready; i++) {
+        if (state[i] == 2) {
+            n++;
+            for (j = 0; j < i; j++) {
+                if (state[j] != 2) {
+                    JetSkis[j].character = JetSkis[i].character;
+                    JetSkis[j].customColorIdx = JetSkis[i].customColorIdx;
+                    JetSkis[j].looseTight = JetSkis[i].looseTight;
+                    JetSkis[j].accelSpeed = JetSkis[i].accelSpeed;
+                    state[j] = 2;
+                    state[i] = 0;
+                    break;
+                }
+            }
+        }
+    }
+}
+
+// TODO: 199 lines off. The original computes &JetSkis[i] and &state[i] from a zero i register in each copy of
+// the helper's loop, unrolls the dropped-out loop with pointer steps, and its frame is 0x28 bigger.
+// The multiplayer character select: each player picks a character, customizes it and readies up. When at least
+// two players are ready a countdown starts; when it ends, or when every player is ready, the ready players go on
+// to the course select. Players whose controller was unplugged are reset.
+void MultiplayerCharacterSelectUpdate(void) {
+    s32 used[4] = { 0 };
+    s32 i;
+    s32 ready;
+
+    if (MenuTransitionState == 0) {
+        GameKind.numPlayers = NumPads;
+        MenuFadeInUpdate();
+    } else if (MenuTransitionState == 4) {
+        MenuFadeInOutVar -= 10;
+        if (MenuFadeInOutVar <= 0) {
+            MenuFadeInOutVar = 0;
+            if (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0) {
+                if (WentForwardBackwardInMenus == 1) {
+                    MenuTransitionState = 5;
+                } else {
+                    MenuTransitionState = 6;
+                }
+            }
+        }
+        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+        MenuArrowTransparencyVal = 0.0f;
+    } else if (MenuTransitionState == 2) {
+        lbl_8069173C--;
+        if (lbl_8069173C == 0) {
+            MenuTransitionState = 4;
+            WentForwardBackwardInMenus = 1;
+        }
+    } else if (MenuTransitionState == 5) {
+        NextMenu = 4;
+        GameKind.numCharacters = GameKind.numPlayers;
+        AssignCpuCharacters(GameKind.numPlayers);
+    } else if (MenuTransitionState == 6) {
+        MultiplayerActiveControllerBitfield = 0;
+        NextMenu = BackMenu;
+        MultiplayerPortDroppedOut[0] = MultiplayerPortDroppedOut[1] = MultiplayerPortDroppedOut[2] =
+            MultiplayerPortDroppedOut[3] = 0;
+        ResetControllerAssignments();
+    } else {
+        GameKind.numPlayers = NumPads;
+        if (MultiplayerCharSelectCountdownActive == 0) {
+            GameKind.numPlayers = NumPads;
+        } else {
+            for (i = ready = 0; i < NumPads; i++) {
+                if (MultiplayerCharSelectPlayerState[PlayerPadChan[i]] == 2) {
+                    ready++;
+                }
+            }
+            if (ready <= 1) {
+                MultiplayerCharSelectCountdownActive = 0;
+                SavedGameStateTimer = GameStateTimer;
+            } else if (GameKind.numPlayers > NumPads) {
+                MultiplayerCharSelectCountdownActive = 0;
+                SavedGameStateTimer = GameStateTimer;
+                for (i = ready = 0; i < NumPads; i++) {
+                    if (MultiplayerCharSelectPlayerState[PlayerPadChan[i]] == 2) {
+                        ready++;
+                    }
+                }
+                if (ready >= NumPads) {
+                    lbl_8069173C = 1;
+                    MenuTransitionState = 2;
+                    memcpy(JetSkisMenuSnapshot, JetSkis, sizeof(JetSkisMenuSnapshot));
+                    MultiplayerCharSelectUseSnapshot = 1;
+                    MultiplayerMoveReadyPlayersFirst(ready);
+                    GameKind.numPlayers = ready;
+                    LoadMenuTPL(&NextMenuSpritePtr, "MENUCRS.TPL");
+                    return;
+                }
+            }
+        }
+        MenuArrowBlinkUpdate();
+        if (GameStateTimer - SavedGameStateTimer >= 10.0f) {
+            for (i = ready = 0; i < 4; i++) {
+                if (MultiplayerCharSelectPlayerState[i] == 2) {
+                    ready++;
+                }
+            }
+            if (ready < 2) {
+                SavedGameStateTimer = GameStateTimer;
+                MultiplayerCharSelectCountdownActive = 0;
+                return;
+            }
+            lbl_8069173C = 1;
+            MenuTransitionState = 2;
+            memcpy(JetSkisMenuSnapshot, JetSkis, sizeof(JetSkisMenuSnapshot));
+            MultiplayerCharSelectUseSnapshot = 1;
+            for (i = 0; i < 4; i++) {
+                if (MultiplayerCharSelectPlayerState[i] != 2) {
+                    MultiplayerPortDroppedOut[i] = 1;
+                }
+            }
+            AssignedPadChanMask = 0xFF;
+            PollPadsAndMapControllers();
+            MultiplayerMoveReadyPlayersFirst(ready);
+            PlaySfx(217, 127, 64);
+            GameKind.numPlayers = ready;
+            LoadMenuTPL(&NextMenuSpritePtr, "MENUCRS.TPL");
+            return;
+        }
+        for (i = ready = 0; i < NumPads; i++) {
+            if (MultiplayerCharSelectPlayerState[PlayerPadChan[i]] == 2) {
+                ready++;
+            }
+        }
+        if (ready <= 1) {
+            SavedGameStateTimer = GameStateTimer;
+        } else if (GameKind.numPlayers > 2) {
+            MultiplayerCharSelectCountdownActive = 1;
+        }
+        if (ready == GameKind.numPlayers && ready >= 2) {
+            lbl_8069173C = 1;
+            MenuTransitionState = 2;
+            memcpy(JetSkisMenuSnapshot, JetSkis, sizeof(JetSkisMenuSnapshot));
+            MultiplayerCharSelectUseSnapshot = 1;
+            MultiplayerMoveReadyPlayersFirst(ready);
+            LoadMenuTPL(&NextMenuSpritePtr, "MENUCRS.TPL");
+            return;
+        }
+        for (i = 0; i < NumPads; i++) {
+            used[PlayerPadChan[i]] = 1;
+        }
+        for (i = 0; i < 4; i++) {
+            if (used[i] == 0 && MultiplayerCharSelectPlayerState[i] != 0) {
+                if (MultiplayerCharSelectPlayerState[i] == 2) {
+                    MultiplayerCustomColorTaken[JetSkis[i].character][JetSkis[i].customColorIdx] = 0;
+                }
+                MultiplayerCharSelectPlayerState[i] = 0;
+                JetSkis[i].character = i;
+                JetSkis[i].customColorIdx = 0;
+                MultiplayerCharSelectStatBarsShown[i][0] = MultiplayerCharSelectStatBarsShown[i][1] =
+                    MultiplayerCharSelectStatBarsShown[i][2] = MultiplayerCharSelectStatBarsShown[i][3] =
+                        MultiplayerCharSelectStatBarsShown[i][4] = 0;
+            }
+        }
+        for (i = 0; i < GameKind.numPlayers; i++) {
+            switch (MultiplayerCharSelectPlayerState[PlayerPadChan[i]]) {
+            case 0:
+                MultiplayerCharacterSelectPickCharacter(i);
+                break;
+            case 1:
+                MultiplayerCharacterSelectCustomize(i);
+                break;
+            case 2:
+                MultiplayerCharacterSelectWaitReady(i);
+                break;
+            }
+        }
+        ResetControllerAssignments();
     }
 }
 
@@ -2853,6 +3774,120 @@ void DrawMultiplayerCharSelectDividerLines(void) {
     GXPosition2f32(320.0f, 480.0f);
     GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
     GXSetLineWidth(6, GX_TO_ZERO);
+}
+
+// TODO: frame-only, 0x18 bytes short; our copies of the position initializers are emitted after the header's
+// .rodata (as in DrawMultiplayerCharSelectPickPanel).
+// One player's customize panel on the multiplayer character select: the portrait, the custom color, the three rows
+// with the selected one pulsing, the acceleration and handling markers, and the "ready" sign once A is pressed.
+void DrawMultiplayerCharSelectCustomizePanel(s32 port) {
+    s32 portraitX[4] = { 10, 320, 10, 320 };
+    s32 portraitY[4] = { 202, 202, 385, 385 };
+    s32 colorX[4] = { 61, 371, 61, 371 };
+    s32 colorY[4] = { 125, 125, 308, 308 };
+    s32 rowX[4] = { 189, 499, 189, 499 };
+    s32 rowY[4] = { 124, 124, 304, 304 };
+    s32 barX[4] = { 191, 501, 191, 501 };
+    s32 barY[4] = { 181, 181, 361, 361 };
+    s32 labelX[4] = { 189, 499, 189, 499 };
+    s32 labelY[4] = { 179, 179, 359, 359 };
+    s32 arrowX[4] = { 78, 401, 78, 401 };
+    s32 arrowY[4] = { 137, 137, 317, 317 };
+    s32 readyX[4] = { 0, 320, 0, 320 };
+    s32 readyY[4] = { 87, 87, 267, 267 };
+    s32 i;
+    s32 y;
+
+    CurrentMenuSpritePtr->descriptor = 31;
+    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);
+    if (MultiplayerCharSelectUseSnapshot != 0) {
+        CurrentMenuSpritePtr->descriptor = lbl_80172E2C[JetSkisMenuSnapshot[port].character];
+    } else {
+        CurrentMenuSpritePtr->descriptor = lbl_80172E2C[JetSkis[port].character];
+    }
+    DrawSpriteUntinted(CurrentMenuSpritePtr, portraitX[port], portraitY[port]);
+    if (MultiplayerCharSelectUseSnapshot != 0) {
+        CurrentMenuSpritePtr->descriptor =
+            CustomColorDescriptors[JetSkisMenuSnapshot[port].character * 4 + JetSkisMenuSnapshot[port].customColorIdx];
+    } else {
+        CurrentMenuSpritePtr->descriptor = CustomColorDescriptors[JetSkis[port].character * 4 + JetSkis[port].customColorIdx];
+    }
+    DrawSpriteUntinted(CurrentMenuSpritePtr, colorX[port], colorY[port]);
+    for (i = 0, y = rowY[port]; i < 3; i++, y += 36) {
+        if (i == MultiplayerCustomizeCursorRow[port]) {
+            if (MultiplayerCharSelectPlayerState[port] < 2) {
+                CurrentMenuSpritePtr->color1 =
+                    ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
+                    ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
+                    ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+            } else {
+                CurrentMenuSpritePtr->color1 = 0xFFC800FF;
+            }
+            CurrentMenuSpritePtr->descriptor = MultiplayerCustomizeRowDescriptors[i];
+            DrawSpriteTinted(CurrentMenuSpritePtr, rowX[port], y);
+        } else {
+            CurrentMenuSpritePtr->descriptor = MultiplayerCustomizeRowDescriptors[i];
+            DrawSpriteUntinted(CurrentMenuSpritePtr, rowX[port], y);
+        }
+    }
+    DrawMultiplayerCustomColorSwatches(port);
+    CurrentMenuSpritePtr->descriptor = 37;
+    switch (MultiplayerCustomizeCursorRow[port]) {
+    case 0:
+        if (MultiplayerCharSelectUseSnapshot != 0) {
+            DrawSpriteUntinted(CurrentMenuSpritePtr, barX[port] + JetSkisMenuSnapshot[port].accelSpeed * 10, barY[port]);
+            DrawSpriteUntinted(CurrentMenuSpritePtr, barX[port] + JetSkisMenuSnapshot[port].looseTight * 10, barY[port] + 32);
+        } else {
+            DrawSpriteUntinted(CurrentMenuSpritePtr, barX[port] + JetSkis[port].accelSpeed * 10, barY[port]);
+            DrawSpriteUntinted(CurrentMenuSpritePtr, barX[port] + JetSkis[port].looseTight * 10, barY[port] + 32);
+        }
+        break;
+    case 1:
+        if (MultiplayerCharSelectPlayerState[port] < 2) {
+            CurrentMenuSpritePtr->color1 =
+                ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
+                ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
+                ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+        } else {
+            CurrentMenuSpritePtr->color1 = 0xFFC800FF;
+        }
+        CurrentMenuSpritePtr->color2 = 0xFDF666FF;
+        if (MultiplayerCharSelectUseSnapshot != 0) {
+            DrawSpriteDuotone(CurrentMenuSpritePtr, barX[port] + JetSkisMenuSnapshot[port].accelSpeed * 10, barY[port]);
+            DrawSpriteUntinted(CurrentMenuSpritePtr, barX[port] + JetSkisMenuSnapshot[port].looseTight * 10, barY[port] + 32);
+        } else {
+            DrawSpriteDuotone(CurrentMenuSpritePtr, barX[port] + JetSkis[port].accelSpeed * 10, barY[port]);
+            DrawSpriteUntinted(CurrentMenuSpritePtr, barX[port] + JetSkis[port].looseTight * 10, barY[port] + 32);
+        }
+        break;
+    case 2:
+        CurrentMenuSpritePtr->color2 = 0xFDF666FF;
+        if (MultiplayerCharSelectUseSnapshot != 0) {
+            DrawSpriteUntinted(CurrentMenuSpritePtr, barX[port] + JetSkisMenuSnapshot[port].accelSpeed * 10, barY[port]);
+        } else {
+            DrawSpriteUntinted(CurrentMenuSpritePtr, barX[port] + JetSkis[port].accelSpeed * 10, barY[port]);
+        }
+        if (MultiplayerCharSelectPlayerState[port] < 2) {
+            CurrentMenuSpritePtr->color1 =
+                ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
+                ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
+                ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+        } else {
+            CurrentMenuSpritePtr->color1 = 0xFFC800FF;
+        }
+        if (MultiplayerCharSelectUseSnapshot != 0) {
+            DrawSpriteDuotone(CurrentMenuSpritePtr, barX[port] + JetSkisMenuSnapshot[port].looseTight * 10, barY[port] + 32);
+        } else {
+            DrawSpriteDuotone(CurrentMenuSpritePtr, barX[port] + JetSkis[port].looseTight * 10, barY[port] + 32);
+        }
+        break;
+    }
+    if (MultiplayerCharSelectPlayerState[port] == 2) {
+        CurrentMenuSpritePtr->descriptor = port < 2 ? 45 : 44;
+        DrawSpriteUntinted(CurrentMenuSpritePtr, readyX[port], readyY[port]);
+        CurrentMenuSpritePtr->descriptor = 50;
+        DrawSpriteUntinted(CurrentMenuSpritePtr, arrowX[port], arrowY[port] + ReadyArrowBobOffsets[MultiplayerReadyArrowFrame[port]]);
+    }
 }
 
 // The multiplayer character select: a panel per player, and an empty frame for each controller that isn't playing.
@@ -4218,6 +5253,473 @@ void DrawStuntModeCourseSelectBestRecord(void) {
     }
     strcat(str, score);
     DrawTextCenteredX(410, 108, 0xFFE785FF, str);
+}
+
+// TODO: 63 lines off: the original keeps only pointsX on the stack and reloads 42 as a constant in the second
+// loop, where ours spills frameX too; rewrite_search only found type changes with no support (iconX s16).
+// The championship's day table: one row per race with its weather, the points of the races run so far, the
+// selected race's waves and title, the total and the points needed to qualify.
+void DrawChampionshipDayWeatherTable(void) {
+    s32 total;
+    s16 i;
+    s16 weatherY;
+    s16 frameY;
+    s16 rowY;
+    s32 iconX;
+    s32 frameX;
+    s32 labelX;
+    s32 pointsX;
+    s16 waves;
+    s16 weather;
+    char buf[48];
+    s32 left;
+
+    total = 0;
+    SetFont(8);
+    iconX = 136;
+    frameX = 42;
+    labelX = 43;
+    pointsX = 159;
+    weatherY = DayTableFirstWeatherY[GameKind.difficulty];
+    frameY = DayTableFirstFrameY[GameKind.difficulty];
+    rowY = DayTableFirstRowY[GameKind.difficulty];
+    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {
+        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);
+        if (i < WeatherOrRaceIndex) {
+            CurrentMenuSpritePtr->descriptor = DayTableWeatherDescriptors[weather];
+            CurrentMenuSpritePtr->color1 = 0x646464FF;
+            DrawSpriteTinted(CurrentMenuSpritePtr, iconX, weatherY);
+            CurrentMenuSpritePtr->descriptor = 87;
+            DrawSpriteUntinted(CurrentMenuSpritePtr, frameX, frameY);
+            CurrentMenuSpritePtr->color1 = 0x7392FFFF;
+            CurrentMenuSpritePtr->descriptor = DayTableRaceDescriptors[i];
+            DrawSpriteTinted(CurrentMenuSpritePtr, labelX, rowY);
+            if (ChampionshipCourseRank[lbl_80631DFC[i]] < 0 || lbl_80631DFC[i] < 0) {
+                DrawTextRightAligned(159, rowY - 8, -1, "0");
+                CurrentMenuSpritePtr->descriptor = 82;
+                DrawSpriteUntinted(CurrentMenuSpritePtr, pointsX, rowY + 8);
+            } else {
+                total += ChampionshipPointsPerRank[ChampionshipCourseRank[lbl_80631DFC[i]]];
+                sprintf(buf, "%d", ChampionshipPointsPerRank[ChampionshipCourseRank[lbl_80631DFC[i]]]);
+                DrawTextRightAligned(159, rowY - 8, -1, buf);
+                CurrentMenuSpritePtr->descriptor = 82;
+                DrawSpriteUntinted(CurrentMenuSpritePtr, pointsX, rowY + 8);
+            }
+        } else if (i > WeatherOrRaceIndex) {
+            if (i == WeatherOrRaceIndex + 1 || i == WeatherOrRaceIndex + 2) {
+                CurrentMenuSpritePtr->descriptor = DayTableWeatherDescriptors[weather];
+                DrawSpriteUntinted(CurrentMenuSpritePtr, iconX, weatherY);
+            } else {
+                CurrentMenuSpritePtr->descriptor = 60;
+                CurrentMenuSpritePtr->alpha = 100;
+                DrawSpriteUntinted(CurrentMenuSpritePtr, iconX, weatherY);
+                CurrentMenuSpritePtr->alpha = 255;
+            }
+            if (i == NumCoursesForMode - 1) {
+                CurrentMenuSpritePtr->descriptor = 88;
+                DrawSpriteUntinted(CurrentMenuSpritePtr, frameX, frameY);
+                CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+                CurrentMenuSpritePtr->descriptor = 28;
+            } else {
+                CurrentMenuSpritePtr->descriptor = 89;
+                DrawSpriteUntinted(CurrentMenuSpritePtr, frameX, frameY);
+                CurrentMenuSpritePtr->descriptor = DayTableRaceDescriptors[i];
+                CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+            }
+            DrawSpriteTinted(CurrentMenuSpritePtr, labelX, rowY);
+        }
+        CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+    }
+    weatherY = DayTableFirstSelectedWeatherY[GameKind.difficulty];
+    frameY = DayTableFirstFrameY[GameKind.difficulty];
+    rowY = DayTableFirstRowY[GameKind.difficulty];
+    iconX = 118;
+    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {
+        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);
+        if (i == WeatherOrRaceIndex) {
+            CurrentMenuSpritePtr->descriptor = 90;
+            DrawSpriteUntinted(CurrentMenuSpritePtr, frameX, frameY);
+            CurrentMenuSpritePtr->color1 =
+                ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
+                ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
+                ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+            if (WeatherOrRaceIndex == NumCoursesForMode - 1) {
+                CurrentMenuSpritePtr->descriptor = 28;
+            } else {
+                CurrentMenuSpritePtr->descriptor = DayTableRaceDescriptors[i];
+            }
+            DrawSpriteTinted(CurrentMenuSpritePtr, labelX, rowY);
+            CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
+            DrawSpriteUntinted(CurrentMenuSpritePtr, iconX, weatherY);
+            if (GhostPromptActive == 0) {
+                CurrentMenuSpritePtr->descriptor = DayTableWavesDescriptors[waves];
+                DrawSpriteUntintedCenteredX(CurrentMenuSpritePtr, 410.0f, 272.0f);
+                if (WeatherOrRaceIndex == NumCoursesForMode - 1) {
+                    CurrentMenuSpritePtr->descriptor = 40;
+                } else {
+                    CurrentMenuSpritePtr->descriptor = DayTableRaceTitleDescriptors[i];
+                }
+                CurrentMenuSpritePtr->color1 = 0x166782FF;
+                CurrentMenuSpritePtr->color2 = 0xFFFFFFFF;
+                DrawSpriteDuotone(CurrentMenuSpritePtr, 330.0f, 91.0f);
+            }
+        }
+        CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+    }
+    CurrentMenuSpritePtr->descriptor = 91;
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 40.0f, DayTableTotalY[GameKind.difficulty] + 5);
+    CurrentMenuSpritePtr->descriptor = 92;
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 36.0f, DayTableTotalLabelY[GameKind.difficulty]);
+    if (NumCoursesForMode - 1 > WeatherOrRaceIndex) {
+        sprintf(buf, "%d", total);
+        DrawTextRightAligned(159, DayTableTotalY[GameKind.difficulty] - 5, -1, buf);
+        CurrentMenuSpritePtr->descriptor = 82;
+        DrawSpriteUntinted(CurrentMenuSpritePtr, pointsX, DayTableTotalY[GameKind.difficulty] + 10);
+        CurrentMenuSpritePtr->color1 = 0xFFC800FF;
+        CurrentMenuSpritePtr->descriptor = 79;
+        DrawSpriteUntintedCenteredX(CurrentMenuSpritePtr, 409.0f, 138.0f);
+        SetFont(8);
+        sprintf(buf, "%d", ChampionshipQualifyingPoints[GameKind.difficulty][WeatherOrRaceIndex]);
+        DrawTextRightAligned(353, 130, CurrentMenuSpritePtr->color1, buf);
+        if (WeatherOrRaceIndex >= 1) {
+            CurrentMenuSpritePtr->descriptor = 80;
+            DrawSpriteUntintedCenteredX(CurrentMenuSpritePtr, 409.0f, 162.0f);
+            left = ChampionshipQualifyingPoints[GameKind.difficulty][WeatherOrRaceIndex] - total;
+            if (left < 0) {
+                left = 0;
+            }
+            sprintf(buf, "%d", left);
+            DrawTextRightAligned(484, 155, CurrentMenuSpritePtr->color1, buf);
+        }
+    } else {
+        sprintf(buf, "%d", total);
+        DrawTextRightAligned(159, DayTableTotalY[GameKind.difficulty] - 5, -1, buf);
+        CurrentMenuSpritePtr->descriptor = 82;
+        DrawSpriteUntinted(CurrentMenuSpritePtr, pointsX, DayTableTotalY[GameKind.difficulty] + 10);
+    }
+}
+
+// TODO: about 180 lines off with the same instructions: the original spills x, pointsX, frameX and two colors to
+// the stack in another order (see DrawChampionshipDayWeatherTable).
+// DrawChampionshipDayWeatherTable while the course select fades in: the left column slides in and the
+// points fade in.
+void DrawChampionshipDayWeatherTableFadeIn(void) {
+    s32 x;
+    s32 total;
+    s16 i;
+    s16 weatherY;
+    s16 frameY;
+    s16 rowY;
+    s32 iconX;
+    s32 frameX;
+    s32 labelX;
+    s32 pointsX;
+    s16 waves;
+    s16 weather;
+    char buf[48];
+    s32 left;
+
+    if (CharToCourseTransitionVal < 80.0f) {
+        x = WeatherIconSlideX[(s32)CharToCourseTransitionVal - 70];
+    } else {
+        x = 0;
+    }
+    total = 0;
+    SetFont(8);
+    iconX = x + 136;
+    frameX = x + 42;
+    labelX = x + 43;
+    pointsX = 159;
+    weatherY = DayTableFirstWeatherY[GameKind.difficulty];
+    frameY = DayTableFirstFrameY[GameKind.difficulty];
+    rowY = DayTableFirstRowY[GameKind.difficulty];
+    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {
+        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);
+        if (i < WeatherOrRaceIndex) {
+            CurrentMenuSpritePtr->descriptor = DayTableWeatherDescriptors[weather];
+            CurrentMenuSpritePtr->color1 = 0x646464FF;
+            DrawSpriteTinted(CurrentMenuSpritePtr, iconX, weatherY);
+            CurrentMenuSpritePtr->descriptor = 87;
+            DrawSpriteUntinted(CurrentMenuSpritePtr, frameX, frameY);
+            CurrentMenuSpritePtr->color1 = 0x7392FFFF;
+            CurrentMenuSpritePtr->descriptor = DayTableRaceDescriptors[i];
+            DrawSpriteTinted(CurrentMenuSpritePtr, labelX, rowY);
+            if (CharToCourseTransitionVal > 30.0f) {
+                MenuFadeAlpha = MenuFadeInOutVar;
+                if (ChampionshipCourseRank[lbl_80631DFC[i]] < 0 || lbl_80631DFC[i] < 0) {
+                    DrawTextRightAligned(159, rowY - 8, -1, "0");
+                    CurrentMenuSpritePtr->descriptor = 82;
+                    DrawSpriteUntinted(CurrentMenuSpritePtr, pointsX, rowY + 8);
+                } else {
+                    total += ChampionshipPointsPerRank[ChampionshipCourseRank[lbl_80631DFC[i]]];
+                    sprintf(buf, "%d", ChampionshipPointsPerRank[ChampionshipCourseRank[lbl_80631DFC[i]]]);
+                    DrawTextRightAligned(159, rowY - 8, -1, buf);
+                    CurrentMenuSpritePtr->descriptor = 82;
+                    DrawSpriteUntinted(CurrentMenuSpritePtr, pointsX, rowY + 8);
+                }
+                MenuFadeAlpha = 255;
+            }
+        } else if (i > WeatherOrRaceIndex) {
+            if (i == WeatherOrRaceIndex + 1 || i == WeatherOrRaceIndex + 2) {
+                CurrentMenuSpritePtr->descriptor = DayTableWeatherDescriptors[weather];
+                DrawSpriteUntinted(CurrentMenuSpritePtr, iconX, weatherY);
+            } else {
+                CurrentMenuSpritePtr->descriptor = 60;
+                CurrentMenuSpritePtr->alpha = 100;
+                DrawSpriteUntinted(CurrentMenuSpritePtr, iconX, weatherY);
+                CurrentMenuSpritePtr->alpha = 255;
+            }
+            if (i == NumCoursesForMode - 1) {
+                CurrentMenuSpritePtr->descriptor = 88;
+                DrawSpriteUntinted(CurrentMenuSpritePtr, frameX, frameY);
+                CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+                CurrentMenuSpritePtr->descriptor = 28;
+            } else {
+                CurrentMenuSpritePtr->descriptor = 89;
+                DrawSpriteUntinted(CurrentMenuSpritePtr, frameX, frameY);
+                CurrentMenuSpritePtr->descriptor = DayTableRaceDescriptors[i];
+                CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+            }
+            DrawSpriteTinted(CurrentMenuSpritePtr, labelX, rowY);
+        }
+        CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+    }
+    weatherY = DayTableFirstSelectedWeatherY[GameKind.difficulty];
+    frameY = DayTableFirstFrameY[GameKind.difficulty];
+    rowY = DayTableFirstRowY[GameKind.difficulty];
+    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {
+        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);
+        if (i == WeatherOrRaceIndex) {
+            CurrentMenuSpritePtr->descriptor = 90;
+            DrawSpriteUntinted(CurrentMenuSpritePtr, frameX, frameY);
+            CurrentMenuSpritePtr->color1 =
+                ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
+                ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
+                ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+            if (WeatherOrRaceIndex == NumCoursesForMode - 1) {
+                CurrentMenuSpritePtr->descriptor = 28;
+            } else {
+                CurrentMenuSpritePtr->descriptor = DayTableRaceDescriptors[i];
+            }
+            DrawSpriteTinted(CurrentMenuSpritePtr, labelX, rowY);
+            CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
+            DrawSpriteUntinted(CurrentMenuSpritePtr, x + 118, weatherY);
+            if (GhostPromptActive == 0) {
+                MenuFadeAlpha = MenuFadeInOutVar;
+                CurrentMenuSpritePtr->descriptor = DayTableWavesDescriptors[waves];
+                DrawSpriteUntintedCenteredX(CurrentMenuSpritePtr, 410.0f, 272.0f);
+                if (WeatherOrRaceIndex == NumCoursesForMode - 1) {
+                    CurrentMenuSpritePtr->descriptor = 40;
+                } else {
+                    CurrentMenuSpritePtr->descriptor = DayTableRaceTitleDescriptors[i];
+                }
+                CurrentMenuSpritePtr->color1 = 0x166782FF;
+                CurrentMenuSpritePtr->color2 = 0xFFFFFFFF;
+                DrawSpriteDuotone(CurrentMenuSpritePtr, 330.0f, 91.0f);
+                MenuFadeAlpha = 255;
+            }
+        }
+        CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+    }
+    if (CharToCourseTransitionVal > 30.0f) {
+        MenuFadeAlpha = MenuFadeInOutVar;
+        CurrentMenuSpritePtr->descriptor = 91;
+        DrawSpriteUntinted(CurrentMenuSpritePtr, 40.0f, DayTableTotalY[GameKind.difficulty] + 5);
+        CurrentMenuSpritePtr->descriptor = 92;
+        DrawSpriteUntinted(CurrentMenuSpritePtr, 36.0f, DayTableTotalLabelY[GameKind.difficulty]);
+        if (NumCoursesForMode - 1 > WeatherOrRaceIndex) {
+            sprintf(buf, "%d", total);
+            DrawTextRightAligned(159, DayTableTotalY[GameKind.difficulty] - 5, -1, buf);
+            CurrentMenuSpritePtr->descriptor = 82;
+            DrawSpriteUntinted(CurrentMenuSpritePtr, pointsX, DayTableTotalY[GameKind.difficulty] + 10);
+            CurrentMenuSpritePtr->color1 = 0xFFC800FF;
+            CurrentMenuSpritePtr->descriptor = 79;
+            DrawSpriteUntintedCenteredX(CurrentMenuSpritePtr, 409.0f, 138.0f);
+            SetFont(8);
+            sprintf(buf, "%d", ChampionshipQualifyingPoints[GameKind.difficulty][WeatherOrRaceIndex]);
+            DrawTextRightAligned(353, 130, CurrentMenuSpritePtr->color1, buf);
+            if (WeatherOrRaceIndex >= 1) {
+                CurrentMenuSpritePtr->descriptor = 80;
+                DrawSpriteUntintedCenteredX(CurrentMenuSpritePtr, 409.0f, 162.0f);
+                left = ChampionshipQualifyingPoints[GameKind.difficulty][WeatherOrRaceIndex] - total;
+                if (left < 0) {
+                    left = 0;
+                }
+                sprintf(buf, "%d", left);
+                DrawTextRightAligned(484, 155, CurrentMenuSpritePtr->color1, buf);
+            }
+        } else {
+            sprintf(buf, "%d", total);
+            DrawTextRightAligned(159, DayTableTotalY[GameKind.difficulty] - 5, -1, buf);
+            CurrentMenuSpritePtr->descriptor = 82;
+            DrawSpriteUntinted(CurrentMenuSpritePtr, pointsX, DayTableTotalY[GameKind.difficulty] + 10);
+        }
+        MenuFadeAlpha = 255;
+    }
+}
+
+// TODO: about 200 lines off, as DrawChampionshipDayWeatherTableFadeIn.
+// DrawChampionshipDayWeatherTable while the course select fades out: the left column slides out and the
+// points fade out.
+void DrawChampionshipDayWeatherTableFadeOut(void) {
+    s32 x;
+    f32 t;
+    s32 total;
+    s16 i;
+    s16 weatherY;
+    s16 frameY;
+    s16 rowY;
+    s32 iconX;
+    s32 frameX;
+    s32 labelX;
+    s32 pointsX;
+    s16 waves;
+    s16 weather;
+    char buf[48];
+    s32 left;
+
+    if (CharToCourseTransitionVal > 60.0f) {
+        t = CharToCourseTransitionVal - 60.0f;
+        if (10 - (s32)t < 0) {
+            x = WeatherIconSlideX[0];
+        } else {
+            x = WeatherIconSlideX[10 - (s32)t];
+        }
+    } else {
+        x = 0;
+    }
+    total = 0;
+    SetFont(8);
+    iconX = x + 136;
+    frameX = x + 42;
+    labelX = x + 43;
+    pointsX = 159;
+    weatherY = DayTableFirstWeatherY[GameKind.difficulty];
+    frameY = DayTableFirstFrameY[GameKind.difficulty];
+    rowY = DayTableFirstRowY[GameKind.difficulty];
+    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {
+        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);
+        if (i < WeatherOrRaceIndex) {
+            CurrentMenuSpritePtr->descriptor = DayTableWeatherDescriptors[weather];
+            CurrentMenuSpritePtr->color1 = 0x646464FF;
+            DrawSpriteTinted(CurrentMenuSpritePtr, iconX, weatherY);
+            CurrentMenuSpritePtr->descriptor = 87;
+            DrawSpriteUntinted(CurrentMenuSpritePtr, frameX, frameY);
+            CurrentMenuSpritePtr->color1 = 0x7392FFFF;
+            CurrentMenuSpritePtr->descriptor = DayTableRaceDescriptors[i];
+            DrawSpriteTinted(CurrentMenuSpritePtr, labelX, rowY);
+            if (CharToCourseTransitionVal < 60.0f) {
+                MenuFadeAlpha = MenuFadeInOutVar;
+                if (ChampionshipCourseRank[lbl_80631DFC[i]] < 0 || lbl_80631DFC[i] < 0) {
+                    DrawTextRightAligned(159, rowY - 8, -1, "0");
+                    CurrentMenuSpritePtr->descriptor = 82;
+                    DrawSpriteUntinted(CurrentMenuSpritePtr, pointsX, rowY + 8);
+                } else {
+                    total += ChampionshipPointsPerRank[ChampionshipCourseRank[lbl_80631DFC[i]]];
+                    sprintf(buf, "%d", ChampionshipPointsPerRank[ChampionshipCourseRank[lbl_80631DFC[i]]]);
+                    DrawTextRightAligned(159, rowY - 8, -1, buf);
+                    CurrentMenuSpritePtr->descriptor = 82;
+                    DrawSpriteUntinted(CurrentMenuSpritePtr, pointsX, rowY + 8);
+                }
+                MenuFadeAlpha = 255;
+            }
+        } else if (i > WeatherOrRaceIndex) {
+            if (i == WeatherOrRaceIndex + 1 || i == WeatherOrRaceIndex + 2) {
+                CurrentMenuSpritePtr->descriptor = DayTableWeatherDescriptors[weather];
+                DrawSpriteUntinted(CurrentMenuSpritePtr, iconX, weatherY);
+            } else {
+                CurrentMenuSpritePtr->descriptor = 60;
+                CurrentMenuSpritePtr->alpha = 100;
+                DrawSpriteUntinted(CurrentMenuSpritePtr, iconX, weatherY);
+                CurrentMenuSpritePtr->alpha = 255;
+            }
+            if (i == NumCoursesForMode - 1) {
+                CurrentMenuSpritePtr->descriptor = 88;
+                DrawSpriteUntinted(CurrentMenuSpritePtr, frameX, frameY);
+                CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+                CurrentMenuSpritePtr->descriptor = 28;
+            } else {
+                CurrentMenuSpritePtr->descriptor = 89;
+                DrawSpriteUntinted(CurrentMenuSpritePtr, frameX, frameY);
+                CurrentMenuSpritePtr->descriptor = DayTableRaceDescriptors[i];
+                CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+            }
+            DrawSpriteTinted(CurrentMenuSpritePtr, labelX, rowY);
+        }
+        CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+    }
+    weatherY = DayTableFirstSelectedWeatherY[GameKind.difficulty];
+    frameY = DayTableFirstFrameY[GameKind.difficulty];
+    rowY = DayTableFirstRowY[GameKind.difficulty];
+    for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {
+        GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);
+        if (i == WeatherOrRaceIndex) {
+            CurrentMenuSpritePtr->descriptor = 90;
+            DrawSpriteUntinted(CurrentMenuSpritePtr, frameX, frameY);
+            CurrentMenuSpritePtr->color1 =
+                ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
+                ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
+                ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+            if (WeatherOrRaceIndex == NumCoursesForMode - 1) {
+                CurrentMenuSpritePtr->descriptor = 28;
+            } else {
+                CurrentMenuSpritePtr->descriptor = DayTableRaceDescriptors[i];
+            }
+            DrawSpriteTinted(CurrentMenuSpritePtr, labelX, rowY);
+            CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
+            DrawSpriteUntinted(CurrentMenuSpritePtr, x + 118, weatherY);
+            if (GhostPromptActive == 0) {
+                MenuFadeAlpha = MenuFadeInOutVar;
+                CurrentMenuSpritePtr->descriptor = DayTableWavesDescriptors[waves];
+                DrawSpriteUntintedCenteredX(CurrentMenuSpritePtr, 410.0f, 272.0f);
+                if (WeatherOrRaceIndex == NumCoursesForMode - 1) {
+                    CurrentMenuSpritePtr->descriptor = 40;
+                } else {
+                    CurrentMenuSpritePtr->descriptor = DayTableRaceTitleDescriptors[i];
+                }
+                CurrentMenuSpritePtr->color1 = 0x166782FF;
+                CurrentMenuSpritePtr->color2 = 0xFFFFFFFF;
+                DrawSpriteDuotone(CurrentMenuSpritePtr, 330.0f, 91.0f);
+                MenuFadeAlpha = 255;
+            }
+        }
+        CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+    }
+    if (CharToCourseTransitionVal < 60.0f) {
+        MenuFadeAlpha = MenuFadeInOutVar;
+        CurrentMenuSpritePtr->descriptor = 91;
+        DrawSpriteUntinted(CurrentMenuSpritePtr, 40.0f, DayTableTotalY[GameKind.difficulty] + 5);
+        CurrentMenuSpritePtr->descriptor = 92;
+        DrawSpriteUntinted(CurrentMenuSpritePtr, 36.0f, DayTableTotalLabelY[GameKind.difficulty]);
+        if (NumCoursesForMode - 1 > WeatherOrRaceIndex) {
+            sprintf(buf, "%d", total);
+            DrawTextRightAligned(159, DayTableTotalY[GameKind.difficulty] - 5, -1, buf);
+            CurrentMenuSpritePtr->descriptor = 82;
+            DrawSpriteUntinted(CurrentMenuSpritePtr, pointsX, DayTableTotalY[GameKind.difficulty] + 10);
+            CurrentMenuSpritePtr->color1 = 0xFFC800FF;
+            CurrentMenuSpritePtr->descriptor = 79;
+            DrawSpriteUntintedCenteredX(CurrentMenuSpritePtr, 409.0f, 138.0f);
+            SetFont(8);
+            sprintf(buf, "%d", ChampionshipQualifyingPoints[GameKind.difficulty][WeatherOrRaceIndex]);
+            DrawTextRightAligned(353, 130, CurrentMenuSpritePtr->color1, buf);
+            if (WeatherOrRaceIndex >= 1) {
+                CurrentMenuSpritePtr->descriptor = 80;
+                DrawSpriteUntintedCenteredX(CurrentMenuSpritePtr, 409.0f, 162.0f);
+                left = ChampionshipQualifyingPoints[GameKind.difficulty][WeatherOrRaceIndex] - total;
+                if (left < 0) {
+                    left = 0;
+                }
+                sprintf(buf, "%d", left);
+                DrawTextRightAligned(484, 155, CurrentMenuSpritePtr->color1, buf);
+            }
+        } else {
+            sprintf(buf, "%d", total);
+            DrawTextRightAligned(159, DayTableTotalY[GameKind.difficulty] - 5, -1, buf);
+            CurrentMenuSpritePtr->descriptor = 82;
+            DrawSpriteUntinted(CurrentMenuSpritePtr, pointsX, DayTableTotalY[GameKind.difficulty] + 10);
+        }
+        MenuFadeAlpha = 255;
+    }
 }
 
 // TODO: registers differ: the original keeps the files pointer in r3 and the counter in r5, and converts weather later.
@@ -6345,6 +7847,250 @@ void AudioSettingsDraw(void) {
     }
 }
 
+// TODO: frame 8 bytes short (the TU-wide pattern), and the volume of the track change cases is in r31 where ours
+// uses r30; rewrite_search found nothing.
+// The audio settings screen: the music test track, the music, sound effect and voice volumes, the sound mode and
+// the default settings. The selected track plays while the screen is open; B asks to save changed settings.
+void AudioSettingsUpdate(void) {
+    u8 volume;
+
+    AudioVisualizerUpdate();
+    if (MenuTransitionState == 0) {
+        MenuFadeInUpdate();
+        return;
+    }
+    if (MenuTransitionState == 4) {
+        MenuFadeInOutVar -= 10;
+        if (MenuFadeInOutVar <= 0) {
+            MenuFadeInOutVar = 0;
+            if (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0) {
+                if (WentForwardBackwardInMenus == 1) {
+                    MenuTransitionState = 5;
+                } else {
+                    MenuTransitionState = 6;
+                }
+            }
+        }
+        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+        MenuArrowTransparencyVal = 0.0f;
+        SetStreamVolume(MenuFadeInOutVar * (MusicVolSetting * MusicFileDefaultVolumes[GetMusicTrackFileIdx(AudioSettTrackSelection)] / 127) / 255);
+        return;
+    }
+    if (lbl_806917D4 == 0) {
+        lbl_806917D4 = 1;
+        volume = MusicVolSetting * MusicFileDefaultVolumes[GetMusicTrackFileIdx(AudioSettTrackSelection)] / 127;
+        StreamOpen(GetMusicTrackFilePath(AudioSettTrackSelection), 0, 0, 0x70, volume, 48000);
+        StreamActivate();
+    }
+    if (MenuTransitionState == 2) {
+        if (lbl_806917D2 == 0) {
+            SaveConfirmPopupUpdate();
+            if (lbl_80691B00[0] == 0 || lbl_80691B00[0] == 1) {
+                if (lbl_80691B00[0] == 1) {
+                    lbl_806917D2 = 1;
+                    setCardData(&MusicVolSetting, 0x26, 4);
+                    setCardData(&SfxVolSetting, 0x2A, 4);
+                    setCardData(&VoiceVolSetting, 0x2E, 4);
+                    setCardData(&SoundMode, 0x32, 4);
+                    UpdateMemCardSaveStateMachine();
+                } else {
+                    getCardData(&MusicVolSetting, 0x26, 4);
+                    getCardData(&SfxVolSetting, 0x2A, 4);
+                    getCardData(&VoiceVolSetting, 0x2E, 4);
+                    SetSoundOutputMode(lbl_806917E0 + 127);
+                    MenuTransitionState = 4;
+                    LoadMenuTPL(&NextMenuSpritePtr, "MENUMODE.TPL");
+                }
+            }
+        } else {
+            UpdateMemCardSaveStateMachine();
+            if (MemCardScreenActive == 0) {
+                MenuTransitionState = 4;
+                LoadMenuTPL(&NextMenuSpritePtr, "MENUMODE.TPL");
+            }
+        }
+    } else if (MenuTransitionState == 5 || MenuTransitionState == 6) {
+        NextMenu = BackMenu;
+    } else {
+        MenuArrowBlinkUpdate();
+        if (ButtonDownBitfield[0] & PAD_BUTTON_A) {
+            if (RecordsTabSelectionMaybe == 5) {
+                MusicVolSetting = SfxVolSetting = VoiceVolSetting = 127;
+                SetStreamVolume(MusicVolSetting * MusicFileDefaultVolumes[GetMusicTrackFileIdx(AudioSettTrackSelection)] / 127);
+                SetSoundOutputMode(128);
+                PlaySfx(24, 127, 64);
+            }
+        } else if (ButtonDownBitfield[0] & PAD_BUTTON_B) {
+            PlaySfx(23, 127, 64);
+            lbl_8069173C = 1;
+            MenuTransitionState = 2;
+            if ((lbl_806917E4 != MusicVolSetting || lbl_806917E8 != SfxVolSetting || lbl_806917EC != VoiceVolSetting ||
+                 lbl_806917F0 != SoundMode) &&
+                IsCardSavingEnabled() == 1) {
+                SaveConfirmPopupInit_800d97e8(0);
+                lbl_806917D2 = 0;
+            } else {
+                MenuTransitionState = 4;
+                LoadMenuTPL(&NextMenuSpritePtr, "MENUMODE.TPL");
+            }
+        } else if (ButtonDownBitfield[0] & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
+            SavedGameStateTimer = GameStateTimer;
+            PlaySfx(146, 127, 64);
+            if (ButtonDownBitfield[0] & PAD_BUTTON_UP) {
+                RecordsTabSelectionMaybe--;
+                RecordsTabSelectionMaybe = RecordsTabSelectionMaybe < 0 ? 5 : RecordsTabSelectionMaybe;
+            } else if (ButtonDownBitfield[0] & PAD_BUTTON_DOWN) {
+                RecordsTabSelectionMaybe++;
+                RecordsTabSelectionMaybe = RecordsTabSelectionMaybe >= 6 ? 0 : RecordsTabSelectionMaybe;
+            }
+        } else if (ButtonDownBitfield[0] & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
+            SavedGameStateTimer = GameStateTimer;
+            if (ButtonDownBitfield[0] & PAD_BUTTON_LEFT) {
+                switch (RecordsTabSelectionMaybe) {
+                case 0:
+                    AudioSettTrackSelection--;
+                    if (AudioSettTrackSelection < 0) {
+                        AudioSettTrackSelection = 48;
+                    }
+                    StreamDeactivate();
+                    volume = MusicVolSetting * MusicFileDefaultVolumes[GetMusicTrackFileIdx(AudioSettTrackSelection)] / 127;
+                    StreamOpen(GetMusicTrackFilePath(AudioSettTrackSelection), 0, 0, 0x70, volume, 48000);
+                    StreamActivate();
+                    break;
+                case 1:
+                    if (MusicVolSetting == 127) {
+                        MusicVolSetting -= 20;
+                    } else {
+                        MusicVolSetting -= 10;
+                    }
+                    if (MusicVolSetting < 0) {
+                        MusicVolSetting = 0;
+                        PlaySfx(203, 127, 64);
+                    }
+                    SetStreamVolume(MusicVolSetting * MusicFileDefaultVolumes[GetMusicTrackFileIdx(AudioSettTrackSelection)] / 127);
+                    break;
+                case 3:
+                    if (VoiceVolSetting == 127) {
+                        VoiceVolSetting -= 20;
+                    } else {
+                        VoiceVolSetting -= 10;
+                    }
+                    if (VoiceVolSetting < 0) {
+                        VoiceVolSetting = 0;
+                        PlaySfx(203, 127, 64);
+                    } else {
+                        QueueVoiceSfx(0x800000C8, 0, 0, 0, 0, 5);
+                    }
+                    break;
+                case 2:
+                    if (SfxVolSetting == 127) {
+                        SfxVolSetting -= 20;
+                    } else {
+                        SfxVolSetting -= 10;
+                    }
+                    if (SfxVolSetting < 0) {
+                        SfxVolSetting = 0;
+                        PlaySfx(203, 127, 64);
+                    } else {
+                        if (lbl_806917DC != -1 || SndFXCheck(lbl_806917DC) != -1) {
+                            SndFXKeyOff(lbl_806917DC);
+                            lbl_806917DC = -1;
+                        }
+                        lbl_806917DC = PlaySfx(175, 127, 64);
+                    }
+                    break;
+                case 4:
+                    if (SoundMode > 0) {
+                        if (lbl_806917D8 != -1 || SndFXCheck(lbl_806917D8) != -1) {
+                            SndFXKeyOff(lbl_806917D8);
+                            lbl_806917D8 = -1;
+                        }
+                        SetSoundOutputMode(SoundMode - 1 + 127);
+                        SndWriteFlag(0, SoundMode);
+                        lbl_806917D8 = PlaySfx(197, 127, 255);
+                    } else {
+                        if (lbl_806917D8 != -1 || SndFXCheck(lbl_806917D8) != -1) {
+                            SndFXKeyOff(lbl_806917D8);
+                            lbl_806917D8 = -1;
+                        }
+                        SetSoundOutputMode(129);
+                        SndWriteFlag(0, SoundMode);
+                        lbl_806917D8 = PlaySfx(197, 127, 255);
+                    }
+                    break;
+                case 5:
+                    break;
+                    }
+            } else if (ButtonDownBitfield[0] & PAD_BUTTON_RIGHT) {
+                    switch (RecordsTabSelectionMaybe) {
+                case 0:
+                    AudioSettTrackSelection++;
+                    if (AudioSettTrackSelection >= 49) {
+                        AudioSettTrackSelection = 0;
+                    }
+                    StreamDeactivate();
+                    volume = MusicVolSetting * MusicFileDefaultVolumes[GetMusicTrackFileIdx(AudioSettTrackSelection)] / 127;
+                    StreamOpen(GetMusicTrackFilePath(AudioSettTrackSelection), 0, 0, 0x70, volume, 48000);
+                    StreamActivate();
+                    break;
+                case 1:
+                    MusicVolSetting += 10;
+                    if (MusicVolSetting > 117) {
+                        MusicVolSetting = 127;
+                        PlaySfx(203, 127, 64);
+                    }
+                    SetStreamVolume(MusicVolSetting * MusicFileDefaultVolumes[GetMusicTrackFileIdx(AudioSettTrackSelection)] / 127);
+                    break;
+                case 3:
+                    VoiceVolSetting += 10;
+                    if (VoiceVolSetting > 117) {
+                        VoiceVolSetting = 127;
+                        PlaySfx(203, 127, 64);
+                    } else {
+                        QueueVoiceSfx(0x800000C8, 0, 0, 0, 0, 5);
+                    }
+                    break;
+                case 2:
+                    SfxVolSetting += 10;
+                    if (SfxVolSetting > 117) {
+                        SfxVolSetting = 127;
+                        PlaySfx(203, 127, 64);
+                    } else {
+                        if (lbl_806917DC != -1 || SndFXCheck(lbl_806917DC) != -1) {
+                            SndFXKeyOff(lbl_806917DC);
+                            lbl_806917DC = -1;
+                        }
+                        lbl_806917DC = PlaySfx(175, 127, 64);
+                    }
+                    break;
+                case 4:
+                    if (SoundMode < 2) {
+                        if (lbl_806917D8 != -1 || SndFXCheck(lbl_806917D8) != -1) {
+                            SndFXKeyOff(lbl_806917D8);
+                            lbl_806917D8 = -1;
+                        }
+                        SetSoundOutputMode(SoundMode + 1 + 127);
+                        SndWriteFlag(0, SoundMode);
+                        lbl_806917D8 = PlaySfx(197, 127, 255);
+                    } else {
+                        if (lbl_806917D8 != -1 || SndFXCheck(lbl_806917D8) != -1) {
+                            SndFXKeyOff(lbl_806917D8);
+                            lbl_806917D8 = -1;
+                        }
+                        SetSoundOutputMode(127);
+                        SndWriteFlag(0, SoundMode);
+                        lbl_806917D8 = PlaySfx(197, 127, 255);
+                    }
+                    break;
+                case 5:
+                    break;
+                    }
+            }
+            SetMusicAndSfxVolume(MusicVolSetting, SfxVolSetting);
+        }
+    }
+}
+
 // TODO: the frame is 0x18 bytes short, and the pulse update's 2.0f and 0.95f load into swapped float registers.
 // The speaker icons of the audio settings, pulsing with the level of their channel: the center one in mono, left
 // and right in stereo, and all of them in surround.
@@ -6814,6 +8560,238 @@ void RecordsDrawCourseTitle(void) {
     }
     DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 259, 84, lbl_80631CF8.progress, lbl_80631CF8.value);
     CurrentMenuSpritePtr->alpha = 255;
+}
+
+// The three best times of the selected course and difficulty, then the best lap: character, initials, time, place and weather.
+// TODO: frame-only, 8 bytes short like the other GPR-saving functions of this TU.
+// The hard best lap tests the first course's record for "no record" (BestLapRecordsHard[0]) and draws sprite 29 under the character, as in the original.
+void RecordsDrawTimeAttack(void) {
+    CourseSelectDifficultyState* state = &CourseSelectStates[RecordsDifficulty];
+    char str[64]; // unused, needed for the stack frame size
+    s8 glyphs[64]; // unused, needed for the stack frame size
+    s16 i;
+    s16 weather;
+    s16 hasRecord;
+
+    SetFont(0);
+    for (i = 0; i < 3; i++) {
+        hasRecord = 1;
+        switch (RecordsDifficulty) {
+        case 0:
+            if (BestTimeRecordsNormal[CourseMenuOrder[state->courseSelection]][i].character == -1) {
+                CurrentMenuSpritePtr->descriptor = 29;
+                DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
+                DrawText(391, RecordsRowTextY[i], -1, "---");
+                DrawRaceTime(445, RecordsRowTextY[i], BestTimeRecordsNormal[CourseMenuOrder[state->courseSelection]][i].timeMs, -1, 0);
+                hasRecord = 0;
+            } else {
+                CurrentMenuSpritePtr->descriptor = RecordsCharacterDescriptors[BestTimeRecordsNormal[CourseMenuOrder[state->courseSelection]][i].character];
+                DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
+                DrawText(391, RecordsRowTextY[i], -1, BestTimeRecordsNormal[CourseMenuOrder[state->courseSelection]][i].name);
+                DrawRaceTime(445, RecordsRowTextY[i], BestTimeRecordsNormal[CourseMenuOrder[state->courseSelection]][i].timeMs, -1, 0);
+                weather = lbl_802C9FC4[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
+                                      [(s16)BestTimeRecordsNormal[CourseMenuOrder[state->courseSelection]][i].weather]
+                                          .weatherType;
+            }
+            break;
+        case 1:
+            if (BestTimeRecordsHard[CourseMenuOrder[state->courseSelection]][i].character == -1) {
+                CurrentMenuSpritePtr->descriptor = 29;
+                DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
+                DrawText(391, RecordsRowTextY[i], -1, "---");
+                DrawRaceTime(445, RecordsRowTextY[i], BestTimeRecordsHard[CourseMenuOrder[state->courseSelection]][i].timeMs, -1, 0);
+                hasRecord = 0;
+            } else {
+                CurrentMenuSpritePtr->descriptor = RecordsCharacterDescriptors[BestTimeRecordsHard[CourseMenuOrder[state->courseSelection]][i].character];
+                DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
+                DrawText(391, RecordsRowTextY[i], -1, BestTimeRecordsHard[CourseMenuOrder[state->courseSelection]][i].name);
+                DrawRaceTime(445, RecordsRowTextY[i], BestTimeRecordsHard[CourseMenuOrder[state->courseSelection]][i].timeMs, -1, 0);
+                weather = lbl_802C9FC4[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
+                                      [(s16)BestTimeRecordsHard[CourseMenuOrder[state->courseSelection]][i].weather]
+                                          .weatherType;
+            }
+            break;
+        case 2:
+            if (BestTimeRecordsExpert[CourseMenuOrder[state->courseSelection]][i].character == -1) {
+                CurrentMenuSpritePtr->descriptor = 29;
+                DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
+                DrawText(391, RecordsRowTextY[i], -1, "---");
+                DrawRaceTime(445, RecordsRowTextY[i], BestTimeRecordsExpert[CourseMenuOrder[state->courseSelection]][i].timeMs, -1, 0);
+                hasRecord = 0;
+            } else {
+                CurrentMenuSpritePtr->descriptor = RecordsCharacterDescriptors[BestTimeRecordsExpert[CourseMenuOrder[state->courseSelection]][i].character];
+                DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
+                DrawText(391, RecordsRowTextY[i], -1, BestTimeRecordsExpert[CourseMenuOrder[state->courseSelection]][i].name);
+                DrawRaceTime(445, RecordsRowTextY[i], BestTimeRecordsExpert[CourseMenuOrder[state->courseSelection]][i].timeMs, -1, 0);
+                weather = lbl_802C9FC4[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
+                                      [(s16)BestTimeRecordsExpert[CourseMenuOrder[state->courseSelection]][i].weather]
+                                          .weatherType;
+            }
+            break;
+        }
+        CurrentMenuSpritePtr->color1 = 0xADFF55FF;
+        CurrentMenuSpritePtr->descriptor = RecordsPlaceDescriptors[i];
+        DrawSpriteUntinted(CurrentMenuSpritePtr, 158.0f, RecordsPlaceY[i]);
+        if (hasRecord) {
+            CurrentMenuSpritePtr->descriptor = RecordsWeatherDescriptors[weather];
+            DrawSpriteUntinted(CurrentMenuSpritePtr, 548.0f, RecordsRowTextY[i]);
+        }
+    }
+    hasRecord = 1;
+    switch (RecordsDifficulty) {
+    case 0:
+        if (BestLapRecordsNormal[CourseMenuOrder[state->courseSelection]].character == -1) {
+            CurrentMenuSpritePtr->descriptor = 29;
+            DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
+            DrawText(391, RecordsRowTextY[i], -1, "---");
+            DrawRaceTime(445, RecordsRowTextY[i], BestLapRecordsNormal[CourseMenuOrder[state->courseSelection]].timeMs, -1, 0);
+            hasRecord = 0;
+        } else {
+            CurrentMenuSpritePtr->descriptor = RecordsCharacterDescriptors[BestLapRecordsNormal[CourseMenuOrder[state->courseSelection]].character];
+            DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
+            DrawText(391, RecordsRowTextY[i], -1, BestLapRecordsNormal[CourseMenuOrder[state->courseSelection]].name);
+            DrawRaceTime(445, RecordsRowTextY[i], BestLapRecordsNormal[CourseMenuOrder[state->courseSelection]].timeMs, -1, 0);
+            weather = lbl_802C9FC4[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
+                                  [(s16)BestLapRecordsNormal[CourseMenuOrder[state->courseSelection]].weather]
+                                      .weatherType;
+        }
+        break;
+    case 1:
+        if (BestLapRecordsHard[0].character == -1) {
+            CurrentMenuSpritePtr->descriptor = 29;
+            DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
+            DrawText(391, RecordsRowTextY[i], -1, "---");
+            DrawRaceTime(445, RecordsRowTextY[i], BestLapRecordsHard[CourseMenuOrder[state->courseSelection]].timeMs, -1, 0);
+            hasRecord = 0;
+        } else {
+        CurrentMenuSpritePtr->descriptor = 29;
+        DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
+            CurrentMenuSpritePtr->descriptor = RecordsCharacterDescriptors[BestLapRecordsHard[CourseMenuOrder[state->courseSelection]].character];
+            DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
+            DrawText(391, RecordsRowTextY[i], -1, BestLapRecordsHard[CourseMenuOrder[state->courseSelection]].name);
+            DrawRaceTime(445, RecordsRowTextY[i], BestLapRecordsHard[CourseMenuOrder[state->courseSelection]].timeMs, -1, 0);
+            weather = lbl_802C9FC4[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
+                                  [(s16)BestLapRecordsHard[CourseMenuOrder[state->courseSelection]].weather]
+                                      .weatherType;
+        }
+        break;
+    case 2:
+        if (BestLapRecordsExpert[CourseMenuOrder[state->courseSelection]].character == -1) {
+            CurrentMenuSpritePtr->descriptor = 29;
+            DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
+            DrawText(391, RecordsRowTextY[i], -1, "---");
+            DrawRaceTime(445, RecordsRowTextY[i], BestLapRecordsExpert[CourseMenuOrder[state->courseSelection]].timeMs, -1, 0);
+            hasRecord = 0;
+        } else {
+            CurrentMenuSpritePtr->descriptor = RecordsCharacterDescriptors[BestLapRecordsExpert[CourseMenuOrder[state->courseSelection]].character];
+            DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
+            DrawText(391, RecordsRowTextY[i], -1, BestLapRecordsExpert[CourseMenuOrder[state->courseSelection]].name);
+            DrawRaceTime(445, RecordsRowTextY[i], BestLapRecordsExpert[CourseMenuOrder[state->courseSelection]].timeMs, -1, 0);
+            weather = lbl_802C9FC4[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
+                                  [(s16)BestLapRecordsExpert[CourseMenuOrder[state->courseSelection]].weather]
+                                      .weatherType;
+        }
+        break;
+    }
+    if (hasRecord) {
+        CurrentMenuSpritePtr->descriptor = RecordsWeatherDescriptors[weather];
+        DrawSpriteUntinted(CurrentMenuSpritePtr, 548.0f, RecordsRowTextY[i]);
+    }
+}
+
+// TODO: frame-only, 0x28 bytes short (8 is the TU-wide pattern, 0x20 is unexplained).
+// The three best stunt scores of the selected course and difficulty: character, initials, score, place and weather.
+void RecordsDrawStuntScores(void) {
+    CourseSelectDifficultyState* state = &CourseSelectStates[RecordsDifficulty];
+    char str[64];
+    s8 glyphs[64];
+    s16 i;
+    s16 weather;
+    s16 hasRecord;
+    s16 width;
+
+    SetFont(0);
+    for (i = 0; i < 3; i++) {
+        hasRecord = 1;
+        switch (RecordsDifficulty) {
+        case 0:
+            if (StuntRecordsNormal[CourseMenuOrder[state->courseSelection]][i].character == -1) {
+                CurrentMenuSpritePtr->descriptor = 29;
+                DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
+                DrawText(391, RecordsRowTextY[i], -1, "---");
+                DrawText(445, RecordsRowTextY[i], -1, "-pts");
+                hasRecord = 0;
+            } else {
+                CurrentMenuSpritePtr->descriptor =
+                    RecordsCharacterDescriptors[StuntRecordsNormal[CourseMenuOrder[state->courseSelection]][i].character];
+                DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
+                DrawText(391, RecordsRowTextY[i], -1, StuntRecordsNormal[CourseMenuOrder[state->courseSelection]][i].name);
+                sprintf(str, "%d", StuntRecordsNormal[CourseMenuOrder[state->courseSelection]][i].timeMs);
+                DrawText(445, RecordsRowTextY[i], -1, str);
+                ConvertStringToGlyphs(str, glyphs, 8);
+                width = GetGlyphStringWidth(glyphs) + 5;
+                CurrentMenuSpritePtr->descriptor = 32;
+                DrawSpriteUntinted(CurrentMenuSpritePtr, width + 445, RecordsRowTextY[i]);
+                weather = lbl_802C9FC4[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
+                                      [(s16)StuntRecordsNormal[CourseMenuOrder[state->courseSelection]][i].weather]
+                                          .weatherType;
+            }
+            break;
+        case 1:
+            if (StuntRecordsHard[CourseMenuOrder[state->courseSelection]][i].character == -1) {
+                CurrentMenuSpritePtr->descriptor = 29;
+                DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
+                DrawText(391, RecordsRowTextY[i], -1, "---");
+                DrawText(445, RecordsRowTextY[i], -1, "-pts");
+                hasRecord = 0;
+            } else {
+                CurrentMenuSpritePtr->descriptor =
+                    RecordsCharacterDescriptors[StuntRecordsHard[CourseMenuOrder[state->courseSelection]][i].character];
+                DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
+                DrawText(391, RecordsRowTextY[i], -1, StuntRecordsHard[CourseMenuOrder[state->courseSelection]][i].name);
+                sprintf(str, "%d", StuntRecordsHard[CourseMenuOrder[state->courseSelection]][i].timeMs);
+                DrawText(445, RecordsRowTextY[i], -1, str);
+                ConvertStringToGlyphs(str, glyphs, 8);
+                width = GetGlyphStringWidth(glyphs) + 5;
+                CurrentMenuSpritePtr->descriptor = 32;
+                DrawSpriteUntinted(CurrentMenuSpritePtr, width + 445, RecordsRowTextY[i]);
+                weather = lbl_802C9FC4[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
+                                      [(s16)StuntRecordsHard[CourseMenuOrder[state->courseSelection]][i].weather]
+                                          .weatherType;
+            }
+            break;
+        case 2:
+            if (StuntRecordsExpert[CourseMenuOrder[state->courseSelection]][i].character == -1) {
+                CurrentMenuSpritePtr->descriptor = 29;
+                DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
+                DrawText(391, RecordsRowTextY[i], -1, "---");
+                DrawText(445, RecordsRowTextY[i], -1, "-pts");
+                hasRecord = 0;
+            } else {
+                CurrentMenuSpritePtr->descriptor =
+                    RecordsCharacterDescriptors[StuntRecordsExpert[CourseMenuOrder[state->courseSelection]][i].character];
+                DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
+                DrawText(391, RecordsRowTextY[i], -1, StuntRecordsExpert[CourseMenuOrder[state->courseSelection]][i].name);
+                sprintf(str, "%d", StuntRecordsExpert[CourseMenuOrder[state->courseSelection]][i].timeMs);
+                DrawText(445, RecordsRowTextY[i], -1, str);
+                ConvertStringToGlyphs(str, glyphs, 8);
+                width = GetGlyphStringWidth(glyphs) + 5;
+                CurrentMenuSpritePtr->descriptor = 32;
+                DrawSpriteUntinted(CurrentMenuSpritePtr, width + 445, RecordsRowTextY[i]);
+                weather = lbl_802C9FC4[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
+                                      [(s16)StuntRecordsExpert[CourseMenuOrder[state->courseSelection]][i].weather]
+                                          .weatherType;
+            }
+            break;
+        }
+        CurrentMenuSpritePtr->color1 = 0xADFF55FF;
+        CurrentMenuSpritePtr->descriptor = RecordsPlaceDescriptors[i];
+        DrawSpriteTinted(CurrentMenuSpritePtr, 158, RecordsPlaceY[i]);
+        if (hasRecord) {
+            CurrentMenuSpritePtr->descriptor = RecordsWeatherDescriptors[weather];
+            DrawSpriteUntinted(CurrentMenuSpritePtr, 548.0f, RecordsRowTextY[i]);
+        }
+    }
 }
 
 // TODO: frame-only, 0x50 bytes bigger than ours (an inlined helper with a buffer?).
