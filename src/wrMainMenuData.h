@@ -120,16 +120,32 @@ static const s16 lbl_80172DCC[8] = {
     32, 15, 11, 26, 12, 31, 30, 33,
 };
 
-// 0x80172DDC: layout unknown
-static const s16 lbl_80172DDC[10] = {
-    0, 4, 3, 2, 1, 5, 9, 8, 7, 0,
+// 0x80172DDC: by game kind
+static const s16 MenuModeTitleDescriptors[6] = {
+    0, 4, 3, 2, 1, 5,
+};
+
+// 0x80172DE8: by difficulty
+extern const s16 MenuDifficultyTitleDescriptors[];
+const s16 MenuDifficultyTitleDescriptors[3] = {
+    9, 8, 7,
 };
 
 // 0x80172DF0: layout unknown
-static const s16 lbl_80172DF0[38] = {
+static const s16 lbl_80172DF0[26] = {
     111, 174, 237, 300, 0, 4, 3, 2, 1, 5,
     9, 8, 7, 0, 29, 19, 13, 24, 14, 28,
-    27, 30, 17, 20, 21, 0, 3, 2, 1, 0,
+    27, 30, 17, 20, 21, 0,
+};
+
+// 0x80172E24: by difficulty
+extern const s16 MultiplayerDifficultyTitleDescriptors[];
+const s16 MultiplayerDifficultyTitleDescriptors[3] = {
+    3, 2, 1,
+};
+
+// 0x80172E2C: layout unknown
+static const s16 lbl_80172E2C[8] = {
     42, 29, 23, 35, 26, 41, 40, 43,
 };
 
@@ -250,14 +266,20 @@ static const s16 lbl_801732D4[12] = {
     17, 0,
 };
 
-// 0x801732EC: layout unknown
-static const s16 lbl_801732EC[6] = {
+// 0x801732EC
+static const s16 AudioSettingsRowDescriptors[6] = {
     18, 6, 15, 19, 4, 11,
 };
 
-// 0x801732F8: layout unknown
-static const s16 lbl_801732F8[10] = {
-    197, 225, 253, 281, 309, 337, 30, 14, 13, 0,
+// 0x801732F8
+static const s16 AudioSettingsRowY[6] = {
+    197, 225, 253, 281, 309, 337,
+};
+
+// 0x80173304: by difficulty, for both kinds of records
+extern const s16 RecordsTabDescriptors[];
+const s16 RecordsTabDescriptors[3] = {
+    30, 14, 13,
 };
 
 // 0x8017330C
@@ -276,10 +298,23 @@ static const s16 RecordsCourseIconX[8] = {
 };
 
 // 0x8017333C: layout unknown
-static const s16 lbl_8017333C[42] = {
+static const s16 lbl_8017333C[16] = {
     35, 11, 4, 28, 7, 34, 33, 41, 226, 268,
-    310, 388, 242, 283, 325, 401, 163, 196, 229, 308,
-    341, 374, 0, 1, 2, 0, 236, 278, 320, 0,
-    36, 37, 38, 39, 40, 0, 147, 180, 213, 292,
-    325, 358,
+    310, 388, 242, 283, 325, 401,
+};
+
+// 0x8017335C
+static const s16 RecordsTabY[6] = {
+    163, 196, 229, 308, 341, 374,
+};
+
+// 0x80173368: layout unknown
+static const s16 lbl_80173368[14] = {
+    0, 1, 2, 0, 236, 278, 320, 0, 36, 37,
+    38, 39, 40, 0,
+};
+
+// 0x80173384
+static const s16 RecordsTabArrowY[6] = {
+    147, 180, 213, 292, 325, 358,
 };

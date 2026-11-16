@@ -19,7 +19,7 @@ typedef struct RewardCourseFiles {
 } RewardCourseFiles; // 0x2A
 
 typedef struct CourseSelectDifficultyState {
-    s16 champCourseRaced[10]; // 0x0: indexed by CourseId, set when a championship race on that course ends
+    u16 champCourseRaced[10]; // 0x0: indexed by CourseId, set when a championship race on that course ends
     s16 courseSelection; // 0x14: cursor index into CourseMenuOrder
     u8 unk16[0x1C - 0x16];
 } CourseSelectDifficultyState; // 0x1C

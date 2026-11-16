@@ -7,7 +7,8 @@
 #
 # Objects named lbl_<address> whose comment says "layout unknown" are dtk's ranges, or the rest of one after the
 # arrays that we know: no function that reads them is written yet, so their boundaries and types are placeholders.
-# An array of 8 bytes or less would go to .sdata2, so none can be split off as a separate object.
+# A static array of 8 bytes or less would go to .sdata2, so those are written as globals declared extern first,
+# which keeps them in .rodata (as RiderUpdateRewardCeremony's stunt table) and still pooled.
 import os
 import struct
 import sys
@@ -25,8 +26,11 @@ SPEC = [
     (0x80172D9C, "CharMoviesPathArray[8]", "str", 8, ""),
     (0x80172DBC, "lbl_80172DBC[8]", "s16", 8, ""),
     (0x80172DCC, "lbl_80172DCC[8]", "s16", 8, "layout unknown"),
-    (0x80172DDC, "lbl_80172DDC[10]", "s16", 10, "layout unknown"),
-    (0x80172DF0, "lbl_80172DF0[38]", "s16", 38, "layout unknown"),
+    (0x80172DDC, "MenuModeTitleDescriptors[6]", "s16", 6, "by game kind"),
+    (0x80172DE8, "MenuDifficultyTitleDescriptors[3]", "s16", 3, "by difficulty"),
+    (0x80172DF0, "lbl_80172DF0[26]", "s16", 26, "layout unknown"),
+    (0x80172E24, "MultiplayerDifficultyTitleDescriptors[3]", "s16", 3, "by difficulty"),
+    (0x80172E2C, "lbl_80172E2C[8]", "s16", 8, "layout unknown"),
     (0x80172E3C, "lbl_80172E3C[68]", "x32", 68, "layout unknown"),
     (0x80172F4C, "lbl_80172F4C[4]", "x32", 4, "the initializer of xs in DrawMultiplayerCustomColorSwatches"),
     (0x80172F5C, "lbl_80172F5C[4]", "x32", 4, "the initializer of ys in DrawMultiplayerCustomColorSwatches"),
@@ -41,12 +45,16 @@ SPEC = [
     (0x801731EC, "lbl_801731EC[108]", "s16", 108, "layout unknown"),
     (0x801732C4, "CourseTitleSpriteDescriptors[8]", "s16", 8, ""),
     (0x801732D4, "lbl_801732D4[12]", "s16", 12, "layout unknown"),
-    (0x801732EC, "lbl_801732EC[6]", "s16", 6, "layout unknown"),
-    (0x801732F8, "lbl_801732F8[10]", "s16", 10, "layout unknown"),
+    (0x801732EC, "AudioSettingsRowDescriptors[6]", "s16", 6, ""),
+    (0x801732F8, "AudioSettingsRowY[6]", "s16", 6, ""),
+    (0x80173304, "RecordsTabDescriptors[3]", "s16", 3, "by difficulty, for both kinds of records"),
     (0x8017330C, "RecordsCourseTitleSpriteDescriptors[8]", "s16", 8, ""),
     (0x8017331C, "RecordsCourseIconDescriptors[8]", "s16", 8, "by course menu position"),
     (0x8017332C, "RecordsCourseIconX[8]", "s16", 8, ""),
-    (0x8017333C, "lbl_8017333C[42]", "s16", 42, "layout unknown"),
+    (0x8017333C, "lbl_8017333C[16]", "s16", 16, "layout unknown"),
+    (0x8017335C, "RecordsTabY[6]", "s16", 6, ""),
+    (0x80173368, "lbl_80173368[14]", "s16", 14, "layout unknown"),
+    (0x80173384, "RecordsTabArrowY[6]", "s16", 6, ""),
 ]
 END = 0x80173390  # wrPause.c's PauseLineY follows
 
@@ -65,7 +73,11 @@ def main():
         assert not any(dol.read(addr + size, padded - size)), "%s: nonzero padding" % decl
         data = dol.read(addr, size)
         out.append("// 0x%08X" % addr + (": " + comment if comment else ""))
-        out.append("static const %s %s = {" % (ctype, decl))
+        if size <= 8:
+            out.append("extern const %s %s[];" % (ctype, decl.split("[")[0]))
+            out.append("const %s %s = {" % (ctype, decl))
+        else:
+            out.append("static const %s %s = {" % (ctype, decl))
         if kind == "s16":
             vals = struct.unpack(">%dh" % count, data)
             for k in range(0, count, 10):
