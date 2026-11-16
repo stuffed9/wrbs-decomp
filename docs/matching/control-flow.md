@@ -136,6 +136,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **One `extsh` and one store after a chain of compares with a constant in each arm (`li rX, 1; b L; ... li rX, 4; L: extsh; sth`) is a nested ternary.**
   Seen here: `GameKind.kind = v == 0x40 ? 0 : v == 0x80 ? 1 : v == 0xC0 ? 2 : 4;` and `GameKind.difficulty = d == 0x10 ? 0 : d == 0x20 ? 1 : 2;`, where the `if`/`else if` chains stored in every arm (ExitPasswordMenu, 62 wrong lines to 26; the rest is unsplit `.data`).
   The same for a pointer local: `forecasts = n < 64 ? Low : n < 128 ? Mid : High;` sets `r3` in each arm, where the `if` chain gave `addi r0; mr r3, r0` (ExitPasswordMenu, 26 to 23).
+  Seen here too: `step = shown < target ? 1 : shown > target ? -1 : 0;` for a stat bar (DrawMultiplayerCharSelectPickPanel, 116 wrong lines to 50 with its declarations moved first), while DrawCharacterSelect in the same file matches the same logic as an `if`/`else if` chain: try both in each function.
   rewrite_search tries this as `if_to_ternary`.
 - **Identical bodies after compares with different constants are separate `else if` branches.**
   Seen here: `else if (anim == ANIM_HEEL_CLICKER && frame == last) {...} else if (anim == ANIM_SUPERMAN && ...)` with the same body; one `if (a == X || a == Y || ...)` merged them (AwardStuntTurboMaybe, 145 wrong lines to 15).

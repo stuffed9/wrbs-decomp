@@ -6,6 +6,7 @@
 #include <placeholder.h>
 #include <wr/coursefiles.h>
 #include <wr/gamekind.h>
+#include <wr/gamestate.h>
 #include <wr/guitext.h>
 #include <wr/image.h>
 #include <wr/jetski.h>
@@ -263,6 +264,12 @@ extern s16 MenuMovieFadeTimer;
 extern s16 RestoreJsrgeousPalettesOnMemCardExitMaybe;
 extern s32 BackMenu;
 extern Sprite* lbl_8069175C;
+extern s32 NextGameState;
+extern s32 IsGhostDataLoadedMaybe;
+extern s16 LoadedGhostCourseId;
+extern s16 LoadedGhostWeather;
+extern s16 LoadedGhostDifficulty;
+extern f32 SpriteScale;
 
 // .data starts here, at 0x802D67E0: the stat bars of the character select, [character][stat].
 static s16 CharacterStatBarValues[8][5] = {
@@ -2442,6 +2449,54 @@ void MultiplayerCharacterSelectWaitReady(s32 port) {
 }
 
 // The four custom color swatches of one player's customize panel.
+// TODO: our copies of the position initializers are emitted after the header's .rodata (like
+// DrawMultiplayerCustomColorSwatches), and labelX/labelY load into swapped registers.
+// The panel of one player while they pick a character: the portrait, the custom color, the stat bars filling up
+// to the character's values, and the blinking cursor.
+void DrawMultiplayerCharSelectPickPanel(s32 port) {
+    s32 i;
+    s32 j;
+    s32 x;
+    s32 step;
+    s32 portraitX[4] = { 10, 320, 10, 320 };
+    s32 portraitY[4] = { 202, 202, 385, 385 };
+    s32 colorX[4] = { 61, 371, 61, 371 };
+    s32 colorY[4] = { 125, 125, 308, 308 };
+    s32 labelX[4] = { 189, 499, 189, 499 };
+    s32 labelY[4] = { 97, 97, 280, 280 };
+    s32 barX[4] = { 191, 501, 191, 501 };
+    s32 barYTop[5] = { 114, 145, 178, 210, 242 };
+    s32 barYBottom[5] = { 296, 328, 360, 392, 424 };
+    s32 cursorX[4] = { 40, 350, 40, 350 };
+    s32 cursorY[4] = { 154, 154, 337, 337 };
+
+    CurrentMenuSpritePtr->descriptor = lbl_80172E2C[JetSkis[port].character];
+    DrawSpriteUntinted(CurrentMenuSpritePtr, portraitX[port], portraitY[port]);
+    CurrentMenuSpritePtr->descriptor = 24;
+    CurrentMenuSpritePtr->color1 = 0xFFC800FF;
+    CurrentMenuSpritePtr->alpha = 255.0f * MenuArrowTransparencyVal;
+    DrawSpriteTinted(CurrentMenuSpritePtr, cursorX[port], cursorY[port]);
+    CurrentMenuSpritePtr->alpha = 255;
+    CurrentMenuSpritePtr->descriptor = CustomColorDescriptors[JetSkis[port].character * 4 + JetSkis[port].customColorIdx];
+    DrawSpriteUntinted(CurrentMenuSpritePtr, colorX[port], colorY[port]);
+    CurrentMenuSpritePtr->descriptor = 25;
+    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);
+    CurrentMenuSpritePtr->descriptor = 37;
+    for (i = 0; i < 5; i++) {
+        step = MultiplayerCharSelectStatBarsShown[port][i] < CharacterStatBarValues[JetSkis[port].character][i] ? 1
+             : MultiplayerCharSelectStatBarsShown[port][i] > CharacterStatBarValues[JetSkis[port].character][i] ? -1
+             : 0;
+        MultiplayerCharSelectStatBarsShown[port][i] += step;
+        for (j = 0, x = barX[port]; j < MultiplayerCharSelectStatBarsShown[port][i]; j++, x += 10) {
+            if (port <= 1) {
+                DrawSpriteUntinted(CurrentMenuSpritePtr, x, barYTop[i]);
+            } else {
+                DrawSpriteUntinted(CurrentMenuSpritePtr, x, barYBottom[i]);
+            }
+        }
+    }
+}
+
 // TODO: the original reads CustomColorSwatchColors from the pooled .data base (CharacterStatBarValues + 0x50), which
 // changes the scheduling of the prologue; its frame is 8 bytes bigger.
 void DrawMultiplayerCustomColorSwatches(s32 port) {
@@ -2718,6 +2773,129 @@ void ExitCourseSelectMenu(void) {
     OSCheckHeap(MainHeap);
 }
 
+void CourseSelectChampionshipUpdate(void) {
+    CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
+
+    if (MenuTransitionState == 0) {
+        MenuFadeInUpdate();
+    } else if (MenuTransitionState == 4) {
+        MenuFadeInOutVar -= 10;
+        if (MenuFadeInOutVar <= 0) {
+            MenuFadeInOutVar = 0;
+            if (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0) {
+                if (WentForwardBackwardInMenus == 1) {
+                    MenuTransitionState = 5;
+                } else {
+                    MenuTransitionState = 6;
+                }
+            }
+        }
+        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+        MenuArrowTransparencyVal = 0.0f;
+    } else if (MenuTransitionState == 8) {
+        CharToCourseTransitionVal += 1.0f;
+        if (CharToCourseTransitionVal > 80.0f) {
+            MenuFadeInOutVar = 255.0f * (CharToCourseTransitionVal - 80.0f) / 10.0f;
+        } else {
+            MenuFadeInOutVar = 0;
+        }
+        if (CharToCourseTransitionVal >= 90.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
+            MenuTransitionState = 1;
+            InCharacterCustomizeScreen = 0;
+        }
+        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+        MenuArrowTransparencyVal = 0.0f;
+        MenuItemsTransitionInUpdateMaybe(lbl_80631AC8, 10, state->courseSelection);
+    } else if (MenuTransitionState == 9) {
+        CharToCourseTransitionVal += 1.0f;
+        if (CharToCourseTransitionVal <= 60.0f) {
+            MenuFadeInOutVar = 255.0f * (1.0f - CharToCourseTransitionVal / 60.0f);
+        } else {
+            MenuFadeInOutVar = 0;
+        }
+        if (CharToCourseTransitionVal >= 70.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
+            if (WentForwardBackwardInMenus == 1) {
+                MenuTransitionState = 10;
+            } else {
+                MenuTransitionState = 11;
+            }
+        }
+        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+        MenuArrowTransparencyVal = 0.0f;
+        MenuItemsTransitionOutUpdateMaybe(lbl_80631AC8, 10, state->courseSelection);
+    } else if (MenuTransitionState == 2) {
+        lbl_8069173C--;
+        if (lbl_8069173C == 0) {
+            MenuTransitionState = 4;
+            WentForwardBackwardInMenus = 1;
+        }
+    } else if (MenuTransitionState == 5) {
+        GameKind.course = CourseMenuOrder[state->courseSelection];
+        NextGameState = RACE_STATE;
+        NextMenu = -1;
+    } else if (MenuTransitionState == 6 || MenuTransitionState == 11) {
+        NextMenu = BackMenu;
+        MenuFadeAlpha = 255;
+        SpriteScale = 1.0f;
+    } else {
+        MenuArrowBlinkUpdate();
+        if ((ButtonDownBitfield[0] & PAD_BUTTON_A) && CourseInDifficulty[CourseMenuOrder[state->courseSelection]] != 0) {
+            PlaySfx(0xCC, 0x7F, 0x40);
+            lbl_80690FF0 = 9;
+            GameKind.course = CourseMenuOrder[state->courseSelection];
+            lbl_8069171E = 1;
+            ScreenTransitionFlags = 0xC0000000;
+            MenuTransitionState = 7;
+            NextMenu = -1;
+            MenuFadeAlpha = 255;
+            SpriteScale = 1.0f;
+            FadeOutMusic(15);
+            return;
+        }
+        if ((ButtonDownBitfield[0] & PAD_BUTTON_B) && 1.0f == MenuFadeInPulseValues[10] && WeatherOrRaceIndex == 0 &&
+            lbl_80691812 == 0) {
+            PlaySfx(0x17, 0x7F, 0x40);
+            WentForwardBackwardInMenus = 2;
+            MenuTransitionState = 9;
+            CharToCourseTransitionVal = 0.0f;
+            lbl_8069170C = 1;
+            lbl_80691708 = 19;
+            lbl_8069170A = -1;
+            if (MenuMovieState != 0 && MenuMovieState != 9) {
+                MenuMovieStartFadeOut();
+            }
+            LoadMenuTPL(&NextMenuSpritePtr, "MENU1CHR.TPL");
+            return;
+        }
+        THPMovieUpdate();
+        if (WeatherOrRaceIndex < NumCoursesForMode - 2) {
+            if (ButtonDownBitfield[0] & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
+                lbl_8069171E = 1;
+                SavedGameStateTimer = GameStateTimer;
+                if (ButtonDownBitfield[0] & PAD_BUTTON_LEFT) {
+                    if (CourseSelectCycleCourse(-1) != 0) {
+                        lbl_8069171E = 1;
+                        MenuMovieStartFadeOut();
+                    }
+                } else if (ButtonDownBitfield[0] & PAD_BUTTON_RIGHT) {
+                    if (CourseSelectCycleCourse(1) != 0) {
+                        lbl_8069171E = 1;
+                        MenuMovieStartFadeOut();
+                    }
+                }
+            } else if (MenuMovieState == 9) {
+                StopTHPVideoAndFree();
+                MenuMovieState = 10;
+            } else if (MenuMovieState == 12) {
+                LoadTPHMovie(GetCourseMovieFilePath(), 1);
+                MenuMovieState = 1;
+            }
+        }
+        MenuItemsHighlightUpdate(lbl_80631AC8, 10, state->courseSelection, 0x1A);
+        MenuItemsHighlightUpdate(lbl_80631BE0, 10, WeatherOrRaceIndex, -1);
+    }
+}
+
 // TODO: registers differ (the loop counter and the u8 weather), as in IsWeatherAvailableForCourse.
 s32 HasUnlockedCourseVariantForWeatherMaybe(s32 course) {
     s16 first;
@@ -2770,6 +2948,714 @@ void CourseSelectCycleWeather(s16 dir) {
     }
 }
 
+void CourseSelectTimeAttackUpdate(void) {
+    CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
+    s16 weather;
+
+    if (MenuTransitionState == 0) {
+        MenuFadeInUpdate();
+    } else if (MenuTransitionState == 4) {
+        MenuFadeInOutVar -= 10;
+        if (MenuFadeInOutVar <= 0) {
+            MenuFadeInOutVar = 0;
+            if (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0) {
+                if (WentForwardBackwardInMenus == 1) {
+                    MenuTransitionState = 5;
+                } else {
+                    MenuTransitionState = 6;
+                }
+            }
+        }
+        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+        MenuArrowTransparencyVal = 0.0f;
+    } else if (MenuTransitionState == 8) {
+        CharToCourseTransitionVal += 1.0f;
+        if (CharToCourseTransitionVal > 80.0f) {
+            MenuFadeInOutVar = 255.0f * (CharToCourseTransitionVal - 80.0f) / 10.0f;
+        } else {
+            MenuFadeInOutVar = 0;
+        }
+        if (CharToCourseTransitionVal >= 90.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
+            MenuTransitionState = 1;
+            InCharacterCustomizeScreen = 0;
+        }
+        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+        MenuArrowTransparencyVal = 0.0f;
+        MenuItemsTransitionInUpdateMaybe(lbl_80631AC8, 10, state->courseSelection);
+        MenuItemsTransitionInUpdateMaybe(lbl_80631BE0, 10, WeatherOrRaceIndex);
+    } else if (MenuTransitionState == 9) {
+        CharToCourseTransitionVal += 1.0f;
+        if (CharToCourseTransitionVal <= 60.0f) {
+            MenuFadeInOutVar = 255.0f * (1.0f - CharToCourseTransitionVal / 60.0f);
+        } else {
+            MenuFadeInOutVar = 0;
+        }
+        if (CharToCourseTransitionVal >= 70.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
+            if (WentForwardBackwardInMenus == 1) {
+                MenuTransitionState = 10;
+            } else {
+                MenuTransitionState = 11;
+            }
+        }
+        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+        MenuArrowTransparencyVal = 0.0f;
+        MenuItemsTransitionOutUpdateMaybe(lbl_80631AC8, 10, state->courseSelection);
+        weather = WeatherOrRaceIndex;
+        if (CharToCourseTransitionVal < 20.0) {
+            if (1.0f == CharToCourseTransitionVal) {
+                lbl_80631BE0[weather].shakeWaterPending = 1;
+            }
+            lbl_80631BE0[weather].progress = 0.1f * CharToCourseTransitionVal;
+            lbl_80631BE0[weather].value = 0.75f + 0.25f * ((30.0f - CharToCourseTransitionVal) / 30.0f);
+        }
+    } else if (MenuTransitionState == 2) {
+        lbl_8069173C--;
+        if (lbl_8069173C == 0) {
+            MenuTransitionState = 4;
+            WentForwardBackwardInMenus = 1;
+        }
+    } else if (MenuTransitionState == 5) {
+        GameKind.course = CourseMenuOrder[state->courseSelection];
+        NextGameState = RACE_STATE;
+        NextMenu = -1;
+    } else if (MenuTransitionState == 6 || MenuTransitionState == 11) {
+        if (lbl_80691812 == 1) {
+            lbl_80691812 = 0;
+        }
+        NextMenu = BackMenu;
+        MenuFadeAlpha = 255;
+        SpriteScale = 1.0f;
+    } else {
+        MenuArrowBlinkUpdate();
+        if (ButtonDownBitfield[0] & PAD_BUTTON_A) {
+            if (CourseInDifficulty[CourseMenuOrder[state->courseSelection]] != 0 &&
+                HasUnlockedCourseVariantForWeatherMaybe(CourseMenuOrder[state->courseSelection]) != 0) {
+                s16 courseWeather = lbl_80632A70[CourseMenuOrder[state->courseSelection]][WeatherOrRaceIndex];
+
+                // The ghost saved for this course, difficulty and weather: the first A press asks whether to race it.
+                IsGhostDataLoadedMaybe = 0;
+                if (LoadedGhostCourseId == CourseMenuOrder[state->courseSelection] && GameKind.difficulty == LoadedGhostDifficulty &&
+                    courseWeather == LoadedGhostWeather) {
+                    if (lbl_8069171C > 0) {
+                        PlaySfx(0xCC, 0x7F, 0x40);
+                        IsGhostDataLoadedMaybe = lbl_80691722;
+                        GameKind.course = CourseMenuOrder[state->courseSelection];
+                        lbl_8069171E = 1;
+                        ScreenTransitionFlags = 0xC0000000;
+                        lbl_80690FF0 = 9;
+                        MenuTransitionState = 7;
+                        NextMenu = -1;
+                        MenuFadeAlpha = 255;
+                        SpriteScale = 1.0f;
+                        FadeOutMusic(15);
+                        return;
+                    }
+                    PlaySfx(0x18, 0x7F, 0x40);
+                    lbl_8069171C++;
+                    return;
+                }
+                PlaySfx(0xCC, 0x7F, 0x40);
+                GameKind.course = CourseMenuOrder[state->courseSelection];
+                lbl_8069171E = 1;
+                ScreenTransitionFlags = 0xC0000000;
+                lbl_80690FF0 = 9;
+                MenuTransitionState = 7;
+                NextMenu = -1;
+                MenuFadeAlpha = 255;
+                SpriteScale = 1.0f;
+                FadeOutMusic(15);
+                return;
+            }
+        }
+        if (ButtonDownBitfield[0] & PAD_BUTTON_B) {
+            PlaySfx(0x17, 0x7F, 0x40);
+            if (lbl_8069171C > 0) {
+                lbl_80691722 = 0;
+                lbl_8069171C = 0;
+            } else {
+                WentForwardBackwardInMenus = 2;
+                MenuTransitionState = 9;
+                CharToCourseTransitionVal = 0.0f;
+                lbl_8069170C = 1;
+                lbl_80691708 = 19;
+                lbl_8069170A = -1;
+                lbl_80691812 = 0;
+                if (MenuMovieState != 0 && MenuMovieState != 9) {
+                    MenuMovieStartFadeOut();
+                }
+                LoadMenuTPL(&NextMenuSpritePtr, "MENU1CHR.TPL");
+                return;
+            }
+        }
+        THPMovieUpdate();
+        if (lbl_8069171C == 0) {
+            if (ButtonDownBitfield[0] & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
+                lbl_8069171E = 1;
+                SavedGameStateTimer = GameStateTimer;
+                if (ButtonDownBitfield[0] & PAD_BUTTON_UP) {
+                    CourseSelectCycleWeather(-1);
+                } else if (ButtonDownBitfield[0] & PAD_BUTTON_DOWN) {
+                    CourseSelectCycleWeather(1);
+                }
+            } else if (MenuMovieState == 9) {
+                StopTHPVideoAndFree();
+                MenuMovieState = 10;
+            } else if (MenuMovieState == 12) {
+                LoadTPHMovie(GetCourseMovieFilePath(), 1);
+                MenuMovieState = 1;
+            }
+        } else {
+            if (ButtonDownBitfield[0] & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
+                if (lbl_80691722 == 1 && (ButtonDownBitfield[0] & PAD_BUTTON_DOWN)) {
+                    lbl_80691722 = 0;
+                    PlaySfx(0x92, 0x7F, 0x40);
+                } else if (lbl_80691722 == 0 && (ButtonDownBitfield[0] & PAD_BUTTON_UP)) {
+                    lbl_80691722 = 1;
+                    PlaySfx(0x92, 0x7F, 0x40);
+                }
+            }
+            if (MenuMovieState == 9) {
+                StopTHPVideoAndFree();
+                MenuMovieState = 10;
+            } else if (MenuMovieState == 12) {
+                LoadTPHMovie(GetCourseMovieFilePath(), 1);
+                MenuMovieState = 1;
+            }
+        }
+        if (lbl_8069171C == 0) {
+            if (ButtonDownBitfield[0] & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
+                SavedGameStateTimer = GameStateTimer;
+                lbl_8069171E = 1;
+                lbl_806917C0 = 1;
+                lbl_806917C4 = 0.0f;
+                if (ButtonDownBitfield[0] & PAD_BUTTON_LEFT) {
+                    if (CourseSelectCycleCourse(-1) != 0) {
+                        lbl_8069171E = 1;
+                        WeatherOrRaceIndex = 0;
+                        MenuMovieStartFadeOut();
+                    }
+                } else if (ButtonDownBitfield[0] & PAD_BUTTON_RIGHT) {
+                    if (CourseSelectCycleCourse(1) != 0) {
+                        lbl_8069171E = 1;
+                        WeatherOrRaceIndex = 0;
+                        MenuMovieStartFadeOut();
+                    }
+                }
+            } else if (MenuMovieState == 9) {
+                StopTHPVideoAndFree();
+                MenuMovieState = 10;
+            } else if (MenuMovieState == 12) {
+                LoadTPHMovie(GetCourseMovieFilePath(), 1);
+                MenuMovieState = 1;
+            }
+        }
+        MenuItemsHighlightUpdate(lbl_80631AC8, 10, state->courseSelection, 0x1A);
+        MenuItemsHighlightUpdate(lbl_80631BE0, 10, WeatherOrRaceIndex, -1);
+    }
+}
+
+void CourseSelectStuntModeUpdate(void) {
+    CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
+
+    if (MenuTransitionState == 0) {
+        MenuFadeInUpdate();
+    } else if (MenuTransitionState == 4) {
+        MenuFadeInOutVar -= 10;
+        if (MenuFadeInOutVar <= 0) {
+            MenuFadeInOutVar = 0;
+            if (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0) {
+                if (WentForwardBackwardInMenus == 1) {
+                    MenuTransitionState = 5;
+                } else {
+                    MenuTransitionState = 6;
+                }
+            }
+        }
+        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+        MenuArrowTransparencyVal = 0.0f;
+    } else if (MenuTransitionState == 8) {
+        CharToCourseTransitionVal += 1.0f;
+        if (CharToCourseTransitionVal > 80.0f) {
+            MenuFadeInOutVar = 255.0f * (CharToCourseTransitionVal - 80.0f) / 10.0f;
+        } else {
+            MenuFadeInOutVar = 0;
+        }
+        if (CharToCourseTransitionVal >= 90.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
+            MenuTransitionState = 1;
+            InCharacterCustomizeScreen = 0;
+        }
+        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+        MenuArrowTransparencyVal = 0.0f;
+        MenuItemsTransitionInUpdateMaybe(lbl_80631AC8, 10, state->courseSelection);
+    } else if (MenuTransitionState == 9) {
+        CharToCourseTransitionVal += 1.0f;
+        if (CharToCourseTransitionVal <= 60.0f) {
+            MenuFadeInOutVar = 255.0f * (1.0f - CharToCourseTransitionVal / 60.0f);
+        } else {
+            MenuFadeInOutVar = 0;
+        }
+        if (CharToCourseTransitionVal >= 70.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
+            if (WentForwardBackwardInMenus == 1) {
+                MenuTransitionState = 10;
+            } else {
+                MenuTransitionState = 11;
+            }
+        }
+        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+        MenuArrowTransparencyVal = 0.0f;
+        MenuItemsTransitionOutUpdateMaybe(lbl_80631AC8, 10, state->courseSelection);
+    } else if (MenuTransitionState == 2) {
+        lbl_8069173C--;
+        if (lbl_8069173C == 0) {
+            MenuTransitionState = 4;
+            WentForwardBackwardInMenus = 1;
+        }
+    } else if (MenuTransitionState == 5) {
+        GameKind.course = CourseMenuOrder[state->courseSelection];
+        NextGameState = RACE_STATE;
+        NextMenu = -1;
+    } else if (MenuTransitionState == 6 || MenuTransitionState == 11) {
+        if (lbl_80691812 == 1) {
+            lbl_80691812 = 0;
+        }
+        NextMenu = BackMenu;
+        MenuFadeAlpha = 255;
+        SpriteScale = 1.0f;
+    } else {
+        MenuArrowBlinkUpdate();
+        if ((ButtonDownBitfield[0] & PAD_BUTTON_A) && CourseInDifficulty[CourseMenuOrder[state->courseSelection]] != 0) {
+            PlaySfx(0xCC, 0x7F, 0x40);
+            GameKind.course = CourseMenuOrder[state->courseSelection];
+            lbl_8069171E = 1;
+            ScreenTransitionFlags = 0xC0000000;
+            lbl_80690FF0 = 9;
+            MenuTransitionState = 7;
+            NextMenu = -1;
+            MenuFadeAlpha = 255;
+            SpriteScale = 1.0f;
+            FadeOutMusic(15);
+            return;
+        }
+        if (ButtonDownBitfield[0] & PAD_BUTTON_B) {
+            PlaySfx(0x17, 0x7F, 0x40);
+            WentForwardBackwardInMenus = 2;
+            MenuTransitionState = 9;
+            CharToCourseTransitionVal = 0.0f;
+            lbl_8069170C = 1;
+            lbl_80691708 = 19;
+            lbl_8069170A = -1;
+            lbl_80691812 = 0;
+            if (MenuMovieState != 0 && MenuMovieState != 9) {
+                MenuMovieStartFadeOut();
+            }
+            LoadMenuTPL(&NextMenuSpritePtr, "MENU1CHR.TPL");
+            return;
+        }
+        THPMovieUpdate();
+        if (ButtonDownBitfield[0] & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
+            SavedGameStateTimer = GameStateTimer;
+            lbl_8069171E = 1;
+            lbl_806917C0 = 1;
+            lbl_806917C4 = 0.0f;
+            if (ButtonDownBitfield[0] & PAD_BUTTON_LEFT) {
+                if (CourseSelectCycleCourse(-1) != 0) {
+                    lbl_8069171E = 1;
+                    MenuMovieStartFadeOut();
+                }
+            } else if (ButtonDownBitfield[0] & PAD_BUTTON_RIGHT) {
+                if (CourseSelectCycleCourse(1) != 0) {
+                    lbl_8069171E = 1;
+                    MenuMovieStartFadeOut();
+                }
+            }
+        } else if (MenuMovieState == 9) {
+            StopTHPVideoAndFree();
+            MenuMovieState = 10;
+        } else if (MenuMovieState == 12) {
+            LoadTPHMovie(GetCourseMovieFilePath(), 1);
+            MenuMovieState = 1;
+        }
+        MenuItemsHighlightUpdate(lbl_80631AC8, 10, state->courseSelection, 0x1A);
+        MenuItemsHighlightUpdate(lbl_80631BE0, 10, WeatherOrRaceIndex, -1);
+    }
+}
+
+void CourseSelectFreeRoamUpdate(void) {
+    CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
+
+    if (MenuTransitionState == 0) {
+        MenuFadeInUpdate();
+    } else if (MenuTransitionState == 4) {
+        MenuFadeInOutVar -= 10;
+        if (MenuFadeInOutVar <= 0) {
+            MenuFadeInOutVar = 0;
+            if (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0) {
+                if (WentForwardBackwardInMenus == 1) {
+                    MenuTransitionState = 5;
+                } else {
+                    MenuTransitionState = 6;
+                }
+            }
+        }
+        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+        MenuArrowTransparencyVal = 0.0f;
+    } else if (MenuTransitionState == 8) {
+        CharToCourseTransitionVal += 1.0f;
+        if (CharToCourseTransitionVal > 80.0f) {
+            MenuFadeInOutVar = 255.0f * (CharToCourseTransitionVal - 80.0f) / 10.0f;
+        } else {
+            MenuFadeInOutVar = 0;
+        }
+        if (CharToCourseTransitionVal >= 90.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
+            MenuTransitionState = 1;
+            InCharacterCustomizeScreen = 0;
+        }
+        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+        MenuArrowTransparencyVal = 0.0f;
+        MenuItemsTransitionInUpdateMaybe(lbl_80631AC8, 10, state->courseSelection);
+    } else if (MenuTransitionState == 9) {
+        CharToCourseTransitionVal += 1.0f;
+        if (CharToCourseTransitionVal <= 60.0f) {
+            MenuFadeInOutVar = 255.0f * (1.0f - CharToCourseTransitionVal / 60.0f);
+        } else {
+            MenuFadeInOutVar = 0;
+        }
+        if (CharToCourseTransitionVal >= 70.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
+            if (WentForwardBackwardInMenus == 1) {
+                MenuTransitionState = 10;
+            } else {
+                MenuTransitionState = 11;
+            }
+        }
+        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+        MenuArrowTransparencyVal = 0.0f;
+        MenuItemsTransitionOutUpdateMaybe(lbl_80631AC8, 10, state->courseSelection);
+    } else if (MenuTransitionState == 2) {
+        lbl_8069173C--;
+        if (lbl_8069173C == 0) {
+            MenuTransitionState = 4;
+            WentForwardBackwardInMenus = 1;
+        }
+    } else if (MenuTransitionState == 5) {
+        GameKind.course = CourseMenuOrder[state->courseSelection];
+        NextGameState = RACE_STATE;
+        NextMenu = -1;
+    } else if (MenuTransitionState == 6 || MenuTransitionState == 11) {
+        if (lbl_80691812 == 1) {
+            lbl_80691812 = 0;
+        }
+        NextMenu = BackMenu;
+        MenuFadeAlpha = 255;
+        SpriteScale = 1.0f;
+    } else {
+        MenuArrowBlinkUpdate();
+        if ((ButtonDownBitfield[0] & PAD_BUTTON_A) && CourseInDifficulty[CourseMenuOrder[state->courseSelection]] != 0) {
+            PlaySfx(0xCC, 0x7F, 0x40);
+            GameKind.course = CourseMenuOrder[state->courseSelection];
+            lbl_8069171E = 1;
+            ScreenTransitionFlags = 0xC0000000;
+            lbl_80690FF0 = 9;
+            MenuTransitionState = 7;
+            NextMenu = -1;
+            MenuFadeAlpha = 255;
+            SpriteScale = 1.0f;
+            FadeOutMusic(15);
+            return;
+        }
+        if (ButtonDownBitfield[0] & PAD_BUTTON_B) {
+            PlaySfx(0x17, 0x7F, 0x40);
+            WentForwardBackwardInMenus = 2;
+            MenuTransitionState = 9;
+            CharToCourseTransitionVal = 0.0f;
+            lbl_8069170C = 1;
+            lbl_80691708 = 19;
+            lbl_8069170A = -1;
+            lbl_80691812 = 0;
+            if (MenuMovieState != 0 && MenuMovieState != 9) {
+                MenuMovieStartFadeOut();
+            }
+            LoadMenuTPL(&NextMenuSpritePtr, "MENU1CHR.TPL");
+            return;
+        }
+        THPMovieUpdate();
+        if (ButtonDownBitfield[0] & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
+            SavedGameStateTimer = GameStateTimer;
+            lbl_8069171E = 1;
+            lbl_806917C0 = 1;
+            lbl_806917C4 = 0.0f;
+            if (ButtonDownBitfield[0] & PAD_BUTTON_LEFT) {
+                if (CourseSelectCycleCourse(-1) != 0) {
+                    lbl_8069171E = 1;
+                    MenuMovieStartFadeOut();
+                }
+            } else if (ButtonDownBitfield[0] & PAD_BUTTON_RIGHT) {
+                if (CourseSelectCycleCourse(1) != 0) {
+                    lbl_8069171E = 1;
+                    MenuMovieStartFadeOut();
+                }
+            }
+        } else if (MenuMovieState == 9) {
+            StopTHPVideoAndFree();
+            MenuMovieState = 10;
+        } else if (MenuMovieState == 12) {
+            LoadTPHMovie(GetCourseMovieFilePath(), 1);
+            MenuMovieState = 1;
+        }
+        MenuItemsHighlightUpdate(lbl_80631AC8, 10, state->courseSelection, 0x1A);
+        MenuItemsHighlightUpdate(lbl_80631BE0, 10, WeatherOrRaceIndex, -1);
+    }
+}
+
+// TODO: 21 lines apart from registers: the original keeps &ButtonDownBitfield and &GameKind in saved registers
+// (frame 8 bytes bigger) and reloads the buttons after the stores that follow each test; ours keeps the loaded value.
+// rewrite_search found nothing.
+void CourseSelectMultiplayerUpdate(void) {
+    CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
+
+    if (MenuTransitionState == 0) {
+        MenuFadeInUpdate();
+    } else if (MenuTransitionState == 4) {
+        MenuFadeInOutVar -= 10;
+        if (MenuFadeInOutVar <= 0) {
+            MenuFadeInOutVar = 0;
+            if (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0) {
+                if (WentForwardBackwardInMenus == 1) {
+                    MenuTransitionState = 5;
+                } else {
+                    MenuTransitionState = 6;
+                }
+            }
+        }
+        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+        MenuArrowTransparencyVal = 0.0f;
+    } else if (MenuTransitionState == 2) {
+        lbl_8069173C--;
+        if (lbl_8069173C == 0) {
+            MenuTransitionState = 4;
+            WentForwardBackwardInMenus = 1;
+        }
+    } else if (MenuTransitionState == 5) {
+        GameKind.course = CourseMenuOrder[state->courseSelection];
+        NextGameState = RACE_STATE;
+        NextMenu = -1;
+    } else if (MenuTransitionState == 6) {
+        NextMenu = BackMenu;
+        MenuFadeAlpha = 255;
+        SpriteScale = 1.0f;
+        MultiplayerActiveControllerBitfield = 0;
+        MultiplayerPortDroppedOut[0] = MultiplayerPortDroppedOut[1] = MultiplayerPortDroppedOut[2] =
+            MultiplayerPortDroppedOut[3] = 0;
+    } else {
+        MenuArrowBlinkUpdate();
+        THPMovieUpdate();
+        if ((ButtonDownBitfield[0] & PAD_BUTTON_A) && CourseInDifficulty[CourseMenuOrder[state->courseSelection]] != 0) {
+            PlaySfx(0xCC, 0x7F, 0x40);
+            if (GameKind.unk10 == 1) {
+                lbl_80691460 = 3;
+                GameKind.difficulty = CourseFirstDifficulty[CourseMenuOrder[state->courseSelection]];
+                CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
+                GameKind.course = CourseMenuOrder[state->courseSelection];
+                lbl_8069171E = 1;
+                ScreenTransitionFlags = 0xC0000000;
+                lbl_80690FF0 = 9;
+                MenuTransitionState = 7;
+                NextMenu = -1;
+                MenuFadeAlpha = 255;
+                SpriteScale = 1.0f;
+                FadeOutMusic(15);
+            } else if (HasUnlockedCourseVariantForWeatherMaybe(CourseMenuOrder[state->courseSelection]) != 0) {
+                GameKind.course = CourseMenuOrder[state->courseSelection];
+                lbl_8069171E = 1;
+                ScreenTransitionFlags = 0xC0000000;
+                lbl_80690FF0 = 9;
+                MenuTransitionState = 7;
+                NextMenu = -1;
+                MenuFadeAlpha = 255;
+                SpriteScale = 1.0f;
+                FadeOutMusic(15);
+            }
+            return;
+        }
+        if (ButtonDownBitfield[0] & PAD_BUTTON_B) {
+            PlaySfx(0x17, 0x7F, 0x40);
+            MenuTransitionState = 4;
+            WentForwardBackwardInMenus = 2;
+            if (MenuMovieState != 0 && MenuMovieState != 9) {
+                MenuMovieStartFadeOut();
+            }
+            LoadMenuTPL(&NextMenuSpritePtr, "MENUMCHR.TPL");
+            return;
+        }
+        if (ButtonDownBitfield[0] & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
+            lbl_8069171E = 1;
+            SavedGameStateTimer = GameStateTimer;
+            lbl_806917C0 = 1;
+            lbl_806917C4 = 0.0f;
+            if (ButtonDownBitfield[0] & PAD_BUTTON_LEFT) {
+                if (CourseSelectCycleCourse(-1) != 0) {
+                    lbl_8069171E = 1;
+                    WeatherOrRaceIndex = 0;
+                    MenuMovieStartFadeOut();
+                    if (GameKind.unk10 == 1) {
+                        if (CourseMenuOrder[state->courseSelection] == 6) {
+                            GameKind.difficulty = 1;
+                            CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
+                        } else if (CourseMenuOrder[state->courseSelection] == 3) {
+                            GameKind.difficulty = 2;
+                            CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
+                        } else {
+                            GameKind.difficulty = 0;
+                            CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
+                        }
+                    }
+                }
+            } else if (ButtonDownBitfield[0] & PAD_BUTTON_RIGHT) {
+                if (CourseSelectCycleCourse(1) != 0) {
+                    lbl_8069171E = 1;
+                    WeatherOrRaceIndex = 0;
+                    MenuMovieStartFadeOut();
+                    if (GameKind.unk10 == 1) {
+                        if (CourseMenuOrder[state->courseSelection] == 6) {
+                            GameKind.difficulty = 1;
+                            CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
+                        } else if (CourseMenuOrder[state->courseSelection] == 3) {
+                            GameKind.difficulty = 2;
+                            CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
+                        } else {
+                            GameKind.difficulty = 0;
+                            CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
+                        }
+                    }
+                }
+            }
+        } else if (MenuMovieState == 9) {
+            StopTHPVideoAndFree();
+            MenuMovieState = 10;
+        } else if (MenuMovieState == 12) {
+            LoadTPHMovie(GetCourseMovieFilePath(), 1);
+            MenuMovieState = 1;
+        }
+        if (GameKind.unk10 == 0) {
+            if (ButtonDownBitfield[0] & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
+                lbl_8069171E = 1;
+                SavedGameStateTimer = GameStateTimer;
+                if (ButtonDownBitfield[0] & PAD_BUTTON_UP) {
+                    CourseSelectCycleWeather(-1);
+                } else if (ButtonDownBitfield[0] & PAD_BUTTON_DOWN) {
+                    CourseSelectCycleWeather(1);
+                }
+            } else if (MenuMovieState == 9) {
+                StopTHPVideoAndFree();
+                MenuMovieState = 10;
+            } else if (MenuMovieState == 12) {
+                LoadTPHMovie(GetCourseMovieFilePath(), 1);
+                MenuMovieState = 1;
+            }
+        }
+        MenuItemsHighlightUpdate(lbl_80631AC8, 10, state->courseSelection, 0x1A);
+        MenuItemsHighlightUpdate(lbl_80631BE0, 10, WeatherOrRaceIndex, -1);
+    }
+}
+
+void CourseSelectExhibitionUpdate(void) {
+    CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
+
+    if (MenuTransitionState == 0) {
+        MenuFadeInUpdate();
+    } else if (MenuTransitionState == 4) {
+        MenuFadeInOutVar -= 10;
+        if (MenuFadeInOutVar <= 0) {
+            MenuFadeInOutVar = 0;
+            if (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0) {
+                if (WentForwardBackwardInMenus == 1) {
+                    MenuTransitionState = 5;
+                } else {
+                    MenuTransitionState = 6;
+                }
+            }
+        }
+        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+        MenuArrowTransparencyVal = 0.0f;
+    } else if (MenuTransitionState == 8) {
+        CharToCourseTransitionVal += 1.0f;
+        if (CharToCourseTransitionVal > 80.0f) {
+            MenuFadeInOutVar = 255.0f * (CharToCourseTransitionVal - 80.0f) / 10.0f;
+        } else {
+            MenuFadeInOutVar = 0;
+        }
+        if (CharToCourseTransitionVal >= 90.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
+            MenuTransitionState = 1;
+            InCharacterCustomizeScreen = 0;
+        }
+        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+        MenuArrowTransparencyVal = 0.0f;
+        MenuItemsTransitionInUpdateMaybe(lbl_80631AC8, 10, state->courseSelection);
+    } else if (MenuTransitionState == 9) {
+        CharToCourseTransitionVal += 1.0f;
+        if (CharToCourseTransitionVal <= 60.0f) {
+            MenuFadeInOutVar = 255.0f * (1.0f - CharToCourseTransitionVal / 60.0f);
+        } else {
+            MenuFadeInOutVar = 0;
+        }
+        if (CharToCourseTransitionVal >= 70.0f && (NextMenuSpritePtr == NULL || NextMenuSpritePtr->texNumDescriptors != 0)) {
+            if (WentForwardBackwardInMenus == 1) {
+                MenuTransitionState = 10;
+            } else {
+                MenuTransitionState = 11;
+            }
+        }
+        MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
+        MenuArrowTransparencyVal = 0.0f;
+        MenuItemsTransitionOutUpdateMaybe(lbl_80631AC8, 10, state->courseSelection);
+    } else if (MenuTransitionState == 2) {
+        lbl_8069173C--;
+        if (lbl_8069173C == 0) {
+            MenuTransitionState = 4;
+            WentForwardBackwardInMenus = 1;
+        }
+    } else if (MenuTransitionState == 5) {
+        GameKind.course = CourseMenuOrder[state->courseSelection];
+        NextGameState = RACE_STATE;
+        NextMenu = -1;
+    } else if (MenuTransitionState == 6 || MenuTransitionState == 11) {
+        NextMenu = BackMenu;
+        MenuFadeAlpha = 255;
+        SpriteScale = 1.0f;
+    } else {
+        MenuArrowBlinkUpdate();
+        if ((ButtonDownBitfield[0] & PAD_BUTTON_A) && CourseInDifficulty[CourseMenuOrder[state->courseSelection]] != 0) {
+            PlaySfx(0xCC, 0x7F, 0x40);
+            GameKind.course = CourseMenuOrder[state->courseSelection];
+            lbl_8069171E = 1;
+            ScreenTransitionFlags = 0xC0000000;
+            lbl_80690FF0 = 9;
+            MenuTransitionState = 7;
+            NextMenu = -1;
+            MenuFadeAlpha = 255;
+            SpriteScale = 1.0f;
+            FadeOutMusic(15);
+            return;
+        }
+        if ((ButtonDownBitfield[0] & PAD_BUTTON_B) && 1.0f == MenuFadeInPulseValues[10]) {
+            PlaySfx(0x17, 0x7F, 0x40);
+            WentForwardBackwardInMenus = 2;
+            MenuTransitionState = 9;
+            CharToCourseTransitionVal = 0.0f;
+            lbl_8069170C = 1;
+            lbl_80691708 = 19;
+            lbl_8069170A = -1;
+            if (MenuMovieState != 0 && MenuMovieState != 9) {
+                MenuMovieStartFadeOut();
+            }
+            LoadMenuTPL(&NextMenuSpritePtr, "MENU1CHR.TPL");
+            return;
+        }
+        THPMovieUpdate();
+        MenuItemsHighlightUpdate(lbl_80631AC8, 10, state->courseSelection, 0x1A);
+        MenuItemsHighlightUpdate(lbl_80631BE0, 10, WeatherOrRaceIndex, -1);
+    }
+}
+
 void CourseSelectUpdate(void) {
     s32 prevState;
 
@@ -2805,6 +3691,90 @@ void CourseSelectUpdate(void) {
         MenuMovieState = 1;
     }
     MenuMovieFadeUpdate();
+}
+
+// TODO: frame-only (0x40 bytes short) apart from the pooled .data x tables. The original converts the place badge's
+// y to float at run time, hoisted out of the loop, so it is not a literal there: `y` set before the second loop
+// gives the same code, but it may be an inline's int parameter, which would also explain the frame.
+// The championship's course icons: the unraced ones, then the raced ones with their finishing place, then the
+// selected one.
+void DrawChampionshipCourseIcons(void) {
+    CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
+    s32 y;
+    s16 i;
+    s16 n;
+    s16* xs;
+
+    if (GameKind.difficulty == 0) {
+        xs = CourseIconXNormal;
+    } else if (GameKind.difficulty == 1) {
+        xs = CourseIconXHard;
+    } else if (GameKind.difficulty == 2) {
+        xs = CourseIconXExpert;
+    }
+    CurrentMenuSpritePtr->alpha = 120;
+    for (i = n = 0; i < 10 && n < NumCoursesForMode; i++) {
+        if (CourseInMode[CourseMenuOrder[i]] != 0) {
+            if (CourseInDifficulty[CourseMenuOrder[i]] == 0) {
+                CurrentMenuSpritePtr->alpha = 255;
+                CurrentMenuSpritePtr->descriptor = 45;
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, 0.0f, lbl_80631AC8[i].value);
+                CurrentMenuSpritePtr->descriptor = 50;
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, 0.0f, lbl_80631AC8[i].value);
+                CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+                CurrentMenuSpritePtr->alpha = 120;
+            } else if (state->champCourseRaced[CourseMenuOrder[i]] != 1 && lbl_80631AC8[i].state != 0) {
+                CurrentMenuSpritePtr->descriptor = 45;
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, lbl_80631AC8[i].progress,
+                                        lbl_80631AC8[i].value);
+                CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+                CurrentMenuSpritePtr->descriptor = CourseIconDescriptors[i][0];
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, lbl_80631AC8[i].progress,
+                                        lbl_80631AC8[i].value);
+            }
+            n++;
+        }
+    }
+    CurrentMenuSpritePtr->alpha = 255;
+    y = 393;
+    for (i = n = 0; i < 10 && n < NumCoursesForMode; i++) {
+        if (CourseInMode[CourseMenuOrder[i]] != 0) {
+            if (state->champCourseRaced[CourseMenuOrder[i]] == 1) {
+                CurrentMenuSpritePtr->descriptor = 45;
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, 0.0f, lbl_80631AC8[i].value);
+                CurrentMenuSpritePtr->descriptor = CourseIconDescriptors[i][0];
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, 0.0f, lbl_80631AC8[i].value);
+                if (lbl_80631DE8[CourseMenuOrder[i]] == -3) {
+                    CurrentMenuSpritePtr->descriptor = 78;
+                } else if (lbl_80631DE8[CourseMenuOrder[i]] == -2) {
+                    CurrentMenuSpritePtr->descriptor = 77;
+                } else {
+                    CurrentMenuSpritePtr->descriptor = RankDescriptors[lbl_80631DE8[CourseMenuOrder[i]]];
+                }
+                CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
+                DrawSpriteScaledCentered(CurrentMenuSpritePtr, xs[n] + 6, y, lbl_80631AC8[i].value,
+                                         lbl_80631AC8[i].value);
+            }
+            n++;
+        }
+    }
+    for (i = n = 0; i < 10 && n < NumCoursesForMode; i++) {
+        if (CourseInMode[CourseMenuOrder[i]] != 0) {
+            if (lbl_80631AC8[i].state == 0) {
+                CurrentMenuSpritePtr->descriptor = 45;
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, lbl_80631AC8[i].progress,
+                                        lbl_80631AC8[i].value);
+                CurrentMenuSpritePtr->descriptor = CourseIconDescriptors[i][0];
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, lbl_80631AC8[i].progress,
+                                        lbl_80631AC8[i].value);
+                if (lbl_80631AC8[i].shakeWaterPending != 0) {
+                    ShakeWaveBGWater(xs[n] + 35, 404, 45, 100);
+                    lbl_80631AC8[i].shakeWaterPending = 0;
+                }
+            }
+            n++;
+        }
+    }
 }
 
 // TODO: the x tables are .data (pooled from CharacterStatBarValues + 0xA5C...), and the frame is 8 bytes short.
@@ -2979,6 +3949,93 @@ s32 IsWeatherAvailableForCourse(s32 course, s16 weather) {
         }
     }
     return 0;
+}
+
+// TODO: the frame is 8 bytes short (the TU-wide pattern), and the original passes the extsh'd i (from the compare
+// with WeatherOrRaceIndex) to IsWeatherAvailableForCourse where ours copies i, which shifts a few registers.
+// The original converts the ghost icon's x (53) to float at run time and keeps it in a stack slot, so it is a
+// variable there.
+// The weather list of the course select: the unselected weathers first, then the selected one, with the ghost icon
+// next to the weather that the saved ghost was raced in.
+void DrawWeatherSelector(void) {
+    CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
+    s16 i;
+    s16 courseWeather;
+    s32 ghostX = 53;
+
+    for (i = 0; i < 5; i++) {
+        if (i != WeatherOrRaceIndex) {
+            if (IsWeatherAvailableForCourse(CourseMenuOrder[state->courseSelection], i)) {
+                CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 23, WeatherSelectorIconY[i], lbl_80631BE0[i].progress,
+                                        lbl_80631BE0[i].value);
+                CurrentMenuSpritePtr->color1 = 1.0f == lbl_80631BE0[i].value ? 0xFFC800FF : 0x5EFF5EFF;
+                CurrentMenuSpritePtr->descriptor = WeatherSelectorLabelDescriptors[i];
+                DrawSpriteScaledTintedOnWater(CurrentMenuSpritePtr, 110, WeatherSelectorLabelY[i],
+                                              lbl_80631BE0[i].progress, lbl_80631BE0[i].value);
+                courseWeather = lbl_80632A70[CourseMenuOrder[state->courseSelection]][i];
+                if (GameKind.kind == 1 && LoadedGhostCourseId == CourseMenuOrder[state->courseSelection] &&
+                    GameKind.difficulty == LoadedGhostDifficulty && courseWeather == LoadedGhostWeather) {
+                    MenuFadeAlpha = 178;
+                    CurrentMenuSpritePtr->descriptor = 43;
+                    DrawSpriteUntinted(CurrentMenuSpritePtr, ghostX, WeatherSelectorIconY[i] + 10 + GhostIconBobOffsets[GhostIconBobFrame]);
+                    if (MenuTransitionState != 1) {
+                        GhostIconBobFrame = 1;
+                    } else if (GameStateFrameCounter & 1) {
+                        GhostIconBobFrame++;
+                        GhostIconBobFrame = GhostIconBobFrame >= 8 ? 0 : GhostIconBobFrame;
+                    }
+                    MenuFadeAlpha = 255;
+                }
+            } else {
+                CurrentMenuSpritePtr->color1 = 0x282828FF;
+                CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
+                DrawSpriteScaledTintedOnWater(CurrentMenuSpritePtr, 23, WeatherSelectorIconY[i],
+                                              lbl_80631BE0[i].progress, lbl_80631BE0[i].value);
+                CurrentMenuSpritePtr->descriptor = WeatherSelectorLabelDescriptors[i];
+                DrawSpriteScaledTintedOnWater(CurrentMenuSpritePtr, 110, WeatherSelectorLabelY[i],
+                                              lbl_80631BE0[i].progress, lbl_80631BE0[i].value);
+            }
+        }
+    }
+    for (i = 0; i < 5; i++) {
+        if (i == WeatherOrRaceIndex) {
+            if (IsWeatherAvailableForCourse(CourseMenuOrder[state->courseSelection], i)) {
+                CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 23, WeatherSelectorIconY[i], lbl_80631BE0[i].progress,
+                                        lbl_80631BE0[i].value);
+                CurrentMenuSpritePtr->color1 =
+                    ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
+                    ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
+                    ((s16)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+                courseWeather = lbl_80632A70[CourseMenuOrder[state->courseSelection]][WeatherOrRaceIndex];
+                if (GameKind.kind == 1 && LoadedGhostCourseId == CourseMenuOrder[state->courseSelection] &&
+                    GameKind.difficulty == LoadedGhostDifficulty && courseWeather == LoadedGhostWeather) {
+                    CurrentMenuSpritePtr->descriptor = 43;
+                    DrawSpriteUntinted(CurrentMenuSpritePtr, ghostX, WeatherSelectorIconY[i] + 10 + GhostIconBobOffsets[GhostIconBobFrame]);
+                    if (MenuTransitionState != 1) {
+                        GhostIconBobFrame = 1;
+                    } else if (GameStateFrameCounter & 1) {
+                        GhostIconBobFrame++;
+                        GhostIconBobFrame = GhostIconBobFrame >= 8 ? 0 : GhostIconBobFrame;
+                    }
+                }
+            } else {
+                CurrentMenuSpritePtr->color1 = 0x282828FF;
+                CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
+                DrawSpriteScaledTintedOnWater(CurrentMenuSpritePtr, 23, WeatherSelectorIconY[i],
+                                              lbl_80631BE0[i].progress, lbl_80631BE0[i].value);
+                CurrentMenuSpritePtr->color1 = 0xE6E6E6FF;
+            }
+            CurrentMenuSpritePtr->descriptor = WeatherSelectorLabelDescriptors[i];
+            DrawSpriteTinted(CurrentMenuSpritePtr, 110, WeatherSelectorLabelY[i]);
+            if (lbl_80631BE0[i].shakeWaterPending != 0) {
+                ShakeWaveBGWater(58, WeatherSelectorIconY[i] + 35, 45, 100);
+                lbl_80631BE0[i].shakeWaterPending = 0;
+            }
+        }
+    }
+    CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
 }
 
 // TODO: the frames of the six weather fade functions are 0x20 bytes bigger than ours (the original's float
@@ -4790,6 +5847,77 @@ void AudioSettingsDraw(void) {
         SaveConfirmPopupDraw(0);
     } else if (MemCardScreenActive != 0) {
         DrawSaveMenuScreen();
+    }
+}
+
+// TODO: the frame is 0x18 bytes short, and the pulse update's 2.0f and 0.95f load into swapped float registers.
+// The speaker icons of the audio settings, pulsing with the level of their channel: the center one in mono, left
+// and right in stereo, and all of them in surround.
+void AudioSettingsDrawSpeakers(void) {
+    s32 shake[4];
+    s32 i;
+    f32 level;
+
+    for (i = 0; i < 4; i++) {
+        level = AudioSettingsSpeakerLevels[i] / 127.0f;
+        if (level >= 1.4f) {
+            shake[i] = 1;
+        } else {
+            shake[i] = 0;
+        }
+        AudioSettingsSpeakerPulse[i] += 0.95f * ((2.0f - level) - AudioSettingsSpeakerPulse[i]);
+    }
+    switch (SoundMode) {
+    case 0:
+        CurrentMenuSpritePtr->descriptor = 2;
+        DrawSpriteScaledCentered(CurrentMenuSpritePtr, 279.0f, 85.0f, 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[2]),
+                                 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[2]));
+        if (shake[2] != 0) {
+            ShakeWaveBGWater(320, 119, 34, 120);
+        }
+        break;
+    case 1:
+        CurrentMenuSpritePtr->descriptor = 2;
+        DrawSpriteScaledCentered(CurrentMenuSpritePtr, 69.0f, 143.0f, 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[0]),
+                                 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[0]));
+        DrawSpriteScaledCentered(CurrentMenuSpritePtr, 491.0f, 143.0f, 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[1]),
+                                 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[1]));
+        if (shake[0] != 0) {
+            ShakeWaveBGWater(109, 183, 40, 120);
+        }
+        if (shake[1] != 0) {
+            ShakeWaveBGWater(531, 183, 40, 120);
+        }
+        break;
+    case 2:
+        CurrentMenuSpritePtr->descriptor = 2;
+        DrawSpriteScaledCentered(CurrentMenuSpritePtr, 279.0f, 85.0f, 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[2]),
+                                 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[2]));
+        CurrentMenuSpritePtr->descriptor = 2;
+        DrawSpriteScaledCentered(CurrentMenuSpritePtr, 69.0f, 143.0f, 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[0]),
+                                 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[0]));
+        DrawSpriteScaledCentered(CurrentMenuSpritePtr, 491.0f, 143.0f, 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[1]),
+                                 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[1]));
+        DrawSpriteScaledCentered(CurrentMenuSpritePtr, 30.0f, 350.0f, 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[3]),
+                                 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[3]));
+        DrawSpriteScaledCentered(CurrentMenuSpritePtr, 530.0f, 350.0f, 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[3]),
+                                 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[3]));
+        if (shake[2] != 0) {
+            ShakeWaveBGWater(320, 119, 34, 120);
+        }
+        if (shake[0] != 0) {
+            ShakeWaveBGWater(109, 183, 40, 120);
+        }
+        if (shake[1] != 0) {
+            ShakeWaveBGWater(531, 183, 40, 120);
+        }
+        if (shake[3] != 0) {
+            ShakeWaveBGWater(70, 390, 40, 120);
+        }
+        if (shake[3] != 0) {
+            ShakeWaveBGWater(570, 390, 40, 120);
+        }
+        break;
     }
 }
 

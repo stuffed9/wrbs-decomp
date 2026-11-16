@@ -150,19 +150,28 @@ static const s16 lbl_80172E2C[8] = {
 };
 
 // 0x80172E3C: layout unknown
-static const u32 lbl_80172E3C[68] = {
+static const u32 lbl_80172E3C[6] = {
     0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x001C0016, 0x00220000,
-    0x003B003C, 0x003D003E, 0x000E000F, 0x00100011, 0x00060007, 0x00080009,
-    0x002E002F, 0x00300031, 0x000A000B, 0x000C000D, 0x00370038, 0x0039003A,
-    0x00330034, 0x00350036, 0x003F0040, 0x00410042, 0x0000000A, 0x00000140,
-    0x0000000A, 0x00000140, 0x000000CA, 0x000000CA, 0x00000181, 0x00000181,
-    0x0000003D, 0x00000173, 0x0000003D, 0x00000173, 0x0000007D, 0x0000007D,
-    0x00000134, 0x00000134, 0x000000BD, 0x000001F3, 0x000000BD, 0x000001F3,
-    0x00000061, 0x00000061, 0x00000118, 0x00000118, 0x000000BF, 0x000001F5,
-    0x000000BF, 0x000001F5, 0x00000072, 0x00000091, 0x000000B2, 0x000000D2,
-    0x000000F2, 0x00000128, 0x00000148, 0x00000168, 0x00000188, 0x000001A8,
-    0x00000028, 0x0000015E, 0x00000028, 0x0000015E, 0x0000009A, 0x0000009A,
-    0x00000151, 0x00000151,
+};
+
+// 0x80172E54: by character * 4 + custom color
+static const s16 CustomColorDescriptors[32] = {
+    59, 60, 61, 62, 14, 15, 16, 17, 6, 7,
+    8, 9, 46, 47, 48, 49, 10, 11, 12, 13,
+    55, 56, 57, 58, 51, 52, 53, 54, 63, 64,
+    65, 66,
+};
+
+// 0x80172E94: the initializers of the local position arrays of DrawMultiplayerCharSelectPickPanel
+static const u32 lbl_80172E94[46] = {
+    0x0000000A, 0x00000140, 0x0000000A, 0x00000140, 0x000000CA, 0x000000CA,
+    0x00000181, 0x00000181, 0x0000003D, 0x00000173, 0x0000003D, 0x00000173,
+    0x0000007D, 0x0000007D, 0x00000134, 0x00000134, 0x000000BD, 0x000001F3,
+    0x000000BD, 0x000001F3, 0x00000061, 0x00000061, 0x00000118, 0x00000118,
+    0x000000BF, 0x000001F5, 0x000000BF, 0x000001F5, 0x00000072, 0x00000091,
+    0x000000B2, 0x000000D2, 0x000000F2, 0x00000128, 0x00000148, 0x00000168,
+    0x00000188, 0x000001A8, 0x00000028, 0x0000015E, 0x00000028, 0x0000015E,
+    0x0000009A, 0x0000009A, 0x00000151, 0x00000151,
 };
 
 // 0x80172F4C: the initializer of xs in DrawMultiplayerCustomColorSwatches
@@ -176,7 +185,7 @@ static const u32 lbl_80172F5C[4] = {
 };
 
 // 0x80172F6C: layout unknown
-static const u32 lbl_80172F6C[73] = {
+static const u32 lbl_80172F6C[68] = {
     0x0000000A, 0x00000140, 0x0000000A, 0x00000140, 0x000000CA, 0x000000CA,
     0x00000181, 0x00000181, 0x0000003D, 0x00000173, 0x0000003D, 0x00000173,
     0x0000007D, 0x0000007D, 0x00000134, 0x00000134, 0x000000BD, 0x000001F3,
@@ -188,8 +197,12 @@ static const u32 lbl_80172F6C[73] = {
     0x00000000, 0x00000140, 0x00000000, 0x00000140, 0x00000057, 0x00000057,
     0x0000010B, 0x0000010B, 0x00000000, 0x00000140, 0x00000000, 0x00000140,
     0x00000057, 0x00000057, 0x0000010B, 0x0000010B, 0x00000000, 0x00000000,
-    0x00000000, 0x00000000, 0x00000000, 0x00000002, 0x00000000, 0x00010000,
-    0x00000000,
+    0x00000000, 0x00000000,
+};
+
+// 0x8017307C: by course: the lowest difficulty whose course list has it
+static const s16 CourseFirstDifficulty[10] = {
+    0, 0, 0, 2, 0, 0, 1, 0, 0, 0,
 };
 
 // 0x80173090: by course menu position: descriptor, then a color
@@ -199,12 +212,25 @@ static const u32 CourseIconDescriptors[8][2] = {
     0x00000035, 0xD16369FF, 0x00000034, 0xC06AD2FF,
 };
 
-// 0x801730D0: layout unknown
-static const s16 lbl_801730D0[34] = {
-    69, 70, 71, 72, 73, 74, 75, 76, 22, 23,
-    24, 25, 26, 27, 28, 0, 32, 21, 29, 30,
-    31, 0, 76, 54, 81, 71, 84, 0, 63, 58,
-    59, 61, 62, 0,
+// 0x801730D0: by finishing place
+static const s16 RankDescriptors[8] = {
+    69, 70, 71, 72, 73, 74, 75, 76,
+};
+
+// 0x801730E0: layout unknown
+static const s16 lbl_801730E0[7] = {
+    22, 23, 24, 25, 26, 27, 28,
+};
+
+// 0x801730F0: by weather type
+static const s16 WeatherSelectorLabelDescriptors[5] = {
+    32, 21, 29, 30, 31,
+};
+
+// 0x801730FC: layout unknown
+static const s16 lbl_801730FC[12] = {
+    76, 54, 81, 71, 84, 0, 63, 58, 59, 61,
+    62, 0,
 };
 
 // 0x80173114: by weather type
@@ -229,10 +255,14 @@ static const s16 WeatherIconSlideX[10] = {
     -195, -155, -115, -75, -40, -20, -6, -3, -1, 0,
 };
 
-// 0x801731C8: layout unknown
-static const s16 lbl_801731C8[12] = {
-    106, 159, 212, 265, 318, 0, 90, 143, 196, 249,
-    302, 0,
+// 0x801731C8: by weather type
+static const s16 WeatherSelectorLabelY[5] = {
+    106, 159, 212, 265, 318,
+};
+
+// 0x801731D4: by weather type
+static const s16 WeatherSelectorIconY[5] = {
+    90, 143, 196, 249, 302,
 };
 
 // 0x801731E0: by weather type

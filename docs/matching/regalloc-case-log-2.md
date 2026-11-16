@@ -35,6 +35,7 @@ When the same operation comes out with other steps or another operand order.
   Removing the now unused `header` declaration didn't change the frame.
 - **`JetSkis[playerIdx].field` at each use vs a `JetSki*` local**: with the local, the pointer got `r28` and the loop's offsets the registers above it; writing `JetSkis[playerIdx]` out, which MWCC CSEs into one `r31` base, matched (SkinRiderVertsToViewSpace, 40 wrong lines to 0, after the counter and its bound were declared first: 174 to 40).
 - **Reassociated sums**: `width + x + 6` gave the original's `addi r0, x, 6; add r0, width, r0`, while `x + 6 + width` gave `add; addi` (DrawOpeningStuntScore).
+  Seen here too: `IconY[i] + 10 + BobOffsets[frame]` gave the original's `add; addi`, where `IconY[i] + BobOffsets[frame] + 10` added the 10 to the offset first (DrawWeatherSelector, 87 wrong lines to 83).
   Seen here the other way: the original's `add rT, y, yOffset; addi rT, rT, 200` before each loop is `y + 200 + yOffset`; `y + yOffset + 200` gave `addi` on `yOffset` first, or one shared `y + yOffset` for all the loops (DrawBuoyMissMarkersMultiplayerHUD, 44 wrong lines to 0; DrawTurboMultiplayerHUD, 121 to 97; DrawPlayerMultiplayerHUD, 177 to 117 with `y + 19 + yOffset` and `y + 44 + yOffset`).
 - **`x & ~(x >> 31)`** (`srawi rT, rX, 31; andc rD, rX, rT`) is in the source.
   Seen here: a clamp to 0..31 written as `x = 31 - x; x &= ~(x >> 31); x = 31 - x; x &= ~(x >> 31);` matches the instructions (`DrawCourseGeometry`).
@@ -62,6 +63,8 @@ When the `mr`/`fmr` around a compare and a branch is in another place.
 
 - **A pointer chosen by an `if`/`else` that gets `addi r0, ...; mr r29, r0`** is a ternary in the original: `addi r29, r3, lo` directly.
   Seen here: `volTab = voltab_index == 0 ? VolTab : DspDLSVolTab;` took SalCalcVolume from 121 wrong lines to 14.
+- **A float passed as two arguments, computed into `f0` and then `frsp f3, f0`, is the expression written twice in the call (CSE'd), not a local.**
+  Seen here: `DrawSpriteScaledCentered(sprite, x, y, 1.85 + 0.1f * (1.0f - pulse[i]), 1.85 + 0.1f * (1.0f - pulse[i]))` (as a macro would expand) matched those lines, where `scale = ...; Draw...(sprite, x, y, scale, scale)` gave `fadd f3, f3, f0; frsp f3, f3` (AudioSettingsDrawSpeakers, 56 wrong lines to 40; rewrite_search found it).
 - **An expression used twice as the argument of an inlined helper and as a store** can need a named local when the constants load in the other order.
   Seen here: the original loads `2.0f` into f1 and `1.0f` into f0 for `rpan_fm = fmodf(2.0f - p, 1.0f); rpan_im = 2.0f - p;`, and `q = 2.0f - p; rpan_fm = fmodf(q, 1.0f); rpan_im = q;` matches (SalCalcVolume, 14 wrong lines to 0).
   The reference decomp (refs/pkmn-colosseum) has no `q`, so this may be a compiler version difference: not proven to be in the original source.

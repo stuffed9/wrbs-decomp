@@ -27,6 +27,12 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `AnimalsAllEntryTable[i].length = ...; AnimalsAllEntryTable[i].addr = ...;` hoisted the `lwz` of the file size out of the loop, where `entry->length = ...; entry++;` reloaded it in each iteration; the strength-reduced pointer is the same both ways (ParseAnimalsAllHeader, 19 wrong lines to frame-only, written like its sibling ParseJsrtplusHeader).
 - **Loads of a pointer chain scheduled above a compare and its branch, where the last load stays below, are a local assigned before the `if`.**
   Seen here: `AnimTrack* track = anims[animal->animIdx]->tracks[0]; if (animal->animIdx != animal->state && animal->animFrame >= track->numFrames - 1)` matched, where the whole chain inside the condition put every load after the branch (UpdateDefaultAnimal, 8 wrong lines to 0).
+  Seen here too, above a store: the original loads `lbl_80632A70[course][weather]` before `IsGhostDataLoadedMaybe = 0;` and the `&&` chain that compares it last; `s16 courseWeather = ...;` before the store matched (CourseSelectTimeAttackUpdate, 30 wrong lines to 8; DrawWeatherSelector likewise).
+- **A global index loaded once before an `if` (`lha r4, Global` above the compare), then multiplied again at each use, is an index local.**
+  Seen here: `weather = WeatherOrRaceIndex;` before `if (t < 20.0) { if (...) items[weather].a = 1; items[weather].b = ...; }` matched, where `items[WeatherOrRaceIndex]` reloaded the global after the first store (CourseSelectTimeAttackUpdate, 8 wrong lines to 0).
+- **`lwz a; lwz b; slwi a, 2; add b, a; slwi 1; add base` (the index summed before the base is added) is a flat `table[a * 4 + b]`.**
+  A 2D `table[a][b]` adds `a * 8` to the base first, then `b * 2`.
+  Seen here: `CustomColorDescriptors[character * 4 + customColorIdx]` gave the original's order, and `[character][customColorIdx]` did not (DrawMultiplayerCharSelectPickPanel, 118 wrong lines to 116; the rest was registers).
 - **An inline accessor breaks load merging**: a read inside an inlined function is a separate load from a direct read of the same field.
   An extra `lwz` of a field that MWCC could have kept in a register is a hint of an inline.
   A `const` pointer parameter on an inline also stops the merge.
