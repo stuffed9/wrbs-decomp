@@ -21,7 +21,8 @@
   `AllocUnusedSoundBuffers` for now. Nothing in the data tells them apart.
 - **`log10f.c`** (`log10f`, `tanf`) has no reference; its name is a guess and `log10f` is close but doesn't match yet (see the `TODO` in the file).
 - **MetroTRK units that are not linked yet:** `msgbuf` (register choice in `TRKAppendBuffer_ui8`), `notify` (one store order), `serpoll` (`TRKProcessInput`), `support`, and the large handlers in `msghndlr` and `targimpl`, which were rewritten between v0.5 and melee's v0.8.
-  `dolphin_trk_glue.c` has no source (melee's is a newer, different version).
+  `dolphin_trk_glue.c` is linked: it is older than pikmin's and melee's, with no `gDBCommTable` and no buffers, and calls the `EXI2_*` stubs directly.
+  Those stubs (0x80153570) are `dolphin/amcstubs/AmcExi2Stubs.c`, linked too; this build has no `AMC_IsStub`.
   `mem_TRK.c` and `__exception.s` live in the `.init` chunks.
 - **Data splits.** Every library TU has its data ranges in `splits.txt` (proposed by `tools/propose_sdk_data_splits.py`, see docs/matching/tools.md), except `dolphin/base/PPCArch.c`, `dolphin/os/OSLink.c` and `dolphin/os/OSMutex.c`, which have none.
   These game TUs have no data ranges yet, which a TU needs before it can be linked: wrMain.c, wrAnimal.c, mathUnk_80099F88.c, mathUnk_8009AA40.c, wrStream.c, wave.c, waveDraw.c, wrReplay.c, wrRainDroplets.c, wrEffects.c, wrAnimData.c, wrjetski.c, wrMainMenu.c, wrStatus.c, wrNameEntry.c and wrjetskidraw.c.

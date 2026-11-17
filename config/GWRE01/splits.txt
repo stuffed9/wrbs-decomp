@@ -1171,3 +1171,6 @@ TRK_MINNOW_DOLPHIN/dolphin_trk_glue.c:
 
 TRK_MINNOW_DOLPHIN/targcont.c:
 	.text       start:0x8015353C end:0x80153570
+
+dolphin/amcstubs/AmcExi2Stubs.c:
+	.text       start:0x80153570 end:0x80153598
