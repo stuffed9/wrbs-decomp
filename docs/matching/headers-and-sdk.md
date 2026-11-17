@@ -28,6 +28,10 @@ To check a header change, rebuild the TUs that include it and compare the `.o` f
 - **`sqrtf` and `sqrt` use literals, not `static const double`s.**
   The SDK header's `_half` and `_three` were emitted at the start of `.sdata2`, where the original has `.5` and `3.0` in first-use order, in the middle of the section.
   With literals in `include/libc/math.h`, wrSetCourse's `.sdata2` matches byte for byte, and the 8 other TUs that include it keep their `.text` and lose exactly those 0x20 bytes.
+- **`stfs fX, off(r1); lfs f1, off(r1); psq_st f1, 0(rP), 1, qr2` is the SDK's `OSf32tou8(&val, p)`** (GQR2 is the u8 fast cast).
+  The 2001 SDK form is pikmin's: `lfs f1, 0(in); psq_st f1, 0(out), 1, OS_FASTCAST_U8`, in `include/dolphin/os/OSFastCast.h`; ac-decomp's later one goes through a stack word and an `lbz`.
+  `val` is an address-taken local, so every assignment to it is stored, and one stack slot serves all the calls.
+  Seen here: InitWaterRadialGradientTex and UpdateWaterRadialGradientTexIncremental (RGBA8 texels, `OSf32tou8(&val, dst + 1)`, `dst + 32`, `dst + 33`).
 - **A 4-step `frsqrte` with a `volatile float` result is the float `sqrt`** of `include/libc/math.h`, where `sqrtf` has 3 steps.
   Seen here: FindRacingLineBuoyIndexAheadOfPlayer (wrRaceLogic) has 4 Newton steps and `stfs`/`lfs` of the result; no other TU called `sqrt`, so giving it the 4th step changed no other `.o`.
 

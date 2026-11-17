@@ -107,10 +107,13 @@
   The `.bss` objects are `static` because the original reaches them from one pooled base, but `splits.txt` has no `.bss` range for this TU yet.
   The vertex and TEV logic of the large `Draw*` functions has not been checked line by line, and their names and the new array names are guesses.
 
-- **waveDraw.c** (was waveUnk_8001D2E0.c; the water surface rendering and the jetski reflection drawn on it): 21 of 28 functions written, 14 match, and the TU stays `NonMatching`.
+- **waveDraw.c** (was waveUnk_8001D2E0.c; the water surface rendering and the jetski reflection drawn on it): 24 of 28 functions written, 14 match, and the TU stays `NonMatching`.
   Its `.bss` is one pool based at `CurWaterGradient` (0x80399780 to 0x8039E260), and MWCC lays `.bss` out in order of first use, so the pool can only be laid out once the earlier functions (DrawJetSkiShadow, InitWaterRendering) are written; UpdateWaterTexGenMatrices and the radial gradient functions wait on it.
   The pool has unnamed objects: a `GXTexObj`-sized gap after WorldToCourseMapTexMtx, 0x60 bytes after ScreenCopyTexObj, 0xC after WorldXZToWavePatchUVTexMtx, and the radial gradient `GXTexObj` at 0x8039E230 (`CurWaterGradient + 0x4AB0`).
-  Not written yet: `DrawJetSkiShadow`, `InitWaterRendering`, the two `WavePatch_Compute*` functions, `SetupWaterSurfaceDraw` and the two radial gradient functions.
+  Not written yet: `DrawJetSkiShadow`, `InitWaterRendering`, `WavePatch_ComputeRefractionTexCoordsAndTangents` and `SetupWaterSurfaceDraw`.
+  The two radial gradient functions have the right structure and differ only by the pooled base: they reach `WaterGradientDistTable` (`CurWaterGradient + 0x660`, 65x65 floats that InitWaterRendering fills) and `WaterGradientTexObj` (`+ 0x4AB0`) from it; both names are fabricated, and `lbl_803997A0` in symbols.txt (0x4844 bytes) covers the save buffer and the table together.
+  `WavePatch_ComputeWaterReflectionTexCoords` (261 wrong lines) has the original's operations, but saves only f14 to f22 where the original saves f14 to f31.
+  `WavePatch.tex0Cur`/`tex1Cur`/`texBuf` are `f32*` now (the reflection writes them with `stfs`): change them in Ghidra too.
   Its `.bss` starts at `CurWaterGradient` (0x80399780) and reaches at least past `WorldYToHeightRampTexMtx_Bias5` (0x8039E1C4): the original reaches `HeightRampTexObj` and `WaterHeightmapTexObj` from that pooled base, so they are defined in this TU, and `InitWaterHeightmapTextures` only differs by their offset from the base until the `.bss` is laid out.
 
 - **wrMemCard.c** (the memory card: save file buffers, the cipher for passwords and the memory card screens): all 38 functions are decompiled.

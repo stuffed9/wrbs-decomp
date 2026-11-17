@@ -1,5 +1,7 @@
 #include <dolphin.h>
+#include <dolphin/os/OSFastCast.h>
 #include <stdlib.h>
+#include <math.h>
 #include <charPipeline/texPalette.h>
 #include <wr/camera.h>
 #include <wr/jetski.h>
@@ -21,6 +23,12 @@
 // and the jetski reflection drawn on it.
 
 #define MAX_ZERO(x) ((x) & ~((x) >> 31))
+#define ABS(x) ((x) >= 0 ? (x) : -(x))
+#define LERP(a, b, t) ((a) + (t) * ((b) - (a)))
+#define COS(deg) SinTable[((s32)((4096 / 360.0f) * (deg)) + 0x400) & 0xFFF]
+
+extern f32 SinTable[4096];
+extern f32 lbl_80691BD0; // progress of the race, 0 to 1
 
 extern s16 CourseId;
 extern s16 WeatherIndex;
@@ -54,6 +62,8 @@ extern GXTexObj JetSkiShadowTplTexObjs[2];
 extern f32 lbl_80691DD0; // scroll of the indirect texture in SetupJetSkiShadowDraw
 extern f32 lbl_80253FE8[][2][3]; // indirect texture matrix of each course
 extern WavePatch WavePatchArray[];
+extern MtxPtr WavePatchViewMtx;
+extern Mtx44Ptr WavePatchProjMtx;
 extern WavePatchRowSpan WavePatchRowSpans[48];
 extern s16 PlayerWindowToRender;
 extern s16 CurrentWaterLevel;
@@ -69,7 +79,13 @@ extern TEXPalettePtr lbl_80691180;
 extern s32 lbl_80691140;
 extern s8 lbl_8069167C; // set when a small ring is broken in Strongwater Keep
 extern void* lbl_8069110C[2]; // 128x128 IA8 textures
-extern void* lbl_80691114[2];
+extern void* lbl_80691114[2]; // the two buffers of the radial gradient texture
+extern s8 lbl_8069111C;       // the buffer that WaterGradientTexObj shows
+extern u8* lbl_80691120;      // where UpdateWaterRadialGradientTexIncremental writes next, in the other buffer
+extern s16 lbl_80691124;      // the next row of the other buffer
+extern WaterGradientParams CurWaterGradient;
+extern f32 WaterGradientDistTable[65][65]; // fabricated name, CurWaterGradient + 0x660: distance from the center
+extern GXTexObj WaterGradientTexObj;       // fabricated name, CurWaterGradient + 0x4AB0
 extern void* WaterReflectionTexBuffer;
 extern u8* HeightRampTexData;
 extern u8* WaterHeightmapTexData;
@@ -530,6 +546,124 @@ void CaptureFramebufferForWaterTransparency(void) {
     }
 }
 
+// Texture coordinates into the reflection texture for each vertex of the patch: the eye vector is reflected on
+// the vertex normal (tilted less with distance, up to 3500), and the reflected point is projected with the
+// camera, or mapped onto the near plane when it is behind it.
+// TODO: the original saves f14 to f31 in a 0x140 frame (ours: f14 to f22, 0xF8) and its float registers differ;
+// the control flow and the operations match.
+void WavePatch_ComputeWaterReflectionTexCoords(WavePatch* patch) {
+    f32 camX;
+    f32 camY;
+    f32 camZ;
+    f32 nearZ;
+    f32 halfFov;
+    f32 halfH;
+    f32 halfW;
+    f32 negNearZ;
+    f32 top;
+    f32 left;
+    f32 scaleX;
+    f32 scaleY;
+    f32 p00;
+    f32 p02;
+    f32 p11;
+    f32 p12;
+    s32 n;
+    s32 i;
+    s32 j;
+    Vec* v;
+    Vec* normal;
+    f32* uv;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 depth;
+    f32 k;
+    f32 nx;
+    f32 nz;
+    f32 ny;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+    f32 dot;
+    f32 rx;
+    f32 ry;
+    f32 rz;
+    f32 vx;
+    f32 vy;
+    f32 vz;
+    f32 w;
+
+    if (WaterReflectionEnabled) {
+        camX = Cameras[PlayerWindowToRender].camPos.x;
+        camY = Cameras[PlayerWindowToRender].camPos.y;
+        camZ = Cameras[PlayerWindowToRender].camPos.z;
+        nearZ = Cameras[PlayerWindowToRender].nearZ;
+        halfFov = 3.14159f * (0.5f * Cameras[PlayerWindowToRender].currentFov) / 180.0f;
+        halfH = nearZ * (sinf(halfFov) / cosf(halfFov));
+        halfW = halfH * ((f32)pRenderMode->fbWidth / (f32)pRenderMode->xfbHeight);
+        negNearZ = -nearZ;
+        top = halfH + Cameras[PlayerWindowToRender].tiltMaybe;
+        left = Cameras[PlayerWindowToRender].field9_0x60 - halfW;
+        scaleY = (1.0f / -(2.0f * halfH)) * (480.0f / pRenderMode->efbHeight);
+        scaleX = (1.0f / (2.0f * halfW)) * ((f32)pRenderMode->fbWidth / (f32)pRenderMode->fbWidth);
+        p00 = WavePatchProjMtx[0][0];
+        p02 = WavePatchProjMtx[0][2];
+        p11 = WavePatchProjMtx[1][1];
+        p12 = WavePatchProjMtx[1][2];
+        n = patch->gridDim;
+        for (i = 0; i < n; i++) {
+            for (j = 0; j < n; j++) {
+                v = &patch->vertsCur[i * n + j];
+                if (v->y < -5000.0f) {
+                    continue;
+                }
+                x = v->x;
+                y = v->y;
+                z = v->z;
+                normal = &patch->nbtCur[(i * n + j) * 3];
+                uv = &patch->tex1Cur[(i * n + j) * 2];
+                depth = -((x - camX) * WavePatchViewMtx[2][0] + (y - camY) * WavePatchViewMtx[2][1] +
+                          (z - camZ) * WavePatchViewMtx[2][2]);
+                if (depth < 0.0f) {
+                    continue;
+                }
+                if (depth > 3500.0f) {
+                    depth = 3500.0f;
+                }
+                k = depth / 3500.0f;
+                nx = k * (0.15f * normal->x * Cameras[PlayerWindowToRender].currentFov / 80.0f);
+                nz = k * (0.15f * normal->z * Cameras[PlayerWindowToRender].currentFov / 80.0f);
+                if (ABS(nx) > 0.03f) {
+                    nx = nx < 0.0f ? -0.03f : 0.03f;
+                }
+                if (ABS(nz) > 0.03f) {
+                    nz = nz < 0.0f ? -0.03f : 0.03f;
+                }
+                dx = camX - x;
+                dz = camZ - z;
+                ny = normal->y;
+                dy = camY - (CurrentWaterLevel + k * (CurrentWaterLevel - y));
+                dot = 2.0f * (dx * nx + dy * ny + dz * nz);
+                rx = nx * dot - dx;
+                ry = -(ny * dot - dy);
+                rz = nz * dot - dz;
+                vz = WavePatchViewMtx[2][0] * rx + WavePatchViewMtx[2][1] * ry + WavePatchViewMtx[2][2] * rz;
+                vx = -(WavePatchViewMtx[0][0] * rx + WavePatchViewMtx[0][1] * ry + WavePatchViewMtx[0][2] * rz);
+                vy = WavePatchViewMtx[1][0] * rx + WavePatchViewMtx[1][1] * ry + WavePatchViewMtx[1][2] * rz;
+                if (vz < negNearZ) {
+                    w = 1.0f / -vz;
+                    uv[0] = 0.5f * (1.0f + (p00 * vx + p02 * vz) * w);
+                    uv[1] = 0.5f * (1.0f - (p11 * vy + p12 * vz) * w);
+                } else {
+                    uv[0] = scaleX * (vx - left);
+                    uv[1] = scaleY * (vy - top);
+                }
+            }
+        }
+    }
+}
+
 // Fills the EFB to the right of x = 479 with black, past the 480 texels that the reflection texture copies
 void ClearEFBRightStripToBlack_OCH(void) {
     GXColor black;
@@ -609,6 +743,178 @@ void DrawWaterReflectionToTexture(void) {
         GXCopyTex(WaterReflectionTexBuffer, GX_TRUE);
         IsDrawingReflection = FALSE;
         VisibleCellGrid = VisibleCellGrid_Main;
+    }
+}
+
+// Fills the 128x128 RGBA8 radial gradient texture of the water from the weather's gradient: the color
+// blends between the three stops by the distance from the center, and the alpha falls off as a cosine
+// up to alphaRadius.
+// TODO: the original reaches WaterGradientDistTable and WaterGradientTexObj from the pooled .bss base
+// (CurWaterGradient); with them as offsets of it, only the color loop's addresses and the order of the
+// constant loads differ.
+void InitWaterRadialGradientTex(void) {
+    f32 val;
+    f32 colors[3][3];
+    s16 i;
+    s16 by;
+    s16 bx;
+    s16 y;
+    s16 x;
+    u8* dst;
+    f32 dist;
+    f32 t;
+    f32 inv;
+
+    lbl_8069111C = 0;
+    lbl_80691124 = 0;
+    lbl_80691120 = lbl_80691114[lbl_8069111C ^ 1];
+    CurWaterGradient = CurWeatherParams->waterGradient[0];
+    GXInitTexObj(&WaterGradientTexObj, lbl_80691114[lbl_8069111C], 128, 128, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
+    GXInitTexObjLOD(&WaterGradientTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    dst = lbl_80691114[lbl_8069111C];
+    for (i = 0; i < 3; i++) {
+        colors[i][0] = CurWaterGradient.stops[i].color.r;
+        colors[i][1] = CurWaterGradient.stops[i].color.g;
+        colors[i][2] = CurWaterGradient.stops[i].color.b;
+    }
+    for (by = 0; by < 128; by += 4) {
+        for (bx = 0; bx < 128; bx += 4) {
+            for (y = by; y < by + 4; y++) {
+                for (x = bx; x < bx + 4; x++) {
+                    dist = WaterGradientDistTable[ABS(y - 64)][ABS(x - 64)] * (1.0f / 128);
+                    if (dist >= CurWaterGradient.alphaRadius) {
+                        dst[0] = 0;
+                    } else {
+                        val = 127.5f * (CurWaterGradient.alphaScale *
+                                        (1.0f - COS((180.0f / 3.14159f) * (3.14159f * (1.0f - dist / CurWaterGradient.alphaRadius)))));
+                        val = val > 255.0f ? 255.0f : val;
+                        OSf32tou8(&val, dst);
+                    }
+                    for (i = 0; i < 3; i++) {
+                        if (dist <= CurWaterGradient.stops[i].dist) {
+                            break;
+                        }
+                    }
+                    if (i == 3) {
+                        t = 1.0f;
+                    } else if (i == 0) {
+                        t = 0.0f;
+                    } else if (0.0f == CurWaterGradient.stops[i].dist - CurWaterGradient.stops[i - 1].dist) {
+                        t = 0.5f;
+                    } else {
+                        t = (dist - CurWaterGradient.stops[i - 1].dist) /
+                            (CurWaterGradient.stops[i].dist - CurWaterGradient.stops[i - 1].dist);
+                    }
+                    if (i == 3) {
+                        i--;
+                    } else if (i == 0) {
+                        i++;
+                    }
+                    inv = 1.0f - t;
+                    val = t * colors[i][0] + inv * colors[i - 1][0];
+                    OSf32tou8(&val, dst + 1);
+                    val = t * colors[i][1] + inv * colors[i - 1][1];
+                    OSf32tou8(&val, dst + 32);
+                    val = t * colors[i][2] + inv * colors[i - 1][2];
+                    OSf32tou8(&val, dst + 33);
+                    dst += 2;
+                }
+            }
+            dst += 32;
+        }
+    }
+    DCStoreRangeNoSync(lbl_80691114[lbl_8069111C], 128 * 128 * 4);
+}
+
+// Fills 4 rows of the hidden buffer of the radial gradient texture per call, like InitWaterRadialGradientTex.
+// When the buffer is full it is shown, and CurWaterGradient moves towards the second gradient of the weather
+// by the progress of the race.
+// TODO: as in InitWaterRadialGradientTex, only the pooled .bss base and what follows from it differ.
+void UpdateWaterRadialGradientTexIncremental(void) {
+    f32 val;
+    f32 colors[3][3];
+    s16 i;
+    s16 n;
+    s16 bx;
+    s16 y;
+    s16 x;
+    f32 dist;
+    f32 t;
+    f32 inv;
+
+    for (i = 0; i < 3; i++) {
+        colors[i][0] = CurWaterGradient.stops[i].color.r;
+        colors[i][1] = CurWaterGradient.stops[i].color.g;
+        colors[i][2] = CurWaterGradient.stops[i].color.b;
+    }
+    for (n = 0; n < 1 && lbl_80691124 < 128; n++) {
+        for (bx = 0; bx < 128; bx += 4) {
+            for (y = lbl_80691124; y < lbl_80691124 + 4; y++) {
+                for (x = bx; x < bx + 4; x++) {
+                    dist = WaterGradientDistTable[ABS(y - 64)][ABS(x - 64)] * (1.0f / 128);
+                    if (dist >= CurWaterGradient.alphaRadius) {
+                        lbl_80691120[0] = 0;
+                    } else {
+                        val = 127.5f * (CurWaterGradient.alphaScale *
+                                        (1.0f - COS((180.0f / 3.14159f) * (3.14159f * (1.0f - dist / CurWaterGradient.alphaRadius)))));
+                        val = val > 255.0f ? 255.0f : val;
+                        OSf32tou8(&val, lbl_80691120);
+                    }
+                    for (i = 0; i < 3; i++) {
+                        if (dist <= CurWaterGradient.stops[i].dist) {
+                            break;
+                        }
+                    }
+                    if (i == 3) {
+                        t = 1.0f;
+                    } else if (i == 0) {
+                        t = 0.0f;
+                    } else if (0.0f == CurWaterGradient.stops[i].dist - CurWaterGradient.stops[i - 1].dist) {
+                        t = 0.5f;
+                    } else {
+                        t = (dist - CurWaterGradient.stops[i - 1].dist) /
+                            (CurWaterGradient.stops[i].dist - CurWaterGradient.stops[i - 1].dist);
+                    }
+                    if (i == 3) {
+                        i--;
+                    } else if (i == 0) {
+                        i++;
+                    }
+                    inv = 1.0f - t;
+                    val = t * colors[i][0] + inv * colors[i - 1][0];
+                    OSf32tou8(&val, lbl_80691120 + 1);
+                    val = t * colors[i][1] + inv * colors[i - 1][1];
+                    OSf32tou8(&val, lbl_80691120 + 32);
+                    val = t * colors[i][2] + inv * colors[i - 1][2];
+                    OSf32tou8(&val, lbl_80691120 + 33);
+                    lbl_80691120 += 2;
+                }
+            }
+            lbl_80691120 += 32;
+        }
+        lbl_80691124 += 4;
+    }
+    if (lbl_80691124 >= 128) {
+        GXInitTexObj(&WaterGradientTexObj, lbl_80691114[lbl_8069111C ^ 1], 128, 128, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
+        GXInitTexObjLOD(&WaterGradientTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+        lbl_80691120 = lbl_80691114[lbl_8069111C];
+        lbl_80691124 = 0;
+        DCStoreRangeNoSync(lbl_80691114[lbl_8069111C ^ 1], 128 * 128 * 4);
+        lbl_8069111C ^= 1;
+        CurWaterGradient.alphaScale = LERP(CurWeatherParams->waterGradient[0].alphaScale,
+                                           CurWeatherParams->waterGradient[1].alphaScale, lbl_80691BD0);
+        CurWaterGradient.alphaRadius = LERP(CurWeatherParams->waterGradient[0].alphaRadius,
+                                            CurWeatherParams->waterGradient[1].alphaRadius, lbl_80691BD0);
+        for (i = 0; i < 3; i++) {
+            CurWaterGradient.stops[i].color.r = LERP(CurWeatherParams->waterGradient[0].stops[i].color.r,
+                                                     CurWeatherParams->waterGradient[1].stops[i].color.r, lbl_80691BD0);
+            CurWaterGradient.stops[i].color.g = LERP(CurWeatherParams->waterGradient[0].stops[i].color.g,
+                                                     CurWeatherParams->waterGradient[1].stops[i].color.g, lbl_80691BD0);
+            CurWaterGradient.stops[i].color.b = LERP(CurWeatherParams->waterGradient[0].stops[i].color.b,
+                                                     CurWeatherParams->waterGradient[1].stops[i].color.b, lbl_80691BD0);
+            CurWaterGradient.stops[i].dist = LERP(CurWeatherParams->waterGradient[0].stops[i].dist,
+                                                  CurWeatherParams->waterGradient[1].stops[i].dist, lbl_80691BD0);
+        }
     }
 }
 

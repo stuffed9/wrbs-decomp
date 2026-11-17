@@ -23,11 +23,11 @@ struct WavePatch {
     s32 maxZ; // 0x2C
     Vec* vertsCur; // 0x30
     Vec* nbtCur; // 0x34: array of normal, binormal, tangent
-    s32* tex0Cur; // 0x38
-    s32* tex1Cur; // 0x3C
+    f32* tex0Cur; // 0x38: (s, t) per vertex
+    f32* tex1Cur; // 0x3C: (s, t) per vertex
     Vec* vertsBuf[2]; // 0x40
     Vec* nbtBuf[2]; // 0x48: array of normal, binormal, tangent
-    s32* texBuf[2][2]; // 0x50: [buffer][tex0, tex1]
+    f32* texBuf[2][2]; // 0x50: [buffer][tex0, tex1]
     u32* colorsCur; // 0x60: RGBA8
     u32* colorsBuf[2]; // 0x64
 };

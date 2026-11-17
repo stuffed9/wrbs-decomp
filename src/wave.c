@@ -1541,10 +1541,10 @@ void WavePatchInit(s32 player, s32 numPatches) {
                 WavePatchArray[i].nbtBuf[j] = OSAlloc(WavePatchArray[i].numVerts * sizeof(Vec) * 3);
             }
             if (WavePatchArray[i].texBuf[j][0] == NULL) {
-                WavePatchArray[i].texBuf[j][0] = OSAlloc(WavePatchArray[i].numVerts * sizeof(s32) * 2);
+                WavePatchArray[i].texBuf[j][0] = OSAlloc(WavePatchArray[i].numVerts * sizeof(f32) * 2);
             }
             if (WavePatchArray[i].texBuf[j][1] == NULL) {
-                WavePatchArray[i].texBuf[j][1] = OSAlloc(WavePatchArray[i].numVerts * sizeof(s32) * 2);
+                WavePatchArray[i].texBuf[j][1] = OSAlloc(WavePatchArray[i].numVerts * sizeof(f32) * 2);
             }
             if (WavePatchArray[i].colorsBuf[j] == NULL) {
                 WavePatchArray[i].colorsBuf[j] = OSAlloc(WavePatchArray[i].numVerts * sizeof(u32));
@@ -1556,8 +1556,8 @@ void WavePatchInit(s32 player, s32 numPatches) {
             }
             memset(WavePatchArray[i].vertsBuf[j], 0, WavePatchArray[i].numVerts * sizeof(Vec));
             memset(WavePatchArray[i].nbtBuf[j], 0, WavePatchArray[i].numVerts * sizeof(Vec) * 3);
-            memset(WavePatchArray[i].texBuf[j][0], 0, WavePatchArray[i].numVerts * sizeof(s32) * 2);
-            memset(WavePatchArray[i].texBuf[j][1], 0, WavePatchArray[i].numVerts * sizeof(s32) * 2);
+            memset(WavePatchArray[i].texBuf[j][0], 0, WavePatchArray[i].numVerts * sizeof(f32) * 2);
+            memset(WavePatchArray[i].texBuf[j][1], 0, WavePatchArray[i].numVerts * sizeof(f32) * 2);
             memset(WavePatchArray[i].colorsBuf[j], 0, WavePatchArray[i].numVerts * sizeof(u32));
         }
     }
@@ -1749,8 +1749,8 @@ void UpdateWavePatches(void) {
     for (i = 0; i < NumWavePatches; i++) {
         DCStoreRangeNoSync(WavePatchArray[i].vertsCur, WavePatchArray[i].numVerts * sizeof(Vec));
         DCStoreRangeNoSync(WavePatchArray[i].nbtCur, WavePatchArray[i].numVerts * sizeof(Vec) * 3);
-        DCStoreRangeNoSync(WavePatchArray[i].tex0Cur, WavePatchArray[i].numVerts * sizeof(s32) * 2);
-        DCStoreRangeNoSync(WavePatchArray[i].tex1Cur, WavePatchArray[i].numVerts * sizeof(s32) * 2);
+        DCStoreRangeNoSync(WavePatchArray[i].tex0Cur, WavePatchArray[i].numVerts * sizeof(f32) * 2);
+        DCStoreRangeNoSync(WavePatchArray[i].tex1Cur, WavePatchArray[i].numVerts * sizeof(f32) * 2);
         DCStoreRangeNoSync(WavePatchArray[i].colorsCur, WavePatchArray[i].numVerts * sizeof(u32));
     }
 }
@@ -1777,7 +1777,7 @@ void DrawWater(s32 window) {
     GXSetVtxDesc(GX_VA_POS, GX_INDEX16);
     if (IsDrawingWaterHeightmap) {
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-        GXSetArray(GX_VA_TEX0, WavePatchArray[window].tex0Cur, sizeof(s32) * 2);
+        GXSetArray(GX_VA_TEX0, WavePatchArray[window].tex0Cur, sizeof(f32) * 2);
         GXSetVtxDesc(GX_VA_TEX0, GX_INDEX16);
     } else {
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
@@ -1793,10 +1793,10 @@ void DrawWater(s32 window) {
             GXSetVtxDesc(GX_VA_NRM, GX_INDEX16);
         }
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-        GXSetArray(GX_VA_TEX0, WavePatchArray[window].tex0Cur, sizeof(s32) * 2);
+        GXSetArray(GX_VA_TEX0, WavePatchArray[window].tex0Cur, sizeof(f32) * 2);
         GXSetVtxDesc(GX_VA_TEX0, GX_INDEX16);
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX1, GX_TEX_ST, GX_F32, 0);
-        GXSetArray(GX_VA_TEX1, WavePatchArray[window].tex1Cur, sizeof(s32) * 2);
+        GXSetArray(GX_VA_TEX1, WavePatchArray[window].tex1Cur, sizeof(f32) * 2);
         GXSetVtxDesc(GX_VA_TEX1, GX_INDEX16);
     }
     if (IsDrawingWaterHeightmap) {
