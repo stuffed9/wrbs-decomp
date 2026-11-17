@@ -62,6 +62,9 @@ When the `mr`/`fmr` around a compare and a branch is in another place.
 - **A branchless clamp to `0..max` whose first `andc` result goes to its own register is two variables, the raw value and the clamped one.**
   Seen here: `u = (k * (x + minX)) >> 12; tx = MAX_ZERO(u); tx = w - 1 - MAX_ZERO(w - 1 - tx);` matched, where reassigning one `tx` (`tx = MAX_ZERO(tx); ...`) kept the original's instructions but reused one register for every step (SampleOverlayTexAlphaAt, 4 wrong lines to 0).
   The permuter found it first, as a no-op wrapper around the first step.
+- **The reverse: a clamp computed straight into the stored register (`slwi r4, r0, 3; cmplwi r4; ble; li r4`) where ours computes into `r0` and copies (`slwi r0; cmplwi r0; mr r4, r0`)**, not solved.
+  Seen here: HwSetADSR's `sl = adsr->data.linear.slevel << 3; if (sl > 0x7FFF) sl = 0x7FFF;`, with the same `sl` reused by the next case, which compiles in place.
+  A ternary, a block-local `sl`, `u16`/`s32` types, `* 8` and `sl <<= 3` as its own statement didn't help; the permuter only matched with a dead earlier assignment to `sl` in the same case (`sl = v` or similar), so the original's `sl` probably has an earlier definition there.
 
 - **A pointer chosen by an `if`/`else` that gets `addi r0, ...; mr r29, r0`** is a ternary in the original: `addi r29, r3, lo` directly.
   Seen here: `volTab = voltab_index == 0 ? VolTab : DspDLSVolTab;` took SalCalcVolume from 121 wrong lines to 14.

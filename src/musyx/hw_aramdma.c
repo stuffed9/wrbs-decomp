@@ -85,12 +85,15 @@ u32 AramGetZeroBuffer(void) {
     return ARGetBaseAddress();
 }
 
-// TODO: 2 lines: the original loads AramWrite into r3 for the final add and restores LR after lmw.
-void AramStoreData(void* src, u32 len) {
+void* AramStoreData(void* src, u32 len) {
+    u32 addr;
+
     len = (len + 31) & ~31;
     DCFlushRange(src, len);
     AramUploadData(src, AramWrite, len, 0);
+    addr = AramWrite;
     AramWrite += len;
+    return (void*)addr;
 }
 
 void AramRemoveData(void* aram, u32 len) {

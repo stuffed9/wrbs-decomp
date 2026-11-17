@@ -73,6 +73,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: with `u8 alpha` on `DrawTexQuadOnWater`, `image.c`'s callers gained a `clrlwi` that the original doesn't have, so the parameter is `s32`.
   Seen here: `extsh r6, r7` before `bl AddStuntScoreNotification`, for `buoyIdx == StartFinishBuoyIndex ? 1 : 0`, made its last parameter `s16` (UpdatePlayerStuntModeProgress).
   Seen here too: `u16` loop counters passed with `clrlwi` (`clrlwi r4, r28, 16`) made CopyAnimFromARAMToSRAM's first two parameters `s32`; with `u16` parameters the counters went in unextended (LoadRiderAnimsFromARAM, 48 wrong lines to 45, then 0 with the other fixes).
+  Seen here too: a parameter passed on with a `clrlwi` is wider than the callee's: HwInit passes `numVoices` to `SalInitDspCtrl(u8, ...)` with `clrlwi r3, r30, 24`, which a `u8 numVoices` parameter doesn't give and a `u16` does (as in pkmn-colosseum); its caller loads the value with `lbz` either way.
 - **`clrrwi r0, i, 1; subf r0, r0, i` for the second index of a `[n][2]` table is `i - i / 2 * 2`, not `i % 2`.**
   Seen here: `MenuanimAramTable[i / 2][i - i / 2 * 2]` on a `u32 i` matched CopyMenuanimToARAM (42 to 0 by try_variants), where `i % 2` gave a mask (`clrlslwi r0, i, 31, 3`).
   The same spelling for `[i / 26][i - i / 26 * 26]` shares one division between both indexes, where `i % 26` computed the quotient twice (CopyJsranimToARAM, 17 to 10).

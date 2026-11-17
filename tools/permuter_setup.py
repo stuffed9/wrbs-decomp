@@ -30,7 +30,8 @@ def exe(path):
 def find_cflags(unit):
     # The compile command for src/<unit>.c, from build.ninja
     ninja = open("build.ninja").read().replace("$\n", "")
-    m = re.search(rf"build build\\{VERSION}\\src\\{unit}\.o: .*?\n((?:  .*\n)+)", ninja)
+    path = re.escape(unit.replace("/", "\\"))  # build.ninja has musyx\hardware for musyx/hardware
+    m = re.search(rf"build build\\{VERSION}\\src\\{path}\.o:.*?\n((?:  .*\n)+)", ninja)
     if not m:
         sys.exit(f"no build rule for src/{unit}.c in build.ninja")
     props = dict(re.findall(r"  (\w+) = (.*)", m.group(1)))

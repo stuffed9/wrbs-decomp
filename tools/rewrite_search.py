@@ -843,7 +843,8 @@ GENERATORS = [
 class Compiler:
     def __init__(self, unit):
         ninja = open("build.ninja").read().replace("$\n", "")
-        m = re.search(r"build build\\GWRE01\\src\\%s\.o: (\w+) src\\%s\.c.*?\n((?:  .*\n)+)" % (unit, unit), ninja)
+        path = re.escape(unit.replace("/", "\\"))  # build.ninja has musyx\hardware for musyx/hardware
+        m = re.search(r"build build\\GWRE01\\src\\%s\.o: (\w+) src\\%s\.c.*?\n((?:  .*\n)+)" % (path, path), ninja)
         if not m:
             sys.exit("no build rule for src/%s.c in build.ninja (run configure.py?)" % unit)
         rule, props = m.group(1), dict(re.findall(r"  (\w+) = (.*)", m.group(2)))
@@ -866,8 +867,9 @@ class Compiler:
         with self.lock:
             slot = self.slots.pop() if self.slots else os.path.join(TMP_DIR, "w%d" % (threading.get_ident() % 100000))
         try:
-            os.makedirs(os.path.join(slot, "src"), exist_ok=True)
-            with open(os.path.join(slot, "src", self.unit + ".c"), "w", newline="") as f:
+            path = os.path.join(slot, "src", self.unit + ".c")
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", newline="") as f:
                 f.write(src)
             obj, asm = os.path.join(slot, "out.o"), os.path.join(slot, "out.s")
             for p in (obj, asm):

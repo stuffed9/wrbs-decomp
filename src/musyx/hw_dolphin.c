@@ -105,9 +105,7 @@ void* SalAiGetDest(void) {
     return (u8*)SalAIBufferBase + index * DMA_BUFFER_LEN;
 }
 
-// TODO: frame-only difference, the original frame is 8 bytes bigger.
-u32 SalInitDsp(void) {
-    PAD_STACK(8);
+u32 SalInitDsp(u32 flags) {
     DspTask.iram_mmem_addr = (u16*)DspSlave;
     DspTask.iram_length = DspSlaveLength;
     DspTask.iram_addr = 0;

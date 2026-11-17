@@ -170,6 +170,188 @@ typedef struct ADSR_VARS {
     } data;
 } ADSR_VARS; // 0x28
 
+typedef struct SND_STUDIO_INPUT {
+    u8 vol;
+    u8 volA;
+    u8 volB;
+    u8 srcStudio;
+} SND_STUDIO_INPUT;
+
+typedef struct SAMPLE_INFO {
+    u32 info;
+    void* addr;
+    void* extraData;
+    u32 offset;
+    u32 length;
+    u32 loop;
+    u32 loopLength;
+    u8 compType; // 0x1C
+} SAMPLE_INFO; // 0x20
+
+// ADSR parameters passed to HwSetADSR: linear (mode 0) or DLS (modes 1 and 2).
+typedef struct ADSR_INFO {
+    union {
+        struct {
+            s32 atime;
+            s32 dtime;
+            u16 slevel;
+            u16 rtime;
+            s32 ascale;
+            s32 dscale;
+        } dls;
+        struct {
+            u16 atime;
+            u16 dtime;
+            u16 slevel;
+            u16 rtime;
+        } linear;
+    } data;
+} ADSR_INFO;
+
+// Older than the 2.0 layout: no virtualSampleID, and one byte fewer between state and studio.
+typedef struct DSPvoice {
+    void* pb;
+    void* patchData;
+    void* itdBuffer;
+    struct DSPvoice* next;
+    struct DSPvoice* prev;
+    struct DSPvoice* nextAlien;
+    u32 mesgCallBackUserValue; // 0x18
+    u32 prio;                  // 0x1C
+    u32 currentAddr;           // 0x20
+    u32 changed[5];            // 0x24
+    u32 pitch[5];              // 0x38
+    u16 volL;                  // 0x4C
+    u16 volR;
+    u16 volS;
+    u16 volLa;                 // 0x52
+    u16 volRa;
+    u16 volSa;
+    u16 volLb;                 // 0x58
+    u16 volRb;
+    u16 volSb;
+    u16 lastVolL;              // 0x5E
+    u16 lastVolR;
+    u16 lastVolS;
+    u16 lastVolLa;
+    u16 lastVolRa;
+    u16 lastVolSa;
+    u16 lastVolLb;
+    u16 lastVolRb;
+    u16 lastVolSb;
+    u16 smp_id;                // 0x70
+    SAMPLE_INFO smp_info;      // 0x74
+    u8 pad_94[0xC];            // TODO: vSampleInfo in the 2.0 layout
+    u8 streamLoopPS;           // 0xA0
+    ADSR_VARS adsr;            // 0xA4
+    u16 srcTypeSelect;         // 0xCC
+    u16 srcCoefSelect;         // 0xCE
+    u16 itdShiftL;             // 0xD0
+    u16 itdShiftR;             // 0xD2
+    u8 singleOffset;           // 0xD4
+    struct {
+        u32 posHi;
+        u32 posLo;
+        u32 pitch;
+    } playInfo;                // 0xD8
+    struct {
+        u8 pitch;
+        u8 vol;
+        u8 volA;
+        u8 volB;
+    } lastUpdate;              // 0xE4
+    u8 state;                  // 0xE8
+    u8 pad_E9;                 // TODO: postBreak or startupBreak in the 2.0 layout
+    u8 studio;                 // 0xEA
+    u32 flags;                 // 0xEC
+} DSPvoice; // 0xF0
+
+typedef void (*SND_AUX_CALLBACK)(u8 reason, SND_AUX_INFO* info, void* user);
+
+typedef struct DSPhostDPop {
+    s32 l;
+    s32 r;
+    s32 s;
+    s32 lA;
+    s32 rA;
+    s32 sA;
+    s32 lB;
+    s32 rB;
+    s32 sB;
+} DSPhostDPop;
+
+typedef struct DSPinput {
+    u8 studio;
+    u16 vol;
+    u16 volA;
+    u16 volB;
+    SND_STUDIO_INPUT* desc;
+} DSPinput;
+
+typedef struct DSPstudioinfo {
+    void* spb;
+    DSPhostDPop hostDPopSum;
+    s32* main[2];
+    s32* auxA[3];
+    s32* auxB[3];
+    DSPvoice* voiceRoot;
+    DSPvoice* alienVoiceRoot;
+    u8 state;     // 0x50
+    u8 isMaster;
+    u8 numInputs;
+    s32 type;     // 0x54
+    DSPinput in[7];
+    SND_AUX_CALLBACK auxAHandler; // 0xAC
+    SND_AUX_CALLBACK auxBHandler; // 0xB0
+    void* auxAUser;               // 0xB4
+    void* auxBUser;               // 0xB8
+} DSPstudioinfo; // 0xBC
+
+// hw_dspctrl.c
+extern DSPvoice* DspVoice;
+extern DSPstudioinfo DspStudio[];
+extern u32 DspHRTFOn;
+extern void (*SalMessageCallback)(u32 mesg, u32 voiceID);
+u32 SalInitDspCtrl(u8 numVoices, u32 defaultStudioDPL2);
+u32 SalExitDspCtrl(void);
+void SalActivateStudio(u8 studio, u32 isMaster, u32 type);
+void SalDeactivateStudio(u8 studio);
+void SalActivateVoice(DSPvoice* dsp_vptr, u8 studio);
+void SalDeactivateVoice(DSPvoice* dsp_vptr);
+u32 SalAddStudioInput(DSPstudioinfo* stp, SND_STUDIO_INPUT* desc);
+u32 SalRemoveStudioInput(DSPstudioinfo* stp, SND_STUDIO_INPUT* desc);
+void SalHandleAuxProcessing(void);
+
+// hw_dolphin.c
+u32 SalInitAi(void (*callback)(void), u32 unk, u32* outFreq);
+void SalStartAi(void);
+u32 SalExitAi(void);
+void* SalAiGetDest(void);
+u32 SalInitDsp(u32 flags);
+u32 SalExitDsp(void);
+void SalCtrlDsp(u16* dest);
+void HwInitIrq(void);
+void HwExitIrq(void);
+u32 HwIRQEnterCritical(void);
+u32 HwIRQLeaveCritical(void);
+
+// hw_aramdma.c
+void AramUploadData(void* mram, u32 aram, u32 len, u32 highPrio);
+void AramSyncTransferQueue(void);
+void AramInit(u32 length);
+void AramExit(void);
+void* AramStoreData(void* src, u32 len);
+void AramRemoveData(void* aram, u32 len);
+u8 AramAllocateStreamBuffer(u32 len);
+u32 AramGetStreamBufferAddress(u8 id, u32* len);
+void AramFreeStreamBuffer(u8 id);
+
+// hardware.c
+extern u8 SalFrame;
+extern u8 SalAuxFrame;
+extern u8 SalNumVoices;
+extern u8 SalTimeOffset;
+
 // synth_dbtab.c data
 extern u16 DspAttenuationTab[194];
 extern u8 DspScale2IndexTab[1024];
@@ -232,7 +414,7 @@ u16 InpGetExCtrl(SYNTH_VOICE* svoice, u8 ctrl);
 void InpSetExCtrl(SYNTH_VOICE* svoice, u8 ctrl, s16 v);
 extern u8 SynthIdleWaitActive;
 
-s32 HwInit(u32* frq, u8 numVoices, u32 flags);
+s32 HwInit(u32* frq, u16 numVoices, u32 flags);
 void HwExit(void);
 void DataInitStack(void);
 
@@ -314,8 +496,6 @@ void S3dExit(void);
 
 u32 SynthGetTicksPerSecond(u32 voice);
 
-typedef void (*SND_AUX_CALLBACK)(u8 reason, SND_AUX_INFO* info, void* user);
-
 typedef struct SYNTH_ITD {
     u8 music;
     u8 sfx;
@@ -367,8 +547,8 @@ void HwOff(u32 v);
 void HwDisableHRTF(void);
 void HwActivateStudio(u8 studio, u32 isMaster, u32 type);
 void HwDeactivateStudio(u8 studio);
-void HwAddInput(u8 studio, void* in_desc);
-void HwRemoveInput(u8 studio, void* in_desc);
+u32 HwAddInput(u8 studio, SND_STUDIO_INPUT* in_desc);
+u32 HwRemoveInput(u8 studio, SND_STUDIO_INPUT* in_desc);
 void HwSetAuxProcessingCallbacks(u8 studio, SND_AUX_CALLBACK auxA, void* userA, SND_AUX_CALLBACK auxB, void* userB);
 
 void* salMalloc(u32 size);
