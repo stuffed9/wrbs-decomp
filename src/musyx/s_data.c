@@ -224,7 +224,7 @@ u32 SndPopGroup(void) {
     } else {
         SeqKillInstancesByGroupID(g->id);
     }
-    SynthKillVoicesByMacroReferences((u8*)prj + g->macroOff);
+    SynthKillVoicesByMacroReferences((u16*)((u8*)prj + g->macroOff));
     ScanIDListReverse((u16*)((u8*)prj + g->sampleOff), NULL, 1, 1);
     ScanIDList((u16*)((u8*)prj + g->macroOff), NULL, 0, 1);
     ScanIDList((u16*)((u8*)prj + g->curveOff), NULL, 4, 1);

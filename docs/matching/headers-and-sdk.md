@@ -34,6 +34,9 @@ To check a header change, rebuild the TUs that include it and compare the `.o` f
   Seen here: InitWaterRadialGradientTex and UpdateWaterRadialGradientTexIncremental (RGBA8 texels, `OSf32tou8(&val, dst + 1)`, `dst + 32`, `dst + 33`).
 - **A 4-step `frsqrte` with a `volatile float` result is the float `sqrt`** of `include/libc/math.h`, where `sqrtf` has 3 steps.
   Seen here: FindRacingLineBuoyIndexAheadOfPlayer (wrRaceLogic) has 4 Newton steps and `stfs`/`lfs` of the result; no other TU called `sqrt`, so giving it the 4th step changed no other `.o`.
+- **MWCC aligns a `u64` struct field to 8 bytes, so a `u64` at an offset that is only 4-aligned needs `#pragma pack(4)` around the struct.**
+  The symptom is every field after it 4 bytes late and the struct 8 bytes bigger (`addi r28, r28, 0x410` for a 0x408-byte stride).
+  Seen here: MusyX's `SYNTH_VOICE` has `u64 cFlags` at 0x114 (refs/pkmn-colosseum's `synth_voice.h` uses `pack(4)` for the same reason); without the pragma, snd_synthapi's SynthDeactivateStudio read `studio` at 0x123, and with it every MusyX unit that uses the struct matches.
 
 Each TU's external functions are declared in `include/wr/<TU>.h`, and the `.c` file includes its own header, so the compiler rejects a definition that disagrees with it.
 `quickView.c` uses the existing `wr/quickview.h`, and `wrParticle.c` uses `wr/particle.h`.

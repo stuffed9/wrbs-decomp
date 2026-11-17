@@ -102,23 +102,45 @@ typedef struct VID_LIST {
     u32 root; // 0xC
 } VID_LIST;
 
-// Partial: the fields that the MIDI controller code uses, at the offsets of this MusyX version.
-// It is 4 bytes bigger than the 2.0 layout from 0x12? on (in the 2.0 layout midiDirtyFlags is at 0x214).
+typedef struct MSTEP {
+    u32 para[2];
+} MSTEP;
+
+// Partial: the fields that the MIDI controller and voice allocation code use, at the offsets of this MusyX version.
+// Up to 0x123 it is the 2.0 layout; it is 4 bytes bigger than 2.0 from somewhere in 0x124-0x133 on (in the 2.0 layout midiDirtyFlags is at 0x214).
 // TODO: fill the rest in when the synth TUs are decompiled.
+// pack(4): cFlags is a u64 at 0x114, not 8-aligned.
+#pragma pack(4)
 typedef struct SYNTH_VOICE {
-    u8 pad_0[0x90];
+    u8 pad_0[0x34];
+    MSTEP* addr; // 0x34
+    u8 pad_38[0x90 - 0x38];
     u64 macStartTime; // 0x90
     u8 pad_98[0xA8 - 0x98];
     u8 timeUsedByInput; // 0xA8
-    u8 pad_A9[0xF4 - 0xA9];
+    u8 pad_A9[0xEC - 0xA9];
+    u32 child; // 0xEC
+    u32 parent; // 0xF0
     u32 id; // 0xF4
     VID_LIST* vidList; // 0xF8
-    u8 pad_FC[0x11F - 0xFC];
+    VID_LIST* vidMasterList; // 0xFC
+    u16 allocId; // 0x100
+    u16 macroId; // 0x102
+    u8 keyGroup; // 0x104
+    u32 lastVID; // 0x108
+    u8 prio; // 0x10C
+    u16 ageSpeed; // 0x10E
+    u32 age; // 0x110
+    u64 cFlags; // 0x114
+    u8 block; // 0x11C
+    u8 fxFlag; // 0x11D
+    u8 vGroup; // 0x11E
     u8 studio; // 0x11F
-    u8 pad_120;
+    u8 track; // 0x120
     u8 midi; // 0x121
     u8 midiSet; // 0x122
-    u8 pad_123[0x133 - 0x123];
+    u8 section; // 0x123
+    u8 pad_124[0x133 - 0x124];
     u8 orgNote; // 0x133
     u8 pad_134[0x15C - 0x134];
     u32 orgVolume; // 0x15C
@@ -144,6 +166,7 @@ typedef struct SYNTH_VOICE {
     CTRL_DEST inpTremolo; // 0x3CC
     u8 pad_3F0[0x408 - 0x3F0];
 } SYNTH_VOICE; // 0x408
+#pragma pack()
 
 typedef struct ADSR_VARS {
     u8 mode;            // 0x0
@@ -478,7 +501,7 @@ void DataRemoveFX(u16 gid);
 // seq.c, synth.c, snd3d.c, hardware.c
 u32 SeqStartPlay(void* norm, void* drum, void* midiSetup, void* arrfile, void* para, u8 studio, u16 sgid);
 void SeqKillInstancesByGroupID(u16 gid);
-void SynthKillVoicesByMacroReferences(void* macros);
+void SynthKillVoicesByMacroReferences(u16* ref);
 void S3dKillEmitterByFXID(void* fx, u16 num);
 void* HwTransAddr(void* samples);
 void HwSyncSampleMem(void);
@@ -526,8 +549,8 @@ u32 SynthFXSetCtrl14(SND_VOICEID vid, u8 ctrl, u16 value);
 u32 SynthSendKeyOff(SND_VOICEID vid);
 void SynthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId);
 void SynthSetMusicVolumeType(u8 vGroup, u8 type);
-void SynthKillAllVoices(u32 musiconly);
-void VoiceKillSound(u32 vid);
+void SynthKillAllVoices(u8 musiconly);
+s32 VoiceKillSound(u32 vid);
 u32 VidGetInternalId(u32 vid);
 void SeqKillAllInstances(void);
 void S3dKillAllEmitter(void);
@@ -550,6 +573,32 @@ void HwDeactivateStudio(u8 studio);
 u32 HwAddInput(u8 studio, SND_STUDIO_INPUT* in_desc);
 u32 HwRemoveInput(u8 studio, SND_STUDIO_INPUT* in_desc);
 void HwSetAuxProcessingCallbacks(u8 studio, SND_AUX_CALLBACK auxA, void* userA, SND_AUX_CALLBACK auxB, void* userB);
+void HwSetPriority(u32 v, u32 prio);
+void HwRelease(u32 v);
+void HwBreak(u32 v);
+
+// synthmacros.c, stream.c
+void MacMakeInactive(SYNTH_VOICE* svoice, s32 newState);
+void StreamKill(u32 voice);
+
+// synthvoice.c
+void VidInit(void);
+VID_LIST* Get_vidlist(u32 vid);
+void VidRemoveVoiceReferences(SYNTH_VOICE* svoice);
+u32 VidMakeRoot(SYNTH_VOICE* svoice);
+u32 VidMakeNew(SYNTH_VOICE* svoice, u32 isMaster);
+void VoiceRemovePriority(SYNTH_VOICE* svoice);
+void VoiceSetPriority(SYNTH_VOICE* svoice, u8 prio);
+u32 VoiceAllocate(u8 priority, u8 maxVoices, u16 allocId, u8 fxFlag);
+void VoiceFree(SYNTH_VOICE* svoice);
+void SynthInitAllocationAids(void);
+u32 VoiceBlock(u8 prio);
+void VoiceUnblock(u32 voice);
+void VoiceKill(u32 vi);
+u32 VoiceIsLastStarted(SYNTH_VOICE* svoice);
+void VoiceSetLastStarted(SYNTH_VOICE* svoice);
+void VoiceResetLastStarted(SYNTH_VOICE* svoice);
+void VoiceInitLastStarted(void);
 
 void* salMalloc(u32 size);
 void salFree(void* addr);

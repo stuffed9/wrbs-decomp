@@ -21,6 +21,8 @@ When a `clrlwi`/`extsh`/`addc` appears or vanishes, or registers move with no ot
   Seen here: `s32 mat = part->subMeshes[i].materialIdx;` swapped `mat` and the `s16` loop counter into the original's registers, where `s16 mat` did not (DrawAnimalPart, 16 wrong lines to 0; editMesh.c's copy of the same code also has `s32 mat`).
   `int` counters kept `li r5, 0; cmpw r5, r4` as the guard of the first loop, where `s32` folded it to `cmpwi r4, 0` (AssignRandomCpuProfiles).
   wrJetSkiCpu's author seems to use `int`; try it on a file's locals when registers resist.
+- **A `u32` local that holds a byte-sized index can be a `u8`**, even when it is set with a cast like `(u8)svoice->id`: the code is the same, but the local's rank changes.
+  Seen here: `u8 v` instead of the reference's `u32 v` (a voice index that is stored into `u8` list fields) swapped `v` and the pool base into the original's registers (VoiceSetPriority, 14 wrong lines to 6, and to 0 with `v` declared after `vps` and `i`; found by `rewrite_search.py`).
 
 ## Expression spelling
 
