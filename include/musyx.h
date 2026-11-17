@@ -116,6 +116,101 @@ typedef struct SND_AUX_CHORUS {
     u32 period;
 } SND_AUX_CHORUS;
 
+typedef struct SND_STUDIO_INPUT {
+    u8 vol;
+    u8 volA;
+    u8 volB;
+    u8 srcStudio;
+} SND_STUDIO_INPUT;
+
+typedef struct SND_FVECTOR {
+    f32 x;
+    f32 y;
+    f32 z;
+} SND_FVECTOR;
+
+typedef struct SND_FMATRIX {
+    f32 m[3][3];
+    f32 t[3];
+} SND_FMATRIX;
+
+typedef struct SND_ROOM {
+    struct SND_ROOM* next;
+    struct SND_ROOM* prev;
+    u32 flags;
+    SND_FVECTOR pos;  // 0xC
+    f32 distance;     // 0x18
+    u8 studio;        // 0x1C
+    void (*activateReverb)(u8 studio, void* para);
+    void (*deActivateReverb)(u8 studio);
+    void* user;
+    u32 curMVol;      // 0x2C
+} SND_ROOM;
+
+typedef struct SND_DOOR {
+    struct SND_DOOR* next;
+    struct SND_DOOR* prev;
+    SND_FVECTOR pos;
+    f32 open;         // 0x14
+    f32 dampen;
+    u8 fxVol;         // 0x1C
+    u8 destStudio;
+    SND_ROOM* a;      // 0x20
+    SND_ROOM* b;
+    u32 flags;        // 0x28
+    s16 filterCoef[4];
+    SND_STUDIO_INPUT input;  // 0x34
+} SND_DOOR;
+
+#define SND_DOOR_A2B 0x00000000
+#define SND_DOOR_B2A 0x00000001
+
+typedef struct SND_LISTENER {
+    struct SND_LISTENER* next;
+    struct SND_LISTENER* prev;
+    SND_ROOM* room;
+    u32 flags;
+    SND_FVECTOR pos;      // 0x10
+    SND_FVECTOR dir;      // 0x1C
+    SND_FVECTOR heading;
+    SND_FVECTOR right;
+    SND_FVECTOR up;
+    SND_FMATRIX mat;      // 0x4C
+    f32 surroundDisFront; // 0x7C
+    f32 surroundDisBack;
+    f32 soundSpeed;
+    f32 vol;              // 0x88
+} SND_LISTENER;
+
+#define SND_LISTENER_DOPPLERFX 0x00000001
+
+typedef struct SND_EMITTER {
+    struct SND_EMITTER* next;
+    struct SND_EMITTER* prev;
+    SND_ROOM* room;
+    SND_PARAMETER_INFO* paraInfo;
+    u32 flags;        // 0x10
+    SND_FVECTOR pos;
+    SND_FVECTOR dir;  // 0x20
+    f32 maxDis;       // 0x2C
+    f32 maxVol;
+    f32 minVol;
+    f32 volPush;
+    SND_VOICEID vid;  // 0x3C
+    u32 group;
+    SND_FXID fxid;    // 0x44
+    u8 studio;
+    u16 VolLevelCnt;  // 0x48
+    f32 fade;
+} SND_EMITTER; // 0x50
+
+#define SND_EMITTER_CONTINOUS 0x00000001
+#define SND_EMITTER_RESTARTABLE 0x00000002
+#define SND_EMITTER_PAUSABLE 0x00000004
+#define SND_EMITTER_DOPPLERFX 0x00000008
+#define SND_EMITTER_ITD 0x00000010
+#define SND_EMITTER_HARDSTART 0x00000020
+
 s32 SndInit(u8 voices, u8 music, u8 sfx, u32 flags, u32 aramSize);
 void SndSetHooks(SND_HOOKS* hooks);
 u32 SndIsIdle(void);
@@ -129,6 +224,7 @@ void SndSeqStop(SND_SEQID seqId);
 u32 SndSeqGetValid(SND_SEQID seqId);
 SND_VOICEID SndFXStartParaInfo(SND_FXID fid, u8 vol, u8 pan, u8 studio, SND_PARAMETER_INFO* paraInfo);
 SND_VOICEID SndFXCheck(SND_VOICEID vid);
+u32 SndRemoveEmitter(SND_EMITTER* em);
 u32 SndFXKeyOff(SND_VOICEID vid);
 u32 SndFXCtrl(SND_VOICEID vid, u8 ctrl, u8 value);
 u32 SndFXCtrl14(SND_VOICEID vid, u8 ctrl, u16 value);

@@ -24,17 +24,6 @@ typedef struct SYNTH_INFO {
     u8 maxSFX;    // 0x212
 } SYNTH_INFO;
 
-typedef struct SND_FVECTOR {
-    f32 x;
-    f32 y;
-    f32 z;
-} SND_FVECTOR;
-
-typedef struct SND_FMATRIX {
-    f32 m[3][3];
-    f32 t[3];
-} SND_FMATRIX;
-
 typedef struct SAL_VOLINFO {
     f32 volL;
     f32 volR;
@@ -52,6 +41,10 @@ extern SND_HOOKS salHooks;
 
 // hw_volconv.c
 void SalCalcVolume(u8 voltab_index, SAL_VOLINFO* vi, f32 vol, u32 pan, u32 span, f32 auxa, f32 auxb, u32 itd, u32 dpl2);
+
+// snd_math.c
+void SalApplyMatrix(const SND_FMATRIX* mat, const SND_FVECTOR* in, SND_FVECTOR* out);
+void SalNormalizeVector(SND_FVECTOR* vec);
 
 // seq.c
 extern u8 SndActive;
@@ -192,13 +185,6 @@ typedef struct ADSR_VARS {
         } linear;
     } data;
 } ADSR_VARS; // 0x28
-
-typedef struct SND_STUDIO_INPUT {
-    u8 vol;
-    u8 volA;
-    u8 volB;
-    u8 srcStudio;
-} SND_STUDIO_INPUT;
 
 typedef struct SAMPLE_INFO {
     u32 info;
@@ -502,7 +488,6 @@ void DataRemoveFX(u16 gid);
 u32 SeqStartPlay(void* norm, void* drum, void* midiSetup, void* arrfile, void* para, u8 studio, u16 sgid);
 void SeqKillInstancesByGroupID(u16 gid);
 void SynthKillVoicesByMacroReferences(u16* ref);
-void S3dKillEmitterByFXID(void* fx, u16 num);
 void* HwTransAddr(void* samples);
 void HwSyncSampleMem(void);
 
@@ -547,6 +532,10 @@ SND_VOICEID SynthFXStart(u16 fid, u8 vol, u8 pan, u8 studio, u32 itd);
 u32 SynthFXSetCtrl(SND_VOICEID vid, u8 ctrl, u8 value);
 u32 SynthFXSetCtrl14(SND_VOICEID vid, u8 ctrl, u16 value);
 u32 SynthSendKeyOff(SND_VOICEID vid);
+void SynthActivateStudio(u8 studio, u32 isMaster, u32 type);
+void SynthDeactivateStudio(u8 studio);
+void SynthAddStudioInput(u8 studio, void* in_desc);
+void SynthRemoveStudioInput(u8 studio, void* in_desc);
 void SynthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId);
 void SynthSetMusicVolumeType(u8 vGroup, u8 type);
 void SynthKillAllVoices(u8 musiconly);
@@ -554,6 +543,7 @@ s32 VoiceKillSound(u32 vid);
 u32 VidGetInternalId(u32 vid);
 void SeqKillAllInstances(void);
 void S3dKillAllEmitter(void);
+void S3dKillEmitterByFXID(FX_TAB* fxTab, u32 num);
 FX_TAB* DataGetFX(u16 fid);
 
 // Defined in the .bss of another TU, probably synth.c: snd_synthapi.c addresses them without a pooled base.

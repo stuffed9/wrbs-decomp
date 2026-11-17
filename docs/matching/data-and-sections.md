@@ -123,6 +123,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The linker strips unused functions, but their string literals stay in `.data`, in source order (quickView: `QvInit`'s messages).
   To rebuild the data, put them in a static dummy function where the stripped one was (tww's `DEAD_STRING`): `static void StrippedQvInit(void) { OSReport("QvInit: error, ..."); }`.
   MWCC still emits it, and the linker strips it again (wrLoader links with three of them).
+- **Stripped functions leave their static `.bss` objects too, when the code addresses `.bss` through the pooled base.**
+  MWCC emits unreferenced statics, file-scope and function-local alike, in source order (measured on a test file with GC/1.2.5: `static int A[4]; f1() { static E x1; } static int B[4];` gave `A`, `x1$1`, `B`).
+  The linker keeps them, since the code's relocations point at the section (`...bss.0`), not at the objects.
+  Seen here: musyx/snd3d.c's `.bss` has a 0x50-byte object before `StartGroup` and one after `RunList`, which no kept function uses (the second is where AxioDL's `AddEmitter` has its `static SND_EMITTER tmp_em`); two unreferenced `static` placeholders at those places made the TU link.
 - **A `__FILE__` string that is not the TU's name is an included file**, and the place of its strings in `.data` says where it was included.
   Seen here: initJetDolphin's last `OSPanic` passes `"wrjetskidraw.fn"`, and that string and the message come before `"wrjetskidraw.c"`, though initJetDolphin is in the middle of the TU.
   A non-`static` function in `src/wrjetskidraw.fn`, included before the other functions, matched: MWCC inlines it into its caller, its standalone copy puts the strings first, and the linker strips that copy.

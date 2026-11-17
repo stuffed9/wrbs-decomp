@@ -34,7 +34,7 @@ typedef struct GSTACK {
 typedef struct FX_DATA {
     u16 num;
     u16 reserved;
-    u8 fx[1];
+    FX_TAB fx[1];
 } FX_DATA;
 
 typedef struct MIDISETUP {
