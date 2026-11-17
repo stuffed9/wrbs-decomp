@@ -222,6 +222,11 @@ u32 SndPushGroup(void* prj_data, SND_GROUPID gid, void* samples, void* sampdir, 
 u32 SndPopGroup(void);
 void SndSeqStop(SND_SEQID seqId);
 u32 SndSeqGetValid(SND_SEQID seqId);
+void SndSeqSpeed(SND_SEQID seqId, u16 speed);
+void SndSeqContinue(SND_SEQID seqId);
+void SndSeqMute(SND_SEQID seqId, u32 mask1, u32 mask2);
+void SndSeqVolume(u8 volume, u16 time, SND_SEQID seqId, u8 mode);
+u32 SndSeqPlayEx(u16 sgid, u16 sid, void* arrfile, void* para, u8 studio);
 SND_VOICEID SndFXStartParaInfo(SND_FXID fid, u8 vol, u8 pan, u8 studio, SND_PARAMETER_INFO* paraInfo);
 SND_VOICEID SndFXCheck(SND_VOICEID vid);
 u32 SndRemoveEmitter(SND_EMITTER* em);

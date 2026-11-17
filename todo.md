@@ -328,7 +328,9 @@
   EXIBios.c and SIBios.c come from pikmin too, except `EXIGetID`: pikmin has no body for it at this OS build, so it is written from the asm.
   THPDec.c comes from melee, adapted: the game has `THPDecompress512x448` and its own row decoder where melee has a generic `NxN` one, and `THPInit` keeps melee's struct overlay.
   Runtime and MSL_C are linked, except `log10f.c` (see Splits); the TRK units that are not linked are listed there too.
-  MusyX: seq_api, snd_synthapi, synthvoice, synth_ac, hw_volconv, snd_init, snd_midictrl, hw_dolphin, hw_memory, creverb_fx, creverb, chorus_fx, snd_math and snd_service are linked; s_data, hw_aramdma, hardware and stream have sources but don't link yet, and the other units have no source (seq, synth, synthdata, synthmacros, hw_dspctrl).
+  MusyX: seq_api, snd_synthapi, synthvoice, synth_ac, hw_volconv, snd_init, snd_midictrl, hw_dolphin, hw_memory, creverb_fx, creverb, chorus_fx, snd_math and snd_service are linked; s_data, hw_aramdma, hardware, stream and seq have sources but don't link yet, and the other units have no source (synth, synthdata, synthmacros, hw_dspctrl).
+  seq.c: 23 of 26 functions match; `SeqStartPlay` (a pointer step in the midiSetup loop), `SeqHandle` (an extra register and 0x10 bytes of frame) and `GetStreamValue` (register shift counts) are nonmatching, see their `TODO`.
+  Its data is not split in `.data`/`.bss` order yet: `SeqNote` and `SeqInstance` are statics in the source, and the jump table of `HandleEvent` has no `.data` range check yet.
   hardware.c: 41 of 42 functions match, and its data matches; `HwSetADSR` is 3 lines off (see its `TODO`).
   To link it, symbols.txt's `HwSetSRCType_dspSRCType` and `HwSetPolyPhaseFilter_dspCoefSel` need the compiler's names of the function statics (`dspSRCType$NNN`).
   hw_aramdma.c: 12 of 12 match (the extra `blr` was a 4-byte `fn_` in symbols.txt), but marking it `Matching` breaks the DOL checksum: its data or symbols still need work.

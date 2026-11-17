@@ -545,6 +545,11 @@ SND_VOICEID SynthFXStart(u16 fid, u8 vol, u8 pan, u8 studio, u32 itd);
 u32 SynthFXSetCtrl(SND_VOICEID vid, u8 ctrl, u8 value);
 u32 SynthFXSetCtrl14(SND_VOICEID vid, u8 ctrl, u16 value);
 u32 SynthSendKeyOff(SND_VOICEID vid);
+u32 SynthStartSound(u16 id, u8 priority, u8 maxVoices, u8 key, u8 volume, u8 panning, u8 midi, u8 midiSet,
+                      u8 section, u16 step, u16 trackId, u8 vGroup, s16 priorityOffset, u8 studio, u32 itd);
+void SynthSetBpm(u32 bpm, u8 seqId, u8 secIndex);
+u8 SynthIsFadeOutActive(u8 vGroup);
+extern u8 SynthTrackVolume[64];
 void SynthActivateStudio(u8 studio, u32 isMaster, u32 type);
 void SynthDeactivateStudio(u8 studio);
 void SynthAddStudioInput(u8 studio, void* in_desc);

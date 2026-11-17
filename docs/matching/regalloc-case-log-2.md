@@ -51,6 +51,10 @@ When the same operation comes out with other steps or another operand order.
 - **`fadds fD, fA, fB` with the product second, where ours has it first, can be an assignment inside the sum.**
   Seen here: `pos.x = jet.x + (upX = 60.0f * up.x);` (with `upX` subtracted again later) matched UpdateCameraMode9, 26 wrong lines to 0; `upX = 60.0f * up.x; pos.x = jet.x + upX;` loaded `up.x` after `jet.x` and swapped the `fadds` operands, and a `Vec` local made it worse.
 
+- **`t = (a * b) >> 3; t *= speed;` in two statements vs `t = ((a * b) >> 3) * speed;`**: the same instructions, but the two statements put the shift result in the register of `b` and `speed` in `r0`, and the one expression swaps them.
+  Seen here: the tick delta of a sequencer section, `t = ((dt << 8) / 1000 * ((bpm * 0xC00) / 60)) >> 3; t *= section->speed;` (HandleTrackEvents in seq.c, 7 wrong lines to 0; three statements matched too).
+- **`mulhwu` for `(x << 8) / 1000` means `x` is `u32`**, where `s32` gives `mulhw`, `srawi` and a sign fix (the `deltaTime` parameter of HandleTrackEvents and SeqHandle).
+
 ## Clamps and ternaries
 
 When the `mr`/`fmr` around a compare and a branch is in another place.
@@ -81,6 +85,8 @@ When the `mr`/`fmr` around a compare and a branch is in another place.
 
 When a value is compared right after it is stored, with no reload.
 
+- **`lhz r5, off(r5); cmplwi r5, 0xFFFF; addi r25, r5, 0` (a copy into the register that lives across a call) vs `lhz r25, off(r5); cmplwi r25, 0xFFFF`** is the value assigned in the condition.
+  Seen here: `if ((macId = Cseq->prgState[midi].macId) != 0xFFFF) {` instead of `macId = ...; if (macId != 0xFFFF) {` (HandleEvent in seq.c, 3 wrong lines to 0).
 - **`lhz` then `cmpwi` in a loop over a `u16` list is the value assigned to an `s32` in the condition.**
   Seen here: `for (; (n = *idx) != 0; idx++) { wall = &WallSegments[n]; ...}` gave the original's `cmpwi`, where `*idx != 0` gives `cmplwi` (wrCollision's grid lookups).
 - **`if ((x = expr) == 0.0f)` removes the `fmr` before an inlined `sqrtf`**, where `x = expr; if (x == 0.0f)` copies `x` into the inline's parameter (ApplySubmergedHullKeelDamping).

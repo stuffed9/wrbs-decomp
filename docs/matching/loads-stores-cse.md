@@ -65,6 +65,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   A `volatile` pointer parameter does it too: `lbz r5, 0(r3)` again before the stored value, where the compare chain uses the `c` of `while ((c = *str) != 0)`, came from `volatile char* str`.
   Seen here: the seven StringToGlyphs_Enc functions, 1 to 3 wrong lines each to 0; `s8*` and `u8*` parameters keep the CSE, and a `*(s8*)str` cast on either load breaks it too, since MWCC doesn't merge loads of `char` and `signed char`.
   Not always: `lhau r0, 0xa(r4)` then `lha r0, 0(r4)` came from reading `RaceContexts[racer].cpuLaneNodeIdx` twice with plain indexing; a `RaceContext* context` local gave two `lha 0xa(r4)` (CpuUpdateRacer).
+- **A field loaded again after a bare `while (p->x != -1)` test, in the loop body, is a `volatile` field.**
+  Seen here: `lwz r3, 0(r4)` repeated after the loop label, for `if (p->time > limit) break;` right after `while (p->time != -1)`, came from `volatile u32 time` in the struct (the reference decomp's `MTRACK_DATA`), where the plain field is loaded once (HandleMasterTrack in seq.c, 1 wrong line to 0).
 - **A dead volatile load** comes from a bare `Music.state;`; a named local gets a slot and other registers (FadeOutMusic).
 
 - **A chained assignment reuses the value without a reload**: `stw r4, 4(r8); stw r4, 0(r7)` comes from `a[i] = b[i][1] = f(...)`.

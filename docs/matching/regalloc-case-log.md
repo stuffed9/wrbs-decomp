@@ -94,6 +94,9 @@ When a value's register is too high or too low: a named local ranks below every 
 - **Two loaded fields swapped between `f0` and `f1` in a chain of tests on them: drop the locals and read the fields in each test.**
   Seen here: `f32 x = animal->position.x; f32 z = animal->position.z;` used in ten circle tests put `x` in `f0` and `z` in `f1`, the reverse of the original, and so did declaring `z` first (8 wrong lines left); a macro on `animal->position` in each test matched, MWCC loads each field once anyway (IsTutDolphinInBlockedArea).
 
+- **A loop written inside a small `static inline` helper, with its own local, vs the same loops written in the caller**: the helper's local gets its own rank, and the registers of the caller rotate.
+  Seen here: SeqStop (seq.c) with two `for (n = ...; n != NULL; n = n->next) VoiceKillSound(n->id);` loops in the `case 1:` body had its offset, instance pointer and `n` one register too high (41 wrong lines); the same loops in `static inline void KillNotes(SEQ_INSTANCE* seq)`, as in the reference decomp, matched (SeqPause too).
+
 ## Pointer locals vs indexing
 
 When an address `addi`/`mr` differs, or a base or element pointer is in the wrong register: switch between `Array[i].field`, a pointer local and the global.
