@@ -123,6 +123,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `minX = -4096.0f; ...; maxX = -minX;` loads -4096 once and negates it, and `maxX = 4096.0f` reused the register of an earlier 4096 instead (InitRaceProgressAndScores).
 - **`cmpwi` with no `extsh` on a value loaded with `lha` means an `s32` local.**
   Seen here: `s32 state = JetSkis[player].trickState;` and an `s32 points` took away the `extsh` before each compare that `s16` locals had (UpdatePlayerStuntModeProgress, 1371 to 1345 by try_variants).
+  Seen here too: `cmpwi` on a parameter with no `extsh`, and an `extsh` only where it is passed to an `s16` parameter, made `DrawRaceHUD(s16 window)` an `s32` (the callers' `s16` global passes the same way).
+- **One table read with `lha` in one function and `lhz` in another is a `u16` table**: `lhz` and an unsigned int-to-float conversion (no `xoris`, the `0x4330000000000000` constant) where the value goes straight to a float, `lha` where it is first stored into an `s16` local.
+  Seen here: `lbl_802E3794`, the buoy miss marker sizes (DrawChampionshipRaceHUD with `f32` locals, DrawTimeAttackRaceHUD with `s16` locals).
 - **`xoris rN, rM, 0xffff; xori rN, rN, 0xffff; and` is `m ^ -1` (or `^ 0xFFFFFFFF`), not `~m`.**
   `~m` folds into `andc`.
   Seen here: a branchless max `(b & m) | (a & (m ^ -1))` with `m = (a - b) >> 31` on four color bytes; `~m` gave `andc` (WavePatch_ApplyWaveZones, 182 to 146 by try_variants).

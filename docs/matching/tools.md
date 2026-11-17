@@ -6,6 +6,13 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **tools/tu_brief.py** (ours): precomputes the context for a whole unit.
   Writes `build/brief/<unit>.md` (functions smallest first, with address, size, match status from `score_unit.py`, callees, data symbols, `todo.md` mentions) and `build/brief/<unit>.m2c.c` (m2c drafts of the functions that don't match yet).
   `../venv/Scripts/python.exe tools/tu_brief.py <unit> [--all]`, where `--all` drafts every function.
+- **tools/near_misses.py** (ours): to choose what to work on, scores every function of many units in about 12 s and says what kind of difference each one has.
+  Without units it takes every unit marked `NonMatching` in `configure.py`; it builds them with one ninja call and diffs in-process, where `score_unit.py` starts `func_diff.py` once per function.
+  Each function 1 to `--max` lines off (default 40, symbol names masked) gets a kind: `regs` (only registers differ), `frame` (only `r1` offsets and the frame size), `regs+fr`, or `struct` with the lines still wrong when registers and `r1` offsets are masked too (what to fix first).
+  Then it lists the functions missing from our `.o` with their size, and the units with 3 or fewer functions left (candidates to finish and link).
+  In a function with a `bctr` it ignores label lines, like `func_diff_nolabels.py`, so a jump table in a unit whose `.data` isn't split doesn't count.
+  `../venv/Scripts/python.exe tools/near_misses.py [--max N] [--kind struct] [--no-build] [<unit>...]`; the full table also goes to `build/near_misses.md`.
+  Seen here: a family of functions with the same `struct 1` count is usually one shared cause (the eight `Rider*AnimFrame*` functions and `RIDER_ANIM_LAST_FRAME`).
 - **tools/func_diff.py** (ours): rebuilds the unit, then diffs one function of our .o against the original asm, ignoring addresses and label names.
   `../venv/Scripts/python.exe tools/func_diff.py <unit> <function> [context lines] [--mask] [--no-build]`.
   A compiler error is printed and the exit code is 1.

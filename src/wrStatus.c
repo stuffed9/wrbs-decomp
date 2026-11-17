@@ -144,6 +144,28 @@ extern Mtx44 lbl_803462F4; // orthographic projection for the HUD
 
 // Defined later in this file.
 void DrawLapSplitDiff(s32 timeMs, BOOL behind);
+void DrawRetireHUD(s32 window);
+void DrawChampionshipRaceHUD(s32 window);
+void DrawTimeAttackRaceHUD(s32 window);
+void DrawChampionshipRaceEndClassificationHUD(void);
+void DrawStuntModeRaceHUD(s32 player);
+void DrawSpeedometer(s32 player, BOOL multiplayer, s32 x, s32 y);
+void DrawCourseOutCountdownHUD(s32 player);
+void DrawStartLights(void);
+void DrawWrongWayArrow(void);
+void DrawHudTotalTime(s32 timeMs);
+void DrawHudLapTime(s32 lap);
+void DrawBuoyMissMarkersHUD(s32 player);
+void DrawHeadIconGridHUD(void);
+void DrawRacersBehindIndicatorsHUD(void);
+
+extern s32 lbl_80691828; // wrPause.c: set on retiring
+extern s16 lbl_80691860; // wrRace.c
+extern s32 lbl_80691998;
+extern s32 SplitDeltaMs; // wrRaceLogic.c
+extern s16 SplitPopupRivalCharacter;
+extern s16 lbl_80691988; // the rank shown by DrawChampionshipRaceHUD
+extern f32 lbl_8069198C; // its scale
 
 // The animation of one racer's head icon in the rank grid (UpdateHeadIconGridAnim).
 typedef struct HeadIconGridAnim {
@@ -197,7 +219,7 @@ static u32 lbl_802E3704[36] = {
     0,          0,          0,          0,          0,          0x1E00168,
 };
 // TODO: placeholder types and extents (dtk's objects), used by later functions.
-s16 lbl_802E3794[40] = {
+u16 lbl_802E3794[20][2] = {
     256, 96, 276, 116, 296, 136, 316, 156, 306, 146, 296, 136, 286, 126, 276, 116, 266, 106, 261, 101,
     0,   150, 0,  135, 0,   120, 0,   110, 0,   100, 0,   90,  0,   80,  0,   90,  0,   100, 0,   110,
 };
@@ -979,19 +1001,19 @@ void DrawLapTextMultiplayerHUD(s32 player) {
 // Draws the split against the course record (a third of the record time per lap) at the start of laps 2 and 3,
 // while the lap banner is up.
 // TODO: control flow: the original branches with `cror; beq` on the timer test, with `bne; b end` on the lap 1
-// test, and puts the lap 3 doubling and the lap 2 branch in other blocks; `str` is at 0xC (0x10 here).
+// test, and puts the lap 3 doubling and the lap 2 branch in other blocks.
 // Tried `<= 1.0f` negated, an empty `if` for lap 1, `!= 1` around the body, and `str` sizes.
 void DrawLapSplitVsRecord(void) {
     TimeRecord record;
-    char str[10];
     s32 split;
     s32 diff;
     s32 min;
+    char str[10];
     s32 sec;
     s32 frac;
     u32 color;
-    s32 r;
     s32 g;
+    s32 r;
     s32 b;
 
     if (!(LapBannerTimerP1 <= 1.0f)) {
@@ -1049,6 +1071,359 @@ void DrawLapSplitVsRecord(void) {
         }
         DrawText(272, 160, color, str);
     }
+}
+
+// Draws the race HUD of split screen window `window`: the start lights, the wrong way arrow, the course out
+// countdown, the HUD of the game mode and the retire text.
+// TODO: frame-only, the original frame is 0x18 bytes bigger, below the float-to-int slot (three inlined helpers
+// with return values?).
+void DrawRaceHUD(s32 window) {
+    if (NextGameState == 9 || NextGameState == 10) {
+        return;
+    }
+    if (RaceControlModeMaybe == 0 && GameKind.kind != 7) {
+        MenuFadeAlpha = 0;
+        return;
+    }
+    if (window == 0 && TransitionStateMaybe == -1) {
+        UpdateRaceHudAnimations();
+    }
+    MenuFadeAlpha += 20;
+    MenuFadeAlpha = MenuFadeAlpha > 255 ? 255 : MenuFadeAlpha;
+    if (NextGameState == 8 || NextGameState == 2) {
+        DrawReplayHUD();
+        return;
+    }
+    GXSetNumChans(1);
+    if (((RaceControlModeMaybe != 3 && RaceControlModeMaybe != 0) || StartCountdownPhase == 2) &&
+        !RaceContexts[0].retireStatus && (NumHumanPlayers != 2 || !RaceContexts[1].retireStatus) &&
+        (NumHumanPlayers != 3 || !RaceContexts[2].retireStatus) &&
+        (NumHumanPlayers != 4 || !RaceContexts[3].retireStatus)) {
+        DrawStartLights();
+    }
+    if (NextGameState == 5 && TransitionStateMaybe == -1 && GameKind_80690fe6 != 2 && RaceControlModeMaybe == 3 &&
+        (NumHumanPlayers < 2 || lbl_80691860 == 0) && GameKind_80690fe6 != 5) {
+        DrawWrongWayArrow();
+    }
+    lbl_80691998 = 10.0f * GameStateTimer;
+    Setup2DRenderState();
+    DrawCourseOutCountdownHUD(window);
+    switch (GameKind_80690fe6) {
+    case 0:
+        if (IsRaceEndLeaderboardCameraActive) {
+            DrawChampionshipRaceEndClassificationHUD();
+        } else {
+            DrawSpeedometer(window, FALSE, 0, 0);
+            DrawChampionshipRaceHUD(window);
+        }
+        break;
+    case 1:
+        DrawSpeedometer(window, FALSE, 0, 0);
+        DrawTimeAttackRaceHUD(window);
+        break;
+    case 2:
+        DrawSpeedometer(window, FALSE, 0, 0);
+        DrawStuntModeRaceHUD(window);
+        break;
+    case 5:
+    case 7:
+        DrawSpeedometer(window, FALSE, 0, 0);
+        DrawTurboHUD(window);
+        break;
+    case 4:
+        DrawSpeedometer(window, FALSE, 0, 0);
+        Menu2DYOffset = lbl_80633088[4];
+        DrawTurboHUD(window);
+        DrawFreeRoamMapMaybe(lbl_80633088[3]);
+        DrawFreeRoamCompass(lbl_80633088[5]);
+        Menu2DYOffset = 0;
+        break;
+    case 3:
+        DrawLapTextMultiplayerHUD(window);
+        DrawStuntScoreNotifications(window, pRenderMode->fbWidth >> 1, (pRenderMode->xfbHeight >> 1) - 10);
+        break;
+    }
+    DrawRetireHUD(window);
+    if (lbl_80691828) {
+        lbl_80691828 = 0;
+        lbl_80691968 = 1;
+        EndBannerState[window] = 1;
+    }
+    GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
+}
+
+// Draws the championship HUD of player `window`: the total time, the lap, the split popup, the buoy miss
+// markers, the rank grid and the rank, the turbo meter and the racers behind.
+void DrawChampionshipRaceHUD(s32 window) {
+    RaceContext* ctx = &RaceContexts[window];
+    s32 frames;
+    f32 markerX;
+    f32 markerY;
+    f32 markerW;
+    f32 markerH;
+    char rankStr[2];
+    f32 t;
+
+    MessageSpritePtr->descriptor = 0;
+    Menu2DYOffset = lbl_80633088[0];
+    MessageSpritePtr->color1 = 0x5ACF47FF;
+    DrawSpriteWithBlendMode(MessageSpritePtr, 525, 30, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO, GX_LO_NOOP);
+    Menu2DYOffset = lbl_80633088[2];
+    MessageSpritePtr->color1 = 0x0D1EBAFF;
+    DrawSpriteWithBlendMode(MessageSpritePtr, 280, 30, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO, GX_LO_NOOP);
+    Menu2DYOffset = lbl_80633088[0];
+    MessageSpritePtr->descriptor = 7;
+    DrawSpriteUntinted(MessageSpritePtr, 525.0f, 30.0f);
+    Menu2DYOffset = lbl_80633088[2];
+    MessageSpritePtr->descriptor = 5;
+    DrawSpriteUntinted(MessageSpritePtr, 280.0f, 30.0f);
+    Menu2DYOffset = lbl_80633088[1];
+    MessageSpritePtr->descriptor = 0;
+    MessageSpritePtr->color1 = LapBannerColors[RaceContexts[0].currentLap];
+    DrawSpriteWithBlendMode(MessageSpritePtr, 30, 30, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO, GX_LO_NOOP);
+    MessageSpritePtr->descriptor = RaceContexts[0].currentLap + 1;
+    DrawSpriteUntinted(MessageSpritePtr, 30.0f, 30.0f);
+
+    // The split against the rival, shown for 50 frames.
+    if (ChampionshipSplitPopupPending && (SplitDeltaMs + 500) / 990 > 0) {
+        lbl_806918D0 = ChampionshipSplitPopupPending;
+        lbl_806918C8 = 50;
+        ChampionshipSplitPopupPending = 0;
+    }
+    if (lbl_806918C8 != 0) {
+        SetFont(8);
+        if (lbl_806918D0 == 2) {
+            HeadIconSpritePtr->descriptor = SplitPopupRivalCharacter;
+            DrawSpriteUntinted(HeadIconSpritePtr, 228.0f, 166.0f);
+            DrawLapSplitDiff(SplitDeltaMs, TRUE);
+        } else {
+            HeadIconSpritePtr->descriptor = SplitPopupRivalCharacter;
+            DrawSpriteUntinted(HeadIconSpritePtr, 228.0f, 166.0f);
+            DrawLapSplitDiff(SplitDeltaMs, FALSE);
+        }
+        if (TransitionStateMaybe == -1) {
+            lbl_806918C8--;
+        }
+    }
+    DrawLapBannerAndRivalSplit(window);
+    Menu2DYOffset = lbl_80633088[0];
+    DrawHudTotalTime(ctx->curTotalTimeMs);
+    SetFont(1);
+    Menu2DYOffset = lbl_80633088[3];
+    DrawBuoyMissMarkersHUD(window);
+
+    // The turbo meter's flash, as in DrawPlayerMultiplayerHUD.
+    if (HudDisplayedTurboMeter[window] == 75 && JetSkis[window].turboMeter < 75 &&
+        1.0f == SmthStartBoostFloat[window]) {
+        SmthStartBoostFloat[window] = 0.9f;
+    }
+    if (SmthStartBoostFloat[window] > 0.0f && SmthStartBoostFloat[window] < 1.0f) {
+        SmthStartBoostFloat[window] -= 0.1f;
+        if (SmthStartBoostFloat[window] <= 0.0f) {
+            SmthStartBoostFloat[window] = 0.0f;
+        }
+    } else if (SmthStartBoostFloat[window] < 0.0f) {
+        SmthStartBoostFloat[window] += 0.1f;
+        if (SmthStartBoostFloat[window] >= 0.0f) {
+            SmthStartBoostFloat[window] = 1.0f;
+        }
+    }
+    if (HudDisplayedTurboMeter[window] == 75 && 1.0f == SmthStartBoostFloat[window]) {
+        SmthStartBoostFloat[window] = 1.0f;
+    }
+
+    if (ctx->buoyPassResult == 2) {
+        // A missed buoy: its marker slides from the middle of the screen to its slot.
+        BuoyMissSlideState[window] = 2;
+        BuoyMissSlideFrames[window] = 25;
+        BuoyMissSlideTargetX[window] = (4 - lbl_80633180[window]) * 45 + 5;
+        BuoyMissSlideProgress[window] = 0.0f;
+    } else if (ctx->buoyPassResult == 1 || ctx->smthBuoyMissed == 1) {
+        ctx->smthBuoyMissed = 0;
+        if (HudDisplayedTurboMeter[window] < 75 && JetSkis[window].turboMeter == 75 &&
+            0.0f == SmthStartBoostFloat[window]) {
+            SmthStartBoostFloat[window] = -1.0f;
+        }
+    }
+    if (BuoyMissSlideFrames[window] != 0) {
+        if (TransitionStateMaybe == -1) {
+            BuoyMissSlideFrames[window]--;
+        }
+        frames = BuoyMissSlideFrames[window];
+        if (frames == 0) {
+            BuoyMissSlideState[window] = 0;
+        }
+        if (BuoyMissSlideState[window] == 2 && BuoyMissSlideFrames[window] != 0) {
+            if (frames > 15) {
+                markerX = 192.0f;
+                markerY = 120.0f;
+                markerW = lbl_802E3794[BuoyMissSlideFrames[window] - 15][0];
+                markerH = lbl_802E3794[BuoyMissSlideFrames[window] - 15][1];
+                MessageSpritePtr->descriptor = 8;
+                DrawSpriteResizedCentered(MessageSpritePtr, markerX, markerY, markerW, markerH);
+            } else {
+                markerX = 192.0f * (1.0f - BuoyMissSlideProgress[window]) +
+                          BuoyMissSlideTargetX[window] * BuoyMissSlideProgress[window];
+                markerY = 464.0f * BuoyMissSlideProgress[window] + 120.0f * (1.0f - BuoyMissSlideProgress[window]);
+                markerW = 32.0f * BuoyMissSlideProgress[window] + 256.0f * (1.0f - BuoyMissSlideProgress[window]);
+                markerH = 12.0f * BuoyMissSlideProgress[window] + 96.0f * (1.0f - BuoyMissSlideProgress[window]);
+                BuoyMissSlideProgress[window] =
+                    0.1f + BuoyMissSlideProgress[window] + 0.2f * BuoyMissSlideProgress[window];
+                MessageSpritePtr->descriptor = 8;
+                DrawSpriteResized(MessageSpritePtr, markerX, markerY, markerW, markerH);
+            }
+            t = BuoyMissSlideProgress[window];
+            if (t >= 0.95f && BuoyMissMarkerState[window][MaxBuoyMisses - ctx->totalMisses] == 0) {
+                lbl_80633180[window] = ctx->totalMisses;
+                BuoyMissMarkerScale[window][MaxBuoyMisses - ctx->totalMisses] = 0.1f;
+                lbl_806331E0[window][MaxBuoyMisses - ctx->totalMisses] = 1;
+                BuoyMissMarkerState[window][MaxBuoyMisses - ctx->totalMisses] = 1;
+            }
+            if (BuoyMissSlideProgress[window] >= 1.0f) {
+                BuoyMissSlideProgress[window] = 1.0f;
+            }
+        }
+    }
+    Menu2DYOffset = lbl_80633088[5];
+    DrawHeadIconGridHUD();
+    SetFont(1);
+    if (window == 0) {
+        // The rank pops in at twice its size when it changes.
+        if (lbl_80691988 != ctx->rank) {
+            lbl_80691988 = ctx->rank;
+            lbl_8069198C = 2.0f;
+        }
+        rankStr[0] = ctx->rank + '1';
+        rankStr[1] = '\0';
+        DrawTextScaledCentered(lbl_8069198C, 320, 82, 0xBFC4EEFF, rankStr);
+        if (lbl_8069198C > 1.0f) {
+            lbl_8069198C -= 0.05f;
+        } else {
+            lbl_8069198C = 1.0f;
+        }
+    } else {
+        rankStr[0] = ctx->rank + '1';
+        rankStr[1] = '\0';
+        DrawText(320, 82, 0xBFC4EEFF, rankStr);
+    }
+    Menu2DYOffset = lbl_80633088[4];
+    DrawTurboHUD(window);
+    DrawRacersBehindIndicatorsHUD();
+    Menu2DYOffset = 0;
+}
+
+// Draws the time attack HUD of player `window`: the lap and the total time, the lap times, the split, the buoy
+// miss markers and the turbo meter.
+// TODO: 3 lines: the original indexes lbl_802E3794 with the BuoyMissSlideFrames it loads for the `!= 0` check,
+// where ours reuses `frames` (as an index or not; without the `frames` local everything moves).
+void DrawTimeAttackRaceHUD(s32 window) {
+    RaceContext* ctx;
+    s32 i;
+    s32 frames;
+    s16 markerX;
+    s16 markerY;
+    s16 markerW;
+    s16 markerH;
+    f32 t;
+
+    ctx = &RaceContexts[window];
+    Menu2DYOffset = lbl_80633088[1];
+    MessageSpritePtr->descriptor = 0;
+    MessageSpritePtr->color1 = LapBannerColors[RaceContexts[0].currentLap];
+    DrawSpriteWithBlendMode(MessageSpritePtr, 30, 30, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO, GX_LO_NOOP);
+    MessageSpritePtr->descriptor = RaceContexts[0].currentLap + 1;
+    DrawSpriteUntinted(MessageSpritePtr, 30.0f, 30.0f);
+    Menu2DYOffset = lbl_80633088[0];
+    MessageSpritePtr->descriptor = 0;
+    MessageSpritePtr->color1 = 0x5ACF47FF;
+    DrawSpriteWithBlendMode(MessageSpritePtr, 525, 30, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO, GX_LO_NOOP);
+    MessageSpritePtr->descriptor = 7;
+    DrawSpriteUntinted(MessageSpritePtr, 525.0f, 30.0f);
+    DrawHudTotalTime(ctx->curTotalTimeMs);
+    SetFont(1);
+    for (i = 0; i < RaceContexts[0].currentLap; i++) {
+        DrawHudLapTime(i);
+    }
+    DrawLapBannerAndRivalSplit(window);
+    DrawLapSplitVsRecord();
+    Menu2DYOffset = lbl_80633088[3];
+    DrawBuoyMissMarkersHUD(window);
+    Menu2DYOffset = lbl_80633088[4];
+
+    // The turbo meter's flash, as in DrawPlayerMultiplayerHUD.
+    if (HudDisplayedTurboMeter[window] == 75 && JetSkis[window].turboMeter < 75 &&
+        1.0f == SmthStartBoostFloat[window]) {
+        SmthStartBoostFloat[window] = 0.9f;
+    }
+    if (SmthStartBoostFloat[window] > 0.0f && SmthStartBoostFloat[window] < 1.0f) {
+        SmthStartBoostFloat[window] -= 0.1f;
+        if (SmthStartBoostFloat[window] <= 0.0f) {
+            SmthStartBoostFloat[window] = 0.0f;
+        }
+    } else if (SmthStartBoostFloat[window] < 0.0f) {
+        SmthStartBoostFloat[window] += 0.1f;
+        if (SmthStartBoostFloat[window] >= 0.0f) {
+            SmthStartBoostFloat[window] = 1.0f;
+        }
+    }
+    if (HudDisplayedTurboMeter[window] == 75 && 1.0f == SmthStartBoostFloat[window]) {
+        SmthStartBoostFloat[window] = 1.0f;
+    }
+
+    if (ctx->buoyPassResult == 2) {
+        // A missed buoy: its marker slides from the middle of the screen to its slot.
+        BuoyMissSlideState[window] = 2;
+        BuoyMissSlideFrames[window] = 25;
+        BuoyMissSlideTargetX[window] = (4 - lbl_80633180[window]) * 45 + 5;
+        BuoyMissSlideProgress[window] = 0.0f;
+    } else if (ctx->buoyPassResult == 1 || ctx->smthBuoyMissed == 1) {
+        ctx->smthBuoyMissed = 0;
+        if (HudDisplayedTurboMeter[window] < 75 && JetSkis[window].turboMeter == 75 &&
+            0.0f == SmthStartBoostFloat[window]) {
+            SmthStartBoostFloat[window] = -1.0f;
+        }
+    }
+    if (BuoyMissSlideFrames[window] != 0) {
+        if (TransitionStateMaybe == -1) {
+            BuoyMissSlideFrames[window]--;
+        }
+        frames = BuoyMissSlideFrames[window];
+        if (frames == 0) {
+            BuoyMissSlideState[window] = 0;
+        }
+        if (BuoyMissSlideState[window] == 2 && BuoyMissSlideFrames[window] != 0) {
+            if (frames > 15) {
+                markerX = 192;
+                markerY = 120;
+                markerW = lbl_802E3794[BuoyMissSlideFrames[window] - 15][0];
+                markerH = lbl_802E3794[BuoyMissSlideFrames[window] - 15][1];
+                MessageSpritePtr->descriptor = 8;
+                DrawSpriteResizedCentered(MessageSpritePtr, markerX, markerY, markerW, markerH);
+            } else {
+                markerX = 192.0f * (1.0f - BuoyMissSlideProgress[window]) +
+                          BuoyMissSlideTargetX[window] * BuoyMissSlideProgress[window];
+                markerY = 464.0f * BuoyMissSlideProgress[window] + 120.0f * (1.0f - BuoyMissSlideProgress[window]);
+                markerW = 32.0f * BuoyMissSlideProgress[window] + 256.0f * (1.0f - BuoyMissSlideProgress[window]);
+                markerH = 12.0f * BuoyMissSlideProgress[window] + 96.0f * (1.0f - BuoyMissSlideProgress[window]);
+                BuoyMissSlideProgress[window] =
+                    0.1f + BuoyMissSlideProgress[window] + 0.2f * BuoyMissSlideProgress[window];
+                MessageSpritePtr->descriptor = 8;
+                DrawSpriteResized(MessageSpritePtr, markerX, markerY, markerW, markerH);
+            }
+            t = BuoyMissSlideProgress[window];
+            if (t >= 0.95f && BuoyMissMarkerState[window][MaxBuoyMisses - ctx->totalMisses] == 0) {
+                lbl_80633180[window] = ctx->totalMisses;
+                BuoyMissMarkerScale[window][MaxBuoyMisses - ctx->totalMisses] = 0.1f;
+                lbl_806331E0[window][MaxBuoyMisses - ctx->totalMisses] = 1;
+                BuoyMissMarkerState[window][MaxBuoyMisses - ctx->totalMisses] = 1;
+            }
+            if (BuoyMissSlideProgress[window] >= 1.0f) {
+                BuoyMissSlideProgress[window] = 1.0f;
+            }
+        }
+    }
+    DrawTurboHUD(window);
+    Menu2DYOffset = 0;
 }
 
 // Draws the stunt mode HUD of player `player`: the time left, the score, the score popups and the turbo meter.

@@ -15,6 +15,7 @@ Target: $ARGUMENTS
    Always read `tools.md`: it lists the useful tools that already exist (`func_diff.py`, `rewrite_search.py`, `try_variants.py`, `score_unit.py`, `dump_data.py`...)
    Don't open the other topic files in `docs/matching/` yet: open one when your diff shows its symptom.
 2. Find the TU in `configure.py` and `config/GWRE01/splits.txt`, and check `todo.md` for notes on it.
+   When the target is not one TU (low hanging fruit, near-misses), start with `tools/near_misses.py`: it ranks every function of the nonmatching units by its wrong lines and kind of difference, and lists the missing functions; check the source's `TODO` on each before you work on it, since many record what was already tried.
 3. For structs, look in `include/wr/` first, then in `../headers/types/<Name>.h` (Ghidra's layout with exact offsets; `INDEX.md` there to find a type by description or size), before writing a new one.
    For a type that's missing there or changed since the last export, ask Ghidra through the MCP.
    Turning a Ghidra struct into a project header is in the Headers section of `docs/matching/headers-and-sdk.md`.

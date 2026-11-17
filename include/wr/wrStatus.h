@@ -15,7 +15,7 @@ void FreeStartSignal(void);
 void InitMultiPlayerBorder(FileContents* file);
 void FreeMultiPlayerBorder(void);
 void InitRaceHudState(void);
-void DrawRaceHUD(s16 window);
+void DrawRaceHUD(s32 window);
 void UpdateStuntScoreNotifications(s16 player);
 void DrawStuntScoreNotifications(s16 player, s16 x, s16 y);
 void DrawMultiplayerHUDs(void);

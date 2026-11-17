@@ -107,8 +107,8 @@ void LoadSoundVolumeTables(void) {
     for (i = 0; i < file->numNames; i++) {
         SfxGroupNames[i] = (char*)SfxVolFileData + (u32)SfxGroupNames[i];
     }
-    SfxNumFx = file->numFx;
     lbl_80691294 = (u8*)BgmVolFileData + 8;
+    SfxNumFx = file->numFx;
     lbl_80691250 = file->unk4;
     SfxNumGroupNames = file->numNames;
     GroupOffsets = LoadSndFile("groupoffsets.dat", NULL, 0);
