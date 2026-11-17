@@ -844,7 +844,7 @@ class Compiler:
     def __init__(self, unit):
         ninja = open("build.ninja").read().replace("$\n", "")
         path = re.escape(unit.replace("/", "\\"))  # build.ninja has musyx\hardware for musyx/hardware
-        m = re.search(r"build build\\GWRE01\\src\\%s\.o: (\w+) src\\%s\.c.*?\n((?:  .*\n)+)" % (path, path), ninja)
+        m = re.search(r"build build\\GWRE01\\src\\%s\.o: (\w+) +src\\%s\.c.*?\n((?:  .*\n)+)" % (path, path), ninja)
         if not m:
             sys.exit("no build rule for src/%s.c in build.ninja (run configure.py?)" % unit)
         rule, props = m.group(1), dict(re.findall(r"  (\w+) = (.*)", m.group(2)))

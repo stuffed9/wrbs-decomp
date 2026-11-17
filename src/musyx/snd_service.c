@@ -153,7 +153,6 @@ s16 SndSin(u16 angle) {
     return -SinTab[0x3FF - (angle & 0x3FF)];
 }
 
-// TODO: registers only: the original has lo=r30, hi=r29, mid=r28, we get lo=r29, hi=r28, mid=r30 (reordering the locals didn't fix it).
 void* SndBSearch(void* key, void* base, s32 count, u32 size, s32 (*cmp)(void* key, void* elem)) {
     s32 lo;
     s32 hi;
@@ -166,9 +165,7 @@ void* SndBSearch(void* key, void* base, s32 count, u32 size, s32 (*cmp)(void* ke
         hi = count;
         do {
             mid = (lo + hi) >> 1;
-            element = (u8*)base + size * (mid - 1);
-            result = cmp(key, element);
-            if (result == 0) {
+            if ((result = cmp(key, element = (u8*)base + size * (mid - 1))) == 0) {
                 return element;
             }
             if (result < 0) {

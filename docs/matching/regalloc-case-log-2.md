@@ -94,6 +94,12 @@ When a value is compared right after it is stored, with no reload.
   Seen here: `weight *= jetSki->sideSlipMaybe * table[character]; Lean(..., weight);` matched, where `Lean(..., weight * (...))` computed straight into f1 (BuildBackwardsPose, 7 wrong lines to 4); the clamped versions `weight *= ...; if (weight > 4.0f) weight = 4.0f; ...` matched the same way (BuildCowboyPose, 10 to 4).
 - **`mr. rX, rY` before a NULL check, where ours has `cmplwi rY, 0x0; addi rX, rY, 0x0`, is a pointer assigned in the condition.**
   Seen here: `if ((sl = StartGroup[i].list) != NULL)` matched, where `sl = StartGroup[i].list; if (sl != NULL)` gave the `cmplwi` pair (AddStartingEmitter, 3 wrong lines to 0).
+- **Callee-saved locals rotated, with every instruction the same, can come from a local assigned inside a call argument.**
+  The original coloured the loop locals in declaration order (`lo` r30, `hi` r29, `mid` r28), where ours ranked `mid` above `lo` and `hi`, and no declaration order or block scope fixed it.
+  Seen here: `if ((result = cmp(key, element = (u8*)base + size * (mid - 1))) == 0)` matched, where `element = ...; result = cmp(key, element); if (result == 0)` did not (SndBSearch, 8 wrong lines to 0).
+  `result = cmp(key, element = ...);` and `element = ... ((mid = (lo + hi) >> 1) - 1);` matched too, but assigning only `result` in the condition did not.
+  GC/1.0 to 1.3.2, at `-O2` to `-O4,p`, all gave the same wrong colouring for the old spelling, so the compiler version was not the cause.
+  The permuter's 328 matches (10 minutes) all added a copy of `mid` (`new_var = mid`): when its matches all add a copy of one value, look for an embedded assignment that makes that copy.
 - **A float compared with zero right after it is stored, with no reload**, is an assignment in the condition: `if ((seg->length = dx * dx + dz * dz) != 0.0f)` (ComputeSegment2DDirAndLength, Normalize2D, CollideHullWithStaticWalls).
 - **A clamp whose compare comes after the store of the new value (`fadds f0; fcmpo f0, f2; stfs f0, x; ble L; b M; L: lfs f2, x; M: stfs f2, x`) is an assignment inside the ternary.**
   Seen here: `jetSki->crouchDipFactor = (jetSki->crouchDipFactor += 0.01f) > 1.0f ? 1.0f : jetSki->crouchDipFactor;` matched UpdateRiderPoseAndJoints (5 wrong lines to 0 in `try_variants.py`); `x += 0.01f; x = x > 1.0f ? 1.0f : x;` reloaded `x` before the compare and put `fmr f2, f0` in the branch.
