@@ -784,7 +784,7 @@ musyx/synth.c:
 	extab       start:0x800054E8 end:0x800055A0
 	extabindex  start:0x80005C7C end:0x80005D90
 	.text       start:0x8012C074 end:0x8012F084
-	.bss        start:0x806762C8 end:0x80676EDC
+	.bss        start:0x806762C8 end:0x806773E0
 	.sbss       start:0x80692120 end:0x80692160
 	.sdata2     start:0x806944E0 end:0x80694520
 
@@ -797,7 +797,6 @@ musyx/snd_synthapi.c:
 	extab       start:0x800055D0 end:0x80005658
 	extabindex  start:0x80005DD8 end:0x80005EA4
 	.text       start:0x8012F248 end:0x8012FADC
-	.bss        start:0x80676EDC end:0x806773E0
 
 musyx/stream.c:
 	extab       start:0x80005658 end:0x800056A0

@@ -95,6 +95,13 @@ typedef struct SYNTH_LFO {
     s16 lastValue;
 } SYNTH_LFO; // 0xC
 
+typedef struct VID_LIST {
+    struct VID_LIST* next;
+    struct VID_LIST* prev;
+    u32 vid;  // 0x8
+    u32 root; // 0xC
+} VID_LIST;
+
 // Partial: the fields that the MIDI controller code uses, at the offsets of this MusyX version.
 // It is 4 bytes bigger than the 2.0 layout from 0x12? on (in the 2.0 layout midiDirtyFlags is at 0x214).
 // TODO: fill the rest in when the synth TUs are decompiled.
@@ -105,7 +112,10 @@ typedef struct SYNTH_VOICE {
     u8 timeUsedByInput; // 0xA8
     u8 pad_A9[0xF4 - 0xA9];
     u32 id; // 0xF4
-    u8 pad_F8[0x121 - 0xF8];
+    VID_LIST* vidList; // 0xF8
+    u8 pad_FC[0x11F - 0xFC];
+    u8 studio; // 0x11F
+    u8 pad_120;
     u8 midi; // 0x121
     u8 midiSet; // 0x122
     u8 pad_123[0x133 - 0x123];
@@ -303,6 +313,63 @@ void S3dInit(void);
 void S3dExit(void);
 
 u32 SynthGetTicksPerSecond(u32 voice);
+
+typedef void (*SND_AUX_CALLBACK)(u8 reason, SND_AUX_INFO* info, void* user);
+
+typedef struct SYNTH_ITD {
+    u8 music;
+    u8 sfx;
+} SYNTH_ITD;
+
+typedef struct FX_TAB {
+    u16 id;
+    u16 macro;
+    u8 maxVoices;
+    u8 priority;
+    u8 volume;
+    u8 panning;
+    u8 key;
+    u8 vGroup; // 0x9
+} FX_TAB;
+
+// synth.c
+extern u8 SynthIsMono;
+extern u8 SynthHasSurround;
+extern SYNTH_ITD SynthITDDefault[4];
+extern u8 SynthAuxAMIDI[4];
+extern u8 SynthAuxAMIDISet[4];
+extern u8 SynthAuxBMIDI[4];
+extern u8 SynthAuxBMIDISet[4];
+SND_VOICEID SynthFXStart(u16 fid, u8 vol, u8 pan, u8 studio, u32 itd);
+u32 SynthFXSetCtrl(SND_VOICEID vid, u8 ctrl, u8 value);
+u32 SynthFXSetCtrl14(SND_VOICEID vid, u8 ctrl, u16 value);
+u32 SynthSendKeyOff(SND_VOICEID vid);
+void SynthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId);
+void SynthSetMusicVolumeType(u8 vGroup, u8 type);
+void SynthKillAllVoices(u32 musiconly);
+void VoiceKillSound(u32 vid);
+u32 VidGetInternalId(u32 vid);
+void SeqKillAllInstances(void);
+void S3dKillAllEmitter(void);
+FX_TAB* DataGetFX(u16 fid);
+
+// Defined in the .bss of another TU, probably synth.c: snd_synthapi.c addresses them without a pooled base.
+extern s32 SynthGlobalVariable[16];
+extern SND_AUX_CALLBACK SynthAuxACallback[4];
+extern void* SynthAuxAUser[4];
+extern SND_AUX_CALLBACK SynthAuxBCallback[4];
+extern void* SynthAuxBUser[4];
+
+// hardware.c, hw_dspctrl.c
+u32 HwGlobalActivity(void);
+u32 HwIsActive(u32 v);
+void HwOff(u32 v);
+void HwDisableHRTF(void);
+void HwActivateStudio(u8 studio, u32 isMaster, u32 type);
+void HwDeactivateStudio(u8 studio);
+void HwAddInput(u8 studio, void* in_desc);
+void HwRemoveInput(u8 studio, void* in_desc);
+void HwSetAuxProcessingCallbacks(u8 studio, SND_AUX_CALLBACK auxA, void* userA, SND_AUX_CALLBACK auxB, void* userB);
 
 void* salMalloc(u32 size);
 void salFree(void* addr);
