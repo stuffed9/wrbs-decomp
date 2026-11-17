@@ -328,7 +328,7 @@
   EXIBios.c and SIBios.c come from pikmin too, except `EXIGetID`: pikmin has no body for it at this OS build, so it is written from the asm.
   THPDec.c comes from melee, adapted: the game has `THPDecompress512x448` and its own row decoder where melee has a generic `NxN` one, and `THPInit` keeps melee's struct overlay.
   Runtime and MSL_C are linked, except `log10f.c` (see Splits); the TRK units that are not linked are listed there too.
-  MusyX: seq_api, snd_synthapi, synthvoice, synth_ac, hw_volconv, snd_init, snd_midictrl, hw_dolphin, hw_memory, creverb_fx, creverb and chorus_fx are linked; s_data, snd_math, snd_service, hw_aramdma and hardware have sources but don't match yet, and the other units have no source.
+  MusyX: seq_api, snd_synthapi, synthvoice, synth_ac, hw_volconv, snd_init, snd_midictrl, hw_dolphin, hw_memory, creverb_fx, creverb, chorus_fx and snd_math are linked; s_data, snd_service, hw_aramdma and hardware have sources but don't match yet, and the other units have no source.
   hardware.c: 41 of 42 functions match, and its data matches; `HwSetADSR` is 3 lines off (see its `TODO`).
   To link it, symbols.txt's `HwSetSRCType_dspSRCType` and `HwSetPolyPhaseFilter_dspCoefSel` need the compiler's names of the function statics (`dspSRCType$NNN`).
   hw_aramdma.c: 12 of 13 match; `InitStreamBuffers` has one extra `blr`.

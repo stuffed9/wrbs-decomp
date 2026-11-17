@@ -8,6 +8,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 
 When a `clrlwi`/`extsh`/`addc` appears or vanishes, or registers move with no other difference.
 
+- **A value that sits in `r3`/`f1` from its computation to the `blr` is probably the return value**, even when no caller reads it: a `void` function gives it another register, with the same instructions.
+  Seen here: `f32 SalNormalizeVector(...)` with `return l;` kept the length in `f1` through the inlined `sqrtf` and the three divides, where the `void` version put it in `f4` and moved the `addi r1` (38 wrong lines to 0; refs/pkmn-colosseum's `salNormalizeVector` returns it too).
 - **A param/arg width mismatch shows as `clrlwi`/`extsh` at the inline site**: an `s16` helper parameter gives `extsh` on the argument (`AdpDecodeNibble`'s nibble), a `u8` parameter gives `clrlwi`.
 - **`s32` vs `u8` parameter and `x < 0`**: with a `u8` parameter MWCC folds `volume < 0` away, with `s32` it keeps `cmpwi r3, 0` (`SetStreamVolume`).
 - **A 64-bit expression added to a `u32` field** gives `addc`; store it in an `s32` local first to get a plain `add` (MTHPAdvanceFrameAndDecode).

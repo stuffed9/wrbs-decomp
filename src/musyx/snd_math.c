@@ -23,11 +23,11 @@ void SalApplyMatrix(const SND_FMATRIX* mat, const SND_FVECTOR* in, SND_FVECTOR* 
     out->z = mat->m[2][0] * in->x + mat->m[2][1] * in->y + mat->m[2][2] * in->z + mat->t[2];
 }
 
-// TODO: same instructions as the original, but the registers rotate (the original keeps the sum in f1 through the sqrt).
-void SalNormalizeVector(SND_FVECTOR* vec) {
+f32 SalNormalizeVector(SND_FVECTOR* vec) {
     f32 l = sqrtf(vec->x * vec->x + vec->y * vec->y + vec->z * vec->z);
 
     vec->x /= l;
     vec->y /= l;
     vec->z /= l;
+    return l;
 }

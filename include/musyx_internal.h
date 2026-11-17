@@ -44,7 +44,7 @@ void SalCalcVolume(u8 voltab_index, SAL_VOLINFO* vi, f32 vol, u32 pan, u32 span,
 
 // snd_math.c
 void SalApplyMatrix(const SND_FMATRIX* mat, const SND_FVECTOR* in, SND_FVECTOR* out);
-void SalNormalizeVector(SND_FVECTOR* vec);
+f32 SalNormalizeVector(SND_FVECTOR* vec);
 
 // seq.c
 extern u8 SndActive;
