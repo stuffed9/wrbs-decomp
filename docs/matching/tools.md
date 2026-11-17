@@ -104,6 +104,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   `../venv/Scripts/python.exe tools/m2c.py <unit> <function>` uses our `src/<unit>.c` as context (types, prototypes), preprocessed by MWCC.
   Its output is rough (placeholder names, odd casts, broken expressions); use it for orientation, never over the asm.
   Quirk: `x != 0xFFFFFFFF` comes out as `(u32)(x + 0x10000) != -1U`.
+  m2c can't parse `asm { }` blocks, so `tools/m2c.py` and `tu_brief.py` remove them from the context (`m2c_context`); before that, every draft of a unit that includes `OSFastCast.h` failed with `Syntax error when parsing C context` (waveDraw).
 - **decomp-permuter** (`../tools/decomp-permuter`): randomly rewrites a function and keeps changes that lower the diff score.
   Made for regalloc problems.
   1. `../venv/Scripts/python.exe tools/permuter_setup.py <unit> <function>` makes `build/permuter/<function>/` from the current `src/<unit>.c` (rebuild first).

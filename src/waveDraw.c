@@ -17,6 +17,7 @@
 #include <wr/wrEffects.h>
 #include <wr/wrGhost.h>
 #include <wr/wrWeather.h>
+#include <wr/filecontents.h>
 
 // Drawing the water surface: the textures that it samples (heightmap, height ramp, radial gradient,
 // the reflection and the copy of the framebuffer for refraction), its TEV setup and texgen matrices,
@@ -95,6 +96,18 @@ GXTexObj WaterHeightmapTexObj;
 extern GXTexObj EnvMapTexObj;
 extern GXTexObj ProjectedOverlayTexObj;
 extern GXTexObj ScreenCopyTexObj;
+extern GXTexObj lbl_8039E034;          // CurWaterGradient + 0x48B4, from lbl_80691180
+extern GXTexObj WaterReflectionTexObj;  // CurWaterGradient + 0x4914, shows WaterReflectionTexBuffer
+extern GXTexObj lbl_8039E0B4[2];        // CurWaterGradient + 0x4934, 128x128 IA8 textures in lbl_8069110C
+extern Vec SunDirection;
+extern AramFile lbl_803462B4[];
+extern s16 KeepCourseDataLoadedMaybe;
+extern volatile OSHeapHandle __OSCurrHeap;
+extern s8 WaterBumpMappingEnabled;
+extern s32 WorldSizeX;
+extern s32 WorldSizeZ;
+extern s32 lbl_80691150;
+void InitWaterRadialGradientTex(void);
 extern Mtx WorldYToHeightRampTexMtx;
 extern Mtx WorldXZToWavePatchUVTexMtx;
 extern Mtx WorldYToHeightRampTexMtx_Bias5;
@@ -218,6 +231,107 @@ void SampleOverlayTexAlphaAtCameras(void) {
     for (i = 0; i < NumHumanPlayers; i++) {
         Cameras[i].overlayTexAlphaAtPos = SampleOverlayTexAlphaAt(Cameras[i].camPos.x, Cameras[i].camPos.z);
     }
+}
+
+// Sets up the water textures of the course: the projected overlay texture and its matrix (cast along the sun), the
+// distance table of the radial gradient, the environment map, the screen copy and reflection textures, and the
+// water effects that the weather enables.
+// TODO: the original reaches every texture object and the matrix from the pooled `.bss` base (`CurWaterGradient`),
+// which needs the TU's `.bss` defined; the rest has the original's operations, not yet checked line by line.
+void InitWaterRendering(void) {
+    s16 i;
+    s16 j;
+    f32 kx;
+    f32 kz;
+    f32 sx;
+    f32 sz;
+    s32 sizeX;
+    s32 sizeZ;
+
+    if (KeepCourseDataLoadedMaybe != 1) {
+        TEXGetGXTexObjFromPalette(lbl_8069117C, &ProjectedOverlayTexObj, 0);
+        GXInitTexObjWrapMode(&ProjectedOverlayTexObj, GX_CLAMP, GX_CLAMP);
+        sizeX = CourseBounds[CourseId].maxX - CourseBounds[CourseId].minX;
+        kx = -SunDirection.x / SunDirection.y;
+        sizeZ = CourseBounds[CourseId].maxZ - CourseBounds[CourseId].minZ;
+        sx = 1.0f / sizeX;
+        WorldToCourseMapTexMtx[0][0] = sx;
+        kz = -SunDirection.z / SunDirection.y;
+        WorldToCourseMapTexMtx[0][1] = kx * sx;
+        WorldToCourseMapTexMtx[0][2] = 0.0f;
+        sz = 1.0f / sizeZ;
+        WorldToCourseMapTexMtx[0][3] = sx * (-CourseBounds[CourseId].minX + kx * -CurrentWaterLevel);
+        WorldToCourseMapTexMtx[1][0] = 0.0f;
+        WorldToCourseMapTexMtx[1][1] = kz * sz;
+        WorldToCourseMapTexMtx[1][2] = sz;
+        WorldToCourseMapTexMtx[1][3] = sz * (-CourseBounds[CourseId].minZ + kz * -CurrentWaterLevel);
+        WorldToCourseMapTexMtx[2][0] = WorldToCourseMapTexMtx[2][1] = WorldToCourseMapTexMtx[2][2] =
+            WorldToCourseMapTexMtx[2][3] = 0.0f;
+        WorldSizeX = sizeX;
+        WorldSizeZ = sizeZ;
+        SmthWaveTexWidth = GXGetTexObjWidth(&ProjectedOverlayTexObj);
+        SmthWaveTexHeight = GXGetTexObjHeight(&ProjectedOverlayTexObj);
+        SmthWaveTilesPerRow = SmthWaveTexWidth / 4;
+        lbl_80691150 = SmthWaveTexWidth / 8;
+        SmthWaveTexObjDataPtr = (u8*)((u32)GXGetTexObjData(&ProjectedOverlayTexObj) | 0x80000000);
+        SmthWave_K_texW__worldSizeX = 4096.0 * ((f64)SmthWaveTexWidth / WorldSizeX);
+        SmthWave_K_texH__worldSizeZ = 4096.0 * ((f64)SmthWaveTexHeight / WorldSizeZ);
+        SmthWaveCourseMinX = -CourseBounds[CourseId].minX;
+        SmthWaveCourseMinY = -CourseBounds[CourseId].minZ;
+        for (i = 0; i <= 64; i++) {
+            for (j = 0; j <= 64; j++) {
+                WaterGradientDistTable[i][j] = sqrtf(i * i + j * j);
+            }
+        }
+        lbl_80691128 = CopyARAMToSRAM(lbl_803462B4[1].aramAddr, lbl_803462B4[1].length);
+        UnpackTexPalette(lbl_80691128);
+        lbl_8069112C = CopyARAMToSRAM(lbl_803462B4[2].aramAddr, lbl_803462B4[2].length);
+        UnpackTexPalette(lbl_8069112C);
+        if (WaterReflectionTexBuffer == NULL) {
+            WaterReflectionTexBuffer =
+                OSAllocFromHeap(__OSCurrHeap, pRenderMode->fbWidth / 2 * (pRenderMode->efbHeight / 2) * 2);
+        }
+        if (lbl_8069110C[0] == NULL) {
+            lbl_8069110C[0] = OSAllocFromHeap(__OSCurrHeap, 128 * 128 * 2);
+        }
+        if (lbl_8069110C[1] == NULL) {
+            lbl_8069110C[1] = OSAllocFromHeap(__OSCurrHeap, 128 * 128 * 2);
+        }
+        if (lbl_80691114[0] == NULL) {
+            lbl_80691114[0] = OSAllocFromHeap(__OSCurrHeap, 0x10000);
+        }
+        if (lbl_80691114[1] == NULL) {
+            lbl_80691114[1] = OSAllocFromHeap(__OSCurrHeap, 0x10000);
+        }
+        TEXGetGXTexObjFromPalette(lbl_80691180, &lbl_8039E034, 0);
+        GXInitTexObjWrapMode(&lbl_8039E034, GX_CLAMP, GX_CLAMP);
+        TEXGetGXTexObjFromPalette(lbl_80691128, &EnvMapTexObj, 10);
+        GXInitTexObjWrapMode(&EnvMapTexObj, GX_MIRROR, GX_MIRROR);
+        GXInitTexObj(&ScreenCopyTexObj, XfbB, pRenderMode->fbWidth, pRenderMode->efbHeight, GX_TF_RGB565, GX_CLAMP,
+                     GX_CLAMP, GX_FALSE);
+        GXInitTexObjLOD(&ScreenCopyTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+        GXInitTexObj(&WaterReflectionTexObj, WaterReflectionTexBuffer, pRenderMode->fbWidth / 2,
+                     pRenderMode->efbHeight / 2, GX_TF_RGB565, GX_CLAMP, GX_CLAMP, GX_FALSE);
+        GXInitTexObjLOD(&WaterReflectionTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE,
+                        GX_ANISO_1);
+        GXInitTexObj(&lbl_8039E0B4[0], lbl_8069110C[0], 128, 128, GX_TF_IA8, GX_REPEAT, GX_REPEAT, GX_FALSE);
+        GXInitTexObjLOD(&lbl_8039E0B4[0], GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+        GXInitTexObj(&lbl_8039E0B4[1], lbl_8069110C[1], 128, 128, GX_TF_IA8, GX_REPEAT, GX_REPEAT, GX_FALSE);
+        GXInitTexObjLOD(&lbl_8039E0B4[1], GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+        if (CourseId == 3) {
+            SaveOrRestoreStrongwaterKeepOverlayTexPatch(0);
+        }
+    }
+    if (CourseId == 3 && KeepCourseDataLoadedMaybe == 1) {
+        SaveOrRestoreStrongwaterKeepOverlayTexPatch(1);
+    }
+    WaterRefractionEnabled = CurWeatherParams->waterRefractionEnabled;
+    WaterReflectionEnabled = CurWeatherParams->waterReflectionEnabled;
+    WaterBumpMappingEnabled = CurWeatherParams->waterBumpMappingEnabled;
+    if (NumHumanPlayers > 1 && NextGameState != 8 && NextGameState != 9) {
+        WaterReflectionEnabled = FALSE;
+    }
+    InitWaterRadialGradientTex();
 }
 
 void InitWaterHeightmapTextures(void) {

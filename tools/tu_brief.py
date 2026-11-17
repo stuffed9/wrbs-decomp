@@ -13,6 +13,7 @@ import re
 import subprocess
 import sys
 
+from m2c import m2c_context
 from permuter_setup import BUILD, preprocess
 from score_unit import build, wrong_lines
 
@@ -119,7 +120,7 @@ def main():
     else:
         ctx = f"build/brief/{unit}.ctx.c"
         with open(ctx, "w", encoding="utf-8") as f:
-            f.write(preprocess(src) if src_text else "")
+            f.write(m2c_context(src) if src_text else "")
         cmd = [sys.executable, os.path.join("..", "tools", "m2c", "m2c.py"),
                "--target", "ppc-mwcc-c", "--context", ctx]
         if not draft_all:
