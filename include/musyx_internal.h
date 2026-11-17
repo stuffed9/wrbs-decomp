@@ -61,6 +61,19 @@ void SeqVolume(u8 volume, u16 time, u32 seqId, u8 mode);
 // hardware.c
 void HwDisableIrq(void);
 void HwEnableIrq(void);
+void HwInitSamplePlayback(u32 v, u16 smpID, void* newsmp, u32 set_defadsr, u32 prio, u32 callbackUserValue,
+                          u32 setSRC, u8 itdMode);
+void HwSetStreamLoopPS(u32 v, u8 ps);
+void HwStart(u32 v, u8 studio);
+void HwSetPitch(u32 v, u16 speed);
+void HwSetVolume(u32 v, u8 table, f32 vol, u32 pan, u32 span, f32 auxa, f32 auxb);
+u32 HwGetPos(u32 v);
+void HwFlushStream(void* base, u32 offset, u32 bytes, u8 hwStreamHandle);
+u8 HwInitStream(u32 len);
+void HwExitStream(u8 id);
+void* HwGetStreamPlayBuffer(u8 hwStreamHandle);
+void StreamHandle(void);
+void StreamCorrectLoops(void);
 
 // hw_dspctrl.c
 extern u16 DspCmdFirstSize;

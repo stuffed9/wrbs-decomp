@@ -141,3 +141,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `origin.x = JetSkis[w].position.x; ...` then `startPos[w].x = JetSkis[w].position.x;` stored `f1` to `f3` like the original, where `startPos[w].x = origin.x;` reloaded each one (UpdateCameraMode17 and UpdateCameraMode16).
 - **`lis rH; lwz rX, Sym@l(rH)` for the first field of a global, where ours builds `lis; addi` and loads `0x0(rT)`, can be a local copy of that field that the original uses less than ours.**
   Seen here: with `offsets = courseEnvFileContents[0].addr` read for two offsets, passing `(u8*)courseEnvFileContents[0].addr + buoysOffset` to the call matched, where `(u8*)offsets + buoysOffset` built the address with `addi` (InitRaceLayoutFromEnvFile, 6 wrong lines to 0; the next call already re-read the global).
+- **`add rT, rBase, rIdx; lwz rX, 0(rT)` where ours has `lwzx rX, rBase, rIdx` can come from the spelling of the constant: `!= 0xFFFFFFFF` against a `u32` field, not `!= (u32)-1`.**
+  Seen here: the "next stream" test in SndStreamFree (6 wrong lines to 0) and SndStreamDeactivate (21 to 0, with `u32 i`; `s32 i` was a worse lead from rewrite_search).
+  SndStreamActivate in the same file matches with `(u32)-1`, so the original mixed both spellings.
+  Not solved: SndStreamFrq still rotates its registers with either spelling.

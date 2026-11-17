@@ -328,10 +328,12 @@
   EXIBios.c and SIBios.c come from pikmin too, except `EXIGetID`: pikmin has no body for it at this OS build, so it is written from the asm.
   THPDec.c comes from melee, adapted: the game has `THPDecompress512x448` and its own row decoder where melee has a generic `NxN` one, and `THPInit` keeps melee's struct overlay.
   Runtime and MSL_C are linked, except `log10f.c` (see Splits); the TRK units that are not linked are listed there too.
-  MusyX: seq_api, snd_synthapi, synthvoice, synth_ac, hw_volconv, snd_init, snd_midictrl, hw_dolphin, hw_memory, creverb_fx, creverb, chorus_fx, snd_math and snd_service are linked; s_data, hw_aramdma and hardware have sources but don't match yet, and the other units have no source.
+  MusyX: seq_api, snd_synthapi, synthvoice, synth_ac, hw_volconv, snd_init, snd_midictrl, hw_dolphin, hw_memory, creverb_fx, creverb, chorus_fx, snd_math and snd_service are linked; s_data, hw_aramdma, hardware and stream have sources but don't link yet, and the other units have no source (seq, synth, synthdata, synthmacros, hw_dspctrl).
   hardware.c: 41 of 42 functions match, and its data matches; `HwSetADSR` is 3 lines off (see its `TODO`).
   To link it, symbols.txt's `HwSetSRCType_dspSRCType` and `HwSetPolyPhaseFilter_dspCoefSel` need the compiler's names of the function statics (`dspSRCType$NNN`).
-  hw_aramdma.c: 12 of 13 match; `InitStreamBuffers` has one extra `blr`.
+  hw_aramdma.c: 12 of 12 match (the extra `blr` was a 4-byte `fn_` in symbols.txt), but marking it `Matching` breaks the DOL checksum: its data or symbols still need work.
+  stream.c: 9 of 13 match; `SndStreamAllocEx` and `SndStreamFrq` only rotate registers, `SndStreamMixParameter` (the original doesn't inline its recursive call) and `SndStreamAllocStereo` differ more (see the `TODO`s).
+  Its `.bss` object `StreamInfo` in symbols.txt has a wrong size (0xCA7 for 64 x 0x60).
   synthvoice.c: its statics (`VidList` to `VoiceList`, `VidCurrentId` to `VoiceListRoot`) are `scope:local` in symbols.txt; the three priority sort arrays were inside `Synth_last_fxstarted` (size 0x640) until it was split.
   The `.bss` from `SynthAuxAUser` to `InpAuxA` (0x80676EDC-0x806773E0) is in synth.c's split: snd_synthapi.c addresses it without a pooled base, so it is defined in an earlier TU (synth.c or seq_api.c).
   MusyX's flags are a guess apart from `-Cpp_exceptions on`, which the extab sections prove.

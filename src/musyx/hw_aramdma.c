@@ -101,7 +101,6 @@ void AramRemoveData(void* aram, u32 len) {
     AramWrite -= len;
 }
 
-// TODO: we emit one more blr after the out-of-line loop setup than the original.
 void InitStreamBuffers(void) {
     u32 i;
 
@@ -113,10 +112,6 @@ void InitStreamBuffers(void) {
     }
     AramStreamBuffers[i - 1].next = NULL;
     AramStream = AramTop;
-}
-
-// fabricated: an empty function in the original, the name is made up.
-void Aram_80142010(void) {
 }
 
 u8 AramAllocateStreamBuffer(u32 len) {

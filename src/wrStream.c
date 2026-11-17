@@ -47,12 +47,6 @@ typedef struct AudioStream {
     u8 volume;                    // 0x11474
 } AudioStream;
 
-// MusyX
-u32 SndStreamAllocStereo(u8 prio, void* lBuffer, void* rBuffer, u32 samples, u32 frq, u8 vol, u8 pan, u8 span,
-                         u8 auxa, u8 auxb, u8 studio, u32 flags,
-                         u32 (*updateFunction)(void* buffer1, u32 len1, void* buffer2, u32 len2, u32 user),
-                         u32 lUser, u32 rUser, void* adpcmInfoL, void* adpcmInfoR);
-
 extern AudioStream* StreamState; // .sbss is not split yet
 extern u32 SoundMode;
 

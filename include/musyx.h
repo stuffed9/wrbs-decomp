@@ -240,7 +240,19 @@ u32 SndAuxCallbackPrepareChorus(SND_AUX_CHORUS* ch);
 
 void SndQuit(void);
 s32 SndReadFlag(u8 num);
-BOOL SndStreamActivate(u32 stid);
+typedef struct SND_ADPCMSTREAM_INFO {
+    s16 coefTab[8][2];
+} SND_ADPCMSTREAM_INFO;
+
+u32 SndStreamAllocEx(u8 prio, void* buffer, u32 samples, u32 frq, u8 vol, u8 pan, u8 span, u8 auxa, u8 auxb, u8 studio,
+                     u32 flags, u32 (*updateFunction)(void* buffer1, u32 len1, void* buffer2, u32 len2, u32 user),
+                     u32 user, SND_ADPCMSTREAM_INFO* adpcmInfo);
+u32 SndStreamAllocStereo(u8 prio, void* lBuffer, void* rBuffer, u32 samples, u32 frq, u8 vol, u8 pan, u8 span,
+                         u8 auxa, u8 auxb, u8 studio, u32 flags,
+                         u32 (*updateFunction)(void* buffer1, u32 len1, void* buffer2, u32 len2, u32 user),
+                         u32 lUser, u32 rUser, SND_ADPCMSTREAM_INFO* adpcmInfoL, SND_ADPCMSTREAM_INFO* adpcmInfoR);
+u32 SndStreamAllocLength(u32 num, u32 flags);
+u32 SndStreamActivate(u32 stid);
 void SndStreamDeactivate(u32 stid);
 void SndStreamFree(u32 stid);
 void SndStreamFrq(u32 stid, u32 frq);
