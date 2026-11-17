@@ -38,6 +38,7 @@ When the same operation comes out with other steps or another operand order.
 - **Reassociated sums**: `width + x + 6` gave the original's `addi r0, x, 6; add r0, width, r0`, while `x + 6 + width` gave `add; addi` (DrawOpeningStuntScore).
   Seen here too: `IconY[i] + 10 + BobOffsets[frame]` gave the original's `add; addi`, where `IconY[i] + BobOffsets[frame] + 10` added the 10 to the offset first (DrawWeatherSelector, 87 wrong lines to 83).
   Seen here the other way: the original's `add rT, y, yOffset; addi rT, rT, 200` before each loop is `y + 200 + yOffset`; `y + yOffset + 200` gave `addi` on `yOffset` first, or one shared `y + yOffset` for all the loops (DrawBuoyMissMarkersMultiplayerHUD, 44 wrong lines to 0; DrawTurboMultiplayerHUD, 121 to 97; DrawPlayerMultiplayerHUD, 177 to 117 with `y + 19 + yOffset` and `y + 44 + yOffset`).
+  Seen here too: the original's `add rT, a, b; addi rT, rT, k` for three terms came from `k + a + b`, with the constant first: `117 + lbl_8069194C + lbl_80633088[6]`, `227 + lbl_80633088[6] + rand() % 4` and `160 + RetireLetterDropY[i][frame] + lbl_806330D8[i]`, where `a + b + k` added `k` to `b` first (DrawRetireHUD, 32 wrong lines to 3).
 - **`x & ~(x >> 31)`** (`srawi rT, rX, 31; andc rD, rX, rT`) is in the source.
   Seen here: a clamp to 0..31 written as `x = 31 - x; x &= ~(x >> 31); x = 31 - x; x &= ~(x >> 31);` matches the instructions (`DrawCourseGeometry`).
   A ternary wasn't tried here, so this doesn't rule one out.

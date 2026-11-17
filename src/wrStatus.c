@@ -109,8 +109,8 @@ extern s16 CourseOutDigitAnimActive[MAX_HUMAN_PLAYERS];
 extern s16 CourseOutDigitAlpha[MAX_HUMAN_PLAYERS];
 extern s16 StuntTimeDigitHoldFrames[MAX_HUMAN_PLAYERS];
 extern s16 StuntTimeDigitAlpha[MAX_HUMAN_PLAYERS];
-extern u8 lbl_806918D4[8];
-extern u8 lbl_806918DC[8];
+extern s8 ClassificationRowDelay[8];
+extern s8 ClassificationIconPopFrame[8];
 extern s16 lbl_806918CC;
 extern s16 lbl_806918CA;
 extern s16 TimeExtendBannerFrames;
@@ -188,10 +188,13 @@ typedef struct HudPos {
 
 // .rodata
 
-// The slots of the rank grid, by rank: two layouts of 8.
-const HudPos HeadIconGridSlotPositions[2][8] = {
-    { { 530, 111 }, { 565, 144 }, { 530, 177 }, { 565, 210 }, { 530, 243 }, { 565, 276 }, { 530, 309 }, { 565, 342 } },
-    { { 530, 51 }, { 565, 96 }, { 530, 141 }, { 565, 186 }, { 530, 231 }, { 565, 276 }, { 530, 321 }, { 565, 366 } },
+// The slots of the rank grid, by rank.
+const HudPos HeadIconGridSlotPositions[8] = {
+    { 530, 111 }, { 565, 144 }, { 530, 177 }, { 565, 210 }, { 530, 243 }, { 565, 276 }, { 530, 309 }, { 565, 342 },
+};
+// The rows of the end of race classification, by rank (DrawChampionshipRaceEndClassificationHUD).
+const HudPos ClassificationSlotPositions[8] = {
+    { 530, 51 }, { 565, 96 }, { 530, 141 }, { 565, 186 }, { 530, 231 }, { 565, 276 }, { 530, 321 }, { 565, 366 },
 };
 
 // The "RETIRE" letters of MESSAGE.TPL that DrawCourseOutCountdownHUD draws, and their x positions.
@@ -199,8 +202,8 @@ const s16 RetireLetterDescriptors[6] = { 35, 33, 36, 34, 35, 33 };
 const s16 RetireLetterX[6] = { 201, 248, 291, 333, 362, 409 };
 // The color of the lap number's banner, by lap.
 const u32 LapBannerColors[4] = { 0x4E5CFAFF, 0x4E5CFAFF, 0xFED73BFF, 0xCF0029FF };
-// TODO: placeholder name, used by a function that isn't written yet.
-const f32 lbl_80173560[8] = { 0.0f, 0.1f, 0.2f, 0.3f, 0.3f, 0.2f, 0.1f, 0.0f };
+// The scale added to a head icon as it pops into the classification, by frame.
+const f32 ClassificationIconPopScale[8] = { 0.0f, 0.1f, 0.2f, 0.3f, 0.3f, 0.2f, 0.1f, 0.0f };
 
 // .data
 
@@ -241,7 +244,7 @@ static f32 BuoyMissMarkerScale[8][5]; // 0x0
 static f32 EndBannerScale[MAX_HUMAN_PLAYERS]; // 0xA0
 static f32 CourseOutDigitScale[MAX_HUMAN_PLAYERS]; // 0xB0
 static f32 StuntTimeDigitScale[MAX_HUMAN_PLAYERS]; // 0xC0
-static s16 lbl_80633060[MAX_HUMAN_PLAYERS][5]; // 0xD0
+static s16 MissMarkerPopFrame[MAX_HUMAN_PLAYERS][5]; // 0xD0, the frame of each buoy miss marker's pop
 static s16 lbl_80633088[7]; // 0xF8, [4] is the speedometer's y offset
 static s16 lbl_80633098[8]; // 0x108, the speed of each HUD part sliding off
 static s16 lbl_806330A8[8]; // 0x118, the slide's acceleration, by player; TODO: the size is a guess
@@ -279,6 +282,7 @@ s16 RacersBehindNear[8]; // 0x714
 s16 NumRacersBehindNear;
 s16 NumRacersBehindMid;
 s16 NumRacersBehindFar;
+extern u8 RacerNearBehindFlags_Unused[8];
 
 void LoadHudSprites(void) {
     LoadMenuSprite(&ReplaySpritePtr, "REPLAY.TPL", 1);
@@ -392,10 +396,10 @@ void InitRaceTutorialHudState(void) {
         HeadIconGridAnims[i].state = 1;
         HeadIconGridAnims[i].shownRank = RaceContexts[i].rank;
         HeadIconGridAnims[i].x = HeadIconGridAnims[i].targetX =
-            HeadIconGridSlotPositions[0][HeadIconGridAnims[i].shownRank].x;
+            HeadIconGridSlotPositions[HeadIconGridAnims[i].shownRank].x;
         // TODO: targetX instead of targetY, so targetY is not set (see ../docs/maybe bugs.md)
         HeadIconGridAnims[i].y = HeadIconGridAnims[i].targetX =
-            HeadIconGridSlotPositions[0][HeadIconGridAnims[i].shownRank].y;
+            HeadIconGridSlotPositions[HeadIconGridAnims[i].shownRank].y;
         HeadIconGridAnims[i].pulseActive = FALSE;
     }
     lbl_80691968 = 0;
@@ -438,15 +442,15 @@ void InitRaceTutorialHudState(void) {
         StuntTimeDigitScale[i] = 0.1f;
         StuntTimeDigitAlpha[i] = 255;
         for (j = 0; j < 5; j++) {
-            lbl_80633060[i][j] = 0;
+            MissMarkerPopFrame[i][j] = 0;
         }
     }
     for (j = 0; j < 8; j++) {
         lbl_80633110[j] = 0;
         lbl_80633100[j] = 1;
         lbl_80633120[j] = 2.0f;
-        lbl_806918D4[j] = 5;
-        lbl_806918DC[j] = 0;
+        ClassificationRowDelay[j] = 5;
+        ClassificationIconPopFrame[j] = 0;
     }
     TutorialCourseOutFadeFrames = -1;
     CourseOutCountdownVisibleFrames = 179;
@@ -482,9 +486,9 @@ void InitRaceHudState(void) {
         HeadIconGridAnims[i].state = 1;
         HeadIconGridAnims[i].shownRank = RaceContexts[i].rank;
         HeadIconGridAnims[i].x = HeadIconGridAnims[i].targetX =
-            HeadIconGridSlotPositions[0][HeadIconGridAnims[i].shownRank].x;
+            HeadIconGridSlotPositions[HeadIconGridAnims[i].shownRank].x;
         HeadIconGridAnims[i].y = HeadIconGridAnims[i].targetX =
-            HeadIconGridSlotPositions[0][HeadIconGridAnims[i].shownRank].y;
+            HeadIconGridSlotPositions[HeadIconGridAnims[i].shownRank].y;
         HeadIconGridAnims[i].pulseActive = FALSE;
     }
     lbl_80691968 = 0;
@@ -527,15 +531,15 @@ void InitRaceHudState(void) {
         StuntTimeDigitScale[i] = 0.1f;
         StuntTimeDigitAlpha[i] = 255;
         for (j = 0; j < 5; j++) {
-            lbl_80633060[i][j] = 0;
+            MissMarkerPopFrame[i][j] = 0;
         }
     }
     for (j = 0; j < 8; j++) {
         lbl_80633110[j] = 0;
         lbl_80633100[j] = 1;
         lbl_80633120[j] = 2.0f;
-        lbl_806918D4[j] = 5;
-        lbl_806918DC[j] = 0;
+        ClassificationRowDelay[j] = 5;
+        ClassificationIconPopFrame[j] = 0;
     }
     TutorialCourseOutFadeFrames = -1;
     lbl_806918CC = 0;
@@ -621,6 +625,169 @@ void CollectRacersBehindByDistance(void) {
         } else if (near) {
             RacersBehindNear[NumRacersBehindNear] = i;
             NumRacersBehindNear++;
+        }
+    }
+}
+
+// Draws an arrow with the rank of each racer close behind the player, out of view, at the side of the screen where
+// that racer is, sorted by rank in each distance band (far, mid, near); the near arrows pulse.
+void DrawRacersBehindIndicatorsHUD(void) {
+    Vec forward;
+    Vec pos;
+    Vec toOther;
+    Vec cross;
+    s32 i;
+    s32 j;
+    u32 tmp;
+    char str[36]; // TODO: the size is a guess from the frame
+    f32 mag;
+    f32 dot;
+    s32 x;
+    s32 r;
+    s32 g;
+    s32 b;
+
+    if (RaceControlModeMaybe == 3 && !RaceContexts[PlayerWindowToRender].raceFinished) {
+        for (i = 0; i < 8; i++) {
+            RacerNearBehindFlags_Unused[i] = 0;
+        }
+        CollectRacersBehindByDistance();
+        if (NumRacersBehindFar > 1) {
+            for (i = 0; i < NumRacersBehindFar - 1; i++) {
+                for (j = i + 1; j < NumRacersBehindFar; j++) {
+                    if (RaceContexts[RacersBehindFar[j]].rank > RaceContexts[RacersBehindFar[i]].rank) {
+                        tmp = RacersBehindFar[j];
+                        RacersBehindFar[j] = RacersBehindFar[i];
+                        RacersBehindFar[i] = tmp;
+                    }
+                }
+            }
+        }
+        if (NumRacersBehindMid > 1) {
+            for (i = 0; i < NumRacersBehindMid - 1; i++) {
+                for (j = i + 1; j < NumRacersBehindMid; j++) {
+                    if (RaceContexts[RacersBehindMid[j]].rank > RaceContexts[RacersBehindMid[i]].rank) {
+                        tmp = RacersBehindMid[j];
+                        RacersBehindMid[j] = RacersBehindMid[i];
+                        RacersBehindMid[i] = tmp;
+                    }
+                }
+            }
+        }
+        if (NumRacersBehindNear > 1) {
+            for (i = 0; i < NumRacersBehindNear - 1; i++) {
+                for (j = i + 1; j < NumRacersBehindNear; j++) {
+                    if (RaceContexts[RacersBehindNear[j]].rank > RaceContexts[RacersBehindNear[i]].rank) {
+                        tmp = RacersBehindNear[j];
+                        RacersBehindNear[j] = RacersBehindNear[i];
+                        RacersBehindNear[i] = tmp;
+                    }
+                }
+            }
+        }
+        forward.x = Cameras[PlayerWindowToRender].camForward.x;
+        forward.y = Cameras[PlayerWindowToRender].camForward.y;
+        forward.z = Cameras[PlayerWindowToRender].camForward.z;
+        mag = VECMag(&forward);
+        forward.x /= mag;
+        forward.y /= mag;
+        forward.z /= mag;
+        pos.x = JetSkis[PlayerWindowToRender].position.x;
+        pos.y = JetSkis[PlayerWindowToRender].position.y;
+        pos.z = JetSkis[PlayerWindowToRender].position.z;
+        SetFont(0);
+        for (i = 0; i < NumRacersBehindFar; i++) {
+            toOther.x = pos.x - JetSkis[RacersBehindFar[i]].position.x;
+            toOther.y = pos.y - JetSkis[RacersBehindFar[i]].position.y;
+            toOther.z = pos.z - JetSkis[RacersBehindFar[i]].position.z;
+            mag = VECMag(&toOther);
+            toOther.x /= mag;
+            toOther.y /= mag;
+            toOther.z /= mag;
+            dot = PSVECDotProduct(&forward, &toOther);
+            PSVECCrossProduct(&forward, &toOther, &cross);
+            if (cross.y < 0.0f) {
+                MessageSpritePtr->descriptor = 38;
+                MessageSpritePtr->color1 = 0x02B15DFF;
+                x = 160.0f * (1.0f - dot) + 320.0f * dot;
+                DrawSpriteTinted(MessageSpritePtr, x, 345);
+                sprintf(str, "%d", RaceContexts[RacersBehindFar[i]].rank + 1);
+                DrawText(x + 7, 343, 0xFFFFFFFF, str);
+            } else {
+                MessageSpritePtr->descriptor = 38;
+                MessageSpritePtr->color1 = 0x02B15DFF;
+                x = 480.0f * (1.0f - dot) + 320.0f * dot;
+                DrawSpriteTinted(MessageSpritePtr, x, 345);
+                sprintf(str, "%d", RaceContexts[RacersBehindFar[i]].rank + 1);
+                DrawText(x + 7, 343, 0xFFFFFFFF, str);
+            }
+        }
+        for (i = 0; i < NumRacersBehindMid; i++) {
+            toOther.x = pos.x - JetSkis[RacersBehindMid[i]].position.x;
+            toOther.y = pos.y - JetSkis[RacersBehindMid[i]].position.y;
+            toOther.z = pos.z - JetSkis[RacersBehindMid[i]].position.z;
+            mag = VECMag(&toOther);
+            toOther.x /= mag;
+            toOther.y /= mag;
+            toOther.z /= mag;
+            dot = PSVECDotProduct(&forward, &toOther);
+            PSVECCrossProduct(&forward, &toOther, &cross);
+            if (cross.y < 0.0f) {
+                MessageSpritePtr->descriptor = 21;
+                MessageSpritePtr->color1 = 0xDFF01DFF;
+                x = 160.0f * (1.0f - dot) + 320.0f * dot;
+                DrawSpriteTinted(MessageSpritePtr, x, 333);
+                sprintf(str, "%d", RaceContexts[RacersBehindMid[i]].rank + 1);
+                DrawText(x + 9, 337, 0xFFFFFFFF, str);
+            } else {
+                MessageSpritePtr->descriptor = 21;
+                MessageSpritePtr->color1 = 0xDFF01DFF;
+                x = 480.0f * (1.0f - dot) + 320.0f * dot;
+                DrawSpriteTinted(MessageSpritePtr, x, 333);
+                sprintf(str, "%d", RaceContexts[RacersBehindMid[i]].rank + 1);
+                DrawText(x + 9, 337, 0xFFFFFFFF, str);
+            }
+        }
+        for (i = 0; i < NumRacersBehindNear; i++) {
+            toOther.x = pos.x - JetSkis[RacersBehindNear[i]].position.x;
+            toOther.y = pos.y - JetSkis[RacersBehindNear[i]].position.y;
+            toOther.z = pos.z - JetSkis[RacersBehindNear[i]].position.z;
+            mag = VECMag(&toOther);
+            toOther.x /= mag;
+            toOther.y /= mag;
+            toOther.z /= mag;
+            dot = PSVECDotProduct(&forward, &toOther);
+            PSVECCrossProduct(&forward, &toOther, &cross);
+            RacerNearBehindFlags_Unused[RacersBehindNear[i]] = 1;
+            if (cross.y < 0.0f) {
+                x = 160.0f * (1.0f - dot) + 320.0f * dot;
+                r = 204.0f * HudPulseFactor;
+                g = 102.0f * HudPulseFactor;
+                b = 0.0f * HudPulseFactor;
+                MessageSpritePtr->descriptor = 20;
+                if (TransitionStateMaybe == -1) {
+                    MessageSpritePtr->color1 = r << 24 | g << 16 | b << 8 | 0xFF;
+                } else {
+                    MessageSpritePtr->color1 = 0xCC6600FF;
+                }
+                DrawSpriteTinted(MessageSpritePtr, x, 318);
+                sprintf(str, "%d", RaceContexts[RacersBehindNear[i]].rank + 1);
+                DrawText(x + 14, 327, 0xFFFFFFFF, str);
+            } else {
+                x = 480.0f * (1.0f - dot) + 320.0f * dot;
+                r = 204.0f * HudPulseFactor;
+                g = 102.0f * HudPulseFactor;
+                b = 0.0f * HudPulseFactor;
+                MessageSpritePtr->descriptor = 20;
+                if (TransitionStateMaybe == -1) {
+                    MessageSpritePtr->color1 = r << 24 | g << 16 | b << 8 | 0xFF;
+                } else {
+                    MessageSpritePtr->color1 = 0xCC6600FF;
+                }
+                DrawSpriteTinted(MessageSpritePtr, x, 318);
+                sprintf(str, "%d", RaceContexts[RacersBehindNear[i]].rank + 1);
+                DrawText(x + 14, 327, 0xFFFFFFFF, str);
+            }
         }
     }
 }
@@ -1152,6 +1319,279 @@ void DrawRaceHUD(s32 window) {
     GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
 }
 
+// The y offset of each "RETIRE" letter as it drops in, by letter and frame of EndBannerIntroFrames.
+static s16 RetireLetterDropY[6][80] = {
+    {
+        -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -190,
+        -170, -150, -130, -110, -90, -60, -30, -10, 0, 10, 20, 10, 0, -10, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    },
+    {
+        -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -200,
+        -190, -170, -150, -130, -110, -90, -60, -30, -10, 0, 10, 20, 10, 0, -10, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    },
+    {
+        -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -200,
+        -200, -190, -170, -150, -130, -110, -90, -60, -30, -10, 0, 10, 20, 10, 0, -10,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    },
+    {
+        -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -200,
+        -200, -200, -190, -170, -150, -130, -110, -90, -60, -30, -10, 0, 10, 20, 10, 0,
+        -10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    },
+    {
+        -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -200,
+        -200, -200, -200, -190, -170, -150, -130, -110, -90, -60, -30, -10, 0, 10, 20, 10,
+        0, -10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    },
+    {
+        -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -250, -200,
+        -200, -200, -200, -200, -190, -170, -150, -130, -110, -90, -60, -30, -10, 0, 10, 20,
+        10, 0, -10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    },
+};
+// The scale of a buoy miss marker as it pops in, by frame.
+static f32 MissMarkerPopScale[5] = { 0.1f, 0.5f, 0.9f, 1.4f, 1.0f };
+
+// Draws the end of race banners of player `window`: in one player, the retire message (or the time up message of
+// the stunt mode) and the buoy miss markers that caused it; the rank or "FINISH" when the race is over; and the
+// "RETIRE" letters, which drop in and then fall off the screen.
+void DrawRetireHUD(s32 window) {
+    s32 i;
+
+    MenuFadeAlpha = 255;
+    Setup2DRenderState();
+    if (window == 0 && GameKind.numPlayers == 1) {
+        if (RaceContexts[window].stuntModeRemainingTimeMs > 0 && RaceContexts[window].retireStatus == 2) {
+            lbl_8069194C += 10;
+            lbl_8069194C = lbl_8069194C > 100 ? 100 : lbl_8069194C;
+            MessageSpritePtr->descriptor = 11;
+            DrawSpriteUntintedCenteredX(MessageSpritePtr, 320.0f, 117 + lbl_8069194C + lbl_80633088[6]);
+        } else if (RaceContexts[window].retireStatus == 3) {
+            if (EndBannerIntroFrames[window] > 15) {
+                lbl_8069194C += 10;
+                lbl_8069194C = lbl_8069194C > 100 ? 100 : lbl_8069194C;
+            }
+            MessageSpritePtr->descriptor = 40;
+            DrawSpriteUntintedCenteredX(MessageSpritePtr, 320.0f, 117 + lbl_8069194C + lbl_80633088[6]);
+        } else if (RaceContexts[window].retireStatus == 1) {
+            if (EndBannerIntroFrames[window] >= 45) {
+                if (EndBannerIntroFrames[window] == 45) {
+                    lbl_80691950[window]++;
+                    PlaySfx(126, 127, 64);
+                }
+                MissMarkerPopFrame[window][0]++;
+                MissMarkerPopFrame[window][0] = MissMarkerPopFrame[window][0] >= 5 ? 4 : MissMarkerPopFrame[window][0];
+            }
+            if (EndBannerIntroFrames[window] >= 51) {
+                if (EndBannerIntroFrames[window] == 51) {
+                    lbl_80691950[window]++;
+                    PlaySfx(126, 127, 64);
+                }
+                MissMarkerPopFrame[window][1]++;
+                MissMarkerPopFrame[window][1] = MissMarkerPopFrame[window][1] >= 5 ? 4 : MissMarkerPopFrame[window][1];
+            }
+            if (EndBannerIntroFrames[window] >= 57) {
+                if (EndBannerIntroFrames[window] == 57) {
+                    lbl_80691950[window]++;
+                    PlaySfx(126, 127, 64);
+                }
+                MissMarkerPopFrame[window][2]++;
+                MissMarkerPopFrame[window][2] = MissMarkerPopFrame[window][2] >= 5 ? 4 : MissMarkerPopFrame[window][2];
+            }
+            if (EndBannerIntroFrames[window] >= 63) {
+                if (EndBannerIntroFrames[window] == 63) {
+                    lbl_80691950[window]++;
+                    PlaySfx(126, 127, 64);
+                }
+                MissMarkerPopFrame[window][3]++;
+                MissMarkerPopFrame[window][3] = MissMarkerPopFrame[window][3] >= 5 ? 4 : MissMarkerPopFrame[window][3];
+            }
+            if (EndBannerIntroFrames[window] >= 69) {
+                if (EndBannerIntroFrames[window] == 69) {
+                    lbl_80691950[window]++;
+                    PlaySfx(126, 127, 64);
+                }
+                MissMarkerPopFrame[window][4]++;
+                MissMarkerPopFrame[window][4] = MissMarkerPopFrame[window][4] >= 5 ? 4 : MissMarkerPopFrame[window][4];
+            }
+            if (lbl_80633088[6] > 0) {
+                for (i = 0; i < lbl_80691950[window]; i++) {
+                    MessageSpritePtr->descriptor = 10;
+                    DrawSpriteScaledCentered(MessageSpritePtr, i * 45 + 210, 227 + lbl_80633088[6] + rand() % 4,
+                                             MissMarkerPopScale[MissMarkerPopFrame[window][i]],
+                                             MissMarkerPopScale[MissMarkerPopFrame[window][i]]);
+                    MessageSpritePtr->descriptor = 9;
+                    DrawSpriteScaledCentered(MessageSpritePtr, i * 45 + 210, 227 + lbl_80633088[6] + rand() % 4,
+                                             MissMarkerPopScale[MissMarkerPopFrame[window][i]],
+                                             MissMarkerPopScale[MissMarkerPopFrame[window][i]]);
+                }
+            } else {
+                for (i = 0; i < lbl_80691950[window]; i++) {
+                    MessageSpritePtr->descriptor = 10;
+                    DrawSpriteScaledCentered(MessageSpritePtr, i * 45 + 210, 227.0f,
+                                             MissMarkerPopScale[MissMarkerPopFrame[window][i]],
+                                             MissMarkerPopScale[MissMarkerPopFrame[window][i]]);
+                    MessageSpritePtr->descriptor = 9;
+                    DrawSpriteScaledCentered(MessageSpritePtr, i * 45 + 210, 227.0f,
+                                             MissMarkerPopScale[MissMarkerPopFrame[window][i]],
+                                             MissMarkerPopScale[MissMarkerPopFrame[window][i]]);
+                }
+            }
+            for (i = 0; i < MaxBuoyMisses; i++) {
+                if (4 - MissMarkerPopFrame[window][4 - i] > 0) {
+                    MessageSpritePtr->descriptor = 10;
+                    DrawSpriteScaledCentered(MessageSpritePtr, i * 45 + 25, 400.0f,
+                                             MissMarkerPopScale[4 - MissMarkerPopFrame[window][4 - i]],
+                                             MissMarkerPopScale[4 - MissMarkerPopFrame[window][4 - i]]);
+                    MessageSpritePtr->descriptor = 9;
+                    DrawSpriteScaledCentered(MessageSpritePtr, i * 45 + 25, 400.0f,
+                                             MissMarkerPopScale[4 - MissMarkerPopFrame[window][4 - i]],
+                                             MissMarkerPopScale[4 - MissMarkerPopFrame[window][4 - i]]);
+                }
+            }
+        }
+    }
+    MenuFadeAlpha = EndBannerAlpha[window];
+    switch (GameKind_80690fe6) {
+    case 0:
+        if (RaceContexts[window].raceFinished) {
+            if (lbl_80691930) {
+                PlaceSpritePtr->descriptor = RaceContexts[window].rank;
+                DrawSpriteScaledCenteredX(PlaceSpritePtr, 320, 180, EndBannerScale[window], EndBannerScale[window]);
+                if (MenuFadeAlpha < 20) {
+                    IsRaceEndLeaderboardCameraActive = TRUE;
+                }
+            } else {
+                if (EndBannerState[window] == 2 && EndBannerScale[window] == 1.0f && EndBannerAlpha[window] == 0) {
+                    lbl_80691930 = 1;
+                    EndBannerScale[window] = 0.1f;
+                }
+                EndBannerState[window] = 2;
+                MessageSpritePtr->descriptor = 15;
+                DrawSpriteScaledCenteredX(MessageSpritePtr, 320, 180, EndBannerScale[window], EndBannerScale[window]);
+            }
+        }
+        break;
+    case 3:
+        if (RaceContexts[window].retireStatus) {
+            EndBannerState[window] = 2;
+            if (TransitionStateMaybe == -1) {
+                MenuFadeAlpha = 128.0f + 128.0f * HudSlowPulseFactor;
+            } else {
+                MenuFadeAlpha = 255;
+            }
+            MessageSpritePtr->descriptor = 37;
+            if (GameKind.numPlayers > 2) {
+                if (window >= 2) {
+                    DrawSpriteScaledCenteredX(MessageSpritePtr, 320, 140, 2.0f * EndBannerScale[window], 2.0f * EndBannerScale[window]);
+                } else {
+                    DrawSpriteScaledCenteredX(MessageSpritePtr, 320, 180, 2.0f * EndBannerScale[window], 2.0f * EndBannerScale[window]);
+                }
+            } else {
+                DrawSpriteScaledCenteredX(MessageSpritePtr, 320, 200, EndBannerScale[window], EndBannerScale[window]);
+            }
+            MenuFadeAlpha = EndBannerAlpha[window];
+        } else if (RaceContexts[window].raceFinished && GameKind.unk10 == 0) {
+            EndBannerState[window] = 2;
+            if (TransitionStateMaybe == -1) {
+                MenuFadeAlpha = 128.0f + 128.0f * HudSlowPulseFactor;
+            } else {
+                MenuFadeAlpha = 255;
+            }
+            PlaceSpritePtr->descriptor = RaceContexts[window].rank;
+            if (GameKind.numPlayers > 2) {
+                if (window >= 2) {
+                    DrawSpriteScaledCenteredX(PlaceSpritePtr, 320, 140, 2.0f * EndBannerScale[window], 2.0f * EndBannerScale[window]);
+                } else {
+                    DrawSpriteScaledCenteredX(PlaceSpritePtr, 320, 180, 2.0f * EndBannerScale[window], 2.0f * EndBannerScale[window]);
+                }
+            } else {
+                DrawSpriteScaledCenteredX(PlaceSpritePtr, 320, 200, EndBannerScale[window], EndBannerScale[window]);
+            }
+            MenuFadeAlpha = EndBannerAlpha[window];
+        } else if (RaceContexts[window].raceFinished && GameKind.unk10 == 1) {
+            EndBannerState[window] = 2;
+            if (TransitionStateMaybe == -1) {
+                MenuFadeAlpha = 128.0f + 128.0f * HudSlowPulseFactor;
+            } else {
+                MenuFadeAlpha = 255;
+            }
+            MessageSpritePtr->descriptor = 15;
+            if (GameKind.numPlayers > 2) {
+                if (window >= 2) {
+                    DrawSpriteScaledCenteredX(MessageSpritePtr, 320, 140, 2.0f * EndBannerScale[window], 2.0f * EndBannerScale[window]);
+                } else {
+                    DrawSpriteScaledCenteredX(MessageSpritePtr, 320, 180, 2.0f * EndBannerScale[window], 2.0f * EndBannerScale[window]);
+                }
+            } else {
+                DrawSpriteScaledCenteredX(MessageSpritePtr, 320, 200, EndBannerScale[window], EndBannerScale[window]);
+            }
+            MenuFadeAlpha = EndBannerAlpha[window];
+        }
+        break;
+    case 1:
+    case 2:
+        if (RaceContexts[0].raceFinished) {
+            EndBannerState[window] = 2;
+            MessageSpritePtr->descriptor = 15;
+            DrawSpriteScaledCenteredX(MessageSpritePtr, 320, 150, EndBannerScale[window], EndBannerScale[window]);
+        }
+        break;
+    }
+    if (lbl_80691968 && (EndBannerState[window] == 1 || EndBannerState[window] == 2)) {
+        MenuFadeAlpha = 255;
+        for (i = 0; i < 6; i++) {
+            MessageSpritePtr->descriptor = RetireLetterDescriptors[i];
+            DrawSpriteUntinted(MessageSpritePtr, RetireLetterX[i],
+                               160 + RetireLetterDropY[i][EndBannerIntroFrames[window]] + lbl_806330D8[i]);
+            if (EndBannerState[window] == 2 && lbl_806330B8[6] == 0) {
+                if (lbl_806330C8[6] < 3 && lbl_806330C8[6] >= 0) {
+                    if (lbl_806330C8[6] == 0) {
+                        lbl_806330D8[i] = lbl_806330D8[i] - 1.5f * lbl_806330E4[i];
+                    }
+                    if (lbl_806330C8[6] == 1) {
+                        lbl_806330D8[i] = lbl_806330D8[i] - 1.2f * lbl_806330E4[i];
+                    }
+                    if (lbl_806330C8[6] == 2) {
+                        lbl_806330D8[i] -= lbl_806330E4[i];
+                    }
+                } else {
+                    lbl_806330D8[i] += lbl_806330E4[i];
+                    lbl_806330E4[i] = lbl_806330E4[i] + 0.2f * lbl_806330E4[i];
+                }
+                lbl_806330D8[i] = lbl_806330D8[i] > 500 ? 500 : lbl_806330D8[i];
+            }
+        }
+    } else if (GameKind.numPlayers == 1 && window == 0) {
+        MenuFadeAlpha = 255;
+        if (RaceContexts[0].retireStatus && EndBannerState[window] == 0) {
+            EndBannerScale[window] = 0.1f;
+            for (i = 0; i < 7; i++) {
+                lbl_80633098[i] = rand() % 9 + 10;
+                lbl_806330A8[i] = rand() % 4 + 3;
+            }
+            EndBannerState[window] = 1;
+            lbl_80691968 = 1;
+        }
+    }
+    MenuFadeAlpha = 255;
+}
+
 // Draws the championship HUD of player `window`: the total time, the lap, the split popup, the buoy miss
 // markers, the rank grid and the rank, the turbo meter and the racers behind.
 void DrawChampionshipRaceHUD(s32 window) {
@@ -1520,8 +1960,8 @@ void UpdateHeadIconGridAnim(s32 player) {
                 HeadIconGridAnims[player].shownRank++;
                 HeadIconGridAnims[player].state = 3;
                 HeadIconGridAnims[player].pulseActive = 0;
-                HeadIconGridAnims[player].targetX = HeadIconGridSlotPositions[0][HeadIconGridAnims[player].shownRank].x;
-                HeadIconGridAnims[player].targetY = HeadIconGridSlotPositions[0][HeadIconGridAnims[player].shownRank].y;
+                HeadIconGridAnims[player].targetX = HeadIconGridSlotPositions[HeadIconGridAnims[player].shownRank].x;
+                HeadIconGridAnims[player].targetY = HeadIconGridSlotPositions[HeadIconGridAnims[player].shownRank].y;
             } else {
                 HeadIconGridAnims[player].state = 1;
             }
@@ -1533,8 +1973,8 @@ void UpdateHeadIconGridAnim(s32 player) {
             if (RaceContexts[player].rank < HeadIconGridAnims[player].shownRank) {
                 HeadIconGridAnims[player].shownRank--;
                 HeadIconGridAnims[player].state = 2;
-                HeadIconGridAnims[player].targetX = HeadIconGridSlotPositions[0][HeadIconGridAnims[player].shownRank].x;
-                HeadIconGridAnims[player].targetY = HeadIconGridSlotPositions[0][HeadIconGridAnims[player].shownRank].y;
+                HeadIconGridAnims[player].targetX = HeadIconGridSlotPositions[HeadIconGridAnims[player].shownRank].x;
+                HeadIconGridAnims[player].targetY = HeadIconGridSlotPositions[HeadIconGridAnims[player].shownRank].y;
             } else {
                 HeadIconGridAnims[player].state = 1;
             }
@@ -1646,7 +2086,7 @@ void DrawHeadIconGridHUD(void) {
         } else {
             HeadIconSpritePtr->descriptor = 9;
         }
-        DrawSpriteUntinted(HeadIconSpritePtr, HeadIconGridSlotPositions[0][i].x, HeadIconGridSlotPositions[0][i].y);
+        DrawSpriteUntinted(HeadIconSpritePtr, HeadIconGridSlotPositions[i].x, HeadIconGridSlotPositions[i].y);
         SetFont(3);
         sprintf(str, "%d", i + 1);
         if (i == RaceContexts[0].rank && HeadIconGridAnims[0].state == 1) {
@@ -1658,9 +2098,9 @@ void DrawHeadIconGridHUD(void) {
             } else {
                 color = 0xFFF829FF;
             }
-            DrawText(HeadIconGridSlotPositions[0][i].x + 3, HeadIconGridSlotPositions[0][i].y + 6, color, str);
+            DrawText(HeadIconGridSlotPositions[i].x + 3, HeadIconGridSlotPositions[i].y + 6, color, str);
         } else {
-            DrawText(HeadIconGridSlotPositions[0][i].x + 3, HeadIconGridSlotPositions[0][i].y + 6, 0xFFFFFFFF, str);
+            DrawText(HeadIconGridSlotPositions[i].x + 3, HeadIconGridSlotPositions[i].y + 6, 0xFFFFFFFF, str);
         }
     }
     for (i = 0; i < 8; i++) {
@@ -1668,8 +2108,8 @@ void DrawHeadIconGridHUD(void) {
             if (i == HeadIconGridAnims[j].shownRank && RaceContexts[j].raceFinished) {
                 if (j == 0) {
                     HeadIconSpritePtr->descriptor = 8;
-                    DrawSpriteUntinted(HeadIconSpritePtr, HeadIconGridSlotPositions[0][i].x,
-                                       HeadIconGridSlotPositions[0][i].y);
+                    DrawSpriteUntinted(HeadIconSpritePtr, HeadIconGridSlotPositions[i].x,
+                                       HeadIconGridSlotPositions[i].y);
                     r = 255.0f * HudPulseFactor;
                     g = 248.0f * HudPulseFactor;
                     b = 41.0f * HudPulseFactor;
@@ -1679,14 +2119,14 @@ void DrawHeadIconGridHUD(void) {
                         color = 0xFFF829FF;
                     }
                     sprintf(str, "%d", i + 1);
-                    DrawText(HeadIconGridSlotPositions[0][i].x + 3, HeadIconGridSlotPositions[0][i].y + 6, color, str);
+                    DrawText(HeadIconGridSlotPositions[i].x + 3, HeadIconGridSlotPositions[i].y + 6, color, str);
                 } else {
                     HeadIconSpritePtr->descriptor = 8;
-                    DrawSpriteUntinted(HeadIconSpritePtr, HeadIconGridSlotPositions[0][i].x,
-                                       HeadIconGridSlotPositions[0][i].y);
+                    DrawSpriteUntinted(HeadIconSpritePtr, HeadIconGridSlotPositions[i].x,
+                                       HeadIconGridSlotPositions[i].y);
                     SetFont(3);
                     sprintf(str, "%d", i + 1);
-                    DrawText(HeadIconGridSlotPositions[0][i].x + 3, HeadIconGridSlotPositions[0][i].y + 6, 0xFF0000FF,
+                    DrawText(HeadIconGridSlotPositions[i].x + 3, HeadIconGridSlotPositions[i].y + 6, 0xFF0000FF,
                              str);
                 }
             }
@@ -1769,6 +2209,125 @@ void DrawClassificationRaceTime(s32 timeMs, s32 x, s32 y, BOOL highlight) {
         color = 0xFFFFFFFF;
     }
     DrawText(x, y, color, str);
+}
+
+// The end of race classification of the championship: each racer's head icon pops into its row in finishing order,
+// then its total time is shown.
+// TODO: registers: `i` is in r24 here and r23 in the original, and the last loop swaps `i` and `x`; declaration orders,
+// `x = i = 0` and the order of the steps don't fix it.
+void DrawChampionshipRaceEndClassificationHUD(void) {
+    char str[32]; // TODO: the size is a guess from the frame
+    s32 i;
+    s32 j;
+    u32 color;
+    s32 r;
+    s32 g;
+    s32 b;
+    s32 x;
+    f32 scale;
+
+    DrawTranslucentBlackBackground();
+    lbl_806918CA += 50;
+    lbl_806918CA = lbl_806918CA > 255 ? 255 : lbl_806918CA;
+    MenuFadeAlpha = lbl_806918CA;
+    for (i = 0; i < 8; i++) {
+        if (RaceContexts[i].raceFinished && ClassificationIconPopFrame[RaceContexts[i].rank] > 0) {
+            HeadIconSpritePtr->descriptor = JetSkis[i].character;
+            scale = 1.3f + ClassificationIconPopScale[ClassificationIconPopFrame[RaceContexts[i].rank]];
+            DrawSpriteScaledCentered(HeadIconSpritePtr, RaceContexts[i].rank * 25 + 154,
+                                     ClassificationSlotPositions[RaceContexts[i].rank].y, scale, scale);
+        }
+    }
+    for (i = x = 0; i < 8; i++, x += 25) {
+        if (i == RaceContexts[0].rank) {
+            HeadIconSpritePtr->descriptor = 10;
+        } else {
+            HeadIconSpritePtr->descriptor = 9;
+        }
+        DrawSpriteScaledCentered(HeadIconSpritePtr, x + 140, ClassificationSlotPositions[i].y, 1.3f, 1.3f);
+        SetFont(8);
+        sprintf(str, "%d", i + 1);
+        if (i == RaceContexts[0].rank) {
+            r = 255.0f * HudPulseFactor;
+            g = 248.0f * HudPulseFactor;
+            b = 41.0f * HudPulseFactor;
+            if (TransitionStateMaybe == -1) {
+                color = r << 24 | g << 16 | b << 8 | 0xFF;
+            } else {
+                color = 0xFFF829FF;
+            }
+            DrawText(x + 142, ClassificationSlotPositions[i].y - 8, color, str);
+        } else {
+            DrawText(x + 142, ClassificationSlotPositions[i].y - 8, 0xFFFFFFFF, str);
+        }
+    }
+    for (i = x = 0; i < 8; i++, x += 25) {
+        for (j = 0; j < 8; j++) {
+            if (i == RaceContexts[j].rank && RaceContexts[j].raceFinished) {
+                if (j == 0) {
+                    HeadIconSpritePtr->descriptor = 8;
+                    DrawSpriteScaledCentered(HeadIconSpritePtr, x + 140, ClassificationSlotPositions[i].y, 1.3f,
+                                             1.3f);
+                    r = 255.0f * (1.0f - HudPulseFactor) + 80.0f * HudPulseFactor;
+                    g = 200.0f * (1.0f - HudPulseFactor) + 80.0f * HudPulseFactor;
+                    b = 0.0f * (1.0f - HudPulseFactor) + 80.0f * HudPulseFactor;
+                    if (TransitionStateMaybe == -1) {
+                        color = r << 24 | g << 16 | b << 8 | 0xFF;
+                    } else {
+                        color = 0xFFF829FF;
+                    }
+                    SetFont(8);
+                    sprintf(str, "%d", i + 1);
+                    DrawText(x + 142, ClassificationSlotPositions[i].y - 8, color, str);
+                    if (ClassificationRowDelay[i] > 0) {
+                        if (i > 0) {
+                            if (ClassificationRowDelay[i - 1] == 0) {
+                                ClassificationRowDelay[i]--;
+                                ClassificationRowDelay[i] = ClassificationRowDelay[i] < 0 ? 0 : ClassificationRowDelay[i];
+                            }
+                        } else {
+                            ClassificationRowDelay[i]--;
+                            ClassificationRowDelay[i] = ClassificationRowDelay[i] < 0 ? 0 : ClassificationRowDelay[i];
+                        }
+                    } else {
+                        ClassificationIconPopFrame[i]++;
+                        ClassificationIconPopFrame[i] = ClassificationIconPopFrame[i] >= 8 ? 7 : ClassificationIconPopFrame[i];
+                        if (ClassificationIconPopFrame[i] == 7) {
+                            DrawClassificationRaceTime(RaceContexts[j].curTotalTimeMs, x + 223,
+                                                       ClassificationSlotPositions[i].y - 8, TRUE);
+                        }
+                    }
+                } else {
+                    HeadIconSpritePtr->descriptor = 8;
+                    DrawSpriteScaledCentered(HeadIconSpritePtr, x + 140, ClassificationSlotPositions[i].y, 1.3f,
+                                             1.3f);
+                    SetFont(8);
+                    sprintf(str, "%d", i + 1);
+                    DrawText(x + 142, ClassificationSlotPositions[i].y - 8, 0xFF0000FF, str);
+                    if (ClassificationRowDelay[i] > 0) {
+                        if (i > 0) {
+                            if (ClassificationRowDelay[i - 1] == 0) {
+                                ClassificationRowDelay[i]--;
+                                ClassificationRowDelay[i] = ClassificationRowDelay[i] < 0 ? 0 : ClassificationRowDelay[i];
+                            }
+                        } else {
+                            ClassificationRowDelay[i]--;
+                            ClassificationRowDelay[i] = ClassificationRowDelay[i] < 0 ? 0 : ClassificationRowDelay[i];
+                        }
+                    } else {
+                        ClassificationIconPopFrame[i]++;
+                        ClassificationIconPopFrame[i] = ClassificationIconPopFrame[i] >= 8 ? 7 : ClassificationIconPopFrame[i];
+                        if (ClassificationIconPopFrame[i] == 7) {
+                            DrawClassificationRaceTime(RaceContexts[j].curTotalTimeMs, x + 223,
+                                                       ClassificationSlotPositions[i].y - 8, FALSE);
+                        }
+                    }
+                }
+                break;
+            }
+        }
+    }
+    MenuFadeAlpha = 255;
 }
 
 // Draws the speed in km/h of player `player`: in the split screen windows at (x, y) when `multiplayer` is set,

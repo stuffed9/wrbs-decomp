@@ -61,9 +61,12 @@
   Its `.data` strings are reached from the pool base `lbl_8025FD60` (`addis; subi`), so VerifyQuickViewScene waits for `.data`.
   Its `.bss` from `0x805A4E70` holds `Animals`, `AnimalOBBs`, `AnimalPrisms` (128 entries, the limit in RegisterAnimalPrisms), then `lbl_805ADB08` (80 `FileContents`, one per animal type, filled by InitAndLoadAnimals), `lbl_805ADD88` (80 `DVDFileInfo` copies of the Animals.all file info), `AnimalsAllEntryTable` and `AnimalQvStructArray`.
   `AnimalTypes`, `ScenePointer`, `ObjectPointer` and its other `.sbss` globals are still `extern`.
-- **wrStatus.c** (the race HUD) is one TU (`find_tu_boundaries.py` and `score_tu_boundaries.py` find no boundary inside it); 44 of 47 functions are written (not `DrawRetireHUD`, `DrawChampionshipRaceEndClassificationHUD` and `DrawRacersBehindIndicatorsHUD`).
+- **wrStatus.c** (the race HUD) is one TU (`find_tu_boundaries.py` and `score_tu_boundaries.py` find no boundary inside it); all 47 functions are written, and 24 match.
+  `DrawChampionshipRaceEndClassificationHUD` is 24 lines off, registers only (see its `TODO`).
   `DrawRaceHUD` is frame-only (0x18 bytes short), and `DrawTimeAttackRaceHUD` and `DrawChampionshipRaceHUD` are 3 lines off each, for the same reused load (see their `TODO`).
   Its `.data` (from 0x802E36D0) is defined up to `StartSignalFilenames` (tables with placeholder types, then the literals in function order); the panic strings come next.
+  `RetireLetterDropY` and `MissMarkerPopScale` (DrawRetireHUD, `lbl_802E3A38` in symbols.txt, which covers both) are defined too, but not at their place: the panic strings and DrawRaceHUD's jump table come between, so their offsets from the pool base differ until the rest of `.data` is in.
+  The `.rodata` after `HeadIconGridSlotPositions` is a second object, `ClassificationSlotPositions`: the original reaches it as `base + rank * 4 + 0x20`, which `[1][rank]` doesn't give.
   Its `.bss` is one pool based at 0x80632F90 (to 0x80632F90 + 0x728): statics, then the globals `StuntScoreNotifications` (0x534) and `RacersBehindFar`/`Mid`/`Near` (0x6F4).
   The first 0x3EC bytes and 0x494..0x534 are placeholder arrays, and `PoolOrderPlaceholder` (fabricated) keeps `StuntScoreNotifications` before the `RacersBehind` arrays until InitRaceTutorialHudState is written.
   Its `.sbss`/`.sdata` globals are still `extern`; the `.sdata` blink states are function-local statics (DrawTurboHUD, DrawReplayHUD, DrawTurboMultiplayerHUD).
