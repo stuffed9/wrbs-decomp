@@ -12,14 +12,14 @@ typedef struct STREAM_BUFFER {
 static ARQRequest AramQueue[16];
 static STREAM_BUFFER AramStreamBuffers[64];
 
-static STREAM_BUFFER* AramIdleStreamBuffers;
-static STREAM_BUFFER* AramFreeStreamBuffers;
-static STREAM_BUFFER* AramUsedStreamBuffers;
-static u32 AramStream;
-static u32 AramWrite;
 static u32 AramTop;
+static u32 AramWrite;
+static u32 AramStream;
 static volatile u8 AramQueueWrite;
 static volatile u8 AramQueueValid;
+static STREAM_BUFFER* AramUsedStreamBuffers;
+static STREAM_BUFFER* AramFreeStreamBuffers;
+static STREAM_BUFFER* AramIdleStreamBuffers;
 
 void InitStreamBuffers(void);
 

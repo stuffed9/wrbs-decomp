@@ -424,15 +424,14 @@ s32 DataRemoveFX(u16 gid) {
     return 0;
 }
 
-// TODO: one instruction differs: the original stores num with a plain slwi on main, ours has a clrlslwi because main is u16 (s32 gives 4 lines, scheduling).
 s32 DataInsertMacro(u16 mid, void* macroaddr) {
-    u16 main;
+    s32 main;
     s32 pos;
     s32 base;
     s32 i;
 
     HwDisableIrq();
-    main = (mid >> 6) & 0x3FF;
+    main = mid >> 6;
 
     if (DataMacMainTab[main].num == 0) {
         pos = base = DataMacMainTab[main].subTabIndex = DataMacTotal;

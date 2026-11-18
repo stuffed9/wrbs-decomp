@@ -898,12 +898,10 @@ void SeqCrossFade(SND_CROSSFADE* ci, u32* new_seqId, u8 irq_call) {
     }
 }
 
-// TODO: the original shifts by a register (li 1 / slw / sraw, li 9 for the 7-bit case); this gives slwi/srawi.
-// Tried: shift as a local, as an inline parameter of s32, u8 and s16, and volatile.
 static inline s16 SignExtend(s16 v, s32 bits) {
-    s32 shift = 16 - bits;
-
-    return (s16)(v << shift) >> shift;
+    v <<= 16 - bits;
+    v >>= 16 - bits;
+    return v;
 }
 
 static u8* GetStreamValue(u8* stream, u16* deltaTime, s16* deltaData) {

@@ -38,7 +38,7 @@ u32 SndConvert2Ms(u32 time);
 u32 MacStart(u16 macid, u8 priority, u8 maxVoices, u16 allocId, u8 key, u8 vol, u8 panning, u8 midi, u8 midiSet,
              u8 section, u16 step, u16 trackid, u8 new_vid, u8 vGroup, u8 studio, u32 itd);
 void MacHandle(u32 deltaTime);
-void MacInit(u8* auxBMIDI, u8* auxAMIDI, SYNTH_ITD* itd);
+void MacInit(void);
 void MacSampleEndNotify(SYNTH_VOICE* sv);
 void MacSetExternalKeyoff(SYNTH_VOICE* sv);
 void MacSetPedalState(SYNTH_VOICE* svoice, u32 state);
@@ -423,11 +423,10 @@ static inline void McmdSetADSRFromCtrl(SYNTH_VOICE* svoice, MSTEP* cstep) {
     svoice->cFlags |= 0x100;
 }
 
-// TODO: the original compares sl with cmplwi after srawi; ours gives cmpwi (u32 sl adds a register copy).
 void McmdSetPitchADSR(SYNTH_VOICE* svoice, MSTEP* cstep) {
     ADSR_INFO adsr;
     ADSR_INFO* adsr_ptr;
-    s32 sl;
+    u32 sl;
     s32 ascale;
     s32 dscale;
 
@@ -466,8 +465,7 @@ void McmdSetPitchADSR(SYNTH_VOICE* svoice, MSTEP* cstep) {
     svoice->pitchADSR.data.dls.aMode = 0;
     svoice->pitchADSR.data.dls.aTime = AdsrConvertTimeCents(adsr.data.dls.atime);
     svoice->pitchADSR.data.dls.dTime = AdsrConvertTimeCents(adsr.data.dls.dtime);
-    sl = (adsr.data.dls.slevel >> 2);
-    if (sl > 0x3ff) {
+    if ((sl = (adsr.data.dls.slevel >> 2)) > 0x3ff) {
         sl = 0x3ff;
     }
 
@@ -479,9 +477,9 @@ void McmdSetPitchADSR(SYNTH_VOICE* svoice, MSTEP* cstep) {
 
 void DoPanningSetup(SYNTH_VOICE* svoice, MSTEP* cstep, u8 pi) {
     s32 width;
-    u32 mstime;
-    // TODO: registers differ (the original keeps width in r30 straight from the shift)
-    svoice->panTime[pi] = width = (u16)(cstep->para[0] >> 16);
+    s8 mstime;
+    width = (u16)(cstep->para[0] >> 16);
+    svoice->panTime[pi] = width;
     SndConvertMs(&svoice->panTime[pi]);
     mstime = (s8)(cstep->para[1]);
     svoice->panning[pi] = ((u8)(cstep->para[0] >> 8)) << 16;
@@ -700,6 +698,7 @@ void VarSet32(SYNTH_VOICE* svoice, u32 ctrl, u8 index, s32 v) {
 }
 
 // TODO: the original calls VarGet32 and VarSet32 through bl; ours inlines them (not solved: static inline made it worse, no symbol).
+// With all three calls forced to bl (#pragma dont_inline, diagnosis only) 69 lines are still wrong, so more than the inlining differs.
 void McmdVarCalculation(SYNTH_VOICE* svoice, MSTEP* cstep, u8 op) {
     s16 s1;
     s16 s2;
@@ -1711,7 +1710,7 @@ u32 MacStart(u16 macid, u8 priority, u8 maxVoices, u16 allocId, u8 key, u8 vol, 
     return (u32)-1;
 }
 
-void MacInit(u8* auxBMIDI, u8* auxAMIDI, SYNTH_ITD* itd) {
+void MacInit(void) {
     u32 i;
 
     MacActiveMacroRoot = 0;

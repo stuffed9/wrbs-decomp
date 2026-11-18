@@ -93,6 +93,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **`li r0, N; sraw rD, rS, r0` for a constant shift is a compound assignment.**
   `x >> 2` gives `srawi`, or folds with a mask into `extrwi`, while `x >>= 2` loads the count into a register.
   Seen here: `u8 zoneIdx = zone & 0xC; zoneIdx >>= 2;` (GetAmbientZoneReverb, 5 wrong lines to 0, and UpdateAmbientZoneCrossfadeMaybe_8003d584, 17 to 0); MemCardUpdate has the same shape for `lbl_80691AB4 >>= 1`.
+  Seen here too with one count register for both shifts of a sign extension (`li r4, 1; slw; extsh; sraw r0, r0, r4`): `v <<= 16 - bits; v >>= 16 - bits; return v;` on an `s16` parameter of an inline helper (GetStreamValue in seq.c, 6 wrong lines to 0), where `(s16)(v << shift) >> shift` with a local or a parameter `shift` gave `slwi`/`srawi`.
+- **A mask that the value already fits in can cost a `clrlwi` later**: with a `u16 mid`, `u16 main = (mid >> 6) & 0x3FF` gave `clrlslwi r0, r0, 16, 2` at a later index, and `s32 main = mid >> 6` gave the original's `slwi` (DataInsertMacro, 1 wrong line to 0; its sibling functions keep the `& 0x3FF` and match).
 - **Integer constants fold only when they are next to each other in the expression**: `n * 20 * sizeof(Mtx)` is `(n * 20) * 48`, two `mulli`s (`0x14`, then `0x30`), while `20 * sizeof(Mtx) * n` folds to one `mulli 0x3C0`.
   Seen here: `OSAlloc(20 * sizeof(Mtx) * NumHumanPlayers)` (InitJetSkiMemory, 10 wrong lines to 6, the rest data offsets).
 - **`cmplw` followed by `divw` on one parameter can be a signed parameter compared with an unsigned field.**

@@ -31,6 +31,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `if (x == -1) { skipped++; continue; }` with `skipped` never read again gave it, and without `skipped++` the compiler wrote `beq end` (wrPause's confirmation lists, copied from the pause lists, which do use `skipped`).
 - **Code repeated in each branch is in the source.**
   MWCC doesn't duplicate tails, so if every branch ends with the same store, write it in every branch (SoundQueueUnlink).
+  Seen here too with a computation: an int-to-float conversion and a product in each arm of `if (sv->track != 0xFF)` were `voiceVol = ...` written in both arms (ZeroOffsetHandler, 89 wrong lines to 18, not solved yet); with one variable for `vol` and `f` (`vol *= ...` in one arm only, the `else` arm only the shared line), the arms came out merged again.
 - **Store then re-read** (`stw; lwz; cmpwi`) means two statements: `x--; if (x == 0)`, not `if (--x == 0)`, which gives `subic.`.
 - **`li rN, 1` ... `li rN, 0`, then `cmpwi rN, 0; beq`** is a condition compared with 0: `if ((x < -1.0f || x > 1.0f) != 0)` (acos), `if ((negX && !negY) != 0)` (atan2).
   A plain `if (a || b)` branches directly; `== 1` and `!!` don't give the flag, and neither does a named `int` local in atan2 (right code, wrong frame).

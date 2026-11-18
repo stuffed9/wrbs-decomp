@@ -178,8 +178,6 @@ void HwBreak(u32 v) {
     DspVoice[v].changed[SalTimeOffset] |= 0x20;
 }
 
-// TODO: 3 lines: in case 0 the original shifts into sl's register, ours shifts into r0 and copies it after the compare.
-// The permuter only matches with a dead assignment to sl earlier in case 0.
 void HwSetADSR(u32 v, void* _adsr, u8 mode) {
     u32 sl;
     ADSR_INFO* adsr = (ADSR_INFO*)_adsr;
@@ -189,8 +187,7 @@ void HwSetADSR(u32 v, void* _adsr, u8 mode) {
         DspVoice[v].adsr.mode = 0;
         DspVoice[v].adsr.data.linear.aTime = adsr->data.linear.atime;
         DspVoice[v].adsr.data.linear.dTime = adsr->data.linear.dtime;
-        sl = adsr->data.linear.slevel << 3;
-        if (sl > 0x7FFF) {
+        if ((sl = adsr->data.linear.slevel << 3) > 0x7FFF) {
             sl = 0x7FFF;
         }
         DspVoice[v].adsr.data.linear.sLevel = sl;

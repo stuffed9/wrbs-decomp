@@ -56,7 +56,7 @@ void HwSetMesgCallback(void (*callback)(u32 mesg, u32 voiceID));
 u32 MacStart(u16 macid, u8 priority, u8 maxVoices, u16 allocId, u8 key, u8 vol, u8 panning, u8 midi, u8 midiSet,
              u8 section, u16 step, u16 trackid, u8 new_vid, u8 vGroup, u8 studio, u32 itd);
 void MacHandle(u32 deltaTime);
-void MacInit(u8* auxBMIDI, u8* auxAMIDI, SYNTH_ITD* itd);
+void MacInit(void);
 void MacSampleEndNotify(SYNTH_VOICE* sv);
 void MacSetExternalKeyoff(SYNTH_VOICE* sv);
 void MacSetPedalState(SYNTH_VOICE* svoice, u32 state);
@@ -527,8 +527,9 @@ end:
     }
 }
 
-// TODO: the original computes voiceVol in both arms of the `track != 0xFF` test (the join is duplicated), so the volume int-to-float conversion happens inside the arm.
-// Ours keeps one join; nothing else differs (89 lines, all from this shift and the stack slots).
+// TODO: 18 lines left in the `track != 0xFF` arms: the original keeps vol in f's register (no fmr in the else arm)
+// and converts sv->volume into the higher stack slot. `voiceVol = ... * (vol = f * ...)` in the first arm gets to 5,
+// but nobody would write it; vol as the only variable (`vol *= ...`) merges the arms again.
 static void ZeroOffsetHandler(u32 i) {
     SYNTH_VOICE* sv;
     u32 lowDeltaTime;
@@ -577,10 +578,11 @@ static void ZeroOffsetHandler(u32 i) {
 
     if (sv->track != 0xFF) {
         vol = f * ((1.f / 127.f) * (f32)SynthTrackVolume[sv->track]);
+        voiceVol = (f32)sv->volume * (1.f / (8192.f * 1016.f)) * vol;
     } else {
         vol = f;
+        voiceVol = (f32)sv->volume * (1.f / (8192.f * 1016.f)) * vol;
     }
-    voiceVol = (f32)sv->volume * (1.f / (8192.f * 1016.f)) * vol;
 
     if (vol != sv->lastVolFaderScale) {
         sv->lastVolFaderScale = vol;
@@ -1163,8 +1165,7 @@ void SynthInit(u32 mixFrq, u32 numVoices) {
         SynthITDDefault[i].music = 0;
     }
 
-    // TODO: the original keeps the three arrays' addresses in r3-r5 through the loop above and passes them to MacInit; only registers differ.
-    MacInit(SynthAuxBMIDI, SynthAuxAMIDI, SynthITDDefault);
+    MacInit();
     VidInit();
     SynthInitAllocationAids();
 

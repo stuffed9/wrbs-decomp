@@ -25,6 +25,9 @@ When a `clrlwi`/`extsh`/`addc` appears or vanishes, or registers move with no ot
   wrJetSkiCpu's author seems to use `int`; try it on a file's locals when registers resist.
 - **A `u32` local that holds a byte-sized index can be a `u8`**, even when it is set with a cast like `(u8)svoice->id`: the code is the same, but the local's rank changes.
   Seen here: `u8 v` instead of the reference's `u32 v` (a voice index that is stored into `u8` list fields) swapped `v` and the pool base into the original's registers (VoiceSetPriority, 14 wrong lines to 6, and to 0 with `v` declared after `vps` and `i`; found by `rewrite_search.py`).
+  Seen here too with a signed byte: `s8 mstime = (s8)cstep->para[1];` instead of the reference's `u32 mstime` swapped two volatile registers into place (DoPanningSetup, 7 wrong lines to 0; found by `rewrite_search.py`).
+- **Values in `r3`-`r5` just before a call with no arguments are not evidence of parameters**: they are free volatile registers.
+  Seen here: SynthInit kept three array addresses in `r3`-`r5` through a loop before `MacInit()`, and an earlier session had given MacInit three unused parameters for them, which put the addresses in `r6`-`r8`; `void MacInit(void)`, as in refs/pkmn-colosseum, matched both functions (26 wrong lines to 0).
 
 ## Expression spelling
 
@@ -70,9 +73,11 @@ When the `mr`/`fmr` around a compare and a branch is in another place.
 - **A branchless clamp to `0..max` whose first `andc` result goes to its own register is two variables, the raw value and the clamped one.**
   Seen here: `u = (k * (x + minX)) >> 12; tx = MAX_ZERO(u); tx = w - 1 - MAX_ZERO(w - 1 - tx);` matched, where reassigning one `tx` (`tx = MAX_ZERO(tx); ...`) kept the original's instructions but reused one register for every step (SampleOverlayTexAlphaAt, 4 wrong lines to 0).
   The permuter found it first, as a no-op wrapper around the first step.
-- **The reverse: a clamp computed straight into the stored register (`slwi r4, r0, 3; cmplwi r4; ble; li r4`) where ours computes into `r0` and copies (`slwi r0; cmplwi r0; mr r4, r0`)**, not solved.
-  Seen here: HwSetADSR's `sl = adsr->data.linear.slevel << 3; if (sl > 0x7FFF) sl = 0x7FFF;`, with the same `sl` reused by the next case, which compiles in place.
-  A ternary, a block-local `sl`, `u16`/`s32` types, `* 8` and `sl <<= 3` as its own statement didn't help; the permuter only matched with a dead earlier assignment to `sl` in the same case (`sl = v` or similar), so the original's `sl` probably has an earlier definition there.
+- **The reverse: a clamp computed straight into the stored register (`slwi r4, r0, 3; cmplwi r4; ble; li r4`) where ours computes into `r0` and copies (`slwi r0; cmplwi r0; mr r4, r0`) is the value assigned in the condition.**
+  Seen here: `if ((sl = adsr->data.linear.slevel << 3) > 0x7FFF) sl = 0x7FFF;` matched HwSetADSR (3 wrong lines to 0), where `sl = ...; if (sl > 0x7FFF)` gave the copy.
+  Seen here too with `srawi`: `if ((sl = (adsr.data.dls.slevel >> 2)) > 0x3ff)` with a `u32 sl` (McmdSetPitchADSR, 5 to 0 by try_variants; `s32 sl` gave `cmpwi` for the original's `cmplwi`).
+  Before that, a ternary, a block-local `sl`, `u16`/`s32` types, `* 8` and `sl <<= 3` as its own statement didn't help, and the permuter only matched with a dead earlier assignment to `sl`.
+- **The same copy from a chained assignment**: `a[i] = w = expr;` gave `srwi r0; mr rW, r0; stwu rW`, and `w = expr; a[i] = w;` computed straight into `rW` (DoPanningSetup, 15 wrong lines to 7; then `s8` for the signed byte it reads, see Types, 7 to 0).
 
 - **A pointer chosen by an `if`/`else` that gets `addi r0, ...; mr r29, r0`** is a ternary in the original: `addi r29, r3, lo` directly.
   Seen here: `volTab = voltab_index == 0 ? VolTab : DspDLSVolTab;` took SalCalcVolume from 121 wrong lines to 14.
