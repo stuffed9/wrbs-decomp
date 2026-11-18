@@ -61,6 +61,10 @@ void SeqVolume(u8 volume, u16 time, u32 seqId, u8 mode);
 // hardware.c
 void HwDisableIrq(void);
 void HwEnableIrq(void);
+void HwInitSampleMem(u32 baseAddr, u32 length);
+void HwExitSampleMem(void);
+void HwSaveSample(void* header, void* data);
+void HwRemoveSample(void* header, void* data);
 void HwInitSamplePlayback(u32 v, u16 smpID, void* newsmp, u32 set_defadsr, u32 prio, u32 callbackUserValue,
                           u32 setSRC, u8 itdMode);
 void HwSetStreamLoopPS(u32 v, u8 ps);
@@ -482,6 +486,8 @@ typedef struct MusyxPoolData {
     u32 layerOffset;
 } MusyxPoolData;
 
+void* SndBSearch(void* key, void* base, s32 count, u32 size, s32 (*cmp)(void* key, void* elem));
+
 // synthdata.c
 s32 DataInsertMacro(u16 id, void* data);
 s32 DataRemoveMacro(u16 id);
@@ -494,8 +500,8 @@ s32 DataRemoveCurve(u16 id);
 s32 DataAddSampleReference(u16 id);
 s32 DataRemoveSampleReference(u16 id);
 u32 DataInsertSDir(void* sdir, void* samples);
-void DataInsertFX(u16 gid, void* fx, u16 num);
-void DataRemoveFX(u16 gid);
+s32 DataInsertFX(u16 gid, struct FX_TAB* fx, u16 num);
+s32 DataRemoveFX(u16 gid);
 
 // seq.c, synth.c, snd3d.c, hardware.c
 u32 SeqStartPlay(void* norm, void* drum, void* midiSetup, void* arrfile, void* para, u8 studio, u16 sgid);
