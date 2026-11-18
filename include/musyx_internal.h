@@ -205,7 +205,7 @@ typedef struct SYNTH_VOICE {
     u8 midi;                                // 0x121
     u8 midiSet;                             // 0x122
     u8 section;                             // 0x123
-    u32 unk_124;                            // 0x124 TODO: not in the 2.0 layout
+    u32 unk_124;                            // 0x124 TODO: not in the 2.0 layout; McmdStartSample sets it to the SAMPLE_INFO addr
     u32 sInfo;                              // 0x128
     u32 playFrq;                            // 0x12C
     u16 curNote;                            // 0x130
