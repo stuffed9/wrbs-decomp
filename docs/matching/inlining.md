@@ -14,6 +14,9 @@ The original authors also copied code by hand, so don't assume every repeated bl
 - **An `else if` chain can keep a function out of the gate where early `return`s do not.**
   Seen here: `EXIAttach` with `rc` and `if`/`else if`/`else` (14 statements by the count above) matches on its own but stays a `bl` in `EXIGetID`.
   With early `return`s it matches the same and `EXIGetID` inlines it, 204 wrong lines to 0.
+- **A `static` function over the gate stays a `bl`, and `inline` inlines it.**
+  Seen here: `DoDepopFade` (two nested `if` arms, 9 calls in `SalBuildCommandList`) was a `bl` as `static void`, and inlined 9 times as `static inline void` like the original (the code was 2173 lines, then 2556 against 2591).
+  Whether the developers wrote `inline` or the function was under the gate in their spelling is not known.
 - **The inline pass ladder**: calls written in the source are expanded at pass 0, with no size limit.
   Calls uncovered by a pass-0 expansion are pass 1 (callee of 10 statements at most), then pass 2 (7), then pass 3 (3).
   There is no pass 4: calls in a body inserted at pass 3 stay a `bl`.

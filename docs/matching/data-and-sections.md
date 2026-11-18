@@ -87,6 +87,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The original probably had a function there that the linker stripped.
   Function-local `static` arrays come after all of the unit's globals, in the order of their functions, and before unused globals.
   Seen here: the last 0x120 bytes of wrReplay's `.bss` are three `static Vec x[4]` of UpdateCameraMode16, then three of UpdateCameraMode17 (`powerpc-eabi-nm -n` shows `startSide$1961`...).
+  Seen here too: `SalBuildCommandList`'s `static DSPvoice* voices[64]` follows `DspStudio` in `.bss`; as a file-scope `static` declared after `DspStudio` it came first, and as a global it was in declaration order, so only the function-local static gave the original's order (musyx/hw_dspctrl.c, 37 wrong lines to 0 in `SalActivateStudio` and every `DspStudio` access).
 - **Initialized `.sdata` objects come out in declaration order**, uninitialized `.sbss` globals in reverse (wrGhost).
   A mix of `static` and global `.sbss` objects is not interleaved by address, so an interleaved run means they are all globals (wrGhost: `GhostDataFinished`, `TimeAttackFrameCount`, `GhostModeMaybe`, ...).
 - **A gap before an object in `.data` can be a TU boundary.**

@@ -316,9 +316,96 @@ typedef struct ADSR_INFO {
     } data;
 } ADSR_INFO;
 
+// The DSP parameter block of a voice, 0xBA bytes, read by the DSP slave.
+typedef struct _PBMIX {
+    u16 vL, vDeltaL;
+    u16 vR, vDeltaR;
+    u16 vAuxAL, vDeltaAuxAL;
+    u16 vAuxAR, vDeltaAuxAR;
+    u16 vAuxBL, vDeltaAuxBL;
+    u16 vAuxBR, vDeltaAuxBR;
+    u16 vAuxBS, vDeltaAuxBS;
+    u16 vS, vDeltaS;
+    u16 vAuxAS, vDeltaAuxAS;
+} _PBMIX;
+
+typedef struct _PBITD {
+    u16 flag;
+    u16 bufferHi, bufferLo;
+    u16 shiftL, shiftR;
+    u16 targetShiftL, targetShiftR;
+} _PBITD;
+
+typedef struct _PBUPDATE {
+    u16 updNum[5];
+    u16 dataHi, dataLo;
+} _PBUPDATE;
+
+typedef struct _PBDPOP {
+    u16 aL, aAuxAL, aAuxBL;
+    u16 aR, aAuxAR, aAuxBR;
+    u16 aS, aAuxAS, aAuxBS;
+} _PBDPOP;
+
+typedef struct _PBVE {
+    u16 currentVolume;
+    u16 currentDelta;
+} _PBVE;
+
+typedef struct _PBFIR {
+    u16 numCoefs;
+    u16 coefsHi, coefsLo;
+} _PBFIR;
+
+typedef struct _PBADDR {
+    u16 loopFlag;
+    u16 format;
+    u16 loopAddressHi, loopAddressLo;
+    u16 endAddressHi, endAddressLo;
+    u16 currentAddressHi, currentAddressLo;
+} _PBADDR;
+
+typedef struct _PBADPCM {
+    u16 a[8][2];
+    u16 gain;
+    u16 pred_scale;
+    u16 yn1, yn2;
+} _PBADPCM;
+
+typedef struct _PBSRC {
+    u16 ratioHi, ratioLo;
+    u16 currentAddressFrac;
+    u16 last_samples[4];
+} _PBSRC;
+
+typedef struct _PBADPCMLOOP {
+    u16 loop_pred_scale;
+    u16 loop_yn1, loop_yn2;
+} _PBADPCMLOOP;
+
+typedef struct _PB {
+    u16 nextHi, nextLo;
+    u16 currHi, currLo;
+    u16 srcSelect;
+    u16 coefSelect;
+    u16 mixerCtrl;
+    u16 state;
+    u16 loopType;
+    _PBMIX mix;
+    _PBITD itd;
+    _PBUPDATE update;
+    _PBDPOP dpop;
+    _PBVE ve;
+    _PBFIR fir;
+    _PBADDR addr;
+    _PBADPCM adpcm;
+    _PBSRC src;
+    _PBADPCMLOOP adpcmLoop;
+} _PB; // 0xBA
+
 // Older than the 2.0 layout: no virtualSampleID, and one byte fewer between state and studio.
 typedef struct DSPvoice {
-    void* pb;
+    _PB* pb;
     void* patchData;
     void* itdBuffer;
     struct DSPvoice* next;
@@ -369,7 +456,7 @@ typedef struct DSPvoice {
         u8 volB;
     } lastUpdate;              // 0xE4
     u8 state;                  // 0xE8
-    u8 pad_E9;                 // TODO: postBreak or startupBreak in the 2.0 layout
+    u8 postBreak;              // 0xE9 (the 2.0 layout also has startupBreak)
     u8 studio;                 // 0xEA
     u32 flags;                 // 0xEC
 } DSPvoice; // 0xF0
