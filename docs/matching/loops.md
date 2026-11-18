@@ -117,3 +117,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `x = 70; for (i = 0; i < 8; i++) { ...; x += 60; }` and `for (x = 70, i = 0; i < 8; x += 60, i++)` both matched, where `for (i = 0, x = 70; i < 8; i++, x += 60)` put `addi x` after the pointer steps (DrawCharacterSelectIconRowDimmed 2 wrong lines to 0, DrawCharacterSelectIconRow 20 to 0).
 - **A bit mask stepped by `slwi rB, rB, 1` in an unrolled loop (the first iteration an `ori 1`) is a mask variable, not `1 << i`.**
   Seen here: `for (i = 0, bit = 1; i < 4; i++, bit <<= 1) { if (...) mask |= bit; }` matched (ExitMultiplayerCharacterSelectMenu); `1 << i` gave `slw` with a constant per iteration (29 wrong lines), and `bit <<= 1` at the end of the body left 2 lines in another order.
+- **`mtctr` and a `cmplwi n, 0` guard before the loop mean the counter is a full-width int, not a `u8`.**
+  A `u8 i` compared with a `u32 n` gives `clrlwi; cmplw` at the loop head and no `ctr`.
+  The byte stores of `i` (a voice index) come from truncating the int.
+  Seen here: `for (i = 0; i < numVoices; ++i)` with `u32 i` (SynthInit 303 wrong lines to 97).
+- **A `u8` loop counter that is also a zero register elsewhere** belongs to an inlined helper: the original's `u8 i` of `SynthInitJobQueue` stayed in r14 as the shared 0 of SynthInit.
+  Seen here: moving the 32-entry job table clear into `static void SynthInitJobQueue(void) { u8 i; ... }` took SynthInit from 97 to 26 wrong lines (frame 0x88 to 0x80, r30 to r14).

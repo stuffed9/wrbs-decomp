@@ -116,68 +116,6 @@ typedef struct MSTEP {
     u32 para[2];
 } MSTEP;
 
-// Partial: the fields that the MIDI controller and voice allocation code use, at the offsets of this MusyX version.
-// Up to 0x123 it is the 2.0 layout; it is 4 bytes bigger than 2.0 from somewhere in 0x124-0x133 on (in the 2.0 layout midiDirtyFlags is at 0x214).
-// TODO: fill the rest in when the synth TUs are decompiled.
-// pack(4): cFlags is a u64 at 0x114, not 8-aligned.
-#pragma pack(4)
-typedef struct SYNTH_VOICE {
-    u8 pad_0[0x34];
-    MSTEP* addr; // 0x34
-    u8 pad_38[0x90 - 0x38];
-    u64 macStartTime; // 0x90
-    u8 pad_98[0xA8 - 0x98];
-    u8 timeUsedByInput; // 0xA8
-    u8 pad_A9[0xEC - 0xA9];
-    u32 child; // 0xEC
-    u32 parent; // 0xF0
-    u32 id; // 0xF4
-    VID_LIST* vidList; // 0xF8
-    VID_LIST* vidMasterList; // 0xFC
-    u16 allocId; // 0x100
-    u16 macroId; // 0x102
-    u8 keyGroup; // 0x104
-    u32 lastVID; // 0x108
-    u8 prio; // 0x10C
-    u16 ageSpeed; // 0x10E
-    u32 age; // 0x110
-    u64 cFlags; // 0x114
-    u8 block; // 0x11C
-    u8 fxFlag; // 0x11D
-    u8 vGroup; // 0x11E
-    u8 studio; // 0x11F
-    u8 track; // 0x120
-    u8 midi; // 0x121
-    u8 midiSet; // 0x122
-    u8 section; // 0x123
-    u8 pad_124[0x133 - 0x124];
-    u8 orgNote; // 0x133
-    u8 pad_134[0x15C - 0x134];
-    u32 orgVolume; // 0x15C
-    u8 pad_160[0x1C0 - 0x160];
-    SYNTH_LFO lfo[2]; // 0x1C0
-    u8 lfoUsedByInput[2]; // 0x1D8
-    u8 pbLowerKeyRange; // 0x1DA
-    u8 pbUpperKeyRange; // 0x1DB
-    u8 pad_1DC[0x218 - 0x1DC];
-    u32 midiDirtyFlags; // 0x218
-    CTRL_DEST inpVolume; // 0x21C
-    CTRL_DEST inpPanning; // 0x240
-    CTRL_DEST inpSurroundPanning; // 0x264
-    CTRL_DEST inpPitchBend; // 0x288
-    CTRL_DEST inpDoppler; // 0x2AC
-    CTRL_DEST inpModulation; // 0x2D0
-    CTRL_DEST inpPedal; // 0x2F4
-    CTRL_DEST inpPortamento; // 0x318
-    CTRL_DEST inpPreAuxA; // 0x33C
-    CTRL_DEST inpReverb; // 0x360
-    CTRL_DEST inpPreAuxB; // 0x384
-    CTRL_DEST inpPostAuxB; // 0x3A8
-    CTRL_DEST inpTremolo; // 0x3CC
-    u8 pad_3F0[0x408 - 0x3F0];
-} SYNTH_VOICE; // 0x408
-#pragma pack()
-
 typedef struct ADSR_VARS {
     u8 mode;            // 0x0
     u8 state;           // 0x1
@@ -202,6 +140,150 @@ typedef struct ADSR_VARS {
         } linear;
     } data;
 } ADSR_VARS; // 0x28
+
+typedef struct SYNTH_QUEUE {
+    struct SYNTH_QUEUE* next; // 0x0
+    struct SYNTH_QUEUE* prev; // 0x4
+    u8 voice;                 // 0x8
+    u8 jobTabIndex;           // 0x9
+} SYNTH_QUEUE; // 0xC
+
+typedef struct CALL_STACK_ENTRY {
+    MSTEP* addr;
+    MSTEP* curAddr;
+} CALL_STACK_ENTRY;
+
+// The 2.0 layout (see refs/pkmn-colosseum) up to 0x124, then 4 bytes bigger: the extra word is somewhere in 0x124-0x12F.
+// pack(4): cFlags is a u64 at 0x114, not 8-aligned.
+#pragma pack(4)
+typedef struct SYNTH_VOICE {
+    SYNTH_QUEUE lowPrecisionJob;            // 0x0
+    SYNTH_QUEUE zeroOffsetJob;              // 0xC
+    SYNTH_QUEUE eventJob;                   // 0x18
+    u64 lastLowCallTime;                    // 0x24
+    u64 lastZeroCallTime;                   // 0x2C
+    MSTEP* addr;                            // 0x34
+    MSTEP* curAddr;                         // 0x38
+    struct SYNTH_VOICE* nextMacActive;      // 0x3C
+    struct SYNTH_VOICE* prevMacActive;      // 0x40
+    struct SYNTH_VOICE* nextTimeQueueMacro; // 0x44
+    struct SYNTH_VOICE* prevTimeQueueMacro; // 0x48
+    s32 macState;                           // 0x4C
+    MSTEP* trapEventAddr[3];                // 0x50
+    MSTEP* trapEventCurAddr[3];             // 0x5C
+    u8 trapEventAny;                        // 0x68
+    u8 pad_69[3];
+    CALL_STACK_ENTRY callStack[4];          // 0x6C
+    u8 callStackEntryNum;                   // 0x8C
+    u8 callStackIndex;                      // 0x8D
+    u8 pad_8E[2];
+    u64 macStartTime;                       // 0x90
+    u64 wait;                               // 0x98
+    u64 waitTime;                           // 0xA0
+    u8 timeUsedByInput;                     // 0xA8
+    u8 pad_A9;
+    u16 loop;                               // 0xAA
+    s32 local_vars[16];                     // 0xAC
+    u32 child;                              // 0xEC
+    u32 parent;                             // 0xF0
+    u32 id;                                 // 0xF4
+    VID_LIST* vidList;                      // 0xF8
+    VID_LIST* vidMasterList;                // 0xFC
+    u16 allocId;                            // 0x100
+    u16 macroId;                            // 0x102
+    u8 keyGroup;                            // 0x104
+    u32 lastVID;                            // 0x108
+    u8 prio;                                // 0x10C
+    u16 ageSpeed;                           // 0x10E
+    u32 age;                                // 0x110
+    u64 cFlags;                             // 0x114
+    u8 block;                               // 0x11C
+    u8 fxFlag;                              // 0x11D
+    u8 vGroup;                              // 0x11E
+    u8 studio;                              // 0x11F
+    u8 track;                               // 0x120
+    u8 midi;                                // 0x121
+    u8 midiSet;                             // 0x122
+    u8 section;                             // 0x123
+    u32 unk_124;                            // 0x124 TODO: not in the 2.0 layout
+    u32 sInfo;                              // 0x128
+    u32 playFrq;                            // 0x12C
+    u16 curNote;                            // 0x130
+    s8 curDetune;                           // 0x132
+    u8 orgNote;                             // 0x133
+    u8 lastNote;                            // 0x134
+    u8 portType;                            // 0x135
+    u16 portLastCtrlState;                  // 0x136
+    u32 portDuration;                       // 0x138
+    u32 portCurPitch;                       // 0x13C
+    u32 portTime;                           // 0x140
+    u8 vibKeyRange;                         // 0x144
+    u8 vibCentRange;                        // 0x145
+    u32 vibPeriod;                          // 0x148
+    u32 vibCurTime;                         // 0x14C
+    s32 vibCurOffset;                       // 0x150
+    s16 vibModAddScale;                     // 0x154
+    u32 volume;                             // 0x158
+    u32 orgVolume;                          // 0x15C
+    f32 lastVolFaderScale;                  // 0x160
+    u32 lastPan;                            // 0x164
+    u32 lastSPan;                           // 0x168
+    f32 treCurScale;                        // 0x16C
+    u16 treScale;                           // 0x170
+    u16 treModAddScale;                     // 0x172
+    u32 panning[2];                         // 0x174
+    s32 panDelta[2];                        // 0x17C
+    u32 panTarget[2];                       // 0x184
+    u32 panTime[2];                         // 0x18C
+    u8 revVolScale;                         // 0x194
+    u8 revVolOffset;                        // 0x195
+    u8 volTable;                            // 0x196
+    u8 itdMode;                             // 0x197
+    s32 envDelta;                           // 0x198
+    u32 envTarget;                          // 0x19C
+    u32 envCurrent;                         // 0x1A0
+    u32 sweepOff[2];                        // 0x1A4
+    s32 sweepAdd[2];                        // 0x1AC
+    s32 sweepCnt[2];                        // 0x1B4
+    u8 sweepNum[2];                         // 0x1BC
+    SYNTH_LFO lfo[2];                       // 0x1C0
+    u8 lfoUsedByInput[2];                   // 0x1D8
+    u8 pbLowerKeyRange;                     // 0x1DA
+    u8 pbUpperKeyRange;                     // 0x1DB
+    u16 pbLast;                             // 0x1DC
+    ADSR_VARS pitchADSR;                    // 0x1E0
+    s16 pitchADSRRange;                     // 0x208
+    u16 curPitch;                           // 0x20A
+    u8 setup_vol;                           // 0x20C
+    u8 setup_pan;                           // 0x20D
+    u8 setup_midi;                          // 0x20E
+    u8 setup_midiSet;                       // 0x20F
+    u8 setup_section;                       // 0x210
+    u8 setup_track;                         // 0x211
+    u8 setup_vGroup;                        // 0x212
+    u8 setup_studio;                        // 0x213
+    u8 setup_itdMode;                       // 0x214
+    u32 midiDirtyFlags;                     // 0x218
+    CTRL_DEST inpVolume;                    // 0x21C
+    CTRL_DEST inpPanning;                   // 0x240
+    CTRL_DEST inpSurroundPanning;           // 0x264
+    CTRL_DEST inpPitchBend;                 // 0x288
+    CTRL_DEST inpDoppler;                   // 0x2AC
+    CTRL_DEST inpModulation;                // 0x2D0
+    CTRL_DEST inpPedal;                     // 0x2F4
+    CTRL_DEST inpPortamento;                // 0x318
+    CTRL_DEST inpPreAuxA;                   // 0x33C
+    CTRL_DEST inpReverb;                    // 0x360
+    CTRL_DEST inpPreAuxB;                   // 0x384
+    CTRL_DEST inpPostAuxB;                  // 0x3A8
+    CTRL_DEST inpTremolo;                   // 0x3CC
+    u8 mesgNum;                             // 0x3F0
+    u8 mesgRead;                            // 0x3F1
+    u8 mesgWrite;                           // 0x3F2
+    s32 mesgQueue[4];                       // 0x3F4
+    u16 curOutputVolume;                    // 0x404
+} SYNTH_VOICE; // 0x408
+#pragma pack()
 
 typedef struct SAMPLE_INFO {
     u32 info;
@@ -515,13 +597,13 @@ u32 SeqPlaySong(u16 sgid, u16 sid, void* arrfile, void* para, u8 irq_call, u8 st
 void DataInit(u32 smpBase, u32 smpLength);
 void DataExit(void);
 void SeqInit(void);
-void SynthInit(u32 mixFrq, u8 numVoices);
+void SynthInit(u32 mixFrq, u32 numVoices);
 void SynthExit(void);
 void StreamInit(void);
 void S3dInit(void);
 void S3dExit(void);
 
-u32 SynthGetTicksPerSecond(u32 voice);
+u32 SynthGetTicksPerSecond(SYNTH_VOICE* svoice);
 
 typedef struct SYNTH_ITD {
     u8 music;

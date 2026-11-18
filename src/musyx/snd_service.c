@@ -182,7 +182,7 @@ void SndConvertMs(u32* time) {
     *time *= 0x100;
 }
 
-void SndConvertTicks(u32* time, u32 voice) {
+void SndConvertTicks(u32* time, SYNTH_VOICE* voice) {
     *time = ((*time << 16) / SynthGetTicksPerSecond(voice) * 0x3E8) >> 5;
 }
 

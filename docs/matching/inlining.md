@@ -38,6 +38,7 @@ The original authors also copied code by hand, so don't assume every repeated bl
 - **A small function that stays a `bl` although it is defined above its caller** is called from inside an inlined `static` helper (pass 1 or later, and over that pass's budget).
   Seen here: `AdpClampSample` (5 statements) is called by `AdpDecodeStereo` through `bl`, because the calls sit in a `static` helper `AdpDecodeNibble` that is expanded twice per sample.
   The bigger frame of the original (0xA8 against 0x58) agreed.
+  Seen here too: the three `bl HandleJobQueue` of SynthHandle (musyx/synth.c) came back once the calls sat in a `static void HandleVoices(void)` (as in the MusyX source) that SynthHandle calls; written directly in SynthHandle they were inlined (93 wrong lines to 0).
 - **A block that is too big to inline but appears several times** was copied by hand: the 15-statement gate cannot be passed by a `static` helper (MTHPMain's ring read).
   An inline helper for the wrap `i = (i + 1 >= n) ? 0 : i + 1` also matched the code, but its argument and return temps added 8 bytes of frame.
 - **Stores that skip the address registers other stores share** can go through an inlined setter: `OpeningVoiceLines[1]` is `0x4(r31)` while `r29` already holds that address (OpeningStateInit).
