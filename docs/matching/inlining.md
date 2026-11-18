@@ -49,6 +49,9 @@ The original authors also copied code by hand, so don't assume every repeated bl
 - **An auto-inlined function becomes a `bl` when it is called from inside a `static inline` helper.**
   So a `bl` to a function that is inlined everywhere else in the caller is evidence for a helper around that call.
   Seen here: `ComputeSaveChecksum` is inlined in CreateCardSaveFile and VerifyAndRepairCardSaveFile, except for the call that builds the file header, which matched as a call inside `BuildCardFileHeader`.
+- **A callee that the original calls through `bl` from a switch case, while it is inlined in its own sibling function, sits inside a `static inline` helper of that case.**
+  Seen here: in MacHandleActive (musyx/synthmacros.c), wrapping the cases in helpers (`McmdScaleVolume` around `TranslateVolume`, `McmdSetPanning` around `DoPanningSetup`, `McmdEnvelope` around `DoEnvelopeCalculation`, `McmdGetVID` around `VarSet32`) turned the inlined bodies into the original's `bl`s, 707 wrong lines to 234 with the other helpers.
+  Not solved: the `VarGet32` and `VarSet32` calls in McmdVarCalculation stay inlined (`static inline` on it removed its symbol).
 - **A `static` helper with a loop and a switch is inlined only with the `inline` keyword.**
   `-inline auto` expands the small ones on its own and leaves a `bl` for the others, so a call that the original expands but ours doesn't can be fixed by `static inline`, with no other change.
   Seen here: `InpSetMidiCtrl`'s four RPN handlers (`inpSetRPNHi`, `Lo`, `Dec`, `Inc`): without the keyword `Hi` expanded and `Dec` and `Inc` stayed `bl`, with it all four expand and the function goes from 566 wrong lines to 0.
