@@ -32,6 +32,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **Code repeated in each branch is in the source.**
   MWCC doesn't duplicate tails, so if every branch ends with the same store, write it in every branch (SoundQueueUnlink).
   Seen here too with a computation: an int-to-float conversion and a product in each arm of `if (sv->track != 0xFF)` were `voiceVol = ...` written in both arms (ZeroOffsetHandler, 89 wrong lines to 18, not solved yet); with one variable for `vol` and `f` (`vol *= ...` in one arm only, the `else` arm only the shared line), the arms came out merged again.
+- **The same decrement in both arms (`cmpwi rX, 0; ble else; subi; sth; b end; else: subi; sth; ...`) is written in both arms**: `if (t > 0) { t--; } else { t--; anim = ANIM_NONE; }`.
+  Seen here: `if (t-- <= 0) anim = ANIM_NONE;` gave one `subi; extsh.; sth; bgt` (BuildRegularPoseDolphinMode, 539 to 453 in `try_variants.py`).
 - **Store then re-read** (`stw; lwz; cmpwi`) means two statements: `x--; if (x == 0)`, not `if (--x == 0)`, which gives `subic.`.
 - **`li rN, 1` ... `li rN, 0`, then `cmpwi rN, 0; beq`** is a condition compared with 0: `if ((x < -1.0f || x > 1.0f) != 0)` (acos), `if ((negX && !negY) != 0)` (atan2).
   A plain `if (a || b)` branches directly; `== 1` and `!!` don't give the flag, and neither does a named `int` local in atan2 (right code, wrong frame).

@@ -21,8 +21,22 @@ AramFile JsranimAramTable[8][26]; // [character][anim]
 AramFile MenuanimAramTable[8][2]; // [character][anim]
 static u8* lbl_80691440; // TODO: name. The animation being copied to main memory
 
-// Not decompiled yet: these signatures come from the calls in this file.
-s32 BuildPoseFromAnimWithArmIK(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame, s32 blendA, s32 blendB, s32 levelArms);
+extern f32 SinTable[4096];
+extern AnimFrame lbl_805B0140; // the dolphin's frame that the body follows, set by the dolphin's drawing
+extern AnimFrame lbl_805B014C; // the dolphin's frame that the hands hold
+extern PoseSlot lbl_80690878; // TODO: name. A second pose to blend with
+extern const Vec lbl_8016F920[8]; // [character], where the body sits in lbl_805B0140's frame
+extern const Vec lbl_8016F980[8]; // [character], bone 14 in lbl_805B014C's frame
+extern const Vec lbl_8016F9E0[8]; // [character], bone 11 in lbl_805B014C's frame
+extern const f32 lbl_8016FA40[8]; // [character], how far the elbows point out
+
+#define DIMS lbl_805A4640.dims[skeleton]
+
+// fabricated, copied from wrRiderPose.c: the original clears the sign bit through memory
+static inline f32 AbsF(f32 x) {
+    *(s32*)&x &= 0x7FFFFFFF;
+    return x;
+}
 
 void CopyAnimFromARAMToSRAM(s32 skeleton, s32 anim, AramFile* file);
 
@@ -56,6 +70,445 @@ s32 BuildUnusedAnimPoseStub(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 fr
 
 s32 SampleYawOnlyAnimToPoseSlot(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     return SampleAnimFrameToPoseSlotYawOnly(playerId, slot, anim, frame);
+}
+
+// The rider on a dolphin: the body follows one frame of the dolphin's animation and the hands another.
+// TODO: about 87 wrong lines with symbols masked: in both arm IK calls the original computes the three hints
+// before it stores them and builds the argument addresses, it keeps &lbl_80690878 in r27, and its frame is
+// 8 bytes bigger (between `left` and the int-to-float temporary).
+void BuildRegularPoseDolphinMode(s32 playerId, PoseSlot* slot) {
+    Vec left;
+    Vec offset;
+    volatile s8 isArm;
+    BoneFrame body;
+    Vec gripLeft;
+    BoneFrame grip;
+    JetSki* jetSki;
+    s32 key;
+    BoneFrame* boneB;
+    BoneFrame* boneA;
+    BoneFrame* boneC;
+    BoneFrame* bone10;
+    BoneFrame* bone8;
+    BoneFrame* bone9;
+    s32 skeleton;
+    s32 i;
+    s32 angle;
+    f32 blend;
+    f32 t;
+    f32 fwdLenSq;
+    f32 upScale;
+    f32 sinA;
+    f32 leftLenSq;
+    f32 cosA;
+
+    jetSki = &JetSkis[playerId];
+    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
+    if (jetSki->requestedAnimMaybe >= 0) {
+        jetSki->requestedAnimMaybe = -2;
+        jetSki->getUpHoldTimerMaybe = 180;
+    } else if (jetSki->requestedAnimMaybe == -2) {
+        if (jetSki->getUpHoldTimerMaybe > 0) {
+            jetSki->getUpHoldTimerMaybe--;
+        } else {
+            jetSki->getUpHoldTimerMaybe--;
+            jetSki->requestedAnimMaybe = ANIM_NONE;
+        }
+    }
+    if (jetSki->sideSlipMaybe < 0.0f) {
+        blend = -jetSki->sideSlipMaybe;
+        key = 7;
+    } else {
+        key = 6;
+        blend = jetSki->sideSlipMaybe;
+    }
+    blend *= 1.5f;
+    if (blend > 1.0f) {
+        blend = 1.0f;
+    }
+    SampleAnimFrameToPoseSlot(playerId, slot, ANIM_JANKY, 5);
+    SampleAnimFrameToPoseSlot(playerId, &lbl_80690878, ANIM_JANKY, key);
+    BlendPoseSlotsMaybe(slot, slot, &lbl_80690878, blend);
+
+    // The body moves with the dolphin, but not the arms
+    JetSkiLocalToWorldForAnimation(jetSki, &lbl_805B0140, &body);
+    left.x = body.up.y * body.dir.z - body.up.z * body.dir.y;
+    left.y = body.up.z * body.dir.x - body.up.x * body.dir.z;
+    left.z = body.up.x * body.dir.y - body.up.y * body.dir.x;
+    PSVECNormalize(&left, &left);
+    offset.x = body.pos.x + (left.x * lbl_8016F920[jetSki->character].x + body.up.x * lbl_8016F920[jetSki->character].y + body.dir.x * lbl_8016F920[jetSki->character].z) - slot->bones[6].pos.x;
+    offset.y = body.pos.y + (left.y * lbl_8016F920[jetSki->character].x + body.up.y * lbl_8016F920[jetSki->character].y + body.dir.y * lbl_8016F920[jetSki->character].z) - slot->bones[6].pos.y;
+    offset.z = body.pos.z + (left.z * lbl_8016F920[jetSki->character].x + body.up.z * lbl_8016F920[jetSki->character].y + body.dir.z * lbl_8016F920[jetSki->character].z) - slot->bones[6].pos.z;
+    if (PSVECSquareMag(&offset) < 10000.0f) {
+        for (i = 0; i < 17; i++) {
+            if (!(isArm = i == 11 || i == 14 || i == 12 || i == 15)) {
+                slot->bones[i].pos.x += offset.x;
+                slot->bones[i].pos.y += offset.y;
+                slot->bones[i].pos.z += offset.z;
+            }
+        }
+    }
+
+    // The hands hold the dolphin
+    JetSkiLocalToWorldForAnimation(jetSki, &lbl_805B014C, &grip);
+    gripLeft.x = grip.up.y * grip.dir.z - grip.up.z * grip.dir.y;
+    gripLeft.y = grip.up.z * grip.dir.x - grip.up.x * grip.dir.z;
+    gripLeft.z = grip.up.x * grip.dir.y - grip.up.y * grip.dir.x;
+    PSVECNormalize(&gripLeft, &gripLeft);
+    slot->bones[14].pos.x = grip.pos.x + (gripLeft.x * lbl_8016F980[jetSki->character].x + grip.up.x * lbl_8016F980[jetSki->character].y + grip.dir.x * lbl_8016F980[jetSki->character].z);
+    slot->bones[14].pos.y = grip.pos.y + (gripLeft.y * lbl_8016F980[jetSki->character].x + grip.up.y * lbl_8016F980[jetSki->character].y + grip.dir.y * lbl_8016F980[jetSki->character].z);
+    slot->bones[14].pos.z = grip.pos.z + (gripLeft.z * lbl_8016F980[jetSki->character].x + grip.up.z * lbl_8016F980[jetSki->character].y + grip.dir.z * lbl_8016F980[jetSki->character].z);
+    jetSki->riderJoints[25].targetPos.x = slot->bones[14].pos.x + slot->bones[14].dir.x * DIMS.unk28;
+    jetSki->riderJoints[25].targetPos.y = slot->bones[14].pos.y + slot->bones[14].dir.y * DIMS.unk28;
+    jetSki->riderJoints[25].targetPos.z = slot->bones[14].pos.z + slot->bones[14].dir.z * DIMS.unk28;
+    jetSki->riderJoints[15].mode = 0;
+    boneB = &slot->bones[16];
+    boneA = &slot->bones[15];
+    boneC = &slot->bones[14];
+    SolveTwoBoneIkMaybe(&boneA->pos.x, &boneA->pos.y, &boneA->pos.z, boneB->pos.x, boneB->pos.y, boneB->pos.z,
+                        boneC->pos.x, boneC->pos.y, boneC->pos.z, DIMS.unk20 * DIMS.unk20, DIMS.unk24 * DIMS.unk24,
+                        (-jetSki->forwardDir.x - jetSki->upDir.x) - jetSki->leftDir.x * lbl_8016FA40[jetSki->character],
+                        (-jetSki->forwardDir.y - jetSki->upDir.y) - jetSki->leftDir.y * lbl_8016FA40[jetSki->character],
+                        (-jetSki->forwardDir.z - jetSki->upDir.z) - jetSki->leftDir.z * lbl_8016FA40[jetSki->character]);
+    boneB->dir.x = boneA->pos.x - boneB->pos.x;
+    boneB->dir.y = boneA->pos.y - boneB->pos.y;
+    boneB->dir.z = boneA->pos.z - boneB->pos.z;
+    boneB->up.x = jetSki->forwardDir.x;
+    boneB->up.y = jetSki->forwardDir.y;
+    boneB->up.z = jetSki->forwardDir.z;
+    OrthonormalizeBoneFrame(boneB);
+    boneA->dir.x = boneC->pos.x - boneA->pos.x;
+    boneA->dir.y = boneC->pos.y - boneA->pos.y;
+    boneA->dir.z = boneC->pos.z - boneA->pos.z;
+    boneA->up.x = jetSki->upDir.x;
+    boneA->up.y = jetSki->upDir.y;
+    boneA->up.z = jetSki->upDir.z;
+    OrthonormalizeBoneFrame(boneA);
+    slot->bones[11].pos.x = grip.pos.x + (gripLeft.x * lbl_8016F9E0[jetSki->character].x + grip.up.x * lbl_8016F9E0[jetSki->character].y + grip.dir.x * lbl_8016F9E0[jetSki->character].z);
+    slot->bones[11].pos.y = grip.pos.y + (gripLeft.y * lbl_8016F9E0[jetSki->character].x + grip.up.y * lbl_8016F9E0[jetSki->character].y + grip.dir.y * lbl_8016F9E0[jetSki->character].z);
+    slot->bones[11].pos.z = grip.pos.z + (gripLeft.z * lbl_8016F9E0[jetSki->character].x + grip.up.z * lbl_8016F9E0[jetSki->character].y + grip.dir.z * lbl_8016F9E0[jetSki->character].z);
+    jetSki->riderJoints[24].targetPos.x = slot->bones[11].pos.x + slot->bones[11].dir.x * DIMS.unk28;
+    jetSki->riderJoints[24].targetPos.y = slot->bones[11].pos.y + slot->bones[11].dir.y * DIMS.unk28;
+    jetSki->riderJoints[24].targetPos.z = slot->bones[11].pos.z + slot->bones[11].dir.z * DIMS.unk28;
+    jetSki->riderJoints[7].mode = 0;
+    boneA = &slot->bones[12];
+    boneC = &slot->bones[11];
+    boneB = &slot->bones[13];
+    SolveTwoBoneIkMaybe(&boneA->pos.x, &boneA->pos.y, &boneA->pos.z, boneB->pos.x, boneB->pos.y, boneB->pos.z,
+                        boneC->pos.x, boneC->pos.y, boneC->pos.z, DIMS.unk20 * DIMS.unk20, DIMS.unk24 * DIMS.unk24,
+                        (-jetSki->forwardDir.x - jetSki->upDir.x) + jetSki->leftDir.x * lbl_8016FA40[jetSki->character],
+                        (-jetSki->forwardDir.y - jetSki->upDir.y) + jetSki->leftDir.y * lbl_8016FA40[jetSki->character],
+                        (-jetSki->forwardDir.z - jetSki->upDir.z) + jetSki->leftDir.z * lbl_8016FA40[jetSki->character]);
+    boneB->dir.x = boneA->pos.x - boneB->pos.x;
+    boneB->dir.y = boneA->pos.y - boneB->pos.y;
+    boneB->dir.z = boneA->pos.z - boneB->pos.z;
+    boneB->up.x = jetSki->forwardDir.x;
+    boneB->up.y = jetSki->forwardDir.y;
+    boneB->up.z = jetSki->forwardDir.z;
+    OrthonormalizeBoneFrame(boneB);
+    boneA->dir.x = boneC->pos.x - boneA->pos.x;
+    boneA->dir.y = boneC->pos.y - boneA->pos.y;
+    boneA->dir.z = boneC->pos.z - boneA->pos.z;
+    boneA->up.x = jetSki->upDir.x;
+    boneA->up.y = jetSki->upDir.y;
+    boneA->up.z = jetSki->upDir.z;
+    OrthonormalizeBoneFrame(boneA);
+    jetSki->riderJoints[20].mode = 1;
+    jetSki->riderJoints[12].mode = 1;
+    jetSki->riderJoints[11].mode = 1;
+    jetSki->riderJoints[19].mode = 1;
+
+    // The neck and the head, which turns with the stick
+    bone8 = &slot->bones[8];
+    bone9 = &slot->bones[9];
+    bone10 = &slot->bones[10];
+    t = DIMS.unkC + DIMS.unk8;
+    bone9->pos.x = bone8->pos.x + t * bone8->dir.x;
+    bone9->pos.y = bone8->pos.y + t * bone8->dir.y;
+    bone9->pos.z = bone8->pos.z + t * bone8->dir.z;
+    bone10->pos.x = bone9->pos.x + bone9->dir.x * DIMS.unk4;
+    bone10->pos.y = bone9->pos.y + bone9->dir.y * DIMS.unk4;
+    bone10->pos.z = bone9->pos.z + bone9->dir.z * DIMS.unk4;
+    angle = roundToInt(1.2f * jetSki->smoothedStickX) + 0x400;
+    fwdLenSq = jetSki->forwardDir.x * jetSki->forwardDir.x + jetSki->forwardDir.z * jetSki->forwardDir.z;
+    leftLenSq = jetSki->leftDir.x * jetSki->leftDir.x + jetSki->leftDir.z * jetSki->leftDir.z;
+    if (jetSki->upDir.y > 0.0f) {
+        upScale = 0.1f;
+    } else {
+        upScale = 1.0f;
+    }
+    if (AbsF(fwdLenSq) > 0.0001f) {
+        if (AbsF(leftLenSq) > 0.0001f) {
+            sinA = SinTable[angle & 0xFFF] / sqrtf(fwdLenSq);
+            cosA = SinTable[(angle + 0x400) & 0xFFF] / sqrtf(leftLenSq);
+            bone10->dir.x = sinA * jetSki->forwardDir.x + cosA * jetSki->leftDir.x;
+            bone10->dir.y = upScale * (sinA * jetSki->forwardDir.y + cosA * jetSki->leftDir.y);
+            bone10->dir.z = sinA * jetSki->forwardDir.z + cosA * jetSki->leftDir.z;
+            bone10->up.x = upScale * jetSki->upDir.x;
+            bone10->up.y = 1.0f + upScale * jetSki->upDir.y - upScale;
+            bone10->up.z = upScale * jetSki->upDir.z;
+            OrthonormalizeBoneFrame(bone10);
+        }
+    }
+}
+
+// Samples the animation; with blendA/blendB, bones 11 to 13 and 14 to 16 are pulled within reach of bone 8 and
+// solved with IK. The legs are solved with IK too. With levelArms, bones 2 and 5 to 16 keep only the jet ski yaw.
+// TODO: about 300 wrong lines (95 with registers masked), all scheduling and registers: in the IK calls the
+// original loads the bone positions from slot->bones with offsets (0x1B4(r7)) where ours reuses the argument
+// addresses, and it keeps the last track in r27. The countdown do-while is what gives the original's subic. loop.
+s32 BuildPoseFromAnimWithArmIK(s32 playerId, PoseSlot* slot, RiderAnim animIdx, s32 frame, s32 blendA, s32 blendB, s32 levelArms) {
+    AnimData* anim;
+    AnimTrack* track;
+    AnimFrame* animFrame;
+    BoneFrame* boneB;
+    BoneFrame* boneA;
+    BoneFrame* boneC;
+    BoneFrame* bone8;
+    BoneFrame* bone13;
+    BoneFrame* bone16;
+    s32 skeleton;
+    JetSki* jetSki;
+    s32 numTracks;
+    s32 i;
+    s32 iter;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+    f32 len;
+    f32 t;
+    f32 ox;
+    f32 oy;
+    f32 oz;
+    f32 rx;
+    f32 ry;
+    f32 rz;
+    f32 lenSqA;
+    f32 lenSqB;
+
+    jetSki = &JetSkis[playerId];
+    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
+    if (animIdx >= 26) {
+        return -1;
+    }
+    anim = RiderAnimSets[skeleton][animIdx];
+    numTracks = anim->numTracks;
+    i = 0;
+    do {
+        track = anim->tracks[i];
+        if (track != NULL) {
+            break;
+        }
+    } while (i++ < numTracks);
+    if (frame >= track->numFrames) {
+        frame = track->numFrames - 1;
+    }
+    for (i = 0; i < 20; i++) {
+        track = anim->tracks[i];
+        animFrame = &track->frames[frame];
+        switch (i) {
+        case 0:
+        case 1:
+        case 3:
+        case 4:
+        case 17:
+        case 18:
+        case 19:
+            JetSkiLocalToWorldForAnimation(jetSki, animFrame, &slot->bones[i]);
+            break;
+        case 2:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+        case 14:
+        case 15:
+        case 16:
+            if (levelArms) {
+                AnimFrameLocalToWorldYawOnly(jetSki, animFrame, &slot->bones[i]);
+            } else {
+                JetSkiLocalToWorldForAnimation(jetSki, animFrame, &slot->bones[i]);
+            }
+            break;
+        }
+    }
+
+    iter = 3;
+    do {
+        if (blendA) {
+            track = anim->tracks[11];
+            JetSkiLocalToWorldForAnimation(jetSki, &track->frames[frame], &slot->bones[11]);
+            track = anim->tracks[12];
+            JetSkiLocalToWorldForAnimation(jetSki, &track->frames[frame], &slot->bones[12]);
+            dx = slot->bones[13].pos.x - slot->bones[11].pos.x;
+            dy = slot->bones[13].pos.y - slot->bones[11].pos.y;
+            dz = slot->bones[13].pos.z - slot->bones[11].pos.z;
+            len = dx * dx + dy * dy + dz * dz;
+            if (len > (DIMS.unk24 + DIMS.unk20) * (DIMS.unk24 + DIMS.unk20)) {
+                t = (DIMS.unk24 + DIMS.unk20) / sqrtf(len);
+                slot->bones[13].pos.x = slot->bones[11].pos.x + t * dx;
+                slot->bones[13].pos.y = slot->bones[11].pos.y + t * dy;
+                slot->bones[13].pos.z = slot->bones[11].pos.z + t * dz;
+            }
+            dx = slot->bones[13].pos.x - slot->bones[8].pos.x;
+            dy = slot->bones[13].pos.y - slot->bones[8].pos.y;
+            dz = slot->bones[13].pos.z - slot->bones[8].pos.z;
+            t = DIMS.unk44 / sqrtf(dx * dx + dy * dy + dz * dz);
+            slot->bones[13].pos.x = slot->bones[8].pos.x + t * dx;
+            slot->bones[13].pos.y = slot->bones[8].pos.y + t * dy;
+            slot->bones[13].pos.z = slot->bones[8].pos.z + t * dz;
+        }
+        if (blendB) {
+            track = anim->tracks[14];
+            JetSkiLocalToWorldForAnimation(jetSki, &track->frames[frame], &slot->bones[14]);
+            track = anim->tracks[15];
+            JetSkiLocalToWorldForAnimation(jetSki, &track->frames[frame], &slot->bones[15]);
+            dx = slot->bones[16].pos.x - slot->bones[14].pos.x;
+            dy = slot->bones[16].pos.y - slot->bones[14].pos.y;
+            dz = slot->bones[16].pos.z - slot->bones[14].pos.z;
+            len = dx * dx + dy * dy + dz * dz;
+            if (len > (DIMS.unk24 + DIMS.unk20) * (DIMS.unk24 + DIMS.unk20)) {
+                t = (DIMS.unk24 + DIMS.unk20) / sqrtf(len);
+                slot->bones[16].pos.x = slot->bones[14].pos.x + t * dx;
+                slot->bones[16].pos.y = slot->bones[14].pos.y + t * dy;
+                slot->bones[16].pos.z = slot->bones[14].pos.z + t * dz;
+            }
+            dx = slot->bones[16].pos.x - slot->bones[8].pos.x;
+            dy = slot->bones[16].pos.y - slot->bones[8].pos.y;
+            dz = slot->bones[16].pos.z - slot->bones[8].pos.z;
+            t = DIMS.unk44 / sqrtf(dx * dx + dy * dy + dz * dz);
+            slot->bones[16].pos.x = slot->bones[8].pos.x + t * dx;
+            slot->bones[16].pos.y = slot->bones[8].pos.y + t * dy;
+            slot->bones[16].pos.z = slot->bones[8].pos.z + t * dz;
+        }
+        dx = slot->bones[13].pos.x - slot->bones[16].pos.x;
+        dy = slot->bones[13].pos.y - slot->bones[16].pos.y;
+        dz = slot->bones[13].pos.z - slot->bones[16].pos.z;
+        t = DIMS.unk1C / sqrtf(dx * dx + dy * dy + dz * dz);
+        dx *= t;
+        dy *= t;
+        dz *= t;
+        ox = 0.5 * (slot->bones[13].pos.x + slot->bones[16].pos.x);
+        slot->bones[13].pos.x = ox + dx;
+        oy = 0.5 * (slot->bones[13].pos.y + slot->bones[16].pos.y);
+        slot->bones[13].pos.y = oy + dy;
+        oz = 0.5 * (slot->bones[13].pos.z + slot->bones[16].pos.z);
+        slot->bones[13].pos.z = oz + dz;
+        slot->bones[16].pos.x = ox - dx;
+        slot->bones[16].pos.y = oy - dy;
+        slot->bones[16].pos.z = oz - dz;
+    } while (--iter != 0);
+    if (blendA) {
+        SolveTwoBoneIkMaybe(&slot->bones[12].pos.x, &slot->bones[12].pos.y, &slot->bones[12].pos.z,
+                            slot->bones[13].pos.x, slot->bones[13].pos.y, slot->bones[13].pos.z,
+                            slot->bones[11].pos.x, slot->bones[11].pos.y, slot->bones[11].pos.z,
+                            DIMS.unk20 * DIMS.unk20, DIMS.unk24 * DIMS.unk24,
+                            slot->bones[12].pos.x - 0.5 * (slot->bones[11].pos.x + slot->bones[13].pos.x),
+                            slot->bones[12].pos.y - 0.5 * (slot->bones[11].pos.y + slot->bones[13].pos.y),
+                            slot->bones[12].pos.z - 0.5 * (slot->bones[11].pos.z + slot->bones[13].pos.z));
+        slot->bones[13].dir.x = slot->bones[12].pos.x - slot->bones[13].pos.x;
+        slot->bones[13].dir.y = slot->bones[12].pos.y - slot->bones[13].pos.y;
+        slot->bones[13].dir.z = slot->bones[12].pos.z - slot->bones[13].pos.z;
+        OrthonormalizeBoneFrame(&slot->bones[13]);
+        slot->bones[12].dir.x = slot->bones[11].pos.x - slot->bones[12].pos.x;
+        slot->bones[12].dir.y = slot->bones[11].pos.y - slot->bones[12].pos.y;
+        slot->bones[12].dir.z = slot->bones[11].pos.z - slot->bones[12].pos.z;
+        OrthonormalizeBoneFrame(&slot->bones[12]);
+    }
+    if (blendB) {
+        SolveTwoBoneIkMaybe(&slot->bones[15].pos.x, &slot->bones[15].pos.y, &slot->bones[15].pos.z,
+                            slot->bones[16].pos.x, slot->bones[16].pos.y, slot->bones[16].pos.z,
+                            slot->bones[14].pos.x, slot->bones[14].pos.y, slot->bones[14].pos.z,
+                            DIMS.unk20 * DIMS.unk20, DIMS.unk24 * DIMS.unk24,
+                            slot->bones[15].pos.x - 0.5 * (slot->bones[14].pos.x + slot->bones[16].pos.x),
+                            slot->bones[15].pos.y - 0.5 * (slot->bones[14].pos.y + slot->bones[16].pos.y),
+                            slot->bones[15].pos.z - 0.5 * (slot->bones[14].pos.z + slot->bones[16].pos.z));
+        slot->bones[16].dir.x = slot->bones[15].pos.x - slot->bones[16].pos.x;
+        slot->bones[16].dir.y = slot->bones[15].pos.y - slot->bones[16].pos.y;
+        slot->bones[16].dir.z = slot->bones[15].pos.z - slot->bones[16].pos.z;
+        OrthonormalizeBoneFrame(&slot->bones[16]);
+        slot->bones[15].dir.x = slot->bones[14].pos.x - slot->bones[15].pos.x;
+        slot->bones[15].dir.y = slot->bones[14].pos.y - slot->bones[15].pos.y;
+        slot->bones[15].dir.z = slot->bones[14].pos.z - slot->bones[15].pos.z;
+        OrthonormalizeBoneFrame(&slot->bones[15]);
+    }
+
+    // The chest faces between the hands
+    bone8 = &slot->bones[8];
+    bone13 = &slot->bones[13];
+    bone16 = &slot->bones[16];
+    dx = bone13->pos.x - bone8->pos.x;
+    dy = bone13->pos.y - bone8->pos.y;
+    dz = bone13->pos.z - bone8->pos.z;
+    ox = bone16->pos.x - bone8->pos.x;
+    oy = bone16->pos.y - bone8->pos.y;
+    oz = bone16->pos.z - bone8->pos.z;
+    rx = oz * dy - oy * dz;
+    ry = ox * dz - oz * dx;
+    rz = oy * dx - ox * dy;
+    t = 1.0f / sqrtf(rx * rx + ry * ry + rz * rz);
+    bone8->up.x = t * rx;
+    bone8->up.y = t * ry;
+    bone8->up.z = t * rz;
+    dx = 0.5 * (bone13->pos.x + bone16->pos.x) - bone8->pos.x;
+    dy = 0.5 * (bone13->pos.y + bone16->pos.y) - bone8->pos.y;
+    dz = 0.5 * (bone13->pos.z + bone16->pos.z) - bone8->pos.z;
+    t = 1.0f / sqrtf(dx * dx + dy * dy + dz * dz);
+    bone8->dir.x = t * dx;
+    bone8->dir.y = t * dy;
+    bone8->dir.z = t * dz;
+    slot->bones[9].pos.x = slot->bones[8].pos.x + slot->bones[8].dir.x * (DIMS.unkC + DIMS.unk8);
+    slot->bones[9].pos.y = slot->bones[8].pos.y + slot->bones[8].dir.y * (DIMS.unkC + DIMS.unk8);
+    slot->bones[9].pos.z = slot->bones[8].pos.z + slot->bones[8].dir.z * (DIMS.unkC + DIMS.unk8);
+    slot->bones[10].pos.x = slot->bones[9].pos.x + slot->bones[9].dir.x * DIMS.unk4;
+    slot->bones[10].pos.y = slot->bones[9].pos.y + slot->bones[9].dir.y * DIMS.unk4;
+    slot->bones[10].pos.z = slot->bones[9].pos.z + slot->bones[9].dir.z * DIMS.unk4;
+
+    // The legs
+    lenSqA = DIMS.unk2C * DIMS.unk2C;
+    lenSqB = DIMS.unk30 * DIMS.unk30;
+    boneB = &slot->bones[5];
+    boneA = &slot->bones[4];
+    boneC = &slot->bones[3];
+    SolveTwoBoneIkMaybe(&boneA->pos.x, &boneA->pos.y, &boneA->pos.z, boneB->pos.x, boneB->pos.y, boneB->pos.z,
+                        boneC->pos.x, boneC->pos.y, boneC->pos.z, lenSqA, lenSqB,
+                        boneA->pos.x - 0.5 * (boneB->pos.x + boneC->pos.x),
+                        boneA->pos.y - 0.5 * (boneB->pos.y + boneC->pos.y),
+                        boneA->pos.z - 0.5 * (boneB->pos.z + boneC->pos.z));
+    boneB->dir.x = boneA->pos.x - boneB->pos.x;
+    boneB->dir.y = boneA->pos.y - boneB->pos.y;
+    boneB->dir.z = boneA->pos.z - boneB->pos.z;
+    OrthonormalizeBoneFrame(boneB);
+    boneA->dir.x = boneC->pos.x - boneA->pos.x;
+    boneA->dir.y = boneC->pos.y - boneA->pos.y;
+    boneA->dir.z = boneC->pos.z - boneA->pos.z;
+    OrthonormalizeBoneFrame(boneA);
+    boneA = &slot->bones[1];
+    boneB = &slot->bones[2];
+    boneC = &slot->bones[0];
+    SolveTwoBoneIkMaybe(&boneA->pos.x, &boneA->pos.y, &boneA->pos.z, boneB->pos.x, boneB->pos.y, boneB->pos.z,
+                        boneC->pos.x, boneC->pos.y, boneC->pos.z, lenSqA, lenSqB,
+                        boneA->pos.x - 0.5 * (boneB->pos.x + boneC->pos.x),
+                        boneA->pos.y - 0.5 * (boneB->pos.y + boneC->pos.y),
+                        boneA->pos.z - 0.5 * (boneB->pos.z + boneC->pos.z));
+    boneB->dir.x = boneA->pos.x - boneB->pos.x;
+    boneB->dir.y = boneA->pos.y - boneB->pos.y;
+    boneB->dir.z = boneA->pos.z - boneB->pos.z;
+    OrthonormalizeBoneFrame(boneB);
+    boneA->dir.x = boneC->pos.x - boneA->pos.x;
+    boneA->dir.y = boneC->pos.y - boneA->pos.y;
+    boneA->dir.z = boneC->pos.z - boneA->pos.z;
+    OrthonormalizeBoneFrame(boneA);
+
+    if (++frame >= track->numFrames) {
+        frame = -1;
+    }
+    return frame;
 }
 
 s32 BuildIdlePose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame, s32 blendA, s32 blendB) {

@@ -68,6 +68,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The parameter copies of the inline are enough to pass the node limit: with constant shifts the same inline was unrolled by the front end (UpdateOceanRippleSim).
   Seen here too: a copy loop indexed as `orig[j].x = src[j].x; ... sumX += src[j].x;` came out with the back-end factor 4 like the original, where the same body with pointer locals (`o->x = src->x; ... o++;`) was unrolled by 8 (InitDeformableObjects, 292 wrong lines to 68).
   Seen here: `for (i = 0, js = JetSkis; i < NumHumanPlayers; i++, js++) js->requestedAnimMaybe = 8;` gave the original's back-end shape (`srwi. r0, rN, 3; mtctr; beq` and stores at `0x1088`, `0x2224`... from one stepped pointer), where `JetSkis[i].requestedAnimMaybe = 8` with an `s32`, `int`, `s16` or a second counter was unrolled by the front end (PickFinishOrRetireAnimMaybe, 539 wrong lines to 331).
+- **A constant loop with a call in its body that counts down (`li rN, 3` ... `subic. rN, rN, 1; bne`) is `do { ... } while (--n != 0);`.**
+  Seen here: `for (iter = 0; iter < 3; iter++)` and `for (iter = 3; iter != 0; iter--)` both counted up (`addi; cmpwi; blt`), with the counter unused in the body; `iter = 3; do { ... } while (--iter != 0);` gave the original's loop (BuildPoseFromAnimWithArmIK).
+  Without a call the same `for` becomes `mtctr`/`bdnz` (BuildRegularPose).
 - **The back-end shape with `addic. rN, rK, n; ...; srwi. r0, rN, 2; mtctr` and a remainder loop after `andi. rN, rN, 3` is a down-counting `while (n--)`.**
   Seen here: `u32 n = 128 * 128 * 2; while (n--) { *pd++ = ...; }` took BlendTexObjData from 113 wrong lines to a register rotation, which the declaration order then fixed (0); `for (i = 0; i < 0x8000; i++)` was unrolled by 8 by the front end, with an `s32`, `int` or `u32` counter.
   `for (i = 0x8000; i != 0; i--)` gives the same as the `while`.

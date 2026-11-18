@@ -382,6 +382,7 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     BoneFrame* bone6;
     BoneFrame* bone8;
     BoneFrame* bone10;
+    BoneFrame* bone9;
     BoneFrame* boneA;
     BoneFrame* boneB;
     BoneFrame* boneC;
@@ -935,13 +936,14 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     BLEND_KEY_POSES_YAW(10);
     bone8 = &slot->bones[8];
     bone10 = &slot->bones[10];
+    bone9 = &slot->bones[9];
     t = DIMS.unkC + DIMS.unk8;
-    slot->bones[9].pos.x = slot->bones[8].pos.x + t * slot->bones[8].dir.x;
-    slot->bones[9].pos.y = slot->bones[8].pos.y + t * slot->bones[8].dir.y;
-    slot->bones[9].pos.z = slot->bones[8].pos.z + t * slot->bones[8].dir.z;
-    slot->bones[10].pos.x = slot->bones[9].pos.x + slot->bones[9].dir.x * DIMS.unk4;
-    slot->bones[10].pos.y = slot->bones[9].pos.y + slot->bones[9].dir.y * DIMS.unk4;
-    slot->bones[10].pos.z = slot->bones[9].pos.z + slot->bones[9].dir.z * DIMS.unk4;
+    bone9->pos.x = bone8->pos.x + t * bone8->dir.x;
+    bone9->pos.y = bone8->pos.y + t * bone8->dir.y;
+    bone9->pos.z = bone8->pos.z + t * bone8->dir.z;
+    bone10->pos.x = bone9->pos.x + bone9->dir.x * DIMS.unk4;
+    bone10->pos.y = bone9->pos.y + bone9->dir.y * DIMS.unk4;
+    bone10->pos.z = bone9->pos.z + bone9->dir.z * DIMS.unk4;
     if (extraKey != 14) {
         angle = roundToInt(1.2f * jetSki->smoothedStickX) + 0x400;
         fwdLenSq = jetSki->forwardDir.x * jetSki->forwardDir.x + jetSki->forwardDir.z * jetSki->forwardDir.z;

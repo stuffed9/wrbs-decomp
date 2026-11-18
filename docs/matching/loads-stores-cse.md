@@ -1,6 +1,7 @@
 # Loads, stores and CSE
 
-No reordering, cache-killing calls and stores, global vs local base, locals in memory.
+No reordering, cache-killing calls and stores, global vs local base.
+Locals on the stack and `volatile` are in [locals-in-memory.md](locals-in-memory.md).
 Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
 
 - **MWCC doesn't reorder** memory stores, loads and calls relative to each other.
@@ -40,6 +41,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   A `const` pointer parameter on an inline also stops the merge.
 - **A global base vs a local base**: `lwz rX, 0xNN(rBase)` everywhere in the target, but `addi rT, rBase, 0xNN; lwz rX, 0(rT)` in ours, means the target's base was a local or a parameter and ours is the global.
   The reverse means we added a local that the original didn't have.
+- **`slot->bones` loaded once for a run of stores into several of its elements, where ours loads it again after each store, is a pointer local per element (`bone8 = &slot->bones[8];`), with offsets from one base in the asm.**
+  MWCC folds a pointer local that is only used for loads and stores into `0xNN(rBase)` addressing, so the asm shows no `addi` for it, and it keeps the base across the stores.
+  Seen here: `bone9->pos.x = bone8->pos.x + t * bone8->dir.x; bone10->pos.x = bone9->pos.x + bone9->dir.x * DIMS.unk4;` with `bone8`, `bone9` and `bone10` locals (BuildRegularPoseDolphinMode, 180 to 133 in `try_variants.py`; BuildRegularPose, 1503 to 1474 masked lines); only `bone10` survives as a register, since it is used later.
 - **`addi rT, rBase, 0xNN` for a field of a table entry, kept across statements, means the source indexes the table every time.**
   Seen here: `lbl_805A4640.dims[skeleton].unk28` in each statement gave the original's `addi` bases for 0x28, 0x34 and 0x3C, where a `dims` pointer local loads `0x28(r3)` directly (InitRiderJointsFromPoseMaybe, 132 wrong lines to 0; FillRiderJointsFromPoseMaybe with `JetSkis[playerId]` in place of a `jetSki` local, 140 to 8).
   `T* p = &Global;` propagates back into the global, so it doesn't help.
@@ -48,27 +52,6 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   A `static inline` taking a `DisplayList*` also gives the `addi`, but rotated the registers (33 lines).
 - **The original computes `(i + 1) * 4 + 4` and `(i - 32) * 8` from `i` in each iteration, where ours folds them into a strength-reduced pointer** (not solved).
   Seen here: in CopyJsrgeousToARAM, `*(u32*)((u8*)file->addr + (i + 1) * 4 + 4)` gave the original's loads of the header where `offsets[i + 1]` of a struct (or `((u32*)addr)[i + 2]`) folded them (156 to 138), and `JsrtplusAramFiles[(s32)(i - 32)]` gave the rest (138 to 6), but `i` is unsigned (`cmplwi`), and an `s32` or `int` `i` is worse (140).
-- **A local in memory is not a spill.**
-  MWCC spills only when it runs out of the 18 callee-saved registers.
-  A local lives in memory when its address is taken, when it is a struct or union, or sometimes when it is a `u8`/`u16`.
-- **Local structs stay in registers only when touched field by field.**
-  A whole-struct copy or a cast puts the whole local in memory, and every field is then reloaded after a call.
-  Seen here: `lwz`/`stw` stores of three local `Vec`s into global `Vec` arrays are `SmoothedForward[i] = forward;` struct copies, which also keep the locals on the stack; field-by-field stores put `forward` in registers (UpdateCameraMode11, 250 masked wrong lines to 147).
-  In the same pattern the original saved one `Vec` field by field from registers and restored it with a struct copy (`startPos[i].x = origin.x; ...`, then `origin = startPos[i];`, UpdateCameraMode17).
-- **A pointer to a local struct keeps it in memory.**
-  Seen here: `uv = &lerped;` with the writes through `lerped.` and the reads through `uv->` took two extra saved FPRs away, and it lets the code be the same as the static version's, which has a `UVTransform* uv` (SetAnimatedMaterialTextures).
-- **Small local arrays** can live in registers and get reordered; a fill written as a short `for` loop keeps them on the stack in order.
-- **A `volatile` field reloads on every access.** `lwzu r3, 0x1454(r4)` followed by `lwz r0, 0(r4)` for the same field, or two loads of one field in a row, means the field is `volatile` (wrStream's `AudioStream.flags`, written by DVD callbacks).
-  A `volatile` loop counter reloads the same way, with the loop still unrolled: `lwz r0, 0x18(r1)` before each use, and `str[i] = str[i] + 0x32` reloads where `str[i] += 0x32` doesn't.
-  Seen here: dataToStr went from 509 wrong lines to 15 and strToData from 545 to 12 (also encryptData and DecryptData).
-  A busy-wait `while (s->flags & X) {}` also reloads inside the loop.
-  A `volatile` pointer parameter does it too: `lbz r5, 0(r3)` again before the stored value, where the compare chain uses the `c` of `while ((c = *str) != 0)`, came from `volatile char* str`.
-  Seen here: the seven StringToGlyphs_Enc functions, 1 to 3 wrong lines each to 0; `s8*` and `u8*` parameters keep the CSE, and a `*(s8*)str` cast on either load breaks it too, since MWCC doesn't merge loads of `char` and `signed char`.
-  Not always: `lhau r0, 0xa(r4)` then `lha r0, 0(r4)` came from reading `RaceContexts[racer].cpuLaneNodeIdx` twice with plain indexing; a `RaceContext* context` local gave two `lha 0xa(r4)` (CpuUpdateRacer).
-- **A field loaded again after a bare `while (p->x != -1)` test, in the loop body, is a `volatile` field.**
-  Seen here: `lwz r3, 0(r4)` repeated after the loop label, for `if (p->time > limit) break;` right after `while (p->time != -1)`, came from `volatile u32 time` in the struct (the reference decomp's `MTRACK_DATA`), where the plain field is loaded once (HandleMasterTrack in seq.c, 1 wrong line to 0).
-- **A dead volatile load** comes from a bare `Music.state;`; a named local gets a slot and other registers (FadeOutMusic).
-
 - **A chained assignment reuses the value without a reload**: `stw r4, 4(r8); stw r4, 0(r7)` comes from `a[i] = b[i][1] = f(...)`.
   Seen here: two statements, with the second reading `b[i][1]` back, added a `lwz` (CreateCardSaveFile).
   Seen here the other way: `VelX = VelY = VelZ = 0.0f;` stores Z, Y, X and then reloads `VelX` for a later read, while `VelZ` is propagated as 0; three statements folded everything to a constant (InitAnimals, 37 wrong lines to 0).
@@ -87,12 +70,6 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: the original converts `MusicVolSetting` and divides by `127.0f` before the `cmpwi` that picks the bar sprite, then multiplies by `12.0f` after it; `level = MusicVolSetting / 127.0f;` before the `if`, with `i < 12.0f * level` in the loop, matched, where the whole expression in the loop condition was computed after the `if` (AudioSettingsDrawValues, 187 wrong lines to 85, then 0 with the frame).
 - **A chained store of one constant stores the rightmost target first.**
   Seen here: `li r0, 0x30; stb r0, 0x17(r1); stb r0, 0x16(r1)` is `str[6] = str[7] = '0';`, and `str[7] = str[6] = '0';` swapped the two `stb`s (DrawHudTotalTime, DrawHudLapTime, DrawClassificationRaceTime).
-- **Not solved: loads scheduled before stores to a local array**: `li r0, 8; lha r5, global; stw r0, 0x74(r1)`, where our build keeps the store first.
-  Seen here: MemCardDraw, DrawSaveMenuScreen and SaveConfirmPopupDraw.
-  `int lines[]` and `u32 lines[]` don't compile without casts at the call, and wrapping the array in a struct made it worse (527 to 572 wrong lines).
-- **`addi rN, r1, off` kept in a callee-saved register for two of three out-parameters means one local struct.**
-  Seen here: in `for (k...) for (l...) if (SegmentsIntersect(xs[k], zs[k], xs[(k + 1) % 4], ...))`, the original loads and converts the four values of the outer index before the inner loop; MWCC doesn't hoist them because of the call, and copying them to `s32` locals at the top of the outer loop gave the original's shape (WaveGenInit, 1121 wrong lines to 578).
-  Seen here: `&screen.y` and `&screen.z` are hoisted out of the loop while `&screen.x` is built in place, which `Vec screen` gives and three separate `f32` locals don't (UpdateSunVisibility, passed to `GXProject`).
 - **`addi rZ, rA, 8` kept for a later `lfs 0x0(rZ)`, while an earlier load uses `0x8(rA)`, is a repeated array expression with no pointer local.**
   The address stays CSE'd across a store that kills the CSE of the loaded value, so `x` is reused from its register and `z` is loaded again.
   Seen here: `Table[CourseId][i][2]` written out each time matched, and a pointer local dropped the `addi` (DrawAspenLakeMistMaybe, 3 wrong lines to 0).
@@ -106,10 +83,6 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   A `static inline` that reassigns its parameter, `if (!tracked) anim = 0;`, an `s32` local, and `(anim = jetSki->anim)` inside the `||` chain with `anim` in the macro didn't fix it.
   Solved where `anim` has an earlier definition: `anim = jetSki->anim;` at the top for a first test, then `anim = jetSki->anim;` again before the macro, wrote the ternary back into `anim`'s register with no `mr` (RiderUpdateRetireMaybe, 5 wrong lines to 0; RiderHeelClickerAnimFrame with `anim` passed to a call first).
   A dead earlier assignment doesn't count; in functions with no earlier use (RiderOvertakeWaveAnimFrame) only a fabricated copy of `frame` into `anim` matched.
-- **`extsb rA, rF; extsb. r0, rA; stb rA, off(r1)` (the flag tested from its register, then stored to the stack) with a later `lbz` of the same slot is a `volatile` local assigned inside the condition.**
-  Seen here: `if ((hitObstacle = a && (b || c ...)) || (tippedOver = ...) || hitByJetSki || ...)` with six `volatile s8` flags matched (CheckJetSkiCrash, 511 wrong lines to 3); the read of `hitByJetSki` in the chain is the `lbz`.
-  The flags as plain `s8` locals, an `s8` array or a struct of six `s8` all stayed in registers with no stores, and `volatile` flags assigned as statements before the `if` loaded each one back right after its store.
-  The slots of separate locals go from the highest address down in declaration order, so the declarations are in the reverse order of the slots.
 - **A `lis; addi` per element where ours adds offsets to one base are separate objects, not one array.**
   Seen here: `&lbl_8033C3B8[2]`, `[1]`, `[0]` and `[3]` came out as `addi rN, rBase, 0x80`... from one base, and four `extern WorldOBB` objects (dtk had already split them, 0x40 bytes each) gave the original's four addresses (InitBreakables, 107 wrong lines to 32).
   Check `symbols.txt` for a symbol at each element's address before writing an array of another TU's data.

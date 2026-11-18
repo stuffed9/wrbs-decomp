@@ -49,6 +49,7 @@ Each one starts with a line on what it covers.
 | Only register numbers differ | [register-allocation.md](matching/register-allocation.md), then [regalloc-case-log.md](matching/regalloc-case-log.md) and [regalloc-case-log-2.md](matching/regalloc-case-log-2.md) |
 | The frame size or `r1` offsets differ | [stack-frame.md](matching/stack-frame.md) |
 | An extra or missing load, an address built another way | [loads-stores-cse.md](matching/loads-stores-cse.md) |
+| A local on the stack where ours has a register (or the reverse), a `volatile` reload, a stack store never loaded back | [locals-in-memory.md](matching/locals-in-memory.md) |
 | A `bl` where the original inlines, or the reverse | [inlining.md](matching/inlining.md) |
 | Branches in another order or shape, a switch, a ternary | [control-flow.md](matching/control-flow.md) |
 | Loop unrolling, a kept guard, pointer steps | [loops.md](matching/loops.md) |

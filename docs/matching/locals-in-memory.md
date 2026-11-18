@@ -1,0 +1,37 @@
+# Locals in memory and volatile
+
+Locals that live on the stack instead of in a register, `volatile` fields and locals, and stack stores that are never loaded back.
+Split from [loads-stores-cse.md](loads-stores-cse.md).
+Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
+
+- **A local in memory is not a spill.**
+  MWCC spills only when it runs out of the 18 callee-saved registers.
+  A local lives in memory when its address is taken, when it is a struct or union, or sometimes when it is a `u8`/`u16`.
+- **Local structs stay in registers only when touched field by field.**
+  A whole-struct copy or a cast puts the whole local in memory, and every field is then reloaded after a call.
+  Seen here: `lwz`/`stw` stores of three local `Vec`s into global `Vec` arrays are `SmoothedForward[i] = forward;` struct copies, which also keep the locals on the stack; field-by-field stores put `forward` in registers (UpdateCameraMode11, 250 masked wrong lines to 147).
+  In the same pattern the original saved one `Vec` field by field from registers and restored it with a struct copy (`startPos[i].x = origin.x; ...`, then `origin = startPos[i];`, UpdateCameraMode17).
+- **A pointer to a local struct keeps it in memory.**
+  Seen here: `uv = &lerped;` with the writes through `lerped.` and the reads through `uv->` took two extra saved FPRs away, and it lets the code be the same as the static version's, which has a `UVTransform* uv` (SetAnimatedMaterialTextures).
+- **Small local arrays** can live in registers and get reordered; a fill written as a short `for` loop keeps them on the stack in order.
+- **A `volatile` field reloads on every access.** `lwzu r3, 0x1454(r4)` followed by `lwz r0, 0(r4)` for the same field, or two loads of one field in a row, means the field is `volatile` (wrStream's `AudioStream.flags`, written by DVD callbacks).
+  A `volatile` loop counter reloads the same way, with the loop still unrolled: `lwz r0, 0x18(r1)` before each use, and `str[i] = str[i] + 0x32` reloads where `str[i] += 0x32` doesn't.
+  Seen here: dataToStr went from 509 wrong lines to 15 and strToData from 545 to 12 (also encryptData and DecryptData).
+  A busy-wait `while (s->flags & X) {}` also reloads inside the loop.
+  A `volatile` pointer parameter does it too: `lbz r5, 0(r3)` again before the stored value, where the compare chain uses the `c` of `while ((c = *str) != 0)`, came from `volatile char* str`.
+  Seen here: the seven StringToGlyphs_Enc functions, 1 to 3 wrong lines each to 0; `s8*` and `u8*` parameters keep the CSE, and a `*(s8*)str` cast on either load breaks it too, since MWCC doesn't merge loads of `char` and `signed char`.
+  Not always: `lhau r0, 0xa(r4)` then `lha r0, 0(r4)` came from reading `RaceContexts[racer].cpuLaneNodeIdx` twice with plain indexing; a `RaceContext* context` local gave two `lha 0xa(r4)` (CpuUpdateRacer).
+- **A field loaded again after a bare `while (p->x != -1)` test, in the loop body, is a `volatile` field.**
+  Seen here: `lwz r3, 0(r4)` repeated after the loop label, for `if (p->time > limit) break;` right after `while (p->time != -1)`, came from `volatile u32 time` in the struct (the reference decomp's `MTRACK_DATA`), where the plain field is loaded once (HandleMasterTrack in seq.c, 1 wrong line to 0).
+- **A dead volatile load** comes from a bare `Music.state;`; a named local gets a slot and other registers (FadeOutMusic).
+- **Not solved: loads scheduled before stores to a local array**: `li r0, 8; lha r5, global; stw r0, 0x74(r1)`, where our build keeps the store first.
+  Seen here: MemCardDraw, DrawSaveMenuScreen and SaveConfirmPopupDraw.
+  `int lines[]` and `u32 lines[]` don't compile without casts at the call, and wrapping the array in a struct made it worse (527 to 572 wrong lines).
+- **`addi rN, r1, off` kept in a callee-saved register for two of three out-parameters means one local struct.**
+  Seen here: in `for (k...) for (l...) if (SegmentsIntersect(xs[k], zs[k], xs[(k + 1) % 4], ...))`, the original loads and converts the four values of the outer index before the inner loop; MWCC doesn't hoist them because of the call, and copying them to `s32` locals at the top of the outer loop gave the original's shape (WaveGenInit, 1121 wrong lines to 578).
+  Seen here: `&screen.y` and `&screen.z` are hoisted out of the loop while `&screen.x` is built in place, which `Vec screen` gives and three separate `f32` locals don't (UpdateSunVisibility, passed to `GXProject`).
+- **`extsb rA, rF; extsb. r0, rA; stb rA, off(r1)` (the flag tested from its register, then stored to the stack) with a later `lbz` of the same slot is a `volatile` local assigned inside the condition.**
+  Seen here: `if ((hitObstacle = a && (b || c ...)) || (tippedOver = ...) || hitByJetSki || ...)` with six `volatile s8` flags matched (CheckJetSkiCrash, 511 wrong lines to 3); the read of `hitByJetSki` in the chain is the `lbz`.
+  The flags as plain `s8` locals, an `s8` array or a struct of six `s8` all stayed in registers with no stores, and `volatile` flags assigned as statements before the `if` loaded each one back right after its store.
+  The slots of separate locals go from the highest address down in declaration order, so the declarations are in the reverse order of the slots.
+  Seen here with no `lbz` at all, the flag stored and never read: `if (!(isArm = i == 11 || i == 14 || i == 12 || i == 15))` with `volatile s8 isArm` gave the `stb` (BuildRegularPoseDolphinMode, 185 to 180 in `try_variants.py`); `isArm = ...; if (!isArm)` with a plain `s8` had no store.
