@@ -11,6 +11,7 @@
 #include "notify.h"
 #include "nubevent.h"
 #include "nubinit.h"
+#include "placeholder.h"
 #include "ppc_except.h"
 #include "ppc_reg.h"
 #include "ppc_targimpl.h"
@@ -20,9 +21,6 @@
 #include "mpc_7xx_603e.h"
 
 static bool TRKTargetCheckStep(void);
-
-OSThreadQueue __OSActiveThreadQueue;
-OSThread* __OSCurrentThread;
 
 #define BOOTINFO 0x80000000
 #define MEM2_CACHED 0x90000000
@@ -175,16 +173,15 @@ DSError TRKTargetAccessMemory(void* data, u32 start, size_t* length,
 {
     DSError error;
     u32 uVar5;
-    u32 addr;
     u32 param4;
     TRKExceptionStatus tempExceptionStatus;
 
     tempExceptionStatus = gTRKExceptionStatus;
     gTRKExceptionStatus.exceptionDetected = false;
 
-    addr = TRKTargetTranslate(start);
+    start = TRKTargetTranslate(start);
     error =
-        TRKValidMemory32((void*) addr, *length,
+        TRKValidMemory32((void*) start, *length,
                          read ? kValidMemoryReadable : kValidMemoryWriteable);
 
     if (error != kNoError) {
@@ -194,13 +191,10 @@ DSError TRKTargetAccessMemory(void* data, u32 start, size_t* length,
         param4 = uVar5 | (gTRKCPUState.Extended1.MSR & MSR_DR);
 
         if (read) {
-            TRK_ppc_memcpy(data, (void*) addr, *length, uVar5, param4);
+            TRK_ppc_memcpy(data, (void*) start, *length, uVar5, param4);
         } else {
-            TRK_ppc_memcpy((void*) addr, data, *length, param4, uVar5);
-            TRK_flush_cache(addr, *length);
-            if (start != addr) {
-                TRK_flush_cache(start, *length);
-            }
+            TRK_ppc_memcpy((void*) start, data, *length, param4, uVar5);
+            TRK_flush_cache(start, *length);
         }
     }
 
@@ -372,10 +366,10 @@ DSError TRKTargetAccessExtended2(u32 firstRegister, u32 lastRegister,
                                  bool read)
 {
     u32 value_buf[2];
+    u32 value_buf0[1];
     TRKExceptionStatus savedException;
     u32 i;
     DSError err;
-    u32 value_buf0[1];
 
     if (lastRegister > 31) {
         return kInvalidRegister;
@@ -647,6 +641,7 @@ void TRKPostInterruptEvent(void)
     NubEventType eventType;
     NubEvent event;
     u32 inst;
+    PAD_STACK(4);
 
     if (gTRKState.inputActivated) {
         gTRKState.inputActivated = false;
@@ -909,6 +904,8 @@ DSError TRKTargetDoStep(void)
 
 static bool TRKTargetCheckStep(void)
 {
+    PAD_STACK(8);
+
     if (gTRKStepStatus.active) {
         TRKTargetEnableTrace(false);
 
@@ -964,9 +961,9 @@ u32 TRKTargetGetPC(void)
 DSError TRKTargetSupportRequest(void)
 {
     DSError err = kNoError;
+    u8 io_result;
     size_t* length;
     NubEvent event;
-    u8 io_result;
     u8 command;
 
     command = (MessageCommandID) gTRKCPUState.Default.GPR[3];
@@ -1025,6 +1022,7 @@ DSError TRKTargetStop(void)
 
 DSError TRKPPCAccessSPR(void* srcDestPtr, u32 spr, bool read)
 {
+    u8 _[8];
     // all nop by default
     InstructionType instructionData[] = { INSTR_NOP, INSTR_NOP, INSTR_NOP,
                                           INSTR_NOP, INSTR_NOP };
@@ -1042,6 +1040,7 @@ DSError TRKPPCAccessSPR(void* srcDestPtr, u32 spr, bool read)
 
 DSError TRKPPCAccessPairedSingleRegister(void* srcDestPtr, u32 psr, bool read)
 {
+    u8 _[8];
     // all nop by default
     InstructionType instructionData[] = { INSTR_NOP, INSTR_NOP, INSTR_NOP,
                                           INSTR_NOP, INSTR_NOP };
@@ -1062,6 +1061,7 @@ DSError TRKPPCAccessPairedSingleRegister(void* srcDestPtr, u32 psr, bool read)
 
 DSError TRKPPCAccessFPRegister(void* srcDestPtr, u32 fpr, bool read)
 {
+    u8 _[8];
     DSError error = kNoError;
     // all nop by default
     InstructionType instructionData1[] = { INSTR_NOP, INSTR_NOP, INSTR_NOP,
@@ -1083,7 +1083,8 @@ DSError TRKPPCAccessFPRegister(void* srcDestPtr, u32 fpr, bool read)
             instructionData1[3] = 0xC8240000;
         } else {
             instructionData1[0] = 0xD8240000;
-            instructionData1[1] = 0xC8230000;
+            // stfd f1, 0(r3), where melee's v0.8 has lfd f1, 0(r3): FPSCR writes don't work in v0.5
+            instructionData1[1] = 0xD8230000;
             instructionData1[2] = 0xFDFE0D8E;
             instructionData1[3] = 0xC8240000;
         }
@@ -1108,6 +1109,8 @@ DSError TRKPPCAccessFPRegister(void* srcDestPtr, u32 fpr, bool read)
 DSError TRKPPCAccessSpecialReg(void* srcDestPtr, u32* instructionData,
                                bool read)
 {
+    PAD_STACK(8);
+
     instructionData[4] = INSTR_BLR; // Set the last entry as blr
     TRK_flush_cache((u32) instructionData, 0x14);
     // Call the instruction data array as code
@@ -1118,9 +1121,4 @@ DSError TRKPPCAccessSpecialReg(void* srcDestPtr, u32* instructionData,
 void TRKTargetSetInputPendingPtr(void* ptr)
 {
     gTRKState.inputPendingPtr = ptr;
-}
-
-u32 ConvertAddress(u32 addr)
-{
-    return (addr | BOOTINFO);
 }

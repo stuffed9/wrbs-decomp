@@ -30,7 +30,6 @@ bool GetTRKConnected(void);
 DSError TRKDoConnect(MessageBuffer* buf);
 DSError TRKDoDisconnect(MessageBuffer* buf);
 DSError TRKDoReset(MessageBuffer* buf);
-DSError TRKDoOverride(MessageBuffer* buf);
 DSError TRKDoVersions(MessageBuffer* buf);
 DSError TRKDoSupportMask(MessageBuffer* buf);
 DSError TRKDoReadMemory(MessageBuffer* buf);

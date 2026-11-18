@@ -10,12 +10,12 @@ DSError TRKSuppAccessFile(u32 file_handle, u8* data, size_t* count,
     MessageBuffer* replyBuffer;
     int replyBufferId;
     u32 length;
-    MessageBuffer* buffer;
     int bufferId;
+    MessageBuffer* buffer;
     DSError error;
     u32 i;
-    u16 replyLength;
     u8 replyIOResult;
+    u16 replyLength;
     bool exit;
 
     if (data == NULL || *count == 0) {
@@ -120,8 +120,8 @@ DSError TRKRequestSend(MessageBuffer* msgBuf, int* bufferId, u32 p1, u32 p2,
     MessageBuffer* buffer;
     u32 timer;
     int tries;
-    u8 msg_error;
     u8 msg_command;
+    u8 msg_error;
     bool badReply = true;
 
     *bufferId = -1;

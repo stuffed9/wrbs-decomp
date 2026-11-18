@@ -849,7 +849,10 @@ class Compiler:
             sys.exit("no build rule for src/%s.c in build.ninja (run configure.py?)" % unit)
         rule, props = m.group(1), dict(re.findall(r"  (\w+) = (.*)", m.group(2)))
         root = os.getcwd()
-        flags, it = ["-i", os.path.join(root, "src")], iter(shlex.split(" ".join(props["cflags"].split())))
+        # The unit's own directory too: the copy compiles elsewhere, so `#include "msgbuf.h"` next to
+        # src/TRK_MINNOW_DOLPHIN/msgbuf.c wouldn't be found otherwise.
+        flags = ["-i", os.path.join(root, "src"), "-i", os.path.dirname(os.path.join(root, "src", unit))]
+        it = iter(shlex.split(" ".join(props["cflags"].split())))
         for a in it:
             flags += ["-i", os.path.join(root, next(it))] if a == "-i" else [a]
         exe = [os.path.join(root, "build", "compilers", props["mw_version"], "mwcceppc.exe")]

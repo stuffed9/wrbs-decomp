@@ -250,8 +250,10 @@ cflags_libc = [
 ]
 
 # MetroTRK flags
+# -proc 603e: the instruction scheduling of msgbuf, notify and serpoll only matches with the 603e
+# machine model (gekko, 750, 604 and 7400 don't).
 cflags_trk = [
-    *cflags_base,
+    *["-proc 603e" if f == "-proc gekko" else f for f in cflags_base],
     "-use_lmw_stmw on",
     "-pool off",
     "-sdata 0",
@@ -414,16 +416,16 @@ config.libs = [
             Object(Matching, "TRK_MINNOW_DOLPHIN/nubevent.c"),
             Object(Matching, "TRK_MINNOW_DOLPHIN/nubinit.c"),
             Object(Matching, "TRK_MINNOW_DOLPHIN/msg.c"),
-            Object(NonMatching, "TRK_MINNOW_DOLPHIN/msgbuf.c"),
-            Object(NonMatching, "TRK_MINNOW_DOLPHIN/serpoll.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/msgbuf.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/serpoll.c"),
             Object(Matching, "TRK_MINNOW_DOLPHIN/usr_put.c"),
             Object(Matching, "TRK_MINNOW_DOLPHIN/dispatch.c"),
             Object(NonMatching, "TRK_MINNOW_DOLPHIN/msghndlr.c"),
-            Object(NonMatching, "TRK_MINNOW_DOLPHIN/support.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/support.c"),
             Object(Matching, "TRK_MINNOW_DOLPHIN/mutex_TRK.c"),
-            Object(NonMatching, "TRK_MINNOW_DOLPHIN/notify.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/notify.c"),
             Object(Matching, "TRK_MINNOW_DOLPHIN/flush_cache.c"),
-            Object(NonMatching, "TRK_MINNOW_DOLPHIN/targimpl.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/targimpl.c"),
             Object(Matching, "TRK_MINNOW_DOLPHIN/dolphin_trk.c"),
             Object(Matching, "TRK_MINNOW_DOLPHIN/mpc_7xx_603e.c"),
             Object(Matching, "TRK_MINNOW_DOLPHIN/main_TRK.c"),

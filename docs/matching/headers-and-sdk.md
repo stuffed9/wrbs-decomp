@@ -62,6 +62,16 @@ The DSP library says `May 22 2001`, the dolsdk2001 date.
   Compile it with GC/1.2.5: melee's GC/1.1p1 gives `addi r1; lwz r0, 4(r1)` where the original has `lwz r0, 0xc(r1); addi r1` (GC/1.0, 1.1 and 1.2.5 all gave the same score here).
   Seen here: compiler versions and `-O` or `-inline` options don't change those frames, so the larger frames come from the source (`TRKDispatchMessage` and `TRKTestForPacket` match with `u8 _[n]` padding at the right position, see `include/placeholder.h`).
   Name the `msghndlr` functions from `gTRKDispatchTable`: the table's slots are the same as melee's.
+- **MetroTRK is built with `-proc 603e`, not `-proc gekko`.**
+  Seen here: functions whose only difference was one instruction scheduled a slot away (a `stw` before or after an `add` in the inline `TRKAppendBuffer1_ui8`, a pointer step before or after a loop's `i++`) all matched with `-proc 603e`, and the matching TRK functions went from 95 to 109 of 128 with no regression.
+  `-proc 750` and `-proc 604` were much worse, and `-proc 7400` was the same as gekko.
+  No source spelling of the inline changed that order: when a few-instruction scheduling difference resists every rewrite in a library, try the other `-proc` machine models.
+  MusyX is gekko: `-proc 603e` took it from 316 to 222 matching functions.
+- **What v0.5 doesn't have, compared with melee's v0.8.**
+  Seen here: no `TRKDoOverride` and no `ConvertAddress`; `TRKTargetAccessMemory` has no second `TRK_flush_cache` of the untranslated address; the error switches of `msghndlr` have no `kInvalidProcessId`, `kInvalidThreadId` or `kOsError` cases.
+  The reads in `TRKDoFlushCache`, `TRKDoReadRegisters`, `TRKDoWriteRegisters` and `TRKDoStep` are followed by a `TRKTargetStopped()` check, and their stack locals are in the reverse of melee's declaration order.
+  The FPSCR write path of `TRKPPCAccessFPRegister` stores `stfd f1, 0(r3)` where v0.8 has `lfd`.
+  `__OSActiveThreadQueue` and `__OSCurrentThread` are only declared `AT_ADDRESS` in `targimpl.h`: melee's extra definitions in `targimpl.c` made our `.bss` 0xC too big.
 - **MSL math has weak out-of-line copies of `math.h` inlines.** Seen here: `fabs__Fd` (8 bytes, before `__ieee754_pow`) is the weak copy of `math.h`'s `fabs` kept from `e_asin.c`, whose `asin` the linker dropped, so it is its own unit; `fabsf__Ff` is the same in `hyperbolicsf.c`.
   In `e_pow.c`, `scalbn` is the same kind of copy and `#pragma dont_inline on` keeps the call (without it, `scalbn` is inlined and dead-stripped, and `.text` is 0x20 short).
 - **`powf` needs SFA's flags.** Seen here: `exponentialsf.c` matches with `-O2,p -opt nopeephole,nopropagation`.

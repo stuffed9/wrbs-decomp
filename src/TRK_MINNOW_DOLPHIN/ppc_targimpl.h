@@ -57,6 +57,5 @@ DSError TRKPPCAccessFPRegister(void* srcDestPtr, u32 fpr, bool read);
 DSError TRKPPCAccessSpecialReg(void* srcDestPtr, u32* instructionData,
                                bool read);
 void TRKPostInterruptEvent(void);
-u32 ConvertAddress(u32);
 
 #endif

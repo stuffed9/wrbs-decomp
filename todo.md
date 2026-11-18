@@ -20,7 +20,8 @@
   TODO: wrSongBank.c starts somewhere from `PlaySfx` to `AllocUnusedSoundBuffers`; the split is at
   `AllocUnusedSoundBuffers` for now. Nothing in the data tells them apart.
 - **`log10f.c`** (`log10f`, `tanf`) has no reference; its name is a guess and `log10f` is close but doesn't match yet (see the `TODO` in the file).
-- **MetroTRK units that are not linked yet:** `msgbuf` (register choice in `TRKAppendBuffer_ui8`), `notify` (one store order), `serpoll` (`TRKProcessInput`), `support`, and the large handlers in `msghndlr` and `targimpl`, which were rewritten between v0.5 and melee's v0.8.
+- **MetroTRK**: every unit is linked except `msghndlr`, where only `TRKStandardACK` is left: it is frame-only, 0x20 against 0x18 (see its `TODO` and "parameter types change the frame" in docs/matching/stack-frame.md).
+  MetroTRK is built with `-proc 603e` (see docs/matching/headers-and-sdk.md).
   `dolphin_trk_glue.c` is linked: it is older than pikmin's and melee's, with no `gDBCommTable` and no buffers, and calls the `EXI2_*` stubs directly.
   Those stubs (0x80153570) are `dolphin/amcstubs/AmcExi2Stubs.c`, linked too; this build has no `AMC_IsStub`.
   `mem_TRK.c` and `__exception.s` live in the `.init` chunks.

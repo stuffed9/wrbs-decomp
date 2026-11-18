@@ -6,7 +6,6 @@
 #include "targcont.h"
 #include "targimpl.h"
 
-extern void __TRK_copy_vectors(void);
 extern void __TRK_reset(void);
 
 void TRKMessageIntoReply(MessageBuffer* b, MessageCommandID commandId,
@@ -42,6 +41,9 @@ static DSError TRKSendACK(MessageBuffer* b)
     return error;
 }
 
+// TODO: frame-only, 0x20 against 0x18. MWCC gives 0x18 when both enum parameters are a byte type
+// (u8 or s16), but byte typedefs for MessageCommandID and DSReplyError shrink TRKMessageIntoReply's
+// frame below the original's.
 DSError TRKStandardACK(MessageBuffer* b, MessageCommandID commandId,
                        DSReplyError replyError)
 {
@@ -76,13 +78,6 @@ DSError TRKDoReset(MessageBuffer* b)
 {
     TRKStandardACK(b, kDSReplyACK, kDSReplyNoError);
     __TRK_reset();
-    return kNoError;
-}
-
-DSError TRKDoOverride(MessageBuffer* b)
-{
-    TRKStandardACK(b, kDSReplyACK, kDSReplyNoError);
-    __TRK_copy_vectors();
     return kNoError;
 }
 
@@ -198,12 +193,12 @@ DSError TRKDoCPUType(MessageBuffer* buf)
 
 DSError TRKDoReadMemory(MessageBuffer* buf)
 {
+    u8 sp8;
+    u8 sp9;
+    u16 spA;
+    u32 spC;
     u8 buffer[0x800] ATTRIBUTE_ALIGN(32);
     size_t sp10;
-    u32 spC;
-    u16 spA;
-    u8 sp9;
-    u8 sp8;
     DSReplyError reply;
     DSError error;
 
@@ -260,15 +255,6 @@ DSError TRKDoReadMemory(MessageBuffer* buf)
         case kInvalidMemory:
             reply = kDSReplyInvalidMemoryRange;
             break;
-        case kInvalidProcessId:
-            reply = kDSReplyInvalidProcessId;
-            break;
-        case kInvalidThreadId:
-            reply = kDSReplyInvalidThreadId;
-            break;
-        case kOsError:
-            reply = kDSReplyOsError;
-            break;
         default:
             reply = kDSReplyCWDSError;
             break;
@@ -282,12 +268,12 @@ DSError TRKDoReadMemory(MessageBuffer* buf)
 
 DSError TRKDoWriteMemory(MessageBuffer* b)
 {
+    u8 sp8;
+    u8 sp9;
+    u16 spA;
+    u32 spC;
     u8 buffer[0x800] ATTRIBUTE_ALIGN(32);
     size_t sp10;
-    u32 spC;
-    u16 spA;
-    u8 sp9;
-    u8 sp8;
     DSReplyError reply;
     DSError error;
 
@@ -348,15 +334,6 @@ DSError TRKDoWriteMemory(MessageBuffer* b)
         case kInvalidMemory:
             reply = kDSReplyInvalidMemoryRange;
             break;
-        case kInvalidProcessId:
-            reply = kDSReplyInvalidProcessId;
-            break;
-        case kInvalidThreadId:
-            reply = kDSReplyInvalidThreadId;
-            break;
-        case kOsError:
-            reply = kDSReplyOsError;
-            break;
         default:
             reply = kDSReplyCWDSError;
             break;
@@ -370,11 +347,11 @@ DSError TRKDoWriteMemory(MessageBuffer* b)
 
 DSError TRKDoReadRegisters(MessageBuffer* b)
 {
-    size_t sp10;
-    u16 spC;
-    u16 spA;
-    u8 sp9;
     u8 sp8;
+    u8 sp9;
+    u16 spA;
+    u16 spC;
+    size_t sp10;
     DSError error;
     DSReplyError reply;
 
@@ -396,6 +373,10 @@ DSError TRKDoReadRegisters(MessageBuffer* b)
 
     if (error == kNoError) {
         error = TRKReadBuffer1_ui16(b, &spC);
+    }
+
+    if (!TRKTargetStopped()) {
+        return TRKStandardACK(b, kDSReplyACK, kDSReplyNotStopped);
     }
 
     if (spA > spC) {
@@ -435,15 +416,6 @@ DSError TRKDoReadRegisters(MessageBuffer* b)
         case kCWDSException:
             reply = kDSReplyCWDSException;
             break;
-        case kInvalidProcessId:
-            reply = kDSReplyInvalidProcessId;
-            break;
-        case kInvalidThreadId:
-            reply = kDSReplyInvalidThreadId;
-            break;
-        case kOsError:
-            reply = kDSReplyOsError;
-            break;
         default:
             reply = kDSReplyCWDSError;
             break;
@@ -457,11 +429,11 @@ DSError TRKDoReadRegisters(MessageBuffer* b)
 
 DSError TRKDoWriteRegisters(MessageBuffer* b)
 {
-    size_t sp10;
-    u16 spC;
-    u16 spA;
-    u8 sp9;
     u8 sp8;
+    u8 sp9;
+    u16 spA;
+    u16 spC;
+    size_t sp10;
     DSError error;
     DSReplyError reply;
 
@@ -483,6 +455,10 @@ DSError TRKDoWriteRegisters(MessageBuffer* b)
 
     if (error == kNoError) {
         error = TRKReadBuffer1_ui16(b, &spC);
+    }
+
+    if (!TRKTargetStopped()) {
+        return TRKStandardACK(b, kDSReplyACK, kDSReplyNotStopped);
     }
 
     if (spA > spC) {
@@ -525,15 +501,6 @@ DSError TRKDoWriteRegisters(MessageBuffer* b)
         case kCWDSException:
             reply = kDSReplyCWDSException;
             break;
-        case kInvalidProcessId:
-            reply = kDSReplyInvalidProcessId;
-            break;
-        case kInvalidThreadId:
-            reply = kDSReplyInvalidThreadId;
-            break;
-        case kOsError:
-            reply = kDSReplyOsError;
-            break;
         default:
             reply = kDSReplyCWDSError;
             break;
@@ -547,10 +514,10 @@ DSError TRKDoWriteRegisters(MessageBuffer* b)
 
 DSError TRKDoFlushCache(MessageBuffer* b)
 {
-    u32 sp10;
-    u32 spC;
-    u8 sp9;
     u8 sp8;
+    u8 sp9;
+    u32 spC;
+    u32 sp10;
     DSReplyError reply;
     DSError error;
 
@@ -571,6 +538,10 @@ DSError TRKDoFlushCache(MessageBuffer* b)
 
     if (error == kNoError) {
         error = TRKReadBuffer1_ui32(b, &sp10);
+    }
+
+    if (!TRKTargetStopped()) {
+        return TRKStandardACK(b, kDSReplyACK, kDSReplyNotStopped);
     }
 
     if (spC > sp10) {
@@ -621,11 +592,11 @@ DSError TRKDoContinue(MessageBuffer* b)
 DSError TRKDoStep(MessageBuffer* b)
 {
     DSError error;
-    u32 sp10;
-    u32 spC;
-    u8 spA;
-    u8 sp9;
     u8 sp8;
+    u8 sp9;
+    u8 spA;
+    u32 spC;
+    u32 sp10;
     u32 pc;
 
     if (b->fLength < 3) {
@@ -638,6 +609,10 @@ DSError TRKDoStep(MessageBuffer* b)
 
     if (error == kNoError) {
         error = TRKReadBuffer1_ui8(b, &sp9);
+    }
+
+    if (!TRKTargetStopped()) {
+        return TRKStandardACK(b, kDSReplyACK, kDSReplyNotStopped);
     }
 
     switch (sp9) {
@@ -672,10 +647,6 @@ DSError TRKDoStep(MessageBuffer* b)
         break;
     default:
         return TRKStandardACK(b, kDSReplyACK, kDSReplyUnsupportedOptionError);
-    }
-
-    if (!TRKTargetStopped()) {
-        return TRKStandardACK(b, kDSReplyACK, kDSReplyNotStopped);
     }
 
     error = TRKStandardACK(b, kDSReplyACK, kDSReplyNoError);
