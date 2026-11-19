@@ -26,7 +26,7 @@
   Those stubs (0x80153570) are `dolphin/amcstubs/AmcExi2Stubs.c`, linked too; this build has no `AMC_IsStub`.
   `mem_TRK.c` and `__exception.s` live in the `.init` chunks.
 - **Data splits.** Every library TU has its data ranges in `splits.txt` (proposed by `tools/propose_sdk_data_splits.py`, see docs/matching/tools.md), except `dolphin/base/PPCArch.c`, `dolphin/os/OSLink.c` and `dolphin/os/OSMutex.c`, which have none.
-  These game TUs have no data ranges yet, which a TU needs before it can be linked: wrAnimal.c, wrMainMenu.c and wrNameEntry.c.
+  These game TUs have no data ranges yet, which a TU needs before it can be linked: wrAnimal.c and wrNameEntry.c.
   Some TUs have only part of their data (wrMusic.c, wrBuoy.c without `.bss` and `.sbss`): see their entries below.
   wrNameEntry.c's `.data` is 0x802E5380-0x802E5560 (up to wrWeather's 32-aligned TPL), but it is not split yet: with it, NameEntryUpdate gets worse (710 to 729 wrong lines), since our literals come out in another order.
   The original has the `NameEntryUpdate: ...` messages and NameEntryDraw's jump table before `DLPHNMOD` (PasswordEntryUpdate) and the challenge strings, and NameEntryUpdate's jump table last; NameEntryDraw (not written, right after NameEntryInit in `.text`) probably uses the same two messages first, and MWCC merges equal literals.
@@ -70,7 +70,12 @@
   dtk's `lbl_80173114` held many short `s16` arrays (`WeatherIconDescriptors` at its start, `WeatherIconSlideX` at 0x801731B4), and `WeatherNameDescriptors` starts dtk's `lbl_801731E0`.
   symbols.txt follows the generator's list (names, sizes, `scope:local` for the statics): change both when an object is split.
   symbols.txt also splits the TU's `.data` where the source knows the objects: `CourseFrameSlideX`, the `MainMenuMode*` and `CourseIconX*` tables, and the four `ChampionshipForecasts*` tables (0x802D68D4-0x802D6F24, from the pool offsets in PickChampionshipWeatherForecast).
-  `CourseVariantUnlocked` is compared with `cmpwi` after `lbz`, so it is plain `char` here (declared `u8` in wrResult.c and wrSaveData.c).
+  Its `.data` (0x802D67E0-0x802D7430, pooled from `CharacterStatBarValues`, up to wrPause's) is in splits.txt, which made 8 functions match, but ours doesn't match the DOL yet (0x54D of 0xC50 bytes).
+  Missing: `CustomColorSwatchColors` (still `extern`), the literal `"Cloudy-Rainy"` and the 5-entry weather name table after it (`lbl_802D68B0`; the other names are in `.sdata`), the four `ChampionshipForecasts*` tables, and `"***** %s\n"` (no code references it: a stripped function's string?).
+  Order: `MainMenuModeIconDescriptors` to `OptionsSubmenuDescriptors` come after MainMenuApplySubmenuSelection's jump table, so they can be defined just before MainMenuGameModeListDraw, their first user; `CourseIconX*` come after CourseSelectUpdate's jump table.
+  Not solved: the literals of `CharMoviesPathArray` (`.rodata`, 6th object of `wrMainMenuData.h`) sit after `OptionsSubmenuDescriptors`, near CharacterSelectUpdate, its only user; as a function-local `static const` there the table moves to the end of `.rodata`.
+  `CourseVariantUnlocked` is compared with `cmpwi` after `lbz`,
+ so it is plain `char` here (declared `u8` in wrResult.c and wrSaveData.c).
 - **wrAnimal.c** is one TU (`find_tu_boundaries.py` finds no boundary inside it); 62 of 63 functions are written (not `UpdateTutDolphinAnimal`), and 45 match.
   Its `.data` strings are reached from the pool base `lbl_8025FD60` (`addis; subi`), so VerifyQuickViewScene waits for `.data`.
   Its `.bss` from `0x805A4E70` holds `Animals`, `AnimalOBBs`, `AnimalPrisms` (128 entries, the limit in RegisterAnimalPrisms), then `lbl_805ADB08` (80 `FileContents`, one per animal type, filled by InitAndLoadAnimals), `lbl_805ADD88` (80 `DVDFileInfo` copies of the Animals.all file info), `AnimalsAllEntryTable` and `AnimalQvStructArray`.
