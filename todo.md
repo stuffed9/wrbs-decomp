@@ -108,7 +108,9 @@
   One struct should replace both, with the real field names.
 
 - **waveBG.c** (the water behind the menus and the title screen: a 128x96 ripple grid): 8 of 31 functions match; the TU stays `NonMatching`.
-  Not written yet: `WaveBGInit`, `WaveBGUpdateTitleScreen`, `WaveBGUpdateWidget` and `WaveBGDrawVariantA` to `D`.
+  Not written yet: `WaveBGInit`, `WaveBGDrawVariantA` and `WaveBGDrawVariantB`.
+  The widget screens' wave settings `lbl_806910D0` to `lbl_806910DC` (interval range, amplitude, emitter count, start frame, sweep offset, a timer) are set outside this TU; who sets them is not checked.
+  `lbl_80399140` is loaded as a `GXTexObj` (the splash drop sprite sheet) but is 0x2C bytes in the `.bss` layout; the other 0xC bytes are not known.
   The `.bss` objects are `static` because the original reaches them from one pooled base, but `splits.txt` has no `.bss` range for this TU yet.
   The vertex and TEV logic of the large `Draw*` functions has not been checked line by line, and their names and the new array names are guesses.
 

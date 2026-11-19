@@ -66,6 +66,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A missing `#include` makes the function implicitly `int`.**
   Seen here: `acosf` without `<math.h>` gave `xoris; lfd` int-to-float code after the call and a different frame (UpdateFreeRoamMapIconRotation).
   An int-to-float conversion right after a `bl` to a float function means a missing prototype.
+  Seen here too: `sqrtf` without `<math.h>` was a `bl sqrtf` with `xoris r3` after it, where the original has the inline `frsqrte` steps; the call also put the loop's values in saved registers (WaveBGUpdateTitleScreen).
   When the arguments are pointers, `int`-sized values or constants and the result is unused or an int, the implicit declaration can compile to the same code, so a matching function can still lack a prototype.
   Seen here: adding 12 missing prototypes (`rand`, `PlaySfx`, `SndFXCtrl14`, `UnpackTexPalette`, `StopRainSfxLoop`, `CopyJsrgeousToARAM`, `ResetGameDataToDefaults`) across 8 game TUs changed no wrong-line count.
   The default warning level doesn't report these; `configure.py --warn all` turns each one into a `function has no prototype` error (see `tools.md` for the full warning build).

@@ -1,15 +1,19 @@
 #include <dolphin.h>
+#include <math.h>
 #include <charPipeline/texPalette.h>
 #include <placeholder.h>
 #include <string.h>
 #include <wr/waveBG.h>
 #include <wr/wrMain.h>
+#include <wr/wrMemCard.h>
 #include <wr/wrMusic.h>
 #include <wr/wrPad.h>
 #include <wr/wrSound.h>
 
 // The animated water behind menus and the title screen: a 128x96 grid of ripple cells that is
 // simulated every frame and drawn as a warped full screen image.
+
+#define M_PI 3.14159265358979323846
 
 #define RIPPLE_GRID_W 128
 #define RIPPLE_GRID_H 96
@@ -100,6 +104,15 @@ extern s16 lbl_80691102;
 extern TEXPalettePtr lbl_806910C4;
 extern s16 lbl_806910CC;
 extern s16 lbl_806910CE;
+// The widget screens' wave settings (set elsewhere).
+extern s16 lbl_806910D0;
+extern s16 lbl_806910D2;
+extern s16 lbl_806910D4;
+extern s16 lbl_806910D6;
+extern s16 lbl_806910D8;
+extern s16 lbl_806910DA;
+extern s16 lbl_806910DC;
+extern s32 lbl_806910F8;
 extern s16 ProgressiveScanPrompt;
 
 extern s32 NextGameState;
@@ -379,6 +392,169 @@ void WaveBGSimulateRippleGrid(void) {
     }
 }
 
+// TODO: the brush clamps are scheduled in another order (the original stores the X lower bound before
+// WaveBGBrushY -= dy), and the frame is 8 bytes too small.
+void WaveBGUpdateTitleScreen(void) {
+    s32 step;
+    s32 dy;
+    s32 level;
+    s32 depth;
+    s32 amplitude;
+    s32 x;
+    s32 y;
+    s32 row0;
+    s32 row1;
+    f32 fx;
+    f32 fy;
+    f32 dome;
+    s16 height;
+
+    if (lbl_806910B2 == 0 && WaveBGFrameCounter > 480) {
+        WaveBGStateFlags |= 1;
+    }
+    if ((PadStatus[0].button & (PAD_BUTTON_A | PAD_BUTTON_START)) && lbl_80691100 == 0 && WaveBGFrameCounter > 32 &&
+        WaveBGFadeAlpha >= 0xFF && ((WaveBGStateFlags & 1) || lbl_806910B2 == 0)) {
+        PlaySfx(0xE0, 0x7F, 0x40);
+        lbl_80691100 = 1;
+        LoadCardMenuPopupTPL();
+        WaveBGFadeAlpha = 0x1FF;
+    }
+    if (WaveBGFrameCounter <= 32) {
+        WaveBGFadeAlpha = (WaveBGFrameCounter * 0xFF) >> 5;
+        if (WaveBGFrameCounter == 32) {
+            WaveBGFadeAlpha = 0x5460;
+        }
+    } else if (lbl_80691100 != 0) {
+        WaveBGFadeAlpha -= 8;
+        if (WaveBGFadeAlpha < -8) {
+            NextGameState = 3;
+            lbl_80691102 = 0;
+        }
+    } else {
+        WaveBGFadeAlpha -= 8;
+        if (WaveBGFadeAlpha < 0xFF) {
+            FadeOutMusic(WaveBGFadeAlpha / 8 - 1);
+        }
+        if (WaveBGFadeAlpha < -8) {
+            NextGameState = 1;
+            lbl_806910CE ^= 1;
+            lbl_80691102 = 0;
+        }
+    }
+    WaveBGSpawnSweepingWaveFront(-0x10E);
+    if (lbl_80691090 != 0 || WaveBGFrameCounter > 60) {
+        WaveBGUpdateRippleEmitters(5);
+    }
+    WaveBGSpawnRandomDrops(4, 0x3F);
+    WaveBGSimulateRippleGrid();
+    if (WaveBGFrameCounter <= 180) {
+        lbl_806910CC = -0x10;
+    } else if (WaveBGFrameCounter <= 240) {
+        lbl_806910CC = ((WaveBGFrameCounter - 180) * 0x10) / 60 - 0x10;
+    } else if (WaveBGFrameCounter >= 480) {
+        lbl_806910CC = 0x10;
+    } else if (WaveBGFrameCounter >= 390) {
+        lbl_806910CC = ((WaveBGFrameCounter - 390) * 0x10) / 90;
+    } else {
+        lbl_806910CC = 0;
+    }
+    if (!(WaveBGStateFlags & 1)) {
+        return;
+    }
+
+    // Z toggles the brush between a wide dome and a narrow one.
+    if ((PadStatus[0].button & PAD_TRIGGER_Z) && !(WaveBGStateFlags & 4)) {
+        WaveBGStateFlags ^= 2;
+        WaveBGStateFlags |= 4;
+    }
+    level = (WaveBGStateFlags >> 8) & 0xFF;
+    if (WaveBGStateFlags & 2) {
+        step = 0x20;
+    } else {
+        step = -0x20;
+    }
+    level += step;
+    level = 0xFF - MAX_ZERO(0xFF - MAX_ZERO(level));
+    WaveBGStateFlags = (WaveBGStateFlags & 0xFFFF00FF) | (level << 8);
+    if (level == 0 || level == 0xFF) {
+        WaveBGStateFlags &= ~4;
+    }
+    WaveBGBrushHalfWidth = ((0xFF - level) * 12 + level * 7) / 255;
+    WaveBGBrushHalfHeight = ((0xFF - level) * 4 + level * 7) / 255;
+
+    if (PadStatus[0].stickX < 0) {
+        step = -1;
+    } else if (PadStatus[0].stickX > 0) {
+        step = 1;
+    } else {
+        step = 0;
+    }
+    WaveBGBrushXOrProgScanChoice += step;
+    if (PadStatus[0].stickY < 0) {
+        dy = -1;
+    } else if (PadStatus[0].stickY > 0) {
+        dy = 1;
+    } else {
+        dy = 0;
+    }
+    WaveBGBrushXOrProgScanChoice =
+        (WaveBGBrushHalfWidth + 1) + MAX_ZERO(WaveBGBrushXOrProgScanChoice - (WaveBGBrushHalfWidth + 1));
+    WaveBGBrushY -= dy;
+    WaveBGBrushY = (WaveBGBrushHalfHeight + 1) + MAX_ZERO(WaveBGBrushY - (WaveBGBrushHalfHeight + 1));
+    WaveBGBrushXOrProgScanChoice = (RIPPLE_GRID_W - 2 - WaveBGBrushHalfWidth) -
+                                   MAX_ZERO((RIPPLE_GRID_W - 2 - WaveBGBrushHalfWidth) - WaveBGBrushXOrProgScanChoice);
+    WaveBGBrushY = (RIPPLE_GRID_H - 2 - WaveBGBrushHalfHeight) -
+                   MAX_ZERO((RIPPLE_GRID_H - 2 - WaveBGBrushHalfHeight) - WaveBGBrushY);
+
+    depth = (WaveBGStateFlags >> 16) & 0xFF;
+    if (PadStatus[0].substickX < 0) {
+        step = -8;
+    } else if (PadStatus[0].substickX > 0) {
+        step = 8;
+    } else {
+        step = 0;
+    }
+    depth += step;
+    depth = 0x20 + MAX_ZERO(depth - 0x20);
+    depth = 0xE0 - MAX_ZERO(0xE0 - depth);
+    WaveBGStateFlags = (WaveBGStateFlags & 0xFF00FFFF) | (depth << 16);
+
+    level = (WaveBGStateFlags >> 8) & 0xFF;
+    amplitude = ((depth - 0x80) * level +
+                 (0xFF - level) * (20 - ((WaveBGBrushPulse ^ (WaveBGBrushPulse >> 31)) + ((WaveBGBrushPulse >> 31) & 1)))) /
+                255;
+    if ((WaveBGBrushPulse += lbl_80691100 * 3 + 1) > 17) {
+        WaveBGBrushPulse = -16;
+    }
+    for (y = 0; y <= WaveBGBrushHalfHeight + 1; y++) {
+        for (x = 0; x <= WaveBGBrushHalfWidth + 1; x++) {
+            fx = (f32)x / (WaveBGBrushHalfWidth + 1);
+            fy = (f32)y / (WaveBGBrushHalfHeight + 1);
+            fx *= fx;
+            fy *= fy;
+            if (fx + fy > 1.0f) {
+                continue;
+            }
+            dome = sqrtf(1.0f - fx - fy);
+            dome = 64.0f * ((f32)((0xFF - (u8)(WaveBGStateFlags >> 8)) / 16) + (f32)amplitude * dome);
+            if (lbl_80691100 != 0) {
+                dome += (f32)(WaveBGBrushPulse << 7);
+            }
+            height = dome;
+            row0 = WaveBGBrushXOrProgScanChoice + ((WaveBGBrushY - y) << 7);
+            row1 = WaveBGBrushXOrProgScanChoice + ((WaveBGBrushY + y) << 7);
+            WaveBGRippleGrid[row0 - x].height = height;
+            WaveBGRippleGrid[row0 + x].height = height;
+            WaveBGRippleGrid[row1 - x].height = height;
+            WaveBGRippleGrid[row1 + x].height = height;
+            WaveBGRippleGrid[row0 - x].velocity = 0;
+            WaveBGRippleGrid[row0 + x].velocity = 0;
+            WaveBGRippleGrid[row1 - x].velocity = 0;
+            WaveBGRippleGrid[row1 + x].velocity = 0;
+        }
+    }
+}
+
 // TODO: 4 wrong lines: the original computes WaveBGStateFlags & 0xFF00 again for the switch, where ours reuses it.
 // A (s32) cast on the flags in either the `if` or the `switch` gives that (0 wrong lines), but nothing explains a cast.
 void WaveBGUpdateProgressiveScanPrompt(void) {
@@ -471,6 +647,146 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
                 }
                 break;
             }
+        }
+    }
+}
+
+// TODO: the original leaves the first two loops to the back-end unroller (ctr loops unrolled by 3 and 2),
+// where ours are unrolled by 8 in the front end. `#pragma opt_unroll_loops off` gives the original's
+// loops (905 wrong lines to 200), but the original WaveBGSimulateRippleGrid has front-end unrolled loops,
+// so it can't be file-wide. The clamps are scheduled as in WaveBGUpdateTitleScreen.
+void WaveBGUpdateWidget(void) {
+    s32 x;
+    s32 y;
+    s32 i;
+    s32 dx;
+    s32 dy;
+    s32 interval;
+    s32 angle;
+    s32 index;
+    s32 centerX;
+    s32 centerY;
+    s32 row0;
+    s32 row1;
+    f32 fx;
+    f32 fy;
+    f32 dome;
+    f32 amp;
+    s16 height;
+    WaveCell* cell;
+
+    if (lbl_80691090 != 0) {
+        WaveBGBrushHalfWidth = 6;
+        WaveBGBrushXOrProgScanChoice = 0x70;
+        WaveBGBrushY = 0x50;
+        WaveBGBrushHalfHeight = 6;
+        cell = &WaveBGRippleGrid[RIPPLE_GRID_W + 1];
+        for (y = 1; y < RIPPLE_GRID_H - 1; y++) {
+            amp = SinTable[((y << 12) / RIPPLE_GRID_H * 4) & 0xFFF];
+            for (x = 1; x < RIPPLE_GRID_W - 1; x++) {
+                cell->height = 512.0f * (amp * SinTable[((x * 0x3000) / RIPPLE_GRID_W +
+                                                   (s32)(8192.0f * SinTable[((y << 12) / RIPPLE_GRID_H * 4) & 0xFFF])) &
+                                                  0xFFF]);
+                cell->velocity = 0;
+                cell++;
+            }
+            cell += 2;
+        }
+    }
+    if (WaveBGFrameCounter <= 32) {
+        WaveBGFadeAlpha = (WaveBGFrameCounter * 0xFF) >> 5;
+    } else if (lbl_80691100 != 0) {
+        WaveBGFadeAlpha -= 8;
+        if (WaveBGFadeAlpha < -8) {
+            lbl_80691102 = 0;
+        }
+        if (WaveBGFadeAlpha <= 0xFF) {
+            FadeOutMusic(WaveBGFadeAlpha / 8 - 1);
+        }
+    }
+    if (WaveBGFrameCounter > lbl_806910D8) {
+        interval = lbl_806910D0 + (WaveBGFrameCounter * (lbl_806910D2 - lbl_806910D0)) / 120;
+        WaveBGUpdateRippleEmitters(lbl_806910D6);
+        WaveBGSpawnRandomDrops(interval, lbl_806910D4);
+    }
+    if (lbl_806910DC != 0) {
+        if (lbl_806910DC < -1) {
+            lbl_806910DC++;
+        } else if (lbl_806910DC == -1) {
+            lbl_806910DC = 0xFF;
+        } else {
+            lbl_806910DC -= 5;
+            if (lbl_806910DC < 0) {
+                lbl_806910DC = 0;
+            }
+        }
+    }
+    if (lbl_806910DA > 0) {
+        WaveBGSpawnSweepingWaveFront(-lbl_806910DA);
+    }
+    WaveBGSimulateRippleGrid();
+    if (lbl_806910B2 == 10) {
+        return;
+    }
+
+    if (PadStatus[0].stickX < 0) {
+        dx = -1;
+    } else if (PadStatus[0].stickX > 0) {
+        dx = 1;
+    } else {
+        dx = 0;
+    }
+    WaveBGBrushXOrProgScanChoice += dx;
+    if (PadStatus[0].stickY < 0) {
+        dy = -1;
+    } else if (PadStatus[0].stickY > 0) {
+        dy = 1;
+    } else {
+        dy = 0;
+    }
+    WaveBGBrushXOrProgScanChoice =
+        (WaveBGBrushHalfWidth + 1) + MAX_ZERO(WaveBGBrushXOrProgScanChoice - (WaveBGBrushHalfWidth + 1));
+    WaveBGBrushY -= dy;
+    WaveBGBrushY = (WaveBGBrushHalfHeight + 1) + MAX_ZERO(WaveBGBrushY - (WaveBGBrushHalfHeight + 1));
+    WaveBGBrushXOrProgScanChoice = (RIPPLE_GRID_W - 2 - WaveBGBrushHalfWidth) -
+                                   MAX_ZERO((RIPPLE_GRID_W - 2 - WaveBGBrushHalfWidth) - WaveBGBrushXOrProgScanChoice);
+    WaveBGBrushY = (RIPPLE_GRID_H - 2 - WaveBGBrushHalfHeight) -
+                   MAX_ZERO((RIPPLE_GRID_H - 2 - WaveBGBrushHalfHeight) - WaveBGBrushY);
+
+    // A spinning ring around the brush.
+    lbl_806910F8 = (lbl_806910F8 + 0x80) & 0xFFF;
+    centerX = WaveBGBrushXOrProgScanChoice;
+    centerY = WaveBGBrushY;
+    for (i = 0; i < 512; i++) {
+        angle = (i << 12) / 512;
+        index = centerX + ((centerY + (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF])) << 7) +
+                (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);
+        WaveBGRippleGrid[index].height = 2048.0f * SinTable[lbl_806910F8 & 0xFFF];
+        WaveBGRippleGrid[index].velocity = 0;
+    }
+
+    // A dip inside it.
+    for (y = 0; y < WaveBGBrushHalfHeight; y++) {
+        row0 = centerX + ((centerY - y) << 7);
+        row1 = centerX + ((centerY + y) << 7);
+        for (x = 0; x < WaveBGBrushHalfWidth; x++) {
+            fx = x / (0.75 * WaveBGBrushHalfWidth);
+            fy = y / (0.75 * WaveBGBrushHalfHeight);
+            fx *= fx;
+            fy *= fy;
+            if (fx + fy > 1.0f) {
+                continue;
+            }
+            dome = sqrtf(1.0 - fx - fy);
+            height = 64.0f * (-100.0f * dome);
+            WaveBGRippleGrid[row0 - x].height = height;
+            WaveBGRippleGrid[row0 + x].height = height;
+            WaveBGRippleGrid[row1 - x].height = height;
+            WaveBGRippleGrid[row1 + x].height = height;
+            WaveBGRippleGrid[row0 - x].velocity = 0;
+            WaveBGRippleGrid[row0 + x].velocity = 0;
+            WaveBGRippleGrid[row1 - x].velocity = 0;
+            WaveBGRippleGrid[row1 + x].velocity = 0;
         }
     }
 }
@@ -1349,6 +1665,283 @@ void WaveBG_DrawWaterMeshMaybe(void) {
             x += 0x40;
         }
         y += 0x40;
+    }
+}
+
+// TODO: the particle loop is shaped differently (see inside), and the int-to-float slots and the stack
+// objects are laid out differently (the frame is 0x18 too big).
+void WaveBGDrawVariantC(void) {
+    Mtx scale;
+    Mtx rot;
+    GXColor color;
+    s32 i;
+    s32 fade;
+    s32 frame;
+    f32 s;
+    f32 t;
+    f32 x;
+    f32 y;
+    f32 arc;
+    SplashParticle* particle;
+
+    GXSetProjection(lbl_80397A20, GX_PERSPECTIVE);
+    GXLoadPosMtxImm(lbl_80397A60, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
+    GXSetCullMode(GX_CULL_FRONT);
+    GXSetNumIndStages(0);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetChanCtrl(GX_COLOR1A1, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetTevOrder(GX_TEVSTAGE2, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    GXSetTevOrder(GX_TEVSTAGE3, GX_TEXCOORD2, GX_TEXMAP1, GX_COLOR0A0);
+    GXSetTevOrder(GX_TEVSTAGE4, GX_TEXCOORD3, GX_TEXMAP1, GX_COLOR0A0);
+    GXSetTevOrder(GX_TEVSTAGE5, GX_TEXCOORD4, GX_TEXMAP1, GX_COLOR0A0);
+    GXSetTevOrder(GX_TEVSTAGE6, GX_TEXCOORD5, GX_TEXMAP1, GX_COLOR0A0);
+    GXSetTevOrder(GX_TEVSTAGE7, GX_TEXCOORD6, GX_TEXMAP2, GX_COLOR0A0);
+    GXSetTevOrder(GX_TEVSTAGE8, GX_TEXCOORD6, GX_TEXMAP3, GX_COLOR0A0);
+    GXSetTevOrder(GX_TEVSTAGE9, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    GXSetTevOrder(GX_TEVSTAGE10, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    for (i = GX_TEVSTAGE0; i < GX_MAX_TEVSTAGE; i++) {
+        GXSetTevDirect((GXTevStageID)i);
+    }
+    fade = (WaveBGImageFadeTimer * 0xFF) / WaveBGImageFadeDuration;
+    color.r = color.g = color.b = fade;
+    color.a = 128.0f + 127.0f * SinTable[(WaveBGTime[0] * 8) & 0xFFF];
+    GXSetTevColor(GX_TEVREG0, color);
+    color.r = 0;
+    color.g = 0x30;
+    color.b = 0x94;
+    color.a = 0;
+    GXSetTevColor(GX_TEVREG1, color);
+    GXSetTevKAlphaSel(GX_TEVSTAGE0, GX_TEV_KASEL_1_4);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_RASA, GX_CA_ONE, GX_CA_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_TEXC, GX_CC_CPREV, GX_CC_A0, GX_CC_APREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevColorIn(GX_TEVSTAGE2, GX_CC_ZERO, GX_CC_CPREV, GX_CC_CPREV, GX_CC_ZERO);
+    GXSetTevAlphaIn(GX_TEVSTAGE2, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE2, GX_TEV_ADD, GX_TB_ZERO, GX_CS_DIVIDE_2, GX_TRUE, GX_TEVREG2);
+    GXSetTevAlphaOp(GX_TEVSTAGE2, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevColorIn(GX_TEVSTAGE3, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_C2);
+    GXSetTevAlphaIn(GX_TEVSTAGE3, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_TEXA);
+    GXSetTevColorOp(GX_TEVSTAGE3, GX_TEV_ADD, GX_TB_ZERO, GX_CS_DIVIDE_2, GX_TRUE, GX_TEVREG2);
+    GXSetTevAlphaOp(GX_TEVSTAGE3, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevColorIn(GX_TEVSTAGE4, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_C2);
+    GXSetTevAlphaIn(GX_TEVSTAGE4, GX_CA_TEXA, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
+    GXSetTevColorOp(GX_TEVSTAGE4, GX_TEV_ADD, GX_TB_ZERO, GX_CS_DIVIDE_2, GX_TRUE, GX_TEVREG2);
+    GXSetTevAlphaOp(GX_TEVSTAGE4, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevColorIn(GX_TEVSTAGE5, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO);
+    GXSetTevAlphaIn(GX_TEVSTAGE5, GX_CA_TEXA, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
+    GXSetTevColorOp(GX_TEVSTAGE5, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE5, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevColorIn(GX_TEVSTAGE6, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO);
+    GXSetTevAlphaIn(GX_TEVSTAGE6, GX_CA_TEXA, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
+    GXSetTevColorOp(GX_TEVSTAGE6, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE6, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVREG1);
+    GXSetTevKAlphaSel(GX_TEVSTAGE7, GX_TEV_KASEL_1_4);
+    GXSetTevColorIn(GX_TEVSTAGE7, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
+    GXSetTevAlphaIn(GX_TEVSTAGE7, GX_CA_ZERO, GX_CA_A1, GX_CA_ONE, GX_CA_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE7, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE7, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVREG1);
+    GXSetTevColorIn(GX_TEVSTAGE8, GX_CC_CPREV, GX_CC_TEXC, GX_CC_C0, GX_CC_ZERO);
+    GXSetTevAlphaIn(GX_TEVSTAGE8, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE8, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE8, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevColorIn(GX_TEVSTAGE9, GX_CC_ZERO, GX_CC_CPREV, GX_CC_C2, GX_CC_CPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE9, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE9, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE9, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevColorIn(GX_TEVSTAGE10, GX_CC_CPREV, GX_CC_C1, GX_CC_A1, GX_CC_ZERO);
+    GXSetTevAlphaIn(GX_TEVSTAGE10, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE10, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE10, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetNumTexGens(7);
+    GXSetNumTevStages(11);
+    GXSetNumChans(1);
+    GXLoadTexObj(&lbl_80397A90[0], GX_TEXMAP0);
+    GXLoadTexObj(&lbl_80397A90[1], GX_TEXMAP1);
+    GXLoadTexObj(&lbl_80397A90[3], GX_TEXMAP2);
+    GXLoadTexObj(&lbl_80397A90[4], GX_TEXMAP3);
+
+    MTXScale(scale, 2.0f, 1.0f, 1.0f);
+    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * lbl_8069109C[0] / 16384.0f));
+    MTXConcat(rot, scale, rot);
+    rot[0][3] = lbl_8069109C[0] / 16384.0f;
+    rot[1][3] = WaveBGTime[0] / 16384.0f;
+    GXLoadTexMtxImm(rot, GX_TEXMTX0, GX_MTX2x4);
+    MTXScale(scale, 8.0f / 3, 2.0f, 1.0f);
+    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * lbl_8069109C[1] / 16384.0f));
+    MTXConcat(rot, scale, rot);
+    rot[0][3] = lbl_8069109C[1] / 16384.0f;
+    rot[1][3] = WaveBGTime[1] / 16384.0f;
+    GXLoadTexMtxImm(rot, GX_TEXMTX1, GX_MTX2x4);
+
+    // One texture matrix per cloud, mapping the screen onto it.
+    for (i = 0; i < 4; i++) {
+        s = 640.0f / WaveBGCloudW[i];
+        MTXScale(rot, s, s, 1.0f);
+        rot[0][3] = s * (-WaveBGCloudX[i] / 640.0f);
+        rot[1][3] = s * (-WaveBGCloudY[i] / 480.0f);
+        GXLoadTexMtxImm(rot, GX_TEXMTX2 + i * 3, GX_MTX2x4);
+    }
+    GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX1, GX_TEXMTX0);
+    GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX1, GX_TEXMTX1);
+    GXSetTexCoordGen(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX2);
+    GXSetTexCoordGen(GX_TEXCOORD3, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX3);
+    GXSetTexCoordGen(GX_TEXCOORD4, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX4);
+    GXSetTexCoordGen(GX_TEXCOORD5, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX5);
+    GXSetTexCoordGen(GX_TEXCOORD6, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
+    GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_NOOP);
+    GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
+    GXSetZCompLoc(GX_TRUE);
+    if (WaveBGFadeAlpha <= 0) {
+        return;
+    }
+    WaveBG_DrawWaterMeshMaybe();
+    if (lbl_806910B2 != 11 && lbl_806910B2 != 12) {
+        for (i = 0; i < 25; i++) {
+            DrawScreenSpaceWaterOverlay(&lbl_80397A90[2], WaveBGBubbleX[i], WaveBGBubbleY[i], WaveBGBubbleSize[i],
+                                        WaveBGBubbleSize[i] / 2, WaveBGBubbleSpeed[i] * 13 + 20,
+                                        1.5f - WaveBGBubbleSpeed[i] / 6);
+        }
+    }
+
+    // The splash drops, as point sprites from a 2x2 sheet.
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
+    GXSetNumTexGens(1);
+    GXSetNumTevStages(1);
+    GXSetNumChans(1);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
+    GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
+    GXSetZCompLoc(GX_TRUE);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U8, 1);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    GXLoadTexObj((GXTexObj*)lbl_80399140, GX_TEXMAP0);
+    GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
+    GXEnableTexOffsets(GX_TEXCOORD0, GX_FALSE, GX_TRUE);
+    for (i = 0; i < 256; i++) {
+        particle = &WaveBGParticles[i];
+        // TODO: the original tests timer >= 0 twice more, and computes t twice (the second time with a
+        // timer < 0 case), which looks like an inline helper.
+        if (particle->timer >= 0 && particle->timer <= particle->duration) {
+            t = 1.0f - (f32)particle->timer / particle->duration;
+            x = 8192.0f * (particle->x0 * (1.0f - t) + particle->x1 * t) / 640.0f;
+            y = 6144.0f * (particle->y0 * (1.0f - t) + particle->y1 * t) / 480.0f;
+            frame = ((particle->duration - particle->timer) * 4) / particle->duration;
+            arc = 2.0f * t - 1.0f;
+            arc = 1.0f - arc * arc;
+            GXSetPointSize((u8)(24.0f + arc * (particle->size * 6)), GX_TO_HALF);
+            GXBegin(GX_POINTS, GX_VTXFMT0, 1);
+            GXPosition3s16(x, 0, y);
+            GXColor4u8(0xFF, 0xFF, 0xFF, 128.0f + 127.0f * arc);
+            GXTexCoord2u8(frame & 1, frame >> 1);
+        }
+    }
+    GXEnableTexOffsets(GX_TEXCOORD0, GX_FALSE, GX_FALSE);
+}
+
+// TODO: frame-only: every stack object is 4 bytes below the original's (no declaration order fixes it).
+void WaveBGDrawVariantD(void) {
+    Mtx scale;
+    Mtx rot;
+    GXColor color;
+    s32 i;
+    s32 fade;
+
+    GXSetProjection(lbl_80397A20, GX_PERSPECTIVE);
+    GXLoadPosMtxImm(lbl_80397A60, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
+    GXSetCullMode(GX_CULL_FRONT);
+    GXSetNumIndStages(0);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetChanCtrl(GX_COLOR1A1, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetTevOrder(GX_TEVSTAGE2, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    GXSetTevOrder(GX_TEVSTAGE3, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    GXSetTevOrder(GX_TEVSTAGE4, GX_TEXCOORD2, GX_TEXMAP1, GX_COLOR0A0);
+    GXSetTevOrder(GX_TEVSTAGE5, GX_TEXCOORD3, GX_TEXMAP2, GX_COLOR0A0);
+    GXSetTevOrder(GX_TEVSTAGE6, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    for (i = GX_TEVSTAGE0; i < GX_MAX_TEVSTAGE; i++) {
+        GXSetTevDirect((GXTevStageID)i);
+    }
+    fade = (WaveBGImageFadeTimer * 0xFF) / WaveBGImageFadeDuration;
+    color.r = color.g = color.b = fade;
+    color.a = 128.0f + 127.0f * SinTable[(WaveBGTime[0] * 8) & 0xFFF];
+    GXSetTevColor(GX_TEVREG0, color);
+    GXSetTevKAlphaSel(GX_TEVSTAGE0, GX_TEV_KASEL_1_4);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_RASA, GX_CA_ONE, GX_CA_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_TEXC, GX_CC_CPREV, GX_CC_A0, GX_CC_APREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevColorIn(GX_TEVSTAGE2, GX_CC_ZERO, GX_CC_CPREV, GX_CC_CPREV, GX_CC_ZERO);
+    GXSetTevAlphaIn(GX_TEVSTAGE2, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE2, GX_TEV_ADD, GX_TB_ZERO, GX_CS_DIVIDE_2, GX_TRUE, GX_TEVREG2);
+    GXSetTevAlphaOp(GX_TEVSTAGE2, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevKColorSel(GX_TEVSTAGE3, GX_TEV_KCSEL_1_4);
+    GXSetTevColorIn(GX_TEVSTAGE3, GX_CC_ZERO, GX_CC_CPREV, GX_CC_QUARTER, GX_CC_ZERO);
+    GXSetTevAlphaIn(GX_TEVSTAGE3, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE3, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVREG2);
+    GXSetTevAlphaOp(GX_TEVSTAGE3, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevColorIn(GX_TEVSTAGE4, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
+    GXSetTevAlphaIn(GX_TEVSTAGE4, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE4, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE4, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVREG1);
+    GXSetTevColorIn(GX_TEVSTAGE5, GX_CC_CPREV, GX_CC_TEXC, GX_CC_C0, GX_CC_ZERO);
+    GXSetTevAlphaIn(GX_TEVSTAGE5, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE5, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE5, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevColorIn(GX_TEVSTAGE6, GX_CC_ZERO, GX_CC_CPREV, GX_CC_C2, GX_CC_CPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE6, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE6, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE6, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetNumTexGens(4);
+    GXSetNumTevStages(7);
+    GXSetNumChans(1);
+    GXLoadTexObj(&lbl_80397A90[0], GX_TEXMAP0);
+    GXLoadTexObj(&lbl_80397A90[3], GX_TEXMAP1);
+    GXLoadTexObj(&lbl_80397A90[4], GX_TEXMAP2);
+
+    // Two layers of the same texture, scrolled and turned at their own speeds.
+    MTXScale(scale, 2.0f, 1.0f, 1.0f);
+    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * lbl_8069109C[0] / 16384.0f));
+    MTXConcat(rot, scale, rot);
+    rot[0][3] = lbl_8069109C[0] / 16384.0f;
+    rot[1][3] = WaveBGTime[0] / 16384.0f;
+    GXLoadTexMtxImm(rot, GX_TEXMTX0, GX_MTX2x4);
+    MTXScale(scale, 8.0f / 3, 2.0f, 1.0f);
+    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * lbl_8069109C[1] / 16384.0f));
+    MTXConcat(rot, scale, rot);
+    rot[0][3] = lbl_8069109C[1] / 16384.0f;
+    rot[1][3] = WaveBGTime[1] / 16384.0f;
+    GXLoadTexMtxImm(rot, GX_TEXMTX1, GX_MTX2x4);
+    GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX1, GX_TEXMTX0);
+    GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX1, GX_TEXMTX1);
+    GXSetTexCoordGen(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
+    GXSetTexCoordGen(GX_TEXCOORD3, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
+    GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_NOOP);
+    GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
+    GXSetZCompLoc(GX_TRUE);
+    if (WaveBGFadeAlpha > 0) {
+        WaveBG_DrawWaterMeshMaybe();
     }
 }
 

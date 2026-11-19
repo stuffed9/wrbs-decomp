@@ -10,7 +10,9 @@ void WaveBGSpawnSweepingWaveFront(s32 arg0);
 void WaveBGUpdateRippleEmitters(s32 count);
 void WaveBGSpawnRandomDrops(s32 interval, s32 amplitude);
 void WaveBGSimulateRippleGrid(void);
+void WaveBGUpdateTitleScreen(void);
 void WaveBGUpdateProgressiveScanPrompt(void);
+void WaveBGUpdateWidget(void);
 void WaveBGUpdateWaves(void);
 void WaveBGDraw(void);
 void DrawOceanWaterMeshStrip_800156f8(void);
@@ -20,6 +22,8 @@ void DrawTintedWaterEffectPanel_80016de8(GXTexObj* tex, s32 x, s32 y, s32 width,
 void DrawScreenSpaceWaterTint(GXTexObj* tex, s32 x, s32 y, s32 width, s32 height, s32 alpha, f32 refraction);
 void DrawRippledTileOverlay(f32 rippleStrength, GXTexObj* glyphTex, s32 x, s32 y, s32 width, s32 height, u8 alpha, GXColor tintColor, GXTexObj* baseTex);
 void WaveBG_DrawWaterMeshMaybe(void);
+void WaveBGDrawVariantC(void);
+void WaveBGDrawVariantD(void);
 void WaveBG_AddRippleCircle(s32 x, s32 y, s32 radius, s32 strength);
 void ShakeWaveBGWater(s32 x, s32 y, s32 radius, s32 strength);
 void WaveBG_AddRippleRect(s32 x, s32 y, s32 w, s32 h, s32 strength);
@@ -32,11 +36,7 @@ u32 RngStateRand(void);
 
 // Not decompiled yet: these signatures come from their callers.
 void WaveBGInit(void);
-void WaveBGUpdateTitleScreen(void);
-void WaveBGUpdateWidget(void);
 void WaveBGDrawVariantA(void);
 void WaveBGDrawVariantB(void);
-void WaveBGDrawVariantC(void);
-void WaveBGDrawVariantD(void);
 
 #endif // WR_WAVEBG_H
