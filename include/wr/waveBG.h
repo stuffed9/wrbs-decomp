@@ -13,7 +13,7 @@ void WaveBGSpawnRandomDrops(s32 interval, s32 amplitude);
 void WaveBGSimulateRippleGrid(void);
 void WaveBGUpdateTitleScreen(void);
 void WaveBGUpdateProgressiveScanPrompt(void);
-void WaveBGUpdateWidget(void);
+void WaveBGUpdateLoadingScreen(void);
 void WaveBGUpdateWaves(void);
 void WaveBGDraw(void);
 void DrawOceanWaterMeshStrip_800156f8(void);

@@ -106,7 +106,7 @@ extern s16 lbl_80691102;
 extern TEXPalettePtr lbl_806910C4;
 extern s16 lbl_806910CC;
 extern s16 lbl_806910CE;
-// The widget screens' wave settings (set elsewhere).
+// The loading screens' wave settings (set by WaveBGInit).
 extern s16 lbl_806910D0;
 extern s16 lbl_806910D2;
 extern s16 lbl_806910D4;
@@ -387,7 +387,7 @@ void WaveBGUpdate(void) {
     case 9:
     case 10:
     case 14:
-        WaveBGUpdateWidget();
+        WaveBGUpdateLoadingScreen();
         break;
     case 3:
     case 4:
@@ -897,7 +897,7 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
 // where ours are unrolled by 8 in the front end. `#pragma opt_unroll_loops off` gives the original's
 // loops (905 wrong lines to 200), but the original WaveBGSimulateRippleGrid has front-end unrolled loops,
 // so it can't be file-wide. The clamps are scheduled as in WaveBGUpdateTitleScreen.
-void WaveBGUpdateWidget(void) {
+void WaveBGUpdateLoadingScreen(void) {
     s32 x;
     s32 y;
     s32 i;
