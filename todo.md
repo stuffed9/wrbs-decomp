@@ -26,7 +26,7 @@
   Those stubs (0x80153570) are `dolphin/amcstubs/AmcExi2Stubs.c`, linked too; this build has no `AMC_IsStub`.
   `mem_TRK.c` and `__exception.s` live in the `.init` chunks.
 - **Data splits.** Every library TU has its data ranges in `splits.txt` (proposed by `tools/propose_sdk_data_splits.py`, see docs/matching/tools.md), except `dolphin/base/PPCArch.c`, `dolphin/os/OSLink.c` and `dolphin/os/OSMutex.c`, which have none.
-  These game TUs have no data ranges yet, which a TU needs before it can be linked: wrAnimal.c, wrAnimData.c, wrMainMenu.c, wrStatus.c, wrNameEntry.c and wrjetskidraw.c.
+  These game TUs have no data ranges yet, which a TU needs before it can be linked: wrAnimal.c, wrMainMenu.c, wrStatus.c, wrNameEntry.c and wrjetskidraw.c.
   Some TUs have only part of their data (wrMusic.c, wrBuoy.c without `.bss` and `.sbss`): see their entries below.
   wrNameEntry.c's `.data` is 0x802E5380-0x802E5560 (up to wrWeather's 32-aligned TPL), but it is not split yet: with it, NameEntryUpdate gets worse (710 to 729 wrong lines), since our literals come out in another order.
   The original has the `NameEntryUpdate: ...` messages and NameEntryDraw's jump table before `DLPHNMOD` (PasswordEntryUpdate) and the challenge strings, and NameEntryUpdate's jump table last; NameEntryDraw (not written, right after NameEntryInit in `.text`) probably uses the same two messages first, and MWCC merges equal literals.
@@ -52,6 +52,10 @@
   The functions with no `.sdata2` at the edges were placed by meaning: BuildUnusedAnimPoseStub with the other pose builders in wrAnimData.c, BlendRiderPoseMaybe next to the anchor.
   The `.data` tables at 0x802BC9C0-0x802BCE70 (used by wrRider, wrRiderPose, wrRiderPlayer, wrRiderCpu and wrRiderStuntPose) are defined in wrRider.c, whose `.data` (0x802BC9C0-0x802BCFC8) is now in splits.txt and matches: UpdateRiderSwayAndLeanMaybe addresses them from the pool base 0x802BC9C0; the `.rodata` tables at 0x8016F720-0x8016FAA0 are used across the TUs out of function order, so they are globals of one TU too.
   `SavedJetSkiBasis` (0x805AFE48, 0x24 bytes padded to 0x28) is wrRider.c's only `.bss` object.
+  wrAnimData.c's `.data` (0x802BCFC8-0x802BD378: its file name, the CopyAnimFromARAMToSRAM message and nine jump tables) is in splits.txt; our `.data` stops after the two strings, since all nine jump tables belong to the unwritten BuildHoldOnPose, BuildFallenPose and BlendRiderPoseMaybe.
+
+  The jump tables after it are those of wrRiderAnim, wrRiderPlayer, wrRiderCpu and wrRiderReward, one each, and their splits match.
+
 - **wrMainMenu.c** (0x8009AA94-0x800B560C, 153 functions) is one TU: no split was found.
   Its `.sdata2` constants (0x80693860-0x80693A64) are one pool, used from `MenuItemsHighlightInit` to `RumbleFeatureDraw` (`0.0f` at 0x80693864 by nearly every function), and two functions in the middle, `CourseSelectUpdate` and `InitCourseMenu`, carry the `wrMainMenu.c` panic string, so the name is proven.
   Only the edges have no `.sdata2`, but `DrawMenuHeaderRect` (first) and the password functions and `InitMaskTexture` (last) use the same `.sbss` globals as the rest (`MainMenuSubmenuOpen`, `BackMenu`, `lbl_8069175C`), so they belong to it too.
