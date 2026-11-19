@@ -60,9 +60,13 @@ extern s8 UnusedRainFlagMaybe;
 
 // Warp texture of a droplet that slides, by direction: down or up, left or right, then how steep
 extern const u8 lbl_8016D668[];
-extern f32 lbl_8025AE90[2][3]; // indirect texture matrix, scaled down as a droplet dries
+// Indirect texture matrix, scaled down as a droplet dries
+static f32 RainDropletIndTexMtx[2][3] = {
+    { 0.5f, 0.0f, 0.0f },
+    { 0.0f, 0.5f, 0.0f },
+};
 // Per character: whether their retire splash throws droplets on the camera
-extern s32 lbl_8025AEA8[];
+static s32 RetireSplashThrowsDroplets[14] = { 1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0 };
 
 void InitRainDroplets(void) {
     s16 i;
@@ -287,7 +291,7 @@ void DrawRainDropletDistortion(void) {
     GXSetNumIndStages(1);
     GXSetIndTexOrder(GX_INDTEXSTAGE0, GX_TEXCOORD0, GX_TEXMAP1);
     GXSetTevIndWarp(GX_TEVSTAGE0, GX_INDTEXSTAGE0, GX_TRUE, GX_FALSE, GX_ITM_0);
-    GXSetIndTexMtx(GX_ITM_0, lbl_8025AE90, 0);
+    GXSetIndTexMtx(GX_ITM_0, RainDropletIndTexMtx, 0);
     GXSetIndTexCoordScale(GX_INDTEXSTAGE0, GX_ITS_1, GX_ITS_1);
     for (i = 0; i < NUM_RAIN_DROPLETS; i++) {
         droplet = &RainDropletSlots[i];
@@ -295,8 +299,8 @@ void DrawRainDropletDistortion(void) {
             TEXGetGXTexObjFromPalette(lbl_806911D0, &RainDropletWarpTexObj, droplet->warpTexIndex);
             GXLoadTexObj(&droplet->screenTex, GX_TEXMAP0);
             GXLoadTexObj(&RainDropletWarpTexObj, GX_TEXMAP1);
-            lbl_8025AE90[0][0] = lbl_8025AE90[1][1] = 0.5f * droplet->framesLeft / droplet->lifetime;
-            GXSetIndTexMtx(GX_ITM_0, lbl_8025AE90, 0);
+            RainDropletIndTexMtx[0][0] = RainDropletIndTexMtx[1][1] = 0.5f * droplet->framesLeft / droplet->lifetime;
+            GXSetIndTexMtx(GX_ITM_0, RainDropletIndTexMtx, 0);
             if (droplet->size == 64) {
                 GXSetIndTexCoordScale(GX_INDTEXSTAGE0, GX_ITS_2, GX_ITS_2);
             } else {
@@ -329,7 +333,7 @@ void PlayRetireSplashEffect(s16 player, f32 strength) {
     s32 maxY;
     s16 h;
 
-    if (NumHumanPlayers == 1 && lbl_8025AEA8[JetSkis[player].character] == 1) {
+    if (NumHumanPlayers == 1 && RetireSplashThrowsDroplets[JetSkis[player].character] == 1) {
         n = 50.0f * strength;
         h = 0.8f * (strength * ((CurWindowViewports[PlayerWindowToRender].top +
                                  CurWindowViewports[PlayerWindowToRender].height - 63.0f) -

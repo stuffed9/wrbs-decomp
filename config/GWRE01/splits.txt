@@ -34,6 +34,7 @@ wrReplay.c:
 
 wrRainDroplets.c:
 	.text       start:0x8002DC9C end:0x8002EF00
+	.data       start:0x8025AE90 end:0x8025AEE0
 
 wrEffects.c:
 	.text       start:0x8002EF00 end:0x8003569C
