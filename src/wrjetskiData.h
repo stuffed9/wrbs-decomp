@@ -30,12 +30,14 @@ static const f32 ImpactAnimThresholds[3][6][8] = {
     },
 };
 
-// Not used by any function found
-static const f32 lbl_801719C8[3][8] = {
-    {0.11f, 0.11f, 0.13f, 0.11f, 0.11f, 0.11f, 0.13f, 0.11f},
-    {0.3f, 0.7f, 0.5f, 0.7f, 0.3f, 0.7f, 0.5f, 0.7f},
-    {0.3f, 0.7f, 0.5f, 0.7f, 0.3f, 0.7f, 0.5f, 0.7f},
-};
+// CheckJetSkiCrash (wrRiderAnim): the jet ski tips over below this up y, without the triggers held
+const f32 TipOverMinUpY[8] = {0.11f, 0.11f, 0.13f, 0.11f, 0.11f, 0.11f, 0.13f, 0.11f};
+
+// The rider falls below this up y in a handstand or standing
+const f32 StandingFallMinUpY[8] = {0.3f, 0.7f, 0.5f, 0.7f, 0.3f, 0.7f, 0.5f, 0.7f};
+
+// The rider falls below this up y riding backwards or in a flip sub
+const f32 BackwardsFallMinUpY[8] = {0.3f, 0.7f, 0.5f, 0.7f, 0.3f, 0.7f, 0.5f, 0.7f};
 
 // TODO
 static const f32 DefaultImpactThresholds[3][6][8] = {
@@ -65,14 +67,22 @@ static const f32 DefaultImpactThresholds[3][6][8] = {
     },
 };
 
-// Not used by any function found
-static const f32 lbl_80171C68[10][8] = {
+// Read by wrRiderPlayer, wrRiderCpu and wrRaceSfx
+const f32 lbl_80171C68[4][8] = {
     {0.12f, 0.12f, 0.135f, 0.12f, 0.12f, 0.12f, 0.135f, 0.12f},
     {1.15f, 1.2f, 1.05f, 1.15f, 1.15f, 1.17f, 1.05f, 1.15f},
     {0.0005f, 0.0005f, 0.00015f, 0.0005f, 0.0005f, 0.0005f, 0.00015f, 0.0005f},
     {2.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f},
+};
+
+// Stick limits ([0] when crouching, used by wrRiderPlayer too)
+const f32 lbl_80171CE8[2][8] = {
     {27.0f, 30.0f, 27.0f, 25.0f, 27.0f, 30.0f, 27.0f, 25.0f},
     {100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f},
+};
+
+// [0]: stick limit, used by wrRiderPlayer too
+const f32 lbl_80171D28[4][8] = {
     {40.0f, 45.0f, 45.0f, 35.0f, 40.0f, 45.0f, 40.0f, 35.0f},
     {0.3f, 0.3f, 0.3f, 0.3f, 0.3f, 0.3f, 0.3f, 0.3f},
     {0.95f, 0.95f, 0.95f, 0.95f, 0.95f, 0.95f, 0.95f, 0.95f},
@@ -85,12 +95,14 @@ static const f32 PitchTorqueGainFwd[8] = {0.002f, 0.002f, 0.002f, 0.0018f, 0.002
 
 static const f32 PitchTorqueGainBack[8] = {0.001f, 0.001f, 0.001f, 0.0008f, 0.001f, 0.001f, 0.001f, 0.0008f};
 
-// Not used by any function found
-static const f32 lbl_80171E08[3][8] = {
+// Trick torque of the CPU racers (wrJetSkiCpu)
+const f32 lbl_80171E08[2][8] = {
     {0.6f, 0.7f, 0.6f, 0.5f, 0.6f, 0.7f, 0.6f, 0.5f},
     {0.8f, 0.9f, 0.8f, 0.7f, 0.8f, 0.9f, 0.8f, 0.7f},
-    {0.54f, 0.528f, 0.56f, 0.545f, 0.53f, 0.53f, 0.565f, 0.542f},
 };
+
+// Trick torque of the CPU racers (wrJetSkiCpu)
+const f32 lbl_80171E48[8] = {0.54f, 0.528f, 0.56f, 0.545f, 0.53f, 0.53f, 0.565f, 0.542f};
 
 static const f32 StationFactorNear[8] = {0.67f, 0.59f, 0.7f, 0.63f, 0.67f, 0.59f, 0.7f, 0.63f};
 

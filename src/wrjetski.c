@@ -871,16 +871,16 @@ void PlayerControlJetSki(s32 racer, s32 pad) {
         jetSki->input.stickY = QuadraticScalingTo70AndRounding(scale * jetSki->input.stickY);
         if (jetSki->diveState == 0 && jetSki->rollWindupDir == 0 &&
             (jetSki->input.stickY >= 0 ? jetSki->input.stickY : -jetSki->input.stickY) != 70 && jetSki->throtte != 0) {
-            jetSki->input.stickX = jetSki->input.stickX > lbl_80171C68[6][c] ? lbl_80171C68[6][c] : jetSki->input.stickX;
-            jetSki->input.stickX = jetSki->input.stickX < -lbl_80171C68[6][c] ? -lbl_80171C68[6][c] : jetSki->input.stickX;
-            extra = 70.0f - lbl_80171C68[6][c];
+            jetSki->input.stickX = jetSki->input.stickX > lbl_80171D28[0][c] ? lbl_80171D28[0][c] : jetSki->input.stickX;
+            jetSki->input.stickX = jetSki->input.stickX < -lbl_80171D28[0][c] ? -lbl_80171D28[0][c] : jetSki->input.stickX;
+            extra = 70.0f - lbl_80171D28[0][c];
             if (jetSki->input.stickX >= 12) {
                 if (PadStatus[PlayerPadIdxMaybe[PlayerWindowToRender]].triggerRight < 12) {
                     trigger = PadStatus[PlayerPadIdxMaybe[PlayerWindowToRender]].triggerLeft;
                 } else {
                     trigger = PadStatus[PlayerPadIdxMaybe[PlayerWindowToRender]].triggerRight;
                 }
-                scale = 0.5 + extra * (trigger / lbl_80171C68[5][c]);
+                scale = 0.5 + extra * (trigger / lbl_80171CE8[1][c]);
                 if (scale > extra) {
                     scale = extra;
                 }
@@ -891,14 +891,14 @@ void PlayerControlJetSki(s32 racer, s32 pad) {
                     trigger = -PadStatus[PlayerPadIdxMaybe[PlayerWindowToRender]].triggerRight;
                 }
                 scale = -extra;
-                pushed = 0.5 + extra * (trigger / lbl_80171C68[5][c]);
+                pushed = 0.5 + extra * (trigger / lbl_80171CE8[1][c]);
                 scale = pushed < scale ? scale : pushed;
             }
             jetSki->input.stickX += (s32)scale;
         }
     }
     if (jetSki->crouchFrames > 0 && jetSki->rollWindupDir == 0 && jetSki->diveState == 0) {
-        limit = (1.0f + (1.0f - jetSki->crouchBlend)) * lbl_80171C68[4][c];
+        limit = (1.0f + (1.0f - jetSki->crouchBlend)) * lbl_80171CE8[0][c];
         jetSki->input.stickX = jetSki->input.stickX > limit ? limit : jetSki->input.stickX;
         jetSki->input.stickX = jetSki->input.stickX < -limit ? -limit : jetSki->input.stickX;
     }
@@ -953,12 +953,12 @@ void ProcessJetSkiInput_800948e0(s16 racer) {
     } else {
         jetSki->inputEnabledMaybe = 1;
         if (jetSki->anim == ANIM_HOLD_ON) {
-            jetSki->throttleForceScale *= lbl_80171C68[7][c];
+            jetSki->throttleForceScale *= lbl_80171D28[1][c];
         } else if (jetSki->anim == ANIM_BACKWARDS || jetSki->anim == ANIM_STANDING) {
-            jetSki->throttleForceScale *= lbl_80171C68[8][c];
+            jetSki->throttleForceScale *= lbl_80171D28[2][c];
         } else if (jetSki->anim == ANIM_HANDSTAND) {
             input->stickX = roundToInt(0.8f * input->stickX);
-            jetSki->throttleForceScale *= lbl_80171C68[9][c];
+            jetSki->throttleForceScale *= lbl_80171D28[3][c];
         }
     }
     ctx = &RaceContexts[racer];
@@ -1256,9 +1256,9 @@ void TranslateHullPoints(f32 x, f32 y, f32 z, JetSki* jetSki) {
 
 #define IS_HIGH_ABOVE_WAVE() (jetSki->position.y > 142.0f + (CurrentWaterLevel + GetWaveHeightAt(jetSki->position.x, jetSki->position.z)) || jetSki->onRampMaybe)
 
-#define IS_STICK_FULL_LEFT() (jetSki->input.stickX <= -lbl_80171C68[6][c] || (jetSki->input.stickX <= -lbl_80171C68[4][c] && jetSki->turboFramesLeft != 0))
+#define IS_STICK_FULL_LEFT() (jetSki->input.stickX <= -lbl_80171D28[0][c] || (jetSki->input.stickX <= -lbl_80171CE8[0][c] && jetSki->turboFramesLeft != 0))
 
-#define IS_STICK_FULL_RIGHT() (jetSki->input.stickX >= lbl_80171C68[6][c] || (jetSki->input.stickX >= lbl_80171C68[4][c] && jetSki->turboFramesLeft != 0))
+#define IS_STICK_FULL_RIGHT() (jetSki->input.stickX >= lbl_80171D28[0][c] || (jetSki->input.stickX >= lbl_80171CE8[0][c] && jetSki->turboFramesLeft != 0))
 
 // Once per frame, before the substeps: per-frame tuning (gravity, turn rate, crash thresholds), and the barrel roll and dive input
 // TODO: nonmatching: one extra register copy before the ternary that sets `c`. `_` is 4 unexplained bytes above `roll`

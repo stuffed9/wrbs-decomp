@@ -28,10 +28,10 @@ extern const f32 lbl_8069365C; // TODO: name. 40.0f: the speed in km/h above whi
 
 // The tables below are indexed by playerId, though they hold 8 values like the [character] tables.
 // TODO: names. The upDir.y below which the rider falls off
-extern const f32 lbl_801719C8[8]; // without the triggers held
+extern const f32 TipOverMinUpY[8]; // without the triggers held
 extern const f32 lbl_8016F770[8]; // with a trigger held
-extern const f32 lbl_801719E8[8]; // in a handstand or standing
-extern const f32 lbl_80171A08[8]; // riding backwards or in a flip sub
+extern const f32 StandingFallMinUpY[8]; // in a handstand or standing
+extern const f32 BackwardsFallMinUpY[8]; // riding backwards or in a flip sub
 
 // TODO: names. The frames that the last frame of a trick was held, for each trick (not each player)
 extern s32 lbl_80691448;
@@ -442,15 +442,15 @@ void CheckJetSkiCrash(JetSki* jetSki, s32 playerId) {
                         jetSki->impactMagWithRamps > jetSki->crashThresholdRamps)) ||
         (tippedOver = !IS_AIRBORNE(jetSki) &&
                       ((!((jetSki->input.held & PAD_TRIGGER_L) || (jetSki->input.held & PAD_TRIGGER_R)) &&
-                        jetSki->upDir.y < lbl_801719C8[playerId]) ||
+                        jetSki->upDir.y < TipOverMinUpY[playerId]) ||
                        ((!IS_AIRBORNE(jetSki) &&
                          ((jetSki->input.held & PAD_TRIGGER_L) || (jetSki->input.held & PAD_TRIGGER_R))) &&
                         jetSki->upDir.y < lbl_8016F770[playerId]))) ||
         hitByJetSki ||
         (standingFell =
-             ((anim = jetSki->anim) == ANIM_HANDSTAND || anim == ANIM_STANDING) && jetSki->upDir.y < lbl_801719E8[playerId]) ||
+             ((anim = jetSki->anim) == ANIM_HANDSTAND || anim == ANIM_STANDING) && jetSki->upDir.y < StandingFallMinUpY[playerId]) ||
         (backwardsFell =
-             (anim == ANIM_BACKWARDS || anim == ANIM_FLIP_SUB) && jetSki->upDir.y < lbl_80171A08[playerId]) ||
+             (anim == ANIM_BACKWARDS || anim == ANIM_FLIP_SUB) && jetSki->upDir.y < BackwardsFallMinUpY[playerId]) ||
         (trickFailed = ((anim == ANIM_NACNAC || anim == ANIM_SUPERMAN || anim == ANIM_LEFT_CANCAN ||
                          anim == ANIM_RIGHT_CANCAN || anim == ANIM_HEEL_CLICKER) &&
                         jetSki->numSubmergedHullPoints >= 6) &&

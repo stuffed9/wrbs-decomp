@@ -11,12 +11,22 @@ END = 0x80172348
 
 # offset from START, name, type, leading dimensions (before the [8]), comment
 # Gaps are filled with lbl_<address> tables, which no function found uses.
+# The lbl_ tables listed here are read by other TUs at their own address (the original folds their offset
+# from the pool base into the relocation, as for a separate object), so they are separate globals.
 TABLES = [
     (0x000, "ImpactAnimThresholds", "f32", (3, 6), "TODO"),
+    (0x240, "TipOverMinUpY", "f32", (), "CheckJetSkiCrash (wrRiderAnim): the jet ski tips over below this up y, without the triggers held"),
+    (0x260, "StandingFallMinUpY", "f32", (), "The rider falls below this up y in a handstand or standing"),
+    (0x280, "BackwardsFallMinUpY", "f32", (), "The rider falls below this up y riding backwards or in a flip sub"),
     (0x2A0, "DefaultImpactThresholds", "f32", (3, 6), "TODO"),
+    (0x4E0, "lbl_80171C68", "f32", (4,), "Read by wrRiderPlayer, wrRiderCpu and wrRaceSfx"),
+    (0x560, "lbl_80171CE8", "f32", (2,), "Stick limits ([0] when crouching, used by wrRiderPlayer too)"),
+    (0x5A0, "lbl_80171D28", "f32", (4,), "[0]: stick limit, used by wrRiderPlayer too"),
     (0x620, "PitchTorqueOffAxisFalloff", "f32", (), None),
     (0x640, "PitchTorqueGainFwd", "f32", (), None),
     (0x660, "PitchTorqueGainBack", "f32", (), None),
+    (0x680, "lbl_80171E08", "f32", (2,), "Trick torque of the CPU racers (wrJetSkiCpu)"),
+    (0x6C0, "lbl_80171E48", "f32", (), "Trick torque of the CPU racers (wrJetSkiCpu)"),
     (0x6E0, "StationFactorNear", "f32", (), None),
     (0x700, "StationFactorFar", "f32", (), None),
     (0x720, "CpuStationFactorNear", "f32", (), None),
@@ -56,6 +66,10 @@ TABLES = [
 ]
 
 
+GLOBALS = {"TipOverMinUpY", "StandingFallMinUpY", "BackwardsFallMinUpY", "lbl_80171C68", "lbl_80171CE8", "lbl_80171D28",
+           "lbl_80171E08", "lbl_80171E48"}
+
+
 def main():
     d = open(DOL, "rb").read()
     offs = struct.unpack(">18I", d[0:72])
@@ -91,7 +105,8 @@ def main():
         if comment:
             out.append("// " + comment)
         addr = START + off
-        prefix = "static const %s %s%s[8]" % (typ, name, "".join("[%d]" % n for n in dims))
+        storage = "" if name in GLOBALS else "static "
+        prefix = "%sconst %s %s%s[8]" % (storage, typ, name, "".join("[%d]" % n for n in dims))
         if not dims:
             out.append("%s = %s;" % (prefix, row(addr, typ)))
             return 0x20
