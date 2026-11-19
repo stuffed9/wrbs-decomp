@@ -26,7 +26,7 @@
   Those stubs (0x80153570) are `dolphin/amcstubs/AmcExi2Stubs.c`, linked too; this build has no `AMC_IsStub`.
   `mem_TRK.c` and `__exception.s` live in the `.init` chunks.
 - **Data splits.** Every library TU has its data ranges in `splits.txt` (proposed by `tools/propose_sdk_data_splits.py`, see docs/matching/tools.md), except `dolphin/base/PPCArch.c`, `dolphin/os/OSLink.c` and `dolphin/os/OSMutex.c`, which have none.
-  These game TUs have no data ranges yet, which a TU needs before it can be linked: wrAnimal.c, mathUnk_80099F88.c, mathUnk_8009AA40.c, wrStream.c, waveDraw.c, wrReplay.c, wrRainDroplets.c, wrEffects.c, wrAnimData.c, wrjetski.c, wrMainMenu.c, wrStatus.c, wrNameEntry.c and wrjetskidraw.c.
+  These game TUs have no data ranges yet, which a TU needs before it can be linked: wrAnimal.c, mathUnk_80099F88.c, mathUnk_8009AA40.c, wrStream.c, wrReplay.c, wrRainDroplets.c, wrEffects.c, wrAnimData.c, wrjetski.c, wrMainMenu.c, wrStatus.c, wrNameEntry.c and wrjetskidraw.c.
   Some TUs have only part of their data (wrMusic.c, wrBuoy.c without `.bss` and `.sbss`): see their entries below.
   wave.c has only its `.data` (0x80250460-0x80250888, matching): its `.bss` pool, `.sdata`, `.sbss` and `.sdata2` objects are still `extern`.
 - **wrMain.c data.** All 23 functions are written, and 21 match; `main` and `WaveRaceHWInit` don't (see their `TODO`).
@@ -108,7 +108,9 @@
   One struct should replace both, with the real field names.
 
 - **waveBG.c** (the water behind the menus and the title screen: a 128x96 ripple grid): all 31 functions are written and 8 match; the TU stays `NonMatching`.
-  Its `.data` matches byte for byte (`check_unit_data.py`).
+  Its `.data` (0x80250888-0x80250AC8) matches byte for byte (`check_unit_data.py`).
+  The three tables after it, `LoadingScreenTplPerCourse`, `lbl_80251E78` and `lbl_80253F48` (0x80250AC8-0x80253FE8), are used only by WaveBGInit, so they are probably the rest of its `.data`, but they are still `extern` and in no split.
+  WaveBGInit addresses them directly (`lis` each) although it has a pool base for `lbl_80250888`; defined as globals in waveBG.c they come out the same, so that doesn't rule waveBG.c out.
   `WaveBGInit` is close (35 wrong lines: frame offsets and one register swap); `WaveBGDrawVariantB` is at 114 and `WaveBGDrawVariantA` at 476, both in the mesh loop.
   On the loading screens (demo, race, replay, opening, reward and tutorial), `WaveBGInit` sets `lbl_806910D0` to `lbl_806910E8` from a `WaveBGLoadScreenParams` per course and weather (`lbl_80251E78[10][21]`, or `lbl_80253F48` for the championship win screens and state 14); its field names are deductions from how the values are used.
   `lbl_80399140` (0x2C bytes) was a `GXTexObj` and a `Vec`: they are now `WaveBGDropTexObj` and `WaveBGLightDir` in the source, `symbols.txt` and Ghidra.
@@ -118,6 +120,7 @@
 - **waveDraw.c** (was waveUnk_8001D2E0.c; the water surface rendering and the jetski reflection drawn on it): 25 of 28 functions written, 14 match, and the TU stays `NonMatching`.
   Its `.bss` is one pool based at `CurWaterGradient` (0x80399780 to 0x8039E260), and MWCC lays `.bss` out in order of first use, so the pool can only be laid out once the earlier functions (DrawJetSkiShadow, InitWaterRendering) are written; UpdateWaterTexGenMatrices and the radial gradient functions wait on it.
   The pool has unnamed objects: a `GXTexObj`-sized gap after WorldToCourseMapTexMtx, 0x60 bytes after ScreenCopyTexObj, 0xC after WorldXZToWavePatchUVTexMtx, and the radial gradient `GXTexObj` at 0x8039E230 (`CurWaterGradient + 0x4AB0`).
+  Its `.data` (0x80253FE8-0x80254870) is in splits.txt and matches: `JetSkiShadowIndTexMtxPerCourse`, `CourseBounds` (10 entries; dtk had folded 0x690 unreferenced bytes of `0xFBFBE980` into it, now `lbl_80254178`), the 16-float `lbl_80254808` that the unwritten refraction function reads, and 10 unreferenced floats (`lbl_80254848`).
   Not written yet: `DrawJetSkiShadow`, `WavePatch_ComputeRefractionTexCoordsAndTangents` and `SetupWaterSurfaceDraw`.
   `InitWaterRendering` is written but differs everywhere it reaches the pool (185 wrong lines); it fills `ProjectedOverlayTexObj` (+0x4864), `WorldToCourseMapTexMtx` (+0x4884, projected along `SunDirection` here), `lbl_8039E034` (+0x48B4), `EnvMapTexObj`, `ScreenCopyTexObj` (+0x48F4), `WaterReflectionTexObj` (+0x4914, fabricated name) and the two IA8 textures `lbl_8039E0B4` (+0x4934), so the pool from 0x4864 to 0x4974 is known; DrawJetSkiShadow is the only function before it that is not written.
   The two radial gradient functions have the right structure and differ only by the pooled base: they reach `WaterGradientDistTable` (`CurWaterGradient + 0x660`, 65x65 floats that InitWaterRendering fills) and `WaterGradientTexObj` (`+ 0x4AB0`) from it; both names are fabricated, and `lbl_803997A0` in symbols.txt (0x4844 bytes) covers the save buffer and the table together.
