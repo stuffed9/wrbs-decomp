@@ -2,6 +2,7 @@
 #include <math.h>
 #include <charPipeline/texPalette.h>
 #include <placeholder.h>
+#include <wr/gamestate.h>
 #include <string.h>
 #include <wr/waveBG.h>
 #include <wr/wrMain.h>
@@ -177,17 +178,17 @@ void WaveBGInit(void) {
     C_MTXLookAt(lbl_80397A60, &pos, &up, &target);
     lbl_806910B2 = NextGameState;
     switch (lbl_806910B2) {
-    case 2:
-    case 5:
-    case 8:
-    case 9:
-    case 10:
-    case 14:
+    case DEMO_STATE:
+    case RACE_STATE:
+    case REPLAY_STATE:
+    case OPENING_STATE:
+    case REWARD_STATE:
+    case TUTORIAL_STATE_MAYBE:
         params = &lbl_80251E78[CourseId][WeatherIndex];
-        if (lbl_806910B2 == 14) {
+        if (lbl_806910B2 == TUTORIAL_STATE_MAYBE) {
             sprintf(path, "LoadScr/Crs/Crs00_02.TPL");
             params = &lbl_80253F48[3];
-        } else if (lbl_806910B2 != 10) {
+        } else if (lbl_806910B2 != REWARD_STATE) {
             sprintf(path, "LoadScr/Crs/%s", LoadingScreenTplPerCourse[CourseId][WeatherIndex]);
         } else {
             if (CourseDifficulty == 0) {
@@ -226,21 +227,21 @@ void WaveBGInit(void) {
         WaveBGLightDir.z = params->lightDir[2];
         VECNormalize(&WaveBGLightDir, &WaveBGLightDir);
         break;
-    case 3:
-    case 4:
-    case 6:
-    case 11:
-    case 12:
-    case 13:
-        if (lbl_806910B2 == 6) {
+    case MEMORY_CARD_STATE:
+    case MENU_STATE:
+    case RESULT_STATE:
+    case CREDITS_STATE:
+    case CREDITS2_STATE:
+    case PASSWORD_STATE:
+        if (lbl_806910B2 == RESULT_STATE) {
             file = "LoadScr/resultBG.tpl";
-        } else if (lbl_806910B2 == 11) {
+        } else if (lbl_806910B2 == CREDITS_STATE) {
             file = "LoadScr/creditBG.tpl";
-        } else if (lbl_806910B2 == 12) {
+        } else if (lbl_806910B2 == CREDITS2_STATE) {
             file = "LoadScr/creditBG.tpl";
-        } else if (lbl_806910B2 == 13) {
+        } else if (lbl_806910B2 == PASSWORD_STATE) {
             file = "LoadScr/resultBG.tpl";
-        } else if (lbl_806910B2 == 3) {
+        } else if (lbl_806910B2 == MEMORY_CARD_STATE) {
             file = "LoadScr/mcardBG.tpl";
         } else {
             file = "LoadScr/menuBG.tpl";
@@ -277,15 +278,15 @@ void WaveBGInit(void) {
         }
         WaveLoadTPL(&lbl_806910C4, "LoadScr/wDrop.tpl");
         TEXGetGXTexObjFromPalette(lbl_806910C4, &WaveBGDropTexObj, 0);
-        if (NextGameState == 11 || NextGameState == 12 || NextGameState == 13) {
+        if (NextGameState == CREDITS_STATE || NextGameState == CREDITS2_STATE || NextGameState == PASSWORD_STATE) {
             WaveBGFadeAlpha = 0;
         } else {
             WaveBGFadeAlpha = 0xFF;
         }
         break;
-    case 0:
-    case 1:
-    case 7:
+    case WAVE_STATE:
+    case INTRO_MOVIE_STATE:
+    case STATE_7:
     default:
         if (VIGetDTVStatus() != 0 && ProgressiveScanPrompt == 0) {
             file = "LoadScr/intro.tpl";
@@ -362,14 +363,15 @@ void WaveBGInit(void) {
     WaveBGBrushHalfWidth = 12;
     WaveBGBrushHalfHeight = 4;
     WaveBGStateFlags = 0;
-    if (lbl_806910B2 == 0) {
+    if (lbl_806910B2 == WAVE_STATE) {
         LoadSoundStateStack(2, 0);
     }
 }
 
 void WaveBGUpdate(void) {
-    if (lbl_806910B2 != 4 && lbl_806910B2 != 6 && lbl_806910B2 != 11 && lbl_806910B2 != 12 && lbl_806910B2 != 13 &&
-        lbl_806910B2 != 3 && lbl_806910B2 != 0) {
+    if (lbl_806910B2 != MENU_STATE && lbl_806910B2 != RESULT_STATE && lbl_806910B2 != CREDITS_STATE &&
+        lbl_806910B2 != CREDITS2_STATE && lbl_806910B2 != PASSWORD_STATE && lbl_806910B2 != MEMORY_CARD_STATE &&
+        lbl_806910B2 != WAVE_STATE) {
         PollPadsAndMapControllers();
     }
     lbl_80691094[0] = (lbl_80691094[0] + 0x10) & 0xFFF;
@@ -380,21 +382,21 @@ void WaveBGUpdate(void) {
     WaveBGTime[1] = (WaveBGTime[1] - 3) & 0x3FFF;
     WaveBGFrameCounter++;
     switch (lbl_806910B2) {
-    case 2:
-    case 5:
-    case 7:
-    case 8:
-    case 9:
-    case 10:
-    case 14:
+    case DEMO_STATE:
+    case RACE_STATE:
+    case STATE_7:
+    case REPLAY_STATE:
+    case OPENING_STATE:
+    case REWARD_STATE:
+    case TUTORIAL_STATE_MAYBE:
         WaveBGUpdateLoadingScreen();
         break;
-    case 3:
-    case 4:
-    case 6:
-    case 11:
-    case 12:
-    case 13:
+    case MEMORY_CARD_STATE:
+    case MENU_STATE:
+    case RESULT_STATE:
+    case CREDITS_STATE:
+    case CREDITS2_STATE:
+    case PASSWORD_STATE:
         WaveBGUpdateWaves();
         break;
     default:
@@ -610,7 +612,8 @@ void WaveBGSimulateRippleGrid(void) {
             b++;
         }
     }
-    if (lbl_806910B2 == 5 || lbl_806910B2 == 14 || lbl_806910B2 == 2 || (u16)(lbl_806910B2 - 7) <= 3) {
+    if (lbl_806910B2 == RACE_STATE || lbl_806910B2 == TUTORIAL_STATE_MAYBE || lbl_806910B2 == DEMO_STATE ||
+        (u16)(lbl_806910B2 - STATE_7) <= REWARD_STATE - STATE_7) {
         cell = &WaveBGRippleGrid[RIPPLE_GRID_W + 1];
         for (y = 1; y < RIPPLE_GRID_H - 1; y++) {
             for (x = 0; x < RIPPLE_GRID_W - 2; x++) {
@@ -651,11 +654,11 @@ void WaveBGUpdateTitleScreen(void) {
     f32 dome;
     s16 height;
 
-    if (lbl_806910B2 == 0 && WaveBGFrameCounter > 480) {
+    if (lbl_806910B2 == WAVE_STATE && WaveBGFrameCounter > 480) {
         WaveBGStateFlags |= 1;
     }
     if ((PadStatus[0].button & (PAD_BUTTON_A | PAD_BUTTON_START)) && lbl_80691100 == 0 && WaveBGFrameCounter > 32 &&
-        WaveBGFadeAlpha >= 0xFF && ((WaveBGStateFlags & 1) || lbl_806910B2 == 0)) {
+        WaveBGFadeAlpha >= 0xFF && ((WaveBGStateFlags & 1) || lbl_806910B2 == WAVE_STATE)) {
         PlaySfx(0xE0, 0x7F, 0x40);
         lbl_80691100 = 1;
         LoadCardMenuPopupTPL();
@@ -669,7 +672,7 @@ void WaveBGUpdateTitleScreen(void) {
     } else if (lbl_80691100 != 0) {
         WaveBGFadeAlpha -= 8;
         if (WaveBGFadeAlpha < -8) {
-            NextGameState = 3;
+            NextGameState = MEMORY_CARD_STATE;
             lbl_80691102 = 0;
         }
     } else {
@@ -678,7 +681,7 @@ void WaveBGUpdateTitleScreen(void) {
             FadeOutMusic(WaveBGFadeAlpha / 8 - 1);
         }
         if (WaveBGFadeAlpha < -8) {
-            NextGameState = 1;
+            NextGameState = INTRO_MOVIE_STATE;
             lbl_806910CE ^= 1;
             lbl_80691102 = 0;
         }
@@ -824,7 +827,7 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
         WaveBGBrushXOrProgScanChoice = 0;
         WaveBGFadeAlpha = 0;
     }
-    if (lbl_806910B2 == 0) {
+    if (lbl_806910B2 == WAVE_STATE) {
         WaveBGStateFlags |= 1;
     }
     if (!(WaveBGStateFlags & 0xFF00) && WaveBGFadeAlpha < 0xFF) {
@@ -841,7 +844,7 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
                 if (WaveBGFadeAlpha < 0xFF) {
                     FadeOutMusic(WaveBGFadeAlpha / 8 - 1);
                     if (WaveBGFadeAlpha < -8) {
-                        NextGameState = 1;
+                        NextGameState = INTRO_MOVIE_STATE;
                         lbl_806910CE ^= 1;
                         lbl_80691102 = 0;
                         return;
@@ -884,7 +887,7 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
             case 0x200:
                 if (WaveBGFadeAlpha < -8) {
                     WaveBGStateFlags = (WaveBGStateFlags & 0xFFFF00FF) | 0x300;
-                    NextGameState = 3;
+                    NextGameState = MEMORY_CARD_STATE;
                     lbl_80691102 = 0;
                 }
                 break;
@@ -967,7 +970,7 @@ void WaveBGUpdateLoadingScreen(void) {
         WaveBGSpawnSweepingWaveFront(-lbl_806910DA);
     }
     WaveBGSimulateRippleGrid();
-    if (lbl_806910B2 == 10) {
+    if (lbl_806910B2 == REWARD_STATE) {
         return;
     }
 
@@ -1037,7 +1040,7 @@ void WaveBGUpdateWaves(void) {
     s32 i;
     PAD_STACK(0x10);
 
-    if (lbl_806910B2 == 6 || lbl_806910B2 == 13) {
+    if (lbl_806910B2 == RESULT_STATE || lbl_806910B2 == PASSWORD_STATE) {
         WaveBGUpdateRippleEmitters(32);
         WaveBGSpawnRandomDrops(1, 0x10);
     } else {
@@ -1088,22 +1091,22 @@ void WaveBGDraw(void) {
 
     if (lbl_80691102 != 0) {
         switch (lbl_806910B2) {
-        case 2:
-        case 5:
-        case 8:
-        case 9:
-        case 10:
-        case 14:
+        case DEMO_STATE:
+        case RACE_STATE:
+        case REPLAY_STATE:
+        case OPENING_STATE:
+        case REWARD_STATE:
+        case TUTORIAL_STATE_MAYBE:
             WaveBGDrawVariantB();
             break;
-        case 3:
-        case 4:
-        case 6:
-        case 13:
+        case MEMORY_CARD_STATE:
+        case MENU_STATE:
+        case RESULT_STATE:
+        case PASSWORD_STATE:
             WaveBGDrawVariantC();
             break;
-        case 11:
-        case 12:
+        case CREDITS_STATE:
+        case CREDITS2_STATE:
             WaveBGDrawVariantD();
             break;
         default:
@@ -2481,7 +2484,7 @@ void WaveBGDrawVariantC(void) {
         return;
     }
     WaveBG_DrawWaterMeshMaybe();
-    if (lbl_806910B2 != 11 && lbl_806910B2 != 12) {
+    if (lbl_806910B2 != CREDITS_STATE && lbl_806910B2 != CREDITS2_STATE) {
         for (i = 0; i < 25; i++) {
             DrawScreenSpaceWaterOverlay(&lbl_80397A90[2], WaveBGBubbleX[i], WaveBGBubbleY[i], WaveBGBubbleSize[i],
                                         WaveBGBubbleSize[i] / 2, WaveBGBubbleSpeed[i] * 13 + 20,
@@ -2836,7 +2839,7 @@ void WaveBGEnd(void) {
     s32 state;
     GXTexObj tex;
 
-    if ((lbl_806910B2 == 0 || lbl_806910B2 == -1) && (ProgressiveScanPrompt & 3) == 3) {
+    if ((lbl_806910B2 == WAVE_STATE || lbl_806910B2 == -1) && (ProgressiveScanPrompt & 3) == 3) {
         prevMode = pRenderMode;
         ProgressiveScanPrompt &= ~1;
         modeChanged = 0;
