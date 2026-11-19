@@ -38,6 +38,7 @@ wrRainDroplets.c:
 
 wrEffects.c:
 	.text       start:0x8002EF00 end:0x8003569C
+	.data       start:0x8025AEE0 end:0x8025AF30
 
 wrGroundTracks.c:
 	.text       start:0x8003569C end:0x80036AA0

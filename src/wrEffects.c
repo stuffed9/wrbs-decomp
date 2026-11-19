@@ -114,7 +114,7 @@ extern s16 lbl_806911F0;            // ring buffer head of the wakes
 extern f32 lbl_806911F4;            // scroll of the wake texture
 
 // Distance behind the jetski of the retire splash, per character, -1 = none
-extern f32 lbl_8025AEE0[];
+static f32 RetireSplashDistBehind[8] = { 70.0f, 80.0f, 60.0f, 80.0f, -1.0f, 80.0f, 50.0f, -1.0f };
 
 extern s32 FireworksActive;
 extern FireworkParticle* FireworkPool;
@@ -132,8 +132,11 @@ typedef struct FireworksSoundSource {
     f32 unk14;   // 0x14
 } FireworksSoundSource;
 
-extern FireworksSoundSource lbl_8025AF18;
-extern GXColor FireworkColors[6];
+static GXColor FireworkColors[6] = {
+    { 0x00, 0xFF, 0x00, 0xFF }, { 0x00, 0xFF, 0xFF, 0xFF }, { 0xFF, 0xFF, 0x00, 0xFF },
+    { 0xFF, 0x80, 0x00, 0xFF }, { 0xFF, 0x80, 0xFF, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF },
+};
+static FireworksSoundSource FireworksSound = { 719.932f, -16907.379f, 0.0f, 18000.0f, 13000.0f, 0.0f };
 extern s32 FramesSinceFireworkLaunch;
 extern s16 CurrentShotIndex[];
 extern RaceContext RaceContexts[];
@@ -883,7 +886,7 @@ void SpawnRetireSplashParticles(s16 player) {
     JetSki* js;
     SplashParticle* p;
 
-    back = lbl_8025AEE0[JetSkis[player].character];
+    back = RetireSplashDistBehind[JetSkis[player].character];
     if (back == -1.0f) {
         if (NumHumanPlayers == 1) {
             return;
@@ -1104,7 +1107,7 @@ void InitFireworks(void) {
         memset(FireworkPool, 0, NUM_FIREWORK_PARTICLES * sizeof(FireworkParticle));
         memset(FireworkVtxBuf, 0, 2 * NUM_FIREWORK_PARTICLES * sizeof(FireworkVtx));
         if (CourseId == 2) {
-            FireworksSoundSource* src = &lbl_8025AF18;
+            FireworksSoundSource* src = &FireworksSound;
             SoundStackPushAtPosition(src->maxDist, src->minDist, &src->x, &src->z, &src->offset, &src->offset, 0xBF, 0x81000060);
             SoundStackPushAtPosition(src->maxDist, src->minDist, &src->x, &src->z, &src->offset, &src->offset, 0xBF, 0x82000060);
             SoundStackPushAtPosition(src->maxDist, src->minDist, &src->x, &src->z, &src->offset, &src->offset, 0xCF, 0x83200060);

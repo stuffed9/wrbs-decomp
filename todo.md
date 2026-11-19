@@ -26,7 +26,7 @@
   Those stubs (0x80153570) are `dolphin/amcstubs/AmcExi2Stubs.c`, linked too; this build has no `AMC_IsStub`.
   `mem_TRK.c` and `__exception.s` live in the `.init` chunks.
 - **Data splits.** Every library TU has its data ranges in `splits.txt` (proposed by `tools/propose_sdk_data_splits.py`, see docs/matching/tools.md), except `dolphin/base/PPCArch.c`, `dolphin/os/OSLink.c` and `dolphin/os/OSMutex.c`, which have none.
-  These game TUs have no data ranges yet, which a TU needs before it can be linked: wrAnimal.c, mathUnk_80099F88.c, mathUnk_8009AA40.c, wrStream.c, wrEffects.c, wrAnimData.c, wrjetski.c, wrMainMenu.c, wrStatus.c, wrNameEntry.c and wrjetskidraw.c.
+  These game TUs have no data ranges yet, which a TU needs before it can be linked: wrAnimal.c, mathUnk_80099F88.c, mathUnk_8009AA40.c, wrStream.c, wrAnimData.c, wrjetski.c, wrMainMenu.c, wrStatus.c, wrNameEntry.c and wrjetskidraw.c.
   Some TUs have only part of their data (wrMusic.c, wrBuoy.c without `.bss` and `.sbss`): see their entries below.
   wave.c has only its `.data` (0x80250460-0x80250888, matching): its `.bss` pool, `.sdata`, `.sbss` and `.sdata2` objects are still `extern`.
 - **wrMain.c data.** All 23 functions are written, and 21 match; `main` and `WaveRaceHWInit` don't (see their `TODO`).
@@ -38,7 +38,9 @@
   `UpdateJetSkiWakes` waits for the `.rodata` pool: it reads `lbl_8016D698` as `lbl_8016D678 + 0x28`, so the pool's objects have to be `static` in the TU, and their extent (up to at least `0x8016D898`) comes from `UpdateJetSkiSprayParticles`.
   Its `.rodata` (from `0x8016D678`, pooled) is still `extern`: `UpdateJetSkiSprayParticles` reads more objects in it, and two `Vec[4][4]` local initializers sit at `0x8016D8A0` and `0x8016D960`.
   wrRainDroplets.c was split off at `0x8002EF00` (see its commit); both file names are guesses.
-  wrRainDroplets.c's `.data` (0x8025AE90-0x8025AEE0: `RainDropletIndTexMtx`, `RetireSplashThrowsDroplets`) is in splits.txt and matches; its other sections are not split.
+  wrEffects.c's `.data` (0x8025AEE0-0x8025AF30: `RetireSplashDistBehind`, `FireworkColors`, `FireworksSound`) is in splits.txt and matches.
+  wrRainDroplets.c's `.data`
+ (0x8025AE90-0x8025AEE0: `RainDropletIndTexMtx`, `RetireSplashThrowsDroplets`) is in splits.txt and matches; its other sections are not split.
 
 - **The old wrAnimData.c range (0x8005D1C0-0x8007B15C) is eight TUs**, split where the `.sdata2` pool starts over: each group has its own `1.0f` and no function uses constants from two groups.
   wrRider.c (InitHullConstraintRestLengths .. LevelBasisPitchWhenSlow), wrAnimData.c (BuildUnusedAnimPoseStub .. BlendRiderPoseMaybe; the name is proven by `CopyAnimFromARAMToSRAM`'s panic string), wrRiderPose.c (ComputeRiderLeanPoseBlendMaybe .. BuildRegularPose), wrRiderAnim.c (ResetRiderPoseStateMaybe .. OnAnimFinishedMaybe), wrRiderPlayer.c, wrRiderCpu.c, wrRiderReward.c (the three rider state machines) and wrRiderStuntPose.c (BuildStandingPose .. BuildFlipSubPose).
