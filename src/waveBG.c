@@ -79,7 +79,7 @@ static s32 WaveBGEmitterHeading[WAVEBG_EMITTER_MAX];
 static s32 WaveBGEmitterPhase[WAVEBG_EMITTER_MAX];
 static s32 WaveBGEmitterSpeed[WAVEBG_EMITTER_MAX];
 static s32 WaveBGEmitterWobble[WAVEBG_EMITTER_MAX];
-static u8 lbl_8039982C[0x14];
+static u8 lbl_8039976C[0x14];
 
 extern WaveCell* WaveBGRippleGrid;
 extern TEXPalettePtr lbl_8069108C;
