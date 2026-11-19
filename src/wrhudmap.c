@@ -14,7 +14,7 @@ extern char EndOfRacePhase; // char: compared with cmpwi everywhere
 extern BOOL IsRaceEndLeaderboardCameraActive;
 extern GXRenderModeObj* pRenderMode;
 extern Mtx44 lbl_803462F4; // orthographic projection for the HUD
-extern Mtx lbl_802500D0;
+extern Mtx IdentityMtx;
 extern RaceContext RaceContexts[];
 extern JetSki JetSkis[];
 extern s32 MenuFadeAlpha;
@@ -117,7 +117,7 @@ void DrawMiniMap(void) {
     }
 
     GXSetProjection(lbl_803462F4, GX_ORTHOGRAPHIC);
-    GXLoadPosMtxImm(lbl_802500D0, GX_PNMTX0);
+    GXLoadPosMtxImm(IdentityMtx, GX_PNMTX0);
     GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, pRenderMode->xfbHeight, 0.0f, 1.0f);
     GXSetScissor(0, 0, pRenderMode->fbWidth, pRenderMode->xfbHeight);
     GXSetCullMode(GX_CULL_NONE);

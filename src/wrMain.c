@@ -114,18 +114,26 @@ extern s32 lbl_80690FFC; // bytes used in lbl_80691000
 extern s32 WeatherBinARAMAddr;
 extern Sprite* OpeningSprite;
 
-// TPL files embedded in .data, which is not split yet
-extern u8 CourseCharaVideoMaskTexPalette[];
-extern u8 lbl_80181440[];
-extern u8 lbl_801C2280[];
-extern u8 lbl_802009C0[];
+// TPL files embedded in .data
+static u8 CourseCharaVideoMaskTexPalette[0xD6A0] ATTRIBUTE_ALIGN(32) = {
+#include "assets/CourseCharaVideoMaskTexPalette.inc"
+};
+static u8 DiscErrorMsgTexPalette[0x40E40] ATTRIBUTE_ALIGN(32) = {
+#include "assets/DiscErrorMsgTexPalette.inc"
+};
+static u8 OpeningTexPalette[0x3E740] ATTRIBUTE_ALIGN(32) = {
+#include "assets/OpeningTexPalette.inc"
+};
+static u8 FontTexPalette[0x4F640] ATTRIBUTE_ALIGN(32) = {
+#include "assets/FontTexPalette.inc"
+};
 
 static char* MiscFileNames[9] = {
     "Misc/light.bin",   "Misc/arrow.bin",   "Menus/HudData.bin", "Misc/jsrgeous.all", "Misc/jsranim.all",
     "Misc/menuanim.all", "Misc/weather.bin", "Misc/texture.bin",  "Misc/jsrtplus.all",
 };
 
-static Mtx IdentityMtx = {
+Mtx IdentityMtx = {
     { 1.0f, 0.0f, 0.0f, 0.0f },
     { 0.0f, 1.0f, 0.0f, 0.0f },
     { 0.0f, 0.0f, 1.0f, -1.0f },
@@ -534,9 +542,9 @@ void WaveRaceHWInit(void) {
     LoadSoundStateStack(1, 0);
 
     InitHudData((u32**)&MiscFileContents[2].addr);
-    SetupFonts((TEXPalettePtr)lbl_802009C0);
+    SetupFonts((TEXPalettePtr)FontTexPalette);
     InitMaskTexture((TEXPalettePtr)CourseCharaVideoMaskTexPalette);
-    InitSpriteFromTexPalette(&OpeningSprite, (TEXPalettePtr)lbl_801C2280, "Opening.tpl");
+    InitSpriteFromTexPalette(&OpeningSprite, (TEXPalettePtr)OpeningTexPalette, "Opening.tpl");
     InitLighthouse(&MiscFileContents[0]);
     InitArrow(&MiscFileContents[1]);
     InitParticleTextures();
@@ -861,7 +869,7 @@ void InitDiscErrorMsgTextures(void) {
     s32 i;
     TEXDescriptorPtr desc;
 
-    lbl_80690FE0 = (TEXPalettePtr)lbl_80181440;
+    lbl_80690FE0 = (TEXPalettePtr)DiscErrorMsgTexPalette;
     UnpackTexPalette(lbl_80690FE0);
     if (lbl_80690FE0->numDescriptors != 6) {
         OSReport("Can't allocate memory for %d GXTexObj!!!\n", lbl_80690FE0->numDescriptors);

@@ -71,7 +71,7 @@ extern s16 CurrentWaterLevel;
 extern Mtx CurViewMtx;
 extern Mtx lbl_8039E134; // the view matrix of the reflection
 extern Mtx44 lbl_803462F4; // orthographic projection for the HUD
-extern Mtx lbl_802500D0;
+extern Mtx IdentityMtx;
 
 extern TEXPalettePtr lbl_80691128;
 extern TEXPalettePtr lbl_8069112C;
@@ -785,7 +785,7 @@ void ClearEFBRightStripToBlack_OCH(void) {
     GXSetScissor(0, 0, pRenderMode->fbWidth, pRenderMode->xfbHeight);
     GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, pRenderMode->xfbHeight, 0.0f, 1.0f);
     GXSetProjection(lbl_803462F4, GX_ORTHOGRAPHIC);
-    GXLoadPosMtxImm(lbl_802500D0, GX_PNMTX0);
+    GXLoadPosMtxImm(IdentityMtx, GX_PNMTX0);
     GXSetCullMode(GX_CULL_NONE);
     GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
     GXSetZCompLoc(GX_TRUE);

@@ -50,7 +50,7 @@ extern s16 KeepCourseDataLoadedMaybe;
 extern PADStatus PadStatus[PAD_MAX_CONTROLLERS];
 extern s32 ButtonDownBitfield[];
 extern GXRenderModeObj* pRenderMode;
-extern Mtx lbl_802500D0;
+extern Mtx IdentityMtx;
 extern Mtx44 lbl_803462F4; // orthographic projection for the HUD
 extern s32 lbl_80691844; // wrPause.c: while 1 in the tutorial state, Start doesn't pause
 extern JetSki JetSkis[];
@@ -1655,7 +1655,7 @@ void MarkTutorialLessonCleared(void) {
 }
 
 void Setup2DUIRendering(void) {
-    MTXCopy(lbl_802500D0, lbl_80658BD0);
+    MTXCopy(IdentityMtx, lbl_80658BD0);
     GXLoadPosMtxImm(lbl_80658BD0, GX_PNMTX0);
     GXSetProjection(lbl_803462F4, GX_ORTHOGRAPHIC);
     GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, pRenderMode->xfbHeight, 0.0f, 1.0f);

@@ -21,7 +21,7 @@ typedef struct LoadedSprite {
 
 extern GXRenderModeObj* pRenderMode;
 extern Mtx44 lbl_803462F4; // orthographic projection for the HUD
-extern Mtx lbl_802500D0;
+extern Mtx IdentityMtx;
 
 s32 MenuFadeAlpha = 255;
 f32 SpriteScale = 1.0f;
@@ -1521,7 +1521,7 @@ void InitHudData(u32** data) {
 }
 
 void Setup2DRenderState(void) {
-    GXLoadPosMtxImm(lbl_802500D0, GX_PNMTX0);
+    GXLoadPosMtxImm(IdentityMtx, GX_PNMTX0);
     GXSetProjection(lbl_803462F4, GX_ORTHOGRAPHIC);
     GXSetCullMode(GX_CULL_NONE);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);

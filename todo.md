@@ -28,10 +28,9 @@
 - **Data splits.** Every library TU has its data ranges in `splits.txt` (proposed by `tools/propose_sdk_data_splits.py`, see docs/matching/tools.md), except `dolphin/base/PPCArch.c`, `dolphin/os/OSLink.c` and `dolphin/os/OSMutex.c`, which have none.
   These game TUs have no data ranges yet, which a TU needs before it can be linked: wrMain.c, wrAnimal.c, mathUnk_80099F88.c, mathUnk_8009AA40.c, wrStream.c, wave.c, waveDraw.c, wrReplay.c, wrRainDroplets.c, wrEffects.c, wrAnimData.c, wrjetski.c, wrMainMenu.c, wrStatus.c, wrNameEntry.c and wrjetskidraw.c.
   Some TUs have only part of their data (wrMusic.c, wrBuoy.c without `.bss` and `.sbss`): see their entries below.
-- **wrMain.c data.** All 23 functions are written; the rest of its diff is mostly data.
-  Its `.data` pool starts at `CourseCharaVideoMaskTexPalette` (0x80173DA0): about 0xDC260 bytes of embedded TPLs (more at 0x80181440, 0x801C2280, 0x802009C0), then from 0x80250000 the file name strings, `MiscFileNames`, `IdentityMtx`, the state names and the other strings, up to about 0x80250460.
-  The TPLs could go through `extract` in `config.yml` like `EmbeddedParticleTexPalette`.
-  As a test, a 0xDC260-byte placeholder array defined before `MiscFileNames` made all 8 loader functions match (LoadFileAsync to CopyARAMToSRAM, SystemAndGraphicsInit); `main`, `HandleDiscError` and `InitDiscErrorMsgTextures` then differ only by relocations, jump-table labels and the TPL symbol.
+- **wrMain.c data.** All 23 functions are written, and 21 match; `main` and `WaveRaceHWInit` don't (see their `TODO`).
+  Its `.data` (0x80173DA0-0x80250460) is in splits.txt and matches the DOL: four embedded TPLs extracted by dtk (`CourseCharaVideoMaskTexPalette`, `DiscErrorMsgTexPalette`, `OpeningTexPalette`, `FontTexPalette`, back to back, 0xDC260 bytes), then from 0x80250000 the file name strings, `MiscFileNames`, `IdentityMtx`, the state names, `main`'s jump table and the other strings.
+  `IdentityMtx` is global (image.c, waveDraw.c, wrhudmap.c, wrReward.c and wrTutorial.c use it); its z row has a -1 translation, so the name is not accurate.
   Its `.bss` pool is 0x80345DE0 to 0x803463C8 and is already defined in `src/wrMain.c` in the original's order; its first 0x38 bytes (`lbl_80345DE0`) are used by no code in the TU.
   Its `.sbss`/`.sdata` globals (`GameStateInitFunc`, `XfbA`, `pRenderMode`, `lbl_8069065C`...) are still `extern`.
 - **wrEffects.c** (jetski water effects, retire splash, fireworks): `UpdateJetSkiSprayParticles` is not written yet.

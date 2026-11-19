@@ -155,3 +155,4 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **To check that a function's remaining diff is only the `.data` pool base, define a placeholder array of the right size at the start of the TU's `.data` for one build.**
   Seen here: wrMain's pool starts at `CourseCharaVideoMaskTexPalette`, 0xDC260 bytes of embedded TPLs before its strings, so the original builds string addresses as `addis base, 0xe; subi -0x3b68`.
   A temporary `u8 CourseCharaVideoMaskTexPalette[0xDC260] = { 1 };` made 8 loader functions match (LoadFileAsync and its siblings, SystemAndGraphicsInit) with no other change; remove it afterwards, it is not source.
+  The real fix was to extract the four TPLs with dtk (`extract:` in config.yml) and define them as `static u8` arrays first in `src/wrMain.c`, which took wrMain from 13 to 21 matching functions; a TPL's extent can be computed from its header (image and palette offsets, sizes by texture format).

@@ -18,7 +18,7 @@
 extern JetSki JetSkis[];
 extern FileContents courseEnvFileContents[];
 extern Mtx44 lbl_803462F4; // orthographic projection for the HUD
-extern Mtx lbl_802500D0;
+extern Mtx IdentityMtx;
 extern s16 CourseId;
 extern s16 CourseDifficulty;
 extern s16 ChampionshipLost;
@@ -234,7 +234,7 @@ void RewardOverlayDraw(void) {
         return;
     }
     GXSetProjection(lbl_803462F4, GX_ORTHOGRAPHIC);
-    GXLoadPosMtxImm(lbl_802500D0, GX_PNMTX0);
+    GXLoadPosMtxImm(IdentityMtx, GX_PNMTX0);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     GXSetCullMode(GX_CULL_NONE);
     GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);

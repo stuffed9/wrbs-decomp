@@ -43,6 +43,22 @@ force_active:
 # Binary data embedded in game code. The .c files #include the headers (dtk writes them to
 # build/GWRE01/include); the binaries go to build/GWRE01/bin.
 extract:
+  - symbol: CourseCharaVideoMaskTexPalette
+    binary: assets/CourseCharaVideoMaskTexPalette.tpl
+    header: assets/CourseCharaVideoMaskTexPalette.inc
+    header_type: raw
+  - symbol: DiscErrorMsgTexPalette
+    binary: assets/DiscErrorMsgTexPalette.tpl
+    header: assets/DiscErrorMsgTexPalette.inc
+    header_type: raw
+  - symbol: OpeningTexPalette
+    binary: assets/OpeningTexPalette.tpl
+    header: assets/OpeningTexPalette.inc
+    header_type: raw
+  - symbol: FontTexPalette
+    binary: assets/FontTexPalette.tpl
+    header: assets/FontTexPalette.inc
+    header_type: raw
   - symbol: EmbeddedParticleTexPalette
     binary: assets/EmbeddedParticleTexPalette.tpl
     header: assets/EmbeddedParticleTexPalette.inc
