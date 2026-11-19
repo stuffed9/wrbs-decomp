@@ -47,7 +47,7 @@ typedef struct AudioStream {
     u8 volume;                    // 0x11474
 } AudioStream;
 
-extern AudioStream* StreamState; // .sbss is not split yet
+static AudioStream* StreamState;
 extern u32 SoundMode;
 
 void StreamCopyChannelSamples(AudioStream* s, void* dest, u32 samples, u32 channel) {

@@ -26,7 +26,7 @@
   Those stubs (0x80153570) are `dolphin/amcstubs/AmcExi2Stubs.c`, linked too; this build has no `AMC_IsStub`.
   `mem_TRK.c` and `__exception.s` live in the `.init` chunks.
 - **Data splits.** Every library TU has its data ranges in `splits.txt` (proposed by `tools/propose_sdk_data_splits.py`, see docs/matching/tools.md), except `dolphin/base/PPCArch.c`, `dolphin/os/OSLink.c` and `dolphin/os/OSMutex.c`, which have none.
-  These game TUs have no data ranges yet, which a TU needs before it can be linked: wrAnimal.c, mathUnk_80099F88.c, mathUnk_8009AA40.c, wrStream.c, wrAnimData.c, wrjetski.c, wrMainMenu.c, wrStatus.c, wrNameEntry.c and wrjetskidraw.c.
+  These game TUs have no data ranges yet, which a TU needs before it can be linked: wrAnimal.c, mathUnk_80099F88.c, mathUnk_8009AA40.c, wrAnimData.c, wrjetski.c, wrMainMenu.c, wrStatus.c, wrNameEntry.c and wrjetskidraw.c.
   Some TUs have only part of their data (wrMusic.c, wrBuoy.c without `.bss` and `.sbss`): see their entries below.
   wave.c has only its `.data` (0x80250460-0x80250888, matching): its `.bss` pool, `.sdata`, `.sbss` and `.sdata2` objects are still `extern`.
 - **wrMain.c data.** All 23 functions are written, and 21 match; `main` and `WaveRaceHWInit` don't (see their `TODO`).
@@ -332,7 +332,8 @@
   `SetStreamVolume` only matches with an `s32` parameter: with `u8` MWCC folds `volume < 0` away.
   `AdpDecodeStereo` (122 lines): the logic is right, the original frame is 0x38 bytes bigger and it advances `outL`/`outR` on every sample.
   The two `AdpDecodeNibble` calls are a `static` helper: it is the only way `AdpClampSample` stays a `bl` (the calls come out of an expansion, pass 1, and `AdpClampSample` is over that budget).
-  Only the `.text` is split: `StreamState` (`.sbss` 0x80691308) is still `extern`.
+  Its only data is `StreamState` (`.sbss` 0x80691308-0x80691310, a `static` pointer padded to 8), now in splits.txt.
+
   `StreamPcmReadCallback` re-reads a looping PCM file with `StreamAdpReadCallback`, probably a copy-paste bug in the original.
 - **Dolphin SDK**: every SDK object in `configure.py` matches and is linked (see SDK sources in `docs/matching/headers-and-sdk.md`).
   dvd, vi, pad and most of card come from pikmin's GPIE01_00 versions, which are the same OS build as the game.

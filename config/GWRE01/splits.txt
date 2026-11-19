@@ -98,6 +98,7 @@ wrSpatialSound.c:
 
 wrStream.c:
 	.text       start:0x800402C4 end:0x80041244
+	.sbss       start:0x80691308 end:0x80691310
 
 wrAudioVisualizer.c:
 	.text       start:0x80041244 end:0x800449D8
