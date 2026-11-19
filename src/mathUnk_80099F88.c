@@ -3,13 +3,13 @@
 #include <wr/mathUnk_80099F88.h>
 
 // Sine lookup table: 4096 entries for a full turn, filled by InitSinTable.
-extern f32 SinTable[4096];
-// Arccosine in degrees, for x in [0, 1] in 511 steps.
-extern f32 ARCCOS_TABLE[512];
+f32 SinTable[4096];
+#include "mathUnk_80099F88Data.h"
 
-extern s32 randNext;
+s32 randNext = 1;
 
-#define M_PI 3.14159265358979323846
+// The original's pi has 10 decimals: 2 * M_PI is 0x401921FB54411744 in .sdata2.
+#define M_PI 3.1415926535
 
 // Angle in degrees to a SinTable index.
 #define SIN_IDX_PER_DEG (4096 / 360.0f)

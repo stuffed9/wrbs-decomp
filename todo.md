@@ -26,7 +26,7 @@
   Those stubs (0x80153570) are `dolphin/amcstubs/AmcExi2Stubs.c`, linked too; this build has no `AMC_IsStub`.
   `mem_TRK.c` and `__exception.s` live in the `.init` chunks.
 - **Data splits.** Every library TU has its data ranges in `splits.txt` (proposed by `tools/propose_sdk_data_splits.py`, see docs/matching/tools.md), except `dolphin/base/PPCArch.c`, `dolphin/os/OSLink.c` and `dolphin/os/OSMutex.c`, which have none.
-  These game TUs have no data ranges yet, which a TU needs before it can be linked: wrAnimal.c, mathUnk_80099F88.c, mathUnk_8009AA40.c, wrAnimData.c, wrjetski.c, wrMainMenu.c, wrStatus.c, wrNameEntry.c and wrjetskidraw.c.
+  These game TUs have no data ranges yet, which a TU needs before it can be linked: wrAnimal.c, wrAnimData.c, wrjetski.c, wrMainMenu.c, wrStatus.c, wrNameEntry.c and wrjetskidraw.c.
   Some TUs have only part of their data (wrMusic.c, wrBuoy.c without `.bss` and `.sbss`): see their entries below.
   wave.c has only its `.data` (0x80250460-0x80250888, matching): its `.bss` pool, `.sdata`, `.sbss` and `.sdata2` objects are still `extern`.
 - **wrMain.c data.** All 23 functions are written, and 21 match; `main` and `WaveRaceHWInit` don't (see their `TODO`).
@@ -271,7 +271,9 @@
 - **mathUnk_80099F88.c** (sin table, acos, atan2, rand, matrix builders): `acos`, `atan2`, `roundToInt` and the three
   rand functions match. `InitSinTable` matches now; `MakeTRMtx`,
   `BuildAxisAngleRotationMtx`, `MTXLookAt2` and `Camera_MTXPerspectiveOffset` don't (see the TODOs in the source).
-  Data is not split yet: `SinTable` (.bss), `ARCCOS_TABLE`, `randNext` and the .sdata2 constants.
+  All its data is split and matches: `ARCCOS_TABLE` (`.data`, generated into `src/mathUnk_80099F88Data.h` by `tools/gen_math_data.py`), `SinTable` (`.bss`), `randNext` (`.sdata`) and the `.sdata2` constants.
+  mathUnk_8009AA40.c has no data.
+
 - **wrSoundQueue.c** is linked (`Matching`).
 - **quickView.c** is linked (`Matching`). `FallbackTexObjMaybe` had to be `static` to come before `lbl_805A4448` in `.bss`.
   `lbl_805A4448` (0xF8 bytes) is passed to `BinViewInitDynamic`, which ignores it.

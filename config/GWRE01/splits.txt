@@ -243,6 +243,10 @@ wrjetski.c:
 
 mathUnk_80099F88.c:
 	.text       start:0x80099F88 end:0x8009AA40
+	.data       start:0x802D5FE0 end:0x802D67E0
+	.bss        start:0x80629028 end:0x8062D028
+	.sdata      start:0x806909E0 end:0x806909E8
+	.sdata2     start:0x80693808 end:0x80693860
 
 mathUnk_8009AA40.c:
 	.text       start:0x8009AA40 end:0x8009AA94
