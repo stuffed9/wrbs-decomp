@@ -26,6 +26,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   `move_instructions_to_preheader` (`CodeMotion.c`) skips instructions with `fIsPtrOp`, so `lha rX, off(rP)` staying inside a loop that has no stores means `rP` is a real pointer.
   `Array[i].field` with an index is hoisted.
   Seen here: `letter = &CreditsLetters[i];` at the top of the loop body, and the same for the inner loops, also fixed the compare's load order and the frame (CreditsStateUpdate).
+- **A float division of the outer counter before the inner loop starts (`fdivs` right before a call like `GXBegin`) is a local set per row: MWCC does not hoist it out of an inner loop that has calls or volatile stores.**
+  Seen here: `t0 = (f32)y / 6144.0f; t1 = (f32)y1 / 6144.0f;` above `GXBegin`, used by the two vertices of each column, gave the original's two `fdivs` per row; `(f32)y / 6144.0f` written in the column loop was divided again at each vertex (WaveBGDrawVariantA, WaveBGDrawVariantB).
+  The same locals did not help WaveBG_DrawWaterMeshMaybe (410 to 412 by `try_variants.py`), whose original divides per vertex.
 - Loops only unroll when the counter is exactly `int` (not `s32`).
   (Not always: `StopAllRumble`'s 4-store loop unrolled with an `s32` counter too.)
   An unrolled loop can still grow the stack frame: 4 stores in a row with a frame 0x10 too big were a `for` loop.

@@ -5,6 +5,7 @@
 
 #include <dolphin.h>
 
+void WaveBGInit(void);
 void WaveBGUpdate(void);
 void WaveBGSpawnSweepingWaveFront(s32 arg0);
 void WaveBGUpdateRippleEmitters(s32 count);
@@ -22,6 +23,8 @@ void DrawTintedWaterEffectPanel_80016de8(GXTexObj* tex, s32 x, s32 y, s32 width,
 void DrawScreenSpaceWaterTint(GXTexObj* tex, s32 x, s32 y, s32 width, s32 height, s32 alpha, f32 refraction);
 void DrawRippledTileOverlay(f32 rippleStrength, GXTexObj* glyphTex, s32 x, s32 y, s32 width, s32 height, u8 alpha, GXColor tintColor, GXTexObj* baseTex);
 void WaveBG_DrawWaterMeshMaybe(void);
+void WaveBGDrawVariantA(void);
+void WaveBGDrawVariantB(void);
 void WaveBGDrawVariantC(void);
 void WaveBGDrawVariantD(void);
 void WaveBG_AddRippleCircle(s32 x, s32 y, s32 radius, s32 strength);
@@ -34,9 +37,5 @@ void SetupWaveBGPerspective(void);
 void WaveBGEnd(void);
 u32 RngStateRand(void);
 
-// Not decompiled yet: these signatures come from their callers.
-void WaveBGInit(void);
-void WaveBGDrawVariantA(void);
-void WaveBGDrawVariantB(void);
 
 #endif // WR_WAVEBG_H

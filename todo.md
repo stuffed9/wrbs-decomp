@@ -107,10 +107,12 @@
 - **`MTHPMain.c` THP prototypes**: it still declares the `THP*` functions itself, because its `MTHPDecodeDesc` has the same layout as `thp.h`'s fabricated `THPVideoDesc` but a different name.
   One struct should replace both, with the real field names.
 
-- **waveBG.c** (the water behind the menus and the title screen: a 128x96 ripple grid): 8 of 31 functions match; the TU stays `NonMatching`.
-  Not written yet: `WaveBGInit`, `WaveBGDrawVariantA` and `WaveBGDrawVariantB`.
-  The widget screens' wave settings `lbl_806910D0` to `lbl_806910DC` (interval range, amplitude, emitter count, start frame, sweep offset, a timer) are set outside this TU; who sets them is not checked.
-  `lbl_80399140` is loaded as a `GXTexObj` (the splash drop sprite sheet) but is 0x2C bytes in the `.bss` layout; the other 0xC bytes are not known.
+- **waveBG.c** (the water behind the menus and the title screen: a 128x96 ripple grid): all 31 functions are written and 8 match; the TU stays `NonMatching`.
+  Its `.data` matches byte for byte (`check_unit_data.py`).
+  `WaveBGInit` is close (35 wrong lines: frame offsets and one register swap); `WaveBGDrawVariantB` is at 114 and `WaveBGDrawVariantA` at 476, both in the mesh loop.
+  The "widget" screens are the race loading screens: `WaveBGInit` sets `lbl_806910D0` to `lbl_806910E8` from a `WaveBGLoadScreenParams` per course and weather (`lbl_80251E78[10][21]`, or `lbl_80253F48` for the championship win screens and state 14); its field names are deductions from how the values are used.
+  `WaveBGUpdateWidget` may want a new name now that its screens are known.
+  `lbl_80399140` (0x2C bytes) was a `GXTexObj` and a `Vec`: they are now `WaveBGDropTexObj` and `WaveBGLightDir`; `symbols.txt` and Ghidra still have the old name.
   The `.bss` objects are `static` because the original reaches them from one pooled base, but `splits.txt` has no `.bss` range for this TU yet.
   The vertex and TEV logic of the large `Draw*` functions has not been checked line by line, and their names and the new array names are guesses.
 
