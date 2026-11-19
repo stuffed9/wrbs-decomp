@@ -8,7 +8,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Write them in the target's order; this is a good first thing to fix.
   The scheduler can't help either: a load through a pointer always depends on an earlier store to a global (`add_memory_dependencies` in `Scheduler.c`).
   So loads through a pointer that come before stores to globals were written first in the source.
-  Seen here, not solved: `InitWallCollisionGrid` reads all four offsets of its parameter before storing four globals, and locals for them only got close (16 to 12 wrong lines).
+  Seen here, not solved: `InitWallCollisionGrid` reads all four offsets of its parameter before storing four globals, and `u32` locals for them only got close (13 to 9 wrong lines, and InitTerrainCollisionGrid 20 to 16); the locals are kept, and what is left is scheduling (ours loads `headerOffset` last).
+  Pointer locals, separate declarations, `(u32)grid +` and a `u8* base` local were no better; declaring `lists` before `prims` scored 4 lower on the try_variants scale but still doesn't match, and no reason for that order is known.
   Not always for two `sda21` globals: `MenuJetSkiAlpha = MenuFadeInOutVar; lbl_80691760 = 15;` came out as `lha; li; stw lbl_80691760; stb MenuJetSkiAlpha`, the stores in the opposite order of the source, which is the original's; the source in the asm's order scored 8 lines worse (GoToCharacterSelectMenu).
 - **`mulli rT, rI, size; addi rT, rT, k * size; add rT, rBase, rT` is `p + k + i`, not `&p[k + i]`.**
   The index form adds first (`addi rT, rI, k; mulli rT, rT, size; add`).

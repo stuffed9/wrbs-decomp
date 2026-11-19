@@ -4021,6 +4021,11 @@ void MultiplayerPlayerCountMenuUpdate_800a55cc(void) {
     }
 }
 
+// fabricated: an inline explains the 8 bytes of frame and the GameStateTimer load before the alpha store
+static inline s32 MenuBlinkCounter(void) {
+    return 10.0f * GameStateTimer;
+}
+
 void UnknownMenu6Draw(void) {
     s32 blink;
 
@@ -4033,8 +4038,8 @@ void UnknownMenu6Draw(void) {
         CurrentMenuSpritePtr->alpha = MenuArrowBlinkAlpha;
         CurrentMenuSpritePtr->descriptor = GameKind.numPlayers - 1;
     } else if (MenuTransitionState == 2) {
+        blink = MenuBlinkCounter();
         CurrentMenuSpritePtr->alpha = 255;
-        blink = 10.0f * GameStateTimer;
         if (blink & 1) {
             CurrentMenuSpritePtr->descriptor = GameKind.numPlayers - 1;
         }

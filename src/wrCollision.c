@@ -110,19 +110,30 @@ void InitStaticCollisionFromEnvFile(void) {
     JetSkiStartLinePoleCollisionDistSqr = r * r;
 }
 
-// TODO: the original reads all four offsets before the first store; locals for them didn't match either
+// TODO: the locals give the original's four loads before the stores, but the scheduling and registers still differ
+// (ours loads headerOffset last). The same in InitTerrainCollisionGrid.
 void InitWallCollisionGrid(CollisionGridDesc* grid) {
-    WallGrid = (WallGridHeader*)((u8*)grid + grid->headerOffset);
-    WallSegments = (WallSegment*)((u8*)grid + grid->primitivesOffset);
-    WallGridIndexList = (u16*)((u8*)grid + grid->indexListsOffset);
-    WallGridCells = (u16*)((u8*)grid + grid->cellsOffset);
+    u32 header = grid->headerOffset;
+    u32 prims = grid->primitivesOffset;
+    u32 lists = grid->indexListsOffset;
+    u32 cells = grid->cellsOffset;
+
+    WallGrid = (WallGridHeader*)((u8*)grid + header);
+    WallSegments = (WallSegment*)((u8*)grid + prims);
+    WallGridIndexList = (u16*)((u8*)grid + lists);
+    WallGridCells = (u16*)((u8*)grid + cells);
 }
 
 void InitTerrainCollisionGrid(CollisionGridDesc* grid) {
-    TerrainTriangles = (TerrainTriangle*)((u8*)grid + grid->primitivesOffset);
-    TerrainGrid = (TerrainGridHeader*)((u8*)grid + grid->headerOffset);
-    TerrainGridIndexList = (u16*)((u8*)grid + grid->indexListsOffset);
-    TerrainGridCells = (u16*)((u8*)grid + grid->cellsOffset);
+    u32 header = grid->headerOffset;
+    u32 prims = grid->primitivesOffset;
+    u32 lists = grid->indexListsOffset;
+    u32 cells = grid->cellsOffset;
+
+    TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);
+    TerrainTriangles = (TerrainTriangle*)((u8*)grid + prims);
+    TerrainGridIndexList = (u16*)((u8*)grid + lists);
+    TerrainGridCells = (u16*)((u8*)grid + cells);
     lbl_806908B8 = lbl_802C9968[CourseId];
 }
 

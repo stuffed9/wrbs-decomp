@@ -90,6 +90,8 @@ What reserves a slot:
   `ATTRIBUTE_ALIGN(32)` on a local is ignored and `__declspec(align)` is rejected (OnTHPMovieHeaderLoaded).
 - **A named result of an inlined call explains 8 bytes of frame**: `int idx = AddMusicTrack(path); return idx;` matches with no padding, where `return AddMusicTrack(path);` is 8 bytes short (RegisterMusicTrack).
   This is the "call result that should have a name" case above.
+  Seen here too, with a frame 8 bytes short only once the statements were in the asm's order: `blink = 10.0f * GameStateTimer;` moved above the store of `alpha = 255` matched every instruction but the frame (0x18 against 0x20), and a fabricated `static inline s32 MenuBlinkCounter(void) { return 10.0f * GameStateTimer; }` in its place matched (UnknownMenu6Draw, 4 wrong lines to 0).
+  In the source order the frame was 0x20 too, but the `alpha` store came before the float loads.
 - **Two float-to-int conversions computed before an `if`, as statements, made the frame 0x10 bigger** than the same conversions inside the condition.
   Seen here: `oldBars = before / 15.0f; bars = after / 15.0f; if (amount > 0 && oldBars != bars && ...)` matched the frame (0x30 to the original's 0x40) and the order of the `fctiwz`s, 64 wrong lines to 14, where `bars = after / 15.0f; if (amount > 0 && (s32)(before / 15.0f) != bars && ...)` converted `before` after the test (AddTurboMeter).
   Computing `bars` first, then `oldBars`, got 20.
