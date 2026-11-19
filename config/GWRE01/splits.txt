@@ -439,6 +439,7 @@ wrTransition.c:
 
 wrjetskidraw.c:
 	.text       start:0x800FA154 end:0x80103A74
+	.data       start:0x8033C940 end:0x8033F028
 
 wrjetskishadow.c:
 	.text       start:0x80103A74 end:0x8010439C

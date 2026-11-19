@@ -26,7 +26,7 @@
   Those stubs (0x80153570) are `dolphin/amcstubs/AmcExi2Stubs.c`, linked too; this build has no `AMC_IsStub`.
   `mem_TRK.c` and `__exception.s` live in the `.init` chunks.
 - **Data splits.** Every library TU has its data ranges in `splits.txt` (proposed by `tools/propose_sdk_data_splits.py`, see docs/matching/tools.md), except `dolphin/base/PPCArch.c`, `dolphin/os/OSLink.c` and `dolphin/os/OSMutex.c`, which have none.
-  These game TUs have no data ranges yet, which a TU needs before it can be linked: wrAnimal.c, wrMainMenu.c, wrNameEntry.c and wrjetskidraw.c.
+  These game TUs have no data ranges yet, which a TU needs before it can be linked: wrAnimal.c, wrMainMenu.c and wrNameEntry.c.
   Some TUs have only part of their data (wrMusic.c, wrBuoy.c without `.bss` and `.sbss`): see their entries below.
   wrNameEntry.c's `.data` is 0x802E5380-0x802E5560 (up to wrWeather's 32-aligned TPL), but it is not split yet: with it, NameEntryUpdate gets worse (710 to 729 wrong lines), since our literals come out in another order.
   The original has the `NameEntryUpdate: ...` messages and NameEntryDraw's jump table before `DLPHNMOD` (PasswordEntryUpdate) and the challenge strings, and NameEntryUpdate's jump table last; NameEntryDraw (not written, right after NameEntryInit in `.text`) probably uses the same two messages first, and MWCC merges equal literals.
@@ -171,7 +171,8 @@
   It includes `src/wrjetskidraw.fn`: the `__FILE__` of initJetDolphin's last panic, whose strings come before the `.c` ones, from a non-`static` function inlined into initJetDolphin (`InitRiderDolphin`, a fabricated name).
   That explains why initJetDolphin's `1.2f` is the first `.sdata2` constant; the constants of `LerpBoneFrame_80101d50` and `UpdateDolphinModeAnim` come next, before `SetupJetSkiLighting`'s, so they may come from the `.fn` file too, though their code is at the end of `.text`, with the four DrawRiderOnDolphin functions after them (all dolphin-mode code).
   Tested and ruled out: as non-`static` `inline` functions in the `.fn`, MWCC (`CInline.c`) emits one right after the first function that references it without inlining it, or in place when it was referenced before its definition, and it creates the float constants when it generates the code, so neither gives the original's order.
-  Its `.data` starts at `GXPosMtxIds`, with the two spec TPLs (0x1040 bytes each; the body one is followed by 7 matrices) extracted to `assets/`; the strings and the tables after them are not all defined yet, and `lbl_8033EC14` (the up vector of a `C_MTXLookAt`) is defined early for the string offsets.
+  Its `.data` starts at `GXPosMtxIds`, with the two spec TPLs (0x1040 bytes each; the body one is followed by 7 matrices) extracted to `assets/`; the whole `.data` (0x8033C940-0x8033F028) is in splits.txt and matches.
+
   Its `.bss` (0x8065AA90 to 0x8065D188) is one pool based at `JetSkiPartModelViewMtxsPerWindow`: statics up to 0x2F8, then the globals from `sJetSkiViewPosMtx`.
   Two unknown ranges are placeholder `u8` arrays (`lbl_8065AAB0`, `lbl_8065AC98`), and `PoolOrderPlaceholder` (fabricated) puts the globals in their order of first use until `DrawJetSkis` and the other first functions are written.
   `RiderDolphin` at 0x8065CBA8 is an `AnimalStruct` (initJetDolphin clears 0x128 bytes and sets its type, parts, scale, anim and matrices).
