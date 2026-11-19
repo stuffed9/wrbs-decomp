@@ -26,7 +26,7 @@
   Those stubs (0x80153570) are `dolphin/amcstubs/AmcExi2Stubs.c`, linked too; this build has no `AMC_IsStub`.
   `mem_TRK.c` and `__exception.s` live in the `.init` chunks.
 - **Data splits.** Every library TU has its data ranges in `splits.txt` (proposed by `tools/propose_sdk_data_splits.py`, see docs/matching/tools.md), except `dolphin/base/PPCArch.c`, `dolphin/os/OSLink.c` and `dolphin/os/OSMutex.c`, which have none.
-  These game TUs have no data ranges yet, which a TU needs before it can be linked: wrAnimal.c, mathUnk_80099F88.c, mathUnk_8009AA40.c, wrStream.c, wrReplay.c, wrRainDroplets.c, wrEffects.c, wrAnimData.c, wrjetski.c, wrMainMenu.c, wrStatus.c, wrNameEntry.c and wrjetskidraw.c.
+  These game TUs have no data ranges yet, which a TU needs before it can be linked: wrAnimal.c, mathUnk_80099F88.c, mathUnk_8009AA40.c, wrStream.c, wrRainDroplets.c, wrEffects.c, wrAnimData.c, wrjetski.c, wrMainMenu.c, wrStatus.c, wrNameEntry.c and wrjetskidraw.c.
   Some TUs have only part of their data (wrMusic.c, wrBuoy.c without `.bss` and `.sbss`): see their entries below.
   wave.c has only its `.data` (0x80250460-0x80250888, matching): its `.bss` pool, `.sdata`, `.sbss` and `.sdata2` objects are still `extern`.
 - **wrMain.c data.** All 23 functions are written, and 21 match; `main` and `WaveRaceHWInit` don't (see their `TODO`).
@@ -482,5 +482,8 @@
   `.sbss` probably also holds `UnusedReverseDirectionFlagMaybe` and `StuntModePrevTrickState`, which other TUs use.
   `IsPointCulledForPlayer_*`, `AreBothPointsCulledForPlayer` and `AreAllBoxCornersCulledForPlayer` now return `s16` (wrBuoy tests their results with `extsh.`); `Buoy.isLine`, `Breakable.ringCollectedMask` and `RaceContext.buoyCrossArmed` are now signed (`lha`, `extsb.`); Ghidra should get the same types.
 - **wrReplay.c** (replay and course intro cameras, replay input, demo data): all 33 functions are written and 28 match, ignoring symbol names; the TU stays `NonMatching`.
-  Furthest off: `LoadReplayCameraFiles` (every `SWAP32` compiles to `stwbrx` where the original shifts and masks), `UpdateCameraMode13` (frame 8 bytes too big), `UpdateCameraMode16` (Bezier scheduling) and `UpdateCameraShotsAndProjection`; the source has a `TODO` on each.
-  Its data is not split yet, and its `.sbss` globals from 0x80691180 are still `extern`.
+  Furthest off: `LoadReplayCameraFiles` (every `SWAP32` compiles to `stwbrx` where the original shifts and masks), `UpdateCameraMode13` (frame 8 bytes too big), `UpdateCameraMode16` (Bezier scheduling); the source has a `TODO` on each.
+  `UpdateCameraShotsAndProjection` only swaps r5 and r6 (12 wrong lines; it was 123 before the `.data` split, all jump-table labels).
+
+  Its `.data` (0x80254870-0x8025AE90) is in splits.txt and matches; its `.sbss` globals from 0x80691180 are still `extern`.
+

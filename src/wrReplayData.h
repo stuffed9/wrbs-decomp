@@ -281,7 +281,7 @@ static CameraShot lbl_8025A928[3] = {
 };
 
 // 0x8025AB98 (base + 0x6328)
-static s32 lbl_8025AB98[11][3] = {
+static s32 IntroCamShotCounts[11][3] = {
     { 3, 3, 3 },
     { 3, 3, 3 },
     { 3, 3, 3 },
@@ -296,7 +296,7 @@ static s32 lbl_8025AB98[11][3] = {
 };
 
 // 0x8025AC1C (base + 0x63AC)
-static CameraShot* lbl_8025AC1C[11][3] = {
+static CameraShot* IntroCamShotLists[11][3] = {
     { lbl_80256758, lbl_802569C8, lbl_80256C38 },
     { lbl_80256EA8, lbl_80257118, lbl_80257388 },
     { lbl_802575F8, lbl_80257868, lbl_80257AD8 },

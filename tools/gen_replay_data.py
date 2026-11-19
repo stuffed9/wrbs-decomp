@@ -110,13 +110,13 @@ def main():
         out += ["};", ""]
         pos += n * SHOT
 
-    header(COUNTS_ADDR, "static s32 lbl_%08X[11][3]" % COUNTS_ADDR)
+    header(COUNTS_ADDR, "static s32 IntroCamShotCounts[11][3]")
     for c in range(11):
         out.append("    { %s }," % ", ".join(str(v) for v in counts[c * 3 : c * 3 + 3]))
     out += ["};", ""]
     pos += 33 * 4
 
-    header(LISTS_ADDR, "static CameraShot* lbl_%08X[11][3]" % LISTS_ADDR)
+    header(LISTS_ADDR, "static CameraShot* IntroCamShotLists[11][3]")
     for c in range(11):
         out.append("    { %s }," % ", ".join(("lbl_%08X" % p) if p else "NULL" for p in ptrs[c * 3 : c * 3 + 3]))
     out += ["};", ""]

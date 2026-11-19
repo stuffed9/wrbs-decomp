@@ -617,18 +617,18 @@ void InitReplayCameraShotsMaybe_800253d4(void) {
             CurrentShotIndex[i] = 0;
             group[i] = (RaceContexts[i].rank >= 1) + (RaceContexts[i].rank >= 7);
             if (CourseId == 1 && CourseDifficulty != 0) {
-                CurrentShots[i] = lbl_8025AC1C[9][group[i]][CurrentShotIndex[i]];
+                CurrentShots[i] = IntroCamShotLists[9][group[i]][CurrentShotIndex[i]];
             } else {
-                CurrentShots[i] = lbl_8025AC1C[CourseId][group[i]][CurrentShotIndex[i]];
+                CurrentShots[i] = IntroCamShotLists[CourseId][group[i]][CurrentShotIndex[i]];
             }
             CameraCutFlag[i] = 1;
         }
         if (CourseId == 1 && CourseDifficulty != 0) {
-            BuiltinCamShotsPtrMaybe = lbl_8025AC1C[9][group[0]];
-            NumReplayCameraShots = lbl_8025AB98[9][group[0]];
+            BuiltinCamShotsPtrMaybe = IntroCamShotLists[9][group[0]];
+            NumReplayCameraShots = IntroCamShotCounts[9][group[0]];
         } else {
-            BuiltinCamShotsPtrMaybe = lbl_8025AC1C[CourseId][group[0]];
-            NumReplayCameraShots = lbl_8025AB98[CourseId][group[0]];
+            BuiltinCamShotsPtrMaybe = IntroCamShotLists[CourseId][group[0]];
+            NumReplayCameraShots = IntroCamShotCounts[CourseId][group[0]];
         }
     } else {
         for (i = 0; i < 4; i++) {
@@ -671,7 +671,7 @@ void InitReplayCameraShotsMaybe_800253d4(void) {
 
 // Picks the jetski that the replay follows, runs the camera shot of each window and sets up its view and
 // projection, then fades between the shots of the course intro and the ending.
-// TODO: r5 and r6 are swapped around the fov check (the jump table labels differ until the unit's .data is split).
+// TODO: r5 and r6 are swapped around the fov check.
 void UpdateCameraShotsAndProjection(void) {
     f32 len;
     f32 elapsed;
