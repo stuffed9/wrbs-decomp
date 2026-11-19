@@ -170,6 +170,7 @@ wrRiderAnim.c:
 
 wrRiderPlayer.c:
 	.text       start:0x80072C88 end:0x8007638C
+	.data       start:0x802BD3A0 end:0x802BD3F0
 
 wrRiderCpu.c:
 	.text       start:0x8007638C end:0x800777D8
