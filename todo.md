@@ -26,7 +26,7 @@
   Those stubs (0x80153570) are `dolphin/amcstubs/AmcExi2Stubs.c`, linked too; this build has no `AMC_IsStub`.
   `mem_TRK.c` and `__exception.s` live in the `.init` chunks.
 - **Data splits.** Every library TU has its data ranges in `splits.txt` (proposed by `tools/propose_sdk_data_splits.py`, see docs/matching/tools.md), except `dolphin/base/PPCArch.c`, `dolphin/os/OSLink.c` and `dolphin/os/OSMutex.c`, which have none.
-  These game TUs have no data ranges yet, which a TU needs before it can be linked: wrAnimal.c, wrMainMenu.c, wrStatus.c, wrNameEntry.c and wrjetskidraw.c.
+  These game TUs have no data ranges yet, which a TU needs before it can be linked: wrAnimal.c, wrMainMenu.c, wrNameEntry.c and wrjetskidraw.c.
   Some TUs have only part of their data (wrMusic.c, wrBuoy.c without `.bss` and `.sbss`): see their entries below.
   wrNameEntry.c's `.data` is 0x802E5380-0x802E5560 (up to wrWeather's 32-aligned TPL), but it is not split yet: with it, NameEntryUpdate gets worse (710 to 729 wrong lines), since our literals come out in another order.
   The original has the `NameEntryUpdate: ...` messages and NameEntryDraw's jump table before `DLPHNMOD` (PasswordEntryUpdate) and the challenge strings, and NameEntryUpdate's jump table last; NameEntryDraw (not written, right after NameEntryInit in `.text`) probably uses the same two messages first, and MWCC merges equal literals.
@@ -78,8 +78,8 @@
 - **wrStatus.c** (the race HUD) is one TU (`find_tu_boundaries.py` and `score_tu_boundaries.py` find no boundary inside it); all 47 functions are written, and 24 match.
   `DrawChampionshipRaceEndClassificationHUD` is 24 lines off, registers only (see its `TODO`).
   `DrawRaceHUD` is frame-only (0x18 bytes short), and `DrawTimeAttackRaceHUD` and `DrawChampionshipRaceHUD` are 3 lines off each, for the same reused load (see their `TODO`).
-  Its `.data` (from 0x802E36D0) is defined up to `StartSignalFilenames` (tables with placeholder types, then the literals in function order); the panic strings come next.
-  `RetireLetterDropY` and `MissMarkerPopScale` (DrawRetireHUD, `lbl_802E3A38` in symbols.txt, which covers both) are defined too, but not at their place: the panic strings and DrawRaceHUD's jump table come between, so their offsets from the pool base differ until the rest of `.data` is in.
+  Its `.data` (0x802E36D0-0x802E3F60) is in splits.txt and matches: tables with placeholder types, the literals in function order, `RetireLetterDropY`, `MissMarkerPopScale` and the split screen border tables.
+
   The `.rodata` after `HeadIconGridSlotPositions` is a second object, `ClassificationSlotPositions`: the original reaches it as `base + rank * 4 + 0x20`, which `[1][rank]` doesn't give.
   Its `.bss` is one pool based at 0x80632F90 (to 0x80632F90 + 0x728): statics, then the globals `StuntScoreNotifications` (0x534) and `RacersBehindFar`/`Mid`/`Near` (0x6F4).
   The first 0x3EC bytes and 0x494..0x534 are placeholder arrays, and `PoolOrderPlaceholder` (fabricated) keeps `StuntScoreNotifications` before the `RacersBehind` arrays until InitRaceTutorialHudState is written.
