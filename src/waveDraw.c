@@ -11,6 +11,7 @@
 #include <wr/wave.h>
 #include <wr/wavepatch.h>
 #include <wr/wrMain.h>
+#include <wr/wrViewport.h>
 #include <wr/course.h>
 #include <wr/wrCourse.h>
 #include <wr/wrBuoy.h>
@@ -120,7 +121,7 @@ static u32 lbl_80254178[420] = {
     0xFBFBE980, 0xFBFBE980, 0xFBFBE980, 0xFBFBE980, 0xFBFBE980, 0xFBFBE980, 0xFBFBE980, 0xFBFBE980, 0xFBFBE980, 0xFBFBE980,
 };
 
-// TODO: read by WavePatch_ComputeRefractionTexCoordsAndTangents (not written yet) as [(frame + i) & 15].
+// The wobble of the refraction, per row of the wave patch, scrolled by one row per frame
 static f32 lbl_80254808[16] = {
     -0.032f, -0.024f, -0.016f, -0.008f, 0.0f, 0.008f, 0.016f, 0.024f,
     0.032f, 0.024f, 0.016f, 0.008f, 0.0f, -0.008f, -0.016f, -0.024f,
@@ -150,6 +151,8 @@ extern MtxPtr WavePatchViewMtx;
 extern Mtx44Ptr WavePatchProjMtx;
 extern WavePatchRowSpan WavePatchRowSpans[48];
 extern s16 PlayerWindowToRender;
+extern WindowViewport* CurWindowViewports;
+extern s32 GameStateFrameCounter;
 extern s16 CurrentWaterLevel;
 extern Mtx CurViewMtx;
 extern Mtx lbl_8039E134; // the view matrix of the reflection
@@ -877,6 +880,183 @@ s32 AddProjectedOverlayStageMaybe_8001f69c(u8 stage, u8 texCoord, u8 texMap) {
     GXSetTexCoordGen2(TexCoordIds[texCoord], GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX5, GX_FALSE, GX_PTIDENTITY);
     GXLoadTexObj(&ProjectedOverlayTexObj, TexMapIds[texMap]);
     return added;
+}
+
+// Builds the tangent and binormal of a vertex from its normal, then removes their component along the
+// view direction (the third row of the view matrix).
+// fabricated: the same code is inlined twice in WavePatch_ComputeRefractionTexCoordsAndTangents
+static inline void ComputeWaveTangents(Vec* nbt) {
+    f32 d;
+
+    nbt[2].x = 0.0f;
+    nbt[2].y = -nbt[0].z;
+    nbt[2].z = nbt[0].y;
+    nbt[1].x = nbt[0].y * nbt[2].z - nbt[0].z * nbt[2].y;
+    nbt[1].y = nbt[0].z * nbt[2].x;
+    nbt[1].z = -nbt[0].y * nbt[2].x;
+    d = -(nbt[1].x * WavePatchViewMtx[2][0] + nbt[1].y * WavePatchViewMtx[2][1] + nbt[1].z * WavePatchViewMtx[2][2]);
+    nbt[1].x += nbt[0].x * d;
+    nbt[1].y += nbt[0].y * d;
+    nbt[1].z += nbt[0].z * d;
+    d = -(nbt[2].x * WavePatchViewMtx[2][0] + nbt[2].y * WavePatchViewMtx[2][1] + nbt[2].z * WavePatchViewMtx[2][2]);
+    nbt[2].x += nbt[0].x * d;
+    nbt[2].y += nbt[0].y * d;
+    nbt[2].z += nbt[0].z * d;
+}
+
+// Texture coordinates into the copy of the framebuffer for each vertex of the patch: the vertex is pushed
+// against its normal (more with distance, up to 5000), with a wobble from lbl_80254808 that moves by one row
+// per frame, then projected with the camera; coordinates past the viewport are pulled halfway back.
+// Also computes the tangents for bump mapping.
+// TODO: the setup before the loops is scheduled differently and its registers differ (100 wrong lines, 58 with
+// registers masked); the loops match. PAD_STACK stands for 0x20 bytes at the bottom of the frame that no
+// helper tried (sinf/cosf wrappers, other shapes of ComputeWaveTangents) explains.
+void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
+    f32 halfW;
+    f32 offsetX;
+    f32 offsetY;
+    f32 camX;
+    f32 camY;
+    f32 camZ;
+    f32 halfH;
+    f32 centerX;
+    f32 centerY;
+    f32 distortX;
+    f32 distortZ;
+    f32 distortion;
+    f32 top;
+    f32 nearZ;
+    f32 halfFov;
+    f32 nearH;
+    f32 nearW;
+    f32 nearTop;
+    f32 nearLeft;
+    f32 scaleX;
+    f32 scaleY;
+    f32 p00;
+    f32 p02;
+    f32 p11;
+    f32 p12;
+    f32 fovScale;
+    f32 wobble;
+    s32 i;
+    s32 n;
+    s32 j;
+    Vec* v;
+    Vec* nbt;
+    f32* uv;
+    f32 depth;
+    f32 k;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 vx;
+    f32 vy;
+    f32 vz;
+    f32 w;
+    PAD_STACK(0x20);
+
+    if (!WaterRefractionEnabled) {
+        if (WaterBumpMappingEnabled) {
+            n = patch->gridDim;
+            for (i = 0; i < n; i++) {
+                for (j = 0; j < n; j++) {
+                    if (patch->vertsCur[i * n + j].y < -5000.0f) {
+                        continue;
+                    }
+                    nbt = &patch->nbtCur[(i * n + j) * 3];
+                    if (nbt[0].x != 0.0f || nbt[0].y != 0.0f || nbt[0].z != 0.0f) {
+                        ComputeWaveTangents(nbt);
+                    }
+                }
+            }
+        }
+    } else {
+        distortion = LERP(CurWeatherParams->refractionDistortion[0], CurWeatherParams->refractionDistortion[1],
+                          lbl_80691BD0);
+        distortX = 4.0f * (WavePatchViewMtx[2][0] * distortion);
+        distortZ = 4.0f * (WavePatchViewMtx[2][2] * distortion);
+        halfW = 0.5f * CurWindowViewports[PlayerWindowToRender].width / pRenderMode->fbWidth;
+        centerX = halfW + CurWindowViewports[PlayerWindowToRender].left / pRenderMode->fbWidth;
+        halfH = 0.5f * CurWindowViewports[PlayerWindowToRender].height / pRenderMode->efbHeight;
+        if (NumHumanPlayers == 2 && NextGameState != 8 && NextGameState != 9) {
+            top = PlayerWindowToRender == 0 ? -(pRenderMode->xfbHeight >> 2) : pRenderMode->xfbHeight >> 2;
+            centerY = PlayerWindowToRender == 0 ? 0.25f : 0.75f;
+        } else {
+            top = CurWindowViewports[PlayerWindowToRender].top;
+            centerY = halfH + top / pRenderMode->efbHeight;
+        }
+        camX = Cameras[PlayerWindowToRender].camPos.x;
+        camY = Cameras[PlayerWindowToRender].camPos.y;
+        camZ = Cameras[PlayerWindowToRender].camPos.z;
+        nearZ = Cameras[PlayerWindowToRender].nearZ;
+        halfFov = 3.14159f * (0.5f * Cameras[PlayerWindowToRender].currentFov) / 180.0f;
+        nearH = nearZ * (sinf(halfFov) / cosf(halfFov));
+        p00 = WavePatchProjMtx[0][0];
+        p02 = WavePatchProjMtx[0][2];
+        p11 = WavePatchProjMtx[1][1];
+        p12 = WavePatchProjMtx[1][2];
+        nearTop = nearH + Cameras[PlayerWindowToRender].tiltMaybe;
+        scaleY = (1.0f / -(2.0f * nearH)) * (CurWindowViewports[PlayerWindowToRender].height / pRenderMode->efbHeight);
+        offsetY = -nearTop * scaleY + top / pRenderMode->efbHeight;
+        nearW = nearH *
+                (CurWindowViewports[PlayerWindowToRender].width / CurWindowViewports[PlayerWindowToRender].height);
+        nearLeft = Cameras[PlayerWindowToRender].field9_0x60 - nearW;
+        scaleX = (1.0f / (2.0f * nearW)) * (CurWindowViewports[PlayerWindowToRender].width / pRenderMode->fbWidth);
+        offsetX = -nearLeft * scaleX + CurWindowViewports[PlayerWindowToRender].left / pRenderMode->fbWidth;
+        fovScale = (NumHumanPlayers > 1 ? 0.0f : 1.0f) * Cameras[PlayerWindowToRender].currentFov / 80.0f;
+        n = patch->gridDim;
+        for (i = 0; i < n; i++) {
+            wobble = lbl_80254808[(GameStateFrameCounter + i) & 15];
+            for (j = 0; j < n; j++) {
+                v = &patch->vertsCur[i * n + j];
+                if (v->y < -5000.0f) {
+                    continue;
+                }
+                nbt = &patch->nbtCur[(i * n + j) * 3];
+                uv = &patch->tex0Cur[(i * n + j) * 2];
+                depth = -((v->x - camX) * WavePatchViewMtx[2][0] + (v->y - camY) * WavePatchViewMtx[2][1] +
+                          (v->z - camZ) * WavePatchViewMtx[2][2]);
+                if (depth < 0.0f) {
+                    continue;
+                }
+                if (WaterBumpMappingEnabled && (nbt[0].x != 0.0f || nbt[0].y != 0.0f || nbt[0].z != 0.0f)) {
+                    ComputeWaveTangents(nbt);
+                }
+                k = depth * (1.0f / 20000);
+                if (k > 0.25f) {
+                    k = 0.25f;
+                }
+                x = v->x - k * fovScale * (3500.0f * (nbt[0].x + distortX * wobble));
+                y = v->y;
+                z = v->z - k * fovScale * (3500.0f * (nbt[0].z + distortZ * wobble));
+                vx = WavePatchViewMtx[0][0] * x + WavePatchViewMtx[0][1] * y + WavePatchViewMtx[0][2] * z +
+                     WavePatchViewMtx[0][3];
+                vy = WavePatchViewMtx[1][0] * x + WavePatchViewMtx[1][1] * y + WavePatchViewMtx[1][2] * z +
+                     WavePatchViewMtx[1][3];
+                vz = WavePatchViewMtx[2][0] * x + WavePatchViewMtx[2][1] * y + WavePatchViewMtx[2][2] * z +
+                     WavePatchViewMtx[2][3];
+                if (vz < -nearZ) {
+                    w = -vz;
+                    uv[0] = centerX + (p00 * vx + p02 * vz) / w * halfW;
+                    uv[1] = centerY + -((p11 * vy + p12 * vz) / w) * halfH;
+                    if (uv[0] < centerX - halfW) {
+                        uv[0] -= 0.5f * (uv[0] - (centerX - halfW));
+                    } else if (uv[0] > centerX + halfW) {
+                        uv[0] -= 0.5f * (uv[0] - (centerX + halfW));
+                    }
+                    if (uv[1] < centerY - halfH) {
+                        uv[1] -= 0.5f * (uv[1] - (centerY - halfH));
+                    } else if (uv[1] > centerY + halfH) {
+                        uv[1] -= 0.5f * (uv[1] - (centerY + halfH));
+                    }
+                } else {
+                    uv[0] = offsetX + vx * scaleX;
+                    uv[1] = offsetY + vy * scaleY;
+                }
+            }
+        }
+    }
 }
 
 void CaptureFramebufferForWaterTransparency(void) {

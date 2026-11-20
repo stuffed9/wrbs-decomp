@@ -7,6 +7,11 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A local in memory is not a spill.**
   MWCC spills only when it runs out of the 18 callee-saved registers.
   A local lives in memory when its address is taken, when it is a struct or union, or sometimes when it is a `u8`/`u16`.
+- **Real spills: `stfs` right after a value is computed, `lfs` of the same slot later, with f14 to f31 all saved.**
+  The spilled float locals get their slots in declaration order, from the highest address down, so reorder the declarations to put them at the original's offsets.
+  Seen here: 11 spilled locals of WavePatch_ComputeRefractionTexCoordsAndTangents landed in the original's order once declared `halfW, offsetX, offsetY, camX, camY, camZ, halfH, centerX, centerY, distortX, distortZ` (475 masked wrong lines with the earlier order).
+- **An extra `stfd`/`lfd` pair of a loop constant, with every FPR saved, is one register too many in the loop, often from statement order.**
+  Seen here: in a loop that computes a vertex's view-space `vx`, `vy`, `vz` from three matrix rows, computing `vz` first spilled the `5e-5f` constant to an 8-byte slot; `vx`, `vy`, `vz` in that order freed a register, removed the spill and took the function from 475 masked wrong lines to 243 (WavePatch_ComputeRefractionTexCoordsAndTangents; the permuter found it).
 - **Local structs stay in registers only when touched field by field.**
   A whole-struct copy or a cast puts the whole local in memory, and every field is then reloaded after a call.
   Seen here: `lwz`/`stw` stores of three local `Vec`s into global `Vec` arrays are `SmoothedForward[i] = forward;` struct copies, which also keep the locals on the stack; field-by-field stores put `forward` in registers (UpdateCameraMode11, 250 masked wrong lines to 147).
