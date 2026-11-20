@@ -25,6 +25,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here too: `CourseVariantUnlocked[course][i] == 1` gave `cmplwi` with `u8` and the original's `cmpwi` with `char` (IsWeatherAvailableForCourse, 25 wrong lines to 11 with an `s32 course` parameter).
   And: `lbl_80691188 == 1` after `NextGameState == 9 || NextGameState == 10` in one condition (UpdateCameraMode10, 2 wrong lines to 0).
   Check a field's type against every read of it in the DOL (`grep -n "0x55(" build/GWRE01/asm/*.s`): `CpuRacerState.recoveryPhase` is compared with `cmpwi` everywhere, so it is `char` (CpuUpdateRecoveryButtons), and `JetSki.smthCanCollide` is tested with `extsb.` everywhere, so it is `s8` (CpuUpdateTargetNode).
+- **`fctiwz; stfd; lwz; extsb; stb` (an `extsb` before a byte store of a float) is an `(s32)` cast stored to an `s8`.**
+  Seen here: `s->speedLevel = (s32)(2.16f * ski->curSpeed);` with an `s8` field gave the `extsb`, and the same without the cast (or with `(s8)`, `(char)`, `(u8)`) stored the converted word directly (UpdateRacerEngineAndImpactSfx).
 - **`x += -2.0f` vs `x -= 2.0f`**: the first gives `fadds` with a `-2.0` constant, the second `fsubs` with `2.0` (UpdateLighthouseBeam).
 - **A 1-iteration `for (i = 0; i < 1; i++)`** keeps `i` in a register (`li r0, 0; slwi r0, r0, 5`) when it indexes an array of structs, with the base reused from a neighbouring `.bss` object (InitLighthouse).
 - **Write folded constants as expressions.** MWCC folds `1.0f / 16` and `(f32)(M_PI / 180.0)` into one `.sdata2` constant, so the expression matches the same bytes as the decimal and is what a person would write (see Goal in `../../CLAUDE.md`).
@@ -50,6 +52,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A float-to-int conversion stored twice (`fctiwz; stfd` to two slots) is a macro argument evaluated twice.**
   Seen here: `ABS((s32)(31.0f * dx))` converted at each use of the argument; with `s32 ix = 31.0f * dx;` and `ABS(ix)` it is converted once like the original (WavePatch_ComputeNormals, 97 wrong lines to 75).
   Seen here too: a float truncated to whole degrees and then scaled, `s32 camAngle = Normalize0_360(...); s32 camAngleIdx = (4096 / 360.0f) * camAngle;`, got the original's float registers; `(4096 / 360.0f) * (s32)Normalize0_360(...)` in one expression, with or without an `(f32)` cast, did not (UpdateFishAnimal, 19 to 5 by `try_variants.py`).
+  Seen here the other way: one `fctiwz` stored to two slots and converted back to float twice is the same `(s32)(...)` written twice: `level = (s32)(-6.0f * vy); if ((s32)(-6.0f * vy) < 0.0f) level = 1.0f; else if (level > 127.0f) ...` matched, where an `s32` or `int` local read twice stored the word once, and the original's frame was 8 bytes bigger for the second slot (UpdateRacerEngineAndImpactSfx).
 - **`r4` loaded before an `OSReport`** that doesn't seem to need it: the message has a `%d` and the value is its argument.
 - **`extsh` on a `u8` passed as an `s16` argument** means an `int` expression: `GXPosition3s16(0 + off, ...)` sign-extends, `GXPosition3s16(off, ...)` doesn't (wrTransition, where the x values are `-128 - off`, `0 - off`, `0 + off`, `128 + off`).
 - **`extsh` of a parameter before its `sth` to the GX FIFO, and `addi` sums stored with no `extsh`, mean `s32` parameters passed to `GXPosition2s16`.**
@@ -114,6 +117,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `(void*)(v[0].length + (u32)v[i].addr)` matched (SplitPlayer1JsrtplusVariants, 6 wrong lines to 0), which suggests that the original's struct has an integer address field.
 - **`x / 4` and `x * 0.25f` compile to the same `fmuls`, but with the operands in another order.**
   Seen here: `AllCourseOutBuoysWidth / COURSE_OUT_GRID_SIZE` gave the original's `fmuls f5, width, quarter` and `* 0.25f` gave the constant first, which moved the float registers after it (BuildCourseOutBuoyGrid, 54 to 22 by `try_variants.py`).
+  Seen here too: `96.0f + s->impactVolume / 4` loads the field before the 0.25 and multiplies `fmuls fD, fVol, fQuarter`; `* 0.25f` and `0.25f *` both loaded the constant first (UpdateRacerEngineAndImpactSfx, 182 to 166 by `try_variants.py`).
 - **A `GXColor` argument made from `*ptr`** needs no local: a named `GXColor c0 = *p` local added 8 bytes of frame (wrNameEntry's `DrawNameEntrySpriteDuotone`).
 - **A struct passed by value (`GXColor`) is copied to a fresh stack slot for each call and the callee gets a pointer to the copy**, so `lwz r0, N(r1); stw r0, M(r1); addi r9, r1, M` before each call, one slot per call site, and a pointer that a loop keeps in a callee-saved register (`mr r9, r31`).
   A prototype with `GXColor*` and a local copy per call gives the same copies but keeps `&tint` out of a register, and never matches the saved-register count.

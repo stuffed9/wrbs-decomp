@@ -44,6 +44,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Globals can share a pool, though.
   Seen here: wrCamera's global `Cameras` (other TUs use it) is reached from `...bss.0`, which starts at the `static` `CameraControllers` before it.
   Statics are laid out before globals, so making `CameraControllers` static fixed the order; with two globals, declaration order changed nothing.
+  Seen here: a `.rodata` of only globals pools too: wrRaceSfx's five `const` tables (other TUs use two of them) are reached from `lbl_8016DC28` in UpdateRacerEngineAndImpactSfx, and defined in source order they matched byte for byte.
   A function that touches only one object may still use that object's own symbol (`LoaderIsQueueEmpty`).
 - **The same float constant twice in one `.sdata2` range suggests a TU boundary, since MWCC merges equal constants within a TU.**
   Seen here: 0, 0.5, 1.0, 255, 33 and 63 appear in `0x80692828`-`0x80692894` (rain droplet functions) and again after it (jetski water effects); the `.sbss` (`RainSpawnAccumulatorMaybe` padded to 8) and `.rodata` agree, so wrRainDroplets.c split off from wrEffects.c at `0x8002EF00`.

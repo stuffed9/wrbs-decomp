@@ -53,8 +53,36 @@ extern u32 DgnFilesSize;
 extern u8 SoundTestCheatEnabled;
 extern const u8 lbl_8016DBC8[];
 extern s32 rand(void);
+extern u32 StartCountdownFramesLeftMaybe;
+extern u32 StartCountdownFramesPerStep;
+extern const f32 lbl_8016F790[8];
+extern const f32 lbl_80171C68[16][8];
+extern const f32 TipOverMinUpY[8];
+extern const f32 lbl_80693650; // 0.4f
+extern const f32 lbl_80693654; // 1.0f
+extern u8 lbl_806912F0;
+extern u16 lbl_8025B438[16]; // impact sfx ids, by impact kind
 
-static s32 lbl_805A2F40[2][15];
+// The .rodata of this file.
+const CharacterVoices lbl_8016DC28[8] = {
+    {{0x80000099, 0xC, 0xD}, 0xE, 0xF, 0x800000B7},
+    {{0x8000009A, 0x10, 0x11}, 0x12, 0x13, 0x800000B8},
+    {{0x80000097, 0x4, 0x5}, 0x6, 0x7, 0x800000B5},
+    {{0x80000098, 0x8, 0x9}, 0xA, 0xB, 0x800000B6},
+    {{0x8000009C, 0x18, 0x19}, 0x1A, 0x1B, 0x800000BA},
+    {{0x80000096, 0x0, 0x1}, 0x2, 0x3, 0x800000B4},
+    {{0x8000009D, 0x1C, 0x1D}, 0x1E, 0x1F, 0x800000BB},
+    {{0x8000009B, 0x14, 0x15}, 0x16, 0x17, 0x800000B9},
+};
+// The engine rev sfx during the start countdown, by character.
+const u32 CountdownRevSfx[8] = {0xB0, 0xAF, 0xB2, 0xB0, 0xB1, 0xAF, 0xB2, 0xB1};
+const s32 lbl_8016DD08[8] = {0x23, 0x24, 0x20, 0x25, 0x21, 0x22, 0x26, 0x27};
+// Course sfx group of a buoy hit, by course (+ 0x28).
+const u8 BuoyHitSfxGroup[12] = {1, 3, 2, 3, 3, 0, 2, 1, 2, 0, 0, 0};
+// Course sfx group of a hit on a course-out object of type 2, by course (+ 0x16).
+const u8 CourseOutHitSfxGroup[12] = {0xE, 0xE, 0x13, 0xE, 0xE, 0xE, 7, 0xE, 0x13, 0xE, 0, 0};
+
+static u32 lbl_805A2F40[2][15];
 static SfxGroup* CourseSfxGroups[2][44];
 static s32 lbl_805A3118[8];
 RacerSfxState RacerSfxStates[5];
@@ -79,7 +107,6 @@ extern u8 lbl_80690720[8];
 extern s32 ChampionshipScore[8];
 extern const s16 ChampionshipPointsPerRank[10];
 extern const s16 ChampionshipQualifyingPoints[3][8];
-extern const CharacterVoices lbl_8016DC28[];
 extern s32 NumCharactersInRace;
 extern RaceContext RaceContexts[];
 extern Camera Cameras[];
@@ -327,7 +354,421 @@ void UpdateRacerSfxParamsMaybe(RacerSfxState* s, JetSki* ski) {
     s->prevVec_0x84[2] = ski->leftDir.z;
 }
 
-// TODO: UpdateRacerEngineAndImpactSfx (0x80039F38) is not decompiled yet.
+// Once per frame for each racer with sound: the pit crew's turbo and start voices, the engine level, the crash voices,
+// and the sfx of the strongest impact this frame.
+void UpdateRacerEngineAndImpactSfx(RacerSfxState* s, JetSki* ski, s32 racer) {
+    u32* voices;
+    SfxGroup** groups;
+    u32 character;
+    s32 sfx;
+    f32 level;
+    f32 threshold;
+    f32 volume;
+    u16 kind;
+    s32 group;
+    s32 pan;
+    s32 surroundPan;
+    s32 pitch;
+    u8 restart;
+    PAD_STACK(0x20);
+
+    kind = 16;
+    group = -1;
+    pan = 0x40;
+    surroundPan = 0;
+    pitch = 0x2000;
+    restart = 0;
+    volume = 0.0f;
+    if (racer < NumHumanPlayers) {
+        voices = lbl_805A2F40[0];
+        groups = CourseSfxGroups[0];
+    } else {
+        voices = lbl_805A2F40[1];
+        groups = CourseSfxGroups[1];
+    }
+
+    if (racer < NumHumanPlayers) {
+        if ((RaceContexts[racer].turboPassiveSpeedBoost & 3) == 2) {
+            RaceContexts[racer].turboPassiveSpeedBoost |= 1;
+            if (PitCrewVoiceEnabledMaybe != 0) {
+                QueueVoiceSfx(1, 5, 8, 0, 0, 0);
+            }
+        }
+        if ((RaceContexts[racer].turboPassiveSpeedBoost & 0xC) == 8) {
+            RaceContexts[racer].turboPassiveSpeedBoost |= 4;
+            PlaySfx(0xE, 0x7F, 0x40);
+        }
+        if (ski->turboMeter >= 75 && (ski->turboFramesLeft == 0 || ski->turboFramesLeft == 55)) {
+            if (s->engineCrossfade < 0x76) {
+                s->engineCrossfade += 9;
+            } else {
+                s->engineCrossfade = 0x7F;
+            }
+        } else {
+            if (s->engineCrossfade > 9) {
+                s->engineCrossfade -= 9;
+            } else {
+                s->engineCrossfade = 0;
+            }
+        }
+        s->engineGroupAlt->volume = s->engineCrossfade;
+        s->engineGroup->volume = 0x7F - s->engineCrossfade;
+        if (RaceContexts[racer].currentLap == 0 && RaceContexts[racer].curTotalTimeMs == 4950 &&
+            UNITS_TO_KMH(ski->curSpeed) < 13.0f && PitCrewVoiceEnabledMaybe != 0 && GameKind.kind == 0) {
+            QueueVoiceSfx(11, 0, 0xFFFF, 0, 0, 0);
+        }
+    }
+
+    s->prevFlag_0xe = s->flag_0xe;
+    s->flag_0xe = ski->throtte != 0;
+    s->flagRisingEdge_0xe = s->flag_0xe & (s->prevFlag_0xe ^ s->flag_0xe);
+    s->prevEngineInput = s->engineInput;
+    if (RaceControlModeMaybe >= 3 || StartCountdownFramesLeftMaybe <= StartCountdownFramesPerStep) {
+        threshold = 0.21f;
+        s->engineInput = 0.7f * (0.027f * ski->curSpeed);
+        if (s->engineInput > 0.7f) {
+            s->engineInput = 0.7f;
+        }
+        level = 1.0f + 0.25f * ski->turboMeter / 75.0f;
+        threshold *= level;
+        s->engineInput *= level;
+        s->target_0x98 = s->engineInput;
+        if (s->engineInput < threshold && ski->anim != ANIM_FALLEN && ski->anim != ANIM_HOLD_ON &&
+            RaceContexts[racer].raceFinished == 0 && RaceContexts[racer].retireStatus == 0) {
+            s->engineInput = threshold;
+        }
+        if (ski->input.held & 0x100) {
+            if (ski->isWet == 0) {
+                s->engineInput = 1.0f;
+            } else if (s->unk_0x14 > lbl_80693650) {
+                if (s->unk_0x14 < lbl_80693654) {
+                    s->engineInput += (1.0f - s->engineInput) * ((s->unk_0x14 - lbl_80693650) / (lbl_80693654 - lbl_80693650));
+                } else {
+                    s->engineInput = 1.0f;
+                }
+            }
+        } else {
+            s->engineInput = 0.0f;
+        }
+        if (s->engineInput > 1.0f) {
+            s->engineInput = 1.0f;
+        }
+        if (lbl_806912AC != 0 && racer == 0) {
+            lbl_806912AC--;
+            if (ski->input.held & 0x100) {
+                PlaySfx(0xC9, 0x7F, 0x40);
+                lbl_806912AC = 0;
+            }
+        }
+    } else {
+        if (racer < NumHumanPlayers) {
+            if (ski->input.pressed & 0x100) {
+                character = ski->character;
+                if (character >= 8) {
+                    character = 0;
+                }
+                if (s->countdownRevVoice != -1) {
+                    SndFXKeyOff(s->countdownRevVoice);
+                }
+                s->countdownRevVoice = PlaySfx(CountdownRevSfx[character], 0x7F, 0x40);
+            } else if (!(ski->input.held & 0x100)) {
+                if (s->countdownRevVoice != -1) {
+                    SndFXKeyOff(s->countdownRevVoice);
+                    s->countdownRevVoice = -1;
+                }
+            }
+        }
+        if (NumHumanPlayers == 1 && racer == 0) {
+            lbl_806912AC = 100;
+        }
+        s->engineInput = 0.0f;
+        s->target_0x98 = 0.0f;
+    }
+    s->engineInput = s->prevEngineInput + 0.2f * (s->engineInput - s->prevEngineInput);
+    s->prevSpeedLevel = s->speedLevel;
+    s->speedLevel = (s32)(2.16f * ski->curSpeed);
+    if (ski->justEnteredWater) {
+        level = (s32)(-6.0f * ski->velocity.y);
+        if ((s32)(-6.0f * ski->velocity.y) < 0.0f) {
+            level = 1.0f;
+        } else if (level > 127.0f) {
+            level = 127.0f;
+        }
+    } else {
+        level = ski->isWet;
+    }
+    s->landingLevel = level;
+    s->unk_0x30 = ski->diveState;
+
+    level = 0.0f;
+    if (ski->isWet && (ski->riderState == 30 || ski->riderState == 0 || (ski->crashPendingMaybe && ski->riderState == 10))) {
+        if (!(ski->input.held & 0x40) && !(ski->input.held & 0x20)) {
+            if (ski->upDir.y >= lbl_80171C68[0][racer]) {
+                level = 1.0f - (ski->upDir.y - TipOverMinUpY[racer]) / (1.0f - lbl_80171C68[0][racer]);
+            } else {
+                level = 1.0f;
+            }
+        } else {
+            if (ski->upDir.y >= lbl_8016F790[racer]) {
+                level = 1.0f - (ski->upDir.y - lbl_8016F790[racer]) / (1.0f - lbl_8016F790[racer]);
+            } else {
+                level = 1.0f;
+            }
+        }
+    }
+    if (level < 0.0f) {
+        level = 0.0f;
+    } else if (level > 1.0f) {
+        level = 1.0f;
+    }
+    s->unk_0x14 = level;
+
+    if (ski->anim == ANIM_FALLEN || ski->anim == ANIM_RETIRE) {
+        s->crashSfxState |= 0x20;
+        if (ski->riderHeadUnderwaterPrev == 0 && ski->riderHeadUnderwater == 1) {
+            if (s->crashSfxState == 0x20) {
+                s->crashSfxState |= 1;
+            }
+        } else if (s->crashSfxState == 0x21) {
+            s->crashSfxState = 0x22;
+        }
+    } else {
+        s->crashSfxState = 0;
+    }
+    if (ski->anim != s->prevCharState_0xdcc && racer < NumHumanPlayers && RaceControlModeMaybe >= 3) {
+        if (ski->anim == ANIM_HOLD_ON) {
+            if (lbl_806912F0 == 0) {
+                QueueVoiceSfx(0x16, 0, 7, 0, 2, 0xC);
+            } else {
+                QueueVoiceSfx(lbl_8016DC28[JetSkis[racer].character].unk0[2], 0, 8, 0, 1, 0xC);
+            }
+        } else if (ski->anim == ANIM_FALLEN) {
+            if (lbl_806912F0 == 0) {
+                QueueVoiceSfx(0x15, 0, 7, 0, 2, 0xC);
+                if (PitCrewVoiceEnabledMaybe != 0 &&
+                    (GameKind_80690fe6 != 2 || (s->prevCharState_0xdcc != ANIM_JANKY && s->prevCharState_0xdcc != ANIM_REGULAR)) &&
+                    (rand() & 3)) {
+                    QueueVoiceSfx(0x14, 0, 6, 0x1E, 0x1F, 0);
+                }
+            } else {
+                QueueVoiceSfx(lbl_8016DC28[JetSkis[racer].character].unk0[1], 0, 8, 0, 1, 0xC);
+            }
+        }
+    }
+    s->prevCharState_0xdcc = ski->anim;
+    s->rank = RaceContexts[racer].rank;
+    UpdateRacerSfxParamsMaybe(s, ski);
+
+    if (ski->impactMagWithOtherJetSki) {
+        if (!s->prevUnk_0xdb4) {
+            kind = 6;
+            group = 0x27;
+            volume = 127.0f * ski->impactMagWithOtherJetSki / ski->crashThresholdOtherJetSki;
+            if ((s->prevUnk_0xee6 != 0 || ski->capsizeTimerMaybe == 0) && (s->prevUnk_0x10a0 != 0 || ski->crashPendingMaybe == 0)) {
+                lbl_806912B4[lbl_806912B0++] = racer;
+            }
+        }
+    } else if (ski->impactMagWithBuoys) {
+        if (!s->prevUnk_0xdac) {
+            kind = 6;
+            volume = 127.0f * ski->impactMagWithBuoys / (1.5f * ski->crashThresholdBuoys);
+            group = BuoyHitSfxGroup[CourseId] + 0x28;
+        }
+    } else if (ski->impactMagWithBreakables) {
+        sfx = ski->impactSfxMaybe;
+        volume = 6350.0f * ski->impactMagWithBreakables;
+        if (sfx == -1) {
+            kind = 16;
+        } else {
+            if (sfx & 0x80000000) {
+                restart = 1;
+            }
+            if (sfx & 0x40000000) {
+                if (PitCrewVoiceEnabledMaybe != 0 && racer == 0 && s->prevSpeedLevel >= 16.0f) {
+                    QueueVoiceSfx(0xE, 0, 6, 0, 1, 0);
+                }
+            } else {
+                volume = 127.0f;
+            }
+            lbl_8025B438[5] = sfx;
+            kind = 5;
+        }
+    } else if (ski->impactMagWithWallsMaybe) {
+        threshold = 0.5f;
+        group = ski->lastWallContactType;
+        if ((ski->contactHistoryBits & 0x44) == 4) {
+            group += 0x16;
+            threshold = 1.5f * ski->crashThresholdWalls;
+        }
+        kind = 6;
+        volume = 127.0f * ski->impactMagWithWallsMaybe / threshold;
+    } else if (ski->impactMagWithCourseGround) {
+        threshold = 0.5f;
+        group = ski->lastGroundSurfaceType;
+        if ((ski->contactHistoryBits & 0x11) == 1) {
+            group += 0x16;
+            threshold = 1.5f * ski->crashThresholdGround;
+        }
+        kind = 7;
+        volume = 127.0f * ski->impactMagWithCourseGround / threshold;
+    } else if (ski->impactMagWithRamps) {
+        kind = 6;
+        threshold = 0.5f;
+        group = ski->lastObjContactType;
+        if ((ski->contactHistoryBits & 0x22) == 2) {
+            group += 0x16;
+            threshold = 1.5f * ski->crashThresholdRamps;
+        }
+        volume = 127.0f * ski->impactMagWithRamps / threshold;
+    } else if (ski->impactMagWithCourseOutBuoys) {
+        if (!s->prevUnk_0xdb0) {
+            volume = 6350.0f * ski->impactMagWithCourseOutBuoys;
+            if (ski->lastObjContactType == 0) {
+                kind = 6;
+                group = 0x24;
+            } else if (ski->lastObjContactType == 1) {
+                kind = 14;
+                volume = s->prevSpeedLevel < 25 ? volume * s->prevSpeedLevel / 25.0f : volume;
+            } else if (ski->lastObjContactType == 2) {
+                kind = 6;
+                group = CourseOutHitSfxGroup[CourseId] + 0x16;
+            } else {
+                kind = 6;
+                group = 0x1D;
+            }
+        }
+    } else if (RaceContexts[racer].onLilypadStatus != 0) {
+        kind = 7;
+        group = 0x10;
+        if (RaceContexts[racer].onLilypadStatus == 0x81) {
+            group = 0x26;
+        }
+        volume = 127.0f * ski->curSpeed / 37.037037f;
+    } else {
+        kind = 16;
+        volume = 0.0f;
+    }
+
+    if (volume < 1.0f) {
+        volume = 0.0f;
+    }
+    if (volume > 127.0f) {
+        volume = 127.0f;
+    }
+    if (kind != 16) {
+        s->impactKind = kind;
+    }
+    s->impactVolume = volume;
+    if (group < 0x16) {
+        s->impactVolume = 0.0f;
+    }
+    s->prevUnk_0xdb4 = ski->impactMagWithOtherJetSki;
+    s->prevUnk_0xdac = ski->impactMagWithBuoys;
+    s->prevUnk_0xdb0 = ski->impactMagWithCourseOutBuoys;
+    if (s->prevImpactKind == s->impactKind && s->impactCooldown >= 4) {
+        s->impactVolume = 0.0f;
+    }
+    if (s->impactVolume >= 1.0f) {
+        if ((s->prevUnk_0xee6 == 0 && ski->capsizeTimerMaybe != 0) || (s->prevUnk_0x10a0 == 0 && ski->crashPendingMaybe != 0)) {
+            if (ski->dolphinMode != 0 && racer == 0) {
+                PlaySfx(0xDF, 0x7F, 0x40);
+            }
+            s->impactVolume = 96.0f + s->impactVolume / 4;
+            if (s->impactVolume < 96.0f) {
+                s->impactVolume = 96.0f;
+            }
+        } else if (s->impactCooldown == 0) {
+            if (s->prevSpeedLevel > 64.0f) {
+                s->impactVolume = 64.0f + s->impactVolume / 4;
+            } else if (s->prevSpeedLevel > 40.0f) {
+                s->impactVolume *= 2.0f;
+                if (s->impactVolume > 127.0f) {
+                    s->impactVolume = 127.0f;
+                }
+                s->impactVolume = 32.0f + s->impactVolume / 4;
+            } else {
+                s->impactVolume *= 7.5f;
+                if (s->impactVolume > 127.0f) {
+                    s->impactVolume = 127.0f;
+                }
+                s->impactVolume *= 0.25f;
+            }
+        } else {
+            if (s->prevSpeedLevel > 64.0f) {
+                s->impactVolume = 48.0f + s->impactVolume / 4;
+            } else if (s->prevSpeedLevel > 40.0f) {
+                s->impactVolume *= 2.0f;
+                if (s->impactVolume > 127.0f) {
+                    s->impactVolume = 127.0f;
+                }
+                s->impactVolume = 24.0f + s->impactVolume / 4;
+            } else {
+                s->impactVolume *= 7.5f;
+                if (s->impactVolume > 127.0f) {
+                    s->impactVolume = 127.0f;
+                }
+                s->impactVolume *= 0.125f;
+            }
+        }
+        s->prevImpactKind = s->impactKind;
+        s->impactCooldown = 7;
+    }
+    s->prevUnk_0xee6 = ski->capsizeTimerMaybe;
+    s->prevUnk_0x10a0 = ski->crashPendingMaybe;
+    if (s->impactCooldown != 0) {
+        s->impactCooldown--;
+    }
+
+    if (racer >= NumHumanPlayers) {
+        pan = NearestRivalSfxPan[0];
+        surroundPan = NearestRivalSfxPan[1];
+        pitch *= NearestRivalSfxPitchFactor;
+    }
+    if (kind != 16 && kind != 6 && kind != 7) {
+        if (racer >= NumHumanPlayers) {
+            volume *= NearestRivalSfxVolumeFactor;
+        }
+        if (volume >= 0.0f) {
+            if (restart == 1 || voices[kind] == -1 || SndFXCheck(voices[kind]) == -1) {
+                voices[kind] = PlaySfx(lbl_8025B438[kind], 0x7F, pan);
+                SndFXCtrl(voices[kind], 7, volume);
+                SndFXCtrl14(voices[kind], 0x84, pitch);
+                SndFXCtrl(voices[kind], 0xA, pan);
+                if (SoundMode >= 2) {
+                    SndFXCtrl(voices[kind], 0x83, surroundPan);
+                }
+                SndFXCtrl(voices[kind], 0x5B, lbl_806912CC);
+            } else if (SndFXCheck(voices[kind]) != -1) {
+                SndFXCtrl14(voices[kind], 0x84, pitch);
+                if (kind == 7) {
+                    SndFXCtrl(voices[kind], 7, volume);
+                }
+                SndFXCtrl(voices[kind], 0xA, pan);
+                if (SoundMode >= 2) {
+                    SndFXCtrl(voices[kind], 0x83, surroundPan);
+                }
+                SndFXCtrl(voices[kind], 0x5B, lbl_806912CC);
+            }
+        }
+    } else if (group >= 0 && volume >= 0.0f && groups[group] != NULL) {
+        if (racer >= NumHumanPlayers) {
+            groups[group]->volume = (u8)(127.0f * NearestRivalSfxVolumeFactor);
+        } else {
+            groups[group]->volume = 0x7F;
+        }
+        groups[group]->reverb = lbl_806912CC;
+        groups[group]->pitchScale = pitch;
+        groups[group]->pan = pan;
+        groups[group]->surroundPan = surroundPan;
+        if (group >= 0x16) {
+            level = s->impactVolume;
+            PlaySfxGroupOneShot(groups[group], 65535.0f * level / 127.0f);
+        } else {
+            level = 127.0f * ski->curSpeed / 37.037037f;
+            ResumeSfxLoopGroup(groups[group], 65535.0f * level / 127.0f);
+        }
+    }
+}
 
 void ResetNearestRivalSfxParams(void) {
     NearestRivalSfxPitchFactor = 1.0f;

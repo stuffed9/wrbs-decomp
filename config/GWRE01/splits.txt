@@ -71,6 +71,7 @@ soundstack.c:
 
 wrRaceSfx.c:
 	.text       start:0x80039524 end:0x8003CD24
+	.rodata     start:0x8016DC28 end:0x8016DD40
 	.data       start:0x8025B438 end:0x8025F458
 	.bss        start:0x805A2F40 end:0x805A3470
 

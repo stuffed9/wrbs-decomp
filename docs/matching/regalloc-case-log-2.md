@@ -53,6 +53,10 @@ When the same operation comes out with other steps or another operand order.
 - **A value that is computed in place**: `add r0, r0, r3` after a ternary, with the first operand computed before the branch, is `plate = (flags >> 4) & 3; plate += c ? 5 : 1;` (CreditsStateDraw).
 - **`fadds fD, fA, fB` with the product second, where ours has it first, can be an assignment inside the sum.**
   Seen here: `pos.x = jet.x + (upX = 60.0f * up.x);` (with `upX` subtracted again later) matched UpdateCameraMode9, 26 wrong lines to 0; `upX = 60.0f * up.x; pos.x = jet.x + upX;` loaded `up.x` after `jet.x` and swapped the `fadds` operands, and a `Vec` local made it worse.
+- **A float constant loaded long before its multiply, into a high register (`lfs f6, 0.21` among other loads), is a local initialized to the constant and scaled later.**
+  Seen here: `threshold = 0.21f;` at the top of the block and `threshold *= level;` after `level` is computed matched; `threshold = 0.21f * level;` loaded the constant just before the `fmuls` (UpdateRacerEngineAndImpactSfx, 194 to 182 by `try_variants.py`).
+- **A field loaded before a constant in a call argument (`lfs f2, field; lfs f1, 65535.0f`) can be a named local for the argument.**
+  Seen here: `level = s->impactVolume; PlaySfxGroupOneShot(group, 65535.0f * level / 127.0f);` matched, like the other branch's `level = 127.0f * speed / k; ResumeSfxLoopGroup(group, 65535.0f * level / 127.0f);`, which also needed the local (UpdateRacerEngineAndImpactSfx, 166 to 152, then 8 to 0).
 
 - **`t = (a * b) >> 3; t *= speed;` in two statements vs `t = ((a * b) >> 3) * speed;`**: the same instructions, but the two statements put the shift result in the register of `b` and `speed` in `r0`, and the one expression swaps them.
   Seen here: the tick delta of a sequencer section, `t = ((dt << 8) / 1000 * ((bpm * 0xC00) / 60)) >> 3; t *= section->speed;` (HandleTrackEvents in seq.c, 7 wrong lines to 0; three statements matched too).
