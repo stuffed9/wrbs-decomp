@@ -107,6 +107,7 @@ void DrawMiniMap(void) {
     f32 originX;
     f32 originZ;
     s16 lap;
+    // TODO: only registers differ, in the arrowX/arrowY math (f1/f2/f3/f5/f6 rotated); rewrite_search and hand variants found nothing
     // Two float locals are needed for the stack frame size; which ones is a guess
     f32 centerX;
     f32 centerZ;

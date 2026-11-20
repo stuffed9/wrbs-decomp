@@ -56,3 +56,7 @@ Seen here (QueueVoiceSfx, all three needed to match):
   Write `Global.field`.
   Not always: `JetSki* player = &JetSkis[0];` kept the array in a saved register across a `sqrtf` and a call, where `JetSkis[0].field` computed it again and took two saved registers for `&JetSkis[0].position.x` and `.z` (CpuAdjustAimToAvoidPlayer, 66 wrong lines to 0).
 - **Operand registers of `a * b` swapped**: compute one operand into a temp on its own line, with the temp declared at the top of the function (declaring it in the inner block did not work).
+- **How the colouring picks registers** (read in `refs/mwcc/src/backend/Coloring.c`, `Coloring_SimplifyGraph` and `Coloring_SelectColors`): nodes with fewer neighbours than registers are pushed on a stack in virtual-register order, and the stack is popped from the top.
+  So the highest-numbered virtual register is coloured first and takes the lowest free physical register.
+  A rotation of float temporaries means their virtual registers were created in another order, which the source order of the expressions controls.
+  Not solved: DrawMiniMap's arrow math (f1/f2/f3/f5/f6 rotated); 20 reorderings of the statements and sub-expressions all scored the same or worse.
