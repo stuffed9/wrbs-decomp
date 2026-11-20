@@ -69,7 +69,7 @@ KINDS = {
     "ternary_to_if": ("`x = c ? a : b;` becomes an if/else", "stack-frame.md: A ternary costs a 4-byte slot"),
     "if_to_ternary": ("an if/else (or an if/else if/.../else chain) that assigns one variable becomes a "
                       "(nested) ternary",
-                      "stack-frame.md: A ternary costs a 4-byte slot; control-flow.md: One `extsh` and one store "
+                      "stack-frame.md: A ternary costs a 4-byte slot; switches-and-ternaries.md: One `extsh` and one store "
                       "after a chain of compares"),
     "chain_split": ("`a = b = e;` becomes `b = e; a = b;`",
                     "stack-frame.md: A clamp ternary chained into a global's assignment costs no slot"),

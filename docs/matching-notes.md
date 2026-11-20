@@ -51,10 +51,12 @@ Each one starts with a line on what it covers.
 | An extra or missing load, an address built another way | [loads-stores-cse.md](matching/loads-stores-cse.md) |
 | A local on the stack where ours has a register (or the reverse), a `volatile` reload, a stack store never loaded back | [locals-in-memory.md](matching/locals-in-memory.md) |
 | A `bl` where the original inlines, or the reverse | [inlining.md](matching/inlining.md) |
-| Branches in another order or shape, a switch, a ternary | [control-flow.md](matching/control-flow.md) |
+| Branches in another order or shape, an early return, a flag from a condition | [control-flow.md](matching/control-flow.md) |
+| A switch or jump table, a range check, a ternary or clamp | [switches-and-ternaries.md](matching/switches-and-ternaries.md) |
 | Loop unrolling, a kept guard, pointer steps | [loops.md](matching/loops.md) |
 | `extsh`/`clrlwi`/`cmpwi` vs `cmplwi`, float constants, casts, a missing prototype | [compiler-facts.md](matching/compiler-facts.md) |
-| `.data`/`.bss`/`.sdata` order or size, pooled bases, TU boundaries | [data-and-sections.md](matching/data-and-sections.md) |
+| `.data`/`.bss`/`.sdata` order or size, TU boundaries | [data-and-sections.md](matching/data-and-sections.md) |
+| A pooled base (`...bss.0` + offset), struct vs separate objects, pool offsets | [pooling.md](matching/pooling.md) |
 | Everything else is stuck | `tools/rewrite_search.py` first (see [tools.md](matching/tools.md)), then `tools/try_variants.py` and [permuter.md](matching/permuter.md) |
 | An SDK file or a shared header | [headers-and-sdk.md](matching/headers-and-sdk.md) |
 | How to run a tool | [tools.md](matching/tools.md) |
