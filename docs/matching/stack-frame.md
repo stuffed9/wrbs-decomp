@@ -80,6 +80,9 @@ What reserves a slot:
   An inline that only moves the frame proves little: in UpdateRiderJointSpringsMaybe, four different invented inlines each fixed the frame by the same 8 bytes (444 to 402) and nothing else.
 - **A pointer local that only feeds one load can cost 8 bytes of frame.**
   Seen here: `key0 = &mat->keys[k0]` and `key1` in a block, each read once, put 8 bytes between the argument copy and the first `Mtx`; without them every slot lines up (SetAnimatedMaterialTextures).
+- **`p = &Array[i];` in a loop body instead of a `p++` step can cost frame space.**
+  Seen here: two loops of NameEntryDraw written that way grew the frame by 8 bytes with the same instructions, so its `PAD_STACK` went from 0x18 to 0x10; removing the `key` pointer local once nothing used it needed 4 more (`PAD_STACK(0x14)`).
+  The 0x14 bytes left are not explained: `static inline` helpers for its two character conversions inlined with no change to the frame.
 - **`T x = f();` vs `T x; x = f();`** (SMS): with `f` inlined, the first form builds the result in a temp and copies it, so it costs one more object.
   Frame one object too big: look for an initialization to split; too small: look for a call result that should have a name.
 - **4 unexplained bytes per `sinf`/`cosf` call fit a one-parameter inline wrapper around each call, with the radians as its argument.**

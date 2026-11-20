@@ -29,8 +29,9 @@
   These game TUs have no data ranges yet, which a TU needs before it can be linked: wrAnimal.c and wrNameEntry.c.
   Some TUs have only part of their data (wrMusic.c, wrBuoy.c without `.bss` and `.sbss`): see their entries below.
   wrNameEntry.c's `.data` is 0x802E5380-0x802E5560 (up to wrWeather's 32-aligned TPL), but it is not split yet: with it, NameEntryUpdate gets worse (710 to 729 wrong lines), since our literals come out in another order.
-  The original has the `NameEntryUpdate: ...` messages and NameEntryDraw's jump table before `DLPHNMOD` (PasswordEntryUpdate) and the challenge strings, and NameEntryUpdate's jump table last; NameEntryDraw (not written, right after NameEntryInit in `.text`) probably uses the same two messages first, and MWCC merges equal literals.
-  The source's functions are also not in `.text` order (PrepareEndOfChallengeStrings, PasswordEntryDraw...): put them in order and write NameEntryDraw, then split.
+  The original has the `NameEntryUpdate: ...` messages and NameEntryDraw's jump table before `DLPHNMOD` (PasswordEntryUpdate) and the challenge strings, and NameEntryUpdate's jump table last; NameEntryDraw (written, right after NameEntryEnd in `.text` and in the source) uses the same two messages first, and MWCC merges equal literals.
+  The other functions of the source are not in `.text` order yet (PrepareEndOfChallengeStrings, PasswordEntryDraw...): put them in order, then split.
+  Its `.bss` isn't split either: NameEntryDraw matches apart from its jump table labels, but the pool offsets of PasswordEntryUpdate and PrepareEndOfChallengeStrings are still off.
   wave.c has only its `.data`
  (0x80250460-0x80250888, matching): its `.bss` pool, `.sdata`, `.sbss` and `.sdata2` objects are still `extern`.
 - **wrMain.c data.** All 23 functions are written, and 21 match; `main` and `WaveRaceHWInit` don't (see their `TODO`).

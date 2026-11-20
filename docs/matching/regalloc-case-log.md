@@ -12,7 +12,7 @@ Sections, in the order to try them:
 - [Named locals: add, remove, reorder](#named-locals-add-remove-reorder): when a value's register is too high or too low: a named local ranks below every temp, and declaration order sets the rank among locals.
 - [Pointer locals vs indexing](#pointer-locals-vs-indexing): when an address `addi`/`mr` differs, or a base or element pointer is in the wrong register: switch between `Array[i].field`, a pointer local and the global.
 - [Parameters](#parameters): when a parameter's register or its entry copy differs.
-- [Loop counters](#loop-counters): when later loops have the wrong registers, or counters spill to the stack.
+- [Loop counters](regalloc-case-log-2.md#loop-counters): when later loops have the wrong registers, or counters spill to the stack.
 - [Types](regalloc-case-log-2.md#types): when a `clrlwi`/`extsh`/`addc` appears or vanishes, or registers move with no other difference.
 - [Expression spelling](regalloc-case-log-2.md#expression-spelling): when the same operation comes out with other steps or another operand order.
 - [Clamps and ternaries](regalloc-case-log-2.md#clamps-and-ternaries): when the `mr`/`fmr` around a compare and a branch is in another place.
@@ -126,6 +126,9 @@ When an address `addi`/`mr` differs, or a base or element pointer is in the wron
   Seen here: `node = &CpuBuoyArray[idx]` took r30 where the original has r31; indexing `CpuBuoyArray[idx].field` each time, the way the rest of the file is written, matched (UpdateCpuRacingLineNodes).
 - **A short-lived pointer local can be wrong even if every load matches.**
   Seen here: indexing `RaceContexts[racer].raceFinished` and `RaceContexts[racer].retireStatus` directly instead of through `RaceContext* ctx`, and writing `PadStatus[PlayerPadIdxMaybe[PlayerWindowToRender]].triggerRight` out at each use instead of through `status`, let the compiler share the address and took the function from 42 wrong lines to 11 (PlayerControlJetSki).
+- **A loop pointer and counter in each other's registers, with the same setup (`addi rP, rB, off; li rI, 0`), can be `p = &Array[i];` at the top of the body instead of `p = Array;` and `p++`.**
+  Seen here: three loops of NameEntryDraw (`tile = &lbl_806568B4[i];`, `tile = &lbl_80656BFC[i];`), 543 masked wrong lines to 474 by try_variants.
+  Seen here too: the stores of a grid loop written `lbl_806568B4[idx].targetX = ...` with no pointer local put the element pointer and the `x` counter in the original's registers (NameEntryDraw, 444 to 364).
 - **A loop pointer set up with no copy before the loop is `Array[i]`, even when the loop reads many fields.**
   Seen here: `Cameras[i].camPos.x` and `SunVisible[i]` matched, and `Camera* cam` with `cam++` added a `mr` and put the setup in another order (UpdateSunVisibility, 83 wrong lines to 0).
   Seen here too with a pointer parameter: `items[i].state`, `items[i].progress`... in every case of a `switch` matched, where `items->` with `items++` at the end of the loop gave the right instructions with the parameters and the pointer in other registers (MenuItemsHighlightUpdate, 98 wrong lines to 0 on the try_variants scale; its sibling MenuItemsHighlightInit matches with `items++`).
@@ -154,27 +157,3 @@ When a parameter's register or its entry copy differs.
   The exact rule (`rewrite_as_addi` in `Peephole.c`): the instruction right before or right after the `mr` must be an integer ALU instruction (`(flags & 3) == 1` in `PCodeInfo.c`: `addi`, `li`, `mr`, `extsh`..., not loads, stores or branches).
   The peephole runs on the order of the first scheduling pass (before register colouring), and a second pass reorders again, so the final neighbours tell you nothing.
   Seen here: the parameter copy `addi r26, r4, 0` of AppendRecPipesToWorldOBBs only matched with a dead `if (block == NULL) {}` at the top, probably left by stripped debug code (found by 6 minutes of permuter).
-
-## Loop counters
-
-When later loops have the wrong registers, or counters spill to the stack.
-
-- **One counter for every loop**: a long function may reuse a single loop variable for all its loops.
-  Seen again in UpdatePositionalSounds: the loop that closes a gap after a search loop starts from the search's `j` (`for (j = j + 1; j < N; j++)`).
-  With a separate `u32 k` it unrolled with the wrong guard, with `j` it gave the original's signed `N - 1 > 8` guard.
-- **`a + i` as a counter**: a value stored with `extsh` and incremented each iteration (`addi r4, r4, 1`) can be `base + i` that MWCC turned into its own induction variable, not a `base++` in the source.
-- **Many live temps spill the loop counters.**
-  Eight `HullPointLeavesTrack(...) ? bit : 0` terms in one OR expression keep eight registers live; together with the other loop state that uses all 18 callee-saved registers, and the compiler spills `i` and a `u8` flag to the stack (UpdateJetSkiGroundTracks).
-  Eight `mask |= ...` statements do not.
-  So "the original keeps its loop counter on the stack" means register pressure, not `volatile` or an address-taken local.
-- **A reused counter plus a short-lived copy**: `k = start; start += len; end = start (clamped); ... start = end;` keeps `start` and `end` in different registers, while a single `start` does not (DrawJetSkiGroundTracks, not matched yet).
-  In PollPadsAndMapControllers, a separate `int i` and `u32 n` gave other callee-saved registers in the later loops; one `u32 i` for all of them fixed it (228 to 34 wrong lines).
-  Try it when the counters' registers are off in later loops.
-- **The counter of an earlier loop moves the registers of the counters in later loops**, even when its own register is right.
-  Seen here: BuildCourseOutBuoyGrid's first loop over the buoys (counter in `r27`) uses `k`, the counter of the innermost grid loop; with `i` there, `i`, `j` and `k` of the grid loops were rotated (`r10`, `r11`, `r12` against the original's `r11`, `r12`, `r10`), and no declaration order fixed it (14 wrong lines to 0).
-- **A single counter for every loop can matter even when the other registers look right.**
-  Seen here: two counters left `i` in r30 and the table in r31, with no declaration order or block scope changing it; one `s32 i` for all five loops plus `for (i = lbl_80690AB5 = 0; ...)` fixed it (LoadCourseFilesAndRaceAssets, found by 3 minutes of permuter).
-- **A counter that is reused by other loops ranks too high.**
-  Seen here: `i` shared by three loops took `r22` where the original has `r20`, below `x` and `timer`; a separate `charIdx` for the middle loop fixed it (CreditsStateUpdate).
-- **The increments in a `for` header come out in source order**, and the order moves the registers of the loop variables.
-  Seen here: an `addi rP, rP, 0xa0` before `addi rI, rI, 1` in the original is `for (...; ring++, i++)`, which took CheckPlayerTurboRings from 7 wrong lines to 5 and UpdateBreakables from 28 to 26; `i++, ring++` gives the other order.

@@ -1,8 +1,32 @@
 # Register allocation: case log, part 2
 
-The sections of [regalloc-case-log.md](regalloc-case-log.md) on types, expression spelling, clamps and assignments in conditions; its top lists every section.
+The sections of [regalloc-case-log.md](regalloc-case-log.md) on loop counters, types, expression spelling, clamps and assignments in conditions; its top lists every section.
 Read [register-allocation.md](register-allocation.md) first: it has the method and how MWCC colours registers.
 Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
+
+## Loop counters
+
+When later loops have the wrong registers, or counters spill to the stack.
+
+- **One counter for every loop**: a long function may reuse a single loop variable for all its loops.
+  Seen again in UpdatePositionalSounds: the loop that closes a gap after a search loop starts from the search's `j` (`for (j = j + 1; j < N; j++)`).
+  With a separate `u32 k` it unrolled with the wrong guard, with `j` it gave the original's signed `N - 1 > 8` guard.
+- **`a + i` as a counter**: a value stored with `extsh` and incremented each iteration (`addi r4, r4, 1`) can be `base + i` that MWCC turned into its own induction variable, not a `base++` in the source.
+- **Many live temps spill the loop counters.**
+  Eight `HullPointLeavesTrack(...) ? bit : 0` terms in one OR expression keep eight registers live; together with the other loop state that uses all 18 callee-saved registers, and the compiler spills `i` and a `u8` flag to the stack (UpdateJetSkiGroundTracks).
+  Eight `mask |= ...` statements do not.
+  So "the original keeps its loop counter on the stack" means register pressure, not `volatile` or an address-taken local.
+- **A reused counter plus a short-lived copy**: `k = start; start += len; end = start (clamped); ... start = end;` keeps `start` and `end` in different registers, while a single `start` does not (DrawJetSkiGroundTracks, not matched yet).
+  In PollPadsAndMapControllers, a separate `int i` and `u32 n` gave other callee-saved registers in the later loops; one `u32 i` for all of them fixed it (228 to 34 wrong lines).
+  Try it when the counters' registers are off in later loops.
+- **The counter of an earlier loop moves the registers of the counters in later loops**, even when its own register is right.
+  Seen here: BuildCourseOutBuoyGrid's first loop over the buoys (counter in `r27`) uses `k`, the counter of the innermost grid loop; with `i` there, `i`, `j` and `k` of the grid loops were rotated (`r10`, `r11`, `r12` against the original's `r11`, `r12`, `r10`), and no declaration order fixed it (14 wrong lines to 0).
+- **A single counter for every loop can matter even when the other registers look right.**
+  Seen here: two counters left `i` in r30 and the table in r31, with no declaration order or block scope changing it; one `s32 i` for all five loops plus `for (i = lbl_80690AB5 = 0; ...)` fixed it (LoadCourseFilesAndRaceAssets, found by 3 minutes of permuter).
+- **A counter that is reused by other loops ranks too high.**
+  Seen here: `i` shared by three loops took `r22` where the original has `r20`, below `x` and `timer`; a separate `charIdx` for the middle loop fixed it (CreditsStateUpdate).
+- **The increments in a `for` header come out in source order**, and the order moves the registers of the loop variables.
+  Seen here: an `addi rP, rP, 0xa0` before `addi rI, rI, 1` in the original is `for (...; ring++, i++)`, which took CheckPlayerTurboRings from 7 wrong lines to 5 and UpdateBreakables from 28 to 26; `i++, ring++` gives the other order.
 
 ## Types
 
@@ -33,6 +57,8 @@ When a `clrlwi`/`extsh`/`addc` appears or vanishes, or registers move with no ot
 
 When the same operation comes out with other steps or another operand order.
 
+- **A result built in the register of an input that dies there is that variable reassigned.**
+  Seen here: `t = t * (t * (t * (t * t))); inv = 1.0f - t;` kept the fifth power in `t`'s `f6` like the original, where `f32 p = t * (...)` gave it another register and swapped `f3` and `f6` (NameEntryDraw, 555 masked wrong lines to 543).
 - **`(x & 0x7F00) >> 8` vs `(x >> 8) & 0x7F`**: both end up as the same `extrwi`, but the steps before the peephole differ, and with them the registers.
   Seen here: `(flags & 0x7F00) >> 8` put `entry->flags` in `r4` as in the original, while the other spelling gave `r3` (UpdateSoundQueue, which 6 minutes of permuter did not fix).
 - **`(c >> 16) & 0xFF` vs `c >> 16` stored to a `u8`**: the same `extrwi`, but with the mask the original's two extracts get registers of their own before the stores, and without it one register is reused between them.
