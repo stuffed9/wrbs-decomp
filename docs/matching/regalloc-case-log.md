@@ -135,6 +135,7 @@ When an address `addi`/`mr` differs, or a base or element pointer is in the wron
 - **A global's address in a callee-saved register for only part of a function is a pointer local used there, and the global everywhere else.**
   Seen here: the original keeps `&JetSkis[0]` in r31 through the lesson `switch`, reuses r31 for a constant 1 in one branch, and rebuilds the address with `lis`/`addi` after the `switch` and in a few branches.
   `JetSki* jetSki = &JetSkis[0];` for the `switch` and `JetSkis[0].field` in those branches and after it took the function from 280 wrong lines to 44; `JetSkis[0]` everywhere left the address out of r31, and `jetSki` everywhere used one more saved register (TutorialCheckSuccessConditionsMaybe_800e5298).
+  Seen here too: `addi r30, r3, Cameras@l` in the prologue is `camera = &Cameras[0];` at the top, and `&JetSkis[0]` in r31 for one block is `player = &JetSkis[0];` there; without `player`, CSE kept `&JetSkis[0].position.x` and `.z` in two registers (UpdateRaceSfx, 393 to 244 wrong lines with both).
 
 ## Parameters
 

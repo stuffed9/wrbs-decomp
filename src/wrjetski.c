@@ -76,7 +76,7 @@ extern f32 ImpactThresholdAnimScaleMaybe[];
 
 // Not decompiled yet: these signatures come from the calls in this file.
 u8 SampleOverlayTexAlphaAt(s32 x, s32 z);
-void UpdateRaceSfxMaybe_8003b48c(void);
+void UpdateRaceSfx(void);
 void InitJetSkiMemory(void);
 void LoadRiderAnimsFromARAM(void);
 void InitJetSkiModels(void);
@@ -199,7 +199,7 @@ void UpdateRaceJetSkis(void) {
             UpdateRumbleFromImpacts(i, &JetSkis[i]);
         }
     }
-    UpdateRaceSfxMaybe_8003b48c();
+    UpdateRaceSfx();
     for (i = 0; i < NumHumanPlayers; i++) {
         Cameras[i].jetSkiPos.x = JetSkis[i].position.x;
         Cameras[i].jetSkiPos.y = JetSkis[i].position.y;
