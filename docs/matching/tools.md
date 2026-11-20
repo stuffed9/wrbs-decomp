@@ -6,6 +6,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **tools/tu_brief.py** (ours): precomputes the context for a whole unit.
   Writes `build/brief/<unit>.md` (functions smallest first, with address, size, match status from `score_unit.py`, callees, data symbols, `todo.md` mentions) and `build/brief/<unit>.m2c.c` (m2c drafts of the functions that don't match yet).
   `../venv/Scripts/python.exe tools/tu_brief.py <unit> [--all]`, where `--all` drafts every function.
+- **tools/link_cost.py** (ours): ranks the game TUs by how much is left before every function is at 100% (the cheapest TUs to link first), and which data sections have no split yet.
+  It reads `build/GWRE01/report.json`, so run `ninja progress` first: `../venv/Scripts/python.exe tools/link_cost.py [--md] [--top N]`; the full table goes to `build/GWRE01/link_cost.md`.
+  The estimate is size times (100 - match %), so a one-register difference looks small: open the diff before trusting it.
 - **tools/near_misses.py** (ours): to choose what to work on, scores every function of many units in about 12 s and says what kind of difference each one has.
   Without units it takes every unit marked `NonMatching` in `configure.py`; it builds them with one ninja call and diffs in-process, where `score_unit.py` starts `func_diff.py` once per function.
   Each function 1 to `--max` lines off (default 40, symbol names masked) gets a kind: `regs` (only registers differ), `frame` (only `r1` offsets and the frame size), `regs+fr`, or `struct` with the lines still wrong when registers and `r1` offsets are masked too (what to fix first).
