@@ -68,7 +68,7 @@ ANCHORS = {
     "ClearCardSaveFileBuffers": "wrMemCard.c",
     "NameEntryInit": "wrNameEntry.c",
     "PasswordEntryInit": "wrNameEntry.c",
-    "NameEntryUpdate": "wrNameEntry.c",
+    "EndOfChallengeScreenUpdate": "wrNameEntry.c",
     "InitWeatherParticleTextures": "wrWeather.c",
     "SetWeather": "wrWeather.c",
     "InitTutorial": "wrTutorial.c",

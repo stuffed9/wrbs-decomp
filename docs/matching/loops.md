@@ -107,7 +107,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A 1-iteration `for (j = 0; j < 1; j++)` also stops the outer loop from being strength-reduced and unrolled**: the index stays `slwi; sthx` (AudioVisualizerRandomGradientPalette, which is the same template as its siblings with one segment).
 - **A chained init also keeps `slwi rP, rI, 2` for the base of the first loop.**
   Seen here: `for (i = count = 0; ...)` gave `li rI, 0; slwi rP, rI, 2`, where `count = 0; for (i = 0; ...)` folds the shift (GetSizeOfSetupDLListP).
-  Seen here too: `for (i = busy = 0; i < 42; i++) { tile = &lbl_806568B4[i]; ...` gave the original's `li r6, 0; mulli r3, r6, 0x14; subfic r0, r6, 0x2a; cmpwi r6, 0x2a; bge`, with `i` and `busy` sharing `r6`, and `for (row = idx = 0; ...)` the `mulli r3, r27, 0x38; mulli r30, r27, 5` of the row terms (NameEntryDraw; 1577 to 1552 by try_variants for the first loop).
+  Seen here too: `for (i = busy = 0; i < 42; i++) { tile = &lbl_806568B4[i]; ...` gave the original's `li r6, 0; mulli r3, r6, 0x14; subfic r0, r6, 0x2a; cmpwi r6, 0x2a; bge`, with `i` and `busy` sharing `r6`, and `for (row = idx = 0; ...)` the `mulli r3, r27, 0x38; mulli r30, r27, 5` of the row terms (NameEntryUpdate; 1577 to 1552 by try_variants for the first loop).
   Only the left variable of the chain keeps its `li 0`; the right one is folded.
 - **A full `for (c = 0; c < 4; c++)` can stay in the code with its tests of a constant.**
   Seen here: `clrlwi. r0, r5, 31` on `li r5, 0`, then `li r5, 1`, and so on, comes from `(c & 1) ? a : b` in a loop that MWCC unrolled completely without propagating `c` (`IsCullCellInFrustum`).

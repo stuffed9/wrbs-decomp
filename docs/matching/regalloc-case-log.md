@@ -127,8 +127,8 @@ When an address `addi`/`mr` differs, or a base or element pointer is in the wron
 - **A short-lived pointer local can be wrong even if every load matches.**
   Seen here: indexing `RaceContexts[racer].raceFinished` and `RaceContexts[racer].retireStatus` directly instead of through `RaceContext* ctx`, and writing `PadStatus[PlayerPadIdxMaybe[PlayerWindowToRender]].triggerRight` out at each use instead of through `status`, let the compiler share the address and took the function from 42 wrong lines to 11 (PlayerControlJetSki).
 - **A loop pointer and counter in each other's registers, with the same setup (`addi rP, rB, off; li rI, 0`), can be `p = &Array[i];` at the top of the body instead of `p = Array;` and `p++`.**
-  Seen here: three loops of NameEntryDraw (`tile = &lbl_806568B4[i];`, `tile = &lbl_80656BFC[i];`), 543 masked wrong lines to 474 by try_variants.
-  Seen here too: the stores of a grid loop written `lbl_806568B4[idx].targetX = ...` with no pointer local put the element pointer and the `x` counter in the original's registers (NameEntryDraw, 444 to 364).
+  Seen here: three loops of NameEntryUpdate (`tile = &lbl_806568B4[i];`, `tile = &lbl_80656BFC[i];`), 543 masked wrong lines to 474 by try_variants.
+  Seen here too: the stores of a grid loop written `lbl_806568B4[idx].targetX = ...` with no pointer local put the element pointer and the `x` counter in the original's registers (NameEntryUpdate, 444 to 364).
 - **A loop pointer set up with no copy before the loop is `Array[i]`, even when the loop reads many fields.**
   Seen here: `Cameras[i].camPos.x` and `SunVisible[i]` matched, and `Camera* cam` with `cam++` added a `mr` and put the setup in another order (UpdateSunVisibility, 83 wrong lines to 0).
   Seen here too with a pointer parameter: `items[i].state`, `items[i].progress`... in every case of a `switch` matched, where `items->` with `items++` at the end of the loop gave the right instructions with the parameters and the pointer in other registers (MenuItemsHighlightUpdate, 98 wrong lines to 0 on the try_variants scale; its sibling MenuItemsHighlightInit matches with `items++`).

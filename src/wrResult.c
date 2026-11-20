@@ -31,12 +31,12 @@
 // wrNameEntry.c
 void NameEntryInit(void);
 void NameEntryEnd(void);
+void EndOfChallengeScreenUpdate(void);
 void NameEntryUpdate(void);
-void NameEntryDraw(void);
 void GenerateResultPasswordCode(void);
 void PrepareEndOfChallengeStrings(void);
-void DrawRecordNameEntryBackgroundMaybe(void);
-void DrawPasswordEntryBackgroundMaybe(void);
+void NameEntryDraw(void);
+void DrawEndOfChallengeScreen(void);
 
 void TEXGetGXTexObjFromPalette(TEXPalettePtr pal, GXTexObj* to, u32 id);
 void TEXReleasePalette(TEXPalettePtr* pal);
@@ -622,7 +622,7 @@ void ResultStateUpdate(void) {
             ResultScreenType = 9;
         }
         lbl_803324BC[8].color.a = lbl_80691D18;
-        NameEntryDraw();
+        NameEntryUpdate();
         if (lbl_80691B3C == 0 && lbl_80691D1C >= 0) {
             lbl_80691D1C = -16;
         }
@@ -687,7 +687,7 @@ void ResultStateUpdate(void) {
         }
         break;
     case 10:
-        NameEntryUpdate();
+        EndOfChallengeScreenUpdate();
         if (lbl_80691B50) {
             break;
         }
@@ -755,7 +755,7 @@ void ResultStateDraw(void) {
         DrawStuntResultsScreen();
         break;
     case 4:
-        DrawRecordNameEntryBackgroundMaybe();
+        NameEntryDraw();
         break;
     case 5:
         DrawRaceResultsScreen();
@@ -773,7 +773,7 @@ void ResultStateDraw(void) {
         DrawSaveMenuScreen();
         break;
     case 10:
-        DrawPasswordEntryBackgroundMaybe();
+        DrawEndOfChallengeScreen();
         break;
     }
     if (TransitionStateMaybe == 12 || (ScreenTransitionFlags & 0x80000000)) {

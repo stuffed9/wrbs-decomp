@@ -110,7 +110,7 @@ void NameEntryEnd(void) {
 }
 
 // The record name entry screen: a keyboard of 42 keys flies in, the player picks the letters of the name, then it flies out
-void NameEntryDraw(void) {
+void NameEntryUpdate(void) {
     s32 moved;
     s32 row;
     s32 idx;
@@ -596,7 +596,7 @@ void NameEntryDraw(void) {
     }
 }
 
-void DrawRecordNameEntryBackgroundMaybe(void) {
+void NameEntryDraw(void) {
     GXColor color = {0x80, 0xC4, 0xFF, 0x00};
     GXTexObj glyphTex;
     GXTexObj baseTex;
@@ -856,7 +856,7 @@ void GenerateResultPasswordCode(void) {
     }
 }
 
-void DrawPasswordEntryBackgroundMaybe(void) {
+void DrawEndOfChallengeScreen(void) {
     GXTexObj glyphTex;
     GXColor color = {0x80, 0xC4, 0xFF, 0x00};
     GXTexObj baseTex;
@@ -923,7 +923,7 @@ void PasswordEntryDraw(void) {
     }
     SetupWaveBGPerspective();
     GXSetZMode(GX_FALSE, GX_LESS, GX_FALSE);
-    DrawRecordNameEntryBackgroundMaybe();
+    NameEntryDraw();
     GXSetProjection(lbl_806567A4, GX_PERSPECTIVE);
     GXLoadPosMtxImm(lbl_806567E4, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
@@ -1002,7 +1002,7 @@ void PasswordEntryUpdate(void) {
     }
     if (lbl_80691B3C != 0) {
         prevFlag = lbl_80691B16;
-        NameEntryDraw();
+        NameEntryUpdate();
         if (lbl_80691B0C == 0) {
             return;
         }
@@ -1120,7 +1120,7 @@ void PasswordEntryUpdate(void) {
 // TODO: the logic follows the asm, but the original keeps row, idx, i and active in stack slots (0x8, 0xC, 0x10) and recomputes every address.
 // `volatile` locals and `#pragma optimization_level 0/1` did not reproduce it (880 wrong lines in both).
 // The result screen: the tiles of the text fly in, wait for A, then fly out
-void NameEntryUpdate(void) {
+void EndOfChallengeScreenUpdate(void) {
     s32 row;
     s32 idx;
     s32 i;

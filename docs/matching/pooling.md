@@ -54,7 +54,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Arrays that only the CPU reads (`RetireSplashParticles` at pool offset 0xD0) stay 16-byte aligned.
 - **One `.bss` blob can be several statics.**
   A `DVDFileInfo` (0x3C) followed by `GXTexObj[6]` at +0x3C: with one struct, MWCC folded the +0x3C into every access; with two statics it computed `base + i * 0x20 + 0x3C` once (InitFreeRoamMap).
-  Seen here too: wrNameEntry's 0xAC bytes at 0x80656BFC were a struct of 8 tiles and the name; the original steps the name with its own pointer from `addi rN, r31, 0x424`, which two objects gave (`NameEntryTile lbl_80656BFC[8]; char lbl_80656C9C[12];`, NameEntryDraw).
+  Seen here too: wrNameEntry's 0xAC bytes at 0x80656BFC were a struct of 8 tiles and the name; the original steps the name with its own pointer from `addi rN, r31, 0x424`, which two objects gave (`NameEntryTile lbl_80656BFC[8]; char lbl_80656C9C[12];`, NameEntryUpdate).
   The name has to be bigger than 8 bytes to stay in `.bss` (a `char[8]` went to `.sbss`), and 12 fills the gap to the next object.
 - **Record tables are probably `[course][rank]`.**
   `Table[i * 3 + j]` is not strength-reduced into pointer steps, `Table[i][j]` is (a 650-line diff became 0 in ResetGameDataToDefaults).
