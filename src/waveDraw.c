@@ -18,6 +18,7 @@
 #include <wr/wrGhost.h>
 #include <wr/wrWeather.h>
 #include <wr/filecontents.h>
+#include <placeholder.h>
 
 // Drawing the water surface: the textures that it samples (heightmap, height ramp, radial gradient,
 // the reflection and the copy of the framebuffer for refraction), its TEV setup and texgen matrices,
@@ -141,6 +142,9 @@ extern VisibleCells VisibleCellGrid_Reflection[5];
 void DrawAnimalReflections(void);
 extern GXTexObj JetSkiShadowTplTexObjs[2];
 extern f32 lbl_80691DD0; // scroll of the indirect texture in SetupJetSkiShadowDraw
+extern f32 WavePatchScaleNear;
+extern f32 WavePatchScaleSlope;
+extern f32 lbl_80690680; // the far distance of the wave patch scale, set in wave.c
 extern WavePatch WavePatchArray[];
 extern MtxPtr WavePatchViewMtx;
 extern Mtx44Ptr WavePatchProjMtx;
@@ -193,6 +197,151 @@ extern Mtx WorldYToHeightRampTexMtx_Bias5;
 extern Mtx WorldToCourseMapTexMtx;
 extern Mtx lbl_8039E200;
 extern u8 lbl_803997A0[]; // the save buffer of SaveOrRestoreStrongwaterKeepOverlayTexPatch
+
+// Draws the jetski reflection texture on a 16x16 piece of the wave patch, around the point halfway
+// between pos and where the segment from top to pos crosses the water.
+// TODO: the parameter names are guesses, and height is never read.
+// TODO: registers differ in the sqrtf result, the binary search and the grid clamp, and the stack slots
+// of a few int-to-float temps; `_` is 0x18 bytes of unknown locals between view and up.
+void DrawJetSkiShadow(s32 window, GXTexObj* tex, Vec* top, Vec* pos, BOOL full, f32 height) {
+    WavePatch* patch;
+    f32 t;
+    f32 hitX;
+    f32 hitZ;
+    f32 dx;
+    f32 dz;
+    s32 distSq;
+    f32 mid;
+    f32 lo;
+    f32 hi;
+    f32 scale;
+    s32 originX;
+    s32 originZ;
+    s32 x0;
+    s32 z0;
+    s32 i;
+    s32 j;
+    s32 row;
+    s32 nextRow;
+    f32 x;
+    f32 z;
+    Mtx m;
+    Mtx proj;
+    Mtx tmp;
+    Mtx view;
+    u8 _[0x18];
+    Vec up;
+    Vec a;
+    Vec b;
+    Vec eye;
+    Vec target;
+    f32 dist;
+
+    if (pos->y > top->y || top->y < CurrentWaterLevel) {
+        return;
+    }
+    patch = &WavePatchArray[window];
+    t = (top->y - CurrentWaterLevel) / (top->y - pos->y);
+    hitX = top->x - t * (top->x - pos->x);
+    hitZ = top->z - t * (top->z - pos->z);
+    hitX = 0.5f * (hitX + pos->x);
+    hitZ = 0.5f * (hitZ + pos->z);
+    dx = hitX - patch->projCenterX;
+    dz = hitZ - patch->projCenterZ;
+    distSq = dx * dx + dz * dz;
+    dist = sqrtf(distSq);
+
+    // Find the distance in the patch whose projection is dist (see the patch scale in wave.c)
+    lo = 0.0f;
+    hi = 8.0f * lbl_80690680;
+    for (;;) {
+        mid = 0.5f * (hi + lo);
+        if (mid * (WavePatchScaleNear + mid * (WavePatchScaleSlope * mid)) < dist) {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+        if (hi - lo < 1.0f) {
+            break;
+        }
+    }
+    scale = 0.5f * (hi + lo) / dist;
+
+    originX = patch->gridCenterX - (patch->gridDim / 2) * 64;
+    originZ = patch->gridCenterZ - (patch->gridDim / 2) * 64;
+    x0 = ((s32)(patch->projCenterX + scale * dx - originX) >> 6) - 8;
+    z0 = ((s32)(patch->projCenterZ + scale * dz - originZ) >> 6) - 8;
+    x0 = MAX_ZERO(x0);
+    z0 = MAX_ZERO(z0);
+    x0 = patch->gridDim - 16 - MAX_ZERO(patch->gridDim - 16 - x0);
+    z0 = patch->gridDim - 16 - MAX_ZERO(patch->gridDim - 16 - z0);
+
+    if (full) {
+        up.x = 0.0f;
+        up.y = 0.0f;
+        up.z = -1.0f;
+        target.x = JetSkis[window].position.x;
+        target.y = 20.0f + JetSkis[window].position.y;
+        target.z = JetSkis[window].position.z;
+        eye.x = target.x;
+        eye.y = 50.0f + target.y;
+        eye.z = target.z;
+        a.x = JetSkis[window].forwardDir.z;
+        a.y = -JetSkis[window].forwardDir.x;
+        a.z = 0.0f;
+        PSVECNormalize(&a, &a);
+        b.x = -JetSkis[window].forwardDir.x;
+        b.y = -JetSkis[window].forwardDir.z;
+        b.z = 0.0f;
+        PSVECNormalize(&b, &b);
+
+        // Rotate around the jetski so that the texture follows its heading
+        x = JetSkis[window].position.x;
+        z = JetSkis[window].position.z;
+        MTXScale(m, 0.0f, 0.0f, 0.0f);
+        m[0][0] = a.x;
+        m[0][2] = a.y;
+        m[1][1] = 1.0f;
+        m[2][0] = b.x;
+        m[2][2] = b.y;
+        m[0][3] = a.x * -x + a.y * -z;
+        m[2][3] = b.x * -x + b.y * -z;
+        m[0][3] += x;
+        m[2][3] += z;
+
+        C_MTXLookAt(view, &eye, &up, &target);
+        MTXLightPerspective(proj, 45.0f, 1.0f, 0.5f, -0.5f, 0.5f, 0.5f);
+        PSMTXConcat(proj, view, tmp);
+        PSMTXConcat(tmp, m, proj);
+        GXLoadTexMtxImm(proj, GX_TEXMTX2, GX_MTX3x4);
+    }
+
+    GXLoadTexObj(tex, GX_TEXMAP0);
+    GXSetNumTexGens(full ? 3 : 1);
+    GXSetNumTevStages(full ? 4 : 1);
+    if (full) {
+        GXSetNumIndStages(1);
+        GXSetTevIndirect(GX_TEVSTAGE1, GX_INDTEXSTAGE0, GX_ITF_8, GX_ITB_ST, GX_ITM_0, GX_ITW_0, GX_ITW_0, GX_TRUE,
+                         GX_FALSE, GX_ITBA_OFF);
+    }
+
+    GXSetArray(GX_VA_POS, &patch->vertsCur[x0 + z0 * patch->gridDim], sizeof(Vec));
+    for (j = 0; j < 16; j++) {
+        row = patch->gridDim * j;
+        nextRow = patch->gridDim + row;
+        GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 32);
+        for (i = 0; i < 16; i++) {
+            GXPosition1x16(row + i);
+            GXTexCoord2f32(i / 15.0f, j / 16.0f);
+            GXPosition1x16(nextRow + i);
+            GXTexCoord2f32(i / 15.0f, (j + 1) / 16.0f);
+        }
+    }
+    if (full) {
+        GXSetNumIndStages(0);
+        GXSetTevDirect(GX_TEVSTAGE1);
+    }
+}
 
 // Projects the jetski shadow textures from the camera, with an indirect texture that wobbles them
 void SetupJetSkiShadowDraw(void) {
@@ -554,7 +703,7 @@ void RenderWaterHeightmapToTexture(void) {
 }
 
 // TODO: the original reaches the matrices from the TU's pooled .bss base (CurWaterGradient), which needs
-// the .bss laid out in the original's order (first use in code, so DrawJetSkiShadow and the other
+// the .bss laid out in the original's order (first use in code, so InitWaterRendering and the other
 // functions above must come first); the frame is 0x10 smaller
 void UpdateWaterTexGenMatrices(void) {
     f32 lo;

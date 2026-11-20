@@ -29,6 +29,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A float division of the outer counter before the inner loop starts (`fdivs` right before a call like `GXBegin`) is a local set per row: MWCC does not hoist it out of an inner loop that has calls or volatile stores.**
   Seen here: `t0 = (f32)y / 6144.0f; t1 = (f32)y1 / 6144.0f;` above `GXBegin`, used by the two vertices of each column, gave the original's two `fdivs` per row; `(f32)y / 6144.0f` written in the column loop was divided again at each vertex (WaveBGDrawVariantA, WaveBGDrawVariantB).
   The same locals did not help WaveBG_DrawWaterMeshMaybe (410 to 412 by `try_variants.py`), whose original divides per vertex.
+- **An outer counter's int-to-float conversion inside an unrolled inner loop (only its `xoris` before the loop), then an `fmuls` by a power-of-two reciprocal, is a division by a power of two written in the inner loop.**
+  MWCC turns `j / 16.0f` into `* 0.0625f` after loop-invariant motion, so the conversion stays in the loop; `j * (1.0f / 16)` was hoisted whole, with the `fmuls`, above the inner loop.
+  Seen here: `GXTexCoord2f32(i / 15.0f, j / 16.0f)` in the column loop, where the `* (1.0f / 16)` spelling (with or without a `(f32)` cast, either operand order) left 230 lines wrong with registers masked and the division left 44, all of them stack offsets (DrawJetSkiShadow).
 - Loops only unroll when the counter is exactly `int` (not `s32`).
   (Not always: `StopAllRumble`'s 4-store loop unrolled with an `s32` counter too.)
   An unrolled loop can still grow the stack frame: 4 stores in a row with a frame 0x10 too big were a `for` loop.

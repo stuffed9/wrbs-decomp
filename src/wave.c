@@ -141,8 +141,6 @@ extern s32 WavePatternMasks[]; // TODO: defined in the .rodata of this file
 extern s8 JetSkiLodPerWindow[4][8];
 extern GXTexObj JetSkiShadowTexObj[];
 void SetupWaterSurfaceDraw(void);
-// TODO: the parameter names are guesses; this is in the TU after waveDraw.c
-void DrawJetSkiShadow(s32 window, GXTexObj* tex, Vec* top, Vec* pos, BOOL full, f32 height);
 extern s32 SmthWaveCourseMinX;
 extern s32 SmthWaveCourseMinY;
 extern s32 SmthWave_K_texW__worldSizeX;
