@@ -63,7 +63,6 @@ extern s16 lbl_80691B54;
 extern s16 lbl_80691B56;
 extern s32 lbl_80691B2C;
 extern s16 NormalChampionshipCleared[4];
-extern char lbl_802E54BC[];
 void UnpackTexPalette(TEXPalettePtr pal);
 extern s16 lbl_80691B5A;
 extern s16 PasswordAcceptedOrDolphinMode;
@@ -751,7 +750,7 @@ void PasswordEntryUpdate(void) {
         lbl_80690C48[1] = ' ';
         lbl_80690C48[0] = ' ';
         lbl_80691B2C = 0;
-        if (strcmp(lbl_80656C9C, lbl_802E54BC) == 0) {
+        if (strcmp(lbl_80656C9C, "DLPHNMOD") == 0) {
             lbl_80691B5A = 0;
             lbl_80691B58 = 0x10;
             lbl_80691B54 = 0;

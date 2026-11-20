@@ -26,12 +26,10 @@
   Those stubs (0x80153570) are `dolphin/amcstubs/AmcExi2Stubs.c`, linked too; this build has no `AMC_IsStub`.
   `mem_TRK.c` and `__exception.s` live in the `.init` chunks.
 - **Data splits.** Every library TU has its data ranges in `splits.txt` (proposed by `tools/propose_sdk_data_splits.py`, see docs/matching/tools.md), except `dolphin/base/PPCArch.c`, `dolphin/os/OSLink.c` and `dolphin/os/OSMutex.c`, which have none.
-  These game TUs have no data ranges yet, which a TU needs before it can be linked: wrAnimal.c and wrNameEntry.c.
+  This game TU has no data ranges yet, which a TU needs before it can be linked: wrAnimal.c.
   Some TUs have only part of their data (wrMusic.c, wrBuoy.c without `.bss` and `.sbss`): see their entries below.
-  wrNameEntry.c's `.data` is 0x802E5380-0x802E5560 (up to wrWeather's 32-aligned TPL), but it is not split yet: with it, EndOfChallengeScreenUpdate gets worse (710 to 729 wrong lines), since our literals come out in another order.
-  The original has the `NameEntryUpdate: ...` messages and NameEntryUpdate's jump table before `DLPHNMOD` (PasswordEntryUpdate) and the challenge strings, and EndOfChallengeScreenUpdate's jump table last; NameEntryUpdate (written, right after NameEntryEnd in `.text` and in the source) uses the same two messages first, and MWCC merges equal literals.
-  The other functions of the source are not in `.text` order yet (PrepareEndOfChallengeStrings, PasswordEntryDraw...): put them in order, then split.
-  Its `.bss` isn't split either: NameEntryUpdate matches apart from its jump table labels, but the pool offsets of PasswordEntryUpdate and PrepareEndOfChallengeStrings are still off.
+  wrNameEntry.c has only its `.data` (0x802E5380-0x802E5560, matching the DOL; the last 4 bytes are padding before wrWeather's 32-aligned TPL).
+  Its `.bss` (the pool from `NameEntryTPLDVDFileInfo`), `.sbss`, `.sdata` and `.sdata2` are not split yet; the pool offsets of NameEntryUpdate and PrepareEndOfChallengeStrings already match, those of PasswordEntryUpdate don't.
   wave.c has only its `.data`
  (0x80250460-0x80250888, matching): its `.bss` pool, `.sdata`, `.sbss` and `.sdata2` objects are still `extern`.
 - **wrMain.c data.** All 23 functions are written, and 21 match; `main` and `WaveRaceHWInit` don't (see their `TODO`).
