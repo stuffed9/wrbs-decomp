@@ -30,8 +30,7 @@
   Some TUs have only part of their data (wrMusic.c, wrBuoy.c without `.bss` and `.sbss`): see their entries below.
   wrNameEntry.c has only its `.data` (0x802E5380-0x802E5560, matching the DOL; the last 4 bytes are padding before wrWeather's 32-aligned TPL).
   Its `.bss` (the pool from `NameEntryTPLDVDFileInfo`), `.sbss`, `.sdata` and `.sdata2` are not split yet; the pool offsets of NameEntryUpdate and PrepareEndOfChallengeStrings already match, those of PasswordEntryUpdate don't.
-  wave.c has only its `.data`
- (0x80250460-0x80250888, matching): its `.bss` pool, `.sdata`, `.sbss` and `.sdata2` objects are still `extern`.
+  wave.c has only its `.data` (0x80250460-0x80250888, matching): its `.bss` pool, `.sdata`, `.sbss` and `.sdata2` objects are still `extern`.
 - **wrMain.c data.** All 23 functions are written, and 21 match; `main` and `WaveRaceHWInit` don't (see their `TODO`).
   Its `.data` (0x80173DA0-0x80250460) is in splits.txt and matches the DOL: four embedded TPLs extracted by dtk (`CourseCharaVideoMaskTexPalette`, `DiscErrorMsgTexPalette`, `OpeningTexPalette`, `FontTexPalette`, back to back, 0xDC260 bytes), then from 0x80250000 the file name strings, `MiscFileNames`, `IdentityMtx`, the state names, `main`'s jump table and the other strings.
   `IdentityMtx` is global (image.c, waveDraw.c, wrhudmap.c, wrReward.c and wrTutorial.c use it); its z row has a -1 translation, so the name is not accurate.
@@ -43,8 +42,7 @@
   The labels in symbols.txt still cover it with dtk's guesses (`lbl_8016D678` size 0x1C8, `lbl_8016D864` size 0xFC).
   wrRainDroplets.c was split off at `0x8002EF00` (see its commit); both file names are guesses.
   wrEffects.c's `.data` (0x8025AEE0-0x8025AF30: `RetireSplashDistBehind`, `FireworkColors`, `FireworksSound`) is in splits.txt and matches.
-  wrRainDroplets.c's `.data`
- (0x8025AE90-0x8025AEE0: `RainDropletIndTexMtx`, `RetireSplashThrowsDroplets`) is in splits.txt and matches; its other sections are not split.
+  wrRainDroplets.c's `.data` (0x8025AE90-0x8025AEE0: `RainDropletIndTexMtx`, `RetireSplashThrowsDroplets`) is in splits.txt and matches; its other sections are not split.
 
 - **The old wrAnimData.c range (0x8005D1C0-0x8007B15C) is eight TUs**, split where the `.sdata2` pool starts over: each group has its own `1.0f` and no function uses constants from two groups.
   wrRider.c (InitHullConstraintRestLengths .. LevelBasisPitchWhenSlow), wrAnimData.c (BuildUnusedAnimPoseStub .. BlendRiderPoseMaybe; the name is proven by `CopyAnimFromARAMToSRAM`'s panic string), wrRiderPose.c (ComputeRiderLeanPoseBlendMaybe .. BuildRegularPose), wrRiderAnim.c (ResetRiderPoseStateMaybe .. OnAnimFinishedMaybe), wrRiderPlayer.c, wrRiderCpu.c, wrRiderReward.c (the three rider state machines) and wrRiderStuntPose.c (BuildStandingPose .. BuildFlipSubPose).
@@ -74,9 +72,8 @@
   Missing: `CustomColorSwatchColors` (still `extern`), the literal `"Cloudy-Rainy"` and the 5-entry weather name table after it (`lbl_802D68B0`; the other names are in `.sdata`), the four `ChampionshipForecasts*` tables, and `"***** %s\n"` (no code references it: a stripped function's string?).
   Order: `MainMenuModeIconDescriptors` to `OptionsSubmenuDescriptors` come after MainMenuApplySubmenuSelection's jump table, so they can be defined just before MainMenuGameModeListDraw, their first user; `CourseIconX*` come after CourseSelectUpdate's jump table.
   Not solved: the literals of `CharMoviesPathArray` (`.rodata`, 6th object of `wrMainMenuData.h`) sit after `OptionsSubmenuDescriptors`, near CharacterSelectUpdate, its only user; as a function-local `static const` there the table moves to the end of `.rodata`.
-  `CourseVariantUnlocked` is compared with `cmpwi` after `lbz`,
- so it is plain `char` here (declared `u8` in wrResult.c and wrSaveData.c).
-- **wrAnimal.c** is one TU (`find_tu_boundaries.py` finds no boundary inside it); all 63 functions are written, and 46 match.
+  `CourseVariantUnlocked` is compared with `cmpwi` after `lbz`, so it is plain `char` here (declared `u8` in wrResult.c and wrSaveData.c).
+- **wrAnimal.c** is one TU (`find_tu_boundaries.py` finds no boundary inside it); all 63 functions are written, and 49 match.
   Its `.data` strings are reached from the pool base `lbl_8025FD60` (`addis; subi`), so VerifyQuickViewScene waits for `.data`.
   Its `.bss` from `0x805A4E70` holds `Animals`, `AnimalOBBs`, `AnimalPrisms` (128 entries, the limit in RegisterAnimalPrisms), then `lbl_805ADB08` (80 `FileContents`, one per animal type, filled by InitAndLoadAnimals), `lbl_805ADD88` (80 `DVDFileInfo` copies of the Animals.all file info), `AnimalsAllEntryTable` and `AnimalQvStructArray`.
   `AnimalTypes`, `ScenePointer`, `ObjectPointer` and its other `.sbss` globals are still `extern`.
@@ -112,9 +109,6 @@
 
 - Game code is GC/1.0, 1.1 or 1.2.5 (not 1.2.5n, not 1.3+). Using 1.2.5 for now. Look out for any
   function that matches on one of these but not the others.
-- **`OnMusicStreamStatusFetched` (0x8003E260)** has a dead `0 > x` comparison and spills `result` to a
-  0x18 stack frame. Closest attempt: a local `MusicStreamStatus st; st.word = result; Music.audioStatus = st;`
-  and a dead `if (st.word < 0) {}`, but the dead compare, its registers and the stack slot still differ (see wrMusic.c).
 - `tools/rewrite_search.py` searches the source-level fixes of `docs/matching/` (see docs/matching/tools.md); add a rewrite kind to it when a new note describes a source change that could be tried mechanically.
   Not covered yet: register-only differences (the remaining near-misses, like `RegisterAnimalPrisms` and `DrawHeadIconGridHUD`, are all of that kind), a pointer local for an array element, inlined helpers that don't exist yet, and loop shapes.
   Two fixes found by hand on top of its leads could be kinds: the order of the steps of a `for` (`dst++, src++, j++`), and `x * (1.0f / n)` as `x / n.0f` (both in docs/matching/loops.md and in UpdateBreakables).
@@ -263,7 +257,7 @@
   The file name is a guess.
   The boundary comes from a gap in `.data` before the `EditMeshInit` string, which is 8-aligned, and it also explains why the Draw functions call the small `SetMaterialTextures` through `bl`.
   Whether `lbl_80691338` belongs here is unknown: its `.sbss` could be split at 0x80691338, and for now `binView.c` defines it.
-- **wrSetCourse.c** (course layout from the .env file, course-out buoys and their grid, area checks): 24 of 30 functions match, ignoring symbol names; the TU stays `NonMatching`.
+- **wrSetCourse.c** (course layout from the .env file, course-out buoys and their grid, area checks): 25 of 30 functions match, ignoring symbol names; the TU stays `NonMatching`.
   Close: `InitRaceLayoutFromEnvFile` and `InitJumpQv` differ by registers in a few lines.
   `InitJumpQv` skips `r3` and `r5` for the file pointer and the offsets, as if two more values were live; spellings with a `FileContents*` local or direct reads were not closer.
   Mostly registers, with the right structure: `InitBuoys_800c0688`, `AddCourseOutBuoys_ByDifficulty` and `LoadStuntLayoutFromBlock` (also 0x20 bytes of frame short, which an inlined helper for its buoy loop doesn't explain).
@@ -294,7 +288,6 @@
   All its data is split and matches: `ARCCOS_TABLE` (`.data`, generated into `src/mathUnk_80099F88Data.h` by `tools/gen_math_data.py`), `SinTable` (`.bss`), `randNext` (`.sdata`) and the `.sdata2` constants.
   mathUnk_8009AA40.c has no data.
 
-- **wrSoundQueue.c** is linked (`Matching`).
 - **quickView.c** is linked (`Matching`). `FallbackTexObjMaybe` had to be `static` to come before `lbl_805A4448` in `.bss`.
   `lbl_805A4448` (0xF8 bytes) is passed to `BinViewInitDynamic`, which ignores it.
 - **wrLoader.c** is linked (`Matching`). Only `LoaderAddFile` and `LoaderIsQueueEmpty` are left; the
@@ -315,19 +308,11 @@
 - **wrIntroMovie.c** is linked (`Matching`). `lbl_80691A08` is cleared by `IntroMovieInit` and never
   read.
 - **THPDraw.c** is linked (`Matching`). It is the SDK's THP player sample, modified by NST (see the comment at the top of the file).
-- **Stack padding added for the frame size.** Unknown padding is `PAD_STACK(n)`, or `u8 _[n];` where
-  its position matters (include/placeholder.h; grep `PAD_STACK\|u8 _\[`): `DrawPtclObj`,
-  `CheckResetRequest`, `QuitRaceToMenu`. Plausible leftover locals are named and commented
-  `// unused, needed for the stack frame size`: `QvInitDynamicNODVDLOAD` (2). That's
-  common enough that it may be something else (a macro, an inline, a compiler setting). Revisit when
-  we know more.
-- **wrRumble.c** is linked (`Matching`).
 - **wrhudmap.c**: all functions and data written; everything matches except register allocation in
   `DrawMiniMap`'s arrow position math (f1/f3/f5/f6 temporaries). Its frame needs two float locals
   (`centerX`/`centerZ` are a guess). About 35 minutes of permuter got 5700 to 3590, with noise only
   (temps, `inline_fn`s, comma expressions). `lbl_80691E40` (map y offset, set by wrStatus) not renamed.
-- **wrPad.c** is linked (`Matching`).
-  `PadStatus` and the `Button*Bitfield` arrays are at the start of `.bss`, outside wrPad's range: maybe common `.bss`, owner unknown.
+- **wrPad.c**: `PadStatus` and the `Button*Bitfield` arrays are at the start of `.bss`, outside wrPad's range: maybe common `.bss`, owner unknown.
   `PlayerPadIdxMaybe[n]` is always set to `n`, so its purpose is unclear.
 - **wrjetskishadow.c**: `InitJetSkiShadow` and `FreeJetSkiShadow` match, and the data layout matches.
   `RenderP1JetSkiShadowTexture` differs only in three registers of its last draw loop (see the TODO there).
@@ -468,7 +453,7 @@
   The old `M_PI` symbol is an `.sdata` float with the truncated value `3.14159f`, used only here, now `Pi`.
   `ButtonDownBitfield` compares signed here (`cmpwi`), while wrPause declares it `u32`; the shared declaration needs checking.
   The owner of `SoundTestCheatEnabled` and `SoundTestCheatCharacter` is `soundstack.c`, by address and by who reads them.
-- **MTHPMain.c** (the .mvm movie player, see `docs/MVM movie format.md` in the project root): 27 of 30 functions match; the data is split and named.
+- **MTHPMain.c** (the .mvm movie player, see `docs/MVM movie format.md` in the project root): all but three functions match; the data is split and named.
   `MTHPCalcNeedMemory`, `MTHPSetBuffer` and `MTHPAdvanceFrameAndDecode` differ in registers and have 8 unexplained bytes of frame each (`PAD_STACK(8)`).
   In `MTHPAdvanceFrameAndDecode` the original puts `now` above the constant 0 (r31/r30 vs r27), and an inlined helper returning the elapsed frames explains the frame without the pad, but it does not change those registers, so it is not committed.
   In `MTHPSetBuffer`, a copy of `p->header->frames` before the non-streaming loop gets slightly closer (52 to 49 wrong lines), which is not enough to commit.

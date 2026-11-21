@@ -11,6 +11,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **Code repeated in each branch is in the source.**
   MWCC doesn't duplicate tails, so if every branch ends with the same store, write it in every branch (SoundQueueUnlink).
   Seen here too with a computation: an int-to-float conversion and a product in each arm of `if (sv->track != 0xFF)` were `voiceVol = ...` written in both arms (ZeroOffsetHandler, 89 wrong lines to 18, not solved yet); with one variable for `vol` and `f` (`vol *= ...` in one arm only, the `else` arm only the shared line), the arms came out merged again.
+- **`addi rIdx, rIdx, 2; b <loop test>` after every rejected check of a loop body is a `while` loop with `idx++; continue;` in each check**, not a `for` step.
+  A `for (; (n = *idx) != 0; idx++)` with plain `continue`s gives one shared increment block, and the loop-invariant constants are loaded before the `b` into the loop instead of at the test.
+  Seen here: `while ((n = *idx) != 0) { ...; if (e1 < 0.0f) { idx++; continue; } ... }` with the increment at the end of the body too where it doesn't return (GetPointPenetrationInTerrain 64 wrong lines to 0, ProbeTerrainTriangle 58 to 0, CollideHullWithStaticTerrain 96 to 0, with the `int` fix in regalloc-case-log-2.md); the wall versions of the same grid walk use the `for` form.
+  `if (dist < 0.0f || dist > 16.0f)` gives one increment for both compares, so each compare is its own `if`.
 - **The same decrement in both arms (`cmpwi rX, 0; ble else; subi; sth; b end; else: subi; sth; ...`) is written in both arms**: `if (t > 0) { t--; } else { t--; anim = ANIM_NONE; }`.
   Seen here: `if (t-- <= 0) anim = ANIM_NONE;` gave one `subi; extsh.; sth; bgt` (BuildRegularPoseDolphinMode, 539 to 453 in `try_variants.py`).
 - **Store then re-read** (`stw; lwz; cmpwi`) means two statements: `x--; if (x == 0)`, not `if (--x == 0)`, which gives `subic.`.

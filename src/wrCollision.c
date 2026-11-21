@@ -231,15 +231,15 @@ void CollideHullWithStaticWalls(JetSki* jetSki, JetSki* hull) {
 }
 
 void CollideHullWithStaticTerrain(JetSki* jetSki, JetSki* hull) {
-    s16 i;
     s16 j;
     s16 speed;
     HullPoint* p;
     HullPoint* q;
-    s32 x;
-    s32 z;
+    int x;
+    int z;
     u16* cell;
     u16* idx;
+    s16 i;
     s32 n;
     TerrainTriangle* tri;
     f32 dx;
@@ -268,18 +268,21 @@ void CollideHullWithStaticTerrain(JetSki* jetSki, JetSki* hull) {
             cell = &TerrainGridCells[(x >> TerrainGrid->cellShiftX) | ((z >> TerrainGrid->cellShiftZ) << TerrainGrid->rowShift)];
         }
         idx = &TerrainGridIndexList[*cell];
-        for (; (n = *idx) != 0; idx++) {
+        while ((n = *idx) != 0) {
             tri = &TerrainTriangles[n];
             dx = tri->point.x - p->pos.x;
             dy = tri->point.y - p->pos.y;
             dz = tri->point.z - p->pos.z;
             if (dx * tri->edge1.x + dy * tri->edge1.y + dz * tri->edge1.z < 0.0f) {
+                idx++;
                 continue;
             }
             if (dx * tri->edge2.x + dy * tri->edge2.y + dz * tri->edge2.z < 0.0f) {
+                idx++;
                 continue;
             }
             if (dx * tri->edge3.x + dy * tri->edge3.y + dz * tri->edge3.z < tri->edge3Dist) {
+                idx++;
                 continue;
             }
             dist = dx * tri->normal.x + dy * tri->normal.y + dz * tri->normal.z;
@@ -290,11 +293,16 @@ void CollideHullWithStaticTerrain(JetSki* jetSki, JetSki* hull) {
                 p->groundNormalMaybe.z = tri->normal.z;
                 p->groundSurfaceType = tri->surface;
             }
-            if (dist < 0.0f || dist > 16.0f) {
+            if (dist < 0.0f) {
+                idx++;
                 continue;
             }
-            impact = -p->vel.x * tri->normal.x - p->vel.y * tri->normal.y - p->vel.z * tri->normal.z;
-            if (impact <= 0.0f) {
+            if (dist > 16.0f) {
+                idx++;
+                continue;
+            }
+            if ((impact = -p->vel.x * tri->normal.x - p->vel.y * tri->normal.y - p->vel.z * tri->normal.z) <= 0.0f) {
+                idx++;
                 continue;
             }
             p->flags |= 4;
@@ -346,6 +354,7 @@ void CollideHullWithStaticTerrain(JetSki* jetSki, JetSki* hull) {
                     }
                 }
             }
+            idx++;
         }
     }
 }
@@ -355,12 +364,12 @@ void CollideHullWithStaticTerrain(JetSki* jetSki, JetSki* hull) {
 f32 ProbeTerrainTriangle(HullPoint* probe) {
     f32 px;
     f32 pz;
-    s32 x;
-    s32 z;
+    int x;
+    int z;
     u16* cell;
-    u16* idx;
     s32 n;
     TerrainTriangle* tri;
+    u16* idx;
     f32 dx;
     f32 dy;
     f32 dz;
@@ -382,18 +391,21 @@ f32 ProbeTerrainTriangle(HullPoint* probe) {
         cell = &TerrainGridCells[(x >> TerrainGrid->cellShiftX) | ((z >> TerrainGrid->cellShiftZ) << TerrainGrid->rowShift)];
     }
     idx = &TerrainGridIndexList[*cell];
-    for (; (n = *idx) != 0; idx++) {
+    while ((n = *idx) != 0) {
         tri = &TerrainTriangles[n];
         dx = tri->point.x - px;
         dy = tri->point.y - probe->pos.y;
         dz = tri->point.z - pz;
         if (dx * tri->edge1.x + dy * tri->edge1.y + dz * tri->edge1.z < 0.0f) {
+            idx++;
             continue;
         }
         if (dx * tri->edge2.x + dy * tri->edge2.y + dz * tri->edge2.z < 0.0f) {
+            idx++;
             continue;
         }
         if (dx * tri->edge3.x + dy * tri->edge3.y + dz * tri->edge3.z < tri->edge3Dist) {
+            idx++;
             continue;
         }
         dist = dx * tri->normal.x + dy * tri->normal.y + dz * tri->normal.z;
@@ -1509,12 +1521,12 @@ f32 GetPointPenetrationInWalls(f32 x, f32 z, f32* outNormalX, f32* outNormalZ) {
 // If the point is less than 16 units under a terrain triangle, returns the depth and the triangle's normal.
 // Otherwise returns 0.
 f32 GetPointPenetrationInTerrain(f32 x, f32 y, f32 z, f32* outNormalX, f32* outNormalY, f32* outNormalZ) {
-    s32 cx;
-    s32 cz;
+    int cx;
+    int cz;
     u16* cell;
-    u16* idx;
     s32 n;
     TerrainTriangle* tri;
+    u16* idx;
     f32 dx;
     f32 dy;
     f32 dz;
@@ -1536,23 +1548,31 @@ f32 GetPointPenetrationInTerrain(f32 x, f32 y, f32 z, f32* outNormalX, f32* outN
         cell = &TerrainGridCells[(cz >> TerrainGrid->cellShiftZ) | ((cx >> TerrainGrid->cellShiftX) << TerrainGrid->altRowShift)];
     }
     idx = &TerrainGridIndexList[*cell];
-    for (; (n = *idx) != 0; idx++) {
+    while ((n = *idx) != 0) {
         tri = &TerrainTriangles[n];
         dx = tri->point.x - x;
         dy = tri->point.y - y;
         dz = tri->point.z - z;
         if (dx * tri->edge1.x + dy * tri->edge1.y + dz * tri->edge1.z < 0.0f) {
+            idx++;
             continue;
         }
         if (dx * tri->edge2.x + dy * tri->edge2.y + dz * tri->edge2.z < 0.0f) {
+            idx++;
             continue;
         }
         if (dx * tri->edge3.x + dy * tri->edge3.y + dz * tri->edge3.z < tri->edge3Dist) {
+            idx++;
             continue;
         }
         nx = tri->normal.x;
         dist = dx * nx + dy * tri->normal.y + dz * tri->normal.z;
-        if (dist < 0.0f || dist > 16.0f) {
+        if (dist < 0.0f) {
+            idx++;
+            continue;
+        }
+        if (dist > 16.0f) {
+            idx++;
             continue;
         }
         *outNormalX = nx;
