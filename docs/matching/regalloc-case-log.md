@@ -139,6 +139,7 @@ When an address `addi`/`mr` differs, or a base or element pointer is in the wron
   Seen here: the original keeps `&JetSkis[0]` in r31 through the lesson `switch`, reuses r31 for a constant 1 in one branch, and rebuilds the address with `lis`/`addi` after the `switch` and in a few branches.
   `JetSki* jetSki = &JetSkis[0];` for the `switch` and `JetSkis[0].field` in those branches and after it took the function from 280 wrong lines to 44; `JetSkis[0]` everywhere left the address out of r31, and `jetSki` everywhere used one more saved register (TutorialCheckSuccessConditionsMaybe_800e5298).
   Seen here too: `addi r30, r3, Cameras@l` in the prologue is `camera = &Cameras[0];` at the top, and `&JetSkis[0]` in r31 for one block is `player = &JetSkis[0];` there; without `player`, CSE kept `&JetSkis[0].position.x` and `.z` in two registers (UpdateRaceSfx, 393 to 244 wrong lines with both).
+  Seen here too: `lis r7, Cameras@ha` as the first instruction and `addi r29, r7, Cameras@l` among the first loads, then `0x20(r29)`, `0x28(r29)`, `0x70(r29)`, `0x74(r29)` in two late blocks, is `Camera* camera = Cameras;`; `Cameras[0].camPos.x` and the others put each field address in its own saved register, r28 to r31 (UpdateTutDolphinAnimal, 352 to 55 wrong lines with symbol names masked, together with declaring `oldX` before `oldY`).
 
 ## Parameters
 
