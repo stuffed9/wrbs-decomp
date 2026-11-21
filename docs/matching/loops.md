@@ -127,6 +127,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **The start of a strength-reduced offset as a copy of the counter (`li rJ, 0; addi rO, rJ, 0`) where ours loads 0 (`li rO, 0`)** (not solved).
   The copy is what MWCC's `StrengthReduction.c` emits for a counter whose `li 0` reaches the loop, and in our source it happens to the counter's later loops but not to its first one.
   Seen here: in the inner sub-mesh loops of the jetski draw functions (DrawJetSkiLod0Menu and 12 others, 1 wrong line each), the permuter matched DrawJetSkiLod0Reward only by giving `j` a use before the loop (`j = GX_PNMTX0` passed as an argument); using `j` for the first loop fixes `j` and breaks `i`, `j = 0` at the top is dropped, and `i = j = 0` changes nothing.
+  Seen here the other way round: the original starts the window offset of an inner loop with `li r26, 0` where ours copies the counter (`li r23, 0; addi r26, r23, 0`), in UpdateJetSkiSprayParticles' loop over the windows; not solved.
+- **The strength-reduced pointer steps at the bottom of a loop come in the order of each array's first use in the body.**
+  Seen here: the original steps `sJetSkiViewPosMtx[i]` (`+0x3C0`) before `JetSkiHorizSpeed[i]` (`+4`), and `mtx = sJetSkiViewPosMtx[i][19];` written before `speed = JetSkiHorizSpeed[i];` gave that order (UpdateJetSkiSprayParticles).
 - **The step of a second induction variable comes right after the counter's `addi; cmpwi`, before the strength-reduced pointer steps.**
   Seen here: `x = 70; for (i = 0; i < 8; i++) { ...; x += 60; }` and `for (x = 70, i = 0; i < 8; x += 60, i++)` both matched, where `for (i = 0, x = 70; i < 8; i++, x += 60)` put `addi x` after the pointer steps (DrawCharacterSelectIconRowDimmed 2 wrong lines to 0, DrawCharacterSelectIconRow 20 to 0).
 - **A bit mask stepped by `slwi rB, rB, 1` in an unrolled loop (the first iteration an `ori 1`) is a mask variable, not `1 << i`.**

@@ -10,6 +10,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **Real spills: `stfs` right after a value is computed, `lfs` of the same slot later, with f14 to f31 all saved.**
   The spilled float locals get their slots in declaration order, from the highest address down, so reorder the declarations to put them at the original's offsets.
   Seen here: 11 spilled locals of WavePatch_ComputeRefractionTexCoordsAndTangents landed in the original's order once declared `halfW, offsetX, offsetY, camX, camY, camZ, halfH, centerX, centerY, distortX, distortZ` (475 masked wrong lines with the earlier order).
+- **A spilled float reloaded with `lfs` is a named `f32` local, one reloaded with `lfd` is a compiler temporary.**
+  Named locals spill to their own 4-byte slots; the constants and loop-invariant expressions that MWCC hoists spill to 8-byte slots.
+  Seen here: `speed`, `alpha`, `spread` and `damp` set before the particle loop of UpdateJetSkiSprayParticles sit in 4-byte slots in both builds, and `speed / 10.0f` and `2.0f * speed / 40.0f`, written inline in the loop, in 8-byte slots like the original's.
+  `speed / 15.0f` and `speed / 30.0f` in registers, computed before the hoisted temporaries, matched as named locals set before the loop (`widen`, `grow`), not as inline expressions.
 - **An extra `stfd`/`lfd` pair of a loop constant, with every FPR saved, is one register too many in the loop, often from statement order.**
   Seen here: in a loop that computes a vertex's view-space `vx`, `vy`, `vz` from three matrix rows, computing `vz` first spilled the `5e-5f` constant to an 8-byte slot; `vx`, `vy`, `vz` in that order freed a register, removed the spill and took the function from 475 masked wrong lines to 243 (WavePatch_ComputeRefractionTexCoordsAndTangents; the permuter found it).
 - **Local structs stay in registers only when touched field by field.**

@@ -37,9 +37,10 @@
   `IdentityMtx` is global (image.c, waveDraw.c, wrhudmap.c, wrReward.c and wrTutorial.c use it); its z row has a -1 translation, so the name is not accurate.
   Its `.bss` pool is 0x80345DE0 to 0x803463C8 and is already defined in `src/wrMain.c` in the original's order; its first 0x38 bytes (`lbl_80345DE0`) are used by no code in the TU.
   Its `.sbss`/`.sdata` globals (`GameStateInitFunc`, `XfbA`, `pRenderMode`, `lbl_8069065C`...) are still `extern`.
-- **wrEffects.c** (jetski water effects, retire splash, fireworks): `UpdateJetSkiSprayParticles` is not written yet.
-  `UpdateJetSkiWakes` waits for the `.rodata` pool: it reads `lbl_8016D698` as `lbl_8016D678 + 0x28`, so the pool's objects have to be `static` in the TU, and their extent (up to at least `0x8016D898`) comes from `UpdateJetSkiSprayParticles`.
-  Its `.rodata` (from `0x8016D678`, pooled) is still `extern`: `UpdateJetSkiSprayParticles` reads more objects in it, and two `Vec[4][4]` local initializers sit at `0x8016D8A0` and `0x8016D960`.
+- **wrEffects.c** (jetski water effects, retire splash, fireworks): every function is written; 11 of 18 don't match yet.
+  Its `.rodata` (0x8016D678-0x8016DA20) is defined as `static const` tables in address order, in splits.txt, and matches byte for byte; it ends with the `Vec[4][4]` initializers of `UpdateJetSkiSprayParticles` and `UpdateRetireSplashParticles`.
+  Two of its tables (`lbl_8016D6B0`, 22 floats, and `lbl_8016D88C`, 5 floats) are read by no code.
+  The labels in symbols.txt still cover it with dtk's guesses (`lbl_8016D678` size 0x1C8, `lbl_8016D864` size 0xFC).
   wrRainDroplets.c was split off at `0x8002EF00` (see its commit); both file names are guesses.
   wrEffects.c's `.data` (0x8025AEE0-0x8025AF30: `RetireSplashDistBehind`, `FireworkColors`, `FireworksSound`) is in splits.txt and matches.
   wrRainDroplets.c's `.data`

@@ -67,6 +67,10 @@ What reserves a slot:
   Moving `scaleY` and `offsetY` before `nearW` (vertical terms first, then horizontal) then lined up the other conversion slots too.
   A struct or array local reserves its slot even when it lives in registers.
   A constant local that MWCC folds at every use keeps its slot.
+  So does a local assigned once and read once in the same block, which MWCC folds into its use.
+  Seen here: the view-space `x` and `y` of UpdateJetSkiSprayParticles each left an unused 4-byte slot; moving one declaration at a time after the last `Vec` showed which locals own the holes.
+  The original's holes under `corners`, `v` and `right` then gave the declaration order `corners, <slot>, v, x, right, y`, and every object above them moved to the original's offsets.
+  Spilled scalars (`s16` counters reloaded with `lha`) are laid out above all those locals whatever their declaration position: moving the seven `s16` declarations after the `Vec`s changed nothing (same function).
   Seen here: 8 unexplained bytes between a `GXColor` and its argument copy were `f32 u = 1.0f; f32 v = 1.0f;` declared after the color and used as `offsetX + u`; they also fixed two `fadds` operand orders, 4 wrong lines to 0 (DrawSpriteUntintedCenteredX, and five siblings).
   The siblings that assign `u = 1.0f` in both branches of an `if` keep them in callee-saved FPRs instead (DrawSpriteResized).
 - **A ternary costs a 4-byte slot**: `sx = scaleX <= 0.0f ? 0.1f : scaleX;` twice made the frame 8 bytes too big, and the same as `if (scaleX <= 0.0f) { sx = 0.1f; } else { sx = scaleX; }` matched, 126 wrong lines to 20 (DrawSpriteScaledCenteredTinted).

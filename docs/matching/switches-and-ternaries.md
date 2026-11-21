@@ -42,6 +42,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here too, with an address-taken local: `val = val > 255.0f ? 255.0f : val;` gave the original's `lfs; fcmpo; ble; fmr; stfs`, where `if (val > 255.0f) val = 255.0f;` stored the constant straight from its register (InitWaterRadialGradientTex).
 - **`fcmpo; cror eq, gt, eq; bne L; b M; L: fneg; M:` is an absolute value written as a ternary.**
   Seen here: `along = along >= 0.0f ? along : -along;` (CheckPlayerTurboRings, 117 wrong lines to 103), where `if (along >= 0.0f) {} else { along = -along; }` gave `beq M; fneg`.
+  When the result goes into a variable through a copy after the merge (`fneg f1, f1; M: ...; fmr f27, f1`), the ternary is on the expression, not on the variable: `climb = ABS(pos.y - prev.y);` matched, where `climb = pos.y - prev.y; climb = climb >= 0.0f ? climb : -climb;` wrote `f27` in both arms (UpdateJetSkiSprayParticles).
 - **`ble L; b M; L: mr rX, rY; M:` after `if (t < 0) t = 0;` is an integer clamp written as a ternary.**
   Seen here: `timeMs = timeMs > 599999 ? 599999 : timeMs;` (DrawClassificationRaceTime, DrawLapSplitDiff), where `if (timeMs > 599999) timeMs = 599999;` gave `ble L; mr` (that `if` is what DrawHudTotalTime and DrawHudLapTime have).
   Seen here too: `blt L; li rX, 39; b M; L: mr rX, rT; M:` (the clamped value in a new register) is `frame = (s32)t - 20; frame = frame >= 40 ? 39 : frame;`, where the `if` form clamped in place (MenuItemsTransitionOutUpdateMaybe, 31 wrong lines to 0).

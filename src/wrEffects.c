@@ -7,14 +7,17 @@
 #include <wr/camera.h>
 #include <wr/filecontents.h>
 #include <wr/jetski.h>
+#include <wr/particle.h>
 #include <wr/quickview.h>
 #include <wr/racecontext.h>
 #include <placeholder.h>
+#include <wr/waveDraw.h>
 #include <wr/weatherparams.h>
 #include <wr/wrEffects.h>
 #include <wr/wrMain.h>
 #include <wr/wrRainDroplets.h>
 #include <wr/wrSpatialSound.h>
+#include <wr/wrViewport.h>
 
 // The water effects of the jetskis (wakes, spray and the jet of the nozzle), the splash of a retired
 // jetski, and the fireworks at the end of a race. The vertex arrays are double buffered: the CPU
@@ -24,10 +27,13 @@
 #define MAX_WAKE_LENGTH 60 // segments of a wake, fewer with more players
 #define WAKE_WIDTH 9       // vertices across a wake segment
 #define NUM_SPRAY_PARTICLES 135
+#define NUM_SPRAY_EMITTERS 9
 #define NUM_NOZZLE_SEGMENTS 10
 #define NUM_SPLASH_PARTICLES 60
 #define NUM_FIREWORK_PARTICLES 2000
 #define FIREWORK_LIFE 40 // frames
+
+#define ABS(x) ((x) >= 0 ? (x) : -(x)) // fabricated
 
 extern s16 CourseId;
 extern s16 WeatherIndex;
@@ -51,6 +57,10 @@ extern Mtx WorldToCourseMapTexMtx;
 extern Vec WeatherWind;
 extern s32 (*GetWaveHeightAt)(s32 x, s32 z);
 extern AramFile lbl_803462B4[];
+extern WindowViewport* CurWindowViewports;
+extern ParticleSystem* WeatherParticleSystem;
+extern s8 UnusedRainFlagMaybe;
+extern char EndOfRacePhase;
 
 // A particle of a retire splash or of the spray of a jetski, drawn as a quad.
 typedef struct SplashParticle {
@@ -60,7 +70,7 @@ typedef struct SplashParticle {
     f32 sizeVel;  // 0x1C
     f32 alpha;    // 0x20, 0 to 1
     u8 life;      // 0x24, frames left, 0 = free
-    u8 player;    // 0x25, window whose camera the quad faces
+    u8 player;    // 0x25, window whose camera the quad faces; for the spray, the emitter
     u8 kind;      // 0x26
     u8 unk27;     // 0x27
 } SplashParticle;
@@ -142,11 +152,35 @@ extern s16 CurrentShotIndex[];
 extern RaceContext RaceContexts[];
 extern f32 SinTable[4096];
 
-// TODO: the .rodata of the TU, from 0x8016D678; more objects follow
-extern f32 lbl_8016D678[4][2]; // texture coordinates of a particle quad
-extern Vec lbl_8016D698[2];    // outer vertices of the head row of a wake, in jetski space
-extern Vec lbl_8016D840[3];    // triangle of the nozzle jet, in jetski space
-extern f32 lbl_8016D864[NUM_NOZZLE_SEGMENTS]; // how fast each segment of the nozzle jet widens
+// The .rodata of the TU, from 0x8016D678, in address order
+static const f32 lbl_8016D678[4][2] = { { 0.0f, 0.0f }, { 0.0f, 1.0f }, { 1.0f, 1.0f }, { 1.0f, 0.0f } }; // texture coordinates of a particle quad
+static const Vec lbl_8016D698[2] = { { 12.0f, -2.0f, -30.0f }, { -12.0f, -2.0f, -30.0f } }; // outer vertices of the head row of a wake, in jetski space
+// unused
+static const f32 lbl_8016D6B0[22] = { 0.0f, 4.0f, 13.0f, 4.0f, 4.0f, 4.0f, 0.0f, 3.0f, 2.0f, 2.0f, 3.0f,
+                                      2.0f, 2.0f, 2.0f, 0.0f, 3.0f, 4.0f, 4.0f, 13.0f, 4.0f, 0.0f, 4.0f };
+// The spray emitters along the hull of a jetski, in jetski space: four on the right from the bow, one at the stern,
+// four on the left to the bow.
+static const Vec SprayEmitterPos[NUM_SPRAY_EMITTERS] = {
+    { 7.0f, -2.0f, 20.0f },   { 7.0f, -2.0f, 3.0f },   { 7.0f, -2.0f, -13.0f },
+    { 7.0f, -2.0f, -30.0f },  { 0.0f, -5.0f, -40.0f }, { -7.0f, -2.0f, -30.0f },
+    { -7.0f, -2.0f, -13.0f }, { -7.0f, -2.0f, 3.0f },  { -7.0f, -2.0f, 20.0f },
+};
+static const Vec SprayEmitterVel[NUM_SPRAY_EMITTERS] = {
+    { 1.2f, 2.5f, -0.0f },   { 1.4f, 2.7f, -0.0f },   { 1.5f, 2.9f, -0.5f },
+    { 2.5f, 3.0f, -0.5f },   { 0.0f, 2.0f, -3.5f },   { -2.5f, 3.0f, -0.5f },
+    { -1.5f, 2.9f, -0.5f },  { -1.4f, 2.7f, -0.0f },  { -1.2f, 2.5f, -0.0f },
+};
+static const f32 SprayEmitterSize[NUM_SPRAY_EMITTERS][2] = { // size and how fast it grows
+    { 15.0f, 3.5f }, { 16.0f, 3.5f }, { 17.0f, 3.5f }, { 20.0f, 2.5f }, { 20.0f, 1.5f },
+    { 20.0f, 2.5f }, { 17.0f, 3.5f }, { 16.0f, 3.5f }, { 15.0f, 3.5f },
+};
+static const u8 SprayEmitterLife[NUM_SPRAY_EMITTERS] = { 8, 8, 21, 21, 15, 21, 21, 8, 8 };
+// 1: the particles fall, 2: the particles stay above the water and react to the motion of the jetski
+static const u8 SprayEmitterFlags[NUM_SPRAY_EMITTERS] = { 3, 3, 3, 3, 3, 3, 3, 3, 3 };
+static const Vec lbl_8016D840[3] = { { 2.0f, -12.0f, -30.0f }, { 0.0f, -8.0f, -30.0f }, { -2.0f, -12.0f, -30.0f } }; // triangle of the nozzle jet, in jetski space
+static const f32 lbl_8016D864[NUM_NOZZLE_SEGMENTS] = { -0.05f, -0.1f, -0.18f, -0.12f, -0.03f, 0.03f, 0.04f, 0.04f, 0.04f, 0.04f }; // how fast each segment of the nozzle jet widens
+// unused
+static const f32 lbl_8016D88C[5] = { 1.0f, 2.0f, 2.0f, 2.0f, 1.0f };
 
 void InitJetSkiWaterEffects(void) {
     s16 i;
@@ -571,6 +605,419 @@ void DrawJetSkiWakes(void) {
                     GXColor1x16(a + k);
                     GXTexCoord1x16(a + k);
                 }
+            }
+        }
+    }
+}
+
+// TODO: registers, scheduling and 4 bytes of frame differ. The original has an unused 4-byte slot between `corners`
+// and `v` that no local here explains (`half` doesn't take it), and converts `radius / 2` without the `extsh` of an
+// s16 `half`, but an int `half` colours much worse. The original also reloads `j` from its slot to start the
+// particle loop's offsets, and doesn't copy `div` before clamping it.
+// Each emitter of a jetski spawns one particle a frame at the nearest LOD, and every second or fourth frame at the
+// far ones. With one player, the big particles in front of the camera splash rain droplets on the screen.
+void UpdateJetSkiSprayParticles(void) {
+    f32 speed;
+    f32 spread;
+    f32 alpha;
+    f32 projXX;
+    f32 projXZ;
+    f32 projYY;
+    f32 projYZ;
+    f32 damp;
+    s16 w;
+    s16 k;
+    s16 n; // emitters left to spawn from
+    s16 lod;
+    s8 state; // 1: spawned in the air, 2: spawned under the water
+    s16 sx;
+    s16 sy;
+    s16 sx2;
+    s16 sy2;
+    Camera* cam;
+    WindowViewport* vp;
+    SplashParticle* p;
+    Vec* verts;
+    MtxPtr mtx;
+    f32 widen;
+    f32 grow;
+    f32 turn;
+    f32 climb;
+    f32 t;
+    f32 div;
+    f32 waterY;
+    f32 z;
+    f32 dot;
+    f32 halfW;
+    f32 halfH;
+    s16 j;
+    s16 minX; // screen box of the big particles
+    s16 i;
+    s16 radius;
+    s16 maxY;
+    s16 minY;
+    s16 maxX;
+    // The corners of a quad, then turned to face the camera of each window
+    Vec corners[4][4] = {
+        { { 0.5f, 0.5f, 0.0f }, { 0.5f, -0.5f, 0.0f }, { -0.5f, -0.5f, 0.0f }, { -0.5f, 0.5f, 0.0f } },
+        { { 0.5f, 0.5f, 0.0f }, { 0.5f, -0.5f, 0.0f }, { -0.5f, -0.5f, 0.0f }, { -0.5f, 0.5f, 0.0f } },
+        { { 0.5f, 0.5f, 0.0f }, { 0.5f, -0.5f, 0.0f }, { -0.5f, -0.5f, 0.0f }, { -0.5f, 0.5f, 0.0f } },
+        { { 0.5f, 0.5f, 0.0f }, { 0.5f, -0.5f, 0.0f }, { -0.5f, -0.5f, 0.0f }, { -0.5f, 0.5f, 0.0f } },
+    };
+    s16 half;
+    Vec v;
+    f32 x;
+    Vec right;
+    f32 y;
+
+    cam = &Cameras[PlayerWindowToRender];
+    minX = 640;
+    minY = 480;
+    maxX = 0;
+    maxY = 0;
+    projXX = cam->projMtx[0][0];
+    projXZ = cam->projMtx[0][2];
+    projYY = cam->projMtx[1][1];
+    projYZ = cam->projMtx[1][2];
+    v.x = cam->camForward.x;
+    v.y = cam->camForward.y;
+    v.z = cam->camForward.z;
+    right.x = cam->camUp.x;
+    right.y = cam->camUp.y;
+    right.z = cam->camUp.z;
+    PSVECCrossProduct(&v, &right, &right);
+    PSVECNormalize(&right, &right);
+    for (w = 0; w < NumHumanPlayers; w++) {
+        for (k = 0; k < 4; k++) {
+            v = corners[w][k];
+            corners[w][k].x = v.x * Cameras[w].viewMtxMaybe[0][0] + v.y * Cameras[w].viewMtxMaybe[1][0];
+            corners[w][k].y = v.x * Cameras[w].viewMtxMaybe[0][1] + v.y * Cameras[w].viewMtxMaybe[1][1];
+            corners[w][k].z = v.x * Cameras[w].viewMtxMaybe[0][2] + v.y * Cameras[w].viewMtxMaybe[1][2];
+        }
+    }
+    for (i = 0; i < NumCharactersInRace; i++) {
+        if (lbl_806911E4[i] == -1) {
+            continue;
+        }
+        mtx = sJetSkiViewPosMtx[i][19];
+        speed = JetSkiHorizSpeed[i];
+        alpha = speed / 20.0f;
+        if (alpha > 1.0f) {
+            alpha = 1.0f;
+        }
+        lod = lbl_806911E4[i] - JetSkis[i].character * 4;
+        if (lod == 0) {
+            n = NUM_SPRAY_EMITTERS;
+        } else if (((GameStateFrameCounter + i) & (lod == 1 ? 1 : 3)) == 0) {
+            n = NUM_SPRAY_EMITTERS;
+        } else {
+            n = 0;
+        }
+        widen = speed / 15.0f;
+        spread = 0.5f * speed / 40.0f;
+        grow = speed / 30.0f;
+        damp = 1.0f + 0.5f * speed;
+        p = SprayParticles[i];
+        for (j = 0; j < NUM_SPRAY_PARTICLES; j++, p++) {
+            if (p->life != 0) {
+                p->pos.x += p->vel.x;
+                p->pos.y += p->vel.y;
+                p->pos.z += p->vel.z;
+                if (p->kind == 2) {
+                    p->vel.y += 2.0f;
+                }
+                p->vel.x += WeatherWind.x / 55.0f;
+                p->vel.z += WeatherWind.z / 55.0f;
+                if (SprayEmitterFlags[p->player] & 1) {
+                    p->vel.y -= p->size / 25.0f;
+                }
+                p->size += p->sizeVel;
+                if (p->size < 0.5f) {
+                    p->size = 0.5f;
+                }
+                p->sizeVel -= 0.5f;
+                p->life--;
+                if (CurWeatherParams->skyId != 1 && CurWeatherParams->skyId != 3 && CurWeatherParams->skyId != 8 &&
+                    CurWeatherParams->skyId != 9) {
+                    SampleOverlayTexRGBAt(p->pos.x, p->pos.z, &SprayColors[GameStateFrameCounter & 1][i][j].r);
+                } else {
+                    *(u32*)&SprayColors[GameStateFrameCounter & 1][i][j] = 0xFFFFFFFF;
+                }
+                SprayColors[GameStateFrameCounter & 1][i][j].a =
+                    p->alpha * (p->life * 255 / SprayEmitterLife[p->player]);
+                if (SprayColors[GameStateFrameCounter & 1][i][j].a < 64) {
+                    p->life = 0;
+                }
+                // a big particle in front of the camera splashes the screen
+                if (NumHumanPlayers == 1 && i == 0 && p->alpha > 0.5f && p->size > 30.0f) {
+                    v.x = p->vel.x + (JetSkis[i].prevFramePosition.x - JetSkis[i].position.x);
+                    v.y = p->vel.y + (JetSkis[i].prevFramePosition.y - JetSkis[i].position.y);
+                    v.z = p->vel.z + (JetSkis[i].prevFramePosition.z - JetSkis[i].position.z);
+                    cam = &Cameras[PlayerWindowToRender];
+                    z = Cameras[0].viewMtxMaybe[2][0] * p->pos.x + Cameras[0].viewMtxMaybe[2][1] * p->pos.y +
+                        Cameras[0].viewMtxMaybe[2][2] * p->pos.z + Cameras[0].viewMtxMaybe[2][3];
+                    dot = v.x * cam->camForward.x + v.y * cam->camForward.y + v.z * cam->camForward.z;
+                    if (z < -1.0f) {
+                        radius = 20.0f * (p->size * Cameras[0].nearZ / -z);
+                    }
+                    if (z < -1.0f && z > -100.0f && dot <= 0.0f) {
+                        halfW = CurWindowViewports[0].width * 0.5f;
+                        halfH = CurWindowViewports[0].height * 0.5f;
+                        x = Cameras[0].viewMtxMaybe[0][0] * p->pos.x + Cameras[0].viewMtxMaybe[0][1] * p->pos.y +
+                            Cameras[0].viewMtxMaybe[0][2] * p->pos.z + Cameras[0].viewMtxMaybe[0][3];
+                        y = Cameras[0].viewMtxMaybe[1][0] * p->pos.x + Cameras[0].viewMtxMaybe[1][1] * p->pos.y +
+                            Cameras[0].viewMtxMaybe[1][2] * p->pos.z + Cameras[0].viewMtxMaybe[1][3];
+                        half = radius / 2;
+                        sx = CurWindowViewports[0].left +
+                             (halfW + ((x * projXX + z * projXZ) * (halfW / -z) - half));
+                        sy = CurWindowViewports[0].top +
+                             (halfH + ((y * projYY + z * projYZ) * (halfH / z) - half));
+                        sx2 = sx + radius;
+                        sy2 = sy + radius;
+                        vp = &CurWindowViewports[PlayerWindowToRender];
+                        if (sx < vp->left + vp->width - 33.0f && sx2 > 33.0f + vp->left &&
+                            sy < vp->top + vp->height - 63.0f && sy2 > 33.0f + vp->top && radius > 0) {
+                            if (sx < minX) {
+                                minX = sx;
+                            }
+                            if (sx2 > maxX) {
+                                maxX = sx2;
+                            }
+                            if (sy < minY) {
+                                minY = sy;
+                            }
+                            if (sy2 > maxY) {
+                                maxY = sy2;
+                            }
+                        }
+                    }
+                }
+            } else if (n > 0) {
+                // spawn from the next emitter
+                n--;
+                state = 0;
+                if (n < 4) {
+                    turn = -JetSkiTurnDot[i];
+                } else if (n == 4) {
+                    turn = 0.0f;
+                } else {
+                    turn = JetSkiTurnDot[i];
+                }
+                climb = ABS(JetSkis[i].position.y - JetSkis[i].prevFramePosition.y);
+                if (speed < 10.0f) {
+                    climb *= speed / 10.0f;
+                }
+                p->player = n;
+                v.x = (widen < 1.0f ? 1.0f : (widen > 1.5f ? 1.5f : widen)) *
+                      SprayEmitterPos[n].x;
+                v.y = SprayEmitterPos[n].y;
+                v.z = SprayEmitterPos[n].z + (rand() % 16 - 8.0f);
+                PSMTXMultVec(mtx, &v, &p->pos);
+                if (SprayEmitterFlags[p->player] & 2) {
+                    waterY = CurrentWaterLevel + GetWaveHeightAt(p->pos.x, p->pos.z);
+                    if (p->pos.y > 25.0f + waterY) {
+                        state = 1;
+                    } else if (p->pos.y > waterY) {
+                        p->pos.y = waterY;
+                    } else if (p->pos.y < waterY - 20.0f) {
+                        state = 2;
+                    }
+                }
+                if (state == 1) {
+                    p->pos.x += rand() % 32 - 16;
+                    p->pos.y += rand() % 32 - 16;
+                    p->pos.z += rand() % 32 - 16;
+                }
+                v = SprayEmitterVel[n];
+                v.x *= spread + rand() / 32767.0f;
+                v.y *= spread + rand() / 32767.0f;
+                v.z *= 0.5f + rand() / 32767.0f;
+                div = 1.0f + 40.0f * turn;
+                if (div < 1.0f) {
+                    div = 1.0f;
+                }
+                v.x /= div;
+                v.z /= div;
+                v.x *= 2.0f * speed / 40.0f;
+                p->vel.x = mtx[0][0] * v.x + mtx[0][1] * v.y +
+                           mtx[0][2] * v.z;
+                p->vel.y = mtx[1][0] * v.x + mtx[1][1] * v.y +
+                           mtx[1][2] * v.z;
+                p->vel.z = mtx[2][0] * v.x + mtx[2][1] * v.y +
+                           mtx[2][2] * v.z;
+                if (SprayEmitterFlags[n] & 2) {
+                    p->vel.x += 0.03f * (p->vel.x * climb);
+                    p->vel.z += 0.03f * (p->vel.z * climb);
+                    p->vel.x += 0.5f * (JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);
+                    p->vel.y += 0.8f * climb;
+                    p->vel.z += 0.5f * (JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);
+                    t = 0.15f * (climb * SprayEmitterVel[n].x);
+                    p->vel.x += mtx[0][0] * t;
+                    p->vel.z += mtx[2][0] * t;
+                    if (t > 0.0f) {
+                        t = -t;
+                    }
+                    p->vel.x += 1.5f * mtx[0][2] * t;
+                    p->vel.z += 1.5f * mtx[2][2] * t;
+                    t = 800.0f * turn;
+                    if (t < 0.0f) {
+                        t = 0.0f;
+                    } else if (t > 3.0f) {
+                        t = 3.0f;
+                    }
+                    t *= 10.0f * (SprayEmitterVel[n].x / damp);
+                    p->vel.x += mtx[0][0] * t;
+                    p->vel.z += mtx[2][0] * t;
+                    t = t > 0.0f ? 0.5f * -t : 0.5f * t;
+                    p->vel.x += mtx[0][2] * t;
+                    p->vel.z += mtx[2][2] * t;
+                    t = 100.0f * turn;
+                    t = t <= 4.0f ? t : 4.0f;
+                    t = t >= -1.0f ? t : -1.0f;
+                    p->vel.y += t;
+                    p->vel.y += 0.65f * JetSkis[i].turboFramesLeft / 55.0f;
+                    t = 0.25f * (SprayEmitterVel[n].x * JetSkis[i].turboFramesLeft) / 55.0f;
+                    p->vel.x += mtx[0][0] * t;
+                    p->vel.z += mtx[2][0] * t;
+                    t = 0.25f * JetSkis[i].turboFramesLeft / 55.0f;
+                    p->vel.x += mtx[0][2] * t;
+                    p->vel.z += mtx[2][2] * t;
+                    p->vel.y *= grow > 1.0f ? 1.0f : grow;
+                } else {
+                    p->vel.x += 0.9f * (JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);
+                    p->vel.y += 0.9f * (JetSkis[i].position.y - JetSkis[i].prevFramePosition.y);
+                    p->vel.z += 0.9f * (JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);
+                }
+                p->life = SprayEmitterLife[n];
+                p->size = SprayEmitterSize[n][0];
+                p->size += rand() % 8 - 5;
+                p->size *= grow;
+                if (JetSkis[i].throtte != 0) {
+                    t = 300.0f * turn;
+                    if (t < 0.0f) {
+                        t = 0.0f;
+                    }
+                    p->size += t;
+                }
+                p->sizeVel = (grow < 0.5f ? 0.5f : (grow > 1.0f ? 1.0f : grow)) *
+                             SprayEmitterSize[n][1];
+                if (SprayEmitterFlags[n] & 2) {
+                    p->size += 3.0f * climb;
+                    p->sizeVel += 0.5f * climb;
+                    p->sizeVel += 0.7f * JetSkis[i].turboFramesLeft / 55.0f;
+                }
+                p->alpha = alpha + 0.05f * climb;
+                if (JetSkis[i].throtte != 0) {
+                    t = 15.0f * turn;
+                    if (t < 0.0f) {
+                        t = 0.0f;
+                    } else if (t > 1.0f) {
+                        t = 1.0f;
+                    }
+                    p->alpha += t;
+                }
+                p->alpha = p->alpha > 1.0f ? 1.0f : (p->alpha < 0.0f ? 0.0f : p->alpha);
+                if (CurWeatherParams->skyId != 1 && CurWeatherParams->skyId != 3 && CurWeatherParams->skyId != 8 &&
+                    CurWeatherParams->skyId != 9) {
+                    SampleOverlayTexRGBAt(p->pos.x, p->pos.z, &SprayColors[GameStateFrameCounter & 1][i][j].r);
+                } else {
+                    *(u32*)&SprayColors[GameStateFrameCounter & 1][i][j] = 0xFFFFFFFF;
+                }
+                SprayColors[GameStateFrameCounter & 1][i][j].a = 255.0f * p->alpha;
+                if (state == 1) {
+                    // drops falling from a jetski in the air
+                    p->kind = state;
+                    p->size = 1.0f;
+                    p->sizeVel = 0.0f;
+                    p->alpha = 1.0f - JetSkiFramesInAir[i] / 60.0f;
+                    p->alpha = p->alpha < 0.0f ? 0.0f : p->alpha;
+                    p->vel.y -= 1.0f;
+                    p->vel.x *= 0.3f;
+                    p->vel.y *= 0.3f;
+                    p->vel.z *= 0.3f;
+                } else if (state == 2) {
+                    // foam under the water
+                    p->kind = state;
+                    p->size = 40.0f + rand() % 20 - 10.0f;
+                    p->sizeVel = -2.0f;
+                    p->alpha = 0.8f;
+                    p->vel.x = 0.7f * (JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);
+                    p->vel.y = 2.0f;
+                    p->vel.z = 0.7f * (JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);
+                    if (EndOfRacePhase == 3) {
+                        v.x = sJetSkiViewPosMtx[i][10][0][3] - p->pos.x;
+                        v.y = sJetSkiViewPosMtx[i][10][1][3] - p->pos.y;
+                        v.z = sJetSkiViewPosMtx[i][10][2][3] - p->pos.z;
+                        p->pos.x += 0.8f * (v.x * ABS(n - 4) * 0.25f);
+                        p->pos.y += 0.8f * (v.y * ABS(n - 4) * 0.25f);
+                        p->pos.z += 0.8f * (v.z * ABS(n - 4) * 0.25f);
+                        p->pos.x -= 30.0f * JetSkis[i].forwardDir.x;
+                        p->pos.y -= 30.0f * JetSkis[i].forwardDir.y;
+                        p->pos.z -= 30.0f * JetSkis[i].forwardDir.z;
+                    }
+                    if (n != 4) {
+                        if (EndOfRacePhase != 3) {
+                            p->size *= 0.4f;
+                            p->alpha *= 0.6f;
+                        } else {
+                            p->size *= 0.8f;
+                            p->alpha *= 0.4f;
+                        }
+                    }
+                } else {
+                    p->kind = 0;
+                }
+                if (p->kind == 0 && p->size < 15.0f) {
+                    p->life = 0;
+                }
+            } else {
+                continue;
+            }
+            for (w = 0; w < NumHumanPlayers; w++) {
+                verts = SprayVerts[GameStateFrameCounter & 1][w][i][j];
+                if (p->kind == 2 && p->pos.y > CurrentWaterLevel + GetWaveHeightAt(p->pos.x, p->pos.z)) {
+                    p->life = 0;
+                }
+                waterY = CurrentWaterLevel +
+                         GetWaveHeightAt((s32)(verts[1].x + verts[2].x) / 2, (s32)(verts[1].z + verts[2].z) / 2);
+                for (k = 0; k < 4; k++) {
+                    verts[k].x = p->pos.x + p->size * corners[w][k].x;
+                    verts[k].y = p->pos.y + p->size * corners[w][k].y;
+                    verts[k].z = p->pos.z + p->size * corners[w][k].z;
+                    if ((k == 1 || k == 2) && (SprayEmitterFlags[SprayParticles[i][j].player] & 2) &&
+                        p->kind == 0) {
+                        if (verts[k].y < waterY) {
+                            verts[k].y = waterY;
+                        }
+                        if (verts[k].y > verts[0].y) {
+                            p->life = 0;
+                            verts[k].y = verts[0].y;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (NumHumanPlayers == 1 && minX < maxX && minY < maxY) {
+        sx = minX < 33.0f + CurWindowViewports[PlayerWindowToRender].left
+                 ? 33.0f + CurWindowViewports[PlayerWindowToRender].left
+                 : minX;
+        sy = minY < 33.0f + CurWindowViewports[PlayerWindowToRender].top
+                 ? 33.0f + CurWindowViewports[PlayerWindowToRender].top
+                 : minY;
+        sx2 = maxX > CurWindowViewports[PlayerWindowToRender].left + CurWindowViewports[PlayerWindowToRender].width - 33.0f
+                  ? CurWindowViewports[PlayerWindowToRender].left + CurWindowViewports[PlayerWindowToRender].width - 33.0f
+                  : maxX;
+        sy2 = maxY > CurWindowViewports[PlayerWindowToRender].top + CurWindowViewports[PlayerWindowToRender].height - 63.0f
+                  ? CurWindowViewports[PlayerWindowToRender].top + CurWindowViewports[PlayerWindowToRender].height - 63.0f
+                  : maxY;
+        n = 30 * (sx2 - sx) * (sy2 - sy) / (640 * 480);
+        if (UnusedRainFlagMaybe && CurWeatherParams->particleType == 1) {
+            n = n * (0.1f + 0.9f * (1.0f - WeatherParticleSystem->drawFraction));
+        }
+        while (n--) {
+            if (!SpawnRainDroplet(sx + rand() % (sx2 - sx), sy + rand() % (sy2 - sy), rand() % 40 + 20)) {
+                break;
             }
         }
     }
