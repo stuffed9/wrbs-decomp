@@ -63,8 +63,10 @@ void AramInit(u32 length) {
     u32 i;
     u32 aramBase;
 
+    MUSY_ASSERT_MSG(length > sizeof(s16) * 640, "ARAM size is too small");
     aramBase = ARGetBaseAddress();
     tmpMem = (s16*)salMalloc(sizeof(s16) * 640);
+    MUSY_ASSERT_MSG(tmpMem != NULL, "Could not allocate temporary storage");
     for (i = 0; i < 640; ++i) {
         tmpMem[i] = 0;
     }
@@ -80,6 +82,7 @@ void AramInit(u32 length) {
     }
     AramWrite = aramBase + sizeof(s16) * 640;
     InitStreamBuffers();
+    MUSY_DEBUG("MusyX ARAM handler initialized\n");
 }
 
 void AramExit(void) {
@@ -93,6 +96,9 @@ void* AramStoreData(void* src, u32 len) {
     u32 addr;
 
     len = (len + 31) & ~31;
+    MUSY_ASSERT_MSG(AramWrite + len <= AramStream, "Data will not fit in remaining ARAM space");
+    MUSY_DEBUG("Uploading %d bytes to ARAM from %08x to %08x...\n", len, src, AramWrite);
+    MUSY_ASSERT_MSG(((u32)src & 31) == 0, "MRAM address is not aligned properly");
     DCFlushRange(src, len);
     AramUploadData(src, AramWrite, len, 0);
     addr = AramWrite;
@@ -103,6 +109,7 @@ void* AramStoreData(void* src, u32 len) {
 void AramRemoveData(void* aram, u32 len) {
     len = (len + 31) & ~31;
     AramWrite -= len;
+    MUSY_ASSERT_MSG((u32)aram == AramWrite, "Current ARAM address does not match originally allocated one");
 }
 
 void InitStreamBuffers(void) {
@@ -160,12 +167,14 @@ u8 AramAllocateStreamBuffer(u32 len) {
         AramUsedStreamBuffers = oSb;
     }
     if (oSb == NULL) {
+        MUSY_DEBUG("No stream buffer slots available or ARAM.\n\n");
         return 0xFF;
     }
     return oSb - AramStreamBuffers;
 }
 
 u32 AramGetStreamBufferAddress(u8 id, u32* len) {
+    MUSY_ASSERT_MSG(id != 0xFF, "Stream buffer ID is invalid");
     if (len != NULL) {
         *len = AramStreamBuffers[id].length;
     }
@@ -179,6 +188,7 @@ void AramFreeStreamBuffer(u8 id) {
     STREAM_BUFFER* nextSb;
     u32 minAddr;
 
+    MUSY_ASSERT_MSG(id != 0xFF, "Stream buffer ID is invalid");
     fSb = &AramStreamBuffers[id];
     lastSb = NULL;
     sb = AramUsedStreamBuffers;

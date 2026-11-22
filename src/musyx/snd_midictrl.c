@@ -40,6 +40,7 @@ static void inpResetGlobalMIDIDirtyFlags() {
 
 static u32 inpResetGlobalMIDIDirtyFlag(u8 chan, u8 midiSet, u32 flag) {
     u32 ret;
+    MUSY_ASSERT(midiSet != SYNTH_FX_MIDISET);
     if ((ret = (flag & inpGlobalMIDIDirtyFlags[midiSet][chan]) != 0) != 0) {
         inpGlobalMIDIDirtyFlags[midiSet][chan] &= ~flag;
     }
@@ -47,6 +48,7 @@ static u32 inpResetGlobalMIDIDirtyFlag(u8 chan, u8 midiSet, u32 flag) {
 }
 
 void InpSetGlobalMIDIDirtyFlag(u8 chan, u8 midiSet, s32 flag) {
+    MUSY_ASSERT(midiSet != SYNTH_FX_MIDISET);
     inpGlobalMIDIDirtyFlags[midiSet][chan] |= flag;
 }
 

@@ -451,6 +451,7 @@ void VoiceFree(SYNTH_VOICE* svoice) {
     u32 i;
     SYNTH_VOICELIST* sfv;
 
+    MUSY_ASSERT(svoice->id != 0xFFFFFFFF);
     MacMakeInactive(svoice, 2);
     VoiceRemovePriority(svoice);
     svoice->addr = NULL;

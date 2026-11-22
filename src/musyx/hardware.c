@@ -77,18 +77,29 @@ void Snd_handle_irq(void) {
 }
 
 s32 HwInit(u32* frq, u16 numVoices, u32 flags) {
+    MUSY_DEBUG("Entering hwInit()\n\n");
     HwInitIrq();
     SalFrame = 0;
     SalAuxFrame = 0;
     SalMessageCallback = NULL;
     if (SalInitAi(Snd_handle_irq, flags, frq) != 0) {
+        MUSY_DEBUG("salInitAi() is done.\n\n");
         if (SalInitDspCtrl(numVoices, (flags & 1) != 0) != 0) {
+            MUSY_DEBUG("salInitDspCtrl() is done.\n\n");
             if (SalInitDsp(flags) != 0) {
+                MUSY_DEBUG("salInitDsp() is done.\n\n");
                 HwEnableIrq();
+                MUSY_DEBUG("Starting AI DMA...\n\n");
                 SalStartAi();
+                MUSY_DEBUG("hwInit() done.\n\n");
                 return 0;
             }
+            MUSY_DEBUG("Could not initialize DSP.\n");
+        } else {
+            MUSY_DEBUG("Could not initialize DSP control logic.\n");
         }
+    } else {
+        MUSY_DEBUG("Could not initialize AI.\n");
     }
     return -1;
 }
@@ -436,6 +447,7 @@ u32 HwFrq2Pitch(u32 frq) {
 }
 
 void HwInitSampleMem(u32 baseAddr, u32 length) {
+    MUSY_ASSERT(baseAddr == 0x00000000);
     AramInit(length);
 }
 

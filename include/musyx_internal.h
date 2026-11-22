@@ -53,11 +53,15 @@ f32 SalNormalizeVector(SND_FVECTOR* vec);
 // seq.c
 extern u8 SndActive;
 
+// The MIDI set of sound effects (the name is from musyxD.a's assert strings).
+#define SYNTH_FX_MIDISET 0xFF
+
 // MusyX's debug checks: musyxD.a calls OSPanic and OSReport from them, the release library compiles them to nothing.
 // Each one is still a statement for MWCC's 15-statement inlining gate (tools/musyx_asserts.py lists them).
 // The macro names are fabricated.
+#define MUSY_ASSERT(cond) ((void)0)
 #define MUSY_ASSERT_MSG(cond, msg) ((void)0)
-#define MUSY_DEBUG(msg) ((void)0)
+#define MUSY_DEBUG(...) ((void)0)
 
 // seq.c
 extern u16 SeqMIDIPriority[8][16];

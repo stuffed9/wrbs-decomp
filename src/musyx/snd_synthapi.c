@@ -7,6 +7,7 @@ extern "C" {
 u32 SndFXCtrl(SND_VOICEID vid, u8 ctrl, u8 value) {
     u32 ret;
 
+    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
     HwDisableIrq();
     ret = SynthFXSetCtrl(vid, ctrl, value);
     HwEnableIrq();
@@ -16,6 +17,7 @@ u32 SndFXCtrl(SND_VOICEID vid, u8 ctrl, u8 value) {
 u32 SndFXCtrl14(SND_VOICEID vid, u8 ctrl, u16 value) {
     u32 ret;
 
+    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
     HwDisableIrq();
     ret = SynthFXSetCtrl14(vid, ctrl, value);
     HwEnableIrq();
@@ -25,6 +27,7 @@ u32 SndFXCtrl14(SND_VOICEID vid, u8 ctrl, u16 value) {
 u32 SndFXKeyOff(SND_VOICEID vid) {
     u32 ret;
 
+    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
     HwDisableIrq();
     ret = SynthSendKeyOff(vid);
     HwEnableIrq();
@@ -36,13 +39,17 @@ SND_VOICEID SndFXStartParaInfo(SND_FXID fid, u8 vol, u8 pan, u8 studio, SND_PARA
     u8 i;
     SND_PARAMETER* pPtr;
 
+    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
     HwDisableIrq();
     vid = SynthFXStart(fid, vol, pan, studio, SynthITDDefault[studio].sfx);
     if (vid != 0xFFFFFFFF) {
+        MUSY_ASSERT_MSG(paraInfo != NULL, "Parameter pointer must not be NULL.");
         for (pPtr = paraInfo->paraArray, i = 0; i < paraInfo->numPara; ++pPtr, ++i) {
             if (pPtr->ctrl < 0x40 || pPtr->ctrl == 0x80 || pPtr->ctrl == 0x84) {
+                MUSY_ASSERT_MSG(pPtr->paraData.value14 <= 0x3FFF, "Hires MIDI controller value out of range.");
                 SynthFXSetCtrl14(vid, pPtr->ctrl, pPtr->paraData.value14);
             } else {
+                MUSY_ASSERT_MSG(pPtr->paraData.value7 <= 0x7F, "Lores MIDI controller value out of range.");
                 SynthFXSetCtrl(vid, pPtr->ctrl, pPtr->paraData.value7);
             }
         }
@@ -52,16 +59,19 @@ SND_VOICEID SndFXStartParaInfo(SND_FXID fid, u8 vol, u8 pan, u8 studio, SND_PARA
 }
 
 SND_VOICEID SndFXCheck(SND_VOICEID vid) {
+    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
     return VidGetInternalId(vid) != 0xFFFFFFFF ? vid : 0xFFFFFFFF;
 }
 
 s32 SndReadFlag(u8 num) {
+    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
     return SynthGlobalVariable[num & 15];
 }
 
 s32 SndWriteFlag(u8 num, s32 value) {
     s32 old;
 
+    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
     num &= 15;
     HwDisableIrq();
     old = SynthGlobalVariable[num];
@@ -71,6 +81,7 @@ s32 SndWriteFlag(u8 num, s32 value) {
 }
 
 void SndSilence(void) {
+    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
     HwDisableIrq();
     SeqKillAllInstances();
     S3dKillAllEmitter();
@@ -82,6 +93,7 @@ u32 SndIsIdle(void) {
     u32 i;
     u8 flag;
 
+    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
     flag = 0;
     SynthIdleWaitActive = TRUE;
     if (HwGlobalActivity() == FALSE) {
@@ -99,6 +111,7 @@ u32 SndFXAssignVolGroup2FXId(SND_FXID fid, u8 vGroup) {
     FX_TAB* fx;
     u32 ret;
 
+    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
     ret = FALSE;
     HwDisableIrq();
     if ((fx = DataGetFX(fid)) != NULL) {
@@ -109,18 +122,22 @@ u32 SndFXAssignVolGroup2FXId(SND_FXID fid, u8 vGroup) {
             fx->vGroup = 0x1F;
         }
         ret = TRUE;
+    } else {
+        MUSY_DEBUG("FX ID=%d could not be found in FX table.", fid);
     }
     HwEnableIrq();
     return ret;
 }
 
 void SndVolume(u8 volume, u16 time, u8 volGroup) {
+    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
     HwDisableIrq();
     SynthVolume(volume, time, volGroup, 0, 0xFFFFFFFF);
     HwEnableIrq();
 }
 
 void SndMasterVolume(u8 volume, u16 time, u8 music, u8 fx) {
+    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
     HwDisableIrq();
     if (music) {
         SynthVolume(volume, time, 0x15, 0, 0xFFFFFFFF);
@@ -132,6 +149,7 @@ void SndMasterVolume(u8 volume, u16 time, u8 music, u8 fx) {
 }
 
 void SndOutputMode(SND_OUTPUTMODE mode) {
+    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
     switch (mode) {
     case SND_OUTPUTMODE_MONO:
         SynthIsMono = TRUE;
@@ -148,11 +166,15 @@ void SndOutputMode(SND_OUTPUTMODE mode) {
         SynthHasSurround = TRUE;
         HwDisableHRTF();
         break;
+    default:
+        MUSY_ASSERT_MSG(FALSE, "Unsupported outputmode selected.");
+        break;
     }
 }
 
 void SndSetAuxProcessingCallbacks(u8 studio, SND_AUX_CALLBACK auxA, void* userA, u8 midiA, SND_SEQID seqIDA,
                                   SND_AUX_CALLBACK auxB, void* userB, u8 midiB, SND_SEQID seqIDB) {
+    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
     HwDisableIrq();
     if (auxA != NULL) {
         if ((SynthAuxAMIDI[studio] = midiA) != 0xFF) {
@@ -179,6 +201,7 @@ void SndSetAuxProcessingCallbacks(u8 studio, SND_AUX_CALLBACK auxA, void* userA,
 }
 
 void SynthActivateStudio(u8 studio, u32 isMaster, u32 type) {
+    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
     HwDisableIrq();
     SynthAuxACallback[studio] = NULL;
     SynthAuxBCallback[studio] = NULL;
@@ -193,6 +216,7 @@ void SynthActivateStudio(u8 studio, u32 isMaster, u32 type) {
 void SynthDeactivateStudio(u8 studio) {
     u32 i;
 
+    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
     for (i = 0; i < SynthInfo.voiceNum; ++i) {
         if (studio == SynthVoice[i].studio) {
             if (SynthVoice[i].id != 0xFFFFFFFF) {
@@ -212,10 +236,12 @@ void SynthDeactivateStudio(u8 studio) {
 }
 
 void SynthAddStudioInput(u8 studio, SND_STUDIO_INPUT* in_desc) {
+    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
     HwAddInput(studio, in_desc);
 }
 
 void SynthRemoveStudioInput(u8 studio, SND_STUDIO_INPUT* in_desc) {
+    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
     HwRemoveInput(studio, in_desc);
 }
 
