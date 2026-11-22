@@ -1,6 +1,10 @@
 #include <musyx_internal.h>
 #include <string.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // MusyX macro interpreter: runs the macro steps of a voice, the active and time queue lists of macros.
 // Follows the AxioDL MusyX synthmacros.c (via refs/pkmn-colosseum), but this version is older:
 // it has no mcmd* wrappers for most commands (they are cases of MacHandleActive),
@@ -45,10 +49,9 @@ void MacSetPedalState(SYNTH_VOICE* svoice, u32 state);
 void MacMakeActive(SYNTH_VOICE* svoice);
 void TimeQueueAdd(SYNTH_VOICE* svoice);
 void UnYieldMacro(SYNTH_VOICE* svoice, u32 disableUpdate);
-// TODO: two instructions swapped in the third branch (srwi of sInfo is scheduled before the add).
-void DoSetPitch(SYNTH_VOICE* svoice);
+static void DoSetPitch(SYNTH_VOICE* svoice);
 
-static inline u32 McmdEndOfMacro(SYNTH_VOICE* svoice) {
+static u32 McmdEndOfMacro(SYNTH_VOICE* svoice) {
     VidRemoveVoiceReferences(svoice);
     VoiceFree(svoice);
     return 1;
@@ -285,18 +288,20 @@ void McmdVibrato(SYNTH_VOICE* svoice, MSTEP* cstep) {
     }
 }
 
-void DoSetPitch(SYNTH_VOICE* svoice) {
+// TODO: two instructions swapped in the third branch: the srwi of sInfo is scheduled before the add of key
+// (the debug build in musyxD.a has the same statement order, declarations and names as here).
+static void DoSetPitch(SYNTH_VOICE* svoice) {
     u32 f;
     u32 of;
     u32 i;
+    u32 frq;
+    u32 ofrq;
     u32 no;
     s32 key;
     u8 oKey;
-    static u16 kf[14] = {
+    static u16 kf[13] = {
         4096, 4339, 4597, 4871, 5160, 5467, 5792, 6137, 6502, 6888, 7298, 7732, 8192,
     };
-    u32 frq;
-    u32 ofrq;
 
     frq = svoice->playFrq & 0xFFFFFF;
     ofrq = svoice->sInfo & 0xFFFFFF;
@@ -408,7 +413,7 @@ static s32 midi2TimeTab[129] = {
     180000, 0,
 };
 
-static inline void McmdSetADSRFromCtrl(SYNTH_VOICE* svoice, MSTEP* cstep) {
+static void McmdSetADSRFromCtrl(SYNTH_VOICE* svoice, MSTEP* cstep) {
     f32 sScale;
     ADSR_INFO adsr;
 
@@ -552,7 +557,7 @@ void DoEnvelopeCalculation(SYNTH_VOICE* svoice, MSTEP* cstep, s32 start_vol) {
     svoice->cFlags |= 0x8000;
 }
 
-static inline u32 McmdSetKey(SYNTH_VOICE* svoice, MSTEP* cstep) {
+static u32 McmdSetKey(SYNTH_VOICE* svoice, MSTEP* cstep) {
     svoice->curNote = (u8)(cstep->para[0] >> 8) & 0x7f;
     svoice->curDetune = (s8)(cstep->para[0] >> 0x10);
     if (VoiceIsLastStarted(svoice) != 0) {
@@ -621,14 +626,14 @@ void SelectSource(SYNTH_VOICE* svoice, CTRL_DEST* dest, MSTEP* cstep, u64 tstfla
     }
 }
 
-static inline void McmdAuxAFXSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
+static void McmdAuxAFXSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
     static u64 mask[4] = {0x100000000ULL, 0x200000000ULL, 0x400000000ULL, 0x800000000ULL};
     static u32 dirty[4] = {0x80000001, 0x80000002, 0x80000004, 0x80000008};
     u32 i = (u8)(cstep->para[1] >> 0x18);
     SelectSource(svoice, &InpAuxA[svoice->studio][i], cstep, mask[i], dirty[i]);
 }
 
-static inline void McmdAuxBFXSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
+static void McmdAuxBFXSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
     static u64 mask[4] = {0x1000000000ULL, 0x2000000000ULL, 0x4000000000ULL, 0x8000000000ULL};
     static u32 dirty[4] = {0x80000010, 0x80000020, 0x80000040, 0x80000080};
     u32 i = (u8)(cstep->para[1] >> 0x18);
@@ -673,15 +678,7 @@ s32 VarGet32(SYNTH_VOICE* svoice, u32 ctrl, u8 index) {
 }
 
 s16 VarGet(SYNTH_VOICE* svoice, u32 ctrl, u8 index) {
-    s32 v;
-
-    if (ctrl != 0) {
-        v = InpGetExCtrl(svoice, index);
-    } else {
-        index &= 0x1f;
-        v = index < 16 ? svoice->local_vars[index] : SynthGlobalVariable[index - 16];
-    }
-    return (s16)v;
+    return VarGet32(svoice, ctrl, index);
 }
 
 void VarSet32(SYNTH_VOICE* svoice, u32 ctrl, u8 index, s32 v) {
@@ -697,18 +694,20 @@ void VarSet32(SYNTH_VOICE* svoice, u32 ctrl, u8 index, s32 v) {
     SynthGlobalVariable[index - 16] = v;
 }
 
-// TODO: the original calls VarGet32 and VarSet32 through bl; ours inlines them (not solved: static inline made it worse, no symbol).
-// With all three calls forced to bl (#pragma dont_inline, diagnosis only) 69 lines are still wrong, so more than the inlining differs.
+void VarSet(SYNTH_VOICE* svoice, u32 ctrl, u8 index, s16 v) {
+    VarSet32(svoice, ctrl, index, v);
+}
+
 void McmdVarCalculation(SYNTH_VOICE* svoice, MSTEP* cstep, u8 op) {
     s16 s1;
     s16 s2;
     s32 t;
 
-    s1 = VarGet32(svoice, (u8)(cstep->para[0] >> 24), (u8)cstep->para[1]);
+    s1 = VarGet(svoice, (u8)(cstep->para[0] >> 24), (u8)cstep->para[1]);
     if (op == 4) {
         s2 = (s16)(cstep->para[1] >> 8);
     } else {
-        s2 = VarGet32(svoice, (u8)(cstep->para[1] >> 8), (u8)(cstep->para[1] >> 16));
+        s2 = VarGet(svoice, (u8)(cstep->para[1] >> 8), (u8)(cstep->para[1] >> 16));
     }
     switch (op) {
     case 4:
@@ -726,11 +725,11 @@ void McmdVarCalculation(SYNTH_VOICE* svoice, MSTEP* cstep, u8 op) {
         break;
     }
 
-    VarSet32(svoice, (u8)(cstep->para[0] >> 8), (u8)(cstep->para[0] >> 0x10),
-             (t < -0x8000 ? -0x8000 : t > 0x7FFF ? 0x7FFF : t));
+    VarSet(svoice, (u8)(cstep->para[0] >> 8), (u8)(cstep->para[0] >> 0x10),
+           (t < -0x8000 ? -0x8000 : t > 0x7FFF ? 0x7FFF : t));
 }
 
-static inline u32 ExecuteTrap(SYNTH_VOICE* svoice, u8 trapType) {
+static u32 ExecuteTrap(SYNTH_VOICE* svoice, u8 trapType) {
     if (svoice->trapEventAny != 0 && svoice->trapEventAddr[trapType] != 0) {
         svoice->curAddr = svoice->trapEventCurAddr[trapType];
         svoice->addr = svoice->trapEventAddr[trapType];
@@ -741,26 +740,36 @@ static inline u32 ExecuteTrap(SYNTH_VOICE* svoice, u8 trapType) {
     return 0;
 }
 
-static inline u32 HasHWEventTrap(SYNTH_VOICE* svoice) {
+static u32 HasHWEventTrap(SYNTH_VOICE* svoice) {
     if (svoice->trapEventAny != 0) {
         return svoice->trapEventAddr[1] != 0;
     }
     return 0;
 }
 
-static inline void CheckHWEventTrap(SYNTH_VOICE* svoice) {
+static void CheckHWEventTrap(SYNTH_VOICE* svoice) {
     if ((svoice->cFlags & 0x20) == 0 && !HwIsActive(svoice->id & 0xFF)) {
         ExecuteTrap(svoice, 1);
     }
 }
 
-// TODO: registers differ: the original keeps the target voice in r5 and VidGetInternalId's result in r3.
+u32 MacPostMessage(u32 vid, s32 mesg) {
+    SYNTH_VOICE* sv;
+
+    if ((vid = VidGetInternalId(vid)) != (u32)-1 && (sv = &SynthVoice[vid & 0xFF])->mesgNum < 4) {
+        ++sv->mesgNum;
+        sv->mesgQueue[sv->mesgWrite] = mesg;
+        sv->mesgWrite = (sv->mesgWrite + 1) & 3;
+        ExecuteTrap(sv, 2);
+        return TRUE;
+    }
+    return FALSE;
+}
+
 void McmdSendMessage(SYNTH_VOICE* svoice, MSTEP* cstep) {
     u8 i;
     s32 mesg;
     u16 macro;
-    u32 vid;
-    SYNTH_VOICE* sv;
 
     mesg = VarGet32(svoice, 0, (u8)(cstep->para[1] >> 8));
 
@@ -769,27 +778,14 @@ void McmdSendMessage(SYNTH_VOICE* svoice, MSTEP* cstep) {
         if (macro != 0xFFFF) {
             for (i = 0; i < SynthInfo.voiceNum; ++i) {
                 if (SynthVoice[i].addr != 0 && macro == SynthVoice[i].macroId) {
-                    vid = SynthVoice[i].vidList->vid;
-                    if ((vid = VidGetInternalId(vid)) != (u32)-1 &&
-                        (sv = &SynthVoice[vid & 0xFF])->mesgNum < 4) {
-                        ++sv->mesgNum;
-                        sv->mesgQueue[sv->mesgWrite] = mesg;
-                        sv->mesgWrite = (sv->mesgWrite + 1) & 3;
-                        ExecuteTrap(sv, 2);
-                    }
+                    MacPostMessage(SynthVoice[i].vidList->vid, mesg);
                 }
             }
         } else if (SynthMessageCallback != 0) {
             SynthMessageCallback(svoice->vidList->vid, mesg);
         }
     } else {
-        vid = VarGet32(svoice, 0, (u8)cstep->para[1]);
-        if ((vid = VidGetInternalId(vid)) != (u32)-1 && (sv = &SynthVoice[vid & 0xFF])->mesgNum < 4) {
-            ++sv->mesgNum;
-            sv->mesgQueue[sv->mesgWrite] = mesg;
-            sv->mesgWrite = (sv->mesgWrite + 1) & 3;
-            ExecuteTrap(sv, 2);
-        }
+        MacPostMessage(VarGet32(svoice, 0, (u8)cstep->para[1]), mesg);
     }
 }
 
@@ -816,7 +812,7 @@ void McmdSetKeyGroup(SYNTH_VOICE* svoice, MSTEP* cstep) {
     }
 }
 
-static inline int SendSingleKeyOff(u32 voiceid) {
+static int SendSingleKeyOff(u32 voiceid) {
     u32 i;
 
     if (voiceid != 0xFFFFFFFF) {
@@ -829,7 +825,77 @@ static inline int SendSingleKeyOff(u32 voiceid) {
     return -1;
 }
 
-static inline void McmdSendKeyOff(SYNTH_VOICE* svoice, MSTEP* cstep) {
+static u32 McmdWaitMs(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    ((u8*)&cstep->para[1])[2] = 1;
+    return McmdWait(svoice, cstep);
+}
+
+static u32 McmdStop(SYNTH_VOICE* svoice) {
+    return McmdEndOfMacro(svoice);
+}
+
+static u32 McmdReturn(SYNTH_VOICE* svoice) {
+    if (svoice->callStackEntryNum != 0) {
+        svoice->addr = svoice->callStack[svoice->callStackIndex].addr;
+        svoice->curAddr = svoice->callStack[svoice->callStackIndex].curAddr;
+        svoice->callStackIndex = (svoice->callStackIndex - 1) & 3;
+        --svoice->callStackEntryNum;
+    }
+    return 0;
+}
+
+static void McmdIfKey(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    MSTEP* m;
+    if (svoice->curNote < (u8)(cstep->para[0] >> 8)) {
+        return;
+    }
+    m = (MSTEP*)DataGetMacro((u16)(cstep->para[0] >> 16));
+    if (m != NULL) {
+        svoice->addr = m;
+        svoice->curAddr = m + (u16)cstep->para[1];
+    }
+}
+
+static void McmdIfVelocity(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    MSTEP* m;
+    if (((svoice->volume >> 16) & 0xFF) < (u8)(cstep->para[0] >> 8)) {
+        return;
+    }
+    m = (MSTEP*)DataGetMacro((u16)(cstep->para[0] >> 16));
+    if (m != NULL) {
+        svoice->addr = m;
+        svoice->curAddr = m + (u16)cstep->para[1];
+    }
+}
+
+static void McmdIfModulation(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    MSTEP* m;
+    if (svoice->midi == 0xFF) {
+        return;
+    }
+    if ((u8)(InpGetModulation(svoice) >> 7) < ((cstep->para[0] >> 8) & 0xFF)) {
+        return;
+    }
+    m = (MSTEP*)DataGetMacro((u16)(cstep->para[0] >> 16));
+    if (m != NULL) {
+        svoice->addr = m;
+        svoice->curAddr = m + (u16)cstep->para[1];
+    }
+}
+
+static void McmdIfRandom(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    MSTEP* m;
+    if ((u8)SndRand() < ((cstep->para[0] >> 8) & 0xFF)) {
+        return;
+    }
+    m = (MSTEP*)DataGetMacro((u16)(cstep->para[0] >> 16));
+    if (m != NULL) {
+        svoice->addr = m;
+        svoice->curAddr = m + (u16)cstep->para[1];
+    }
+}
+
+static void McmdSendKeyOff(SYNTH_VOICE* svoice, MSTEP* cstep) {
     u32 voiceid;
     u32 i;
 
@@ -842,15 +908,15 @@ static inline void McmdSendKeyOff(SYNTH_VOICE* svoice, MSTEP* cstep) {
     }
 }
 
-static inline void McmdSetPanning(SYNTH_VOICE* svoice, MSTEP* cstep) {
+static void McmdSetPanning(SYNTH_VOICE* svoice, MSTEP* cstep) {
     DoPanningSetup(svoice, cstep, 0);
 }
 
-static inline void McmdSetSurroundPanning(SYNTH_VOICE* svoice, MSTEP* cstep) {
+static void McmdSetSurroundPanning(SYNTH_VOICE* svoice, MSTEP* cstep) {
     DoPanningSetup(svoice, cstep, 1);
 }
 
-static inline void McmdScaleVolume(SYNTH_VOICE* svoice, MSTEP* cstep) {
+static void McmdScaleVolume(SYNTH_VOICE* svoice, MSTEP* cstep) {
     u16 curve;
     u16 scale;
     scale = (u16)(u8)(cstep->para[0] >> 8);
@@ -872,15 +938,15 @@ static inline void McmdScaleVolume(SYNTH_VOICE* svoice, MSTEP* cstep) {
     svoice->cFlags |= 0x100000000000ULL;
 }
 
-static inline void McmdEnvelope(SYNTH_VOICE* svoice, MSTEP* cstep) {
+static void McmdEnvelope(SYNTH_VOICE* svoice, MSTEP* cstep) {
     DoEnvelopeCalculation(svoice, cstep, svoice->volume);
 }
 
-static inline void McmdFadeIn(SYNTH_VOICE* svoice, MSTEP* cstep) {
+static void McmdFadeIn(SYNTH_VOICE* svoice, MSTEP* cstep) {
     DoEnvelopeCalculation(svoice, cstep, 0);
 }
 
-static inline void McmdTrapEvent(SYNTH_VOICE* svoice, MSTEP* cstep) {
+static void McmdTrapEvent(SYNTH_VOICE* svoice, MSTEP* cstep) {
     MSTEP* addr;
     u8 t;
 
@@ -895,7 +961,7 @@ static inline void McmdTrapEvent(SYNTH_VOICE* svoice, MSTEP* cstep) {
     }
 }
 
-static inline void McmdUntrapEvent(SYNTH_VOICE* svoice, MSTEP* cstep) {
+static void McmdUntrapEvent(SYNTH_VOICE* svoice, MSTEP* cstep) {
     u8 i;
 
     svoice->trapEventAddr[(u8)(cstep->para[0] >> 8)] = NULL;
@@ -907,18 +973,17 @@ static inline void McmdUntrapEvent(SYNTH_VOICE* svoice, MSTEP* cstep) {
     svoice->trapEventAny = 0;
 }
 
-static inline void McmdAddPriority(SYNTH_VOICE* svoice, MSTEP* cstep) {
+static void McmdAddPriority(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    s16 add;
     s16 prio;
 
-    prio = svoice->prio + (s16)(cstep->para[0] >> 16);
-    VoiceSetPriority(svoice, prio < 0 ? 0 : prio > 0xFF ? 0xFF : prio);
+    add = (s16)(cstep->para[0] >> 16);
+    prio = svoice->prio + add;
+    prio = prio < 0 ? 0 : prio > 0xFF ? 0xFF : prio;
+    VoiceSetPriority(svoice, prio);
 }
 
-static inline void VarSet(SYNTH_VOICE* svoice, u32 ctrl, u8 index, s16 v) {
-    VarSet32(svoice, ctrl, index, v);
-}
-
-static inline void McmdGetVID(SYNTH_VOICE* svoice, MSTEP* cstep) {
+static void McmdGetVID(SYNTH_VOICE* svoice, MSTEP* cstep) {
     if ((u8)(cstep->para[0] >> 0x10) == 0) {
         VarSet32(svoice, 0, (u8)(cstep->para[0] >> 8), svoice->vidList->vid);
     } else {
@@ -926,25 +991,24 @@ static inline void McmdGetVID(SYNTH_VOICE* svoice, MSTEP* cstep) {
     }
 }
 
-static inline u32 McmdPitchSweep(SYNTH_VOICE* svoice, MSTEP* cstep, u8 i) {
-    s32 pitch;
-    s16 freq;
+static u32 McmdPitchSweep(SYNTH_VOICE* svoice, MSTEP* cstep, int num) {
+    s32 delta;
 
-    svoice->sweepOff[i] = 0;
-    svoice->sweepNum[i] = (u8)(cstep->para[0] >> 8);
-    svoice->sweepCnt[i] = svoice->sweepNum[i] << 16;
-    freq = (s16)(cstep->para[0] >> 16);
-    if (freq >= 0) {
-        pitch = HwFrq2Pitch(freq);
+    svoice->sweepOff[num] = 0;
+    svoice->sweepNum[num] = (u8)(cstep->para[0] >> 8);
+    svoice->sweepCnt[num] = svoice->sweepNum[num] << 16;
+    delta = (s16)(cstep->para[0] >> 16);
+    if (delta >= 0) {
+        delta = HwFrq2Pitch(delta);
     } else {
-        pitch = -(s32)HwFrq2Pitch(-freq);
+        delta = -(s32)HwFrq2Pitch(-delta);
     }
-    svoice->sweepAdd[i] = pitch << 16;
+    svoice->sweepAdd[num] = delta << 16;
     cstep->para[0] = 0;
     return McmdWait(svoice, cstep);
 }
 
-static inline u32 McmdGoto(SYNTH_VOICE* svoice, MSTEP* cstep) {
+static u32 McmdGoto(SYNTH_VOICE* svoice, MSTEP* cstep) {
     MSTEP* macAddr;
 
     if ((macAddr = (MSTEP*)DataGetMacro((u16)(cstep->para[0] >> 16))) != NULL) {
@@ -955,7 +1019,281 @@ static inline u32 McmdGoto(SYNTH_VOICE* svoice, MSTEP* cstep) {
     return McmdEndOfMacro(svoice);
 }
 
-// TODO: nonmatching: the frame is 8 bytes smaller, registers are rotated, and the original calls VarSet32 (bl) from the message-pop case.
+static u32 McmdGosub(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    MSTEP* addr;
+    if ((addr = (MSTEP*)DataGetMacro((u16)(cstep->para[0] >> 0x10))) != 0) {
+        svoice->callStackIndex = (svoice->callStackIndex + 1) & 3;
+        svoice->callStack[svoice->callStackIndex].addr = svoice->addr;
+        svoice->callStack[svoice->callStackIndex].curAddr = svoice->curAddr;
+        if (++svoice->callStackEntryNum > 4) {
+            svoice->callStackEntryNum = 4;
+        }
+        svoice->addr = addr;
+        svoice->curAddr = addr + (u16)cstep->para[1];
+        return 0;
+    }
+    return McmdEndOfMacro(svoice);
+}
+
+static void McmdAddAgeCounter(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    s32 age;
+
+    age = (svoice->age >> 15) + (s16)(cstep->para[0] >> 16);
+    if (age < 0) {
+        svoice->age = 0;
+    } else if (age > 0xFFFF) {
+        svoice->age = 0x7FFF8000;
+    } else {
+        svoice->age = age << 15;
+    }
+
+    HwSetPriority(svoice->id & 0xFF, ((u32)svoice->prio << 24) | (svoice->age >> 15));
+}
+
+static void McmdSetAgeCounter(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    svoice->age = (u32)((u16)(cstep->para[0] >> 16)) << 15;
+    HwSetPriority(svoice->id & 0xFF, ((u32)svoice->prio << 24) | (svoice->age >> 15));
+}
+
+static void McmdSetAgeCounterSpeed(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    if (cstep->para[1] != 0) {
+        svoice->ageSpeed = (svoice->age >> 8) / cstep->para[1];
+    } else {
+        svoice->ageSpeed = 0;
+    }
+}
+
+static void McmdSetAgeCounterByVolume(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    u32 age;
+
+    age = (((u8)(svoice->volume >> 16) * (u16)cstep->para[1]) >> 7) + (u16)(cstep->para[0] >> 16);
+    svoice->age = age > 0xEA60 ? 0x75300000 : age << 15;
+    HwSetPriority(svoice->id & 0xFF, ((u32)svoice->prio << 24) | (svoice->age >> 15));
+}
+
+static void McmdSetPriority(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    VoiceSetPriority(svoice, (u8)(cstep->para[0] >> 8));
+}
+
+static void McmdSendFlag(MSTEP* cstep) {
+    SynthGlobalVariable[(u8)(cstep->para[0] >> 8)] = (u8)(cstep->para[0] >> 16);
+}
+
+static void McmdSetPitchWheelRange(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    svoice->pbLowerKeyRange = (u8)(cstep->para[0] >> 16);
+    svoice->pbUpperKeyRange = (u8)(cstep->para[0] >> 8);
+}
+
+static u32 McmdAddKey(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    if ((u8)(cstep->para[0] >> 0x18) == 0) {
+        svoice->curNote += (s8)(u8)(cstep->para[0] >> 8);
+    } else {
+        svoice->curNote = (u16)svoice->orgNote + (s16)(s8)(u8)(cstep->para[0] >> 8);
+    }
+
+    svoice->curNote = (s16)svoice->curNote < 0 ? 0 : svoice->curNote > 0x7f ? 0x7f : svoice->curNote;
+    svoice->curDetune = (s8)(cstep->para[0] >> 0x10);
+
+    if (VoiceIsLastStarted(svoice) != 0) {
+        InpSetMidiLastNote(svoice->midi, svoice->midiSet, (u8)svoice->curNote);
+    }
+    cstep->para[0] = 4;
+    return McmdWait(svoice, cstep);
+}
+
+static u32 McmdLastKey(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    svoice->curNote = svoice->lastNote + (s8)(u8)(cstep->para[0] >> 8);
+    svoice->curNote = (s16)svoice->curNote < 0 ? 0 : svoice->curNote > 0x7f ? 0x7f : svoice->curNote;
+    svoice->curDetune = (s8)(cstep->para[0] >> 16);
+
+    if (svoice->midi != 0xFF) {
+        InpSetMidiLastNote(svoice->midi, svoice->midiSet, (u8)svoice->curNote);
+    }
+
+    cstep->para[0] = 4;
+    return McmdWait(svoice, cstep);
+}
+
+static void McmdStopSample(SYNTH_VOICE* svoice) {
+    HwRelease(svoice->id & 0xFF);
+}
+
+static void McmdKeyOff(SYNTH_VOICE* svoice) {
+    svoice->cFlags |= 0x80ULL;
+    SynthKeyStateUpdate(svoice);
+}
+
+static void McmdSetMod2Vibrato(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    svoice->vibModAddScale = ((s8)(cstep->para[0] >> 8) << 8);
+    if (svoice->vibModAddScale >= 0) {
+        svoice->vibModAddScale += ((s16)(s8)(cstep->para[0] >> 16) << 8) / 100;
+    } else {
+        svoice->vibModAddScale -= ((s16)(s8)(cstep->para[0] >> 16) << 8) / 100;
+    }
+}
+
+static void McmdSetupLFO(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    u32 time;
+    u32 phase;
+    u8 n;
+
+    n = (u8)(cstep->para[0] >> 8);
+    time = cstep->para[0] >> 16;
+    SndConvertMs(&time);
+    if (svoice->lfo[n].period != 0) {
+        phase = (u16)cstep->para[1];
+        SndConvertMs(&phase);
+        svoice->lfo[n].time = phase;
+    }
+    svoice->lfo[n].period = time;
+}
+
+static void McmdSetPitch(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    svoice->playFrq = cstep->para[0] >> 8;
+    svoice->playFrq |= (u8)cstep->para[1];
+
+    if (svoice->sInfo != 0xFFFFFFFF) {
+        DoSetPitch(svoice);
+    }
+}
+
+static void McmdSetPianoPanning(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    s32 delta;
+    s32 scale;
+
+    delta = (svoice->curNote << 16) - ((u8)(cstep->para[0] >> 16) << 16);
+    scale = (s8)(u8)(cstep->para[0] >> 8);
+    delta = (delta * scale) >> 7;
+    delta += (u8)(cstep->para[0] >> 24) << 16;
+    delta = delta < 0 ? 0 : delta > 0x7f0000 ? 0x7f0000 : delta;
+    svoice->panTarget[0] = delta;
+    svoice->panning[0] = delta;
+}
+
+static void McmdScaleVolumeDLS(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    u16 scale;
+
+    scale = (u16)(cstep->para[0] >> 8);
+    if ((cstep->para[0] >> 24) == 0) {
+        svoice->volume = ((svoice->volume >> 5) * scale) >> 7;
+    } else {
+        svoice->volume = ((svoice->orgVolume >> 5) * scale) >> 7;
+    }
+
+    if (svoice->volume > 0x7f0000) {
+        svoice->volume = 0x7f0000;
+    }
+
+    svoice->cFlags |= 0x100000000000ULL;
+}
+
+static void McmdSetPitchbendAfterKeyOff(SYNTH_VOICE* svoice) {
+    svoice->cFlags |= 0x10000ULL;
+}
+
+static void McmdScaleReverb(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    svoice->revVolScale = (u8)(cstep->para[0] >> 8);
+    svoice->revVolOffset = (u8)(cstep->para[0] >> 16);
+}
+
+static void McmdVolumeSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    SelectSource(svoice, &svoice->inpVolume, cstep, 0x00080000ULL, 0x0001u);
+}
+
+static void McmdPanningSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    SelectSource(svoice, &svoice->inpPanning, cstep, 0x00100000ULL, 0x0002u);
+}
+
+static void McmdPitchWheelSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    SelectSource(svoice, &svoice->inpPitchBend, cstep, 0x00200000ULL, 0x0008u);
+}
+
+static void McmdModWheelSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    SelectSource(svoice, &svoice->inpModulation, cstep, 0x00400000ULL, 0x0020u);
+}
+
+static void McmdPedalSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    SelectSource(svoice, &svoice->inpPedal, cstep, 0x02000000ULL, 0x0040u);
+}
+
+static void McmdPortamentoSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    SelectSource(svoice, &svoice->inpPortamento, cstep, 0x01000000ULL, 0x0080u);
+}
+
+static void McmdReverbSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    SelectSource(svoice, &svoice->inpReverb, cstep, 0x00800000ULL, 0x0200u);
+}
+
+static void McmdSurroundPanningSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    SelectSource(svoice, &svoice->inpSurroundPanning, cstep, 0x04000000ULL, 0x0004u);
+}
+
+static void McmdDopplerSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    SelectSource(svoice, &svoice->inpDoppler, cstep, 0x08000000ULL, 0x0010u);
+}
+
+static void McmdTremoloSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    SelectSource(svoice, &svoice->inpTremolo, cstep, 0x10000000ULL, 0x1000u);
+}
+
+static void McmdSetVarImmediate(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    VarSet(svoice, (u8)(cstep->para[0] >> 8), (u8)(cstep->para[0] >> 16), (s16)cstep->para[1]);
+}
+
+static void McmdIfVarCompare(SYNTH_VOICE* svoice, MSTEP* cstep, u8 cmp) {
+    s32 a;
+    s32 b;
+    u8 result;
+
+    a = VarGet32(svoice, (u8)(cstep->para[0] >> 8), (u8)(cstep->para[0] >> 0x10));
+    b = VarGet32(svoice, (u8)(cstep->para[0] >> 0x18), (u8)cstep->para[1]);
+    switch (cmp) {
+    case 0:
+        result = a == b;
+        break;
+    case 1:
+        result = a < b;
+        break;
+    }
+    if ((u8)(cstep->para[1] >> 8) != 0) {
+        result = !result;
+    }
+    if (result != 0) {
+        svoice->curAddr = svoice->addr + (u16)(cstep->para[1] >> 0x10);
+    }
+}
+
+static void McmdGetMessage(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    s32 mesg;
+
+    mesg = 0;
+    if (svoice->mesgNum != 0) {
+        mesg = svoice->mesgQueue[svoice->mesgRead];
+        svoice->mesgRead = (svoice->mesgRead + 1) & 3;
+        svoice->mesgNum -= 1;
+    }
+    VarSet32(svoice, 0, (u8)(cstep->para[0] >> 8), mesg);
+}
+
+static void McmdModeSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    svoice->volTable = (u8)(cstep->para[0] >> 8) ? 1 : 0;
+    svoice->itdMode = (u8)(cstep->para[0] >> 16) ? 0 : 1;
+}
+
+static void McmdSRCModeSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    HwSetSRCType(svoice->id & 0xFF, (u8)(cstep->para[0] >> 8));
+    HwSetPolyPhaseFilter(svoice->id & 0xFF, (u8)(cstep->para[0] >> 16));
+    svoice->cFlags |= 0x80000000000ULL;
+}
+
+static void McmdSetupTremolo(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    svoice->treScale = (u16)(cstep->para[0] >> 8);
+    svoice->treModAddScale = (u16)cstep->para[1];
+    svoice->treCurScale = 1.0f;
+}
+
+// TODO: 7 lines left, only stack offsets: the original has 8 unused bytes after McmdSetupLFO's locals where we have 4,
+// so McmdSetADSRFromCtrl's ADSR_INFO is at 0x58 there and at 0x54 here.
 void MacHandleActive(SYNTH_VOICE* svoice) {
     static MSTEP cstep;
     u8 i;
@@ -1047,32 +1385,14 @@ void MacHandleActive(SYNTH_VOICE* svoice) {
             ex = McmdEndOfMacro(svoice);
             break;
         case 0x01:
-            ex = McmdEndOfMacro(svoice);
+            ex = McmdStop(svoice);
             break;
-        case 0x02: {
-            MSTEP* m;
-            if (svoice->curNote < (u8)(cstep.para[0] >> 8)) {
-                break;
-            }
-            m = (MSTEP*)DataGetMacro((u16)(cstep.para[0] >> 16));
-            if (m != NULL) {
-                svoice->addr = m;
-                svoice->curAddr = m + (u16)cstep.para[1];
-            }
+        case 0x02:
+            McmdIfKey(svoice, &cstep);
             break;
-        }
-        case 0x03: {
-            MSTEP* m;
-            if (((svoice->volume >> 16) & 0xFF) < (u8)(cstep.para[0] >> 8)) {
-                break;
-            }
-            m = (MSTEP*)DataGetMacro((u16)(cstep.para[0] >> 16));
-            if (m != NULL) {
-                svoice->addr = m;
-                svoice->curAddr = m + (u16)cstep.para[1];
-            }
+        case 0x03:
+            McmdIfVelocity(svoice, &cstep);
             break;
-        }
         case 0x04:
             ex = McmdWait(svoice, &cstep);
             break;
@@ -1083,8 +1403,7 @@ void MacHandleActive(SYNTH_VOICE* svoice) {
             ex = McmdGoto(svoice, &cstep);
             break;
         case 0x07:
-            ((u8*)&cstep.para[1])[2] = 1;
-            ex = McmdWait(svoice, &cstep);
+            ex = McmdWaitMs(svoice, &cstep);
             break;
         case 0x08:
             McmdPlayMacro(svoice, &cstep);
@@ -1092,34 +1411,12 @@ void MacHandleActive(SYNTH_VOICE* svoice) {
         case 0x09:
             McmdSendKeyOff(svoice, &cstep);
             break;
-        case 0x0a: {
-            MSTEP* m;
-            if (svoice->midi == 0xFF) {
-                break;
-            }
-            if ((u8)(InpGetModulation(svoice) >> 7) < ((cstep.para[0] >> 8) & 0xFF)) {
-                break;
-            }
-            m = (MSTEP*)DataGetMacro((u16)(cstep.para[0] >> 16));
-            if (m != NULL) {
-                svoice->addr = m;
-                svoice->curAddr = m + (u16)cstep.para[1];
-            }
+        case 0x0a:
+            McmdIfModulation(svoice, &cstep);
             break;
-        }
-        case 0x0b: {
-            s32 delta;
-            s32 scale;
-
-            delta = (svoice->curNote << 16) - ((u8)(cstep.para[0] >> 16) << 16);
-            scale = (s8)(u8)(cstep.para[0] >> 8);
-            delta = (delta * scale) >> 7;
-            delta += (u8)(cstep.para[0] >> 24) << 16;
-            delta = delta < 0 ? 0 : delta > 0x7f0000 ? 0x7f0000 : delta;
-            svoice->panTarget[0] = delta;
-            svoice->panning[0] = delta;
+        case 0x0b:
+            McmdSetPianoPanning(svoice, &cstep);
             break;
-        }
         case 0x0c:
             McmdSetADSR(svoice, &cstep);
             break;
@@ -1136,24 +1433,14 @@ void MacHandleActive(SYNTH_VOICE* svoice) {
             McmdStartSample(svoice, &cstep);
             break;
         case 0x11:
-            HwRelease(svoice->id & 0xFF);
+            McmdStopSample(svoice);
             break;
         case 0x12:
-            svoice->cFlags |= 0x80ULL;
-            SynthKeyStateUpdate(svoice);
+            McmdKeyOff(svoice);
             break;
-        case 0x13: {
-            MSTEP* m;
-            if ((u8)SndRand() < ((cstep.para[0] >> 8) & 0xFF)) {
-                break;
-            }
-            m = (MSTEP*)DataGetMacro((u16)(cstep.para[0] >> 16));
-            if (m != NULL) {
-                svoice->addr = m;
-                svoice->curAddr = m + (u16)cstep.para[1];
-            }
+        case 0x13:
+            McmdIfRandom(svoice, &cstep);
             break;
-        }
         case 0x14:
             McmdFadeIn(svoice, &cstep);
             break;
@@ -1167,35 +1454,13 @@ void MacHandleActive(SYNTH_VOICE* svoice) {
             McmdRandomKey(svoice, &cstep);
             break;
         case 0x18:
-            if ((u8)(cstep.para[0] >> 0x18) == 0) {
-                svoice->curNote += (s8)(u8)(cstep.para[0] >> 8);
-            } else {
-                svoice->curNote = (u16)svoice->orgNote + (s16)(s8)(u8)(cstep.para[0] >> 8);
-            }
-
-            svoice->curNote = (s16)svoice->curNote < 0 ? 0 : svoice->curNote > 0x7f ? 0x7f : svoice->curNote;
-            svoice->curDetune = (s8)(cstep.para[0] >> 0x10);
-
-            if (VoiceIsLastStarted(svoice) != 0) {
-                InpSetMidiLastNote(svoice->midi, svoice->midiSet, (u8)svoice->curNote);
-            }
-            cstep.para[0] = 4;
-            ex = McmdWait(svoice, &cstep);
+            ex = McmdAddKey(svoice, &cstep);
             break;
         case 0x19:
             ex = McmdSetKey(svoice, &cstep);
             break;
         case 0x1a:
-            svoice->curNote = svoice->lastNote + (s8)(u8)(cstep.para[0] >> 8);
-            svoice->curNote = (s16)svoice->curNote < 0 ? 0 : svoice->curNote > 0x7f ? 0x7f : svoice->curNote;
-            svoice->curDetune = (s8)(cstep.para[0] >> 16);
-
-            if (svoice->midi != 0xFF) {
-                InpSetMidiLastNote(svoice->midi, svoice->midiSet, (u8)svoice->curNote);
-            }
-
-            cstep.para[0] = 4;
-            ex = McmdWait(svoice, &cstep);
+            ex = McmdLastKey(svoice, &cstep);
             break;
         case 0x1b:
             McmdPortamento(svoice, &cstep);
@@ -1210,70 +1475,26 @@ void MacHandleActive(SYNTH_VOICE* svoice) {
             ex = McmdPitchSweep(svoice, &cstep, 1);
             break;
         case 0x1f:
-            svoice->playFrq = cstep.para[0] >> 8;
-            svoice->playFrq |= (u8)cstep.para[1];
-
-            if (svoice->sInfo != 0xFFFFFFFF) {
-                DoSetPitch(svoice);
-            }
+            McmdSetPitch(svoice, &cstep);
             break;
         case 0x20:
             McmdSetPitchADSR(svoice, &cstep);
             break;
-        case 0x21: {
-            u16 scale;
-
-            scale = (u16)(cstep.para[0] >> 8);
-            if ((cstep.para[0] >> 24) == 0) {
-                svoice->volume = ((svoice->volume >> 5) * scale) >> 7;
-            } else {
-                svoice->volume = ((svoice->orgVolume >> 5) * scale) >> 7;
-            }
-
-            if (svoice->volume > 0x7f0000) {
-                svoice->volume = 0x7f0000;
-            }
-
-            svoice->cFlags |= 0x100000000000ULL;
+        case 0x21:
+            McmdScaleVolumeDLS(svoice, &cstep);
             break;
-        }
         case 0x22:
-            svoice->vibModAddScale = ((s8)(cstep.para[0] >> 8) << 8);
-            if (svoice->vibModAddScale >= 0) {
-                svoice->vibModAddScale += ((s16)(s8)(cstep.para[0] >> 16) << 8) / 100;
-            } else {
-                svoice->vibModAddScale -= ((s16)(s8)(cstep.para[0] >> 16) << 8) / 100;
-            }
+            McmdSetMod2Vibrato(svoice, &cstep);
             break;
         case 0x23:
-            svoice->treScale = (u16)(cstep.para[0] >> 8);
-            svoice->treModAddScale = (u16)cstep.para[1];
-            svoice->treCurScale = 1.0f;
+            McmdSetupTremolo(svoice, &cstep);
             break;
         case 0x24:
-            if (svoice->callStackEntryNum != 0) {
-                svoice->addr = svoice->callStack[svoice->callStackIndex].addr;
-                svoice->curAddr = svoice->callStack[svoice->callStackIndex].curAddr;
-                svoice->callStackIndex = (svoice->callStackIndex - 1) & 3;
-                --svoice->callStackEntryNum;
-            }
+            McmdReturn(svoice);
             break;
-        case 0x25: {
-            MSTEP* addr;
-            if ((addr = (MSTEP*)DataGetMacro((u16)(cstep.para[0] >> 0x10))) != 0) {
-                svoice->callStackIndex = (svoice->callStackIndex + 1) & 3;
-                svoice->callStack[svoice->callStackIndex].addr = svoice->addr;
-                svoice->callStack[svoice->callStackIndex].curAddr = svoice->curAddr;
-                if (++svoice->callStackEntryNum > 4) {
-                    svoice->callStackEntryNum = 4;
-                }
-                svoice->addr = addr;
-                svoice->curAddr = addr + (u16)cstep.para[1];
-            } else {
-                ex = McmdEndOfMacro(svoice);
-            }
+        case 0x25:
+            ex = McmdGosub(svoice, &cstep);
             break;
-        }
         case 0x28:
             McmdTrapEvent(svoice, &cstep);
             break;
@@ -1283,104 +1504,71 @@ void MacHandleActive(SYNTH_VOICE* svoice) {
         case 0x2a:
             McmdSendMessage(svoice, &cstep);
             break;
-        case 0x2b: {
-            s32 mesg = 0;
-            u8 idx;
-            if (svoice->mesgNum != 0) {
-                mesg = svoice->mesgQueue[svoice->mesgRead];
-                svoice->mesgRead = (svoice->mesgRead + 1) & 3;
-                svoice->mesgNum -= 1;
-            }
-            idx = (u8)(cstep.para[0] >> 8);
-            VarSet32(svoice, 0, idx, mesg);
+        case 0x2b:
+            McmdGetMessage(svoice, &cstep);
             break;
-        }
         case 0x2c:
             McmdGetVID(svoice, &cstep);
             break;
-        case 0x30: {
-            s32 age;
-
-            age = (svoice->age >> 15) + (s16)(cstep.para[0] >> 16);
-            if (age < 0) {
-                svoice->age = 0;
-            } else if (age > 0xFFFF) {
-                svoice->age = 0x7FFF8000;
-            } else {
-                svoice->age = age << 15;
-            }
-
-            HwSetPriority(svoice->id & 0xFF, ((u32)svoice->prio << 24) | (svoice->age >> 15));
+        case 0x30:
+            McmdAddAgeCounter(svoice, &cstep);
             break;
-        }
         case 0x31:
-            svoice->age = (u32)((u16)(cstep.para[0] >> 16)) << 15;
-            HwSetPriority(svoice->id & 0xFF, ((u32)svoice->prio << 24) | (svoice->age >> 15));
+            McmdSetAgeCounter(svoice, &cstep);
             break;
         case 0x32:
-            SynthGlobalVariable[(u8)(cstep.para[0] >> 8)] = (u8)(cstep.para[0] >> 16);
+            McmdSendFlag(&cstep);
             break;
         case 0x33:
-            svoice->pbLowerKeyRange = (u8)(cstep.para[0] >> 16);
-            svoice->pbUpperKeyRange = (u8)(cstep.para[0] >> 8);
+            McmdSetPitchWheelRange(svoice, &cstep);
             break;
         case 0x34:
-            svoice->revVolScale = (u8)(cstep.para[0] >> 8);
-            svoice->revVolOffset = (u8)(cstep.para[0] >> 16);
+            McmdScaleReverb(svoice, &cstep);
             break;
         case 0x35:
-            svoice->cFlags |= 0x10000ULL;
+            McmdSetPitchbendAfterKeyOff(svoice);
             break;
         case 0x36:
-            VoiceSetPriority(svoice, (u8)(cstep.para[0] >> 8));
+            McmdSetPriority(svoice, &cstep);
             break;
         case 0x37:
             McmdAddPriority(svoice, &cstep);
             break;
         case 0x38:
-            if (cstep.para[1] != 0) {
-                svoice->ageSpeed = (svoice->age >> 8) / cstep.para[1];
-            } else {
-                svoice->ageSpeed = 0;
-            }
+            McmdSetAgeCounterSpeed(svoice, &cstep);
             break;
-        case 0x39: {
-            u32 age;
-
-            age = (((u8)(svoice->volume >> 16) * (u16)cstep.para[1]) >> 7) + (u16)(cstep.para[0] >> 16);
-            svoice->age = age > 0xEA60 ? 0x75300000 : age << 15;
-            HwSetPriority(svoice->id & 0xFF, ((u32)svoice->prio << 24) | (svoice->age >> 15));
+        case 0x39:
+            McmdSetAgeCounterByVolume(svoice, &cstep);
             break;
-        }
         case 0x40:
-            SelectSource(svoice, &svoice->inpVolume, &cstep, 0x00080000ULL, 0x0001u);
+            McmdVolumeSelect(svoice, &cstep);
             break;
         case 0x41:
-            SelectSource(svoice, &svoice->inpPanning, &cstep, 0x00100000ULL, 0x0002u);
+            McmdPanningSelect(svoice, &cstep);
             break;
         case 0x42:
-            SelectSource(svoice, &svoice->inpPitchBend, &cstep, 0x00200000ULL, 0x0008u);
+            McmdPitchWheelSelect(svoice, &cstep);
             break;
         case 0x43:
-            SelectSource(svoice, &svoice->inpModulation, &cstep, 0x00400000ULL, 0x0020u);
+            McmdModWheelSelect(svoice, &cstep);
             break;
         case 0x44:
-            SelectSource(svoice, &svoice->inpPedal, &cstep, 0x02000000ULL, 0x0040u);
+            McmdPedalSelect(svoice, &cstep);
             break;
         case 0x45:
-            SelectSource(svoice, &svoice->inpPortamento, &cstep, 0x01000000ULL, 0x0080u);
+            McmdPortamentoSelect(svoice, &cstep);
             break;
         case 0x46:
-            SelectSource(svoice, &svoice->inpReverb, &cstep, 0x00800000ULL, 0x0200u);
+            McmdReverbSelect(svoice, &cstep);
             break;
         case 0x47:
-            SelectSource(svoice, &svoice->inpSurroundPanning, &cstep, 0x04000000ULL, 0x0004u);
+            McmdSurroundPanningSelect(svoice, &cstep);
             break;
         case 0x48:
-            SelectSource(svoice, &svoice->inpDoppler, &cstep, 0x08000000ULL, 0x0010u);
+            McmdDopplerSelect(svoice, &cstep);
             break;
         case 0x49:
-            SelectSource(svoice, &svoice->inpTremolo, &cstep, 0x10000000ULL, 0x1000u);
+            McmdTremoloSelect(svoice, &cstep);
             break;
         case 0x4a:
             SelectSource(svoice, &svoice->inpPreAuxA, &cstep, 0x20000000ULL, 0x0100u);
@@ -1397,35 +1585,17 @@ void MacHandleActive(SYNTH_VOICE* svoice) {
         case 0x4e:
             McmdAuxBFXSelect(svoice, &cstep);
             break;
-        case 0x50: {
-            u32 time;
-            u32 ms;
-            u8 index;
-
-            time = cstep.para[0] >> 16;
-            index = (u8)(cstep.para[0] >> 8);
-            SndConvertMs(&time);
-            if (svoice->lfo[index].period != 0) {
-                ms = (u16)cstep.para[1];
-                SndConvertMs(&ms);
-                svoice->lfo[index].time = ms;
-            }
-            svoice->lfo[index].period = time;
+        case 0x50:
+            McmdSetupLFO(svoice, &cstep);
             break;
-        }
-        case 0x58: {
-            u8 mode = (u8)(cstep.para[0] >> 8);
-            svoice->volTable = (mode != 0);
-            svoice->itdMode = ((u8)(cstep.para[0] >> 16) == 0);
+        case 0x58:
+            McmdModeSelect(svoice, &cstep);
             break;
-        }
         case 0x59:
             McmdSetKeyGroup(svoice, &cstep);
             break;
         case 0x5a:
-            HwSetSRCType(svoice->id & 0xFF, (u8)(cstep.para[0] >> 8));
-            HwSetPolyPhaseFilter(svoice->id & 0xFF, (u8)(cstep.para[0] >> 16));
-            svoice->cFlags |= 0x80000000000ULL;
+            McmdSRCModeSelect(svoice, &cstep);
             break;
         case 0x60:
             McmdVarCalculation(svoice, &cstep, 0);
@@ -1443,40 +1613,14 @@ void MacHandleActive(SYNTH_VOICE* svoice) {
             McmdVarCalculation(svoice, &cstep, 4);
             break;
         case 0x65:
-            VarSet(svoice, (u8)(cstep.para[0] >> 8), (u8)(cstep.para[0] >> 16), (s16)cstep.para[1]);
+            McmdSetVarImmediate(svoice, &cstep);
             break;
-        case 0x70: {
-            s32 a;
-            s32 b;
-            u8 result;
-
-            a = VarGet32(svoice, (u8)(cstep.para[0] >> 8), (u8)(cstep.para[0] >> 0x10));
-            b = VarGet32(svoice, (u8)(cstep.para[0] >> 0x18), (u8)cstep.para[1]);
-            result = a == b;
-            if ((u8)(cstep.para[1] >> 8) != 0) {
-                result = !result;
-            }
-            if (result != 0) {
-                svoice->curAddr = svoice->addr + (u16)(cstep.para[1] >> 0x10);
-            }
+        case 0x70:
+            McmdIfVarCompare(svoice, &cstep, 0);
             break;
-        }
-        case 0x71: {
-            s32 a;
-            s32 b;
-            u8 result;
-
-            a = VarGet32(svoice, (u8)(cstep.para[0] >> 8), (u8)(cstep.para[0] >> 0x10));
-            b = VarGet32(svoice, (u8)(cstep.para[0] >> 0x18), (u8)cstep.para[1]);
-            result = a < b;
-            if ((u8)(cstep.para[1] >> 8) != 0) {
-                result = !result;
-            }
-            if (result != 0) {
-                svoice->curAddr = svoice->addr + (u16)(cstep.para[1] >> 0x10);
-            }
+        case 0x71:
+            McmdIfVarCompare(svoice, &cstep, 1);
             break;
-        }
         }
     } while (!ex);
 }
@@ -1722,3 +1866,7 @@ void MacInit(void) {
         SynthVoice[i].loop = 0;
     }
 }
+
+#ifdef __cplusplus
+}
+#endif
