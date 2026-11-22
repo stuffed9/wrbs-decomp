@@ -1,5 +1,7 @@
 #include "msghndlr.h"
 
+#include "placeholder.h"
+
 #include "msg.h"
 #include "msgbuf.h"
 #include "nubevent.h"
@@ -8,9 +10,10 @@
 
 extern void __TRK_reset(void);
 
-void TRKMessageIntoReply(MessageBuffer* b, MessageCommandID commandId,
-                         DSReplyError replyError)
+void TRKMessageIntoReply(MessageBuffer* b, u8 commandId, u8 replyError)
 {
+    PAD_STACK(8);
+
     TRKResetBuffer(b, true);
 
     if (b->fPosition < kMessageBufferSize) {
@@ -41,11 +44,7 @@ static DSError TRKSendACK(MessageBuffer* b)
     return error;
 }
 
-// TODO: frame-only, 0x20 against 0x18. MWCC gives 0x18 when both enum parameters are a byte type
-// (u8 or s16), but byte typedefs for MessageCommandID and DSReplyError shrink TRKMessageIntoReply's
-// frame below the original's.
-DSError TRKStandardACK(MessageBuffer* b, MessageCommandID commandId,
-                       DSReplyError replyError)
+DSError TRKStandardACK(MessageBuffer* b, u8 commandId, u8 replyError)
 {
     TRKMessageIntoReply(b, commandId, replyError);
     return TRKSendACK(b);
@@ -199,7 +198,7 @@ DSError TRKDoReadMemory(MessageBuffer* buf)
     u32 spC;
     u8 buffer[0x800] ATTRIBUTE_ALIGN(32);
     size_t sp10;
-    DSReplyError reply;
+    u8 reply;
     DSError error;
 
     if (buf->fLength != 8) {
@@ -274,7 +273,7 @@ DSError TRKDoWriteMemory(MessageBuffer* b)
     u32 spC;
     u8 buffer[0x800] ATTRIBUTE_ALIGN(32);
     size_t sp10;
-    DSReplyError reply;
+    u8 reply;
     DSError error;
 
     if (b->fLength <= 8) {
@@ -353,7 +352,7 @@ DSError TRKDoReadRegisters(MessageBuffer* b)
     u16 spC;
     size_t sp10;
     DSError error;
-    DSReplyError reply;
+    u8 reply;
 
     if (b->fLength != 6) {
         return TRKStandardACK(b, kDSReplyACK, kDSReplyPacketSizeError);
@@ -435,7 +434,7 @@ DSError TRKDoWriteRegisters(MessageBuffer* b)
     u16 spC;
     size_t sp10;
     DSError error;
-    DSReplyError reply;
+    u8 reply;
 
     if (b->fLength <= 6) {
         return TRKStandardACK(b, kDSReplyACK, kDSReplyPacketSizeError);
@@ -518,7 +517,7 @@ DSError TRKDoFlushCache(MessageBuffer* b)
     u8 sp9;
     u32 spC;
     u32 sp10;
-    DSReplyError reply;
+    u8 reply;
     DSError error;
 
     if (b->fLength != 0xA) {

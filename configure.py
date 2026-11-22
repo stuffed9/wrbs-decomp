@@ -420,7 +420,7 @@ config.libs = [
             Object(Matching, "TRK_MINNOW_DOLPHIN/serpoll.c"),
             Object(Matching, "TRK_MINNOW_DOLPHIN/usr_put.c"),
             Object(Matching, "TRK_MINNOW_DOLPHIN/dispatch.c"),
-            Object(NonMatching, "TRK_MINNOW_DOLPHIN/msghndlr.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/msghndlr.c"),
             Object(Matching, "TRK_MINNOW_DOLPHIN/support.c"),
             Object(Matching, "TRK_MINNOW_DOLPHIN/mutex_TRK.c"),
             Object(Matching, "TRK_MINNOW_DOLPHIN/notify.c"),

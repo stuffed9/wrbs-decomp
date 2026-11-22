@@ -26,9 +26,12 @@ What reserves a slot:
 - **Unused parameters** get a stack slot too, like unused locals.
   Seen here: SalInitDsp was 8 bytes short as `u32 SalInitDsp(void)` and matched with a `PAD_STACK(8)`; its caller HwInit passes it `flags` in `r3`, and `u32 SalInitDsp(u32 flags)` with the parameter unused matched without the pad.
   So before a `PAD_STACK` in a function with no parameters, check the callers' `r3`..`r10` for an argument it ignores.
-- **Not solved: parameter types change the frame of a function that only passes its parameters on.**
+- **Parameter types change the frame of a function that only passes its parameters on.**
   Seen here: `int T(MB* b, int c, int r) { A(b, c, r); return S(b); }` gets a 0x20 frame on GC/1.0 to 1.2.5, and 0x18 with two parameters, or with `c` and `r` both `u8` or both `s16` (one `int` and one `u8` is still 0x20); the 8 bytes are a slot that the register colouring gives a spilled node (`InterferenceGraph.c` in refs/mwcc), with no spill code left.
-  `TRKStandardACK` is 0x18 in the original with this shape, but byte typedefs for its two enum parameters shrink `TRKMessageIntoReply`'s frame below the original's, so it stays frame-only.
+  So `int` parameters can explain 8 extra bytes, and byte parameters 8 fewer.
+  A byte parameter costs a `clrlwi` where it is passed on as an `int`, so the callee's prototype needs byte types too, and so do the callers' locals that they pass (an `int reply` gets a `clrlwi r5` before each call).
+  Seen here: `TRKStandardACK` (0x18) matched with `u8 commandId, u8 replyError`, but `TRKMessageIntoReply` then needed `u8` parameters too, which took its frame from the original's 0x28 to 0x20; `PAD_STACK(8)` there matched the whole of msghndlr.c (the five `DSReplyError reply` locals became `u8 reply`).
+  Melee's MetroTRK (v0.8) has enum parameters in both functions; ours is v0.5.
 - **Inline expansions** (SMS). MWCC keeps the slot of each temp, even when the optimizer removes every instruction that used it.
   An expansion makes a temp for each argument that is an expression (not a plain variable), for the return value when there is one, and for each named local in the inlined body.
   So **a frame that is too small usually means a missing inlined helper**, or a deeper chain of them, and rarely a missing local.

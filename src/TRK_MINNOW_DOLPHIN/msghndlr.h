@@ -22,7 +22,7 @@ typedef struct msgbuf_t {
     u8 unk10[0x30]; // 0x10
 } msgbuf_t; // size = 0x40
 
-void TRKMessageIntoReply(MessageBuffer*, MessageCommandID, DSReplyError);
+void TRKMessageIntoReply(MessageBuffer*, u8, u8);
 DSError TRKDoUnsupported(MessageBuffer*);
 DSError TRKDoCPUType(MessageBuffer*);
 DSError TRKDoFlushCache(MessageBuffer*);
@@ -40,7 +40,6 @@ DSError TRKDoContinue(MessageBuffer* buf);
 DSError TRKDoStep(MessageBuffer* buf);
 DSError TRKDoStop(MessageBuffer* buf);
 DSError TRKDoSetOption(MessageBuffer* buf);
-DSError TRKStandardACK(MessageBuffer* b, MessageCommandID commandId,
-                       DSReplyError replyError);
+DSError TRKStandardACK(MessageBuffer* b, u8 commandId, u8 replyError);
 
 #endif

@@ -23,7 +23,7 @@ Linked (`Matching`) TUs have no entry.
   TODO: wrSongBank.c starts somewhere from `PlaySfx` to `AllocUnusedSoundBuffers`; the split is at
   `AllocUnusedSoundBuffers` for now. Nothing in the data tells them apart.
 - **`log10f.c`** (`log10f`, `tanf`) has no reference; its name is a guess.
-- **MetroTRK**: every unit is linked except `msghndlr`.
+- **MetroTRK**: every unit is linked.
   MetroTRK is built with `-proc 603e` (see docs/matching/headers-and-sdk.md).
   `dolphin_trk_glue.c` is linked: it is older than pikmin's and melee's, with no `gDBCommTable` and no buffers, and calls the `EXI2_*` stubs directly.
   Those stubs (0x80153570) are `dolphin/amcstubs/AmcExi2Stubs.c`, linked too; this build has no `AMC_IsStub`.
@@ -242,7 +242,7 @@ Linked (`Matching`) TUs have no entry.
 - **wrStream.c** (disc streaming through a MusyX stereo stream, ADPCM or PCM):
   Its only data is `StreamState` (`.sbss` 0x80691308-0x80691310, a `static` pointer padded to 8), now in splits.txt.
 
-- **Dolphin SDK**: every SDK object in `configure.py` is linked except `log10f.c`, `msghndlr.c` and the seven MusyX units listed below (see SDK sources in `docs/matching/headers-and-sdk.md`).
+- **Dolphin SDK**: every SDK object in `configure.py` is linked except `log10f.c` and the seven MusyX units listed below (see SDK sources in `docs/matching/headers-and-sdk.md`).
   dvd, vi, pad and most of card come from pikmin's GPIE01_00 versions, which are the same OS build as the game.
   EXIBios.c and SIBios.c come from pikmin too, except `EXIGetID`: pikmin has no body for it at this OS build, so it is written from the asm.
   THPDec.c comes from melee, adapted: the game has `THPDecompress512x448` and its own row decoder where melee has a generic `NxN` one, and `THPInit` keeps melee's struct overlay.
