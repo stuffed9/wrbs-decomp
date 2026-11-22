@@ -5,6 +5,7 @@
 #include <charPipeline/texPalette.h>
 #include <wr/camera.h>
 #include <wr/jetski.h>
+#include <wr/particle.h>
 #include <wr/quickview.h>
 #include <wr/weatherparams.h>
 #include <wr/waveDraw.h>
@@ -127,14 +128,18 @@ static f32 lbl_80254808[16] = {
     0.032f, 0.024f, 0.016f, 0.008f, 0.0f, -0.008f, -0.016f, -0.024f,
 };
 
-// TODO: no code references this; its type and meaning are unknown.
-static f32 lbl_80254848[10] = { 0.05f, 0.1f, 0.7f, 0.5f, 0.0f, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f };
 extern WeatherParams* CurWeatherParams;
 extern GXRenderModeObj* pRenderMode;
 extern void* XfbA;
 extern void* XfbB;
 extern void* XfbToShow;
 
+extern s16 TransitionStateMaybe;
+extern s8 lbl_80691108; // never set: draws the heightmap instead of the surface
+extern s8 lbl_80691138; // never set
+extern f64 lbl_80691130; // the frame of the bump map animation, 0 to 9, moves by lbl_806906B0 per frame
+extern f64 lbl_806906B0; // 0.08 or -0.08
+extern ParticleSystem* WeatherParticleSystem;
 extern s8 WaterRefractionEnabled;
 extern s8 WaterReflectionEnabled;
 extern s8 IsDrawingWaterHeightmap;
@@ -155,7 +160,6 @@ extern WindowViewport* CurWindowViewports;
 extern s32 GameStateFrameCounter;
 extern s16 CurrentWaterLevel;
 extern Mtx CurViewMtx;
-extern Mtx lbl_8039E134; // the view matrix of the reflection
 extern Mtx44 lbl_803462F4; // orthographic projection for the HUD
 extern Mtx IdentityMtx;
 
@@ -170,21 +174,12 @@ extern void* lbl_80691114[2]; // the two buffers of the radial gradient texture
 extern s8 lbl_8069111C;       // the buffer that WaterGradientTexObj shows
 extern u8* lbl_80691120;      // where UpdateWaterRadialGradientTexIncremental writes next, in the other buffer
 extern s16 lbl_80691124;      // the next row of the other buffer
-extern WaterGradientParams CurWaterGradient;
 extern f32 WaterGradientDistTable[65][65]; // fabricated name, CurWaterGradient + 0x660: distance from the center
 extern GXTexObj WaterGradientTexObj;       // fabricated name, CurWaterGradient + 0x4AB0
 extern void* WaterReflectionTexBuffer;
 extern u8* HeightRampTexData;
 extern u8* WaterHeightmapTexData;
 
-GXTexObj HeightRampTexObj;
-GXTexObj WaterHeightmapTexObj;
-extern GXTexObj EnvMapTexObj;
-extern GXTexObj ProjectedOverlayTexObj;
-extern GXTexObj ScreenCopyTexObj;
-extern GXTexObj lbl_8039E034;          // CurWaterGradient + 0x48B4, from lbl_80691180
-extern GXTexObj WaterReflectionTexObj;  // CurWaterGradient + 0x4914, shows WaterReflectionTexBuffer
-extern GXTexObj lbl_8039E0B4[2];        // CurWaterGradient + 0x4934, 128x128 IA8 textures in lbl_8069110C
 extern Vec SunDirection;
 extern AramFile lbl_803462B4[];
 extern s16 KeepCourseDataLoadedMaybe;
@@ -194,12 +189,26 @@ extern s32 WorldSizeX;
 extern s32 WorldSizeZ;
 extern s32 lbl_80691150;
 void InitWaterRadialGradientTex(void);
-extern Mtx WorldYToHeightRampTexMtx;
-extern Mtx WorldXZToWavePatchUVTexMtx;
-extern Mtx WorldYToHeightRampTexMtx_Bias5;
-extern Mtx WorldToCourseMapTexMtx;
-extern Mtx lbl_8039E200;
-extern u8 lbl_803997A0[]; // the save buffer of SaveOrRestoreStrongwaterKeepOverlayTexPatch
+void UpdateWaterRadialGradientTexIncremental(void);
+
+// The .bss of the water, from CurWaterGradient to lbl_8039E200 in the original's order: with all of it defined
+// here the functions reach it from one pooled base.
+WaterGradientParams CurWaterGradient;
+u8 lbl_803997A0[0x4844]; // the save buffer of SaveOrRestoreStrongwaterKeepOverlayTexPatch, and WaterGradientDistTable
+GXTexObj ProjectedOverlayTexObj;
+Mtx WorldToCourseMapTexMtx;
+GXTexObj lbl_8039E034;
+GXTexObj EnvMapTexObj;
+GXTexObj ScreenCopyTexObj;
+GXTexObj WaterReflectionTexObj;
+GXTexObj lbl_8039E0B4[2];
+GXTexObj HeightRampTexObj;
+GXTexObj WaterHeightmapTexObj;
+Mtx lbl_8039E134;
+Mtx WorldYToHeightRampTexMtx;
+Mtx WorldYToHeightRampTexMtx_Bias5;
+Mtx WorldXZToWavePatchUVTexMtx;
+Mtx lbl_8039E200;
 
 // Draws the jetski reflection texture on a 16x16 piece of the wave patch, around the point halfway
 // between pos and where the segment from top to pos crosses the water.
@@ -1266,6 +1275,482 @@ void DrawWaterReflectionToTexture(void) {
         IsDrawingReflection = FALSE;
         VisibleCellGrid = VisibleCellGrid_Main;
     }
+}
+
+// Sets up the GX state to draw the water surface: the lighting, the TEV stages, the texgens and their matrices,
+// and the textures.
+// TODO: every instruction matches apart from:
+// - the pool offsets: the original reaches the .bss from CurWaterGradient (WaterGradientTexObj too) and the
+//   .data from CourseBounds; ours start the pools elsewhere, until the unit's .bss and .data are laid out.
+// - the registers: the original keeps the .bss pool in r30 and the 0x4330 of the int-to-float conversions in
+//   r28, ours the other way round; and `addi r5, r25, 0` where ours has `mr r5, r25` for nextIdx.
+// - the frame: _pad1, _pad2 and PAD_STACK stand for 0x2C bytes that the original has and we can't explain.
+void SetupWaterSurfaceDraw(void) {
+    static f32 fadeThresholds[3] = { 0.05f, 0.1f, 0.7f };
+    static f32 indTexMtx[2][3] = { { 0.5f, 0.0f, 0.0f }, { 0.0f, 0.5f, 0.0f } };
+    GXColor ambient;
+    GXColor light;
+    GXColor matColor = { 0xFF, 0xFF, 0xFF, 0xFF };
+    Vec lightPos = { 0.0f, 0.0f, 0.0f };
+    Vec lightDir = { 0.0f, 0.0f, -1.0f };
+    GXLightObj lightObj;
+    Mtx lightNrmMtx;
+    u8 _pad1[4]; // see the TODO
+    GXTexObj bumpTexCur;
+    GXTexObj bumpTexNext;
+    GXTexObj flatTex;
+    GXTexObj rainTex;
+    GXTexObj overlayTex;
+    GXColor kColorCourse;
+    u8 _pad2[4]; // see the TODO
+    GXColor kColorRain;
+    Mtx m2;
+    Mtx m;
+    Mtx viewRot;
+    s8 useAltOverlay;
+    s16 bumpIdx;
+    s32 nextIdx;
+    u8 bumpBlend;
+    f32 dist;
+    f32 amount;
+    f32 k;
+    s16 stage;
+    s16 gradCoord;
+    s16 courseCoord;
+    s16 texCoord;
+    s16 flatCoord;
+    GXTevColorArg colorB;
+    GXTevColorArg colorC;
+
+    PAD_STACK(0x24);
+
+    useAltOverlay = CurWeatherParams->particleType != 1 && lbl_80691138;
+    if (lbl_80691108) {
+        SetupWaterHeightmapDraw();
+        return;
+    }
+
+    // The bump map is blended between two frames of an animated texture
+    if (WaterBumpMappingEnabled) {
+        UpdateWaterRadialGradientTexIncremental();
+        bumpIdx = lbl_80691130;
+        bumpBlend = 128.0 * (lbl_80691130 - bumpIdx);
+        TEXGetGXTexObjFromPalette(lbl_80691128, &bumpTexCur, bumpIdx);
+        nextIdx = bumpIdx + 1 >= 10 ? bumpIdx : bumpIdx + 1;
+        TEXGetGXTexObjFromPalette(lbl_80691128, &bumpTexNext, nextIdx);
+        BlendTexObjData(&bumpTexCur, &bumpTexNext, bumpBlend, &lbl_8039E0B4[GameStateFrameCounter & 1]);
+        if (PlayerWindowToRender == 0 && TransitionStateMaybe == -1) {
+            lbl_80691130 += lbl_806906B0;
+            if (lbl_806906B0 > 0.0) {
+                if (lbl_80691130 >= 9.0) {
+                    lbl_80691130 = 8.92;
+                    lbl_806906B0 = -0.08;
+                }
+            } else {
+                if (lbl_80691130 <= 0.0) {
+                    lbl_80691130 = 0.0;
+                    lbl_806906B0 = 0.08;
+                }
+            }
+        }
+    } else {
+        TEXGetGXTexObjFromPalette(lbl_80691128, &flatTex, 11);
+        GXInitTexObjWrapMode(&flatTex, GX_CLAMP, GX_CLAMP);
+    }
+    if (useAltOverlay) {
+        TEXGetGXTexObjFromPalette(lbl_80691128, &flatTex, 11);
+        GXInitTexObjWrapMode(&flatTex, GX_CLAMP, GX_CLAMP);
+    }
+    if (CurWeatherParams->particleType == 1 && WeatherParticleSystem->drawFraction > fadeThresholds[0]) {
+        TEXGetGXTexObjFromPalette(lbl_8069112C, &rainTex, (u32)GameStateFrameCounter % 12);
+        GXInitTexObjWrapMode(&rainTex, GX_REPEAT, GX_REPEAT);
+    }
+    TEXGetGXTexObjFromPalette(lbl_80691180, &overlayTex, 1);
+    GXInitTexObjWrapMode(&overlayTex, GX_REPEAT, GX_REPEAT);
+
+    // The colors of the light that makes the water shine, and the ambient
+    ambient.r = LERP(CurWeatherParams->waterAmbientColor[0].r, CurWeatherParams->waterAmbientColor[1].r, lbl_80691BD0);
+    ambient.g = LERP(CurWeatherParams->waterAmbientColor[0].g, CurWeatherParams->waterAmbientColor[1].g, lbl_80691BD0);
+    ambient.b = LERP(CurWeatherParams->waterAmbientColor[0].b, CurWeatherParams->waterAmbientColor[1].b, lbl_80691BD0);
+    ambient.a = LERP(CurWeatherParams->waterAmbientColor[0].a, CurWeatherParams->waterAmbientColor[1].a, lbl_80691BD0);
+    light.r = LERP(CurWeatherParams->waterLightColor[0].r, CurWeatherParams->waterLightColor[1].r, lbl_80691BD0);
+    light.g = LERP(CurWeatherParams->waterLightColor[0].g, CurWeatherParams->waterLightColor[1].g, lbl_80691BD0);
+    light.b = LERP(CurWeatherParams->waterLightColor[0].b, CurWeatherParams->waterLightColor[1].b, lbl_80691BD0);
+    light.a = LERP(CurWeatherParams->waterLightColor[0].a, CurWeatherParams->waterLightColor[1].a, lbl_80691BD0);
+    light.r -= ambient.r;
+    light.g -= ambient.g;
+    light.b -= ambient.b;
+    light.a -= ambient.a;
+
+    PSMTXInverse(CurViewMtx, lightNrmMtx);
+    PSMTXTranspose(lightNrmMtx, lightNrmMtx);
+    PSMTXMultVec(lightNrmMtx, &lightDir, &lightDir);
+    GXLoadPosMtxImm(CurViewMtx, GX_PNMTX0);
+    GXLoadNrmMtxImm(lightNrmMtx, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
+    lightPos.x = Cameras[PlayerWindowToRender].camPos.x;
+    lightPos.y = CurrentWaterLevel;
+    lightPos.z = Cameras[PlayerWindowToRender].camPos.z;
+    PSMTXMultVec(CurViewMtx, &lightPos, &lightPos);
+    GXInitLightPos(&lightObj, lightPos.x, lightPos.y, lightPos.z);
+    GXInitLightDir(&lightObj, lightDir.x, lightDir.y, lightDir.z);
+    GXInitLightSpot(&lightObj, 45.0f, GX_SP_OFF);
+    dist = Cameras[PlayerWindowToRender].camPos.y - CurrentWaterLevel;
+    dist = dist < 1.0f ? 1.0f : dist;
+    GXInitLightDistAttn(&lightObj,
+                        dist * LERP(CurWeatherParams->waterLightDistAttn[0], CurWeatherParams->waterLightDistAttn[1], lbl_80691BD0) / 50.0f,
+                        0.01f, GX_DA_STEEP);
+    GXInitLightColor(&lightObj, light);
+    GXLoadLightObjImm(&lightObj, GX_LIGHT0);
+
+    GXSetNumChans(2);
+    GXSetChanCtrl(GX_COLOR0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetChanCtrl(GX_ALPHA0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetChanCtrl(GX_COLOR1, GX_TRUE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT0, GX_DF_NONE, GX_AF_SPOT);
+    GXSetChanCtrl(GX_ALPHA1, GX_TRUE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT0, GX_DF_NONE, GX_AF_SPOT);
+    GXSetChanAmbColor(GX_COLOR1A1, ambient);
+    GXSetChanMatColor(GX_COLOR1A1, matColor);
+
+    // The texgens: the main texture, the reflection, the bump map or the normal, the course map, the overlay
+    texCoord = 1;
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+    if (WaterReflectionEnabled) {
+        texCoord = 2;
+        GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX1, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+    }
+    if (WaterBumpMappingEnabled) {
+        gradCoord = texCoord;
+        GXSetTexCoordGen2(texCoord++, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
+        GXSetTexCoordGen2(texCoord++, GX_TG_MTX2x4, GX_TG_BINRM, GX_TEXMTX1, GX_FALSE, GX_PTIDENTITY);
+        GXSetTexCoordGen2(texCoord++, GX_TG_MTX2x4, GX_TG_TANGENT, GX_TEXMTX1, GX_FALSE, GX_PTIDENTITY);
+        GXSetTexCoordGen2(texCoord++, GX_TG_MTX2x4, GX_TG_NRM, GX_TEXMTX2, GX_FALSE, GX_PTIDENTITY);
+    } else {
+        gradCoord = texCoord;
+        GXSetTexCoordGen2(texCoord++, GX_TG_MTX2x4, GX_TG_NRM, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
+    }
+    courseCoord = texCoord;
+    GXSetTexCoordGen2(texCoord++, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX3, GX_FALSE, GX_PTIDENTITY);
+    if (!useAltOverlay) {
+        flatCoord = texCoord;
+        GXSetTexCoordGen2(texCoord++, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX4, GX_FALSE, GX_PTIDENTITY);
+    } else {
+        flatCoord = texCoord;
+        GXSetTexCoordGen2(texCoord++, GX_TG_MTX2x4, GX_TG_NRM, GX_TEXMTX4, GX_FALSE, GX_PTIDENTITY);
+    }
+    GXSetNumTexGens(texCoord);
+
+    // The TEV stages
+    GXSetTevOrder(GX_TEVSTAGE0, courseCoord, GX_TEXMAP4, GX_COLOR_NULL);
+    if (CourseId == 2 || (CurWeatherParams->skyId != 1 && CurWeatherParams->skyId != 3 && CurWeatherParams->skyId != 8 &&
+                          CurWeatherParams->skyId != 9)) {
+        GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
+    } else {
+        GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO);
+    }
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_TEXA);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVREG2);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVREG2);
+    stage = 1;
+    if (WaterRefractionEnabled) {
+        GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR1A1);
+        GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
+        GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_RASA, GX_CA_RASA, GX_CA_ZERO);
+        GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVREG1);
+        GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_2, GX_TRUE, GX_TEVPREV);
+        stage = 2;
+    }
+    if (WaterReflectionEnabled) {
+        if (WaterRefractionEnabled) {
+            GXSetTevOrder(stage, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR_NULL);
+            GXSetTevColorIn(stage, GX_CC_TEXC, GX_CC_C1, GX_CC_APREV, GX_CC_ZERO);
+            GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+            GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+            GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        } else {
+            GXSetTevOrder(stage, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR_NULL);
+            GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
+            GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+            GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+            GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        }
+        stage++;
+    }
+    if (WaterRefractionEnabled || WaterReflectionEnabled) {
+        if (WaterReflectionEnabled) {
+            GXSetTevOrder(stage, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR1A1);
+            GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_CPREV, GX_CC_RASC, GX_CC_ZERO);
+            GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+            GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+            GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        } else {
+            GXSetTevOrder(stage, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR1A1);
+            GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_C1, GX_CC_RASC, GX_CC_ZERO);
+            GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+            GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+            GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        }
+    } else {
+        GXSetTevOrder(stage, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR1A1);
+        GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_RASC);
+        GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+        GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    }
+    if (WaterBumpMappingEnabled) {
+        GXSetNumIndStages(1);
+        GXSetIndTexOrder(GX_INDTEXSTAGE0, gradCoord, GX_TEXMAP2);
+        stage++;
+        GXSetTevIndBumpST(stage, GX_INDTEXSTAGE0, GX_ITM_0);
+        GXSetIndTexMtx(GX_ITM_0, indTexMtx, 0);
+        GXSetIndTexCoordScale(GX_INDTEXSTAGE0, GX_ITS_1, GX_ITS_1);
+        GXSetTevOrder(stage, gradCoord + 1, GX_TEXMAP3 | GX_TEX_DISABLE, GX_COLOR_NULL);
+        GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO);
+        GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+        GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVREG0);
+        GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVREG0);
+        stage++;
+        GXSetTevOrder(stage, gradCoord + 2, GX_TEXMAP3 | GX_TEX_DISABLE, GX_COLOR_NULL);
+        GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO);
+        GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+        GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVREG0);
+        GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVREG0);
+        stage++;
+        GXSetTevOrder(stage, gradCoord + 3, GX_TEXMAP3, GX_COLOR_NULL);
+        GXSetTevColorIn(stage, GX_CC_CPREV, GX_CC_TEXC, GX_CC_TEXA, GX_CC_ZERO);
+        GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+        GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        stage++;
+    } else {
+        stage++;
+        GXSetTevOrder(stage, gradCoord, GX_TEXMAP2, GX_COLOR_NULL);
+        GXSetTevColorIn(stage, GX_CC_CPREV, GX_CC_TEXC, GX_CC_TEXA, GX_CC_ZERO);
+        GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+        GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        stage++;
+    }
+    if (useAltOverlay) {
+        GXSetTevOrder(stage, flatCoord, GX_TEXMAP6, GX_COLOR_NULL);
+        GXSetTevColorIn(stage, GX_CC_CPREV, GX_CC_TEXC, GX_CC_TEXA, GX_CC_ZERO);
+        GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+        GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        stage++;
+    }
+    if ((CourseId == 0 || CourseId == 1 || CourseId == 7 || CourseId == 8) && !useAltOverlay) {
+        if (CourseId == 7) {
+            kColorCourse.a = (CurrentWaterLevel + 287) * 255 / 317;
+            GXSetTevKColor(GX_KCOLOR2, kColorCourse);
+            GXSetTevKColorSel(stage, GX_TEV_KCSEL_K2_A);
+            GXSetTevOrder(stage, courseCoord, GX_TEXMAP5, GX_COLOR_NULL);
+            GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_ONE, GX_CC_TEXC, GX_CC_QUARTER);
+            GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+            GXSetTevColorOp(stage, GX_TEV_SUB, GX_TB_ZERO, GX_CS_SCALE_4, GX_TRUE, GX_TEVREG0);
+            GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+            stage++;
+            GXSetTevOrder(stage, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR_NULL);
+            GXSetTevColorIn(stage, GX_CC_C1, GX_CC_CPREV, GX_CC_C0, GX_CC_ZERO);
+            GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+            GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+            GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+            stage++;
+            if (CourseId != 8) {
+                if (CurWeatherParams->skyId != 1 && CurWeatherParams->skyId != 3 && CurWeatherParams->skyId != 8 &&
+                    CurWeatherParams->skyId != 9) {
+                    GXSetTevOrder(stage, flatCoord, GX_TEXMAP6, GX_COLOR_NULL);
+                    GXSetTevColorIn(stage, GX_CC_TEXC, GX_CC_ZERO, GX_CC_C0, GX_CC_CPREV);
+                    GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+                    GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+                    GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+                    stage++;
+                }
+            }
+        } else {
+            GXSetTevOrder(stage, courseCoord, GX_TEXMAP5, GX_COLOR_NULL);
+            GXSetTevColorIn(stage, GX_CC_CPREV, GX_CC_C1, GX_CC_TEXC, GX_CC_ZERO);
+            GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_TEXA);
+            GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+            GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVREG0);
+            stage++;
+            if (CourseId != 8) {
+                if (CurWeatherParams->skyId != 1 && CurWeatherParams->skyId != 3 && CurWeatherParams->skyId != 8 &&
+                    CurWeatherParams->skyId != 9) {
+                    GXSetTevOrder(stage, flatCoord, GX_TEXMAP6, GX_COLOR_NULL);
+                    GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_TEXC, GX_CC_A0, GX_CC_CPREV);
+                    GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+                    GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+                    GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+                    stage++;
+                }
+            }
+        }
+    }
+    if (CurWeatherParams->particleType == 1) {
+        amount = WeatherParticleSystem->drawFraction;
+        if (amount > fadeThresholds[0] && !useAltOverlay) {
+            if (amount >= fadeThresholds[2]) {
+                k = 1.0f;
+                colorB = GX_CC_TEXC;
+                colorC = GX_CC_TEXC;
+            } else if (amount >= fadeThresholds[1]) {
+                colorB = GX_CC_TEXA;
+                colorC = GX_CC_TEXC;
+                k = (amount - fadeThresholds[1]) /
+                    (fadeThresholds[2] - fadeThresholds[1]);
+            } else {
+                colorB = GX_CC_ZERO;
+                colorC = GX_CC_TEXA;
+                k = (amount - fadeThresholds[0]) /
+                    (fadeThresholds[1] - fadeThresholds[0]);
+            }
+            kColorRain.r = kColorRain.g = kColorRain.b = 255.0f * k;
+            GXSetTevKColor(GX_KCOLOR0, kColorRain);
+            GXSetTevKColorSel(stage, GX_TEV_KCSEL_K0);
+            GXSetTevOrder(stage, flatCoord, GX_TEXMAP7, GX_COLOR_NULL);
+            GXSetTevColorIn(stage, colorB, colorC, GX_CC_QUARTER, GX_CC_ZERO);
+            GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+            GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_DIVIDE_2, GX_TRUE, GX_TEVREG0);
+            GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+            stage++;
+            GXSetTevOrder(stage, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR_NULL);
+            GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_C0, GX_CC_A2, GX_CC_CPREV);
+            GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+            GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+            GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+            stage++;
+        }
+    }
+    GXSetTevOrder(stage, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    GXSetTevColorIn(stage, GX_CC_CPREV, GX_CC_RASC, GX_CC_RASA, GX_CC_ZERO);
+    GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+    GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    stage++;
+    if (CourseId == 2 || (NextGameState == 10 && (CourseId == 8 || CourseId == 3)) || (CourseId == 6 && WeatherIndex == 16) ||
+        (CourseId == 3 && WeatherIndex == 19)) {
+        GXSetTevOrder(stage, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR_NULL);
+        GXSetTevColorIn(stage, GX_CC_C2, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);
+        GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+        GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        stage++;
+    } else {
+        if (CurWeatherParams->skyId != 1 && CurWeatherParams->skyId != 3 && CurWeatherParams->skyId != 8 &&
+            CurWeatherParams->skyId != 9) {
+            GXSetTevOrder(stage, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR_NULL);
+            GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_C2, GX_CC_CPREV, GX_CC_ZERO);
+            GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+            GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+            GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+            stage++;
+        }
+    }
+    GXSetNumTevStages(stage);
+
+    // The texgen matrices
+    PSMTXCopy(CurViewMtx, viewRot);
+    viewRot[0][3] = viewRot[1][3] = viewRot[2][3] = 0.0f;
+    if (WaterBumpMappingEnabled) {
+        m[0][0] = 1.0f;
+        m[0][1] = 0.0f;
+        m[0][2] = 0.0f;
+        m[0][3] = 0.0f;
+        m[1][0] = 0.0f;
+        m[1][1] = 0.0f;
+        m[1][2] = -1.0f;
+        m[1][3] = 0.0f;
+        m[2][0] = 0.0f;
+        m[2][1] = 1.0f;
+        m[2][2] = 0.0f;
+        m[2][3] = 0.0f;
+        MTXScale(m2, 1.0f / LERP(CurWeatherParams->waterBumpTexSizeU[0], CurWeatherParams->waterBumpTexSizeU[1], lbl_80691BD0),
+                 -1.0f / LERP(CurWeatherParams->waterBumpTexSizeV[0], CurWeatherParams->waterBumpTexSizeV[1], lbl_80691BD0), 1.0f);
+        PSMTXConcat(m2, m, m2);
+        GXLoadTexMtxImm(m2, GX_TEXMTX0, GX_MTX2x4);
+        MTXScale(m2, 0.8f, -0.8f, 0.0f);
+        PSMTXConcat(m2, viewRot, m);
+        GXLoadTexMtxImm(m, GX_TEXMTX1, GX_MTX2x4);
+        MTXTrans(m, 0.5f, 0.5f, 0.0f);
+        MTXScale(m2, 0.4f, -0.4f, 0.0f);
+        PSMTXConcat(m, m2, m);
+        PSMTXConcat(m, viewRot, m2);
+        MTXScale(m, 2.0f, 0.92f, 2.0f);
+        PSMTXConcat(m2, m, m2);
+        GXLoadTexMtxImm(m2, GX_TEXMTX2, GX_MTX2x4);
+    } else {
+        m[0][0] = 2.0f;
+        m[0][1] = 0.0f;
+        m[0][2] = 0.0f;
+        m[0][3] = 0.5f;
+        m[1][0] = 0.0f;
+        m[1][1] = 0.0f;
+        m[1][2] = 2.0f;
+        m[1][3] = 0.5f;
+        m[2][0] = 0.0f;
+        m[2][1] = 1.0f;
+        m[2][2] = 0.0f;
+        m[2][3] = 0.0f;
+        GXLoadTexMtxImm(m, GX_TEXMTX0, GX_MTX2x4);
+    }
+    if (useAltOverlay) {
+        m[0][0] = 2.0f;
+        m[0][1] = 0.0f;
+        m[0][2] = 0.0f;
+        m[0][3] = 0.5f;
+        m[1][0] = 0.0f;
+        m[1][1] = 0.0f;
+        m[1][2] = 2.0f;
+        m[1][3] = 0.5f;
+        m[2][0] = 0.0f;
+        m[2][1] = 1.0f;
+        m[2][2] = 0.0f;
+        m[2][3] = 0.0f;
+        GXLoadTexMtxImm(m, GX_TEXMTX4, GX_MTX2x4);
+    }
+    GXLoadTexMtxImm(WorldToCourseMapTexMtx, GX_TEXMTX3, GX_MTX2x4);
+    if (!useAltOverlay) {
+        m[0][0] = 1.0f;
+        m[0][1] = 0.0f;
+        m[0][2] = 0.0f;
+        m[0][3] = 0.0f;
+        m[1][0] = 0.0f;
+        m[1][1] = 0.0f;
+        m[1][2] = -1.0f;
+        m[1][3] = 0.0f;
+        m[2][0] = 0.0f;
+        m[2][1] = 1.0f;
+        m[2][2] = 0.0f;
+        m[2][3] = 0.0f;
+        MTXScale(m2, 1.0f / 120, 1.0f / 120, 1.0f);
+        PSMTXConcat(m2, m, m2);
+        GXLoadTexMtxImm(m2, GX_TEXMTX4, GX_MTX2x4);
+    }
+
+    // The textures
+    GXLoadTexObj(&ScreenCopyTexObj, GX_TEXMAP0);
+    if (WaterReflectionEnabled) {
+        GXLoadTexObj(&WaterReflectionTexObj, GX_TEXMAP1);
+    }
+    if (WaterBumpMappingEnabled) {
+        GXLoadTexObj(&lbl_8039E0B4[GameStateFrameCounter & 1], GX_TEXMAP2);
+        GXLoadTexObj(&WaterGradientTexObj, GX_TEXMAP3);
+    } else {
+        GXLoadTexObj(&flatTex, GX_TEXMAP2);
+    }
+    GXLoadTexObj(&ProjectedOverlayTexObj, GX_TEXMAP4);
+    GXLoadTexObj(&lbl_8039E034, GX_TEXMAP5);
+    if (useAltOverlay) {
+        GXLoadTexObj(&flatTex, GX_TEXMAP6);
+    } else {
+        GXLoadTexObj(&overlayTex, GX_TEXMAP6);
+        if (CurWeatherParams->particleType == 1 && WeatherParticleSystem->drawFraction > fadeThresholds[0]) {
+            GXLoadTexObj(&rainTex, GX_TEXMAP7);
+        }
+    }
+    GXSetZCompLoc(GX_TRUE);
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
+    GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
 }
 
 // Fills the 128x128 RGBA8 radial gradient texture of the water from the weather's gradient: the color

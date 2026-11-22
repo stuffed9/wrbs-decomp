@@ -29,6 +29,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `RestartSfxLoopGroup` and `FreeDgnGroup` inline `StopSfxLoopGroup`, but `StopRainSfxLoop` and the code after it use `bl`; splitting at `StartRainSfxLoop` took those functions to 0 wrong lines at once, and the `.sdata2` constants repeat at the same place.
 - **A last object padded to 8 bytes marks the end of a TU's section.**
   Seen here: `AuxReverbStd` (a 0x150-byte `SND_AUX_REVERBSTD`) has 0x154 bytes before the next `.bss` object, and `SoundHeap` (4 bytes) has 8 before the next `.sbss` object; both are the last object of wrSound.c.
+  Seen here too, in `.data`: the zero word that ends waveDraw.c's `.data` (0x8025486C) is this padding; two function-level `static f32` arrays, `fadeThresholds[3]` and `indTexMtx[2][3]`, give the same `.data` with no object for it (SetupWaterSurfaceDraw).
 - **Uninitialized `.bss` globals are laid out in order of first use in the code, not of declaration.**
   Statics come first, in declaration order; globals that no function uses come last, in reverse declaration order.
   Seen here: wave.c's pool is 5 statics and then 12 globals, which came out by first use; until all the functions that use them first are written, a placeholder function (`PoolOrderPlaceholder`) that touches them in the original's order keeps the offsets right.

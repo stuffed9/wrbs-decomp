@@ -128,11 +128,14 @@
   The `.bss` objects are `static` because the original reaches them from one pooled base, but `splits.txt` has no `.bss` range for this TU yet.
   The vertex and TEV logic of the large `Draw*` functions has not been checked line by line, and their names and the new array names are guesses.
 
-- **waveDraw.c** (was waveUnk_8001D2E0.c; the water surface rendering and the jetski reflection drawn on it): 27 of 28 functions written, 14 match, and the TU stays `NonMatching`.
+- **waveDraw.c** (was waveUnk_8001D2E0.c; the water surface rendering and the jetski reflection drawn on it): all 28 functions written, 14 match, and the TU stays `NonMatching`.
   Its `.bss` is one pool based at `CurWaterGradient` (0x80399780 to 0x8039E260), and MWCC lays `.bss` out in order of first use, so the pool can only be laid out once the earlier InitWaterRendering matches (DrawJetSkiShadow and SetupJetSkiShadowDraw use no `.bss`); UpdateWaterTexGenMatrices and the radial gradient functions wait on it.
   The pool has unnamed objects: a `GXTexObj`-sized gap after WorldToCourseMapTexMtx, 0x60 bytes after ScreenCopyTexObj, 0xC after WorldXZToWavePatchUVTexMtx, and the radial gradient `GXTexObj` at 0x8039E230 (`CurWaterGradient + 0x4AB0`).
   Its `.data` (0x80253FE8-0x80254870) is in splits.txt and matches: `JetSkiShadowIndTexMtxPerCourse`, `CourseBounds` (10 entries; dtk had folded 0x690 unreferenced bytes of `0xFBFBE980` into it, now `lbl_80254178`), the 16-float `lbl_80254808` (the refraction's wobble per row), and 10 unreferenced floats (`lbl_80254848`).
-  Not written yet: `SetupWaterSurfaceDraw`.
+  `SetupWaterSurfaceDraw` (59 wrong lines, masked) has every instruction of the original; what is left is the pool offsets, a swap of r28 and r30, and 0x2C bytes of frame held by `_pad1`, `_pad2` and `PAD_STACK`.
+  Its `.data` table at 0x80254848 is two function-level statics (`fadeThresholds`, the rain fade levels of `WeatherParticleSystem->drawFraction`, and `indTexMtx`); the zero word after them is the section's padding.
+  The `.bss` from `CurWaterGradient` to `lbl_8039E200` is now defined in waveDraw.c in the original's address order (it was `extern`): without it SetupWaterSurfaceDraw lost its pool base register, and InitWaterRendering, UpdateWaterTexGenMatrices and UpdateWaterRadialGradientTexIncremental went down 25 to 34 lines each (InitWaterRadialGradientTex went up 9).
+  `lbl_80691108` and `lbl_80691138` are only read, never written: the first makes SetupWaterSurfaceDraw draw the heightmap instead, the second selects the normal-based overlay (`useAltOverlay`).
   `WavePatch_ComputeRefractionTexCoordsAndTangents` is written, 100 wrong lines: the setup before its loops is scheduled differently, and its frame needs `PAD_STACK(0x20)`; its loops match.
   `DrawJetSkiShadow` (0x8001D2E0) is written, 50 wrong lines: registers and the stack slots of int-to-float temps, with 0x18 bytes of unknown locals (`u8 _[0x18]`).
   It can't move to wrjetskishadow.c, whose `.text` starts at 0x80103A74: it sits between waveBG.c's end and SetupJetSkiShadowDraw, which matches here.

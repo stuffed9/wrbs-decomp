@@ -17,6 +17,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   MWCC puts a literal first in a multiplication whichever way the source has it, so `(x / 2.7f) * 0.25f` and `0.25f * (x / 2.7f)` both give `fmuls fD, fConst, fX`.
   Seen here: `x / 2.7f / 4` gave the original's `fmuls fD, fX, fConst` with 0.25 in `.sdata2` (InitJetSkiTuningFromCharacter, 14 to 0).
 - **A call through `extsh rN, rM` with an `s16` variable means the parameter is `s32`**; `mr`/`addi rN, rM, 0` means it is `s16`, and a callee that indexes with the parameter without `extsh` confirms `s32` (UpdateRaceJetSkis and its callees in wrjetski).
+  Seen here too, for a clamp: the original computes `bumpIdx + 1` and copies it back with `mr`, with no `extsh` before the call that takes it; `s16 bumpIdx` assigned `bumpIdx + 1 >= 10 ? bumpIdx : bumpIdx + 1` gave an `extsh`, and the result in a new `s32 nextIdx` removed it (SetupWaterSurfaceDraw; one `mr` against the original's `addi rN, rM, 0` is left, not solved).
   Seen here: `v = (s32)f;` stores the result twice when `v` is a `long`, once when it's an `int` (UpdateRumbleFromImpacts uses both).
   SMS measured the opposite (`int` twice, `s32` once; `MSHandle::MSACos`).
   TODO: find out why; it may depend on how the value is used afterwards, or on C vs C++.
