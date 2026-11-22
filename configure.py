@@ -436,7 +436,7 @@ config.libs = [
     MusyXLib(
         "musyx",
         [
-            Object(NonMatching, "musyx/seq.c"),
+            Object(NonMatching, "musyx/seq.c", extra_cflags=["-lang=c++", "-bool off"]),
             Object(Matching, "musyx/synth.c", extra_cflags=["-lang=c++", "-bool off"]),
             Object(Matching, "musyx/seq_api.c"),
             Object(Matching, "musyx/snd_synthapi.c"),

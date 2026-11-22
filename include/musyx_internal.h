@@ -684,7 +684,11 @@ s32 DataInsertFX(u16 gid, struct FX_TAB* fx, u16 num);
 s32 DataRemoveFX(u16 gid);
 
 // seq.c, synth.c, snd3d.c, hardware.c
-u32 SeqStartPlay(void* norm, void* drum, void* midiSetup, void* arrfile, void* para, u8 studio, u16 sgid);
+struct PAGE;
+struct MIDISETUP;
+struct SND_PLAYPARA;
+u32 SeqStartPlay(struct PAGE* norm, struct PAGE* drum, struct MIDISETUP* midiSetup, u32* song, struct SND_PLAYPARA* para,
+                 u8 studio, u16 sgid);
 void SeqKillInstancesByGroupID(u16 gid);
 void SynthKillVoicesByMacroReferences(u16* ref);
 void* HwTransAddr(void* samples);

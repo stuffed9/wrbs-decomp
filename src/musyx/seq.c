@@ -1,5 +1,9 @@
 #include <musyx_internal.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // The MusyX sequencer.
 // Follows the AxioDL MusyX seq.c (via refs/pkmn-colosseum), but this version is older:
 // one note bank and one tick counter per section (no timeIndex), a 0x2C-byte section,
@@ -103,7 +107,7 @@ typedef struct {
     u8 maxVoices;
 } PRG_STATE;
 
-typedef struct {
+typedef struct PAGE {
     u16 macro;
     u8 prio;
     u8 maxVoices;
@@ -185,7 +189,7 @@ typedef struct {
     u8 chorus;
 } MIDI_CHANNEL_SETUP;
 
-typedef struct {
+typedef struct MIDISETUP {
     u16 songId;
     u16 reserved;
     MIDI_CHANNEL_SETUP channel[16];
@@ -196,7 +200,7 @@ typedef struct {
     u8 volGroup;
 } SND_SEQVOLDEF;
 
-typedef struct {
+typedef struct SND_PLAYPARA {
     u32 flags;
     u32 trackMute[2];
     u16 speed;
@@ -331,6 +335,10 @@ void SeqFreeKeyOffNote(NOTE* n) {
     NoteFree = n;
 }
 
+static void InitPublicIds(void) {
+    Seq_next_id = 0;
+}
+
 static u32 GetPublicId(u32 seqId) {
     u32 publicId;
     SEQ_INSTANCE* seq;
@@ -372,7 +380,7 @@ u32 SeqGetPrivateId(u32 seqId) {
     return SND_SEQ_ERROR_ID;
 }
 
-static inline void DoPrgChange(SEQ_INSTANCE* seq, u8 program, u8 midi) {
+static void DoPrgChange(SEQ_INSTANCE* seq, u8 program, u8 midi) {
     SeqMIDIPriority[CurSeqId][midi] = 0xFFFF;
     if (midi != 9) {
         program = seq->normTrans[program];
@@ -391,7 +399,7 @@ static inline void DoPrgChange(SEQ_INSTANCE* seq, u8 program, u8 midi) {
     }
 }
 
-static inline void BuildTransTab(u8* table, PAGE* page) {
+static void BuildTransTab(u8* table, PAGE* page) {
     u8 i;
 
     for (i = 0; i < 128; i++) {
@@ -402,134 +410,127 @@ static inline void BuildTransTab(u8* table, PAGE* page) {
     }
 }
 
-// TODO: the loop over midiSetup->channel steps a pointer by 5 in the original (the +4 header offset is in the
-// field displacements), while here it multiplies the counter by 5. Registers and the frame (0x98) follow from that.
-// Tried: u8/s8/s16/u16 counter for that loop, a separate midi counter.
-u32 SeqStartPlay(void* norm, void* drum, void* midiSetupArg, void* arrfile, void* paraArg, u8 studio, u16 sgid) {
-    PAGE* normal = norm;
-    PAGE* drumPage = drum;
-    MIDISETUP* midiSetup = midiSetupArg;
-    SND_PLAYPARA* para = paraArg;
+u32 SeqStartPlay(PAGE* norm, PAGE* drum, MIDISETUP* midiSetup, u32* song, SND_PLAYPARA* para, u8 studio, u16 sgid) {
     ARR* arr;
-    u32* trackTable;
+    u32* tracktab;
     s32 i;
-    SEQ_INSTANCE* seq;
-    SEQ_INSTANCE* oldSeq;
+    SEQ_INSTANCE* nseq;
+    SEQ_INSTANCE* oldCSeq;
     u32 seqId;
     u32 bpm;
 
-    if ((seq = SeqFreeRoot) == NULL) {
+    if ((nseq = SeqFreeRoot) == NULL) {
         return SND_SEQ_ERROR_ID;
     }
-    if ((SeqFreeRoot = seq->next) != NULL) {
+    if ((SeqFreeRoot = nseq->next) != NULL) {
         SeqFreeRoot->prev = NULL;
     }
-    if ((seq->next = SeqActiveRoot) != NULL) {
-        SeqActiveRoot->prev = seq;
+    if ((nseq->next = SeqActiveRoot) != NULL) {
+        SeqActiveRoot->prev = nseq;
     }
-    seq->prev = NULL;
-    SeqActiveRoot = seq;
-    seq->state = 1;
+    nseq->prev = NULL;
+    SeqActiveRoot = nseq;
+    nseq->state = 1;
     for (i = 0; i < 16; i++) {
-        seq->section[i].globalEventRoot = NULL;
+        nseq->section[i].globalEventRoot = NULL;
     }
 
-    seqId = seq->index;
-    seq->syncActive = 0;
-    seq->normtab = normal;
-    seq->drumtab = drumPage;
-    seq->arrbase = arrfile;
-    seq->groupID = sgid;
-    BuildTransTab(seq->normTrans, seq->normtab);
-    BuildTransTab(seq->drumTrans, seq->drumtab);
-    seq->defVGroup = seqId + 23;
+    seqId = nseq->index;
+    nseq->syncActive = 0;
+    nseq->normtab = norm;
+    nseq->drumtab = drum;
+    nseq->arrbase = (ARR*)song;
+    nseq->groupID = sgid;
+    BuildTransTab(nseq->normTrans, nseq->normtab);
+    BuildTransTab(nseq->drumTrans, nseq->drumtab);
+    nseq->defVGroup = seqId + 23;
     for (i = 0; i < 64; i++) {
-        seq->trackVolGroup[i] = seq->defVGroup;
+        nseq->trackVolGroup[i] = nseq->defVGroup;
     }
-    seq->defStudio = studio;
+    nseq->defStudio = studio;
 
     if (para == NULL) {
-        seq->trackMute[0] = -1;
-        seq->trackMute[1] = -1;
+        nseq->trackMute[0] = -1;
+        nseq->trackMute[1] = -1;
         for (i = 0; i < 16; i++) {
-            seq->section[i].speed = 256;
+            nseq->section[i].speed = 256;
         }
-        SynthVolume(127, 0, seq->defVGroup, 0, SND_SEQ_ERROR_ID);
+        SynthVolume(127, 0, nseq->defVGroup, 0, SND_SEQ_ERROR_ID);
     } else {
         if ((para->flags & SND_PLAYPARA_TRACKMUTE) != 0) {
-            seq->trackMute[0] = para->trackMute[0];
-            seq->trackMute[1] = para->trackMute[1];
+            nseq->trackMute[0] = para->trackMute[0];
+            nseq->trackMute[1] = para->trackMute[1];
         } else {
-            seq->trackMute[0] = -1;
-            seq->trackMute[1] = -1;
+            nseq->trackMute[0] = -1;
+            nseq->trackMute[1] = -1;
         }
         if ((para->flags & SND_PLAYPARA_SPEED) != 0) {
             for (i = 0; i < 16; i++) {
-                seq->section[i].speed = para->speed;
+                nseq->section[i].speed = para->speed;
             }
         } else {
             for (i = 0; i < 16; i++) {
-                seq->section[i].speed = 256;
+                nseq->section[i].speed = 256;
             }
         }
         if ((para->flags & SND_PLAYPARA_SEQVOLDEF) != 0) {
             for (i = 0; i < para->numSeqVolDef; i++) {
-                seq->trackVolGroup[para->seqVolDef[i].track] = para->seqVolDef[i].volGroup;
+                nseq->trackVolGroup[para->seqVolDef[i].track] = para->seqVolDef[i].volGroup;
                 SynthSetMusicVolumeType(para->seqVolDef[i].volGroup, 0);
             }
         }
         if ((para->flags & SND_PLAYPARA_VOLUME) != 0) {
-            SynthVolume(para->volume.target, para->volume.time, seq->defVGroup, 0, SND_SEQ_ERROR_ID);
+            SynthVolume(para->volume.target, para->volume.time, nseq->defVGroup, 0, SND_SEQ_ERROR_ID);
             for (i = 0; i < para->numFaded; i++) {
                 SynthVolume(para->volume.target, para->volume.time, para->faded[i], 0, SND_SEQ_ERROR_ID);
             }
         }
     }
 
-    arr = (ARR*)arrfile;
+    arr = (ARR*)song;
     if ((arr->info & 0x80000000) != 0) {
-        seq->trackSectionTab = ARR_GET(arr, arr->tsTab);
+        nseq->trackSectionTab = ARR_GET_TYPE(arr, arr->tsTab, u8*);
     } else {
-        seq->trackSectionTab = NULL;
+        nseq->trackSectionTab = NULL;
     }
     bpm = arr->info & 0x0FFFFFFF;
     for (i = 0; i < 16; i++) {
-        seq->section[i].bpm = bpm;
+        nseq->section[i].bpm = bpm;
         SynthSetBpm(bpm, seqId, i);
         if (arr->mTrack != 0) {
-            seq->section[i].mTrack.base = ARR_GET(arr, arr->mTrack);
-            seq->section[i].mTrack.addr = seq->section[i].mTrack.base;
+            nseq->section[i].mTrack.base = ARR_GET_TYPE(arr, arr->mTrack, MTRACK_DATA*);
+            nseq->section[i].mTrack.addr = nseq->section[i].mTrack.base;
         } else {
-            seq->section[i].mTrack.base = NULL;
+            nseq->section[i].mTrack.base = NULL;
         }
-        seq->section[i].loopDisable = 0;
-        seq->section[i].loopCnt = 0;
+        nseq->section[i].loopDisable = 0;
+        nseq->section[i].loopCnt = 0;
     }
 
-    trackTable = ARR_GET(arr, arr->tTab);
+    tracktab = ARR_GET_TYPE(arr, arr->tTab, u32*);
     for (i = 0; i < 64; i++) {
         SynthTrackVolume[i] = 127;
-        seq->pattern[i].addr = NULL;
-        if (trackTable[i] != 0) {
-            seq->track[i].addr = seq->track[i].base = ARR_GET(arr, trackTable[i]);
+        nseq->pattern[i].addr = NULL;
+        if (tracktab[i] != 0) {
+            nseq->track[i].addr = nseq->track[i].base = ARR_GET_TYPE(arr, tracktab[i], TENTRY*);
         } else {
-            seq->track[i].addr = seq->track[i].base = NULL;
+            nseq->track[i].addr = nseq->track[i].base = NULL;
         }
     }
-    seq->noteUsed = NULL;
-    seq->noteKeyOff = NULL;
+    nseq->noteUsed = NULL;
+    nseq->noteKeyOff = NULL;
     for (i = 0; i < 16; i++) {
         InpResetMidiCtrl(i, seqId, 1);
     }
     for (i = 0; i < 16; i++) {
-        seq->prgState[i].macId = 0xFFFF;
+        nseq->prgState[i].macId = 0xFFFF;
     }
     for (i = 0; i < 16; i++) {
         InpResetChannelDefaults(i, seqId);
     }
     if (midiSetup != NULL) {
         for (i = 0; i < 16; i++) {
-            DoPrgChange(seq, midiSetup->channel[i].program, i);
+            DoPrgChange(nseq, midiSetup->channel[i].program, i);
             InpSetMidiCtrl(7, i, seqId, midiSetup->channel[i].volume);
             InpSetMidiCtrl(10, i, seqId, midiSetup->channel[i].panning);
             InpSetMidiCtrl(91, i, seqId, midiSetup->channel[i].reverb);
@@ -540,17 +541,17 @@ u32 SeqStartPlay(void* norm, void* drum, void* midiSetupArg, void* arrfile, void
         SeqMIDIPriority[seqId][i] = 0xFFFF;
     }
     for (i = 0; i < 16; i++) {
-        seq->section[i].time.high = 0;
-        seq->section[i].time.low = 0;
+        nseq->section[i].time.high = 0;
+        nseq->section[i].time.low = 0;
     }
-    seq->keyOffCheck = 0;
+    nseq->keyOffCheck = 0;
     if (para != NULL && (para->flags & SND_PLAYPARA_PAUSE) != 0) {
-        StartPause(seq);
+        StartPause(nseq);
     }
-    oldSeq = Cseq;
-    Cseq = seq;
+    oldCSeq = Cseq;
+    Cseq = nseq;
     InitTrackEvents();
-    Cseq = oldSeq;
+    Cseq = oldCSeq;
     return GetPublicId(seqId);
 }
 
@@ -589,7 +590,7 @@ static void StartPause(SEQ_INSTANCE* si) {
     si->state = 2;
 }
 
-static inline void KillNotes(SEQ_INSTANCE* seq) {
+static void KillNotes(SEQ_INSTANCE* seq) {
     NOTE* n;
 
     for (n = seq->noteUsed; n != NULL; n = n->next) {
@@ -898,7 +899,7 @@ void SeqCrossFade(SND_CROSSFADE* ci, u32* new_seqId, u8 irq_call) {
     }
 }
 
-static inline s16 SignExtend(s16 v, s32 bits) {
+static s16 SignExtend(s16 v, s32 bits) {
     v <<= 16 - bits;
     v >>= 16 - bits;
     return v;
@@ -1062,7 +1063,7 @@ static void InsertGlobalEvent(SEQ_SECTION* section, SEQ_EVENT* event) {
     event->next = NULL;
 }
 
-static inline void FreeNote(NOTE* n) {
+static void FreeNote(NOTE* n) {
     if (n->next != NULL) {
         n->next->prev = n->prev;
     }
@@ -1078,7 +1079,7 @@ static inline void FreeNote(NOTE* n) {
     NoteFree = n;
 }
 
-static inline void KeyOffNotes(void) {
+static void KeyOffNotes(void) {
     NOTE* note;
     NOTE* next;
 
@@ -1095,18 +1096,18 @@ static inline void KeyOffNotes(void) {
     }
 }
 
-static inline void InitStream(SEQ_STREAM* stream, u32 offset) {
+static void InitStream(SEQ_STREAM* stream, u32 offset) {
     u16 delta;
 
     if (offset != 0) {
-        stream->nextAddr = GetStreamValue(ARR_GET(Cseq->arrbase, offset), &delta, &stream->nextDelta);
+        stream->nextAddr = GetStreamValue(ARR_GET_TYPE(Cseq->arrbase, offset, u8*), &delta, &stream->nextDelta);
         stream->nextTime = delta;
     } else {
         stream->nextTime = 0x7FFFFFFF;
     }
 }
 
-static inline u16 HandleStream(SEQ_STREAM* stream) {
+static u16 HandleStream(SEQ_STREAM* stream) {
     u16 delta;
 
     stream->value += stream->nextDelta;
@@ -1136,8 +1137,8 @@ static SEQ_EVENT* HandleEvent(SEQ_EVENT* event, u8 secIndex, u32* loopFlag) {
     case 4:
         trackEntry = event->info.trackAddr;
         pattern = &Cseq->pattern[event->trackId];
-        patternTable = ARR_GET(Cseq->arrbase, Cseq->arrbase->pTab);
-        patternData = ARR_GET(Cseq->arrbase, patternTable[trackEntry->pattern]);
+        patternTable = ARR_GET_TYPE(Cseq->arrbase, Cseq->arrbase->pTab, u32*);
+        patternData = ARR_GET_TYPE(Cseq->arrbase, patternTable[trackEntry->pattern], SEQ_PATTERN*);
         pattern->addr = (NOTE_DATA*)&patternData->noteData;
         pattern->lTime = 0;
         pattern->baseTime = trackEntry->time;
@@ -1273,14 +1274,16 @@ static void InitTrackEventsSection(u8 secIndex) {
     }
 }
 
-static inline u32 GetNextEventTime(SEQ_SECTION* section) {
+static u32 GetNextEventTime(SEQ_SECTION* section) {
     if (section->globalEventRoot == NULL) {
         return 0;
     }
     return section->globalEventRoot->time;
 }
 
-static inline SEQ_EVENT* GetGlobalEvent(SEQ_SECTION* section) {
+// TODO: musyx.a's copy has `if ((ev = section->globalEventRoot) != NULL)` codegen (no mr), but that spelling breaks
+// the inlined copy in HandleTrackEvents (9 lines); this one matches the game.
+static SEQ_EVENT* GetGlobalEvent(SEQ_SECTION* section) {
     SEQ_EVENT* ev;
 
     ev = section->globalEventRoot;
@@ -1290,7 +1293,7 @@ static inline SEQ_EVENT* GetGlobalEvent(SEQ_SECTION* section) {
     return ev;
 }
 
-static inline void SetTickDelta(SEQ_SECTION* section, u32 deltaTime) {
+static void SetTickDelta(SEQ_SECTION* section, u32 deltaTime) {
     u32 t;
 
     t = ((deltaTime << 8) / 1000 * ((section->bpm * 0xC00) / 60)) >> 3;
@@ -1299,7 +1302,7 @@ static inline void SetTickDelta(SEQ_SECTION* section, u32 deltaTime) {
     section->tickDelta.high = t >> 24;
 }
 
-static inline void RewindMTrack(u8 secIndex, u32 deltaTime) {
+static void RewindMTrack(u8 secIndex, u32 deltaTime) {
     if (Cseq->section[secIndex].mTrack.base != NULL) {
         Cseq->section[secIndex].mTrack.addr = Cseq->section[secIndex].mTrack.base;
         HandleMasterTrack(secIndex);
@@ -1337,11 +1340,10 @@ static u32 HandleTrackEvents(u8 secIndex, u32 deltaTime) {
     return TRUE;
 }
 
-static inline u32 HandleNotes(void) {
+static u32 HandleNotes(void) {
     NOTE* note;
 
-    note = Cseq->noteUsed;
-    if (note == NULL) {
+    if ((note = Cseq->noteUsed) == NULL) {
         return FALSE;
     }
     while (note->endTime <= Cseq->section[note->section].noteTime) {
@@ -1355,9 +1357,8 @@ static inline u32 HandleNotes(void) {
             Cseq->noteKeyOff->prev = note;
         }
         Cseq->noteKeyOff = note;
-        note = Cseq->noteUsed;
 
-        if (note == NULL) {
+        if ((note = Cseq->noteUsed) == NULL) {
             break;
         }
     }
@@ -1365,7 +1366,7 @@ static inline u32 HandleNotes(void) {
     return Cseq->noteUsed != NULL;
 }
 
-static inline void HandleKeyOffNotes(void) {
+static void HandleKeyOffNotes(void) {
     NOTE* n;
     NOTE* nn;
 
@@ -1383,16 +1384,20 @@ static inline void HandleKeyOffNotes(void) {
     Cseq->keyOffCheck = (Cseq->keyOffCheck + 1) % 5;
 }
 
-// TODO: the original keeps i * 0x2C in its own register in the 16-section loop (used for the noteTime copy and
-// HandleMasterTrack's section pointer, next to a strength-reduced pointer for SetTickDelta), which costs one more
-// callee-saved register and 0x10 bytes of frame. Only registers and the frame differ.
+static void SetNoteTime(u8 secIndex) {
+    Cseq->section[secIndex].noteTime = Cseq->section[secIndex].time.high;
+}
+
+// TODO: 10 lines left: the frame is 8 bytes smaller than the original's, and Cseq is reloaded after the CurFadeOutState
+// store. musyx.a's RewindMTrack, which also inlines HandleMasterTrack and SetTickDelta, has the same 8 extra bytes,
+// although both helpers match their library copies.
 void SeqHandle(u32 deltaTime) {
-    u32 i;
     u32 x;
+    u32 i;
+    u32 eventsActive;
     u32 notesActive;
     SEQ_INSTANCE* si;
     SEQ_INSTANCE* nextSi;
-    u32 eventsActive;
 
     if (deltaTime == 0) {
         return;
@@ -1408,7 +1413,7 @@ void SeqHandle(u32 deltaTime) {
         if (Cseq->trackSectionTab == NULL) {
             HandleMasterTrack(0);
             SetTickDelta(Cseq->section, deltaTime);
-            Cseq->section[0].noteTime = Cseq->section[0].time.high;
+            SetNoteTime(0);
             eventsActive = HandleTrackEvents(0, deltaTime);
             notesActive = HandleNotes();
             HandleKeyOffNotes();
@@ -1422,7 +1427,7 @@ void SeqHandle(u32 deltaTime) {
             for (i = 0; i < 16; i++) {
                 HandleMasterTrack(i);
                 SetTickDelta(&Cseq->section[i], deltaTime);
-                Cseq->section[i].noteTime = Cseq->section[i].time.high;
+                SetNoteTime(i);
                 eventsActive |= HandleTrackEvents(i, deltaTime);
             }
             notesActive = HandleNotes();
@@ -1457,7 +1462,7 @@ void SeqHandle(u32 deltaTime) {
     }
 }
 
-static inline void ClearNotes(void) {
+static void ClearNotes(void) {
     NOTE* ln;
     s32 i;
 
@@ -1499,5 +1504,9 @@ void SeqInit(void) {
     SeqInstance[i - 1].next = NULL;
 
     ClearNotes();
-    Seq_next_id = 0;
+    InitPublicIds();
 }
+
+#ifdef __cplusplus
+}
+#endif
