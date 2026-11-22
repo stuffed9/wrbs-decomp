@@ -147,6 +147,7 @@ void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     vy += up * jetSki->upDir.y;
     vz += up * jetSki->upDir.z;
     t = 1.0f / sqrtf(vx * vx + vy * vy + vz * vz);
+    // TODO assignment inside expression, feels wrong
     slot->bones[17].pos.x = slot->bones[18].pos.x + DIMS.unk38 * (slot->bones[18].dir.x = t * vx);
     slot->bones[17].pos.y = slot->bones[18].pos.y + DIMS.unk38 * (slot->bones[18].dir.y = t * vy);
     slot->bones[17].pos.z = slot->bones[18].pos.z + DIMS.unk38 * (slot->bones[18].dir.z = t * vz);
@@ -311,6 +312,7 @@ void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     vy = jetSki->riderJoints[8].targetPos.y - slot->bones[13].pos.y;
     vz = jetSki->riderJoints[8].targetPos.z - slot->bones[13].pos.z;
     t = DIMS.unk28 / sqrtf(vx * vx + vy * vy + vz * vz);
+    // TODO assignment inside expression, feels wrong
     slot->bones[11].pos.x = jetSki->riderJoints[8].targetPos.x - (slot->bones[11].dir.x = t * vx);
     slot->bones[11].pos.y = jetSki->riderJoints[8].targetPos.y - (slot->bones[11].dir.y = t * vy);
     slot->bones[11].pos.z = jetSki->riderJoints[8].targetPos.z - (slot->bones[11].dir.z = t * vz);
@@ -318,6 +320,7 @@ void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     vy = jetSki->riderJoints[16].targetPos.y - slot->bones[16].pos.y;
     vz = jetSki->riderJoints[16].targetPos.z - slot->bones[16].pos.z;
     t = DIMS.unk28 / sqrtf(vx * vx + vy * vy + vz * vz);
+    // TODO assignment inside expression, feels wrong
     slot->bones[14].pos.x = jetSki->riderJoints[16].targetPos.x - (slot->bones[14].dir.x = t * vx);
     slot->bones[14].pos.y = jetSki->riderJoints[16].targetPos.y - (slot->bones[14].dir.y = t * vy);
     slot->bones[14].pos.z = jetSki->riderJoints[16].targetPos.z - (slot->bones[14].dir.z = t * vz);
