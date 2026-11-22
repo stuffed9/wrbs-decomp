@@ -360,9 +360,6 @@ static void DoDepopFade(s32* dspStart, s16* dspDelta, s32* hostSum) {
         DspCmdMaxPtr = DspCmdPtr + 0xC0;                                        \
     }
 
-// TODO: 81 wrong lines, the frame and r1 offsets (and a spill reload order that follows from them): our frame
-// is 0xd0 and the original's 0xc8. The lowest address-taken locals (adsr_delta, adsr_start) are 2 bytes higher
-// than the original's, so the inline temps below them take more room.
 void SalBuildCommandList(u16* dest, u32 nsDelay) {
     static DSPvoice* voices[64];
     u8 s;
@@ -453,7 +450,6 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
             for (v = voiceNum; v > 0; v--) {
                 dsp_vptr = voices[v - 1];
                 if (dsp_vptr->state != 0) {
-                    u8 i;
                     pb = dsp_vptr->pb;
                     if (dsp_vptr->state == 1) {
                         dsp_vptr->pb->ve.currentDelta = 0x8000;
@@ -551,6 +547,9 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
                             dsp_vptr->playInfo.posHi = dsp_vptr->smp_info.offset;
                             dsp_vptr->playInfo.posLo = 0;
                         } break;
+                        default:
+                            MUSY_ASSERT(FALSE);
+                            break;
                         }
                         pb->addr.currentAddressHi = addr >> 16;
                         pb->addr.currentAddressLo = addr;
@@ -767,6 +766,7 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
                     pptr = (u16*)dsp_vptr->patchData;
                     pend = (u16*)((u32)dsp_vptr->patchData + 0x80);
                     if (mix_start != 0) {
+                        MUSY_ASSERT((pptr + 2) <= pend);
                         pptr[0] = 7;
                         pptr[1] = 1;
                         pptr += 2;
@@ -775,6 +775,7 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
                     sal_update_hostplayinfo(dsp_vptr);
                     for (s = mix_start + 1; s < 5; s++) {
                         if (VoiceDone != 0) {
+                            MUSY_ASSERT((pptr + 2) <= pend);
                             pptr[0] = 7;
                             pptr[1] = 0;
                             pptr += 2;
@@ -792,6 +793,7 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
                                     AdsrRelease(&dsp_vptr->adsr);
                                 }
                                 if ((dsp_vptr->changed[s] & 8) != 0) {
+                                    MUSY_ASSERT((pptr + 4) <= pend);
                                     pptr[0] = 0x53;
                                     pptr[1] = dsp_vptr->pitch[s] >> 16;
                                     pptr[2] = 0x54;
@@ -805,12 +807,14 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
                             VoiceDone = AdsrHandle(&dsp_vptr->adsr, &adsr_start, &adsr_delta);
                             if (old_adsr_delta == adsr_delta) {
                                 if (current_delta != 0) {
+                                    MUSY_ASSERT((pptr + 2) <= pend);
                                     pptr[0] = 0x32;
                                     pptr[1] = adsr_start;
                                     pptr += 2;
                                     pb->update.updNum[s]++;
                                 }
                             } else {
+                                MUSY_ASSERT((pptr + 4) <= pend);
                                 pptr[0] = 0x32;
                                 pptr[1] = adsr_start;
                                 pptr[2] = 0x33;

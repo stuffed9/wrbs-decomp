@@ -167,6 +167,8 @@ What to do with a frame difference:
 - **Not solved: two spill slots of MacHandleActive 4 bytes higher than the original's.**
   Seen here: with the `step` local above, the `ADSR_INFO` is at 0x58 in both, but our spills of two addresses are at 0x78/0x7C and the original's at 0x74/0x78 (same frame size, 4 lines).
   The other differences between our helpers' locals and the DWARF (McmdSetAgeCounterSpeed's `time`, McmdIfModulation's `mod`, DoPanningSetup's `u32 mstime`) changed nothing.
-- **Not solved: SalBuildCommandList's frame is 8 bytes bigger than the original's.**
-  Seen here: every instruction matches once the `r1` offsets are masked, and the lowest address-taken locals (`adsr_delta`, `adsr_start`) are 2 bytes higher than the original's, so the inline temps below them (from 9 expansions each of `sal_setup_dspvol` and `DoDepopFade`, 2 of `sal_update_hostplayinfo`) take more room in ours.
-  Moving `offset`, `endAddr`, `loopAddr` and `zeroAddr` into the blocks where the DWARF has them changed nothing.
+- **An unused block-scope local can still take frame space and push the address-taken locals up.**
+  Count the DWARF's locals of each name against ours: a block local that the DWARF doesn't list is suspect, even when nothing reads it.
+  Seen here: SalBuildCommandList's frame was 0xd0 to the original's 0xc8, with `adsr_delta` and `adsr_start` 2 bytes higher and every `r1` offset below them off; the DWARF lists 4 `u8 i` (one per sample-format case) and we had a fifth, unused, in the enclosing `if (dsp_vptr->state != 0)` block.
+  Removing it took the function from 81 wrong lines to 0, while moving `offset`, `endAddr`, `loopAddr` and `zeroAddr` into the blocks where the DWARF has them had changed nothing.
+  rewrite_search found the frame size only through fakes (`s16 newVoice` against the DWARF's `unsigned long`, an `i` moved to the top).
