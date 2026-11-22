@@ -68,6 +68,337 @@ s32 BuildUnusedAnimPoseStub(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 fr
     return frame;
 }
 
+// fabricated: puts the joint at len from its parent, in the same direction
+static inline void SetJointLength(RiderJoint* joint, RiderJoint* parent, f32 len) {
+    f32 dx = joint->targetPos.x - parent->targetPos.x;
+    f32 dy = joint->targetPos.y - parent->targetPos.y;
+    f32 dz = joint->targetPos.z - parent->targetPos.z;
+    f32 t;
+
+    if (dx * dx + dy * dy + dz * dz != 0.0f) {
+        t = len / sqrtf(dx * dx + dy * dy + dz * dz);
+        joint->targetPos.x = parent->targetPos.x + t * dx;
+        joint->targetPos.y = parent->targetPos.y + t * dy;
+        joint->targetPos.z = parent->targetPos.z + t * dz;
+    }
+}
+
+// The rider has fallen off: the joints fall and drift with their velocities, are pushed apart and kept at the
+// lengths of the bones, and the bones take the joints' positions.
+// TODO: every instruction matches but the first load (position.x before riderJoints[4].pos.x), and the
+// callee-saved registers rotate: the original has jetSki in r31, slot in r30, anim in r24 and skeleton in r23,
+// ours has skeleton in r31. Declaration order, initializers and the type of skeleton (all but s16, which adds an
+// extsh) don't change it.
+void BuildFallenPose(s32 playerId, PoseSlot* slot) {
+    AnimData* anim;
+    JetSki* jetSki;
+    RiderJoint* joint;
+    s32 skeleton;
+    int i;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+    f32 mx;
+    f32 my;
+    f32 mz;
+    f32 sx;
+    f32 sy;
+    f32 sz;
+    f32 t;
+
+    jetSki = &JetSkis[playerId];
+    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
+    anim = RiderAnimSets[skeleton][1];
+    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[19]->frames, &slot->bones[19]);
+    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[18]->frames, &slot->bones[18]);
+    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[17]->frames, &slot->bones[17]);
+    dx = jetSki->riderJoints[4].pos.x - jetSki->position.x;
+    dy = jetSki->riderJoints[4].pos.y - jetSki->position.y;
+    dz = jetSki->riderJoints[4].pos.z - jetSki->position.z;
+    t = sqrt(dx * dx + dy * dy + dz * dz);
+    if (t > 999999.0f) {
+        return;
+    }
+
+    // The joints fall; those very high up bounce down
+    for (joint = &jetSki->riderJoints[20]; joint >= jetSki->riderJoints; joint--) {
+        if (joint->pos.y > 16000.0f && joint->delta.y > 0.0f) {
+            joint->delta.y = -3.0 * joint->delta.y;
+            joint->delta.x = 0.3 * joint->delta.x;
+            joint->delta.z = 0.3 * joint->delta.z;
+        }
+        joint->targetPos.x = joint->pos.x + 0.95f * joint->delta.x;
+        joint->targetPos.y = -14.0 + (joint->pos.y + 0.95f * joint->delta.y);
+        joint->targetPos.z = joint->pos.z + 0.95f * joint->delta.z;
+        if (joint->targetPos.y < -16000.0f) {
+            joint->targetPos.y = -16000.0f;
+        }
+        joint->mode = 1;
+    }
+
+    // The neck and the shoulders
+    dx = jetSki->riderJoints[1].targetPos.x - jetSki->riderJoints[3].targetPos.x;
+    dy = jetSki->riderJoints[1].targetPos.y - jetSki->riderJoints[3].targetPos.y;
+    dz = jetSki->riderJoints[1].targetPos.z - jetSki->riderJoints[3].targetPos.z;
+    t = (DIMS.unkC + DIMS.unk8) / sqrtf(dx * dx + dy * dy + dz * dz);
+    dx *= t;
+    dy *= t;
+    dz *= t;
+    jetSki->riderJoints[1].targetPos.x = jetSki->riderJoints[3].targetPos.x + dx;
+    jetSki->riderJoints[1].targetPos.y = jetSki->riderJoints[3].targetPos.y + dy;
+    jetSki->riderJoints[1].targetPos.z = jetSki->riderJoints[3].targetPos.z + dz;
+    jetSki->riderJoints[4].targetPos.x = jetSki->riderJoints[3].targetPos.x - slot->bones[7].dir.x * DIMS.unk10;
+    jetSki->riderJoints[4].targetPos.y = jetSki->riderJoints[3].targetPos.y - slot->bones[7].dir.y * DIMS.unk10;
+    jetSki->riderJoints[4].targetPos.z = jetSki->riderJoints[3].targetPos.z - slot->bones[7].dir.z * DIMS.unk10;
+    t = DIMS.unkC / (DIMS.unkC + DIMS.unk8);
+    mx = jetSki->riderJoints[3].targetPos.x + t * dx;
+    my = jetSki->riderJoints[3].targetPos.y + t * dy;
+    mz = jetSki->riderJoints[3].targetPos.z + t * dz;
+    sx = jetSki->riderJoints[5].targetPos.x - jetSki->riderJoints[13].targetPos.x;
+    sy = jetSki->riderJoints[5].targetPos.y - jetSki->riderJoints[13].targetPos.y;
+    sz = jetSki->riderJoints[5].targetPos.z - jetSki->riderJoints[13].targetPos.z;
+    t = DIMS.unk1C / sqrtf(sx * sx + sy * sy + sz * sz);
+    sx *= t;
+    sy *= t;
+    sz *= t;
+    jetSki->riderJoints[5].targetPos.x = mx + sx;
+    jetSki->riderJoints[5].targetPos.y = my + sy;
+    jetSki->riderJoints[5].targetPos.z = mz + sz;
+    jetSki->riderJoints[13].targetPos.x = mx - sx;
+    jetSki->riderJoints[13].targetPos.y = my - sy;
+    jetSki->riderJoints[13].targetPos.z = mz - sz;
+
+    // The hips
+    dx = 0.5 * (jetSki->riderJoints[9].targetPos.x + jetSki->riderJoints[17].targetPos.x) - jetSki->riderJoints[1].targetPos.x;
+    dy = 0.5 * (jetSki->riderJoints[9].targetPos.y + jetSki->riderJoints[17].targetPos.y) - jetSki->riderJoints[1].targetPos.y;
+    dz = 0.5 * (jetSki->riderJoints[9].targetPos.z + jetSki->riderJoints[17].targetPos.z) - jetSki->riderJoints[1].targetPos.z;
+    t = DIMS.unk14 / sqrtf(dx * dx + dy * dy + dz * dz);
+    mx = jetSki->riderJoints[4].targetPos.x + t * dx;
+    my = jetSki->riderJoints[4].targetPos.y + t * dy;
+    mz = jetSki->riderJoints[4].targetPos.z + t * dz;
+    sx = jetSki->riderJoints[9].targetPos.x - jetSki->riderJoints[17].targetPos.x;
+    sy = jetSki->riderJoints[9].targetPos.y - jetSki->riderJoints[17].targetPos.y;
+    sz = jetSki->riderJoints[9].targetPos.z - jetSki->riderJoints[17].targetPos.z;
+    t = DIMS.unk18 / sqrtf(sx * sx + sy * sy + sz * sz);
+    sx *= t;
+    sy *= t;
+    sz *= t;
+    jetSki->riderJoints[9].targetPos.x = mx + sx;
+    jetSki->riderJoints[9].targetPos.y = my + sy;
+    jetSki->riderJoints[9].targetPos.z = mz + sz;
+    jetSki->riderJoints[17].targetPos.x = mx - sx;
+    jetSki->riderJoints[17].targetPos.y = my - sy;
+    jetSki->riderJoints[17].targetPos.z = mz - sz;
+
+    // The limbs are pushed away from the body: the arms from the other hip and the neck, the legs from the neck
+    dx = jetSki->riderJoints[6].targetPos.x - jetSki->riderJoints[17].targetPos.x;
+    dy = jetSki->riderJoints[6].targetPos.y - jetSki->riderJoints[17].targetPos.y;
+    dz = jetSki->riderJoints[6].targetPos.z - jetSki->riderJoints[17].targetPos.z;
+    t = 2.0f / sqrtf(dx * dx + dy * dy + dz * dz);
+    jetSki->riderJoints[6].targetPos.x += t * dx;
+    jetSki->riderJoints[6].targetPos.y += t * dy;
+    jetSki->riderJoints[6].targetPos.z += t * dz;
+    dx = jetSki->riderJoints[7].targetPos.x - jetSki->riderJoints[17].targetPos.x;
+    dy = jetSki->riderJoints[7].targetPos.y - jetSki->riderJoints[17].targetPos.y;
+    dz = jetSki->riderJoints[7].targetPos.z - jetSki->riderJoints[17].targetPos.z;
+    t = 4.0f / sqrtf(dx * dx + dy * dy + dz * dz);
+    jetSki->riderJoints[7].targetPos.x += t * dx;
+    jetSki->riderJoints[7].targetPos.y += t * dy;
+    jetSki->riderJoints[7].targetPos.z += t * dz;
+    dx = jetSki->riderJoints[8].targetPos.x - jetSki->riderJoints[17].targetPos.x;
+    dy = jetSki->riderJoints[8].targetPos.y - jetSki->riderJoints[17].targetPos.y;
+    dz = jetSki->riderJoints[8].targetPos.z - jetSki->riderJoints[17].targetPos.z;
+    t = 6.0f / sqrtf(dx * dx + dy * dy + dz * dz);
+    jetSki->riderJoints[8].targetPos.x += t * dx;
+    jetSki->riderJoints[8].targetPos.y += t * dy;
+    jetSki->riderJoints[8].targetPos.z += t * dz;
+    dx = jetSki->riderJoints[14].targetPos.x - jetSki->riderJoints[9].targetPos.x;
+    dy = jetSki->riderJoints[14].targetPos.y - jetSki->riderJoints[9].targetPos.y;
+    dz = jetSki->riderJoints[14].targetPos.z - jetSki->riderJoints[9].targetPos.z;
+    t = 2.0f / sqrtf(dx * dx + dy * dy + dz * dz);
+    jetSki->riderJoints[14].targetPos.x += t * dx;
+    jetSki->riderJoints[14].targetPos.y += t * dy;
+    jetSki->riderJoints[14].targetPos.z += t * dz;
+    dx = jetSki->riderJoints[15].targetPos.x - jetSki->riderJoints[9].targetPos.x;
+    dy = jetSki->riderJoints[15].targetPos.y - jetSki->riderJoints[9].targetPos.y;
+    dz = jetSki->riderJoints[15].targetPos.z - jetSki->riderJoints[9].targetPos.z;
+    t = 4.0f / sqrtf(dx * dx + dy * dy + dz * dz);
+    jetSki->riderJoints[15].targetPos.x += t * dx;
+    jetSki->riderJoints[15].targetPos.y += t * dy;
+    jetSki->riderJoints[15].targetPos.z += t * dz;
+    dx = jetSki->riderJoints[16].targetPos.x - jetSki->riderJoints[9].targetPos.x;
+    dy = jetSki->riderJoints[16].targetPos.y - jetSki->riderJoints[9].targetPos.y;
+    dz = jetSki->riderJoints[16].targetPos.z - jetSki->riderJoints[9].targetPos.z;
+    t = 6.0f / sqrtf(dx * dx + dy * dy + dz * dz);
+    jetSki->riderJoints[16].targetPos.x += t * dx;
+    jetSki->riderJoints[16].targetPos.y += t * dy;
+    jetSki->riderJoints[16].targetPos.z += t * dz;
+    dx = jetSki->riderJoints[10].targetPos.x - jetSki->riderJoints[1].targetPos.x;
+    dy = jetSki->riderJoints[10].targetPos.y - jetSki->riderJoints[1].targetPos.y;
+    dz = jetSki->riderJoints[10].targetPos.z - jetSki->riderJoints[1].targetPos.z;
+    t = 2.0f / sqrtf(dx * dx + dy * dy + dz * dz);
+    jetSki->riderJoints[10].targetPos.x += t * dx;
+    jetSki->riderJoints[10].targetPos.y += t * dy;
+    jetSki->riderJoints[10].targetPos.z += t * dz;
+    dx = jetSki->riderJoints[11].targetPos.x - jetSki->riderJoints[1].targetPos.x;
+    dy = jetSki->riderJoints[11].targetPos.y - jetSki->riderJoints[1].targetPos.y;
+    dz = jetSki->riderJoints[11].targetPos.z - jetSki->riderJoints[1].targetPos.z;
+    t = 4.0f / sqrtf(dx * dx + dy * dy + dz * dz);
+    jetSki->riderJoints[11].targetPos.x += t * dx;
+    jetSki->riderJoints[11].targetPos.y += t * dy;
+    jetSki->riderJoints[11].targetPos.z += t * dz;
+    dx = jetSki->riderJoints[12].targetPos.x - jetSki->riderJoints[1].targetPos.x;
+    dy = jetSki->riderJoints[12].targetPos.y - jetSki->riderJoints[1].targetPos.y;
+    dz = jetSki->riderJoints[12].targetPos.z - jetSki->riderJoints[1].targetPos.z;
+    t = 6.0f / sqrtf(dx * dx + dy * dy + dz * dz);
+    jetSki->riderJoints[12].targetPos.x += t * dx;
+    jetSki->riderJoints[12].targetPos.y += t * dy;
+    jetSki->riderJoints[12].targetPos.z += t * dz;
+    dx = jetSki->riderJoints[18].targetPos.x - jetSki->riderJoints[1].targetPos.x;
+    dy = jetSki->riderJoints[18].targetPos.y - jetSki->riderJoints[1].targetPos.y;
+    dz = jetSki->riderJoints[18].targetPos.z - jetSki->riderJoints[1].targetPos.z;
+    t = 2.0f / sqrtf(dx * dx + dy * dy + dz * dz);
+    jetSki->riderJoints[18].targetPos.x += t * dx;
+    jetSki->riderJoints[18].targetPos.y += t * dy;
+    jetSki->riderJoints[18].targetPos.z += t * dz;
+    dx = jetSki->riderJoints[19].targetPos.x - jetSki->riderJoints[1].targetPos.x;
+    dy = jetSki->riderJoints[19].targetPos.y - jetSki->riderJoints[1].targetPos.y;
+    dz = jetSki->riderJoints[19].targetPos.z - jetSki->riderJoints[1].targetPos.z;
+    t = 4.0f / sqrtf(dx * dx + dy * dy + dz * dz);
+    jetSki->riderJoints[19].targetPos.x += t * dx;
+    jetSki->riderJoints[19].targetPos.y += t * dy;
+    jetSki->riderJoints[19].targetPos.z += t * dz;
+    dx = jetSki->riderJoints[20].targetPos.x - jetSki->riderJoints[1].targetPos.x;
+    dy = jetSki->riderJoints[20].targetPos.y - jetSki->riderJoints[1].targetPos.y;
+    dz = jetSki->riderJoints[20].targetPos.z - jetSki->riderJoints[1].targetPos.z;
+    t = 6.0f / sqrtf(dx * dx + dy * dy + dz * dz);
+    jetSki->riderJoints[20].targetPos.x += t * dx;
+    jetSki->riderJoints[20].targetPos.y += t * dy;
+    jetSki->riderJoints[20].targetPos.z += t * dz;
+
+    // Then each joint is put at its bone's length from its parent
+    SetJointLength(&jetSki->riderJoints[0], &jetSki->riderJoints[1], DIMS.unk0);
+    SetJointLength(&jetSki->riderJoints[6], &jetSki->riderJoints[5], DIMS.unk20);
+    SetJointLength(&jetSki->riderJoints[14], &jetSki->riderJoints[13], DIMS.unk20);
+    SetJointLength(&jetSki->riderJoints[7], &jetSki->riderJoints[6], DIMS.unk24);
+    SetJointLength(&jetSki->riderJoints[15], &jetSki->riderJoints[14], DIMS.unk24);
+    SetJointLength(&jetSki->riderJoints[8], &jetSki->riderJoints[7], DIMS.unk28);
+    SetJointLength(&jetSki->riderJoints[16], &jetSki->riderJoints[15], DIMS.unk28);
+    SetJointLength(&jetSki->riderJoints[10], &jetSki->riderJoints[9], DIMS.unk2C);
+    SetJointLength(&jetSki->riderJoints[18], &jetSki->riderJoints[17], DIMS.unk2C);
+    SetJointLength(&jetSki->riderJoints[11], &jetSki->riderJoints[10], DIMS.unk30);
+    SetJointLength(&jetSki->riderJoints[19], &jetSki->riderJoints[18], DIMS.unk30);
+    SetJointLength(&jetSki->riderJoints[12], &jetSki->riderJoints[11], DIMS.unk34);
+    SetJointLength(&jetSki->riderJoints[20], &jetSki->riderJoints[19], DIMS.unk34);
+
+    // The bones start at the joints and point at the next ones
+    slot->bones[10].pos.x = jetSki->riderJoints[1].targetPos.x;
+    slot->bones[10].pos.y = jetSki->riderJoints[1].targetPos.y;
+    slot->bones[10].pos.z = jetSki->riderJoints[1].targetPos.z;
+    slot->bones[6].pos.x = slot->bones[7].pos.x = jetSki->riderJoints[4].targetPos.x;
+    slot->bones[6].pos.y = slot->bones[7].pos.y = jetSki->riderJoints[4].targetPos.y;
+    slot->bones[6].pos.z = slot->bones[7].pos.z = jetSki->riderJoints[4].targetPos.z;
+    slot->bones[8].pos.x = jetSki->riderJoints[3].targetPos.x;
+    slot->bones[8].pos.y = jetSki->riderJoints[3].targetPos.y;
+    slot->bones[8].pos.z = jetSki->riderJoints[3].targetPos.z;
+    slot->bones[9].pos.x = jetSki->riderJoints[2].targetPos.x;
+    slot->bones[9].pos.y = jetSki->riderJoints[2].targetPos.y;
+    slot->bones[9].pos.z = jetSki->riderJoints[2].targetPos.z;
+    slot->bones[13].pos.x = jetSki->riderJoints[5].targetPos.x;
+    slot->bones[13].pos.y = jetSki->riderJoints[5].targetPos.y;
+    slot->bones[13].pos.z = jetSki->riderJoints[5].targetPos.z;
+    slot->bones[12].pos.x = jetSki->riderJoints[6].targetPos.x;
+    slot->bones[12].pos.y = jetSki->riderJoints[6].targetPos.y;
+    slot->bones[12].pos.z = jetSki->riderJoints[6].targetPos.z;
+    slot->bones[11].pos.x = jetSki->riderJoints[7].targetPos.x;
+    slot->bones[11].pos.y = jetSki->riderJoints[7].targetPos.y;
+    slot->bones[11].pos.z = jetSki->riderJoints[7].targetPos.z;
+    slot->bones[2].pos.x = jetSki->riderJoints[9].targetPos.x;
+    slot->bones[2].pos.y = jetSki->riderJoints[9].targetPos.y;
+    slot->bones[2].pos.z = jetSki->riderJoints[9].targetPos.z;
+    slot->bones[1].pos.x = jetSki->riderJoints[10].targetPos.x;
+    slot->bones[1].pos.y = jetSki->riderJoints[10].targetPos.y;
+    slot->bones[1].pos.z = jetSki->riderJoints[10].targetPos.z;
+    slot->bones[0].pos.x = jetSki->riderJoints[11].targetPos.x;
+    slot->bones[0].pos.y = jetSki->riderJoints[11].targetPos.y;
+    slot->bones[0].pos.z = jetSki->riderJoints[11].targetPos.z;
+    slot->bones[16].pos.x = jetSki->riderJoints[13].targetPos.x;
+    slot->bones[16].pos.y = jetSki->riderJoints[13].targetPos.y;
+    slot->bones[16].pos.z = jetSki->riderJoints[13].targetPos.z;
+    slot->bones[15].pos.x = jetSki->riderJoints[14].targetPos.x;
+    slot->bones[15].pos.y = jetSki->riderJoints[14].targetPos.y;
+    slot->bones[15].pos.z = jetSki->riderJoints[14].targetPos.z;
+    slot->bones[14].pos.x = jetSki->riderJoints[15].targetPos.x;
+    slot->bones[14].pos.y = jetSki->riderJoints[15].targetPos.y;
+    slot->bones[14].pos.z = jetSki->riderJoints[15].targetPos.z;
+    slot->bones[5].pos.x = jetSki->riderJoints[17].targetPos.x;
+    slot->bones[5].pos.y = jetSki->riderJoints[17].targetPos.y;
+    slot->bones[5].pos.z = jetSki->riderJoints[17].targetPos.z;
+    slot->bones[4].pos.x = jetSki->riderJoints[18].targetPos.x;
+    slot->bones[4].pos.y = jetSki->riderJoints[18].targetPos.y;
+    slot->bones[4].pos.z = jetSki->riderJoints[18].targetPos.z;
+    slot->bones[3].pos.x = jetSki->riderJoints[19].targetPos.x;
+    slot->bones[3].pos.y = jetSki->riderJoints[19].targetPos.y;
+    slot->bones[3].pos.z = jetSki->riderJoints[19].targetPos.z;
+    slot->bones[10].dir.x = jetSki->riderJoints[0].targetPos.x - jetSki->riderJoints[1].targetPos.x;
+    slot->bones[10].dir.y = jetSki->riderJoints[0].targetPos.y - jetSki->riderJoints[1].targetPos.y;
+    slot->bones[10].dir.z = jetSki->riderJoints[0].targetPos.z - jetSki->riderJoints[1].targetPos.z;
+    slot->bones[9].dir.x = jetSki->riderJoints[1].targetPos.x - jetSki->riderJoints[2].targetPos.x;
+    slot->bones[9].dir.y = jetSki->riderJoints[1].targetPos.y - jetSki->riderJoints[2].targetPos.y;
+    slot->bones[9].dir.z = jetSki->riderJoints[1].targetPos.z - jetSki->riderJoints[2].targetPos.z;
+    slot->bones[8].dir.x = jetSki->riderJoints[2].targetPos.x - jetSki->riderJoints[3].targetPos.x;
+    slot->bones[8].dir.y = jetSki->riderJoints[2].targetPos.y - jetSki->riderJoints[3].targetPos.y;
+    slot->bones[8].dir.z = jetSki->riderJoints[2].targetPos.z - jetSki->riderJoints[3].targetPos.z;
+    slot->bones[7].dir.x = jetSki->riderJoints[3].targetPos.x - jetSki->riderJoints[4].targetPos.x;
+    slot->bones[7].dir.y = jetSki->riderJoints[3].targetPos.y - jetSki->riderJoints[4].targetPos.y;
+    slot->bones[7].dir.z = jetSki->riderJoints[3].targetPos.z - jetSki->riderJoints[4].targetPos.z;
+    slot->bones[6].dir.x = 0.5 * (jetSki->riderJoints[9].targetPos.x + jetSki->riderJoints[17].targetPos.x) - jetSki->riderJoints[4].targetPos.x;
+    slot->bones[6].dir.y = 0.5 * (jetSki->riderJoints[9].targetPos.y + jetSki->riderJoints[17].targetPos.y) - jetSki->riderJoints[4].targetPos.y;
+    slot->bones[6].dir.z = 0.5 * (jetSki->riderJoints[9].targetPos.z + jetSki->riderJoints[17].targetPos.z) - jetSki->riderJoints[4].targetPos.z;
+    slot->bones[13].dir.x = jetSki->riderJoints[6].targetPos.x - jetSki->riderJoints[5].targetPos.x;
+    slot->bones[13].dir.y = jetSki->riderJoints[6].targetPos.y - jetSki->riderJoints[5].targetPos.y;
+    slot->bones[13].dir.z = jetSki->riderJoints[6].targetPos.z - jetSki->riderJoints[5].targetPos.z;
+    slot->bones[12].dir.x = jetSki->riderJoints[7].targetPos.x - jetSki->riderJoints[6].targetPos.x;
+    slot->bones[12].dir.y = jetSki->riderJoints[7].targetPos.y - jetSki->riderJoints[6].targetPos.y;
+    slot->bones[12].dir.z = jetSki->riderJoints[7].targetPos.z - jetSki->riderJoints[6].targetPos.z;
+    slot->bones[11].dir.x = jetSki->riderJoints[8].targetPos.x - jetSki->riderJoints[7].targetPos.x;
+    slot->bones[11].dir.y = jetSki->riderJoints[8].targetPos.y - jetSki->riderJoints[7].targetPos.y;
+    slot->bones[11].dir.z = jetSki->riderJoints[8].targetPos.z - jetSki->riderJoints[7].targetPos.z;
+    slot->bones[2].dir.x = jetSki->riderJoints[10].targetPos.x - jetSki->riderJoints[9].targetPos.x;
+    slot->bones[2].dir.y = jetSki->riderJoints[10].targetPos.y - jetSki->riderJoints[9].targetPos.y;
+    slot->bones[2].dir.z = jetSki->riderJoints[10].targetPos.z - jetSki->riderJoints[9].targetPos.z;
+    slot->bones[1].dir.x = jetSki->riderJoints[11].targetPos.x - jetSki->riderJoints[10].targetPos.x;
+    slot->bones[1].dir.y = jetSki->riderJoints[11].targetPos.y - jetSki->riderJoints[10].targetPos.y;
+    slot->bones[1].dir.z = jetSki->riderJoints[11].targetPos.z - jetSki->riderJoints[10].targetPos.z;
+    slot->bones[0].dir.x = jetSki->riderJoints[12].targetPos.x - jetSki->riderJoints[11].targetPos.x;
+    slot->bones[0].dir.y = jetSki->riderJoints[12].targetPos.y - jetSki->riderJoints[11].targetPos.y;
+    slot->bones[0].dir.z = jetSki->riderJoints[12].targetPos.z - jetSki->riderJoints[11].targetPos.z;
+    slot->bones[16].dir.x = jetSki->riderJoints[14].targetPos.x - jetSki->riderJoints[13].targetPos.x;
+    slot->bones[16].dir.y = jetSki->riderJoints[14].targetPos.y - jetSki->riderJoints[13].targetPos.y;
+    slot->bones[16].dir.z = jetSki->riderJoints[14].targetPos.z - jetSki->riderJoints[13].targetPos.z;
+    slot->bones[15].dir.x = jetSki->riderJoints[15].targetPos.x - jetSki->riderJoints[14].targetPos.x;
+    slot->bones[15].dir.y = jetSki->riderJoints[15].targetPos.y - jetSki->riderJoints[14].targetPos.y;
+    slot->bones[15].dir.z = jetSki->riderJoints[15].targetPos.z - jetSki->riderJoints[14].targetPos.z;
+    slot->bones[14].dir.x = jetSki->riderJoints[16].targetPos.x - jetSki->riderJoints[15].targetPos.x;
+    slot->bones[14].dir.y = jetSki->riderJoints[16].targetPos.y - jetSki->riderJoints[15].targetPos.y;
+    slot->bones[14].dir.z = jetSki->riderJoints[16].targetPos.z - jetSki->riderJoints[15].targetPos.z;
+    slot->bones[5].dir.x = jetSki->riderJoints[18].targetPos.x - jetSki->riderJoints[17].targetPos.x;
+    slot->bones[5].dir.y = jetSki->riderJoints[18].targetPos.y - jetSki->riderJoints[17].targetPos.y;
+    slot->bones[5].dir.z = jetSki->riderJoints[18].targetPos.z - jetSki->riderJoints[17].targetPos.z;
+    slot->bones[4].dir.x = jetSki->riderJoints[19].targetPos.x - jetSki->riderJoints[18].targetPos.x;
+    slot->bones[4].dir.y = jetSki->riderJoints[19].targetPos.y - jetSki->riderJoints[18].targetPos.y;
+    slot->bones[4].dir.z = jetSki->riderJoints[19].targetPos.z - jetSki->riderJoints[18].targetPos.z;
+    slot->bones[3].dir.x = jetSki->riderJoints[20].targetPos.x - jetSki->riderJoints[19].targetPos.x;
+    slot->bones[3].dir.y = jetSki->riderJoints[20].targetPos.y - jetSki->riderJoints[19].targetPos.y;
+    slot->bones[3].dir.z = jetSki->riderJoints[20].targetPos.z - jetSki->riderJoints[19].targetPos.z;
+    for (i = 0; i < 17; i++) {
+        slot->bones[i].up.x = jetSki->poseSlots[0].bones[i].up.x;
+        slot->bones[i].up.y = jetSki->poseSlots[0].bones[i].up.y;
+        slot->bones[i].up.z = jetSki->poseSlots[0].bones[i].up.z;
+    }
+    OrthonormalizePoseSlot(slot);
+}
+
 // The rider holds on: the hands go to the targets of joints 8 and 16, the feet to those of joints 11 and 19, and
 // the body follows the joint springs, whose velocities are damped first.
 // TODO: about 400 wrong lines with symbols masked, 65 with registers masked too: the original computes jetSki in r5

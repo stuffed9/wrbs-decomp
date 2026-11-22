@@ -67,6 +67,12 @@ The original authors also copied code by hand, so don't assume every repeated bl
   Tried: a pointer local, `gs + sp`, a local `sp`, a nested `if`, every declaration order, storing `prjAddr` first (all 2 wrong lines or worse).
   `score_unit.py` reported 0 for this function while `func_diff.py` and the DOL hash showed the swap: trust `func_diff.py` before linking.
 
+- **A value loaded before an `if` but used only inside it, in a block repeated many times, is an argument of an inline helper.**
+  The argument is evaluated at the call, before the helper's test; a second call with the same argument keeps the base pointer (`lfsu f7, 0x20(r3)` in the first block, `lfs f7, 0x0(r3)` in the second).
+  Seen here: `SetJointLength(&jetSki->riderJoints[6], &jetSki->riderJoints[5], DIMS.unk20);` with `if (... != 0.0f) { t = len / sqrtf(...); ... }` in the helper, 13 calls in BuildFallenPose: 1368 wrong lines to 869, where the same body as a macro loaded the length inside the `if`, and a `len` local set once per pair loaded it once (1800).
+- **Inside an inline helper, a squared length written twice can colour the floats where a local for it doesn't.**
+  Seen here: `if (dx * dx + dy * dy + dz * dz != 0.0f) { t = len / sqrtf(dx * dx + dy * dy + dz * dz);` (CSE'd into one value) fixed the float registers of all 13 expansions in BuildFallenPose, 851 wrong lines to 696, where `f32 lenSq = ...;` swapped `f1`/`f2` in each; rewrite_search found it.
+  Seen here too: the push steps of the same function, written out with the function's own `dx`, `dy`, `dz`, `t`, matched where an inline with its own locals swapped the floats (696 to 1502).
 - **A chain of `li rN, 1` flags tested one after the other is a `static inline BOOL` returning `a || b || c`.**
   Each `||` in the returned value gets its own flag, tested by the next one, and the same `&&` form gives `li rN, 0` flags.
   Seen here: IsRaceOverAnim in ProcessJetSkiInput_800948e0; the same expression written into a local before the `if` was computed too early and did not match.
