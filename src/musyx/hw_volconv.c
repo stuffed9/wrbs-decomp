@@ -1,5 +1,9 @@
 #include <musyx_internal.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // Same as the MusyX 1.5 hw_volconv.c in refs/pkmn-colosseum.
 
 float __fabsf(float);
@@ -163,3 +167,7 @@ void SalCalcVolume(u8 voltab_index, SAL_VOLINFO* vi, f32 vol, u32 pan, u32 span,
         vi->volAuxBS = 0.0f;
     }
 }
+
+#ifdef __cplusplus
+}
+#endif

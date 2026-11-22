@@ -1,5 +1,9 @@
 #include <musyx_internal.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // Same as the AXFX chorus in the Dolphin SDK, with MusyX's own allocator.
 // do_src1 and do_src2 are hand-written assembly in the MusyX source.
 
@@ -356,8 +360,7 @@ L_80143570:
 }
 
 void SndAuxCallbackChorus(u8 reason, SND_AUX_INFO* info, void* user) {
-    SND_AUX_CHORUS* chorus = user;
-    struct SND_AUX_BUFFERUPDATE* bufferUpdate = &info->data.bufferUpdate;
+    SND_AUX_CHORUS* c = (SND_AUX_CHORUS*)user;
     s32* leftD;
     s32* rightD;
     s32* surD;
@@ -369,56 +372,56 @@ void SndAuxCallbackChorus(u8 reason, SND_AUX_INFO* info, void* user) {
 
     switch ((s32)reason) {
     case 0:
-        nextCurrentLast = (chorus->work.currentLast + 1) % 3;
-        leftD = chorus->work.lastLeft[nextCurrentLast];
-        rightD = chorus->work.lastRight[nextCurrentLast];
-        surD = chorus->work.lastSur[nextCurrentLast];
-        leftS = bufferUpdate->left;
-        rightS = bufferUpdate->right;
-        surS = bufferUpdate->surround;
+        nextCurrentLast = (c->work.currentLast + 1) % 3;
+        leftD = c->work.lastLeft[nextCurrentLast];
+        rightD = c->work.lastRight[nextCurrentLast];
+        surD = c->work.lastSur[nextCurrentLast];
+        leftS = info->data.bufferUpdate.left;
+        rightS = info->data.bufferUpdate.right;
+        surS = info->data.bufferUpdate.surround;
         for (i = 0; i < 0xA0; i++) {
             *leftD++ = *leftS++;
             *rightD++ = *rightS++;
             *surD++ = *surS++;
         }
-        chorus->work.src.pitchHi = (chorus->work.pitchOffset >> 0x10) + 1;
-        chorus->work.src.pitchLo = (chorus->work.pitchOffset & 0xFFFF) << 0x10;
-        if (--chorus->work.pitchOffsetPeriodCount == 0) {
-            chorus->work.pitchOffsetPeriodCount = chorus->work.pitchOffsetPeriod;
-            chorus->work.pitchOffset = -chorus->work.pitchOffset;
+        c->work.src.pitchHi = (c->work.pitchOffset >> 0x10) + 1;
+        c->work.src.pitchLo = (c->work.pitchOffset & 0xFFFF) << 0x10;
+        if (--c->work.pitchOffsetPeriodCount == 0) {
+            c->work.pitchOffsetPeriodCount = c->work.pitchOffsetPeriod;
+            c->work.pitchOffset = -c->work.pitchOffset;
         }
         for (i = 0; i < 3; i++) {
-            chorus->work.src.posHi = chorus->work.currentPosHi;
-            chorus->work.src.posLo = chorus->work.currentPosLo;
+            c->work.src.posHi = c->work.currentPosHi;
+            c->work.src.posLo = c->work.currentPosLo;
             switch (i) {
             case 0:
-                chorus->work.src.smpBase = chorus->work.lastLeft[0];
-                chorus->work.src.dest = bufferUpdate->left;
-                chorus->work.src.old = &chorus->work.oldLeft[0];
+                c->work.src.smpBase = c->work.lastLeft[0];
+                c->work.src.dest = info->data.bufferUpdate.left;
+                c->work.src.old = &c->work.oldLeft[0];
                 break;
             case 1:
-                chorus->work.src.smpBase = chorus->work.lastRight[0];
-                chorus->work.src.dest = bufferUpdate->right;
-                chorus->work.src.old = &chorus->work.oldRight[0];
+                c->work.src.smpBase = c->work.lastRight[0];
+                c->work.src.dest = info->data.bufferUpdate.right;
+                c->work.src.old = &c->work.oldRight[0];
                 break;
             case 2:
-                chorus->work.src.smpBase = chorus->work.lastSur[0];
-                chorus->work.src.dest = bufferUpdate->surround;
-                chorus->work.src.old = &chorus->work.oldSur[0];
+                c->work.src.smpBase = c->work.lastSur[0];
+                c->work.src.dest = info->data.bufferUpdate.surround;
+                c->work.src.old = &c->work.oldSur[0];
                 break;
             }
-            switch (chorus->work.src.pitchHi) {
+            switch (c->work.src.pitchHi) {
             case 0:
-                do_src1(&chorus->work.src);
+                do_src1(&c->work.src);
                 break;
             case 1:
-                do_src2(&chorus->work.src);
+                do_src2(&c->work.src);
                 break;
             }
         }
-        chorus->work.currentPosHi = chorus->work.src.posHi % 480;
-        chorus->work.currentPosLo = chorus->work.src.posLo;
-        chorus->work.currentLast = nextCurrentLast;
+        c->work.currentPosHi = c->work.src.posHi % 480;
+        c->work.currentPosLo = c->work.src.posLo;
+        c->work.currentLast = nextCurrentLast;
         break;
     case 1:
         break;
@@ -431,7 +434,7 @@ u32 SndAuxCallbackPrepareChorus(SND_AUX_CHORUS* c) {
     s32* sur;
     u32 i;
 
-    c->work.lastLeft[0] = salMalloc(0x1680);
+    c->work.lastLeft[0] = (s32*)salMalloc(0x1680);
     if (c->work.lastLeft[0] != NULL) {
         c->work.lastRight[0] = c->work.lastLeft[0] + 0x1E0;
         c->work.lastSur[0] = c->work.lastRight[0] + 0x1E0;
@@ -464,3 +467,7 @@ u32 SndAuxCallbackPrepareChorus(SND_AUX_CHORUS* c) {
     }
     return 0;
 }
+
+#ifdef __cplusplus
+}
+#endif

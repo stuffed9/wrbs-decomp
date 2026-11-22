@@ -1,5 +1,9 @@
 #include <musyx_internal.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // The MSL sqrtf of MusyX's library build: Newton-Raphson steps on the frsqrte estimate,
 // the result stored through a volatile float, no NaN handling.
 // Same shape as the one in refs/pkmn-colosseum.
@@ -31,3 +35,7 @@ f32 SalNormalizeVector(SND_FVECTOR* vec) {
     vec->z /= l;
     return l;
 }
+
+#ifdef __cplusplus
+}
+#endif

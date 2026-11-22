@@ -1,6 +1,10 @@
 #include <musyx_internal.h>
 #include <string.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // Follows the MusyX snd_midictrl.c in refs/pkmn-colosseum (2.0 layout), with the older struct sizes of this version.
 
 #define MIN(a, b) ((a) > (b) ? (b) : (a))
@@ -716,3 +720,7 @@ void InpSetExCtrl(SYNTH_VOICE* svoice, u8 ctrl, s16 v) {
         break;
     }
 }
+
+#ifdef __cplusplus
+}
+#endif

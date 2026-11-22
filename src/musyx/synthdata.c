@@ -1,5 +1,9 @@
 #include <musyx_internal.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // Follows the MusyX synthdata.c in refs/pkmn-colosseum.
 // Its sources are the same shape, with the tables as static arrays in one .bss pool.
 
@@ -516,7 +520,7 @@ void* DataGetMacro(u16 mid) {
     if (DataMacMainTab[main].num != 0) {
         base = DataMacMainTab[main].subTabIndex;
         key.id = mid;
-        if ((result = SndBSearch(&key, &DataMacSubTab[base], DataMacMainTab[main].num, sizeof(DATA_TAB), Maccmp)) != NULL) {
+        if ((result = (DATA_TAB*)SndBSearch(&key, &DataMacSubTab[base], DataMacMainTab[main].num, sizeof(DATA_TAB), Maccmp)) != NULL) {
             return result->data;
         }
     }
@@ -536,7 +540,7 @@ u32 DataGetSample(u16 sid, SAMPLE_INFO* newsmp) {
 
     key.id = sid;
     for (i = 0; i < DataSmpSDirNum; i++) {
-        if ((result = SndBSearch(&key, DataSmpSDirs[i].data, DataSmpSDirs[i].numSmp, sizeof(SDIR_DATA), Smpcmp)) != NULL
+        if ((result = (SDIR_DATA*)SndBSearch(&key, DataSmpSDirs[i].data, DataSmpSDirs[i].numSmp, sizeof(SDIR_DATA), Smpcmp)) != NULL
             && result->refCount != 0xFFFF) {
             sheader = &result->header;
             newsmp->info = sheader->info;
@@ -564,7 +568,7 @@ void* DataGetCurve(u16 cid) {
     static DATA_TAB* result;
 
     key.id = cid;
-    if ((result = SndBSearch(&key, DataCurveTab, DataCurveNum, sizeof(DATA_TAB), Curvecmp)) != NULL) {
+    if ((result = (DATA_TAB*)SndBSearch(&key, DataCurveTab, DataCurveNum, sizeof(DATA_TAB), Curvecmp)) != NULL) {
         return result->data;
     }
     return NULL;
@@ -575,7 +579,7 @@ void* DataGetKeymap(u16 cid) {
     static DATA_TAB* result;
 
     key.id = cid;
-    if ((result = SndBSearch(&key, DataKeymapTab, DataKeymapNum, sizeof(DATA_TAB), Curvecmp)) != NULL) {
+    if ((result = (DATA_TAB*)SndBSearch(&key, DataKeymapTab, DataKeymapNum, sizeof(DATA_TAB), Curvecmp)) != NULL) {
         return result->data;
     }
     return NULL;
@@ -590,7 +594,7 @@ void* DataGetLayer(u16 cid, u16* n) {
     static LAYER_TAB* result;
 
     key.id = cid;
-    if ((result = SndBSearch(&key, DataLayerTab, DataLayerNum, sizeof(LAYER_TAB), Layercmp)) != NULL) {
+    if ((result = (LAYER_TAB*)SndBSearch(&key, DataLayerTab, DataLayerNum, sizeof(LAYER_TAB), Layercmp)) != NULL) {
         *n = result->num;
         return result->data;
     }
@@ -608,7 +612,7 @@ FX_TAB* DataGetFX(u16 fid) {
 
     key.id = fid;
     for (i = 0; i < DataFXGroupNum; i++) {
-        result = SndBSearch(&key, DataFXGroups[i].fxTab, DataFXGroups[i].fxNum, sizeof(FX_TAB), Fxcmp);
+        result = (FX_TAB*)SndBSearch(&key, DataFXGroups[i].fxTab, DataFXGroups[i].fxNum, sizeof(FX_TAB), Fxcmp);
         if (result != NULL) {
             return result;
         }
@@ -635,3 +639,7 @@ void DataInit(u32 smpBase, u32 smpLength) {
 void DataExit(void) {
     HwExitSampleMem();
 }
+
+#ifdef __cplusplus
+}
+#endif

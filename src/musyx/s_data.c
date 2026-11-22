@@ -1,5 +1,9 @@
 #include <musyx_internal.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // Follows the MusyX s_data.c in refs/pkmn-colosseum, in the older form of this version:
 // the group stack has no sdir entry and SndPopGroup and ScanIDListReverse are still there.
 // The static helpers and names (gs, sp) are those of the MusyX SDK's musyx.a and musyxD.a.
@@ -81,7 +85,7 @@ static void InsertData(u16 id, void* data, u8 dataType, u32 remove) {
     switch (dataType) {
     case 0:
         if (!remove) {
-            if ((m = GetMacroAddr(id, data)) != NULL) {
+            if ((m = GetMacroAddr(id, (MusyxPoolData*)data)) != NULL) {
                 DataInsertMacro(id, m->data.macros);
             }
         } else {
@@ -91,7 +95,7 @@ static void InsertData(u16 id, void* data, u8 dataType, u32 remove) {
     case 2:
         id |= 0x4000;
         if (!remove) {
-            if ((m = GetKeymapAddr(id, data)) != NULL) {
+            if ((m = GetKeymapAddr(id, (MusyxPoolData*)data)) != NULL) {
                 DataInsertKeymap(id, m->data.keymaps);
             }
         } else {
@@ -101,7 +105,7 @@ static void InsertData(u16 id, void* data, u8 dataType, u32 remove) {
     case 3:
         id |= 0x8000;
         if (!remove) {
-            if ((m = GetLayerAddr(id, data)) != NULL) {
+            if ((m = GetLayerAddr(id, (MusyxPoolData*)data)) != NULL) {
                 DataInsertLayer(id, m->data.layer.entries, m->data.layer.count);
             }
         } else {
@@ -110,7 +114,7 @@ static void InsertData(u16 id, void* data, u8 dataType, u32 remove) {
         break;
     case 4:
         if (!remove) {
-            if ((m = GetCurveAddr(id, data)) != NULL) {
+            if ((m = GetCurveAddr(id, (MusyxPoolData*)data)) != NULL) {
                 DataInsertCurve(id, m->data.curve);
             }
         } else {
@@ -207,7 +211,7 @@ static void RemoveLayers(u16* ref) {
 
 static void InsertSamples(u16* ref, void* samples, void* sdir) {
     samples = HwTransAddr(samples);
-    if (DataInsertSDir(sdir, samples)) {
+    if (DataInsertSDir((SDIR_DATA*)sdir, samples)) {
         ScanIDList(ref, sdir, 1, 0);
     }
 }
@@ -228,7 +232,7 @@ u32 SndPushGroup(void* prj_data, SND_GROUPID gid, void* samples, void* sdir, voi
     GROUP_DATA* g;
 
     if (SndActive && sp < 128) {
-        g = prj_data;
+        g = (GROUP_DATA*)prj_data;
 
         while (g->nextOff != 0xFFFFFFFF) {
             if (g->id == gid) {
@@ -279,11 +283,11 @@ u32 SndPopGroup(void) {
     return TRUE;
 }
 
-u32 SeqPlaySong(u16 sgid, u16 sid, void* arrfile, void* para, u8 irq_call, u8 studio) {
+u32 SeqPlaySong(u16 sgid, u16 sid, void* arrfile, SND_PLAYPARA* para, u8 irq_call, u8 studio) {
     int i;
     GROUP_DATA* g;
-    void* norm;
-    void* drum;
+    PAGE* norm;
+    PAGE* drum;
     MIDISETUP* midiSetup;
     u32 seqId;
     void* prj;
@@ -296,16 +300,16 @@ u32 SeqPlaySong(u16 sgid, u16 sid, void* arrfile, void* para, u8 irq_call, u8 st
         if (gs[i].gAddr->type == 0) {
             g = gs[i].gAddr;
             prj = gs[i].prjAddr;
-            norm = (u8*)prj + g->data.song.normpageOff;
-            drum = (u8*)prj + g->data.song.drumpageOff;
+            norm = (PAGE*)((u8*)prj + g->data.song.normpageOff);
+            drum = (PAGE*)((u8*)prj + g->data.song.drumpageOff);
             midiSetup = (MIDISETUP*)((u8*)prj + g->data.song.midiSetupOff);
             while (midiSetup->songId != 0xFFFF) {
                 if (midiSetup->songId == sid) {
                     if (irq_call != 0) {
-                        seqId = SeqStartPlay(norm, drum, midiSetup, arrfile, para, studio, sgid);
+                        seqId = SeqStartPlay(norm, drum, midiSetup, (u32*)arrfile, para, studio, sgid);
                     } else {
                         HwDisableIrq();
-                        seqId = SeqStartPlay(norm, drum, midiSetup, arrfile, para, studio, sgid);
+                        seqId = SeqStartPlay(norm, drum, midiSetup, (u32*)arrfile, para, studio, sgid);
                         HwEnableIrq();
                     }
                     return seqId;
@@ -323,6 +327,10 @@ u32 SeqPlaySong(u16 sgid, u16 sid, void* arrfile, void* para, u8 irq_call, u8 st
     return 0xFFFFFFFF;
 }
 
-u32 SndSeqPlayEx(u16 sgid, u16 sid, void* arrfile, void* para, u8 studio) {
+u32 SndSeqPlayEx(u16 sgid, u16 sid, void* arrfile, SND_PLAYPARA* para, u8 studio) {
     return SeqPlaySong(sgid, sid, arrfile, para, 0, studio);
 }
+
+#ifdef __cplusplus
+}
+#endif

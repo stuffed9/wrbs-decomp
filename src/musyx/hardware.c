@@ -1,12 +1,16 @@
 #include <musyx_internal.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // Older than the 2.0 hardware.c: no salMaxStudioNum, no virtual samples and no profiling.
 
-u8 SalFrame;
-u8 SalAuxFrame;
-u8 SalNumVoices;
-SND_HOOKS salHooks;
 u8 SalTimeOffset;
+SND_HOOKS salHooks;
+u8 SalNumVoices;
+u8 SalAuxFrame;
+u8 SalFrame;
 
 static volatile const u16 ItdOffTab[128] = {
     0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  1,  1,  1,  1,  1,  1,  1,  2,  2,  2,  2,
@@ -40,7 +44,7 @@ void Snd_handle_irq(void) {
 
     StreamCorrectLoops();
     HwIRQEnterCritical();
-    SalCtrlDsp(SalAiGetDest());
+    SalCtrlDsp((u16*)SalAiGetDest());
     HwIRQLeaveCritical();
     HwIRQEnterCritical();
     SalHandleAuxProcessing();
@@ -484,3 +488,7 @@ void SndSetHooks(SND_HOOKS* hooks) {
 void HwDisableHRTF(void) {
     DspHRTFOn = FALSE;
 }
+
+#ifdef __cplusplus
+}
+#endif

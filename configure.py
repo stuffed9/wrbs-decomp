@@ -332,8 +332,8 @@ def TRKLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     }
 
 
-# MusyX audio library. musyxD.a's DWARF says MusyX is C++: the units converted so far add
-# -lang=c++ -bool off in extra_cflags (see docs/matching/headers-and-sdk.md).
+# MusyX audio library. musyxD.a's DWARF says every unit is C++, built with -bool off, and the
+# sources wrap their bodies in extern "C" (see docs/matching/headers-and-sdk.md).
 def MusyXLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     return {
         "lib": lib_name,
@@ -344,6 +344,8 @@ def MusyXLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
             "-Cpp_exceptions on",
             "-fp_contract off",
             "-inline auto",
+            "-lang=c++",
+            "-bool off",
         ],
         "progress_category": "sdk",
         "objects": objects,
@@ -437,19 +439,19 @@ config.libs = [
     MusyXLib(
         "musyx",
         [
-            Object(NonMatching, "musyx/seq.c", extra_cflags=["-lang=c++", "-bool off"]),
-            Object(Matching, "musyx/synth.c", extra_cflags=["-lang=c++", "-bool off"]),
+            Object(NonMatching, "musyx/seq.c"),
+            Object(Matching, "musyx/synth.c"),
             Object(Matching, "musyx/seq_api.c"),
             Object(Matching, "musyx/snd_synthapi.c"),
-            Object(NonMatching, "musyx/stream.c", extra_cflags=["-lang=c++", "-bool off"]),
+            Object(NonMatching, "musyx/stream.c"),
             Object(Matching, "musyx/synthdata.c"),
-            Object(NonMatching, "musyx/synthmacros.c", extra_cflags=["-lang=c++", "-bool off"]),
+            Object(NonMatching, "musyx/synthmacros.c"),
             Object(Matching, "musyx/synthvoice.c"),
             Object(Matching, "musyx/synth_ac.c"),
             Object(Matching, "musyx/synth_dbtab.c"),
             Object(Matching, "musyx/synth_adsr.c"),
             Object(Matching, "musyx/s_data.c"),
-            Object(NonMatching, "musyx/hw_dspctrl.c", extra_cflags=["-lang=c++", "-bool off"]),
+            Object(NonMatching, "musyx/hw_dspctrl.c"),
             Object(Matching, "musyx/hw_volconv.c"),
             Object(Matching, "musyx/snd3d.c"),
             Object(Matching, "musyx/snd_init.c"),

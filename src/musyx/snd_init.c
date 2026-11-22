@@ -1,5 +1,9 @@
 #include <musyx_internal.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 static s32 DoInit(u32 mixFrq, u32 aramSize, u8 numVoices) {
     s32 ret = 0;
 
@@ -41,3 +45,7 @@ void SndQuit(void) {
     SynthExit();
     SndActive = 0;
 }
+
+#ifdef __cplusplus
+}
+#endif

@@ -1,5 +1,9 @@
 #include <musyx_internal.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // 3D emitters, listeners, rooms and doors.
 // Follows the AxioDL MusyX snd3d.c (via refs/pkmn-colosseum), but this version is older, like the SDK 1.5 header:
 // the listener has no volPosOff, the emitter no maxVoices, a start group has no numRunning,
@@ -698,3 +702,7 @@ void S3dInit(void) {
 
 void S3dExit(void) {
 }
+
+#ifdef __cplusplus
+}
+#endif

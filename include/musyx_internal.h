@@ -695,7 +695,7 @@ void* HwTransAddr(void* samples);
 void HwSyncSampleMem(void);
 
 // s_data.c
-u32 SeqPlaySong(u16 sgid, u16 sid, void* arrfile, void* para, u8 irq_call, u8 studio);
+u32 SeqPlaySong(u16 sgid, u16 sid, void* arrfile, struct SND_PLAYPARA* para, u8 irq_call, u8 studio);
 void DataInit(u32 smpBase, u32 smpLength);
 void DataExit(void);
 void SeqInit(void);
@@ -742,8 +742,8 @@ u8 SynthIsFadeOutActive(u8 vGroup);
 extern u8 SynthTrackVolume[64];
 void SynthActivateStudio(u8 studio, u32 isMaster, u32 type);
 void SynthDeactivateStudio(u8 studio);
-void SynthAddStudioInput(u8 studio, void* in_desc);
-void SynthRemoveStudioInput(u8 studio, void* in_desc);
+void SynthAddStudioInput(u8 studio, SND_STUDIO_INPUT* in_desc);
+void SynthRemoveStudioInput(u8 studio, SND_STUDIO_INPUT* in_desc);
 void SynthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId);
 void SynthSetMusicVolumeType(u8 vGroup, u8 type);
 void SynthKillAllVoices(u8 musiconly);

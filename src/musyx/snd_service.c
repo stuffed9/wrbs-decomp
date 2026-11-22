@@ -1,5 +1,9 @@
 #include <musyx_internal.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // A quarter of a sine wave, 1024 steps.
 static s16 SinTab[1024] = {
     0, 6, 12, 18, 25, 31, 37, 43,
@@ -189,3 +193,7 @@ void SndConvertTicks(u32* time, SYNTH_VOICE* voice) {
 u32 SndConvert2Ms(u32 time) {
     return time / 0x100;
 }
+
+#ifdef __cplusplus
+}
+#endif

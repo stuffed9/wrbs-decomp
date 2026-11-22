@@ -1,5 +1,9 @@
 #include <musyx_internal.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // The dB tables of MusyX's synth_dbtab.c, which has no code.
 
 u16 DspAttenuationTab[194] = {
@@ -121,3 +125,7 @@ f32 DspDLSVolTab[129] = {
     0.892802f, 0.907744f, 0.92281f, 0.938f, 0.953314f, 0.968752f,
     0.984314f, 1.0f, 1.0f,
 };
+
+#ifdef __cplusplus
+}
+#endif

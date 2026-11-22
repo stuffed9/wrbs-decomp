@@ -1,5 +1,9 @@
 #include <musyx_internal.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 u32 SndFXCtrl(SND_VOICEID vid, u8 ctrl, u8 value) {
     u32 ret;
 
@@ -207,10 +211,14 @@ void SynthDeactivateStudio(u8 studio) {
     HwDeactivateStudio(studio);
 }
 
-void SynthAddStudioInput(u8 studio, void* in_desc) {
+void SynthAddStudioInput(u8 studio, SND_STUDIO_INPUT* in_desc) {
     HwAddInput(studio, in_desc);
 }
 
-void SynthRemoveStudioInput(u8 studio, void* in_desc) {
+void SynthRemoveStudioInput(u8 studio, SND_STUDIO_INPUT* in_desc) {
     HwRemoveInput(studio, in_desc);
 }
+
+#ifdef __cplusplus
+}
+#endif

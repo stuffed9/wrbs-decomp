@@ -1,5 +1,9 @@
 #include <musyx_internal.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 u32 SndSeqGetValid(SND_SEQID seqId) {
     return SeqGetPrivateId(seqId) != -1;
 }
@@ -37,3 +41,7 @@ void SndSeqVolume(u8 volume, u16 time, SND_SEQID seqId, u8 mode) {
 u16 SeqGetMIDIPriority(u8 set, u8 channel) {
     return SeqMIDIPriority[set][channel];
 }
+
+#ifdef __cplusplus
+}
+#endif

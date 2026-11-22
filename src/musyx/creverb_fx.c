@@ -1,7 +1,11 @@
 #include <musyx_internal.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 void SndAuxCallbackReverbSTD(u8 reason, SND_AUX_INFO* info, void* user) {
-    SND_AUX_REVERBSTD* rev = user;
+    SND_AUX_REVERBSTD* rev = (SND_AUX_REVERBSTD*)user;
 
     switch ((s32)reason) {
     case 0:
@@ -26,3 +30,7 @@ void SndAuxCallbackPrepareReverbSTD(SND_AUX_REVERBSTD* rev) {
     rev->tempDisableFX = 0;
     ReverbSTDCreate(&rev->rv, rev->coloration, rev->time, rev->mix, rev->damping, rev->preDelay);
 }
+
+#ifdef __cplusplus
+}
+#endif

@@ -2,6 +2,10 @@
 #include <dolphin/ar.h>
 #include <musyx_internal.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct STREAM_BUFFER {
     struct STREAM_BUFFER* next;
     u32 aram;
@@ -218,3 +222,7 @@ void AramFreeStreamBuffer(u8 id) {
     fSb->next = AramFreeStreamBuffers;
     AramFreeStreamBuffers = fSb;
 }
+
+#ifdef __cplusplus
+}
+#endif

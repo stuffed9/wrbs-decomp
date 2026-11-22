@@ -2,6 +2,10 @@
 #include <math.h>
 #include <string.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // Same as the AXFX reverb in the Dolphin SDK, with MusyX's own allocator.
 // HandleReverb is hand-written assembly in the MusyX source.
 
@@ -14,7 +18,7 @@ static void DLsetdelay(_SND_REVSTD_DELAYLINE* dl, s32 lag) {
 
 static void DLcreate(_SND_REVSTD_DELAYLINE* dl, s32 maxLength) {
     dl->length = maxLength * 4;
-    dl->inputs = salMalloc(maxLength * 4);
+    dl->inputs = (f32*)salMalloc(maxLength * 4);
     memset(dl->inputs, 0, maxLength * 4);
     dl->lastOutput = 0.0f;
     DLsetdelay(dl, maxLength >> 1);
@@ -58,7 +62,7 @@ s32 ReverbSTDCreate(_SND_REVSTD_WORK* rv, f32 coloration, f32 time, f32 mix, f32
     if (0.0f != preDelay) {
         rv->preDelayTime = 32000.0f * preDelay;
         for (i = 0; i < 3; i++) {
-            rv->preDelayLine[i] = salMalloc(rv->preDelayTime * 4);
+            rv->preDelayLine[i] = (f32*)salMalloc(rv->preDelayTime * 4);
             memset(rv->preDelayLine[i], 0, rv->preDelayTime * 4);
             rv->preDelayPtr[i] = rv->preDelayLine[i];
         }
@@ -368,3 +372,7 @@ L_80143184:
 void ReverbSTDCallback(s32* left, s32* right, s32* surround, _SND_REVSTD_WORK* rv) {
     HandleReverb(left, rv);
 }
+
+#ifdef __cplusplus
+}
+#endif

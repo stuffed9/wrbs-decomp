@@ -5,6 +5,10 @@
 #include <musyx_internal.h>
 #include <string.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define DMA_BUFFER_LEN 0x280
 
 // The DSP program, run by DSPAddTask.
@@ -17,16 +21,16 @@ u16 DspSlaveLength = sizeof(DspSlave);
 DSPTaskInfo DspTask;
 u16 DspDramImage[0x1000] ATTRIBUTE_ALIGN(32);
 
-u8 SalAIBufferIndex;
-volatile u32 HwDolphin_oldState;
-volatile u16 HwIrqLevel;
-volatile u32 SalDspInitIsDone;
-volatile u32 SalLastTick;
-volatile u32 SalLogicActive;
-volatile u32 SalLogicIsWaiting;
-volatile u32 SalDspIsDone;
-void* SalAIBufferBase;
 void (*HwDolphin_userCallback)(void);
+void* SalAIBufferBase;
+volatile u32 SalDspIsDone;
+volatile u32 SalLogicIsWaiting;
+volatile u32 SalLogicActive;
+volatile u32 SalLastTick;
+volatile u32 SalDspInitIsDone;
+volatile u16 HwIrqLevel;
+volatile u32 HwDolphin_oldState;
+u8 SalAIBufferIndex;
 
 u32 SalGetStartDelay(void);
 void HwEnableIrq(void);
@@ -184,3 +188,7 @@ u32 HwIRQEnterCritical(void) {
 u32 HwIRQLeaveCritical(void) {
     return OSEnableInterrupts();
 }
+
+#ifdef __cplusplus
+}
+#endif

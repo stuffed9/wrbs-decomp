@@ -1,6 +1,10 @@
 #include <musyx_internal.h>
 #include <cmath.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // Same as the MusyX synth_adsr.c in refs/pkmn-colosseum (AxioDL/musyx), except that the DLS sustain
 // state of SalChangeADSRState doesn't clear currentDelta, and AdsrRelease doesn't inline AdsrStartRelease.
 
@@ -208,3 +212,7 @@ u32 AdsrHandleLowPrecision(ADSR_VARS* adsr, u16* adsr_start, u16* adsr_delta) {
 
     return 0;
 }
+
+#ifdef __cplusplus
+}
+#endif

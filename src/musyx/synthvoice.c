@@ -1,5 +1,9 @@
 #include <musyx_internal.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // Voice IDs, voice priorities and voice allocation.
 // Follows the AxioDL MusyX synthvoice.c (via refs/pkmn-colosseum), but this version is older:
 // voiceAllocate skips blocked voices before it compares the allocation ID and checks the priority of a voice from the free list too,
@@ -658,3 +662,7 @@ void VoiceInitLastStarted(void) {
         Synth_last_fxstarted[j] = 0xFF;
     }
 }
+
+#ifdef __cplusplus
+}
+#endif
