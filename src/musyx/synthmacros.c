@@ -1036,9 +1036,11 @@ static u32 McmdGosub(SYNTH_VOICE* svoice, MSTEP* cstep) {
 }
 
 static void McmdAddAgeCounter(SYNTH_VOICE* svoice, MSTEP* cstep) {
+    s16 step;
     s32 age;
 
-    age = (svoice->age >> 15) + (s16)(cstep->para[0] >> 16);
+    step = cstep->para[0] >> 16;
+    age = (svoice->age >> 15) + step;
     if (age < 0) {
         svoice->age = 0;
     } else if (age > 0xFFFF) {
@@ -1292,8 +1294,8 @@ static void McmdSetupTremolo(SYNTH_VOICE* svoice, MSTEP* cstep) {
     svoice->treCurScale = 1.0f;
 }
 
-// TODO: 7 lines left, only stack offsets: the original has 8 unused bytes after McmdSetupLFO's locals where we have 4,
-// so McmdSetADSRFromCtrl's ADSR_INFO is at 0x58 there and at 0x54 here.
+// TODO: frame-only, 4 lines: two spill slots are at 0x78/0x7C where the original has 0x74/0x78, so our locals take
+// 4 more bytes above McmdSetADSRFromCtrl's ADSR_INFO (at 0x58 in both). The musyx.a copy has the same layout as the game.
 void MacHandleActive(SYNTH_VOICE* svoice) {
     static MSTEP cstep;
     u8 i;
