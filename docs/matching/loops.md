@@ -44,6 +44,11 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **The index type changes strength reduction** (SMS): `array[i]` in a loop normally becomes a pointer that advances by `sizeof` (`addi`), even with `-opt nostrength`.
   A `u16` index adds a `clrlwi` that breaks it, and the `mulli` stays in the loop.
   Seen here: `prev = &grid[z * 64]` at the top of an outer loop became a pointer that advances by 0x100, while `&grid[z << 6]` kept the original's byte-offset counter and `add rP, rBase, rOff; addi rP, rP, 0xc0` (UpdateOceanRippleSim, about 75 wrong lines).
+- **An offset stepped by `addi rO, rO, 4` from a `slwi rO, rRow, 2` before the inner loop, next to `subf; slwi` recomputed each time, is `Array[rowExpr + x]` and `Array[rowExpr - x]` with the row written inline, not a local.**
+  `match_induction_expression` (`IroLoop.c`) reduces `inv + i` only when `inv` is not a register-eligible variable, and never reduces `inv - i`.
+  Seen here: `WaveBGRippleGrid[centerX + ((centerY - y) << 7) + x]` in the stores gave the original's two stepped offsets; `row0 = centerX + ((centerY - y) << 7);` before the loop reduced none of the four (WaveBGUpdateLoadingScreen, 170 wrong lines to 150).
+  The `row0` and `row1` declarations left unused made the frame 8 bytes too big until they were deleted.
+  Storing in another order, `x + row0`, chained assignments or `if` instead of `continue` did not change it.
 - **A short unrolled loop with one base register per accessed field (`addi r4, r3, 0x16c; addi r5, r3, 0x174; addi r6, r3, 0x168`) and offsets `0`, `8`, `0x10` from each is a constant loop with a 16-bit or 8-bit counter.**
   With an `s32` counter, MWCC unrolled the same loop into fixed offsets from one base.
   Seen here: `for (i = 0; i < 3; i++) { v[i + 1].length = v[i].length; v[i + 1].addr = ...; }` with `s16 i` took SplitPlayer1JsrtplusVariants from 40 wrong lines to 12 (`u16`, `u8` and `s8` gave the same; `s32` and `u32` gave 40).
@@ -74,8 +79,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The parameter copies of the inline are enough to pass the node limit: with constant shifts the same inline was unrolled by the front end (UpdateOceanRippleSim).
   Seen here too: a copy loop indexed as `orig[j].x = src[j].x; ... sumX += src[j].x;` came out with the back-end factor 4 like the original, where the same body with pointer locals (`o->x = src->x; ... o++;`) was unrolled by 8 (InitDeformableObjects, 292 wrong lines to 68).
   Seen here: `for (i = 0, js = JetSkis; i < NumHumanPlayers; i++, js++) js->requestedAnimMaybe = 8;` gave the original's back-end shape (`srwi. r0, rN, 3; mtctr; beq` and stores at `0x1088`, `0x2224`... from one stepped pointer), where `JetSkis[i].requestedAnimMaybe = 8` with an `s32`, `int`, `s16` or a second counter was unrolled by the front end (PickFinishOrRetireAnimMaybe, 539 wrong lines to 331).
-  Not solved: WaveBGUpdateLoadingScreen's 126- and 512-iteration loops are back-end ctr loops unrolled by 3 and 2 in the original, and front-end unrolled by 8 in ours.
-  `#pragma opt_unroll_loops off` gives the original's shape (905 wrong lines to 200), but the original WaveBGSimulateRippleGrid, in the same file, has front-end unrolled loops, so the pragma can't be file-wide.
+  The limit is `copts.fd1`, 100 IR nodes by default (`refs/mwcc` `is_loop_unrollable`), and a local assigned in the body adds nodes without changing the code.
+  Seen here: WaveBGUpdateLoadingScreen's 126- and 512-iteration loops are back-end ctr loops unrolled by 3 and 2 in the original; both were front-end unrolled by 8 from one-expression bodies.
+  `angle = ...; height = 512.0f * (amp * SinTable[angle & 0xFFF]); cell->height = height;` gave the original's first loop (754 wrong lines to 318; with `angle` alone it stayed at 754), and `x = (s32)(w * sin); y = (s32)(h * cos); index = cx + ((cy + y) << 7) + x;` the second (1108 to 754).
+  `#pragma opt_unroll_loops off` gave the same shape before that, but WaveBGSimulateRippleGrid in the same file has front-end unrolled loops, so it is not the fix.
   A `while` loop compiled the same as the `for`, and a `do`/`while` was neither unrolled nor turned into a ctr loop; `int`, `s16` and `u32` counters didn't change the shape either.
 - **A constant loop with a call in its body that counts down (`li rN, 3` ... `subic. rN, rN, 1; bne`) is `do { ... } while (--n != 0);`.**
   Seen here: `for (iter = 0; iter < 3; iter++)` and `for (iter = 3; iter != 0; iter--)` both counted up (`addi; cmpwi; blt`), with the counter unused in the body; `iter = 3; do { ... } while (--iter != 0);` gave the original's loop (BuildPoseFromAnimWithArmIK).

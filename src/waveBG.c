@@ -896,10 +896,8 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
     }
 }
 
-// TODO: the original leaves the first two loops to the back-end unroller (ctr loops unrolled by 3 and 2),
-// where ours are unrolled by 8 in the front end. `#pragma opt_unroll_loops off` gives the original's
-// loops (905 wrong lines to 200), but the original WaveBGSimulateRippleGrid has front-end unrolled loops,
-// so it can't be file-wide. The clamps are scheduled as in WaveBGUpdateTitleScreen.
+// TODO: the brush clamps are scheduled differently (our `WaveBGBrushY -= dy` comes first), as in
+// WaveBGUpdateTitleScreen; the ring loop's two int-to-float slots are swapped, and registers differ.
 void WaveBGUpdateLoadingScreen(void) {
     s32 x;
     s32 y;
@@ -911,8 +909,6 @@ void WaveBGUpdateLoadingScreen(void) {
     s32 index;
     s32 centerX;
     s32 centerY;
-    s32 row0;
-    s32 row1;
     f32 fx;
     f32 fy;
     f32 dome;
@@ -929,9 +925,10 @@ void WaveBGUpdateLoadingScreen(void) {
         for (y = 1; y < RIPPLE_GRID_H - 1; y++) {
             amp = SinTable[((y << 12) / RIPPLE_GRID_H * 4) & 0xFFF];
             for (x = 1; x < RIPPLE_GRID_W - 1; x++) {
-                cell->height = 512.0f * (amp * SinTable[((x * 0x3000) / RIPPLE_GRID_W +
-                                                   (s32)(8192.0f * SinTable[((y << 12) / RIPPLE_GRID_H * 4) & 0xFFF])) &
-                                                  0xFFF]);
+                angle = (x * 0x3000) / RIPPLE_GRID_W +
+                        (s32)(8192.0f * SinTable[((y << 12) / RIPPLE_GRID_H * 4) & 0xFFF]);
+                height = 512.0f * (amp * SinTable[angle & 0xFFF]);
+                cell->height = height;
                 cell->velocity = 0;
                 cell++;
             }
@@ -1004,16 +1001,15 @@ void WaveBGUpdateLoadingScreen(void) {
     centerY = WaveBGBrushY;
     for (i = 0; i < 512; i++) {
         angle = (i << 12) / 512;
-        index = centerX + ((centerY + (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF])) << 7) +
-                (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);
+        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);
+        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);
+        index = centerX + ((centerY + y) << 7) + x;
         WaveBGRippleGrid[index].height = 2048.0f * SinTable[lbl_806910F8 & 0xFFF];
         WaveBGRippleGrid[index].velocity = 0;
     }
 
     // A dip inside it.
     for (y = 0; y < WaveBGBrushHalfHeight; y++) {
-        row0 = centerX + ((centerY - y) << 7);
-        row1 = centerX + ((centerY + y) << 7);
         for (x = 0; x < WaveBGBrushHalfWidth; x++) {
             fx = x / (0.75 * WaveBGBrushHalfWidth);
             fy = y / (0.75 * WaveBGBrushHalfHeight);
@@ -1024,14 +1020,14 @@ void WaveBGUpdateLoadingScreen(void) {
             }
             dome = sqrtf(1.0 - fx - fy);
             height = 64.0f * (-100.0f * dome);
-            WaveBGRippleGrid[row0 - x].height = height;
-            WaveBGRippleGrid[row0 + x].height = height;
-            WaveBGRippleGrid[row1 - x].height = height;
-            WaveBGRippleGrid[row1 + x].height = height;
-            WaveBGRippleGrid[row0 - x].velocity = 0;
-            WaveBGRippleGrid[row0 + x].velocity = 0;
-            WaveBGRippleGrid[row1 - x].velocity = 0;
-            WaveBGRippleGrid[row1 + x].velocity = 0;
+            WaveBGRippleGrid[centerX + ((centerY - y) << 7) - x].height = height;
+            WaveBGRippleGrid[centerX + ((centerY - y) << 7) + x].height = height;
+            WaveBGRippleGrid[centerX + ((centerY + y) << 7) - x].height = height;
+            WaveBGRippleGrid[centerX + ((centerY + y) << 7) + x].height = height;
+            WaveBGRippleGrid[centerX + ((centerY - y) << 7) - x].velocity = 0;
+            WaveBGRippleGrid[centerX + ((centerY - y) << 7) + x].velocity = 0;
+            WaveBGRippleGrid[centerX + ((centerY + y) << 7) - x].velocity = 0;
+            WaveBGRippleGrid[centerX + ((centerY + y) << 7) + x].velocity = 0;
         }
     }
 }
