@@ -242,12 +242,13 @@ Linked (`Matching`) TUs have no entry.
 - **wrStream.c** (disc streaming through a MusyX stereo stream, ADPCM or PCM):
   Its only data is `StreamState` (`.sbss` 0x80691308-0x80691310, a `static` pointer padded to 8), now in splits.txt.
 
-- **Dolphin SDK**: every SDK object in `configure.py` is linked except `log10f.c` and the seven MusyX units listed below (see SDK sources in `docs/matching/headers-and-sdk.md`).
+- **Dolphin SDK**: every SDK object in `configure.py` is linked except `log10f.c` and the six MusyX units listed below (see SDK sources in `docs/matching/headers-and-sdk.md`).
   dvd, vi, pad and most of card come from pikmin's GPIE01_00 versions, which are the same OS build as the game.
   EXIBios.c and SIBios.c come from pikmin too, except `EXIGetID`: pikmin has no body for it at this OS build, so it is written from the asm.
   THPDec.c comes from melee, adapted: the game has `THPDecompress512x448` and its own row decoder where melee has a generic `NxN` one, and `THPInit` keeps melee's struct overlay.
   Runtime and MSL_C are linked, except `log10f.c` (see Splits); the TRK units that are not linked are listed there too.
-  MusyX: seq_api, snd_synthapi, synthvoice, synth_ac, hw_volconv, snd_init, snd_midictrl, hw_dolphin, hw_memory, creverb_fx, creverb, chorus_fx, snd_math, snd_service, hardware and hw_aramdma are linked; s_data, stream, seq, synthdata, synth, synthmacros and hw_dspctrl have sources but don't link yet.
+  MusyX: seq_api, snd_synthapi, synthvoice, synth_ac, hw_volconv, snd_init, snd_midictrl, hw_dolphin, hw_memory, creverb_fx, creverb, chorus_fx, snd_math, snd_service, hardware, hw_aramdma and s_data are linked; stream, seq, synthdata, synth, synthmacros and hw_dspctrl have sources but don't link yet.
+  The SDK's `musyx.a` and `musyxD.a` have the same MusyX code with real names (see docs/matching/headers-and-sdk.md): check the unlinked units against them.
   seq.c's data is not split in `.data`/`.bss` order yet: `SeqNote` and `SeqInstance` are statics in the source, and the jump table of `HandleEvent` has no `.data` range check yet.
   hardware.c's function statics are `dspSRCType$100` and `dspCoefSel$102` in symbols.txt, the compiler's names: rename them if the source changes their numbering.
   Stream.c's `.bss` object `StreamInfo` in symbols.txt has a wrong size (0xCA7 for 64 x 0x60).

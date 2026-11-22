@@ -53,6 +53,13 @@ The DSP library says `May 22 2001`, the dolsdk2001 date.
 - Start from `refs/dolsdk2001/src` (our headers come from it): most files match as they are.
 - When a function differs, take pikmin's version, with its `OS_BUILD_VERSION` and `VERSION_GPIE01_00` conditionals resolved (OSRtc, OSReset, OSResetSW, OSReboot, OSUartExi were done this way).
   pikmin's `STACK_PAD_VAR`s were not needed for any of them.
+- **The MusyX SDK's own libraries are the game's MusyX: compare against them before guessing.**
+  `refs/MusyX/MusyXSDK_1.5/HW2/lib/musyx.a` (release, 2001-06-24) has the same code as the game, with every `static` function kept and named: helpers that the game's linker dropped after inlining them (`InsertMacros`, `GetPoolAddr`...) are still there, with the `bl`s each one makes.
+  `musyxD.a` has DWARF 1: the real function, parameter, local and static names, `static` or not, struct layouts and source paths (`D:\project\dolphin\runtime\s_data.c`, compiled as C++).
+  Its code is unoptimized enough to keep the statement order, and has asserts (`OSPanic` with line numbers) that release drops.
+  `tools/extract_ar.py <lib.a> <out dir>` extracts either library (GNU ar fails on the debug one), `build/binutils/powerpc-eabi-objdump.exe -dr` disassembles a member, and `build/tools/dtk.exe dwarf dump <member>.o -o <out>.c` prints the debug info as C.
+  Both `.comment` sections say 2.3.0.1, which GC/1.0 to 1.2.5 all write, so they don't name the compiler.
+  Seen here: s_data.c linked from these (`InsertSamples` and the other helpers, `static` `InsertData`/`ScanIDList`, `gs` and `sp`).
 - **Runtime, MSL_C and MetroTRK come from melee first, then ac-decomp.**
   Seen here: most of melee's Runtime and MSL files match as they are, and `string.c` is ac-decomp's with melee's `strcpy` and `strcmp`.
   This game's `__va_arg` needs melee's `type == 4` case, which ac-decomp's doesn't have.
