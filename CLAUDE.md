@@ -13,7 +13,7 @@ This file is longer than a first read shows: read all of it, every section below
 
 - [Goal](#goal): a matching decomp, but readable C that the developers could have written comes first.
 - [Mindset](#mindset): doubt guesses, leave hard functions nonmatching with a `TODO`, report hard calls.
-- [Evidence](#evidence): the ranked kinds of evidence for code, and what doesn't count.
+- [Evidence](#evidence): the ranked kinds of evidence for code, what doesn't count, and when to use a struct.
 - [Fakematches](#fakematches): what not to commit, the frame is not evidence, `PAD_STACK`, permuter output.
 - [Workflow](#workflow): read `docs/matching-notes.md` first (it points to topic files in `docs/matching/`), how to build and which tools to use.
   - [Matching](#matching): m2c drafts, the order to fix diffs in, markers, reading the MWCC source.
@@ -60,6 +60,13 @@ In order of strength, our evidence is:
 
 Our own names (Ghidra, `GWRE01.map`, `symbols.txt`, earlier source) are labels that we gave, often with good reason, but they are deductions.
 Reference decomps use other MWCC versions and C++: take source-level facts from them (names, field order, control flow), not register or frame details.
+
+**Structs and object boundaries.** Without a map, the data symbols that dtk found and their sizes are guesses too.
+A struct is required when the code needs it: an index scaled by the element size, a pointer read at many offsets, a block copy or a pass by value, an allocation of its size, or a pointer that steps from one object into the next (see `docs/matching/pooling.md`).
+Statics read at constant offsets from a pooled base compile the same as one struct, several arrays or separate variables, so there the choice is readability.
+A fabricated struct is fine there when its members belong together and the code reads better with it, like a table of per-course settings: mark it `// fabricated`, like an invented helper.
+Don't make one only to cover an address range: a struct of unrelated members, or one that needs a member for padding or an unreferenced word, is worse than separate objects.
+Check the data with `tools/check_unit_data.py`; a zero word at the end of a section can be alignment padding, not an object.
 
 ## Fakematches
 
