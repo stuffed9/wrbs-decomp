@@ -81,6 +81,9 @@ When the same operation comes out with other steps or another operand order.
 - **A value that is computed in place**: `add r0, r0, r3` after a ternary, with the first operand computed before the branch, is `plate = (flags >> 4) & 3; plate += c ? 5 : 1;` (CreditsStateDraw).
 - **`fadds fD, fA, fB` with the product second, where ours has it first, can be an assignment inside the sum.**
   Seen here: `pos.x = jet.x + (upX = 60.0f * up.x);` (with `upX` subtracted again later) matched UpdateCameraMode9, 26 wrong lines to 0; `upX = 60.0f * up.x; pos.x = jet.x + upX;` loaded `up.x` after `jet.x` and swapped the `fadds` operands, and a `Vec` local made it worse.
+- **Two stores through one load of a base pointer, with the second store's other operand loaded before the first store, is an assignment inside the second statement.**
+  Seen here: `slot->bones[17].pos.x = slot->bones[18].pos.x + DIMS.unk38 * (slot->bones[18].dir.x = t * vx);` stored `dir.x` and `pos.x` through one `lwz` of `slot->bones` (BuildHoldOnPose, 967 wrong lines to 950, and the block then differed only in registers), and `slot->bones[11].pos.x = target.x - (slot->bones[11].dir.x = t * vx);` did the same for the hands (516 to 469).
+  Two statements reload `slot->bones` after the first store, in either order.
 - **A float constant loaded long before its multiply, into a high register (`lfs f6, 0.21` among other loads), is a local initialized to the constant and scaled later.**
   Seen here: `threshold = 0.21f;` at the top of the block and `threshold *= level;` after `level` is computed matched; `threshold = 0.21f * level;` loaded the constant just before the `fmuls` (UpdateRacerEngineAndImpactSfx, 194 to 182 by `try_variants.py`).
 - **A field loaded before a constant in a call argument (`lfs f2, field; lfs f1, 65535.0f`) can be a named local for the argument.**

@@ -26,6 +26,8 @@ Try this first when the instructions match but the registers or the load order d
   The scheduler moves loads, but the colouring keeps the source order, so swapping two statements can fix the registers and leave the instructions in the same order.
   Seen here: `positions = ...; colors = ...;` matches although the asm loads `colors` first (UpdateSplashParticles), and `NumStuntRings++; total = ++NumBreakables;` matches although the asm stores `NumBreakables` first (LoadStuntRingsFromBlock).
   Try this before temps or aliases: it is cheap, and in UpdateSplashParticles it beat every spelling with extra pointer variables.
+- **Loads for the next value scheduled above a store in the original: compute that value before the store.**
+  Seen here: `cx = jetSki->position.x + ...; dx = -4.0f * jetSki->upDir.x + (...) - cx; slot->bones[18].pos.x = cx;` loaded `upDir.x` once for both, where storing `pos.x` first reloaded `upDir.x` and `pos.x` after the store (BuildHoldOnPose, 1057 wrong lines to 981 for three such pairs).
 - **A pointer local whose address is computed before the first store in the original is an initializer.**
   Seen here: `CourseSelectDifficultyState* state = &CourseSelectStates[RecordsDifficulty];` matched, where `state = ...;` after the first `CurrentMenuSpritePtr->color1 = ...;` store scheduled the `lha`/`mulli` after it (RecordsDrawCourseTitle, 20 wrong lines to 0).
 - **`x = ++x % n`**: a store of `x + 1` followed by a modulo of the same value without reloading it (wrBreakable `NextFragment`).
@@ -96,6 +98,12 @@ When a value's register is too high or too low: a named local ranks below every 
 
 - **A loop written inside a small `static inline` helper, with its own local, vs the same loops written in the caller**: the helper's local gets its own rank, and the registers of the caller rotate.
   Seen here: SeqStop (seq.c) with two `for (n = ...; n != NULL; n = n->next) VoiceKillSound(n->id);` loops in the `case 1:` body had its offset, instance pointer and `n` one register too high (41 wrong lines); the same loops in `static inline void KillNotes(SEQ_INSTANCE* seq)`, as in the reference decomp, matched (SeqPause too).
+- **A pointer kept in a callee-saved register through several calls (`lwz r26, 0x4(r27)`, then `lwz r4, 0x4(r26)` before each call) is a named local, where ours reloads it from the row each time.**
+  Seen here: `anims = RiderAnimSets[skeleton]; anim = anims[1];` before three `JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[19]->frames, ...)` calls, then `anim = anims[0];` for the rest, took BuildHoldOnPose from 950 wrong lines to 750; with `anims[1]->tracks[...]` in each call the row pointer took the saved register instead.
+- **An `fmr` before the inline `sqrtf`'s zero test, or in its `x <= 0` path, where the original has none: the argument's variable lives on after the call, or is shared with code where it does.**
+  The original puts the result in the argument's register when that variable dies at the call.
+  Seen here: BuildHoldOnPose tests two shoulder bones against their reach with the same code, and the original keeps the second length for a later (buggy) `sqrtf`; a separate variable for the second test (734 to 615 wrong lines), then `t = dx * dx + dy * dy + dz * dz; ... t = k / sqrtf(t);` for the first (615 to 516) removed the copies, while `lenSq` for the first, also used by the leg code, kept them.
+  Not solved in the same function: the first leg test and the first clamp still have an `fmr`, and the other variable choices tried there moved more lines than they fixed.
 
 ## Pointer locals vs indexing
 

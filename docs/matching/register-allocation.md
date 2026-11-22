@@ -28,6 +28,7 @@ How MWCC colours registers (SMS, from `CodeGen.c` and `Coloring.c`):
 - **Inside an inlined helper the order flips**: its last-declared local gets the highest register.
 - **A reused variable starts a new web at each assignment**, and later webs rank like temps.
   To lower a value's priority, give it its own variable; to raise it, reuse one.
+  Seen here, the other way round: in a long function, values in distant parts that sit in the same callee-saved registers in the original (`f28`, `f27`, `f26`) were one variable reused; writing the centre of the hand targets and the hip centre with the `mx`, `my`, `mz` of the shoulder loop gave the original's registers there (BuildHoldOnPose).
 - **A named local that feeds a call argument** moves its computation before the argument moves (`mr r3, ...`).
   If the target computes an argument in `r3` before setting `r3` up, the value was a local.
 - **Constant locals**: `li rN, K` next to `slwi rM, rV, n` where `rV` also holds `K` is one variable used twice.
