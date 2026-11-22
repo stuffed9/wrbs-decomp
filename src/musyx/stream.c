@@ -1,6 +1,10 @@
 #include <musyx_internal.h>
 #include <dolphin/os.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // Streaming of sample data from main memory: the caller's update function fills a ring buffer,
 // which is copied to ARAM and played by a voice. A stereo stream is two linked streams.
 // Follows the AxioDL MusyX stream.c (via refs/pkmn-colosseum), but this version is older:
@@ -259,7 +263,7 @@ u32 GetPrivateIndex(u32 publicID) {
     return -1;
 }
 
-static inline void CheckOutputMode(u8* pan, u8* span) {
+static void CheckOutputMode(u8* pan, u8* span) {
     if (SynthIsMono) {
         *pan = 64;
         *span = 0;
@@ -268,7 +272,7 @@ static inline void CheckOutputMode(u8* pan, u8* span) {
     }
 }
 
-static inline u32 GeneratePublicID(void) {
+static u32 GeneratePublicID(void) {
     u32 id;
     u32 i;
 
@@ -298,6 +302,7 @@ u32 SndStreamAllocEx(u8 prio, void* buffer, u32 samples, u32 frq, u8 vol, u8 pan
     u32 bytes;
     u32 j;
 
+    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
     HwDisableIrq();
 
     for (i = 0; i < 64; ++i) {
@@ -311,7 +316,7 @@ u32 SndStreamAllocEx(u8 prio, void* buffer, u32 samples, u32 frq, u8 vol, u8 pan
         StreamInfo[i].stid = stid;
         StreamInfo[i].flags = flags;
         bytes = SndStreamAllocLength(samples, flags);
-        StreamInfo[i].buffer = buffer;
+        StreamInfo[i].buffer = (s16*)buffer;
         StreamInfo[i].size = samples;
         StreamInfo[i].bytes = bytes;
         StreamInfo[i].updateFunction = updateFunction;
@@ -342,9 +347,11 @@ u32 SndStreamAllocEx(u8 prio, void* buffer, u32 samples, u32 frq, u8 vol, u8 pan
         StreamInfo[i].state = STREAM_STATE_INACTIVE;
         if ((StreamInfo[i].hwStreamHandle = HwInitStream(bytes)) != 0xFF) {
             if (!(flags & 0x10000) && !SndStreamActivate(stid)) {
+                MUSY_DEBUG("No voice could be allocated for streaming.\n");
                 stid = (u32)-1;
             }
         } else {
+            MUSY_DEBUG("No ARAM memory could be allocated for streaming.\n");
             stid = (u32)-1;
         }
         if (stid == (u32)-1) {
@@ -358,44 +365,32 @@ u32 SndStreamAllocEx(u8 prio, void* buffer, u32 samples, u32 frq, u8 vol, u8 pan
     return stid;
 }
 
-// TODO: 74 wrong lines, not looked at beyond the pan clamps; the original inlines GetPrivateIndex once.
 u32 SndStreamAllocStereo(u8 prio, void* lBuffer, void* rBuffer, u32 samples, u32 frq, u8 vol, u8 pan, u8 span,
                          u8 auxa, u8 auxb, u8 studio, u32 flags,
                          u32 (*updateFunction)(void* buffer1, u32 len1, void* buffer2, u32 len2, u32 user),
                          u32 lUser, u32 rUser, SND_ADPCMSTREAM_INFO* adpcmInfoL, SND_ADPCMSTREAM_INFO* adpcmInfoR) {
-    u32 lid;
-    u32 rid;
-    s16 lpan;
-    s16 rpan;
+    u32 stid[2];
+    s16 rPan;
+    s16 lPan;
 
-    lpan = pan - 64;
-    if (lpan < 0) {
-        lpan = 0;
-    } else if (lpan > 127) {
-        lpan = 127;
-    }
-    rpan = pan + 64;
-    if (rpan < 0) {
-        rpan = 0;
-    } else if (rpan > 127) {
-        rpan = 127;
-    }
+    lPan = pan - 64;
+    lPan = lPan < 0 ? 0 : lPan > 127 ? 127 : lPan;
+    rPan = pan + 64;
+    rPan = rPan < 0 ? 0 : rPan > 127 ? 127 : rPan;
 
     HwDisableIrq();
-    lid = SndStreamAllocEx(prio, lBuffer, samples, frq, vol, lpan, span, auxa, auxb, studio, flags, updateFunction,
-                           lUser, adpcmInfoL);
-    if (lid != (u32)-1) {
-        rid = SndStreamAllocEx(prio, rBuffer, samples, frq, vol, rpan, span, auxa, auxb, studio, flags,
-                               updateFunction, rUser, adpcmInfoR);
-        if (rid == (u32)-1) {
-            SndStreamFree(lid);
+    if ((stid[0] = SndStreamAllocEx(prio, lBuffer, samples, frq, vol, lPan, span, auxa, auxb, studio, flags,
+                                    updateFunction, lUser, adpcmInfoL)) != (u32)-1) {
+        if ((stid[1] = SndStreamAllocEx(prio, rBuffer, samples, frq, vol, rPan, span, auxa, auxb, studio, flags,
+                                        updateFunction, rUser, adpcmInfoR)) == (u32)-1) {
+            SndStreamFree(stid[0]);
             HwEnableIrq();
             return -1;
         }
-        StreamInfo[GetPrivateIndex(lid)].nextStreamHandle = rid;
+        StreamInfo[GetPrivateIndex(stid[0])].nextStreamHandle = stid[1];
     }
     HwEnableIrq();
-    return lid;
+    return stid[0];
 }
 
 u32 SndStreamAllocLength(u32 num, u32 flags) {
@@ -405,11 +400,10 @@ u32 SndStreamAllocLength(u32 num, u32 flags) {
     return (num * 2 + 31) & ~31;
 }
 
-// TODO: the original does not inline the recursive call (one HwSetVolume), ours does.
-// The original also reads auxb as 0.0f, so it calls HwSetVolume with the parameters.
 void SndStreamMixParameter(u32 stid, u8 vol, u8 pan, u8 span, u8 fxvol) {
     u32 i;
 
+    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
     HwDisableIrq();
     i = GetPrivateIndex(stid);
     if (i != (u32)-1) {
@@ -423,24 +417,30 @@ void SndStreamMixParameter(u32 stid, u8 vol, u8 pan, u8 span, u8 fxvol) {
         if (StreamInfo[i].nextStreamHandle != (u32)-1) {
             SndStreamMixParameter(StreamInfo[i].nextStreamHandle, vol, pan, span, fxvol);
         }
+    } else {
+        MUSY_DEBUG("ID is invalid.\n");
     }
     HwEnableIrq();
 }
 
-// TODO: structure matches, only the registers rotate (r26 to r29 in the original).
 void SndStreamFrq(u32 stid, u32 frq) {
     u32 i;
+    u16 pitch;
 
+    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
     HwDisableIrq();
     i = GetPrivateIndex(stid);
     if (i != (u32)-1) {
         StreamInfo[i].frq = frq;
         if (StreamInfo[i].state == STREAM_STATE_PLAYING) {
-            HwSetPitch(StreamInfo[i].voice, (u16)(4096.0f * frq / SynthInfo.mixFrq));
+            pitch = 4096.0f * frq / SynthInfo.mixFrq;
+            HwSetPitch(StreamInfo[i].voice, pitch);
         }
         if (StreamInfo[i].nextStreamHandle != 0xFFFFFFFF) {
             SndStreamFrq(StreamInfo[i].nextStreamHandle, frq);
         }
+    } else {
+        MUSY_DEBUG("ID is invalid.\n");
     }
     HwEnableIrq();
 }
@@ -448,6 +448,7 @@ void SndStreamFrq(u32 stid, u32 frq) {
 void SndStreamFree(u32 stid) {
     u32 i;
 
+    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
     HwDisableIrq();
     i = GetPrivateIndex(stid);
     if (i != (u32)-1) {
@@ -457,6 +458,8 @@ void SndStreamFree(u32 stid) {
             SndStreamFree(StreamInfo[i].nextStreamHandle);
         }
         StreamInfo[i].state = STREAM_STATE_FREE;
+    } else {
+        MUSY_DEBUG("ID is invalid.\n");
     }
     HwEnableIrq();
 }
@@ -465,22 +468,28 @@ u32 SndStreamActivate(u32 stid) {
     u32 i;
     u32 ret = 0;
 
+    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
     HwDisableIrq();
     i = GetPrivateIndex(stid);
     if (i != (u32)-1) {
         if (StreamInfo[i].state == STREAM_STATE_INACTIVE) {
             if ((StreamInfo[i].voice = VoiceBlock(StreamInfo[i].prio)) == (u32)-1) {
+                MUSY_DEBUG("No voice could be allocated for streaming.\n");
                 HwEnableIrq();
                 return 0;
             }
             StreamInfo[i].last = 0;
             StreamInfo[i].state = STREAM_STATE_STARTING;
+        } else {
+            MUSY_DEBUG("Stream is already active.\n");
         }
         if (StreamInfo[i].nextStreamHandle != 0xFFFFFFFF) {
             ret = SndStreamActivate(StreamInfo[i].nextStreamHandle);
         } else {
             ret = 1;
         }
+    } else {
+        MUSY_DEBUG("ID is invalid.\n");
     }
     HwEnableIrq();
     return ret;
@@ -489,6 +498,7 @@ u32 SndStreamActivate(u32 stid) {
 void SndStreamDeactivate(u32 stid) {
     u32 i;
 
+    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
     HwDisableIrq();
     i = GetPrivateIndex(stid);
     if (i != (u32)-1) {
@@ -501,6 +511,12 @@ void SndStreamDeactivate(u32 stid) {
         if (StreamInfo[i].nextStreamHandle != 0xFFFFFFFF) {
             SndStreamDeactivate(StreamInfo[i].nextStreamHandle);
         }
+    } else {
+        MUSY_DEBUG("ID is invalid.\n");
     }
     HwEnableIrq();
 }
+
+#ifdef __cplusplus
+}
+#endif
