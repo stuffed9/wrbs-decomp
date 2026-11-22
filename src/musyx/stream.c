@@ -278,8 +278,7 @@ static u32 GeneratePublicID(void) {
 
     do {
         if ((id = NextPublicID++) == (u32)-1) {
-            id = NextPublicID;
-            NextPublicID = id + 1;
+            id = NextPublicID++;
         }
         for (i = 0; i < 64; ++i) {
             if (StreamInfo[i].state != STREAM_STATE_FREE && id == StreamInfo[i].stid) {
@@ -291,8 +290,6 @@ static u32 GeneratePublicID(void) {
     return id;
 }
 
-// TODO: structure matches (frame too), but the registers of the parameters rotate: the original keeps prio in r31,
-// the StreamInfo base in r30 and flags in r28.
 u32 SndStreamAllocEx(u8 prio, void* buffer, u32 samples, u32 frq, u8 vol, u8 pan, u8 span, u8 auxa, u8 auxb,
                      u8 studio, u32 flags,
                      u32 (*updateFunction)(void* buffer1, u32 len1, void* buffer2, u32 len2, u32 user), u32 user,
