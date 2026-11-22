@@ -95,7 +95,7 @@ AnimFrameHold lbl_802BCE70[8] = {
 
 
 // Not decompiled yet: these signatures come from the calls in this file.
-void BlendRiderPoseMaybe(s32 playerId, RiderAnim anim, s32 frame, s32* outA, s32* outB);
+void SetRiderJointModesForAnimFrame(s32 playerId, RiderAnim anim, s32 frame, s32* outBlendA, s32* outBlendB);
 void BuildRegularPose(s32 playerId, PoseSlot* slot);
 void BuildRegularPoseDolphinMode(s32 playerId, PoseSlot* slot);
 void BuildHoldOnPose(s32 playerId, PoseSlot* slot);
@@ -172,7 +172,7 @@ s32 SampleAnimToPoseSlot(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame
     Vec newLeft;
     Vec newUp;
 
-    BlendRiderPoseMaybe(playerId, anim, frame, &blendA, &blendB);
+    SetRiderJointModesForAnimFrame(playerId, anim, frame, &blendA, &blendB);
     switch (anim) {
     case ANIM_REGULAR:
         if (jetSki->dolphinMode == 0) {
@@ -388,7 +388,7 @@ void SetRiderJointModesForAnim(s32 playerId, RiderAnim anim) {
         jetSki->simulateHandlebar = FALSE;
         break;
     }
-    BlendRiderPoseMaybe(playerId, anim, jetSki->animFrame, &blendA, &blendB);
+    SetRiderJointModesForAnimFrame(playerId, anim, jetSki->animFrame, &blendA, &blendB);
 }
 
 s32 SetRiderAnim(s32 playerId, RiderAnim anim, s32 frame, s16 freezeNextFrame, f32 blendStep) {
@@ -938,7 +938,7 @@ void UpdateRiderPoseAndJoints(s32 playerId) {
     TriggerRivalBumpDodgeMaybe(playerId);
     UpdateRiderAnimation(playerId);
     if (jetSki->anim == ANIM_IDLE) {
-        BlendRiderPoseMaybe(playerId, jetSki->anim, jetSki->animFrame, &blendA, &blendB);
+        SetRiderJointModesForAnimFrame(playerId, jetSki->anim, jetSki->animFrame, &blendA, &blendB);
     }
 
     FillRiderJointsFromPoseMaybe(playerId, &jetSki->poseSlots[jetSki->poseSlotCur], jetSki->riderJoints);

@@ -45,12 +45,12 @@
   wrRainDroplets.c's `.data` (0x8025AE90-0x8025AEE0: `RainDropletIndTexMtx`, `RetireSplashThrowsDroplets`) is in splits.txt and matches; its other sections are not split.
 
 - **The old wrAnimData.c range (0x8005D1C0-0x8007B15C) is eight TUs**, split where the `.sdata2` pool starts over: each group has its own `1.0f` and no function uses constants from two groups.
-  wrRider.c (InitHullConstraintRestLengths .. LevelBasisPitchWhenSlow), wrAnimData.c (BuildUnusedAnimPoseStub .. BlendRiderPoseMaybe; the name is proven by `CopyAnimFromARAMToSRAM`'s panic string), wrRiderPose.c (ComputeRiderLeanPoseBlendMaybe .. BuildRegularPose), wrRiderAnim.c (ResetRiderPoseStateMaybe .. OnAnimFinishedMaybe), wrRiderPlayer.c, wrRiderCpu.c, wrRiderReward.c (the three rider state machines) and wrRiderStuntPose.c (BuildStandingPose .. BuildFlipSubPose).
+  wrRider.c (InitHullConstraintRestLengths .. LevelBasisPitchWhenSlow), wrAnimData.c (BuildUnusedAnimPoseStub .. SetRiderJointModesForAnimFrame; the name is proven by `CopyAnimFromARAMToSRAM`'s panic string), wrRiderPose.c (ComputeRiderLeanPoseBlendMaybe .. BuildRegularPose), wrRiderAnim.c (ResetRiderPoseStateMaybe .. OnAnimFinishedMaybe), wrRiderPlayer.c, wrRiderCpu.c, wrRiderReward.c (the three rider state machines) and wrRiderStuntPose.c (BuildStandingPose .. BuildFlipSubPose).
   Every name but wrAnimData.c is a guess.
-  The functions with no `.sdata2` at the edges were placed by meaning: BuildUnusedAnimPoseStub with the other pose builders in wrAnimData.c, BlendRiderPoseMaybe next to the anchor.
+  The functions with no `.sdata2` at the edges were placed by meaning: BuildUnusedAnimPoseStub with the other pose builders in wrAnimData.c, SetRiderJointModesForAnimFrame next to the anchor.
   The `.data` tables at 0x802BC9C0-0x802BCE70 (used by wrRider, wrRiderPose, wrRiderPlayer, wrRiderCpu and wrRiderStuntPose) are defined in wrRider.c, whose `.data` (0x802BC9C0-0x802BCFC8) is now in splits.txt and matches: UpdateRiderSwayAndLeanMaybe addresses them from the pool base 0x802BC9C0; the `.rodata` tables at 0x8016F720-0x8016FAA0 are used across the TUs out of function order, so they are globals of one TU too.
   `SavedJetSkiBasis` (0x805AFE48, 0x24 bytes padded to 0x28) is wrRider.c's only `.bss` object.
-  wrAnimData.c's `.data` (0x802BCFC8-0x802BD378: its file name, the CopyAnimFromARAMToSRAM message and nine jump tables) is in splits.txt; our `.data` stops after the two strings, since all nine jump tables belong to the unwritten BuildHoldOnPose, BuildFallenPose and BlendRiderPoseMaybe.
+  wrAnimData.c's `.data` (0x802BCFC8-0x802BD378: its file name, the CopyAnimFromARAMToSRAM message and nine jump tables) is in splits.txt, and our `.data` matches it: the nine jump tables are those of BuildHoldOnPose, BuildFallenPose and SetRiderJointModesForAnimFrame, and the last 4 bytes are padding.
 
   The jump tables after it are those of wrRiderAnim, wrRiderPlayer, wrRiderCpu and wrRiderReward, one each, and their splits match.
 

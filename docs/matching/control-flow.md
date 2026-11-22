@@ -109,3 +109,12 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `if (lenSq != 0.0f) { invLen = 1.0f / sqrtf(lenSq); } else { return 0.0f; }` put `fmr f1, f4; b end` right after the divide (Vec2ToAngleDeg, 63 wrong lines to 30), where `if (lenSq == 0.0f) return 0.0f;` put it first and wrapping the rest in `if (lenSq != 0.0f)` put it last.
 - **`mr. rF, r0` after a flag assigned from a condition is `flag == FALSE` in the next test; `!flag` gives `cmpwi r0, 0; mr rF, r0`.**
   Seen here: `error = status == ... || ...; if (error == FALSE && fade == 0)` (HandleDiscError, 7 wrong lines to 0, jump-table labels aside); `if (!(error = ...) && fade == 0)` also matched.
+- **A dead `blr` right after a case's `blr` (`...; blr; blr`) in a function with no frame is a `return;` at the end of the case; `break;` to the end of the function leaves none.**
+  The false branch of the case's last `if` becomes a conditional return (`bgelr`), and the `blr` of the `return;` stays as an unreachable block.
+  The same after an inner `switch`: `return;` after it (or `default: return;`) leaves the dead `blr` that the jump table's default entries point to.
+  Which cases end in `return;` has to be read from the asm: in a ladder whose last item is `if (...) { ...; return; }`, the original has the dead `blr`, and where the ladder ends with an unconditional tail or an `if (frame >= N) { return; }`, `break;` matches and `return;` costs 2 lines.
+  Seen here: SetRiderJointModesForAnimFrame, where the `return;` choices took it from 21 wrong lines to 2.
+- **A compare that does nothing, `cmpwi r5, N; bltlr; blr`, at the end of a case is `if (frame >= N) { return; }` followed by `break;` to the end of the function.**
+  `if (frame < N) { return; }` there gives `bgelr` (22 wrong lines instead of 2), and an empty `else if (frame < N) {}` at the end of an `else if` chain is dropped.
+  An empty range earlier in a chain keeps its compare (`if (frame < 1) {} else if (frame < 10) {...}` gave `bltlr`), as does `if (frame < 1) { return; }` before a ladder of `if (...) { ...; return; }`.
+  Seen here: SetRiderJointModesForAnimFrame, where m2c nests the empty ranges as `if (frame >= 1) { ... }` and `if ((frame >= 58) && (frame >= 59)) { ... }`; flattening them into `if (frame < N) { return; }` compiles the same.

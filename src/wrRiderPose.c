@@ -39,7 +39,7 @@ extern const u16 lbl_8016F900[8]; // the frames to turn the head towards a racer
 extern const u16 lbl_8016F910[8]; // the frames to hold the head turned
 extern const f32 lbl_8016FAA0[3][8];
 
-void BlendRiderPoseMaybe(s32 playerId, RiderAnim anim, s32 frame, s32* outA, s32* outB);
+void SetRiderJointModesForAnimFrame(s32 playerId, RiderAnim anim, s32 frame, s32* outBlendA, s32* outBlendB);
 int roundToInt(f32 x);
 
 // TODO: names. The rider's bob, for [playerId].
@@ -195,7 +195,7 @@ void ComputeRiderLeanPoseBlendMaybe(s32 playerId, s32* keyA, s32* keyB, f32* ble
     }
 
     if (jetSki->speedLurchPhaseMaybe != 0) {
-        BlendRiderPoseMaybe(playerId, ANIM_JANKY, 14, &unusedA, &unusedB);
+        SetRiderJointModesForAnimFrame(playerId, ANIM_JANKY, 14, &unusedA, &unusedB);
         *extraKey = 14;
         *extraBlend = fabsf((f32)jetSki->speedLurchPhaseMaybe) / 5.0f;
         if (*extraBlend > 1.0f) {

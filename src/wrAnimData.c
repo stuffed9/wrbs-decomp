@@ -1371,3 +1371,6450 @@ void CopyAnimFromARAMToSRAM(s32 skeleton, s32 anim, AramFile* file) {
     RiderAnimSets[skeleton][anim]->numTracks = numTracks;
     RiderAnimSets[skeleton][anim]->tracks = (AnimTrack**)(lbl_80691440 + sizeof(AnimData));
 }
+
+// Sets the modes of rider joints 8, 12, 16 and 20 and the two arm IK flags of BuildPoseFromAnimWithArmIK,
+// per character, animation and frame range.
+// TODO: 2 lines left: the addi that computes joints (r10 + 0x750) is scheduled after li r0, 1 instead of right after the add.
+// TODO: name the characters (the outer case labels).
+// TODO: the empty ranges (`if (frame < N) { return; }`, and the `if (frame >= N) { return; }` that ends some ladders)
+// are kept because the asm has their compares; the developers may have written them another way.
+void SetRiderJointModesForAnimFrame(s32 playerId, RiderAnim anim, s32 frame, s32* outBlendA, s32* outBlendB) {
+    JetSki* jetSki = &JetSkis[playerId];
+    RiderJoint* joints = jetSki->riderJoints;
+
+    jetSki->riderJoints[12].mode = 4;
+    jetSki->riderJoints[20].mode = 4;
+    jetSki->riderJoints[8].mode = 2;
+    jetSki->riderJoints[16].mode = 3;
+    *outBlendA = 1;
+    *outBlendB = 1;
+    switch (jetSki->character) {
+    case 0:
+        switch (anim) {
+        case ANIM_BACKWARDS:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 10) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 15) {
+                joints[12].mode = 1;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 31) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 41) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 2;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 83) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 3;
+                joints[16].mode = 2;
+                return;
+            }
+            if (frame < 93) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 114) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 124) {
+                return;
+            }
+            break;
+        case ANIM_JANKY:
+            if ((frame >= 14) && (frame < 15)) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_WAVE_CROWD:
+            if (frame < 27) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                return;
+            }
+            if (frame < 96) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 116) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 132) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 149) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            joints[12].mode = 1;
+            joints[20].mode = 1;
+            joints[8].mode = 0;
+            *outBlendA = 0;
+            return;
+        case ANIM_GET_UP_FAST:
+            if (frame < 22) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 29) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 47) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 52) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 59) {
+                joints[12].mode = 1;
+                return;
+            }
+            if (frame >= 65) {
+                return;
+            }
+            break;
+        case ANIM_GET_UP_STRUGGLE:
+            if (frame < 17) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 44) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 53) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 70) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 77) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame < 86) {
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_IDLE:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 13) {
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame < 70) {
+                joints[20].mode = 0;
+                return;
+            }
+            if (frame < 82) {
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_CELEBRATE_BIG:
+            if (frame < 7) {
+                return;
+            }
+            if (frame < 14) {
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 20) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 27) {
+                joints[12].mode = 1;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 35) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 56) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 120) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 138) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 149) {
+                return;
+            }
+            break;
+        case ANIM_CELEBRATE:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 13) {
+                joints[20].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 100) {
+                joints[20].mode = 0;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 119) {
+                joints[20].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_SAD:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 9) {
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame < 16) {
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 34) {
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 37) {
+                return;
+            }
+            if (frame < 128) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 149) {
+                return;
+            }
+            break;
+        case ANIM_RETIRE:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 9) {
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame < 16) {
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 34) {
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 37) {
+                return;
+            }
+            if (frame < 103) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 149) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            joints[12].mode = 1;
+            joints[20].mode = 1;
+            joints[8].mode = 1;
+            joints[16].mode = 1;
+            *outBlendA = 0;
+            *outBlendB = 0;
+            return;
+        case ANIM_HANDSTAND:
+            if (frame < 8) {
+                return;
+            }
+            if (frame < 13) {
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame < 55) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame >= 72) {
+                return;
+            }
+            break;
+        case ANIM_STANDING:
+            if (frame < 7) {
+                return;
+            }
+            if (frame < 11) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 29) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 39) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                return;
+            }
+            if (frame < 51) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame < 58) {
+                return;
+            }
+            if (frame < 59) {
+                return;
+            }
+            if (frame < 60) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                return;
+            }
+            if (frame < 81) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 90) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 93) {
+                joints[12].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 99) {
+                joints[12].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_HEEL_CLICKER:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 2) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame < 28) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 31) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_CELEBRATE_SMALL:
+            if ((frame >= 1) && (frame < 31)) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_BULLET:
+            if (frame < 7) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                return;
+            }
+            if (frame < 9) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 18) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 24) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 33) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 43) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 53) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 59) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 64) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 73) {
+                return;
+            }
+            break;
+        case ANIM_LEFT_CANCAN:
+            if ((frame >= 1) && (frame < 30)) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_RIGHT_CANCAN:
+            if ((frame >= 1) && (frame < 30)) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_NACNAC:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 5) {
+                joints[20].mode = 0;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 20) {
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 21) {
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 22) {
+                joints[20].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 25) {
+                joints[20].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 29) {
+                return;
+            }
+            break;
+        case ANIM_COWBOY:
+            if (frame < 6) {
+                return;
+            }
+            if (frame < 11) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                return;
+            }
+            if (frame < 18) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                return;
+            }
+            if (frame < 47) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 48) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 60) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 79) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 91) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 102) {
+                joints[12].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 108) {
+                return;
+            }
+            break;
+        case ANIM_SUPERMAN:
+            if ((frame >= 1) && (frame < 32)) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_FLIP_SUB:
+            if (frame < 3) {
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                return;
+            }
+            if (frame < 10) {
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 18) {
+                joints[12].mode = 1;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 55) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 64) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 81) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 91) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 96) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 108) {
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_OVERTAKE_WAVE_RIGHT:
+            if ((frame >= 1) && (frame < 29)) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_OVERTAKE_WAVE_LEFT:
+            if ((frame >= 1) && (frame < 29)) {
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            return;
+        case ANIM_DODGE_LEFT:
+            if ((frame >= 1) && (frame < 22)) {
+                joints[12].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_DODGE_RIGHT:
+            if ((frame >= 1) && (frame < 22)) {
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_CELEBRATE_WAVE_CROWD:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 16) {
+                joints[20].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 57) {
+                joints[20].mode = 0;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            joints[20].mode = 0;
+            joints[16].mode = 1;
+            *outBlendB = 0;
+            return;
+        }
+        return;
+    case 1:
+        switch (anim) {
+        case ANIM_BACKWARDS:
+            if (frame < 6) {
+                return;
+            }
+            if (frame < 14) {
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 18) {
+                joints[12].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 42) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 50) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 3;
+                joints[16].mode = 2;
+                return;
+            }
+            if (frame < 94) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 3;
+                joints[16].mode = 2;
+                return;
+            }
+            if (frame < 104) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 133) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 143) {
+                return;
+            }
+            break;
+        case ANIM_JANKY:
+            if ((frame >= 14) && (frame < 15)) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_WAVE_CROWD:
+            if (frame < 95) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 119) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 149) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                return;
+            }
+            joints[12].mode = 1;
+            joints[20].mode = 1;
+            joints[8].mode = 0;
+            return;
+        case ANIM_GET_UP_FAST:
+            if (frame < 29) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 38) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 56) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 62) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 75) {
+                joints[12].mode = 1;
+                joints[20].mode = 0;
+                return;
+            }
+            if (frame < 93) {
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame >= 101) {
+                return;
+            }
+            break;
+        case ANIM_GET_UP_STRUGGLE:
+            if (frame < 20) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 86) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 92) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 99) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame < 116) {
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame >= 124) {
+                return;
+            }
+            break;
+        case ANIM_IDLE:
+            if ((frame >= 47) && (frame < 110)) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_CELEBRATE_BIG:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 45) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 142) {
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame >= 149) {
+                return;
+            }
+            break;
+        case ANIM_CELEBRATE:
+            if ((frame >= 5) && (frame < 119)) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_SAD:
+            if ((frame >= 1) && (frame < 149)) {
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_RETIRE:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 45) {
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 64) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 87) {
+                joints[12].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 99) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 149) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            joints[12].mode = 1;
+            joints[20].mode = 1;
+            joints[8].mode = 1;
+            joints[16].mode = 1;
+            *outBlendA = 0;
+            *outBlendB = 0;
+            return;
+        case ANIM_HANDSTAND:
+            if (frame < 10) {
+                return;
+            }
+            if (frame < 15) {
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame < 59) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame >= 76) {
+                return;
+            }
+            break;
+        case ANIM_STANDING:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 15) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 33) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 36) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 49) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                return;
+            }
+            if (frame < 56) {
+                joints[12].mode = 1;
+                joints[20].mode = 0;
+                return;
+            }
+            if (frame < 66) {
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame < 67) {
+                return;
+            }
+            if (frame < 74) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                return;
+            }
+            if (frame < 86) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame >= 100) {
+                return;
+            }
+            break;
+        case ANIM_HEEL_CLICKER:
+            if ((frame >= 1) && (frame < 31)) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_CELEBRATE_SMALL:
+            if ((frame >= 3) && (frame < 35)) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_BULLET:
+            if (frame < 3) {
+                return;
+            }
+            if (frame < 9) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 14) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 53) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 57) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 63) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 69) {
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame >= 75) {
+                return;
+            }
+            break;
+        case ANIM_LEFT_CANCAN:
+            if (frame < 4) {
+                return;
+            }
+            if (frame < 26) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame >= 29) {
+                return;
+            }
+            break;
+        case ANIM_RIGHT_CANCAN:
+            if (frame < 4) {
+                return;
+            }
+            if (frame < 26) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 29) {
+                return;
+            }
+            break;
+        case ANIM_NACNAC:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 3) {
+                joints[20].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 20) {
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 23) {
+                joints[20].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 29) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_COWBOY:
+            if (frame < 9) {
+                return;
+            }
+            if (frame < 18) {
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 28) {
+                joints[12].mode = 1;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 32) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 46) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 51) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 76) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 92) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 100) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 111) {
+                return;
+            }
+            break;
+        case ANIM_SUPERMAN:
+            if ((frame >= 1) && (frame < 32)) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_FLIP_SUB:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 10) {
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame < 22) {
+                joints[12].mode = 1;
+                joints[20].mode = 0;
+                return;
+            }
+            if (frame < 33) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                return;
+            }
+            if (frame < 63) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame < 79) {
+                joints[12].mode = 1;
+                joints[20].mode = 0;
+                return;
+            }
+            if (frame < 87) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                return;
+            }
+            if (frame < 98) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame >= 113) {
+                return;
+            }
+            break;
+        case ANIM_OVERTAKE_WAVE_RIGHT:
+            if ((frame >= 1) && (frame < 32)) {
+                joints[20].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_OVERTAKE_WAVE_LEFT:
+            if ((frame >= 1) && (frame < 32)) {
+                joints[12].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            return;
+        case ANIM_DODGE_LEFT:
+            if ((frame >= 1) && (frame < 24)) {
+                joints[12].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_DODGE_RIGHT:
+            if ((frame >= 1) && (frame < 24)) {
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_CELEBRATE_WAVE_CROWD:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 54) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            joints[16].mode = 1;
+            *outBlendB = 0;
+            return;
+        }
+        return;
+    case 2:
+        switch (anim) {
+        case ANIM_BACKWARDS:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 9) {
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 14) {
+                joints[12].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 37) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 56) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 64) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 3;
+                joints[16].mode = 2;
+                return;
+            }
+            if (frame < 76) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 85) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 100) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 104) {
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame >= 114) {
+                return;
+            }
+            break;
+        case ANIM_JANKY:
+            if (frame < 14) {
+                return;
+            }
+            if (frame < 15) {
+                return;
+            }
+            return;
+        case ANIM_WAVE_CROWD:
+            if (frame < 1) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 89) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 119) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 134) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 149) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            joints[12].mode = 1;
+            joints[20].mode = 1;
+            joints[8].mode = 0;
+            *outBlendA = 0;
+            return;
+        case ANIM_GET_UP_FAST:
+            if (frame < 16) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 30) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 48) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 53) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 55) {
+                joints[12].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 62) {
+                joints[12].mode = 1;
+                return;
+            }
+            if (frame >= 70) {
+                return;
+            }
+            break;
+        case ANIM_GET_UP_STRUGGLE:
+            if (frame < 13) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 42) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 64) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 72) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 85) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 92) {
+                joints[12].mode = 1;
+                return;
+            }
+            if (frame >= 97) {
+                return;
+            }
+            break;
+        case ANIM_IDLE:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 5) {
+                joints[20].mode = 0;
+                return;
+            }
+            if (frame < 19) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame < 131) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                return;
+            }
+            if (frame < 145) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame < 150) {
+                joints[20].mode = 0;
+                return;
+            }
+            return;
+        case ANIM_CELEBRATE_BIG:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 7) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 12) {
+                joints[12].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 18) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 20) {
+                joints[12].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 24) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 26) {
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 36) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 136) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 149) {
+                return;
+            }
+            break;
+        case ANIM_CELEBRATE:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 12) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 26) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 101) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 119) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_SAD:
+            if (frame < 22) {
+                return;
+            }
+            if (frame < 131) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                return;
+            }
+            if (frame < 149) {
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_RETIRE:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 19) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 86) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 149) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            joints[12].mode = 1;
+            joints[20].mode = 1;
+            joints[8].mode = 1;
+            joints[16].mode = 1;
+            *outBlendA = 0;
+            *outBlendB = 0;
+            return;
+        case ANIM_HANDSTAND:
+            if (frame < 7) {
+                return;
+            }
+            if (frame < 13) {
+                joints[12].mode = 1;
+                joints[20].mode = 0;
+                return;
+            }
+            if (frame < 54) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame >= 69) {
+                return;
+            }
+            break;
+        case ANIM_STANDING:
+            if (frame < 5) {
+                return;
+            }
+            if (frame < 20) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 29) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                return;
+            }
+            if (frame < 39) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame < 56) {
+                return;
+            }
+            if (frame < 57) {
+                return;
+            }
+            if (frame < 58) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                return;
+            }
+            if (frame < 79) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                return;
+            }
+            if (frame < 93) {
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                return;
+            }
+            if (frame < 98) {
+                joints[20].mode = 0;
+                return;
+            }
+            return;
+        case ANIM_HEEL_CLICKER:
+            if ((frame >= 1) && (frame < 31)) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_CELEBRATE_SMALL:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 25) {
+                joints[20].mode = 0;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 30) {
+                return;
+            }
+            break;
+        case ANIM_BULLET:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 6) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                return;
+            }
+            if (frame < 12) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 17) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 21) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 30) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 41) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 47) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 50) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 57) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 67) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_LEFT_CANCAN:
+            if ((frame >= 1) && (frame < 29)) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_RIGHT_CANCAN:
+            if ((frame >= 1) && (frame < 29)) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_NACNAC:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 4) {
+                joints[20].mode = 0;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 20) {
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 21) {
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 24) {
+                joints[20].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 29) {
+                return;
+            }
+            break;
+        case ANIM_COWBOY:
+            if (frame < 5) {
+                return;
+            }
+            if (frame < 9) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 28) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 34) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 57) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 60) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 69) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 76) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 82) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 88) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 95) {
+                return;
+            }
+            break;
+        case ANIM_SUPERMAN:
+            if ((frame >= 1) && (frame < 32)) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_FLIP_SUB:
+            if (frame < 3) {
+                return;
+            }
+            if (frame < 16) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 22) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 39) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 50) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 58) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 74) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 83) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 99) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_OVERTAKE_WAVE_RIGHT:
+            if ((frame >= 1) && (frame < 38)) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_OVERTAKE_WAVE_LEFT:
+            if ((frame >= 1) && (frame < 38)) {
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            return;
+        case ANIM_DODGE_LEFT:
+            if ((frame >= 1) && (frame < 24)) {
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            return;
+        case ANIM_DODGE_RIGHT:
+            if ((frame >= 1) && (frame < 24)) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_CELEBRATE_WAVE_CROWD:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 54) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            joints[8].mode = 1;
+            joints[16].mode = 1;
+            *outBlendA = 0;
+            *outBlendB = 0;
+            return;
+        }
+        return;
+    case 3:
+        switch (anim) {
+        case ANIM_BACKWARDS:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 9) {
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 15) {
+                joints[12].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 27) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 31) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 41) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 2;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 84) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 3;
+                joints[16].mode = 2;
+                return;
+            }
+            if (frame < 92) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 113) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 124) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_JANKY:
+            if ((frame >= 14) && (frame < 15)) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_WAVE_CROWD:
+            if (frame < 111) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 123) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 149) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            joints[12].mode = 1;
+            joints[20].mode = 1;
+            joints[8].mode = 0;
+            *outBlendA = 0;
+            return;
+        case ANIM_GET_UP_FAST:
+            if (frame < 9) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 24) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 46) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 54) {
+                joints[12].mode = 1;
+                joints[8].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 59) {
+                joints[12].mode = 1;
+                return;
+            }
+            if (frame >= 65) {
+                return;
+            }
+            break;
+        case ANIM_GET_UP_STRUGGLE:
+            if (frame < 4) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 9) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 28) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 47) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 57) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 74) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 86) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 94) {
+                joints[12].mode = 1;
+                return;
+            }
+            if (frame >= 97) {
+                return;
+            }
+            break;
+        case ANIM_IDLE:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 75) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 84) {
+                return;
+            }
+            break;
+        case ANIM_CELEBRATE_BIG:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 30) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 41) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 47) {
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 61) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 73) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 104) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 107) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 132) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 144) {
+                joints[12].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 149) {
+                joints[12].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_CELEBRATE:
+            if ((frame >= 1) && (frame < 119)) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_SAD:
+            if ((frame >= 11) && (frame < 149)) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_RETIRE:
+            if (frame < 14) {
+                return;
+            }
+            if (frame < 32) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 64) {
+                joints[12].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 149) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            joints[12].mode = 1;
+            joints[20].mode = 1;
+            joints[8].mode = 1;
+            joints[16].mode = 1;
+            *outBlendA = 0;
+            *outBlendB = 0;
+            return;
+        case ANIM_HANDSTAND:
+            if (frame < 7) {
+                return;
+            }
+            if (frame < 12) {
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame < 50) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame >= 68) {
+                return;
+            }
+            break;
+        case ANIM_STANDING:
+            if (frame < 7) {
+                return;
+            }
+            if (frame < 11) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 29) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 38) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                return;
+            }
+            if (frame < 51) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame < 58) {
+                return;
+            }
+            if (frame < 59) {
+                return;
+            }
+            if (frame < 60) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                return;
+            }
+            if (frame < 63) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 82) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 91) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 93) {
+                joints[12].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 99) {
+                joints[12].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_HEEL_CLICKER:
+            if ((frame >= 1) && (frame < 31)) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_CELEBRATE_SMALL:
+            if ((frame >= 1) && (frame < 30)) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_BULLET:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 7) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 15) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 28) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 29) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 48) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 56) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 64) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 73) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_LEFT_CANCAN:
+            if ((frame >= 1) && (frame < 27)) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_RIGHT_CANCAN:
+            if ((frame >= 1) && (frame < 27)) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_NACNAC:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 4) {
+                joints[20].mode = 0;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 20) {
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 21) {
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 25) {
+                joints[20].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 29) {
+                return;
+            }
+            break;
+        case ANIM_COWBOY:
+            if (frame < 5) {
+                return;
+            }
+            if (frame < 9) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                return;
+            }
+            if (frame < 15) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                return;
+            }
+            if (frame < 32) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 45) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 57) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 68) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 70) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 87) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 93) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 99) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 106) {
+                return;
+            }
+            break;
+        case ANIM_SUPERMAN:
+            if ((frame >= 1) && (frame < 32)) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_FLIP_SUB:
+            if (frame < 9) {
+                return;
+            }
+            if (frame < 19) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 25) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 41) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 54) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 63) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 80) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 90) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 92) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 102) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 108) {
+                return;
+            }
+            break;
+        case ANIM_OVERTAKE_WAVE_RIGHT:
+            if ((frame >= 1) && (frame < 30)) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_OVERTAKE_WAVE_LEFT:
+            if ((frame >= 1) && (frame < 30)) {
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            return;
+        case ANIM_DODGE_LEFT:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 21) {
+                joints[12].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 24) {
+                joints[12].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_DODGE_RIGHT:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 21) {
+                joints[20].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 24) {
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_CELEBRATE_WAVE_CROWD:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 54) {
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            joints[8].mode = 1;
+            *outBlendA = 0;
+            return;
+        }
+        return;
+    case 4:
+        switch (anim) {
+        case ANIM_BACKWARDS:
+            if (frame < 4) {
+                return;
+            }
+            if (frame < 6) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 13) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 18) {
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 20) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 37) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 40) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 48) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 2;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 85) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 3;
+                joints[16].mode = 2;
+                return;
+            }
+            if (frame < 94) {
+                joints[12].mode = 1;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 110) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 113) {
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame >= 125) {
+                return;
+            }
+            break;
+        case ANIM_JANKY:
+            if ((frame >= 14) && (frame < 15)) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_WAVE_CROWD:
+            if (frame < 99) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 121) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 139) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            joints[12].mode = 1;
+            joints[20].mode = 1;
+            joints[8].mode = 0;
+            *outBlendA = 0;
+            return;
+        case ANIM_GET_UP_FAST:
+            if (frame < 13) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 26) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 43) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 49) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 52) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame < 59) {
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame >= 66) {
+                return;
+            }
+            break;
+        case ANIM_GET_UP_STRUGGLE:
+            if (frame < 27) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 40) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 58) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 66) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 70) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame < 75) {
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame >= 82) {
+                return;
+            }
+            break;
+        case ANIM_IDLE:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 46) {
+                joints[20].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 89) {
+                joints[12].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 91) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 101) {
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_CELEBRATE_BIG:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 23) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 35) {
+                joints[20].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 50) {
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 125) {
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 139) {
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame >= 149) {
+                return;
+            }
+            break;
+        case ANIM_CELEBRATE:
+            if ((frame >= 1) && (frame < 119)) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_SAD:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 89) {
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame >= 149) {
+                return;
+            }
+            break;
+        case ANIM_RETIRE:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 12) {
+                joints[20].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 29) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 64) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 83) {
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 99) {
+                joints[12].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 111) {
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 124) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 149) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            joints[12].mode = 1;
+            joints[20].mode = 1;
+            joints[8].mode = 1;
+            joints[16].mode = 1;
+            *outBlendA = 0;
+            *outBlendB = 0;
+            return;
+        case ANIM_HANDSTAND:
+            if (frame < 6) {
+                return;
+            }
+            if (frame < 11) {
+                joints[12].mode = 1;
+                joints[20].mode = 0;
+                return;
+            }
+            if (frame < 55) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame >= 71) {
+                return;
+            }
+            break;
+        case ANIM_STANDING:
+            if (frame < 7) {
+                return;
+            }
+            if (frame < 9) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 27) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 36) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                return;
+            }
+            if (frame < 47) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame < 58) {
+                return;
+            }
+            if (frame < 59) {
+                return;
+            }
+            if (frame < 60) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                return;
+            }
+            if (frame < 80) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 91) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 95) {
+                joints[12].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 99) {
+                joints[12].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_HEEL_CLICKER:
+            if ((frame >= 1) && (frame < 31)) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_CELEBRATE_SMALL:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 26) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 31) {
+                return;
+            }
+            break;
+        case ANIM_BULLET:
+            if (frame < 8) {
+                return;
+            }
+            if (frame < 14) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 20) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 32) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 38) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 51) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 54) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 60) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 70) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_LEFT_CANCAN:
+            if ((frame >= 1) && (frame < 30)) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_RIGHT_CANCAN:
+            if ((frame >= 1) && (frame < 30)) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_NACNAC:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 4) {
+                joints[20].mode = 0;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 20) {
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 21) {
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 24) {
+                joints[20].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 29) {
+                return;
+            }
+            break;
+        case ANIM_COWBOY:
+            if (frame < 5) {
+                return;
+            }
+            if (frame < 7) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 15) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 37) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 45) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 58) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 72) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 95) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 100) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 110) {
+                return;
+            }
+            break;
+        case ANIM_SUPERMAN:
+            if ((frame >= 1) && (frame < 33)) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_FLIP_SUB:
+            if (frame < 3) {
+                return;
+            }
+            if (frame < 9) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 17) {
+                joints[12].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 23) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 41) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 53) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 61) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 78) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 85) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 87) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 104) {
+                joints[12].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_OVERTAKE_WAVE_RIGHT:
+            if ((frame >= 1) && (frame < 27)) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_OVERTAKE_WAVE_LEFT:
+            if ((frame >= 1) && (frame < 27)) {
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            return;
+        case ANIM_DODGE_LEFT:
+            if ((frame >= 1) && (frame < 39)) {
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            return;
+        case ANIM_DODGE_RIGHT:
+            if ((frame >= 1) && (frame < 39)) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_CELEBRATE_WAVE_CROWD:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 54) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            joints[16].mode = 1;
+            *outBlendB = 0;
+            return;
+        }
+        return;
+    case 5:
+        switch (anim) {
+        case ANIM_BACKWARDS:
+            if (frame < 9) {
+                return;
+            }
+            if (frame < 16) {
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 22) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 42) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 47) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 3;
+                joints[16].mode = 0;
+                return;
+            }
+            if (frame < 68) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 3;
+                joints[16].mode = 2;
+                return;
+            }
+            if (frame < 69) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 3;
+                joints[16].mode = 2;
+                return;
+            }
+            if (frame < 84) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 3;
+                joints[16].mode = 2;
+                return;
+            }
+            if (frame < 91) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 2;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 106) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 114) {
+                joints[20].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 134) {
+                return;
+            }
+            break;
+        case ANIM_JANKY:
+            if ((frame >= 14) && (frame < 15)) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_WAVE_CROWD:
+            if (frame < 115) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                return;
+            }
+            if (frame < 129) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 139) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 149) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            joints[12].mode = 1;
+            joints[20].mode = 1;
+            return;
+        case ANIM_GET_UP_FAST:
+            if (frame < 27) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 35) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 45) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 70) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame < 78) {
+                return;
+            }
+            if (frame < 82) {
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame >= 90) {
+                return;
+            }
+            break;
+        case ANIM_GET_UP_STRUGGLE:
+            if (frame < 26) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 42) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 52) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 71) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 79) {
+                joints[12].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame >= 99) {
+                return;
+            }
+            break;
+        case ANIM_IDLE:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 46) {
+                joints[12].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 101) {
+                joints[12].mode = 0;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            return;
+        case ANIM_CELEBRATE_BIG:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 44) {
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 131) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 149) {
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_CELEBRATE:
+            if ((frame >= 1) && (frame < 119)) {
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            return;
+        case ANIM_SAD:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 27) {
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 60) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 143) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 149) {
+                return;
+            }
+            break;
+        case ANIM_RETIRE:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 27) {
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 60) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 86) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 128) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 149) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            joints[12].mode = 1;
+            joints[20].mode = 1;
+            joints[8].mode = 1;
+            joints[16].mode = 1;
+            *outBlendA = 0;
+            *outBlendB = 0;
+            return;
+        case ANIM_HANDSTAND:
+            if (frame < 15) {
+                return;
+            }
+            if (frame < 19) {
+                joints[12].mode = 1;
+                return;
+            }
+            if (frame < 61) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame >= 79) {
+                return;
+            }
+            break;
+        case ANIM_STANDING:
+            if (frame < 7) {
+                return;
+            }
+            if (frame < 11) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 29) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 38) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                return;
+            }
+            if (frame < 51) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame < 58) {
+                return;
+            }
+            if (frame < 59) {
+                return;
+            }
+            if (frame < 60) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                return;
+            }
+            if (frame < 63) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 82) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 91) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 93) {
+                joints[12].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 99) {
+                joints[12].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_HEEL_CLICKER:
+            if ((frame >= 1) && (frame < 31)) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_CELEBRATE_SMALL:
+            if ((frame >= 1) && (frame < 27)) {
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            return;
+        case ANIM_BULLET:
+            if (frame < 1) {
+                joints[20].mode = 0;
+                return;
+            }
+            if (frame < 15) {
+                joints[12].mode = 1;
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                return;
+            }
+            if (frame < 33) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                return;
+            }
+            if (frame < 40) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                return;
+            }
+            if (frame < 53) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                return;
+            }
+            if (frame < 59) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 64) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 79) {
+                joints[12].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_LEFT_CANCAN:
+            if ((frame >= 1) && (frame < 30)) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_RIGHT_CANCAN:
+            if ((frame >= 1) && (frame < 30)) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_NACNAC:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 4) {
+                joints[12].mode = 0;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 20) {
+                joints[12].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 21) {
+                joints[12].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 25) {
+                joints[12].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame >= 29) {
+                return;
+            }
+            break;
+        case ANIM_COWBOY:
+            if (frame < 5) {
+                return;
+            }
+            if (frame < 9) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                return;
+            }
+            if (frame < 15) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                return;
+            }
+            if (frame < 32) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 45) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 57) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 68) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 70) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 87) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 93) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 99) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 106) {
+                return;
+            }
+            break;
+        case ANIM_SUPERMAN:
+            if ((frame >= 1) && (frame < 32)) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_FLIP_SUB:
+            if (frame < 9) {
+                return;
+            }
+            if (frame < 19) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 25) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 41) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 54) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 63) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 80) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 90) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 92) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 102) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 108) {
+                return;
+            }
+            break;
+        case ANIM_OVERTAKE_WAVE_RIGHT:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 23) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 25) {
+                return;
+            }
+            break;
+        case ANIM_OVERTAKE_WAVE_LEFT:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 23) {
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame >= 25) {
+                return;
+            }
+            break;
+        case ANIM_DODGE_LEFT:
+            if ((frame >= 1) && (frame < 25)) {
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            return;
+        case ANIM_DODGE_RIGHT:
+            if ((frame >= 1) && (frame < 25)) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_CELEBRATE_WAVE_CROWD:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 54) {
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            joints[8].mode = 1;
+            *outBlendA = 0;
+            return;
+        }
+        return;
+    case 6:
+        switch (anim) {
+        case ANIM_BACKWARDS:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 11) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 16) {
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 23) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 37) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 52) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 56) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 3;
+                joints[16].mode = 2;
+                return;
+            }
+            if (frame < 67) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 74) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 77) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 90) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 95) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[16].mode = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 103) {
+                joints[16].mode = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 107) {
+                return;
+            }
+            break;
+        case ANIM_JANKY:
+            if (frame < 14) {
+                return;
+            }
+            if (frame < 15) {
+                return;
+            }
+            return;
+        case ANIM_WAVE_CROWD:
+            if (frame < 30) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                return;
+            }
+            if (frame < 65) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 103) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 113) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 118) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 149) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            joints[12].mode = 1;
+            joints[20].mode = 1;
+            joints[8].mode = 0;
+            *outBlendA = 0;
+            return;
+        case ANIM_GET_UP_FAST:
+            if (frame < 16) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 29) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 47) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 52) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 60) {
+                joints[12].mode = 1;
+                return;
+            }
+            if ((frame >= 70) && (frame < 79)) {
+                joints[12].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_GET_UP_STRUGGLE:
+            if (frame < 3) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 22) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 47) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 56) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 71) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 79) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 82) {
+                joints[12].mode = 1;
+                return;
+            }
+            if (frame >= 97) {
+                return;
+            }
+            break;
+        case ANIM_IDLE:
+            if (frame >= 60) {
+                return;
+            }
+            break;
+        case ANIM_CELEBRATE_BIG:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 19) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 26) {
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 36) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 46) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 50) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 76) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 92) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 138) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 149) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_CELEBRATE:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 18) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 104) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 119) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_SAD:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 82) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 149) {
+                joints[16].mode = 0;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_RETIRE:
+            if (frame < 14) {
+                return;
+            }
+            if (frame < 25) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 43) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 76) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 149) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            joints[12].mode = 1;
+            joints[20].mode = 1;
+            joints[8].mode = 1;
+            joints[16].mode = 1;
+            *outBlendA = 0;
+            *outBlendB = 0;
+            return;
+        case ANIM_HANDSTAND:
+            if (frame < 5) {
+                return;
+            }
+            if (frame < 10) {
+                joints[12].mode = 1;
+                return;
+            }
+            if (frame < 47) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame >= 61) {
+                return;
+            }
+            break;
+        case ANIM_STANDING:
+            if (frame < 5) {
+                return;
+            }
+            if (frame < 20) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 29) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                return;
+            }
+            if (frame < 39) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame < 56) {
+                return;
+            }
+            if (frame < 57) {
+                return;
+            }
+            if (frame < 58) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                return;
+            }
+            if (frame < 77) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 94) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_HEEL_CLICKER:
+            if (frame < 4) {
+                return;
+            }
+            if (frame < 26) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 31) {
+                return;
+            }
+            break;
+        case ANIM_CELEBRATE_SMALL:
+            if ((frame >= 1) && (frame < 31)) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_BULLET:
+            if (frame < 4) {
+                return;
+            }
+            if (frame < 9) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 14) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 21) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 30) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 38) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 45) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 50) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 56) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 61) {
+                joints[12].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 65) {
+                joints[12].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_LEFT_CANCAN:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 27) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 30) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_RIGHT_CANCAN:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 27) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 30) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_NACNAC:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 3) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 4) {
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 19) {
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 20) {
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 21) {
+                joints[20].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 23) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 27) {
+                return;
+            }
+            break;
+        case ANIM_COWBOY:
+            if (frame < 5) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                return;
+            }
+            if (frame < 12) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                return;
+            }
+            if (frame < 18) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                return;
+            }
+            if (frame < 36) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 46) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 58) {
+                joints[12].mode = 1;
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 66) {
+                joints[12].mode = 1;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 75) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 81) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 99) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_SUPERMAN:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 3) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame < 26) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 33) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_FLIP_SUB:
+            if (frame < 9) {
+                return;
+            }
+            if (frame < 18) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 20) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 39) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 49) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 57) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 82) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 93) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_OVERTAKE_WAVE_RIGHT:
+            if ((frame >= 1) && (frame < 21)) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_OVERTAKE_WAVE_LEFT:
+            if ((frame >= 1) && (frame < 22)) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            return;
+        case ANIM_DODGE_LEFT:
+            if ((frame >= 1) && (frame < 24)) {
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            return;
+        case ANIM_DODGE_RIGHT:
+            if ((frame >= 1) && (frame < 24)) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_CELEBRATE_WAVE_CROWD:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 54) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            joints[8].mode = 1;
+            joints[16].mode = 1;
+            *outBlendA = 0;
+            *outBlendB = 0;
+            return;
+        }
+        return;
+    case 7:
+        switch (anim) {
+        case ANIM_BACKWARDS:
+            if (frame < 4) {
+                return;
+            }
+            if (frame < 9) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 15) {
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 21) {
+                joints[12].mode = 1;
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 38) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 82) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 3;
+                joints[16].mode = 2;
+                return;
+            }
+            if (frame < 95) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 101) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 107) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 115) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 129) {
+                return;
+            }
+            break;
+        case ANIM_JANKY:
+            if ((frame >= 14) && (frame < 15)) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_WAVE_CROWD:
+            if (frame < 102) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 119) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 149) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            joints[12].mode = 1;
+            joints[20].mode = 1;
+            joints[8].mode = 0;
+            *outBlendA = 0;
+            return;
+        case ANIM_GET_UP_FAST:
+            if (frame < 19) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 36) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 63) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 78) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 81) {
+                joints[12].mode = 1;
+                return;
+            }
+            if (frame >= 86) {
+                return;
+            }
+            break;
+        case ANIM_GET_UP_STRUGGLE:
+            if (frame < 27) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 40) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 47) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 79) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 86) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 94) {
+                joints[12].mode = 0;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 101) {
+                joints[12].mode = 1;
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame < 109) {
+                joints[12].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_IDLE:
+            if (frame >= 79) {
+                return;
+            }
+            break;
+        case ANIM_CELEBRATE_BIG:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 64) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 67) {
+                return;
+            }
+            if (frame < 139) {
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            if (frame >= 149) {
+                return;
+            }
+            break;
+        case ANIM_CELEBRATE:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 44) {
+                joints[8].mode = 0;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 107) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 119) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_SAD:
+            if (frame >= 149) {
+                return;
+            }
+            break;
+        case ANIM_RETIRE:
+            if (frame < 7) {
+                return;
+            }
+            if (frame < 56) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 68) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 97) {
+                joints[12].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 111) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 149) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            joints[12].mode = 1;
+            joints[20].mode = 1;
+            joints[8].mode = 1;
+            joints[16].mode = 1;
+            *outBlendA = 0;
+            *outBlendB = 0;
+            return;
+        case ANIM_HANDSTAND:
+            if (frame < 8) {
+                return;
+            }
+            if (frame < 14) {
+                joints[12].mode = 1;
+                return;
+            }
+            if (frame < 57) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame >= 74) {
+                return;
+            }
+            break;
+        case ANIM_STANDING:
+            if (frame < 7) {
+                return;
+            }
+            if (frame < 9) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 27) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 36) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                return;
+            }
+            if (frame < 47) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            if (frame < 58) {
+                return;
+            }
+            if (frame < 59) {
+                return;
+            }
+            if (frame < 60) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                return;
+            }
+            if (frame < 80) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 91) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 95) {
+                joints[12].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 99) {
+                joints[12].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_HEEL_CLICKER:
+            if ((frame >= 1) && (frame < 31)) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_CELEBRATE_SMALL:
+            if ((frame >= 1) && (frame < 21)) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_BULLET:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 10) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 21) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 39) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 40) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 53) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 63) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 69) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 80) {
+                return;
+            }
+            break;
+        case ANIM_LEFT_CANCAN:
+            if ((frame >= 1) && (frame < 30)) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_RIGHT_CANCAN:
+            if ((frame >= 1) && (frame < 30)) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_NACNAC:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 4) {
+                joints[20].mode = 0;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 20) {
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 21) {
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 24) {
+                joints[20].mode = 1;
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 29) {
+                return;
+            }
+            break;
+        case ANIM_COWBOY:
+            if (frame < 5) {
+                return;
+            }
+            if (frame < 9) {
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                return;
+            }
+            if (frame < 15) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                return;
+            }
+            if (frame < 32) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 45) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 57) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 68) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 70) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 87) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 93) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 99) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 106) {
+                return;
+            }
+            break;
+        case ANIM_SUPERMAN:
+            if ((frame >= 1) && (frame < 33)) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                return;
+            }
+            return;
+        case ANIM_FLIP_SUB:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 19) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 29) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 43) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 56) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 65) {
+                joints[12].mode = 0;
+                joints[20].mode = 0;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 83) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 93) {
+                joints[12].mode = 1;
+                joints[20].mode = 1;
+                joints[8].mode = 0;
+                joints[16].mode = 0;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame < 102) {
+                joints[8].mode = 1;
+                joints[16].mode = 1;
+                *outBlendA = 0;
+                *outBlendB = 0;
+                return;
+            }
+            if (frame >= 112) {
+                return;
+            }
+            break;
+        case ANIM_OVERTAKE_WAVE_RIGHT:
+            if ((frame >= 1) && (frame < 28)) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_OVERTAKE_WAVE_LEFT:
+            if ((frame >= 1) && (frame < 28)) {
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            return;
+        case ANIM_DODGE_LEFT:
+            if ((frame >= 1) && (frame < 29)) {
+                joints[8].mode = 1;
+                *outBlendA = 0;
+                return;
+            }
+            return;
+        case ANIM_DODGE_RIGHT:
+            if ((frame >= 1) && (frame < 29)) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            return;
+        case ANIM_CELEBRATE_WAVE_CROWD:
+            if (frame < 1) {
+                return;
+            }
+            if (frame < 54) {
+                joints[16].mode = 1;
+                *outBlendB = 0;
+                return;
+            }
+            joints[16].mode = 1;
+            *outBlendB = 0;
+            return;
+        }
+        return;
+    }
+}
