@@ -231,6 +231,10 @@ static void RemoveFXTab(SND_GROUPID gid) {
 u32 SndPushGroup(void* prj_data, SND_GROUPID gid, void* samples, void* sdir, void* pool) {
     GROUP_DATA* g;
 
+    MUSY_ASSERT_MSG(prj_data != NULL, "Project data pointer is NULL");
+    MUSY_ASSERT_MSG(samples != NULL, "Sample data pointer is NULL");
+    MUSY_ASSERT_MSG(sdir != NULL, "Sample directory pointer is NULL");
+    MUSY_ASSERT_MSG(pool != NULL, "Pool data pointer is NULL");
     if (SndActive && sp < 128) {
         g = (GROUP_DATA*)prj_data;
 
@@ -253,6 +257,8 @@ u32 SndPushGroup(void* prj_data, SND_GROUPID gid, void* samples, void* sdir, voi
 
             g = (GROUP_DATA*)((u8*)prj_data + g->nextOff);
         }
+
+        MUSY_DEBUG("Group ID=%d could not be pushed.\n", gid);
     }
 
     return FALSE;
@@ -263,6 +269,8 @@ u32 SndPopGroup(void) {
     void* prj;
     FX_DATA* fd;
 
+    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
+    MUSY_ASSERT_MSG(sp != 0, "Soundstack is empty.");
     g = gs[--sp].gAddr;
     prj = gs[sp].prjAddr;
     if (g->type == 1) {
@@ -292,6 +300,7 @@ u32 SeqPlaySong(u16 sgid, u16 sid, void* arrfile, SND_PLAYPARA* para, u8 irq_cal
     u32 seqId;
     void* prj;
 
+    MUSY_ASSERT_MSG(SndActive, "Sound system is not initialized.");
     for (i = 0; i < sp; ++i) {
         if (gs[i].gAddr->id != sgid) {
             continue;
@@ -318,12 +327,15 @@ u32 SeqPlaySong(u16 sgid, u16 sid, void* arrfile, SND_PLAYPARA* para, u8 irq_cal
                 ++midiSetup;
             }
 
+            MUSY_DEBUG("Song ID=%d is not in group ID=%d.", sid, sgid);
             return 0xFFFFFFFF;
         } else {
+            MUSY_DEBUG("Group ID=%d is no songgroup.", sgid);
             return 0xFFFFFFFF;
         }
     }
 
+    MUSY_DEBUG("Group ID=%d is not on soundstack.", sgid);
     return 0xFFFFFFFF;
 }
 

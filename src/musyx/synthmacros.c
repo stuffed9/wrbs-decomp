@@ -1648,6 +1648,7 @@ void MacHandle(u32 deltaTime) {
 }
 
 void MacSampleEndNotify(SYNTH_VOICE* sv) {
+    MUSY_ASSERT(sv->addr != NULL);
     if (sv->macState != 1) {
         return;
     }
@@ -1738,20 +1739,22 @@ void UnYieldMacro(SYNTH_VOICE* svoice, u32 disableUpdate) {
     }
 }
 
-void MacMakeActive(SYNTH_VOICE* sv) {
-    if (sv->macState == 0) {
+void MacMakeActive(SYNTH_VOICE* svoice) {
+    MUSY_ASSERT(svoice->addr != NULL);
+    if (svoice->macState == 0) {
         return;
     }
-    UnYieldMacro(sv, 0);
-    if ((sv->nextMacActive = MacActiveMacroRoot)) {
-        MacActiveMacroRoot->prevMacActive = sv;
+    UnYieldMacro(svoice, 0);
+    if ((svoice->nextMacActive = MacActiveMacroRoot)) {
+        MacActiveMacroRoot->prevMacActive = svoice;
     }
-    sv->prevMacActive = 0;
-    MacActiveMacroRoot = sv;
-    sv->macState = 0;
+    svoice->prevMacActive = 0;
+    MacActiveMacroRoot = svoice;
+    svoice->macState = 0;
 }
 
 void MacMakeInactive(SYNTH_VOICE* svoice, s32 newState) {
+    MUSY_ASSERT(svoice->addr != NULL);
     if (svoice->macState == newState) {
         return;
     }

@@ -1097,6 +1097,7 @@ void SynthInit(u32 mixFrq, u32 numVoices) {
     SynthMessageCallback = NULL;
 
     SynthVoice = (SYNTH_VOICE*)salMalloc(numVoices * sizeof(SYNTH_VOICE));
+    MUSY_ASSERT_MSG(SynthVoice != NULL, "Fatal: Could not allocate synthesizer voice array.");
     memset(SynthVoice, 0, numVoices * sizeof(SYNTH_VOICE));
 
     for (i = 0; i < numVoices; ++i) {

@@ -702,6 +702,7 @@ void SeqSpeed(u32 seqId, u16 speed) {
     u32 i;
 
     seqId = SeqGetPrivateId(seqId);
+    MUSY_ASSERT_MSG(seqId != SND_SEQ_ERROR_ID, "Sequencer ID is not valid.");
 
     if ((seqId & SND_SEQ_CROSSFADE_ID) == 0) {
         for (i = 0; i < 16; i++) {
@@ -718,6 +719,7 @@ void SeqContinue(u32 seqId) {
     SEQ_INSTANCE* si;
 
     seqId = SeqGetPrivateId(seqId);
+    MUSY_ASSERT_MSG(seqId != SND_SEQ_ERROR_ID, "Sequencer ID is not valid.");
 
     if ((seqId & SND_SEQ_CROSSFADE_ID) == 0) {
         si = &SeqInstance[seqId];
@@ -799,6 +801,7 @@ void SeqVolume(u8 volume, u16 time, u32 seqId, u8 mode) {
             SeqInstance[seqId].syncCrossInfo.vol2 = volume;
             break;
         default:
+            MUSY_ASSERT_MSG(FALSE, "Illegal sequencer fade mode detected.");
             break;
         }
     }
@@ -810,6 +813,7 @@ void SeqCrossFade(SND_CROSSFADE* ci, u32* new_seqId, u8 irq_call) {
     u16 time;
 
     seqId = SeqGetPrivateId(ci->seqId1);
+    MUSY_ASSERT_MSG(seqId != SND_SEQ_ERROR_ID, "Sequencer ID is not valid.");
 
     if ((ci->flags & SND_CROSSFADE_SYNC) != 0) {
         SeqInstance[seqId].syncCrossInfo = *ci;

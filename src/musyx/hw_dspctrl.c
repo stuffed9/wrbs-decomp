@@ -97,14 +97,19 @@ u32 SalInitDspCtrl(u8 numVoices, u32 defaultStudioDPL2) {
 
     DspARAMZeroBuffer = AramGetZeroBuffer();
     if ((DspCmdList = (u16*)salMalloc(1024 * sizeof(u16)))) {
+        MUSY_DEBUG("Allocated dspCmdList.\n\n");
         if ((DspSurround = (u16*)salMalloc(160 * sizeof(s32)))) {
+            MUSY_DEBUG("Allocated surround buffer.\n\n");
             memset(DspSurround, 0, 160 * sizeof(s32));
             DCFlushRange(DspSurround, 160 * sizeof(s32));
             if ((DspVoice = (DSPvoice*)salMalloc(SalNumVoices * sizeof(DSPvoice)))) {
+                MUSY_DEBUG("Allocated HW voice array.\n\n");
                 if ((DspITDBuffer = salMalloc(SalNumVoices * 64))) {
+                    MUSY_DEBUG("Allocated ITD buffers for voice array.\n\n");
                     DCInvalidateRange(DspITDBuffer, SalNumVoices * 64);
                     itdPtr = (u32)DspITDBuffer;
                     for (i = 0; i < SalNumVoices; ++i) {
+                        MUSY_DEBUG("Initializing voice %d...\n", i);
                         DspVoice[i].state = 0;
                         DspVoice[i].postBreak = 0;
                         DspVoice[i].lastUpdate.pitch = 0xFF;
@@ -128,7 +133,10 @@ u32 SalInitDspCtrl(u8 numVoices, u32 defaultStudioDPL2) {
                         }
                     }
 
+                    MUSY_DEBUG("All voices initialized.\n\n");
+
                     for (i = 0; i < 8; ++i) {
+                        MUSY_DEBUG("Initializing studio %d...\n", i);
                         DspStudio[i].state = 0;
                         if (!(DspStudio[i].spb = salMalloc(0x36 /* sizeof(_SPB) */))) {
                             return FALSE;
@@ -153,7 +161,9 @@ u32 SalInitDspCtrl(u8 numVoices, u32 defaultStudioDPL2) {
                         DspStudio[i].hostDPopSum.lB = DspStudio[i].hostDPopSum.rB = DspStudio[i].hostDPopSum.sB = 0;
                         DCFlushRangeNoSync(DspStudio[i].spb, 0x36);
                     }
+                    MUSY_DEBUG("All studios are initialized.\n\n");
                     SalActivateStudio(0, 1, defaultStudioDPL2 != FALSE ? 1 : 0);
+                    MUSY_DEBUG("Default studio is active.\n\n");
                     if (!(DspHrtfHistoryBuffer = (u8*)salMalloc(0x100))) {
                         return FALSE;
                     }

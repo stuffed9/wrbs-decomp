@@ -86,6 +86,7 @@ u32 SalInitAi(void (*callback)(void), u32 unk, u32* outFreq) {
         AIInitDMA(OSCachedToPhysical(SalAIBufferBase) + (SalAIBufferIndex * DMA_BUFFER_LEN), DMA_BUFFER_LEN);
         SynthInfo.numSamples = 0x20;
         *outFreq = 32000;
+        MUSY_DEBUG("MusyX AI interface initialized.\n");
         return TRUE;
     }
     return FALSE;
@@ -142,6 +143,7 @@ u32 SalExitDsp(void) {
 }
 
 static void SalStartDsp(u16* cmdList) {
+    MUSY_ASSERT(((u32)cmdList & 0x1F) == 0);
     SalDspIsDone = FALSE;
     PPCSync();
     DSPSendMailToDSP(DspCmdFirstSize | 0xBABE0000);

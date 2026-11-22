@@ -425,6 +425,9 @@ void SndAuxCallbackChorus(u8 reason, SND_AUX_INFO* info, void* user) {
         break;
     case 1:
         break;
+    default:
+        MUSY_ASSERT(FALSE);
+        break;
     }
 }
 

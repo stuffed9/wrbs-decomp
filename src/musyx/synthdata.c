@@ -342,6 +342,7 @@ s32 DataAddSampleReference(u16 sid) {
         }
     }
 done:
+    MUSY_ASSERT_MSG(sdir != NULL, "Sample ID to be inserted could not be found in any sample directory.m");
     if (sdir->refCount == 0) {
         sdir->addr = (void*)((u32)DataSmpSDirs[i].base + sdir->offset);
         header = &sdir->header;
