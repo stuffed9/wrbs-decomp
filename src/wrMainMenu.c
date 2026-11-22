@@ -1910,9 +1910,16 @@ void MainMenuDraw(void) {
     }
 }
 
-// TODO: frame-only: PAD_STACK stands in for 16 unexplained frame bytes.
+// fabricated
+static inline void ResetTopSpeedPoints(void) {
+    s32 i;
+
+    for (i = 0; i < 5; i++) {
+        SmthTopSpeedPoints[i] = 0;
+    }
+}
+
 void GoToCharacterSelectMenu(void) {
-    PAD_STACK(16);
     OSCheckHeap(MainHeap);
     if (CurrentMenuSpritePtr != NULL) {
         FreeSprite(&CurrentMenuSpritePtr, -1);
@@ -1942,11 +1949,7 @@ void GoToCharacterSelectMenu(void) {
     if (GetPlayingMusicFileIdx() < 0x10) {
         FadeOutMusic(15);
     }
-    SmthTopSpeedPoints[0] = 0;
-    SmthTopSpeedPoints[1] = 0;
-    SmthTopSpeedPoints[2] = 0;
-    SmthTopSpeedPoints[3] = 0;
-    SmthTopSpeedPoints[4] = 0;
+    ResetTopSpeedPoints();
     MenuItemsHighlightInit(lbl_8062D27C, 8, JetSkis[0].character);
     if (lbl_8069170C == 0) {
         MenuItemsHighlightInit(&lbl_8062D35C, 1, JetSkis[0].character);
@@ -3210,10 +3213,8 @@ void DrawCharacterCustomizeFadeOut(void) {
     DrawMenuJetSki();
 }
 
-// TODO: frame-only: PAD_STACK stands in for 16 unexplained frame bytes.
 void GoToMultiplayerCharacterSelectMenu(void) {
     s32 i;
-    PAD_STACK(16);
 
     OSCheckHeap(MainHeap);
     if (CurrentMenuSpritePtr != NULL) {
@@ -3243,11 +3244,7 @@ void GoToMultiplayerCharacterSelectMenu(void) {
         JetSkis[i].looseTight = MultiplayerLooseTight[i][JetSkis[i].character];
         JetSkis[i].accelSpeed = MultiplayerAccelSpeed[i][JetSkis[i].character];
     }
-    SmthTopSpeedPoints[0] = 0;
-    SmthTopSpeedPoints[1] = 0;
-    SmthTopSpeedPoints[2] = 0;
-    SmthTopSpeedPoints[3] = 0;
-    SmthTopSpeedPoints[4] = 0;
+    ResetTopSpeedPoints();
     for (i = 0; i < 8; i++) {
         MultiplayerCustomColorTaken[i][0] = MultiplayerCustomColorTaken[i][1] = MultiplayerCustomColorTaken[i][2] =
             MultiplayerCustomColorTaken[i][3] = 0;

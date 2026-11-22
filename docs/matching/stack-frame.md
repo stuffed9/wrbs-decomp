@@ -33,6 +33,8 @@ What reserves a slot:
   An expansion makes a temp for each argument that is an expression (not a plain variable), for the return value when there is one, and for each named local in the inlined body.
   So **a frame that is too small usually means a missing inlined helper**, or a deeper chain of them, and rarely a missing local.
   A frame that is too big usually means one inline too many.
+  An inline whose loop is fully unrolled still costs its counter's slot: `static inline void ResetTopSpeedPoints(void) { s32 i; for (i = 0; i < 5; i++) SmthTopSpeedPoints[i] = 0; }` filled the 16 missing bytes of both GoToCharacterSelectMenu and GoToMultiplayerCharacterSelectMenu, where each had a `PAD_STACK(16)`.
+  The loop written in place matched only the first: the second already uses its own `i` in a register, so the reused counter left no slot.
   Or one local too many in the inline: GetCubicBezier's `f32 u = 1.0f - t;` cost each expansion a 4-byte object, and writing `(1.0f - t)` at each use put the stack objects of UpdateCameraMode1 and 12 at the original's offsets (6 wrong lines each to 0).
   The standalone GetCubicBezier then computed `3.0f * t` before `1.0f - t`, and declaring `b0` before `threeT` matched all three.
 - **A value computed before an earlier store doesn't need a temp.**
