@@ -668,7 +668,8 @@ s32 DataInsertCurve(u16 id, void* data);
 s32 DataRemoveCurve(u16 id);
 s32 DataAddSampleReference(u16 id);
 s32 DataRemoveSampleReference(u16 id);
-u32 DataInsertSDir(void* sdir, void* samples);
+struct SDIR_DATA;
+u32 DataInsertSDir(struct SDIR_DATA* sdir, void* smp_data);
 s32 DataInsertFX(u16 gid, struct FX_TAB* fx, u16 num);
 s32 DataRemoveFX(u16 gid);
 

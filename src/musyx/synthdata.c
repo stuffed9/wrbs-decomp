@@ -236,9 +236,7 @@ s32 DataRemoveCurve(u16 sid) {
     return 0;
 }
 
-// TODO: frame-only, all instructions match: ours is 0x30, the original 0x28 (tried s32/u32 locals, store order).
-u32 DataInsertSDir(void* sdir_, void* smp_data) {
-    SDIR_DATA* sdir = sdir_;
+u32 DataInsertSDir(SDIR_DATA* sdir, void* smp_data) {
     s32 i;
     SDIR_DATA* s;
     u16 n;
