@@ -439,7 +439,7 @@ config.libs = [
     MusyXLib(
         "musyx",
         [
-            Object(NonMatching, "musyx/seq.c"),
+            Object(Matching, "musyx/seq.c"),
             Object(Matching, "musyx/synth.c"),
             Object(Matching, "musyx/seq_api.c"),
             Object(Matching, "musyx/snd_synthapi.c"),

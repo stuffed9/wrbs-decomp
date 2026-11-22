@@ -1046,7 +1046,7 @@ void SynthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId) {
     }
 }
 
-u8 SynthIsFadeOutActive(u8 vGroup) {
+u32 SynthIsFadeOutActive(u8 vGroup) {
     if (SynthMasterFader[vGroup].type != 4 && (SynthMasterFaderActiveFlags & (1 << vGroup)) != 0 &&
         SynthMasterFader[vGroup].start > SynthMasterFader[vGroup].target) {
         return TRUE;

@@ -742,7 +742,7 @@ u32 SynthSendKeyOff(SND_VOICEID vid);
 u32 SynthStartSound(u16 id, u8 priority, u8 maxVoices, u8 key, u8 volume, u8 panning, u8 midi, u8 midiSet,
                       u8 section, u16 step, u16 trackId, u8 vGroup, s16 priorityOffset, u8 studio, u32 itd);
 void SynthSetBpm(u32 bpm, u8 seqId, u8 secIndex);
-u8 SynthIsFadeOutActive(u8 vGroup);
+u32 SynthIsFadeOutActive(u8 vGroup);
 extern u8 SynthTrackVolume[64];
 void SynthActivateStudio(u8 studio, u32 isMaster, u32 type);
 void SynthDeactivateStudio(u8 studio);

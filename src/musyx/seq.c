@@ -238,11 +238,11 @@ static NOTE SeqNote[256];
 static SEQ_INSTANCE SeqInstance[8];
 u16 SeqMIDIPriority[8][16];
 
-static u32 Seq_next_id;
-static u8 CurFadeOutState;
-static u32 CurSeqId;
-static NOTE* NoteFree;
 static SEQ_INSTANCE* Cseq;
+static NOTE* NoteFree;
+static u32 CurSeqId;
+static u8 CurFadeOutState;
+static u32 Seq_next_id;
 static SEQ_INSTANCE* SeqFreeRoot;
 static SEQ_INSTANCE* SeqPausedRoot;
 static SEQ_INSTANCE* SeqActiveRoot;
@@ -1285,25 +1285,23 @@ static u32 GetNextEventTime(SEQ_SECTION* section) {
     return section->globalEventRoot->time;
 }
 
-// TODO: musyx.a's copy has `if ((ev = section->globalEventRoot) != NULL)` codegen (no mr), but that spelling breaks
-// the inlined copy in HandleTrackEvents (9 lines); this one matches the game.
 static SEQ_EVENT* GetGlobalEvent(SEQ_SECTION* section) {
     SEQ_EVENT* ev;
 
-    ev = section->globalEventRoot;
-    if (ev != NULL && (section->globalEventRoot = ev->next) != NULL) {
+    if ((ev = section->globalEventRoot) != NULL && (section->globalEventRoot = ev->next) != NULL) {
         section->globalEventRoot->prev = NULL;
     }
     return ev;
 }
 
 static void SetTickDelta(SEQ_SECTION* section, u32 deltaTime) {
-    u32 t;
+    u32 tickDelta;
 
-    t = ((deltaTime << 8) / 1000 * ((section->bpm * 0xC00) / 60)) >> 3;
-    t *= section->speed;
-    section->tickDelta.low = (u16)(t >> 8);
-    section->tickDelta.high = t >> 24;
+    deltaTime = (deltaTime << 8) / 1000;
+    tickDelta = (deltaTime * ((section->bpm * 0xC00) / 60)) >> 3;
+    tickDelta = (tickDelta * section->speed) >> 8;
+    section->tickDelta.low = tickDelta & 0xFFFF;
+    section->tickDelta.high = tickDelta >> 16;
 }
 
 static void RewindMTrack(u8 secIndex, u32 deltaTime) {
@@ -1392,9 +1390,6 @@ static void SetNoteTime(u8 secIndex) {
     Cseq->section[secIndex].noteTime = Cseq->section[secIndex].time.high;
 }
 
-// TODO: 10 lines left: the frame is 8 bytes smaller than the original's, and Cseq is reloaded after the CurFadeOutState
-// store. musyx.a's RewindMTrack, which also inlines HandleMasterTrack and SetTickDelta, has the same 8 extra bytes,
-// although both helpers match their library copies.
 void SeqHandle(u32 deltaTime) {
     u32 x;
     u32 i;
