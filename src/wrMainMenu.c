@@ -1910,8 +1910,9 @@ void MainMenuDraw(void) {
     }
 }
 
-// TODO: frame-only: the original's frame is 0x28, ours 0x18.
+// TODO: frame-only: PAD_STACK stands in for 16 unexplained frame bytes.
 void GoToCharacterSelectMenu(void) {
+    PAD_STACK(16);
     OSCheckHeap(MainHeap);
     if (CurrentMenuSpritePtr != NULL) {
         FreeSprite(&CurrentMenuSpritePtr, -1);
@@ -3209,9 +3210,10 @@ void DrawCharacterCustomizeFadeOut(void) {
     DrawMenuJetSki();
 }
 
-// TODO: frame-only, 0x10 bytes short.
+// TODO: frame-only: PAD_STACK stands in for 16 unexplained frame bytes.
 void GoToMultiplayerCharacterSelectMenu(void) {
     s32 i;
+    PAD_STACK(16);
 
     OSCheckHeap(MainHeap);
     if (CurrentMenuSpritePtr != NULL) {
@@ -4046,9 +4048,11 @@ void UnknownMenu6Draw(void) {
     }
 }
 
-// TODO: frame-only: the original's frame is 8 bytes bigger.
+// TODO: frame-only: PAD_STACK stands in for 8 unexplained frame bytes.
 void GoToCourseSelectMenu(void) {
     CourseSelectDifficultyState* state;
+
+    PAD_STACK(8);
 
     state = &CourseSelectStates[GameKind.difficulty];
     OSCheckHeap(MainHeap);
@@ -7757,10 +7761,11 @@ void ResetChampionshipProgress(void) {
     }
 }
 
-// TODO: the original's frame is 8 bytes bigger, and it loads the -1 for lbl_806917D8 into r0 and the 0 into r3.
+// TODO: frame-only: PAD_STACK stands in for 8 unexplained frame bytes.
 void GoToAudioSettingsMenu(void) {
     s32 i;
 
+    PAD_STACK(8);
     OSCheckHeap(MainHeap);
     if (CurrentMenuSpritePtr != NULL) {
         FreeSprite(&CurrentMenuSpritePtr, -1);
@@ -7787,8 +7792,8 @@ void GoToAudioSettingsMenu(void) {
     LoadSoundStateStack(5, 0);
     StreamAlloc(127);
     AudioVisualizerInit(392, 64);
-    lbl_806917D8 = -1;
     lbl_806917D4 = 0;
+    lbl_806917D8 = -1;
     lbl_806917DC = -1;
     SaveConfirmPopupInit();
 }
@@ -8338,9 +8343,10 @@ s32 RecordsCycleCourse(s16 dir) {
 void fn_800B2898(void) {
 }
 
-// TODO: frame-only: the original's frame is 0x18, ours 0x10.
+// TODO: frame-only: PAD_STACK stands in for 8 unexplained frame bytes.
 void GoToRecordsMenu(void) {
     CourseSelectDifficultyState* state;
+    PAD_STACK(8);
 
     OSCheckHeap(MainHeap);
     if (CurrentMenuSpritePtr != NULL) {
