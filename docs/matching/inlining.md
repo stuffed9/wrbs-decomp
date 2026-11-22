@@ -42,9 +42,16 @@ The original authors also copied code by hand, so don't assume every repeated bl
   Seen here: `AdpClampSample` (5 statements) is called by `AdpDecodeStereo` through `bl`, because the calls sit in a `static` helper `AdpDecodeNibble` that is expanded twice per sample.
   The bigger frame of the original (0xA8 against 0x58) agreed.
   Seen here too: the three `bl HandleJobQueue` of SynthHandle (musyx/synth.c) came back once the calls sat in a `static void HandleVoices(void)` (as in the MusyX source) that SynthHandle calls; written directly in SynthHandle they were inlined (93 wrong lines to 0).
+  Seen here too, from musyx.a's helpers: `McmdVarCalculation` calls the `s16` wrappers `VarGet`/`VarSet`, so `VarGet32`/`VarSet32` stay `bl`s (164 to 0), and MacHandleActive's `bl VarSet32` comes from the inlined `McmdGetMessage`, whose own copy in musyx.a inlines `VarSet32`.
 - **A block that is too big to inline but appears several times** was copied by hand: the 15-statement gate cannot be passed by a `static` helper (MTHPMain's ring read).
   An inline helper for the wrap `i = (i + 1 >= n) ? 0 : i + 1` also matched the code, but its argument and return temps added 8 bytes of frame.
 - **Stores that skip the address registers other stores share** can go through an inlined setter: `OpeningVoiceLines[1]` is `0x4(r31)` while `r29` already holds that address (OpeningStateInit).
+- **Statements that emit no code still count for the 15-statement gate, and a small function can expand its own recursive call once.**
+  Seen here: SndStreamMixParameter (13 statements) expanded its recursive call for the stereo partner once, where the original keeps the `bl` (145 wrong lines).
+  The MusyX debug build has an assert at its top and a debug message in the `else` of its ID check; both as `((void)0)` macros, it matched.
+  One `(void)0;` was not enough, three were, and an empty `else {}` added nothing.
+- **A helper that the DWARF lists with fewer locals can pass the gate where ours stays a `bl`.**
+  Seen here: `DoDepopFade` with a `delta` local and an `if`/`else` per arm needed `inline` to be expanded 9 times in SalBuildCommandList; with no local (the DWARF has none) and `*dspDelta = c ? 20 : (s16)(...)`, `-inline auto` expanded it, and the original's second `extsh` per arm appeared.
 - **Not solved: an inlined `if (p != NULL)` on an `&local` argument is not folded.**
   Seen here: `LoadSndFile` inlines `FindSndFileOffset(name, &size)`, and ours keeps `addic. r0, r1, 0x14; beq` for each `size != NULL`, while the original has no check and still keeps `size` on the stack.
   GC/1.0, 1.1, 1.1p1 and 1.2.5 all keep the checks; an inline without the checks puts `size` in a register.

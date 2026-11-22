@@ -157,3 +157,7 @@ What to do with a frame difference:
   The asm shape is `xoris r0, rX, 0x8000; stw r0, 0x2c(r1); lis r0, 0x4330; stw r0, 0x28(r1)` with nothing reading the slot.
   Seen here: `grav *= 1.0f + (1.0f - 1.0f) * (jetSki->input.stickY / 70.0f);`, a tuning value left at 1.0, next to a sibling line with `0.9f` in its place (UpdateJetSkiPhysicsParamsAndTricks).
   It also explained 8 bytes of frame that we had covered with `u8 _[8]`.
+- **Not solved: inlining two helpers costs the original 8 more bytes of frame than ours.**
+  Seen here: SeqHandle's frame is 0x58 in the original and 0x50 here; musyx.a's RewindMTrack, which inlines the same `HandleMasterTrack` and `SetTickDelta`, has the same 8 extra bytes over ours, while both helpers match their library copies.
+- **Not solved: an `ADSR_INFO` local of an inlined helper 4 bytes lower than the original's.**
+  Seen here: in MacHandleActive the original leaves 8 unused bytes after `McmdSetupLFO`'s two stack locals and puts `McmdSetADSRFromCtrl`'s `ADSR_INFO` at 0x58, we leave 4 and put it at 0x54 (same frame size; 7 lines).

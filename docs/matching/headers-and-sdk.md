@@ -60,6 +60,20 @@ The DSP library says `May 22 2001`, the dolsdk2001 date.
   `tools/extract_ar.py <lib.a> <out dir>` extracts either library (GNU ar fails on the debug one), `build/binutils/powerpc-eabi-objdump.exe -dr` disassembles a member, and `build/tools/dtk.exe dwarf dump <member>.o -o <out>.c` prints the debug info as C.
   Both `.comment` sections say 2.3.0.1, which GC/1.0 to 1.2.5 all write, so they don't name the compiler.
   Seen here: s_data.c linked from these (`InsertSamples` and the other helpers, `static` `InsertData`/`ScanIDList`, `gs` and `sp`).
+  Seen here too: synthdata.c linked once `DataInsertSDir` took the DWARF's `SDIR_DATA* sdir` instead of a `void*` copied into a local (the frame was 8 bytes too big), and `SeqStartPlay` matched with the DWARF's typed parameters and locals (311 wrong lines to 0).
+- **Check each static helper against its `musyx.a` copy with `tools/lib_diff.py`.**
+  Our `.o` emits a plain `static` helper even when it is inlined everywhere, like `musyx.a` does, so the helper can be compared on its own before the function that inlines it.
+  Seen here: of the 40 helpers that MacHandleActive's cases became, 35 matched their copies on the first build, and the diffs of the others pointed at the fix (a missing `return 0;`, ternaries for `McmdModeSelect`, `McmdPitchSweep`'s `int num` and single local); MacHandleActive went from 155 wrong lines to 7.
+  The copy is a strong hint, not proof: `GetGlobalEvent` matched its copy only as `if ((ev = ...) != NULL)`, which broke its inlined copy in HandleTrackEvents (0 to 9), so seq.c keeps the spelling that matches the game.
+  `HandleNotes`'s copy-matching spelling made SeqHandle worse (80 to 110) until the missing `SetNoteTime` helper was in, then it took SeqHandle to 10.
+- **MusyX is compiled as C++, with `-bool off` and C linkage.**
+  Seen here: musyxD.a's DWARF says "Language: C++" for its units (MWCC writes "C89" for C), and the release statics have unmangled names, so the code is inside `extern "C"`.
+  synth.c only linked as C++, which gives its `.sbss` order (see [data-and-sections.md](data-and-sections.md)); C++ alone added a `clrlwi` to `volUpdate = (...) != 0` (see [compiler-facts.md](compiler-facts.md)), and `-bool off` removed it.
+  The MusyX units converted so far have `extra_cflags=["-lang=c++", "-bool off"]` in configure.py and their body in `#ifdef __cplusplus extern "C" {`; musyx.h and musyx_internal.h have the usual guards, `NULL` is `0` under C++ in dolphin/types.h, and `void*` results (`salMalloc`, `DataGetLayer`) are cast.
+  The MusyX units linked before as C were left as they are.
+- **MusyX's asserts and debug messages are statements in the release build too.**
+  musyxD.a calls `OSPanic` and `OSReport` from them; `tools/musyx_asserts.py <debug .o>` lists them per function, and musyx_internal.h has `MUSY_ASSERT_MSG` and `MUSY_DEBUG` (fabricated names) that expand to `((void)0)`.
+  They change nothing but the inlining gate (see [inlining.md](inlining.md)).
 - **Runtime, MSL_C and MetroTRK come from melee first, then ac-decomp.**
   Seen here: most of melee's Runtime and MSL files match as they are, and `string.c` is ac-decomp's with melee's `strcpy` and `strcmp`.
   This game's `__va_arg` needs melee's `type == 4` case, which ac-decomp's doesn't have.

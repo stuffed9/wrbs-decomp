@@ -247,14 +247,16 @@ Linked (`Matching`) TUs have no entry.
   EXIBios.c and SIBios.c come from pikmin too, except `EXIGetID`: pikmin has no body for it at this OS build, so it is written from the asm.
   THPDec.c comes from melee, adapted: the game has `THPDecompress512x448` and its own row decoder where melee has a generic `NxN` one, and `THPInit` keeps melee's struct overlay.
   Runtime and MSL_C are linked, except `log10f.c` (see Splits); the TRK units that are not linked are listed there too.
-  MusyX: seq_api, snd_synthapi, synthvoice, synth_ac, hw_volconv, snd_init, snd_midictrl, hw_dolphin, hw_memory, creverb_fx, creverb, chorus_fx, snd_math, snd_service, hardware, hw_aramdma and s_data are linked; stream, seq, synthdata, synth, synthmacros and hw_dspctrl have sources but don't link yet.
-  The SDK's `musyx.a` and `musyxD.a` have the same MusyX code with real names (see docs/matching/headers-and-sdk.md): check the unlinked units against them.
+  MusyX: seq_api, snd_synthapi, synthvoice, synth_ac, hw_volconv, snd_init, snd_midictrl, hw_dolphin, hw_memory, creverb_fx, creverb, chorus_fx, snd_math, snd_service, hardware, hw_aramdma, s_data, synthdata and synth are linked.
+  Not linked yet: stream (SndStreamAllocEx, registers only), seq (SeqHandle, 10 lines, frame), synthmacros (DoSetPitch 2, MacHandleActive 7, stack offsets) and hw_dspctrl (SalBuildCommandList, 497).
+  The SDK's `musyx.a` and `musyxD.a` have the same MusyX code with real names (see docs/matching/headers-and-sdk.md); tools/lib_diff.py and tools/musyx_asserts.py compare against them.
+  MusyX is C++ (`-lang=c++ -bool off`): synth, synthmacros, stream, seq and hw_dspctrl are compiled so; the units linked before as C are not converted.
   seq.c's data is not split in `.data`/`.bss` order yet: `SeqNote` and `SeqInstance` are statics in the source, and the jump table of `HandleEvent` has no `.data` range check yet.
   hardware.c's function statics are `dspSRCType$100` and `dspCoefSel$102` in symbols.txt, the compiler's names: rename them if the source changes their numbering.
   Stream.c's `.bss` object `StreamInfo` in symbols.txt has a wrong size (0xCA7 for 64 x 0x60).
   synthvoice.c: its statics (`VidList` to `VoiceList`, `VidCurrentId` to `VoiceListRoot`) are `scope:local` in symbols.txt; the three priority sort arrays were inside `Synth_last_fxstarted` (size 0x640) until it was split.
   The `.bss` from `SynthAuxAUser` to `InpAuxA` (0x80676EDC-0x806773E0) is in synth.c's split: snd_synthapi.c addresses it without a pooled base, so it is defined in an earlier TU (synth.c or seq_api.c).
-  MusyX's flags are a guess apart from `-Cpp_exceptions on`, which the extab sections prove.
+  MusyX's flags: `-Cpp_exceptions on` (the extab sections) and C++ with `-bool off` (the DWARF and synth.c's `.sbss`); the rest is still a guess.
   Their data splits come from which unit's code uses each symbol, so a boundary can be wrong by a symbol or two where only another unit uses it.
   `C_MTXLookAt` is named like in melee's and ac-decomp's maps; the 2001-05 SDK calls it `MTXLookAt`.
   Ghidra has no functions at the OSUartExi addresses (0x8010F620-0x8010F870).

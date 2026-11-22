@@ -21,6 +21,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `v = (s32)f;` stores the result twice when `v` is a `long`, once when it's an `int` (UpdateRumbleFromImpacts uses both).
   SMS measured the opposite (`int` twice, `s32` once; `MSHandle::MSACos`).
   TODO: find out why; it may depend on how the value is used afterwards, or on C vs C++.
+- **In C++, a comparison assigned to a `u32` adds `clrlwi rX, rX, 24`**, because `bool` is a byte; `-bool off` gives C's `int` and removes it.
+  Seen here: `volUpdate = (sv->cFlags & 0x100000000000) != 0;` in ZeroOffsetHandler as C++ (1 line, matched with `-bool off`).
 - **Plain `char` is unsigned, and compares signed**: `lbz` + `cmpwi` is a `char` variable; `u8` gives `cmplwi`, `s8` gives `extsb` (EndOfRacePhase).
   Seen here too: `RaceContext.isOutOfCourse == 1` is `lbz` + `cmpwi` (RetirePlayer), so the field is `char`.
   Seen here too: `CourseVariantUnlocked[course][i] == 1` gave `cmplwi` with `u8` and the original's `cmpwi` with `char` (IsWeatherAvailableForCourse, 25 wrong lines to 11 with an `s32 course` parameter).

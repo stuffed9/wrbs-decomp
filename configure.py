@@ -332,7 +332,8 @@ def TRKLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     }
 
 
-# MusyX audio library. The flags are a guess until a MusyX file is decompiled.
+# MusyX audio library. musyxD.a's DWARF says MusyX is C++: the units converted so far add
+# -lang=c++ -bool off in extra_cflags (see docs/matching/headers-and-sdk.md).
 def MusyXLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     return {
         "lib": lib_name,

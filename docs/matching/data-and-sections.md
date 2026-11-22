@@ -57,6 +57,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **Uninitialized `.bss` globals did not follow declaration order in quickView**: swapping two changed nothing, and making the first one `static` fixed it.
 - **One global in `.sbss` makes the others global too**, when it has to come first: statics always come before globals (wrBreakable).
 - **`.bss`/`.sbss` order**: globals come out in *reverse* declaration order, statics in declaration order (wrLoader, quickView).
+  That is C: uninitialized globals are tentative definitions, which MWCC emits after the statics and in reverse.
+  In C++ they are definitions, emitted in definition order with the statics interleaved: `u8 a; static u8 b; s64 c; u8 d;` gave `b, d, c, a` as C and `a, b, c, d` as C++ (measured with GC/1.2.5).
+  Seen here: synth.c's `.sbss` is `SndActive`, the static `SynthJobTableIndex`, then the other globals in definition order, and only came out so as C++ (MusyX is C++, see [headers-and-sdk.md](headers-and-sdk.md)).
   Not always: wrPad's four global `.bss` arrays came out in declaration order, while its `.sbss` globals came out reversed.
   TODO: find the rule (arrays vs scalars? referenced from other TUs?); check our objects with `powerpc-eabi-nm -n`.
   `.data` keeps declaration order.

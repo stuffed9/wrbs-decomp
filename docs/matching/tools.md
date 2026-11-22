@@ -71,6 +71,11 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Run it once a unit's data is defined: it checks the literals too.
   Seen here: StuntResultsScreenInit matched with `GXColor black = { 0, 0, 0, 0xFF }` (masked diffs hide `.sdata2` labels), and only this tool showed that the original's constant is white.
   Seen here too: InitSinTable's `2 * M_PI` with a full-precision pi matched in the masked diff, but the original's double is `6.283185307` (`0x401921FB54411744`), so the file's pi has 10 decimals (mathUnk_80099F88).
+- **tools/lib_diff.py** (ours): diffs the functions of our `.o` against the same functions in a library object, names compared case-insensitively and relocations masked.
+  For MusyX: extract `musyx.a` with `tools/extract_ar.py`, then `../venv/Scripts/python.exe tools/lib_diff.py build/GWRE01/src/musyx/<unit>.o build/musyxlib/rel/<unit>.o [function ...] [-v]`.
+  It checks the `static` helpers that the game's linker dropped (see [headers-and-sdk.md](headers-and-sdk.md)).
+- **tools/musyx_asserts.py** (ours): lists the `OSPanic` and `OSReport` calls of each function of a MusyX debug object (from `musyxD.a`), with the assert's line number: where the source needs `MUSY_ASSERT_MSG` and `MUSY_DEBUG`.
+- **tools/extract_ar.py** (ours): extracts the members of a CodeWarrior `.a`; GNU ar can't extract `musyxD.a`.
 - **tools/gen_result_data.py** (ours): generates `src/wrResultData.h`, the `.data` tables of wrResult.c, from a list of addresses, types and counts in the script; it checks that each object ends where the next starts.
   `../venv/Scripts/python.exe tools/gen_result_data.py`.
 - **tools/gen_replay_data.py** (ours): generates `src/wrReplayData.h`, the camera shot tables at the start of wrReplay.c's `.data` (0x80254870 to 0x8025ACA0), from the DOL; it checks the pointer table at 0x8025AC1C against its list of shot arrays and that each object ends where the next starts.
