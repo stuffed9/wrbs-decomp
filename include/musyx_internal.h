@@ -3,6 +3,10 @@
 
 #include <musyx.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // Internal MusyX API, shared by the TUs in src/musyx.
 // The names are the ones in our symbols.txt, not (yet) the original lowercase ones.
 
@@ -791,5 +795,9 @@ void salFree(void* addr);
 void ReverbSTDCallback(s32* left, s32* right, s32* surround, _SND_REVSTD_WORK* rv);
 s32 ReverbSTDCreate(_SND_REVSTD_WORK* rv, f32 coloration, f32 time, f32 mix, f32 damping, f32 preDelay);
 s32 ReverbSTDModify(_SND_REVSTD_WORK* rv, f32 coloration, f32 time, f32 mix, f32 damping, f32 preDelay);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -1,6 +1,11 @@
 #include <musyx_internal.h>
 #include <string.h>
 
+// MusyX is compiled as C++ (musyxD.a's DWARF; it also gives the .sbss order) with C linkage.
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // MusyX synthesizer core: starting sounds, the voice job queues and the voice handlers, master faders.
 // Follows the AxioDL MusyX synth.c (via refs/pkmn-colosseum), but this version is older:
 // no check_portamento (the portamento test is inline), no block handling in the voice starters, a different SynthHWMessageHandler.
@@ -198,7 +203,7 @@ static u32 StartLayer(u16 layerID, s16 prio, u8 maxVoices, u16 allocId, u8 key, 
     u8 mKey;
 
     vid = SND_ID_ERROR;
-    if ((l = DataGetLayer(layerID, &n)) == NULL) {
+    if ((l = (MusyxLayer*)DataGetLayer(layerID, &n)) == NULL) {
         goto end;
     }
 
@@ -280,7 +285,7 @@ static u32 StartKeymap(u16 keymapID, s16 prio, u8 maxVoices, u16 allocId, u8 key
     s32 k;
     s32 vid;
 
-    if ((keymap = DataGetKeymap(keymapID)) != NULL) {
+    if ((keymap = (MusyxKeymap*)DataGetKeymap(keymapID)) != NULL) {
         o = key & 0x7F;
         if (keymap[o].id != 0xFFFF && (keymap[o].id & 0xC000) != 0x4000) {
             if ((keymap[o].panning & 0x80) == 0) {
@@ -527,9 +532,6 @@ end:
     }
 }
 
-// TODO: 18 lines left in the `track != 0xFF` arms: the original keeps vol in f's register (no fmr in the else arm)
-// and converts sv->volume into the higher stack slot. `voiceVol = ... * (vol = f * ...)` in the first arm gets to 5,
-// but nobody would write it; vol as the only variable (`vol *= ...`) merges the arms again.
 static void ZeroOffsetHandler(u32 i) {
     SYNTH_VOICE* sv;
     u32 lowDeltaTime;
@@ -538,13 +540,11 @@ static void ZeroOffsetHandler(u32 i) {
     f32 auxa;
     f32 auxb;
     f32 f;
-    f32 voiceVol;
     u32 volUpdate;
     f32 lfo;
     f32 scale;
     f32 mscale;
     s32 pan;
-    f32 postVol;
 
     sv = &SynthVoice[i];
     if (!HwIsActive(i) && sv->addr == NULL) {
@@ -577,15 +577,13 @@ static void ZeroOffsetHandler(u32 i) {
         SynthMasterFader[sv->fxFlag ? 22 : 21].volume;
 
     if (sv->track != 0xFF) {
-        vol = f * ((1.f / 127.f) * (f32)SynthTrackVolume[sv->track]);
-        voiceVol = (f32)sv->volume * (1.f / (8192.f * 1016.f)) * vol;
+        vol = (f32)sv->volume * (1.f / (8192.f * 1016.f)) * (f *= (1.f / 127.f) * (f32)SynthTrackVolume[sv->track]);
     } else {
-        vol = f;
-        voiceVol = (f32)sv->volume * (1.f / (8192.f * 1016.f)) * vol;
+        vol = (f32)sv->volume * (1.f / (8192.f * 1016.f)) * f;
     }
 
-    if (vol != sv->lastVolFaderScale) {
-        sv->lastVolFaderScale = vol;
+    if (f != sv->lastVolFaderScale) {
+        sv->lastVolFaderScale = f;
         volUpdate = TRUE;
     }
 
@@ -603,7 +601,7 @@ static void ZeroOffsetHandler(u32 i) {
                 sv->treCurScale = scale;
             }
         }
-        voiceVol *= 1.f - lfo * (1.f - sv->treCurScale);
+        vol *= 1.f - lfo * (1.f - sv->treCurScale);
         volUpdate = TRUE;
     }
 
@@ -631,13 +629,13 @@ static void ZeroOffsetHandler(u32 i) {
     }
 
     if (volUpdate || (sv->midiDirtyFlags & 0xF01) != 0) {
-        postVol = voiceVol * (1.f / 16383.f * (f32)InpGetVolume(sv));
+        vol *= 1.f / 16383.f * (f32)InpGetVolume(sv);
         auxa = (f32)sv->revVolOffset * (1.f / 127.f) +
                ((1.f / 16383.f) * (f32)InpGetPreAuxA(sv) +
-                (f32)sv->revVolScale * ((1.f / 16383.f) * (postVol * (f32)InpGetReverb(sv))) * (1.f / 127.f));
-        auxb = (1.f / 16383.f) * (f32)InpGetPreAuxB(sv) + (1.f / 16383.f) * (postVol * (f32)InpGetPostAuxB(sv));
-        sv->curOutputVolume = (u16)(postVol * 32767.f);
-        HwSetVolume(i, sv->volTable, postVol, sv->lastPan, sv->lastSPan, auxa, auxb);
+                (f32)sv->revVolScale * ((1.f / 16383.f) * (vol * (f32)InpGetReverb(sv))) * (1.f / 127.f));
+        auxb = (1.f / 16383.f) * (f32)InpGetPreAuxB(sv) + (1.f / 16383.f) * (vol * (f32)InpGetPostAuxB(sv));
+        sv->curOutputVolume = (u16)(vol * 32767.f);
+        HwSetVolume(i, sv->volTable, vol, sv->lastPan, sv->lastSPan, auxa, auxb);
     }
     if (sv->age != 0) {
         if ((s32)(sv->age -= sv->ageSpeed * lowDeltaTime) < 0) {
@@ -1098,7 +1096,7 @@ void SynthInit(u32 mixFrq, u32 numVoices) {
     SynthHasSurround = 0;
     SynthMessageCallback = NULL;
 
-    SynthVoice = salMalloc(numVoices * sizeof(SYNTH_VOICE));
+    SynthVoice = (SYNTH_VOICE*)salMalloc(numVoices * sizeof(SYNTH_VOICE));
     memset(SynthVoice, 0, numVoices * sizeof(SYNTH_VOICE));
 
     for (i = 0; i < numVoices; ++i) {
@@ -1182,3 +1180,7 @@ void SynthInit(u32 mixFrq, u32 numVoices) {
 void SynthExit(void) {
     salFree(SynthVoice);
 }
+
+#ifdef __cplusplus
+}
+#endif

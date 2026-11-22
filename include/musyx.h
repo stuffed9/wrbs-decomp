@@ -3,6 +3,10 @@
 
 #include <dolphin/types.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // Types from MusyX SDK 1.5's musyx.h (refs/MusyX/MusyXSDK_1.5/include).
 // The game's MusyX is a little older than 1.5.
 // MusyX's bool is unsigned long, so its BOOLs are u32 here.
@@ -263,5 +267,9 @@ void SndStreamFree(u32 stid);
 void SndStreamFrq(u32 stid, u32 frq);
 void SndStreamMixParameter(u32 stid, u8 vol, u8 pan, u8 span, u8 fxvol);
 s32 SndWriteFlag(u8 num, s32 value);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif // MUSYX_H
