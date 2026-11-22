@@ -448,7 +448,7 @@ config.libs = [
             Object(Matching, "musyx/synth_dbtab.c"),
             Object(Matching, "musyx/synth_adsr.c"),
             Object(Matching, "musyx/s_data.c"),
-            Object(NonMatching, "musyx/hw_dspctrl.c"),
+            Object(NonMatching, "musyx/hw_dspctrl.c", extra_cflags=["-lang=c++", "-bool off"]),
             Object(Matching, "musyx/hw_volconv.c"),
             Object(Matching, "musyx/snd3d.c"),
             Object(Matching, "musyx/snd_init.c"),

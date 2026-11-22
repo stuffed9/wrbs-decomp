@@ -2,6 +2,10 @@
 #include <string.h>
 #include <dolphin/os.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // MusyX DSP controller: voices and studios, and the DSP command list built every audio frame.
 // Follows the AxioDL MusyX hw_dspctrl.c (via refs/pkmn-colosseum), but this version is older:
 // eight studios, no virtual samples, no ramp-reset patches and the volume deltas are set up inline.
@@ -92,11 +96,11 @@ u32 SalInitDspCtrl(u8 numVoices, u32 defaultStudioDPL2) {
     SalNumVoices = numVoices;
 
     DspARAMZeroBuffer = AramGetZeroBuffer();
-    if ((DspCmdList = salMalloc(1024 * sizeof(u16)))) {
-        if ((DspSurround = salMalloc(160 * sizeof(s32)))) {
+    if ((DspCmdList = (u16*)salMalloc(1024 * sizeof(u16)))) {
+        if ((DspSurround = (u16*)salMalloc(160 * sizeof(s32)))) {
             memset(DspSurround, 0, 160 * sizeof(s32));
             DCFlushRange(DspSurround, 160 * sizeof(s32));
-            if ((DspVoice = salMalloc(SalNumVoices * sizeof(DSPvoice)))) {
+            if ((DspVoice = (DSPvoice*)salMalloc(SalNumVoices * sizeof(DSPvoice)))) {
                 if ((DspITDBuffer = salMalloc(SalNumVoices * 64))) {
                     DCInvalidateRange(DspITDBuffer, SalNumVoices * 64);
                     itdPtr = (u32)DspITDBuffer;
@@ -107,7 +111,7 @@ u32 SalInitDspCtrl(u8 numVoices, u32 defaultStudioDPL2) {
                         DspVoice[i].lastUpdate.vol = 0xFF;
                         DspVoice[i].lastUpdate.volA = 0xFF;
                         DspVoice[i].lastUpdate.volB = 0xFF;
-                        DspVoice[i].pb = salMalloc(sizeof(_PB));
+                        DspVoice[i].pb = (_PB*)salMalloc(sizeof(_PB));
                         memset(DspVoice[i].pb, 0, sizeof(_PB));
                         DspVoice[i].patchData = salMalloc(0x80);
                         DspVoice[i].pb->currHi = ((u32)DspVoice[i].pb >> 16);
@@ -130,7 +134,7 @@ u32 SalInitDspCtrl(u8 numVoices, u32 defaultStudioDPL2) {
                             return FALSE;
                         }
 
-                        if (!(DspStudio[i].main[0] = salMalloc(0x3C00))) {
+                        if (!(DspStudio[i].main[0] = (s32*)salMalloc(0x3C00))) {
                             return FALSE;
                         }
 
@@ -150,7 +154,7 @@ u32 SalInitDspCtrl(u8 numVoices, u32 defaultStudioDPL2) {
                         DCFlushRangeNoSync(DspStudio[i].spb, 0x36);
                     }
                     SalActivateStudio(0, 1, defaultStudioDPL2 != FALSE ? 1 : 0);
-                    if (!(DspHrtfHistoryBuffer = salMalloc(0x100))) {
+                    if (!(DspHrtfHistoryBuffer = (u8*)salMalloc(0x100))) {
                         return FALSE;
                     }
 
@@ -213,7 +217,7 @@ void SalDeactivateStudio(u8 studio) {
     DspStudio[studio].state = 0;
 }
 
-static inline void AddDpop(s32* sum, s16 delta) {
+static void AddDpop(s32* sum, s16 delta) {
     *sum += delta;
     *sum = (*sum > 0x7FFFFF) ? 0x7FFFFF : (*sum < -0x7FFFFF ? -0x7FFFFF : *sum);
 }
@@ -287,50 +291,37 @@ static void SortVoices(DSPvoice** voices, s32 l, s32 r) {
     SortVoices(voices, last + 1, r);
 }
 
-static void SetupDspVol(u16* dspDelta, u16* lastVol, u16 volume) {
-    *dspDelta = ((s16)volume - (s16)*lastVol) / 160;
-    *lastVol += (s16)*dspDelta * 160;
+static void sal_setup_dspvol(u16* dsp_delta, u16* last_vol, u16 vol) {
+    *dsp_delta = ((s16)vol - (s16)*last_vol) / 160;
+    *last_vol += (s16)*dsp_delta * 160;
 }
 
-static void UpdateHostPlayInfo(DSPvoice* voice) {
+static void sal_update_hostplayinfo(DSPvoice* dsp_vptr) {
+    u32 old_lo;
     u32 pitch;
-    u32 oldLo;
 
-    if (voice->smp_info.loopLength != 0) {
+    if (dsp_vptr->smp_info.loopLength != 0) {
         return;
     }
-    if (voice->pb->srcSelect != 2) {
-        pitch = voice->playInfo.pitch << 5;
+    if (dsp_vptr->pb->srcSelect != 2) {
+        pitch = dsp_vptr->playInfo.pitch << 5;
     } else {
         pitch = 0x200000;
     }
-    oldLo = voice->playInfo.posLo;
-    voice->playInfo.posLo += pitch << 16;
-    if (oldLo > voice->playInfo.posLo) {
-        voice->playInfo.posHi += (pitch >> 16) + 1;
+    old_lo = dsp_vptr->playInfo.posLo;
+    dsp_vptr->playInfo.posLo += pitch << 16;
+    if (old_lo > dsp_vptr->playInfo.posLo) {
+        dsp_vptr->playInfo.posHi += (pitch >> 16) + 1;
     } else {
-        voice->playInfo.posHi += pitch >> 16;
+        dsp_vptr->playInfo.posHi += pitch >> 16;
     }
 }
 
-// TODO: without `inline` it stays a bl; the original inlines it 9 times. Unknown whether the developers wrote `inline`.
-static inline void DoDepopFade(s32* dspStart, s16* dspDelta, s32* hostSum) {
-    s16 delta;
-
+static void DoDepopFade(s32* dspStart, s16* dspDelta, s32* hostSum) {
     if (*hostSum <= -160) {
-        if (*hostSum <= -3200) {
-            delta = 20;
-        } else {
-            delta = (s16)(-*hostSum / 160);
-        }
-        *dspDelta = delta;
+        *dspDelta = (*hostSum <= -3200) ? 20 : (s16)(-*hostSum / 160);
     } else if (*hostSum >= 160) {
-        if (*hostSum >= 3200) {
-            delta = -20;
-        } else {
-            delta = (s16)(-*hostSum / 160);
-        }
-        *dspDelta = delta;
+        *dspDelta = (*hostSum >= 3200) ? -20 : (s16)(-*hostSum / 160);
     } else {
         *dspDelta = 0;
     }
@@ -359,11 +350,10 @@ static inline void DoDepopFade(s32* dspStart, s16* dspDelta, s32* hostSum) {
         DspCmdMaxPtr = DspCmdPtr + 0xC0;                                        \
     }
 
-// TODO: nonmatching, 516 wrong lines, 132 of them with registers masked (frame 0xc8 matches).
+// TODO: nonmatching, 497 wrong lines, 122 of them with registers masked (frame 0xc8 matches).
 // The original spills &DspStudio (r19 is its induction pointer), the SRC/mixer table base and some
 // constants to the stack and keeps tmp_addr in r15, so our register assignment differs throughout.
-// Each DoDepopFade also has one more extsh after the join of its two arms (18 extsh missing),
-// and rewrite_search found only type changes (u16 base...) that no developer would write.
+// Its helpers all match their musyx.a copies; the DWARF (musyxD.a) lists its locals, in another order than ours.
 void SalBuildCommandList(u16* dest, u32 nsDelay) {
     static DSPvoice* voices[64];
     u8 s;
@@ -492,7 +482,7 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
                             u8 i;
                             pb->addr.format = 0;
                             pb->adpcm.gain = 0;
-                            adpcmInfo = dsp_vptr->smp_info.extraData;
+                            adpcmInfo = (SNDADPCMinfo*)dsp_vptr->smp_info.extraData;
                             pb->adpcm.yn2 = 0;
                             pb->adpcm.yn1 = 0;
                             pb->adpcm.pred_scale = adpcmInfo->initialPS;
@@ -518,7 +508,7 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
                             pb->addr.format = 0;
                             pb->adpcm.gain = 0;
                             offset = (dsp_vptr->smp_info.offset + 0xD) / 14;
-                            adpcmInfo = dsp_vptr->smp_info.extraData;
+                            adpcmInfo = (DSPADPCMplusInfo*)dsp_vptr->smp_info.extraData;
                             pb->adpcm.yn2 = adpcmInfo->blk[offset].Y0;
                             pb->adpcm.yn1 = adpcmInfo->blk[offset].Y1;
                             pb->adpcm.pred_scale = adpcmInfo->blk[offset].PS;
@@ -668,9 +658,9 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
                             continue;
                         }
                         if ((dsp_vptr->changed[0] & 1) != 0) {
-                            SetupDspVol(&pb->mix.vDeltaL, &dsp_vptr->lastVolL, dsp_vptr->volL);
-                            SetupDspVol(&pb->mix.vDeltaR, &dsp_vptr->lastVolR, dsp_vptr->volR);
-                            SetupDspVol(&pb->mix.vDeltaS, &dsp_vptr->lastVolS, dsp_vptr->volS);
+                            sal_setup_dspvol(&pb->mix.vDeltaL, &dsp_vptr->lastVolL, dsp_vptr->volL);
+                            sal_setup_dspvol(&pb->mix.vDeltaR, &dsp_vptr->lastVolR, dsp_vptr->volR);
+                            sal_setup_dspvol(&pb->mix.vDeltaS, &dsp_vptr->lastVolS, dsp_vptr->volS);
                             needsDelta = 1;
                         } else {
                             pb->mix.vDeltaL = 0;
@@ -679,9 +669,9 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
                             needsDelta = 0;
                         }
                         if ((dsp_vptr->changed[0] & 2) != 0) {
-                            SetupDspVol(&pb->mix.vDeltaAuxAL, &dsp_vptr->lastVolLa, dsp_vptr->volLa);
-                            SetupDspVol(&pb->mix.vDeltaAuxAR, &dsp_vptr->lastVolRa, dsp_vptr->volRa);
-                            SetupDspVol(&pb->mix.vDeltaAuxAS, &dsp_vptr->lastVolSa, dsp_vptr->volSa);
+                            sal_setup_dspvol(&pb->mix.vDeltaAuxAL, &dsp_vptr->lastVolLa, dsp_vptr->volLa);
+                            sal_setup_dspvol(&pb->mix.vDeltaAuxAR, &dsp_vptr->lastVolRa, dsp_vptr->volRa);
+                            sal_setup_dspvol(&pb->mix.vDeltaAuxAS, &dsp_vptr->lastVolSa, dsp_vptr->volSa);
 
                             if ((pb->mix.vDeltaAuxAS | (pb->mix.vDeltaAuxAL | pb->mix.vDeltaAuxAR)) != 0) {
                                 needsDelta = 1;
@@ -700,9 +690,9 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
                             }
                         }
                         if ((dsp_vptr->changed[0] & 4) != 0) {
-                            SetupDspVol(&pb->mix.vDeltaAuxBL, &dsp_vptr->lastVolLb, dsp_vptr->volLb);
-                            SetupDspVol(&pb->mix.vDeltaAuxBR, &dsp_vptr->lastVolRb, dsp_vptr->volRb);
-                            SetupDspVol(&pb->mix.vDeltaAuxBS, &dsp_vptr->lastVolSb, dsp_vptr->volSb);
+                            sal_setup_dspvol(&pb->mix.vDeltaAuxBL, &dsp_vptr->lastVolLb, dsp_vptr->volLb);
+                            sal_setup_dspvol(&pb->mix.vDeltaAuxBR, &dsp_vptr->lastVolRb, dsp_vptr->volRb);
+                            sal_setup_dspvol(&pb->mix.vDeltaAuxBS, &dsp_vptr->lastVolSb, dsp_vptr->volSb);
 
                             if (stp->type == 0) {
                                 if ((pb->mix.vDeltaAuxBS | (pb->mix.vDeltaAuxBL | pb->mix.vDeltaAuxBR)) != 0) {
@@ -766,7 +756,7 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
                     for (s = 0; s < 5; s++) {
                         pb->update.updNum[s] = 0;
                     }
-                    pptr = dsp_vptr->patchData;
+                    pptr = (u16*)dsp_vptr->patchData;
                     pend = (u16*)((u32)dsp_vptr->patchData + 0x80);
                     if (mix_start != 0) {
                         pptr[0] = 7;
@@ -774,7 +764,7 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
                         pptr += 2;
                         pb->update.updNum[mix_start]++;
                     }
-                    UpdateHostPlayInfo(dsp_vptr);
+                    sal_update_hostplayinfo(dsp_vptr);
                     for (s = mix_start + 1; s < 5; s++) {
                         if (VoiceDone != 0) {
                             pptr[0] = 7;
@@ -821,7 +811,7 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
                                 pb->update.updNum[s] += 2;
                                 old_adsr_delta = adsr_delta;
                             }
-                            UpdateHostPlayInfo(dsp_vptr);
+                            sal_update_hostplayinfo(dsp_vptr);
                         }
                     }
                     if (VoiceDone != 0) {
@@ -935,7 +925,7 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
             DspCmdPtr[1] = (u32)stp->main[SalFrame] >> 16;
             DspCmdPtr[2] = (u32)stp->main[SalFrame];
             DspCmdPtr += 3;
-            spb = stp->spb;
+            spb = (_SPB*)stp->spb;
             DoDepopFade((s32*)&spb->dpopLHi, (s16*)&spb->dpopLDelta, &stp->hostDPopSum.l);
             DoDepopFade((s32*)&spb->dpopRHi, (s16*)&spb->dpopRDelta, &stp->hostDPopSum.r);
             DoDepopFade((s32*)&spb->dpopSHi, (s16*)&spb->dpopSDelta, &stp->hostDPopSum.s);
@@ -1079,3 +1069,7 @@ void SalHandleAuxProcessing(void) {
         }
     }
 }
+
+#ifdef __cplusplus
+}
+#endif
