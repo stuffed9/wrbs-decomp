@@ -74,7 +74,11 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **tools/lib_diff.py** (ours): diffs the functions of our `.o` against the same functions in a library object, names compared case-insensitively and relocations masked.
   For MusyX: extract `musyx.a` with `tools/extract_ar.py`, then `../venv/Scripts/python.exe tools/lib_diff.py build/GWRE01/src/musyx/<unit>.o build/musyxlib/rel/<unit>.o [function ...] [-v]`.
   It checks the `static` helpers that the game's linker dropped (see [headers-and-sdk.md](headers-and-sdk.md)).
-- **tools/musyx_asserts.py** (ours): lists the `OSPanic` and `OSReport` calls of each function of a MusyX debug object (from `musyxD.a`), with the assert's line number: where the source needs `MUSY_ASSERT_MSG` and `MUSY_DEBUG`.
+- **tools/musyx_asserts.py** (ours): lists the `OSPanic` and `OSReport` calls of each function of a MusyX debug object (from `musyxD.a`), with the offset of the call in the function, the assert's line number and the message string: where the source needs `MUSY_ASSERT_MSG` and `MUSY_DEBUG`.
+- **tools/musyx_dwarf_diff.py** (ours): lists the MusyX functions whose return type, parameter types or top-level locals differ from musyxD.a's DWARF (`build/musyxlib/dwarf/<unit>.c`).
+  `../venv/Scripts/python.exe tools/musyx_dwarf_diff.py [<unit> ...]`.
+  Seen here: it pointed at McmdAddAgeCounter's `step` local (MacHandleActive 7 to 4); the same check by hand found `SynthIsFadeOutActive`'s `unsigned long` result (SeqHandle 5 to 0).
+  The debug build is a slightly newer MusyX, so some differences are real: check the asm before changing a function that matches.
 - **tools/extract_ar.py** (ours): extracts the members of a CodeWarrior `.a`; GNU ar can't extract `musyxD.a`.
 - **tools/gen_result_data.py** (ours): generates `src/wrResultData.h`, the `.data` tables of wrResult.c, from a list of addresses, types and counts in the script; it checks that each object ends where the next starts.
   `../venv/Scripts/python.exe tools/gen_result_data.py`.

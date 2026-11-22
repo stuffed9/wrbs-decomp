@@ -64,15 +64,23 @@ The DSP library says `May 22 2001`, the dolsdk2001 date.
 - **Check each static helper against its `musyx.a` copy with `tools/lib_diff.py`.**
   Our `.o` emits a plain `static` helper even when it is inlined everywhere, like `musyx.a` does, so the helper can be compared on its own before the function that inlines it.
   Seen here: of the 40 helpers that MacHandleActive's cases became, 35 matched their copies on the first build, and the diffs of the others pointed at the fix (a missing `return 0;`, ternaries for `McmdModeSelect`, `McmdPitchSweep`'s `int num` and single local); MacHandleActive went from 155 wrong lines to 7.
-  The copy is a strong hint, not proof: `GetGlobalEvent` matched its copy only as `if ((ev = ...) != NULL)`, which broke its inlined copy in HandleTrackEvents (0 to 9), so seq.c keeps the spelling that matches the game.
-  `HandleNotes`'s copy-matching spelling made SeqHandle worse (80 to 110) until the missing `SetNoteTime` helper was in, then it took SeqHandle to 10.
+  The copy is a strong hint, not proof on its own: `HandleNotes`'s copy-matching spelling made SeqHandle worse (80 to 110) until the missing `SetNoteTime` helper was in, then it took SeqHandle to 10.
+  When the copy and the game disagree, look for another difference: `GetGlobalEvent` matched its copy only as `if ((ev = ...) != NULL)`, which broke its inlined copy in HandleTrackEvents, until `SetTickDelta` took the debug build's form (see [stack-frame.md](stack-frame.md)); then both matched.
+- **Follow musyxD.a's form of a helper even when ours already matches its musyx.a copy.**
+  A helper that compiles to the same code on its own can still inline differently: other temps, another statement count, other colouring in the caller.
+  Seen here: GeneratePublicID's retry written as in the debug build, `id = NextPublicID++;` instead of `id = NextPublicID; NextPublicID = id + 1;`, took SndStreamAllocEx, which inlines it, from 127 wrong lines (registers only) to 0.
+  Seen here too: `SynthIsFadeOutActive` returns `unsigned long` in the DWARF; with `u32` instead of `u8`, SeqHandle loads `Cseq` before it stores the result to `CurFadeOutState`, as the original does (5 lines to 0), and synth.c still matched.
+  `tools/musyx_dwarf_diff.py` lists the signatures and locals that differ from the DWARF.
 - **MusyX is compiled as C++, with `-bool off` and C linkage.**
   Seen here: musyxD.a's DWARF says "Language: C++" for its units (MWCC writes "C89" for C), and the release statics have unmangled names, so the code is inside `extern "C"`.
   synth.c only linked as C++, which gives its `.sbss` order (see [data-and-sections.md](data-and-sections.md)); C++ alone added a `clrlwi` to `volUpdate = (...) != 0` (see [compiler-facts.md](compiler-facts.md)), and `-bool off` removed it.
-  The MusyX units converted so far have `extra_cflags=["-lang=c++", "-bool off"]` in configure.py and their body in `#ifdef __cplusplus extern "C" {`; musyx.h and musyx_internal.h have the usual guards, `NULL` is `0` under C++ in dolphin/types.h, and `void*` results (`salMalloc`, `DataGetLayer`) are cast.
-  The MusyX units linked before as C were left as they are.
+  Every MusyX unit is built so: `MusyXLib` in configure.py has `-lang=c++ -bool off`, and each body is in `#ifdef __cplusplus extern "C" {`; musyx.h and musyx_internal.h have the usual guards, `NULL` is `0` under C++ in dolphin/types.h, and `void*` results (`salMalloc`, `DataGetLayer`) are cast.
+  The SDK headers that MusyX includes need the guards too, or the link fails on mangled names (`DSPHalt()`, `ARQPostRequest(...)`, `powf(float,float)`): dolphin/dsp.h, dolphin/ar.h, cmath.h and libc/math.h have them.
+  Seen here: the 21 units that had linked as C all still matched as C++, once hw_dolphin.c and hardware.c declared their uninitialized globals in address order instead of reversed (see [data-and-sections.md](data-and-sections.md)).
 - **MusyX's asserts and debug messages are statements in the release build too.**
-  musyxD.a calls `OSPanic` and `OSReport` from them; `tools/musyx_asserts.py <debug .o>` lists them per function, and musyx_internal.h has `MUSY_ASSERT_MSG` and `MUSY_DEBUG` (fabricated names) that expand to `((void)0)`.
+  musyxD.a calls `OSPanic` and `OSReport` from them; `tools/musyx_asserts.py <debug .o>` lists them per function with their messages, and musyx_internal.h has `MUSY_ASSERT(cond)` (for the "Failed assertion <cond>" ones), `MUSY_ASSERT_MSG(cond, msg)` and a variadic `MUSY_DEBUG(...)` (fabricated names) that expand to `((void)0)`.
+  The condition is in the debug asm before each call: a `bne` over the `OSPanic` means it asserts that the compared value is non-zero.
+  Seen here: adding them to every unit changed no matching function; an assert in a `default:` that the source didn't have (SndOutputMode, SeqVolume, the reverb and chorus callbacks) needs that `default:` added.
   They change nothing but the inlining gate (see [inlining.md](inlining.md)).
 - **Runtime, MSL_C and MetroTRK come from melee first, then ac-decomp.**
   Seen here: most of melee's Runtime and MSL files match as they are, and `string.c` is ac-decomp's with melee's `strcpy` and `strcmp`.

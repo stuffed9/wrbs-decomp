@@ -157,7 +157,16 @@ What to do with a frame difference:
   The asm shape is `xoris r0, rX, 0x8000; stw r0, 0x2c(r1); lis r0, 0x4330; stw r0, 0x28(r1)` with nothing reading the slot.
   Seen here: `grav *= 1.0f + (1.0f - 1.0f) * (jetSki->input.stickY / 70.0f);`, a tuning value left at 1.0, next to a sibling line with `0.9f` in its place (UpdateJetSkiPhysicsParamsAndTricks).
   It also explained 8 bytes of frame that we had covered with `u8 _[8]`.
-- **Not solved: inlining two helpers costs the original 8 more bytes of frame than ours.**
-  Seen here: SeqHandle's frame is 0x58 in the original and 0x50 here; musyx.a's RewindMTrack, which inlines the same `HandleMasterTrack` and `SetTickDelta`, has the same 8 extra bytes over ours, while both helpers match their library copies.
-- **Not solved: an `ADSR_INFO` local of an inlined helper 4 bytes lower than the original's.**
-  Seen here: in MacHandleActive the original leaves 8 unused bytes after `McmdSetupLFO`'s two stack locals and puts `McmdSetADSRFromCtrl`'s `ADSR_INFO` at 0x58, we leave 4 and put it at 0x54 (same frame size; 7 lines).
+- **An inlined helper that assigns to one of its parameters costs each expansion a slot.**
+  The expansion can't use the caller's variable for a parameter that the body changes, so it makes a copy.
+  Seen here: `SetTickDelta(section, deltaTime)` written as in musyxD.a, with `deltaTime = (deltaTime << 8) / 1000;` before the tick delta, matched SeqHandle's frame (0x50 to the original's 0x58; it inlines SetTickDelta twice) and musyx.a's RewindMTrack, while the helper itself matched in either spelling.
+  The new slot also moved HandleTrackEvents' `loopFlag` up by 4, which `GetGlobalEvent` written as its musyx.a copy (`if ((ev = section->globalEventRoot) != NULL && ...)`) took back: the whole seq.c then matched.
+  So when the helpers match their library copies and only the callers' frames are off, try the debug build's exact form of each helper.
+- **A local the DWARF lists, but the helper doesn't need, can move an inlined helper's stack objects.**
+  Seen here: McmdAddAgeCounter's `s16 step;` (`step = cstep->para[0] >> 16;` then `age = (svoice->age >> 15) + step;`) moved `McmdSetADSRFromCtrl`'s inlined `ADSR_INFO` in MacHandleActive from 0x54 to the original's 0x58 (7 wrong lines to 4).
+- **Not solved: two spill slots of MacHandleActive 4 bytes higher than the original's.**
+  Seen here: with the `step` local above, the `ADSR_INFO` is at 0x58 in both, but our spills of two addresses are at 0x78/0x7C and the original's at 0x74/0x78 (same frame size, 4 lines).
+  The other differences between our helpers' locals and the DWARF (McmdSetAgeCounterSpeed's `time`, McmdIfModulation's `mod`, DoPanningSetup's `u32 mstime`) changed nothing.
+- **Not solved: SalBuildCommandList's frame is 8 bytes bigger than the original's.**
+  Seen here: every instruction matches once the `r1` offsets are masked, and the lowest address-taken locals (`adsr_delta`, `adsr_start`) are 2 bytes higher than the original's, so the inline temps below them (from 9 expansions each of `sal_setup_dspvol` and `DoDepopFade`, 2 of `sal_update_hostplayinfo`) take more room in ours.
+  Moving `offset`, `endAddr`, `loopAddr` and `zeroAddr` into the blocks where the DWARF has them changed nothing.

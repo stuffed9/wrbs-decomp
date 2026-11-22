@@ -360,10 +360,9 @@ static void DoDepopFade(s32* dspStart, s16* dspDelta, s32* hostSum) {
         DspCmdMaxPtr = DspCmdPtr + 0xC0;                                        \
     }
 
-// TODO: nonmatching, 497 wrong lines, 122 of them with registers masked (frame 0xc8 matches).
-// The original spills &DspStudio (r19 is its induction pointer), the SRC/mixer table base and some
-// constants to the stack and keeps tmp_addr in r15, so our register assignment differs throughout.
-// Its helpers all match their musyx.a copies; the DWARF (musyxD.a) lists its locals, in another order than ours.
+// TODO: 81 wrong lines, the frame and r1 offsets (and a spill reload order that follows from them): our frame
+// is 0xd0 and the original's 0xc8. The lowest address-taken locals (adsr_delta, adsr_start) are 2 bytes higher
+// than the original's, so the inline temps below them take more room.
 void SalBuildCommandList(u16* dest, u32 nsDelay) {
     static DSPvoice* voices[64];
     u8 s;
@@ -394,10 +393,6 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
     _SPB* spb;
     DSPstudioinfo* stp;
     u32 procVoiceFlag;
-    u32 offset;
-    u32 endAddr;
-    u32 loopAddr;
-    u32 zeroAddr;
 
     DspCmdCurBase = DspCmdPtr = DspCmdList;
     DspCmdMaxPtr = DspCmdPtr + 0xC0;
@@ -486,8 +481,7 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
                         switch (dsp_vptr->smp_info.compType) {
                         case 0:
                         case 4:
-                        case 5:
-                        default: {
+                        case 5: {
                             SNDADPCMinfo* adpcmInfo;
                             u8 i;
                             pb->addr.format = 0;
@@ -500,8 +494,7 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
                                 pb->adpcm.a[i][0] = adpcmInfo->coefTab[i][0];
                                 pb->adpcm.a[i][1] = adpcmInfo->coefTab[i][1];
                             }
-                            base = (u32)dsp_vptr->smp_info.addr * 2;
-                            addr = base + 2;
+                            addr = (base = (u32)dsp_vptr->smp_info.addr * 2) + 2;
                             dsp_vptr->playInfo.posHi = dsp_vptr->playInfo.posLo = 0;
                             if ((dsp_vptr->smp_info.compType == 4) || (dsp_vptr->smp_info.compType == 5)) {
                                 pb->loopType = 1;
@@ -514,6 +507,7 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
                         } break;
                         case 1: {
                             DSPADPCMplusInfo* adpcmInfo;
+                            u32 offset;
                             u8 i;
                             pb->addr.format = 0;
                             pb->adpcm.gain = 0;
@@ -529,8 +523,7 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
                                 pb->adpcm.a[i][0] = adpcmInfo->coefTab[i][0];
                                 pb->adpcm.a[i][1] = adpcmInfo->coefTab[i][1];
                             }
-                            base = (u32)dsp_vptr->smp_info.addr * 2;
-                            addr = base + offset * 16 + 2;
+                            addr = (base = (u32)dsp_vptr->smp_info.addr * 2) + offset * 16 + 2;
                             dsp_vptr->playInfo.posHi = offset * 0xE;
                             dsp_vptr->playInfo.posLo = 0;
                         } break;
@@ -563,6 +556,9 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
                         pb->addr.currentAddressLo = addr;
                         dsp_vptr->currentAddr = addr;
                         if (dsp_vptr->smp_info.loopLength != 0) {
+                            u32 endAddr;
+                            u32 loopAddr;
+
                             pb->addr.loopFlag = 1;
                             switch (dsp_vptr->smp_info.compType) {
                             case 0:
@@ -587,6 +583,8 @@ void SalBuildCommandList(u16* dest, u32 nsDelay) {
                             pb->addr.endAddressHi = endAddr >> 16;
                             pb->addr.endAddressLo = endAddr;
                         } else {
+                            u32 zeroAddr;
+
                             pb->addr.loopFlag = 0;
                             switch (dsp_vptr->smp_info.compType) {
                             case 0:

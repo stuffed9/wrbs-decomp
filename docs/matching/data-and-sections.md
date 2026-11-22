@@ -60,6 +60,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   That is C: uninitialized globals are tentative definitions, which MWCC emits after the statics and in reverse.
   In C++ they are definitions, emitted in definition order with the statics interleaved: `u8 a; static u8 b; s64 c; u8 d;` gave `b, d, c, a` as C and `a, b, c, d` as C++ (measured with GC/1.2.5).
   Seen here: synth.c's `.sbss` is `SndActive`, the static `SynthJobTableIndex`, then the other globals in definition order, and only came out so as C++ (MusyX is C++, see [headers-and-sdk.md](headers-and-sdk.md)).
+  Seen here too: hw_dolphin.c and hardware.c had their globals declared in reverse address order for C; compiled as C++, the hash failed on the `@sda21` offsets of every user until they were declared in address order, and seq.c's statics linked once declared in address order.
   Not always: wrPad's four global `.bss` arrays came out in declaration order, while its `.sbss` globals came out reversed.
   TODO: find the rule (arrays vs scalars? referenced from other TUs?); check our objects with `powerpc-eabi-nm -n`.
   `.data` keeps declaration order.

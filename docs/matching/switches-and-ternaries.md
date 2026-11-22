@@ -32,6 +32,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A `case` with no `b` to the end, right before the `default` code, is a missing `break`.**
   Seen here: `case 1: field = 0; qv = ...; objIdx = 7;` falls through into `default: field = 0; break;` in the original (BuildCourseOutBuoyGrid); the case order in the source (`2, 3`, then `4`, then `1`) is also the order of the blocks.
   Seen here too: m2c listed `default` first for a body shared by `case 4: case 5: case 6:` (and an uninitialized default), and writing those labels first in the `switch`, before `case 0`, put the block where the original has it (DrawMenuHeaderRect, 16 wrong lines to 0).
+- **Where the out-of-range branches of a compare tree go tells whether `default:` shares a case's body.**
+  If they branch to the end of the switch, there is no `default:` (or an empty one); if they branch into a case's block, that case has the `default:` label.
+  Seen here: SalBuildCommandList's sample-format switch had `case 0: case 4: case 5: default:` on one body, but the original's branches for values below 0 and from 6 go past the switch; without `default:` it went from 497 wrong lines to 125.
   Seen here: the roll windup in UpdateJetSkiPhysicsParamsAndTricks; `case 0: break;` inside the `switch` gives another tree.
 - **`li r0, A; cmpwi; beq L; cmpwi; beq L; ...; bne M; L: li r0, B; M:` is a local set to `A`, then set to `B` by an `if` with an `||` chain.**
   Seen here: `s32 sfx = 0x8C; if (type == 15 || type == 67 || type == 18 || type == 70) { sfx = 0x8D; }` before the call matched; the same test as a ternary in the argument (`... ? 0x8D : 0x8C`) built a flag for each `||` operand (`li r0, 1; mr r3, r0; ...`), about 25 extra lines (UpdateObjectAnimal).
