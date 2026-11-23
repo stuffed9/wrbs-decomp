@@ -59,9 +59,17 @@ extern u8 SndActive;
 // MusyX's debug checks: musyxD.a calls OSPanic and OSReport from them, the release library compiles them to nothing.
 // Each one is still a statement for MWCC's 15-statement inlining gate (tools/musyx_asserts.py lists them).
 // The macro names are fabricated.
+// MUSY_DEBUG_BUILD (fabricated) gives musyxD.a's versions, to compare our source with the debug library.
+#ifdef MUSY_DEBUG_BUILD
+#include <dolphin/os.h>
+#define MUSY_ASSERT(cond) if (!(cond)) OSPanic(__FILE__, __LINE__, "Failed assertion " #cond)
+#define MUSY_ASSERT_MSG(cond, msg) if (!(cond)) OSPanic(__FILE__, __LINE__, msg)
+#define MUSY_DEBUG(...) OSReport(__VA_ARGS__)
+#else
 #define MUSY_ASSERT(cond) ((void)0)
 #define MUSY_ASSERT_MSG(cond, msg) ((void)0)
 #define MUSY_DEBUG(...) ((void)0)
+#endif
 
 // seq.c
 extern u16 SeqMIDIPriority[8][16];

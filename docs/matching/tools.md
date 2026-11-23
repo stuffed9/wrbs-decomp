@@ -77,6 +77,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **tools/musyx_asserts.py** (ours): lists the `OSPanic` and `OSReport` calls of each function of a MusyX debug object (from `musyxD.a`), with the offset of the call in the function, the assert's line number and the message string: where the source needs `MUSY_ASSERT_MSG` and `MUSY_DEBUG`.
 - **tools/musyx_dwarf_diff.py** (ours): lists the MusyX functions whose return type, parameter types or top-level locals differ from musyxD.a's DWARF (`build/musyxlib/dwarf/<unit>.c`).
   `../venv/Scripts/python.exe tools/musyx_dwarf_diff.py [<unit> ...]`.
+- **tools/musyx_debug_diff.py** (ours): compiles a MusyX unit with musyxD.a's flags (`-opt off -g -inline off`, `-DMUSY_DEBUG_BUILD` for the real asserts) and compares each function with the debug library's copy, ignoring the case of call targets and the line numbers passed to `OSPanic`.
+  `../venv/Scripts/python.exe tools/musyx_debug_diff.py <unit>` lists the functions that differ; add function names to see their diffs.
+  The debug copy is a second target: at `-O0` the code follows the source closely, so it shows statement order, assert placement and the operands of each expression.
   Seen here: it pointed at McmdAddAgeCounter's `step` local (MacHandleActive 7 to 4); the same check by hand found `SynthIsFadeOutActive`'s `unsigned long` result (SeqHandle 5 to 0).
   The debug build is a slightly newer MusyX, so some differences are real: check the asm before changing a function that matches.
 - **tools/extract_ar.py** (ours): extracts the members of a CodeWarrior `.a`; GNU ar can't extract `musyxD.a`.

@@ -82,6 +82,13 @@ The DSP library says `May 22 2001`, the dolsdk2001 date.
   The condition is in the debug asm before each call: a `bne` over the `OSPanic` means it asserts that the compared value is non-zero.
   Seen here: adding them to every unit changed no matching function; an assert in a `default:` that the source didn't have (SndOutputMode, SeqVolume, the reverb and chorus callbacks) needs that `default:` added.
   They change nothing but the inlining gate (see [inlining.md](inlining.md)).
+- **musyxD.a was built with `-opt off -g` (level 0 with the peephole pass), `-inline off`, and asserts that call `OSPanic(__FILE__, __LINE__, "Failed assertion " #cond)`.**
+  With `-DMUSY_DEBUG_BUILD`, musyx_internal.h gives those versions of the `MUSY_*` macros, and `tools/musyx_debug_diff.py` compiles a unit so and compares every function with the debug copy (see [tools.md](tools.md)).
+  `-g` changes the code: parameter copies are kept and used (`addi r30, r4, 0`, then `lwz r0, 0x4(r30)`), and redundant moves before calls stay.
+  Seen here: synthmacros matched 15 of 96 functions at plain `-O0`, 27 with the peephole pass, and 81 with `-g` too; the compiler version (1.0 to 1.2.5n) made no difference.
+  seq, synthvoice, snd_synthapi and s_data then differed in 1 to 5 functions each.
+- **The debug copy shows where an assert goes, which the release build can't.**
+  Seen here: MacMakeActive, MacMakeInactive and MacSampleEndNotify check `macState` and return before the `addr` assert in musyxD.a; with the assert moved after the early return, all three matched the debug copy (81 to 84 of 96), and the game still matched.
 - **Runtime, MSL_C and MetroTRK come from melee first, then ac-decomp.**
   Seen here: most of melee's Runtime and MSL files match as they are, and `string.c` is ac-decomp's with melee's `strcpy` and `strcmp`.
   This game's `__va_arg` needs melee's `type == 4` case, which ac-decomp's doesn't have.
