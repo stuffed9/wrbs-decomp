@@ -81,6 +81,9 @@ static f32 lbl_802C9968[10] = {
     0.05f, 0.1f, 0.25f, 0.08f, 0.08f, 0.25f, 0.15f, 0.18f, 0.8f, 0.25f,
 };
 
+// TODO: the original reads the terrain and rec pipe offsets through a pointer to wallGridOffset (`addi r31, block, 4;
+// lwzu r28, 4(r31)` before the first call, then `0x4(r31)`), and its frame is 0x10 bigger with r28 saved too.
+// A `u32*` walking the header (`*++p`, `*p++` from count, `p[1]`) gets the lwzu but loads it after the first call.
 void InitStaticCollisionFromEnvFile(void) {
     CourseEnvHeader* header;
     u32 terrainGridOffset;
