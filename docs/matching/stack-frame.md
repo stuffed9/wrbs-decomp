@@ -164,7 +164,7 @@ What to do with a frame difference:
   So when the helpers match their library copies and only the callers' frames are off, try the debug build's exact form of each helper.
 - **A local the DWARF lists, but the helper doesn't need, can move an inlined helper's stack objects.**
   Seen here: McmdAddAgeCounter's `s16 step;` (`step = cstep->para[0] >> 16;` then `age = (svoice->age >> 15) + step;`) moved `McmdSetADSRFromCtrl`'s inlined `ADSR_INFO` in MacHandleActive from 0x54 to the original's 0x58 (7 wrong lines to 4).
-  The other differences between our helpers' locals and the DWARF (McmdSetAgeCounterSpeed's `time`, McmdIfModulation's `mod`, DoPanningSetup's `u32 mstime`) changed nothing.
+  The other differences between our helpers' locals and the DWARF (McmdSetAgeCounterSpeed's `time`, McmdIfModulation's `mod`, DoPanningSetup's `u32 mstime`) changed nothing in the game, but musyxD.a's debug copy needed each of them.
 - **An unused local can still take frame space and push the other stack objects up.**
   Count the DWARF's locals of each name against ours: a local that the DWARF doesn't list is suspect, even when nothing reads it (`build/count_locals.py <unit>`, a scratch script, lists them per function).
   Seen here: with the `step` local above, MacHandleActive's two spill slots were at 0x78/0x7C and the original's at 0x74/0x78 (same frame size, 4 lines); removing an unused `u32 voiceid;` that the DWARF doesn't list took it to 0.

@@ -51,7 +51,7 @@ When a `clrlwi`/`extsh`/`addc` appears or vanishes, or registers move with no ot
   wrJetSkiCpu's author seems to use `int`; try it on a file's locals when registers resist.
 - **A `u32` local that holds a byte-sized index can be a `u8`**, even when it is set with a cast like `(u8)svoice->id`: the code is the same, but the local's rank changes.
   Seen here: `u8 v` instead of the reference's `u32 v` (a voice index that is stored into `u8` list fields) swapped `v` and the pool base into the original's registers (VoiceSetPriority, 14 wrong lines to 6, and to 0 with `v` declared after `vps` and `i`; found by `rewrite_search.py`).
-  Seen here too with a signed byte: `s8 mstime = (s8)cstep->para[1];` instead of the reference's `u32 mstime` swapped two volatile registers into place (DoPanningSetup, 7 wrong lines to 0; found by `rewrite_search.py`).
+  Not DoPanningSetup after all: `s8 mstime = (s8)cstep->para[1];` matched the game (7 wrong lines to 0, by `rewrite_search.py`), but our `width` and `mstime` were swapped; the debug copy matched only with the DWARF's `u32 mstime` for the time and `s32 width = (s8)cstep->para[1];`, which match the game too (see the chained assignment below).
 - **Values in `r3`-`r5` just before a call with no arguments are not evidence of parameters**: they are free volatile registers.
   Seen here: SynthInit kept three array addresses in `r3`-`r5` through a loop before `MacInit()`, and an earlier session had given MacInit three unused parameters for them, which put the addresses in `r6`-`r8`; `void MacInit(void)`, as in refs/pkmn-colosseum, matched both functions (26 wrong lines to 0).
 
@@ -112,7 +112,8 @@ When the `mr`/`fmr` around a compare and a branch is in another place.
   Seen here: `if ((sl = adsr->data.linear.slevel << 3) > 0x7FFF) sl = 0x7FFF;` matched HwSetADSR (3 wrong lines to 0), where `sl = ...; if (sl > 0x7FFF)` gave the copy.
   Seen here too with `srawi`: `if ((sl = (adsr.data.dls.slevel >> 2)) > 0x3ff)` with a `u32 sl` (McmdSetPitchADSR, 5 to 0 by try_variants; `s32 sl` gave `cmpwi` for the original's `cmplwi`).
   Before that, a ternary, a block-local `sl`, `u16`/`s32` types, `* 8` and `sl <<= 3` as its own statement didn't help, and the permuter only matched with a dead earlier assignment to `sl`.
-- **The same copy from a chained assignment**: `a[i] = w = expr;` gave `srwi r0; mr rW, r0; stwu rW`, and `w = expr; a[i] = w;` computed straight into `rW` (DoPanningSetup, 15 wrong lines to 7; then `s8` for the signed byte it reads, see Types, 7 to 0).
+- **The same copy from a chained assignment**: `a[i] = w = expr;` gave `srwi r0; mr rW, r0; stwu rW`, and `w = expr; a[i] = w;` computed straight into `rW` (DoPanningSetup, 15 wrong lines to 7).
+  The other order, `w = a[i] = expr;`, also computes straight into `rW`, and it was the source: `mstime = svoice->panTime[pi] = (u16)(cstep->para[0] >> 16);` matched the game and musyxD.a's debug copy, where `mstime = ...; svoice->panTime[pi] = mstime;` reads `mstime` once more and takes another register (see [headers-and-sdk.md](headers-and-sdk.md)).
 
 - **A pointer chosen by an `if`/`else` that gets `addi r0, ...; mr r29, r0`** is a ternary in the original: `addi r29, r3, lo` directly.
   Seen here: `volTab = voltab_index == 0 ? VolTab : DspDLSVolTab;` took SalCalcVolume from 121 wrong lines to 14.

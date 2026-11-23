@@ -90,6 +90,20 @@ The DSP library says `May 22 2001`, the dolsdk2001 date.
 - **The debug copy shows how each value reaches an expression, when the release build only shows a reordering.**
   At `-opt off` a `u8` variable is zero-extended (`clrlwi`) at each read in a compare or arithmetic, so a compare of its register without the `clrlwi` means the compare used the value of an assignment, not a read of the variable.
   Seen here: DoSetPitch's debug copy had `srwi r23, r0, 24; cmpw r24, r23` and then `clrlwi r0, r23, 24` for `oKey - key`; `if (key > (oKey = (svoice->sInfo >> 24) & 0xFF))` gave exactly that, and matched the game too, where every other spelling of the compare and the cast left two instructions swapped (the `& 0xFF` matters: with `(u8)` or no cast the assignment's value was read back with a `clrlwi`).
+- **The debug copy shows casts and assignments that the release build optimizes away.**
+  Seen here (synthmacros, each matched the debug copy and still matched the game):
+  `if ((addr = DataGetMacro(...)) != NULL)` gives `mr. r31, r3` where `addr = ...; if (addr != NULL)` gives `mr; cmplwi` (McmdIfKey, McmdIfVelocity, McmdIfModulation, McmdIfRandom);
+  `(u8)(x >> 8)` and `(x >> 8) & 0xFF` put the operands of a compare in other registers (McmdIfVelocity, McmdIfRandom);
+  `s16 step = (u16)(cstep->para[0] >> 16);` has no `extsh` at the assignment, where no cast or `(s16)` has one (McmdAddAgeCounter, McmdAddPriority);
+  `slevel = 4096.f * sScale;` and `(u16)(s32)(4096.f * sScale)` load the converted value into other registers (McmdSetADSR);
+  and two independent statements in the other order are two instructions in the other order (MacStart's `svoice->fxFlag = 1;` before `key &= 0x7f;`).
+- **At `-opt off` the saved registers go to variables by how often they are used, so the debug copy's registers count the reads of each variable.**
+  `allocate_saved_gprs` (`refs/mwcc/src/backend/CodeGen.c`) gives the next saved register to the parameter or local with the highest use count (`COptimizer_RecordObjectUse`), and a local wins a tie with a parameter.
+  The DWARF gives each variable's register, so a variable in a lower register than the DWARF says is read too often in our source, or another one too rarely.
+  Seen here: DoPanningSetup's debug copy had `cstep` in `r28` above `mstime` in `r27`; with `mstime = (u16)(...); svoice->panTime[pi] = mstime;` both had 3 uses and `mstime` won the tie, and `mstime = svoice->panTime[pi] = (u16)(cstep->para[0] >> 16);` (2 uses) matched both builds.
+  The DWARF registers also showed that our `width` and `mstime` were swapped: `mstime` is the time, stored into `panTime`.
+- **The debug copy has every `static` helper as its own function (`-inline off`), so it lists the helpers that the release build inlined.**
+  Seen here: musyxD.a has `mcmdPreAuxASelect`, `mcmdPreAuxBSelect` and `mcmdPostAuxBSelect`, which we had written as `SelectSource` calls in MacHandleActive's switch; as helpers like the other `Mcmd*Select` ones they matched the debug copy, and the game didn't change.
 - **The debug copy shows where an assert goes, which the release build can't.**
   Seen here: MacMakeActive, MacMakeInactive and MacSampleEndNotify check `macState` and return before the `addr` assert in musyxD.a; with the assert moved after the early return, all three matched the debug copy (81 to 84 of 96), and the game still matched.
 - **Runtime, MSL_C and MetroTRK come from melee first, then ac-decomp.**
