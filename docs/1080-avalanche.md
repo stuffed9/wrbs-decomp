@@ -2,6 +2,7 @@
 
 1080 Avalanche (`GTEE01`, GameCube, 2003) is the next game by NST, the studio that made WRBS.
 The dump is in `../GTEE01`, and the analysis workspace (dtk config, generated tables, scripts) is `../1080-decomp`, see its `README.md`.
+A Ghidra project of it, with the assert names and the names of shared WRBS functions applied, is `../1080-ghidra`.
 It has no symbols or map either, but its `main.dol` ships with its `NSTAssert` messages, which WRBS doesn't have.
 
 ## What 1080 gives us
@@ -54,7 +55,7 @@ Matches of small functions (under about 0x40 bytes) are often generic stubs that
   Only `UnpackTexPalette` (`QvInitTexPalette` in 1080) and `LoadFileCallback` still match.
   1080's `LoadFileCallback` equivalent sits in `quickView.c` right before `QvLoadInit` and `QvLoadFile`, but WRBS's `LoadFileAsync` family doesn't resemble those (ratio about 0.2), so the loader was rewritten.
 - **Assert style.** WRBS's surviving messages are `OSPanic(__FILE__, line, msg)` calls.
-  1080 uses an `NSTAssert(expr && "msg")` macro that prints `"NSTAssert Fail: " #expr`.
+  1080's `NSTAssert(expr && "msg")` compiles to the same call, `if (!(expr)) OSPanic(__FILE__, __LINE__, "NSTAssert Fail: " #expr)`, with the message inside the stringized expression.
   WRBS may have had an early form that compiled out in release, which would explain why it has so few messages.
 - The 1080 credits (`files/1080Data/Misc/credits.txt`) list the programmers SunTjen Fam, Sheldon Baines, Scott Bassett, Jonathan Johnson and Rory Johnston.
   1080 has `"(Talk to Sheldon)"` in an error message, like WRBS's `"Prasanna's private heap is empty"`.
