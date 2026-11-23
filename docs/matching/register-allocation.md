@@ -72,7 +72,6 @@ How MWCC orders the instructions of a block (read in `refs/mwcc/src/backend/Sche
 - **The peephole pass runs between the first scheduling and register allocation, and can move an instruction after it was scheduled.**
   When it folds two `rlwinm` (`srwi`, `clrlwi`, `extrwi`...) into one, it keeps the later instruction's position and deletes the earlier one.
   So a shift that comes later than ours, where ours fills a latency slot, can be a shift and a truncation (`clrlwi`) in the original that were folded into one.
-  Seen here, not solved: DoSetPitch's `srwi r4, r7, 24` comes after `add` in the original and fills the `mulli` slot in ours; writing the shift as signed, `(u8)((s32)svoice->sInfo >> 24)`, put a `clrlwi` exactly at the original's `srwi` position (as a check, not a fix), but no unsigned spelling kept that `clrlwi` until the peephole pass.
-  No other compiler version (1.0 to 1.3.2), `-proc 750`, or other `-O` flag gave the original's order, and `#pragma scheduling off` was far worse.
-  The permuter (10 minutes) matched it with `oKey = (frq = (u8)(svoice->sInfo >> 24));`: the `u8` value goes through a `u32` local, and its conversion back to `u8` is the `clrlwi` that gets folded.
-  That confirms the mechanism, but it is not the source: `frq` is dead there, and the debug build (where `frq` is `r27`) writes only `oKey` in that branch.
+  Seen here: DoSetPitch's `srwi r4, r7, 24` came after `add` in the original and filled the `mulli` slot in ours, with `oKey = (u8)(svoice->sInfo >> 24); if (key > oKey)`.
+  `if (key > (oKey = (svoice->sInfo >> 24) & 0xFF))` matched (2 wrong lines to 0, and the unit linked); the debug copy found it (see [headers-and-sdk.md](headers-and-sdk.md)).
+  On the way: no compiler version (1.0 to 1.3.2), `-proc 750` or `-O` flag gave the original's order, and the permuter's 10-minute match, `oKey = (frq = (u8)(svoice->sInfo >> 24));`, was a dead store that the debug copy ruled out.

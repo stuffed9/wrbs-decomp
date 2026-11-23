@@ -87,6 +87,9 @@ The DSP library says `May 22 2001`, the dolsdk2001 date.
   `-g` changes the code: parameter copies are kept and used (`addi r30, r4, 0`, then `lwz r0, 0x4(r30)`), and redundant moves before calls stay.
   Seen here: synthmacros matched 15 of 96 functions at plain `-O0`, 27 with the peephole pass, and 81 with `-g` too; the compiler version (1.0 to 1.2.5n) made no difference.
   seq, synthvoice, snd_synthapi and s_data then differed in 1 to 5 functions each.
+- **The debug copy shows how each value reaches an expression, when the release build only shows a reordering.**
+  At `-opt off` a `u8` variable is zero-extended (`clrlwi`) at each read in a compare or arithmetic, so a compare of its register without the `clrlwi` means the compare used the value of an assignment, not a read of the variable.
+  Seen here: DoSetPitch's debug copy had `srwi r23, r0, 24; cmpw r24, r23` and then `clrlwi r0, r23, 24` for `oKey - key`; `if (key > (oKey = (svoice->sInfo >> 24) & 0xFF))` gave exactly that, and matched the game too, where every other spelling of the compare and the cast left two instructions swapped (the `& 0xFF` matters: with `(u8)` or no cast the assignment's value was read back with a `clrlwi`).
 - **The debug copy shows where an assert goes, which the release build can't.**
   Seen here: MacMakeActive, MacMakeInactive and MacSampleEndNotify check `macState` and return before the `addr` assert in musyxD.a; with the assert moved after the early return, all three matched the debug copy (81 to 84 of 96), and the game still matched.
 - **Runtime, MSL_C and MetroTRK come from melee first, then ac-decomp.**
