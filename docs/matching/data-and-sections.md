@@ -7,7 +7,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   `const` initialized data goes to `.rodata`/`.sdata2` (float literals end up in `.sdata2`).
   So consecutive `f32` labels in `.sbss` that look like a `Vec` are separate globals: a `Vec` (12 bytes) would be in `.bss` and addressed with `lis; addi`, not `sda21` (wrAnimal's `AnimalRefPlayerPosX`, `Y`, `Z`, InitAnimals).
 - **Small arrays go to `.sdata` too.** An 8-byte table found in `.data` was declared without a size first (quickView's `VtxIndexTypes` and `VtxClrAttrs`, which binView reaches through separate bases).
-  An array declared without a size (`names[]`) always goes to `.data` (SMS).
+  An array declared without a size (`names[]`) goes to `.data` only when it is not `static` (SMS).
+  Seen here: wrAnimal's 4- and 8-byte animation name tables (`char* DuckAnimNames[] = {"fly2"};`) went to `.sdata` as `static` and to `.data` as globals, and then the TU's 0x5CC60 bytes of `.data` matched.
   Seen here for `const`: a 4-byte `const s8` table in `.rodata` (`lis; addi`) where every small `const` array goes to `.sdata2` (`li rX, Sym@sda21`), with `static`, without a size, local `static`, or 8 bytes long.
   `extern const s8 Table[];` before `const s8 Table[4] = {...};` put it in `.rodata` and matched (RiderUpdateRewardCeremony's stunt table), so the original probably declared it in a header.
   The three float tables of the same `.rodata` as one struct also put it there, but MWCC then shares one base between two of them in another function.
@@ -15,6 +16,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `static f32 sheepSound[3] = { -2021.18f, -6354.531f, 0.0f };` passed as `&sheepSound[0], &sheepSound[1], &sheepSound[2], &sheepSound[2]` to SoundStackPushAtPosition (InitAnimalsFromAnimalBuoys, 60 wrong lines to 46, the rest is pool offsets and jump-table labels).
 - **String literals of 8 bytes or less go to `.sdata`**, longer ones to `.data`, each in order of first use.
   Literals in a data initializer are emitted before the object (wrBreakable's `BreakableDefinitions` names).
+  The same literal twice in a TU is emitted once, before its first user: wrAnimal's `"stndlook"` comes before `BbearAnimNames`, and `PobearAnimNames` points to it too.
 - **A float constant in `.sdata`** (writable) instead of `.sdata2` is a temp made for a `const T*`/by-reference argument, not a literal (SMS, from C++ `const T&`; may not apply to C).
 - **The same float constant twice in one `.sdata2` range suggests a TU boundary, since MWCC merges equal constants within a TU.**
   Seen here: 0, 0.5, 1.0, 255, 33 and 63 appear in `0x80692828`-`0x80692894` (rain droplet functions) and again after it (jetski water effects); the `.sbss` (`RainSpawnAccumulatorMaybe` padded to 8) and `.rodata` agree, so wrRainDroplets.c split off from wrEffects.c at `0x8002EF00`.

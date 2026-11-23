@@ -23,7 +23,7 @@ typedef struct AnimalDefinition {
     s16 field3_0xe; // 0xE
     s16 numAnims; // 0x10
     u8 unk12[2]; // 0x12
-    char* animName; // 0x14
+    char** animNames; // 0x14, numAnims names
     AnimData** anims; // 0x18
     s16 collisionType; // 0x1C, 1 = OBBs, 5 = prisms
     s16 field10_0x1e; // 0x1E

@@ -49,7 +49,6 @@ extern TEXPalettePtr CurTexPalette;
 extern Scene* CurScenePtr;
 extern f32 SinTable[4096];
 
-extern AnimalDefinition AnimalDefinitionArray[MAX_ANIMAL_TYPES];
 extern AnimalDefinition* AnimalDefinitions;
 extern s16 AnimalTypes;
 extern s16 NumAnimals;
@@ -93,7 +92,6 @@ extern s32 NextGameState;
 extern s16 CourseId;
 extern s16 WeatherIndex;
 extern s16 GameKind_80690fe6;
-extern AnimalBuoy* CourseAnimalBuoyLists[][22]; // TODO: [21] is the list of REWARD_STATE, the rest by weather?
 extern AnimalBuoy* LoadedAnimalBuoys;
 extern s16 NumLoadedAnimalBuoys;
 extern s16 NumTutDolphinAnimals;
@@ -115,7 +113,8 @@ typedef struct CircleXZ {
     f32 z; // 0x8
 } CircleXZ;
 
-extern CircleXZ TutDolphinBlockedCircles[26];
+// .data and the first object of .rodata
+#include "wrAnimalData.h"
 
 // .bss: the statics come first, then the globals by first use
 static u8 AnimalTypeCounts[MAX_ANIMAL_TYPES + 1]; // the last one counts the unknown types
@@ -1169,7 +1168,6 @@ void LoadAnimalAnimation(AnimalDefinition* def, s16 animIdx, u8* file) {
     (*slot)->tracks = (AnimTrack**)(data + sizeof(AnimData));
 }
 
-// TODO: waits for .data: the original reaches the strings from the pool base lbl_8025FD60 (addis; subi)
 void VerifyQuickViewScene(QvStruct* qv) {
     if ((ScenePointer = qv->scenePtr) == NULL) {
         OSPanic("wrAnimal.c", 2638, "VerifyQuickViewScene(): Scene pointer is NULL!!!");

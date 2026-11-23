@@ -6,7 +6,7 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-430 functions: 376 open, 15 improved, 35 stuck, 4 data-blocked.
+425 functions: 375 open, 15 improved, 35 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -190,7 +190,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | waveBG | DrawOceanWaterMeshStrip_800156f8 | 35 | struct | 11 | 0x504 | 1 |  | open |  | TODO in the source |
 | wrjetskidraw | ParseJsrtplusHeader | 19 | struct | 12 | 0x74 | 1 |  | open |  | TODO in the source |
 | mathUnk_80099F88 | Camera_MTXPerspectiveOffset | 15 | struct | 12 | 0xB0 | 1 |  | open |  | TODO in the source |
-| wrAnimal | VerifyQuickViewScene | 12 | struct | 12 | 0xB8 | 1 |  | open |  | TODO in the source |
 | wrMainMenu | RecordsCycleCourse | 29 | struct | 12 | 0xC0 | 1 |  | open |  | TODO in the source |
 | wave | WavePatch_ComputeNormals | 74 | struct | 12 | 0x18C | 1 |  | open |  | TODO in the source |
 | wrMusic | PlayMusicStream | 12 | regs |  | 0x190 | 1 |  | open |  | TODO in the source |
@@ -427,10 +426,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrCamera | UpdateCameraInputAndTargets | 33 | struct | 17 | 0x650 | 1 | 2026-11-23 | stuck |  | hoist order; lfsu merge |
 | wrMainMenu | DrawExhibitionCourseSelectWeatherFadeOut | 20 | struct | 20 | 0x138 | 1 |  | stuck | weather-fades | shared TODO: frames 0x20 too small |
 | wrAudioVisualizer | AudioVisualizerUpdateSpectrum | 148 | struct | 26 | 0x2B8 | 1 | 2026-11-23 | stuck | blur-loops | registers, below pointer induction |
-| wrAnimal | InitAndLoadAnimals | 6 | struct | 6 | 0x138 | 1 | 2026-11-23 | data-blocked |  | wrAnimal .data not split |
-| wrAnimal | AllocateAnimalMatrixMemory | 8 | struct | 8 | 0x160 | 1 | 2026-11-23 | data-blocked |  | wrAnimal .data not split |
-| wrAnimal | InitAnimalsFromAnimalBuoys | 19 | struct | 18 | 0x198 | 1 | 2026-11-23 | data-blocked |  | wrAnimal .data not split |
-| wrAnimal | UpdateObjectAnimal | 21 | struct | 21 | 0x6DC | 1 | 2026-11-23 | data-blocked |  | wrAnimal .data not split |
 | wrSpatialSound | UpdateSoundSpatialization | 16 | struct | 2 | 0x354 | 2 | 2026-11-23 | improved |  | inst/pan registers swapped, 2 lines besides |
 | wrRaceSfx | CalcPositionalSfxParamsMaybe_8003b16c | 9 | regs |  | 0x320 | 2 | 2026-11-23 | improved |  | registers only |
 | wrAudioVisualizer | AudioVisualizerInit | 12 | regs |  | 0x28C | 2 | 2026-11-23 | improved | texel-copy-loop | registers only, GetTexel colouring |
