@@ -45,11 +45,11 @@ Matches of small functions (under about 0x40 bytes) are often generic stubs that
 
 ## Hints for WRBS
 
-- **The password code was a library file.**
+- **The password code moved to a library file after WRBS.**
   In 1080, `encryptData` (named by its assert), the function after it (WRBS's `DecryptData`), `dataToStr` and `strToData` are all in `NSTMath.c`, with vector and interpolation helpers.
-  In WRBS the four are contiguous at `0x800D1170`-`0x800D2E38`, inside the current `wrMemCard.c` split.
-  They may be their own TU (an early `NSTMath.c`), which is worth checking when we split `wrMemCard.c`.
-  1080's names are camelCase (`encryptData`, `dataToStr`, `strToData`), so the original name of `DecryptData` is likely `decryptData`, but 1080 has no assert in it to prove that.
+  In WRBS they are in `wrMemCard.c`, not in a TU of their own: their `OSPanic` calls pass the same `"wrMemCard.c"` string as `MemCardInit` (the only copy in the binary, in the one string pool of the TU), and their line numbers (514 to 628) fit in order before `MemCardInit`'s 963 and `MemCardUpdate`'s 1825.
+  So NST moved them out of the memory card code for 1080.
+  1080's names are camelCase (`encryptData`, `dataToStr`, `strToData`), so the original name of `DecryptData` is likely `decryptData`, but neither game has a string to prove it.
 - **QuickView changed a lot.**
   WRBS's `quickView.c`/`binView.c` load the older binary scene format; 1080's `quickView.c` uses the newer "Gex" format (`.geo`, `.mtl`, `.tpl`) with materials, TEV setups and object instances.
   Only `UnpackTexPalette` (`QvInitTexPalette` in 1080) and `LoadFileCallback` still match.
