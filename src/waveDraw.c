@@ -174,8 +174,6 @@ extern void* lbl_80691114[2]; // the two buffers of the radial gradient texture
 extern s8 lbl_8069111C;       // the buffer that WaterGradientTexObj shows
 extern u8* lbl_80691120;      // where UpdateWaterRadialGradientTexIncremental writes next, in the other buffer
 extern s16 lbl_80691124;      // the next row of the other buffer
-extern f32 WaterGradientDistTable[65][65]; // fabricated name, CurWaterGradient + 0x660: distance from the center
-extern GXTexObj WaterGradientTexObj;       // fabricated name, CurWaterGradient + 0x4AB0
 extern void* WaterReflectionTexBuffer;
 extern u8* HeightRampTexData;
 extern u8* WaterHeightmapTexData;
@@ -193,8 +191,9 @@ void UpdateWaterRadialGradientTexIncremental(void);
 
 // The .bss of the water, from CurWaterGradient to lbl_8039E200 in the original's order: with all of it defined
 // here the functions reach it from one pooled base.
-WaterGradientParams CurWaterGradient;
-u8 lbl_803997A0[0x4844]; // the save buffer of SaveOrRestoreStrongwaterKeepOverlayTexPatch, and WaterGradientDistTable
+static WaterGradientParams CurWaterGradient;
+static u8 OverlayTexPatchSave[0x640];          // fabricated name: SaveOrRestoreStrongwaterKeepOverlayTexPatch's buffer
+static f32 WaterGradientDistTable[65][65];     // fabricated name: distance from the center
 GXTexObj ProjectedOverlayTexObj;
 Mtx WorldToCourseMapTexMtx;
 GXTexObj lbl_8039E034;
@@ -208,7 +207,8 @@ Mtx lbl_8039E134;
 Mtx WorldYToHeightRampTexMtx;
 Mtx WorldYToHeightRampTexMtx_Bias5;
 Mtx WorldXZToWavePatchUVTexMtx;
-Mtx lbl_8039E200;
+Mtx lbl_8039E200 ATTRIBUTE_ALIGN(32);
+GXTexObj WaterGradientTexObj; // fabricated name
 
 // Draws the jetski reflection texture on a 16x16 piece of the wave patch, around the point halfway
 // between pos and where the segment from top to pos crosses the water.
@@ -476,8 +476,7 @@ void SampleOverlayTexAlphaAtCameras(void) {
 // Sets up the water textures of the course: the projected overlay texture and its matrix (cast along the sun), the
 // distance table of the radial gradient, the environment map, the screen copy and reflection textures, and the
 // water effects that the weather enables.
-// TODO: the original reaches every texture object and the matrix from the pooled `.bss` base (`CurWaterGradient`),
-// which needs the TU's `.bss` defined; the rest has the original's operations, not yet checked line by line.
+// TODO: 107 lines with the .bss pool laid out; the rest has the original's operations, not yet checked line by line.
 void InitWaterRendering(void) {
     s16 i;
     s16 j;
@@ -714,9 +713,8 @@ void RenderWaterHeightmapToTexture(void) {
     }
 }
 
-// TODO: the original reaches the matrices from the TU's pooled .bss base (CurWaterGradient), which needs
-// the .bss laid out in the original's order (first use in code, so InitWaterRendering and the other
-// functions above must come first); the frame is 0x10 smaller
+// TODO: the .bss pool is laid out, but the code still differs (the .data pool starts at CourseBounds in the
+// original, see todo.md); the frame is 0x10 smaller
 void UpdateWaterTexGenMatrices(void) {
     f32 lo;
     f32 range;
@@ -1280,8 +1278,8 @@ void DrawWaterReflectionToTexture(void) {
 // Sets up the GX state to draw the water surface: the lighting, the TEV stages, the texgens and their matrices,
 // and the textures.
 // TODO: every instruction matches apart from:
-// - the pool offsets: the original reaches the .bss from CurWaterGradient (WaterGradientTexObj too) and the
-//   .data from CourseBounds; ours start the pools elsewhere, until the unit's .bss and .data are laid out.
+// - the .data pool offsets: the original's pool starts at CourseBounds, 0xF0 bytes after ours, because
+//   JetSkiShadowIndTexMtxPerCourse is probably in another TU (see todo.md).
 // - the registers: the original keeps the .bss pool in r30 and the 0x4330 of the int-to-float conversions in
 //   r28, ours the other way round; and `addi r5, r25, 0` where ours has `mr r5, r25` for nextIdx.
 // - the frame: _pad1, _pad2 and PAD_STACK stand for 0x2C bytes that the original has and we can't explain.
@@ -1756,9 +1754,7 @@ void SetupWaterSurfaceDraw(void) {
 // Fills the 128x128 RGBA8 radial gradient texture of the water from the weather's gradient: the color
 // blends between the three stops by the distance from the center, and the alpha falls off as a cosine
 // up to alphaRadius.
-// TODO: the original reaches WaterGradientDistTable and WaterGradientTexObj from the pooled .bss base
-// (CurWaterGradient); with them as offsets of it, only the color loop's addresses and the order of the
-// constant loads differ.
+// TODO: registers only.
 void InitWaterRadialGradientTex(void) {
     f32 val;
     f32 colors[3][3];
@@ -1836,7 +1832,7 @@ void InitWaterRadialGradientTex(void) {
 // Fills 4 rows of the hidden buffer of the radial gradient texture per call, like InitWaterRadialGradientTex.
 // When the buffer is full it is shown, and CurWaterGradient moves towards the second gradient of the weather
 // by the progress of the race.
-// TODO: as in InitWaterRadialGradientTex, only the pooled .bss base and what follows from it differ.
+// TODO: registers, and a `li 0` that the original gives its own saved register.
 void UpdateWaterRadialGradientTexIncremental(void) {
     f32 val;
     f32 colors[3][3];
@@ -1949,7 +1945,7 @@ void BlendTexObjData(GXTexObj* a, GXTexObj* b, u8 t, GXTexObj* dst) {
 // changes, or restores them
 // TODO: texObj is never initialized, so the width of the save buffer is garbage (a game bug?)
 void SaveOrRestoreStrongwaterKeepOverlayTexPatch(s32 restore) {
-    u8* save = lbl_803997A0;
+    u8* save = OverlayTexPatchSave;
     s16 dx;
     s16 dy;
     u8* tex;

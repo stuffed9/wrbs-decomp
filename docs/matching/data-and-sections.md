@@ -20,6 +20,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: 0, 0.5, 1.0, 255, 33 and 63 appear in `0x80692828`-`0x80692894` (rain droplet functions) and again after it (jetski water effects); the `.sbss` (`RainSpawnAccumulatorMaybe` padded to 8) and `.rodata` agree, so wrRainDroplets.c split off from wrEffects.c at `0x8002EF00`.
   Seen here: in the old wrAnim range, 1/16, 1/127, 0.5, 3.0 and the int-to-float constant appear before and after 0x80692C28, and no function uses constants from both groups, so it became two TUs at OrthonormalizeBoneFrame (0x80049F70).
   The 4 zero bytes at 0x80692C24 before a `float` are the padding at the end of the first TU's pool, and the second TU's compiled pool has the same order as the original.
+  Seen here too, not split yet: waveDraw's first two functions (DrawJetSkiShadow, SetupJetSkiShadowDraw) use only 0x80692630-0x8069267F, and 0.5, 0, 1.0, -1.0, 45, 50 and the int-to-float constant come again right after; waveDraw's `.data` pool also starts after their table (see the pooled `.bss` base note below, which holds for `.data` too).
 - **A pooled `.bss` base that is not at the start of the TU's `.bss` means a TU boundary.**
   Seen here: wrLighthouse's viewport functions address their statics from `WindowViewportTables`, 0x58 bytes after the lighthouse globals.
   So they are a separate TU (wrViewport.c), and the pool begins at its first static.
@@ -67,6 +68,16 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A small array in `.data` too.**
   Seen here: tables of 8 bytes or less between big lists went to `.sdata` and moved everything after them by 0x1C.
   `extern T name[];` before a non-`static` definition keeps them in `.data`, in order, and in the pool; `static T name[];` is an error ("data type is incomplete") (wrSetCourse).
+- **Gaps in `.bss` before a 32-byte-aligned address, and at the end of the section, can be one `ATTRIBUTE_ALIGN(32)` object.**
+  Seen here: waveDraw's pool had 0xC unreferenced bytes before `lbl_8039E200` (0x8039E200) and 0x10 after its last object; `Mtx lbl_8039E200 ATTRIBUTE_ALIGN(32);` gave both, since the alignment also rounds the section's size (InitWaterHeightmapTextures and the radial gradient functions, with the statics declared first).
+- **A `static` object can't be declared before its definition**: `static s16 t[5];` and then `static s16 t[5] = {...};` is an error in MWCC (`object 't' redefined`), and so is the same with `const`.
+  `extern s16 t[];` before and a non-static definition after works, and the object goes where it is defined, in `.data` and in `.rodata` alike: the declaration doesn't fix its place.
+  Seen here: wrMainMenu's `CourseIconX*` tables come after CourseSelectUpdate's jump table in the original, so they are defined after that function and declared `extern` before it; that made the unit's `.data` match the DOL.
+- **A `.rodata` table of strings puts its literals in `.data` where the table is defined.**
+  Seen here: wrMainMenu's `CharMoviesPathArray` in a generated header of the whole `.rodata` at the top of the file put its 8 movie paths first in `.data`; the original has them near CharacterSelectUpdate, its user.
+  Including the `.rodata` from that table on just before CharacterSelectUpdate kept the `.rodata` layout and moved the literals to their place.
+  The first users of the `.rodata` objects rise with their addresses, so the original defined each one near its user.
+- **A function-local `static` in `.data` goes after the file-scope objects**, as in `.bss`: waveDraw's `JetSkiShadowIndTexMtxPerCourse`, first in the original's `.data`, moved behind the other tables as a local of SetupJetSkiShadowDraw.
 - **A small array in `.bss` was declared without a size first.**
   Seen here: `s16 WaterLevelPerLap[3]` (6 bytes) is in the original's `.bss`, and only comes out there (and in the pool) with an `extern s16 WaterLevelPerLap[];` before the definition, probably from a header (wrWater).
 - **Initialized `.sdata` objects and string literals interleave in source order.**

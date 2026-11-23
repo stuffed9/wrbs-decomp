@@ -223,12 +223,6 @@ extern s16 lbl_8069170A;
 extern s16 lbl_806917C0;
 extern s16 lbl_806917C2;
 extern f32 lbl_806917C4;
-// TODO: .data statics after CharacterStatBarValues (pooled from it in the original): the championship weather
-// forecasts, one weather per race, for each career points bracket.
-extern u8 ChampionshipForecastsLow[64][8];
-extern u8 ChampionshipForecastsMid[64][8];
-extern u8 ChampionshipForecastsHigh[64][8];
-extern u8 ChampionshipForecastsRandom[10][8];
 extern s16 lbl_8069171E;
 extern u16 lbl_80691DBE;
 extern u16 lbl_80691DC0[4];
@@ -248,7 +242,6 @@ extern s16 MenuTransitionState;
 extern s16 RecordsTabSelectionMaybe;
 extern s16 MultiplayerCustomizeCursorRow[4];
 extern s16 MultiplayerCharSelectUseSnapshot;
-extern u32 CustomColorSwatchColors[8][4];
 extern f32 SinTable[4096];
 extern s16 lbl_806917A8;
 extern s16 WentForwardBackwardInMenus;
@@ -286,19 +279,91 @@ static s16 CharacterStatBarValues[8][5] = {
     { 8, 7, 8, 7, 7 }, { 11, 4, 5, 5, 12 }, { 4, 10, 7, 12, 4 }, { 7, 9, 11, 8, 5 },
 };
 
-// TODO: .data, pooled from CharacterStatBarValues in the original (0x802D70E0...); not laid out in order yet.
-static s16 CourseFrameSlideX[20] = { 42, 43, 45, 48, 53, 60, 70, 83, 98, 118, 140, 160, 175, 188, 198, 205, 210, 213, 215, 216 };
-static s16 MainMenuModeIconDescriptors[7] = { 2, 7, 6, 4, 3, 8, 5 };
-static s16 MainMenuModeNameDescriptors[7] = { 9, 14, 13, 11, 10, 15, 12 };
-static s16 MainMenuModeIconY[7] = { 87, 140, 193, 246, 302, 342, 382 };
-static s16 MainMenuModeNameY[7] = { 104, 157, 210, 263, 320, 360, 400 };
-static s16 OptionsSubmenuDescriptorsPassword[6] = { 29, 30, 16, 25, 31, 17 };
-static s16 OptionsSubmenuDescriptors[5] = { 30, 16, 25, 31, 17 };
+// The custom colors of the character select, [character][color].
+static u32 CustomColorSwatchColors[8][4] = {
+    { 0xFF0909FF, 0x0E69FFFF, 0xC7C7C7FF, 0xFFDE00FF },
+    { 0x01EE07FF, 0xFF7E2CFF, 0x006EE4FF, 0xF9F400FF },
+    { 0xF20034FF, 0xFFE12DFF, 0xAF23F0FF, 0xFF820AFF },
+    { 0xFBDB00FF, 0x002AF6FF, 0xF60016FF, 0x8901E8FF },
+    { 0xB302F9FF, 0x024DF9FF, 0x00B03BFF, 0xCB1C1CFF },
+    { 0x2D48DAFF, 0xF02525FF, 0x7E1696FF, 0xFF6E1AFF },
+    { 0x003AB2FF, 0x722D86FF, 0x37862DFF, 0xAE0505FF },
+    { 0xED0000FF, 0x4696FFFF, 0xD278FFFF, 0x32C850FF },
+};
 
-static s16 CourseIconXNormal[5] = { 252, 300, 348, 396, 489 };
-static s16 CourseIconXHard[6] = { 228, 276, 324, 372, 420, 513 };
-static s16 CourseIconXExpert[7] = { 204, 252, 300, 348, 396, 444, 537 };
-static s16 CourseIconXFreeRoam[8] = { 180, 228, 276, 324, 372, 464, 512, 560 };
+// fabricated name: no code reads it; its only long name, "Cloudy-Rainy", comes first in .data.
+static char* WeatherDebugNames[5] = { "Sunny", "Cloudy", "Cloudy-Rainy", "Rainy", "Stormy" };
+
+// The championship weather forecasts, one weather per race, for each career points bracket.
+static u8 ChampionshipForecastsLow[64][8] = {
+    { 0, 0, 1, 3, 0, 0, 0, 0 }, { 0, 0, 1, 0, 0, 0, 0, 0 }, { 0, 1, 0, 3, 0, 0, 0, 0 }, { 0, 0, 1, 0, 3, 0, 0, 0 },
+    { 0, 3, 0, 1, 3, 0, 0, 0 }, { 0, 1, 0, 0, 1, 0, 0, 0 }, { 1, 0, 3, 0, 0, 0, 0, 0 }, { 0, 3, 0, 1, 3, 0, 0, 0 },
+    { 0, 1, 0, 3, 0, 0, 0, 0 }, { 1, 1, 0, 1, 0, 0, 0, 0 }, { 0, 3, 0, 1, 1, 0, 0, 0 }, { 0, 1, 0, 3, 0, 0, 0, 0 },
+    { 1, 0, 1, 0, 3, 0, 0, 0 }, { 1, 0, 0, 3, 0, 0, 0, 0 }, { 0, 0, 0, 1, 3, 0, 0, 0 }, { 0, 1, 0, 0, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 1, 0, 0, 3, 0, 0, 0 }, { 3, 3, 1, 0, 0, 0, 0, 0 }, { 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 3, 0, 0, 1, 0, 0, 0 }, { 3, 0, 1, 0, 0, 0, 0, 0 }, { 0, 1, 1, 1, 1, 0, 0, 0 }, { 0, 1, 0, 1, 0, 0, 0, 0 },
+    { 3, 0, 1, 0, 1, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0 }, { 1, 0, 0, 1, 0, 0, 0, 0 }, { 0, 0, 1, 3, 1, 0, 0, 0 },
+    { 0, 1, 0, 1, 3, 0, 0, 1 }, { 0, 1, 1, 1, 0, 0, 0, 0 }, { 0, 0, 3, 1, 0, 0, 0, 0 }, { 1, 3, 0, 0, 1, 0, 1, 0 },
+    { 0, 1, 2, 0, 1, 3, 1, 0 }, { 2, 0, 1, 0, 0, 0, 1, 0 }, { 0, 0, 2, 0, 3, 3, 1, 1 }, { 2, 3, 0, 0, 4, 0, 3, 2 },
+    { 1, 1, 4, 0, 0, 3, 3, 0 }, { 0, 0, 1, 0, 0, 0, 3, 3 }, { 2, 0, 4, 3, 0, 3, 3, 1 }, { 0, 2, 4, 0, 2, 0, 3, 0 },
+    { 0, 0, 2, 2, 0, 1, 3, 3 }, { 2, 0, 4, 0, 1, 0, 3, 0 }, { 0, 1, 0, 2, 4, 1, 3, 2 }, { 1, 0, 1, 0, 2, 0, 2, 0 },
+    { 0, 2, 4, 1, 0, 2, 2, 1 }, { 1, 0, 0, 2, 0, 0, 2, 1 }, { 0, 1, 4, 0, 2, 2, 2, 2 }, { 2, 0, 1, 4, 0, 0, 2, 0 },
+    { 0, 0, 0, 1, 1, 2, 2, 3 }, { 0, 2, 0, 4, 2, 0, 2, 0 }, { 2, 0, 4, 0, 0, 2, 0, 0 }, { 0, 2, 4, 1, 0, 0, 2, 0 },
+    { 0, 0, 1, 0, 3, 0, 0, 2 }, { 1, 1, 0, 3, 0, 3, 1, 3 }, { 0, 1, 1, 0, 0, 4, 0, 0 }, { 1, 0, 1, 1, 0, 0, 0, 1 },
+    { 2, 0, 0, 1, 1, 0, 0, 0 }, { 1, 0, 0, 0, 2, 4, 0, 2 }, { 0, 0, 2, 0, 0, 1, 1, 0 }, { 1, 3, 4, 0, 0, 0, 1, 1 },
+    { 0, 0, 0, 3, 0, 4, 2, 2 }, { 2, 3, 1, 0, 4, 2, 2, 0 }, { 0, 0, 2, 0, 2, 2, 4, 4 }, { 1, 2, 0, 2, 2, 0, 2, 4 },
+};
+
+static u8 ChampionshipForecastsMid[64][8] = {
+    { 1, 0, 2, 4, 3, 0, 2, 0 }, { 0, 0, 1, 0, 3, 0, 0, 0 }, { 0, 3, 0, 2, 0, 1, 2, 0 }, { 1, 0, 3, 0, 0, 0, 0, 0 },
+    { 0, 0, 0, 3, 0, 0, 2, 0 }, { 2, 1, 0, 0, 3, 0, 0, 0 }, { 0, 0, 1, 3, 0, 3, 0, 0 }, { 2, 1, 0, 0, 0, 0, 3, 0 },
+    { 0, 0, 2, 0, 0, 2, 0, 0 }, { 1, 0, 0, 2, 0, 0, 0, 0 }, { 0, 2, 0, 0, 4, 0, 2, 0 }, { 1, 0, 0, 0, 0, 2, 0, 0 },
+    { 1, 2, 0, 0, 2, 4, 0, 0 }, { 0, 0, 0, 2, 0, 0, 0, 0 }, { 0, 0, 2, 0, 0, 2, 0, 0 }, { 1, 2, 0, 1, 3, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0 }, { 1, 1, 2, 3, 0, 0, 4, 3 }, { 0, 0, 1, 2, 3, 4, 0, 2 }, { 3, 2, 0, 1, 2, 3, 0, 0 },
+    { 1, 0, 4, 0, 1, 2, 3, 0 }, { 0, 0, 2, 4, 0, 0, 1, 2 }, { 2, 3, 3, 3, 3, 3, 3, 3 }, { 1, 3, 0, 3, 0, 3, 0, 3 },
+    { 0, 0, 3, 0, 3, 0, 3, 0 }, { 0, 2, 2, 2, 2, 2, 2, 2 }, { 1, 2, 0, 2, 1, 4, 0, 2 }, { 0, 0, 2, 0, 2, 0, 2, 0 },
+    { 0, 1, 4, 0, 0, 0, 0, 3 }, { 1, 2, 1, 2, 4, 0, 0, 0 }, { 1, 3, 2, 1, 0, 4, 0, 0 }, { 1, 0, 3, 2, 1, 0, 0, 0 },
+    { 1, 0, 0, 3, 2, 1, 0, 0 }, { 0, 0, 2, 2, 3, 2, 1, 0 }, { 2, 0, 0, 3, 0, 3, 2, 1 }, { 0, 0, 2, 3, 3, 0, 0, 2 },
+    { 0, 1, 0, 3, 0, 4, 2, 0 }, { 3, 0, 1, 0, 3, 2, 0, 0 }, { 0, 0, 0, 3, 0, 0, 0, 1 }, { 0, 2, 0, 2, 0, 3, 1, 0 },
+    { 0, 0, 2, 0, 0, 1, 0, 0 }, { 2, 3, 2, 3, 1, 3, 2, 3 }, { 0, 1, 3, 2, 3, 1, 3, 2 }, { 0, 0, 1, 0, 2, 0, 1, 0 },
+    { 2, 2, 0, 1, 0, 2, 0, 1 }, { 0, 0, 2, 0, 0, 3, 0, 3 }, { 0, 3, 0, 4, 0, 0, 3, 0 }, { 3, 0, 3, 0, 0, 3, 0, 0 },
+    { 0, 2, 0, 4, 3, 0, 0, 1 }, { 2, 0, 0, 2, 2, 0, 4, 0 }, { 0, 3, 2, 0, 0, 2, 0, 0 }, { 3, 2, 0, 0, 0, 0, 2, 0 },
+    { 2, 0, 0, 4, 0, 2, 0, 2 }, { 0, 3, 0, 4, 0, 4, 2, 1 }, { 0, 3, 3, 0, 2, 0, 1, 0 }, { 1, 0, 3, 3, 0, 0, 1, 1 },
+    { 0, 2, 0, 3, 3, 0, 0, 0 }, { 2, 0, 0, 4, 3, 3, 1, 1 }, { 0, 0, 4, 2, 0, 3, 3, 0 }, { 3, 0, 0, 0, 0, 0, 3, 3 },
+    { 0, 4, 0, 2, 3, 1, 2, 2 }, { 4, 0, 0, 3, 0, 2, 2, 0 }, { 0, 0, 3, 0, 2, 2, 1, 0 }, { 2, 3, 0, 2, 2, 0, 1, 0 },
+};
+
+static u8 ChampionshipForecastsHigh[64][8] = {
+    { 0, 4, 2, 0, 4, 0, 2, 1 }, { 0, 0, 2, 4, 4, 3, 1, 2 }, { 0, 1, 3, 2, 3, 4, 4, 3 }, { 0, 0, 4, 0, 0, 0, 0, 4 },
+    { 0, 2, 2, 4, 0, 0, 0, 0 }, { 0, 2, 3, 0, 4, 0, 1, 1 }, { 0, 2, 0, 4, 0, 4, 0, 2 }, { 0, 1, 0, 2, 0, 1, 4, 0 },
+    { 0, 1, 2, 3, 4, 4, 4, 4 }, { 0, 0, 2, 3, 4, 1, 4, 3 }, { 0, 2, 3, 4, 2, 0, 3, 0 }, { 0, 1, 3, 4, 4, 3, 0, 1 },
+    { 0, 1, 2, 4, 3, 0, 4, 2 }, { 0, 0, 2, 3, 3, 0, 3, 2 }, { 0, 1, 3, 2, 4, 4, 4, 0 }, { 0, 3, 3, 4, 4, 2, 2, 0 },
+    { 0, 3, 0, 3, 0, 3, 0, 3 }, { 0, 1, 2, 3, 4, 0, 2, 4 }, { 0, 0, 1, 2, 3, 4, 0, 2 }, { 0, 0, 0, 1, 2, 3, 4, 1 },
+    { 0, 2, 0, 0, 1, 2, 3, 4 }, { 0, 4, 2, 0, 3, 0, 1, 2 }, { 0, 4, 1, 4, 4, 3, 4, 4 }, { 0, 4, 0, 4, 0, 4, 2, 4 },
+    { 0, 0, 4, 0, 4, 0, 4, 0 }, { 0, 3, 3, 3, 3, 3, 3, 3 }, { 0, 3, 0, 3, 0, 3, 2, 3 }, { 0, 0, 3, 0, 3, 0, 3, 4 },
+    { 0, 1, 4, 2, 0, 3, 4, 3 }, { 0, 2, 1, 4, 0, 3, 2, 4 }, { 0, 3, 2, 1, 0, 2, 3, 0 }, { 0, 4, 3, 2, 1, 0, 3, 2 },
+    { 4, 2, 4, 2, 4, 2, 4, 2 }, { 0, 0, 3, 4, 3, 2, 1, 0 }, { 2, 0, 4, 0, 4, 3, 2, 1 }, { 0, 2, 0, 4, 3, 0, 4, 2 },
+    { 3, 1, 4, 3, 0, 0, 2, 0 }, { 0, 2, 1, 4, 3, 2, 0, 1 }, { 3, 0, 4, 3, 0, 2, 0, 1 }, { 0, 2, 0, 1, 0, 2, 3, 4 },
+    { 2, 0, 2, 0, 3, 1, 0, 4 }, { 0, 3, 2, 3, 4, 3, 4, 3 }, { 1, 4, 3, 2, 3, 4, 3, 2 }, { 0, 0, 4, 0, 4, 0, 4, 0 },
+    { 0, 4, 0, 1, 0, 4, 0, 1 }, { 1, 4, 2, 4, 2, 4, 2, 4 }, { 0, 4, 0, 4, 0, 4, 0, 4 }, { 0, 4, 3, 2, 1, 0, 4, 2 },
+    { 0, 3, 3, 3, 3, 3, 3, 3 }, { 1, 2, 4, 4, 4, 3, 4, 4 }, { 0, 1, 3, 2, 4, 4, 4, 4 }, { 4, 3, 2, 1, 2, 2, 3, 4 },
+    { 0, 4, 3, 2, 0, 1, 3, 4 }, { 0, 1, 2, 3, 4, 3, 2, 1 }, { 0, 4, 0, 4, 0, 4, 0, 4 }, { 0, 1, 0, 1, 0, 1, 0, 1 },
+    { 2, 3, 4, 2, 3, 4, 2, 3 }, { 4, 3, 4, 3, 4, 3, 4, 3 }, { 3, 4, 3, 4, 3, 4, 3, 4 }, { 0, 0, 0, 0, 0, 0, 0, 0 },
+    { 1, 1, 1, 1, 1, 1, 1, 1 }, { 2, 2, 2, 2, 2, 2, 2, 2 }, { 3, 3, 3, 3, 3, 3, 3, 3 }, { 4, 4, 4, 4, 4, 4, 4, 4 },
+};
+
+static u8 ChampionshipForecastsRandom[10][8] = {
+    { 0, 4, 2, 0, 4, 0, 2, 1 }, { 0, 0, 2, 4, 4, 3, 1, 2 }, { 0, 1, 3, 2, 3, 4, 4, 3 }, { 0, 0, 4, 0, 0, 0, 0, 4 },
+    { 0, 2, 2, 4, 0, 0, 0, 0 }, { 0, 2, 3, 0, 4, 0, 1, 1 }, { 0, 2, 0, 4, 0, 4, 0, 2 }, { 0, 1, 0, 2, 0, 1, 4, 0 },
+    { 0, 1, 2, 3, 4, 4, 4, 4 }, { 0, 0, 2, 3, 4, 1, 4, 3 },
+};
+static s16 CourseFrameSlideX[20] = { 42, 43, 45, 48, 53, 60, 70, 83, 98, 118, 140, 160, 175, 188, 198, 205, 210, 213, 215, 216 };
+
+// fabricated: "***** %s\n" sits here in .data with no code that reads it, the string of a function that the
+// linker stripped (see "Stripped functions leave their strings" in docs/matching/data-and-sections.md).
+static void StrippedPrintWeatherName(s32 weather) {
+    OSReport("***** %s\n", WeatherDebugNames[weather]);
+}
 static s16 ExhibitionCourseIconX[1] = { 370 }; // .sdata
 static s16 ChampionshipSubmenuDescriptors[4] = { 18, 26, 22, 19 }; // .sdata
 static s16 StuntSubmenuDescriptors[3] = { 28, 24, 21 }; // .sdata
@@ -1690,9 +1755,15 @@ void MainMenuSubmenuUpdate(void) {
     }
 }
 
-// TODO: the tables are .data, pooled from CharacterStatBarValues + 0x900 in the original.
 // The game mode list: the items that aren't selected first, faded, then the selected one, which slides left when
 // its submenu opens.
+static s16 MainMenuModeIconDescriptors[7] = { 2, 7, 6, 4, 3, 8, 5 };
+static s16 MainMenuModeNameDescriptors[7] = { 9, 14, 13, 11, 10, 15, 12 };
+static s16 MainMenuModeIconY[7] = { 87, 140, 193, 246, 302, 342, 382 };
+static s16 MainMenuModeNameY[7] = { 104, 157, 210, 263, 320, 360, 400 };
+static s16 OptionsSubmenuDescriptorsPassword[6] = { 29, 30, 16, 25, 31, 17 };
+static s16 OptionsSubmenuDescriptors[5] = { 30, 16, 25, 31, 17 };
+
 void MainMenuGameModeListDraw(void) {
     int i;
 
@@ -1976,6 +2047,8 @@ void ExitCharacterSelectMenu(void) {
 // The single player character select. A picks the character (and goes on to the course select, or straight to
 // the race), Z opens the customize screen, B goes back. The selected character's music and movie start after a
 // moment on the same character.
+#include "wrMainMenuData2.h"
+
 void CharacterSelectUpdate(void) {
     s32 music;
     s32 character;
@@ -3711,8 +3784,8 @@ void DrawMultiplayerCharSelectPickPanel(s32 port) {
     }
 }
 
-// TODO: the original reads CustomColorSwatchColors from the pooled .data base (CharacterStatBarValues + 0x50), which
-// changes the scheduling of the prologue; its frame is 8 bytes bigger.
+// TODO: the original builds the pooled .data base (CharacterStatBarValues) in the prologue, scheduled differently
+// from ours, and its frame is 8 bytes bigger.
 void DrawMultiplayerCustomColorSwatches(s32 port) {
     s32 xs[4] = { 194, 504, 194, 504 };
     s32 ys[4] = { 142, 142, 322, 322 };
@@ -4991,6 +5064,11 @@ void CourseSelectExhibitionUpdate(void) {
     }
 }
 
+extern s16 CourseIconXNormal[];
+extern s16 CourseIconXHard[];
+extern s16 CourseIconXExpert[];
+extern s16 CourseIconXFreeRoam[];
+
 void CourseSelectUpdate(void) {
     s32 prevState;
 
@@ -5028,7 +5106,12 @@ void CourseSelectUpdate(void) {
     MenuMovieFadeUpdate();
 }
 
-// TODO: frame-only (0x40 bytes short) apart from the pooled .data x tables. The original converts the place badge's
+s16 CourseIconXNormal[5] = { 252, 300, 348, 396, 489 };
+s16 CourseIconXHard[6] = { 228, 276, 324, 372, 420, 513 };
+s16 CourseIconXExpert[7] = { 204, 252, 300, 348, 396, 444, 537 };
+s16 CourseIconXFreeRoam[8] = { 180, 228, 276, 324, 372, 464, 512, 560 };
+
+// TODO: frame-only (0x40 bytes short). The original converts the place badge's
 // y to float at run time, hoisted out of the loop, so it is not a literal there: `y` set before the second loop
 // gives the same code, but it may be an inline's int parameter, which would also explain the frame.
 // The championship's course icons: the unraced ones, then the raced ones with their finishing place, then the
@@ -5112,7 +5195,7 @@ void DrawChampionshipCourseIcons(void) {
     }
 }
 
-// TODO: the x tables are .data (pooled from CharacterStatBarValues + 0xA5C...), and the frame is 8 bytes short.
+// TODO: frame-only, 8 bytes short.
 // The course icons: first the unselected ones (faded) and the locked ones, then the selected one.
 void DrawCourseIcons(void) {
     s16 i;
@@ -7645,8 +7728,8 @@ void ResetCharacterAndControllerMenuSettings(void) {
     RestoreJsrgeousPalettesOnMemCardExitMaybe = 1;
 }
 
-// TODO: the original reads the forecast tables from a pooled .data base (CharacterStatBarValues + 0xF4...), so it
-// waits for this TU's .data; its frame is 0x40 (ours 0x20) and it keeps the difficulty in r30.
+// TODO: the original keeps the pooled .data base (CharacterStatBarValues) in r31 and the difficulty in r30, and its
+// frame is 0x40 (ours 0x20).
 void PickChampionshipWeatherForecast(void) {
     u32* points;
     u8(*forecasts)[8];
@@ -9155,8 +9238,7 @@ void GoToPasswordMenu(void) {
     BackMenu = 0;
 }
 
-// TODO: the original reads the forecast tables from a pooled .data base (CharacterStatBarValues + 0xF4...), and
-// keeps that base and GameKind in r31 and r30 (frame 0x28).
+// TODO: the frame is 0x28 in the original (ours 0x18).
 // TODO: the original stores GetWeatherIndexForDifficulty's result with no extsh, which a s16 return type in the
 // prototype here gives, but the callee in wrRace.c matches only as s32.
 void ExitPasswordMenu(void) {
