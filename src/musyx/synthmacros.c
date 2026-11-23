@@ -1294,12 +1294,9 @@ static void McmdSetupTremolo(SYNTH_VOICE* svoice, MSTEP* cstep) {
     svoice->treCurScale = 1.0f;
 }
 
-// TODO: frame-only, 4 lines: two spill slots are at 0x78/0x7C where the original has 0x74/0x78, so our locals take
-// 4 more bytes above McmdSetADSRFromCtrl's ADSR_INFO (at 0x58 in both). The musyx.a copy has the same layout as the game.
 void MacHandleActive(SYNTH_VOICE* svoice) {
     static MSTEP cstep;
     u8 i;
-    u32 voiceid;
     u8 lastNote;
     u32 ex;
     CHANNEL_DEFAULTS* channelDefaults;
