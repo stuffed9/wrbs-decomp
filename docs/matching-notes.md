@@ -47,6 +47,7 @@ Each one starts with a line on what it covers.
 | You see | Read |
 |---|---|
 | Only register numbers differ | [register-allocation.md](matching/register-allocation.md), then [regalloc-case-log.md](matching/regalloc-case-log.md) and [regalloc-case-log-2.md](matching/regalloc-case-log-2.md) |
+| Two independent instructions in another order | [register-allocation.md](matching/register-allocation.md) (Instruction order) |
 | The frame size or `r1` offsets differ | [stack-frame.md](matching/stack-frame.md) |
 | An extra or missing load, an address built another way | [loads-stores-cse.md](matching/loads-stores-cse.md) |
 | A local on the stack where ours has a register (or the reverse), a `volatile` reload, a stack store never loaded back | [locals-in-memory.md](matching/locals-in-memory.md) |

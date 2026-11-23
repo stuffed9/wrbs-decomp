@@ -1,6 +1,6 @@
 # Register allocation
 
-What to try when only register numbers differ, and how MWCC colours registers.
+What to try when only register numbers differ, how MWCC colours registers, and how it orders the instructions of a block.
 Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
 
 When only register numbers differ:
@@ -61,3 +61,16 @@ Seen here (QueueVoiceSfx, all three needed to match):
   So the highest-numbered virtual register is coloured first and takes the lowest free physical register.
   A rotation of float temporaries means their virtual registers were created in another order, which the source order of the expressions controls.
   Not solved: DrawMiniMap's arrow math (f1/f2/f3/f5/f6 rotated); 20 reorderings of the statements and sub-expressions all scored the same or worse.
+
+## Instruction order (scheduling)
+
+How MWCC orders the instructions of a block (read in `refs/mwcc/src/backend/Scheduler.c`, `MachineSimulation750.c`, `CodeGen.c` and `Peephole.c`):
+
+- **Each block is scheduled once**: blocks without `flags & 3` before register allocation (with virtual registers), the others after it.
+  The 750 model issues up to two instructions per cycle; among ready ones it picks the one with more unscheduled dependents, then the greater height (longest latency path), then the original order.
+  `mulli` has a latency of 3, so an independent instruction normally fills the slot after it.
+- **The peephole pass runs between the first scheduling and register allocation, and can move an instruction after it was scheduled.**
+  When it folds two `rlwinm` (`srwi`, `clrlwi`, `extrwi`...) into one, it keeps the later instruction's position and deletes the earlier one.
+  So a shift that comes later than ours, where ours fills a latency slot, can be a shift and a truncation (`clrlwi`) in the original that were folded into one.
+  Seen here, not solved: DoSetPitch's `srwi r4, r7, 24` comes after `add` in the original and fills the `mulli` slot in ours; writing the shift as signed, `(u8)((s32)svoice->sInfo >> 24)`, put a `clrlwi` exactly at the original's `srwi` position (as a check, not a fix), but no unsigned spelling kept that `clrlwi` until the peephole pass.
+  No other compiler version (1.0 to 1.3.2), `-proc 750`, or other `-O` flag gave the original's order, and `#pragma scheduling off` was far worse.

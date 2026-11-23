@@ -289,7 +289,9 @@ void McmdVibrato(SYNTH_VOICE* svoice, MSTEP* cstep) {
 }
 
 // TODO: two instructions swapped in the third branch: the srwi of sInfo is scheduled before the add of key
-// (the debug build in musyxD.a has the same statement order, declarations and names as here).
+// (the debug build in musyxD.a has the same statement order, declarations and names as here). The original's
+// srwi is probably a srwi and a clrlwi that the peephole pass folded after scheduling (see Instruction order in
+// docs/matching/register-allocation.md).
 static void DoSetPitch(SYNTH_VOICE* svoice) {
     u32 f;
     u32 of;
