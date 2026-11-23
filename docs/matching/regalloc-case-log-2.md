@@ -21,6 +21,7 @@ When later loops have the wrong registers, or counters spill to the stack.
   Try it when the counters' registers are off in later loops.
 - **The counter of an earlier loop moves the registers of the counters in later loops**, even when its own register is right.
   Seen here: BuildCourseOutBuoyGrid's first loop over the buoys (counter in `r27`) uses `k`, the counter of the innermost grid loop; with `i` there, `i`, `j` and `k` of the grid loops were rotated (`r10`, `r11`, `r12` against the original's `r11`, `r12`, `r10`), and no declaration order fixed it (14 wrong lines to 0).
+  Seen here too: in InitRaceSoundGroups the two nested loops are `i` outer, `j` inner over the course groups, then `j` outer, `i` inner over the racers' groups, and the reset loop over the racers uses `j` (13 wrong lines to 0, by try_variants; no declaration order helped).
 - **A single counter for every loop can matter even when the other registers look right.**
   Seen here: two counters left `i` in r30 and the table in r31, with no declaration order or block scope changing it; one `s32 i` for all five loops plus `for (i = lbl_80690AB5 = 0; ...)` fixed it (LoadCourseFilesAndRaceAssets, found by 3 minutes of permuter).
 - **A counter that is reused by other loops ranks too high.**
@@ -91,6 +92,7 @@ When the same operation comes out with other steps or another operand order.
 
 - **`t = (a * b) >> 3; t *= speed;` in two statements vs `t = ((a * b) >> 3) * speed;`**: the same instructions, but the two statements put the shift result in the register of `b` and `speed` in `r0`, and the one expression swaps them.
   Seen here: the tick delta of a sequencer section, `t = ((dt << 8) / 1000 * ((bpm * 0xC00) / 60)) >> 3; t *= section->speed;` (HandleTrackEvents in seq.c, 7 wrong lines to 0; three statements matched too).
+  Seen here too with a `u8` truncation: `volume = (volume * Curve[g->volume]) >> 7; scaled = (volume * g->masterVolume) >> 7;` matched, where `scaled = (g->masterVolume * (u8)((volume * Curve[g->volume]) >> 7)) >> 7;` swapped `r3` and `r4` and the operands in either order gave the same (UpdateSfxLoopGroup and PlaySfxGroupOneShot, 6 wrong lines to 0).
 - **`mulhwu` for `(x << 8) / 1000` means `x` is `u32`**, where `s32` gives `mulhw`, `srawi` and a sign fix (the `deltaTime` parameter of HandleTrackEvents and SeqHandle).
 
 ## Clamps and ternaries
@@ -137,6 +139,8 @@ When a value is compared right after it is stored, with no reload.
   Seen here: `dist = sqrtf(x * x + y * y + z * z);` matched, where `dist = x * x + y * y + z * z; dist = sqrtf(dist);` adds an `fmr` (StartFallMaybe, 26 wrong lines to 0).
   Seen here for a root that only runs past a limit: `dist = ex * ex + ey * ey + ez * ez; if (dist > len * len) { dist = sqrtf(dist); ... }` with one variable removed a `fmr; b; fmr` diamond around the inline that `dist = sqrtf(distSq)` gave (BuildHandstandPose, 585 wrong lines to 579).
   Seen here for the no-`else` shape after a zero check: `lenSq = sqrtf(lenSq); scale = 1.0f / lenSq;` inside `if ((lenSq = ...) != 0.0f)` (OrthonormalizeBoneFrame, 5 wrong lines to 0).
+- **`fcmpo; fmr fX, fSum; ble; ble` with a `b` after the inline's `stfs`/`lfs`, and `fmr f0, fX` at the inner `ble`'s target, is one variable that holds the sum and then the root, with an `else`.**
+  Seen here: `dist = dx * dx + dz * dz; if (dist > 0.0f) { dist = sqrtf(dist); } else { dist = 0.0f; }` gave the original's shape, where `dist = 0.0f; if (dx * dx + dz * dz > 0.0f) { dist = sqrtf(dx * dx + dz * dz); }` had no `fmr` and no `b`, and a ternary or a separate `d` local were worse (CalcPositionalSfxParamsMaybe_8003b16c, 69 to 61 by try_variants with the rest of the function still off; with the velocity delta computed before the first `if` and `dist -= 360.0f` before the volume branches, the function went from 40 wrong lines to 9).
 - **A call argument computed into a callee-saved FPR and then moved with `fmr f1, fN` is a local updated before the call**, not an expression in the argument list.
   Seen here: `weight *= jetSki->sideSlipMaybe * table[character]; Lean(..., weight);` matched, where `Lean(..., weight * (...))` computed straight into f1 (BuildBackwardsPose, 7 wrong lines to 4); the clamped versions `weight *= ...; if (weight > 4.0f) weight = 4.0f; ...` matched the same way (BuildCowboyPose, 10 to 4).
 - **`mr. rX, rY` before a NULL check, where ours has `cmplwi rY, 0x0; addi rX, rY, 0x0`, is a pointer assigned in the condition.**

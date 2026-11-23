@@ -103,6 +103,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `for (i = 0; i < n; i++, dst++, src++)` put the counter first; moving `dst++; src++;` to the end of the body matched (UpdateAnimalPrisms, 2 wrong lines to 0, and UpdateAnimalOBBs).
   The `addi`s of a `for` step come out in the order the step lists them, so `for (...; dst++, src++, j++)` is the same fix without moving them into the body.
   Seen here: UpdateBreakables (3 wrong lines to 1), IsCullCellInFrustum (`plane++, i++`, 8 to 6) and UpdateWavePatches (`patch++, i++`, 7 to 5).
+- **A fully unrolled loop whose source pointer steps with `lbzu rX, 2(rP)` in one copy and `addi rP, rP, 2` in another is a pointer parameter stepped at the end of the body**, read as `p[0]` and `p[1]`.
+  Seen here: `for (i = 0; i < 8; i += 2) { a[i] = params[0]; a[i + 1] = params[1]; if (a[i] >= 3) a[i] = 2; params += 2; }` matched, where `params[i]`, `*params++` or `params += 2` before the `if` did not, and the first pair written out before a loop from 2 was 29 wrong lines (SetWeatherSoundParams).
 - **A loop that counts the entries of a terminated list into a global, with the original testing and walking the list in one register, is indexed by that global**: `while (List[Count].x != 0 && ...) Count++;`, not a pointer local that walks the list.
   Seen here: InitCourseCulling matched with both of its counting loops written that way and the `GameKind`/`CourseId` globals read at each use (24 wrong lines to 0); the pointer-walk version kept a copy of the list head.
   rewrite_search found the lead (its best candidate read the list head in the condition, which changes the logic, but scored 2).

@@ -16,15 +16,15 @@ typedef struct RacerSfxState {
     s8 impactKind; // 0x6
     s8 prevImpactKind; // 0x7
     char crashSfxState; // 0x8
-    u8 crashSfxTimer; // 0x9: set to 0x78
+    s8 crashSfxTimer; // 0x9: set to 0x78
     s8 rank; // 0xA
     s8 prevRank; // 0xB
-    u8 rankJingleCooldown; // 0xC
+    s8 rankJingleCooldown; // 0xC
     s8 prevFlag_0xe; // 0xD
     s8 flag_0xe; // 0xE: JetSki+0xDDE != 0
     s8 flagRisingEdge_0xe; // 0xF
-    u8 unk_0x10; // 0x10: championship, player 0 only
-    u8 prevUnk_0x10; // 0x11
+    s8 unk_0x10; // 0x10: championship, player 0 only
+    s8 prevUnk_0x10; // 0x11
     s16 engineCrossfade; // 0x12: 0..0x7F, +-9 per frame
     f32 unk_0x14; // 0x14: 0..1, fades engineInput out above a threshold
     f32 impactVolume; // 0x18: 0..127

@@ -82,6 +82,8 @@ The original authors also copied code by hand, so don't assume every repeated bl
 - **Inside an inline helper, a squared length written twice can colour the floats where a local for it doesn't.**
   Seen here: `if (dx * dx + dy * dy + dz * dz != 0.0f) { t = len / sqrtf(dx * dx + dy * dy + dz * dz);` (CSE'd into one value) fixed the float registers of all 13 expansions in BuildFallenPose, 851 wrong lines to 696, where `f32 lenSq = ...;` swapped `f1`/`f2` in each; rewrite_search found it.
   Seen here too: the push steps of the same function, written out with the function's own `dx`, `dy`, `dz`, `t`, matched where an inline with its own locals swapped the floats (696 to 1502).
+- **Loops at the end of a function whose counter and pointer are in each other's registers, with the rest matching, can be a `static` helper with its own counter.**
+  Seen here: the code that frees a finished one-shot (`memset`, a search loop, a shift-down loop, `Num--`) as `static void FreeSoundInstance(SoundInstance* inst)` with its own `int j` matched (UpdatePositionalSounds, 38 wrong lines to 0), where reusing the caller's `j`, a new `k` local or other counter types did nothing; the file already has `static FindFreeSoundInstance` as its counterpart.
 - **A chain of `li rN, 1` flags tested one after the other is a `static inline BOOL` returning `a || b || c`.**
   Each `||` in the returned value gets its own flag, tested by the next one, and the same `&&` form gives `li rN, 0` flags.
   Seen here: IsRaceOverAnim in ProcessJetSkiInput_800948e0; the same expression written into a local before the `if` was computed too early and did not match.

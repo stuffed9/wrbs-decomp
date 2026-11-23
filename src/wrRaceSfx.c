@@ -777,7 +777,11 @@ void ResetNearestRivalSfxParams(void) {
     NearestRivalSfxPan[1] = 0.0f;
 }
 
+// TODO: registers only: the original adds vz into a new register for the second distance, where ours
+// writes it back into dz. `dx += vx; vz += dz;` gets closer but is not a spelling anyone would write.
 void CalcPositionalSfxParamsMaybe_8003b16c(f32* listenerPos, f32* sourcePos, f32* listenerVel, f32* sourceVel, s32* pan) {
+    f32 vx;
+    f32 vz;
     f32 dist;
     f32 dx;
     f32 dz;
@@ -788,15 +792,21 @@ void CalcPositionalSfxParamsMaybe_8003b16c(f32* listenerPos, f32* sourcePos, f32
 
     dx = sourcePos[0] - listenerPos[0];
     dz = sourcePos[2] - listenerPos[2];
-    dist = 0.0f;
-    if (dx * dx + dz * dz > 0.0f) {
-        dist = sqrtf(dx * dx + dz * dz);
+    vx = sourceVel[0] - listenerVel[0];
+    vz = sourceVel[2] - listenerVel[2];
+    dist = dx * dx + dz * dz;
+    if (dist > 0.0f) {
+        dist = sqrtf(dist);
+    } else {
+        dist = 0.0f;
     }
-    dx += sourceVel[0] - listenerVel[0];
-    dz += sourceVel[2] - listenerVel[2];
-    nextDist = 0.0f;
-    if (dx * dx + dz * dz > 0.0f) {
-        nextDist = sqrtf(dx * dx + dz * dz);
+    dx += vx;
+    dz += vz;
+    nextDist = dx * dx + dz * dz;
+    if (nextDist > 0.0f) {
+        nextDist = sqrtf(nextDist);
+    } else {
+        nextDist = 0.0f;
     }
     closing = dist - nextDist;
     if (closing > 300.0f) {
@@ -805,10 +815,13 @@ void CalcPositionalSfxParamsMaybe_8003b16c(f32* listenerPos, f32* sourcePos, f32
     pitch = 1.0f / (1.0f - closing / 400.0f);
     if (dist < 360.0f) {
         volume = 127.0f;
-    } else if (closing > 0.0f) {
-        volume = 127.0f - (dist - 360.0f) / 18.0f;
     } else {
-        volume = 127.0f - (dist - 360.0f) * (1.0f / 16);
+        dist -= 360.0f;
+        if (closing > 0.0f) {
+            volume = 127.0f - dist / 18.0f;
+        } else {
+            volume = 127.0f - dist / 16.0f;
+        }
     }
     volume /= 127.0f;
     if (volume < 0.0f) {
@@ -1054,6 +1067,8 @@ void UpdateRaceSfx(void) {
 }
 
 void UpdateRacerSfxLayersMaybe_8003c168(RacerSfxState* s, s8 racer) {
+    PAD_STACK(8);
+
     rand();
     if (GameKind_80690fe6 == 0 && racer < NumHumanPlayers && s->rankJingleCooldown == 0) {
         if (s->prevRank > s->rank) {
@@ -1097,7 +1112,7 @@ void UpdateRacerSfxLayersMaybe_8003c168(RacerSfxState* s, s8 racer) {
     UpdateSfxLoopGroup(s->loopGroup_0x90, 65535.0f * s->input_0x90);
     UpdateSfxLoopGroup(s->loopGroup_0x94, 65535.0f * s->input_0x94);
     if (s->crashSfxState == 0x21 && racer < NumHumanPlayers) {
-        if (*(s32*)((u8*)&JetSkis[racer] + 0xDCC) != 10) {
+        if (JetSkis[racer].anim != ANIM_RETIRE) {
             PlaySfx(0x12, 0x7F, 0x40);
         }
         s->crashSfxTimer = 0x78;
