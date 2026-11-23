@@ -74,3 +74,5 @@ How MWCC orders the instructions of a block (read in `refs/mwcc/src/backend/Sche
   So a shift that comes later than ours, where ours fills a latency slot, can be a shift and a truncation (`clrlwi`) in the original that were folded into one.
   Seen here, not solved: DoSetPitch's `srwi r4, r7, 24` comes after `add` in the original and fills the `mulli` slot in ours; writing the shift as signed, `(u8)((s32)svoice->sInfo >> 24)`, put a `clrlwi` exactly at the original's `srwi` position (as a check, not a fix), but no unsigned spelling kept that `clrlwi` until the peephole pass.
   No other compiler version (1.0 to 1.3.2), `-proc 750`, or other `-O` flag gave the original's order, and `#pragma scheduling off` was far worse.
+  The permuter (10 minutes) matched it with `oKey = (frq = (u8)(svoice->sInfo >> 24));`: the `u8` value goes through a `u32` local, and its conversion back to `u8` is the `clrlwi` that gets folded.
+  That confirms the mechanism, but it is not the source: `frq` is dead there, and the debug build (where `frq` is `r27`) writes only `oKey` in that branch.

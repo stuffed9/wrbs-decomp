@@ -133,6 +133,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Its `PERM_*` macros (`PERM_GENERAL`, `PERM_LINESWAP`...) in base.c limit what it tries.
   If every candidate fails to compile, check the log: pycparser reads `n * sizeof(T) + 0x40` (from `OSRoundUp32B`) as a cast of `+0x40` to `T`, so put parentheses around `n * sizeof(T)` in `base.c` (GetSizeOfSetupDLListP).
   Needs `build/binutils` (`ninja build/binutils`), MSYS2 `cpp` on PATH and the `toml` package in venv.
+  For a C++ unit (MusyX), `base.c` is preprocessed as C, so fix it by hand before running: delete `typedef unsigned short wchar_t;` and the declaration that uses it (pycparser needs the typedef, the C++ compiler rejects it), replace `((void*)0)` with `0`, and delete the prototype of a `static` target function, which the permuter prints without `static` (DoSetPitch).
 - **refs/mwcc**: the compiler's source (see Where to start).
 - **m2c on a function with a jump table** fails with `Cannot find jtbl target` while the unit's `.data` isn't split.
   Copy `build/GWRE01/asm/<unit>.s`, put an `.L_<address>:` label before each target instruction (the `/* <address> ...` line), and append `.obj jumptable_X, local` with one `.4byte .L_<target>` per entry (the entries come from `dump_data.py` on the table, as `(u8*)Fn + offset`).
