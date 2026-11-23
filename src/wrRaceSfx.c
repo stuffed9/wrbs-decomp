@@ -22,7 +22,7 @@
 // One group in dgnfiles.obj.
 typedef struct DgnFileEntry {
     u32 offset;      // 0x0
-    u32 size;        // 0x4
+    s32 size;        // 0x4
     char name[0x20]; // 0x8
 } DgnFileEntry;
 
@@ -142,27 +142,27 @@ void InitRaceSoundGroups(void) {
                     }
                 }
             }
-            for (i = 0; i < 5; i++) {
-                if (i == 4) {
+            for (j = 0; j < 5; j++) {
+                if (j == 4) {
                     entries = &file->entries[100];
                 } else {
-                    character = JetSkis[i].character;
+                    character = JetSkis[j].character;
                     if (character >= 8) {
                         character = 7;
                     }
                     if (character < 0) {
                         character = 0;
                     }
-                    if (JetSkis[i].dolphinMode != 0) {
+                    if (JetSkis[j].dolphinMode != 0) {
                         character = 9;
                     }
                     entries = &file->entries[character * 7 + 44];
                 }
-                for (j = 0; j < 7; j++) {
-                    if ((&RacerSfxStates[i].engineGroup)[j] == NULL) {
-                        (&RacerSfxStates[i].engineGroup)[j] =
-                            CreateDgnGroup((u8*)file + entries[j].offset, entries[j].size, entries[j].name);
-                        ResumeSfxLoopGroup((&RacerSfxStates[i].engineGroup)[j], 0xFFFFFFFF);
+                for (i = 0; i < 7; i++) {
+                    if ((&RacerSfxStates[j].engineGroup)[i] == NULL) {
+                        (&RacerSfxStates[j].engineGroup)[i] =
+                            CreateDgnGroup((u8*)file + entries[i].offset, entries[i].size, entries[i].name);
+                        ResumeSfxLoopGroup((&RacerSfxStates[j].engineGroup)[i], 0xFFFFFFFF);
                     }
                 }
             }
@@ -171,11 +171,11 @@ void InitRaceSoundGroups(void) {
             memset(RacerSfxStates, 0, sizeof(RacerSfxStates));
         }
     }
-    for (i = 0; i < 5; i++) {
-        memset(&RacerSfxStates[i], 0, 0x88);
-        RacerSfxStates[i].champTimer_0x34 = 0x1C2;
-        RacerSfxStates[i].rankJingleCooldown = 1;
-        RacerSfxStates[i].countdownRevVoice = -1;
+    for (j = 0; j < 5; j++) {
+        memset(&RacerSfxStates[j], 0, 0x88);
+        RacerSfxStates[j].champTimer_0x34 = 0x1C2;
+        RacerSfxStates[j].rankJingleCooldown = 1;
+        RacerSfxStates[j].countdownRevVoice = -1;
     }
     for (i = 0; i < 8; i++) {
         lbl_805A3118[i] = 0;
@@ -1177,6 +1177,8 @@ void ResumeSfxLoopGroup(SfxGroup* group, u32 input) {
     }
 }
 
+// TODO: registers only: the original writes `x - x0` back into x's register (r4) and x1 into r6;
+// rewrite_search, declaration orders, a u32 `x` and the order of the four loads didn't fix it.
 u32 EvalSfxCurve(SfxCurve* curve, s32 x) {
     u32 n = curve->numPoints;
     u32 i;
@@ -1224,6 +1226,7 @@ void UpdateSfxLoopGroup(SfxGroup* group, u32 input) {
     if (group->state == 1) {
         return;
     }
+    data = &group->data;
     if (group->volume == 0 && group->state != 2) {
         StopSfxLoopGroup(group);
         group->state = 0;
@@ -1232,7 +1235,6 @@ void UpdateSfxLoopGroup(SfxGroup* group, u32 input) {
     if (group->volume > 0x7F) {
         group->volume = 0x7F;
     }
-    data = &group->data;
     for (i = 0; i < data->numLayers; i++) {
         volume = EvalSfxCurve(&data->layers[i].volumeCurve, input);
         pitch = EvalSfxCurve(&data->layers[i].pitchCurve, input);
@@ -1241,7 +1243,8 @@ void UpdateSfxLoopGroup(SfxGroup* group, u32 input) {
             data->layers[i].curVolume = 0;
             data->layers[i].voice = StartSfxWithVolume(group->data.layers[i].sfxId, 0x7F, 0, 0x40);
         }
-        scaled = (group->masterVolume * (u8)((volume * SoundVolumeCurve[group->volume]) >> 7)) >> 7;
+        volume = (volume * SoundVolumeCurve[group->volume]) >> 7;
+        scaled = (volume * group->masterVolume) >> 7;
         if (scaled != data->layers[i].curVolume) {
             data->layers[i].curVolume = scaled;
             SndFXCtrl(data->layers[i].voice, 7, scaled);
@@ -1264,22 +1267,23 @@ void UpdateSfxLoopGroup(SfxGroup* group, u32 input) {
 void PlaySfxGroupOneShot(SfxGroup* group, u32 input) {
     u32 i;
     SfxGroupData* data;
-    u32 bend;
-    u8 scaled;
-    u32 pitch;
     u8 volume;
+    u32 pitch;
+    u8 scaled;
+    u32 bend;
 
+    data = &group->data;
     if (group->volume > 0x7F) {
         group->volume = 0x7F;
     }
-    data = &group->data;
     for (i = 0; i < data->numLayers; i++) {
         volume = EvalSfxCurve(&data->layers[i].volumeCurve, input);
         pitch = EvalSfxCurve(&data->layers[i].pitchCurve, input);
         if (volume != 0) {
             data->layers[i].curVolume = 0;
             data->layers[i].voice = StartSfxWithVolume(group->data.layers[i].sfxId, 0x7F, 0, 0x40);
-            scaled = (group->masterVolume * (u8)((volume * SoundVolumeCurve[group->volume]) >> 7)) >> 7;
+            volume = (volume * SoundVolumeCurve[group->volume]) >> 7;
+            scaled = (volume * group->masterVolume) >> 7;
             data->layers[i].curVolume = scaled;
             SndFXCtrl(data->layers[i].voice, 7, scaled);
             if (scaled != 0) {

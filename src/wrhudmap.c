@@ -97,6 +97,9 @@ static f32 HudMapTexWidth;
 static f32 HudMapTexHeight;
 s32 lbl_80691E40; // vertical offset of the map, set by wrStatus
 
+// TODO: float registers only, in the arrowX/arrowY computation: the original schedules
+// `HudMapTexHeight / 2.0f` before `(position.z - centerZ) * ratio`. rewrite_search, `* 0.5f`
+// and reordered terms didn't fix it.
 void DrawMiniMap(void) {
     f32 arrowX;
     f32 arrowY;

@@ -559,17 +559,13 @@ void LoadSoundStateStack(u32 state, s32 arg) {
 void SetWeatherSoundParams(u8* params) {
     s32 i;
 
-    lbl_806906EC[0] = params[0];
-    lbl_806906EC[1] = params[1];
-    if (lbl_806906EC[0] >= 3) {
-        lbl_806906EC[0] = 2;
-    }
-    for (i = 2; i < 8; i += 2) {
-        lbl_806906EC[i] = params[i];
-        lbl_806906EC[i + 1] = params[i + 1];
+    for (i = 0; i < 8; i += 2) {
+        lbl_806906EC[i] = params[0];
+        lbl_806906EC[i + 1] = params[1];
         if (lbl_806906EC[i] >= 3) {
             lbl_806906EC[i] = 2;
         }
+        params += 2;
     }
     lbl_806906EC[1] = 0;
 }

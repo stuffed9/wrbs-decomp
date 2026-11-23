@@ -1324,6 +1324,9 @@ void DrawJetSkiNozzleJet(void) {
     }
 }
 
+// TODO: the original's frame is 0x10 bigger (between the conversion slots and the saved registers),
+// and the jetski and particle pointers are in other registers. The order of the step and of the
+// products, and an inlined helper for the spread offset, didn't fix it.
 void SpawnRetireSplashParticles(s16 player) {
     f32 back;
     f32 x;
@@ -1360,11 +1363,11 @@ void SpawnRetireSplashParticles(s16 player) {
 }
 
 void SpawnAnimalSplashParticle(AnimalStruct* animal) {
-    s16 i;
     SplashParticle* p;
+    s16 i;
 
-    for (i = 0; i < NUM_SPLASH_PARTICLES; i++) {
-        p = &RetireSplashParticles[i];
+    p = RetireSplashParticles;
+    for (i = 0; i < NUM_SPLASH_PARTICLES; i++, p++) {
         if (p->life == 0) {
             p->pos.x = animal->position.x;
             p->pos.y = 20.0f + animal->position.y;

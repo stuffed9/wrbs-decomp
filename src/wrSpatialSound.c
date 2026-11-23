@@ -159,6 +159,24 @@ static SoundInstance* FindFreeSoundInstance(void) {
     return NULL;
 }
 
+// fabricated: the counterpart of FindFreeSoundInstance
+static void FreeSoundInstance(SoundInstance* inst) {
+    int j;
+
+    memset(inst, 0, sizeof(SoundInstance));
+    for (j = 0; j < NumSoundInstances; j++) {
+        if (ActiveSoundInstances[j] == inst) {
+            break;
+        }
+    }
+    for (j = j + 1; j < NumSoundInstances; j++) {
+        ActiveSoundInstances[j - 1] = ActiveSoundInstances[j];
+    }
+    if (NumSoundInstances != 0) {
+        NumSoundInstances--;
+    }
+}
+
 void SoundStackPushAtPosition(f32 maxDist, f32 minDist, f32* emitterX, f32* emitterZ, f32* offsetX, f32* offsetZ, u16 sfxId, u32 flags) {
     SoundInstance* inst;
     s32 i;
@@ -205,6 +223,8 @@ void SoundStackPushAtPosition(f32 maxDist, f32 minDist, f32* emitterX, f32* emit
     }
 }
 
+// TODO: registers only: `inst` is r30 and `pan` r29 in the original, the reverse here;
+// the order and types of the pan declarations didn't fix it.
 void UpdateSoundSpatialization(SoundInstance* inst, Camera* listener, f32* delta, f32 distSq, f32 fade) {
     f32 dx;
     f32 dz;
@@ -213,8 +233,8 @@ void UpdateSoundSpatialization(SoundInstance* inst, Camera* listener, f32* delta
     f32 shift;
     f32 vol;
     f32 pitchScale;
-    f32 dot;
     f32 side;
+    f32 dot;
     u8 rearPan;
     u8 pan;
 
@@ -239,8 +259,9 @@ void UpdateSoundSpatialization(SoundInstance* inst, Camera* listener, f32* delta
         pan = 0x40;
         rearPan = 0;
     } else {
-        side = 1.0f / dist * (listener->field14_0x74 * delta[0] - listener->field13_0x70 * delta[1]);
-        dot = 1.0f / dist * (listener->field14_0x74 * delta[1] + listener->field13_0x70 * delta[0]);
+        dot = side = 1.0f / dist;
+        side *= listener->field14_0x74 * delta[0] - listener->field13_0x70 * delta[1];
+        dot *= listener->field14_0x74 * delta[1] + listener->field13_0x70 * delta[0];
         if (dot < 0.0f) {
             rearPan = (s32)(0.5f + 127.0f * -dot);
         } else {
@@ -319,8 +340,8 @@ void UpdatePositionalSounds(Camera* players) {
             delta[0] = bestDx;
             delta[1] = bestDz;
             distSq = bestDistSq;
-            fade = RacerSfxStates[best].ambientZoneLevel;
             listener = &players[best];
+            fade = RacerSfxStates[best].ambientZoneLevel;
         }
 
         inst->flags = (inst->flags & ~SOUND_WAS_IN_RANGE) | ((inst->flags << 1) & SOUND_WAS_IN_RANGE);
@@ -371,18 +392,7 @@ void UpdatePositionalSounds(Camera* players) {
             UpdateSoundSpatialization(inst, listener, delta, distSq, fade);
             if ((inst->flags & (SOUND_USE_COUNTER | SOUND_ALWAYS_ON)) && SndFXCheck(inst->voice) == 0xFFFFFFFF) {
                 // one-shot finished: free the instance and close the gap in the list
-                memset(inst, 0, sizeof(SoundInstance));
-                for (j = 0; j < NumSoundInstances; j++) {
-                    if (ActiveSoundInstances[j] == inst) {
-                        break;
-                    }
-                }
-                for (j = j + 1; j < NumSoundInstances; j++) {
-                    ActiveSoundInstances[j - 1] = ActiveSoundInstances[j];
-                }
-                if (NumSoundInstances != 0) {
-                    NumSoundInstances--;
-                }
+                FreeSoundInstance(inst);
                 i--;
                 n--;
             }
