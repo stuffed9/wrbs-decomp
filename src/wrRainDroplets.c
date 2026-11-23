@@ -254,18 +254,20 @@ void UpdateRainDroplets(void) {
     RainPrevCamUp.z = Cameras[PlayerWindowToRender].camUp.z;
 }
 
+// TODO: only the frame (0xC8 vs 0xD0) and the order of the int-to-float conversion slots are left: the original
+// has 8 more bytes of locals below them; the dedicated float temps of the second viewport call also schedule differently.
 void DrawRainDropletDistortion(void) {
-    Mtx44 proj;
     Mtx mtx;
+    Mtx44 proj;
     s16 i;
     RainDroplet* droplet;
 
     for (i = 0; i < NUM_RAIN_DROPLETS; i++) {
         droplet = &RainDropletSlots[i];
         if (droplet->active) {
-            GXSetTexCopySrc((droplet->x - (droplet->size >> 1)) & ~1, (droplet->y - (droplet->size >> 1)) & ~1,
-                            droplet->size & ~1, droplet->size & ~1);
-            GXSetTexCopyDst(droplet->size & ~1, droplet->size & ~1, GX_TF_RGBA8, GX_FALSE);
+            GXSetTexCopySrc((droplet->x - (droplet->size >> 1)) & 0xFFFE, (droplet->y - (droplet->size >> 1)) & 0xFFFE,
+                            droplet->size & 0xFFFE, droplet->size & 0xFFFE);
+            GXSetTexCopyDst(droplet->size & 0xFFFE, droplet->size & 0xFFFE, GX_TF_RGBA8, GX_FALSE);
             GXCopyTex(droplet->screenCopy, GX_FALSE);
             GXPixModeSync();
         }
@@ -276,7 +278,7 @@ void DrawRainDropletDistortion(void) {
     GXLoadPosMtxImm(mtx, GX_PNMTX0);
     GXSetCullMode(GX_CULL_NONE);
     GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
-    GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, pRenderMode->efbHeight, 0.0f, 1.0f);
+    GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, pRenderMode->xfbHeight, 0.0f, 1.0f);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);

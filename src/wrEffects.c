@@ -1392,8 +1392,10 @@ void SpawnAnimalSplashParticle(AnimalStruct* animal) {
     }
 }
 
+// TODO: left: the stack offsets (the original has v at 0x8 and corners at 0x18, ours 0x0 and 0xc: 8 bytes before v and 4 after)
+// and the registers of the loop: the original steps `p` by 0x28 in r21 next to three counters (r23, r24, r25), ours
+// indexes it, which rotates r21/r26. Stepping `p` (`p++` in the for) rotates every register instead.
 void UpdateRetireSplashParticles(void) {
-    Vec v;
     // The corners of a quad, then turned to face the camera of each window
     Vec corners[4][4] = {
         { { 0.5f, 0.5f, 0.0f }, { 0.5f, -0.5f, 0.0f }, { -0.5f, -0.5f, 0.0f }, { -0.5f, 0.5f, 0.0f } },
@@ -1401,6 +1403,7 @@ void UpdateRetireSplashParticles(void) {
         { { 0.5f, 0.5f, 0.0f }, { 0.5f, -0.5f, 0.0f }, { -0.5f, -0.5f, 0.0f }, { -0.5f, 0.5f, 0.0f } },
         { { 0.5f, 0.5f, 0.0f }, { 0.5f, -0.5f, 0.0f }, { -0.5f, -0.5f, 0.0f }, { -0.5f, 0.5f, 0.0f } },
     };
+    Vec v;
     s16 i;
     s16 j;
     f32 h;
@@ -1437,14 +1440,14 @@ void UpdateRetireSplashParticles(void) {
             if (RetireSplashColors[GameStateFrameCounter & 1][i].a < 64) {
                 p->life = 0;
             }
-            for (j = 0; j < 4; j++) {
-                vtx = &RetireSplashVerts[GameStateFrameCounter & 1][i][j];
+            vtx = RetireSplashVerts[GameStateFrameCounter & 1][i];
+            for (j = 0; j < 4; vtx++, j++) {
                 vtx->x = p->pos.x + p->size * corners[p->player][j].x;
                 vtx->y = p->pos.y + p->size * corners[p->player][j].y;
                 vtx->z = p->pos.z + p->size * corners[p->player][j].z;
                 if (j == 1 || j == 2) {
                     h = CurrentWaterLevel + GetWaveHeightAt(vtx->x, vtx->z);
-                    if (vtx->y <= h) {
+                    if (!(vtx->y > h)) {
                         vtx->y = h;
                     }
                 }

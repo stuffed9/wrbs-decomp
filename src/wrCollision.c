@@ -1604,6 +1604,9 @@ f32 GetPointPenetrationInTerrain(f32 x, f32 y, f32 z, f32* outNormalX, f32* outN
 
 // If the point is inside one of the WorldOBBs, returns its depth behind the nearest face and that face's normal.
 // Otherwise returns 0.
+// TODO: pointer loop (obb >= WorldOBBs) and compare directions now match. Left: float registers. The original keeps
+// the first axis in f0/f4/f5 as the result normal with no copies, ours copies it (fmr f0,f6) and uses more FPRs
+// (frame 0x68 vs 0x60). rewrite_search only scrambles the loads (99 to 65) and changes the structure.
 f32 GetPointPenetrationInWorldOBBs(f32 x, f32 y, f32 z, f32* outNormalX, f32* outNormalY, f32* outNormalZ) {
     s32 i;
     WorldOBB* obb;
@@ -1651,33 +1654,33 @@ f32 GetPointPenetrationInWorldOBBs(f32 x, f32 y, f32 z, f32* outNormalX, f32* ou
             continue;
         }
         t = obb->extents[0] - d0;
-        if (t < d0) {
+        if (d0 > t) {
             ax = -ax;
             ay = -ay;
             az = -az;
             d0 = t;
         }
-        if (d1 < d0) {
+        if (d0 > d1) {
             d0 = d1;
             ax = bx;
             ay = by;
             az = bz;
         }
         t = obb->extents[1] - d1;
-        if (t < d0) {
+        if (d0 > t) {
             ax = -bx;
             ay = -by;
             az = -bz;
             d0 = t;
         }
-        if (d2 < d0) {
+        if (d0 > d2) {
             d0 = d2;
             ax = cx;
             ay = cy;
             az = cz;
         }
         t = obb->extents[2] - d2;
-        if (t < d0) {
+        if (d0 > t) {
             ax = -cx;
             ay = -cy;
             az = -cz;

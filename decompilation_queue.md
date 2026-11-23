@@ -6,14 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-425 functions: 375 open, 15 improved, 35 stuck, 0 data-blocked.
+425 functions: 371 open, 18 improved, 36 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrCollision | GetPointPenetrationInWorldOBBs | 104 | struct | 33 | 0x1EC | 0 |  | open |  |  |
-| wrRainDroplets | DrawRainDropletDistortion | 42 | struct | 34 | 0x474 | 0 |  | open |  |  |
-| waveDraw | WavePatch_ApplyFoamAndSprayColorsMaybe_80023734 | 88 | struct | 37 | 0x2F8 | 0 |  | open |  |  |
-| wrEffects | UpdateRetireSplashParticles | 79 | struct | 37 | 0x3E8 | 0 |  | open |  |  |
 | wrCollision | CollideHullWithWorldOBBs | 255 | struct | 37 | 0x4E8 | 0 |  | open |  |  |
 | wrjetski | IntegrateHullPointsAndConstraints | 107 | struct | 41 | 0x428 | 0 |  | open |  |  |
 | wrJetSkiCpu | CheckCpuLookaheadOutsideCorridorMaybe | 91 | struct | 42 | 0x2B8 | 0 |  | open |  |  |
@@ -389,12 +385,15 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrJetSkiCpu | CpuCheckNearRampOBB | 10 | struct | 3 | 0x1D8 | 1 | 2026-11-23 | improved |  | registers only, first loop |
 | wrEffects | DrawJetSkiNozzleJet | 4 | struct | 4 | 0x520 | 1 | 2026-11-23 | improved |  | loop init/step order |
 | wrSetCourse | AddCourseOutBuoys_ByDifficulty | 51 | struct | 5 | 0x150 | 1 | 2026-11-23 | improved |  | def/buoy order, regs |
+| wrEffects | UpdateRetireSplashParticles | 55 | struct | 5 | 0x3E8 | 1 | 2026-11-23 | improved |  |  |
 | wrGroundTracks | DrawJetSkiGroundTracks | 33 | struct | 7 | 0x750 | 1 | 2026-11-23 | improved |  | firstVtx extsh, start clamp |
 | wrWeather | UpdateWeatherByLapProgress | 118 | struct | 7 | 0xEC0 | 1 | 2026-11-23 | improved |  | regs + dome loop counter init |
 | wrAudioVisualizer | AudioVisualizerUpdateFire | 61 | struct | 10 | 0x1CC | 1 | 2026-11-23 | improved |  | blur sum order |
 | wrNameEntry | NameEntryDraw | 31 | struct | 11 | 0x4BC | 1 | 2026-11-23 | improved |  | registers, timer clrlwi, fmuls order |
 | wrjetski | RecomputeJetSkiBasisFromHullPoints | 89 | struct | 12 | 0x500 | 1 | 2026-11-23 | improved |  | sqrtf register coalescing |
 | wrCollision | CollideProbeWithCourseOutBuoys | 114 | struct | 17 | 0x2C0 | 1 | 2026-11-23 | improved |  | probe pos locals |
+| wrRainDroplets | DrawRainDropletDistortion | 27 | frame |  | 0x474 | 1 | 2026-11-23 | improved |  |  |
+| wrCollision | GetPointPenetrationInWorldOBBs | 99 | struct | 28 | 0x1EC | 1 | 2026-11-23 | improved |  |  |
 | wrCollision | CollideProbeWithAnimalSpheres | 59 | struct | 35 | 0x25C | 1 | 2026-11-23 | improved |  | probe pos locals |
 | wrAudioVisualizer | AudioVisualizerUpdate | 36 | regs |  | 0x414 | 1 | 2026-11-23 | improved | texel-copy-loop | registers only, GetTexel colouring |
 | wrRiderReward | RiderLoopingAnimFrameReward | 4 | struct | 1 | 0x8C | 1 |  | stuck | rider-anim-last-frame | RIDER_ANIM_LAST_FRAME register difference |
@@ -426,6 +425,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrCamera | UpdateCameraInputAndTargets | 33 | struct | 17 | 0x650 | 1 | 2026-11-23 | stuck |  | hoist order; lfsu merge |
 | wrMainMenu | DrawExhibitionCourseSelectWeatherFadeOut | 20 | struct | 20 | 0x138 | 1 |  | stuck | weather-fades | shared TODO: frames 0x20 too small |
 | wrAudioVisualizer | AudioVisualizerUpdateSpectrum | 148 | struct | 26 | 0x2B8 | 1 | 2026-11-23 | stuck | blur-loops | registers, below pointer induction |
+| waveDraw | WavePatch_ApplyFoamAndSprayColorsMaybe_80023734 | 88 | struct | 37 | 0x2F8 | 1 | 2026-11-23 | stuck |  |  |
 | wrSpatialSound | UpdateSoundSpatialization | 16 | struct | 2 | 0x354 | 2 | 2026-11-23 | improved |  | inst/pan registers swapped, 2 lines besides |
 | wrRaceSfx | CalcPositionalSfxParamsMaybe_8003b16c | 9 | regs |  | 0x320 | 2 | 2026-11-23 | improved |  | registers only |
 | wrAudioVisualizer | AudioVisualizerInit | 12 | regs |  | 0x28C | 2 | 2026-11-23 | improved | texel-copy-loop | registers only, GetTexel colouring |

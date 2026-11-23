@@ -2017,6 +2017,10 @@ void ApplyStrongwaterKeepOverlayTexPatch(void) {
 
 // Colors the inner vertices of the patch by their height, from waveColorLow to waveColorHigh, with
 // random alpha on the high ones
+// TODO: not matched (88 wrong lines, 37 with registers masked). The original loads and subtracts the color deltas in the
+// order dg, range, dr, da, db like ours, but interleaves the loads differently, and the row setup (r28 = col base, three
+// adds) and the stw/fsubs order of the int-to-float conversions differ. rewrite_search only reorders the deltas (88 to 62) with
+// no support from the asm.
 void WavePatch_ApplyFoamAndSprayColorsMaybe_80023734(WavePatch* patch) {
     WavePatchRowSpan* span;
     Vec* v;
