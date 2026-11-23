@@ -242,19 +242,13 @@ Linked (`Matching`) TUs have no entry.
 - **wrStream.c** (disc streaming through a MusyX stereo stream, ADPCM or PCM):
   Its only data is `StreamState` (`.sbss` 0x80691308-0x80691310, a `static` pointer padded to 8), now in splits.txt.
 
-- **Dolphin SDK**: every SDK object in `configure.py` is linked except `log10f.c` and the six MusyX units listed below (see SDK sources in `docs/matching/headers-and-sdk.md`).
+- **Dolphin SDK**: every SDK object in `configure.py` matches and is linked, MusyX, MSL_C, Runtime and TRK included (see SDK sources in `docs/matching/headers-and-sdk.md`).
   dvd, vi, pad and most of card come from pikmin's GPIE01_00 versions, which are the same OS build as the game.
   EXIBios.c and SIBios.c come from pikmin too, except `EXIGetID`: pikmin has no body for it at this OS build, so it is written from the asm.
   THPDec.c comes from melee, adapted: the game has `THPDecompress512x448` and its own row decoder where melee has a generic `NxN` one, and `THPInit` keeps melee's struct overlay.
-  Runtime and MSL_C are linked, except `log10f.c` (see Splits); the TRK units that are not linked are listed there too.
-  MusyX: seq_api, snd_synthapi, synthvoice, synth_ac, hw_volconv, snd_init, snd_midictrl, hw_dolphin, hw_memory, creverb_fx, creverb, chorus_fx, snd_math, snd_service, hardware, hw_aramdma, s_data, synthdata and synth are linked.
-  Not linked yet: stream (SndStreamAllocEx, registers only), seq (SeqHandle, 10 lines, frame), synthmacros (DoSetPitch 2, MacHandleActive 7, stack offsets) and hw_dspctrl (SalBuildCommandList, 497).
   The SDK's `musyx.a` and `musyxD.a` have the same MusyX code with real names (see docs/matching/headers-and-sdk.md); tools/lib_diff.py and tools/musyx_asserts.py compare against them.
   MusyX is C++ (`-lang=c++ -bool off`): synth, synthmacros, stream, seq and hw_dspctrl are compiled so; the units linked before as C are not converted.
-  seq.c's data is not split in `.data`/`.bss` order yet: `SeqNote` and `SeqInstance` are statics in the source, and the jump table of `HandleEvent` has no `.data` range check yet.
-  hardware.c's function statics are `dspSRCType$100` and `dspCoefSel$102` in symbols.txt, the compiler's names: rename them if the source changes their numbering.
-  Stream.c's `.bss` object `StreamInfo` in symbols.txt has a wrong size (0xCA7 for 64 x 0x60).
-  synthvoice.c: its statics (`VidList` to `VoiceList`, `VidCurrentId` to `VoiceListRoot`) are `scope:local` in symbols.txt; the three priority sort arrays were inside `Synth_last_fxstarted` (size 0x640) until it was split.
+  The SDK's data symbols in symbols.txt (statics like hardware.c's `dspSRCType$116`, `@N` literals, sizes) were imported from the linked ELF with `dtk dol apply`: they are the compiler's names, so re-import them if a source changes its numbering.
   The `.bss` from `SynthAuxAUser` to `InpAuxA` (0x80676EDC-0x806773E0) is in synth.c's split: snd_synthapi.c addresses it without a pooled base, so it is defined in an earlier TU (synth.c or seq_api.c).
   MusyX's flags: `-Cpp_exceptions on` (the extab sections) and C++ with `-bool off` (the DWARF and synth.c's `.sbss`); the rest is still a guess.
   Their data splits come from which unit's code uses each symbol, so a boundary can be wrong by a symbol or two where only another unit uses it.

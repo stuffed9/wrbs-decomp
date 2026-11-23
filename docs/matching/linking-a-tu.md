@@ -27,6 +27,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 9. If a linked TU still counts as unmatched data, the target's symbols are probably `lbl_` or `jumptable_` labels and merged string blobs, while ours have real names and per-string `@N` symbols.
    `dtk dol apply config/GWRE01/config.yml build/GWRE01/main.elf` imports the linked ELF's symbols.
    It rewrites all of symbols.txt, so keep only the ranges you want, drop its `...data.0` labels, and delete the old auto-named blobs that now overlap (SDK data, 51% to 100%).
+   It keeps the old `lbl_` labels next to the imported objects, and the next `dtk dol split` then fails with `Symbol StreamInfo (0x806773E0..0x80678BE0) overlaps with symbol lbl_80678087`.
+   Keep `@stringBase0` (an `.rodata` string pool of MSL): our ELF has it too.
+   Seen here: MusyX, MSL_C, Runtime and TRK data went from 66% to 98.8% with no source change, and the DOL hash still passed.
+   What is left is `extab`/`extabindex` in MusyX units whose `.o` has `static` functions the linker strips: our `.o` has their exception entries and the DOL doesn't (s_data.c: 25 functions in the `.o`, 8 in the DOL), so they can't count as matched.
 10. If the DOL comes out short, the linker stripped functions nothing relocates to.
    Compare symbol addresses with `build/binutils/powerpc-eabi-nm.exe build/GWRE01/main.elf`, and add the stripped ones to `force_active` in config.yml (wrIntroMovie: called only through `main`'s state table).
 11. If every function is at 100% and the DOL hash still fails, check whether the TU's split has `extab`/`extabindex`.
