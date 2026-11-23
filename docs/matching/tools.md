@@ -6,6 +6,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **tools/tu_brief.py** (ours): precomputes the context for a whole unit.
   Writes `build/brief/<unit>.md` (functions smallest first, with address, size, match status from `score_unit.py`, callees, data symbols, `todo.md` mentions) and `build/brief/<unit>.m2c.c` (m2c drafts of the functions that don't match yet).
   `../venv/Scripts/python.exe tools/tu_brief.py <unit> [--all]`, where `--all` drafts every function.
+- **tools/cross_game_match.py** (ours): finds WRBS functions in another DOL, built for 1080 Avalanche (see [1080-avalanche.md](../1080-avalanche.md)).
+  Relocations are masked; without `--other-symbols` it searches for exact copies, with a dtk `symbols.txt` of the other DOL it finds the most similar function and lists the strings (asserts, `__FILE__`) that it references.
 - **tools/link_cost.py** (ours): ranks the game TUs by how much is left before every function is at 100% (the cheapest TUs to link first), and which data sections have no split yet.
   It reads `build/GWRE01/report.json`, so run `ninja progress` first: `../venv/Scripts/python.exe tools/link_cost.py [--md] [--top N]`; the full table goes to `build/GWRE01/link_cost.md`.
   The estimate is size times (100 - match %), so a one-register difference looks small: open the diff before trusting it.
