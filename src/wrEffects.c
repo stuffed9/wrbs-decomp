@@ -1025,10 +1025,11 @@ void UpdateJetSkiSprayParticles(void) {
 
 void DrawJetSkiSprayParticles(s8 opaque) {
     GXTexObj texObj;
-    s32 i;
-    s32 j;
-    s32 n;
+    s16 j;
+    s16 i;
+    s16 n;
     SplashParticle* p;
+    PAD_STACK(4);
 
     DCStoreRangeNoSync(SprayVerts[GameStateFrameCounter & 1][PlayerWindowToRender],
                        NumCharactersInRace * NUM_SPRAY_PARTICLES * 4 * sizeof(Vec));

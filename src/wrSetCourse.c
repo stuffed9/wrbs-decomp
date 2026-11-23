@@ -440,12 +440,12 @@ void InitStuntLayoutFromEnvFile(void) {
 }
 
 void LoadStuntLayoutFromBlock(StuntLayoutBlockHeader* block) {
+    StuntBuoyRecord* rec = (StuntBuoyRecord*)(block + 1);
     s16 i;
     s16 numBuoys = block->buoys.count;
     s16 numJumps = block->jumps.count;
     s16 numRings = block->rings.count;
     s16 numObjects = block->objects.count;
-    StuntBuoyRecord* rec = (StuntBuoyRecord*)(block + 1);
 
     RacingLineLap1NumBuoys = numBuoys;
     for (i = 0; i < numBuoys; i++) {
@@ -454,6 +454,7 @@ void LoadStuntLayoutFromBlock(StuntLayoutBlockHeader* block) {
         s16 subtype = rec->subtype;
         s16 yaw = rec->yawDeg;
         s16 unk8 = rec->unk8;
+        PAD_STACK(0x20);
         RacingLineLap1BuoyArray[i].initPosition.x = x;
         RacingLineLap1BuoyArray[i].initPosition.y = z;
         RacingLineLap1BuoyArray[i].subtypeMaybe = subtype;

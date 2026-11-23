@@ -109,6 +109,8 @@ When a value's register is too high or too low: a named local ranks below every 
 
 When an address `addi`/`mr` differs, or a base or element pointer is in the wrong register: switch between `Array[i].field`, a pointer local and the global.
 
+- **A row pointer indexed by the loop counter, `row[x] = f(x, y);`, vs a pointer that walks, `out = row + 1; *out++ = f(x, y);`**: the same `stb; addi` loop, but the indexed form put the pointer in the register of the row's base, as in the original.
+  Seen here: in AudioVisualizerCopyTextureToWork (inlined in AudioVisualizerInit and AudioVisualizerUpdate), 25 and 54 wrong lines to 19 and 36; it helped UpdateBlurWaveform's copy loop too (135 to 128).
 - **An element pointer that steps by `sizeof` in a callee-saved register below the loop's other pointers can be assigned at the top of the loop body.**
   Seen here: `for (i = 0; i < 4; i++) { n = &StuntScoreNotifications[player][i]; ... }` gave the original's `addi r27, r27, 0x1c` with `n` in r27, where `n = StuntScoreNotifications[player]; for (...; i++, n++)` put `n` in r23 below four other values (DrawStuntScoreNotifications, 48 wrong lines to 0 on the try_variants scale; indexing every access was 92).
 - **Float loads from a `Vec` field in another order can be a `Vec*` local to that field.**

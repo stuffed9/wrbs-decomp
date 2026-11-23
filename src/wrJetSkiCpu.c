@@ -14,6 +14,7 @@
 // speed factor that follow from that.
 
 #define M_PI 3.14159265358979323846
+#define ABS(x) ((x) >= 0 ? (x) : -(x))
 
 // A line from (x0, z0) to (x1, z1) with its direction and length
 typedef struct CpuSegment2D {
@@ -694,11 +695,12 @@ void CpuUpdateRecoveryAndRacerProximity(void) {
     }
 }
 
+// TODO: registers only at the top of the first loop (NumWorldOBBs in r4, not r0; WorldOBBs built in r0 then `mr r3`).
+// Tried: a JetSki* local, `obb` set in the `for`, `obb++` in the `for`, `&WorldOBBs[i]`, the permuter (3 min, logic-changing output only).
+// Locals for extents[0] and extents[1] change the load order; a dead `extent1 = obb->extents[1];` scores the same as none.
 void CpuCheckNearRampOBB(void) {
     WorldOBB* obb;
-    s16 i;
-    f32 extent0;
-    f32 extent1;
+    s32 i;
     f32 radius;
     f32 dx;
     f32 dz;
@@ -706,11 +708,9 @@ void CpuCheckNearRampOBB(void) {
     obb = WorldOBBs;
     for (i = 0; i < NumWorldOBBs; i++) {
         if (obb->isRamp != 0) {
-            extent0 = obb->extents[0];
-            extent1 = obb->extents[1];
             radius = obb->extents[2];
-            dx = obb->corner.x + 0.5f * (-obb->axes[0].x * extent0 - obb->axes[1].x * extent1 - obb->axes[2].x * radius) - CpuJetSki->position.x;
-            dz = obb->corner.z + 0.5f * (-obb->axes[0].z * extent0 - obb->axes[1].z * extent1 - obb->axes[2].z * radius) - CpuJetSki->position.z;
+            dx = obb->corner.x + 0.5f * (-obb->axes[0].x * obb->extents[0] - obb->axes[1].x * obb->extents[1] - obb->axes[2].x * radius) - CpuJetSki->position.x;
+            dz = obb->corner.z + 0.5f * (-obb->axes[0].z * obb->extents[0] - obb->axes[1].z * obb->extents[1] - obb->axes[2].z * radius) - CpuJetSki->position.z;
             if (dx * dx + dz * dz < radius * radius) {
                 CpuRaceStruct->nearRampOBB = 1;
                 return;
@@ -718,22 +718,22 @@ void CpuCheckNearRampOBB(void) {
         }
         obb++;
     }
-    if (AnyAnimalOBBIsRamp != 0) {
-        obb = AnimalOBBs;
-        for (i = 0; i < NumAnimalOBBs; i++) {
-            if (obb->isRamp != 0) {
-                extent0 = obb->extents[0];
-                extent1 = obb->extents[1];
-                radius = obb->extents[2];
-                dx = obb->corner.x + 0.5f * (-obb->axes[0].x * extent0 - obb->axes[1].x * extent1 - obb->axes[2].x * radius) - CpuJetSki->position.x;
-                dz = obb->corner.z + 0.5f * (-obb->axes[0].z * extent0 - obb->axes[1].z * extent1 - obb->axes[2].z * radius) - CpuJetSki->position.z;
-                if (dx * dx + dz * dz < radius * radius) {
-                    CpuRaceStruct->nearRampOBB = 1;
-                    return;
-                }
+    if (AnyAnimalOBBIsRamp == 0) {
+        CpuRaceStruct->nearRampOBB = 0;
+        return;
+    }
+    obb = AnimalOBBs;
+    for (i = 0; i < NumAnimalOBBs; i++) {
+        if (obb->isRamp != 0) {
+            radius = obb->extents[2];
+            dx = obb->corner.x + 0.5f * (-obb->axes[0].x * obb->extents[0] - obb->axes[1].x * obb->extents[1] - obb->axes[2].x * radius) - CpuJetSki->position.x;
+            dz = obb->corner.z + 0.5f * (-obb->axes[0].z * obb->extents[0] - obb->axes[1].z * obb->extents[1] - obb->axes[2].z * radius) - CpuJetSki->position.z;
+            if (dx * dx + dz * dz < radius * radius) {
+                CpuRaceStruct->nearRampOBB = 1;
+                return;
             }
-            obb++;
         }
+        obb++;
     }
     CpuRaceStruct->nearRampOBB = 0;
 }
@@ -1074,17 +1074,21 @@ void CpuUpdateNodeLineDistancesAndDirections(void) {
 }
 
 f32 DistPointToLine2D(f32 px, f32 pz, f32 ax, f32 az, f32 bx, f32 bz) {
-    f32 slope;
+    f32 a;
+    f32 b;
+    f32 c;
+    f32 len;
     f32 dist;
 
     if (ax == bx) {
-        dist = px - ax;
-        return dist >= 0.0f ? dist : -dist;
+        return ABS(px - ax);
     }
-    slope = (bz - az) / (bx - ax);
-    dist = slope * px + -1.0f * pz + (az - slope * ax);
-    dist = dist >= 0.0f ? dist : -dist;
-    return dist / sqrtf(slope * slope + -1.0f * -1.0f);
+    a = (bz - az) / (bx - ax);
+    b = -1.0f;
+    c = az - a * ax;
+    len = sqrtf(a * a + b * b);
+    dist = ABS(a * px + b * pz + c);
+    return dist / len;
 }
 
 s32 CheckPointOrientation(f32 px, f32 pz, f32 ax, f32 az, f32 bx, f32 bz) {

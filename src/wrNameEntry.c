@@ -595,6 +595,11 @@ void NameEntryUpdate(void) {
     }
 }
 
+// TODO: 31 lines, 11 with registers masked: `tile` is built in r0 and copied to r30 (the original builds it in r30),
+// the two fmuls of the ripple have their operands swapped (every spelling of `* (1.0f / 512)`, `/ 512.0f` and
+// `0.5f * ripple` gives the same code), and the second DrawRippledTileOverlay call truncates tile->timer to u8 where
+// the original passes it as loaded. An s16 or s32 alpha parameter breaks DrawEndOfChallengeScreen; a u8 or s16
+// local for the timer is worse.
 void NameEntryDraw(void) {
     GXColor color = {0x80, 0xC4, 0xFF, 0x00};
     GXTexObj glyphTex;
@@ -656,8 +661,8 @@ void NameEntryDraw(void) {
             TEXGetGXTexObjFromPalette(NameEntryTexPalette, &baseTex2, (tile->glyphIndex & (NextGameState == MENU_STATE)) + 0x2A);
             TEXGetGXTexObjFromPalette(NameEntryTexPalette, &glyphTex2, tile->glyphIndex);
             halfW = GXGetTexObjWidth(&glyphTex2) / 2;
-            color.a = 0;
             halfH = GXGetTexObjHeight(&glyphTex2) / 2;
+            color.a = 0;
                 DrawRippledTileOverlay((0xFF - tile->timer) / 255.0f, &glyphTex2, tile->x - halfW, tile->y - halfH, halfW * 2,
                                    halfH * 2, tile->timer, color, &baseTex2);
             if (tile->phase != 2) {

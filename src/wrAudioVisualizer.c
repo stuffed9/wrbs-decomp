@@ -14,8 +14,6 @@
 #define VIS_PALETTE_FADE_STEPS 32
 
 // The texture is C8, in tiles of 8x4 texels
-#define VIS_TEXEL(s, x, y) ((s)->texture[((((x) >> 3) + ((y) >> 2) * (s)->tilesX) << 5) + ((x) & 7) + (((y) & 3) << 3)])
-
 typedef struct FFTComplex {
     f32 re;
     f32 im;
@@ -88,6 +86,21 @@ static void AudioVisualizerSetTexel(int x, int y, u8 color) {
         int subY = y & 3;
         int offset = ((tileX + tileY * AudioVisualizerState->tilesX) << 5) + subX + (subY << 3);
         AudioVisualizerState->texture[offset] = color;
+    }
+}
+
+// fabricated: the same loop in AudioVisualizerInit and three cases of AudioVisualizerUpdate; as an inline it explains
+// Init's frame and the scheduling of both.
+static inline void AudioVisualizerCopyTextureToWork(void) {
+    int x;
+    int y;
+    u8* row;
+
+    for (y = 1; y < AudioVisualizerState->height - 2; y++) {
+        row = AudioVisualizerState->workBuffer + y * AudioVisualizerState->width;
+        for (x = 1; x < AudioVisualizerState->width - 1; x++) {
+            row[x] = AudioVisualizerGetTexel(x, y);
+        }
     }
 }
 
@@ -339,15 +352,11 @@ void AudioVisualizerUpdateFire(StereoSample* samples, s32 numSamples) {
     DCStoreRange(AudioVisualizerState->texture, AudioVisualizerState->textureSize);
 }
 
-// TODO: 24 lines, registers only but for one `li` scheduled after the row pointer's `addi` in the original.
-// Tried: rewrite_search, other row pointer spellings, a tile pointer in AudioVisualizerGetTexel (worse in its other
-// callers), the permuter (only a meaningless temporary).
+// TODO: registers only, in the inlined AudioVisualizerGetTexel (texture in r4 and the state pointer in r11 in the original).
+// Tried: rewrite_search, the order and types of GetTexel's locals, the texel as an expression, a tile pointer in
+// AudioVisualizerGetTexel (worse in its other callers), the permuter (no plausible result).
 void AudioVisualizerInit(s32 width, s32 height) {
-    int x;
-    int y;
-    u8* out;
     BOOL enabled;
-    PAD_STACK(8);
 
     AudioVisualizerState = OSAllocFromHeap(__OSCurrHeap, sizeof(VisualizerState));
     memset(AudioVisualizerState, 0, sizeof(VisualizerState));
@@ -368,13 +377,7 @@ void AudioVisualizerInit(s32 width, s32 height) {
     AudioVisualizerRedYellowPalette(AudioVisualizerState->paletteTo, VIS_PALETTE_SIZE);
     memcpy(AudioVisualizerState->paletteFrom, AudioVisualizerState->tlutData, VIS_PALETTE_SIZE * sizeof(u16));
     AudioVisualizerState->paletteFadeStep = 0;
-    for (y = 1; y < AudioVisualizerState->height - 2; y++) {
-        out = AudioVisualizerState->workBuffer + y * AudioVisualizerState->width;
-        out++;
-        for (x = 1; x < AudioVisualizerState->width - 1; x++) {
-            *out++ = AudioVisualizerGetTexel(x, y);
-        }
-    }
+    AudioVisualizerCopyTextureToWork();
     GXInitTexObjCI(&AudioVisualizerState->texObj, AudioVisualizerState->texture, AudioVisualizerState->width,
                    AudioVisualizerState->height, GX_TF_C8, GX_CLAMP, GX_CLAMP, GX_FALSE, GX_TLUT0);
     GXInitTexObjLOD(&AudioVisualizerState->texObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
@@ -388,10 +391,8 @@ static const u16 SoundTestCheatButtonSequence[11] = {
     PAD_BUTTON_LEFT, PAD_BUTTON_RIGHT, PAD_BUTTON_A,    PAD_BUTTON_X,    PAD_TRIGGER_Z,
 };
 
+// TODO: registers only, the same as AudioVisualizerInit.
 void AudioVisualizerUpdate(void) {
-    int x;
-    int y;
-    u8* out;
     BOOL enabled;
 
     if (AudioVisualizerState == NULL) {
@@ -416,38 +417,20 @@ void AudioVisualizerUpdate(void) {
             memcpy(AudioVisualizerState->paletteFrom, AudioVisualizerState->tlutData, VIS_PALETTE_SIZE * sizeof(u16));
             AudioVisualizerState->paletteFadeStep = 0;
             memset(AudioVisualizerState->workBuffer, 0, AudioVisualizerState->textureSize);
-            for (y = 1; y < AudioVisualizerState->height - 2; y++) {
-                out = AudioVisualizerState->workBuffer + y * AudioVisualizerState->width;
-                out++;
-                for (x = 1; x < AudioVisualizerState->width - 1; x++) {
-                    *out++ = VIS_TEXEL(AudioVisualizerState, x, y);
-                }
-            }
+            AudioVisualizerCopyTextureToWork();
             break;
         case 1:
             AudioVisualizerRandomGradientPalette(AudioVisualizerState->paletteTo, VIS_PALETTE_SIZE);
             memcpy(AudioVisualizerState->paletteFrom, AudioVisualizerState->tlutData, VIS_PALETTE_SIZE * sizeof(u16));
             AudioVisualizerState->paletteFadeStep = 0;
-            for (y = 1; y < AudioVisualizerState->height - 2; y++) {
-                out = AudioVisualizerState->workBuffer + y * AudioVisualizerState->width;
-                out++;
-                for (x = 1; x < AudioVisualizerState->width - 1; x++) {
-                    *out++ = VIS_TEXEL(AudioVisualizerState, x, y);
-                }
-            }
+            AudioVisualizerCopyTextureToWork();
             break;
         default:
         case 0:
             AudioVisualizerRedYellowPalette(AudioVisualizerState->paletteTo, VIS_PALETTE_SIZE);
             memcpy(AudioVisualizerState->paletteFrom, AudioVisualizerState->tlutData, VIS_PALETTE_SIZE * sizeof(u16));
             AudioVisualizerState->paletteFadeStep = 0;
-            for (y = 1; y < AudioVisualizerState->height - 2; y++) {
-                out = AudioVisualizerState->workBuffer + y * AudioVisualizerState->width;
-                out++;
-                for (x = 1; x < AudioVisualizerState->width - 1; x++) {
-                    *out++ = VIS_TEXEL(AudioVisualizerState, x, y);
-                }
-            }
+            AudioVisualizerCopyTextureToWork();
             break;
         }
     }
@@ -770,15 +753,16 @@ void AudioVisualizerDrawTexturedQuad(s32 (*quad)[2], s32 (*uvs)[2], u8* out, s32
     }
 }
 
+// TODO: the same as AudioVisualizerUpdateBlurWaveform, with 10 for 11.
 void AudioVisualizerUpdateSpectrum(StereoSample* samples, u8 (*peaks)[3], u8 (*bars)[2], s32 numSamples) {
     s32 width = AudioVisualizerState->width;
     int x;
     int y;
 
     for (y = 1; y < AudioVisualizerState->height - 1; y++) {
-        u8* out = AudioVisualizerState->workBuffer + y * width + 1;
+        u8* row = AudioVisualizerState->workBuffer + y * width;
         for (x = 1; x < width - 1; x++) {
-            *out++ = AudioVisualizerGetTexel(x, y);
+            row[x] = AudioVisualizerGetTexel(x, y);
         }
     }
     for (y = 1; y < AudioVisualizerState->height - 1; y++) {
@@ -793,15 +777,18 @@ void AudioVisualizerUpdateSpectrum(StereoSample* samples, u8 (*peaks)[3], u8 (*b
     AudioVisualizerDrawSpectrumBars(samples, peaks, bars, numSamples);
 }
 
+// TODO: mostly registers. In the second loop the original walks `below` as its own pointer from row + width + 1;
+// ours computes it from x. Tried: `&row[width + x]`, `p + width`, `row + x + width`, `&row[x] + width`, three row
+// pointers (above, row, below), one pointer walking p, and GetTexel spellings (only registers differ there).
 void AudioVisualizerUpdateBlurWaveform(StereoSample* samples, s32 numSamples) {
     s32 width = AudioVisualizerState->width;
     int x;
     int y;
 
     for (y = 1; y < AudioVisualizerState->height - 1; y++) {
-        u8* out = AudioVisualizerState->workBuffer + y * width + 1;
+        u8* row = AudioVisualizerState->workBuffer + y * width;
         for (x = 1; x < width - 1; x++) {
-            *out++ = AudioVisualizerGetTexel(x, y);
+            row[x] = AudioVisualizerGetTexel(x, y);
         }
     }
     for (y = 1; y < AudioVisualizerState->height - 1; y++) {

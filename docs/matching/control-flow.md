@@ -101,6 +101,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **Identical bodies after compares with different constants are separate `else if` branches.**
   Seen here: `else if (anim == ANIM_HEEL_CLICKER && frame == last) {...} else if (anim == ANIM_SUPERMAN && ...)` with the same body; one `if (a == X || a == Y || ...)` merged them (AwardStuntTurboMaybe, 145 wrong lines to 15).
   A compare that fails jumps to the next value's test, so the frame check is in the `else if` condition, not inside the branch.
+- **The function's last store and `blr` copied before a second loop, after a `bne` over them, is an early return: `if (!flag) { x = 0; return; }`.**
+  Seen here: `if (AnyAnimalOBBIsRamp == 0) { CpuRaceStruct->nearRampOBB = 0; return; }` before the loop matched, where the loop inside `if (AnyAnimalOBBIsRamp != 0) { ... }` falls through to one shared store (CpuCheckNearRampOBB, 64 to 43 by `try_variants.py`).
 - **Exit code in the middle of a loop, ending with `b <epilogue>`, is a `return` inside the loop, not a `break`.**
   Seen here: the cleanup after the disc error loop sits where `DVDCheckDisk() == TRUE` is tested, as the `else` of `if (DVDCheckDisk() != TRUE) {...}`; with `break` and the cleanup after the loop, MWCC put it at the end (HandleDiscError, 82 wrong lines to 7).
 - **An `else` that clears fields and branches straight to the epilogue, placed before a loop, is an `else` with a `return`, and the loop comes after the `if`/`else`.**

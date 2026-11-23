@@ -14,7 +14,9 @@ What reserves a slot:
 
 - **Slot counts can suggest an inline's locals.**
   Seen here: counting 4 bytes per named local, 4 per expression argument and 8 for a return value, a getter (5 locals + return = 0x1C) and a setter (5 locals + 1 argument = 0x18) gave the original frames of UpdateBlurWaveform and UpdateSpectrum.
-  The helpers are still guesses: AudioVisualizerUpdate has the same copy loops with no room for them in its frame.
+  The helpers are still guesses.
+  Seen here too: the texture copy loop of AudioVisualizerInit and of three cases of AudioVisualizerUpdate, as a `static inline void` with `x`, `y` and a row pointer as locals, replaced Init's `PAD_STACK(8)` (with Init's own `x`, `y` and `out` removed, since unused locals keep their slots) and fixed the scheduling of both (Init 24 wrong lines to 12, Update 96 to 36, registers only left).
+  Update's frame is the same with or without the helper, so it doesn't rule one out there.
 - **Unused locals.** Unused locals (structs and scalars alike) get a stack slot; used scalars of 4 bytes or less get a register and no slot.
   Seen here: QvInitDynamicNODVDLOAD has a `DVDFileInfo` and a 4-byte local, left over from copy-paste.
   So deleting a "dead" local from a written function can break its frame: the warning `variable / argument 'x' is not used in function` is not a safe cleanup list.
@@ -48,6 +50,7 @@ What reserves a slot:
 - **A loop counter passed to a narrower inline parameter** costs frame space.
   Seen here: wrTransition's WaveWipe had a frame 0x10 too big with `for (s32 i...) GXPosition1x8(i);`; writing the 4 vertices out (or a `u8 i`) matched.
 - **4 unexplained bytes at the low end of the frame.**
+  Seen here: a `GXTexObj` 4 bytes lower than the original's, with every declaration order tried, and `PAD_STACK(4)` after the declarations matched (DrawJetSkiSprayParticles, 4 wrong lines to 0; `PAD_STACK(8)` gave 14).
 - **8 unexplained bytes right below the float-to-int slots.**
   Seen here in UpdateCameraImpactWobble and UpdateCameraFollowJetSki: `u8 _[8];` as the first local fixed them, and `PAD_STACK` at the low end did not.
   The cause is not found yet.
@@ -61,6 +64,7 @@ What reserves a slot:
   Try this first for the other unexplained 4-byte gaps with GX colors.
   It didn't help in DrawFreeRoamMapMaybe: there the frame grows, because ours has its own 4-byte object above the argument copies.
 - **Padding inside a loop or inner block goes below the conversion slots**, where function-level `PAD_STACK` does not (RewardStateInit).
+  Seen here too: 0x20 bytes below the int-to-float slots of a loop were `PAD_STACK(0x20)` after the loop body's block-scope locals (LoadStuntLayoutFromBlock, 25 wrong lines to 0); the loop body moved into a `static inline` helper did not change the frame.
 - **Unexplained frame space above `volatile` flags fits flags declared in an inner block, with the padding at function level.**
   Seen here: two `volatile s8` flags at 0x10/0x11 with 16 free bytes above them; at function level with `PAD_STACK(16)` they sat at 0x20/0x21, and declared in the `else` block of the function's one `if`/`else`, with `PAD_STACK(16)` at the top, they matched (RiderUpdateRewardCeremony, 6 wrong lines to 0).
   The 16 bytes themselves are still unexplained.
@@ -108,6 +112,7 @@ What reserves a slot:
   This is the "call result that should have a name" case above.
   Seen here too, with a frame 8 bytes short only once the statements were in the asm's order: `blink = 10.0f * GameStateTimer;` moved above the store of `alpha = 255` matched every instruction but the frame (0x18 against 0x20), and a fabricated `static inline s32 MenuBlinkCounter(void) { return 10.0f * GameStateTimer; }` in its place matched (UnknownMenu6Draw, 4 wrong lines to 0).
   In the source order the frame was 0x20 too, but the `alpha` store came before the float loads.
+  Seen here too with a ternary macro: `dist = ABS(a * px + b * pz + c); return dist / len;` matched, where `return ABS(...) / len;` was 8 bytes short with every instruction right (DistPointToLine2D).
 - **Two float-to-int conversions computed before an `if`, as statements, made the frame 0x10 bigger** than the same conversions inside the condition.
   Seen here: `oldBars = before / 15.0f; bars = after / 15.0f; if (amount > 0 && oldBars != bars && ...)` matched the frame (0x30 to the original's 0x40) and the order of the `fctiwz`s, 64 wrong lines to 14, where `bars = after / 15.0f; if (amount > 0 && (s32)(before / 15.0f) != bars && ...)` converted `before` after the test (AddTurboMeter).
   Computing `bars` first, then `oldBars`, got 20.
