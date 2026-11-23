@@ -408,7 +408,9 @@ void FreeCourseWeatherData(void) {
     EndRainSfxLoop();
 }
 
-// TODO: UpdateWeatherByLapProgress: a register rotation is left, p is in r31 in the original and r25 here
+// TODO: UpdateWeatherByLapProgress: a register rotation is left, p is in r31 in the original and r25 here,
+// and the dome color loop starts its byte offset with `li 0` where ours copies `i` (`mr`). Tried: rewrite_search,
+// writing the `lap` clamp without the reused `i` (much worse).
 #define BLEND_U8(a, b) ((u8)(((u32)((invT * ((a) << 8)) + (t * ((b) << 8)))) >> 16))
 #define LERP_U8(a, b) ((u8)(0.5f + (((f32)(a) * inv) + ((f32)(b) * lbl_80691BD0))))
 
@@ -606,13 +608,13 @@ void UpdateWeatherByLapProgress(void) {
     if (CourseId == 2) {
         SkyRedLightAlpha += SkyRedLightAlphaStep;
         if (SkyRedLightAlpha > 0xFF) {
-            SkyRedLightAlphaStep = -SkyRedLightAlphaStep;
             SkyRedLightAlpha = 0xFF;
+            SkyRedLightAlphaStep = -SkyRedLightAlphaStep;
             return;
         }
         if (SkyRedLightAlpha < 0) {
-            SkyRedLightAlphaStep = -SkyRedLightAlphaStep;
             SkyRedLightAlpha = 0;
+            SkyRedLightAlphaStep = -SkyRedLightAlphaStep;
         }
     }
 }

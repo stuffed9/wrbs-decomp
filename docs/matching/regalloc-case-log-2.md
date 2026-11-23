@@ -17,6 +17,7 @@ When later loops have the wrong registers, or counters spill to the stack.
   Eight `mask |= ...` statements do not.
   So "the original keeps its loop counter on the stack" means register pressure, not `volatile` or an address-taken local.
 - **A reused counter plus a short-lived copy**: `k = start; start += len; end = start (clamped); ... start = end;` keeps `start` and `end` in different registers, while a single `start` does not (DrawJetSkiGroundTracks, not matched yet).
+  In the same function an `s32 firstVtx = player * MAX_POINTS * 2;` at the top of the player loop, used by every `GXPosition1x16`, took it from 46 to 35; an `s16 firstVtx` (the original has an `extsh` of it) costs one more register and is much worse, and an `s16 end` local was worse too (not solved).
   In PollPadsAndMapControllers, a separate `int i` and `u32 n` gave other callee-saved registers in the later loops; one `u32 i` for all of them fixed it (228 to 34 wrong lines).
   Try it when the counters' registers are off in later loops.
 - **The counter of an earlier loop moves the registers of the counters in later loops**, even when its own register is right.
@@ -133,6 +134,7 @@ When a value is compared right after it is stored, with no reload.
 - **`lhz` then `cmpwi` in a loop over a `u16` list is the value assigned to an `s32` in the condition.**
   Seen here: `for (; (n = *idx) != 0; idx++) { wall = &WallSegments[n]; ...}` gave the original's `cmpwi`, where `*idx != 0` gives `cmplwi` (wrCollision's grid lookups).
 - **`if ((x = expr) == 0.0f)` removes the `fmr` before an inlined `sqrtf`**, where `x = expr; if (x == 0.0f)` copies `x` into the inline's parameter (ApplySubmergedHullKeelDamping).
+  Not always: in RecomputeJetSkiBasisFromHullPoints, `n = expr; if (n != 0.0f) { scale = 1.0f / sqrtf(n);` gave the original's `fadds` into the compare register where `if (0.0f != (n = expr))` didn't (95 wrong lines to 89, registers masked), but an `fmr` is left there too (not solved).
   Seen here too with `!= 0.0f`: `if ((lenSq = x * x + y * y + z * z) != 0.0f) { scale = 1.0f / sqrtf(lenSq); ... }` took LerpBoneFrame from 49 wrong lines to 0.
   Seen here too with no `sqrtf`: `fsubs f3; fcmpo f3; fmr f5, f3` became `fsubs f5; fcmpo f5` with `if ((impact = -p->vel.x * n.x - ...) <= 0.0f) continue;` (CollideHullWithAnimalPrisms, 5 wrong lines to 0).
 - **`frsqrte` on the same register that the sum went to, with no `fmr` and no `else` copy, is the sum passed straight to `sqrtf`.**

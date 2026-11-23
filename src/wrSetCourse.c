@@ -574,12 +574,14 @@ void InitCourseOutBuoyArray(void) {
     BuildCourseOutBuoyGrid();
 }
 
+// TODO: 51 lines, 5 with registers masked: the original computes `def` before `buoy`, and the rest is registers.
+// Tried: every declaration order that compiles, rewrite_search (its leads re-read the first def, which is wrong).
 void AddCourseOutBuoys_ByDifficulty(void) {
     s16 difficulty = CourseDifficulty;
     s16 course = CourseId;
-    s16 reversed = UnusedReverseDirectionFlagMaybe;
     CourseOutBuoyDef* def = CourseOutBuoysByDifficulty[course][difficulty];
     CourseOutBuoy* buoy = &CourseOutBuoys[NumCourseOutBuoys];
+    s16 reversed = UnusedReverseDirectionFlagMaybe;
 
     PAD_STACK(8);
 

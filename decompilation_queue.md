@@ -6,18 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-437 functions: 406 open, 2 improved, 25 stuck, 4 data-blocked.
+437 functions: 397 open, 7 improved, 28 stuck, 5 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrAudioVisualizer | AudioVisualizerInit | 24 | struct | 2 | 0x28C | 0 |  | open |  |  |
-| wrStatus | DrawChampionshipRaceHUD | 3 | regs |  | 0x6F0 | 0 |  | open |  |  |
-| wrWeather | UpdateWeatherByLapProgress | 126 | struct | 7 | 0xEC0 | 0 |  | open |  |  |
-| wrAudioVisualizer | AudioVisualizerUpdateFire | 62 | struct | 10 | 0x1CC | 0 |  | open |  |  |
-| wrGroundTracks | DrawJetSkiGroundTracks | 46 | struct | 10 | 0x750 | 0 |  | open |  |  |
-| wrSetCourse | AddCourseOutBuoys_ByDifficulty | 58 | struct | 11 | 0x150 | 0 |  | open |  |  |
-| wrMainMenu | MainMenuApplySubmenuSelection | 11 | struct | 11 | 0x2B4 | 0 |  | open |  |  |
-| wrjetski | RecomputeJetSkiBasisFromHullPoints | 95 | struct | 11 | 0x500 | 0 |  | open |  |  |
 | wrCamera | GetFallenCamBehindDirMaybe | 42 | struct | 12 | 0x1A4 | 0 |  | open |  |  |
 | wrjetski | CollideRacersWithEachOther | 101 | struct | 12 | 0x6FC | 0 |  | open |  |  |
 | wrAnimal | CountCourseAnimalBuoys | 14 | regs |  | 0x220 | 0 |  | open |  |  |
@@ -118,7 +110,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | binView | PrepareSceneObjectsMaybe | 3 | struct | 3 | 0x320 | 1 |  | open |  | TODO in the source |
 | wrMemCard | DrawSaveSlotPanel | 18 | struct | 3 | 0x364 | 1 |  | open |  | TODO in the source |
 | wave | WavePatch_ApplyWaveZones | 47 | struct | 3 | 0x36C | 1 |  | open |  | TODO in the source |
-| wrStatus | DrawTimeAttackRaceHUD | 3 | regs |  | 0x5DC | 1 |  | open |  | TODO in the source |
 | wrTutorial | SetupTutorialMenuScreenSprites | 19 | struct | 3 | 0x7F8 | 1 |  | open |  | TODO in the source |
 | wrRiderAnim | CheckJetSkiCrash | 3 | struct | 3 | 0x894 | 1 |  | open |  | TODO in the source |
 | wrMainMenu | IsWeatherAvailableForCourse | 11 | struct | 4 | 0xC0 | 1 |  | open |  | TODO in the source |
@@ -416,6 +407,11 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrReplay | LoadReplayCameraFiles | 754 | struct | 585 | 0xCB4 | 1 |  | open |  | TODO in the source |
 | wrRiderPose | BuildRegularPose | 1474 | struct | 720 | 0x319C | 1 |  | open |  | TODO in the source |
 | wave | UpdateJetSkiWake | 1827 | struct | 725 | 0x1254 | 1 |  | open |  | TODO in the source |
+| wrSetCourse | AddCourseOutBuoys_ByDifficulty | 51 | struct | 5 | 0x150 | 1 | 2026-11-23 | improved |  | def/buoy order, regs |
+| wrGroundTracks | DrawJetSkiGroundTracks | 33 | struct | 7 | 0x750 | 1 | 2026-11-23 | improved |  | firstVtx extsh, start clamp |
+| wrWeather | UpdateWeatherByLapProgress | 118 | struct | 7 | 0xEC0 | 1 | 2026-11-23 | improved |  | regs + dome loop counter init |
+| wrAudioVisualizer | AudioVisualizerUpdateFire | 61 | struct | 10 | 0x1CC | 1 | 2026-11-23 | improved |  | blur sum order |
+| wrjetski | RecomputeJetSkiBasisFromHullPoints | 89 | struct | 12 | 0x500 | 1 | 2026-11-23 | improved |  | sqrtf register coalescing |
 | wrRiderReward | RiderLoopingAnimFrameReward | 4 | struct | 1 | 0x8C | 1 |  | stuck | rider-anim-last-frame | RIDER_ANIM_LAST_FRAME register difference |
 | wrRiderCpu | RiderDodgeAnimFrameCpu | 4 | struct | 1 | 0xF0 | 1 |  | stuck | rider-anim-last-frame | RIDER_ANIM_LAST_FRAME register difference |
 | wrRiderCpu | RiderOvertakeWaveAnimFrameCpu | 4 | struct | 1 | 0xF0 | 1 |  | stuck | rider-anim-last-frame | RIDER_ANIM_LAST_FRAME register difference |
@@ -426,6 +422,8 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrRiderReward | RiderIntroWaveAnimFrameReward | 4 | struct | 1 | 0x16C | 1 |  | stuck | rider-anim-last-frame | RIDER_ANIM_LAST_FRAME register difference |
 | wrRiderReward | RiderStuntAnimFrameReward | 4 | struct | 1 | 0x2D4 | 1 |  | stuck | rider-anim-last-frame | RIDER_ANIM_LAST_FRAME register difference |
 | wrRiderPlayer | RiderStuntAnimFrame | 21 | struct | 1 | 0x790 | 1 |  | stuck | rider-anim-last-frame | RIDER_ANIM_LAST_FRAME register difference |
+| wrAudioVisualizer | AudioVisualizerInit | 24 | struct | 2 | 0x28C | 1 | 2026-11-23 | stuck |  | registers only |
+| wrStatus | DrawChampionshipRaceHUD | 3 | regs |  | 0x6F0 | 1 | 2026-11-23 | stuck | buoy-miss-slide-reload | registers only: index reg of lbl_802E3794 |
 | wrAudioVisualizer | AudioVisualizerPurpleWhitePalette | 29 | struct | 4 | 0x1EC | 1 |  | stuck | palettes | shared TODO above AudioVisualizerPurpleWhitePalette |
 | wrAudioVisualizer | AudioVisualizerRedYellowPalette | 29 | struct | 4 | 0x1EC | 1 |  | stuck | palettes | shared TODO above AudioVisualizerPurpleWhitePalette |
 | wrAudioVisualizer | AudioVisualizerRandomGradientPalette | 26 | struct | 4 | 0x204 | 1 |  | stuck | palettes | shared TODO above AudioVisualizerPurpleWhitePalette |
@@ -441,8 +439,10 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrAnimal | InitAndLoadAnimals | 6 | struct | 6 | 0x138 | 1 | 2026-11-23 | data-blocked |  | wrAnimal .data not split |
 | wrMainMenu | EnterInitialMenu | 6 | struct | 6 | 0x220 | 1 | 2026-11-23 | data-blocked |  | wrMainMenu .data string offsets |
 | wrAnimal | AllocateAnimalMatrixMemory | 8 | struct | 8 | 0x160 | 1 | 2026-11-23 | data-blocked |  | wrAnimal .data not split |
+| wrMainMenu | MainMenuApplySubmenuSelection | 11 | struct | 11 | 0x2B4 | 1 | 2026-11-23 | data-blocked |  | wrMainMenu .data not split (string pool offsets) |
 | wrSpatialSound | UpdateSoundSpatialization | 16 | struct | 2 | 0x354 | 2 | 2026-11-23 | improved |  | inst/pan registers swapped, 2 lines besides |
 | wrRaceSfx | CalcPositionalSfxParamsMaybe_8003b16c | 9 | regs |  | 0x320 | 2 | 2026-11-23 | improved |  | registers only |
+| wrStatus | DrawTimeAttackRaceHUD | 3 | regs |  | 0x5DC | 2 | 2026-11-23 | stuck | buoy-miss-slide-reload | registers only: index reg of lbl_802E3794 |
 | wrRaceSfx | EvalSfxCurve | 13 | regs |  | 0x150 | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrCollision | InitStaticCollisionFromEnvFile | 21 | struct | 21 | 0x148 | 2 | 2026-11-23 | stuck |  | TODO in the source |

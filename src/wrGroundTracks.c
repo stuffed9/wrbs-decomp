@@ -274,14 +274,18 @@ void UpdateJetSkiGroundTracks(void) {
     }
 }
 
+// TODO: 33 lines, 7 with registers masked: the original keeps `(s16)firstVtx` (an `extsh`) for the first and last
+// vertices and clamps `start` in a temporary. An s16 `firstVtx` costs a register; reading
+// `player * MAX_POINTS * 2` again in the inner loop only gives 27, but the mixed spelling is suspect.
 void DrawJetSkiGroundTracks(void) {
     GXTexObj texObj;
     Mtx44 offsetProj;
     Mtx44 proj;
     s16 player;
+    s32 firstVtx;
     s16 head;
-    s16 start;
     s16 k;
+    s16 start;
     s16 stage;
     Camera* cam;
 
@@ -292,8 +296,8 @@ void DrawJetSkiGroundTracks(void) {
     cam = &Cameras[PlayerWindowToRender];
     Camera_MTXPerspectiveOffset(cam->currentFov, (f32)pRenderMode->fbWidth / (f32)pRenderMode->xfbHeight,
                                 2.0f + cam->nearZ, cam->farZ, cam->field9_0x60, cam->tiltMaybe, offsetProj);
-    proj[2][2] = offsetProj[2][2];
     proj[2][3] = offsetProj[2][3];
+    proj[2][2] = offsetProj[2][2];
     GXSetProjection(proj, GX_PERSPECTIVE);
 
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
@@ -345,6 +349,7 @@ void DrawJetSkiGroundTracks(void) {
     GXLoadTexObj(&ProjectedOverlayTexObj, GX_TEXMAP1);
 
     for (player = 0; player < NumCharactersInRace; player++) {
+        firstVtx = player * MAX_POINTS * 2;
         head = JetSkiGroundTracksRunHead[player];
         start = 0;
         do {
@@ -359,28 +364,28 @@ void DrawJetSkiGroundTracks(void) {
             head = (head + 1) % MAX_POINTS;
             if (start - k >= 2) {
                 GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (start - k) * 2);
-                GXPosition1x16(player * MAX_POINTS * 2 + k * 2);
+                GXPosition1x16(firstVtx + k * 2);
                 GXColor1x16(head == (JetSkiGroundTracksRunHead[player] + 1) % MAX_POINTS
                                 ? JetSkiGroundTracksFade[player][k]
                                 : 0);
                 GXTexCoord1x16(JetSkiGroundTracksUvColumn[player][k] * 2);
-                GXPosition1x16(player * MAX_POINTS * 2 + k * 2 + 1);
+                GXPosition1x16(firstVtx + k * 2 + 1);
                 GXColor1x16(head == (JetSkiGroundTracksRunHead[player] + 1) % MAX_POINTS
                                 ? JetSkiGroundTracksFade[player][k]
                                 : 0);
                 GXTexCoord1x16(JetSkiGroundTracksUvColumn[player][k] * 2 + 1);
                 for (k++; k < start - 1; k++) {
-                    GXPosition1x16(player * MAX_POINTS * 2 + k * 2);
+                    GXPosition1x16(firstVtx + k * 2);
                     GXColor1x16(JetSkiGroundTracksFade[player][k]);
                     GXTexCoord1x16(JetSkiGroundTracksUvColumn[player][k] * 2);
-                    GXPosition1x16(player * MAX_POINTS * 2 + k * 2 + 1);
+                    GXPosition1x16(firstVtx + k * 2 + 1);
                     GXColor1x16(JetSkiGroundTracksFade[player][k]);
                     GXTexCoord1x16(JetSkiGroundTracksUvColumn[player][k] * 2 + 1);
                 }
-                GXPosition1x16(player * MAX_POINTS * 2 + k * 2);
+                GXPosition1x16(firstVtx + k * 2);
                 GXColor1x16(0);
                 GXTexCoord1x16(JetSkiGroundTracksUvColumn[player][k] * 2);
-                GXPosition1x16(player * MAX_POINTS * 2 + k * 2 + 1);
+                GXPosition1x16(firstVtx + k * 2 + 1);
                 GXColor1x16(0);
                 GXTexCoord1x16(JetSkiGroundTracksUvColumn[player][k] * 2 + 1);
             }

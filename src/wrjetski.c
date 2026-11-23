@@ -762,6 +762,9 @@ void IntegrateHullPointsAndConstraints(JetSki* jetSki) {
 }
 
 // The basis comes from the middle ring of hull points, then the collision probes follow it
+// TODO: 89 lines, 12 with registers masked: the original keeps `n`, sqrtf's argument and its result in one register
+// (ours copies `n` and has an `fmr` on sqrtf's `return x` path), and builds `&collisionProbesMaybe[3]` early for the
+// last store. Tried: `n = sqrtf(n)`, no `n` local, `(n = ...) != 0.0f`, rewrite_search.
 void RecomputeJetSkiBasisFromHullPoints(JetSki* jetSki) {
     f32 scale;
     f32 x;
@@ -791,9 +794,9 @@ void RecomputeJetSkiBasisFromHullPoints(JetSki* jetSki) {
     jetSki->upDir.x = jetSki->forwardDir.y * jetSki->leftDir.z - jetSki->forwardDir.z * jetSki->leftDir.y;
     jetSki->upDir.y = jetSki->forwardDir.z * jetSki->leftDir.x - jetSki->forwardDir.x * jetSki->leftDir.z;
     jetSki->upDir.z = jetSki->forwardDir.x * jetSki->leftDir.y - jetSki->forwardDir.y * jetSki->leftDir.x;
-    if (0.0f != (n = jetSki->forwardDir.x * jetSki->forwardDir.x + jetSki->forwardDir.z * jetSki->forwardDir.z)) {
-        n = sqrtf(n);
-        scale = 1.0f / n;
+    n = jetSki->forwardDir.x * jetSki->forwardDir.x + jetSki->forwardDir.z * jetSki->forwardDir.z;
+    if (n != 0.0f) {
+        scale = 1.0f / sqrtf(n);
         heading = scale * jetSki->forwardDir.x;
         jetSki->headingMtx2d[0][0] = heading;
         jetSki->headingMtx2d[1][1] = -heading;

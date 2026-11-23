@@ -304,6 +304,8 @@ void AudioVisualizerLerpPalette(u16* from, u16* to, u16* out, s32 n, s32 step, s
     DCStoreRange(out, n * 2);
 }
 
+// TODO: 61 lines, 10 with registers masked: in the blur loop the original sums p[-1] + p[1] first, then the three
+// below; ours loads p[1] first and adds p[-1] last. Tried: every order of the five terms, rewrite_search.
 void AudioVisualizerUpdateFire(StereoSample* samples, s32 numSamples) {
     s32 width = AudioVisualizerState->width;
     s32 height = AudioVisualizerState->height;
@@ -324,8 +326,9 @@ void AudioVisualizerUpdateFire(StereoSample* samples, s32 numSamples) {
     for (y = 1; y < height - 1; y++) {
         row = &work[y * AudioVisualizerState->width];
         for (x = 1; x < width - 1; x++) {
-            u8* below = &row[x + AudioVisualizerState->width];
-            v = (row[x - 1] + row[x + 1] + below[-1] + below[1] + below[0]) / 5 - 1;
+            u8* p = &row[x];
+            u8* below = p + AudioVisualizerState->width;
+            v = (p[-1] + p[1] + below[-1] + below[1] + below[0]) / 5 - 1;
             if (v < 0) {
                 v = 0;
             }
@@ -336,6 +339,9 @@ void AudioVisualizerUpdateFire(StereoSample* samples, s32 numSamples) {
     DCStoreRange(AudioVisualizerState->texture, AudioVisualizerState->textureSize);
 }
 
+// TODO: 24 lines, registers only but for one `li` scheduled after the row pointer's `addi` in the original.
+// Tried: rewrite_search, other row pointer spellings, a tile pointer in AudioVisualizerGetTexel (worse in its other
+// callers), the permuter (only a meaningless temporary).
 void AudioVisualizerInit(s32 width, s32 height) {
     int x;
     int y;
