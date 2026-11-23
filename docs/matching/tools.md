@@ -18,6 +18,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   In a function with a `bctr` it ignores label lines, like `func_diff_nolabels.py`, so a jump table in a unit whose `.data` isn't split doesn't count.
   `../venv/Scripts/python.exe tools/near_misses.py [--max N] [--kind struct] [--no-build] [<unit>...]`; the full table also goes to `build/near_misses.md`.
   Seen here: a family of functions with the same `struct 1` count is usually one shared cause (the eight `Rider*AnimFrame*` functions and `RIDER_ANIM_LAST_FRAME`).
+  Its `scan(units)` yields every function's count and kind, for other tools (`decomp_queue.py`).
+- **tools/decomp_queue.py** (ours): keeps `decompilation_queue.md`, the queue of nonmatching game functions with their attempts, last date, status (`open`, `improved`, `stuck`, `data-blocked`) and group, so that sessions take the least-tried functions first.
+  `refresh` rescans the NonMatching units, `pick N` prints the next picks, `record <status> <fn>...` counts an attempt after rebuilding (and removes a function that matches), `show` lists the queue; the `decomp-queue` skill is the workflow.
+  A function added with a `TODO` right above its definition starts at 1 attempt, since someone worked on it before.
 - **tools/func_diff.py** (ours): rebuilds the unit, then diffs one function of our .o against the original asm, ignoring addresses and label names.
   `../venv/Scripts/python.exe tools/func_diff.py <unit> <function> [context lines] [--mask] [--no-build]`.
   A compiler error is printed and the exit code is 1.

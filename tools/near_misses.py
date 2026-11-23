@@ -95,6 +95,45 @@ def classify(orig, ours):
     return n, "struct", both
 
 
+def build_units(units):
+    """Builds the .o of each unit with one ninja call; exits with the compiler's output on an error."""
+    ninja = os.path.join(os.path.dirname(sys.executable), "ninja.exe")
+    objs = ["build/GWRE01/src/%s.o" % u for u in units]
+    r = subprocess.run([ninja if os.path.exists(ninja) else "ninja"] + objs, capture_output=True, text=True, cwd=ROOT)
+    if r.returncode:
+        sys.exit((r.stdout + r.stderr)[-3000:])
+
+
+def scan(units, build=True):
+    """Yields (unit, function, wrong lines, kind, left, size) for every function of the original in these units.
+
+    kind is match, regs, frame, regs+fr, struct (left = lines still wrong with registers and r1 offsets masked)
+    or missing (not in our .o; wrong lines = 0). Also used by decomp_queue.py.
+    """
+    if build:
+        build_units(units)
+    dtk = os.path.join(ROOT, "build", "tools", "dtk.exe")
+    os.makedirs(os.path.join(ROOT, BUILD, "func_diff"), exist_ok=True)
+    for unit in units:
+        orig_s = os.path.join(ROOT, BUILD, "asm", unit + ".s")
+        ours_s = os.path.join(ROOT, BUILD, "func_diff", unit + ".s")
+        if not os.path.exists(orig_s):
+            print("no original asm for", unit, file=sys.stderr)
+            continue
+        r = subprocess.run([dtk, "elf", "disasm", os.path.join(ROOT, BUILD, "src", unit + ".o"), ours_s],
+                           capture_output=True, text=True)
+        if r.returncode:
+            print("dtk could not read", unit, file=sys.stderr)
+            continue
+        ours_sizes = fn_sizes(ours_s)
+        for fn, size in fn_sizes(orig_s).items():
+            if fn not in ours_sizes:
+                yield unit, fn, 0, "missing", 0, size
+                continue
+            n, kind, left = classify(read_function(orig_s, fn), read_function(ours_s, fn))
+            yield unit, fn, n, kind, left, size
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("units", nargs="*")
@@ -104,43 +143,20 @@ def main():
     args = ap.parse_args()
     os.chdir(ROOT)
     units = args.units or nonmatching_game_units()
-    if not args.no_build:
-        ninja = os.path.join(os.path.dirname(sys.executable), "ninja.exe")
-        objs = ["build/GWRE01/src/%s.o" % u for u in units]
-        r = subprocess.run([ninja if os.path.exists(ninja) else "ninja"] + objs, capture_output=True, text=True)
-        if r.returncode:
-            sys.exit((r.stdout + r.stderr)[-3000:])
-    dtk = os.path.abspath(os.path.join("build", "tools", "dtk.exe"))
-    os.makedirs(os.path.join(BUILD, "func_diff"), exist_ok=True)
     rows, missing, matched, total = [], [], 0, 0
-    per_unit = {}
-    for unit in units:
-        orig_s = os.path.join(BUILD, "asm", unit + ".s")
-        ours_s = os.path.join(BUILD, "func_diff", unit + ".s")
-        if not os.path.exists(orig_s):
-            print("no original asm for", unit, file=sys.stderr)
+    per_unit = {unit: [] for unit in units}
+    for unit, fn, n, kind, left, size in scan(units, build=not args.no_build):
+        total += 1
+        if kind == "missing":
+            missing.append((size, unit, fn))
+            per_unit[unit].append("%s (missing)" % fn)
             continue
-        r = subprocess.run([dtk, "elf", "disasm", os.path.join(BUILD, "src", unit + ".o"), ours_s],
-                           capture_output=True, text=True)
-        if r.returncode:
-            print("dtk could not read", unit, file=sys.stderr)
+        if n == 0:
+            matched += 1
             continue
-        ours_sizes = fn_sizes(ours_s)
-        left_in_unit = []
-        for fn, size in fn_sizes(orig_s).items():
-            total += 1
-            if fn not in ours_sizes:
-                missing.append((size, unit, fn))
-                left_in_unit.append("%s (missing)" % fn)
-                continue
-            n, kind, left = classify(read_function(orig_s, fn), read_function(ours_s, fn))
-            if n == 0:
-                matched += 1
-                continue
-            left_in_unit.append("%s (%d %s)" % (fn, n, kind))
-            if n <= args.max:
-                rows.append((n, kind, left, size, unit, fn))
-        per_unit[unit] = left_in_unit
+        per_unit[unit].append("%s (%d %s)" % (fn, n, kind))
+        if n <= args.max:
+            rows.append((n, kind, left, size, unit, fn))
     rows.sort(key=lambda x: (x[2] if x[1] == "struct" else 0, x[0], x[3]))
     out = ["%d of %d functions match, %d missing, %d with 1 to %d wrong lines"
            % (matched, total, len(missing), len(rows), args.max), "",
