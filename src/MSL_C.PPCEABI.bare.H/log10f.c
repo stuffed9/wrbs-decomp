@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 
 // TODO: the file name is a guess; no reference decomp has log10f.
-// TODO: log10f doesn't match yet (operand order of the fmadds, and the order of the int-to-float stack slots).
 
 extern f32 __float_nan[];
 extern f32 __float_huge[];
@@ -36,7 +35,7 @@ f32 log10f(f32 x) {
             return 0.30103f * --exp;
         }
         if (HX(x) < 0x3F3504F3) {
-            x = 0.41421357f * x + x;
+            x += 0.41421357f * x;
         } else {
             adjust = 0.0f;
         }
@@ -44,7 +43,8 @@ f32 log10f(f32 x) {
         zsq = x * x;
         result = x * (coeff[0] + zsq * (coeff[1] + zsq * (coeff[2] + coeff[3] * zsq)));
         whole = result;
-        return 0.30103f * exp + whole + ((result - whole) - adjust);
+        result -= whole;
+        return 0.30103f * exp + whole + (result - adjust);
     case 0x7F800000:
     case 0xFF800000:
         if (HX(x) & 0x007FFFFF) {

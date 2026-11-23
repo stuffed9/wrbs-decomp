@@ -35,6 +35,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **Write folded constants as expressions.** MWCC folds `1.0f / 16` and `(f32)(M_PI / 180.0)` into one `.sdata2` constant, so the expression matches the same bytes as the decimal and is what a person would write (see Goal in `../../CLAUDE.md`).
   The cast to `f32` is needed: `M_PI / 180.0 * x` is double arithmetic (`fmul` + `frsp`), `(f32)(M_PI / 180.0) * x` gives `fmuls` (wrLighthouse).
   Some TUs use a truncated `3.14159f` instead of `M_PI`; check the constant before choosing.
+- **`x += c * x` loads the constant before `x`, `x = c * x + x` loads `x` first** (both an `fmadds` under `fp_contract`).
+  Seen here: log10f's `x += 0.41421357f * x;` (MSL_C log10f.c).
+- **Int-to-float conversions of one value in other stack slots than ours can mean the expression was split into two statements.**
+  Seen here: log10f's `result -= whole; return 0.30103f * exp + whole + (result - adjust);` gave the original's slots, and `... + whole + ((result - whole) - adjust)` in one statement gave other slots and a different `fsubs` order (with the `+=` above, 34 wrong lines to 0).
 - **`x / 2.0f` vs `x * 0.5f`**: MWCC turns both into a multiply, but `* 0.5f` puts the constant first (`fmuls fD, fHalf, fX`) and `/ 2.0f` puts it second (wrhudmap, and `viewport->width / 2.0f` in DrawRace_Sky, `(rand() & 0xFF) / 1024.0f` in UpdateLightning).
 - **The same integer converted to float several times, each with its own stack slots, is a float local set from an int expression.**
   Copy propagation puts the conversion at each use and redoes it, while the integer subtraction is CSE'd.

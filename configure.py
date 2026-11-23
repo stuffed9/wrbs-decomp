@@ -405,7 +405,7 @@ config.libs = [
             Object(Matching, "MSL_C.PPCEABI.bare.H/w_pow.c"),
             Object(Matching, "MSL_C.PPCEABI.bare.H/hyperbolicsf.c"),
             Object(Matching, "MSL_C.PPCEABI.bare.H/inverse_trig.c"),
-            Object(NonMatching, "MSL_C.PPCEABI.bare.H/log10f.c"),
+            Object(Matching, "MSL_C.PPCEABI.bare.H/log10f.c"),
             Object(Matching, "MSL_C.PPCEABI.bare.H/trigf.c"),
             Object(Matching, "MSL_C.PPCEABI.bare.H/math_inlines.c"),
             Object(Matching, "MSL_C.PPCEABI.bare.H/common_float_tables.c"),
