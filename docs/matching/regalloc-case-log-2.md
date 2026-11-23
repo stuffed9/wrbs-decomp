@@ -63,6 +63,7 @@ When the same operation comes out with other steps or another operand order.
 
 - **A result built in the register of an input that dies there is that variable reassigned.**
   Seen here: `t = t * (t * (t * (t * t))); inv = 1.0f - t;` kept the fifth power in `t`'s `f6` like the original, where `f32 p = t * (...)` gave it another register and swapped `f3` and `f6` (NameEntryUpdate, 555 masked wrong lines to 543).
+  Seen here too: `fadds f6, f3, f2; fmuls f6, f6, f6` (a sum squared in place) is `rr = JETSKI_SPHERE_RADIUS + breakable->sphereRadius; rr *= rr;`, where `rr = (a + b) * (a + b)` put the sum in its own register (CollideProbeWithBreakableSpheres, 33 to 29 in `try_variants.py`).
 - **`(x & 0x7F00) >> 8` vs `(x >> 8) & 0x7F`**: both end up as the same `extrwi`, but the steps before the peephole differ, and with them the registers.
   Seen here: `(flags & 0x7F00) >> 8` put `entry->flags` in `r4` as in the original, while the other spelling gave `r3` (UpdateSoundQueue, which 6 minutes of permuter did not fix).
 - **`(c >> 16) & 0xFF` vs `c >> 16` stored to a `u8`**: the same `extrwi`, but with the mask the original's two extracts get registers of their own before the stores, and without it one register is reused between them.

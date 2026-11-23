@@ -1062,6 +1062,8 @@ void SnapAnimalsToWaterMaybe(void) {
     }
 }
 
+// TODO: registers only: the original has buoy in r3 and AnimalDefinitions in r5, ours the reverse.
+// Tried: declaration orders, s16 total, buoy assigned before the loop, total initialized at its declaration.
 void CountCourseAnimalBuoys(void) {
     AnimalBuoy* buoy;
     s16 i;

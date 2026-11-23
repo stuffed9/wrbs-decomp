@@ -263,6 +263,9 @@ void InitRaceLayoutFromEnvFile(void) {
     LoadRaceBreakablesFromBlock((JumpsObjectsBlockHeader*)((u8*)courseEnvFileContents[0].addr + objectsOffset));
 }
 
+// TODO: after each loop the original re-reads RacingLineLapNNumBuoys for the last buoy's index (ours reuses lapN),
+// keeps the array base in a register with a copy that walks the loop (`addi r5, r4, 0`), and saves r22 too.
+// A `Buoy* buoy` walking the array (16 to 18 structural lines) or set to &Array[i] in the loop (125) is worse.
 void LoadRaceBuoysFromBlock(s16* block) {
     s16 i;
     s16 first = *block;

@@ -6,25 +6,14 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-437 functions: 397 open, 7 improved, 28 stuck, 5 data-blocked.
+437 functions: 385 open, 11 improved, 34 stuck, 7 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrCamera | GetFallenCamBehindDirMaybe | 42 | struct | 12 | 0x1A4 | 0 |  | open |  |  |
-| wrjetski | CollideRacersWithEachOther | 101 | struct | 12 | 0x6FC | 0 |  | open |  |  |
-| wrAnimal | CountCourseAnimalBuoys | 14 | regs |  | 0x220 | 0 |  | open |  |  |
-| wrCollision | InitTerrainCollisionGrid | 16 | struct | 16 | 0x50 | 0 |  | open |  |  |
-| wrSetCourse | LoadRaceBuoysFromBlock | 228 | struct | 16 | 0x6AC | 0 |  | open |  |  |
-| wrCamera | UpdateCameraInputAndTargets | 33 | struct | 17 | 0x650 | 0 |  | open |  |  |
-| wrAnimal | InitAnimalsFromAnimalBuoys | 19 | struct | 18 | 0x198 | 0 |  | open |  |  |
-| wrCollision | CollideProbeWithBreakableSpheres | 108 | struct | 20 | 0x2D0 | 0 |  | open |  |  |
-| wrEffects | DrawJetSkiNozzleJet | 65 | struct | 20 | 0x520 | 0 |  | open |  |  |
-| wrAnimal | UpdateObjectAnimal | 21 | struct | 21 | 0x6DC | 0 |  | open |  |  |
 | wrEffects | DrawJetSkiSprayParticles | 59 | struct | 23 | 0x4A0 | 0 |  | open |  |  |
 | wrAudioVisualizer | AudioVisualizerUpdateBlurWaveform | 135 | struct | 24 | 0x2B8 | 0 |  | open |  |  |
 | wrAudioVisualizer | AudioVisualizerUpdate | 96 | struct | 24 | 0x414 | 0 |  | open |  |  |
 | wrSetCourse | LoadStuntLayoutFromBlock | 45 | struct | 25 | 0x218 | 0 |  | open |  |  |
-| wrCollision | CollideProbeWithCourseOutBuoys | 131 | struct | 27 | 0x2C0 | 0 |  | open |  |  |
 | wrJetSkiCpu | CpuCheckNearRampOBB | 56 | struct | 29 | 0x1D8 | 0 |  | open |  |  |
 | wrAudioVisualizer | AudioVisualizerUpdateSpectrum | 148 | struct | 29 | 0x2B8 | 0 |  | open |  |  |
 | wrNameEntry | NameEntryDraw | 57 | struct | 29 | 0x4BC | 0 |  | open |  |  |
@@ -40,7 +29,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrCollision | CollideHullWithAnimalOBBs | 288 | struct | 45 | 0x4E8 | 0 |  | open |  |  |
 | wrJetSkiCpu | CpuUpdateRecoveryAndRacerProximity | 48 | struct | 45 | 0x628 | 0 |  | open |  |  |
 | wrRainDroplets | PlayRetireSplashEffect | 61 | struct | 49 | 0x2C4 | 0 |  | open |  |  |
-| wrCollision | CollideProbeWithAnimalSpheres | 121 | struct | 51 | 0x25C | 0 |  | open |  |  |
 | soundstack | PushAsyncLoadedSoundGroup | 91 | struct | 55 | 0x260 | 0 |  | open |  |  |
 | wrEffects | DrawJetSkiWakes | 131 | struct | 99 | 0x58C | 0 |  | open |  |  |
 | wrJetSkiCpu | CpuComputeAimPoint | 194 | struct | 110 | 0x554 | 0 |  | open |  |  |
@@ -407,11 +395,15 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrReplay | LoadReplayCameraFiles | 754 | struct | 585 | 0xCB4 | 1 |  | open |  | TODO in the source |
 | wrRiderPose | BuildRegularPose | 1474 | struct | 720 | 0x319C | 1 |  | open |  | TODO in the source |
 | wave | UpdateJetSkiWake | 1827 | struct | 725 | 0x1254 | 1 |  | open |  | TODO in the source |
+| wrCollision | CollideProbeWithBreakableSpheres | 15 | struct | 1 | 0x2D0 | 1 | 2026-11-23 | improved |  | float regs only |
+| wrEffects | DrawJetSkiNozzleJet | 4 | struct | 4 | 0x520 | 1 | 2026-11-23 | improved |  | loop init/step order |
 | wrSetCourse | AddCourseOutBuoys_ByDifficulty | 51 | struct | 5 | 0x150 | 1 | 2026-11-23 | improved |  | def/buoy order, regs |
 | wrGroundTracks | DrawJetSkiGroundTracks | 33 | struct | 7 | 0x750 | 1 | 2026-11-23 | improved |  | firstVtx extsh, start clamp |
 | wrWeather | UpdateWeatherByLapProgress | 118 | struct | 7 | 0xEC0 | 1 | 2026-11-23 | improved |  | regs + dome loop counter init |
 | wrAudioVisualizer | AudioVisualizerUpdateFire | 61 | struct | 10 | 0x1CC | 1 | 2026-11-23 | improved |  | blur sum order |
 | wrjetski | RecomputeJetSkiBasisFromHullPoints | 89 | struct | 12 | 0x500 | 1 | 2026-11-23 | improved |  | sqrtf register coalescing |
+| wrCollision | CollideProbeWithCourseOutBuoys | 114 | struct | 17 | 0x2C0 | 1 | 2026-11-23 | improved |  | probe pos locals |
+| wrCollision | CollideProbeWithAnimalSpheres | 59 | struct | 35 | 0x25C | 1 | 2026-11-23 | improved |  | probe pos locals |
 | wrRiderReward | RiderLoopingAnimFrameReward | 4 | struct | 1 | 0x8C | 1 |  | stuck | rider-anim-last-frame | RIDER_ANIM_LAST_FRAME register difference |
 | wrRiderCpu | RiderDodgeAnimFrameCpu | 4 | struct | 1 | 0xF0 | 1 |  | stuck | rider-anim-last-frame | RIDER_ANIM_LAST_FRAME register difference |
 | wrRiderCpu | RiderOvertakeWaveAnimFrameCpu | 4 | struct | 1 | 0xF0 | 1 |  | stuck | rider-anim-last-frame | RIDER_ANIM_LAST_FRAME register difference |
@@ -430,16 +422,24 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrjetski | ResetJetSki | 4 | struct | 4 | 0x730 | 1 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrMainMenu | DrawFreeRoamCourseSelectWeatherFadeIn | 10 | frame |  | 0x12C | 1 |  | stuck | weather-fades | shared TODO: frames 0x20 too small |
 | wrMainMenu | DrawStuntModeCourseSelectWeatherFadeIn | 30 | struct | 10 | 0x150 | 1 |  | stuck | weather-fades | shared TODO: frames 0x20 too small |
+| wrCamera | GetFallenCamBehindDirMaybe | 42 | struct | 12 | 0x1A4 | 1 | 2026-11-23 | stuck |  | registers and fneg scheduling |
+| wrjetski | CollideRacersWithEachOther | 101 | struct | 12 | 0x6FC | 1 | 2026-11-23 | stuck |  | float regs; field load order |
 | wrMainMenu | DrawFreeRoamCourseSelectWeatherFadeOut | 39 | struct | 14 | 0x150 | 1 |  | stuck | weather-fades | shared TODO: frames 0x20 too small |
 | wrMainMenu | DrawStuntModeCourseSelectWeatherFadeOut | 35 | struct | 14 | 0x174 | 1 |  | stuck | weather-fades | shared TODO: frames 0x20 too small |
+| wrAnimal | CountCourseAnimalBuoys | 14 | regs |  | 0x220 | 1 | 2026-11-23 | stuck |  | registers only |
+| wrCollision | InitTerrainCollisionGrid | 16 | struct | 16 | 0x50 | 1 | 2026-11-23 | stuck |  | scheduling; see loads-stores-cse.md |
 | wrMainMenu | DrawExhibitionCourseSelectWeatherFadeIn | 16 | struct | 16 | 0x114 | 1 |  | stuck | weather-fades | shared TODO: frames 0x20 too small |
+| wrSetCourse | LoadRaceBuoysFromBlock | 228 | struct | 16 | 0x6AC | 1 | 2026-11-23 | stuck |  | count re-read after loops |
 | wrAudioVisualizer | AudioVisualizerPurpleCyanPalette | 45 | struct | 17 | 0x240 | 1 |  | stuck | palettes | shared TODO above AudioVisualizerPurpleWhitePalette |
+| wrCamera | UpdateCameraInputAndTargets | 33 | struct | 17 | 0x650 | 1 | 2026-11-23 | stuck |  | hoist order; lfsu merge |
 | wrMainMenu | DrawExhibitionCourseSelectWeatherFadeOut | 20 | struct | 20 | 0x138 | 1 |  | stuck | weather-fades | shared TODO: frames 0x20 too small |
 | waveDraw | InitWaterHeightmapTextures | 4 | struct | 4 | 0x170 | 1 | 2026-11-23 | data-blocked |  | waveDraw .bss pool offsets |
 | wrAnimal | InitAndLoadAnimals | 6 | struct | 6 | 0x138 | 1 | 2026-11-23 | data-blocked |  | wrAnimal .data not split |
 | wrMainMenu | EnterInitialMenu | 6 | struct | 6 | 0x220 | 1 | 2026-11-23 | data-blocked |  | wrMainMenu .data string offsets |
 | wrAnimal | AllocateAnimalMatrixMemory | 8 | struct | 8 | 0x160 | 1 | 2026-11-23 | data-blocked |  | wrAnimal .data not split |
 | wrMainMenu | MainMenuApplySubmenuSelection | 11 | struct | 11 | 0x2B4 | 1 | 2026-11-23 | data-blocked |  | wrMainMenu .data not split (string pool offsets) |
+| wrAnimal | InitAnimalsFromAnimalBuoys | 19 | struct | 18 | 0x198 | 1 | 2026-11-23 | data-blocked |  | wrAnimal .data not split |
+| wrAnimal | UpdateObjectAnimal | 21 | struct | 21 | 0x6DC | 1 | 2026-11-23 | data-blocked |  | wrAnimal .data not split |
 | wrSpatialSound | UpdateSoundSpatialization | 16 | struct | 2 | 0x354 | 2 | 2026-11-23 | improved |  | inst/pan registers swapped, 2 lines besides |
 | wrRaceSfx | CalcPositionalSfxParamsMaybe_8003b16c | 9 | regs |  | 0x320 | 2 | 2026-11-23 | improved |  | registers only |
 | wrStatus | DrawTimeAttackRaceHUD | 3 | regs |  | 0x5DC | 2 | 2026-11-23 | stuck | buoy-miss-slide-reload | registers only: index reg of lbl_802E3794 |

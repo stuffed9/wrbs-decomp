@@ -640,7 +640,9 @@ void UpdateCameraInputAndTargets(void) {
             CameraControllers[i].follow.yFollowFactor = CamYFollowCurves[(s16)Cameras[i].camProximity][CourseId].low;
         } else {
             // TODO: the original computes curve here with an addi; our load of minY merges it into an lfsu before the
-            // branch, and the prologue schedules differently.
+            // branch, and the prologue schedules differently (the original hoists the JetSkis address first).
+            // Tried: curve without the (s16) cast, `CamYFollowCurves[p] + CourseId`, an inline helper for this
+            // branch (returning the factor, or storing it): none better.
             CameraYFollowCurve* curve = &CamYFollowCurves[(s16)Cameras[i].camProximity][CourseId];
 
             if (CameraControllers[i].follow.followTarget[1] > curve->maxY) {
@@ -763,6 +765,9 @@ void UpdateCameraFollowJetSki(s32 player) {
 
 // TODO: fabricated helper. The block is repeated in GetFallenCamBehindDirMaybe and the original frame needs
 // inline locals, but the registers still differ (the original keeps out in r31).
+// Tried: follow declared before cam (42 to 48), the block written out twice with function-level locals,
+// toBuoy as a Vec2, interleaved locals, out as the first parameter: none better; rewrite_search only offers
+// a `x = c ? 0 : x` ternary.
 static inline void FallenCamDirFromBuoy(CameraFollow* follow, Camera* cam, Vec2* out) {
     Vec2 toAnchor;
     f32 buoyX = -(cam->nextBuoyXZ.x - follow->followTarget[0]);

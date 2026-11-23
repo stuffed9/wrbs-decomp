@@ -26,6 +26,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   `move_instructions_to_preheader` (`CodeMotion.c`) skips instructions with `fIsPtrOp`, so `lha rX, off(rP)` staying inside a loop that has no stores means `rP` is a real pointer.
   `Array[i].field` with an index is hoisted.
   Seen here: `letter = &CreditsLetters[i];` at the top of the loop body, and the same for the inner loops, also fixed the compare's load order and the frame (CreditsStateUpdate).
+  The other way round: `lfs` of a pointer parameter's fields before the loop, used in the loop, are locals read before it: `f32 x = probe->pos.x;` (and `y`, `z`) above the loop fixed CollideProbeWithBreakableSpheres (with the pointer loop below, 20 structural lines to 4), CollideProbeWithAnimalSpheres (121 to 99) and CollideProbeWithCourseOutBuoys (131 to 114).
+- **`addi rT, rEnd, size; subf rT, rBase, rT; divwu rT, rT, size; cmplw rEnd, rBase; mtctr rT` before a loop is a pointer that walks an array backwards**: `for (p = &Array[n - 1]; p >= Array; p--)`, not `for (i = n - 1; i >= 0; i--)` with `p = &Array[i]` (that gives `subic.` and an `addi; mtctr` on the count).
+  Seen here: CollideProbeWithBreakableSpheres.
 - **A float division of the outer counter before the inner loop starts (`fdivs` right before a call like `GXBegin`) is a local set per row: MWCC does not hoist it out of an inner loop that has calls or volatile stores.**
   Seen here: `t0 = (f32)y / 6144.0f; t1 = (f32)y1 / 6144.0f;` above `GXBegin`, used by the two vertices of each column, gave the original's two `fdivs` per row; `(f32)y / 6144.0f` written in the column loop was divided again at each vertex (WaveBGDrawVariantA, WaveBGDrawVariantB).
   The same locals did not help WaveBG_DrawWaterMeshMaybe (410 to 412 by `try_variants.py`), whose original divides per vertex.
@@ -103,6 +106,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `for (i = 0; i < n; i++, dst++, src++)` put the counter first; moving `dst++; src++;` to the end of the body matched (UpdateAnimalPrisms, 2 wrong lines to 0, and UpdateAnimalOBBs).
   The `addi`s of a `for` step come out in the order the step lists them, so `for (...; dst++, src++, j++)` is the same fix without moving them into the body.
   Seen here: UpdateBreakables (3 wrong lines to 1), IsCullCellInFrustum (`plane++, i++`, 8 to 6) and UpdateWavePatches (`patch++, i++`, 7 to 5).
+- **An `extsh rV, rN` before an inner loop, then `rV` used as is and as the base of `addi rX, rV, k`, stepped by `addi rV, rV, 3`, is an `s16` index of its own that starts from the outer offset**: `for (j = 0, v = n; j < 9; j++, v += 3)` with `GXPosition1x16(v + 3)`, not `n + j * 3` at each use.
+  Seen here: DrawJetSkiNozzleJet, 65 wrong lines to 4, with `s16 i, j` (the `extsh` before each compare) and an `s32 numStages` for `GXSetNumTevStages` (a `u8` gave an extra `clrlwi`).
 - **A fully unrolled loop whose source pointer steps with `lbzu rX, 2(rP)` in one copy and `addi rP, rP, 2` in another is a pointer parameter stepped at the end of the body**, read as `p[0]` and `p[1]`.
   Seen here: `for (i = 0; i < 8; i += 2) { a[i] = params[0]; a[i + 1] = params[1]; if (a[i] >= 3) a[i] = 2; params += 2; }` matched, where `params[i]`, `*params++` or `params += 2` before the `if` did not, and the first pair written out before a loop from 2 was 29 wrong lines (SetWeatherSoundParams).
 - **A loop that counts the entries of a terminated list into a global, with the original testing and walking the list in one register, is indexed by that global**: `while (List[Count].x != 0 && ...) Count++;`, not a pointer local that walks the list.

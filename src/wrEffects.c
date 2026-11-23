@@ -1234,12 +1234,15 @@ void UpdateJetSkiNozzleJet(void) {
     }
 }
 
+// TODO: the original sets n to 0 after the lbl_806911E4 pointer and steps n before i; swapping the init or the
+// step expressions, or stepping n at the end of the body, doesn't change ours.
 void DrawJetSkiNozzleJet(void) {
     GXTexObj texObj;
-    s32 i;
-    s32 j;
     s32 n;
-    u8 numStages;
+    s16 j;
+    s16 i;
+    s16 v;
+    s32 numStages;
 
     DCStoreRangeNoSync(NozzleVerts[GameStateFrameCounter & 1],
                        NumCharactersInRace * NUM_NOZZLE_SEGMENTS * 3 * sizeof(Vec));
@@ -1293,32 +1296,32 @@ void DrawJetSkiNozzleJet(void) {
     GXLoadTexObj(&ProjectedOverlayTexObj, GX_TEXMAP1);
     for (i = 0, n = 0; i < NumCharactersInRace; i++, n += NUM_NOZZLE_SEGMENTS * 3) {
         if (lbl_806911E4[i] != -1) {
-            for (j = 0; j < NUM_NOZZLE_SEGMENTS - 1; j++) {
+            for (j = 0, v = n; j < NUM_NOZZLE_SEGMENTS - 1; j++, v += 3) {
                 GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 8);
-                GXPosition1x16(n + j * 3);
-                GXColor1x16(n + j * 3);
-                GXTexCoord1x16(n + j * 3);
-                GXPosition1x16(n + j * 3 + 3);
-                GXColor1x16(n + j * 3 + 3);
-                GXTexCoord1x16(n + j * 3 + 3);
-                GXPosition1x16(n + j * 3 + 1);
-                GXColor1x16(n + j * 3 + 1);
-                GXTexCoord1x16(n + j * 3 + 1);
-                GXPosition1x16(n + j * 3 + 4);
-                GXColor1x16(n + j * 3 + 4);
-                GXTexCoord1x16(n + j * 3 + 4);
-                GXPosition1x16(n + j * 3 + 2);
-                GXColor1x16(n + j * 3 + 2);
-                GXTexCoord1x16(n + j * 3 + 2);
-                GXPosition1x16(n + j * 3 + 5);
-                GXColor1x16(n + j * 3 + 5);
-                GXTexCoord1x16(n + j * 3 + 5);
-                GXPosition1x16(n + j * 3);
-                GXColor1x16(n + j * 3);
-                GXTexCoord1x16(n + j * 3 + 1);
-                GXPosition1x16(n + j * 3 + 3);
-                GXColor1x16(n + j * 3 + 3);
-                GXTexCoord1x16(n + j * 3 + 4);
+                GXPosition1x16(v);
+                GXColor1x16(v);
+                GXTexCoord1x16(v);
+                GXPosition1x16(v + 3);
+                GXColor1x16(v + 3);
+                GXTexCoord1x16(v + 3);
+                GXPosition1x16(v + 1);
+                GXColor1x16(v + 1);
+                GXTexCoord1x16(v + 1);
+                GXPosition1x16(v + 4);
+                GXColor1x16(v + 4);
+                GXTexCoord1x16(v + 4);
+                GXPosition1x16(v + 2);
+                GXColor1x16(v + 2);
+                GXTexCoord1x16(v + 2);
+                GXPosition1x16(v + 5);
+                GXColor1x16(v + 5);
+                GXTexCoord1x16(v + 5);
+                GXPosition1x16(v);
+                GXColor1x16(v);
+                GXTexCoord1x16(v + 1);
+                GXPosition1x16(v + 3);
+                GXColor1x16(v + 3);
+                GXTexCoord1x16(v + 4);
             }
         }
     }

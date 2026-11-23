@@ -127,6 +127,8 @@ void InitWallCollisionGrid(CollisionGridDesc* grid) {
     WallGridCells = (u16*)((u8*)grid + cells);
 }
 
+// TODO: scheduling only, like InitWallCollisionGrid: ours loads headerOffset after the other offsets and
+// builds the lbl_802C9968 address first; see docs/matching/loads-stores-cse.md for the spellings tried.
 void InitTerrainCollisionGrid(CollisionGridDesc* grid) {
     u32 header = grid->headerOffset;
     u32 prims = grid->primitivesOffset;
@@ -925,12 +927,14 @@ void CollideJetSkiWithAnimals(JetSki* jetSki) {
     CollideProbeWithAnimalSpheres(jetSki, &jetSki->collisionProbesMaybe[2]);
 }
 
+// TODO: float registers, and the original sets animal and i before reading the probe; see
+// CollideProbeWithBreakableSpheres for the shape (distSq, rr *= rr) that got that sibling close.
 void CollideProbeWithAnimalSpheres(JetSki* jetSki, JetSkiCollisionProbes* probe) {
     AnimalStruct* animal;
-    s16 i;
     HullPoint* apex;
     HullPoint* left;
     HullPoint* right;
+    s16 i;
     f32 dx;
     f32 dy;
     f32 dz;
@@ -942,6 +946,9 @@ void CollideProbeWithAnimalSpheres(JetSki* jetSki, JetSkiCollisionProbes* probe)
     f32 px;
     f32 py;
     f32 pz;
+    f32 x = probe->pos.x;
+    f32 y = probe->pos.y;
+    f32 z = probe->pos.z;
 
     animal = Animals;
     i = 0;
@@ -952,15 +959,15 @@ void CollideProbeWithAnimalSpheres(JetSki* jetSki, JetSkiCollisionProbes* probe)
         if (animal->collisionType != 2) {
             continue;
         }
-        dx = probe->pos.x - animal->position.x;
-        dz = probe->pos.z - animal->position.z;
-        dist = dx * dx + dz * dz;
+        dx = x - animal->position.x;
+        dz = z - animal->position.z;
         r = JETSKI_SPHERE_RADIUS + animal->sphereRadius;
+        dist = dx * dx + dz * dz;
         rr = r * r;
         if (dist > rr) {
             continue;
         }
-        dy = probe->pos.y - animal->position.y;
+        dy = y - animal->position.y;
         dist += dy * dy;
         if (dist >= rr) {
             continue;
@@ -1005,6 +1012,7 @@ void CollideJetSkiWithCourseOutBuoys(JetSki* jetSki) {
 }
 
 // Course-out buoys of type 4 are cylinders with their top at the buoy's position, the others are spheres.
+// TODO: 17 lines of structure left besides registers (around the type 4 branch); not looked at yet.
 void CollideProbeWithCourseOutBuoys(s32 last, u8* cell, JetSki* jetSki, JetSkiCollisionProbes* probe) {
     s32 i;
     CourseOutBuoy* buoy;
@@ -1024,19 +1032,22 @@ void CollideProbeWithCourseOutBuoys(s32 last, u8* cell, JetSki* jetSki, JetSkiCo
     f32 py;
     f32 pz;
     f32 impact;
+    f32 x = probe->pos.x;
+    f32 y = probe->pos.y;
+    f32 z = probe->pos.z;
 
     apex = probe->hullApexPoint;
     left = probe->leftBottomPoint;
     right = probe->rightBottomPoint;
     for (i = last; i >= 0; i--) {
         buoy = &CourseOutBuoys[cell[i]];
-        dx = probe->pos.x - buoy->position.x;
-        dz = probe->pos.z - buoy->position.z;
+        dx = x - buoy->position.x;
+        dz = z - buoy->position.z;
         dist = dx * dx + dz * dz;
         if (dist > JetSkiCourseOutBuoyCollisionDistSqr) {
             continue;
         }
-        dy = probe->pos.y - buoy->position.y;
+        dy = y - buoy->position.y;
         if (buoy->type == 4) {
             if (dy > 0.0f) {
                 continue;
@@ -1394,45 +1405,50 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
 
 // The other objects (not breakables, rings or jumps) that have a collision sphere. Kind 10 doesn't move, the
 // others are pushed away.
+// TODO: float registers only: the original keeps both squared distances in one register and pen in the sqrt's
+// register, and computes push straight into f9. pen as a reuse of dist is worse.
 void CollideProbeWithBreakableSpheres(s16 playerId, JetSki* jetSki, JetSkiCollisionProbes* probe) {
+    Breakable* breakable;
     HullPoint* apex;
     HullPoint* left;
     HullPoint* right;
-    s32 i;
-    Breakable* breakable;
     f32 dx;
     f32 dy;
     f32 dz;
+    f32 distSq;
     f32 dist;
     f32 rr;
     f32 inv;
-    f32 pen;
     f32 push;
+    f32 pen;
     f32 px;
     f32 py;
     f32 pz;
+    f32 x = probe->pos.x;
+    f32 y = probe->pos.y;
+    f32 z = probe->pos.z;
 
     apex = probe->hullApexPoint;
     left = probe->leftBottomPoint;
     right = probe->rightBottomPoint;
-    for (i = NumBreakables - 1; i >= 0; i--) {
-        breakable = &BreakableArray[i];
+    for (breakable = &BreakableArray[NumBreakables - 1]; breakable >= BreakableArray; breakable--) {
         if (breakable->kind == 12 || breakable->ringCollectedMask != 0 || breakable->field14_0x54 != 2) {
             continue;
         }
-        dx = probe->pos.x - breakable->position.x;
-        dz = probe->pos.z - breakable->position.z;
-        rr = (JETSKI_SPHERE_RADIUS + breakable->sphereRadius) * (JETSKI_SPHERE_RADIUS + breakable->sphereRadius);
-        dist = dx * dx + dz * dz;
-        if (dist > rr) {
+        rr = JETSKI_SPHERE_RADIUS + breakable->sphereRadius;
+        rr *= rr;
+        dx = x - breakable->position.x;
+        dz = z - breakable->position.z;
+        distSq = dx * dx + dz * dz;
+        if (distSq > rr) {
             continue;
         }
-        dy = probe->pos.y - breakable->position.y;
-        dist += dy * dy;
-        if (dist >= rr) {
+        dy = y - breakable->position.y;
+        distSq += dy * dy;
+        if (distSq >= rr) {
             continue;
         }
-        dist = sqrtf(dist);
+        dist = sqrtf(distSq);
         inv = 1.0f / dist;
         dx *= inv;
         dy *= inv;

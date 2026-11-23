@@ -1096,6 +1096,9 @@ s32 QuadraticScalingTo70AndRounding(f32 x) {
     ((cpu)->isCpuControlled && (cpu)->hullSubstepSpeed < (other)->hullSubstepSpeed && (other)->hullSubstepSpeed >= (other)->peakThrustSpeed)
 
 // Pushes each pair of racers apart where their collision probes overlap
+// TODO: float registers differ throughout (the original keeps x, z in f18, f17; ours f31, f29), and the
+// two impactStunFramesMaybe lines load committedCharacter after character. Swapping the factors of the
+// lbl_801722C8 product changes nothing; moving lastJ after lastI only changes registers.
 void CollideRacersWithEachOther(void) {
     JetSki* b;
     CpuRacerState* stateB;
