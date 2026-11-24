@@ -428,10 +428,13 @@ f32 ProbeTerrainTriangle(HullPoint* probe) {
 }
 
 // Pushes the hull points out of the boxes, through the face that they are the least deep behind.
+// TODO: registers only, plus one move: the original keeps d0 and depth in one register (`fmr f4, f2` when the far face wins),
+// ours copies d0 into depth in the else branch. Tried depth = d0 before the if, the if/else swapped, a ternary, no d0 at all.
+// The declaration order is rewrite_search's; the recomputed extents[0] - d0 instead of a t local takes 100 lines off.
 void CollideHullWithWorldOBBs(JetSki* jetSki, WorldOBB* obbs, s16 n) {
+    HullPoint* p;
     s32 i;
     s32 j;
-    HullPoint* p;
     HullPoint* q;
     f32 r;
     f32 cx;
@@ -442,18 +445,18 @@ void CollideHullWithWorldOBBs(JetSki* jetSki, WorldOBB* obbs, s16 n) {
     f32 d0;
     f32 d1;
     f32 d2;
-    f32 depth;
     f32 t;
     f32 nx;
-    f32 ny;
-    f32 nz;
+    f32 depth;
     f32 impact;
+    f32 ny;
     f32 mag;
     f32 px;
+    f32 nz;
     f32 py;
     f32 pz;
 
-    for (i = 0; i < n; i++, obbs++) {
+    for (i = 0; i < n; obbs++, i++) {
         r = obbs->extents[2];
         cx = obbs->corner.x
              + 0.5f * (-obbs->axes[0].x * obbs->extents[0] - obbs->axes[1].x * obbs->extents[1] - obbs->axes[2].x * r)
@@ -464,8 +467,8 @@ void CollideHullWithWorldOBBs(JetSki* jetSki, WorldOBB* obbs, s16 n) {
         if (cx * cx + cz * cz > r * r) {
             continue;
         }
-        for (j = jetSki->lastHullPointIdx; j >= 0; j--) {
-            p = &jetSki->hullPoints[j];
+        j = jetSki->lastHullPointIdx;
+        for (p = &jetSki->hullPoints[j]; p >= jetSki->hullPoints; p--, j--) {
             dx = obbs->corner.x - p->pos.x;
             dy = obbs->corner.y - p->pos.y;
             dz = obbs->corner.z - p->pos.z;
@@ -482,81 +485,82 @@ void CollideHullWithWorldOBBs(JetSki* jetSki, WorldOBB* obbs, s16 n) {
                 continue;
             }
             p->flags |= 8;
-            depth = d0;
-            t = obbs->extents[0] - d0;
-            if (depth <= t) {
-                nx = obbs->axes[0].x;
-                ny = obbs->axes[0].y;
-                nz = obbs->axes[0].z;
-            } else {
+            if (d0 > obbs->extents[0] - d0) {
                 nx = -obbs->axes[0].x;
                 ny = -obbs->axes[0].y;
                 nz = -obbs->axes[0].z;
-                depth = t;
+                depth = obbs->extents[0] - d0;
+            } else {
+                nx = obbs->axes[0].x;
+                ny = obbs->axes[0].y;
+                nz = obbs->axes[0].z;
+                depth = d0;
             }
-            if (d1 < depth) {
+            if (depth > d1) {
                 nx = obbs->axes[1].x;
                 ny = obbs->axes[1].y;
                 nz = obbs->axes[1].z;
                 depth = d1;
             }
             t = obbs->extents[1] - d1;
-            if (t < depth) {
+            if (depth > t) {
                 nx = -obbs->axes[1].x;
                 ny = -obbs->axes[1].y;
                 nz = -obbs->axes[1].z;
                 depth = t;
             }
-            if (d2 < depth) {
+            if (depth > d2) {
                 nx = obbs->axes[2].x;
                 ny = obbs->axes[2].y;
                 nz = obbs->axes[2].z;
                 depth = d2;
             }
             t = obbs->extents[2] - d2;
-            if (t < depth) {
+            if (depth > t) {
                 nx = -obbs->axes[2].x;
                 ny = -obbs->axes[2].y;
                 nz = -obbs->axes[2].z;
                 depth = t;
             }
             // TODO: hull points 1, 8 and 11 are only pushed upwards; find out which points they are
-            if (ny > 0.0f || (j != 1 && j != 8 && j != 11)) {
-                impact = -nx * p->vel.x - ny * p->vel.y - nz * p->vel.z;
-                if (obbs->isRamp == 0) {
-                    mag = impact;
-                } else {
-                    jetSki->onRampMaybe = 1;
-                    mag = 0.4f * impact;
-                }
-                if (mag > jetSki->impactMagWithRamps) {
-                    jetSki->impactMagWithRamps = mag;
-                    jetSki->collNormal.x = nx;
-                    jetSki->collNormal.y = ny;
-                    jetSki->collNormal.z = nz;
-                    jetSki->lastObjContactType = obbs->surfaceType;
-                }
-                p->vel.x += impact * nx;
-                p->vel.y += impact * ny;
-                p->vel.z += impact * nz;
-                px = nx * depth;
-                py = ny * depth;
-                pz = nz * depth;
-                for (q = jetSki->hullPoints; q < &jetSki->hullPoints[12]; q++) {
-                    q->pos.x += px;
-                    q->pos.y += py;
-                    q->pos.z += pz;
-                }
+            if (ny <= 0.0f && (j == 1 || j == 8 || j == 11)) {
+                continue;
+            }
+            impact = -nx * p->vel.x - ny * p->vel.y - nz * p->vel.z;
+            if (obbs->isRamp != 0) {
+                jetSki->onRampMaybe = 1;
+                mag = 0.4f * impact;
+            } else {
+                mag = impact;
+            }
+            if (mag > jetSki->impactMagWithRamps) {
+                jetSki->impactMagWithRamps = mag;
+                jetSki->collNormal.x = nx;
+                jetSki->collNormal.y = ny;
+                jetSki->collNormal.z = nz;
+                jetSki->lastObjContactType = obbs->surfaceType;
+            }
+            p->vel.x += impact * nx;
+            p->vel.y += impact * ny;
+            p->vel.z += impact * nz;
+            px = nx * depth;
+            py = ny * depth;
+            pz = nz * depth;
+            for (q = jetSki->hullPoints; q < &jetSki->hullPoints[12]; q++) {
+                q->pos.x += px;
+                q->pos.y += py;
+                q->pos.z += pz;
             }
         }
     }
 }
 
 // The same as CollideHullWithWorldOBBs, with a scale for the impact of boxes that are not ramps.
+// TODO: the same d0/depth register difference as CollideHullWithWorldOBBs, and registers.
 void CollideHullWithAnimalOBBs(f32 impactScale, JetSki* jetSki, WorldOBB* obbs, s16 n) {
+    HullPoint* p;
     s32 i;
     s32 j;
-    HullPoint* p;
     HullPoint* q;
     f32 r;
     f32 cx;
@@ -567,18 +571,18 @@ void CollideHullWithAnimalOBBs(f32 impactScale, JetSki* jetSki, WorldOBB* obbs, 
     f32 d0;
     f32 d1;
     f32 d2;
-    f32 depth;
     f32 t;
     f32 nx;
+    f32 depth;
+    f32 impact;
     f32 ny;
     f32 nz;
-    f32 impact;
-    f32 scale;
+    f32 mag;
     f32 px;
     f32 py;
     f32 pz;
 
-    for (i = 0; i < n; i++, obbs++) {
+    for (i = 0; i < n; obbs++, i++) {
         r = obbs->extents[2];
         cx = obbs->corner.x
              + 0.5f * (-obbs->axes[0].x * obbs->extents[0] - obbs->axes[1].x * obbs->extents[1] - obbs->axes[2].x * r)
@@ -589,8 +593,8 @@ void CollideHullWithAnimalOBBs(f32 impactScale, JetSki* jetSki, WorldOBB* obbs, 
         if (cx * cx + cz * cz > r * r) {
             continue;
         }
-        for (j = jetSki->lastHullPointIdx; j >= 0; j--) {
-            p = &jetSki->hullPoints[j];
+        j = jetSki->lastHullPointIdx;
+        for (p = &jetSki->hullPoints[j]; p >= jetSki->hullPoints; p--, j--) {
             dx = obbs->corner.x - p->pos.x;
             dy = obbs->corner.y - p->pos.y;
             dz = obbs->corner.z - p->pos.z;
@@ -607,69 +611,71 @@ void CollideHullWithAnimalOBBs(f32 impactScale, JetSki* jetSki, WorldOBB* obbs, 
                 continue;
             }
             p->flags |= 8;
-            depth = d0;
-            t = obbs->extents[0] - d0;
-            if (depth <= t) {
-                nx = obbs->axes[0].x;
-                ny = obbs->axes[0].y;
-                nz = obbs->axes[0].z;
-            } else {
+            if (d0 > obbs->extents[0] - d0) {
                 nx = -obbs->axes[0].x;
                 ny = -obbs->axes[0].y;
                 nz = -obbs->axes[0].z;
-                depth = t;
+                depth = obbs->extents[0] - d0;
+            } else {
+                nx = obbs->axes[0].x;
+                ny = obbs->axes[0].y;
+                nz = obbs->axes[0].z;
+                depth = d0;
             }
-            if (d1 < depth) {
+            if (depth > d1) {
                 nx = obbs->axes[1].x;
                 ny = obbs->axes[1].y;
                 nz = obbs->axes[1].z;
                 depth = d1;
             }
             t = obbs->extents[1] - d1;
-            if (t < depth) {
+            if (depth > t) {
                 nx = -obbs->axes[1].x;
                 ny = -obbs->axes[1].y;
                 nz = -obbs->axes[1].z;
                 depth = t;
             }
-            if (d2 < depth) {
+            if (depth > d2) {
                 nx = obbs->axes[2].x;
                 ny = obbs->axes[2].y;
                 nz = obbs->axes[2].z;
                 depth = d2;
             }
             t = obbs->extents[2] - d2;
-            if (t < depth) {
+            if (depth > t) {
                 nx = -obbs->axes[2].x;
                 ny = -obbs->axes[2].y;
                 nz = -obbs->axes[2].z;
                 depth = t;
             }
-            if (ny > 0.0f || (j != 1 && j != 8 && j != 11)) {
-                impact = -nx * p->vel.x - ny * p->vel.y - nz * p->vel.z;
-                scale = impactScale;
-                if (obbs->isRamp != 0) {
-                    jetSki->onRampMaybe = 1;
-                    scale = 0.4f;
-                }
-                if (scale * impact > jetSki->impactMagWithRamps) {
-                    jetSki->impactMagWithRamps = scale * impact;
-                    jetSki->collNormal.x = nx;
-                    jetSki->collNormal.y = ny;
-                    jetSki->collNormal.z = nz;
-                    jetSki->lastObjContactType = obbs->surfaceType;
-                }
-                p->vel.x += impact * nx;
-                p->vel.y += impact * ny;
-                p->vel.z += impact * nz;
-                px = nx * depth;
-                py = ny * depth;
-                pz = nz * depth;
-                for (q = jetSki->hullPoints; q < &jetSki->hullPoints[12]; q++) {
-                    q->pos.x += px;
-                    q->pos.y += py;
-                    q->pos.z += pz;
-                }
+            // TODO: hull points 1, 8 and 11 are only pushed upwards; find out which points they are
+            if (ny <= 0.0f && (j == 1 || j == 8 || j == 11)) {
+                continue;
+            }
+            impact = -nx * p->vel.x - ny * p->vel.y - nz * p->vel.z;
+            if (obbs->isRamp != 0) {
+                jetSki->onRampMaybe = 1;
+                mag = 0.4f * impact;
+            } else {
+                mag = impactScale * impact;
+            }
+            if (mag > jetSki->impactMagWithRamps) {
+                jetSki->impactMagWithRamps = mag;
+                jetSki->collNormal.x = nx;
+                jetSki->collNormal.y = ny;
+                jetSki->collNormal.z = nz;
+                jetSki->lastObjContactType = obbs->surfaceType;
+            }
+            p->vel.x += impact * nx;
+            p->vel.y += impact * ny;
+            p->vel.z += impact * nz;
+            px = nx * depth;
+            py = ny * depth;
+            pz = nz * depth;
+            for (q = jetSki->hullPoints; q < &jetSki->hullPoints[12]; q++) {
+                q->pos.x += px;
+                q->pos.y += py;
+                q->pos.z += pz;
             }
         }
     }

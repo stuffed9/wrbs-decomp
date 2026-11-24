@@ -6,27 +6,16 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-425 functions: 371 open, 18 improved, 36 stuck, 0 data-blocked.
+424 functions: 360 open, 28 improved, 36 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrCollision | CollideHullWithWorldOBBs | 255 | struct | 37 | 0x4E8 | 0 |  | open |  |  |
-| wrjetski | IntegrateHullPointsAndConstraints | 107 | struct | 41 | 0x428 | 0 |  | open |  |  |
-| wrJetSkiCpu | CheckCpuLookaheadOutsideCorridorMaybe | 91 | struct | 42 | 0x2B8 | 0 |  | open |  |  |
-| wrRaceSfx | UpdateRacerSfxParamsMaybe | 114 | struct | 42 | 0x3E4 | 0 |  | open |  |  |
-| wrCollision | CollideHullWithAnimalOBBs | 288 | struct | 45 | 0x4E8 | 0 |  | open |  |  |
-| wrJetSkiCpu | CpuUpdateRecoveryAndRacerProximity | 48 | struct | 45 | 0x628 | 0 |  | open |  |  |
-| wrRainDroplets | PlayRetireSplashEffect | 61 | struct | 49 | 0x2C4 | 0 |  | open |  |  |
-| soundstack | PushAsyncLoadedSoundGroup | 91 | struct | 55 | 0x260 | 0 |  | open |  |  |
-| wrEffects | DrawJetSkiWakes | 131 | struct | 99 | 0x58C | 0 |  | open |  |  |
-| wrJetSkiCpu | CpuComputeAimPoint | 194 | struct | 110 | 0x554 | 0 |  | open |  |  |
-| wrJetSkiCpu | CpuComputeSteeringInput | 131 | struct | 111 | 0x5C8 | 0 |  | open |  |  |
 | wrEffects | InitJetSkiWaterEffects | 106 | struct | 116 | 0x540 | 0 |  | open |  |  |
 | wrCollision | PredictWallHitAhead | 268 | struct | 246 | 0x520 | 0 |  | open |  |  |
 | wrRainDroplets | UpdateRainDroplets | 449 | struct | 325 | 0x870 | 0 |  | open |  |  |
 | wrSetCourse | InitBuoys_800c0688 | 218 | struct | 325 | 0xA4C | 0 |  | open |  |  |
 | wrGroundTracks | UpdateJetSkiGroundTracks | 725 | struct | 341 | 0xB08 | 0 |  | open |  |  |
-| soundstack | LoadSoundStateStack | 549 | struct | 419 | 0xEAC | 0 |  | open |  |  |
+| soundstack | LoadSoundStateStack | 548 | struct | 418 | 0xEAC | 0 |  | open |  |  |
 | wrCollision | CollideProbeWithBuoys | 855 | struct | 487 | 0x9BC | 0 |  | open |  |  |
 | wrCollision | CheckCollisionWithBreakables | 709 | struct | 489 | 0xC2C | 0 |  | open |  |  |
 | editMesh | DrawQvGeomSubMeshRangeSorted | 15 | struct | 1 | 0x110 | 1 |  | open |  | TODO in the source |
@@ -382,20 +371,30 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrRiderPose | BuildRegularPose | 1474 | struct | 720 | 0x319C | 1 |  | open |  | TODO in the source |
 | wave | UpdateJetSkiWake | 1827 | struct | 725 | 0x1254 | 1 |  | open |  | TODO in the source |
 | wrCollision | CollideProbeWithBreakableSpheres | 15 | struct | 1 | 0x2D0 | 1 | 2026-11-23 | improved |  | float regs only |
+| wrCollision | CollideHullWithAnimalOBBs | 172 | struct | 2 | 0x4E8 | 1 | 2026-11-24 | improved | hull-obb-depth | d0/depth coalescing + regs |
+| wrCollision | CollideHullWithWorldOBBs | 128 | struct | 2 | 0x4E8 | 1 | 2026-11-24 | improved | hull-obb-depth | d0/depth coalescing + regs |
 | wrJetSkiCpu | CpuCheckNearRampOBB | 10 | struct | 3 | 0x1D8 | 1 | 2026-11-23 | improved |  | registers only, first loop |
+| wrRaceSfx | UpdateRacerSfxParamsMaybe | 87 | struct | 4 | 0x3E4 | 1 | 2026-11-24 | improved |  | abs fmr + frame 8 short |
 | wrEffects | DrawJetSkiNozzleJet | 4 | struct | 4 | 0x520 | 1 | 2026-11-23 | improved |  | loop init/step order |
 | wrSetCourse | AddCourseOutBuoys_ByDifficulty | 51 | struct | 5 | 0x150 | 1 | 2026-11-23 | improved |  | def/buoy order, regs |
 | wrEffects | UpdateRetireSplashParticles | 55 | struct | 5 | 0x3E8 | 1 | 2026-11-23 | improved |  |  |
+| wrjetski | IntegrateHullPointsAndConstraints | 93 | struct | 5 | 0x428 | 1 | 2026-11-24 | improved |  | sqrtf return fmr + regs |
+| wrJetSkiCpu | CpuComputeSteeringInput | 10 | struct | 6 | 0x5C8 | 1 | 2026-11-24 | improved |  | extsb before stickY stb |
 | wrGroundTracks | DrawJetSkiGroundTracks | 33 | struct | 7 | 0x750 | 1 | 2026-11-23 | improved |  | firstVtx extsh, start clamp |
 | wrWeather | UpdateWeatherByLapProgress | 118 | struct | 7 | 0xEC0 | 1 | 2026-11-23 | improved |  | regs + dome loop counter init |
 | wrAudioVisualizer | AudioVisualizerUpdateFire | 61 | struct | 10 | 0x1CC | 1 | 2026-11-23 | improved |  | blur sum order |
 | wrNameEntry | NameEntryDraw | 31 | struct | 11 | 0x4BC | 1 | 2026-11-23 | improved |  | registers, timer clrlwi, fmuls order |
+| wrEffects | DrawJetSkiWakes | 14 | struct | 11 | 0x58C | 1 | 2026-11-24 | improved |  | frame 4+4 short, i/base regs |
 | wrjetski | RecomputeJetSkiBasisFromHullPoints | 89 | struct | 12 | 0x500 | 1 | 2026-11-23 | improved |  | sqrtf register coalescing |
 | wrCollision | CollideProbeWithCourseOutBuoys | 114 | struct | 17 | 0x2C0 | 1 | 2026-11-23 | improved |  | probe pos locals |
 | wrRainDroplets | DrawRainDropletDistortion | 27 | frame |  | 0x474 | 1 | 2026-11-23 | improved |  |  |
 | wrCollision | GetPointPenetrationInWorldOBBs | 99 | struct | 28 | 0x1EC | 1 | 2026-11-23 | improved |  |  |
+| wrJetSkiCpu | CpuComputeAimPoint | 28 | struct | 28 | 0x554 | 1 | 2026-11-24 | improved |  | switch tree + frame 0x50 short |
+| wrJetSkiCpu | CpuUpdateRecoveryAndRacerProximity | 31 | struct | 29 | 0x628 | 1 | 2026-11-24 | improved |  | frame split 4+4, stale CpuJetSki |
 | wrCollision | CollideProbeWithAnimalSpheres | 59 | struct | 35 | 0x25C | 1 | 2026-11-23 | improved |  | probe pos locals |
+| wrRainDroplets | PlayRetireSplashEffect | 52 | struct | 35 | 0x2C4 | 1 | 2026-11-24 | improved |  | frame 8 too big + regs |
 | wrAudioVisualizer | AudioVisualizerUpdate | 36 | regs |  | 0x414 | 1 | 2026-11-23 | improved | texel-copy-loop | registers only, GetTexel colouring |
+| soundstack | PushAsyncLoadedSoundGroup | 42 | regs |  | 0x260 | 1 | 2026-11-24 | improved |  | registers only |
 | wrRiderReward | RiderLoopingAnimFrameReward | 4 | struct | 1 | 0x8C | 1 |  | stuck | rider-anim-last-frame | RIDER_ANIM_LAST_FRAME register difference |
 | wrRiderCpu | RiderDodgeAnimFrameCpu | 4 | struct | 1 | 0xF0 | 1 |  | stuck | rider-anim-last-frame | RIDER_ANIM_LAST_FRAME register difference |
 | wrRiderCpu | RiderOvertakeWaveAnimFrameCpu | 4 | struct | 1 | 0xF0 | 1 |  | stuck | rider-anim-last-frame | RIDER_ANIM_LAST_FRAME register difference |

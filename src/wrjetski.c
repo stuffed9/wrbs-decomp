@@ -659,6 +659,8 @@ void ApplyForcesAndStepJetSkiPhysics(s32 racer) {
 
 // One substep: moves the hull points by their velocities, pulls each constraint's two points back to its rest
 // length, then gets the velocities, the center and the direction of motion from where the points ended up.
+// TODO: registers, and the inline sqrtf's `return x` path: the original keeps the sum and the root in one register,
+// ours adds `fmr f2, f7` (tried a plain `speed = ...; if`, the sum written twice, a `dist` local, `0.0f != (...)`).
 void IntegrateHullPointsAndConstraints(JetSki* jetSki) {
     HullPoint* p;
     Vec* prev;
@@ -723,13 +725,13 @@ void IntegrateHullPointsAndConstraints(JetSki* jetSki) {
         p->pos.y += p->vel.y;
         p->pos.z += p->vel.z;
         x = p->pos.x;
-        y = p->pos.y;
-        z = p->pos.z;
         sumX += x;
-        sumY += y;
-        sumZ += z;
         dx = x - prev->x;
+        y = p->pos.y;
+        sumY += y;
         dy = y - prev->y;
+        z = p->pos.z;
+        sumZ += z;
         dz = z - prev->z;
         along = (1.0f - p->stationFactorMaybe) * (dx * jetSki->hullMoveDir.x + dy * jetSki->hullMoveDir.y + dz * jetSki->hullMoveDir.z);
         p->vel.x = along * jetSki->hullMoveDir.x + p->stationFactorMaybe * dx;

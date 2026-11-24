@@ -525,23 +525,25 @@ void UpdateJetSkiWakes(void) {
     }
 }
 
+// TODO: frame 8 bytes short, 4 below `mtx` and 4 above `texObj` (the same split as CpuUpdateRecoveryAndRacerProximity),
+// and `i` and `base` swap registers.
 void DrawJetSkiWakes(void) {
     GXTexObj texObj;
     Mtx mtx;
-    s32 i;
-    s32 j;
-    s32 k;
+    s16 i;
+    s16 j;
+    s16 k;
     s32 base;
-    s32 a;
-    s32 b;
-    u8 numStages;
+    s16 a;
+    s16 b;
+    s32 numStages;
 
     DCStoreRangeNoSync(WakeVerts[GameStateFrameCounter & 1],
                        NumCharactersInRace * lbl_806911EC * WAKE_WIDTH * sizeof(Vec));
     DCStoreRangeNoSync(WakeColors[GameStateFrameCounter & 1],
                        NumCharactersInRace * lbl_806911EC * WAKE_WIDTH * sizeof(GXColor));
     DCStoreRangeNoSync(WakeTexCoords[GameStateFrameCounter & 1],
-                       NumCharactersInRace * lbl_806911EC * WAKE_WIDTH * 2 * sizeof(f32));
+                       NumCharactersInRace * lbl_806911EC * WAKE_WIDTH * sizeof(f32[2]));
     TEXGetGXTexObjFromPalette(lbl_806911E0, &texObj, 0);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_INDEX16);
@@ -591,19 +593,19 @@ void DrawJetSkiWakes(void) {
     GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX1, GX_FALSE, GX_PTIDENTITY);
     GXLoadTexObj(&texObj, GX_TEXMAP0);
     GXLoadTexObj(&ProjectedOverlayTexObj, GX_TEXMAP1);
-    for (i = 0, base = 0; i < NumCharactersInRace; i++, base += MAX_WAKE_LENGTH * WAKE_WIDTH) {
+    for (base = 0, i = 0; i < NumCharactersInRace; i++, base += MAX_WAKE_LENGTH * WAKE_WIDTH) {
         if (WakeStep[i] != -1) {
             for (j = 0; j < lbl_806911EC - WakeStep[i]; j += WakeStep[i]) {
                 a = base + (j + lbl_806911F0) % lbl_806911EC * WAKE_WIDTH;
                 b = base + (j + lbl_806911F0 + WakeStep[i]) % lbl_806911EC * WAKE_WIDTH;
                 GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, WAKE_WIDTH * 2);
-                for (k = 0; k < WAKE_WIDTH; k++) {
-                    GXPosition1x16(b + k);
-                    GXColor1x16(b + k);
-                    GXTexCoord1x16(b + k);
-                    GXPosition1x16(a + k);
-                    GXColor1x16(a + k);
-                    GXTexCoord1x16(a + k);
+                for (k = 0; k < WAKE_WIDTH; k++, a++, b++) {
+                    GXPosition1x16(b);
+                    GXColor1x16(b);
+                    GXTexCoord1x16(b);
+                    GXPosition1x16(a);
+                    GXColor1x16(a);
+                    GXTexCoord1x16(a);
                 }
             }
         }

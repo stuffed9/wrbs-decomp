@@ -41,7 +41,7 @@ typedef struct SoundGroupFile {
 } SoundGroupFile;
 
 typedef struct SoundStackSlot {
-    u8 groupId;     // 0x0
+    s8 groupId;     // 0x0
     char name[0x13]; // 0x1
     void* pool;     // 0x14
     void* project;  // 0x18
@@ -181,14 +181,21 @@ void LoadSoundBanksToAram(void) {
     LoadCourseSrmFilesToAram();
 }
 
+// TODO: registers only: the original gives `slot` and then &SoundStack[idx] r30 and `file` r29, ours swaps them.
+// Tried every order of the other six declarations, and `local.file` for every `file` (reloads it).
 void PushAsyncLoadedSoundGroup(PendingSoundGroup* pending) {
     PendingSoundGroup local;
     SoundGroupFile* file;
+    void* pool;
+    void* project;
+    void* sampDir;
+    s32 idx;
     u8* samples;
     s32 slot;
 
     local = *pending;
     file = local.file;
+    idx = local.stackIdx;
     samples = (u8*)file + file->samplesOffset;
     for (slot = 0; slot < 10; slot++) {
         if (SoundStackSlots[slot].pool == NULL) {
@@ -198,18 +205,20 @@ void PushAsyncLoadedSoundGroup(PendingSoundGroup* pending) {
     if (slot >= 10) {
         OSPanic("soundstack.c", 0x1BA, "Error!  sound stack is too large!\n");
     }
-    SoundStack[local.stackIdx] = &SoundStackSlots[slot];
-    SoundStack[local.stackIdx]->groupId = local.entry.groupId;
-    strcpy(SoundStack[local.stackIdx]->name, local.entry.name);
-    SoundStack[local.stackIdx]->pool = OSAllocFromHeap(SoundHeap, file->poolSize);
-    memcpy(SoundStack[local.stackIdx]->pool, (u8*)file + file->poolOffset, file->poolSize);
-    SoundStack[local.stackIdx]->project = OSAllocFromHeap(SoundHeap, file->projectSize);
-    memcpy(SoundStack[local.stackIdx]->project, (u8*)file + file->projectOffset, file->projectSize);
-    SoundStack[local.stackIdx]->sampDir = OSAllocFromHeap(SoundHeap, file->sampDirSize);
-    memcpy(SoundStack[local.stackIdx]->sampDir, (u8*)file + file->sampDirOffset, file->sampDirSize);
-    SndPushGroup(SoundStack[local.stackIdx]->project, SoundStack[local.stackIdx]->groupId, samples,
-                 SoundStack[local.stackIdx]->sampDir, SoundStack[local.stackIdx]->pool);
-    OSFreeToHeap(__OSCurrHeap, file);
+    SoundStack[idx] = &SoundStackSlots[slot];
+    SoundStack[idx]->groupId = local.entry.groupId;
+    strcpy(SoundStack[idx]->name, local.entry.name);
+    pool = OSAllocFromHeap(SoundHeap, file->poolSize);
+    SoundStack[idx]->pool = pool;
+    memcpy(SoundStack[idx]->pool, (u8*)file + file->poolOffset, file->poolSize);
+    project = OSAllocFromHeap(SoundHeap, file->projectSize);
+    SoundStack[idx]->project = project;
+    memcpy(SoundStack[idx]->project, (u8*)file + file->projectOffset, file->projectSize);
+    sampDir = OSAllocFromHeap(SoundHeap, file->sampDirSize);
+    SoundStack[idx]->sampDir = sampDir;
+    memcpy(SoundStack[idx]->sampDir, (u8*)file + file->sampDirOffset, file->sampDirSize);
+    SndPushGroup(project, SoundStack[idx]->groupId, samples, sampDir, pool);
+    OSFreeToHeap(__OSCurrHeap, local.file);
 }
 
 void SoundStackAsyncLoadCallback(s32 result, DVDFileInfo* fileInfo) {

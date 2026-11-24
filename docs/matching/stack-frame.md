@@ -37,6 +37,7 @@ What reserves a slot:
 - **Inline expansions** (SMS). MWCC keeps the slot of each temp, even when the optimizer removes every instruction that used it.
   An expansion makes a temp for each argument that is an expression (not a plain variable), for the return value when there is one, and for each named local in the inlined body.
   So **a frame that is too small usually means a missing inlined helper**, or a deeper chain of them, and rarely a missing local.
+  It can also mean that the arguments of an inline that is there were expressions, not locals: CpuComputeAimPoint's four auto-inlined `CheckPointOrientation` calls with `px`, `rightX`... locals gave a frame of 0x68 against the original's 0x128, and the same calls with `CpuJetSki->position.x` and `CpuBuoyArray[CpuRaceStruct->targetNodeIdx].linePoint2.x + 120.0f * ...` written in the arguments gave 0xD8 and took it from 194 wrong lines to 28.
   A frame that is too big usually means one inline too many.
   An inline whose loop is fully unrolled still costs its counter's slot: `static inline void ResetTopSpeedPoints(void) { s32 i; for (i = 0; i < 5; i++) SmthTopSpeedPoints[i] = 0; }` filled the 16 missing bytes of both GoToCharacterSelectMenu and GoToMultiplayerCharacterSelectMenu, where each had a `PAD_STACK(16)`.
   The loop written in place matched only the first: the second already uses its own `i` in a register, so the reused counter left no slot.

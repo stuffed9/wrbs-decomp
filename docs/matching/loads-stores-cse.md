@@ -123,6 +123,11 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **Values stored from the registers of an earlier load, where ours reloads them from a stack `Vec`, were read from the global again, not from the local copy.**
   MWCC reuses the loads of `JetSkis[w].position.x` for a second read of the same expression, but reloads `origin.x` after a struct copy, since `origin` is address-taken.
   Seen here: `origin.x = JetSkis[w].position.x; ...` then `startPos[w].x = JetSkis[w].position.x;` stored `f1` to `f3` like the original, where `startPos[w].x = origin.x;` reloaded each one (UpdateCameraMode17 and UpdateCameraMode16).
+- **A field loaded once for two stores to address-taken locals, where ours loads it again after the first store, is a local copy of the field.**
+  MWCC reloads `node->halfWidthMaybe` after `edgeX = ...` since `edgeX` is passed to `Normalize2D` and may alias it.
+  Seen here: `halfWidth = node->halfWidthMaybe; edgeX = node->position.x - halfWidth * node->gateDirX; edgeZ = ...` (CheckCpuLookaheadOutsideCorridorMaybe, 12 wrong lines to 0).
+- **The stack slots that a call's float arguments are loaded from tell the argument order.**
+  Seen here: the original loaded the `aheadX`/`aheadZ` slots into `f5`/`f6`, so the call was `CheckPointOrientation(edgeX, edgeZ, prevX, prevZ, aheadX, aheadZ)`, a rotation of the three points that keeps the orientation's sign; with the point first it was 91 wrong lines (CheckCpuLookaheadOutsideCorridorMaybe).
 - **A float expression used by two texture coordinates can be written out in both, not kept in a local: CSE gives it one register either way, but the local changes the scheduling and the float registers.**
   Seen here: `GXTexCoord2s16(16384.0f * (fx - dx * lbl_806910E0), ...)` and `16384.0f * ((fx - dx * lbl_806910E0) + 0.04f * ...)`, with no `s` and `t` locals, plus `rewrite_search.py`'s declaration moves, took WaveBGDrawVariantB from 303 wrong lines to 114; `rewrite_search.py` found it as "read the expression again instead of `s`" (its candidate left the dead `s = ...;` assignments in place).
   Not general: the same spelling in WaveBGDrawVariantA, where a `wobbleT` local is shared by the two vertices, changed nothing (527 with `t` locals kept, 540 with none).

@@ -50,7 +50,7 @@ extern s16 CurrentWaterLevel;
 extern u32 StartCountdownFramesLeftMaybe;
 extern u32 StartCountdownFramesPerStep;
 
-extern const s32 lbl_802BCD20[][42];
+extern u16 lbl_802BCD20[][21];
 extern const f32 lbl_80171E08[];
 extern const f32 lbl_80171E48[];
 
@@ -550,6 +550,9 @@ void CpuRefreshTargetNodeInfo(void) {
     }
 }
 
+// TODO: the frame's 8 unknown bytes are 4 below the Vecs and 4 above the s16s (an unused f32 declared first plus
+// PAD_STACK(4) scores 10 with symbol names masked, PAD_STACK(8) 31). Also left: the original reads `character` through
+// the CpuJetSki loaded at the top and reloads it only for animFrame, and copies `flag` into `hit` (`mr r5, r0`).
 void CpuUpdateRecoveryAndRacerProximity(void) {
     s16 first;
     s16 second;
@@ -558,11 +561,12 @@ void CpuUpdateRecoveryAndRacerProximity(void) {
     Vec p1Heading;
     Vec toP1;
     RaceContext* context;
-    s32 inBoxWithP1;
+    s8 inBoxWithP1;
     s32 flag;
     s32 hit;
     f32 distSq;
     f32 angle;
+    PAD_STACK(8);
 
     switch (CpuJetSki->anim) {
     case ANIM_FALLEN:
@@ -572,7 +576,7 @@ void CpuUpdateRecoveryAndRacerProximity(void) {
         if (CpuRaceStruct->recoveryPhase == 1) {
             CpuRaceStruct->recoveryPhase = 2;
         }
-        if (CpuRaceStruct->recoveryPhase == 2 && CpuJetSki->animFrame >= lbl_802BCD20[CpuJetSki->character][3]) {
+        if (CpuRaceStruct->recoveryPhase == 2 && CpuJetSki->animFrame >= lbl_802BCD20[CpuJetSki->character][6]) {
             CpuRaceStruct->recoveryPhase = 3;
         }
         break;
@@ -584,8 +588,7 @@ void CpuUpdateRecoveryAndRacerProximity(void) {
     CpuRaceStruct->field11_0x2c = CpuJetSki->hullMoveDir.x;
     CpuRaceStruct->field12_0x30 = CpuJetSki->hullMoveDir.z;
 
-    flag = 1;
-    hit = 1;
+    hit = flag = 1;
     if (CpuJetSki->collNormal.x == 0.0f && CpuJetSki->collNormal.y == 0.0f) {
         hit = 0;
     }
@@ -854,10 +857,11 @@ s16 CheckCpuLookaheadOutsideCorridorMaybe(f32* outDot) {
     s16 character;
     s16 nodeIdx;
     f32 lookAhead;
-    f32 aheadX;
-    f32 aheadZ;
     f32 edgeX;
     f32 edgeZ;
+    f32 aheadX;
+    f32 aheadZ;
+    f32 halfWidth;
     Buoy* node;
     Buoy* progress;
 
@@ -871,12 +875,12 @@ s16 CheckCpuLookaheadOutsideCorridorMaybe(f32* outDot) {
     node = &CpuBuoyArray[nodeIdx];
     aheadX = CpuJetSki->position.x + lookAhead * CpuJetSki->hullMoveDir.x;
     aheadZ = CpuJetSki->position.z + lookAhead * CpuJetSki->hullMoveDir.z;
-    edgeX = node->position.x - node->halfWidthMaybe * node->gateDirX;
-    edgeZ = node->position.z - node->halfWidthMaybe * node->gateDirZ;
+    halfWidth = node->halfWidthMaybe;
+    edgeX = node->position.x - halfWidth * node->gateDirX;
+    edgeZ = node->position.z - halfWidth * node->gateDirZ;
     progress = &CpuBuoyArray[CpuRaceStruct->progressNodeIdx];
-    if (CheckPointOrientation(aheadX, aheadZ, edgeX, edgeZ,
-                              progress->position.x - progress->halfWidthMaybe * progress->gateDirX,
-                              progress->position.z - progress->halfWidthMaybe * progress->gateDirZ) == 1) {
+    if (CheckPointOrientation(edgeX, edgeZ, progress->position.x - progress->halfWidthMaybe * progress->gateDirX,
+                              progress->position.z - progress->halfWidthMaybe * progress->gateDirZ, aheadX, aheadZ) == 1) {
         aheadX -= node->position.x;
         aheadZ -= node->position.z;
         Normalize2D(&aheadX, &aheadZ);
@@ -885,12 +889,12 @@ s16 CheckCpuLookaheadOutsideCorridorMaybe(f32* outDot) {
         return 1;
     }
     node = &CpuBuoyArray[nodeIdx];
-    edgeX = node->position.x + node->halfWidthMaybe * node->gateDirX;
-    edgeZ = node->position.z + node->halfWidthMaybe * node->gateDirZ;
+    halfWidth = node->halfWidthMaybe;
+    edgeX = node->position.x + halfWidth * node->gateDirX;
+    edgeZ = node->position.z + halfWidth * node->gateDirZ;
     progress = &CpuBuoyArray[CpuRaceStruct->progressNodeIdx];
-    if (CheckPointOrientation(aheadX, aheadZ, edgeX, edgeZ,
-                              progress->position.x + progress->halfWidthMaybe * progress->gateDirX,
-                              progress->position.z + progress->halfWidthMaybe * progress->gateDirZ) == -1) {
+    if (CheckPointOrientation(edgeX, edgeZ, progress->position.x + progress->halfWidthMaybe * progress->gateDirX,
+                              progress->position.z + progress->halfWidthMaybe * progress->gateDirZ, aheadX, aheadZ) == -1) {
         aheadX -= node->position.x;
         aheadZ -= node->position.z;
         Normalize2D(&aheadX, &aheadZ);
@@ -901,18 +905,21 @@ s16 CheckCpuLookaheadOutsideCorridorMaybe(f32* outDot) {
     return 0;
 }
 
+// TODO: the two `stickY = 70.0f * steer` stores have an `extsb` before the `stb` in the original (casts to s8, s16,
+// s32 and u8 don't add it), and the `lbz` of stickX is scheduled later.
 void CpuComputeSteeringInput(void) {
     s16 character;
     s16 outside;
-    f32 steer;
     f32 leftX;
     f32 leftZ;
+    f32 steer;
     f32 aimX;
     f32 aimZ;
     f32 gain;
     f32 stick;
     f32 delta;
     Buoy* node;
+    PAD_STACK(4);
 
     character = NextGameState == 10 ? 0 : CpuJetSki->committedCharacter;
     CpuUpdateGroundReferenceDirection();
@@ -930,26 +937,26 @@ void CpuComputeSteeringInput(void) {
     if (steer < 0.15) {
         CpuRaceStruct->recoveryPhase = 0;
     }
-    CpuRaceStruct->field18_0x48 = steer;
     gain = 70.0f * CpuRaceStruct->field17_0x44 / CpuJetSki->turnTightness;
+    CpuRaceStruct->field18_0x48 = steer;
     if (steer * (aimX * CpuRaceStruct->field14_0x38 - aimZ * CpuRaceStruct->field13_0x34) < 0.0f) {
         stick = 0.0f;
         CpuJetSki->input.stickY = 0;
     } else if ((steer >= 0.0f ? steer : -steer) > 0.5f) {
         if (steer < 0.0f) {
-            CpuJetSki->input.stickY = -42;
             stick = (s32)gain;
-        } else {
             CpuJetSki->input.stickY = -42;
+        } else {
             stick = (s32)-gain;
+            CpuJetSki->input.stickY = -42;
         }
     } else if ((steer >= 0.0f ? steer : -steer) > 0.05f) {
         if (steer < 0.0f) {
-            CpuJetSki->input.stickY = 70.0f * steer;
             stick = (s32)(gain * (2.0f * -steer));
+            CpuJetSki->input.stickY = 70.0f * steer;
         } else {
-            CpuJetSki->input.stickY = -70.0f * steer;
             stick = (s32)(-gain * (2.0f * steer));
+            CpuJetSki->input.stickY = -70.0f * steer;
         }
     } else {
         stick = 0.0f;
@@ -974,13 +981,13 @@ void CpuComputeSteeringInput(void) {
         switch ((s16)node->type) {
         case 16:
             if (CpuJetSki->forwardDir.x * node->forwardDirXZ.x + CpuJetSki->forwardDir.z * node->forwardDirXZ.y > 0.94) {
-                CpuJetSki->input.stickX = -1.0f == CheckPointOrientation(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f) ? 70 : -70;
+                CpuJetSki->input.stickX = -1.0f == CheckPointOrientation(0.0f, 0.0f, CpuJetSki->forwardDir.x, CpuJetSki->forwardDir.z, node->forwardDirXZ.x, node->forwardDirXZ.y) ? 70 : -70;
                 CpuJetSki->input.stickY = CpuDivePitchStick[0][character];
             }
             break;
         case 15:
             if (CpuJetSki->forwardDir.x * node->forwardDirXZ.x + CpuJetSki->forwardDir.z * node->forwardDirXZ.y > 0.94) {
-                if (1.0f == CheckPointOrientation(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f)) {
+                if (1.0f == CheckPointOrientation(0.0f, 0.0f, CpuJetSki->forwardDir.x, CpuJetSki->forwardDir.z, node->forwardDirXZ.x, node->forwardDirXZ.y)) {
                     CpuJetSki->input.stickX = -70;
                     CpuJetSki->input.held |= PAD_TRIGGER_L;
                 } else {
@@ -1110,34 +1117,24 @@ void CpuUpdateAimPoint(void) {
     CpuComputeAimPoint(CpuRaceStruct->nearTargetNode);
 }
 
+// TODO: the switch's compare tree: the original tests 4 first, sends 2 and 3 to the gate code and 5 to 20 to a block
+// that only branches to the end (`cmpwi 0x15`), so the source may have cases up to 20. `case 2: case 3:` for the gate,
+// with or without `case 5:` to `case 20:` and with `case 4` moved last, scored worse. The frame is 0x50 short.
 void CpuComputeAimPoint(s32 nearTarget) {
     f32 before;
     f32 sideways;
-    f32 offsetX;
-    f32 offsetZ;
-    f32 leftX;
-    f32 leftZ;
-    f32 rightX;
-    f32 rightZ;
-    f32 nextX;
-    f32 nextZ;
-    f32 px;
-    f32 pz;
-    Buoy* target;
-    Buoy* prev;
 
     before = nearTarget != 0 ? 120.0f : -50.0f;
     sideways = nearTarget != 0 ? 120.0f : 250.0f;
     CpuAimSegment.x0 = CpuJetSki->position.x;
     CpuAimSegment.z0 = CpuJetSki->position.z;
-    target = &CpuBuoyArray[CpuRaceStruct->targetNodeIdx];
-    CpuAimSegment.x1 = target->position.x;
-    CpuAimSegment.z1 = target->position.z;
+    CpuAimSegment.x1 = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.x;
+    CpuAimSegment.z1 = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.z;
     switch (CpuRaceStruct->targetNodeKind) {
     case 4:
         break;
     case 0:
-        if (target->noCollisionMaybe != 0) {
+        if (CpuBuoyArray[CpuRaceStruct->targetNodeIdx].noCollisionMaybe != 0) {
             CpuAimSegment.x1 += 120.0f * CpuNodeSegments[0].dirX - 200.0f * CpuNodeSegments[0].dirZ;
             CpuAimSegment.z1 += 120.0f * CpuNodeSegments[0].dirZ + 200.0f * CpuNodeSegments[0].dirX;
         } else {
@@ -1146,7 +1143,7 @@ void CpuComputeAimPoint(s32 nearTarget) {
         }
         break;
     case 1:
-        if (target->noCollisionMaybe != 0) {
+        if (CpuBuoyArray[CpuRaceStruct->targetNodeIdx].noCollisionMaybe != 0) {
             CpuAimSegment.x1 += 120.0f * CpuNodeSegments[0].dirX + 200.0f * CpuNodeSegments[0].dirZ;
             CpuAimSegment.z1 += 120.0f * CpuNodeSegments[0].dirZ - 200.0f * CpuNodeSegments[0].dirX;
         } else {
@@ -1156,40 +1153,39 @@ void CpuComputeAimPoint(s32 nearTarget) {
         break;
     default:
         // A gate: aim at the end of its line that is in the way of the line to the next node
-        px = CpuJetSki->position.x;
-        pz = CpuJetSki->position.z;
-        offsetX = 120.0f * target->sideDirXZ.x;
-        offsetZ = 120.0f * target->sideDirXZ.y;
-        rightX = target->linePoint2.x + offsetX;
-        rightZ = target->linePoint2.z + offsetZ;
-        nextX = CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].position.x;
-        nextZ = CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].position.z;
-        if (CheckPointOrientation(px, pz, rightX, rightZ, nextX, nextZ) == -1) {
-            CpuAimSegment.x1 = rightX;
-            CpuAimSegment.z1 = target->linePoint2.z + 120.0f * target->sideDirXZ.y;
-            break;
-        }
-        leftX = target->linePoint1.x - offsetX;
-        leftZ = target->linePoint1.z - offsetZ;
-        if (CheckPointOrientation(px, pz, leftX, leftZ, nextX, nextZ) == 1) {
-            CpuAimSegment.x1 = leftX;
-            CpuAimSegment.z1 = target->linePoint1.z - 120.0f * target->sideDirXZ.y;
-            break;
-        }
-        if (CpuRaceStruct->progressNodeIdx != CpuRaceStruct->targetNodeIdx) {
-            prev = &CpuBuoyArray[CpuRaceStruct->targetPrevNodeIdx];
+        if (CheckPointOrientation(CpuJetSki->position.x, CpuJetSki->position.z,
+                                  CpuBuoyArray[CpuRaceStruct->targetNodeIdx].linePoint2.x + 120.0f * CpuBuoyArray[CpuRaceStruct->targetNodeIdx].sideDirXZ.x,
+                                  CpuBuoyArray[CpuRaceStruct->targetNodeIdx].linePoint2.z + 120.0f * CpuBuoyArray[CpuRaceStruct->targetNodeIdx].sideDirXZ.y,
+                                  CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].position.x,
+                                  CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].position.z) == -1) {
+            CpuAimSegment.x1 = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].linePoint2.x + 120.0f * CpuBuoyArray[CpuRaceStruct->targetNodeIdx].sideDirXZ.x;
+            CpuAimSegment.z1 = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].linePoint2.z + 120.0f * CpuBuoyArray[CpuRaceStruct->targetNodeIdx].sideDirXZ.y;
+        } else if (CheckPointOrientation(CpuJetSki->position.x, CpuJetSki->position.z,
+                                         CpuBuoyArray[CpuRaceStruct->targetNodeIdx].linePoint1.x - 120.0f * CpuBuoyArray[CpuRaceStruct->targetNodeIdx].sideDirXZ.x,
+                                         CpuBuoyArray[CpuRaceStruct->targetNodeIdx].linePoint1.z - 120.0f * CpuBuoyArray[CpuRaceStruct->targetNodeIdx].sideDirXZ.y,
+                                         CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].position.x,
+                                         CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].position.z) == 1) {
+            CpuAimSegment.x1 = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].linePoint1.x - 120.0f * CpuBuoyArray[CpuRaceStruct->targetNodeIdx].sideDirXZ.x;
+            CpuAimSegment.z1 = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].linePoint1.z - 120.0f * CpuBuoyArray[CpuRaceStruct->targetNodeIdx].sideDirXZ.y;
+        } else if (CpuRaceStruct->progressNodeIdx != CpuRaceStruct->targetNodeIdx) {
             if (CpuRaceStruct->prevTargetNodeKind == 0
-                && CheckPointOrientation(px, pz, prev->position.x - 50.0f * CpuNodeSegments[0].dirZ, 50.0f * CpuNodeSegments[0].dirX + prev->position.z,
-                                         target->position.x, target->position.z) == 1) {
-                CpuAimSegment.x1 = rightX;
+                && CheckPointOrientation(CpuJetSki->position.x, CpuJetSki->position.z,
+                                         CpuBuoyArray[CpuRaceStruct->targetPrevNodeIdx].position.x - 50.0f * CpuNodeSegments[0].dirZ,
+                                         50.0f * CpuNodeSegments[0].dirX + CpuBuoyArray[CpuRaceStruct->targetPrevNodeIdx].position.z,
+                                         CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.x,
+                                         CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.z) == 1) {
+                CpuAimSegment.x1 = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].linePoint2.x + 120.0f * CpuBuoyArray[CpuRaceStruct->targetNodeIdx].sideDirXZ.x;
                 // TODO: the original reads sideDirXZ.x here, not .y: probably a bug
-                CpuAimSegment.z1 = target->linePoint2.z + 120.0f * target->sideDirXZ.x;
+                CpuAimSegment.z1 = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].linePoint2.z + 120.0f * CpuBuoyArray[CpuRaceStruct->targetNodeIdx].sideDirXZ.x;
             } else if (CpuRaceStruct->prevTargetNodeKind == 1
-                       && CheckPointOrientation(px, pz, 50.0f * CpuNodeSegments[0].dirZ + prev->position.x, prev->position.z - 50.0f * CpuNodeSegments[0].dirX,
-                                                target->position.x, target->position.z) == -1) {
-                CpuAimSegment.x1 = leftX;
+                       && CheckPointOrientation(CpuJetSki->position.x, CpuJetSki->position.z,
+                                                50.0f * CpuNodeSegments[0].dirZ + CpuBuoyArray[CpuRaceStruct->targetPrevNodeIdx].position.x,
+                                                CpuBuoyArray[CpuRaceStruct->targetPrevNodeIdx].position.z - 50.0f * CpuNodeSegments[0].dirX,
+                                                CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.x,
+                                                CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.z) == -1) {
+                CpuAimSegment.x1 = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].linePoint1.x - 120.0f * CpuBuoyArray[CpuRaceStruct->targetNodeIdx].sideDirXZ.x;
                 // TODO: the original reads sideDirXZ.x here, not .y: probably a bug
-                CpuAimSegment.z1 = target->linePoint1.z - 120.0f * target->sideDirXZ.x;
+                CpuAimSegment.z1 = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].linePoint1.z - 120.0f * CpuBuoyArray[CpuRaceStruct->targetNodeIdx].sideDirXZ.x;
             }
         }
         break;

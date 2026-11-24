@@ -328,12 +328,15 @@ void DrawRainDropletDistortion(void) {
                   CurWindowViewports[PlayerWindowToRender].nearZ, CurWindowViewports[PlayerWindowToRender].farZ);
 }
 
+// TODO: frame 8 bytes too big (every conversion slot is 8 higher than the original's) and registers.
+// rewrite_search fixes the frame with `u32 x`, which can't be right for a screen x compared with 320.
 void PlayRetireSplashEffect(s16 player, f32 strength) {
     s16 n;
     s16 x;
-    s32 r;
-    s32 maxY;
+    s16 r;
+    s16 maxY;
     s16 h;
+    s16 y;
 
     if (NumHumanPlayers == 1 && RetireSplashThrowsDroplets[JetSkis[player].character] == 1) {
         n = 50.0f * strength;
@@ -346,12 +349,10 @@ void PlayRetireSplashEffect(s16 player, f32 strength) {
                                 CurWindowViewports[PlayerWindowToRender].width - 33.0f) -
                                (33.0f + CurWindowViewports[PlayerWindowToRender].left));
             r = rand() % h;
-            maxY = (s16)(320 - (x < 320 ? 320 - x : x - 320)) / 2 + 160;
-            if (!SpawnRainDroplet(x,
-                                  (CurWindowViewports[PlayerWindowToRender].top +
-                                   CurWindowViewports[PlayerWindowToRender].height - 63.0f) -
-                                      (s16)(r * maxY / 320),
-                                  rand() % 50 + 35)) {
+            maxY = (320 - (x < 320 ? 320 - x : x - 320)) / 2 + 160;
+            y = (CurWindowViewports[PlayerWindowToRender].top + CurWindowViewports[PlayerWindowToRender].height - 63.0f) -
+                (s16)(r * maxY / 320);
+            if (!SpawnRainDroplet(x, y, rand() % 50 + 35)) {
                 break;
             }
         }

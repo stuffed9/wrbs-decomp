@@ -277,6 +277,9 @@ void FreeRaceSoundGroups(void) {
     ResetSoundQueue();
 }
 
+// TODO: frame 8 bytes short, and the abs of `lean` comes out with `fmr` in the positive branch where the original copies
+// the result into `climb` after it (f1/f2 swapped from there on). An inline AbsF on either abs fills the frame but puts
+// sqrtf's slot at 0x14 or 0x18 instead of 0x10, and doesn't fix the fmr.
 void UpdateRacerSfxParamsMaybe(RacerSfxState* s, JetSki* ski) {
     f32 dx;
     f32 dz;
@@ -300,7 +303,7 @@ void UpdateRacerSfxParamsMaybe(RacerSfxState* s, JetSki* ski) {
         s->input_0x98 *= 0.875f;
     } else {
         horizSpeedSq = dx * dx + dz * dz;
-        lean = ski->forwardDir.z * s->prevVec_0x84[2] + ski->forwardDir.x * s->prevVec_0x84[0] + ski->forwardDir.y * s->prevVec_0x84[1];
+        lean = ski->forwardDir.x * s->prevVec_0x84[0] + ski->forwardDir.y * s->prevVec_0x84[1] + ski->forwardDir.z * s->prevVec_0x84[2];
         sign = lean < 0.0f ? -1.0f : 1.0f;
         lean = lean >= 0.0f ? lean : -lean;
         climb = lean * 20.0f;
@@ -329,15 +332,17 @@ void UpdateRacerSfxParamsMaybe(RacerSfxState* s, JetSki* ski) {
         s->prevUnk_0xcf0 = ski->velocity.y;
         if (s->timer_0x84 > 0) {
             s->timer_0x84--;
+            level = lean <= 0.1f ? 1.0f - 10.0f * lean : 0.0f;
+            level *= 0.75f * speed > 1.0f ? 1.0f : 0.75f * speed;
+            level *= s->target_0x94;
             s->prevInput_0x94 = s->input_0x94;
-            level = 0.75f * speed > 1.0f ? 1.0f : 0.75f * speed;
-            s->input_0x94 = s->prevInput_0x94 + s->rate_0x94 * ((lean <= 0.1f ? 1.0f - 10.0f * lean : 0.0f) * level * s->target_0x94 - s->prevInput_0x94);
+            s->input_0x94 = s->prevInput_0x94 + s->rate_0x94 * (level - s->prevInput_0x94);
         } else {
             s->prevInput_0x94 = s->input_0x94;
             s->input_0x94 = s->prevInput_0x94 + 0.25f * -s->prevInput_0x94;
             s->unk_0x80 += 0.25f * -s->unk_0x80;
         }
-        if ((*(u32*)&ski->input & 0x100) && speed < 1.0f) {
+        if ((ski->input.held & PAD_BUTTON_A) && speed < 1.0f) {
             speed = 1.0f;
         }
         level = climb * speed;
