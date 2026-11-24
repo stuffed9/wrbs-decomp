@@ -59,7 +59,9 @@ void DrawQvGeomSubMeshes(GeomStruct* obj, s32 first, s32 count, s32 setupDLCount
 }
 
 // The sub-meshes with no setup display list (animated materials) sort before the others
-// TODO: registers.
+// TODO: registers. The original keeps first + count in the register of `first`, after copying it to `i`:
+// `i = first; first += count;` gives that order (26 against 29 by try_variants) but swaps `obj` and `mat`;
+// an `end` local, `count = first + count` and both declaration orders don't help.
 void DrawQvGeomSubMeshRangeSorted(GeomStruct* obj, s32 first, s32 count) {
     s32 mat;
     s32 i;

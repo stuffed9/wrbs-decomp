@@ -696,6 +696,8 @@ void InitCourseAABBListsAndStartGridSide(void) {
     }
 }
 
+// TODO: registers only. The original copies n into a volatile register for the lane loop (j), and the
+// float temps of the type 0/1 branch are colored differently; rewrite_search found nothing plausible.
 void InitBuoys_800c0688(Buoy* buoys, s16 numBuoys) {
     s32 i;
     s32 j;
@@ -703,12 +705,11 @@ void InitBuoys_800c0688(Buoy* buoys, s16 numBuoys) {
     s32 n = numBuoys;
     s32 idx;
     s16 group;
+    f32 width;
     f32 sideX;
     f32 sideZ;
     f32 offsetX;
     f32 offsetZ;
-    f32 width;
-    f32 halfWidth;
     f32 dx;
     f32 dz;
     f32 len;
@@ -779,32 +780,44 @@ void InitBuoys_800c0688(Buoy* buoys, s16 numBuoys) {
     for (i = 0; i < n; i++) {
         b = &buoys[i];
         switch ((s16)b->type) {
+        default:
+            b->isLine = 0;
+            break;
         case 2:
         case 3:
         case 5:
             b->isLine = 1;
             break;
-        default:
-            b->isLine = 0;
-            break;
         }
-        if (b->chainGroup < 2 && b->noCollisionMaybe == 0) {
-            if ((s16)b->type < 4 && (s16)b->type >= 0) {
-                b->isCollidable = 1;
-            } else {
-                b->isCollidable = 0;
-            }
-        } else {
+        if (b->chainGroup >= 2 || b->noCollisionMaybe != 0) {
             b->isCollidable = 0;
-        }
-        if (b->chainGroup < 2 && b->noCollisionMaybe == 0) {
-            if ((s16)b->type < 4 && (s16)b->type >= 0) {
-                b->isTrackBuoy = 1;
-            } else {
-                b->isTrackBuoy = 0;
-            }
         } else {
+            switch (b->type) {
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+                b->isCollidable = 1;
+                break;
+            default:
+                b->isCollidable = 0;
+                break;
+            }
+        }
+        if (b->chainGroup >= 2 || b->noCollisionMaybe != 0) {
             b->isTrackBuoy = 0;
+        } else {
+            switch (b->type) {
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+                b->isTrackBuoy = 1;
+                break;
+            default:
+                b->isTrackBuoy = 0;
+                break;
+            }
         }
         b->velocity.x = b->velocity.y = b->velocity.z = 0.0f;
         b->linePoint1Vel.x = b->linePoint1Vel.y = b->linePoint1Vel.z = 0.0f;
@@ -851,8 +864,8 @@ void InitBuoys_800c0688(Buoy* buoys, s16 numBuoys) {
             width = 0.0f;
             break;
         }
-        halfWidth = width * 0.5f;
-        b->halfWidth = halfWidth;
+        width *= 0.5f;
+        b->halfWidth = width;
 
         dx = buoys[b->nextCourseIdx].position.x - b->position.x;
         dz = buoys[b->nextCourseIdx].position.z - b->position.z;
@@ -899,30 +912,30 @@ void InitBuoys_800c0688(Buoy* buoys, s16 numBuoys) {
         if ((s16)b->type == 4) {
             lineX = lineZ = 1.0f;
         }
-        if (b->type < 2) {
-            f32 x1 = offsetX * halfWidth;
-            f32 z1 = offsetZ * halfWidth;
+        if (b->type == 0 || b->type == 1) {
+            f32 x1 = offsetX * width;
+            f32 z1 = offsetZ * width;
             f32 x2 = -0.5f * x1 - 0.8660254f * z1;
             f32 z2 = 0.8660254f * x1 + -0.5f * z1;
-            b->linePoint1InitXZ.x = b->linePoint1.x = b->position.x + x1;
+            b->linePoint1.x = b->linePoint1InitXZ.x = b->position.x + x1;
             b->linePoint1.y = b->position.y;
-            b->linePoint1InitXZ.y = b->linePoint1.z = b->position.z + z1;
-            b->linePoint2InitXZ.x = b->linePoint2.x = b->position.x + x2;
+            b->linePoint1.z = b->linePoint1InitXZ.y = b->position.z + z1;
+            b->linePoint2.x = b->linePoint2InitXZ.x = b->position.x + x2;
             b->linePoint2.y = b->position.y;
-            b->linePoint2InitXZ.y = b->linePoint2.z = b->position.z + z2;
-            b->linePoint3InitXZ.x = b->linePoint3.x = b->position.x + (-0.5f * x2 - 0.8660254f * z2);
+            b->linePoint2.z = b->linePoint2InitXZ.y = b->position.z + z2;
+            b->linePoint3.x = b->linePoint3InitXZ.x = b->position.x + (-0.5f * x2 - 0.8660254f * z2);
             b->linePoint3.y = b->position.y;
-            b->linePoint3InitXZ.y = b->linePoint3.z = b->position.z + (0.8660254f * x2 + -0.5f * z2);
+            b->linePoint3.z = b->linePoint3InitXZ.y = b->position.z + (0.8660254f * x2 + -0.5f * z2);
             b->topPointMaybe.x = b->position.x;
             b->topPointMaybe.y = 75.0f + b->position.y;
             b->topPointMaybe.z = b->position.z;
         } else {
-            b->linePoint1InitXZ.x = b->linePoint1.x = b->position.x + sideX * halfWidth;
+            b->linePoint1.x = b->linePoint1InitXZ.x = b->position.x + sideX * width;
             b->linePoint1.y = b->position.y;
-            b->linePoint1InitXZ.y = b->linePoint1.z = b->position.z + sideZ * halfWidth;
-            b->linePoint2InitXZ.x = b->linePoint2.x = b->position.x - sideX * halfWidth;
+            b->linePoint1.z = b->linePoint1InitXZ.y = b->position.z + sideZ * width;
+            b->linePoint2.x = b->linePoint2InitXZ.x = b->position.x - sideX * width;
             b->linePoint2.y = b->position.y;
-            b->linePoint2InitXZ.y = b->linePoint2.z = b->position.z - sideZ * halfWidth;
+            b->linePoint2.z = b->linePoint2InitXZ.y = b->position.z - sideZ * width;
             b->topPointMaybe.x = b->position.x + lineX;
             b->topPointMaybe.y = 46.0f;
             b->topPointMaybe.z = b->position.z + lineZ;

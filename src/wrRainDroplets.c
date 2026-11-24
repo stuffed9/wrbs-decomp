@@ -58,8 +58,9 @@ extern f32 RainSpawnRateMaybe;
 extern f32 RainSpawnAccumulatorMaybe;
 extern s8 UnusedRainFlagMaybe;
 
-// Warp texture of a droplet that slides, by direction: down or up, left or right, then how steep
-extern const u8 lbl_8016D668[];
+// Warp texture of a droplet that slides, by direction: down or up, left or right, then how steep (0x10 bytes with
+// the padding)
+extern const u8 lbl_8016D668[2][2][3];
 // Indirect texture matrix, scaled down as a droplet dries
 static f32 RainDropletIndTexMtx[2][3] = {
     { 0.5f, 0.0f, 0.0f },
@@ -118,36 +119,42 @@ s8 SpawnRainDroplet(s16 x, s16 y, s16 lifetime) {
     return 0;
 }
 
+// TODO: the block before the droplet loop schedules differently: the original loads RainPrevCamRight before
+// RainPrevCamUp and computes halfW first; swapping the halfW/halfH statements scores better but reads the same.
+// The float copy of distSq is what makes the three compares share one conversion.
 void UpdateRainDroplets(void) {
-    Vec right;
-    Vec move;
+    f32 moveX;
+    f32 moveY;
+    f32 moveZ;
     f32 moveSq;
     f32 halfW;
     f32 halfH;
-    f32 scale;
+    f32 centerX;
+    f32 centerY;
     f32 slope;
-    f32 v;
+    f32 distSqF;
+    Vec right;
     s16 i;
     s16 n;
-    s16 lifetime;
-    s16 y;
     s16 dx;
     s16 dy;
     s32 distSq;
-    Camera* cam;
     RainDroplet* droplet;
 
-    cam = &Cameras[PlayerWindowToRender];
-    right.x = cam->camUp.y * cam->camForward.z - cam->camForward.y * cam->camUp.z;
-    right.y = cam->camForward.x * cam->camUp.z - cam->camUp.x * cam->camForward.z;
-    right.z = cam->camUp.x * cam->camForward.y - cam->camForward.x * cam->camUp.y;
-    move.x = cam->camPos.x - RainPrevCamPos.x;
-    move.y = cam->camPos.y - RainPrevCamPos.y;
-    move.z = cam->camPos.z - RainPrevCamPos.z;
-    moveSq = move.x * move.x + move.y * move.y + move.z * move.z;
+    right.x = Cameras[PlayerWindowToRender].camUp.y * Cameras[PlayerWindowToRender].camForward.z -
+              Cameras[PlayerWindowToRender].camForward.y * Cameras[PlayerWindowToRender].camUp.z;
+    right.y = Cameras[PlayerWindowToRender].camForward.x * Cameras[PlayerWindowToRender].camUp.z -
+              Cameras[PlayerWindowToRender].camUp.x * Cameras[PlayerWindowToRender].camForward.z;
+    right.z = Cameras[PlayerWindowToRender].camUp.x * Cameras[PlayerWindowToRender].camForward.y -
+              Cameras[PlayerWindowToRender].camForward.x * Cameras[PlayerWindowToRender].camUp.y;
+    moveX = Cameras[PlayerWindowToRender].camPos.x - RainPrevCamPos.x;
+    moveY = Cameras[PlayerWindowToRender].camPos.y - RainPrevCamPos.y;
+    moveZ = Cameras[PlayerWindowToRender].camPos.z - RainPrevCamPos.z;
+    moveSq = moveX * moveX + moveY * moveY + moveZ * moveZ;
     if (UnusedRainFlagMaybe && CurWeatherParams->particleType == 1) {
-        RainSpawnRateMaybe = (cam->camPosDelta.x * cam->camForward.x + cam->camPosDelta.y * cam->camForward.y +
-                              cam->camPosDelta.z * cam->camForward.z) /
+        RainSpawnRateMaybe = (Cameras[PlayerWindowToRender].camPosDelta.x * Cameras[PlayerWindowToRender].camForward.x +
+                              Cameras[PlayerWindowToRender].camPosDelta.y * Cameras[PlayerWindowToRender].camForward.y +
+                              Cameras[PlayerWindowToRender].camPosDelta.z * Cameras[PlayerWindowToRender].camForward.z) /
                              30.0f;
         if (RainSpawnRateMaybe < 0.2f) {
             RainSpawnRateMaybe = 0.2f;
@@ -166,66 +173,51 @@ void UpdateRainDroplets(void) {
             n = RainSpawnAccumulatorMaybe;
             RainSpawnAccumulatorMaybe -= (s16)RainSpawnAccumulatorMaybe;
             while (n--) {
-                lifetime = rand() % 10 + 5;
-                y = CurWindowViewports[PlayerWindowToRender].top + 33.0f +
-                    rand() % (s32)((CurWindowViewports[PlayerWindowToRender].top +
-                                    CurWindowViewports[PlayerWindowToRender].height - 63.0f) -
-                                   (CurWindowViewports[PlayerWindowToRender].top + 33.0f));
                 if (!SpawnRainDroplet(CurWindowViewports[PlayerWindowToRender].left + 33.0f +
                                           rand() % (s32)((CurWindowViewports[PlayerWindowToRender].left +
                                                           CurWindowViewports[PlayerWindowToRender].width - 33.0f) -
                                                          (CurWindowViewports[PlayerWindowToRender].left + 33.0f)),
-                                      y, lifetime)) {
+                                      CurWindowViewports[PlayerWindowToRender].top + 33.0f +
+                                          rand() % (s32)((CurWindowViewports[PlayerWindowToRender].top +
+                                                          CurWindowViewports[PlayerWindowToRender].height - 63.0f) -
+                                                         (CurWindowViewports[PlayerWindowToRender].top + 33.0f)),
+                                      rand() % 10 + 5)) {
                     break;
                 }
             }
         }
     }
-    move.x = cam->camPos.x - RainPrevCamPos.x;
-    move.y = cam->camPos.y - RainPrevCamPos.y;
-    move.z = cam->camPos.z - RainPrevCamPos.z;
+    moveX = Cameras[PlayerWindowToRender].camPos.x - RainPrevCamPos.x;
+    moveY = Cameras[PlayerWindowToRender].camPos.y - RainPrevCamPos.y;
+    moveZ = Cameras[PlayerWindowToRender].camPos.z - RainPrevCamPos.z;
     halfW = CurWindowViewports->width * 0.5f;
     halfH = CurWindowViewports->height * 0.5f;
-    scale = moveSq / 900.0f;
+    centerX = (halfW + CurWindowViewports->left) -
+              halfW * (RainPrevCamRight.x * moveX + RainPrevCamRight.y * moveY + RainPrevCamRight.z * moveZ) / 30.0f;
+    centerY = (halfH + CurWindowViewports->top) -
+              halfH * (RainPrevCamUp.x * moveX + RainPrevCamUp.y * moveY + RainPrevCamUp.z * moveZ) / 30.0f;
     for (i = 0; i < NUM_RAIN_DROPLETS; i++) {
         droplet = &RainDropletSlots[i];
         if (droplet->active) {
-            dx = (s16)(3.0f * right.y) +
-                 scale * ((droplet->x - (s16)((halfW + CurWindowViewports->left) -
-                                               halfW *
-                                                   (RainPrevCamRight.x * move.x + RainPrevCamRight.y * move.y +
-                                                    RainPrevCamRight.z * move.z) /
-                                                   30.0f)) /
-                          40);
-            droplet->x += dx;
+            dx = (s16)(3.0f * right.y) + moveSq / 900.0f * ((droplet->x - (s16)centerX) / 40);
             dy = (s16)(3.0f * Cameras[PlayerWindowToRender].camUp.y) +
-                 scale * ((droplet->y - (s16)((halfH + CurWindowViewports->top) -
-                                               halfH *
-                                                   (RainPrevCamUp.x * move.x + RainPrevCamUp.y * move.y +
-                                                    RainPrevCamUp.z * move.z) /
-                                                   30.0f)) /
-                          40);
+                 moveSq / 900.0f * ((droplet->y - (s16)centerY) / 40);
+            droplet->x += dx;
             droplet->y += dy;
-            if (droplet->x > CurWindowViewports[PlayerWindowToRender].left +
-                                 CurWindowViewports[PlayerWindowToRender].width - 33.0f) {
-                v = CurWindowViewports[PlayerWindowToRender].left + CurWindowViewports[PlayerWindowToRender].width -
-                    33.0f;
-            } else if (droplet->x < 33.0f + CurWindowViewports[PlayerWindowToRender].left) {
-                v = 33.0f + CurWindowViewports[PlayerWindowToRender].left;
-            } else {
-                v = droplet->x;
-            }
-            droplet->x = v;
-            if (droplet->y > CurWindowViewports[PlayerWindowToRender].top +
-                                 CurWindowViewports[PlayerWindowToRender].height - 63.0f) {
-                v = CurWindowViewports[PlayerWindowToRender].top + CurWindowViewports[PlayerWindowToRender].height -
-                    63.0f;
-            } else if (droplet->y < 33.0f + CurWindowViewports[PlayerWindowToRender].top) {
-                v = 33.0f + CurWindowViewports[PlayerWindowToRender].top;
-            } else {
-                v = droplet->y;
-            }
-            droplet->y = v;
+            droplet->x = droplet->x > CurWindowViewports[PlayerWindowToRender].left +
+                                          CurWindowViewports[PlayerWindowToRender].width - 33.0f
+                             ? CurWindowViewports[PlayerWindowToRender].left +
+                                   CurWindowViewports[PlayerWindowToRender].width - 33.0f
+                         : droplet->x < 33.0f + CurWindowViewports[PlayerWindowToRender].left
+                             ? 33.0f + CurWindowViewports[PlayerWindowToRender].left
+                             : droplet->x;
+            droplet->y = droplet->y > CurWindowViewports[PlayerWindowToRender].top +
+                                          CurWindowViewports[PlayerWindowToRender].height - 63.0f
+                             ? CurWindowViewports[PlayerWindowToRender].top +
+                                   CurWindowViewports[PlayerWindowToRender].height - 63.0f
+                         : droplet->y < 33.0f + CurWindowViewports[PlayerWindowToRender].top
+                             ? 33.0f + CurWindowViewports[PlayerWindowToRender].top
+                             : droplet->y;
             distSq = dx * dx + dy * dy;
             if (distSq > 9) {
                 if (dx == 0) {
@@ -236,9 +228,9 @@ void UpdateRainDroplets(void) {
                 if (slope < 0.0f) {
                     slope = -slope;
                 }
-                droplet->warpTexIndex =
-                    lbl_8016D668[(dy > 0) * 6 + (dx < 0) * 3 + (slope > 0.4142f) + (slope > 4.511f)];
-                droplet->warpTexIndex += (distSq > 121.0f) + (distSq > 25.0f) + (distSq > 64.0f);
+                droplet->warpTexIndex = lbl_8016D668[dy > 0][dx < 0][(slope > 0.4142f) + (slope > 4.511f)];
+                distSqF = distSq;
+                droplet->warpTexIndex += (distSqF > 121.0f) + (distSqF > 25.0f) + (distSqF > 64.0f);
             }
             if (--droplet->framesLeft == 0) {
                 droplet->active = 0;

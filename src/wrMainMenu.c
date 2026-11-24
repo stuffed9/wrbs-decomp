@@ -4328,7 +4328,8 @@ s32 HasUnlockedCourseVariantForWeatherMaybe(s32 course) {
     return 0;
 }
 
-// TODO: 2 lines: the original sign-extends prev again (extsh) before it restores it.
+// TODO: 2 lines: the original sign-extends prev again (extsh) before it restores it. An s16 `prev`, an s16
+// `tries` and a `(s16)prev` cast don't give it.
 void CourseSelectCycleWeather(s16 dir) {
     s32 prev;
     CourseSelectDifficultyState* state;

@@ -64,6 +64,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   If the code for the last argument comes first, the expressions were probably written inside the call.
   QvLoadTexture computes the T wrap mode before S: `GXInitTexObjWrapMode(&obj, (f & 4) ? GX_MIRROR : ..., (f & 8) ? GX_MIRROR : ...)`.
   With `wrapS`/`wrapT` locals the code was the same but the register allocation wasn't.
+  Seen here: three `rand()` calls whose results are used in the order last argument, middle, first were `SpawnRainDroplet(left + 33.0f + rand() % ..., top + 33.0f + rand() % ..., rand() % 10 + 5)`; `lifetime` and `y` locals assigned before the call gave the `rand()` order of the source and an `extsh` on the lifetime (UpdateRainDroplets).
 - Repeated blocks are usually a `for` loop.
 - Struct copies (`a = b;`) use `lwz`/`stw` even for float fields; field by field copies use `lfs`/`stfs`.
 - `if (v != 0.0f)` and `if (v)` compare in opposite operand order (`fcmpu f2,f1` vs `f1,f2`).
@@ -90,6 +91,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A dead `b` right after the return, `mr r3, r6; b end; b loop; end:`, where `loop` is the head of the last unrolled loop, comes from a loop bound written as an expression (`i < size * 8`) instead of a local that holds it (`numBits = size * 8; i < numBits`).**
   Seen here: ComputeSaveChecksum, encryptData, DecryptData (through their inlined checksum), dataToStr and strToData all matched with `size * 8` or `length * 5` written at each use; found by `tools/rewrite_search.py` (its "replace a local by its expression" kind).
   Compiler versions 1.0, 1.1 and 1.2.5, the optimizer pragmas and wrapping the loop in `while (1)` or `goto` don't produce it.
+- **A dead `b` to the return right after a `b` to the code that follows an `if` (`ble ret; fmuls; b next; b ret`) is `if (x > 0.0f) { ... } else { return; }`.**
+  Seen here: `if (def->unkC > 0.0f) { impact *= def->unkC; } else { return; }` in each of the three blocks of CheckCollisionWithBreakables, where `if (def->unkC <= 0.0f) return; impact *= def->unkC;` gave `cror; beq` and no dead branch (with the absolute values below, 434 wrong lines to 378).
+- **The same hit code repeated after each test, each copy ending in a `bl` and a branch to the epilogue, is a helper written once and expanded at each place.**
+  Seen here: CollideProbeWithBuoys has five copies of the push and `TranslateHullPoints` call, one per buoy or pole hit; the shared tail after the `if` chain gave one copy (855 wrong lines to 322 with a macro for the four pole copies and the loop over a `Buoy*`).
 - **The zero check of the inline `sqrtf` twice in a row (`fcmpo; ble; ble`) is a `sqrtf` inside an `if (x > 0.0f)`.**
   The inline already returns `x` when `x <= 0`, so the original wrote `dist = sqrtf(dx * dx + dz * dz);` with no test.
   Seen here: 7 places in wrBuoy; PrepareRacerAheadIndicator went from 518 wrong lines to 279.

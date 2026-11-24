@@ -56,6 +56,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **`srawi rS, rX, 31; clrlwi rT, rS, 31; xor rX, rX, rS; add rX, rT, rX` is an absolute value written with shifts**: `((x) ^ ((x) >> 31)) + (((x) >> 31) & 1)`.
   `abs()` (the intrinsic) gives `srawi; xor; subf`, and `x < 0 ? -x : x` gives branches.
   Seen here: wave.c's `ABS` macro (GetWakeHeightAt, WavePatch_ComputeNormals).
+- **One int-to-float conversion (`xoris; stw; lfd; fsubs`) feeding several float compares is a float local; the same `s32` compared three times converts three times.**
+  Seen here: `f = distSq; x += (f > 121.0f) + (f > 25.0f) + (f > 64.0f);` converted once like the original, where `(distSq > 121.0f) + ...` and `((f32)distSq > 121.0f) + ...` converted once per compare (UpdateRainDroplets, 244 wrong lines to 66).
 - **A float-to-int conversion stored twice (`fctiwz; stfd` to two slots) is a macro argument evaluated twice.**
   Seen here: `ABS((s32)(31.0f * dx))` converted at each use of the argument; with `s32 ix = 31.0f * dx;` and `ABS(ix)` it is converted once like the original (WavePatch_ComputeNormals, 97 wrong lines to 75).
   Seen here too: a float truncated to whole degrees and then scaled, `s32 camAngle = Normalize0_360(...); s32 camAngleIdx = (4096 / 360.0f) * camAngle;`, got the original's float registers; `(4096 / 360.0f) * (s32)Normalize0_360(...)` in one expression, with or without an `(f32)` cast, did not (UpdateFishAnimal, 19 to 5 by `try_variants.py`).

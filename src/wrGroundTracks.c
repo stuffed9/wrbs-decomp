@@ -117,6 +117,9 @@ static void StartTrackRun(s16 player) {
     JetSkiGroundTracksRunLen[player][JetSkiGroundTracksRunHead[player]] = 0;
 }
 
+// TODO: the original evaluates the eight HullPointLeavesTrack tests in this order into eight registers and ORs
+// them at the end; `mask |=` ORs as it goes, and one `|` expression (forward, reversed or nested) evaluates them
+// in another order. It also keeps `i`, the /11 magic constant and `added` on the stack (r14 to r31 all used).
 void UpdateJetSkiGroundTracks(void) {
     s16 i;
     s16 j;
@@ -125,6 +128,9 @@ void UpdateJetSkiGroundTracks(void) {
     JetSki* jetSki;
     HullPoint* left;
     HullPoint* right;
+    u16 leftIdx;
+    u16 rightIdx;
+    u8 source;
     s16 type;
     s16 tex;
     Vec* verts;
@@ -158,11 +164,7 @@ void UpdateJetSkiGroundTracks(void) {
             dx = jetSki->position.x - jetSki->prevFramePosition.x;
             dz = jetSki->position.z - jetSki->prevFramePosition.z;
             if (dx != 0.0f || dz != 0.0f) {
-                len = dx * dx + dz * dz;
-                if (len > 0.0f) {
-                    len = sqrtf(len);
-                }
-                len = 1.0f / len;
+                len = 1.0f / sqrtf(dx * dx + dz * dz);
                 dx *= len;
                 dz *= len;
             }
@@ -179,14 +181,16 @@ void UpdateJetSkiGroundTracks(void) {
                          jetSki->hullPoints[GroundTrackHullPointIdxMaybe2[0]].pos.z);
             dotB = (dotB >= 0.0f) ? dotB : -dotB;
             if (dotA > dotB) {
-                left = &jetSki->hullPoints[GroundTrackHullPointIdxMaybe[3]];
-                right = &jetSki->hullPoints[GroundTrackHullPointIdxMaybe2[0]];
-                JetSkiGroundTracksSource[i] = 0;
+                leftIdx = GroundTrackHullPointIdxMaybe[3];
+                rightIdx = GroundTrackHullPointIdxMaybe2[0];
+                source = 0;
             } else {
-                left = &jetSki->hullPoints[GroundTrackHullPointIdxMaybe[0]];
-                right = &jetSki->hullPoints[GroundTrackHullPointIdxMaybe2[3]];
-                JetSkiGroundTracksSource[i] = 1;
+                leftIdx = GroundTrackHullPointIdxMaybe[0];
+                rightIdx = GroundTrackHullPointIdxMaybe2[3];
+                source = 1;
             }
+            left = &jetSki->hullPoints[leftIdx];
+            right = &jetSki->hullPoints[rightIdx];
 
             if (left->groundNormalMaybe.y > 0.7f && right->groundNormalMaybe.y > 0.7f &&
                 ((left->flags & 4) || left->groundDistMaybe <= 0.0f) &&
@@ -222,6 +226,7 @@ void UpdateJetSkiGroundTracks(void) {
                     StartTrackRun(i);
                 }
                 JetSkiGroundTracksRunTex[i][JetSkiGroundTracksRunHead[i]] = tex;
+                JetSkiGroundTracksSource[i] = source;
                 JetSkiGroundTracksLastPos[i].x = jetSki->position.x;
                 JetSkiGroundTracksLastPos[i].y = jetSki->position.y;
                 JetSkiGroundTracksLastPos[i].z = jetSki->position.z;
@@ -265,11 +270,7 @@ void UpdateJetSkiGroundTracks(void) {
         }
 
         for (j = 0; j < MAX_POINTS; j++) {
-            if (JetSkiGroundTracksFade[i][j] == 0) {
-                JetSkiGroundTracksFade[i][j] = 0;
-            } else {
-                JetSkiGroundTracksFade[i][j] = JetSkiGroundTracksFade[i][j] - 1;
-            }
+            JetSkiGroundTracksFade[i][j] = JetSkiGroundTracksFade[i][j] == 0 ? 0 : JetSkiGroundTracksFade[i][j] - 1;
         }
     }
 }

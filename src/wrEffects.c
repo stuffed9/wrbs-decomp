@@ -187,19 +187,14 @@ void InitJetSkiWaterEffects(void) {
     s16 j;
     s16 k;
 
-    switch (NumHumanPlayers) {
-    case 1:
+    if (NumHumanPlayers == 1) {
         lbl_806911EC = 60;
-        break;
-    case 2:
+    } else if (NumHumanPlayers == 2) {
         lbl_806911EC = 40;
-        break;
-    case 3:
+    } else if (NumHumanPlayers == 3) {
         lbl_806911EC = 28;
-        break;
-    default:
+    } else {
         lbl_806911EC = 28;
-        break;
     }
     lbl_806911F0 = 0;
     for (i = 0; i < MAX_JETSKIS; i++) {

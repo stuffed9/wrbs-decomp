@@ -69,7 +69,7 @@ typedef struct AramSndFile {
 // What each group of the old stack becomes in the new one.
 typedef struct StackRemap {
     u16 newSlotPlus1;
-    s16 oldIdx;
+    u16 oldIdx;
 } StackRemap;
 
 extern OSHeapHandle SoundHeap;
@@ -100,7 +100,6 @@ extern s32 lbl_80691288;
 extern u8* lbl_8069128C;
 extern u8 lbl_806912F0;
 extern char* strchr(const char*, int);
-extern void strAppend(char* dst, const char* src);
 extern s32 rand(void);
 void LoadCourseSrmFilesToAram(void);
 
@@ -228,11 +227,14 @@ void SoundStackAsyncLoadCallback(s32 result, DVDFileInfo* fileInfo) {
     }
 }
 
+// TODO: the original reads SoundStateTable, CourseStateOffsets, PitCrewFileLetters, the remap initializer and
+// ".obj" from one pooled base (the unit's data isn't split), and keeps `state`, `arg`, `courseId` and
+// `needFreeBank` on the stack (frame 0x148, ours 0x138), which moves every stack offset.
 void LoadSoundStateStack(u32 state, s32 arg) {
-    StackRemap remap[10] = { 0 };
-    SoundStackSlot* kept[10];
-    char lastFile[0x40];
     char name[0x40];
+    char lastFile[0x40];
+    SoundStackSlot* kept[10];
+    StackRemap remap[10] = { 0 };
     StackFile* stack;
     SoundGroupFile* file;
     void* pool;
@@ -244,8 +246,8 @@ void LoadSoundStateStack(u32 state, s32 arg) {
     s32 courseId;
     s32 needFreeBank;
     s32 async;
-    s32 numKept;
-    u32 count;
+    u16 numKept;
+    s32 count;
     s32 prio;
     s32 i;
     s32 j;
@@ -279,7 +281,7 @@ void LoadSoundStateStack(u32 state, s32 arg) {
     }
     if (kind == 7 || (kind == 6 && (arg & 0xFFFF0000))) {
         if (kind == 7) {
-            u16 course = arg;
+            s32 course = (u16)arg;
 
             courseId = course;
             if (course >= 10) {
@@ -324,7 +326,7 @@ void LoadSoundStateStack(u32 state, s32 arg) {
         async = 1;
     }
     if (kind == 6) {
-        u16 character = arg;
+        s32 character = (u16)arg;
 
         if (character < 0) {
             character = 0;
@@ -388,13 +390,13 @@ void LoadSoundStateStack(u32 state, s32 arg) {
             }
         }
         for (i = 0; i < SoundStackDepth; i++) {
-            if (i < (s32)count && stack->entries[i].name[0] == '-' && stack->entries[i].name[1] == '1') {
+            if (i < count && stack->entries[i].name[0] == '-' && stack->entries[i].name[1] == '1') {
                 remap[i].newSlotPlus1 = numKept + 1;
                 remap[i].oldIdx = i;
                 kept[numKept++] = SoundStack[i];
                 SoundStack[i] = NULL;
             } else {
-                for (j = 0; j < (s32)count; j++) {
+                for (j = 0; j < count; j++) {
                     if (strncmp(SoundStack[i]->name, stack->entries[j].name, 0x13) == 0) {
                         remap[j].newSlotPlus1 = numKept + 1;
                         remap[j].oldIdx = i;
@@ -405,17 +407,17 @@ void LoadSoundStateStack(u32 state, s32 arg) {
                 }
             }
         }
-        for (; (s32)count > 0; count--) {
+        for (; count > 0; count--) {
             if (stack->entries[count - 1].name[0] != '-' || stack->entries[count - 1].name[1] != '1' || count - 1 == remap[count - 1].oldIdx) {
                 break;
             }
         }
-        for (i = 0; i < (s32)count; i++) {
+        for (i = 0; i < count; i++) {
             if (remap[i].newSlotPlus1 == 0 || i != remap[i].oldIdx) {
                 break;
             }
         }
-        if (i != SoundStackDepth || SoundStackDepth != (s32)count) {
+        if (i != SoundStackDepth || SoundStackDepth != count) {
             if (async == 0) {
                 SndSilence();
                 while (SndIsIdle() == 0) {
@@ -454,7 +456,7 @@ void LoadSoundStateStack(u32 state, s32 arg) {
         file = NULL;
         for (; i < SoundStackDepth; i++) {
             strcpy(name, stack->entries[i].name);
-            strAppend(name, ".obj");
+            strcat(name, ".obj");
             if (async == 1) {
                 prio = i == 0 ? 3 : 2;
                 pending = &PendingSoundGroups[SoundGroupLoadsInFlight];
@@ -525,10 +527,12 @@ void LoadSoundStateStack(u32 state, s32 arg) {
     }
     ShuffleMusicTracks(-2);
     if (state == 4) {
+        u16 stream = (u32)arg >> 16;
+
         SndSilence();
         StopSongSeqs();
         FadeOutMusic(0);
-        if ((u32)arg >> 16 != 0) {
+        if (stream != 0) {
             PlayMusicStream(0x29, -1, 0, 1);
         } else {
             PlayMusicStream(0x28, -1, 0, 1);
