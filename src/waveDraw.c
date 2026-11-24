@@ -843,7 +843,7 @@ void LoadWaterClipTexMtxs(Mtx m) {
     GXLoadTexMtxImm(tmp, GX_TEXMTX7, GX_MTX2x4);
 }
 
-// TODO: the original loads the first TexCoordIds[texCoord] into r0, then moves it to r3
+// TODO: the original loads the first TexCoordIds[texCoord] into r0, then moves it to r3; tried a local (enum, int, u32, s32: 46 wrong) and casts on the first argument, rewrite_search finds nothing
 void AddEnvMapTevStage(u8 stage, u8 texCoord, u8 texMap) {
     GXSetTexCoordGen2(TexCoordIds[texCoord], GX_TG_MTX2x4, GX_TG_NRM, GX_TEXMTX5, GX_FALSE, GX_PTIDENTITY);
     GXSetTevKColorSel(stage, GX_TEV_KCSEL_3_8);

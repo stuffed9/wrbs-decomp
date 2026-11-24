@@ -944,6 +944,7 @@ s32 BinViewMakeObjSetupDL(QvStruct* qv, s32 size) {
 }
 
 // TODO: the second loop has `lwzx r0; cmplwi r0; mr r27, r0` in the original, and no spelling tried gives that `mr`.
+// Also tried: a block-local copy of the object, and folding the `type & 0xF0` test into the NULL test (no change).
 // The permuter matches it by loading the first loop's object into another named local and copying it to `obj`.
 s32 GetSizeOfSetupDLListP(QvStruct* qv) {
     Scene* scene = qv->scenePtr;

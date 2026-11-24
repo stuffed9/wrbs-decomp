@@ -6,12 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-423 functions: 350 open, 35 improved, 38 stuck, 0 data-blocked.
+423 functions: 348 open, 35 improved, 40 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| waveDraw | AddEnvMapTevStage | 2 | struct | 1 | 0x128 | 1 |  | open |  | TODO in the source |
-| binView | GetSizeOfSetupDLListP | 3 | struct | 1 | 0x1D0 | 1 |  | open |  | TODO in the source |
 | waveDraw | AddWaterClipTevStages | 25 | struct | 1 | 0x1D4 | 1 |  | open |  | TODO in the source |
 | wrJetSkiCpu | CpuUpdatePostFinishThrottle | 1 | struct | 1 | 0x250 | 1 |  | open |  | TODO in the source |
 | wrjetskidraw | DrawJetSkiLod0Reward | 1 | struct | 1 | 0x258 | 1 |  | open |  | TODO in the source |
@@ -427,6 +425,8 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrAudioVisualizer | AudioVisualizerInit | 12 | regs |  | 0x28C | 2 | 2026-11-23 | improved | texel-copy-loop | registers only, GetTexel colouring |
 | editMesh | DrawQvGeomSubMeshRangeSorted | 15 | struct | 1 | 0x110 | 2 | 2026-11-25 | stuck |  | registers only |
 | wrMainMenu | CourseSelectCycleWeather | 2 | struct | 1 | 0x124 | 2 | 2026-11-25 | stuck |  | one extsh |
+| waveDraw | AddEnvMapTevStage | 2 | struct | 1 | 0x128 | 2 | 2026-11-25 | stuck |  | TODO in the source |
+| binView | GetSizeOfSetupDLListP | 3 | struct | 1 | 0x1D0 | 2 | 2026-11-25 | stuck |  | TODO in the source |
 | wrStatus | DrawTimeAttackRaceHUD | 3 | regs |  | 0x5DC | 2 | 2026-11-23 | stuck | buoy-miss-slide-reload | registers only: index reg of lbl_802E3794 |
 | wrRaceSfx | EvalSfxCurve | 13 | regs |  | 0x150 | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
