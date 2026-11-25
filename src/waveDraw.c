@@ -805,7 +805,9 @@ void SetupWaterHeightmapDraw(void) {
     GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
 }
 
-// TODO: the original zero-extends stage into r31 at the start and keeps each stage in r30
+// TODO: the original zero-extends stage into r31 at the start and keeps each stage in r30.
+// int s = stage; u8 cur; with cur = s; and cur = s + 1; gives the instructions but swaps r30/r31 (no declaration order helps);
+// cur = ++s; for the second stage leaves only addi r0 + clrlwi r30, r0 for addi r30 + clrlwi r30, r30, but these locals look invented
 void AddWaterClipTevStages(u8 stage, u8 texCoord, u8 texMap) {
     GXTexCoordID coord0 = TexCoordIds[texCoord];
     GXTexMapID map0 = TexMapIds[texMap];

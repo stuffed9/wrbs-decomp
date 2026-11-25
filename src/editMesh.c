@@ -251,6 +251,9 @@ void SetSubMeshVtxDescFmtAndArrays(GeomStruct* obj, s32 idx) {
 }
 
 // TODO: registers. obj is in r28 in the original, out of parameter order (r20 to r24 for the others).
+// A local copy (param `geom`, locals dl, obj = geom, record, size, i, mat) leaves only `mr r28, r4` early where the
+// original has `addi r28, r4, 0` last among the parameter copies, which looks like a real parameter; the same copy
+// makes GetSetupDLSizeForObject worse (24 to 48). A static inline for the vertex setup calls made it worse too.
 s32 EditMeshMakeObjSetupDL(Scene* scene, GeomStruct* obj, DisplayList** recordP, DisplayList* recordsEnd, u8** dlP, u8* limit) {
     u8* dl = *dlP;
     s32 mat;

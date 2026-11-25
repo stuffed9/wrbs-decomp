@@ -35,7 +35,11 @@ How MWCC colours registers (SMS, from `CodeGen.c` and `Coloring.c`):
 - **`mr rA, rB` where the source sets a constant comes from value numbering** (`ValueNumbering.c`): a `li` is replaced by a copy of a register that already holds the same constant.
   It only looks through chains of blocks with a single predecessor, only in the late passes (`options == 1`), and only for virtual registers made during code generation (`gGPRCoalesceFirst` to `gGPRCoalesceLast`).
   `Registers_BeginCoalesceWindow` (`CodeGen.c`) opens that range after the named locals and parameters get their registers, so it holds the temps, including the later live ranges of a reused local (see the next note), but not a named local's first live range.
-  Seen here, not solved: `onRamp = 1;` is `mr r5, r4` from `full = 1;` in the original and `li` in ours (CpuUpdatePostFinishThrottle, GetCpuRubberBandSpeedFactor), and the reverse in PrepareSceneObjectsMaybe, where the original keeps a separate `li` for the stored 0 and ours copies it from `j = 0`.
+  The locals of an inlined helper are in that range, so a `mr` for a constant that ours writes as `li` can mean that the code is an inline.
+  Seen here: `onRamp = 1;` is `mr r5, r4` from `full = 1;` in the original and `li` in ours; with both locals and the code that sets them moved into a `static inline void` helper that writes `full` through a pointer, the `mr` appeared and CpuUpdatePostFinishThrottle matched (1 wrong line to 0).
+  A helper that returned `full` gave the `mr` too, but cost 8 bytes of frame (see "An inlined function with a return value" in [stack-frame.md](stack-frame.md)), and its last-declared local gets the highest register, so `full` is declared last.
+  The same helper with parameters gives GetCpuRubberBandSpeedFactor its `mr` (99 to 95).
+  Not solved: the reverse in PrepareSceneObjectsMaybe, where the original keeps a separate `li` for the stored 0 and ours copies it from `j = 0`.
   The release compiler's debug listing (`#pragma debug_listing`) is stubbed out, so these passes can't be watched.
 - **A loop's step register copied from its counter (`li r26, 0; addi r29, r26, 0`, where ours has `li r29, 0`) means the counter variable was used before that loop.**
   The IR optimizer splits a local into its separate live ranges (`split_variable_range` in `IROUseDef.c`, after copy propagation and dead-store removal): the first keeps the local, and each later one becomes a compiler temp.

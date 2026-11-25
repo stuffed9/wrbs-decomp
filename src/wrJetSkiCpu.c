@@ -766,24 +766,16 @@ void CpuUpdateRecoveryButtons(void) {
     }
 }
 
-// TODO: onRamp = 1 is a copy of full's register in the original (mr r5, r4), which value numbering makes from a
-// `li`; GetCpuRubberBandSpeedFactor has the same mr. `ctx` is a guess: it keeps the +0x2FF of raceFinished out of the
-// RaceContexts base (no lbzx) in both reads.
-void CpuUpdatePostFinishThrottle(void) {
-    s32 full;
-    s32 onRamp;
+// fabricated: onRamp = 1 is a copy of full's register (mr), which value numbering only makes for an inline's locals,
+// and a returned value costs 8 bytes of frame that the original doesn't have. It reads the globals: a JetSki* parameter
+// caches CpuJetSki, which the original reloads, so it can't be CpuRacerWantsFullThrottle.
+static inline void CpuWantsFullThrottle(s32* out) {
     s32 stick;
-    RaceContext* ctx;
-
-    ctx = &RaceContexts[CpuRaceStruct->playerIdMaybe];
-    if (ctx->raceFinished == 0) {
-        CpuRaceStruct->bumpSlowdownTimer = CpuRaceStruct->bumpSlowdownTimer != 0 ? CpuRaceStruct->bumpSlowdownTimer - 1 : 0;
-        return;
-    }
+    s32 onRamp;
+    s32 full;
 
     full = 1;
     onRamp = 0;
-    CpuJetSki->throttleForceScale = CpuFinishThrottleByDifficultyAndCharacterMaybe[CourseDifficulty][CpuRaceStruct->character];
     if (CpuRaceStruct->nearRampOBB != 0 && RaceContexts[CpuJetSki->character].raceFinished != 0) {
         onRamp = 1;
     }
@@ -793,6 +785,22 @@ void CpuUpdatePostFinishThrottle(void) {
             full = 0;
         }
     }
+    *out = full;
+}
+
+// TODO: `ctx` is a guess: it keeps the +0x2FF of raceFinished out of the RaceContexts base (no lbzx) in both reads.
+void CpuUpdatePostFinishThrottle(void) {
+    s32 full;
+    RaceContext* ctx;
+
+    ctx = &RaceContexts[CpuRaceStruct->playerIdMaybe];
+    if (ctx->raceFinished == 0) {
+        CpuRaceStruct->bumpSlowdownTimer = CpuRaceStruct->bumpSlowdownTimer != 0 ? CpuRaceStruct->bumpSlowdownTimer - 1 : 0;
+        return;
+    }
+
+    CpuJetSki->throttleForceScale = CpuFinishThrottleByDifficultyAndCharacterMaybe[CourseDifficulty][CpuRaceStruct->character];
+    CpuWantsFullThrottle(&full);
     CpuJetSki->throttleForceScale = full != 0 ? 1.0f : CpuJetSki->throttleForceScale;
     CpuJetSki->throttleForceScale = CpuJetSki->onRampMaybe != 0 ? 1.05f : CpuJetSki->throttleForceScale;
     CpuJetSki->throttleForceScale = CpuJetSki->isWet == 0 ? 1.2f : CpuJetSki->throttleForceScale;
@@ -1193,6 +1201,26 @@ void CpuComputeAimPoint(s32 nearTarget) {
     ComputeSegment2DDirAndLength(&CpuAimSegment);
 }
 
+// fabricated: the same as CpuWantsFullThrottle for any racer; it gives GetCpuRubberBandSpeedFactor the original's mr
+static inline void CpuRacerWantsFullThrottle(JetSki* jetSki, CpuRacerState* cpu, s32* out) {
+    s32 stick;
+    s32 onRamp;
+    s32 full;
+
+    full = 1;
+    onRamp = 0;
+    if (cpu->nearRampOBB != 0 && RaceContexts[jetSki->character].raceFinished != 0) {
+        onRamp = 1;
+    }
+    if (onRamp == 0) {
+        stick = jetSki->input.stickX >= 0 ? jetSki->input.stickX : -jetSki->input.stickX;
+        if (!(stick > 56.0)) {
+            full = 0;
+        }
+    }
+    *out = full;
+}
+
 // TODO: the rows are difficulty + 3 * (place of P1 / 2), and the columns are the profile + 1, so a human
 // (profile -1) would read column 0.
 f32 GetCpuRubberBandSpeedFactor(JetSki* jetSki, s32 racer) {
@@ -1200,8 +1228,6 @@ f32 GetCpuRubberBandSpeedFactor(JetSki* jetSki, s32 racer) {
     s16 row;
     s32 id;
     s32 full;
-    s32 onRamp;
-    s8 stick;
 
     factor = 0.0f;
     id = CpuRacerStates[racer].playerIdMaybe;
@@ -1230,17 +1256,7 @@ f32 GetCpuRubberBandSpeedFactor(JetSki* jetSki, s32 racer) {
         }
     }
 
-    full = 1;
-    onRamp = 0;
-    if (CpuRacerStates[racer].nearRampOBB != 0 && RaceContexts[jetSki->character].raceFinished != 0) {
-        onRamp = 1;
-    }
-    if (onRamp == 0) {
-        stick = jetSki->input.stickX >= 0 ? jetSki->input.stickX : -jetSki->input.stickX;
-        if (!(stick > 56.0)) {
-            full = 0;
-        }
-    }
+    CpuRacerWantsFullThrottle(jetSki, &CpuRacerStates[racer], &full);
     factor = full != 0 ? jetSki->baseSpeedFactor : factor;
     if (jetSki->onRampMaybe != 0) {
         factor = 1.05f * jetSki->baseSpeedFactor;

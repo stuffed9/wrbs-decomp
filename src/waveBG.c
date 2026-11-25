@@ -802,6 +802,8 @@ void WaveBGUpdateTitleScreen(void) {
 
 // TODO: 4 wrong lines: the original computes WaveBGStateFlags & 0xFF00 again for the switch, where ours reuses it.
 // A (s32) cast on the flags in either the `if` or the `switch` gives that (0 wrong lines), but nothing explains a cast.
+// Also tried: an s32 declaration (both CSE again), `((flags >> 8) & 0xFF) == 0` in the if (extrwi. for the rlwinm.),
+// `(u16)flags >> 8` (2 lines), a `state` local for the switch (s32 or u32, no change).
 void WaveBGUpdateProgressiveScanPrompt(void) {
     s32 isProgressive;
 

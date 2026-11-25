@@ -3041,13 +3041,12 @@ f32 Normalize0_360(f32 angle) {
 }
 
 // The angle of (x, z) in whole degrees, from acos in each quadrant
-// TODO: float registers only: ours copies lenSq to f6 for the inline sqrtf (fmr), the original computes it there.
 f32 Vec2ToAngleDeg(f32 x, f32 z) {
-    f32 lenSq = x * x + z * z;
+    f32 lenSq;
     f32 invLen;
     f32 angle;
 
-    if (lenSq != 0.0f) {
+    if ((lenSq = x * x + z * z) != 0.0f) {
         invLen = 1.0f / sqrtf(lenSq);
     } else {
         return 0.0f;

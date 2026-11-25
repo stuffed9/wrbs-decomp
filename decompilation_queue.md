@@ -6,15 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-408 functions: 332 open, 36 improved, 40 stuck, 0 data-blocked.
+406 functions: 326 open, 38 improved, 42 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| waveDraw | AddWaterClipTevStages | 25 | struct | 1 | 0x1D4 | 1 |  | open |  | TODO in the source |
-| wrJetSkiCpu | CpuUpdatePostFinishThrottle | 1 | struct | 1 | 0x250 | 1 |  | open |  | TODO in the source |
-| wrAnimal | Vec2ToAngleDeg | 8 | struct | 1 | 0x2BC | 1 |  | open |  | TODO in the source |
-| editMesh | EditMeshMakeObjSetupDL | 32 | struct | 1 | 0x2F8 | 1 |  | open |  | TODO in the source |
-| waveBG | WaveBGUpdateProgressiveScanPrompt | 4 | struct | 1 | 0x360 | 1 |  | open |  | TODO in the source |
 | wrjetskidraw | DrawJetSkisAllWindows | 2 | struct | 1 | 0x388 | 1 |  | open |  | TODO in the source |
 | wrStatus | DrawLapTextMultiplayerHUD | 63 | struct | 1 | 0x458 | 1 |  | open |  | TODO in the source |
 | wrjetskidraw | DrawJetSkis | 2 | struct | 1 | 0x4BC | 1 |  | open |  | TODO in the source |
@@ -194,7 +189,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | CourseSelectMultiplayerUpdate | 102 | struct | 21 | 0x58C | 1 |  | open |  | TODO in the source |
 | wrRaceLogic | FindRacingLineBuoyIndexAheadOfPlayer | 22 | frame |  | 0x1E4 | 1 |  | open |  | TODO in the source |
 | wrMainMenu | DrawStuntModeCourseSelectFadeIn | 22 | struct | 22 | 0x2EC | 1 |  | open |  | TODO in the source |
-| wrJetSkiCpu | GetCpuRubberBandSpeedFactor | 99 | struct | 22 | 0x3C0 | 1 |  | open |  | TODO in the source |
 | wrjetski | UpdateJetSkiAfterMove | 61 | struct | 22 | 0xC80 | 1 |  | open |  | TODO in the source |
 | wrAnimal | DrawAnimal | 23 | regs |  | 0x214 | 1 |  | open |  | TODO in the source |
 | wrRider | TriggerRivalBumpDodgeMaybe | 24 | struct | 23 | 0x2A4 | 1 |  | open |  | TODO in the source |
@@ -404,14 +398,18 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | DrawExhibitionCourseSelectWeatherFadeOut | 20 | struct | 20 | 0x138 | 1 |  | stuck | weather-fades | shared TODO: frames 0x20 too small |
 | wrAudioVisualizer | AudioVisualizerUpdateSpectrum | 148 | struct | 26 | 0x2B8 | 1 | 2026-11-23 | stuck | blur-loops | registers, below pointer induction |
 | waveDraw | WavePatch_ApplyFoamAndSprayColorsMaybe_80023734 | 88 | struct | 37 | 0x2F8 | 1 | 2026-11-23 | stuck |  |  |
+| editMesh | EditMeshMakeObjSetupDL | 32 | struct | 1 | 0x2F8 | 2 | 2026-11-25 | improved |  | local copy of obj: 2 lines left, see TODO |
 | wrSpatialSound | UpdateSoundSpatialization | 16 | struct | 2 | 0x354 | 2 | 2026-11-23 | improved |  | inst/pan registers swapped, 2 lines besides |
 | wrRaceSfx | CalcPositionalSfxParamsMaybe_8003b16c | 9 | regs |  | 0x320 | 2 | 2026-11-23 | improved |  | registers only |
 | wrAudioVisualizer | AudioVisualizerInit | 12 | regs |  | 0x28C | 2 | 2026-11-23 | improved | texel-copy-loop | registers only, GetTexel colouring |
+| wrJetSkiCpu | GetCpuRubberBandSpeedFactor | 95 | struct | 18 | 0x3C0 | 2 | 2026-11-25 | improved |  | full/onRamp helper gives the mr; registers left |
 | wrjetskidraw | DrawJetSkiCloseCam | 18 | regs |  | 0x734 | 2 | 2026-11-25 | improved |  | registers only, objects 2 to 4 loop |
 | editMesh | DrawQvGeomSubMeshRangeSorted | 15 | struct | 1 | 0x110 | 2 | 2026-11-25 | stuck |  | registers only |
 | wrMainMenu | CourseSelectCycleWeather | 2 | struct | 1 | 0x124 | 2 | 2026-11-25 | stuck |  | one extsh |
 | waveDraw | AddEnvMapTevStage | 2 | struct | 1 | 0x128 | 2 | 2026-11-25 | stuck |  | TODO in the source |
 | binView | GetSizeOfSetupDLListP | 3 | struct | 1 | 0x1D0 | 2 | 2026-11-25 | stuck |  | TODO in the source |
+| waveDraw | AddWaterClipTevStages | 25 | struct | 1 | 0x1D4 | 2 | 2026-11-25 | stuck |  | registers only; near-match needs invented locals |
+| waveBG | WaveBGUpdateProgressiveScanPrompt | 4 | struct | 1 | 0x360 | 2 | 2026-11-25 | stuck |  | only a cast fixes the missing CSE |
 | wrStatus | DrawTimeAttackRaceHUD | 3 | regs |  | 0x5DC | 2 | 2026-11-23 | stuck | buoy-miss-slide-reload | registers only: index reg of lbl_802E3794 |
 | wrRaceSfx | EvalSfxCurve | 13 | regs |  | 0x150 | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 2 | 2026-11-23 | stuck |  | registers or scheduling only |

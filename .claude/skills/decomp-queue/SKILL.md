@@ -35,6 +35,10 @@ Before you work on a function, read the `TODO` above it: it records what was alr
 Work on a group together: one fix usually applies to every member.
 Give each function a fair try, but when it stalls with no new idea, write or update its `TODO` and go to the next pick.
 
+When a fix shows a pattern that may also fix other functions of the same TU (the same snippet, the same kind of difference, a `TODO` that names the same symptom), try it on them too, even though they were not picked.
+`tools/score_unit.py <unit>` shows which ones it changes.
+Record each function that you tried this way as in step 3, and list them in the report apart from the picks.
+
 ## 3. Record each result
 
 Right after each function, record it, so a session that ends early still leaves the queue right:
