@@ -167,7 +167,7 @@ extern s32 ScreenTransitionNextMenuUnusedArg;
 extern s32 TutorialPhase;
 extern s32 MenuFadeAlpha;
 extern s32 ReplayTargetMode;
-extern s32 ReplayTargetPlayer;
+extern int ReplayTargetPlayer;
 extern s32 GhostModeMaybe;
 extern s32 IsGhostDataLoadedMaybe;
 extern s8 WaterReflectionEnabled;

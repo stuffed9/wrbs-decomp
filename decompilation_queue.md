@@ -6,15 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-406 functions: 326 open, 38 improved, 42 stuck, 0 data-blocked.
+401 functions: 320 open, 39 improved, 42 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrjetskidraw | DrawJetSkisAllWindows | 2 | struct | 1 | 0x388 | 1 |  | open |  | TODO in the source |
-| wrStatus | DrawLapTextMultiplayerHUD | 63 | struct | 1 | 0x458 | 1 |  | open |  | TODO in the source |
-| wrjetskidraw | DrawJetSkis | 2 | struct | 1 | 0x4BC | 1 |  | open |  | TODO in the source |
-| wrjetski | PlayerControlJetSki | 11 | struct | 1 | 0x6B8 | 1 |  | open |  | TODO in the source |
-| wrRaceLogic | AwardStuntTurboMaybe | 12 | struct | 1 | 0x7DC | 1 |  | open |  | TODO in the source |
 | wrMainMenu | CharacterSelectUpdate | 1 | struct | 1 | 0xD2C | 1 |  | open |  | TODO in the source |
 | wrAnimal | UpdateFishAnimal | 3 | struct | 1 | 0xDD8 | 1 |  | open |  | TODO in the source |
 | wrjetski | UpdateJetSkiPhysicsParamsAndTricks | 2 | struct | 1 | 0x1B88 | 1 |  | open |  | TODO in the source |
@@ -74,7 +69,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrBuoy | PrepareBuoys | 35 | struct | 5 | 0x22C | 1 |  | open |  | TODO in the source |
 | wrMainMenu | RecordsDrawCourseList | 5 | frame |  | 0x290 | 1 |  | open |  | TODO in the source |
 | wrRiderStuntPose | BendLegForLeanMaybe | 5 | regs |  | 0x2A0 | 1 |  | open |  | TODO in the source |
-| wrStatus | DrawLapBannerAndRivalSplit | 5 | regs |  | 0x34C | 1 |  | open |  | TODO in the source |
 | binView | GetFrustumPlanes | 5 | regs |  | 0x37C | 1 |  | open |  | TODO in the source |
 | wrMainMenu | DrawCourseIcons | 5 | frame |  | 0x398 | 1 |  | open |  | TODO in the source |
 | wave | DrawWater | 10 | struct | 5 | 0x49C | 1 |  | open |  | TODO in the source |
@@ -399,6 +393,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrAudioVisualizer | AudioVisualizerUpdateSpectrum | 148 | struct | 26 | 0x2B8 | 1 | 2026-11-23 | stuck | blur-loops | registers, below pointer induction |
 | waveDraw | WavePatch_ApplyFoamAndSprayColorsMaybe_80023734 | 88 | struct | 37 | 0x2F8 | 1 | 2026-11-23 | stuck |  |  |
 | editMesh | EditMeshMakeObjSetupDL | 32 | struct | 1 | 0x2F8 | 2 | 2026-11-25 | improved |  | local copy of obj: 2 lines left, see TODO |
+| wrRaceLogic | AwardStuntTurboMaybe | 8 | struct | 1 | 0x7DC | 2 | 2026-11-25 | improved |  | cancan branch mr, see rider-anim-last-frame |
 | wrSpatialSound | UpdateSoundSpatialization | 16 | struct | 2 | 0x354 | 2 | 2026-11-23 | improved |  | inst/pan registers swapped, 2 lines besides |
 | wrRaceSfx | CalcPositionalSfxParamsMaybe_8003b16c | 9 | regs |  | 0x320 | 2 | 2026-11-23 | improved |  | registers only |
 | wrAudioVisualizer | AudioVisualizerInit | 12 | regs |  | 0x28C | 2 | 2026-11-23 | improved | texel-copy-loop | registers only, GetTexel colouring |

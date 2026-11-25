@@ -43,6 +43,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `s32 sfx = 0x8C; if (type == 15 || type == 67 || type == 18 || type == 70) { sfx = 0x8D; }` before the call matched; the same test as a ternary in the argument (`... ? 0x8D : 0x8C`) built a flag for each `||` operand (`li r0, 1; mr r3, r0; ...`), about 25 extra lines (UpdateObjectAnimal).
 - **`ble L; b M; L: fmr rX, rY; M:` is a clamp written as a ternary that assigns a variable to itself.**
   `scale = -extra; scale = pushed < scale ? scale : pushed;` (PlayerControlJetSki, 149 wrong lines to 75) and `one = 1.0f; one = s > one ? one : s;` (ApplyForcesAndStepJetSkiPhysics).
+  For PlayerControlJetSki that was close but not right: `fneg` straight into the variable's register (`fneg f31, f3`), with the value compared in `f0` and copied in by the other arm, is `scale = 0.5 + ...; scale = scale < -extra ? -extra : scale;`, with no `pushed` (11 wrong lines to 0; `pushed < -extra ? -extra : pushed` scored 88).
   An `if` with an empty `then` does not give this shape: MWCC drops the empty branch.
   Seen here too: `len = len < 0.01f ? 0.01f : len;` and `speed = speed > 70.0f ? 70.0f : speed;` where the `if` forms gave other branches, 130 wrong lines to 59 (UpdateAnimals); `len > 0.01f ? len : 0.01f` did not match.
   Seen here too, with an address-taken local: `val = val > 255.0f ? 255.0f : val;` gave the original's `lfs; fcmpo; ble; fmr; stfs`, where `if (val > 255.0f) val = 255.0f;` stored the constant straight from its register (InitWaterRadialGradientTex).

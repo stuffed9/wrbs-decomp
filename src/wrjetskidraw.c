@@ -47,7 +47,7 @@ extern Camera Cameras[];
 extern RaceContext RaceContexts[];
 extern CameraShot CurrentShots[];
 extern char EndOfRacePhase;
-extern s32 ReplayTargetPlayer;
+extern int ReplayTargetPlayer;
 extern s16 RaceControlModeMaybe;
 extern Mtx CurViewMtx;
 extern Mtx WorldToCourseMapTexMtx;
@@ -263,8 +263,6 @@ Vec JetSkiReflectionCamUp = { 0.0f, -1.0f, 0.0f };
 
 // Draws the jetskis in the current window: the close camera's jetski last, then the ones in lod 3
 // without lighting.
-// TODO: 5 wrong lines: the original reloads DrawJetSkiCharIdx for the compare with PlayerWindowToRender
-// (as in DrawJetSkisAllWindows) and sign-extends lodEntry at each use (but as an s8 it costs 25 lines).
 void DrawJetSkis(void) {
     s16 anyLod3;
     s32 window;
@@ -279,8 +277,6 @@ void DrawJetSkis(void) {
         if (JetSkiLodPerWindow[PlayerWindowToRender][DrawJetSkiCharIdx] == -1) {
             continue;
         }
-        // TODO: the original reloads DrawJetSkiCharIdx for the ReplayTargetPlayer compare
-        // (but not for the CurrentShots index); ours reuses the register.
         if (Cameras[PlayerWindowToRender].camProximity == 3 && (NextGameState == 5 || NextGameState == 14) &&
             RaceControlModeMaybe == 3 && DrawJetSkiCharIdx == PlayerWindowToRender && !RaceContexts[PlayerWindowToRender].raceFinished &&
             !RaceContexts[PlayerWindowToRender].retireStatus) {
@@ -364,8 +360,6 @@ void DrawCloseCamRiderTranslucentDeferred(void) {
     DisableChanLighting();
 }
 
-// TODO: 2 wrong lines: the original reloads DrawJetSkiCharIdx for the compare with
-// ReplayTargetPlayer (and indexes CurrentShots with the old value).
 void DrawJetSkisAllWindows(s16 start, s16 end) {
     s16 anyLod3;
     s16 lod;

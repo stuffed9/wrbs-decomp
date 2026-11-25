@@ -2152,10 +2152,10 @@ void RetirePlayer(RaceContext* ctx) {
 }
 
 // Turbo for holding a stunt, and for finishing one. The `anim` argument is overwritten with the jet ski's anim.
-// TODO: only registers differ
+// TODO: registers in the cancan branch: the original writes the RIDER_ANIM_LAST_FRAME ternary into anim's register,
+// ours copies anim first (mr), as in the rider-anim-last-frame group (see register-allocation.md).
 void AwardStuntTurboMaybe(JetSki* jetSki, s32 racer, s32 anim, s32 frame) {
     s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
-    u16* frames;
 
     if (jetSki->turboFramesLeft > 0) {
         return;
@@ -2202,8 +2202,7 @@ void AwardStuntTurboMaybe(JetSki* jetSki, s32 racer, s32 anim, s32 frame) {
         }
         jetSki->lastStuntAnimFrame = jetSki->animFrame;
     } else if (anim == ANIM_BACKWARDS) {
-        frames = lbl_802BCD20[jetSki->character];
-        if (frame == frames[3]) {
+        if (frame == lbl_802BCD20[jetSki->character][3]) {
             if (jetSki->lastStuntAnim != ANIM_BACKWARDS) {
                 jetSki->lastStuntAnim = ANIM_BACKWARDS;
                 jetSki->stuntRepeatCount = 1;
@@ -2212,7 +2211,7 @@ void AwardStuntTurboMaybe(JetSki* jetSki, s32 racer, s32 anim, s32 frame) {
                 jetSki->stuntRepeatCount++;
                 AddTurboMeter(racer, 15);
             }
-        } else if (frame == frames[4] + 1 && jetSki->stuntHoldBonusCount < 12) {
+        } else if (frame == lbl_802BCD20[jetSki->character][4] + 1 && jetSki->stuntHoldBonusCount < 12) {
             jetSki->stuntHoldBonusTimer += 1.0f / 30;
             if (jetSki->stuntHoldBonusTimer >= 0.25f) {
                 jetSki->stuntHoldBonusTimer = 0.0f;

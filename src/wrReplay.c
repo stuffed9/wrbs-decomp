@@ -80,7 +80,7 @@ extern s32 lbl_80690FF0;
 extern s32 ScreenTransition;
 extern s32 GhostModeMaybe;
 extern s32 IsGhostDataLoadedMaybe;
-extern s32 ReplayTargetPlayer;
+extern int ReplayTargetPlayer;
 extern PADStatus PadStatus[PAD_MAX_CONTROLLERS];
 extern ReplayGhostAnimal TimeAttackGhost;
 extern WindowViewport* CurWindowViewports;

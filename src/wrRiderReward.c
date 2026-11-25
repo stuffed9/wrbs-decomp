@@ -151,6 +151,7 @@ void RiderUpdateRewardCeremony(JetSki* jetSki, s32 playerId) {
 
 // TODO: nonmatching (4 lines), the same RIDER_ANIM_LAST_FRAME register difference as in wrRiderPlayer.c: the
 // original writes the ternary back into anim's register, where ours copies anim first (mr).
+// An inline helper called with jetSki->anim matches, but breaks the macro's other users (register-allocation.md).
 void RiderLoopingAnimFrameReward(JetSki* jetSki, s32 playerId, s32 frame) {
     s32 skeleton;
     RiderAnim anim;

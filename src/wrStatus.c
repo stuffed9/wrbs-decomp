@@ -1030,22 +1030,22 @@ void UpdateRaceHudAnimations(void) {
 
 // Starts the lap banner when player 0 starts a new lap, with the split against the racer one place ahead, then
 // draws both while the banner timer runs.
-// TODO: 5 wrong lines: the RaceContexts base is in r5 with the rank in r4 (r4 and r0 here). The PAD_STACK is also
-// what an unused `ahead = RaceContexts[0].rank - 1;` gives. `int lap` folds the loop guard like the original.
 void DrawLapBannerAndRivalSplit(s32 player) {
     RaceContext* race = &RaceContexts[player];
     s32 i;
     int lap;
     s32 mine;
     s32 rival;
+    int ahead;
     PAD_STACK(8);
 
     if (player == 0) {
         if (LastSeenLapP1 != race->currentLap) {
             if (LastSeenLapP1 > 0) {
-                if (RaceContexts[0].rank - 1 >= 0) {
+                ahead = RaceContexts[0].rank - 1;
+                if (ahead >= 0) {
                     for (i = 1; i < 8; i++) {
-                        if (RaceContexts[i].rank == RaceContexts[0].rank - 1) {
+                        if (RaceContexts[i].rank == ahead) {
                             mine = 0;
                             rival = 0;
                             for (lap = 0; lap < race->currentLap - 1; lap++) {
@@ -1100,15 +1100,13 @@ void DrawLapBannerAndRivalSplit(s32 player) {
 
 // The lap banner of one split screen window: starts it when the player starts a new lap, with the split against the
 // racer one place ahead (not drawn here), then draws it while its timer runs.
-// TODO: registers: `race` is copied to another register (`addi r9, r6, 0`) where the original keeps it in r5 with the
-// RaceContexts base in r6; `int` counters, no `race` local and the permuter didn't fix it.
 void DrawLapTextMultiplayerHUD(s32 player) {
     RaceContext* race = &RaceContexts[player];
+    s32 i;
+    int ahead;
+    s32 lap;
     s32 mine;
     s32 rival;
-    s32 ahead;
-    s32 i;
-    s32 lap;
 
     if (race->currentLap != LastSeenLapPerPlayer[player]) {
         if (LastSeenLapPerPlayer[player] > 0) {
@@ -1119,7 +1117,7 @@ void DrawLapTextMultiplayerHUD(s32 player) {
                         mine = 0;
                         rival = 0;
                         for (lap = 0; lap < race->currentLap; lap++) {
-                            mine += race->lapTimes[lap];
+                            mine += RaceContexts[player].lapTimes[lap];
                             rival += RaceContexts[i].lapTimes[lap];
                         }
                         LapSplitDiffVsRival = mine - rival;

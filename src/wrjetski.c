@@ -834,11 +834,9 @@ void CpuControlJetSki(s32 racer) {
 
 // TODO: the stick is scaled so that the square of a full push reaches 70 on either axis.
 // When the stick is under 12 away from center, `scale` still holds the earlier value and is added to stickX.
-// TODO: nonmatching: the clamp after the left-trigger branch keeps `-extra` in its own register, which also shifts `extra` by one
 void PlayerControlJetSki(s32 racer, s32 pad) {
     JetSki* jetSki = &JetSkis[racer];
     s16 c = jetSki->committedCharacter;
-    f32 pushed;
     f32 len;
     f32 ax;
     f32 ay;
@@ -895,9 +893,8 @@ void PlayerControlJetSki(s32 racer, s32 pad) {
                 } else {
                     trigger = -PadStatus[PlayerPadIdxMaybe[PlayerWindowToRender]].triggerRight;
                 }
-                scale = -extra;
-                pushed = 0.5 + extra * (trigger / lbl_80171CE8[1][c]);
-                scale = pushed < scale ? scale : pushed;
+                scale = 0.5 + extra * (trigger / lbl_80171CE8[1][c]);
+                scale = scale < -extra ? -extra : scale;
             }
             jetSki->input.stickX += (s32)scale;
         }

@@ -61,6 +61,12 @@ How MWCC colours registers (SMS, from `CodeGen.c` and `Coloring.c`):
   Seen here: `scene = CurScenePtr = x;` instead of `scene = x; CurScenePtr = scene;` changed the colouring of the whole function (RenderP1JetSkiShadowTexture: 166 to 28 wrong lines).
 - **One value written twice into one variable is one node**: `u32 v = s->x; v <<= 16; r |= v;` uses one register, `r |= s->x << 16;` two.
 - **A move between two named locals never coalesces.** A dead `fmr f1, f0` before the epilogue means two variables: an inner one feeding an outer one that the function returns.
+  Nor does a move between a named local (or a parameter) in its first live range and a temp: `SpillCode_CoalesceCopies` (`InterferenceGraph.c`) merges two virtual registers only when both are in the coalesce window or one is physical.
+  So `beq L1; mr rT, rA; b L2; L1: li rT, 0` in ours, where the original has no `mr` and writes `li rA, 0` into the value's own register, means the original's value was a temp there: a CSE result, a later live range, or an inline helper's parameter.
+  Seen here (the `rider-anim-last-frame` group): `RIDER_ANIM_LAST_FRAME(skeleton, anim)` with `anim = jetSki->anim;` keeps the `mr`, and so do `anim = IS_TRACKED_RIDER_ANIM(anim) ? anim : ANIM_JANKY;`, a dead earlier `anim = jetSki->anim;`, and an inline helper called with `anim`.
+  The macro with `jetSki->anim` loads it again in the arm.
+  A `static inline s32 RiderAnimLastFrame(s32 skeleton, s32 anim)` called with `jetSki->anim` matched RiderLoopingAnimFrameReward (4 wrong lines to 0), but as the macro's body it broke RiderUpdateRetireMaybe and ProcessJetSkiInput_800948e0 (0 to 7 and 8), which match with the macro and a local, and it didn't fix AwardStuntTurboMaybe (8 to 14), so it was not applied.
+  Not solved.
 - **Colouring takes the lowest free register** (`Coloring_SelectColors` in `Coloring.c`), `r0` first, then `r3` and up.
   So a short-lived value in `r4` means that something in `r0` and `r3` interferes with it before scheduling and the peephole, even if nothing in the final asm shows why.
   Look for a statement that makes one more step or changes the order of the steps.
