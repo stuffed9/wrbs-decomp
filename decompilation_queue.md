@@ -6,31 +6,20 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-419 functions: 344 open, 35 improved, 40 stuck, 0 data-blocked.
+409 functions: 333 open, 36 improved, 40 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
 | waveDraw | AddWaterClipTevStages | 25 | struct | 1 | 0x1D4 | 1 |  | open |  | TODO in the source |
 | wrJetSkiCpu | CpuUpdatePostFinishThrottle | 1 | struct | 1 | 0x250 | 1 |  | open |  | TODO in the source |
 | wrAnimal | Vec2ToAngleDeg | 8 | struct | 1 | 0x2BC | 1 |  | open |  | TODO in the source |
-| wrjetskidraw | DrawJetSkiLod1Or2Night | 1 | struct | 1 | 0x2EC | 1 |  | open |  | TODO in the source |
 | editMesh | EditMeshMakeObjSetupDL | 32 | struct | 1 | 0x2F8 | 1 |  | open |  | TODO in the source |
-| wrjetskidraw | DrawJetSkiLod0 | 1 | struct | 1 | 0x318 | 1 |  | open |  | TODO in the source |
 | waveBG | WaveBGUpdateProgressiveScanPrompt | 4 | struct | 1 | 0x360 | 1 |  | open |  | TODO in the source |
-| wrjetskidraw | DrawJetSkiLod1Or2 | 1 | struct | 1 | 0x36C | 1 |  | open |  | TODO in the source |
 | wrjetskidraw | DrawJetSkisAllWindows | 2 | struct | 1 | 0x388 | 1 |  | open |  | TODO in the source |
 | wrjetskidraw | DrawRiderOnDolphinNight | 34 | struct | 1 | 0x3B8 | 1 |  | open |  | TODO in the source |
-| wrjetskidraw | DrawCloseCamRiderTranslucentParts | 8 | struct | 1 | 0x410 | 1 |  | open |  | TODO in the source |
-| wrjetskidraw | DrawCloseCamRiderTranslucentPartsNight | 8 | struct | 1 | 0x410 | 1 |  | open |  | TODO in the source |
-| wrjetskidraw | DrawRiderOnDolphin | 1 | struct | 1 | 0x424 | 1 |  | open |  | TODO in the source |
-| wrjetskidraw | DrawCloseCamRiderTranslucentPartsLod1Or2 | 1 | struct | 1 | 0x440 | 1 |  | open |  | TODO in the source |
 | wrStatus | DrawLapTextMultiplayerHUD | 63 | struct | 1 | 0x458 | 1 |  | open |  | TODO in the source |
 | wrjetskidraw | DrawJetSkis | 2 | struct | 1 | 0x4BC | 1 |  | open |  | TODO in the source |
-| wrjetskidraw | DrawJetSkiCloseCamNight | 13 | struct | 1 | 0x698 | 1 |  | open |  | TODO in the source |
 | wrjetski | PlayerControlJetSki | 11 | struct | 1 | 0x6B8 | 1 |  | open |  | TODO in the source |
-| wrjetskidraw | DrawJetSkiCloseCamLod1Or2Night | 1 | struct | 1 | 0x6B8 | 1 |  | open |  | TODO in the source |
-| wrjetskidraw | DrawJetSkiCloseCam | 27 | struct | 1 | 0x734 | 1 |  | open |  | TODO in the source |
-| wrjetskidraw | DrawJetSkiCloseCamLod1Or2 | 1 | struct | 1 | 0x738 | 1 |  | open |  | TODO in the source |
 | wrRaceLogic | AwardStuntTurboMaybe | 12 | struct | 1 | 0x7DC | 1 |  | open |  | TODO in the source |
 | wrMainMenu | CharacterSelectUpdate | 1 | struct | 1 | 0xD2C | 1 |  | open |  | TODO in the source |
 | wrAnimal | UpdateFishAnimal | 3 | struct | 1 | 0xDD8 | 1 |  | open |  | TODO in the source |
@@ -419,6 +408,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrSpatialSound | UpdateSoundSpatialization | 16 | struct | 2 | 0x354 | 2 | 2026-11-23 | improved |  | inst/pan registers swapped, 2 lines besides |
 | wrRaceSfx | CalcPositionalSfxParamsMaybe_8003b16c | 9 | regs |  | 0x320 | 2 | 2026-11-23 | improved |  | registers only |
 | wrAudioVisualizer | AudioVisualizerInit | 12 | regs |  | 0x28C | 2 | 2026-11-23 | improved | texel-copy-loop | registers only, GetTexel colouring |
+| wrjetskidraw | DrawJetSkiCloseCam | 18 | regs |  | 0x734 | 2 | 2026-11-25 | improved |  | registers only, objects 2 to 4 loop |
 | editMesh | DrawQvGeomSubMeshRangeSorted | 15 | struct | 1 | 0x110 | 2 | 2026-11-25 | stuck |  | registers only |
 | wrMainMenu | CourseSelectCycleWeather | 2 | struct | 1 | 0x124 | 2 | 2026-11-25 | stuck |  | one extsh |
 | waveDraw | AddEnvMapTevStage | 2 | struct | 1 | 0x128 | 2 | 2026-11-25 | stuck |  | TODO in the source |

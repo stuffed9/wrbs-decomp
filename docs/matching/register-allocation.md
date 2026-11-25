@@ -42,6 +42,7 @@ How MWCC colours registers (SMS, from `CodeGen.c` and `Coloring.c`):
   Strength reduction puts the step's `li 0` right after the counter's `li 0`, and value numbering turns it into a copy only when the counter is a temp, so only in a later live range.
   Seen here: the submesh loops of DrawJetSkiLod0Menu, DrawJetSkiLod0Reward and DrawJetSkiLod0Night matched with the matrix base in `j` (`j = DrawJetSkiCharIdx * 20;`) instead of a `firstMtx` local, and DrawJetSkiLod3Unlit with the base in `i` and its matrix loops counting with `j` (1 wrong line to 0 each).
   In DrawJetSkiLod3Unlit this also explains why the base is computed again after the first submesh loop: that loop overwrote it.
+  The same change matched ten more functions of wrjetskidraw (DrawJetSkiLod0, DrawJetSkiLod1Or2, the CloseCam and translucent-part variants, DrawRiderOnDolphin), two of them from 8 and 13 wrong lines of registers; in those that recompute the base, several mixes of the two forms match equally, so the matches don't tell which variable held the base.
   An earlier assignment whose value is propagated away doesn't count: `j = lod % 4;` used once as an index changed nothing, and holding `JetSkiLod0ObjBoneIdx[i]` in `j` changed the loads (2 to 53).
   The other way round, a separate counter `k` for a later loop gave that loop `li` again.
 - **The store order of a chained assignment names the inner target**: `progressNodeIdx = ctx.cpuLaneNodeIdx = idx;` stores the `s16` field first and gives both the `extsh` value; the other order stored the `s32` first (CpuUpdateTargetNode).
