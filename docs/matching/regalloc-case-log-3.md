@@ -23,6 +23,8 @@ When the `mr`/`fmr` around a compare and a branch is in another place.
   Seen here: `if ((sl = adsr->data.linear.slevel << 3) > 0x7FFF) sl = 0x7FFF;` matched HwSetADSR (3 wrong lines to 0), where `sl = ...; if (sl > 0x7FFF)` gave the copy.
   Seen here too with `srawi`: `if ((sl = (adsr.data.dls.slevel >> 2)) > 0x3ff)` with a `u32 sl` (McmdSetPitchADSR, 5 to 0 by try_variants; `s32 sl` gave `cmpwi` for the original's `cmplwi`).
   Before that, a ternary, a block-local `sl`, `u16`/`s32` types, `* 8` and `sl <<= 3` as its own statement didn't help, and the permuter only matched with a dead earlier assignment to `sl`.
+- **A ternary on a field that was also saved in another local, with `addi r0, r8, 0` before the branch and `mr r30, r0` in the else (the original: `mr r30, r8`), is the field read again in the ternary.**
+  Seen here: `committed = jetSki->committedCharacter; c = NextGameState == 10 ? 0 : jetSki->committedCharacter;` matched (UpdateJetSkiPhysicsParamsAndTricks, 3 wrong lines to 0, try_variants), where `c = field; committed = c; c = cond ? 0 : c;` gave the copy and `c = cond ? 0 : committed;` changed the code (64).
 - **The same copy from a chained assignment**: `a[i] = w = expr;` gave `srwi r0; mr rW, r0; stwu rW`, and `w = expr; a[i] = w;` computed straight into `rW` (DoPanningSetup, 15 wrong lines to 7).
   The other order, `w = a[i] = expr;`, also computes straight into `rW`, and it was the source: `mstime = svoice->panTime[pi] = (u16)(cstep->para[0] >> 16);` matched the game and musyxD.a's debug copy, where `mstime = ...; svoice->panTime[pi] = mstime;` reads `mstime` once more and takes another register (see [headers-and-sdk.md](headers-and-sdk.md)).
 

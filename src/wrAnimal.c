@@ -1893,6 +1893,7 @@ void UpdateDolphinAnimMatrices(s32 idx) {
 
 // TODO: registers only: in floatMode 5 state 0, the absolute value of delta goes to r0 through an mr (r28 in place in
 // the original); the same lines in state 1 and floatMode 10 match.
+// A 3-minute permuter run only found noise (sqrtf wrapped in inlines).
 void UpdateFishAnimal(s32 idx) {
     AnimalStruct* animal = &Animals[idx];
     s32 camAngle = Normalize0_360(-Vec2ToAngleDeg(Cameras[0].field13_0x70, Cameras[0].field14_0x74));

@@ -2044,6 +2044,8 @@ void ExitCharacterSelectMenu(void) {
 }
 
 // TODO: one line: the original converts the voice to u16 again before PlaySfx (u32/s32 voice did not give it).
+// `s32 voice = (u16)...unk14` gives both clrlwi but in r0 with an `mr r3, r0` (2 lines); a static u16 helper for
+// the clamp and lookup changes the code (43+).
 // The single player character select. A picks the character (and goes on to the course select, or straight to
 // the race), Z opens the customize screen, B goes back. The selected character's music and movie start after a
 // moment on the same character.

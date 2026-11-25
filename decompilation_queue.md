@@ -6,13 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-401 functions: 320 open, 39 improved, 42 stuck, 0 data-blocked.
+400 functions: 317 open, 39 improved, 44 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrMainMenu | CharacterSelectUpdate | 1 | struct | 1 | 0xD2C | 1 |  | open |  | TODO in the source |
-| wrAnimal | UpdateFishAnimal | 3 | struct | 1 | 0xDD8 | 1 |  | open |  | TODO in the source |
-| wrjetski | UpdateJetSkiPhysicsParamsAndTricks | 2 | struct | 1 | 0x1B88 | 1 |  | open |  | TODO in the source |
 | wrTutorial | TutorialCheckSuccessConditionsMaybe_800e5298 | 1 | struct | 1 | 0x1D88 | 1 |  | open |  | TODO in the source |
 | wrAnim | UpdateAvgSpeedRingBuffer | 9 | struct | 2 | 0xA0 | 1 |  | open |  | TODO in the source |
 | wrMainMenu | HasUnlockedCourseVariantForWeatherMaybe | 10 | struct | 2 | 0xC4 | 1 |  | open |  | TODO in the source |
@@ -405,6 +402,8 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | binView | GetSizeOfSetupDLListP | 3 | struct | 1 | 0x1D0 | 2 | 2026-11-25 | stuck |  | TODO in the source |
 | waveDraw | AddWaterClipTevStages | 25 | struct | 1 | 0x1D4 | 2 | 2026-11-25 | stuck |  | registers only; near-match needs invented locals |
 | waveBG | WaveBGUpdateProgressiveScanPrompt | 4 | struct | 1 | 0x360 | 2 | 2026-11-25 | stuck |  | only a cast fixes the missing CSE |
+| wrMainMenu | CharacterSelectUpdate | 1 | struct | 1 | 0xD2C | 2 | 2026-11-25 | stuck |  | one clrlwi before PlaySfx |
+| wrAnimal | UpdateFishAnimal | 3 | struct | 1 | 0xDD8 | 2 | 2026-11-25 | stuck |  | registers only, abs via mr |
 | wrStatus | DrawTimeAttackRaceHUD | 3 | regs |  | 0x5DC | 2 | 2026-11-23 | stuck | buoy-miss-slide-reload | registers only: index reg of lbl_802E3794 |
 | wrRaceSfx | EvalSfxCurve | 13 | regs |  | 0x150 | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 2 | 2026-11-23 | stuck |  | registers or scheduling only |

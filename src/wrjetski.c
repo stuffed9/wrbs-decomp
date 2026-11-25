@@ -1266,7 +1266,7 @@ void TranslateHullPoints(f32 x, f32 y, f32 z, JetSki* jetSki) {
 #define IS_STICK_FULL_RIGHT() (jetSki->input.stickX >= lbl_80171D28[0][c] || (jetSki->input.stickX >= lbl_80171CE8[0][c] && jetSki->turboFramesLeft != 0))
 
 // Once per frame, before the substeps: per-frame tuning (gravity, turn rate, crash thresholds), and the barrel roll and dive input
-// TODO: nonmatching: one extra register copy before the ternary that sets `c`. `_` is 4 unexplained bytes above `roll`
+// TODO: `_` is 4 unexplained bytes above `roll`
 void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
     u8 _[4];
     JetSki* jetSki = &JetSkis[racer];
@@ -1327,9 +1327,8 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
     } else {
         scale = ImpactThresholdAnimScaleMaybe[jetSki->anim];
     }
-    c = jetSki->committedCharacter;
-    committed = c;
-    c = NextGameState == 10 ? 0 : c;
+    committed = jetSki->committedCharacter;
+    c = NextGameState == 10 ? 0 : jetSki->committedCharacter;
     if (!jetSki->isCpuControlled) {
         jetSki->crashThresholdBuoys = (1.0f / 75) * (scale * TURBO_BLEND(ImpactAnimThresholds[0][0][c], ImpactAnimThresholds[1][0][c]));
         jetSki->crashThresholdCourseOutBuoys = (1.0f / 75) * (scale * TURBO_BLEND(ImpactAnimThresholds[0][1][c], ImpactAnimThresholds[1][1][c]));
