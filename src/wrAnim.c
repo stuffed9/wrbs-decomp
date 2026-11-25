@@ -113,7 +113,6 @@ void AnimFrameLocalToWorldYawOnly(JetSki* jetSki, AnimFrame* frame, BoneFrame* o
     out->up.z = jetSki->headingMtx2d[1][1] * x + jetSki->headingMtx2d[0][1] * z;
 }
 
-// TODO: only registers differ (12 lines): the first track and loop counter swap.
 s32 SampleAnimFrameToPoseSlot(s32 playerId, PoseSlot* slot, s32 animIdx, s32 frameIdx) {
     JetSki* jetSki;
     AnimData* anim;
@@ -125,7 +124,7 @@ s32 SampleAnimFrameToPoseSlot(s32 playerId, PoseSlot* slot, s32 animIdx, s32 fra
     s32 numTracks;
 
     jetSki = &JetSkis[playerId];
-    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
+    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;
     if (animIdx >= 26) {
         return -1;
     }
@@ -133,8 +132,7 @@ s32 SampleAnimFrameToPoseSlot(s32 playerId, PoseSlot* slot, s32 animIdx, s32 fra
     numTracks = anim->numTracks;
     i = 0;
     do {
-        firstTrack = anim->tracks[i];
-        if (firstTrack != NULL) {
+        if ((firstTrack = anim->tracks[i]) != NULL) {
             break;
         }
     } while (i++ < numTracks);
@@ -156,7 +154,6 @@ s32 SampleAnimFrameToPoseSlot(s32 playerId, PoseSlot* slot, s32 animIdx, s32 fra
     return frameIdx;
 }
 
-// TODO: only registers differ, like SampleAnimFrameToPoseSlot.
 s32 SampleAnimFrameToPoseSlotYawOnly(s32 playerId, PoseSlot* slot, s32 animIdx, s32 frameIdx) {
     JetSki* jetSki;
     AnimData* anim;
@@ -168,7 +165,7 @@ s32 SampleAnimFrameToPoseSlotYawOnly(s32 playerId, PoseSlot* slot, s32 animIdx, 
     s32 numTracks;
 
     jetSki = &JetSkis[playerId];
-    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
+    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;
     if (animIdx >= 26) {
         return -1;
     }
@@ -176,8 +173,7 @@ s32 SampleAnimFrameToPoseSlotYawOnly(s32 playerId, PoseSlot* slot, s32 animIdx, 
     numTracks = anim->numTracks;
     i = 0;
     do {
-        firstTrack = anim->tracks[i];
-        if (firstTrack != NULL) {
+        if ((firstTrack = anim->tracks[i]) != NULL) {
             break;
         }
     } while (i++ < numTracks);
@@ -911,7 +907,9 @@ void PinHandToPoseAtLowSpeedMaybe(JetSki* jetSki) {
     prevBones[0].pos.z = jetSki->riderJoints[11].pos.z;
 }
 
-// TODO: only registers differ (r6 and r7 swap).
+// TODO: only registers differ (r6 and r7 swap): the original builds &lbl_805A4A00 before the JetSkis offset.
+// Declaration and statement orders, a ring pointer for every access and no jetSki/idx locals don't fix it;
+// the permuter's best (8 lines) reads only writeIdx through a ring pointer.
 void UpdateAvgSpeedRingBuffer(s32 playerId) {
     s32 idx;
     JetSki* jetSki;

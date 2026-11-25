@@ -1,7 +1,7 @@
 # Register allocation: case log
 
 Cases from single functions, grouped by the source change that fixed them.
-The last five sections are in [regalloc-case-log-2.md](regalloc-case-log-2.md) and [regalloc-case-log-3.md](regalloc-case-log-3.md).
+Parameters and the last five sections are in [regalloc-case-log-2.md](regalloc-case-log-2.md) and [regalloc-case-log-3.md](regalloc-case-log-3.md).
 Find the section for your diff's symptom and skim its bold lead-ins.
 Read [register-allocation.md](register-allocation.md) first: it has the method and how MWCC colours registers.
 Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
@@ -11,7 +11,7 @@ Sections, in the order to try them:
 - [Statement order and splitting](#statement-order-and-splitting): try this first when the instructions match but the registers or the load order differ: it is cheap.
 - [Named locals: add, remove, reorder](#named-locals-add-remove-reorder): when a value's register is too high or too low: a named local ranks below every temp, and declaration order sets the rank among locals.
 - [Pointer locals vs indexing](#pointer-locals-vs-indexing): when an address `addi`/`mr` differs, or a base or element pointer is in the wrong register: switch between `Array[i].field`, a pointer local and the global.
-- [Parameters](#parameters): when a parameter's register or its entry copy differs.
+- [Parameters](regalloc-case-log-3.md#parameters): when a parameter's register or its entry copy differs.
 - [Loop counters](regalloc-case-log-2.md#loop-counters): when later loops have the wrong registers, or counters spill to the stack.
 - [Types](regalloc-case-log-2.md#types): when a `clrlwi`/`extsh`/`addc` appears or vanishes, or registers move with no other difference.
 - [Expression spelling](regalloc-case-log-2.md#expression-spelling): when the same operation comes out with other steps or another operand order.
@@ -32,6 +32,9 @@ Try this first when the instructions match but the registers or the load order d
   Seen here: `CourseSelectDifficultyState* state = &CourseSelectStates[RecordsDifficulty];` matched, where `state = ...;` after the first `CurrentMenuSpritePtr->color1 = ...;` store scheduled the `lha`/`mulli` after it (RecordsDrawCourseTitle, 20 wrong lines to 0).
 - **`x = ++x % n`**: a store of `x + 1` followed by a modulo of the same value without reloading it (wrBreakable `NextFragment`).
   `x++; x = x % n;` reloads, `x = (x + 1) % n` stores once.
+  Seen here too with a mask: `TutorialTrickHistoryPos = ++TutorialTrickHistoryPos & 31;` (`lha; addi; sth; clrlwi; sth`), where `Pos++; Pos &= 31;` reloaded it (TutorialCheckSuccessConditionsMaybe_800e5298, 1 wrong line to 0).
+- **A pointer built into a temp and copied to its saved register after a store, where the original adds straight into the saved register, can be the local set to the base first and stepped with `+=`.**
+  Seen here: `cursor = buf; p->frameBufs = buf; cursor += OSRoundUp32B(n * 4); p->bufFrame = (u32*)cursor;` added into `r30` like the original, where `cursor = (u8*)buf + OSRoundUp32B(n * 4);` went through `r5` (MTHPSetBuffer, 11 wrong lines to 5 by try_variants).
 - **Values computed before the statements that store them**: a `mulli` for `% 60` and `% 1000` ahead of the first `stb` means `secs = ...; ms = ...;` come first, followed by the stores (DrawOpeningRecordTime: 64 wrong lines to 0).
   Seen here too: `min = timeMs / 1000 / 60; sec = timeMs / 1000 % 60; frac = timeMs % 1000;` before the `str[i] = ...` stores matched DrawHudTotalTime (43 wrong lines to 0, where only `sec` and `frac` were locals), DrawHudLapTime and DrawLapSplitDiff; the divisions written in each store got 116 by try_variants, `sec` and `frac` alone 58, all three 34 (DrawClassificationRaceTime).
 - **Stores out of source order**: two assignments in a row can come out in the other order.
@@ -145,26 +148,9 @@ When an address `addi`/`mr` differs, or a base or element pointer is in the wron
 
 - **`add rT, rBase, rOff` then `addi rS, rT, 0` at entry, with the first field load through `rT`, is the first field read through the array, not the new pointer.**
   Seen here: `JetSki* jetSki = &JetSkis[playerId]; s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;` built the pointer straight into its saved register, where `skeleton = jetSki->e00_...` added the copy (BuildCowboyPose, BuildBulletPose, BuildFlipSubPose and BuildBackwardsPose of wrRiderStuntPose, 4 wrong lines to 0 each, found by try_variants).
+  Seen here too: `jetSki = &JetSkis[playerId]; skeleton = JetSkis[playerId].e00_...;` (SampleAnimFrameToPoseSlot and SampleAnimFrameToPoseSlotYawOnly, 4 wrong lines each).
 - **A global's address in a callee-saved register for only part of a function is a pointer local used there, and the global everywhere else.**
   Seen here: the original keeps `&JetSkis[0]` in r31 through the lesson `switch`, reuses r31 for a constant 1 in one branch, and rebuilds the address with `lis`/`addi` after the `switch` and in a few branches.
   `JetSki* jetSki = &JetSkis[0];` for the `switch` and `JetSkis[0].field` in those branches and after it took the function from 280 wrong lines to 44; `JetSkis[0]` everywhere left the address out of r31, and `jetSki` everywhere used one more saved register (TutorialCheckSuccessConditionsMaybe_800e5298).
   Seen here too: `addi r30, r3, Cameras@l` in the prologue is `camera = &Cameras[0];` at the top, and `&JetSkis[0]` in r31 for one block is `player = &JetSkis[0];` there; without `player`, CSE kept `&JetSkis[0].position.x` and `.z` in two registers (UpdateRaceSfx, 393 to 244 wrong lines with both).
   Seen here too: `lis r7, Cameras@ha` as the first instruction and `addi r29, r7, Cameras@l` among the first loads, then `0x20(r29)`, `0x28(r29)`, `0x70(r29)`, `0x74(r29)` in two late blocks, is `Camera* camera = Cameras;`; `Cameras[0].camPos.x` and the others put each field address in its own saved register, r28 to r31 (UpdateTutDolphinAnimal, 352 to 55 wrong lines with symbol names masked, together with declaring `oldX` before `oldY`).
-
-## Parameters
-
-When a parameter's register or its entry copy differs.
-
-- **Callee-saved registers in parameter order mean that a value lives in a parameter.**
-  Seen here: the original has `s`, `dest`, `bytes`, `channel` in `r26` to `r29`, and `bytes` is the third parameter, reused: `samples *= 2;`, not `u32 bytes = samples * 2;` (StreamCopyChannelSamples, 32 wrong lines to 0).
-  Named locals (`pos`, `n`) sit below those parameters.
-- **Reassigning a parameter or naming a call's value also stops copy propagation and changes the order.**
-  Seen here: `volume = (u8)volume;` before an inlined call gave the original's early `clrlwi`, and the store and the compare both use its result; `f(volume)` and `f(volume & 0xFF)` moved the `clrlwi` after the store.
-  `size = sizeof(x); memset(p, 0, size);` gave `lwz r3; lis r4`, where a constant in the call gave `lwz r4; lis r3` (StreamOpen).
-- **`addi rX, rY, 0` vs `mr rX, rY`**: MWCC uses `addi` to move a parameter into its saved register at entry and `mr` for an assignment.
-  So `mr r30, r4` where the original has `addi r30, r4, 0` means our loop copies the parameter and theirs doesn't (or the other way round).
-  The permuter scores the two as equal, so it can't help with this.
-  SMS found the mechanism: a late peephole turns `mr` into `addi rD, rS, 0` only when the copy is not the first instruction of its basic block, so a dead instruction before it can also make the difference.
-  The exact rule (`rewrite_as_addi` in `Peephole.c`): the instruction right before or right after the `mr` must be an integer ALU instruction (`(flags & 3) == 1` in `PCodeInfo.c`: `addi`, `li`, `mr`, `extsh`..., not loads, stores or branches).
-  The peephole runs on the order of the first scheduling pass (before register colouring), and a second pass reorders again, so the final neighbours tell you nothing.
-  Seen here: the parameter copy `addi r26, r4, 0` of AppendRecPipesToWorldOBBs only matched with a dead `if (block == NULL) {}` at the top, probably left by stripped debug code (found by 6 minutes of permuter).

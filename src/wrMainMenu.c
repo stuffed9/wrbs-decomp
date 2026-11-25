@@ -4306,11 +4306,11 @@ void CourseSelectChampionshipUpdate(void) {
     }
 }
 
-// TODO: registers differ (the loop counter and the u8 weather), as in IsWeatherAvailableForCourse.
 s32 HasUnlockedCourseVariantForWeatherMaybe(s32 course) {
     s16 first;
     s16 count;
     s16 i;
+    u8 weather;
 
     if (GameKind.difficulty == 0) {
         first = 0;
@@ -4322,8 +4322,9 @@ s32 HasUnlockedCourseVariantForWeatherMaybe(s32 course) {
         first = 12;
         count = 8;
     }
+    weather = WeatherOrRaceIndex;
     for (i = first; i < first + count; i++) {
-        if ((u8)WeatherOrRaceIndex == lbl_802C9FC4[course][i].weatherType && CourseVariantUnlocked[course][i] == 1) {
+        if (weather == lbl_802C9FC4[course][i].weatherType && CourseVariantUnlocked[course][i] == 1) {
             return 1;
         }
     }
@@ -5814,12 +5815,12 @@ void DrawChampionshipDayWeatherTableFadeOut(void) {
     }
 }
 
-// TODO: registers differ: the original keeps the files pointer in r3 and the counter in r5, and converts weather later.
-// weather is s16, not u8: CourseSelectCycleWeather passes WeatherOrRaceIndex with no clrlwi.
-s32 IsWeatherAvailableForCourse(s32 course, s16 weather) {
+// weatherIdx is s16, not u8: CourseSelectCycleWeather passes WeatherOrRaceIndex with no clrlwi.
+s32 IsWeatherAvailableForCourse(s32 course, s16 weatherIdx) {
     s16 first;
     s16 count;
     s16 i;
+    u8 weather;
 
     if (GameKind.difficulty == 0) {
         first = 0;
@@ -5831,8 +5832,9 @@ s32 IsWeatherAvailableForCourse(s32 course, s16 weather) {
         first = 12;
         count = 8;
     }
+    weather = weatherIdx;
     for (i = first; i < first + count; i++) {
-        if ((u8)weather == lbl_802C9FC4[course][i].weatherType && CourseVariantUnlocked[course][i] == 1) {
+        if (weather == lbl_802C9FC4[course][i].weatherType && CourseVariantUnlocked[course][i] == 1) {
             return 1;
         }
     }

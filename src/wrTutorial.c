@@ -1290,8 +1290,7 @@ static s32 GetTutorialLessonIndex(s32 screen, s32 cursor) {
         }                                                                                                              \
     }
 
-// TODO: 1 wrong line: the original doesn't reload TutorialTrickHistoryPos before `&= 31` (only the undefined
-// `Pos = ++Pos & 31` does that). The mix of `jetSki->` and `JetSkis[0].` follows the asm,
+// The mix of `jetSki->` and `JetSkis[0].` follows the asm,
 // which keeps &JetSkis[0] in a register only for the `switch` and rebuilds it in the branches that use JetSkis[0].
 static void TutorialCheckSuccessConditionsMaybe_800e5298(void) {
     s32 found;
@@ -1573,8 +1572,7 @@ static void TutorialCheckSuccessConditionsMaybe_800e5298(void) {
     }
 
     TutorialTrickHistory[TutorialTrickHistoryPos] = JetSkis[0].trickState;
-    TutorialTrickHistoryPos++;
-    TutorialTrickHistoryPos &= 31;
+    TutorialTrickHistoryPos = ++TutorialTrickHistoryPos & 31;
     inAir = 0;
     if (JetSkis[0].onRampMaybe != 0 && JetSkis[0].numSubmergedHullPoints == 0) {
         inAir = 1;

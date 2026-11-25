@@ -312,7 +312,6 @@ void InitBuoysAndCourseObjects(void) {
 }
 
 // Each wave zone that has flags 0x100, 0x200 and 0x400 gets the breakable (kind 12) nearest to its center.
-// TODO: two `li` before the inner loop are in the other order.
 void LinkBreakablesToWaveZones(void) {
     s32 i;
     WaveZone* zone;
@@ -325,10 +324,10 @@ void LinkBreakablesToWaveZones(void) {
             f32 centerZ = 0.5f * (zone->minZ + zone->maxZ);
             f32 minDistSq = 1e10f;
             Breakable* breakable = BreakableArray;
-            s32 j;
+            s32 j = 0;
             s32 nearest = -1;
 
-            for (j = 0; j < NumBreakables; breakable++, j++) {
+            for (; j < NumBreakables; breakable++, j++) {
                 if (breakable->kind == 12) {
                     f32 dx = breakable->position.x - centerX;
                     f32 dz = breakable->position.z - centerZ;

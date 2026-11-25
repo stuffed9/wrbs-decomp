@@ -1,6 +1,6 @@
 # Register allocation: case log, part 3
 
-The sections of [regalloc-case-log.md](regalloc-case-log.md) on clamps and ternaries and on assignments in conditions; its top lists every section.
+The sections of [regalloc-case-log.md](regalloc-case-log.md) on clamps and ternaries, on assignments in conditions and on parameters; its top lists every section.
 Read [register-allocation.md](register-allocation.md) first: it has the method and how MWCC colours registers.
 Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
 
@@ -59,6 +59,9 @@ When a value is compared right after it is stored, with no reload.
   Seen here: `weight *= jetSki->sideSlipMaybe * table[character]; Lean(..., weight);` matched, where `Lean(..., weight * (...))` computed straight into f1 (BuildBackwardsPose, 7 wrong lines to 4); the clamped versions `weight *= ...; if (weight > 4.0f) weight = 4.0f; ...` matched the same way (BuildCowboyPose, 10 to 4).
 - **`mr. rX, rY` before a NULL check, where ours has `cmplwi rY, 0x0; addi rX, rY, 0x0`, is a pointer assigned in the condition.**
   Seen here: `if ((sl = StartGroup[i].list) != NULL)` matched, where `sl = StartGroup[i].list; if (sl != NULL)` gave the `cmplwi` pair (AddStartingEmitter, 3 wrong lines to 0).
+- **A search loop's result and a later loop's counter in each other's saved registers can be the result assigned in the `if`.**
+  Seen here: `do { if ((firstTrack = anim->tracks[i]) != NULL) break; } while (i++ < numTracks);` matched, where `firstTrack = anim->tracks[i]; if (firstTrack != NULL) break;` swapped `firstTrack` with the counter of the loop that follows (SampleAnimFrameToPoseSlot and SampleAnimFrameToPoseSlotYawOnly, 8 wrong lines to 0).
+  Every declaration order and a separate counter for the search loop had not changed it.
 - **Callee-saved locals rotated, with every instruction the same, can come from a local assigned inside a call argument.**
   The original coloured the loop locals in declaration order (`lo` r30, `hi` r29, `mid` r28), where ours ranked `mid` above `lo` and `hi`, and no declaration order or block scope fixed it.
   Seen here: `if ((result = cmp(key, element = (u8*)base + size * (mid - 1))) == 0)` matched, where `element = ...; result = cmp(key, element); if (result == 0)` did not (SndBSearch, 8 wrong lines to 0).
@@ -76,3 +79,21 @@ When a value is compared right after it is stored, with no reload.
   `if ((n = expr) != 0.0f) { n = sqrtf(n); ... }` matches in wrAnim, but in RecomputeJetSkiBasisFromHullPoints, IntegrateHullPointsAndConstraints and ApplyForcesAndStepJetSkiPhysics the same spelling leaves `fmr` on the path that skips the root.
   In the first and the last of those the original also compares `fcmpu n, 0`, with the operands the other way round from ours.
   Neither `0.0f != n` nor using one variable for all the roots of the function made a difference.
+
+## Parameters
+
+When a parameter's register or its entry copy differs.
+
+- **Callee-saved registers in parameter order mean that a value lives in a parameter.**
+  Seen here: the original has `s`, `dest`, `bytes`, `channel` in `r26` to `r29`, and `bytes` is the third parameter, reused: `samples *= 2;`, not `u32 bytes = samples * 2;` (StreamCopyChannelSamples, 32 wrong lines to 0).
+  Named locals (`pos`, `n`) sit below those parameters.
+- **Reassigning a parameter or naming a call's value also stops copy propagation and changes the order.**
+  Seen here: `volume = (u8)volume;` before an inlined call gave the original's early `clrlwi`, and the store and the compare both use its result; `f(volume)` and `f(volume & 0xFF)` moved the `clrlwi` after the store.
+  `size = sizeof(x); memset(p, 0, size);` gave `lwz r3; lis r4`, where a constant in the call gave `lwz r4; lis r3` (StreamOpen).
+- **`addi rX, rY, 0` vs `mr rX, rY`**: MWCC uses `addi` to move a parameter into its saved register at entry and `mr` for an assignment.
+  So `mr r30, r4` where the original has `addi r30, r4, 0` means our loop copies the parameter and theirs doesn't (or the other way round).
+  The permuter scores the two as equal, so it can't help with this.
+  SMS found the mechanism: a late peephole turns `mr` into `addi rD, rS, 0` only when the copy is not the first instruction of its basic block, so a dead instruction before it can also make the difference.
+  The exact rule (`rewrite_as_addi` in `Peephole.c`): the instruction right before or right after the `mr` must be an integer ALU instruction (`(flags & 3) == 1` in `PCodeInfo.c`: `addi`, `li`, `mr`, `extsh`..., not loads, stores or branches).
+  The peephole runs on the order of the first scheduling pass (before register colouring), and a second pass reorders again, so the final neighbours tell you nothing.
+  Seen here: the parameter copy `addi r26, r4, 0` of AppendRecPipesToWorldOBBs only matched with a dead `if (block == NULL) {}` at the top, probably left by stripped debug code (found by 6 minutes of permuter).

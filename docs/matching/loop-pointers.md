@@ -20,6 +20,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `WaveBGRippleGrid[centerX + ((centerY - y) << 7) + x]` in the stores gave the original's two stepped offsets; `row0 = centerX + ((centerY - y) << 7);` before the loop reduced none of the four (WaveBGUpdateLoadingScreen, 170 wrong lines to 150).
   The `row0` and `row1` declarations left unused made the frame 8 bytes too big until they were deleted.
   Storing in another order, `x + row0`, chained assignments or `if` instead of `continue` did not change it.
+- **A strength-reduced pointer that steps in the register of the array's base (`lwz r3, off(r3); addi r3, r3, 0x10` before the loop, `addi r3, r3, 8` in it) is `base[i]` with a base local, not a pointer stepped with `p++`.**
+  Seen here: `frames = p->header->frames; for (i = 0; i < n; i++) { u32 size = frames[i].size; ...}` matched, where `frame++` in the `for` (in either order with `i++`) put the pointer in `r4` (MTHPCalcNeedMemory, 20 wrong lines to 0; MTHPSetBuffer, 52 to 11).
+  The same as the row pointer in [regalloc-case-log.md](regalloc-case-log.md#pointer-locals-vs-indexing).
 - **A range per player is `n * player`, not a running `first`.**
   Seen here: `first` is `li 0; add first, first, n` and `mulli rP, first, 0x28` stays inside the outer loop (RespawnRainParticles).
   With a source variable `first += n`, MWCC strength-reduces the `mulli` too and hoists `n * 0x28`.

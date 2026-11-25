@@ -340,21 +340,19 @@ void MTHPSetStreaming(MTHPPlayer* p, s32 streaming) {
     p->streaming = streaming;
 }
 
-// TODO: only registers differ (the frame pointer lives in r4 instead of r3, the constants in r3 instead of r0),
-// and the original frame is 8 bytes bigger (PAD_STACK).
 s32 MTHPCalcNeedMemory(MTHPPlayer* p) {
     s32 total = 0;
     u32 ySize;
     u32 bufSize;
-    MvmFrame* frame;
+    MvmFrame* frames;
     u32 i;
     PAD_STACK(8);
 
     p->maxFrameSize = 0;
     p->compression = 0.0f;
-    frame = p->header->frames;
-    for (i = 0; i < p->numFrames; i++, frame++) {
-        u32 size = frame->size;
+    frames = p->header->frames;
+    for (i = 0; i < p->numFrames; i++) {
+        u32 size = frames[i].size;
         if (size == 0) {
             return -1;
         }
@@ -393,23 +391,25 @@ s32 MTHPCalcNeedMemory(MTHPPlayer* p) {
     return total;
 }
 
-// TODO: only registers differ (ySize and the frame table pointer); the original frame is 8 bytes bigger (PAD_STACK).
+// TODO: 3 lines: the original computes width * height into a temp and copies it to ySize after the bufFrame store.
+// Moving `ySize = ...` doesn't give it. The original frame is 8 bytes bigger (PAD_STACK).
 void MTHPSetBuffer(MTHPPlayer* p, void* buf) {
     u8* cursor;
     u32 ySize;
     u32 uvSize;
-    MvmFrame* frame;
+    MvmFrame* frames;
     u32 i;
     u32 next;
     PAD_STACK(8);
 
     ySize = p->width * p->height;
+    cursor = buf;
     p->frameBufs = buf;
-    cursor = (u8*)buf + OSRoundUp32B(p->numBuffers * 4);
+    cursor += OSRoundUp32B(p->numBuffers * 4);
     p->bufFrame = (u32*)cursor;
     uvSize = ySize / 4;
     cursor += OSRoundUp32B(p->numBuffers * 4);
-    frame = p->header->frames;
+    frames = p->header->frames;
     if (p->streaming) {
         for (i = 0; i < p->numBuffers; i++) {
             p->frameBufs[i] = cursor;
@@ -447,11 +447,11 @@ void MTHPSetBuffer(MTHPPlayer* p, void* buf) {
             p->readPending = 1;
         }
     } else {
-        for (i = 0; i < p->numFrames; i++, frame++) {
-            u32 size = frame->size;
+        for (i = 0; i < p->numFrames; i++) {
+            u32 size = frames[i].size;
             p->frameBufs[i] = cursor;
             if (MovieFileOpen) {
-                DVDReadPrio(&p->file, cursor, frame->size, frame->offset, 2);
+                DVDReadPrio(&p->file, cursor, frames[i].size, frames[i].offset, 2);
             }
             cursor += size;
         }

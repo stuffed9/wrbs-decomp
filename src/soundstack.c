@@ -143,7 +143,8 @@ AramSndFile SoundStateFiles[26] = {
 void SoundStackAsyncLoadCallback(s32 result, DVDFileInfo* fileInfo);
 
 // TODO: 2 wrong lines: `file` in the last loop is r28 in the original (the register of `offset`), r31 here.
-// Declaration orders and a separate local for the loop don't change it.
+// Declaration orders, a separate local for the loop or for either block, and a static inline that loads, uploads
+// and frees a file don't change it. The permuter matches with a copy of `file` passed to OSFreeToHeap (a fakematch).
 void LoadSoundBanksToAram(void) {
     u8 buf[0x3F];
     void* file;

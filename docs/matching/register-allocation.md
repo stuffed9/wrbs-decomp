@@ -101,3 +101,6 @@ How MWCC orders the instructions of a block (read in `refs/mwcc/src/backend/Sche
   Seen here: DoSetPitch's `srwi r4, r7, 24` came after `add` in the original and filled the `mulli` slot in ours, with `oKey = (u8)(svoice->sInfo >> 24); if (key > oKey)`.
   `if (key > (oKey = (svoice->sInfo >> 24) & 0xFF))` matched (2 wrong lines to 0, and the unit linked); the debug copy found it (see [headers-and-sdk.md](headers-and-sdk.md)).
   On the way: no compiler version (1.0 to 1.3.2), `-proc 750` or `-O` flag gave the original's order, and the permuter's 10-minute match, `oKey = (frq = (u8)(svoice->sInfo >> 24));`, was a dead store that the debug copy ruled out.
+- **Two `li` of loop initial values in the other order follow the order of the statements that set them, and an initializer in a declaration comes before the `for`'s own.**
+  Seen here: `s32 j = 0; s32 nearest = -1;` with `for (; j < NumBreakables; breakable++, j++)` gave the original's `li r5, 0; li r6, -1`, where `s32 nearest = -1;` with `for (j = 0; ...)` set `nearest` first (LinkBreakablesToWaveZones, 2 wrong lines to 0).
+  `for (j = 0, nearest = -1; ...)` matched too; the declaration was kept because the loop's other variable, `Breakable* breakable = BreakableArray;`, is initialized there as well.

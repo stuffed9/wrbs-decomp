@@ -57,6 +57,9 @@ When a `clrlwi`/`extsh`/`addc` appears or vanishes, or registers move with no ot
 - **A `u32` local that holds a byte-sized index can be a `u8`**, even when it is set with a cast like `(u8)svoice->id`: the code is the same, but the local's rank changes.
   Seen here: `u8 v` instead of the reference's `u32 v` (a voice index that is stored into `u8` list fields) swapped `v` and the pool base into the original's registers (VoiceSetPriority, 14 wrong lines to 6, and to 0 with `v` declared after `vps` and `i`; found by `rewrite_search.py`).
   Not DoPanningSetup after all: `s8 mstime = (s8)cstep->para[1];` matched the game (7 wrong lines to 0, by `rewrite_search.py`), but our `width` and `mstime` were swapped; the debug copy matched only with the DWARF's `u32 mstime` for the time and `s32 width = (s8)cstep->para[1];`, which match the game too (see the chained assignment below).
+- **A `(u8)` cast in a loop compare can be a `u8` local set before the loop.**
+  Seen here: `u8 weather = WeatherOrRaceIndex;` before the loop and `weather == table[i].weatherType` in it put the `clrlwi` result, the counter, the end and the table pointer in the original's registers, where `(u8)WeatherOrRaceIndex == ...` in the compare did not (HasUnlockedCourseVariantForWeatherMaybe and IsWeatherAvailableForCourse, 20 wrong lines to 0 by try_variants; for the second, a `u8` copy of its `s16` parameter).
+  Declaring the `u8` first scored 10, last 0.
 - **Values in `r3`-`r5` just before a call with no arguments are not evidence of parameters**: they are free volatile registers.
   Seen here: SynthInit kept three array addresses in `r3`-`r5` through a loop before `MacInit()`, and an earlier session had given MacInit three unused parameters for them, which put the addresses in `r6`-`r8`; `void MacInit(void)`, as in refs/pkmn-colosseum, matched both functions (26 wrong lines to 0).
 
