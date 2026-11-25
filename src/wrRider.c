@@ -631,7 +631,6 @@ void RelaxRiderJointLinks(s32 playerId) {
     }
 }
 
-// TODO: 2 lines left: f4 and f5 swap in the riderForeAftSway update.
 void UpdateRiderSwayAndLeanMaybe(s32 playerId) {
     JetSki* jetSki = &JetSkis[playerId];
     f32 delta;
@@ -666,7 +665,8 @@ void UpdateRiderSwayAndLeanMaybe(s32 playerId) {
              5.0f * (jetSki->forwardDir.x * jetSki->riderAnchorAccelMaybe.x + jetSki->forwardDir.y * jetSki->riderAnchorAccelMaybe.y +
                      jetSki->forwardDir.z * jetSki->riderAnchorAccelMaybe.z);
     stickScale = powf(0.75f, jetSki->crouchBlend);
-    jetSki->riderForeAftSway += (target - jetSki->riderForeAftSway) * lbl_802BCA80[4][jetSki->character] +
+    delta = target - jetSki->riderForeAftSway;
+    jetSki->riderForeAftSway += delta * lbl_802BCA80[4][jetSki->character] +
                                 stickScale * (s8)jetSki->input.stickY / 40.0f;
     jetSki->riderForeAftSwayRatio = jetSki->riderForeAftSway / lbl_805A4880[jetSki->character][2].x;
 }
@@ -981,7 +981,6 @@ void UpdateRiderPoseAndJoints(s32 playerId) {
     RestoreJetSkiBasis(playerId);
 }
 
-// TODO: 7 lines left: registers around `0.1f * scale` (the original loads 0.1f before the division).
 void LevelBasisRollWhenSlow(s32 playerId) {
     JetSki* jetSki = &JetSkis[playerId];
     Vec flat;
@@ -1003,9 +1002,10 @@ void LevelBasisRollWhenSlow(s32 playerId) {
     v.y = 0.7 * jetSki->leftDir.y + t * flat.y;
     v.z = 0.7 * jetSki->leftDir.z + t * flat.z;
     scale = 1.0f / sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
-    v.x = 0.9f * jetSki->leftDir.x + 0.1f * scale * v.x;
-    v.y = 0.9f * jetSki->leftDir.y + 0.1f * scale * v.y;
-    v.z = 0.9f * jetSki->leftDir.z + 0.1f * scale * v.z;
+    scale = 0.1f * scale;
+    v.x = 0.9f * jetSki->leftDir.x + scale * v.x;
+    v.y = 0.9f * jetSki->leftDir.y + scale * v.y;
+    v.z = 0.9f * jetSki->leftDir.z + scale * v.z;
     scale = 1.0f / sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
     jetSki->leftDir.x = scale * v.x;
     jetSki->leftDir.y = scale * v.y;

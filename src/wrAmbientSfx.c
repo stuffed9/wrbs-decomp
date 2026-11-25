@@ -168,6 +168,8 @@ void LoadCourseSrmFilesToAram(void) {
 }
 
 // TODO: registers (r4/r5/r6 for base, the second load and offset) and the order of the first loads
+// Tried: rewrite_search (nothing), `u32 base`, other declaration orders, s32 offset/end, no `base` local,
+// `base` set after the reverb line (all the same or worse).
 void LoadCourseSrmData(s32 course) {
     s32 idx;
     s32 i;

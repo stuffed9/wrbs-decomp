@@ -1150,6 +1150,8 @@ void CheckPlayerStuntRings(s16 player) {
 }
 
 // TODO: BreakableArray's address goes through r0 and an `mr`.
+// Tried: `ring` set in the `for` init, after x/y/z, as `&BreakableArray[0]`, both step orders (no change or worse),
+// `Breakable* ring = BreakableArray;` at the declaration (hoists the `addi` above the early return), an if-block instead of the return.
 void CheckPlayerTurboRings(s16 player) {
     Breakable* ring;
     RaceContext* ctx = &RaceContexts[player];

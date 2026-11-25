@@ -6,16 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-393 functions: 307 open, 40 improved, 46 stuck, 0 data-blocked.
+390 functions: 301 open, 40 improved, 49 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrBuoy | CheckPlayerTurboRings | 3 | struct | 2 | 0x23C | 1 |  | open |  | TODO in the source |
-| wrRider | UpdateRiderSwayAndLeanMaybe | 2 | regs |  | 0x254 | 1 |  | open |  | TODO in the source |
-| wrCourseCull | IsCullCellInFrustum | 6 | struct | 2 | 0x274 | 1 |  | open |  | TODO in the source |
-| wave | UpdateWavePatches | 3 | struct | 2 | 0x280 | 1 |  | open |  | TODO in the source |
-| wrAmbientSfx | LoadCourseSrmData | 16 | struct | 2 | 0x2D4 | 1 |  | open |  | TODO in the source |
-| wrRider | LevelBasisRollWhenSlow | 7 | struct | 2 | 0x3E4 | 1 |  | open |  | TODO in the source |
 | wrParticleTypes | DrawSnowParticles | 2 | regs |  | 0x410 | 1 |  | open |  | TODO in the source |
 | wrNameEntry | PasswordEntryDraw | 2 | struct | 2 | 0x454 | 1 |  | open |  | TODO in the source |
 | waveDraw | UpdateWaterRadialGradientTexIncremental | 85 | struct | 2 | 0x5B8 | 1 |  | open |  | TODO in the source |
@@ -397,6 +391,9 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrAnimal | UpdateFishAnimal | 3 | struct | 1 | 0xDD8 | 2 | 2026-11-25 | stuck |  | registers only, abs via mr |
 | wrAnim | UpdateAvgSpeedRingBuffer | 9 | struct | 2 | 0xA0 | 2 | 2026-11-25 | stuck |  | registers only |
 | soundstack | LoadSoundBanksToAram | 2 | regs |  | 0x184 | 2 | 2026-11-25 | stuck |  | registers only; permuter fakematch |
+| wrBuoy | CheckPlayerTurboRings | 3 | struct | 2 | 0x23C | 2 | 2026-11-25 | stuck |  | addi r0; mr for the ring pointer |
+| wrCourseCull | IsCullCellInFrustum | 6 | struct | 2 | 0x274 | 2 | 2026-11-25 | stuck |  | fmr copies of minX/minZ |
+| wrAmbientSfx | LoadCourseSrmData | 16 | struct | 2 | 0x2D4 | 2 | 2026-11-25 | stuck |  | registers only |
 | wrStatus | DrawTimeAttackRaceHUD | 3 | regs |  | 0x5DC | 2 | 2026-11-23 | stuck | buoy-miss-slide-reload | registers only: index reg of lbl_802E3794 |
 | wrRaceSfx | EvalSfxCurve | 13 | regs |  | 0x150 | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 2 | 2026-11-23 | stuck |  | registers or scheduling only |

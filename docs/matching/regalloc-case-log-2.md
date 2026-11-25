@@ -70,6 +70,9 @@ When the same operation comes out with other steps or another operand order.
 - **A result built in the register of an input that dies there is that variable reassigned.**
   Seen here: `t = t * (t * (t * (t * t))); inv = 1.0f - t;` kept the fifth power in `t`'s `f6` like the original, where `f32 p = t * (...)` gave it another register and swapped `f3` and `f6` (NameEntryUpdate, 555 masked wrong lines to 543).
   Seen here too: `fadds f6, f3, f2; fmuls f6, f6, f6` (a sum squared in place) is `rr = JETSKI_SPHERE_RADIUS + breakable->sphereRadius; rr *= rr;`, where `rr = (a + b) * (a + b)` put the sum in its own register (CollideProbeWithBreakableSpheres, 33 to 29 in `try_variants.py`).
+  Seen here too: `fdivs f7, f4, f7; fmuls f9, f3, f7` (`1.0f / len`, then `0.1f *` it) is `scale = 1.0f / sqrtf(...); scale = 0.1f * scale;`, where `0.1f * scale * v.x` at each use left 7 wrong lines and `scale *= 0.1f` left 4, with the operands of the `fmuls` swapped (LevelBasisRollWhenSlow, 7 to 0).
+- **A difference used once, whose `fsubs` lands in the register that ours gives to the next load, is a local.**
+  Seen here: `delta = target - jetSki->riderForeAftSway; sway += delta * table[c] + ...;`, reusing the `delta` of the vertical sway above it, matched where `(target - sway) * table[c]` swapped `f4` and `f5` (UpdateRiderSwayAndLeanMaybe, 2 to 0); `table[c] * (target - sway)` changed nothing.
 - **`(x & 0x7F00) >> 8` vs `(x >> 8) & 0x7F`**: both end up as the same `extrwi`, but the steps before the peephole differ, and with them the registers.
   Seen here: `(flags & 0x7F00) >> 8` put `entry->flags` in `r4` as in the original, while the other spelling gave `r3` (UpdateSoundQueue, which 6 minutes of permuter did not fix).
 - **`(c >> 16) & 0xFF` vs `c >> 16` stored to a `u8`**: the same `extrwi`, but with the mask the original's two extracts get registers of their own before the stores, and without it one register is reused between them.

@@ -190,6 +190,8 @@ s16 CheckCullGridCellMaybe(s32 x, s32 z, u8 level) {
 
 // TODO: 6 wrong lines: ours computes minX and minZ in f3/f4 and copies them to f9/f10 with `fmr`. The 0x30 bytes of
 // frame are unexplained, and they may be what explains the rest: a struct local or an inline for the bounds.
+// Tried: `Vec min, max` locals (kept on the stack, 62-78 lines), subtracting the 64 after computing max (27),
+// rewrite_search (nothing).
 s32 IsCullCellInFrustum(s32 player, s32 x, s32 z, s32 useObjectBounds) {
     f32 maxX;
     f32 maxZ;

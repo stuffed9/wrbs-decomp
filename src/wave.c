@@ -1713,11 +1713,10 @@ void SetWavePatchPlayerPosMaybe(s32 player, f32 x, f32 z, f32 dirX, f32 dirZ) {
     WavePatchArray[player].charaZ_64 = (s32)z & ~0x3F;
 }
 
-// TODO: the original builds &WavePatchArray[0] once, before the first loop, and copies it (2 instructions).
 void UpdateWavePatches(void) {
     s32 i;
     s32 buf = GameStateFrameCounter & 1;
-    WavePatch* patch = WavePatchArray;
+    WavePatch* patch;
 
     for (i = 0; i < NumWavePatches; i++) {
         WavePatchArray[i].vertsCur = WavePatchArray[i].vertsBuf[buf];
@@ -1726,7 +1725,8 @@ void UpdateWavePatches(void) {
         WavePatchArray[i].tex1Cur = WavePatchArray[i].texBuf[buf][1];
         WavePatchArray[i].colorsCur = WavePatchArray[i].colorsBuf[buf];
     }
-    for (i = 0; i < NumWavePatches; patch++, i++) {
+    for (i = 0; i < NumWavePatches; i++) {
+        patch = &WavePatchArray[i];
         CurWavePatchCamera = &Cameras[i];
         WavePatchProjMtx = Cameras[i].projMtx;
         PlayerWindowToRender = i;

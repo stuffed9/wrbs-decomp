@@ -37,6 +37,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   It is not always the fix: CheckPlayerTurboRings went from 5 to 63 with it, and PrepareBuoys and PrepareBreakables didn't change.
   It also matched three loops over `Animals` in wrAnimal (PrepareAnimalsForRender 11 to 0, DrawAnimals and DrawAnimalReflections 4 to 0), where it also fixed the order of the two increments.
   Seen here too: `b = &BreakableArray[i];` in InitBreakables (wrSetCourse, 120 wrong lines to 107, and the pointer step was 40 lines worse once the rest matched).
+  Seen here too: `patch = &WavePatchArray[i];` in the second of three loops matched UpdateWavePatches (3 to 0), where `patch = WavePatchArray` and `patch++` built the address a second time; the original builds it once and copies it into the first loop's pointer with `addi r4, r30, 0`.
   Seen here too: `jetSki = &JetSkis[i];` at the top of the body gave the original's `addi r30, r3, JetSkis@l`, where `jetSki = JetSkis;` before the loop and `jetSki++` gave `addi r0; mr r29, r0` (LoadRiderAnimsFromARAM, 23 to 0 by try_variants).
   In BuildCourseOutBuoyGrid, where the original has the same `addi rP, rBase, 0` and ours `mr`, the change did nothing: the `mr` went away when the grid loops that follow got their bounds right (see "Loop-invariant bounds" in [loops.md](loops.md)).
   In BuildProgressGates the original's `mulli r3, r0, 0x168` multiplies the `0` of the counter, which is what the start of a strength-reduced `&TrackBuoyArray[i]` looks like.
