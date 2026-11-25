@@ -33,9 +33,17 @@ How MWCC colours registers (SMS, from `CodeGen.c` and `Coloring.c`):
   If the target computes an argument in `r3` before setting `r3` up, the value was a local.
 - **Constant locals**: `li rN, K` next to `slwi rM, rV, n` where `rV` also holds `K` is one variable used twice.
 - **`mr rA, rB` where the source sets a constant comes from value numbering** (`ValueNumbering.c`): a `li` is replaced by a copy of a register that already holds the same constant.
-  It only looks through chains of blocks with a single predecessor, only in the late passes (`options == 1`), and only for virtual registers made during code generation (`gGPRCoalesceFirst` to `gGPRCoalesceLast`: locals and temps, not parameters, not temps made later by code motion).
+  It only looks through chains of blocks with a single predecessor, only in the late passes (`options == 1`), and only for virtual registers made during code generation (`gGPRCoalesceFirst` to `gGPRCoalesceLast`).
+  `Registers_BeginCoalesceWindow` (`CodeGen.c`) opens that range after the named locals and parameters get their registers, so it holds the temps, including the later live ranges of a reused local (see the next note), but not a named local's first live range.
   Seen here, not solved: `onRamp = 1;` is `mr r5, r4` from `full = 1;` in the original and `li` in ours (CpuUpdatePostFinishThrottle, GetCpuRubberBandSpeedFactor), and the reverse in PrepareSceneObjectsMaybe, where the original keeps a separate `li` for the stored 0 and ours copies it from `j = 0`.
   The release compiler's debug listing (`#pragma debug_listing`) is stubbed out, so these passes can't be watched.
+- **A loop's step register copied from its counter (`li r26, 0; addi r29, r26, 0`, where ours has `li r29, 0`) means the counter variable was used before that loop.**
+  The IR optimizer splits a local into its separate live ranges (`split_variable_range` in `IROUseDef.c`, after copy propagation and dead-store removal): the first keeps the local, and each later one becomes a compiler temp.
+  Strength reduction puts the step's `li 0` right after the counter's `li 0`, and value numbering turns it into a copy only when the counter is a temp, so only in a later live range.
+  Seen here: the submesh loops of DrawJetSkiLod0Menu, DrawJetSkiLod0Reward and DrawJetSkiLod0Night matched with the matrix base in `j` (`j = DrawJetSkiCharIdx * 20;`) instead of a `firstMtx` local, and DrawJetSkiLod3Unlit with the base in `i` and its matrix loops counting with `j` (1 wrong line to 0 each).
+  In DrawJetSkiLod3Unlit this also explains why the base is computed again after the first submesh loop: that loop overwrote it.
+  An earlier assignment whose value is propagated away doesn't count: `j = lod % 4;` used once as an index changed nothing, and holding `JetSkiLod0ObjBoneIdx[i]` in `j` changed the loads (2 to 53).
+  The other way round, a separate counter `k` for a later loop gave that loop `li` again.
 - **The store order of a chained assignment names the inner target**: `progressNodeIdx = ctx.cpuLaneNodeIdx = idx;` stores the `s16` field first and gives both the `extsh` value; the other order stored the `s32` first (CpuUpdateTargetNode).
 - **Chained assignment**: `f32 y; f32 g = y = p->y;` gives one load and one `fmr`; `f32 y = p->y; f32 g = y;` gives a temp and two copies.
   Seen here: `scene = CurScenePtr = x;` instead of `scene = x; CurScenePtr = scene;` changed the colouring of the whole function (RenderP1JetSkiShadowTexture: 166 to 28 wrong lines).

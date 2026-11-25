@@ -6,16 +6,12 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-423 functions: 348 open, 35 improved, 40 stuck, 0 data-blocked.
+419 functions: 344 open, 35 improved, 40 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
 | waveDraw | AddWaterClipTevStages | 25 | struct | 1 | 0x1D4 | 1 |  | open |  | TODO in the source |
 | wrJetSkiCpu | CpuUpdatePostFinishThrottle | 1 | struct | 1 | 0x250 | 1 |  | open |  | TODO in the source |
-| wrjetskidraw | DrawJetSkiLod0Reward | 1 | struct | 1 | 0x258 | 1 |  | open |  | TODO in the source |
-| wrjetskidraw | DrawJetSkiLod0Menu | 1 | struct | 1 | 0x26C | 1 |  | open |  | TODO in the source |
-| wrjetskidraw | DrawJetSkiLod3Unlit | 1 | struct | 1 | 0x2A4 | 1 |  | open |  | TODO in the source |
-| wrjetskidraw | DrawJetSkiLod0Night | 1 | struct | 1 | 0x2AC | 1 |  | open |  | TODO in the source |
 | wrAnimal | Vec2ToAngleDeg | 8 | struct | 1 | 0x2BC | 1 |  | open |  | TODO in the source |
 | wrjetskidraw | DrawJetSkiLod1Or2Night | 1 | struct | 1 | 0x2EC | 1 |  | open |  | TODO in the source |
 | editMesh | EditMeshMakeObjSetupDL | 32 | struct | 1 | 0x2F8 | 1 |  | open |  | TODO in the source |

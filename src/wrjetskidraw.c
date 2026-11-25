@@ -503,27 +503,22 @@ void DisableChanLighting(void) {
     GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_CLAMP, GX_AF_NONE);
 }
 
-// TODO: 1 wrong line. The original starts the submesh offset of the inner loop as a copy of j
-// (addi rX, rJ, 0) where we load 0. The permuter matches it by giving j a value before the loop
-// (j = GX_PNMTX0, used as an argument); using j for the first loop moves the problem to i, so
-// both may have had an earlier use in the original.
 void DrawJetSkiLod0Menu(void) {
     s16 i;
     s16 j;
-    s16 firstMtx;
     DisplayList* dl;
 
     CurJetSkiQv = &JetSkis[DrawJetSkiCharIdx].qvStructs[0];
     DrawJetSkiScene = CurScenePtr = CurJetSkiQv->scenePtr;
     CurTexPalette = CurJetSkiQv->texPalette;
-    firstMtx = DrawJetSkiCharIdx * 20;
+    j = DrawJetSkiCharIdx * 20;
     for (i = 0; i < 5; i++) {
         if (JetSkiLod0ObjBoneIdx[i] != -1) {
-            GXLoadPosMtxImm(JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][firstMtx + JetSkiLod0ObjBoneIdx[i]],
+            GXLoadPosMtxImm(JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][j + JetSkiLod0ObjBoneIdx[i]],
                             GXPosMtxIds[i]);
-            GXLoadNrmMtxImm3x3(JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][firstMtx + JetSkiLod0ObjBoneIdx[i]],
+            GXLoadNrmMtxImm3x3(JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][j + JetSkiLod0ObjBoneIdx[i]],
                                GXPosMtxIds[i]);
-            MTXMul(JetSkiSpecTexMtx, JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][firstMtx + JetSkiLod0ObjBoneIdx[i]],
+            MTXMul(JetSkiSpecTexMtx, JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][j + JetSkiLod0ObjBoneIdx[i]],
                    JetSkiPartSpecTexMtxs[i]);
         } else {
             GXLoadPosMtxImm(CurViewMtx, GX_PNMTX0);
@@ -1566,7 +1561,8 @@ void FreeJsrtplusAllCharacters(BOOL copyToARAM) {
     }
 }
 
-// TODO: 1 wrong line, the submesh offset as in DrawJetSkiLod0Menu.
+// TODO: 1 wrong line, the submesh offset (j needs an earlier live range, see
+// docs/matching/register-allocation.md).
 void DrawJetSkiLod0(void) {
     s16 i;
     s16 j;
@@ -1617,8 +1613,8 @@ void DrawJetSkiLod0(void) {
 
 // The jetski of the close camera: the handlebars in lod 0, the rest in lod 1, and the translucent
 // parts of the rider now or, in most animations, after everything else.
-// TODO: the submesh offset as in DrawJetSkiLod0Menu, and registers in the loops of objects 2 to 4
-// or 10 to 16.
+// TODO: registers in the loops of objects 2 to 4 or 10 to 16, and the submesh offset
+// (j needs an earlier live range, see docs/matching/register-allocation.md).
 void DrawJetSkiCloseCam(void) {
     s16 i;
     s16 j;
@@ -1726,7 +1722,8 @@ void DrawJetSkiCloseCam(void) {
 }
 
 // The objects 6 to 16 of the close camera's jetski, translucent
-// TODO: the submesh offset as in DrawJetSkiLod0Menu, and the registers of the last loop.
+// TODO: the registers of the last loop, and the submesh offset (j needs an earlier live range,
+// see docs/matching/register-allocation.md).
 void DrawCloseCamRiderTranslucentParts(void) {
     s16 i;
     s16 j;
@@ -1790,24 +1787,22 @@ void DrawCloseCamRiderTranslucentParts(void) {
     GXSetChanMatColor(GX_COLOR0A0, JetSkiMatColor);
 }
 
-// TODO: 1 wrong line, the submesh offset as in DrawJetSkiLod0Menu.
 void DrawJetSkiLod0Night(void) {
     s16 i;
     s16 j;
-    s16 firstMtx;
     DisplayList* dl;
 
     CurJetSkiQv = &JetSkis[DrawJetSkiCharIdx].qvStructs[0];
     DrawJetSkiScene = CurScenePtr = CurJetSkiQv->scenePtr;
     CurTexPalette = CurJetSkiQv->texPalette;
-    firstMtx = DrawJetSkiCharIdx * 20;
+    j = DrawJetSkiCharIdx * 20;
     for (i = 0; i < 5; i++) {
         if (JetSkiLod0ObjBoneIdx[i] != -1) {
-            GXLoadPosMtxImm(JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][firstMtx + JetSkiLod0ObjBoneIdx[i]],
+            GXLoadPosMtxImm(JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][j + JetSkiLod0ObjBoneIdx[i]],
                             GXPosMtxIds[i]);
-            GXLoadNrmMtxImm3x3(JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][firstMtx + JetSkiLod0ObjBoneIdx[i]],
+            GXLoadNrmMtxImm3x3(JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][j + JetSkiLod0ObjBoneIdx[i]],
                                GXPosMtxIds[i]);
-            MTXMul(JetSkiSpecTexMtx, JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][firstMtx + JetSkiLod0ObjBoneIdx[i]],
+            MTXMul(JetSkiSpecTexMtx, JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][j + JetSkiLod0ObjBoneIdx[i]],
                    JetSkiPartSpecTexMtxs[i]);
         } else {
             GXLoadPosMtxImm(CurViewMtx, GX_PNMTX0);
@@ -1835,24 +1830,22 @@ void DrawJetSkiLod0Night(void) {
     }
 }
 
-// TODO: 1 wrong line, the submesh offset as in DrawJetSkiLod0Menu.
 void DrawJetSkiLod0Reward(void) {
     s16 i;
     s16 j;
-    s16 firstMtx;
     DisplayList* dl;
 
     CurJetSkiQv = &JetSkis[DrawJetSkiCharIdx].qvStructs[0];
     DrawJetSkiScene = CurScenePtr = CurJetSkiQv->scenePtr;
     CurTexPalette = CurJetSkiQv->texPalette;
-    firstMtx = DrawJetSkiCharIdx * 20;
+    j = DrawJetSkiCharIdx * 20;
     for (i = 0; i < 5; i++) {
         if (JetSkiLod0ObjBoneIdx[i] != -1) {
-            GXLoadPosMtxImm(JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][firstMtx + JetSkiLod0ObjBoneIdx[i]],
+            GXLoadPosMtxImm(JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][j + JetSkiLod0ObjBoneIdx[i]],
                             GXPosMtxIds[i]);
-            GXLoadNrmMtxImm3x3(JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][firstMtx + JetSkiLod0ObjBoneIdx[i]],
+            GXLoadNrmMtxImm3x3(JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][j + JetSkiLod0ObjBoneIdx[i]],
                                GXPosMtxIds[i]);
-            MTXMul(JetSkiSpecTexMtx, JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][firstMtx + JetSkiLod0ObjBoneIdx[i]],
+            MTXMul(JetSkiSpecTexMtx, JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][j + JetSkiLod0ObjBoneIdx[i]],
                    JetSkiPartSpecTexMtxs[i]);
         } else {
             GXLoadPosMtxImm(CurViewMtx, GX_PNMTX0);
@@ -1876,8 +1869,8 @@ void DrawJetSkiLod0Reward(void) {
     }
 }
 
-// TODO: the submesh offset as in DrawJetSkiLod0Menu, and registers in the loops of objects 2 to 4
-// or 10 to 16.
+// TODO: registers in the loops of objects 2 to 4 or 10 to 16, and the submesh offset
+// (j needs an earlier live range, see docs/matching/register-allocation.md).
 void DrawJetSkiCloseCamNight(void) {
     s16 i;
     s16 j;
@@ -1978,7 +1971,8 @@ void DrawJetSkiCloseCamNight(void) {
     GXSetChanMatColor(GX_COLOR0A0, JetSkiMatColor);
 }
 
-// TODO: the submesh offset as in DrawJetSkiLod0Menu, and the registers of the last loop.
+// TODO: the registers of the last loop, and the submesh offset (j needs an earlier live range,
+// see docs/matching/register-allocation.md).
 void DrawCloseCamRiderTranslucentPartsNight(void) {
     s16 i;
     s16 j;
@@ -2042,7 +2036,8 @@ void DrawCloseCamRiderTranslucentPartsNight(void) {
     GXSetChanMatColor(GX_COLOR0A0, JetSkiMatColor);
 }
 
-// TODO: 1 wrong line, the submesh offset as in DrawJetSkiLod0Menu.
+// TODO: 1 wrong line, the submesh offset (j needs an earlier live range, see
+// docs/matching/register-allocation.md).
 void DrawJetSkiLod1Or2(void) {
     s16 i;
     s16 j;
@@ -2089,7 +2084,8 @@ void DrawJetSkiLod1Or2(void) {
     }
 }
 
-// TODO: 1 wrong line, the submesh offset as in DrawJetSkiLod0Menu.
+// TODO: 1 wrong line, the submesh offset (j needs an earlier live range, see
+// docs/matching/register-allocation.md).
 void DrawJetSkiCloseCamLod1Or2(void) {
     s16 i;
     s16 j;
@@ -2192,7 +2188,8 @@ void DrawJetSkiCloseCamLod1Or2(void) {
     GXSetChanMatColor(GX_COLOR0A0, JetSkiMatColor);
 }
 
-// TODO: 1 wrong line, the submesh offset as in DrawJetSkiLod0Menu.
+// TODO: 1 wrong line, the submesh offset (j needs an earlier live range, see
+// docs/matching/register-allocation.md).
 void DrawCloseCamRiderTranslucentPartsLod1Or2(void) {
     s16 i;
     s16 j;
@@ -2256,7 +2253,8 @@ void DrawCloseCamRiderTranslucentPartsLod1Or2(void) {
     GXSetChanMatColor(GX_COLOR0A0, JetSkiMatColor);
 }
 
-// TODO: 1 wrong line, the submesh offset as in DrawJetSkiLod0Menu.
+// TODO: 1 wrong line, the submesh offset (j needs an earlier live range, see
+// docs/matching/register-allocation.md).
 void DrawJetSkiLod1Or2Night(void) {
     s16 i;
     s16 j;
@@ -2298,7 +2296,8 @@ void DrawJetSkiLod1Or2Night(void) {
     }
 }
 
-// TODO: 1 wrong line, the submesh offset as in DrawJetSkiLod0Menu.
+// TODO: 1 wrong line, the submesh offset (j needs an earlier live range, see
+// docs/matching/register-allocation.md).
 void DrawJetSkiCloseCamLod1Or2Night(void) {
     s16 i;
     s16 j;
@@ -2396,19 +2395,17 @@ void DrawJetSkiCloseCamLod1Or2Night(void) {
     GXSetChanMatColor(GX_COLOR0A0, JetSkiMatColor);
 }
 
-// TODO: 1 wrong line: the submesh offset as in DrawJetSkiLod0Menu.
 void DrawJetSkiLod3Unlit(void) {
     s16 j;
     s16 i;
-    s16 firstMtx;
     DisplayList* dl;
 
     CurJetSkiQv = &JetSkis[DrawJetSkiCharIdx].qvStructs[(s16)(JetSkiLodPerWindow[PlayerWindowToRender][DrawJetSkiCharIdx] % 4)];
-    firstMtx = DrawJetSkiCharIdx * 20;
+    i = DrawJetSkiCharIdx * 20;
     DrawJetSkiScene = CurScenePtr = CurJetSkiQv->scenePtr;
     CurTexPalette = CurJetSkiQv->texPalette;
-    for (i = 0; i < 10; i++) {
-        GXLoadPosMtxImm(JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][firstMtx + i], GXPosMtxIds[i]);
+    for (j = 0; j < 10; j++) {
+        GXLoadPosMtxImm(JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][i + j], GXPosMtxIds[j]);
     }
     for (i = 0; i < 10; i++) {
         DrawJetSkiCurGeom = (GeomStruct*)DrawJetSkiScene->objectPtrArray[i];
@@ -2420,9 +2417,9 @@ void DrawJetSkiLod3Unlit(void) {
             GXCallDisplayList(DrawJetSkiCurGeom->subMeshes[j].dl->data, DrawJetSkiCurGeom->subMeshes[j].dl->size);
         }
     }
-    firstMtx = DrawJetSkiCharIdx * 20;
-    for (i = 10; i < 20; i++) {
-        GXLoadPosMtxImm(JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][firstMtx + i], GXPosMtxIds[i % 10]);
+    i = DrawJetSkiCharIdx * 20;
+    for (j = 10; j < 20; j++) {
+        GXLoadPosMtxImm(JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][i + j], GXPosMtxIds[j % 10]);
     }
     for (i = 10; i < DrawJetSkiScene->numObjects; i++) {
         DrawJetSkiCurGeom = (GeomStruct*)DrawJetSkiScene->objectPtrArray[i];
@@ -2554,7 +2551,8 @@ void UpdateDolphinModeAnim(void) {
 }
 
 // The rider in lod 0 (objects 0 and 1 of the jetski model), and the dolphin
-// TODO: 1 wrong line: the submesh offset as in DrawJetSkiLod0Menu.
+// TODO: 1 wrong line, the submesh offset (j needs an earlier live range, see
+// docs/matching/register-allocation.md).
 void DrawRiderOnDolphin(void) {
     s16 j;
     s16 i;
