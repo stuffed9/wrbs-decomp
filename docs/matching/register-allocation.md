@@ -46,8 +46,9 @@ How MWCC colours registers (SMS, from `CodeGen.c` and `Coloring.c`):
   It also matched DrawRiderOnDolphinNight, which had been left at 34 wrong lines of registers with no submesh-offset difference at all.
   The other spelling that makes the counter a temp, the submesh loop in an inlined `static` helper with its own `s16 j` and a `firstMtx` local for the base, gave the copy too but wrong registers in every function tried (12 to 50 lines, registers only), so the reuse is the better fit.
   In DrawJetSkiLod0 the helper left only `j` and its step register swapped (6 lines); rewrite_search found nothing, a helper that draws a whole object scored the same, and the permuter got nothing below its base score in 3 minutes with our weights and 5 minutes (70,000 iterations) with `--all-passes`.
-  The compiler explains why: temps get their registers in the order of the `locals` list, and `CParser_NewLocalDataObject` (`CParser.c`) prepends each new local, so the newest temp comes first.
-  An inlined local is made by `NewInlineVar` (`CInline.c`) when the call is inlined, during parsing, so the temps that the IR optimizer makes later come before it; a split live range is made by the last IR step, so it comes before every other temp.
+  Not explained.
+  In a minimal scratch function (one matrix loop, one draw loop), no helper spelling gave the reuse's code: with or without a `dl` local in the helper, its declaration order, a `first` local or a second helper for the matrix loop, and there the helper even computed the step as `mulli rD, rJ, 0xc` instead of a copy.
+  So the order of temps in the `locals` list (`CParser_NewLocalDataObject` prepends each new local, `NewInlineVar` makes inlined locals during parsing) is not the whole story.
   The base is computed again only right after a submesh loop, never with no loop in between, which fits the reuse too (but also fits copy-pasted blocks).
   An earlier assignment whose value is propagated away doesn't count: `j = lod % 4;` used once as an index changed nothing, and holding `JetSkiLod0ObjBoneIdx[i]` in `j` changed the loads (2 to 53).
   The other way round, a separate counter `k` for a later loop gave that loop `li` again.
