@@ -6,7 +6,7 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-409 functions: 333 open, 36 improved, 40 stuck, 0 data-blocked.
+408 functions: 332 open, 36 improved, 40 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -16,7 +16,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | editMesh | EditMeshMakeObjSetupDL | 32 | struct | 1 | 0x2F8 | 1 |  | open |  | TODO in the source |
 | waveBG | WaveBGUpdateProgressiveScanPrompt | 4 | struct | 1 | 0x360 | 1 |  | open |  | TODO in the source |
 | wrjetskidraw | DrawJetSkisAllWindows | 2 | struct | 1 | 0x388 | 1 |  | open |  | TODO in the source |
-| wrjetskidraw | DrawRiderOnDolphinNight | 34 | struct | 1 | 0x3B8 | 1 |  | open |  | TODO in the source |
 | wrStatus | DrawLapTextMultiplayerHUD | 63 | struct | 1 | 0x458 | 1 |  | open |  | TODO in the source |
 | wrjetskidraw | DrawJetSkis | 2 | struct | 1 | 0x4BC | 1 |  | open |  | TODO in the source |
 | wrjetski | PlayerControlJetSki | 11 | struct | 1 | 0x6B8 | 1 |  | open |  | TODO in the source |

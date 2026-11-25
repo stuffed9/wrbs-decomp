@@ -2586,29 +2586,27 @@ void DrawRiderOnDolphin(void) {
     }
 }
 
-// TODO: registers.
 void DrawRiderOnDolphinNight(void) {
     s16 i;
     s16 j;
-    s16 firstMtx;
     DisplayList* dl;
 
     CurJetSkiQv = &JetSkis[DrawJetSkiCharIdx].qvStructs[0];
     DrawJetSkiScene = CurScenePtr = CurJetSkiQv->scenePtr;
     CurTexPalette = CurJetSkiQv->texPalette;
-    firstMtx = DrawJetSkiCharIdx * 20;
-    for (i = 0; i < 2; i++) {
-        if (JetSkiLod0ObjBoneIdx[i] != -1) {
-            GXLoadPosMtxImm(JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][firstMtx + JetSkiLod0ObjBoneIdx[i]],
-                            GXPosMtxIds[i]);
-            GXLoadNrmMtxImm3x3(JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][firstMtx + JetSkiLod0ObjBoneIdx[i]],
-                               GXPosMtxIds[i]);
-            MTXMul(JetSkiSpecTexMtx, JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][firstMtx + JetSkiLod0ObjBoneIdx[i]],
-                   JetSkiPartSpecTexMtxs[i]);
+    i = DrawJetSkiCharIdx * 20;
+    for (j = 0; j < 2; j++) {
+        if (JetSkiLod0ObjBoneIdx[j] != -1) {
+            GXLoadPosMtxImm(JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][i + JetSkiLod0ObjBoneIdx[j]],
+                            GXPosMtxIds[j]);
+            GXLoadNrmMtxImm3x3(JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][i + JetSkiLod0ObjBoneIdx[j]],
+                               GXPosMtxIds[j]);
+            MTXMul(JetSkiSpecTexMtx, JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][i + JetSkiLod0ObjBoneIdx[j]],
+                   JetSkiPartSpecTexMtxs[j]);
         } else {
             GXLoadPosMtxImm(CurViewMtx, GX_PNMTX0);
             GXLoadNrmMtxImm3x3(ViewNrmMtxPerWindow[DrawJetSkiCharIdx], GX_PNMTX0);
-            MTXMul(JetSkiSpecTexMtx, ViewNrmMtxPerWindow[DrawJetSkiCharIdx], JetSkiPartSpecTexMtxs[i]);
+            MTXMul(JetSkiSpecTexMtx, ViewNrmMtxPerWindow[DrawJetSkiCharIdx], JetSkiPartSpecTexMtxs[j]);
         }
     }
     for (i = 0; i < 2; i++) {
