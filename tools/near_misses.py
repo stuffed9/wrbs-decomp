@@ -9,7 +9,7 @@ than score_unit.py, which starts func_diff.py per function).
 For each function with 1 to --max wrong lines (symbol names masked, default 40), it prints the count and a kind:
 
   regs     only register numbers differ (see docs/matching/register-allocation.md)
-  frame    only r1 offsets and the frame size differ (see docs/matching/stack-frame.md)
+  frame    only r1 offsets and the frame size differ (see docs/matching/stack-frame.md and stack-layout.md)
   regs+fr  only registers and the frame differ
   struct   instructions or operands differ; the number after it counts the lines still wrong with registers
            and r1 offsets masked, which is what to fix first

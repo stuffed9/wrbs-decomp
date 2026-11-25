@@ -1,0 +1,51 @@
+# Addresses
+
+How an address is built: index arithmetic, field offsets folded into a displacement or kept in a base register, pointer locals against indexing, `sda21` against `lis; addi`, one array against separate objects.
+Split from [loads-stores-cse.md](loads-stores-cse.md), which has the extra and missing loads.
+Pooled bases are in [pooling.md](pooling.md), pointers stepped in loops in [loop-pointers.md](loop-pointers.md), and the registers of pointer locals in [regalloc-case-log.md](regalloc-case-log.md#pointer-locals-vs-indexing).
+Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
+
+- **`mulli rT, rI, size; addi rT, rT, k * size; add rT, rBase, rT` is `p + k + i`, not `&p[k + i]`.**
+  The index form adds first (`addi rT, rI, k; mulli rT, rT, size; add`).
+  Seen here: `DrawTexturedQuad(ResultSpriteTable + 9 + JetSkis[i].character)` (and `+ 8 + rank`, `+ 47 + winner`) in DrawMultiplayerResultsScreen and DrawChampionshipResultsScreen; `&(ResultSpriteTable + 9)[i]` and `&ResultSpriteTable[i] + 9` compile the same, `&ResultSpriteTable[i + 9]` doesn't.
+  A store like `ResultSpriteTable[8 + i].color = c` folds the constant into the offset either way.
+- **`addi rT, rI4, 8; stwx rV, rBase, rT` is a byte offset `*(T**)(base + 8 + i * 4)`, not `((T**)(base + 8))[i]`** (which keeps `base + 8` in a register).
+  Seen here: `*(AnimTrack**)(data + sizeof(AnimData) + i * sizeof(AnimTrack*)) = track;` in a function that computes every other address in bytes too (LoadAnimalAnimation, 115 wrong lines to 39 by try_variants).
+- **A pointer to the element, not its field**: `add rE, rBase, rJ8; lwz r0, 0x4(rE)` is `entry = &list->entries[j]; entry->data = ...`, while `list->entries[j].data` folds the field offset into the index first (`addi r6, rJ8, 0x4; add r6, rBase, r6; lwz r0, 0x0(r6)`).
+  Seen here: 71 wrong lines to 38 in `LoadSongBank`.
+- **A register set to `rowPointer + offset` once per outer iteration, with small displacements off it, is a pointer local to a sub-array.**
+  Seen here: `addi r24, rM, 0x390` from the strength-reduced `sJetSkiViewPosMtx[i]`, then `0x0(r24)` to `0x28(r24)`, is `mtx = sJetSkiViewPosMtx[i][19];`, where `sJetSkiViewPosMtx[i][19][r][c]` at each use folded `0x390` into every displacement (UpdateJetSkiSprayParticles, 875 masked wrong lines to 660).
+- **`lwz a; lwz b; slwi a, 2; add b, a; slwi 1; add base` (the index summed before the base is added) is a flat `table[a * 4 + b]`.**
+  A 2D `table[a][b]` adds `a * 8` to the base first, then `b * 2`.
+  Seen here: `CustomColorDescriptors[character * 4 + customColorIdx]` gave the original's order, and `[character][customColorIdx]` did not (DrawMultiplayerCharSelectPickPanel, 118 wrong lines to 116; the rest was registers).
+  Seen here the other way: `add base, a*6; add b*3; add c; add d` is a 3D `u8 table[2][2][3]` indexed `[dy > 0][dx < 0][(s > 0.4142f) + (s > 4.511f)]`; the flat `table[(dy > 0) * 6 + (dx < 0) * 3 + ...]` added the last two terms first (UpdateRainDroplets, 399 wrong lines to 244).
+- **A global base vs a local base**: `lwz rX, 0xNN(rBase)` everywhere in the target, but `addi rT, rBase, 0xNN; lwz rX, 0(rT)` in ours, means the target's base was a local or a parameter and ours is the global.
+  The reverse means we added a local that the original didn't have.
+- **`addi rT, rBase, 0xNN` for a field of a table entry, kept across statements, means the source indexes the table every time.**
+  Seen here: `lbl_805A4640.dims[skeleton].unk28` in each statement gave the original's `addi` bases for 0x28, 0x34 and 0x3C, where a `dims` pointer local loads `0x28(r3)` directly (InitRiderJointsFromPoseMaybe, 132 wrong lines to 0; FillRiderJointsFromPoseMaybe with `JetSkis[playerId]` in place of a `jetSki` local, 140 to 8).
+  `T* p = &Global;` propagates back into the global, so it doesn't help.
+- **`addi rT, rS, 0x10; lwz 0x4(rT); lwz 0x0(rT)` for two fields of a struct embedded in another is a pointer local to the embedded struct.**
+  Seen here: `dl = &DrawJetSkiCurGeom->setup; GXCallDisplayList(dl->setupDL, dl->setupDLSize & 0xFFFF);` matched, where `DrawJetSkiCurGeom->setup.setupDL` folds the offsets into `0x10(r3)` and `0x14(r3)` (DrawJetSkiLod0Menu, 8 wrong lines to 2; the same `dl` for the sub-mesh lists in the loop took the last one).
+  A `static inline` taking a `DisplayList*` also gives the `addi`, but rotated the registers (33 lines).
+- **The original computes `(i + 1) * 4 + 4` and `(i - 32) * 8` from `i` in each iteration, where ours folds them into a strength-reduced pointer** (not solved).
+  Seen here: in CopyJsrgeousToARAM, `*(u32*)((u8*)file->addr + (i + 1) * 4 + 4)` gave the original's loads of the header where `offsets[i + 1]` of a struct (or `((u32*)addr)[i + 2]`) folded them (156 to 138), and `JsrtplusAramFiles[(s32)(i - 32)]` gave the rest (138 to 6), but `i` is unsigned (`cmplwi`), and an `s32` or `int` `i` is worse (140).
+- **`addi rZ, rA, 8` kept for a later `lfs 0x0(rZ)`, while an earlier load uses `0x8(rA)`, is a repeated array expression with no pointer local.**
+  The address stays CSE'd across a store that kills the CSE of the loaded value, so `x` is reused from its register and `z` is loaded again.
+  Seen here: `Table[CourseId][i][2]` written out each time matched, and a pointer local dropped the `addi` (DrawAspenLakeMistMaybe, 3 wrong lines to 0).
+- **A `lis; addi` per element where ours adds offsets to one base are separate objects, not one array.**
+  Seen here: `&lbl_8033C3B8[2]`, `[1]`, `[0]` and `[3]` came out as `addi rN, rBase, 0x80`... from one base, and four `extern WorldOBB` objects (dtk had already split them, 0x40 bytes each) gave the original's four addresses (InitBreakables, 107 wrong lines to 32).
+  Check `symbols.txt` for a symbol at each element's address before writing an array of another TU's data.
+- **The address of the second element kept in a register across a call, where the original recomputes it from the pool base, is two objects, not a 2-element array.**
+  Seen here: with `Vec JetSkiLightPos[2]`, `&JetSkiLightPos[1]` passed to `PSMTXMultVec` stayed in a callee-saved register and `[1].x` was read through it; two globals `Vec JetSkiLight0Pos, JetSkiLight1Pos` (like the weather's `jetSkiLight0Pos`/`jetSkiLight1Pos` fields) matched, 14 wrong lines to 0, in the same pool (SetupJetSkiLighting).
+- **An `sda21` `lwz` of a table's base where ours builds it with `lis; addi` is a pointer global, not an array.**
+  Seen here: `AnimalDefinitions` is a 4-byte `.sbss` pointer, which wrGhost declared right and wrCollision as `AnimalDefinition[]` (CollideProbeWithAnimalSpheres); `symbols.txt` gives the size.
+- **`li rX, Sym@sda21` (or an `sda21` load) where ours builds `lis; addi` can be a small array declared without a size.**
+  `extern s8 CameraCutFlag[];` is addressed with `lis; addi`, since MWCC can't know it fits in `.sdata`; `extern s8 CameraCutFlag[4];` gives the original's `li r3, CameraCutFlag@sda21; stbx` (SetEndOfRaceCameraShot, 5 wrong lines to 0).
+- **`lis rH; lwz rX, Sym@l(rH)` for the first field of a global, where ours builds `lis; addi` and loads `0x0(rT)`, can be a local copy of that field that the original uses less than ours.**
+  Seen here: with `offsets = courseEnvFileContents[0].addr` read for two offsets, passing `(u8*)courseEnvFileContents[0].addr + buoysOffset` to the call matched, where `(u8*)offsets + buoysOffset` built the address with `addi` (InitRaceLayoutFromEnvFile, 6 wrong lines to 0; the next call already re-read the global).
+- **`add rT, rBase, rIdx; lwz rX, 0(rT)` where ours has `lwzx rX, rBase, rIdx` can come from the spelling of the constant: `!= 0xFFFFFFFF` against a `u32` field, not `!= (u32)-1`.**
+  Seen here: the "next stream" test in SndStreamFree (6 wrong lines to 0) and SndStreamDeactivate (21 to 0, with `u32 i`; `s32 i` was a worse lead from rewrite_search).
+  SndStreamActivate in the same file matches with `(u32)-1`, so the original mixed both spellings.
+  Not solved: SndStreamFrq still rotates its registers with either spelling.
+- **Stores at small offsets from a second register (`addi r9, r10, 0x750` then `stw r0, 0x1E0(r9)`) next to stores at full offsets from the struct (`stw r0, 0x930(r10)`) are a pointer local to an array member, used for some of the accesses only.**
+  Seen here: `RiderJoint* joints = jetSki->riderJoints;`, with the first four stores through `jetSki->riderJoints[N]` and the rest through `joints[N]` (SetRiderJointModesForAnimFrame); with `jetSki->riderJoints[N]` everywhere, MWCC used one base register for all and 49 lines were wrong instead of 2.

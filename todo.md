@@ -116,7 +116,7 @@ Linked (`Matching`) TUs have no entry.
   function that matches on one of these but not the others.
 - `tools/rewrite_search.py` searches the source-level fixes of `docs/matching/` (see docs/matching/tools.md); add a rewrite kind to it when a new note describes a source change that could be tried mechanically.
   Not covered yet: register-only differences (the remaining near-misses, like `RegisterAnimalPrisms` and `DrawHeadIconGridHUD`, are all of that kind), a pointer local for an array element, inlined helpers that don't exist yet, and loop shapes.
-  Two fixes found by hand on top of its leads could be kinds: the order of the steps of a `for` (`dst++, src++, j++`), and `x * (1.0f / n)` as `x / n.0f` (both in docs/matching/loops.md and in UpdateBreakables).
+  Two fixes found by hand on top of its leads could be kinds: the order of the steps of a `for` (`dst++, src++, j++`), and `x * (1.0f / n)` as `x / n.0f` (both in docs/matching/loop-pointers.md and loops.md, and in UpdateBreakables).
   `tools/rewrite_batch.py` runs it over every near miss; rerun it after other work, since a fix to a shared callee can open new leads.
 
 ## Decomp

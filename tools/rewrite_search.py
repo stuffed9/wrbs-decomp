@@ -58,10 +58,10 @@ TMP_DIR = os.path.join("build", "permuter", "tmp", "rewrite")  # excluded from a
 # kind -> (what it does, where the idea comes from)
 KINDS = {
     "decl_order": ("moves one declaration of a block (every order when the block has at most 5)",
-                   "stack-frame.md: Locals that live in registers still move a stack array"),
+                   "stack-layout.md: Locals that live in registers still move a stack array"),
     "hoist_block_decls": ("moves the declarations of an inner block to the top of the function, at each "
                           "position, with their initializers left as assignments",
-                          "stack-frame.md: Block-scope locals moved to the top of the function"),
+                          "stack-layout.md: Block-scope locals moved to the top of the function"),
     "split_init": ("`T x = e;` becomes `T x;` and `x = e;` after the declarations",
                    "stack-frame.md: `T x = f();` vs `T x; x = f();`"),
     "merge_init": ("a leading `x = e;` becomes the initializer of `x`",
@@ -78,7 +78,7 @@ KINDS = {
     "incdec": ("`x++;`, `++x;`, `x += 1;` and `x = x + 1;` (and the `--` forms) as each other",
                "loads-stores-cse.md (reloads after a store)"),
     "int_type": ("changes the integer type of a local (s16, s32, u16, u32, u8, s8)",
-                 "compiler-facts.md, regalloc-case-log.md (types)"),
+                 "types-and-arguments.md, regalloc-case-log-2.md (types)"),
     "swap_stmts": ("swaps two adjacent statements that don't depend on each other",
                    "loads-stores-cse.md: Loads through pointers ... were written before those stores"),
     "pad_remove": ("removes `PAD_STACK(n);` or `u8 _[n];`", "CLAUDE.md: Fakematches (PAD_STACK is a placeholder)"),

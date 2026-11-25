@@ -1,7 +1,7 @@
 # Register allocation: case log
 
 Cases from single functions, grouped by the source change that fixed them.
-The last four sections are in [regalloc-case-log-2.md](regalloc-case-log-2.md).
+The last five sections are in [regalloc-case-log-2.md](regalloc-case-log-2.md) and [regalloc-case-log-3.md](regalloc-case-log-3.md).
 Find the section for your diff's symptom and skim its bold lead-ins.
 Read [register-allocation.md](register-allocation.md) first: it has the method and how MWCC colours registers.
 Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
@@ -15,8 +15,8 @@ Sections, in the order to try them:
 - [Loop counters](regalloc-case-log-2.md#loop-counters): when later loops have the wrong registers, or counters spill to the stack.
 - [Types](regalloc-case-log-2.md#types): when a `clrlwi`/`extsh`/`addc` appears or vanishes, or registers move with no other difference.
 - [Expression spelling](regalloc-case-log-2.md#expression-spelling): when the same operation comes out with other steps or another operand order.
-- [Clamps and ternaries](regalloc-case-log-2.md#clamps-and-ternaries): when the `mr`/`fmr` around a compare and a branch is in another place.
-- [Assignment in a condition](regalloc-case-log-2.md#assignment-in-a-condition): when a value is compared right after it is stored, with no reload.
+- [Clamps and ternaries](regalloc-case-log-3.md#clamps-and-ternaries): when the `mr`/`fmr` around a compare and a branch is in another place.
+- [Assignment in a condition](regalloc-case-log-3.md#assignment-in-a-condition): when a value is compared right after it is stored, with no reload.
 
 ## Statement order and splitting
 

@@ -46,16 +46,20 @@ Each one starts with a line on what it covers.
 
 | You see | Read |
 |---|---|
-| Only register numbers differ | [register-allocation.md](matching/register-allocation.md), then [regalloc-case-log.md](matching/regalloc-case-log.md) and [regalloc-case-log-2.md](matching/regalloc-case-log-2.md) |
+| Only register numbers differ | [register-allocation.md](matching/register-allocation.md), then [regalloc-case-log.md](matching/regalloc-case-log.md), [regalloc-case-log-2.md](matching/regalloc-case-log-2.md) and [regalloc-case-log-3.md](matching/regalloc-case-log-3.md) |
 | Two independent instructions in another order | [register-allocation.md](matching/register-allocation.md) (Instruction order) |
-| The frame size or `r1` offsets differ | [stack-frame.md](matching/stack-frame.md) |
-| An extra or missing load, an address built another way | [loads-stores-cse.md](matching/loads-stores-cse.md) |
+| The frame size differs | [stack-frame.md](matching/stack-frame.md) |
+| The `r1` offsets of locals differ, or a gap in the frame | [stack-layout.md](matching/stack-layout.md) |
+| An extra or missing load, loads and stores in another order | [loads-stores-cse.md](matching/loads-stores-cse.md) |
+| An address built another way: `addi` against a folded offset, `lis; addi` against `sda21`, the index terms in another order | [addressing.md](matching/addressing.md) |
 | A local on the stack where ours has a register (or the reverse), a `volatile` reload, a stack store never loaded back | [locals-in-memory.md](matching/locals-in-memory.md) |
 | A `bl` where the original inlines, or the reverse | [inlining.md](matching/inlining.md) |
 | Branches in another order or shape, an early return, a flag from a condition | [control-flow.md](matching/control-flow.md) |
 | A switch or jump table, a range check, a ternary or clamp | [switches-and-ternaries.md](matching/switches-and-ternaries.md) |
-| Loop unrolling, a kept guard, pointer steps | [loops.md](matching/loops.md) |
-| `extsh`/`clrlwi`/`cmpwi` vs `cmplwi`, float constants, casts, a missing prototype | [compiler-facts.md](matching/compiler-facts.md) |
+| Loop unrolling, a kept guard, the counter type | [loops.md](matching/loops.md) |
+| Pointer steps in a loop, strength reduction, a table indexed against walked with a pointer | [loop-pointers.md](matching/loop-pointers.md) |
+| `extsh`/`clrlwi`/`cmpwi` vs `cmplwi`, casts, a missing prototype, a call argument | [types-and-arguments.md](matching/types-and-arguments.md) |
+| Float constants and conversions, an operand order of `fmuls`, the compiler version and flags | [compiler-facts.md](matching/compiler-facts.md) |
 | `.data`/`.bss`/`.sdata` order or size, TU boundaries | [data-and-sections.md](matching/data-and-sections.md) |
 | A pooled base (`...bss.0` + offset), struct vs separate objects, pool offsets | [pooling.md](matching/pooling.md) |
 | Everything else is stuck | `tools/rewrite_search.py` first (see [tools.md](matching/tools.md)), then `tools/try_variants.py` and [permuter.md](matching/permuter.md) |
@@ -63,7 +67,7 @@ Each one starts with a line on what it covers.
 | How to run a tool | [tools.md](matching/tools.md) |
 | All functions match and the TU is next | [linking-a-tu.md](matching/linking-a-tu.md) |
 
-[regalloc-case-log.md](matching/regalloc-case-log.md) and its second part are the largest files.
+[regalloc-case-log.md](matching/regalloc-case-log.md) and its parts 2 and 3 are the largest files.
 It is grouped by the source change to try (statement order, named locals, pointer locals, parameters, counters, types...), and its top lists the sections with their symptoms: read that list, then only the section that fits.
 
 ## Adding a note

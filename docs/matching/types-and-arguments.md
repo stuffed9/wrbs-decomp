@@ -1,0 +1,82 @@
+# Types and arguments
+
+Integer types and signedness (`extsh`/`clrlwi`, `cmpwi` against `cmplwi`), `char`, casts, the widths of parameters and locals, prototypes, call arguments and structs passed by value.
+Split from [compiler-facts.md](compiler-facts.md), which has the compiler version and flags and the float facts.
+Registers that move with `int` against `s32` locals are in [regalloc-case-log-2.md](regalloc-case-log-2.md#types).
+Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
+
+- **A call through `extsh rN, rM` with an `s16` variable means the parameter is `s32`**; `mr`/`addi rN, rM, 0` means it is `s16`, and a callee that indexes with the parameter without `extsh` confirms `s32` (UpdateRaceJetSkis and its callees in wrjetski).
+  Seen here too, for a clamp: the original computes `bumpIdx + 1` and copies it back with `mr`, with no `extsh` before the call that takes it; `s16 bumpIdx` assigned `bumpIdx + 1 >= 10 ? bumpIdx : bumpIdx + 1` gave an `extsh`, and the result in a new `s32 nextIdx` removed it (SetupWaterSurfaceDraw; one `mr` against the original's `addi rN, rM, 0` is left, not solved).
+  Seen here: `v = (s32)f;` stores the result twice when `v` is a `long`, once when it's an `int` (UpdateRumbleFromImpacts uses both).
+  SMS measured the opposite (`int` twice, `s32` once; `MSHandle::MSACos`).
+  TODO: find out why; it may depend on how the value is used afterwards, or on C vs C++.
+- **In C++, a comparison assigned to a `u32` adds `clrlwi rX, rX, 24`**, because `bool` is a byte; `-bool off` gives C's `int` and removes it.
+  Seen here: `volUpdate = (sv->cFlags & 0x100000000000) != 0;` in ZeroOffsetHandler as C++ (1 line, matched with `-bool off`).
+- **Plain `char` is unsigned, and compares signed**: `lbz` + `cmpwi` is a `char` variable; `u8` gives `cmplwi`, `s8` gives `extsb` (EndOfRacePhase).
+  Seen here too: `RaceContext.isOutOfCourse == 1` is `lbz` + `cmpwi` (RetirePlayer), so the field is `char`.
+  Seen here too: `CourseVariantUnlocked[course][i] == 1` gave `cmplwi` with `u8` and the original's `cmpwi` with `char` (IsWeatherAvailableForCourse, 25 wrong lines to 11 with an `s32 course` parameter).
+  And: `lbl_80691188 == 1` after `NextGameState == 9 || NextGameState == 10` in one condition (UpdateCameraMode10, 2 wrong lines to 0).
+  Check a field's type against every read of it in the DOL (`grep -n "0x55(" build/GWRE01/asm/*.s`): `CpuRacerState.recoveryPhase` is compared with `cmpwi` everywhere, so it is `char` (CpuUpdateRecoveryButtons), and `JetSki.smthCanCollide` is tested with `extsb.` everywhere, so it is `s8` (CpuUpdateTargetNode).
+- **Check an argument against the callee.**
+  Seen here: `RaceStateInit(JetSkis)` had a phantom argument that added a `mr r3, r4` and moved registers (RewardStateInit).
+  m2c lists whatever is left in `r3`/`r5` as an argument, and the source then has a call with an argument that does not exist: `WaveBGUpdate(CreditsLetters)` emitted a real `addi r3`, and `WaveBGDraw` never reads `r3` (wrCredits).
+  A function without a prototype also compiles as a `bl`: `abs` without `<stdlib.h>` is a call to a function, not the intrinsic.
+- **`r4` loaded before an `OSReport`** that doesn't seem to need it: the message has a `%d` and the value is its argument.
+- **`extsh` on a `u8` passed as an `s16` argument** means an `int` expression: `GXPosition3s16(0 + off, ...)` sign-extends, `GXPosition3s16(off, ...)` doesn't (wrTransition, where the x values are `-128 - off`, `0 - off`, `0 + off`, `128 + off`).
+- **`extsh` of a parameter before its `sth` to the GX FIFO, and `addi` sums stored with no `extsh`, mean `s32` parameters passed to `GXPosition2s16`.**
+  Seen here: `DrawMaskedFrameBufCopy(s32 x, s32 y)` with `GXPosition2s16(x, y + 279)` matched; `s16 x, s16 y` stored the parameters as they are and sign-extended the sums (78 wrong lines to 14 on the try_variants scale, the rest is the frame).
+- **Signedness and width show in the compare**: `cmpwi` vs `cmplwi`, `extsb`/`extsh` vs `clrlwi`.
+  Fix the declared type (of a parameter, a return value, a local, a field) before you add a cast (SMS).
+- **A bit test kept in a register and tested again compares like its type**: `rlwinm. r4, r3, 0, 22, 22` then a later `cmpwi r4, 0` is a signed bitfield; with a `u32` it is `cmplwi`.
+  Seen here: `ButtonDownBitfield[0] & PAD_BUTTON_B` tested twice in CharacterCustomizeUpdate matched with `extern s32 ButtonDownBitfield[4]` (as wrAudioVisualizer.c declares it), 1 wrong line to 0, no other function of wrMainMenu changed.
+- **A cast on a store**: `clrlwi r0, r3, 24; sth r0` after a call is `field = (u8)f();`; without the cast, MWCC stores `r3` directly (SMS).
+- **Redundant casts are not free**: `((u16)x & 0xFFF0)` emits a dead `rlwinm` that the scheduler sees before MWCC removes it, and that changes registers (SMS).
+  Casts between pointer types change nothing.
+- Never access a field through a byte offset and a cast: the codegen almost always differs from a real field access (SMS).
+  Add the field to the struct.
+- **A missing `#include` makes the function implicitly `int`.**
+  Seen here: `acosf` without `<math.h>` gave `xoris; lfd` int-to-float code after the call and a different frame (UpdateFreeRoamMapIconRotation).
+  An int-to-float conversion right after a `bl` to a float function means a missing prototype.
+  Seen here too: `sqrtf` without `<math.h>` was a `bl sqrtf` with `xoris r3` after it, where the original has the inline `frsqrte` steps; the call also put the loop's values in saved registers (WaveBGUpdateTitleScreen).
+  When the arguments are pointers, `int`-sized values or constants and the result is unused or an int, the implicit declaration can compile to the same code, so a matching function can still lack a prototype.
+  Seen here: adding 12 missing prototypes (`rand`, `PlaySfx`, `SndFXCtrl14`, `UnpackTexPalette`, `StopRainSfxLoop`, `CopyJsrgeousToARAM`, `ResetGameDataToDefaults`) across 8 game TUs changed no wrong-line count.
+  The default warning level doesn't report these; `configure.py --warn all` turns each one into a `function has no prototype` error (see `tools.md` for the full warning build).
+- **A `clrlwi` or `extsh` on an argument right before a `bl`, or none where the value is a wider type, shows the parameter's width.**
+  Seen here: with `u8 alpha` on `DrawTexQuadOnWater`, `image.c`'s callers gained a `clrlwi` that the original doesn't have, so the parameter is `s32`.
+  Seen here: `extsh r6, r7` before `bl AddStuntScoreNotification`, for `buoyIdx == StartFinishBuoyIndex ? 1 : 0`, made its last parameter `s16` (UpdatePlayerStuntModeProgress).
+  Seen here too: `u16` loop counters passed with `clrlwi` (`clrlwi r4, r28, 16`) made CopyAnimFromARAMToSRAM's first two parameters `s32`; with `u16` parameters the counters went in unextended (LoadRiderAnimsFromARAM, 48 wrong lines to 45, then 0 with the other fixes).
+  Seen here too: a parameter passed on with a `clrlwi` is wider than the callee's: HwInit passes `numVoices` to `SalInitDspCtrl(u8, ...)` with `clrlwi r3, r30, 24`, which a `u8 numVoices` parameter doesn't give and a `u16` does (as in pkmn-colosseum); its caller loads the value with `lbz` either way.
+- **`fctiwz` going straight into a `u16` argument, with no `clrlwi`**: pass the float expression and let the parameter convert it.
+  Seen here: `(s32)(x)` before a `u16` parameter adds a `clrlwi`; dropping the cast matches (UpdateSoundSpatialization, 95.40% back to 95.89%).
+- **An argument register that the caller seems not to set**: a value loaded for a nearby expression can be the argument too.
+  Seen here: `WavePatchInit`'s second argument is `NumHumanPlayers`, loaded into `r4` by the loop condition; the extern was missing the parameter (InitWaterAndWaves).
+- **`extsh` of the new value before the `sth`, with no reload**, comes from the assignment being inside the condition.
+  Seen here: `if ((WaveBGFadeAlpha -= 0x10) < -0x10)` (WaveBGUpdateWaves, 8 wrong lines to 5); a separate statement before the `if` reloads with `lha`.
+- **`extsh rT, rV; sth rT` of a value loaded with `lha`, in a swap, is a `u32` temporary.**
+  Seen here: `tmp = a[j]; a[j] = a[i]; a[i] = tmp;` on `s16` arrays gave the original's `extsh` before the last store with `u32 tmp`, and none with `s32`, `s16` or `u16` (DrawRacersBehindIndicatorsHUD, 6 wrong lines to 0).
+- **A mask that the value already fits in can cost a `clrlwi` later**: with a `u16 mid`, `u16 main = (mid >> 6) & 0x3FF` gave `clrlslwi r0, r0, 16, 2` at a later index, and `s32 main = mid >> 6` gave the original's `slwi` (DataInsertMacro, 1 wrong line to 0; its sibling functions keep the `& 0x3FF` and match).
+- **`cmplw` followed by `divw` on one parameter can be a signed parameter compared with an unsigned field.**
+  Seen here: with `s32 x`, `x <= points[0].x` compares unsigned, and after `x -= x0` the division is signed; with `u32 x` the division was `divwu` (EvalSfxCurve, instruction selection only, its registers still differ).
+- **`clrlwi rX, r3, 16` right after a call that returns `u16`, instead of at the use** means the local is `s32`, not `u16`.
+  Seen here: wrNameEntry's `DrawNameEntrySpriteDuotone`: `u16 width = GXGetTexObjWidth(..)` delayed the clrlwi and swapped the registers (6 wrong lines); `s32 width` matched.
+- **A `clrlwi rX, r0, 16` after `addi` for a `u16` argument means the value went through an `s32` local.**
+  MWCC drops the conversion when it can see that the expression fits in 16 bits: `f(..., 0x94 + ((type - 15) & 1), ...)` gave a bare `addi r7, r7, 0x94`.
+  Seen here: `s32 sfx = 0x94 + ((animal->type - 15) & 1);` then `f(..., sfx, ...)` gave the original's `addi r0, r7, 0x94; clrlwi r7, r0, 16` (UpdateObjectAnimal); casts inside the expression changed nothing.
+- **`extrwi` for a byte of a signed value** needs the explicit `& 0xFF`: `data[5] = (x >> 8) & 0xFF` gives `extrwi`, `data[5] = x >> 8` gives `srawi` (wrNameEntry's `GenerateResultPasswordCode`).
+- **A `u8` store to a local array reloads globals read earlier** (char stores may alias), so a global read twice around a `stb` is loaded twice (same function).
+- **A value that the original keeps in `r4` up to a call to `OSReport` (or another varargs function) is an argument we left out.**
+  Seen here: InitBreakables loaded `b->type` into `r4` for its range check and kept it there to `bl OSReport`, whose format string has a `%d`; `OSReport("UNKNOWN BREAKABLE TYPE (coP->tp :%d)\n", b->type)` matched, as wrBreakable already had it.
+- **`add rD, rInt, rPtr` with the integer first is integer arithmetic on the address.**
+  MWCC puts the pointer first for any pointer plus integer, in either source order: `len + (u8*)p` and `(u8*)p + len` both gave `add rD, rP, rLen`.
+  Seen here: `(void*)(v[0].length + (u32)v[i].addr)` matched (SplitPlayer1JsrtplusVariants, 6 wrong lines to 0), which suggests that the original's struct has an integer address field.
+- **A `GXColor` argument made from `*ptr`** needs no local: a named `GXColor c0 = *p` local added 8 bytes of frame (wrNameEntry's `DrawNameEntrySpriteDuotone`).
+- **A struct passed by value (`GXColor`) is copied to a fresh stack slot for each call and the callee gets a pointer to the copy**, so `lwz r0, N(r1); stw r0, M(r1); addi r9, r1, M` before each call, one slot per call site, and a pointer that a loop keeps in a callee-saved register (`mr r9, r31`).
+  A prototype with `GXColor*` and a local copy per call gives the same copies but keeps `&tint` out of a register, and never matches the saved-register count.
+  Seen here: `DrawNameEntrySpriteDuotone(.., GXColor color0, GXColor color1)` and `DrawRippledTileOverlay(.., GXColor tintColor, ..)` taking the colors by value (NameEntryDraw 113 to 58 wrong lines, DrawEndOfChallengeScreen 45 to 26, PasswordEntryDraw 108 to 2).
+  Seen here too: AudioSettingsDraw passes `addi r8, r1, 0x8` to AudioVisualizerDraw after copying its local color there, so that parameter is `GXColor color`, not the `GXColor*` the callee had; AudioVisualizerDraw's own code is the same either way (258 wrong lines before and after), so only the caller shows it.
+  The callee's code is the same for both spellings (waveBG's score didn't change).
+- **`cmpwi` with no `extsh` on a value loaded with `lha` means an `s32` local.**
+  Seen here: `s32 state = JetSkis[player].trickState;` and an `s32 points` took away the `extsh` before each compare that `s16` locals had (UpdatePlayerStuntModeProgress, 1371 to 1345 by try_variants).
+  Seen here too: `cmpwi` on a parameter with no `extsh`, and an `extsh` only where it is passed to an `s16` parameter, made `DrawRaceHUD(s16 window)` an `s32` (the callers' `s16` global passes the same way).
+- **One table read with `lha` in one function and `lhz` in another is a `u16` table**: `lhz` and an unsigned int-to-float conversion (no `xoris`, the `0x4330000000000000` constant) where the value goes straight to a float, `lha` where it is first stored into an `s16` local.
+  Seen here: `lbl_802E3794`, the buoy miss marker sizes (DrawChampionshipRaceHUD with `f32` locals, DrawTimeAttackRaceHUD with `s16` locals).

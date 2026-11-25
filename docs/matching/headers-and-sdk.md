@@ -73,7 +73,7 @@ The DSP library says `May 22 2001`, the dolsdk2001 date.
   `tools/musyx_dwarf_diff.py` lists the signatures and locals that differ from the DWARF.
 - **MusyX is compiled as C++, with `-bool off` and C linkage.**
   Seen here: musyxD.a's DWARF says "Language: C++" for its units (MWCC writes "C89" for C), and the release statics have unmangled names, so the code is inside `extern "C"`.
-  synth.c only linked as C++, which gives its `.sbss` order (see [data-and-sections.md](data-and-sections.md)); C++ alone added a `clrlwi` to `volUpdate = (...) != 0` (see [compiler-facts.md](compiler-facts.md)), and `-bool off` removed it.
+  synth.c only linked as C++, which gives its `.sbss` order (see [data-and-sections.md](data-and-sections.md)); C++ alone added a `clrlwi` to `volUpdate = (...) != 0` (see [types-and-arguments.md](types-and-arguments.md)), and `-bool off` removed it.
   Every MusyX unit is built so: `MusyXLib` in configure.py has `-lang=c++ -bool off`, and each body is in `#ifdef __cplusplus extern "C" {`; musyx.h and musyx_internal.h have the usual guards, `NULL` is `0` under C++ in dolphin/types.h, and `void*` results (`salMalloc`, `DataGetLayer`) are cast.
   The SDK headers that MusyX includes need the guards too, or the link fails on mangled names (`DSPHalt()`, `ARQPostRequest(...)`, `powf(float,float)`): dolphin/dsp.h, dolphin/ar.h, cmath.h and libc/math.h have them.
   Seen here: the 21 units that had linked as C all still matched as C++, once hw_dolphin.c and hardware.c declared their uninitialized globals in address order instead of reversed (see [data-and-sections.md](data-and-sections.md)).

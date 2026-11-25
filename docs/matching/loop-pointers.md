@@ -1,0 +1,65 @@
+# Loop pointers
+
+Strength reduction and induction variables: a table indexed or walked with a pointer, the start and order of the pointer steps, loads that a pointer keeps inside the loop.
+Split from [loops.md](loops.md), which has unrolling, guards and counter types.
+Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
+
+- **Loads through a pointer are never hoisted out of a loop.**
+  `move_instructions_to_preheader` (`CodeMotion.c`) skips instructions with `fIsPtrOp`, so `lha rX, off(rP)` staying inside a loop that has no stores means `rP` is a real pointer.
+  `Array[i].field` with an index is hoisted.
+  Seen here: `letter = &CreditsLetters[i];` at the top of the loop body, and the same for the inner loops, also fixed the compare's load order and the frame (CreditsStateUpdate).
+  The other way round: `lfs` of a pointer parameter's fields before the loop, used in the loop, are locals read before it: `f32 x = probe->pos.x;` (and `y`, `z`) above the loop fixed CollideProbeWithBreakableSpheres (with the pointer loop below, 20 structural lines to 4), CollideProbeWithAnimalSpheres (121 to 99) and CollideProbeWithCourseOutBuoys (131 to 114).
+- **`addi rT, rEnd, size; subf rT, rBase, rT; divwu rT, rT, size; cmplw rEnd, rBase; mtctr rT` before a loop is a pointer that walks an array backwards**: `for (p = &Array[n - 1]; p >= Array; p--)`, not `for (i = n - 1; i >= 0; i--)` with `p = &Array[i]` (that gives `subic.` and an `addi; mtctr` on the count).
+  Seen here: CollideProbeWithBreakableSpheres.
+  Seen here too, with the index still needed in the body: a `cmplw rP, rBase; bge` at the loop end with a separate `subi rJ, rJ, 1` came from `j = last; for (p = &hullPoints[j]; p >= hullPoints; p--, j--)`, where `for (j = last; j >= 0; j--)` with `p = &hullPoints[j]` gave `cmpwi rJ, 0` and an `addi` in the body (CollideHullWithWorldOBBs, 243 to 237).
+- **The index type changes strength reduction** (SMS): `array[i]` in a loop normally becomes a pointer that advances by `sizeof` (`addi`), even with `-opt nostrength`.
+  A `u16` index adds a `clrlwi` that breaks it, and the `mulli` stays in the loop.
+  Seen here: `prev = &grid[z * 64]` at the top of an outer loop became a pointer that advances by 0x100, while `&grid[z << 6]` kept the original's byte-offset counter and `add rP, rBase, rOff; addi rP, rP, 0xc0` (UpdateOceanRippleSim, about 75 wrong lines).
+- **An offset stepped by `addi rO, rO, 4` from a `slwi rO, rRow, 2` before the inner loop, next to `subf; slwi` recomputed each time, is `Array[rowExpr + x]` and `Array[rowExpr - x]` with the row written inline, not a local.**
+  `match_induction_expression` (`IroLoop.c`) reduces `inv + i` only when `inv` is not a register-eligible variable, and never reduces `inv - i`.
+  Seen here: `WaveBGRippleGrid[centerX + ((centerY - y) << 7) + x]` in the stores gave the original's two stepped offsets; `row0 = centerX + ((centerY - y) << 7);` before the loop reduced none of the four (WaveBGUpdateLoadingScreen, 170 wrong lines to 150).
+  The `row0` and `row1` declarations left unused made the frame 8 bytes too big until they were deleted.
+  Storing in another order, `x + row0`, chained assignments or `if` instead of `continue` did not change it.
+- **A range per player is `n * player`, not a running `first`.**
+  Seen here: `first` is `li 0; add first, first, n` and `mulli rP, first, 0x28` stays inside the outer loop (RespawnRainParticles).
+  With a source variable `first += n`, MWCC strength-reduces the `mulli` too and hoists `n * 0x28`.
+  `for (i = n * player, p = &particles[i]; ...)` keeps the `mulli` in the loop.
+- **`mr rP, rBase` before a loop is `Base[i]` with a local base.**
+  Seen here: indexing `particles[i]`, `positions[i]` and `colors[i]` gave the original's copies, and pointer locals did not (wrParticleTypes: UpdatePSFireworks, InitSplashParticles).
+- **A table with no `slwi`/`add` of the index, next to one that has them in the same loop, is walked with a pointer.**
+  Seen here: `GXPosMtxIds[i]` has the `slwi`/`add`, and `SunFlareDists` and `SunFlareScales` have only their `addis`/`subi`, which `f32* dist` with `dist++` reproduces, while `SunFlareColors[i]` stays indexed (DrawSunLensFlare, 72 to 62; the registers are not solved).
+- **A struct pointer that the original builds with `addi` right before the loop, where ours gets `addi r0; mr`, can be `p = &Array[i];` at the top of the body.**
+  Seen here: `zone = &WaveZones[i];` instead of `zone = WaveZones; ... zone++` took LinkBreakablesToWaveZones from 53 wrong lines to 2, and gave the original's frame, 8 bytes bigger.
+  The same change matched UpdateCourseOutBuoys (5 to 0), PrepareCourseOutBuoys (67 to 0) and CollideHullWithAnimalPrisms (137 to 5, then 0 with an assignment in the `if`), and took BuildTrackBuoyArray from 74 to 2 (its two loops both indexed), CheckPlayerStuntRings from 113 to 60 and UpdateBreakables from 26 to 21 (wrBuoy, wrCollision, counts from `try_variants.py`).
+  It is not always the fix: CheckPlayerTurboRings went from 5 to 63 with it, and PrepareBuoys and PrepareBreakables didn't change.
+  It also matched three loops over `Animals` in wrAnimal (PrepareAnimalsForRender 11 to 0, DrawAnimals and DrawAnimalReflections 4 to 0), where it also fixed the order of the two increments.
+  Seen here too: `b = &BreakableArray[i];` in InitBreakables (wrSetCourse, 120 wrong lines to 107, and the pointer step was 40 lines worse once the rest matched).
+  Seen here too: `jetSki = &JetSkis[i];` at the top of the body gave the original's `addi r30, r3, JetSkis@l`, where `jetSki = JetSkis;` before the loop and `jetSki++` gave `addi r0; mr r29, r0` (LoadRiderAnimsFromARAM, 23 to 0 by try_variants).
+  In BuildCourseOutBuoyGrid, where the original has the same `addi rP, rBase, 0` and ours `mr`, the change did nothing: the `mr` went away when the grid loops that follow got their bounds right (see "Loop-invariant bounds" in [loops.md](loops.md)).
+  In BuildProgressGates the original's `mulli r3, r0, 0x168` multiplies the `0` of the counter, which is what the start of a strength-reduced `&TrackBuoyArray[i]` looks like.
+- **Two pointer steps before the counter's `addi` are `p++; q++;` at the end of the body, with only `i++` in the `for`.**
+  Seen here: `for (i = 0; i < n; i++, dst++, src++)` put the counter first; moving `dst++; src++;` to the end of the body matched (UpdateAnimalPrisms, 2 wrong lines to 0, and UpdateAnimalOBBs).
+  The `addi`s of a `for` step come out in the order the step lists them, so `for (...; dst++, src++, j++)` is the same fix without moving them into the body.
+  Seen here: UpdateBreakables (3 wrong lines to 1), IsCullCellInFrustum (`plane++, i++`, 8 to 6) and UpdateWavePatches (`patch++, i++`, 7 to 5).
+- **An `extsh rV, rN` before an inner loop, then `rV` used as is and as the base of `addi rX, rV, k`, stepped by `addi rV, rV, 3`, is an `s16` index of its own that starts from the outer offset**: `for (j = 0, v = n; j < 9; j++, v += 3)` with `GXPosition1x16(v + 3)`, not `n + j * 3` at each use.
+  Seen here: DrawJetSkiNozzleJet, 65 wrong lines to 4, with `s16 i, j` (the `extsh` before each compare) and an `s32 numStages` for `GXSetNumTevStages` (a `u8` gave an extra `clrlwi`).
+- **A fully unrolled loop whose source pointer steps with `lbzu rX, 2(rP)` in one copy and `addi rP, rP, 2` in another is a pointer parameter stepped at the end of the body**, read as `p[0]` and `p[1]`.
+  Seen here: `for (i = 0; i < 8; i += 2) { a[i] = params[0]; a[i + 1] = params[1]; if (a[i] >= 3) a[i] = 2; params += 2; }` matched, where `params[i]`, `*params++` or `params += 2` before the `if` did not, and the first pair written out before a loop from 2 was 29 wrong lines (SetWeatherSoundParams).
+- **A loop that counts the entries of a terminated list into a global, with the original testing and walking the list in one register, is indexed by that global**: `while (List[Count].x != 0 && ...) Count++;`, not a pointer local that walks the list.
+  Seen here: InitCourseCulling matched with both of its counting loops written that way and the `GameKind`/`CourseId` globals read at each use (24 wrong lines to 0); the pointer-walk version kept a copy of the list head.
+  rewrite_search found the lead (its best candidate read the list head in the condition, which changes the logic, but scored 2).
+- **A counter incremented after the strength-reduced pointer of an inner loop (`addi rP, rP, 1; addi rT, rT, 1; bdnz`), and the outer counter's `li 0` before the others, is a `for` that carries the counter in its step.**
+  Seen here: `for (i = 0, total = 0, cleared = 0; i < 8; i++) { for (j = 0; j < n[i]; j++, total++) { if (a[i][j] == 1) cleared++; } }` matched, where `total = 0; cleared = 0;` before the loop and `total++` in the body put both pairs in the other order (MarkTutorialLessonCleared, 4 wrong lines to 0, and the same loop in TutorialCheckSuccessConditionsMaybe_800e5298 and InitTutorial).
+- **`stb rI, 0(rP); addi rP, rP, 1; addi rN, rN, 1` in a conditional fill is `*p++ = i; n++;`, not `a[n++] = i`.**
+  Seen here: `p = candidates; ... if (*forecast == table[i].weather) { *p++ = i; n++; }` (PickWeatherVariantPerCourse).
+  The compared byte was loaded through an address computed once before the loop (`add r6, r0, rR` after the `lwz` of the global pointer, `lbz 0(r6)` inside), which is a pointer local, `forecast = &lbl_80690AA8[race];`: with `lbl_80690AA8[race]` in the condition, MWCC reloaded the global pointer in the loop because the `u8` stores may alias it.
+  With declaration moves from rewrite_search on top, the function went from 60 wrong lines (17 with registers masked) to 51 (7).
+- **Pointer advances merge** (SMS): `*p++ = a; *p++ = b;` and `p[0]`/`p[1]` plus `p += 2` all give one `addi`.
+- **The start of a strength-reduced offset as a copy of the counter (`li rJ, 0; addi rO, rJ, 0`) where ours loads 0 (`li rO, 0`)** (not solved).
+  The copy is what MWCC's `StrengthReduction.c` emits for a counter whose `li 0` reaches the loop, and in our source it happens to the counter's later loops but not to its first one.
+  Seen here: in the inner sub-mesh loops of the jetski draw functions (DrawJetSkiLod0Menu and 12 others, 1 wrong line each), the permuter matched DrawJetSkiLod0Reward only by giving `j` a use before the loop (`j = GX_PNMTX0` passed as an argument); using `j` for the first loop fixes `j` and breaks `i`, `j = 0` at the top is dropped, and `i = j = 0` changes nothing.
+  Seen here the other way round: the original starts the window offset of an inner loop with `li r26, 0` where ours copies the counter (`li r23, 0; addi r26, r23, 0`), in UpdateJetSkiSprayParticles' loop over the windows; not solved.
+- **The strength-reduced pointer steps at the bottom of a loop come in the order of each array's first use in the body.**
+  Seen here: the original steps `sJetSkiViewPosMtx[i]` (`+0x3C0`) before `JetSkiHorizSpeed[i]` (`+4`), and `mtx = sJetSkiViewPosMtx[i][19];` written before `speed = JetSkiHorizSpeed[i];` gave that order (UpdateJetSkiSprayParticles).
+- **The step of a second induction variable comes right after the counter's `addi; cmpwi`, before the strength-reduced pointer steps.**
+  Seen here: `x = 70; for (i = 0; i < 8; i++) { ...; x += 60; }` and `for (x = 70, i = 0; i < 8; x += 60, i++)` both matched, where `for (i = 0, x = 70; i < 8; i++, x += 60)` put `addi x` after the pointer steps (DrawCharacterSelectIconRowDimmed 2 wrong lines to 0, DrawCharacterSelectIconRow 20 to 0).
