@@ -62,6 +62,30 @@ extern const f32 lbl_8016FA40[8]; // [character], how far the elbows point out
     jetSki->riderJoints[n].targetPos.x = jetSki->riderJoints[n].pos.x + 0.82f * jetSki->riderJoints[n].delta.x; \
     jetSki->riderJoints[n].targetPos.y = (drop) + (jetSki->riderJoints[n].pos.y + 0.82f * jetSki->riderJoints[n].delta.y); \
     jetSki->riderJoints[n].targetPos.z = jetSki->riderJoints[n].pos.z + 0.82f * jetSki->riderJoints[n].delta.z
+// the modes of joints 12, 20, 8 and 16 and the two blend flags for one range of frames of SetRiderJointModesForAnimFrame.
+// Only the values that differ from the defaults set at its top make code: the original stores them in this order
+// and never stores a default, so the source was probably generated from a table or written with a macro like this.
+#define MODES(m12, m20, m8, m16, blendA, blendB) \
+    {                                            \
+        if ((m12) != 4) {                        \
+            joints[12].mode = (m12);             \
+        }                                        \
+        if ((m20) != 4) {                        \
+            joints[20].mode = (m20);             \
+        }                                        \
+        if ((m8) != 2) {                         \
+            joints[8].mode = (m8);               \
+        }                                        \
+        if ((m16) != 3) {                        \
+            joints[16].mode = (m16);             \
+        }                                        \
+        if ((blendA) != 1) {                     \
+            *outBlendA = (blendA);               \
+        }                                        \
+        if ((blendB) != 1) {                     \
+            *outBlendB = (blendB);               \
+        }                                        \
+    }
 
 // fabricated, copied from wrRiderPose.c: the original clears the sign bit through memory
 static inline f32 AbsF(f32 x) {
@@ -1242,9 +1266,8 @@ void CopyAnimFromARAMToSRAM(s32 skeleton, s32 anim, AramFile* file) {
 
 // Sets the modes of rider joints 8, 12, 16 and 20 and the two arm IK flags of BuildPoseFromAnimWithArmIK,
 // per character, animation and frame range.
+// Each animation is a ladder of frame ranges, and each range sets all six values with MODES.
 // TODO: name the characters (the outer case labels).
-// TODO: the empty ranges (`if (frame < N) { return; }`, and the `if (frame >= N) { return; }` that ends some ladders)
-// are kept because the asm has their compares; the developers may have written them another way.
 void SetRiderJointModesForAnimFrame(s32 playerId, RiderAnim anim, s32 frame, s32* outBlendA, s32* outBlendB) {
     JetSki* jetSki = &JetSkis[playerId];
     RiderJoint* joints = jetSki->riderJoints;
@@ -1260,849 +1283,594 @@ void SetRiderJointModesForAnimFrame(s32 playerId, RiderAnim anim, s32 frame, s32
         switch (anim) {
         case ANIM_BACKWARDS:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 10) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(0, 0, 1, 3, 0, 1);
                 return;
             }
             if (frame < 15) {
-                joints[12].mode = 1;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 0, 1, 1, 0, 0);
                 return;
             }
             if (frame < 31) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 41) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 2;
-                *outBlendA = 0;
+                MODES(1, 1, 0, 2, 0, 1);
                 return;
             }
             if (frame < 83) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 3;
-                joints[16].mode = 2;
+                MODES(0, 0, 3, 2, 1, 1);
                 return;
             }
             if (frame < 93) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 114) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(1, 1, 2, 1, 1, 0);
                 return;
             }
-            if (frame >= 124) {
+            if (frame < 124) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_JANKY:
-            if ((frame >= 14) && (frame < 15)) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+            if (frame < 14) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 15) {
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_WAVE_CROWD:
             if (frame < 27) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
+                MODES(1, 1, 0, 0, 1, 1);
                 return;
             }
             if (frame < 96) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 1, 1, 0, 0, 1);
                 return;
             }
             if (frame < 116) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 1, 0, 0, 0, 1);
                 return;
             }
             if (frame < 132) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 149) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 1, 0, 3, 0, 1);
                 return;
             }
-            joints[12].mode = 1;
-            joints[20].mode = 1;
-            joints[8].mode = 0;
-            *outBlendA = 0;
+            MODES(1, 1, 0, 3, 0, 1);
             return;
         case ANIM_GET_UP_FAST:
             if (frame < 22) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 29) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 47) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 1, 0, 3, 0, 1);
                 return;
             }
             if (frame < 52) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(1, 1, 1, 3, 0, 1);
                 return;
             }
             if (frame < 59) {
-                joints[12].mode = 1;
+                MODES(1, 4, 2, 3, 1, 1);
                 return;
             }
-            if (frame >= 65) {
+            if (frame < 65) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_GET_UP_STRUGGLE:
             if (frame < 17) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 44) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 0, 0, 0);
                 return;
             }
             if (frame < 53) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 70) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 1, 0, 3, 0, 1);
                 return;
             }
             if (frame < 77) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             if (frame < 86) {
-                joints[20].mode = 1;
+                MODES(4, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_IDLE:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 13) {
-                joints[20].mode = 1;
+                MODES(4, 1, 2, 3, 1, 1);
                 return;
             }
             if (frame < 70) {
-                joints[20].mode = 0;
+                MODES(4, 0, 2, 3, 1, 1);
                 return;
             }
             if (frame < 82) {
-                joints[20].mode = 1;
+                MODES(4, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_CELEBRATE_BIG:
             if (frame < 7) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 14) {
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 20) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 27) {
-                joints[12].mode = 1;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 0, 1, 1, 0, 0);
                 return;
             }
             if (frame < 35) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 1, 1, 0, 0);
                 return;
             }
             if (frame < 56) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 120) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 1, 1, 0, 0);
                 return;
             }
             if (frame < 138) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
-            if (frame >= 149) {
+            if (frame < 149) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_CELEBRATE:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 13) {
-                joints[20].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 1, 2, 1, 1, 0);
                 return;
             }
             if (frame < 100) {
-                joints[20].mode = 0;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 0, 2, 1, 1, 0);
                 return;
             }
             if (frame < 119) {
-                joints[20].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 1, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_SAD:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 9) {
-                joints[20].mode = 1;
+                MODES(4, 1, 2, 3, 1, 1);
                 return;
             }
             if (frame < 16) {
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(4, 1, 1, 3, 0, 1);
                 return;
             }
             if (frame < 34) {
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
+                MODES(4, 1, 1, 0, 0, 1);
                 return;
             }
             if (frame < 37) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 128) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
-                return;
-            }
-            if (frame >= 149) {
-                return;
-            }
-            break;
-        case ANIM_RETIRE:
-            if (frame < 1) {
-                return;
-            }
-            if (frame < 9) {
-                joints[20].mode = 1;
-                return;
-            }
-            if (frame < 16) {
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
-                return;
-            }
-            if (frame < 34) {
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                return;
-            }
-            if (frame < 37) {
-                return;
-            }
-            if (frame < 103) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 149) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            joints[12].mode = 1;
-            joints[20].mode = 1;
-            joints[8].mode = 1;
-            joints[16].mode = 1;
-            *outBlendA = 0;
-            *outBlendB = 0;
+            return;
+        case ANIM_RETIRE:
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 9) {
+                MODES(4, 1, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 16) {
+                MODES(4, 1, 1, 3, 0, 1);
+                return;
+            }
+            if (frame < 34) {
+                MODES(4, 1, 1, 0, 0, 1);
+                return;
+            }
+            if (frame < 37) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 103) {
+                MODES(4, 4, 1, 1, 0, 0);
+                return;
+            }
+            if (frame < 149) {
+                MODES(1, 1, 1, 1, 0, 0);
+                return;
+            }
+            MODES(1, 1, 1, 1, 0, 0);
             return;
         case ANIM_HANDSTAND:
             if (frame < 8) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 13) {
-                joints[20].mode = 1;
+                MODES(4, 1, 2, 3, 1, 1);
                 return;
             }
             if (frame < 55) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
-            if (frame >= 72) {
+            if (frame < 72) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_STANDING:
             if (frame < 7) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 11) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 29) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 39) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
+                MODES(0, 0, 2, 3, 1, 1);
                 return;
             }
             if (frame < 51) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             if (frame < 58) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 59) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 60) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
+                MODES(0, 0, 2, 3, 1, 1);
                 return;
             }
             if (frame < 81) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 90) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 93) {
-                joints[12].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 99) {
-                joints[12].mode = 1;
+                MODES(1, 4, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_HEEL_CLICKER:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 2) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             if (frame < 28) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(1, 1, 2, 1, 1, 0);
                 return;
             }
             if (frame < 31) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_CELEBRATE_SMALL:
-            if ((frame >= 1) && (frame < 31)) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 31) {
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_BULLET:
             if (frame < 7) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
+                MODES(4, 4, 0, 0, 1, 1);
                 return;
             }
             if (frame < 9) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 18) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 24) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 33) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 43) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 0, 1, 0, 0);
                 return;
             }
             if (frame < 53) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 59) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 64) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
-            if (frame >= 73) {
+            if (frame < 73) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_LEFT_CANCAN:
-            if ((frame >= 1) && (frame < 30)) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 30) {
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_RIGHT_CANCAN:
-            if ((frame >= 1) && (frame < 30)) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 30) {
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_NACNAC:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 5) {
-                joints[20].mode = 0;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 0, 2, 1, 1, 0);
                 return;
             }
             if (frame < 20) {
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 1, 1, 0, 0, 0);
                 return;
             }
             if (frame < 21) {
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 22) {
-                joints[20].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 1, 2, 1, 1, 0);
                 return;
             }
             if (frame < 25) {
-                joints[20].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 1, 2, 1, 1, 0);
                 return;
             }
-            if (frame >= 29) {
+            if (frame < 29) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_COWBOY:
             if (frame < 6) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 11) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
+                MODES(4, 4, 0, 0, 1, 1);
                 return;
             }
             if (frame < 18) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
+                MODES(1, 1, 0, 0, 1, 1);
                 return;
             }
             if (frame < 47) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 48) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 1, 0, 0, 0);
                 return;
             }
             if (frame < 60) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 1, 1, 0, 0);
                 return;
             }
             if (frame < 79) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 91) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 0, 0, 0, 0);
                 return;
             }
             if (frame < 102) {
-                joints[12].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 4, 1, 1, 0, 0);
                 return;
             }
-            if (frame >= 108) {
+            if (frame < 108) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_SUPERMAN:
-            if ((frame >= 1) && (frame < 32)) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 32) {
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_FLIP_SUB:
             if (frame < 3) {
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
+                MODES(4, 0, 0, 0, 1, 1);
                 return;
             }
             if (frame < 10) {
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 0, 1, 1, 0, 0);
                 return;
             }
             if (frame < 18) {
-                joints[12].mode = 1;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 0, 1, 1, 0, 0);
                 return;
             }
             if (frame < 55) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 0, 0, 0, 0);
                 return;
             }
             if (frame < 64) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 0, 0, 0, 0);
                 return;
             }
             if (frame < 81) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 91) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 96) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 1, 1, 0, 0);
                 return;
             }
             if (frame < 108) {
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 0, 1, 1, 0, 0);
                 return;
             }
             return;
         case ANIM_OVERTAKE_WAVE_RIGHT:
-            if ((frame >= 1) && (frame < 29)) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 29) {
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_OVERTAKE_WAVE_LEFT:
-            if ((frame >= 1) && (frame < 29)) {
-                joints[8].mode = 1;
-                *outBlendA = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 29) {
+                MODES(4, 4, 1, 3, 0, 1);
                 return;
             }
             return;
         case ANIM_DODGE_LEFT:
-            if ((frame >= 1) && (frame < 22)) {
-                joints[12].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 22) {
+                MODES(1, 4, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_DODGE_RIGHT:
-            if ((frame >= 1) && (frame < 22)) {
-                joints[20].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 22) {
+                MODES(4, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_CELEBRATE_WAVE_CROWD:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 16) {
-                joints[20].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 1, 2, 1, 1, 0);
                 return;
             }
             if (frame < 57) {
-                joints[20].mode = 0;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 0, 2, 1, 1, 0);
                 return;
             }
-            joints[20].mode = 0;
-            joints[16].mode = 1;
-            *outBlendB = 0;
+            MODES(4, 0, 2, 1, 1, 0);
             return;
         }
         return;
@@ -2110,636 +1878,506 @@ void SetRiderJointModesForAnimFrame(s32 playerId, RiderAnim anim, s32 frame, s32
         switch (anim) {
         case ANIM_BACKWARDS:
             if (frame < 6) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 14) {
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
+                MODES(4, 4, 1, 0, 0, 1);
                 return;
             }
             if (frame < 18) {
-                joints[12].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 4, 1, 0, 0, 1);
                 return;
             }
             if (frame < 42) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 50) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 3;
-                joints[16].mode = 2;
+                MODES(1, 1, 3, 2, 1, 1);
                 return;
             }
             if (frame < 94) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 3;
-                joints[16].mode = 2;
+                MODES(0, 0, 3, 2, 1, 1);
                 return;
             }
             if (frame < 104) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 133) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(1, 1, 2, 1, 1, 0);
                 return;
             }
-            if (frame >= 143) {
+            if (frame < 143) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_JANKY:
-            if ((frame >= 14) && (frame < 15)) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+            if (frame < 14) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 15) {
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_WAVE_CROWD:
             if (frame < 95) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 1, 0);
                 return;
             }
             if (frame < 119) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 1, 0);
                 return;
             }
             if (frame < 149) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
+                MODES(1, 1, 0, 3, 1, 1);
                 return;
             }
-            joints[12].mode = 1;
-            joints[20].mode = 1;
-            joints[8].mode = 0;
+            MODES(1, 1, 0, 3, 1, 1);
             return;
         case ANIM_GET_UP_FAST:
             if (frame < 29) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 38) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 56) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 1, 0, 3, 0, 1);
                 return;
             }
             if (frame < 62) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(1, 1, 1, 3, 0, 1);
                 return;
             }
             if (frame < 75) {
-                joints[12].mode = 1;
-                joints[20].mode = 0;
+                MODES(1, 0, 2, 3, 1, 1);
                 return;
             }
             if (frame < 93) {
-                joints[20].mode = 1;
+                MODES(4, 1, 2, 3, 1, 1);
                 return;
             }
-            if (frame >= 101) {
+            if (frame < 101) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_GET_UP_STRUGGLE:
             if (frame < 20) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 86) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 92) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 1, 0, 3, 0, 1);
                 return;
             }
             if (frame < 99) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             if (frame < 116) {
-                joints[20].mode = 1;
+                MODES(4, 1, 2, 3, 1, 1);
                 return;
             }
-            if (frame >= 124) {
+            if (frame < 124) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_IDLE:
-            if ((frame >= 47) && (frame < 110)) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+            if (frame < 47) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 110) {
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_CELEBRATE_BIG:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 45) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             if (frame < 142) {
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(4, 4, 1, 3, 0, 1);
                 return;
             }
-            if (frame >= 149) {
+            if (frame < 149) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_CELEBRATE:
-            if ((frame >= 5) && (frame < 119)) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+            if (frame < 5) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 119) {
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_SAD:
-            if ((frame >= 1) && (frame < 149)) {
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 149) {
+                MODES(4, 4, 0, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_RETIRE:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 45) {
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 4, 0, 1, 1, 0);
                 return;
             }
             if (frame < 64) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 87) {
-                joints[12].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 99) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 149) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
-            joints[12].mode = 1;
-            joints[20].mode = 1;
-            joints[8].mode = 1;
-            joints[16].mode = 1;
-            *outBlendA = 0;
-            *outBlendB = 0;
+            MODES(1, 1, 1, 1, 0, 0);
             return;
         case ANIM_HANDSTAND:
             if (frame < 10) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 15) {
-                joints[20].mode = 1;
+                MODES(4, 1, 2, 3, 1, 1);
                 return;
             }
             if (frame < 59) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
-            if (frame >= 76) {
+            if (frame < 76) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_STANDING:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 15) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             if (frame < 33) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 36) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(0, 0, 1, 3, 0, 1);
                 return;
             }
             if (frame < 49) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
+                MODES(0, 0, 2, 3, 1, 1);
                 return;
             }
             if (frame < 56) {
-                joints[12].mode = 1;
-                joints[20].mode = 0;
+                MODES(1, 0, 2, 3, 1, 1);
                 return;
             }
             if (frame < 66) {
-                joints[20].mode = 1;
+                MODES(4, 1, 2, 3, 1, 1);
                 return;
             }
             if (frame < 67) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 74) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
+                MODES(0, 0, 2, 3, 1, 1);
                 return;
             }
             if (frame < 86) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
-            if (frame >= 100) {
+            if (frame < 100) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_HEEL_CLICKER:
-            if ((frame >= 1) && (frame < 31)) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 31) {
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_CELEBRATE_SMALL:
-            if ((frame >= 3) && (frame < 35)) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+            if (frame < 3) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 35) {
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_BULLET:
             if (frame < 3) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 9) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 14) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 53) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 57) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 63) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 69) {
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(4, 4, 1, 3, 0, 1);
                 return;
             }
-            if (frame >= 75) {
+            if (frame < 75) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_LEFT_CANCAN:
             if (frame < 4) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 26) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
-                return;
-            }
-            if (frame >= 29) {
-                return;
-            }
-            break;
-        case ANIM_RIGHT_CANCAN:
-            if (frame < 4) {
-                return;
-            }
-            if (frame < 26) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
-                return;
-            }
-            if (frame >= 29) {
-                return;
-            }
-            break;
-        case ANIM_NACNAC:
-            if (frame < 1) {
-                return;
-            }
-            if (frame < 3) {
-                joints[20].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
-                return;
-            }
-            if (frame < 20) {
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendB = 0;
-                return;
-            }
-            if (frame < 23) {
-                joints[20].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 3, 0, 1);
                 return;
             }
             if (frame < 29) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            return;
+        case ANIM_RIGHT_CANCAN:
+            if (frame < 4) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 26) {
+                MODES(1, 1, 2, 1, 1, 0);
+                return;
+            }
+            if (frame < 29) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            return;
+        case ANIM_NACNAC:
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 3) {
+                MODES(4, 1, 2, 1, 1, 0);
+                return;
+            }
+            if (frame < 20) {
+                MODES(4, 1, 0, 1, 1, 0);
+                return;
+            }
+            if (frame < 23) {
+                MODES(4, 1, 2, 1, 1, 0);
+                return;
+            }
+            if (frame < 29) {
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_COWBOY:
             if (frame < 9) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 18) {
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 28) {
-                joints[12].mode = 1;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 0, 1, 1, 0, 0);
                 return;
             }
             if (frame < 32) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 1, 1, 0, 0);
                 return;
             }
             if (frame < 46) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 51) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 0, 0, 0);
                 return;
             }
             if (frame < 76) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 92) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 100) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
-            if (frame >= 111) {
+            if (frame < 111) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_SUPERMAN:
-            if ((frame >= 1) && (frame < 32)) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 32) {
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_FLIP_SUB:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 10) {
-                joints[20].mode = 1;
+                MODES(4, 1, 2, 3, 1, 1);
                 return;
             }
             if (frame < 22) {
-                joints[12].mode = 1;
-                joints[20].mode = 0;
+                MODES(1, 0, 2, 3, 1, 1);
                 return;
             }
             if (frame < 33) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
+                MODES(0, 0, 2, 3, 1, 1);
                 return;
             }
             if (frame < 63) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             if (frame < 79) {
-                joints[12].mode = 1;
-                joints[20].mode = 0;
+                MODES(1, 0, 2, 3, 1, 1);
                 return;
             }
             if (frame < 87) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
+                MODES(0, 0, 2, 3, 1, 1);
                 return;
             }
             if (frame < 98) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
-            if (frame >= 113) {
+            if (frame < 113) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_OVERTAKE_WAVE_RIGHT:
-            if ((frame >= 1) && (frame < 32)) {
-                joints[20].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 32) {
+                MODES(4, 1, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_OVERTAKE_WAVE_LEFT:
-            if ((frame >= 1) && (frame < 32)) {
-                joints[12].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 32) {
+                MODES(1, 4, 1, 3, 0, 1);
                 return;
             }
             return;
         case ANIM_DODGE_LEFT:
-            if ((frame >= 1) && (frame < 24)) {
-                joints[12].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 24) {
+                MODES(1, 4, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_DODGE_RIGHT:
-            if ((frame >= 1) && (frame < 24)) {
-                joints[20].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 24) {
+                MODES(4, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_CELEBRATE_WAVE_CROWD:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 54) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
-            joints[16].mode = 1;
-            *outBlendB = 0;
+            MODES(4, 4, 2, 1, 1, 0);
             return;
         }
         return;
@@ -2747,844 +2385,586 @@ void SetRiderJointModesForAnimFrame(s32 playerId, RiderAnim anim, s32 frame, s32
         switch (anim) {
         case ANIM_BACKWARDS:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 9) {
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(4, 4, 1, 3, 0, 1);
                 return;
             }
             if (frame < 14) {
-                joints[12].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 37) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 56) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 0, 0, 0, 0);
                 return;
             }
             if (frame < 64) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 3;
-                joints[16].mode = 2;
+                MODES(0, 0, 3, 2, 1, 1);
                 return;
             }
             if (frame < 76) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 1, 1, 0, 0);
                 return;
             }
             if (frame < 85) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 100) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(1, 1, 2, 1, 1, 0);
                 return;
             }
             if (frame < 104) {
-                joints[20].mode = 1;
+                MODES(4, 1, 2, 3, 1, 1);
                 return;
             }
-            if (frame >= 114) {
+            if (frame < 114) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_JANKY:
             if (frame < 14) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 15) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_WAVE_CROWD:
             if (frame < 1) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 1, 0);
                 return;
             }
             if (frame < 89) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 119) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 134) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 149) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
-            joints[12].mode = 1;
-            joints[20].mode = 1;
-            joints[8].mode = 0;
-            *outBlendA = 0;
+            MODES(1, 1, 0, 3, 0, 1);
             return;
         case ANIM_GET_UP_FAST:
             if (frame < 16) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 30) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 48) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 1, 0, 3, 0, 1);
                 return;
             }
             if (frame < 53) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(1, 1, 1, 3, 0, 1);
                 return;
             }
             if (frame < 55) {
-                joints[12].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(1, 4, 1, 3, 0, 1);
                 return;
             }
             if (frame < 62) {
-                joints[12].mode = 1;
+                MODES(1, 4, 2, 3, 1, 1);
                 return;
             }
-            if (frame >= 70) {
+            if (frame < 70) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_GET_UP_STRUGGLE:
             if (frame < 13) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 42) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 64) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 72) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 1, 0, 3, 0, 1);
                 return;
             }
             if (frame < 85) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(1, 1, 1, 3, 0, 1);
                 return;
             }
             if (frame < 92) {
-                joints[12].mode = 1;
+                MODES(1, 4, 2, 3, 1, 1);
                 return;
             }
-            if (frame >= 97) {
+            if (frame < 97) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_IDLE:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 5) {
-                joints[20].mode = 0;
+                MODES(4, 0, 2, 3, 1, 1);
                 return;
             }
             if (frame < 19) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             if (frame < 131) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
+                MODES(0, 0, 2, 3, 1, 1);
                 return;
             }
             if (frame < 145) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             if (frame < 150) {
-                joints[20].mode = 0;
+                MODES(4, 0, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_CELEBRATE_BIG:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 7) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 12) {
-                joints[12].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 18) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 20) {
-                joints[12].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 24) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 26) {
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 36) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 136) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
-            if (frame >= 149) {
+            if (frame < 149) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_CELEBRATE:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 12) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 26) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 101) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 119) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 0, 0, 0, 0);
                 return;
             }
             return;
         case ANIM_SAD:
             if (frame < 22) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 131) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
+                MODES(4, 4, 0, 0, 1, 1);
                 return;
             }
             if (frame < 149) {
-                joints[20].mode = 1;
+                MODES(4, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_RETIRE:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 19) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 86) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 0, 0, 0, 0);
                 return;
             }
             if (frame < 149) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
-            joints[12].mode = 1;
-            joints[20].mode = 1;
-            joints[8].mode = 1;
-            joints[16].mode = 1;
-            *outBlendA = 0;
-            *outBlendB = 0;
+            MODES(1, 1, 1, 1, 0, 0);
             return;
         case ANIM_HANDSTAND:
             if (frame < 7) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 13) {
-                joints[12].mode = 1;
-                joints[20].mode = 0;
+                MODES(1, 0, 2, 3, 1, 1);
                 return;
             }
             if (frame < 54) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
-            if (frame >= 69) {
+            if (frame < 69) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_STANDING:
             if (frame < 5) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 20) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 29) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
+                MODES(0, 0, 2, 3, 1, 1);
                 return;
             }
             if (frame < 39) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             if (frame < 56) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 57) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 58) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
+                MODES(0, 0, 2, 3, 1, 1);
                 return;
             }
             if (frame < 79) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
+                MODES(1, 1, 0, 0, 1, 1);
                 return;
             }
             if (frame < 93) {
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
+                MODES(4, 0, 0, 0, 1, 1);
                 return;
             }
             if (frame < 98) {
-                joints[20].mode = 0;
+                MODES(4, 0, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_HEEL_CLICKER:
-            if ((frame >= 1) && (frame < 31)) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 31) {
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_CELEBRATE_SMALL:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 25) {
-                joints[20].mode = 0;
-                joints[16].mode = 1;
-                *outBlendB = 0;
-                return;
-            }
-            if (frame >= 30) {
-                return;
-            }
-            break;
-        case ANIM_BULLET:
-            if (frame < 1) {
-                return;
-            }
-            if (frame < 6) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                return;
-            }
-            if (frame < 12) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
-                return;
-            }
-            if (frame < 17) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
-                return;
-            }
-            if (frame < 21) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 0, 2, 1, 1, 0);
                 return;
             }
             if (frame < 30) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            return;
+        case ANIM_BULLET:
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 6) {
+                MODES(4, 4, 0, 0, 1, 1);
+                return;
+            }
+            if (frame < 12) {
+                MODES(4, 4, 1, 1, 0, 0);
+                return;
+            }
+            if (frame < 17) {
+                MODES(1, 1, 1, 1, 0, 0);
+                return;
+            }
+            if (frame < 21) {
+                MODES(1, 1, 0, 0, 0, 0);
+                return;
+            }
+            if (frame < 30) {
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 41) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 0, 1, 0, 0);
                 return;
             }
             if (frame < 47) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 50) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 57) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 67) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 0, 0, 0, 0);
                 return;
             }
             return;
         case ANIM_LEFT_CANCAN:
-            if ((frame >= 1) && (frame < 29)) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 29) {
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_RIGHT_CANCAN:
-            if ((frame >= 1) && (frame < 29)) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 29) {
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_NACNAC:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 4) {
-                joints[20].mode = 0;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 0, 2, 1, 1, 0);
                 return;
             }
             if (frame < 20) {
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 1, 1, 0, 0, 0);
                 return;
             }
             if (frame < 21) {
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 24) {
-                joints[20].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 1, 2, 1, 1, 0);
                 return;
             }
-            if (frame >= 29) {
+            if (frame < 29) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_COWBOY:
             if (frame < 5) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 9) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 28) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 34) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 1, 0, 0, 0);
                 return;
             }
             if (frame < 57) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 1, 1, 0, 0);
                 return;
             }
             if (frame < 60) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 69) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 76) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 82) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 88) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
-            if (frame >= 95) {
+            if (frame < 95) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_SUPERMAN:
-            if ((frame >= 1) && (frame < 32)) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 32) {
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_FLIP_SUB:
             if (frame < 3) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 16) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 22) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 0, 0, 0, 0);
                 return;
             }
             if (frame < 39) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 50) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 58) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 0, 0, 0, 0);
                 return;
             }
             if (frame < 74) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 83) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 99) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             return;
         case ANIM_OVERTAKE_WAVE_RIGHT:
-            if ((frame >= 1) && (frame < 38)) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 38) {
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_OVERTAKE_WAVE_LEFT:
-            if ((frame >= 1) && (frame < 38)) {
-                joints[8].mode = 1;
-                *outBlendA = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 38) {
+                MODES(4, 4, 1, 3, 0, 1);
                 return;
             }
             return;
         case ANIM_DODGE_LEFT:
-            if ((frame >= 1) && (frame < 24)) {
-                joints[8].mode = 1;
-                *outBlendA = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 24) {
+                MODES(4, 4, 1, 3, 0, 1);
                 return;
             }
             return;
         case ANIM_DODGE_RIGHT:
-            if ((frame >= 1) && (frame < 24)) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 24) {
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_CELEBRATE_WAVE_CROWD:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 54) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
-            joints[8].mode = 1;
-            joints[16].mode = 1;
-            *outBlendA = 0;
-            *outBlendB = 0;
+            MODES(4, 4, 1, 1, 0, 0);
             return;
         }
         return;
@@ -3592,830 +2972,574 @@ void SetRiderJointModesForAnimFrame(s32 playerId, RiderAnim anim, s32 frame, s32
         switch (anim) {
         case ANIM_BACKWARDS:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 9) {
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
+                MODES(4, 4, 1, 0, 0, 1);
                 return;
             }
             if (frame < 15) {
-                joints[12].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 27) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 31) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 41) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 2;
-                *outBlendA = 0;
+                MODES(1, 1, 1, 2, 0, 1);
                 return;
             }
             if (frame < 84) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 3;
-                joints[16].mode = 2;
+                MODES(0, 0, 3, 2, 1, 1);
                 return;
             }
             if (frame < 92) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 113) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 124) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 0, 0, 0, 0);
                 return;
             }
             return;
         case ANIM_JANKY:
-            if ((frame >= 14) && (frame < 15)) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+            if (frame < 14) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 15) {
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             return;
         case ANIM_WAVE_CROWD:
             if (frame < 111) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 1, 1, 0, 0, 1);
                 return;
             }
             if (frame < 123) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 149) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 1, 0, 3, 0, 1);
                 return;
             }
-            joints[12].mode = 1;
-            joints[20].mode = 1;
-            joints[8].mode = 0;
-            *outBlendA = 0;
+            MODES(1, 1, 0, 3, 0, 1);
             return;
         case ANIM_GET_UP_FAST:
             if (frame < 9) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 24) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 46) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 1, 0, 3, 0, 1);
                 return;
             }
             if (frame < 54) {
-                joints[12].mode = 1;
-                joints[8].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 4, 0, 3, 0, 1);
                 return;
             }
             if (frame < 59) {
-                joints[12].mode = 1;
+                MODES(1, 4, 2, 3, 1, 1);
                 return;
             }
-            if (frame >= 65) {
+            if (frame < 65) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_GET_UP_STRUGGLE:
             if (frame < 4) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 9) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 28) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 47) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 0, 0, 0);
                 return;
             }
             if (frame < 57) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 74) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 1, 0, 3, 0, 1);
                 return;
             }
             if (frame < 86) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(1, 1, 1, 3, 0, 1);
                 return;
             }
             if (frame < 94) {
-                joints[12].mode = 1;
+                MODES(1, 4, 2, 3, 1, 1);
                 return;
             }
-            if (frame >= 97) {
+            if (frame < 97) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_IDLE:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 75) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
-            if (frame >= 84) {
+            if (frame < 84) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_CELEBRATE_BIG:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 30) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             if (frame < 41) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 47) {
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 61) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 73) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 0, 0, 0);
                 return;
             }
             if (frame < 104) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 107) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 0, 0, 0, 0);
                 return;
             }
             if (frame < 132) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 144) {
-                joints[12].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 149) {
-                joints[12].mode = 1;
+                MODES(1, 4, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_CELEBRATE:
-            if ((frame >= 1) && (frame < 119)) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 119) {
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_SAD:
-            if ((frame >= 11) && (frame < 149)) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+            if (frame < 11) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 149) {
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_RETIRE:
             if (frame < 14) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 32) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 64) {
-                joints[12].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 149) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
-            joints[12].mode = 1;
-            joints[20].mode = 1;
-            joints[8].mode = 1;
-            joints[16].mode = 1;
-            *outBlendA = 0;
-            *outBlendB = 0;
+            MODES(1, 1, 1, 1, 0, 0);
             return;
         case ANIM_HANDSTAND:
             if (frame < 7) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 12) {
-                joints[20].mode = 1;
+                MODES(4, 1, 2, 3, 1, 1);
                 return;
             }
             if (frame < 50) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
-            if (frame >= 68) {
+            if (frame < 68) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_STANDING:
             if (frame < 7) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 11) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 29) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 38) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
+                MODES(0, 0, 2, 3, 1, 1);
                 return;
             }
             if (frame < 51) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             if (frame < 58) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 59) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 60) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
+                MODES(0, 0, 2, 3, 1, 1);
                 return;
             }
             if (frame < 63) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 1, 1, 0, 0);
                 return;
             }
             if (frame < 82) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 91) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 93) {
-                joints[12].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 99) {
-                joints[12].mode = 1;
+                MODES(1, 4, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_HEEL_CLICKER:
-            if ((frame >= 1) && (frame < 31)) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 31) {
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_CELEBRATE_SMALL:
-            if ((frame >= 1) && (frame < 30)) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 30) {
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_BULLET:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 7) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 15) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 28) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 29) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 0, 0, 0, 0);
                 return;
             }
             if (frame < 48) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 56) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 64) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 73) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 0, 0, 0, 0);
                 return;
             }
             return;
         case ANIM_LEFT_CANCAN:
-            if ((frame >= 1) && (frame < 27)) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 27) {
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_RIGHT_CANCAN:
-            if ((frame >= 1) && (frame < 27)) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 27) {
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_NACNAC:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 4) {
-                joints[20].mode = 0;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 0, 2, 1, 1, 0);
                 return;
             }
             if (frame < 20) {
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 1, 1, 0, 0, 0);
                 return;
             }
             if (frame < 21) {
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 25) {
-                joints[20].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 1, 2, 1, 1, 0);
                 return;
             }
-            if (frame >= 29) {
+            if (frame < 29) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_COWBOY:
             if (frame < 5) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 9) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
+                MODES(4, 4, 0, 0, 1, 1);
                 return;
             }
             if (frame < 15) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
+                MODES(1, 1, 0, 0, 1, 1);
                 return;
             }
             if (frame < 32) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 45) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 0, 0, 0);
                 return;
             }
             if (frame < 57) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 68) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 1, 1, 0, 0);
                 return;
             }
             if (frame < 70) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 87) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 93) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 99) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
-            if (frame >= 106) {
+            if (frame < 106) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_SUPERMAN:
-            if ((frame >= 1) && (frame < 32)) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 32) {
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_FLIP_SUB:
             if (frame < 9) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 19) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 25) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 41) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 54) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 63) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 0, 0, 0, 0);
                 return;
             }
             if (frame < 80) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 90) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 92) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 0, 0, 0, 0);
                 return;
             }
             if (frame < 102) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
-            if (frame >= 108) {
+            if (frame < 108) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_OVERTAKE_WAVE_RIGHT:
-            if ((frame >= 1) && (frame < 30)) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 30) {
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_OVERTAKE_WAVE_LEFT:
-            if ((frame >= 1) && (frame < 30)) {
-                joints[8].mode = 1;
-                *outBlendA = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 30) {
+                MODES(4, 4, 1, 3, 0, 1);
                 return;
             }
             return;
         case ANIM_DODGE_LEFT:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 21) {
-                joints[12].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(1, 4, 1, 3, 0, 1);
                 return;
             }
             if (frame < 24) {
-                joints[12].mode = 1;
+                MODES(1, 4, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_DODGE_RIGHT:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 21) {
-                joints[20].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 1, 2, 1, 1, 0);
                 return;
             }
             if (frame < 24) {
-                joints[20].mode = 1;
+                MODES(4, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_CELEBRATE_WAVE_CROWD:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 54) {
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(4, 4, 1, 3, 0, 1);
                 return;
             }
-            joints[8].mode = 1;
-            *outBlendA = 0;
+            MODES(4, 4, 1, 3, 0, 1);
             return;
         }
         return;
@@ -4423,815 +3547,582 @@ void SetRiderJointModesForAnimFrame(s32 playerId, RiderAnim anim, s32 frame, s32
         switch (anim) {
         case ANIM_BACKWARDS:
             if (frame < 4) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 6) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             if (frame < 13) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 18) {
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 20) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 37) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 40) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 0, 1, 0, 0);
                 return;
             }
             if (frame < 48) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 2;
-                *outBlendA = 0;
+                MODES(0, 0, 1, 2, 0, 1);
                 return;
             }
             if (frame < 85) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 3;
-                joints[16].mode = 2;
+                MODES(0, 0, 3, 2, 1, 1);
                 return;
             }
             if (frame < 94) {
-                joints[12].mode = 1;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 0, 1, 1, 0, 0);
                 return;
             }
             if (frame < 110) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(1, 1, 2, 1, 1, 0);
                 return;
             }
             if (frame < 113) {
-                joints[20].mode = 1;
+                MODES(4, 1, 2, 3, 1, 1);
                 return;
             }
-            if (frame >= 125) {
+            if (frame < 125) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_JANKY:
-            if ((frame >= 14) && (frame < 15)) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+            if (frame < 14) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 15) {
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_WAVE_CROWD:
             if (frame < 99) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 121) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 139) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 1, 0, 3, 0, 1);
                 return;
             }
-            joints[12].mode = 1;
-            joints[20].mode = 1;
-            joints[8].mode = 0;
-            *outBlendA = 0;
+            MODES(1, 1, 0, 3, 0, 1);
             return;
         case ANIM_GET_UP_FAST:
             if (frame < 13) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 26) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 43) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 1, 0, 3, 0, 1);
                 return;
             }
             if (frame < 49) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(1, 1, 1, 3, 0, 1);
                 return;
             }
             if (frame < 52) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             if (frame < 59) {
-                joints[20].mode = 1;
-                return;
-            }
-            if (frame >= 66) {
-                return;
-            }
-            break;
-        case ANIM_GET_UP_STRUGGLE:
-            if (frame < 27) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
-                return;
-            }
-            if (frame < 40) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
-                return;
-            }
-            if (frame < 58) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                *outBlendA = 0;
+                MODES(4, 1, 2, 3, 1, 1);
                 return;
             }
             if (frame < 66) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            return;
+        case ANIM_GET_UP_STRUGGLE:
+            if (frame < 27) {
+                MODES(1, 1, 1, 1, 0, 0);
+                return;
+            }
+            if (frame < 40) {
+                MODES(1, 1, 0, 1, 0, 0);
+                return;
+            }
+            if (frame < 58) {
+                MODES(1, 1, 0, 3, 0, 1);
+                return;
+            }
+            if (frame < 66) {
+                MODES(1, 1, 1, 3, 0, 1);
                 return;
             }
             if (frame < 70) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             if (frame < 75) {
-                joints[20].mode = 1;
+                MODES(4, 1, 2, 3, 1, 1);
                 return;
             }
-            if (frame >= 82) {
+            if (frame < 82) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_IDLE:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 46) {
-                joints[20].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 1, 2, 1, 1, 0);
                 return;
             }
             if (frame < 89) {
-                joints[12].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(1, 4, 2, 1, 1, 0);
                 return;
             }
             if (frame < 91) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             if (frame < 101) {
-                joints[20].mode = 1;
+                MODES(4, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_CELEBRATE_BIG:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 23) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             if (frame < 35) {
-                joints[20].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 1, 2, 1, 1, 0);
                 return;
             }
             if (frame < 50) {
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(4, 1, 1, 3, 0, 1);
                 return;
             }
             if (frame < 125) {
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(4, 4, 1, 3, 0, 1);
                 return;
             }
             if (frame < 139) {
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(4, 1, 1, 3, 0, 1);
                 return;
             }
-            if (frame >= 149) {
+            if (frame < 149) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_CELEBRATE:
-            if ((frame >= 1) && (frame < 119)) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 119) {
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_SAD:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 89) {
-                joints[8].mode = 1;
-                *outBlendA = 0;
-                return;
-            }
-            if (frame >= 149) {
-                return;
-            }
-            break;
-        case ANIM_RETIRE:
-            if (frame < 1) {
-                return;
-            }
-            if (frame < 12) {
-                joints[20].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
-                return;
-            }
-            if (frame < 29) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
-                return;
-            }
-            if (frame < 64) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
-                return;
-            }
-            if (frame < 83) {
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
-                return;
-            }
-            if (frame < 99) {
-                joints[12].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
-                return;
-            }
-            if (frame < 111) {
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
-                return;
-            }
-            if (frame < 124) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 3, 0, 1);
                 return;
             }
             if (frame < 149) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            joints[12].mode = 1;
-            joints[20].mode = 1;
-            joints[8].mode = 1;
-            joints[16].mode = 1;
-            *outBlendA = 0;
-            *outBlendB = 0;
             return;
-        case ANIM_HANDSTAND:
-            if (frame < 6) {
+        case ANIM_RETIRE:
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            if (frame < 11) {
-                joints[12].mode = 1;
-                joints[20].mode = 0;
+            if (frame < 12) {
+                MODES(4, 1, 2, 1, 1, 0);
                 return;
             }
-            if (frame < 55) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+            if (frame < 29) {
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
-            if (frame >= 71) {
+            if (frame < 64) {
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
-            break;
-        case ANIM_STANDING:
-            if (frame < 7) {
-                return;
-            }
-            if (frame < 9) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
-                return;
-            }
-            if (frame < 27) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
-                return;
-            }
-            if (frame < 36) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                return;
-            }
-            if (frame < 47) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                return;
-            }
-            if (frame < 58) {
-                return;
-            }
-            if (frame < 59) {
-                return;
-            }
-            if (frame < 60) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                return;
-            }
-            if (frame < 80) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
-                return;
-            }
-            if (frame < 91) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
-                return;
-            }
-            if (frame < 95) {
-                joints[12].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+            if (frame < 83) {
+                MODES(4, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 99) {
-                joints[12].mode = 1;
+                MODES(1, 4, 1, 1, 0, 0);
+                return;
+            }
+            if (frame < 111) {
+                MODES(4, 1, 1, 1, 0, 0);
+                return;
+            }
+            if (frame < 124) {
+                MODES(4, 4, 1, 1, 0, 0);
+                return;
+            }
+            if (frame < 149) {
+                MODES(1, 1, 1, 1, 0, 0);
+                return;
+            }
+            MODES(1, 1, 1, 1, 0, 0);
+            return;
+        case ANIM_HANDSTAND:
+            if (frame < 6) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 11) {
+                MODES(1, 0, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 55) {
+                MODES(1, 1, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 71) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            return;
+        case ANIM_STANDING:
+            if (frame < 7) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 9) {
+                MODES(4, 4, 1, 1, 0, 0);
+                return;
+            }
+            if (frame < 27) {
+                MODES(1, 1, 1, 1, 0, 0);
+                return;
+            }
+            if (frame < 36) {
+                MODES(0, 0, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 47) {
+                MODES(1, 1, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 58) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 59) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 60) {
+                MODES(0, 0, 0, 0, 1, 1);
+                return;
+            }
+            if (frame < 80) {
+                MODES(1, 1, 1, 1, 0, 0);
+                return;
+            }
+            if (frame < 91) {
+                MODES(4, 4, 1, 1, 0, 0);
+                return;
+            }
+            if (frame < 95) {
+                MODES(1, 4, 1, 1, 0, 0);
+                return;
+            }
+            if (frame < 99) {
+                MODES(1, 4, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_HEEL_CLICKER:
-            if ((frame >= 1) && (frame < 31)) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 31) {
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_CELEBRATE_SMALL:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 26) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
-            if (frame >= 31) {
+            if (frame < 31) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_BULLET:
             if (frame < 8) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 14) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 20) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 32) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 38) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 0, 0, 0, 0);
                 return;
             }
             if (frame < 51) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 54) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 60) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 70) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 0, 0, 0, 0);
                 return;
             }
             return;
         case ANIM_LEFT_CANCAN:
-            if ((frame >= 1) && (frame < 30)) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 30) {
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_RIGHT_CANCAN:
-            if ((frame >= 1) && (frame < 30)) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 30) {
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_NACNAC:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 4) {
-                joints[20].mode = 0;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 0, 2, 1, 1, 0);
                 return;
             }
             if (frame < 20) {
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 1, 1, 0, 0, 0);
                 return;
             }
             if (frame < 21) {
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 24) {
-                joints[20].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 1, 2, 1, 1, 0);
                 return;
             }
-            if (frame >= 29) {
+            if (frame < 29) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_COWBOY:
             if (frame < 5) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 7) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 15) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 37) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 45) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 0, 0, 0, 0);
                 return;
             }
             if (frame < 58) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 1, 1, 0, 0);
                 return;
             }
             if (frame < 72) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 95) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 100) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
-            if (frame >= 110) {
+            if (frame < 110) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_SUPERMAN:
-            if ((frame >= 1) && (frame < 33)) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 33) {
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_FLIP_SUB:
             if (frame < 3) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 9) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 17) {
-                joints[12].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 23) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 0, 0, 0, 0);
                 return;
             }
             if (frame < 41) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 53) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 61) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 0, 0, 0, 0);
                 return;
             }
             if (frame < 78) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 85) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 87) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 0, 0, 0, 0);
                 return;
             }
             if (frame < 104) {
-                joints[12].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 4, 1, 1, 0, 0);
                 return;
             }
             return;
         case ANIM_OVERTAKE_WAVE_RIGHT:
-            if ((frame >= 1) && (frame < 27)) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 27) {
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_OVERTAKE_WAVE_LEFT:
-            if ((frame >= 1) && (frame < 27)) {
-                joints[8].mode = 1;
-                *outBlendA = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 27) {
+                MODES(4, 4, 1, 3, 0, 1);
                 return;
             }
             return;
         case ANIM_DODGE_LEFT:
-            if ((frame >= 1) && (frame < 39)) {
-                joints[8].mode = 1;
-                *outBlendA = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 39) {
+                MODES(4, 4, 1, 3, 0, 1);
                 return;
             }
             return;
         case ANIM_DODGE_RIGHT:
-            if ((frame >= 1) && (frame < 39)) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 39) {
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_CELEBRATE_WAVE_CROWD:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 54) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
-            joints[16].mode = 1;
-            *outBlendB = 0;
+            MODES(4, 4, 2, 1, 1, 0);
             return;
         }
         return;
@@ -5239,777 +4130,566 @@ void SetRiderJointModesForAnimFrame(s32 playerId, RiderAnim anim, s32 frame, s32
         switch (anim) {
         case ANIM_BACKWARDS:
             if (frame < 9) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 16) {
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(4, 4, 1, 3, 0, 1);
                 return;
             }
             if (frame < 22) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(1, 1, 1, 3, 0, 1);
                 return;
             }
             if (frame < 42) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 1, 0, 0, 0, 1);
                 return;
             }
             if (frame < 47) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 3;
-                joints[16].mode = 0;
+                MODES(1, 1, 3, 0, 1, 1);
                 return;
             }
             if (frame < 68) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 3;
-                joints[16].mode = 2;
+                MODES(1, 1, 3, 2, 1, 1);
                 return;
             }
             if (frame < 69) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 3;
-                joints[16].mode = 2;
+                MODES(0, 0, 3, 2, 1, 1);
                 return;
             }
             if (frame < 84) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 3;
-                joints[16].mode = 2;
+                MODES(1, 1, 3, 2, 1, 1);
                 return;
             }
             if (frame < 91) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 2;
-                *outBlendA = 0;
+                MODES(1, 1, 1, 2, 0, 1);
                 return;
             }
             if (frame < 106) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(1, 1, 2, 1, 1, 0);
                 return;
             }
             if (frame < 114) {
-                joints[20].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 1, 2, 1, 1, 0);
                 return;
             }
-            if (frame >= 134) {
+            if (frame < 134) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_JANKY:
-            if ((frame >= 14) && (frame < 15)) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+            if (frame < 14) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 15) {
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_WAVE_CROWD:
             if (frame < 115) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
+                MODES(1, 1, 0, 0, 1, 1);
                 return;
             }
             if (frame < 129) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 1, 0);
                 return;
             }
             if (frame < 139) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(1, 1, 1, 3, 0, 1);
                 return;
             }
             if (frame < 149) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
-            joints[12].mode = 1;
-            joints[20].mode = 1;
+            MODES(1, 1, 2, 3, 1, 1);
             return;
         case ANIM_GET_UP_FAST:
             if (frame < 27) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 35) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 45) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 1, 0, 3, 0, 1);
                 return;
             }
             if (frame < 70) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             if (frame < 78) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 82) {
-                joints[20].mode = 1;
+                MODES(4, 1, 2, 3, 1, 1);
                 return;
             }
-            if (frame >= 90) {
+            if (frame < 90) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_GET_UP_STRUGGLE:
             if (frame < 26) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 42) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 52) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 71) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 1, 0, 3, 0, 1);
                 return;
             }
             if (frame < 79) {
-                joints[12].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(1, 4, 1, 3, 0, 1);
                 return;
             }
-            if (frame >= 99) {
+            if (frame < 99) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_IDLE:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 46) {
-                joints[12].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(1, 4, 1, 3, 0, 1);
                 return;
             }
             if (frame < 101) {
-                joints[12].mode = 0;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(0, 1, 1, 3, 0, 1);
                 return;
             }
             return;
         case ANIM_CELEBRATE_BIG:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 44) {
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(4, 4, 1, 3, 0, 1);
                 return;
             }
             if (frame < 131) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 149) {
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 0, 0, 0);
                 return;
             }
             return;
         case ANIM_CELEBRATE:
-            if ((frame >= 1) && (frame < 119)) {
-                joints[8].mode = 1;
-                *outBlendA = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 119) {
+                MODES(4, 4, 1, 3, 0, 1);
                 return;
             }
             return;
         case ANIM_SAD:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 27) {
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 60) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 143) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
-                return;
-            }
-            if (frame >= 149) {
-                return;
-            }
-            break;
-        case ANIM_RETIRE:
-            if (frame < 1) {
-                return;
-            }
-            if (frame < 27) {
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
-                return;
-            }
-            if (frame < 60) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
-                return;
-            }
-            if (frame < 86) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
-                return;
-            }
-            if (frame < 128) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 0, 0, 0, 0);
                 return;
             }
             if (frame < 149) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            joints[12].mode = 1;
-            joints[20].mode = 1;
-            joints[8].mode = 1;
-            joints[16].mode = 1;
-            *outBlendA = 0;
-            *outBlendB = 0;
             return;
-        case ANIM_HANDSTAND:
-            if (frame < 15) {
+        case ANIM_RETIRE:
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            if (frame < 19) {
-                joints[12].mode = 1;
-                return;
-            }
-            if (frame < 61) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                return;
-            }
-            if (frame >= 79) {
-                return;
-            }
-            break;
-        case ANIM_STANDING:
-            if (frame < 7) {
-                return;
-            }
-            if (frame < 11) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
-                return;
-            }
-            if (frame < 29) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
-                return;
-            }
-            if (frame < 38) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                return;
-            }
-            if (frame < 51) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                return;
-            }
-            if (frame < 58) {
-                return;
-            }
-            if (frame < 59) {
+            if (frame < 27) {
+                MODES(4, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 60) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
+                MODES(4, 4, 1, 1, 0, 0);
+                return;
+            }
+            if (frame < 86) {
+                MODES(4, 4, 0, 0, 0, 0);
+                return;
+            }
+            if (frame < 128) {
+                MODES(4, 4, 1, 1, 0, 0);
+                return;
+            }
+            if (frame < 149) {
+                MODES(1, 1, 1, 1, 0, 0);
+                return;
+            }
+            MODES(1, 1, 1, 1, 0, 0);
+            return;
+        case ANIM_HANDSTAND:
+            if (frame < 15) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 19) {
+                MODES(1, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 61) {
+                MODES(1, 1, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 79) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            return;
+        case ANIM_STANDING:
+            if (frame < 7) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 11) {
+                MODES(4, 4, 1, 1, 0, 0);
+                return;
+            }
+            if (frame < 29) {
+                MODES(1, 1, 1, 1, 0, 0);
+                return;
+            }
+            if (frame < 38) {
+                MODES(0, 0, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 51) {
+                MODES(1, 1, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 58) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 59) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 60) {
+                MODES(0, 0, 2, 3, 1, 1);
                 return;
             }
             if (frame < 63) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 1, 1, 0, 0);
                 return;
             }
             if (frame < 82) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 91) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 93) {
-                joints[12].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 99) {
-                joints[12].mode = 1;
+                MODES(1, 4, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_HEEL_CLICKER:
-            if ((frame >= 1) && (frame < 31)) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 31) {
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_CELEBRATE_SMALL:
-            if ((frame >= 1) && (frame < 27)) {
-                joints[8].mode = 1;
-                *outBlendA = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 27) {
+                MODES(4, 4, 1, 3, 0, 1);
                 return;
             }
             return;
         case ANIM_BULLET:
             if (frame < 1) {
-                joints[20].mode = 0;
+                MODES(4, 0, 2, 3, 1, 1);
                 return;
             }
             if (frame < 15) {
-                joints[12].mode = 1;
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
+                MODES(1, 0, 0, 0, 1, 1);
                 return;
             }
             if (frame < 33) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
+                MODES(1, 1, 0, 0, 1, 1);
                 return;
             }
             if (frame < 40) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
+                MODES(0, 0, 0, 0, 1, 1);
                 return;
             }
             if (frame < 53) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
+                MODES(1, 1, 0, 0, 1, 1);
                 return;
             }
             if (frame < 59) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 64) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 1, 1, 0, 0);
                 return;
             }
             if (frame < 79) {
-                joints[12].mode = 1;
+                MODES(1, 4, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_LEFT_CANCAN:
-            if ((frame >= 1) && (frame < 30)) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 30) {
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_RIGHT_CANCAN:
-            if ((frame >= 1) && (frame < 30)) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 30) {
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_NACNAC:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 4) {
-                joints[12].mode = 0;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(0, 4, 1, 3, 0, 1);
                 return;
             }
             if (frame < 20) {
-                joints[12].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 4, 0, 1, 0, 0);
                 return;
             }
             if (frame < 21) {
-                joints[12].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 25) {
-                joints[12].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(1, 4, 1, 3, 0, 1);
                 return;
             }
-            if (frame >= 29) {
+            if (frame < 29) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_COWBOY:
             if (frame < 5) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 9) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
+                MODES(4, 4, 0, 0, 1, 1);
                 return;
             }
             if (frame < 15) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
+                MODES(1, 1, 0, 0, 1, 1);
                 return;
             }
             if (frame < 32) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 45) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 57) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 68) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 1, 1, 0, 0);
                 return;
             }
             if (frame < 70) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 87) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 93) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 99) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
-            if (frame >= 106) {
+            if (frame < 106) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_SUPERMAN:
-            if ((frame >= 1) && (frame < 32)) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 32) {
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_FLIP_SUB:
             if (frame < 9) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 19) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 25) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 41) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 54) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 63) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 0, 0, 0, 0);
                 return;
             }
             if (frame < 80) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 90) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 92) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 0, 0, 0, 0);
                 return;
             }
             if (frame < 102) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
-            if (frame >= 108) {
+            if (frame < 108) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_OVERTAKE_WAVE_RIGHT:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 23) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
-            if (frame >= 25) {
+            if (frame < 25) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_OVERTAKE_WAVE_LEFT:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 23) {
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(4, 4, 1, 3, 0, 1);
                 return;
             }
-            if (frame >= 25) {
+            if (frame < 25) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_DODGE_LEFT:
-            if ((frame >= 1) && (frame < 25)) {
-                joints[8].mode = 1;
-                *outBlendA = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 25) {
+                MODES(4, 4, 1, 3, 0, 1);
                 return;
             }
             return;
         case ANIM_DODGE_RIGHT:
-            if ((frame >= 1) && (frame < 25)) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 25) {
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_CELEBRATE_WAVE_CROWD:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 54) {
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(4, 4, 1, 3, 0, 1);
                 return;
             }
-            joints[8].mode = 1;
-            *outBlendA = 0;
+            MODES(4, 4, 1, 3, 0, 1);
             return;
         }
         return;
@@ -6017,907 +4697,598 @@ void SetRiderJointModesForAnimFrame(s32 playerId, RiderAnim anim, s32 frame, s32
         switch (anim) {
         case ANIM_BACKWARDS:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 11) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 16) {
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 23) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 37) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 0, 0, 0);
                 return;
             }
             if (frame < 52) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 0, 0, 0, 0);
                 return;
             }
             if (frame < 56) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 3;
-                joints[16].mode = 2;
+                MODES(0, 0, 3, 2, 1, 1);
                 return;
             }
             if (frame < 67) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 1, 1, 0, 0);
                 return;
             }
             if (frame < 74) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 0, 0, 0, 0);
                 return;
             }
             if (frame < 77) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 90) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 0, 0, 0);
                 return;
             }
             if (frame < 95) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[16].mode = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 2, 0, 1, 0);
                 return;
             }
             if (frame < 103) {
-                joints[16].mode = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 2, 0, 1, 0);
                 return;
             }
-            if (frame >= 107) {
+            if (frame < 107) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_JANKY:
             if (frame < 14) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 15) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_WAVE_CROWD:
             if (frame < 30) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
+                MODES(1, 1, 0, 0, 1, 1);
                 return;
             }
             if (frame < 65) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 1, 1, 0, 0, 1);
                 return;
             }
             if (frame < 103) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 1, 0, 0, 0, 1);
                 return;
             }
             if (frame < 113) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 118) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 1, 0, 3, 0, 1);
                 return;
             }
             if (frame < 149) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(1, 1, 1, 3, 0, 1);
                 return;
             }
-            joints[12].mode = 1;
-            joints[20].mode = 1;
-            joints[8].mode = 0;
-            *outBlendA = 0;
+            MODES(1, 1, 0, 3, 0, 1);
             return;
         case ANIM_GET_UP_FAST:
             if (frame < 16) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 29) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 47) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 1, 0, 3, 0, 1);
                 return;
             }
             if (frame < 52) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(1, 1, 1, 3, 0, 1);
                 return;
             }
             if (frame < 60) {
-                joints[12].mode = 1;
+                MODES(1, 4, 2, 3, 1, 1);
                 return;
             }
-            if ((frame >= 70) && (frame < 79)) {
-                joints[12].mode = 1;
+            if (frame < 70) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 79) {
+                MODES(1, 4, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_GET_UP_STRUGGLE:
             if (frame < 3) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 22) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 47) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 56) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 71) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 1, 0, 3, 0, 1);
                 return;
             }
             if (frame < 79) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(1, 1, 1, 3, 0, 1);
                 return;
             }
             if (frame < 82) {
-                joints[12].mode = 1;
+                MODES(1, 4, 2, 3, 1, 1);
                 return;
             }
-            if (frame >= 97) {
+            if (frame < 97) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_IDLE:
-            if (frame >= 60) {
+            if (frame < 60) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_CELEBRATE_BIG:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 19) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 26) {
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 36) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 46) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 0, 0, 0);
                 return;
             }
             if (frame < 50) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 1, 1, 0, 0);
                 return;
             }
             if (frame < 76) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 92) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 1, 1, 0, 0);
                 return;
             }
             if (frame < 138) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 149) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 0, 0, 0, 0);
                 return;
             }
             return;
         case ANIM_CELEBRATE:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 18) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             if (frame < 104) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 119) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 0, 0, 0, 0);
                 return;
             }
             return;
         case ANIM_SAD:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 82) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             if (frame < 149) {
-                joints[16].mode = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 2, 0, 1, 0);
                 return;
             }
             return;
         case ANIM_RETIRE:
             if (frame < 14) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 25) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 43) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 76) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 0, 0, 0, 0);
                 return;
             }
             if (frame < 149) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
-            joints[12].mode = 1;
-            joints[20].mode = 1;
-            joints[8].mode = 1;
-            joints[16].mode = 1;
-            *outBlendA = 0;
-            *outBlendB = 0;
+            MODES(1, 1, 1, 1, 0, 0);
             return;
         case ANIM_HANDSTAND:
             if (frame < 5) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 10) {
-                joints[12].mode = 1;
+                MODES(1, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 47) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
-            if (frame >= 61) {
+            if (frame < 61) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_STANDING:
             if (frame < 5) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 20) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 29) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
+                MODES(0, 0, 2, 3, 1, 1);
                 return;
             }
             if (frame < 39) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             if (frame < 56) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 57) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 58) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
+                MODES(0, 0, 2, 3, 1, 1);
                 return;
             }
             if (frame < 77) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 94) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 1, 1, 0, 0);
                 return;
             }
             return;
         case ANIM_HEEL_CLICKER:
             if (frame < 4) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 26) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(1, 1, 2, 1, 1, 0);
                 return;
             }
-            if (frame >= 31) {
+            if (frame < 31) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_CELEBRATE_SMALL:
-            if ((frame >= 1) && (frame < 31)) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 31) {
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_BULLET:
             if (frame < 4) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 9) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 14) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 21) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 30) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 38) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 0, 1, 0, 0);
                 return;
             }
             if (frame < 45) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 50) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 56) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 61) {
-                joints[12].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 4, 1, 0, 0, 0);
                 return;
             }
             if (frame < 65) {
-                joints[12].mode = 1;
+                MODES(1, 4, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_LEFT_CANCAN:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 27) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(1, 1, 1, 3, 0, 1);
                 return;
             }
             if (frame < 30) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_RIGHT_CANCAN:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 27) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(1, 1, 2, 1, 1, 0);
                 return;
             }
             if (frame < 30) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_NACNAC:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 3) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             if (frame < 4) {
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 0, 0, 0);
                 return;
             }
             if (frame < 19) {
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 1, 1, 0, 0, 0);
                 return;
             }
             if (frame < 20) {
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 21) {
-                joints[20].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 1, 2, 1, 1, 0);
                 return;
             }
             if (frame < 23) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
-            if (frame >= 27) {
+            if (frame < 27) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_COWBOY:
             if (frame < 5) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
+                MODES(4, 4, 0, 0, 1, 1);
                 return;
             }
             if (frame < 12) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
+                MODES(4, 4, 0, 0, 1, 1);
                 return;
             }
             if (frame < 18) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
+                MODES(1, 1, 0, 0, 1, 1);
                 return;
             }
             if (frame < 36) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 46) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 58) {
-                joints[12].mode = 1;
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 0, 0, 1, 0, 0);
                 return;
             }
             if (frame < 66) {
-                joints[12].mode = 1;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 0, 1, 1, 0, 0);
                 return;
             }
             if (frame < 75) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 81) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 99) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 0, 0, 0, 0);
                 return;
             }
             return;
         case ANIM_SUPERMAN:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 3) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             if (frame < 26) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(1, 1, 1, 3, 0, 1);
                 return;
             }
             if (frame < 33) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_FLIP_SUB:
             if (frame < 9) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 18) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 20) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 0, 0, 0, 0);
                 return;
             }
             if (frame < 39) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 49) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 57) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 0, 0, 0, 0);
                 return;
             }
             if (frame < 82) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 93) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             return;
         case ANIM_OVERTAKE_WAVE_RIGHT:
-            if ((frame >= 1) && (frame < 21)) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 21) {
+                MODES(1, 1, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_OVERTAKE_WAVE_LEFT:
-            if ((frame >= 1) && (frame < 22)) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 22) {
+                MODES(1, 1, 1, 3, 0, 1);
                 return;
             }
             return;
         case ANIM_DODGE_LEFT:
-            if ((frame >= 1) && (frame < 24)) {
-                joints[8].mode = 1;
-                *outBlendA = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 24) {
+                MODES(4, 4, 1, 3, 0, 1);
                 return;
             }
             return;
         case ANIM_DODGE_RIGHT:
-            if ((frame >= 1) && (frame < 24)) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 24) {
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_CELEBRATE_WAVE_CROWD:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 54) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
-            joints[8].mode = 1;
-            joints[16].mode = 1;
-            *outBlendA = 0;
-            *outBlendB = 0;
+            MODES(4, 4, 1, 1, 0, 0);
             return;
         }
         return;
@@ -6925,761 +5296,538 @@ void SetRiderJointModesForAnimFrame(s32 playerId, RiderAnim anim, s32 frame, s32
         switch (anim) {
         case ANIM_BACKWARDS:
             if (frame < 4) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 9) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 15) {
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 21) {
-                joints[12].mode = 1;
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 0, 0, 0, 0, 0);
                 return;
             }
             if (frame < 38) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 82) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 3;
-                joints[16].mode = 2;
+                MODES(0, 0, 3, 2, 1, 1);
                 return;
             }
             if (frame < 95) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 101) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 107) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 115) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
-            if (frame >= 129) {
+            if (frame < 129) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_JANKY:
-            if ((frame >= 14) && (frame < 15)) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+            if (frame < 14) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 15) {
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_WAVE_CROWD:
             if (frame < 102) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 1, 1, 0, 0, 1);
                 return;
             }
             if (frame < 119) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 1, 0, 0, 0, 1);
                 return;
             }
             if (frame < 149) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
-            joints[12].mode = 1;
-            joints[20].mode = 1;
-            joints[8].mode = 0;
-            *outBlendA = 0;
+            MODES(1, 1, 0, 3, 0, 1);
             return;
         case ANIM_GET_UP_FAST:
             if (frame < 19) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 36) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 1, 0, 0);
                 return;
             }
             if (frame < 63) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 1, 0, 3, 0, 1);
                 return;
             }
             if (frame < 78) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(1, 1, 1, 3, 0, 1);
                 return;
             }
             if (frame < 81) {
-                joints[12].mode = 1;
-                return;
-            }
-            if (frame >= 86) {
-                return;
-            }
-            break;
-        case ANIM_GET_UP_STRUGGLE:
-            if (frame < 27) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
-                return;
-            }
-            if (frame < 40) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
-                return;
-            }
-            if (frame < 47) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
-                return;
-            }
-            if (frame < 79) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                *outBlendA = 0;
+                MODES(1, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 86) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                *outBlendA = 0;
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            return;
+        case ANIM_GET_UP_STRUGGLE:
+            if (frame < 27) {
+                MODES(1, 1, 1, 1, 0, 0);
+                return;
+            }
+            if (frame < 40) {
+                MODES(1, 1, 0, 0, 0, 0);
+                return;
+            }
+            if (frame < 47) {
+                MODES(1, 1, 0, 1, 0, 0);
+                return;
+            }
+            if (frame < 79) {
+                MODES(1, 1, 0, 3, 0, 1);
+                return;
+            }
+            if (frame < 86) {
+                MODES(0, 0, 0, 3, 0, 1);
                 return;
             }
             if (frame < 94) {
-                joints[12].mode = 0;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
+                MODES(0, 1, 1, 0, 0, 1);
                 return;
             }
             if (frame < 101) {
-                joints[12].mode = 1;
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(1, 4, 1, 3, 0, 1);
                 return;
             }
             if (frame < 109) {
-                joints[12].mode = 1;
+                MODES(1, 4, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_IDLE:
-            if (frame >= 79) {
+            if (frame < 79) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_CELEBRATE_BIG:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 64) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             if (frame < 67) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 139) {
-                joints[8].mode = 1;
-                *outBlendA = 0;
+                MODES(4, 4, 1, 3, 0, 1);
                 return;
             }
-            if (frame >= 149) {
+            if (frame < 149) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_CELEBRATE:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 44) {
-                joints[8].mode = 0;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 4, 0, 1, 1, 0);
                 return;
             }
             if (frame < 107) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 119) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 0, 0, 0, 0);
                 return;
             }
             return;
         case ANIM_SAD:
-            if (frame >= 149) {
+            if (frame < 149) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_RETIRE:
             if (frame < 7) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 56) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 68) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 97) {
-                joints[12].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 111) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 149) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
-            joints[12].mode = 1;
-            joints[20].mode = 1;
-            joints[8].mode = 1;
-            joints[16].mode = 1;
-            *outBlendA = 0;
-            *outBlendB = 0;
+            MODES(1, 1, 1, 1, 0, 0);
             return;
         case ANIM_HANDSTAND:
             if (frame < 8) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 14) {
-                joints[12].mode = 1;
+                MODES(1, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 57) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
-            if (frame >= 74) {
+            if (frame < 74) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_STANDING:
             if (frame < 7) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 9) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 27) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 36) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
+                MODES(0, 0, 2, 3, 1, 1);
                 return;
             }
             if (frame < 47) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             if (frame < 58) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 59) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 60) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
+                MODES(0, 0, 0, 0, 1, 1);
                 return;
             }
             if (frame < 80) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 91) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 95) {
-                joints[12].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 99) {
-                joints[12].mode = 1;
+                MODES(1, 4, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_HEEL_CLICKER:
-            if ((frame >= 1) && (frame < 31)) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 31) {
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_CELEBRATE_SMALL:
-            if ((frame >= 1) && (frame < 21)) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 21) {
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_BULLET:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 10) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 21) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 39) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 40) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 0, 0, 0, 0);
                 return;
             }
             if (frame < 53) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 63) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 69) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
-            if (frame >= 80) {
+            if (frame < 80) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_LEFT_CANCAN:
-            if ((frame >= 1) && (frame < 30)) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 30) {
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_RIGHT_CANCAN:
-            if ((frame >= 1) && (frame < 30)) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 30) {
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_NACNAC:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 4) {
-                joints[20].mode = 0;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 0, 2, 1, 1, 0);
                 return;
             }
             if (frame < 20) {
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 1, 1, 0, 0, 0);
                 return;
             }
             if (frame < 21) {
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 24) {
-                joints[20].mode = 1;
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 1, 2, 1, 1, 0);
                 return;
             }
-            if (frame >= 29) {
+            if (frame < 29) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_COWBOY:
             if (frame < 5) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 9) {
-                joints[8].mode = 0;
-                joints[16].mode = 0;
+                MODES(4, 4, 0, 0, 1, 1);
                 return;
             }
             if (frame < 15) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
+                MODES(1, 1, 0, 0, 1, 1);
                 return;
             }
             if (frame < 32) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 45) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 57) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 68) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 1, 1, 0, 0);
                 return;
             }
             if (frame < 70) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 87) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 93) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 99) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
-            if (frame >= 106) {
+            if (frame < 106) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_SUPERMAN:
-            if ((frame >= 1) && (frame < 33)) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 33) {
+                MODES(1, 1, 2, 3, 1, 1);
                 return;
             }
             return;
         case ANIM_FLIP_SUB:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 19) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
             if (frame < 29) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 43) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 56) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 65) {
-                joints[12].mode = 0;
-                joints[20].mode = 0;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(0, 0, 0, 0, 0, 0);
                 return;
             }
             if (frame < 83) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 1, 1, 0, 0);
                 return;
             }
             if (frame < 93) {
-                joints[12].mode = 1;
-                joints[20].mode = 1;
-                joints[8].mode = 0;
-                joints[16].mode = 0;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(1, 1, 0, 0, 0, 0);
                 return;
             }
             if (frame < 102) {
-                joints[8].mode = 1;
-                joints[16].mode = 1;
-                *outBlendA = 0;
-                *outBlendB = 0;
+                MODES(4, 4, 1, 1, 0, 0);
                 return;
             }
-            if (frame >= 112) {
+            if (frame < 112) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
-            break;
+            return;
         case ANIM_OVERTAKE_WAVE_RIGHT:
-            if ((frame >= 1) && (frame < 28)) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 28) {
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_OVERTAKE_WAVE_LEFT:
-            if ((frame >= 1) && (frame < 28)) {
-                joints[8].mode = 1;
-                *outBlendA = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 28) {
+                MODES(4, 4, 1, 3, 0, 1);
                 return;
             }
             return;
         case ANIM_DODGE_LEFT:
-            if ((frame >= 1) && (frame < 29)) {
-                joints[8].mode = 1;
-                *outBlendA = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 29) {
+                MODES(4, 4, 1, 3, 0, 1);
                 return;
             }
             return;
         case ANIM_DODGE_RIGHT:
-            if ((frame >= 1) && (frame < 29)) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+            if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
+                return;
+            }
+            if (frame < 29) {
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
             return;
         case ANIM_CELEBRATE_WAVE_CROWD:
             if (frame < 1) {
+                MODES(4, 4, 2, 3, 1, 1);
                 return;
             }
             if (frame < 54) {
-                joints[16].mode = 1;
-                *outBlendB = 0;
+                MODES(4, 4, 2, 1, 1, 0);
                 return;
             }
-            joints[16].mode = 1;
-            *outBlendB = 0;
+            MODES(4, 4, 2, 1, 1, 0);
             return;
         }
         return;
