@@ -5,6 +5,7 @@
 #include <wr/camera.h>
 #include <wr/jetski.h>
 #include <wr/rideranim.h>
+#include <wr/vecmacros.h>
 #include <wr/wrAnim.h>
 #include <wr/wrSoundQueue.h>
 
@@ -245,22 +246,16 @@ void UpdateLookAtNearestRacerMaybe(s32 playerId) {
         other = JetSkis;
         for (i = 0; i < NumCharactersInRace; other++, i++) {
             if (Cameras[playerId].racerCatchingUp[i]) {
-                toOther.x = other->position.x - jetSki->position.x;
-                toOther.y = other->position.y - jetSki->position.y;
-                toOther.z = other->position.z - jetSki->position.z;
+                VEC3_SUB(toOther, other->position, jetSki->position);
                 dist = VECMag(&toOther);
                 if (dist < nearestDist) {
                     nearestDist = dist;
-                    nearest.x = toOther.x;
-                    nearest.y = toOther.y;
-                    nearest.z = toOther.z;
+                    VEC3_SET(nearest, toOther);
                 }
             }
         }
         if (nearestDist < 1000.0f) {
-            forward.x = jetSki->forwardDir.x;
-            forward.y = jetSki->forwardDir.y;
-            forward.z = jetSki->forwardDir.z;
+            VEC3_SET(forward, jetSki->forwardDir);
             PSVECCrossProduct(&forward, &nearest, &cross);
             if (cross.y < 0.0f) {
                 jetSki->lookAtRacerState = -1;
@@ -517,9 +512,7 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     slot->bones[18].dir.x = vertSway * dotUp * jetSki->upDir.x + dotFwd * jetSki->forwardDir.x;
     slot->bones[18].dir.y = vertSway * dotUp * jetSki->upDir.y + dotFwd * jetSki->forwardDir.y;
     slot->bones[18].dir.z = vertSway * dotUp * jetSki->upDir.z + dotFwd * jetSki->forwardDir.z;
-    slot->bones[18].up.x = jetSki->upDir.x;
-    slot->bones[18].up.y = jetSki->upDir.y;
-    slot->bones[18].up.z = jetSki->upDir.z;
+    VEC3_SET(slot->bones[18].up, jetSki->upDir);
     slot->bones[18].pos.x = jetSki->position.x + jetSki->forwardDir.x * lbl_805A4880[jetSki->character][3].x +
                             jetSki->upDir.x * lbl_805A4880[jetSki->character][3].z;
     slot->bones[18].pos.y = jetSki->position.y + jetSki->forwardDir.y * lbl_805A4880[jetSki->character][3].x +
@@ -527,15 +520,9 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     slot->bones[18].pos.z = jetSki->position.z + jetSki->forwardDir.z * lbl_805A4880[jetSki->character][3].x +
                             jetSki->upDir.z * lbl_805A4880[jetSki->character][3].z;
     OrthonormalizeBoneFrame(&slot->bones[18]);
-    slot->bones[19].pos.x = jetSki->position.x;
-    slot->bones[19].pos.y = jetSki->position.y;
-    slot->bones[19].pos.z = jetSki->position.z;
-    slot->bones[19].dir.x = jetSki->forwardDir.x;
-    slot->bones[19].dir.y = jetSki->forwardDir.y;
-    slot->bones[19].dir.z = jetSki->forwardDir.z;
-    slot->bones[19].up.x = jetSki->upDir.x;
-    slot->bones[19].up.y = jetSki->upDir.y;
-    slot->bones[19].up.z = jetSki->upDir.z;
+    VEC3_SET(slot->bones[19].pos, jetSki->position);
+    VEC3_SET(slot->bones[19].dir, jetSki->forwardDir);
+    VEC3_SET(slot->bones[19].up, jetSki->upDir);
     BLEND_KEY_POSES(17);
 
     if (lbl_8016F7B0[jetSki->character] < 250.0f) {
@@ -675,12 +662,8 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
         slot->bones[3].pos.y += lift;
     }
     BLEND_KEY_POSES_YAW(7);
-    slot->bones[7].pos.x = slot->bones[6].pos.x;
-    slot->bones[7].pos.y = slot->bones[6].pos.y;
-    slot->bones[7].pos.z = slot->bones[6].pos.z;
-    slot->bones[17].pos.x = slot->bones[18].pos.x + slot->bones[18].dir.x * DIMS.unk38;
-    slot->bones[17].pos.y = slot->bones[18].pos.y + slot->bones[18].dir.y * DIMS.unk38;
-    slot->bones[17].pos.z = slot->bones[18].pos.z + slot->bones[18].dir.z * DIMS.unk38;
+    VEC3_SET(slot->bones[7].pos, slot->bones[6].pos);
+    VEC3_ADD_SCALED(slot->bones[17].pos, slot->bones[18].pos, slot->bones[18].dir, DIMS.unk38);
     dy = 0.4f * jetSki->smthLeftRightTurnVector.y - jetSki->throttleForwardComponent.y;
     dx = 0.4f * jetSki->smthLeftRightTurnVector.x - jetSki->throttleForwardComponent.x;
     dz = 0.4f * jetSki->smthLeftRightTurnVector.z - jetSki->throttleForwardComponent.z;
@@ -691,9 +674,7 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     slot->bones[17].dir.x = t * ox;
     slot->bones[17].dir.y = t * oy;
     slot->bones[17].dir.z = t * oz;
-    slot->bones[17].up.x = jetSki->upDir.x;
-    slot->bones[17].up.y = jetSki->upDir.y;
-    slot->bones[17].up.z = jetSki->upDir.z;
+    VEC3_SET(slot->bones[17].up, jetSki->upDir);
     BLEND_KEY_POSES(2);
     BLEND_KEY_POSES(1);
     BLEND_KEY_POSES(5);
@@ -724,21 +705,13 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     SolveTwoBoneIkMaybe(&slot->bones[4].pos.x, &slot->bones[4].pos.y, &slot->bones[4].pos.z, slot->bones[5].pos.x,
                         slot->bones[5].pos.y, slot->bones[5].pos.z, slot->bones[3].pos.x, slot->bones[3].pos.y,
                         slot->bones[3].pos.z, DIMS.unk2C * DIMS.unk2C, DIMS.unk30 * DIMS.unk30, hint1x, hint1y, hint1z);
-    slot->bones[2].dir.x = slot->bones[1].pos.x - slot->bones[2].pos.x;
-    slot->bones[2].dir.y = slot->bones[1].pos.y - slot->bones[2].pos.y;
-    slot->bones[2].dir.z = slot->bones[1].pos.z - slot->bones[2].pos.z;
+    VEC3_SUB(slot->bones[2].dir, slot->bones[1].pos, slot->bones[2].pos);
     OrthonormalizeBoneFrame(&slot->bones[2]);
-    slot->bones[1].dir.x = slot->bones[0].pos.x - slot->bones[1].pos.x;
-    slot->bones[1].dir.y = slot->bones[0].pos.y - slot->bones[1].pos.y;
-    slot->bones[1].dir.z = slot->bones[0].pos.z - slot->bones[1].pos.z;
+    VEC3_SUB(slot->bones[1].dir, slot->bones[0].pos, slot->bones[1].pos);
     OrthonormalizeBoneFrame(&slot->bones[1]);
-    slot->bones[5].dir.x = slot->bones[4].pos.x - slot->bones[5].pos.x;
-    slot->bones[5].dir.y = slot->bones[4].pos.y - slot->bones[5].pos.y;
-    slot->bones[5].dir.z = slot->bones[4].pos.z - slot->bones[5].pos.z;
+    VEC3_SUB(slot->bones[5].dir, slot->bones[4].pos, slot->bones[5].pos);
     OrthonormalizeBoneFrame(&slot->bones[5]);
-    slot->bones[4].dir.x = slot->bones[3].pos.x - slot->bones[4].pos.x;
-    slot->bones[4].dir.y = slot->bones[3].pos.y - slot->bones[4].pos.y;
-    slot->bones[4].dir.z = slot->bones[3].pos.z - slot->bones[4].pos.z;
+    VEC3_SUB(slot->bones[4].dir, slot->bones[3].pos, slot->bones[4].pos);
     OrthonormalizeBoneFrame(&slot->bones[4]);
 
     // The legs: the feet on the jetski, the hips on each side of the pelvis, then the knees from IK
@@ -763,9 +736,7 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
         slot->bones[11].pos.x = baseX + sx;
         slot->bones[11].pos.y = baseY + sy;
         slot->bones[11].pos.z = baseZ + sz;
-        slot->bones[11].up.x = slot->bones[17].up.x;
-        slot->bones[11].up.y = slot->bones[17].up.y;
-        slot->bones[11].up.z = slot->bones[17].up.z;
+        VEC3_SET(slot->bones[11].up, slot->bones[17].up);
     } else {
         BLEND_KEY_POSES(11);
         slot->bones[11].pos.x += cx;
@@ -776,9 +747,7 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
         slot->bones[14].pos.x = baseX - sx;
         slot->bones[14].pos.y = baseY - sy;
         slot->bones[14].pos.z = baseZ - sz;
-        slot->bones[14].up.x = slot->bones[17].up.x;
-        slot->bones[14].up.y = slot->bones[17].up.y;
-        slot->bones[14].up.z = slot->bones[17].up.z;
+        VEC3_SET(slot->bones[14].up, slot->bones[17].up);
     } else {
         BLEND_KEY_POSES(14);
         slot->bones[14].pos.x += cx;
@@ -786,9 +755,7 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
         slot->bones[14].pos.z += cz;
     }
     BLEND_KEY_POSES_YAW(8);
-    slot->bones[8].pos.x = slot->bones[7].pos.x + slot->bones[7].dir.x * DIMS.unk10;
-    slot->bones[8].pos.y = slot->bones[7].pos.y + slot->bones[7].dir.y * DIMS.unk10;
-    slot->bones[8].pos.z = slot->bones[7].pos.z + slot->bones[7].dir.z * DIMS.unk10;
+    VEC3_ADD_SCALED(slot->bones[8].pos, slot->bones[7].pos, slot->bones[7].dir, DIMS.unk10);
     baseX = slot->bones[8].pos.x + slot->bones[8].dir.x * DIMS.unkC;
     baseY = slot->bones[8].pos.y + slot->bones[8].dir.y * DIMS.unkC;
     baseZ = slot->bones[8].pos.z + slot->bones[8].dir.z * DIMS.unkC;
@@ -883,19 +850,11 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
                             1.5f * jetSki->leftDir.x + (-jetSki->forwardDir.x - jetSki->upDir.x),
                             1.5f * jetSki->leftDir.y + (-jetSki->forwardDir.y - jetSki->upDir.y),
                             1.5f * jetSki->leftDir.z + (-jetSki->forwardDir.z - jetSki->upDir.z));
-        boneB->dir.x = boneA->pos.x - boneB->pos.x;
-        boneB->dir.y = boneA->pos.y - boneB->pos.y;
-        boneB->dir.z = boneA->pos.z - boneB->pos.z;
-        boneB->up.x = jetSki->forwardDir.x;
-        boneB->up.y = jetSki->forwardDir.y;
-        boneB->up.z = jetSki->forwardDir.z;
+        VEC3_SUB(boneB->dir, boneA->pos, boneB->pos);
+        VEC3_SET(boneB->up, jetSki->forwardDir);
         OrthonormalizeBoneFrame(boneB);
-        boneA->dir.x = boneC->pos.x - boneA->pos.x;
-        boneA->dir.y = boneC->pos.y - boneA->pos.y;
-        boneA->dir.z = boneC->pos.z - boneA->pos.z;
-        boneA->up.x = jetSki->upDir.x;
-        boneA->up.y = jetSki->upDir.y;
-        boneA->up.z = jetSki->upDir.z;
+        VEC3_SUB(boneA->dir, boneC->pos, boneA->pos);
+        VEC3_SET(boneA->up, jetSki->upDir);
         OrthonormalizeBoneFrame(boneA);
     } else {
         BLEND_KEY_POSES_YAW(13);
@@ -911,19 +870,11 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
                             (-jetSki->forwardDir.x - jetSki->upDir.x) - 1.5f * jetSki->leftDir.x,
                             (-jetSki->forwardDir.y - jetSki->upDir.y) - 1.5f * jetSki->leftDir.y,
                             (-jetSki->forwardDir.z - jetSki->upDir.z) - 1.5f * jetSki->leftDir.z);
-        boneB->dir.x = boneA->pos.x - boneB->pos.x;
-        boneB->dir.y = boneA->pos.y - boneB->pos.y;
-        boneB->dir.z = boneA->pos.z - boneB->pos.z;
-        boneB->up.x = jetSki->forwardDir.x;
-        boneB->up.y = jetSki->forwardDir.y;
-        boneB->up.z = jetSki->forwardDir.z;
+        VEC3_SUB(boneB->dir, boneA->pos, boneB->pos);
+        VEC3_SET(boneB->up, jetSki->forwardDir);
         OrthonormalizeBoneFrame(boneB);
-        boneA->dir.x = boneC->pos.x - boneA->pos.x;
-        boneA->dir.y = boneC->pos.y - boneA->pos.y;
-        boneA->dir.z = boneC->pos.z - boneA->pos.z;
-        boneA->up.x = jetSki->upDir.x;
-        boneA->up.y = jetSki->upDir.y;
-        boneA->up.z = jetSki->upDir.z;
+        VEC3_SUB(boneA->dir, boneC->pos, boneA->pos);
+        VEC3_SET(boneA->up, jetSki->upDir);
         OrthonormalizeBoneFrame(boneA);
     } else {
         BLEND_KEY_POSES_YAW(16);
@@ -941,9 +892,7 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     bone9->pos.x = bone8->pos.x + t * bone8->dir.x;
     bone9->pos.y = bone8->pos.y + t * bone8->dir.y;
     bone9->pos.z = bone8->pos.z + t * bone8->dir.z;
-    bone10->pos.x = bone9->pos.x + bone9->dir.x * DIMS.unk4;
-    bone10->pos.y = bone9->pos.y + bone9->dir.y * DIMS.unk4;
-    bone10->pos.z = bone9->pos.z + bone9->dir.z * DIMS.unk4;
+    VEC3_ADD_SCALED(bone10->pos, bone9->pos, bone9->dir, DIMS.unk4);
     if (extraKey != 14) {
         angle = roundToInt(1.2f * jetSki->smoothedStickX) + 0x400;
         fwdLenSq = jetSki->forwardDir.x * jetSki->forwardDir.x + jetSki->forwardDir.z * jetSki->forwardDir.z;

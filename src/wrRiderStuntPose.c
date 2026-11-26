@@ -4,6 +4,7 @@
 #include <libc/string.h>
 #include <wr/jetski.h>
 #include <wr/rideranim.h>
+#include <wr/vecmacros.h>
 #include <wr/wrAnim.h>
 
 // The rider's stunt poses: the animation sampled into the pose slot, then bent by the jetski's side slip
@@ -102,18 +103,10 @@ s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
                         slot->bones[5].pos.y, slot->bones[5].pos.z, slot->bones[3].pos.x, slot->bones[3].pos.y,
                         slot->bones[3].pos.z, DIMS.unk2C * DIMS.unk2C, DIMS.unk30 * DIMS.unk30, slot->bones[5].up.x,
                         slot->bones[5].up.y, slot->bones[5].up.z);
-    slot->bones[2].dir.x = slot->bones[1].pos.x - slot->bones[2].pos.x;
-    slot->bones[2].dir.y = slot->bones[1].pos.y - slot->bones[2].pos.y;
-    slot->bones[2].dir.z = slot->bones[1].pos.z - slot->bones[2].pos.z;
-    slot->bones[5].dir.x = slot->bones[4].pos.x - slot->bones[5].pos.x;
-    slot->bones[5].dir.y = slot->bones[4].pos.y - slot->bones[5].pos.y;
-    slot->bones[5].dir.z = slot->bones[4].pos.z - slot->bones[5].pos.z;
-    slot->bones[1].dir.x = slot->bones[0].pos.x - slot->bones[1].pos.x;
-    slot->bones[1].dir.y = slot->bones[0].pos.y - slot->bones[1].pos.y;
-    slot->bones[1].dir.z = slot->bones[0].pos.z - slot->bones[1].pos.z;
-    slot->bones[4].dir.x = slot->bones[3].pos.x - slot->bones[4].pos.x;
-    slot->bones[4].dir.y = slot->bones[3].pos.y - slot->bones[4].pos.y;
-    slot->bones[4].dir.z = slot->bones[3].pos.z - slot->bones[4].pos.z;
+    VEC3_SUB(slot->bones[2].dir, slot->bones[1].pos, slot->bones[2].pos);
+    VEC3_SUB(slot->bones[5].dir, slot->bones[4].pos, slot->bones[5].pos);
+    VEC3_SUB(slot->bones[1].dir, slot->bones[0].pos, slot->bones[1].pos);
+    VEC3_SUB(slot->bones[4].dir, slot->bones[3].pos, slot->bones[4].pos);
     OrthonormalizeBoneFrame(&slot->bones[2]);
     OrthonormalizeBoneFrame(&slot->bones[5]);
     OrthonormalizeBoneFrame(&slot->bones[1]);
@@ -167,18 +160,10 @@ s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
                         slot->bones[16].pos.y, slot->bones[16].pos.z, slot->bones[14].pos.x, slot->bones[14].pos.y,
                         slot->bones[14].pos.z, DIMS.unk20 * DIMS.unk20, DIMS.unk24 * DIMS.unk24, -slot->bones[16].up.x,
                         -slot->bones[16].up.y, -slot->bones[16].up.z);
-    slot->bones[13].dir.x = slot->bones[12].pos.x - slot->bones[13].pos.x;
-    slot->bones[13].dir.y = slot->bones[12].pos.y - slot->bones[13].pos.y;
-    slot->bones[13].dir.z = slot->bones[12].pos.z - slot->bones[13].pos.z;
-    slot->bones[12].dir.x = slot->bones[11].pos.x - slot->bones[12].pos.x;
-    slot->bones[12].dir.y = slot->bones[11].pos.y - slot->bones[12].pos.y;
-    slot->bones[12].dir.z = slot->bones[11].pos.z - slot->bones[12].pos.z;
-    slot->bones[16].dir.x = slot->bones[15].pos.x - slot->bones[16].pos.x;
-    slot->bones[16].dir.y = slot->bones[15].pos.y - slot->bones[16].pos.y;
-    slot->bones[16].dir.z = slot->bones[15].pos.z - slot->bones[16].pos.z;
-    slot->bones[15].dir.x = slot->bones[14].pos.x - slot->bones[15].pos.x;
-    slot->bones[15].dir.y = slot->bones[14].pos.y - slot->bones[15].pos.y;
-    slot->bones[15].dir.z = slot->bones[14].pos.z - slot->bones[15].pos.z;
+    VEC3_SUB(slot->bones[13].dir, slot->bones[12].pos, slot->bones[13].pos);
+    VEC3_SUB(slot->bones[12].dir, slot->bones[11].pos, slot->bones[12].pos);
+    VEC3_SUB(slot->bones[16].dir, slot->bones[15].pos, slot->bones[16].pos);
+    VEC3_SUB(slot->bones[15].dir, slot->bones[14].pos, slot->bones[15].pos);
     OrthonormalizeBoneFrame(&slot->bones[13]);
     OrthonormalizeBoneFrame(&slot->bones[12]);
     OrthonormalizeBoneFrame(&slot->bones[16]);
@@ -367,18 +352,10 @@ s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
     SolveTwoBoneIkMaybe(&slot->bones[15].pos.x, &slot->bones[15].pos.y, &slot->bones[15].pos.z, slot->bones[16].pos.x,
                         slot->bones[16].pos.y, slot->bones[16].pos.z, slot->bones[14].pos.x, slot->bones[14].pos.y,
                         slot->bones[14].pos.z, DIMS.unk20 * DIMS.unk20, DIMS.unk24 * DIMS.unk24, hint1x, hint1y, hint1z);
-    slot->bones[13].dir.x = slot->bones[12].pos.x - slot->bones[13].pos.x;
-    slot->bones[13].dir.y = slot->bones[12].pos.y - slot->bones[13].pos.y;
-    slot->bones[13].dir.z = slot->bones[12].pos.z - slot->bones[13].pos.z;
-    slot->bones[12].dir.x = slot->bones[11].pos.x - slot->bones[12].pos.x;
-    slot->bones[12].dir.y = slot->bones[11].pos.y - slot->bones[12].pos.y;
-    slot->bones[12].dir.z = slot->bones[11].pos.z - slot->bones[12].pos.z;
-    slot->bones[16].dir.x = slot->bones[15].pos.x - slot->bones[16].pos.x;
-    slot->bones[16].dir.y = slot->bones[15].pos.y - slot->bones[16].pos.y;
-    slot->bones[16].dir.z = slot->bones[15].pos.z - slot->bones[16].pos.z;
-    slot->bones[15].dir.x = slot->bones[14].pos.x - slot->bones[15].pos.x;
-    slot->bones[15].dir.y = slot->bones[14].pos.y - slot->bones[15].pos.y;
-    slot->bones[15].dir.z = slot->bones[14].pos.z - slot->bones[15].pos.z;
+    VEC3_SUB(slot->bones[13].dir, slot->bones[12].pos, slot->bones[13].pos);
+    VEC3_SUB(slot->bones[12].dir, slot->bones[11].pos, slot->bones[12].pos);
+    VEC3_SUB(slot->bones[16].dir, slot->bones[15].pos, slot->bones[16].pos);
+    VEC3_SUB(slot->bones[15].dir, slot->bones[14].pos, slot->bones[15].pos);
     OrthonormalizeBoneFrame(&slot->bones[13]);
     OrthonormalizeBoneFrame(&slot->bones[12]);
     OrthonormalizeBoneFrame(&slot->bones[16]);
@@ -391,18 +368,12 @@ s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
     slot->bones[7].pos.x = slot->bones[8].pos.x - slot->bones[7].dir.x * DIMS.unk10;
     slot->bones[7].pos.y = slot->bones[8].pos.y - slot->bones[7].dir.y * DIMS.unk10;
     slot->bones[7].pos.z = slot->bones[8].pos.z - slot->bones[7].dir.z * DIMS.unk10;
-    slot->bones[9].pos.x = slot->bones[8].pos.x + slot->bones[8].dir.x * (DIMS.unkC + DIMS.unk8);
-    slot->bones[9].pos.y = slot->bones[8].pos.y + slot->bones[8].dir.y * (DIMS.unkC + DIMS.unk8);
-    slot->bones[9].pos.z = slot->bones[8].pos.z + slot->bones[8].dir.z * (DIMS.unkC + DIMS.unk8);
-    slot->bones[10].pos.x = slot->bones[9].pos.x + slot->bones[9].dir.x * DIMS.unk4;
-    slot->bones[10].pos.y = slot->bones[9].pos.y + slot->bones[9].dir.y * DIMS.unk4;
-    slot->bones[10].pos.z = slot->bones[9].pos.z + slot->bones[9].dir.z * DIMS.unk4;
+    VEC3_ADD_SCALED(slot->bones[9].pos, slot->bones[8].pos, slot->bones[8].dir, DIMS.unkC + DIMS.unk8);
+    VEC3_ADD_SCALED(slot->bones[10].pos, slot->bones[9].pos, slot->bones[9].dir, DIMS.unk4);
     moveX = slot->bones[7].pos.x - slot->bones[6].pos.x;
     moveY = slot->bones[7].pos.y - slot->bones[6].pos.y;
     moveZ = slot->bones[7].pos.z - slot->bones[6].pos.z;
-    slot->bones[6].pos.x = slot->bones[7].pos.x;
-    slot->bones[6].pos.y = slot->bones[7].pos.y;
-    slot->bones[6].pos.z = slot->bones[7].pos.z;
+    VEC3_SET(slot->bones[6].pos, slot->bones[7].pos);
     slot->bones[2].pos.x += moveX;
     slot->bones[2].pos.y += moveY;
     slot->bones[2].pos.z += moveZ;
@@ -435,18 +406,10 @@ s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
                         slot->bones[5].pos.y, slot->bones[5].pos.z, slot->bones[3].pos.x, slot->bones[3].pos.y,
                         slot->bones[3].pos.z, DIMS.unk2C * DIMS.unk2C, DIMS.unk30 * DIMS.unk30, slot->bones[5].up.x,
                         slot->bones[5].up.y, slot->bones[5].up.z);
-    slot->bones[2].dir.x = slot->bones[1].pos.x - slot->bones[2].pos.x;
-    slot->bones[2].dir.y = slot->bones[1].pos.y - slot->bones[2].pos.y;
-    slot->bones[2].dir.z = slot->bones[1].pos.z - slot->bones[2].pos.z;
-    slot->bones[5].dir.x = slot->bones[4].pos.x - slot->bones[5].pos.x;
-    slot->bones[5].dir.y = slot->bones[4].pos.y - slot->bones[5].pos.y;
-    slot->bones[5].dir.z = slot->bones[4].pos.z - slot->bones[5].pos.z;
-    slot->bones[1].dir.x = slot->bones[0].pos.x - slot->bones[1].pos.x;
-    slot->bones[1].dir.y = slot->bones[0].pos.y - slot->bones[1].pos.y;
-    slot->bones[1].dir.z = slot->bones[0].pos.z - slot->bones[1].pos.z;
-    slot->bones[4].dir.x = slot->bones[3].pos.x - slot->bones[4].pos.x;
-    slot->bones[4].dir.y = slot->bones[3].pos.y - slot->bones[4].pos.y;
-    slot->bones[4].dir.z = slot->bones[3].pos.z - slot->bones[4].pos.z;
+    VEC3_SUB(slot->bones[2].dir, slot->bones[1].pos, slot->bones[2].pos);
+    VEC3_SUB(slot->bones[5].dir, slot->bones[4].pos, slot->bones[5].pos);
+    VEC3_SUB(slot->bones[1].dir, slot->bones[0].pos, slot->bones[1].pos);
+    VEC3_SUB(slot->bones[4].dir, slot->bones[3].pos, slot->bones[4].pos);
     OrthonormalizeBoneFrame(&slot->bones[2]);
     OrthonormalizeBoneFrame(&slot->bones[5]);
     OrthonormalizeBoneFrame(&slot->bones[1]);
@@ -577,20 +540,12 @@ void BendLegForLeanMaybe(JetSki* jetSki, BoneFrame* root, BoneFrame* mid, BoneFr
     PAD_STACK(16);
 
     swing = 0.05f * (bend - 0.01f * t);
-    toEnd.x = end->pos.x - root->pos.x;
-    toEnd.y = end->pos.y - root->pos.y;
-    toEnd.z = end->pos.z - root->pos.z;
-    toMid.x = mid->pos.x - root->pos.x;
-    toMid.y = mid->pos.y - root->pos.y;
-    toMid.z = mid->pos.z - root->pos.z;
+    VEC3_SUB(toEnd, end->pos, root->pos);
+    VEC3_SUB(toMid, mid->pos, root->pos);
     k = PSVECDotProduct(&toMid, &toEnd);
     k = t * PSVECSquareMag(&toEnd) / k;
-    dir.x = root->dir.x;
-    dir.y = root->dir.y;
-    dir.z = root->dir.z;
-    up.x = root->up.x;
-    up.y = root->up.y;
-    up.z = root->up.z;
+    VEC3_SET(dir, root->dir);
+    VEC3_SET(up, root->up);
     PSVECCrossProduct(&up, &dir, &side);
     PSVECNormalize(&side, &side);
     newDir.x = dir.x + swing * side.x;
@@ -737,13 +692,9 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
     lenSqB = lbl_805A4640.dims[skeleton].unk30 * lbl_805A4640.dims[skeleton].unk30;
     SolveTwoBoneIkMaybe(&mid->pos.x, &mid->pos.y, &mid->pos.z, root->pos.x, root->pos.y, root->pos.z, end->pos.x,
                         end->pos.y, end->pos.z, lenSqA, lenSqB, hintX, hintY, hintZ);
-    root->dir.x = mid->pos.x - root->pos.x;
-    root->dir.y = mid->pos.y - root->pos.y;
-    root->dir.z = mid->pos.z - root->pos.z;
+    VEC3_SUB(root->dir, mid->pos, root->pos);
     OrthonormalizeBoneFrame(root);
-    mid->dir.x = end->pos.x - mid->pos.x;
-    mid->dir.y = end->pos.y - mid->pos.y;
-    mid->dir.z = end->pos.z - mid->pos.z;
+    VEC3_SUB(mid->dir, end->pos, mid->pos);
     OrthonormalizeBoneFrame(mid);
     root = &slot->bones[5];
     end = &slot->bones[3];
@@ -753,13 +704,9 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
     hintZ = mid->pos.z - 0.5 * (root->pos.z + end->pos.z);
     SolveTwoBoneIkMaybe(&mid->pos.x, &mid->pos.y, &mid->pos.z, root->pos.x, root->pos.y, root->pos.z, end->pos.x,
                         end->pos.y, end->pos.z, lenSqA, lenSqB, hintX, hintY, hintZ);
-    root->dir.x = mid->pos.x - root->pos.x;
-    root->dir.y = mid->pos.y - root->pos.y;
-    root->dir.z = mid->pos.z - root->pos.z;
+    VEC3_SUB(root->dir, mid->pos, root->pos);
     OrthonormalizeBoneFrame(root);
-    mid->dir.x = end->pos.x - mid->pos.x;
-    mid->dir.y = end->pos.y - mid->pos.y;
-    mid->dir.z = end->pos.z - mid->pos.z;
+    VEC3_SUB(mid->dir, end->pos, mid->pos);
     OrthonormalizeBoneFrame(mid);
 
     // Near the event frame, bone 7 and the legs keep part of the jetski's yaw only
@@ -813,13 +760,9 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
     lenSqB = lbl_805A4640.dims[skeleton].unk24 * lbl_805A4640.dims[skeleton].unk24;
     SolveTwoBoneIkMaybe(&mid->pos.x, &mid->pos.y, &mid->pos.z, root->pos.x, root->pos.y, root->pos.z, end->pos.x,
                         end->pos.y, end->pos.z, lenSqA, lenSqB, hintX, hintY, hintZ);
-    root->dir.x = mid->pos.x - root->pos.x;
-    root->dir.y = mid->pos.y - root->pos.y;
-    root->dir.z = mid->pos.z - root->pos.z;
+    VEC3_SUB(root->dir, mid->pos, root->pos);
     OrthonormalizeBoneFrame(root);
-    mid->dir.x = end->pos.x - mid->pos.x;
-    mid->dir.y = end->pos.y - mid->pos.y;
-    mid->dir.z = end->pos.z - mid->pos.z;
+    VEC3_SUB(mid->dir, end->pos, mid->pos);
     OrthonormalizeBoneFrame(mid);
     hintX = slot->bones[15].pos.x - 0.5 * (slot->bones[16].pos.x + slot->bones[14].pos.x);
     hintY = slot->bones[15].pos.y - 0.5 * (slot->bones[16].pos.y + slot->bones[14].pos.y);
@@ -829,13 +772,9 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
     end = &slot->bones[14];
     SolveTwoBoneIkMaybe(&mid->pos.x, &mid->pos.y, &mid->pos.z, root->pos.x, root->pos.y, root->pos.z, end->pos.x,
                         end->pos.y, end->pos.z, lenSqA, lenSqB, hintX, hintY, hintZ);
-    root->dir.x = mid->pos.x - root->pos.x;
-    root->dir.y = mid->pos.y - root->pos.y;
-    root->dir.z = mid->pos.z - root->pos.z;
+    VEC3_SUB(root->dir, mid->pos, root->pos);
     OrthonormalizeBoneFrame(root);
-    mid->dir.x = end->pos.x - mid->pos.x;
-    mid->dir.y = end->pos.y - mid->pos.y;
-    mid->dir.z = end->pos.z - mid->pos.z;
+    VEC3_SUB(mid->dir, end->pos, mid->pos);
     OrthonormalizeBoneFrame(mid);
 }
 
