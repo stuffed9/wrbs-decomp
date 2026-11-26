@@ -1,6 +1,6 @@
-# Permuter results
+# Permuter
 
-How to read permuter output and how long to run it. Try `tools/try_variants.py` first.
+How to set up the permuter, how to read its output and how long to run it. Try `tools/rewrite_search.py` and `tools/try_variants.py` first.
 Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
 
 Most of what the permuter finds is noise that matches by accident.
@@ -27,3 +27,19 @@ Seen here: with the profile, RegisterAnimalPrisms (4 wrong lines, registers only
 
 Worth a run when the diff is small and the function is short: on ResetJetSki and GetJetSkiStartMatrix it took the scores from 220 to 20 and from 970 to 40 in 3 minutes, and both ideas were natural once rewritten.
 On large functions whose diff is many float registers (CollideRacersWithEachOther, RecomputeJetSkiBasisFromHullPoints, IntegrateHullPointsAndConstraints) it found only noise.
+
+## Setup
+
+1. Rebuild, then `../venv/Scripts/python.exe tools/permuter_setup.py <unit> <function>` makes `build/permuter/<function>/` from the current `src/<unit>.c`, with `static` functions kept so that inlines still inline.
+2. `tools/permuter.sh <function> -j24 --best-only` runs it (`--debug` compiles once and shows the score).
+   Better candidates land in `build/permuter/<function>/output-<score>-<n>/`.
+   `-j24` is the sweet spot on this 12-core/24-thread machine.
+
+It needs `build/binutils` (`ninja build/binutils`), MSYS2 `cpp` on PATH and the `toml` package in venv.
+After a fresh clone of `../tools/decomp-permuter`, apply `tools/decomp-permuter-direct-compile.patch` with `git apply` there: it runs the compiler from `compile.json` instead of through bash, 2.6x faster on Windows.
+`PERM_*` macros (`PERM_GENERAL`, `PERM_LINESWAP`...) in `base.c` limit what it tries.
+
+When every candidate fails to compile, read the log:
+
+- pycparser reads `n * sizeof(T) + 0x40` (from `OSRoundUp32B`) as a cast of `+0x40` to `T`: put parentheses around `n * sizeof(T)` in `base.c`.
+- A C++ unit (MusyX) is preprocessed as C, so fix `base.c` by hand: delete `typedef unsigned short wchar_t;` and the declaration that uses it, replace `((void*)0)` with `0`, and delete the prototype of a `static` target function, which the permuter prints without `static`.
