@@ -2495,12 +2495,14 @@ static f64 sqrt_800118d0(f64 x) {
 }
 
 // Untiles an 8-bit texture (8x4 texel tiles) into rows, so the CPU can sample it
-// TODO: same instructions apart from the address of tmp + i, registers differ in the unrolled loop.
+// TODO: same instructions apart from the address of tmp + i, registers differ in the unrolled loop: i is in r23 in
+// the original, r3 here. The row term first in the index sum was better than the other term orders; a while loop,
+// *(data + ...) and a u16 width were not.
 void WaveLinearizeTexData(GXTexObj* texObj) {
     s32 width;
-    s32 size;
     u8* tmp;
     u8* data;
+    s32 size;
     s32 i;
 
     if (texObj == NULL) {
@@ -2517,7 +2519,7 @@ void WaveLinearizeTexData(GXTexObj* texObj) {
     data = (u8*)GXGetTexObjData(texObj) + 0x80000000;
     memcpy(tmp, data, size);
     for (i = 0; i < size; i++) {
-        data[(i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * 4) * width] = tmp[i];
+        data[((i % 32) / 8 + ((i / 32) / (width / 8)) * 4) * width + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8] = tmp[i];
     }
     OSFree(tmp);
 }

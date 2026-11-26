@@ -1466,6 +1466,8 @@ void DrawChampionshipResultsScreen(void) {
 }
 
 // TODO: 25 wrong lines: the original builds &JetSkis[i] with a mulli by the counter, and its frame is 8 bigger.
+// `for (i = frame = 0; ...)` gives that mulli but also a slwi base for the s32 arrays indexed by i (28 lines);
+// a JetSki* local (indexed or stepped) is much worse; rewrite_search found only s16 x as u8/s8.
 void DrawChampionshipResultsVariant(void) {
     char str[260];
     char digit[2];

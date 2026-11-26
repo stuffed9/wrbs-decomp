@@ -6,16 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-385 functions: 279 open, 45 improved, 61 stuck, 0 data-blocked.
+385 functions: 273 open, 46 improved, 66 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrBuoy | DrawBuoyArrows | 17 | struct | 4 | 0x3E4 | 1 |  | open |  | TODO in the source |
-| wrjetski | ReseedHullIfMisoriented | 4 | struct | 4 | 0x454 | 1 |  | open |  | TODO in the source |
-| wrStatus | DrawCourseOutCountdownHUD | 4 | regs |  | 0x4AC | 1 |  | open |  | TODO in the source |
-| wave | WaveLinearizeTexData | 364 | struct | 4 | 0x4B4 | 1 |  | open |  | TODO in the source |
-| wrResult | DrawChampionshipResultsVariant | 25 | struct | 4 | 0x524 | 1 |  | open |  | TODO in the source |
-| wrStatus | DrawHeadIconGridHUD | 4 | regs |  | 0x56C | 1 |  | open |  | TODO in the source |
 | wrAnimal | AnimalFollowBuoyPath | 4 | regs |  | 0x674 | 1 |  | open |  | TODO in the source |
 | wrGuiDrawText | DrawTextRightAligned | 82 | struct | 4 | 0x7A8 | 1 |  | open |  | TODO in the source |
 | wrGuiDrawText | DrawTextScaledRightAligned | 127 | struct | 4 | 0xAA8 | 1 |  | open |  | TODO in the source |
@@ -358,6 +352,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrSpatialSound | UpdateSoundSpatialization | 16 | struct | 2 | 0x354 | 2 | 2026-11-23 | improved |  | inst/pan registers swapped, 2 lines besides |
 | wave | WavePatch_ApplyWaveZones | 39 | struct | 2 | 0x36C | 2 | 2026-11-26 | improved |  | col increment order, registers |
 | wrMemCard | DrawSaveSlotPanel | 13 | struct | 3 | 0x364 | 2 | 2026-11-26 | improved |  | x vs slot*4 registers, x += 0x1B folded |
+| wave | WaveLinearizeTexData | 327 | struct | 4 | 0x4B4 | 2 | 2026-11-26 | improved |  | i in r23 in the original |
 | wrRaceSfx | CalcPositionalSfxParamsMaybe_8003b16c | 9 | regs |  | 0x320 | 2 | 2026-11-23 | improved |  | registers only |
 | wrAudioVisualizer | AudioVisualizerInit | 12 | regs |  | 0x28C | 2 | 2026-11-23 | improved | texel-copy-loop | registers only, GetTexel colouring |
 | waveDraw | InitWaterRadialGradientTex | 14 | regs |  | 0x440 | 2 | 2026-11-26 | improved | water-gradient | float regs (dist f11 vs f9) |
@@ -390,6 +385,11 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrJetSkiCpu | CpuUpdateNodeLineDistancesAndDirections | 4 | struct | 4 | 0x238 | 2 | 2026-11-26 | stuck |  | addi/lwz order in segments 2, 3 |
 | wrRiderPose | UpdateLookAtNearestRacerMaybe | 4 | struct | 4 | 0x298 | 2 | 2026-11-26 | stuck |  | loop pointer mr and step order |
 | wrParticleTypes | RespawnRainParticles | 19 | struct | 4 | 0x328 | 2 | 2026-11-26 | stuck |  | end bound not a separate induction variable |
+| wrBuoy | DrawBuoyArrows | 17 | struct | 4 | 0x3E4 | 2 | 2026-11-26 | stuck |  | loop field folded into index |
+| wrjetski | ReseedHullIfMisoriented | 4 | struct | 4 | 0x454 | 2 | 2026-11-26 | stuck |  | scheduling only |
+| wrStatus | DrawCourseOutCountdownHUD | 4 | regs |  | 0x4AC | 2 | 2026-11-26 | stuck |  | registers only |
+| wrResult | DrawChampionshipResultsVariant | 25 | struct | 4 | 0x524 | 2 | 2026-11-26 | stuck |  | mulli by the counter for &JetSkis[i] |
+| wrStatus | DrawHeadIconGridHUD | 4 | regs |  | 0x56C | 2 | 2026-11-26 | stuck |  | registers only |
 | wrRaceSfx | EvalSfxCurve | 13 | regs |  | 0x150 | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrAudioVisualizer | AudioVisualizerUpdateBlurWaveform | 128 | struct | 19 | 0x2B8 | 2 | 2026-11-23 | stuck | blur-loops | registers, below pointer induction |

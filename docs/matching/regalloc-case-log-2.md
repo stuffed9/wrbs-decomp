@@ -47,6 +47,8 @@ By hand.
   Seen here: `delta = target - jetSki->riderForeAftSway; sway += delta * table[c] + ...;` (UpdateRiderSwayAndLeanMaybe, 2 to 0).
 - **Reassociated sums follow the source order of the terms, with the constant moved**: the original's `add rT, a, b; addi rT, rT, k` came from `k + a + b` or `a + k + b`, and `a + b + k` adds `k` to `b` first.
   Seen here: `y + 200 + yOffset` (DrawBuoyMissMarkersMultiplayerHUD, 44 to 0), `117 + a + b` (DrawRetireHUD, 32 to 3), `width + x + 6` (DrawOpeningStuntScore).
+- **The order of the terms of a sum recolours a whole unrolled loop, even when the instructions stay the same**: try every order of the big terms of an index.
+  Seen here: the row term first in `data[row * width + col % 8 + tileCol * 8]` (WaveLinearizeTexData, 354 to 327 lines, registers only; not solved).
 - **Two statements or one expression**: `t = (a * b) >> 3; t *= speed;` puts the shift result and `speed` in other registers than one expression (HandleTrackEvents, 7 to 0; UpdateSfxLoopGroup and PlaySfxGroupOneShot with a `>> 7` step, 6 to 0).
 - **`(x & 0x7F00) >> 8` vs `(x >> 8) & 0x7F`, and `(c >> 16) & 0xFF` vs `c >> 16` into a `u8`**: the same `extrwi` after the peephole, but other steps before it, and other registers.
   Seen here: `(flags & 0x7F00) >> 8` (UpdateSoundQueue); `color.g = (sprite->color1 >> 16) & 0xFF;` (DrawSpriteDuotone, 26 to 0, and the four OnWater draws).

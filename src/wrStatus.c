@@ -2042,7 +2042,8 @@ void UpdateHeadIconGridAnim(s32 player) {
 // Draws the rank grid: the head icon of each racer (sliding ones first, so the others are drawn over them), the
 // numbered slots, with player 1's own slot pulsing, and a finish flag over the slots of the racers that finished.
 // TODO: registers: the first loop's counter is in r22 in the original (r21 here, which the original gives to the
-// last loop's color). Declaration orders, a do/while and another counter variable change nothing.
+// last loop's color). Declaration orders, a do/while and another counter variable change nothing; nor do a
+// while loop with i++ in the argument, and rewrite_search (105 rewrites).
 void DrawHeadIconGridHUD(void) {
     char str[32]; // TODO: the size is a guess from the frame
     s32 i;
@@ -3372,6 +3373,7 @@ void UpdateCourseOutCountdown(void) {
 // tutorial the "RETIRE" letters while the lesson fades out.
 // TODO: registers: in the one player text call, the original loads the y offset into r4 and the scale's address
 // into r3 (swapped here); the permuter only fixed it with an assignment inside the argument.
+// 170 + messageYOffset, an (s16) cast on it and rewrite_search (144 rewrites) changed nothing.
 void DrawCourseOutCountdownHUD(s32 player) {
     static s16 messageYOffset;
     char str[32]; // TODO: the frame only says 29 to 36 bytes

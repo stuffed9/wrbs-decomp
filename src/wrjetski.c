@@ -1648,6 +1648,7 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
 // Puts the hull points back in their rest shape when one is on the wrong side of the center (the hull was turned
 // inside out), or at the start of a fall.
 // TODO: two `lfs` of the hull points are scheduled one place later, twice (4 lines).
+// rewrite_search (61 rewrites, 27 pairs) found nothing.
 void ReseedHullIfMisoriented(s32 racer) {
     JetSki* jetSki = &JetSkis[racer];
     HullPoint* p = jetSki->hullPoints;

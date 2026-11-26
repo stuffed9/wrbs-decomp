@@ -1608,6 +1608,9 @@ static inline void DrawArrowQuad(void) {
 
 // TODO: the first arrow's isLine is read from TrackBuoyArray directly in the original, its type through
 // the local.
+// TODO: 4 lines left, in the loop: the original folds the field into the index (addi r0, off, 0xce;
+// lhax r0, buoys, r0) where ours CSEs &buoys[idx]. TrackBuoyArray in the loop, s32 i, !isLine, the
+// operands of && swapped and rewrite_search changed nothing or made it worse.
 void DrawBuoyArrows(void) {
     GXColor black = {0, 0, 0, 0xFF};
     Buoy* buoys;
