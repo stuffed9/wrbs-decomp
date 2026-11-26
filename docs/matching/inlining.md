@@ -41,8 +41,6 @@ The original authors also copied code by hand, so don't assume every repeated bl
 - **A small function that stays a `bl` although it is defined above its caller** is called from inside an inlined `static` helper (pass 1 or later, and over that pass's budget).
   Seen here: `AdpClampSample` (5 statements) is called by `AdpDecodeStereo` through `bl`, because the calls sit in a `static` helper `AdpDecodeNibble` that is expanded twice per sample.
   The bigger frame of the original (0xA8 against 0x58) agreed.
-  Seen here too: the three `bl HandleJobQueue` of SynthHandle (musyx/synth.c) came back once the calls sat in a `static void HandleVoices(void)` (as in the MusyX source) that SynthHandle calls; written directly in SynthHandle they were inlined (93 wrong lines to 0).
-  Seen here too, from musyx.a's helpers: `McmdVarCalculation` calls the `s16` wrappers `VarGet`/`VarSet`, so `VarGet32`/`VarSet32` stay `bl`s (164 to 0), and MacHandleActive's `bl VarSet32` comes from the inlined `McmdGetMessage`, whose own copy in musyx.a inlines `VarSet32`.
 - **A block that is too big to inline but appears several times** was copied by hand: the 15-statement gate cannot be passed by a `static` helper (MTHPMain's ring read).
   An inline helper for the wrap `i = (i + 1 >= n) ? 0 : i + 1` also matched the code, but its argument and return temps added 8 bytes of frame.
 - **Stores that skip the address registers other stores share** can go through an inlined setter: `OpeningVoiceLines[1]` is `0x4(r31)` while `r29` already holds that address (OpeningStateInit).
@@ -61,7 +59,6 @@ The original authors also copied code by hand, so don't assume every repeated bl
   Seen here: `ComputeSaveChecksum` is inlined in CreateCardSaveFile and VerifyAndRepairCardSaveFile, except for the call that builds the file header, which matched as a call inside `BuildCardFileHeader`.
 - **A callee that the original calls through `bl` from a switch case, while it is inlined in its own sibling function, sits inside a `static inline` helper of that case.**
   Seen here: in MacHandleActive (musyx/synthmacros.c), wrapping the cases in helpers (`McmdScaleVolume` around `TranslateVolume`, `McmdSetPanning` around `DoPanningSetup`, `McmdEnvelope` around `DoEnvelopeCalculation`, `McmdGetVID` around `VarSet32`) turned the inlined bodies into the original's `bl`s, 707 wrong lines to 234 with the other helpers.
-  Not solved: the `VarGet32` and `VarSet32` calls in McmdVarCalculation stay inlined (`static inline` on it removed its symbol).
 - **A `static` helper with a loop and a switch is inlined only with the `inline` keyword.**
   `-inline auto` expands the small ones on its own and leaves a `bl` for the others, so a call that the original expands but ours doesn't can be fixed by `static inline`, with no other change.
   Seen here: `InpSetMidiCtrl`'s four RPN handlers (`inpSetRPNHi`, `Lo`, `Dec`, `Inc`): without the keyword `Hi` expanded and `Dec` and `Inc` stayed `bl`, with it all four expand and the function goes from 566 wrong lines to 0.
@@ -81,10 +78,9 @@ The original authors also copied code by hand, so don't assume every repeated bl
   Seen here: `SetJointLength(&jetSki->riderJoints[6], &jetSki->riderJoints[5], DIMS.unk20);` with `if (... != 0.0f) { t = len / sqrtf(...); ... }` in the helper, 13 calls in BuildFallenPose: 1368 wrong lines to 869, where the same body as a macro loaded the length inside the `if`, and a `len` local set once per pair loaded it once (1800).
 - **Inside an inline helper, a squared length written twice can colour the floats where a local for it doesn't.**
   Seen here: `if (dx * dx + dy * dy + dz * dz != 0.0f) { t = len / sqrtf(dx * dx + dy * dy + dz * dz);` (CSE'd into one value) fixed the float registers of all 13 expansions in BuildFallenPose, 851 wrong lines to 696, where `f32 lenSq = ...;` swapped `f1`/`f2` in each; rewrite_search found it.
-  Seen here too: the push steps of the same function, written out with the function's own `dx`, `dy`, `dz`, `t`, matched where an inline with its own locals swapped the floats (696 to 1502).
 - **A global loaded inside a repeated block, after the work that comes before it, where an inline's argument is evaluated at the call: a macro.**
   Seen here: the radius `JETSKI_SPHERE_RADIUS + StartLinePoleRadius` is loaded after the `fdivs` in each pole block of CollideProbeWithBuoys; as an inline function's argument it was added before the `sqrtf` and each expansion cost stack slots (frame 0x58), as a macro argument it moved after the divide (frame 0x48, the original's is 0x38; not solved).
-  Seen here too: an inline helper called from another inline helper was not inlined (`bl PushProbeHullPoints` in each pole block).
+  An inline helper called from another inline helper is not inlined (`bl PushProbeHullPoints` in each pole block).
 - **Loops at the end of a function whose counter and pointer are in each other's registers, with the rest matching, can be a `static` helper with its own counter.**
   Seen here: the code that frees a finished one-shot (`memset`, a search loop, a shift-down loop, `Num--`) as `static void FreeSoundInstance(SoundInstance* inst)` with its own `int j` matched (UpdatePositionalSounds, 38 wrong lines to 0), where reusing the caller's `j`, a new `k` local or other counter types did nothing; the file already has `static FindFreeSoundInstance` as its counterpart.
 - **A chain of `li rN, 1` flags tested one after the other is a `static inline BOOL` returning `a || b || c`.**

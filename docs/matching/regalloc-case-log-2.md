@@ -94,7 +94,6 @@ The inline `sqrtf` has shapes of its own:
 - **`fcmpo; fmr fX, fSum; ble; ble` with a `b` after the inline is one variable for the sum and the root, with an `else`**: `dist = dx * dx + dz * dz; if (dist > 0.0f) { dist = sqrtf(dist); } else { dist = 0.0f; }` (CalcPositionalSfxParamsMaybe_8003b16c).
 - **A sum tested with a folded constant but recomputed for `frsqrte` is a local set to the constant inside the argument**: `b = -1.0f; len = sqrtf(a * a + b * b);` (DistPointToLine2D, 47 to 0).
 - **Not solved: an `fmr` left on the path that skips the root** after `if ((n = expr) != 0.0f) { n = sqrtf(n); }`, in RecomputeJetSkiBasisFromHullPoints, IntegrateHullPointsAndConstraints and ApplyForcesAndStepJetSkiPhysics (the same spelling matches in wrAnim).
-- **Not solved: SalNormalizeVector's sum must stay in `f1` through the inline with a `volatile f32 y` result**; the m2c draft reuses one variable for the sum and the root, so the original's `sqrtf` may be a macro or another inline.
 
 ## Parameters
 

@@ -3,14 +3,14 @@
 Branch order, `if` conditions and flags, early returns, `goto`-like returns, dead code, argument evaluation order (switches and ternaries are in [switches-and-ternaries.md](switches-and-ternaries.md)).
 Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
 
-- **Branch order follows source order.** MWCC never swaps the true and false blocks of an `if` (SMS).
+- **Branch order follows source order.** MWCC never swaps the true and false blocks of an `if` (SMS, and seen here).
   If our blocks come out in a different order, swap the `if`/`else` bodies or invert the condition (SoundQueueInsertBefore, UpdateSoundQueue).
   To find where an `if` ends, find the unconditional `b` at the end of the true block: its target is the first statement after the `if`.
 - **`bne body; b end` with nothing else in the skip path can be a dead statement before a `continue`.**
   Seen here: `if (x == -1) { skipped++; continue; }` with `skipped` never read again gave it, and without `skipped++` the compiler wrote `beq end` (wrPause's confirmation lists, copied from the pause lists, which do use `skipped`).
 - **Code repeated in each branch is in the source.**
   MWCC doesn't duplicate tails, so if every branch ends with the same store, write it in every branch (SoundQueueUnlink).
-  Seen here too with a computation: an int-to-float conversion and a product in each arm of `if (sv->track != 0xFF)` were `voiceVol = ...` written in both arms (ZeroOffsetHandler, 89 wrong lines to 18, not solved yet); with one variable for `vol` and `f` (`vol *= ...` in one arm only, the `else` arm only the shared line), the arms came out merged again.
+  The same with a computation in each arm (ZeroOffsetHandler, 89 to 18, not solved).
 - **`addi rIdx, rIdx, 2; b <loop test>` after every rejected check of a loop body is a `while` loop with `idx++; continue;` in each check**, not a `for` step.
   A `for (; (n = *idx) != 0; idx++)` with plain `continue`s gives one shared increment block, and the loop-invariant constants are loaded before the `b` into the loop instead of at the test.
   Seen here: `while ((n = *idx) != 0) { ...; if (e1 < 0.0f) { idx++; continue; } ... }` with the increment at the end of the body too where it doesn't return (GetPointPenetrationInTerrain 64 wrong lines to 0, ProbeTerrainTriangle 58 to 0, CollideHullWithStaticTerrain 96 to 0, with the `int` fix in regalloc-case-log-2.md); the wall versions of the same grid walk use the `for` form.
@@ -45,7 +45,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **Control flow that looks like a `goto`** is almost always a `return` inside an inlined function, and the jump target is the end of the expansion (SMS).
   Write a `static` helper with early returns.
 - **`r3` reused for a pointer after a loop** (`li r3, 0` on the not-found path) suggests an inlined static helper returning a pointer (`SoundQueueNewEntry` in QueueVoiceSfx).
-- **`&&`/`||` assigned to a variable** (SMS): `x = a && b && c;` makes flag temps: several `li rN, 0`, `li rN, 1` at the success points, then `clrlwi.`/`beq` merges.
+- **`&&`/`||` assigned to a variable**: `x = a && b && c;` makes flag temps: several `li rN, 0`, `li rN, 1` at the success points, then `clrlwi.`/`beq` merges.
   Seen here: `li r0, 0; ...; li r3, 1; ...; li r0, 1; extsh r0, r0` is `s16 x = a != 0 && !(b || c);` (UpdateCameraInputAndTargets).
   Nested `if`s branch to the body directly instead.
   A ternary chain writes one register in each arm.
@@ -54,11 +54,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The chain read `jetSki->anim` at each operand: with a local `anim`, MWCC merged `anim == 7 || anim == 8` into `subi; cmplwi 1`.
 - **An empty loop that unrolls had a dead read in its body.**
   Seen here: `srwi. r0, r3, 3; mtctr; beq; bdnz; andi. r3, r3, 7; ...; bdnz` with nothing inside comes from a bare `JetSkis[i].character;` in the body; `{}`, `;`, `(void)0`, `if (i) {}` and a dead local keep a plain `bdnz` (InitRaceSessionAndPlayers).
-  Seen here too: an empty `s16` loop that unrolled into compare-and-branch loops with `{}` too, but only the dead read `lbl_80632A70[course][race];` gave the dead `b <exit>; b <loop test>` that the original has after the outer loop (PickWeatherVariantPerCourse, 60 wrong lines to 57).
 - **Dead computations survive.**
   A comparison whose result is never used can stay in the asm (OnMusicStreamStatusFetched).
   Ghidra hides it; read the asm.
-  Stripped debug code can explain it (SMS): `if (cond) {}` keeps the compare as dead nodes that still take registers, while `(void)0` (what a release `ASSERT` expands to) drops it early.
+  Stripped debug code can explain it (SMS, and seen here in AppendRecPipesToWorldOBBs, see [regalloc-case-log-2.md](regalloc-case-log-2.md#parameters)): `if (cond) {}` keeps the compare as dead nodes that still take registers, while `(void)0` (what a release `ASSERT` expands to) drops it early.
   An unused `unsigned >= 0` leaves a `li 0; li -1; subfc; subfze` sequence.
 - **Function arguments are evaluated right to left.**
   If the code for the last argument comes first, the expressions were probably written inside the call.
@@ -69,11 +68,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - Struct copies (`a = b;`) use `lwz`/`stw` even for float fields; field by field copies use `lfs`/`stfs`.
 - `if (v != 0.0f)` and `if (v)` compare in opposite operand order (`fcmpu f2,f1` vs `f1,f2`).
   Seen here: a chain of `if (a) { x = a; } else if (b) { x = b; }` with `x` starting at `0.0f` compares `fcmpu fField, fX`; `field != x` gave the operands reversed (UpdateCameraImpactWobble).
-  Seen here too: `fcmpu fWidth, f0.0` is `if (width)`, where `width != 0.0f` and `0.0f != width` both give `fcmpu f0.0, fWidth` (DrawSpriteResized, DrawSpriteResizedCentered).
   Seen here in a ternary: `y += dist ? dy * (speed / dist) : 0.05f * dy;` gave the original's `fcmpu fDist, f0.0`, where `dist != 0.0f` and `0.0f != dist` gave it reversed (UpdateAnimalBuoyancy, 2 wrong lines to 0).
   Seen here in an `||` chain too: `... || jetSki->impactMagWithWallsMaybe)` is `lfs f1, field; lfs f0, 0.0; fcmpu f1, f0`, and the `else` reuses `f0` for its `0.0f` store (UpdateJetSkiPhysicsParamsAndTricks).
 - **`a = b = v;` stores `b` first**, so the stores tell you the order of the chain (InitCameras, StopSongSeqs, LoadSongBank).
-  Seen here too: four word stores at 0xC, 0x8, 0x4, 0x0 of one array were `a[0] = a[1] = a[2] = a[3] = 0;`, where a loop stored them upwards (ResetGameModeMenuSettings, ResetCharacterAndControllerMenuSettings).
+  So stores downwards through an array are a chain: `a[0] = a[1] = a[2] = a[3] = 0;` (ResetGameModeMenuSettings).
   The compare keeps the source's operand order: `a > b` gives `fcmpo cr0, a, b` (SMS).
 - **`bne next; blr` in a frameless function is the same `||` shape** as `beq body; b end`: `if ((s != 5 && s != 14) || phase == 0) return;` (StartTurboRumble, which 35 minutes of permuter did not fix).
 - **`splash = a < 5 || (i & 3) == 0;`** with the flag then tested fixed a loop's registers and got `frag` into `r31`, where an `if` that clears the flag did not (ApplyImpactVelocityToFragmentsMaybe).
@@ -83,8 +81,6 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: in MemCardUpdate, only `while (flag) { ...; break; }` gives this shape (the whole function then matches), and we did not keep that spelling because it is not plausible source.
 - **One extra `blr` at the very end of ours, after an out-of-line block that ends in `b`, is a 4-byte `fn_` that dtk split off the original function.**
   Seen here: `GetTutorialLessonIndex` ends with `lis; slwi; addi; add; b loop` and its last `blr` was `fn_800E5294` (size 0x4); giving the function that size in `symbols.txt` and deleting `fn_800E5294` made it match.
-  Seen here too: `StreamInit` (an 8x unrolled loop with an out-of-line remainder, last block `b L`) and its `blr` `fn_8012FBA4`; `InitStreamBuffers` (hw_aramdma.c) and its `Aram_80142010` are the same case.
-  Seen here too: `InitCourseSelectAvailability` (a `while (TRUE)` loop that only leaves by `return`, last block `addi r6, r3, 0x9; b L10`) and its `blr` `fn_8009C78C`; 5 wrong lines to 0 with names masked.
   The original has the same unreachable `blr`: nothing branches to it, so dtk's function scan ends the function at the `b` and makes the `blr` its own function.
   Check the next line of `symbols.txt` for a 4-byte `fn_` before you change the source.
   See also the `asm` functions in [headers-and-sdk.md](headers-and-sdk.md).

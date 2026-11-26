@@ -1,101 +1,59 @@
 # Loops
 
 Unrolling and the counter type, entry guards, loop forms (`do`/`while`, `while (n--)`, unswitching), loop-invariant code.
-Strength reduction, pointer steps and tables indexed against walked with a pointer are in [loop-pointers.md](loop-pointers.md).
+Strength reduction, pointer steps and tables indexed against walked with a pointer are in [loop-pointers.md](loop-pointers.md); counters and registers are in [regalloc-case-log-2.md](regalloc-case-log-2.md#loop-counters).
 Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
 
-- **`s32` counter: an unrolled loop keeps its entry guard.** `for (s32 i = 0; i < 60; i++) tbl[i] = i;` unrolls by 8 and keeps `li rI, 0; cmpwi rI, 60; bge` before the loop, which is what the original has.
-  With `int i` the guard is folded away (wrMusic `InitMusicStreamState`, `ShuffleMusicTracks`). Also seen here: the inner `for (k = 2; k <= 13; k++)` of `InitSinTable` kept its `cmpwi 0xd; bgt` guard once `k` was `s32` (13 wrong lines to 0).
-  Seen here too: `for (i = 0; i < 24; i++)` over a table of joint index pairs kept `cmpwi 0x18; bge` with `s32 i` and lost it with `int i`, like the original; stepping a `link++` pointer instead unrolled by 6 instead of 8 (InitRiderJointLinks).
-  Seen here too: `for (i = 0; i < 30; i++) samples[i] = 0.0f;` came out as 24 stores and a tail loop from 24 with no guard with `int i`, like the original, and kept a `cmpwi 0x1e; bge` guard with `s32 i` (ResetRiderPoseStateMaybe, 17 wrong lines to 0).
-  Seen here too: `for (i = 0; i < 10; i++) { a[i] = 1; b[i] = 1; }` unrolled by 8 with no guard and its tail loop came from `int i`; `s32 i` added `cmpwi 0xa; bge` (RecordsSetupCourseListMaybe, 23 wrong lines to 0).
-  Seen here too: `for (i = 0; i <= 10; i++) { values[i] = 0.0f; peaked[i] = 0; }` lost its `cmpwi 0xa; bgt` entry guard with `int i`, like the original (EnterInitialMenu, 29 wrong lines to 11, the rest are `.data` offsets; SwitchToNextMenu has the same loop).
-- **A chained init makes the loop's start unknown.**
-  `li rJ, 0; mulli rP, rJ, 0x14; subfic rC, rJ, 0xd2; cmpwi rJ, 0xd2; mtctr rC; ...; bge`, with no unrolling and a guard kept, is `for (j = total = ready = 0; ...)` (CreditsStateUpdate).
-  Seen here: the outer loop's `li; mulli; ...; b cond` came from `for (i = active = 0; ...)`, while `i = 0, active = 0` and separate statements fold the guard.
-  Seen here too: a count of `state[i] == 2` over 4 entries came out fully unrolled from `ready = 0; for (i = 0; i < 4; i++)`, and as the original's `li r6, 0; subfic; cmpwi r6, 4; mtctr; bge` ctr loop from `for (i = ready = 0; i < 4; i++)` (MultiplayerCharacterSelectWaitReady, 43 wrong lines to 0).
-  The cause is in `detect_counting_loop` (`LoopDetection.c`): the counter's definition is a copy, not a `li`, so it becomes an `isUnknownCountingLoop`.
-  A second loop in the same function with a plain `j = 0` was unrolled as usual.
-  Seen here: a count loop after another loop, `pending = 0; for (i = 0; i < 8; i++)`, was unrolled 8 times, and `for (i = pending = 0; ...)` gave the original's `subfic; cmpwi; mtctr; bge` (PollAsyncTexPaletteLoadsMaybe_80011350, 77 wrong lines to 0).
-  The same in GetWakeHeightAt: `li r9, 0; mulli r5, r9, 0x34` is `for (i = height = 0, left = NumWakes; ...)`.
-  The kept loop also changed the pooling: the function addressed its `.bss` from the pool base only with the chained init.
-  The order of the chain matters: in a sum loop, `for (row = size = 0; row < dim; row++) size += ...` gave the original's back-end unroll (`li r6, 0; slwi r0, r6, 3; cmpw r6, rN; ...; srwi. r0, rN, 3; mtctr`), while `size = row = 0` and a separate `size = 0;` were unrolled by the front end (`cmpwi rN, 8; ble`).
-  Seen here: wavePatchCreateDL, 236 wrong lines to 0 (try_variants scale).
-  Seen here: the original's `li rI, 0; slwi r0, rI, 2; ...; b cond` with one `x` induction variable from 0, and `addi rT, rX, 140` at each use, is `for (i = x = 0; i < 8; i++, x += 25)` with `x + 140` in the body; `i * 25 + 140` gave one induction variable per constant and no `b cond` (DrawChampionshipRaceEndClassificationHUD, 301 wrong lines to 49).
-  Seen here too, with no chained init: `li rI, 0; slwi r0, rI, 1` for `&Frames[window][i]` came back once a `scale = Table[Frames[window][i]];` local was replaced by the expression in both arguments (DrawRetireHUD, 3 wrong lines to 0).
-- **A float division of the outer counter before the inner loop starts (`fdivs` right before a call like `GXBegin`) is a local set per row: MWCC does not hoist it out of an inner loop that has calls or volatile stores.**
-  Seen here: `t0 = (f32)y / 6144.0f; t1 = (f32)y1 / 6144.0f;` above `GXBegin`, used by the two vertices of each column, gave the original's two `fdivs` per row; `(f32)y / 6144.0f` written in the column loop was divided again at each vertex (WaveBGDrawVariantA, WaveBGDrawVariantB).
-  The same locals did not help WaveBG_DrawWaterMeshMaybe (410 to 412 by `try_variants.py`), whose original divides per vertex.
-- **An outer counter's int-to-float conversion inside an unrolled inner loop (only its `xoris` before the loop), then an `fmuls` by a power-of-two reciprocal, is a division by a power of two written in the inner loop.**
-  MWCC turns `j / 16.0f` into `* 0.0625f` after loop-invariant motion, so the conversion stays in the loop; `j * (1.0f / 16)` was hoisted whole, with the `fmuls`, above the inner loop.
-  Seen here: `GXTexCoord2f32(i / 15.0f, j / 16.0f)` in the column loop, where the `* (1.0f / 16)` spelling (with or without a `(f32)` cast, either operand order) left 230 lines wrong with registers masked and the division left 44, all of them stack offsets (DrawJetSkiShadow).
-- Loops only unroll when the counter is exactly `int` (not `s32`).
-  (Not always: `StopAllRumble`'s 4-store loop unrolled with an `s32` counter too.)
-  An unrolled loop can still grow the stack frame: 4 stores in a row with a frame 0x10 too big were a `for` loop.
-- **An `s16` counter against a constant is fully unrolled too, and costs no frame space where `int` does.**
-  Seen here: InitRaceTutorialHudState's small loops (4, 5, 7 and 8 stores, no counter left in the asm) matched with every counter `s16`; with `int j` for the unrolled ones, every instruction matched but the frame was 0x10 too big (and 0x18 with the 4-store loop on `int` too).
-  The nesting still shows in the registers: InitRaceHudState's `for (j < 4) for (i < 4) Notifications[j][i].kind = 0;` matched, with the outer counter in a `li rX, 0` of its own, while the same loop with `i` outside and `j` inside copied the counter from another zero register (`addi r12, r7, 0`) and grew the frame by 8.
+## Counter types and the entry guard
+
+- **The entry guard of an unrolled loop folds when the counter and the bound have the same type, and stays as a compare when they differ**; a constant bound is an `int`.
+  So with a constant bound, `int i` folds the guard and `s32 i` (a `long`) keeps `li rI, 0; cmpwi rI, 60; bge`; with a variable bound, `int i` against an `s32 n` keeps `cmpw rI, rN; bge`, and the same types fold it to `cmpwi rN, 0; ble`.
+  Seen here: `s32` kept the guard in InitMusicStreamState, InitSinTable and InitRiderJointLinks, `int` dropped it in ResetRiderPoseStateMaybe, RecordsSetupCourseListMaybe and EnterInitialMenu; for variable bounds, SetWeather (`int numColors`) and UpdateStartCountdown (`int i` against the `s32` global `NumCharactersInRace`, 4 to 0).
+- **An `s16` counter against a constant is fully unrolled too, and costs no frame space where `int` does** (InitRaceTutorialHudState: every instruction matched with `int`, but the frame was 0x10 too big).
+  The nesting still shows: InitRaceHudState's `for (j < 4) for (i < 4)` gives the outer counter a `li rX, 0` of its own, the other nesting copies it (`addi r12, r7, 0`) and grows the frame by 8.
+- **An `s16` counter against an `s16` bound is not a counting loop**: it compares with `extsh` each time, and `s32 i` gives `mtctr` and `bdnz` (UpdateAudio).
+- **A short unrolled loop with one base register per accessed field (`addi r4, r3, 0x16c; addi r5, r3, 0x174`) and offsets `0`, `8`, `0x10` from each has a 16-bit or 8-bit counter**; an `s32` counter gives fixed offsets from one base (SplitPlayer1JsrtplusVariants, `s16 i`, 40 to 12).
+- **`mtctr` and a `cmplwi n, 0` guard mean a full-width counter, not a `u8`**: a `u8 i` against a `u32 n` gives `clrlwi; cmplw` at the head and no `ctr`, and the byte stores of `i` come from truncating the int (SynthInit, `u32 i`, 303 to 97).
+- **A `u8` loop counter that is also a zero register elsewhere belongs to an inlined helper** (`static void SynthInitJobQueue(void) { u8 i; ... }` in SynthInit, 97 to 26).
 - A signed counter against an unsigned bound (`int i < u32 n`) gives a shorter unrolled body than a `u32` counter (SMS).
-- **An `s16` counter against an `s16` bound is not a counting loop**: `for (s16 i = 0; i < NumHumanPlayers; i++)` compares with `extsh` each time, and `s32 i` gives `mtctr` and `bdnz`.
-  Seen here: `UpdateAudio`.
-- **A short unrolled loop with one base register per accessed field (`addi r4, r3, 0x16c; addi r5, r3, 0x174; addi r6, r3, 0x168`) and offsets `0`, `8`, `0x10` from each is a constant loop with a 16-bit or 8-bit counter.**
-  With an `s32` counter, MWCC unrolled the same loop into fixed offsets from one base.
-  Seen here: `for (i = 0; i < 3; i++) { v[i + 1].length = v[i].length; v[i + 1].addr = ...; }` with `s16 i` took SplitPlayer1JsrtplusVariants from 40 wrong lines to 12 (`u16`, `u8` and `s8` gave the same; `s32` and `u32` gave 40).
-- **Constant hoisting** (SMS): MWCC hoists float constant loads out of loops.
-  If the target hoists one and we don't, the loop body or an inline in it is different; don't try to move the load.
-- **Loop-invariant bounds computed once per outer iteration, as `x + w` first and then `x - r` and `(x + w) + r`, are locals widened in place.**
-  Seen here: `minX = AllCourseOutBuoysMinX + cellW * i; maxX = minX + cellW; minX -= CourseOutBuoyRadius; maxX += CourseOutBuoyRadius;` matched the original's order, where `cellX - R` and `cellX + cellW + R` written in the inner loop's condition were hoisted to the middle loop and computed as `R + (x + w)`, and named `minX = cellX - R; maxX = cellX + cellW + R;` got the operands in another order (BuildCourseOutBuoyGrid, 84 to 54 by `try_variants.py`).
-- **A struct copied into a stack temp once before a loop, then from the temp in the loop, is a loop-invariant struct read written inside the loop.**
-  MWCC hoists the source of `a[i] = table[sel];` into a temp of the struct's size, with the loop's pointer setup scheduled before the copy.
-  Seen here: `CurrentShots[i] = lbl_80254870[ReplayCameraSelection];` in the loop matched, where a named `CameraShot shot` copied before the loop put the setup after the copy and added a second 0xD0 slot (RecordOrPlaybackReplayInput, 93 wrong lines to 0 with `if (++n >= count)`).
-- **Two copies of an inner loop behind one `if`, with `beq copy2; b copy1` and a dead `b` after the first copy, are one loop with the `if` inside**: MWCC unswitches it, and hoists the invariants (and the `x = 0`) above the `if`.
-  An expression of the outer counter that the original keeps inside the inner loop, like `srawi rT, rDy, 2` next to a global load, was a local of the inner loop (`s16 dy = y + 120;` after `s16 dx = x + 147;`), not of the outer one.
-  Seen here: `for (x...) { if (restore) { d = s... } else { s = d... } }` with `dy` moved into the inner loop and a `u8* save = lbl_803997A0;` base local took SaveOrRestoreStrongwaterKeepOverlayTexPatch from 137 wrong lines to 1 (the frame); `dy` moved inward in ApplyStrongwaterKeepOverlayTexPatch took it from 46 to 35.
-  The same with a ternary value: `li rV, 0` before one copy and `li rV, -1` before the other, each with its own `extsh; cmpwi 4` loop that isn't unrolled, is one loop that assigns `cond ? 0 : -1`.
-  Seen here: `for (j = 0; j < 4; j++) animal->visibilityPerPlayer[j] = lbl_806913E0 >= i + 1 ? 0 : -1;` (InitTutDolphinAnimal, 57 wrong lines to 15), where two loops behind an `if` were fully unrolled into four `sth` each.
-- **A constant loop that is not unrolled, with its other induction variables stepped by `addi` at the end of the body (`extsh rK; cmpwi rK, 9; blt` at the bottom), has those steps in the `for` header.**
-  Seen here: `for (k = 0; k < WAKE_WIDTH; k++, a++, b++)` with `s16 k` matched the original's loop of six `sth`, where the same `a++; b++` written in the body was unrolled by 8 with any counter type (DrawJetSkiWakes, 124 to 49 by `try_variants.py`).
-- **Two unrolled shapes tell you which pass unrolled.**
-  Seen here: `cmpwi rN, 8; ble; ...; srwi r0, rC, 3` is the front-end unroller (`IRO_LoopUnroller`), which gives a factor of 8 and a guard, while `srwi. r0, rN, 2; mtctr; beq` is the back-end `unroll_ctr_loop`.
-  The front-end refuses loops of more than 100 IR nodes (`is_loop_unrollable`), so the back-end shape can mean a bigger source body, like an inline with locals, or a macro with more operators: writing `RGB565` with masks before the shifts changed the factor of a fill loop from 8 to 4 (wrAudioVisualizer).
-  Seen here: a 129-iteration coupling loop whose body called an `inline` with two shift parameters came out of the back end unrolled by 3 (129 = 3 * 43, no guard), where the original has the front-end factor 8 with its guard; the same body as a macro with block-scoped temps gave the front-end shape (UpdateJetSkiWake: 928 instructions to the original's 1221).
-  The parameter copies of the inline are enough to pass the node limit: with constant shifts the same inline was unrolled by the front end (UpdateOceanRippleSim).
-  Seen here too: a copy loop indexed as `orig[j].x = src[j].x; ... sumX += src[j].x;` came out with the back-end factor 4 like the original, where the same body with pointer locals (`o->x = src->x; ... o++;`) was unrolled by 8 (InitDeformableObjects, 292 wrong lines to 68).
-  Seen here: `for (i = 0, js = JetSkis; i < NumHumanPlayers; i++, js++) js->requestedAnimMaybe = 8;` gave the original's back-end shape (`srwi. r0, rN, 3; mtctr; beq` and stores at `0x1088`, `0x2224`... from one stepped pointer), where `JetSkis[i].requestedAnimMaybe = 8` with an `s32`, `int`, `s16` or a second counter was unrolled by the front end (PickFinishOrRetireAnimMaybe, 539 wrong lines to 331).
-  The limit is `copts.fd1`, 100 IR nodes by default (`refs/mwcc` `is_loop_unrollable`), and a local assigned in the body adds nodes without changing the code.
-  Seen here: WaveBGUpdateLoadingScreen's 126- and 512-iteration loops are back-end ctr loops unrolled by 3 and 2 in the original; both were front-end unrolled by 8 from one-expression bodies.
-  `angle = ...; height = 512.0f * (amp * SinTable[angle & 0xFFF]); cell->height = height;` gave the original's first loop (754 wrong lines to 318; with `angle` alone it stayed at 754), and `x = (s32)(w * sin); y = (s32)(h * cos); index = cx + ((cy + y) << 7) + x;` the second (1108 to 754).
-  `#pragma opt_unroll_loops off` gave the same shape before that, but WaveBGSimulateRippleGrid in the same file has front-end unrolled loops, so it is not the fix.
-  A `while` loop compiled the same as the `for`, and a `do`/`while` was neither unrolled nor turned into a ctr loop; `int`, `s16` and `u32` counters didn't change the shape either.
-- **A constant loop with a call in its body that counts down (`li rN, 3` ... `subic. rN, rN, 1; bne`) is `do { ... } while (--n != 0);`.**
-  Seen here: `for (iter = 0; iter < 3; iter++)` and `for (iter = 3; iter != 0; iter--)` both counted up (`addi; cmpwi; blt`), with the counter unused in the body; `iter = 3; do { ... } while (--iter != 0);` gave the original's loop (BuildPoseFromAnimWithArmIK).
-  Without a call the same `for` becomes `mtctr`/`bdnz` (BuildRegularPose).
-- **The back-end shape with `addic. rN, rK, n; ...; srwi. r0, rN, 2; mtctr` and a remainder loop after `andi. rN, rN, 3` is a down-counting `while (n--)`.**
-  Seen here: `u32 n = 128 * 128 * 2; while (n--) { *pd++ = ...; }` took BlendTexObjData from 113 wrong lines to a register rotation, which the declaration order then fixed (0); `for (i = 0; i < 0x8000; i++)` was unrolled by 8 by the front end, with an `s32`, `int` or `u32` counter.
-  `for (i = 0x8000; i != 0; i--)` gives the same as the `while`.
-- **A loop writing `a[j]` in a stack array keeps it in memory**, reloading after each store; straight-line `a[0]`, `a[1]` is scalarized into registers.
-  Seen here: `for (j = 0; j < 3; j++) a[j] += ...` unrolled into `lwz; ...; stw` against fixed `r1` offsets (AudioVisualizerLerpPalette, 136 wrong lines to 0).
-  In AudioSettingsComputeSpeakerLevels, clearing `sums` in a `for` loop has the same effect on every later access.
-- **A 1-iteration `for (j = 0; j < 1; j++)` also stops the outer loop from being strength-reduced and unrolled**: the index stays `slwi; sthx` (AudioVisualizerRandomGradientPalette, which is the same template as its siblings with one segment).
-- **A chained init also keeps `slwi rP, rI, 2` for the base of the first loop.**
-  Seen here: `for (i = count = 0; ...)` gave `li rI, 0; slwi rP, rI, 2`, where `count = 0; for (i = 0; ...)` folds the shift (GetSizeOfSetupDLListP).
-  Seen here too: `for (i = busy = 0; i < 42; i++) { tile = &lbl_806568B4[i]; ...` gave the original's `li r6, 0; mulli r3, r6, 0x14; subfic r0, r6, 0x2a; cmpwi r6, 0x2a; bge`, with `i` and `busy` sharing `r6`, and `for (row = idx = 0; ...)` the `mulli r3, r27, 0x38; mulli r30, r27, 5` of the row terms (NameEntryUpdate; 1577 to 1552 by try_variants for the first loop).
-  Only the left variable of the chain keeps its `li 0`; the right one is folded.
-- **A full `for (c = 0; c < 4; c++)` can stay in the code with its tests of a constant.**
-  Seen here: `clrlwi. r0, r5, 31` on `li r5, 0`, then `li r5, 1`, and so on, comes from `(c & 1) ? a : b` in a loop that MWCC unrolled completely without propagating `c` (`IsCullCellInFrustum`).
-- **A statement after the loop body vs in the `for`**: `for (...; i *= 2, half >>= 1)` gives `slwi` before `srawi`, and `half >>= 1;` at the end of the body gives them in the other order (FFTInitBitReverseTable).
-- **An `s32` bound keeps the loop guard as a compare of the counter; an `int` bound folds it.**
-  Seen here: with `int i` and `s32 numColors`, the unrolled copy loop started with `cmpw rI, rN; bge`, and with `int numColors` it became the original's `cmpwi rN, 0; ble` (SetWeather; the same for the `numVerts` parameter of ComputeOneOverDistToVert).
-  The other way around in UpdateStartCountdown: the original's `cmpw rI, rN; bge` before an unrolled byte clear up to the `s32` global `NumCharactersInRace` came from `int i`, while `s32 i` folded it to `cmpwi rN, 0; ble` (4 wrong lines to 0).
-- **`subi rE, rC, 1; add rE, rN, rE; cmpw rN, rE; bgt` before an unrolled loop is `for (i = n; i <= n + count - 1; i++)` with `n` and `count` both locals.**
-  Seen here: `count = Lessons[screen]; n = count * 2; for (i = n; i <= n + count - 1; i++)` matched UpdateRaceTutorial (120 wrong lines to 0).
-  With the array read in the bound the loop was not unrolled, and `i < n * 2` or `i < n + n` lost the `subi`.
-  Not solved: the same shape with `n` and `count` equal (`n + n - 1`) in SetupTutorialMenuScreenSprites has two registers swapped.
-- **A bit mask stepped by `slwi rB, rB, 1` in an unrolled loop (the first iteration an `ori 1`) is a mask variable, not `1 << i`.**
-  Seen here: `for (i = 0, bit = 1; i < 4; i++, bit <<= 1) { if (...) mask |= bit; }` matched (ExitMultiplayerCharacterSelectMenu); `1 << i` gave `slw` with a constant per iteration (29 wrong lines), and `bit <<= 1` at the end of the body left 2 lines in another order.
-- **`mtctr` and a `cmplwi n, 0` guard before the loop mean the counter is a full-width int, not a `u8`.**
-  A `u8 i` compared with a `u32 n` gives `clrlwi; cmplw` at the loop head and no `ctr`.
-  The byte stores of `i` (a voice index) come from truncating the int.
-  Seen here: `for (i = 0; i < numVoices; ++i)` with `u32 i` (SynthInit 303 wrong lines to 97).
-- **A `u8` loop counter that is also a zero register elsewhere** belongs to an inlined helper: the original's `u8 i` of `SynthInitJobQueue` stayed in r14 as the shared 0 of SynthInit.
-  Seen here: moving the 32-entry job table clear into `static void SynthInitJobQueue(void) { u8 i; ... }` took SynthInit from 97 to 26 wrong lines (frame 0x88 to 0x80, r30 to r14).
+- An unrolled loop can still grow the frame: 4 stores in a row with a frame 0x10 too big were a `for` loop.
+
+## Chained initializers
+
+- **A chained init in the `for`, `for (i = count = 0; ...)`, makes the loop's start unknown**: the counter's definition is a copy, not a `li`, so `detect_counting_loop` (`LoopDetection.c`) makes it an unknown counting loop.
+  It isn't unrolled, keeps its guard and a `li rI, 0; mulli rP, rI, size` or `slwi rP, rI, 2` for the base (`subfic; cmpwi; mtctr; bge`), where a separate `count = 0;` gives an unrolled loop with the shift folded.
+  Seen here: MultiplayerCharacterSelectWaitReady (`for (i = ready = 0; i < 4; i++)`, 43 to 0), PollAsyncTexPaletteLoadsMaybe_80011350 (77 to 0), CreditsStateUpdate, GetWakeHeightAt, GetSizeOfSetupDLListP; the pooling of the function's `.bss` changed with it too.
+  Only the left variable of the chain keeps its `li 0`, so the order matters: `for (row = size = 0; ...)` gave wavePatchCreateDL's back-end unroll where `size = row = 0` was unrolled by the front end (236 to 0).
+- **One induction variable from 0 with `addi rT, rX, 140` at each use is a second variable stepped in the header**: `for (i = x = 0; i < 8; i++, x += 25)` with `x + 140` in the body, where `i * 25 + 140` gave one induction variable per constant (DrawChampionshipRaceEndClassificationHUD, 301 to 49).
+
+## Which pass unrolled
+
+- **`cmpwi rN, 8; ble; ...; srwi r0, rC, 3` is the front-end unroller (`IRO_LoopUnroller`), factor 8 with a guard; `srwi. r0, rN, 2; mtctr; beq` is the back-end `unroll_ctr_loop`.**
+  The front end refuses loops of more than 100 IR nodes (`copts.fd1`, `is_loop_unrollable`), so the back-end shape means a bigger source body: an inline with parameter copies, a macro with more operators, a pointer that steps, or a local assigned in the body (more nodes, the same code).
+  Seen here: indexing `orig[j].x = src[j].x` gave the back-end factor 4 where pointer locals gave 8 (InitDeformableObjects, 292 to 68); `js->requestedAnimMaybe = 8` with a stepped `js` gave the back-end shape where `JetSkis[i].field` didn't (PickFinishOrRetireAnimMaybe, 539 to 331); locals for the steps of a one-expression body gave WaveBGUpdateLoadingScreen's back-end loops (754 to 318); `RGB565` with masks before the shifts changed a fill loop from 8 to 4 (wrAudioVisualizer).
+  The other way: a body that called an `inline` with two shift parameters went to the back end where the original has factor 8; the same body as a macro with block-scoped temps matched the shape (UpdateJetSkiWake).
+- **A constant loop that is not unrolled, with its other induction variables stepped by `addi` at the end of the body, has those steps in the `for` header**: `for (k = 0; k < WAKE_WIDTH; k++, a++, b++)` with `s16 k`, where `a++; b++` in the body was unrolled (DrawJetSkiWakes, 124 to 49).
+- **A constant loop with a call in its body that counts down (`li rN, 3` ... `subic. rN, rN, 1; bne`) is `do { ... } while (--n != 0);`**; `for` loops counted up (BuildPoseFromAnimWithArmIK), and without a call the `for` becomes `mtctr`/`bdnz` (BuildRegularPose).
+- **The back-end shape with `addic. rN, rK, n` and a remainder loop after `andi. rN, rN, 3` is a down-counting `while (n--)`** (BlendTexObjData, 113 to 0, where `for (i = 0; i < 0x8000; i++)` was unrolled by 8); `for (i = 0x8000; i != 0; i--)` gives the same.
+- **A full `for (c = 0; c < 4; c++)` can stay in the code with its tests of a constant**: `clrlwi. r0, r5, 31` on `li r5, 0`, then `li r5, 1`, comes from `(c & 1) ? a : b` in a loop unrolled without propagating `c` (IsCullCellInFrustum).
+- **A 1-iteration `for (j = 0; j < 1; j++)` stops the outer loop from being strength-reduced and unrolled** (AudioVisualizerRandomGradientPalette, the same template as its siblings with one segment).
+
+## Loop-invariant code
+
+- **Constant hoisting** (SMS): MWCC hoists float constant loads out of loops; if the original hoists one and we don't, the loop body or an inline in it is different, so don't try to move the load.
+- **MWCC doesn't hoist out of an inner loop that has calls or volatile stores**, so a division of the outer counter right before `GXBegin` is a local set per row (`t0 = (f32)y / 6144.0f;`, WaveBGDrawVariantA and B).
+- **An outer counter's conversion left inside an unrolled inner loop, then an `fmuls` by a power-of-two reciprocal, is a division written in the inner loop**: MWCC turns `j / 16.0f` into `* 0.0625f` after loop-invariant motion, while `j * (1.0f / 16)` is hoisted whole (DrawJetSkiShadow).
+- **Loop-invariant bounds computed as `x + w` first and then `x - r` and `(x + w) + r` are locals widened in place**: `minX = ...; maxX = minX + cellW; minX -= R; maxX += R;` (BuildCourseOutBuoyGrid, 84 to 54).
+- **A struct copied into a stack temp once before a loop is a loop-invariant struct read written inside the loop**: `CurrentShots[i] = lbl_80254870[ReplayCameraSelection];` (RecordOrPlaybackReplayInput, 93 to 0), where a named copy before the loop put the setup after it and added a slot.
+- **Two copies of an inner loop behind one `if`, with `beq copy2; b copy1`, are one loop with the `if` inside**: MWCC unswitches it and hoists the invariants above the `if`.
+  An expression of the outer counter kept inside the inner loop is a local of the inner loop (`s16 dy = y + 120;`, SaveOrRestoreStrongwaterKeepOverlayTexPatch, 137 to 1).
+  `li rV, 0` before one copy and `li rV, -1` before the other is one loop that assigns `cond ? 0 : -1` (InitTutDolphinAnimal, 57 to 15).
+- **A loop writing `a[j]` in a stack array keeps it in memory**, reloading after each store, where straight-line `a[0]`, `a[1]` is scalarized (AudioVisualizerLerpPalette, 136 to 0).
+
+## Other forms
+
+- **A statement after the loop body vs in the `for` header**: `for (...; i *= 2, half >>= 1)` gives `slwi` before `srawi`, and `half >>= 1;` in the body the other order (FFTInitBitReverseTable).
+- **`subi rE, rC, 1; add rE, rN, rE; cmpw rN, rE; bgt` before an unrolled loop is `for (i = n; i <= n + count - 1; i++)` with both locals** (UpdateRaceTutorial, 120 to 0).
+  Not solved: the same with `n` and `count` equal in SetupTutorialMenuScreenSprites.
+- **A bit mask stepped by `slwi rB, rB, 1` (the first iteration an `ori 1`) is a mask variable, not `1 << i`**: `for (i = 0, bit = 1; i < 4; i++, bit <<= 1)` (ExitMultiplayerCharacterSelectMenu).
+- **A local replaced by its expression can bring back an index shift**: `li rI, 0; slwi r0, rI, 1` for `&Frames[window][i]` came back once `scale = Table[Frames[window][i]];` was written in both arguments (DrawRetireHUD, 3 to 0).

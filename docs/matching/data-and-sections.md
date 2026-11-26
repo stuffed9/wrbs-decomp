@@ -11,7 +11,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   And consecutive `f32`s in `.data` passed by address are one array: `static f32 sheepSound[3]` (InitAnimalsFromAnimalBuoys).
 - **A small array found in a big section was declared without a size first**, probably in a header: `extern T name[];` before the definition keeps it in `.data`, `.bss` or `.rodata`, in order and in the pool.
   Seen here: `s16 WaterLevelPerLap[3]` in `.bss` (wrWater); wrSetCourse's 8-byte tables in `.data`; RiderUpdateRewardCeremony's 4-byte `const s8` table in `.rodata`.
-  A sizeless `names[]` stays in `.data` only when it is not `static` (SMS; seen here with wrAnimal's animation name tables, and then the TU's 0x5CC60 bytes of `.data` matched); `static T name[];` is an error.
+  A sizeless `names[]` stays in `.data` only when it is not `static`: seen here with wrAnimal's animation name tables, and then the TU's 0x5CC60 bytes of `.data` matched, and `static T name[];` is an error.
 - **String literals of 8 bytes or less go to `.sdata`, longer ones to `.data`**, each emitted once, before its first user; literals in a data initializer come before the object.
 - **A `const` global is read through a copy of its value**: MWCC emits the object and a literal, so an original with only the literal had a literal in the code (`UpdateCourseCulling_80090044`).
 - **A float constant in `.sdata` instead of `.sdata2`** is a temp for a by-reference argument, not a literal (SMS, from C++ `const T&`; may not apply to C).

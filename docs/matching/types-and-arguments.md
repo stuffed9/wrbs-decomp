@@ -6,15 +6,13 @@ Registers that move with `int` against `s32` locals are in [regalloc-case-log-2.
 Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
 
 - **A call through `extsh rN, rM` with an `s16` variable means the parameter is `s32`**; `mr`/`addi rN, rM, 0` means it is `s16`, and a callee that indexes with the parameter without `extsh` confirms `s32` (UpdateRaceJetSkis and its callees in wrjetski).
-  Seen here too, for a clamp: the original computes `bumpIdx + 1` and copies it back with `mr`, with no `extsh` before the call that takes it; `s16 bumpIdx` assigned `bumpIdx + 1 >= 10 ? bumpIdx : bumpIdx + 1` gave an `extsh`, and the result in a new `s32 nextIdx` removed it (SetupWaterSurfaceDraw; one `mr` against the original's `addi rN, rM, 0` is left, not solved).
+  A clamp of an `s16` passed on with no `extsh` has its result in a new `s32` local: `nextIdx = bumpIdx + 1 >= 10 ? bumpIdx : bumpIdx + 1;` (SetupWaterSurfaceDraw; one `mr` against `addi rN, rM, 0` is left, not solved).
   Seen here: `v = (s32)f;` stores the result twice when `v` is a `long`, once when it's an `int` (UpdateRumbleFromImpacts uses both).
   SMS measured the opposite (`int` twice, `s32` once; `MSHandle::MSACos`).
   TODO: find out why; it may depend on how the value is used afterwards, or on C vs C++.
 - **In C++, a comparison assigned to a `u32` adds `clrlwi rX, rX, 24`**, because `bool` is a byte; `-bool off` gives C's `int` and removes it.
   Seen here: `volUpdate = (sv->cFlags & 0x100000000000) != 0;` in ZeroOffsetHandler as C++ (1 line, matched with `-bool off`).
 - **Plain `char` is unsigned, and compares signed**: `lbz` + `cmpwi` is a `char` variable; `u8` gives `cmplwi`, `s8` gives `extsb` (EndOfRacePhase).
-  Seen here too: `RaceContext.isOutOfCourse == 1` is `lbz` + `cmpwi` (RetirePlayer), so the field is `char`.
-  Seen here too: `CourseVariantUnlocked[course][i] == 1` gave `cmplwi` with `u8` and the original's `cmpwi` with `char` (IsWeatherAvailableForCourse, 25 wrong lines to 11 with an `s32 course` parameter).
   And: `lbl_80691188 == 1` after `NextGameState == 9 || NextGameState == 10` in one condition (UpdateCameraMode10, 2 wrong lines to 0).
   Check a field's type against every read of it in the DOL (`grep -n "0x55(" build/GWRE01/asm/*.s`): `CpuRacerState.recoveryPhase` is compared with `cmpwi` everywhere, so it is `char` (CpuUpdateRecoveryButtons), and `JetSki.smthCanCollide` is tested with `extsb.` everywhere, so it is `s8` (CpuUpdateTargetNode).
 - **Check an argument against the callee.**
@@ -37,15 +35,14 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A missing `#include` makes the function implicitly `int`.**
   Seen here: `acosf` without `<math.h>` gave `xoris; lfd` int-to-float code after the call and a different frame (UpdateFreeRoamMapIconRotation).
   An int-to-float conversion right after a `bl` to a float function means a missing prototype.
-  Seen here too: `sqrtf` without `<math.h>` was a `bl sqrtf` with `xoris r3` after it, where the original has the inline `frsqrte` steps; the call also put the loop's values in saved registers (WaveBGUpdateTitleScreen).
+  A missing `<math.h>` also turns the inline `sqrtf` into a `bl sqrtf` (WaveBGUpdateTitleScreen).
   When the arguments are pointers, `int`-sized values or constants and the result is unused or an int, the implicit declaration can compile to the same code, so a matching function can still lack a prototype.
   Seen here: adding 12 missing prototypes (`rand`, `PlaySfx`, `SndFXCtrl14`, `UnpackTexPalette`, `StopRainSfxLoop`, `CopyJsrgeousToARAM`, `ResetGameDataToDefaults`) across 8 game TUs changed no wrong-line count.
   The default warning level doesn't report these; `configure.py --warn all` turns each one into a `function has no prototype` error (see `tools.md` for the full warning build).
 - **A `clrlwi` or `extsh` on an argument right before a `bl`, or none where the value is a wider type, shows the parameter's width.**
   Seen here: with `u8 alpha` on `DrawTexQuadOnWater`, `image.c`'s callers gained a `clrlwi` that the original doesn't have, so the parameter is `s32`.
   Seen here: `extsh r6, r7` before `bl AddStuntScoreNotification`, for `buoyIdx == StartFinishBuoyIndex ? 1 : 0`, made its last parameter `s16` (UpdatePlayerStuntModeProgress).
-  Seen here too: `u16` loop counters passed with `clrlwi` (`clrlwi r4, r28, 16`) made CopyAnimFromARAMToSRAM's first two parameters `s32`; with `u16` parameters the counters went in unextended (LoadRiderAnimsFromARAM, 48 wrong lines to 45, then 0 with the other fixes).
-  Seen here too: a parameter passed on with a `clrlwi` is wider than the callee's: HwInit passes `numVoices` to `SalInitDspCtrl(u8, ...)` with `clrlwi r3, r30, 24`, which a `u8 numVoices` parameter doesn't give and a `u16` does (as in pkmn-colosseum); its caller loads the value with `lbz` either way.
+  The same with `clrlwi` for a `u16` value passed to an `s32` parameter (CopyAnimFromARAMToSRAM).
 - **`fctiwz` going straight into a `u16` argument, with no `clrlwi`**: pass the float expression and let the parameter convert it.
   Seen here: `(s32)(x)` before a `u16` parameter adds a `clrlwi`; dropping the cast matches (UpdateSoundSpatialization, 95.40% back to 95.89%).
 - **An argument register that the caller seems not to set**: a value loaded for a nearby expression can be the argument too.
@@ -73,10 +70,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A struct passed by value (`GXColor`) is copied to a fresh stack slot for each call and the callee gets a pointer to the copy**, so `lwz r0, N(r1); stw r0, M(r1); addi r9, r1, M` before each call, one slot per call site, and a pointer that a loop keeps in a callee-saved register (`mr r9, r31`).
   A prototype with `GXColor*` and a local copy per call gives the same copies but keeps `&tint` out of a register, and never matches the saved-register count.
   Seen here: `DrawNameEntrySpriteDuotone(.., GXColor color0, GXColor color1)` and `DrawRippledTileOverlay(.., GXColor tintColor, ..)` taking the colors by value (NameEntryDraw 113 to 58 wrong lines, DrawEndOfChallengeScreen 45 to 26, PasswordEntryDraw 108 to 2).
-  Seen here too: AudioSettingsDraw passes `addi r8, r1, 0x8` to AudioVisualizerDraw after copying its local color there, so that parameter is `GXColor color`, not the `GXColor*` the callee had; AudioVisualizerDraw's own code is the same either way (258 wrong lines before and after), so only the caller shows it.
+  Sometimes only the caller shows it, when the callee's code is the same either way (AudioSettingsDraw's call of AudioVisualizerDraw).
   The callee's code is the same for both spellings (waveBG's score didn't change).
 - **`cmpwi` with no `extsh` on a value loaded with `lha` means an `s32` local.**
   Seen here: `s32 state = JetSkis[player].trickState;` and an `s32 points` took away the `extsh` before each compare that `s16` locals had (UpdatePlayerStuntModeProgress, 1371 to 1345 by try_variants).
-  Seen here too: `cmpwi` on a parameter with no `extsh`, and an `extsh` only where it is passed to an `s16` parameter, made `DrawRaceHUD(s16 window)` an `s32` (the callers' `s16` global passes the same way).
+  The same for a parameter: `DrawRaceHUD(s32 window)`.
 - **One table read with `lha` in one function and `lhz` in another is a `u16` table**: `lhz` and an unsigned int-to-float conversion (no `xoris`, the `0x4330000000000000` constant) where the value goes straight to a float, `lha` where it is first stored into an `s16` local.
   Seen here: `lbl_802E3794`, the buoy miss marker sizes (DrawChampionshipRaceHUD with `f32` locals, DrawTimeAttackRaceHUD with `s16` locals).

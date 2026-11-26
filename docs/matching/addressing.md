@@ -46,6 +46,5 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **`add rT, rBase, rIdx; lwz rX, 0(rT)` where ours has `lwzx rX, rBase, rIdx` can come from the spelling of the constant: `!= 0xFFFFFFFF` against a `u32` field, not `!= (u32)-1`.**
   Seen here: the "next stream" test in SndStreamFree (6 wrong lines to 0) and SndStreamDeactivate (21 to 0, with `u32 i`; `s32 i` was a worse lead from rewrite_search).
   SndStreamActivate in the same file matches with `(u32)-1`, so the original mixed both spellings.
-  Not solved: SndStreamFrq still rotates its registers with either spelling.
 - **Stores at small offsets from a second register (`addi r9, r10, 0x750` then `stw r0, 0x1E0(r9)`) next to stores at full offsets from the struct (`stw r0, 0x930(r10)`) are a pointer local to an array member, used for some of the accesses only.**
   Seen here: `RiderJoint* joints = jetSki->riderJoints;`, with the first four stores through `jetSki->riderJoints[N]` and the rest through `joints[N]` (SetRiderJointModesForAnimFrame); with `jetSki->riderJoints[N]` everywhere, MWCC used one base register for all and 49 lines were wrong instead of 2.

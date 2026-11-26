@@ -16,12 +16,10 @@ What reserves a slot:
 - **Slot counts can suggest an inline's locals.**
   Seen here: counting 4 bytes per named local, 4 per expression argument and 8 for a return value, a getter (5 locals + return = 0x1C) and a setter (5 locals + 1 argument = 0x18) gave the original frames of UpdateBlurWaveform and UpdateSpectrum.
   The helpers are still guesses.
-  Seen here too: the texture copy loop of AudioVisualizerInit and of three cases of AudioVisualizerUpdate, as a `static inline void` with `x`, `y` and a row pointer as locals, replaced Init's `PAD_STACK(8)` (with Init's own `x`, `y` and `out` removed, since unused locals keep their slots) and fixed the scheduling of both (Init 24 wrong lines to 12, Update 96 to 36, registers only left).
   Update's frame is the same with or without the helper, so it doesn't rule one out there.
 - **Unused locals.** Unused locals (structs and scalars alike) get a stack slot; used scalars of 4 bytes or less get a register and no slot.
   Seen here: QvInitDynamicNODVDLOAD has a `DVDFileInfo` and a 4-byte local, left over from copy-paste.
   So deleting a "dead" local from a written function can break its frame: the warning `variable / argument 'x' is not used in function` is not a safe cleanup list.
-  Seen here too: an unused `int i;` declared first, the leftover of the sibling's loop counter (RiderGetUpAnimFrame has a loop that RiderGetUpAnimFrameReward lacks), put the `volatile s8` flag 4 bytes lower where the original has it; `PAD_STACK(4)` after the declarations gave the right frame with the flag 4 bytes too high (RiderGetUpAnimFrameReward, 1 wrong line to 0).
   Seen here: removing an unused `Buoy* next` took InitBuoys_800c0688's frame from the original's 0xF8 to 0xF0 (218 wrong lines to 272), and `PAD_STACK(4)` in its place scored 218 again; removing waveBG's unused `s32 sy` cost DrawRippledTileOverlay 665 to 684.
   Removing an unused 4-byte local from 5 other functions changed nothing, because of the round8 above.
   In a function that others inline, an unused local costs each caller a slot only when it has an initializer.
@@ -35,7 +33,7 @@ What reserves a slot:
   A byte parameter costs a `clrlwi` where it is passed on as an `int`, so the callee's prototype needs byte types too, and so do the callers' locals that they pass (an `int reply` gets a `clrlwi r5` before each call).
   Seen here: `TRKStandardACK` (0x18) matched with `u8 commandId, u8 replyError`, but `TRKMessageIntoReply` then needed `u8` parameters too, which took its frame from the original's 0x28 to 0x20; `PAD_STACK(8)` there matched the whole of msghndlr.c (the five `DSReplyError reply` locals became `u8 reply`).
   Melee's MetroTRK (v0.8) has enum parameters in both functions; ours is v0.5.
-- **Inline expansions** (SMS). MWCC keeps the slot of each temp, even when the optimizer removes every instruction that used it.
+- **Inline expansions** (SMS, and seen here in the cases below). MWCC keeps the slot of each temp, even when the optimizer removes every instruction that used it.
   An expansion makes a temp for each argument that is an expression (not a plain variable), for the return value when there is one, and for each named local in the inlined body.
   So **a frame that is too small usually means a missing inlined helper**, or a deeper chain of them, and rarely a missing local.
   It can also mean that the arguments of an inline that is there were expressions, not locals: CpuComputeAimPoint's four auto-inlined `CheckPointOrientation` calls with `px`, `rightX`... locals gave a frame of 0x68 against the original's 0x128, and the same calls with `CpuJetSki->position.x` and `CpuBuoyArray[CpuRaceStruct->targetNodeIdx].linePoint2.x + 120.0f * ...` written in the arguments gave 0xD8 and took it from 194 wrong lines to 28.
@@ -63,7 +61,6 @@ What reserves a slot:
   Seen here: in a block written twice (an inline helper called twice scores the same), `lbl_806913E8 = len = len < 0.01f ? 0.01f : len;` and `AnimalRefPlayerSpeed = speed = sqrtf(...);` made the frame 0x10 smaller (the right size) than the same as separate statements, 52 wrong lines to 4 by try_variants; either one alone changed nothing (UpdateAnimals).
 - **An inlined function with a return value costs 8 bytes per expansion**, even when its result is stored at once.
   Seen here: `PausePulseColor` fixed the frames of wrPause's draw lists, and the one with three expansions (`DrawStuntModePauseMenuList`) matched with no padding.
-  Seen here too: RelaxRiderJointLinks was frame-only, 8 bytes short, and `static inline f32 RiderLinkSlack(JetSki*)` for its `0.5f / (1.0f + 19.0f * table[character])` matched it (4 wrong lines to 0); the same expression is written out in wrAnimUnk_80048B34, so the helper may be shared.
   An inline that only moves the frame proves little: in UpdateRiderJointSpringsMaybe, four different invented inlines each fixed the frame by the same 8 bytes (444 to 402) and nothing else.
 - **A pointer local that only feeds one load can cost 8 bytes of frame.**
   Seen here: `key0 = &mat->keys[k0]` and `key1` in a block, each read once, put 8 bytes between the argument copy and the first `Mtx`; without them every slot lines up (SetAnimatedMaterialTextures).
@@ -82,9 +79,8 @@ What reserves a slot:
 - **An `s16` field compared to a float and also read into a float local** is converted twice, and each conversion reserves its own 8-byte slot: `y = p->posY; if (p->posY > 40.0f + water) y += 40.0f;` (UpdateGhostAnimal).
 - **A named result of an inlined call explains 8 bytes of frame**: `int idx = AddMusicTrack(path); return idx;` matches with no padding, where `return AddMusicTrack(path);` is 8 bytes short (RegisterMusicTrack).
   This is the "call result that should have a name" case above.
-  Seen here too, with a frame 8 bytes short only once the statements were in the asm's order: `blink = 10.0f * GameStateTimer;` moved above the store of `alpha = 255` matched every instruction but the frame (0x18 against 0x20), and a fabricated `static inline s32 MenuBlinkCounter(void) { return 10.0f * GameStateTimer; }` in its place matched (UnknownMenu6Draw, 4 wrong lines to 0).
-  In the source order the frame was 0x20 too, but the `alpha` store came before the float loads.
-  Seen here too with a ternary macro: `dist = ABS(a * px + b * pz + c); return dist / len;` matched, where `return ABS(...) / len;` was 8 bytes short with every instruction right (DistPointToLine2D).
+  The frame can come out short only once the statements are in the asm's order (UnknownMenu6Draw, a fabricated `static inline s32 MenuBlinkCounter(void)`).
+  A ternary macro's result needs a name too: `dist = ABS(...); return dist / len;` (DistPointToLine2D).
 - **Two float-to-int conversions computed before an `if`, as statements, made the frame 0x10 bigger** than the same conversions inside the condition.
   Seen here: `oldBars = before / 15.0f; bars = after / 15.0f; if (amount > 0 && oldBars != bars && ...)` matched the frame (0x30 to the original's 0x40) and the order of the `fctiwz`s, 64 wrong lines to 14, where `bars = after / 15.0f; if (amount > 0 && (s32)(before / 15.0f) != bars && ...)` converted `before` after the test (AddTurboMeter).
   Computing `bars` first, then `oldBars`, got 20.
@@ -94,7 +90,7 @@ What reserves a slot:
   Seen here: ProcessJetSkiInput_800948e0 had a frame 0x10 too big with every instruction matching; each of `IsTrackedRiderAnim` and `RiderAnimLastFrame` cost 8 bytes as a `static inline`, and with both as macros (the same text as writing the expression out) the function matched.
   `IsRaceOverAnim` stayed an inline: the original's frame has room for exactly one, which is a way to tell which helpers can be real functions.
 - **An array local is scalarized into registers unless its address escapes.**
-  Seen here too, the other way: a frame 8 bytes too small with float registers swapped was a `f32 d[2]` (the XZ step of a segment) where ours had `f32 dx, dz`; the array reserved the 8 bytes and lived in registers, and with `d[1]` computed before `d[0]` UpdateCameraShotTriggers went from 40 wrong lines to 0.
+  But an array local reserves its slot even when it lives in registers: `f32 d[2]` where ours had `f32 dx, dz` fixed a frame 8 bytes too small (UpdateCameraShotTriggers, 40 to 0).
   Seen here: UpdateJetSkiPhysicsParamsAndTricks stores two `s16` flags to the stack and reloads them; plain `s16 roll[2]` kept them in registers (2174 wrong lines), and reading them through `s16* rollPtr = roll` kept them on the stack (1190), the same as `volatile`.
 - **A dead int-to-float conversion keeps its two stack stores and its 8-byte slot, and loses the `lfd`.**
   The asm shape is `xoris r0, rX, 0x8000; stw r0, 0x2c(r1); lis r0, 0x4330; stw r0, 0x28(r1)` with nothing reading the slot.

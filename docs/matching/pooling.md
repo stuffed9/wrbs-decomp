@@ -12,7 +12,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   So a function with 3+ `.bss` references, all direct (`lis Sym@ha` each), shows that those objects are not defined in its TU, whatever the data split says.
   Seen here: musyx/snd_synthapi.c's split gave it the `.bss` with `SynthAuxACallback`, `SynthAuxAUser`... (by first referring TU); defined in the TU, `SndSetAuxProcessingCallbacks` was pooled from `...bss.0` (67 wrong lines), and `extern` it matched, with the range moved to the preceding synth.c.
   A `.bss` struct whose member addresses the original builds as `base + const` for every use (no cached `lines` address) was two separate objects, not one struct: `char code[16]` and `char lines[5][20]` (wrNameEntry's `PrepareEndOfChallengeStrings`, 45 to 0 non-offset diffs; as one struct the compiler cached `&lines[0]` in an extra callee-saved register).
-  Seen here too: `s8 CourseInModeAndDifficulty[2][12]` read as `[1][course]` came out as `addi r0, rC, 0xc; lbzx`, while the original has `add r4, base, rC; lbz 0xc(r4)`, the second object's pool offset folded into the displacement; as two `s8[12]` statics it does that (wrMainMenu's `CourseInMode` and `CourseInDifficulty`; RecordsSetupCourseListMaybe 25 to 16 wrong lines, CourseSelectCycleCourse 51 to 31).
+  The same for a 2D array whose second row the original reaches with the offset folded into the displacement (`add r4, base, rC; lbz 0xc(r4)`): two `s8[12]` statics (wrMainMenu's `CourseInMode` and `CourseInDifficulty`).
   Seen here in `.rodata` too: `HudPos HeadIconGridSlotPositions[2][8]` read as `[1][rank].y` gave `addi r0, rI, 0x22; lhzx`, and `[rank + 8]` of a flat `[16]` gave the same; two `HudPos[8]` objects gave the original's `add r4, base, rI; lhz 0x22(r4)` (DrawChampionshipRaceEndClassificationHUD, 49 to 24 wrong lines).
   An induction pointer that starts at another object's address shows that both are one struct: the original walked `splashSources[i]` with a pointer based at the ripple grid (`addi r4, r5, 0` with `r5 = pool + 0xC0`, then `addis; lha -0x7fe6`), so the grid is the first member of the sim struct; with the grid in the struct, WaveFreeBuffers matched (5 to 0) and UpdateOceanRippleSim went from 589 to 556 wrong lines.
   `.sbss` never pools.
@@ -24,7 +24,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   An index with a constant folds into the displacement: `WeatherIconSlideX[(s32)t - 70]` reads `base + 0xDE0`, 0x8C bytes before the table at `+ 0xE6C` (DrawStuntModeCourseSelectWeatherFadeIn).
   Seen here: our `VoiceSfxQueue` uses show up as `...bss.0`; objdiff resolves them fine.
   Seen here: quickView's functions address its whole `.data` (tables, then strings) from `TexCoordIds`, so our `.data` must match byte for byte before their offsets do.
-  Seen here too: with wrAnimal's `.bss` defined in the TU (a `static` count array first, then the globals by first use), ResetAnimals went from 94 wrong lines to 14 (frame only) and FreeAnimals to 0; with the objects `extern`, ours didn't keep the pool base live across the loop.
+  Objects declared `extern` instead of defined in the TU lose the pool base: ResetAnimals and FreeAnimals matched once wrAnimal's `.bss` was defined in the TU (94 to 14).
 - **Pooling needs `static` objects** (seen in wrLoader).
   With a global queue struct, `LoaderAddFile` addressed it directly.
   Making it `static` made MWCC address it from `...bss.0`, like the original.
@@ -35,7 +35,6 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   A function that touches only one object may still use that object's own symbol (`LoaderIsQueueEmpty`).
 - **The pool base shows where a TU's `.data` really starts, even far above the code's own data.**
   Seen here: `InitCourseNST` addresses its strings at `base + 0x3E58`, and `base` is a course name 16 KB before them, so the file name tables at the start of that range are wrCourse's, though the code never touches them.
-  Seen here too: UpdateRiderSwayAndLeanMaybe reads the per-character table `lbl_802BCA80` as `lbl_802BC9C0 + 0x100`, so wrRider.c defines every table from 0x802BC9C0 on, though four other TUs use some of them; with them defined, the two jump-table functions of wrRider scored 0.
 - **An offset folded into another TU's relocation (`lis X+0x40@ha; addi X+0x40@l`) is a separate object at that address.**
   Indexing a row of one array (`X[2][c]`) compiles to `addi X@l` and `lfs 0x40(rN)` instead.
   Seen here: wrJetSkiCpu reads `lbl_80171E08+0x40`, and as `lbl_80171E08[2][c]` CpuFullDrive went from 0 wrong lines to 9; wrjetski.c now defines `lbl_80171E48` there, and splits its other combined tables the same way (`TipOverMinUpY`, `StandingFallMinUpY`, `BackwardsFallMinUpY`, `lbl_80171CE8`, `lbl_80171D28`).
@@ -54,7 +53,6 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Arrays that only the CPU reads (`RetireSplashParticles` at pool offset 0xD0) stay 16-byte aligned.
 - **One `.bss` blob can be several statics.**
   A `DVDFileInfo` (0x3C) followed by `GXTexObj[6]` at +0x3C: with one struct, MWCC folded the +0x3C into every access; with two statics it computed `base + i * 0x20 + 0x3C` once (InitFreeRoamMap).
-  Seen here too: wrNameEntry's 0xAC bytes at 0x80656BFC were a struct of 8 tiles and the name; the original steps the name with its own pointer from `addi rN, r31, 0x424`, which two objects gave (`NameEntryTile lbl_80656BFC[8]; char lbl_80656C9C[12];`, NameEntryUpdate).
   The name has to be bigger than 8 bytes to stay in `.bss` (a `char[8]` went to `.sbss`), and 12 fills the gap to the next object.
 - **Record tables are probably `[course][rank]`.**
   `Table[i * 3 + j]` is not strength-reduced into pointer steps, `Table[i][j]` is (a 650-line diff became 0 in ResetGameDataToDefaults).

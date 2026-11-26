@@ -51,12 +51,11 @@ Padding and unexplained gaps:
   Seen here in UpdateCameraImpactWobble and UpdateCameraFollowJetSki: `u8 _[8];` as the first local fixed them, and `PAD_STACK` at the low end did not.
   The cause is not found yet.
   Seen here in UpdateFreeRoamMapIconRotation, DrawFreeRoamCompass, DrawJetSkiGroundTracks and (between two locals) DrawFreeRoamMapMaybe: the original's locals sit 4 bytes higher than ours, and `PAD_STACK(4)` fixes the offsets.
-  All of them have `Vec`/`Mtx` locals and call GX, MTX or PSVEC functions; the cause is not found yet.
-  Seen here too in the rider state machines (wrRiderPlayer.c, wrRiderCpu.c), which have no `Vec` locals: 9 functions of wrRiderCpu.c are 8 bytes short, and `PAD_STACK(4)` after the declarations matches all of them (`PAD_STACK(8)` matches the same functions, except the one below, because of the round8).
+  The cause is not found: `Vec`/`Mtx` locals are not it, since the rider state machines (wrRiderPlayer.c, wrRiderCpu.c) have the same gap without them.
+  In wrRiderCpu.c, 9 functions are 8 bytes short and `PAD_STACK(4)` after the declarations matches all of them.
   In RiderUpdateFallenCpu the frame size was already right but its `volatile s8` sat 4 bytes low: `PAD_STACK(4)` matched, `PAD_STACK(8)` and `u8 _[4];` as the first local did not.
   An inline helper with an `f32` parameter also filled the gap in RiderUpdateNormalCpu, so the 4 bytes may be an inline's temp; not solved.
 - **Padding inside a loop or inner block goes below the conversion slots**, where function-level `PAD_STACK` does not (RewardStateInit).
-  Seen here too: 0x20 bytes below the int-to-float slots of a loop were `PAD_STACK(0x20)` after the loop body's block-scope locals (LoadStuntLayoutFromBlock, 25 wrong lines to 0); the loop body moved into a `static inline` helper did not change the frame.
 - **Unexplained frame space above `volatile` flags fits flags declared in an inner block, with the padding at function level.**
   Seen here: two `volatile s8` flags at 0x10/0x11 with 16 free bytes above them; at function level with `PAD_STACK(16)` they sat at 0x20/0x21, and declared in the `else` block of the function's one `if`/`else`, with `PAD_STACK(16)` at the top, they matched (RiderUpdateRewardCeremony, 6 wrong lines to 0).
   The 16 bytes themselves are still unexplained.

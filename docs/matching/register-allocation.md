@@ -37,7 +37,6 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c` and `ValueNumbering.c` in 
 - **A loop's step register copied from its counter (`li r26, 0; addi r29, r26, 0`, where ours has `li r29, 0`) means the counter variable was used before that loop**, so the loop is its later live range.
   Seen here: the submesh loops of wrjetskidraw matched with the matrix base held in `j` (`j = DrawJetSkiCharIdx * 20;`) instead of a `firstMtx` local, in about fifteen functions (DrawJetSkiLod0Menu, DrawRiderOnDolphinNight...).
   The same loop in an inlined helper gave the copy too, but wrong registers everywhere.
-  Not solved: DrawJetSkiLod0, where `j` and its step register stay swapped.
 - **A named local that feeds a call argument moves its computation before the argument moves**: if the original computes an argument in `r3` before setting up `r3`, the value was a local.
 - **A constant used twice from one register (`li rN, K` next to a use of `rV` that also holds `K`) is one variable.**
 - **The store order of a chained assignment names the inner target**, and the chain changes the colouring of the whole function.

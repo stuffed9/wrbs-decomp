@@ -20,7 +20,6 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   A whole-struct copy or a cast puts the whole local in memory, and every field is then reloaded after a call.
   Seen here: `lwz`/`stw` stores of three local `Vec`s into global `Vec` arrays are `SmoothedForward[i] = forward;` struct copies, which also keep the locals on the stack; field-by-field stores put `forward` in registers (UpdateCameraMode11, 250 masked wrong lines to 147).
   In the same pattern the original saved one `Vec` field by field from registers and restored it with a struct copy (`startPos[i].x = origin.x; ...`, then `origin = startPos[i];`, UpdateCameraMode17).
-  Seen here too: `Vec2` locals on the stack, with `lwz`/`stw` word copies in a loop, were `prevDir = dir; prevPos = pos;`; field by field they went to registers (PredictWallHitAhead, 268 wrong lines to 131).
 - **A pointer to a local struct keeps it in memory.**
   Seen here: `uv = &lerped;` with the writes through `lerped.` and the reads through `uv->` took two extra saved FPRs away, and it lets the code be the same as the static version's, which has a `UVTransform* uv` (SetAnimatedMaterialTextures).
 - **Small local arrays** can live in registers and get reordered; a fill written as a short `for` loop keeps them on the stack in order.
