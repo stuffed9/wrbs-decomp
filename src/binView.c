@@ -781,6 +781,7 @@ void SetMaterialTevStages(s32 idx, s32 time) {
 
 // TODO: float registers of the near and far planes (forward.x is in f7 in the original, f4 here), and `fov / 2.0f` is
 // the spelling that gets the operands of the multiply right.
+// Tried: every order of x/y/z, the sign or dot product operands swapped, rewrite_search (nothing).
 void GetFrustumPlanes(f32 fov, f32 aspect, f32 nearZ, f32 farZ, FrustumPlanes* out, Vec* camPos, Vec* camForward, Vec* camUp) {
     Vec pos;
     Vec forward;

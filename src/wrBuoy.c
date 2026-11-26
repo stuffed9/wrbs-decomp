@@ -1380,6 +1380,7 @@ void UpdateDeformableObjVertHeights(void) {
 }
 
 // TODO: the registers of the counter and `size` are swapped.
+// Tried: geom and size declared at the top in each order, scene first, no size local, other types, rewrite_search.
 void CommitDeformableObjVerts(void) {
     s32 i;
     Scene* scene = DeformableGeometryQvStruct.scenePtr;

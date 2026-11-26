@@ -1740,17 +1740,18 @@ void UpdateWavePatches(void) {
     }
 }
 
-// TODO: the original clamps window in r3 and copies it to r31 after the clamp (6 lines).
-void DrawWater(s32 window) {
+void DrawWater(s32 index) {
+    s32 window;
     s32 stage;
     Vec top;
     Vec pos;
 
-    if (window < 0) {
-        window = 0;
-    } else if (window >= NumWavePatches) {
-        window = NumWavePatches - 1;
+    if (index < 0) {
+        index = 0;
+    } else if (index >= NumWavePatches) {
+        index = NumWavePatches - 1;
     }
+    window = index;
     if (IsDrawingWaterHeightmap) {
         SetupWaterHeightmapDraw();
     } else {

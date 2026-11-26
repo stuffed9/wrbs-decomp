@@ -5201,6 +5201,7 @@ void DrawChampionshipCourseIcons(void) {
 }
 
 // TODO: frame-only, 8 bytes short.
+// Tried as inlines (no frame change): the choice of `xs` returning a pointer, and the water shake taking (i, x).
 // The course icons: first the unselected ones (faded) and the locked ones, then the selected one.
 void DrawCourseIcons(void) {
     s16 i;

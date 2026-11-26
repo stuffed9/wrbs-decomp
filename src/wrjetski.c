@@ -2026,7 +2026,8 @@ static inline Buoy* GetStartFinishBuoy(void) {
 }
 
 // Where a racer starts: on the podium line in state 10, else on the grid behind the start buoy.
-// TODO: two registers differ at the end
+// TODO: two registers differ at the end: the original loads StartFinishBuoyIndex into r3 and the base into r5.
+// Tried: no inline, `+` instead of `&[]`, the index or base in a local, an inline with the index as parameter.
 void GetJetSkiStartMatrix(s32 racer, Mtx m) {
     Buoy* buoy;
     f32 side;

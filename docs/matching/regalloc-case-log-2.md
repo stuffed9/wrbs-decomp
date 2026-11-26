@@ -67,6 +67,7 @@ By hand.
 
 - **A clamp with the `fmr` before the compare is a ternary**: `scale = scale < 0.3f ? 0.3f : scale;` (UpdateGhostAnimal); with the `fmr` in a branch of its own, `scale = scale <= 0.0f ? 0.1f : scale;` (DrawTextScaled).
 - **A clamp with `mr` between the compare and the branch is two variables**: `c = x; idx = c; if (c >= 8) idx = 0;` (OpeningStateInit).
+- **A parameter clamped in `r3` and copied to a saved register after the clamp (`addi r31, r3, 0`) is a clamped parameter copied into a second local**: `if (index < 0) index = 0; else if (...) ...; window = index;` (DrawWater, 10 to 0); the clamp in place, as a ternary chain or as an inline `ClampWindow()` did not move it.
 - **Two copies of one clamp that compile differently are two variables** (`scale` and `pointsScale` in DrawStuntScoreNotifications, 47 to 0).
 - **A branchless clamp whose first `andc` result has its own register is two variables, raw and clamped** (`tx = MAX_ZERO(u); tx = w - 1 - MAX_ZERO(w - 1 - tx);`, SampleOverlayTexAlphaAt).
 - **A global clamped in a register and stored once after both bounds is a ternary chain**: `g = g < 0 ? 0 : (g > 17 ? 17 : g);` (UpdateCourseOutBuoys); `if`/`else if` stores in each branch.
@@ -102,6 +103,8 @@ The inline `sqrtf` has shapes of its own:
 By hand.
 
 - **Callee-saved registers in parameter order mean that a value lives in a parameter**: `samples *= 2;`, not `u32 bytes = samples * 2;` (StreamCopyChannelSamples, 32 to 0).
+- **A parameter that gets a lower saved register than its siblings, while its rewritten value takes the same register, can be a new local computed from the parameter**: `x = centerX - width * 0.5f;` with `s16 x` declared among the locals, not `x -= ...` on the parameter (DrawTextCenteredX 83 to 11, DrawTextRightAligned 82 to 4, DrawTextScaledRightAligned 127 to 3).
+  Where `s16 x;` goes in the declarations still decides the registers: try each place.
 - **A parameter moved to a saved register at entry and later truncated in place is one variable**: `fxId &= 0xFFFF;`, not `u16 fx = fxId;` (QueueVoiceSfx).
 - **`extsh r0, r4; mr r3, r0` before a `blr` is `weather = (s16)weather; return weather;`**, where `return (s16)weather;` gives `extsh r3, r4` (GetWeatherIndexForDifficulty).
 - **Reassigning a parameter or naming a call's value stops copy propagation and changes the order**: `volume = (u8)volume;` gave the early `clrlwi` (StreamOpen); `size = sizeof(x); memset(p, 0, size);` swapped the argument loads.
