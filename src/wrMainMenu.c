@@ -1027,7 +1027,8 @@ void AssignCpuCharacters(s32 numHumans) {
     }
 }
 
-// TODO: the original loads CourseInDifficulty[course] before the champCourseRaced test.
+// TODO: the original loads CourseInDifficulty[course] before the champCourseRaced test (lbz 0xc off CourseInMode).
+// Tried: an s8 local or a pointer for it (worse), s32 course, rewrite_search (nothing).
 s32 CourseSelectCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;
     s16 start;

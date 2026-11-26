@@ -6,16 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-386 functions: 289 open, 44 improved, 53 stuck, 0 data-blocked.
+386 functions: 283 open, 44 improved, 59 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrTutorial | SetupTutorialMenuScreenSprites | 19 | struct | 3 | 0x7F8 | 1 |  | open |  | TODO in the source |
-| wrRiderAnim | CheckJetSkiCrash | 3 | struct | 3 | 0x894 | 1 |  | open |  | TODO in the source |
-| wrMainMenu | CourseSelectCycleCourse | 30 | struct | 4 | 0x13C | 1 |  | open |  | TODO in the source |
-| wrAnimal | RegisterAnimalPrisms | 4 | regs |  | 0x164 | 1 |  | open |  | TODO in the source |
-| wrMemCard | DrawMemCardMessageBox | 24 | struct | 4 | 0x1FC | 1 |  | open |  | TODO in the source |
-| wrJetSkiCpu | CpuUpdateNodeLineDistancesAndDirections | 4 | struct | 4 | 0x238 | 1 |  | open |  | TODO in the source |
 | wrRiderPose | UpdateLookAtNearestRacerMaybe | 4 | struct | 4 | 0x298 | 1 |  | open |  | TODO in the source |
 | binView | loadBinScene | 55 | struct | 4 | 0x2A0 | 1 |  | open |  | TODO in the source |
 | wrMainMenu | RumbleFeatureUpdate | 4 | regs |  | 0x2D8 | 1 |  | open |  | TODO in the source |
@@ -391,6 +385,12 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrjetskidraw | FreePlayer1RiderModel | 3 | struct | 3 | 0xEC | 2 | 2026-11-26 | stuck |  | NULL copied from i's zero |
 | binView | PrepareSceneObjectsMaybe | 3 | struct | 3 | 0x320 | 2 | 2026-11-26 | stuck |  | 0 copied from j |
 | wrStatus | DrawTimeAttackRaceHUD | 3 | regs |  | 0x5DC | 2 | 2026-11-23 | stuck | buoy-miss-slide-reload | registers only: index reg of lbl_802E3794 |
+| wrTutorial | SetupTutorialMenuScreenSprites | 19 | struct | 3 | 0x7F8 | 2 | 2026-11-26 | stuck |  | reload of TutorialMenuScreen; volatile gives it but breaks others |
+| wrRiderAnim | CheckJetSkiCrash | 3 | struct | 3 | 0x894 | 2 | 2026-11-26 | stuck | rider-anim-last-frame | RIDER_ANIM_LAST_FRAME register difference |
+| wrMainMenu | CourseSelectCycleCourse | 30 | struct | 4 | 0x13C | 2 | 2026-11-26 | stuck |  | hoisted CourseInDifficulty load |
+| wrAnimal | RegisterAnimalPrisms | 4 | regs |  | 0x164 | 2 | 2026-11-26 | stuck |  | registers only |
+| wrMemCard | DrawMemCardMessageBox | 24 | struct | 4 | 0x1FC | 2 | 2026-11-26 | stuck |  | registers only |
+| wrJetSkiCpu | CpuUpdateNodeLineDistancesAndDirections | 4 | struct | 4 | 0x238 | 2 | 2026-11-26 | stuck |  | addi/lwz order in segments 2, 3 |
 | wrRaceSfx | EvalSfxCurve | 13 | regs |  | 0x150 | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrAudioVisualizer | AudioVisualizerUpdateBlurWaveform | 128 | struct | 19 | 0x2B8 | 2 | 2026-11-23 | stuck | blur-loops | registers, below pointer induction |

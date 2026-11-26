@@ -39,6 +39,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A chained assignment reuses the value without a reload**: `stw r4, 4(r8); stw r4, 0(r7)` comes from `a[i] = b[i][1] = f(...)`.
   Seen here: two statements, with the second reading `b[i][1]` back, added a `lwz` (CreateCardSaveFile).
   Seen here the other way: `VelX = VelY = VelZ = 0.0f;` stores Z, Y, X and then reloads `VelX` for a later read, while `VelZ` is propagated as 0; three statements folded everything to a constant (InitAnimals, 37 wrong lines to 0).
+- **Not solved: a global stored as a constant and loaded right back as an index** (`li r0, 0; stw r0, G; lwz r0, G; slwi`), where ours uses the constant.
+  Making `G` volatile gives the reload but breaks other functions; its `TODO` lists the spellings tried (SetupTutorialMenuScreenSprites).
 - **`pos += vel = expr` computes the sum before it stores `vel`**: `fmuls f1, ...; fadds f0, f2, f1; stfs f1, vel; stfs f0, pos`, with `pos` loaded before the product.
   Seen here: `animal->position.x += animal->velocity.x = lbl_806913F8 * SinTable[...]`; two statements (`vel = ...; pos += vel;`) stored `vel` first and reloaded it (UpdateOrcaAnimal 38 wrong lines to 14, then UpdateFishAnimal).
   On a local in a saved FPR, the two statements give the product in a temp and an extra `fmr fN, f1` after the `fadds` where the original computes it straight into `fN` (WavePatch_ApplyWaveZones, `v->y += added = ...;`, 47 to 39).

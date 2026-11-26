@@ -1466,7 +1466,8 @@ void DrawTexturedPanelWithOverlayMaybe_800d5574(s32 x, s32 y, s32 width, s32 hei
     GXTexCoord2s16(0x100, 0);
 }
 
-// TODO: nonmatching, registers only.
+// TODO: nonmatching, registers only: the original copies lines into a new register for the loop pointer and reuses
+// lines' register for the y step. Tried: decl orders, c at the top, a ternary, a y local, rewrite_search.
 void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {
     GXColor textColor = { 0xFF, 0xFF, 0xFF, 0xFF };
     GXColor highlight0 = { 0xFF, 0xDC, 0x00, 0xFF };

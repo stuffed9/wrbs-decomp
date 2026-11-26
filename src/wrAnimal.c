@@ -764,7 +764,8 @@ void RegisterAnimalOBBs(AnimalStruct* animal) {
 }
 
 // TODO: registers only: the original loads the type into r0 and AnimalDefinitions into r3 (RegisterAnimalOBBs,
-// written the same way, matches).
+// written the same way, matches). Tried: no type local, s32 type, a def pointer, decl orders, rewrite_search
+// (only u16 type, which changes the lha).
 void RegisterAnimalPrisms(AnimalStruct* animal) {
     AnimalPrism* dst;
     AnimalPrism* src;

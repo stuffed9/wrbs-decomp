@@ -952,6 +952,8 @@ static void UpdateTutorialMenu(void) {
 
 // TODO: 19 wrong lines: the original reloads TutorialMenuScreen after `TutorialMenuScreen = 0;`,
 // and two registers are swapped around the loop that hides the lesson descriptions.
+// A volatile TutorialMenuScreen gives the reload (19 to 14) but breaks five other functions of the unit.
+// Tried: `= screen`, `TutorialMenuCursor[TutorialMenuScreen = 0] = 2`, a chained `cursor = 2` (all no better).
 static void SetupTutorialMenuScreenSprites(s32 screen, s32 cursor) {
     GXColor white = { 255, 255, 255, 255 };
     s32 group;

@@ -1046,6 +1046,7 @@ void Normalize2D(f32* x, f32* z) {
 
 // TODO: `margin` is a guess for 8 bytes of frame (a constant local keeps its slot, like `length`). The two
 // `addi r6, r4, 0x8` of segments 2 and 3 come before their `lwz r0, 0x8(r4)` in the original and after it here.
+// Tried: margin set at the top, in its declaration, or right before its use, a literal 50.0f, rewrite_search.
 void CpuUpdateNodeLineDistancesAndDirections(void) {
     f32 length;
     f32 margin;
