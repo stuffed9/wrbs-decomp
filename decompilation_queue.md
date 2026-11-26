@@ -6,14 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-386 functions: 283 open, 44 improved, 59 stuck, 0 data-blocked.
+385 functions: 279 open, 45 improved, 61 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrRiderPose | UpdateLookAtNearestRacerMaybe | 4 | struct | 4 | 0x298 | 1 |  | open |  | TODO in the source |
-| binView | loadBinScene | 55 | struct | 4 | 0x2A0 | 1 |  | open |  | TODO in the source |
-| wrMainMenu | RumbleFeatureUpdate | 4 | regs |  | 0x2D8 | 1 |  | open |  | TODO in the source |
-| wrParticleTypes | RespawnRainParticles | 19 | struct | 4 | 0x328 | 1 |  | open |  | TODO in the source |
 | wrBuoy | DrawBuoyArrows | 17 | struct | 4 | 0x3E4 | 1 |  | open |  | TODO in the source |
 | wrjetski | ReseedHullIfMisoriented | 4 | struct | 4 | 0x454 | 1 |  | open |  | TODO in the source |
 | wrStatus | DrawCourseOutCountdownHUD | 4 | regs |  | 0x4AC | 1 |  | open |  | TODO in the source |
@@ -358,6 +354,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | MTHPMain | MTHPSetBuffer | 3 | struct | 1 | 0x270 | 2 | 2026-11-25 | improved |  | one ySize copy |
 | editMesh | EditMeshMakeObjSetupDL | 32 | struct | 1 | 0x2F8 | 2 | 2026-11-25 | improved |  | local copy of obj: 2 lines left, see TODO |
 | wrRaceLogic | AwardStuntTurboMaybe | 8 | struct | 1 | 0x7DC | 2 | 2026-11-25 | improved |  | cancan branch mr, see rider-anim-last-frame |
+| binView | loadBinScene | 18 | struct | 2 | 0x2A0 | 2 | 2026-11-26 | improved |  | size/string base regs swapped |
 | wrSpatialSound | UpdateSoundSpatialization | 16 | struct | 2 | 0x354 | 2 | 2026-11-23 | improved |  | inst/pan registers swapped, 2 lines besides |
 | wave | WavePatch_ApplyWaveZones | 39 | struct | 2 | 0x36C | 2 | 2026-11-26 | improved |  | col increment order, registers |
 | wrMemCard | DrawSaveSlotPanel | 13 | struct | 3 | 0x364 | 2 | 2026-11-26 | improved |  | x vs slot*4 registers, x += 0x1B folded |
@@ -391,6 +388,8 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrAnimal | RegisterAnimalPrisms | 4 | regs |  | 0x164 | 2 | 2026-11-26 | stuck |  | registers only |
 | wrMemCard | DrawMemCardMessageBox | 24 | struct | 4 | 0x1FC | 2 | 2026-11-26 | stuck |  | registers only |
 | wrJetSkiCpu | CpuUpdateNodeLineDistancesAndDirections | 4 | struct | 4 | 0x238 | 2 | 2026-11-26 | stuck |  | addi/lwz order in segments 2, 3 |
+| wrRiderPose | UpdateLookAtNearestRacerMaybe | 4 | struct | 4 | 0x298 | 2 | 2026-11-26 | stuck |  | loop pointer mr and step order |
+| wrParticleTypes | RespawnRainParticles | 19 | struct | 4 | 0x328 | 2 | 2026-11-26 | stuck |  | end bound not a separate induction variable |
 | wrRaceSfx | EvalSfxCurve | 13 | regs |  | 0x150 | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrAudioVisualizer | AudioVisualizerUpdateBlurWaveform | 128 | struct | 19 | 0x2B8 | 2 | 2026-11-23 | stuck | blur-loops | registers, below pointer induction |

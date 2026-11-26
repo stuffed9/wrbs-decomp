@@ -215,7 +215,8 @@ void ComputeRiderLeanPoseBlendMaybe(s32 playerId, s32* keyA, s32* keyB, f32* ble
 }
 
 // TODO: nonmatching, 4 wrong lines: the original builds the JetSkis address for the loop pointer with one addi
-// (ours adds an mr), and steps the camera pointer before `other`.
+// (ours adds an mr), and steps the camera pointer before `other`. Tried: `other = &JetSkis[i]` in the loop, the
+// increments swapped or in the for init, a Camera pointer local, rewrite_search.
 void UpdateLookAtNearestRacerMaybe(s32 playerId) {
     Vec forward;
     Vec nearest;

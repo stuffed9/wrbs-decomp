@@ -9076,7 +9076,7 @@ void ExitRumbleFeatureMenu(void) {
 }
 
 // RecordsTabSelectionMaybe is the rumble test here: 0 off, 1 to 5 the test's rounds.
-// TODO: the .data string offsets, and r3/r5 swapped for lbl_806917FC and the 4 in the popup's "no" case.
+// TODO: the .data string offsets.
 void RumbleFeatureUpdate(void) {
     if (MenuTransitionState == 0) {
         MenuFadeInUpdate();
@@ -9099,14 +9099,14 @@ void RumbleFeatureUpdate(void) {
             SaveConfirmPopupUpdate();
             if (lbl_80691B00[0] == 0 || lbl_80691B00[0] == 1) {
                 if (lbl_80691B00[0] == 1) {
-                lbl_80691800 = 1;
-                setCardData(&RumbleEnabledMaybe, 0x3332, 4);
-                UpdateMemCardSaveStateMachine();
+                    lbl_80691800 = 1;
+                    setCardData(&RumbleEnabledMaybe, 0x3332, 4);
+                    UpdateMemCardSaveStateMachine();
                 } else {
-                MenuTransitionState = 4;
-                RumbleEnabledMaybe = lbl_806917FC;
-                WentForwardBackwardInMenus = 1;
-                LoadMenuTPL(&NextMenuSpritePtr, "MENUMODE.TPL");
+                    RumbleEnabledMaybe = lbl_806917FC;
+                    MenuTransitionState = 4;
+                    WentForwardBackwardInMenus = 1;
+                    LoadMenuTPL(&NextMenuSpritePtr, "MENUMODE.TPL");
                 }
             }
         } else {

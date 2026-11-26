@@ -94,6 +94,8 @@ void UnknownEmptyParticleFunction(ParticleSystem* ps) {
 }
 
 // TODO: registers: the original adds perPlayer to a separate end bound each iteration, ours computes it in the loop
+// Tried: `perPlayer * (player + 1)` (a mullw), the terms in other orders, start/end locals stepped by perPlayer
+// (much worse), rewrite_search.
 void RespawnRainParticles(ParticleSystem* ps) {
     Vec forward;
     Vec up;

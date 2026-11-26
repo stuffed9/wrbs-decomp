@@ -38,7 +38,10 @@ void SetFogTypeOnly(GXFogType type) {
     GXWGFifo.u32 = 0xF1000000 | (type << 21);
 }
 
-// TODO: registers. The original has filename and length in r31, size in r30, the string base in r29 and scene in r28.
+// TODO: registers: size and the string base have each other's registers (r30, r29).
+// The EditMeshInit cases read scene->objectPtrArray[i] again (55 to 18 wrong lines) where PtclObjInit takes obj:
+// reading it in all three, or no obj at all, is worse. Check this mix if a better spelling turns up.
+// Tried after that: obj only in the PtclObjInit case, u32 length, rewrite_search.
 s32 loadBinScene(char* filename, Scene* scene, s32 size) {
     DVDFileInfo fileInfo;
     s32 length;
@@ -97,11 +100,11 @@ s32 loadBinScene(char* filename, Scene* scene, s32 size) {
             case 0:
                 switch (obj->type & 0xF) {
                 case 0:
-                    ret = EditMeshInit((GeomStruct*)obj, scene);
+                    ret = EditMeshInit((GeomStruct*)scene->objectPtrArray[i], scene);
                     break;
                 case 5:
                 case 6:
-                    ret = EditMeshInit((GeomStruct*)obj, scene);
+                    ret = EditMeshInit((GeomStruct*)scene->objectPtrArray[i], scene);
                     break;
                 case 4:
                     ret = PtclObjInit((PtclObj*)obj, scene);
