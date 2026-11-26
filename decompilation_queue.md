@@ -6,16 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-382 functions: 264 open, 48 improved, 70 stuck, 0 data-blocked.
+382 functions: 258 open, 49 improved, 75 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrParticleTypes | MoveTumblingParticles | 5 | regs |  | 0x1B4 | 1 |  | open |  | TODO in the source |
-| wrMainMenu | MainMenuDraw | 5 | frame |  | 0x1CC | 1 |  | open |  | TODO in the source |
-| wrGhost | DrawAnimalModel | 13 | struct | 5 | 0x1F4 | 1 |  | open |  | TODO in the source |
-| wrBuoy | PrepareBuoys | 35 | struct | 5 | 0x22C | 1 |  | open |  | TODO in the source |
-| wrMainMenu | RecordsDrawCourseList | 5 | frame |  | 0x290 | 1 |  | open |  | TODO in the source |
-| wrRiderStuntPose | BendLegForLeanMaybe | 5 | regs |  | 0x2A0 | 1 |  | open |  | TODO in the source |
 | binView | GetFrustumPlanes | 5 | regs |  | 0x37C | 1 |  | open |  | TODO in the source |
 | wrMainMenu | DrawCourseIcons | 5 | frame |  | 0x398 | 1 |  | open |  | TODO in the source |
 | wave | DrawWater | 10 | struct | 5 | 0x49C | 1 |  | open |  | TODO in the source |
@@ -343,6 +337,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrSpatialSound | UpdateSoundSpatialization | 16 | struct | 2 | 0x354 | 2 | 2026-11-23 | improved |  | inst/pan registers swapped, 2 lines besides |
 | wave | WavePatch_ApplyWaveZones | 39 | struct | 2 | 0x36C | 2 | 2026-11-26 | improved |  | col increment order, registers |
 | wrMemCard | DrawSaveSlotPanel | 13 | struct | 3 | 0x364 | 2 | 2026-11-26 | improved |  | x vs slot*4 registers, x += 0x1B folded |
+| wrGhost | DrawAnimalModel | 8 | struct | 4 | 0x1F4 | 2 | 2026-11-26 | improved |  | registers only |
 | wave | WaveLinearizeTexData | 327 | struct | 4 | 0x4B4 | 2 | 2026-11-26 | improved |  | i in r23 in the original |
 | wrRaceSfx | CalcPositionalSfxParamsMaybe_8003b16c | 9 | regs |  | 0x320 | 2 | 2026-11-23 | improved |  | registers only |
 | wrSound | LoadSoundVolumeTables | 11 | regs |  | 0xE8 | 2 | 2026-11-26 | improved |  | registers only (i/file r6/r7) |
@@ -387,6 +382,11 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrGuiDrawText | DrawTextRightAligned | 82 | struct | 4 | 0x7A8 | 2 | 2026-11-26 | stuck | glyph-width-int | inlined width is int; GetGlyphStringWidth returns u16 |
 | wrGuiDrawText | DrawTextScaledRightAligned | 127 | struct | 4 | 0xAA8 | 2 | 2026-11-26 | stuck | glyph-width-int | inlined width is int; GetGlyphStringWidth returns u16 |
 | wrCollision | InitWallCollisionGrid | 9 | struct | 5 | 0x34 | 2 | 2026-11-26 | stuck |  | scheduling only |
+| wrParticleTypes | MoveTumblingParticles | 5 | regs |  | 0x1B4 | 2 | 2026-11-26 | stuck |  | r0/r5 swap only |
+| wrMainMenu | MainMenuDraw | 5 | frame |  | 0x1CC | 2 | 2026-11-26 | stuck |  | frame-only, TU-wide 8 bytes |
+| wrBuoy | PrepareBuoys | 35 | struct | 5 | 0x22C | 2 | 2026-11-26 | stuck |  | registers + frame 8 short |
+| wrMainMenu | RecordsDrawCourseList | 5 | frame |  | 0x290 | 2 | 2026-11-26 | stuck |  | frame-only, TU-wide 8 bytes |
+| wrRiderStuntPose | BendLegForLeanMaybe | 5 | regs |  | 0x2A0 | 2 | 2026-11-26 | stuck |  | f28/f31 swap only |
 | wrRaceSfx | EvalSfxCurve | 13 | regs |  | 0x150 | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrAudioVisualizer | AudioVisualizerUpdateBlurWaveform | 128 | struct | 19 | 0x2B8 | 2 | 2026-11-23 | stuck | blur-loops | registers, below pointer induction |

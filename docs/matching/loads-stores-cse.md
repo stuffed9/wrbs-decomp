@@ -74,6 +74,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   MWCC knows a store to a member of a global array can't change another global, but a store through `(f32*)` may alias anything.
   Seen here: `((f32*)CurrentShots[PlayerWindowToRender].nextShots)[0] = ...` reloads `PlayerWindowToRender` and rebuilds `Cameras[...]` before the next line like the original; the same store to an `f32` member of an anonymous union over `nextShots` didn't (UpdateCameraMode12, 29 wrong lines to 12, the rest frame-only).
   So two types at one offset, written like this, is not evidence for a union.
+- **A field of an array element loaded twice around a store to a global, where ours keeps the first load, is read through a pointer local to the element.**
+  A store to a global can't change `Array[i].field`, but it may change `p->field`.
+  Seen here: `qv = &AnimalQvStructArray[animalIdx]; scene = qv->scenePtr; CurTexPalette = qv->texPalette; CurScenePtr = qv->scenePtr;` loaded `scenePtr` again for `CurScenePtr` like the original, where `AnimalQvStructArray[animalIdx].scenePtr` reused the register of `scene` (DrawAnimalModel, 13 wrong lines to 8, registers only left).
 - **A global loaded again for one compare, while the uses around it reuse the register that holds it, is a compare with a global of the other 32-bit type (`int` against `s32`, which is `long`).**
   Seen here: `DrawJetSkiCharIdx != ReplayTargetPlayer` loads the `s32` `DrawJetSkiCharIdx` again for the `cmpw`, and indexes `CurrentShots[DrawJetSkiCharIdx]` right after with the old register, once `ReplayTargetPlayer` is declared `int` (DrawJetSkisAllWindows and DrawJetSkis, 2 wrong lines to 0 each).
   `(int)DrawJetSkiCharIdx` and `(u32)DrawJetSkiCharIdx` in the compare didn't change it; `(int)ReplayTargetPlayer` did, like the declaration.

@@ -483,7 +483,8 @@ void RespawnTumblingParticles(ParticleSystem* ps) {
     }
 }
 
-// TODO: only the registers of the PlayerWindowToRender and PSPosBufferIdx loads differ
+// TODO: only the registers of the PlayerWindowToRender and PSPosBufferIdx loads differ (r0/r5 swapped);
+// rewrite_search and reordering the jetSki/p/x/z/positions statements didn't help
 void MoveTumblingParticles(ParticleSystem* ps) {
     u8 _[8];
     Vec wind = { 0.0f, 0.0f, 0.0f };

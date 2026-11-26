@@ -661,6 +661,8 @@ void UpdateBuoys(void) {
 }
 
 // TODO: registers, and the original frame is 8 bytes bigger.
+// An inline helper for the two copies of the visible-buoy block changed nothing; `u8 n` gives the frame
+// but adds a `clrlwi` (NumBuoys is an s16).
 void PrepareBuoys(void) {
     Buoy* buoy;
     s16 i;

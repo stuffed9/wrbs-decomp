@@ -396,22 +396,23 @@ void DrawTimeAttackGhost(void) {
     GXSetCullMode(GX_CULL_FRONT);
 }
 
-// TODO: 13 lines off. The original loads the scene pointer a second time for CurScenePtr (a local
-// assigned before or after the stores doesn't do it), and keeps `start` in another register in the batch loop.
+// TODO: registers only: `start` and `numBatches - 1` swap r30/r31, and the two index inductions start
+// from a copy (`addi rX, rY, 0`) where ours has `extsh`/`slwi`; `s32` j or start, and moving `start = 0`, didn't help.
 void DrawAnimalModel(s16 animalIdx) {
     Mtx mtx;
+    s16 start;
     s16 numBatches;
     s16 numMtxs = AnimalDefinitions[animalIdx].numMtxs_0xa;
-    Scene* scene = AnimalQvStructArray[animalIdx].scenePtr;
-    s16 start;
+    QvStruct* qv = &AnimalQvStructArray[animalIdx];
+    Scene* scene = qv->scenePtr;
     s16 i;
     s16 j;
     s16 quot;
     s16 remainder;
     s16 count;
 
-    CurTexPalette = AnimalQvStructArray[animalIdx].texPalette;
-    CurScenePtr = AnimalQvStructArray[animalIdx].scenePtr;
+    CurTexPalette = qv->texPalette;
+    CurScenePtr = qv->scenePtr;
     if (numMtxs > 10) {
         quot = numMtxs / 10;
         remainder = numMtxs % 10;

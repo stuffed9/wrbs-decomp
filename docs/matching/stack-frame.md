@@ -91,6 +91,7 @@ What reserves a slot:
   `IsRaceOverAnim` stayed an inline: the original's frame has room for exactly one, which is a way to tell which helpers can be real functions.
 - **An array local is scalarized into registers unless its address escapes.**
   But an array local reserves its slot even when it lives in registers: `f32 d[2]` where ours had `f32 dx, dz` fixed a frame 8 bytes too small (UpdateCameraShotTriggers, 40 to 0).
+  A struct local does the same: a `Vec e` in place of `f32 ex, ey, ez` gave the same instructions and registers and filled a 12-byte gap that a `u8 _[12]` stood in for (BendLegForLeanMaybe).
   Seen here: UpdateJetSkiPhysicsParamsAndTricks stores two `s16` flags to the stack and reloads them; plain `s16 roll[2]` kept them in registers (2174 wrong lines), and reading them through `s16* rollPtr = roll` kept them on the stack (1190), the same as `volatile`.
 - **A dead int-to-float conversion keeps its two stack stores and its 8-byte slot, and loses the `lfd`.**
   The asm shape is `xoris r0, rX, 0x8000; stw r0, 0x2c(r1); lis r0, 0x4330; stw r0, 0x28(r1)` with nothing reading the slot.

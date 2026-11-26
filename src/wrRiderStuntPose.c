@@ -516,13 +516,13 @@ s32 BuildBulletPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
 // Swings the elbow (mid) of an arm sideways by bend, and moves the hand (end) with it as long as the arm doesn't
 // get longer. TODO: the name says leg, but LeanRiderPoseBySlipMaybe passes the arms (bones 2, 1, 0 and 5, 4, 3)
 // and the length is the upper arm of the arm IK.
-// TODO: nonmatching, 5 wrong lines: dx and ex swap f28 and f31 (writing `k * dx` for ex alone matches, but
-// not for ey and ez).
+// TODO: nonmatching, 5 wrong lines: dx and e.x swap f28 and f31 (writing `k * dx` for e.x alone matches, but
+// not for e.y and e.z); the order of the float declarations, a Vec for dx/dy/dz and PSVECAdd for newEnd didn't help.
 void BendLegForLeanMaybe(JetSki* jetSki, BoneFrame* root, BoneFrame* mid, BoneFrame* end, f32 bend, f32 t) {
     Vec newEnd;
     Vec toEnd;
     Vec toMid;
-    u8 _[12];
+    Vec e;
     Vec side;
     Vec up;
     Vec dir;
@@ -534,9 +534,6 @@ void BendLegForLeanMaybe(JetSki* jetSki, BoneFrame* root, BoneFrame* mid, BoneFr
     f32 dx;
     f32 dy;
     f32 dz;
-    f32 ex;
-    f32 ey;
-    f32 ez;
     PAD_STACK(16);
 
     swing = 0.05f * (bend - 0.01f * t);
@@ -556,21 +553,21 @@ void BendLegForLeanMaybe(JetSki* jetSki, BoneFrame* root, BoneFrame* mid, BoneFr
     dx = (root->pos.x + newDir.x * len) - mid->pos.x;
     dy = (root->pos.y + newDir.y * len) - mid->pos.y;
     dz = (root->pos.z + newDir.z * len) - mid->pos.z;
-    ex = k * dx;
-    ey = k * dy;
-    ez = k * dz;
-    newEnd.x = toEnd.x + ex;
-    newEnd.y = toEnd.y + ey;
-    newEnd.z = toEnd.z + ez;
+    e.x = k * dx;
+    e.y = k * dy;
+    e.z = k * dz;
+    newEnd.x = toEnd.x + e.x;
+    newEnd.y = toEnd.y + e.y;
+    newEnd.z = toEnd.z + e.z;
     if (PSVECSquareMag(&newEnd) > PSVECSquareMag(&toEnd)) {
         return;
     }
     mid->pos.x += dx;
     mid->pos.y += dy;
     mid->pos.z += dz;
-    end->pos.x += ex;
-    end->pos.y += ey;
-    end->pos.z += ez;
+    end->pos.x += e.x;
+    end->pos.y += e.y;
+    end->pos.z += e.z;
 }
 
 // Moves the chest (bone 6) sideways by lean, keeping its distance to the jetski, moves the shoulders with it
