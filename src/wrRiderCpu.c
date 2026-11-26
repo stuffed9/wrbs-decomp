@@ -132,11 +132,10 @@ void SetRiderStateCpu(JetSki* jetSki, s32 state) {
     }
 }
 
-// TODO: nonmatching (6 lines), the original loads the 0.2f blend step once before each two-way SetRiderAnim
-// (overtake wave, dodge), where ours loads it in each branch. A local, a ternary and an inline didn't fix it.
 void RiderUpdateNormalCpu(JetSki* jetSki, s32 playerId) {
     RiderAnim anim;
     s32 c;
+    f32 blend;
     PAD_STACK(4);
 
     anim = jetSki->anim;
@@ -186,11 +185,12 @@ void RiderUpdateNormalCpu(JetSki* jetSki, s32 playerId) {
             if (RaceContexts[playerId].rank == 0 && jetSki->sideSlipMaybe < lbl_80692FD0 &&
                 jetSki->sideSlipMaybe > -lbl_80692FD0 && jetSki->numSubmergedHullPoints > 0 &&
                 !(jetSki->input.held & PAD_BUTTON_B)) {
+                blend = 0.2f;
                 jetSki->someCommandMaybe_0xedc = 0;
                 if (jetSki->overtakeWaveState % 4 == 1) {
-                    SetRiderAnim(playerId, ANIM_OVERTAKE_WAVE_RIGHT, 1, 1, 0.2f);
+                    SetRiderAnim(playerId, ANIM_OVERTAKE_WAVE_RIGHT, 1, 1, blend);
                 } else {
-                    SetRiderAnim(playerId, ANIM_OVERTAKE_WAVE_LEFT, 1, 1, 0.2f);
+                    SetRiderAnim(playerId, ANIM_OVERTAKE_WAVE_LEFT, 1, 1, blend);
                 }
                 jetSki->setRiderStateFunc(jetSki, 10);
                 jetSki->overtakeWaveState = 3;
@@ -203,10 +203,11 @@ void RiderUpdateNormalCpu(JetSki* jetSki, s32 playerId) {
     } else if (jetSki->dodgeAnimState == 1 || jetSki->dodgeAnimState == 2) {
         if (jetSki->sideSlipMaybe < lbl_80692FD4 && jetSki->sideSlipMaybe > -lbl_80692FD4 &&
             jetSki->numSubmergedHullPoints > 0 && !(jetSki->input.held & PAD_BUTTON_B)) {
+            blend = 0.2f;
             if (jetSki->dodgeAnimState == 1) {
-                SetRiderAnim(playerId, ANIM_DODGE_LEFT, 1, 1, 0.2f);
+                SetRiderAnim(playerId, ANIM_DODGE_LEFT, 1, 1, blend);
             } else {
-                SetRiderAnim(playerId, ANIM_DODGE_RIGHT, 1, 1, 0.2f);
+                SetRiderAnim(playerId, ANIM_DODGE_RIGHT, 1, 1, blend);
             }
             jetSki->setRiderStateFunc(jetSki, 11);
             jetSki->dodgeAnimState = 3;

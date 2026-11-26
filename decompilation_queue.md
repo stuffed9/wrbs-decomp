@@ -6,16 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-381 functions: 252 open, 52 improved, 77 stuck, 0 data-blocked.
+380 functions: 245 open, 55 improved, 80 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrSetCourse | InitJumpQv | 6 | regs |  | 0xD8 | 1 |  | open |  | TODO in the source |
-| wrCollision | CollideHullWithStaticWalls | 6 | frame |  | 0x278 | 1 |  | open |  | TODO in the source |
-| wrjetskidraw | UpdateDolphinModeAnim | 22 | struct | 6 | 0x3D8 | 1 |  | open |  | TODO in the source |
-| wrRiderCpu | RiderUpdateNormalCpu | 6 | struct | 6 | 0x49C | 1 |  | open |  | TODO in the source |
-| binView | SetAnimatedMaterialTextures | 67 | struct | 6 | 0x5A0 | 1 |  | open |  | TODO in the source |
-| wrTutorial | ShowTutorialControlHints | 20 | struct | 7 | 0xFC | 1 |  | open |  | TODO in the source |
 | wrStatus | UpdateStuntScoreNotifications | 63 | struct | 7 | 0x1B0 | 1 |  | open |  | TODO in the source |
 | wrResult | NewRecordScreenInit | 7 | struct | 7 | 0x1B8 | 1 |  | open |  | TODO in the source |
 | wave | WaveZone_SampleSimHeight | 37 | struct | 7 | 0x1C0 | 1 |  | open |  | TODO in the source |
@@ -220,7 +214,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrRaceLogic | UpdatePlayerRaceProgress | 528 | struct | 99 | 0x1700 | 1 |  | open |  | TODO in the source |
 | wave | UpdateWaveZones | 359 | struct | 100 | 0xA8C | 1 |  | open |  | TODO in the source |
 | wrCourse | InitCourseNST | 178 | struct | 104 | 0xF98 | 1 |  | open |  | TODO in the source |
-| wrRiderPlayer | RiderUpdateNormal | 152 | struct | 106 | 0x15D8 | 1 |  | open |  | TODO in the source |
 | wrAnim | PullTorsoWhenArmsOverstretchedMaybe | 188 | struct | 114 | 0x348 | 1 |  | open |  | TODO in the source |
 | wave | GetWaveHeightAt_OverlappingZones | 245 | struct | 116 | 0x61C | 1 |  | open |  | TODO in the source |
 | wave | GetWaveHeightAt_SingleZone | 249 | struct | 116 | 0x6E4 | 1 |  | open |  | TODO in the source |
@@ -330,6 +323,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | binView | loadBinScene | 18 | struct | 2 | 0x2A0 | 2 | 2026-11-26 | improved |  | size/string base regs swapped |
 | wrSpatialSound | UpdateSoundSpatialization | 16 | struct | 2 | 0x354 | 2 | 2026-11-23 | improved |  | inst/pan registers swapped, 2 lines besides |
 | wave | WavePatch_ApplyWaveZones | 39 | struct | 2 | 0x36C | 2 | 2026-11-26 | improved |  | col increment order, registers |
+| wrTutorial | ShowTutorialControlHints | 13 | struct | 3 | 0xFC | 2 | 2026-11-26 | improved |  | registers, addi vs lbzu for alpha |
 | wrMemCard | DrawSaveSlotPanel | 13 | struct | 3 | 0x364 | 2 | 2026-11-26 | improved |  | x vs slot*4 registers, x += 0x1B folded |
 | wrGhost | DrawAnimalModel | 8 | struct | 4 | 0x1F4 | 2 | 2026-11-26 | improved |  | registers only |
 | wave | WaveLinearizeTexData | 327 | struct | 4 | 0x4B4 | 2 | 2026-11-26 | improved |  | i in r23 in the original |
@@ -338,10 +332,12 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrSound | LoadSoundVolumeTables | 11 | regs |  | 0xE8 | 2 | 2026-11-26 | improved |  | registers only (i/file r6/r7) |
 | wrBuoy | DrawStaticBreakableGeometry | 11 | regs |  | 0x12C | 2 | 2026-11-26 | improved |  | registers in the second loop |
 | wrAudioVisualizer | AudioVisualizerInit | 12 | regs |  | 0x28C | 2 | 2026-11-23 | improved | texel-copy-loop | registers only, GetTexel colouring |
+| wrjetskidraw | UpdateDolphinModeAnim | 14 | regs |  | 0x3D8 | 2 | 2026-11-26 | improved |  | registers only |
 | waveDraw | InitWaterRadialGradientTex | 14 | regs |  | 0x440 | 2 | 2026-11-26 | improved | water-gradient | float regs (dist f11 vs f9) |
 | wrJetSkiCpu | GetCpuRubberBandSpeedFactor | 95 | struct | 18 | 0x3C0 | 2 | 2026-11-25 | improved |  | full/onRamp helper gives the mr; registers left |
 | wrjetskidraw | DrawJetSkiCloseCam | 18 | regs |  | 0x734 | 2 | 2026-11-25 | improved |  | registers only, objects 2 to 4 loop |
 | waveDraw | UpdateWaterRadialGradientTexIncremental | 21 | regs |  | 0x5B8 | 2 | 2026-11-26 | improved | water-gradient | float regs (dist f11 vs f9) |
+| wrRiderPlayer | RiderUpdateNormal | 146 | struct | 100 | 0x15D8 | 2 | 2026-11-26 | improved |  | blend local like RiderUpdateNormalCpu |
 | editMesh | DrawQvGeomSubMeshRangeSorted | 15 | struct | 1 | 0x110 | 2 | 2026-11-25 | stuck |  | registers only |
 | wrMainMenu | CourseSelectCycleWeather | 2 | struct | 1 | 0x124 | 2 | 2026-11-25 | stuck |  | one extsh |
 | waveDraw | AddEnvMapTevStage | 2 | struct | 1 | 0x128 | 2 | 2026-11-25 | stuck |  | TODO in the source |
@@ -384,6 +380,9 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | DrawCourseIcons | 5 | frame |  | 0x398 | 2 | 2026-11-26 | stuck |  | frame 8 short |
 | wrjetski | GetJetSkiStartMatrix | 5 | regs |  | 0x600 | 2 | 2026-11-26 | stuck |  | buoy index/base regs |
 | wrBuoy | CommitDeformableObjVerts | 6 | regs |  | 0x7C | 2 | 2026-11-26 | stuck |  | counter/size regs swapped |
+| wrSetCourse | InitJumpQv | 6 | regs |  | 0xD8 | 2 | 2026-11-26 | stuck |  | registers only |
+| wrCollision | CollideHullWithStaticWalls | 6 | frame |  | 0x278 | 2 | 2026-11-26 | stuck |  | frame-only, 8 too big |
+| binView | SetAnimatedMaterialTextures | 67 | struct | 6 | 0x5A0 | 2 | 2026-11-26 | stuck |  | registers, lhz vs lhzx for colorIdx |
 | wrRaceSfx | EvalSfxCurve | 13 | regs |  | 0x150 | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrAudioVisualizer | AudioVisualizerUpdateBlurWaveform | 128 | struct | 19 | 0x2B8 | 2 | 2026-11-23 | stuck | blur-loops | registers, below pointer induction |

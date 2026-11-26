@@ -168,6 +168,7 @@ void AppendRecPipesToWorldOBBs(RecPipesHeader* block, WorldOBB* obbs, s16* numOb
 // TODO: the second parameter is the same JetSki at the only call site; it may be the physics part of it (the
 // fields before hullPoints) with its own type.
 // TODO: frame-only: ours is 8 bytes bigger, with the float-to-int slot at 0x18 instead of 0x10
+// Tried: int casts and types for x/z/n/i, impact as a statement, rewrite_search; removing code (probes) only grew the frame to 0x28.
 void CollideHullWithStaticWalls(JetSki* jetSki, JetSki* hull) {
     s16 i;
     HullPoint* p;

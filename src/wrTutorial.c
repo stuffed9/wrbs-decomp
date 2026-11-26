@@ -1733,12 +1733,14 @@ void DrawTexturedQuad(SpriteDrawEntry* sprite) {
     }
 }
 
-// TODO: 18 wrong lines: the original loads TutorialMovieFrame and TutorialPhase once before the hint loop,
-// and computes &sprite->color.a once.
+// TODO: registers, and the original builds &sprite->color.a in the fade block (addi) where ours has lbzu.
+// An `alpha` pointer local there with an `s32` sum gets closer (13 to 11) but still has lbzu.
 static void ShowTutorialControlHints(s32 lesson) {
     TutorialControlHint* hint;
     SpriteDrawEntry* sprite;
     s32 i;
+    s32 frame;
+    s32 phase;
 
     for (i = 0; TutorialControlSprites[i].x != -1 && TutorialControlSprites[i].y != -1; i++) {
         TutorialControlSprites[i].flags = SPRITE_HIDDEN;
@@ -1750,6 +1752,8 @@ static void ShowTutorialControlHints(s32 lesson) {
         }
     }
     if (lesson != -1) {
+        frame = TutorialMovieFrame;
+        phase = TutorialPhase;
         for (i = 0; i < 5; i++) {
             hint = &TutorialControlHints[lesson][i];
             if (hint->startFrame == -1) {
@@ -1759,7 +1763,7 @@ static void ShowTutorialControlHints(s32 lesson) {
             sprite->x = hint->x;
             sprite->y = hint->y;
             sprite->flags = 0;
-            if (hint->startFrame <= TutorialMovieFrame || TutorialPhase != 0) {
+            if (hint->startFrame <= frame || phase != 0) {
                 if (sprite->color.a + 16 < 255) {
                     sprite->color.a += 16;
                 } else {

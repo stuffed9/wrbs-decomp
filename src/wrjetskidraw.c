@@ -2458,8 +2458,8 @@ void LerpAnimFrame(AnimFrame* out, AnimFrame* a, AnimFrame* b, f32 t) {
 
 // Advances the animation of the dolphin that the rider rides, at the jetski's speed, and builds
 // its part matrices on the jetski's bone 19.
-// TODO: the original doesn't reload dolphin->type for numFrames after the store to DolphinAnimTime
-// (RiderDolphin.type read directly is worse), and registers.
+// TODO: registers only: dolphin and i are swapped (r25/r23 against the original's r23/r25); declaration orders,
+// s16 i and rewrite_search didn't help.
 void UpdateDolphinModeAnim(void) {
     AnimalStruct* dolphin;
     AnimFrame* frame;
@@ -2472,15 +2472,17 @@ void UpdateDolphinModeAnim(void) {
     AnimFrame tmp;
     Mtx base;
     Mtx m;
+    s16 type;
 
     dolphin = &RiderDolphin;
-    anims = AnimalDefinitions[dolphin->type].anims;
+    type = dolphin->type;
+    anims = AnimalDefinitions[type].anims;
     speed = (5.0f + JetSkis[0].curSpeed) / 25.0f;
     if (speed > 1.0f) {
         speed = 1.0f;
     }
     DolphinAnimTime += speed;
-    numFrames = AnimalDefinitions[dolphin->type].anims[dolphin->animIdx]->tracks[0]->numFrames;
+    numFrames = AnimalDefinitions[type].anims[dolphin->animIdx]->tracks[0]->numFrames;
     if (DolphinAnimTime >= numFrames) {
         DolphinAnimTime = 0.0f;
     }

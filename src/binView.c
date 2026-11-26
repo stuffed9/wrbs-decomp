@@ -307,7 +307,8 @@ void SetStaticMaterialTextures(Material* mat) {
 }
 
 // TODO: registers, the order of two hoisted float constants, and the color indices: the original has
-// `add r16, mat, k0 * 0x26; lhz 0x34(r16)` where ours has `lhzx`. Key pointer locals make it much worse.
+// `add r16, mat, k0 * 0x26; lhz 0x34(r16)` where ours has `lhzx`. Key pointer locals make it much worse,
+// at function level or in the `if (i == 0)` block; `colorIdx[i]` is wrong too (no i term in the original).
 void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {
     UVTransform lerped;
     GXColor color;

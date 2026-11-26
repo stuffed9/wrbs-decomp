@@ -1354,6 +1354,7 @@ void LoadJumpsOldFile(void) {
 }
 
 // TODO: file, geoOffset and texOffset are in r5, r3, r6; the original has r4, r6, r7. The padding may be a missing inline.
+// Tried: a SetQvFromFile(qv, file) inline (no frame cost, same registers), u8* file, s32 offsets, swapped loads.
 void InitJumpQv(void) {
     u32* file;
     u32 geoOffset;
