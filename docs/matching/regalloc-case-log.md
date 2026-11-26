@@ -28,6 +28,8 @@ Sections, in the order to try them:
 - **Values computed before the statements that store them**: a `mulli` for `% 60` and `% 1000` ahead of the first `stb` means `min = ...; sec = ...; frac = ...;` come first, then the stores (DrawHudTotalTime, DrawOpeningRecordTime).
 - **A pointer local whose address is computed before the first store in the original is an initializer.**
   Seen here: `CourseSelectDifficultyState* state = &CourseSelectStates[RecordsDifficulty];` (RecordsDrawCourseTitle, 20 to 0).
+- **The pool base in a lower register than the original's `r31` in a loop body: compute the pointer from it first.**
+  Seen here: `cell = &OceanSim.grid[...];` moved above `amp = ...; rng = ...;` (whose operands come from base + 0x10000) gave the base `r31`, though the asm computes the address after them (InitOceanWaves, 28 to 11; declaring `x` before `z` fixed the rest).
 - **A constant stored twice gets the lower register when its first store is later in the source**, and the order of such stores picks the registers of all the constants.
   Seen here: the "back to the menu" transition matched only as `B = 12; C = 0x60000000; A = 4; D = 4;` although the asm stores `A` first (SaveGhostScreenUpdate and two others); try_variants over all orders is the quickest way.
 - **`x = ++x % n`**: a store of `x + 1` and a modulo of it without a reload (wrBreakable's `NextFragment`); `x++; x %= n;` reloads, `x = (x + 1) % n` stores once.

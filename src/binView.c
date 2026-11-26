@@ -129,6 +129,8 @@ s32 loadBinScene(char* filename, Scene* scene, s32 size) {
 // Removes the empty objects and sub-meshes, and sorts the sub-meshes of each mesh by draw pass, the static
 // materials after the animated ones.
 // TODO: the `li` of the constant 0 for dlSize32 is separate in the original; ours copies it from `j = 0`.
+// rewrite_search found nothing; a nested if, `j = 0;` or a while loop, `(s16)0`, a SubMesh pointer and
+// `dlSize32 = kind = 0` didn't help (FreePlayer1RiderModel has the reverse problem).
 void PrepareSceneObjectsMaybe(Scene* scene) {
     GeomStruct* obj;
     s32 i;

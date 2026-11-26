@@ -1440,7 +1440,8 @@ void LoadMenuJetSkiModel(void) {
 }
 
 // TODO: 3 wrong lines: the original copies the NULL for RiderAnimSets from the 0 of i, after the
-// address of RiderAnimSets.
+// address of RiderAnimSets. rewrite_search found nothing; int/s16/u8 i, a skeleton variable (also
+// chained with i), an `anims` pointer and an `anim` local were all worse or the same.
 void FreePlayer1RiderModel(void) {
     u16 token;
     u16 i;

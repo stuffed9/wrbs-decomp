@@ -277,12 +277,9 @@ static void PoolOrderPlaceholder(void) {
     WaveTplPaths[0][0] = 0;
 }
 
-// TODO: registers differ: the original allocates the pool base first (r31) and recomputes base + 0x10000
-// after the loop, as in WaveFreeBuffers.
 void InitOceanWaves(void) {
-    GXTexObj texObj;
-    s32 z;
     s32 x;
+    s32 z;
     u8 rng;
     f32 amp;
     WaveCell* cell;
@@ -291,15 +288,17 @@ void InitOceanWaves(void) {
     rng = 0xFF;
     for (z = 0; z < 128; z++) {
         for (x = 0; x < 64; x++) {
+            cell = &OceanSim.grid[OCEAN_CELL(x, z)];
             amp = 0.5f * ((f32)OceanSim.amplitude * rng / 255.0f);
             rng = rng * 1103515245 + 12345;
-            cell = &OceanSim.grid[OCEAN_CELL(x, z)];
             cell->height = 64.0f * (amp * sinf((f32)M_PI * (0.1f * x)) * sinf((f32)M_PI * (0.05f * z)));
             cell->velocity = 0;
         }
     }
     if (OceanSim.waveAmpTexPalette == NULL) {
         if (waveAmpPaths[CourseId] != NULL) {
+            GXTexObj texObj;
+
             WaveLoadTPL(&OceanSim.waveAmpTexPalette, waveAmpPaths[CourseId]);
             TEXGetGXTexObjFromPalette(OceanSim.waveAmpTexPalette, &texObj, 0);
             OceanSim.waveAmpTexData = (u8*)((u32)GXGetTexObjData(&texObj) | 0x80000000);
@@ -567,25 +566,14 @@ static void WavePatch_AddWakeHeights(WavePatch* patch) {
     }
 }
 
-// TODO: the original sets dampShift to 5 first (one register with diffShift's 5), and its first two branches
-// are empty jumps; ours sets 5 in each branch (17 lines).
 static void InitJetSkiWake(void) {
-    s16 dampShift;
-
     memset(&JetSkiWakeArray, 0, sizeof(JetSkiWakeArray));
     JetSkiWakeArray.state.intensityScale = 24;
     JetSkiWakeArray.state.forwardOffset = -160;
     JetSkiWakeArray.state.sharedGridMode = GameKind_80690fe6 == 0;
     JetSkiWakeArray.state.diffShift = 5;
     JetSkiWakeArray.state.sumShift = 9;
-    if (JetSkiWakeArray.state.sharedGridMode) {
-        dampShift = 5;
-    } else if (NumCharactersInRace == 1) {
-        dampShift = 5;
-    } else {
-        dampShift = 4;
-    }
-    JetSkiWakeArray.state.dampShift = dampShift;
+    JetSkiWakeArray.state.dampShift = JetSkiWakeArray.state.sharedGridMode ? 5 : (NumCharactersInRace == 1 ? 5 : 4);
     JetSkiWakeArray.state.gridSizeLog2 = 8 - (NumHumanPlayers > 1);
     JetSkiWakeArray.state.gridSize = 1 << JetSkiWakeArray.state.gridSizeLog2;
     JetSkiWakeArray.state.gridMask = JetSkiWakeArray.state.gridSize - 1;
@@ -1428,9 +1416,9 @@ s32 WaveZone_SampleSimHeight(WaveZone* zone, s32 x, s32 z) {
            18;
 }
 
-// TODO: the original keeps &OceanSim.waveAmpTexPalette in a register and addresses waveAmpTexData from the
-// pool again, which suggests that OceanRippleSim is not the right grouping (5 lines).
-// TODO: registers, the order of the loop increments, and an extra fmr in the sim branch differ.
+// TODO: registers (zone, v and col rotate) and the order of the col increment, which the original does after
+// v and c. Not fixed by `v++, c += 4, col++`, by an `if (!(v->y < -5000.0f))` block with v++ and c += 4 at the
+// end of the body, by declaration orders of zone/v/col, or by rewrite_search.
 static void WavePatch_ApplyWaveZones(WavePatch* patch) {
     u8* c;
     s32 col;
@@ -1473,8 +1461,7 @@ static void WavePatch_ApplyWaveZones(WavePatch* patch) {
                         phase = (zone->phaseIndex + WaveZone_SampleStaticGrid(zone, zone->cellPhaseOffsets, v->x, v->z, 1)) %
                                 zone->gridIndexMaskMaybe;
                         if (phase < zone->patternOrLimit) {
-                            added = zone->currentWaveHeight * ((1.0f / 1024) * amp * SinTable[(phase * 4) & 0xFFF]);
-                            v->y += added;
+                            v->y += added = zone->currentWaveHeight * ((1.0f / 1024) * amp * SinTable[(phase * 4) & 0xFFF]);
                         }
                     }
                 }

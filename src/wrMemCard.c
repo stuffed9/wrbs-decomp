@@ -1505,7 +1505,9 @@ void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {
     }
 }
 
-// TODO: nonmatching: x and slot * 4 have each other's registers, and the x += 0x1B doesn't stay a separate step.
+// TODO: nonmatching: x and slot * 4 have each other's registers, and the x += 0x1B doesn't stay a separate step
+// (the original adds it into x's register before the loop). A textX for x + 0x1B, x assigned after the
+// declarations, and the slotColors operand order didn't help, nor did rewrite_search.
 void DrawSaveSlotPanel(s32 slot, s32* lines, s32 highlighted, s32 fadeAlpha) {
     GXColor textColor = { 0xFF, 0xFF, 0xFF, 0xFF };
     GXColor dimColor = { 0x36, 0x63, 0xA1, 0xFF };
@@ -1522,8 +1524,8 @@ void DrawSaveSlotPanel(s32 slot, s32* lines, s32 highlighted, s32 fadeAlpha) {
     s32 alpha = CLAMP_BYTE(fadeAlpha);
     s32 pulse;
     s32 i;
-    s32 textX;
     s32 doubled;
+    s32 textX;
 
     textColor.a = (textColor.a * alpha) >> 8;
     dimColor.a = (dimColor.a * alpha) >> 8;

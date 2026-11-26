@@ -14,6 +14,8 @@ Where locals go:
   Either direction can be right: UpdateCameraMode17 matched with its `f32` locals before its `Vec`s and `Mtx`, UpdateCameraMode0 to 12 with the `Vec`s and `Mtx` first.
 - **Block-scope locals moved to the top of the function, declared before a `GXTexObj`, moved it 4 bytes down and fixed the registers of the loop.**
   Seen here: `s16 dx; s16 dy; u8* tex; u8* buf;` declared in the inner loop's block put `texObj` 4 bytes too high; declared at the top before `texObj` (and assigned in the loop), both functions matched (SaveOrRestoreStrongwaterKeepOverlayTexPatch 2 wrong lines to 0, ApplyStrongwaterKeepOverlayTexPatch 70 to 0).
+- **A `GXTexObj` at the bottom of the frame (`0x8`) where ours is above a `PAD_STACK`: declare it in the block that uses it.**
+  Seen here: `GXTexObj texObj;` inside `if (waveAmpPaths[CourseId] != NULL) { ... }`, with `PAD_STACK(16)` still at the top, moved it from `0x18` to `0x8` (InitOceanWaves).
   Declared at the top but after `texObj`, ApplyStrongwaterKeepOverlayTexPatch scored 6.
 - **A store just past the top of the frame is a buffer overrun in the original, not a bigger frame.**
   Seen here: DrawHudTotalTime has a 0x18 frame, its string at 0x10(r1), and writes the NUL at 0x18(r1), so the buffer is `char str[8]` with `str[8] = '\0';`.
