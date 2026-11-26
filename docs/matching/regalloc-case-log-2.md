@@ -77,7 +77,7 @@ By hand.
 
 ## Assignment in a condition
 
-By hand.
+`rewrite_search.py` moves an assignment into the first operand of an `if` condition and back (`assign_in_cond`, `assign_out_cond`); loops, call arguments and `sqrtf` shapes are by hand.
 The general shape: ours computes into a temp, compares, and copies (`mr`/`fmr`/`addi rX, rY, 0`) into the variable's register; the original computes straight into it.
 
 - **Integers**: `if ((macId = Cseq->prgState[midi].macId) != 0xFFFF)` (HandleEvent); `if ((sl = adsr->data.linear.slevel << 3) > 0x7FFF) sl = 0x7FFF;` (HwSetADSR); `mr.` for `if ((sl = StartGroup[i].list) != NULL)` (AddStartingEmitter).

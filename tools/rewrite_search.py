@@ -4,7 +4,8 @@
 Each rewrite is a spelling that a developer could have written (declaration order, block locals
 moved to the top, ternary vs if or an if/else if chain, split or merged initializers, chained assignments, x++ forms,
 integer types, swapped independent statements, an inlined local, a re-read instead of a local copy,
-a flipped if/else, PAD_STACK removed). Unlike the permuter, it never adds dead code, so a result
+a flipped if/else, PAD_STACK removed, a sum done as a statement before its use, a chained initializer
+in a for, an assignment moved into or out of an if condition). Unlike the permuter, it never adds dead code, so a result
 can be committed once its caveat is checked. It tries every single rewrite, then pairs of the most
 promising ones, then (if something improved) another round on top of the best.
 
@@ -88,6 +89,15 @@ KINDS = {
     "reread": ("reads the source expression again instead of a local copy of it, in one run of statements",
                "loads-stores-cse.md: Values stored from the registers of an earlier load"),
     "if_flip": ("`if (c) A else B` becomes `if (!c) B else A`", "control-flow.md"),
+    "sum_stmt": ("`f(k + a + b)` becomes `a += b; f(k + a)` for an integer local `a` that is dead afterwards",
+                 "register-allocation.md: An argument's `li` after the `addi` of a sum"),
+    "for_chain_init": ("`v = c; for (i = c; ...)` (or `T v = c;`) becomes `for (i = v = c; ...)`, both orders",
+                       "loops.md: Chained initializers"),
+    "for_chain_split": ("`for (i = v = c; ...)` becomes `v = c; for (i = c; ...)`", "loops.md: Chained initializers"),
+    "assign_in_cond": ("`x = e; if (x ...)` becomes `if ((x = e) ...)`, when `x` is in the first operand",
+                       "regalloc-case-log-2.md: Assignment in a condition"),
+    "assign_out_cond": ("`if ((x = e) ...)` becomes `x = e; if (x ...)`",
+                        "regalloc-case-log-2.md: Assignment in a condition"),
 }
 
 # Higher is more likely to be what a developer wrote; shown so the reader weighs equal scores.
@@ -95,7 +105,8 @@ PLAUSIBILITY = {
     "decl_order": "high", "hoist_block_decls": "high", "split_init": "high", "merge_init": "high",
     "ternary_to_if": "high", "if_to_ternary": "high", "chain_split": "high", "chain_merge": "medium",
     "incdec": "high", "int_type": "medium", "swap_stmts": "medium", "pad_remove": "high",
-    "inline_local": "medium", "reread": "medium", "if_flip": "medium",
+    "inline_local": "medium", "reread": "medium", "if_flip": "medium", "sum_stmt": "medium",
+    "for_chain_init": "medium", "for_chain_split": "high", "assign_in_cond": "medium", "assign_out_cond": "high",
 }
 
 KEYWORDS = {"return", "goto", "break", "continue", "case", "default", "else", "do", "sizeof", "if",
@@ -825,6 +836,211 @@ def gen_if_flip(fname, lines, ll):
         yield "if_flip", "flip `if (%s)`" % short(m.group(1), 40), "", {fname: replace_ranges(lines, [(l.a, ll[end].b, new)])}
 
 
+def enclosing_opens(ll, k):
+    """Indices of the block openers (and `} else {` lines) that enclose logical line k."""
+    stack = []
+    for j in range(k):
+        c = ll[j]
+        if c.kind == "open":
+            stack.append(j)
+        elif c.kind in ("close", "else"):
+            if stack:
+                stack.pop()
+            if c.kind == "else":
+                stack.append(j)
+    return stack
+
+
+def word_re(text):
+    return r"(?<![\w.>])%s(?![\w\[(])" % re.escape(text)
+
+
+def dead_after(lines, b, name):
+    """True if `name` is not read after physical line b: no use at all, or a plain assignment first."""
+    rest = "\n".join(strip_comment(x) for x in lines[b:])
+    m = re.search(r"(?<![\w.>])%s\b" % re.escape(name), rest)
+    if not m:
+        return True
+    return bool(re.match(r"\s*=(?!=)", rest[m.end():])) and rest[:m.start()].rstrip().endswith((";", "{", "}"))
+
+
+def int_locals(ll):
+    return {l.decl["name"] for l in ll if l.decl and not l.decl["stars"] and not l.decl["arr"]
+            and l.decl["base"] in INT_TYPES + ["int", "u8", "s8"]}
+
+
+def arg_spans(code):
+    """(start, end) of each top-level argument of each call in code, and of the right side of an assignment."""
+    spans = []
+    sa = split_assign(code)
+    if sa:
+        i = code.find(sa[1], len(sa[0])) + len(sa[1])
+        spans.append((i, len(code) - 1))
+    for m in re.finditer(r"\b([A-Za-z_]\w*)\s*\(", code):
+        if m.group(1) in KEYWORDS or m.group(1) in SCALARS:
+            continue
+        i, d, start = m.end(), 1, m.end()
+        while i < len(code) and d:
+            c = code[i]
+            if c in "([":
+                d += 1
+            elif c in ")]":
+                d -= 1
+                if d == 0:
+                    spans.append((start, i))
+            elif c == "," and d == 1:
+                spans.append((start, i))
+                start = i + 1
+            i += 1
+    return spans
+
+
+def is_literal(e):
+    return bool(re.fullmatch(r"-?(0x[0-9A-Fa-f]+|\d+(\.\d*)?[fF]?)[uUlL]*", e))
+
+
+def split_terms(expr):
+    terms, rest = [], expr
+    while True:
+        p = top_level_split(rest, " + ")
+        if not p:
+            terms.append(rest.strip())
+            return terms
+        terms.append(p[0].strip())
+        rest = p[1]
+
+
+def gen_sum_stmt(fname, lines, ll):
+    """`f(k + a + b)` becomes `a += b; f(k + a)` for an integer local `a` that is dead after the statement."""
+    ints = int_locals(ll)
+    pointers = {l.decl["name"] for l in ll if l.decl and (l.decl["stars"] or l.decl["arr"])}
+    for k, l in enumerate(ll):
+        if l.kind != "stmt" or len(l.raw) != 1:
+            continue
+        code = l.code
+        loops = [j for j in enclosing_opens(ll, k) if re.match(r"^(\}\s*)?(for|while|do)\b", ll[j].code)]
+        for s, e in arg_spans(code):
+            expr = code[s:e]
+            terms = split_terms(expr)
+            if len(terms) < 2:
+                continue
+            for i, a in enumerate(terms):
+                if a not in ints or not dead_after(lines, l.b, a):
+                    continue
+                if loops:
+                    body = "\n".join(strip_comment(x) for x in lines[ll[loops[-1]].b:l.a])
+                    if not re.search(r"(?m)^\s*%s = " % re.escape(a), body):
+                        continue
+                for j, b in enumerate(terms):
+                    if j == i or has_call(b) or is_literal(b) or re.search(r"(?<![\w.>])%s\b" % re.escape(a), b) \
+                            or "*)" in b or root_ident(b) in pointers and not re.search(r"[\[>]|->", b):
+                        continue
+                    kept = [t for n, t in enumerate(terms) if n != j]
+                    lead = expr[:len(expr) - len(expr.lstrip())]
+                    new_code = code[:s] + lead + " + ".join(kept) + code[e:]
+                    ind = " " * l.indent
+                    new = [ind + "%s += %s;" % (a, b), l.raw[0].replace(code, new_code) if code in l.raw[0]
+                           else ind + new_code]
+                    cav = "`%s` is now read before the statement" % b if has_call(code) and not re.fullmatch(r"\w+", b) else ""
+                    yield "sum_stmt", "`%s += %s;` before `%s`" % (a, b, short(code, 40)), cav, \
+                        {fname: replace_ranges(lines, [(l.a, l.b, new)])}
+
+
+FOR_RE = re.compile(r"^for \((\w+) = ([^;]+);(.*)\) \{$")
+
+
+def gen_for_chain(fname, lines, ll):
+    """`v = 0; for (i = 0; ...)` as `for (i = v = 0; ...)` (both orders), and back."""
+    blocks = blocks_of(ll)
+    where = {k: blk for blk in blocks for k in blk}
+    for k, l in enumerate(ll):
+        m = FOR_RE.match(l.code) if l.kind == "open" else None
+        if not m:
+            continue
+        i, init, tail = m.group(1), m.group(2).strip(), m.group(3)
+        ind = " " * l.indent
+        chained = split_assign(init + ";")
+        if chained and chained[1] == "=" and re.fullmatch(r"\w+", chained[0]):
+            v, c = chained[0], chained[2]
+            new = [ind + "%s = %s;" % (v, c), ind + "for (%s = %s;%s) {" % (i, c, tail)]
+            yield "for_chain_split", "`%s = %s;` before the `for` of `%s`" % (v, c, i), "", \
+                {fname: replace_ranges(lines, [(l.a, l.b, new)])}
+            continue
+        # a statement `v = init;` a few statements before, in the same block, with no use of v in between
+        blk = where.get(k, [])
+        prev = [j for j in blk if j < k and ll[j].kind != "blank"][-4:]
+        for j in reversed(prev):
+            p = ll[j]
+            sa = split_assign(p.code) if p.kind == "stmt" else None
+            between = "\n".join(strip_comment(x) for x in lines[p.b:l.a])
+            if sa and sa[1] == "=" and re.fullmatch(r"\w+", sa[0]) and sa[0] != i and sa[2] == init:
+                v = sa[0]
+                if re.search(r"(?<![\w.>])%s\b" % re.escape(v), between):
+                    break
+                for a, b in ((i, v), (v, i)):
+                    new = [ind + "for (%s = %s = %s;%s) {" % (a, b, init, tail)]
+                    yield "for_chain_init", "`for (%s = %s = %s; ...)`" % (a, b, init), "", \
+                        {fname: replace_ranges(lines, [(p.a, p.b, []), (l.a, l.b, new)])}
+                break
+            if p.kind != "stmt" or (sa and (root_ident(sa[0]) == i)):
+                break
+        # or the initializer of a declaration of the function, with no use of v before the loop
+        for d in ll:
+            if not d.decl or d.decl["init"] != init or d.decl["name"] == i or d.decl["aggregate"] or d.a >= l.a:
+                continue
+            v = d.decl["name"]
+            if re.search(r"(?<![\w.>])%s\b" % re.escape(v), "\n".join(strip_comment(x) for x in lines[d.b:l.a])):
+                continue
+            dd = d.decl
+            decl = [" " * d.indent + "%s%s%s %s%s;" % (dd["quals"], dd["base"], dd["stars"], v, dd["arr"])]
+            for a, b in ((i, v), (v, i)):
+                new = [ind + "for (%s = %s = %s;%s) {" % (a, b, init, tail)]
+                yield "for_chain_init", "`for (%s = %s = %s; ...)` (from the initializer of `%s`)" % (a, b, init, v), "", \
+                    {fname: replace_ranges(lines, [(d.a, d.b, decl), (l.a, l.b, new)])}
+
+
+def gen_assign_cond(fname, lines, ll):
+    """`x = e; if (x ...)` as `if ((x = e) ...)`, and back, when the assignment is evaluated first either way."""
+    for k, l in enumerate(ll):
+        m = re.match(r"^if \((.*)\) \{$", l.code) if l.kind == "open" else None
+        if not m:
+            continue
+        cond = m.group(1)
+        ind = " " * l.indent
+        prev = [j for j in range(k) if ll[j].kind != "blank"]
+        p = ll[prev[-1]] if prev else None
+        sa = split_assign(p.code) if p is not None and p.kind == "stmt" and p.indent == l.indent else None
+        if sa and sa[1] == "=" and re.fullmatch(r"[\w.\[\]>-]+", sa[0].replace("->", ">")) and not has_call(sa[0]):
+            occ = re.search(word_re(sa[0]), cond)
+            # a whole operand of a compare, `!`, `&&`/`||` or the condition, not the base of an access
+            whole = occ and re.match(r"\s*($|\)|[=!<>]=|[<>](?!>)|&&|\|\|)", cond[occ.end():]) \
+                and re.search(r"(^|(?<![\w\s])\(|(?<!\w)\s+\(|!|[=!<>]=|[<>]|&&|\|\|)\s*$", cond[:occ.start()])
+            if whole and not re.search(r"&&|\|\||\?", cond[:occ.start()]):
+                new_cond = cond[:occ.start()] + "(%s = %s)" % (sa[0], sa[2]) + cond[occ.end():]
+                yield "assign_in_cond", "`%s = ...` inside `if (%s)`" % (sa[0], short(cond, 40)), "", \
+                    {fname: replace_ranges(lines, [(p.a, p.b, []), (l.a, l.b, [ind + "if (%s) {" % new_cond])])}
+        # back: `if ((x = e) ...)` as `x = e; if (x ...)`
+        for mm in re.finditer(r"\(((?:[\w.\[\]]|->)+?) = (?!=)", cond):
+            start = mm.start()
+            if re.search(r"&&|\|\||\?", cond[:start]):
+                break
+            d, q = 0, start
+            while q < len(cond):
+                d += 1 if cond[q] in "([" else -1 if cond[q] in ")]" else 0
+                if d == 0:
+                    break
+                q += 1
+            group = cond[start + 1:q]
+            gsa = split_assign(group + ";")
+            if not gsa or gsa[1] != "=":
+                continue
+            new_cond = cond[:start] + gsa[0] + cond[q + 1:]
+            yield "assign_out_cond", "`%s = ...` before `if`" % gsa[0], "", \
+                {fname: replace_ranges(lines, [(l.a, l.b, [ind + "%s = %s;" % (gsa[0], gsa[2]),
+                                                          ind + "if (%s) {" % new_cond])])}
+            break
+
+
 # Rewrites also tried in the unit's functions that the target calls, which MWCC may inline into it
 CALLEE_KINDS = {"inline_local", "decl_order", "split_init", "merge_init"}
 
@@ -833,6 +1049,7 @@ GENERATORS = [
     ("ternary_to_if", gen_ternary), ("chain_split", gen_chain), ("incdec", gen_incdec),
     ("int_type", gen_int_type), ("swap_stmts", gen_swap), ("pad_remove", gen_pad),
     ("inline_local", gen_inline_local), ("reread", gen_reread), ("if_flip", gen_if_flip),
+    ("sum_stmt", gen_sum_stmt), ("for_chain_init", gen_for_chain), ("assign_in_cond", gen_assign_cond),
 ]
 
 

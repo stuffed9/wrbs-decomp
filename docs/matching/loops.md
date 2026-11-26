@@ -20,6 +20,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 
 ## Chained initializers
 
+`rewrite_search.py` tries these as `for_chain_init` (both orders) and `for_chain_split`.
+
 - **A chained init in the `for`, `for (i = count = 0; ...)`, makes the loop's start unknown**: the counter's definition is a copy, not a `li`, so `detect_counting_loop` (`LoopDetection.c`) makes it an unknown counting loop.
   It isn't unrolled, keeps its guard and a `li rI, 0; mulli rP, rI, size` or `slwi rP, rI, 2` for the base (`subfic; cmpwi; mtctr; bge`), where a separate `count = 0;` gives an unrolled loop with the shift folded.
   Seen here: MultiplayerCharacterSelectWaitReady (`for (i = ready = 0; i < 4; i++)`, 43 to 0), PollAsyncTexPaletteLoadsMaybe_80011350 (77 to 0), CreditsStateUpdate, GetWakeHeightAt, GetSizeOfSetupDLListP; the pooling of the function's `.bss` changed with it too.

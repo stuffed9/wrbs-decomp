@@ -8,8 +8,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 
 1. Make sure the code is equivalent: in objdiff, click a swapped register on each side, and the highlighted uses should line up.
    `tools/func_shape.py` prints the mapping of the original's registers to ours.
-2. Run `tools/rewrite_search.py`: it tries declaration orders, integer types, statement swaps, a local replaced by its expression, a re-read instead of a local, chained and split assignments, ternary against `if`, and their pairs.
-3. Then try by hand what it doesn't: a temp for a sub-expression, an alias of a parameter or global (or removing one), a pointer local against indexing, a reused variable against a new one, an assignment inside a condition, a `static inline` helper.
+2. Run `tools/rewrite_search.py`: it tries declaration orders, integer types, statement swaps, a local replaced by its expression, a re-read instead of a local, chained and split assignments, ternary against `if`, an assignment moved into or out of an `if` condition, a chained initializer in a `for`, a sum done as a statement before its use, and their pairs.
+3. Then try by hand what it doesn't: a temp for a sub-expression, an alias of a parameter or global (or removing one), a pointer local against indexing, a reused variable against a new one, an assignment inside a call argument, a `static inline` helper.
    The case logs list these by symptom.
 4. Changes combine: when one does nothing, try it together with another (FFTInitBitReverseTable needed both `j + i` and the order of `int j; int i;`).
 5. Then the permuter ([permuter.md](permuter.md)), or `Coloring.c` in `refs/mwcc`.
@@ -72,5 +72,5 @@ How MWCC orders the instructions of a block (`Scheduler.c`, `MachineSimulation75
 - **Two `li` of loop initial values follow the order of the statements that set them, and a declaration's initializer comes before the `for`'s own.**
   Seen here: `s32 j = 0; s32 nearest = -1;` with `for (; j < NumBreakables; ...)` gave the original's `li r5, 0; li r6, -1` (LinkBreakablesToWaveZones).
 - **An argument's `li` after the `addi` of a sum in the original, before it in ours, can be the sum done as a statement before the call.**
-  Seen here: `row += col; DrawNameEntrySpriteDuotone(0x33 + row, 0x64, ...)` (PasswordEntryDraw, 2 to 0); no order of the three terms in the argument did it.
+  Seen here: `row += col; DrawNameEntrySpriteDuotone(0x33 + row, 0x64, ...)` (PasswordEntryDraw, 2 to 0); no order of the three terms in the argument did it (`rewrite_search.py` tries this as `sum_stmt`).
 - **Independent stores of constants can be reordered freely**: four stores in ResetGameDataToDefaults matched in six source orders, so the first order that matches is not evidence.
