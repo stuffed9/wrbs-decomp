@@ -6,12 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-389 functions: 297 open, 42 improved, 50 stuck, 0 data-blocked.
+388 functions: 295 open, 42 improved, 51 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrAnimData | BuildFallenPose | 696 | struct | 2 | 0x2500 | 1 |  | open |  | TODO in the source |
-| wrAnimData | SetRiderJointModesForAnimFrame | 2 | struct | 2 | 0x6BD8 | 1 |  | open |  | TODO in the source |
 | wrjetskidraw | FreePlayer1RiderModel | 3 | struct | 3 | 0xEC | 1 |  | open |  | TODO in the source |
 | wave | InitJetSkiWake | 17 | struct | 3 | 0x124 | 1 |  | open |  | TODO in the source |
 | wave | InitOceanWaves | 31 | struct | 3 | 0x21C | 1 |  | open |  | TODO in the source |
@@ -393,6 +391,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrCourseCull | IsCullCellInFrustum | 6 | struct | 2 | 0x274 | 2 | 2026-11-25 | stuck |  | fmr copies of minX/minZ |
 | wrAmbientSfx | LoadCourseSrmData | 16 | struct | 2 | 0x2D4 | 2 | 2026-11-25 | stuck |  | registers only |
 | wrParticleTypes | DrawSnowParticles | 2 | regs |  | 0x410 | 2 | 2026-11-26 | stuck |  | registers only (mullw operands) |
+| wrAnimData | BuildFallenPose | 696 | struct | 2 | 0x2500 | 2 | 2026-11-26 | stuck |  | registers only, colouring order of skeleton |
 | wrStatus | DrawTimeAttackRaceHUD | 3 | regs |  | 0x5DC | 2 | 2026-11-23 | stuck | buoy-miss-slide-reload | registers only: index reg of lbl_802E3794 |
 | wrRaceSfx | EvalSfxCurve | 13 | regs |  | 0x150 | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 2 | 2026-11-23 | stuck |  | registers or scheduling only |

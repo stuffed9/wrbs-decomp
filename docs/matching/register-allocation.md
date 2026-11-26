@@ -20,6 +20,10 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c` and `ValueNumbering.c` in 
 
 - **Virtual registers are numbered parameters first, then named locals in reverse declaration order, then compiler temps.**
   `Coloring_SimplifyGraph` pushes the nodes in virtual-register order and `Coloring_SelectColors` pops them, so the highest-numbered node is coloured first and takes the lowest free register (`r0`, then `r3` and up; callee-saved ones count down from `r31`).
+- **Nodes with as many neighbours as there are registers are ordered by spill cost / degree, not by number**: `Coloring_SimplifyGraph` pushes the cheapest first, so it is coloured last and gets the lowest callee-saved register.
+  The spill cost counts each use twice and each definition once, times the block's execution weight (`SpillCode_ComputeSpillCosts`).
+  In a long function, values that live across calls are such nodes, and declaration order then does nothing.
+  Seen here: in BuildFallenPose no order of the five declarations changed a register; not solved, its `TODO` lists what was tried.
 - **Every compiler temp outranks every named local**, and a local in an inner block outranks the outer ones.
   So a value that is a CSE temp in the original and a named local in ours (or the reverse) gets another register with the same instructions.
 - **Inside an inlined helper the order flips**: its last-declared local gets the highest register.
