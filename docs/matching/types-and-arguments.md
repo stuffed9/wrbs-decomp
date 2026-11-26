@@ -56,6 +56,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: with `s32 x`, `x <= points[0].x` compares unsigned, and after `x -= x0` the division is signed; with `u32 x` the division was `divwu` (EvalSfxCurve, instruction selection only, its registers still differ).
 - **`clrlwi rX, r3, 16` right after a call that returns `u16`, instead of at the use** means the local is `s32`, not `u16`.
   Seen here: wrNameEntry's `DrawNameEntrySpriteDuotone`: `u16 width = GXGetTexObjWidth(..)` delayed the clrlwi and swapped the registers (6 wrong lines); `s32 width` matched.
+- **An inlined `u16` function keeps its `clrlwi` even when the caller truncates the result again**: `x -= GetGlyphStringWidth(glyphs)` with an `s16 x` gives `clrlwi; subf`, the same with GC/1.0, 1.1 and 1.2.5.
+  An `int` return type drops it, so an original with a bare `subf` inlined an `int`-valued width.
+  Seen here, not solved: DrawTextScaledRightAligned and DrawTextRightAligned, where the standalone GetGlyphStringWidth does return `u16`; their `TODO`s list what was tried.
 - **A `clrlwi rX, r0, 16` after `addi` for a `u16` argument means the value went through an `s32` local.**
   MWCC drops the conversion when it can see that the expression fits in 16 bits: `f(..., 0x94 + ((type - 15) & 1), ...)` gave a bare `addi r7, r7, 0x94`.
   Seen here: `s32 sfx = 0x94 + ((animal->type - 15) & 1);` then `f(..., sfx, ...)` gave the original's `addi r0, r7, 0x94; clrlwi r7, r0, 16` (UpdateObjectAnimal); casts inside the expression changed nothing.

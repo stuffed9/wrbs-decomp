@@ -866,6 +866,9 @@ void DrawTextScaledCentered(f32 scale, s16 x, s16 y, u32 rgba, char* str) {
 
 // TODO: the original subtracts the inlined width with no clrlwi, and x, y, rgba and advances are in
 // rotated callee-saved registers. DrawTextRightAligned and DrawTextCenteredX have the same rotation.
+// The original inlines an int-valued width: with GetGlyphStringWidth returning int, the clrlwi goes (127 -> 122,
+// DrawTextRightAligned 82 -> 77 and register-only), but GetGlyphStringWidth itself returns u16 (clrlwi r3), and
+// GC/1.0 and 1.1 keep the clrlwi too. Writing the loop out in the caller blows up the frame.
 void DrawTextScaledRightAligned(f32 scale, s16 x, s16 y, u32 rgba, char* str) {
     s8 glyphs[512];
     GXColor color = {0xFF, 0xFF, 0xFF, 0xFF};
@@ -1007,6 +1010,7 @@ void DrawTextScaledRightAligned(f32 scale, s16 x, s16 y, u32 rgba, char* str) {
 }
 
 // TODO: same as DrawTextScaledRightAligned: no clrlwi on the width, rotated registers.
+// With the int-valued width it is register-only: orig x r29, rgba r27, y r26, advances r28; rewrite_search finds nothing.
 void DrawTextRightAligned(s16 x, s16 y, u32 rgba, char* str) {
     s8 glyphs[512];
     GXColor color;

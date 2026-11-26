@@ -115,6 +115,7 @@ void InitStaticCollisionFromEnvFile(void) {
 
 // TODO: the locals give the original's four loads before the stores, but the scheduling and registers still differ
 // (ours loads headerOffset last). The same in InitTerrainCollisionGrid.
+// Also no better: pointer locals, a pointer local for the header only, a CollisionGridDesc copy (much worse).
 void InitWallCollisionGrid(CollisionGridDesc* grid) {
     u32 header = grid->headerOffset;
     u32 prims = grid->primitivesOffset;

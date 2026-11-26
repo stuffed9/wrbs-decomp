@@ -6,18 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-385 functions: 273 open, 46 improved, 66 stuck, 0 data-blocked.
+382 functions: 264 open, 48 improved, 70 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrAnimal | AnimalFollowBuoyPath | 4 | regs |  | 0x674 | 1 |  | open |  | TODO in the source |
-| wrGuiDrawText | DrawTextRightAligned | 82 | struct | 4 | 0x7A8 | 1 |  | open |  | TODO in the source |
-| wrGuiDrawText | DrawTextScaledRightAligned | 127 | struct | 4 | 0xAA8 | 1 |  | open |  | TODO in the source |
-| wrCollision | InitWallCollisionGrid | 9 | struct | 5 | 0x34 | 1 |  | open |  | TODO in the source |
-| wrSound | LoadSoundVolumeTables | 16 | struct | 5 | 0xE8 | 1 |  | open |  | TODO in the source |
-| wrRiderPlayer | RiderUpdateHangingMaybe | 5 | frame |  | 0x114 | 1 |  | open |  | TODO in the source |
-| wrRiderPlayer | InitRiderStatePlayer | 5 | frame |  | 0x11C | 1 |  | open |  | TODO in the source |
-| wrBuoy | DrawStaticBreakableGeometry | 16 | struct | 5 | 0x12C | 1 |  | open |  | TODO in the source |
 | wrParticleTypes | MoveTumblingParticles | 5 | regs |  | 0x1B4 | 1 |  | open |  | TODO in the source |
 | wrMainMenu | MainMenuDraw | 5 | frame |  | 0x1CC | 1 |  | open |  | TODO in the source |
 | wrGhost | DrawAnimalModel | 13 | struct | 5 | 0x1F4 | 1 |  | open |  | TODO in the source |
@@ -36,7 +28,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrRiderCpu | RiderUpdateNormalCpu | 6 | struct | 6 | 0x49C | 1 |  | open |  | TODO in the source |
 | binView | SetAnimatedMaterialTextures | 67 | struct | 6 | 0x5A0 | 1 |  | open |  | TODO in the source |
 | wrTutorial | ShowTutorialControlHints | 20 | struct | 7 | 0xFC | 1 |  | open |  | TODO in the source |
-| wrRiderPlayer | RiderUpdateCapsized | 7 | frame |  | 0x100 | 1 |  | open |  | TODO in the source |
 | wrStatus | UpdateStuntScoreNotifications | 63 | struct | 7 | 0x1B0 | 1 |  | open |  | TODO in the source |
 | wrResult | NewRecordScreenInit | 7 | struct | 7 | 0x1B8 | 1 |  | open |  | TODO in the source |
 | wave | WaveZone_SampleSimHeight | 37 | struct | 7 | 0x1C0 | 1 |  | open |  | TODO in the source |
@@ -354,6 +345,8 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMemCard | DrawSaveSlotPanel | 13 | struct | 3 | 0x364 | 2 | 2026-11-26 | improved |  | x vs slot*4 registers, x += 0x1B folded |
 | wave | WaveLinearizeTexData | 327 | struct | 4 | 0x4B4 | 2 | 2026-11-26 | improved |  | i in r23 in the original |
 | wrRaceSfx | CalcPositionalSfxParamsMaybe_8003b16c | 9 | regs |  | 0x320 | 2 | 2026-11-23 | improved |  | registers only |
+| wrSound | LoadSoundVolumeTables | 11 | regs |  | 0xE8 | 2 | 2026-11-26 | improved |  | registers only (i/file r6/r7) |
+| wrBuoy | DrawStaticBreakableGeometry | 11 | regs |  | 0x12C | 2 | 2026-11-26 | improved |  | registers in the second loop |
 | wrAudioVisualizer | AudioVisualizerInit | 12 | regs |  | 0x28C | 2 | 2026-11-23 | improved | texel-copy-loop | registers only, GetTexel colouring |
 | waveDraw | InitWaterRadialGradientTex | 14 | regs |  | 0x440 | 2 | 2026-11-26 | improved | water-gradient | float regs (dist f11 vs f9) |
 | wrJetSkiCpu | GetCpuRubberBandSpeedFactor | 95 | struct | 18 | 0x3C0 | 2 | 2026-11-25 | improved |  | full/onRamp helper gives the mr; registers left |
@@ -390,6 +383,10 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrStatus | DrawCourseOutCountdownHUD | 4 | regs |  | 0x4AC | 2 | 2026-11-26 | stuck |  | registers only |
 | wrResult | DrawChampionshipResultsVariant | 25 | struct | 4 | 0x524 | 2 | 2026-11-26 | stuck |  | mulli by the counter for &JetSkis[i] |
 | wrStatus | DrawHeadIconGridHUD | 4 | regs |  | 0x56C | 2 | 2026-11-26 | stuck |  | registers only |
+| wrAnimal | AnimalFollowBuoyPath | 4 | regs |  | 0x674 | 2 | 2026-11-26 | stuck |  | float regs only |
+| wrGuiDrawText | DrawTextRightAligned | 82 | struct | 4 | 0x7A8 | 2 | 2026-11-26 | stuck | glyph-width-int | inlined width is int; GetGlyphStringWidth returns u16 |
+| wrGuiDrawText | DrawTextScaledRightAligned | 127 | struct | 4 | 0xAA8 | 2 | 2026-11-26 | stuck | glyph-width-int | inlined width is int; GetGlyphStringWidth returns u16 |
+| wrCollision | InitWallCollisionGrid | 9 | struct | 5 | 0x34 | 2 | 2026-11-26 | stuck |  | scheduling only |
 | wrRaceSfx | EvalSfxCurve | 13 | regs |  | 0x150 | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrAudioVisualizer | AudioVisualizerUpdateBlurWaveform | 128 | struct | 19 | 0x2B8 | 2 | 2026-11-23 | stuck | blur-loops | registers, below pointer induction |

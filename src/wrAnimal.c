@@ -2689,7 +2689,8 @@ void UpdateYellowHeliCullingAndMatrices(s32 idx) {
 }
 
 // TODO: float registers only: in the player distance test, ours puts dz in f1 and triggerRadius in f4, the original
-// triggerRadius in f1 and dz in f3.
+// triggerRadius in f1 and dz in f3. rewrite_search finds nothing; swapping the operands of either distance test,
+// or comparing r*r > d2, is worse.
 void AnimalFollowBuoyPath(s32 idx, f32 arrivalRadius) {
     AnimalStruct* animal = &Animals[idx];
     f32 targetX = animal->targetOffsetMaybe.x + LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x;

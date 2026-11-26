@@ -94,7 +94,13 @@ void AssignSfxVolGroups(void) {
     }
 }
 
-// TODO: registers (r6/r7 swapped) and the frame, which is 8 bytes bigger in the original
+// fabricated: an inline with a return value gives the original's 8 extra bytes of frame
+static char** GetSfxGroupNames(SfxVolFile* file) {
+    return (char**)(file->volumes + (((file->numNames + 1) * 2) & ~3));
+}
+
+// TODO: registers only: the original has i in r6 and file in r7. Declaration orders, an s32 i and rewrite_search
+// don't help.
 void LoadSoundVolumeTables(void) {
     u32 i;
     SfxVolFile* file;
@@ -102,7 +108,7 @@ void LoadSoundVolumeTables(void) {
     BgmVolFileData = LoadSndFile("bgmvol.dat", NULL, 0);
     SfxVolFileData = LoadSndFile("sfxvol.dat", NULL, 0);
     file = SfxVolFileData;
-    SfxGroupNames = (char**)(file->volumes + (((file->numNames + 1) * 2) & ~3));
+    SfxGroupNames = GetSfxGroupNames(file);
     SoundDefaultVolumes = file->volumes;
     for (i = 0; i < file->numNames; i++) {
         SfxGroupNames[i] = (char*)SfxVolFileData + (u32)SfxGroupNames[i];

@@ -77,8 +77,8 @@ void RiderChampIntroAnimFrameMaybe_80076220(JetSki* jetSki, s32 playerId, s32 fr
 // The jetski touches neither the water, the ground nor a ramp
 #define IS_AIRBORNE(jetSki)                                                                                                ((jetSki)->numSubmergedHullPoints <= 0 && (jetSki)->impactMagWithCourseGround == 0.0f &&                               (jetSki)->impactMagWithRamps == 0.0f)
 
-// TODO: frame-only, the original frame is 8 bytes bigger (an inline helper?).
 void InitRiderStatePlayer(JetSki* jetSki, s32 playerId) {
+    PAD_STACK(4);
     lbl_805B0F00[playerId] = 8;
     jetSki->setRiderStateFunc = SetRiderStatePlayer;
     if (GameKind.kind == 0) {
@@ -196,9 +196,9 @@ void RiderUpdateDive(JetSki* jetSki, s32 playerId) {
     }
 }
 
-// TODO: frame-only, the original frame is 8 bytes bigger (an inline helper?).
 void RiderUpdateCapsized(JetSki* jetSki, s32 playerId) {
     RiderJoint* joint;
+    PAD_STACK(4);
 
     if (jetSki->capsizeTimerMaybe != 0 && --jetSki->capsizeTimerMaybe == 0) {
         AddTurboMeter(playerId, 0);
@@ -216,8 +216,8 @@ void RiderUpdateCapsized(JetSki* jetSki, s32 playerId) {
     }
 }
 
-// TODO: frame-only, the original frame is 8 bytes bigger (an inline helper?).
 void RiderUpdateHangingMaybe(JetSki* jetSki, s32 playerId) {
+    PAD_STACK(4);
     if (jetSki->isWet || jetSki->impactMagWithCourseGround != 0.0f || jetSki->impactMagWithRamps != 0.0f) {
         jetSki->holdOnFrames++;
         if (jetSki->holdOnFrames > 40 ||
@@ -455,7 +455,6 @@ void RiderUpdateFallen(JetSki* jetSki, s32 playerId) {
     }
 }
 
-// TODO: frame-only, the original frame is 8 bytes bigger (an inline helper?).
 void RiderUpdateCrash(JetSki* jetSki, s32 playerId) {
     HullPoint* point;
     RiderJoint* joint;

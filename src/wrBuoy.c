@@ -1006,13 +1006,15 @@ void DrawBuoyObjects(void) {
     }
 }
 
-// TODO: the original frame is 0x30 bytes bigger (an unused Mtx would give that), and the second loop's
-// registers differ.
+// TODO: registers in the second loop: the original has mtxs in r26, i in r28 and b in r27 (the first loop's i and b
+// swapped), ours r28, r27, r26. Not fixed by declaration orders, block-scoped b/idx/mtxs locals, or the statements
+// swapped; an unused Mtx does not change it either.
 void DrawStaticBreakableGeometry(void) {
     Mtx* mtxs;
     s16 i;
     Breakable* b;
     s16 n = VisibleBreakableCount[PlayerWindowToRender];
+    PAD_STACK(0x38);
 
     if (IsDrawingReflection) {
         mtxs = BreakableReflViewMtx[PlayerWindowToRender];
