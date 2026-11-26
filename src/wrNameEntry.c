@@ -877,7 +877,6 @@ void DrawNameEntrySpriteDuotone(s32 index, s32 x, s32 y, GXColor color0, GXColor
     GXEnd();
 }
 
-// TODO: one instruction is scheduled differently (`li r4, 0x64` and `addi r3, r3, 0x33` before the call of sprite 0x33 + row + col).
 void PasswordEntryDraw(void) {
     GXColor black = {0, 0, 0, 0};
     GXColor white = {0xFF, 0xFF, 0xFF, 0xFF};
@@ -947,7 +946,8 @@ void PasswordEntryDraw(void) {
             white.r = 0xFF;
             white.g = 0xFF;
             white.b = 0;
-            DrawNameEntrySpriteDuotone(0x33 + row + col, 0x64, 0xC8, black, white);
+            row += col;
+            DrawNameEntrySpriteDuotone(0x33 + row, 0x64, 0xC8, black, white);
         } else {
             white.r = white.g = white.b = 0xFF;
             DrawNameEntrySpriteDuotone(0x31, 0x64, 0xB4, black, white);

@@ -384,7 +384,8 @@ void MoveSnowParticles(ParticleSystem* ps) {
     DCStoreRangeNoSync(positions, 2 * sizeof(Vec) * ps->desc.maxParticles);
 }
 
-// TODO: only the two registers of the mullw of start differ (max / n in r4 and the player in r3, ours swapped)
+// TODO: only the two registers of the mullw of start differ (max / n in r4 and the player in r3, ours swapped).
+// Tried: operands swapped, a local for NumHumanPlayers, count first, casts, s32 start/end, u32 i, rewrite_search: no change.
 void DrawSnowParticles(ParticleSystem* ps) {
     PSParticle* particles;
     u32 start;

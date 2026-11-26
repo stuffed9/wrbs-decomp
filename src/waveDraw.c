@@ -1756,19 +1756,20 @@ void SetupWaterSurfaceDraw(void) {
 // Fills the 128x128 RGBA8 radial gradient texture of the water from the weather's gradient: the color
 // blends between the three stops by the distance from the center, and the alpha falls off as a cosine
 // up to alphaRadius.
-// TODO: registers only.
+// TODO: only float registers: dist and inv get f11 and the hoisted 0.0f and 255.0f get f9 and f10, the original has dist and inv in f9.
+// Tried: dist *= or /= in a second statement, (1.0f / 128) first, dist or all floats in the block, float declaration orders, the clamp as an if, 0.0f on the right.
 void InitWaterRadialGradientTex(void) {
     f32 val;
     f32 colors[3][3];
-    s16 i;
+    u8* dst;
     s16 by;
     s16 bx;
     s16 y;
     s16 x;
-    u8* dst;
+    s16 i;
     f32 dist;
-    f32 t;
     f32 inv;
+    f32 t;
 
     lbl_8069111C = 0;
     lbl_80691124 = 0;
@@ -1834,18 +1835,18 @@ void InitWaterRadialGradientTex(void) {
 // Fills 4 rows of the hidden buffer of the radial gradient texture per call, like InitWaterRadialGradientTex.
 // When the buffer is full it is shown, and CurWaterGradient moves towards the second gradient of the weather
 // by the progress of the race.
-// TODO: registers, and a `li 0` that the original gives its own saved register.
+// TODO: registers: n and x swapped, and the float registers of InitWaterRadialGradientTex (see its TODO, the same tries).
 void UpdateWaterRadialGradientTexIncremental(void) {
     f32 val;
     f32 colors[3][3];
-    s16 i;
-    s16 n;
     s16 bx;
     s16 y;
+    s16 n;
+    s16 i;
     s16 x;
     f32 dist;
-    f32 t;
     f32 inv;
+    f32 t;
 
     for (i = 0; i < 3; i++) {
         colors[i][0] = CurWaterGradient.stops[i].color.r;

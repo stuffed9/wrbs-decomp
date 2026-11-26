@@ -104,3 +104,5 @@ How MWCC orders the instructions of a block (read in `refs/mwcc/src/backend/Sche
 - **Two `li` of loop initial values in the other order follow the order of the statements that set them, and an initializer in a declaration comes before the `for`'s own.**
   Seen here: `s32 j = 0; s32 nearest = -1;` with `for (; j < NumBreakables; breakable++, j++)` gave the original's `li r5, 0; li r6, -1`, where `s32 nearest = -1;` with `for (j = 0; ...)` set `nearest` first (LinkBreakablesToWaveZones, 2 wrong lines to 0).
   `for (j = 0, nearest = -1; ...)` matched too; the declaration was kept because the loop's other variable, `Breakable* breakable = BreakableArray;`, is initialized there as well.
+- **An argument `li` scheduled after the `addi` of a sum in the original, before it in ours, can be the sum done as a statement before the call.**
+  Seen here: `row += col; DrawNameEntrySpriteDuotone(0x33 + row, 0x64, ...)` put `addi r3, r3, 0x33` before `li r4, 0x64` like the original, where `DrawNameEntrySpriteDuotone(0x33 + row + col, 0x64, ...)` put it after (PasswordEntryDraw, 2 wrong lines to 0; rewrite_search and the other orders of the three terms didn't find it).

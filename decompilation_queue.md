@@ -6,13 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-390 functions: 301 open, 40 improved, 49 stuck, 0 data-blocked.
+389 functions: 297 open, 42 improved, 50 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrParticleTypes | DrawSnowParticles | 2 | regs |  | 0x410 | 1 |  | open |  | TODO in the source |
-| wrNameEntry | PasswordEntryDraw | 2 | struct | 2 | 0x454 | 1 |  | open |  | TODO in the source |
-| waveDraw | UpdateWaterRadialGradientTexIncremental | 85 | struct | 2 | 0x5B8 | 1 |  | open |  | TODO in the source |
 | wrAnimData | BuildFallenPose | 696 | struct | 2 | 0x2500 | 1 |  | open |  | TODO in the source |
 | wrAnimData | SetRiderJointModesForAnimFrame | 2 | struct | 2 | 0x6BD8 | 1 |  | open |  | TODO in the source |
 | wrjetskidraw | FreePlayer1RiderModel | 3 | struct | 3 | 0xEC | 1 |  | open |  | TODO in the source |
@@ -246,7 +243,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | waveBG | WaveBGUpdateLoadingScreen | 150 | struct | 67 | 0x72C | 1 |  | open |  | TODO in the source |
 | waveBG | WaveBGUpdateTitleScreen | 152 | struct | 67 | 0x754 | 1 |  | open |  | TODO in the source |
 | wrMemCard | VerifyAndRepairCardSaveFile | 150 | struct | 69 | 0xF3C | 1 |  | open |  | TODO in the source |
-| waveDraw | InitWaterRadialGradientTex | 71 | regs |  | 0x440 | 1 |  | open |  | TODO in the source |
 | wrAnim | SolveArmElbowsMaybe | 216 | struct | 71 | 0x5AC | 1 |  | open |  | TODO in the source |
 | waveBG | WaveBGSimulateRippleGrid | 427 | struct | 73 | 0x7DC | 1 |  | open |  | TODO in the source |
 | wrStatus | UpdateWrongWayArrow | 127 | struct | 75 | 0x6C0 | 1 |  | open |  | TODO in the source |
@@ -379,8 +375,10 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrSpatialSound | UpdateSoundSpatialization | 16 | struct | 2 | 0x354 | 2 | 2026-11-23 | improved |  | inst/pan registers swapped, 2 lines besides |
 | wrRaceSfx | CalcPositionalSfxParamsMaybe_8003b16c | 9 | regs |  | 0x320 | 2 | 2026-11-23 | improved |  | registers only |
 | wrAudioVisualizer | AudioVisualizerInit | 12 | regs |  | 0x28C | 2 | 2026-11-23 | improved | texel-copy-loop | registers only, GetTexel colouring |
+| waveDraw | InitWaterRadialGradientTex | 14 | regs |  | 0x440 | 2 | 2026-11-26 | improved | water-gradient | float regs (dist f11 vs f9) |
 | wrJetSkiCpu | GetCpuRubberBandSpeedFactor | 95 | struct | 18 | 0x3C0 | 2 | 2026-11-25 | improved |  | full/onRamp helper gives the mr; registers left |
 | wrjetskidraw | DrawJetSkiCloseCam | 18 | regs |  | 0x734 | 2 | 2026-11-25 | improved |  | registers only, objects 2 to 4 loop |
+| waveDraw | UpdateWaterRadialGradientTexIncremental | 21 | regs |  | 0x5B8 | 2 | 2026-11-26 | improved | water-gradient | float regs (dist f11 vs f9) |
 | editMesh | DrawQvGeomSubMeshRangeSorted | 15 | struct | 1 | 0x110 | 2 | 2026-11-25 | stuck |  | registers only |
 | wrMainMenu | CourseSelectCycleWeather | 2 | struct | 1 | 0x124 | 2 | 2026-11-25 | stuck |  | one extsh |
 | waveDraw | AddEnvMapTevStage | 2 | struct | 1 | 0x128 | 2 | 2026-11-25 | stuck |  | TODO in the source |
@@ -394,6 +392,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrBuoy | CheckPlayerTurboRings | 3 | struct | 2 | 0x23C | 2 | 2026-11-25 | stuck |  | addi r0; mr for the ring pointer |
 | wrCourseCull | IsCullCellInFrustum | 6 | struct | 2 | 0x274 | 2 | 2026-11-25 | stuck |  | fmr copies of minX/minZ |
 | wrAmbientSfx | LoadCourseSrmData | 16 | struct | 2 | 0x2D4 | 2 | 2026-11-25 | stuck |  | registers only |
+| wrParticleTypes | DrawSnowParticles | 2 | regs |  | 0x410 | 2 | 2026-11-26 | stuck |  | registers only (mullw operands) |
 | wrStatus | DrawTimeAttackRaceHUD | 3 | regs |  | 0x5DC | 2 | 2026-11-23 | stuck | buoy-miss-slide-reload | registers only: index reg of lbl_802E3794 |
 | wrRaceSfx | EvalSfxCurve | 13 | regs |  | 0x150 | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
