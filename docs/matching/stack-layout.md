@@ -6,16 +6,12 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 
 Where locals go:
 
-- The first local declared gets the highest stack address.
-  In DrawPtclObj, a 4-byte local declared first matched; declared last, it changed the register allocation.
-  Seen here too: DrawMenuJetSki's eight `Vec`, `GXColor` and array locals, declared in the reverse order of their original offsets (highest first), took it from 45 wrong lines to 0.
+- **The first local declared gets the highest stack address**, so declare stack objects in the reverse order of their offsets (DrawMenuJetSki's eight `Vec`, `GXColor` and array locals, 45 to 0).
+  Declaration order moves registers too: see "Declaration order" in [register-allocation.md](register-allocation.md).
 - One 4-byte local takes a frame with r31 saved from 0x10 to 0x18 (wrReset).
 - **Locals that live in registers still move a stack array when declared before it.**
-  Seen here: `char str[9]` sat at 0x1C instead of the original's 0x18 with `s32 minutes, seconds, ms;` declared after it, and at 0x18 with them declared before it, though all three stay in registers (FormatAndDrawRaceTime, 26 wrong lines to 0).
-  Seen here too, the other way: `char str[8]` sat at 0xC in a 0x18 frame with no other locals, and at the original's 0x10 with `s32 sec; s32 frac;` (register-allocated) declared after it; `PAD_STACK(4)` also moved it but is not evidence (DrawHudTotalTime, still nonmatching by scheduling).
-  Seen here too: `u8 texAnimDone[MAX_ANIMAL_TYPES]` sat at 0x1C instead of 0x18 when declared first, and matched declared after the eleven scalar and pointer locals (UpdateAnimals, 4 wrong lines to 0).
-  Seen here too, for `Vec`/`Mtx` locals: with the `f32` locals declared before `up`, `rot`, `points`, `side`, `forward` and `origin`, every stack object came down 4 bytes to the original's place (UpdateCameraMode17, 96 wrong lines to 0; UpdateCameraMode16 214 to 98), where UpdateCameraMode0 to 12 match with the `Vec` and `Mtx` first.
-  It didn't help UpdateFreeRoamMapIconRotation, whose `PAD_STACK(4)` stays.
+  Seen here: `char str[9]` sat at 0x1C instead of the original's 0x18 with `s32 minutes, seconds, ms;` declared after it, and at 0x18 with them declared before it, though all three stay in registers (FormatAndDrawRaceTime, 26 to 0).
+  Either direction can be right: UpdateCameraMode17 matched with its `f32` locals before its `Vec`s and `Mtx`, UpdateCameraMode0 to 12 with the `Vec`s and `Mtx` first.
 - **Block-scope locals moved to the top of the function, declared before a `GXTexObj`, moved it 4 bytes down and fixed the registers of the loop.**
   Seen here: `s16 dx; s16 dy; u8* tex; u8* buf;` declared in the inner loop's block put `texObj` 4 bytes too high; declared at the top before `texObj` (and assigned in the loop), both functions matched (SaveOrRestoreStrongwaterKeepOverlayTexPatch 2 wrong lines to 0, ApplyStrongwaterKeepOverlayTexPatch 70 to 0).
   Declared at the top but after `texObj`, ApplyStrongwaterKeepOverlayTexPatch scored 6.
