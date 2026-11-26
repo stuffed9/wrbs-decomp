@@ -46,7 +46,7 @@ Each one starts with a line on what it covers.
 
 | You see | Read |
 |---|---|
-| Only register numbers differ | [register-allocation.md](matching/register-allocation.md), then [regalloc-case-log.md](matching/regalloc-case-log.md), [regalloc-case-log-2.md](matching/regalloc-case-log-2.md) and [regalloc-case-log-3.md](matching/regalloc-case-log-3.md) |
+| Only register numbers differ | [register-allocation.md](matching/register-allocation.md) (method, declaration order), then [regalloc-case-log.md](matching/regalloc-case-log.md) and [regalloc-case-log-2.md](matching/regalloc-case-log-2.md) |
 | Two independent instructions in another order | [register-allocation.md](matching/register-allocation.md) (Instruction order) |
 | The frame size differs | [stack-frame.md](matching/stack-frame.md) |
 | The `r1` offsets of locals differ, or a gap in the frame | [stack-layout.md](matching/stack-layout.md) |
@@ -67,14 +67,16 @@ Each one starts with a line on what it covers.
 | How to run a tool | [tools.md](matching/tools.md) |
 | All functions match and the TU is next | [linking-a-tu.md](matching/linking-a-tu.md) |
 
-[regalloc-case-log.md](matching/regalloc-case-log.md) and its parts 2 and 3 are the largest files.
-It is grouped by the source change to try (statement order, named locals, pointer locals, parameters, counters, types...), and its top lists the sections with their symptoms: read that list, then only the section that fits.
+The register case log is in two files, grouped by the source change to try (statement order, named locals, pointer locals, counters, types, parameters...).
+The top of [regalloc-case-log.md](matching/regalloc-case-log.md) lists the sections with their symptoms: read that list, then only the section that fits.
 
 ## Adding a note
 
 When you learn something about the compiler or a tool, add it to the topic file it belongs to, not to this core.
 Put the note where a person with that symptom would look, even if you found it while fixing something else.
 Mark where it comes from: "Seen here" with the function name in parentheses, or a source in parentheses.
+One example per note: add another case only when it shows a variant that the rule doesn't cover, and then reword the rule.
+Keep what was tried out of the notes: it goes in the function's `TODO`.
 If a note is wrong, fix it in place.
 If a topic file passes about 25 KB, split it by symptom and update the table above.
 Keep one sentence per line.

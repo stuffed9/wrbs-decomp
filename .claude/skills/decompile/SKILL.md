@@ -56,7 +56,9 @@ Before you call a function done, remove probes, markers and pads that you added 
 ## Record what you learn
 
 Add a note to the matching topic file when a change in this session showed a compiler or tool behaviour that would help on another function.
-Before you add one, grep `docs/matching/` for it: if a note covers it, add your function as another case, or fix the note if your result contradicts it.
+Before you add one, grep `docs/matching/` for it.
+If a note already covers it, don't add your function as another case: a second example only helps when it shows a variant that the rule doesn't cover, and then reword the rule (or swap in your example if it is clearer).
+If your result contradicts the note, fix the note.
 
 - Only measured results: a spelling that changed the asm, with the before and after wrong-line count when you have it.
   Not guesses, and not facts about this TU's data (those belong in commit messages or `todo.md`).
@@ -64,7 +66,8 @@ Before you add one, grep `docs/matching/` for it: if a note covers it, add your 
   Register cases go in the section of `docs/matching/regalloc-case-log.md` (or its part 2) for the source change that fixed them.
 - Write it like the existing notes: a bold lead-in that names the asm shape, then `Seen here:` with the source that matched and the function in parentheses.
   One sentence per line.
-- A result that was not solved is worth a note too, marked "not solved".
+- A result that was not solved is worth a note too, marked "not solved", in one or two lines: the shape, the function, and that its `TODO` lists what was tried.
+- A rewrite that `tools/rewrite_search.py` already tries needs no new note; a new source-level fix that it doesn't try is worth adding to it as a kind (see its docstring).
 - If a topic file passes about 25 KB, split it by symptom and update the core's table.
 
 ## End of turn
