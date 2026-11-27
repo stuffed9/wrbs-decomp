@@ -6147,6 +6147,9 @@ void DrawWeatherSelectorFadeOut(void) {
 // match it, so the original has 2 to 8 bytes above waves and exactly 0x1a below weather.
 // The originals have at least 16 statements too: ours of FreeRoam and Exhibition are auto-inlined by their FadeIn
 // callers, which the original calls.
+// Named constants don't explain it: in DrawExhibitionCourseSelectWeatherFadeIn, only 80.0f, 30.0f, the color and
+// 255 keep a slot when named (16 bytes at most, short of the 0x1a + 2 needed); 83, 64 and 246 keep none, and a
+// named 70 or 178.0f changes the code. They do add enough statements to stop the auto-inlining (callers 106 to 22).
 // TODO: registers: the original keeps x in r8 and the difficulty in r9, ours the other way round.
 // The lookup as an inline with `state` and `course` inside fixes them (30 to 22, see DrawStuntModeCourseSelect),
 // but then this function is small enough for DrawStuntModeCourseSelectFadeIn to auto-inline it (22 to 112).

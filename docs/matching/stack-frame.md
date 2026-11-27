@@ -27,6 +27,8 @@ What reserves a slot:
 - **A local that holds a constant gets a slot like an unused one**, since constant propagation removes all its uses.
   Seen here: `s16 w = 389; s16 h = 279;` with `x + w`, `y + h` in the quad's vertices gave the 8 bytes that DrawMaskedFrameBufCopy was short (7 wrong lines to 0, same instructions); `s32` and a separate assignment matched too.
   So for a frame a few bytes short, look for literals that a person would have named (sizes, counts).
+  Not every use leaves the slot: a constant local passed to a real call, directly or as `x + c`, keeps none, and one used in an array index or a float passed to a call changes the code.
+  Seen here: in DrawExhibitionCourseSelectWeatherFadeIn, named thresholds in `if (CharToCourseTransitionVal < slideEnd)`, a color stored to a field and an alpha stored to a global each kept a slot; `DrawSpriteTinted(sprite, nameX, nameY)` and `x + iconX` kept none; `WeatherIconSlideX[(s32)t - slideStart]` gave a `subi` instead of the folded offset, and an `f32 iconY` argument was kept in `f31` (wrMainMenu, measured, not kept).
   A local that copy propagation removes the same way, because its only use is a copy into another variable, also keeps its slot.
   Seen here: `n = i * NUM_NOZZLE_SEGMENTS * 3; for (j = 0, v = n; ...)` made DrawJetSkiNozzleJet's frame 8 bytes too big with every instruction matching, and `v = i * NUM_NOZZLE_SEGMENTS * 3` with no `n` matched.
 - **Unused parameters** get a stack slot too, like unused locals.
