@@ -480,6 +480,8 @@ void SetMaterialRenderState(s32 idx) {
 // TODO: registers of numLayers in the switch (r29 in the original). In the switch, numLayers counts TEV stages and tex
 // counts texgens: one variable each for both paths is what gets the closest registers, but it is odd.
 // Where both get the same constant, ours copies one into the other (addi r30, r31, 0) and the original has two li.
+// Tried: `stage`/`numLayers` in the switch as in the first path (worse), other integer types for either (worse
+// or the same), rewrite_search (nothing).
 void SetMaterialTevStages(s32 idx, s32 time) {
     Material* mat;
     s32 key;

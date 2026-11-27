@@ -363,6 +363,8 @@ void MemCardEnd(void) {
 
 // TODO: nonmatching: the block for SmthDvdCheckDiskFailed is laid out like a loop in the original, `b test; body; test: bne body`.
 // A `while` around it with a `break` at the end of the body gives the original's asm, but it would be odd source.
+// Every path of the original's body branches past the loop test, so the loop never repeats: a user decision whether
+// to accept the `while`.
 void MemCardUpdate(void) {
     s32 bytesFree;
     s32 filesFree;

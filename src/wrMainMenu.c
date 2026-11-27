@@ -7950,7 +7950,8 @@ void AudioSettingsDraw(void) {
 }
 
 // TODO: frame 8 bytes short (cause unknown, not TU-wide), and the volume of the track change cases is in r31 where ours
-// uses r30; rewrite_search found nothing.
+// uses r30 (both the string base in r31 and the ButtonDownBitfield address in r30 are dead there). Tried: rewrite_search,
+// the open-track block as a static inline (in two or three places), and a block-scoped `volume` (all the same).
 // The audio settings screen: the music test track, the music, sound effect and voice volumes, the sound mode and
 // the default settings. The selected track plays while the screen is open; B asks to save changed settings.
 void AudioSettingsUpdate(void) {

@@ -797,10 +797,11 @@ void DrawRacersBehindIndicatorsHUD(void) {
 // Draws the turbo meter of player `player`: the gauge, one pip per 15 points of meter that the shown value has
 // (moving 7 points per frame toward the real one), and the "TURBO" sign, which blinks while the turbo is on.
 // TODO: registers: the original loads the turbo meter straight into the register that it stores (ours copies it
-// with `mr` in both snap branches), negates `diff` in place in the last FABS, adds `shown + step` in the other
-// operand order, and has `player` in r28 (r29 here). Tried one `meter` local, stores in each branch, decl orders,
-// `diff = FABS(diff);` before the second test, `step + Hud...`, `shown` set to the meter first with the snap
-// branches inverted or empty, and a `StepToward(target, cur, speed)` inline (all worse or the same).
+// with `mr` in both snap branches), negates `diff` in place in the last FABS, and has `player` in r28 (r29 here).
+// Starting `shown` from the displayed value (`shown += step`) fixed the load order and the `fadds` operands.
+// Tried one `meter` local (alone and with this), stores in each branch, decl orders, `diff = FABS(diff);` before
+// the second test, `FABS(step) > FABS(diff)`, `step + Hud...`, `shown` set to the meter first with the snap
+// branches inverted or empty, a ternary, and a `StepToward(target, cur, speed)` inline (all worse or the same).
 void DrawTurboHUD(s32 player) {
     static u16 signAlphaFalling = TRUE;
     static u16 signAlpha = 255;
@@ -814,7 +815,8 @@ void DrawTurboHUD(s32 player) {
     MessageSpritePtr->alpha = 255;
     DrawSpriteUntinted(MessageSpritePtr, 445.0f, 383.0f);
     if (TransitionStateMaybe == -1) {
-        diff = JetSkis[player].turboMeter - HudDisplayedTurboMeter[player];
+        shown = HudDisplayedTurboMeter[player];
+        diff = JetSkis[player].turboMeter - shown;
         if (FABS(diff) < 1e-5f) {
             shown = JetSkis[player].turboMeter;
         } else {
@@ -822,7 +824,7 @@ void DrawTurboHUD(s32 player) {
             if (FABS(diff) < FABS(step)) {
                 shown = JetSkis[player].turboMeter;
             } else {
-                shown = HudDisplayedTurboMeter[player] + step;
+                shown += step;
             }
         }
         HudDisplayedTurboMeter[player] = shown;
@@ -2561,7 +2563,7 @@ void DrawBuoyMissMarkersHUD(s32 player) {
 // Draws the turbo meter of one split screen window at (x, y): the windows on the left (layouts 0 and 1) have it on
 // the right side.
 // TODO: the turbo smoothing has DrawTurboHUD's differences (the meter copied with `mr`, `diff` not negated in place
-// in the last FABS, `step + shown` order).
+// in the last FABS); see the TODO there for what was tried.
 void DrawTurboMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
     static u16 signAlphaFalling = TRUE;
     static u16 signAlpha = 255;
@@ -2585,7 +2587,8 @@ void DrawTurboMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
         DrawSpriteScaledCentered(MessageSpritePtr, x + 155, y + 185 + yOffset, 0.75f, 0.75f);
     }
     if (TransitionStateMaybe == -1) {
-        diff = JetSkis[player].turboMeter - HudDisplayedTurboMeter[player];
+        shown = HudDisplayedTurboMeter[player];
+        diff = JetSkis[player].turboMeter - shown;
         if (FABS(diff) < 1e-5f) {
             shown = JetSkis[player].turboMeter;
         } else {
@@ -2593,7 +2596,7 @@ void DrawTurboMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
             if (FABS(diff) < FABS(step)) {
                 shown = JetSkis[player].turboMeter;
             } else {
-                shown = HudDisplayedTurboMeter[player] + step;
+                shown += step;
             }
         }
         HudDisplayedTurboMeter[player] = shown;

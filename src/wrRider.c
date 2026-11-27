@@ -671,29 +671,30 @@ void UpdateRiderSwayAndLeanMaybe(s32 playerId) {
     jetSki->riderForeAftSwayRatio = jetSki->riderForeAftSway / lbl_805A4880[jetSki->character][2].x;
 }
 
-// TODO: 96 lines left with symbols masked: float registers. The original keeps more values in f27-f31
-// (a 0x40 frame against our 0x30) and computes the plane vectors in another order.
+// TODO: 74 lines left with symbols masked, float registers only: the original also saves f27 (for joint 22's z)
+// and keeps the cross-product temps in f28-f31. Tried: the order of the d/a/b/n/m blocks, rewrite_search
+// (swapping `nx *= len` and `ny *= len` gives 72).
 void SolveHandlebarPoleJointsMaybe(s32 playerId) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
     f32 dot;
     f32 len;
-    f32 dz;
+    f32 k;
     f32 dy;
     f32 dx;
+    f32 dz;
     f32 mz;
     f32 my;
     f32 mx;
     f32 nz;
     f32 ny;
     f32 nx;
-    f32 bz;
-    f32 by;
     f32 bx;
+    f32 by;
+    f32 bz;
     f32 az;
     f32 ay;
     f32 ax;
-    f32 k;
 
     jetSki->riderJoints[21].pos = jetSki->riderJoints[21].targetPos;
     jetSki->riderJoints[26].pos = jetSki->riderJoints[26].targetPos;
@@ -708,9 +709,8 @@ void SolveHandlebarPoleJointsMaybe(s32 playerId) {
         dx = jetSki->riderJoints[23].targetPos.x - jetSki->riderJoints[23].pos.x;
         dy = jetSki->riderJoints[23].targetPos.y - jetSki->riderJoints[23].pos.y;
         dz = jetSki->riderJoints[23].targetPos.z - jetSki->riderJoints[23].pos.z;
-        k = jetSki->upDir.x * jetSki->riderJoints[23].delta.x + jetSki->upDir.y * jetSki->riderJoints[23].delta.y +
-            jetSki->upDir.z * jetSki->riderJoints[23].delta.z;
-        if (k < 0.0f) {
+        if ((k = jetSki->upDir.x * jetSki->riderJoints[23].delta.x + jetSki->upDir.y * jetSki->riderJoints[23].delta.y +
+                 jetSki->upDir.z * jetSki->riderJoints[23].delta.z) < 0.0f) {
             k *= 0.8f;
         } else {
             k *= 0.0f;
