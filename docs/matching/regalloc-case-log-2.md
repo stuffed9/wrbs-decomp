@@ -47,6 +47,7 @@ By hand.
   Seen here: `delta = target - jetSki->riderForeAftSway; sway += delta * table[c] + ...;` (UpdateRiderSwayAndLeanMaybe, 2 to 0).
 - **Reassociated sums follow the source order of the terms, with the constant moved**: the original's `add rT, a, b; addi rT, rT, k` came from `k + a + b` or `a + k + b`, and `a + b + k` adds `k` to `b` first.
   Seen here: `y + 200 + yOffset` (DrawBuoyMissMarkersMultiplayerHUD, 44 to 0), `117 + a + b` (DrawRetireHUD, 32 to 3), `width + x + 6` (DrawOpeningStuntScore).
+  Parentheses don't keep the order: `x + (half + 1)` gave `add; addi`, and `x + half + 1` gave the original's `addi rT, half, 1; add rT, x, rT` (DrawOceanWaterMeshStrip_800156f8).
 - **The order of the terms of a sum recolours a whole unrolled loop, even when the instructions stay the same**: try every order of the big terms of an index.
   Seen here: the row term first in `data[row * width + col % 8 + tileCol * 8]` (WaveLinearizeTexData, 354 to 327 lines, registers only; not solved).
 - **Two statements or one expression**: `t = (a * b) >> 3; t *= speed;` puts the shift result and `speed` in other registers than one expression (HandleTrackEvents, 7 to 0; UpdateSfxLoopGroup and PlaySfxGroupOneShot with a `>> 7` step, 6 to 0).

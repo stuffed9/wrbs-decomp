@@ -8410,13 +8410,16 @@ void RecordsSetupCourseListMaybe(void) {
     }
 }
 
-// TODO: the original loads both CourseInMode[course] and CourseInDifficulty[course] (and sign-extends both) before the
-// first compare; s8 locals for them get the loads but not the extsb order.
+// TODO: registers only, and the order of the setup before the loop. int locals for the two flags give the original's
+// loads and extsb order (s8 locals delay the second extsb, s32 is worse), but the original puts the second extsb in r5
+// and every long-lived value one register up. Tried: declaration orders, only one flag as a local, no state local.
 s32 RecordsCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;
     s16 start;
     s16 course;
     s32 tries;
+    int inMode;
+    int inDifficulty;
 
     state = &CourseSelectStates[RecordsDifficulty];
     start = state->courseSelection;
@@ -8432,7 +8435,9 @@ s32 RecordsCycleCourse(s16 dir) {
             state->courseSelection = 0;
         }
         course = CourseMenuOrder[state->courseSelection];
-        if (CourseInMode[course] == 1 && CourseInDifficulty[course] == 1) {
+        inMode = CourseInMode[course];
+        inDifficulty = CourseInDifficulty[course];
+        if (inMode == 1 && inDifficulty == 1) {
             return 1;
         }
         if (tries > 8) {
@@ -8440,9 +8445,6 @@ s32 RecordsCycleCourse(s16 dir) {
         }
         tries++;
     }
-}
-
-void fn_800B2898(void) {
 }
 
 // TODO: frame-only: PAD_STACK stands in for 8 unexplained frame bytes.

@@ -1144,17 +1144,14 @@ void WaveBGDraw(void) {
     }
 }
 
-// TODO: registers only, and the s16 position steps are kept in other registers.
 void DrawOceanWaterMeshStrip_800156f8(void) {
-    s32 left = WaveBGBrushXOrProgScanChoice - WaveBGBrushHalfWidth;
-    s32 right = WaveBGBrushXOrProgScanChoice + (WaveBGBrushHalfWidth + 1);
-    s32 bottom = WaveBGBrushY + (WaveBGBrushHalfHeight + 1);
-    s32 x;
     s32 y;
+    s32 left;
+    s32 top;
+    s32 right;
+    s32 bottom;
+    s32 x;
     s32 xs;
-    s32 ys0;
-    s32 top = WaveBGBrushY - WaveBGBrushHalfHeight;
-    s32 ys1;
     s32 pulse;
     s32 sign;
     f32 v0;
@@ -1162,6 +1159,10 @@ void DrawOceanWaterMeshStrip_800156f8(void) {
     f32 u;
     GXColor color;
 
+    left = WaveBGBrushXOrProgScanChoice - WaveBGBrushHalfWidth;
+    top = WaveBGBrushY - WaveBGBrushHalfHeight;
+    right = WaveBGBrushXOrProgScanChoice + WaveBGBrushHalfWidth + 1;
+    bottom = WaveBGBrushY + WaveBGBrushHalfHeight + 1;
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
     GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD0, GX_TEXMAP1, GX_COLOR_NULL);
     sign = WaveBGBrushPulse >> 31;
@@ -1189,23 +1190,18 @@ void DrawOceanWaterMeshStrip_800156f8(void) {
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-    ys0 = top << 6;
-    ys1 = ys0 + 0x40;
     for (y = top; y < bottom; y++) {
         v0 = (f32)((y - top) << 14) / (f32)(bottom - top - 1);
         v1 = (f32)((y - top + 1) << 14) / (f32)(bottom - top - 1);
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (right - left) * 2);
         xs = left << 6;
-        for (x = left; x < right; x++) {
+        for (x = left; x < right; x++, xs += 0x40) {
             u = (f32)((x - left) << 14) / (f32)(right - left - 1);
-            GXPosition3s16(xs, 0, ys0);
+            GXPosition3s16(xs, 0, y << 6);
             GXTexCoord2s16(u, v0);
-            GXPosition3s16(xs, 0, ys1);
+            GXPosition3s16(xs, 0, (y << 6) + 0x40);
             GXTexCoord2s16(u, v1);
-            xs += 0x40;
         }
-        ys0 += 0x40;
-        ys1 += 0x40;
     }
 }
 

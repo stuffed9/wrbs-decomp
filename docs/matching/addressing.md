@@ -27,8 +27,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **`addi rT, rS, 0x10; lwz 0x4(rT); lwz 0x0(rT)` for two fields of a struct embedded in another is a pointer local to the embedded struct.**
   Seen here: `dl = &DrawJetSkiCurGeom->setup; GXCallDisplayList(dl->setupDL, dl->setupDLSize & 0xFFFF);` matched, where `DrawJetSkiCurGeom->setup.setupDL` folds the offsets into `0x10(r3)` and `0x14(r3)` (DrawJetSkiLod0Menu, 8 wrong lines to 2; the same `dl` for the sub-mesh lists in the loop took the last one).
   A `static inline` taking a `DisplayList*` also gives the `addi`, but rotated the registers (33 lines).
-- **The original computes `(i + 1) * 4 + 4` and `(i - 32) * 8` from `i` in each iteration, where ours folds them into a strength-reduced pointer** (not solved).
-  Seen here: in CopyJsrgeousToARAM, `*(u32*)((u8*)file->addr + (i + 1) * 4 + 4)` gave the original's loads of the header where `offsets[i + 1]` of a struct (or `((u32*)addr)[i + 2]`) folded them (156 to 138), and `JsrtplusAramFiles[(s32)(i - 32)]` gave the rest (138 to 6), but `i` is unsigned (`cmplwi`), and an `s32` or `int` `i` is worse (140).
+- **The original computes `(i + 1) * 4 + 4` and `(i - 32) * 8` from `i` in each iteration, where ours folds them into a strength-reduced pointer.**
+  With a `u16` counter, a `clrlwi` copy of it that feeds both the offsets and a signed `cmpwi` is an `int` copy of the counter, which is not an induction variable.
+  Seen here: `n = i;` then `*(u32*)((u8*)file->addr + n * 4 + 4)` and `if (n == 31)` matched every instruction of ParseJsrtplusHeader (18 wrong lines to 6, registers only), where indexing with `i` stepped a pointer and compared with `cmplwi`.
+  Not solved in CopyJsrgeousToARAM, where `*(u32*)((u8*)file->addr + (i + 1) * 4 + 4)` gave the original's loads of the header where `offsets[i + 1]` of a struct (or `((u32*)addr)[i + 2]`) folded them (156 to 138), and `JsrtplusAramFiles[(s32)(i - 32)]` gave the rest (138 to 6), but `i` is unsigned (`cmplwi`), and an `s32` or `int` `i` is worse (140).
 - **`addi rZ, rA, 8` kept for a later `lfs 0x0(rZ)`, while an earlier load uses `0x8(rA)`, is a repeated array expression with no pointer local.**
   The address stays CSE'd across a store that kills the CSE of the loaded value, so `x` is reused from its register and `z` is loaded again.
   Seen here: `Table[CourseId][i][2]` written out each time matched, and a pointer local dropped the `addi` (DrawAspenLakeMistMaybe, 3 wrong lines to 0).

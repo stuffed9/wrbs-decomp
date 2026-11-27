@@ -904,19 +904,22 @@ void CopyJsrgeousToARAM(FileContents* file, s32 part) {
 
 // The header of jsrtplus.bin: a count, then the file offset of each of its 32 entries
 // (8 characters, 4 colors each). The last one ends at the end of the file.
-// TODO: 22 wrong lines. The original recomputes the load offsets from i in each iteration (we
-// step a pointer), and compares i == 31 signed (cmpwi), as if i were copied to an int first.
+// TODO: 6 wrong lines, registers only: n and the reloaded file->addr swap r7/r8. The int copy n
+// is from the asm (cmpwi, and i * 4 not strength-reduced). Tried: every declaration order, n in
+// the loop's block, a data local for file->addr, inline helpers for the end or the size.
 void ParseJsrtplusHeader(FileContents* file) {
-    u32 start;
+    s32 n;
     u16 i;
+    u32 start;
     u32 end;
 
     for (i = 0; i < 32; i++) {
-        start = ((u32*)file->addr)[i + 1];
-        if (i == 31) {
+        n = i;
+        start = *(u32*)((u8*)file->addr + n * 4 + 4);
+        if (n == 31) {
             end = lbl_80691DAC;
         } else {
-            end = ((u32*)file->addr)[i + 1 + 1];
+            end = *(u32*)((u8*)file->addr + (n + 1) * 4 + 4);
         }
         JsrtplusEntryTable[i].length = OSRoundUp32B(end - start);
         JsrtplusEntryTable[i].addr = (void*)start;

@@ -27,6 +27,8 @@ What reserves a slot:
 - **A local that holds a constant gets a slot like an unused one**, since constant propagation removes all its uses.
   Seen here: `s16 w = 389; s16 h = 279;` with `x + w`, `y + h` in the quad's vertices gave the 8 bytes that DrawMaskedFrameBufCopy was short (7 wrong lines to 0, same instructions); `s32` and a separate assignment matched too.
   So for a frame a few bytes short, look for literals that a person would have named (sizes, counts).
+  A local that copy propagation removes the same way, because its only use is a copy into another variable, also keeps its slot.
+  Seen here: `n = i * NUM_NOZZLE_SEGMENTS * 3; for (j = 0, v = n; ...)` made DrawJetSkiNozzleJet's frame 8 bytes too big with every instruction matching, and `v = i * NUM_NOZZLE_SEGMENTS * 3` with no `n` matched.
 - **Unused parameters** get a stack slot too, like unused locals.
   Seen here: SalInitDsp was 8 bytes short as `u32 SalInitDsp(void)` and matched with a `PAD_STACK(8)`; its caller HwInit passes it `flags` in `r3`, and `u32 SalInitDsp(u32 flags)` with the parameter unused matched without the pad.
   So before a `PAD_STACK` in a function with no parameters, check the callers' `r3`..`r10` for an argument it ignores.

@@ -6,15 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-359 functions: 190 open, 73 improved, 96 stuck, 0 data-blocked.
+354 functions: 185 open, 73 improved, 96 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrEffects | DrawRetireSplashParticles | 14 | struct | 11 | 0x49C | 1 |  | open |  | TODO in the source |
-| waveBG | DrawOceanWaterMeshStrip_800156f8 | 35 | struct | 11 | 0x504 | 1 |  | open |  | TODO in the source |
-| wrjetskidraw | ParseJsrtplusHeader | 19 | struct | 12 | 0x74 | 1 |  | open |  | TODO in the source |
-| mathUnk_80099F88 | Camera_MTXPerspectiveOffset | 15 | struct | 12 | 0xB0 | 1 |  | open |  | TODO in the source |
-| wrMainMenu | RecordsCycleCourse | 29 | struct | 12 | 0xC0 | 1 |  | open |  | TODO in the source |
 | wave | WavePatch_ComputeNormals | 74 | struct | 12 | 0x18C | 1 |  | open |  | TODO in the source |
 | wrMusic | PlayMusicStream | 12 | regs |  | 0x190 | 1 |  | open |  | TODO in the source |
 | wrMainMenu | InitCourseMenu | 12 | struct | 12 | 0x1A4 | 1 |  | open |  | TODO in the source |
@@ -206,7 +201,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrJetSkiCpu | CpuCheckNearRampOBB | 10 | struct | 3 | 0x1D8 | 1 | 2026-11-23 | improved |  | registers only, first loop |
 | wrSetCourse | InitBuoys_800c0688 | 69 | struct | 3 | 0xA4C | 1 | 2026-11-25 | improved |  | registers only |
 | wrRaceSfx | UpdateRacerSfxParamsMaybe | 87 | struct | 4 | 0x3E4 | 1 | 2026-11-24 | improved |  | abs fmr + frame 8 short |
-| wrEffects | DrawJetSkiNozzleJet | 4 | struct | 4 | 0x520 | 1 | 2026-11-23 | improved |  | loop init/step order |
 | wrSetCourse | AddCourseOutBuoys_ByDifficulty | 51 | struct | 5 | 0x150 | 1 | 2026-11-23 | improved |  | def/buoy order, regs |
 | wrEffects | UpdateRetireSplashParticles | 55 | struct | 5 | 0x3E8 | 1 | 2026-11-23 | improved |  |  |
 | wrjetski | IntegrateHullPointsAndConstraints | 93 | struct | 5 | 0x428 | 1 | 2026-11-24 | improved |  | sqrtf return fmr + regs |
@@ -216,7 +210,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrWeather | UpdateWeatherByLapProgress | 118 | struct | 7 | 0xEC0 | 1 | 2026-11-23 | improved |  | regs + dome loop counter init |
 | wrAudioVisualizer | AudioVisualizerUpdateFire | 61 | struct | 10 | 0x1CC | 1 | 2026-11-23 | improved |  | blur sum order |
 | wrNameEntry | NameEntryDraw | 31 | struct | 11 | 0x4BC | 1 | 2026-11-23 | improved |  | registers, timer clrlwi, fmuls order |
-| wrEffects | DrawJetSkiWakes | 14 | struct | 11 | 0x58C | 1 | 2026-11-24 | improved |  | frame 4+4 short, i/base regs |
 | wrjetski | RecomputeJetSkiBasisFromHullPoints | 89 | struct | 12 | 0x500 | 1 | 2026-11-23 | improved |  | sqrtf register coalescing |
 | wrRainDroplets | UpdateRainDroplets | 59 | struct | 14 | 0x870 | 1 | 2026-11-25 | improved |  | pre-loop scheduling |
 | wrCollision | CollideProbeWithCourseOutBuoys | 114 | struct | 17 | 0x2C0 | 1 | 2026-11-23 | improved |  | probe pos locals |
@@ -281,10 +274,12 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrStatus | UpdateStuntScoreNotifications | 53 | struct | 5 | 0x1B0 | 2 | 2026-11-26 | improved |  | prologue order and regs only |
 | wrCourse | DrawCourseGeometry | 11 | struct | 5 | 0x468 | 2 | 2026-11-27 | improved |  | 9 lines: clamp scheduling, two add operand orders |
 | wrGuiDrawText | DrawTextCenteredX | 11 | struct | 5 | 0x7F4 | 2 | 2026-11-26 | improved |  | color temps scheduling |
+| wrjetskidraw | ParseJsrtplusHeader | 6 | regs |  | 0x74 | 2 | 2026-11-27 | improved |  | registers only |
 | wrMainMenu | GetCourseMovieFilePath | 16 | struct | 6 | 0x1C4 | 2 | 2026-11-27 | improved |  | lwzx vs add+lwz only |
 | wrMainMenu | PickWeatherVariantPerCourse | 24 | struct | 7 | 0x1FC | 2 | 2026-11-27 | improved |  | s32 variant; race extsh placement, frame |
 | wrRider | SolveHandlebarPoleJointsMaybe | 74 | struct | 7 | 0x534 | 2 | 2026-11-27 | improved |  | float regs only |
 | waveDraw | SetupWaterSurfaceDraw | 43 | struct | 7 | 0x1B2C | 2 | 2026-11-27 | improved |  | pool base/0x4330 regs swapped; data pool |
+| wrMainMenu | RecordsCycleCourse | 25 | struct | 8 | 0xC4 | 2 | 2026-11-27 | improved |  | registers only; split-off blr merged |
 | wrParticleTypes | SpawnJetSkiSparkleParticles | 29 | struct | 9 | 0x2F4 | 2 | 2026-11-27 | improved |  | &p->alive held in a register |
 | wrRaceSfx | CalcPositionalSfxParamsMaybe_8003b16c | 9 | regs |  | 0x320 | 2 | 2026-11-23 | improved |  | registers only |
 | wrRiderPose | ComputeRiderLeanPoseBlendMaybe | 11 | struct | 9 | 0x724 | 2 | 2026-11-27 | improved |  | cmpwi copy, final neg reload, frame |

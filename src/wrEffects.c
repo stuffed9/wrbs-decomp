@@ -520,18 +520,17 @@ void UpdateJetSkiWakes(void) {
     }
 }
 
-// TODO: frame 8 bytes short, 4 below `mtx` and 4 above `texObj` (the same split as CpuUpdateRecoveryAndRacerProximity),
-// and `i` and `base` swap registers.
 void DrawJetSkiWakes(void) {
     GXTexObj texObj;
     Mtx mtx;
-    s16 i;
     s16 j;
+    s16 i;
     s16 k;
     s32 base;
     s16 a;
     s16 b;
     s32 numStages;
+    PAD_STACK(4);
 
     DCStoreRangeNoSync(WakeVerts[GameStateFrameCounter & 1],
                        NumCharactersInRace * lbl_806911EC * WAKE_WIDTH * sizeof(Vec));
@@ -588,8 +587,9 @@ void DrawJetSkiWakes(void) {
     GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX1, GX_FALSE, GX_PTIDENTITY);
     GXLoadTexObj(&texObj, GX_TEXMAP0);
     GXLoadTexObj(&ProjectedOverlayTexObj, GX_TEXMAP1);
-    for (base = 0, i = 0; i < NumCharactersInRace; i++, base += MAX_WAKE_LENGTH * WAKE_WIDTH) {
+    for (i = 0; i < NumCharactersInRace; i++) {
         if (WakeStep[i] != -1) {
+            base = i * MAX_WAKE_LENGTH * WAKE_WIDTH;
             for (j = 0; j < lbl_806911EC - WakeStep[i]; j += WakeStep[i]) {
                 a = base + (j + lbl_806911F0) % lbl_806911EC * WAKE_WIDTH;
                 b = base + (j + lbl_806911F0 + WakeStep[i]) % lbl_806911EC * WAKE_WIDTH;
@@ -1235,11 +1235,8 @@ void UpdateJetSkiNozzleJet(void) {
     }
 }
 
-// TODO: the original sets n to 0 after the lbl_806911E4 pointer and steps n before i; swapping the init or the
-// step expressions, or stepping n at the end of the body, doesn't change ours.
 void DrawJetSkiNozzleJet(void) {
     GXTexObj texObj;
-    s32 n;
     s16 j;
     s16 i;
     s16 v;
@@ -1295,9 +1292,9 @@ void DrawJetSkiNozzleJet(void) {
     GXLoadTexMtxImm(WorldToCourseMapTexMtx, GX_TEXMTX0, GX_MTX2x4);
     GXLoadTexObj(&texObj, GX_TEXMAP0);
     GXLoadTexObj(&ProjectedOverlayTexObj, GX_TEXMAP1);
-    for (i = 0, n = 0; i < NumCharactersInRace; i++, n += NUM_NOZZLE_SEGMENTS * 3) {
+    for (i = 0; i < NumCharactersInRace; i++) {
         if (lbl_806911E4[i] != -1) {
-            for (j = 0, v = n; j < NUM_NOZZLE_SEGMENTS - 1; j++, v += 3) {
+            for (j = 0, v = i * NUM_NOZZLE_SEGMENTS * 3; j < NUM_NOZZLE_SEGMENTS - 1; j++, v += 3) {
                 GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 8);
                 GXPosition1x16(v);
                 GXColor1x16(v);
@@ -1456,13 +1453,13 @@ void UpdateRetireSplashParticles(void) {
     }
 }
 
-// TODO: 14 wrong lines: the original's draw loop has a second counter that also steps by 1 (r26 and r25), one more
-// saved register and a frame 8 bytes bigger, so it probably has one more variable.
 void DrawRetireSplashParticles(void) {
     GXTexObj texObj;
-    s16 numStages;
-    SplashParticle* p;
     s16 i;
+    s16 n;
+    SplashParticle* p;
+    s16 numStages;
+    PAD_STACK(4);
 
     DCStoreRangeNoSync(RetireSplashVerts[GameStateFrameCounter & 1], sizeof(RetireSplashVerts[0]));
     DCStoreRangeNoSync(RetireSplashColors[GameStateFrameCounter & 1], sizeof(RetireSplashColors[0]));
@@ -1511,20 +1508,21 @@ void DrawRetireSplashParticles(void) {
     GXLoadTexObj(&texObj, GX_TEXMAP0);
     GXLoadTexObj(&ProjectedOverlayTexObj, GX_TEXMAP1);
     p = RetireSplashParticles;
-    for (i = 0; i < NUM_SPLASH_PARTICLES; i++, p++) {
+    n = 0;
+    for (i = 0; i < NUM_SPLASH_PARTICLES; i++, p++, n++) {
         if (p->life != 0) {
             GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-            GXPosition1x16(i * 4);
-            GXColor1x16(i);
+            GXPosition1x16(n * 4);
+            GXColor1x16(n);
             GXTexCoord1x8(0);
-            GXPosition1x16(i * 4 + 1);
-            GXColor1x16(i);
+            GXPosition1x16(n * 4 + 1);
+            GXColor1x16(n);
             GXTexCoord1x8(1);
-            GXPosition1x16(i * 4 + 2);
-            GXColor1x16(i);
+            GXPosition1x16(n * 4 + 2);
+            GXColor1x16(n);
             GXTexCoord1x8(2);
-            GXPosition1x16(i * 4 + 3);
-            GXColor1x16(i);
+            GXPosition1x16(n * 4 + 3);
+            GXColor1x16(n);
             GXTexCoord1x8(3);
         }
     }
