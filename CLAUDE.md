@@ -105,6 +105,9 @@ The user doesn't run objdiff or work in the tree at the same time, so you can us
   Use it for orientation only, never over the asm.
 - Fix the differences in this order: control flow and call order, then the order of loads and stores, then instruction selection, then registers, then the frame.
   Registers and the frame often fix themselves once the rest is right.
+- **The count is a guide, not the goal.** A change can be right and still raise the count, when it fixes a difference higher in the order above and the registers or the frame shift as a result.
+  Keep it when the asm or the compiler explains it (an operand order, a load order, a branch shape), the count with registers masked doesn't go up, and it invents nothing (no helper or local without other evidence); write both counts in the `TODO`.
+  Otherwise revert it, and note it in the `TODO` as a lead.
 - Make one change at a time and rebuild: small changes have non-local effects on registers and scheduling.
 - Read the whole diff before you act, and work on the biggest cluster first.
 - To map source to asm where there are no anchors, call a temporary `extern void marker__(void);`, then remove it.

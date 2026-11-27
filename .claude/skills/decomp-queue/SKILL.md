@@ -45,6 +45,7 @@ Right after each function, record it, so a session that ends early still leaves 
 
 - Matched: `tools/decomp_queue.py record open <fn>`. The script sees the match and removes the function.
 - Lower count, ideas left: `record improved <fn>`.
+- Higher count from a change kept under "The count is a guide, not the goal" in `CLAUDE.md`: `record improved <fn> --note "<what it fixed>"`.
 - No new idea: `record stuck <fn>`.
 - Only data differs: `record data-blocked <fn> --note "<unit> .data not split"`.
 - A family found: `record <status> <fn> <fn>... --group <name>`.
