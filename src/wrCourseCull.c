@@ -73,8 +73,6 @@ void InitCourseCulling(void) {
     }
 }
 
-// TODO: registers; the original has the direction pointer and Cameras swapped, and the `dir = 0` of the first
-// loop in its own register.
 void UpdateCourseCulling_80090044(void) {
     s32 i;
     s32 j;
@@ -87,6 +85,7 @@ void UpdateCourseCulling_80090044(void) {
     s16 c;
 
     for (i = 0; i < NumHumanPlayers; i++) {
+        Camera* cam = &Cameras[i];
         f32 best = 0.0f;
         Vec pos;
         Vec forward;
@@ -94,25 +93,25 @@ void UpdateCourseCulling_80090044(void) {
 
         for (j = CullCellOffsetsDir[i] = 0; j < 16; j++) {
             s32 angle = (j * 0x1000) / 16;
-            f32 dot = Cameras[i].camForward.x * SinTable[angle & 0xFFF] + Cameras[i].camForward.z * SinTable[(angle + 0x400) & 0xFFF];
+            f32 dot = cam->camForward.x * SinTable[angle & 0xFFF] + cam->camForward.z * SinTable[(angle + 0x400) & 0xFFF];
 
             if (best < dot) {
                 best = dot;
                 CullCellOffsetsDir[i] = j;
             }
         }
-        pos.x = Cameras[i].camPos.x;
-        pos.y = Cameras[i].camPos.y;
-        pos.z = Cameras[i].camPos.z;
-        forward.x = Cameras[i].camForward.x;
-        forward.y = Cameras[i].camForward.y;
-        forward.z = Cameras[i].camForward.z;
-        up.x = Cameras[i].camUp.x;
-        up.y = Cameras[i].camUp.y;
-        up.z = Cameras[i].camUp.z;
-        GetFrustumPlanes(Cameras[i].currentFov, 1.33333f, Cameras[i].nearZ, Cameras[i].farZ, &FrustumPlanesPerCam[i], &pos, &forward, &up);
-        cellX = 16.0f + (Cameras[i].camPos.x - CourseCenterXZ) / 2048.0f;
-        cellZ = 16.0f + (Cameras[i].camPos.z - CourseCenterZ) / 2048.0f;
+        pos.x = cam->camPos.x;
+        pos.y = cam->camPos.y;
+        pos.z = cam->camPos.z;
+        forward.x = cam->camForward.x;
+        forward.y = cam->camForward.y;
+        forward.z = cam->camForward.z;
+        up.x = cam->camUp.x;
+        up.y = cam->camUp.y;
+        up.z = cam->camUp.z;
+        GetFrustumPlanes(cam->currentFov, 1.33333f, cam->nearZ, cam->farZ, &FrustumPlanesPerCam[i], &pos, &forward, &up);
+        cellX = 16.0f + (cam->camPos.x - CourseCenterXZ) / 2048.0f;
+        cellZ = 16.0f + (cam->camPos.z - CourseCenterZ) / 2048.0f;
         level = CullGridCells[(cellZ << 5) + cellX];
         for (j = 0; j < 32; j++) {
             VisibleCellGrid[i][j] = 0;

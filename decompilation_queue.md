@@ -6,15 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-363 functions: 201 open, 70 improved, 92 stuck, 0 data-blocked.
+362 functions: 196 open, 71 improved, 95 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrCourse | DrawCourseGeometry | 144 | struct | 10 | 0x468 | 1 |  | open |  | TODO in the source |
-| wrResult | RaceResultsScreenInit | 26 | struct | 10 | 0x680 | 1 |  | open |  | TODO in the source |
-| wrCourseCull | UpdateCourseCulling_80090044 | 31 | struct | 10 | 0x6A4 | 1 |  | open |  | TODO in the source |
-| wrjetskishadow | RenderP1JetSkiShadowTexture | 10 | regs |  | 0x794 | 1 |  | open |  | TODO in the source |
-| wrEffects | UpdateJetSkiNozzleJet | 136 | struct | 10 | 0x8A0 | 1 |  | open |  | TODO in the source |
 | wrBuoy | DrawDeformableObjsWithVtxAlpha | 11 | frame |  | 0xB0 | 1 |  | open |  | TODO in the source |
 | wrBuoy | DrawDeformableObjsWithoutVtxAlpha | 11 | frame |  | 0xB0 | 1 |  | open |  | TODO in the source |
 | wrMainMenu | GetCourseMovieFilePath | 28 | struct | 11 | 0x1C4 | 1 |  | open |  | TODO in the source |
@@ -289,6 +284,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrGhost | DrawAnimalModel | 8 | struct | 4 | 0x1F4 | 2 | 2026-11-26 | improved |  | registers only |
 | wave | WaveLinearizeTexData | 327 | struct | 4 | 0x4B4 | 2 | 2026-11-26 | improved |  | i in r23 in the original |
 | wrStatus | UpdateStuntScoreNotifications | 53 | struct | 5 | 0x1B0 | 2 | 2026-11-26 | improved |  | prologue order and regs only |
+| wrCourse | DrawCourseGeometry | 11 | struct | 5 | 0x468 | 2 | 2026-11-27 | improved |  | 9 lines: clamp scheduling, two add operand orders |
 | wrGuiDrawText | DrawTextCenteredX | 11 | struct | 5 | 0x7F4 | 2 | 2026-11-26 | improved |  | color temps scheduling |
 | wrMainMenu | PickWeatherVariantPerCourse | 24 | struct | 7 | 0x1FC | 2 | 2026-11-27 | improved |  | s32 variant; race extsh placement, frame |
 | wrRider | SolveHandlebarPoleJointsMaybe | 74 | struct | 7 | 0x534 | 2 | 2026-11-27 | improved |  | float regs only |
@@ -364,6 +360,9 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | AudioSettingsDraw | 10 | frame |  | 0x1E4 | 2 | 2026-11-27 | stuck |  | frame-only, 8 short like many wrMainMenu fns |
 | wave | GetWakeHeightAt | 82 | struct | 10 | 0x208 | 2 | 2026-11-27 | stuck |  | ours factors fracZ out of dist |
 | wrBuoy | InitDeformableObjects | 10 | regs |  | 0x360 | 2 | 2026-11-27 | stuck |  | registers only |
+| wrResult | RaceResultsScreenInit | 26 | struct | 10 | 0x680 | 2 | 2026-11-27 | stuck |  | registers: r28 base for ChampionshipCareerPoints |
+| wrjetskishadow | RenderP1JetSkiShadowTexture | 10 | regs |  | 0x794 | 2 | 2026-11-27 | stuck |  | registers only, last draw loop |
+| wrEffects | UpdateJetSkiNozzleJet | 136 | struct | 10 | 0x8A0 | 2 | 2026-11-27 | stuck |  | FPR colouring rotated by 4, frame 0x38 |
 | wrRaceSfx | EvalSfxCurve | 13 | regs |  | 0x150 | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrAudioVisualizer | AudioVisualizerUpdateBlurWaveform | 128 | struct | 19 | 0x2B8 | 2 | 2026-11-23 | stuck | blur-loops | registers, below pointer induction |

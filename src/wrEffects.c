@@ -1098,6 +1098,9 @@ void DrawJetSkiSprayParticles(s8 opaque) {
 }
 
 // TODO: float registers are coloured differently, `dy` gets an extra fmr, and 0x38 bytes of frame are unexplained
+// The callee-saved FPRs are the original's order rotated by four: 0.8f, 0.5f, 0.6f and `speed` get f31-f28
+// where the original gives them f21-f18. Moving each f32 declaration first or last changes nothing;
+// `if ((dy = ...) < 0.0f)` keeps the fmr. Maybe an inlined helper for the widening (14 words of frame).
 // The jet of a nozzle is a tube of NUM_NOZZLE_SEGMENTS triangles: each frame, every segment moves one step
 // back along the tube with its velocity, and a new segment starts at the nozzle.
 void UpdateJetSkiNozzleJet(void) {

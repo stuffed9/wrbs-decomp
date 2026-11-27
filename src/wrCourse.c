@@ -405,27 +405,33 @@ void UpdateCourseSceneAndCulling(void) {
     UpdateCourseCulling_80090044();
 }
 
-// Keeps a value at 0 or above.
-#define AT_LEAST_0(x) ((x) & ~((x) >> 31))
+// Branchless clamps, as in wave.c.
+#define MAX_ZERO(x) ((x) & ~((x) >> 31))
+#define CLAMP_MAX(x, max) ((max) - MAX_ZERO((max) - (x)))
 
-// TODO: registers, and drawnCells and the arrays above it are 4 bytes off: the original has them 4 mod 8.
-// `range += pass` as its own statement is the only spelling tried that keeps a `range` register.
+// TODO: 11 lines left: the scheduling of the cell clamps in the first loop, and the operand order of
+// `range += pass` (the original adds `pass * 4` first) and of the portal cell index.
+// `range += pass` as its own statement is the only spelling tried that keeps a `range` register;
+// `pass + ...`, `.pass + pass` and `&...pass[pass]` are worse.
+// The 4 bytes of `_` sit above the arrays; which local they belong to is not found (not `visible`).
 void DrawCourseGeometry(void) {
+    SubMeshRange* range;
+    s32 count;
     Scene* scene;
     Camera* cam = &Cameras[PlayerWindowToRender];
     s32 camCellX = 16.0f + (cam->camPos.x - CourseCenterXZ) / 2048.0f;
     s32 camCellZ = 16.0f + (cam->camPos.z - CourseCenterZ) / 2048.0f;
+    s32 i;
+    s32 pass;
+    s32 sceneIdx;
+    s32 total;
     s16 hasPortal;
     s16 portalIdx = 0;
-    s32 i;
-    s32 sceneIdx;
-    s32 pass;
-    s32 total;
+    u8 _[4];
     s32 objs[75];
     s32 portalObjs[20];
     u32 drawnCells[32];
     s8(*offsets)[2];
-    u32* visible;
 
     if (IsDrawingReflection != 0 && CourseSceneQvStruct[1].scenePtr != NULL) {
         sceneIdx = 1;
@@ -443,26 +449,19 @@ void DrawCourseGeometry(void) {
     memset(drawnCells, 0, sizeof(drawnCells));
     memset(portalObjs, -1, sizeof(portalObjs));
 
-    visible = VisibleCellGrid[PlayerWindowToRender];
     offsets = CullCellOffsets[CullCellOffsetsDir[PlayerWindowToRender]];
     for (i = 0; i < 75; i++) {
         s32 x = camCellX + offsets[i][0];
         s32 z = camCellZ + offsets[i][1];
         u32 bit;
 
-        x = 31 - x;
-        x = AT_LEAST_0(x);
-        x = 31 - x;
-        z = 31 - z;
-        z = AT_LEAST_0(z);
-        z = 31 - z;
-        x = AT_LEAST_0(x);
-        z = AT_LEAST_0(z);
+        x = MAX_ZERO(CLAMP_MAX(x, 31));
+        z = MAX_ZERO(CLAMP_MAX(z, 31));
         bit = 1 << x;
-        if ((visible[z] & bit) == 0 || CourseSpatialGrid[sceneIdx][(z << 5) + x] == -1) {
+        if ((VisibleCellGrid[PlayerWindowToRender][z] & bit) == 0 || CourseSpatialGrid[sceneIdx][x + (z << 5)] == -1) {
             objs[i] = -1;
         } else {
-            objs[i] = CourseSpatialGrid[sceneIdx][(z << 5) + x];
+            objs[i] = CourseSpatialGrid[sceneIdx][x + (z << 5)];
             drawnCells[z] |= bit;
         }
     }
@@ -473,15 +472,14 @@ void DrawCourseGeometry(void) {
             s32 j;
 
             for (j = 0; (s16)j < CullPortals[i].count; j++) {
-                s32 x = CullPortals[i].cells[j][0];
                 s32 z = CullPortals[i].cells[j][1];
-                u32 bit = 1 << x;
+                u32 bit = 1 << CullPortals[i].cells[j][0];
 
                 if ((drawnCells[z] & bit) == 0) {
-                    if ((VisibleCellGrid[PlayerWindowToRender][z] & bit) == 0 || CourseSpatialGrid[sceneIdx][(z << 5) + x] == -1) {
+                    if ((VisibleCellGrid[PlayerWindowToRender][z] & bit) == 0 || CourseSpatialGrid[sceneIdx][CullPortals[i].cells[j][0] + (z << 5)] == -1) {
                         portalObjs[j] = -1;
                     } else {
-                        portalObjs[j] = CourseSpatialGrid[sceneIdx][(z << 5) + x];
+                        portalObjs[j] = CourseSpatialGrid[sceneIdx][CullPortals[i].cells[j][0] + (z << 5)];
                         hasPortal = 1;
                     }
                 }
@@ -498,9 +496,7 @@ void DrawCourseGeometry(void) {
                 s32 idx = objs[i];
 
                 if (idx != -1) {
-                    SubMeshRange* range = CourseObjPassRanges[sceneIdx][idx].pass;
-                    s32 count;
-
+                    range = CourseObjPassRanges[sceneIdx][idx].pass;
                     range += pass;
                     count = range->count;
                     if (count != 0) {
@@ -516,9 +512,7 @@ void DrawCourseGeometry(void) {
                     s32 idx = portalObjs[i];
 
                     if (idx != -1) {
-                        SubMeshRange* range = CourseObjPassRanges[sceneIdx][idx].pass;
-                        s32 count;
-
+                        range = CourseObjPassRanges[sceneIdx][idx].pass;
                         range += pass;
                         count = range->count;
                         if (count != 0) {

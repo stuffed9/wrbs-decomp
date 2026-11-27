@@ -783,6 +783,9 @@ void ResultStateDraw(void) {
 }
 
 // TODO: 26 wrong lines: the original keeps &ChampionshipCareerPoints in r28 and reloads [3]; ours caches &[3].
+// ChampionshipResultsUpdate's same four lines compile like ours in the original too.
+// Tried: an `s32* career` local (set before the `if` or at the use), and reusing `bestLap` or `i` for
+// careerPoints and totalTimeMs (no change); rewrite_search finds nothing.
 void RaceResultsScreenInit(void) {
     s32 i;
     s32 bestLap;

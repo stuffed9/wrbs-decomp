@@ -79,6 +79,8 @@ void FreeJetSkiShadow(void) {
 // TODO: register allocation in the last draw loop: the original has the LOD table address, count
 // and the submesh counter in r30, r29, r28; ours in r29, r28, r30. With j as that loop's counter
 // instead of i, more registers differ.
+// Also tried: a new counter `k` at every declaration position, `i`/`j` as the outer counter with
+// `first` as the start, every position of `i` and of `j`, and rewrite_search (nothing).
 void RenderP1JetSkiShadowTexture(void) {
     Mtx mv;
     Mtx44 proj;
