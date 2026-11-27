@@ -7401,7 +7401,10 @@ void UpdateButtonBitmasks(void) {
     }
 }
 
-// TODO: frame-only: the original's frame is 8 bytes bigger (the color at 0x18, ours at 0x10).
+// TODO: frame-only: the original's frame is 8 bytes bigger, and the 8 bytes are at the bottom, below the two
+// GXColor argument copies (0x10/0x14, ours 0x8/0xC). PAD_STACK(8) at the top, in the music blocks or in the
+// OSPanic block puts them above the copies; a second GXColor local, a size local, inline helpers for
+// the music track or the allocation did not help.
 void InitCourseMenu(void) {
     GXColor black = { 0, 0, 0, 0xFF };
     s32 track;
@@ -8909,9 +8912,12 @@ void RecordsDrawStuntScores(void) {
     }
 }
 
-// TODO: frame-only, 0x50 bytes bigger than ours (an inlined helper with a buffer?).
+// TODO: frame-only: PAD_STACK stands in for 0x50 unexplained frame bytes, below the conversion slot (an inlined
+// helper with a buffer?). Every placement of the padding matches, and so does an unused `char str[80]`;
+// `char str[64]` like the other records functions' leftovers is 0x10 short.
 void RecordsMenuDraw(void) {
     s16 i;
+    PAD_STACK(0x50);
 
     WaveBGDraw();
     Setup2DRenderState();

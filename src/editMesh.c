@@ -345,6 +345,8 @@ s32 EditMeshMakeObjSetupDL(Scene* scene, GeomStruct* obj, DisplayList** recordP,
 }
 
 // TODO: registers (obj and buf are swapped). The size of raw is a guess: only its start and the frame are known.
+// Same symptom as EditMeshMakeObjSetupDL: obj ranks above the locals. Tried: buf as an initializer, declared
+// before raw, set before GXSetNumChans, a size local for 0x1000, rewrite_search.
 s32 GetSetupDLSizeForObject(Scene* scene, GeomStruct* obj) {
     u8 raw[0x1040];
     u8* buf;

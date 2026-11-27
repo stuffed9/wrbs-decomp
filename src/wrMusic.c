@@ -235,6 +235,8 @@ int GetMusicTrackFileIdx(int trackIdx) {
 }
 
 // TODO: registers differ: the original keeps fileIdx in r9 and the &pending.fileIdx pointer in r8
+// Tried: u8/s16 fileIdx, the declarations swapped, fileIdx assigned after the DVD entry check,
+// GetMusicTrackFileIdx, rewrite_search, 3 minutes of permuter.
 void PlayMusicStream(int trackIdx, int volume, int fadeInFrames, int flags) {
     int fileIdx;
     int queueOnly;

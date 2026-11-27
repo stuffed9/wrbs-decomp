@@ -73,6 +73,8 @@ By hand.
 - **A branchless clamp whose first `andc` result has its own register is two variables, raw and clamped** (`tx = MAX_ZERO(u); tx = w - 1 - MAX_ZERO(w - 1 - tx);`, SampleOverlayTexAlphaAt).
 - **A branchless clamp where every step (`subfic`, `andc`, `subfic`, `andc`) writes a new register is one nested expression**, not one statement per step.
   Seen here: `x = MAX_ZERO(CLAMP_MAX(x, 31));` where `x = 31 - x; x = MAX_ZERO(x); x = 31 - x; x = MAX_ZERO(x);` wrote each step back into `x`'s register (DrawCourseGeometry, 14 wrong lines to 9).
+- **Two clamps in one index, with the first one's steps scheduled before the second's but its result as the second operand of the `add`, mean their `ABS` steps were statements before the index.**
+  Seen here: `ix = ABS(ix); iz = ABS(iz);` then `table[(63 - MAX_ZERO(63 - iz)) * 64 + (63 - MAX_ZERO(63 - ix))]` (WavePatch_ComputeNormals, 74 to 65, and 12 to 1 with registers masked); with `ABS` inside the index, either term order put the `add` operands or the steps in the wrong order.
 - **A global clamped in a register and stored once after both bounds is a ternary chain**: `g = g < 0 ? 0 : (g > 17 ? 17 : g);` (UpdateCourseOutBuoys); `if`/`else if` stores in each branch.
 - **A pointer chosen by an `if`/`else` with `addi r0; mr r29, r0` is a ternary**: `volTab = voltab_index == 0 ? VolTab : DspDLSVolTab;` (SalCalcVolume, 121 to 14).
 - **A ternary on a field also saved in another local, with a copy before the branch, is the field read again in the ternary**: `committed = jetSki->committedCharacter; c = NextGameState == 10 ? 0 : jetSki->committedCharacter;` (UpdateJetSkiPhysicsParamsAndTricks, 3 to 0).

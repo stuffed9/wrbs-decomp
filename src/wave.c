@@ -1946,7 +1946,10 @@ static void WavePatch_FadeEdgeRingsMaybe(WavePatch* patch) {
     }
 }
 
-// TODO: scheduling and registers differ, the original's frame is 8 bytes smaller (74 lines).
+// TODO: registers differ (65 lines); with registers masked only one instruction is left: the original copies
+// `start` into `col` (`addi r7, r9, 0`) and keeps using `start` for the strength-reduced pointers.
+// Tried: end/start computed after verts, `for (col = start, end = ...)`, no `start`, `start + 1` in the loop,
+// the end inline in the condition, declaration orders.
 static void WavePatch_ComputeNormals(WavePatch* patch) {
     s32 row;
     s32 col;
@@ -1973,7 +1976,9 @@ static void WavePatch_ComputeNormals(WavePatch* patch) {
             dz = 0.5f * (verts[col - dim].y - verts[col + dim].y) / 64.0f;
             ix = 31.0f * dx;
             iz = 31.0f * dz;
-            scale = lbl_803935EC[(63 - MAX_ZERO(63 - ABS(iz))) * 64 + (63 - MAX_ZERO(63 - ABS(ix)))];
+            ix = ABS(ix);
+            iz = ABS(iz);
+            scale = lbl_803935EC[((63 - MAX_ZERO(63 - iz)) * 64) + (63 - MAX_ZERO(63 - ix))];
             n[col * 3].x = scale * dx;
             n[col * 3].y = scale;
             n[col * 3].z = scale * dz;
