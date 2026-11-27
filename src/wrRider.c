@@ -777,7 +777,10 @@ void SolveHandlebarPoleJointsMaybe(s32 playerId) {
     }
 }
 
-// TODO: 9 lines left: the original sets up the counter (`li r0, 3; mtctr`) before the JetSkis address.
+// TODO: 9 lines left: the original sets up the counter (`li r0, 3; mtctr`) before the JetSkis address, which it
+// builds in r4/r5 where ours uses r0. Tried: declaration orders, `JetSkis + playerId`, links from
+// `JetSkis[playerId]`, no links local, a stepped links pointer, s16/u8 counters, JetSkis[playerId] at each use,
+// rewrite_search and the permuter (both only reach it by reading links or jetSki uninitialized).
 void InitRiderJointLinks(s32 playerId) {
     JetSki* jetSki = &JetSkis[playerId];
     RiderJointLink* links = jetSki->riderLinks;

@@ -2119,7 +2119,9 @@ void DrawMultiplayerResultsScreen(void) {
     }
 }
 
-// TODO: 7 wrong lines: the original's unrolled loop has no entry check before the first 8 stores.
+// TODO: 7 wrong lines: the original's unrolled loop has no entry check, but keeps a `li r6, 8; cmpwi r6, 16; bgt`
+// between the two blocks of 8 stores. `s32 i` keeps the entry check and folds the middle one, `int i` folds both.
+// Tried: `i < 17`, `s16`/`u16`/`u8`/`u32` counters, `while` and `do`/`while` forms, rewrite_search.
 void NewRecordScreenInit(void) {
     GXColor white = { 0xFF, 0xFF, 0xFF, 0xFF };
     s32 i;

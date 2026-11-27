@@ -6,15 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-380 functions: 245 open, 55 improved, 80 stuck, 0 data-blocked.
+380 functions: 240 open, 57 improved, 83 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrStatus | UpdateStuntScoreNotifications | 63 | struct | 7 | 0x1B0 | 1 |  | open |  | TODO in the source |
-| wrResult | NewRecordScreenInit | 7 | struct | 7 | 0x1B8 | 1 |  | open |  | TODO in the source |
-| wave | WaveZone_SampleSimHeight | 37 | struct | 7 | 0x1C0 | 1 |  | open |  | TODO in the source |
-| wrMainMenu | DrawExhibitionCourseSelect | 7 | struct | 7 | 0x1F0 | 1 |  | open |  | TODO in the source |
-| wrRider | InitRiderJointLinks | 9 | struct | 7 | 0x1F8 | 1 |  | open |  | TODO in the source |
 | wrMainMenu | PickWeatherVariantPerCourse | 51 | struct | 7 | 0x1FC | 1 |  | open |  | TODO in the source |
 | waveBG | WaveBG_AddRippleFromTexture | 48 | struct | 7 | 0x210 | 1 |  | open |  | TODO in the source |
 | waveBG | WaveBGEnd | 7 | regs |  | 0x2B8 | 1 |  | open |  | TODO in the source |
@@ -327,11 +322,13 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMemCard | DrawSaveSlotPanel | 13 | struct | 3 | 0x364 | 2 | 2026-11-26 | improved |  | x vs slot*4 registers, x += 0x1B folded |
 | wrGhost | DrawAnimalModel | 8 | struct | 4 | 0x1F4 | 2 | 2026-11-26 | improved |  | registers only |
 | wave | WaveLinearizeTexData | 327 | struct | 4 | 0x4B4 | 2 | 2026-11-26 | improved |  | i in r23 in the original |
+| wrStatus | UpdateStuntScoreNotifications | 53 | struct | 5 | 0x1B0 | 2 | 2026-11-26 | improved |  | prologue order and regs only |
 | wrGuiDrawText | DrawTextCenteredX | 11 | struct | 5 | 0x7F4 | 2 | 2026-11-26 | improved |  | color temps scheduling |
 | wrRaceSfx | CalcPositionalSfxParamsMaybe_8003b16c | 9 | regs |  | 0x320 | 2 | 2026-11-23 | improved |  | registers only |
 | wrSound | LoadSoundVolumeTables | 11 | regs |  | 0xE8 | 2 | 2026-11-26 | improved |  | registers only (i/file r6/r7) |
 | wrBuoy | DrawStaticBreakableGeometry | 11 | regs |  | 0x12C | 2 | 2026-11-26 | improved |  | registers in the second loop |
 | wrAudioVisualizer | AudioVisualizerInit | 12 | regs |  | 0x28C | 2 | 2026-11-23 | improved | texel-copy-loop | registers only, GetTexel colouring |
+| wave | WaveZone_SampleSimHeight | 25 | struct | 14 | 0x1C0 | 2 | 2026-11-26 | improved |  | scheduling of the frac masks, stack slots |
 | wrjetskidraw | UpdateDolphinModeAnim | 14 | regs |  | 0x3D8 | 2 | 2026-11-26 | improved |  | registers only |
 | waveDraw | InitWaterRadialGradientTex | 14 | regs |  | 0x440 | 2 | 2026-11-26 | improved | water-gradient | float regs (dist f11 vs f9) |
 | wrJetSkiCpu | GetCpuRubberBandSpeedFactor | 95 | struct | 18 | 0x3C0 | 2 | 2026-11-25 | improved |  | full/onRamp helper gives the mr; registers left |
@@ -383,6 +380,9 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrSetCourse | InitJumpQv | 6 | regs |  | 0xD8 | 2 | 2026-11-26 | stuck |  | registers only |
 | wrCollision | CollideHullWithStaticWalls | 6 | frame |  | 0x278 | 2 | 2026-11-26 | stuck |  | frame-only, 8 too big |
 | binView | SetAnimatedMaterialTextures | 67 | struct | 6 | 0x5A0 | 2 | 2026-11-26 | stuck |  | registers, lhz vs lhzx for colorIdx |
+| wrResult | NewRecordScreenInit | 7 | struct | 7 | 0x1B8 | 2 | 2026-11-26 | stuck |  | unrolled loop guard placement |
+| wrMainMenu | DrawExhibitionCourseSelect | 7 | struct | 7 | 0x1F0 | 2 | 2026-11-27 | stuck |  | frame-only, like the other course-select draws |
+| wrRider | InitRiderJointLinks | 9 | struct | 7 | 0x1F8 | 2 | 2026-11-27 | stuck |  | scheduling of the loop counter setup |
 | wrRaceSfx | EvalSfxCurve | 13 | regs |  | 0x150 | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrAudioVisualizer | AudioVisualizerUpdateBlurWaveform | 128 | struct | 19 | 0x2B8 | 2 | 2026-11-23 | stuck | blur-loops | registers, below pointer induction |

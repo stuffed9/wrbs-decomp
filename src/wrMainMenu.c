@@ -7140,7 +7140,9 @@ void DrawMultiplayerCourseSelect(void) {
     MenuFadeAlpha = 255;
 }
 
-// TODO: frame-only, 0x28 bytes bigger, with the color's argument copy just above it.
+// TODO: frame-only, 0x28 bytes bigger, with the color's argument copy just above it (see DrawFreeRoamCourseSelect).
+// The original has waves and weather at 0xC/0xE, 0x24 unexplained bytes, then white at 0x34 and its copy at 0x38.
+// Tried: the movie block as a `static inline` with a GXColor parameter (with and without the if): same frame.
 void DrawExhibitionCourseSelect(void) {
     GXColor white = { 255, 255, 255, 255 };
     s16 weather;

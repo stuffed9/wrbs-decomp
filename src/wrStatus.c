@@ -3071,14 +3071,15 @@ void DrawStuntScoreNotifications(s16 player, s16 x, s16 y) {
     }
 }
 
-// TODO: registers and scheduling: the original computes `n` first and keeps it in r3, and builds the four score
-// addresses in another order. The control flow matches.
+// TODO: registers and scheduling in the prologue only: the original computes `n` first (in r3) and loads
+// StuntModeRingScorePlayer1@ha before the other three addresses. Tried: every switch case order, the total
+// score update after the switch (both worse).
 void UpdateStuntScoreNotifications(s16 player) {
-    StuntScoreNotification* n = StuntScoreNotifications[player];
     s16 i;
-    s32 dx;
+    StuntScoreNotification* n = StuntScoreNotifications[player];
+    s16 dx;
 
-    for (i = 0; i < 4; i++, n++) {
+    for (i = 0; i < 4; n++, i++) {
         if (n->kind == 0) {
             continue;
         }

@@ -1380,7 +1380,9 @@ s32 WaveZone_SampleStaticGrid(WaveZone* zone, s32* grid, s32 x, s32 z, s32 reuse
            12;
 }
 
-// TODO: the original converts fx to int twice early and schedules the loads differently (37 lines).
+// TODO: 25 lines: the original stores the two conversions of fx in the other stack slots (cellX's at 0x18) and
+// masks fracX and fracZ late, next to their uses. Tried: the masks as `&= 0x3F` after `cell` (like
+// WaveZone_SampleStaticGrid), fracX before cellX, iz before cellX (all worse).
 s32 WaveZone_SampleSimHeight(WaveZone* zone, s32 x, s32 z) {
     s32 gx;
     s32 gz;
@@ -1388,8 +1390,8 @@ s32 WaveZone_SampleSimHeight(WaveZone* zone, s32 x, s32 z) {
     s32 iz;
     s32 cellX;
     s32 cellZ;
-    s32 fracX;
     s32 fracZ;
+    s32 fracX;
     WaveCell* cell;
 
     if (x < zone->minX || x > zone->maxX || z < zone->minZ || z > zone->maxZ || zone->currentWaveHeight < 1.0f) {
@@ -1401,6 +1403,8 @@ s32 WaveZone_SampleSimHeight(WaveZone* zone, s32 x, s32 z) {
     cellX = ((s32)fx >> 6) + zone->gridPadding;
     iz = zone->worldToGridZ_X * gx + zone->worldToGridZ_Z * gz;
     cellZ = (iz >> 6) + zone->gridPadding;
+    fracX = (s32)fx & 0x3F;
+    fracZ = iz & 0x3F;
     if (cellX < 0 || cellX > zone->paddedGridWidth - 2) {
         return -10000;
     }
@@ -1408,8 +1412,6 @@ s32 WaveZone_SampleSimHeight(WaveZone* zone, s32 x, s32 z) {
         return -10000;
     }
     cell = (WaveCell*)zone->cells + zone->paddedGridWidth * cellZ + cellX;
-    fracX = (s32)fx & 0x3F;
-    fracZ = iz & 0x3F;
     return ((64 - fracZ) * (cell[0].height * (64 - fracX) + cell[1].height * fracX) +
             fracZ * ((64 - fracX) * cell[zone->paddedGridWidth].height) +
             fracZ * (fracX * cell[zone->paddedGridWidth + 1].height)) >>
