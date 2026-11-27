@@ -1395,27 +1395,29 @@ void CommitDeformableObjVerts(void) {
     }
 }
 
-// TODO: frame only: the original frame is 8 bytes bigger.
 void DrawDeformableObjsWithoutVtxAlpha(void) {
     s32 i;
     Scene* scene = DeformableGeometryQvStruct.scenePtr;
 
     GXLoadPosMtxImm(CurViewMtx, GX_PNMTX0);
     for (i = 0; i < scene->numObjects; i++) {
-        if (DeformableObjVisibleForPlayer[PlayerWindowToRender][i] && !DeformableObjHasVtxAlpha[i]) {
+        s8* visible = DeformableObjVisibleForPlayer[PlayerWindowToRender];
+
+        if (visible[i] && !DeformableObjHasVtxAlpha[i]) {
             DrawQvMeshObject(&DeformableGeometryQvStruct, i);
         }
     }
 }
 
-// TODO: frame only: the original frame is 8 bytes bigger.
 void DrawDeformableObjsWithVtxAlpha(void) {
     s32 i;
     Scene* scene = DeformableGeometryQvStruct.scenePtr;
 
     GXLoadPosMtxImm(CurViewMtx, GX_PNMTX0);
     for (i = 0; i < scene->numObjects; i++) {
-        if (DeformableObjVisibleForPlayer[PlayerWindowToRender][i] && DeformableObjHasVtxAlpha[i]) {
+        s8* visible = DeformableObjVisibleForPlayer[PlayerWindowToRender];
+
+        if (visible[i] && DeformableObjHasVtxAlpha[i]) {
             DrawQvMeshObject(&DeformableGeometryQvStruct, i);
         }
     }

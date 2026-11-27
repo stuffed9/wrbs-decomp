@@ -17,6 +17,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **`fmuls` with the constant as the second operand is a division by a power of two.**
   MWCC puts a literal first in a multiplication whichever way the source has it, so `(x / 2.7f) * 0.25f` and `0.25f * (x / 2.7f)` both give `fmuls fD, fConst, fX`.
   Seen here: `x / 2.7f / 4` gave the original's `fmuls fD, fX, fConst` with 0.25 in `.sdata2` (InitJetSkiTuningFromCharacter, 14 to 0).
+- **The operands of a float `*` or `+` in the asm are in tree order after the frontend's `optimizecomm` (`CExpr.c` in refs/mwcc), which puts the cheaper operand first.**
+  So `fmuls fD, fBig, fLoad` (the long subexpression first) can't come from `big * Array[i]` in one expression, which gives `fmuls fD, fLoad, fBig`: the long part was a local, which costs less than the load.
+  Seen here: `bob = (speedScale - 1.0f) * (...); return ... + bob * RiderBobAmp[playerId] * SinTable[...]` gave the original's operand order of both multiplies (ApplyRiderBobMaybe; registers still differ).
 - **`fctiwz; stfd; lwz; extsb; stb` (an `extsb` before a byte store of a float) is an `(s32)` cast stored to an `s8`.**
   Seen here: `s->speedLevel = (s32)(2.16f * ski->curSpeed);` with an `s8` field gave the `extsb`, and the same without the cast (or with `(s8)`, `(char)`, `(u8)`) stored the converted word directly (UpdateRacerEngineAndImpactSfx).
 - **`x += -2.0f` vs `x -= 2.0f`**: the first gives `fadds` with a `-2.0` constant, the second `fsubs` with `2.0` (UpdateLighthouseBeam).

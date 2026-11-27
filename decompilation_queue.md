@@ -6,16 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-362 functions: 196 open, 71 improved, 95 stuck, 0 data-blocked.
+359 functions: 190 open, 73 improved, 96 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrBuoy | DrawDeformableObjsWithVtxAlpha | 11 | frame |  | 0xB0 | 1 |  | open |  | TODO in the source |
-| wrBuoy | DrawDeformableObjsWithoutVtxAlpha | 11 | frame |  | 0xB0 | 1 |  | open |  | TODO in the source |
-| wrMainMenu | GetCourseMovieFilePath | 28 | struct | 11 | 0x1C4 | 1 |  | open |  | TODO in the source |
-| wrRiderPose | ApplyRiderBobMaybe | 22 | struct | 11 | 0x1EC | 1 |  | open |  | TODO in the source |
-| wrMainMenu | DrawFreeRoamCourseSelect | 16 | struct | 11 | 0x210 | 1 |  | open |  | TODO in the source |
-| binView | BinViewMakeObjSetupDL | 51 | struct | 11 | 0x2D8 | 1 |  | open |  | TODO in the source |
 | wrEffects | DrawRetireSplashParticles | 14 | struct | 11 | 0x49C | 1 |  | open |  | TODO in the source |
 | waveBG | DrawOceanWaterMeshStrip_800156f8 | 35 | struct | 11 | 0x504 | 1 |  | open |  | TODO in the source |
 | wrjetskidraw | ParseJsrtplusHeader | 19 | struct | 12 | 0x74 | 1 |  | open |  | TODO in the source |
@@ -274,6 +268,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrRaceLogic | AwardStuntTurboMaybe | 8 | struct | 1 | 0x7DC | 2 | 2026-11-25 | improved |  | cancan branch mr, see rider-anim-last-frame |
 | waveBG | WaveBG_AddRippleFromTexture | 43 | struct | 2 | 0x210 | 2 | 2026-11-27 | improved |  | PAD_STACK(8); registers left |
 | binView | loadBinScene | 18 | struct | 2 | 0x2A0 | 2 | 2026-11-26 | improved |  | size/string base regs swapped |
+| binView | BinViewMakeObjSetupDL | 2 | struct | 2 | 0x2D8 | 2 | 2026-11-27 | improved |  | one mr of records2End left |
 | wrSpatialSound | UpdateSoundSpatialization | 16 | struct | 2 | 0x354 | 2 | 2026-11-23 | improved |  | inst/pan registers swapped, 2 lines besides |
 | wave | WavePatch_ApplyWaveZones | 39 | struct | 2 | 0x36C | 2 | 2026-11-26 | improved |  | col increment order, registers |
 | wrTutorial | ShowTutorialControlHints | 13 | struct | 3 | 0xFC | 2 | 2026-11-26 | improved |  | registers, addi vs lbzu for alpha |
@@ -286,6 +281,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrStatus | UpdateStuntScoreNotifications | 53 | struct | 5 | 0x1B0 | 2 | 2026-11-26 | improved |  | prologue order and regs only |
 | wrCourse | DrawCourseGeometry | 11 | struct | 5 | 0x468 | 2 | 2026-11-27 | improved |  | 9 lines: clamp scheduling, two add operand orders |
 | wrGuiDrawText | DrawTextCenteredX | 11 | struct | 5 | 0x7F4 | 2 | 2026-11-26 | improved |  | color temps scheduling |
+| wrMainMenu | GetCourseMovieFilePath | 16 | struct | 6 | 0x1C4 | 2 | 2026-11-27 | improved |  | lwzx vs add+lwz only |
 | wrMainMenu | PickWeatherVariantPerCourse | 24 | struct | 7 | 0x1FC | 2 | 2026-11-27 | improved |  | s32 variant; race extsh placement, frame |
 | wrRider | SolveHandlebarPoleJointsMaybe | 74 | struct | 7 | 0x534 | 2 | 2026-11-27 | improved |  | float regs only |
 | waveDraw | SetupWaterSurfaceDraw | 43 | struct | 7 | 0x1B2C | 2 | 2026-11-27 | improved |  | pool base/0x4330 regs swapped; data pool |
@@ -307,7 +303,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | editMesh | DrawQvGeomSubMeshRangeSorted | 15 | struct | 1 | 0x110 | 2 | 2026-11-25 | stuck |  | registers only |
 | wrMainMenu | CourseSelectCycleWeather | 2 | struct | 1 | 0x124 | 2 | 2026-11-25 | stuck |  | one extsh |
 | waveDraw | AddEnvMapTevStage | 2 | struct | 1 | 0x128 | 2 | 2026-11-25 | stuck |  | TODO in the source |
-| binView | GetSizeOfSetupDLListP | 3 | struct | 1 | 0x1D0 | 2 | 2026-11-25 | stuck |  | TODO in the source |
 | waveDraw | AddWaterClipTevStages | 25 | struct | 1 | 0x1D4 | 2 | 2026-11-25 | stuck |  | registers only; near-match needs invented locals |
 | waveBG | WaveBGUpdateProgressiveScanPrompt | 4 | struct | 1 | 0x360 | 2 | 2026-11-25 | stuck |  | only a cast fixes the missing CSE |
 | wrMainMenu | CharacterSelectUpdate | 1 | struct | 1 | 0xD2C | 2 | 2026-11-25 | stuck |  | one clrlwi before PlaySfx |
@@ -363,6 +358,8 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrResult | RaceResultsScreenInit | 26 | struct | 10 | 0x680 | 2 | 2026-11-27 | stuck |  | registers: r28 base for ChampionshipCareerPoints |
 | wrjetskishadow | RenderP1JetSkiShadowTexture | 10 | regs |  | 0x794 | 2 | 2026-11-27 | stuck |  | registers only, last draw loop |
 | wrEffects | UpdateJetSkiNozzleJet | 136 | struct | 10 | 0x8A0 | 2 | 2026-11-27 | stuck |  | FPR colouring rotated by 4, frame 0x38 |
+| wrRiderPose | ApplyRiderBobMaybe | 24 | struct | 11 | 0x1EC | 2 | 2026-11-27 | stuck |  | float regs/scheduling of the return |
+| wrMainMenu | DrawFreeRoamCourseSelect | 16 | struct | 11 | 0x210 | 2 | 2026-11-27 | stuck |  | frame 0x30 short; inline lead in DrawExhibitionCourseSelect TODO |
 | wrRaceSfx | EvalSfxCurve | 13 | regs |  | 0x150 | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrAudioVisualizer | AudioVisualizerUpdateBlurWaveform | 128 | struct | 19 | 0x2B8 | 2 | 2026-11-23 | stuck | blur-loops | registers, below pointer induction |

@@ -839,15 +839,16 @@ void ExitCurrentMenu(void) {
     }
 }
 
-// TODO: the original loads the paths with lwzx (ours: add, lwz) and sign-extends difficulty after the free roam
-// overrides, which hints at an s16, but s16 gets a copy of it and many more register differences than s32.
+// TODO: the original loads the paths with lwzx (ours: add, lwz 0x0) and one register differs at the top.
+// In refs/mwcc Operands_Add, lwzx needs the row address as a plain register, but ours is reg+0.
+// Tried: a char** row local (copy-propagated away), the definition's [10][15] shape, other element types,
+// one return at the end, rewrite_search.
 char* GetCourseMovieFilePath(void) {
-    s32 difficulty;
     s16 course;
     s16 weather;
+    s16 difficulty;
 
-    difficulty = GameKind.difficulty;
-    course = CourseMenuOrder[CourseSelectStates[difficulty].courseSelection];
+    course = CourseMenuOrder[CourseSelectStates[GameKind.difficulty].courseSelection];
     if (IsExhibition) {
         return "Movies/dolphin.mvm";
     }
@@ -856,6 +857,7 @@ char* GetCourseMovieFilePath(void) {
     }
     if (GameKind.kind == 4) {
         weather = lbl_802C9FC4[course][20].weatherType;
+        difficulty = GameKind.difficulty;
         if (course == 1) {
             difficulty = 2;
         } else if (course == 8) {
@@ -868,9 +870,10 @@ char* GetCourseMovieFilePath(void) {
         return MovieFilePathList[course][weather][difficulty];
     }
     if (GameKind.kind == 2 || (GameKind.unk10 == 1 && GameKind.kind == 3)) {
-        return MovieFilePathList[course][lbl_802C9FC4[course][lbl_802CD2A0[course][difficulty]].weatherType][difficulty];
+        weather = lbl_802C9FC4[course][lbl_802CD2A0[course][GameKind.difficulty]].weatherType;
+        return MovieFilePathList[course][weather][GameKind.difficulty];
     }
-    return MovieFilePathList[course][lbl_80690AA8[WeatherOrRaceIndex]][difficulty];
+    return MovieFilePathList[course][lbl_80690AA8[WeatherOrRaceIndex]][GameKind.difficulty];
 }
 
 void GetCourseSfxEnvIdsMaybe_8009b9e0(s16 race, s16* waves, s16* weather) {
@@ -6922,8 +6925,9 @@ void DrawStuntModeCourseSelectFadeOut(void) {
     }
 }
 
-// TODO: the original's frame is 0x30 bytes bigger, with the color's argument copy just above it (like an inline
-// with a GXColor parameter?), and it computes the CourseSelectStates address in other registers.
+// TODO: the original's frame is 0x30 bytes bigger, with the color's argument copy just above it, and it computes the
+// CourseSelectStates address in other registers.
+// The copy above white hints that white and the DrawTHPMovie call were in an inline: see DrawExhibitionCourseSelect.
 void DrawFreeRoamCourseSelect(void) {
     GXColor white = { 255, 255, 255, 255 };
     s16 weather;
@@ -7145,6 +7149,10 @@ void DrawMultiplayerCourseSelect(void) {
 // TODO: frame-only, 0x28 bytes bigger, with the color's argument copy just above it (see DrawFreeRoamCourseSelect).
 // The original has waves and weather at 0xC/0xE, 0x24 unexplained bytes, then white at 0x34 and its copy at 0x38.
 // Tried: the movie block as a `static inline` with a GXColor parameter (with and without the if): same frame.
+// A `static inline` with white declared inside it and the whole if puts the copy above white, like the original
+// (an inline's locals land in reverse order), and the waves/weather part as a second inline
+// puts them at the bottom, like the original; the 0x24 bytes between are still missing, so both were left out.
+// Constant-argument sprite or header helpers add no slots.
 void DrawExhibitionCourseSelect(void) {
     GXColor white = { 255, 255, 255, 255 };
     s16 weather;

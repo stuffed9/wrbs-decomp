@@ -63,6 +63,10 @@ A named local ranks below every temp, so adding or removing one moves a value's 
   Seen here: SeqStop and SeqPause matched with the two note-killing loops in `static inline void KillNotes(SEQ_INSTANCE* seq)`, as in the reference decomp.
 - **An `fmr` before the inline `sqrtf`'s zero test, where the original has none, means the argument's variable lives on after the call**: the original puts the root in the argument's register when that variable dies there.
   Seen here: a separate variable for each of BuildHoldOnPose's two shoulder tests removed the copies (734 to 516).
+- **An object pointer that the original uses as the first loop's step pointer (`addi r5, r5, 0xc` on it), with `lwzx r0; cmplwi r0; mr rX, r0` in the second loop, is two variables: a block-scope local in the first loop and a function-level one in the second.**
+  One variable for both loops copies the pointer into a new step register in the first and loads straight into its register in the second.
+  Seen here: `GeomStruct* geom = scene->objectPtrArray[i];` in the counting loop matched GetSizeOfSetupDLListP (5 to 0) and took BinViewMakeObjSetupDL most of the way, together with the two items below.
+- **A field load kept in `r3` with a copy (`lwz r3, 0x8(r3); addi r27, r3, 0`) and passed to a call after a loop, where ours reloads or moves it, is the field written again in the call argument**: `DCFlushRange(qv->scenePtr, ...)` after `scene = qv->scenePtr;`, which CSE turns into a temp (BinViewMakeObjSetupDL, 40 to 17 wrong lines; then a declaration order from rewrite_search, 17 to 2).
 - **Not solved: a value that gets a higher register than the temps around it** (`committed` in UpdateJetSkiPhysicsParamsAndTricks, later fixed by a re-read in the ternary: see [Clamps and ternaries](regalloc-case-log-2.md#clamps-and-ternaries)).
 
 ## Pointer locals vs indexing

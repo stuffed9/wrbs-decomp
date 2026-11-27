@@ -848,12 +848,14 @@ void GetFrustumPlanes(f32 fov, f32 aspect, f32 nearZ, f32 farZ, FrustumPlanes* o
     }
 }
 
-// TODO: registers, and scene stays in r3 until after the count loop in the original.
+// TODO: the original computes records2End into r0 at the end of the limit if/else and copies it to its register
+// after the loop setup (`add r0, r25, r29` ... `mr r22, r0`); ours adds into the register directly.
+// Tried: records2End computed elsewhere (before the limit, in the for init, from record or setupDLListP), from count,
+// written in the call, chained with record2.
 s32 BinViewMakeObjSetupDL(QvStruct* qv, s32 size) {
     Scene* scene = qv->scenePtr;
     s32 i;
-    GeomStruct* obj;
-    s32 count;
+    u8* limit;
     s32 j;
     s32 kind;
     s32 mat;
@@ -861,21 +863,23 @@ s32 BinViewMakeObjSetupDL(QvStruct* qv, s32 size) {
     DisplayList* record;
     DisplayList* record2;
     DisplayList* recordsEnd;
+    s32 count;
+    GeomStruct* obj;
     DisplayList* records2End;
-    u8* limit;
     s32 recordsSize;
     s32 ret;
 
     for (i = count = 0; i < scene->numObjects; i++) {
-        obj = (GeomStruct*)scene->objectPtrArray[i];
-        if (obj == NULL) {
+        GeomStruct* geom = (GeomStruct*)scene->objectPtrArray[i];
+
+        if (geom == NULL) {
             continue;
         }
-        kind = obj->type & 0xFF;
+        kind = geom->type & 0xFF;
         if (kind == 0 || kind == 5 || kind == 6) {
-            for (j = 0; j < obj->numSubMeshes; j++) {
-                if (obj->subMeshes[j].dlSize32 != 0) {
-                    mat = obj->subMeshes[j].materialIdx;
+            for (j = 0; j < geom->numSubMeshes; j++) {
+                if (geom->subMeshes[j].dlSize32 != 0) {
+                    mat = geom->subMeshes[j].materialIdx;
                     if (mat < 0 || MATERIAL_KIND(scene->materialArray[mat]->header) != 1) {
                         count++;
                     }
@@ -886,7 +890,7 @@ s32 BinViewMakeObjSetupDL(QvStruct* qv, s32 size) {
     if (count == 0) {
         return 0;
     }
-    DCFlushRange(scene, qv->sceneSizeBytes);
+    DCFlushRange(qv->scenePtr, qv->sceneSizeBytes);
 
     record = qv->setupDLListP;
     recordsSize = count * sizeof(DisplayList);
@@ -904,6 +908,7 @@ s32 BinViewMakeObjSetupDL(QvStruct* qv, s32 size) {
 
     for (i = 0; i < scene->numObjects; i++) {
         obj = (GeomStruct*)scene->objectPtrArray[i];
+
         if (obj == NULL) {
             continue;
         }
@@ -952,9 +957,6 @@ s32 BinViewMakeObjSetupDL(QvStruct* qv, s32 size) {
     return count;
 }
 
-// TODO: the second loop has `lwzx r0; cmplwi r0; mr r27, r0` in the original, and no spelling tried gives that `mr`.
-// Also tried: a block-local copy of the object, and folding the `type & 0xF0` test into the NULL test (no change).
-// The permuter matches it by loading the first loop's object into another named local and copying it to `obj`.
 s32 GetSizeOfSetupDLListP(QvStruct* qv) {
     Scene* scene = qv->scenePtr;
     s32 i;
@@ -966,15 +968,16 @@ s32 GetSizeOfSetupDLListP(QvStruct* qv) {
     GeomStruct* obj;
 
     for (i = count = 0; i < scene->numObjects; i++) {
-        obj = (GeomStruct*)scene->objectPtrArray[i];
-        if (obj == NULL) {
+        GeomStruct* geom = (GeomStruct*)scene->objectPtrArray[i];
+
+        if (geom == NULL) {
             continue;
         }
-        kind = obj->type & 0xFF;
+        kind = geom->type & 0xFF;
         if (kind == 0 || kind == 5 || kind == 6) {
-            for (j = 0; j < obj->numSubMeshes; j++) {
-                if (obj->subMeshes[j].dlSize32 != 0) {
-                    mat = obj->subMeshes[j].materialIdx;
+            for (j = 0; j < geom->numSubMeshes; j++) {
+                if (geom->subMeshes[j].dlSize32 != 0) {
+                    mat = geom->subMeshes[j].materialIdx;
                     if (mat < 0 || MATERIAL_KIND(scene->materialArray[mat]->header) != 1) {
                         count++;
                     }

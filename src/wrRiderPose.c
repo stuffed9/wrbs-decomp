@@ -293,12 +293,16 @@ void InitRiderBobMaybe(s32 playerId) {
     RiderBobSeed[playerId] = playerId + 0x506;
 }
 
-// TODO: nonmatching, about 22 wrong lines, all in the return expression: the original multiplies by
-// RiderBobAmp and the sine last (ours puts them first), and schedules the constant loads differently.
+// TODO: about 24 wrong lines, all in the return expression: the original loads 0.7f after the fabs and keeps
+// speedScale in f6 (ours f5), so the float registers of the tail differ.
+// The bob local gives the original's operand order of the RiderBobAmp and sine multiplies (24 wrong lines, 22 without
+// it but with those multiplies reversed). Tried: every declaration order, double 0.7 (fmul), other operand orders,
+// locals for the amplitude, the sine or the side-slip factor, rewrite_search.
 f32 ApplyRiderBobMaybe(s32 playerId, f32 vel) {
     JetSki* jetSki = &JetSkis[playerId];
     f32 speedScale;
     f32 bobWeight;
+    f32 bob;
     PAD_STACK(16);
 
     speedScale = 1.0f + 1.5f * jetSki->curSpeed / KMH_TO_UNITS(100.0f);
@@ -319,9 +323,8 @@ f32 ApplyRiderBobMaybe(s32 playerId, f32 vel) {
     if (bobWeight < 0.0f || jetSki->numSubmergedHullPoints <= 0) {
         bobWeight = 0.0f;
     }
-    return (1.0f - bobWeight) * vel +
-           (speedScale - 1.0f) * (bobWeight * (f32)(1.0 - 0.7f * fabsf(jetSki->sideSlipMaybe))) * RiderBobAmp[playerId] *
-               SinTable[RiderBobPhase[playerId] & 0xFFF] -
+    bob = (speedScale - 1.0f) * (bobWeight * (f32)(1.0 - 0.7f * fabsf(jetSki->sideSlipMaybe)));
+    return (1.0f - bobWeight) * vel + bob * RiderBobAmp[playerId] * SinTable[RiderBobPhase[playerId] & 0xFFF] -
            0.2f * bobWeight * RiderBobAmp[playerId];
 }
 
