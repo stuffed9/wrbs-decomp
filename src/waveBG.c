@@ -410,7 +410,8 @@ void WaveBGUpdate(void) {
     lbl_80691090 = 0;
 }
 
-// TODO: instruction order only (the jitter / 2 and the last index sum are scheduled differently).
+// TODO: one operand order left: the original adds the grid index as (y << 7) + x, ours as x + (y << 7).
+// Tried: x + y * RIPPLE_GRID_W, RIPPLE_GRID_W * y + x, a WaveCell* local, velocity stored first, rewrite_search.
 void WaveBGSpawnSweepingWaveFront(s32 arg0) {
     s32 t;
     s32 pos;
@@ -433,7 +434,8 @@ void WaveBGSpawnSweepingWaveFront(s32 arg0) {
         x = RngState % 126 + 1;
         jitter = (64 - i) / 6 + 1;
         RNG_STEP();
-        y = (f32)((pos >> 4) + RngState % jitter - jitter / 2) + 8.0f * SinTable[((x << 12) / 128 + 0x800) & 0xFFF];
+        y = (pos >> 4) + RngState % jitter - jitter / 2;
+        y += 8.0f * SinTable[((x << 12) / 128 + 0x800) & 0xFFF];
         if (y >= 1 && y < RIPPLE_GRID_H - 1) {
             RNG_STEP();
             WaveBGRippleGrid[y * RIPPLE_GRID_W + x].height = (RngState & 0x1F) << 6;

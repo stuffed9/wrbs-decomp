@@ -893,15 +893,13 @@ void MemCardUpdate(void) {
     }
 }
 
-// TODO: nonmatching: the original schedules the loads of the arguments before the stores to lines[], like
-// DrawSaveMenuScreen and SaveConfirmPopupDraw, and its frame is 8 bytes larger.
 void MemCardDraw(void) {
+    s32 i;
     s32 lines[8];
     GXTexObj texObj;
     s32 alpha;
     s32 width;
     s32 height;
-    PAD_STACK(8);
 
     if (lbl_80691AF0 == 0) {
         return;
@@ -940,8 +938,8 @@ void MemCardDraw(void) {
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 8);
     if (lbl_80691A9C != 3) {
-        GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };
         GXColor color1;
+        GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };
         s32 a = MAX_ZERO(0xFF - MAX_ZERO(0xFF - lbl_80691AB8));
 
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
@@ -957,8 +955,8 @@ void MemCardDraw(void) {
         DrawTintedTextureAt(0x28, 0, 0x18, color0, color1);
         DrawTintedTextureAt(0x27, 0, 0x20, color0, color1);
     } else {
-        GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };
         GXColor color1;
+        GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };
 
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
         color1.r = 0x08;
@@ -973,14 +971,9 @@ void MemCardDraw(void) {
         DrawTintedTextureAt(0x28, 0, 0x18, color0, color1);
         DrawTintedTextureAt(0x27, 0, 0x20, color0, color1);
     }
-    lines[0] = -1;
-    lines[1] = -1;
-    lines[2] = -1;
-    lines[3] = -1;
-    lines[4] = -1;
-    lines[5] = -1;
-    lines[6] = -1;
-    lines[7] = -1;
+    for (i = 0; i < 8; i++) {
+        lines[i] = -1;
+    }
     if (MemCardState != 0x11 && MemCardState != 0x12) {
         DrawFullscreenColorQuad(0, 0, 0, lbl_80691ABE >> 1);
     }
@@ -1574,36 +1567,28 @@ void DrawSaveSlotPanel(s32 slot, s32* lines, s32 highlighted, s32 fadeAlpha) {
     }
 }
 
-// TODO: nonmatching: the original loads SelectedSaveSlot and MemCardMenuCursor before the stores to lines and
-// keeps the constants in r3/r4, where ours stores first through r0.
-// Tried: a loop for the -1 stores, highlighted = -1 first or last, a local for slot == SelectedSaveSlot,
-// pointer walks for the file and brightness (34 lines, the indexed form is 29), rewrite_search.
 void DrawSaveSlotSelect(void) {
     s32 alpha = CLAMP_BYTE(MemCardScreenAlpha);
     s32 highlighted;
     s32 slot;
+    s32 i;
     s32 lines[7];
-    PAD_STACK(8);
 
     for (slot = 0; slot < SAVE_FILE_COUNT; slot++) {
-        lines[0] = -1;
+        for (i = 0; i < 7; i++) {
+            lines[i] = -1;
+        }
         highlighted = -1;
-        lines[1] = -1;
-        lines[2] = -1;
-        lines[3] = -1;
-        lines[4] = -1;
-        lines[5] = -1;
-        lines[6] = -1;
         if (slot == SelectedSaveSlot) {
             if (*CardSaveFileBuffers[slot] & 1) {
-                highlighted = MemCardMenuCursor * 4 + 1;
                 lines[1] = 0x21;
                 lines[5] = 0x22;
+                highlighted = MemCardMenuCursor * 4 + 1;
             } else {
-                highlighted = MemCardMenuCursor * 2 + 4;
                 lines[0] = 0x20;
                 lines[4] = 0x23;
                 lines[6] = 0x24;
+                highlighted = MemCardMenuCursor * 2 + 4;
             }
         } else if (*CardSaveFileBuffers[slot] & 1) {
             lines[1] = 0x21;
@@ -2534,10 +2519,9 @@ void UpdateMemCardSaveStateMachine(void) {
     }
 }
 
-// TODO: nonmatching: the frame is 8 bytes short and the switch's load comes before the -1 stores in the original.
 void DrawSaveMenuScreen(void) {
+    s32 i;
     s32 lines[8];
-    PAD_STACK(8);
 
     if (lbl_80691AF0 == 0) {
         return;
@@ -2558,14 +2542,9 @@ void DrawSaveMenuScreen(void) {
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 8);
     DrawFullscreenColorQuad(0, 0, 0, lbl_80691ABE >> 1);
-    lines[0] = -1;
-    lines[1] = -1;
-    lines[2] = -1;
-    lines[3] = -1;
-    lines[4] = -1;
-    lines[5] = -1;
-    lines[6] = -1;
-    lines[7] = -1;
+    for (i = 0; i < 8; i++) {
+        lines[i] = -1;
+    }
     switch (MemCardState) {
     case 0:
     case 1:
@@ -2724,10 +2703,9 @@ void SaveConfirmPopupUpdate(void) {
     }
 }
 
-// TODO: nonmatching: -1 is in r7 in the original, before the call's arguments are set up.
 void SaveConfirmPopupDraw(s32 message) {
+    s32 i;
     s32 lines[8];
-    PAD_STACK(8);
 
     if (lbl_80691B00[0] == -1 && lbl_80691AF0 != 0) {
         GXSetProjection(lbl_806567A4, GX_PERSPECTIVE);
@@ -2745,14 +2723,9 @@ void SaveConfirmPopupDraw(s32 message) {
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 8);
-        lines[0] = -1;
-        lines[1] = -1;
-        lines[2] = -1;
-        lines[3] = -1;
-        lines[4] = -1;
-        lines[5] = -1;
-        lines[6] = -1;
-        lines[7] = -1;
+        for (i = 0; i < 8; i++) {
+            lines[i] = -1;
+        }
         DrawFullscreenColorQuad(0, 0, 0, MemCardScreenAlpha >> 1);
         lines[1] = message + 0x11;
         lines[4] = 5;

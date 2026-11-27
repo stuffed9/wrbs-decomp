@@ -61,8 +61,9 @@ Padding and unexplained gaps:
 - **Unexplained frame space above `volatile` flags fits flags declared in an inner block, with the padding at function level.**
   Seen here: two `volatile s8` flags at 0x10/0x11 with 16 free bytes above them; at function level with `PAD_STACK(16)` they sat at 0x20/0x21, and declared in the `else` block of the function's one `if`/`else`, with `PAD_STACK(16)` at the top, they matched (RiderUpdateRewardCeremony, 6 wrong lines to 0).
   The 16 bytes themselves are still unexplained.
-- **Not solved: 16 or 24 unexplained bytes between a `char` array and the float-to-int slots above it.**
+- **16 or 24 unexplained bytes between a `char` array and the float-to-int slots above it: `u8 _[n];` as the first local.**
   Seen here: DrawClassificationRaceTime (16) and DrawLapSplitDiff (24) build a time string, then a pulsing color from three `(s32)` conversions; DrawHudLapTime, with the same code inside one more `if`, has no gap.
-  An unused `char* labels[4];` declared first matches DrawClassificationRaceTime, and `PAD_STACK` can't go there (it is a statement); an inline helper for the color changed nothing.
+  `PAD_STACK` at the low end doesn't fit, and an inline helper for the color changed nothing; what the bytes were is still unknown.
+  The same placeholder first fitted 8 bytes above the matrices of DrawWrongWayArrow and DrawStartLights.
 - **Not solved: float-to-int slots 0x10 higher than ours, with every instruction and register matching** (FindRacingLineBuoyIndexAheadOfPlayer, an inlined 4-step `sqrt` and two `(s16)` conversions of the jet ski position).
   UpdatePassiveTurboRecharge, in the same file, has its one conversion slot 8 bytes higher than ours.

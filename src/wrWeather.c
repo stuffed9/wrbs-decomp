@@ -228,7 +228,9 @@ void LoadWeatherParamsFromARAM(s32 course, s32 weather) {
 
 static GXFogType FogTypes[6] = { GX_FOG_NONE, GX_FOG_LIN, GX_FOG_EXP, GX_FOG_EXP2, GX_FOG_REVEXP, GX_FOG_REVEXP2 };
 
-// TODO: registers and load order left; the frame padding is a guess
+// TODO: registers and load order left; the frame padding is a guess.
+// The original loads numVerts (0x48) before verts (0x4C) for ComputeOneOverDistToVert, and its GXColor temps sit 4 higher.
+// Tried: storing sceneSizeBytes or texPalette first, u32 offsets, u32/int params, no `dome` local; only `s16 offs1` helps (fakematch).
 void SetWeather(s16 course, s16 weather) {
     Vec pos;
     Vec params;

@@ -6,18 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-375 functions: 223 open, 65 improved, 87 stuck, 0 data-blocked.
+365 functions: 211 open, 66 improved, 88 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrWeather | SetWeather | 23 | struct | 8 | 0x5F8 | 1 |  | open |  | TODO in the source |
-| wrStatus | DrawPlayerMultiplayerHUD | 8 | struct | 8 | 0xBF4 | 1 |  | open |  | TODO in the source |
-| wrMemCard | SaveConfirmPopupDraw | 26 | struct | 9 | 0x1B0 | 1 |  | open |  | TODO in the source |
-| waveBG | WaveBGSpawnSweepingWaveFront | 8 | struct | 9 | 0x1EC | 1 |  | open |  | TODO in the source |
-| wrStatus | DrawWrongWayArrow | 9 | frame |  | 0x218 | 1 |  | open |  | TODO in the source |
-| wrStatus | DrawLapSplitDiff | 9 | frame |  | 0x254 | 1 |  | open |  | TODO in the source |
-| wrParticleTypes | SpawnJetSkiSparkleParticles | 37 | struct | 9 | 0x2F4 | 1 |  | open |  | TODO in the source |
-| wrStatus | DrawRaceHUD | 9 | frame |  | 0x334 | 1 |  | open |  | TODO in the source |
 | wrRiderPose | ComputeRiderLeanPoseBlendMaybe | 20 | struct | 9 | 0x724 | 1 |  | open |  | TODO in the source |
 | wrMusic | OnMusicStreamStatusFetched | 14 | struct | 10 | 0x3C | 1 |  | open |  | TODO in the source |
 | mathUnk_80099F88 | MTXLookAt2 | 26 | struct | 10 | 0x1B8 | 1 |  | open |  | TODO in the source |
@@ -64,7 +56,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | DrawStuntModeCourseSelectFadeOut | 14 | frame |  | 0x2E0 | 1 |  | open |  | TODO in the source |
 | wrCourse | DrawSprites | 168 | struct | 14 | 0x98C | 1 |  | open |  | TODO in the source |
 | wrAnim | PinHandToPoseAtLowSpeedMaybe | 45 | struct | 15 | 0x114 | 1 |  | open |  | TODO in the source |
-| wrStatus | DrawClassificationRaceTime | 15 | frame |  | 0x26C | 1 |  | open |  | TODO in the source |
 | wrStatus | UpdateCourseOutCountdown | 34 | struct | 15 | 0x2B8 | 1 |  | open |  | TODO in the source |
 | wrRiderAnim | SmthAnim_8007153c | 15 | struct | 15 | 0x450 | 1 |  | open |  | TODO in the source |
 | wrAnim | SolveTwoBoneIkMaybe | 49 | struct | 16 | 0x2C0 | 1 |  | open |  | TODO in the source |
@@ -104,7 +95,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrStatus | ClassifyRacerBehindDistance | 25 | struct | 25 | 0x284 | 1 |  | open |  | TODO in the source |
 | wrParticleTypes | DrawJetSkiSparkleParticles | 26 | struct | 25 | 0x3C0 | 1 |  | open |  | TODO in the source |
 | wrBuoy | UpdateBuoys | 27 | struct | 26 | 0x28C | 1 |  | open |  | TODO in the source |
-| wrStatus | DrawStartLights | 26 | frame |  | 0x3B4 | 1 |  | open |  | TODO in the source |
 | wrMainMenu | RumbleFeatureDraw | 26 | frame |  | 0x40C | 1 |  | open |  | TODO in the source |
 | wrMainMenu | DrawCharacterSelectTransitionToCustomize | 28 | struct | 26 | 0x49C | 1 |  | open |  | TODO in the source |
 | wrResult | DrawChampionshipResultsScreen | 99 | struct | 27 | 0x530 | 1 |  | open |  | TODO in the source |
@@ -121,7 +111,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | DrawChampionshipMenuCourseSelectFadeIn | 32 | struct | 33 | 0x434 | 1 |  | open |  | TODO in the source |
 | wrRiderStuntPose | BuildStandingPose | 157 | struct | 33 | 0x86C | 1 |  | open |  | TODO in the source |
 | mathUnk_80099F88 | MakeTRMtx | 54 | struct | 35 | 0x128 | 1 |  | open |  | TODO in the source |
-| wrMemCard | DrawSaveMenuScreen | 35 | struct | 35 | 0x318 | 1 |  | open |  | TODO in the source |
 | wrTutorial | UpdateTutorialMenu | 128 | struct | 35 | 0xC88 | 1 |  | open |  | TODO in the source |
 | wrRiderStuntPose | LeanRiderPoseBySlipMaybe | 228 | struct | 36 | 0xBA4 | 1 |  | open |  | TODO in the source |
 | wrParticleTypes | RespawnSnowParticles | 110 | struct | 37 | 0x4A8 | 1 |  | open |  | TODO in the source |
@@ -196,7 +185,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wave | GetWaveHeightAt_OverlappingZones | 245 | struct | 116 | 0x61C | 1 |  | open |  | TODO in the source |
 | wave | GetWaveHeightAt_SingleZone | 249 | struct | 116 | 0x6E4 | 1 |  | open |  | TODO in the source |
 | wrAnimData | BuildPoseFromAnimWithArmIK | 308 | struct | 117 | 0xE44 | 1 |  | open |  | TODO in the source |
-| wrMemCard | MemCardDraw | 124 | struct | 125 | 0x88C | 1 |  | open |  | TODO in the source |
 | wrjetskidraw | UpdateJetSkiLodsAndViewMatrices | 208 | struct | 125 | 0xA0C | 1 |  | open |  | TODO in the source |
 | waveDraw | UpdateWaterTexGenMatrices | 137 | struct | 126 | 0x338 | 1 |  | open |  | TODO in the source |
 | wrGhost | UpdateGhostAnimal | 283 | struct | 127 | 0xE0C | 1 |  | open |  | TODO in the source |
@@ -295,6 +283,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | DrawExhibitionCourseSelectWeatherFadeOut | 20 | struct | 20 | 0x138 | 1 |  | stuck | weather-fades | shared TODO: frames 0x20 too small |
 | wrAudioVisualizer | AudioVisualizerUpdateSpectrum | 148 | struct | 26 | 0x2B8 | 1 | 2026-11-23 | stuck | blur-loops | registers, below pointer induction |
 | waveDraw | WavePatch_ApplyFoamAndSprayColorsMaybe_80023734 | 88 | struct | 37 | 0x2F8 | 1 | 2026-11-23 | stuck |  |  |
+| waveBG | WaveBGSpawnSweepingWaveFront | 1 | regs |  | 0x1EC | 2 | 2026-11-27 | improved |  | one add operand order |
 | MTHPMain | MTHPSetBuffer | 3 | struct | 1 | 0x270 | 2 | 2026-11-25 | improved |  | one ySize copy |
 | editMesh | EditMeshMakeObjSetupDL | 32 | struct | 1 | 0x2F8 | 2 | 2026-11-25 | improved |  | local copy of obj: 2 lines left, see TODO |
 | wrRaceLogic | AwardStuntTurboMaybe | 8 | struct | 1 | 0x7DC | 2 | 2026-11-25 | improved |  | cancan branch mr, see rider-anim-last-frame |
@@ -313,7 +302,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | PickWeatherVariantPerCourse | 24 | struct | 7 | 0x1FC | 2 | 2026-11-27 | improved |  | s32 variant; race extsh placement, frame |
 | wrRider | SolveHandlebarPoleJointsMaybe | 74 | struct | 7 | 0x534 | 2 | 2026-11-27 | improved |  | float regs only |
 | waveDraw | SetupWaterSurfaceDraw | 43 | struct | 7 | 0x1B2C | 2 | 2026-11-27 | improved |  | pool base/0x4330 regs swapped; data pool |
-| wrMemCard | DrawSaveSlotSelect | 29 | struct | 9 | 0x1B4 | 2 | 2026-11-27 | improved |  | loads after the lines stores |
+| wrParticleTypes | SpawnJetSkiSparkleParticles | 29 | struct | 9 | 0x2F4 | 2 | 2026-11-27 | improved |  | &p->alive held in a register |
 | wrRaceSfx | CalcPositionalSfxParamsMaybe_8003b16c | 9 | regs |  | 0x320 | 2 | 2026-11-23 | improved |  | registers only |
 | wrSound | LoadSoundVolumeTables | 11 | regs |  | 0xE8 | 2 | 2026-11-26 | improved |  | registers only (i/file r6/r7) |
 | wrBuoy | DrawStaticBreakableGeometry | 11 | regs |  | 0x12C | 2 | 2026-11-26 | improved |  | registers in the second loop |
@@ -376,6 +365,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | AudioSettingsUpdate | 11 | struct | 7 | 0xA84 | 2 | 2026-11-27 | stuck |  | frame 8 short, r30/r31 |
 | binView | SetMaterialTevStages | 32 | struct | 7 | 0xE2C | 2 | 2026-11-27 | stuck |  | registers; li copy |
 | waveDraw | SampleOverlayTexRGBAt | 27 | struct | 8 | 0x100 | 2 | 2026-11-27 | stuck |  | tx%4 vs ty%4 order, registers |
+| wrWeather | SetWeather | 23 | struct | 8 | 0x5F8 | 2 | 2026-11-27 | stuck |  | load order + regs; s16 offs1 fakematch |
 | wrRaceSfx | EvalSfxCurve | 13 | regs |  | 0x150 | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrAudioVisualizer | AudioVisualizerUpdateBlurWaveform | 128 | struct | 19 | 0x2B8 | 2 | 2026-11-23 | stuck | blur-loops | registers, below pointer induction |

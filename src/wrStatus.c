@@ -1244,9 +1244,10 @@ void DrawLapSplitVsRecord(void) {
 
 // Draws the race HUD of split screen window `window`: the start lights, the wrong way arrow, the course out
 // countdown, the HUD of the game mode and the retire text.
-// TODO: frame-only, the original frame is 0x18 bytes bigger, below the float-to-int slot (three inlined helpers
-// with return values?).
+// TODO: the 0x18 unknown bytes below the float-to-int slot may be three inlined helpers with return values.
 void DrawRaceHUD(s32 window) {
+    PAD_STACK(0x18);
+
     if (NextGameState == 9 || NextGameState == 10) {
         return;
     }
@@ -2166,9 +2167,9 @@ void DrawTranslucentBlackBackground(void) {
 }
 
 // Draws a time as m'ss"cc, clamped to 9'59"99, pulsing between yellow and gray when `highlight` is set.
-// TODO: frame-only: the original has 16 more bytes between `str` and the float-to-int slots; an unused 16-byte
-// local declared first (like `char* labels[4]`) matches, but nothing says what it was.
+// TODO: the 16 unknown bytes between `str` and the float-to-int slots are unexplained (`char* labels[4]` would fit).
 void DrawClassificationRaceTime(s32 timeMs, s32 x, s32 y, BOOL highlight) {
+    u8 _[16];
     char str[9];
     u32 color;
     s32 min;
@@ -2466,8 +2467,9 @@ void DrawHudLapTime(s32 lap) {
 }
 
 // Draws a lap split as +m'ss"cc or -m'ss"cc, clamped to 9'59"99.
-// TODO: frame-only: the original has 24 more bytes between `str` and the float-to-int slots.
+// TODO: the 24 unknown bytes between `str` and the float-to-int slots are unexplained.
 void DrawLapSplitDiff(s32 timeMs, BOOL behind) {
+    u8 _[24];
     char str[10];
     s32 min;
     s32 sec;
@@ -2714,10 +2716,11 @@ void DrawBuoyMissMarkersMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
 // Draws the HUD of player `player` in its split screen window at (x, y): the lap banner (or the stunt mode's
 // labels and score), the speed, the rank (or the stunt mode's time), the missed buoys, and the turbo meter, with
 // the turbo's flash and the missed buoy marker that slides to its slot.
-// TODO: frame-only: the original has timeStr at 0x1C, ours at 0xC0 (the buffer sizes and the pad are guesses).
+// TODO: the 164 unknown bytes between scoreStr and timeStr may be a larger timeStr (172 bytes) or an unused buffer.
 void DrawPlayerMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
     char rankStr[8]; // TODO: the sizes of the three buffers are guesses
     char scoreStr[128];
+    u8 _[164];
     char timeStr[8];
     RaceContext* ctx;
     s32 yOffset;
@@ -2729,7 +2732,6 @@ void DrawPlayerMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
     s16 markerW;
     s16 markerH;
     f32 t;
-    PAD_STACK(164);
 
     ctx = &RaceContexts[player];
     if (layout == 0 || layout == 2 || layout == 3 || layout == 5 || layout == 6) {
@@ -3232,9 +3234,10 @@ void UpdateStartCountdown(void) {
 
 // Draws the start lights: three red lights that come on one by one during the countdown and the green light at the
 // start, each fading out when it goes off, on a board that drops by lbl_806919E0 and swings.
-// TODO: frame-only: the original has 8 more bytes between the matrices and the int-to-float temps (a fade inline
-// for the four lights changed the code, not the frame).
+// TODO: the 8 unknown bytes between the matrices and the int-to-float temps are unexplained (a fade inline for the
+// four lights changed the code, not the frame).
 void DrawStartLights(void) {
+    u8 _[8];
     Mtx trans;
     Mtx mv;
     Mtx rot;
@@ -3740,8 +3743,9 @@ void UpdateWrongWayArrow(void) {
 }
 
 // Draws the 3D wrong way arrow in front of the camera of the window being rendered.
-// TODO: frame-only: the original frame is 8 bytes bigger, above `view` (all local offsets match).
+// TODO: the 8 unknown bytes above `view` are unexplained.
 void DrawWrongWayArrow(void) {
+    u8 _[8];
     Mtx view;
     Mtx mtx;
     Mtx rot;

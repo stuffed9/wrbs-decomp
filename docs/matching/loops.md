@@ -17,7 +17,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **`mtctr` and a `cmplwi n, 0` guard mean a full-width counter, not a `u8`**: a `u8 i` against a `u32 n` gives `clrlwi; cmplw` at the head and no `ctr`, and the byte stores of `i` come from truncating the int (SynthInit, `u32 i`, 303 to 97).
 - **A `u8` loop counter that is also a zero register elsewhere belongs to an inlined helper** (`static void SynthInitJobQueue(void) { u8 i; ... }` in SynthInit, 97 to 26).
 - A signed counter against an unsigned bound (`int i < u32 n`) gives a shorter unrolled body than a `u32` counter (SMS).
-- An unrolled loop can still grow the frame: 4 stores in a row with a frame 0x10 too big were a `for` loop.
+- **The same value stored to every element of a local array, written out where the original has a `for` loop, gives the right stores with other registers, another schedule and a frame too small.**
+  The unrolled loop still costs its counter's slot, and its constant is set up first (`li r7, -1` before the call's arguments), so the loads of the next call's arguments are scheduled above the stores.
+  Seen here: `s32 i; s32 lines[8];` then `for (i = 0; i < 8; i++) lines[i] = -1;` matched SaveConfirmPopupDraw (26 to 0), MemCardDraw, DrawSaveSlotSelect and DrawSaveMenuScreen, each of which had a `PAD_STACK(8)`; with `i` declared after the array, the array sat 4 bytes lower.
+  4 stores in a row with a frame 0x10 too big were a `for` loop too.
 
 ## Chained initializers
 

@@ -59,6 +59,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `OSAlloc(20 * sizeof(Mtx) * NumHumanPlayers)` (InitJetSkiMemory, 10 wrong lines to 6, the rest data offsets).
 - **`clrlwi r0, r3, 24; xoris r0, r0, 0x8000` before an int-to-float conversion is `x & 0xFF`, not a `(u8)` cast.**
   Seen here: `(u8)rand() * c` used the unsigned conversion with no `xoris`, `(f32)rand() * c` had no `clrlwi`, and `(rand() & 0xFF) * c` gave both, as the original does (UpdateLightning).
+- **A sum with an unsigned term (`u32 % s32` is a `divwu`) converted with the signed `xoris` was assigned to an `int` first, then used in the float expression.**
+  Seen here: `y = (pos >> 4) + RngState % jitter - jitter / 2; y += 8.0f * SinTable[...];` (WaveBGSpawnSweepingWaveFront, 8 to 1); one expression `(f32)(...) + 8.0f * ...` converts unsigned, and `(s32)(RngState % jitter)` in it gets the `xoris` but other registers.
 - **Not solved: `anotherRand() & 0xF` converted with the unsigned constant (`0x4330000000000000`, no `xoris`) in a file where `(anotherRand() & 0x1FF) - 256` and `buoy.x + (anotherRand() & 0x1FF)` are signed.**
   Seen here: InitBirdAnimal and InitFishAnimal (`200.0f + 10.0f * (anotherRand() & 0xF)`) and InitDolphinAnimal (`i * (anotherRand() & 500)`, a `mullw` converted unsigned); written with `0xFU` and `500U` for now, `anotherRand` returns `s32`.
   Maybe a macro with an unsigned cast or constant.

@@ -590,7 +590,9 @@ void DrawTumblingParticles(ParticleSystem* ps) {
     GXSetCullMode(GX_CULL_BACK);
 }
 
-// TODO: the original keeps &p->alive in a register and saves one more register
+// TODO: the original keeps &p->alive in a register in both loops and saves one more register (frame 0x58).
+// A probe with an `s8* alive = &p->alive` local in the first loop goes from 52 to 31 lines (try_variants), so the
+// shape is a pointer to the flag, but nothing says why the developers would have written one.
 void SpawnJetSkiSparkleParticles(ParticleSystem* ps) {
     s32 numVerts[8];
     PSParticle* particles;
@@ -649,7 +651,8 @@ void SpawnJetSkiSparkleParticles(ParticleSystem* ps) {
             p->unk19 = 1;
             p->unk1A = mesh;
             p->unk10 = rand() % numVerts[mesh];
-            slot = (slot + 1) % 7;
+            slot++;
+            slot %= 7;
             i++;
         }
     }
