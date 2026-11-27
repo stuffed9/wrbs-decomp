@@ -2577,6 +2577,9 @@ void DrawCharacterSelect(void) {
 }
 
 // TODO: frame-only, 0x10 bytes bigger with the color's argument copy just above it (see DrawFreeRoamCourseSelect).
+// The movie block as `static inline void CopyMovieFrame(s16 fade)` (white inside, `if (fade > 128)`), called
+// with MenuFadeInOutVar, gives the frame and every offset but white and its copy, 4 bytes low (28 to 4);
+// an s32 parameter changes the code. No evidence for the parameter beyond the frame.
 void DrawCharacterSelectTransitionToCustomize(void) {
     s32 fadeAlpha;
     s32 i;
@@ -6139,7 +6142,14 @@ void DrawWeatherSelectorFadeOut(void) {
 
 // TODO: the frames of the six weather fade functions are 0x20 bytes bigger than ours (the original's float
 // conversion temps are at 0x30), and no local here explains it.
+// PAD_STACK(0x20) or (0x24) gives the frame, so 8 or 9 dead 4-byte objects are missing.
+// DrawExhibitionCourseSelectWeatherFadeIn pins the layout: `u8 _a[2..8]` declared first and PAD_STACK(0x1a) last
+// match it, so the original has 2 to 8 bytes above waves and exactly 0x1a below weather.
+// The originals have at least 16 statements too: ours of FreeRoam and Exhibition are auto-inlined by their FadeIn
+// callers, which the original calls.
 // TODO: registers: the original keeps x in r8 and the difficulty in r9, ours the other way round.
+// The lookup as an inline with `state` and `course` inside fixes them (30 to 22, see DrawStuntModeCourseSelect),
+// but then this function is small enough for DrawStuntModeCourseSelectFadeIn to auto-inline it (22 to 112).
 void DrawStuntModeCourseSelectWeatherFadeIn(void) {
     CourseSelectDifficultyState* state;
     s16 course;
@@ -6780,7 +6790,11 @@ void DrawTimeAttackCourseSelectFadeOut(void) {
 // DrawStuntModeCourseSelectWeatherFadeIn) loads the difficulty once and grows the frame by 0x10 (32 to 24 masked),
 // but the frame is still 0x28 short and the lis order differs; helpers that also draw the weather, or the movie
 // block as a second inline, change nothing, so it was left out like in DrawExhibitionCourseSelect.
+// The same inline in the weather fade functions (`GetStuntModeCourseWeather()`, fabricated) fixes their registers
+// too, but makes DrawStuntModeCourseSelectWeatherFadeIn small enough to be auto-inlined (see its TODO).
+// Taking `course` as a parameter, with `state` and `course` left in the caller, changes nothing.
 // A `state` pointer local or a `difficulty` local without the inline did not help.
+// The movie inline plus PAD_STACK(0x34) gives the frame (32 to 23).
 void DrawStuntModeCourseSelect(void) {
     GXColor white = { 255, 255, 255, 255 };
     s16 course;
@@ -6881,6 +6895,10 @@ void DrawStuntModeCourseSelectFadeIn(void) {
 }
 
 // TODO: frame-only, 8 bytes short, cause unknown (other GPR-saving functions of this TU match; unlike DrawMaskedFrameBufCopy it has no integer size literals).
+// PAD_STACK(4) matches: one dead 4-byte object, at the bottom of the frame.
+// `static inline void SetMenuFadeAlpha(s32 alpha)` called with MenuFadeInOutVar after DrawMenuHeaderRect(186)
+// matches too (the copy of a global argument keeps a slot), but the same header breaks the matching
+// DrawCharacterSelectFadeIn and DrawCharacterSelectFadeOut, whose conversion slots start at 0x8.
 void DrawStuntModeCourseSelectFadeOut(void) {
     u8 alpha = MenuTransitionOpacityR.a;
 
@@ -7020,6 +7038,10 @@ void DrawFreeRoamCourseSelectFadeIn(void) {
 }
 
 // TODO: frame-only, 8 bytes short, cause unknown (other GPR-saving functions of this TU match; unlike DrawMaskedFrameBufCopy it has no integer size literals).
+// PAD_STACK(4) matches: one dead 4-byte object, at the bottom of the frame.
+// `static inline void SetMenuFadeAlpha(s32 alpha)` called with MenuFadeInOutVar after DrawMenuHeaderRect(186)
+// matches too (the copy of a global argument keeps a slot), but the same header breaks the matching
+// DrawCharacterSelectFadeIn and DrawCharacterSelectFadeOut, whose conversion slots start at 0x8.
 void DrawFreeRoamCourseSelectFadeOut(void) {
     u8 alpha = MenuTransitionOpacityR.a;
 
@@ -7255,6 +7277,10 @@ void DrawExhibitionCourseSelectFadeIn(void) {
 }
 
 // TODO: frame-only, 8 bytes short, cause unknown (other GPR-saving functions of this TU match; unlike DrawMaskedFrameBufCopy it has no integer size literals).
+// PAD_STACK(4) matches: one dead 4-byte object, at the bottom of the frame.
+// `static inline void SetMenuFadeAlpha(s32 alpha)` called with MenuFadeInOutVar after DrawMenuHeaderRect(186)
+// matches too (the copy of a global argument keeps a slot), but the same header breaks the matching
+// DrawCharacterSelectFadeIn and DrawCharacterSelectFadeOut, whose conversion slots start at 0x8.
 void DrawExhibitionCourseSelectFadeOut(void) {
     u8 alpha = MenuTransitionOpacityR.a;
 
