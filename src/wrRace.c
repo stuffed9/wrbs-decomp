@@ -182,15 +182,19 @@ extern GXColor lbl_8069065C;
 extern GXColor lbl_80690660;
 
 s32 GetWeatherIndexForDifficulty(s16 difficulty, s32 weather) {
+    s16 w;
+
     if (difficulty == 2) {
         return weather + 12;
     }
     if (difficulty == 1) {
         return weather + 5;
     }
-    // TODO: the only spelling found that gives the extsh and mr, from a permuter hint
-    weather = (s16)weather;
-    return weather;
+    w = weather;
+    // TODO: probably a stripped debug check; any compare of w matches, so the condition is a guess
+    if (w < 0) {
+    }
+    return w;
 }
 
 // Stripped: only its message is left in .data

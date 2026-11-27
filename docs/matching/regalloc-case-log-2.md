@@ -106,7 +106,8 @@ By hand.
 - **A parameter that gets a lower saved register than its siblings, while its rewritten value takes the same register, can be a new local computed from the parameter**: `x = centerX - width * 0.5f;` with `s16 x` declared among the locals, not `x -= ...` on the parameter (DrawTextCenteredX 83 to 11, DrawTextRightAligned 82 to 4, DrawTextScaledRightAligned 127 to 3).
   Where `s16 x;` goes in the declarations still decides the registers: try each place.
 - **A parameter moved to a saved register at entry and later truncated in place is one variable**: `fxId &= 0xFFFF;`, not `u16 fx = fxId;` (QueueVoiceSfx).
-- **`extsh r0, r4; mr r3, r0` before a `blr` is `weather = (s16)weather; return weather;`**, where `return (s16)weather;` gives `extsh r3, r4` (GetWeatherIndexForDifficulty).
+- **`extsh r0, r4; mr r3, r0` before a `blr`: a `s16` local that a dead compare also reads**, where `return (s16)weather;` and `w = weather; return w;` give `extsh r3, r4`.
+  Seen here: `w = weather; if (w < 0) {} return w;` (GetWeatherIndexForDifficulty), probably a stripped debug check; any compare of `w` matches, and so does `weather = (s16)weather; return weather;`.
 - **Reassigning a parameter or naming a call's value stops copy propagation and changes the order**: `volume = (u8)volume;` gave the early `clrlwi` (StreamOpen); `size = sizeof(x); memset(p, 0, size);` swapped the argument loads.
 - **`addi rX, rY, 0` vs `mr rX, rY`**: a late peephole (`rewrite_as_addi` in `Peephole.c`) turns `mr` into `addi` only when the instruction right before or after it, in the first scheduling order, is an integer ALU instruction (`addi`, `li`, `mr`, `extsh`..., not loads, stores or branches).
   The final neighbours don't tell, and the permuter scores both as equal.
