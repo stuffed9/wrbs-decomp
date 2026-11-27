@@ -6696,10 +6696,9 @@ void DrawTimeAttackCourseSelectFadeIn(void) {
     MenuFadeAlpha = 255;
 }
 
-// TODO: r29/r30 swapped for the blink color's r and g.
 void DrawTimeAttackCourseSelectFadeOut(void) {
-    u8 alpha = MenuTransitionOpacityR.a;
     s32 r, g, b;
+    u8 alpha = MenuTransitionOpacityR.a;
 
     WaveBGDraw();
     MenuTransitionOpacityR.a = MenuTransitionOpacityR.a * MenuFadeInOutVar / 255;
@@ -9254,6 +9253,7 @@ void GoToPasswordMenu(void) {
 // TODO: the frame is 0x28 in the original (ours 0x18).
 // TODO: the original stores GetWeatherIndexForDifficulty's result with no extsh, which a s16 return type in the
 // prototype here gives, but the callee in wrRace.c matches only as s32.
+// Tried for the frame: an inline helper for the forecast table pick, and one for the whole championship branch.
 void ExitPasswordMenu(void) {
     u8(*forecasts)[8];
 

@@ -50,6 +50,7 @@ A named local ranks below every temp, so adding or removing one moves a value's 
   The same with flags tested in ternaries (SetStaticMaterialTextures), a byte of a global compared several times (DrawRace_Sky), a field read in ten tests (IsTutDolphinInBlockedArea), and a derived value whose `s16` local added an `extsh` (DrawFreeRoamCompass).
 - **The reverse: a value in a register lower than ours, or computed earlier, can be a named local.**
   Seen here: `i = rand() & 3;` before `SetRiderAnim(playerId, Table[i], ...)` loaded the table byte straight into `r4` (RiderUpdateRewardCeremony, 2 to 0).
+  The same holds for a global that a loop reads and the compiler hoists: `menu = TutorialMenuScreen;` before the loop put it in `r0`, where the hoisted global took `r10` and pushed the temps up (ShowTutorialLessonClearedIcons, 45 to 0).
 - **Two saved registers swapped, where one holds a two-step clamp: one variable for both steps.**
   Seen here: `alpha = 0xFF - MAX_ZERO(WaveBGFadeAlpha); alpha = 0xFF - MAX_ZERO(alpha);` matched WaveBGEnd (7 to 0), where a `fade` local for the first step swapped `alpha` with the texture width, and one nested expression was worse.
 - **A named local fixes a compare's operand order**: `a / n != next` always gave `cmpw next, a`; `cur = a / n; if (cur != next)` gave `cmpw cur, next` (CreditsStateUpdate).

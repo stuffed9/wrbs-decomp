@@ -1574,17 +1574,18 @@ void DrawSaveSlotPanel(s32 slot, s32* lines, s32 highlighted, s32 fadeAlpha) {
     }
 }
 
-// TODO: nonmatching: the order of the -1 stores and the constants' registers.
+// TODO: nonmatching: the original loads SelectedSaveSlot and MemCardMenuCursor before the stores to lines and
+// keeps the constants in r3/r4, where ours stores first through r0.
+// Tried: a loop for the -1 stores, highlighted = -1 first or last, a local for slot == SelectedSaveSlot,
+// pointer walks for the file and brightness (34 lines, the indexed form is 29), rewrite_search.
 void DrawSaveSlotSelect(void) {
-    s32** file = CardSaveFileBuffers;
-    s16* brightness = SaveSlotPanelBrightness;
     s32 alpha = CLAMP_BYTE(MemCardScreenAlpha);
     s32 highlighted;
     s32 slot;
     s32 lines[7];
     PAD_STACK(8);
 
-    for (slot = 0; slot < SAVE_FILE_COUNT; slot++, file++, brightness++) {
+    for (slot = 0; slot < SAVE_FILE_COUNT; slot++) {
         lines[0] = -1;
         highlighted = -1;
         lines[1] = -1;
@@ -1594,32 +1595,32 @@ void DrawSaveSlotSelect(void) {
         lines[5] = -1;
         lines[6] = -1;
         if (slot == SelectedSaveSlot) {
-            if (**file & 1) {
-                lines[1] = 0x21;
+            if (*CardSaveFileBuffers[slot] & 1) {
                 highlighted = MemCardMenuCursor * 4 + 1;
+                lines[1] = 0x21;
                 lines[5] = 0x22;
             } else {
-                lines[0] = 0x20;
                 highlighted = MemCardMenuCursor * 2 + 4;
+                lines[0] = 0x20;
                 lines[4] = 0x23;
                 lines[6] = 0x24;
             }
-        } else if (**file & 1) {
+        } else if (*CardSaveFileBuffers[slot] & 1) {
             lines[1] = 0x21;
             lines[5] = 0x22;
         } else {
             lines[1] = 0x1F;
         }
-        *brightness = MAX_ZERO(*brightness);
-        *brightness = 0x20 - MAX_ZERO(0x20 - *brightness);
+        SaveSlotPanelBrightness[slot] = MAX_ZERO(SaveSlotPanelBrightness[slot]);
+        SaveSlotPanelBrightness[slot] = 0x20 - MAX_ZERO(0x20 - SaveSlotPanelBrightness[slot]);
         if (slot == SelectedSaveSlot) {
-            if (*brightness < 8) {
-                (*brightness)++;
+            if (SaveSlotPanelBrightness[slot] < 8) {
+                SaveSlotPanelBrightness[slot]++;
             }
-        } else if (*brightness > 0) {
-            (*brightness)--;
+        } else if (SaveSlotPanelBrightness[slot] > 0) {
+            SaveSlotPanelBrightness[slot]--;
         }
-        DrawSaveSlotPanel(slot, lines, highlighted, (alpha * (*brightness * 12 + 0x9F)) >> 8);
+        DrawSaveSlotPanel(slot, lines, highlighted, (alpha * (SaveSlotPanelBrightness[slot] * 12 + 0x9F)) >> 8);
     }
 }
 

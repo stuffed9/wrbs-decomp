@@ -121,6 +121,10 @@ void LoadSoundVolumeTables(void) {
 }
 
 // TODO: registers: the original keeps the AuxChorus base in r29 and outputMode in the register of the 0 stores
+// (no `li` of its own).
+// Tried: outputMode = MONO in five places and at its declaration, other int types for it, a ternary, an
+// if/else around the call, and rewrite_search.
+// Rounding the arena bounds as the SDK demos do fixed the instruction order around OSCreateHeap.
 void InitSound(void) {
     SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };
     void* arenaLo;
@@ -128,8 +132,10 @@ void InitSound(void) {
     s32 outputMode;
 
     arenaLo = OSGetArenaLo();
-    arenaHi = (void*)OSRoundDown32B(OSGetArenaHi());
-    SoundHeap = OSCreateHeap((void*)OSRoundUp32B(arenaLo), arenaHi);
+    arenaHi = OSGetArenaHi();
+    arenaLo = (void*)OSRoundUp32B(arenaLo);
+    arenaHi = (void*)OSRoundDown32B(arenaHi);
+    SoundHeap = OSCreateHeap(arenaLo, arenaHi);
     OSSetArenaLo(arenaHi);
     OSCheckHeap(0);
     ARInit(AramMemArray, 1);

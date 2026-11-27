@@ -1221,10 +1221,10 @@ void FreeTutorial(void) {
     GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_NOOP);
 }
 
-// TODO: only registers differ: the original keeps TutorialMenuScreen in r0 through the loop.
 static void ShowTutorialLessonClearedIcons(s32 screen) {
     s32 i;
     s32 idx;
+    s32 menu;
 
     for (i = 0; i < 6; i++) {
         TutorialMenuSprites[31 + i].flags = SPRITE_HIDDEN;
@@ -1239,8 +1239,9 @@ static void ShowTutorialLessonClearedIcons(s32 screen) {
     if (screen == -1) {
         return;
     }
+    menu = TutorialMenuScreen;
     for (i = 0; i < TutorialLessonsPerGroup[screen]; i++) {
-        if (TutorialMenuScreen == 1) {
+        if (menu == 1) {
             if (TutorialLessonCleared[screen][i] == 1) {
                 idx = 49;
             } else {
@@ -1249,7 +1250,7 @@ static void ShowTutorialLessonClearedIcons(s32 screen) {
             TutorialMenuSprites[idx + i].flags = 0;
             TutorialMenuSprites[idx + i].color.a = TutorialFadeInAlphaRamp[TutorialFadeInFrame];
         } else {
-            if (i == TutorialMenuCursor[TutorialMenuScreen]) {
+            if (i == TutorialMenuCursor[menu]) {
                 if (TutorialLessonCleared[screen][i] == 1 && lbl_80691C80 < 4) {
                     idx = 37;
                 } else {

@@ -440,7 +440,9 @@ u8 SampleOverlayTexAlphaAt(s32 x, s32 z) {
     return *(SmthWaveTexObjDataPtr + ((tx >> 2) + (ty >> 2) * SmthWaveTilesPerRow) * 64 + (ty & 3) * 8 + (tx & 3) * 2);
 }
 
-// TODO: registers differ in the clamp and the texel offsets
+// TODO: registers differ in the clamp and the texel offsets, and the original computes tx % 4 before ty % 4.
+// Tried: the order of the ox/oy statements and declarations, no gb, no locals at all, ox/oy without the
+// scale, and rewrite_search (only narrower tx types, which make the structure worse).
 void SampleOverlayTexRGBAt(s32 x, s32 z, u8* rgb) {
     s32 u = (SmthWave_K_texW__worldSizeX * (x + SmthWaveCourseMinX)) >> 12;
     s32 v = (SmthWave_K_texH__worldSizeZ * (z + SmthWaveCourseMinY)) >> 12;
@@ -1283,7 +1285,9 @@ void DrawWaterReflectionToTexture(void) {
 // - the .data pool offsets: the original's pool starts at CourseBounds, 0xF0 bytes after ours, because
 //   JetSkiShadowIndTexMtxPerCourse is probably in another TU (see todo.md).
 // - the registers: the original keeps the .bss pool in r30 and the 0x4330 of the int-to-float conversions in
-//   r28, ours the other way round; and `addi r5, r25, 0` where ours has `mr r5, r25` for nextIdx.
+//   r28, ours the other way round (both are compiler temps, so the pool layout may decide it); and
+//   `addi r5, r25, 0` where ours has `mr r5, r25` for nextIdx.
+//   Declaring useAltOverlay after stage lowered the count from 53 to 43; rewrite_search found nothing else.
 // - the frame: _pad1, _pad2 and PAD_STACK stand for 0x2C bytes that the original has and we can't explain.
 void SetupWaterSurfaceDraw(void) {
     static f32 fadeThresholds[3] = { 0.05f, 0.1f, 0.7f };
@@ -1307,7 +1311,6 @@ void SetupWaterSurfaceDraw(void) {
     Mtx m2;
     Mtx m;
     Mtx viewRot;
-    s8 useAltOverlay;
     s16 bumpIdx;
     s32 nextIdx;
     u8 bumpBlend;
@@ -1315,6 +1318,7 @@ void SetupWaterSurfaceDraw(void) {
     f32 amount;
     f32 k;
     s16 stage;
+    s8 useAltOverlay;
     s16 gradCoord;
     s16 courseCoord;
     s16 texCoord;
