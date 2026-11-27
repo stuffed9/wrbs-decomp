@@ -899,9 +899,10 @@ void GetCourseSfxEnvIdsMaybe_8009b9e0(s16 race, s16* waves, s16* weather) {
 }
 
 // Draws the copy of the frame buffer through the mask texture, faded by MenuTransitionOpacityR.
-// TODO: frame-only, 8 bytes short like the other GPR-saving functions of this TU.
 void DrawMaskedFrameBufCopy(s32 x, s32 y) {
     GXColor color;
+    s16 w = 389;
+    s16 h = 279;
 
     Setup2DRenderState();
     GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
@@ -936,13 +937,13 @@ void DrawMaskedFrameBufCopy(s32 x, s32 y) {
     GXPosition2s16(x, y);
     GXTexCoord2f32(0.0f, 0.0f);
     GXTexCoord2f32(0.0f, 0.0f);
-    GXPosition2s16(x, y + 279);
+    GXPosition2s16(x, y + h);
     GXTexCoord2f32(0.0f, 1.0f);
     GXTexCoord2f32(0.0f, 1.0f);
-    GXPosition2s16(x + 389, y + 279);
+    GXPosition2s16(x + w, y + h);
     GXTexCoord2f32(1.0f, 1.0f);
     GXTexCoord2f32(1.0f, 1.0f);
-    GXPosition2s16(x + 389, y);
+    GXPosition2s16(x + w, y);
     GXTexCoord2f32(1.0f, 0.0f);
     GXTexCoord2f32(1.0f, 0.0f);
     GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
@@ -7765,8 +7766,10 @@ void PickChampionshipWeatherForecast(void) {
 }
 
 // For each course and race, picks one of the course's weather variants whose weather is the forecast's.
-// TODO: the original sign-extends race before the candidates memset and keeps it in a saved register (16 saved
-// registers to our 13, frame 0x58 to 0x50); the rest is register colouring.
+// TODO: the original sign-extends race before the candidates memset and keeps it in a saved register (frame 0x58
+// to our 0x50), and its n == 0 branch moves first unextended where ours keeps (s32)first in r22.
+// Tried: the forecast pointer before the memset, indexing lbl_80690AA8[race] in the loop, candidates[n++],
+// s32 pick, s32 n, no variant local.
 void PickWeatherVariantPerCourse(void) {
     s16 first;
     s16 count;
@@ -7774,7 +7777,7 @@ void PickWeatherVariantPerCourse(void) {
     s16 course;
     s16 pick;
     u8 n;
-    s16 variant;
+    s32 variant;
     u8 candidates[8];
     u8* p;
     u8* forecast;

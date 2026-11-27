@@ -2708,7 +2708,9 @@ void WaveBG_AddRippleRect(s32 x, s32 y, s32 w, s32 h, s32 strength) {
     }
 }
 
-// TODO: registers only (strength, maskTex and texData sit in other callee-saved registers).
+// TODO: registers (strength, maskTex, the mask spans and texData sit in other callee-saved registers), and the
+// original computes the mask spans before the last bottom clamp. The 8 bytes of PAD_STACK could be an inline with
+// a return value (a texel fetch helper gives the same asm). Tried: moving the mask spans, the index terms' order.
 void WaveBG_AddRippleFromTexture(s32 x, s32 y, s32 width, s32 height, s32 strength, GXTexObj* maskTex) {
     s32 texWidth;
     s32 gy;
@@ -2726,6 +2728,7 @@ void WaveBG_AddRippleFromTexture(s32 x, s32 y, s32 width, s32 height, s32 streng
     s32 maskSpanY;
     s32 rightRaw;
     s32 top;
+    PAD_STACK(8);
 
     if (strength > 0x80) {
         strength = 0x80;
@@ -2826,14 +2829,12 @@ void SetupWaveBGPerspective(void) {
     GXLoadPosMtxImm(lbl_80397A60, GX_PNMTX0);
 }
 
-// TODO: registers only: the alpha and the texture width are in each other's registers.
 void WaveBGEnd(void) {
     s32 width;
     s32 alpha;
     GXRenderModeObj* prevMode;
     s32 modeChanged;
     s32 i;
-    s32 fade;
     s32 state;
     GXTexObj tex;
 
@@ -2884,8 +2885,8 @@ void WaveBGEnd(void) {
                     break;
                 }
             }
-            fade = 0xFF - MAX_ZERO(WaveBGFadeAlpha);
-            alpha = 0xFF - MAX_ZERO(fade);
+            alpha = 0xFF - MAX_ZERO(WaveBGFadeAlpha);
+            alpha = 0xFF - MAX_ZERO(alpha);
             BeginFrameGX();
             GXSetProjection(lbl_80397A20, GX_PERSPECTIVE);
             GXLoadPosMtxImm(lbl_80397A60, GX_PNMTX0);

@@ -798,7 +798,9 @@ void DrawRacersBehindIndicatorsHUD(void) {
 // (moving 7 points per frame toward the real one), and the "TURBO" sign, which blinks while the turbo is on.
 // TODO: registers: the original loads the turbo meter straight into the register that it stores (ours copies it
 // with `mr` in both snap branches), negates `diff` in place in the last FABS, adds `shown + step` in the other
-// operand order, and has `player` in r28 (r29 here). Tried one `meter` local, stores in each branch, decl orders.
+// operand order, and has `player` in r28 (r29 here). Tried one `meter` local, stores in each branch, decl orders,
+// `diff = FABS(diff);` before the second test, `step + Hud...`, `shown` set to the meter first with the snap
+// branches inverted or empty, and a `StepToward(target, cur, speed)` inline (all worse or the same).
 void DrawTurboHUD(s32 player) {
     static u16 signAlphaFalling = TRUE;
     static u16 signAlpha = 255;

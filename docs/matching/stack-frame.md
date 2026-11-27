@@ -24,6 +24,9 @@ What reserves a slot:
   Removing an unused 4-byte local from 5 other functions changed nothing, because of the round8 above.
   In a function that others inline, an unused local costs each caller a slot only when it has an initializer.
   Seen here: ComputeSaveChecksum is inlined by UpdateMemCardSaveStateMachine, InitCardSaveFile and CreateNewSaveInSlot, which were all 8 bytes short with its loop bound written `size * 8`; an unused `s32 numBits = size * 8;` matched all three (and the function itself), while `s32 numBits;` alone changed nothing.
+- **A local that holds a constant gets a slot like an unused one**, since constant propagation removes all its uses.
+  Seen here: `s16 w = 389; s16 h = 279;` with `x + w`, `y + h` in the quad's vertices gave the 8 bytes that DrawMaskedFrameBufCopy was short (7 wrong lines to 0, same instructions); `s32` and a separate assignment matched too.
+  So for a frame a few bytes short, look for literals that a person would have named (sizes, counts).
 - **Unused parameters** get a stack slot too, like unused locals.
   Seen here: SalInitDsp was 8 bytes short as `u32 SalInitDsp(void)` and matched with a `PAD_STACK(8)`; its caller HwInit passes it `flags` in `r3`, and `u32 SalInitDsp(u32 flags)` with the parameter unused matched without the pad.
   So before a `PAD_STACK` in a function with no parameters, check the callers' `r3`..`r10` for an argument it ignores.
