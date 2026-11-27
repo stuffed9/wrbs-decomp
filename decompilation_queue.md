@@ -376,7 +376,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | AudioSettingsUpdate | 11 | struct | 7 | 0xA84 | 2 | 2026-11-27 | stuck |  | frame 8 short, r30/r31 |
 | binView | SetMaterialTevStages | 32 | struct | 7 | 0xE2C | 2 | 2026-11-27 | stuck |  | registers; li copy |
 | waveDraw | SampleOverlayTexRGBAt | 27 | struct | 8 | 0x100 | 2 | 2026-11-27 | stuck |  | tx%4 vs ty%4 order, registers |
-| wrMainMenu | ExitPasswordMenu | 9 | struct | 8 | 0x1E0 | 2 | 2026-11-27 | stuck |  | frame 0x10 small; s16 prototype question |
 | wrRaceSfx | EvalSfxCurve | 13 | regs |  | 0x150 | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrAudioVisualizer | AudioVisualizerUpdateBlurWaveform | 128 | struct | 19 | 0x2B8 | 2 | 2026-11-23 | stuck | blur-loops | registers, below pointer induction |
@@ -385,3 +384,4 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrStatus | DrawTurboHUD | 24 | struct | 3 | 0x374 | 3 | 2026-11-27 | improved | turbo-smoothing | meter mr, in-place fneg |
 | wrGuiDrawText | DrawTextRightAligned | 4 | struct | 4 | 0x7A8 | 3 | 2026-11-26 | improved | drawtext-width-clrlwi | clrlwi on inlined u16 width |
 | wrGuiDrawText | DrawTextScaledRightAligned | 3 | struct | 4 | 0xAA8 | 3 | 2026-11-26 | improved | drawtext-width-clrlwi | clrlwi on inlined u16 width |
+| wrMainMenu | ExitPasswordMenu | 7 | frame |  | 0x1E0 | 3 | 2026-11-27 | stuck |  | frame-only, 0x10 small |

@@ -217,7 +217,9 @@ extern s16 lbl_80691B56;
 extern s16 lbl_80691B58;
 extern s16 lbl_80691B5A;
 void PasswordEntryEnd(void);
-s32 GetWeatherIndexForDifficulty(s16 difficulty, s32 weather);
+// Not wrRace.h's s32: ExitPasswordMenu stores the result with no extsh, so this file's own prototype was probably
+// s16, while the definition in wrRace.c only matches as s32. Don't include wrRace.h here, it would conflict.
+s16 GetWeatherIndexForDifficulty(s16 difficulty, s32 weather);
 extern s16 lbl_80691708;
 extern s16 lbl_8069170A;
 extern s16 lbl_806917C0;
@@ -9250,9 +9252,7 @@ void GoToPasswordMenu(void) {
     BackMenu = 0;
 }
 
-// TODO: the frame is 0x28 in the original (ours 0x18).
-// TODO: the original stores GetWeatherIndexForDifficulty's result with no extsh, which a s16 return type in the
-// prototype here gives, but the callee in wrRace.c matches only as s32.
+// TODO: frame-only: the frame is 0x28 in the original (ours 0x18).
 // Tried for the frame: an inline helper for the forecast table pick, and one for the whole championship branch.
 void ExitPasswordMenu(void) {
     u8(*forecasts)[8];
