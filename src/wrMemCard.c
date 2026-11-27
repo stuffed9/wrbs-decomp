@@ -361,10 +361,6 @@ void MemCardEnd(void) {
     lbl_80691A9A = 0;
 }
 
-// TODO: nonmatching: the block for SmthDvdCheckDiskFailed is laid out like a loop in the original, `b test; body; test: bne body`.
-// A `while` around it with a `break` at the end of the body gives the original's asm, but it would be odd source.
-// Every path of the original's body branches past the loop test, so the loop never repeats: a user decision whether
-// to accept the `while`.
 void MemCardUpdate(void) {
     s32 bytesFree;
     s32 filesFree;
@@ -532,7 +528,11 @@ void MemCardUpdate(void) {
     }
     MemCardHighlightPulse = (MemCardHighlightPulse + 11) % 20 - 10;
     // TODO: this flag looks like "quit to menu requested", and it may never be set while this screen runs.
-    if (SmthDvdCheckDiskFailed != 0 && lbl_80691A9A == 0) {
+    // A loop whose every path breaks out: maybe a retry path that only the debug build had.
+    while (SmthDvdCheckDiskFailed != 0) {
+        if (lbl_80691A9A != 0) {
+            break;
+        }
         if (MemCardState != 0x12 && MemCardState != 0x11) {
             CARDUnmount(MemCardChannel);
             if (lbl_80691A9C == 3) {
@@ -556,6 +556,7 @@ void MemCardUpdate(void) {
                 lbl_80691AB4 = 0xF;
             }
         }
+        break;
     }
     lbl_80691A9A = 0;
     switch (MemCardState) {
