@@ -59,6 +59,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Ghidra hides it; read the asm.
   Stripped debug code can explain it (SMS, and seen here in AppendRecPipesToWorldOBBs, see [regalloc-case-log-2.md](regalloc-case-log-2.md#parameters)): `if (cond) {}` keeps the compare as dead nodes that still take registers, while `(void)0` (what a release `ASSERT` expands to) drops it early.
   An unused `unsigned >= 0` leaves a `li 0; li -1; subfc; subfze` sequence.
+  `subfc; eqv; srwi 31; addze` is a signed `a < b` or `a > b` made into a value (ELESS/EGREATER in `refs/mwcc` InstrSelection.c); `status.word < 0;` gives it, but not solved in OnMusicStreamStatusFetched, where the original also has 0 in a register.
 - **Function arguments are evaluated right to left.**
   If the code for the last argument comes first, the expressions were probably written inside the call.
   QvLoadTexture computes the T wrap mode before S: `GXInitTexObjWrapMode(&obj, (f & 4) ? GX_MIRROR : ..., (f & 8) ? GX_MIRROR : ...)`.

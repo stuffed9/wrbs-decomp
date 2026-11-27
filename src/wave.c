@@ -501,7 +501,9 @@ void CreateWake(s32 x, s32 z, s32 radius, s32 radiusSpeed, s32 frames, s32 waveH
     }
 }
 
-// TODO: same instructions as the original, but the registers differ (82 lines).
+// TODO: nonmatching, 82 wrong lines: ours factors fracZ out of the first two terms of dist
+// (fracZ * (A + B)), the original multiplies each term by fracZ; registers differ from there.
+// Tried: every operand order of the terms, the terms not adjacent, the sum split by parentheses.
 s32 GetWakeHeightAt(s32 x, s32 z) {
     s32 i;
     s32 left;

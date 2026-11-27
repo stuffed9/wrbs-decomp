@@ -566,12 +566,11 @@ void InitRaceHudState(void) {
 
 // Sets `near`, `mid` or `far` when racer `other` is behind racer `self` in the race and in that distance band, and
 // outside the field of view.
-// TODO: frame-only: the original frame is 8 bytes bigger, with 4 more bytes below `toOther` and 4 between the
-// vectors (maybe a missing inline helper for the three bands).
 void ClassifyRacerBehindDistance(s16 self, s16 other, s16* near, s16* mid, s16* far) {
-    Vec toOther;
     Vec forward;
+    Vec toOther;
     f32 distSq;
+    f32 angleToSelf;
     f32 angle;
 
     forward.x = JetSkis[self].forwardDir.x;
@@ -584,7 +583,7 @@ void ClassifyRacerBehindDistance(s16 self, s16 other, s16* near, s16* mid, s16* 
     toOther.z = JetSkis[self].position.z - JetSkis[other].position.z;
     distSq = toOther.x * toOther.x + toOther.z * toOther.z;
     PSVECNormalize(&toOther, &toOther);
-    angle = acosf(PSVECDotProduct(&toOther, &forward));
+    angleToSelf = acosf(PSVECDotProduct(&toOther, &forward));
 
     toOther.x = JetSkis[other].position.x - JetSkis[self].position.x;
     toOther.y = 0.0f;
@@ -2938,13 +2937,13 @@ void AddStuntScoreNotification(s16 player, s32 kind, s32 points, s32 raised) {
 }
 
 // Draws the last seconds of the stunt mode time limit in big digits, which pop up each second.
-// TODO: frame-only: `str` is at 0x10 in the original and at 0xC here, in a frame of the same size.
 void DrawStuntTimeCountdownHUD(s32 player) {
     char str[8];
     RaceContext* ctx = &RaceContexts[player];
     s16 sec = ctx->stuntModeRemainingTimeMs / 1000;
+    f32 timeLeft = ctx->stuntModeRemainingTimeMs / 1000.0f;
 
-    if (ctx->stuntModeRemainingTimeMs / 1000.0f <= 5.0f && !ctx->raceFinished && !ctx->retireStatus &&
+    if (timeLeft <= 5.0f && !ctx->raceFinished && !ctx->retireStatus &&
         !ctx->isOutOfCourse) {
         if (sec != StuntTimeLastShownSecond[player]) {
             StuntTimeDigitAnimActive[player] = TRUE;

@@ -69,7 +69,11 @@ s32 MusicStreamStatusPollCounter;
 static MusicStream Music;
 
 // TODO: the original spills result to the stack (a local MusicStreamStatus, copied into audioStatus) and
-// ends with a dead signed compare of it against 0 (eqv/subfc/addze); no spelling matched it yet
+// ends with a dead signed compare of it against 0 (eqv/subfc/addze); no spelling matched it yet.
+// The sequence is MWCC's ELESS (`v < 0`) in InstrSelection.c: a local MusicStreamStatus and a trailing
+// `status.word < 0;` produce it, but reload the local twice and put it at 0x10 (original: one load, 0x8).
+// Tried: the other compares, `*(MusicStreamStatus*)&result`, the compare before the state store, inlines
+// taking the status or the result and returning the compare.
 void OnMusicStreamStatusFetched(s32 result, DVDCommandBlock* block) {
     Music.audioStatus.word = result;
     Music.statusQueryState = MUSIC_QUERY_DONE;

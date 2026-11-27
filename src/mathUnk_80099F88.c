@@ -132,10 +132,10 @@ void MakeTRMtx(Mtx m, f32 rotX, f32 rotY, f32 rotZ, f32 tx, f32 ty, f32 tz) {
     m[2][3] = tz;
 }
 
-// TODO: registers differ; lenSq and the sqrtf argument share a register in the original.
+// TODO: nonmatching, 88 wrong lines: ours saves one more FPR (f27) and colours the rotation part differently.
 // Rotation of angle degrees around the axis, then translation. Leaves m alone if the axis is zero.
 void BuildAxisAngleRotationMtx(Mtx m, f32 angle, f32 axisX, f32 axisY, f32 axisZ, f32 tx, f32 ty, f32 tz) {
-    f32 lenSq = axisX * axisX + axisY * axisY + axisZ * axisZ;
+    f32 lenSq;
     f32 len;
     f32 x;
     f32 y;
@@ -144,7 +144,7 @@ void BuildAxisAngleRotationMtx(Mtx m, f32 angle, f32 axisX, f32 axisY, f32 axisZ
     f32 s;
     f32 t;
 
-    if (0.0f != lenSq) {
+    if (0.0f != (lenSq = axisX * axisX + axisY * axisY + axisZ * axisZ)) {
         len = sqrtf(lenSq);
         len = 1.0f / len;
         x = axisX * len;
@@ -168,16 +168,16 @@ void BuildAxisAngleRotationMtx(Mtx m, f32 angle, f32 axisX, f32 axisY, f32 axisZ
     }
 }
 
-// TODO: same as BuildAxisAngleRotationMtx, and the frame is 8 bytes smaller.
+// TODO: frame-only: ours is 8 bytes smaller (0x38 against 0x40).
 // Look-at matrix with the forward vector given directly (not target - eye).
 void MTXLookAt2(Mtx m, f32 fwdX, f32 fwdY, f32 fwdZ, f32 upX, f32 upY, f32 upZ, f32 tx, f32 ty, f32 tz) {
-    f32 lenSq = fwdX * fwdX + fwdY * fwdY + fwdZ * fwdZ;
+    f32 lenSq;
     f32 len;
     f32 rx;
     f32 ry;
     f32 rz;
 
-    if (0.0f != lenSq) {
+    if (0.0f != (lenSq = fwdX * fwdX + fwdY * fwdY + fwdZ * fwdZ)) {
         len = sqrtf(lenSq);
         len = 1.0f / len;
         fwdX *= len;
@@ -189,8 +189,7 @@ void MTXLookAt2(Mtx m, f32 fwdX, f32 fwdY, f32 fwdZ, f32 upX, f32 upY, f32 upZ, 
         rx = upY * fwdZ - upZ * fwdY;
         ry = upZ * fwdX - upX * fwdZ;
         rz = upX * fwdY - upY * fwdX;
-        lenSq = rx * rx + ry * ry + rz * rz;
-        if (0.0f != lenSq) {
+        if (0.0f != (lenSq = rx * rx + ry * ry + rz * rz)) {
             len = sqrtf(lenSq);
             len = 1.0f / len;
             rx *= len;

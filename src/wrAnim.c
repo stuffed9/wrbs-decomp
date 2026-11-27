@@ -489,11 +489,14 @@ void FinalizePoseSlotMaybe(s32 playerId, PoseSlot* slot) {
     }
 }
 
-// TODO: nonmatching, the load order of the first two edge vectors differs.
+// TODO: nonmatching, 79 wrong lines: the load order of the first two edge vectors differs, and the float
+// registers follow. Copying b8's position into y, z, x first (`y = b8->pos.y;` ...) takes it to 21, but no
+// other order of the copies does, so it looks like chance; reordering the six subtractions, Vec locals with
+// VEC3_SUB and a Vec copy of b8->pos all made it worse.
 void ConstrainPoseSegmentLengthMaybe(JetSki* jetSki) {
     BoneFrame* bones;
-    BoneFrame* b8;
     BoneFrame* b7;
+    BoneFrame* b8;
     BoneFrame* b9;
     f32 ax;
     f32 ay;

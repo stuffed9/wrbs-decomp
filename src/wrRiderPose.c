@@ -57,9 +57,9 @@ static inline f32 AbsF(f32 x) {
     return x;
 }
 
-// TODO: nonmatching, about 20 wrong lines: the original clamps the average length with cmpwi on a copy (ours
-// cmplwi), multiplies shoulderLeanAmount by the counter last, keeps speedLurchPhaseMaybe in a register for the
-// final negation, and its locals sit 16 bytes higher above the PAD_STACK.
+// TODO: nonmatching, 11 wrong lines: the original clamps the average length with cmpwi on a copy (ours
+// cmplwi; only a (s16) cast gets cmpwi), keeps speedLurchPhaseMaybe in a register for the final negation
+// (`*= -1` and `0 -` don't help), and its locals sit 16 bytes higher above the PAD_STACK.
 void ComputeRiderLeanPoseBlendMaybe(s32 playerId, s32* keyA, s32* keyB, f32* blend, s32* extraKey, f32* extraBlend) {
     s32 unusedA;
     s32 unusedB;
@@ -135,7 +135,8 @@ void ComputeRiderLeanPoseBlendMaybe(s32 playerId, s32* keyA, s32* keyB, f32* ble
         } else {
             flat = 1.0f - flat / KMH_TO_UNITS(200.0f);
         }
-        jetSki->shoulderLeanAmount = flat * (1.0f - AbsF(jetSki->sideSlipAvg.avg)) * jetSki->shoulderLeanCounter / 15.0f;
+        flat *= 1.0f - AbsF(jetSki->sideSlipAvg.avg);
+        jetSki->shoulderLeanAmount = flat * jetSki->shoulderLeanCounter / 15.0f;
         *extraBlend = fabs(jetSki->shoulderLeanAmount);
     }
 

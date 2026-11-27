@@ -28,6 +28,9 @@ Where locals go:
   A struct or array local reserves its slot even when it lives in registers.
   A constant local that MWCC folds at every use keeps its slot.
   So does a local assigned once and read once in the same block, which MWCC folds into its use.
+  So does a local whose value is never read: a value computed and then overwritten may have had a local of its own.
+  Seen here: `f32 timeLeft = ms / 1000.0f;` read once by the `if` moved `str` from 0xC to the original's 0x10 (DrawStuntTimeCountdownHUD, 10 wrong lines to 0).
+  Seen here: ClassifyRacerBehindDistance's first `acosf` result, overwritten before any read, took its own local (`angleToSelf`), and with `forward` declared before `toOther` the 8 missing bytes were filled (25 to 0).
   Seen here: the view-space `x` and `y` of UpdateJetSkiSprayParticles each left an unused 4-byte slot; moving one declaration at a time after the last `Vec` showed which locals own the holes.
   The original's holes under `corners`, `v` and `right` then gave the declaration order `corners, <slot>, v, x, right, y`, and every object above them moved to the original's offsets.
   Spilled scalars (`s16` counters reloaded with `lha`) are laid out above all those locals whatever their declaration position: moving the seven `s16` declarations after the `Vec`s changed nothing (same function).

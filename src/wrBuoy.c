@@ -1219,7 +1219,8 @@ s16 CountPlayersInBitmask(s16 mask) {
     return count;
 }
 
-// TODO: the registers of `numVerts` and `size` are swapped.
+// TODO: the registers of `numVerts` and `size` are swapped. Tried: rewrite_search, `size` declared after
+// numVerts, at function level or initialized, s32 size, u32 numVerts, `sizeof(Vec) * numVerts`, no `size` local.
 void InitDeformableObjects(void) {
     Scene* scene;
     s32 i;
