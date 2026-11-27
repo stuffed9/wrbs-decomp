@@ -671,7 +671,8 @@ void InitReplayCameraShotsMaybe_800253d4(void) {
 
 // Picks the jetski that the replay follows, runs the camera shot of each window and sets up its view and
 // projection, then fades between the shots of the course intro and the ending.
-// TODO: r5 and r6 are swapped around the fov check.
+// TODO: r5 and r6 are swapped around the fov check (the window index against the shot's base).
+// rewrite_search found nothing; `fov == 0.0f`, `!= 0` in the intro test and dropping the bare block didn't help.
 void UpdateCameraShotsAndProjection(void) {
     f32 len;
     f32 elapsed;

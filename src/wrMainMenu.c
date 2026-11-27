@@ -6776,6 +6776,11 @@ void DrawTimeAttackCourseSelectFadeOut(void) {
 
 // TODO: frame 0x38 bytes bigger (see DrawFreeRoamCourseSelect), and the original loads the difficulty once for both
 // table lookups.
+// Lead: the course/weather lookup as a `static inline s16` helper with a `state` pointer (the body of
+// DrawStuntModeCourseSelectWeatherFadeIn) loads the difficulty once and grows the frame by 0x10 (32 to 24 masked),
+// but the frame is still 0x28 short and the lis order differs; helpers that also draw the weather, or the movie
+// block as a second inline, change nothing, so it was left out like in DrawExhibitionCourseSelect.
+// A `state` pointer local or a `difficulty` local without the inline did not help.
 void DrawStuntModeCourseSelect(void) {
     GXColor white = { 255, 255, 255, 255 };
     s16 course;

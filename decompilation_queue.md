@@ -6,15 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-353 functions: 179 open, 74 improved, 99 stuck, 1 data-blocked.
+351 functions: 173 open, 75 improved, 102 stuck, 1 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| waveDraw | DrawJetSkiShadow | 50 | struct | 12 | 0x84C | 1 |  | open |  | TODO in the source |
-| wrReplay | UpdateCameraShotsAndProjection | 12 | regs |  | 0xB18 | 1 |  | open |  | TODO in the source |
-| wrAudioVisualizer | AudioVisualizerDrawWaveform | 13 | regs |  | 0x124 | 1 |  | open |  | TODO in the source |
-| wrResult | DrawGameOverScreen | 40 | struct | 13 | 0x270 | 1 |  | open |  | TODO in the source |
-| wrMainMenu | DrawStuntModeCourseSelect | 32 | struct | 13 | 0x288 | 1 |  | open |  | TODO in the source |
 | wrBuoy | CheckPlayerStuntRings | 36 | struct | 13 | 0x388 | 1 |  | open |  | TODO in the source |
 | wrBuoy | PrepareBreakables | 30 | struct | 13 | 0x388 | 1 |  | open |  | TODO in the source |
 | wrStatus | DrawMultiplayerHUDs | 13 | struct | 13 | 0x3F4 | 1 |  | open |  | TODO in the source |
@@ -93,7 +88,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | DrawWeatherSelectorFadeIn | 77 | struct | 42 | 0x61C | 1 |  | open |  | TODO in the source |
 | wrBuoy | PrepareRacerAheadIndicator | 150 | struct | 42 | 0x620 | 1 |  | open |  | TODO in the source |
 | wrRaceLogic | UpdatePlayerStuntModeProgress | 531 | struct | 42 | 0x152C | 1 |  | open |  | TODO in the source |
-| wrAudioVisualizer | AudioVisualizerDrawLine | 98 | struct | 43 | 0x1B8 | 1 |  | open |  | TODO in the source |
 | wrAudioVisualizer | FFTStereo | 108 | struct | 43 | 0x284 | 1 |  | open |  | TODO in the source |
 | wrMainMenu | DrawWeatherSelector | 83 | struct | 44 | 0x5C4 | 1 |  | open |  | TODO in the source |
 | wrMainMenu | DrawMultiplayerCustomColorSwatches | 88 | struct | 45 | 0x270 | 1 |  | open |  | TODO in the source |
@@ -288,6 +282,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrJetSkiCpu | GetCpuRubberBandSpeedFactor | 95 | struct | 18 | 0x3C0 | 2 | 2026-11-25 | improved |  | full/onRamp helper gives the mr; registers left |
 | wrjetskidraw | DrawJetSkiCloseCam | 18 | regs |  | 0x734 | 2 | 2026-11-25 | improved |  | registers only, objects 2 to 4 loop |
 | waveDraw | UpdateWaterRadialGradientTexIncremental | 21 | regs |  | 0x5B8 | 2 | 2026-11-26 | improved | water-gradient | float regs (dist f11 vs f9) |
+| wrAudioVisualizer | AudioVisualizerDrawLine | 87 | struct | 43 | 0x1B8 | 2 | 2026-11-27 | improved |  | decl order, 98 to 87 |
 | mathUnk_80099F88 | BuildAxisAngleRotationMtx | 88 | struct | 56 | 0x1A8 | 2 | 2026-11-27 | improved |  | extra FPR saved |
 | wrRiderPlayer | RiderUpdateNormal | 146 | struct | 100 | 0x15D8 | 2 | 2026-11-26 | improved |  | blend local like RiderUpdateNormalCpu |
 | editMesh | DrawQvGeomSubMeshRangeSorted | 15 | struct | 1 | 0x110 | 2 | 2026-11-25 | stuck |  | registers only |
@@ -353,7 +348,10 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMusic | PlayMusicStream | 12 | regs |  | 0x190 | 2 | 2026-11-27 | stuck |  | registers only |
 | wrMainMenu | InitCourseMenu | 12 | struct | 12 | 0x1A4 | 2 | 2026-11-27 | stuck |  | frame-only: 8 bytes below the GXColor arg copies |
 | editMesh | GetSetupDLSizeForObject | 12 | regs |  | 0x254 | 2 | 2026-11-27 | stuck |  | registers only: obj ranks above locals |
+| waveDraw | DrawJetSkiShadow | 50 | struct | 12 | 0x84C | 2 | 2026-11-27 | stuck |  | int-to-float slot order |
+| wrReplay | UpdateCameraShotsAndProjection | 12 | regs |  | 0xB18 | 2 | 2026-11-27 | stuck |  | registers only |
 | wrRaceSfx | EvalSfxCurve | 13 | regs |  | 0x150 | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
+| wrMainMenu | DrawStuntModeCourseSelect | 32 | struct | 13 | 0x288 | 2 | 2026-11-27 | stuck |  | frame 0x38; inline lead in TODO |
 | wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrAudioVisualizer | AudioVisualizerUpdateBlurWaveform | 128 | struct | 19 | 0x2B8 | 2 | 2026-11-23 | stuck | blur-loops | registers, below pointer induction |
 | wrCollision | InitStaticCollisionFromEnvFile | 21 | struct | 21 | 0x148 | 2 | 2026-11-23 | stuck |  | TODO in the source |

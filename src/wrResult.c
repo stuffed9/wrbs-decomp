@@ -2424,7 +2424,6 @@ void GameOverScreenUpdate(void) {
     }
 }
 
-// TODO: 40 wrong lines: the original recomputes &lbl_80335300[frame] after ShakeWaveBGWater instead of caching it.
 void DrawGameOverScreen(void) {
     char str[260];
     char digit[2];
@@ -2444,19 +2443,16 @@ void DrawGameOverScreen(void) {
     }
     SetupWaveBGPerspective();
     for (i = 0; i < 8; i++) {
-        frame = GameOverLetterFrames[i];
-        if (frame == -1) {
-            frame = 0;
-        }
+        frame = (GameOverLetterFrames[i] == -1) ? 0 : GameOverLetterFrames[i];
         size = 0.5f + 64.0f * lbl_80335300[frame].scale;
-        h = (s32)size;
         w = (s32)size;
-        y = lbl_803353E0[i].y - (s32)size;
+        h = (s32)size;
         x = lbl_803353E0[i].x - (s32)size;
+        y = lbl_803353E0[i].y - (s32)size;
         if (frame == 28) {
             ShakeWaveBGWater(lbl_803353E0[i].x, lbl_803353E0[i].y, 64, 100);
         }
-        DrawScreenSpaceWaterOverlay(&ResultTexObjs[lbl_80335400[i]], x, y, w * 2, h * 2, (u8)lbl_80335300[frame].alpha,
+        DrawScreenSpaceWaterOverlay(&ResultTexObjs[lbl_80335400[i]], x, y, w * 2, h * 2, lbl_80335300[frame].alpha,
                                     lbl_80335300[frame].refraction);
     }
     Setup2DUIRendering();

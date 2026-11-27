@@ -215,6 +215,9 @@ GXTexObj WaterGradientTexObj; // fabricated name
 // TODO: the parameter names are guesses, and height is never read.
 // TODO: registers differ in the sqrtf result, the binary search and the grid clamp, and the stack slots
 // of a few int-to-float temps; `_` is 0x18 bytes of unknown locals between view and up.
+// The original's conversion slots of originX/originZ/x0/z0 (bottom up: z0 f2i, z0 i2f, x0 f2i, X half,
+// originX f2i, Z half, originZ f2i, x0 i2f) don't follow statement order: reordering those four
+// statements, hoisting them above the search, and naming projCenter + scale * d didn't line them up.
 void DrawJetSkiShadow(s32 window, GXTexObj* tex, Vec* top, Vec* pos, BOOL full, f32 height) {
     WavePatch* patch;
     f32 t;

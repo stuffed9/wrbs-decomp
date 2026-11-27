@@ -459,12 +459,12 @@ void AudioVisualizerUpdate(void) {
 
 // TODO: registers, and the frame is 8 too big, but it saves 3 registers where the original saves 6
 void AudioVisualizerDrawLine(s32 x0, s32 y0, s32 x1, s32 y1, s32 color, s32 colorStep) {
-    s32 c = color << 14;
-    s32 dx = x1 - x0;
-    s32 stepX = 1;
     s32 stepY = 1;
+    s32 c = color << 14;
+    s32 stepX = 1;
     s32 dy;
     int i;
+    s32 dx = x1 - x0;
     s32 err;
     s32 inc;
 
@@ -515,17 +515,16 @@ void AudioVisualizerDrawLine(s32 x0, s32 y0, s32 x1, s32 y1, s32 color, s32 colo
 // A y coordinate from a stereo sample, written like this for the two separate divisions in the asm
 #define SAMPLE_Y(h, sample) ((h) / 2 + (h) * (((sample).l + (sample).r) >> 9) / 2 / 64)
 
-// TODO: registers only
 void AudioVisualizerDrawWaveform(StereoSample* samples, s32 numSamples) {
-    s32 endS = numSamples << 14;
     s32 endX = AudioVisualizerState->width << 14;
     s32 size = AudioVisualizerState->textureSize;
+    s32 x;
     s32 stepX = endX / numSamples;
     s32 prevX = 0;
     s32 prevY = SAMPLE_Y(AudioVisualizerState->height, samples[0]);
-    s32 x;
-    s32 stepS = 0x4000;
     s32 s;
+    s32 stepS = 0x4000;
+    s32 endS = numSamples << 14;
     PAD_STACK(8);
 
     if (stepX < 0x4000) {
