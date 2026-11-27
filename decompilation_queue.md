@@ -366,9 +366,9 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrAnimal | AnimalFollowBuoyPath | 4 | regs |  | 0x674 | 2 | 2026-11-26 | stuck |  | float regs only |
 | wrCollision | InitWallCollisionGrid | 9 | struct | 5 | 0x34 | 2 | 2026-11-26 | stuck |  | scheduling only |
 | wrParticleTypes | MoveTumblingParticles | 5 | regs |  | 0x1B4 | 2 | 2026-11-26 | stuck |  | r0/r5 swap only |
-| wrMainMenu | MainMenuDraw | 5 | frame |  | 0x1CC | 2 | 2026-11-26 | stuck |  | frame-only, TU-wide 8 bytes |
+| wrMainMenu | MainMenuDraw | 5 | frame |  | 0x1CC | 2 | 2026-11-26 | stuck |  | frame-only, 8 bytes, cause unknown |
 | wrBuoy | PrepareBuoys | 35 | struct | 5 | 0x22C | 2 | 2026-11-26 | stuck |  | registers + frame 8 short |
-| wrMainMenu | RecordsDrawCourseList | 5 | frame |  | 0x290 | 2 | 2026-11-26 | stuck |  | frame-only, TU-wide 8 bytes |
+| wrMainMenu | RecordsDrawCourseList | 5 | frame |  | 0x290 | 2 | 2026-11-26 | stuck |  | frame-only, 8 bytes, cause unknown |
 | wrRiderStuntPose | BendLegForLeanMaybe | 5 | regs |  | 0x2A0 | 2 | 2026-11-26 | stuck |  | f28/f31 swap only |
 | binView | GetFrustumPlanes | 5 | regs |  | 0x37C | 2 | 2026-11-26 | stuck |  | float regs x vs forward.x |
 | wrMainMenu | DrawCourseIcons | 5 | frame |  | 0x398 | 2 | 2026-11-26 | stuck |  | frame 8 short |

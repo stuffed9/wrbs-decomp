@@ -5844,7 +5844,7 @@ s32 IsWeatherAvailableForCourse(s32 course, s16 weatherIdx) {
     return 0;
 }
 
-// TODO: the frame is 8 bytes short (the TU-wide pattern), and the original passes the extsh'd i (from the compare
+// TODO: the frame is 8 bytes short (cause unknown, not TU-wide), and the original passes the extsh'd i (from the compare
 // with WeatherOrRaceIndex) to IsWeatherAvailableForCourse where ours copies i, which shifts a few registers.
 // The original converts the ghost icon's x (53) to float at run time and keeps it in a stack slot, so it is a
 // variable there.
@@ -6486,7 +6486,7 @@ void DrawChampionshipMenuCourseSelectFadeIn(void) {
     }
 }
 
-// TODO: frame-only, 8 bytes short like the other GPR-saving functions of this TU.
+// TODO: frame-only, 8 bytes short, cause unknown (other GPR-saving functions of this TU match; unlike DrawMaskedFrameBufCopy it has no integer size literals).
 void DrawChampionshipMenuCourseSelectFadeOut(void) {
     u8 alpha = MenuTransitionOpacityR.a;
     s32 r, g, b;
@@ -6871,7 +6871,7 @@ void DrawStuntModeCourseSelectFadeIn(void) {
     MenuFadeAlpha = 255;
 }
 
-// TODO: frame-only, 8 bytes short like the other GPR-saving functions of this TU.
+// TODO: frame-only, 8 bytes short, cause unknown (other GPR-saving functions of this TU match; unlike DrawMaskedFrameBufCopy it has no integer size literals).
 void DrawStuntModeCourseSelectFadeOut(void) {
     u8 alpha = MenuTransitionOpacityR.a;
 
@@ -7009,7 +7009,7 @@ void DrawFreeRoamCourseSelectFadeIn(void) {
     DrawCourseIcons();
 }
 
-// TODO: frame-only, 8 bytes short like the other GPR-saving functions of this TU.
+// TODO: frame-only, 8 bytes short, cause unknown (other GPR-saving functions of this TU match; unlike DrawMaskedFrameBufCopy it has no integer size literals).
 void DrawFreeRoamCourseSelectFadeOut(void) {
     u8 alpha = MenuTransitionOpacityR.a;
 
@@ -7240,7 +7240,7 @@ void DrawExhibitionCourseSelectFadeIn(void) {
     MenuFadeAlpha = 255;
 }
 
-// TODO: frame-only, 8 bytes short like the other GPR-saving functions of this TU.
+// TODO: frame-only, 8 bytes short, cause unknown (other GPR-saving functions of this TU match; unlike DrawMaskedFrameBufCopy it has no integer size literals).
 void DrawExhibitionCourseSelectFadeOut(void) {
     u8 alpha = MenuTransitionOpacityR.a;
 
@@ -7912,7 +7912,7 @@ void ExitAudioSettingsMenu(void) {
     OSCheckHeap(MainHeap);
 }
 
-// TODO: frame-only, 8 bytes short like the other GPR-saving functions of this TU.
+// TODO: frame-only, 8 bytes short, cause unknown (not TU-wide: other GPR-saving functions of this TU match).
 void AudioSettingsDraw(void) {
     GXColor color = { 255, 255, 255, 0 };
     s32 i;
@@ -7949,7 +7949,7 @@ void AudioSettingsDraw(void) {
     }
 }
 
-// TODO: frame 8 bytes short (the TU-wide pattern), and the volume of the track change cases is in r31 where ours
+// TODO: frame 8 bytes short (cause unknown, not TU-wide), and the volume of the track change cases is in r31 where ours
 // uses r30; rewrite_search found nothing.
 // The audio settings screen: the music test track, the music, sound effect and voice volumes, the sound mode and
 // the default settings. The selected track plays while the screen is open; B asks to save changed settings.
@@ -8560,7 +8560,7 @@ void RecordsMenuUpdate(void) {
     }
 }
 
-// TODO: frame-only, 8 bytes short like the other GPR-saving functions of this TU.
+// TODO: frame-only, 8 bytes short, cause unknown (not TU-wide: other GPR-saving functions of this TU match).
 // The course icons of the records screen: the unselected and locked ones first, then the selected one.
 void RecordsDrawCourseList(void) {
     s32 i;
@@ -8666,7 +8666,7 @@ void RecordsDrawCourseTitle(void) {
 }
 
 // The three best times of the selected course and difficulty, then the best lap: character, initials, time, place and weather.
-// TODO: frame-only, 8 bytes short like the other GPR-saving functions of this TU.
+// TODO: frame-only, 8 bytes short, cause unknown (not TU-wide: other GPR-saving functions of this TU match).
 // The hard best lap tests the first course's record for "no record" (BestLapRecordsHard[0]) and draws sprite 29 under the character, as in the original.
 void RecordsDrawTimeAttack(void) {
     CourseSelectDifficultyState* state = &CourseSelectStates[RecordsDifficulty];
@@ -8802,7 +8802,7 @@ void RecordsDrawTimeAttack(void) {
     }
 }
 
-// TODO: frame-only, 0x28 bytes short (8 is the TU-wide pattern, 0x20 is unexplained).
+// TODO: frame-only, 0x28 bytes short (both the 8 and the 0x20 are unexplained).
 // The three best stunt scores of the selected course and difficulty: character, initials, score, place and weather.
 void RecordsDrawStuntScores(void) {
     CourseSelectDifficultyState* state = &CourseSelectStates[RecordsDifficulty];
