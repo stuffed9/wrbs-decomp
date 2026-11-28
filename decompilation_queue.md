@@ -6,98 +6,42 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-323 functions: 89 open, 127 improved, 106 stuck, 1 data-blocked.
+309 functions: 33 open, 149 improved, 127 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrMainMenu | DrawCharacterSelect | 32 | struct | 30 | 0x4B4 | 1 |  | open |  | TODO in the source |
-| wrRiderStuntPose | BuildStandingPose | 157 | struct | 33 | 0x86C | 1 |  | open |  | TODO in the source |
 | mathUnk_80099F88 | MakeTRMtx | 54 | struct | 35 | 0x128 | 1 |  | open |  | TODO in the source |
 | wrTutorial | UpdateTutorialMenu | 128 | struct | 35 | 0xC88 | 1 |  | open |  | TODO in the source |
-| wrRiderStuntPose | LeanRiderPoseBySlipMaybe | 228 | struct | 36 | 0xBA4 | 1 |  | open |  | TODO in the source |
-| wrMain | WaveRaceHWInit | 231 | struct | 37 | 0x70C | 1 |  | open |  | TODO in the source |
-| wrBuoy | BuildProgressGates | 49 | struct | 38 | 0x23C | 1 |  | open |  | TODO in the source |
-| wave | WavePatch_SetJetSkiWakeHeights | 144 | struct | 38 | 0x348 | 1 |  | open |  | TODO in the source |
-| wrMainMenu | DrawChampionshipDayWeatherTable | 63 | struct | 39 | 0x960 | 1 |  | open |  | TODO in the source |
-| wrStatus | DrawLapSplitVsRecord | 41 | struct | 41 | 0x364 | 1 |  | open |  | TODO in the source |
-| wrBuoy | LoadRaceBuoysFromBuiltinTables | 137 | struct | 42 | 0x450 | 1 |  | open |  | TODO in the source |
-| wrMainMenu | DrawWeatherSelectorFadeIn | 77 | struct | 42 | 0x61C | 1 |  | open |  | TODO in the source |
 | wrBuoy | PrepareRacerAheadIndicator | 150 | struct | 42 | 0x620 | 1 |  | open |  | TODO in the source |
-| wrRaceLogic | UpdatePlayerStuntModeProgress | 531 | struct | 42 | 0x152C | 1 |  | open |  | TODO in the source |
-| wrMainMenu | DrawWeatherSelector | 83 | struct | 44 | 0x5C4 | 1 |  | open |  | TODO in the source |
-| wrMainMenu | DrawMultiplayerCustomColorSwatches | 88 | struct | 45 | 0x270 | 1 |  | open |  | TODO in the source |
 | MTHPMain | MTHPAdvanceFrameAndDecode | 118 | struct | 46 | 0x268 | 1 |  | open |  | TODO in the source |
-| wrMainMenu | DrawMultiplayerCharSelectPickPanel | 50 | struct | 46 | 0x478 | 1 |  | open |  | TODO in the source |
 | wrFreeRoam | DrawFreeRoamMapMaybe | 156 | struct | 46 | 0x644 | 1 |  | open |  | TODO in the source |
 | wrRider | UpdateRiderJointSpringsMaybe | 258 | struct | 46 | 0x6A4 | 1 |  | open |  | TODO in the source |
-| wave | WavePatchInit | 130 | struct | 46 | 0x948 | 1 |  | open |  | TODO in the source |
-| wrMainMenu | MenuDraw | 49 | struct | 49 | 0x140 | 1 |  | open |  | TODO in the source |
-| wrMemCard | CreateCardSaveFile | 51 | struct | 51 | 0x704 | 1 |  | open |  | TODO in the source |
-| wrReplay | UpdateCameraMode16 | 67 | struct | 52 | 0xBEC | 1 |  | open |  | TODO in the source |
-| wrMainMenu | DrawCharacterCustomize | 53 | frame |  | 0x5C8 | 1 |  | open |  | TODO in the source |
-| wrMainMenu | RecordsDrawTimeAttack | 55 | frame |  | 0xB90 | 1 |  | open |  | TODO in the source |
-| wrRaceLogic | UpdateRaceLogic | 489 | struct | 55 | 0x13C8 | 1 |  | open |  | TODO in the source |
-| wrMain | main | 62 | struct | 56 | 0x600 | 1 |  | open |  | TODO in the source |
-| wrjetskidraw | ReadJetSkiSkinARAM | 58 | regs |  | 0x1D8 | 1 |  | open |  | TODO in the source |
-| wrRaceLogic | UpdatePlayerCoursePosition | 123 | struct | 58 | 0x4A0 | 1 |  | open |  | TODO in the source |
-| wrMainMenu | DrawCharacterCustomizeFadeOut | 58 | frame |  | 0x6C4 | 1 |  | open |  | TODO in the source |
 | waveDraw | WavePatch_ComputeRefractionTexCoordsAndTangents | 100 | struct | 58 | 0x9DC | 1 |  | open |  | TODO in the source |
 | wrAnim | ResetSomething_8004d27c | 53 | struct | 60 | 0xF8 | 1 |  | open |  | TODO in the source |
-| wrReplay | UpdateCameraMode13 | 169 | struct | 60 | 0x92C | 1 |  | open |  | TODO in the source |
-| wrMainMenu | RecordsDrawStuntScores | 61 | struct | 61 | 0x6E8 | 1 |  | open |  | TODO in the source |
 | wrRiderAnim | PickFinishOrRetireAnimMaybe | 174 | struct | 64 | 0x698 | 1 |  | open |  | TODO in the source |
-| wrAnimData | BuildHoldOnPose | 407 | struct | 65 | 0x2048 | 1 |  | open |  | TODO in the source |
-| wave | WavePatch_AddOceanHeights | 183 | struct | 66 | 0x400 | 1 |  | open |  | TODO in the source |
-| wrMainMenu | DrawWeatherSelectorFadeOut | 97 | struct | 66 | 0x648 | 1 |  | open |  | TODO in the source |
 | waveDraw | InitWaterRendering | 107 | struct | 66 | 0x6F0 | 1 |  | open |  | TODO in the source |
 | waveBG | WaveBGUpdateTitleScreen | 152 | struct | 67 | 0x754 | 1 |  | open |  | TODO in the source |
-| wrMemCard | VerifyAndRepairCardSaveFile | 150 | struct | 69 | 0xF3C | 1 |  | open |  | TODO in the source |
 | wrAnim | SolveArmElbowsMaybe | 216 | struct | 71 | 0x5AC | 1 |  | open |  | TODO in the source |
-| wrStatus | UpdateWrongWayArrow | 127 | struct | 75 | 0x6C0 | 1 |  | open |  | TODO in the source |
-| wrAnimData | BuildRegularPoseDolphinMode | 87 | struct | 75 | 0xBF8 | 1 |  | open |  | TODO in the source |
-| wrMainMenu | MainMenuSubmenuDraw | 81 | struct | 76 | 0x798 | 1 |  | open |  | TODO in the source |
 | wrBuoy | UpdateDeformableObjVertHeights | 167 | struct | 77 | 0x510 | 1 |  | open |  | TODO in the source |
 | wrjetski | ApplyForcesAndStepJetSkiPhysics | 213 | struct | 79 | 0x18FC | 1 |  | open |  | TODO in the source |
-| wrjetskidraw | LerpAnimFrame | 84 | regs |  | 0x520 | 1 |  | open |  | TODO in the source |
 | wrBuoy | PrepareRedYellowBuoyArrows | 128 | struct | 85 | 0x578 | 1 |  | open |  | TODO in the source |
 | wrMainMenu | MultiplayerCharacterSelectUpdate | 196 | struct | 87 | 0x9B8 | 1 |  | open |  | TODO in the source |
 | wrAnimal | UpdateBirdAnimal | 149 | struct | 95 | 0x1140 | 1 |  | open |  | TODO in the source |
-| wrAnimData | CopyAnimFromARAMToSRAM | 138 | struct | 98 | 0x2D4 | 1 |  | open |  | TODO in the source |
 | wrWater | ApplyHullBuoyancy | 223 | struct | 98 | 0xEA4 | 1 |  | open |  | TODO in the source |
-| wrRaceLogic | UpdatePlayerRaceProgress | 528 | struct | 99 | 0x1700 | 1 |  | open |  | TODO in the source |
-| wave | UpdateWaveZones | 359 | struct | 100 | 0xA8C | 1 |  | open |  | TODO in the source |
 | wrCourse | InitCourseNST | 178 | struct | 104 | 0xF98 | 1 |  | open |  | TODO in the source |
 | wrAnim | PullTorsoWhenArmsOverstretchedMaybe | 188 | struct | 114 | 0x348 | 1 |  | open |  | TODO in the source |
-| wave | GetWaveHeightAt_OverlappingZones | 245 | struct | 116 | 0x61C | 1 |  | open |  | TODO in the source |
-| wave | GetWaveHeightAt_SingleZone | 249 | struct | 116 | 0x6E4 | 1 |  | open |  | TODO in the source |
-| wrAnimData | BuildPoseFromAnimWithArmIK | 308 | struct | 117 | 0xE44 | 1 |  | open |  | TODO in the source |
-| wrjetskidraw | UpdateJetSkiLodsAndViewMatrices | 208 | struct | 125 | 0xA0C | 1 |  | open |  | TODO in the source |
 | waveDraw | UpdateWaterTexGenMatrices | 137 | struct | 126 | 0x338 | 1 |  | open |  | TODO in the source |
 | wrGhost | UpdateGhostAnimal | 283 | struct | 127 | 0xE0C | 1 |  | open |  | TODO in the source |
-| wrjetskidraw | UpdateMenuJetSki | 187 | struct | 135 | 0x574 | 1 |  | open |  | TODO in the source |
-| wrRaceLogic | InitRaceProgressAndScores | 307 | struct | 136 | 0xC18 | 1 |  | open |  | TODO in the source |
-| wave | UpdateOceanRippleSim | 138 | regs |  | 0x80C | 1 |  | open |  | TODO in the source |
-| wrRiderStuntPose | BuildHandstandPose | 579 | struct | 138 | 0xFCC | 1 |  | open |  | TODO in the source |
 | waveBG | WaveBG_SpawnSplashParticlesMaybe | 154 | struct | 140 | 0x3BC | 1 |  | open |  | TODO in the source |
-| wrMainMenu | DrawChampionshipDayWeatherTableFadeIn | 181 | struct | 144 | 0xA14 | 1 |  | open |  | TODO in the source |
-| wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 201 | struct | 145 | 0xA3C | 1 |  | open |  | TODO in the source |
-| wrStatus | UpdateHeadIconGridAnim | 207 | struct | 149 | 0x6B0 | 1 |  | open |  | TODO in the source |
-| wave | WaveGenInit | 316 | struct | 158 | 0x139C | 1 |  | open |  | TODO in the source |
 | waveDraw | WavePatch_ComputeWaterReflectionTexCoords | 261 | struct | 205 | 0x4EC | 1 |  | open |  | TODO in the source |
-| wave | BuildWavePatchGrid | 382 | struct | 209 | 0xA20 | 1 |  | open |  | TODO in the source |
 | wrAudioVisualizer | AudioVisualizerDraw | 258 | struct | 209 | 0xAD0 | 1 |  | open |  | TODO in the source |
 | wrResult | DrawNewRecordScreen | 322 | struct | 214 | 0x940 | 1 |  | open |  | TODO in the source |
 | wrGuiDrawText | DrawTextScaledCentered | 218 | struct | 216 | 0xB50 | 1 |  | open |  | TODO in the source |
-| wrEffects | UpdateJetSkiWakes | 432 | struct | 217 | 0xDE4 | 1 |  | open |  | TODO in the source |
 | wrRaceSfx | UpdateRaceSfx | 244 | struct | 227 | 0xCDC | 1 |  | open |  | TODO in the source |
 | wrAnimUnk_80048B34 | ComputeRiderRestOffsetsMaybe | 224 | struct | 228 | 0x36C | 1 |  | open |  | TODO in the source |
 | wrAnimUnk_80048B34 | ComputeRiderSegmentLengths | 538 | struct | 256 | 0x10D0 | 1 |  | open |  | TODO in the source |
-| wrMainMenu | DrawMultiplayerCharSelectCustomizePanel | 271 | struct | 273 | 0xBE4 | 1 |  | open |  | TODO in the source |
-| wrEffects | UpdateJetSkiSprayParticles | 276 | struct | 277 | 0x1D10 | 1 |  | open |  | TODO in the source |
 | wrNameEntry | EndOfChallengeScreenUpdate | 632 | struct | 503 | 0xC50 | 1 |  | open |  | TODO in the source |
-| wrReplay | LoadReplayCameraFiles | 754 | struct | 585 | 0xCB4 | 1 |  | open |  | TODO in the source |
 | wrRiderPose | BuildRegularPose | 1474 | struct | 720 | 0x319C | 1 |  | open |  | TODO in the source |
-| wave | UpdateJetSkiWake | 1827 | struct | 725 | 0x1254 | 1 |  | open |  | TODO in the source |
 | wrCollision | CollideProbeWithBreakableSpheres | 15 | struct | 1 | 0x2D0 | 1 | 2026-11-23 | improved |  | float regs only |
 | wrCollision | CollideHullWithAnimalOBBs | 172 | struct | 2 | 0x4E8 | 1 | 2026-11-24 | improved | hull-obb-depth | d0/depth coalescing + regs |
 | wrCollision | CollideHullWithWorldOBBs | 128 | struct | 2 | 0x4E8 | 1 | 2026-11-24 | improved | hull-obb-depth | d0/depth coalescing + regs |
@@ -105,7 +49,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrSetCourse | InitBuoys_800c0688 | 69 | struct | 3 | 0xA4C | 1 | 2026-11-25 | improved |  | registers only |
 | wrRaceSfx | UpdateRacerSfxParamsMaybe | 87 | struct | 4 | 0x3E4 | 1 | 2026-11-24 | improved |  | abs fmr + frame 8 short |
 | wrSetCourse | AddCourseOutBuoys_ByDifficulty | 51 | struct | 5 | 0x150 | 1 | 2026-11-23 | improved |  | def/buoy order, regs |
-| wrEffects | UpdateRetireSplashParticles | 55 | struct | 5 | 0x3E8 | 1 | 2026-11-23 | improved |  |  |
 | wrjetski | IntegrateHullPointsAndConstraints | 93 | struct | 5 | 0x428 | 1 | 2026-11-24 | improved |  | sqrtf return fmr + regs |
 | wrCollision | PredictWallHitAhead | 6 | frame |  | 0x520 | 1 | 2026-11-25 | improved |  | frame-only: inline sqrtf slots |
 | wrJetSkiCpu | CpuComputeSteeringInput | 10 | struct | 6 | 0x5C8 | 1 | 2026-11-24 | improved |  | extsb before stickY stb |
@@ -158,7 +101,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | DrawExhibitionCourseSelectWeatherFadeOut | 20 | struct | 20 | 0x138 | 1 |  | stuck | weather-fades | shared TODO: frames 0x20 too small |
 | waveDraw | WavePatch_ApplyFoamAndSprayColorsMaybe_80023734 | 88 | struct | 37 | 0x2F8 | 1 | 2026-11-23 | stuck |  |  |
 | wrAudioVisualizer | FFTStereo | 108 | struct | 43 | 0x284 | 2 | 2026-11-28 | open |  | swap helper lead in TODO |
-| wrRaceLogic | UpdatePassiveTurboRecharge | 1 | struct | 1 | 0x180 | 2 | 2026-11-28 | improved |  | one extsh before AddTurboMeter |
 | wave | WavePatch_ComputeNormals | 65 | struct | 1 | 0x18C | 2 | 2026-11-27 | improved |  | 1 line with regs masked: col=start copy |
 | waveBG | WaveBGSpawnSweepingWaveFront | 1 | regs |  | 0x1EC | 2 | 2026-11-27 | improved |  | one add operand order |
 | MTHPMain | MTHPSetBuffer | 3 | struct | 1 | 0x270 | 2 | 2026-11-25 | improved |  | one ySize copy |
@@ -170,13 +112,16 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | waveBG | WaveBG_AddRippleFromTexture | 43 | struct | 2 | 0x210 | 2 | 2026-11-27 | improved |  | PAD_STACK(8); registers left |
 | binView | loadBinScene | 18 | struct | 2 | 0x2A0 | 2 | 2026-11-26 | improved |  | size/string base regs swapped |
 | binView | BinViewMakeObjSetupDL | 2 | struct | 2 | 0x2D8 | 2 | 2026-11-27 | improved |  | one mr of records2End left |
+| wave | WavePatch_SetJetSkiWakeHeights | 51 | struct | 2 | 0x348 | 2 | 2026-11-29 | improved |  | order of four hoisted index adds |
 | wrSpatialSound | UpdateSoundSpatialization | 16 | struct | 2 | 0x354 | 2 | 2026-11-23 | improved |  | inst/pan registers swapped, 2 lines besides |
 | wave | WavePatch_ApplyWaveZones | 39 | struct | 2 | 0x36C | 2 | 2026-11-26 | improved |  | col increment order, registers |
-| wrStatus | DrawMultiplayerHUDs | 2 | struct | 2 | 0x3F4 | 2 | 2026-11-28 | improved |  | frame size right, m 0x40 low |
+| wrEffects | UpdateRetireSplashParticles | 52 | struct | 2 | 0x3E8 | 2 | 2026-11-29 | improved |  | registers only, p stepping order |
+| wrRiderStuntPose | LeanRiderPoseBySlipMaybe | 81 | struct | 2 | 0xBA4 | 2 | 2026-11-29 | improved |  | registers only |
 | wrTutorial | ShowTutorialControlHints | 13 | struct | 3 | 0xFC | 2 | 2026-11-26 | improved |  | registers, addi vs lbzu for alpha |
 | mathUnk_80099F88 | MTXLookAt2 | 3 | frame |  | 0x1B8 | 2 | 2026-11-27 | improved |  | frame-only, 8 bytes |
-| wrMemCard | DrawSaveSlotPanel | 13 | struct | 3 | 0x364 | 2 | 2026-11-26 | improved |  | x vs slot*4 registers, x += 0x1B folded |
+| wrBuoy | BuildProgressGates | 3 | struct | 3 | 0x23C | 2 | 2026-11-29 | improved |  | addi folded into stfsu |
 | wrStatus | DrawTurboMultiplayerHUD | 7 | struct | 3 | 0x660 | 2 | 2026-11-27 | improved | turbo-smoothing | meter mr, in-place fneg |
+| wrStatus | UpdateHeadIconGridAnim | 35 | struct | 3 | 0x6B0 | 2 | 2026-11-29 | improved |  | see TODO |
 | wrAnim | PinHandToPoseAtLowSpeedMaybe | 23 | struct | 4 | 0x114 | 2 | 2026-11-28 | improved |  | TODO in the source |
 | wrSound | InitSound | 24 | struct | 4 | 0x1DC | 2 | 2026-11-27 | improved |  | registers only: outputMode li |
 | wrGhost | DrawAnimalModel | 8 | struct | 4 | 0x1F4 | 2 | 2026-11-26 | improved |  | registers only |
@@ -185,28 +130,30 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | DrawTimeAttackCourseSelect | 4 | struct | 4 | 0x350 | 2 | 2026-11-28 | improved | movie-white-low | PAD_STACK frame; white 8 bytes low |
 | wrMainMenu | DrawChampionshipMenuCourseSelectFadeIn | 4 | struct | 4 | 0x434 | 2 | 2026-11-28 | improved | movie-white-low | PAD_STACK frame; white 8 bytes low |
 | wrMainMenu | DrawTimeAttackCourseSelectFadeIn | 4 | struct | 4 | 0x458 | 2 | 2026-11-28 | improved | movie-white-low | PAD_STACK frame; white 8 bytes low |
+| wrMainMenu | DrawMultiplayerCharSelectPickPanel | 4 | regs |  | 0x478 | 2 | 2026-11-29 | improved |  | registers only: labelX/labelY |
 | wrMainMenu | DrawCharacterSelectTransitionToCustomize | 4 | struct | 4 | 0x49C | 2 | 2026-11-28 | improved |  | white+copy 8 low, CopyMovieFrame family |
-| wave | WaveLinearizeTexData | 327 | struct | 4 | 0x4B4 | 2 | 2026-11-26 | improved |  | i in r23 in the original |
 | wrParticleTypes | DrawRainParticles | 20 | struct | 4 | 0x550 | 2 | 2026-11-28 | improved |  | registers only |
+| wrMainMenu | DrawWeatherSelectorFadeIn | 36 | struct | 4 | 0x61C | 2 | 2026-11-29 | improved |  | extsh'd i copy |
 | wrCourse | DrawSprites | 42 | struct | 4 | 0x98C | 2 | 2026-11-28 | improved |  | TODO in the source |
 | waveBG | WaveBGDrawVariantB | 107 | struct | 4 | 0xD60 | 2 | 2026-11-28 | improved |  | TODO in the source |
-| wrStatus | UpdateStuntScoreNotifications | 53 | struct | 5 | 0x1B0 | 2 | 2026-11-26 | improved |  | prologue order and regs only |
 | wrCourse | DrawCourseGeometry | 11 | struct | 5 | 0x468 | 2 | 2026-11-27 | improved |  | 9 lines: clamp scheduling, two add operand orders |
 | wrGuiDrawText | DrawTextCenteredX | 11 | struct | 5 | 0x7F4 | 2 | 2026-11-26 | improved |  | color temps scheduling |
-| wrjetskidraw | ParseJsrtplusHeader | 6 | regs |  | 0x74 | 2 | 2026-11-27 | improved |  | registers only |
+| wave | WaveGenInit | 131 | struct | 5 | 0x139C | 2 | 2026-11-29 | improved |  | registers, extsh. test |
 | wrMainMenu | GetCourseMovieFilePath | 16 | struct | 6 | 0x1C4 | 2 | 2026-11-27 | improved |  | lwzx vs add+lwz only |
 | wrMainMenu | PickWeatherVariantPerCourse | 24 | struct | 7 | 0x1FC | 2 | 2026-11-27 | improved |  | s32 variant; race extsh placement, frame |
 | wrRider | SolveHandlebarPoleJointsMaybe | 74 | struct | 7 | 0x534 | 2 | 2026-11-27 | improved |  | float regs only |
 | waveDraw | SetupWaterSurfaceDraw | 43 | struct | 7 | 0x1B2C | 2 | 2026-11-27 | improved |  | pool base/0x4330 regs swapped; data pool |
 | wrMainMenu | RecordsCycleCourse | 25 | struct | 8 | 0xC4 | 2 | 2026-11-27 | improved |  | registers only; split-off blr merged |
-| wrStatus | UpdateCourseOutCountdown | 27 | struct | 8 | 0x2B8 | 2 | 2026-11-28 | improved |  | TODO in the source |
 | wrBuoy | CheckPlayerStuntRings | 19 | struct | 8 | 0x388 | 2 | 2026-11-28 | improved |  | registers only |
 | wrCourse | SpriteInit | 8 | struct | 8 | 0x4A0 | 2 | 2026-11-28 | improved |  | TODO in the source |
+| wrStatus | UpdateWrongWayArrow | 18 | struct | 8 | 0x6C0 | 2 | 2026-11-29 | improved |  | wrap spellings, see TODO |
 | waveBG | WaveBGInit | 8 | regs |  | 0x1088 | 2 | 2026-11-28 | improved |  | registers only (r24/r25) |
 | wrRaceSfx | CalcPositionalSfxParamsMaybe_8003b16c | 9 | regs |  | 0x320 | 2 | 2026-11-23 | improved |  | registers only |
 | wrRiderPose | ComputeRiderLeanPoseBlendMaybe | 11 | struct | 9 | 0x724 | 2 | 2026-11-27 | improved |  | cmpwi copy, final neg reload, frame |
 | wrReplay | InitReplayCameraShotsMaybe_800253d4 | 9 | regs |  | 0xAE4 | 2 | 2026-11-28 | improved |  | registers only |
+| wrMemCard | VerifyAndRepairCardSaveFile | 46 | struct | 9 | 0xF3C | 2 | 2026-11-29 | improved |  | regs, extra copy, frame 8 big |
 | wrAnim | ConstrainPoseSegmentLengthMaybe | 79 | struct | 10 | 0x2A8 | 2 | 2026-11-27 | improved |  | first-block load order |
+| wrMainMenu | DrawWeatherSelector | 41 | struct | 10 | 0x5C4 | 2 | 2026-11-29 | improved |  | extsh'd i copy |
 | wrSound | LoadSoundVolumeTables | 11 | regs |  | 0xE8 | 2 | 2026-11-26 | improved |  | registers only (i/file r6/r7) |
 | wrBuoy | DrawStaticBreakableGeometry | 11 | regs |  | 0x12C | 2 | 2026-11-26 | improved |  | registers in the second loop |
 | wrBuoy | UpdateBuoys | 12 | struct | 11 | 0x28C | 2 | 2026-11-28 | improved |  | r1 offsets of the Vec locals only |
@@ -214,8 +161,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrStream | AdpDecodeStereo | 65 | struct | 12 | 0x178 | 2 | 2026-11-28 | improved |  | TODO in the source |
 | wrAudioVisualizer | AudioVisualizerInit | 12 | regs |  | 0x28C | 2 | 2026-11-23 | improved | texel-copy-loop | registers only, GetTexel colouring |
 | wrNameEntry | PasswordEntryUpdate | 30 | struct | 12 | 0x564 | 2 | 2026-11-28 | improved |  | frame 8 short, r29-r31 rotation |
-| wave | WaveZone_SampleSimHeight | 25 | struct | 14 | 0x1C0 | 2 | 2026-11-26 | improved |  | scheduling of the frac masks, stack slots |
-| wrjetskidraw | UpdateDolphinModeAnim | 14 | regs |  | 0x3D8 | 2 | 2026-11-26 | improved |  | registers only |
 | waveDraw | InitWaterRadialGradientTex | 14 | regs |  | 0x440 | 2 | 2026-11-26 | improved | water-gradient | float regs (dist f11 vs f9) |
 | wrMainMenu | CourseSelectMultiplayerUpdate | 35 | struct | 14 | 0x58C | 2 | 2026-11-28 | improved |  | buttons pointer; &GameKind not kept |
 | wrMainMenu | DrawMultiplayerStuntModeCourseSelect | 32 | struct | 15 | 0x2A4 | 2 | 2026-11-28 | improved |  | TODO in the source |
@@ -223,31 +168,50 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrAnim | SolveTwoBoneIkMaybe | 27 | struct | 16 | 0x2C0 | 2 | 2026-11-28 | improved |  | TODO in the source |
 | editMesh | DrawQvGeomSubMeshes | 17 | regs |  | 0xFC | 2 | 2026-11-28 | improved |  | TODO in the source |
 | wrAudioVisualizer | AudioVisualizerDrawSpectrumBars | 58 | struct | 17 | 0x25C | 2 | 2026-11-28 | improved |  | TODO in the source |
+| wrjetskidraw | UpdateMenuJetSki | 68 | struct | 17 | 0x574 | 2 | 2026-11-29 | improved |  | bone loop i*0x30 setup, frame 8 big |
 | wrJetSkiCpu | GetCpuRubberBandSpeedFactor | 95 | struct | 18 | 0x3C0 | 2 | 2026-11-25 | improved |  | full/onRamp helper gives the mr; registers left |
-| wrjetskidraw | DrawJetSkiCloseCam | 18 | regs |  | 0x734 | 2 | 2026-11-25 | improved |  | registers only, objects 2 to 4 loop |
 | wrjetski | UpdateJetSkiAfterMove | 55 | struct | 20 | 0xC80 | 2 | 2026-11-28 | improved |  | volatile fell fixed; frame 8 too big |
 | waveDraw | UpdateWaterRadialGradientTexIncremental | 21 | regs |  | 0x5B8 | 2 | 2026-11-26 | improved | water-gradient | float regs (dist f11 vs f9) |
 | wrAnimal | DrawAnimal | 22 | regs |  | 0x214 | 2 | 2026-11-28 | improved |  | TODO in the source |
+| wave | UpdateWaveZones | 240 | struct | 25 | 0xA8C | 2 | 2026-11-29 | improved |  | fmr before period clamps, regs |
 | wrWeather | DrawSunLensFlare | 26 | regs |  | 0x5A8 | 2 | 2026-11-28 | improved |  | registers only, loop pointers |
 | wrMainMenu | PickChampionshipWeatherForecast | 35 | struct | 28 | 0x178 | 2 | 2026-11-28 | improved |  | frame 0x18 short, saved regs |
+| wrRaceLogic | InitRaceProgressAndScores | 145 | struct | 29 | 0xC18 | 2 | 2026-11-29 | improved |  | registers only, frame matches |
 | wrAudioVisualizer | AudioVisualizerUpdateZoomWaveform | 72 | struct | 31 | 0x304 | 2 | 2026-11-28 | improved | blur-loops | TODO in the source |
+| wrAnimData | BuildPoseFromAnimWithArmIK | 227 | struct | 31 | 0xE44 | 2 | 2026-11-29 | improved |  | arm IK loads, jetSki copy, regs |
+| wrEffects | UpdateJetSkiWakes | 184 | struct | 32 | 0xDE4 | 2 | 2026-11-29 | improved |  | induction variables, copies |
+| wrRiderStuntPose | BuildStandingPose | 152 | struct | 33 | 0x86C | 2 | 2026-11-29 | improved |  | track register, chest scheduling |
+| wrRaceLogic | UpdatePlayerStuntModeProgress | 162 | struct | 38 | 0x152C | 2 | 2026-11-29 | improved |  | frame 8 short, s16 extsh argument |
 | waveBG | WaveBG_DrawWaterMeshMaybe | 113 | struct | 39 | 0x458 | 2 | 2026-11-28 | improved |  | TODO in the source |
+| wave | WavePatchInit | 110 | struct | 39 | 0x948 | 2 | 2026-11-29 | improved |  | frame 0x18 short |
 | waveBG | WaveBGDrawVariantC | 89 | struct | 39 | 0xECC | 2 | 2026-11-28 | improved |  | TODO in the source |
 | wrAudioVisualizer | AudioSettingsComputeSpeakerLevels | 51 | struct | 41 | 0x2AC | 2 | 2026-11-28 | improved |  | frame 8 short, case 1 regs |
+| wrMainMenu | DrawWeatherSelectorFadeOut | 67 | struct | 41 | 0x648 | 2 | 2026-11-29 | improved |  | t converted twice, i copy |
 | wrAudioVisualizer | AudioVisualizerDrawLine | 87 | struct | 43 | 0x1B8 | 2 | 2026-11-27 | improved |  | decl order, 98 to 87 |
+| wrAnimData | CopyAnimFromARAMToSRAM | 106 | struct | 45 | 0x2D4 | 2 | 2026-11-29 | improved |  | 8x unrolled loop scheduling, saved regs |
+| wave | WavePatch_AddOceanHeights | 144 | struct | 46 | 0x400 | 2 | 2026-11-29 | improved |  | frame 8 short, tint scheduling |
 | waveBG | WaveBGUpdateRippleEmitters | 97 | struct | 47 | 0x754 | 2 | 2026-11-28 | improved |  | TODO in the source |
 | waveBG | DrawScreenSpaceWaterOverlay | 80 | struct | 51 | 0x8FC | 2 | 2026-11-28 | improved | water-clip | TODO in the source |
 | waveBG | DrawScreenSpaceWaterTint | 80 | struct | 51 | 0x96C | 2 | 2026-11-28 | improved | water-clip | TODO in the source |
 | waveBG | DrawTexQuadOnWater | 150 | struct | 54 | 0x8F0 | 2 | 2026-11-28 | improved | water-clip | TODO in the source |
 | mathUnk_80099F88 | BuildAxisAngleRotationMtx | 88 | struct | 56 | 0x1A8 | 2 | 2026-11-27 | improved |  | extra FPR saved |
+| wrMain | main | 60 | struct | 56 | 0x600 | 2 | 2026-11-29 | improved |  | NextGameState reload after join |
 | waveBG | DrawRippledTileOverlay | 107 | struct | 59 | 0xBC0 | 2 | 2026-11-28 | improved | water-clip | TODO in the source |
 | waveBG | WaveBGSimulateRippleGrid | 61 | regs |  | 0x7DC | 2 | 2026-11-28 | improved |  | TODO in the source |
 | waveBG | DrawTintedWaterEffectPanel_80016de8 | 121 | struct | 66 | 0x758 | 2 | 2026-11-28 | improved | water-clip | TODO in the source |
+| wrMainMenu | DrawChampionshipDayWeatherTableFadeIn | 92 | struct | 66 | 0xA14 | 2 | 2026-11-29 | improved |  | spill order and scheduling |
+| wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 126 | struct | 78 | 0xA3C | 2 | 2026-11-29 | improved |  | spill order and scheduling |
+| wave | GetWaveHeightAt_OverlappingZones | 207 | struct | 82 | 0x61C | 2 | 2026-11-29 | improved |  | frame 8 short, scheduling |
+| wave | GetWaveHeightAt_SingleZone | 207 | struct | 82 | 0x6E4 | 2 | 2026-11-29 | improved |  | frame 8 short, scheduling |
 | waveBG | WaveBGDrawVariantA | 247 | struct | 87 | 0x1244 | 2 | 2026-11-28 | improved |  | TODO in the source |
 | wrMainMenu | DrawExhibitionCourseSelectFadeIn | 108 | struct | 96 | 0x2EC | 2 | 2026-11-28 | improved |  | CopyMovieFrame: copy above white like the original |
 | wrMainMenu | DrawFreeRoamCourseSelectFadeIn | 108 | struct | 100 | 0x284 | 2 | 2026-11-28 | improved |  | CopyMovieFrame: copy above white like the original |
 | wrRiderPlayer | RiderUpdateNormal | 146 | struct | 100 | 0x15D8 | 2 | 2026-11-26 | improved |  | blend local like RiderUpdateNormalCpu |
+| wrRaceLogic | UpdatePlayerRaceProgress | 477 | struct | 100 | 0x1700 | 2 | 2026-11-29 | improved |  | frame 0x48 short, registers |
+| wrRiderStuntPose | BuildHandstandPose | 519 | struct | 116 | 0xFCC | 2 | 2026-11-29 | improved |  | registers, knee scheduling |
 | wrAudioVisualizer | AudioVisualizerDrawTexturedQuad | 192 | struct | 129 | 0x35C | 2 | 2026-11-28 | improved |  | TODO in the source |
+| wrEffects | UpdateJetSkiSprayParticles | 262 | struct | 269 | 0x1D10 | 2 | 2026-11-29 | improved |  | registers, scheduling, spills |
+| wave | UpdateJetSkiWake | 1826 | struct | 723 | 0x1254 | 2 | 2026-11-29 | improved |  | rlwimi vs slwi; or, registers |
 | editMesh | DrawQvGeomSubMeshRangeSorted | 15 | struct | 1 | 0x110 | 2 | 2026-11-25 | stuck |  | registers only |
 | wrMainMenu | CourseSelectCycleWeather | 2 | struct | 1 | 0x124 | 2 | 2026-11-25 | stuck |  | one extsh |
 | waveDraw | AddEnvMapTevStage | 2 | struct | 1 | 0x128 | 2 | 2026-11-25 | stuck |  | TODO in the source |
@@ -279,7 +243,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrAnimal | AnimalFollowBuoyPath | 4 | regs |  | 0x674 | 2 | 2026-11-26 | stuck |  | float regs only |
 | wrCollision | InitWallCollisionGrid | 9 | struct | 5 | 0x34 | 2 | 2026-11-26 | stuck |  | scheduling only |
 | wrBuoy | PrepareBuoys | 35 | struct | 5 | 0x22C | 2 | 2026-11-26 | stuck |  | registers + frame 8 short |
-| wrRiderStuntPose | BendLegForLeanMaybe | 5 | regs |  | 0x2A0 | 2 | 2026-11-26 | stuck |  | f28/f31 swap only |
 | binView | GetFrustumPlanes | 5 | regs |  | 0x37C | 2 | 2026-11-26 | stuck |  | float regs x vs forward.x |
 | wrjetski | GetJetSkiStartMatrix | 5 | regs |  | 0x600 | 2 | 2026-11-26 | stuck |  | buoy index/base regs |
 | wrBuoy | CommitDeformableObjVerts | 6 | regs |  | 0x7C | 2 | 2026-11-26 | stuck |  | counter/size regs swapped |
@@ -293,11 +256,9 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | waveDraw | SampleOverlayTexRGBAt | 27 | struct | 8 | 0x100 | 2 | 2026-11-27 | stuck |  | tx%4 vs ty%4 order, registers |
 | wrWeather | SetWeather | 23 | struct | 8 | 0x5F8 | 2 | 2026-11-27 | stuck |  | load order + regs; s16 offs1 fakematch |
 | wrMusic | OnMusicStreamStatusFetched | 14 | struct | 10 | 0x3C | 2 | 2026-11-27 | stuck |  | dead v<0 compare, see TODO |
-| wave | GetWakeHeightAt | 82 | struct | 10 | 0x208 | 2 | 2026-11-27 | stuck |  | ours factors fracZ out of dist |
 | wrBuoy | InitDeformableObjects | 10 | regs |  | 0x360 | 2 | 2026-11-27 | stuck |  | registers only |
 | wrResult | RaceResultsScreenInit | 26 | struct | 10 | 0x680 | 2 | 2026-11-27 | stuck |  | registers: r28 base for ChampionshipCareerPoints |
 | wrjetskishadow | RenderP1JetSkiShadowTexture | 10 | regs |  | 0x794 | 2 | 2026-11-27 | stuck |  | registers only, last draw loop |
-| wrEffects | UpdateJetSkiNozzleJet | 136 | struct | 10 | 0x8A0 | 2 | 2026-11-27 | stuck |  | FPR colouring rotated by 4, frame 0x38 |
 | wrRiderPose | ApplyRiderBobMaybe | 24 | struct | 11 | 0x1EC | 2 | 2026-11-27 | stuck |  | float regs/scheduling of the return |
 | wrMainMenu | DrawFreeRoamCourseSelect | 16 | struct | 11 | 0x210 | 2 | 2026-11-27 | stuck |  | frame 0x30 short; inline lead in DrawExhibitionCourseSelect TODO |
 | wrMusic | PlayMusicStream | 12 | regs |  | 0x190 | 2 | 2026-11-27 | stuck |  | registers only |
@@ -318,10 +279,23 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrCollision | InitStaticCollisionFromEnvFile | 21 | struct | 21 | 0x148 | 2 | 2026-11-23 | stuck |  | TODO in the source |
 | wrStatus | DrawChampionshipRaceEndClassificationHUD | 24 | regs |  | 0x688 | 2 | 2026-11-28 | stuck |  | registers only, i/x swap |
 | wrAnimal | InitAnimalsFromMemInfo | 34 | struct | 25 | 0x17C | 2 | 2026-11-28 | stuck |  | TODO in the source |
-| wrEffects | SpawnRetireSplashParticles | 64 | struct | 37 | 0x290 | 2 | 2026-11-23 | stuck |  | TODO in the source |
+| wrMainMenu | DrawCharacterSelect | 32 | struct | 30 | 0x4B4 | 2 | 2026-11-29 | stuck |  | frame-only |
+| wrMainMenu | DrawChampionshipDayWeatherTable | 63 | struct | 39 | 0x960 | 2 | 2026-11-29 | stuck |  | spills |
+| wrReplay | UpdateCameraMode13 | 183 | struct | 44 | 0x92C | 2 | 2026-11-29 | stuck |  | Bezier weight CSE, frame 8 big |
+| wrMainMenu | DrawMultiplayerCustomColorSwatches | 88 | struct | 45 | 0x270 | 2 | 2026-11-29 | stuck |  | frame 8 short, arrays 0xc low |
+| wrMemCard | CreateCardSaveFile | 51 | struct | 51 | 0x704 | 2 | 2026-11-29 | stuck |  | frame-only, 0x38 short |
+| wrMainMenu | RecordsDrawTimeAttack | 55 | frame |  | 0xB90 | 2 | 2026-11-29 | stuck |  | frame 8 short |
+| wrRaceLogic | UpdateRaceLogic | 489 | struct | 55 | 0x13C8 | 2 | 2026-11-29 | stuck |  | pool base r31, record addressing |
+| wrMainMenu | RecordsDrawStuntScores | 61 | struct | 61 | 0x6E8 | 2 | 2026-11-29 | stuck |  | frame 0x28 short |
+| wrAnimData | BuildHoldOnPose | 407 | struct | 65 | 0x2048 | 2 | 2026-11-29 | stuck |  | only fakematches found |
 | waveBG | WaveBGUpdateLoadingScreen | 150 | struct | 67 | 0x72C | 2 | 2026-11-28 | stuck |  | TODO in the source |
+| wrMainMenu | MainMenuSubmenuDraw | 81 | struct | 76 | 0x798 | 2 | 2026-11-29 | stuck |  | frame 0x10 short |
 | wrAudioVisualizer | AudioVisualizerDrawTexturedSpan | 120 | struct | 92 | 0x1F0 | 2 | 2026-11-28 | stuck |  | TODO in the source |
-| wrMainMenu | MultiplayerCharacterSelectDraw | 12 | struct | 12 | 0x42C | 2 | 2026-11-27 | data-blocked |  | wrMainMenu .rodata not split |
+| wrjetskidraw | UpdateJetSkiLodsAndViewMatrices | 208 | struct | 125 | 0xA0C | 2 | 2026-11-29 | stuck |  | hidden in a stack slot, bone loop guard |
+| wave | UpdateOceanRippleSim | 138 | regs |  | 0x80C | 2 | 2026-11-29 | stuck |  | registers only |
+| wave | BuildWavePatchGrid | 382 | struct | 209 | 0xA20 | 2 | 2026-11-29 | stuck |  | -y < 0.95f negates y |
+| wrReplay | LoadReplayCameraFiles | 754 | struct | 585 | 0xCB4 | 2 | 2026-11-29 | stuck |  | byte swap gives stwbrx |
+| wave | GetWakeHeightAt | 14 | struct | 2 | 0x208 | 3 | 2026-11-29 | improved |  | registers only |
 | wrMainMenu | AudioSettingsDraw | 3 | frame |  | 0x1E4 | 3 | 2026-11-28 | improved |  | PAD_STACK(4); color copy 4 bytes off |
 | wrStatus | DrawTurboHUD | 24 | struct | 3 | 0x374 | 3 | 2026-11-27 | improved | turbo-smoothing | meter mr, in-place fneg |
 | wrMainMenu | DrawMultiplayerCourseSelect | 4 | struct | 4 | 0x200 | 3 | 2026-11-28 | improved | movie-white-low | PAD_STACK frame; white 8 bytes low |
@@ -329,7 +303,19 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrGuiDrawText | DrawTextRightAligned | 4 | struct | 4 | 0x7A8 | 3 | 2026-11-26 | improved | drawtext-width-clrlwi | clrlwi on inlined u16 width |
 | wrGuiDrawText | DrawTextScaledRightAligned | 3 | struct | 4 | 0xAA8 | 3 | 2026-11-26 | improved | drawtext-width-clrlwi | clrlwi on inlined u16 width |
 | wrMainMenu | DrawExhibitionCourseSelect | 11 | struct | 11 | 0x1F0 | 3 | 2026-11-28 | improved |  | CopyMovieFrame: copy above white like the original, frame-only |
+| wrStatus | UpdateStuntScoreNotifications | 67 | regs |  | 0x1B0 | 3 | 2026-11-29 | improved |  | registers only, structure exact |
+| wrRaceLogic | UpdatePassiveTurboRecharge | 1 | struct | 1 | 0x180 | 3 | 2026-11-29 | stuck |  | one extsh before AddTurboMeter |
+| wrStatus | DrawMultiplayerHUDs | 2 | struct | 2 | 0x3F4 | 3 | 2026-11-29 | stuck |  | frame only |
 | wrParticleTypes | DrawSnowParticles | 2 | regs |  | 0x410 | 3 | 2026-11-28 | stuck |  | registers only (mullw operands) |
+| wrMemCard | DrawSaveSlotPanel | 13 | struct | 3 | 0x364 | 3 | 2026-11-29 | stuck |  | x vs slot*4 registers, x += 0x1B folded |
+| wave | WaveLinearizeTexData | 327 | struct | 4 | 0x4B4 | 3 | 2026-11-29 | stuck |  | registers only, i in r23 |
 | wrParticleTypes | MoveTumblingParticles | 5 | regs |  | 0x1B4 | 3 | 2026-11-28 | stuck |  | r0/r5 swap only |
+| wrRiderStuntPose | BendLegForLeanMaybe | 5 | regs |  | 0x2A0 | 3 | 2026-11-29 | stuck |  | f28/f31 swap only |
+| wrjetskidraw | ParseJsrtplusHeader | 6 | regs |  | 0x74 | 3 | 2026-11-29 | stuck |  | registers only |
+| wrStatus | UpdateCourseOutCountdown | 27 | struct | 8 | 0x2B8 | 3 | 2026-11-29 | stuck |  | TODO in the source |
+| wrEffects | UpdateJetSkiNozzleJet | 136 | struct | 10 | 0x8A0 | 3 | 2026-11-29 | stuck |  | float registers rotated, extra fmr |
+| wave | WaveZone_SampleSimHeight | 25 | struct | 14 | 0x1C0 | 3 | 2026-11-29 | stuck |  | frac mask placement |
+| wrjetskidraw | UpdateDolphinModeAnim | 14 | regs |  | 0x3D8 | 3 | 2026-11-29 | stuck |  | registers only, dolphin/i swapped |
 | wrAudioVisualizer | AudioVisualizerUpdateBlurWaveform | 125 | struct | 18 | 0x2B8 | 3 | 2026-11-28 | stuck | blur-loops | stepped below: frame 8 too big |
+| wrjetskidraw | DrawJetSkiCloseCam | 18 | regs |  | 0x734 | 3 | 2026-11-29 | stuck |  | registers only, objects 2-4 loop |
 | wrParticleTypes | DrawTumblingParticles | 49 | struct | 19 | 0x348 | 3 | 2026-11-28 | stuck |  | TODO in the source |
