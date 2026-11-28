@@ -6,14 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-342 functions: 151 open, 87 improved, 103 stuck, 1 data-blocked.
+341 functions: 147 open, 90 improved, 103 stuck, 1 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrCourse | SpriteInit | 119 | struct | 18 | 0x4A0 | 1 |  | open |  | TODO in the source |
-| wrNameEntry | PasswordEntryUpdate | 38 | struct | 18 | 0x564 | 1 |  | open |  | TODO in the source |
-| wrStream | AdpDecodeStereo | 69 | struct | 19 | 0x178 | 1 |  | open |  | TODO in the source |
-| wrAnimal | UpdateAnimalMtx | 19 | regs |  | 0x1E8 | 1 |  | open |  | TODO in the source |
 | wrWeather | DrawLightningBolt | 51 | struct | 19 | 0x428 | 1 |  | open |  | TODO in the source |
 | wrMainMenu | AudioSettingsDrawSpeakers | 40 | struct | 19 | 0x4AC | 1 |  | open |  | TODO in the source |
 | waveBG | WaveBGDrawVariantD | 19 | struct | 19 | 0x724 | 1 |  | open |  | TODO in the source |
@@ -252,13 +248,16 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | RecordsCycleCourse | 25 | struct | 8 | 0xC4 | 2 | 2026-11-27 | improved |  | registers only; split-off blr merged |
 | wrStatus | UpdateCourseOutCountdown | 27 | struct | 8 | 0x2B8 | 2 | 2026-11-28 | improved |  | TODO in the source |
 | wrBuoy | CheckPlayerStuntRings | 19 | struct | 8 | 0x388 | 2 | 2026-11-28 | improved |  | registers only |
+| wrCourse | SpriteInit | 8 | struct | 8 | 0x4A0 | 2 | 2026-11-28 | improved |  | TODO in the source |
 | wrParticleTypes | SpawnJetSkiSparkleParticles | 29 | struct | 9 | 0x2F4 | 2 | 2026-11-27 | improved |  | &p->alive held in a register |
 | wrRaceSfx | CalcPositionalSfxParamsMaybe_8003b16c | 9 | regs |  | 0x320 | 2 | 2026-11-23 | improved |  | registers only |
 | wrRiderPose | ComputeRiderLeanPoseBlendMaybe | 11 | struct | 9 | 0x724 | 2 | 2026-11-27 | improved |  | cmpwi copy, final neg reload, frame |
 | wrAnim | ConstrainPoseSegmentLengthMaybe | 79 | struct | 10 | 0x2A8 | 2 | 2026-11-27 | improved |  | first-block load order |
 | wrSound | LoadSoundVolumeTables | 11 | regs |  | 0xE8 | 2 | 2026-11-26 | improved |  | registers only (i/file r6/r7) |
 | wrBuoy | DrawStaticBreakableGeometry | 11 | regs |  | 0x12C | 2 | 2026-11-26 | improved |  | registers in the second loop |
+| wrStream | AdpDecodeStereo | 65 | struct | 12 | 0x178 | 2 | 2026-11-28 | improved |  | TODO in the source |
 | wrAudioVisualizer | AudioVisualizerInit | 12 | regs |  | 0x28C | 2 | 2026-11-23 | improved | texel-copy-loop | registers only, GetTexel colouring |
+| wrNameEntry | PasswordEntryUpdate | 30 | struct | 12 | 0x564 | 2 | 2026-11-28 | improved |  | frame 8 short, r29-r31 rotation |
 | wrMainMenu | DrawMultiplayerCourseSelect | 13 | struct | 13 | 0x200 | 2 | 2026-11-28 | improved |  | frame 0x10 too small |
 | wave | WaveZone_SampleSimHeight | 25 | struct | 14 | 0x1C0 | 2 | 2026-11-26 | improved |  | scheduling of the frac masks, stack slots |
 | wrjetskidraw | UpdateDolphinModeAnim | 14 | regs |  | 0x3D8 | 2 | 2026-11-26 | improved |  | registers only |

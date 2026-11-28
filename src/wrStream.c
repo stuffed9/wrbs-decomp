@@ -425,14 +425,18 @@ static s16 AdpDecodeNibble(AdpHistory* hist, s8 header, s16 nibble, u8 volume) {
     s32 sample = AdpPredict(header >> 4, hist->h1, hist->h2);
     s16 out;
 
-    sample += (s16)((s16)(nibble << 12) >> shift) << 6;
+    nibble = (s16)(nibble << 12) >> shift;
+    sample = (nibble << 6) + sample;
     out = (volume * AdpClampSample(sample)) >> 8;
     hist->h2 = hist->h1;
     hist->h1 = sample;
     return out;
 }
 
-// TODO: the original frame is 0x38 bytes bigger, and it also advances outL and outR (not only l and r) on every sample
+// TODO: the original frame is 0x38 bytes bigger (no inline variant tried changed it).
+// The data byte's address is (i + 4) then frame in the original (ours: frame + i, then lbzu 4), and the low nibble keeps an extsb.
+// Tried: s8* frame or p, frame[i + 4], (s8)*p, s32/u8/s8 nibble, s32 header (drops the header's extsb), a pred local.
+// rewrite_search lead: frame written as src + off and declaration orders, registers only (65 to 58).
 // Decodes size bytes (32-byte frames of 28 stereo sample pairs) and returns the number of samples
 int AdpDecodeStereo(AdpHistory* hist, u8* src, int size, s16* outL, s16* outR, u8 volume) {
     int count = 0;
@@ -441,17 +445,13 @@ int AdpDecodeStereo(AdpHistory* hist, u8* src, int size, s16* outL, s16* outR, u
     s8 data;
 
     for (off = 0; off < size; off += 32) {
-        s16* l = outL;
-        s16* r = outR;
         u8* frame = src + off;
         for (i = 0; i < 28; i++) {
             u8* p = frame + (i + 4);
             data = *p;
-            *l = AdpDecodeNibble(&hist[0], frame[0], data & 0xF, volume);
+            outL[count] = AdpDecodeNibble(&hist[0], frame[0], data & 0xF, volume);
             data = *p;
-            *r = AdpDecodeNibble(&hist[1], frame[1], data >> 4, volume);
-            l++;
-            r++;
+            outR[count] = AdpDecodeNibble(&hist[1], frame[1], data >> 4, volume);
             count++;
         }
     }

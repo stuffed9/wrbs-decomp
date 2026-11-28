@@ -72,6 +72,9 @@ The original authors also copied code by hand, so don't assume every repeated bl
   `samples = HwTransAddr(samples); if (DataInsertSDir(sdir, samples))` in the helper matched, where `if (DataInsertSDir(sdir, HwTransAddr(samples)))` left the 2 lines swapped (refs/pkmn-colosseum has the first spelling).
   Before that, a pointer local, `gs + sp`, a nested `if`, every declaration order, other compiler versions, `-lang c++` and other `-O`/`-inline` flags all left the 2 lines.
   `score_unit.py` once reported 0 for this function while `func_diff.py` and the DOL hash showed the swap: trust `func_diff.py` before linking.
+  The reason is in `setup_inline_locals_and_arguments` (`CInline.c`): an argument with no side effects is substituted at each use of a parameter that the helper never assigns, but a parameter that it assigns gets a temp, set from the argument at the call.
+  So an argument computed before a call inside the helper, where ours computes it after, points to a helper that assigns that parameter.
+  Seen here: `nibble = (s16)(nibble << 12) >> shift;` in AdpDecodeNibble moved `data & 0xF` above the `bl AdpPredict` as in AdpDecodeStereo's original.
 
 - **A value loaded before an `if` but used only inside it, in a block repeated many times, is an argument of an inline helper.**
   The argument is evaluated at the call, before the helper's test; a second call with the same argument keeps the base pointer (`lfsu f7, 0x20(r3)` in the first block, `lfs f7, 0x0(r3)` in the second).

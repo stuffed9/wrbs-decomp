@@ -3111,7 +3111,6 @@ BOOL IsTutDolphinInBlockedArea(s32 idx) {
 }
 
 // Builds the matrix from the scale, the angles in degrees and the position
-// TODO: float registers only (sinPitch is f7 in the original, f11 here), and one lfs scheduled later.
 void UpdateAnimalMtx(AnimalStruct* animal) {
     f32 scale = animal->scale;
     f32 pitch = Normalize0_360(animal->pitch);
@@ -3126,16 +3125,21 @@ void UpdateAnimalMtx(AnimalStruct* animal) {
     f32 cosPitch = SinTable[(pitchIdx + 0x400) & 0xFFF];
     f32 cosYaw = SinTable[(yawIdx + 0x400) & 0xFFF];
     f32 cosRoll = SinTable[(rollIdx + 0x400) & 0xFFF];
+    f32 sinYawSinRoll, sinYawCosRoll, sinRollCosYaw, cosYawCosRoll;
 
     animal->mtx[1][2] = scale * -sinPitch;
     animal->mtx[0][2] = scale * (sinYaw * cosPitch);
     animal->mtx[2][2] = scale * (cosPitch * cosYaw);
     animal->mtx[1][0] = scale * (cosPitch * sinRoll);
     animal->mtx[1][1] = scale * (cosPitch * cosRoll);
-    animal->mtx[0][0] = scale * (cosYaw * cosRoll + sinPitch * (sinYaw * sinRoll));
-    animal->mtx[0][1] = scale * (sinPitch * (sinYaw * cosRoll) - sinRoll * cosYaw);
-    animal->mtx[2][0] = scale * (sinPitch * (sinRoll * cosYaw) - sinYaw * cosRoll);
-    animal->mtx[2][1] = scale * (sinYaw * sinRoll + sinPitch * (cosYaw * cosRoll));
+    sinYawSinRoll = sinYaw * sinRoll;
+    sinYawCosRoll = sinYaw * cosRoll;
+    sinRollCosYaw = sinRoll * cosYaw;
+    cosYawCosRoll = cosYaw * cosRoll;
+    animal->mtx[0][0] = scale * (cosYawCosRoll + sinPitch * sinYawSinRoll);
+    animal->mtx[0][1] = scale * (sinPitch * sinYawCosRoll - sinRollCosYaw);
+    animal->mtx[2][0] = scale * (sinPitch * sinRollCosYaw - sinYawCosRoll);
+    animal->mtx[2][1] = scale * (sinYawSinRoll + sinPitch * cosYawCosRoll);
     animal->mtx[0][3] = animal->position.x;
     animal->mtx[1][3] = animal->position.y;
     animal->mtx[2][3] = animal->position.z;

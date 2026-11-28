@@ -48,6 +48,7 @@ By hand.
 - **Reassociated sums follow the source order of the terms, with the constant moved**: the original's `add rT, a, b; addi rT, rT, k` came from `k + a + b` or `a + k + b`, and `a + b + k` adds `k` to `b` first.
   Seen here: `y + 200 + yOffset` (DrawBuoyMissMarkersMultiplayerHUD, 44 to 0), `117 + a + b` (DrawRetireHUD, 32 to 3), `width + x + 6` (DrawOpeningStuntScore).
   Parentheses don't keep the order: `x + (half + 1)` gave `add; addi`, and `x + half + 1` gave the original's `addi rT, half, 1; add rT, x, rT` (DrawOceanWaterMeshStrip_800156f8).
+  A flat sum of eight terms comes out as `t0 + (t1 + ... + t7)`, with `t0` added last; the same terms written with those parentheses moved `t1` last instead (PasswordEntryUpdate's parity check, 8 lines).
 - **The order of the terms of a sum recolours a whole unrolled loop, even when the instructions stay the same**: try every order of the big terms of an index.
   Seen here: the row term first in `data[row * width + col % 8 + tileCol * 8]` (WaveLinearizeTexData, 354 to 327 lines, registers only; not solved).
 - **`a & ~b` and `~b & a` give the same `andc`, but other registers and address temps around it.**

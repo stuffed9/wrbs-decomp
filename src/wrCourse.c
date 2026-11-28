@@ -601,8 +601,11 @@ static u8 SpriteFallbackTexture[32] ATTRIBUTE_ALIGN(32) = {
     0x00, 0x00, 0xF8, 0x40, 0x00, 0x00, 0x86, 0x20, 0x00, 0x00, 0x42, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-// TODO: registers, and the original copies the results of the GXGetTexObj calls with `mr` where ours has `addi`.
+// TODO: 8 lines left. In the first loop the original stores a copy of i's 0 (`addi r3, r7, 0`, ours `li r3, 0`) and
+// loads textureRefArray after numTextureRefs; refs in the inner if, before texRef or as s32* changed nothing.
+// In the second loop it reads refs[i] with `add; lwz` (ours `lwzx`); &refs[i], refs + i, no refs, s32 refs didn't help.
 void SpriteInit(void) {
+    s32 numTexObjs;
     Scene* scene;
     SpriteList* list;
     char* name;
@@ -610,9 +613,7 @@ void SpriteInit(void) {
     s32 off;
     s32 i;
     s32 j;
-    s32 numTexObjs;
     s8 remap[0x1000];
-    PAD_STACK(4);
 
     if (KeepCourseDataLoadedMaybe == 1) {
         return;
@@ -632,13 +633,14 @@ void SpriteInit(void) {
         if (off < 0) {
             continue;
         }
-        SpriteLists[k] = list = (SpriteList*)(name + 0x20);
+        list = SpriteLists[k] = (SpriteList*)(name + 0x20);
         memset(remap, -1, sizeof(remap));
         for (i = 0; i < list->count; i++) {
             s16 texRef = list->entries[i].texRef;
+            u32* refs = scene->textureRefArray;
 
             if (texRef >= 0) {
-                if (texRef >= scene->numTextureRefs || (s32)scene->textureRefArray[texRef] < 0) {
+                if (texRef >= scene->numTextureRefs || (s32)refs[texRef] < 0) {
                     list->entries[i].texRef = -1;
                 } else {
                     remap[texRef] = 0;
@@ -663,19 +665,11 @@ void SpriteInit(void) {
                 if (ref < 0) {
                     GXInitTexObj(&SpriteTexObjs[k][remap[i]], SpriteFallbackTexture, 8, 8, GX_TF_I4, GX_CLAMP, GX_CLAMP, GX_FALSE);
                 } else {
-                    GXBool mipmap;
-                    GXTexFmt fmt;
-                    u16 height;
-                    u16 width;
-                    void* data;
-
                     TEXGetGXTexObjFromPalette(CourseSceneQvStruct[k].texPalette, &SpriteTexObjs[k][remap[i]], ref);
-                    mipmap = GXGetTexObjMipMap(&SpriteTexObjs[k][remap[i]]);
-                    fmt = GXGetTexObjFmt(&SpriteTexObjs[k][remap[i]]);
-                    height = GXGetTexObjHeight(&SpriteTexObjs[k][remap[i]]);
-                    width = GXGetTexObjWidth(&SpriteTexObjs[k][remap[i]]);
-                    data = GXGetTexObjData(&SpriteTexObjs[k][remap[i]]);
-                    GXInitTexObj(&SpriteTexObjs[k][remap[i]], data, width, height, fmt, GX_CLAMP, GX_CLAMP, mipmap);
+                    GXInitTexObj(&SpriteTexObjs[k][remap[i]], GXGetTexObjData(&SpriteTexObjs[k][remap[i]]),
+                                 GXGetTexObjWidth(&SpriteTexObjs[k][remap[i]]), GXGetTexObjHeight(&SpriteTexObjs[k][remap[i]]),
+                                 GXGetTexObjFmt(&SpriteTexObjs[k][remap[i]]), GX_CLAMP, GX_CLAMP,
+                                 GXGetTexObjMipMap(&SpriteTexObjs[k][remap[i]]));
                 }
             }
         }
@@ -688,15 +682,14 @@ void SpriteInit(void) {
                 list->entries[i].texRef = remap[texRef];
             }
         }
-        GXInitTexObj(&SpriteTexObjs[k][numTexObjs + 1 - 1], SpriteFallbackTexture, 8, 8, GX_TF_I4, GX_CLAMP, GX_CLAMP, GX_FALSE);
+        GXInitTexObj(&SpriteTexObjs[k][numTexObjs + 1] - 1, SpriteFallbackTexture, 8, 8, GX_TF_I4, GX_CLAMP, GX_CLAMP, GX_FALSE);
         // Sprites with fog first.
         for (i = 0; i < list->count - 1; i++) {
-            SpriteListEntry* a = &list->entries[i];
-
             for (j = i + 1; j < list->count; j++) {
+                SpriteListEntry* a = &list->entries[i];
                 SpriteListEntry* b = &list->entries[j];
 
-                if ((s32)(list->entries[i].flags & 0x100) > (s32)(list->entries[j].flags & 0x100)) {
+                if ((s32)(a->flags & 0x100) > (s32)(b->flags & 0x100)) {
                     SpriteListEntry tmp = *a;
 
                     *a = *b;

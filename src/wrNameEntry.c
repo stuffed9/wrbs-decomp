@@ -709,8 +709,9 @@ void PasswordEntryEnd(void) {
     NameEntryTexPalette = NULL;
 }
 
-// TODO: the sum of the 8 bits of the mode (its parity is checked) adds the bits in another order (bit 1 last, the original adds bits 1 to 7 and then bit 0).
-// The frame is 8 bytes smaller than the original's.
+// TODO: the frame is 8 bytes smaller than the original's, and the pool base, prevState and lbl_80691B50 rotate in r29-r31.
+// A fabricated `static s32 CountBits8(s16 x)` for the parity sum gives the frame size (33 to 27 lines), but savedCleared lands at 0x10, not 0x8,
+// and the registers stay; savedCleared in an inline helper of its own moved it to 0xC.
 void PasswordEntryUpdate(void) {
     s32 prevState;
     s32 prevFlag;
@@ -772,7 +773,7 @@ void PasswordEntryUpdate(void) {
                 lbl_80691B54 = (s8)lbl_80691B20[1] & 0xF;
                 lbl_80691B56 = ((s8)lbl_80691B20[1] >> 4) & 0xF;
             }
-            if (!((BIT(PasswordAcceptedOrDolphinMode, 0) + (BIT(PasswordAcceptedOrDolphinMode, 1) + BIT(PasswordAcceptedOrDolphinMode, 2) + BIT(PasswordAcceptedOrDolphinMode, 3) + BIT(PasswordAcceptedOrDolphinMode, 4) + BIT(PasswordAcceptedOrDolphinMode, 5) + BIT(PasswordAcceptedOrDolphinMode, 6) + BIT(PasswordAcceptedOrDolphinMode, 7))) & 1)
+            if (!((BIT(PasswordAcceptedOrDolphinMode, 0) + BIT(PasswordAcceptedOrDolphinMode, 1) + BIT(PasswordAcceptedOrDolphinMode, 2) + BIT(PasswordAcceptedOrDolphinMode, 3) + BIT(PasswordAcceptedOrDolphinMode, 4) + BIT(PasswordAcceptedOrDolphinMode, 5) + BIT(PasswordAcceptedOrDolphinMode, 6) + BIT(PasswordAcceptedOrDolphinMode, 7)) & 1)
                 || lbl_80691B5A == 0 || lbl_80691B58 == 0 || lbl_80691B54 < 0
                 || (lbl_80691B5A == 0x40 && lbl_80691B54 >= 0xC0)
                 || (lbl_80691B5A == 0xC0 && lbl_80691B54 != 0)
