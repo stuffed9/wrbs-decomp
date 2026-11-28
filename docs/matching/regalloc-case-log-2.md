@@ -43,6 +43,7 @@ By hand.
 
 - **A result built in the register of an input that dies there is that variable reassigned.**
   Seen here: `t = t * (t * (t * (t * t)));` kept the power in `t`'s register (NameEntryUpdate); `rr = a + b; rr *= rr;` (CollideProbeWithBreakableSpheres); `scale = 1.0f / sqrtf(...); scale = 0.1f * scale;` (LevelBasisRollWhenSlow, 7 to 0).
+  It can show only as the loop-hoisted constants in swapped registers: `level = 2.0f - level; pulse += 0.95f * (level - pulse);` gave `2.0f` and `0.95f` the original's registers in an unrolled loop, where `0.95f * ((2.0f - level) - pulse)` swapped them (AudioSettingsDrawSpeakers, 42 to 0).
 - **Swapped operand registers of `a * b`, or of `a * (b - c)`: compute one operand into a temp on its own line**, declared at the top of the function (an inner-block declaration didn't work in QueueVoiceSfx).
   Seen here: `delta = target - jetSki->riderForeAftSway; sway += delta * table[c] + ...;` (UpdateRiderSwayAndLeanMaybe, 2 to 0).
 - **Reassociated sums follow the source order of the terms, with the constant moved**: the original's `add rT, a, b; addi rT, rT, k` came from `k + a + b` or `a + k + b`, and `a + b + k` adds `k` to `b` first.

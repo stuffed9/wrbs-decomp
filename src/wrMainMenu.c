@@ -8166,10 +8166,11 @@ void AudioSettingsUpdate(void) {
     }
 }
 
-// TODO: the frame is 0x18 bytes short, and the pulse update's 2.0f and 0.95f load into swapped float registers.
+// TODO: the 0x18 bytes above `shake` are unexplained: inline temps and the locals tried go below it.
 // The speaker icons of the audio settings, pulsing with the level of their channel: the center one in mono, left
 // and right in stereo, and all of them in surround.
 void AudioSettingsDrawSpeakers(void) {
+    u8 _[0x18];
     s32 shake[4];
     s32 i;
     f32 level;
@@ -8181,7 +8182,8 @@ void AudioSettingsDrawSpeakers(void) {
         } else {
             shake[i] = 0;
         }
-        AudioSettingsSpeakerPulse[i] += 0.95f * ((2.0f - level) - AudioSettingsSpeakerPulse[i]);
+        level = 2.0f - level;
+        AudioSettingsSpeakerPulse[i] += 0.95f * (level - AudioSettingsSpeakerPulse[i]);
     }
     switch (SoundMode) {
     case 0:

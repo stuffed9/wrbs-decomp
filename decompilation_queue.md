@@ -6,13 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-341 functions: 147 open, 90 improved, 103 stuck, 1 data-blocked.
+339 functions: 144 open, 90 improved, 104 stuck, 1 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrWeather | DrawLightningBolt | 51 | struct | 19 | 0x428 | 1 |  | open |  | TODO in the source |
-| wrMainMenu | AudioSettingsDrawSpeakers | 40 | struct | 19 | 0x4AC | 1 |  | open |  | TODO in the source |
-| waveBG | WaveBGDrawVariantD | 19 | struct | 19 | 0x724 | 1 |  | open |  | TODO in the source |
 | wrCourseCull | IsLineOccludedByCullWalls | 20 | regs |  | 0xFC | 1 |  | open |  | TODO in the source |
 | wrAudioVisualizer | AudioVisualizerDrawSpectrumBars | 66 | struct | 20 | 0x25C | 1 |  | open |  | TODO in the source |
 | wrParticleTypes | DrawTumblingParticles | 57 | struct | 20 | 0x348 | 1 |  | open |  | TODO in the source |
@@ -343,6 +340,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrCollision | SegmentsIntersect2D | 18 | regs |  | 0xB8 | 2 | 2026-11-28 | stuck |  | float registers only |
 | image | LoadMenuSprite | 67 | struct | 18 | 0x2BC | 2 | 2026-11-28 | stuck |  | loop guard not folded in the original |
 | wrAudioVisualizer | AudioVisualizerUpdateBlurWaveform | 128 | struct | 19 | 0x2B8 | 2 | 2026-11-23 | stuck | blur-loops | registers, below pointer induction |
+| wrWeather | DrawLightningBolt | 51 | struct | 19 | 0x428 | 2 | 2026-11-28 | stuck |  | MTXTrans args scheduled before corner stores in orig |
 | wrCollision | InitStaticCollisionFromEnvFile | 21 | struct | 21 | 0x148 | 2 | 2026-11-23 | stuck |  | TODO in the source |
 | wrEffects | SpawnRetireSplashParticles | 64 | struct | 37 | 0x290 | 2 | 2026-11-23 | stuck |  | TODO in the source |
 | wrMainMenu | MultiplayerCharacterSelectDraw | 12 | struct | 12 | 0x42C | 2 | 2026-11-27 | data-blocked |  | wrMainMenu .rodata not split |

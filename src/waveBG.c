@@ -2529,13 +2529,13 @@ void WaveBGDrawVariantC(void) {
     GXEnableTexOffsets(GX_TEXCOORD0, GX_FALSE, GX_FALSE);
 }
 
-// TODO: frame-only: every stack object is 4 bytes below the original's (no declaration order fixes it).
 void WaveBGDrawVariantD(void) {
     Mtx scale;
     Mtx rot;
     GXColor color;
     s32 i;
     s32 fade;
+    s32 frame; // unused, needed for the stack frame size
 
     GXSetProjection(lbl_80397A20, GX_PERSPECTIVE);
     GXLoadPosMtxImm(lbl_80397A60, GX_PNMTX0);

@@ -1135,7 +1135,9 @@ static void DrawSunLensFlare(void) {
     GXSetProjection(Cameras[PlayerWindowToRender].projMtx, GX_PERSPECTIVE);
 }
 
-// TODO: the original computes all the corner products before the first store; the padding is a guess
+// TODO: the original computes all the corner products before the first store; the padding is a guess.
+// Its products sit in f4-f10 and it loads 4096.0f, dir.x and 0.0f (the MTXTrans args) before the corner stores, ours after them.
+// Tried: six product temporaries (same score, more registers), chained `corners[0].x = corners[1].x = ...` (stores out of order), rewrite_search.
 static void DrawLightningBolt(u8 alpha) {
     Mtx trans;
     Mtx mtx;
