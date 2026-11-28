@@ -1041,23 +1041,19 @@ void InitJetSkiModelsMultiOrReward(void) {
 }
 
 // Turns the offsets in the rider skin file into pointers, and checks it against the rider geometry.
-// TODO: registers only: the original keeps skin in r31 and playerIdx * sizeof(JetSki) in r29 (we
-// swap them), and rotates i, offset and vert in the loop.
 void ReadJetSkiSkinARAM(u8* skin, s32 playerIdx) {
+    s32 numVerts;
     Scene* scene;
     GeomStruct* geom;
-    s32 numVerts;
-    RiderSkinVert* vert;
     s32 i;
     s32 offset;
+    RiderSkinVert* vert;
     PAD_STACK(0x50);
 
-    scene = JetSkis[playerIdx].qvStructs[0].scenePtr;
-    if (scene == NULL) {
+    if ((scene = JetSkis[playerIdx].qvStructs[0].scenePtr) == NULL) {
         OSPanic(__FILE__, 2078, "ReadJetSkiSkinARAM(): Scene pointer is NULL!!!");
     }
-    geom = (GeomStruct*)scene->objectPtrArray[0];
-    if (geom == NULL) {
+    if ((geom = (GeomStruct*)scene->objectPtrArray[0]) == NULL) {
         OSPanic(__FILE__, 2083, "ReadJetSkiSkinARAM(): Object pointer is null!!!");
     }
     numVerts = geom->numVerts;
