@@ -37,6 +37,8 @@ Sections, in the order to try them:
 - **`a[i] = c++;` vs `a[i] = c; ... c++;`**: an `mr r0, rC` before the store means the increment is a separate statement (PollPadsAndMapControllers).
 - **A pointer built into a temp and copied to its saved register after a store, where the original adds straight into the saved register**: set the local to the base first and step it with `+=` (MTHPSetBuffer, `cursor = buf; ...; cursor += OSRoundUp32B(n * 4);`).
 - **A value computed early shows in the `subfic` order**: `k = 2 - j;` at the top of the loop, with `k * 2` at the uses, where `(2 - j) * 2` did not match (RewardStateInit).
+- **An `fmr` copy of a float sum before the compare that uses it, where the original sums straight into the variable: try other orders of the independent statements that feed it.**
+  Seen here: in a nearest-of-three search, `dxPrev = ...; dzPrev = ...; dx = ...; dz = ...; dxNext = ...; dzNext = ...; best = dx * dx + dz * dz; distSq = ...;` removed the `fmr` of `best` (masked 35 to 21), and declaring `best` and `distSq` before `dxNext` removed the one of `distSq` (21 to 17), with the instructions unchanged (UpdatePlayerCoursePosition).
 - **Locals for values that are computed before their stores**: `dx = a.x - b.x; dz = a.z - b.z; a.x = b.x; a.z = b.z;` where interleaving each store gave `lfsu` (CpuUpdateTargetNode).
   One load used for a store and a later sum is the same: `x = a[i].x; p->x = x; ... p->v = x + v;` (ApplyImpactVelocityToFragmentsMaybe).
 
