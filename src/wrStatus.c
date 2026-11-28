@@ -3592,7 +3592,6 @@ void UpdateWrongWayArrow(void) {
     f32 angle;
     RaceContext* ctx;
     JetSki* jetski;
-    Camera* cam;
     Buoy* buoy;
     Vec d;
     Vec fwd;
@@ -3606,7 +3605,6 @@ void UpdateWrongWayArrow(void) {
     for (i = 0; i < NumHumanPlayers; i++) {
         ctx = &RaceContexts[i];
         jetski = &JetSkis[i];
-        cam = &Cameras[i];
         wrong = 0;
         if (ctx->raceFinished || ctx->retireStatus) {
             continue;
@@ -3704,8 +3702,8 @@ void UpdateWrongWayArrow(void) {
                 }
             }
             ctx->arrowNumFrames = wrong == 2 ? ctx->arrowNumFrames + 1 : 0;
-            fwd.x = cam->camForward.x;
-            fwd.z = cam->camForward.z;
+            fwd.x = Cameras[i].camForward.x;
+            fwd.z = Cameras[i].camForward.z;
             PSVECNormalize(&fwd, &fwd);
             ctx->someMatrix[0][0] = d.z;
             ctx->someMatrix[1][0] = 0.0f;
@@ -3716,9 +3714,9 @@ void UpdateWrongWayArrow(void) {
             ctx->someMatrix[0][2] = d.x;
             ctx->someMatrix[1][2] = 0.0f;
             ctx->someMatrix[2][2] = d.z;
-            ctx->someMatrix[0][3] = 100.0f * fwd.x + cam->camPos.x;
-            ctx->someMatrix[1][3] = 100.0f * fwd.y + cam->camPos.y;
-            ctx->someMatrix[2][3] = 100.0f * fwd.z + cam->camPos.z;
+            ctx->someMatrix[0][3] = 100.0f * fwd.x + Cameras[i].camPos.x;
+            ctx->someMatrix[1][3] = 100.0f * fwd.y + Cameras[i].camPos.y;
+            ctx->someMatrix[2][3] = 100.0f * fwd.z + Cameras[i].camPos.z;
             ctx->someMatrix[1][3] += NumHumanPlayers == 2 ? 8 : 12;
             ctx->arrowOpacity += 16;
             if (ctx->arrowOpacity > 255) {
