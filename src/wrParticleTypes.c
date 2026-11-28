@@ -1018,7 +1018,6 @@ void UpdateSplashParticles(ParticleSystem* ps) {
 
 // TODO: registers: the original keeps ps below its loop pointers, and the frame padding is a guess
 void DrawSplashParticles(ParticleSystem* ps) {
-    u8 _[8];
     Mtx scale;
     Mtx billboard;
     Mtx m;
@@ -1030,9 +1029,6 @@ void DrawSplashParticles(ParticleSystem* ps) {
     Vec* positions;
     GXColor* colors;
     s32 i;
-    s32 waterY;
-    f32 t;
-    u8 a;
 
     particles = ps->particles;
     positions = ps->posBufs[PSPosBufferIdx];
@@ -1066,20 +1062,17 @@ void DrawSplashParticles(ParticleSystem* ps) {
             m[2][3] = positions[i].z;
             PSMTXMultVecArray(m, corners, out, 4);
             GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-            waterY = CurrentWaterLevel - 20;
-            a = colors[i].a;
             GXPosition3f32(out[0].x, out[0].y, out[0].z);
-            GXColor4u8(255, 255, 255, a);
+            GXColor4u8(255, 255, 255, colors[i].a);
             GXTexCoord2u8(0, 0);
-            t = 128.0f - 128.0f * ((f32)waterY - out[1].y) / (2.0f * particles[i].size);
-            GXPosition3f32(out[1].x, waterY, out[1].z);
-            GXColor4u8(255, 255, 255, a);
-            GXTexCoord2u8(0, t);
-            GXPosition3f32(out[2].x, waterY, out[2].z);
-            GXColor4u8(255, 255, 255, a);
-            GXTexCoord2u8(128, t);
+            GXPosition3f32(out[1].x, CurrentWaterLevel - 20, out[1].z);
+            GXColor4u8(255, 255, 255, colors[i].a);
+            GXTexCoord2u8(0, 128.0f - 128.0f * (CurrentWaterLevel - 20 - out[2].y) / (2.0f * particles[i].size));
+            GXPosition3f32(out[2].x, CurrentWaterLevel - 20, out[2].z);
+            GXColor4u8(255, 255, 255, colors[i].a);
+            GXTexCoord2u8(128, 128.0f - 128.0f * (CurrentWaterLevel - 20 - out[2].y) / (2.0f * particles[i].size));
             GXPosition3f32(out[3].x, out[3].y, out[3].z);
-            GXColor4u8(255, 255, 255, a);
+            GXColor4u8(255, 255, 255, colors[i].a);
             GXTexCoord2u8(128, 0);
         }
     }
