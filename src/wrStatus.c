@@ -3644,7 +3644,7 @@ void UpdateWrongWayArrow(void) {
         if (buoy->forwardDirXZ.x * jetski->position.x + buoy->forwardDirXZ.y * jetski->position.z +
                 buoy->forwardPlaneD <
             0.0f) {
-            nearest = nearest - 1 >= 0 ? nearest - 1 : NumBuoys - 1;
+            nearest = --nearest >= 0 ? nearest : NumBuoys - 1;
         }
         fwd.x = jetski->forwardDir.x;
         fwd.z = jetski->forwardDir.z;
