@@ -71,6 +71,8 @@ What reserves a slot:
   Seen here: in a block written twice (an inline helper called twice scores the same), `lbl_806913E8 = len = len < 0.01f ? 0.01f : len;` and `AnimalRefPlayerSpeed = speed = sqrtf(...);` made the frame 0x10 smaller (the right size) than the same as separate statements, 52 wrong lines to 4 by try_variants; either one alone changed nothing (UpdateAnimals).
 - **An inlined function with a return value costs 8 bytes per expansion**, even when its result is stored at once.
   Seen here: `PausePulseColor` fixed the frames of wrPause's draw lists, and the one with three expansions (`DrawStuntModePauseMenuList`) matched with no padding.
+  A body of a single `return expr;` can cost only 4 bytes; the result in a named local (`u32 color = expr; return color;`) costs the 8.
+  Seen here: wrMainMenu's `MenuPulseColor` written as `return ...;` left DrawCharacterCustomize 8 bytes short with two expansions (53 wrong lines to 49), and with `color` it matched, as did DrawCharacterCustomizeFadeOut and, with three expansions, DrawMultiplayerCharSelectCustomizePanel (271 to 0).
   An inline that only moves the frame proves little: in UpdateRiderJointSpringsMaybe, four different invented inlines each fixed the frame by the same 8 bytes (444 to 402) and nothing else.
   Better evidence is an inline that fixes the frame and the code: a flag built in `r3` and copied with `extsh` into a saved register is an `s16` result of an inline that worked on a `BOOL`; `static s16 IsBeached(JetSki*)` with `canBeach = beached = FALSE;` inside gave both the frame and the copy (UpdateCourseOutCountdown, 34 wrong lines to 27).
 - **A pointer local that only feeds one load can cost 8 bytes of frame.**

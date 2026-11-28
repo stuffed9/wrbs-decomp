@@ -5840,8 +5840,8 @@ s32 IsWeatherAvailableForCourse(s32 course, s16 weatherIdx) {
     return 0;
 }
 
-// TODO: the frame is 8 bytes short (cause unknown, not TU-wide), and the original passes the extsh'd i (from the compare
-// with WeatherOrRaceIndex) to IsWeatherAvailableForCourse where ours copies i, which shifts a few registers.
+// TODO: the original passes the extsh'd i (from the compare with WeatherOrRaceIndex) to IsWeatherAvailableForCourse
+// where ours copies i, which shifts a few registers.
 // The original converts the ghost icon's x (53) to float at run time and keeps it in a stack slot, so it is a
 // variable there.
 // The weather list of the course select: the unselected weathers first, then the selected one, with the ghost icon
@@ -5893,10 +5893,7 @@ void DrawWeatherSelector(void) {
                 CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
                 DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 23, WeatherSelectorIconY[i], lbl_80631BE0[i].progress,
                                         lbl_80631BE0[i].value);
-                CurrentMenuSpritePtr->color1 =
-                    ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
-                    ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
-                    ((s16)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+                CurrentMenuSpritePtr->color1 = MenuPulseColor();
                 courseWeather = lbl_80632A70[CourseMenuOrder[state->courseSelection]][WeatherOrRaceIndex];
                 if (GameKind.kind == 1 && LoadedGhostCourseId == CourseMenuOrder[state->courseSelection] &&
                     GameKind.difficulty == LoadedGhostDifficulty && courseWeather == LoadedGhostWeather) {
@@ -5927,8 +5924,8 @@ void DrawWeatherSelector(void) {
     CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
 }
 
-// TODO: the same differences as DrawWeatherSelector: the frame is 8 bytes short and the copy of i passed to
-// IsWeatherAvailableForCourse shifts registers.
+// TODO: the same differences as DrawWeatherSelector: the copy of i passed to IsWeatherAvailableForCourse shifts
+// registers.
 // The weather list sliding in from the left, with the labels fading in once the transition passes 30.
 void DrawWeatherSelectorFadeIn(void) {
     CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
@@ -5991,10 +5988,7 @@ void DrawWeatherSelectorFadeIn(void) {
                 CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
                 DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x + 23, WeatherSelectorIconY[i], lbl_80631BE0[i].progress,
                                         lbl_80631BE0[i].value);
-                CurrentMenuSpritePtr->color1 =
-                    ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
-                    ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
-                    ((s16)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+                CurrentMenuSpritePtr->color1 = MenuPulseColor();
             } else {
                 CurrentMenuSpritePtr->color1 = 0x282828FF;
                 CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
@@ -6024,8 +6018,8 @@ void DrawWeatherSelectorFadeIn(void) {
     CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
 }
 
-// TODO: the same differences as DrawWeatherSelector: the frame is 8 bytes short and the copy of i passed to
-// IsWeatherAvailableForCourse shifts registers.
+// TODO: the same differences as DrawWeatherSelector: the copy of i passed to IsWeatherAvailableForCourse shifts
+// registers.
 // TODO: the original converts t to an int twice before the compare, as in DrawStuntModeCourseSelectWeatherFadeOut.
 // The weather list sliding out to the left, with the labels fading out.
 void DrawWeatherSelectorFadeOut(void) {
@@ -6095,10 +6089,7 @@ void DrawWeatherSelectorFadeOut(void) {
                 CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
                 DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x + 23, WeatherSelectorIconY[i], lbl_80631BE0[i].progress,
                                         lbl_80631BE0[i].value);
-                CurrentMenuSpritePtr->color1 =
-                    ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
-                    ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
-                    ((s16)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+                CurrentMenuSpritePtr->color1 = MenuPulseColor();
             } else {
                 CurrentMenuSpritePtr->color1 = 0x282828FF;
                 CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
