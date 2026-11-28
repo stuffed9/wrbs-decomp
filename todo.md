@@ -289,7 +289,7 @@ Linked (`Matching`) TUs have no entry.
   `lbl_80691828` and `lbl_80691844` are not renamed; see the comments in the source.
 - **wrAudioVisualizer.c** (the sound test visualizer, its FFT and the sound test cheat): `.rodata`, `.sdata` and `.sdata2` match the DOL (short only by trailing alignment).
   `AudioVisualizerGetTexel` and `AudioVisualizerSetTexel` are fabricated inline helpers: with them the frames of `UpdateBlurWaveform`, `UpdateSpectrum` and `Init` match, and the copy loops of the first two get the back-end unrolled shape.
-  `AudioVisualizerUpdate` has the same copy loops with a frame of 8, so it can't use them, and its loops use the `VIS_TEXEL` macro: no explanation yet for two spellings of one thing.
+  `Init` and three cases of `AudioVisualizerUpdate` share their copy loop through `AudioVisualizerCopyTextureToWork`, another fabricated inline, built on `GetTexel`; both functions still differ only in registers.
   The old `M_PI` symbol is an `.sdata` float with the truncated value `3.14159f`, used only here, now `Pi`.
   `ButtonDownBitfield` compares signed here (`cmpwi`), while wrPause declares it `u32`; the shared declaration needs checking.
   The owner of `SoundTestCheatEnabled` and `SoundTestCheatCharacter` is `soundstack.c`, by address and by who reads them.
