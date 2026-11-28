@@ -63,3 +63,5 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Not solved: the same with `n` and `count` equal in SetupTutorialMenuScreenSprites.
 - **A bit mask stepped by `slwi rB, rB, 1` (the first iteration an `ori 1`) is a mask variable, not `1 << i`**: `for (i = 0, bit = 1; i < 4; i++, bit <<= 1)` (ExitMultiplayerCharacterSelectMenu).
 - **A local replaced by its expression can bring back an index shift**: `li rI, 0; slwi r0, rI, 1` for `&Frames[window][i]` came back once `scale = Table[Frames[window][i]];` was written in both arguments (DrawRetireHUD, 3 to 0).
+- **A saved register that a loop reads with no write before it (no `li`, kept by the `stmw`) is a local the original never initializes.**
+  Seen here: RespawnSnowParticles steps `start` by `perPlayer` like RespawnRainParticles but has no `start = 0;`, and matched only without it (3 wrong lines to 0); `../docs/maybe bugs.md` has the effect.

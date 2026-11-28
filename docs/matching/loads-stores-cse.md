@@ -50,6 +50,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **`pos += vel = expr` computes the sum before it stores `vel`**: `fmuls f1, ...; fadds f0, f2, f1; stfs f1, vel; stfs f0, pos`, with `pos` loaded before the product.
   Seen here: `animal->position.x += animal->velocity.x = lbl_806913F8 * SinTable[...]`; two statements (`vel = ...; pos += vel;`) stored `vel` first and reloaded it (UpdateOrcaAnimal 38 wrong lines to 14, then UpdateFishAnimal).
   On a local in a saved FPR, the two statements give the product in a temp and an extra `fmr fN, f1` after the `fadds` where the original computes it straight into `fN` (WavePatch_ApplyWaveZones, `v->y += added = ...;`, 47 to 39).
+- **A value stored by `+=` and then used from its register, where ours loads it back, is the value of the assignment.**
+  Seen here: `dx = (positions[particles[i].vtxIdx].x += RainVelocity.x + WeatherWind.x + particles[i].velocity.x - moveX) - camX;` (MoveRainParticles, MoveSnowParticles); `+=` then `dx = positions[...].x - camX;` reloaded `x` (27 wrong lines against 0), and a temp stored then used scored 31.
 - **An expression written out twice is computed once across a store to a named global**: a store to `glob` doesn't kill a load of another named global like `SinTable[k]`, so the repeated `(400.0f + 200.0f * SinTable[k])` is one CSE.
   Seen here: `glob1 = x + SinTable[a] * (400.0f + 200.0f * SinTable[k]); glob2 = z + SinTable[b] * (400.0f + 200.0f * SinTable[k]);` matched, where a `radius` local set before both scheduled the loads in another order (UpdateOrcaAnimal, 142 wrong lines to 38).
 - **A distance computed before an `&&` chain is a local set before the `if`**: the `fsubs`/`fmuls` of `dx*dx + dz*dz` are scheduled among the `lha`/`cmpwi` of the first tests.
@@ -107,9 +109,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **Loads through pointers that come before stores to an address-taken local in the original were written before those stores.**
   MWCC doesn't move a load through a pointer above a store to a local whose address was passed to a call, since they may alias.
   Seen here: in BuildRegularPose the chest midpoint `mid0x = bone6->pos.x - 0.5 * (bone0->pos.x + bone3->pos.x);` goes before `extraKey = 9; extraBlend = 1.0f; blend = 0.0f;` (those locals were passed to ComputeRiderLeanPoseBlendMaybe); with the stores first, the constants loaded and stored before the bone loads (structural diff 578 lines to 480 for three such blocks).
-- **A multiply done before a `bl` in the original, after it in ours, belongs to the statement before the call.**
-  MWCC doesn't move float work across a call, so a product that ours computes after the next `rand()` was part of the earlier assignment.
-  Seen here: `a = side.x * (rand() - 512.0f); b = 1024.0f + rand(); x = forward.x * b + a;`, where `a = rand() - 512.0f; ... x = forward.x * b + side.x * a;` did the `fmuls` after the second `rand()` (LaunchPSFireworkShells, 54 to 26).
+- **A multiply done before a `bl` in the original, after it in ours, belongs to the call before it.**
+  MWCC doesn't move float work across a call, and in `x * f() + y * g()` it calls `g()` first and multiplies by `y` before calling `f()`.
+  So `rand()` calls whose order looks backwards, each followed by its product, are one expression, not locals set in that order.
+  Seen here: `x = forward.x * ((f32)(s32)(rand() & 0x3FF) + 1024.0f) + side.x * ((f32)(s32)(rand() & 0x3FF) - 512.0f);` matched LaunchPSFireworkShells (20 wrong lines to 0, frame included), where `a = side.x * (...); b = ...; x = forward.x * b + a;` had the right calls but other float registers; the same in RespawnRainParticles and RespawnSnowParticles.
 - **The order that stack locals are loaded in for a call's arguments can follow pointer locals assigned before the call.**
   Seen here: `frameA = &frames[keyA]; frameExtra = &frames[extraKey]; frameB = &frames[keyB];` then `BlendThreeKeyPosesToBoneMaybe(jetSki, bone, frameA, frameExtra, frameB, ...)` gave the original's `lwz keyA; lwz keyB; mulli; lwz extraKey`, while the same `&frames[...]` written as arguments loaded `keyA, extraKey, keyB` (BuildRegularPose, about 20 calls, 3659 wrong lines to 2710; assigning them in the order a, b, extra scored 2870).
 - **Values stored from the registers of an earlier load, where ours reloads them from a stack `Vec`, were read from the global again, not from the local copy.**

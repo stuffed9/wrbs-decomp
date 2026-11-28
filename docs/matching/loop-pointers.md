@@ -23,10 +23,11 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A strength-reduced pointer that steps in the register of the array's base (`lwz r3, off(r3); addi r3, r3, 0x10` before the loop, `addi r3, r3, 8` in it) is `base[i]` with a base local, not a pointer stepped with `p++`.**
   Seen here: `frames = p->header->frames; for (i = 0; i < n; i++) { u32 size = frames[i].size; ...}` matched, where `frame++` in the `for` (in either order with `i++`) put the pointer in `r4` (MTHPCalcNeedMemory, 20 wrong lines to 0; MTHPSetBuffer, 52 to 11).
   The same as the row pointer in [regalloc-case-log.md](regalloc-case-log.md#pointer-locals-vs-indexing).
-- **A range per player is `n * player`, not a running `first`.**
-  Seen here: `first` is `li 0; add first, first, n` and `mulli rP, first, 0x28` stays inside the outer loop (RespawnRainParticles).
-  With a source variable `first += n`, MWCC strength-reduces the `mulli` too and hoists `n * 0x28`.
-  `for (i = n * player, p = &particles[i]; ...)` keeps the `mulli` in the loop.
+- **A range per player with its end in its own register (`add rS, rS, n; add rE, rE, n` after the inner loop, `mr rE, n` before the outer one) is `start` and `end` locals stepped by `n`, with `particles[i]` indexed in the inner loop.**
+  Seen here: `start = 0; end = perPlayer; for (player ...) { for (i = start; i < end; i++) { particles[i]... } start += perPlayer; end += perPlayer; }` matched RespawnRainParticles (19 wrong lines to 0), MoveRainParticles (175 to 0) and the two snow functions.
+  The `mulli rP, start, 0x28` stays in the outer loop because the inner loop's pointer is a new induction variable of `particles[i]`.
+  `perPlayer * player` bounds compute the end from the start in the loop, and `p = &particles[i]; ... p++` gives other registers.
+  `s32` bounds against a `u32 i` (`cmplw`) mattered in MoveRainParticles: `u32` bounds scored 191 against 136 at that point.
 - **`mr rP, rBase` before a loop is `Base[i]` with a local base.**
   Seen here: indexing `particles[i]`, `positions[i]` and `colors[i]` gave the original's copies, and pointer locals did not (wrParticleTypes: UpdatePSFireworks, InitSplashParticles).
 - **A table with no `slwi`/`add` of the index, next to one that has them in the same loop, is walked with a pointer.**
