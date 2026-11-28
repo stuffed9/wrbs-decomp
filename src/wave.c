@@ -1182,7 +1182,9 @@ void WaveGenInit(s32 course, s32 weather) {
     }
 }
 
-// TODO: registers differ, the original has an fmr after each period division, and its frame is 0x28 bytes bigger.
+// TODO: registers differ, and the original copies each period quotient (fmr) before clamping it; a separate
+// quotient variable, a clamp inline and a ternary were all worse. v and vel are 4 bytes lower in the original
+// (240 lines, 25 with registers masked).
 // A wave zone with flag 0x800 waits for a player to cross its trigger line, then runs one wave from it.
 // Bit 8 + lap of the flags turns a zone off in that lap.
 void UpdateWaveZones(void) {
@@ -1195,12 +1197,12 @@ void UpdateWaveZones(void) {
     WaveZone* zone;
     JetSki* ski;
     Vec v;
+    Vec dir;
+    Vec mid;
     Vec vel;
     f32 t;
     f32 period;
     f32 prevPhase;
-    f32 dirX;
-    f32 dirZ;
     f32 side0;
     f32 side1;
     s32* amp;
@@ -1221,16 +1223,17 @@ void UpdateWaveZones(void) {
                 v.x = zone->sinAngle2Scaled;
                 v.y = 0.0f;
                 v.z = zone->cosAngle2Scaled;
-                dirX = zone->sinAngle1Scaled;
-                dirZ = zone->cosAngle1Scaled;
+                dir.x = zone->sinAngle1Scaled;
+                dir.y = 0.0f;
+                dir.z = zone->cosAngle1Scaled;
                 for (j = 0; j < NumHumanPlayers; j++) {
                     ski = &JetSkis[j];
                     side0 = v.x * (ski->prevPos.x - zone->originX) + v.z * (ski->prevPos.z - zone->originZ);
                     side1 = v.x * (ski->position.x - zone->originX) + v.z * (ski->position.z - zone->originZ);
                     if (side0 < 0.0f && 0.0f < side1) {
-                        t = ((0.5f * (ski->prevPos.x + ski->position.x) - zone->originX) * dirX +
-                             (0.5f * (ski->prevPos.z + ski->position.z) - zone->originZ) * dirZ) /
-                            4096.0f;
+                        mid.x = 0.5f * (ski->prevPos.x + ski->position.x) - zone->originX;
+                        mid.z = 0.5f * (ski->prevPos.z + ski->position.z) - zone->originZ;
+                        t = (mid.x * dir.x + mid.z * dir.z) / 4096.0f;
                         if (-zone->gridPadding < t && t < zone->gridWidth + zone->gridPadding) {
                             break;
                         }
