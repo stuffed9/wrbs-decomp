@@ -3560,45 +3560,30 @@ void MultiplayerCharacterSelectWaitReady(s32 port) {
     }
 }
 
-// fabricated: the name. Moves the ready players' choices to the first jet skis, in order, so that the ready
-// players become players 1 to n.
-static inline void MultiplayerMoveReadyPlayersFirst(s32 ready) {
-    s32 state[4];
+// fabricated
+static inline s32 MultiplayerCountReadyPlayers(void) {
     s32 i;
-    s32 j;
     s32 n;
 
-    state[0] = MultiplayerCharSelectPlayerState[0];
-    state[1] = MultiplayerCharSelectPlayerState[1];
-    state[2] = MultiplayerCharSelectPlayerState[2];
-    state[3] = MultiplayerCharSelectPlayerState[3];
-    for (i = 0, n = 0; i < 4 && n < ready; i++) {
-        if (state[i] == 2) {
+    for (i = n = 0; i < 4; i++) {
+        if (MultiplayerCharSelectPlayerState[i] == 2) {
             n++;
-            for (j = 0; j < i; j++) {
-                if (state[j] != 2) {
-                    JetSkis[j].character = JetSkis[i].character;
-                    JetSkis[j].customColorIdx = JetSkis[i].customColorIdx;
-                    JetSkis[j].looseTight = JetSkis[i].looseTight;
-                    JetSkis[j].accelSpeed = JetSkis[i].accelSpeed;
-                    state[j] = 2;
-                    state[i] = 0;
-                    break;
-                }
-            }
         }
     }
+    return n;
 }
 
-// TODO: 199 lines off. The original computes &JetSkis[i] and &state[i] from a zero i register in each copy of
-// the helper's loop, unrolls the dropped-out loop with pointer steps, and its frame is 0x28 bigger.
 // The multiplayer character select: each player picks a character, customizes it and readies up. When at least
 // two players are ready a countdown starts; when it ends, or when every player is ready, the ready players go on
 // to the course select. Players whose controller was unplugged are reset.
+// The ready players' choices are moved to the first jet skis, so that they become players 1 to n: that code is
+// written out three times with the function's own counters (the third swaps the roles of i and n).
 void MultiplayerCharacterSelectUpdate(void) {
     s32 used[4] = { 0 };
     s32 i;
     s32 ready;
+    s32 j;
+    s32 n;
 
     if (MenuTransitionState == 0) {
         GameKind.numPlayers = NumPads;
@@ -3628,8 +3613,8 @@ void MultiplayerCharacterSelectUpdate(void) {
         GameKind.numCharacters = GameKind.numPlayers;
         AssignCpuCharacters(GameKind.numPlayers);
     } else if (MenuTransitionState == 6) {
-        MultiplayerActiveControllerBitfield = 0;
         NextMenu = BackMenu;
+        MultiplayerActiveControllerBitfield = 0;
         MultiplayerPortDroppedOut[0] = MultiplayerPortDroppedOut[1] = MultiplayerPortDroppedOut[2] =
             MultiplayerPortDroppedOut[3] = 0;
         ResetControllerAssignments();
@@ -3655,11 +3640,32 @@ void MultiplayerCharacterSelectUpdate(void) {
                     }
                 }
                 if (ready >= NumPads) {
+                    u8 _[8];
+                    s32 state[4];
+
                     lbl_8069173C = 1;
                     MenuTransitionState = 2;
                     memcpy(JetSkisMenuSnapshot, JetSkis, sizeof(JetSkisMenuSnapshot));
                     MultiplayerCharSelectUseSnapshot = 1;
-                    MultiplayerMoveReadyPlayersFirst(ready);
+                    for (i = 0; i < 4; i++) {
+                        state[i] = MultiplayerCharSelectPlayerState[i];
+                    }
+                    for (i = n = 0; i < 4 && n < ready; i++) {
+                        if (state[i] == 2) {
+                            n++;
+                            for (j = 0; j < i; j++) {
+                                if (state[j] != 2) {
+                                    JetSkis[j].character = JetSkis[i].character;
+                                    JetSkis[j].customColorIdx = JetSkis[i].customColorIdx;
+                                    JetSkis[j].looseTight = JetSkis[i].looseTight;
+                                    JetSkis[j].accelSpeed = JetSkis[i].accelSpeed;
+                                    state[j] = 2;
+                                    state[i] = 0;
+                                    break;
+                                }
+                            }
+                        }
+                    }
                     GameKind.numPlayers = ready;
                     LoadMenuTPL(&NextMenuSpritePtr, "MENUCRS.TPL");
                     return;
@@ -3668,11 +3674,9 @@ void MultiplayerCharacterSelectUpdate(void) {
         }
         MenuArrowBlinkUpdate();
         if (GameStateTimer - SavedGameStateTimer >= 10.0f) {
-            for (i = ready = 0; i < 4; i++) {
-                if (MultiplayerCharSelectPlayerState[i] == 2) {
-                    ready++;
-                }
-            }
+            s32 state[4];
+
+            ready = MultiplayerCountReadyPlayers();
             if (ready < 2) {
                 SavedGameStateTimer = GameStateTimer;
                 MultiplayerCharSelectCountdownActive = 0;
@@ -3689,7 +3693,25 @@ void MultiplayerCharacterSelectUpdate(void) {
             }
             AssignedPadChanMask = 0xFF;
             PollPadsAndMapControllers();
-            MultiplayerMoveReadyPlayersFirst(ready);
+            for (i = 0; i < 4; i++) {
+                state[i] = MultiplayerCharSelectPlayerState[i];
+            }
+            for (i = n = 0; i < 4 && n < ready; i++) {
+                if (state[i] == 2) {
+                    n++;
+                    for (j = 0; j < i; j++) {
+                        if (state[j] != 2) {
+                            JetSkis[j].character = JetSkis[i].character;
+                            JetSkis[j].customColorIdx = JetSkis[i].customColorIdx;
+                            JetSkis[j].looseTight = JetSkis[i].looseTight;
+                            JetSkis[j].accelSpeed = JetSkis[i].accelSpeed;
+                            state[j] = 2;
+                            state[i] = 0;
+                            break;
+                        }
+                    }
+                }
+            }
             PlaySfx(217, 127, 64);
             GameKind.numPlayers = ready;
             LoadMenuTPL(&NextMenuSpritePtr, "MENUCRS.TPL");
@@ -3706,11 +3728,32 @@ void MultiplayerCharacterSelectUpdate(void) {
             MultiplayerCharSelectCountdownActive = 1;
         }
         if (ready == GameKind.numPlayers && ready >= 2) {
+            u8 _[8];
+            s32 state[4];
+
             lbl_8069173C = 1;
             MenuTransitionState = 2;
             memcpy(JetSkisMenuSnapshot, JetSkis, sizeof(JetSkisMenuSnapshot));
             MultiplayerCharSelectUseSnapshot = 1;
-            MultiplayerMoveReadyPlayersFirst(ready);
+            for (i = 0; i < 4; i++) {
+                state[i] = MultiplayerCharSelectPlayerState[i];
+            }
+            for (n = i = 0; n < 4 && i < ready; n++) {
+                if (state[n] == 2) {
+                    i++;
+                    for (j = 0; j < n; j++) {
+                        if (state[j] != 2) {
+                            JetSkis[j].character = JetSkis[n].character;
+                            JetSkis[j].customColorIdx = JetSkis[n].customColorIdx;
+                            JetSkis[j].looseTight = JetSkis[n].looseTight;
+                            JetSkis[j].accelSpeed = JetSkis[n].accelSpeed;
+                            state[j] = 2;
+                            state[n] = 0;
+                            break;
+                        }
+                    }
+                }
+            }
             LoadMenuTPL(&NextMenuSpritePtr, "MENUCRS.TPL");
             return;
         }
@@ -3731,16 +3774,12 @@ void MultiplayerCharacterSelectUpdate(void) {
             }
         }
         for (i = 0; i < GameKind.numPlayers; i++) {
-            switch (MultiplayerCharSelectPlayerState[PlayerPadChan[i]]) {
-            case 0:
+            if (MultiplayerCharSelectPlayerState[PlayerPadChan[i]] == 0) {
                 MultiplayerCharacterSelectPickCharacter(i);
-                break;
-            case 1:
+            } else if (MultiplayerCharSelectPlayerState[PlayerPadChan[i]] == 1) {
                 MultiplayerCharacterSelectCustomize(i);
-                break;
-            case 2:
+            } else if (MultiplayerCharSelectPlayerState[PlayerPadChan[i]] == 2) {
                 MultiplayerCharacterSelectWaitReady(i);
-                break;
             }
         }
         ResetControllerAssignments();

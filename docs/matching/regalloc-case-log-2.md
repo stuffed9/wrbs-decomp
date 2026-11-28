@@ -14,6 +14,9 @@ By hand: `rewrite_search.py` doesn't merge or split counters.
   Seen here: BuildCourseOutBuoyGrid's first loop counts with `k`, the counter of the innermost grid loop, and with `i` there the grid counters rotated (14 to 0); InitRaceSoundGroups swaps which of `i` and `j` is outer between its loops.
   No declaration order fixes this.
 - **The reverse: a counter shared by several loops can rank too high**, and a separate counter for one loop fixes it (`charIdx` in CreditsStateUpdate).
+- **Loop counters in lower volatile registers than the loop's strength-reduced pointers (the `add rP, rBase, r0` after a `mulli`) are the locals of an inlined helper; counters in higher registers than the pointers are the function's own.**
+  Seen here: a code block that MultiplayerCharacterSelectUpdate repeats three times was a `static inline` helper with its own `i`, `j`, `n` in our draft; written out three times with the function's counters, and a block-scope `s32 state[4];` in each copy, it took the function from 117 wrong lines to 32 (frame only).
+  One copy can swap the roles of two counters: the third copy had `i` and `n` exchanged in the original (`for (n = i = 0; n < 4 && i < ready; n++)`, 10 to 0).
 - **The increments in a `for` header come out in source order**: `addi rP, rP, 0xa0` before `addi rI, rI, 1` is `for (...; ring++, i++)` (CheckPlayerTurboRings, UpdateBreakables).
 - **`base + i` as a counter**: a value stored with `extsh` and incremented each iteration can be `base + i` turned into its own induction variable, not `base++` in the source.
 - **Loop counters on the stack mean register pressure**, not `volatile` or a taken address: eight `HullPointLeavesTrack(...) ? bit : 0` terms in one OR keep eight registers live and spill `i` (UpdateJetSkiGroundTracks); eight `mask |= ...` statements don't.
