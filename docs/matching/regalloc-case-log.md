@@ -59,6 +59,8 @@ A named local ranks below every temp, so adding or removing one moves a value's 
 - **A named temp for a common factor, declared after the value it multiplies**: `u = 1.0f - t; threeT = 3.0f * t; b1 = threeT * u * u; b2 = threeT * t * u;` (GetCubicBezier, 16 to 0).
 - **Float products that two expressions share get registers above the loaded values in the original, below them in ours: they are named locals.**
   Seen here: a rotation matrix with `sinYawSinRoll = sinYaw * sinRoll;` and three more shared products assigned before the four stores that use them, where the products written inline left only float registers wrong (UpdateAnimalMtx, 19 to 0).
+- **A float that lands in a new register when it is scaled (`fmuls f4, f6, f2`, `f2` free afterwards) is a new variable, not `x *= scale`.**
+  Seen here: `dx = scale * x;` for the normalized direction and up, with `x`, `y`, `z` reused for the lerps and the side vector (`x *= scale` stays in place there), as in LerpBoneFrame, matched LerpAnimFrame (84 to 0); declaration orders did nothing.
 - **A pointer kept in a callee-saved register through several calls, where ours reloads it each time, is a named local.**
   Seen here: `anims = RiderAnimSets[skeleton]; anim = anims[1];` before three calls that read `anim->tracks[...]` (BuildHoldOnPose, 950 to 750).
 - **A loop inside a small `static inline` helper with its own local, against the same loop in the caller**: the helper's local gets its own rank and the caller's registers rotate.

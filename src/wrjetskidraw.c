@@ -1329,15 +1329,17 @@ Vec MenuJetSkiCamUp = { 0.0f, 1.0f, 0.0f };
 
 // Animates the rider of the menu jetski with two idle animations in turn, reloads the model when
 // the character changes and the texture palette when the color changes.
-// TODO: 187 wrong lines. The original doesn't unroll the two loops that copy the 3x3 part of a
-// matrix (s16 counters; a chained init keeps them but changes their setup), and its frame is 8
-// bytes bigger.
+// TODO: 68 wrong lines. In the loop over the 20 bones, the original computes i * 0x30 and i * 0x24
+// for the 3x3 copy before the j loop (extsh, mulli) where ours steps them with the bone loop, and
+// gives the destination of the second PSMTXConcat its own step register; ours needs one more
+// saved register (frame 8 bytes bigger). Chained inits in the bone loop didn't help.
 void UpdateMenuJetSki(void) {
     s16 i;
     s16 j;
     AnimFrame* frame;
     Mtx m;
     Mtx rot;
+    s16 k;
 
     if (CurrentMenu == 1 && NextMenu == -1 && CharacterSelection != JetSkis[0].character) {
         CharacterSelection = JetSkis[0].character;
@@ -1356,9 +1358,9 @@ void UpdateMenuJetSki(void) {
     }
     C_MTXLookAt(Cameras[0].viewMtxMaybe, &MenuJetSkiCamPos, &MenuJetSkiCamUp, &MenuJetSkiCamTarget);
     for (i = 0; i < 3; i++) {
-        ViewNrmMtxPerWindow[0][i][0] = Cameras[0].viewMtxMaybe[i][0];
-        ViewNrmMtxPerWindow[0][i][1] = Cameras[0].viewMtxMaybe[i][1];
-        ViewNrmMtxPerWindow[0][i][2] = Cameras[0].viewMtxMaybe[i][2];
+        for (j = 0; j < 3; j++) {
+            ViewNrmMtxPerWindow[0][i][j] = Cameras[0].viewMtxMaybe[i][j];
+        }
     }
     MTXPerspective(Cameras[0].projMtx, 20.0f, 320.0f / 420.0f, 1.0f, 1000.0f);
     MTXRotRad(rot, 'y', (f32)(-M_PI / 2));
@@ -1379,9 +1381,9 @@ void UpdateMenuJetSki(void) {
         PSMTXConcat(rot, m, sJetSkiViewPosMtx[0][i]);
         PSMTXConcat(Cameras[0].viewMtxMaybe, sJetSkiViewPosMtx[0][i], JetSkiPartModelViewMtxsPerWindow[0][i]);
         for (j = 0; j < 3; j++) {
-            JetSkiPartNrmMtxsPerWindow[0][i][j][0] = JetSkiPartModelViewMtxsPerWindow[0][i][j][0];
-            JetSkiPartNrmMtxsPerWindow[0][i][j][1] = JetSkiPartModelViewMtxsPerWindow[0][i][j][1];
-            JetSkiPartNrmMtxsPerWindow[0][i][j][2] = JetSkiPartModelViewMtxsPerWindow[0][i][j][2];
+            for (k = 0; k < 3; k++) {
+                JetSkiPartNrmMtxsPerWindow[0][i][j][k] = JetSkiPartModelViewMtxsPerWindow[0][i][j][k];
+            }
         }
     }
     lbl_80691DBE = lbl_80691DC0[0] ? 1 : lbl_80691DBE;
