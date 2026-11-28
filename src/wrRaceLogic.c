@@ -1610,10 +1610,13 @@ void UpdatePlayerRaceProgress(s16 player) {
     }
 }
 
-// TODO: the original frame is 0x10 bigger; registers differ
+// TODO: the original frame is 8 bytes bigger (its sqrtf slot is at 0x10, the conversions at 0x20 and 0x28);
+// `state` is loaded into r0 and copied to r31 (`mr`), and stored back with an `extsh`; the last argument of the
+// bonus AddStuntScoreNotification is extended with `extsh` (an s16 parameter in the original's prototype?);
+// the `0` of lbl_8061B2F8[player] is shared with the `j` loop; registers differ.
 void UpdatePlayerStuntModeProgress(s16 player) {
     s16* notifDelay = &StuntModeFinishTrickNotifDelay[player];
-    RaceContext* ctx = &RaceContexts[player];
+    s32 fracMs;
     JetSki* jetSki = &JetSkis[player];
     Buoy* buoy;
     s16* airTrick;
@@ -1622,24 +1625,22 @@ void UpdatePlayerStuntModeProgress(s16 player) {
     s8* sinceB;
     s32 points;
     s32 state;
+    RaceContext* ctx = &RaceContexts[player];
     s16 prev;
     s16 buoyIdx;
     s32 passed;
     s16 numLaps;
     s16 i;
-    s16 j;
     s32 within;
-    s32 fracMs;
     s32 bonus;
     s32 total;
+    s16 j;
     f32 dx;
     f32 dz;
     f32 dist;
     f32 dot;
     f32 cross;
     f32 side;
-    f32 fx;
-    f32 fz;
     f32 d1;
     f32 d2;
 
@@ -1686,7 +1687,6 @@ void UpdatePlayerStuntModeProgress(s16 player) {
         } else if (state == 5) {
             StuntModeAirTrickKind[player] = 3;
         } else if (state == 6) {
-            // TODO: the original converts to int twice, through two stack slots, for the compare and for points
             points = 14.3f * JetSkis[player].airSpinAmountMaybe;
             if ((s32)(14.3f * JetSkis[player].airSpinAmountMaybe) > 0) {
                 switch (StuntModeAirTrickKind[player]) {
@@ -1703,8 +1703,8 @@ void UpdatePlayerStuntModeProgress(s16 player) {
             }
             StuntModeAirTrickKind[player] = 0;
         } else if (state == 7) {
-            StuntModeAirTrickKind[player] = 0;
             points = 7.15f * JetSkis[player].airSpinAmountMaybe;
+            StuntModeAirTrickKind[player] = 0;
         } else if (state == 8) {
             StuntModeAirTrickKind[player] = 0;
         } else {
@@ -1948,10 +1948,8 @@ void UpdatePlayerStuntModeProgress(s16 player) {
         dx /= dist;
         dz /= dist;
     }
-    fx = buoy->forwardDirXZ.x;
-    fz = buoy->forwardDirXZ.y;
-    dot = fx * dx + fz * dz;
-    cross = fz * dx - fx * dz;
+    dot = buoy->forwardDirXZ.x * dx + buoy->forwardDirXZ.y * dz;
+    cross = buoy->forwardDirXZ.y * dx - buoy->forwardDirXZ.x * dz;
     if (ctx->buoyCrossSide == -1 && dot > 0.0f) {
         ctx->buoyCrossSide = cross >= 0.0f ? 1 : 0;
     } else if (dot <= 0.0f) {
