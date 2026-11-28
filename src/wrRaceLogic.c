@@ -1155,16 +1155,14 @@ s16 FindRacingLineBuoyIndexAheadOfPlayer(s16 player, Buoy* fromBuoys, s16 fromNu
 // RaceContexts pointer again in the original; registers differ
 void UpdatePlayerRaceProgress(s16 player) {
     RaceContext* ctx = &RaceContexts[player];
-    Buoy* buoy;
     Buoy* sfb;
-    Camera* camera;
     Breakable* breakable;
     JetSki* jetSki;
     s8* lapFlag;
     s16 isHuman;
     s16 buoyIdx;
     s16 type;
-    s16 sameArea;
+    Camera* camera;
     s32 passed;
     s16 playerA;
     s16 playerB;
@@ -1172,6 +1170,7 @@ void UpdatePlayerRaceProgress(s16 player) {
     s16 otherB;
     s16 numLaps;
     s16 i;
+    s16 sameArea;
     s16 idx;
     s16 flags;
     s16 played;
@@ -1181,6 +1180,7 @@ void UpdatePlayerRaceProgress(s16 player) {
     s32 time;
     s32 best;
     s32 pastStart;
+    Buoy* buoy;
     f32 fx;
     f32 fz;
     f32 dx;
@@ -1599,8 +1599,8 @@ void UpdatePlayerRaceProgress(s16 player) {
     ctx->wasPastStartLine = pastStart;
 
     // Progress along the racing line, for the ranks
-    proj = 0.0f;
     segLen = 0.0f;
+    proj = 0.0f;
     idx = ctx->nearestRacingLineIdx;
     for (i = 0; i < ctx->lapProgressBoolsLength; i++, idx = buoy->prevCourseIdx) {
         buoy = &RacingLineLap1BuoyArray[idx];
@@ -1609,8 +1609,8 @@ void UpdatePlayerRaceProgress(s16 player) {
         if (d1 * buoy->forwardDirXZ.x + d2 * buoy->forwardDirXZ.y <= segLen) {
             continue;
         }
-        dx = RacingLineLap1BuoyArray[buoy->nextCourseIdx].position.x - buoy->position.x;
         dz = RacingLineLap1BuoyArray[buoy->nextCourseIdx].position.z - buoy->position.z;
+        dx = RacingLineLap1BuoyArray[buoy->nextCourseIdx].position.x - buoy->position.x;
         segLen = sqrtf(dx * dx + dz * dz);
         if (segLen > 0.0f) {
             dx /= segLen;
