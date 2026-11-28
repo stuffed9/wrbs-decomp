@@ -93,9 +93,6 @@ s32 PSFireworkLaunchTimer;
 void UnknownEmptyParticleFunction(ParticleSystem* ps) {
 }
 
-// TODO: registers: the original adds perPlayer to a separate end bound each iteration, ours computes it in the loop
-// Tried: `perPlayer * (player + 1)` (a mullw), the terms in other orders, start/end locals stepped by perPlayer
-// (much worse), rewrite_search.
 void RespawnRainParticles(ParticleSystem* ps) {
     Vec forward;
     Vec up;
@@ -104,12 +101,15 @@ void RespawnRainParticles(ParticleSystem* ps) {
     PSParticle* particles;
     Vec* positions = ps->posBufs[PSPosBufferIdx];
     s32 perPlayer;
-    PSParticle* p;
+    s32 start;
+    s32 end;
     u32 player;
     u16 vtx;
 
     perPlayer = ps->desc.maxParticles / NumHumanPlayers;
     particles = ps->particles;
+    start = 0;
+    end = perPlayer;
     for (player = 0; player < NumHumanPlayers; player++) {
         forward.x = Cameras[player].camForward.x;
         forward.y = Cameras[player].camForward.y;
@@ -126,9 +126,9 @@ void RespawnRainParticles(ParticleSystem* ps) {
         forward.y = 0.0f;
         PSVECNormalize(&forward, &forward);
 
-        for (i = perPlayer * player, p = &particles[i]; i < perPlayer + perPlayer * player; i++) {
-            vtx = p->vtxIdx;
-            if (p->alive) {
+        for (i = start; i < end; i++) {
+            vtx = particles[i].vtxIdx;
+            if (particles[i].alive) {
                 positions[vtx] = ps->posBufs[PSPosBufferIdx ^ 1][vtx];
             } else {
                 positions[vtx].x = forward.x * (f32)(s32)(rand() & 0x7FF) + side.x * (f32)(s32)((rand() & 0x7FF) - 0x400);
@@ -139,76 +139,86 @@ void RespawnRainParticles(ParticleSystem* ps) {
                 positions[vtx].z += Cameras[player].camPos.z;
                 positions[vtx + 1] = positions[vtx];
                 positions[vtx + 1].y += 48.0f;
-                p->velocity.x = (s32)((rand() & 7) - 4);
-                p->velocity.y = 0.0f;
-                p->velocity.z = (s32)((rand() & 7) - 4);
-                p->alive = 1;
+                particles[i].velocity.x = (s32)((rand() & 7) - 4);
+                particles[i].velocity.y = 0.0f;
+                particles[i].velocity.z = (s32)((rand() & 7) - 4);
+                particles[i].alive = 1;
             }
-            p++;
         }
+        start += perPlayer;
+        end += perPlayer;
     }
 }
 
-// TODO: the original saves f28-f31 and r25-r31, so it keeps more values live than this
 void MoveRainParticles(ParticleSystem* ps) {
-    u32 player;
     u32 i;
     s32 perPlayer;
     PSParticle* particles;
+    u32 player;
+    s32 start;
+    s32 end;
     Vec* positions;
-    PSParticle* p;
     f32 moveX;
     f32 moveZ;
     f32 dx;
     f32 dy;
     f32 dz;
+    f32 fwdX;
+    f32 fwdY;
+    f32 fwdZ;
+    f32 camX;
+    f32 camY;
+    f32 camZ;
 
     perPlayer = ps->desc.maxParticles / NumHumanPlayers;
     particles = ps->particles;
     positions = ps->posBufs[PSPosBufferIdx];
+    start = 0;
+    end = perPlayer;
     for (player = 0; player < NumHumanPlayers; player++) {
-        moveZ = moveX = 0.0f;
+        moveX = moveZ = 0.0f;
         if (NextGameState != 8 && NextGameState != 2 && PlayerCamOverrideMaybe[player] == -1) {
             moveX = 2.0f * JetSkis[player].velocity.x;
             moveZ = 2.0f * JetSkis[player].velocity.z;
         }
-        for (i = perPlayer * player, p = &particles[i]; i < perPlayer + perPlayer * player; i++) {
-            positions[p->vtxIdx + 1] = positions[p->vtxIdx];
-            positions[p->vtxIdx].x += RainVelocity.x + WeatherWind.x + p->velocity.x - moveX;
-            dx = positions[p->vtxIdx].x - Cameras[player].camPos.x;
-            positions[p->vtxIdx].y += RainVelocity.y + WeatherWind.y + p->velocity.y;
-            dy = positions[p->vtxIdx].y - Cameras[player].camPos.y;
-            positions[p->vtxIdx].z += RainVelocity.z + WeatherWind.z + p->velocity.z - moveZ;
-            dz = positions[p->vtxIdx].z - Cameras[player].camPos.z;
-            if (positions[p->vtxIdx].y <= CurrentWaterLevel) {
-                p->alive = 0;
+        fwdX = Cameras[player].camForward.x;
+        fwdY = Cameras[player].camForward.y;
+        fwdZ = Cameras[player].camForward.z;
+        camX = Cameras[player].camPos.x;
+        camY = Cameras[player].camPos.y;
+        camZ = Cameras[player].camPos.z;
+        for (i = start; i < end; i++) {
+            positions[particles[i].vtxIdx + 1] = positions[particles[i].vtxIdx];
+            dx = (positions[particles[i].vtxIdx].x += RainVelocity.x + WeatherWind.x + particles[i].velocity.x - moveX) - camX;
+            dy = (positions[particles[i].vtxIdx].y += RainVelocity.y + WeatherWind.y + particles[i].velocity.y) - camY;
+            dz = (positions[particles[i].vtxIdx].z += RainVelocity.z + WeatherWind.z + particles[i].velocity.z - moveZ) - camZ;
+            if (positions[particles[i].vtxIdx].y <= CurrentWaterLevel) {
+                particles[i].alive = 0;
             } else if (dx < -1024.0f || dx > 1024.0f || dz < -1024.0f || dz > 1024.0f) {
-                p->alive = 0;
-            } else if (dz * Cameras[player].camForward.z
-                           + (dx * Cameras[player].camForward.x + dy * Cameras[player].camForward.y)
-                       < 0.0f)
-            {
-                p->alive = 0;
+                particles[i].alive = 0;
+            } else if (dz * fwdZ + (dx * fwdX + dy * fwdY) < 0.0f) {
+                particles[i].alive = 0;
             }
-            p++;
         }
+        start += perPlayer;
+        end += perPlayer;
     }
     DCStoreRangeNoSync(ps->posBufs[PSPosBufferIdx], 2 * sizeof(Vec) * ps->desc.maxParticles);
 }
 
 // TODO: registers of start, end and count, and the frame padding is a guess
 void DrawRainParticles(ParticleSystem* ps) {
-    u8 _[0x98];
+    u8 _[0x90];
     Mtx view;
     Vec eye;
     Vec up = { 0.0f, 1.0f, 0.0f };
     Vec target;
+    int color;
     u32 start;
     u32 end;
     s32 count;
     int i;
-    u8 color;
-    PAD_STACK(0x44);
+    PAD_STACK(0x4C);
 
     RainColors[0].a = lbl_80691BC0[0];
     RainColors[1].a = lbl_80691BC0[4];
@@ -244,8 +254,8 @@ void DrawRainParticles(ParticleSystem* ps) {
     GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
 
-    start = PlayerWindowToRender * (ps->desc.maxParticles / NumHumanPlayers * 2);
     count = ps->numToDraw / NumHumanPlayers * 2;
+    start = PlayerWindowToRender * (ps->desc.maxParticles / NumHumanPlayers * 2);
     end = start + count;
     if (NextGameState != 8 && NextGameState != 2 && NextGameState != 9) {
         eye.x = Cameras[PlayerWindowToRender].camPos.x;
@@ -279,22 +289,22 @@ void DrawRainParticles(ParticleSystem* ps) {
     GXTexModeSync();
 }
 
-// TODO: same loop bound as RespawnRainParticles, and the side and forward terms are not checked yet
 void RespawnSnowParticles(ParticleSystem* ps) {
     Vec forward;
     Vec up;
     Vec side;
-    u32 player;
     u32 i;
-    s32 perPlayer;
     PSParticle* particles;
-    Vec* positions;
-    PSParticle* p;
-    f32 sideTerm;
+    Vec* positions = ps->posBufs[PSPosBufferIdx];
+    s32 perPlayer;
+    s32 start;
+    s32 end;
+    u32 player;
 
     perPlayer = ps->desc.maxParticles / NumHumanPlayers;
     particles = ps->particles;
-    positions = ps->posBufs[PSPosBufferIdx];
+    // TODO: is this a bug? The original never sets start, so the first player starts at whatever is in its register
+    end = perPlayer;
     for (player = 0; player < NumHumanPlayers; player++) {
         forward.x = Cameras[player].camForward.x;
         forward.y = Cameras[player].camForward.y;
@@ -311,77 +321,80 @@ void RespawnSnowParticles(ParticleSystem* ps) {
         forward.y = 0.0f;
         PSVECNormalize(&forward, &forward);
 
-        for (i = perPlayer * player, p = &particles[i]; i < perPlayer + perPlayer * player; i++) {
-            if (p->alive) {
-                positions[p->vtxIdx] = ps->posBufs[PSPosBufferIdx ^ 1][p->vtxIdx];
+        for (i = start; i < end; i++) {
+            if (particles[i].alive) {
+                positions[particles[i].vtxIdx] = ps->posBufs[PSPosBufferIdx ^ 1][particles[i].vtxIdx];
             } else {
                 if (i & 1) {
-                    sideTerm = (f32)(s32)((rand() & 0x1FF) - 0x100);
-                    positions[p->vtxIdx].x = forward.x * (f32)(s32)(rand() & 0xFF) + side.x * sideTerm;
+                    positions[particles[i].vtxIdx].x = forward.x * (f32)(s32)(rand() & 0xFF) + side.x * (f32)(s32)((rand() & 0x1FF) - 0x100);
                     if (NextGameState == 9) {
-                        positions[p->vtxIdx].y = (s32)((rand() & 0x1FF) - 0x100);
+                        positions[particles[i].vtxIdx].y = (s32)((rand() & 0x1FF) - 0x100);
                     } else {
-                        positions[p->vtxIdx].y = (s32)((rand() & 0xFF) - 0x80);
+                        positions[particles[i].vtxIdx].y = (s32)((rand() & 0xFF) - 0x80);
                     }
-                    sideTerm = (f32)(s32)((rand() & 0x1FF) - 0x100);
-                    positions[p->vtxIdx].z = forward.z * (f32)(s32)(rand() & 0xFF) + side.z * sideTerm;
+                    positions[particles[i].vtxIdx].z = forward.z * (f32)(s32)(rand() & 0xFF) + side.z * (f32)(s32)((rand() & 0x1FF) - 0x100);
                 } else {
-                    sideTerm = (f32)(s32)((rand() & 0x3FF) - 0x200);
-                    positions[p->vtxIdx].x = forward.x * (f32)(s32)((rand() & 0x1FF) + 0x80) + side.x * sideTerm;
+                    positions[particles[i].vtxIdx].x = forward.x * (f32)(s32)((rand() & 0x1FF) + 0x80) + side.x * (f32)(s32)((rand() & 0x3FF) - 0x200);
                     if (NextGameState == 9) {
-                        positions[p->vtxIdx].y = (s32)((rand() & 0x1FF) - 0x100);
+                        positions[particles[i].vtxIdx].y = (s32)((rand() & 0x1FF) - 0x100);
                     } else {
-                        positions[p->vtxIdx].y = (s32)((rand() & 0xFF) - 0x80);
+                        positions[particles[i].vtxIdx].y = (s32)((rand() & 0xFF) - 0x80);
                     }
-                    sideTerm = (f32)(s32)((rand() & 0x3FF) - 0x200);
-                    positions[p->vtxIdx].z = forward.z * (f32)(s32)((rand() & 0x1FF) + 0x80) + side.z * sideTerm;
+                    positions[particles[i].vtxIdx].z = forward.z * (f32)(s32)((rand() & 0x1FF) + 0x80) + side.z * (f32)(s32)((rand() & 0x3FF) - 0x200);
                 }
-                positions[p->vtxIdx].x += Cameras[player].camPos.x;
-                positions[p->vtxIdx].y += Cameras[player].camPos.y;
-                positions[p->vtxIdx].z += Cameras[player].camPos.z;
-                p->velocity.x = (s32)((rand() & 3) - 2);
-                p->velocity.y = 0.0f;
-                p->velocity.z = (s32)((rand() & 3) - 2);
-                p->alive = 1;
+                positions[particles[i].vtxIdx].x += Cameras[player].camPos.x;
+                positions[particles[i].vtxIdx].y += Cameras[player].camPos.y;
+                positions[particles[i].vtxIdx].z += Cameras[player].camPos.z;
+                particles[i].velocity.x = (s32)((rand() & 3) - 2);
+                particles[i].velocity.y = 0.0f;
+                particles[i].velocity.z = (s32)((rand() & 3) - 2);
+                particles[i].alive = 1;
             }
-            p++;
         }
+        start += perPlayer;
+        end += perPlayer;
     }
 }
 
-// TODO: the original saves f31 and r27-r31, so it keeps more values live than this
 void MoveSnowParticles(ParticleSystem* ps) {
-    s32 player;
     s32 i;
     s32 perPlayer;
-    Vec* positions;
-    PSParticle* p;
+    PSParticle* particles;
+    Vec* positions = ps->posBufs[PSPosBufferIdx];
+    s32 player;
+    s32 start;
+    s32 end;
     f32 dx;
     f32 dy;
     f32 dz;
+    Vec forward;
+    Vec camPos;
 
     perPlayer = ps->desc.maxParticles / NumHumanPlayers;
-    positions = ps->posBufs[PSPosBufferIdx];
+    particles = ps->particles;
+    start = 0;
+    end = perPlayer;
     for (player = 0; player < NumHumanPlayers; player++) {
-        for (i = perPlayer * player, p = &ps->particles[i]; i < perPlayer + perPlayer * player; i++) {
-            positions[p->vtxIdx].x += SnowVelocity.x + WeatherWind.x + p->velocity.x;
-            dx = positions[p->vtxIdx].x - Cameras[player].camPos.x;
-            positions[p->vtxIdx].y += SnowVelocity.y + WeatherWind.y + p->velocity.y;
-            dy = positions[p->vtxIdx].y - Cameras[player].camPos.y;
-            positions[p->vtxIdx].z += SnowVelocity.z + WeatherWind.z + p->velocity.z;
-            dz = positions[p->vtxIdx].z - Cameras[player].camPos.z;
-            if (positions[p->vtxIdx].y < CurrentWaterLevel) {
-                p->alive = 0;
+        forward.x = Cameras[player].camForward.x;
+        forward.y = Cameras[player].camForward.y;
+        forward.z = Cameras[player].camForward.z;
+        camPos.x = Cameras[player].camPos.x;
+        camPos.y = Cameras[player].camPos.y;
+        camPos.z = Cameras[player].camPos.z;
+        for (i = start; i < end; i++) {
+            dx = (positions[particles[i].vtxIdx].x += SnowVelocity.x + WeatherWind.x + particles[i].velocity.x) - camPos.x;
+            dy = (positions[particles[i].vtxIdx].y += SnowVelocity.y + WeatherWind.y + particles[i].velocity.y) - camPos.y;
+            dz = (positions[particles[i].vtxIdx].z += SnowVelocity.z + WeatherWind.z + particles[i].velocity.z) - camPos.z;
+            if (positions[particles[i].vtxIdx].y < CurrentWaterLevel) {
+                particles[i].alive = 0;
             } else if (dx > 512.0f || dx < -512.0f || dz > 512.0f || dz < -512.0f) {
-                p->alive = 0;
-            } else if (Cameras[player].camForward.z * dz
-                           + (Cameras[player].camForward.x * dx + Cameras[player].camForward.y * dy)
-                       < 0.0f)
-            {
-                p->alive = 0;
+                particles[i].alive = 0;
+            } else if (forward.z * dz + (forward.x * dx + forward.y * dy) < 0.0f) {
+                particles[i].alive = 0;
             }
-            p++;
         }
+        start += perPlayer;
+        end += perPlayer;
     }
     DCStoreRangeNoSync(positions, 2 * sizeof(Vec) * ps->desc.maxParticles);
 }
