@@ -345,8 +345,6 @@ void LinkBreakablesToWaveZones(void) {
     }
 }
 
-// TODO: the original recomputes `&defs[n]` from `n` every iteration (`extsh; mulli`), where ours
-// strength-reduces it to a pointer step.
 void LoadRaceBuoysFromBuiltinTables(void) {
     Buoy* buoy;
     Buoy* last;
@@ -377,8 +375,7 @@ void LoadRaceBuoysFromBuiltinTables(void) {
         buoy->forwardDirXZ.x = SinTable[(s32)((4096 / 360.0f) * buoy->yawDeg) & 0xFFF];
         buoy->forwardDirXZ.y = SinTable[((s32)((4096 / 360.0f) * buoy->yawDeg) + 0x400) & 0xFFF];
         buoy++;
-        n++;
-        def = &defs[n];
+        def = &defs[++n];
     }
     RacingLineLap1NumBuoys = n;
     last->rawNextIdx = 0;
@@ -403,8 +400,7 @@ void LoadRaceBuoysFromBuiltinTables(void) {
         buoy->forwardDirXZ.x = SinTable[(s32)((4096 / 360.0f) * buoy->yawDeg) & 0xFFF];
         buoy->forwardDirXZ.y = SinTable[((s32)((4096 / 360.0f) * buoy->yawDeg) + 0x400) & 0xFFF];
         buoy++;
-        n++;
-        def = &defs[n];
+        def = &defs[++n];
     }
     RacingLineLap2NumBuoys = n;
     last->rawNextIdx = 0;
@@ -429,8 +425,7 @@ void LoadRaceBuoysFromBuiltinTables(void) {
         buoy->forwardDirXZ.x = SinTable[(s32)((4096 / 360.0f) * buoy->yawDeg) & 0xFFF];
         buoy->forwardDirXZ.y = SinTable[((s32)((4096 / 360.0f) * buoy->yawDeg) + 0x400) & 0xFFF];
         buoy++;
-        n++;
-        def = &defs[n];
+        def = &defs[++n];
     }
     RacingLineLap3NumBuoys = n;
     last->rawNextIdx = 0;
@@ -537,17 +532,16 @@ void BuildTrackBuoyArray(void) {
     BuildProgressGates();
 }
 
-// TODO: the original keeps `&ProgressGates[n]` in a register after the first two stores, and its frame is 8
-// bytes smaller.
+// TODO: 3 lines left: the original stores `.x` and `.z` at 0xb10/0xb14 and only then makes `&ProgressGates[n]`
+// (`addi r7, r7, 0xb10`) for `.dirX`/`.dirZ`, where ours folds that `addi` into a `stfsu` on `.x`.
+// Tried: assigning `buoy` after the stores, `TrackBuoyArray[i]` for some of them, `j = 0` before the loop.
 void BuildProgressGates(void) {
     ExtraProgressGate* extras;
     Buoy* buoy;
     s16 i;
 
-    NumProgressGates = 0;
     extras = ExtraProgressGatesPerCourseWeather[CourseId][WeatherIndex];
-    for (i = 0; i < NumBuoys; i++, NumProgressGates++) {
-        ExtraProgressGate* extra;
+    for (i = NumProgressGates = 0; i < NumBuoys; i++, NumProgressGates++) {
         s16 j;
 
         buoy = &TrackBuoyArray[i];
@@ -555,18 +549,19 @@ void BuildProgressGates(void) {
         ProgressGates[NumProgressGates].z = buoy->position.z;
         ProgressGates[NumProgressGates].dirX = buoy->forwardDirXZ.x;
         ProgressGates[NumProgressGates].dirZ = buoy->forwardDirXZ.y;
-        for (j = 0, extra = extras; j < 4 && extra->buoyIdx >= 0; j++, extra++) {
-            if (i == extra->buoyIdx) {
+        for (j = 0; j < 4 && extras[j].buoyIdx >= 0; j++) {
+            if (i == extras[j].buoyIdx) {
                 f32 len;
+                f32 lenSq;
 
                 NumProgressGates++;
                 ProgressGates[NumProgressGates].x = extras[j].x;
                 ProgressGates[NumProgressGates].z = extras[j].z;
                 ProgressGates[NumProgressGates].dirX = TrackBuoyArray[(i + 1) % NumBuoys].position.x - buoy->position.x;
                 ProgressGates[NumProgressGates].dirZ = TrackBuoyArray[(i + 1) % NumBuoys].position.z - buoy->position.z;
-                len = sqrtf(ProgressGates[NumProgressGates].dirX * ProgressGates[NumProgressGates].dirX
-                            + ProgressGates[NumProgressGates].dirZ * ProgressGates[NumProgressGates].dirZ);
-                if (len > 0.001f) {
+                lenSq = ProgressGates[NumProgressGates].dirX * ProgressGates[NumProgressGates].dirX
+                            + ProgressGates[NumProgressGates].dirZ * ProgressGates[NumProgressGates].dirZ;
+                if ((len = sqrtf(lenSq)) > 0.001f) {
                     ProgressGates[NumProgressGates].dirX /= len;
                     ProgressGates[NumProgressGates].dirZ /= len;
                 }

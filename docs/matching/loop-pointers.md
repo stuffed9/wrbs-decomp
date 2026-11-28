@@ -15,6 +15,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **The index type changes strength reduction** (SMS): `array[i]` in a loop normally becomes a pointer that advances by `sizeof` (`addi`), even with `-opt nostrength`.
   A `u16` index adds a `clrlwi` that breaks it, and the `mulli` stays in the loop.
   Seen here: `prev = &grid[z * 64]` at the top of an outer loop became a pointer that advances by 0x100, while `&grid[z << 6]` kept the original's byte-offset counter and `add rP, rBase, rOff; addi rP, rP, 0xc0` (UpdateOceanRippleSim, about 75 wrong lines).
+- **`addi rN, rN, 1; extsh rT, rN; mulli rT, rT, size; add rP, rBase, rT` in a loop, where ours steps a pointer, is a pre-increment in the index**: `def = &defs[++n];` at the end of the body.
+  `n++; def = &defs[n];` is strength-reduced to `addi rP, rP, size`, and so is `def = defs + n`, a `for` step, or `n = n + 1`; `&defs[n + 1]` before `n++` is close but not right.
+  Seen here: LoadRaceBuoysFromBuiltinTables, 137 wrong lines to 0 (three copies of the loop).
 - **`subi rJ, rI, 0x20; slwi rJ, rJ, 3; add rP, rBase, rJ` recomputed in a loop over an unsigned `i` is a signed index local `j = i - 32;`, not `Array[i - 32]`.**
   With `u32 i`, `Array[i - 32]` is strength-reduced to a stepped pointer; an `s32 j` is not.
   The `subi` lands where `j` is assigned, so it can sit before an `if` that the rest of the address follows.
@@ -44,7 +47,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   It is not always the fix: CheckPlayerTurboRings went from 5 to 63 with it, and PrepareBuoys and PrepareBreakables didn't change.
   It also matched three loops over `Animals` in wrAnimal (PrepareAnimalsForRender 11 to 0, DrawAnimals and DrawAnimalReflections 4 to 0), where it also fixed the order of the two increments.
   In BuildCourseOutBuoyGrid, where the original has the same `addi rP, rBase, 0` and ours `mr`, the change did nothing: the `mr` went away when the grid loops that follow got their bounds right (see "Loop-invariant bounds" in [loops.md](loops.md)).
-  In BuildProgressGates the original's `mulli r3, r0, 0x168` multiplies the `0` of the counter, which is what the start of a strength-reduced `&TrackBuoyArray[i]` looks like.
+- **The start of a strength-reduced pointer as `mulli rP, rZ, size` on a zero that was just stored to a global (`li r0, 0; sth r0, Count`) is a counter started in a chained assignment with that global.**
+  Seen here: `for (i = NumProgressGates = 0; i < NumBuoys; ...)` gave the original's `mulli r3, r0, 0x168` for `&TrackBuoyArray[i]`, where `NumProgressGates = 0;` before `for (i = 0; ...)` folded it away (BuildProgressGates, 78 wrong lines to 59 in `try_variants.py`).
 - **Two pointer steps before the counter's `addi` are `p++; q++;` at the end of the body, with only `i++` in the `for`.**
   Seen here: `for (i = 0; i < n; i++, dst++, src++)` put the counter first; moving `dst++; src++;` to the end of the body matched (UpdateAnimalPrisms, 2 wrong lines to 0, and UpdateAnimalOBBs).
   The `addi`s of a `for` step come out in the order the step lists them, so `for (...; dst++, src++, j++)` is the same fix without moving them into the body.
