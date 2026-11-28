@@ -759,14 +759,16 @@ void DrawJetSkiSparkleParticles(ParticleSystem* ps) {
     GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
 }
 
-// TODO: registers, and the side.x + side.z check is not checked against the asm yet
+// TODO: float registers only: the original has the 0.0f constant in f27 and `a` in f28 (ours f29 and f27), and adds
+// `a` second in the fadds. The order and place of the f32 declarations, `a + forward.x * b` and a product in `b`
+// change nothing.
 void LaunchPSFireworkShells(ParticleSystem* ps) {
     Vec forward;
     Vec up;
     Vec side;
     PSParticle* particles;
-    Vec* positions;
     s32 i;
+    Vec* positions;
     s32 launched;
     s32 count;
     f32 a;
@@ -802,13 +804,13 @@ void LaunchPSFireworkShells(ParticleSystem* ps) {
             particles[i].alive = 1;
             particles[i].unk19 = 1;
             particles[i].unk1A = rand() & 7;
-            a = (f32)(s32)(rand() & 0x3FF) - 512.0f;
+            a = side.x * ((f32)(s32)(rand() & 0x3FF) - 512.0f);
             b = 1024.0f + (f32)(s32)(rand() & 0x3FF);
-            positions[particles[i].vtxIdx].x = forward.x * b + side.x * a;
+            positions[particles[i].vtxIdx].x = forward.x * b + a;
             positions[particles[i].vtxIdx].y = 0.0f;
-            a = (f32)(s32)(rand() & 0x3FF) - 512.0f;
+            a = side.z * ((f32)(s32)(rand() & 0x3FF) - 512.0f);
             b = 1024.0f + (f32)(s32)(rand() & 0x3FF);
-            positions[particles[i].vtxIdx].z = forward.z * b + side.z * a;
+            positions[particles[i].vtxIdx].z = forward.z * b + a;
             particles[i].velocity.x = 0.0f;
             particles[i].velocity.y = (s32)((rand() & 0xF) + 12);
             particles[i].velocity.z = 0.0f;

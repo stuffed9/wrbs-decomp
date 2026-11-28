@@ -1705,7 +1705,8 @@ f32 GetPointPenetrationInWorldOBBs(f32 x, f32 y, f32 z, f32* outNormalX, f32* ou
 
 // Whether the segments a0-a1 and b0-b1 cross, in the XZ plane.
 // TODO: every instruction matches, the float registers don't. Declaration order, an assignment in the det
-// condition and compilers 1.0 to 1.2.5 change nothing. IsLineOccludedByCullWalls (wrCourseCull) has the same problem.
+// condition, compilers 1.0 to 1.2.5, the 24 orders of the four differences, no ox/oy locals, a second t
+// and a cross-product inline change nothing. IsLineOccludedByCullWalls (wrCourseCull) has the same problem.
 s16 SegmentsIntersect2D(Vec2* a0, Vec2* a1, Vec2* b0, Vec2* b1) {
     f32 ady;
     f32 bdx;

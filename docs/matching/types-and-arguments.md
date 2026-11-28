@@ -45,6 +45,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The same with `clrlwi` for a `u16` value passed to an `s32` parameter (CopyAnimFromARAMToSRAM).
 - **`fctiwz` going straight into a `u16` argument, with no `clrlwi`**: pass the float expression and let the parameter convert it.
   Seen here: `(s32)(x)` before a `u16` parameter adds a `clrlwi`; dropping the cast matches (UpdateSoundSpatialization, 95.40% back to 95.89%).
+- **A `li r3, 0` scheduled into unrelated code before a `bl`, with `r3` not read before the call, is an argument**, even when the callee ignores it.
+  Seen here: `CopyPadsToPlayerInputs(0)` in wrPause and wrMain, though the function never reads `r3`: its definition got an unused `s32` parameter (UpdatePauseMenuAndInputsMaybe, 70 to 27); the extra `li` changed the registers and frame of the whole function.
 - **An argument register that the caller seems not to set**: a value loaded for a nearby expression can be the argument too.
   Seen here: `WavePatchInit`'s second argument is `NumHumanPlayers`, loaded into `r4` by the loop condition; the extern was missing the parameter (InitWaterAndWaves).
 - **`extsh` of the new value before the `sth`, with no reload**, comes from the assignment being inside the condition.

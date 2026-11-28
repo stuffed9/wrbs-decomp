@@ -6,14 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-343 functions: 155 open, 86 improved, 101 stuck, 1 data-blocked.
+342 functions: 151 open, 87 improved, 103 stuck, 1 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrPause | UpdatePauseMenuAndInputsMaybe | 70 | struct | 17 | 0x348 | 1 |  | open |  | TODO in the source |
-| wrCollision | SegmentsIntersect2D | 18 | regs |  | 0xB8 | 1 |  | open |  | TODO in the source |
-| image | LoadMenuSprite | 67 | struct | 18 | 0x2BC | 1 |  | open |  | TODO in the source |
-| wrParticleTypes | LaunchPSFireworkShells | 54 | struct | 18 | 0x2D0 | 1 |  | open |  | TODO in the source |
 | wrCourse | SpriteInit | 119 | struct | 18 | 0x4A0 | 1 |  | open |  | TODO in the source |
 | wrNameEntry | PasswordEntryUpdate | 38 | struct | 18 | 0x564 | 1 |  | open |  | TODO in the source |
 | wrStream | AdpDecodeStereo | 69 | struct | 19 | 0x178 | 1 |  | open |  | TODO in the source |
@@ -271,6 +267,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrAnim | SolveTwoBoneIkMaybe | 27 | struct | 16 | 0x2C0 | 2 | 2026-11-28 | improved |  | TODO in the source |
 | wrJetSkiCpu | GetCpuRubberBandSpeedFactor | 95 | struct | 18 | 0x3C0 | 2 | 2026-11-25 | improved |  | full/onRamp helper gives the mr; registers left |
 | wrjetskidraw | DrawJetSkiCloseCam | 18 | regs |  | 0x734 | 2 | 2026-11-25 | improved |  | registers only, objects 2 to 4 loop |
+| wrParticleTypes | LaunchPSFireworkShells | 20 | regs |  | 0x2D0 | 2 | 2026-11-28 | improved |  | float registers only |
 | waveDraw | UpdateWaterRadialGradientTexIncremental | 21 | regs |  | 0x5B8 | 2 | 2026-11-26 | improved | water-gradient | float regs (dist f11 vs f9) |
 | wrAudioVisualizer | AudioVisualizerDrawLine | 87 | struct | 43 | 0x1B8 | 2 | 2026-11-27 | improved |  | decl order, 98 to 87 |
 | mathUnk_80099F88 | BuildAxisAngleRotationMtx | 88 | struct | 56 | 0x1A8 | 2 | 2026-11-27 | improved |  | extra FPR saved |
@@ -344,6 +341,8 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | waveDraw | SampleOverlayTexAlphaAtCameras | 42 | struct | 14 | 0x110 | 2 | 2026-11-28 | stuck |  | frame 0x10 short, inline lead in TODO |
 | wrRiderAnim | SmthAnim_8007153c | 15 | struct | 15 | 0x450 | 2 | 2026-11-28 | stuck | rider-anim-last-frame | RIDER_ANIM_LAST_FRAME register difference |
 | wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
+| wrCollision | SegmentsIntersect2D | 18 | regs |  | 0xB8 | 2 | 2026-11-28 | stuck |  | float registers only |
+| image | LoadMenuSprite | 67 | struct | 18 | 0x2BC | 2 | 2026-11-28 | stuck |  | loop guard not folded in the original |
 | wrAudioVisualizer | AudioVisualizerUpdateBlurWaveform | 128 | struct | 19 | 0x2B8 | 2 | 2026-11-23 | stuck | blur-loops | registers, below pointer induction |
 | wrCollision | InitStaticCollisionFromEnvFile | 21 | struct | 21 | 0x148 | 2 | 2026-11-23 | stuck |  | TODO in the source |
 | wrEffects | SpawnRetireSplashParticles | 64 | struct | 37 | 0x290 | 2 | 2026-11-23 | stuck |  | TODO in the source |

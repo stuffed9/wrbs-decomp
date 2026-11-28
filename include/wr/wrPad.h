@@ -7,6 +7,6 @@
 
 void ResetControllerAssignments(void);
 void PollPadsAndMapControllers(void);
-void CopyPadsToPlayerInputs(void);
+void CopyPadsToPlayerInputs(s32 unused);
 
 #endif // WR_WRPAD_H

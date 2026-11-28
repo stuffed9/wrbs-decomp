@@ -26,6 +26,7 @@
 #include <wr/wrMemCard.h>
 #include <wr/wrMusic.h>
 #include <wr/wrOpening.h>
+#include <wr/wrPad.h>
 #include <wr/wrRace.h>
 #include <wr/wrReplay.h>
 #include <wr/wrReset.h>
@@ -43,12 +44,6 @@
 BOOL DVDCheckDisk(void);
 u32 OSGetProgressiveMode(void);
 u32 VIGetDTVStatus(void);
-
-// wrPad.c. Called here with an argument that wrPad.c's definition doesn't take (wrPause.c calls it
-// without one), so this file probably saw an old-style declaration.
-void ResetControllerAssignments(void);
-void PollPadsAndMapControllers(void);
-void CopyPadsToPlayerInputs();
 
 // Not decompiled yet: these signatures come from the calls.
 void InitCourseMenu(void);

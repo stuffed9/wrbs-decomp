@@ -196,7 +196,9 @@ static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {
 
 // hudIndex >= 0 takes the TPL from the HudData file, otherwise it is read from Menus/path
 // TODO: the original's loop guard compares i, in the register that holds 0 for NewSprite's stores, with hudIndex
-// (`cmpw r31, r30`), and keeps HudDataFile in a register; ours reuses the `hudIndex >= 0` compare
+// (`cmpw r31, r30`), and keeps HudDataFile in a register; ours reuses the `hudIndex >= 0` compare.
+// Tried: HudDataFile as a local or a parameter, a sizes pointer, a while loop, `i = 1; i <= index`, the branches
+// swapped, the helper returning the palette, not inline; a 3-minute permuter run gave only noise.
 void LoadMenuSprite(Sprite** sprite, char* path, s32 hudIndex) {
     DVDChangeDir("Menus");
     if (*sprite != NULL) {

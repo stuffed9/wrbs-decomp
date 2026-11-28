@@ -149,7 +149,7 @@ void PollPadsAndMapControllers(void) {
     }
 }
 
-void CopyPadsToPlayerInputs(void) {
+void CopyPadsToPlayerInputs(s32 unused) {
     int i;
 
     for (i = 0; i < NumPads; i++) {

@@ -701,12 +701,10 @@ static void RestoreButtonsAfterPause(void) {
         ButtonPressedBitfield[i] = PadStatus[i].button;
         PreviousButtonBitfield[i] = PauseSavedButtons[i];
         ButtonDownBitfield[i] = ButtonPressedBitfield[i] & ~PreviousButtonBitfield[i];
-        ButtonUpBitfield[i] = PreviousButtonBitfield[i] & ~ButtonPressedBitfield[i];
+        ButtonUpBitfield[i] = ~ButtonPressedBitfield[i] & PreviousButtonBitfield[i];
     }
 }
 
-// TODO: RestoreButtonsAfterPause's unrolled loop differs in registers and address temps: the original keeps `i` in r29
-// (ours r30), never uses r10 or r11, and has `addi; stw` where ours has `stwu`. Its frame is 8 bytes bigger for the extra saved r29.
 s32 UpdatePauseMenuAndInputsMaybe(void) {
     int i;
 
@@ -747,7 +745,7 @@ s32 UpdatePauseMenuAndInputsMaybe(void) {
             return 1;
         }
         RestoreButtonsAfterPause();
-        CopyPadsToPlayerInputs();
+        CopyPadsToPlayerInputs(0);
     }
     return 0;
 }

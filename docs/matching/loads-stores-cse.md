@@ -100,6 +100,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **Loads through pointers that come before stores to an address-taken local in the original were written before those stores.**
   MWCC doesn't move a load through a pointer above a store to a local whose address was passed to a call, since they may alias.
   Seen here: in BuildRegularPose the chest midpoint `mid0x = bone6->pos.x - 0.5 * (bone0->pos.x + bone3->pos.x);` goes before `extraKey = 9; extraBlend = 1.0f; blend = 0.0f;` (those locals were passed to ComputeRiderLeanPoseBlendMaybe); with the stores first, the constants loaded and stored before the bone loads (structural diff 578 lines to 480 for three such blocks).
+- **A multiply done before a `bl` in the original, after it in ours, belongs to the statement before the call.**
+  MWCC doesn't move float work across a call, so a product that ours computes after the next `rand()` was part of the earlier assignment.
+  Seen here: `a = side.x * (rand() - 512.0f); b = 1024.0f + rand(); x = forward.x * b + a;`, where `a = rand() - 512.0f; ... x = forward.x * b + side.x * a;` did the `fmuls` after the second `rand()` (LaunchPSFireworkShells, 54 to 26).
 - **The order that stack locals are loaded in for a call's arguments can follow pointer locals assigned before the call.**
   Seen here: `frameA = &frames[keyA]; frameExtra = &frames[extraKey]; frameB = &frames[keyB];` then `BlendThreeKeyPosesToBoneMaybe(jetSki, bone, frameA, frameExtra, frameB, ...)` gave the original's `lwz keyA; lwz keyB; mulli; lwz extraKey`, while the same `&frames[...]` written as arguments loaded `keyA, extraKey, keyB` (BuildRegularPose, about 20 calls, 3659 wrong lines to 2710; assigning them in the order a, b, extra scored 2870).
 - **Values stored from the registers of an earlier load, where ours reloads them from a stack `Vec`, were read from the global again, not from the local copy.**

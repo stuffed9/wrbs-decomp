@@ -50,6 +50,8 @@ By hand.
   Parentheses don't keep the order: `x + (half + 1)` gave `add; addi`, and `x + half + 1` gave the original's `addi rT, half, 1; add rT, x, rT` (DrawOceanWaterMeshStrip_800156f8).
 - **The order of the terms of a sum recolours a whole unrolled loop, even when the instructions stay the same**: try every order of the big terms of an index.
   Seen here: the row term first in `data[row * width + col % 8 + tileCol * 8]` (WaveLinearizeTexData, 354 to 327 lines, registers only; not solved).
+- **`a & ~b` and `~b & a` give the same `andc`, but other registers and address temps around it.**
+  Seen here: `ButtonUpBitfield[i] = ~ButtonPressedBitfield[i] & PreviousButtonBitfield[i];` in an unrolled loop removed an extra address temp and matched (UpdatePauseMenuAndInputsMaybe, 35 to 0 by try_variants); try both orders of each `andc`.
 - **Two statements or one expression**: `t = (a * b) >> 3; t *= speed;` puts the shift result and `speed` in other registers than one expression (HandleTrackEvents, 7 to 0; UpdateSfxLoopGroup and PlaySfxGroupOneShot with a `>> 7` step, 6 to 0).
 - **`(x & 0x7F00) >> 8` vs `(x >> 8) & 0x7F`, and `(c >> 16) & 0xFF` vs `c >> 16` into a `u8`**: the same `extrwi` after the peephole, but other steps before it, and other registers.
   Seen here: `(flags & 0x7F00) >> 8` (UpdateSoundQueue); `color.g = (sprite->color1 >> 16) & 0xFF;` (DrawSpriteDuotone, 26 to 0, and the four OnWater draws).
