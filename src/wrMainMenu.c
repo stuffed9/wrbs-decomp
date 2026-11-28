@@ -6513,10 +6513,11 @@ void DrawChampionshipMenuCourseSelectFadeIn(void) {
     }
 }
 
-// TODO: frame-only, 8 bytes short, cause unknown (other GPR-saving functions of this TU match; unlike DrawMaskedFrameBufCopy it has no integer size literals).
+// TODO: PAD_STACK stands in for 8 unexplained frame bytes (as in DrawStuntModeCourseSelectFadeOut).
 void DrawChampionshipMenuCourseSelectFadeOut(void) {
-    u8 alpha = MenuTransitionOpacityR.a;
     s32 r, g, b;
+    u8 alpha = MenuTransitionOpacityR.a;
+    PAD_STACK(8);
 
     WaveBGDraw();
     MenuTransitionOpacityR.a = MenuTransitionOpacityR.a * MenuFadeInOutVar / 255;

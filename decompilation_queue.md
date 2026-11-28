@@ -6,13 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-336 functions: 128 open, 102 improved, 105 stuck, 1 data-blocked.
+335 functions: 124 open, 105 improved, 105 stuck, 1 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| editMesh | DrawQvGeomSubMeshes | 24 | regs |  | 0xFC | 1 |  | open |  | TODO in the source |
-| waveBG | WaveBG_AddRippleRect | 54 | struct | 24 | 0x208 | 1 |  | open |  | TODO in the source |
-| wrMainMenu | DrawChampionshipMenuCourseSelectFadeOut | 28 | struct | 24 | 0x420 | 1 |  | open |  | TODO in the source |
 | wrStatus | DrawChampionshipRaceEndClassificationHUD | 24 | regs |  | 0x688 | 1 |  | open |  | TODO in the source |
 | wrAnimal | InitAnimalsFromMemInfo | 34 | struct | 25 | 0x17C | 1 |  | open |  | TODO in the source |
 | wrRaceLogic | UpdatePassiveTurboRecharge | 29 | struct | 25 | 0x180 | 1 |  | open |  | TODO in the source |
@@ -24,7 +21,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrWeather | DrawSunLensFlare | 27 | regs |  | 0x5A8 | 1 |  | open |  | TODO in the source |
 | waveBG | WaveBGInit | 35 | struct | 27 | 0x1088 | 1 |  | open |  | TODO in the source |
 | wrMainMenu | PickChampionshipWeatherForecast | 37 | struct | 28 | 0x178 | 1 |  | open |  | TODO in the source |
-| waveBG | WaveBG_AddRippleCircle | 81 | struct | 28 | 0x24C | 1 |  | open |  | TODO in the source |
 | wrjetskidraw | CopyJsrgeousToARAM | 94 | struct | 28 | 0x290 | 1 |  | open |  | TODO in the source |
 | wave | WavePatch_FadeEdgeRingsMaybe | 29 | regs |  | 0x208 | 1 |  | open |  | TODO in the source |
 | wrReplay | InitReplayCameraShotsMaybe_800253d4 | 51 | struct | 29 | 0xAE4 | 1 |  | open |  | TODO in the source |
@@ -205,6 +201,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | editMesh | EditMeshMakeObjSetupDL | 32 | struct | 1 | 0x2F8 | 2 | 2026-11-25 | improved |  | local copy of obj: 2 lines left, see TODO |
 | wrRaceLogic | AwardStuntTurboMaybe | 8 | struct | 1 | 0x7DC | 2 | 2026-11-25 | improved |  | cancan branch mr, see rider-anim-last-frame |
 | wrSndArchive | LoadSndFileAsync | 2 | regs |  | 0x134 | 2 | 2026-11-28 | improved |  | prologue copy order only |
+| waveBG | WaveBG_AddRippleRect | 24 | struct | 2 | 0x208 | 2 | 2026-11-28 | improved |  | TODO in the source |
 | waveBG | WaveBG_AddRippleFromTexture | 43 | struct | 2 | 0x210 | 2 | 2026-11-27 | improved |  | PAD_STACK(8); registers left |
 | binView | loadBinScene | 18 | struct | 2 | 0x2A0 | 2 | 2026-11-26 | improved |  | size/string base regs swapped |
 | binView | BinViewMakeObjSetupDL | 2 | struct | 2 | 0x2D8 | 2 | 2026-11-27 | improved |  | one mr of records2End left |
@@ -218,6 +215,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrAnim | PinHandToPoseAtLowSpeedMaybe | 23 | struct | 4 | 0x114 | 2 | 2026-11-28 | improved |  | TODO in the source |
 | wrSound | InitSound | 24 | struct | 4 | 0x1DC | 2 | 2026-11-27 | improved |  | registers only: outputMode li |
 | wrGhost | DrawAnimalModel | 8 | struct | 4 | 0x1F4 | 2 | 2026-11-26 | improved |  | registers only |
+| waveBG | WaveBG_AddRippleCircle | 50 | struct | 4 | 0x24C | 2 | 2026-11-28 | improved |  | TODO in the source |
 | wrMainMenu | DrawChampionshipMenuCourseSelect | 4 | struct | 4 | 0x338 | 2 | 2026-11-28 | improved | movie-white-low | PAD_STACK frame; white 8 bytes low |
 | wrMainMenu | DrawTimeAttackCourseSelect | 4 | struct | 4 | 0x350 | 2 | 2026-11-28 | improved | movie-white-low | PAD_STACK frame; white 8 bytes low |
 | wrMainMenu | DrawChampionshipMenuCourseSelectFadeIn | 4 | struct | 4 | 0x434 | 2 | 2026-11-28 | improved | movie-white-low | PAD_STACK frame; white 8 bytes low |
@@ -251,6 +249,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | CourseSelectMultiplayerUpdate | 35 | struct | 14 | 0x58C | 2 | 2026-11-28 | improved |  | buttons pointer; &GameKind not kept |
 | wrMainMenu | DrawMultiplayerStuntModeCourseSelect | 32 | struct | 15 | 0x2A4 | 2 | 2026-11-28 | improved |  | TODO in the source |
 | wrAnim | SolveTwoBoneIkMaybe | 27 | struct | 16 | 0x2C0 | 2 | 2026-11-28 | improved |  | TODO in the source |
+| editMesh | DrawQvGeomSubMeshes | 17 | regs |  | 0xFC | 2 | 2026-11-28 | improved |  | TODO in the source |
 | wrAudioVisualizer | AudioVisualizerDrawSpectrumBars | 58 | struct | 17 | 0x25C | 2 | 2026-11-28 | improved |  | TODO in the source |
 | wrJetSkiCpu | GetCpuRubberBandSpeedFactor | 95 | struct | 18 | 0x3C0 | 2 | 2026-11-25 | improved |  | full/onRamp helper gives the mr; registers left |
 | wrjetskidraw | DrawJetSkiCloseCam | 18 | regs |  | 0x734 | 2 | 2026-11-25 | improved |  | registers only, objects 2 to 4 loop |

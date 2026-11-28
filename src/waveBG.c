@@ -2621,7 +2621,8 @@ void WaveBGDrawVariantD(void) {
     }
 }
 
-// TODO: the order of the raw clip values and the float constant loads differ.
+// TODO: the float constant loads differ, and registers: the clip values as in WaveBG_AddRippleRect.
+// Computing the raw values left, top, right, bottom took it from 81 to 50.
 void WaveBG_AddRippleCircle(s32 x, s32 y, s32 radius, s32 strength) {
     s32 left;
     s32 right;
@@ -2638,10 +2639,10 @@ void WaveBG_AddRippleCircle(s32 x, s32 y, s32 radius, s32 strength) {
     } else if (strength < -0x80) {
         strength = -0x80;
     }
-    top = (y - radius) * RIPPLE_GRID_H / 480 - 1;
-    bottom = (y + radius) * RIPPLE_GRID_H / 480 + 2;
     left = ((x - radius) << 7) / 640 - 1;
+    top = (y - radius) * RIPPLE_GRID_H / 480 - 1;
     right = ((x + radius) << 7) / 640 + 2;
+    bottom = (y + radius) * RIPPLE_GRID_H / 480 + 2;
     left = MAX_ZERO(left) + 1;
     left = 126 - MAX_ZERO(126 - left);
     top = MAX_ZERO(top) + 1;
@@ -2671,7 +2672,9 @@ void ShakeWaveBGWater(s32 x, s32 y, s32 radius, s32 strength) {
     WaveBG_SpawnSplashParticlesMaybe(x, y, radius, radius * 2, 8, 0x1E, 0x28, strength * 2, 8);
 }
 
-// TODO: the order of the raw clip values differs, and registers.
+// TODO: registers. The rounded quotients of top, right and bottom go to new registers in the original and are
+// rounded in place here. Computing the raw values left, top, right, bottom took it from 54 to 24; separate raw
+// locals and the -1 moved into the clamps (as in WaveBG_AddRippleFromTexture) are worse.
 void WaveBG_AddRippleRect(s32 x, s32 y, s32 w, s32 h, s32 strength) {
     s32 left;
     s32 right;
@@ -2686,10 +2689,10 @@ void WaveBG_AddRippleRect(s32 x, s32 y, s32 w, s32 h, s32 strength) {
         strength = -0x80;
     }
     strength <<= 6;
-    top = y * RIPPLE_GRID_H / 480 - 1;
-    bottom = (y + h) * RIPPLE_GRID_H / 480 + 2;
     left = (x << 7) / 640 - 1;
+    top = y * RIPPLE_GRID_H / 480 - 1;
     right = ((x + w) << 7) / 640 + 2;
+    bottom = (y + h) * RIPPLE_GRID_H / 480 + 2;
     left = MAX_ZERO(left) + 1;
     left = 126 - MAX_ZERO(126 - left);
     top = MAX_ZERO(top) + 1;

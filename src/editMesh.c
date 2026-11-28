@@ -32,28 +32,31 @@ s32 EditMeshInit(GeomStruct* obj, void* base) {
     return 0;
 }
 
-// TODO: registers. The parameters are r29 to r26 in the original and r26 to r29 here.
+// TODO: registers. `obj` and the web of `setupDLCount`/`record`/`mat` are swapped (r29 and r26 in the original).
+// The `i` copy of `first` and `count = first + count` fixed `first` and `count` (24 to 17).
+// Declaration orders, inner-block `record`/`mat`, a `SubMesh*` walked in the loop and removing `record` or `mat` don't help.
 void DrawQvGeomSubMeshes(GeomStruct* obj, s32 first, s32 count, s32 setupDLCount) {
     DisplayList* record;
     s32 mat;
+    s32 i;
 
     GXCallDisplayList(obj->setup.setupDL, obj->setup.setupDLSize & 0xFFFF);
-    count += first;
-    for (; first < count; first++) {
-        if (obj->subMeshes[first].dlSize32 == -1) {
-            record = obj->subMeshes[first].dl + setupDLCount;
+    count = first + count;
+    for (i = first; i < count; i++) {
+        if (obj->subMeshes[i].dlSize32 == -1) {
+            record = obj->subMeshes[i].dl + setupDLCount;
             GXCallDisplayList(record->setupDL, record->setupDLSize & 0xFFFF);
             GXCallDisplayList(record->data, record->size);
         } else {
-            mat = obj->subMeshes[first].materialIdx;
+            mat = obj->subMeshes[i].materialIdx;
             SetMaterialTevStages(-2, 0);
             SetMaterialRenderState(-2);
             SetMaterialTextures(-2, 0);
             SetMaterialTextures(mat, obj->texAnimTimer);
             SetMaterialTevStages(mat, obj->texAnimTimer);
             SetMaterialRenderState(mat);
-            SetupSubMeshVtxDesc(obj, first);
-            GXCallDisplayList(obj->subMeshes[first].dl, obj->subMeshes[first].dlSize32 << 5);
+            SetupSubMeshVtxDesc(obj, i);
+            GXCallDisplayList(obj->subMeshes[i].dl, obj->subMeshes[i].dlSize32 << 5);
         }
     }
 }
