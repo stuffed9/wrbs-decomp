@@ -1814,7 +1814,17 @@ void MainMenuGameModeListDraw(void) {
     }
 }
 
-// TODO: frame-only, 0x10 bytes short.
+// fabricated: the blinking color of a selected row, like wrPause's PausePulseColor
+static inline u32 MenuPulseColor(void) {
+    u32 color = ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
+                ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
+                ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+
+    return color;
+}
+
+// TODO: frame-only, 0x10 bytes short, and the missing bytes are above ghostX/ghostY. MenuPulseColor at any two of
+// the six sites gives the frame but puts its temps below the ghost arrays (8 lines); at all six the frame is 0x20 too big.
 // The items of the open submenu, below the game mode's icon: gray when locked, pulsing when selected.
 // The time attack submenu shows the ghost icon next to the difficulty of the loaded ghost.
 void MainMenuSubmenuDraw(void) {
@@ -3109,7 +3119,6 @@ void DrawCustomizeColorSwatches(void) {
 
 // The character customize screen: the custom color swatches, then the acceleration and handling bars, with the
 // selected row blinking.
-// TODO: frame-only, 0x10 bytes short.
 void DrawCharacterCustomize(void) {
     s32 i;
     s32 x;
@@ -3165,10 +3174,7 @@ void DrawCharacterCustomize(void) {
         DrawSpriteUntinted(CurrentMenuSpritePtr, JetSkis[0].looseTight * 11 + 181, 249.0f);
         break;
     case 1:
-        CurrentMenuSpritePtr->color1 =
-            ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
-            ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
-            ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+        CurrentMenuSpritePtr->color1 = MenuPulseColor();
         CurrentMenuSpritePtr->color2 = 0xFDF666FF;
         DrawSpriteDuotone(CurrentMenuSpritePtr, JetSkis[0].accelSpeed * 11 + 181, 223.0f);
         DrawSpriteUntinted(CurrentMenuSpritePtr, JetSkis[0].looseTight * 11 + 181, 249.0f);
@@ -3180,10 +3186,7 @@ void DrawCharacterCustomize(void) {
     case 2:
         CurrentMenuSpritePtr->color2 = 0xFDF666FF;
         DrawSpriteUntinted(CurrentMenuSpritePtr, JetSkis[0].accelSpeed * 11 + 181, 223.0f);
-        CurrentMenuSpritePtr->color1 =
-            ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
-            ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
-            ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+        CurrentMenuSpritePtr->color1 = MenuPulseColor();
         DrawSpriteDuotone(CurrentMenuSpritePtr, JetSkis[0].looseTight * 11 + 181, 249.0f);
         CurrentMenuSpritePtr->descriptor = 22;
         DrawSpriteTinted(CurrentMenuSpritePtr, 64, 245);
@@ -3198,7 +3201,6 @@ void DrawCharacterCustomize(void) {
 
 // The character customize screen going to the course select: the character's name sinks into the water, then the
 // course frame slides in.
-// TODO: frame-only, 0x10 bytes short.
 void DrawCharacterCustomizeFadeOut(void) {
     s32 i;
     s32 x;
@@ -3271,10 +3273,7 @@ void DrawCharacterCustomizeFadeOut(void) {
         DrawSpriteUntinted(CurrentMenuSpritePtr, JetSkis[0].looseTight * 11 + 181, 249.0f);
         break;
     case 1:
-        CurrentMenuSpritePtr->color1 =
-            ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
-            ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
-            ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+        CurrentMenuSpritePtr->color1 = MenuPulseColor();
         CurrentMenuSpritePtr->color2 = 0xFDF666FF;
         DrawSpriteDuotone(CurrentMenuSpritePtr, JetSkis[0].accelSpeed * 11 + 181, 223.0f);
         DrawSpriteUntinted(CurrentMenuSpritePtr, JetSkis[0].looseTight * 11 + 181, 249.0f);
@@ -3286,10 +3285,7 @@ void DrawCharacterCustomizeFadeOut(void) {
     case 2:
         CurrentMenuSpritePtr->color2 = 0xFDF666FF;
         DrawSpriteUntinted(CurrentMenuSpritePtr, JetSkis[0].accelSpeed * 11 + 181, 223.0f);
-        CurrentMenuSpritePtr->color1 =
-            ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
-            ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
-            ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+        CurrentMenuSpritePtr->color1 = MenuPulseColor();
         DrawSpriteDuotone(CurrentMenuSpritePtr, JetSkis[0].looseTight * 11 + 181, 249.0f);
         CurrentMenuSpritePtr->descriptor = 22;
         DrawSpriteTinted(CurrentMenuSpritePtr, 64, 245);
@@ -3751,9 +3747,9 @@ void MultiplayerCharacterSelectUpdate(void) {
     }
 }
 
-// The four custom color swatches of one player's customize panel.
-// TODO: our copies of the position initializers are emitted after the header's .rodata (like
-// DrawMultiplayerCustomColorSwatches), and labelX/labelY load into swapped registers.
+#include "wrMainMenuData3.h"
+
+// TODO: labelX/labelY load into swapped registers.
 // The panel of one player while they pick a character: the portrait, the custom color, the stat bars filling up
 // to the character's values, and the blinking cursor.
 void DrawMultiplayerCharSelectPickPanel(s32 port) {
@@ -3864,8 +3860,7 @@ void DrawMultiplayerCharSelectDividerLines(void) {
     GXSetLineWidth(6, GX_TO_ZERO);
 }
 
-// TODO: frame-only, 0x18 bytes short; our copies of the position initializers are emitted after the header's
-// .rodata (as in DrawMultiplayerCharSelectPickPanel).
+// TODO: frame-only, 0x18 bytes short.
 // One player's customize panel on the multiplayer character select: the portrait, the custom color, the three rows
 // with the selected one pulsing, the acceleration and handling markers, and the "ready" sign once A is pressed.
 void DrawMultiplayerCharSelectCustomizePanel(s32 port) {
@@ -3904,10 +3899,7 @@ void DrawMultiplayerCharSelectCustomizePanel(s32 port) {
     for (i = 0, y = rowY[port]; i < 3; i++, y += 36) {
         if (i == MultiplayerCustomizeCursorRow[port]) {
             if (MultiplayerCharSelectPlayerState[port] < 2) {
-                CurrentMenuSpritePtr->color1 =
-                    ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
-                    ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
-                    ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+                CurrentMenuSpritePtr->color1 = MenuPulseColor();
             } else {
                 CurrentMenuSpritePtr->color1 = 0xFFC800FF;
             }
@@ -3932,10 +3924,7 @@ void DrawMultiplayerCharSelectCustomizePanel(s32 port) {
         break;
     case 1:
         if (MultiplayerCharSelectPlayerState[port] < 2) {
-            CurrentMenuSpritePtr->color1 =
-                ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
-                ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
-                ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+            CurrentMenuSpritePtr->color1 = MenuPulseColor();
         } else {
             CurrentMenuSpritePtr->color1 = 0xFFC800FF;
         }
@@ -3956,10 +3945,7 @@ void DrawMultiplayerCharSelectCustomizePanel(s32 port) {
             DrawSpriteUntinted(CurrentMenuSpritePtr, barX[port] + JetSkis[port].accelSpeed * 10, barY[port]);
         }
         if (MultiplayerCharSelectPlayerState[port] < 2) {
-            CurrentMenuSpritePtr->color1 =
-                ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
-                ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
-                ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+            CurrentMenuSpritePtr->color1 = MenuPulseColor();
         } else {
             CurrentMenuSpritePtr->color1 = 0xFFC800FF;
         }
@@ -3979,7 +3965,7 @@ void DrawMultiplayerCharSelectCustomizePanel(s32 port) {
 }
 
 // The multiplayer character select: a panel per player, and an empty frame for each controller that isn't playing.
-// TODO: our copies of the xs, ys and used initializers are emitted after the header's .rodata (like DrawMultiplayerCustomColorSwatches); buf[44] is sized from the frame.
+// TODO: buf[44] is sized from the frame.
 void MultiplayerCharacterSelectDraw(void) {
     s32 xs[4] = { 0, 320, 0, 320 };
     s32 ys[4] = { 87, 87, 267, 267 };
@@ -4040,6 +4026,8 @@ void MultiplayerCharacterSelectDraw(void) {
         DrawTextCenteredX(320, 255, color, buf);
     }
 }
+
+#include "wrMainMenuData4.h"
 
 void GoToMultiplayerPlayerCountMenuMaybe(void) {
     OSCheckHeap(MainHeap);
@@ -4109,13 +4097,9 @@ void MultiplayerPlayerCountMenuUpdate_800a55cc(void) {
     }
 }
 
-// fabricated: an inline explains the 8 bytes of frame and the GameStateTimer load before the alpha store
-static inline s32 MenuBlinkCounter(void) {
-    return 10.0f * GameStateTimer;
-}
-
 void UnknownMenu6Draw(void) {
     s32 blink;
+    f32 t;
 
     Setup2DRenderState();
     CurrentMenuSpritePtr->descriptor = CurrentMenuSpritePtr->texNumDescriptors - 1;
@@ -4126,7 +4110,8 @@ void UnknownMenu6Draw(void) {
         CurrentMenuSpritePtr->alpha = MenuArrowBlinkAlpha;
         CurrentMenuSpritePtr->descriptor = GameKind.numPlayers - 1;
     } else if (MenuTransitionState == 2) {
-        blink = MenuBlinkCounter();
+        t = 10.0f * GameStateTimer;
+        blink = t;
         CurrentMenuSpritePtr->alpha = 255;
         if (blink & 1) {
             CurrentMenuSpritePtr->descriptor = GameKind.numPlayers - 1;
@@ -5512,8 +5497,8 @@ void DrawChampionshipDayWeatherTable(void) {
     }
 }
 
-// TODO: about 180 lines off with the same instructions: the original spills x, pointsX, frameX and two colors to
-// the stack in another order (see DrawChampionshipDayWeatherTable).
+// TODO: 92 lines off: MenuPulseColor gives the original's frame, but the original spills x, pointsX, frameX and
+// two colors to the stack in another order and schedules the loop setup differently (see DrawChampionshipDayWeatherTable).
 // DrawChampionshipDayWeatherTable while the course select fades in: the left column slides in and the
 // points fade in.
 void DrawChampionshipDayWeatherTableFadeIn(void) {
@@ -5605,10 +5590,7 @@ void DrawChampionshipDayWeatherTableFadeIn(void) {
         if (i == WeatherOrRaceIndex) {
             CurrentMenuSpritePtr->descriptor = 90;
             DrawSpriteUntinted(CurrentMenuSpritePtr, frameX, frameY);
-            CurrentMenuSpritePtr->color1 =
-                ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
-                ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
-                ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+            CurrentMenuSpritePtr->color1 = MenuPulseColor();
             if (WeatherOrRaceIndex == NumCoursesForMode - 1) {
                 CurrentMenuSpritePtr->descriptor = 28;
             } else {
@@ -5671,7 +5653,7 @@ void DrawChampionshipDayWeatherTableFadeIn(void) {
     }
 }
 
-// TODO: about 200 lines off, as DrawChampionshipDayWeatherTableFadeIn.
+// TODO: 126 lines off, as DrawChampionshipDayWeatherTableFadeIn.
 // DrawChampionshipDayWeatherTable while the course select fades out: the left column slides out and the
 // points fade out.
 void DrawChampionshipDayWeatherTableFadeOut(void) {
@@ -5769,10 +5751,7 @@ void DrawChampionshipDayWeatherTableFadeOut(void) {
         if (i == WeatherOrRaceIndex) {
             CurrentMenuSpritePtr->descriptor = 90;
             DrawSpriteUntinted(CurrentMenuSpritePtr, frameX, frameY);
-            CurrentMenuSpritePtr->color1 =
-                ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
-                ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
-                ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+            CurrentMenuSpritePtr->color1 = MenuPulseColor();
             if (WeatherOrRaceIndex == NumCoursesForMode - 1) {
                 CurrentMenuSpritePtr->descriptor = 28;
             } else {
@@ -5861,8 +5840,8 @@ s32 IsWeatherAvailableForCourse(s32 course, s16 weatherIdx) {
     return 0;
 }
 
-// TODO: the frame is 8 bytes short (cause unknown, not TU-wide), and the original passes the extsh'd i (from the compare
-// with WeatherOrRaceIndex) to IsWeatherAvailableForCourse where ours copies i, which shifts a few registers.
+// TODO: the original passes the extsh'd i (from the compare with WeatherOrRaceIndex) to IsWeatherAvailableForCourse
+// where ours copies i, which shifts a few registers.
 // The original converts the ghost icon's x (53) to float at run time and keeps it in a stack slot, so it is a
 // variable there.
 // The weather list of the course select: the unselected weathers first, then the selected one, with the ghost icon
@@ -5914,10 +5893,7 @@ void DrawWeatherSelector(void) {
                 CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
                 DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 23, WeatherSelectorIconY[i], lbl_80631BE0[i].progress,
                                         lbl_80631BE0[i].value);
-                CurrentMenuSpritePtr->color1 =
-                    ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
-                    ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
-                    ((s16)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+                CurrentMenuSpritePtr->color1 = MenuPulseColor();
                 courseWeather = lbl_80632A70[CourseMenuOrder[state->courseSelection]][WeatherOrRaceIndex];
                 if (GameKind.kind == 1 && LoadedGhostCourseId == CourseMenuOrder[state->courseSelection] &&
                     GameKind.difficulty == LoadedGhostDifficulty && courseWeather == LoadedGhostWeather) {
@@ -5948,8 +5924,8 @@ void DrawWeatherSelector(void) {
     CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
 }
 
-// TODO: the same differences as DrawWeatherSelector: the frame is 8 bytes short and the copy of i passed to
-// IsWeatherAvailableForCourse shifts registers.
+// TODO: the same differences as DrawWeatherSelector: the copy of i passed to IsWeatherAvailableForCourse shifts
+// registers.
 // The weather list sliding in from the left, with the labels fading in once the transition passes 30.
 void DrawWeatherSelectorFadeIn(void) {
     CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
@@ -6012,10 +5988,7 @@ void DrawWeatherSelectorFadeIn(void) {
                 CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
                 DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x + 23, WeatherSelectorIconY[i], lbl_80631BE0[i].progress,
                                         lbl_80631BE0[i].value);
-                CurrentMenuSpritePtr->color1 =
-                    ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
-                    ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
-                    ((s16)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+                CurrentMenuSpritePtr->color1 = MenuPulseColor();
             } else {
                 CurrentMenuSpritePtr->color1 = 0x282828FF;
                 CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
@@ -6045,8 +6018,8 @@ void DrawWeatherSelectorFadeIn(void) {
     CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
 }
 
-// TODO: the same differences as DrawWeatherSelector: the frame is 8 bytes short and the copy of i passed to
-// IsWeatherAvailableForCourse shifts registers.
+// TODO: the same differences as DrawWeatherSelector: the copy of i passed to IsWeatherAvailableForCourse shifts
+// registers.
 // TODO: the original converts t to an int twice before the compare, as in DrawStuntModeCourseSelectWeatherFadeOut.
 // The weather list sliding out to the left, with the labels fading out.
 void DrawWeatherSelectorFadeOut(void) {
@@ -6116,10 +6089,7 @@ void DrawWeatherSelectorFadeOut(void) {
                 CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
                 DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x + 23, WeatherSelectorIconY[i], lbl_80631BE0[i].progress,
                                         lbl_80631BE0[i].value);
-                CurrentMenuSpritePtr->color1 =
-                    ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
-                    ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
-                    ((s16)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+                CurrentMenuSpritePtr->color1 = MenuPulseColor();
             } else {
                 CurrentMenuSpritePtr->color1 = 0x282828FF;
                 CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
@@ -7611,7 +7581,6 @@ void MenuUpdate(void) {
     }
 }
 
-// TODO: the original calls UnknownMenu6Draw, ours inlines it (see there).
 void MenuDraw(void) {
     MenuFadeAlpha = MenuFadeInOutVar;
     switch (CurrentMenu) {

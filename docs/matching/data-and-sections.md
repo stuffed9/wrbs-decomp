@@ -16,6 +16,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A `const` global is read through a copy of its value**: MWCC emits the object and a literal, so an original with only the literal had a literal in the code (`UpdateCourseCulling_80090044`).
 - **A float constant in `.sdata` instead of `.sdata2`** is a temp for a by-reference argument, not a literal (SMS, from C++ `const T&`; may not apply to C).
 - **An unreferenced copy of a function's `.rodata` initializers comes from a sibling function with the same initialized local, unused** (`MemCardSystemInit`'s `Vec`s moved the reads of InitMemCardBuffersAndDefaults by 0x24).
+- **The initializers of local arrays go to `.rodata` when their function is compiled, between the `static const` objects defined before and after it.**
+  So a run of `.rodata` that holds a function's initializer values is not an object to define: the `static const` objects after it must be defined after that function.
+  Seen here: wrMainMenu's generated header defined the panels' initializer values as placeholder arrays, so our own copies went to the end of `.rodata`; splitting the header around MultiplayerCharacterSelectUpdate and MultiplayerCharacterSelectDraw made the TU's `.rodata` match and took DrawMultiplayerCharSelectPickPanel from 50 wrong lines to 4 and MultiplayerCharacterSelectDraw from 12 to 0.
 
 ## Order of objects in a section
 

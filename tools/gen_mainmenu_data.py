@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Generates src/wrMainMenuData.h and src/wrMainMenuData2.h from the DOL: the .rodata of wrMainMenu.c,
+# Generates src/wrMainMenuData.h to src/wrMainMenuData4.h from the DOL: the .rodata of wrMainMenu.c,
 # 0x80172348-0x80173390, which the unit's
 # code addresses from one pooled base (CourseMenuOrder). MWCC puts each object on a 4-byte boundary, so an s16
 # array of odd length is followed by 2 bytes of padding; asserts check that the padding is zero and that each object
@@ -10,9 +10,11 @@
 # arrays that we know: no function that reads them is written yet, so their boundaries and types are placeholders.
 # A static array of 8 bytes or less would go to .sdata2, so those are written as globals declared extern first,
 # which keeps them in .rodata (as RiderUpdateRewardCeremony's stunt table) and still pooled.
-# The objects from SPLIT on go to wrMainMenuData2.h, included just before CharacterSelectUpdate: the literals of
-# CharMoviesPathArray are in .data after OptionsSubmenuDescriptors, so the table is defined there, and the objects
-# after it with it, since .rodata keeps definition order. None of them is used earlier in the file.
+# The objects from CharMoviesPathArray on go to wrMainMenuData2.h, included just before CharacterSelectUpdate: the
+# literals of CharMoviesPathArray are in .data after OptionsSubmenuDescriptors, so the table is defined there, and the
+# objects after it with it, since .rodata keeps definition order. None of them is used earlier in the file.
+# The initializers of local arrays ("local") are not written: the functions' own initializers are them. They sit
+# between the static objects, so the objects after each one go to a later header (see HEADERS).
 import os
 import struct
 import sys
@@ -39,13 +41,13 @@ SPEC = [
     (0x80172E1C, "CustomizeRowDescriptors[3]", "s16", 3, "by customize row"),
     (0x80172E24, "MultiplayerDifficultyTitleDescriptors[3]", "s16", 3, "by difficulty"),
     (0x80172E2C, "lbl_80172E2C[8]", "s16", 8, "layout unknown"),
-    (0x80172E3C, "lbl_80172E3C[4]", "x32", 4, "layout unknown (a local initializer of zeros?)"),
+    (0x80172E3C, "lbl_80172E3C[4]", "local", 4, "the initializer of used in MultiplayerCharacterSelectUpdate"),
     (0x80172E4C, "MultiplayerCustomizeRowDescriptors[3]", "s16", 3, "color, acceleration, handling"),
     (0x80172E54, "CustomColorDescriptors[32]", "s16", 32, "by character * 4 + custom color"),
-    (0x80172E94, "lbl_80172E94[46]", "x32", 46, "the initializers of the local position arrays of DrawMultiplayerCharSelectPickPanel"),
-    (0x80172F4C, "lbl_80172F4C[4]", "x32", 4, "the initializer of xs in DrawMultiplayerCustomColorSwatches"),
-    (0x80172F5C, "lbl_80172F5C[4]", "x32", 4, "the initializer of ys in DrawMultiplayerCustomColorSwatches"),
-    (0x80172F6C, "lbl_80172F6C[68]", "x32", 68, "layout unknown"),
+    (0x80172E94, "lbl_80172E94[46]", "local", 46, "the initializers of the local position arrays of DrawMultiplayerCharSelectPickPanel"),
+    (0x80172F4C, "lbl_80172F4C[4]", "local", 4, "the initializer of xs in DrawMultiplayerCustomColorSwatches"),
+    (0x80172F5C, "lbl_80172F5C[4]", "local", 4, "the initializer of ys in DrawMultiplayerCustomColorSwatches"),
+    (0x80172F6C, "lbl_80172F6C[68]", "local", 68, "the initializers of the local position arrays of DrawMultiplayerCharSelectCustomizePanel, then xs, ys and used in MultiplayerCharacterSelectDraw"),
     (0x8017307C, "CourseFirstDifficulty[10]", "s16", 10, "by course: the lowest difficulty whose course list has it"),
     (0x80173090, "CourseIconDescriptors[8][2]", "x32", 16, "by course menu position: descriptor, then a color"),
     (0x801730D0, "RankDescriptors[8]", "s16", 8, "by finishing place"),
@@ -90,23 +92,33 @@ SPEC = [
 ]
 END = 0x80173390  # wrPause.c's PauseLineY follows
 
-SPLIT = 0x80172D9C  # CharMoviesPathArray
+# The headers: the first address of each, its file, and where the source includes it. The local initializers
+# ("local" in SPEC) are emitted by MWCC into .rodata when their function is compiled, so each header that follows
+# one is included after that function.
+HEADERS = [
+    (0x80172348, "src/wrMainMenuData.h", "the .rodata of wrMainMenu.c"),
+    (0x80172D9C, "src/wrMainMenuData2.h", "the .rodata of wrMainMenu.c from CharMoviesPathArray\n// on, included just before CharacterSelectUpdate"),
+    (0x80172E4C, "src/wrMainMenuData3.h", "the .rodata of wrMainMenu.c from\n// MultiplayerCustomizeRowDescriptors on, included just after MultiplayerCharacterSelectUpdate"),
+    (0x8017307C, "src/wrMainMenuData4.h", "the .rodata of wrMainMenu.c from CourseFirstDifficulty\n// on, included just after MultiplayerCharacterSelectDraw"),
+]
 
-TYPES = {"s16": ("s16", 2), "f32": ("f32", 4), "x32": ("u32", 4), "str": ("char* const", 4)}
+TYPES = {"s16": ("s16", 2), "f32": ("f32", 4), "x32": ("u32", 4), "str": ("char* const", 4), "local": ("u32", 4)}
 
 
 def main():
     dol = Dol(DOL)
-    out1 = []
-    out2 = []
+    outs = [[] for _ in HEADERS]
     for i, (addr, decl, kind, count, comment) in enumerate(SPEC):
-        out = out1 if addr < SPLIT else out2
+        out = outs[max(k for k, h in enumerate(HEADERS) if h[0] <= addr)]
         end = SPEC[i + 1][0] if i + 1 < len(SPEC) else END
         ctype, esize = TYPES[kind]
         size = esize * count
         padded = (size + 3) & ~3
         assert addr + padded == end, "%s: 0x%X + 0x%X != 0x%X" % (decl, addr, padded, end)
         assert not any(dol.read(addr + size, padded - size)), "%s: nonzero padding" % decl
+        if kind == "local":
+            assert addr not in [h[0] for h in HEADERS], "%s: a header can't start with a local initializer" % decl
+            continue
         data = dol.read(addr, size)
         out.append("// 0x%08X" % addr + (": " + comment if comment else ""))
         if size <= 8:
@@ -132,13 +144,9 @@ def main():
                 out.append("    " + ", ".join('"%s"' % dol.cstr(p) for p in ptrs[k : k + 4]) + ",")
         out.append("};")
         out.append("")
-    with open("src/wrMainMenuData.h", "w", newline="\n") as f:
-        f.write("// Generated by tools/gen_mainmenu_data.py from the DOL: the .rodata of wrMainMenu.c.\n\n" + "\n".join(out1))
-    with open("src/wrMainMenuData2.h", "w", newline="\n") as f:
-        f.write(
-            "// Generated by tools/gen_mainmenu_data.py from the DOL: the .rodata of wrMainMenu.c from CharMoviesPathArray\n"
-            "// on, included just before CharacterSelectUpdate.\n\n" + "\n".join(out2)
-        )
+    for (_, path, desc), out in zip(HEADERS, outs):
+        with open(path, "w", newline="\n") as f:
+            f.write("// Generated by tools/gen_mainmenu_data.py from the DOL: %s.\n\n" % desc + "\n".join(out))
 
 
 if __name__ == "__main__":
