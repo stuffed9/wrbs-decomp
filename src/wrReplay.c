@@ -869,7 +869,9 @@ void UpdateCameraShotsAndProjection(void) {
 
 // Loads the replay camera shots and triggers for the course, and the course intro's into the second slot.
 // TODO: every SWAP32 compiles to stwbrx here, where the original builds it with rlwinm, two rlwimi, slwi and or
-// (the game never uses stwbrx), so the macro was spelled some other way. 4 bytes at the bottom of the frame are
+// (the game never uses stwbrx), so the macro was spelled some other way (what was tried is in the byte swap note of
+// docs/matching/compiler-facts.md; the original's term order looks like x >> 24, (x >> 8) & 0xFF00,
+// (x << 8) & 0xFF0000, x << 24). 4 bytes at the bottom of the frame are
 // unexplained.
 void LoadReplayCameraFiles(void) {
     char path[52];
@@ -1007,9 +1009,8 @@ void LoadReplayCameraFiles(void) {
 
 void GetCubicBezier(Vec* ctrl, Vec* out, f32 t) {
     f32 b0 = (1.0f - t) * (1.0f - t) * (1.0f - t);
-    f32 threeT = 3.0f * t;
-    f32 b1 = threeT * (1.0f - t) * (1.0f - t);
-    f32 b2 = threeT * t * (1.0f - t);
+    f32 b1 = 3.0f * t * (1.0f - t) * (1.0f - t);
+    f32 b2 = 3.0f * t * t * (1.0f - t);
     f32 b3 = t * t * t;
 
     out->x = b0 * ctrl[0].x + b1 * ctrl[1].x + b2 * ctrl[2].x + b3 * ctrl[3].x;
@@ -1650,8 +1651,9 @@ void UpdateCameraMode12(void) {
 }
 
 /// Moves along the Bezier curve of ctrlPoints like cameraType 12, but looks along the curve, turned by pitch, yaw and roll.
-// TODO: the frame is 8 bytes too big and f31 is saved, which the original doesn't; float registers differ in the
-// Bezier blocks.
+// TODO: the frame is 8 bytes too big, and the CSE of the Bezier weights differs: for cur (s again) the original
+// reuses u*u, 3*s, b2 and b3 of the pos call and recomputes b0 = u*(u*u) and b1 = u*(3*s*u), where ours reuses all
+// four weights. GetCubicBezier with a threeT local scored 169 here, but Mode16 needs 3.0f * t (183 now).
 void UpdateCameraMode13(void) {
     Vec up = { 0.0f, 1.0f, 0.0f };
     Mtx rot;
@@ -1930,7 +1932,6 @@ void UpdateCameraMode15(void) {
 
 // Moves along the Bezier curve of ctrlPoints in the jetski's frame like cameraType 17, looking along the curve like
 // cameraType 13, turned by pitch, yaw and roll.
-// TODO: the float registers and the scheduling of the Bezier blocks differ.
 void UpdateCameraMode16(void) {
     static Vec startSide[4];
     static Vec startForward[4];
@@ -2049,9 +2050,9 @@ void UpdateCameraMode16(void) {
     CurrentShots[PlayerWindowToRender].lookAt.y = 1000.0f * -CurViewMtx[2][1] + CurrentShots[PlayerWindowToRender].pos.y;
     CurrentShots[PlayerWindowToRender].lookAt.z = 1000.0f * -CurViewMtx[2][2] + CurrentShots[PlayerWindowToRender].pos.z;
     if (IntroCameraActive && NextGameState == 5 && NumReplayCameraShots - 1 == CurrentShotIndex[PlayerWindowToRender]) {
-        CurrentShots[PlayerWindowToRender].lookAt.x = s * Cameras[PlayerWindowToRender].camLookAt.x + u * origin.x;
-        CurrentShots[PlayerWindowToRender].lookAt.y = s * Cameras[PlayerWindowToRender].camLookAt.y + u * origin.y;
-        CurrentShots[PlayerWindowToRender].lookAt.z = s * Cameras[PlayerWindowToRender].camLookAt.z + u * origin.z;
+        CurrentShots[PlayerWindowToRender].lookAt.x = s * Cameras[PlayerWindowToRender].camLookAt.x + origin.x * u;
+        CurrentShots[PlayerWindowToRender].lookAt.y = s * Cameras[PlayerWindowToRender].camLookAt.y + origin.y * u;
+        CurrentShots[PlayerWindowToRender].lookAt.z = s * Cameras[PlayerWindowToRender].camLookAt.z + origin.z * u;
         C_MTXLookAt(CurViewMtx, &CurrentShots[PlayerWindowToRender].pos, &up, &CurrentShots[PlayerWindowToRender].lookAt);
         CurrentShots[PlayerWindowToRender].forward.x = -CurViewMtx[2][0];
         CurrentShots[PlayerWindowToRender].forward.y = -CurViewMtx[2][1];
