@@ -3581,15 +3581,12 @@ void DrawMultiplayerHUDs(void) {
 // ternaries, if/else, `--nearest` and assign-then-if don't give it. The frame is 8 bytes too big, and some
 // registers rotate.
 void UpdateWrongWayArrow(void) {
-    Vec d;
-    Vec fwd;
-    Vec a;
     s32 i;
     s32 j;
-    s32 wrong;
-    s32 prev;
-    s32 prev2;
     s32 nearest;
+    s32 wrong;
+    s32 prev2;
+    s32 prev;
     f32 dist;
     f32 best;
     f32 angle;
@@ -3597,6 +3594,9 @@ void UpdateWrongWayArrow(void) {
     JetSki* jetski;
     Camera* cam;
     Buoy* buoy;
+    Vec d;
+    Vec fwd;
+    Vec a;
 
     if (GameKind_80690fe6 == 7 || GameKind_80690fe6 == 4) {
         return;
