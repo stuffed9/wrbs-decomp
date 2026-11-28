@@ -454,7 +454,7 @@ static void WaveBGResetEmitter(s32 i, s32 count) {
     WaveBGEmitterX[i] = 0.75f * (2048.0f * SinTable[(WaveBGEmitterHeading[i] + 0x400) & 0xFFF]);
     WaveBGEmitterY[i] = 0.75f * (2048.0f * SinTable[WaveBGEmitterHeading[i] & 0xFFF]);
     RNG_STEP();
-    WaveBGEmitterHeading[i] = WaveBGEmitterHeading[i] + (u8)RngState + 0x880;
+    WaveBGEmitterHeading[i] += (u8)RngState + 0x880;
     RNG_STEP();
     WaveBGEmitterSpeed[i] = (RngState & 7) + 8;
     RNG_STEP();
@@ -462,7 +462,9 @@ static void WaveBGResetEmitter(s32 i, s32 count) {
     WaveBGEmitterPhase[i] = 0;
 }
 
-// TODO: registers and the order of the heading sum and the speed loads differ; the pooled bases match.
+/// TODO: the original stores the streak's gx conversion to two stack slots (one fctiwz, read back twice) where ours
+// reads it once, which moves the later slots; the emitter loop's offset positions reuse the registers of gx and
+// gy in the original. Own locals for the streak loop changed nothing.
 void WaveBGUpdateRippleEmitters(s32 count) {
     RippleStreak* streak;
     SplashParticle* particle;
@@ -470,6 +472,7 @@ void WaveBGUpdateRippleEmitters(s32 count) {
     s32 gx;
     s32 gy;
     s32 idx;
+    s16 peak;
     f32 t;
     f32 sinPhase;
 
@@ -483,7 +486,7 @@ void WaveBGUpdateRippleEmitters(s32 count) {
     }
     for (i = 0; i < count; i++) {
         WaveBGEmitterPhase[i] += 0x40;
-        WaveBGEmitterHeading[i] = WaveBGEmitterSpeed[i] / 2 + WaveBGEmitterHeading[i] - 6;
+        WaveBGEmitterHeading[i] += WaveBGEmitterSpeed[i] / 2 - 6;
         WaveBGEmitterX[i] = (f32)WaveBGEmitterX[i] + (f32)WaveBGEmitterSpeed[i] * SinTable[(WaveBGEmitterHeading[i] + 0x400) & 0xFFF];
         WaveBGEmitterY[i] = (f32)WaveBGEmitterY[i] + (f32)WaveBGEmitterSpeed[i] * SinTable[WaveBGEmitterHeading[i] & 0xFFF];
         gx = WaveBGEmitterX[i] >> 4;
@@ -505,9 +508,9 @@ void WaveBGUpdateRippleEmitters(s32 count) {
         streak = &WaveBGStreaks[i];
         if (streak->timer >= 0) {
             t = (f32)(streak->duration - streak->timer) / (f32)streak->duration;
-            streak->timer--;
             gx = (f32)streak->x0 * (1.0f - t) + (f32)streak->x1 * t;
             gy = (f32)streak->y0 * (1.0f - t) + (f32)streak->y1 * t;
+            streak->timer--;
             if (gx > 1 && gx < RIPPLE_GRID_W - 2 && gy > 1 && gy < RIPPLE_GRID_H - 2) {
                 WaveBGRippleGrid[gy * RIPPLE_GRID_W + gx].height = streak->height;
                 WaveBGRippleGrid[gy * RIPPLE_GRID_W + gx].velocity = 0;
@@ -523,11 +526,12 @@ void WaveBGUpdateRippleEmitters(s32 count) {
                 gy = 0.5f + (f32)(particle->y1 * RIPPLE_GRID_H) / 480.0f;
                 if (gx > 1 && gx < RIPPLE_GRID_W - 2 && gy > 1 && gy < RIPPLE_GRID_H - 2) {
                     idx = gy * RIPPLE_GRID_W + gx;
-                    WaveBGRippleGrid[idx].height = particle->peak;
-                    WaveBGRippleGrid[(gy + 1) * RIPPLE_GRID_W + gx].height = particle->peak;
-                    WaveBGRippleGrid[(gy - 1) * RIPPLE_GRID_W + gx].height = particle->peak;
-                    WaveBGRippleGrid[idx - 1].height = particle->peak;
-                    WaveBGRippleGrid[idx + 1].height = particle->peak;
+                    peak = particle->peak;
+                    WaveBGRippleGrid[idx].height = peak;
+                    WaveBGRippleGrid[(gy + 1) * RIPPLE_GRID_W + gx].height = peak;
+                    WaveBGRippleGrid[(gy - 1) * RIPPLE_GRID_W + gx].height = peak;
+                    WaveBGRippleGrid[idx - 1].height = peak;
+                    WaveBGRippleGrid[idx + 1].height = peak;
                     WaveBGRippleGrid[idx].velocity = 0;
                     WaveBGRippleGrid[(gy + 1) * RIPPLE_GRID_W + gx].velocity = 0;
                     WaveBGRippleGrid[(gy - 1) * RIPPLE_GRID_W + gx].velocity = 0;
@@ -581,7 +585,8 @@ void WaveBGSpawnRandomDrops(s32 interval, s32 amplitude) {
     }
 }
 
-// TODO: the damping loops are not unrolled by 9 and 7 as in the original (the trip count of 126 is not folded), which suggests another loop shape; the neighbour passes differ in registers.
+/// TODO: registers only: the temporaries of the unrolled neighbour passes and the row counters are coloured
+// differently. The PAD_STACK bytes are unexplained.
 void WaveBGSimulateRippleGrid(void) {
     WaveCell* cell;
     s32 x;
@@ -590,6 +595,7 @@ void WaveBGSimulateRippleGrid(void) {
     WaveCell* b;
     s32 spread;
     s32 average;
+    PAD_STACK(8);
 
     // Neighbouring cells pull on each other's velocity, first down the columns...
     for (x = 1; x < RIPPLE_GRID_W - 1; x++) {
@@ -621,10 +627,9 @@ void WaveBGSimulateRippleGrid(void) {
         (u16)(lbl_806910B2 - STATE_7) <= REWARD_STATE - STATE_7) {
         cell = &WaveBGRippleGrid[RIPPLE_GRID_W + 1];
         for (y = 1; y < RIPPLE_GRID_H - 1; y++) {
-            for (x = 0; x < RIPPLE_GRID_W - 2; x++) {
+            for (x = 0; x < RIPPLE_GRID_W - 2; x++, cell++) {
                 cell->height += cell->velocity;
                 cell->velocity -= cell->velocity >> 7;
-                cell++;
             }
             cell += 2;
         }
@@ -632,11 +637,10 @@ void WaveBGSimulateRippleGrid(void) {
     }
     cell = &WaveBGRippleGrid[RIPPLE_GRID_W + 1];
     for (y = 1; y < RIPPLE_GRID_H - 1; y++) {
-        for (x = 0; x < RIPPLE_GRID_W - 2; x++) {
+        for (x = 0; x < RIPPLE_GRID_W - 2; x++, cell++) {
             cell->height += cell->velocity;
             cell->velocity -= cell->velocity >> 7;
             cell->height -= cell->height >> 6;
-            cell++;
         }
         cell += 2;
     }
@@ -905,6 +909,8 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
 
 // TODO: the brush clamps are scheduled differently (our `WaveBGBrushY -= dy` comes first), as in
 // WaveBGUpdateTitleScreen; the ring loop's two int-to-float slots are swapped, and registers differ.
+// Tried with no change: WaveBGBrushY -= dy before the X clamp, WaveBGBrushY = WaveBGBrushY - dy, s16 dx and dy,
+// the ring's y before x.
 void WaveBGUpdateLoadingScreen(void) {
     s32 x;
     s32 y;
@@ -1208,9 +1214,10 @@ void DrawOceanWaterMeshStrip_800156f8(void) {
     }
 }
 
-// TODO: far from matching: the original keeps more values in FPRs (10 saved) and nests the clip tests, and the vertex expressions still differ in order.
-// The TEV, vertex and mesh logic was read from the m2c draft and the asm, but not yet checked line by line.
+// TODO: scheduling only: the original starts the clip with the vertical bounds, and in the mesh loop it
+// computes each texture t after the alpha, where ours computes t first. The PAD_STACK bytes are unexplained.
 void DrawScreenSpaceWaterOverlay(GXTexObj* tex, s32 x, s32 y, s32 width, s32 height, s32 alpha, f32 refraction) {
+    GXColor color;
     s32 left;
     s32 right;
     s32 top;
@@ -1221,37 +1228,35 @@ void DrawScreenSpaceWaterOverlay(GXTexObj* tex, s32 x, s32 y, s32 width, s32 hei
     s32 ys0;
     s32 ys1;
     s32 sx;
-    s32 sy;
-    s32 dxA;
-    s32 dyA;
-    s32 dxB;
-    s32 dyB;
     s32 a;
     f32 scale;
+    f32 dxA;
+    f32 dyA;
+    f32 dxB;
+    f32 dyB;
     f32 sRefract;
     f32 tRefract;
     f32 s;
     f32 tA;
     f32 tB;
-    GXColor color;
-    WaveCell* cell;
+    WaveCell* row;
+    WaveCell* below;
+    PAD_STACK(16);
 
-    left = MAX_ZERO((x << 7) / 640);
-    top = MAX_ZERO(y * RIPPLE_GRID_H / 480);
-    if (left >= RIPPLE_GRID_W - 1) {
+    left = (x << 7) / 640;
+    top = y * RIPPLE_GRID_H / 480;
+    right = ((x + width) << 7) / 640 + 2;
+    bottom = (y + height) * RIPPLE_GRID_H / 480 + 2;
+    left = MAX_ZERO(left);
+    top = MAX_ZERO(top);
+    if (left >= RIPPLE_GRID_W - 1 || top >= RIPPLE_GRID_H - 1) {
         return;
     }
-    if (top >= RIPPLE_GRID_H - 1) {
-        return;
-    }
-    right = left + MAX_ZERO(((x + width) << 7) / 640 + 2 - left);
+    right = left + MAX_ZERO(right - left);
     right = RIPPLE_GRID_W - MAX_ZERO(RIPPLE_GRID_W - right);
-    bottom = top + MAX_ZERO((y + height) * RIPPLE_GRID_H / 480 + 2 - top);
+    bottom = top + MAX_ZERO(bottom - top);
     bottom = RIPPLE_GRID_H - MAX_ZERO(RIPPLE_GRID_H - bottom);
-    if (right == left) {
-        return;
-    }
-    if (bottom == top) {
+    if (right == left || bottom == top) {
         return;
     }
     scale = (1.0f / 16384) * refraction;
@@ -1287,45 +1292,43 @@ void DrawScreenSpaceWaterOverlay(GXTexObj* tex, s32 x, s32 y, s32 width, s32 hei
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 4);
         GXPosition3s16(xs, 0, ys0);
         GXColor4u8(255, 255, 255, 0);
-        s = 16384.0f * ((640.0f * (f32)left * (1.0f / 128) - (f32)x) / (f32)width);
-        tA = 16384.0f * ((480.0f * (f32)top / 96.0f - (f32)y) / (f32)height);
-        GXTexCoord2s16(s, tA);
+        GXTexCoord2s16(16384.0f * ((640.0f * (f32)left / 128 - (f32)x) / (f32)width), 16384.0f * ((480.0f * (f32)top / 96.0f - (f32)y) / (f32)height));
         GXPosition3s16(xs, 0, ys1);
         GXColor4u8(255, 255, 255, 0);
-        tB = 16384.0f * ((480.0f * (f32)bottom / 96.0f - (f32)y) / (f32)height);
-        GXTexCoord2s16(s, tB);
+        GXTexCoord2s16(16384.0f * ((640.0f * (f32)left / 128 - (f32)x) / (f32)width), 16384.0f * ((480.0f * (f32)bottom / 96.0f - (f32)y) / (f32)height));
         GXPosition3s16(sx, 0, ys0);
-        s = 16384.0f * ((640.0f * (f32)right * (1.0f / 128) - (f32)x) / (f32)width);
         GXColor4u8(255, 255, 255, 0);
-        GXTexCoord2s16(s, tA);
+        GXTexCoord2s16(16384.0f * ((640.0f * (f32)right / 128 - (f32)x) / (f32)width), 16384.0f * ((480.0f * (f32)top / 96.0f - (f32)y) / (f32)height));
         GXPosition3s16(sx, 0, ys1);
         GXColor4u8(255, 255, 255, 0);
-        GXTexCoord2s16(s, tB);
+        GXTexCoord2s16(16384.0f * ((640.0f * (f32)right / 128 - (f32)x) / (f32)width), 16384.0f * ((480.0f * (f32)bottom / 96.0f - (f32)y) / (f32)height));
         return;
     }
     ys0 = top << 6;
     ys1 = ys0 + 0x40;
     for (gy = top; gy < bottom; gy++) {
+        tA = (f32)(gy * 5 - y) / (f32)height;
+        tB = (f32)((gy + 1) * 5 - y) / (f32)height;
+        row = &WaveBGRippleGrid[gy * RIPPLE_GRID_W];
+        below = row + RIPPLE_GRID_W;
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (right - left) * 2);
-        cell = &WaveBGRippleGrid[gy * RIPPLE_GRID_W + left];
         xs = left << 6;
         for (gx = left; gx < right; gx++) {
-            dxA = (cell[-1].height - cell[1].height) >> 1;
-            dyA = (cell[-RIPPLE_GRID_W].height - cell[RIPPLE_GRID_W].height) >> 1;
             s = (f32)(gx * 5 - x) / (f32)width;
-            a = 255.0f * ((f32)dxA + (f32)dyA) * (1.0f / 1024) - 8.0f;
+            dxA = (row[gx - 1].height - row[gx + 1].height) >> 1;
+            dyA = (row[gx - RIPPLE_GRID_W].height - row[gx + RIPPLE_GRID_W].height) >> 1;
+            a = 255.0f * (dxA + dyA) / 1024 - 8.0f;
             a = 255 - MAX_ZERO(255 - MAX_ZERO(a));
             GXPosition3s16(xs, 0, ys0);
             GXColor4u8(255, 255, 255, (f32)a * refraction);
-            GXTexCoord2s16(16384.0f * (s - (f32)dxA * sRefract), 16384.0f * ((f32)(gy * 5 - y) / (f32)height - (f32)dyA * tRefract));
-            dxB = (cell[RIPPLE_GRID_W - 1].height - cell[RIPPLE_GRID_W + 1].height) >> 1;
-            dyB = (cell[0].height - cell[RIPPLE_GRID_W * 2].height) >> 1;
-            a = 255.0f * ((f32)dxB + (f32)dyB) * (1.0f / 1024) - 8.0f;
+            GXTexCoord2s16(16384.0f * (s - dxA * sRefract), 16384.0f * (tA - dyA * tRefract));
+            dxB = (below[gx - 1].height - below[gx + 1].height) >> 1;
+            dyB = (below[gx - RIPPLE_GRID_W].height - below[gx + RIPPLE_GRID_W].height) >> 1;
+            a = 255.0f * (dxB + dyB) / 1024 - 8.0f;
             a = 255 - MAX_ZERO(255 - MAX_ZERO(a));
             GXPosition3s16(xs, 0, ys1);
             GXColor4u8(255, 255, 255, (f32)a * refraction);
-            GXTexCoord2s16(16384.0f * (s - (f32)dxB * sRefract), 16384.0f * ((f32)((gy + 1) * 5 - y) / (f32)height - (f32)dyB * tRefract));
-            cell++;
+            GXTexCoord2s16(16384.0f * (s - dxB * sRefract), 16384.0f * (tB - dyB * tRefract));
             xs += 0x40;
         }
         ys0 += 0x40;
@@ -1333,8 +1336,10 @@ void DrawScreenSpaceWaterOverlay(GXTexObj* tex, s32 x, s32 y, s32 width, s32 hei
     }
 }
 
-// TODO: as DrawScreenSpaceWaterOverlay.
+// TODO: ours converts the raw top bound twice (one fctiwz, two stack slots), the original once, which moves
+// the other conversion slots; otherwise as DrawScreenSpaceWaterOverlay.
 void DrawTexQuadOnWater(GXTexObj* tex, s32 alpha, GXColor tint, f32 x, f32 y, f32 w, f32 h, f32 rippleStrength) {
+    GXColor color;
     s32 left;
     s32 right;
     s32 top;
@@ -1345,38 +1350,35 @@ void DrawTexQuadOnWater(GXTexObj* tex, s32 alpha, GXColor tint, f32 x, f32 y, f3
     s32 ys0;
     s32 ys1;
     s32 sx;
-    s32 dxA;
-    s32 dyA;
-    s32 dxB;
-    s32 dyB;
     s32 a;
     f32 scale;
+    f32 dxA;
+    f32 dyA;
+    f32 dxB;
+    f32 dyB;
     f32 sRefract;
     f32 tRefract;
     f32 s;
     f32 tA;
     f32 tB;
-    GXColor color;
-    WaveCell* cell;
+    WaveCell* row;
+    WaveCell* below;
+    PAD_STACK(16);
 
-    left = MAX_ZERO((s32)(128.0f * x / 640.0f - 1.0f));
-    top = MAX_ZERO((s32)(96.0f * y / 480.0f - 1.0f));
-    if (left >= RIPPLE_GRID_W - 1) {
+    left = 128.0f * x / 640.0f - 1.0f;
+    top = 96.0f * y / 480.0f - 1.0f;
+    right = 1.0f + (2.0f + 128.0f * (x + w) / 640.0f);
+    bottom = 1.0f + (2.0f + 96.0f * (y + h) / 480.0f);
+    left = MAX_ZERO(left);
+    top = MAX_ZERO(top);
+    if (left >= RIPPLE_GRID_W - 1 || top >= RIPPLE_GRID_H - 1) {
         return;
     }
-    if (top >= RIPPLE_GRID_H - 1) {
-        return;
-    }
-    right = (s32)(1.0f + (2.0f + 128.0f * (x + w) / 640.0f)) - left;
-    right = RIPPLE_GRID_W - (left + MAX_ZERO(right));
-    right = RIPPLE_GRID_W - MAX_ZERO(right);
-    bottom = (s32)(1.0f + (2.0f + 96.0f * (y + h) / 480.0f)) - top;
-    bottom = RIPPLE_GRID_H - (top + MAX_ZERO(bottom));
-    bottom = RIPPLE_GRID_H - MAX_ZERO(bottom);
-    if (right == left) {
-        return;
-    }
-    if (bottom == top) {
+    right = left + MAX_ZERO(right - left);
+    right = RIPPLE_GRID_W - MAX_ZERO(RIPPLE_GRID_W - right);
+    bottom = top + MAX_ZERO(bottom - top);
+    bottom = RIPPLE_GRID_H - MAX_ZERO(RIPPLE_GRID_H - bottom);
+    if (right == left || bottom == top) {
         return;
     }
     scale = (1.0f / 16384) * rippleStrength;
@@ -1419,45 +1421,43 @@ void DrawTexQuadOnWater(GXTexObj* tex, s32 alpha, GXColor tint, f32 x, f32 y, f3
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 4);
         GXPosition3s16(xs, 0, ys0);
         GXColor4u8(255, 255, 255, 0);
-        s = 16384.0f * ((640.0f * (f32)left * (1.0f / 128) - x) / w);
-        tA = 16384.0f * ((480.0f * (f32)top / 96.0f - y) / h);
-        GXTexCoord2s16(s, tA);
+        GXTexCoord2s16(16384.0f * ((640.0f * (f32)left / 128 - x) / w), 16384.0f * ((480.0f * (f32)top / 96.0f - y) / h));
         GXPosition3s16(xs, 0, ys1);
         GXColor4u8(255, 255, 255, 0);
-        tB = 16384.0f * ((480.0f * (f32)bottom / 96.0f - y) / h);
-        GXTexCoord2s16(s, tB);
+        GXTexCoord2s16(16384.0f * ((640.0f * (f32)left / 128 - x) / w), 16384.0f * ((480.0f * (f32)bottom / 96.0f - y) / h));
         GXPosition3s16(sx, 0, ys0);
-        s = 16384.0f * ((640.0f * (f32)right * (1.0f / 128) - x) / w);
         GXColor4u8(255, 255, 255, 0);
-        GXTexCoord2s16(s, tA);
+        GXTexCoord2s16(16384.0f * ((640.0f * (f32)right / 128 - x) / w), 16384.0f * ((480.0f * (f32)top / 96.0f - y) / h));
         GXPosition3s16(sx, 0, ys1);
         GXColor4u8(255, 255, 255, 0);
-        GXTexCoord2s16(s, tB);
+        GXTexCoord2s16(16384.0f * ((640.0f * (f32)right / 128 - x) / w), 16384.0f * ((480.0f * (f32)bottom / 96.0f - y) / h));
         return;
     }
     ys0 = top << 6;
     ys1 = ys0 + 0x40;
     for (gy = top; gy < bottom; gy++) {
+        tA = ((f32)(gy * 5) - y) / h;
+        tB = ((f32)((gy + 1) * 5) - y) / h;
+        row = &WaveBGRippleGrid[gy * RIPPLE_GRID_W];
+        below = row + RIPPLE_GRID_W;
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (right - left) * 2);
-        cell = &WaveBGRippleGrid[gy * RIPPLE_GRID_W + left];
         xs = left << 6;
         for (gx = left; gx < right; gx++) {
-            dxA = (cell[-1].height - cell[1].height) >> 1;
-            dyA = (cell[-RIPPLE_GRID_W].height - cell[RIPPLE_GRID_W].height) >> 1;
             s = ((f32)(gx * 5) - x) / w;
-            a = 255.0f * ((f32)dxA + (f32)dyA) * (1.0f / 1024) - 8.0f;
+            dxA = (row[gx - 1].height - row[gx + 1].height) >> 1;
+            dyA = (row[gx - RIPPLE_GRID_W].height - row[gx + RIPPLE_GRID_W].height) >> 1;
+            a = 255.0f * (dxA + dyA) / 1024 - 8.0f;
             a = 255 - MAX_ZERO(255 - MAX_ZERO(a));
             GXPosition3s16(xs, 0, ys0);
             GXColor4u8(255, 255, 255, (f32)a * rippleStrength);
-            GXTexCoord2s16(16384.0f * (s - (f32)dxA * sRefract), 16384.0f * (((f32)(gy * 5) - y) / h - (f32)dyA * tRefract));
-            dxB = (cell[RIPPLE_GRID_W - 1].height - cell[RIPPLE_GRID_W + 1].height) >> 1;
-            dyB = (cell[0].height - cell[RIPPLE_GRID_W * 2].height) >> 1;
-            a = 255.0f * ((f32)dxB + (f32)dyB) * (1.0f / 1024) - 8.0f;
+            GXTexCoord2s16(16384.0f * (s - dxA * sRefract), 16384.0f * (tA - dyA * tRefract));
+            dxB = (below[gx - 1].height - below[gx + 1].height) >> 1;
+            dyB = (below[gx - RIPPLE_GRID_W].height - below[gx + RIPPLE_GRID_W].height) >> 1;
+            a = 255.0f * (dxB + dyB) / 1024 - 8.0f;
             a = 255 - MAX_ZERO(255 - MAX_ZERO(a));
             GXPosition3s16(xs, 0, ys1);
             GXColor4u8(255, 255, 255, (f32)a * rippleStrength);
-            GXTexCoord2s16(16384.0f * (s - (f32)dxB * sRefract), 16384.0f * (((f32)((gy + 1) * 5) - y) / h - (f32)dyB * tRefract));
-            cell++;
+            GXTexCoord2s16(16384.0f * (s - dxB * sRefract), 16384.0f * (tB - dyB * tRefract));
             xs += 0x40;
         }
         ys0 += 0x40;
@@ -1465,7 +1465,8 @@ void DrawTexQuadOnWater(GXTexObj* tex, s32 alpha, GXColor tint, f32 x, f32 y, f3
     }
 }
 
-// TODO: as DrawScreenSpaceWaterOverlay.
+// TODO: as DrawScreenSpaceWaterOverlay; the clip bounds computed as left, right, top, bottom score 29 lines
+// better here (the order of the siblings is kept).
 void DrawTintedWaterEffectPanel_80016de8(GXTexObj* tex, s32 x, s32 y, s32 width, s32 height, s32 alpha, GXColor tint0, GXColor tint1, f32 refraction) {
     s32 left;
     s32 right;
@@ -1476,34 +1477,35 @@ void DrawTintedWaterEffectPanel_80016de8(GXTexObj* tex, s32 x, s32 y, s32 width,
     s32 xs;
     s32 ys0;
     s32 ys1;
-    s32 dxA;
-    s32 dyA;
-    s32 dxB;
-    s32 dyB;
     s32 a;
     f32 scale;
+    f32 dxA;
+    f32 dyA;
+    f32 dxB;
+    f32 dyB;
     f32 sRefract;
     f32 tRefract;
     f32 s;
+    f32 tA;
+    f32 tB;
     GXColor color;
-    WaveCell* cell;
+    WaveCell* row;
+    WaveCell* below;
 
-    left = MAX_ZERO((x << 7) / 640 - 2);
-    top = MAX_ZERO(y * RIPPLE_GRID_H / 480 - 2);
-    if (left >= RIPPLE_GRID_W - 1) {
+    left = (x << 7) / 640 - 2;
+    top = y * RIPPLE_GRID_H / 480 - 2;
+    right = ((x + width) << 7) / 640 + 4;
+    bottom = (y + height) * RIPPLE_GRID_H / 480 + 4;
+    left = MAX_ZERO(left);
+    top = MAX_ZERO(top);
+    if (left >= RIPPLE_GRID_W - 1 || top >= RIPPLE_GRID_H - 1) {
         return;
     }
-    if (top >= RIPPLE_GRID_H - 1) {
-        return;
-    }
-    right = left + MAX_ZERO(((x + width) << 7) / 640 + 4 - left);
+    right = left + MAX_ZERO(right - left);
     right = RIPPLE_GRID_W - MAX_ZERO(RIPPLE_GRID_W - right);
-    bottom = top + MAX_ZERO((y + height) * RIPPLE_GRID_H / 480 + 4 - top);
+    bottom = top + MAX_ZERO(bottom - top);
     bottom = RIPPLE_GRID_H - MAX_ZERO(RIPPLE_GRID_H - bottom);
-    if (right == left) {
-        return;
-    }
-    if (bottom == top) {
+    if (right == left || bottom == top) {
         return;
     }
     scale = (1.0f / 16384) * refraction;
@@ -1542,26 +1544,28 @@ void DrawTintedWaterEffectPanel_80016de8(GXTexObj* tex, s32 x, s32 y, s32 width,
     ys0 = top << 6;
     ys1 = ys0 + 0x40;
     for (gy = top; gy < bottom; gy++) {
+        tA = (f32)(gy * 5 - y) / (f32)height;
+        tB = (f32)((gy + 1) * 5 - y) / (f32)height;
+        row = &WaveBGRippleGrid[gy * RIPPLE_GRID_W];
+        below = row + RIPPLE_GRID_W;
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (right - left) * 2);
-        cell = &WaveBGRippleGrid[gy * RIPPLE_GRID_W + left];
         xs = left << 6;
         for (gx = left; gx < right; gx++) {
-            dxA = (cell[-1].height - cell[1].height) >> 1;
-            dyA = (cell[-RIPPLE_GRID_W].height - cell[RIPPLE_GRID_W].height) >> 1;
             s = (f32)(gx * 5 - x) / (f32)width;
-            a = 255.0f * ((f32)dxA + (f32)dyA) * (1.0f / 1024) - 8.0f;
+            dxA = (row[gx - 1].height - row[gx + 1].height) >> 1;
+            dyA = (row[gx - RIPPLE_GRID_W].height - row[gx + RIPPLE_GRID_W].height) >> 1;
+            a = 255.0f * (dxA + dyA) / 1024 - 8.0f;
             a = 255 - MAX_ZERO(255 - MAX_ZERO(a));
             GXPosition3s16(xs, 0, ys0);
             GXColor4u8(255, 255, 255, (f32)a * refraction);
-            GXTexCoord2s16(16384.0f * (s - (f32)dxA * sRefract), 16384.0f * ((f32)(gy * 5 - y) / (f32)height - (f32)dyA * tRefract));
-            dxB = (cell[RIPPLE_GRID_W - 1].height - cell[RIPPLE_GRID_W + 1].height) >> 1;
-            dyB = (cell[0].height - cell[RIPPLE_GRID_W * 2].height) >> 1;
-            a = 255.0f * ((f32)dxB + (f32)dyB) * (1.0f / 1024) - 8.0f;
+            GXTexCoord2s16(16384.0f * (s - dxA * sRefract), 16384.0f * (tA - dyA * tRefract));
+            dxB = (below[gx - 1].height - below[gx + 1].height) >> 1;
+            dyB = (below[gx - RIPPLE_GRID_W].height - below[gx + RIPPLE_GRID_W].height) >> 1;
+            a = 255.0f * (dxB + dyB) / 1024 - 8.0f;
             a = 255 - MAX_ZERO(255 - MAX_ZERO(a));
             GXPosition3s16(xs, 0, ys1);
             GXColor4u8(255, 255, 255, (f32)a * refraction);
-            GXTexCoord2s16(16384.0f * (s - (f32)dxB * sRefract), 16384.0f * ((f32)((gy + 1) * 5 - y) / (f32)height - (f32)dyB * tRefract));
-            cell++;
+            GXTexCoord2s16(16384.0f * (s - dxB * sRefract), 16384.0f * (tB - dyB * tRefract));
             xs += 0x40;
         }
         ys0 += 0x40;
@@ -1571,6 +1575,7 @@ void DrawTintedWaterEffectPanel_80016de8(GXTexObj* tex, s32 x, s32 y, s32 width,
 
 // TODO: as DrawScreenSpaceWaterOverlay.
 void DrawScreenSpaceWaterTint(GXTexObj* tex, s32 x, s32 y, s32 width, s32 height, s32 alpha, f32 refraction) {
+    GXColor color;
     s32 left;
     s32 right;
     s32 top;
@@ -1581,37 +1586,35 @@ void DrawScreenSpaceWaterTint(GXTexObj* tex, s32 x, s32 y, s32 width, s32 height
     s32 ys0;
     s32 ys1;
     s32 sx;
-    s32 sy;
-    s32 dxA;
-    s32 dyA;
-    s32 dxB;
-    s32 dyB;
     s32 a;
     f32 scale;
+    f32 dxA;
+    f32 dyA;
+    f32 dxB;
+    f32 dyB;
     f32 sRefract;
     f32 tRefract;
     f32 s;
     f32 tA;
     f32 tB;
-    GXColor color;
-    WaveCell* cell;
+    WaveCell* row;
+    WaveCell* below;
+    PAD_STACK(16);
 
-    left = MAX_ZERO((x << 7) / 640);
-    top = MAX_ZERO(y * RIPPLE_GRID_H / 480);
-    if (left >= RIPPLE_GRID_W - 1) {
+    left = (x << 7) / 640;
+    top = y * RIPPLE_GRID_H / 480;
+    right = ((x + width) << 7) / 640 + 2;
+    bottom = (y + height) * RIPPLE_GRID_H / 480 + 2;
+    left = MAX_ZERO(left);
+    top = MAX_ZERO(top);
+    if (left >= RIPPLE_GRID_W - 1 || top >= RIPPLE_GRID_H - 1) {
         return;
     }
-    if (top >= RIPPLE_GRID_H - 1) {
-        return;
-    }
-    right = left + MAX_ZERO(((x + width) << 7) / 640 + 2 - left);
+    right = left + MAX_ZERO(right - left);
     right = RIPPLE_GRID_W - MAX_ZERO(RIPPLE_GRID_W - right);
-    bottom = top + MAX_ZERO((y + height) * RIPPLE_GRID_H / 480 + 2 - top);
+    bottom = top + MAX_ZERO(bottom - top);
     bottom = RIPPLE_GRID_H - MAX_ZERO(RIPPLE_GRID_H - bottom);
-    if (right == left) {
-        return;
-    }
-    if (bottom == top) {
+    if (right == left || bottom == top) {
         return;
     }
     scale = (1.0f / 16384) * refraction;
@@ -1651,45 +1654,43 @@ void DrawScreenSpaceWaterTint(GXTexObj* tex, s32 x, s32 y, s32 width, s32 height
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 4);
         GXPosition3s16(xs, 0, ys0);
         GXColor4u8(255, 255, 255, 0);
-        s = 16384.0f * ((640.0f * (f32)left * (1.0f / 128) - (f32)x) / (f32)width);
-        tA = 16384.0f * ((480.0f * (f32)top / 96.0f - (f32)y) / (f32)height);
-        GXTexCoord2s16(s, tA);
+        GXTexCoord2s16(16384.0f * ((640.0f * (f32)left / 128 - (f32)x) / (f32)width), 16384.0f * ((480.0f * (f32)top / 96.0f - (f32)y) / (f32)height));
         GXPosition3s16(xs, 0, ys1);
         GXColor4u8(255, 255, 255, 0);
-        tB = 16384.0f * ((480.0f * (f32)bottom / 96.0f - (f32)y) / (f32)height);
-        GXTexCoord2s16(s, tB);
+        GXTexCoord2s16(16384.0f * ((640.0f * (f32)left / 128 - (f32)x) / (f32)width), 16384.0f * ((480.0f * (f32)bottom / 96.0f - (f32)y) / (f32)height));
         GXPosition3s16(sx, 0, ys0);
-        s = 16384.0f * ((640.0f * (f32)right * (1.0f / 128) - (f32)x) / (f32)width);
         GXColor4u8(255, 255, 255, 0);
-        GXTexCoord2s16(s, tA);
+        GXTexCoord2s16(16384.0f * ((640.0f * (f32)right / 128 - (f32)x) / (f32)width), 16384.0f * ((480.0f * (f32)top / 96.0f - (f32)y) / (f32)height));
         GXPosition3s16(sx, 0, ys1);
         GXColor4u8(255, 255, 255, 0);
-        GXTexCoord2s16(s, tB);
+        GXTexCoord2s16(16384.0f * ((640.0f * (f32)right / 128 - (f32)x) / (f32)width), 16384.0f * ((480.0f * (f32)bottom / 96.0f - (f32)y) / (f32)height));
         return;
     }
     ys0 = top << 6;
     ys1 = ys0 + 0x40;
     for (gy = top; gy < bottom; gy++) {
+        tA = (f32)(gy * 5 - y) / (f32)height;
+        tB = (f32)((gy + 1) * 5 - y) / (f32)height;
+        row = &WaveBGRippleGrid[gy * RIPPLE_GRID_W];
+        below = row + RIPPLE_GRID_W;
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (right - left) * 2);
-        cell = &WaveBGRippleGrid[gy * RIPPLE_GRID_W + left];
         xs = left << 6;
         for (gx = left; gx < right; gx++) {
-            dxA = (cell[-1].height - cell[1].height) >> 1;
-            dyA = (cell[-RIPPLE_GRID_W].height - cell[RIPPLE_GRID_W].height) >> 1;
             s = (f32)(gx * 5 - x) / (f32)width;
-            a = 255.0f * ((f32)dxA + (f32)dyA) * (1.0f / 1024) - 8.0f;
+            dxA = (row[gx - 1].height - row[gx + 1].height) >> 1;
+            dyA = (row[gx - RIPPLE_GRID_W].height - row[gx + RIPPLE_GRID_W].height) >> 1;
+            a = 255.0f * (dxA + dyA) / 1024 - 8.0f;
             a = 255 - MAX_ZERO(255 - MAX_ZERO(a));
             GXPosition3s16(xs, 0, ys0);
             GXColor4u8(255, 255, 255, (f32)a * refraction);
-            GXTexCoord2s16(16384.0f * (s - (f32)dxA * sRefract), 16384.0f * ((f32)(gy * 5 - y) / (f32)height - (f32)dyA * tRefract));
-            dxB = (cell[RIPPLE_GRID_W - 1].height - cell[RIPPLE_GRID_W + 1].height) >> 1;
-            dyB = (cell[0].height - cell[RIPPLE_GRID_W * 2].height) >> 1;
-            a = 255.0f * ((f32)dxB + (f32)dyB) * (1.0f / 1024) - 8.0f;
+            GXTexCoord2s16(16384.0f * (s - dxA * sRefract), 16384.0f * (tA - dyA * tRefract));
+            dxB = (below[gx - 1].height - below[gx + 1].height) >> 1;
+            dyB = (below[gx - RIPPLE_GRID_W].height - below[gx + RIPPLE_GRID_W].height) >> 1;
+            a = 255.0f * (dxB + dyB) / 1024 - 8.0f;
             a = 255 - MAX_ZERO(255 - MAX_ZERO(a));
             GXPosition3s16(xs, 0, ys1);
             GXColor4u8(255, 255, 255, (f32)a * refraction);
-            GXTexCoord2s16(16384.0f * (s - (f32)dxB * sRefract), 16384.0f * ((f32)((gy + 1) * 5 - y) / (f32)height - (f32)dyB * tRefract));
-            cell++;
+            GXTexCoord2s16(16384.0f * (s - dxB * sRefract), 16384.0f * (tB - dyB * tRefract));
             xs += 0x40;
         }
         ys0 += 0x40;
@@ -1697,8 +1698,11 @@ void DrawScreenSpaceWaterTint(GXTexObj* tex, s32 x, s32 y, s32 width, s32 height
     }
 }
 
-// TODO: as DrawScreenSpaceWaterOverlay; the order of the four GXGetTexObj calls in the texture matrix also differs.
+// TODO: as DrawScreenSpaceWaterTint; the clip bounds computed as left, right, top, bottom score 11 lines better here.
 void DrawRippledTileOverlay(f32 rippleStrength, GXTexObj* glyphTex, s32 x, s32 y, s32 width, s32 height, u8 alpha, GXColor tintColor, GXTexObj* baseTex) {
+    Mtx tmp;
+    Mtx texMtx;
+    GXColor color;
     s32 left;
     s32 right;
     s32 top;
@@ -1709,39 +1713,35 @@ void DrawRippledTileOverlay(f32 rippleStrength, GXTexObj* glyphTex, s32 x, s32 y
     s32 ys0;
     s32 ys1;
     s32 sx;
-    s32 sy;
-    s32 dxA;
-    s32 dyA;
-    s32 dxB;
-    s32 dyB;
     s32 a;
     f32 scale;
+    f32 dxA;
+    f32 dyA;
+    f32 dxB;
+    f32 dyB;
     f32 sRefract;
     f32 tRefract;
     f32 s;
     f32 tA;
     f32 tB;
-    GXColor color;
-    WaveCell* cell;
-    Mtx texMtx;
-    Mtx tmp;
+    WaveCell* row;
+    WaveCell* below;
+    PAD_STACK(16);
 
-    left = MAX_ZERO((x << 7) / 640 - 1);
-    top = MAX_ZERO(y * RIPPLE_GRID_H / 480 - 1);
-    if (left >= RIPPLE_GRID_W - 1) {
+    left = (x << 7) / 640 - 1;
+    top = y * RIPPLE_GRID_H / 480 - 1;
+    right = ((x + width) << 7) / 640 + 3;
+    bottom = (y + height) * RIPPLE_GRID_H / 480 + 3;
+    left = MAX_ZERO(left);
+    top = MAX_ZERO(top);
+    if (left >= RIPPLE_GRID_W - 1 || top >= RIPPLE_GRID_H - 1) {
         return;
     }
-    if (top >= RIPPLE_GRID_H - 1) {
-        return;
-    }
-    right = left + MAX_ZERO(((x + width) << 7) / 640 + 3 - left);
+    right = left + MAX_ZERO(right - left);
     right = RIPPLE_GRID_W - MAX_ZERO(RIPPLE_GRID_W - right);
-    bottom = top + MAX_ZERO((y + height) * RIPPLE_GRID_H / 480 + 3 - top);
+    bottom = top + MAX_ZERO(bottom - top);
     bottom = RIPPLE_GRID_H - MAX_ZERO(RIPPLE_GRID_H - bottom);
-    if (right == left) {
-        return;
-    }
-    if (bottom == top) {
+    if (right == left || bottom == top) {
         return;
     }
     scale = (1.0f / 16384) * rippleStrength;
@@ -1802,45 +1802,43 @@ void DrawRippledTileOverlay(f32 rippleStrength, GXTexObj* glyphTex, s32 x, s32 y
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 4);
         GXPosition3s16(xs, 0, ys0);
         GXColor4u8(255, 255, 255, 0);
-        s = 16384.0f * ((640.0f * (f32)left * (1.0f / 128) - (f32)x) / (f32)width);
-        tA = 16384.0f * ((480.0f * (f32)top / 96.0f - (f32)y) / (f32)height);
-        GXTexCoord2s16(s, tA);
+        GXTexCoord2s16(16384.0f * ((640.0f * (f32)left / 128 - (f32)x) / (f32)width), 16384.0f * ((480.0f * (f32)top / 96.0f - (f32)y) / (f32)height));
         GXPosition3s16(xs, 0, ys1);
         GXColor4u8(255, 255, 255, 0);
-        tB = 16384.0f * ((480.0f * (f32)bottom / 96.0f - (f32)y) / (f32)height);
-        GXTexCoord2s16(s, tB);
+        GXTexCoord2s16(16384.0f * ((640.0f * (f32)left / 128 - (f32)x) / (f32)width), 16384.0f * ((480.0f * (f32)bottom / 96.0f - (f32)y) / (f32)height));
         GXPosition3s16(sx, 0, ys0);
-        s = 16384.0f * ((640.0f * (f32)right * (1.0f / 128) - (f32)x) / (f32)width);
         GXColor4u8(255, 255, 255, 0);
-        GXTexCoord2s16(s, tA);
+        GXTexCoord2s16(16384.0f * ((640.0f * (f32)right / 128 - (f32)x) / (f32)width), 16384.0f * ((480.0f * (f32)top / 96.0f - (f32)y) / (f32)height));
         GXPosition3s16(sx, 0, ys1);
         GXColor4u8(255, 255, 255, 0);
-        GXTexCoord2s16(s, tB);
+        GXTexCoord2s16(16384.0f * ((640.0f * (f32)right / 128 - (f32)x) / (f32)width), 16384.0f * ((480.0f * (f32)bottom / 96.0f - (f32)y) / (f32)height));
         return;
     }
     ys0 = top << 6;
     ys1 = ys0 + 0x40;
     for (gy = top; gy < bottom; gy++) {
+        tA = (f32)(gy * 5 - y) / (f32)height;
+        tB = (f32)((gy + 1) * 5 - y) / (f32)height;
+        row = &WaveBGRippleGrid[gy * RIPPLE_GRID_W];
+        below = row + RIPPLE_GRID_W;
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (right - left) * 2);
-        cell = &WaveBGRippleGrid[gy * RIPPLE_GRID_W + left];
         xs = left << 6;
         for (gx = left; gx < right; gx++) {
-            dxA = (cell[-1].height - cell[1].height) >> 1;
-            dyA = (cell[-RIPPLE_GRID_W].height - cell[RIPPLE_GRID_W].height) >> 1;
             s = (f32)(gx * 5 - x) / (f32)width;
-            a = 255.0f * ((f32)dxA + (f32)dyA) * (1.0f / 1024) - 8.0f;
+            dxA = (row[gx - 1].height - row[gx + 1].height) >> 1;
+            dyA = (row[gx - RIPPLE_GRID_W].height - row[gx + RIPPLE_GRID_W].height) >> 1;
+            a = 255.0f * (dxA + dyA) / 1024 - 8.0f;
             a = 255 - MAX_ZERO(255 - MAX_ZERO(a));
             GXPosition3s16(xs, 0, ys0);
             GXColor4u8(255, 255, 255, (f32)a * rippleStrength);
-            GXTexCoord2s16(16384.0f * (s - (f32)dxA * sRefract), 16384.0f * ((f32)(gy * 5 - y) / (f32)height - (f32)dyA * tRefract));
-            dxB = (cell[RIPPLE_GRID_W - 1].height - cell[RIPPLE_GRID_W + 1].height) >> 1;
-            dyB = (cell[0].height - cell[RIPPLE_GRID_W * 2].height) >> 1;
-            a = 255.0f * ((f32)dxB + (f32)dyB) * (1.0f / 1024) - 8.0f;
+            GXTexCoord2s16(16384.0f * (s - dxA * sRefract), 16384.0f * (tA - dyA * tRefract));
+            dxB = (below[gx - 1].height - below[gx + 1].height) >> 1;
+            dyB = (below[gx - RIPPLE_GRID_W].height - below[gx + RIPPLE_GRID_W].height) >> 1;
+            a = 255.0f * (dxB + dyB) / 1024 - 8.0f;
             a = 255 - MAX_ZERO(255 - MAX_ZERO(a));
             GXPosition3s16(xs, 0, ys1);
             GXColor4u8(255, 255, 255, (f32)a * rippleStrength);
-            GXTexCoord2s16(16384.0f * (s - (f32)dxB * sRefract), 16384.0f * ((f32)((gy + 1) * 5 - y) / (f32)height - (f32)dyB * tRefract));
-            cell++;
+            GXTexCoord2s16(16384.0f * (s - dxB * sRefract), 16384.0f * (tB - dyB * tRefract));
             xs += 0x40;
         }
         ys0 += 0x40;
@@ -1848,24 +1846,27 @@ void DrawRippledTileOverlay(f32 rippleStrength, GXTexObj* glyphTex, s32 x, s32 y
     }
 }
 
-// TODO: not matching yet: the order of the float math of the two vertices and the registers differ.
+// TODO: scheduling and registers: the original computes the wobble t of each vertex before its wobble s, where
+// ours computes and stores s first, and the column counter and x swap registers.
 void WaveBG_DrawWaterMeshMaybe(void) {
-    WaveCell* cell;
-    s32 row;
-    s32 col;
+    WaveCell* row;
+    WaveCell* below;
+    s32 gx;
     s32 x;
     s32 y;
+    s32 gy;
     s32 y1;
-    s32 dxA;
-    s32 dyA;
-    s32 dxB;
-    s32 dyB;
     s32 a;
-    f32 fx;
+    f32 dxA;
+    f32 dyA;
+    f32 dxB;
+    f32 dyB;
+    f32 t;
     f32 s;
     f32 tA;
     f32 tB;
     f32 wobbleT;
+    f32 fx;
 
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
@@ -1876,48 +1877,49 @@ void WaveBG_DrawWaterMeshMaybe(void) {
     GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
     GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
     GXSetVtxDesc(GX_VA_TEX1, GX_DIRECT);
-    y = 0;
-    for (row = 0; row < RIPPLE_GRID_H - 1; row++) {
+    for (gy = 0; gy < RIPPLE_GRID_H - 1; gy++) {
+        y = gy << 6;
         y1 = y + 0x40;
-        cell = &WaveBGRippleGrid[row * RIPPLE_GRID_W];
+        row = &WaveBGRippleGrid[gy * RIPPLE_GRID_W];
+        tA = (f32)y / 6144.0f;
+        tB = (f32)y1 / 6144.0f;
+        below = row + RIPPLE_GRID_W;
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (RIPPLE_GRID_W + 1) * 2);
         x = 0;
-        for (col = 0; col < RIPPLE_GRID_W + 1; col++) {
+        for (gx = 0; gx < RIPPLE_GRID_W + 1; gx++) {
             fx = (f32)x / 8192.0f;
-            dxA = (cell[-1].height - cell[1].height) >> 1;
-            dyA = (cell[-RIPPLE_GRID_W].height - cell[RIPPLE_GRID_W].height) >> 1;
-            s = fx - (1.0f / 32768) * (f32)dxA;
-            tA = (f32)y / 6144.0f - (1.0f / 32768) * (f32)dyA;
-            a = 255.0f * ((f32)dxA + (f32)dyA) * (1.0f / 1024) - 8.0f;
+            dxA = (row[gx - 1].height - row[gx + 1].height) >> 1;
+            dyA = (row[gx - RIPPLE_GRID_W].height - row[gx + RIPPLE_GRID_W].height) >> 1;
+            a = 255.0f * (dxA + dyA) / 1024 - 8.0f;
+            s = fx - (1.0f / 32768) * dxA;
+            t = tA - (1.0f / 32768) * dyA;
             a = 255 - MAX_ZERO(255 - MAX_ZERO(a));
             GXPosition3s16(x, 0, y);
             GXColor4u8(255, 255, 255, a);
-            GXTexCoord2s16(16384.0f * s, 16384.0f * tA);
+            GXTexCoord2s16(16384.0f * s, 16384.0f * t);
             wobbleT = 0.025f * SinTable[(lbl_80691094[1] + x) & 0xFFF];
-            GXTexCoord2s16(16384.0f * (s + 0.04f * SinTable[(lbl_80691094[0] + y) & 0xFFF]), 16384.0f * (tA + wobbleT));
-            dxB = (cell[RIPPLE_GRID_W - 1].height - cell[RIPPLE_GRID_W + 1].height) >> 1;
-            dyB = (cell[0].height - cell[RIPPLE_GRID_W * 2].height) >> 1;
-            s = fx - (1.0f / 32768) * (f32)dxB;
-            tB = (f32)y1 / 6144.0f - (1.0f / 32768) * (f32)dyB;
-            a = 255.0f * ((f32)dxB + (f32)dyB) * (1.0f / 1024) - 8.0f;
+            GXTexCoord2s16(16384.0f * (s + 0.04f * SinTable[(lbl_80691094[0] + y) & 0xFFF]), 16384.0f * (t + wobbleT));
+            dxB = (below[gx - 1].height - below[gx + 1].height) >> 1;
+            dyB = (below[gx - RIPPLE_GRID_W].height - below[gx + RIPPLE_GRID_W].height) >> 1;
+            a = 255.0f * (dxB + dyB) / 1024 - 8.0f;
+            s = fx - (1.0f / 32768) * dxB;
+            t = tB - (1.0f / 32768) * dyB;
             a = 255 - MAX_ZERO(255 - MAX_ZERO(a));
             GXPosition3s16(x, 0, y1);
             GXColor4u8(255, 255, 255, a);
-            GXTexCoord2s16(16384.0f * s, 16384.0f * tB);
-            GXTexCoord2s16(16384.0f * (s + 0.04f * SinTable[(lbl_80691094[0] + y1) & 0xFFF]), 16384.0f * (tB + wobbleT));
-            cell++;
+            GXTexCoord2s16(16384.0f * s, 16384.0f * t);
+            GXTexCoord2s16(16384.0f * (s + 0.04f * SinTable[(lbl_80691094[0] + y1) & 0xFFF]), 16384.0f * (t + wobbleT));
             x += 0x40;
         }
-        y += 0x40;
     }
 }
 
 // The title screen: the ripple grid drawn like WaveBG_DrawWaterMeshMaybe, with the ripples of each cell scaled
 // by a 4-bit mask (two masks per byte) that fades in or out with lbl_806910CC.
-// TODO: the column loop is scheduled differently (the original loads the four neighbours before the mask) and
-// uses other registers; the original also keeps the mask row offset of the second vertex in its own register.
+// TODO: the original keeps the mask row offset of the second vertex, (row + 1) * RIPPLE_GRID_W, in its own register
+// (computed once per row from row), where ours adds 0x80 to the column's address; it also computes the wobble t
+// before the wobble s, as in WaveBG_DrawWaterMeshMaybe, and other registers follow.
 void WaveBGDrawVariantA(void) {
-    s32 dxA;
     Mtx scale;
     Mtx rot;
     GXColor color;
@@ -1933,7 +1935,6 @@ void WaveBGDrawVariantA(void) {
     s32 offset;
     s32 m;
     s32 a;
-    s32 dyA;
     s32 u;
     s32 t;
     f32 fx;
@@ -2083,51 +2084,48 @@ void WaveBGDrawVariantA(void) {
         GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
         GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
         GXSetVtxDesc(GX_VA_TEX1, GX_DIRECT);
-        y = 0;
         for (row = 0; row < RIPPLE_GRID_H - 1; row++) {
+            y = row << 6;
             y1 = y + 0x40;
             cell = &WaveBGRippleGrid[row * RIPPLE_GRID_W];
-            below = cell + RIPPLE_GRID_W;
             t0 = (f32)y / 6144.0f;
             t1 = (f32)y1 / 6144.0f;
+            below = cell + RIPPLE_GRID_W;
             GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, RIPPLE_GRID_W * 2);
             x = 0;
             for (col = 0; col < RIPPLE_GRID_W; col++) {
-                dxA = (cell[-1].height - cell[1].height) >> 1;
-                dyA = (cell[-RIPPLE_GRID_W].height - cell[RIPPLE_GRID_W].height) >> 1;
-                m = 15 - (((lbl_806910C8[row * RIPPLE_GRID_W + col] >> shift) & 0xF) + offset);
                 fx = (f32)x / 8192.0f;
-                k = (16 - MAX_ZERO(m)) * (1.0f / 16);
-                dx = dxA * k;
-                dy = dyA * k;
+                dx = (cell[col - 1].height - cell[col + 1].height) >> 1;
+                dy = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;
+                m = 15 - (((lbl_806910C8[row * RIPPLE_GRID_W + col] >> shift) & 0xF) + offset);
+                k = (16 - MAX_ZERO(m)) / 16.0f;
+                dx *= k;
+                dy *= k;
+                a = 255.0f * (dx + dy) / 1024 - 8.0f;
                 s = fx - (1.0f / 32768) * dx;
                 tA = t0 - (1.0f / 32768) * dy;
-                a = 255.0f * (dx + dy) * (1.0f / 1024) - 8.0f;
                 a = 255 - MAX_ZERO(255 - MAX_ZERO(a));
                 GXPosition3s16(x, 0, y);
                 GXColor4u8(255, 255, 255, a);
                 GXTexCoord2s16(16384.0f * s, 16384.0f * tA);
                 wobbleT = 0.025f * SinTable[(lbl_80691094[1] + x) & 0xFFF];
                 GXTexCoord2s16(16384.0f * (s + 0.04f * SinTable[(lbl_80691094[0] + y) & 0xFFF]), 16384.0f * (tA + wobbleT));
-                dxA = (below[-1].height - below[1].height) >> 1;
-                dyA = (below[-RIPPLE_GRID_W].height - below[RIPPLE_GRID_W].height) >> 1;
+                dx = (below[col - 1].height - below[col + 1].height) >> 1;
+                dy = (below[col - RIPPLE_GRID_W].height - below[col + RIPPLE_GRID_W].height) >> 1;
                 m = 15 - (((lbl_806910C8[(row + 1) * RIPPLE_GRID_W + col] >> shift) & 0xF) + offset);
-                k = (16 - MAX_ZERO(m)) * (1.0f / 16);
-                dx = dxA * k;
-                dy = dyA * k;
+                k = (16 - MAX_ZERO(m)) / 16.0f;
+                dx *= k;
+                dy *= k;
+                a = 255.0f * (dx + dy) / 1024 - 8.0f;
                 s = fx - (1.0f / 32768) * dx;
                 tB = t1 - (1.0f / 32768) * dy;
-                a = 255.0f * (dx + dy) * (1.0f / 1024) - 8.0f;
                 a = 255 - MAX_ZERO(255 - MAX_ZERO(a));
                 GXPosition3s16(x, 0, y1);
                 GXColor4u8(255, 255, 255, a);
                 GXTexCoord2s16(16384.0f * s, 16384.0f * tB);
                 GXTexCoord2s16(16384.0f * (s + 0.04f * SinTable[(lbl_80691094[0] + y1) & 0xFFF]), 16384.0f * (tB + wobbleT));
-                cell++;
-                below++;
                 x += 0x40;
             }
-            y += 0x40;
         }
     }
 
@@ -2138,6 +2136,8 @@ void WaveBGDrawVariantA(void) {
             GXColor white = { 0xFF, 0xFF, 0xFF, 0xFF };
             GXColor black = { 0x00, 0x00, 0x00, 0x00 };
             GXTexObj tex;
+            s32 width;
+            s32 height;
 
             // The selected answer blinks between yellow and grey.
             t = ABS((WaveBGFrameCounter & 0x1F) - 16);
@@ -2146,14 +2146,19 @@ void WaveBGDrawVariantA(void) {
             blink.g = (u * blink.g + t * grey.g) / 16;
             blink.b = (u * blink.b + t * grey.b) / 16;
             TEXGetGXTexObjFromPalette(lbl_8069108C, &tex, 10);
-            DrawTintedWaterEffectPanel_80016de8(&tex, 118, 315, GXGetTexObjWidth(&tex), GXGetTexObjHeight(&tex), 0xFF,
-                                                black, white, 0.0f);
+            width = GXGetTexObjWidth(&tex);
+            height = GXGetTexObjHeight(&tex);
+            DrawTintedWaterEffectPanel_80016de8(&tex, 118, 315, width, height, 0xFF, black, white, 0.0f);
             TEXGetGXTexObjFromPalette(lbl_8069108C, &tex, 11);
-            DrawTintedWaterEffectPanel_80016de8(&tex, 248, 365, GXGetTexObjWidth(&tex), GXGetTexObjHeight(&tex), 0xFF,
-                                                black, WaveBGBrushXOrProgScanChoice != 0 ? grey : blink, 0.0f);
+            width = GXGetTexObjWidth(&tex);
+            height = GXGetTexObjHeight(&tex);
+            DrawTintedWaterEffectPanel_80016de8(&tex, 248, 365, width, height, 0xFF, black,
+                                                WaveBGBrushXOrProgScanChoice != 0 ? grey : blink, 0.0f);
             TEXGetGXTexObjFromPalette(lbl_8069108C, &tex, 12);
-            DrawTintedWaterEffectPanel_80016de8(&tex, 348, 365, GXGetTexObjWidth(&tex), GXGetTexObjHeight(&tex), 0xFF,
-                                                black, WaveBGBrushXOrProgScanChoice != 0 ? blink : grey, 0.0f);
+            width = GXGetTexObjWidth(&tex);
+            height = GXGetTexObjHeight(&tex);
+            DrawTintedWaterEffectPanel_80016de8(&tex, 348, 365, width, height, 0xFF, black,
+                                                WaveBGBrushXOrProgScanChoice != 0 ? blink : grey, 0.0f);
             return;
         }
         DrawOceanWaterMeshStrip_800156f8();
@@ -2161,7 +2166,8 @@ void WaveBGDrawVariantA(void) {
 }
 
 // The race loading screens: the ripple grid lit by WaveBGLightDir, then faded in from white.
-// TODO: the column loop's registers and scheduling differ, and the frame is 8 bytes too small.
+// TODO: registers only: the row's byte offset (the strength-reduced row * RIPPLE_GRID_W) is in r31 in the
+// original and in r14 in ours, which moves every other saved register up by one. Declaration order doesn't move it.
 void WaveBGDrawVariantB(void) {
     Mtx scale;
     Mtx rot;
@@ -2277,8 +2283,8 @@ void WaveBGDrawVariantB(void) {
         GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
         GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
         GXSetVtxDesc(GX_VA_TEX1, GX_DIRECT);
-        y = 0;
         for (row = 0; row < RIPPLE_GRID_H - 1; row++) {
+            y = row << 6;
             y1 = y + 0x40;
             cell = &WaveBGRippleGrid[row * RIPPLE_GRID_W];
             t0 = (f32)y / 6144.0f;
@@ -2288,8 +2294,8 @@ void WaveBGDrawVariantB(void) {
             x = 0;
             for (col = 0; col < RIPPLE_GRID_W; col++) {
                 fx = (f32)x / 8192.0f;
-                dx = (cell[-1].height - cell[1].height) >> 1;
-                dy = (cell[-RIPPLE_GRID_W].height - cell[RIPPLE_GRID_W].height) >> 1;
+                dx = (cell[col - 1].height - cell[col + 1].height) >> 1;
+                dy = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;
                 normal.x = 2.0f * dx / 4096.0f;
                 normal.y = 1.0f;
                 normal.z = 2.0f * dy / 4096.0f;
@@ -2302,8 +2308,8 @@ void WaveBGDrawVariantB(void) {
                 GXTexCoord2s16(16384.0f * (fx - dx * lbl_806910E0), 16384.0f * (t0 - dy * lbl_806910E0));
                 GXTexCoord2s16(16384.0f * ((fx - dx * lbl_806910E0) + 0.04f * SinTable[(lbl_80691094[0] + y) & 0xFFF]),
                                16384.0f * ((t0 - dy * lbl_806910E0) + 0.025f * SinTable[(lbl_80691094[1] + x) & 0xFFF]));
-                dx = (below[-1].height - below[1].height) >> 1;
-                dy = (below[-RIPPLE_GRID_W].height - below[RIPPLE_GRID_W].height) >> 1;
+                dx = (below[col - 1].height - below[col + 1].height) >> 1;
+                dy = (below[col - RIPPLE_GRID_W].height - below[col + RIPPLE_GRID_W].height) >> 1;
                 normal.x = 2.0f * dx / 4096.0f;
                 normal.y = 1.0f;
                 normal.z = 2.0f * dy / 4096.0f;
@@ -2316,11 +2322,8 @@ void WaveBGDrawVariantB(void) {
                 GXTexCoord2s16(16384.0f * (fx - dx * lbl_806910E0), 16384.0f * (t1 - dy * lbl_806910E0));
                 GXTexCoord2s16(16384.0f * ((fx - dx * lbl_806910E0) + 0.04f * SinTable[(lbl_80691094[0] + y1) & 0xFFF]),
                                16384.0f * ((t1 - dy * lbl_806910E0) + 0.025f * SinTable[(lbl_80691094[1] + x) & 0xFFF]));
-                cell++;
-                below++;
                 x += 0x40;
             }
-            y += 0x40;
         }
 
         // Fade in from white.
@@ -2347,8 +2350,17 @@ void WaveBGDrawVariantB(void) {
     }
 }
 
-// TODO: the particle loop is shaped differently (see inside), and the int-to-float slots and the stack
-// objects are laid out differently (the frame is 0x18 too big).
+// A splash drop's progress from 0 to 1 over its life.
+// fabricated
+static inline f32 SplashParticleProgress(s16 timer, s16 duration) {
+    if (timer < 0) {
+        return 1.0f;
+    }
+    return 1.0f - (f32)timer / duration;
+}
+
+// TODO: the particle loop tests timer + 0 < 0 once more before t (li r0, 0; add.), and the argument copies of
+// the two GXSetTevColor calls sit 4 bytes lower in the original; the rest is scheduling.
 void WaveBGDrawVariantC(void) {
     Mtx scale;
     Mtx rot;
@@ -2513,14 +2525,12 @@ void WaveBGDrawVariantC(void) {
     GXEnableTexOffsets(GX_TEXCOORD0, GX_FALSE, GX_TRUE);
     for (i = 0; i < 256; i++) {
         particle = &WaveBGParticles[i];
-        // TODO: the original tests timer >= 0 twice more, and computes t twice (the second time with a
-        // timer < 0 case), which looks like an inline helper.
         if (particle->timer >= 0 && particle->timer <= particle->duration) {
             t = 1.0f - (f32)particle->timer / particle->duration;
             x = 8192.0f * (particle->x0 * (1.0f - t) + particle->x1 * t) / 640.0f;
             y = 6144.0f * (particle->y0 * (1.0f - t) + particle->y1 * t) / 480.0f;
             frame = ((particle->duration - particle->timer) * 4) / particle->duration;
-            arc = 2.0f * t - 1.0f;
+            arc = 2.0f * SplashParticleProgress(particle->timer, particle->duration) - 1.0f;
             arc = 1.0f - arc * arc;
             GXSetPointSize((u8)(24.0f + arc * (particle->size * 6)), GX_TO_HALF);
             GXBegin(GX_POINTS, GX_VTXFMT0, 1);
