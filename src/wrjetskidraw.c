@@ -664,8 +664,12 @@ void InitJetSkiMemory(void) {
 
 // Chooses the lod of each jetski in the current window (-1 when it is hidden), and computes the
 // view matrices of their parts and the reflection matrices of player 1's jetski.
-// TODO: 209 wrong lines: the original keeps hidden in a stack slot (its frame is 8 bytes bigger),
-// and registers.
+// TODO: 208 wrong lines: the original keeps hidden in a stack slot (its frame is 8 bytes bigger),
+// and registers. It computes hidden in a register (li 1 at the top of the loop, outOfView a copy of
+// it), then does one extsb; stb, and the else-if reads it back with lbz: a volatile s8 assigned
+// once, like `hidden = outOfView || IsLineOccludedByCullWalls(...)`, gives that store but not the
+// li at the top (same count). In the bone loop the original has no entry guard and no extsh (an
+// int j, which alone is worse) and computes (i * 20 + j) * 0x30 each time instead of stepping it.
 void UpdateJetSkiLodsAndViewMatrices(void) {
     s32 i;
     s16 j;
