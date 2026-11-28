@@ -77,4 +77,7 @@ How MWCC orders the instructions of a block (`Scheduler.c`, `MachineSimulation75
   Seen here: `s32 j = 0; s32 nearest = -1;` with `for (; j < NumBreakables; ...)` gave the original's `li r5, 0; li r6, -1` (LinkBreakablesToWaveZones).
 - **An argument's `li` after the `addi` of a sum in the original, before it in ours, can be the sum done as a statement before the call.**
   Seen here: `row += col; DrawNameEntrySpriteDuotone(0x33 + row, 0x64, ...)` (PasswordEntryDraw, 2 to 0); no order of the three terms in the argument did it (`rewrite_search.py` tries this as `sum_stmt`).
+- **Float stack arguments all computed before the first of their `stfs`, where ours computes and stores each in turn, were `f32` locals assigned before the call.**
+  Seen here: `hintx = ...; hinty = ...; hintz = ...;` then `SolveTwoBoneIkMaybe(..., hintx, hinty, hintz)` in both arm calls took BuildRegularPoseDolphinMode from 87 wrong lines to 16, where a `Vec hint` got 53; the same locals in BuildPoseFromAnimWithArmIK's leg calls took it from 308 to 236.
+  The idiom is already in wrRiderPose.c and wrRiderStuntPose.c (`hint0x`...).
 - **Independent stores of constants can be reordered freely**: four stores in ResetGameDataToDefaults matched in six source orders, so the first order that matches is not evidence.

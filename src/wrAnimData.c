@@ -321,6 +321,8 @@ void BuildFallenPose(s32 playerId, PoseSlot* slot) {
 // TODO: about 400 wrong lines with symbols masked, 65 with registers masked too: the original computes jetSki in r5
 // and copies it to r29, folds 6 * 4 in the bone 6 to 16 loop, and has no fmr for the lengths in the first clamp,
 // in the bone 16 reach test and in the first leg reach test. The f29/f31 pair of dx/dz is swapped throughout.
+// Tried: f32 hint locals for the IK calls (worse, 831 to 865 in try_variants); rewrite_search finds only
+// fakematches that re-read expressions in place of dz, reach and lenSq16 (288, but 238 with registers masked).
 void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     Vec toHip;
     AnimData** anims;
@@ -704,10 +706,8 @@ s32 SampleYawOnlyAnimToPoseSlot(s32 playerId, PoseSlot* slot, RiderAnim anim, s3
 }
 
 // The rider on a dolphin: the body follows one frame of the dolphin's animation and the hands another.
-// TODO: about 87 wrong lines with symbols masked: in both arm IK calls the original computes the three hints
-// before it stores them and builds the argument addresses, it keeps &lbl_80690878 in r27, and its frame is
-// 8 bytes bigger (between `left` and the int-to-float temporary).
 void BuildRegularPoseDolphinMode(s32 playerId, PoseSlot* slot) {
+    u8 _[8];
     Vec left;
     Vec offset;
     volatile s8 isArm;
@@ -716,6 +716,7 @@ void BuildRegularPoseDolphinMode(s32 playerId, PoseSlot* slot) {
     BoneFrame grip;
     JetSki* jetSki;
     s32 key;
+    PoseSlot* blendSlot;
     BoneFrame* boneB;
     BoneFrame* boneA;
     BoneFrame* boneC;
@@ -732,8 +733,12 @@ void BuildRegularPoseDolphinMode(s32 playerId, PoseSlot* slot) {
     f32 sinA;
     f32 leftLenSq;
     f32 cosA;
+    f32 hintx;
+    f32 hinty;
+    f32 hintz;
 
     jetSki = &JetSkis[playerId];
+    blendSlot = &lbl_80690878;
     skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
     if (jetSki->requestedAnimMaybe >= 0) {
         jetSki->requestedAnimMaybe = -2;
@@ -758,8 +763,8 @@ void BuildRegularPoseDolphinMode(s32 playerId, PoseSlot* slot) {
         blend = 1.0f;
     }
     SampleAnimFrameToPoseSlot(playerId, slot, ANIM_JANKY, 5);
-    SampleAnimFrameToPoseSlot(playerId, &lbl_80690878, ANIM_JANKY, key);
-    BlendPoseSlotsMaybe(slot, slot, &lbl_80690878, blend);
+    SampleAnimFrameToPoseSlot(playerId, blendSlot, ANIM_JANKY, key);
+    BlendPoseSlotsMaybe(slot, slot, blendSlot, blend);
 
     // The body moves with the dolphin, but not the arms
     JetSkiLocalToWorldForAnimation(jetSki, &lbl_805B0140, &body);
@@ -794,11 +799,12 @@ void BuildRegularPoseDolphinMode(s32 playerId, PoseSlot* slot) {
     boneB = &slot->bones[16];
     boneA = &slot->bones[15];
     boneC = &slot->bones[14];
+    hintx = (-jetSki->forwardDir.x - jetSki->upDir.x) - jetSki->leftDir.x * lbl_8016FA40[jetSki->character];
+    hinty = (-jetSki->forwardDir.y - jetSki->upDir.y) - jetSki->leftDir.y * lbl_8016FA40[jetSki->character];
+    hintz = (-jetSki->forwardDir.z - jetSki->upDir.z) - jetSki->leftDir.z * lbl_8016FA40[jetSki->character];
     SolveTwoBoneIkMaybe(&boneA->pos.x, &boneA->pos.y, &boneA->pos.z, boneB->pos.x, boneB->pos.y, boneB->pos.z,
                         boneC->pos.x, boneC->pos.y, boneC->pos.z, DIMS.unk20 * DIMS.unk20, DIMS.unk24 * DIMS.unk24,
-                        (-jetSki->forwardDir.x - jetSki->upDir.x) - jetSki->leftDir.x * lbl_8016FA40[jetSki->character],
-                        (-jetSki->forwardDir.y - jetSki->upDir.y) - jetSki->leftDir.y * lbl_8016FA40[jetSki->character],
-                        (-jetSki->forwardDir.z - jetSki->upDir.z) - jetSki->leftDir.z * lbl_8016FA40[jetSki->character]);
+                        hintx, hinty, hintz);
     VEC3_SUB(boneB->dir, boneA->pos, boneB->pos);
     VEC3_SET(boneB->up, jetSki->forwardDir);
     OrthonormalizeBoneFrame(boneB);
@@ -810,14 +816,15 @@ void BuildRegularPoseDolphinMode(s32 playerId, PoseSlot* slot) {
     slot->bones[11].pos.z = grip.pos.z + (gripLeft.z * lbl_8016F9E0[jetSki->character].x + grip.up.z * lbl_8016F9E0[jetSki->character].y + grip.dir.z * lbl_8016F9E0[jetSki->character].z);
     VEC3_ADD_SCALED(jetSki->riderJoints[24].targetPos, slot->bones[11].pos, slot->bones[11].dir, DIMS.unk28);
     jetSki->riderJoints[7].mode = 0;
+    boneB = &slot->bones[13];
     boneA = &slot->bones[12];
     boneC = &slot->bones[11];
-    boneB = &slot->bones[13];
+    hintx = (-jetSki->forwardDir.x - jetSki->upDir.x) + jetSki->leftDir.x * lbl_8016FA40[jetSki->character];
+    hinty = (-jetSki->forwardDir.y - jetSki->upDir.y) + jetSki->leftDir.y * lbl_8016FA40[jetSki->character];
+    hintz = (-jetSki->forwardDir.z - jetSki->upDir.z) + jetSki->leftDir.z * lbl_8016FA40[jetSki->character];
     SolveTwoBoneIkMaybe(&boneA->pos.x, &boneA->pos.y, &boneA->pos.z, boneB->pos.x, boneB->pos.y, boneB->pos.z,
                         boneC->pos.x, boneC->pos.y, boneC->pos.z, DIMS.unk20 * DIMS.unk20, DIMS.unk24 * DIMS.unk24,
-                        (-jetSki->forwardDir.x - jetSki->upDir.x) + jetSki->leftDir.x * lbl_8016FA40[jetSki->character],
-                        (-jetSki->forwardDir.y - jetSki->upDir.y) + jetSki->leftDir.y * lbl_8016FA40[jetSki->character],
-                        (-jetSki->forwardDir.z - jetSki->upDir.z) + jetSki->leftDir.z * lbl_8016FA40[jetSki->character]);
+                        hintx, hinty, hintz);
     VEC3_SUB(boneB->dir, boneA->pos, boneB->pos);
     VEC3_SET(boneB->up, jetSki->forwardDir);
     OrthonormalizeBoneFrame(boneB);
@@ -863,9 +870,10 @@ void BuildRegularPoseDolphinMode(s32 playerId, PoseSlot* slot) {
 
 // Samples the animation; with blendA/blendB, bones 11 to 13 and 14 to 16 are pulled within reach of bone 8 and
 // solved with IK. The legs are solved with IK too. With levelArms, bones 2 and 5 to 16 keep only the jet ski yaw.
-// TODO: about 300 wrong lines (95 with registers masked), all scheduling and registers: in the IK calls the
-// original loads the bone positions from slot->bones with offsets (0x1B4(r7)) where ours reuses the argument
-// addresses, and it keeps the last track in r27. The countdown do-while is what gives the original's subic. loop.
+// TODO: 227 wrong lines (31 with registers masked): in the arm IK calls the original loads the bone positions
+// from slot->bones with offsets (0x1B4(r7)) where ours reuses the argument addresses (a Vec* for the arguments
+// only gets 2 lines), it computes jetSki straight into r28 where ours copies it, it keeps the track in r27, and
+// the chest's cross product loads in another order. The countdown do-while is what gives the original's subic. loop.
 s32 BuildPoseFromAnimWithArmIK(s32 playerId, PoseSlot* slot, RiderAnim animIdx, s32 frame, s32 blendA, s32 blendB, s32 levelArms) {
     AnimData* anim;
     AnimTrack* track;
@@ -894,6 +902,9 @@ s32 BuildPoseFromAnimWithArmIK(s32 playerId, PoseSlot* slot, RiderAnim animIdx, 
     f32 rz;
     f32 lenSqA;
     f32 lenSqB;
+    f32 hintx;
+    f32 hinty;
+    f32 hintz;
 
     jetSki = &JetSkis[playerId];
     skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
@@ -957,8 +968,7 @@ s32 BuildPoseFromAnimWithArmIK(s32 playerId, PoseSlot* slot, RiderAnim animIdx, 
             dx = slot->bones[13].pos.x - slot->bones[11].pos.x;
             dy = slot->bones[13].pos.y - slot->bones[11].pos.y;
             dz = slot->bones[13].pos.z - slot->bones[11].pos.z;
-            len = dx * dx + dy * dy + dz * dz;
-            if (len > (DIMS.unk24 + DIMS.unk20) * (DIMS.unk24 + DIMS.unk20)) {
+            if ((len = dx * dx + dy * dy + dz * dz) > (DIMS.unk24 + DIMS.unk20) * (DIMS.unk24 + DIMS.unk20)) {
                 t = (DIMS.unk24 + DIMS.unk20) / sqrtf(len);
                 slot->bones[13].pos.x = slot->bones[11].pos.x + t * dx;
                 slot->bones[13].pos.y = slot->bones[11].pos.y + t * dy;
@@ -980,8 +990,7 @@ s32 BuildPoseFromAnimWithArmIK(s32 playerId, PoseSlot* slot, RiderAnim animIdx, 
             dx = slot->bones[16].pos.x - slot->bones[14].pos.x;
             dy = slot->bones[16].pos.y - slot->bones[14].pos.y;
             dz = slot->bones[16].pos.z - slot->bones[14].pos.z;
-            len = dx * dx + dy * dy + dz * dz;
-            if (len > (DIMS.unk24 + DIMS.unk20) * (DIMS.unk24 + DIMS.unk20)) {
+            if ((len = dx * dx + dy * dy + dz * dz) > (DIMS.unk24 + DIMS.unk20) * (DIMS.unk24 + DIMS.unk20)) {
                 t = (DIMS.unk24 + DIMS.unk20) / sqrtf(len);
                 slot->bones[16].pos.x = slot->bones[14].pos.x + t * dx;
                 slot->bones[16].pos.y = slot->bones[14].pos.y + t * dy;
@@ -1072,11 +1081,11 @@ s32 BuildPoseFromAnimWithArmIK(s32 playerId, PoseSlot* slot, RiderAnim animIdx, 
     boneB = &slot->bones[5];
     boneA = &slot->bones[4];
     boneC = &slot->bones[3];
+    hintx = boneA->pos.x - 0.5 * (boneB->pos.x + boneC->pos.x);
+    hinty = boneA->pos.y - 0.5 * (boneB->pos.y + boneC->pos.y);
+    hintz = boneA->pos.z - 0.5 * (boneB->pos.z + boneC->pos.z);
     SolveTwoBoneIkMaybe(&boneA->pos.x, &boneA->pos.y, &boneA->pos.z, boneB->pos.x, boneB->pos.y, boneB->pos.z,
-                        boneC->pos.x, boneC->pos.y, boneC->pos.z, lenSqA, lenSqB,
-                        boneA->pos.x - 0.5 * (boneB->pos.x + boneC->pos.x),
-                        boneA->pos.y - 0.5 * (boneB->pos.y + boneC->pos.y),
-                        boneA->pos.z - 0.5 * (boneB->pos.z + boneC->pos.z));
+                        boneC->pos.x, boneC->pos.y, boneC->pos.z, lenSqA, lenSqB, hintx, hinty, hintz);
     VEC3_SUB(boneB->dir, boneA->pos, boneB->pos);
     OrthonormalizeBoneFrame(boneB);
     VEC3_SUB(boneA->dir, boneC->pos, boneA->pos);
@@ -1084,11 +1093,11 @@ s32 BuildPoseFromAnimWithArmIK(s32 playerId, PoseSlot* slot, RiderAnim animIdx, 
     boneA = &slot->bones[1];
     boneB = &slot->bones[2];
     boneC = &slot->bones[0];
+    hintx = boneA->pos.x - 0.5 * (boneB->pos.x + boneC->pos.x);
+    hinty = boneA->pos.y - 0.5 * (boneB->pos.y + boneC->pos.y);
+    hintz = boneA->pos.z - 0.5 * (boneB->pos.z + boneC->pos.z);
     SolveTwoBoneIkMaybe(&boneA->pos.x, &boneA->pos.y, &boneA->pos.z, boneB->pos.x, boneB->pos.y, boneB->pos.z,
-                        boneC->pos.x, boneC->pos.y, boneC->pos.z, lenSqA, lenSqB,
-                        boneA->pos.x - 0.5 * (boneB->pos.x + boneC->pos.x),
-                        boneA->pos.y - 0.5 * (boneB->pos.y + boneC->pos.y),
-                        boneA->pos.z - 0.5 * (boneB->pos.z + boneC->pos.z));
+                        boneC->pos.x, boneC->pos.y, boneC->pos.z, lenSqA, lenSqB, hintx, hinty, hintz);
     VEC3_SUB(boneB->dir, boneA->pos, boneB->pos);
     OrthonormalizeBoneFrame(boneB);
     VEC3_SUB(boneA->dir, boneC->pos, boneA->pos);
@@ -1175,15 +1184,17 @@ void LoadRiderAnimsFromARAM(void) {
     }
 }
 
-// TODO: 138 lines left with symbols masked, all in the loop, which MWCC unrolls 8 times: the original keeps the
-// slot offsets of the track pointers (i * 4 + 8 ...) in registers of their own and saves r20-r31 (ours r24-r31).
+// TODO: 106 lines left with symbols masked (45 with registers masked too), all in the loop, which MWCC unrolls 8
+// times: the original derives the third slot offset from the first (i * 4 + 8, then + 8) and keeps the track offset
+// in a scratch register, so it saves r20-r31 (ours r18-r31). Tried: s16/u16 i, s32 offsets, the stores in other orders.
 // The copy in main memory starts with an 8-byte header (the number of tracks at 0x4, of frames per track at 0x6),
 // then the AnimData, the track pointers, the tracks and the frames.
 void CopyAnimFromARAMToSRAM(s32 skeleton, s32 anim, AramFile* file) {
     u16 numTracks;
+    u32 framesOffset;
     u16 numFrames;
     s32 i;
-    u32 framesOffset;
+    u32 tracksOffset;
     AnimTrack* track;
 
     if ((lbl_80691440 = OSAlloc(file->length)) == NULL) {
@@ -1196,10 +1207,11 @@ void CopyAnimFromARAMToSRAM(s32 skeleton, s32 anim, AramFile* file) {
     numTracks = ((u16*)lbl_80691440)[2];
     numFrames = ((u16*)lbl_80691440)[3];
     lbl_80691440 += 8;
-    framesOffset = sizeof(AnimData) + numTracks * sizeof(AnimTrack*) + numTracks * sizeof(AnimTrack);
+    tracksOffset = sizeof(AnimData) + numTracks * sizeof(AnimTrack*);
+    framesOffset = tracksOffset + numTracks * sizeof(AnimTrack);
     for (i = 0; i < numTracks; i++) {
-        track = (AnimTrack*)(lbl_80691440 + sizeof(AnimData) + numTracks * sizeof(AnimTrack*) + i * sizeof(AnimTrack));
-        ((AnimTrack**)(lbl_80691440 + sizeof(AnimData)))[i] = track;
+        track = (AnimTrack*)(lbl_80691440 + tracksOffset + i * sizeof(AnimTrack));
+        ((AnimTrack**)lbl_80691440)[i + 2] = track;
         track->numFrames = numFrames;
         track->frames = (AnimFrame*)(lbl_80691440 + framesOffset);
         framesOffset += numFrames * sizeof(AnimFrame);

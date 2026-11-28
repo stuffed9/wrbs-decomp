@@ -24,6 +24,12 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **`addi rT, rBase, 0xNN` for a field of a table entry, kept across statements, means the source indexes the table every time.**
   Seen here: `lbl_805A4640.dims[skeleton].unk28` in each statement gave the original's `addi` bases for 0x28, 0x34 and 0x3C, where a `dims` pointer local loads `0x28(r3)` directly (InitRiderJointsFromPoseMaybe, 132 wrong lines to 0; FillRiderJointsFromPoseMaybe with `JetSkis[playerId]` in place of a `jetSki` local, 140 to 8).
   `T* p = &Global;` propagates back into the global, so it doesn't help.
+- **`li rN, Sym@sda21` at the top of a function, copied with `addi r4, rN, 0` for each call that takes it, is a pointer local to the global**, where `&Sym` written at each call gives a `li r4, Sym@sda21` there.
+  Seen here: `blendSlot = &lbl_80690878;` passed to two calls (BuildRegularPoseDolphinMode, 16 wrong lines to 12, the rest frame).
+  This is a pointer passed whole: when its fields are read, the note above applies.
+- **`stwx rV, rBase, rOff` with `rOff = i * 4 + 8` from a counter of its own, where ours adds `i * 4` to the base and stores at `0x8(rT)`, is an index that includes the offset.**
+  Seen here: `((AnimTrack**)lbl_80691440)[i + 2] = track;` gave the `stwx`, where `((AnimTrack**)(lbl_80691440 + 8))[i]` and `*(AnimTrack**)(lbl_80691440 + (i * 4 + 8))` didn't (CopyAnimFromARAMToSRAM, 225 to 221 in try_variants).
+  The track address there, `lbl + tracksOffset + i * 8` with `tracksOffset` a local also used for the frames' offset, gave the original's single `numTracks * 4 + 8` register (221 to 196).
 - **`addi rT, rS, 0x10; lwz 0x4(rT); lwz 0x0(rT)` for two fields of a struct embedded in another is a pointer local to the embedded struct.**
   Seen here: `dl = &DrawJetSkiCurGeom->setup; GXCallDisplayList(dl->setupDL, dl->setupDLSize & 0xFFFF);` matched, where `DrawJetSkiCurGeom->setup.setupDL` folds the offsets into `0x10(r3)` and `0x14(r3)` (DrawJetSkiLod0Menu, 8 wrong lines to 2; the same `dl` for the sub-mesh lists in the loop took the last one).
   A `static inline` taking a `DisplayList*` also gives the `addi`, but rotated the registers (33 lines).
