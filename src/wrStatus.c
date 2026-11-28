@@ -3497,12 +3497,15 @@ static s8* MultiPlayerBorderTexCoords[4] = {
 static u8* MultiPlayerBorderTex[4] = { NULL, MultiPlayerBorderTex2P, MultiPlayerBorderTex3P, MultiPlayerBorderTex4P };
 
 // Draws the borders between the split screen windows, then the HUD of each window.
-// TODO: frame-only: the original frame is 0x48 bytes bigger, with `m` 4 bytes higher and 0x44 bytes above it (room
-// for an unused Mtx44?).
+// TODO: frame-only: `m` is at 0xc in the original, with 0x44 unused bytes between it and the conversion slots;
+// the pad below puts them under `m` (0x4c). An Mtx44 declared first and only written (`_[0][0] = 0.0f;`, a dead
+// store that leaves no code) matches, so the space looks like a local the code once used; `u8 _[0x44]` anywhere,
+// or `m` in an inner block, does not.
 void DrawMultiplayerHUDs(void) {
     Mtx m;
     s32 i;
     u8 numQuads;
+    PAD_STACK(0x44);
 
     numQuads = MultiPlayerBorderQuadCounts[NumHumanPlayers - 1];
     GXSetProjection(lbl_803462F4, GX_ORTHOGRAPHIC);

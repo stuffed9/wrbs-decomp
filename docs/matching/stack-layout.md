@@ -70,5 +70,8 @@ Padding and unexplained gaps:
   Seen here: DrawClassificationRaceTime (16) and DrawLapSplitDiff (24) build a time string, then a pulsing color from three `(s32)` conversions; DrawHudLapTime, with the same code inside one more `if`, has no gap.
   `PAD_STACK` at the low end doesn't fit, and an inline helper for the color changed nothing; what the bytes were is still unknown.
   The same placeholder first fitted 8 bytes above the matrices of DrawWrongWayArrow and DrawStartLights.
+- **Not solved: 0x44 unexplained bytes between an `Mtx` and the float-to-int slots above it, where `u8 _[0x44];` first does not fit.**
+  Seen here: in DrawMultiplayerHUDs, `u8 _[0x44]` anywhere in the declarations, `PAD_STACK(0x44)` and `m` in an inner block all put the space below `m`; only an `Mtx44` declared first and given a dead store (`_[0][0] = 0.0f;`, no code left) kept its place above it (measured, not kept).
+  So an array that the code never touches sinks below the arrays it uses, whatever its declaration order, but one that is only written keeps its place.
 - **Not solved: float-to-int slots 0x10 higher than ours, with every instruction and register matching** (FindRacingLineBuoyIndexAheadOfPlayer, an inlined 4-step `sqrt` and two `(s16)` conversions of the jet ski position).
   UpdatePassiveTurboRecharge, in the same file, has its one conversion slot 8 bytes higher than ours.

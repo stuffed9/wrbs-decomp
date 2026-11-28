@@ -469,7 +469,10 @@ void SampleOverlayTexRGBAt(s32 x, s32 z, u8* rgb) {
     rgb[2] = SmthWaveTexObjDataPtr[gb + oy + ox + 1];
 }
 
-// TODO: the original frame is 0x10 bigger and converts x before z, and the registers differ
+// TODO: the original frame is 0x10 bigger, with x's conversion slot below z's, and the registers of the inlined
+// clamp differ. Tried: explicit casts, s32 locals for x and z, a Camera pointer, `s32 i`.
+// A `static inline s32 ClampTexCoord(s32 v, s32 max)` for the clamps of SampleOverlayTexAlphaAt gave 42 to 35 but a
+// frame 0x10 too big (0x58) and one more saved register; it may still be a lead for a smaller inline.
 void SampleOverlayTexAlphaAtCameras(void) {
     s16 i;
 

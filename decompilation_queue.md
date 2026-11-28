@@ -6,19 +6,11 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-351 functions: 173 open, 75 improved, 102 stuck, 1 data-blocked.
+344 functions: 165 open, 77 improved, 101 stuck, 1 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrBuoy | CheckPlayerStuntRings | 36 | struct | 13 | 0x388 | 1 |  | open |  | TODO in the source |
-| wrBuoy | PrepareBreakables | 30 | struct | 13 | 0x388 | 1 |  | open |  | TODO in the source |
-| wrStatus | DrawMultiplayerHUDs | 13 | struct | 13 | 0x3F4 | 1 |  | open |  | TODO in the source |
-| wrMainMenu | DrawChampionshipCourseIcons | 13 | frame |  | 0x480 | 1 |  | open |  | TODO in the source |
-| waveDraw | SampleOverlayTexAlphaAtCameras | 42 | struct | 14 | 0x110 | 1 |  | open |  | TODO in the source |
-| wrMainMenu | DrawFreeRoamCourseSelectFadeOut | 14 | frame |  | 0x278 | 1 |  | open |  | TODO in the source |
 | wrMemCard | DrawTexturedPanelWithOverlayMaybe_800d5574 | 14 | regs |  | 0x2C4 | 1 |  | open |  | TODO in the source |
-| wrMainMenu | DrawExhibitionCourseSelectFadeOut | 14 | frame |  | 0x2E0 | 1 |  | open |  | TODO in the source |
-| wrMainMenu | DrawStuntModeCourseSelectFadeOut | 14 | frame |  | 0x2E0 | 1 |  | open |  | TODO in the source |
 | wrCourse | DrawSprites | 168 | struct | 14 | 0x98C | 1 |  | open |  | TODO in the source |
 | wrAnim | PinHandToPoseAtLowSpeedMaybe | 45 | struct | 15 | 0x114 | 1 |  | open |  | TODO in the source |
 | wrStatus | UpdateCourseOutCountdown | 34 | struct | 15 | 0x2B8 | 1 |  | open |  | TODO in the source |
@@ -253,6 +245,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | binView | BinViewMakeObjSetupDL | 2 | struct | 2 | 0x2D8 | 2 | 2026-11-27 | improved |  | one mr of records2End left |
 | wrSpatialSound | UpdateSoundSpatialization | 16 | struct | 2 | 0x354 | 2 | 2026-11-23 | improved |  | inst/pan registers swapped, 2 lines besides |
 | wave | WavePatch_ApplyWaveZones | 39 | struct | 2 | 0x36C | 2 | 2026-11-26 | improved |  | col increment order, registers |
+| wrStatus | DrawMultiplayerHUDs | 2 | struct | 2 | 0x3F4 | 2 | 2026-11-28 | improved |  | frame size right, m 0x40 low |
 | wrTutorial | ShowTutorialControlHints | 13 | struct | 3 | 0xFC | 2 | 2026-11-26 | improved |  | registers, addi vs lbzu for alpha |
 | mathUnk_80099F88 | MTXLookAt2 | 3 | frame |  | 0x1B8 | 2 | 2026-11-27 | improved |  | frame-only, 8 bytes |
 | wrMemCard | DrawSaveSlotPanel | 13 | struct | 3 | 0x364 | 2 | 2026-11-26 | improved |  | x vs slot*4 registers, x += 0x1B folded |
@@ -269,6 +262,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrRider | SolveHandlebarPoleJointsMaybe | 74 | struct | 7 | 0x534 | 2 | 2026-11-27 | improved |  | float regs only |
 | waveDraw | SetupWaterSurfaceDraw | 43 | struct | 7 | 0x1B2C | 2 | 2026-11-27 | improved |  | pool base/0x4330 regs swapped; data pool |
 | wrMainMenu | RecordsCycleCourse | 25 | struct | 8 | 0xC4 | 2 | 2026-11-27 | improved |  | registers only; split-off blr merged |
+| wrBuoy | CheckPlayerStuntRings | 19 | struct | 8 | 0x388 | 2 | 2026-11-28 | improved |  | registers only |
 | wrParticleTypes | SpawnJetSkiSparkleParticles | 29 | struct | 9 | 0x2F4 | 2 | 2026-11-27 | improved |  | &p->alive held in a register |
 | wrRaceSfx | CalcPositionalSfxParamsMaybe_8003b16c | 9 | regs |  | 0x320 | 2 | 2026-11-23 | improved |  | registers only |
 | wrRiderPose | ComputeRiderLeanPoseBlendMaybe | 11 | struct | 9 | 0x724 | 2 | 2026-11-27 | improved |  | cmpwi copy, final neg reload, frame |
@@ -318,12 +312,9 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrAnimal | AnimalFollowBuoyPath | 4 | regs |  | 0x674 | 2 | 2026-11-26 | stuck |  | float regs only |
 | wrCollision | InitWallCollisionGrid | 9 | struct | 5 | 0x34 | 2 | 2026-11-26 | stuck |  | scheduling only |
 | wrParticleTypes | MoveTumblingParticles | 5 | regs |  | 0x1B4 | 2 | 2026-11-26 | stuck |  | r0/r5 swap only |
-| wrMainMenu | MainMenuDraw | 5 | frame |  | 0x1CC | 2 | 2026-11-26 | stuck |  | frame-only, 8 bytes, cause unknown |
 | wrBuoy | PrepareBuoys | 35 | struct | 5 | 0x22C | 2 | 2026-11-26 | stuck |  | registers + frame 8 short |
-| wrMainMenu | RecordsDrawCourseList | 5 | frame |  | 0x290 | 2 | 2026-11-26 | stuck |  | frame-only, 8 bytes, cause unknown |
 | wrRiderStuntPose | BendLegForLeanMaybe | 5 | regs |  | 0x2A0 | 2 | 2026-11-26 | stuck |  | f28/f31 swap only |
 | binView | GetFrustumPlanes | 5 | regs |  | 0x37C | 2 | 2026-11-26 | stuck |  | float regs x vs forward.x |
-| wrMainMenu | DrawCourseIcons | 5 | frame |  | 0x398 | 2 | 2026-11-26 | stuck |  | frame 8 short |
 | wrjetski | GetJetSkiStartMatrix | 5 | regs |  | 0x600 | 2 | 2026-11-26 | stuck |  | buoy index/base regs |
 | wrBuoy | CommitDeformableObjVerts | 6 | regs |  | 0x7C | 2 | 2026-11-26 | stuck |  | counter/size regs swapped |
 | wrSetCourse | InitJumpQv | 6 | regs |  | 0xD8 | 2 | 2026-11-26 | stuck |  | registers only |
@@ -352,6 +343,8 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrReplay | UpdateCameraShotsAndProjection | 12 | regs |  | 0xB18 | 2 | 2026-11-27 | stuck |  | registers only |
 | wrRaceSfx | EvalSfxCurve | 13 | regs |  | 0x150 | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrMainMenu | DrawStuntModeCourseSelect | 32 | struct | 13 | 0x288 | 2 | 2026-11-27 | stuck |  | frame 0x38; inline lead in TODO |
+| wrBuoy | PrepareBreakables | 30 | struct | 13 | 0x388 | 2 | 2026-11-28 | stuck |  | position reloads, frame 8 short |
+| waveDraw | SampleOverlayTexAlphaAtCameras | 42 | struct | 14 | 0x110 | 2 | 2026-11-28 | stuck |  | frame 0x10 short, inline lead in TODO |
 | wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrAudioVisualizer | AudioVisualizerUpdateBlurWaveform | 128 | struct | 19 | 0x2B8 | 2 | 2026-11-23 | stuck | blur-loops | registers, below pointer induction |
 | wrCollision | InitStaticCollisionFromEnvFile | 21 | struct | 21 | 0x148 | 2 | 2026-11-23 | stuck |  | TODO in the source |

@@ -1940,9 +1940,10 @@ void MainMenuSubmenuDraw(void) {
     }
 }
 
-// TODO: frame-only: the original's frame is 8 bytes bigger.
+// TODO: frame-only: PAD_STACK stands in for 8 unexplained frame bytes.
 void MainMenuDraw(void) {
     s32 savedFadeAlpha;
+    PAD_STACK(4);
 
     WaveBGDraw();
     Setup2DRenderState();
@@ -5125,9 +5126,10 @@ s16 CourseIconXHard[6] = { 228, 276, 324, 372, 420, 513 };
 s16 CourseIconXExpert[7] = { 204, 252, 300, 348, 396, 444, 537 };
 s16 CourseIconXFreeRoam[8] = { 180, 228, 276, 324, 372, 464, 512, 560 };
 
-// TODO: frame-only (0x40 bytes short). The original converts the place badge's
-// y to float at run time, hoisted out of the loop, so it is not a literal there: `y` set before the second loop
-// gives the same code, but it may be an inline's int parameter, which would also explain the frame.
+// TODO: frame-only: PAD_STACK stands in for 0x40 unexplained frame bytes, below the conversion slots.
+// The original converts the place badge's y to float at run time, hoisted out of the loop, so it is not a literal
+// there: `y` set before the second loop gives the same code, but it may be an inline's int parameter, which would
+// also explain the frame.
 // The championship's course icons: the unraced ones, then the raced ones with their finishing place, then the
 // selected one.
 void DrawChampionshipCourseIcons(void) {
@@ -5136,6 +5138,7 @@ void DrawChampionshipCourseIcons(void) {
     s16 i;
     s16 n;
     s16* xs;
+    PAD_STACK(0x40);
 
     if (GameKind.difficulty == 0) {
         xs = CourseIconXNormal;
@@ -5209,13 +5212,14 @@ void DrawChampionshipCourseIcons(void) {
     }
 }
 
-// TODO: frame-only, 8 bytes short.
+// TODO: frame-only: PAD_STACK stands in for 8 unexplained frame bytes.
 // Tried as inlines (no frame change): the choice of `xs` returning a pointer, and the water shake taking (i, x).
 // The course icons: first the unselected ones (faded) and the locked ones, then the selected one.
 void DrawCourseIcons(void) {
     s16 i;
     s16 n;
     s16* xs;
+    PAD_STACK(4);
 
     if (IsExhibition == 1) {
         xs = ExhibitionCourseIconX;
@@ -6897,13 +6901,14 @@ void DrawStuntModeCourseSelectFadeIn(void) {
     MenuFadeAlpha = 255;
 }
 
-// TODO: frame-only, 8 bytes short, cause unknown (other GPR-saving functions of this TU match; unlike DrawMaskedFrameBufCopy it has no integer size literals).
-// PAD_STACK(4) matches: one dead 4-byte object, at the bottom of the frame.
+// TODO: frame-only: PAD_STACK stands in for 8 unexplained frame bytes (one dead 4-byte object at the bottom of
+// the frame; unlike DrawMaskedFrameBufCopy it has no integer size literals).
 // `static inline void SetMenuFadeAlpha(s32 alpha)` called with MenuFadeInOutVar after DrawMenuHeaderRect(186)
 // matches too (the copy of a global argument keeps a slot), but the same header breaks the matching
 // DrawCharacterSelectFadeIn and DrawCharacterSelectFadeOut, whose conversion slots start at 0x8.
 void DrawStuntModeCourseSelectFadeOut(void) {
     u8 alpha = MenuTransitionOpacityR.a;
+    PAD_STACK(4);
 
     WaveBGDraw();
     MenuTransitionOpacityR.a = MenuTransitionOpacityR.a * MenuFadeInOutVar / 255;
@@ -7040,13 +7045,14 @@ void DrawFreeRoamCourseSelectFadeIn(void) {
     DrawCourseIcons();
 }
 
-// TODO: frame-only, 8 bytes short, cause unknown (other GPR-saving functions of this TU match; unlike DrawMaskedFrameBufCopy it has no integer size literals).
-// PAD_STACK(4) matches: one dead 4-byte object, at the bottom of the frame.
+// TODO: frame-only: PAD_STACK stands in for 8 unexplained frame bytes (one dead 4-byte object at the bottom of
+// the frame; unlike DrawMaskedFrameBufCopy it has no integer size literals).
 // `static inline void SetMenuFadeAlpha(s32 alpha)` called with MenuFadeInOutVar after DrawMenuHeaderRect(186)
 // matches too (the copy of a global argument keeps a slot), but the same header breaks the matching
 // DrawCharacterSelectFadeIn and DrawCharacterSelectFadeOut, whose conversion slots start at 0x8.
 void DrawFreeRoamCourseSelectFadeOut(void) {
     u8 alpha = MenuTransitionOpacityR.a;
+    PAD_STACK(4);
 
     WaveBGDraw();
     MenuTransitionOpacityR.a = MenuTransitionOpacityR.a * MenuFadeInOutVar / 255;
@@ -7279,13 +7285,14 @@ void DrawExhibitionCourseSelectFadeIn(void) {
     MenuFadeAlpha = 255;
 }
 
-// TODO: frame-only, 8 bytes short, cause unknown (other GPR-saving functions of this TU match; unlike DrawMaskedFrameBufCopy it has no integer size literals).
-// PAD_STACK(4) matches: one dead 4-byte object, at the bottom of the frame.
+// TODO: frame-only: PAD_STACK stands in for 8 unexplained frame bytes (one dead 4-byte object at the bottom of
+// the frame; unlike DrawMaskedFrameBufCopy it has no integer size literals).
 // `static inline void SetMenuFadeAlpha(s32 alpha)` called with MenuFadeInOutVar after DrawMenuHeaderRect(186)
 // matches too (the copy of a global argument keeps a slot), but the same header breaks the matching
 // DrawCharacterSelectFadeIn and DrawCharacterSelectFadeOut, whose conversion slots start at 0x8.
 void DrawExhibitionCourseSelectFadeOut(void) {
     u8 alpha = MenuTransitionOpacityR.a;
+    PAD_STACK(4);
 
     WaveBGDraw();
     MenuTransitionOpacityR.a = MenuTransitionOpacityR.a * MenuFadeInOutVar / 255;
@@ -8609,11 +8616,12 @@ void RecordsMenuUpdate(void) {
     }
 }
 
-// TODO: frame-only, 8 bytes short, cause unknown (not TU-wide: other GPR-saving functions of this TU match).
+// TODO: frame-only: PAD_STACK stands in for 8 unexplained frame bytes.
 // The course icons of the records screen: the unselected and locked ones first, then the selected one.
 void RecordsDrawCourseList(void) {
     s32 i;
     s32 n;
+    PAD_STACK(4);
 
     CurrentMenuSpritePtr->alpha = 120;
     for (i = n = 0; i < 10 && n < NumUnlockedCoursesMaybe; i++) {

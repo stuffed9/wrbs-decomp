@@ -815,7 +815,10 @@ void UpdateBreakables(void) {
     }
 }
 
-// TODO: registers.
+// TODO: the original frame is 8 bytes bigger, and in the billboard block it reloads position.x/y (and z in the
+// first branch) for MTXLookAt2's last arguments, where ours reuses the loads of dx/dy/dz.
+// Tried: rewrite_search, a static inline FaceCamera helper (four signatures; frame unchanged),
+// a local `Vec d` or PSVECSubtract. Lead: `Vec* pos = &b->position;` for dx/dy/dz only gave 30 to 23, with no evidence.
 void PrepareBreakables(void) {
     Breakable* b = BreakableArray;
     s16 i;
@@ -1071,28 +1074,31 @@ void DrawCourseOutBuoys(void) {
     }
 }
 
-// TODO: registers: the original keeps `1 << player` both as an int and as an s16.
+// TODO: registers: the extended player, `1 << player` and nextChainIdx rotate (orig r25/r28/r27, ours r28/r27/r25),
+// and the `slw` is scheduled before the `lfs` of position.y. 19 wrong lines.
+// Tried: rewrite_search, other declaration orders, the statement orders of bit and the chain pointers,
+// `|= bit` (the original ORs the int `1 << player`), a named s32 mask.
 void CheckPlayerStuntRings(s16 player) {
+    s16* chainLength;
+    s16* nextChainIdx;
     Breakable* ring;
     RaceContext* ctx = &RaceContexts[player];
     JetSki* jetSki = &JetSkis[player];
-    s16* chainLength;
-    s16* nextChainIdx;
+    s32 i;
     s16 bit;
     f32 x;
     f32 y;
     f32 z;
-    s32 i;
 
     if (ctx->raceFinished || ctx->retireStatus) {
         return;
     }
-    bit = 1 << player;
     y = 8.0f + jetSki->position.y;
     x = jetSki->position.x;
     z = jetSki->position.z;
     nextChainIdx = &StuntRingNextChainIdx[player];
     chainLength = &StuntRingChainLength[player];
+    bit = 1 << player;
     for (i = 0; i < NumBreakables; i++) {
         ring = &BreakableArray[i];
         if (ring->kind == 8) {
@@ -1126,9 +1132,9 @@ void CheckPlayerStuntRings(s16 player) {
                                                       + (*chainLength - 1) * StuntRingChainBonusPointsMaybe[ring->type],
                                                   0);
                         SndFXCtrl14(PlaySfx(0x7D, 0x7F, 0x40), 0x84, ((*chainLength - 1) << 7) + 0x2000);
-                        ring->ringCollectedMask |= bit;
-                        type = ring->type;
+                        ring->ringCollectedMask |= 1 << player;
                         count = CountPlayersInBitmask(ring->ringCollectedMask);
+                        type = ring->type;
                         if (type == 3) {
                             if (jetSki->curSpeed > 5.0f) {
                                 jetSki->turboFramesLeft = 220;
