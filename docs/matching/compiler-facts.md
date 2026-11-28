@@ -61,6 +61,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   One count register for both shifts of a sign extension (`li r4, 1; slw; extsh; sraw`) is `v <<= 16 - bits; v >>= 16 - bits;` (GetStreamValue in seq.c).
 - **Integer constants fold only when they are next to each other in the expression**: `n * 20 * sizeof(Mtx)` is `(n * 20) * 48`, two `mulli`s (`0x14`, then `0x30`), while `20 * sizeof(Mtx) * n` folds to one `mulli 0x3C0`.
   Seen here: `OSAlloc(20 * sizeof(Mtx) * NumHumanPlayers)` (InitJetSkiMemory, 10 wrong lines to 6, the rest data offsets).
+- **MWCC factors a common integer factor out of two products added in one expression, `a * x + a * y` to `a * (x + y)`** (`remove_common_op` in `IroTransform.c`, any operand order); a `mullw` per term followed by an `add` chain means the terms were added in separate statements.
+  Seen here: the bilinear sums `h = (32 - fz) * (...); h += (32 - fz) * (...); h += fz * (...); h += fz * (...);` in place of one expression (WavePatch_SetJetSkiWakeHeights 144 wrong lines to 51, WavePatch_AddOceanHeights 183 to 144, GetWakeHeightAt 82 to 14).
+- **`add rT, rA, rB; add rD, rX, rT` (the two products added first, then the variable) is `x + a * b + c * d` with no parentheses; `x + (a * b + c * d)` gives `add rT, rB, rX; add rD, rA, rT`.**
+  Seen here: `cornerX[3] = cornerX[0] + sin1 * (w + 2 * pad) + sin2 * (h + 2 * pad);` and its five siblings (WaveGenInit, 316 wrong lines to 203).
 - **`clrlwi r0, r3, 24; xoris r0, r0, 0x8000` before an int-to-float conversion is `x & 0xFF`, not a `(u8)` cast.**
   Seen here: `(u8)rand() * c` used the unsigned conversion with no `xoris`, `(f32)rand() * c` had no `clrlwi`, and `(rand() & 0xFF) * c` gave both, as the original does (UpdateLightning).
 - **A sum with an unsigned term (`u32 % s32` is a `divwu`) converted with the signed `xoris` was assigned to an `int` first, then used in the float expression.**

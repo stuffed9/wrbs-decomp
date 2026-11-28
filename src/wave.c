@@ -374,7 +374,9 @@ void UpdateOceanRippleSim(void) {
     FrameCounterMaybe++;
 }
 
-// TODO: the original frame is 8 bytes bigger; scheduling and registers differ.
+// TODO: the original frame is 8 bytes bigger; in the crest tint the original does the four multiplies first,
+// then the add and clamp of r, g, b, a in turn (clamps as separate statements give that order but not the
+// multiplies) (144 lines).
 static void WavePatch_AddOceanHeights(WavePatch* patch) {
     s32 n = patch->gridDim * patch->gridDim;
     s32 i;
@@ -408,10 +410,10 @@ static void WavePatch_AddOceanHeights(WavePatch* patch) {
         cellZ = z >> OceanSim.cellSizeLog2;
         fracX = x & OceanSim.cellMask;
         fracZ = z & OceanSim.cellMask;
-        h = (OceanSim.cellSize - fracZ) * ((OceanSim.cellSize - fracX) * OceanSim.grid[OCEAN_CELL(cellX, cellZ)].height) +
-            (OceanSim.cellSize - fracZ) * (fracX * OceanSim.grid[OCEAN_CELL(cellX + 1, cellZ)].height) +
-            fracZ * ((OceanSim.cellSize - fracX) * OceanSim.grid[OCEAN_CELL(cellX, cellZ + 1)].height) +
-            fracZ * (fracX * OceanSim.grid[OCEAN_CELL(cellX + 1, cellZ + 1)].height);
+        h = (OceanSim.cellSize - fracZ) * ((OceanSim.cellSize - fracX) * OceanSim.grid[OCEAN_CELL(cellX, cellZ)].height);
+        h += (OceanSim.cellSize - fracZ) * (fracX * OceanSim.grid[OCEAN_CELL(cellX + 1, cellZ)].height);
+        h += fracZ * ((OceanSim.cellSize - fracX) * OceanSim.grid[OCEAN_CELL(cellX, cellZ + 1)].height);
+        h += fracZ * (fracX * OceanSim.grid[OCEAN_CELL(cellX + 1, cellZ + 1)].height);
         if (OceanSim.waveAmpTexData != NULL) {
             texX = (SmthWave_K_texW__worldSizeX * (x + SmthWaveCourseMinX)) >> 12;
             texZ = (SmthWave_K_texH__worldSizeZ * (z + SmthWaveCourseMinY)) >> 12;
@@ -501,10 +503,10 @@ void CreateWake(s32 x, s32 z, s32 radius, s32 radiusSpeed, s32 frames, s32 waveH
     }
 }
 
-// TODO: nonmatching, 82 wrong lines: ours factors fracZ out of the first two terms of dist
-// (fracZ * (A + B)), the original multiplies each term by fracZ; registers differ from there.
-// Tried: every operand order of the terms, the terms not adjacent, the sum split by parentheses.
+// TODO: registers differ: the original keeps x - Wakes[i].x in r24 and Wakes[i].z in r26, and adds the
+// z part of the table indices first (14 lines, 2 with registers masked).
 s32 GetWakeHeightAt(s32 x, s32 z) {
+    s32 fracX;
     s32 i;
     s32 left;
     s32 height;
@@ -512,7 +514,6 @@ s32 GetWakeHeightAt(s32 x, s32 z) {
     s32 dz;
     s32 cellX;
     s32 cellZ;
-    s32 fracX;
     s32 fracZ;
     s32 d11;
     s32 dist;
@@ -533,17 +534,14 @@ s32 GetWakeHeightAt(s32 x, s32 z) {
                 fracZ = ((dz % Wakes[i].radiusZ) << 6) / Wakes[i].radiusZ;
                 d11 = WakeRadialDistTable[(cellZ + 1) * 64 + cellX + 1];
                 if (d11 >= 0) {
-                    dist = (fracZ * (d11 * fracX) + fracZ * ((64 - fracX) * WakeRadialDistTable[(cellZ + 1) * 64 + cellX]) +
-                            (64 - fracZ) * (fracX * WakeRadialDistTable[cellZ * 64 + cellX + 1]) +
-                            (64 - fracZ) * ((64 - fracX) * WakeRadialDistTable[cellZ * 64 + cellX])) /
-                           4096;
+                    dist = fracZ * (d11 * fracX);
+                    dist += fracZ * ((64 - fracX) * WakeRadialDistTable[(cellZ + 1) * 64 + cellX]);
+                    dist += (64 - fracZ) * (fracX * WakeRadialDistTable[cellZ * 64 + cellX + 1]);
+                    dist += (64 - fracZ) * ((64 - fracX) * WakeRadialDistTable[cellZ * 64 + cellX]);
+                    dist /= 4096;
                     phase = ((0x400 - dist) * Wakes[i].radiusX / Wakes[i].waveLengthX) * 4;
                     if (phase <= 0x3000) {
-                        if (phase > 0x2000) {
-                            amp = Wakes[i].curWaveHeight * (0x3000 - phase) / 4096;
-                        } else {
-                            amp = Wakes[i].curWaveHeight;
-                        }
+                        amp = phase > 0x2000 ? Wakes[i].curWaveHeight * (0x3000 - phase) / 4096 : Wakes[i].curWaveHeight;
                         left--;
                         height += amp * SinTable[phase & 0xFFF];
                     }
@@ -589,8 +587,8 @@ static void InitJetSkiWake(void) {
 #define WAKE_CELL(x, z) ((((z) & 0xFF) << 8) + ((x) & 0xFF))
 
 // TODO: registers and scheduling differ everywhere, and the original uses fewer saved registers (r17-r31) and a
-// smaller frame. The original doesn't strength-reduce x0 + k in the border loops, and computes the switch value with
-// clrlwi and srawi, where ours uses rlwinm.
+// smaller frame. The original doesn't strength-reduce x0 + k in the border loops, and combines the switch value with
+// slwi and or, where ours uses rlwimi.
 void UpdateJetSkiWake(void) {
     s32 i;
     s32 j;
@@ -663,7 +661,9 @@ void UpdateJetSkiWake(void) {
             z = ski->position.z + scale * (JetSkiWakeArray.state.forwardOffset * ski->forwardDir.z);
             cellX = x >> 5;
             cellZ = z >> 5;
-            switch (((x & 0x1F) >> 4) | (((z & 0x1F) >> 4) << 1)) {
+            x &= 0x1F;
+            z &= 0x1F;
+            switch (((z >> 4) << 1) | (x >> 4)) {
             case 0:
                 cell0 = ((cellZ & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2) + (cellX & JetSkiWakeArray.state.gridMask);
                 cell1 = (((cellZ + 1) & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2) + (cellX & JetSkiWakeArray.state.gridMask);
@@ -782,13 +782,12 @@ void UpdateJetSkiWake(void) {
 }
 
 
-// TODO: registers and scheduling differ; in the multiplayer branch the original loads the int-to-float
-// constant before 1.0f / 256.
+// TODO: registers differ in the multiplayer branch, where the original schedules the four hoisted index adds
+// as z0 + x0, z1 + x0, z0 + x1, z1 + x1 (51 lines, 2 with registers masked).
 static void WavePatch_SetJetSkiWakeHeights(WavePatch* patch) {
     s32 n = patch->gridDim * patch->gridDim;
     s32 i;
     s32 j;
-    s32 x;
     s32 z;
     s32 dx;
     s32 dz;
@@ -796,12 +795,14 @@ static void WavePatch_SetJetSkiWakeHeights(WavePatch* patch) {
     s32 cellZ;
     s32 fracX;
     s32 fracZ;
+    s32 x;
     s32 x0;
     s32 x1;
     s32 z0;
     s32 z1;
     s32 sum;
     s32 h;
+    WaveCell* grid;
 
     if (NumHumanPlayers == 1) {
         for (i = 0; i < n; i++) {
@@ -815,10 +816,11 @@ static void WavePatch_SetJetSkiWakeHeights(WavePatch* patch) {
                     cellZ = z >> 5;
                     fracX = x & 0x1F;
                     fracZ = z & 0x1F;
-                    h = 0x300000 - ((32 - fracZ) * ((32 - fracX) * JetSkiWakeArray.cells[((cellZ & 0xFF) << 8) + (cellX & 0xFF)].height) +
-                                    (32 - fracZ) * (fracX * JetSkiWakeArray.cells[((cellZ & 0xFF) << 8) + ((cellX + 1) & 0xFF)].height) +
-                                    fracZ * ((32 - fracX) * JetSkiWakeArray.cells[(((cellZ + 1) & 0xFF) << 8) + (cellX & 0xFF)].height) +
-                                    fracZ * (fracX * JetSkiWakeArray.cells[(((cellZ + 1) & 0xFF) << 8) + ((cellX + 1) & 0xFF)].height));
+                    h = (32 - fracZ) * ((32 - fracX) * JetSkiWakeArray.cells[((cellZ & 0xFF) << 8) + (cellX & 0xFF)].height);
+                    h += (32 - fracZ) * (fracX * JetSkiWakeArray.cells[((cellZ & 0xFF) << 8) + ((cellX + 1) & 0xFF)].height);
+                    h += fracZ * ((32 - fracX) * JetSkiWakeArray.cells[(((cellZ + 1) & 0xFF) << 8) + (cellX & 0xFF)].height);
+                    h += fracZ * (fracX * JetSkiWakeArray.cells[(((cellZ + 1) & 0xFF) << 8) + ((cellX + 1) & 0xFF)].height);
+                    h = 0x300000 - h;
                     patch->vertsCur[i].y = (0x300000 - MAX_ZERO(h)) / 262144.0f;
                 }
             }
@@ -832,22 +834,23 @@ static void WavePatch_SetJetSkiWakeHeights(WavePatch* patch) {
                 cellZ = z >> 5;
                 fracX = x & 0x1F;
                 fracZ = z & 0x1F;
-                x0 = cellX & JetSkiWakeArray.state.gridMask;
-                x1 = (cellX + 1) & JetSkiWakeArray.state.gridMask;
                 z0 = (cellZ & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2;
                 z1 = ((cellZ + 1) & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2;
+                x0 = cellX & JetSkiWakeArray.state.gridMask;
+                x1 = (cellX + 1) & JetSkiWakeArray.state.gridMask;
                 for (j = sum = 0; j < NumHumanPlayers; j++) {
                     dx = JetSkiWakeArray.state.smoothX[j] - x;
                     dz = JetSkiWakeArray.state.smoothZ[j] - z;
+                    grid = JetSkiWakeArray.state.grid[j];
                     if (dx * dx + dz * dz <= 0x400000) {
-                        sum += (32 - fracZ) * ((32 - fracX) * JetSkiWakeArray.state.grid[j][z0 + x0].height) +
-                               (32 - fracZ) * (fracX * JetSkiWakeArray.state.grid[j][z0 + x1].height) +
-                               fracZ * ((32 - fracX) * JetSkiWakeArray.state.grid[j][z1 + x0].height) +
-                               fracZ * (fracX * JetSkiWakeArray.state.grid[j][z1 + x1].height);
+                        sum += (32 - fracZ) * ((32 - fracX) * grid[z0 + x0].height);
+                        sum += (32 - fracZ) * (fracX * grid[z0 + x1].height);
+                        sum += fracZ * ((32 - fracX) * grid[z1 + x0].height);
+                        sum += fracZ * (fracX * grid[z1 + x1].height);
                     }
                 }
                 h = 0xC00 - sum / 1024;
-                patch->vertsCur[i].y = (0xC00 - MAX_ZERO(h)) * (1.0f / 256);
+                patch->vertsCur[i].y = (0xC00 - MAX_ZERO(h)) / 256.0f;
             }
         }
     }
@@ -878,8 +881,8 @@ s32 SegmentsIntersect(f32 x0, f32 z0, f32 x1, f32 z1, f32 x2, f32 z2, f32 x3, f3
     return 1;
 }
 
-// TODO: registers differ, the corner arrays are in another order on the stack, and the original tests
-// minOceanAmplitude with extsh. (316 lines).
+// TODO: registers differ, and the original tests minOceanAmplitude with extsh. (`!x` and an (s16) cast didn't give
+// it); the 4 bytes of PAD_STACK at the bottom of the frame are unexplained (131 lines).
 void WaveGenInit(s32 course, s32 weather) {
     WaveGenConfig* cfg;
     WaveRegionConfig* region;
@@ -916,6 +919,7 @@ void WaveGenInit(s32 course, s32 weather) {
     f32 t;
     f32 ampZ;
     f32 ampX;
+    PAD_STACK(4);
 
     if (NextGameState == REWARD_STATE) {
         cfg = &RewardWaveGenConfig;
@@ -1025,10 +1029,10 @@ void WaveGenInit(s32 course, s32 weather) {
         cornerZ[1] = cornerZ[0] + zone->cosAngle1Scaled * (zone->gridWidth + zone->gridPadding * 2);
         cornerX[2] = cornerX[0] + zone->sinAngle2Scaled * (zone->gridHeight + zone->gridPadding * 2);
         cornerZ[2] = cornerZ[0] + zone->cosAngle2Scaled * (zone->gridHeight + zone->gridPadding * 2);
-        cornerX[3] = cornerX[0] + (zone->sinAngle1Scaled * (zone->gridWidth + zone->gridPadding * 2) +
-                         zone->sinAngle2Scaled * (zone->gridHeight + zone->gridPadding * 2));
-        cornerZ[3] = cornerZ[0] + (zone->cosAngle1Scaled * (zone->gridWidth + zone->gridPadding * 2) +
-                         zone->cosAngle2Scaled * (zone->gridHeight + zone->gridPadding * 2));
+        cornerX[3] = cornerX[0] + zone->sinAngle1Scaled * (zone->gridWidth + zone->gridPadding * 2) +
+                     zone->sinAngle2Scaled * (zone->gridHeight + zone->gridPadding * 2);
+        cornerZ[3] = cornerZ[0] + zone->cosAngle1Scaled * (zone->gridWidth + zone->gridPadding * 2) +
+                     zone->cosAngle2Scaled * (zone->gridHeight + zone->gridPadding * 2);
         zone->centerX = 0.5f * (cornerX[0] + cornerX[3]);
         zone->centerZ = 0.5f * (cornerZ[0] + cornerZ[3]);
         zone->minX = zone->maxX = cornerX[0];
@@ -1145,20 +1149,20 @@ void WaveGenInit(s32 course, s32 weather) {
             zs[0] = zone->originZ - zone->cosAngle1Scaled * zone->gridPadding - zone->cosAngle2Scaled * zone->gridPadding;
             xs[1] = xs[0] + zone->sinAngle1Scaled * (zone->gridWidth + zone->gridPadding * 2);
             zs[1] = zs[0] + zone->cosAngle1Scaled * (zone->gridWidth + zone->gridPadding * 2);
-            xs[2] = xs[0] + (zone->sinAngle1Scaled * (zone->gridWidth + zone->gridPadding * 2) +
-                             zone->sinAngle2Scaled * (zone->gridHeight + zone->gridPadding * 2));
-            zs[2] = zs[0] + (zone->cosAngle1Scaled * (zone->gridWidth + zone->gridPadding * 2) +
-                             zone->cosAngle2Scaled * (zone->gridHeight + zone->gridPadding * 2));
+            xs[2] = xs[0] + zone->sinAngle1Scaled * (zone->gridWidth + zone->gridPadding * 2) +
+                            zone->sinAngle2Scaled * (zone->gridHeight + zone->gridPadding * 2);
+            zs[2] = zs[0] + zone->cosAngle1Scaled * (zone->gridWidth + zone->gridPadding * 2) +
+                            zone->cosAngle2Scaled * (zone->gridHeight + zone->gridPadding * 2);
             xs[3] = xs[0] + zone->sinAngle2Scaled * (zone->gridHeight + zone->gridPadding * 2);
             zs[3] = zs[0] + zone->cosAngle2Scaled * (zone->gridHeight + zone->gridPadding * 2);
             xs2[0] = other->originX - other->sinAngle1Scaled * other->gridPadding - other->sinAngle2Scaled * other->gridPadding;
             zs2[0] = other->originZ - other->cosAngle1Scaled * other->gridPadding - other->cosAngle2Scaled * other->gridPadding;
             xs2[1] = xs2[0] + other->sinAngle1Scaled * (other->gridWidth + other->gridPadding * 2);
             zs2[1] = zs2[0] + other->cosAngle1Scaled * (other->gridWidth + other->gridPadding * 2);
-            xs2[2] = xs2[0] + (other->sinAngle1Scaled * (other->gridWidth + other->gridPadding * 2) +
-                               other->sinAngle2Scaled * (other->gridHeight + other->gridPadding * 2));
-            zs2[2] = zs2[0] + (other->cosAngle1Scaled * (other->gridWidth + other->gridPadding * 2) +
-                               other->cosAngle2Scaled * (other->gridHeight + other->gridPadding * 2));
+            xs2[2] = xs2[0] + other->sinAngle1Scaled * (other->gridWidth + other->gridPadding * 2) +
+                              other->sinAngle2Scaled * (other->gridHeight + other->gridPadding * 2);
+            zs2[2] = zs2[0] + other->cosAngle1Scaled * (other->gridWidth + other->gridPadding * 2) +
+                              other->cosAngle2Scaled * (other->gridHeight + other->gridPadding * 2);
             xs2[3] = xs2[0] + other->sinAngle2Scaled * (other->gridHeight + other->gridPadding * 2);
             zs2[3] = zs2[0] + other->cosAngle2Scaled * (other->gridHeight + other->gridPadding * 2);
             for (k = hit = 0; k < 4 && !hit; k++) {
@@ -1181,7 +1185,9 @@ void WaveGenInit(s32 course, s32 weather) {
     }
 }
 
-// TODO: registers differ, the original has an fmr after each period division, and its frame is 0x28 bytes bigger.
+// TODO: registers differ, and the original copies each period quotient (fmr) before clamping it; a separate
+// quotient variable, a clamp inline and a ternary were all worse. v and vel are 4 bytes lower in the original
+// (240 lines, 25 with registers masked).
 // A wave zone with flag 0x800 waits for a player to cross its trigger line, then runs one wave from it.
 // Bit 8 + lap of the flags turns a zone off in that lap.
 void UpdateWaveZones(void) {
@@ -1194,12 +1200,12 @@ void UpdateWaveZones(void) {
     WaveZone* zone;
     JetSki* ski;
     Vec v;
+    Vec dir;
+    Vec mid;
     Vec vel;
     f32 t;
     f32 period;
     f32 prevPhase;
-    f32 dirX;
-    f32 dirZ;
     f32 side0;
     f32 side1;
     s32* amp;
@@ -1220,16 +1226,17 @@ void UpdateWaveZones(void) {
                 v.x = zone->sinAngle2Scaled;
                 v.y = 0.0f;
                 v.z = zone->cosAngle2Scaled;
-                dirX = zone->sinAngle1Scaled;
-                dirZ = zone->cosAngle1Scaled;
+                dir.x = zone->sinAngle1Scaled;
+                dir.y = 0.0f;
+                dir.z = zone->cosAngle1Scaled;
                 for (j = 0; j < NumHumanPlayers; j++) {
                     ski = &JetSkis[j];
                     side0 = v.x * (ski->prevPos.x - zone->originX) + v.z * (ski->prevPos.z - zone->originZ);
                     side1 = v.x * (ski->position.x - zone->originX) + v.z * (ski->position.z - zone->originZ);
                     if (side0 < 0.0f && 0.0f < side1) {
-                        t = ((0.5f * (ski->prevPos.x + ski->position.x) - zone->originX) * dirX +
-                             (0.5f * (ski->prevPos.z + ski->position.z) - zone->originZ) * dirZ) /
-                            4096.0f;
+                        mid.x = 0.5f * (ski->prevPos.x + ski->position.x) - zone->originX;
+                        mid.z = 0.5f * (ski->prevPos.z + ski->position.z) - zone->originZ;
+                        t = (mid.x * dir.x + mid.z * dir.z) / 4096.0f;
                         if (-zone->gridPadding < t && t < zone->gridWidth + zone->gridPadding) {
                             break;
                         }
@@ -1485,8 +1492,9 @@ static void WavePatch_ApplyWaveZones(WavePatch* patch) {
     }
 }
 
-// TODO: the original frame is 0x20 bytes bigger, and its ring-list and normal-table loops start
-// their index from a copy of the row counter.
+// TODO: the original frame is 0x18 bytes bigger, with the sqrtf temp at 0x28 just below rings and 0x20 bytes
+// under it (PAD_STACK(0x18) gives the size, not the layout; sqrtf helpers didn't move it); the normal-table loop
+// starts its index from a copy of z (mr r8, r9) where ours loads 0 (110 lines).
 void WavePatchInit(s32 player, s32 numPatches) {
     s8 rings[48][48];
     s32 dim;
@@ -1614,11 +1622,11 @@ void WavePatchInit(s32 player, s32 numPatches) {
     lbl_803917D8[2].count = 0;
     lbl_803917D8[3].count = 0;
     lbl_803917D8[4].count = 0;
-    for (row = 0, index = 0; row < dim; row++, index += dim) {
+    for (row = 0; row < dim; row++) {
         for (col = 0; col < dim; col++) {
             ring = rings[row][col] - 1;
             if (ring >= 0) {
-                lbl_803917D8[ring].verts[lbl_803917D8[ring].count] = index + col;
+                lbl_803917D8[ring].verts[lbl_803917D8[ring].count] = row * dim + col;
                 lbl_803917D8[ring].count++;
             }
         }
@@ -2144,7 +2152,10 @@ static void BuildWavePatchGrid(WavePatch* patch, s16 window) {
     }
 }
 
-// TODO: the original frame is 8 bytes bigger (as in WavePatch_AddOceanHeights); scheduling and registers differ.
+// TODO: the original frame is 8 bytes bigger (as in WavePatch_AddOceanHeights). In the wave amplitude texture block
+// the original computes texX and texZ in the registers of x and z, with copies of x and z kept aside (mr r4, r30)
+// and moved back after: an inline helper with x and z as parameters gave that frame 8 bytes too big and not the
+// copies. Scheduling and registers differ elsewhere (207 lines).
 s32 GetWaveHeightAt_OverlappingZones(s32 x, s32 z) {
     s32 cellX;
     s32 cellZ;
@@ -2165,15 +2176,16 @@ s32 GetWaveHeightAt_OverlappingZones(s32 x, s32 z) {
     s32 phase;
     s32 count;
     WaveZone* zone;
+    WaveCell* grid;
 
     cellX = x >> OceanSim.cellSizeLog2;
     cellZ = z >> OceanSim.cellSizeLog2;
     fracX = x & OceanSim.cellMask;
     fracZ = z & OceanSim.cellMask;
-    h = (OceanSim.cellSize - fracZ) * ((OceanSim.cellSize - fracX) * OceanSim.grid[OCEAN_CELL(cellX, cellZ)].height) +
-        (OceanSim.cellSize - fracZ) * (fracX * OceanSim.grid[OCEAN_CELL(cellX + 1, cellZ)].height) +
-        fracZ * ((OceanSim.cellSize - fracX) * OceanSim.grid[OCEAN_CELL(cellX, cellZ + 1)].height) +
-        fracZ * (fracX * OceanSim.grid[OCEAN_CELL(cellX + 1, cellZ + 1)].height);
+    h = (OceanSim.cellSize - fracZ) * ((OceanSim.cellSize - fracX) * OceanSim.grid[OCEAN_CELL(cellX, cellZ)].height);
+    h += (OceanSim.cellSize - fracZ) * (fracX * OceanSim.grid[OCEAN_CELL(cellX + 1, cellZ)].height);
+    h += fracZ * ((OceanSim.cellSize - fracX) * OceanSim.grid[OCEAN_CELL(cellX, cellZ + 1)].height);
+    h += fracZ * (fracX * OceanSim.grid[OCEAN_CELL(cellX + 1, cellZ + 1)].height);
     if (OceanSim.waveAmpTexData != NULL) {
         texX = (SmthWave_K_texW__worldSizeX * (x + SmthWaveCourseMinX)) >> 12;
         texZ = (SmthWave_K_texH__worldSizeZ * (z + SmthWaveCourseMinY)) >> 12;
@@ -2193,10 +2205,11 @@ s32 GetWaveHeightAt_OverlappingZones(s32 x, s32 z) {
             cellZ = z >> 5;
             fracX = x & 0x1F;
             fracZ = z & 0x1F;
-            h = 0x300000 - ((32 - fracZ) * ((32 - fracX) * JetSkiWakeArray.cells[((cellZ & 0xFF) << 8) + (cellX & 0xFF)].height) +
-                            (32 - fracZ) * (fracX * JetSkiWakeArray.cells[((cellZ & 0xFF) << 8) + ((cellX + 1) & 0xFF)].height) +
-                            fracZ * ((32 - fracX) * JetSkiWakeArray.cells[(((cellZ + 1) & 0xFF) << 8) + (cellX & 0xFF)].height) +
-                            fracZ * (fracX * JetSkiWakeArray.cells[(((cellZ + 1) & 0xFF) << 8) + ((cellX + 1) & 0xFF)].height));
+            h = (32 - fracZ) * ((32 - fracX) * JetSkiWakeArray.cells[((cellZ & 0xFF) << 8) + (cellX & 0xFF)].height);
+            h += (32 - fracZ) * (fracX * JetSkiWakeArray.cells[((cellZ & 0xFF) << 8) + ((cellX + 1) & 0xFF)].height);
+            h += fracZ * ((32 - fracX) * JetSkiWakeArray.cells[(((cellZ + 1) & 0xFF) << 8) + (cellX & 0xFF)].height);
+            h += fracZ * (fracX * JetSkiWakeArray.cells[(((cellZ + 1) & 0xFF) << 8) + ((cellX + 1) & 0xFF)].height);
+            h = 0x300000 - h;
             JetSkiWakeHeightMaybe = (0x300000 - MAX_ZERO(h)) / 262144.0f;
         }
     } else {
@@ -2204,18 +2217,20 @@ s32 GetWaveHeightAt_OverlappingZones(s32 x, s32 z) {
         cellZ = z >> 5;
         fracX = x & 0x1F;
         fracZ = z & 0x1F;
-        x0 = cellX & JetSkiWakeArray.state.gridMask;
-        x1 = (cellX + 1) & JetSkiWakeArray.state.gridMask;
         z0 = (cellZ & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2;
         z1 = ((cellZ + 1) & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2;
+        x0 = cellX & JetSkiWakeArray.state.gridMask;
+        x1 = (cellX + 1) & JetSkiWakeArray.state.gridMask;
         for (j = JetSkiWakeHeightMaybe = 0; j < NumHumanPlayers; j++) {
             dx = JetSkiWakeArray.state.smoothX[j] - x;
             dz = JetSkiWakeArray.state.smoothZ[j] - z;
+            grid = JetSkiWakeArray.state.grid[j];
             if (dx * dx + dz * dz <= 0x400000) {
-                JetSkiWakeHeightMaybe += (1.0f / 1024) * ((32 - fracZ) * ((32 - fracX) * JetSkiWakeArray.state.grid[j][z0 + x0].height) +
-                                                          (32 - fracZ) * (fracX * JetSkiWakeArray.state.grid[j][z0 + x1].height) +
-                                                          fracZ * ((32 - fracX) * JetSkiWakeArray.state.grid[j][z1 + x0].height) +
-                                                          fracZ * (fracX * JetSkiWakeArray.state.grid[j][z1 + x1].height));
+                h = (32 - fracZ) * ((32 - fracX) * grid[z0 + x0].height);
+                h += (32 - fracZ) * (fracX * grid[z0 + x1].height);
+                h += fracZ * ((32 - fracX) * grid[z1 + x0].height);
+                h += fracZ * (fracX * grid[z1 + x1].height);
+                JetSkiWakeHeightMaybe += h / 1024.0f;
             }
         }
         JetSkiWakeHeightMaybe >>= 8;
@@ -2252,7 +2267,10 @@ s32 GetWaveHeightAt_OverlappingZones(s32 x, s32 z) {
     return BaseWaveHeightMaybe + (JetSkiWakeHeightMaybe + WaveZoneAndWakeHeightMaybe);
 }
 
-// TODO: the original frame is 8 bytes bigger (as in WavePatch_AddOceanHeights); scheduling and registers differ.
+// TODO: the original frame is 8 bytes bigger (as in WavePatch_AddOceanHeights). In the wave amplitude texture block
+// the original computes texX and texZ in the registers of x and z, with copies of x and z kept aside (mr r4, r30)
+// and moved back after: an inline helper with x and z as parameters gave that frame 8 bytes too big and not the
+// copies. Scheduling and registers differ elsewhere (207 lines).
 s32 GetWaveHeightAt_SingleZone(s32 x, s32 z) {
     s32 cellX;
     s32 cellZ;
@@ -2272,15 +2290,16 @@ s32 GetWaveHeightAt_SingleZone(s32 x, s32 z) {
     s32 amp;
     s32 phase;
     WaveZone* zone;
+    WaveCell* grid;
 
     cellX = x >> OceanSim.cellSizeLog2;
     cellZ = z >> OceanSim.cellSizeLog2;
     fracX = x & OceanSim.cellMask;
     fracZ = z & OceanSim.cellMask;
-    h = (OceanSim.cellSize - fracZ) * ((OceanSim.cellSize - fracX) * OceanSim.grid[OCEAN_CELL(cellX, cellZ)].height) +
-        (OceanSim.cellSize - fracZ) * (fracX * OceanSim.grid[OCEAN_CELL(cellX + 1, cellZ)].height) +
-        fracZ * ((OceanSim.cellSize - fracX) * OceanSim.grid[OCEAN_CELL(cellX, cellZ + 1)].height) +
-        fracZ * (fracX * OceanSim.grid[OCEAN_CELL(cellX + 1, cellZ + 1)].height);
+    h = (OceanSim.cellSize - fracZ) * ((OceanSim.cellSize - fracX) * OceanSim.grid[OCEAN_CELL(cellX, cellZ)].height);
+    h += (OceanSim.cellSize - fracZ) * (fracX * OceanSim.grid[OCEAN_CELL(cellX + 1, cellZ)].height);
+    h += fracZ * ((OceanSim.cellSize - fracX) * OceanSim.grid[OCEAN_CELL(cellX, cellZ + 1)].height);
+    h += fracZ * (fracX * OceanSim.grid[OCEAN_CELL(cellX + 1, cellZ + 1)].height);
     if (OceanSim.waveAmpTexData != NULL) {
         texX = (SmthWave_K_texW__worldSizeX * (x + SmthWaveCourseMinX)) >> 12;
         texZ = (SmthWave_K_texH__worldSizeZ * (z + SmthWaveCourseMinY)) >> 12;
@@ -2300,10 +2319,11 @@ s32 GetWaveHeightAt_SingleZone(s32 x, s32 z) {
             cellZ = z >> 5;
             fracX = x & 0x1F;
             fracZ = z & 0x1F;
-            h = 0x300000 - ((32 - fracZ) * ((32 - fracX) * JetSkiWakeArray.cells[((cellZ & 0xFF) << 8) + (cellX & 0xFF)].height) +
-                            (32 - fracZ) * (fracX * JetSkiWakeArray.cells[((cellZ & 0xFF) << 8) + ((cellX + 1) & 0xFF)].height) +
-                            fracZ * ((32 - fracX) * JetSkiWakeArray.cells[(((cellZ + 1) & 0xFF) << 8) + (cellX & 0xFF)].height) +
-                            fracZ * (fracX * JetSkiWakeArray.cells[(((cellZ + 1) & 0xFF) << 8) + ((cellX + 1) & 0xFF)].height));
+            h = (32 - fracZ) * ((32 - fracX) * JetSkiWakeArray.cells[((cellZ & 0xFF) << 8) + (cellX & 0xFF)].height);
+            h += (32 - fracZ) * (fracX * JetSkiWakeArray.cells[((cellZ & 0xFF) << 8) + ((cellX + 1) & 0xFF)].height);
+            h += fracZ * ((32 - fracX) * JetSkiWakeArray.cells[(((cellZ + 1) & 0xFF) << 8) + (cellX & 0xFF)].height);
+            h += fracZ * (fracX * JetSkiWakeArray.cells[(((cellZ + 1) & 0xFF) << 8) + ((cellX + 1) & 0xFF)].height);
+            h = 0x300000 - h;
             JetSkiWakeHeightMaybe = (0x300000 - MAX_ZERO(h)) / 262144.0f;
         }
     } else {
@@ -2311,18 +2331,20 @@ s32 GetWaveHeightAt_SingleZone(s32 x, s32 z) {
         cellZ = z >> 5;
         fracX = x & 0x1F;
         fracZ = z & 0x1F;
-        x0 = cellX & JetSkiWakeArray.state.gridMask;
-        x1 = (cellX + 1) & JetSkiWakeArray.state.gridMask;
         z0 = (cellZ & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2;
         z1 = ((cellZ + 1) & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2;
+        x0 = cellX & JetSkiWakeArray.state.gridMask;
+        x1 = (cellX + 1) & JetSkiWakeArray.state.gridMask;
         for (j = JetSkiWakeHeightMaybe = 0; j < NumHumanPlayers; j++) {
             dx = JetSkiWakeArray.state.smoothX[j] - x;
             dz = JetSkiWakeArray.state.smoothZ[j] - z;
+            grid = JetSkiWakeArray.state.grid[j];
             if (dx * dx + dz * dz <= 0x400000) {
-                JetSkiWakeHeightMaybe += (1.0f / 1024) * ((32 - fracZ) * ((32 - fracX) * JetSkiWakeArray.state.grid[j][z0 + x0].height) +
-                                                          (32 - fracZ) * (fracX * JetSkiWakeArray.state.grid[j][z0 + x1].height) +
-                                                          fracZ * ((32 - fracX) * JetSkiWakeArray.state.grid[j][z1 + x0].height) +
-                                                          fracZ * (fracX * JetSkiWakeArray.state.grid[j][z1 + x1].height));
+                h = (32 - fracZ) * ((32 - fracX) * grid[z0 + x0].height);
+                h += (32 - fracZ) * (fracX * grid[z0 + x1].height);
+                h += fracZ * ((32 - fracX) * grid[z1 + x0].height);
+                h += fracZ * (fracX * grid[z1 + x1].height);
+                JetSkiWakeHeightMaybe += h / 1024.0f;
             }
         }
         JetSkiWakeHeightMaybe >>= 8;
