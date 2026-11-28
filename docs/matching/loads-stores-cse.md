@@ -85,6 +85,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A field of an array element loaded twice around a store to a global, where ours keeps the first load, is read through a pointer local to the element.**
   A store to a global can't change `Array[i].field`, but it may change `p->field`.
   Seen here: `qv = &AnimalQvStructArray[animalIdx]; scene = qv->scenePtr; CurTexPalette = qv->texPalette; CurScenePtr = qv->scenePtr;` loaded `scenePtr` again for `CurScenePtr` like the original, where `AnimalQvStructArray[animalIdx].scenePtr` reused the register of `scene` (DrawAnimalModel, 13 wrong lines to 8, registers only left).
+  The same goes for a global array read through a pointer: `lwz r3, 0(r31)` with `&Global` in a saved register, again after each store to a scalar global, is a pointer local to the array.
+  Seen here: `s32* buttons = ButtonDownBitfield;` and `*buttons & PAD_BUTTON_LEFT` gave the reloads and the frame, where `ButtonDownBitfield[0]` kept the loaded value (CourseSelectMultiplayerUpdate, 102 masked wrong lines to 35).
 - **A global loaded again for one compare, while the uses around it reuse the register that holds it, is a compare with a global of the other 32-bit type (`int` against `s32`, which is `long`).**
   Seen here: `DrawJetSkiCharIdx != ReplayTargetPlayer` loads the `s32` `DrawJetSkiCharIdx` again for the `cmpw`, and indexes `CurrentShots[DrawJetSkiCharIdx]` right after with the old register, once `ReplayTargetPlayer` is declared `int` (DrawJetSkisAllWindows and DrawJetSkis, 2 wrong lines to 0 each).
   `(int)DrawJetSkiCharIdx` and `(u32)DrawJetSkiCharIdx` in the compare didn't change it; `(int)ReplayTargetPlayer` did, like the declaration.

@@ -4829,11 +4829,13 @@ void CourseSelectFreeRoamUpdate(void) {
     }
 }
 
-// TODO: 21 lines apart from registers: the original keeps &ButtonDownBitfield and &GameKind in saved registers
-// (frame 8 bytes bigger) and reloads the buttons after the stores that follow each test; ours keeps the loaded value.
-// rewrite_search found nothing.
+// TODO: 14 lines apart from registers: the original keeps &GameKind in a saved register for the whole function,
+// where ours computes it again after MenuMovieStartFadeOut, and it loads 0.0f for lbl_806917C4 before the buttons.
+// The `buttons` pointer explains the reloads of the buttons after each store and the frame (102 to 35 masked).
+// Where `buttons` is declared or set (top, else block) changes nothing; rewrite_search found nothing.
 void CourseSelectMultiplayerUpdate(void) {
     CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
+    s32* buttons = ButtonDownBitfield;
 
     if (MenuTransitionState == 0) {
         MenuFadeInUpdate();
@@ -4871,7 +4873,7 @@ void CourseSelectMultiplayerUpdate(void) {
     } else {
         MenuArrowBlinkUpdate();
         THPMovieUpdate();
-        if ((ButtonDownBitfield[0] & PAD_BUTTON_A) && CourseInDifficulty[CourseMenuOrder[state->courseSelection]] != 0) {
+        if ((*buttons & PAD_BUTTON_A) && CourseInDifficulty[CourseMenuOrder[state->courseSelection]] != 0) {
             PlaySfx(0xCC, 0x7F, 0x40);
             if (GameKind.unk10 == 1) {
                 lbl_80691460 = 3;
@@ -4899,7 +4901,7 @@ void CourseSelectMultiplayerUpdate(void) {
             }
             return;
         }
-        if (ButtonDownBitfield[0] & PAD_BUTTON_B) {
+        if (*buttons & PAD_BUTTON_B) {
             PlaySfx(0x17, 0x7F, 0x40);
             MenuTransitionState = 4;
             WentForwardBackwardInMenus = 2;
@@ -4909,12 +4911,12 @@ void CourseSelectMultiplayerUpdate(void) {
             LoadMenuTPL(&NextMenuSpritePtr, "MENUMCHR.TPL");
             return;
         }
-        if (ButtonDownBitfield[0] & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
+        if (*buttons & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
             lbl_8069171E = 1;
             SavedGameStateTimer = GameStateTimer;
             lbl_806917C0 = 1;
             lbl_806917C4 = 0.0f;
-            if (ButtonDownBitfield[0] & PAD_BUTTON_LEFT) {
+            if (*buttons & PAD_BUTTON_LEFT) {
                 if (CourseSelectCycleCourse(-1) != 0) {
                     lbl_8069171E = 1;
                     WeatherOrRaceIndex = 0;
@@ -4932,7 +4934,7 @@ void CourseSelectMultiplayerUpdate(void) {
                         }
                     }
                 }
-            } else if (ButtonDownBitfield[0] & PAD_BUTTON_RIGHT) {
+            } else if (*buttons & PAD_BUTTON_RIGHT) {
                 if (CourseSelectCycleCourse(1) != 0) {
                     lbl_8069171E = 1;
                     WeatherOrRaceIndex = 0;
@@ -4959,12 +4961,12 @@ void CourseSelectMultiplayerUpdate(void) {
             MenuMovieState = 1;
         }
         if (GameKind.unk10 == 0) {
-            if (ButtonDownBitfield[0] & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
+            if (*buttons & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
                 lbl_8069171E = 1;
                 SavedGameStateTimer = GameStateTimer;
-                if (ButtonDownBitfield[0] & PAD_BUTTON_UP) {
+                if (*buttons & PAD_BUTTON_UP) {
                     CourseSelectCycleWeather(-1);
-                } else if (ButtonDownBitfield[0] & PAD_BUTTON_DOWN) {
+                } else if (*buttons & PAD_BUTTON_DOWN) {
                     CourseSelectCycleWeather(1);
                 }
             } else if (MenuMovieState == 9) {
@@ -6389,9 +6391,11 @@ static void CopyMovieFrame(void) {
 }
 
 // The championship course select: the day's weather table instead of the weather selector.
-// TODO: frame-only, 0x10 bytes bigger (see DrawFreeRoamCourseSelect).
+// TODO: frame-only: PAD_STACK(16) gives the frame, but white and its argument copy sit 8 bytes low
+// (see DrawStuntModeCourseSelectFadeIn).
 void DrawChampionshipMenuCourseSelect(void) {
     s32 r, g, b;
+    PAD_STACK(16);
 
     CopyMovieFrame();
     WaveBGDraw();
@@ -6441,10 +6445,12 @@ void DrawChampionshipMenuCourseSelect(void) {
     }
 }
 
-// TODO: frame-only, 0x10 bytes bigger (see DrawFreeRoamCourseSelect).
+// TODO: frame-only: PAD_STACK(16) gives the frame, but white and its argument copy sit 8 bytes low
+// (see DrawStuntModeCourseSelectFadeIn).
 void DrawChampionshipMenuCourseSelectFadeIn(void) {
     s32 t;
     s32 r, g, b;
+    PAD_STACK(16);
 
     CopyMovieFrame();
     WaveBGDraw();
@@ -6577,9 +6583,11 @@ void DrawChampionshipMenuCourseSelectFadeOut(void) {
     }
 }
 
-// TODO: frame-only, 0x10 bytes bigger (see DrawFreeRoamCourseSelect).
+// TODO: frame-only: PAD_STACK(8) gives the frame, but white and its argument copy sit 8 bytes low
+// (see DrawStuntModeCourseSelectFadeIn).
 void DrawTimeAttackCourseSelect(void) {
     s32 r, g, b;
+    PAD_STACK(8);
 
     CopyMovieFrame();
     WaveBGDraw();
@@ -6631,10 +6639,12 @@ void DrawTimeAttackCourseSelect(void) {
     MenuFadeAlpha = 255;
 }
 
-// TODO: frame-only, 0x10 bytes bigger (see DrawFreeRoamCourseSelect).
+// TODO: frame-only: PAD_STACK(8) gives the frame, but white and its argument copy sit 8 bytes low
+// (see DrawStuntModeCourseSelectFadeIn).
 void DrawTimeAttackCourseSelectFadeIn(void) {
     s32 t;
     s32 r, g, b;
+    PAD_STACK(8);
 
     CopyMovieFrame();
     WaveBGDraw();
@@ -6822,9 +6832,13 @@ void DrawStuntModeCourseSelect(void) {
     MenuFadeAlpha = 255;
 }
 
-// TODO: frame-only, 0x10 bytes bigger (see DrawFreeRoamCourseSelect).
+// TODO: frame-only: PAD_STACK(16) gives the frame, but white and its argument copy sit 8 bytes lower than the
+// original's, which has 8 bytes below white and 8 above the copy (like DrawMultiplayerCourseSelect).
+// Tried: `u8 _[8]` first with PAD_STACK(8) (same), padding inside CopyMovieFrame (dropped, no change), the
+// course title block as a static inline (no change).
 void DrawStuntModeCourseSelectFadeIn(void) {
     s32 t;
+    PAD_STACK(16);
 
     CopyMovieFrame();
     WaveBGDraw();
@@ -7083,11 +7097,13 @@ void DrawMultiplayerStuntModeCourseSelect(void) {
     MenuFadeAlpha = 255;
 }
 
-// TODO: frame-only, 0x10 bytes bigger: the original has 8 bytes below white and 8 between its argument copy and
-// the float conversion slot. CopyMovieFrame, with white inside it, gave the copy above white and the load of white
+// TODO: frame-only: PAD_STACK(16) gives the frame (13 wrong lines to 4), but the original has 8 bytes below
+// white and 8 between its argument copy and the float conversion slot, and ours has the 16 above the copy.
+// CopyMovieFrame, with white inside it, gave the copy above white and the load of white
 // after MenuFadeInOutVar, like the original (17 wrong lines to 13).
 void DrawMultiplayerCourseSelect(void) {
     u8 alpha = MenuTransitionOpacityR.a;
+    PAD_STACK(16);
 
     CopyMovieFrame();
     WaveBGDraw();

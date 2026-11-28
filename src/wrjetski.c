@@ -1691,7 +1691,9 @@ void ReseedHullIfMisoriented(s32 racer) {
         jetSki->riderAnchorAccelMaybe.a = z;                                                                            \
     } while (0)
 
-// TODO: nonmatching: the frame is 8 bytes too big, `fell` is stored to the stack in the original, and float registers
+// TODO: the frame is 8 bytes too big (an unused 8 bytes between `fell` and the float-to-int slots), and the float
+// registers of UPDATE_RIDER_ANCHOR(x) and (y) differ. Not it: `fell` in the inner block, `1.0f` in `tilt`;
+// rewrite_search found nothing.
 // Once per frame, after the substeps: velocity and speed, contact and water state, air spin, the rider's pose, and
 // the trick state that the stunt scoring reads.
 void UpdateJetSkiAfterMove(s32 racer) {
@@ -1709,7 +1711,7 @@ void UpdateJetSkiAfterMove(s32 racer) {
     s32 n;
     s32 bonus;
     s32 changed;
-    s8 fell;
+    volatile s8 fell;
 
     if (RacePhaseMaybe != 0) {
         x = jetSki->position.x - jetSki->prevFramePosition.x;
@@ -1797,15 +1799,13 @@ void UpdateJetSkiAfterMove(s32 racer) {
     }
     if (TransitionStateMaybe == -1) {
         if (jetSki->landingCountdownMaybe > 0 && --jetSki->landingCountdownMaybe == 0) {
-            fell = ((jetSki->anim == ANIM_GET_UP_FAST || jetSki->anim == ANIM_GET_UP_STRUGGLE) && jetSki->getUpStruggleFlagMaybe == 0) ||
-                   jetSki->anim == ANIM_FALLEN || jetSki->capsizeTimerMaybe != 0 || jetSki->trickLandCelebrateStateMaybe != 2;
-            if (fell) {
+            if ((fell = ((jetSki->anim == ANIM_GET_UP_FAST || jetSki->anim == ANIM_GET_UP_STRUGGLE) && jetSki->getUpStruggleFlagMaybe == 0) ||
+                   jetSki->anim == ANIM_FALLEN || jetSki->capsizeTimerMaybe != 0 || jetSki->trickLandCelebrateStateMaybe != 2)) {
                 jetSki->trickState = 8;
                 lbl_80629018[racer] = 0;
             } else {
-                fell = ((jetSki->anim == ANIM_GET_UP_FAST || jetSki->anim == ANIM_GET_UP_STRUGGLE) && jetSki->getUpStruggleFlagMaybe == 1) ||
-                       jetSki->anim == ANIM_HOLD_ON || jetSki->crashPendingMaybe != 0;
-                if (fell) {
+                if ((fell = ((jetSki->anim == ANIM_GET_UP_FAST || jetSki->anim == ANIM_GET_UP_STRUGGLE) && jetSki->getUpStruggleFlagMaybe == 1) ||
+                       jetSki->anim == ANIM_HOLD_ON || jetSki->crashPendingMaybe != 0)) {
                     jetSki->trickState = 7;
                     lbl_80629018[racer] = 0;
                 } else {

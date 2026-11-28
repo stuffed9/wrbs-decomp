@@ -73,5 +73,7 @@ Padding and unexplained gaps:
 - **Not solved: 0x44 unexplained bytes between an `Mtx` and the float-to-int slots above it, where `u8 _[0x44];` first does not fit.**
   Seen here: in DrawMultiplayerHUDs, `u8 _[0x44]` anywhere in the declarations, `PAD_STACK(0x44)` and `m` in an inner block all put the space below `m`; only an `Mtx44` declared first and given a dead store (`_[0][0] = 0.0f;`, no code left) kept its place above it (measured, not kept).
   So an array that the code never touches sinks below the arrays it uses, whatever its declaration order, but one that is only written keeps its place.
-- **Not solved: float-to-int slots 0x10 higher than ours, with every instruction and register matching** (FindRacingLineBuoyIndexAheadOfPlayer, an inlined 4-step `sqrt` and two `(s16)` conversions of the jet ski position).
+- **Float-to-int slots 0x10 higher than ours, with every instruction and register matching, above an inline's `volatile` slot: `PAD_STACK(16)` after the declarations.**
+  Seen here: FindRacingLineBuoyIndexAheadOfPlayer (an inlined 4-step `sqrt`, 22 masked wrong lines to 0); what the bytes were is unknown.
+  In the course select screens (DrawStuntModeCourseSelectFadeIn and five others) the same `PAD_STACK` gives the frame but not the place: the original has 8 bytes below CopyMovieFrame's `white` and 8 above its argument copy, ours 16 above; not solved.
   UpdatePassiveTurboRecharge, in the same file, has its one conversion slot 8 bytes higher than ours.

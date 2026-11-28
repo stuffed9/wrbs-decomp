@@ -1100,7 +1100,6 @@ void UpdatePlayerCoursePosition(s16 player) {
 
 // Used for the CPU lane when the racing line changes: the nearest buoy of `buoys` that is in front of
 // the player. `fromBuoys` and `fromNumBuoys` are not used.
-// TODO: frame-only: the original frame is 0x10 bigger, with the float-to-int slots 0x10 higher
 s16 FindRacingLineBuoyIndexAheadOfPlayer(s16 player, Buoy* fromBuoys, s16 fromNumBuoys, Buoy* buoys, s16 numBuoys) {
     JetSki* jetSki = &JetSkis[player];
     s16 found = 0;
@@ -1112,6 +1111,7 @@ s16 FindRacingLineBuoyIndexAheadOfPlayer(s16 player, Buoy* fromBuoys, s16 fromNu
     f32 distSq;
     f32 dx;
     f32 dz;
+    PAD_STACK(16);
 
     for (i = 0; i < numBuoys; buoys++, i++) {
         if (buoys->chainGroup == jetSki->character + 3 || buoys->chainGroup == 0 || buoys->chainGroup == 2) {
