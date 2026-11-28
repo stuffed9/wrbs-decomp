@@ -992,15 +992,13 @@ void UpdateRaceLogic(void) {
     }
 }
 
-// TODO: the original frame is 0x10 bigger (an inlined helper with its own FindAABBsContainingXZ
-// results?), and the scheduling of the gate checks differs
 void UpdatePlayerCoursePosition(s16 player) {
-    JetSki* jetSki = &JetSkis[player];
+    JetSki* jetSki = &JetSkis[player]; // unused, needed for the stack frame size
     RaceContext* ctx = &RaceContexts[player];
     Buoy* line;
+    s16 curIdx;
     ProgressGate* gate;
     ProgressGate* nextGate;
-    s16 curIdx;
     s16 nearest;
     s16 prev;
     s16 next;
@@ -1012,37 +1010,33 @@ void UpdatePlayerCoursePosition(s16 player) {
     f32 dz;
     f32 dxPrev;
     f32 dzPrev;
-    f32 dxNext;
-    f32 dzNext;
     f32 best;
     f32 distSq;
-    f32 gateX;
-    f32 gateZ;
+    f32 dxNext;
+    f32 dzNext;
+    f32 relX;
+    f32 relZ;
     f32 t;
     f32 frac;
 
-    PlayerX = jetSki->position.x;
-    PlayerY = jetSki->position.y;
-    PlayerZ = jetSki->position.z;
+    PlayerX = JetSkis[player].position.x;
+    PlayerY = JetSkis[player].position.y;
+    PlayerZ = JetSkis[player].position.z;
 
     // The nearest racing line buoy: the current one or one of its neighbours
     curIdx = ctx->nearestRacingLineIdx;
-    if (NextGameState == 10) {
-        line = ctx->startFinishBuoy;
-    } else {
-        line = RacingLineLap1BuoyArray;
-    }
+    line = NextGameState == 10 ? ctx->startFinishBuoy : RacingLineLap1BuoyArray;
     prev = line[curIdx].prevCourseIdx;
     next = line[curIdx].nextCourseIdx;
     nearest = curIdx;
-    dx = line[curIdx].position.x - PlayerX;
-    dz = line[curIdx].position.z - PlayerZ;
     dxPrev = line[prev].position.x - PlayerX;
     dzPrev = line[prev].position.z - PlayerZ;
-    best = dx * dx + dz * dz;
-    distSq = dxPrev * dxPrev + dzPrev * dzPrev;
+    dx = line[curIdx].position.x - PlayerX;
+    dz = line[curIdx].position.z - PlayerZ;
     dxNext = line[next].position.x - PlayerX;
     dzNext = line[next].position.z - PlayerZ;
+    best = dx * dx + dz * dz;
+    distSq = dxPrev * dxPrev + dzPrev * dzPrev;
     if (best > distSq) {
         best = distSq;
         nearest = prev;
@@ -1070,20 +1064,16 @@ void UpdatePlayerCoursePosition(s16 player) {
     gate = &ProgressGates[(ctx->progressGateIdx + NumProgressGates * 100) % NumProgressGates];
     nextGate = &ProgressGates[(ctx->nextProgressGateIdx + NumProgressGates * 100) % NumProgressGates];
     FindAABBsContainingXZ(&playerA, &playerB, PlayerX, PlayerZ);
-    gateX = nextGate->x;
-    gateZ = nextGate->z;
-    if (nextGate->dirX * (PlayerX - gateX) + nextGate->dirZ * (PlayerZ - gateZ) > 0.0f) {
-        FindAABBsContainingXZ(&otherA, &otherB, gateX, gateZ);
+    if (nextGate->dirX * (PlayerX - nextGate->x) + nextGate->dirZ * (PlayerZ - nextGate->z) > 0.0f) {
+        FindAABBsContainingXZ(&otherA, &otherB, nextGate->x, nextGate->z);
         if ((playerA != -1 && (playerA == otherA || playerA == otherB)) ||
             (playerB != -1 && (playerB == otherA || playerB == otherB))) {
             ctx->progressGateIdx = ctx->nextProgressGateIdx;
             ctx->nextProgressGateIdx++;
         }
     } else {
-        gateX = gate->x;
-        gateZ = gate->z;
-        if (gate->dirX * (PlayerX - gateX) + gate->dirZ * (PlayerZ - gateZ) <= 0.0f) {
-            FindAABBsContainingXZ(&otherA, &otherB, gateX, gateZ);
+        if (gate->dirX * (PlayerX - gate->x) + gate->dirZ * (PlayerZ - gate->z) <= 0.0f) {
+            FindAABBsContainingXZ(&otherA, &otherB, gate->x, gate->z);
             if ((playerA != -1 && (playerA == otherA || playerA == otherB)) ||
                 (playerB != -1 && (playerB == otherA || playerB == otherB))) {
                 ctx->nextProgressGateIdx = ctx->progressGateIdx;
@@ -1094,9 +1084,11 @@ void UpdatePlayerCoursePosition(s16 player) {
 
     gate = &ProgressGates[(ctx->progressGateIdx + NumProgressGates * 100) % NumProgressGates];
     nextGate = &ProgressGates[(ctx->nextProgressGateIdx + NumProgressGates * 100) % NumProgressGates];
+    relX = PlayerX - gate->x;
+    relZ = PlayerZ - gate->z;
     dx = nextGate->x - gate->x;
     dz = nextGate->z - gate->z;
-    t = (dx * (PlayerX - gate->x) + dz * (PlayerZ - gate->z)) / (dx * dx + dz * dz);
+    t = (relX * dx + relZ * dz) / (dx * dx + dz * dz);
     frac = t < 0.0f ? 0.0f : (t > 0.9999f ? 0.9999f : t);
     ctx->buoyLapProgress = ctx->progressGateIdx + frac;
 }
@@ -1695,7 +1687,8 @@ void UpdatePlayerStuntModeProgress(s16 player) {
             StuntModeAirTrickKind[player] = 3;
         } else if (state == 6) {
             // TODO: the original converts to int twice, through two stack slots, for the compare and for points
-            if ((points = 14.3f * JetSkis[player].airSpinAmountMaybe) > 0) {
+            points = 14.3f * JetSkis[player].airSpinAmountMaybe;
+            if ((s32)(14.3f * JetSkis[player].airSpinAmountMaybe) > 0) {
                 switch (StuntModeAirTrickKind[player]) {
                 case 1:
                     StuntModeDidLeftBarrelRoll[player] = 1;
