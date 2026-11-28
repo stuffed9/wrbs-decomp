@@ -3576,10 +3576,9 @@ void DrawMultiplayerHUDs(void) {
 // Checks whether each human player goes the wrong way (facing back along the course: red arrow) or misses a buoy
 // (heading to a buoy that isn't one of the last two passed: green arrow), and places the 3D arrow that points to the
 // next buoy in front of the player's camera.
-// TODO: the three wrap-arounds of a buoy index: the original computes `x - 1` before the branch and copies it in
-// (`cmpwi; subi r0; beq; mr`, and `subic.` on `nearest` itself), with a `cmpwi` (not `extsh.`) on nextBuoy;
-// ternaries, if/else, `--nearest` and assign-then-if don't give it. The frame is 8 bytes too big, and some
-// registers rotate.
+// TODO: the original tests nextBuoy with `cmpwi`, not `extsh.`: `(s32)ctx->nextBuoy != 0` gives it, and then
+// with `Buoy*`-free indexing `TrackBuoyArray[nearest]` in the plane test the GPRs match but f0-f3 rotate there;
+// with `buoy` (as here) NumBuoys and the buoy pointer swap r3 and r4. An inline helper for the wraps breaks the frame.
 void UpdateWrongWayArrow(void) {
     s32 i;
     s32 j;
