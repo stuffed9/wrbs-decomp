@@ -153,7 +153,11 @@ Mtx CurViewMtx;
 #define TOTAL_TPL 7
 
 // TODO: in the RACE_STATE and REPLAY_STATE cases, the original reloads NextGameState after the
-// GameKind.numPlayers check, where ours keeps the switch's value in a register.
+// GameKind.numPlayers check, where ours keeps the switch's value in a register (8 lines; the other
+// ~52 wrong lines are dtk's missing relocations, see todo.md). Ours CSEs NextGameState in the IR
+// across the if/else join; the original looks like only the backend's per-EBB value numbering
+// reused it. Tried: != 1 with swapped branches, ternaries, a nested switch, < 2, the End store
+// before or inside the if, u32/enum/s16 types for the two globals, and defining them in the file.
 void main(void) {
     BootInit();
     WaveRaceHWInit();
@@ -298,10 +302,10 @@ void main(void) {
             break;
         default:
             GameStateInitFunc = WaveBGInit;
+            CurrentGameState = WAVE_STATE;
             GameStateUpdateFunc = WaveBGUpdate;
             GameStateDrawFunc = WaveBGDraw;
             GameStateEndFunc = WaveBGEnd;
-            CurrentGameState = WAVE_STATE;
             CurrentGameStateName = "WAVE STATE";
             RunGameState();
             break;
@@ -376,14 +380,13 @@ void BootInit(void) {
     ResetGameModeMenuSettings();
 }
 
-// TODO: nonmatching. The texture.bin loop indexes header[i + 1] from the base each time where ours steps
-// a pointer, and ours hoists more pool addresses out of the loading loop (frame 0x58 against 0x50).
 void WaveRaceHWInit(void) {
     s32 i;
-    u32 startMs;
     s32 numFiles;
+    u32 aramAddr;
     s32 frames;
     s32 stepsLeft;
+    u32 startMs;
 
     GameStateTimer = 0.0f;
     InitWindowViewportsAndScissors();
@@ -489,20 +492,19 @@ void WaveRaceHWInit(void) {
                 }
                 for (i = 1; i < TOTAL_TPL; i++) {
                     if (i != TOTAL_TPL - 1) {
-                        lbl_803462B4[i].length = OSRoundUp32B(((u32*)MiscFileContents[7].addr)[i + 1]) -
-                                                 OSRoundUp32B(((u32*)MiscFileContents[7].addr)[i]);
+                        lbl_803462B4[i].length = OSRoundUp32B(*(u32*)((u8*)MiscFileContents[7].addr + (i + 1) * 4)) -
+                                                 OSRoundUp32B(*(u32*)((u8*)MiscFileContents[7].addr + i * 4));
                     } else {
                         lbl_803462B4[i].length =
-                            MiscFileContents[7].length - OSRoundUp32B(((u32*)MiscFileContents[7].addr)[i]);
+                            MiscFileContents[7].length - OSRoundUp32B(*(u32*)((u8*)MiscFileContents[7].addr + i * 4));
                     }
                 }
                 CopyFromSRAMToARAM(&MiscFileContents[7], &lbl_803462B4[0]);
-                lbl_803462B4[1].aramAddr = lbl_803462B4[0].aramAddr + OSRoundUp32B((numFiles + 1) * 4);
-                lbl_803462B4[2].aramAddr = lbl_803462B4[1].aramAddr + lbl_803462B4[1].length;
-                lbl_803462B4[3].aramAddr = lbl_803462B4[2].aramAddr + lbl_803462B4[2].length;
-                lbl_803462B4[4].aramAddr = lbl_803462B4[3].aramAddr + lbl_803462B4[3].length;
-                lbl_803462B4[5].aramAddr = lbl_803462B4[4].aramAddr + lbl_803462B4[4].length;
-                lbl_803462B4[6].aramAddr = lbl_803462B4[5].aramAddr + lbl_803462B4[5].length;
+                aramAddr = lbl_803462B4[0].aramAddr + OSRoundUp32B((numFiles + 1) * 4);
+                for (i = 1; i < TOTAL_TPL; i++) {
+                    lbl_803462B4[i].aramAddr = aramAddr;
+                    aramAddr += lbl_803462B4[i].length;
+                }
                 break;
             case 15:
                 ParseJsrtplusHeader(&MiscFileContents[8]);
