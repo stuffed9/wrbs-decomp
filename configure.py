@@ -510,7 +510,7 @@ config.libs = [
             Object(NonMatching, "wrGhost.c"),
             Object(Matching, "wrCredits.c"),
             Object(Matching, "wrOpening.c"),
-            Object(NonMatching, "wrPause.c"),
+            Object(Matching, "wrPause.c"),
             Object(NonMatching, "wrMemCard.c"),
             Object(NonMatching, "wrCamera.c"),
             Object(Matching, "wrParticle.c"),
