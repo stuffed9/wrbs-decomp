@@ -34,6 +34,8 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c` and `ValueNumbering.c` in 
 - **A move between two named locals never coalesces, and neither does a move between a local in its first live range and a temp** (`SpillCode_CoalesceCopies` merges two virtual registers only when both are in the coalesce window or one is physical).
   So `mr rT, rA` in ours where the original writes straight into the value's register means the original's value was a temp there: a CSE result, a later live range, or an inline helper's parameter.
   A dead `fmr f1, f0` before the epilogue means two variables: an inner one feeding the returned one.
+  Seen here both ways: the legs' own pointer locals (`hip`, `knee`, `foot`, in their first live range) gave the original's `mr r22, r24; mr r21, r23` copies of the address temps, where reusing the arms' `root`, `mid`, `end` coalesced them (LeanRiderPoseBySlipMaybe, about 124 wrong lines to 99, registers only left).
+  And `k = ex * ex + ...; k = sqrtf(k);` reusing an earlier variable removed the `fmr` on the inline `sqrtf`'s early-return path that a fresh `dist` gave (BuildHandstandPose, 606 to 527).
 - **`mr rA, rB` where the source sets a constant comes from value numbering**: a `li` is replaced by a copy of a register that holds the same constant, only for temps (the coalesce window opens after the named locals and parameters), in chains of single-predecessor blocks.
   So a `mr` for a constant that ours writes as `li` can mean a later live range of a reused local, or an inline.
   Seen here: `onRamp = 1;` is `mr r5, r4` from `full = 1;` once both are set in a `static inline void` helper that writes `full` through a pointer (CpuUpdatePostFinishThrottle; GetCpuRubberBandSpeedFactor too).

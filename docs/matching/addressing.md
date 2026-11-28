@@ -33,6 +33,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **`addi rT, rS, 0x10; lwz 0x4(rT); lwz 0x0(rT)` for two fields of a struct embedded in another is a pointer local to the embedded struct.**
   Seen here: `dl = &DrawJetSkiCurGeom->setup; GXCallDisplayList(dl->setupDL, dl->setupDLSize & 0xFFFF);` matched, where `DrawJetSkiCurGeom->setup.setupDL` folds the offsets into `0x10(r3)` and `0x14(r3)` (DrawJetSkiLod0Menu, 8 wrong lines to 2; the same `dl` for the sub-mesh lists in the loop took the last one).
   A `static inline` taking a `DisplayList*` also gives the `addi`, but rotated the registers (33 lines).
+- **A field at +4 and +8 loaded again through the base while the one at +0 is reused is a read through a pointer local.**
+  `p = &slot->bones[13];` then `p->pos.x` has the same address expression as `slot->bones[13].pos.x` and is CSE'd with it, but `p->pos.y` isn't, so it is loaded a second time.
+  Seen here: the knee hint written through `hip`, `knee`, `foot` gave the original's second loads of the hip's y and z, and one FPR less (BuildHandstandPose); `mid = &slot->bones[15];` before the hint loads mid's x at `0x21c(r4)` and its y and z through `mid` (LeanRiderPoseBySlipMaybe).
 - **The original computes `(i + 1) * 4 + 4` and `(i - 32) * 8` from `i` in each iteration, where ours folds them into a strength-reduced pointer.**
   With a `u16` counter, a `clrlwi` copy of it that feeds both the offsets and a signed `cmpwi` is an `int` copy of the counter, which is not an induction variable.
   Seen here: `n = i;` then `*(u32*)((u8*)file->addr + n * 4 + 4)` and `if (n == 31)` matched every instruction of ParseJsrtplusHeader (18 wrong lines to 6, registers only), where indexing with `i` stepped a pointer and compared with `cmplwi`.
