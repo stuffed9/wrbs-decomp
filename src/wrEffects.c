@@ -1336,17 +1336,16 @@ void DrawJetSkiNozzleJet(void) {
     }
 }
 
-// TODO: the original's frame is 0x10 bigger (between the conversion slots and the saved registers),
-// and the jetski and particle pointers are in other registers. The order of the step and of the
-// products, and an inlined helper for the spread offset, didn't fix it.
+// TODO: the 0x10 bytes of PAD_STACK are unknown. Two fabricated inlines with return values fill them as well,
+// `RetireSplashDist(player)` with a named result for `back` and `SplashSpread(k)` returning the spread offset.
 void SpawnRetireSplashParticles(s16 player) {
     f32 back;
     f32 x;
     f32 z;
-    s16 i;
     s32 k;
-    JetSki* js;
     SplashParticle* p;
+    s16 i;
+    PAD_STACK(0x10);
 
     back = RetireSplashDistBehind[JetSkis[player].character];
     if (back == -1.0f) {
@@ -1355,14 +1354,13 @@ void SpawnRetireSplashParticles(s16 player) {
         }
         back = 60.0f;
     }
-    js = &JetSkis[player];
-    x = js->position.x - back * js->forwardDir.x;
-    z = js->position.z - back * js->forwardDir.z;
+    x = JetSkis[player].position.x - back * JetSkis[player].forwardDir.x;
+    z = JetSkis[player].position.z - back * JetSkis[player].forwardDir.z;
     p = &RetireSplashParticles[player * NUM_SPLASH_PARTICLES / NumHumanPlayers];
-    for (i = 0, k = 0; i < NUM_SPLASH_PARTICLES / NumHumanPlayers; i++, k += 50, p++) {
-        p->pos.x = x + (f32)(k / (NUM_SPLASH_PARTICLES / NumHumanPlayers - 1) - 25) * js->leftDir.x;
+    for (i = 0, k = 0; i < NUM_SPLASH_PARTICLES / NumHumanPlayers; k += 50, i++, p++) {
+        p->pos.x = x + (f32)(k / (NUM_SPLASH_PARTICLES / NumHumanPlayers - 1) - 25) * JetSkis[player].leftDir.x;
         p->pos.y = CurrentWaterLevel;
-        p->pos.z = z + (f32)(k / (NUM_SPLASH_PARTICLES / NumHumanPlayers - 1) - 25) * js->leftDir.z;
+        p->pos.z = z + (f32)(k / (NUM_SPLASH_PARTICLES / NumHumanPlayers - 1) - 25) * JetSkis[player].leftDir.z;
         p->vel.x = (p->pos.x - x) / 5.0f;
         p->vel.y = 3.0f + rand() % 8;
         p->vel.z = (p->pos.z - z) / 5.0f;
