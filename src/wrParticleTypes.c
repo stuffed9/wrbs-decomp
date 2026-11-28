@@ -606,13 +606,9 @@ void DrawTumblingParticles(ParticleSystem* ps) {
     GXSetCullMode(GX_CULL_FRONT);
 }
 
-// TODO: the original keeps &p->alive in a register in both loops and saves one more register (frame 0x58).
-// A probe with an `s8* alive = &p->alive` local in the first loop goes from 52 to 31 lines (try_variants), so the
-// shape is a pointer to the flag, but nothing says why the developers would have written one.
 void SpawnJetSkiSparkleParticles(ParticleSystem* ps) {
-    s32 numVerts[8];
+    s32 numVerts[5]; // one per mesh: the frames of this and DrawJetSkiSparkleParticles both give 5
     PSParticle* particles;
-    PSParticle* p;
     Scene* scene;
     Vec* normals;
     s32 i;
@@ -632,8 +628,7 @@ void SpawnJetSkiSparkleParticles(ParticleSystem* ps) {
     i = 0;
     v = 0;
     while (i < ps->desc.maxParticles / 2) {
-        p = &particles[i];
-        if (p->alive) {
+        if (particles[i].alive) {
             i++;
             continue;
         }
@@ -646,9 +641,9 @@ void SpawnJetSkiSparkleParticles(ParticleSystem* ps) {
             break;
         }
         if ((rand() & 3) == 0) {
-            p->alive = 1;
-            p->unk19 = 1;
-            p->unk10 = v;
+            particles[i].alive = 1;
+            particles[i].unk19 = 1;
+            particles[i].unk10 = v;
             i++;
         }
         v++;
@@ -658,15 +653,14 @@ void SpawnJetSkiSparkleParticles(ParticleSystem* ps) {
     slot = 0;
     i = ps->desc.maxParticles / 2;
     while (i < ps->desc.maxParticles) {
-        p = &particles[i];
-        if (p->alive) {
+        if (particles[i].alive) {
             i++;
         } else if ((rand() & 3) == 0) {
             mesh = JetSkiSparkleMeshIds[slot];
-            p->alive = 1;
-            p->unk19 = 1;
-            p->unk1A = mesh;
-            p->unk10 = rand() % numVerts[mesh];
+            particles[i].alive = 1;
+            particles[i].unk19 = 1;
+            particles[i].unk1A = mesh;
+            particles[i].unk10 = rand() % numVerts[mesh];
             slot++;
             slot %= 7;
             i++;
@@ -689,12 +683,9 @@ void AgeJetSkiSparkleParticles(ParticleSystem* ps) {
     }
 }
 
-// TODO: frame-only: the original's frame is 0xC0 (ours 0xA0), with m at 0xC in both but verts at 0x6C (ours 0x3C),
-// so there are 0x30 unknown bytes between them and verts has at most 6 entries (the mesh ids are 3 and 4).
-// verts[5]/[6], an extra unused Mtx, and PAD_STACK at the end don't give both the size and the offsets.
-// Maybe a missing inlined helper with locals.
 void DrawJetSkiSparkleParticles(ParticleSystem* ps) {
-    S16Vec* verts[8];
+    S16Vec* verts[5]; // the same 5 meshes as numVerts in SpawnJetSkiSparkleParticles
+    u8 _[sizeof(Mtx)]; // TODO: an unused Mtx?
     Mtx m;
     Vec* verts0;
     Scene* scene;
@@ -1016,7 +1007,6 @@ void UpdateSplashParticles(ParticleSystem* ps) {
     PSFreeIfFinished(ps);
 }
 
-// TODO: registers: the original keeps ps below its loop pointers, and the frame padding is a guess
 void DrawSplashParticles(ParticleSystem* ps) {
     Mtx scale;
     Mtx billboard;
