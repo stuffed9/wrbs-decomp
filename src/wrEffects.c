@@ -617,10 +617,12 @@ void DrawJetSkiWakes(void) {
     }
 }
 
-// TODO: registers, scheduling and 4 bytes of frame differ. The original has an unused 4-byte slot between `corners`
-// and `v` that no local here explains (`half` doesn't take it), and converts `radius / 2` without the `extsh` of an
-// s16 `half`, but an int `half` colours much worse. The original also reloads `j` from its slot to start the
-// particle loop's offsets, and doesn't copy `div` before clamping it.
+// TODO: 262 wrong lines, 158 with registers and r1 offsets masked: registers, scheduling and 4 bytes of frame.
+// The original has an unused 4-byte slot between `corners` and `v` that no local here explains (`half` doesn't take
+// it), and converts `radius / 2` without the `extsh` of an s16 `half`, but an int `half` colours much worse, and
+// `radius / 2` written in place (with `half` left unused) gives the slot but makes the frame 8 bytes too big.
+// The original also reloads `j` from its slot to start the particle loop's offsets, and steps the matrix pointer
+// before the speed pointer at the end of the jetski loop (reading `speed` before `mtx` fixes the loads, not that).
 // Each emitter of a jetski spawns one particle a frame at the nearest LOD, and every second or fourth frame at the
 // far ones. With one player, the big particles in front of the camera splash rain droplets on the screen.
 void UpdateJetSkiSprayParticles(void) {
@@ -706,8 +708,8 @@ void UpdateJetSkiSprayParticles(void) {
         if (lbl_806911E4[i] == -1) {
             continue;
         }
-        mtx = sJetSkiViewPosMtx[i][19];
         speed = JetSkiHorizSpeed[i];
+        mtx = sJetSkiViewPosMtx[i][19];
         alpha = speed / 20.0f;
         if (alpha > 1.0f) {
             alpha = 1.0f;
@@ -768,8 +770,8 @@ void UpdateJetSkiSprayParticles(void) {
                         radius = 20.0f * (p->size * Cameras[0].nearZ / -z);
                     }
                     if (z < -1.0f && z > -100.0f && dot <= 0.0f) {
-                        halfW = CurWindowViewports[0].width * 0.5f;
-                        halfH = CurWindowViewports[0].height * 0.5f;
+                        halfW = CurWindowViewports[0].width / 2;
+                        halfH = CurWindowViewports[0].height / 2;
                         x = Cameras[0].viewMtxMaybe[0][0] * p->pos.x + Cameras[0].viewMtxMaybe[0][1] * p->pos.y +
                             Cameras[0].viewMtxMaybe[0][2] * p->pos.z + Cameras[0].viewMtxMaybe[0][3];
                         y = Cameras[0].viewMtxMaybe[1][0] * p->pos.x + Cameras[0].viewMtxMaybe[1][1] * p->pos.y +
@@ -839,8 +841,7 @@ void UpdateJetSkiSprayParticles(void) {
                 v.x *= spread + rand() / 32767.0f;
                 v.y *= spread + rand() / 32767.0f;
                 v.z *= 0.5f + rand() / 32767.0f;
-                div = 1.0f + 40.0f * turn;
-                if (div < 1.0f) {
+                if ((div = 1.0f + 40.0f * turn) < 1.0f) {
                     div = 1.0f;
                 }
                 v.x /= div;
@@ -955,9 +956,9 @@ void UpdateJetSkiSprayParticles(void) {
                         v.x = sJetSkiViewPosMtx[i][10][0][3] - p->pos.x;
                         v.y = sJetSkiViewPosMtx[i][10][1][3] - p->pos.y;
                         v.z = sJetSkiViewPosMtx[i][10][2][3] - p->pos.z;
-                        p->pos.x += 0.8f * (v.x * ABS(n - 4) * 0.25f);
-                        p->pos.y += 0.8f * (v.y * ABS(n - 4) * 0.25f);
-                        p->pos.z += 0.8f * (v.z * ABS(n - 4) * 0.25f);
+                        p->pos.x += 0.8f * (v.x * ABS(n - 4) / 4);
+                        p->pos.y += 0.8f * (v.y * ABS(n - 4) / 4);
+                        p->pos.z += 0.8f * (v.z * ABS(n - 4) / 4);
                         p->pos.x -= 30.0f * JetSkis[i].forwardDir.x;
                         p->pos.y -= 30.0f * JetSkis[i].forwardDir.y;
                         p->pos.z -= 30.0f * JetSkis[i].forwardDir.z;
