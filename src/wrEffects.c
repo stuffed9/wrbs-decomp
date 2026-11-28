@@ -340,8 +340,17 @@ void DrawJetSkiWaterEffects(void) {
     GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
 }
 
-// TODO: needs the .rodata pool (lbl_8016D698 is addressed from lbl_8016D678); `j * 4` gets two induction
-// variables where the original has one; float registers and the frame differ
+// How far in front of the camera a point is, along its view direction.
+// fabricated: two expansions explain the 0x10 bytes of frame that UpdateJetSkiWakes was short
+static inline f32 CameraDepth(Camera* cam, f32 x, f32 y, f32 z) {
+    return cam->camForward.x * (x - cam->camPos.x) + cam->camForward.y * (y - cam->camPos.y) + cam->camForward.z * (z - cam->camPos.z);
+}
+
+// TODO: 282 wrong lines, 31 with registers and r1 offsets masked. `j * 4` gets two induction variables where
+// the original has one (a `rise = j * 4;` local at the top of the `j % WakeStep[i]` block gives one, but
+// with a copy); the copies that start the walking pointers of the k loops (`v`, and `state` of the two head
+// rows) are placed right before the loops where the original puts them right after the base is computed;
+// the increments of the k loops are in another order; then registers.
 // A wake is a ring buffer of rows of WAKE_WIDTH vertices; the head row is at the jetski. Only the outer
 // vertices of a row move, the inner ones are spread between them.
 void UpdateJetSkiWakes(void) {
@@ -357,7 +366,6 @@ void UpdateJetSkiWakes(void) {
     WakeVtxState* state;
     Vec* next;
     WakeVtxState* nextState;
-    Camera* cam;
     f32 speed;
     f32 fade;
     f32 len;
@@ -385,13 +393,13 @@ void UpdateJetSkiWakes(void) {
             // The jetski is not drawn: keep the wake if a camera can see two points of it.
             if (WakeStepLastFrame[i] == -1) {
                 len = sqrtf(JetSkis[i].forwardDir.x * JetSkis[i].forwardDir.x + JetSkis[i].forwardDir.z * JetSkis[i].forwardDir.z);
-                dist = lbl_8016D698[0].z + lbl_806911EC * -JetSkis[i].curSpeed * 0.5f - 50.0f;
-                dx = dist * (JetSkis[i].forwardDir.x / len);
-                dz = dist * (JetSkis[i].forwardDir.z / len);
-                x0 = JetSkis[i].position.x + dx;
-                z0 = JetSkis[i].position.z + dz;
-                x1 = JetSkis[i].position.x + dx * 0.5f;
-                z1 = JetSkis[i].position.z + dz * 0.5f;
+                dist = lbl_8016D698[0].z + lbl_806911EC * -JetSkis[i].curSpeed / 2 - 50.0f;
+                dx = JetSkis[i].forwardDir.x / len;
+                dz = JetSkis[i].forwardDir.z / len;
+                x0 = JetSkis[i].position.x + dist * dx;
+                z0 = JetSkis[i].position.z + dist * dz;
+                x1 = JetSkis[i].position.x + dist * dx / 2;
+                z1 = JetSkis[i].position.z + dist * dz / 2;
             } else {
                 verts = WakeVerts[(GameStateFrameCounter & 1) ^ 1][i];
                 x0 = verts[(s16)((lbl_806911F0 + lbl_806911EC / 2 / WakeStepLastFrame[i] * WakeStepLastFrame[i]) % lbl_806911EC)][4].x;
@@ -399,11 +407,11 @@ void UpdateJetSkiWakes(void) {
                 x1 = verts[(s16)((lbl_806911F0 + (lbl_806911EC - 1) / WakeStepLastFrame[i] * WakeStepLastFrame[i]) % lbl_806911EC)][4].x;
                 z1 = verts[(s16)((lbl_806911F0 + (lbl_806911EC - 1) / WakeStepLastFrame[i] * WakeStepLastFrame[i]) % lbl_806911EC)][4].z;
             }
-            for (k = 0, cam = Cameras; k < NumHumanPlayers; k++, cam++) {
-                if (cam->camForward.x * (x0 - cam->camPos.x) + cam->camForward.y * (CurrentWaterLevel - cam->camPos.y) + cam->camForward.z * (z0 - cam->camPos.z) > 0.0f) {
+            for (k = 0; k < NumHumanPlayers; k++) {
+                if (CameraDepth(&Cameras[k], x0, CurrentWaterLevel, z0) > 0.0f) {
                     break;
                 }
-                if (cam->camForward.x * (x1 - cam->camPos.x) + cam->camForward.y * (CurrentWaterLevel - cam->camPos.y) + cam->camForward.z * (z1 - cam->camPos.z) > 0.0f) {
+                if (CameraDepth(&Cameras[k], x1, CurrentWaterLevel, z1) > 0.0f) {
                     break;
                 }
             }
@@ -433,27 +441,26 @@ void UpdateJetSkiWakes(void) {
         for (j = 2; j < lbl_806911EC; j++) {
             row = (j + lbl_806911F0) % lbl_806911EC;
             v = verts[row];
-            state = WakeVtxStates[i][row];
-            v[0].x += state[0].vel.x;
-            v[0].z += state[0].vel.z;
-            v[8].x += state[8].vel.x;
-            v[8].z += state[8].vel.z;
-            state[0].vel.x *= 0.8f;
-            state[0].vel.z *= 0.8f;
-            state[8].vel.x *= 0.8f;
-            state[8].vel.z *= 0.8f;
+            v[0].x += WakeVtxStates[i][row][0].vel.x;
+            v[0].z += WakeVtxStates[i][row][0].vel.z;
+            v[8].x += WakeVtxStates[i][row][8].vel.x;
+            v[8].z += WakeVtxStates[i][row][8].vel.z;
+            WakeVtxStates[i][row][0].vel.x *= 0.8f;
+            WakeVtxStates[i][row][0].vel.z *= 0.8f;
+            WakeVtxStates[i][row][8].vel.x *= 0.8f;
+            WakeVtxStates[i][row][8].vel.z *= 0.8f;
             if (j % WakeStep[i] == 0) {
                 for (k = 0; k < WAKE_WIDTH; k++) {
                     if (k != 0 && k != 8) {
-                        v[k].x = v[0].x + k * (v[8].x - v[0].x) * 0.125f;
-                        v[k].z = v[0].z + k * (v[8].z - v[0].z) * 0.125f;
+                        v[k].x = v[0].x + k * (v[8].x - v[0].x) / 8;
+                        v[k].z = v[0].z + k * (v[8].z - v[0].z) / 8;
                     }
                     v[k].y = 5.0f + (CurrentWaterLevel + GetWaveHeightAt(v[k].x, v[k].z));
                     if (j < lbl_806911EC - 1) {
                         v[k].y += (j * 4 >= lbl_806911EC ? lbl_806911EC : j * 4) * 6 / lbl_806911EC;
                     }
                     texCoords[row][k][1] = (f32)j / (f32)(lbl_806911EC - 1);
-                    colors[row][k].a = state[k].alpha * (255 - j * 255 / (lbl_806911EC - 1)) / 255;
+                    colors[row][k].a = WakeVtxStates[i][row][k].alpha * (255 - j * 255 / (lbl_806911EC - 1)) / 255;
                     t = fade;
                     if (fade > 1.0f) {
                         t = 1.0f;
@@ -464,14 +471,15 @@ void UpdateJetSkiWakes(void) {
         }
         // the two rows at the jetski
         fade = 0.0029166667f * speed;
-        next = verts[(lbl_806911F0 + 2) % lbl_806911EC];
-        nextState = WakeVtxStates[i][(lbl_806911F0 + 2) % lbl_806911EC];
+        row = (lbl_806911F0 + 2) % lbl_806911EC;
+        next = verts[row];
+        nextState = WakeVtxStates[i][row];
         for (j = 0; j < 2; j++) {
             row = (lbl_806911F0 + j) % lbl_806911EC;
             state = WakeVtxStates[i][row];
             v = verts[row];
             if (j > 0 && WakeStepLastFrame[i] != -1) {
-                t = j * 0.5f;
+                t = j / 2.0f;
                 v[0].x = verts[lbl_806911F0][0].x + t * (next[0].x - verts[lbl_806911F0][0].x);
                 v[0].y = verts[lbl_806911F0][0].y + t * (next[0].y - verts[lbl_806911F0][0].y);
                 v[0].z = verts[lbl_806911F0][0].z + t * (next[0].z - verts[lbl_806911F0][0].z);
@@ -488,9 +496,9 @@ void UpdateJetSkiWakes(void) {
             }
             for (k = 1; k < 8; k++) {
                 if (k != 0 && k != 8) {
-                    v[k].x = v[0].x + k * 0.125f * (v[8].x - v[0].x);
-                    v[k].y = v[0].y + k * 0.125f * (v[8].y - v[0].y);
-                    v[k].z = v[0].z + k * 0.125f * (v[8].z - v[0].z);
+                    v[k].x = v[0].x + k / 8.0f * (v[8].x - v[0].x);
+                    v[k].y = v[0].y + k / 8.0f * (v[8].y - v[0].y);
+                    v[k].z = v[0].z + k / 8.0f * (v[8].z - v[0].z);
                 }
             }
             for (k = 0; k < WAKE_WIDTH; k++) {
@@ -503,14 +511,16 @@ void UpdateJetSkiWakes(void) {
                 if (j > 0) {
                     state[k].alpha = WakeVtxStates[i][lbl_806911F0][k].alpha;
                 }
-                texCoords[row][k][0] = k * 0.125f;
+                texCoords[row][k][0] = k / 8.0f;
                 texCoords[row][k][1] = (f32)j / (f32)(lbl_806911EC - 1);
                 colors[row][k].r = colors[row][k].g = colors[row][k].b = 255;
                 colors[row][k].a = 0;
             }
             if (j == 0 || WakeStepLastFrame[i] == -1) {
-                dx = (v[0].x - v[8].x) * fade;
-                dz = (v[0].z - v[8].z) * fade;
+                dx = v[0].x - v[8].x;
+                dz = v[0].z - v[8].z;
+                dx *= fade;
+                dz *= fade;
                 state[0].vel.x = 8.0f * dx;
                 state[0].vel.z = 8.0f * dz;
                 state[8].vel.x = -state[0].vel.x;
