@@ -57,6 +57,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **Record tables are probably `[course][rank]`.**
   `Table[i * 3 + j]` is not strength-reduced into pointer steps, `Table[i][j]` is (a 650-line diff became 0 in ResetGameDataToDefaults).
   When the original steps several arrays by a constant per iteration, try 2D arrays first.
+- **A read-modify-write of `x`, `y` and `z` where only `y` and `z` get an `addi rA, rBase, off` address register, and `x` is read and stored as `off(rBase)`, is a separate object whose `x` is at the symbol's own address.**
+  MWCC keeps `&sym + 4` and `&sym + 8` as common subexpressions but not `&sym` itself, and the pool base comes later, in the backend.
+  Seen here: five `static Vec`s where we had `Vec lbl_8025ACE8[5]`, normalized one after the other (InitReplayCameraShotsMaybe_800253d4, 51 wrong lines to 14; the camera modes that read them still matched).
 - **A 4-byte object inside a `.bss` pool is a member of a bigger object.**
   Objects of 8 bytes or less go to `.sbss`, so scalars at offsets like `0x80C0`, `0x80C4`, ... of wave.c's pool can't be separate variables; they are in a struct for now (`OceanRippleSim`), whose exact extent is a guess.
 - **A loop over two ranges of one array, unrolled by 8 with two pointers, is two arrays.**

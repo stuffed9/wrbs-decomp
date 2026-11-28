@@ -838,14 +838,12 @@ void UpdateJetSkiLodsAndViewMatrices(void) {
 // Copies a part of the jetski model file to ARAM: its header is a count, then the file offset of
 // each of its 48 entries. Part 0 is the jetski geometry (4 lods per character), 1 and 2 the
 // jsrtplus colors, 3 the rider skins.
-// TODO: 94 wrong lines. The original doesn't strength-reduce JsrtplusAramFiles[i - 32] and
-// RiderSkinAramFiles[i - 40]: writing them [(s32)(i - 32)] leaves 6 lines, as if the index were
-// signed, but i is unsigned (cmplwi).
 void CopyJsrgeousToARAM(FileContents* file, s32 part) {
     u32 i;
     u32 start;
     u32 end;
     u32 size;
+    s32 j;
 
     if (part < 0 || part > 3) {
         return;
@@ -864,10 +862,11 @@ void CopyJsrgeousToARAM(FileContents* file, s32 part) {
         }
     } else if (part == 1) {
         for (i = 32; i < 36; i++) {
+            j = i - 32;
             start = *(u32*)((u8*)file->addr + i * 4 + 4);
             size = OSRoundUp32B(*(u32*)((u8*)file->addr + (i + 1) * 4 + 4) - start);
-            JsrtplusAramFiles[i - 32].length = size;
-            JsrtplusAramFiles[i - 32].aramAddr = AramAllocCursor;
+            JsrtplusAramFiles[j].length = size;
+            JsrtplusAramFiles[j].aramAddr = AramAllocCursor;
             ARStartDMAWrite((u32)file->addr + start, AramAllocCursor, size);
             while (ARGetDMAStatus()) {
             }
@@ -875,10 +874,11 @@ void CopyJsrgeousToARAM(FileContents* file, s32 part) {
         }
     } else if (part == 2) {
         for (i = 36; i < 40; i++) {
+            j = i - 32;
             start = *(u32*)((u8*)file->addr + i * 4 + 4);
             size = OSRoundUp32B(*(u32*)((u8*)file->addr + (i + 1) * 4 + 4) - start);
-            JsrtplusAramFiles[i - 32].length = size;
-            JsrtplusAramFiles[i - 32].aramAddr = AramAllocCursor;
+            JsrtplusAramFiles[j].length = size;
+            JsrtplusAramFiles[j].aramAddr = AramAllocCursor;
             ARStartDMAWrite((u32)file->addr + start, AramAllocCursor, size);
             while (ARGetDMAStatus()) {
             }
@@ -886,14 +886,15 @@ void CopyJsrgeousToARAM(FileContents* file, s32 part) {
         }
     } else {
         for (i = 40; i < 48; i++) {
+            j = i - 40;
             start = *(u32*)((u8*)file->addr + i * 4 + 4);
             end = *(u32*)((u8*)file->addr + (i + 1) * 4 + 4);
             if (i == 47) {
                 end = file->length;
             }
             size = OSRoundUp32B(end - start);
-            RiderSkinAramFiles[i - 40].length = size;
-            RiderSkinAramFiles[i - 40].aramAddr = AramAllocCursor;
+            RiderSkinAramFiles[j].length = size;
+            RiderSkinAramFiles[j].aramAddr = AramAllocCursor;
             ARStartDMAWrite((u32)file->addr + start, AramAllocCursor, size);
             while (ARGetDMAStatus()) {
             }

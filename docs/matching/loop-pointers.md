@@ -15,6 +15,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **The index type changes strength reduction** (SMS): `array[i]` in a loop normally becomes a pointer that advances by `sizeof` (`addi`), even with `-opt nostrength`.
   A `u16` index adds a `clrlwi` that breaks it, and the `mulli` stays in the loop.
   Seen here: `prev = &grid[z * 64]` at the top of an outer loop became a pointer that advances by 0x100, while `&grid[z << 6]` kept the original's byte-offset counter and `add rP, rBase, rOff; addi rP, rP, 0xc0` (UpdateOceanRippleSim, about 75 wrong lines).
+- **`subi rJ, rI, 0x20; slwi rJ, rJ, 3; add rP, rBase, rJ` recomputed in a loop over an unsigned `i` is a signed index local `j = i - 32;`, not `Array[i - 32]`.**
+  With `u32 i`, `Array[i - 32]` is strength-reduced to a stepped pointer; an `s32 j` is not.
+  The `subi` lands where `j` is assigned, so it can sit before an `if` that the rest of the address follows.
+  Seen here: `j = i - 32;` at the top of each loop, then `JsrtplusAramFiles[j]` (CopyJsrgeousToARAM, 94 wrong lines to 4, then 0 with `j` declared last).
 - **An offset stepped by `addi rO, rO, 4` from a `slwi rO, rRow, 2` before the inner loop, next to `subf; slwi` recomputed each time, is `Array[rowExpr + x]` and `Array[rowExpr - x]` with the row written inline, not a local.**
   `match_induction_expression` (`IroLoop.c`) reduces `inv + i` only when `inv` is not a register-eligible variable, and never reduces `inv - i`.
   Seen here: `WaveBGRippleGrid[centerX + ((centerY - y) << 7) + x]` in the stores gave the original's two stepped offsets; `row0 = centerX + ((centerY - y) << 7);` before the loop reduced none of the four (WaveBGUpdateLoadingScreen, 170 wrong lines to 150).

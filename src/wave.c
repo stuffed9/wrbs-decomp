@@ -1910,7 +1910,6 @@ static void DrawWavePatchGridStrips(s32 index) {
     }
 }
 
-// TODO: float registers differ (29 lines).
 static void WavePatch_FadeEdgeRingsMaybe(WavePatch* patch) {
     s32 i;
     s32 ring;
@@ -1940,7 +1939,7 @@ static void WavePatch_FadeEdgeRingsMaybe(WavePatch* patch) {
             } else {
                 verts[v].x = patch->projCenterX + scale * (verts[v].x - patch->projCenterX);
                 verts[v].z = patch->projCenterZ + scale * (verts[v].z - patch->projCenterZ);
-                verts[v].y = CurrentWaterLevel + (ring - 1) * (verts[v].y - CurrentWaterLevel) * 0.25f;
+                verts[v].y = CurrentWaterLevel + (ring - 1) * (verts[v].y - CurrentWaterLevel) / 4;
             }
         }
     }

@@ -152,14 +152,13 @@ void (*UpdateReplayCameraFunctionArray[18])(void) = {
     UpdateCameraMode15, UpdateCameraMode16, UpdateCameraMode17,
 };
 
-// The offsets from the jetski of cameraType 4 to 7, in its left, up and forward axes, and one more.
-static Vec lbl_8025ACE8[5] = {
-    { -50.0f, 100.0f, -200.0f },
-    { 0.0f, 50.0f, 100.0f },
-    { 0.0f, 50.0f, -100.0f },
-    { 0.0f, 200.0f, 0.0f },
-    { -100.0f, 50.0f, 0.0f },
-};
+// The directions from the jetski of cameraType 4 to 7, in its left, up and forward axes, and one more that
+// nothing reads. InitReplayCameraShotsMaybe_800253d4 normalizes them.
+static Vec CameraMode4Dir = { -50.0f, 100.0f, -200.0f };
+static Vec CameraMode5Dir = { 0.0f, 50.0f, 100.0f };
+static Vec CameraMode6Dir = { 0.0f, 50.0f, -100.0f };
+static Vec CameraMode7Dir = { 0.0f, 200.0f, 0.0f };
+static Vec lbl_8025AD18 = { -100.0f, 50.0f, 0.0f };
 
 // .bss, from 0x8039E260
 
@@ -561,8 +560,9 @@ void RecordOrPlaybackReplayInput(s8 afterInput) {
 }
 
 // Sets up the replay: splits the record buffer between the players, loads the camera files, and picks the first shots.
-// TODO: the slot block is scheduled differently, and from the second normalization of lbl_8025ACE8 on the original
-// keeps only the y and z addresses in registers where ours keeps x, y and z.
+// TODO: registers only (9 lines): in the slot block the original keeps NextGameState in r5 and the slot's fields in
+// r4, r5, r6, where ours has r4 and r5, r4, r5. Tried: other spellings of the slot index (if/else, `== 9` alone, no
+// slot local), statement orders, every declaration order, rewrite_search, 3 minutes of permuter (noise).
 void InitReplayCameraShotsMaybe_800253d4(void) {
     s32 group[4];
     ReplayCamFileSlot* slot;
@@ -603,8 +603,8 @@ void InitReplayCameraShotsMaybe_800253d4(void) {
     i = NextGameState == 9 ? 1 : 0;
     slot = &ReplayCamFileSlots[i];
     NumReplayCameraShots = slot->numShots;
-    ReplayCamShots = (CameraShot*)slot->data;
     NumReplayCamTriggers = slot->numTriggers;
+    ReplayCamShots = (CameraShot*)slot->data;
     ReplayCamTriggers = (CameraTrigger*)((u8*)ReplayCamShots + OSRoundUp32B(NumReplayCameraShots * sizeof(CameraShot)));
     if (NextGameState == 9 || NextGameState == 10 || GameKind_80690fe6 == 5) {
         for (i = 0; i < 4; i++) {
@@ -641,31 +641,31 @@ void InitReplayCameraShotsMaybe_800253d4(void) {
         }
     }
     if (NextGameState == 9 || KeepCourseDataLoadedMaybe != 1) {
-        scale = 1.0f / sqrt(lbl_8025ACE8[0].x * lbl_8025ACE8[0].x + lbl_8025ACE8[0].y * lbl_8025ACE8[0].y +
-                             lbl_8025ACE8[0].z * lbl_8025ACE8[0].z);
-        lbl_8025ACE8[0].x *= scale;
-        lbl_8025ACE8[0].y *= scale;
-        lbl_8025ACE8[0].z *= scale;
-        scale = 1.0f / sqrt(lbl_8025ACE8[1].x * lbl_8025ACE8[1].x + lbl_8025ACE8[1].y * lbl_8025ACE8[1].y +
-                             lbl_8025ACE8[1].z * lbl_8025ACE8[1].z);
-        lbl_8025ACE8[1].x *= scale;
-        lbl_8025ACE8[1].y *= scale;
-        lbl_8025ACE8[1].z *= scale;
-        scale = 1.0f / sqrt(lbl_8025ACE8[2].x * lbl_8025ACE8[2].x + lbl_8025ACE8[2].y * lbl_8025ACE8[2].y +
-                             lbl_8025ACE8[2].z * lbl_8025ACE8[2].z);
-        lbl_8025ACE8[2].x *= scale;
-        lbl_8025ACE8[2].y *= scale;
-        lbl_8025ACE8[2].z *= scale;
-        scale = 1.0f / sqrt(lbl_8025ACE8[3].x * lbl_8025ACE8[3].x + lbl_8025ACE8[3].y * lbl_8025ACE8[3].y +
-                             lbl_8025ACE8[3].z * lbl_8025ACE8[3].z);
-        lbl_8025ACE8[3].x *= scale;
-        lbl_8025ACE8[3].y *= scale;
-        lbl_8025ACE8[3].z *= scale;
-        scale = 1.0f / sqrt(lbl_8025ACE8[4].x * lbl_8025ACE8[4].x + lbl_8025ACE8[4].y * lbl_8025ACE8[4].y +
-                             lbl_8025ACE8[4].z * lbl_8025ACE8[4].z);
-        lbl_8025ACE8[4].x *= scale;
-        lbl_8025ACE8[4].y *= scale;
-        lbl_8025ACE8[4].z *= scale;
+        scale = 1.0f / sqrt(CameraMode4Dir.x * CameraMode4Dir.x + CameraMode4Dir.y * CameraMode4Dir.y +
+                             CameraMode4Dir.z * CameraMode4Dir.z);
+        CameraMode4Dir.x *= scale;
+        CameraMode4Dir.y *= scale;
+        CameraMode4Dir.z *= scale;
+        scale = 1.0f / sqrt(CameraMode5Dir.x * CameraMode5Dir.x + CameraMode5Dir.y * CameraMode5Dir.y +
+                             CameraMode5Dir.z * CameraMode5Dir.z);
+        CameraMode5Dir.x *= scale;
+        CameraMode5Dir.y *= scale;
+        CameraMode5Dir.z *= scale;
+        scale = 1.0f / sqrt(CameraMode6Dir.x * CameraMode6Dir.x + CameraMode6Dir.y * CameraMode6Dir.y +
+                             CameraMode6Dir.z * CameraMode6Dir.z);
+        CameraMode6Dir.x *= scale;
+        CameraMode6Dir.y *= scale;
+        CameraMode6Dir.z *= scale;
+        scale = 1.0f / sqrt(CameraMode7Dir.x * CameraMode7Dir.x + CameraMode7Dir.y * CameraMode7Dir.y +
+                             CameraMode7Dir.z * CameraMode7Dir.z);
+        CameraMode7Dir.x *= scale;
+        CameraMode7Dir.y *= scale;
+        CameraMode7Dir.z *= scale;
+        scale = 1.0f / sqrt(lbl_8025AD18.x * lbl_8025AD18.x + lbl_8025AD18.y * lbl_8025AD18.y +
+                             lbl_8025AD18.z * lbl_8025AD18.z);
+        lbl_8025AD18.x *= scale;
+        lbl_8025AD18.y *= scale;
+        lbl_8025AD18.z *= scale;
     }
 }
 
@@ -1196,12 +1196,12 @@ void UpdateCameraMode4(void) {
     f32 waveY;
 
     CurrentShots[PlayerWindowToRender].fov = CurrentShots[PlayerWindowToRender].fovStart;
-    CurrentShots[PlayerWindowToRender].pos.x = JetSkis[PlayerWindowToRender].position.x + CurrentShots[PlayerWindowToRender].distance * (lbl_8025ACE8[0].x * JetSkis[PlayerWindowToRender].leftDir.x + lbl_8025ACE8[0].y * JetSkis[PlayerWindowToRender].upDir.x +
-                                                  lbl_8025ACE8[0].z * JetSkis[PlayerWindowToRender].forwardDir.x);
-    CurrentShots[PlayerWindowToRender].pos.y = JetSkis[PlayerWindowToRender].position.y + CurrentShots[PlayerWindowToRender].distance * (lbl_8025ACE8[0].x * JetSkis[PlayerWindowToRender].leftDir.y + lbl_8025ACE8[0].y * JetSkis[PlayerWindowToRender].upDir.y +
-                                                  lbl_8025ACE8[0].z * JetSkis[PlayerWindowToRender].forwardDir.y);
-    CurrentShots[PlayerWindowToRender].pos.z = JetSkis[PlayerWindowToRender].position.z + CurrentShots[PlayerWindowToRender].distance * (lbl_8025ACE8[0].x * JetSkis[PlayerWindowToRender].leftDir.z + lbl_8025ACE8[0].y * JetSkis[PlayerWindowToRender].upDir.z +
-                                                  lbl_8025ACE8[0].z * JetSkis[PlayerWindowToRender].forwardDir.z);
+    CurrentShots[PlayerWindowToRender].pos.x = JetSkis[PlayerWindowToRender].position.x + CurrentShots[PlayerWindowToRender].distance * (CameraMode4Dir.x * JetSkis[PlayerWindowToRender].leftDir.x + CameraMode4Dir.y * JetSkis[PlayerWindowToRender].upDir.x +
+                                                  CameraMode4Dir.z * JetSkis[PlayerWindowToRender].forwardDir.x);
+    CurrentShots[PlayerWindowToRender].pos.y = JetSkis[PlayerWindowToRender].position.y + CurrentShots[PlayerWindowToRender].distance * (CameraMode4Dir.x * JetSkis[PlayerWindowToRender].leftDir.y + CameraMode4Dir.y * JetSkis[PlayerWindowToRender].upDir.y +
+                                                  CameraMode4Dir.z * JetSkis[PlayerWindowToRender].forwardDir.y);
+    CurrentShots[PlayerWindowToRender].pos.z = JetSkis[PlayerWindowToRender].position.z + CurrentShots[PlayerWindowToRender].distance * (CameraMode4Dir.x * JetSkis[PlayerWindowToRender].leftDir.z + CameraMode4Dir.y * JetSkis[PlayerWindowToRender].upDir.z +
+                                                  CameraMode4Dir.z * JetSkis[PlayerWindowToRender].forwardDir.z);
     waveY = 40.0f + (CurrentWaterLevel + GetWaveHeightAt(CurrentShots[PlayerWindowToRender].pos.x, CurrentShots[PlayerWindowToRender].pos.z));
     if (CurrentShots[PlayerWindowToRender].pos.y < waveY) {
         CurrentShots[PlayerWindowToRender].pos.y = waveY;
@@ -1226,12 +1226,12 @@ void UpdateCameraMode5(void) {
     f32 waveY;
 
     CurrentShots[PlayerWindowToRender].fov = CurrentShots[PlayerWindowToRender].fovStart;
-    CurrentShots[PlayerWindowToRender].pos.x = JetSkis[PlayerWindowToRender].position.x + CurrentShots[PlayerWindowToRender].distance * (lbl_8025ACE8[1].x * JetSkis[PlayerWindowToRender].leftDir.x + lbl_8025ACE8[1].y * JetSkis[PlayerWindowToRender].upDir.x +
-                                                  lbl_8025ACE8[1].z * JetSkis[PlayerWindowToRender].forwardDir.x);
-    CurrentShots[PlayerWindowToRender].pos.y = JetSkis[PlayerWindowToRender].position.y + CurrentShots[PlayerWindowToRender].distance * (lbl_8025ACE8[1].x * JetSkis[PlayerWindowToRender].leftDir.y + lbl_8025ACE8[1].y * JetSkis[PlayerWindowToRender].upDir.y +
-                                                  lbl_8025ACE8[1].z * JetSkis[PlayerWindowToRender].forwardDir.y);
-    CurrentShots[PlayerWindowToRender].pos.z = JetSkis[PlayerWindowToRender].position.z + CurrentShots[PlayerWindowToRender].distance * (lbl_8025ACE8[1].x * JetSkis[PlayerWindowToRender].leftDir.z + lbl_8025ACE8[1].y * JetSkis[PlayerWindowToRender].upDir.z +
-                                                  lbl_8025ACE8[1].z * JetSkis[PlayerWindowToRender].forwardDir.z);
+    CurrentShots[PlayerWindowToRender].pos.x = JetSkis[PlayerWindowToRender].position.x + CurrentShots[PlayerWindowToRender].distance * (CameraMode5Dir.x * JetSkis[PlayerWindowToRender].leftDir.x + CameraMode5Dir.y * JetSkis[PlayerWindowToRender].upDir.x +
+                                                  CameraMode5Dir.z * JetSkis[PlayerWindowToRender].forwardDir.x);
+    CurrentShots[PlayerWindowToRender].pos.y = JetSkis[PlayerWindowToRender].position.y + CurrentShots[PlayerWindowToRender].distance * (CameraMode5Dir.x * JetSkis[PlayerWindowToRender].leftDir.y + CameraMode5Dir.y * JetSkis[PlayerWindowToRender].upDir.y +
+                                                  CameraMode5Dir.z * JetSkis[PlayerWindowToRender].forwardDir.y);
+    CurrentShots[PlayerWindowToRender].pos.z = JetSkis[PlayerWindowToRender].position.z + CurrentShots[PlayerWindowToRender].distance * (CameraMode5Dir.x * JetSkis[PlayerWindowToRender].leftDir.z + CameraMode5Dir.y * JetSkis[PlayerWindowToRender].upDir.z +
+                                                  CameraMode5Dir.z * JetSkis[PlayerWindowToRender].forwardDir.z);
     waveY = 40.0f + (CurrentWaterLevel + GetWaveHeightAt(CurrentShots[PlayerWindowToRender].pos.x, CurrentShots[PlayerWindowToRender].pos.z));
     if (CurrentShots[PlayerWindowToRender].pos.y < waveY) {
         CurrentShots[PlayerWindowToRender].pos.y = waveY;
@@ -1256,12 +1256,12 @@ void UpdateCameraMode6(void) {
     f32 waveY;
 
     CurrentShots[PlayerWindowToRender].fov = CurrentShots[PlayerWindowToRender].fovStart;
-    CurrentShots[PlayerWindowToRender].pos.x = JetSkis[PlayerWindowToRender].position.x + CurrentShots[PlayerWindowToRender].distance * (lbl_8025ACE8[2].x * JetSkis[PlayerWindowToRender].leftDir.x + lbl_8025ACE8[2].y * JetSkis[PlayerWindowToRender].upDir.x +
-                                                  lbl_8025ACE8[2].z * JetSkis[PlayerWindowToRender].forwardDir.x);
-    CurrentShots[PlayerWindowToRender].pos.y = JetSkis[PlayerWindowToRender].position.y + CurrentShots[PlayerWindowToRender].distance * (lbl_8025ACE8[2].x * JetSkis[PlayerWindowToRender].leftDir.y + lbl_8025ACE8[2].y * JetSkis[PlayerWindowToRender].upDir.y +
-                                                  lbl_8025ACE8[2].z * JetSkis[PlayerWindowToRender].forwardDir.y);
-    CurrentShots[PlayerWindowToRender].pos.z = JetSkis[PlayerWindowToRender].position.z + CurrentShots[PlayerWindowToRender].distance * (lbl_8025ACE8[2].x * JetSkis[PlayerWindowToRender].leftDir.z + lbl_8025ACE8[2].y * JetSkis[PlayerWindowToRender].upDir.z +
-                                                  lbl_8025ACE8[2].z * JetSkis[PlayerWindowToRender].forwardDir.z);
+    CurrentShots[PlayerWindowToRender].pos.x = JetSkis[PlayerWindowToRender].position.x + CurrentShots[PlayerWindowToRender].distance * (CameraMode6Dir.x * JetSkis[PlayerWindowToRender].leftDir.x + CameraMode6Dir.y * JetSkis[PlayerWindowToRender].upDir.x +
+                                                  CameraMode6Dir.z * JetSkis[PlayerWindowToRender].forwardDir.x);
+    CurrentShots[PlayerWindowToRender].pos.y = JetSkis[PlayerWindowToRender].position.y + CurrentShots[PlayerWindowToRender].distance * (CameraMode6Dir.x * JetSkis[PlayerWindowToRender].leftDir.y + CameraMode6Dir.y * JetSkis[PlayerWindowToRender].upDir.y +
+                                                  CameraMode6Dir.z * JetSkis[PlayerWindowToRender].forwardDir.y);
+    CurrentShots[PlayerWindowToRender].pos.z = JetSkis[PlayerWindowToRender].position.z + CurrentShots[PlayerWindowToRender].distance * (CameraMode6Dir.x * JetSkis[PlayerWindowToRender].leftDir.z + CameraMode6Dir.y * JetSkis[PlayerWindowToRender].upDir.z +
+                                                  CameraMode6Dir.z * JetSkis[PlayerWindowToRender].forwardDir.z);
     waveY = 40.0f + (CurrentWaterLevel + GetWaveHeightAt(CurrentShots[PlayerWindowToRender].pos.x, CurrentShots[PlayerWindowToRender].pos.z));
     if (CurrentShots[PlayerWindowToRender].pos.y < waveY) {
         CurrentShots[PlayerWindowToRender].pos.y = waveY;
@@ -1286,12 +1286,12 @@ void UpdateCameraMode7(void) {
     f32 waveY;
 
     CurrentShots[PlayerWindowToRender].fov = CurrentShots[PlayerWindowToRender].fovStart;
-    CurrentShots[PlayerWindowToRender].pos.x = JetSkis[PlayerWindowToRender].position.x + CurrentShots[PlayerWindowToRender].distance * (lbl_8025ACE8[3].x * JetSkis[PlayerWindowToRender].leftDir.x + lbl_8025ACE8[3].y * JetSkis[PlayerWindowToRender].upDir.x +
-                                                  lbl_8025ACE8[3].z * JetSkis[PlayerWindowToRender].forwardDir.x);
-    CurrentShots[PlayerWindowToRender].pos.y = JetSkis[PlayerWindowToRender].position.y + CurrentShots[PlayerWindowToRender].distance * (lbl_8025ACE8[3].x * JetSkis[PlayerWindowToRender].leftDir.y + lbl_8025ACE8[3].y * JetSkis[PlayerWindowToRender].upDir.y +
-                                                  lbl_8025ACE8[3].z * JetSkis[PlayerWindowToRender].forwardDir.y);
-    CurrentShots[PlayerWindowToRender].pos.z = JetSkis[PlayerWindowToRender].position.z + CurrentShots[PlayerWindowToRender].distance * (lbl_8025ACE8[3].x * JetSkis[PlayerWindowToRender].leftDir.z + lbl_8025ACE8[3].y * JetSkis[PlayerWindowToRender].upDir.z +
-                                                  lbl_8025ACE8[3].z * JetSkis[PlayerWindowToRender].forwardDir.z);
+    CurrentShots[PlayerWindowToRender].pos.x = JetSkis[PlayerWindowToRender].position.x + CurrentShots[PlayerWindowToRender].distance * (CameraMode7Dir.x * JetSkis[PlayerWindowToRender].leftDir.x + CameraMode7Dir.y * JetSkis[PlayerWindowToRender].upDir.x +
+                                                  CameraMode7Dir.z * JetSkis[PlayerWindowToRender].forwardDir.x);
+    CurrentShots[PlayerWindowToRender].pos.y = JetSkis[PlayerWindowToRender].position.y + CurrentShots[PlayerWindowToRender].distance * (CameraMode7Dir.x * JetSkis[PlayerWindowToRender].leftDir.y + CameraMode7Dir.y * JetSkis[PlayerWindowToRender].upDir.y +
+                                                  CameraMode7Dir.z * JetSkis[PlayerWindowToRender].forwardDir.y);
+    CurrentShots[PlayerWindowToRender].pos.z = JetSkis[PlayerWindowToRender].position.z + CurrentShots[PlayerWindowToRender].distance * (CameraMode7Dir.x * JetSkis[PlayerWindowToRender].leftDir.z + CameraMode7Dir.y * JetSkis[PlayerWindowToRender].upDir.z +
+                                                  CameraMode7Dir.z * JetSkis[PlayerWindowToRender].forwardDir.z);
     waveY = 40.0f + (CurrentWaterLevel + GetWaveHeightAt(CurrentShots[PlayerWindowToRender].pos.x, CurrentShots[PlayerWindowToRender].pos.z));
     if (CurrentShots[PlayerWindowToRender].pos.y < waveY) {
         CurrentShots[PlayerWindowToRender].pos.y = waveY;
