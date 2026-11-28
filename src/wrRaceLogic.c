@@ -333,7 +333,9 @@ s32 AddTurboMeter(s32 racer, s32 amount) {
     return result;
 }
 
-// TODO: registers and stack slots differ, and the frame is 8 bytes bigger than the original's
+// TODO: registers differ: the original loads each bound into its own register, where ours copies the
+// array address (`mr r5, r0`), and its absolute values are negated in place (ours copies with `fmr`).
+// `jetSki` is walked but never read: dropping it costs 90 in try_variants' count, so it may be a leftover.
 void InitRaceProgressAndScores(void) {
     s16 i;
     s16 j;
@@ -421,11 +423,19 @@ void InitRaceProgressAndScores(void) {
         if (buoy->initPosition.y > lbl_80691628) {
             lbl_80691628 = buoy->initPosition.y;
         }
-        x = buoy->initPosition.x >= 0.0f ? buoy->initPosition.x : -buoy->initPosition.x;
+        if (buoy->initPosition.x >= 0.0f) {
+            x = buoy->initPosition.x;
+        } else {
+            x = -buoy->initPosition.x;
+        }
         if (x > lbl_80691638) {
             lbl_80691638 = x;
         }
-        z = buoy->initPosition.y >= 0.0f ? buoy->initPosition.y : -buoy->initPosition.y;
+        if (buoy->initPosition.y >= 0.0f) {
+            z = buoy->initPosition.y;
+        } else {
+            z = -buoy->initPosition.y;
+        }
         if (z > lbl_80691638) {
             lbl_80691638 = z;
         }
@@ -443,11 +453,19 @@ void InitRaceProgressAndScores(void) {
         if (courseOut->position.z > lbl_80691628) {
             lbl_80691628 = courseOut->position.z;
         }
-        x = courseOut->position.x >= 0.0f ? courseOut->position.x : -courseOut->position.x;
+        if (courseOut->position.x >= 0.0f) {
+            x = courseOut->position.x;
+        } else {
+            x = -courseOut->position.x;
+        }
         if (x > lbl_80691638) {
             lbl_80691638 = x;
         }
-        z = courseOut->position.z >= 0.0f ? courseOut->position.z : -courseOut->position.z;
+        if (courseOut->position.z >= 0.0f) {
+            z = courseOut->position.z;
+        } else {
+            z = -courseOut->position.z;
+        }
         if (z > lbl_80691638) {
             lbl_80691638 = z;
         }
@@ -460,10 +478,11 @@ void InitRaceProgressAndScores(void) {
         lbl_80691628 = -lbl_8069162C;
     }
     lbl_80691624 = lbl_80691630 - lbl_80691634;
-    lbl_8069161C = 2048.0f + 1.4142f * lbl_80691638;
     lbl_80691620 = lbl_80691628 - lbl_8069162C;
+    lbl_8069161C = 2048.0f + 1.4142f * lbl_80691638;
 
-    for (i = 0, ctx = RaceContexts, jetSki = JetSkis; i < NumCharactersInRace; i++, ctx++, jetSki++) {
+    for (i = 0, jetSki = JetSkis; i < NumCharactersInRace; i++, jetSki++) {
+        ctx = &RaceContexts[i];
         ctx->bestLapNumber = 0;
         ctx->currentLap = 0;
         if (lbl_80690FE4 != 0 || (GameKind_80690fe6 != 0 && GameKind_80690fe6 != 7)) {
