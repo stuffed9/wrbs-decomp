@@ -587,8 +587,8 @@ static void InitJetSkiWake(void) {
 #define WAKE_CELL(x, z) ((((z) & 0xFF) << 8) + ((x) & 0xFF))
 
 // TODO: registers and scheduling differ everywhere, and the original uses fewer saved registers (r17-r31) and a
-// smaller frame. The original doesn't strength-reduce x0 + k in the border loops, and computes the switch value with
-// clrlwi and srawi, where ours uses rlwinm.
+// smaller frame. The original doesn't strength-reduce x0 + k in the border loops, and combines the switch value with
+// slwi and or, where ours uses rlwimi.
 void UpdateJetSkiWake(void) {
     s32 i;
     s32 j;
@@ -661,7 +661,9 @@ void UpdateJetSkiWake(void) {
             z = ski->position.z + scale * (JetSkiWakeArray.state.forwardOffset * ski->forwardDir.z);
             cellX = x >> 5;
             cellZ = z >> 5;
-            switch (((x & 0x1F) >> 4) | (((z & 0x1F) >> 4) << 1)) {
+            x &= 0x1F;
+            z &= 0x1F;
+            switch (((z >> 4) << 1) | (x >> 4)) {
             case 0:
                 cell0 = ((cellZ & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2) + (cellX & JetSkiWakeArray.state.gridMask);
                 cell1 = (((cellZ + 1) & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2) + (cellX & JetSkiWakeArray.state.gridMask);
