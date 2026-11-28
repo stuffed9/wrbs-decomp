@@ -6,13 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-337 functions: 131 open, 100 improved, 105 stuck, 1 data-blocked.
+336 functions: 128 open, 102 improved, 105 stuck, 1 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrAnimal | DrawAnimal | 23 | regs |  | 0x214 | 1 |  | open |  | TODO in the source |
-| wrRider | TriggerRivalBumpDodgeMaybe | 24 | struct | 23 | 0x2A4 | 1 |  | open |  | TODO in the source |
-| wrNameEntry | GenerateResultPasswordCode | 23 | regs |  | 0x570 | 1 |  | open |  | TODO in the source |
 | editMesh | DrawQvGeomSubMeshes | 24 | regs |  | 0xFC | 1 |  | open |  | TODO in the source |
 | waveBG | WaveBG_AddRippleRect | 54 | struct | 24 | 0x208 | 1 |  | open |  | TODO in the source |
 | wrMainMenu | DrawChampionshipMenuCourseSelectFadeOut | 28 | struct | 24 | 0x420 | 1 |  | open |  | TODO in the source |
@@ -204,6 +201,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wave | WavePatch_ComputeNormals | 65 | struct | 1 | 0x18C | 2 | 2026-11-27 | improved |  | 1 line with regs masked: col=start copy |
 | waveBG | WaveBGSpawnSweepingWaveFront | 1 | regs |  | 0x1EC | 2 | 2026-11-27 | improved |  | one add operand order |
 | MTHPMain | MTHPSetBuffer | 3 | struct | 1 | 0x270 | 2 | 2026-11-25 | improved |  | one ySize copy |
+| wrRider | TriggerRivalBumpDodgeMaybe | 2 | struct | 1 | 0x2A4 | 2 | 2026-11-28 | improved |  | TODO in the source |
 | editMesh | EditMeshMakeObjSetupDL | 32 | struct | 1 | 0x2F8 | 2 | 2026-11-25 | improved |  | local copy of obj: 2 lines left, see TODO |
 | wrRaceLogic | AwardStuntTurboMaybe | 8 | struct | 1 | 0x7DC | 2 | 2026-11-25 | improved |  | cancan branch mr, see rider-anim-last-frame |
 | wrSndArchive | LoadSndFileAsync | 2 | regs |  | 0x134 | 2 | 2026-11-28 | improved |  | prologue copy order only |
@@ -260,6 +258,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrParticleTypes | LaunchPSFireworkShells | 20 | regs |  | 0x2D0 | 2 | 2026-11-28 | improved |  | float registers only |
 | wrjetski | UpdateJetSkiAfterMove | 55 | struct | 20 | 0xC80 | 2 | 2026-11-28 | improved |  | volatile fell fixed; frame 8 too big |
 | waveDraw | UpdateWaterRadialGradientTexIncremental | 21 | regs |  | 0x5B8 | 2 | 2026-11-26 | improved | water-gradient | float regs (dist f11 vs f9) |
+| wrAnimal | DrawAnimal | 22 | regs |  | 0x214 | 2 | 2026-11-28 | improved |  | TODO in the source |
 | wrAudioVisualizer | AudioVisualizerDrawLine | 87 | struct | 43 | 0x1B8 | 2 | 2026-11-27 | improved |  | decl order, 98 to 87 |
 | mathUnk_80099F88 | BuildAxisAngleRotationMtx | 88 | struct | 56 | 0x1A8 | 2 | 2026-11-27 | improved |  | extra FPR saved |
 | wrMainMenu | DrawExhibitionCourseSelectFadeIn | 108 | struct | 96 | 0x2EC | 2 | 2026-11-28 | improved |  | CopyMovieFrame: copy above white like the original |

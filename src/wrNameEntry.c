@@ -957,7 +957,6 @@ void PasswordEntryDraw(void) {
     GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
 }
 
-// TODO: only registers differ, in the three unrolled copies of the initials loop (digit in r8, the sum in r6 then r7).
 // The password for the result of a race: the initials and the result packed in 10 bytes, scrambled and written as text
 void GenerateResultPasswordCode(void) {
     union {
@@ -968,8 +967,7 @@ void GenerateResultPasswordCode(void) {
     s32 i;
 
     memset(data.b, 0, sizeof(data.b));
-    initials = 0;
-    for (i = 0; i < 3; i++) {
+    for (initials = i = 0; i < 3; i++) {
         char c = lbl_80690C48[i];
         s32 digit;
 

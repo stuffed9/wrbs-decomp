@@ -1397,6 +1397,9 @@ void DrawAnimalPart(GeomStruct* part) {
 
 // TODO: registers only: start and numBatches - 1 are swapped (r31/r30), and the inner loop counters
 // use other registers (the original has a different one in each of the four loops).
+// `start = i = 0` fixed the order of the two `li` (23 -> 22). No effect: other names for the inner and
+// else loop counters (k, j), declaration orders of start/numBatches/i/j, `numBatches - 1 == i`.
+// Worse: a `last` local, `i + 1 == numBatches`.
 void DrawAnimal(s16 idx) {
     AnimalStruct* animal = &Animals[idx];
     s16 start;
@@ -1418,8 +1421,7 @@ void DrawAnimal(s16 idx) {
         remainder = numParts % 10;
         numBatches = remainder != 0 ? quot + 1 : quot;
         count = 10;
-        start = 0;
-        for (i = 0; i < numBatches; i++) {
+        for (start = i = 0; i < numBatches; i++) {
             if (i == numBatches - 1) {
                 count = remainder;
             }
