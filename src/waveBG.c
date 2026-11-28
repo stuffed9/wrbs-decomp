@@ -454,7 +454,7 @@ static void WaveBGResetEmitter(s32 i, s32 count) {
     WaveBGEmitterX[i] = 0.75f * (2048.0f * SinTable[(WaveBGEmitterHeading[i] + 0x400) & 0xFFF]);
     WaveBGEmitterY[i] = 0.75f * (2048.0f * SinTable[WaveBGEmitterHeading[i] & 0xFFF]);
     RNG_STEP();
-    WaveBGEmitterHeading[i] = WaveBGEmitterHeading[i] + (u8)RngState + 0x880;
+    WaveBGEmitterHeading[i] += (u8)RngState + 0x880;
     RNG_STEP();
     WaveBGEmitterSpeed[i] = (RngState & 7) + 8;
     RNG_STEP();
@@ -462,7 +462,9 @@ static void WaveBGResetEmitter(s32 i, s32 count) {
     WaveBGEmitterPhase[i] = 0;
 }
 
-// TODO: registers and the order of the heading sum and the speed loads differ; the pooled bases match.
+/// TODO: the original stores the streak's gx conversion to two stack slots (one fctiwz, read back twice) where ours
+// reads it once, which moves the later slots; the emitter loop's offset positions reuse the registers of gx and
+// gy in the original. Own locals for the streak loop changed nothing.
 void WaveBGUpdateRippleEmitters(s32 count) {
     RippleStreak* streak;
     SplashParticle* particle;
@@ -470,6 +472,7 @@ void WaveBGUpdateRippleEmitters(s32 count) {
     s32 gx;
     s32 gy;
     s32 idx;
+    s16 peak;
     f32 t;
     f32 sinPhase;
 
@@ -483,7 +486,7 @@ void WaveBGUpdateRippleEmitters(s32 count) {
     }
     for (i = 0; i < count; i++) {
         WaveBGEmitterPhase[i] += 0x40;
-        WaveBGEmitterHeading[i] = WaveBGEmitterSpeed[i] / 2 + WaveBGEmitterHeading[i] - 6;
+        WaveBGEmitterHeading[i] += WaveBGEmitterSpeed[i] / 2 - 6;
         WaveBGEmitterX[i] = (f32)WaveBGEmitterX[i] + (f32)WaveBGEmitterSpeed[i] * SinTable[(WaveBGEmitterHeading[i] + 0x400) & 0xFFF];
         WaveBGEmitterY[i] = (f32)WaveBGEmitterY[i] + (f32)WaveBGEmitterSpeed[i] * SinTable[WaveBGEmitterHeading[i] & 0xFFF];
         gx = WaveBGEmitterX[i] >> 4;
@@ -505,9 +508,9 @@ void WaveBGUpdateRippleEmitters(s32 count) {
         streak = &WaveBGStreaks[i];
         if (streak->timer >= 0) {
             t = (f32)(streak->duration - streak->timer) / (f32)streak->duration;
-            streak->timer--;
             gx = (f32)streak->x0 * (1.0f - t) + (f32)streak->x1 * t;
             gy = (f32)streak->y0 * (1.0f - t) + (f32)streak->y1 * t;
+            streak->timer--;
             if (gx > 1 && gx < RIPPLE_GRID_W - 2 && gy > 1 && gy < RIPPLE_GRID_H - 2) {
                 WaveBGRippleGrid[gy * RIPPLE_GRID_W + gx].height = streak->height;
                 WaveBGRippleGrid[gy * RIPPLE_GRID_W + gx].velocity = 0;
@@ -523,11 +526,12 @@ void WaveBGUpdateRippleEmitters(s32 count) {
                 gy = 0.5f + (f32)(particle->y1 * RIPPLE_GRID_H) / 480.0f;
                 if (gx > 1 && gx < RIPPLE_GRID_W - 2 && gy > 1 && gy < RIPPLE_GRID_H - 2) {
                     idx = gy * RIPPLE_GRID_W + gx;
-                    WaveBGRippleGrid[idx].height = particle->peak;
-                    WaveBGRippleGrid[(gy + 1) * RIPPLE_GRID_W + gx].height = particle->peak;
-                    WaveBGRippleGrid[(gy - 1) * RIPPLE_GRID_W + gx].height = particle->peak;
-                    WaveBGRippleGrid[idx - 1].height = particle->peak;
-                    WaveBGRippleGrid[idx + 1].height = particle->peak;
+                    peak = particle->peak;
+                    WaveBGRippleGrid[idx].height = peak;
+                    WaveBGRippleGrid[(gy + 1) * RIPPLE_GRID_W + gx].height = peak;
+                    WaveBGRippleGrid[(gy - 1) * RIPPLE_GRID_W + gx].height = peak;
+                    WaveBGRippleGrid[idx - 1].height = peak;
+                    WaveBGRippleGrid[idx + 1].height = peak;
                     WaveBGRippleGrid[idx].velocity = 0;
                     WaveBGRippleGrid[(gy + 1) * RIPPLE_GRID_W + gx].velocity = 0;
                     WaveBGRippleGrid[(gy - 1) * RIPPLE_GRID_W + gx].velocity = 0;
@@ -905,6 +909,8 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
 
 // TODO: the brush clamps are scheduled differently (our `WaveBGBrushY -= dy` comes first), as in
 // WaveBGUpdateTitleScreen; the ring loop's two int-to-float slots are swapped, and registers differ.
+// Tried with no change: WaveBGBrushY -= dy before the X clamp, WaveBGBrushY = WaveBGBrushY - dy, s16 dx and dy,
+// the ring's y before x.
 void WaveBGUpdateLoadingScreen(void) {
     s32 x;
     s32 y;
