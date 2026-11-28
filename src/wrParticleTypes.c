@@ -206,7 +206,10 @@ void MoveRainParticles(ParticleSystem* ps) {
     DCStoreRangeNoSync(ps->posBufs[PSPosBufferIdx], 2 * sizeof(Vec) * ps->desc.maxParticles);
 }
 
-// TODO: registers of start, end and count, and the frame padding is a guess
+// TODO: registers only, and the frame padding is a guess: ps shares r29 with count in the original (ours r30, with
+// end), and maxParticles / n and PlayerWindowToRender are in r6 and r5 (ours r0 and r6), the same as in
+// DrawSnowParticles. Tried: every order of the five int declarations, the mullw operands swapped, a perPlayer or
+// window local, end inlined or set later, rewrite_search.
 void DrawRainParticles(ParticleSystem* ps) {
     u8 _[0x90];
     Mtx view;
@@ -401,6 +404,7 @@ void MoveSnowParticles(ParticleSystem* ps) {
 
 // TODO: only the two registers of the mullw of start differ (max / n in r4 and the player in r3, ours swapped).
 // Tried: operands swapped, a local for NumHumanPlayers, count first, casts, s32 start/end, u32 i, rewrite_search: no change.
+// A perPlayer local (as in the move functions) is worse, and 3 minutes of permuter gave only noise.
 void DrawSnowParticles(ParticleSystem* ps) {
     PSParticle* particles;
     u32 start;
@@ -497,7 +501,8 @@ void RespawnTumblingParticles(ParticleSystem* ps) {
 }
 
 // TODO: only the registers of the PlayerWindowToRender and PSPosBufferIdx loads differ (r0/r5 swapped);
-// rewrite_search and reordering the jetSki/p/x/z/positions statements didn't help
+// rewrite_search, every order of the jetSki/p/x/z/positions statements, JetSkis[...] without jetSki, the bounds
+// written in the compare, and particles[i] indexing didn't help
 void MoveTumblingParticles(ParticleSystem* ps) {
     u8 _[8];
     Vec wind = { 0.0f, 0.0f, 0.0f };
