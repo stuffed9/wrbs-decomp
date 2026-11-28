@@ -7,6 +7,11 @@
 // The movie player, built on the early THP decoder library. The .mvm files are not standard THP
 // (see docs/MVM movie format.md): a small header, a frame table and baseline JPEG frames.
 
+// TODO: MTHPAdvanceFrameAndDecode calls MTHPDecodeCurrentFrame (11 statements, defined above it) with a bl.
+// This pragma matches that, as in wrSetCourse, but it is a deduction: no other call in the file tells.
+// `-inline noauto` matches the same, and no compiler version or flag explains the PAD_STACK(8)s.
+#pragma auto_inline off
+
 #define MOVIE_LOOP 0x01
 #define MOVIE_DRAW_LOWER 0x04 // draw 0x28 pixels lower
 #define MOVIE_MANUAL_START 0x80 // don't start playing when the first frame is buffered
@@ -493,13 +498,11 @@ void MTHPSetLoop(MTHPPlayer* p, s32 loop) {
     p->loop = loop;
 }
 
-// TODO: registers differ (the original keeps p in r28 and needDecode in r27, which it also reuses as the constant 0
-// for the 64-bit add) and the frame is 8 bytes bigger (PAD_STACK).
 BOOL MTHPAdvanceFrameAndDecode(MTHPPlayer* p) {
     BOOL enabled;
     BOOL needDecode = FALSE;
-    s32 i;
     s32 ready;
+    s32 i;
     PAD_STACK(8);
 
     enabled = OSDisableInterrupts();

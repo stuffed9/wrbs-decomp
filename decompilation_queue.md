@@ -6,13 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-307 functions: 31 open, 150 improved, 126 stuck, 0 data-blocked.
+306 functions: 28 open, 152 improved, 126 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrBuoy | PrepareRacerAheadIndicator | 150 | struct | 42 | 0x620 | 1 |  | open |  | TODO in the source |
-| MTHPMain | MTHPAdvanceFrameAndDecode | 118 | struct | 46 | 0x268 | 1 |  | open |  | TODO in the source |
-| wrFreeRoam | DrawFreeRoamMapMaybe | 156 | struct | 46 | 0x644 | 1 |  | open |  | TODO in the source |
 | wrRider | UpdateRiderJointSpringsMaybe | 258 | struct | 46 | 0x6A4 | 1 |  | open |  | TODO in the source |
 | waveDraw | WavePatch_ComputeRefractionTexCoordsAndTangents | 100 | struct | 58 | 0x9DC | 1 |  | open |  | TODO in the source |
 | wrAnim | ResetSomething_8004d27c | 53 | struct | 60 | 0xF8 | 1 |  | open |  | TODO in the source |
@@ -159,6 +156,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrStream | AdpDecodeStereo | 65 | struct | 12 | 0x178 | 2 | 2026-11-28 | improved |  | TODO in the source |
 | wrAudioVisualizer | AudioVisualizerInit | 12 | regs |  | 0x28C | 2 | 2026-11-23 | improved | texel-copy-loop | registers only, GetTexel colouring |
 | wrNameEntry | PasswordEntryUpdate | 30 | struct | 12 | 0x564 | 2 | 2026-11-28 | improved |  | frame 8 short, r29-r31 rotation |
+| wrBuoy | PrepareRacerAheadIndicator | 20 | struct | 12 | 0x620 | 2 | 2026-11-29 | improved |  | TODO in the source |
 | waveDraw | InitWaterRadialGradientTex | 14 | regs |  | 0x440 | 2 | 2026-11-26 | improved | water-gradient | float regs (dist f11 vs f9) |
 | wrMainMenu | CourseSelectMultiplayerUpdate | 35 | struct | 14 | 0x58C | 2 | 2026-11-28 | improved |  | buttons pointer; &GameKind not kept |
 | wrMainMenu | DrawMultiplayerStuntModeCourseSelect | 32 | struct | 15 | 0x2A4 | 2 | 2026-11-28 | improved |  | TODO in the source |
@@ -202,6 +200,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wave | GetWaveHeightAt_OverlappingZones | 207 | struct | 82 | 0x61C | 2 | 2026-11-29 | improved |  | frame 8 short, scheduling |
 | wave | GetWaveHeightAt_SingleZone | 207 | struct | 82 | 0x6E4 | 2 | 2026-11-29 | improved |  | frame 8 short, scheduling |
 | waveBG | WaveBGDrawVariantA | 247 | struct | 87 | 0x1244 | 2 | 2026-11-28 | improved |  | TODO in the source |
+| wrFreeRoam | DrawFreeRoamMapMaybe | 88 | regs |  | 0x644 | 2 | 2026-11-29 | improved |  | registers only |
 | wrMainMenu | DrawExhibitionCourseSelectFadeIn | 108 | struct | 96 | 0x2EC | 2 | 2026-11-28 | improved |  | CopyMovieFrame: copy above white like the original |
 | wrMainMenu | DrawFreeRoamCourseSelectFadeIn | 108 | struct | 100 | 0x284 | 2 | 2026-11-28 | improved |  | CopyMovieFrame: copy above white like the original |
 | wrRiderPlayer | RiderUpdateNormal | 146 | struct | 100 | 0x15D8 | 2 | 2026-11-26 | improved |  | blend local like RiderUpdateNormalCpu |

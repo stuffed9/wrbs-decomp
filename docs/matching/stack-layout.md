@@ -14,6 +14,10 @@ Where locals go:
   Either direction can be right: UpdateCameraMode17 matched with its `f32` locals before its `Vec`s and `Mtx`, UpdateCameraMode0 to 12 with the `Vec`s and `Mtx` first.
 - **Block-scope locals moved to the top of the function, declared before a `GXTexObj`, moved it 4 bytes down and fixed the registers of the loop.**
   Seen here: `s16 dx; s16 dy; u8* tex; u8* buf;` declared in the inner loop's block put `texObj` 4 bytes too high; declared at the top before `texObj` (and assigned in the loop), both functions matched (SaveOrRestoreStrongwaterKeepOverlayTexPatch 2 wrong lines to 0, ApplyStrongwaterKeepOverlayTexPatch 70 to 0).
+- **A 4-byte gap between two stack objects in the original, where ours has a 4-byte object of its own below the lowest one, is scalar locals declared between those two objects.**
+  Seen here: six `s16` locals (set from float-to-int conversions and clamps, all in registers) declared between `Mtx44 proj` and `GXColor color` put the gap where the original has it and every `r1` offset right (DrawFreeRoamMapMaybe, part of 156 wrong lines to 88).
+  Declared below the last `Mtx`, our extra object sat under it; moving `mapTex` or an `f32` local there changed nothing.
+  The same move did nothing for DrawFreeRoamCompass's `PAD_STACK(4)`.
 - **A `GXTexObj` at the bottom of the frame (`0x8`) where ours is above a `PAD_STACK`: declare it in the block that uses it.**
   Seen here: `GXTexObj texObj;` inside `if (waveAmpPaths[CourseId] != NULL) { ... }`, with `PAD_STACK(16)` still at the top, moved it from `0x18` to `0x8` (InitOceanWaves).
   Declared at the top but after `texObj`, ApplyStrongwaterKeepOverlayTexPatch scored 6.
@@ -61,7 +65,7 @@ Padding and unexplained gaps:
   The cause is not found yet there.
   Seen here in UpdateTutorialMenu, where they were two `f32` locals that live in registers: `blend = TutorialHighlightBlend; invBlend = 1.0f - blend;` before three `A.r * invBlend + B.r * blend` lines (45 wrong lines to 0).
   They also loaded `1.0f` before the blend, as the original does; `u8 _[8];` first or only the `blend` local each left 28.
-  Seen here in UpdateFreeRoamMapIconRotation, DrawFreeRoamCompass, DrawJetSkiGroundTracks and (between two locals) DrawFreeRoamMapMaybe: the original's locals sit 4 bytes higher than ours, and `PAD_STACK(4)` fixes the offsets.
+  Seen here in UpdateFreeRoamMapIconRotation, DrawFreeRoamCompass and DrawJetSkiGroundTracks: the original's locals sit 4 bytes higher than ours, and `PAD_STACK(4)` fixes the offsets.
   The cause is not found: `Vec`/`Mtx` locals are not it, since the rider state machines (wrRiderPlayer.c, wrRiderCpu.c) have the same gap without them.
   In wrRiderCpu.c, 9 functions are 8 bytes short and `PAD_STACK(4)` after the declarations matches all of them.
   In RiderUpdateFallenCpu the frame size was already right but its `volatile s8` sat 4 bytes low: `PAD_STACK(4)` matched, `PAD_STACK(8)` and `u8 _[4];` as the first local did not.

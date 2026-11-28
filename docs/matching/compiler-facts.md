@@ -63,6 +63,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `OSAlloc(20 * sizeof(Mtx) * NumHumanPlayers)` (InitJetSkiMemory, 10 wrong lines to 6, the rest data offsets).
 - **MWCC factors a common integer factor out of two products added in one expression, `a * x + a * y` to `a * (x + y)`** (`remove_common_op` in `IroTransform.c`, any operand order); a `mullw` per term followed by an `add` chain means the terms were added in separate statements.
   Seen here: the bilinear sums `h = (32 - fz) * (...); h += (32 - fz) * (...); h += fz * (...); h += fz * (...);` in place of one expression (WavePatch_SetJetSkiWakeHeights 144 wrong lines to 51, WavePatch_AddOceanHeights 183 to 144, GetWakeHeightAt 82 to 14).
+- **The same `add rT, rA, rB` done twice for two statements means the source's sums didn't share that subexpression**: `a + b - 16` and `a + b + 16` compute `a + b` once.
+  Seen here: `iconX0 = mapX - 0x10 + left; iconX1 = mapX + 0x10 + left;` gave the original's two `add`s, where `mapX + left - 0x10` gave one (DrawFreeRoamMapMaybe, 3 wrong lines with registers masked to 0); `mapX + (left - 0x10)` and `left + (mapX - 0x10)` gave the same code.
 - **`add rT, rA, rB; add rD, rX, rT` (the two products added first, then the variable) is `x + a * b + c * d` with no parentheses; `x + (a * b + c * d)` gives `add rT, rB, rX; add rD, rA, rT`.**
   Seen here: `cornerX[3] = cornerX[0] + sin1 * (w + 2 * pad) + sin2 * (h + 2 * pad);` and its five siblings (WaveGenInit, 316 wrong lines to 203).
 - **`clrlwi r0, r3, 24; xoris r0, r0, 0x8000` before an int-to-float conversion is `x & 0xFF`, not a `(u8)` cast.**

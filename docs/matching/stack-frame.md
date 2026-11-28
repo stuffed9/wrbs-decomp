@@ -62,7 +62,7 @@ What reserves a slot:
 - **A `GXColor` local passed by value keeps an unused slot where it is declared**, and the argument copy goes at the bottom of the frame.
   Seen here: the "4 unknown bytes" between `tmp` and `camForward` were `fogColor2` declared there, with no padding needed (DrawLighthouse).
   Try this first for the other unexplained 4-byte gaps with GX colors.
-  It didn't help in DrawFreeRoamMapMaybe: there the frame grows, because ours has its own 4-byte object above the argument copies.
+  It didn't help in DrawFreeRoamMapMaybe, where the gap was the slot of scalar locals declared there (see [stack-layout.md](stack-layout.md)).
 - Each int-to-float conversion site reserves 8 bytes (SMS).
 - **A ternary costs a 4-byte slot**: `sx = scaleX <= 0.0f ? 0.1f : scaleX;` twice made the frame 8 bytes too big, and the same as `if (scaleX <= 0.0f) { sx = 0.1f; } else { sx = scaleX; }` matched, 126 wrong lines to 20 (DrawSpriteScaledCenteredTinted).
   The branch order is the same both ways, so the frame is what tells them apart.

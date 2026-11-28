@@ -30,6 +30,7 @@ The original authors also copied code by hand, so don't assume every repeated bl
 - **A `bl` to a small function defined earlier in the file.**
   Seen here: `FreeJumps` calls `FreeJumpQv` (10 statements) through `bl`, and the same for `GetBuoyChainGroupFromSubtype` in `LoadStuntLayoutFromBlock`.
   `#pragma auto_inline off` at the top of the file matches them and still inlines `extern inline` functions like `sqrtf` (wrSetCourse); it is a deduction, not proof.
+  Check the callees before reading the registers: MTHPAdvanceFrameAndDecode had a `TODO` that said "registers differ" while our build inlined `MTHPDecodeCurrentFrame` (11 statements), and the pragma took it from 118 wrong lines to 0 with a declaration swap.
 - **`#pragma dont_inline`** applies to the whole function and also stops that function from being inlined.
   It hides a real cause, so treat it as a placeholder, never as a fix.
 - **Inlined code tells you which TU a function is in.**

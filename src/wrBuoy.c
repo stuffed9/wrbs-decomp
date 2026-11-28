@@ -1713,41 +1713,40 @@ void InitRacerAheadIndicator(void) {
 }
 
 // Picks the racer just ahead of the player, among those in view, and shows their rank above them.
-// TODO: the original frame is 8 bytes smaller, and registers.
+// TODO: 20 lines left. The frame is 8 bytes too big (inView at 0x54, the original's at 0x4c):
+// splitting the sqrtf initializers, the ternary as an if, and no `cam` pointer didn't change it.
+// The 3D distances put ey and ez in swapped float registers, and `i = 0` is scheduled after `best = -1`.
 void PrepareRacerAheadIndicator(void) {
     s32 inView[MAX_RACERS];
-    RaceContext* ctx;
-    JetSki* jetSki;
     s32 i;
     s32 best;
     s32 bestRank;
 
-    ctx = RaceContexts;
-    jetSki = JetSkis;
-    for (i = 0; i < NumCharactersInRace; ctx++, jetSki++, i++) {
+    for (i = 0; i < NumCharactersInRace; i++) {
         RankIndicatorVisible[PlayerWindowToRender][i] = 0;
         inView[i] = 0;
-        if (PlayerWindowToRender != i && ctx->rank <= RaceContexts[PlayerWindowToRender].rank && !ctx->raceFinished
-            && !ctx->retireStatus) {
-            f32 dx = jetSki->position.x - Cameras[PlayerWindowToRender].camPos.x;
-            f32 dz = jetSki->position.z - Cameras[PlayerWindowToRender].camPos.z;
+        if (PlayerWindowToRender != i && RaceContexts[i].rank <= RaceContexts[PlayerWindowToRender].rank
+            && !RaceContexts[i].raceFinished && !RaceContexts[i].retireStatus) {
+            f32 dx = JetSkis[i].position.x - Cameras[PlayerWindowToRender].camPos.x;
+            f32 dz = JetSkis[i].position.z - Cameras[PlayerWindowToRender].camPos.z;
             f32 dist = sqrtf(dx * dx + dz * dz);
+            f32 dot;
 
             if (dist > 0.0f) {
                 dx /= dist;
                 dz /= dist;
             }
-            if (dist < 2048.0f
-                && dx * Cameras[PlayerWindowToRender].field13_0x70 + dz * Cameras[PlayerWindowToRender].field14_0x74 > 0.7f) {
+            dot = dx * Cameras[PlayerWindowToRender].field13_0x70 + dz * Cameras[PlayerWindowToRender].field14_0x74;
+            if (dist < 2048.0f && dot > 0.7f) {
                 inView[i] = 1;
             }
             if (inView[i]) {
                 if (RacerAheadFrames[PlayerWindowToRender][i] < 0x1FF) {
                     RacerAheadFrames[PlayerWindowToRender][i]++;
                 } else {
-                    f32 ex = Cameras[PlayerWindowToRender].camPos.x - jetSki->position.x;
-                    f32 ey = Cameras[PlayerWindowToRender].camPos.y - jetSki->position.y;
-                    f32 ez = Cameras[PlayerWindowToRender].camPos.z - jetSki->position.z;
+                    f32 ex = Cameras[PlayerWindowToRender].camPos.x - JetSkis[i].position.x;
+                    f32 ey = Cameras[PlayerWindowToRender].camPos.y - JetSkis[i].position.y;
+                    f32 ez = Cameras[PlayerWindowToRender].camPos.z - JetSkis[i].position.z;
                     f32 d = sqrtf(ex * ex + ey * ey + ez * ez);
 
                     RacerAheadFrames[PlayerWindowToRender][i] = d >= 1024.0f ? 0 : RacerAheadFrames[PlayerWindowToRender][i];
@@ -1760,9 +1759,9 @@ void PrepareRacerAheadIndicator(void) {
 
     best = -1;
     bestRank = -1;
-    for (i = 0, ctx = RaceContexts; i < NumCharactersInRace; i++, ctx++) {
-        if (inView[i] && ctx->rank > bestRank) {
-            bestRank = ctx->rank;
+    for (i = 0; i < NumCharactersInRace; i++) {
+        if (inView[i] && RaceContexts[i].rank > bestRank) {
+            bestRank = RaceContexts[i].rank;
             best = i;
         }
     }
@@ -1770,12 +1769,14 @@ void PrepareRacerAheadIndicator(void) {
         return;
     }
     if (RacerAheadFrames[PlayerWindowToRender][best] >= 120) {
-        s32 second = -1;
-        s32 secondRank = -1;
+        s32 secondRank;
+        s32 second;
 
-        for (i = 0, ctx = RaceContexts; i < NumCharactersInRace; i++, ctx++) {
-            if (inView[i] && ctx->rank < bestRank && ctx->rank > secondRank) {
-                secondRank = ctx->rank;
+        second = -1;
+        secondRank = -1;
+        for (i = 0; i < NumCharactersInRace; i++) {
+            if (inView[i] && RaceContexts[i].rank < bestRank && RaceContexts[i].rank > secondRank) {
+                secondRank = RaceContexts[i].rank;
                 second = i;
             }
         }
@@ -1805,7 +1806,7 @@ void PrepareRacerAheadIndicator(void) {
         }
         RankIndicatorVisible[PlayerWindowToRender][best] = 1;
         cam = &Cameras[PlayerWindowToRender];
-        scale = dist * (1.0f / 128);
+        scale = dist / 128;
         fwdX = -cam->camForward.x;
         fwdY = -cam->camForward.y;
         fwdZ = -cam->camForward.z;
@@ -1819,7 +1820,7 @@ void PrepareRacerAheadIndicator(void) {
             upZ = 1.0f;
         }
         MTXLookAt2(RankIndicatorMtx[PlayerWindowToRender][best], fwdX, fwdY, fwdZ, upX, upY, upZ,
-                   JetSkis[best].position.x, dist * (1.0f / 32) + (56.0f + JetSkis[best].position.y),
+                   JetSkis[best].position.x, dist / 32 + (56.0f + JetSkis[best].position.y),
                    JetSkis[best].position.z);
         PSMTXConcat(CurViewMtx, RankIndicatorMtx[PlayerWindowToRender][best], m);
         RankIndicatorMtx[PlayerWindowToRender][best][0][0] = m[0][0] * scale;

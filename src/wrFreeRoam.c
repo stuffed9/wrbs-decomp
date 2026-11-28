@@ -159,28 +159,30 @@ void UpdateFreeRoamMapIconRotation(void) {
     }
 }
 
-// TODO: nonmatching. The original has 4 bytes of unknown stack space between `color` and `proj`, and schedules the
-// pos.x / pos.y computation differently (the UpdateFreeRoamMapIconRotation and DrawFreeRoamCompass frames also have 4 unknown bytes).
+// TODO: only registers differ: the original gives left, right and bottom r31 to r29, ours r22 to r20, and every
+// other saved register is 3 lower. The s16 locals must be declared between `proj` and `color` (one of them has the
+// original's 4-byte slot there), and `v` gives the original's load order. s32 `left` scores better but adds an extsh.
 void DrawFreeRoamMapMaybe(s32 y) {
     s16 left;
     s16 right;
     s16 bottom;
     s16 mapW;
     s16 mapH;
+    GXTexObj* mapTex = &FreeRoamMapTexObjs[MAP_TEX_MAP];
     Mtx posMtx;
     Mtx44 proj;
-    GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
-    Vec pos;
-    Mtx rot;
-    Mtx trans;
-    Mtx tmp;
-    GXTexObj* mapTex = &FreeRoamMapTexObjs[MAP_TEX_MAP];
     s16 mapX;
     s16 mapY;
     s16 iconX0;
     s16 iconX1;
     s16 iconY0;
     s16 iconY1;
+    f32 v;
+    GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
+    Vec pos;
+    Mtx rot;
+    Mtx trans;
+    Mtx tmp;
 
     mapW = GXGetTexObjWidth(mapTex);
     mapH = GXGetTexObjHeight(mapTex);
@@ -251,10 +253,11 @@ void DrawFreeRoamMapMaybe(s32 y) {
     pos.x = JetSkis[0].position.x;
     pos.y = 0.0f;
     pos.z = JetSkis[0].position.z;
+    v = (pos.z - FreeRoamMapBoundsArray[CourseId].minZ) /
+        (FreeRoamMapBoundsArray[CourseId].maxZ - FreeRoamMapBoundsArray[CourseId].minZ);
     pos.x = (pos.x - FreeRoamMapBoundsArray[CourseId].minX) /
             (FreeRoamMapBoundsArray[CourseId].maxX - FreeRoamMapBoundsArray[CourseId].minX);
-    pos.y = (pos.z - FreeRoamMapBoundsArray[CourseId].minZ) /
-            (FreeRoamMapBoundsArray[CourseId].maxZ - FreeRoamMapBoundsArray[CourseId].minZ);
+    pos.y = v;
     pos.z = 0.0f;
     MTXTrans(trans, -0.5f, -0.5f, 0.0f);
     MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * -FreeRoamMapRotAdjusts[CourseId]);
@@ -265,8 +268,8 @@ void DrawFreeRoamMapMaybe(s32 y) {
 
     mapX = 0.5f + pos.x * mapW;
     mapY = 0.5f + pos.y * mapH;
-    iconX0 = mapX + left - 0x10;
-    iconX1 = mapX + left + 0x10;
+    iconX0 = mapX - 0x10 + left;
+    iconX1 = mapX + 0x10 + left;
     iconY0 = mapY + 0x24;
     iconY1 = mapY + 0x44;
     // Keep the icon inside the map
