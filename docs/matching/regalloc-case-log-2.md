@@ -71,6 +71,8 @@ By hand.
 `rewrite_search.py` tries ternary against `if`; the variable choices are by hand.
 
 - **A clamp with the `fmr` before the compare is a ternary**: `scale = scale < 0.3f ? 0.3f : scale;` (UpdateGhostAnimal); with the `fmr` in a branch of its own, `scale = scale <= 0.0f ? 0.1f : scale;` (DrawTextScaled).
+- **A float clamp computed into a scratch register and copied with `fmr` before the compare, where the original computes it straight into the variable's register, is an assignment in the condition**: `if ((div = 1.0f + 40.0f * turn) < 1.0f) { div = 1.0f; }` dropped the `fmr` that `div = ...; if (div < 1.0f) div = 1.0f;` had (UpdateJetSkiSprayParticles, 268 to 262).
+  It didn't help `dy` in UpdateJetSkiNozzleJet; the same spelling is in wrAnim (`if ((lenSq = ...) != 0.0f)`).
 - **A clamp with `mr` between the compare and the branch is two variables**: `c = x; idx = c; if (c >= 8) idx = 0;` (OpeningStateInit).
 - **A parameter clamped in `r3` and copied to a saved register after the clamp (`addi r31, r3, 0`) is a clamped parameter copied into a second local**: `if (index < 0) index = 0; else if (...) ...; window = index;` (DrawWater, 10 to 0); the clamp in place, as a ternary chain or as an inline `ClampWindow()` did not move it.
 - **A branchless clamp in `r3` that feeds a multiply, while ours computes it in `r0`, is a clamped parameter assigned in place**: `fadeAlpha = CLAMP_256(fadeAlpha); color1.a = (color1.a * fadeAlpha) >> 8;`, not the clamp inside the product (DrawTexturedPanelWithOverlayMaybe_800d5574, 14 to 0; a new `alpha` local made it worse).
