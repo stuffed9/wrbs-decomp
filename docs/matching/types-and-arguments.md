@@ -27,6 +27,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Fix the declared type (of a parameter, a return value, a local, a field) before you add a cast (SMS).
 - **A bit test kept in a register and tested again compares like its type**: `rlwinm. r4, r3, 0, 22, 22` then a later `cmpwi r4, 0` is a signed bitfield; with a `u32` it is `cmplwi`.
   Seen here: `ButtonDownBitfield[0] & PAD_BUTTON_B` tested twice in CharacterCustomizeUpdate matched with `extern s32 ButtonDownBitfield[4]` (as wrAudioVisualizer.c declares it), 1 wrong line to 0, no other function of wrMainMenu changed.
+- **A color packed with `clrlslwi` and two `rlwimi` instead of three `slwi` and two `or` has `u8` components.**
+  Seen here: `u8 r, g, b;` set from float expressions, then `r << 24 | g << 16 | b << 8 | 0xFF`, matched where `s32` components gave the `slwi`/`or` form (DrawLapSplitVsRecord; the same line in DrawLapSplitDiff matches with `s32`).
 - **A cast on a store**: `clrlwi r0, r3, 24; sth r0` after a call is `field = (u8)f();`; without the cast, MWCC stores `r3` directly (SMS).
 - **Redundant casts are not free**: `((u16)x & 0xFFF0)` emits a dead `rlwinm` that the scheduler sees before MWCC removes it, and that changes registers (SMS).
   Casts between pointer types change nothing.

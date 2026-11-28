@@ -1168,9 +1168,6 @@ void DrawLapTextMultiplayerHUD(s32 player) {
 
 // Draws the split against the course record (a third of the record time per lap) at the start of laps 2 and 3,
 // while the lap banner is up.
-// TODO: control flow: the original branches with `cror; beq` on the timer test, with `bne; b end` on the lap 1
-// test, and puts the lap 3 doubling and the lap 2 branch in other blocks.
-// Tried `<= 1.0f` negated, an empty `if` for lap 1, `!= 1` around the body, and `str` sizes.
 void DrawLapSplitVsRecord(void) {
     TimeRecord record;
     s32 split;
@@ -1180,65 +1177,63 @@ void DrawLapSplitVsRecord(void) {
     s32 sec;
     s32 frac;
     u32 color;
-    s32 g;
-    s32 r;
-    s32 b;
+    u8 g;
+    u8 r;
+    u8 b;
 
-    if (!(LapBannerTimerP1 <= 1.0f)) {
-        if (RaceContexts[0].currentLap == 1) {
-            return;
-        }
-        if (CourseDifficulty == 0) {
-            record = BestTimeRecordsNormal[CourseId][0];
-        } else if (CourseDifficulty == 1) {
-            record = BestTimeRecordsHard[CourseId][0];
-        } else {
-            record = BestTimeRecordsExpert[CourseId][0];
-        }
-        split = record.timeMs / 3;
-        if (RaceContexts[0].currentLap == 3) {
-            split += split;
-        }
-        if (RaceContexts[0].currentLap == 2) {
-            diff = RaceContexts[0].lapTimes[0] - split;
-        } else {
-            diff = RaceContexts[0].lapTimes[0] + RaceContexts[0].lapTimes[1] - split;
-        }
-        if (diff > 0) {
-            str[0] = '+';
-        } else {
-            str[0] = '-';
-            diff = -diff;
-        }
-        min = diff / 1000 / 60;
-        sec = diff / 1000 % 60;
-        frac = diff % 1000;
-        str[1] = min + '0';
-        str[2] = '\'';
-        str[3] = sec / 10 + '0';
-        str[4] = sec % 10 + '0';
-        str[5] = '"';
-        str[6] = frac / 100 + '0';
-        if (diff == 0) {
-            str[7] = str[8] = '0';
-        } else if (diff == 599999) {
-            str[7] = str[8] = '9';
-        } else {
-            str[7] = frac % 100 / 10 + '0';
-            str[8] = frac % 10 + '0';
-        }
-        str[9] = '\0';
-        SetFont(8);
-        r = 255.0f * (1.0f - HudPulseFactor) + 80.0f * HudPulseFactor;
-        g = 200.0f * (1.0f - HudPulseFactor) + 80.0f * HudPulseFactor;
-        b = 0.0f * (1.0f - HudPulseFactor) + 80.0f * HudPulseFactor;
-        if (TransitionStateMaybe == -1) {
-            color = r << 24 | g << 16 | b << 8 | 0xFF;
-        } else {
-            color = 0xFFF829FF;
-        }
-        DrawText(272, 160, color, str);
+    if (LapBannerTimerP1 <= 1.0f || RaceContexts[0].currentLap == 1) {
+        return;
     }
+    if (CourseDifficulty == 0) {
+        record = BestTimeRecordsNormal[CourseId][0];
+    } else if (CourseDifficulty == 1) {
+        record = BestTimeRecordsHard[CourseId][0];
+    } else {
+        record = BestTimeRecordsExpert[CourseId][0];
+    }
+    split = record.timeMs / 3;
+    if (RaceContexts[0].currentLap == 3) {
+        split += split;
+    }
+    if (RaceContexts[0].currentLap == 2) {
+        diff = RaceContexts[0].lapTimes[0] - split;
+    } else {
+        diff = RaceContexts[0].lapTimes[0] + RaceContexts[0].lapTimes[1] - split;
+    }
+    if (diff > 0) {
+        str[0] = '+';
+    } else {
+        str[0] = '-';
+        diff = -diff;
+    }
+    min = diff / 1000 / 60;
+    sec = diff / 1000 % 60;
+    frac = diff % 1000;
+    str[1] = min + '0';
+    str[2] = '\'';
+    str[3] = sec / 10 + '0';
+    str[4] = sec % 10 + '0';
+    str[5] = '"';
+    str[6] = frac / 100 + '0';
+    if (diff == 0) {
+        str[7] = str[8] = '0';
+    } else if (diff == 599999) {
+        str[7] = str[8] = '9';
+    } else {
+        str[7] = frac % 100 / 10 + '0';
+        str[8] = frac % 10 + '0';
+    }
+    str[9] = '\0';
+    SetFont(8);
+    r = 255.0f * (1.0f - HudPulseFactor) + 80.0f * HudPulseFactor;
+    g = 200.0f * (1.0f - HudPulseFactor) + 80.0f * HudPulseFactor;
+    b = 0.0f * (1.0f - HudPulseFactor) + 80.0f * HudPulseFactor;
+    if (TransitionStateMaybe == -1) {
+        color = r << 24 | g << 16 | b << 8 | 0xFF;
+    } else {
+        color = 0xFFF829FF;
+    }
+    DrawText(272, 160, color, str);
 }
 
 // Draws the race HUD of split screen window `window`: the start lights, the wrong way arrow, the course out
@@ -1920,13 +1915,17 @@ void DrawStuntModeRaceHUD(s32 player) {
 
 // Steps the head icon of racer `player` in the rank grid: it pulses when it arrives in a slot, and when the racer's
 // rank changes it waits 4 frames, then slides one slot at a time towards the new rank.
-// TODO: the slides have DrawTurboHUD's differences (`diff` negated in place in the last FABS, `x + step` added in
-// the other order and converted as a signed int). The `return`s of states 4 and 5 give the original's jump table
-// (MWCC needs 8 case ranges); what these states are is unknown.
+// TODO: the slides have DrawTurboHUD's differences: `diff` negated in place in the last FABS, and the target
+// copied with `mr` in both snap branches (the original loads it straight into the stored register). Tried
+// `diff = FABS(diff);` before the test (computes it before FABS(step)), as an assignment in the condition, the
+// test swapped, `shown` set to the target first with empty snap branches, `u16`/`s16` types and decl orders.
+// The `return`s of states 4 and 5 give the original's jump table (MWCC needs 8 case ranges); what these states are
+// is unknown.
 void UpdateHeadIconGridAnim(s32 player) {
     f32 diff;
     f32 step;
     s32 shown;
+    s32 cur;
 
     switch (HeadIconGridAnims[player].state) {
     case 0:
@@ -1986,21 +1985,29 @@ void UpdateHeadIconGridAnim(s32 player) {
         }
         break;
     case 2:
-        shown = HeadIconGridAnims[player].targetX;
-        diff = HeadIconGridAnims[player].targetX - HeadIconGridAnims[player].x;
-        if (!(FABS(diff) < 1e-5f)) {
+        cur = HeadIconGridAnims[player].x;
+        diff = HeadIconGridAnims[player].targetX - cur;
+        if (FABS(diff) < 1e-5f) {
+            shown = HeadIconGridAnims[player].targetX;
+        } else {
             step = diff > 0.0f ? 4.0f : -4.0f;
-            if (!(FABS(diff) < FABS(step))) {
-                shown = HeadIconGridAnims[player].x + step;
+            if (FABS(diff) < FABS(step)) {
+                shown = HeadIconGridAnims[player].targetX;
+            } else {
+                shown = cur + step;
             }
         }
         HeadIconGridAnims[player].x = shown;
-        shown = HeadIconGridAnims[player].targetY;
-        diff = HeadIconGridAnims[player].targetY - HeadIconGridAnims[player].y;
-        if (!(FABS(diff) < 1e-5f)) {
+        cur = HeadIconGridAnims[player].y;
+        diff = HeadIconGridAnims[player].targetY - cur;
+        if (FABS(diff) < 1e-5f) {
+            shown = HeadIconGridAnims[player].targetY;
+        } else {
             step = diff > 0.0f ? 4.0f : -4.0f;
-            if (!(FABS(diff) < FABS(step))) {
-                shown = HeadIconGridAnims[player].y + step;
+            if (FABS(diff) < FABS(step)) {
+                shown = HeadIconGridAnims[player].targetY;
+            } else {
+                shown = cur + step;
             }
         }
         HeadIconGridAnims[player].y = shown;
@@ -2013,21 +2020,29 @@ void UpdateHeadIconGridAnim(s32 player) {
         }
         break;
     case 3:
-        shown = HeadIconGridAnims[player].targetX;
-        diff = HeadIconGridAnims[player].targetX - HeadIconGridAnims[player].x;
-        if (!(FABS(diff) < 1e-5f)) {
+        cur = HeadIconGridAnims[player].x;
+        diff = HeadIconGridAnims[player].targetX - cur;
+        if (FABS(diff) < 1e-5f) {
+            shown = HeadIconGridAnims[player].targetX;
+        } else {
             step = diff > 0.0f ? 4.0f : -4.0f;
-            if (!(FABS(diff) < FABS(step))) {
-                shown = HeadIconGridAnims[player].x + step;
+            if (FABS(diff) < FABS(step)) {
+                shown = HeadIconGridAnims[player].targetX;
+            } else {
+                shown = cur + step;
             }
         }
         HeadIconGridAnims[player].x = shown;
-        shown = HeadIconGridAnims[player].targetY;
-        diff = HeadIconGridAnims[player].targetY - HeadIconGridAnims[player].y;
-        if (!(FABS(diff) < 1e-5f)) {
+        cur = HeadIconGridAnims[player].y;
+        diff = HeadIconGridAnims[player].targetY - cur;
+        if (FABS(diff) < 1e-5f) {
+            shown = HeadIconGridAnims[player].targetY;
+        } else {
             step = diff > 0.0f ? 4.0f : -4.0f;
-            if (!(FABS(diff) < FABS(step))) {
-                shown = HeadIconGridAnims[player].y + step;
+            if (FABS(diff) < FABS(step)) {
+                shown = HeadIconGridAnims[player].targetY;
+            } else {
+                shown = cur + step;
             }
         }
         HeadIconGridAnims[player].y = shown;
@@ -3078,13 +3093,13 @@ void DrawStuntScoreNotifications(s16 player, s16 x, s16 y) {
     }
 }
 
-// TODO: registers and scheduling in the prologue only: the original computes `n` first (in r3) and loads
-// StuntModeRingScorePlayer1@ha before the other three addresses. Tried: every switch case order, the total
-// score update after the switch (both worse).
+// TODO: registers only: the original has `n` in r3, coloured before the four hoisted score pointers (r4 to r7);
+// here it is r8 and they are r3 to r6. Tried: every switch case order, the total score update after the switch
+// (both worse), `n` assigned in the `for` or as a statement, indexing `StuntScoreNotifications[player][i]`
+// instead of `n`, `i++, n++`, and every declaration order.
 void UpdateStuntScoreNotifications(s16 player) {
     s16 i;
     StuntScoreNotification* n = StuntScoreNotifications[player];
-    s16 dx;
 
     for (i = 0; i < 4; n++, i++) {
         if (n->kind == 0) {
@@ -3099,12 +3114,7 @@ void UpdateStuntScoreNotifications(s16 player) {
             n->yOffset = 0;
         }
         if (n->yVelocity == -20) {
-            if (GameKind.numCharacters == 2) {
-                dx = 60;
-            } else {
-                dx = 20;
-            }
-            n->xOffset -= dx;
+            n->xOffset -= GameKind.numCharacters == 2 ? 60 : 20;
         }
         if (++n->ageFrames >= 23) {
             if ((StuntModeScorePlayer1[player] += n->points) > 99999) {
@@ -3581,27 +3591,25 @@ void DrawMultiplayerHUDs(void) {
 // Checks whether each human player goes the wrong way (facing back along the course: red arrow) or misses a buoy
 // (heading to a buoy that isn't one of the last two passed: green arrow), and places the 3D arrow that points to the
 // next buoy in front of the player's camera.
-// TODO: the three wrap-arounds of a buoy index: the original computes `x - 1` before the branch and copies it in
-// (`cmpwi; subi r0; beq; mr`, and `subic.` on `nearest` itself), with a `cmpwi` (not `extsh.`) on nextBuoy;
-// ternaries, if/else, `--nearest` and assign-then-if don't give it. The frame is 8 bytes too big, and some
-// registers rotate.
+// TODO: the original tests nextBuoy with `cmpwi`, not `extsh.`: `(s32)ctx->nextBuoy != 0` gives it, and then
+// with `Buoy*`-free indexing `TrackBuoyArray[nearest]` in the plane test the GPRs match but f0-f3 rotate there;
+// with `buoy` (as here) NumBuoys and the buoy pointer swap r3 and r4. An inline helper for the wraps breaks the frame.
 void UpdateWrongWayArrow(void) {
-    Vec d;
-    Vec fwd;
-    Vec a;
     s32 i;
     s32 j;
-    s32 wrong;
-    s32 prev;
-    s32 prev2;
     s32 nearest;
+    s32 wrong;
+    s32 prev2;
+    s32 prev;
     f32 dist;
     f32 best;
     f32 angle;
     RaceContext* ctx;
     JetSki* jetski;
-    Camera* cam;
     Buoy* buoy;
+    Vec d;
+    Vec fwd;
+    Vec a;
 
     if (GameKind_80690fe6 == 7 || GameKind_80690fe6 == 4) {
         return;
@@ -3611,21 +3619,14 @@ void UpdateWrongWayArrow(void) {
     for (i = 0; i < NumHumanPlayers; i++) {
         ctx = &RaceContexts[i];
         jetski = &JetSkis[i];
-        cam = &Cameras[i];
         wrong = 0;
         if (ctx->raceFinished || ctx->retireStatus) {
             continue;
         }
-        if (ctx->nextBuoy != 0) {
-            prev = ctx->nextBuoy - 1;
-        } else {
-            prev = NumBuoys - 1;
-        }
-        if (prev != 0) {
-            prev2 = prev - 1;
-        } else {
-            prev2 = NumBuoys - 1;
-        }
+        prev = ctx->nextBuoy - 1;
+        prev = ctx->nextBuoy != 0 ? prev : NumBuoys - 1;
+        prev2 = prev - 1;
+        prev2 = prev != 0 ? prev2 : NumBuoys - 1;
         buoy = &TrackBuoyArray[prev];
         d.x = buoy->position.x - jetski->position.x;
         d.y = 0.0f;
@@ -3649,7 +3650,7 @@ void UpdateWrongWayArrow(void) {
         if (buoy->forwardDirXZ.x * jetski->position.x + buoy->forwardDirXZ.y * jetski->position.z +
                 buoy->forwardPlaneD <
             0.0f) {
-            nearest = nearest - 1 >= 0 ? nearest - 1 : NumBuoys - 1;
+            nearest = --nearest >= 0 ? nearest : NumBuoys - 1;
         }
         fwd.x = jetski->forwardDir.x;
         fwd.z = jetski->forwardDir.z;
@@ -3709,8 +3710,8 @@ void UpdateWrongWayArrow(void) {
                 }
             }
             ctx->arrowNumFrames = wrong == 2 ? ctx->arrowNumFrames + 1 : 0;
-            fwd.x = cam->camForward.x;
-            fwd.z = cam->camForward.z;
+            fwd.x = Cameras[i].camForward.x;
+            fwd.z = Cameras[i].camForward.z;
             PSVECNormalize(&fwd, &fwd);
             ctx->someMatrix[0][0] = d.z;
             ctx->someMatrix[1][0] = 0.0f;
@@ -3721,9 +3722,9 @@ void UpdateWrongWayArrow(void) {
             ctx->someMatrix[0][2] = d.x;
             ctx->someMatrix[1][2] = 0.0f;
             ctx->someMatrix[2][2] = d.z;
-            ctx->someMatrix[0][3] = 100.0f * fwd.x + cam->camPos.x;
-            ctx->someMatrix[1][3] = 100.0f * fwd.y + cam->camPos.y;
-            ctx->someMatrix[2][3] = 100.0f * fwd.z + cam->camPos.z;
+            ctx->someMatrix[0][3] = 100.0f * fwd.x + Cameras[i].camPos.x;
+            ctx->someMatrix[1][3] = 100.0f * fwd.y + Cameras[i].camPos.y;
+            ctx->someMatrix[2][3] = 100.0f * fwd.z + Cameras[i].camPos.z;
             ctx->someMatrix[1][3] += NumHumanPlayers == 2 ? 8 : 12;
             ctx->arrowOpacity += 16;
             if (ctx->arrowOpacity > 255) {
