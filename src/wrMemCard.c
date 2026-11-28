@@ -1626,7 +1626,9 @@ static inline void BuildCardFileHeader(void) {
     *(s32*)CardFileBuffer = ComputeSaveChecksum((char*)CardFileBuffer, 0x6000);
 }
 
-// TODO: frame-only: the original's frame is 0x38 bytes larger and the locals are 4 bytes higher.
+// TODO: frame-only: the original's frame is 0x38 bytes larger and the locals are 8 bytes higher.
+// `u8 _[0x30];` declared first plus PAD_STACK(8) gives everything but the inlined header's date and
+// texObj, which stay 8 bytes low (51 to 6 lines); a pad inside BuildCardFileHeader changes nothing.
 void CreateCardSaveFile(void) {
     CARDStat stat;
     s32 result;
@@ -1717,15 +1719,19 @@ void CreateCardSaveFile(void) {
     }
 }
 
-// TODO: nonmatching: registers, and the original's frame is 8 bytes smaller.
+// TODO: nonmatching: registers, and the original's frame is 8 bytes smaller (the stats 4 bytes lower).
+// In state 0x35 the original copies the CardFileBuffer base into a new register for the inlined checksum
+// (addi r29, r31, 0), and keeps the base in r31 across the 0x2F path where ours reuses r31. Tried: a
+// header pointer local, &CardFileBuffer[0], a checksum inline with a header parameter (465), every
+// order of the scalars, s16/u8/int i (s16 gives the frame but 195 lines).
 void VerifyAndRepairCardSaveFile(void) {
-    CARDStat stat;
-    CARDStat oldStat;
     s32 result;
     s32 slot;
     s32 fileNo;
     s32 checksum;
     s32 i;
+    CARDStat stat;
+    CARDStat oldStat;
 
     if (MemCardSubState == 0x2E) {
         if (*CardSaveFileBuffers[3] & 1) {
@@ -1746,13 +1752,7 @@ void VerifyAndRepairCardSaveFile(void) {
         lbl_80691AFC = 0;
         MemCardSubState = 0x2F;
     } else if (MemCardSubState == 0x2F || MemCardSubState == 0x31 || MemCardSubState == 0x33) {
-        if (MemCardSubState == 0x2F) {
-            slot = 0;
-        } else if (MemCardSubState == 0x31) {
-            slot = 1;
-        } else {
-            slot = 2;
-        }
+        slot = MemCardSubState == 0x2F ? 0 : MemCardSubState == 0x31 ? 1 : 2;
         CardSaveFileBuffers[slot][1] = 0;
         CardSaveFileBuffers[slot][1] = ComputeSaveChecksum((char*)CardSaveFileBuffers[slot], SAVE_FILE_SIZE);
         if (CardSaveFileBuffers[slot][1] == CardSaveFileChecksums[slot]) {
@@ -1779,13 +1779,7 @@ void VerifyAndRepairCardSaveFile(void) {
     } else if (MemCardSubState == 0x3A || MemCardSubState == 0x3B || MemCardSubState == 0x3C) {
         if (ButtonDownBitfield[0] & 0x100) {
             PlaySfx(0x18, 0x7F, 0x40);
-            if (MemCardSubState == 0x3A) {
-                slot = 0;
-            } else if (MemCardSubState == 0x3B) {
-                slot = 1;
-            } else {
-                slot = 2;
-            }
+            slot = MemCardSubState == 0x3A ? 0 : MemCardSubState == 0x3B ? 1 : 2;
             InitCardSaveFile(slot);
             DCStoreRange(CardSaveFileBuffers[slot], SAVE_FILE_SIZE);
             result = CARDWriteAsync(&lbl_80656828, CardSaveFileBuffers[slot], SAVE_FILE_SIZE,
@@ -1796,25 +1790,13 @@ void VerifyAndRepairCardSaveFile(void) {
                 lbl_80691AB0 = 2;
                 return;
             }
-            if (slot == 0) {
-                MemCardNextSubState = 0x30;
-            } else if (slot == 1) {
-                MemCardNextSubState = 0x32;
-            } else {
-                MemCardNextSubState = 0x34;
-            }
+            MemCardNextSubState = slot == 0 ? 0x30 : slot == 1 ? 0x32 : 0x34;
             lbl_80691ABA = 2;
         }
     } else if (MemCardSubState == 0x3D || MemCardSubState == 0x3E || MemCardSubState == 0x3F) {
         if (ButtonDownBitfield[0] & 0x100) {
             PlaySfx(0x18, 0x7F, 0x40);
-            if (MemCardSubState == 0x3D) {
-                slot = 0;
-            } else if (MemCardSubState == 0x3E) {
-                slot = 1;
-            } else {
-                slot = 2;
-            }
+            slot = MemCardSubState == 0x3D ? 0 : MemCardSubState == 0x3E ? 1 : 2;
             result = CARDWriteAsync(&lbl_80656828, CardSaveFileBuffers[slot], SAVE_FILE_SIZE,
                                     (slot << 14) + 0x6000, NULL);
             if (result != 0) {
@@ -1823,13 +1805,7 @@ void VerifyAndRepairCardSaveFile(void) {
                 lbl_80691AB0 = 2;
                 return;
             }
-            if (slot == 0) {
-                MemCardNextSubState = 0x30;
-            } else if (slot == 1) {
-                MemCardNextSubState = 0x32;
-            } else {
-                MemCardNextSubState = 0x34;
-            }
+            MemCardNextSubState = slot == 0 ? 0x30 : slot == 1 ? 0x32 : 0x34;
             lbl_80691ABA = 2;
         }
     } else if (MemCardSubState == 0x35) {
