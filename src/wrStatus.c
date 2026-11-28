@@ -3594,6 +3594,8 @@ void DrawMultiplayerHUDs(void) {
 // TODO: the original tests nextBuoy with `cmpwi`, not `extsh.`: `(s32)ctx->nextBuoy != 0` gives it, and then
 // with `Buoy*`-free indexing `TrackBuoyArray[nearest]` in the plane test the GPRs match but f0-f3 rotate there;
 // with `buoy` (as here) NumBuoys and the buoy pointer swap r3 and r4. An inline helper for the wraps breaks the frame.
+// TODO: `nearest = --nearest >= 0 ? nearest : NumBuoys - 1;` gave the original's `subic.` on `nearest` itself
+// (8 wrong lines, 10 with this spelling), but it modifies `nearest` twice in one statement: find a plainer spelling.
 void UpdateWrongWayArrow(void) {
     s32 i;
     s32 j;
@@ -3650,7 +3652,7 @@ void UpdateWrongWayArrow(void) {
         if (buoy->forwardDirXZ.x * jetski->position.x + buoy->forwardDirXZ.y * jetski->position.z +
                 buoy->forwardPlaneD <
             0.0f) {
-            nearest = --nearest >= 0 ? nearest : NumBuoys - 1;
+            nearest = nearest - 1 >= 0 ? nearest - 1 : NumBuoys - 1;
         }
         fwd.x = jetski->forwardDir.x;
         fwd.z = jetski->forwardDir.z;
