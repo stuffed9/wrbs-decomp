@@ -1922,6 +1922,7 @@ void UpdateHeadIconGridAnim(s32 player) {
     f32 diff;
     f32 step;
     s32 shown;
+    s32 cur;
 
     switch (HeadIconGridAnims[player].state) {
     case 0:
@@ -1981,21 +1982,29 @@ void UpdateHeadIconGridAnim(s32 player) {
         }
         break;
     case 2:
-        shown = HeadIconGridAnims[player].targetX;
-        diff = HeadIconGridAnims[player].targetX - HeadIconGridAnims[player].x;
-        if (!(FABS(diff) < 1e-5f)) {
+        cur = HeadIconGridAnims[player].x;
+        diff = HeadIconGridAnims[player].targetX - cur;
+        if (FABS(diff) < 1e-5f) {
+            shown = HeadIconGridAnims[player].targetX;
+        } else {
             step = diff > 0.0f ? 4.0f : -4.0f;
-            if (!(FABS(diff) < FABS(step))) {
-                shown = HeadIconGridAnims[player].x + step;
+            if (FABS(diff) < FABS(step)) {
+                shown = HeadIconGridAnims[player].targetX;
+            } else {
+                shown = cur + step;
             }
         }
         HeadIconGridAnims[player].x = shown;
-        shown = HeadIconGridAnims[player].targetY;
-        diff = HeadIconGridAnims[player].targetY - HeadIconGridAnims[player].y;
-        if (!(FABS(diff) < 1e-5f)) {
+        cur = HeadIconGridAnims[player].y;
+        diff = HeadIconGridAnims[player].targetY - cur;
+        if (FABS(diff) < 1e-5f) {
+            shown = HeadIconGridAnims[player].targetY;
+        } else {
             step = diff > 0.0f ? 4.0f : -4.0f;
-            if (!(FABS(diff) < FABS(step))) {
-                shown = HeadIconGridAnims[player].y + step;
+            if (FABS(diff) < FABS(step)) {
+                shown = HeadIconGridAnims[player].targetY;
+            } else {
+                shown = cur + step;
             }
         }
         HeadIconGridAnims[player].y = shown;
@@ -2008,21 +2017,29 @@ void UpdateHeadIconGridAnim(s32 player) {
         }
         break;
     case 3:
-        shown = HeadIconGridAnims[player].targetX;
-        diff = HeadIconGridAnims[player].targetX - HeadIconGridAnims[player].x;
-        if (!(FABS(diff) < 1e-5f)) {
+        cur = HeadIconGridAnims[player].x;
+        diff = HeadIconGridAnims[player].targetX - cur;
+        if (FABS(diff) < 1e-5f) {
+            shown = HeadIconGridAnims[player].targetX;
+        } else {
             step = diff > 0.0f ? 4.0f : -4.0f;
-            if (!(FABS(diff) < FABS(step))) {
-                shown = HeadIconGridAnims[player].x + step;
+            if (FABS(diff) < FABS(step)) {
+                shown = HeadIconGridAnims[player].targetX;
+            } else {
+                shown = cur + step;
             }
         }
         HeadIconGridAnims[player].x = shown;
-        shown = HeadIconGridAnims[player].targetY;
-        diff = HeadIconGridAnims[player].targetY - HeadIconGridAnims[player].y;
-        if (!(FABS(diff) < 1e-5f)) {
+        cur = HeadIconGridAnims[player].y;
+        diff = HeadIconGridAnims[player].targetY - cur;
+        if (FABS(diff) < 1e-5f) {
+            shown = HeadIconGridAnims[player].targetY;
+        } else {
             step = diff > 0.0f ? 4.0f : -4.0f;
-            if (!(FABS(diff) < FABS(step))) {
-                shown = HeadIconGridAnims[player].y + step;
+            if (FABS(diff) < FABS(step)) {
+                shown = HeadIconGridAnims[player].targetY;
+            } else {
+                shown = cur + step;
             }
         }
         HeadIconGridAnims[player].y = shown;
