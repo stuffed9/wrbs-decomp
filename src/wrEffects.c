@@ -340,13 +340,7 @@ void DrawJetSkiWaterEffects(void) {
     GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
 }
 
-// How far in front of the camera a point is, along its view direction.
-// fabricated: two expansions explain the 0x10 bytes of frame that UpdateJetSkiWakes was short
-static inline f32 CameraDepth(Camera* cam, f32 x, f32 y, f32 z) {
-    return cam->camForward.x * (x - cam->camPos.x) + cam->camForward.y * (y - cam->camPos.y) + cam->camForward.z * (z - cam->camPos.z);
-}
-
-// TODO: 282 wrong lines, 31 with registers and r1 offsets masked. `j * 4` gets two induction variables where
+// TODO: 184 wrong lines, 31 with registers and r1 offsets masked. `j * 4` gets two induction variables where
 // the original has one (a `rise = j * 4;` local at the top of the `j % WakeStep[i]` block gives one, but
 // with a copy); the copies that start the walking pointers of the k loops (`v`, and `state` of the two head
 // rows) are placed right before the loops where the original puts them right after the base is computed;
@@ -379,6 +373,7 @@ void UpdateJetSkiWakes(void) {
     f32 x1;
     f32 z1;
     f32 camY;
+    PAD_STACK(0x10);
 
     lbl_806911F0 -= 2;
     if (lbl_806911F0 < 0) {
@@ -408,10 +403,10 @@ void UpdateJetSkiWakes(void) {
                 z1 = verts[(s16)((lbl_806911F0 + (lbl_806911EC - 1) / WakeStepLastFrame[i] * WakeStepLastFrame[i]) % lbl_806911EC)][4].z;
             }
             for (k = 0; k < NumHumanPlayers; k++) {
-                if (CameraDepth(&Cameras[k], x0, CurrentWaterLevel, z0) > 0.0f) {
+                if (Cameras[k].camForward.x * (x0 - Cameras[k].camPos.x) + Cameras[k].camForward.y * (CurrentWaterLevel - Cameras[k].camPos.y) + Cameras[k].camForward.z * (z0 - Cameras[k].camPos.z) > 0.0f) {
                     break;
                 }
-                if (CameraDepth(&Cameras[k], x1, CurrentWaterLevel, z1) > 0.0f) {
+                if (Cameras[k].camForward.x * (x1 - Cameras[k].camPos.x) + Cameras[k].camForward.y * (CurrentWaterLevel - Cameras[k].camPos.y) + Cameras[k].camForward.z * (z1 - Cameras[k].camPos.z) > 0.0f) {
                     break;
                 }
             }
