@@ -1414,7 +1414,6 @@ void DrawTintedTextureAt(s32 index, s32 x, s32 y, GXColor color0, GXColor color1
 }
 
 // Draws a progress bar: the second texture scrolled by progress (0 to 256), under the frame.
-// TODO: nonmatching: r0 and r3 are swapped in the clamps.
 void DrawTexturedPanelWithOverlayMaybe_800d5574(s32 x, s32 y, s32 width, s32 height, s32 fadeAlpha, s32 progress) {
     GXColor color0 = { 0x00, 0x00, 0x00, 0x00 };
     GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };
@@ -1425,7 +1424,8 @@ void DrawTexturedPanelWithOverlayMaybe_800d5574(s32 x, s32 y, s32 width, s32 hei
         return;
     }
     scroll = CLAMP_256(progress);
-    color1.a = (color1.a * CLAMP_256(fadeAlpha)) >> 8;
+    fadeAlpha = CLAMP_256(fadeAlpha);
+    color1.a = (color1.a * fadeAlpha) >> 8;
     GXSetTevColor(GX_TEVREG0, color0);
     GXSetTevColor(GX_TEVREG1, color1);
     TEXGetGXTexObjFromPalette(lbl_80691AEC, &texObj, 2);

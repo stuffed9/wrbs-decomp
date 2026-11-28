@@ -732,8 +732,12 @@ static QuadDisplayList SpriteQuadDLs[2] = {
     { SpriteQuadDL1, 0x40 },
 };
 
-// TODO: registers. The stack objects line up with the padding, which nothing explains.
+// TODO: registers (list r24 for r26, curTex r21 for r24) and the sqrtf temp at 0x8 where the original's is at
+// 0x14; 43 wrong lines, 4 with registers masked. Other splits of the 0x30 padding moved the frame.
+// The stack objects line up with the padding, which nothing explains.
 void DrawSprites(void) {
+    s32 j;
+    s32 m;
     Mtx mtx;
     Mtx invView;
     Mtx faceMtx;
@@ -745,11 +749,11 @@ void DrawSprites(void) {
     Vec right;
     Vec up;
     Vec forward;
-    SpriteList* list;
     GXTexObj* texObjs;
-    s32 curTex;
+    SpriteList* list;
     s32 curNoFog;
     s32 count;
+    s32 curTex;
     SpriteListEntry* e;
     s32 i;
     f32 camX;
@@ -797,7 +801,8 @@ void DrawSprites(void) {
     dirZ = -CurViewMtx[2][2];
     len = sqrtf(dirX * dirX + dirZ * dirZ);
     if (len < 0.01f) {
-        dirX = dirZ = 0.0f;
+        dirX = 0.0f;
+        dirZ = 0.0f;
     } else {
         dirX /= len;
         dirZ /= len;
@@ -806,17 +811,14 @@ void DrawSprites(void) {
     camZ = -(invView[2][0] * CurViewMtx[0][3] + invView[2][1] * CurViewMtx[1][3] + invView[2][2] * CurViewMtx[2][3]);
 
     // Sort the sprites in visible cells, farthest first.
-    count = 0;
-    for (i = 0; i < list->count && count < 0x200; i++) {
+    for (i = 0, count = 0; i < list->count && count < 0x200; i++) {
         e = &list->entries[i];
         if (VisibleCellGrid[PlayerWindowToRender][(s32)(32768.0f + ((f32)e->z - CourseCenterZ)) >> 11]
             & (1 << ((s32)(32768.0f + ((f32)e->x - CourseCenterXZ)) >> 11))) {
             f32 depth = dirX * ((f32)e->x - camX) + dirZ * ((f32)e->z - camZ);
+            s16 d = depth;
 
             if ((s16)depth >= 0) {
-                s16 d = depth;
-                s32 j;
-                s32 m;
 
                 for (j = 0; depths[j] > d && j < count; j++) {
                 }

@@ -49,6 +49,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A float-to-int conversion stored twice (`fctiwz; stfd` to two slots) is a macro argument evaluated twice.**
   Seen here: `ABS((s32)(31.0f * dx))` converted at each use of the argument; with `s32 ix = 31.0f * dx;` and `ABS(ix)` it is converted once like the original (WavePatch_ComputeNormals, 97 wrong lines to 75).
   Seen here the other way: one `fctiwz` stored to two slots and converted back to float twice is the same `(s32)(...)` written twice: `level = (s32)(-6.0f * vy); if ((s32)(-6.0f * vy) < 0.0f) level = 1.0f; else if (level > 127.0f) ...` matched, where an `s32` or `int` local read twice stored the word once, and the original's frame was 8 bytes bigger for the second slot (UpdateRacerEngineAndImpactSfx).
+  Seen here too: both stores before an `if` that tests one of them is a local set before the `if` that tests the cast again: `s16 d = depth; if ((s16)depth >= 0) { ... }` (DrawSprites, 168 wrong lines to 66), where `s16 d = depth;` inside the block converted twice inside it, and `if (d >= 0)` converted once.
 - **`clrrwi r0, i, 1; subf r0, r0, i` for the second index of a `[n][2]` table is `i - i / 2 * 2`, not `i % 2`.**
   Seen here: `MenuanimAramTable[i / 2][i - i / 2 * 2]` on a `u32 i` matched CopyMenuanimToARAM (42 to 0 by try_variants), where `i % 2` gave a mask (`clrlslwi r0, i, 31, 3`).
   The same spelling for `[i / 26][i - i / 26 * 26]` shares one division between both indexes, where `i % 26` computed the quotient twice (CopyJsranimToARAM, 17 to 10).

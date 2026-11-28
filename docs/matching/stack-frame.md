@@ -72,6 +72,7 @@ What reserves a slot:
 - **An inlined function with a return value costs 8 bytes per expansion**, even when its result is stored at once.
   Seen here: `PausePulseColor` fixed the frames of wrPause's draw lists, and the one with three expansions (`DrawStuntModePauseMenuList`) matched with no padding.
   An inline that only moves the frame proves little: in UpdateRiderJointSpringsMaybe, four different invented inlines each fixed the frame by the same 8 bytes (444 to 402) and nothing else.
+  Better evidence is an inline that fixes the frame and the code: a flag built in `r3` and copied with `extsh` into a saved register is an `s16` result of an inline that worked on a `BOOL`; `static s16 IsBeached(JetSki*)` with `canBeach = beached = FALSE;` inside gave both the frame and the copy (UpdateCourseOutCountdown, 34 wrong lines to 27).
 - **A pointer local that only feeds one load can cost 8 bytes of frame.**
   Seen here: `key0 = &mat->keys[k0]` and `key1` in a block, each read once, put 8 bytes between the argument copy and the first `Mtx`; without them every slot lines up (SetAnimatedMaterialTextures).
 - **`p = &Array[i];` in a loop body instead of a `p++` step can cost frame space.**
@@ -85,6 +86,7 @@ What reserves a slot:
   The wrapper's real name and why it existed are unknown, so it is marked `// fabricated`.
 - **The inline `sqrtf` costs a 4-byte stack slot per call** (its `volatile float y`): UpdateGhostAnimal has seven calls and its `stfs`/`lfs` pairs at 0x8 to 0x20(r1).
   Seen here: `dist = sqrtf(dist);` was 8 bytes short (frame 0x18 against 0x20), and a separate `distSq` (`distSq = dx * dx + dz * dz; ...; dist = sqrtf(distSq);`) gave the original's frame with no other change (CollideProbeWithBreakableSpheres).
+  Not solved the other way: `h = sqrtf(heightSq / perpLenSq);` is 8 bytes too big with every other instruction right, and `h = heightSq / perpLenSq; h = sqrtf(h);` gives the frame but adds an `fmr` and a branch around the root (SolveTwoBoneIkMaybe).
   `len = sqrtf(x * x + z * z); if (len != 0.0f) { x /= len; z /= len; }` is a normalize; `if (len != 0.0f)` gave the original's `fcmpu 0.0, len`.
 - **An `s16` field compared to a float and also read into a float local** is converted twice, and each conversion reserves its own 8-byte slot: `y = p->posY; if (p->posY > 40.0f + water) y += 40.0f;` (UpdateGhostAnimal).
 - **A named result of an inlined call explains 8 bytes of frame**: `int idx = AddMusicTrack(path); return idx;` matches with no padding, where `return AddMusicTrack(path);` is 8 bytes short (RegisterMusicTrack).

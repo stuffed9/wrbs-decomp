@@ -3306,28 +3306,37 @@ void DrawStartLights(void) {
     GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
 }
 
+// Whether the jet ski has been beached for over 120 frames, on the courses where it can beach.
+// fabricated
+static s16 IsBeached(JetSki* jetSki) {
+    BOOL canBeach;
+    BOOL beached;
+
+    canBeach = beached = FALSE;
+    if (CourseId != 7 && CourseId != 8) {
+        canBeach = TRUE;
+    }
+    if (canBeach && jetSki->framesBeached > 120) {
+        beached = TRUE;
+    }
+    return beached;
+}
+
 // Starts the course out countdown of each human player who leaves the course or stays beached, and retires them
 // when it runs out (in the tutorial, it fades out and ends the lesson instead).
-// TODO: the original frame is 8 bytes bigger, loads the position before the CourseId tests, and keeps the jet ski
-// in r30 and the context in r29 (swapped here); x/z locals, pointer locals and flag types changed nothing.
+// TODO: the original loads the position before the CourseId tests, and keeps the jet ski in r30 and the context
+// in r29 (swapped here); 27 wrong lines. The IsBeached inline gave the frame and the beached copy (34 to 27).
+// x/z locals (also as unused inline parameters), pointer locals, flag types and an out-pointer changed nothing.
 void UpdateCourseOutCountdown(void) {
     s16 i;
     s16 beached;
-    BOOL canBeach;
     s16 outside;
 
     for (i = 0; i < NumHumanPlayers; i++) {
         if (RaceContexts[i].retireStatus || RaceContexts[i].raceFinished) {
             continue;
         }
-        canBeach = FALSE;
-        beached = FALSE;
-        if (CourseId != 7 && CourseId != 8) {
-            canBeach = TRUE;
-        }
-        if (canBeach && JetSkis[i].framesBeached > 120) {
-            beached = TRUE;
-        }
+        beached = IsBeached(&JetSkis[i]);
         outside = CheckPosIsOutOfCourse(JetSkis[i].position.x, JetSkis[i].position.z) || beached;
         if (RaceContexts[i].isOutOfCourse) {
             if (!outside) {

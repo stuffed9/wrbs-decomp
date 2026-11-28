@@ -6373,11 +6373,10 @@ void CourseSelectDrawCourseTitle(void) {
     CurrentMenuSpritePtr->alpha = 255;
 }
 
-// The championship course select: the day's weather table instead of the weather selector.
-// TODO: frame-only, 0x10 bytes bigger with the color's argument copy just above it (see DrawFreeRoamCourseSelect).
-void DrawChampionshipMenuCourseSelect(void) {
+// Draws the menu movie and copies it to FrameBufCopy, while the menu is faded in enough.
+// fabricated
+static void CopyMovieFrame(void) {
     GXColor white = { 255, 255, 255, 255 };
-    s32 r, g, b;
 
     if (MenuFadeInOutVar > 128) {
         Setup2DRenderState();
@@ -6387,6 +6386,14 @@ void DrawChampionshipMenuCourseSelect(void) {
         GXCopyTex(FrameBufCopy, GX_FALSE);
         GXPixModeSync();
     }
+}
+
+// The championship course select: the day's weather table instead of the weather selector.
+// TODO: frame-only, 0x10 bytes bigger (see DrawFreeRoamCourseSelect).
+void DrawChampionshipMenuCourseSelect(void) {
+    s32 r, g, b;
+
+    CopyMovieFrame();
     WaveBGDraw();
     DrawMaskedFrameBufCopy(216, 88);
     Setup2DRenderState();
@@ -6434,20 +6441,12 @@ void DrawChampionshipMenuCourseSelect(void) {
     }
 }
 
-// TODO: frame-only, 0x10 bytes bigger with the color's argument copy just above it (see DrawFreeRoamCourseSelect).
+// TODO: frame-only, 0x10 bytes bigger (see DrawFreeRoamCourseSelect).
 void DrawChampionshipMenuCourseSelectFadeIn(void) {
-    GXColor white = { 255, 255, 255, 255 };
     s32 t;
     s32 r, g, b;
 
-    if (MenuFadeInOutVar > 128) {
-        Setup2DRenderState();
-        DrawTHPMovie(white);
-        GXSetTexCopySrc(0, 5, 389, 279);
-        GXSetTexCopyDst(389, 279, GX_TF_RGB565, GX_FALSE);
-        GXCopyTex(FrameBufCopy, GX_FALSE);
-        GXPixModeSync();
-    }
+    CopyMovieFrame();
     WaveBGDraw();
     DrawMaskedFrameBufCopy(216, 88);
     Setup2DRenderState();
@@ -6578,19 +6577,11 @@ void DrawChampionshipMenuCourseSelectFadeOut(void) {
     }
 }
 
-// TODO: frame-only, 0x10 bytes bigger with the color's argument copy just above it (see DrawFreeRoamCourseSelect).
+// TODO: frame-only, 0x10 bytes bigger (see DrawFreeRoamCourseSelect).
 void DrawTimeAttackCourseSelect(void) {
-    GXColor white = { 255, 255, 255, 255 };
     s32 r, g, b;
 
-    if (MenuFadeInOutVar > 128) {
-        Setup2DRenderState();
-        DrawTHPMovie(white);
-        GXSetTexCopySrc(0, 5, 389, 279);
-        GXSetTexCopyDst(389, 279, GX_TF_RGB565, GX_FALSE);
-        GXCopyTex(FrameBufCopy, GX_FALSE);
-        GXPixModeSync();
-    }
+    CopyMovieFrame();
     WaveBGDraw();
     DrawMaskedFrameBufCopy(216, 88);
     Setup2DRenderState();
@@ -6640,20 +6631,12 @@ void DrawTimeAttackCourseSelect(void) {
     MenuFadeAlpha = 255;
 }
 
-// TODO: frame-only, 0x10 bytes bigger with the color's argument copy just above it (see DrawFreeRoamCourseSelect).
+// TODO: frame-only, 0x10 bytes bigger (see DrawFreeRoamCourseSelect).
 void DrawTimeAttackCourseSelectFadeIn(void) {
-    GXColor white = { 255, 255, 255, 255 };
     s32 t;
     s32 r, g, b;
 
-    if (MenuFadeInOutVar > 128) {
-        Setup2DRenderState();
-        DrawTHPMovie(white);
-        GXSetTexCopySrc(0, 5, 389, 279);
-        GXSetTexCopyDst(389, 279, GX_TF_RGB565, GX_FALSE);
-        GXCopyTex(FrameBufCopy, GX_FALSE);
-        GXPixModeSync();
-    }
+    CopyMovieFrame();
     WaveBGDraw();
     DrawMaskedFrameBufCopy(216, 88);
     Setup2DRenderState();
@@ -6803,18 +6786,10 @@ void DrawTimeAttackCourseSelectFadeOut(void) {
 // A `state` pointer local or a `difficulty` local without the inline did not help.
 // The movie inline plus PAD_STACK(0x34) gives the frame (32 to 23).
 void DrawStuntModeCourseSelect(void) {
-    GXColor white = { 255, 255, 255, 255 };
     s16 course;
     s16 weather;
 
-    if (MenuFadeInOutVar > 128) {
-        Setup2DRenderState();
-        DrawTHPMovie(white);
-        GXSetTexCopySrc(0, 5, 389, 279);
-        GXSetTexCopyDst(389, 279, GX_TF_RGB565, GX_FALSE);
-        GXCopyTex(FrameBufCopy, GX_FALSE);
-        GXPixModeSync();
-    }
+    CopyMovieFrame();
     WaveBGDraw();
     DrawMaskedFrameBufCopy(216, 88);
     Setup2DRenderState();
@@ -6847,19 +6822,11 @@ void DrawStuntModeCourseSelect(void) {
     MenuFadeAlpha = 255;
 }
 
-// TODO: frame-only, 0x10 bytes bigger with the color's argument copy just above it (see DrawFreeRoamCourseSelect).
+// TODO: frame-only, 0x10 bytes bigger (see DrawFreeRoamCourseSelect).
 void DrawStuntModeCourseSelectFadeIn(void) {
-    GXColor white = { 255, 255, 255, 255 };
     s32 t;
 
-    if (MenuFadeInOutVar > 128) {
-        Setup2DRenderState();
-        DrawTHPMovie(white);
-        GXSetTexCopySrc(0, 5, 389, 279);
-        GXSetTexCopyDst(389, 279, GX_TF_RGB565, GX_FALSE);
-        GXCopyTex(FrameBufCopy, GX_FALSE);
-        GXPixModeSync();
-    }
+    CopyMovieFrame();
     WaveBGDraw();
     DrawMaskedFrameBufCopy(216, 88);
     Setup2DRenderState();
@@ -6956,21 +6923,12 @@ void DrawStuntModeCourseSelectFadeOut(void) {
     }
 }
 
-// TODO: the original's frame is 0x30 bytes bigger, with the color's argument copy just above it, and it computes the
-// CourseSelectStates address in other registers.
-// The copy above white hints that white and the DrawTHPMovie call were in an inline: see DrawExhibitionCourseSelect.
+// TODO: the original's frame is 0x30 bytes bigger, and it computes the CourseSelectStates address in other registers.
+// CopyMovieFrame puts the color's argument copy above white, like the original (see DrawMultiplayerCourseSelect).
 void DrawFreeRoamCourseSelect(void) {
-    GXColor white = { 255, 255, 255, 255 };
     s16 weather;
 
-    if (MenuFadeInOutVar > 128) {
-        Setup2DRenderState();
-        DrawTHPMovie(white);
-        GXSetTexCopySrc(0, 5, 389, 279);
-        GXSetTexCopyDst(389, 279, GX_TF_RGB565, GX_FALSE);
-        GXCopyTex(FrameBufCopy, GX_FALSE);
-        GXPixModeSync();
-    }
+    CopyMovieFrame();
     WaveBGDraw();
     DrawMaskedFrameBufCopy(216, 88);
     Setup2DRenderState();
@@ -7000,17 +6958,9 @@ void DrawFreeRoamCourseSelect(void) {
 // TODO: ours inlines DrawFreeRoamCourseSelectWeatherFadeIn, which the original calls: the original callee must be
 // bigger than ours (its frame is 0x20 bigger too).
 void DrawFreeRoamCourseSelectFadeIn(void) {
-    GXColor white = { 255, 255, 255, 255 };
     s32 t;
 
-    if (MenuFadeInOutVar > 128) {
-        Setup2DRenderState();
-        DrawTHPMovie(white);
-        GXSetTexCopySrc(0, 5, 389, 279);
-        GXSetTexCopyDst(389, 279, GX_TF_RGB565, GX_FALSE);
-        GXCopyTex(FrameBufCopy, GX_FALSE);
-        GXPixModeSync();
-    }
+    CopyMovieFrame();
     WaveBGDraw();
     DrawMaskedFrameBufCopy(216, 88);
     Setup2DRenderState();
@@ -7095,19 +7045,11 @@ void DrawFreeRoamCourseSelectFadeOut(void) {
 
 // TODO: like DrawStuntModeCourseSelect.
 void DrawMultiplayerStuntModeCourseSelect(void) {
-    GXColor white = { 255, 255, 255, 255 };
     u8 alpha = MenuTransitionOpacityR.a;
     s16 course;
     s16 weather;
 
-    if (MenuFadeInOutVar > 128) {
-        Setup2DRenderState();
-        DrawTHPMovie(white);
-        GXSetTexCopySrc(0, 5, 389, 279);
-        GXSetTexCopyDst(389, 279, GX_TF_RGB565, GX_FALSE);
-        GXCopyTex(FrameBufCopy, GX_FALSE);
-        GXPixModeSync();
-    }
+    CopyMovieFrame();
     WaveBGDraw();
     if (MenuTransitionState == 4) {
         MenuTransitionOpacityR.a = MenuTransitionOpacityR.a * MenuFadeInOutVar / 255;
@@ -7141,20 +7083,13 @@ void DrawMultiplayerStuntModeCourseSelect(void) {
     MenuFadeAlpha = 255;
 }
 
-// TODO: frame 0x10 bytes bigger, with the color's argument copy just above it, and it loads the white color after
-// MenuFadeInOutVar.
+// TODO: frame-only, 0x10 bytes bigger: the original has 8 bytes below white and 8 between its argument copy and
+// the float conversion slot. CopyMovieFrame, with white inside it, gave the copy above white and the load of white
+// after MenuFadeInOutVar, like the original (17 wrong lines to 13).
 void DrawMultiplayerCourseSelect(void) {
-    GXColor white = { 255, 255, 255, 255 };
     u8 alpha = MenuTransitionOpacityR.a;
 
-    if (MenuFadeInOutVar > 128) {
-        Setup2DRenderState();
-        DrawTHPMovie(white);
-        GXSetTexCopySrc(0, 5, 389, 279);
-        GXSetTexCopyDst(389, 279, GX_TF_RGB565, GX_FALSE);
-        GXCopyTex(FrameBufCopy, GX_FALSE);
-        GXPixModeSync();
-    }
+    CopyMovieFrame();
     WaveBGDraw();
     if (MenuTransitionState == 4) {
         MenuTransitionOpacityR.a = MenuTransitionOpacityR.a * MenuFadeInOutVar / 255;
@@ -7182,26 +7117,18 @@ void DrawMultiplayerCourseSelect(void) {
     MenuFadeAlpha = 255;
 }
 
-// TODO: frame-only, 0x28 bytes bigger, with the color's argument copy just above it (see DrawFreeRoamCourseSelect).
+// TODO: frame-only, 0x28 bytes bigger (see DrawFreeRoamCourseSelect).
 // The original has waves and weather at 0xC/0xE, 0x24 unexplained bytes, then white at 0x34 and its copy at 0x38.
 // Tried: the movie block as a `static inline` with a GXColor parameter (with and without the if): same frame.
-// A `static inline` with white declared inside it and the whole if puts the copy above white, like the original
-// (an inline's locals land in reverse order), and the waves/weather part as a second inline
-// puts them at the bottom, like the original; the 0x24 bytes between are still missing, so both were left out.
+// CopyMovieFrame puts the copy above white, like the original (an inline's locals land in reverse order), and the
+// waves/weather part as a second inline puts them at the bottom, like the original; the 0x24 bytes between are
+// still missing, so that second inline was left out.
 // Constant-argument sprite or header helpers add no slots.
 void DrawExhibitionCourseSelect(void) {
-    GXColor white = { 255, 255, 255, 255 };
     s16 weather;
     s16 waves;
 
-    if (MenuFadeInOutVar > 128) {
-        Setup2DRenderState();
-        DrawTHPMovie(white);
-        GXSetTexCopySrc(0, 5, 389, 279);
-        GXSetTexCopyDst(389, 279, GX_TF_RGB565, GX_FALSE);
-        GXCopyTex(FrameBufCopy, GX_FALSE);
-        GXPixModeSync();
-    }
+    CopyMovieFrame();
     WaveBGDraw();
     DrawMaskedFrameBufCopy(216, 88);
     Setup2DRenderState();
@@ -7232,17 +7159,9 @@ void DrawExhibitionCourseSelect(void) {
 // TODO: ours inlines DrawExhibitionCourseSelectWeatherFadeIn, which the original calls (see
 // DrawFreeRoamCourseSelectFadeIn).
 void DrawExhibitionCourseSelectFadeIn(void) {
-    GXColor white = { 255, 255, 255, 255 };
     s32 t;
 
-    if (MenuFadeInOutVar > 128) {
-        Setup2DRenderState();
-        DrawTHPMovie(white);
-        GXSetTexCopySrc(0, 5, 389, 279);
-        GXSetTexCopyDst(389, 279, GX_TF_RGB565, GX_FALSE);
-        GXCopyTex(FrameBufCopy, GX_FALSE);
-        GXPixModeSync();
-    }
+    CopyMovieFrame();
     WaveBGDraw();
     DrawMaskedFrameBufCopy(216, 88);
     Setup2DRenderState();

@@ -69,6 +69,7 @@ By hand.
 - **A clamp with the `fmr` before the compare is a ternary**: `scale = scale < 0.3f ? 0.3f : scale;` (UpdateGhostAnimal); with the `fmr` in a branch of its own, `scale = scale <= 0.0f ? 0.1f : scale;` (DrawTextScaled).
 - **A clamp with `mr` between the compare and the branch is two variables**: `c = x; idx = c; if (c >= 8) idx = 0;` (OpeningStateInit).
 - **A parameter clamped in `r3` and copied to a saved register after the clamp (`addi r31, r3, 0`) is a clamped parameter copied into a second local**: `if (index < 0) index = 0; else if (...) ...; window = index;` (DrawWater, 10 to 0); the clamp in place, as a ternary chain or as an inline `ClampWindow()` did not move it.
+- **A branchless clamp in `r3` that feeds a multiply, while ours computes it in `r0`, is a clamped parameter assigned in place**: `fadeAlpha = CLAMP_256(fadeAlpha); color1.a = (color1.a * fadeAlpha) >> 8;`, not the clamp inside the product (DrawTexturedPanelWithOverlayMaybe_800d5574, 14 to 0; a new `alpha` local made it worse).
 - **Two copies of one clamp that compile differently are two variables** (`scale` and `pointsScale` in DrawStuntScoreNotifications, 47 to 0).
 - **A branchless clamp whose first `andc` result has its own register is two variables, raw and clamped** (`tx = MAX_ZERO(u); tx = w - 1 - MAX_ZERO(w - 1 - tx);`, SampleOverlayTexAlphaAt).
 - **A branchless clamp where every step (`subfic`, `andc`, `subfic`, `andc`) writes a new register is one nested expression**, not one statement per step.

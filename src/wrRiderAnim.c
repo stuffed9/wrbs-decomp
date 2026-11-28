@@ -117,6 +117,8 @@ void ResetRiderPoseStateMaybe(s32 playerId) {
 // TODO: nonmatching, one load in each of the five trick cases: the original keeps anim in its register for
 // RIDER_ANIM_LAST_FRAME, where ours loads jetSki->anim again. With anim in the macro, ours copies anim to another
 // register for the ternary and the registers of every case differ.
+// Also tried: switch on jetSki->anim with no local, an s32 anim, an inline taking the ternary as its argument or
+// doing it inside, and anim as a parameter (the caller passes only r3).
 void SmthAnim_8007153c(JetSki* jetSki) {
     RiderAnim anim;
     s32 skeleton;

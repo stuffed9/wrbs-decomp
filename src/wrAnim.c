@@ -198,7 +198,8 @@ s32 SampleAnimFrameToPoseSlotYawOnly(s32 playerId, PoseSlot* slot, s32 animIdx, 
     return frameIdx;
 }
 
-// TODO: nonmatching, the frame is 8 bytes too big and the float registers of the hint parameters rotate.
+// TODO: nonmatching, the frame is 8 bytes too big and hintX/hintZ swap f29/f31; 27 wrong lines.
+// h = heightSq / perpLenSq; h = sqrtf(h); gives the frame but adds an fmr and a branch around the root.
 void SolveTwoBoneIkMaybe(f32* outX, f32* outY, f32* outZ, f32 ax, f32 ay, f32 az, f32 bx, f32 by, f32 bz, f32 lenSqA, f32 lenSqB, f32 hintX, f32 hintY, f32 hintZ) {
     f32 dx;
     f32 dy;
@@ -215,9 +216,9 @@ void SolveTwoBoneIkMaybe(f32* outX, f32* outY, f32* outZ, f32 ax, f32 ay, f32 az
     f32 sideX;
     f32 sideY;
     f32 sideZ;
-    f32 perpX;
-    f32 perpY;
     f32 perpZ;
+    f32 perpY;
+    f32 perpX;
     f32 perpLenSq;
     f32 h;
 
@@ -238,9 +239,9 @@ void SolveTwoBoneIkMaybe(f32* outX, f32* outY, f32* outZ, f32 ax, f32 ay, f32 az
             sideX = hintY * dz - hintZ * dy;
             sideY = hintZ * dx - hintX * dz;
             sideZ = hintX * dy - hintY * dx;
-            perpZ = dx * sideY - dy * sideX;
             perpX = dy * sideZ - dz * sideY;
             perpY = dz * sideX - dx * sideZ;
+            perpZ = dx * sideY - dy * sideX;
             perpLenSq = perpX * perpX + perpY * perpY + perpZ * perpZ;
             if (perpLenSq != 0.0f) {
                 h = sqrtf(heightSq / perpLenSq);
@@ -694,11 +695,14 @@ void PullTorsoWhenArmsOverstretchedMaybe(JetSki* jetSki) {
     }
 }
 
-// TODO: nonmatching, the load order differs and the original goes through pointers to joints 11 and 12.
+// TODO: nonmatching, float registers and scheduling (x/y in f8/f7 for f7/f8, reach f9 for f4, the joint 12
+// load later); 23 wrong lines. Tried: no reach local, the hand pointer before reach or after x/y/z.
 void PinHandToPoseAtLowSpeedMaybe(JetSki* jetSki) {
-    PoseSlot* slot;
     BoneFrame* bones;
+    PoseSlot* slot;
     BoneFrame* prevBones;
+    Vec* tip;
+    Vec* hand;
     f32 reach;
     f32 x;
     f32 y;
@@ -712,19 +716,21 @@ void PinHandToPoseAtLowSpeedMaybe(JetSki* jetSki) {
     }
     bones = slot->bones;
     reach = DIMS.unk34;
+    tip = &jetSki->riderJoints[12].pos;
     x = bones[0].pos.x + bones[0].dir.x * reach;
     y = bones[0].pos.y + bones[0].dir.y * reach;
     z = bones[0].pos.z + bones[0].dir.z * reach;
-    if ((jetSki->riderJoints[12].pos.x - x) * bones[19].up.x + (jetSki->riderJoints[12].pos.y - y) * bones[19].up.y + (jetSki->riderJoints[12].pos.z - z) * bones[19].up.z >= 0.0) {
+    if ((tip->x - x) * bones[19].up.x + (tip->y - y) * bones[19].up.y + (tip->z - z) * bones[19].up.z >= 0.0) {
         return;
     }
-    jetSki->riderJoints[12].pos.x = x;
-    jetSki->riderJoints[12].pos.y = y;
-    jetSki->riderJoints[12].pos.z = z;
+    tip->x = x;
+    tip->y = y;
+    tip->z = z;
+    hand = &jetSki->riderJoints[11].pos;
     bones = slot->bones;
-    VEC3_SET(jetSki->riderJoints[11].pos, bones[0].pos);
+    VEC3_SET(*hand, bones[0].pos);
     prevBones = jetSki->poseSlots[jetSki->poseSlotPrev].bones;
-    VEC3_SET(prevBones[0].pos, jetSki->riderJoints[11].pos);
+    VEC3_SET(prevBones[0].pos, *hand);
 }
 
 // TODO: only registers differ (r6 and r7 swap): the original builds &lbl_805A4A00 before the JetSkis offset.

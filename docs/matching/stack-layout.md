@@ -21,7 +21,7 @@ Where locals go:
   Seen here: DrawHudTotalTime has a 0x18 frame, its string at 0x10(r1), and writes the NUL at 0x18(r1), so the buffer is `char str[8]` with `str[8] = '\0';`.
 - The locals of an inline expansion are below the function's own, in reverse declaration order (SMS).
   So a struct argument's copy just above its source local (a `GXColor` passed by value), where ours has it below, can mean that the local and the call were in an inline.
-  Seen here: `static inline` with `GXColor white` and the `DrawTHPMovie(white)` block put the copy above `white` in DrawExhibitionCourseSelect, like the original, but the frame stayed 0x24 short (not solved, see its `TODO`).
+  Seen here: wrMainMenu's `CopyMovieFrame`, with `GXColor white` declared inside and the whole `if (MenuFadeInOutVar > 128) { ... DrawTHPMovie(white); ... }` block, puts the copy above `white` in the course select screens like the original, and in DrawMultiplayerCourseSelect it also moved the load of `white` after `MenuFadeInOutVar` like the original (17 wrong lines to 13, frame-only); the frames all stay short (not solved, see their `TODO`s).
 - **`Mtx` and `Vec` are not 8-aligned**: `StackFrameEABI_GetTypeAlignment` gives them 4, so a local sitting 4 bytes off from the original is a missing or extra object, not alignment.
   `refs/mwcc` allocates the `locals` list from the bottom up, then the temporaries, and rounds the total to 8.
 - **The int-to-float slots tell the order of statements that the scheduler mixed.**
