@@ -664,8 +664,12 @@ void InitJetSkiMemory(void) {
 
 // Chooses the lod of each jetski in the current window (-1 when it is hidden), and computes the
 // view matrices of their parts and the reflection matrices of player 1's jetski.
-// TODO: 209 wrong lines: the original keeps hidden in a stack slot (its frame is 8 bytes bigger),
-// and registers.
+// TODO: 208 wrong lines: the original keeps hidden in a stack slot (its frame is 8 bytes bigger),
+// and registers. It computes hidden in a register (li 1 at the top of the loop, outOfView a copy of
+// it), then does one extsb; stb, and the else-if reads it back with lbz: a volatile s8 assigned
+// once, like `hidden = outOfView || IsLineOccludedByCullWalls(...)`, gives that store but not the
+// li at the top (same count). In the bone loop the original has no entry guard and no extsh (an
+// int j, which alone is worse) and computes (i * 20 + j) * 0x30 each time instead of stepping it.
 void UpdateJetSkiLodsAndViewMatrices(void) {
     s32 i;
     s16 j;
@@ -1041,23 +1045,19 @@ void InitJetSkiModelsMultiOrReward(void) {
 }
 
 // Turns the offsets in the rider skin file into pointers, and checks it against the rider geometry.
-// TODO: registers only: the original keeps skin in r31 and playerIdx * sizeof(JetSki) in r29 (we
-// swap them), and rotates i, offset and vert in the loop.
 void ReadJetSkiSkinARAM(u8* skin, s32 playerIdx) {
+    s32 numVerts;
     Scene* scene;
     GeomStruct* geom;
-    s32 numVerts;
-    RiderSkinVert* vert;
     s32 i;
     s32 offset;
+    RiderSkinVert* vert;
     PAD_STACK(0x50);
 
-    scene = JetSkis[playerIdx].qvStructs[0].scenePtr;
-    if (scene == NULL) {
+    if ((scene = JetSkis[playerIdx].qvStructs[0].scenePtr) == NULL) {
         OSPanic(__FILE__, 2078, "ReadJetSkiSkinARAM(): Scene pointer is NULL!!!");
     }
-    geom = (GeomStruct*)scene->objectPtrArray[0];
-    if (geom == NULL) {
+    if ((geom = (GeomStruct*)scene->objectPtrArray[0]) == NULL) {
         OSPanic(__FILE__, 2083, "ReadJetSkiSkinARAM(): Object pointer is null!!!");
     }
     numVerts = geom->numVerts;
@@ -1333,15 +1333,17 @@ Vec MenuJetSkiCamUp = { 0.0f, 1.0f, 0.0f };
 
 // Animates the rider of the menu jetski with two idle animations in turn, reloads the model when
 // the character changes and the texture palette when the color changes.
-// TODO: 187 wrong lines. The original doesn't unroll the two loops that copy the 3x3 part of a
-// matrix (s16 counters; a chained init keeps them but changes their setup), and its frame is 8
-// bytes bigger.
+// TODO: 68 wrong lines. In the loop over the 20 bones, the original computes i * 0x30 and i * 0x24
+// for the 3x3 copy before the j loop (extsh, mulli) where ours steps them with the bone loop, and
+// gives the destination of the second PSMTXConcat its own step register; ours needs one more
+// saved register (frame 8 bytes bigger). Chained inits in the bone loop didn't help.
 void UpdateMenuJetSki(void) {
     s16 i;
     s16 j;
     AnimFrame* frame;
     Mtx m;
     Mtx rot;
+    s16 k;
 
     if (CurrentMenu == 1 && NextMenu == -1 && CharacterSelection != JetSkis[0].character) {
         CharacterSelection = JetSkis[0].character;
@@ -1360,9 +1362,9 @@ void UpdateMenuJetSki(void) {
     }
     C_MTXLookAt(Cameras[0].viewMtxMaybe, &MenuJetSkiCamPos, &MenuJetSkiCamUp, &MenuJetSkiCamTarget);
     for (i = 0; i < 3; i++) {
-        ViewNrmMtxPerWindow[0][i][0] = Cameras[0].viewMtxMaybe[i][0];
-        ViewNrmMtxPerWindow[0][i][1] = Cameras[0].viewMtxMaybe[i][1];
-        ViewNrmMtxPerWindow[0][i][2] = Cameras[0].viewMtxMaybe[i][2];
+        for (j = 0; j < 3; j++) {
+            ViewNrmMtxPerWindow[0][i][j] = Cameras[0].viewMtxMaybe[i][j];
+        }
     }
     MTXPerspective(Cameras[0].projMtx, 20.0f, 320.0f / 420.0f, 1.0f, 1000.0f);
     MTXRotRad(rot, 'y', (f32)(-M_PI / 2));
@@ -1383,9 +1385,9 @@ void UpdateMenuJetSki(void) {
         PSMTXConcat(rot, m, sJetSkiViewPosMtx[0][i]);
         PSMTXConcat(Cameras[0].viewMtxMaybe, sJetSkiViewPosMtx[0][i], JetSkiPartModelViewMtxsPerWindow[0][i]);
         for (j = 0; j < 3; j++) {
-            JetSkiPartNrmMtxsPerWindow[0][i][j][0] = JetSkiPartModelViewMtxsPerWindow[0][i][j][0];
-            JetSkiPartNrmMtxsPerWindow[0][i][j][1] = JetSkiPartModelViewMtxsPerWindow[0][i][j][1];
-            JetSkiPartNrmMtxsPerWindow[0][i][j][2] = JetSkiPartModelViewMtxsPerWindow[0][i][j][2];
+            for (k = 0; k < 3; k++) {
+                JetSkiPartNrmMtxsPerWindow[0][i][j][k] = JetSkiPartModelViewMtxsPerWindow[0][i][j][k];
+            }
         }
     }
     lbl_80691DBE = lbl_80691DC0[0] ? 1 : lbl_80691DBE;
@@ -2405,17 +2407,16 @@ void DrawJetSkiLod3Unlit(void) {
 
 // LerpBoneFrame (wrAnim.c) for the packed frames of an animation: lerps the position and the two
 // directions, normalizes them and makes them orthogonal again.
-// TODO: float registers only.
 void LerpAnimFrame(AnimFrame* out, AnimFrame* a, AnimFrame* b, f32 t) {
+    f32 x;
+    f32 y;
+    f32 z;
     f32 dx;
     f32 dy;
     f32 dz;
     f32 ux;
     f32 uy;
     f32 uz;
-    f32 sy;
-    f32 sx;
-    f32 sz;
     f32 lenSq;
     f32 scale;
 
@@ -2423,35 +2424,35 @@ void LerpAnimFrame(AnimFrame* out, AnimFrame* a, AnimFrame* b, f32 t) {
     out->pos[1] = a->pos[1] + t * (b->pos[1] - a->pos[1]);
     out->pos[2] = a->pos[2] + t * (b->pos[2] - a->pos[2]);
 
-    dx = a->dir[0] + t * (b->dir[0] - a->dir[0]);
-    dy = a->dir[1] + t * (b->dir[1] - a->dir[1]);
-    dz = a->dir[2] + t * (b->dir[2] - a->dir[2]);
-    if ((lenSq = dx * dx + dy * dy + dz * dz) != 0.0f) {
+    x = a->dir[0] + t * (b->dir[0] - a->dir[0]);
+    y = a->dir[1] + t * (b->dir[1] - a->dir[1]);
+    z = a->dir[2] + t * (b->dir[2] - a->dir[2]);
+    if ((lenSq = x * x + y * y + z * z) != 0.0f) {
         scale = 1.0f / sqrtf(lenSq);
-        dx *= scale;
-        dy *= scale;
-        dz *= scale;
+        dx = scale * x;
+        dy = scale * y;
+        dz = scale * z;
 
-        ux = a->up[0] + t * (b->up[0] - a->up[0]);
-        uy = a->up[1] + t * (b->up[1] - a->up[1]);
-        uz = a->up[2] + t * (b->up[2] - a->up[2]);
-        if ((lenSq = ux * ux + uy * uy + uz * uz) != 0.0f) {
+        x = a->up[0] + t * (b->up[0] - a->up[0]);
+        y = a->up[1] + t * (b->up[1] - a->up[1]);
+        z = a->up[2] + t * (b->up[2] - a->up[2]);
+        if ((lenSq = x * x + y * y + z * z) != 0.0f) {
             scale = 1.0f / sqrtf(lenSq);
-            ux *= scale;
-            uy *= scale;
-            uz *= scale;
+            ux = scale * x;
+            uy = scale * y;
+            uz = scale * z;
 
-            sx = uy * dz - uz * dy;
-            sy = uz * dx - ux * dz;
-            sz = ux * dy - uy * dx;
-            if ((lenSq = sx * sx + sy * sy + sz * sz) != 0.0f) {
+            x = uy * dz - uz * dy;
+            y = uz * dx - ux * dz;
+            z = ux * dy - uy * dx;
+            if ((lenSq = x * x + y * y + z * z) != 0.0f) {
                 scale = 1.0f / sqrtf(lenSq);
-                sx *= scale;
-                sy *= scale;
-                sz *= scale;
-                out->up[0] = (dy * sz - dz * sy) / (1.0f / 127);
-                out->up[1] = (dz * sx - dx * sz) / (1.0f / 127);
-                out->up[2] = (dx * sy - dy * sx) / (1.0f / 127);
+                x *= scale;
+                y *= scale;
+                z *= scale;
+                out->up[0] = (dy * z - dz * y) / (1.0f / 127);
+                out->up[1] = (dz * x - dx * z) / (1.0f / 127);
+                out->up[2] = (dx * y - dy * x) / (1.0f / 127);
                 out->dir[0] = dx / (1.0f / 127);
                 out->dir[1] = dy / (1.0f / 127);
                 out->dir[2] = dz / (1.0f / 127);
