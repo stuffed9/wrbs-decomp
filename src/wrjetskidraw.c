@@ -2401,17 +2401,16 @@ void DrawJetSkiLod3Unlit(void) {
 
 // LerpBoneFrame (wrAnim.c) for the packed frames of an animation: lerps the position and the two
 // directions, normalizes them and makes them orthogonal again.
-// TODO: float registers only.
 void LerpAnimFrame(AnimFrame* out, AnimFrame* a, AnimFrame* b, f32 t) {
+    f32 x;
+    f32 y;
+    f32 z;
     f32 dx;
     f32 dy;
     f32 dz;
     f32 ux;
     f32 uy;
     f32 uz;
-    f32 sy;
-    f32 sx;
-    f32 sz;
     f32 lenSq;
     f32 scale;
 
@@ -2419,35 +2418,35 @@ void LerpAnimFrame(AnimFrame* out, AnimFrame* a, AnimFrame* b, f32 t) {
     out->pos[1] = a->pos[1] + t * (b->pos[1] - a->pos[1]);
     out->pos[2] = a->pos[2] + t * (b->pos[2] - a->pos[2]);
 
-    dx = a->dir[0] + t * (b->dir[0] - a->dir[0]);
-    dy = a->dir[1] + t * (b->dir[1] - a->dir[1]);
-    dz = a->dir[2] + t * (b->dir[2] - a->dir[2]);
-    if ((lenSq = dx * dx + dy * dy + dz * dz) != 0.0f) {
+    x = a->dir[0] + t * (b->dir[0] - a->dir[0]);
+    y = a->dir[1] + t * (b->dir[1] - a->dir[1]);
+    z = a->dir[2] + t * (b->dir[2] - a->dir[2]);
+    if ((lenSq = x * x + y * y + z * z) != 0.0f) {
         scale = 1.0f / sqrtf(lenSq);
-        dx *= scale;
-        dy *= scale;
-        dz *= scale;
+        dx = scale * x;
+        dy = scale * y;
+        dz = scale * z;
 
-        ux = a->up[0] + t * (b->up[0] - a->up[0]);
-        uy = a->up[1] + t * (b->up[1] - a->up[1]);
-        uz = a->up[2] + t * (b->up[2] - a->up[2]);
-        if ((lenSq = ux * ux + uy * uy + uz * uz) != 0.0f) {
+        x = a->up[0] + t * (b->up[0] - a->up[0]);
+        y = a->up[1] + t * (b->up[1] - a->up[1]);
+        z = a->up[2] + t * (b->up[2] - a->up[2]);
+        if ((lenSq = x * x + y * y + z * z) != 0.0f) {
             scale = 1.0f / sqrtf(lenSq);
-            ux *= scale;
-            uy *= scale;
-            uz *= scale;
+            ux = scale * x;
+            uy = scale * y;
+            uz = scale * z;
 
-            sx = uy * dz - uz * dy;
-            sy = uz * dx - ux * dz;
-            sz = ux * dy - uy * dx;
-            if ((lenSq = sx * sx + sy * sy + sz * sz) != 0.0f) {
+            x = uy * dz - uz * dy;
+            y = uz * dx - ux * dz;
+            z = ux * dy - uy * dx;
+            if ((lenSq = x * x + y * y + z * z) != 0.0f) {
                 scale = 1.0f / sqrtf(lenSq);
-                sx *= scale;
-                sy *= scale;
-                sz *= scale;
-                out->up[0] = (dy * sz - dz * sy) / (1.0f / 127);
-                out->up[1] = (dz * sx - dx * sz) / (1.0f / 127);
-                out->up[2] = (dx * sy - dy * sx) / (1.0f / 127);
+                x *= scale;
+                y *= scale;
+                z *= scale;
+                out->up[0] = (dy * z - dz * y) / (1.0f / 127);
+                out->up[1] = (dz * x - dx * z) / (1.0f / 127);
+                out->up[2] = (dx * y - dy * x) / (1.0f / 127);
                 out->dir[0] = dx / (1.0f / 127);
                 out->dir[1] = dy / (1.0f / 127);
                 out->dir[2] = dz / (1.0f / 127);
