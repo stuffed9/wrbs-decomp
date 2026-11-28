@@ -581,7 +581,8 @@ void WaveBGSpawnRandomDrops(s32 interval, s32 amplitude) {
     }
 }
 
-// TODO: the damping loops are not unrolled by 9 and 7 as in the original (the trip count of 126 is not folded), which suggests another loop shape; the neighbour passes differ in registers.
+/// TODO: registers only: the temporaries of the unrolled neighbour passes and the row counters are coloured
+// differently. The PAD_STACK bytes are unexplained.
 void WaveBGSimulateRippleGrid(void) {
     WaveCell* cell;
     s32 x;
@@ -590,6 +591,7 @@ void WaveBGSimulateRippleGrid(void) {
     WaveCell* b;
     s32 spread;
     s32 average;
+    PAD_STACK(8);
 
     // Neighbouring cells pull on each other's velocity, first down the columns...
     for (x = 1; x < RIPPLE_GRID_W - 1; x++) {
@@ -621,10 +623,9 @@ void WaveBGSimulateRippleGrid(void) {
         (u16)(lbl_806910B2 - STATE_7) <= REWARD_STATE - STATE_7) {
         cell = &WaveBGRippleGrid[RIPPLE_GRID_W + 1];
         for (y = 1; y < RIPPLE_GRID_H - 1; y++) {
-            for (x = 0; x < RIPPLE_GRID_W - 2; x++) {
+            for (x = 0; x < RIPPLE_GRID_W - 2; x++, cell++) {
                 cell->height += cell->velocity;
                 cell->velocity -= cell->velocity >> 7;
-                cell++;
             }
             cell += 2;
         }
@@ -632,11 +633,10 @@ void WaveBGSimulateRippleGrid(void) {
     }
     cell = &WaveBGRippleGrid[RIPPLE_GRID_W + 1];
     for (y = 1; y < RIPPLE_GRID_H - 1; y++) {
-        for (x = 0; x < RIPPLE_GRID_W - 2; x++) {
+        for (x = 0; x < RIPPLE_GRID_W - 2; x++, cell++) {
             cell->height += cell->velocity;
             cell->velocity -= cell->velocity >> 7;
             cell->height -= cell->height >> 6;
-            cell++;
         }
         cell += 2;
     }
@@ -2344,8 +2344,17 @@ void WaveBGDrawVariantB(void) {
     }
 }
 
-// TODO: the particle loop is shaped differently (see inside), and the int-to-float slots and the stack
-// objects are laid out differently (the frame is 0x18 too big).
+// A splash drop's progress from 0 to 1 over its life.
+// fabricated
+static inline f32 SplashParticleProgress(s16 timer, s16 duration) {
+    if (timer < 0) {
+        return 1.0f;
+    }
+    return 1.0f - (f32)timer / duration;
+}
+
+// TODO: the particle loop tests timer + 0 < 0 once more before t (li r0, 0; add.), and the argument copies of
+// the two GXSetTevColor calls sit 4 bytes lower in the original; the rest is scheduling.
 void WaveBGDrawVariantC(void) {
     Mtx scale;
     Mtx rot;
@@ -2510,14 +2519,12 @@ void WaveBGDrawVariantC(void) {
     GXEnableTexOffsets(GX_TEXCOORD0, GX_FALSE, GX_TRUE);
     for (i = 0; i < 256; i++) {
         particle = &WaveBGParticles[i];
-        // TODO: the original tests timer >= 0 twice more, and computes t twice (the second time with a
-        // timer < 0 case), which looks like an inline helper.
         if (particle->timer >= 0 && particle->timer <= particle->duration) {
             t = 1.0f - (f32)particle->timer / particle->duration;
             x = 8192.0f * (particle->x0 * (1.0f - t) + particle->x1 * t) / 640.0f;
             y = 6144.0f * (particle->y0 * (1.0f - t) + particle->y1 * t) / 480.0f;
             frame = ((particle->duration - particle->timer) * 4) / particle->duration;
-            arc = 2.0f * t - 1.0f;
+            arc = 2.0f * SplashParticleProgress(particle->timer, particle->duration) - 1.0f;
             arc = 1.0f - arc * arc;
             GXSetPointSize((u8)(24.0f + arc * (particle->size * 6)), GX_TO_HALF);
             GXBegin(GX_POINTS, GX_VTXFMT0, 1);
