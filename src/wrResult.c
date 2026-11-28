@@ -1362,7 +1362,9 @@ void ChampionshipResultsUpdate(void) {
     }
 }
 
-// TODO: about 100 wrong lines, mostly registers and r1 offsets; the u8 _[4] and the frame are unexplained.
+// TODO: registers only: color and rank swap r18/r19 (rewrite_search's declaration moves, a ternary or if/else
+// for color, and moving the rank load don't fix it). u8 _[4] stands in for 4 bytes between digit and str
+// (char digit[6] or [8] also gives them); PAD_STACK(4) for 4 bytes at the bottom of the frame.
 void DrawChampionshipResultsScreen(void) {
     char str[260];
     u8 _[4];
@@ -1371,15 +1373,16 @@ void DrawChampionshipResultsScreen(void) {
     Mtx trans;
     Mtx mtx;
     f32 refraction;
-    u32 highlightColor;
     u32 color;
     s32 i;
     s32 alpha;
     s32 frame;
     s16 offset;
-    s16 rank;
     SpriteDrawEntry* sprite;
     GXTexObj* texObj;
+    s16 rank;
+    u32 highlightColor;
+    PAD_STACK(4);
 
     digit[1] = '\0';
     highlightColor = (lbl_80690C6C.r << 24) | (lbl_80690C6C.g << 16) | (lbl_80690C6C.b << 8) | 0xFF;
@@ -1412,7 +1415,7 @@ void DrawChampionshipResultsScreen(void) {
         } else {
             SetupWaveBGPerspective();
             sprite = &ResultSpriteTable[JetSkis[i].character];
-            texObj = &ResultTexObjs[sprite->texIdx + sprite->frame];
+            texObj = &ResultTexObjs[sprite->frame + sprite->texIdx];
             DrawScreenSpaceWaterOverlay(texObj, sprite->x, sprite->y, GXGetTexObjWidth(texObj), GXGetTexObjHeight(texObj),
                                         tevColor.a, refraction);
             if (refraction > 0.0f && refraction < 0.1f) {

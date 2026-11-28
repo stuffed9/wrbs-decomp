@@ -6,12 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-333 functions: 118 open, 109 improved, 105 stuck, 1 data-blocked.
+333 functions: 116 open, 111 improved, 105 stuck, 1 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrMainMenu | DrawCharacterSelectTransitionToCustomize | 28 | struct | 26 | 0x49C | 1 |  | open |  | TODO in the source |
-| wrResult | DrawChampionshipResultsScreen | 99 | struct | 27 | 0x530 | 1 |  | open |  | TODO in the source |
 | wrWeather | DrawSunLensFlare | 27 | regs |  | 0x5A8 | 1 |  | open |  | TODO in the source |
 | waveBG | WaveBGInit | 35 | struct | 27 | 0x1088 | 1 |  | open |  | TODO in the source |
 | wrMainMenu | PickChampionshipWeatherForecast | 37 | struct | 28 | 0x178 | 1 |  | open |  | TODO in the source |
@@ -215,6 +213,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | DrawTimeAttackCourseSelect | 4 | struct | 4 | 0x350 | 2 | 2026-11-28 | improved | movie-white-low | PAD_STACK frame; white 8 bytes low |
 | wrMainMenu | DrawChampionshipMenuCourseSelectFadeIn | 4 | struct | 4 | 0x434 | 2 | 2026-11-28 | improved | movie-white-low | PAD_STACK frame; white 8 bytes low |
 | wrMainMenu | DrawTimeAttackCourseSelectFadeIn | 4 | struct | 4 | 0x458 | 2 | 2026-11-28 | improved | movie-white-low | PAD_STACK frame; white 8 bytes low |
+| wrMainMenu | DrawCharacterSelectTransitionToCustomize | 4 | struct | 4 | 0x49C | 2 | 2026-11-28 | improved |  | white+copy 8 low, CopyMovieFrame family |
 | wave | WaveLinearizeTexData | 327 | struct | 4 | 0x4B4 | 2 | 2026-11-26 | improved |  | i in r23 in the original |
 | wrCourse | DrawSprites | 42 | struct | 4 | 0x98C | 2 | 2026-11-28 | improved |  | TODO in the source |
 | wrStatus | UpdateStuntScoreNotifications | 53 | struct | 5 | 0x1B0 | 2 | 2026-11-26 | improved |  | prologue order and regs only |
@@ -236,6 +235,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrSound | LoadSoundVolumeTables | 11 | regs |  | 0xE8 | 2 | 2026-11-26 | improved |  | registers only (i/file r6/r7) |
 | wrBuoy | DrawStaticBreakableGeometry | 11 | regs |  | 0x12C | 2 | 2026-11-26 | improved |  | registers in the second loop |
 | wrBuoy | UpdateBuoys | 12 | struct | 11 | 0x28C | 2 | 2026-11-28 | improved |  | r1 offsets of the Vec locals only |
+| wrResult | DrawChampionshipResultsScreen | 11 | regs |  | 0x530 | 2 | 2026-11-28 | improved |  | registers only: color/rank r18/r19 |
 | wrStream | AdpDecodeStereo | 65 | struct | 12 | 0x178 | 2 | 2026-11-28 | improved |  | TODO in the source |
 | wrAudioVisualizer | AudioVisualizerInit | 12 | regs |  | 0x28C | 2 | 2026-11-23 | improved | texel-copy-loop | registers only, GetTexel colouring |
 | wrNameEntry | PasswordEntryUpdate | 30 | struct | 12 | 0x564 | 2 | 2026-11-28 | improved |  | frame 8 short, r29-r31 rotation |
