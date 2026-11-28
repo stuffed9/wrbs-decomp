@@ -879,8 +879,8 @@ s32 SegmentsIntersect(f32 x0, f32 z0, f32 x1, f32 z1, f32 x2, f32 z2, f32 x3, f3
     return 1;
 }
 
-// TODO: registers differ, the corner arrays are in another order on the stack, and the original tests
-// minOceanAmplitude with extsh. (316 lines).
+// TODO: registers differ, and the original tests minOceanAmplitude with extsh. (`!x` and an (s16) cast didn't give
+// it); the 4 bytes of PAD_STACK at the bottom of the frame are unexplained (131 lines).
 void WaveGenInit(s32 course, s32 weather) {
     WaveGenConfig* cfg;
     WaveRegionConfig* region;
@@ -917,6 +917,7 @@ void WaveGenInit(s32 course, s32 weather) {
     f32 t;
     f32 ampZ;
     f32 ampX;
+    PAD_STACK(4);
 
     if (NextGameState == REWARD_STATE) {
         cfg = &RewardWaveGenConfig;
@@ -1026,10 +1027,10 @@ void WaveGenInit(s32 course, s32 weather) {
         cornerZ[1] = cornerZ[0] + zone->cosAngle1Scaled * (zone->gridWidth + zone->gridPadding * 2);
         cornerX[2] = cornerX[0] + zone->sinAngle2Scaled * (zone->gridHeight + zone->gridPadding * 2);
         cornerZ[2] = cornerZ[0] + zone->cosAngle2Scaled * (zone->gridHeight + zone->gridPadding * 2);
-        cornerX[3] = cornerX[0] + (zone->sinAngle1Scaled * (zone->gridWidth + zone->gridPadding * 2) +
-                         zone->sinAngle2Scaled * (zone->gridHeight + zone->gridPadding * 2));
-        cornerZ[3] = cornerZ[0] + (zone->cosAngle1Scaled * (zone->gridWidth + zone->gridPadding * 2) +
-                         zone->cosAngle2Scaled * (zone->gridHeight + zone->gridPadding * 2));
+        cornerX[3] = cornerX[0] + zone->sinAngle1Scaled * (zone->gridWidth + zone->gridPadding * 2) +
+                     zone->sinAngle2Scaled * (zone->gridHeight + zone->gridPadding * 2);
+        cornerZ[3] = cornerZ[0] + zone->cosAngle1Scaled * (zone->gridWidth + zone->gridPadding * 2) +
+                     zone->cosAngle2Scaled * (zone->gridHeight + zone->gridPadding * 2);
         zone->centerX = 0.5f * (cornerX[0] + cornerX[3]);
         zone->centerZ = 0.5f * (cornerZ[0] + cornerZ[3]);
         zone->minX = zone->maxX = cornerX[0];
@@ -1146,20 +1147,20 @@ void WaveGenInit(s32 course, s32 weather) {
             zs[0] = zone->originZ - zone->cosAngle1Scaled * zone->gridPadding - zone->cosAngle2Scaled * zone->gridPadding;
             xs[1] = xs[0] + zone->sinAngle1Scaled * (zone->gridWidth + zone->gridPadding * 2);
             zs[1] = zs[0] + zone->cosAngle1Scaled * (zone->gridWidth + zone->gridPadding * 2);
-            xs[2] = xs[0] + (zone->sinAngle1Scaled * (zone->gridWidth + zone->gridPadding * 2) +
-                             zone->sinAngle2Scaled * (zone->gridHeight + zone->gridPadding * 2));
-            zs[2] = zs[0] + (zone->cosAngle1Scaled * (zone->gridWidth + zone->gridPadding * 2) +
-                             zone->cosAngle2Scaled * (zone->gridHeight + zone->gridPadding * 2));
+            xs[2] = xs[0] + zone->sinAngle1Scaled * (zone->gridWidth + zone->gridPadding * 2) +
+                            zone->sinAngle2Scaled * (zone->gridHeight + zone->gridPadding * 2);
+            zs[2] = zs[0] + zone->cosAngle1Scaled * (zone->gridWidth + zone->gridPadding * 2) +
+                            zone->cosAngle2Scaled * (zone->gridHeight + zone->gridPadding * 2);
             xs[3] = xs[0] + zone->sinAngle2Scaled * (zone->gridHeight + zone->gridPadding * 2);
             zs[3] = zs[0] + zone->cosAngle2Scaled * (zone->gridHeight + zone->gridPadding * 2);
             xs2[0] = other->originX - other->sinAngle1Scaled * other->gridPadding - other->sinAngle2Scaled * other->gridPadding;
             zs2[0] = other->originZ - other->cosAngle1Scaled * other->gridPadding - other->cosAngle2Scaled * other->gridPadding;
             xs2[1] = xs2[0] + other->sinAngle1Scaled * (other->gridWidth + other->gridPadding * 2);
             zs2[1] = zs2[0] + other->cosAngle1Scaled * (other->gridWidth + other->gridPadding * 2);
-            xs2[2] = xs2[0] + (other->sinAngle1Scaled * (other->gridWidth + other->gridPadding * 2) +
-                               other->sinAngle2Scaled * (other->gridHeight + other->gridPadding * 2));
-            zs2[2] = zs2[0] + (other->cosAngle1Scaled * (other->gridWidth + other->gridPadding * 2) +
-                               other->cosAngle2Scaled * (other->gridHeight + other->gridPadding * 2));
+            xs2[2] = xs2[0] + other->sinAngle1Scaled * (other->gridWidth + other->gridPadding * 2) +
+                              other->sinAngle2Scaled * (other->gridHeight + other->gridPadding * 2);
+            zs2[2] = zs2[0] + other->cosAngle1Scaled * (other->gridWidth + other->gridPadding * 2) +
+                              other->cosAngle2Scaled * (other->gridHeight + other->gridPadding * 2);
             xs2[3] = xs2[0] + other->sinAngle2Scaled * (other->gridHeight + other->gridPadding * 2);
             zs2[3] = zs2[0] + other->cosAngle2Scaled * (other->gridHeight + other->gridPadding * 2);
             for (k = hit = 0; k < 4 && !hit; k++) {
