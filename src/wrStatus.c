@@ -3093,13 +3093,13 @@ void DrawStuntScoreNotifications(s16 player, s16 x, s16 y) {
     }
 }
 
-// TODO: registers and scheduling in the prologue only: the original computes `n` first (in r3) and loads
-// StuntModeRingScorePlayer1@ha before the other three addresses. Tried: every switch case order, the total
-// score update after the switch (both worse).
+// TODO: registers only: the original has `n` in r3, coloured before the four hoisted score pointers (r4 to r7);
+// here it is r8 and they are r3 to r6. Tried: every switch case order, the total score update after the switch
+// (both worse), `n` assigned in the `for` or as a statement, indexing `StuntScoreNotifications[player][i]`
+// instead of `n`, `i++, n++`, and every declaration order.
 void UpdateStuntScoreNotifications(s16 player) {
     s16 i;
     StuntScoreNotification* n = StuntScoreNotifications[player];
-    s16 dx;
 
     for (i = 0; i < 4; n++, i++) {
         if (n->kind == 0) {
@@ -3114,12 +3114,7 @@ void UpdateStuntScoreNotifications(s16 player) {
             n->yOffset = 0;
         }
         if (n->yVelocity == -20) {
-            if (GameKind.numCharacters == 2) {
-                dx = 60;
-            } else {
-                dx = 20;
-            }
-            n->xOffset -= dx;
+            n->xOffset -= GameKind.numCharacters == 2 ? 60 : 20;
         }
         if (++n->ageFrames >= 23) {
             if ((StuntModeScorePlayer1[player] += n->points) > 99999) {
