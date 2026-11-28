@@ -24,7 +24,9 @@ Where locals go:
   Seen here: wrMainMenu's `CopyMovieFrame`, with `GXColor white` declared inside and the whole `if (MenuFadeInOutVar > 128) { ... DrawTHPMovie(white); ... }` block, puts the copy above `white` in the course select screens like the original, and in DrawMultiplayerCourseSelect it also moved the load of `white` after `MenuFadeInOutVar` like the original (17 wrong lines to 13, frame-only); the frames all stay short (not solved, see their `TODO`s).
 - **`Mtx` and `Vec` are not 8-aligned**: `StackFrameEABI_GetTypeAlignment` gives them 4, so a local sitting 4 bytes off from the original is a missing or extra object, not alignment.
   `refs/mwcc` allocates the `locals` list from the bottom up, then the temporaries, and rounds the total to 8.
-- **The int-to-float slots tell the order of statements that the scheduler mixed.**
+- **The conversion slots (int-to-float and float-to-int) tell the order of statements that the scheduler mixed.**
+  Slots go down the frame in source order, so read which value each `stfd` stores and order the statements to match.
+  Seen here: `f32 cosX = COS(rotX); f32 cosY = ...; f32 cosZ = ...;` after the three sines matched, where `cosY, cosZ, cosX` gave the X slot below Z and other registers (MakeTRMtx, 54 wrong lines to 0).
   Seen here: `fbWidth` and `efbHeight` are each converted twice in WavePatch_ComputeRefractionTexCoordsAndTangents, and which slot each conversion got showed that `offsetY` is computed before `offsetX`; the swap took 534 masked wrong lines to 482.
   Moving `scaleY` and `offsetY` before `nearW` (vertical terms first, then horizontal) then lined up the other conversion slots too.
   A struct or array local reserves its slot even when it lives in registers.
@@ -56,7 +58,9 @@ Padding and unexplained gaps:
   Seen here: a `GXTexObj` 4 bytes lower than the original's, with every declaration order tried, and `PAD_STACK(4)` after the declarations matched (DrawJetSkiSprayParticles, 4 wrong lines to 0; `PAD_STACK(8)` gave 14).
 - **8 unexplained bytes right below the float-to-int slots.**
   Seen here in UpdateCameraImpactWobble and UpdateCameraFollowJetSki: `u8 _[8];` as the first local fixed them, and `PAD_STACK` at the low end did not.
-  The cause is not found yet.
+  The cause is not found yet there.
+  Seen here in UpdateTutorialMenu, where they were two `f32` locals that live in registers: `blend = TutorialHighlightBlend; invBlend = 1.0f - blend;` before three `A.r * invBlend + B.r * blend` lines (45 wrong lines to 0).
+  They also loaded `1.0f` before the blend, as the original does; `u8 _[8];` first or only the `blend` local each left 28.
   Seen here in UpdateFreeRoamMapIconRotation, DrawFreeRoamCompass, DrawJetSkiGroundTracks and (between two locals) DrawFreeRoamMapMaybe: the original's locals sit 4 bytes higher than ours, and `PAD_STACK(4)` fixes the offsets.
   The cause is not found: `Vec`/`Mtx` locals are not it, since the rider state machines (wrRiderPlayer.c, wrRiderCpu.c) have the same gap without them.
   In wrRiderCpu.c, 9 functions are 8 bytes short and `PAD_STACK(4)` after the declarations matches all of them.

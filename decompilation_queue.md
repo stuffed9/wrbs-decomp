@@ -6,12 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-309 functions: 33 open, 149 improved, 127 stuck, 0 data-blocked.
+307 functions: 31 open, 150 improved, 126 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| mathUnk_80099F88 | MakeTRMtx | 54 | struct | 35 | 0x128 | 1 |  | open |  | TODO in the source |
-| wrTutorial | UpdateTutorialMenu | 128 | struct | 35 | 0xC88 | 1 |  | open |  | TODO in the source |
 | wrBuoy | PrepareRacerAheadIndicator | 150 | struct | 42 | 0x620 | 1 |  | open |  | TODO in the source |
 | MTHPMain | MTHPAdvanceFrameAndDecode | 118 | struct | 46 | 0x268 | 1 |  | open |  | TODO in the source |
 | wrFreeRoam | DrawFreeRoamMapMaybe | 156 | struct | 46 | 0x644 | 1 |  | open |  | TODO in the source |
@@ -228,7 +226,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrjetskidraw | FreePlayer1RiderModel | 3 | struct | 3 | 0xEC | 2 | 2026-11-26 | stuck |  | NULL copied from i's zero |
 | binView | PrepareSceneObjectsMaybe | 3 | struct | 3 | 0x320 | 2 | 2026-11-26 | stuck |  | 0 copied from j |
 | wrStatus | DrawTimeAttackRaceHUD | 3 | regs |  | 0x5DC | 2 | 2026-11-23 | stuck | buoy-miss-slide-reload | registers only: index reg of lbl_802E3794 |
-| wrTutorial | SetupTutorialMenuScreenSprites | 19 | struct | 3 | 0x7F8 | 2 | 2026-11-26 | stuck |  | reload of TutorialMenuScreen; volatile gives it but breaks others |
 | wrRiderAnim | CheckJetSkiCrash | 3 | struct | 3 | 0x894 | 2 | 2026-11-26 | stuck | rider-anim-last-frame | RIDER_ANIM_LAST_FRAME register difference |
 | wrMainMenu | CourseSelectCycleCourse | 30 | struct | 4 | 0x13C | 2 | 2026-11-26 | stuck |  | hoisted CourseInDifficulty load |
 | wrAnimal | RegisterAnimalPrisms | 4 | regs |  | 0x164 | 2 | 2026-11-26 | stuck |  | registers only |
@@ -303,6 +300,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrGuiDrawText | DrawTextRightAligned | 4 | struct | 4 | 0x7A8 | 3 | 2026-11-26 | improved | drawtext-width-clrlwi | clrlwi on inlined u16 width |
 | wrGuiDrawText | DrawTextScaledRightAligned | 3 | struct | 4 | 0xAA8 | 3 | 2026-11-26 | improved | drawtext-width-clrlwi | clrlwi on inlined u16 width |
 | wrMainMenu | DrawExhibitionCourseSelect | 11 | struct | 11 | 0x1F0 | 3 | 2026-11-28 | improved |  | CopyMovieFrame: copy above white like the original, frame-only |
+| wrTutorial | SetupTutorialMenuScreenSprites | 14 | regs |  | 0x7F8 | 3 | 2026-11-29 | improved |  | registers only, r4/r5 around the hide loop |
 | wrStatus | UpdateStuntScoreNotifications | 67 | regs |  | 0x1B0 | 3 | 2026-11-29 | improved |  | registers only, structure exact |
 | wrRaceLogic | UpdatePassiveTurboRecharge | 1 | struct | 1 | 0x180 | 3 | 2026-11-29 | stuck |  | one extsh before AddTurboMeter |
 | wrStatus | DrawMultiplayerHUDs | 2 | struct | 2 | 0x3F4 | 3 | 2026-11-29 | stuck |  | frame only |

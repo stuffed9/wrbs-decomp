@@ -109,14 +109,13 @@ s32 anotherRandNoAdvance(void) {
 }
 
 // Rotation by three angles in degrees, then translation.
-// TODO: the original loads the table with lfsx and keeps two values in saved registers; ours doesn't.
 void MakeTRMtx(Mtx m, f32 rotX, f32 rotY, f32 rotZ, f32 tx, f32 ty, f32 tz) {
     f32 sinX = SIN(rotX);
     f32 sinY = SIN(rotY);
     f32 sinZ = SIN(rotZ);
+    f32 cosX = COS(rotX);
     f32 cosY = COS(rotY);
     f32 cosZ = COS(rotZ);
-    f32 cosX = COS(rotX);
 
     m[0][0] = sinZ * (sinX * sinY) + cosY * cosZ;
     m[0][1] = cosZ * (sinX * sinY) - cosY * sinZ;

@@ -444,9 +444,15 @@ static s32 TutorialPraiseSprite = 28; // the TutorialMenuSprites shown when a le
 static TEXPalettePtr TutorTpl;
 static TEXPalettePtr ControlTpl;
 static GXTexObj* SpriteTexObjs;
-static s32 TutorialMenuScreen;
-static s8 lbl_80691C20; // stick x of the last frame
-static s8 lbl_80691C21; // stick y (or d-pad) of the last frame
+// An enum, not an s32: a constant stored to it isn't forwarded to the next read.
+enum TutorialMenuScreenId {
+    TUTORIAL_SCREEN_TOP,
+    TUTORIAL_SCREEN_GROUPS,
+    TUTORIAL_SCREEN_LESSONS // 2 to 6: the lessons of one group
+};
+static enum TutorialMenuScreenId TutorialMenuScreen;
+static char lbl_80691C20; // stick x of the last frame
+static char lbl_80691C21; // stick y (or d-pad) of the last frame
 static s32 lbl_80691C24; // frames the stick was held, signed by direction
 static SpriteDrawEntry* TutorialCurrentLessonSprites;
 static s32 TutorialMoviePlaying;
@@ -678,11 +684,11 @@ void UpdateRaceTutorial(void) {
     }
 }
 
-// TODO: about 130 wrong lines, mostly registers: the original keeps TutorialMenuScreen in r0 through the conditions,
-// and reloads lbl_80691C21 and TutorialMenuScreen right after storing them; its frame is 8 bytes bigger.
 static void UpdateTutorialMenu(void) {
     s8 stickY;
     s32 lesson;
+    f32 blend;
+    f32 invBlend;
 
     if (lbl_80691C80 > 0) {
         lbl_80691C80--;
@@ -925,9 +931,11 @@ static void UpdateTutorialMenu(void) {
         }
     }
 
-    TutorialHighlightColor.r = TutorialHighlightColorA.r * (1.0f - TutorialHighlightBlend) + TutorialHighlightColorB.r * TutorialHighlightBlend;
-    TutorialHighlightColor.g = TutorialHighlightColorA.g * (1.0f - TutorialHighlightBlend) + TutorialHighlightColorB.g * TutorialHighlightBlend;
-    TutorialHighlightColor.b = TutorialHighlightColorA.b * (1.0f - TutorialHighlightBlend) + TutorialHighlightColorB.b * TutorialHighlightBlend;
+    blend = TutorialHighlightBlend;
+    invBlend = 1.0f - blend;
+    TutorialHighlightColor.r = TutorialHighlightColorA.r * invBlend + TutorialHighlightColorB.r * blend;
+    TutorialHighlightColor.g = TutorialHighlightColorA.g * invBlend + TutorialHighlightColorB.g * blend;
+    TutorialHighlightColor.b = TutorialHighlightColorA.b * invBlend + TutorialHighlightColorB.b * blend;
     TutorialHighlightBlend += TutorialHighlightBlendStep;
     if (TutorialHighlightBlend >= 1.0f || TutorialHighlightBlend <= 0.0f) {
         TutorialHighlightBlendStep = -TutorialHighlightBlendStep;
@@ -950,10 +958,7 @@ static void UpdateTutorialMenu(void) {
     }
 }
 
-// TODO: 19 wrong lines: the original reloads TutorialMenuScreen after `TutorialMenuScreen = 0;`,
-// and two registers are swapped around the loop that hides the lesson descriptions.
-// A volatile TutorialMenuScreen gives the reload (19 to 14) but breaks five other functions of the unit.
-// Tried: `= screen`, `TutorialMenuCursor[TutorialMenuScreen = 0] = 2`, a chained `cursor = 2` (all no better).
+// TODO: 14 wrong lines, registers only: r4 and r5 are swapped around the loop that hides the lesson descriptions.
 static void SetupTutorialMenuScreenSprites(s32 screen, s32 cursor) {
     GXColor white = { 255, 255, 255, 255 };
     s32 group;

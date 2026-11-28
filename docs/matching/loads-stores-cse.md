@@ -45,8 +45,11 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A chained assignment reuses the value without a reload**: `stw r4, 4(r8); stw r4, 0(r7)` comes from `a[i] = b[i][1] = f(...)`.
   Seen here: two statements, with the second reading `b[i][1]` back, added a `lwz` (CreateCardSaveFile).
   Seen here the other way: `VelX = VelY = VelZ = 0.0f;` stores Z, Y, X and then reloads `VelX` for a later read, while `VelZ` is propagated as 0; three statements folded everything to a constant (InitAnimals, 37 wrong lines to 0).
-- **Not solved: a global stored as a constant and loaded right back as an index** (`li r0, 0; stw r0, G; lwz r0, G; slwi`), where ours uses the constant.
-  Making `G` volatile gives the reload but breaks other functions; its `TODO` lists the spellings tried (SetupTutorialMenuScreenSprites).
+- **A global stored and loaded right back (`li r0, 1; stw r0, G; ...; lwz r0, G`), where ours uses the stored value, can be a global of another type than the value: an enum, or a `char` given an `s8`.**
+  The IR copy propagation (`fn_004592e0` in `refs/mwcc/src/optimizer/IroPropagate.c`) only forwards an assignment whose type is exactly the left side's type and whose right side is a constant or a plain variable; an `s8` stored to a `char` gets a conversion, so it isn't forwarded.
+  Seen here: `static enum TutorialMenuScreenId TutorialMenuScreen;` instead of `s32` reloaded it after `TutorialMenuScreen = 1;`, and `static char lbl_80691C21;` instead of `s8` reloaded it after `lbl_80691C21 = stickY;` (UpdateTutorialMenu 128 wrong lines to 45, SetupTutorialMenuScreenSprites 19 to 14).
+  The enum also gave the original's r0 for the screen kept across the menu's conditions; `int` gave that too but not the reload, and `volatile` gave the reload but broke other functions.
+  Named enumerators in the assignments (`= TUTORIAL_SCREEN_GROUPS`) score the same as literals.
 - **`pos += vel = expr` computes the sum before it stores `vel`**: `fmuls f1, ...; fadds f0, f2, f1; stfs f1, vel; stfs f0, pos`, with `pos` loaded before the product.
   Seen here: `animal->position.x += animal->velocity.x = lbl_806913F8 * SinTable[...]`; two statements (`vel = ...; pos += vel;`) stored `vel` first and reloaded it (UpdateOrcaAnimal 38 wrong lines to 14, then UpdateFishAnimal).
   On a local in a saved FPR, the two statements give the product in a temp and an extra `fmr fN, f1` after the `fadds` where the original computes it straight into `fN` (WavePatch_ApplyWaveZones, `v->y += added = ...;`, 47 to 39).
