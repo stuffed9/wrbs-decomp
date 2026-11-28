@@ -616,14 +616,17 @@ void InitRaceProgressAndScores(void) {
     }
 }
 
-// TODO: the original passes the s16 counter to AddTurboMeter without an extsh, and its frame is 8
-// bytes larger; the prologue order also differs
+// TODO: one extsh left: the original passes the s16 counter to AddTurboMeter in r3 as extended by the
+// loop test, ours extends it again. Walking pointers instead of indexing gave a smaller frame and another
+// prologue; dropping either local, or swapping them, is worse.
 void UpdatePassiveTurboRecharge(void) {
-    JetSki* jetSki = JetSkis;
-    RaceContext* ctx = RaceContexts;
+    JetSki* jetSki;
+    RaceContext* ctx;
     s16 i;
 
-    for (i = 0; i < NumCharactersInRace; jetSki++, ctx++, i++) {
+    for (i = 0; i < NumCharactersInRace; i++) {
+        jetSki = &JetSkis[i];
+        ctx = &RaceContexts[i];
         ctx->time += 1.0f / 30;
         if (jetSki->turboFramesLeft == 0 && jetSki->turboMeter < TURBO_METER_MAX && ctx->time >= 1.0f &&
             PassiveTurboRechargeEnabled != 0) {

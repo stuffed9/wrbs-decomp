@@ -6,13 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-335 functions: 124 open, 105 improved, 105 stuck, 1 data-blocked.
+335 functions: 121 open, 106 improved, 107 stuck, 1 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrStatus | DrawChampionshipRaceEndClassificationHUD | 24 | regs |  | 0x688 | 1 |  | open |  | TODO in the source |
-| wrAnimal | InitAnimalsFromMemInfo | 34 | struct | 25 | 0x17C | 1 |  | open |  | TODO in the source |
-| wrRaceLogic | UpdatePassiveTurboRecharge | 29 | struct | 25 | 0x180 | 1 |  | open |  | TODO in the source |
 | wrParticleTypes | DrawJetSkiSparkleParticles | 26 | struct | 25 | 0x3C0 | 1 |  | open |  | TODO in the source |
 | wrBuoy | UpdateBuoys | 27 | struct | 26 | 0x28C | 1 |  | open |  | TODO in the source |
 | wrMainMenu | RumbleFeatureDraw | 26 | frame |  | 0x40C | 1 |  | open |  | TODO in the source |
@@ -194,6 +191,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | DrawExhibitionCourseSelectWeatherFadeOut | 20 | struct | 20 | 0x138 | 1 |  | stuck | weather-fades | shared TODO: frames 0x20 too small |
 | wrAudioVisualizer | AudioVisualizerUpdateSpectrum | 148 | struct | 26 | 0x2B8 | 1 | 2026-11-23 | stuck | blur-loops | registers, below pointer induction |
 | waveDraw | WavePatch_ApplyFoamAndSprayColorsMaybe_80023734 | 88 | struct | 37 | 0x2F8 | 1 | 2026-11-23 | stuck |  |  |
+| wrRaceLogic | UpdatePassiveTurboRecharge | 1 | struct | 1 | 0x180 | 2 | 2026-11-28 | improved |  | one extsh before AddTurboMeter |
 | wave | WavePatch_ComputeNormals | 65 | struct | 1 | 0x18C | 2 | 2026-11-27 | improved |  | 1 line with regs masked: col=start copy |
 | waveBG | WaveBGSpawnSweepingWaveFront | 1 | regs |  | 0x1EC | 2 | 2026-11-27 | improved |  | one add operand order |
 | MTHPMain | MTHPSetBuffer | 3 | struct | 1 | 0x270 | 2 | 2026-11-25 | improved |  | one ySize copy |
@@ -336,6 +334,8 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrWeather | DrawLightningBolt | 51 | struct | 19 | 0x428 | 2 | 2026-11-28 | stuck |  | MTXTrans args scheduled before corner stores in orig |
 | wrCourseCull | IsLineOccludedByCullWalls | 20 | regs |  | 0xFC | 2 | 2026-11-28 | stuck |  | TODO in the source |
 | wrCollision | InitStaticCollisionFromEnvFile | 21 | struct | 21 | 0x148 | 2 | 2026-11-23 | stuck |  | TODO in the source |
+| wrStatus | DrawChampionshipRaceEndClassificationHUD | 24 | regs |  | 0x688 | 2 | 2026-11-28 | stuck |  | registers only, i/x swap |
+| wrAnimal | InitAnimalsFromMemInfo | 34 | struct | 25 | 0x17C | 2 | 2026-11-28 | stuck |  | TODO in the source |
 | wrEffects | SpawnRetireSplashParticles | 64 | struct | 37 | 0x290 | 2 | 2026-11-23 | stuck |  | TODO in the source |
 | wrMainMenu | MultiplayerCharacterSelectDraw | 12 | struct | 12 | 0x42C | 2 | 2026-11-27 | data-blocked |  | wrMainMenu .rodata not split |
 | wrStatus | DrawTurboHUD | 24 | struct | 3 | 0x374 | 3 | 2026-11-27 | improved | turbo-smoothing | meter mr, in-place fneg |

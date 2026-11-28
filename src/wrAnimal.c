@@ -964,6 +964,8 @@ void ParseAnimalsAllHeader(FileContents* file) {
 // TODO: the original skips with `bge L; b next` for each of the four tests (numEntries >= 2, numEntries >= 3,
 // numAnims > 0, numAnims == numEntries - 2), its frame is 0x10 bigger, and j is compared as an s32 but passed
 // as an s16. Tried continue, empty if/else, nested ifs and a static inline helper with returns.
+// Also tried (all give `blt next`): do/while(0) with breaks, gotos, an `||` chain with continue, an inline
+// helper returning BOOL (s16 or s32 index), and a dead store to a local before each continue; rewrite_search finds nothing.
 void InitAnimalsFromMemInfo(void) {
     AnimalDefinition* def;
     u32* header;

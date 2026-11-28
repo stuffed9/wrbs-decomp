@@ -2220,7 +2220,8 @@ void DrawClassificationRaceTime(s32 timeMs, s32 x, s32 y, BOOL highlight) {
 // The end of race classification of the championship: each racer's head icon pops into its row in finishing order,
 // then its total time is shown.
 // TODO: registers: `i` is in r24 here and r23 in the original, and the last loop swaps `i` and `x`; declaration orders,
-// `x = i = 0` and the order of the steps don't fix it.
+// `x = i = 0` and the order of the steps don't fix it. Neither do a separate x local for either loop, `x = 0;`
+// before the loop, or `j` as the first loop's counter; rewrite_search finds nothing (0 with registers masked).
 void DrawChampionshipRaceEndClassificationHUD(void) {
     char str[32]; // TODO: the size is a guess from the frame
     s32 i;
