@@ -78,7 +78,7 @@ static u8 AudioVisualizerGetTexel(int x, int y) {
     return AudioVisualizerState->texture[offset];
 }
 
-static void AudioVisualizerSetTexel(int x, int y, u8 color) {
+static void AudioVisualizerSetTexel(int x, int y, int color) {
     if (y >= 0 && y < AudioVisualizerState->height) {
         int tileX = x >> 3;
         int tileY = y >> 2;
@@ -141,7 +141,9 @@ void FFTInitBitReverseTable(s32* table, s32 n) {
     }
 }
 
-// TODO: the frame is 0x20 too small and the butterflies are scheduled differently
+// TODO: the frame is 0x20 too small and the butterflies are scheduled differently.
+// The original's swap reads data[table[i]] with the table[i] loaded for the test, then rereads it for the store.
+// An inline SwapComplex(FFTComplex* a, FFTComplex* b) gives that first read and the temps' offsets, but not the reread.
 void FFTStereo(FFTStereoSample* data, s32* table, s32 n) {
     FFTComplex tempL;
     FFTComplex tempR;
@@ -640,9 +642,9 @@ void AudioVisualizerDrawTexturedQuad(s32 (*quad)[2], s32 (*uvs)[2], u8* out, s32
     s32 minY = quad[0][1];
     s32 first = 0;
     int i;
+    s32 edges;
     s32 left;
     s32 right;
-    s32 edges;
     s32 leftHeight;
     s32 rightHeight;
     s32 leftU, leftV, leftX, stepLeftU, stepLeftV, stepLeftX;
@@ -751,7 +753,8 @@ void AudioVisualizerDrawTexturedQuad(s32 (*quad)[2], s32 (*uvs)[2], u8* out, s32
     }
 }
 
-// TODO: the same as AudioVisualizerUpdateBlurWaveform, with 10 for 11.
+// TODO: mostly registers, and one fewer saved register than the original (r21); the same loops as
+// AudioVisualizerUpdateBlurWaveform, with 10 for 11, but here the walked `below` pointer improves the count.
 void AudioVisualizerUpdateSpectrum(StereoSample* samples, u8 (*peaks)[3], u8 (*bars)[2], s32 numSamples) {
     s32 width = AudioVisualizerState->width;
     int x;
@@ -765,11 +768,12 @@ void AudioVisualizerUpdateSpectrum(StereoSample* samples, u8 (*peaks)[3], u8 (*b
     }
     for (y = 1; y < AudioVisualizerState->height - 1; y++) {
         u8* row = &AudioVisualizerState->workBuffer[y * width];
+        u8* below = &row[width + 1];
         for (x = 1; x < width - 1; x++) {
             u8* p = &row[x];
             u8* above = &row[x - width];
-            u8* below = &row[x + width];
             AudioVisualizerSetTexel(x, y, (p[0] + above[0] + above[-1] + above[1] + p[-1] + p[1] + below[0] + below[-1] + below[1]) / 10);
+            below++;
         }
     }
     AudioVisualizerDrawSpectrumBars(samples, peaks, bars, numSamples);
@@ -778,6 +782,8 @@ void AudioVisualizerUpdateSpectrum(StereoSample* samples, u8 (*peaks)[3], u8 (*b
 // TODO: mostly registers. In the second loop the original walks `below` as its own pointer from row + width + 1;
 // ours computes it from x. Tried: `&row[width + x]`, `p + width`, `row + x + width`, `&row[x] + width`, three row
 // pointers (above, row, below), one pointer walking p, and GetTexel spellings (only registers differ there).
+// `u8* below = &row[width + 1];` stepped with `below++`, as in UpdateSpectrum and UpdateZoomWaveform, walks it
+// (125 to 123 wrong lines) but makes the frame 8 too big, wherever `below` is declared.
 void AudioVisualizerUpdateBlurWaveform(StereoSample* samples, s32 numSamples) {
     s32 width = AudioVisualizerState->width;
     int x;
@@ -801,30 +807,27 @@ void AudioVisualizerUpdateBlurWaveform(StereoSample* samples, s32 numSamples) {
     AudioVisualizerDrawWaveform(samples, numSamples);
 }
 
-// TODO: registers, and the frame is 8 too small. quad and uvs are flat because only that unrolls like the original.
+// TODO: registers, and quad and uvs sit 4 bytes below the original's (a 4-byte slot is missing under them).
+// quad and uvs are flat because only that unrolls like the original.
 void AudioVisualizerUpdateZoomWaveform(StereoSample* samples, s32 numSamples) {
     s32 quad[8] = {-1, -1, -1, 1, 1, 1, 1, -1};
     s32 uvs[8] = {0, 0, 0, 1, 1, 1, 1, 0};
     s32 endX;
     s32 endY;
-    s32 halfX;
-    s32 halfY;
     s32 width;
-    int x;
     int y;
+    int x;
     int i;
 
     width = AudioVisualizerState->width;
     endX = width << 14;
     endY = AudioVisualizerState->height << 14;
-    halfX = endX / 2;
-    halfY = endY / 2;
 
     for (i = 0; i < 8; i += 2) {
-        quad[i] = halfX * quad[i] * 66 / 64;
-        quad[i + 1] = halfY * quad[i + 1] * 66 / 64;
-        quad[i] += halfX;
-        quad[i + 1] += halfY;
+        quad[i] = (endX / 2) * quad[i] * 66 / 64;
+        quad[i + 1] = (endY / 2) * quad[i + 1] * 66 / 64;
+        quad[i] += (endX / 2);
+        quad[i + 1] += (endY / 2);
         uvs[i] *= endX;
         uvs[i + 1] *= endY;
     }
@@ -832,11 +835,12 @@ void AudioVisualizerUpdateZoomWaveform(StereoSample* samples, s32 numSamples) {
     AudioVisualizerDrawTexturedQuad((s32(*)[2])quad, (s32(*)[2])uvs, AudioVisualizerState->workBuffer, width);
     for (y = 1; y < AudioVisualizerState->height - 1; y++) {
         u8* row = &AudioVisualizerState->workBuffer[y * width];
+        u8* below = &row[width + 1];
         for (x = 1; x < width - 1; x++) {
             u8* p = &row[x];
             u8* above = &row[x - width];
-            u8* below = &row[x + width];
             AudioVisualizerSetTexel(x, y, (p[0] + above[0] + above[-1] + above[1] + p[-1] + p[1] + below[0] + below[-1] + below[1]) / 10);
+            below++;
         }
     }
     AudioVisualizerDrawWaveform(samples, numSamples);
@@ -1006,7 +1010,8 @@ void AudioVisualizerFree(void) {
     AudioVisualizerState = NULL;
 }
 
-// TODO: registers and frame (0x10 too small). It reads n / 2 consecutive samples, not every second one.
+// TODO: frame 8 bytes too small, which moves every r1 offset, and case 1 swaps r3 and r6 (pointer and sample).
+// Every other instruction matches. It reads n / 2 consecutive samples, not every second one.
 void AudioSettingsComputeSpeakerLevels(s32 mode, u8* levels) {
     s32 sums[4];
     StereoSample* samples;
@@ -1027,8 +1032,7 @@ void AudioSettingsComputeSpeakerLevels(s32 mode, u8* levels) {
     case 0:
         s = samples;
         for (i = 0; i < n; i += 2) {
-            s32 mono = (s->l + s->r) / 2;
-            sums[2] += VIS_ABS(mono);
+            sums[2] += VIS_ABS((s->l + s->r) / 2);
             s++;
         }
         levels[2] = sums[2] / n;
@@ -1050,16 +1054,19 @@ void AudioSettingsComputeSpeakerLevels(s32 mode, u8* levels) {
             s16 r = s->r;
             s16 absL = VIS_ABS(l);
             s16 absR = VIS_ABS(r);
-            s32 diff = absL - absR;
-            s32 sum = l + r;
-            s16 rear = sum - VIS_ABS(diff);
-            s16 d;
-            sums[2] += VIS_ABS(rear) >> 1;
-            sums[3] += (s16)(absL + absR - VIS_ABS(sum)) >> 1;
-            d = absR - absL;
-            sums[0] += d < 0 ? 0 : d;
-            d = absL - absR;
-            sums[1] += d < 0 ? 0 : d;
+            s16 center = (l + r) - VIS_ABS(absL - absR);
+            s16 rightOnly;
+            s16 leftOnly;
+            s16 level;
+            level = VIS_ABS(center);
+            sums[2] += level >> 1;
+            sums[3] += (s16)(absL + absR - VIS_ABS(l + r)) >> 1;
+            rightOnly = absR - absL;
+            level = rightOnly < 0 ? 0 : rightOnly;
+            sums[0] += level;
+            leftOnly = absL - absR;
+            level = leftOnly < 0 ? 0 : leftOnly;
+            sums[1] += level;
             s++;
         }
         levels[0] = sums[0] / n;
