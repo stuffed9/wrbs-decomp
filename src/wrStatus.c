@@ -1168,9 +1168,6 @@ void DrawLapTextMultiplayerHUD(s32 player) {
 
 // Draws the split against the course record (a third of the record time per lap) at the start of laps 2 and 3,
 // while the lap banner is up.
-// TODO: control flow: the original branches with `cror; beq` on the timer test, with `bne; b end` on the lap 1
-// test, and puts the lap 3 doubling and the lap 2 branch in other blocks.
-// Tried `<= 1.0f` negated, an empty `if` for lap 1, `!= 1` around the body, and `str` sizes.
 void DrawLapSplitVsRecord(void) {
     TimeRecord record;
     s32 split;
@@ -1180,65 +1177,63 @@ void DrawLapSplitVsRecord(void) {
     s32 sec;
     s32 frac;
     u32 color;
-    s32 g;
-    s32 r;
-    s32 b;
+    u8 g;
+    u8 r;
+    u8 b;
 
-    if (!(LapBannerTimerP1 <= 1.0f)) {
-        if (RaceContexts[0].currentLap == 1) {
-            return;
-        }
-        if (CourseDifficulty == 0) {
-            record = BestTimeRecordsNormal[CourseId][0];
-        } else if (CourseDifficulty == 1) {
-            record = BestTimeRecordsHard[CourseId][0];
-        } else {
-            record = BestTimeRecordsExpert[CourseId][0];
-        }
-        split = record.timeMs / 3;
-        if (RaceContexts[0].currentLap == 3) {
-            split += split;
-        }
-        if (RaceContexts[0].currentLap == 2) {
-            diff = RaceContexts[0].lapTimes[0] - split;
-        } else {
-            diff = RaceContexts[0].lapTimes[0] + RaceContexts[0].lapTimes[1] - split;
-        }
-        if (diff > 0) {
-            str[0] = '+';
-        } else {
-            str[0] = '-';
-            diff = -diff;
-        }
-        min = diff / 1000 / 60;
-        sec = diff / 1000 % 60;
-        frac = diff % 1000;
-        str[1] = min + '0';
-        str[2] = '\'';
-        str[3] = sec / 10 + '0';
-        str[4] = sec % 10 + '0';
-        str[5] = '"';
-        str[6] = frac / 100 + '0';
-        if (diff == 0) {
-            str[7] = str[8] = '0';
-        } else if (diff == 599999) {
-            str[7] = str[8] = '9';
-        } else {
-            str[7] = frac % 100 / 10 + '0';
-            str[8] = frac % 10 + '0';
-        }
-        str[9] = '\0';
-        SetFont(8);
-        r = 255.0f * (1.0f - HudPulseFactor) + 80.0f * HudPulseFactor;
-        g = 200.0f * (1.0f - HudPulseFactor) + 80.0f * HudPulseFactor;
-        b = 0.0f * (1.0f - HudPulseFactor) + 80.0f * HudPulseFactor;
-        if (TransitionStateMaybe == -1) {
-            color = r << 24 | g << 16 | b << 8 | 0xFF;
-        } else {
-            color = 0xFFF829FF;
-        }
-        DrawText(272, 160, color, str);
+    if (LapBannerTimerP1 <= 1.0f || RaceContexts[0].currentLap == 1) {
+        return;
     }
+    if (CourseDifficulty == 0) {
+        record = BestTimeRecordsNormal[CourseId][0];
+    } else if (CourseDifficulty == 1) {
+        record = BestTimeRecordsHard[CourseId][0];
+    } else {
+        record = BestTimeRecordsExpert[CourseId][0];
+    }
+    split = record.timeMs / 3;
+    if (RaceContexts[0].currentLap == 3) {
+        split += split;
+    }
+    if (RaceContexts[0].currentLap == 2) {
+        diff = RaceContexts[0].lapTimes[0] - split;
+    } else {
+        diff = RaceContexts[0].lapTimes[0] + RaceContexts[0].lapTimes[1] - split;
+    }
+    if (diff > 0) {
+        str[0] = '+';
+    } else {
+        str[0] = '-';
+        diff = -diff;
+    }
+    min = diff / 1000 / 60;
+    sec = diff / 1000 % 60;
+    frac = diff % 1000;
+    str[1] = min + '0';
+    str[2] = '\'';
+    str[3] = sec / 10 + '0';
+    str[4] = sec % 10 + '0';
+    str[5] = '"';
+    str[6] = frac / 100 + '0';
+    if (diff == 0) {
+        str[7] = str[8] = '0';
+    } else if (diff == 599999) {
+        str[7] = str[8] = '9';
+    } else {
+        str[7] = frac % 100 / 10 + '0';
+        str[8] = frac % 10 + '0';
+    }
+    str[9] = '\0';
+    SetFont(8);
+    r = 255.0f * (1.0f - HudPulseFactor) + 80.0f * HudPulseFactor;
+    g = 200.0f * (1.0f - HudPulseFactor) + 80.0f * HudPulseFactor;
+    b = 0.0f * (1.0f - HudPulseFactor) + 80.0f * HudPulseFactor;
+    if (TransitionStateMaybe == -1) {
+        color = r << 24 | g << 16 | b << 8 | 0xFF;
+    } else {
+        color = 0xFFF829FF;
+    }
+    DrawText(272, 160, color, str);
 }
 
 // Draws the race HUD of split screen window `window`: the start lights, the wrong way arrow, the course out
