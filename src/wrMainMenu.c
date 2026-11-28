@@ -3751,9 +3751,9 @@ void MultiplayerCharacterSelectUpdate(void) {
     }
 }
 
-// The four custom color swatches of one player's customize panel.
-// TODO: our copies of the position initializers are emitted after the header's .rodata (like
-// DrawMultiplayerCustomColorSwatches), and labelX/labelY load into swapped registers.
+#include "wrMainMenuData3.h"
+
+// TODO: labelX/labelY load into swapped registers.
 // The panel of one player while they pick a character: the portrait, the custom color, the stat bars filling up
 // to the character's values, and the blinking cursor.
 void DrawMultiplayerCharSelectPickPanel(s32 port) {
@@ -3864,8 +3864,7 @@ void DrawMultiplayerCharSelectDividerLines(void) {
     GXSetLineWidth(6, GX_TO_ZERO);
 }
 
-// TODO: frame-only, 0x18 bytes short; our copies of the position initializers are emitted after the header's
-// .rodata (as in DrawMultiplayerCharSelectPickPanel).
+// TODO: frame-only, 0x18 bytes short.
 // One player's customize panel on the multiplayer character select: the portrait, the custom color, the three rows
 // with the selected one pulsing, the acceleration and handling markers, and the "ready" sign once A is pressed.
 void DrawMultiplayerCharSelectCustomizePanel(s32 port) {
@@ -3979,7 +3978,7 @@ void DrawMultiplayerCharSelectCustomizePanel(s32 port) {
 }
 
 // The multiplayer character select: a panel per player, and an empty frame for each controller that isn't playing.
-// TODO: our copies of the xs, ys and used initializers are emitted after the header's .rodata (like DrawMultiplayerCustomColorSwatches); buf[44] is sized from the frame.
+// TODO: buf[44] is sized from the frame.
 void MultiplayerCharacterSelectDraw(void) {
     s32 xs[4] = { 0, 320, 0, 320 };
     s32 ys[4] = { 87, 87, 267, 267 };
@@ -4040,6 +4039,8 @@ void MultiplayerCharacterSelectDraw(void) {
         DrawTextCenteredX(320, 255, color, buf);
     }
 }
+
+#include "wrMainMenuData4.h"
 
 void GoToMultiplayerPlayerCountMenuMaybe(void) {
     OSCheckHeap(MainHeap);
@@ -4109,13 +4110,9 @@ void MultiplayerPlayerCountMenuUpdate_800a55cc(void) {
     }
 }
 
-// fabricated: an inline explains the 8 bytes of frame and the GameStateTimer load before the alpha store
-static inline s32 MenuBlinkCounter(void) {
-    return 10.0f * GameStateTimer;
-}
-
 void UnknownMenu6Draw(void) {
     s32 blink;
+    f32 t;
 
     Setup2DRenderState();
     CurrentMenuSpritePtr->descriptor = CurrentMenuSpritePtr->texNumDescriptors - 1;
@@ -4126,7 +4123,8 @@ void UnknownMenu6Draw(void) {
         CurrentMenuSpritePtr->alpha = MenuArrowBlinkAlpha;
         CurrentMenuSpritePtr->descriptor = GameKind.numPlayers - 1;
     } else if (MenuTransitionState == 2) {
-        blink = MenuBlinkCounter();
+        t = 10.0f * GameStateTimer;
+        blink = t;
         CurrentMenuSpritePtr->alpha = 255;
         if (blink & 1) {
             CurrentMenuSpritePtr->descriptor = GameKind.numPlayers - 1;
@@ -7611,7 +7609,6 @@ void MenuUpdate(void) {
     }
 }
 
-// TODO: the original calls UnknownMenu6Draw, ours inlines it (see there).
 void MenuDraw(void) {
     MenuFadeAlpha = MenuFadeInOutVar;
     switch (CurrentMenu) {

@@ -11,6 +11,8 @@ The original authors also copied code by hand, so don't assume every repeated bl
   The decision is per function, so it is the same at every call site: a difference between two sites is never caused by the callee.
   Counting: a declaration with an initializer is 1, one without is 0, `if (c) x;` is 2, `while`/`for` is 4, `return` is 1 (also the implicit one at the end of a `void` function), `break`/`continue` is 1, `(void)0;` is 1, `{}` and `;` are 0, an `&&` chain in one `if` is still 1.
   If the target inlines a function that our build calls, its body was 15 statements or fewer, and the reverse.
+  A one-line `static inline` that returns an expression adds no statement to its caller's count, but the same value through a local does.
+  Seen here: UnknownMenu6Draw with `blink = MenuBlinkCounter();` (a fabricated `return 10.0f * GameStateTimer;` inline) was 15 statements and MenuDraw inlined it; `t = 10.0f * GameStateTimer; blink = t;` with an `f32 t` gave the same code and frame, 16 statements, and the original's `bl` (MenuDraw 49 wrong lines to 0).
 - **An `else if` chain can keep a function out of the gate where early `return`s do not.**
   Seen here: `EXIAttach` with `rc` and `if`/`else if`/`else` (14 statements by the count above) matches on its own but stays a `bl` in `EXIGetID`.
   With early `return`s it matches the same and `EXIGetID` inlines it, 204 wrong lines to 0.
