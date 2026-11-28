@@ -1915,9 +1915,12 @@ void DrawStuntModeRaceHUD(s32 player) {
 
 // Steps the head icon of racer `player` in the rank grid: it pulses when it arrives in a slot, and when the racer's
 // rank changes it waits 4 frames, then slides one slot at a time towards the new rank.
-// TODO: the slides have DrawTurboHUD's differences (`diff` negated in place in the last FABS, `x + step` added in
-// the other order and converted as a signed int). The `return`s of states 4 and 5 give the original's jump table
-// (MWCC needs 8 case ranges); what these states are is unknown.
+// TODO: the slides have DrawTurboHUD's differences: `diff` negated in place in the last FABS, and the target
+// copied with `mr` in both snap branches (the original loads it straight into the stored register). Tried
+// `diff = FABS(diff);` before the test (computes it before FABS(step)), as an assignment in the condition, the
+// test swapped, `shown` set to the target first with empty snap branches, `u16`/`s16` types and decl orders.
+// The `return`s of states 4 and 5 give the original's jump table (MWCC needs 8 case ranges); what these states are
+// is unknown.
 void UpdateHeadIconGridAnim(s32 player) {
     f32 diff;
     f32 step;
