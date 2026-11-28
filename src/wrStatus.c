@@ -3609,16 +3609,10 @@ void UpdateWrongWayArrow(void) {
         if (ctx->raceFinished || ctx->retireStatus) {
             continue;
         }
-        if (ctx->nextBuoy != 0) {
-            prev = ctx->nextBuoy - 1;
-        } else {
-            prev = NumBuoys - 1;
-        }
-        if (prev != 0) {
-            prev2 = prev - 1;
-        } else {
-            prev2 = NumBuoys - 1;
-        }
+        prev = ctx->nextBuoy - 1;
+        prev = ctx->nextBuoy != 0 ? prev : NumBuoys - 1;
+        prev2 = prev - 1;
+        prev2 = prev != 0 ? prev2 : NumBuoys - 1;
         buoy = &TrackBuoyArray[prev];
         d.x = buoy->position.x - jetski->position.x;
         d.y = 0.0f;
