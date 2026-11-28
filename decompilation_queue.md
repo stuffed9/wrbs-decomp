@@ -6,13 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-333 functions: 116 open, 111 improved, 105 stuck, 1 data-blocked.
+333 functions: 113 open, 114 improved, 105 stuck, 1 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrWeather | DrawSunLensFlare | 27 | regs |  | 0x5A8 | 1 |  | open |  | TODO in the source |
-| waveBG | WaveBGInit | 35 | struct | 27 | 0x1088 | 1 |  | open |  | TODO in the source |
-| wrMainMenu | PickChampionshipWeatherForecast | 37 | struct | 28 | 0x178 | 1 |  | open |  | TODO in the source |
 | wrjetskidraw | CopyJsrgeousToARAM | 94 | struct | 28 | 0x290 | 1 |  | open |  | TODO in the source |
 | wave | WavePatch_FadeEdgeRingsMaybe | 29 | regs |  | 0x208 | 1 |  | open |  | TODO in the source |
 | wrReplay | InitReplayCameraShotsMaybe_800253d4 | 51 | struct | 29 | 0xAE4 | 1 |  | open |  | TODO in the source |
@@ -228,6 +225,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrStatus | UpdateCourseOutCountdown | 27 | struct | 8 | 0x2B8 | 2 | 2026-11-28 | improved |  | TODO in the source |
 | wrBuoy | CheckPlayerStuntRings | 19 | struct | 8 | 0x388 | 2 | 2026-11-28 | improved |  | registers only |
 | wrCourse | SpriteInit | 8 | struct | 8 | 0x4A0 | 2 | 2026-11-28 | improved |  | TODO in the source |
+| waveBG | WaveBGInit | 8 | regs |  | 0x1088 | 2 | 2026-11-28 | improved |  | registers only (r24/r25) |
 | wrParticleTypes | SpawnJetSkiSparkleParticles | 29 | struct | 9 | 0x2F4 | 2 | 2026-11-27 | improved |  | &p->alive held in a register |
 | wrRaceSfx | CalcPositionalSfxParamsMaybe_8003b16c | 9 | regs |  | 0x320 | 2 | 2026-11-23 | improved |  | registers only |
 | wrRiderPose | ComputeRiderLeanPoseBlendMaybe | 11 | struct | 9 | 0x724 | 2 | 2026-11-27 | improved |  | cmpwi copy, final neg reload, frame |
@@ -255,6 +253,8 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrjetski | UpdateJetSkiAfterMove | 55 | struct | 20 | 0xC80 | 2 | 2026-11-28 | improved |  | volatile fell fixed; frame 8 too big |
 | waveDraw | UpdateWaterRadialGradientTexIncremental | 21 | regs |  | 0x5B8 | 2 | 2026-11-26 | improved | water-gradient | float regs (dist f11 vs f9) |
 | wrAnimal | DrawAnimal | 22 | regs |  | 0x214 | 2 | 2026-11-28 | improved |  | TODO in the source |
+| wrWeather | DrawSunLensFlare | 26 | regs |  | 0x5A8 | 2 | 2026-11-28 | improved |  | registers only, loop pointers |
+| wrMainMenu | PickChampionshipWeatherForecast | 35 | struct | 28 | 0x178 | 2 | 2026-11-28 | improved |  | frame 0x18 short, saved regs |
 | wrAudioVisualizer | AudioVisualizerDrawLine | 87 | struct | 43 | 0x1B8 | 2 | 2026-11-27 | improved |  | decl order, 98 to 87 |
 | mathUnk_80099F88 | BuildAxisAngleRotationMtx | 88 | struct | 56 | 0x1A8 | 2 | 2026-11-27 | improved |  | extra FPR saved |
 | wrMainMenu | DrawExhibitionCourseSelectFadeIn | 108 | struct | 96 | 0x2EC | 2 | 2026-11-28 | improved |  | CopyMovieFrame: copy above white like the original |

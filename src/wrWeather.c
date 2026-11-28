@@ -1026,7 +1026,9 @@ void UpdateSunVisibility(void) {
     }
 }
 
-// TODO: only registers are left; the padding is a guess
+// TODO: only registers are left; the padding is a guess.
+// cam/index swap r5/r6 after PSVECDotProduct, and in the first loop the original has dist r28, ids r26, colors r25, alpha r27 (ours r26, r27, r28, r25).
+// Tried: increment order and placement, scl/dist/alpha declaration order, alpha as int, indexed arrays (much worse), Cameras[...] without cam (much worse), rewrite_search.
 static void DrawSunLensFlare(void) {
     Vec sunDir;
     Vec camDir;
@@ -1061,8 +1063,8 @@ static void DrawSunLensFlare(void) {
     dot = PSVECDotProduct(&sunDir, &camDir);
     proj[0] = 0.0f;
     cam = &Cameras[PlayerWindowToRender];
-    proj[1] = cam->projMtx[0][0];
     vp = &CurWindowViewports[PlayerWindowToRender];
+    proj[1] = cam->projMtx[0][0];
     proj[2] = cam->projMtx[0][2];
     proj[3] = cam->projMtx[1][1];
     proj[4] = cam->projMtx[1][2];
@@ -1102,14 +1104,12 @@ static void DrawSunLensFlare(void) {
         alpha = 0.5f + (dot * (dot * (dot * (255.0f * dot * dot))));
         dist = SunFlareDists;
         scl = SunFlareScales;
-        for (i = 0; i < 6; i++) {
+        for (i = 0; i < 6; i++, scl++, dist++) {
             MTXTrans(trans, sunScreen.x + toCenter.x * *dist, sunScreen.y + toCenter.y * *dist, 0.0f);
             MTXScale(scale, *scl, *scl, 1.0f);
             PSMTXConcat(trans, scale, mtx);
             GXLoadPosMtxImm(mtx, GXPosMtxIds[i]);
             SunFlareColors[i].a = alpha;
-            scl++;
-            dist++;
         }
         for (i = 0; i < 6; i++) {
             GXLoadTexObj(&WeatherTexObjs[SunFlareTexIdx[i]], GX_TEXMAP0);

@@ -7718,25 +7718,27 @@ void ResetCharacterAndControllerMenuSettings(void) {
 }
 
 // TODO: the original keeps the pooled .data base (CharacterStatBarValues) in r31 and the difficulty in r30, and its
-// frame is 0x40 (ours 0x20).
+// frame is 0x40 (ours 0x20): 0x18 bytes of unknown objects sit below its two conversion slots.
+// Neither saved register is live across rand(), so something in the source may have been a call or an inline.
+// Tried: a u32* points local (37 lines; diff is 35), direct ChampionshipCareerPoints[GameKind.difficulty] (worse), s32 idx, rewrite_search.
 void PickChampionshipWeatherForecast(void) {
-    u32* points;
+    s16 diff;
     u8(*forecasts)[8];
     u8 idx;
 
-    points = &ChampionshipCareerPoints[GameKind.difficulty];
-    if (*points < 300) {
+    diff = GameKind.difficulty;
+    if (ChampionshipCareerPoints[diff] < 300) {
         forecasts = ChampionshipForecastsLow;
-        idx = 64.0f * (*points / 300.0f);
-    } else if (*points < 1000) {
+        idx = 64.0f * (ChampionshipCareerPoints[diff] / 300.0f);
+    } else if (ChampionshipCareerPoints[diff] < 1000) {
         forecasts = ChampionshipForecastsMid;
-        idx = 64.0f * ((*points - 300) / 700.0f);
-    } else if (*points < 7000) {
+        idx = 64.0f * ((ChampionshipCareerPoints[diff] - 300) / 700.0f);
+    } else if (ChampionshipCareerPoints[diff] < 7000) {
         forecasts = ChampionshipForecastsHigh;
-        if (*points >= 7000) {
-            *points = 6999;
+        if (ChampionshipCareerPoints[diff] >= 7000) {
+            ChampionshipCareerPoints[diff] = 6999;
         }
-        idx = 64.0f * ((*points - 1000) / 6000.0f);
+        idx = 64.0f * ((ChampionshipCareerPoints[diff] - 1000) / 6000.0f);
     } else {
         forecasts = ChampionshipForecastsRandom;
         idx = rand() % 10;

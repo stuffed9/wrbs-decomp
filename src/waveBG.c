@@ -159,18 +159,21 @@ extern GXColor lbl_806910E4;
 extern GXColor lbl_806910E8;
 extern u8* lbl_806910C8;
 
-// TODO: the stack objects are 4 to 8 bytes below the original's, and the intro path and its length swap r24 and r25.
+// TODO: only the intro path and its length swap r24 and r25.
+// The original's stack has 0x1C bytes for path, between texObj and up; the 8 bytes of PAD_STACK are unexplained.
+// Tried: file/length declaration orders, u32 length, no length local (worse), block-scoped locals, info declared last, rewrite_search.
 void WaveBGInit(void) {
     Vec pos = { 4096.0f, 3072.0f, 3072.0f };
     Vec target = { 4096.0f, 0.0f, 3072.0f };
     Vec up = { 0.0f, 0.0f, -1.0f };
-    char path[0x20];
+    char path[0x1C];
     GXTexObj texObj;
     DVDFileInfo info;
     WaveBGLoadScreenParams* params;
     char* file;
     s32 length;
     s32 i;
+    PAD_STACK(8);
 
     WaveBGRippleGrid = (WaveCell*)JetSkiWakeArray + RIPPLE_GRID_W;
     memset(WaveBGRippleGrid - RIPPLE_GRID_W, 0, (RIPPLE_GRID_W + 1) * RIPPLE_GRID_H * sizeof(WaveCell));
