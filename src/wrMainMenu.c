@@ -7901,10 +7901,12 @@ void ExitAudioSettingsMenu(void) {
     OSCheckHeap(MainHeap);
 }
 
-// TODO: frame-only, 8 bytes short, cause unknown (not TU-wide: other GPR-saving functions of this TU match).
+// TODO: frame-only: PAD_STACK(4) gives the frame size, but the argument copy of color is at 0xC in the original
+// (ours 0x10), so the missing bytes are some 4-byte object, not padding at the end.
 void AudioSettingsDraw(void) {
     GXColor color = { 255, 255, 255, 0 };
     s32 i;
+    PAD_STACK(4);
 
     WaveBGDraw();
     Setup2DRenderState();
@@ -9165,9 +9167,11 @@ void RumbleFeatureUpdate(void) {
 }
 
 // The controller shakes on screen (and rumbles) during the test, more strongly while rumble is on.
-// TODO: frame-only, 0x10 bytes bigger than ours.
+// TODO: frame-only: PAD_STACK stands in for 0x10 unexplained frame bytes at the bottom of the frame.
+// A ternary for shake, an if for the clamps and an f32 shake don't explain them.
 void RumbleFeatureDraw(void) {
     s32 shake;
+    PAD_STACK(16);
 
     WaveBGDraw();
     Setup2DRenderState();
@@ -9248,10 +9252,11 @@ void GoToPasswordMenu(void) {
     BackMenu = 0;
 }
 
-// TODO: frame-only: the frame is 0x28 in the original (ours 0x18).
+// TODO: frame-only: PAD_STACK stands in for 0x10 unexplained frame bytes.
 // Tried for the frame: an inline helper for the forecast table pick, and one for the whole championship branch.
 void ExitPasswordMenu(void) {
     u8(*forecasts)[8];
+    PAD_STACK(16);
 
     PasswordEntryEnd();
     if (PasswordAcceptedOrDolphinMode != 0) {

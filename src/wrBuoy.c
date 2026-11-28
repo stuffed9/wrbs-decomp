@@ -617,8 +617,9 @@ void PrepareManyObjects(void) {
 }
 
 // Buoys float on the waves, held back towards their initial position by springs.
-// TODO: the Vec locals are 4 bytes higher in the original frame, and the arguments of MTXLookAt2 are loaded
-// in another order.
+// TODO: only the r1 offsets of a, b and up differ: they are 4 bytes higher in the original, which has no gap
+// between a and the int-to-float slot at 0x38 (ours has one at 0x34).
+// Tried: every order of the inner declarations, the locals at the top, `s32 n`, the clamp as a ternary.
 void UpdateBuoys(void) {
     Buoy* buoy;
     s16 i;
@@ -631,6 +632,9 @@ void UpdateBuoys(void) {
             Vec b;
             Vec up;
             f32 depth;
+            f32 dx;
+            f32 dy;
+            f32 dz;
 
             buoy->velocity.x = 0.45f * buoy->velocity.x + 0.1f * (buoy->initPosition.x - buoy->position.x);
             buoy->velocity.z = 0.45f * buoy->velocity.z + 0.1f * (buoy->initPosition.y - buoy->position.z);
@@ -653,8 +657,10 @@ void UpdateBuoys(void) {
             b.y = buoy->linePoint2.y - buoy->linePoint1.y;
             b.z = buoy->linePoint2.z - buoy->linePoint1.z;
             PSVECCrossProduct(&a, &b, &up);
-            MTXLookAt2(buoy->matrix, buoy->position.x - buoy->linePoint1.x, buoy->position.y - buoy->linePoint1.y,
-                       buoy->position.z - buoy->linePoint1.z, up.x, up.y, up.z, buoy->position.x, buoy->position.y,
+            dx = buoy->position.x - buoy->linePoint1.x;
+            dy = buoy->position.y - buoy->linePoint1.y;
+            dz = buoy->position.z - buoy->linePoint1.z;
+            MTXLookAt2(buoy->matrix, dx, dy, dz, up.x, up.y, up.z, buoy->position.x, buoy->position.y,
                        buoy->position.z);
         }
     }

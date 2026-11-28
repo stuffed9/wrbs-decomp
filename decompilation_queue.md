@@ -6,13 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-335 functions: 121 open, 106 improved, 107 stuck, 1 data-blocked.
+333 functions: 118 open, 109 improved, 105 stuck, 1 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrParticleTypes | DrawJetSkiSparkleParticles | 26 | struct | 25 | 0x3C0 | 1 |  | open |  | TODO in the source |
-| wrBuoy | UpdateBuoys | 27 | struct | 26 | 0x28C | 1 |  | open |  | TODO in the source |
-| wrMainMenu | RumbleFeatureDraw | 26 | frame |  | 0x40C | 1 |  | open |  | TODO in the source |
 | wrMainMenu | DrawCharacterSelectTransitionToCustomize | 28 | struct | 26 | 0x49C | 1 |  | open |  | TODO in the source |
 | wrResult | DrawChampionshipResultsScreen | 99 | struct | 27 | 0x530 | 1 |  | open |  | TODO in the source |
 | wrWeather | DrawSunLensFlare | 27 | regs |  | 0x5A8 | 1 |  | open |  | TODO in the source |
@@ -238,9 +235,11 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrAnim | ConstrainPoseSegmentLengthMaybe | 79 | struct | 10 | 0x2A8 | 2 | 2026-11-27 | improved |  | first-block load order |
 | wrSound | LoadSoundVolumeTables | 11 | regs |  | 0xE8 | 2 | 2026-11-26 | improved |  | registers only (i/file r6/r7) |
 | wrBuoy | DrawStaticBreakableGeometry | 11 | regs |  | 0x12C | 2 | 2026-11-26 | improved |  | registers in the second loop |
+| wrBuoy | UpdateBuoys | 12 | struct | 11 | 0x28C | 2 | 2026-11-28 | improved |  | r1 offsets of the Vec locals only |
 | wrStream | AdpDecodeStereo | 65 | struct | 12 | 0x178 | 2 | 2026-11-28 | improved |  | TODO in the source |
 | wrAudioVisualizer | AudioVisualizerInit | 12 | regs |  | 0x28C | 2 | 2026-11-23 | improved | texel-copy-loop | registers only, GetTexel colouring |
 | wrNameEntry | PasswordEntryUpdate | 30 | struct | 12 | 0x564 | 2 | 2026-11-28 | improved |  | frame 8 short, r29-r31 rotation |
+| wrParticleTypes | DrawJetSkiSparkleParticles | 13 | struct | 13 | 0x3C0 | 2 | 2026-11-28 | improved |  | frame-only, 0x20 too small |
 | wave | WaveZone_SampleSimHeight | 25 | struct | 14 | 0x1C0 | 2 | 2026-11-26 | improved |  | scheduling of the frac masks, stack slots |
 | wrjetskidraw | UpdateDolphinModeAnim | 14 | regs |  | 0x3D8 | 2 | 2026-11-26 | improved |  | registers only |
 | waveDraw | InitWaterRadialGradientTex | 14 | regs |  | 0x440 | 2 | 2026-11-26 | improved | water-gradient | float regs (dist f11 vs f9) |
@@ -309,7 +308,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | waveDraw | SampleOverlayTexRGBAt | 27 | struct | 8 | 0x100 | 2 | 2026-11-27 | stuck |  | tx%4 vs ty%4 order, registers |
 | wrWeather | SetWeather | 23 | struct | 8 | 0x5F8 | 2 | 2026-11-27 | stuck |  | load order + regs; s16 offs1 fakematch |
 | wrMusic | OnMusicStreamStatusFetched | 14 | struct | 10 | 0x3C | 2 | 2026-11-27 | stuck |  | dead v<0 compare, see TODO |
-| wrMainMenu | AudioSettingsDraw | 10 | frame |  | 0x1E4 | 2 | 2026-11-27 | stuck |  | frame-only, 8 short like many wrMainMenu fns |
 | wave | GetWakeHeightAt | 82 | struct | 10 | 0x208 | 2 | 2026-11-27 | stuck |  | ours factors fracZ out of dist |
 | wrBuoy | InitDeformableObjects | 10 | regs |  | 0x360 | 2 | 2026-11-27 | stuck |  | registers only |
 | wrResult | RaceResultsScreenInit | 26 | struct | 10 | 0x680 | 2 | 2026-11-27 | stuck |  | registers: r28 base for ChampionshipCareerPoints |
@@ -338,10 +336,10 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrAnimal | InitAnimalsFromMemInfo | 34 | struct | 25 | 0x17C | 2 | 2026-11-28 | stuck |  | TODO in the source |
 | wrEffects | SpawnRetireSplashParticles | 64 | struct | 37 | 0x290 | 2 | 2026-11-23 | stuck |  | TODO in the source |
 | wrMainMenu | MultiplayerCharacterSelectDraw | 12 | struct | 12 | 0x42C | 2 | 2026-11-27 | data-blocked |  | wrMainMenu .rodata not split |
+| wrMainMenu | AudioSettingsDraw | 3 | frame |  | 0x1E4 | 3 | 2026-11-28 | improved |  | PAD_STACK(4); color copy 4 bytes off |
 | wrStatus | DrawTurboHUD | 24 | struct | 3 | 0x374 | 3 | 2026-11-27 | improved | turbo-smoothing | meter mr, in-place fneg |
 | wrMainMenu | DrawMultiplayerCourseSelect | 4 | struct | 4 | 0x200 | 3 | 2026-11-28 | improved | movie-white-low | PAD_STACK frame; white 8 bytes low |
 | wrMainMenu | DrawStuntModeCourseSelectFadeIn | 4 | struct | 4 | 0x2EC | 3 | 2026-11-28 | improved | movie-white-low | PAD_STACK frame; white 8 bytes low |
 | wrGuiDrawText | DrawTextRightAligned | 4 | struct | 4 | 0x7A8 | 3 | 2026-11-26 | improved | drawtext-width-clrlwi | clrlwi on inlined u16 width |
 | wrGuiDrawText | DrawTextScaledRightAligned | 3 | struct | 4 | 0xAA8 | 3 | 2026-11-26 | improved | drawtext-width-clrlwi | clrlwi on inlined u16 width |
 | wrMainMenu | DrawExhibitionCourseSelect | 11 | struct | 11 | 0x1F0 | 3 | 2026-11-28 | improved |  | CopyMovieFrame: copy above white like the original, frame-only |
-| wrMainMenu | ExitPasswordMenu | 7 | frame |  | 0x1E0 | 3 | 2026-11-27 | stuck |  | frame-only, 0x10 small |

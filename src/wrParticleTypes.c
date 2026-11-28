@@ -676,12 +676,16 @@ void AgeJetSkiSparkleParticles(ParticleSystem* ps) {
     }
 }
 
-// TODO: registers, and the frame
+// TODO: frame-only: the original's frame is 0xC0 (ours 0xA0), with m at 0xC in both but verts at 0x6C (ours 0x3C),
+// so there are 0x30 unknown bytes between them and verts has at most 6 entries (the mesh ids are 3 and 4).
+// verts[5]/[6], an extra unused Mtx, and PAD_STACK at the end don't give both the size and the offsets.
+// Maybe a missing inlined helper with locals.
 void DrawJetSkiSparkleParticles(ParticleSystem* ps) {
     S16Vec* verts[8];
     Mtx m;
     Vec* verts0;
     Scene* scene;
+    GeomStruct* geom;
     PSParticle* particles;
     Vec* v;
     S16Vec* sv;
@@ -720,10 +724,11 @@ void DrawJetSkiSparkleParticles(ParticleSystem* ps) {
 
     scene = JetSkiSparkleQvPerWindow[PlayerWindowToRender].scenePtr;
     for (i = 0; i < scene->numObjects; i++) {
+        geom = (GeomStruct*)scene->objectPtrArray[i];
         if (i == 0) {
-            verts0 = ((GeomStruct*)scene->objectPtrArray[i])->verts.f32;
+            verts0 = geom->verts.f32;
         } else {
-            verts[i] = ((GeomStruct*)scene->objectPtrArray[i])->verts.s16;
+            verts[i] = geom->verts.s16;
         }
     }
 
@@ -746,10 +751,10 @@ void DrawJetSkiSparkleParticles(ParticleSystem* ps) {
             GXSetCurrentMtx(GXPosMtxIds[particles[i].unk1A]);
             sv = &verts[particles[i].unk1A][particles[i].unk10];
             sx = sv->x;
-            sy = sv->y;
+            sy = sv->y + 0x40;
             sz = sv->z;
             GXBegin(GX_POINTS, GX_VTXFMT0, 1);
-            GXPosition3s16(sx, sy + 0x40, sz);
+            GXPosition3s16(sx, sy, sz);
             GXTexCoord2u8(0, 0);
         }
     }
