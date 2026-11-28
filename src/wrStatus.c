@@ -3594,8 +3594,10 @@ void DrawMultiplayerHUDs(void) {
 // TODO: the original tests nextBuoy with `cmpwi`, not `extsh.`: `(s32)ctx->nextBuoy != 0` gives it, and then
 // with `Buoy*`-free indexing `TrackBuoyArray[nearest]` in the plane test the GPRs match but f0-f3 rotate there;
 // with `buoy` (as here) NumBuoys and the buoy pointer swap r3 and r4. An inline helper for the wraps breaks the frame.
-// TODO: `nearest = --nearest >= 0 ? nearest : NumBuoys - 1;` gave the original's `subic.` on `nearest` itself
-// (8 wrong lines, 10 with this spelling), but it modifies `nearest` twice in one statement: find a plainer spelling.
+// TODO: the three wraps written as `prev = ctx->nextBuoy - 1; prev = ctx->nextBuoy != 0 ? prev : NumBuoys - 1;`
+// (the same for `prev2`) and `nearest = --nearest >= 0 ? nearest : NumBuoys - 1;` gave the original's `subi` before
+// the branch and `subic.` on `nearest` (8 wrong lines, 18 with the if/else here), but `x = cond ? x : y` and a double
+// modification are not plausible source: find a plainer spelling.
 void UpdateWrongWayArrow(void) {
     s32 i;
     s32 j;
@@ -3625,10 +3627,16 @@ void UpdateWrongWayArrow(void) {
         if (ctx->raceFinished || ctx->retireStatus) {
             continue;
         }
-        prev = ctx->nextBuoy - 1;
-        prev = ctx->nextBuoy != 0 ? prev : NumBuoys - 1;
-        prev2 = prev - 1;
-        prev2 = prev != 0 ? prev2 : NumBuoys - 1;
+        if (ctx->nextBuoy != 0) {
+            prev = ctx->nextBuoy - 1;
+        } else {
+            prev = NumBuoys - 1;
+        }
+        if (prev != 0) {
+            prev2 = prev - 1;
+        } else {
+            prev2 = NumBuoys - 1;
+        }
         buoy = &TrackBuoyArray[prev];
         d.x = buoy->position.x - jetski->position.x;
         d.y = 0.0f;
