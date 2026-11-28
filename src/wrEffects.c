@@ -1400,9 +1400,10 @@ void SpawnAnimalSplashParticle(AnimalStruct* animal) {
     }
 }
 
-// TODO: left: the stack offsets (the original has v at 0x8 and corners at 0x18, ours 0x0 and 0xc: 8 bytes before v and 4 after)
-// and the registers of the loop: the original steps `p` by 0x28 in r21 next to three counters (r23, r24, r25), ours
-// indexes it, which rotates r21/r26. Stepping `p` (`p++` in the for) rotates every register instead.
+// TODO: left: the registers of the loop: the original steps `p` by 0x28 in r21 after its three counters (r23, r24,
+// r25), ours indexes it, which steps it first and rotates r21/r26. Stepping `p` (`p++` in the for) rotates every
+// register instead, and no order of the declarations helps. The 4 unknown bytes between `corners` and `v` are
+// also in UpdateJetSkiSprayParticles.
 void UpdateRetireSplashParticles(void) {
     // The corners of a quad, then turned to face the camera of each window
     Vec corners[4][4] = {
@@ -1411,6 +1412,7 @@ void UpdateRetireSplashParticles(void) {
         { { 0.5f, 0.5f, 0.0f }, { 0.5f, -0.5f, 0.0f }, { -0.5f, -0.5f, 0.0f }, { -0.5f, 0.5f, 0.0f } },
         { { 0.5f, 0.5f, 0.0f }, { 0.5f, -0.5f, 0.0f }, { -0.5f, -0.5f, 0.0f }, { -0.5f, 0.5f, 0.0f } },
     };
+    u8 _[4];
     Vec v;
     s16 i;
     s16 j;
