@@ -85,21 +85,18 @@ s32 FindSndFileOffset(char* name, u32* size) {
     }
     for (entry = SndDataArchiveToc; entry < SndDataArchiveToc + SndDataArchiveHeader->numFiles; entry++) {
         if (strcmp(entry->name, name) == 0) {
-            if (size != NULL) {
+            if (size) {
                 *size = entry->size;
             }
             return entry->offset;
         }
     }
-    if (size != NULL) {
+    if (size) {
         *size = 0;
     }
     return -1;
 }
 
-// TODO: the original inlines FindSndFileOffset without its two size != NULL checks, but still keeps size on the stack;
-// no compiler version or flag folds the checks, and an inline without them puts size in a register.
-// FindSndFileOffset's unexplained PAD_STACK(8) may be part of the same story.
 void* LoadSndFile(char* name, u32* outSize, s32 useCurrHeap) {
     u32 size;
     void* buf;
@@ -127,7 +124,8 @@ void* LoadSndFile(char* name, u32* outSize, s32 useCurrHeap) {
     return buf;
 }
 
-// TODO: the same as LoadSndFile
+// TODO: only the copy of name is scheduled first in the prologue, where the original has it last; declaration
+// orders and rewrite_search change nothing.
 void* LoadSndFileAsync(char* name, u32* outSize, s32 useCurrHeap, DVDCallback callback, s32 prio) {
     u32 size;
     void* buf;

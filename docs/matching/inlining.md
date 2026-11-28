@@ -50,9 +50,9 @@ The original authors also copied code by hand, so don't assume every repeated bl
   One `(void)0;` was not enough, three were, and an empty `else {}` added nothing.
 - **A helper that the DWARF lists with fewer locals can pass the gate where ours stays a `bl`.**
   Seen here: `DoDepopFade` with a `delta` local and an `if`/`else` per arm needed `inline` to be expanded 9 times in SalBuildCommandList; with no local (the DWARF has none) and `*dspDelta = c ? 20 : (s16)(...)`, `-inline auto` expanded it, and the original's second `extsh` per arm appeared.
-- **Not solved: an inlined `if (p != NULL)` on an `&local` argument is not folded.**
-  Seen here: `LoadSndFile` inlines `FindSndFileOffset(name, &size)`, and ours keeps `addic. r0, r1, 0x14; beq` for each `size != NULL`, while the original has no check and still keeps `size` on the stack.
-  GC/1.0, 1.1, 1.1p1 and 1.2.5 all keep the checks; an inline without the checks puts `size` in a register.
+- **An inlined null check on an `&local` argument is folded only when written `if (p)`, not `if (p != NULL)`.**
+  `p != NULL` keeps `addic. r0, r1, off; beq` in the caller; `if (p)` drops the check and still keeps the local on the stack, and the callee's own code is the same either way.
+  Seen here: `if (size) { *size = entry->size; }` in `FindSndFileOffset`, inlined into `LoadSndFile` (25 to 0) and `LoadSndFileAsync` (23 to 2); `size != 0` and `!(size == NULL)` don't fold either.
 
 - **An auto-inlined function becomes a `bl` when it is called from inside a `static inline` helper.**
   So a `bl` to a function that is inlined everywhere else in the caller is evidence for a helper around that call.

@@ -523,7 +523,9 @@ void MoveTumblingParticles(ParticleSystem* ps) {
     DCStoreRange(ps->posBufs[PSPosBufferIdx], 2 * sizeof(Vec) * ps->desc.maxParticles);
 }
 
-// TODO: the dead i % n, and the n and fifo registers that follow from it
+// TODO: the dead i % n, and the n and fifo registers that follow from it. The original keeps the divw/mullw/subf.
+// with no branch, as if the if's body vanished after codegen. Tried: `if (...) ;`, an else, `i % n;`, `(void)`, a
+// dead self-assignment, an empty inline call in the body (all drop it); a ternary arg keeps it with a branch.
 void DrawTumblingParticles(ParticleSystem* ps) {
     Mtx rotX;
     Mtx rotY;
@@ -538,7 +540,8 @@ void DrawTumblingParticles(ParticleSystem* ps) {
     s32 n;
     PSParticle* p;
     Vec* positions;
-    PAD_STACK(0x14);
+    PSParticle* particles;
+    PAD_STACK(0x10);
 
     GXSetCullMode(GX_CULL_NONE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
@@ -556,9 +559,10 @@ void DrawTumblingParticles(ParticleSystem* ps) {
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U8, 0);
 
     n = ps->desc.maxParticles / lbl_802DFB80[CourseId];
+    particles = ps->particles;
     positions = ps->posBufs[PSPosBufferIdx];
-    p = ps->particles;
     for (i = 0; i < ps->desc.maxParticles; i++) {
+        p = &particles[i];
         // TODO: the original computes i % n here with a dead subf., and this empty if compiles to nothing
         if (i % n) {
         }
@@ -581,13 +585,12 @@ void DrawTumblingParticles(ParticleSystem* ps) {
         GXTexCoord2u8(1, 1);
         GXPosition3f32(out[3].x, out[3].y, out[3].z);
         GXTexCoord2u8(1, 0);
-        p++;
     }
 
     GXSetZCompLoc(GX_TRUE);
     GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
     GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_NOOP);
-    GXSetCullMode(GX_CULL_BACK);
+    GXSetCullMode(GX_CULL_FRONT);
 }
 
 // TODO: the original keeps &p->alive in a register in both loops and saves one more register (frame 0x58).

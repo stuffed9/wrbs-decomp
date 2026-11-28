@@ -540,7 +540,9 @@ void AudioVisualizerDrawWaveform(StereoSample* samples, s32 numSamples) {
     DCStoreRange(AudioVisualizerState->texture, size);
 }
 
-// TODO: the frame is 8 too small; the original goes through a pointer to peak[1] and peak[2]
+// TODO: the frame is 8 too small (two unused s32 locals fill it: 53 lines, not kept). The original stores peak[1]-- and reads and bumps peak[2] and reads bar[1] (the
+// 0xFA test) through addi'd addresses; peaks[idx][k] at those sites changes nothing. SetTexel inlines with x >> 17
+// folded and the offset sum in another order; SetTexel without locals is worse here and in its other callers.
 void AudioVisualizerDrawSpectrumBars(StereoSample* samples, u8 (*peaks)[3], u8 (*bars)[2], s32 numSamples) {
     s32 endS = numSamples << 14;
     s32 endX = AudioVisualizerState->width << 14;
@@ -562,10 +564,8 @@ void AudioVisualizerDrawSpectrumBars(StereoSample* samples, u8 (*peaks)[3], u8 (
         s32 y = SAMPLE_Y(AudioVisualizerState->height, samples[idx]);
         u8* bar;
         u8* peak;
-        s32 pixelX;
         s32 top;
         s32 fall;
-        s32 next;
 
         if (y < 1) {
             y = 1;
@@ -593,17 +593,16 @@ void AudioVisualizerDrawSpectrumBars(StereoSample* samples, u8 (*peaks)[3], u8 (
                 peak[2]++;
             }
         }
-        pixelX = x >> 14;
         top = bar[0];
-        AudioVisualizerDrawLine(pixelX, AudioVisualizerState->height - 1, pixelX, top, 0x80, colorStep);
-        AudioVisualizerSetTexel(pixelX, peak[0], 0xFF);
-        next = top + bar[1];
-        if (next >= AudioVisualizerState->height) {
-            next = AudioVisualizerState->height - 1;
+        AudioVisualizerDrawLine(x >> 14, AudioVisualizerState->height - 1, x >> 14, top, 0x80, colorStep);
+        AudioVisualizerSetTexel(x >> 14, peak[0], 0xFF);
+        top += bar[1];
+        if (top >= AudioVisualizerState->height) {
+            top = AudioVisualizerState->height - 1;
         }
-        bar[0] = next;
+        bar[0] = top;
         if (bar[1] < 0xFA) {
-            bar[1] += next;
+            bar[0] += top;
         }
     }
     DCStoreRange(AudioVisualizerState->texture, size);
