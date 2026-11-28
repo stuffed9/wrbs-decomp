@@ -386,10 +386,11 @@ void InitRaceProgressAndScores(void) {
     PlayerY = 0.0f;
     PlayerZ = 0.0f;
     for (i = 0; i < NumCharactersInRace; i++) {
-        MTXScale(RaceContexts[i].someMatrix, -1.0f, 1.0f, -1.0f);
-        RaceContexts[i].numFramesWrongWay = 0;
-        RaceContexts[i].arrowOpacity = 0;
-        RaceContexts[i].arrowNumFrames = 0;
+        ctx = &RaceContexts[i];
+        MTXScale(ctx->someMatrix, -1.0f, 1.0f, -1.0f);
+        ctx->numFramesWrongWay = 0;
+        ctx->arrowOpacity = 0;
+        ctx->arrowNumFrames = 0;
         PendingTurboMeterGain[i] = 0;
     }
 
