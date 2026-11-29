@@ -56,6 +56,7 @@ By hand.
   Seen here: `y + 200 + yOffset` (DrawBuoyMissMarkersMultiplayerHUD, 44 to 0), `117 + a + b` (DrawRetireHUD, 32 to 3), `width + x + 6` (DrawOpeningStuntScore).
   Parentheses don't keep the order: `x + (half + 1)` gave `add; addi`, and `x + half + 1` gave the original's `addi rT, half, 1; add rT, x, rT` (DrawOceanWaterMeshStrip_800156f8).
   A flat sum of eight terms comes out as `t0 + (t1 + ... + t7)`, with `t0` added last; the same terms written with those parentheses moved `t1` last instead (PasswordEntryUpdate's parity check, 8 lines).
+  A sum that the original adds in the source order, first term first, is one accumulated in statements: `v = p[-1]; v += p[1]; p += width; v += p[-1]; v += p[1]; v += p[0]; v /= 5; v--;` matched the order and the registers, where `(p[-1] + p[1] + below[-1] + below[1] + below[0]) / 5 - 1` added `p[-1]` last (AudioVisualizerUpdateFire, 61 wrong lines to 35; ending with `v = v / 5 - 1;` instead of `v /= 5; v--;` was worse).
 - **The order of the terms of a sum recolours a whole unrolled loop, even when the instructions stay the same**: try every order of the big terms of an index.
   Seen here: the row term first in `data[row * width + col % 8 + tileCol * 8]` (WaveLinearizeTexData, 354 to 327 lines, registers only; not solved).
 - **`y * 128 + x` and `(y << 7) + x` give the same `slwi`, but the `add` operands in opposite orders**: the multiply comes out as `add rT, x, y<<7`, the written shift as `add rT, y<<7, x`; `x + y * 128` and `128 * y + x` gave the first order too.

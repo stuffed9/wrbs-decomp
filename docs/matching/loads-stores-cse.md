@@ -77,8 +77,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `&ResultTexObjs[sprite->frame + sprite->texIdx]` loaded `0x8` before `0x4` like the original, where `sprite->texIdx + sprite->frame` loaded them the other way (DrawChampionshipResultsScreen, 2 wrong lines; wrTutorial's sprite drawer writes the same order).
 - **A conversion and divide scheduled among the tests of an `if` that doesn't use them is a local set before the `if`.**
   Seen here: the original converts `MusicVolSetting` and divides by `127.0f` before the `cmpwi` that picks the bar sprite, then multiplies by `12.0f` after it; `level = MusicVolSetting / 127.0f;` before the `if`, with `i < 12.0f * level` in the loop, matched, where the whole expression in the loop condition was computed after the `if` (AudioSettingsDrawValues, 187 wrong lines to 85, then 0 with the frame).
-- **A chained store of one constant stores the rightmost target first.**
+- **A chained store of one value stores the rightmost target first.**
   Seen here: `li r0, 0x30; stb r0, 0x17(r1); stb r0, 0x16(r1)` is `str[6] = str[7] = '0';`, and `str[7] = str[6] = '0';` swapped the two `stb`s (DrawHudTotalTime, DrawHudLapTime, DrawClassificationRaceTime).
+  Seen here with parameters: `stfs f28, [3][0]; stfs f28, [0][0]; stfs f29, [1][1]; stfs f29, [0][1]...` is `maskUv[0][0] = maskUv[3][0] = u0; maskUv[0][1] = maskUv[1][1] = v0; ...`, one chain per value, where eight plain stores in array order kept the source's order (AudioVisualizerDraw).
 - **`addi; cmpw; stw` with no load back is a compound assignment inside the condition.**
   Seen here: `if ((ctx->currentLapTimeMs += 33) >= MAX)` keeps the sum in a register, and `ctx->currentLapTimeMs += 33; if (ctx->currentLapTimeMs >= MAX)` stores it and loads it back (`stw; lwz; cmpw`); `-=` compared with 0 gives `subic.` (UpdatePlayerStuntModeProgress, UpdatePlayerRaceProgress).
   Seen here with a float: `if ((jetSki->animBlendFactor += jetSki->animBlendStep) >= 1.0f)` gave `fadds f1; stfs f1; lfs f0, 1.0f; fcmpo f1, f0` with no load back (UpdateRiderAnimation).
