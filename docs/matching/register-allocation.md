@@ -90,6 +90,8 @@ How MWCC orders the instructions of a block (`Scheduler.c`, `MachineSimulation75
 - **Each block is scheduled once**: blocks without `flags & 3` before register allocation, the others after it.
   The 750 model issues up to two instructions per cycle; among ready ones it picks the one with more unscheduled dependents, then the greater height (longest latency path), then the source order.
   `mulli` has a latency of 3, so an independent instruction normally fills the slot after it.
+  "More unscheduled dependents" counts the dependents for which it is the last unscheduled input (`CountScheduled` in `select_ready_coloring_node`), and a tie on all three keeps the one generated first, so two loads a slot apart at such a tie were generated in the other order.
+  Not solved: in ReseedHullIfMisoriented and ResetJetSki one load is a slot away from the original's at such a tie; their `TODO`s list what was tried.
 - **The peephole runs between the first scheduling and register allocation, and can move an instruction after it was scheduled.**
   When it folds two `rlwinm` (`srwi`, `clrlwi`, `extrwi`...) into one, it keeps the later one's position, so a shift that comes later than ours can be a shift and a truncation that were folded.
   Seen here: `if (key > (oKey = (svoice->sInfo >> 24) & 0xFF))` matched DoSetPitch, where `oKey = (u8)(svoice->sInfo >> 24);` put the `srwi` in the `mulli` slot.
