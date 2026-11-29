@@ -169,7 +169,6 @@ void WaveBGInit(void) {
     WaveBGLoadScreenParams* params;
     char* file;
     s32 length;
-    char* filename;
     s32 i;
     PAD_STACK(8);
 
@@ -290,7 +289,8 @@ void WaveBGInit(void) {
     case STATE_7:
     default:
         if (VIGetDTVStatus() != 0 && ProgressiveScanPrompt == 0) {
-            filename = "LoadScr/intro.tpl";
+            char* filename = "LoadScr/intro.tpl";
+
             if (!DVDOpen(filename, &info)) {
                 OSReport("WaveBGInit: error, cannot open %s\n", filename);
                 OSPanic(__FILE__, 550, "");
