@@ -255,6 +255,9 @@ void UpdateRaceJetSkis(void) {
 // (only `t = 0.25f + t` gives it). ApplyHullBuoyancy's `lhz` and `mr r3` come in the other order. `s *= s` (and
 // the scale of the other branch) goes to f2 where the original keeps it in s's f4; other variables there and a
 // Lerp inline changed nothing or broke the frame.
+// TODO: `t` holds the thrust and, much later, the trick's half gravity. That second value has to be a split web of
+// a variable first used before `x`, or its volatile registers rotate: `grav`, `s`, `rollScale`, a fresh local, a
+// block-scoped one or an inline helper for the trick block all give 50 lines or more.
 void ApplyForcesAndStepJetSkiPhysics(s32 racer) {
     JetSki* jetSki = &JetSkis[racer];
     u8 _2[8]; // unused, needed for the stack frame size
@@ -362,14 +365,12 @@ void ApplyForcesAndStepJetSkiPhysics(s32 racer) {
     y = jetSki->throttleForwardComponent.y + jetSki->smthLeftRightTurnVector.y;
     z = jetSki->throttleForwardComponent.z + jetSki->smthLeftRightTurnVector.z;
     s = 0.0f;
-    t = x * x + z * z;
-    if (t) {
-        s = jetSki->throttleHeld / sqrtf(t);
+    if (x * x + z * z) {
+        s = jetSki->throttleHeld / sqrtf(x * x + z * z);
     }
-    t = 0.8f * s;
-    x *= t;
+    x *= 0.8f * s;
     y *= 0.8f * jetSki->throttleHeld;
-    z *= t;
+    z *= 0.8f * s;
     if (jetSki->isCpuControlled) {
         x *= 4.0f;
         y *= 4.0f;
