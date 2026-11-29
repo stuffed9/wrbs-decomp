@@ -6,23 +6,20 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-249 functions: 0 open, 144 improved, 105 stuck, 0 data-blocked.
+249 functions: 2 open, 140 improved, 107 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrSetCourse | AddCourseOutBuoys_ByDifficulty | 51 | struct | 5 | 0x150 | 1 | 2026-11-23 | improved |  | def/buoy order, regs |
-| wrCollision | PredictWallHitAhead | 6 | frame |  | 0x520 | 1 | 2026-11-25 | improved |  | frame-only: inline sqrtf slots |
-| wrCollision | CollideProbeWithCourseOutBuoys | 114 | struct | 17 | 0x2C0 | 1 | 2026-11-23 | improved |  | probe pos locals |
 | wrCollision | GetPointPenetrationInWorldOBBs | 99 | struct | 28 | 0x1EC | 1 | 2026-11-23 | improved |  |  |
 | wrJetSkiCpu | CpuUpdateRecoveryAndRacerProximity | 31 | struct | 29 | 0x628 | 1 | 2026-11-24 | improved |  | frame split 4+4, stale CpuJetSki |
-| wrCollision | CollideProbeWithAnimalSpheres | 59 | struct | 35 | 0x25C | 1 | 2026-11-23 | improved |  | probe pos locals |
-| wrCollision | CollideProbeWithBuoys | 322 | struct | 59 | 0x9BC | 1 | 2026-11-25 | improved |  | frame 0x10 too big |
 | wrCollision | CheckCollisionWithBreakables | 378 | struct | 119 | 0xC2C | 1 | 2026-11-25 | improved |  | kind 3 sign flag |
 | wrjetski | ResetJetSki | 4 | struct | 4 | 0x730 | 1 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrCamera | GetFallenCamBehindDirMaybe | 42 | struct | 12 | 0x1A4 | 1 | 2026-11-23 | stuck |  | registers and fneg scheduling |
 | wrCollision | InitTerrainCollisionGrid | 16 | struct | 16 | 0x50 | 1 | 2026-11-23 | stuck |  | scheduling; see loads-stores-cse.md |
 | wrSetCourse | LoadRaceBuoysFromBlock | 228 | struct | 16 | 0x6AC | 1 | 2026-11-23 | stuck |  | count re-read after loops |
 | wrCamera | UpdateCameraInputAndTargets | 33 | struct | 17 | 0x650 | 1 | 2026-11-23 | stuck |  | hoist order; lfsu merge |
+| wrCollision | CollideProbeWithAnimalSpheres | 59 | struct | 35 | 0x25C | 2 | 2026-11-29 | open |  | dist declared first: no change |
+| wrCollision | CollideProbeWithBuoys | 322 | struct | 59 | 0x9BC | 2 | 2026-11-29 | open |  | dist declared first: no change |
 | wave | WavePatch_ComputeNormals | 65 | struct | 1 | 0x18C | 2 | 2026-11-27 | improved |  | 1 line with regs masked: col=start copy |
 | MTHPMain | MTHPSetBuffer | 3 | struct | 1 | 0x270 | 2 | 2026-11-25 | improved |  | one ySize copy |
 | editMesh | EditMeshMakeObjSetupDL | 32 | struct | 1 | 0x2F8 | 2 | 2026-11-25 | improved |  | local copy of obj: 2 lines left, see TODO |
@@ -83,6 +80,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | DrawMultiplayerStuntModeCourseSelect | 32 | struct | 15 | 0x2A4 | 2 | 2026-11-28 | improved |  | TODO in the source |
 | wrRiderAnim | PickFinishOrRetireAnimMaybe | 52 | struct | 15 | 0x698 | 2 | 2026-11-29 | improved |  | unrolled-loop constant placement, PAD_STACK(4) |
 | wrAnim | SolveTwoBoneIkMaybe | 27 | struct | 16 | 0x2C0 | 2 | 2026-11-28 | improved |  | TODO in the source |
+| wrCollision | CollideProbeWithCourseOutBuoys | 30 | struct | 16 | 0x2C0 | 2 | 2026-11-29 | improved |  | root not in the sum's register |
 | wrGuiDrawText | DrawTextScaledCentered | 26 | struct | 16 | 0xB50 | 2 | 2026-11-29 | improved |  | registers and scheduling of the color bytes |
 | editMesh | DrawQvGeomSubMeshes | 17 | regs |  | 0xFC | 2 | 2026-11-28 | improved |  | TODO in the source |
 | wrjetskidraw | UpdateMenuJetSki | 68 | struct | 17 | 0x574 | 2 | 2026-11-29 | improved |  | bone loop i*0x30 setup, frame 8 big |
@@ -159,12 +157,14 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrStatus | DrawHeadIconGridHUD | 4 | regs |  | 0x56C | 2 | 2026-11-26 | stuck |  | registers only |
 | wrAnimal | AnimalFollowBuoyPath | 4 | regs |  | 0x674 | 2 | 2026-11-26 | stuck |  | float regs only |
 | wrCollision | InitWallCollisionGrid | 9 | struct | 5 | 0x34 | 2 | 2026-11-26 | stuck |  | scheduling only |
+| wrSetCourse | AddCourseOutBuoys_ByDifficulty | 51 | struct | 5 | 0x150 | 2 | 2026-11-29 | stuck |  | def/buoy order, regs |
 | wrBuoy | PrepareBuoys | 35 | struct | 5 | 0x22C | 2 | 2026-11-26 | stuck |  | registers + frame 8 short |
 | binView | GetFrustumPlanes | 5 | regs |  | 0x37C | 2 | 2026-11-26 | stuck |  | float regs x vs forward.x |
 | wrjetski | GetJetSkiStartMatrix | 5 | regs |  | 0x600 | 2 | 2026-11-26 | stuck |  | buoy index/base regs |
 | wrBuoy | CommitDeformableObjVerts | 6 | regs |  | 0x7C | 2 | 2026-11-26 | stuck |  | counter/size regs swapped |
 | wrSetCourse | InitJumpQv | 6 | regs |  | 0xD8 | 2 | 2026-11-26 | stuck |  | registers only |
 | wrCollision | CollideHullWithStaticWalls | 6 | frame |  | 0x278 | 2 | 2026-11-26 | stuck |  | frame-only, 8 too big |
+| wrCollision | PredictWallHitAhead | 6 | frame |  | 0x520 | 2 | 2026-11-29 | stuck |  | frame-only: inline sqrtf slots |
 | binView | SetAnimatedMaterialTextures | 67 | struct | 6 | 0x5A0 | 2 | 2026-11-26 | stuck |  | registers, lhz vs lhzx for colorIdx |
 | wrResult | NewRecordScreenInit | 7 | struct | 7 | 0x1B8 | 2 | 2026-11-26 | stuck |  | unrolled loop guard placement |
 | wrRider | InitRiderJointLinks | 9 | struct | 7 | 0x1F8 | 2 | 2026-11-27 | stuck |  | scheduling of the loop counter setup |

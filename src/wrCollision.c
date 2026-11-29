@@ -1009,21 +1009,20 @@ void CollideJetSkiWithCourseOutBuoys(JetSki* jetSki) {
 }
 
 // Course-out buoys of type 4 are cylinders with their top at the buoy's position, the others are spheres.
-// TODO: 17 lines of structure left besides registers (around the type 4 branch); not looked at yet.
+// TODO: 30 masked lines, 16 with registers masked: the original puts each sqrtf root in the register of the sum
+// (f0), ours in f2, with a `b` and an `fmr` on the inline's skip path. Tried: the root in pen, inv or a fresh len,
+// a distSq for the sum (plain or assigned in the if), the sum written again in the sqrtf argument, rewrite_search.
 void CollideProbeWithCourseOutBuoys(s32 last, u8* cell, JetSki* jetSki, JetSkiCollisionProbes* probe) {
     s32 i;
     CourseOutBuoy* buoy;
     HullPoint* apex;
     HullPoint* left;
     HullPoint* right;
+    f32 dist;
     f32 dx;
     f32 dy;
     f32 dz;
-    f32 dist;
     f32 inv;
-    f32 nx;
-    f32 ny;
-    f32 nz;
     f32 pen;
     f32 px;
     f32 py;
@@ -1051,9 +1050,9 @@ void CollideProbeWithCourseOutBuoys(s32 last, u8* cell, JetSki* jetSki, JetSkiCo
             }
             dist = sqrtf(dist);
             inv = 1.0f / dist;
-            ny = 0.0f;
-            nx = dx * inv;
-            nz = dz * inv;
+            dy = 0.0f;
+            dx *= inv;
+            dz *= inv;
             pen = (JETSKI_SPHERE_RADIUS + CourseOutBuoyRadius) - dist;
         } else {
             dist += dy * dy;
@@ -1062,20 +1061,20 @@ void CollideProbeWithCourseOutBuoys(s32 last, u8* cell, JetSki* jetSki, JetSkiCo
             }
             dist = sqrtf(dist);
             inv = 1.0f / dist;
-            nx = dx * inv;
-            ny = dy * inv;
+            dx *= inv;
+            dy *= inv;
             pen = (JETSKI_SPHERE_RADIUS + CourseOutBuoyRadius) - dist;
-            nz = dz * inv;
+            dz *= inv;
         }
-        px = pen * nx;
-        py = pen * ny;
-        pz = pen * nz;
-        impact = -nx * apex->vel.x - ny * apex->vel.y - nz * apex->vel.z;
+        px = pen * dx;
+        py = pen * dy;
+        pz = pen * dz;
+        impact = -dx * apex->vel.x - dy * apex->vel.y - dz * apex->vel.z;
         if (impact > jetSki->impactMagWithCourseOutBuoys) {
             jetSki->impactMagWithCourseOutBuoys = impact;
-            jetSki->collNormal.x = nx;
-            jetSki->collNormal.y = ny;
-            jetSki->collNormal.z = nz;
+            jetSki->collNormal.x = dx;
+            jetSki->collNormal.y = dy;
+            jetSki->collNormal.z = dz;
             if (jetSki->impactMagWithRamps == 0.0f) {
                 if (buoy->type == 1) {
                     jetSki->lastObjContactType = 1;
@@ -1728,6 +1727,9 @@ s16 SegmentsIntersect2D(Vec2* a0, Vec2* a1, Vec2* b0, Vec2* b1) {
 // if the path crosses a wall head on.
 // TODO: frame-only. The slots of the three inlined sqrtf are 8 bytes higher in the original: 8 more bytes sit
 // below them, maybe the locals of an inline helper in the loop. The 8 bytes between dir and start are unknown too.
+// Tried in place of PAD_STACK(8): a `Vec2Dot(&wall->normal, &prevDir)` inline gives 4 of the 8 bytes (with
+// PAD_STACK(4) too, the slots are still 4 low); by-value or f32 params, a rotate, wall end, grid cell, cell list
+// or float-to-grid inline, alone or with it, give nothing or change the code.
 void PredictWallHitAhead(s32 playerId, s32 steps) {
     s32 i;
     u16* idx;

@@ -579,7 +579,9 @@ void InitCourseOutBuoyArray(void) {
 }
 
 // TODO: 51 lines, 5 with registers masked: the original computes `def` before `buoy`, and the rest is registers.
-// Tried: every declaration order that compiles, rewrite_search (its leads re-read the first def, which is wrong).
+// Tried: every declaration order that compiles, rewrite_search (its leads re-read the first def, which is wrong),
+// the globals read again in the def initializer, int locals, a row pointer, separate assignments (49 lines,
+// same shape), 3 minutes of permuter (its best moves buoy++ into the break, which changes the logic).
 void AddCourseOutBuoys_ByDifficulty(void) {
     s16 difficulty = CourseDifficulty;
     s16 course = CourseId;
