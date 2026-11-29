@@ -680,12 +680,15 @@ void RiderStuntAnimFrame(JetSki* jetSki, s32 playerId, s32 frame) {
     (((jetSki)->int_0xde8 < 0 && (jetSki)->field142_0xe8c < 0) &&                                                      \
      (((jetSki)->numSubmergedHullPoints <= 0 && (jetSki)->impactMagWithCourseGround == 0.0f) &&                        \
       ((jetSki)->position.y >                                                                                          \
-           CurrentWaterLevel + (GetWaveHeightAt((jetSki)->position.x, (jetSki)->position.z) + lbl_80692FB0) ||         \
+           CurrentWaterLevel + GetWaveHeightAt((jetSki)->position.x, (jetSki)->position.z) + lbl_80692FB0 ||           \
        (jetSki)->onRampMaybe) &&                                                                                       \
       ((jetSki)->curSpeed > lbl_80692FB4 && (jetSki)->velocity.y > lbl_80692FA8) &&                                    \
       (jetSki)->numFramesInAir >= lbl_80692FAC))
 
 #define FRAMES_SINCE(frame) (GameStateFrameCounter - (frame))
+
+// The stick was pushed that way in the last few frames, a step of a trick's stick motion
+#define PUSHED_RECENTLY(frame) (FRAMES_SINCE(frame) < lbl_8069086C)
 
 static inline void StartTrick(JetSki* jetSki, s32 playerId, RiderAnim anim, f32 blendStep) {
     jetSki->someCommandMaybe_0xedc = 0;
@@ -695,8 +698,6 @@ static inline void StartTrick(JetSki* jetSki, s32 playerId, RiderAnim anim, f32 
     }
 }
 
-// TODO: nonmatching, first pass (152 wrong lines). Not checked yet: the StartTrick inline, the branchless
-// FRAMES_SINCE compares in the Superman condition, the frame.
 void RiderUpdateNormal(JetSki* jetSki, s32 playerId) {
     volatile s8 flag;
     volatile s8 hitByJetSki;
@@ -704,8 +705,9 @@ void RiderUpdateNormal(JetSki* jetSki, s32 playerId) {
     s32 c;
     RiderAnim anim;
     u16 held;
-    s16 command;
+    s32 pressedB;
     f32 blend;
+    PAD_STACK(8);
 
     trickState = jetSki->trickState;
     c = jetSki->committedCharacter;
@@ -783,26 +785,27 @@ void RiderUpdateNormal(JetSki* jetSki, s32 playerId) {
         return;
     }
     held = jetSki->input.held;
-    if ((!(held & PAD_BUTTON_B) && !(held & PAD_BUTTON_A) && jetSki->input.stickY >= 70 && !(held & PAD_TRIGGER_L) &&
-         !(held & PAD_TRIGGER_R) && FRAMES_SINCE(jetSki->lastFrameDownWithoutA) < lbl_8069086C &&
+    pressedB = held & PAD_BUTTON_B;
+    if ((!pressedB && !(held & PAD_BUTTON_A) && jetSki->input.stickY >= 70 && !(held & PAD_TRIGGER_L) &&
+         !(held & PAD_TRIGGER_R) && PUSHED_RECENTLY(jetSki->lastFrameDownWithoutA) &&
          !jetSki->hardStickInput) ||
-        (command = jetSki->someCommandMaybe_0xedc) == 1) {
+        jetSki->someCommandMaybe_0xedc == 1) {
         StartTrick(jetSki, playerId, ANIM_HANDSTAND, 0.1f);
-    } else if (jetSki->stickCircleCountCCW >= lbl_8069086A && (held & PAD_BUTTON_B) &&
+    } else if (jetSki->stickCircleCountCCW >= lbl_8069086A && pressedB &&
                jetSki->numSubmergedHullPoints > 0 && jetSki->crouchFrames == 15) {
         StartTrick(jetSki, playerId, ANIM_COWBOY, 0.1f);
-    } else if (jetSki->stickCircleCountCW >= lbl_80690868 && (held & PAD_BUTTON_B) &&
+    } else if (jetSki->stickCircleCountCW >= lbl_80690868 && pressedB &&
                jetSki->numSubmergedHullPoints > 0 && jetSki->crouchFrames == 15) {
         StartTrick(jetSki, playerId, ANIM_FLIP_SUB, 0.1f);
-    } else if (jetSki->crouchFrames == 15 && (held & PAD_BUTTON_B) && jetSki->numSubmergedHullPoints > 0 &&
+    } else if (jetSki->crouchFrames == 15 && pressedB && jetSki->numSubmergedHullPoints > 0 &&
                jetSki->input.stickX <= 12 && jetSki->input.stickX >= -12 && jetSki->input.stickY >= 60 &&
-               FRAMES_SINCE(jetSki->lastFrameDown) < lbl_8069086C) {
+               PUSHED_RECENTLY(jetSki->lastFrameDown)) {
         StartTrick(jetSki, playerId, ANIM_BULLET, 0.1f);
-    } else if ((jetSki->stickCircleCountCW >= lbl_80690868 && !(held & PAD_BUTTON_A) && !(held & PAD_BUTTON_B)) ||
-               command == 2) {
+    } else if ((jetSki->stickCircleCountCW >= lbl_80690868 && !(held & PAD_BUTTON_A) && !pressedB) ||
+               jetSki->someCommandMaybe_0xedc == 2) {
         StartTrick(jetSki, playerId, ANIM_BACKWARDS, 0.1f);
-    } else if ((jetSki->stickCircleCountCCW >= lbl_8069086A && !(held & PAD_BUTTON_B) && !(held & PAD_BUTTON_A)) ||
-               command == 9) {
+    } else if ((jetSki->stickCircleCountCCW >= lbl_8069086A && !pressedB && !(held & PAD_BUTTON_A)) ||
+               jetSki->someCommandMaybe_0xedc == 9) {
         StartTrick(jetSki, playerId, ANIM_STANDING, 0.1f);
     } else if (CAN_START_AIR_TRICK(jetSki) && (jetSki->input.held & PAD_BUTTON_B) &&
                jetSki->stickCircleCountCCW >= lbl_8069086A) {
@@ -810,19 +813,19 @@ void RiderUpdateNormal(JetSki* jetSki, s32 playerId) {
     } else if (CAN_START_AIR_TRICK(jetSki) && (jetSki->input.held & PAD_BUTTON_B) &&
                jetSki->stickCircleCountCW >= lbl_80690868) {
         StartTrick(jetSki, playerId, ANIM_NACNAC, 0.35f);
-    } else if (flag = CAN_START_AIR_TRICK(jetSki) && FRAMES_SINCE(jetSki->lastFrameLeft) < lbl_8069086C &&
-                      FRAMES_SINCE(jetSki->lastFrameRight) < lbl_8069086C && (jetSki->input.held & PAD_BUTTON_B) &&
+    } else if (flag = CAN_START_AIR_TRICK(jetSki) && !PUSHED_RECENTLY(jetSki->lastFrameLeft) &&
+                      !PUSHED_RECENTLY(jetSki->lastFrameRight) && (jetSki->input.held & PAD_BUTTON_B) &&
                       jetSki->input.stickY <= -60 && FRAMES_SINCE(jetSki->lastFrameUp) < lbl_8069086C * 2) {
         StartTrick(jetSki, playerId, ANIM_SUPERMAN, 0.35f);
-    } else if (CAN_START_AIR_TRICK(jetSki) && FRAMES_SINCE(jetSki->lastFrameUp) >= lbl_8069086C &&
+    } else if (CAN_START_AIR_TRICK(jetSki) && !PUSHED_RECENTLY(jetSki->lastFrameUp) &&
                jetSki->input.stickY > -60 && (jetSki->input.held & PAD_BUTTON_B) && jetSki->input.stickY <= 12 &&
-               jetSki->input.stickY >= -12 && FRAMES_SINCE(jetSki->lastFrameLeft) < lbl_8069086C &&
+               jetSki->input.stickY >= -12 && PUSHED_RECENTLY(jetSki->lastFrameLeft) &&
                jetSki->input.stickX >= (jetSki->crouchFrames ? lbl_80171CE8[0][jetSki->character]
                                                              : lbl_80171D28[0][jetSki->character])) {
         StartTrick(jetSki, playerId, ANIM_RIGHT_CANCAN, 0.35f);
-    } else if (CAN_START_AIR_TRICK(jetSki) && FRAMES_SINCE(jetSki->lastFrameUp) >= lbl_8069086C &&
+    } else if (CAN_START_AIR_TRICK(jetSki) && !PUSHED_RECENTLY(jetSki->lastFrameUp) &&
                jetSki->input.stickY > -60 && (jetSki->input.held & PAD_BUTTON_B) && jetSki->input.stickY <= 12 &&
-               jetSki->input.stickY >= -12 && FRAMES_SINCE(jetSki->lastFrameRight) < lbl_8069086C &&
+               jetSki->input.stickY >= -12 && PUSHED_RECENTLY(jetSki->lastFrameRight) &&
                jetSki->input.stickX <= -(jetSki->crouchFrames ? lbl_80171CE8[0][jetSki->character]
                                                               : lbl_80171D28[0][jetSki->character])) {
         StartTrick(jetSki, playerId, ANIM_LEFT_CANCAN, 0.35f);
