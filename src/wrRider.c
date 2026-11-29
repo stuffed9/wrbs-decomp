@@ -419,29 +419,37 @@ s32 SetRiderAnim(s32 playerId, RiderAnim anim, s32 frame, s16 freezeNextFrame, f
     return 0;
 }
 
-// TODO: 258 lines left with symbols masked; the instructions match except:
-// - the original reloads jetSki->anim for the `pinned` test, and keeps ANIM_CELEBRATE_SMALL and ANIM_HEEL_CLICKER
-//   out of the 17..19 range check, where ours CSEs the load and makes one 15..19 range.
-// - the inline sqrtf keeps the sum and the root in one register in the original.
-// - the frame is 8 bytes bigger in the original (an inline helper with a return value?), and registers differ.
+// fabricated
+static inline s32 JetSkiAnimLastFrame(JetSki* jetSki) {
+    return RIDER_ANIM_LAST_FRAME(jetSki->e00_riderOrSkeletonIndexMaybe, jetSki->anim);
+}
+
+// TODO: 86 lines left with symbols masked:
+// - the original loads jetSki->e00_riderOrSkeletonIndexMaybe right after jetSki->anim, before the ternary, as if
+//   from a `skeleton` local; ours loads it after the ternary. With a `skeleton` local (in the function or the
+//   inline, or passed to it) the load moves up, but the `pinned` chain then reuses the fade's anim load and
+//   merges 15..19 into one range check, unless the ternary's condition is an inline's argument
+//   (`IsTrackedRiderAnim(jetSki->anim)`), which loses the arm's reload of jetSki->anim instead.
+// - sqrtf's volatile slot is at 0xC(r1) in the original, 0x10 in ours: the original's 8 extra bytes are above it.
+// - float registers of the mode 1 and 4/5 temps are shifted by one (f25-f27 against our f26-f28).
+// Also tried: an inline returning the clamped fade, the fade in a named local, an `IsRiderPinned(jetSki)` inline.
 void UpdateRiderJointSpringsMaybe(s32 playerId) {
     JetSki* jetSki = &JetSkis[playerId];
-    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
     RiderJoint* joint;
     s32 pinned;
-    f32 fade;
+    f32 dist;
     f32 upX;
     f32 upY;
     f32 upZ;
     f32 dx;
     f32 dy;
     f32 dz;
-    f32 dist;
+    f32 fade;
     f32 k;
     f32 height;
     f32 minHeight;
 
-    fade = (f32)(RIDER_ANIM_LAST_FRAME(skeleton, jetSki->anim) - jetSki->animFrame) / 10.0f;
+    fade = (f32)(JetSkiAnimLastFrame(jetSki) - jetSki->animFrame) / 10.0f;
     if (fade < 0.0f) {
         fade = 0.0f;
     }
@@ -671,9 +679,10 @@ void UpdateRiderSwayAndLeanMaybe(s32 playerId) {
     jetSki->riderForeAftSwayRatio = jetSki->riderForeAftSway / lbl_805A4880[jetSki->character][2].x;
 }
 
-// TODO: 74 lines left with symbols masked, float registers only: the original also saves f27 (for joint 22's z)
-// and keeps the cross-product temps in f28-f31. Tried: the order of the d/a/b/n/m blocks, rewrite_search
-// (swapping `nx *= len` and `ny *= len` gives 72).
+// TODO: 72 lines left with symbols masked, float registers only: every instruction is in the original's order,
+// but the original also saves f27 (for joint 22's z, in the frame slot that is alignment padding in ours) and
+// keeps the m cross-product temps in f28-f31. Tried: the order of the d/a/b/n/m blocks and of dx/dy/dz,
+// rewrite_search (nothing below 72), 5 minutes of the permuter (only logic changes).
 void SolveHandlebarPoleJointsMaybe(s32 playerId) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
@@ -686,9 +695,9 @@ void SolveHandlebarPoleJointsMaybe(s32 playerId) {
     f32 mz;
     f32 my;
     f32 mx;
-    f32 nz;
     f32 ny;
     f32 nx;
+    f32 nz;
     f32 bx;
     f32 by;
     f32 bz;
@@ -833,33 +842,28 @@ void TriggerOvertakeWaveMaybe(JetSki* jetSki, JetSki* other) {
     }
 }
 
-// TODO: 2 lines left: the original adds JetSkis@l straight into r30 for `other`, ours goes through r0 and
-// an `mr`. The frame has 8 unexplained bytes above the Vecs and 8 below them, hence the two pads.
-// No effect or worse: `other = &JetSkis[i]` in the body (frame 8 bigger, with or without the pads),
-// `JetSkis[i].field` at each use, `other` set before the loop, at its declaration or in a `while`,
-// other declaration orders of `other`/`rival`, `s16 i`, rewrite_search, 3 minutes of the permuter.
 void TriggerRivalBumpDodgeMaybe(s32 playerId) {
-    JetSki* jetSki = &JetSkis[playerId];
-    f32 minDist = 100.0f;
-    u8 _[8];
     JetSki* other;
+    f32 minDist = 100.0f;
     s32 i;
     s32 nearest;
     JetSki* rival;
+    JetSki* jetSki = &JetSkis[playerId];
     f32 dist;
     f32 dot;
     f32 speedDiff;
     Vec forward;
     Vec toRival;
     Vec cross;
-    u8 _2[8];
+    PAD_STACK(8);
 
     if ((GameKind_80690fe6 != 0 && GameKind_80690fe6 != 3) || jetSki->impactMagWithOtherJetSki < 0.1f * jetSki->crashThresholdOtherJetSki ||
         jetSki->impactMagWithOtherJetSki > 1.5f * jetSki->crashThresholdOtherJetSki || jetSki->curSpeed < KMH_TO_UNITS(60.0f) || jetSki->dolphinMode ||
         jetSki->overtakeWaveState != 0 || jetSki->dodgeAnimState != 0) {
         return;
     }
-    for (i = 0, other = JetSkis; i < NumCharactersInRace; other++, i++) {
+    for (i = 0; i < NumCharactersInRace; i++) {
+        other = &JetSkis[i];
         if (playerId != other->character) {
             toRival.x = other->position.x - jetSki->position.x;
             toRival.y = 0.0f;
