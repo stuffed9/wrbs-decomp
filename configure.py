@@ -483,7 +483,7 @@ config.libs = [
             Object(NonMatching, "wrJetSkiCpu.c"),
             Object(Matching, "quickView.c"),
             Object(NonMatching, "binView.c"),
-            Object(NonMatching, "editMesh.c"),
+            Object(Matching, "editMesh.c"),
             Object(Matching, "ptclObj.c"),
             Object(Matching, "wrLoader.c"),
             Object(Matching, "wrReset.c"),
