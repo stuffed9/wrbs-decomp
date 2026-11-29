@@ -679,9 +679,10 @@ void UpdateRiderSwayAndLeanMaybe(s32 playerId) {
     jetSki->riderForeAftSwayRatio = jetSki->riderForeAftSway / lbl_805A4880[jetSki->character][2].x;
 }
 
-// TODO: 74 lines left with symbols masked, float registers only: the original also saves f27 (for joint 22's z)
-// and keeps the cross-product temps in f28-f31. Tried: the order of the d/a/b/n/m blocks, rewrite_search
-// (swapping `nx *= len` and `ny *= len` gives 72).
+// TODO: 72 lines left with symbols masked, float registers only: every instruction is in the original's order,
+// but the original also saves f27 (for joint 22's z, in the frame slot that is alignment padding in ours) and
+// keeps the m cross-product temps in f28-f31. Tried: the order of the d/a/b/n/m blocks and of dx/dy/dz,
+// rewrite_search (nothing below 72), 5 minutes of the permuter (only logic changes).
 void SolveHandlebarPoleJointsMaybe(s32 playerId) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
