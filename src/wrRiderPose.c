@@ -57,9 +57,10 @@ static inline f32 AbsF(f32 x) {
     return x;
 }
 
-// TODO: nonmatching, 11 wrong lines: the original clamps the average length with cmpwi on a copy (ours
-// cmplwi; only a (s16) cast gets cmpwi), keeps speedLurchPhaseMaybe in a register for the final negation
-// (`*= -1` and `0 -` don't help), and its locals sit 16 bytes higher above the PAD_STACK.
+// TODO: nonmatching, frame-only (6 wrong lines): the inline sqrtf and AbsF temporaries sit 16 bytes lower than
+// the original's. The original has them right below unusedA and unusedB, and 16 more bytes below them, so
+// they are the temporaries of some inline expanded after the AbsF, not a declared local: PAD_STACK(16) stands
+// in for them (without it the frame is 0x60, not 0x70).
 void ComputeRiderLeanPoseBlendMaybe(s32 playerId, s32* keyA, s32* keyB, f32* blend, s32* extraKey, f32* extraBlend) {
     s32 unusedA;
     s32 unusedB;
@@ -67,8 +68,10 @@ void ComputeRiderLeanPoseBlendMaybe(s32 playerId, s32* keyA, s32* keyB, f32* ble
     f32 leanScale;
     f32 flat;
     f32 limit;
-    s32 idx;
     s32 n;
+    s32 idx;
+    s32 len;
+    s32 phase;
     f32 sample;
     PAD_STACK(16);
 
@@ -76,7 +79,11 @@ void ComputeRiderLeanPoseBlendMaybe(s32 playerId, s32* keyA, s32* keyB, f32* ble
         jetSki->sideSlipAvg.avg = jetSki->sideSlipMaybe;
     } else {
         idx = jetSki->sideSlipAvg.writeIdx;
-        n = lbl_8016F760[jetSki->character] > 30 ? 30 : lbl_8016F760[jetSki->character];
+        len = lbl_8016F760[jetSki->character];
+        n = len;
+        if (len > 30) {
+            n = 30;
+        }
         sample = jetSki->sideSlipMaybe / n;
         jetSki->sideSlipAvg.avg += sample - jetSki->sideSlipAvg.samples[idx];
         jetSki->sideSlipAvg.samples[idx++] = sample;
@@ -203,28 +210,25 @@ void ComputeRiderLeanPoseBlendMaybe(s32 playerId, s32* keyA, s32* keyB, f32* ble
         if (*extraBlend > 1.0f) {
             *extraBlend = 1.0f;
         }
-        if (jetSki->speedLurchPhaseMaybe < 0) {
-            jetSki->speedLurchPhaseMaybe++;
-        } else if (jetSki->avgSpeed > 0.8f * lbl_80692FC4 && jetSki->speedLurchPhaseMaybe < 20) {
-            jetSki->speedLurchPhaseMaybe++;
-        } else if (jetSki->speedLurchPhaseMaybe > 5) {
+        phase = jetSki->speedLurchPhaseMaybe;
+        if (phase < 0) {
+            jetSki->speedLurchPhaseMaybe = phase + 1;
+        } else if (jetSki->avgSpeed > 0.8f * lbl_80692FC4 && phase < 20) {
+            jetSki->speedLurchPhaseMaybe = phase + 1;
+        } else if (phase > 5) {
             jetSki->speedLurchPhaseMaybe = -5;
         } else {
-            jetSki->speedLurchPhaseMaybe = -jetSki->speedLurchPhaseMaybe;
+            jetSki->speedLurchPhaseMaybe = -phase;
         }
     }
 }
 
-// TODO: nonmatching, 4 wrong lines: the original builds the JetSkis address for the loop pointer with one addi
-// (ours adds an mr), and steps the camera pointer before `other`. Tried: `other = &JetSkis[i]` in the loop, the
-// increments swapped or in the for init, a Camera pointer local, rewrite_search.
 void UpdateLookAtNearestRacerMaybe(s32 playerId) {
     Vec forward;
     Vec nearest;
     Vec toOther;
     Vec cross;
     JetSki* jetSki = &JetSkis[playerId];
-    JetSki* other;
     s32 i;
     f32 dist;
     f32 nearestDist = 1000.0f;
@@ -245,10 +249,9 @@ void UpdateLookAtNearestRacerMaybe(s32 playerId) {
         }
     }
     if (jetSki->lookAtRacerState == 0) {
-        other = JetSkis;
-        for (i = 0; i < NumCharactersInRace; other++, i++) {
+        for (i = 0; i < NumCharactersInRace; i++) {
             if (Cameras[playerId].racerCatchingUp[i]) {
-                VEC3_SUB(toOther, other->position, jetSki->position);
+                VEC3_SUB(toOther, JetSkis[i].position, jetSki->position);
                 dist = VECMag(&toOther);
                 if (dist < nearestDist) {
                     nearestDist = dist;
