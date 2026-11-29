@@ -18,6 +18,7 @@ Where locals go:
   Seen here: six `s16` locals (set from float-to-int conversions and clamps, all in registers) declared between `Mtx44 proj` and `GXColor color` put the gap where the original has it and every `r1` offset right (DrawFreeRoamMapMaybe, part of 156 wrong lines to 88).
   Declared below the last `Mtx`, our extra object sat under it; moving `mapTex` or an `f32` local there changed nothing.
   The same move did nothing for DrawFreeRoamCompass's `PAD_STACK(4)`.
+  The object can be a block-scope local: `f32 dist = sqrtf(...)` (the inline `sqrtf`'s result) kept a slot below the `s16` arrays, and declared at the top between `Mtx m` and the arrays, with the block's other locals, it filled the original's gap (PrepareRedYellowBuoyArrows, part of 128 wrong lines to 0).
 - **A `GXTexObj` at the bottom of the frame (`0x8`) where ours is above a `PAD_STACK`: declare it in the block that uses it.**
   Seen here: `GXTexObj texObj;` inside `if (waveAmpPaths[CourseId] != NULL) { ... }`, with `PAD_STACK(16)` still at the top, moved it from `0x18` to `0x8` (InitOceanWaves).
   Declared at the top but after `texObj`, ApplyStrongwaterKeepOverlayTexPatch scored 6.
