@@ -60,6 +60,7 @@ The original authors also copied code by hand, so don't assume every repeated bl
 - **An auto-inlined function becomes a `bl` when it is called from inside a `static inline` helper.**
   So a `bl` to a function that is inlined everywhere else in the caller is evidence for a helper around that call.
   Seen here: `ComputeSaveChecksum` is inlined in CreateCardSaveFile and VerifyAndRepairCardSaveFile, except for the call that builds the file header, which matched as a call inside `BuildCardFileHeader`.
+  The `extern inline` `sqrtf` can stay a call too: `spin = HullPointSpinSpeed(jetSki, 4) + HullPointSpinSpeed(jetSki, 1);`, a `static inline` helper that returns `sqrtf(x * x + y * y + z * z)`, gave two `bl sqrtf__Ff` where the original inlines both roots (UpdateJetSkiAfterMove, measured, not kept).
 - **A callee that the original calls through `bl` from a switch case, while it is inlined in its own sibling function, sits inside a `static inline` helper of that case.**
   Seen here: in MacHandleActive (musyx/synthmacros.c), wrapping the cases in helpers (`McmdScaleVolume` around `TranslateVolume`, `McmdSetPanning` around `DoPanningSetup`, `McmdEnvelope` around `DoEnvelopeCalculation`, `McmdGetVID` around `VarSet32`) turned the inlined bodies into the original's `bl`s, 707 wrong lines to 234 with the other helpers.
 - **A `static` helper with a loop and a switch is inlined only with the `inline` keyword.**
