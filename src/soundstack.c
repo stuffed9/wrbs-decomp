@@ -50,7 +50,7 @@ typedef struct SoundStackSlot {
 
 // A group file that is being loaded in the background.
 typedef struct PendingSoundGroup {
-    SoundGroupFile* file;  // 0x0
+    void* data;            // 0x0
     s32 stackIdx;          // 0x4
     StackFileEntry entry;  // 0x8
 } PendingSoundGroup;
@@ -91,7 +91,7 @@ extern u8* lbl_80691294;
 extern s32 CurSoundStateStackIdx;
 extern u32 DgnFilesAramAddr;
 extern u32 DgnFilesSize;
-extern s32 NumPendingSoundGroupLoads;
+extern volatile s32 NumPendingSoundGroupLoads;
 extern volatile s32 SoundGroupLoadsInFlight;
 extern s32 SoundStackDepth;
 extern u8 SoundTestCheatCharacter;
@@ -102,10 +102,6 @@ extern u8 lbl_806912F0;
 extern char* strchr(const char*, int);
 extern s32 rand(void);
 void LoadCourseSrmFilesToAram(void);
-
-extern const StateFileEntry SoundStateTable[];
-extern const u8 PitCrewFileLetters[];
-extern const s32 CourseStateOffsets[];
 
 static SoundStackSlot SoundStackSlots[10];
 static SoundStackSlot* SoundStack[10];
@@ -140,23 +136,58 @@ AramSndFile SoundStateFiles[26] = {
     { NULL, 0, 0 },
 };
 
+// The stack file of each sound state.
+const StateFileEntry SoundStateTable[26] = {
+    { "sndinit-state.stk", NULL },
+    { "uimusic-state.stk", NULL },
+    { "uimusic-state.stk", NULL },
+    { "uimusic-state.stk", NULL },
+    { "uimusic-state.stk", NULL },
+    { "sndtest-state.stk", NULL },
+    { "pitcrewa-state.stk", NULL },
+    { "drake-state.stk", NULL },
+    { "south-state.stk", NULL },
+    { "sinning-state.stk", NULL },
+    { "xmech-state.stk", NULL },
+    { "venice-state.stk", NULL },
+    { "bcb-state.stk", NULL },
+    { "sbeach-state.stk", NULL },
+    { "dolph-state.stk", NULL },
+    { "pitcrewb-state.stk", NULL },
+    { "pitcrewc-state.stk", NULL },
+    { "pitcrewd-state.stk", NULL },
+    { "pitcrewe-state.stk", NULL },
+    { "pitcrewf-state.stk", NULL },
+    { "pitcrewg-state.stk", NULL },
+    { "pitcrewh-state.stk", NULL },
+    { "pitcrewi-state.stk", NULL },
+    { "multipitcrew-state.stk", NULL },
+    { "tutorial-state.stk", NULL },
+    { "tutorial_eng-state.stk", NULL },
+};
+
+// The letter of each character's pit crew file, as an offset from 'a'.
+const u8 PitCrewFileLetters[9] = { 3, 4, 1, 2, 6, 0, 7, 5, 8 };
+
+// What each course adds to the race state, or -1 for a random variant.
+const s32 CourseStateOffsets[10] = { 7, 6, 5, 3, 0, -1, 4, 1, 2, 0 };
+
 void SoundStackAsyncLoadCallback(s32 result, DVDFileInfo* fileInfo);
 
-// TODO: 2 wrong lines: `file` in the last loop is r28 in the original (the register of `offset`), r31 here.
-// Declaration orders, a separate local for the loop or for either block, and a static inline that loads, uploads
-// and frees a file don't change it. The permuter matches with a copy of `file` passed to OSFreeToHeap (a fakematch).
 void LoadSoundBanksToAram(void) {
     u8 buf[0x3F];
-    void* file;
     u32* header;
+    void* dgnFile;
     s32 offset;
+    void* file;
     u32 size;
     s32 i;
+    s32 j;
 
     if (DgnFilesAramAddr == 0) {
-        file = LoadSndFile("dgnfiles.obj", &DgnFilesSize, 1);
-        DgnFilesAramAddr = UploadToAram(file, DgnFilesSize);
-        OSFreeToHeap(__OSCurrHeap, file);
+        dgnFile = LoadSndFile("dgnfiles.obj", &DgnFilesSize, 1);
+        DgnFilesAramAddr = UploadToAram(dgnFile, DgnFilesSize);
+        OSFreeToHeap(__OSCurrHeap, dgnFile);
     }
     if (lbl_806912C0 == NULL) {
         header = (u32*)((u32)&buf[0x1F] & 0xFFFFFFE0);
@@ -166,8 +197,8 @@ void LoadSoundBanksToAram(void) {
             size = (*header * 8 + 0x23) & 0xFFFFFFE0;
             lbl_806912C0 = OSAllocFromHeap(SoundHeap, size);
             SndDVDReadSync(&SoundEffectsDVDFileInfo, lbl_806912C0, size, offset);
-            for (i = 0; i < lbl_806912C0->count; i++) {
-                lbl_806912C0->entries[i].offset += offset;
+            for (j = 0; j < lbl_806912C0->count; j++) {
+                lbl_806912C0->entries[j].offset += offset;
             }
         }
     }
@@ -181,10 +212,9 @@ void LoadSoundBanksToAram(void) {
     LoadCourseSrmFilesToAram();
 }
 
-// TODO: registers only: the original gives `slot` and then &SoundStack[idx] r30 and `file` r29, ours swaps them.
-// Tried every order of the other six declarations, and `local.file` for every `file` (reloads it).
 void PushAsyncLoadedSoundGroup(PendingSoundGroup* pending) {
     PendingSoundGroup local;
+    u8* data;
     SoundGroupFile* file;
     void* pool;
     void* project;
@@ -194,9 +224,10 @@ void PushAsyncLoadedSoundGroup(PendingSoundGroup* pending) {
     s32 slot;
 
     local = *pending;
-    file = local.file;
+    data = (u8*)local.data;
+    file = (SoundGroupFile*)data;
     idx = local.stackIdx;
-    samples = (u8*)file + file->samplesOffset;
+    samples = data + file->samplesOffset;
     for (slot = 0; slot < 10; slot++) {
         if (SoundStackSlots[slot].pool == NULL) {
             break;
@@ -208,17 +239,14 @@ void PushAsyncLoadedSoundGroup(PendingSoundGroup* pending) {
     SoundStack[idx] = &SoundStackSlots[slot];
     SoundStack[idx]->groupId = local.entry.groupId;
     strcpy(SoundStack[idx]->name, local.entry.name);
-    pool = OSAllocFromHeap(SoundHeap, file->poolSize);
-    SoundStack[idx]->pool = pool;
-    memcpy(SoundStack[idx]->pool, (u8*)file + file->poolOffset, file->poolSize);
-    project = OSAllocFromHeap(SoundHeap, file->projectSize);
-    SoundStack[idx]->project = project;
-    memcpy(SoundStack[idx]->project, (u8*)file + file->projectOffset, file->projectSize);
-    sampDir = OSAllocFromHeap(SoundHeap, file->sampDirSize);
-    SoundStack[idx]->sampDir = sampDir;
-    memcpy(SoundStack[idx]->sampDir, (u8*)file + file->sampDirOffset, file->sampDirSize);
+    pool = SoundStack[idx]->pool = OSAllocFromHeap(SoundHeap, file->poolSize);
+    memcpy(SoundStack[idx]->pool, data + file->poolOffset, file->poolSize);
+    project = SoundStack[idx]->project = OSAllocFromHeap(SoundHeap, file->projectSize);
+    memcpy(SoundStack[idx]->project, data + file->projectOffset, file->projectSize);
+    sampDir = SoundStack[idx]->sampDir = OSAllocFromHeap(SoundHeap, file->sampDirSize);
+    memcpy(SoundStack[idx]->sampDir, data + file->sampDirOffset, file->sampDirSize);
     SndPushGroup(project, SoundStack[idx]->groupId, samples, sampDir, pool);
-    OSFreeToHeap(__OSCurrHeap, local.file);
+    OSFreeToHeap(__OSCurrHeap, local.data);
 }
 
 void SoundStackAsyncLoadCallback(s32 result, DVDFileInfo* fileInfo) {
@@ -228,10 +256,42 @@ void SoundStackAsyncLoadCallback(s32 result, DVDFileInfo* fileInfo) {
     }
 }
 
-// TODO: the original reads SoundStateTable, CourseStateOffsets, PitCrewFileLetters, the remap initializer and
-// ".obj" from one pooled base (the unit's data isn't split), and keeps `state`, `arg`, `courseId` and
-// `needFreeBank` on the stack (frame 0x148, ours 0x138), which moves every stack offset.
-void LoadSoundStateStack(u32 state, s32 arg) {
+// fabricated
+static inline StackFile* ReadStackFile(char* name) {
+    s32 i;
+
+    for (i = 0; i < 26; i++) {
+        if (SoundStateFiles[i].name != NULL && SoundStateFiles[i].aramAddr != 0 && strcmp(name, SoundStateFiles[i].name) == 0) {
+            return ReadFromAram(NULL, SoundStateFiles[i].aramAddr, SoundStateFiles[i].size, 1);
+        }
+    }
+    return NULL;
+}
+
+// fabricated: the name and parameters. A global function inlined into LoadSoundStateStack and stripped by the
+// linker: its OSPanic message comes before LoadSoundStateStack's "Files.obj" in .data.
+void LoadSoundGroupAsync(char* name, StackFileEntry* entry, s32 idx) {
+    s32 prio = idx == 0 ? 3 : 2;
+    PendingSoundGroup* pending = &PendingSoundGroups[SoundGroupLoadsInFlight];
+
+    pending->stackIdx = idx;
+    memcpy(&pending->entry, entry, sizeof(StackFileEntry));
+    LoadFileInProgress++;
+    pending->data = LoadSndFileAsync(name, NULL, 1, SoundStackAsyncLoadCallback, prio);
+    if (pending->data == NULL) {
+        LoadFileInProgress--;
+        OSPanic("soundstack.c", 0x21B, "failed to allocate memory for sound sample file!!!!\n\n");
+    } else {
+        SoundGroupLoadsInFlight++;
+        NumPendingSoundGroupLoads++;
+    }
+}
+
+// TODO: registers only (11 masked wrong lines): in the last loop, the original's two pointers to `stack->entries[group]`
+// serve the two strcpy and then the memcpy and `.groupId`, where ours shares one between the strcpy and the memcpy, and
+// the remap pointer takes another register. Tried `stack->entries + group`, passing `stack` to LoadSoundGroupAsync,
+// its parameter orders, and the async code written in the loop.
+void LoadSoundStateStack(u32 kind, s32 arg) {
     char name[0x40];
     char lastFile[0x40];
     SoundStackSlot* kept[10];
@@ -242,23 +302,25 @@ void LoadSoundStateStack(u32 state, s32 arg) {
     void* project;
     void* sampDir;
     void* samples;
-    PendingSoundGroup* pending;
-    u32 kind;
     s32 courseId;
     s32 needFreeBank;
+    u32 state;
     s32 async;
     u16 numKept;
     s32 count;
-    s32 prio;
     s32 i;
     s32 j;
     s32 slot;
+    s32 track;
+    s32 group;
 
-    courseId = -1;
-    needFreeBank = 0;
-    kind = state;
+    PAD_STACK(12);
+
+    state = kind;
     numKept = 0;
     async = 0;
+    courseId = -1;
+    needFreeBank = 0;
     if (kind != 7 || !(arg & 0xFFFF0000)) {
         ResetSoundQueue();
     }
@@ -282,7 +344,7 @@ void LoadSoundStateStack(u32 state, s32 arg) {
     }
     if (kind == 7 || (kind == 6 && (arg & 0xFFFF0000))) {
         if (kind == 7) {
-            s32 course = (u16)arg;
+            s32 course = arg & 0xFFFF;
 
             courseId = course;
             if (course >= 10) {
@@ -327,7 +389,7 @@ void LoadSoundStateStack(u32 state, s32 arg) {
         async = 1;
     }
     if (kind == 6) {
-        s32 character = (u16)arg;
+        s32 character = arg & 0xFFFF;
 
         if (character < 0) {
             character = 0;
@@ -371,13 +433,7 @@ void LoadSoundStateStack(u32 state, s32 arg) {
         if (state == 7) {
             AssignSfxVolGroups();
         }
-        stack = NULL;
-        for (i = 0; i < 26; i++) {
-            if (SoundStateFiles[i].name != NULL && SoundStateFiles[i].aramAddr != 0 && strcmp(name, SoundStateFiles[i].name) == 0) {
-                stack = ReadFromAram(NULL, SoundStateFiles[i].aramAddr, SoundStateFiles[i].size, 1);
-                break;
-            }
-        }
+        stack = ReadStackFile(name);
         for (count = 0; count < stack->count; count++) {
             if (strchr(stack->entries[count].name, '.') != NULL) {
                 break;
@@ -385,9 +441,11 @@ void LoadSoundStateStack(u32 state, s32 arg) {
         }
         j = 0;
         for (i = count; i < stack->count; i++) {
+            track = i - count;
             if (stack->entries[i].name[0] != '.' || stack->entries[i].name[1] != '-' || stack->entries[i].name[2] != '1') {
-                MusicFileDefaultVolumes[i - count] = lbl_8069128C[j++];
-                RegisterMusicTrack(stack->entries[i].name, i - count);
+                MusicFileDefaultVolumes[track] = lbl_8069128C[j];
+                j++;
+                RegisterMusicTrack(stack->entries[i].name, track);
             }
         }
         for (i = 0; i < SoundStackDepth; i++) {
@@ -455,23 +513,11 @@ void LoadSoundStateStack(u32 state, s32 arg) {
         }
         lastFile[0] = 0;
         file = NULL;
-        for (; i < SoundStackDepth; i++) {
-            strcpy(name, stack->entries[i].name);
-            strcat(name, ".obj");
+        for (group = i; group < SoundStackDepth; group++) {
+            strcpy(name, stack->entries[group].name);
+            strcat(name, "Files.obj");
             if (async == 1) {
-                prio = i == 0 ? 3 : 2;
-                pending = &PendingSoundGroups[SoundGroupLoadsInFlight];
-                pending->stackIdx = i;
-                memcpy(&pending->entry, &stack->entries[i], sizeof(StackFileEntry));
-                LoadFileInProgress++;
-                pending->file = LoadSndFileAsync(name, NULL, 1, SoundStackAsyncLoadCallback, prio);
-                if (pending->file == NULL) {
-                    LoadFileInProgress--;
-                    OSPanic("soundstack.c", 0x21B, "failed to allocate memory for sound sample file!!!!\n\n");
-                } else {
-                    SoundGroupLoadsInFlight++;
-                    NumPendingSoundGroupLoads++;
-                }
+                LoadSoundGroupAsync(name, &stack->entries[group], group);
             } else {
                 if (strcmp(lastFile, name) != 0) {
                     if (file != NULL) {
@@ -488,32 +534,29 @@ void LoadSoundStateStack(u32 state, s32 arg) {
                 }
                 samples = (u8*)file + file->samplesOffset;
                 strcpy(lastFile, name);
-                if (remap[i].newSlotPlus1 == 0) {
+                if (remap[group].newSlotPlus1 == 0) {
                     for (slot = 0; slot < 10; slot++) {
                         if (SoundStackSlots[slot].pool == NULL) {
                             break;
                         }
                     }
-                    SoundStack[i] = &SoundStackSlots[slot];
-                    SoundStack[i]->groupId = stack->entries[i].groupId;
-                    strcpy(SoundStack[i]->name, stack->entries[i].name);
+                    SoundStack[group] = &SoundStackSlots[slot];
+                    SoundStack[group]->groupId = stack->entries[group].groupId;
+                    strcpy(SoundStack[group]->name, stack->entries[group].name);
                     if (pool == NULL) {
-                        pool = OSAllocFromHeap(SoundHeap, file->poolSize);
-                        SoundStack[i]->pool = pool;
-                        memcpy(SoundStack[i]->pool, (u8*)file + file->poolOffset, file->poolSize);
-                        project = OSAllocFromHeap(SoundHeap, file->projectSize);
-                        SoundStack[i]->project = project;
-                        memcpy(SoundStack[i]->project, (u8*)file + file->projectOffset, file->projectSize);
-                        sampDir = OSAllocFromHeap(SoundHeap, file->sampDirSize);
-                        SoundStack[i]->sampDir = sampDir;
-                        memcpy(SoundStack[i]->sampDir, (u8*)file + file->sampDirOffset, file->sampDirSize);
+                        pool = SoundStack[group]->pool = OSAllocFromHeap(SoundHeap, file->poolSize);
+                        memcpy(SoundStack[group]->pool, (u8*)file + file->poolOffset, file->poolSize);
+                        project = SoundStack[group]->project = OSAllocFromHeap(SoundHeap, file->projectSize);
+                        memcpy(SoundStack[group]->project, (u8*)file + file->projectOffset, file->projectSize);
+                        sampDir = SoundStack[group]->sampDir = OSAllocFromHeap(SoundHeap, file->sampDirSize);
+                        memcpy(SoundStack[group]->sampDir, (u8*)file + file->sampDirOffset, file->sampDirSize);
                     } else {
-                        SoundStack[i]->sampDir = NULL;
-                        SoundStack[i]->project = NULL;
-                        SoundStack[i]->pool = NULL;
+                        SoundStack[group]->sampDir = NULL;
+                        SoundStack[group]->project = NULL;
+                        SoundStack[group]->pool = NULL;
                     }
                 }
-                SndPushGroup(project, SoundStack[i]->groupId, samples, sampDir, pool);
+                SndPushGroup(project, SoundStack[group]->groupId, samples, sampDir, pool);
             }
         }
         if (async == 0 && file != NULL) {
@@ -528,7 +571,7 @@ void LoadSoundStateStack(u32 state, s32 arg) {
     }
     ShuffleMusicTracks(-2);
     if (state == 4) {
-        u16 stream = (u32)arg >> 16;
+        s32 stream = (u32)arg >> 16;
 
         SndSilence();
         StopSongSeqs();

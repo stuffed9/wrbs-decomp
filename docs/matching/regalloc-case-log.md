@@ -85,6 +85,9 @@ A named local ranks below every temp, so adding or removing one moves a value's 
   One variable for both loops copies the pointer into a new step register in the first and loads straight into its register in the second.
   Seen here: `GeomStruct* geom = scene->objectPtrArray[i];` in the counting loop matched GetSizeOfSetupDLListP (5 to 0) and took BinViewMakeObjSetupDL most of the way, together with the two items below.
 - **A field load kept in `r3` with a copy (`lwz r3, 0x8(r3); addi r27, r3, 0`) and passed to a call after a loop, where ours reloads or moves it, is the field written again in the call argument**: `DCFlushRange(qv->scenePtr, ...)` after `scene = qv->scenePtr;`, which CSE turns into a temp (BinViewMakeObjSetupDL, 40 to 17 wrong lines; then a declaration order from rewrite_search, 17 to 2).
+- **A file pointer that is both read through (`file->size`) and offset (`(u8*)file + file->offset`), in the wrong saved register, can be two locals: a byte pointer and a header pointer cast from it.**
+  Seen here: `data = (u8*)local.data; file = (SoundGroupFile*)data;` with `data + file->poolOffset` at the uses matched PushAsyncLoadedSoundGroup (39 masked wrong lines to 0, found from a permuter hint), where one `file` swapped two saved registers in every declaration order.
+  The explicit `(u8*)` on the `void*` field was needed: `data = local.data;` scored 39 again.
 - **Not solved: a value that gets a higher register than the temps around it** (`committed` in UpdateJetSkiPhysicsParamsAndTricks, later fixed by a re-read in the ternary: see [Clamps and ternaries](regalloc-case-log-2.md#clamps-and-ternaries)).
 
 ## Pointer locals vs indexing

@@ -37,6 +37,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Not always: `lhau r0, 0xa(r4)` then `lha r0, 0(r4)` came from reading `RaceContexts[racer].cpuLaneNodeIdx` twice with plain indexing; a `RaceContext* context` local gave two `lha 0xa(r4)` (CpuUpdateRacer).
 - **A field loaded again after a bare `while (p->x != -1)` test, in the loop body, is a `volatile` field.**
   Seen here: `lwz r3, 0(r4)` repeated after the loop label, for `if (p->time > limit) break;` right after `while (p->time != -1)`, came from `volatile u32 time` in the struct (the reference decomp's `MTRACK_DATA`), where the plain field is loaded once (HandleMasterTrack in seq.c, 1 wrong line to 0).
+- **Two global increments done one after the other (`lwz; addi; stw; lwz; addi; stw`), where ours loads both first, are two `volatile` globals.**
+  Seen here: `SoundGroupLoadsInFlight++; NumPendingSoundGroupLoads++;` with both `volatile` (LoadSoundStateStack, 143 to 133 in `try_variants.py`); with only the first one `volatile`, the second load moved up.
 - **A dead volatile load** comes from a bare `Music.state;`; a named local gets a slot and other registers (FadeOutMusic).
 - **Not solved: loads scheduled before stores to a local array**: `li r0, 8; lha r5, global; stw r0, 0x74(r1)`, where our build keeps the store first.
   Seen here: MemCardDraw, DrawSaveMenuScreen and SaveConfirmPopupDraw.

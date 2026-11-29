@@ -59,6 +59,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **`extsh rT, rV; sth rT` of a value loaded with `lha`, in a swap, is a `u32` temporary.**
   Seen here: `tmp = a[j]; a[j] = a[i]; a[i] = tmp;` on `s16` arrays gave the original's `extsh` before the last store with `u32 tmp`, and none with `s32`, `s16` or `u16` (DrawRacersBehindIndicatorsHUD, 6 wrong lines to 0).
 - **A mask that the value already fits in can cost a `clrlwi` later**: with a `u16 mid`, `u16 main = (mid >> 6) & 0x3FF` gave `clrlslwi r0, r0, 16, 2` at a later index, and `s32 main = mid >> 6` gave the original's `slwi` (DataInsertMacro, 1 wrong line to 0; its sibling functions keep the `& 0x3FF` and match).
+- **`clrlwi. rV, r0, 16` (the low half tested at once in the variable's register), where ours has `clrlwi r0, r0, 16; mr. rV, r0`, is `x = arg & 0xFFFF;`, not `x = (u16)arg;`.**
+  Seen here: `s32 character = arg & 0xFFFF; if (character < 0) ...` (LoadSoundStateStack, 21 to 18 in `try_variants.py`), in a function that tests the high half as `arg & 0xFFFF0000`.
 - **`cmplw` followed by `divw` on one parameter can be a signed parameter compared with an unsigned field.**
   Seen here: with `s32 x`, `x <= points[0].x` compares unsigned, and after `x -= x0` the division is signed; with `u32 x` the division was `divwu` (EvalSfxCurve, instruction selection only, its registers still differ).
 - **`clrlwi rX, r3, 16` right after a call that returns `u16`, instead of at the use** means the local is `s32`, not `u16`.

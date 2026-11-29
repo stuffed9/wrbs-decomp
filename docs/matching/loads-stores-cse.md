@@ -53,6 +53,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `static enum TutorialMenuScreenId TutorialMenuScreen;` instead of `s32` reloaded it after `TutorialMenuScreen = 1;`, and `static char lbl_80691C21;` instead of `s8` reloaded it after `lbl_80691C21 = stickY;` (UpdateTutorialMenu 128 wrong lines to 45, SetupTutorialMenuScreenSprites 19 to 14).
   The enum also gave the original's r0 for the screen kept across the menu's conditions; `int` gave that too but not the reload, and `volatile` gave the reload but broke other functions.
   Named enumerators in the assignments (`= TUTORIAL_SCREEN_GROUPS`) score the same as literals.
+- **A value computed into a saved register before some calls and tested after them, where ours computes it after the calls, is a local of the full width.**
+  Seen here: `s32 stream = (u32)arg >> 16;` before `SndSilence(); StopSongSeqs(); FadeOutMusic(0); if (stream != 0)` (LoadSoundStateStack, 5 fewer wrong lines with registers and `r1` offsets masked); with `u16 stream` MWCC moved the shift down to the test, and the local kept a frame slot.
 - **`pos += vel = expr` computes the sum before it stores `vel`**: `fmuls f1, ...; fadds f0, f2, f1; stfs f1, vel; stfs f0, pos`, with `pos` loaded before the product.
   Seen here: `animal->position.x += animal->velocity.x = lbl_806913F8 * SinTable[...]`; two statements (`vel = ...; pos += vel;`) stored `vel` first and reloaded it (UpdateOrcaAnimal 38 wrong lines to 14, then UpdateFishAnimal).
   On a local in a saved FPR, the two statements give the product in a temp and an extra `fmr fN, f1` after the `fadds` where the original computes it straight into `fN` (WavePatch_ApplyWaveZones, `v->y += added = ...;`, 47 to 39).
