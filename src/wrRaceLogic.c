@@ -2167,7 +2167,8 @@ void RetirePlayer(RaceContext* ctx) {
 
 // Turbo for holding a stunt, and for finishing one. The `anim` argument is overwritten with the jet ski's anim.
 // TODO: registers in the cancan branch: the original writes the RIDER_ANIM_LAST_FRAME ternary into anim's register,
-// ours copies anim first (mr), as in the rider-anim-last-frame group (see register-allocation.md).
+// ours copies anim first (mr). JETSKI_ANIM_LAST_FRAME, which fixed that in the rider functions, reloads jetSki->anim
+// here (8 lines to 11 in every branch), and in the cancan branch alone it changes nothing.
 void AwardStuntTurboMaybe(JetSki* jetSki, s32 racer, s32 anim, s32 frame) {
     s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
 

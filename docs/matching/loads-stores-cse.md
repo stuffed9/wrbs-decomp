@@ -81,11 +81,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here with a float: `if ((jetSki->animBlendFactor += jetSki->animBlendStep) >= 1.0f)` gave `fadds f1; stfs f1; lfs f0, 1.0f; fcmpo f1, f0` with no load back (UpdateRiderAnimation).
 - **A field read once and then kept across a macro's ternary can be a parameter reused as a local.**
   Seen here: `anim = jetSki->anim;` into the unused `anim` parameter kept the anim in `r3` for the `IS_TRACKED_RIDER_ANIM(anim) ? anim : ...` of `RIDER_ANIM_LAST_FRAME`, where `jetSki->anim` in the macro loaded the field again in the ternary's arm (AwardStuntTurboMaybe, 15 wrong lines to 12).
-  Not solved in wrRiderAnim: the original tests `anim` in a register for the `IS_TRACKED_RIDER_ANIM(anim) ? anim : 0` of `RIDER_ANIM_LAST_FRAME` and writes the ternary's result back into that same register.
-  With the local `anim` in the macro, ours copies it to another register first (`mr r7, r5`, and every register of the case differs); with `jetSki->anim` in the macro, the registers match but the first operand loads the field again (SmthAnim_8007153c, CheckJetSkiCrash).
-  A `static inline` that reassigns its parameter, `if (!tracked) anim = 0;`, an `s32` local, and `(anim = jetSki->anim)` inside the `||` chain with `anim` in the macro didn't fix it.
-  Solved where `anim` has an earlier definition: `anim = jetSki->anim;` at the top for a first test, then `anim = jetSki->anim;` again before the macro, wrote the ternary back into `anim`'s register with no `mr` (RiderUpdateRetireMaybe, 5 wrong lines to 0; RiderHeelClickerAnimFrame with `anim` passed to a call first).
-  A dead earlier assignment doesn't count; in functions with no earlier use (RiderOvertakeWaveAnimFrame) only a fabricated copy of `frame` into `anim` matched.
+- **A ternary that tests a local and writes its result into the local's register, with no `mr`, reads the field again in its arm.**
+  Seen here: with `anim = jetSki->anim;`, `IS_TRACKED_RIDER_ANIM(anim) ? jetSki->anim : ANIM_JANKY` (the macro `JETSKI_ANIM_LAST_FRAME`) matched CheckJetSkiCrash and nine rider state functions in wrRiderPlayer, wrRiderCpu and wrRiderReward.
+  The field in the arm is CSE'd to `anim`'s register, where `? anim :` copies `anim` first (`mr`, and every register of the case moves), and `jetSki->anim` in the test loads the field again.
+  `RIDER_ANIM_LAST_FRAME` with `anim` in both places still matches after a call, with `anim = jetSki->anim;` again before it (RiderUpdateRetireMaybe, RiderHeelClickerAnimFrame), and AwardStuntTurboMaybe needs it.
 - **One index load and one `mulli` for several fields of `Table[p->idx]`, after stores through `p`, is a pointer local to the element.**
   Seen here: `def = &BreakableDefinitions[b->type]; b->sphereRadius = def->unk0; ...` where `BreakableDefinitions[b->type].unk0` reloaded `b->type` after each store to `b` (InitBreakables, 32 wrong lines to 3); in the same function the jump table `lbl_8033C1CC[b->type]` is reloaded each time in the original too.
 - **A global index reloaded after a float store into a struct array, where ours keeps it, is a store through a cast pointer.**

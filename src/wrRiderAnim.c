@@ -408,8 +408,6 @@ void PickFinishOrRetireAnimMaybe(JetSki* jetSki, s32 playerId) {
 
 // TODO: the crash flags are volatile because the original keeps them on the stack: each one is stored there,
 // and hitByJetSki is read back from it. Maybe the developers made them volatile to watch them in the debugger.
-// TODO: nonmatching, 3 wrong lines: the original keeps anim in a register for RIDER_ANIM_LAST_FRAME, where ours
-// loads jetSki->anim again (with anim in the macro, every register differs).
 void CheckJetSkiCrash(JetSki* jetSki, s32 playerId) {
     volatile s8 hitObstacle;
     volatile s8 tippedOver;
@@ -451,7 +449,7 @@ void CheckJetSkiCrash(JetSki* jetSki, s32 playerId) {
         (trickFailed = ((anim == ANIM_NACNAC || anim == ANIM_SUPERMAN || anim == ANIM_LEFT_CANCAN ||
                          anim == ANIM_RIGHT_CANCAN || anim == ANIM_HEEL_CLICKER) &&
                         jetSki->numSubmergedHullPoints >= 6) &&
-                       jetSki->animFrame < RIDER_ANIM_LAST_FRAME(skeleton, jetSki->anim))) {
+                       jetSki->animFrame < JETSKI_ANIM_LAST_FRAME(jetSki, skeleton, anim))) {
         if (jetSki->anim != ANIM_GET_UP_FAST && jetSki->anim != ANIM_GET_UP_STRUGGLE && jetSki->anim != ANIM_FALLEN &&
             !jetSki->crashPendingMaybe && !jetSki->capsizeTimerMaybe) {
             StartFallMaybe(jetSki);

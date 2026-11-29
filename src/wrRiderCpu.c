@@ -403,8 +403,6 @@ void RiderGetUpAnimFrameCpu(JetSki* jetSki, s32 playerId, s32 frame) {
     }
 }
 
-// TODO: nonmatching (4 lines), the same RIDER_ANIM_LAST_FRAME register difference as in wrRiderPlayer.c: the
-// original writes the ternary back into anim's register, where ours copies anim first (mr).
 void RiderChampIntroAnimFrameCpu(JetSki* jetSki, s32 playerId, s32 frame) {
     s32 skeleton;
     RiderAnim anim;
@@ -421,14 +419,12 @@ void RiderChampIntroAnimFrameCpu(JetSki* jetSki, s32 playerId, s32 frame) {
         return;
     }
     anim = jetSki->anim;
-    if (jetSki->animFrame >= RIDER_ANIM_LAST_FRAME(skeleton, anim) || RaceControlModeMaybe == 3) {
+    if (jetSki->animFrame >= JETSKI_ANIM_LAST_FRAME(jetSki, skeleton, anim) || RaceControlModeMaybe == 3) {
         SetRiderAnim(playerId, ANIM_GET_UP_FAST, lbl_802BCD20[jetSki->character][6], 0, 1.0f);
         jetSki->setRiderStateFunc(jetSki, 5);
     }
 }
 
-// TODO: nonmatching (4 lines), the same RIDER_ANIM_LAST_FRAME register difference as in wrRiderPlayer.c: the
-// original writes the ternary back into anim's register, where ours copies anim first (mr).
 void RiderOvertakeWaveAnimFrameCpu(JetSki* jetSki, s32 playerId, s32 frame) {
     s32 skeleton;
     RiderAnim anim;
@@ -436,7 +432,7 @@ void RiderOvertakeWaveAnimFrameCpu(JetSki* jetSki, s32 playerId, s32 frame) {
     skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
     jetSki->animFrame = frame;
     anim = jetSki->anim;
-    if (jetSki->animFrame >= RIDER_ANIM_LAST_FRAME(skeleton, anim)) {
+    if (jetSki->animFrame >= JETSKI_ANIM_LAST_FRAME(jetSki, skeleton, anim)) {
         jetSki->overtakeWaveState = 0;
     }
     if (jetSki->sideSlipMaybe > lbl_80692FD0 || jetSki->sideSlipMaybe < -lbl_80692FD0 ||
@@ -446,8 +442,6 @@ void RiderOvertakeWaveAnimFrameCpu(JetSki* jetSki, s32 playerId, s32 frame) {
     }
 }
 
-// TODO: nonmatching (4 lines), the same RIDER_ANIM_LAST_FRAME register difference as in wrRiderPlayer.c: the
-// original writes the ternary back into anim's register, where ours copies anim first (mr).
 void RiderDodgeAnimFrameCpu(JetSki* jetSki, s32 playerId, s32 frame) {
     s32 skeleton;
     RiderAnim anim;
@@ -455,7 +449,7 @@ void RiderDodgeAnimFrameCpu(JetSki* jetSki, s32 playerId, s32 frame) {
     skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
     jetSki->animFrame = frame;
     anim = jetSki->anim;
-    if (jetSki->animFrame >= RIDER_ANIM_LAST_FRAME(skeleton, anim)) {
+    if (jetSki->animFrame >= JETSKI_ANIM_LAST_FRAME(jetSki, skeleton, anim)) {
         jetSki->dodgeAnimState = 0;
     }
     if (jetSki->sideSlipMaybe > lbl_80692FD4 || jetSki->sideSlipMaybe < -lbl_80692FD4 ||
