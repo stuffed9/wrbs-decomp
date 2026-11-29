@@ -2602,16 +2602,13 @@ void WaveBGDrawVariantD(void) {
     }
 }
 
-// TODO: the float constant loads differ, and registers: the clip values as in WaveBG_AddRippleRect.
-// Computing the raw values left, top, right, bottom took it from 81 to 50.
 void WaveBG_AddRippleCircle(s32 x, s32 y, s32 radius, s32 strength) {
-    s32 left;
-    s32 right;
-    s32 top;
-    s32 bottom;
     s32 gx;
     s32 gy;
-    s32 peak;
+    s32 left;
+    s32 top;
+    s32 right;
+    s32 bottom;
     f32 dx;
     f32 dy;
 
@@ -2620,30 +2617,29 @@ void WaveBG_AddRippleCircle(s32 x, s32 y, s32 radius, s32 strength) {
     } else if (strength < -0x80) {
         strength = -0x80;
     }
-    left = ((x - radius) << 7) / 640 - 1;
-    top = (y - radius) * RIPPLE_GRID_H / 480 - 1;
+    left = ((x - radius) << 7) / 640;
+    top = (y - radius) * RIPPLE_GRID_H / 480;
     right = ((x + radius) << 7) / 640 + 2;
     bottom = (y + radius) * RIPPLE_GRID_H / 480 + 2;
-    left = MAX_ZERO(left) + 1;
+    left = 1 + MAX_ZERO(left - 1);
     left = 126 - MAX_ZERO(126 - left);
-    top = MAX_ZERO(top) + 1;
+    top = 1 + MAX_ZERO(top - 1);
     top = 94 - MAX_ZERO(94 - top);
     right = left + MAX_ZERO(right - left);
     right = 127 - MAX_ZERO(127 - right);
     bottom = top + MAX_ZERO(bottom - top);
     bottom = 95 - MAX_ZERO(95 - bottom);
-    peak = strength << 6;
     for (gy = top; gy < bottom; gy++) {
         for (gx = left; gx < right; gx++) {
-            dx = 640.0f * (f32)gx * (1.0f / 128) - (f32)x;
+            dx = 640.0f * (f32)gx / 128.0f - (f32)x;
             dy = 480.0f * (f32)gy / 96.0f - (f32)y;
             if (dx * dx + dy * dy > (f32)(radius * radius)) {
                 continue;
             }
-            if (WaveBGRippleGrid[gy * RIPPLE_GRID_W + gx].height < peak) {
-                WaveBGRippleGrid[gy * RIPPLE_GRID_W + gx].height = peak;
+            if (WaveBGRippleGrid[(gy << 7) + gx].height < (strength << 6)) {
+                WaveBGRippleGrid[(gy << 7) + gx].height = strength << 6;
             }
-            WaveBGRippleGrid[gy * RIPPLE_GRID_W + gx].velocity = 0;
+            WaveBGRippleGrid[(gy << 7) + gx].velocity = 0;
         }
     }
 }
@@ -2653,16 +2649,13 @@ void ShakeWaveBGWater(s32 x, s32 y, s32 radius, s32 strength) {
     WaveBG_SpawnSplashParticlesMaybe(x, y, radius, radius * 2, 8, 0x1E, 0x28, strength * 2, 8);
 }
 
-// TODO: registers. The rounded quotients of top, right and bottom go to new registers in the original and are
-// rounded in place here. Computing the raw values left, top, right, bottom took it from 54 to 24; separate raw
-// locals and the -1 moved into the clamps (as in WaveBG_AddRippleFromTexture) are worse.
 void WaveBG_AddRippleRect(s32 x, s32 y, s32 w, s32 h, s32 strength) {
-    s32 left;
-    s32 right;
-    s32 top;
-    s32 bottom;
     s32 gx;
     s32 gy;
+    s32 left;
+    s32 top;
+    s32 right;
+    s32 bottom;
 
     if (strength > 0x80) {
         strength = 0x80;
@@ -2670,13 +2663,13 @@ void WaveBG_AddRippleRect(s32 x, s32 y, s32 w, s32 h, s32 strength) {
         strength = -0x80;
     }
     strength <<= 6;
-    left = (x << 7) / 640 - 1;
-    top = y * RIPPLE_GRID_H / 480 - 1;
+    left = (x << 7) / 640;
+    top = y * RIPPLE_GRID_H / 480;
     right = ((x + w) << 7) / 640 + 2;
     bottom = (y + h) * RIPPLE_GRID_H / 480 + 2;
-    left = MAX_ZERO(left) + 1;
+    left = 1 + MAX_ZERO(left - 1);
     left = 126 - MAX_ZERO(126 - left);
-    top = MAX_ZERO(top) + 1;
+    top = 1 + MAX_ZERO(top - 1);
     top = 94 - MAX_ZERO(94 - top);
     right = left + MAX_ZERO(right - left);
     right = 127 - MAX_ZERO(127 - right);
@@ -2684,8 +2677,8 @@ void WaveBG_AddRippleRect(s32 x, s32 y, s32 w, s32 h, s32 strength) {
     bottom = 95 - MAX_ZERO(95 - bottom);
     for (gy = top; gy < bottom; gy++) {
         for (gx = left; gx < right; gx++) {
-            WaveBGRippleGrid[gy * RIPPLE_GRID_W + gx].height = strength;
-            WaveBGRippleGrid[gy * RIPPLE_GRID_W + gx].velocity = 0;
+            WaveBGRippleGrid[(gy << 7) + gx].height = strength;
+            WaveBGRippleGrid[(gy << 7) + gx].velocity = 0;
         }
     }
 }
