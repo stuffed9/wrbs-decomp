@@ -84,10 +84,6 @@ void InitCourseNST(u8 course) {
     s32 k;
     s32 i;
     s32 j;
-    char* names0;
-    char* names1;
-    char* name0;
-    char* name1;
 
     s32 passA;
     s32 passB;
@@ -196,6 +192,13 @@ void InitCourseNST(u8 course) {
             OSPanic(__FILE__, 375, "InitCourseNST: error loading course data\n");
         }
         if (k == 1) {
+            s32 i;
+            s32 j;
+            char* names0;
+            char* names1;
+            char* name0;
+            char* name1;
+
             // The reflection scene's texture refs become indices into the course scene's, by name.
             for (i = CourseSceneQvStruct[0].sceneSizeBytes - 0x20; i > 0; i--) {
                 names0 = (char*)CourseSceneQvStruct[0].scenePtr + i;
