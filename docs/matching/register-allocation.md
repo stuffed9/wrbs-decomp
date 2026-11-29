@@ -62,9 +62,10 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c` and `ValueNumbering.c` in 
   And `li r6, 1; li r8, 0; ...; mr r8, r6` was `full = (a != 0 && b != 0) || ABS(stick) > 56.0;`, which a `static inline void` helper with hand-written `full` and `onRamp` flags had faked (CpuUpdatePostFinishThrottle, GetCpuRubberBandSpeedFactor).
   Not solved: the reverse in PrepareSceneObjectsMaybe.
   Not solved either: InitSound's original sets a local to 0 with no `li` of its own, in the register of earlier zero stores; the local as an inline's parameter (`SetDefaultOutputMode(SND_OUTPUTMODE_MONO)`) shares it, but moves the other saved registers (its `TODO`).
-- **A loop's step register copied from its counter (`li r26, 0; addi r29, r26, 0`, where ours has `li r29, 0`) means the counter variable was used before that loop**, so the loop is its later live range.
+- **A loop's step register or a constant 0 in the loop copied from its counter (`li r26, 0; addi r29, r26, 0`, where ours has `li r29, 0`) means the counter variable was used before that loop**, so the loop is its later live range (a temp in the coalesce window, whose `li` value numbering can reuse).
   Seen here: the submesh loops of wrjetskidraw matched with the matrix base held in `j` (`j = DrawJetSkiCharIdx * 20;`) instead of a `firstMtx` local, in about fifteen functions (DrawJetSkiLod0Menu, DrawRiderOnDolphinNight...).
   The same loop in an inlined helper gave the copy too, but wrong registers everywhere.
+  The earlier use can be unrelated: the `NULL` stored in each pass of a free loop was copied from `i`, which had held the draw sync token (`do { i = GXReadDrawSync(); } while (...)`), and the same as a separate `token` local gave `li` (FreePlayer1RiderModel, 3 to 0).
 - **A named local that feeds a call argument moves its computation before the argument moves**: if the original computes an argument in `r3` before setting up `r3`, the value was a local.
 - **A constant used twice from one register (`li rN, K` next to a use of `rV` that also holds `K`) is one variable.**
 - **The store order of a chained assignment names the inner target**, and the chain changes the colouring of the whole function.
