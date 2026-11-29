@@ -849,9 +849,7 @@ void DrawSprites(void) {
     GXSetVtxDesc(GX_VA_CLR0, GX_INDEX8);
     GXSetArray(GX_VA_POS, SpriteQuadVerts, 6);
 
-    curTex = -1;
-    curNoFog = -1;
-    for (i = 0; i < count; i++) {
+    for (i = 0, curTex = -1, curNoFog = -1; i < count; i++) {
         SpriteListEntry* e = &list->entries[order[i]];
         s32 noFog;
 
