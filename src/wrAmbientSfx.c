@@ -167,9 +167,13 @@ void LoadCourseSrmFilesToAram(void) {
     }
 }
 
-// TODO: registers (r4/r5/r6 for base, the second load and offset) and the order of the first loads
-// Tried: rewrite_search (nothing), `u32 base`, other declaration orders, s32 offset/end, no `base` local,
-// `base` set after the reverb line (all the same or worse).
+// TODO: 13 wrong lines: r4/r5 swapped between `base` and the CourseSrmData load of the offset test, and
+// `i = 0` scheduled before the `addi` of the table entry. mwcc_whatif.py: the original loads CourseSrmData again
+// for ReadFromAram's argument instead of reusing the load of the NULL test, which fixes the schedule (7 lines
+// left, registers only); the creation order search wants the offset test's load created later.
+// Tried: rewrite_search, `u32 base`, declaration orders, s32 offset/end, no `base` local, `base` after the reverb
+// line, in the `if` or before the call, `offset` assigned before its test (16), casts on ReadFromAram's argument or result, a
+// union for the file's integers, a fixed-to-float inline. The reverb loop's unroller slots fill 8 bytes of frame.
 void LoadCourseSrmData(s32 course) {
     s32 idx;
     s32 i;
@@ -177,7 +181,7 @@ void LoadCourseSrmData(s32 course) {
     u32 offset;
     u32 end;
     u8* base;
-    PAD_STACK(0x10);
+    PAD_STACK(0x8);
 
     lbl_806912E4 = 0.0f;
     lbl_806912E8 = 0.0f;
@@ -191,16 +195,13 @@ void LoadCourseSrmData(s32 course) {
             CourseSrmData = OSAllocFromHeap(__OSCurrHeap, CourseSrmFileTable[idx].size);
             if (CourseSrmData != NULL) {
                 CourseSrmData = ReadFromAram(CourseSrmData, CourseSrmFileTable[idx].aramAddr, CourseSrmFileTable[idx].size, 1);
-                CourseSrmData->reverb[0] = *(s32*)&CourseSrmData->reverb[0] / 16777216.0f;
-                CourseSrmData->reverb[1] = *(s32*)&CourseSrmData->reverb[1] / 16777216.0f;
-                CourseSrmData->reverb[2] = *(s32*)&CourseSrmData->reverb[2] / 16777216.0f;
-                CourseSrmData->reverb[3] = *(s32*)&CourseSrmData->reverb[3] / 16777216.0f;
-                CourseSrmData->reverb[4] = *(s32*)&CourseSrmData->reverb[4] / 16777216.0f;
+                for (i = 0; i < 5; i++) {
+                    CourseSrmData->reverb[i] = *(s32*)&CourseSrmData->reverb[i] / 16777216.0f;
+                }
                 for (i = 0; i < 4; i++) {
                     base = (u8*)CourseSrmData;
                     CourseSrmData->zones[i].reverb = 127.0f * (*(s32*)&CourseSrmData->zones[i].reverb / 16777216.0f);
-                    offset = CourseSrmData->zones[i].sfx.offset;
-                    if (offset != 0) {
+                    if (CourseSrmData->zones[i].sfx.offset != 0) {
                         for (j = i + 1; j < 4; j++) {
                             if (CourseSrmData->zones[j].sfx.offset != 0) {
                                 break;
@@ -211,6 +212,7 @@ void LoadCourseSrmData(s32 course) {
                         } else {
                             end = CourseSrmData->zones[j].sfx.offset;
                         }
+                        offset = CourseSrmData->zones[i].sfx.offset;
                         CourseSrmData->zones[i].sfx.group =
                             CreateDgnGroup(base + offset, end - offset, CourseSrmData->zones[i].name);
                     }
