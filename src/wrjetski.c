@@ -1071,6 +1071,8 @@ s32 QuadraticScalingTo70AndRounding(f32 x) {
 #define IS_SLOWER_CPU_BUMPED_BY_PEAK_SPEED_RACER(cpu, other)                                                            \
     ((cpu)->isCpuControlled && (cpu)->hullSubstepSpeed < (other)->hullSubstepSpeed && (other)->hullSubstepSpeed >= (other)->peakThrustSpeed)
 
+// Keeps the strongest impact of the frame and its normal on both racers
+// fabricated
 static inline void RecordRacerImpact(JetSki* a, JetSki* b, f32 closing, f32 x, f32 y, f32 z) {
     if (closing > a->impactMagWithOtherJetSki) {
         a->impactMagWithOtherJetSki = IS_HUMAN_HIT_BY_CPU(a, b) ? 0.6f * closing : closing;
@@ -1655,13 +1657,14 @@ void ReseedHullIfMisoriented(s32 racer) {
 // Where the rider sits on axis `a`, and how far that moved since the last frame
 #define UPDATE_RIDER_ANCHOR(a)                                                                                          \
     do {                                                                                                                \
-        u = jetSki->riderAnchorPosMaybe.a;                                                                              \
-        v = jetSki->riderAnchorVelMaybe.a;                                                                              \
-        x = jetSki->position.a +                                                                                        \
-            jetSki->upDir.a * (0.5f * (lbl_805A4880[jetSki->character][0].z + lbl_805A4880[jetSki->character][1].z)) +  \
-            jetSki->forwardDir.a * (0.5f * (lbl_805A4880[jetSki->character][0].x + lbl_805A4880[jetSki->character][1].x)); \
-        jetSki->riderAnchorPosMaybe.a = x;                                                                              \
-        jetSki->riderAnchorAccelMaybe.a = (jetSki->riderAnchorVelMaybe.a = x - u) - v;                                  \
+        f32 oldPos = jetSki->riderAnchorPosMaybe.a;                                                                     \
+        f32 oldVel = jetSki->riderAnchorVelMaybe.a;                                                                     \
+        f32 pos = jetSki->position.a +                                                                                  \
+                  jetSki->upDir.a * (0.5f * (lbl_805A4880[jetSki->character][0].z + lbl_805A4880[jetSki->character][1].z)) + \
+                  jetSki->forwardDir.a * (0.5f * (lbl_805A4880[jetSki->character][0].x + lbl_805A4880[jetSki->character][1].x)); \
+                                                                                                                        \
+        jetSki->riderAnchorPosMaybe.a = pos;                                                                            \
+        jetSki->riderAnchorAccelMaybe.a = (jetSki->riderAnchorVelMaybe.a = pos - oldPos) - oldVel;                      \
     } while (0)
 
 // Once per frame, after the substeps: velocity and speed, contact and water state, air spin, the rider's pose, and
@@ -1672,8 +1675,6 @@ void UpdateJetSkiAfterMove(s32 racer) {
     f32 x;
     f32 y;
     f32 z;
-    f32 u;
-    f32 v;
     f32 tilt;
     f32 spin;
     s32 n;
@@ -1736,12 +1737,11 @@ void UpdateJetSkiAfterMove(s32 racer) {
         x = jetSki->hullPoints[4].vel.x - jetSki->hullCenterVel.x;
         y = jetSki->hullPoints[4].vel.y - jetSki->hullCenterVel.y;
         z = jetSki->hullPoints[4].vel.z - jetSki->hullCenterVel.z;
-        u = sqrtf(x * x + y * y + z * z);
+        spin = sqrtf(x * x + y * y + z * z);
         x = jetSki->hullPoints[1].vel.x - jetSki->hullCenterVel.x;
         y = jetSki->hullPoints[1].vel.y - jetSki->hullCenterVel.y;
         z = jetSki->hullPoints[1].vel.z - jetSki->hullCenterVel.z;
-        v = sqrtf(x * x + y * y + z * z);
-        spin = u + v;
+        spin += sqrtf(x * x + y * y + z * z);
         if (jetSki->leftDir.y < 0.0f) {
             tilt = 1.0 - 0.5f * jetSki->leftDir.y;
         } else {
