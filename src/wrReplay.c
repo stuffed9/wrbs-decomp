@@ -563,6 +563,9 @@ void RecordOrPlaybackReplayInput(s8 afterInput) {
 // TODO: registers only (9 lines): in the slot block the original keeps NextGameState in r5 and the slot's fields in
 // r4, r5, r6, where ours has r4 and r5, r4, r5. Tried: other spellings of the slot index (if/else, `== 9` alone, no
 // slot local), statement orders, every declaration order, rewrite_search, 3 minutes of permuter (noise).
+// mwcc_whatif: matches when the pre-colouring scheduler issues the NumReplayCameraShots reload before the numTriggers
+// load (sched#71, ours wins on "more dependent instructions"). Tried for that: every order of the four statements,
+// slot[i] instead of slot->, sizeof first, a u32 or index form of the trigger pointer.
 void InitReplayCameraShotsMaybe_800253d4(void) {
     s32 group[4];
     ReplayCamFileSlot* slot;

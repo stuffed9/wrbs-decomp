@@ -424,14 +424,14 @@ static inline s32 JetSkiAnimLastFrame(JetSki* jetSki) {
     return RIDER_ANIM_LAST_FRAME(jetSki->e00_riderOrSkeletonIndexMaybe, jetSki->anim);
 }
 
-// TODO: 86 lines left with symbols masked:
+// TODO: 10 lines left with symbols masked:
 // - the original loads jetSki->e00_riderOrSkeletonIndexMaybe right after jetSki->anim, before the ternary, as if
 //   from a `skeleton` local; ours loads it after the ternary. With a `skeleton` local (in the function or the
 //   inline, or passed to it) the load moves up, but the `pinned` chain then reuses the fade's anim load and
 //   merges 15..19 into one range check, unless the ternary's condition is an inline's argument
 //   (`IsTrackedRiderAnim(jetSki->anim)`), which loses the arm's reload of jetSki->anim instead.
+//   With the `k` tests below, a skeleton local or parameter still gives 51, RiderAnimLastFrame() 29 (try_variants).
 // - sqrtf's volatile slot is at 0xC(r1) in the original, 0x10 in ours: the original's 8 extra bytes are above it.
-// - float registers of the mode 1 and 4/5 temps are shifted by one (f25-f27 against our f26-f28).
 // Also tried: an inline returning the clamped fade, the fade in a named local, an `IsRiderPinned(jetSki)` inline.
 void UpdateRiderJointSpringsMaybe(s32 playerId) {
     JetSki* jetSki = &JetSkis[playerId];
@@ -503,8 +503,7 @@ void UpdateRiderJointSpringsMaybe(s32 playerId) {
                 joint->pos.y = joint->targetPos.y - dy;
                 joint->pos.z = joint->targetPos.z - dz;
             }
-            k = upX * joint->delta.x + upY * joint->delta.y + upZ * joint->delta.z;
-            if (k < 0.0f) {
+            if ((k = upX * joint->delta.x + upY * joint->delta.y + upZ * joint->delta.z) < 0.0f) {
                 k *= lbl_802BCA80[1][jetSki->character];
             } else {
                 k *= 0.0f;
@@ -533,11 +532,10 @@ void UpdateRiderJointSpringsMaybe(s32 playerId) {
             break;
         case 4:
         case 5:
-            k = upX * joint->delta.x + upY * joint->delta.y + upZ * joint->delta.z;
             dx = joint->targetPos.x - joint->pos.x;
             dy = joint->targetPos.y - joint->pos.y;
             dz = joint->targetPos.z - joint->pos.z;
-            if (k < 0.0f) {
+            if ((k = upX * joint->delta.x + upY * joint->delta.y + upZ * joint->delta.z) < 0.0f) {
                 k *= lbl_802BCA80[1][jetSki->character];
             } else {
                 k *= 0.0f;

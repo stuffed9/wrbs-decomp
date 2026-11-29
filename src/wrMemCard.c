@@ -1723,7 +1723,10 @@ void CreateCardSaveFile(void) {
 // In state 0x35 the original copies the CardFileBuffer base into a new register for the inlined checksum
 // (addi r29, r31, 0), and keeps the base in r31 across the 0x2F path where ours reuses r31. Tried: a
 // header pointer local, &CardFileBuffer[0], a checksum inline with a header parameter (465), every
-// order of the scalars, s16/u8/int i (s16 gives the frame but 195 lines).
+// order of the scalars, s16/u8/int i (s16 gives the frame but 195 lines), a `char* data` local for the
+// argument (copy-propagated away, same code). mwcc_whatif finds no decision that makes the copy, so the
+// original's `data` was probably not a temp: a copy between a named local and a temp never coalesces.
+// The frame: ours has one more 4-byte slot below the stats, among the inlines' unused slots.
 void VerifyAndRepairCardSaveFile(void) {
     s32 result;
     s32 slot;

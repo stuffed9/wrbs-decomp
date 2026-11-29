@@ -8409,7 +8409,10 @@ void RecordsSetupCourseListMaybe(void) {
 
 // TODO: registers only, and the order of the setup before the loop. int locals for the two flags give the original's
 // loads and extsb order (s8 locals delay the second extsb, s32 is worse), but the original puts the second extsb in r5
-// and every long-lived value one register up. Tried: declaration orders, only one flag as a local, no state local.
+// and every long-lived value one register up. Tried: declaration orders, only one flag as a local, no state local
+// (CourseSelectStates[RecordsDifficulty].courseSelection everywhere: 25 -> 21, 8 -> 4 masked, but cmpw operands swap
+// and the sibling CourseSelectCycleCourse has the local), other types for start/course/tries, `start == sel`.
+// mwcc_whatif: the original keeps the `extsh r48,start` copy of the == compare (bcopy#5), then two sched picks follow.
 s32 RecordsCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;
     s16 start;
