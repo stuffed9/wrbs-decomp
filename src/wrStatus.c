@@ -1598,6 +1598,10 @@ void DrawRetireHUD(s32 window) {
 // BuoyMissSlideFrames it loads for the `!= 0` check, ours with `frames`. Tried: rewrite_search, indexing
 // with `frames`, comparing the reload with 15, `(frames = ...) != 0`, `15 < frames`, `int` or `s16` `frames`,
 // an `int` array, the permuter (3 minutes, nothing better).
+// The IR optimizer reuses the load of `frames = ...` for the row index, where the original reloads it: the
+// original's store to BuoyMissSlideState between them must kill BuoyMissSlideFrames loads, as one object would
+// (a store written as `BuoyMissSlideFrames[window + 8] = 0` does it: 3 to 11, with the State address in r5 for
+// r4 and no `lfsu`), but InitRaceHudState addresses the two arrays as separate objects.
 void DrawChampionshipRaceHUD(s32 window) {
     RaceContext* ctx = &RaceContexts[window];
     s32 frames;
@@ -1761,6 +1765,7 @@ void DrawChampionshipRaceHUD(s32 window) {
 // TODO: 3 lines: the original indexes lbl_802E3794 with the BuoyMissSlideFrames it loads for the `!= 0` check,
 // where ours reuses `frames` (as an index or not; without the `frames` local everything moves). Also tried: the
 // index in `i` (set before the row reads, or in the condition), and `i = BuoyMissSlideFrames[window]` (6 to 13).
+// See DrawChampionshipRaceHUD's TODO for why the IR reuses the load.
 void DrawTimeAttackRaceHUD(s32 window) {
     RaceContext* ctx;
     s32 i;
@@ -2012,14 +2017,12 @@ void UpdateHeadIconGridAnim(s32 player) {
 
 // Draws the rank grid: the head icon of each racer (sliding ones first, so the others are drawn over them), the
 // numbered slots, with player 1's own slot pulsing, and a finish flag over the slots of the racers that finished.
-// TODO: registers: the first loop's counter is in r22 in the original (r21 here, which the original gives to the
-// last loop's color). Declaration orders, a do/while and another counter variable change nothing; nor do a
-// while loop with i++ in the argument, and rewrite_search (105 rewrites).
 void DrawHeadIconGridHUD(void) {
     char str[32]; // TODO: the size is a guess from the frame
     s32 i;
     s32 j;
     u32 color;
+    u32 finishColor;
     s32 r;
     s32 g;
     s32 b;
@@ -2087,12 +2090,12 @@ void DrawHeadIconGridHUD(void) {
                     g = 248.0f * HudPulseFactor;
                     b = 41.0f * HudPulseFactor;
                     if (TransitionStateMaybe == -1) {
-                        color = r << 24 | g << 16 | b << 8 | 0xFF;
+                        finishColor = r << 24 | g << 16 | b << 8 | 0xFF;
                     } else {
-                        color = 0xFFF829FF;
+                        finishColor = 0xFFF829FF;
                     }
                     sprintf(str, "%d", i + 1);
-                    DrawText(HeadIconGridSlotPositions[i].x + 3, HeadIconGridSlotPositions[i].y + 6, color, str);
+                    DrawText(HeadIconGridSlotPositions[i].x + 3, HeadIconGridSlotPositions[i].y + 6, finishColor, str);
                 } else {
                     HeadIconSpritePtr->descriptor = 8;
                     DrawSpriteUntinted(HeadIconSpritePtr, HeadIconGridSlotPositions[i].x,
@@ -3338,6 +3341,9 @@ void UpdateCourseOutCountdown(void) {
 // TODO: registers: in the one player text call, the original loads the y offset into r4 and the scale's address
 // into r3 (swapped here); the permuter only fixed it with an assignment inside the argument.
 // 170 + messageYOffset, an (s16) cast on it and rewrite_search (144 rewrites) changed nothing.
+// mwcc_explain: the original created the y offset's load before the scale's address. `i = messageYOffset;` right
+// before the call with `i + 170` as the argument matches (a named local), but not before sprintf or the sprite,
+// nor `i = messageYOffset + 170;`, nor a block-scope `scale` local; a fresh local for it would be a fakematch.
 void DrawCourseOutCountdownHUD(s32 player) {
     static s16 messageYOffset;
     char str[32]; // TODO: the frame only says 29 to 36 bytes
