@@ -42,7 +42,6 @@ extern TimeRecord BestLapRecordsExpert[10];
 extern const s16 ChampionshipPointsPerRank[10];
 extern const s16 ChampionshipQualifyingPoints[3][8];
 extern s32 ChampionshipScore[];
-extern const u8 lbl_8016DBC8[];
 extern GXColor lbl_8069065C;
 extern GXColor lbl_80690660;
 extern s32 VoiceVolSetting;
@@ -132,7 +131,7 @@ void OpeningStateInit(void) {
                 idx = 0;
             }
             if (SoundTestCheatEnabled == 0) {
-                SetOpeningVoiceLine(2, lbl_8016DBC8[idx] + 0x65);
+                SetOpeningVoiceLine(2, PitCrewFileLetters[idx] + 0x65);
             } else {
                 SetOpeningVoiceLine(2, 0x6D);
             }

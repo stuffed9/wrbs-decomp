@@ -51,7 +51,6 @@ extern s16 KeepCourseDataLoadedMaybe;
 extern u32 DgnFilesAramAddr;
 extern u32 DgnFilesSize;
 extern u8 SoundTestCheatEnabled;
-extern const u8 lbl_8016DBC8[];
 extern s32 rand(void);
 extern u32 StartCountdownFramesLeftMaybe;
 extern u32 StartCountdownFramesPerStep;
@@ -200,7 +199,7 @@ void SetupPitCrewSoundQueue(void) {
     if (GameKind.numPlayers == 1 && NextGameState != 10) {
         if (GameKind.kind != 5) {
             if (SoundTestCheatEnabled == 0) {
-                InitSoundQueue(GroupOffsets[lbl_8016DBC8[character] + 2], 0x1D, 0x19, 0);
+                InitSoundQueue(GroupOffsets[PitCrewFileLetters[character] + 2], 0x1D, 0x19, 0);
                 return;
             }
             InitSoundQueue(GroupOffsets[10], 0x1D, 0x19, 0);

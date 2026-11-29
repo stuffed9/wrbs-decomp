@@ -17,6 +17,7 @@ typedef struct SndDataTable {
 } SndDataTable;
 
 extern SndDataTable* lbl_806912C0;
+extern const u8 PitCrewFileLetters[9];
 
 void LoadSoundBanksToAram(void);
 void LoadSoundStateStack(u32 state, s32 arg);
