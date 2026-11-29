@@ -257,7 +257,9 @@ s32 IsCullCellInFrustum(s32 player, s32 x, s32 z, s32 useObjectBounds) {
 // f11), nearly the reverse of ours, where camX and camZ are CSE temps coloured first. Declaration order, block
 // scope, statement order, locals for the camera position, compilers 1.0 to 1.2.5, reversing every expression
 // propagation (mwcc_whatif.py) and a segment intersection inline change nothing or worse; the permuter found only
-// noise. SegmentsIntersect2D (wrCollision) has the same problem.
+// noise. SegmentsIntersect2D (wrCollision) matched with its differences written as expressions (CSE temps) instead
+// of locals; here, dx and dz locals with the wall terms as expressions go from 40 to 28 on the try_variants scale
+// but load x1 before x0, and the same with x0, z0 and camX, camZ locals also gives 28.
 s16 IsLineOccludedByCullWalls(Camera* cam, f32 x, f32 z) {
     f32 camX;
     f32 camZ;

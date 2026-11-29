@@ -174,8 +174,6 @@ void AppendRecPipesToWorldOBBs(RecPipesHeader* block, WorldOBB* obbs, s16* numOb
 
 // TODO: the second parameter is the same JetSki at the only call site; it may be the physics part of it (the
 // fields before hullPoints) with its own type.
-// TODO: frame-only: ours is 8 bytes bigger, with the float-to-int slot at 0x18 instead of 0x10
-// Tried: int casts and types for x/z/n/i, impact as a statement, rewrite_search; removing code (probes) only grew the frame to 0x28.
 void CollideHullWithStaticWalls(JetSki* jetSki, JetSki* hull) {
     s16 i;
     HullPoint* p;
@@ -190,8 +188,8 @@ void CollideHullWithStaticWalls(JetSki* jetSki, JetSki* hull) {
     f32 along;
     f32 impact;
     f32 mag;
-    f32 nx;
-    f32 nz;
+    f32 pushX;
+    f32 pushZ;
 
     for (i = 0; i < hull->lastHullPointIdx; i++) {
         p = &hull->hullPointsPtr[i];
@@ -231,11 +229,11 @@ void CollideHullWithStaticWalls(JetSki* jetSki, JetSki* hull) {
                         }
                         p->vel.x += impact * wall->normal.x;
                         p->vel.z += impact * wall->normal.y;
-                        nx = wall->normal.x;
-                        nz = wall->normal.y;
+                        pushX = dist * wall->normal.x;
+                        pushZ = dist * wall->normal.y;
                         for (q = hull->hullPointsPtr; q < &hull->hullPointsPtr[12]; q++) {
-                            q->pos.x += dist * nx;
-                            q->pos.z += dist * nz;
+                            q->pos.x += pushX;
+                            q->pos.z += pushZ;
                         }
                     }
                 }
@@ -1687,47 +1685,44 @@ f32 GetPointPenetrationInWorldOBBs(f32 x, f32 y, f32 z, f32* outNormalX, f32* ou
 }
 
 // Whether the segments a0-a1 and b0-b1 cross, in the XZ plane.
-// TODO: every instruction matches, the float registers don't. Declaration order, an assignment in the det
-// condition, compilers 1.0 to 1.2.5, the 24 orders of the four differences, no ox/oy locals, a second t
-// and a cross-product inline change nothing. IsLineOccludedByCullWalls (wrCourseCull) has the same problem.
+// TODO: the products as locals are a guess. The differences must be written inline (as locals they give other
+// float registers), and the function needs more than 15 statements to stay a call in PredictWallHitAhead: the
+// cross products written in one line each match here but are inlined there. det in one line with p0, p1 for the
+// two t, or det from two products with a `num` local for each t, match everywhere too.
 s16 SegmentsIntersect2D(Vec2* a0, Vec2* a1, Vec2* b0, Vec2* b1) {
-    f32 ady;
-    f32 bdx;
-    f32 adx;
-    f32 bdy;
+    f32 p0;
+    f32 p1;
     f32 det;
-    f32 ox;
-    f32 oy;
     f32 t;
 
-    ady = a1->y - a0->y;
-    bdx = b1->x - b0->x;
-    adx = a1->x - a0->x;
-    bdy = b1->y - b0->y;
-    det = ady * bdx - adx * bdy;
+    p0 = (a1->y - a0->y) * (b1->x - b0->x);
+    p1 = (a1->x - a0->x) * (b1->y - b0->y);
+    det = p0 - p1;
     if (det == 0.0) {
         return 0;
     }
-    ox = a0->x - b0->x;
-    oy = a0->y - b0->y;
-    t = (ox * bdy - oy * bdx) / det;
+    p0 = (a0->x - b0->x) * (b1->y - b0->y);
+    p1 = (a0->y - b0->y) * (b1->x - b0->x);
+    t = (p0 - p1) / det;
     if (t < 0.0f || t > 1.0f) {
         return 0;
     }
-    t = (ox * ady - oy * adx) / det;
+    p0 = (a0->x - b0->x) * (a1->y - a0->y);
+    p1 = (a0->y - b0->y) * (a1->x - a0->x);
+    t = (p0 - p1) / det;
     if (t < 0.0f || t > 1.0f) {
         return 0;
     }
     return 1;
 }
 
+// fabricated, after the SDK's VECMag
+static inline f32 Vec2Mag(Vec2* v) {
+    return sqrtf(v->x * v->x + v->y * v->y);
+}
+
 // Extrapolates the jet ski's turn of the last frame for `steps` frames and sets WallHitPredictedAhead[playerId]
 // if the path crosses a wall head on.
-// TODO: frame-only. The slots of the three inlined sqrtf are 8 bytes higher in the original: 8 more bytes sit
-// below them, maybe the locals of an inline helper in the loop. The 8 bytes between dir and start are unknown too.
-// Tried in place of PAD_STACK(8): a `Vec2Dot(&wall->normal, &prevDir)` inline gives 4 of the 8 bytes (with
-// PAD_STACK(4) too, the slots are still 4 low); by-value or f32 params, a rotate, wall end, grid cell, cell list
-// or float-to-grid inline, alone or with it, give nothing or change the code.
 void PredictWallHitAhead(s32 playerId, s32 steps) {
     s32 i;
     u16* idx;
@@ -1746,7 +1741,6 @@ void PredictWallHitAhead(s32 playerId, s32 steps) {
     Vec2 start;
     Vec2 end;
 
-    PAD_STACK(8);
     if (playerId < 0 || playerId >= NumCharactersInRace || steps <= 0) {
         return;
     }
@@ -1761,10 +1755,10 @@ void PredictWallHitAhead(s32 playerId, s32 steps) {
     if (dir.x * dir.x + dir.y * dir.y < 0.0001f) {
         return;
     }
-    len = 1.0f / sqrtf(prevDir.x * prevDir.x + prevDir.y * prevDir.y);
+    len = 1.0f / Vec2Mag(&prevDir);
     prevDir.x *= len;
     prevDir.y *= len;
-    len = 1.0f / sqrtf(dir.x * dir.x + dir.y * dir.y);
+    len = 1.0f / Vec2Mag(&dir);
     dir.x *= len;
     dir.y *= len;
     sinA = dir.x * prevDir.y + dir.y * -prevDir.x;
@@ -1775,7 +1769,7 @@ void PredictWallHitAhead(s32 playerId, s32 steps) {
     pos.y = JetSkis[playerId].position.z;
     prevPos.x -= pos.x;
     prevPos.y -= pos.y;
-    step = sqrtf(prevPos.x * prevPos.x + prevPos.y * prevPos.y);
+    step = Vec2Mag(&prevPos);
     for (i = 0; i < steps; i++) {
         dir.x = prevDir.y * sinA + prevDir.x * cosA;
         dir.y = -prevDir.x * sinA + prevDir.y * cosA;
