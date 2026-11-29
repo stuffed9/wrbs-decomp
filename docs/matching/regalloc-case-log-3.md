@@ -109,6 +109,7 @@ By hand.
   The backend's copy propagation keeps a copy only into a named local or an IR object (`CopyPropagation.c` skips registers up to `gInitialObjectGPRLast`), so a call's result copied into a named local stays as a value of its own, live beside the parameter, and coalesces away after colouring.
   Seen here: `nearest = FindNearestBuoy(...); next = nearest; next++;` with `s16 nearest`, not `next = FindNearestBuoy(...) + 1;`, put `out` in `r31` (GetFallenCamBehindDirMaybe, 36 masked wrong lines to 15; `mwcc_whatif.py` named the kept `mr` of the result as a `bcopy`).
   `next = nearest + 1;` added an `extsh` of `nearest`, and an `s32 nearest` extended the call's result.
+  To find which parameter needs the extra neighbour, replay the colouring with `tools/mwcc_colouring.py` (`simulate`) after raising one node's degree or renumbering it: in BuildHandstandPose it showed that `playerId` needs the two neighbours that `slot` and `frame` have, the results of the last calls (not solved; its `TODO` lists what was tried).
 - **`addi rX, rY, 0` vs `mr rX, rY`**: a late peephole (`rewrite_as_addi` in `Peephole.c`) turns `mr` into `addi` only when the instruction right before or after it, in the first scheduling order, is an integer ALU instruction (`addi`, `li`, `mr`, `extsh`..., not loads, stores or branches).
   The final neighbours don't tell, and the permuter scores both as equal.
   Seen here: AppendRecPipesToWorldOBBs's entry copy `addi r26, r4, 0` only matched with a dead `if (block == NULL) {}` at the top, probably left by stripped debug code.

@@ -10,6 +10,11 @@
 // The rider's stunt poses: the animation sampled into the pose slot, then bent by the jetski's side slip
 // around an event frame of the animation.
 
+// fabsf as the inline function of MSL's math.h, as in wrRiderPose.c (LeanRiderPoseBySlipMaybe 81 to 76 wrong
+// lines against our header's macro).
+#undef fabsf
+inline float fabsf(float f) { return __fabsf(f); }
+
 extern JetSki JetSkis[];
 
 // The tables below are [character], defined in wrRider.c.
@@ -37,7 +42,10 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
 // In the pelvis block the original gives lean and k volatile registers (f10, f6) where ours gives them f31 and
 // f26; locals for the position, lean and k inline, or k as a later web of t didn't fix it.
 // The u8 _[16] is unexplained frame space between the declarations and trackIds: no scalar local declared
-// there fills any of it.
+// there fills any of it, and the inline fabsf doesn't change it.
+// `s16 nextFrame` scores better (141) only by adding two extsh that the original doesn't have.
+// `mwcc_whatif.py`: the original issues skeleton * 72 for the leg solve (mulli) before the 0.9 * sway - 0.9 of k,
+// and the load of oldY before jetSki->position.x (scheduler ties on dependent counts).
 s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 track;
@@ -223,6 +231,15 @@ PoseSlot lbl_80690888 = { 20, lbl_805B0F20 };
 // ours colours them in the other order. No declaration order changes that; animData as a re-read of
 // RiderAnimSets[skeleton][anim] moves slot and frame to r30/r31 but reloads it in the loops, where the original
 // keeps it in r23.
+// Replaying the GPR colouring (tools/mwcc_colouring.py) on our graph gives every saved register of the original
+// when jetSki is declared last (numbered below i) and playerId still has 29 neighbours after the first simplify
+// pass, as slot and frame do: then frame, slot and playerId are left for a third pass and take r31-r29.
+// slot and frame have two more neighbours, the results of the two SampleAnimFrameToPoseSlot calls at the end, so
+// the original's playerId seems live across those calls, though its asm doesn't read it after them.
+// jetSki declared last alone: 509 to 531. JetSkis[playerId].character in the blend block gives the parameters
+// their registers but recomputes the jetski's address there (402, 117 masked). A one-use inline wrapper for the
+// handstand SampleAnimFrameToPoseSlot calls fixes slot and frame (509 to 384) and so does keeping any of several
+// copies (`mwcc_whatif.py` bcopy), but not playerId.
 // k is reused for the squared distance, and the elbow hint reads the bones through shoulder/elbow/hand: both
 // are needed for the original's reloads of the shoulder's y and z and its FPR count. shoulder/elbow/hand
 // declared between the
@@ -592,10 +609,13 @@ void BendLegForLeanMaybe(JetSki* jetSki, BoneFrame* root, BoneFrame* mid, BoneFr
 // Moves the pelvis sideways by lean, keeping its distance to the jetski, moves the hips with it and lifts one
 // foot, then solves the legs; near eventFrame, the abdomen and the upper body keep part of the jetski's yaw
 // only, and the arms are solved again.
-// TODO: nonmatching, about 80 wrong lines, float and GPR registers only: the original keeps lean in f31 (ours
-// f28) and rotates the other saved FPRs and r21-r25. The arms' own shoulder/elbow/hand pointers give the original's
-// copies (mr r22, r24; mr r21, r23), and the arrays declared after the scalars give its frame layout.
-// In the first half the original colours lean, moveX, moveY, moveZ (f31 to f28), ours moveZ, moveX, moveY, lean.
+// TODO: nonmatching, 68 wrong lines, float and GPR registers only: the original keeps lean in f31 (ours f28) and
+// moveZ in f28 (ours f31), and the arms' later webs of lenSqA and of the bone pointers (r21-r23) differ.
+// The arms' own shoulder/elbow/hand pointers give the original's copies (mr r22, r24; mr r21, r23), and the
+// arrays declared after the scalars give its frame layout; moveY declared before moveX and moveZ gives moveX and
+// moveY their registers (76 to 68).
+// Replaying the colouring: lean coloured first (as a parameter that stays above 31 neighbours into a third
+// simplify pass) gives it f31 but not the others, so more than lean differs in the float graph.
 // Reusing offX/hint/dx for the moves, new or reused locals for the pelvis delta of the second half, and t
 // declared earlier didn't help (the pelvis delta as new locals declared last: 81 to 77).
 void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 eventFrame, f32 lean) {
@@ -622,9 +642,9 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
     f32 oldY;
     f32 oldZ;
     f32 scale;
+    f32 moveY;
     f32 moveX;
     f32 moveZ;
-    f32 moveY;
     f32 t;
     f32 lenSqA;
     f32 lenSqB;
