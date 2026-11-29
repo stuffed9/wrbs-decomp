@@ -569,7 +569,6 @@ void SolveArmElbowsMaybe(JetSki* jetSki, Vec* root, Vec* gripA, Vec* gripB) {
     f32 dx;
     f32 dy;
     f32 dz;
-    f32 dot;
     f32 t;
     f32 invT;
     Vec hint;
@@ -596,8 +595,8 @@ void SolveArmElbowsMaybe(JetSki* jetSki, Vec* root, Vec* gripA, Vec* gripB) {
             dy = handA->y - shoulderA->y;
             bone = &jetSki->poseSlots[jetSki->poseSlotCur].bones[2];
             dz = handA->z - shoulderA->z;
-            dot = AbsF(dx * bone->up.x + dy * bone->up.y + dz * bone->up.z);
-            t = dot / sqrtf(dx * dx + dy * dy + dz * dz);
+            t = AbsF(dx * bone->up.x + dy * bone->up.y + dz * bone->up.z);
+            t /= sqrtf(dx * dx + dy * dy + dz * dz);
             invT = 1.0 - t;
             hint.x = t * (elbowA->x - 0.5 * (shoulderA->x + handA->x)) + invT * bone->up.x;
             hint.y = t * (elbowA->y - 0.5 * (shoulderA->y + handA->y)) + invT * bone->up.y;
@@ -615,8 +614,8 @@ void SolveArmElbowsMaybe(JetSki* jetSki, Vec* root, Vec* gripA, Vec* gripB) {
             dy = handB->y - shoulderB->y;
             bone = &jetSki->poseSlots[jetSki->poseSlotCur].bones[5];
             dz = handB->z - shoulderB->z;
-            dot = AbsF(dx * bone->up.x + dy * bone->up.y + dz * bone->up.z);
-            t = dot / sqrtf(dx * dx + dy * dy + dz * dz);
+            t = AbsF(dx * bone->up.x + dy * bone->up.y + dz * bone->up.z);
+            t /= sqrtf(dx * dx + dy * dy + dz * dz);
             invT = 1.0 - t;
             hint.x = t * (elbowB->x - 0.5 * (shoulderB->x + handB->x)) + invT * bone->up.x;
             hint.y = t * (elbowB->y - 0.5 * (shoulderB->y + handB->y)) + invT * bone->up.y;
