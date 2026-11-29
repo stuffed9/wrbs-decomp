@@ -637,20 +637,14 @@ void ApplyForcesAndStepJetSkiPhysics(s32 racer) {
 // Moves collision probe i to its new place along the hull; its velocity is how far it moved
 #define UPDATE_PROBE(i, dist)                                                                                           \
     do {                                                                                                                \
-        f32 v;                                                                                                          \
-        f32 d;                                                                                                          \
-        v = x + (dist) * jetSki->forwardDir.x;                                                                          \
-        d = v - jetSki->collisionProbesMaybe[i].pos.x;                                                                    \
-        jetSki->collisionProbesMaybe[i].pos.x = v;                                                                        \
-        jetSki->collisionProbesMaybe[i].vel.x = d;                                                                        \
-        v = y + (dist) * jetSki->forwardDir.y;                                                                          \
-        d = v - jetSki->collisionProbesMaybe[i].pos.y;                                                                    \
-        jetSki->collisionProbesMaybe[i].pos.y = v;                                                                        \
-        jetSki->collisionProbesMaybe[i].vel.y = d;                                                                        \
-        v = z + (dist) * jetSki->forwardDir.z;                                                                          \
-        d = v - jetSki->collisionProbesMaybe[i].pos.z;                                                                    \
-        jetSki->collisionProbesMaybe[i].pos.z = v;                                                                        \
-        jetSki->collisionProbesMaybe[i].vel.z = d;                                                                        \
+        f32 old;                                                                                                        \
+        probe = &jetSki->collisionProbesMaybe[i];                                                                       \
+        old = probe->pos.x;                                                                                             \
+        probe->vel.x = (probe->pos.x = x + (dist) * jetSki->forwardDir.x) - old;                                        \
+        old = probe->pos.y;                                                                                             \
+        probe->vel.y = (probe->pos.y = y + (dist) * jetSki->forwardDir.y) - old;                                        \
+        old = probe->pos.z;                                                                                             \
+        probe->vel.z = (probe->pos.z = z + (dist) * jetSki->forwardDir.z) - old;                                        \
     } while (0)
 
 // One substep: moves the hull points by their velocities, pulls each constraint's two points back to its rest
@@ -757,17 +751,13 @@ void IntegrateHullPointsAndConstraints(JetSki* jetSki) {
 }
 
 // The basis comes from the middle ring of hull points, then the collision probes follow it
-// TODO: 77 lines, 8 with registers masked, all in the probes: the original builds `&collisionProbesMaybe[3]` in r4
-// first and stores the last probe's z through it, and the float registers there differ. Tried: the probes in an
-// `s16`/`s32` loop with `dist -= 18.0f` (not unrolled), a static inline helper, a pointer local in the macro
-// (2 lines less, no `addi`), other orders of `v` and `d`, rewrite_search. A separate `n` for the squared length
-// left an `fmr` on sqrtf's `return x` path; reusing `scale` doesn't.
 void RecomputeJetSkiBasisFromHullPoints(JetSki* jetSki) {
     f32 scale;
     f32 x;
     f32 y;
     f32 z;
     f32 invLen;
+    JetSkiCollisionProbes* probe;
 
     jetSki->forwardDir.x = jetSki->hullPoints[8].pos.x - jetSki->hullPoints[11].pos.x;
     jetSki->forwardDir.y = jetSki->hullPoints[8].pos.y - jetSki->hullPoints[11].pos.y;
