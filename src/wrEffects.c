@@ -340,8 +340,6 @@ void DrawJetSkiWaterEffects(void) {
     GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
 }
 
-// TODO: 2 wrong lines: in the two head rows, the copy of `state` is scheduled before `v = verts[row]`'s add,
-// where the original puts it after; swapping the two assignments or `&WakeVtxStates[i][row][0]` changes nothing.
 // `rise` stepped by 4 is the only spelling found that gives the original's one induction variable: `j * 4`
 // written twice in the ternary gets two (98 wrong lines in try_variants.py), `lbl_806911EC <= j * 4` one but
 // with the compare reversed.
@@ -491,8 +489,8 @@ void UpdateJetSkiWakes(void) {
                 state[8].vel.x = WakeVtxStates[i][lbl_806911F0][8].vel.x + t * (nextState[8].vel.x - WakeVtxStates[i][lbl_806911F0][8].vel.x);
                 state[8].vel.z = WakeVtxStates[i][lbl_806911F0][8].vel.z + t * (nextState[8].vel.z - WakeVtxStates[i][lbl_806911F0][8].vel.z);
             } else {
-                PSMTXMultVec(sJetSkiViewPosMtx[i][BONE_JETSKI], &lbl_8016D698[0], &v[0]);
-                PSMTXMultVec(sJetSkiViewPosMtx[i][BONE_JETSKI], &lbl_8016D698[1], &v[8]);
+                PSMTXMultVec(sJetSkiViewPosMtx[i][BONE_JETSKI], &lbl_8016D698[0], &verts[row][0]);
+                PSMTXMultVec(sJetSkiViewPosMtx[i][BONE_JETSKI], &lbl_8016D698[1], &verts[row][8]);
             }
             for (k = 1, vtx = &v[1]; k < 8; k++, vtx++) {
                 if (k != 0 && k != 8) {
@@ -617,12 +615,16 @@ void DrawJetSkiWakes(void) {
     }
 }
 
-// TODO: 262 wrong lines, 158 with registers and r1 offsets masked: registers, scheduling and 4 bytes of frame.
+// TODO: 257 wrong lines (symbols masked): registers, scheduling, spills, and a 4-byte shift of the frame.
 // The original has an unused 4-byte slot between `corners` and `v` that no local here explains (`half` doesn't take
-// it), and converts `radius / 2` without the `extsh` of an s16 `half`, but an int `half` colours much worse, and
-// `radius / 2` written in place (with `half` left unused) gives the slot but makes the frame 8 bytes too big.
-// The original also reloads `j` from its slot to start the particle loop's offsets, and steps the matrix pointer
-// before the speed pointer at the end of the jetski loop (reading `speed` before `mtx` fixes the loads, not that).
+// it, nor does any other scalar declared there), and converts `radius / 2` without the `extsh` of an s16 `half`.
+// But an int `half`, or `radius / 2` written in place, saves one FPR fewer than the original (16, not 17): the
+// original has one more float value live somewhere, likely in the screen box block, where its `halfW` sits in f26
+// and its spills differ (it spills the converted `half`, ours spills `halfH / z` and the viewport's `left`).
+// The original's spilled s16 slots, from low to high, are maxY, maxX, minY, minX, radius, i, j, which is the
+// declaration order j, i, radius, minX, minY, maxX, maxY; that order scores worse (registers) while the slot is off.
+// The original also steps the matrix pointer before the speed pointer at the end of the jetski loop (reading
+// `speed` before `mtx` fixes the loads, not that).
 // In UpdateRetireSplashParticles the same slot was its `vtx` base pointer; here `verts` declared between `corners`
 // and `v` changes nothing, nor do `j = 0` set before the LOD test or `p` set before it.
 // Each emitter of a jetski spawns one particle a frame at the nearest LOD, and every second or fourth frame at the
@@ -699,11 +701,11 @@ void UpdateJetSkiSprayParticles(void) {
     PSVECCrossProduct(&v, &right, &right);
     PSVECNormalize(&right, &right);
     for (w = 0; w < NumHumanPlayers; w++) {
-        for (k = 0; k < 4; k++) {
-            v = corners[w][k];
-            corners[w][k].x = v.x * Cameras[w].viewMtxMaybe[0][0] + v.y * Cameras[w].viewMtxMaybe[1][0];
-            corners[w][k].y = v.x * Cameras[w].viewMtxMaybe[0][1] + v.y * Cameras[w].viewMtxMaybe[1][1];
-            corners[w][k].z = v.x * Cameras[w].viewMtxMaybe[0][2] + v.y * Cameras[w].viewMtxMaybe[1][2];
+        for (j = 0; j < 4; j++) {
+            v = corners[w][j];
+            corners[w][j].x = v.x * Cameras[w].viewMtxMaybe[0][0] + v.y * Cameras[w].viewMtxMaybe[1][0];
+            corners[w][j].y = v.x * Cameras[w].viewMtxMaybe[0][1] + v.y * Cameras[w].viewMtxMaybe[1][1];
+            corners[w][j].z = v.x * Cameras[w].viewMtxMaybe[0][2] + v.y * Cameras[w].viewMtxMaybe[1][2];
         }
     }
     for (i = 0; i < NumCharactersInRace; i++) {
@@ -1110,26 +1112,24 @@ void DrawJetSkiSprayParticles(s8 opaque) {
     }
 }
 
-// TODO: float registers are coloured differently, `dy` gets an extra fmr, and 0x38 bytes of frame are unexplained
+// TODO: 128 wrong lines, 6 with registers masked: float registers and 0x38 bytes of frame are unexplained.
 // The callee-saved FPRs are the original's order rotated by four: 0.8f, 0.5f, 0.6f and `speed` get f31-f28
-// where the original gives them f21-f18. Moving each f32 declaration first or last changes nothing;
-// `if ((dy = ...) < 0.0f)` keeps the fmr. Maybe an inlined helper for the widening (14 words of frame).
-// The original's FPRs follow the first use of the constants (segment loop lowest, then the head's, then the k
-// loop's), so ours makes the segment loop's later. Tried without effect: a fabricated `WidenNozzleTriangle`
-// inline (with `i` or a `JetSki*`), `Vec p0, p1, p2` for x0..z2, `dy *= 4.0f`, `dy` as a ternary or if/else.
+// where the original gives them f21-f18. The colouring removes them in its third simplify pass (with z2, y2, z1),
+// where the original's order means its second pass, coloured after the later constants: one more float value
+// interferes with them in ours. Moving each f32 declaration first or last changes nothing.
+// Maybe an inlined helper for the widening (14 words of frame). Tried without effect: a fabricated
+// `WidenNozzleTriangle` inline (with `i` or a `JetSki*`), `Vec p0, p1, p2` for x0..z2.
 // The jet of a nozzle is a tube of NUM_NOZZLE_SEGMENTS triangles: each frame, every segment moves one step
 // back along the tube with its velocity, and a new segment starts at the nozzle.
 void UpdateJetSkiNozzleJet(void) {
     s16 i;
     s16 j;
-    s16 k;
     s16 head;
     s16 v;
     Vec* verts;
     f32 speed;
     f32 spread;
     f32 push;
-    f32 dy;
     f32 alpha;
     s32 framesInAir;
     Vec* prevVerts;
@@ -1216,18 +1216,14 @@ void UpdateJetSkiNozzleJet(void) {
             push = 10.0f;
         }
         NozzleVels[i][head].x -= push * JetSkis[i].forwardDir.x;
-        dy = JetSkis[i].forwardDir.y;
-        if (dy < 0.0f) {
-            dy = 4.0f * dy;
-        }
-        NozzleVels[i][head].y -= dy;
+        NozzleVels[i][head].y -= JetSkis[i].forwardDir.y < 0.0f ? 4.0f * JetSkis[i].forwardDir.y : JetSkis[i].forwardDir.y;
         NozzleVels[i][head].z -= push * JetSkis[i].forwardDir.z;
         verts = NozzleVerts[GameStateFrameCounter & 1][i][0];
         colors = NozzleColors[GameStateFrameCounter & 1][i][0];
         texCoords = NozzleTexCoords[GameStateFrameCounter & 1][i][0];
-        for (k = 0; k < 3; k++, verts++) {
-            PSMTXMultVec(sJetSkiViewPosMtx[i][BONE_JETSKI], &lbl_8016D840[k], verts);
-            colors[k].r = colors[k].g = colors[k].b = 255;
+        for (j = 0; j < 3; j++, verts++) {
+            PSMTXMultVec(sJetSkiViewPosMtx[i][BONE_JETSKI], &lbl_8016D840[j], verts);
+            colors[j].r = colors[j].g = colors[j].b = 255;
             if (JetSkiLodLastFrame[PlayerWindowToRender][i] != -1) {
                 if (JetSkis[i].throtte != 0) {
                     alpha = 255.0f;
@@ -1241,12 +1237,12 @@ void UpdateJetSkiNozzleJet(void) {
                 if (framesInAir > 60) {
                     framesInAir = 60;
                 }
-                colors[k].a = alpha * ((60 - framesInAir) / 60.0f);
+                colors[j].a = alpha * ((60 - framesInAir) / 60.0f);
             } else {
-                colors[k].a = 0;
+                colors[j].a = 0;
             }
-            texCoords[k][0] = k & 1;
-            texCoords[k][1] = 1.0f - (GameStateFrameCounter & 0x3F) / 7.0f;
+            texCoords[j][0] = j & 1;
+            texCoords[j][1] = 1.0f - (GameStateFrameCounter & 0x3F) / 7.0f;
         }
     }
 }
