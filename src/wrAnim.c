@@ -204,8 +204,6 @@ s32 SampleAnimFrameToPoseSlotYawOnly(s32 playerId, PoseSlot* slot, s32 animIdx, 
     return frameIdx;
 }
 
-// TODO: nonmatching, only hintX and hintZ swap f29/f31 (the original loads hintY, hintX, hintZ); 11 wrong lines.
-// Tried: every move of one declaration, the order of the side and perp statements, the cross products negated.
 void SolveTwoBoneIkMaybe(f32* outX, f32* outY, f32* outZ, f32 ax, f32 ay, f32 az, f32 bx, f32 by, f32 bz, f32 lenSqA, f32 lenSqB, f32 hintX, f32 hintY, f32 hintZ) {
     f32 dx;
     f32 dy;
@@ -222,9 +220,6 @@ void SolveTwoBoneIkMaybe(f32* outX, f32* outY, f32* outZ, f32 ax, f32 ay, f32 az
     f32 sideX;
     f32 sideY;
     f32 sideZ;
-    f32 perpZ;
-    f32 perpY;
-    f32 perpX;
     f32 perpLenSq;
 
     dz = bz - az;
@@ -244,15 +239,16 @@ void SolveTwoBoneIkMaybe(f32* outX, f32* outY, f32* outZ, f32 ax, f32 ay, f32 az
             sideX = hintY * dz - hintZ * dy;
             sideY = hintZ * dx - hintX * dz;
             sideZ = hintX * dy - hintY * dx;
-            perpX = dy * sideZ - dz * sideY;
-            perpY = dz * sideX - dx * sideZ;
-            perpZ = dx * sideY - dy * sideX;
-            perpLenSq = perpX * perpX + perpY * perpY + perpZ * perpZ;
+            // the hint, made perpendicular to the bone
+            hintX = dy * sideZ - dz * sideY;
+            hintY = dz * sideX - dx * sideZ;
+            hintZ = dx * sideY - dy * sideX;
+            perpLenSq = hintX * hintX + hintY * hintY + hintZ * hintZ;
             if (perpLenSq != 0.0f) {
                 t = sqrtf(heightSq / perpLenSq);
-                *outX = midX + t * perpX;
-                *outY = midY + t * perpY;
-                *outZ = midZ + t * perpZ;
+                *outX = midX + t * hintX;
+                *outY = midY + t * hintY;
+                *outZ = midZ + t * hintZ;
                 return;
             }
         }
@@ -702,14 +698,17 @@ void LowerTorsoWhenLegsOverstretchedMaybe(JetSki* jetSki) {
     }
 }
 
-// TODO: nonmatching, float registers and scheduling (x/y in f8/f7 for f7/f8, reach f9 for f4, toe r4 for r7, the
-// left toe joint's load later); 19 wrong lines. Tried: no reach local, the toe pointer before reach or before the speed
-// test, every order of the x/y/z and dx/dy/dz declarations, Vec locals for the target and the difference, the operand orders of
-// the target sums, x = pos; x += dir * reach; the permuter (3 minutes, nothing).
+// TODO: nonmatching, only x and y swap f7/f8; 6 wrong lines. x, y and z become CSE temps (their expressions are
+// propagated into the test and the stores), and the original creates x's before y's; no declaration order helps.
+// The permuter matched only by passing dx through a second variable (`dz = toe->x - x; dx = dz;`, or an inline
+// around `toe->x - x`). Tried: the up pointer declared after toe (16 wrong lines) or left out (19), a BoneFrame*
+// for the jet ski bone, a RiderJoint* toe, the test's terms and the target sums in other orders, a dot local or
+// inline, the toe read into dx first, interleaved x/dx statements.
 void PinLeftFootToPoseAtLowSpeedMaybe(JetSki* jetSki) {
     BoneFrame* bones;
     PoseSlot* slot;
     BoneFrame* prevBones;
+    Vec* up;
     Vec* toe;
     Vec* ankle;
     f32 reach;
@@ -729,13 +728,14 @@ void PinLeftFootToPoseAtLowSpeedMaybe(JetSki* jetSki) {
     bones = slot->bones;
     reach = DIMS.footLength;
     toe = &jetSki->riderJoints[JOINT_LEFT_TOE].pos;
+    up = &bones[BONE_JETSKI].up;
     x = bones[BONE_LEFT_FOOT].pos.x + bones[BONE_LEFT_FOOT].dir.x * reach;
     y = bones[BONE_LEFT_FOOT].pos.y + bones[BONE_LEFT_FOOT].dir.y * reach;
     z = bones[BONE_LEFT_FOOT].pos.z + bones[BONE_LEFT_FOOT].dir.z * reach;
     dx = toe->x - x;
     dy = toe->y - y;
     dz = toe->z - z;
-    if (dx * bones[BONE_JETSKI].up.x + dy * bones[BONE_JETSKI].up.y + dz * bones[BONE_JETSKI].up.z >= 0.0) {
+    if (dx * up->x + dy * up->y + dz * up->z >= 0.0) {
         return;
     }
     toe->x = x;
@@ -748,23 +748,25 @@ void PinLeftFootToPoseAtLowSpeedMaybe(JetSki* jetSki) {
     VEC3_SET(prevBones[BONE_LEFT_FOOT].pos, *ankle);
 }
 
-// TODO: only idx's register differs (r9 for r6); 3 wrong lines. idx is a compiler temp in the original: the
-// permuter matched with `idx = inline_fn(playerId)` returning writeIdx[playerId] (or an identity inline around the
-// read), which has no other evidence. Tried: every declaration order, idx and sample in the if block, a slot or row
-// pointer, a helper that pushes the sample, the stores in other orders without idx.
-void UpdateAvgSpeedRingBuffer(s32 playerId) {
+// fabricated: idx is a compiler temp in the original, as an inline's local is
+static inline void PushAvgSpeedSample(JetSki* jetSki, s32 playerId) {
     s32 idx;
-    JetSki* jetSki;
     f32 sample;
+
+    idx = AvgSpeedRingBuffer.writeIdx[playerId];
+    sample = jetSki->curSpeed / 5.0f;
+    AvgSpeedRingBuffer.frameCounters[playerId] = 0;
+    AvgSpeedRingBuffer.writeIdx[playerId] = (idx + 1) % 5;
+    jetSki->avgSpeed += sample - AvgSpeedRingBuffer.samples[playerId][idx];
+    AvgSpeedRingBuffer.samples[playerId][idx] = sample;
+}
+
+void UpdateAvgSpeedRingBuffer(s32 playerId) {
+    JetSki* jetSki;
 
     jetSki = &JetSkis[playerId];
     if (++AvgSpeedRingBuffer.frameCounters[playerId] == 10) {
-        idx = AvgSpeedRingBuffer.writeIdx[playerId];
-        sample = jetSki->curSpeed / 5.0f;
-        AvgSpeedRingBuffer.frameCounters[playerId] = 0;
-        AvgSpeedRingBuffer.writeIdx[playerId] = (idx + 1) % 5;
-        jetSki->avgSpeed += sample - AvgSpeedRingBuffer.samples[playerId][idx];
-        AvgSpeedRingBuffer.samples[playerId][idx] = sample;
+        PushAvgSpeedSample(jetSki, playerId);
     }
 }
 
