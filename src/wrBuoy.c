@@ -614,9 +614,6 @@ void PrepareManyObjects(void) {
 }
 
 // Buoys float on the waves, held back towards their initial position by springs.
-// TODO: only the r1 offsets of a, b and up differ: they are 4 bytes higher in the original, which has no gap
-// between a and the int-to-float slot at 0x38 (ours has one at 0x34).
-// Tried: every order of the inner declarations, the locals at the top, `s32 n`, the clamp as a ternary.
 void UpdateBuoys(void) {
     Buoy* buoy;
     s16 i;
@@ -638,10 +635,9 @@ void UpdateBuoys(void) {
             buoy->velocity.y = 0.45f * buoy->velocity.y - 3.0f;
             depth = 10.0f + (f32)(CurrentWaterLevel + GetWaveHeightAt(buoy->position.x, buoy->position.z)) - buoy->position.y;
             if (depth > 0.0f) {
-                if (depth > 30.0f) {
-                    depth = 30.0f;
-                }
-                buoy->velocity.y += 0.3f * depth;
+                f32 clamped = depth > 30.0f ? 30.0f : depth;
+
+                buoy->velocity.y += 0.3f * clamped;
             }
             buoy->position.x += buoy->velocity.x;
             buoy->position.y += buoy->velocity.y;
@@ -1014,21 +1010,19 @@ void DrawBuoyObjects(void) {
     }
 }
 
-// TODO: registers in the second loop: the original has mtxs in r26, i in r28 and b in r27 (the first loop's i and b
-// swapped), ours r28, r27, r26. Not fixed by declaration orders, block-scoped b/idx/mtxs locals, or the statements
-// swapped; an unused Mtx does not change it either.
 void DrawStaticBreakableGeometry(void) {
     Mtx* mtxs;
+    Mtx* reflMtxs;
     s16 i;
     Breakable* b;
     s16 n = VisibleBreakableCount[PlayerWindowToRender];
     PAD_STACK(0x38);
 
     if (IsDrawingReflection) {
-        mtxs = BreakableReflViewMtx[PlayerWindowToRender];
+        reflMtxs = BreakableReflViewMtx[PlayerWindowToRender];
         for (i = 0; i < n; i++) {
             b = &BreakableArray[VisibleBreakableIndices[PlayerWindowToRender][i]];
-            GXLoadPosMtxImm(mtxs[VisibleBreakableIndices[PlayerWindowToRender][i]], GX_PNMTX0);
+            GXLoadPosMtxImm(reflMtxs[VisibleBreakableIndices[PlayerWindowToRender][i]], GX_PNMTX0);
             LoadWaterClipTexMtxs(b->matrix);
             DrawQvMeshObjectReflectionVariant(b->qv, b->objIdx);
         }
@@ -1042,7 +1036,6 @@ void DrawStaticBreakableGeometry(void) {
     }
 }
 
-// TODO: registers in the reflection branch.
 void DrawCourseOutBuoys(void) {
     s16 i;
     Mtx* mtxs;
@@ -1077,13 +1070,10 @@ void DrawCourseOutBuoys(void) {
     }
 }
 
-// TODO: registers: the extended player, `1 << player` and nextChainIdx rotate (orig r25/r28/r27, ours r28/r27/r25),
-// and the `slw` is scheduled before the `lfs` of position.y. 19 wrong lines.
-// Tried: rewrite_search, other declaration orders, the statement orders of bit and the chain pointers,
-// `|= bit` (the original ORs the int `1 << player`), a named s32 mask.
+// TODO: 2 wrong lines: the hoisted `slwi r0, player, 1` (the chain arrays' index) is scheduled one `lfs` too early.
+// Tried: every order of the x/y/z statements and of the declarations, bit set in other places of the loop,
+// pointer locals for one chain array, rewrite_search, permuter (noise).
 void CheckPlayerStuntRings(s16 player) {
-    s16* chainLength;
-    s16* nextChainIdx;
     Breakable* ring;
     RaceContext* ctx = &RaceContexts[player];
     JetSki* jetSki = &JetSkis[player];
@@ -1099,11 +1089,9 @@ void CheckPlayerStuntRings(s16 player) {
     y = 8.0f + jetSki->position.y;
     x = jetSki->position.x;
     z = jetSki->position.z;
-    nextChainIdx = &StuntRingNextChainIdx[player];
-    chainLength = &StuntRingChainLength[player];
-    bit = 1 << player;
     for (i = 0; i < NumBreakables; i++) {
         ring = &BreakableArray[i];
+        bit = 1 << player;
         if (ring->kind == 8) {
             if (ring->ringCollectedMask == 0xFF) {
                 ring->field17_0x5a += ring->field17_0x5a < 0xFF ? 1 : 0;
@@ -1123,18 +1111,20 @@ void CheckPlayerStuntRings(s16 player) {
                         s16 type;
                         s16 count;
 
-                        if (ring->ringIdx == *nextChainIdx) {
-                            (*nextChainIdx)++;
-                            (*chainLength)++;
+                        if (ring->ringIdx == StuntRingNextChainIdx[player]) {
+                            StuntRingNextChainIdx[player]++;
+                            StuntRingChainLength[player]++;
                         } else {
-                            *nextChainIdx = ring->ringIdx + 1;
-                            *chainLength = 1;
+                            StuntRingNextChainIdx[player] = ring->ringIdx + 1;
+                            StuntRingChainLength[player] = 1;
                         }
                         AddStuntScoreNotification(player, 3,
                                                   StuntRingBasePointsMaybe[ring->type]
-                                                      + (*chainLength - 1) * StuntRingChainBonusPointsMaybe[ring->type],
+                                                      + (StuntRingChainLength[player] - 1)
+                                                            * StuntRingChainBonusPointsMaybe[ring->type],
                                                   0);
-                        SndFXCtrl14(PlaySfx(0x7D, 0x7F, 0x40), 0x84, ((*chainLength - 1) << 7) + 0x2000);
+                        SndFXCtrl14(PlaySfx(0x7D, 0x7F, 0x40), 0x84,
+                                    ((StuntRingChainLength[player] - 1) << 7) + 0x2000);
                         ring->ringCollectedMask |= 1 << player;
                         count = CountPlayersInBitmask(ring->ringCollectedMask);
                         type = ring->type;
@@ -1162,9 +1152,6 @@ void CheckPlayerStuntRings(s16 player) {
     }
 }
 
-// TODO: BreakableArray's address goes through r0 and an `mr`.
-// Tried: `ring` set in the `for` init, after x/y/z, as `&BreakableArray[0]`, both step orders (no change or worse),
-// `Breakable* ring = BreakableArray;` at the declaration (hoists the `addi` above the early return), an if-block instead of the return.
 void CheckPlayerTurboRings(s16 player) {
     Breakable* ring;
     RaceContext* ctx = &RaceContexts[player];
@@ -1178,11 +1165,11 @@ void CheckPlayerTurboRings(s16 player) {
     if (ctx->raceFinished || ctx->retireStatus) {
         return;
     }
-    ring = BreakableArray;
     x = jetSki->position.x;
     y = 8.0f + jetSki->position.y;
     z = jetSki->position.z;
-    for (i = 0; i < NumBreakables; ring++, i++) {
+    for (i = 0; i < NumBreakables; i++) {
+        ring = &BreakableArray[i];
         if (ring->kind == 8) {
             if (ring->turboRingCooldown > 0) {
                 ring->turboRingCooldown--;
@@ -1229,7 +1216,8 @@ s16 CountPlayersInBitmask(s16 mask) {
 }
 
 // TODO: the registers of `numVerts` and `size` are swapped. Tried: rewrite_search, `size` declared after
-// numVerts, at function level or initialized, s32 size, u32 numVerts, `sizeof(Vec) * numVerts`, no `size` local.
+// numVerts, at function level or initialized, s32 size, u32 numVerts, `sizeof(Vec) * numVerts`, no `size` local,
+// every local at function level in 720 orders of size/geom/numVerts/i/j/scene (all the same score).
 void InitDeformableObjects(void) {
     Scene* scene;
     s32 i;
@@ -1321,34 +1309,44 @@ void FreeDeformableObjects(void) {
     }
 }
 
-// TODO: registers, and the last vertex loop: the original builds its update pointer with
-// `mulli r0, j, 12; add` like the first loop (the reaching def of j is not a plain `li`), ours folds it to `mr`.
-// The frame is 8 bytes short without the pad (167 wrong lines to 93); inlines that read update[j] or return
-// the wave height also fill it but change nothing else. Tried: declaration orders and types, x/z swapped
-// (fixes f21/f22, costs elsewhere), no x/z locals, named 70/15/40 constants, rewrite_search, permuter.
+// TODO: 14 wrong lines: `scene` and `pushedDown` swap r22/r31, and the last vertex loop: the original builds
+// its update pointer with `li j, 0; mulli r0, j, 12; add` like the first loop (j's reaching def is not a plain
+// `li`, see initialize_candidate_register in refs/mwcc) and steps `orig` itself, ours folds both to `addi rX, rY, 0`.
+// `orig->y` with `orig++` steps orig in place but moves j out of r23. The frame is 8 bytes short without the pad;
+// a `height` local for the wave height stays in a register. Tried: single moves and swaps of every declaration,
+// x/y/z/offset in the loop block, rewrite_search, permuter (its best start j from an unset variable).
 void UpdateDeformableObjVertHeights(void) {
+    s8 pushedDown;
+    GeomStruct* geom;
     s16 i;
-    Scene* scene = DeformableGeometryQvStruct.scenePtr;
+    Vec* orig;
+    Vec* update;
+    s16 numVerts;
+    s8 onWavePatch;
+    s16 j;
     f32 playerX = JetSkis[0].collisionProbesMaybe[2].pos.x;
+    Scene* scene = DeformableGeometryQvStruct.scenePtr;
     f32 playerZ = JetSkis[0].collisionProbesMaybe[2].pos.z;
+    f32 dx;
+    f32 dz;
+    f32 distSq;
+    f32 z;
+    f32 x;
+    f32 y;
+    f32 offset;
     PAD_STACK(8);
 
     for (i = 0; i < scene->numObjects; i++) {
-        GeomStruct* geom = (GeomStruct*)scene->objectPtrArray[i];
-        s8 pushedDown = 0;
-        s8 onWavePatch = 0;
-        s16 p;
-        Vec* orig;
-        Vec* update;
-        s16 numVerts;
-        s16 j;
+        geom = (GeomStruct*)scene->objectPtrArray[i];
+        pushedDown = 0;
+        onWavePatch = 0;
 
-        for (p = 0; p < NumHumanPlayers; p++) {
-            if (IsPointCulledForPlayer_XZNoFacing(p, geom->position.x, geom->position.z)) {
-                DeformableObjVisibleForPlayer[p][i] = 0;
+        for (j = 0; j < NumHumanPlayers; j++) {
+            if (IsPointCulledForPlayer_XZNoFacing(j, geom->position.x, geom->position.z)) {
+                DeformableObjVisibleForPlayer[j][i] = 0;
             } else {
-                DeformableObjVisibleForPlayer[p][i] = 1;
-                if (!IsGeomOutsideWavePatch(geom, &WavePatchArray[p])) {
+                DeformableObjVisibleForPlayer[j][i] = 1;
+                if (!IsGeomOutsideWavePatch(geom, &WavePatchArray[j])) {
                     onWavePatch = 1;
                 }
             }
@@ -1375,15 +1373,14 @@ void UpdateDeformableObjVertHeights(void) {
                 pushedDown = 1;
             }
             for (j = 0; j < numVerts; j++) {
-                f32 x = update[j].x;
-                f32 z = update[j].z;
-                f32 y = orig[j].y + (f32)(CurrentWaterLevel + GetWaveHeightAt(x, z));
-                f32 offset = 3.0f;
-
+                x = update[j].x;
+                z = update[j].z;
+                y = orig[j].y + (f32)(CurrentWaterLevel + GetWaveHeightAt(x, z));
+                offset = 3.0f;
                 if (pushedDown) {
-                    f32 dx = x - playerX;
-                    f32 dz = z - playerZ;
-                    f32 distSq = dx * dx + dz * dz;
+                    dx = x - playerX;
+                    dz = z - playerZ;
+                    distSq = dx * dx + dz * dz;
                     if (distSq < 4900.0f) {
                         offset = -(15.0f * (1.0f - distSq / 4900.0f));
                     }
@@ -1394,16 +1391,15 @@ void UpdateDeformableObjVertHeights(void) {
     }
 }
 
-// TODO: the registers of the counter and `size` are swapped.
-// Tried: geom and size declared at the top in each order, scene first, no size local, other types, rewrite_search.
 void CommitDeformableObjVerts(void) {
-    s32 i;
+    s32 size;
     Scene* scene = DeformableGeometryQvStruct.scenePtr;
+    GeomStruct* geom;
+    s32 i;
 
     for (i = 0; i < scene->numObjects; i++) {
-        GeomStruct* geom = (GeomStruct*)scene->objectPtrArray[i];
-        s32 size = geom->numVerts * sizeof(Vec);
-
+        geom = (GeomStruct*)scene->objectPtrArray[i];
+        size = geom->numVerts * sizeof(Vec);
         memcpy(geom->verts.f32, geom->tex[6].data, size);
         DCStoreRangeNoSync(geom->verts.f32, size);
     }
