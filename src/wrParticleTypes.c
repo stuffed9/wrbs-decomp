@@ -502,7 +502,9 @@ void RespawnTumblingParticles(ParticleSystem* ps) {
 
 // TODO: only the registers of the PlayerWindowToRender and PSPosBufferIdx loads differ (r0/r5 swapped);
 // rewrite_search, every order of the jetSki/p/x/z/positions statements, JetSkis[...] without jetSki, the bounds
-// written in the compare, and particles[i] indexing didn't help
+// written in the compare, and particles[i] indexing didn't help; nor did bound locals (maxX...) set before the loop,
+// moving the statements above the wind test, every order of the i/p/positions/jetSki declarations, a player local,
+// or 3 minutes of permuter
 void MoveTumblingParticles(ParticleSystem* ps) {
     u8 _[8];
     Vec wind = { 0.0f, 0.0f, 0.0f };
@@ -541,9 +543,13 @@ void MoveTumblingParticles(ParticleSystem* ps) {
     DCStoreRange(ps->posBufs[PSPosBufferIdx], 2 * sizeof(Vec) * ps->desc.maxParticles);
 }
 
-// TODO: the dead i % n, and the n and fifo registers that follow from it. The original keeps the divw/mullw/subf.
-// with no branch, as if the if's body vanished after codegen. Tried: `if (...) ;`, an else, `i % n;`, `(void)`, a
-// dead self-assignment, an empty inline call in the body (all drop it); a ternary arg keeps it with a branch.
+// TODO: the original keeps the i % n compare (divw/mullw/subf.) with no branch: the if survived the IR optimizer and
+// its body became a no-op only in the backend. The body `p = &particles[i];` is a stand-in that does this (a copy of
+// the strength-reduced p into itself); an empty body, a dead store, a self-assignment or `i % n;` drop it all.
+// Left: the preheader computes p's start as particles + i * 0x28 (mulli of i, so i's start reached the backend's
+// strength reduction as something other than `li`, see the "mulli rP, rZ, size" notes in loop-pointers.md); ours
+// folds it to particles. The declaration order gives the original's saved registers (23 masked wrong lines without
+// it, 26 with it, the same with registers masked).
 void DrawTumblingParticles(ParticleSystem* ps) {
     Mtx rotX;
     Mtx rotY;
@@ -554,12 +560,12 @@ void DrawTumblingParticles(ParticleSystem* ps) {
         { -5.0f, 5.0f, -5.0f }, { -5.0f, 5.0f, -5.0f }, { 5.0f, 5.0f, 0.0f }, { 0.0f, 0.0f, 0.0f },
     };
     Vec out[4];
-    s32 i;
-    s32 n;
     PSParticle* p;
     Vec* positions;
+    s32 i;
+    s32 n;
     PSParticle* particles;
-    PAD_STACK(0x10);
+    PAD_STACK(0x14);
 
     GXSetCullMode(GX_CULL_NONE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
@@ -581,8 +587,8 @@ void DrawTumblingParticles(ParticleSystem* ps) {
     positions = ps->posBufs[PSPosBufferIdx];
     for (i = 0; i < ps->desc.maxParticles; i++) {
         p = &particles[i];
-        // TODO: the original computes i % n here with a dead subf., and this empty if compiles to nothing
-        if (i % n) {
+        if (i % n == 0) {
+            p = &particles[i]; // fabricated: a stand-in for a body that the backend removes, see the TODO
         }
         MTXRotRad(rotX, 'x', (f32)(M_PI / 180.0) * p->velocity.x);
         MTXRotRad(rotY, 'y', (f32)(M_PI / 180.0) * p->velocity.y);
