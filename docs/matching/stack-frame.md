@@ -63,6 +63,7 @@ What reserves a slot:
 - **A named local that only holds an inline's result until one use keeps a slot**: copy propagation replaces its use with the result, as for the copies above.
   Seen here: `spinA = sqrtf(...); ... spin = spinA + spinB;` made the frame 8 bytes too big with every instruction right; `spin = sqrtf(...); ... spin += sqrtf(...);` matched, and so did the rider anchor's `oldPos` and `oldVel`, declared in its macro's block (UpdateJetSkiAfterMove).
   A later web of a reused variable is a compiler temp and keeps no slot, which is why reusing the anchor's two locals for the speeds matched too.
+  The other way, such a local fills a frame that is short: `hipWidth = sqrtf(...); dims.unk1C = 0.5 * hipWidth;` and the same for `unk18` gave the 8 bytes that ComputeRiderSegmentLengths was short and fixed most of its int-to-float slot offsets (402 to 212 on the try_variants scale), where `dims.unk1C = 0.5 * sqrtf(...);` had no slot.
 - **A loop counter passed to a narrower inline parameter** costs frame space.
   Seen here: wrTransition's WaveWipe had a frame 0x10 too big with `for (s32 i...) GXPosition1x8(i);`; writing the 4 vertices out (or a `u8 i`) matched.
 - **A `GXColor` local passed by value keeps an unused slot where it is declared**, and the argument copy goes at the bottom of the frame.
