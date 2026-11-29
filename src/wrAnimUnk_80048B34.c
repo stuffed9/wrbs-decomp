@@ -33,7 +33,6 @@ extern f32 lbl_802BCA60[];
 RiderTables RiderSkeletonDims;
 Vec lbl_805A4880[8][4];
 
-// TODO: nonmatching, registers only: r6 and r7 swapped between `a` (the left upper arm's track) and the address of unk1C.
 void ComputeRiderSegmentLengths(s32 playerId) {
     JetSki* jetSki;
     AnimData* anim;
@@ -151,14 +150,16 @@ void ComputeRiderSegmentLengths(s32 playerId) {
     z = (1.0f / 16) * (a->pos[2] - b->pos[2]);
     RiderSkeletonDims.dims[skeleton].steeringColumnLength = sqrtf(x * x + y * y + z * z);
 
-    RiderSkeletonDims.dims[skeleton].chestToShoulder = sqrtf(RiderSkeletonDims.dims[skeleton].shoulderHalfWidth * RiderSkeletonDims.dims[skeleton].shoulderHalfWidth + RiderSkeletonDims.dims[skeleton].chestToShoulderLine * RiderSkeletonDims.dims[skeleton].chestToShoulderLine);
+    halfWidth = RiderSkeletonDims.dims[skeleton].shoulderHalfWidth;
+    len = RiderSkeletonDims.dims[skeleton].chestToShoulderLine;
+    RiderSkeletonDims.dims[skeleton].chestToShoulder = sqrtf(halfWidth * halfWidth + len * len);
 
     scale = 0.5f / (1.0f + 19.0f * lbl_802BCA60[jetSki->character]);
     jetSki->riderLinks[0].restLength = scale * RiderSkeletonDims.dims[skeleton].headFrontLength;
     jetSki->riderLinks[1].restLength = scale * RiderSkeletonDims.dims[skeleton].neckLength;
     jetSki->riderLinks[2].restLength = jetSki->riderLinks[3].restLength = scale * sqrtf(RiderSkeletonDims.dims[skeleton].shoulderLineToNeck * RiderSkeletonDims.dims[skeleton].shoulderLineToNeck + RiderSkeletonDims.dims[skeleton].shoulderHalfWidth * RiderSkeletonDims.dims[skeleton].shoulderHalfWidth);
     len = RiderSkeletonDims.dims[skeleton].chestToShoulderLine;
-    jetSki->riderLinks[4].restLength = scale * (RiderSkeletonDims.dims[skeleton].shoulderLineToNeck + len);
+    jetSki->riderLinks[4].restLength = scale * (RiderSkeletonDims.dims[skeleton].shoulderLineToNeck + RiderSkeletonDims.dims[skeleton].chestToShoulderLine);
     twoScale = 2.0f * scale;
     halfWidth = RiderSkeletonDims.dims[skeleton].shoulderHalfWidth;
     jetSki->riderLinks[5].restLength = twoScale * halfWidth;
@@ -176,10 +177,12 @@ void ComputeRiderSegmentLengths(s32 playerId) {
     jetSki->riderLinks[20].restLength = jetSki->riderLinks[23].restLength = scale * RiderSkeletonDims.dims[skeleton].footLength;
 }
 
-// TODO: nonmatching, the first block's z gets y, unk34 and 1 / 127 in f3 to f5 in another order, which also moves
-// the scheduling of the second and last blocks. Reading anim->tracks[BONE_LEFT_FOOT]->frames->dir[1] again instead of bone->dir[1]
-// fixes the colours (12 wrong lines left) but reloads the pointer, which the original doesn't; the order of the f32
-// declarations changes nothing.
+// TODO: nonmatching (87 masked wrong lines, 47 with registers masked). The cause is the scheduling before colouring:
+// ours computes the second block's x and y together and then z, where the original does x, z, y (and z, x, y in the
+// last block); then the first block's y, footLength and 1 / 127 get f3 to f5 in another order. Two changes that
+// lengthen a dependence chain give the original's schedule: re-reading anim->tracks[BONE_LEFT_FOOT]->frames->dir[1] instead of bone->dir[1] (12 wrong
+// lines, the extra loads) or an s16 `skeleton` (18, an extra extsh at the top). Tried without effect: the order of
+// every declaration, the order of x/y/z in each block, a footLength local, `y +=`, the foot term's operand orders.
 void ComputeRiderRestOffsetsMaybe(s32 playerId) {
     JetSki* jetSki;
     AnimTrack* rootTrack;
