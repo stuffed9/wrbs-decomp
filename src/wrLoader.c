@@ -24,7 +24,7 @@ typedef struct LoaderRequestQueue {
 } LoaderRequestQueue;
 
 // Only used by the stripped functions (probably the thread and its stack); the real objects are unknown.
-static u8 lbl_80661440[0x5360];
+static u8 lbl_80661440[0x5360] ATTRIBUTE_ALIGN(32);
 static LoaderRequestQueue LoaderQueue;
 
 // Globals are laid out in reverse declaration order (statics are not).

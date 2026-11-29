@@ -507,7 +507,7 @@ config.libs = [
             Object(NonMatching, "wrStream.c"),
             Object(Matching, "wrLighthouse.c"),
             Object(Matching, "wrViewport.c"),
-            Object(NonMatching, "wrGhost.c"),
+            Object(Matching, "wrGhost.c"),
             Object(Matching, "wrCredits.c"),
             Object(Matching, "wrOpening.c"),
             Object(Matching, "wrPause.c"),

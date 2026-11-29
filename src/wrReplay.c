@@ -29,7 +29,7 @@ extern Camera Cameras[];
 extern JetSki JetSkis[];
 extern RaceContext RaceContexts[];
 extern CpuRacerState CpuRacerStates[];
-extern s32 StartingGrid[8];
+extern int StartingGrid[8];
 extern TimeRecord StuntRecordsNormal[10][3];
 extern TimeRecord StuntRecordsHard[10][3];
 extern TimeRecord StuntRecordsExpert[10][3];

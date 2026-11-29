@@ -12,7 +12,7 @@ typedef struct RaceContext RaceContext;
 s32 CheckTurboMeterBecameFull(s32 racer);
 void SetTurboMeter(s32 player, s32 value);
 void FlushPendingTurboMeterGain(s32 racer);
-s32 AddTurboMeter(s32 racer, s32 amount);
+s32 AddTurboMeter(int racer, s32 amount);
 void InitRaceProgressAndScores(void);
 void UpdatePassiveTurboRecharge(void);
 void UpdateRaceLogic(void);
