@@ -103,8 +103,8 @@ static BOOL HullPointLeavesTrack(HullPoint* hp) {
     BOOL result;
 
     result = FALSE;
-    touching = FALSE;
     validType = FALSE;
+    touching = FALSE;
     if ((hp->flags & 4) && hp->groundSurfaceType < 17) {
         touching = TRUE;
     }
@@ -128,12 +128,16 @@ static void StartTrackRun(s16 player) {
     JetSkiGroundTracksRunLen[player][JetSkiGroundTracksRunHead[player]] = 0;
 }
 
-// TODO: 229 lines (58 with registers masked) and the frame 0x10 too big. The eight `b` locals give the original's
+// TODO: 192 lines (45 with registers masked) and the frame 0x10 too big. The eight `b` locals give the original's
 // order of the tests and of the ORs, where `mask |=` ORs as it goes and one `|` expression hoists the inlined tests
 // in another order; but they are a guess. `points` set again before the surface chain gives the original's
 // `addi r3, r31, 0x90` there (a block-scoped copy compiles the same), also a guess. Left: the first test reads
-// `hp` at full offsets from `points` (an argument the inliner substitutes, as with a local index, but that loses the
-// CSE of `idx * 0x34`), `&hullPoints[leftIdx].groundNormalMaybe.y` kept in a register for the vertices, registers.
+// the surface type as `points + (idx * 0x34 + 0x30)` like the surface chain, not through `hp` (a helper taking
+// `(points, idx)` or `&jetSki->hullPoints[...]` were worse), `&hullPoints[leftIdx].groundNormalMaybe.y` kept by the
+// IR CSE for the vertices (the original keeps only the base), the surface chain reusing each test's
+// `points + idx * 0x34` (the original recomputes them), registers. Writing the tests of b0, b1 and b7 (not the
+// other five) as `if`s fixes the frame (169 lines), but no one would write that mix. HullPointLeavesTrack's
+// `result, validType, touching` init order is only from the score (229 lines with `result, touching, validType`).
 void UpdateJetSkiGroundTracks(void) {
     s16 i;
     s16 j;

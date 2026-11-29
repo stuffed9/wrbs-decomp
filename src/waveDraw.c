@@ -703,7 +703,11 @@ static inline void ComputeWaveTangents(Vec* nbt) {
 // registers masked), in the halfW/centerX/halfH/distortion block and in the block after sinf; in the loop
 // only the register of w and the place of the halfW reload differ. Moving the distortion lines, swapping
 // px/py or dropping w didn't help, and the permuter (3 minutes) gave only noise (WavePatchViewMtx[2][0] read
-// through an inline, distortX moved after centerX). PAD_STACK stands for 0xC bytes at the bottom of the frame that no helper
+// through an inline, distortX moved after centerX). All instructions are there: mwcc_whatif names only scheduler
+// picks (the width load of nearW before the fbWidth load of scaleX, by path length) and a CSE of pRenderMode at
+// scaleX. Also tried: moving the p00..p12 loads, scaleX/offsetX before scaleY, nearTop, fovScale, halfH or centerX
+// to other places, LERP inline in distortX/distortZ, a `Vec cam` as in the reflection function (worse);
+// rewrite_search found nothing. PAD_STACK stands for 0xC bytes at the bottom of the frame that no helper
 // tried (sinf/cosf wrappers, other shapes of ComputeWaveTangents) explains. A `Vec d` (or `Vec view`) in place of
 // dx/dy/dz (vx/vy/vz) gives the same code without the pad, as the Vec locals did in the reflection function next
 // door, but nothing tells which one.
