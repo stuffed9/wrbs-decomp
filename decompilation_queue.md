@@ -6,7 +6,7 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-220 functions: 0 open, 101 improved, 119 stuck, 0 data-blocked.
+217 functions: 0 open, 98 improved, 119 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -18,7 +18,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | GetCourseMovieFilePath | 16 | struct | 6 | 0x1C4 | 2 | 2026-11-27 | improved |  | lwzx vs add+lwz only |
 | wrMainMenu | PickWeatherVariantPerCourse | 24 | struct | 7 | 0x1FC | 2 | 2026-11-27 | improved |  | s32 variant; race extsh placement, frame |
 | wrMainMenu | RecordsCycleCourse | 25 | struct | 8 | 0xC4 | 2 | 2026-11-27 | improved |  | registers only; split-off blr merged |
-| waveBG | WaveBGInit | 8 | regs |  | 0x1088 | 2 | 2026-11-28 | improved |  | registers only (r24/r25) |
 | wrReplay | InitReplayCameraShotsMaybe_800253d4 | 9 | regs |  | 0xAE4 | 2 | 2026-11-28 | improved |  | registers only |
 | wrMemCard | VerifyAndRepairCardSaveFile | 46 | struct | 9 | 0xF3C | 2 | 2026-11-29 | improved |  | regs, extra copy, frame 8 big |
 | wrMainMenu | DrawWeatherSelector | 41 | struct | 10 | 0x5C4 | 2 | 2026-11-29 | improved |  | extsh'd i copy |
@@ -37,12 +36,10 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wave | UpdateWaveZones | 240 | struct | 25 | 0xA8C | 2 | 2026-11-29 | improved |  | fmr before period clamps, regs |
 | wrGhost | UpdateGhostAnimal | 25 | regs |  | 0xE0C | 2 | 2026-11-29 | improved |  | GPRs only (address temps) |
 | wrMainMenu | PickChampionshipWeatherForecast | 35 | struct | 28 | 0x178 | 2 | 2026-11-28 | improved |  | frame 0x18 short, saved regs |
-| waveBG | WaveBGUpdateTitleScreen | 29 | regs |  | 0x754 | 2 | 2026-11-29 | improved |  | registers only, four corner stores |
 | wrRaceLogic | InitRaceProgressAndScores | 145 | struct | 29 | 0xC18 | 2 | 2026-11-29 | improved |  | registers only, frame matches |
 | wrAnimData | BuildPoseFromAnimWithArmIK | 227 | struct | 31 | 0xE44 | 2 | 2026-11-29 | improved |  | arm IK loads, jetSki copy, regs |
 | wrAnimUnk_80048B34 | ComputeRiderSegmentLengths | 35 | regs |  | 0x10D0 | 2 | 2026-11-29 | improved |  | registers only: r6/r7 swap |
 | wrRaceLogic | UpdatePlayerStuntModeProgress | 162 | struct | 38 | 0x152C | 2 | 2026-11-29 | improved |  | frame 8 short, s16 extsh argument |
-| waveBG | WaveBG_DrawWaterMeshMaybe | 113 | struct | 39 | 0x458 | 2 | 2026-11-28 | improved |  | TODO in the source |
 | wave | WavePatchInit | 110 | struct | 39 | 0x948 | 2 | 2026-11-29 | improved |  | frame 0x18 short |
 | waveBG | WaveBGDrawVariantC | 89 | struct | 39 | 0xECC | 2 | 2026-11-28 | improved |  | TODO in the source |
 | wrAnimData | CopyAnimFromARAMToSRAM | 106 | struct | 45 | 0x2D4 | 2 | 2026-11-29 | improved |  | 8x unrolled loop scheduling, saved regs |
@@ -59,8 +56,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | waveBG | WaveBGSimulateRippleGrid | 61 | regs |  | 0x7DC | 2 | 2026-11-28 | improved |  | TODO in the source |
 | waveBG | DrawTintedWaterEffectPanel_80016de8 | 121 | struct | 66 | 0x758 | 2 | 2026-11-28 | improved | water-clip | TODO in the source |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeIn | 92 | struct | 66 | 0xA14 | 2 | 2026-11-29 | improved |  | spill order and scheduling |
-| waveBG | WaveBGDrawVariantA | 247 | struct | 87 | 0x1244 | 2 | 2026-11-28 | improved |  | TODO in the source |
-| wrFreeRoam | DrawFreeRoamMapMaybe | 88 | regs |  | 0x644 | 2 | 2026-11-29 | improved |  | registers only |
 | wrMainMenu | DrawExhibitionCourseSelectFadeIn | 108 | struct | 96 | 0x2EC | 2 | 2026-11-28 | improved |  | CopyMovieFrame: copy above white like the original |
 | waveDraw | WavePatch_ComputeWaterReflectionTexCoords | 172 | struct | 99 | 0x4EC | 2 | 2026-11-29 | improved |  | float regs, setup scheduling, clamp fmr copy |
 | wrRiderPlayer | RiderUpdateNormal | 146 | struct | 100 | 0x15D8 | 2 | 2026-11-26 | improved |  | blend local like RiderUpdateNormalCpu |
@@ -111,7 +106,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | waveDraw | SampleOverlayTexAlphaAtCameras | 42 | struct | 14 | 0x110 | 2 | 2026-11-28 | stuck |  | frame 0x10 short, inline lead in TODO |
 | wrCollision | InitTerrainCollisionGrid | 16 | struct | 16 | 0x50 | 2 | 2026-11-29 | stuck |  | header sum in r3, add forced last |
 | wrCamera | UpdateCameraInputAndTargets | 33 | struct | 17 | 0x650 | 2 | 2026-11-29 | stuck |  | curve address CSE (lfsu); preheader hoist order |
-| wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 2 | 2026-11-23 | stuck |  | registers or scheduling only |
 | wrCollision | SegmentsIntersect2D | 18 | regs |  | 0xB8 | 2 | 2026-11-28 | stuck |  | float registers only |
 | image | LoadMenuSprite | 67 | struct | 18 | 0x2BC | 2 | 2026-11-28 | stuck |  | loop guard not folded in the original |
 | wrWeather | DrawLightningBolt | 51 | struct | 19 | 0x428 | 2 | 2026-11-28 | stuck |  | MTXTrans args scheduled before corner stores in orig |
@@ -161,12 +155,14 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | mathUnk_80099F88 | BuildAxisAngleRotationMtx | 38 | struct | 13 | 0x1A8 | 3 | 2026-11-29 | improved |  | frame right; float colouring and scheduling |
 | wrAudioVisualizer | AudioVisualizerDrawSpectrumBars | 44 | struct | 13 | 0x25C | 3 | 2026-11-29 | improved |  | texel offset fix, see TODO |
 | wrAudioVisualizer | AudioVisualizerUpdateSpectrum | 77 | struct | 13 | 0x2B8 | 3 | 2026-11-29 | improved | blur-loops | nine-term sum order (texel offset fix) |
+| waveBG | WaveBG_DrawWaterMeshMaybe | 14 | regs |  | 0x458 | 3 | 2026-11-29 | improved |  | registers only: hoisted float consts f28/f29 swap, clamp temp |
 | wrWeather | DrawSunLensFlare | 15 | regs |  | 0x5A8 | 3 | 2026-11-29 | improved |  | registers only, first loop |
 | wrMainMenu | DrawWeatherSelectorFadeOut | 55 | struct | 29 | 0x648 | 3 | 2026-11-29 | improved |  | see TODO |
 | wrCamera | GetFallenCamBehindDirMaybe | 36 | regs |  | 0x1A4 | 3 | 2026-11-29 | improved |  | registers only: out above cam/follow, 2nd block f4/f5 |
 | wrAudioVisualizer | FFTStereo | 96 | struct | 40 | 0x284 | 3 | 2026-11-29 | improved |  | frame 0x18 short, float regs reversed |
 | wrStatus | UpdateStuntScoreNotifications | 67 | regs |  | 0x1B0 | 3 | 2026-11-29 | improved |  | registers only, structure exact |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 114 | struct | 67 | 0xA3C | 3 | 2026-11-29 | improved |  | see TODO |
+| waveBG | WaveBGDrawVariantA | 241 | struct | 69 | 0x1244 | 3 | 2026-11-29 | improved |  | wobble written out like VariantB; TODO in the source |
 | wave | GetWaveHeightAt_OverlappingZones | 204 | struct | 82 | 0x61C | 3 | 2026-11-29 | improved |  | phase %= split; scheduling and registers |
 | wave | GetWaveHeightAt_SingleZone | 201 | struct | 82 | 0x6E4 | 3 | 2026-11-29 | improved |  | phase %= split; scheduling and registers |
 | wrAudioVisualizer | AudioVisualizerDrawTexturedSpan | 105 | struct | 96 | 0x1F0 | 3 | 2026-11-29 | improved |  | texel offset fix, see TODO |
@@ -175,13 +171,11 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wave | WavePatch_ComputeNormals | 65 | struct | 1 | 0x18C | 3 | 2026-11-29 | stuck |  | registers only: one unmerged copy of start into col |
 | wrRaceLogic | AwardStuntTurboMaybe | 8 | struct | 1 | 0x7DC | 3 | 2026-11-29 | stuck |  | JETSKI_ANIM_LAST_FRAME makes it worse |
 | waveDraw | SetupWaterSurfaceDraw | 37 | struct | 1 | 0x1B2C | 3 | 2026-11-29 | stuck |  | registers only: pool base/0x4330 regs swapped; frame pads |
-| wrSndArchive | LoadSndFileAsync | 2 | regs |  | 0x134 | 3 | 2026-11-29 | stuck |  | prologue order of param copies; only a junk local matches |
 | waveBG | WaveBG_AddRippleFromTexture | 43 | struct | 2 | 0x210 | 3 | 2026-11-29 | stuck |  | registers only: saved regs claimed in another order |
 | binView | loadBinScene | 18 | struct | 2 | 0x2A0 | 3 | 2026-11-29 | stuck |  | registers only: size/string base regs swapped |
 | wrSpatialSound | UpdateSoundSpatialization | 16 | struct | 2 | 0x354 | 3 | 2026-11-29 | stuck |  | registers only: inst/pan swapped |
 | wrStatus | DrawMultiplayerHUDs | 2 | struct | 2 | 0x3F4 | 3 | 2026-11-29 | stuck |  | frame only |
 | wrRiderStuntPose | LeanRiderPoseBySlipMaybe | 81 | struct | 2 | 0xBA4 | 3 | 2026-11-29 | stuck |  | registers only |
-| soundstack | LoadSoundStateStack | 11 | struct | 2 | 0xEAC | 3 | 2026-11-29 | stuck |  | registers only: last loop's entry pointers |
 | wrTutorial | ShowTutorialControlHints | 13 | struct | 3 | 0xFC | 3 | 2026-11-29 | stuck |  | registers, addi vs lbzu for alpha |
 | wrBuoy | BuildProgressGates | 3 | struct | 3 | 0x23C | 3 | 2026-11-29 | stuck |  | addi folded into stfsu |
 | wrMemCard | DrawSaveSlotPanel | 13 | struct | 3 | 0x364 | 3 | 2026-11-29 | stuck |  | x vs slot*4 registers, x += 0x1B folded |
@@ -208,9 +202,11 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrBuoy | PrepareBreakables | 30 | struct | 13 | 0x388 | 3 | 2026-11-29 | stuck |  | shared-locals idea didn't help |
 | wave | WaveZone_SampleSimHeight | 25 | struct | 14 | 0x1C0 | 3 | 2026-11-29 | stuck |  | frac mask placement |
 | wrjetskidraw | UpdateDolphinModeAnim | 14 | regs |  | 0x3D8 | 3 | 2026-11-29 | stuck |  | registers only, dolphin/i swapped |
+| wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 3 | 2026-11-29 | stuck |  | float registers only (arrow math, Hh/prodZ order + colouring) |
 | wrjetskidraw | DrawJetSkiCloseCam | 18 | regs |  | 0x734 | 3 | 2026-11-29 | stuck |  | registers only, objects 2-4 loop |
 | wrAudioVisualizer | AudioVisualizerDrawLine | 90 | struct | 25 | 0x1B8 | 3 | 2026-11-29 | stuck |  | structure differs; 87 to 90 from texel offset fix |
 | waveDraw | UpdateWaterTexGenMatrices | 36 | struct | 26 | 0x338 | 3 | 2026-11-29 | stuck |  | scheduling of the WavePatch block (inline arg temps) |
+| waveBG | WaveBGUpdateTitleScreen | 29 | regs |  | 0x754 | 3 | 2026-11-29 | stuck |  | registers only (row0 r30 / row1 r8 in corner stores) |
 | wrRiderStuntPose | BuildStandingPose | 152 | struct | 33 | 0x86C | 3 | 2026-11-29 | stuck |  | registers, chest block scheduling |
 | wrAnim | SolveArmElbowsMaybe | 47 | struct | 36 | 0x5AC | 3 | 2026-11-29 | stuck |  | frame 0x18 short, float registers; VecMag inline lead in TODO |
 | wrEffects | UpdateJetSkiSprayParticles | 262 | struct | 269 | 0x1D10 | 3 | 2026-11-29 | stuck |  | spills, registers, frame |
@@ -221,6 +217,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrCourse | DrawSprites | 10 | regs |  | 0x98C | 4 | 2026-11-29 | improved |  | registers only: float regs of the distance scale |
 | wrParticleTypes | DrawTumblingParticles | 26 | struct | 11 | 0x348 | 4 | 2026-11-29 | improved |  | stand-in if body; preheader mulli left |
 | wrCollision | CollideProbeWithBreakableSpheres | 12 | struct | 1 | 0x2D0 | 4 | 2026-11-29 | stuck |  | float regs: push fmr; nested assignment rejected |
+| wrSndArchive | LoadSndFileAsync | 2 | regs |  | 0x134 | 4 | 2026-11-29 | stuck |  | regs only: copy of name scheduled first in prologue; only a junk local matches |
 | wrNameEntry | PasswordEntryUpdate | 4 | struct | 2 | 0x564 | 4 | 2026-11-29 | stuck |  | savedCleared slot 0xC vs 0x8, see TODO |
 | wrjetski | ReseedHullIfMisoriented | 4 | struct | 4 | 0x454 | 4 | 2026-11-29 | stuck |  | scheduling tie: point z before direction x, twice |
 | wrParticleTypes | MoveTumblingParticles | 5 | regs |  | 0x1B4 | 4 | 2026-11-29 | stuck |  | r0/r5 swap only |
