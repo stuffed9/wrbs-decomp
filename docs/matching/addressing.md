@@ -39,6 +39,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **`li rN, Sym@sda21` at the top of a function, copied with `addi r4, rN, 0` for each call that takes it, is a pointer local to the global**, where `&Sym` written at each call gives a `li r4, Sym@sda21` there.
   Seen here: `blendSlot = &lbl_80690878;` passed to two calls (BuildRegularPoseDolphinMode, 16 wrong lines to 12, the rest frame).
   This is a pointer passed whole: when its fields are read, the note above applies.
+- **An array's address built once (`lis; addi rB`) into a saved register and used by every `add rX, rB, rIdx` of a section, across calls and a loop, where ours rebuilds `lis; addi` for each access, is a base pointer local.**
+  Seen here: `buoys = RacingLineLap1BuoyArray;` then `&buoys[StartFinishBuoyIndex]`, `&buoys[idx]` and `buoys[buoy->nextCourseIdx]` in the start line and progress code of UpdatePlayerRaceProgress (454 wrong lines to 438); the same local set just before an `if` gave the original's address built before the branch for a call argument inside it (438 to 431).
 - **`stwx rV, rBase, rOff` with `rOff = i * 4 + 8` from a counter of its own, where ours adds `i * 4` to the base and stores at `0x8(rT)`, is an index that includes the offset.**
   Seen here: `((AnimTrack**)lbl_80691440)[i + 2] = track;` gave the `stwx`, where `((AnimTrack**)(lbl_80691440 + 8))[i]` and `*(AnimTrack**)(lbl_80691440 + (i * 4 + 8))` didn't (CopyAnimFromARAMToSRAM, 225 to 221 in try_variants).
   The track address there, `lbl + tracksOffset + i * 8` with `tracksOffset` a local also used for the frames' offset, gave the original's single `numTracks * 4 + 8` register (221 to 196).

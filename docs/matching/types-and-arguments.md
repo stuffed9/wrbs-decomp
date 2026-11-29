@@ -53,11 +53,13 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The default warning level doesn't report these; `configure.py --warn all` turns each one into a `function has no prototype` error (see `tools.md` for the full warning build).
 - **A `clrlwi` or `extsh` on an argument right before a `bl`, or none where the value is a wider type, shows the parameter's width.**
   Seen here: with `u8 alpha` on `DrawTexQuadOnWater`, `image.c`'s callers gained a `clrlwi` that the original doesn't have, so the parameter is `s32`.
-  Seen here: `extsh r6, r7` before `bl AddStuntScoreNotification`, for `buoyIdx == StartFinishBuoyIndex ? 1 : 0`, made its last parameter `s16` (UpdatePlayerStuntModeProgress).
+  Not solved: `extsh r6, r7` before `bl AddStuntScoreNotification`, for `buoyIdx == StartFinishBuoyIndex ? 1 : 0`, points to an `s16`, but an `s16` last parameter made UpdatePlayerStuntModeProgress 150 wrong lines to 459 and AddStuntScoreNotification itself 0 to 1.
   The same with `clrlwi` for a `u16` value passed to an `s32` parameter (CopyAnimFromARAMToSRAM).
 - **An `s16` loop counter passed or stored with the `extsh` of the loop test (`extsh r4, r5; cmpw r4, r0; blt` then `stw r4` or `mr r3, r4` in the body), where ours extends it again, goes to an `int`, not an `s32` (`long`).**
   The test promotes the counter to `int`, and only a conversion to the same type shares it.
   Seen here: `int StartingGrid[]` for `StartingGrid[i] = i;` (InitRaceProgressAndScores) and `AddTurboMeter(int racer, ...)` for `AddTurboMeter(i, 15);` (UpdatePassiveTurboRecharge, 1 wrong line to 0); a `(s32)i` cast changed nothing, an `(int)i` cast also matched.
+  The same split shows in an inline: an `extsh` of an `s16` parameter and a new `mulli`/`add` for `&Array[player]` inside the inlined body, where ours reuses the caller's `&Array[player]`, is an `int` parameter, which the CSE doesn't merge with the caller's `s32` index.
+  Seen here: `SetTurboMeter(int player, ...)` inlined into UpdatePlayerRaceProgress, whose `ctx = &RaceContexts[player]` ours shared (the 3 differing lines of the call to 0, every other caller unchanged in structure).
 - **`fctiwz` going straight into a `u16` argument, with no `clrlwi`**: pass the float expression and let the parameter convert it.
   Seen here: `(s32)(x)` before a `u16` parameter adds a `clrlwi`; dropping the cast matches (UpdateSoundSpatialization, 95.40% back to 95.89%).
 - **A `li r3, 0` scheduled into unrelated code before a `bl`, with `r3` not read before the call, is an argument**, even when the callee ignores it.
