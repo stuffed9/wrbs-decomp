@@ -3193,12 +3193,9 @@ void UpdateAnimalPrisms(AnimalStruct* animal) {
     }
 }
 
-// TODO: 307 lines with the labels ignored, mostly registers and stack offsets. Left:
-// the frame is 0x78, 0x98 in the original; the loops over the jet skis reload the buoy position in each
-// iteration (ours keeps it from the playerDistSq computation); the -170/170 heading clamp reuses the
-// compare's 170.0f in the original; the yaw updates in floatMode 2 load the yaw in another order.
 void UpdateBirdAnimal(s32 idx) {
     AnimalStruct* animal = &Animals[idx];
+    f32 savedSpeed;
     f32 speed;
     f32 playerDistSq;
     f32 targetX;
@@ -3208,11 +3205,11 @@ void UpdateBirdAnimal(s32 idx) {
     AnimalBuoy* buoy;
     f32 distSq;
     f32 delta;
-    f32 savedSpeed;
     f32 maxSpeed;
     f32 dy;
     s32 yawIdx;
     s16 i;
+    PAD_STACK(0x20);
 
     targetX = animal->targetOffsetMaybe.x + LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x;
     targetY = animal->targetOffsetMaybe.y + LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.y;
@@ -3221,6 +3218,7 @@ void UpdateBirdAnimal(s32 idx) {
     triggerRadiusSq = animal->triggerRadius * animal->triggerRadius;
     playerDistSq = (AnimalRefPlayerPosX - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x) * (AnimalRefPlayerPosX - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x) +
                    (AnimalRefPlayerPosZ - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.z) * (AnimalRefPlayerPosZ - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.z);
+
     if (GameKind_80690fe6 == 3) {
         for (i = 1; i < NumHumanPlayers; i++) {
             distSq = (JetSkis[i].position.x - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x) * (JetSkis[i].position.x - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x) +
@@ -3376,7 +3374,7 @@ void UpdateBirdAnimal(s32 idx) {
         }
         break;
     case 3:
-        speed = animal->targetSpeed;
+        savedSpeed = animal->targetSpeed;
         AnimalFollowBuoyPath(idx, animal->animChangeStateMaybe);
         if (ABS(animal->position.y - targetY) > 10.0f) {
             if (animal->type == PIGEON) {
@@ -3400,7 +3398,7 @@ void UpdateBirdAnimal(s32 idx) {
                 animal->targetOffsetMaybe.x = (anotherRand() & 0x1FF) - 256;
                 animal->targetOffsetMaybe.z = (anotherRand() & 0xFF) - 128;
                 animal->nextBuoyIdx = animal->curBuoyIdx;
-                animal->targetSpeed = speed;
+                animal->targetSpeed = savedSpeed;
                 animal->targetOffsetMaybe.y = 0.0f;
                 animal->triggerRadius = 12000.0f;
                 break;
