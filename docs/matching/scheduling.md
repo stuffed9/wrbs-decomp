@@ -16,6 +16,8 @@ How MWCC orders the instructions of a block (`Scheduler.c`, `MachineSimulation75
 - **The peephole runs between the first scheduling and register allocation, and can move an instruction after it was scheduled.**
   When it folds two `rlwinm` (`srwi`, `clrlwi`, `extrwi`...) into one, it keeps the later one's position, so a shift that comes later than ours can be a shift and a truncation that were folded.
   Seen here: `if (key > (oKey = (svoice->sInfo >> 24) & 0xFF))` matched DoSetPitch, where `oKey = (u8)(svoice->sInfo >> 24);` put the `srwi` in the `mulli` slot.
+  An instruction that the peephole removes still delayed its dependents in the scheduling: a store issued one slot later than ours, behind an independent store, can wait for a mask that is gone from the final code.
+  Seen here: `lbz; sth lbl_80691B56; sth lbl_80691B54` matched as `lbl_80691B54 = lbl_80691B20[1] & 0xFF; lbl_80691B56 = 0;` with an `s8` array (its `extsb` and `clrlwi` vanish after the `lbz`), where the plain `u8` read stored `lbl_80691B54` first (PasswordEntryUpdate; `mwcc_whatif.py` named the tie of the two stores).
   No compiler version or flag gave the original's order.
 - **Two independent chains interleaved in another order can be steps that the original wrote as separate statements.**
   Seen here: `x = CLAMP_MAX(x, 31); z = CLAMP_MAX(z, 31); x = MAX_ZERO(x); z = MAX_ZERO(z);` gave the original's interleaving of the two cell clamps, where `x = MAX_ZERO(CLAMP_MAX(x, 31));` for each cell didn't (DrawCourseGeometry, 11 masked wrong lines to 9).

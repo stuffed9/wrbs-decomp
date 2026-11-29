@@ -19,6 +19,11 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `RaceStateInit(JetSkis)` had a phantom argument that added a `mr r3, r4` and moved registers (RewardStateInit).
   m2c lists whatever is left in `r3`/`r5` as an argument, and the source then has a call with an argument that does not exist: `WaveBGUpdate(CreditsLetters)` emitted a real `addi r3`, and `WaveBGDraw` never reads `r3` (wrCredits).
   A function without a prototype also compiles as a `bl`: `abs` without `<stdlib.h>` is a call to a function, not the intrinsic.
+- **A float argument computed after integer arguments, where ours computes it first, means the float parameter comes later in the prototype.**
+  The first `f32` goes in `f1` wherever it is in the list, so the asm of the call doesn't show its position, but MWCC evaluates the register arguments in list order (`FunctionCalls.c`), and that moves the conversion and the registers.
+  `mwcc_explain.py`'s creation order search shows it as the float's values "created after" the last integer argument's load.
+  Seen here: `DrawRippledTileOverlay(f32 ripple, GXTexObj* glyphTex, s32 x, s32 y, ...)` gave the `0xFF - timer` conversion and the load of `tile->y` swapped registers; with the float anywhere after `y` it matched, and we put it last like its siblings `DrawScreenSpaceWaterOverlay` and `DrawTintedWaterEffectPanel_80016de8` (NameEntryDraw, 5 wrong lines to 0).
+  A prototype taken from Ghidra doesn't tell the position either: this one had the float first.
 - **`r4` loaded before an `OSReport`** that doesn't seem to need it: the message has a `%d` and the value is its argument.
 - **`extsh` on a `u8` passed as an `s16` argument** means an `int` expression: `GXPosition3s16(0 + off, ...)` sign-extends, `GXPosition3s16(off, ...)` doesn't (wrTransition, where the x values are `-128 - off`, `0 - off`, `0 + off`, `128 + off`).
 - **`extsh` of a parameter before its `sth` to the GX FIFO, and `addi` sums stored with no `extsh`, mean `s32` parameters passed to `GXPosition2s16`.**

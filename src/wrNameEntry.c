@@ -15,7 +15,7 @@ extern s32 NextGameState;
 extern s16 GameKind_80690fe6;
 extern JetSki JetSkis[];
 extern char lbl_80690C48[3]; // the initials of the player
-extern u8 lbl_80691B20[6];
+extern s8 lbl_80691B20[6];
 extern s32 PasswordBestLapIndex;
 extern s32 PasswordBestLapTimeMs;
 extern s32 PasswordScore;
@@ -595,9 +595,6 @@ void NameEntryUpdate(void) {
     }
 }
 
-// TODO: 5 lines, registers only: in the second loop the conversion of 0xFF - timer and the load of tile->y swap r0 and
-// r5. A timer or ripple local, a (f32) cast, color.a set earlier, an `if` block instead of `continue`, the halfW/halfH
-// declaration order, rewrite_search and the permuter (noise) were worse or the same.
 void NameEntryDraw(void) {
     GXColor color = {0x80, 0xC4, 0xFF, 0x00};
     GXTexObj glyphTex;
@@ -636,8 +633,8 @@ void NameEntryDraw(void) {
                 ripple = 0.5f;
             }
             ripple *= 0.5f;
-            DrawRippledTileOverlay(ripple, &glyphTex, tile->x - halfW, tile->y - halfH, halfW * 2, halfH * 2, alpha,
-                                   color, &baseTex);
+            DrawRippledTileOverlay(&glyphTex, tile->x - halfW, tile->y - halfH, halfW * 2, halfH * 2, alpha, color,
+                                   &baseTex, ripple);
             if (lbl_80691B10 == 2) {
                 if (i == lbl_80691B18) {
                     WaveBG_AddRippleCircle(tile->x, tile->y, halfW, 32.0f * SinTable[lbl_80691B30 & 0xFFF]);
@@ -662,8 +659,8 @@ void NameEntryDraw(void) {
             halfW = GXGetTexObjWidth(&glyphTex2) / 2;
             halfH = GXGetTexObjHeight(&glyphTex2) / 2;
             color.a = 0;
-            DrawRippledTileOverlay((0xFF - tile->timer) / 255.0f, &glyphTex2, tile->x - halfW, tile->y - halfH, halfW * 2,
-                                   halfH * 2, tile->timer, color, &baseTex2);
+            DrawRippledTileOverlay(&glyphTex2, tile->x - halfW, tile->y - halfH, halfW * 2, halfH * 2, tile->timer,
+                                   color, &baseTex2, (0xFF - tile->timer) / 255.0f);
             if (tile->phase != 2) {
                 WaveBG_AddRippleCircle(tile->x, tile->y, halfW, 0x60);
                 WaveBG_SpawnSplashParticlesMaybe(tile->x, tile->y, halfW, halfW * 2, 4, 5, 10, 40, 8);
@@ -708,25 +705,11 @@ void PasswordEntryEnd(void) {
     NameEntryTexPalette = NULL;
 }
 
-// Turns the 8 letters of a password back into its data bytes; 0 when the code is valid
-static inline s32 DecodePassword(char* code, u8* data) { // fabricated
-    s32 size = strToData(code, (char*)data, 8);
-
-    return DecryptData((char*)data, size);
-}
-
-// TODO: 4 lines: savedCleared is at 0xC(r1), above the slot of DecodePassword at 0x8, where the original has it at 0x8;
-// and the original stores lbl_80691B56 = 0 before lbl_80691B54. lbl_80691B54 is assigned first because the original
-// loads lbl_80691B20[1] before the store to lbl_80691B56, and a load through a register can't move above a store to
-// a global (the other order is 4 lines too). savedCleared at the top or in an inline of its own, and a `size` local
-// in the caller instead of the inline, did not move it.
-// Without DecodePassword (the calls nested in the `if`), savedCleared is at 0x8 and the registers match, but the frame
-// is 8 bytes short; every 4 bytes added back (PAD_STACK, an unused local, a parity local, `code`/`data` pointer
-// locals, the reset block as an inline) rotate r29-r31 again.
 void PasswordEntryUpdate(void) {
     s32 prevState;
     s32 prevFlag;
     s32 d;
+    s32 parity;
 
     prevState = lbl_80691B10;
     if (lbl_80691B50 == 0) {
@@ -772,18 +755,20 @@ void PasswordEntryUpdate(void) {
             lbl_80691B54 = 0;
             lbl_80691B56 = 0;
             PasswordAcceptedOrDolphinMode = 1;
-        } else if (DecodePassword(lbl_80656C9C, lbl_80691B20) == 0) {
-            PasswordAcceptedOrDolphinMode = (s8)lbl_80691B20[0];
-            lbl_80691B5A = (s8)lbl_80691B20[2] & 0xC0;
-            lbl_80691B58 = (s8)lbl_80691B20[2] & 0x30;
+        } else if (DecryptData((char*)lbl_80691B20, strToData(lbl_80656C9C, (char*)lbl_80691B20, 8)) == 0) {
+            PasswordAcceptedOrDolphinMode = lbl_80691B20[0];
+            lbl_80691B5A = lbl_80691B20[2] & 0xC0;
+            lbl_80691B58 = lbl_80691B20[2] & 0x30;
             if (lbl_80691B5A == 0x40) {
-                lbl_80691B54 = lbl_80691B20[1];
+                lbl_80691B54 = lbl_80691B20[1] & 0xFF;
                 lbl_80691B56 = 0;
             } else {
-                lbl_80691B54 = (s8)lbl_80691B20[1] & 0xF;
-                lbl_80691B56 = ((s8)lbl_80691B20[1] >> 4) & 0xF;
+                lbl_80691B54 = lbl_80691B20[1] & 0xF;
+                lbl_80691B56 = (lbl_80691B20[1] >> 4) & 0xF;
             }
-            if (!((BIT(PasswordAcceptedOrDolphinMode, 0) + BIT(PasswordAcceptedOrDolphinMode, 1) + BIT(PasswordAcceptedOrDolphinMode, 2) + BIT(PasswordAcceptedOrDolphinMode, 3) + BIT(PasswordAcceptedOrDolphinMode, 4) + BIT(PasswordAcceptedOrDolphinMode, 5) + BIT(PasswordAcceptedOrDolphinMode, 6) + BIT(PasswordAcceptedOrDolphinMode, 7)) & 1)
+            parity = BIT(PasswordAcceptedOrDolphinMode, 0) + BIT(PasswordAcceptedOrDolphinMode, 1) + BIT(PasswordAcceptedOrDolphinMode, 2) + BIT(PasswordAcceptedOrDolphinMode, 3)
+                     + BIT(PasswordAcceptedOrDolphinMode, 4) + BIT(PasswordAcceptedOrDolphinMode, 5) + BIT(PasswordAcceptedOrDolphinMode, 6) + BIT(PasswordAcceptedOrDolphinMode, 7);
+            if (!(parity & 1)
                 || lbl_80691B5A == 0 || lbl_80691B58 == 0 || lbl_80691B54 < 0
                 || (lbl_80691B5A == 0x40 && lbl_80691B54 >= 0xC0)
                 || (lbl_80691B5A == 0xC0 && lbl_80691B54 != 0)
@@ -1302,8 +1287,8 @@ void DrawEndOfChallengeScreen(void) {
             radiusY = 15;
             alpha = 0xBF;
         }
-        DrawRippledTileOverlay(ripple, &glyphTex, tile->x - radius, tile->y - radiusY, radius * 2, radiusY * 2, alpha,
-                               color, &baseTex);
+        DrawRippledTileOverlay(&glyphTex, tile->x - radius, tile->y - radiusY, radius * 2, radiusY * 2, alpha, color,
+                               &baseTex, ripple);
         if (lbl_80691B34 == 1 || lbl_80691B34 == 6) {
             WaveBG_AddRippleCircle(tile->x, tile->y, radius, 80.0f * tile->phase / 30.0f);
         }
