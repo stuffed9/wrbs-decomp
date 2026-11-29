@@ -17,6 +17,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `above = row - AudioVisualizerState->width; above[x] = v;`, with `u8* above;` declared at the top, matched, where `(row - AudioVisualizerState->width)[x] = v;` put the index first; the local also filled 8 missing bytes of the frame (AudioVisualizerUpdateFire, 6 wrong lines to 0).
 - **`addi rT, rI4, 8; stwx rV, rBase, rT` is a byte offset `*(T**)(base + 8 + i * 4)`, not `((T**)(base + 8))[i]`** (which keeps `base + 8` in a register).
   Seen here: `*(AnimTrack**)(data + sizeof(AnimData) + i * sizeof(AnimTrack*)) = track;` in a function that computes every other address in bytes too (LoadAnimalAnimation, 115 wrong lines to 39 by try_variants).
+  In a loop unrolled by 8 it also gives the original's odd offsets, the third copy's slot offset derived from the first's (`addi r20, r28, 0x8` ... `addi r21, r20, 0x8`), where `((AnimTrack**)lbl_80691440)[i + 2]` gave each copy its own offset from the counter (CopyAnimFromARAMToSRAM, 106 masked wrong lines to 5, then a declaration order and `PAD_STACK(4)`).
 - **`mulli rR, rRow, size; add rR, rBase, rR`, then `mulli rC, rCol, size; add rV, rR, rC` (the base added to the row first) is `v = &a[row * n]; v += col;`.**
   `a + row * n + col` adds the two scaled terms first and the base last, and `&a[row * n + col]` has one `mulli`.
   Seen here: WavePatch_ApplyFoamAndSprayColorsMaybe_80023734's row setup (the same count with registers masked, the original's order of the `add`s).
@@ -40,7 +41,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `blendSlot = &lbl_80690878;` passed to two calls (BuildRegularPoseDolphinMode, 16 wrong lines to 12, the rest frame).
   This is a pointer passed whole: when its fields are read, the note above applies.
 - **`stwx rV, rBase, rOff` with `rOff = i * 4 + 8` from a counter of its own, where ours adds `i * 4` to the base and stores at `0x8(rT)`, is an index that includes the offset.**
-  Seen here: `((AnimTrack**)lbl_80691440)[i + 2] = track;` gave the `stwx`, where `((AnimTrack**)(lbl_80691440 + 8))[i]` and `*(AnimTrack**)(lbl_80691440 + (i * 4 + 8))` didn't (CopyAnimFromARAMToSRAM, 225 to 221 in try_variants).
+  Seen here: `((AnimTrack**)lbl_80691440)[i + 2] = track;` gave the `stwx`, where `((AnimTrack**)(lbl_80691440 + 8))[i]` and `*(AnimTrack**)(lbl_80691440 + (i * 4 + 8))` didn't (CopyAnimFromARAMToSRAM, 225 to 221 in try_variants); the byte offset of the note above, `lbl + 8 + i * 4` without the parentheses, gave it too, and matched.
   The track address there, `lbl + tracksOffset + i * 8` with `tracksOffset` a local also used for the frames' offset, gave the original's single `numTracks * 4 + 8` register (221 to 196).
 - **`addi rT, rS, 0x10; lwz 0x4(rT); lwz 0x0(rT)` for two fields of a struct embedded in another is a pointer local to the embedded struct.**
   Seen here: `dl = &DrawJetSkiCurGeom->setup; GXCallDisplayList(dl->setupDL, dl->setupDLSize & 0xFFFF);` matched, where `DrawJetSkiCurGeom->setup.setupDL` folds the offsets into `0x10(r3)` and `0x14(r3)` (DrawJetSkiLod0Menu, 8 wrong lines to 2; the same `dl` for the sub-mesh lists in the loop took the last one).

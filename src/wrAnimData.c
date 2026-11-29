@@ -136,12 +136,14 @@ static inline void SetJointLength(RiderJoint* joint, RiderJoint* parent, f32 len
 // lengths of the bones, and the bones take the joints' positions.
 // TODO: every instruction matches but the first load (position.x before riderJoints[JOINT_PELVIS].pos.x), and the
 // callee-saved registers rotate: the original has jetSki in r31, slot in r30, anim in r24 and skeleton in r23,
-// ours has skeleton in r31. Declaration order, initializers and the type of skeleton (all but s16, which adds an
-// extsh) don't change it. These four live across calls, so MWCC colours them by spill cost / degree, not by
-// declaration. `anim = RiderAnimSets[skeleton = ...][1]` or a u8 skeleton (adds a clrlwi) give jetSki r31 but
-// still put skeleton above slot and anim. Not it either: skeleton through playerId or i, an `anims` local, a
-// pelvis joint pointer, other float locals or no t for the first distance, block-local PUSH_JOINT, SET_JOINT_LENGTH
-// as a macro; the permuter (5 min) gave noise.
+// ours has skeleton in r31. The cause: MWCC propagates `jetSki->e00...` into the anim lookup (skeleton's only use
+// in the first block), so skeleton becomes a CSE temp; mwcc_whatif.py with that propagation reversed gives 150
+// wrong lines (2 with registers masked) with jetSki r31 and slot r30. `anim = RiderAnimSets[skeleton = ...][1]`
+// blocks it the same way, and with skeleton also a later web of a reused variable (playerId) only skeleton r29
+// against r23 and anim r23 against r24 are left (9 lines), but both spellings are fakematches.
+// Not it: declaration order, initializers, the type of skeleton (s16 adds an extsh, u8 a clrlwi), skeleton read
+// through JetSkis[playerId] or assigned before jetSki, an `anims` local, a pelvis joint pointer, other float locals
+// or no t for the first distance, block-local PUSH_JOINT, SET_JOINT_LENGTH as a macro; the permuter (5 min) gave noise.
 void BuildFallenPose(s32 playerId, PoseSlot* slot) {
     AnimData* anim;
     JetSki* jetSki;
@@ -319,8 +321,8 @@ void BuildFallenPose(s32 playerId, PoseSlot* slot) {
 
 // The rider holds on: the hands go to the targets of the finger joints, the feet to those of the ankles, and
 // the body follows the joint springs, whose velocities are damped first.
-// TODO: about 400 wrong lines with symbols masked, 65 with registers masked too: the original computes jetSki in r5
-// and copies it to r29, folds 6 * 4 in the BONE_PELVIS to BONE_RIGHT_UPPER_ARM loop, and has no fmr for the lengths in the first clamp,
+// TODO: about 400 wrong lines with symbols masked, 62 with registers masked too: the original
+// folds 6 * 4 in the BONE_PELVIS to BONE_RIGHT_UPPER_ARM loop, and has no fmr for the lengths in the first clamp,
 // in the right upper arm reach test and in the first leg reach test. The f29/f31 pair of dx/dz is swapped throughout.
 // Tried: f32 hint locals for the IK calls (worse, 831 to 865 in try_variants); rewrite_search finds only
 // fakematches that re-read expressions in place of dz, reach and lenSq16 (288, but 238 with registers masked).
@@ -356,7 +358,7 @@ void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     PAD_STACK(4);
 
     jetSki = &JetSkis[playerId];
-    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
+    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;
     if (jetSki->fallOntoGroundMaybe) {
         SampleAnimFrameToPoseSlot(playerId, slot, ANIM_JANKY, 12);
         return;
@@ -874,11 +876,8 @@ void BuildRegularPoseDolphinMode(s32 playerId, PoseSlot* slot) {
 // Samples the animation; with blendA/blendB, the arms are pulled within reach of the chest and solved with IK.
 // The legs are solved with IK too. With levelArms, the thighs and the bones from the pelvis up keep only the jet
 // ski yaw (TODO: so levelArms may be the wrong name).
-// TODO: 227 wrong lines (31 with registers masked): in the arm IK calls the original loads the bone positions
-// from slot->bones with offsets (0x1B4(r7)) where ours reuses the argument addresses (a Vec* for the arguments
-// only gets 2 lines), it computes jetSki straight into r28 where ours copies it, it keeps the track in r27, and
-// the chest's cross product loads in another order. The countdown do-while is what gives the original's subic. loop.
 s32 BuildPoseFromAnimWithArmIK(s32 playerId, PoseSlot* slot, RiderAnim animIdx, s32 frame, s32 blendA, s32 blendB, s32 levelArms) {
+    JetSki* jetSki;
     AnimData* anim;
     AnimTrack* track;
     AnimFrame* animFrame;
@@ -889,10 +888,8 @@ s32 BuildPoseFromAnimWithArmIK(s32 playerId, PoseSlot* slot, RiderAnim animIdx, 
     BoneFrame* leftUpperArm;
     BoneFrame* rightUpperArm;
     s32 skeleton;
-    JetSki* jetSki;
-    s32 numTracks;
     s32 i;
-    s32 iter;
+    s32 numTracks;
     f32 dx;
     f32 dy;
     f32 dz;
@@ -901,9 +898,6 @@ s32 BuildPoseFromAnimWithArmIK(s32 playerId, PoseSlot* slot, RiderAnim animIdx, 
     f32 ox;
     f32 oy;
     f32 oz;
-    f32 rx;
-    f32 ry;
-    f32 rz;
     f32 lenSqA;
     f32 lenSqB;
     f32 hintx;
@@ -911,7 +905,7 @@ s32 BuildPoseFromAnimWithArmIK(s32 playerId, PoseSlot* slot, RiderAnim animIdx, 
     f32 hintz;
 
     jetSki = &JetSkis[playerId];
-    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
+    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;
     if (animIdx >= 26) {
         return -1;
     }
@@ -919,8 +913,7 @@ s32 BuildPoseFromAnimWithArmIK(s32 playerId, PoseSlot* slot, RiderAnim animIdx, 
     numTracks = anim->numTracks;
     i = 0;
     do {
-        track = anim->tracks[i];
-        if (track != NULL) {
+        if ((track = anim->tracks[i]) != NULL) {
             break;
         }
     } while (i++ < numTracks);
@@ -962,13 +955,14 @@ s32 BuildPoseFromAnimWithArmIK(s32 playerId, PoseSlot* slot, RiderAnim animIdx, 
         }
     }
 
-    iter = 3;
-    do {
+    for (i = 3; i != 0; i--) {
         if (blendA) {
             track = anim->tracks[BONE_LEFT_HAND];
-            JetSkiLocalToWorldForAnimation(jetSki, &track->frames[frame], &slot->bones[BONE_LEFT_HAND]);
+            animFrame = &track->frames[frame];
+            JetSkiLocalToWorldForAnimation(jetSki, animFrame, &slot->bones[BONE_LEFT_HAND]);
             track = anim->tracks[BONE_LEFT_FOREARM];
-            JetSkiLocalToWorldForAnimation(jetSki, &track->frames[frame], &slot->bones[BONE_LEFT_FOREARM]);
+            animFrame = &track->frames[frame];
+            JetSkiLocalToWorldForAnimation(jetSki, animFrame, &slot->bones[BONE_LEFT_FOREARM]);
             dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_LEFT_HAND].pos.x;
             dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_LEFT_HAND].pos.y;
             dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_LEFT_HAND].pos.z;
@@ -988,9 +982,11 @@ s32 BuildPoseFromAnimWithArmIK(s32 playerId, PoseSlot* slot, RiderAnim animIdx, 
         }
         if (blendB) {
             track = anim->tracks[BONE_RIGHT_HAND];
-            JetSkiLocalToWorldForAnimation(jetSki, &track->frames[frame], &slot->bones[BONE_RIGHT_HAND]);
+            animFrame = &track->frames[frame];
+            JetSkiLocalToWorldForAnimation(jetSki, animFrame, &slot->bones[BONE_RIGHT_HAND]);
             track = anim->tracks[BONE_RIGHT_FOREARM];
-            JetSkiLocalToWorldForAnimation(jetSki, &track->frames[frame], &slot->bones[BONE_RIGHT_FOREARM]);
+            animFrame = &track->frames[frame];
+            JetSkiLocalToWorldForAnimation(jetSki, animFrame, &slot->bones[BONE_RIGHT_FOREARM]);
             dx = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - slot->bones[BONE_RIGHT_HAND].pos.x;
             dy = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - slot->bones[BONE_RIGHT_HAND].pos.y;
             dz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - slot->bones[BONE_RIGHT_HAND].pos.z;
@@ -1024,7 +1020,7 @@ s32 BuildPoseFromAnimWithArmIK(s32 playerId, PoseSlot* slot, RiderAnim animIdx, 
         slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = ox - dx;
         slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = oy - dy;
         slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = oz - dz;
-    } while (--iter != 0);
+    }
     if (blendA) {
         SolveTwoBoneIkMaybe(&slot->bones[BONE_LEFT_FOREARM].pos.x, &slot->bones[BONE_LEFT_FOREARM].pos.y, &slot->bones[BONE_LEFT_FOREARM].pos.z,
                             slot->bones[BONE_LEFT_UPPER_ARM].pos.x, slot->bones[BONE_LEFT_UPPER_ARM].pos.y, slot->bones[BONE_LEFT_UPPER_ARM].pos.z,
@@ -1052,23 +1048,17 @@ s32 BuildPoseFromAnimWithArmIK(s32 playerId, PoseSlot* slot, RiderAnim animIdx, 
         OrthonormalizeBoneFrame(&slot->bones[BONE_RIGHT_FOREARM]);
     }
 
-    // The chest faces between the hands
+    // The chest faces between the hands: its up is the cross product of the shoulders' offsets from it
     chest = &slot->bones[BONE_CHEST];
     leftUpperArm = &slot->bones[BONE_LEFT_UPPER_ARM];
     rightUpperArm = &slot->bones[BONE_RIGHT_UPPER_ARM];
-    dx = leftUpperArm->pos.x - chest->pos.x;
-    dy = leftUpperArm->pos.y - chest->pos.y;
-    dz = leftUpperArm->pos.z - chest->pos.z;
-    ox = rightUpperArm->pos.x - chest->pos.x;
-    oy = rightUpperArm->pos.y - chest->pos.y;
-    oz = rightUpperArm->pos.z - chest->pos.z;
-    rx = oz * dy - oy * dz;
-    ry = ox * dz - oz * dx;
-    rz = oy * dx - ox * dy;
-    t = 1.0f / sqrtf(rx * rx + ry * ry + rz * rz);
-    chest->up.x = t * rx;
-    chest->up.y = t * ry;
-    chest->up.z = t * rz;
+    dx = (rightUpperArm->pos.z - chest->pos.z) * (leftUpperArm->pos.y - chest->pos.y) - (rightUpperArm->pos.y - chest->pos.y) * (leftUpperArm->pos.z - chest->pos.z);
+    dy = (rightUpperArm->pos.x - chest->pos.x) * (leftUpperArm->pos.z - chest->pos.z) - (rightUpperArm->pos.z - chest->pos.z) * (leftUpperArm->pos.x - chest->pos.x);
+    dz = (rightUpperArm->pos.y - chest->pos.y) * (leftUpperArm->pos.x - chest->pos.x) - (rightUpperArm->pos.x - chest->pos.x) * (leftUpperArm->pos.y - chest->pos.y);
+    t = 1.0f / sqrtf(dx * dx + dy * dy + dz * dz);
+    chest->up.x = t * dx;
+    chest->up.y = t * dy;
+    chest->up.z = t * dz;
     dx = 0.5 * (leftUpperArm->pos.x + rightUpperArm->pos.x) - chest->pos.x;
     dy = 0.5 * (leftUpperArm->pos.y + rightUpperArm->pos.y) - chest->pos.y;
     dz = 0.5 * (leftUpperArm->pos.z + rightUpperArm->pos.z) - chest->pos.z;
@@ -1188,18 +1178,16 @@ void LoadRiderAnimsFromARAM(void) {
     }
 }
 
-// TODO: 106 lines left with symbols masked (45 with registers masked too), all in the loop, which MWCC unrolls 8
-// times: the original derives the third slot offset from the first (i * 4 + 8, then + 8) and keeps the track offset
-// in a scratch register, so it saves r20-r31 (ours r18-r31). Tried: s16/u16 i, s32 offsets, the stores in other orders.
 // The copy in main memory starts with an 8-byte header (the number of tracks at 0x4, of frames per track at 0x6),
 // then the AnimData, the track pointers, the tracks and the frames.
 void CopyAnimFromARAMToSRAM(s32 skeleton, s32 anim, AramFile* file) {
     u16 numTracks;
-    u32 framesOffset;
     u16 numFrames;
     s32 i;
+    u32 framesOffset;
     u32 tracksOffset;
     AnimTrack* track;
+    PAD_STACK(4);
 
     if ((lbl_80691440 = OSAlloc(file->length)) == NULL) {
         OSPanic(__FILE__, 785, "CopyAnimFromARAMToSRAM: Can't allocate memory for animation");
@@ -1215,7 +1203,7 @@ void CopyAnimFromARAMToSRAM(s32 skeleton, s32 anim, AramFile* file) {
     framesOffset = tracksOffset + numTracks * sizeof(AnimTrack);
     for (i = 0; i < numTracks; i++) {
         track = (AnimTrack*)(lbl_80691440 + tracksOffset + i * sizeof(AnimTrack));
-        ((AnimTrack**)lbl_80691440)[i + 2] = track;
+        *(AnimTrack**)(lbl_80691440 + sizeof(AnimData) + i * sizeof(AnimTrack*)) = track;
         track->numFrames = numFrames;
         track->frames = (AnimFrame*)(lbl_80691440 + framesOffset);
         framesOffset += numFrames * sizeof(AnimFrame);
