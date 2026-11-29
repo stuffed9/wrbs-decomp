@@ -1363,8 +1363,11 @@ void ChampionshipResultsUpdate(void) {
 }
 
 // TODO: registers only: color and rank swap r18/r19 (rewrite_search's declaration moves, a ternary or if/else
-// for color, and moving the rank load don't fix it). u8 _[4] stands in for 4 bytes between digit and str
-// (char digit[6] or [8] also gives them); PAD_STACK(4) for 4 bytes at the bottom of the frame.
+// for color, and moving the rank load don't fix it; nor rank as a reuse of offset, frame or alpha, s32 color
+// with -1, rank or color in the loop block, or 3 minutes of the permuter). u8 _[4] stands in for 4 bytes between
+// digit and str (char digit[6] or [8] also gives them); PAD_STACK(4) for 4 bytes at the bottom of the frame.
+// The TEV setup as an inline taking the GXColor by value gives those 4 bytes too (same score), but
+// DrawNewRecordScreen's identical setup can't be that inline, so it was not kept.
 void DrawChampionshipResultsScreen(void) {
     char str[260];
     u8 _[4];
@@ -1471,9 +1474,12 @@ void DrawChampionshipResultsScreen(void) {
     TextUseCustomTevMaybe = 0;
 }
 
-// TODO: 25 wrong lines: the original builds &JetSkis[i] with a mulli by the counter, and its frame is 8 bigger.
-// `for (i = frame = 0; ...)` gives that mulli but also a slwi base for the s32 arrays indexed by i (28 lines);
-// a JetSki* local (indexed or stepped) is much worse; rewrite_search found only s16 x as u8/s8.
+// TODO: 25 wrong lines: the original builds &JetSkis[i] with a mulli by the counter (MWCC's pcode strength
+// reduction, so JetSkis was indexed by a copy of the counter), then registers. `for (i = frame = 0; ...)` gives
+// that mulli but also a slwi base for the s32 arrays indexed by i (28 lines); `for (j = i = 0; ...; i++, j++)`
+// with JetSkis[j] gives only the mulli (23) but invents a counter. A JetSki* local (indexed, stepped, or set at the
+// top of the body) is much worse, and so are (JetSkis + i), JetSkis[(s16)i], an inline GetRacerCharacter(i),
+// `i = 0` before the loop or at its declaration; rewrite_search found only s16 x as u8/s8.
 void DrawChampionshipResultsVariant(void) {
     char str[260];
     char digit[2];
