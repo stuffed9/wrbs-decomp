@@ -752,24 +752,22 @@ void UpdateAvgSpeedRingBuffer(s32 playerId) {
     }
 }
 
-// TODO: nonmatching, the original walks three pointers through the arrays; the real loop shape is unknown.
 void ResetSomething_8004d27c(void) {
-    AvgSpeedRing* ring;
-    s32* writeIdx;
-    f32* samples;
+    s32* counter;
+    s32* idx;
+    f32* sample;
     s32 i;
+    s32 j;
 
-    ring = &lbl_805A4A00;
-    writeIdx = ring->writeIdx;
-    samples = ring->samples[0];
-    for (i = 0; i < 8; i++) {
-        ring->frameCounters[i] = 0;
-        writeIdx[i] = 0;
-        samples[i * 5] = 0.0f;
-        samples[i * 5 + 1] = 0.0f;
-        samples[i * 5 + 2] = 0.0f;
-        samples[i * 5 + 3] = 0.0f;
-        samples[i * 5 + 4] = 0.0f;
+    counter = lbl_805A4A00.frameCounters;
+    idx = lbl_805A4A00.writeIdx;
+    sample = lbl_805A4A00.samples[0];
+    for (i = 0; i < 8; i++, counter++, idx++, sample += 5) {
+        *counter = 0;
+        *idx = 0;
+        for (j = 0; j < 5; j++) {
+            sample[j] = 0.0f;
+        }
     }
 }
 
