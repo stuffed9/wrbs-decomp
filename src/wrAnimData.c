@@ -874,11 +874,8 @@ void BuildRegularPoseDolphinMode(s32 playerId, PoseSlot* slot) {
 // Samples the animation; with blendA/blendB, the arms are pulled within reach of the chest and solved with IK.
 // The legs are solved with IK too. With levelArms, the thighs and the bones from the pelvis up keep only the jet
 // ski yaw (TODO: so levelArms may be the wrong name).
-// TODO: 227 wrong lines (31 with registers masked): in the arm IK calls the original loads the bone positions
-// from slot->bones with offsets (0x1B4(r7)) where ours reuses the argument addresses (a Vec* for the arguments
-// only gets 2 lines), it computes jetSki straight into r28 where ours copies it, it keeps the track in r27, and
-// the chest's cross product loads in another order. The countdown do-while is what gives the original's subic. loop.
 s32 BuildPoseFromAnimWithArmIK(s32 playerId, PoseSlot* slot, RiderAnim animIdx, s32 frame, s32 blendA, s32 blendB, s32 levelArms) {
+    JetSki* jetSki;
     AnimData* anim;
     AnimTrack* track;
     AnimFrame* animFrame;
@@ -889,10 +886,8 @@ s32 BuildPoseFromAnimWithArmIK(s32 playerId, PoseSlot* slot, RiderAnim animIdx, 
     BoneFrame* leftUpperArm;
     BoneFrame* rightUpperArm;
     s32 skeleton;
-    JetSki* jetSki;
-    s32 numTracks;
     s32 i;
-    s32 iter;
+    s32 numTracks;
     f32 dx;
     f32 dy;
     f32 dz;
@@ -901,9 +896,6 @@ s32 BuildPoseFromAnimWithArmIK(s32 playerId, PoseSlot* slot, RiderAnim animIdx, 
     f32 ox;
     f32 oy;
     f32 oz;
-    f32 rx;
-    f32 ry;
-    f32 rz;
     f32 lenSqA;
     f32 lenSqB;
     f32 hintx;
@@ -911,7 +903,7 @@ s32 BuildPoseFromAnimWithArmIK(s32 playerId, PoseSlot* slot, RiderAnim animIdx, 
     f32 hintz;
 
     jetSki = &JetSkis[playerId];
-    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
+    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;
     if (animIdx >= 26) {
         return -1;
     }
@@ -919,8 +911,7 @@ s32 BuildPoseFromAnimWithArmIK(s32 playerId, PoseSlot* slot, RiderAnim animIdx, 
     numTracks = anim->numTracks;
     i = 0;
     do {
-        track = anim->tracks[i];
-        if (track != NULL) {
+        if ((track = anim->tracks[i]) != NULL) {
             break;
         }
     } while (i++ < numTracks);
@@ -962,13 +953,14 @@ s32 BuildPoseFromAnimWithArmIK(s32 playerId, PoseSlot* slot, RiderAnim animIdx, 
         }
     }
 
-    iter = 3;
-    do {
+    for (i = 3; i != 0; i--) {
         if (blendA) {
             track = anim->tracks[BONE_LEFT_HAND];
-            JetSkiLocalToWorldForAnimation(jetSki, &track->frames[frame], &slot->bones[BONE_LEFT_HAND]);
+            animFrame = &track->frames[frame];
+            JetSkiLocalToWorldForAnimation(jetSki, animFrame, &slot->bones[BONE_LEFT_HAND]);
             track = anim->tracks[BONE_LEFT_FOREARM];
-            JetSkiLocalToWorldForAnimation(jetSki, &track->frames[frame], &slot->bones[BONE_LEFT_FOREARM]);
+            animFrame = &track->frames[frame];
+            JetSkiLocalToWorldForAnimation(jetSki, animFrame, &slot->bones[BONE_LEFT_FOREARM]);
             dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_LEFT_HAND].pos.x;
             dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_LEFT_HAND].pos.y;
             dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_LEFT_HAND].pos.z;
@@ -988,9 +980,11 @@ s32 BuildPoseFromAnimWithArmIK(s32 playerId, PoseSlot* slot, RiderAnim animIdx, 
         }
         if (blendB) {
             track = anim->tracks[BONE_RIGHT_HAND];
-            JetSkiLocalToWorldForAnimation(jetSki, &track->frames[frame], &slot->bones[BONE_RIGHT_HAND]);
+            animFrame = &track->frames[frame];
+            JetSkiLocalToWorldForAnimation(jetSki, animFrame, &slot->bones[BONE_RIGHT_HAND]);
             track = anim->tracks[BONE_RIGHT_FOREARM];
-            JetSkiLocalToWorldForAnimation(jetSki, &track->frames[frame], &slot->bones[BONE_RIGHT_FOREARM]);
+            animFrame = &track->frames[frame];
+            JetSkiLocalToWorldForAnimation(jetSki, animFrame, &slot->bones[BONE_RIGHT_FOREARM]);
             dx = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - slot->bones[BONE_RIGHT_HAND].pos.x;
             dy = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - slot->bones[BONE_RIGHT_HAND].pos.y;
             dz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - slot->bones[BONE_RIGHT_HAND].pos.z;
@@ -1024,7 +1018,7 @@ s32 BuildPoseFromAnimWithArmIK(s32 playerId, PoseSlot* slot, RiderAnim animIdx, 
         slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = ox - dx;
         slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = oy - dy;
         slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = oz - dz;
-    } while (--iter != 0);
+    }
     if (blendA) {
         SolveTwoBoneIkMaybe(&slot->bones[BONE_LEFT_FOREARM].pos.x, &slot->bones[BONE_LEFT_FOREARM].pos.y, &slot->bones[BONE_LEFT_FOREARM].pos.z,
                             slot->bones[BONE_LEFT_UPPER_ARM].pos.x, slot->bones[BONE_LEFT_UPPER_ARM].pos.y, slot->bones[BONE_LEFT_UPPER_ARM].pos.z,
@@ -1052,23 +1046,17 @@ s32 BuildPoseFromAnimWithArmIK(s32 playerId, PoseSlot* slot, RiderAnim animIdx, 
         OrthonormalizeBoneFrame(&slot->bones[BONE_RIGHT_FOREARM]);
     }
 
-    // The chest faces between the hands
+    // The chest faces between the hands: its up is the cross product of the shoulders' offsets from it
     chest = &slot->bones[BONE_CHEST];
     leftUpperArm = &slot->bones[BONE_LEFT_UPPER_ARM];
     rightUpperArm = &slot->bones[BONE_RIGHT_UPPER_ARM];
-    dx = leftUpperArm->pos.x - chest->pos.x;
-    dy = leftUpperArm->pos.y - chest->pos.y;
-    dz = leftUpperArm->pos.z - chest->pos.z;
-    ox = rightUpperArm->pos.x - chest->pos.x;
-    oy = rightUpperArm->pos.y - chest->pos.y;
-    oz = rightUpperArm->pos.z - chest->pos.z;
-    rx = oz * dy - oy * dz;
-    ry = ox * dz - oz * dx;
-    rz = oy * dx - ox * dy;
-    t = 1.0f / sqrtf(rx * rx + ry * ry + rz * rz);
-    chest->up.x = t * rx;
-    chest->up.y = t * ry;
-    chest->up.z = t * rz;
+    dx = (rightUpperArm->pos.z - chest->pos.z) * (leftUpperArm->pos.y - chest->pos.y) - (rightUpperArm->pos.y - chest->pos.y) * (leftUpperArm->pos.z - chest->pos.z);
+    dy = (rightUpperArm->pos.x - chest->pos.x) * (leftUpperArm->pos.z - chest->pos.z) - (rightUpperArm->pos.z - chest->pos.z) * (leftUpperArm->pos.x - chest->pos.x);
+    dz = (rightUpperArm->pos.y - chest->pos.y) * (leftUpperArm->pos.x - chest->pos.x) - (rightUpperArm->pos.x - chest->pos.x) * (leftUpperArm->pos.y - chest->pos.y);
+    t = 1.0f / sqrtf(dx * dx + dy * dy + dz * dz);
+    chest->up.x = t * dx;
+    chest->up.y = t * dy;
+    chest->up.z = t * dz;
     dx = 0.5 * (leftUpperArm->pos.x + rightUpperArm->pos.x) - chest->pos.x;
     dy = 0.5 * (leftUpperArm->pos.y + rightUpperArm->pos.y) - chest->pos.y;
     dz = 0.5 * (leftUpperArm->pos.z + rightUpperArm->pos.z) - chest->pos.z;
