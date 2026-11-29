@@ -119,18 +119,14 @@ s8 SpawnRainDroplet(s16 x, s16 y, s16 lifetime) {
     return 0;
 }
 
-// TODO: the block before the droplet loop schedules differently: the original loads RainPrevCamRight before
-// RainPrevCamUp and computes halfW first; swapping the halfW/halfH statements scores better but reads the same.
 // The float copy of distSq is what makes the three compares share one conversion.
 void UpdateRainDroplets(void) {
-    f32 moveX;
     f32 moveY;
+    f32 moveX;
     f32 moveZ;
     f32 moveSq;
-    f32 halfW;
-    f32 halfH;
-    f32 centerX;
-    f32 centerY;
+    f32 dotR;
+    f32 dotU;
     f32 slope;
     f32 distSqF;
     Vec right;
@@ -139,6 +135,8 @@ void UpdateRainDroplets(void) {
     s16 dx;
     s16 dy;
     s32 distSq;
+    s16 centerX;
+    s16 centerY;
     RainDroplet* droplet;
 
     right.x = Cameras[PlayerWindowToRender].camUp.y * Cameras[PlayerWindowToRender].camForward.z -
@@ -187,21 +185,22 @@ void UpdateRainDroplets(void) {
             }
         }
     }
-    moveX = Cameras[PlayerWindowToRender].camPos.x - RainPrevCamPos.x;
-    moveY = Cameras[PlayerWindowToRender].camPos.y - RainPrevCamPos.y;
-    moveZ = Cameras[PlayerWindowToRender].camPos.z - RainPrevCamPos.z;
-    halfW = CurWindowViewports->width * 0.5f;
-    halfH = CurWindowViewports->height * 0.5f;
-    centerX = (halfW + CurWindowViewports->left) -
-              halfW * (RainPrevCamRight.x * moveX + RainPrevCamRight.y * moveY + RainPrevCamRight.z * moveZ) / 30.0f;
-    centerY = (halfH + CurWindowViewports->top) -
-              halfH * (RainPrevCamUp.x * moveX + RainPrevCamUp.y * moveY + RainPrevCamUp.z * moveZ) / 30.0f;
+    dotR = RainPrevCamRight.x * (Cameras[PlayerWindowToRender].camPos.x - RainPrevCamPos.x) +
+           RainPrevCamRight.y * (Cameras[PlayerWindowToRender].camPos.y - RainPrevCamPos.y) +
+           RainPrevCamRight.z * (Cameras[PlayerWindowToRender].camPos.z - RainPrevCamPos.z);
+    dotU = RainPrevCamUp.x * (Cameras[PlayerWindowToRender].camPos.x - RainPrevCamPos.x) +
+           RainPrevCamUp.y * (Cameras[PlayerWindowToRender].camPos.y - RainPrevCamPos.y) +
+           RainPrevCamUp.z * (Cameras[PlayerWindowToRender].camPos.z - RainPrevCamPos.z);
+    centerX = (CurWindowViewports->width / 2 + CurWindowViewports->left) -
+              CurWindowViewports->width / 2 * dotR / 30.0f;
+    centerY = (CurWindowViewports->height / 2 + CurWindowViewports->top) -
+              CurWindowViewports->height / 2 * dotU / 30.0f;
     for (i = 0; i < NUM_RAIN_DROPLETS; i++) {
         droplet = &RainDropletSlots[i];
         if (droplet->active) {
-            dx = (s16)(3.0f * right.y) + moveSq / 900.0f * ((droplet->x - (s16)centerX) / 40);
+            dx = (s16)(3.0f * right.y) + moveSq / 900.0f * ((droplet->x - centerX) / 40);
             dy = (s16)(3.0f * Cameras[PlayerWindowToRender].camUp.y) +
-                 moveSq / 900.0f * ((droplet->y - (s16)centerY) / 40);
+                 moveSq / 900.0f * ((droplet->y - centerY) / 40);
             droplet->x += dx;
             droplet->y += dy;
             droplet->x = droplet->x > CurWindowViewports[PlayerWindowToRender].left +
