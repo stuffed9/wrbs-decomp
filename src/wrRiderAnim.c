@@ -114,11 +114,6 @@ void ResetRiderPoseStateMaybe(s32 playerId) {
 }
 
 // Advances the trick state while the last frames of a trick play
-// TODO: nonmatching, one load in each of the five trick cases: the original keeps anim in its register for
-// RIDER_ANIM_LAST_FRAME, where ours loads jetSki->anim again. With anim in the macro, ours copies anim to another
-// register for the ternary and the registers of every case differ.
-// Also tried: switch on jetSki->anim with no local, an s32 anim, an inline taking the ternary as its argument or
-// doing it inside, and anim as a parameter (the caller passes only r3).
 void SmthAnim_8007153c(JetSki* jetSki) {
     RiderAnim anim;
     s32 skeleton;
@@ -127,7 +122,7 @@ void SmthAnim_8007153c(JetSki* jetSki) {
     skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
     switch (anim) {
     case ANIM_HEEL_CLICKER:
-        if (jetSki->animFrame >= RIDER_ANIM_LAST_FRAME(skeleton, jetSki->anim) - 1) {
+        if (jetSki->animFrame >= RiderAnimLastFrame(skeleton, jetSki->anim) - 1) {
             if (jetSki->trickState == 12) {
                 if (++lbl_80691448 == 6) {
                     jetSki->trickState = 13;
@@ -142,7 +137,7 @@ void SmthAnim_8007153c(JetSki* jetSki) {
         }
         break;
     case ANIM_LEFT_CANCAN:
-        if (jetSki->animFrame >= RIDER_ANIM_LAST_FRAME(skeleton, jetSki->anim) - 1) {
+        if (jetSki->animFrame >= RiderAnimLastFrame(skeleton, jetSki->anim) - 1) {
             if (jetSki->trickState == 14) {
                 if (++lbl_8069144C == 6) {
                     jetSki->trickState = 15;
@@ -157,7 +152,7 @@ void SmthAnim_8007153c(JetSki* jetSki) {
         }
         break;
     case ANIM_RIGHT_CANCAN:
-        if (jetSki->animFrame >= RIDER_ANIM_LAST_FRAME(skeleton, jetSki->anim) - 1) {
+        if (jetSki->animFrame >= RiderAnimLastFrame(skeleton, jetSki->anim) - 1) {
             if (jetSki->trickState == 16) {
                 if (++lbl_80691450 == 6) {
                     jetSki->trickState = 17;
@@ -172,7 +167,7 @@ void SmthAnim_8007153c(JetSki* jetSki) {
         }
         break;
     case ANIM_NACNAC:
-        if (jetSki->animFrame >= RIDER_ANIM_LAST_FRAME(skeleton, jetSki->anim) - 1) {
+        if (jetSki->animFrame >= RiderAnimLastFrame(skeleton, jetSki->anim) - 1) {
             if (jetSki->trickState == 18) {
                 if (++lbl_80691454 == 6) {
                     jetSki->trickState = 19;
@@ -187,7 +182,7 @@ void SmthAnim_8007153c(JetSki* jetSki) {
         }
         break;
     case ANIM_SUPERMAN:
-        if (jetSki->animFrame >= RIDER_ANIM_LAST_FRAME(skeleton, jetSki->anim) - 1) {
+        if (jetSki->animFrame >= RiderAnimLastFrame(skeleton, jetSki->anim) - 1) {
             if (jetSki->trickState == 20) {
                 if (++lbl_80691458 == 6) {
                     jetSki->trickState = 21;

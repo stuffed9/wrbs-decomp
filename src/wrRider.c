@@ -419,29 +419,31 @@ s32 SetRiderAnim(s32 playerId, RiderAnim anim, s32 frame, s16 freezeNextFrame, f
     return 0;
 }
 
-// TODO: 258 lines left with symbols masked; the instructions match except:
-// - the original reloads jetSki->anim for the `pinned` test, and keeps ANIM_CELEBRATE_SMALL and ANIM_HEEL_CLICKER
-//   out of the 17..19 range check, where ours CSEs the load and makes one 15..19 range.
-// - the inline sqrtf keeps the sum and the root in one register in the original.
-// - the frame is 8 bytes bigger in the original (an inline helper with a return value?), and registers differ.
+// TODO: 97 lines left with symbols masked, 3 with registers masked too:
+// - the original loads jetSki->anim again in the RiderAnimLastFrame ternary's arm, ours reuses the inline's `anim`.
+// - sqrtf's volatile slot is at 0xC(r1) in the original, 0x14 in ours (the inline's 8 bytes sit below it).
+// - float registers of the mode 1 and 4/5 temps are shifted by one (f25-f27 against our f26-f28).
+// With RIDER_ANIM_LAST_FRAME written out and the 8 bytes from another inline (an `IsRiderPinned(jetSki)`
+// returning 1 or 0) or an unused local, the arm reload and every r1 offset match, but the `pinned` chain then
+// reuses the fade's anim load and merges 15..19 into one range check.
 void UpdateRiderJointSpringsMaybe(s32 playerId) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
     RiderJoint* joint;
     s32 pinned;
-    f32 fade;
+    f32 dist;
     f32 upX;
     f32 upY;
     f32 upZ;
     f32 dx;
     f32 dy;
     f32 dz;
-    f32 dist;
+    f32 fade;
     f32 k;
     f32 height;
     f32 minHeight;
 
-    fade = (f32)(RIDER_ANIM_LAST_FRAME(skeleton, jetSki->anim) - jetSki->animFrame) / 10.0f;
+    fade = (f32)(RiderAnimLastFrame(skeleton, jetSki->anim) - jetSki->animFrame) / 10.0f;
     if (fade < 0.0f) {
         fade = 0.0f;
     }
@@ -686,9 +688,9 @@ void SolveHandlebarPoleJointsMaybe(s32 playerId) {
     f32 mz;
     f32 my;
     f32 mx;
-    f32 nz;
     f32 ny;
     f32 nx;
+    f32 nz;
     f32 bx;
     f32 by;
     f32 bz;
