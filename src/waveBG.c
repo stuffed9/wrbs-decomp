@@ -159,9 +159,6 @@ extern GXColor lbl_806910E4;
 extern GXColor lbl_806910E8;
 extern u8* lbl_806910C8;
 
-// TODO: only the intro path and its length swap r24 and r25.
-// The original's stack has 0x1C bytes for path, between texObj and up; the 8 bytes of PAD_STACK are unexplained.
-// Tried: file/length declaration orders, u32 length, no length local (worse), block-scoped locals, info declared last, rewrite_search.
 void WaveBGInit(void) {
     Vec pos = { 4096.0f, 3072.0f, 3072.0f };
     Vec target = { 4096.0f, 0.0f, 3072.0f };
@@ -172,6 +169,7 @@ void WaveBGInit(void) {
     WaveBGLoadScreenParams* params;
     char* file;
     s32 length;
+    char* filename;
     s32 i;
     PAD_STACK(8);
 
@@ -292,18 +290,18 @@ void WaveBGInit(void) {
     case STATE_7:
     default:
         if (VIGetDTVStatus() != 0 && ProgressiveScanPrompt == 0) {
-            file = "LoadScr/intro.tpl";
-            if (!DVDOpen(file, &info)) {
-                OSReport("WaveBGInit: error, cannot open %s\n", file);
+            filename = "LoadScr/intro.tpl";
+            if (!DVDOpen(filename, &info)) {
+                OSReport("WaveBGInit: error, cannot open %s\n", filename);
                 OSPanic(__FILE__, 550, "");
             }
             length = info.length;
             if ((lbl_8069108C = OSAlloc(length)) == NULL) {
-                OSReport("WaveBGInit: error, cannot allocate memory for %s\n", file);
+                OSReport("WaveBGInit: error, cannot allocate memory for %s\n", filename);
                 OSPanic(__FILE__, 560, "");
             }
             if (!DVDReadAsyncPrio(&info, lbl_8069108C, length, 0, NULL, 2)) {
-                OSReport("WaveBGInit: error, cannot read from %s\n", file);
+                OSReport("WaveBGInit: error, cannot read from %s\n", filename);
                 OSPanic(__FILE__, 567, "");
             }
             // The player can hold B while the intro loads to ask for the progressive scan prompt.
@@ -646,7 +644,8 @@ void WaveBGSimulateRippleGrid(void) {
 
 // TODO: registers only, in the four corner stores: the original keeps row0 in r30 and row1 in r8.
 // Tried: every declaration position, every order of the chained stores, an s16 height local with
-// separate stores (row1 in r8 but the height in a saved register), row1 or row0 inline, the permuter.
+// separate stores (row1 in r8 but the height in a saved register), row1 or row0 inline, the permuter,
+// x + row operand orders, `* RIPPLE_GRID_W` rows, an s32 height local (worse), rewrite_search (only s16 rows, worse).
 void WaveBGUpdateTitleScreen(void) {
     s32 blend;
     s32 step;
@@ -1814,8 +1813,9 @@ void DrawRippledTileOverlay(f32 rippleStrength, GXTexObj* glyphTex, s32 x, s32 y
     }
 }
 
-// TODO: scheduling and registers: the original computes the wobble t of each vertex before its wobble s, where
-// ours computes and stores s first, and the column counter and x swap registers.
+// TODO: registers only: the hoisted 16384.0f and 1.0f / 32768 swap f28 and f29, and one clamp temporary differs.
+// Tried: s and t written inline in the calls (as in WaveBGDrawVariantB, much worse), `dx * k` operand orders,
+// float declaration orders, rewrite_search.
 void WaveBG_DrawWaterMeshMaybe(void) {
     WaveCell* row;
     WaveCell* below;
@@ -1833,7 +1833,6 @@ void WaveBG_DrawWaterMeshMaybe(void) {
     f32 s;
     f32 tA;
     f32 tB;
-    f32 wobbleT;
     f32 fx;
 
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
@@ -1846,15 +1845,14 @@ void WaveBG_DrawWaterMeshMaybe(void) {
     GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
     GXSetVtxDesc(GX_VA_TEX1, GX_DIRECT);
     for (gy = 0; gy < RIPPLE_GRID_H - 1; gy++) {
+        row = &WaveBGRippleGrid[gy * RIPPLE_GRID_W];
         y = gy << 6;
         y1 = y + 0x40;
-        row = &WaveBGRippleGrid[gy * RIPPLE_GRID_W];
         tA = (f32)y / 6144.0f;
         tB = (f32)y1 / 6144.0f;
         below = row + RIPPLE_GRID_W;
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (RIPPLE_GRID_W + 1) * 2);
-        x = 0;
-        for (gx = 0; gx < RIPPLE_GRID_W + 1; gx++) {
+        for (gx = 0, x = 0; gx < RIPPLE_GRID_W + 1; gx++, x += 0x40) {
             fx = (f32)x / 8192.0f;
             dxA = (row[gx - 1].height - row[gx + 1].height) >> 1;
             dyA = (row[gx - RIPPLE_GRID_W].height - row[gx + RIPPLE_GRID_W].height) >> 1;
@@ -1865,8 +1863,7 @@ void WaveBG_DrawWaterMeshMaybe(void) {
             GXPosition3s16(x, 0, y);
             GXColor4u8(255, 255, 255, a);
             GXTexCoord2s16(16384.0f * s, 16384.0f * t);
-            wobbleT = 0.025f * SinTable[(lbl_80691094[1] + x) & 0xFFF];
-            GXTexCoord2s16(16384.0f * (s + 0.04f * SinTable[(lbl_80691094[0] + y) & 0xFFF]), 16384.0f * (t + wobbleT));
+            GXTexCoord2s16(16384.0f * (s + 0.04f * SinTable[(lbl_80691094[0] + y) & 0xFFF]), 16384.0f * (t + 0.025f * SinTable[(lbl_80691094[1] + x) & 0xFFF]));
             dxB = (below[gx - 1].height - below[gx + 1].height) >> 1;
             dyB = (below[gx - RIPPLE_GRID_W].height - below[gx + RIPPLE_GRID_W].height) >> 1;
             a = 255.0f * (dxB + dyB) / 1024 - 8.0f;
@@ -1876,8 +1873,7 @@ void WaveBG_DrawWaterMeshMaybe(void) {
             GXPosition3s16(x, 0, y1);
             GXColor4u8(255, 255, 255, a);
             GXTexCoord2s16(16384.0f * s, 16384.0f * t);
-            GXTexCoord2s16(16384.0f * (s + 0.04f * SinTable[(lbl_80691094[0] + y1) & 0xFFF]), 16384.0f * (t + wobbleT));
-            x += 0x40;
+            GXTexCoord2s16(16384.0f * (s + 0.04f * SinTable[(lbl_80691094[0] + y1) & 0xFFF]), 16384.0f * (t + 0.025f * SinTable[(lbl_80691094[1] + x) & 0xFFF]));
         }
     }
 }
@@ -1885,8 +1881,7 @@ void WaveBG_DrawWaterMeshMaybe(void) {
 // The title screen: the ripple grid drawn like WaveBG_DrawWaterMeshMaybe, with the ripples of each cell scaled
 // by a 4-bit mask (two masks per byte) that fades in or out with lbl_806910CC.
 // TODO: the original keeps the mask row offset of the second vertex, (row + 1) * RIPPLE_GRID_W, in its own register
-// (computed once per row from row), where ours adds 0x80 to the column's address; it also computes the wobble t
-// before the wobble s, as in WaveBG_DrawWaterMeshMaybe, and other registers follow.
+// (computed once per row from row), where ours adds 0x80 to the column's address, and other registers follow.
 void WaveBGDrawVariantA(void) {
     Mtx scale;
     Mtx rot;
@@ -1912,7 +1907,6 @@ void WaveBGDrawVariantA(void) {
     f32 s;
     f32 tA;
     f32 tB;
-    f32 wobbleT;
     f32 t0;
     f32 t1;
 
@@ -2076,8 +2070,7 @@ void WaveBGDrawVariantA(void) {
                 GXPosition3s16(x, 0, y);
                 GXColor4u8(255, 255, 255, a);
                 GXTexCoord2s16(16384.0f * s, 16384.0f * tA);
-                wobbleT = 0.025f * SinTable[(lbl_80691094[1] + x) & 0xFFF];
-                GXTexCoord2s16(16384.0f * (s + 0.04f * SinTable[(lbl_80691094[0] + y) & 0xFFF]), 16384.0f * (tA + wobbleT));
+                GXTexCoord2s16(16384.0f * (s + 0.04f * SinTable[(lbl_80691094[0] + y) & 0xFFF]), 16384.0f * (tA + 0.025f * SinTable[(lbl_80691094[1] + x) & 0xFFF]));
                 dx = (below[col - 1].height - below[col + 1].height) >> 1;
                 dy = (below[col - RIPPLE_GRID_W].height - below[col + RIPPLE_GRID_W].height) >> 1;
                 m = 15 - (((lbl_806910C8[(row + 1) * RIPPLE_GRID_W + col] >> shift) & 0xF) + offset);
@@ -2091,7 +2084,7 @@ void WaveBGDrawVariantA(void) {
                 GXPosition3s16(x, 0, y1);
                 GXColor4u8(255, 255, 255, a);
                 GXTexCoord2s16(16384.0f * s, 16384.0f * tB);
-                GXTexCoord2s16(16384.0f * (s + 0.04f * SinTable[(lbl_80691094[0] + y1) & 0xFFF]), 16384.0f * (tB + wobbleT));
+                GXTexCoord2s16(16384.0f * (s + 0.04f * SinTable[(lbl_80691094[0] + y1) & 0xFFF]), 16384.0f * (tB + 0.025f * SinTable[(lbl_80691094[1] + x) & 0xFFF]));
                 x += 0x40;
             }
         }
