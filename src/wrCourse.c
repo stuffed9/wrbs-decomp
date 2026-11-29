@@ -60,7 +60,6 @@ void InitCourseNST(u8 course) {
     CourseEnvHeader* header;
     u32* offsets;
     Scene* scene;
-    GeomStruct* obj;
     u32 courseSceneOffset;
     u32 reflectionSceneOffset;
     u32 texPaletteOffset;
@@ -85,6 +84,8 @@ void InitCourseNST(u8 course) {
     s32 m;
     s32 i;
     s32 j;
+    s32 l;
+    GeomStruct* obj;
 
     s32 passA;
     s32 passB;
@@ -336,8 +337,6 @@ void InitCourseNST(u8 course) {
                 }
             }
             for (j = 0; j < obj->numSubMeshes - 1; j++) {
-                s32 l;
-
                 for (l = j + 1; l < obj->numSubMeshes; l++) {
                     s32 idxA = obj->subMeshes[j].materialIdx;
                     s32 idxB = obj->subMeshes[l].materialIdx;
