@@ -263,18 +263,22 @@ void InitRaceLayoutFromEnvFile(void) {
     LoadRaceBreakablesFromBlock((JumpsObjectsBlockHeader*)((u8*)courseEnvFileContents[0].addr + objectsOffset));
 }
 
-// TODO: after each loop the original re-reads RacingLineLapNNumBuoys for the last buoy's index (ours reuses lapN),
-// keeps the array base in a register with a copy that walks the loop (`addi r5, r4, 0`), and saves r22 too.
-// A `Buoy* buoy` walking the array (16 to 18 structural lines) or set to &Array[i] in the loop (125) is worse.
 void LoadRaceBuoysFromBlock(s16* block) {
+    s16* rec;
     s16 i;
-    s16 first = *block;
-    s32 stride = 4;
+    s16 x;
+    s16 z;
+    s16 subtype;
+    s16 yaw;
+    s16 halfWidth;
+    s16 gateAngle;
+    s16 first;
     s16 numLaps;
     s16 lap1;
     s16 lap2;
     s16 lap3;
-    s16* rec;
+    s32 stride = 4;
+    Buoy* buoys;
 
     RacingLineLap1NumBuoys = RacingLineLap2NumBuoys = RacingLineLap3NumBuoys = 0;
     StartFinishBuoyIndex = Type5BuoyIndex = 0;
@@ -287,8 +291,8 @@ void LoadRaceBuoysFromBlock(s16* block) {
         stride = 6;
         rec++;
     }
-    lap1 = rec[1];
     numLaps = rec[0];
+    lap1 = rec[1];
     lap2 = rec[2];
     lap3 = rec[3];
     rec += 4;
@@ -297,13 +301,12 @@ void LoadRaceBuoysFromBlock(s16* block) {
     RacingLineLap3NumBuoys = lap3;
 
     if (lap1 > 0 && numLaps >= 1) {
+        buoys = RacingLineLap1BuoyArray;
         for (i = 0; i < lap1; i++) {
-            s16 x = rec[0];
-            s16 z = rec[1];
-            s16 subtype = rec[2];
-            s16 yaw = rec[3];
-            s16 halfWidth;
-            s16 gateAngle;
+            x = rec[0];
+            z = rec[1];
+            subtype = rec[2];
+            yaw = rec[3];
             if (first < 0) {
                 halfWidth = rec[4];
                 gateAngle = rec[5];
@@ -311,35 +314,34 @@ void LoadRaceBuoysFromBlock(s16* block) {
                 halfWidth = 250;
                 gateAngle = yaw - 90.0f;
             }
-            RacingLineLap1BuoyArray[i].halfWidthMaybe = halfWidth;
-            RacingLineLap1BuoyArray[i].angle_0x110 = gateAngle;
-            RacingLineLap1BuoyArray[i].gateDirX = SinTable[(s32)((4096 / 360.0f) * gateAngle) & 0xFFF];
-            RacingLineLap1BuoyArray[i].gateDirZ = SinTable[((s32)((4096 / 360.0f) * gateAngle) + 0x400) & 0xFFF];
-            RacingLineLap1BuoyArray[i].initPosition.x = x;
-            RacingLineLap1BuoyArray[i].initPosition.y = z;
-            RacingLineLap1BuoyArray[i].subtypeMaybe = subtype;
-            RacingLineLap1BuoyArray[i].yawDeg = yaw;
-            RacingLineLap1BuoyArray[i].rawNextIdx = i + 1;
-            RacingLineLap1BuoyArray[i].field27_0xd2 = -1;
-            RacingLineLap1BuoyArray[i].forwardDirXZ.x = SinTable[(s32)((4096 / 360.0f) * yaw) & 0xFFF];
-            RacingLineLap1BuoyArray[i].forwardDirXZ.y = SinTable[((s32)((4096 / 360.0f) * yaw) + 0x400) & 0xFFF];
-            if (RacingLineLap1BuoyArray[i].subtypeMaybe == 3) {
+            buoys[i].halfWidthMaybe = halfWidth;
+            buoys[i].angle_0x110 = gateAngle;
+            buoys[i].gateDirX = SinTable[(s32)((4096 / 360.0f) * gateAngle) & 0xFFF];
+            buoys[i].gateDirZ = SinTable[((s32)((4096 / 360.0f) * gateAngle) + 0x400) & 0xFFF];
+            buoys[i].initPosition.x = x;
+            buoys[i].initPosition.y = z;
+            buoys[i].subtypeMaybe = subtype;
+            buoys[i].yawDeg = yaw;
+            buoys[i].rawNextIdx = i + 1;
+            buoys[i].field27_0xd2 = -1;
+            buoys[i].forwardDirXZ.x = SinTable[(s32)((4096 / 360.0f) * yaw) & 0xFFF];
+            buoys[i].forwardDirXZ.y = SinTable[((s32)((4096 / 360.0f) * yaw) + 0x400) & 0xFFF];
+            if (buoys[i].subtypeMaybe == 3) {
                 StartFinishBuoyIndex = i;
             }
             rec += stride;
         }
-        RacingLineLap1BuoyArray[RacingLineLap1NumBuoys - 1].rawNextIdx = 0;
+        buoys[RacingLineLap1NumBuoys - 1].rawNextIdx = 0;
         InitBuoys_800c0688(RacingLineLap1BuoyArray, RacingLineLap1NumBuoys);
     }
 
     if (lap2 > 0 && numLaps > 1) {
+        buoys = RacingLineLap2BuoyArray;
         for (i = 0; i < lap2; i++) {
-            s16 x = rec[0];
-            s16 z = rec[1];
-            s16 subtype = rec[2];
-            s16 yaw = rec[3];
-            s16 halfWidth;
-            s16 gateAngle;
+            x = rec[0];
+            z = rec[1];
+            subtype = rec[2];
+            yaw = rec[3];
             if (first < 0) {
                 halfWidth = rec[4];
                 gateAngle = rec[5];
@@ -347,32 +349,31 @@ void LoadRaceBuoysFromBlock(s16* block) {
                 halfWidth = 250;
                 gateAngle = yaw - 90.0f;
             }
-            RacingLineLap2BuoyArray[i].halfWidthMaybe = halfWidth;
-            RacingLineLap2BuoyArray[i].angle_0x110 = gateAngle;
-            RacingLineLap2BuoyArray[i].gateDirX = SinTable[(s32)((4096 / 360.0f) * gateAngle) & 0xFFF];
-            RacingLineLap2BuoyArray[i].gateDirZ = SinTable[((s32)((4096 / 360.0f) * gateAngle) + 0x400) & 0xFFF];
-            RacingLineLap2BuoyArray[i].initPosition.x = x;
-            RacingLineLap2BuoyArray[i].initPosition.y = z;
-            RacingLineLap2BuoyArray[i].subtypeMaybe = subtype;
-            RacingLineLap2BuoyArray[i].yawDeg = yaw;
-            RacingLineLap2BuoyArray[i].rawNextIdx = i + 1;
-            RacingLineLap2BuoyArray[i].field27_0xd2 = -1;
-            RacingLineLap2BuoyArray[i].forwardDirXZ.x = SinTable[(s32)((4096 / 360.0f) * yaw) & 0xFFF];
-            RacingLineLap2BuoyArray[i].forwardDirXZ.y = SinTable[((s32)((4096 / 360.0f) * yaw) + 0x400) & 0xFFF];
+            buoys[i].halfWidthMaybe = halfWidth;
+            buoys[i].angle_0x110 = gateAngle;
+            buoys[i].gateDirX = SinTable[(s32)((4096 / 360.0f) * gateAngle) & 0xFFF];
+            buoys[i].gateDirZ = SinTable[((s32)((4096 / 360.0f) * gateAngle) + 0x400) & 0xFFF];
+            buoys[i].initPosition.x = x;
+            buoys[i].initPosition.y = z;
+            buoys[i].subtypeMaybe = subtype;
+            buoys[i].yawDeg = yaw;
+            buoys[i].rawNextIdx = i + 1;
+            buoys[i].field27_0xd2 = -1;
+            buoys[i].forwardDirXZ.x = SinTable[(s32)((4096 / 360.0f) * yaw) & 0xFFF];
+            buoys[i].forwardDirXZ.y = SinTable[((s32)((4096 / 360.0f) * yaw) + 0x400) & 0xFFF];
             rec += stride;
         }
-        RacingLineLap2BuoyArray[RacingLineLap2NumBuoys - 1].rawNextIdx = 0;
+        buoys[RacingLineLap2NumBuoys - 1].rawNextIdx = 0;
         InitBuoys_800c0688(RacingLineLap2BuoyArray, RacingLineLap2NumBuoys);
     }
 
     if (lap3 > 0 && numLaps > 2) {
+        buoys = RacingLineLap3BuoyArray;
         for (i = 0; i < lap3; i++) {
-            s16 x = rec[0];
-            s16 z = rec[1];
-            s16 subtype = rec[2];
-            s16 yaw = rec[3];
-            s16 halfWidth;
-            s16 gateAngle;
+            x = rec[0];
+            z = rec[1];
+            subtype = rec[2];
+            yaw = rec[3];
             if (first < 0) {
                 halfWidth = rec[4];
                 gateAngle = rec[5];
@@ -380,21 +381,21 @@ void LoadRaceBuoysFromBlock(s16* block) {
                 halfWidth = 250;
                 gateAngle = yaw - 90.0f;
             }
-            RacingLineLap3BuoyArray[i].halfWidthMaybe = halfWidth;
-            RacingLineLap3BuoyArray[i].angle_0x110 = gateAngle;
-            RacingLineLap3BuoyArray[i].gateDirX = SinTable[(s32)((4096 / 360.0f) * gateAngle) & 0xFFF];
-            RacingLineLap3BuoyArray[i].gateDirZ = SinTable[((s32)((4096 / 360.0f) * gateAngle) + 0x400) & 0xFFF];
-            RacingLineLap3BuoyArray[i].initPosition.x = x;
-            RacingLineLap3BuoyArray[i].initPosition.y = z;
-            RacingLineLap3BuoyArray[i].subtypeMaybe = subtype;
-            RacingLineLap3BuoyArray[i].yawDeg = yaw;
-            RacingLineLap3BuoyArray[i].rawNextIdx = i + 1;
-            RacingLineLap3BuoyArray[i].field27_0xd2 = -1;
-            RacingLineLap3BuoyArray[i].forwardDirXZ.x = SinTable[(s32)((4096 / 360.0f) * yaw) & 0xFFF];
-            RacingLineLap3BuoyArray[i].forwardDirXZ.y = SinTable[((s32)((4096 / 360.0f) * yaw) + 0x400) & 0xFFF];
+            buoys[i].halfWidthMaybe = halfWidth;
+            buoys[i].angle_0x110 = gateAngle;
+            buoys[i].gateDirX = SinTable[(s32)((4096 / 360.0f) * gateAngle) & 0xFFF];
+            buoys[i].gateDirZ = SinTable[((s32)((4096 / 360.0f) * gateAngle) + 0x400) & 0xFFF];
+            buoys[i].initPosition.x = x;
+            buoys[i].initPosition.y = z;
+            buoys[i].subtypeMaybe = subtype;
+            buoys[i].yawDeg = yaw;
+            buoys[i].rawNextIdx = i + 1;
+            buoys[i].field27_0xd2 = -1;
+            buoys[i].forwardDirXZ.x = SinTable[(s32)((4096 / 360.0f) * yaw) & 0xFFF];
+            buoys[i].forwardDirXZ.y = SinTable[((s32)((4096 / 360.0f) * yaw) + 0x400) & 0xFFF];
             rec += stride;
         }
-        RacingLineLap3BuoyArray[RacingLineLap3NumBuoys - 1].rawNextIdx = 0;
+        buoys[RacingLineLap3NumBuoys - 1].rawNextIdx = 0;
         InitBuoys_800c0688(RacingLineLap3BuoyArray, RacingLineLap3NumBuoys);
     }
 }
@@ -581,7 +582,8 @@ void InitCourseOutBuoyArray(void) {
 // TODO: 51 lines, 5 with registers masked: the original computes `def` before `buoy`, and the rest is registers.
 // Tried: every declaration order that compiles, rewrite_search (its leads re-read the first def, which is wrong),
 // the globals read again in the def initializer, int locals, a row pointer, separate assignments (49 lines,
-// same shape), 3 minutes of permuter (its best moves buoy++ into the break, which changes the logic).
+// same shape), 3 minutes of permuter (its best moves buoy++ into the break, which changes the logic),
+// `type` at function scope (no change), the statements in the asm's load order with def last (worse).
 void AddCourseOutBuoys_ByDifficulty(void) {
     s16 difficulty = CourseDifficulty;
     s16 course = CourseId;
@@ -702,7 +704,9 @@ void InitCourseAABBListsAndStartGridSide(void) {
 // float temps of the type 0/1 branch are colored differently; rewrite_search found nothing plausible.
 // In the lane loop the original also keeps j and k in r28 and r26 with every volatile register in use. Also tried, none
 // better: the last loop counted with k, j or idx, the chain searches counting with j, numBuoys for the lane loop's
-// bound or k, no n local, every order of x1 z1 x2 z2, x3 and z3 locals, `x1 + b->position.x`.
+// bound or k, no n local, every order of x1 z1 x2 z2, x3 and z3 locals, `x1 + b->position.x`, x1..z2 at function
+// scope, the lane loop as an inline helper taking n (its copy is propagated away), a block-local copy of n for the
+// lane loop, `n = numBuoys;` again before it.
 void InitBuoys_800c0688(Buoy* buoys, s16 numBuoys) {
     s32 i;
     s32 j;
@@ -1358,10 +1362,8 @@ void LoadJumpsOldFile(void) {
     LoadFileAsync(filename, &courseEnvFileContents[9], &courseEnvFileInfo[9], LoadFileCallback);
 }
 
-// TODO: file, geoOffset and texOffset are in r5, r3, r6; the original has r4, r6, r7. The padding may be a missing inline.
-// Tried: a SetQvFromFile(qv, file) inline (no frame cost, same registers), u8* file, s32 offsets, swapped loads.
 void InitJumpQv(void) {
-    u32* file;
+    u32* offsets;
     u32 geoOffset;
     u32 texOffset;
 
@@ -1370,12 +1372,12 @@ void InitJumpQv(void) {
     if (IsStuntMode != 0 || (GameKind_80690fe6 != 4 && lbl_80171770[CourseId] == 0)) {
         return;
     }
-    file = courseEnvFileContents[9].addr;
-    geoOffset = file[1];
-    texOffset = file[2];
-    JumpGeometryQvStruct.scenePtr = (Scene*)((u8*)file + geoOffset);
+    offsets = (u32*)courseEnvFileContents[9].addr + 1;
+    geoOffset = *offsets++;
+    texOffset = *offsets;
+    JumpGeometryQvStruct.scenePtr = (Scene*)((u8*)courseEnvFileContents[9].addr + geoOffset);
     JumpGeometryQvStruct.sceneSizeBytes = texOffset - geoOffset;
-    JumpGeometryQvStruct.texPalette = (TEXPalettePtr)((u8*)file + texOffset);
+    JumpGeometryQvStruct.texPalette = (TEXPalettePtr)((u8*)courseEnvFileContents[9].addr + texOffset);
     UnpackTexPalette(JumpGeometryQvStruct.texPalette);
     QvLoadMode = 3;
     if (QvInitDynamicNODVDLOAD(&JumpGeometryQvStruct) < 0) {

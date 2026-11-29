@@ -98,6 +98,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   MWCC knows a store to a member of a global array can't change another global, but a store through `(f32*)` may alias anything.
   Seen here: `((f32*)CurrentShots[PlayerWindowToRender].nextShots)[0] = ...` reloads `PlayerWindowToRender` and rebuilds `Cameras[...]` before the next line like the original; the same store to an `f32` member of an anonymous union over `nextShots` didn't (UpdateCameraMode12, 29 wrong lines to 12, the rest frame-only).
   So two types at one offset, written like this, is not evidence for a union.
+- **A global reloaded after a loop that fills a global array, where ours reuses the local stored into it, with the array base kept in a register and walked by a copy (`addi r5, r4, 0`), is a pointer local to the array.**
+  Stores through `buoys[i]` may change the global where stores to `Array[i]` can't, and `buoys[n - 1]` after the loop reuses the base register.
+  Seen here: `buoys = RacingLineLap1BuoyArray;` before the loop, then `buoys[i].field = ...` and `buoys[RacingLineLap1NumBuoys - 1].rawNextIdx = 0;` (LoadRaceBuoysFromBlock, 228 masked wrong lines to 65, then registers only); a pointer that walks the array or `&Array[i]` in the loop was worse.
 - **A field of an array element loaded twice around a store to a global, where ours keeps the first load, is read through a pointer local to the element.**
   A store to a global can't change `Array[i].field`, but it may change `p->field`.
   Seen here: `qv = &AnimalQvStructArray[animalIdx]; scene = qv->scenePtr; CurTexPalette = qv->texPalette; CurScenePtr = qv->scenePtr;` loaded `scenePtr` again for `CurScenePtr` like the original, where `AnimalQvStructArray[animalIdx].scenePtr` reused the register of `scene` (DrawAnimalModel, 13 wrong lines to 8, registers only left).
