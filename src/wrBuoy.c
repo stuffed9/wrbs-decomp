@@ -1319,12 +1319,17 @@ void FreeDeformableObjects(void) {
     }
 }
 
-// TODO: float registers, and the loops over the vertices are addressed another way.
+// TODO: registers, and the last vertex loop: the original builds its update pointer with
+// `mulli r0, j, 12; add` like the first loop (the reaching def of j is not a plain `li`), ours folds it to `mr`.
+// The frame is 8 bytes short without the pad (167 wrong lines to 93); inlines that read update[j] or return
+// the wave height also fill it but change nothing else. Tried: declaration orders and types, x/z swapped
+// (fixes f21/f22, costs elsewhere), no x/z locals, named 70/15/40 constants, rewrite_search, permuter.
 void UpdateDeformableObjVertHeights(void) {
     s16 i;
     Scene* scene = DeformableGeometryQvStruct.scenePtr;
     f32 playerX = JetSkis[0].collisionProbesMaybe[2].pos.x;
     f32 playerZ = JetSkis[0].collisionProbesMaybe[2].pos.z;
+    PAD_STACK(8);
 
     for (i = 0; i < scene->numObjects; i++) {
         GeomStruct* geom = (GeomStruct*)scene->objectPtrArray[i];
