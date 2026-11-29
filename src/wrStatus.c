@@ -793,40 +793,39 @@ void DrawRacersBehindIndicatorsHUD(void) {
 
 #define FABS(x) ((x) >= 0.0f ? (x) : -(x))
 
+// Moves `cur` `speed` units toward `target`, and snaps to it when it is closer than that.
+// fabricated name and signature; the snaps reuse the target's register, a copy that MWCC only coalesces for temps.
+static s32 StepToward(s32 target, s32 cur, f32 speed) {
+    f32 diff;
+    f32 step;
+
+    diff = target - cur;
+    if (FABS(diff) < 1e-5f) {
+        return target;
+    }
+    step = diff > 0.0f ? speed : -speed;
+    if (FABS(diff) < FABS(step)) {
+        return target;
+    }
+    return cur + step;
+}
+
 // Draws the turbo meter of player `player`: the gauge, one pip per 15 points of meter that the shown value has
 // (moving 7 points per frame toward the real one), and the "TURBO" sign, which blinks while the turbo is on.
-// TODO: registers: the original loads the turbo meter straight into the register that it stores (ours copies it
-// with `mr` in both snap branches), negates `diff` in place in the last FABS, and has `player` in r28 (r29 here).
-// Starting `shown` from the displayed value (`shown += step`) fixed the load order and the `fadds` operands.
-// Tried one `meter` local (alone and with this), stores in each branch, decl orders, `diff = FABS(diff);` before
-// the second test, `FABS(step) > FABS(diff)`, `step + Hud...`, `shown` set to the meter first with the snap
-// branches inverted or empty, a ternary, and a `StepToward(target, cur, speed)` inline (all worse or the same).
+// TODO: registers only (17 lines): `player` is in r28 in the original (r29 here), and the loop's 0x4330 constant
+// shares r31 with the pool base where ours gives r31 to `&lbl_80633240[player]`. The same code with
+// DrawTurboMultiplayerHUD's colouring matches there; rewrite_search found nothing.
 void DrawTurboHUD(s32 player) {
     static u16 signAlphaFalling = TRUE;
     static u16 signAlpha = 255;
     static u16 blinkFrames;
-    s32 shown;
-    f32 step;
-    f32 diff;
     u32 i;
 
     MessageSpritePtr->descriptor = 39;
     MessageSpritePtr->alpha = 255;
     DrawSpriteUntinted(MessageSpritePtr, 445.0f, 383.0f);
     if (TransitionStateMaybe == -1) {
-        shown = HudDisplayedTurboMeter[player];
-        diff = JetSkis[player].turboMeter - shown;
-        if (FABS(diff) < 1e-5f) {
-            shown = JetSkis[player].turboMeter;
-        } else {
-            step = diff > 0.0f ? 7.0f : -7.0f;
-            if (FABS(diff) < FABS(step)) {
-                shown = JetSkis[player].turboMeter;
-            } else {
-                shown += step;
-            }
-        }
-        HudDisplayedTurboMeter[player] = shown;
+        HudDisplayedTurboMeter[player] = StepToward(JetSkis[player].turboMeter, HudDisplayedTurboMeter[player], 7.0f);
     }
     lbl_80633240[player] = HudDisplayedTurboMeter[player] / 15;
     if (lbl_80633240[player] > 5) {
@@ -1756,7 +1755,8 @@ void DrawChampionshipRaceHUD(s32 window) {
 // Draws the time attack HUD of player `window`: the lap and the total time, the lap times, the split, the buoy
 // miss markers and the turbo meter.
 // TODO: 3 lines: the original indexes lbl_802E3794 with the BuoyMissSlideFrames it loads for the `!= 0` check,
-// where ours reuses `frames` (as an index or not; without the `frames` local everything moves).
+// where ours reuses `frames` (as an index or not; without the `frames` local everything moves). Also tried: the
+// index in `i` (set before the row reads, or in the condition), and `i = BuoyMissSlideFrames[window]` (6 to 13).
 void DrawTimeAttackRaceHUD(s32 window) {
     RaceContext* ctx;
     s32 i;
@@ -1916,18 +1916,15 @@ void DrawStuntModeRaceHUD(s32 player) {
 
 // Steps the head icon of racer `player` in the rank grid: it pulses when it arrives in a slot, and when the racer's
 // rank changes it waits 4 frames, then slides one slot at a time towards the new rank.
-// TODO: the slides have DrawTurboHUD's differences: `diff` negated in place in the last FABS, and the target
-// copied with `mr` in both snap branches (the original loads it straight into the stored register). Tried
-// `diff = FABS(diff);` before the test (computes it before FABS(step)), as an assignment in the condition, the
-// test swapped, `shown` set to the target first with empty snap branches, `u16`/`s16` types and decl orders.
+// TODO: frame only (46 lines, all r1 offsets): every instruction and register matches, but the frame is 0x30
+// against 0x20, the slots of StepToward's four return values (an inline's result always gets a temp, see
+// `expand_inline_calls` in CInline.c). Written out with named locals, the frame matches but the first slide
+// copies the target with `mr` and doesn't negate `diff` in place, and the later slides colour other registers
+// (35 lines): those copies coalesce only for temps, which the four slides with locals can't all be. Void inlines
+// (per axis with a pointer, or one per slide) cost 4 bytes each too and change the registers.
 // The `return`s of states 4 and 5 give the original's jump table (MWCC needs 8 case ranges); what these states are
 // is unknown.
 void UpdateHeadIconGridAnim(s32 player) {
-    f32 diff;
-    f32 step;
-    s32 shown;
-    s32 cur;
-
     switch (HeadIconGridAnims[player].state) {
     case 0:
     case 1:
@@ -1986,32 +1983,10 @@ void UpdateHeadIconGridAnim(s32 player) {
         }
         break;
     case 2:
-        cur = HeadIconGridAnims[player].x;
-        diff = HeadIconGridAnims[player].targetX - cur;
-        if (FABS(diff) < 1e-5f) {
-            shown = HeadIconGridAnims[player].targetX;
-        } else {
-            step = diff > 0.0f ? 4.0f : -4.0f;
-            if (FABS(diff) < FABS(step)) {
-                shown = HeadIconGridAnims[player].targetX;
-            } else {
-                shown = cur + step;
-            }
-        }
-        HeadIconGridAnims[player].x = shown;
-        cur = HeadIconGridAnims[player].y;
-        diff = HeadIconGridAnims[player].targetY - cur;
-        if (FABS(diff) < 1e-5f) {
-            shown = HeadIconGridAnims[player].targetY;
-        } else {
-            step = diff > 0.0f ? 4.0f : -4.0f;
-            if (FABS(diff) < FABS(step)) {
-                shown = HeadIconGridAnims[player].targetY;
-            } else {
-                shown = cur + step;
-            }
-        }
-        HeadIconGridAnims[player].y = shown;
+        HeadIconGridAnims[player].x =
+            StepToward(HeadIconGridAnims[player].targetX, HeadIconGridAnims[player].x, 4.0f);
+        HeadIconGridAnims[player].y =
+            StepToward(HeadIconGridAnims[player].targetY, HeadIconGridAnims[player].y, 4.0f);
         if (HeadIconGridAnims[player].x == HeadIconGridAnims[player].targetX &&
             HeadIconGridAnims[player].y == HeadIconGridAnims[player].targetY) {
             HeadIconGridAnims[player].state = 1;
@@ -2021,32 +1996,10 @@ void UpdateHeadIconGridAnim(s32 player) {
         }
         break;
     case 3:
-        cur = HeadIconGridAnims[player].x;
-        diff = HeadIconGridAnims[player].targetX - cur;
-        if (FABS(diff) < 1e-5f) {
-            shown = HeadIconGridAnims[player].targetX;
-        } else {
-            step = diff > 0.0f ? 4.0f : -4.0f;
-            if (FABS(diff) < FABS(step)) {
-                shown = HeadIconGridAnims[player].targetX;
-            } else {
-                shown = cur + step;
-            }
-        }
-        HeadIconGridAnims[player].x = shown;
-        cur = HeadIconGridAnims[player].y;
-        diff = HeadIconGridAnims[player].targetY - cur;
-        if (FABS(diff) < 1e-5f) {
-            shown = HeadIconGridAnims[player].targetY;
-        } else {
-            step = diff > 0.0f ? 4.0f : -4.0f;
-            if (FABS(diff) < FABS(step)) {
-                shown = HeadIconGridAnims[player].targetY;
-            } else {
-                shown = cur + step;
-            }
-        }
-        HeadIconGridAnims[player].y = shown;
+        HeadIconGridAnims[player].x =
+            StepToward(HeadIconGridAnims[player].targetX, HeadIconGridAnims[player].x, 4.0f);
+        HeadIconGridAnims[player].y =
+            StepToward(HeadIconGridAnims[player].targetY, HeadIconGridAnims[player].y, 4.0f);
         if (HeadIconGridAnims[player].x == HeadIconGridAnims[player].targetX &&
             HeadIconGridAnims[player].y == HeadIconGridAnims[player].targetY) {
             HeadIconGridAnims[player].state = 1;
@@ -2580,15 +2533,10 @@ void DrawBuoyMissMarkersHUD(s32 player) {
 
 // Draws the turbo meter of one split screen window at (x, y): the windows on the left (layouts 0 and 1) have it on
 // the right side.
-// TODO: the turbo smoothing has DrawTurboHUD's differences (the meter copied with `mr`, `diff` not negated in place
-// in the last FABS); see the TODO there for what was tried.
 void DrawTurboMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
     static u16 signAlphaFalling = TRUE;
     static u16 signAlpha = 255;
     static u16 blinkFrames;
-    s32 shown;
-    f32 step;
-    f32 diff;
     s32 i;
     s32 yOffset;
 
@@ -2605,19 +2553,7 @@ void DrawTurboMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
         DrawSpriteScaledCentered(MessageSpritePtr, x + 155, y + 185 + yOffset, 0.75f, 0.75f);
     }
     if (TransitionStateMaybe == -1) {
-        shown = HudDisplayedTurboMeter[player];
-        diff = JetSkis[player].turboMeter - shown;
-        if (FABS(diff) < 1e-5f) {
-            shown = JetSkis[player].turboMeter;
-        } else {
-            step = diff > 0.0f ? 7.0f : -7.0f;
-            if (FABS(diff) < FABS(step)) {
-                shown = JetSkis[player].turboMeter;
-            } else {
-                shown += step;
-            }
-        }
-        HudDisplayedTurboMeter[player] = shown;
+        HudDisplayedTurboMeter[player] = StepToward(JetSkis[player].turboMeter, HudDisplayedTurboMeter[player], 7.0f);
     }
     lbl_80633240[player] = HudDisplayedTurboMeter[player] / 15;
     if (lbl_80633240[player] > 5) {
@@ -3592,13 +3528,14 @@ void DrawMultiplayerHUDs(void) {
 // Checks whether each human player goes the wrong way (facing back along the course: red arrow) or misses a buoy
 // (heading to a buoy that isn't one of the last two passed: green arrow), and places the 3D arrow that points to the
 // next buoy in front of the player's camera.
-// TODO: the original tests nextBuoy with `cmpwi`, not `extsh.`: `(s32)ctx->nextBuoy != 0` gives it, and then
-// with `Buoy*`-free indexing `TrackBuoyArray[nearest]` in the plane test the GPRs match but f0-f3 rotate there;
-// with `buoy` (as here) NumBuoys and the buoy pointer swap r3 and r4. An inline helper for the wraps breaks the frame.
+// TODO: 15 lines. The original tests nextBuoy with `cmpwi`, not `extsh.` (`(s32)ctx->nextBuoy != 0` gives it, 13),
+// and in the plane test of `nearest` its f0-f3 rotate (indexing, as in the plane test of buoy 0, fixed its GPRs; an
+// inline for the plane distance breaks the frame). An inline helper for the wraps breaks the frame too.
 // TODO: the three wraps written as `prev = ctx->nextBuoy - 1; prev = ctx->nextBuoy != 0 ? prev : NumBuoys - 1;`
 // (the same for `prev2`) and `nearest = --nearest >= 0 ? nearest : NumBuoys - 1;` gave the original's `subi` before
-// the branch and `subic.` on `nearest` (8 wrong lines, 18 with the if/else here), but `x = cond ? x : y` and a double
-// modification are not plausible source: find a plainer spelling.
+// the branch and `subic.` on `nearest` (8 wrong lines when the if/else gave 18), but `x = cond ? x : y` and a double
+// modification are not plausible source: find a plainer spelling. Plain ternaries, `if (prev < 0)` and
+// `if (--nearest < 0)` are worse.
 void UpdateWrongWayArrow(void) {
     s32 i;
     s32 j;
@@ -3657,9 +3594,8 @@ void UpdateWrongWayArrow(void) {
                 }
             }
         }
-        buoy = &TrackBuoyArray[nearest];
-        if (buoy->forwardDirXZ.x * jetski->position.x + buoy->forwardDirXZ.y * jetski->position.z +
-                buoy->forwardPlaneD <
+        if (TrackBuoyArray[nearest].forwardDirXZ.x * jetski->position.x +
+                TrackBuoyArray[nearest].forwardDirXZ.y * jetski->position.z + TrackBuoyArray[nearest].forwardPlaneD <
             0.0f) {
             nearest = nearest - 1 >= 0 ? nearest - 1 : NumBuoys - 1;
         }
