@@ -6,7 +6,7 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-242 functions: 0 open, 137 improved, 105 stuck, 0 data-blocked.
+243 functions: 0 open, 138 improved, 105 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -42,6 +42,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrParticleTypes | DrawRainParticles | 20 | struct | 4 | 0x550 | 2 | 2026-11-28 | improved |  | registers only |
 | wrMainMenu | DrawWeatherSelectorFadeIn | 36 | struct | 4 | 0x61C | 2 | 2026-11-29 | improved |  | extsh'd i copy |
 | waveBG | WaveBGDrawVariantB | 107 | struct | 4 | 0xD60 | 2 | 2026-11-28 | improved |  | TODO in the source |
+| wrjetski | ApplyForcesAndStepJetSkiPhysics | 4 | regs |  | 0x18FC | 2 | 2026-11-29 | improved |  | registers only: s *= s; in-test assignment rejected |
 | wrRaceSfx | UpdateRaceSfx | 25 | struct | 5 | 0xCDC | 2 | 2026-11-29 | improved |  | rank loop lhau vs lha+addi, then regs; stack pads |
 | wave | WaveGenInit | 131 | struct | 5 | 0x139C | 2 | 2026-11-29 | improved |  | registers, extsh. test |
 | wrMainMenu | GetCourseMovieFilePath | 16 | struct | 6 | 0x1C4 | 2 | 2026-11-27 | improved |  | lwzx vs add+lwz only |
@@ -241,7 +242,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrStatus | UpdateCourseOutCountdown | 27 | struct | 8 | 0x2B8 | 3 | 2026-11-29 | stuck |  | TODO in the source |
 | wrAnim | ConstrainPoseSegmentLengthMaybe | 79 | struct | 10 | 0x2A8 | 3 | 2026-11-29 | stuck |  | bone pointer locals 79 to 73, not kept |
 | wrEffects | UpdateJetSkiNozzleJet | 136 | struct | 10 | 0x8A0 | 3 | 2026-11-29 | stuck |  | float registers rotated, extra fmr |
-| wrCollision | CollideProbeWithBreakableSpheres | 11 | regs |  | 0x2D0 | 3 | 2026-11-29 | stuck |  | float registers only: pen register |
 | wrResult | DrawChampionshipResultsScreen | 11 | regs |  | 0x530 | 3 | 2026-11-29 | stuck |  | registers only: color/rank r18/r19 |
 | wrRaceSfx | EvalSfxCurve | 13 | regs |  | 0x150 | 3 | 2026-11-29 | stuck |  | registers or scheduling only |
 | wrBuoy | PrepareBreakables | 30 | struct | 13 | 0x388 | 3 | 2026-11-29 | stuck |  | shared-locals idea didn't help |
@@ -252,3 +252,4 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrAudioVisualizer | AudioVisualizerDrawLine | 90 | struct | 25 | 0x1B8 | 3 | 2026-11-29 | stuck |  | structure differs; 87 to 90 from texel offset fix |
 | wrCollision | CheckCollisionWithBreakables | 29 | struct | 3 | 0xC2C | 4 | 2026-11-29 | improved |  | 3 lines regs masked: side/across fmr, kind 4 regs, extsh |
 | wrAudioVisualizer | AudioVisualizerUpdateBlurWaveform | 80 | struct | 9 | 0x2B8 | 4 | 2026-11-29 | improved | blur-loops | nine-term sum order (texel offset fix) |
+| wrCollision | CollideProbeWithBreakableSpheres | 12 | struct | 1 | 0x2D0 | 4 | 2026-11-29 | stuck |  | float regs: push fmr; nested assignment rejected |

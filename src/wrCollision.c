@@ -1411,7 +1411,8 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
 
 // The other objects (not breakables, rings or jumps) that have a collision sphere. Kind 10 doesn't move, the
 // others are pushed away.
-// TODO: float registers only (11 lines): the original has pen in the sqrt's register (f3, colored before the
+// TODO: float registers only (12 lines): `pen -= (push = pen * k);` removes push's fmr (11) but is a fakematch.
+// The original has pen in the sqrt's register (f3, colored before the
 // else branch's pen * d temps). push = pen before the if gives pen f3 but copies push in both paths (12); pen as a
 // later web of dist/distSq/rr/inv, an inline helper for the breakable's push, (pen - push) written at each use:
 // all worse. The permuter found only noise. Also no better: the two sums as dist and distSq each assigned in its
@@ -1467,7 +1468,8 @@ void CollideProbeWithBreakableSpheres(s16 playerId, JetSki* jetSki, JetSkiCollis
             push = pen;
         } else {
             jetSki->impactSfxMaybe = breakable->kind == 9 ? 0xA6 : 0xD;
-            pen -= (push = pen * lbl_806908BC);
+            push = pen * lbl_806908BC;
+            pen -= push;
             breakable->position.x -= pen * dx;
             breakable->position.y -= pen * dy;
             breakable->position.z -= pen * dz;

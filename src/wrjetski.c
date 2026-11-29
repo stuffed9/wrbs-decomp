@@ -270,6 +270,8 @@ static inline void ApplyLowSpeedYaw(JetSki* jetSki) {
 
 // One physics substep of one racer: thrust, torques from the rider and the tricks, buoyancy, collisions, integration.
 // `t` holds the thrust and, much later, the trick's half gravity: a fresh local there rotates the volatile registers.
+// TODO: 4 wrong lines, registers only: `s *= s` after the stickY / 70 test. `if ((s = ...) < 0.0f)` matches, but an
+// assignment in the test is not this file's habit (CLAUDE.md: Fakematches).
 void ApplyForcesAndStepJetSkiPhysics(s32 racer) {
     JetSki* jetSki = &JetSkis[racer];
     u8 _2[8]; // unused, needed for the stack frame size
@@ -599,7 +601,8 @@ void ApplyForcesAndStepJetSkiPhysics(s32 racer) {
     }
     heightOffset = jetSki->hullBuoyancyHeightOffsetMaybe;
     ApplyHullBuoyancy(jetSki, jetSki->isCpuControlled, racer, heightOffset);
-    if ((s = jetSki->input.stickY / 70.0f) < 0.0f) {
+    s = jetSki->input.stickY / 70.0f;
+    if (s < 0.0f) {
         s *= s;
         jetSki->verticalVelocityRetention = 0.835f + (0.882f - 0.835f) * s;
     } else {
