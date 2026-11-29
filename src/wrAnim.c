@@ -641,6 +641,8 @@ void SolveArmElbowsMaybe(JetSki* jetSki, Vec* root, Vec* gripA, Vec* gripB) {
 
 // TODO: nonmatching, the frame is 8 bytes too small and the float registers differ.
 void PullTorsoWhenArmsOverstretchedMaybe(JetSki* jetSki) {
+    Vec* shoulderA;
+    Vec* handA;
     Vec* shoulderB;
     Vec* handB;
     f32 x;
@@ -657,11 +659,13 @@ void PullTorsoWhenArmsOverstretchedMaybe(JetSki* jetSki) {
     s32 i;
 
     skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
+    shoulderA = &jetSki->riderJoints[9].pos;
+    handA = &jetSki->riderJoints[11].pos;
     shoulderB = &jetSki->riderJoints[17].pos;
     handB = &jetSki->riderJoints[19].pos;
-    x = jetSki->riderJoints[9].pos.x - jetSki->riderJoints[11].pos.x;
-    y = jetSki->riderJoints[9].pos.y - jetSki->riderJoints[11].pos.y;
-    z = jetSki->riderJoints[9].pos.z - jetSki->riderJoints[11].pos.z;
+    x = shoulderA->x - handA->x;
+    y = shoulderA->y - handA->y;
+    z = shoulderA->z - handA->z;
     distA = sqrtf(x * x + y * y + z * z);
     x = shoulderB->x - handB->x;
     y = shoulderB->y - handB->y;
