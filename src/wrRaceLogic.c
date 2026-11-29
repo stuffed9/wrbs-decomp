@@ -259,7 +259,7 @@ s32 CheckTurboMeterBecameFull(s32 racer) {
     return result;
 }
 
-void SetTurboMeter(s32 player, s32 value) {
+void SetTurboMeter(int player, s32 value) {
     RaceContext* ctx;
 
     JetSkis[player].turboMeter = value;
@@ -338,7 +338,8 @@ s32 AddTurboMeter(int racer, s32 amount) {
 // extern order, a walked `jetSki`). In the first bounds loop the original negates the absolute values in
 // place where ours copies the load with `fmr`: there `x` and `z` are in their first live range, so the
 // copies stay outside the coalesce window (the second loop's are later webs). No effect: `x`/`z` declared
-// in each loop, the absolute values as ternaries.
+// in each loop, the absolute values as ternaries. SetTurboMeter's `int player` (which UpdatePlayerRaceProgress
+// needs) made the registers worse here (122 to 137 wrong lines, the same 4 with registers masked).
 void InitRaceProgressAndScores(void) {
     s16 i;
     s16 j;
@@ -1146,18 +1147,33 @@ s16 FindRacingLineBuoyIndexAheadOfPlayer(s16 player, Buoy* fromBuoys, s16 fromNu
     return found;
 }
 
-// TODO: the original frame is 0x48 bigger (inlined helpers?); the inlined SetTurboMeter computes its
-// RaceContexts pointer again in the original; registers differ
+// fabricated: the same code in UpdatePlayerRaceProgress and UpdatePlayerStuntModeProgress. The fraction of a
+// frame (in ms) since the player crossed the buoy's line.
+static f32 LineCrossFracMs(Buoy* buoy, f32 fx, f32 fz, JetSki* jetSki) {
+    f32 d1;
+    f32 d2;
+
+    d1 = (PlayerX - buoy->position.x) * fx + (PlayerZ - buoy->position.z) * fz;
+    d1 = d1 >= 0.0f ? d1 : -d1;
+    d2 = (jetSki->prevFramePosition.x - buoy->position.x) * fx + (jetSki->prevFramePosition.z - buoy->position.z) * fz;
+    d2 = d2 >= 0.0f ? d2 : -d2;
+    return 33.0f * (d1 / (d1 + d2));
+}
+
+// TODO: the original frame is 0x48 bigger: its first two sqrtf slots are at 0x3C and 0x38 and the third at
+// 0x1C, so 6 words of inline temps come between them (more inlines in the lap and finish code?), and 11
+// words of named locals with slots sit between the sqrtf slots and playerA (0x6C). Registers differ (ctx is
+// r29 in the original, r31 here; no declaration order fixes them). The original loads `lis` of the from
+// buoys earlier in the lap 3 block; the numLaps clamp copies NumLaps with `mr` (the original merges the
+// copy); the d2 abs of LineCrossFracMs lacks the original's `fmr`.
 void UpdatePlayerRaceProgress(s16 player) {
     RaceContext* ctx = &RaceContexts[player];
     Buoy* sfb;
     Breakable* breakable;
     JetSki* jetSki;
-    s8* lapFlag;
     s16 isHuman;
     s16 buoyIdx;
     s16 type;
-    Camera* camera;
     s32 passed;
     s16 playerA;
     s16 playerB;
@@ -1168,7 +1184,9 @@ void UpdatePlayerRaceProgress(s16 player) {
     s16 sameArea;
     s16 idx;
     s16 flags;
-    s16 played;
+    s32 played;
+    s32 j;
+    s32 inside;
     s16 within;
     s32 sfxPlayed;
     s32 fracMs;
@@ -1176,6 +1194,7 @@ void UpdatePlayerRaceProgress(s16 player) {
     s32 best;
     s32 pastStart;
     Buoy* buoy;
+    Buoy* buoys;
     f32 fx;
     f32 fz;
     f32 dx;
@@ -1199,23 +1218,24 @@ void UpdatePlayerRaceProgress(s16 player) {
     }
 
     if (CourseId == 7) {
-        lapFlag = &lbl_80691610[player];
-        if (*lapFlag != 0 && CurrentLapIdxMaybe >= 2) {
+        if (lbl_80691610[player] != 0 && CurrentLapIdxMaybe >= 2) {
             ctx->startFinishBuoy = RacingLineLap3BuoyArray;
             ctx->lapProgressBoolsLength = RacingLineLap3NumBuoys;
+            buoys = RacingLineLap2BuoyArray;
             if (JetSkis[player].isCpuControlled == 1) {
                 ctx->cpuLaneNodeIdx = FindRacingLineBuoyIndexAheadOfPlayer(
-                    player, RacingLineLap2BuoyArray, RacingLineLap2NumBuoys, RacingLineLap3BuoyArray, RacingLineLap3NumBuoys);
+                    player, buoys, RacingLineLap2NumBuoys, RacingLineLap3BuoyArray, RacingLineLap3NumBuoys);
             }
-            *lapFlag = 0;
-        } else if (*lapFlag != 0 && CurrentLapIdxMaybe >= 1) {
+            lbl_80691610[player] = 0;
+        } else if (lbl_80691610[player] != 0 && CurrentLapIdxMaybe >= 1) {
             ctx->startFinishBuoy = RacingLineLap2BuoyArray;
             ctx->lapProgressBoolsLength = RacingLineLap2NumBuoys;
+            buoys = RacingLineLap1BuoyArray;
             if (JetSkis[player].isCpuControlled == 1) {
                 ctx->cpuLaneNodeIdx = FindRacingLineBuoyIndexAheadOfPlayer(
-                    player, RacingLineLap1BuoyArray, RacingLineLap1NumBuoys, RacingLineLap2BuoyArray, RacingLineLap2NumBuoys);
+                    player, buoys, RacingLineLap1NumBuoys, RacingLineLap2BuoyArray, RacingLineLap2NumBuoys);
             }
-            *lapFlag = 0;
+            lbl_80691610[player] = 0;
         }
     }
 
@@ -1280,14 +1300,14 @@ void UpdatePlayerRaceProgress(s16 player) {
             }
             side = (PlayerX - buoy->linePoint2.x) * dx + (PlayerZ - buoy->linePoint2.z) * dz;
             if (StartGridSideFlippedMaybe == 0) {
-                within = side <= 2.0f * buoy->halfWidth + LineCrossingMargin;
+                inside = side <= 2.0f * buoy->halfWidth + LineCrossingMargin;
             } else {
-                within = side >= -LineCrossingMargin;
+                inside = side >= -LineCrossingMargin;
             }
         }
         if (ctx->currentLap != ctx->currentLapForBuoys) {
             ctx->buoyCrossArmed = 0;
-        } else if (buoy->isLine == 1 && !within) {
+        } else if (buoy->isLine == 1 && !inside) {
             ctx->buoyCrossArmed = 0;
         } else if (buoy->isTrackBuoy != 0 && sameArea == 0) {
             ctx->buoyCrossArmed = 0;
@@ -1393,10 +1413,10 @@ void UpdatePlayerRaceProgress(s16 player) {
             if (CourseId == 3 && lbl_80691619 == 0 && ctx->currentLap >= 2 && buoy->type == 6) {
                 lbl_80691619 = 1;
                 played = 0;
-                for (i = 0, camera = Cameras; i < NumHumanPlayers; i++, camera++) {
+                for (j = 0; j < NumHumanPlayers; j++) {
                     breakable = &BreakableArray[lbl_806915BC];
-                    dx = breakable->position.x - camera->camPos.x;
-                    dz = breakable->position.z - camera->camPos.z;
+                    dx = breakable->position.x - Cameras[j].camPos.x;
+                    dz = breakable->position.z - Cameras[j].camPos.z;
                     if (dx * dx + dz * dz < 16000000.0f && played == 0) {
                         PlaySfx(0x49, 0x7F, 0x40);
                         played = 1;
@@ -1410,12 +1430,7 @@ void UpdatePlayerRaceProgress(s16 player) {
         GameKind_80690fe6 != 5) {
         if (buoy->isLine == 1 && ctx->currentLap > 0) {
             // The time is corrected by where the player crossed the line between this frame and the last
-            d1 = (PlayerX - buoy->position.x) * fx + (PlayerZ - buoy->position.z) * fz;
-            d1 = d1 >= 0.0f ? d1 : -d1;
-            jetSki = &JetSkis[player];
-            d2 = (jetSki->prevFramePosition.x - buoy->position.x) * fx + (jetSki->prevFramePosition.z - buoy->position.z) * fz;
-            d2 = d2 >= 0.0f ? d2 : -d2;
-            fracMs = 33.0f * (d1 / (d1 + d2));
+            fracMs = LineCrossFracMs(buoy, fx, fz, &JetSkis[player]);
             if (buoy->type == 3) {
                 ctx->nextStuntModeCheckpoint = 0;
             }
@@ -1567,12 +1582,13 @@ void UpdatePlayerRaceProgress(s16 player) {
     }
 
     // Crossing the start line backwards and forwards
-    sfb = &RacingLineLap1BuoyArray[StartFinishBuoyIndex];
+    buoys = RacingLineLap1BuoyArray;
+    sfb = &buoys[StartFinishBuoyIndex];
     d1 = (PlayerX - sfb->position.x) * sfb->forwardDirXZ.x + (PlayerZ - sfb->position.z) * sfb->forwardDirXZ.y;
     pastStart = d1 > 0.0f;
     d1 = d1 >= 0.0f ? d1 : -d1;
     if (d1 < 150.0f) {
-        sfb = &RacingLineLap1BuoyArray[StartFinishBuoyIndex];
+        sfb = &buoys[StartFinishBuoyIndex];
         if (sfb->isLine != 1) {
             within = 0;
         } else {
@@ -1583,7 +1599,7 @@ void UpdatePlayerRaceProgress(s16 player) {
                 within = side >= -LineCrossingMargin;
             }
         }
-        if (within && PointsShareAABB(PlayerX, PlayerZ, sfb->position.x, RacingLineLap1BuoyArray[StartFinishBuoyIndex].position.z)) {
+        if (within && PointsShareAABB(PlayerX, PlayerZ, sfb->position.x, buoys[StartFinishBuoyIndex].position.z)) {
             if (pastStart && ctx->wasPastStartLine == 0 && ctx->currentLapForBuoys < ctx->currentLap) {
                 ctx->currentLapForBuoys++;
             } else if (!pastStart && ctx->wasPastStartLine != 0 && ctx->currentLapForBuoys > -50) {
@@ -1598,14 +1614,14 @@ void UpdatePlayerRaceProgress(s16 player) {
     proj = 0.0f;
     idx = ctx->nearestRacingLineIdx;
     for (i = 0; i < ctx->lapProgressBoolsLength; i++, idx = buoy->prevCourseIdx) {
-        buoy = &RacingLineLap1BuoyArray[idx];
+        buoy = &buoys[idx];
         d1 = PlayerX - buoy->position.x;
         d2 = PlayerZ - buoy->position.z;
         if (d1 * buoy->forwardDirXZ.x + d2 * buoy->forwardDirXZ.y <= segLen) {
             continue;
         }
-        dz = RacingLineLap1BuoyArray[buoy->nextCourseIdx].position.z - buoy->position.z;
-        dx = RacingLineLap1BuoyArray[buoy->nextCourseIdx].position.x - buoy->position.x;
+        dz = buoys[buoy->nextCourseIdx].position.z - buoy->position.z;
+        dx = buoys[buoy->nextCourseIdx].position.x - buoy->position.x;
         segLen = sqrtf(dx * dx + dz * dz);
         if (segLen > 0.0f) {
             dx /= segLen;
@@ -1625,21 +1641,24 @@ void UpdatePlayerRaceProgress(s16 player) {
     }
 }
 
-// TODO: the original frame is 8 bytes bigger (its sqrtf slot is at 0x10, the conversions at 0x20 and 0x28);
-// `state` is loaded into r0 and copied to r31 (`mr`), and stored back with an `extsh`; the last argument of the
-// bonus AddStuntScoreNotification is extended with `extsh` (an s16 parameter in the original's prototype?);
-// the `0` of lbl_8061B2F8[player] is shared with the `j` loop; registers differ.
+// TODO: the inline sqrtf slot is at 0x14, the original's at 0x10 (one of the two IR temps under it is not
+// there in the original). The last argument of the bonus AddStuntScoreNotification is extended with `extsh`
+// in the original (an `s16` parameter broke wrStatus.c; an `s16` local gave 1 line); the held trick points
+// are tested with `extsh.` (an `s16` local gave 1 line); the numLaps clamp copies NumLaps with `mr` (the
+// original merges the copy: numLaps is outside the coalesce window; block scope, `>= 10`, ternaries didn't
+// help); the `0` of lbl_8061B2F8[player] is shared with the `j` loop; the d2 abs of LineCrossFracMs lacks
+// the original's `fmr`. Registers: the buoy pointer and buoyIdx (CSE temps) are swapped, and the finish
+// block's temps are one register off; no declaration order fixes them.
 void UpdatePlayerStuntModeProgress(s16 player) {
     s16* notifDelay = &StuntModeFinishTrickNotifDelay[player];
     s32 fracMs;
     JetSki* jetSki = &JetSkis[player];
     Buoy* buoy;
     s16* airTrick;
-    s16* pending;
     s16* since;
     s8* sinceB;
     s32 points;
-    s32 state;
+    int state;
     RaceContext* ctx = &RaceContexts[player];
     s16 prev;
     s16 buoyIdx;
@@ -1656,8 +1675,6 @@ void UpdatePlayerStuntModeProgress(s16 player) {
     f32 dot;
     f32 cross;
     f32 side;
-    f32 d1;
-    f32 d2;
 
     if (*notifDelay > 0) {
         if (--*notifDelay <= 0) {
@@ -2006,12 +2023,7 @@ void UpdatePlayerStuntModeProgress(s16 player) {
                 StuntModeDidLeftCancanSinceCheckpoint[player] = 0;
                 StuntModeDidHeelClickerSinceCheckpoint[player] = 0;
             }
-            d1 = (PlayerX - buoy->position.x) * buoy->forwardDirXZ.x + (PlayerZ - buoy->position.z) * buoy->forwardDirXZ.y;
-            d1 = d1 >= 0.0f ? d1 : -d1;
-            d2 = (JetSkis[player].prevFramePosition.x - buoy->position.x) * buoy->forwardDirXZ.x +
-                 (JetSkis[player].prevFramePosition.z - buoy->position.z) * buoy->forwardDirXZ.y;
-            d2 = d2 >= 0.0f ? d2 : -d2;
-            fracMs = 33.0f * (d1 / (d1 + d2));
+            fracMs = LineCrossFracMs(buoy, buoy->forwardDirXZ.x, buoy->forwardDirXZ.y, &JetSkis[player]);
             ctx->lapCheckpointTimes[ctx->currentLap - 1].timesMs[ctx->nextStuntModeCheckpoint] = ctx->curTotalTimeMs - fracMs;
             ctx->int_0x324 = 0;
             bonus = ((ctx->stuntModeRemainingTimeMs + fracMs / 2) / 100) * lbl_806908B4;
@@ -2040,8 +2052,8 @@ void UpdatePlayerStuntModeProgress(s16 player) {
                 ctx->currentLapTimeMs = fracMs;
                 if (ctx->currentLap >= NumLaps) {
                     ctx->raceFinished = 1;
-                    pending = &StuntModePendingTrickPoints[player];
-                    if (*pending > 0) {
+                    points = StuntModePendingTrickPoints[player];
+                    if (points > 0) {
                         // A trick that is still held at the finish counts
                         switch (state) {
                         case 1:
@@ -2073,10 +2085,10 @@ void UpdatePlayerStuntModeProgress(s16 player) {
                             (state == 11 && StuntModeDidLongDiveSinceCheckpoint[player] != 0)) {
                             StuntModeFinishTrickPoints[player] = 10;
                         } else {
-                            StuntModeFinishTrickPoints[player] = *pending;
+                            StuntModeFinishTrickPoints[player] = points;
                         }
                         *notifDelay = 20;
-                        *pending = 0;
+                        StuntModePendingTrickPoints[player] = 0;
                     } else {
                         StuntModeFinishTrickPoints[player] = 0;
                     }
