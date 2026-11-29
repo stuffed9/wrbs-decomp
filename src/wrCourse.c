@@ -82,6 +82,7 @@ void InitCourseNST(u8 course) {
     u32 jumpTexPaletteOffset;
     u32 jumpSceneSize;
     s32 k;
+    s32 m;
     s32 i;
     s32 j;
 
@@ -291,20 +292,20 @@ void InitCourseNST(u8 course) {
         }
 
         // Meshes first.
-        for (i = 0; i < scene->numObjects - 1; i++) {
-            for (j = i + 1; j < scene->numObjects; j++) {
+        for (m = 0; m < scene->numObjects - 1; m++) {
+            for (j = m + 1; j < scene->numObjects; j++) {
                 BinObj* a;
 
-                if (scene->objectPtrArray[i] == NULL || scene->objectPtrArray[j] == NULL) {
+                if (scene->objectPtrArray[m] == NULL || scene->objectPtrArray[j] == NULL) {
                     OSPanic(__FILE__, 549, "InitCourseNST: error, in sorting\n");
                 }
-                a = scene->objectPtrArray[i];
+                a = scene->objectPtrArray[m];
                 if ((a->type & 0xFF) > (scene->objectPtrArray[j]->type & 0xFF)) {
-                    scene->objectPtrArray[i] = scene->objectPtrArray[j];
+                    scene->objectPtrArray[m] = scene->objectPtrArray[j];
                     scene->objectPtrArray[j] = a;
-                    CourseObjIndexMap[k][i] ^= CourseObjIndexMap[k][j];
-                    CourseObjIndexMap[k][j] ^= CourseObjIndexMap[k][i];
-                    CourseObjIndexMap[k][i] ^= CourseObjIndexMap[k][j];
+                    CourseObjIndexMap[k][m] ^= CourseObjIndexMap[k][j];
+                    CourseObjIndexMap[k][j] ^= CourseObjIndexMap[k][m];
+                    CourseObjIndexMap[k][m] ^= CourseObjIndexMap[k][j];
                 }
             }
         }
