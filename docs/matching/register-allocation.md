@@ -95,6 +95,8 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c` and `ValueNumbering.c` in 
 The cheapest thing to try, and `mwcc_explain.py` searches it for you: it replays the compiler's colouring for every order of the named locals, each moving only among the declarations of its own block, without compiling (up to 9 locals, a beam search above that).
 When it says that no order gives the original's registers, don't try more orders: the registers depend on temporaries, on what lives beside them, or on code that differs.
 When it finds orders, compile the closest one; "across blocks" means a local needs a number among another block's locals.
+When the local it moves is used before that block, declare every local of the function at the top in the order it gives: a C89-style list, with a variable reused where our source had one per block.
+Seen here: `p` among the loop's `vt` and `invVt` (UpdateWeatherByLapProgress, 118 wrong lines to 2, after `p` declared last or in a block had failed).
 `rewrite_search.py` also tries orders (every order of a block of up to 5, single moves and moves of a run of 2 or 3 locals of one type above that), and `try_variants.py --decl-orders` compiles every order of up to 6.
 
 - **The first-declared local gets the highest callee-saved register, and declaring a local earlier moves it towards `r31`.**

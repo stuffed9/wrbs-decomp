@@ -416,10 +416,6 @@ void FreeCourseWeatherData(void) {
     EndRainSfxLoop();
 }
 
-// TODO: UpdateWeatherByLapProgress: only registers are left: p is in r31 in the original and r25 here, which shifts
-// the saved registers above it, and f28/f29 swap in the dome loop. Tried: rewrite_search, the permuter (5 min, noise),
-// p declared last / in a block / as a later web of a use in the early branch, the `lap` clamp without the reused `i`
-// (much worse), BLEND_U8/LERP_U8 as inline functions (much worse), the storm sky block as an inline.
 #define BLEND_U8(a, b) ((u8)(((u32)((invT * ((a) << 8)) + (t * ((b) << 8)))) >> 16))
 #define LERP_U8(a, b) ((u8)(0.5f + (((f32)(a) * inv) + ((f32)(b) * lbl_80691BD0))))
 
@@ -428,17 +424,26 @@ void UpdateWeatherByLapProgress(void) {
     Vec toJetSki;
     Vec proj;
     Vec dir;
-    WeatherParams* p;
     f32 progress;
     f32 invProgress;
     f32 inv;
     f32 fog;
+    f32 blend;
+    f32 amount;
     s32 lap;
     s32 nextLap;
     u32 t;
     u32 invT;
     s32 i;
     s32 j;
+    GeomStruct* geom;
+    s32 buoy;
+    s32 prevBuoy;
+    u32 vt;
+    u32 invVt;
+    WeatherParams* p;
+    AnimatedMaterial* mat;
+    s32 maxTime;
     PAD_STACK(8);
 
     if (TransitionStateMaybe != -1) {
@@ -448,7 +453,7 @@ void UpdateWeatherByLapProgress(void) {
         UpdateParticleSystems();
         UpdateLightning();
         if (CurWeatherParams->skyId == 10) {
-            GeomStruct* geom = (GeomStruct*)WeatherDomeQvStruct.scenePtr->objectPtrArray[19];
+            geom = (GeomStruct*)WeatherDomeQvStruct.scenePtr->objectPtrArray[19];
             geom->texAnimTimer = (geom->texAnimTimer + 16) % 57600;
         }
         if (WeatherParticleSystem != NULL && CurWeatherParams->particleType == 1) {
@@ -460,9 +465,7 @@ void UpdateWeatherByLapProgress(void) {
     p = CurWeatherParams;
     progress = 0.0f;
     if (RaceContexts[0].currentLap > 0) {
-        s32 buoy = RaceContexts[0].nextBuoy;
-        s32 prevBuoy;
-
+        buoy = RaceContexts[0].nextBuoy;
         if (buoy == 1 && TrackBuoyArray[0].forwardDirXZ.x * JetSkis[0].position.x + TrackBuoyArray[0].forwardDirXZ.y * JetSkis[0].position.z + TrackBuoyArray[0].forwardPlaneD < progress) {
             buoy = 0;
         }
@@ -543,18 +546,11 @@ void UpdateWeatherByLapProgress(void) {
     SkyRotatingLayerAngle += p->skyRotationSpeed;
 
     if (DomeColorBlendEnabled != 0) {
-        f32 blend = invProgress * p->domeColorBlendPerLap[lap] + progress * p->domeColorBlendPerLap[nextLap];
+        blend = invProgress * p->domeColorBlendPerLap[lap] + progress * p->domeColorBlendPerLap[nextLap];
 
         for (j = 0; j < 61; j++) {
-            f32 amount = blend + DomeVtxDists[j];
-            u32 vt;
-            u32 invVt;
-
-            if (amount < 0.0f) {
-                amount = 0.0f;
-            } else if (amount > 1.0f) {
-                amount = 1.0f;
-            }
+            amount = blend + DomeVtxDists[j];
+            amount = amount < 0.0f ? 0.0f : (amount > 1.0f ? 1.0f : amount);
             vt = 256.0f * amount;
             invVt = 0x100 - vt;
             DomeVtxColors[j].r = (invVt * DomeOrigVtxColors[j].r + vt * DomeTargetVtxColors[j].r) >> 8;
@@ -565,19 +561,15 @@ void UpdateWeatherByLapProgress(void) {
     }
     WeatherFromLapIdx = lap;
 
-    {
-        GeomStruct* geom = (GeomStruct*)WeatherDomeQvStruct.scenePtr->objectPtrArray[2];
-        AnimatedMaterial* mat = (AnimatedMaterial*)WeatherDomeQvStruct.scenePtr->materialArray[geom->subMeshes[0].materialIdx];
-        s32 maxTime;
-
-        maxTime = mat->keys[mat->numKeys - 1].time[0] * 16;
-        geom->texAnimTimer += 16;
-        if (geom->texAnimTimer > maxTime) {
-            geom->texAnimTimer = maxTime;
-        }
+    geom = (GeomStruct*)WeatherDomeQvStruct.scenePtr->objectPtrArray[2];
+    mat = (AnimatedMaterial*)WeatherDomeQvStruct.scenePtr->materialArray[geom->subMeshes[0].materialIdx];
+    maxTime = mat->keys[mat->numKeys - 1].time[0] * 16;
+    geom->texAnimTimer += 16;
+    if (geom->texAnimTimer > maxTime) {
+        geom->texAnimTimer = maxTime;
     }
     if (CurWeatherParams->skyId == 10) {
-        GeomStruct* geom = (GeomStruct*)WeatherDomeQvStruct.scenePtr->objectPtrArray[19];
+        geom = (GeomStruct*)WeatherDomeQvStruct.scenePtr->objectPtrArray[19];
         geom->texAnimTimer = (geom->texAnimTimer + 16) % 57600;
     }
 
@@ -1147,9 +1139,6 @@ static void DrawSunLensFlare(void) {
     GXSetProjection(Cameras[PlayerWindowToRender].projMtx, GX_PERSPECTIVE);
 }
 
-// TODO: the original computes all the corner products before the first store; the padding is a guess.
-// Its products sit in f4-f10 and it loads 4096.0f, dir.x and 0.0f (the MTXTrans args) before the corner stores, ours after them.
-// Tried: six product temporaries (same score, more registers), chained `corners[0].x = corners[1].x = ...` (stores out of order), rewrite_search.
 static void DrawLightningBolt(u8 alpha) {
     Mtx trans;
     Mtx mtx;
@@ -1157,9 +1146,7 @@ static void DrawLightningBolt(u8 alpha) {
     Vec up = { 0.0f, 1.0f, 0.0f };
     Vec right;
     Vec corners[4];
-    f32 w;
-    f32 h;
-    PAD_STACK(0xC);
+    s32 i;
 
     if (alpha == 0xFF && IsDrawingReflection == 0) {
         dir.x = Cameras[PlayerWindowToRender].field13_0x70;
@@ -1170,34 +1157,25 @@ static void DrawLightningBolt(u8 alpha) {
             return;
         }
         PSVECNormalize(&right, &right);
-        w = LightningBoltSizes[LightningBoltType].x;
-        h = LightningBoltSizes[LightningBoltType].y;
-        corners[0].x = -right.x * w;
-        corners[0].y = up.y * h;
-        corners[0].z = -right.z * w;
-        corners[1].x = -right.x * w;
-        corners[1].y = -up.y * h;
-        corners[1].z = -right.z * w;
-        corners[2].x = right.x * w;
-        corners[2].y = -up.y * h;
-        corners[2].z = right.z * w;
-        corners[3].x = right.x * w;
-        corners[3].y = up.y * h;
-        corners[3].z = right.z * w;
+        corners[0].x = -right.x * LightningBoltSizes[LightningBoltType].x;
+        corners[0].y = up.y * LightningBoltSizes[LightningBoltType].y;
+        corners[0].z = -right.z * LightningBoltSizes[LightningBoltType].x;
+        corners[1].x = -right.x * LightningBoltSizes[LightningBoltType].x;
+        corners[1].y = -up.y * LightningBoltSizes[LightningBoltType].y;
+        corners[1].z = -right.z * LightningBoltSizes[LightningBoltType].x;
+        corners[2].x = right.x * LightningBoltSizes[LightningBoltType].x;
+        corners[2].y = -up.y * LightningBoltSizes[LightningBoltType].y;
+        corners[2].z = right.z * LightningBoltSizes[LightningBoltType].x;
+        corners[3].x = right.x * LightningBoltSizes[LightningBoltType].x;
+        corners[3].y = up.y * LightningBoltSizes[LightningBoltType].y;
+        corners[3].z = right.z * LightningBoltSizes[LightningBoltType].x;
         MTXTrans(mtx, 4096.0f * dir.x, 0.0f, 4096.0f * dir.z);
         PSMTXMultVecArray(mtx, corners, corners, 4);
-        LightningBoltVerts[0].x = 0.5f + corners[0].x;
-        LightningBoltVerts[0].y = 0.5f + corners[0].y;
-        LightningBoltVerts[0].z = 0.5f + corners[0].z;
-        LightningBoltVerts[1].x = 0.5f + corners[1].x;
-        LightningBoltVerts[1].y = 0.5f + corners[1].y;
-        LightningBoltVerts[1].z = 0.5f + corners[1].z;
-        LightningBoltVerts[2].x = 0.5f + corners[2].x;
-        LightningBoltVerts[2].y = 0.5f + corners[2].y;
-        LightningBoltVerts[2].z = 0.5f + corners[2].z;
-        LightningBoltVerts[3].x = 0.5f + corners[3].x;
-        LightningBoltVerts[3].y = 0.5f + corners[3].y;
-        LightningBoltVerts[3].z = 0.5f + corners[3].z;
+        for (i = 0; i < 4; i++) {
+            LightningBoltVerts[i].x = 0.5f + corners[i].x;
+            LightningBoltVerts[i].y = 0.5f + corners[i].y;
+            LightningBoltVerts[i].z = 0.5f + corners[i].z;
+        }
         DCStoreRange(LightningBoltVerts, sizeof(LightningBoltVerts));
     }
     GXSetCurrentMtx(GX_PNMTX0);

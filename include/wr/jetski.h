@@ -343,7 +343,7 @@ typedef struct JetSki {
     u16 stickCircleCountCW; // 0xED2
     u16 lastNewStickDirMask; // 0xED4
     u16 framesSinceNewStickDir; // 0xED6
-    s16 hardStickInput; // 0xED8
+    u16 hardStickInput; // 0xED8
     u16 hitOtherJetSkiMaybe; // 0xEDA
     s16 someCommandMaybe_0xedc; // 0xEDC
     u8 unkEDE[2]; // 0xEDE
