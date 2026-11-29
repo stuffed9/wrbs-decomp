@@ -6,7 +6,7 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-217 functions: 0 open, 98 improved, 119 stuck, 0 data-blocked.
+217 functions: 1 open, 98 improved, 118 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -129,6 +129,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wave | UpdateOceanRippleSim | 138 | regs |  | 0x80C | 2 | 2026-11-29 | stuck |  | registers only |
 | wave | BuildWavePatchGrid | 382 | struct | 209 | 0xA20 | 2 | 2026-11-29 | stuck |  | -y < 0.95f negates y |
 | wrReplay | LoadReplayCameraFiles | 754 | struct | 585 | 0xCB4 | 2 | 2026-11-29 | stuck |  | byte swap gives stwbrx |
+| waveBG | WaveBGUpdateTitleScreen | 43 | struct | 4 | 0x754 | 3 | 2026-11-29 | open |  | registers only (row0 r30 / row1 r8 in corner stores) |
 | wrGhost | DrawAnimalModel | 1 | struct | 1 | 0x1F4 | 3 | 2026-11-29 | improved |  | 1 line: induction init slwi vs copy |
 | wave | GetWakeHeightAt | 14 | struct | 2 | 0x208 | 3 | 2026-11-29 | improved |  | registers only |
 | wrAnim | SolveTwoBoneIkMaybe | 11 | struct | 2 | 0x2C0 | 3 | 2026-11-29 | improved |  | registers only: hintX/hintZ f29/f31; frame matches |
@@ -206,7 +207,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrjetskidraw | DrawJetSkiCloseCam | 18 | regs |  | 0x734 | 3 | 2026-11-29 | stuck |  | registers only, objects 2-4 loop |
 | wrAudioVisualizer | AudioVisualizerDrawLine | 90 | struct | 25 | 0x1B8 | 3 | 2026-11-29 | stuck |  | structure differs; 87 to 90 from texel offset fix |
 | waveDraw | UpdateWaterTexGenMatrices | 36 | struct | 26 | 0x338 | 3 | 2026-11-29 | stuck |  | scheduling of the WavePatch block (inline arg temps) |
-| waveBG | WaveBGUpdateTitleScreen | 29 | regs |  | 0x754 | 3 | 2026-11-29 | stuck |  | registers only (row0 r30 / row1 r8 in corner stores) |
 | wrRiderStuntPose | BuildStandingPose | 152 | struct | 33 | 0x86C | 3 | 2026-11-29 | stuck |  | registers, chest block scheduling |
 | wrAnim | SolveArmElbowsMaybe | 47 | struct | 36 | 0x5AC | 3 | 2026-11-29 | stuck |  | frame 0x18 short, float registers; VecMag inline lead in TODO |
 | wrEffects | UpdateJetSkiSprayParticles | 262 | struct | 269 | 0x1D10 | 3 | 2026-11-29 | stuck |  | spills, registers, frame |
