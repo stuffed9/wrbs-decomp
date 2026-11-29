@@ -646,7 +646,9 @@ void AudioVisualizerDrawTexturedSpan(s32 x, s32 y, s32 len, s32 u, s32 v, s32 st
     }
 }
 
-// TODO: logic follows the asm, but the order of the setup loads and the spills differ
+// TODO: registers only: after the setup the original copies leftU, leftV, leftX from rightU, rightV, rightX (ours
+// from the loads, which the IR optimizer propagates), and stepLeftX and stepRightV swap r19 and r20.
+// Tried: chained assignments, the copies after `edges = 4`, x/u/v locals, int types, other step declaration orders.
 void AudioVisualizerDrawTexturedQuad(s32 (*quad)[2], s32 (*uvs)[2], u8* out, s32 stride) {
     s32 minY = quad[0][1];
     s32 first = 0;
@@ -654,14 +656,13 @@ void AudioVisualizerDrawTexturedQuad(s32 (*quad)[2], s32 (*uvs)[2], u8* out, s32
     s32 edges;
     s32 left;
     s32 right;
-    s32 leftHeight;
-    s32 rightHeight;
+    int leftHeight;
+    int rightHeight;
     s32 leftU, leftV, leftX, stepLeftU, stepLeftV, stepLeftX;
     s32 rightU, rightV, rightX, stepRightU, stepRightV, stepRightX;
-    s32 x;
-    s32 u;
-    s32 v;
     s32 y;
+    s32 dx, du, dv;
+    s32 prev;
 
     for (i = 0; i < 4; i++) {
         if (quad[i][1] < minY) {
@@ -671,34 +672,38 @@ void AudioVisualizerDrawTexturedQuad(s32 (*quad)[2], s32 (*uvs)[2], u8* out, s32
     }
     left = (first + 1) & 3;
     right = (first - 1) & 3;
-    x = quad[first][0];
-    u = uvs[first][0];
-    y = quad[first][1];
-    v = uvs[first][1];
-    leftHeight = (quad[left][1] - y) >> 14;
-    rightHeight = (quad[right][1] - y) >> 14;
-    if (leftHeight != 0) {
-        stepLeftU = (uvs[left][0] - u) / leftHeight;
-        stepLeftV = (uvs[left][1] - v) / leftHeight;
-        stepLeftX = ((quad[left][0] - x) << 14) / leftHeight;
-    } else {
-        stepLeftV = stepLeftU = stepLeftX = 0;
+    leftHeight = (quad[left][1] - quad[first][1]) >> 14;
+    rightHeight = (quad[right][1] - quad[first][1]) >> 14;
+    {
+        s32 leftDX = quad[left][0] - quad[first][0];
+        s32 rightDX = quad[right][0] - quad[first][0];
+        s32 leftDU = uvs[left][0] - uvs[first][0];
+        s32 leftDV = uvs[left][1] - uvs[first][1];
+        s32 rightDU = uvs[right][0] - uvs[first][0];
+        s32 rightDV = uvs[right][1] - uvs[first][1];
+        if (leftHeight != 0) {
+            stepLeftU = leftDU / leftHeight;
+            stepLeftV = leftDV / leftHeight;
+            stepLeftX = (leftDX << 14) / leftHeight;
+        } else {
+            stepLeftX = stepLeftU = stepLeftV = 0;
+        }
+        if (rightHeight != 0) {
+            stepRightU = rightDU / rightHeight;
+            stepRightV = rightDV / rightHeight;
+            stepRightX = rightDX / rightHeight;
+        } else {
+            // TODO: stepRightX stays uninitialized here, probably a bug in the original
+            stepRightU = stepRightV = 0;
+        }
     }
-    if (rightHeight != 0) {
-        stepRightU = (uvs[right][0] - u) / rightHeight;
-        stepRightV = (uvs[right][1] - v) / rightHeight;
-        stepRightX = (quad[right][0] - x) / rightHeight;
-    } else {
-        // TODO: stepRightX stays uninitialized here, probably a bug in the original
-        stepRightV = stepRightU = 0;
-    }
-    rightV = v;
-    rightU = u;
-    rightX = x;
+    rightV = uvs[first][1];
+    rightU = uvs[first][0];
+    rightX = quad[first][0];
     leftU = rightU;
     leftV = rightV;
     leftX = rightX;
-    y >>= 14;
+    y = quad[first][1] >> 14;
     edges = 4;
     while (edges > 0) {
         while (leftHeight > 0 && rightHeight > 0) {
@@ -706,10 +711,10 @@ void AudioVisualizerDrawTexturedQuad(s32 (*quad)[2], s32 (*uvs)[2], u8* out, s32
             s32 spanX = leftX >> 14;
             s32 spanU = leftU;
             s32 spanV = leftV;
-            s32 du = rightU - leftU;
-            s32 dv = rightV - leftV;
+            s32 spanDU = rightU - leftU;
+            s32 spanDV = rightV - leftV;
             if (width > 0) {
-                AudioVisualizerDrawTexturedSpan(spanX, y, width, spanU, spanV, du / width, dv / width, out, stride);
+                AudioVisualizerDrawTexturedSpan(spanX, y, width, spanU, spanV, spanDU / width, spanDV / width, out, stride);
             }
             leftU += stepLeftU;
             rightU += stepRightU;
@@ -722,52 +727,51 @@ void AudioVisualizerDrawTexturedQuad(s32 (*quad)[2], s32 (*uvs)[2], u8* out, s32
             rightHeight--;
         }
         if (leftHeight <= 0) {
-            x = quad[left][0];
-            u = uvs[left][0];
-            v = uvs[left][1];
-            leftHeight = quad[left][1];
+            prev = left;
             left = (left + 1) & 3;
-            leftHeight = (quad[left][1] - leftHeight) >> 14;
+            leftHeight = (quad[left][1] - quad[prev][1]) >> 14;
+            dx = quad[left][0] - quad[prev][0];
+            du = uvs[left][0] - uvs[prev][0];
+            dv = uvs[left][1] - uvs[prev][1];
             edges--;
             if (leftHeight != 0) {
-                stepLeftU = (uvs[left][0] - u) / leftHeight;
-                stepLeftV = (uvs[left][1] - v) / leftHeight;
-                stepLeftX = (quad[left][0] - x) / leftHeight;
+                stepLeftU = du / leftHeight;
+                stepLeftV = dv / leftHeight;
+                stepLeftX = dx / leftHeight;
             } else {
-                stepLeftV = stepLeftU = stepLeftX = 0;
+                stepLeftX = stepLeftU = stepLeftV = 0;
             }
-            leftX = x;
-            leftU = u;
-            leftV = v;
+            leftX = quad[prev][0];
+            leftU = uvs[prev][0];
+            leftV = uvs[prev][1];
         }
         if (rightHeight <= 0) {
-            x = quad[right][0];
-            u = uvs[right][0];
-            v = uvs[right][1];
-            rightHeight = quad[right][1];
+            prev = right;
             right = (right - 1) & 3;
-            rightHeight = (quad[right][1] - rightHeight) >> 14;
+            rightHeight = (quad[right][1] - quad[prev][1]) >> 14;
+            dx = quad[right][0] - quad[prev][0];
+            du = uvs[right][0] - uvs[prev][0];
+            dv = uvs[right][1] - uvs[prev][1];
             edges--;
             if (rightHeight != 0) {
-                stepRightU = (uvs[right][0] - u) / rightHeight;
-                stepRightV = (uvs[right][1] - v) / rightHeight;
-                stepRightX = (quad[right][0] - x) / rightHeight;
+                stepRightU = du / rightHeight;
+                stepRightV = dv / rightHeight;
+                stepRightX = dx / rightHeight;
             } else {
-                stepRightV = stepRightU = stepRightX = 0;
+                stepRightX = stepRightU = stepRightV = 0;
             }
-            rightX = x;
-            rightU = u;
-            rightV = v;
+            rightX = quad[prev][0];
+            rightU = uvs[prev][0];
+            rightV = uvs[prev][1];
         }
     }
 }
 
-// TODO: mostly registers, and one fewer saved register than the original (r21); the same loops as
-// AudioVisualizerUpdateBlurWaveform, with 10 for 11, but here the walked `below` pointer improves the count.
 void AudioVisualizerUpdateSpectrum(StereoSample* samples, u8 (*peaks)[3], u8 (*bars)[2], s32 numSamples) {
     s32 width = AudioVisualizerState->width;
     int x;
     int y;
+    s32 sum;
 
     for (y = 1; y < AudioVisualizerState->height - 1; y++) {
         u8* row = AudioVisualizerState->workBuffer + y * width;
@@ -777,24 +781,28 @@ void AudioVisualizerUpdateSpectrum(StereoSample* samples, u8 (*peaks)[3], u8 (*b
     }
     for (y = 1; y < AudioVisualizerState->height - 1; y++) {
         u8* row = &AudioVisualizerState->workBuffer[y * width];
-        u8* below = &row[width + 1];
         for (x = 1; x < width - 1; x++) {
-            u8* p = &row[x];
-            u8* above = &row[x - width];
-            AudioVisualizerSetTexel(x, y, (p[0] + above[0] + above[-1] + above[1] + p[-1] + p[1] + below[0] + below[-1] + below[1]) / 10);
-            below++;
+            sum = row[x];
+            sum += row[x - width];
+            sum += row[x - width - 1];
+            sum += row[x - width + 1];
+            sum += row[x - 1];
+            sum += row[x + 1];
+            sum += row[x + width];
+            sum += row[x + width - 1];
+            sum += row[x + width + 1];
+            sum /= 10;
+            AudioVisualizerSetTexel(x, y, sum);
         }
     }
     AudioVisualizerDrawSpectrumBars(samples, peaks, bars, numSamples);
 }
 
-// TODO: mostly registers, and the order of the loads and adds of the nine-term sum: the original adds the terms in
-// the source order (the same in UpdateSpectrum and UpdateZoomWaveform). Tried: the sum accumulated in statements,
-// by rows, fully parenthesized (all worse or the same).
 void AudioVisualizerUpdateBlurWaveform(StereoSample* samples, s32 numSamples) {
     s32 width = AudioVisualizerState->width;
     int x;
     int y;
+    s32 sum;
 
     for (y = 1; y < AudioVisualizerState->height - 1; y++) {
         u8* row = AudioVisualizerState->workBuffer + y * width;
@@ -804,28 +812,34 @@ void AudioVisualizerUpdateBlurWaveform(StereoSample* samples, s32 numSamples) {
     }
     for (y = 1; y < AudioVisualizerState->height - 1; y++) {
         u8* row = &AudioVisualizerState->workBuffer[y * width];
-        u8* below = &row[width + 1];
         for (x = 1; x < width - 1; x++) {
-            u8* p = &row[x];
-            u8* above = &row[x - width];
-            AudioVisualizerSetTexel(x, y, (p[0] + above[0] + above[-1] + above[1] + p[-1] + p[1] + below[0] + below[-1] + below[1]) / 11);
-            below++;
+            sum = row[x];
+            sum += row[x - width];
+            sum += row[x - width - 1];
+            sum += row[x - width + 1];
+            sum += row[x - 1];
+            sum += row[x + 1];
+            sum += row[x + width];
+            sum += row[x + width - 1];
+            sum += row[x + width + 1];
+            sum /= 11;
+            AudioVisualizerSetTexel(x, y, sum);
         }
     }
     AudioVisualizerDrawWaveform(samples, numSamples);
 }
 
-// TODO: registers, and the order of the loads of the blur sum; PAD_STACK(8) puts quad and uvs at the original's offsets.
-// quad and uvs are flat because only that unrolls like the original.
+// quad and uvs are flat arrays: only that unrolls like the original.
 void AudioVisualizerUpdateZoomWaveform(StereoSample* samples, s32 numSamples) {
     s32 quad[8] = {-1, -1, -1, 1, 1, 1, 1, -1};
     s32 uvs[8] = {0, 0, 0, 1, 1, 1, 1, 0};
     s32 endX;
     s32 endY;
     s32 width;
-    int y;
     int x;
+    int y;
     int i;
+    s32 sum;
     PAD_STACK(8);
 
     width = AudioVisualizerState->width;
@@ -844,12 +858,18 @@ void AudioVisualizerUpdateZoomWaveform(StereoSample* samples, s32 numSamples) {
     AudioVisualizerDrawTexturedQuad((s32(*)[2])quad, (s32(*)[2])uvs, AudioVisualizerState->workBuffer, width);
     for (y = 1; y < AudioVisualizerState->height - 1; y++) {
         u8* row = &AudioVisualizerState->workBuffer[y * width];
-        u8* below = &row[width + 1];
         for (x = 1; x < width - 1; x++) {
-            u8* p = &row[x];
-            u8* above = &row[x - width];
-            AudioVisualizerSetTexel(x, y, (p[0] + above[0] + above[-1] + above[1] + p[-1] + p[1] + below[0] + below[-1] + below[1]) / 10);
-            below++;
+            sum = row[x];
+            sum += row[x - width];
+            sum += row[x - width - 1];
+            sum += row[x - width + 1];
+            sum += row[x - 1];
+            sum += row[x + 1];
+            sum += row[x + width];
+            sum += row[x + width - 1];
+            sum += row[x + width + 1];
+            sum /= 10;
+            AudioVisualizerSetTexel(x, y, sum);
         }
     }
     AudioVisualizerDrawWaveform(samples, numSamples);
@@ -1016,7 +1036,10 @@ void AudioVisualizerFree(void) {
 }
 
 // TODO: case 1 swaps r3 and r6 (pointer and sample); every other instruction matches. Separate `left`/`right`
-// locals, `samples` as the pointer, a function-level `level` and `s16`/`int` types don't fix it.
+// locals, `samples` as the pointer, a function-level `level` and `s16`/`int` types don't fix it, nor a pointer of
+// its own (block or function level, s16* or StereoSample*), `s[0]`, `s++` in the for, or the sample in a local.
+// The sample loads are CSE temps of VIS_ABS's two reads, coloured before the pointer; mwcc_whatif finds no single
+// decision, and mwcc_explain says the original created the pointer after the loads.
 // It reads n / 2 consecutive samples, not every second one.
 void AudioSettingsComputeSpeakerLevels(s32 mode, u8* levels) {
     s32 sums[4];
