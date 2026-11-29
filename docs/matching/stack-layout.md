@@ -17,7 +17,7 @@ Where locals go:
 - **A free word right below an `Mtx` in ours, with the `Mtx` 4 bytes lower than the original's, can be a scalar that MWCC gives a slot without ever using it: declare it above the `Mtx`.**
   Seen here: `f32 len` (assigned from several `sqrtf` and read in registers) declared between `Vec side` and the padding above `Mtx rot` moved `rot` from 0x28 to the original's 0x24 (UpdateGhostAnimal); a sweep that moved each scalar local in front of the `Mtx` found it.
 - **A 4-byte gap between two stack objects in the original, where ours has a 4-byte object of its own below the lowest one, is scalar locals declared between those two objects.**
-  Seen here: six `s16` locals (set from float-to-int conversions and clamps, all in registers) declared between `Mtx44 proj` and `GXColor color` put the gap where the original has it and every `r1` offset right (DrawFreeRoamMapMaybe, part of 156 wrong lines to 88).
+  Seen here: six `s16` locals (set from float-to-int conversions and clamps, all in registers) declared between `Mtx44 proj` and `GXColor color` put the gap where the original has it and every `r1` offset right (DrawFreeRoamMap, part of 156 wrong lines to 88).
   Declared below the last `Mtx`, our extra object sat under it; moving `mapTex` or an `f32` local there changed nothing.
   The same move did nothing for DrawFreeRoamCompass's `PAD_STACK(4)`.
   The object can be a block-scope local: `f32 dist = sqrtf(...)` (the inline `sqrtf`'s result) kept a slot below the `s16` arrays, and declared at the top between `Mtx m` and the arrays, with the block's other locals, it filled the original's gap (PrepareRedYellowBuoyArrows, part of 128 wrong lines to 0).

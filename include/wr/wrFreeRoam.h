@@ -9,7 +9,7 @@ void LoadFreeRoamMapTPL(s32 course);
 void InitFreeRoamMap(void);
 void EndFreeRoamMap(void);
 void UpdateFreeRoamMapIconRotation(void);
-void DrawFreeRoamMapMaybe(s32 y);
+void DrawFreeRoamMap(s32 y);
 void DrawFreeRoamCompass(s32 y);
 
 #endif // WR_WRFREEROAM_H
