@@ -374,11 +374,11 @@ void InitCourseNST(u8 course) {
             CourseObjPassRanges[k][scene->numObjects].pass[2].count += CourseObjPassRanges[k][i].pass[2].count;
             CourseObjPassRanges[k][scene->numObjects].pass[3].count += CourseObjPassRanges[k][i].pass[3].count;
             {
-                s32 cellZ = (32768.0f + (obj->position.z - CourseCenterZ)) / 2048.0f;
                 s32 cellX = (32768.0f + (obj->position.x - CourseCenterXZ)) / 2048.0f;
+                s32 cellZ = (32768.0f + (obj->position.z - CourseCenterZ)) / 2048.0f;
 
-                if (CourseSpatialGrid[k][(cellZ << 5) + cellX] == -1) {
-                    CourseSpatialGrid[k][(cellZ << 5) + cellX] = i;
+                if (CourseSpatialGrid[k][cellX + (cellZ << 5)] == -1) {
+                    CourseSpatialGrid[k][cellX + (cellZ << 5)] = i;
                 }
             }
         }
