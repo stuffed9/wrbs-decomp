@@ -9,6 +9,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The index form adds first (`addi rT, rI, k; mulli rT, rT, size; add`).
   Seen here: `DrawTexturedQuad(ResultSpriteTable + 9 + JetSkis[i].character)` (and `+ 8 + rank`, `+ 47 + winner`) in DrawMultiplayerResultsScreen and DrawChampionshipResultsScreen; `&(ResultSpriteTable + 9)[i]` and `&ResultSpriteTable[i] + 9` compile the same, `&ResultSpriteTable[i + 9]` doesn't.
   A store like `ResultSpriteTable[8 + i].color = c` folds the constant into the offset either way.
+- **`addi rT, rI, k; add rT, rBase, rT; lbz 0x0(rT)` for a byte array is `p[i + k]` written in the access, not a pointer local.**
+  Seen here: `u8* p = frame + (i + 4); data = *p;` gave `add rT, frame, i` and then `lbzu rD, 0x4(rT)`, and `frame[i + 4]` gave the original's `addi; add; lbz` (AdpDecodeStereo, 12 masked wrong lines to 7).
 - **`subi rT, rIdx, 1; slwi rT, rT, 2` for a neighbour cell, where ours has `slwi rT, rIdx, 2; subi rT, rT, 4`, is the `- 1` written on the column, not on the whole index.**
   MWCC folds `(i + k) * size` into `i * size + k * size` in an address (`IroTransform_CombineEAddTerms`), so `grid[idx - 1]` and `grid[(y << 7) + x - 1]` fold; `grid[(y << 7) + (x - 1)]` is not of that shape, and CSE then reuses `(y << 7) + x` and subtracts 1 before the shift.
   Seen here: `WaveBGRippleGrid[(gy << 7) + (gx - 1)]` and `(gx + 1)` (WaveBGUpdateRippleEmitters, 152 to 116 in try_variants).

@@ -550,6 +550,10 @@ void MoveTumblingParticles(ParticleSystem* ps) {
 // strength reduction as something other than `li`, see the "mulli rP, rZ, size" notes in loop-pointers.md); ours
 // folds it to particles. The declaration order gives the original's saved registers (23 masked wrong lines without
 // it, 26 with it, the same with registers masked).
+// StrengthReduction.c clones that mulli only when the reaching definition of i before the loop is not an li,
+// so i probably started as a copy of another zero (as in the `for (j = i = 0; ...)` note); mwcc_whatif only
+// shows scheduler effects of the extra mulli. Also tried: `i = 0;` before n, `p = particles + i;` in the if,
+// `p = &ps->particles[i];`, p stepped with p++ and reset in the if (with or without `p = particles;`).
 void DrawTumblingParticles(ParticleSystem* ps) {
     Mtx rotX;
     Mtx rotY;
