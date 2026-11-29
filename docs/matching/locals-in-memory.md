@@ -8,7 +8,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   MWCC spills only when it runs out of the 18 callee-saved registers.
   A local lives in memory when its address is taken, when it is a struct or union, or sometimes when it is a `u8`/`u16`.
 - **Real spills: `stfs` right after a value is computed, `lfs` of the same slot later, with f14 to f31 all saved.**
-  The spilled float locals get their slots in declaration order, from the highest address down, so reorder the declarations to put them at the original's offsets.
+  The spilled locals, float or integer, get their slots in declaration order, from the highest address down, so reorder the declarations to put them at the original's offsets.
+  Integer spills (`stw` after the value is computed, `lwz` back) follow the same rule: InitCourseNST's eight spilled `u32` offsets and sizes landed in the original's slots once declared in that order.
   Seen here: 11 spilled locals of WavePatch_ComputeRefractionTexCoordsAndTangents landed in the original's order once declared `halfW, offsetX, offsetY, camX, camY, camZ, halfH, centerX, centerY, distortX, distortZ` (475 masked wrong lines with the earlier order).
 - **A spilled float reloaded with `lfs` is a named `f32` local, one reloaded with `lfd` is a compiler temporary.**
   Named locals spill to their own 4-byte slots; the constants and loop-invariant expressions that MWCC hoists spill to 8-byte slots.

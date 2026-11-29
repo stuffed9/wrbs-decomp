@@ -54,13 +54,15 @@ s32 MaxDrawnSubMeshes;
 // The draw pass of a material, as the bits of its flags. A kind other than 0 or 1 keeps the old value of `pass`.
 #define GET_MATERIAL_PASS(pass, idx)                                                      if ((idx) < 0) {                                                                          pass = 0;                                                                         } else {                                                                                  Material* mat = scene->materialArray[idx];                                            s32 kind = MATERIAL_KIND(mat->header);                                                                                                                                      if (kind == 0) {                                                                          pass = mat->flags & 0x3000000;                                                    } else if (kind == 1) {                                                                   pass = ((AnimatedMaterial*)mat)->flags & 0x3000000;                               }                                                                                 }
 
-// TODO: registers, and `name0 = names0 + j * 0x20` isn't folded in the original, so `j` isn't known to be 0 there.
-// The stack objects line up with the 0x40 bytes of padding, which nothing explains.
+// TODO: 9 lines left (15 unmasked). In the remap loop the original builds name0 from j (`slwi r0, r26, 5; add`)
+// where ours copies names0: its strength reduction didn't see `li r26, 0` in the preheader; `j = 0` before the
+// outer loop and again at the end of its body gets the shift and add but hoists the li. At the end of the k loop
+// the original reloads k into r3 and compares before the pointer update.
+// The stack objects line up with the 0x48 bytes of padding, which nothing explains.
 void InitCourseNST(u8 course) {
     CourseEnvHeader* header;
     u32* offsets;
     Scene* scene;
-    GeomStruct* obj;
     u32 courseSceneOffset;
     u32 reflectionSceneOffset;
     u32 texPaletteOffset;
@@ -72,29 +74,26 @@ void InitCourseNST(u8 course) {
     u32 breakableTexPaletteOffset;
     u32 objectSceneOffset;
     u32 objectTexPaletteOffset;
-    u32 jumpSceneOffset;
-    u32 jumpTexPaletteOffset;
-    u32 stuntSceneOffset;
-    u32 stuntTexPaletteOffset;
-    u32 jumpSceneSize;
-    u32 stuntSceneSize;
     u32 buoySceneSize;
     u32 breakableSceneSize;
     u32 objectSceneSize;
+    u32 stuntSceneOffset;
+    u32 stuntTexPaletteOffset;
+    u32 stuntSceneSize;
+    u32 jumpSceneOffset;
+    u32 jumpTexPaletteOffset;
+    u32 jumpSceneSize;
     s32 k;
+    s32 m;
     s32 i;
     s32 j;
-    s32 off0;
-    s32 off1;
-    char* names0;
-    char* names1;
-    char* name0;
-    char* name1;
+    s32 l;
+    GeomStruct* obj;
 
     s32 passA;
     s32 passB;
     s32 pass;
-    PAD_STACK(0x40);
+    PAD_STACK(0x48);
 
     if (KeepCourseDataLoadedMaybe == 1 || course > 9) {
         return;
@@ -106,24 +105,24 @@ void InitCourseNST(u8 course) {
     CourseObjIndexMap[0] = CourseObjIndexMap[1] = NULL;
 
     header = courseEnvFileContents[0].addr;
-    courseSceneOffset = header->courseSceneOffset;
-    reflectionSceneOffset = header->reflectionSceneOffset;
-    texPaletteOffset = header->courseTexPaletteOffset;
-    deformableSceneOffset = header->deformableSceneOffset;
-    deformableTexPaletteOffset = header->deformableTexPaletteOffset;
-    buoySceneOffset = header->buoySceneOffset;
-    buoyTexPaletteOffset = header->buoyTexPaletteOffset;
-    breakableSceneOffset = header->breakableSceneOffset;
-    breakableTexPaletteOffset = header->breakableTexPaletteOffset;
-    objectSceneOffset = header->objectSceneOffset;
     offsets = &header->courseSceneOffset;
-    offsets += 11;
+    courseSceneOffset = *offsets++;
+    reflectionSceneOffset = *offsets++;
+    texPaletteOffset = *offsets++;
+    offsets++;
+    deformableSceneOffset = *offsets++;
+    deformableTexPaletteOffset = *offsets++;
+    buoySceneOffset = *offsets++;
+    buoyTexPaletteOffset = *offsets++;
+    breakableSceneOffset = *offsets++;
+    breakableTexPaletteOffset = *offsets++;
+    objectSceneOffset = *offsets++;
     objectTexPaletteOffset = *offsets;
     if (IsStuntMode != 0) {
-        jumpSceneOffset = offsets[1];
-        jumpTexPaletteOffset = offsets[2];
-        stuntSceneOffset = offsets[3];
-        stuntTexPaletteOffset = offsets[4];
+        jumpSceneOffset = *++offsets;
+        jumpTexPaletteOffset = *++offsets;
+        stuntSceneOffset = *++offsets;
+        stuntTexPaletteOffset = *++offsets;
         jumpSceneSize = jumpTexPaletteOffset - jumpSceneOffset;
         stuntSceneSize = stuntTexPaletteOffset - stuntSceneOffset;
     }
@@ -198,20 +197,27 @@ void InitCourseNST(u8 course) {
             OSPanic(__FILE__, 375, "InitCourseNST: error loading course data\n");
         }
         if (k == 1) {
+            s32 i;
+            s32 j;
+            char* names0;
+            char* names1;
+            char* name0;
+            char* name1;
+
             // The reflection scene's texture refs become indices into the course scene's, by name.
-            for (off0 = CourseSceneQvStruct[0].sceneSizeBytes - 0x20; off0 > 0; off0--) {
-                names0 = (char*)CourseSceneQvStruct[0].scenePtr + off0;
+            for (i = CourseSceneQvStruct[0].sceneSizeBytes - 0x20; i > 0; i--) {
+                names0 = (char*)CourseSceneQvStruct[0].scenePtr + i;
                 if (strncmp(names0, "TEX_NAME_LIST", 13) == 0) {
                     break;
                 }
             }
-            for (off1 = CourseSceneQvStruct[1].sceneSizeBytes - 0x20; off1 > 0; off1--) {
-                names1 = (char*)CourseSceneQvStruct[1].scenePtr + off1;
+            for (j = CourseSceneQvStruct[1].sceneSizeBytes - 0x20; j > 0; j--) {
+                names1 = (char*)CourseSceneQvStruct[1].scenePtr + j;
                 if (strncmp(names1, "TEX_NAME_LIST", 13) == 0) {
                     break;
                 }
             }
-            if (off0 == 0 || off1 == 0) {
+            if (i == 0 || j == 0) {
                 Scene* refl = CourseSceneQvStruct[1].scenePtr;
 
                 for (i = 0; i < refl->numTextureRefs; i++) {
@@ -224,15 +230,13 @@ void InitCourseNST(u8 course) {
                 names0 += 0x20;
                 names1 += 0x20;
                 for (i = 0; i < scene1->numTextureRefs; i++) {
-                    j = 0;
-                    name0 = names0 + j * 0x20;
                     name1 = names1 + scene1->textureRefArray[i] * 0x20;
-                    for (; j < scene0->numTextureRefs; j++) {
+                    for (j = 0; j < scene0->numTextureRefs; j++) {
+                        name0 = names0 + j * 0x20;
                         if (strcmp(name0, name1) == 0) {
                             scene1->textureRefArray[i] = j;
                             break;
                         }
-                        name0 += 0x20;
                     }
                     if (j == scene0->numTextureRefs) {
                         scene1->textureRefArray[i] = -1;
@@ -271,8 +275,7 @@ void InitCourseNST(u8 course) {
 
         // Remove the objects that are missing or are not meshes or particle objects.
         for (i = 0; i < scene->numObjects && scene->numObjects != 0; i++) {
-            obj = (GeomStruct*)scene->objectPtrArray[i];
-            if (obj == NULL) {
+            if (scene->objectPtrArray[i] == NULL) {
                 scene->objectPtrArray[i] = scene->objectPtrArray[scene->numObjects - 1];
                 scene->objectPtrArray[scene->numObjects - 1] = NULL;
                 CourseObjIndexMap[k][i] ^= CourseObjIndexMap[k][scene->numObjects - 1];
@@ -280,7 +283,7 @@ void InitCourseNST(u8 course) {
                 CourseObjIndexMap[k][i] ^= CourseObjIndexMap[k][scene->numObjects - 1];
                 scene->numObjects--;
                 i--;
-            } else if ((obj->type & 0xFF) != 0 && (obj->type & 0xFF) != 4) {
+            } else if ((scene->objectPtrArray[i]->type & 0xFF) != 0 && (scene->objectPtrArray[i]->type & 0xFF) != 4) {
                 scene->objectPtrArray[i] = scene->objectPtrArray[scene->numObjects - 1];
                 scene->objectPtrArray[scene->numObjects - 1] = NULL;
                 CourseObjIndexMap[k][i] ^= CourseObjIndexMap[k][scene->numObjects - 1];
@@ -292,22 +295,20 @@ void InitCourseNST(u8 course) {
         }
 
         // Meshes first.
-        for (i = 0; i < scene->numObjects - 1; i++) {
-            for (j = i + 1; j < scene->numObjects; j++) {
+        for (m = 0; m < scene->numObjects - 1; m++) {
+            for (j = m + 1; j < scene->numObjects; j++) {
                 BinObj* a;
-                BinObj* b;
 
-                if (scene->objectPtrArray[i] == NULL || scene->objectPtrArray[j] == NULL) {
+                if (scene->objectPtrArray[m] == NULL || scene->objectPtrArray[j] == NULL) {
                     OSPanic(__FILE__, 549, "InitCourseNST: error, in sorting\n");
                 }
-                a = scene->objectPtrArray[i];
-                b = scene->objectPtrArray[j];
-                if ((a->type & 0xFF) > (b->type & 0xFF)) {
-                    scene->objectPtrArray[i] = b;
+                a = scene->objectPtrArray[m];
+                if ((a->type & 0xFF) > (scene->objectPtrArray[j]->type & 0xFF)) {
+                    scene->objectPtrArray[m] = scene->objectPtrArray[j];
                     scene->objectPtrArray[j] = a;
-                    CourseObjIndexMap[k][i] ^= CourseObjIndexMap[k][j];
-                    CourseObjIndexMap[k][j] ^= CourseObjIndexMap[k][i];
-                    CourseObjIndexMap[k][i] ^= CourseObjIndexMap[k][j];
+                    CourseObjIndexMap[k][m] ^= CourseObjIndexMap[k][j];
+                    CourseObjIndexMap[k][j] ^= CourseObjIndexMap[k][m];
+                    CourseObjIndexMap[k][m] ^= CourseObjIndexMap[k][j];
                 }
             }
         }
@@ -339,8 +340,6 @@ void InitCourseNST(u8 course) {
                 }
             }
             for (j = 0; j < obj->numSubMeshes - 1; j++) {
-                s32 l;
-
                 for (l = j + 1; l < obj->numSubMeshes; l++) {
                     s32 idxA = obj->subMeshes[j].materialIdx;
                     s32 idxB = obj->subMeshes[l].materialIdx;
@@ -374,11 +373,11 @@ void InitCourseNST(u8 course) {
             CourseObjPassRanges[k][scene->numObjects].pass[2].count += CourseObjPassRanges[k][i].pass[2].count;
             CourseObjPassRanges[k][scene->numObjects].pass[3].count += CourseObjPassRanges[k][i].pass[3].count;
             {
-                s32 cellZ = (32768.0f + (obj->position.z - CourseCenterZ)) / 2048.0f;
                 s32 cellX = (32768.0f + (obj->position.x - CourseCenterXZ)) / 2048.0f;
+                s32 cellZ = (32768.0f + (obj->position.z - CourseCenterZ)) / 2048.0f;
 
-                if (CourseSpatialGrid[k][(cellZ << 5) + cellX] == -1) {
-                    CourseSpatialGrid[k][(cellZ << 5) + cellX] = i;
+                if (CourseSpatialGrid[k][cellX + (cellZ << 5)] == -1) {
+                    CourseSpatialGrid[k][cellX + (cellZ << 5)] = i;
                 }
             }
         }
@@ -405,12 +404,14 @@ void UpdateCourseSceneAndCulling(void) {
     UpdateCourseCulling_80090044();
 }
 
-// Branchless clamps, as in wave.c.
-#define MAX_ZERO(x) ((x) & ~((x) >> 31))
+// Branchless clamps, as in wave.c but with the operands of `&` the other way round.
+#define MAX_ZERO(x) (~((x) >> 31) & (x))
 #define CLAMP_MAX(x, max) ((max) - MAX_ZERO((max) - (x)))
 
-// TODO: 11 lines left: the scheduling of the cell clamps in the first loop, and the operand order of
-// `range += pass` (the original adds `pass * 4` first) and of the portal cell index.
+// TODO: 3 lines left (7 unmasked): the operand order of `range += pass` (the original adds `pass * 4` first)
+// and of the portal cell index (the original adds the cell's x first). Writing the sum the other way round
+// changes nothing; an `s32 x` local for the cell's x gives the original's order but swaps x and z (r22, r23)
+// in any declaration order.
 // `range += pass` as its own statement is the only spelling tried that keeps a `range` register;
 // `pass + ...`, `.pass + pass` and `&...pass[pass]` are worse.
 // The 4 bytes of `_` sit above the arrays; which local they belong to is not found (not `visible`).
@@ -455,8 +456,10 @@ void DrawCourseGeometry(void) {
         s32 z = camCellZ + offsets[i][1];
         u32 bit;
 
-        x = MAX_ZERO(CLAMP_MAX(x, 31));
-        z = MAX_ZERO(CLAMP_MAX(z, 31));
+        x = CLAMP_MAX(x, 31);
+        z = CLAMP_MAX(z, 31);
+        x = MAX_ZERO(x);
+        z = MAX_ZERO(z);
         bit = 1 << x;
         if ((VisibleCellGrid[PlayerWindowToRender][z] & bit) == 0 || CourseSpatialGrid[sceneIdx][x + (z << 5)] == -1) {
             objs[i] = -1;
@@ -601,16 +604,14 @@ static u8 SpriteFallbackTexture[32] ATTRIBUTE_ALIGN(32) = {
     0x00, 0x00, 0xF8, 0x40, 0x00, 0x00, 0x86, 0x20, 0x00, 0x00, 0x42, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-// TODO: 8 lines left. In the first loop the original stores a copy of i's 0 (`addi r3, r7, 0`, ours `li r3, 0`) and
-// loads textureRefArray after numTextureRefs; refs in the inner if, before texRef or as s32* changed nothing.
-// In the second loop it reads refs[i] with `add; lwz` (ours `lwzx`); &refs[i], refs + i, no refs, s32 refs didn't help.
+// TODO: 2 lines left (4 unmasked). In the second loop the original reads refs[i] with `add; lwz` (ours `lwzx`);
+// &refs[i], refs + i, no refs, refs in the if, s32 refs, no `ref` local didn't help.
 void SpriteInit(void) {
     s32 numTexObjs;
     Scene* scene;
     SpriteList* list;
     char* name;
     s32 k;
-    s32 off;
     s32 i;
     s32 j;
     s8 remap[0x1000];
@@ -624,22 +625,23 @@ void SpriteInit(void) {
         if (CourseSceneQvStruct[k].scenePtr == NULL) {
             continue;
         }
-        for (off = CourseSceneQvStruct[k].sceneSizeBytes - 0x20; off >= 0; off--) {
-            name = (char*)CourseSceneQvStruct[k].scenePtr + off;
+        for (i = CourseSceneQvStruct[k].sceneSizeBytes - 0x20; i >= 0; i--) {
+            name = (char*)CourseSceneQvStruct[k].scenePtr + i;
             if (strncmp(name, "SPRITE_LIST", 11) == 0) {
                 break;
             }
         }
-        if (off < 0) {
+        if (i < 0) {
             continue;
         }
         list = SpriteLists[k] = (SpriteList*)(name + 0x20);
         memset(remap, -1, sizeof(remap));
         for (i = 0; i < list->count; i++) {
             s16 texRef = list->entries[i].texRef;
-            u32* refs = scene->textureRefArray;
 
             if (texRef >= 0) {
+                u32* refs = scene->textureRefArray;
+
                 if (texRef >= scene->numTextureRefs || (s32)refs[texRef] < 0) {
                     list->entries[i].texRef = -1;
                 } else {
@@ -689,7 +691,7 @@ void SpriteInit(void) {
                 SpriteListEntry* a = &list->entries[i];
                 SpriteListEntry* b = &list->entries[j];
 
-                if ((s32)(a->flags & 0x100) > (s32)(b->flags & 0x100)) {
+                if ((a->flags & 0x100) > (b->flags & 0x100)) {
                     SpriteListEntry tmp = *a;
 
                     *a = *b;
@@ -725,8 +727,11 @@ static QuadDisplayList SpriteQuadDLs[2] = {
     { SpriteQuadDL1, 0x40 },
 };
 
-// TODO: registers (list r24 for r26, curTex r21 for r24) and the sqrtf temp at 0x8 where the original's is at
-// 0x14; 43 wrong lines, 4 with registers masked. Other splits of the 0x30 padding moved the frame.
+// TODO: 12 lines left (30 unmasked): the sqrtf temp at 0x8 where the original's is at 0x14, with 12 bytes under it
+// (PAD_STACK in a later block, or a function-level array instead, stays above it), and the float registers of
+// the distance scale: the original keeps dist2 in dx*dx's f3 and scale in f4 from the u16 conversion on.
+// No dist2 local, scale or dist2 at function level, `scale *= scale; scale /= dist2;` changed nothing.
+// Other splits of the 0x30 padding moved the frame.
 // The stack objects line up with the padding, which nothing explains.
 void DrawSprites(void) {
     s32 j;
@@ -742,11 +747,11 @@ void DrawSprites(void) {
     Vec right;
     Vec up;
     Vec forward;
-    GXTexObj* texObjs;
     SpriteList* list;
+    GXTexObj* texObjs;
+    s32 curTex;
     s32 curNoFog;
     s32 count;
-    s32 curTex;
     SpriteListEntry* e;
     s32 i;
     f32 camX;
@@ -850,13 +855,10 @@ void DrawSprites(void) {
     GXSetVtxDesc(GX_VA_CLR0, GX_INDEX8);
     GXSetArray(GX_VA_POS, SpriteQuadVerts, 6);
 
-    curTex = -1;
-    curNoFog = -1;
-    for (i = 0; i < count; i++) {
-        s32 scaleUp;
+    for (i = 0, curTex = -1, curNoFog = -1; i < count; i++) {
+        SpriteListEntry* e = &list->entries[order[i]];
         s32 noFog;
 
-        e = &list->entries[order[i]];
         if (e->texRef != curTex) {
             curTex = e->texRef;
             GXLoadTexObj(&texObjs[curTex], GX_TEXMAP0);
@@ -868,8 +870,7 @@ void DrawSprites(void) {
         }
         w = e->width;
         h = e->height;
-        scaleUp = e->flags & 0x60;
-        if (scaleUp != 0) {
+        if (e->flags & 0x60) {
             f32 dx = (f32)e->x - camX;
             f32 dz = (f32)e->z - camZ;
             f32 dist2 = dx * dx + dz * dz;
@@ -882,7 +883,7 @@ void DrawSprites(void) {
                 scale *= scale;
                 scale *= scale;
                 scale *= scale;
-                scale = 1.0f + (scaleUp >> 5) * scale;
+                scale = 1.0f + ((e->flags & 0x60) >> 5) * scale;
                 w *= scale;
                 h *= scale;
             }
