@@ -37,6 +37,7 @@ Sections, in the order to try them:
   Seen here: `count = count * (...) / 255;` before `spread = 0.25f * (f32)(outerRadius - innerRadius);` (WaveBG_SpawnSplashParticlesMaybe, 81 to 53).
 - **`x = ++x % n`**: a store of `x + 1` and a modulo of it without a reload (wrBreakable's `NextFragment`); `x++; x %= n;` reloads, `x = (x + 1) % n` stores once.
   On a local, `x++; x %= n;` keeps `x` in one register, where `x = (x + 1) % n;` puts `x + 1` in another (AssignRandomCpuProfiles).
+  The same for any dividend: a remainder written back into the sum's register (`divw; mullw; subf r5, r3, r5`) is `phase = base + Sample(...); phase %= mask;` (it finished WavePatch_ApplyWaveZones, and took GetWaveHeightAt_SingleZone from 207 masked wrong lines to 201 and GetWaveHeightAt_OverlappingZones to 204).
 - **`a[i] = c++;` vs `a[i] = c; ... c++;`**: an `mr r0, rC` before the store means the increment is a separate statement (PollPadsAndMapControllers).
 - **A pointer built into a temp and copied to its saved register after a store, where the original adds straight into the saved register**: set the local to the base first and step it with `+=` (MTHPSetBuffer, `cursor = buf; ...; cursor += OSRoundUp32B(n * 4);`).
 - **A value computed early shows in the `subfic` order**: `k = 2 - j;` at the top of the loop, with `k * 2` at the uses, where `(2 - j) * 2` did not match (RewardStateInit).
