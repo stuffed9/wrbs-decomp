@@ -116,6 +116,8 @@ The user doesn't run objdiff or work in the tree at the same time, so you can us
 - To map source to asm, `tools/mwcc_explain.py <unit> <fn> --diff` labels each instruction of the diff with its source line.
   Without `--diff` it says why each wrong register got its register and which declaration order would fix it (see "Asking the compiler" in `docs/matching/tools.md`).
   Where that isn't enough, call a temporary `extern void marker__(void);`, then remove it.
+- When instructions differ (one too many or too few, another order, an extra copy), `tools/mwcc_whatif.py <unit> <fn>` reverses the compiler's decisions one at a time and names the one that the original made differently, such as a CSE it didn't do (see "Reversing the compiler's decisions" in `docs/matching/tools.md`).
+  It names the decision, not the source: find a spelling that a person would write that makes the compiler decide that way, under the Fakematches rules.
 - Use a tool (Python, a shell) for arithmetic: offsets, sizes, hex.
 - For register or frame problems that resist guessing, read the compiler: a matching decompilation of `mwcceppc.exe` is in `../refs/mwcc` (it has 1.0, 1.1, 1.2.5 and others).
   `src/frontend/CInline.c` covers inlining, `src/optimizer/Iro*.c` covers CSE and copy propagation, and `src/backend/` covers register colouring (`Coloring.c`, `InterferenceGraph.c`), the stack frame (`StackFrameEABI.c`), scheduling and the peephole.

@@ -75,6 +75,17 @@ def wsl_path(path):
     return f"/mnt/{path[0].lower()}{path[2:]}"
 
 
+def ensure_compiler():
+    """In a worktree, take the main tree's compiler when ours is missing or differs (a newer build); exit if none."""
+    main_exe = os.path.join("..", "wrbs-decomp", EXE)
+    if (os.path.exists(main_exe) and not os.path.samefile(".", os.path.join("..", "wrbs-decomp"))
+            and not (os.path.exists(EXE) and filecmp.cmp(EXE, main_exe, shallow=False))):
+        shutil.copytree(os.path.dirname(main_exe), EXE_DIR, dirs_exist_ok=True)
+        print(f"(copied the explain compiler from {os.path.dirname(main_exe)})")
+    if not os.path.exists(EXE):
+        sys.exit(f"{EXE} not found: run `mwcc_explain.py --build` once in this tree")
+
+
 def build_compiler():
     script = os.path.join(FORK, "tools", "wsl_build.sh")
     if not os.path.exists(script):
@@ -935,12 +946,7 @@ def main():
     if len(argv) != 2:
         sys.exit(__doc__)
     unit, fn = argv
-    main_exe = os.path.join("..", "wrbs-decomp", EXE)
-    if not os.path.exists(EXE) and os.path.exists(main_exe) and not os.path.samefile(".", os.path.join("..", "wrbs-decomp")):
-        shutil.copytree(os.path.dirname(main_exe), EXE_DIR, dirs_exist_ok=True)
-        print(f"(copied the explain compiler from {os.path.dirname(main_exe)})")
-    if not os.path.exists(EXE):
-        sys.exit(f"{EXE} not found: run `mwcc_explain.py --build` once in this tree")
+    ensure_compiler()
 
     rule, src, cflags = ninja_statement(unit)
     report = os.path.abspath(os.path.join(OUT, f"{unit}.{fn}.txt"))

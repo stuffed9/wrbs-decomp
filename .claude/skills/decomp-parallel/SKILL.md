@@ -52,6 +52,7 @@ Your functions, in this order: <fn1>, <fn2>, ... Read each function's `TODO` fir
 
 Practical tips from earlier agents:
 - With several agents compiling at once, `tools/rewrite_search.py` can crash in its parallel compile step; pass `-j 6` if it does.
+  `tools/mwcc_whatif.py` uses every CPU by default: pass it `-j 6` too, and expect `--greedy` to take minutes on a large function.
 - Don't use `sed -i` on sources (it turns CRLF files into LF); write a Python script file for scripted edits and check `git diff --stat`.
 - Don't use `git stash`: the stash is shared by all worktrees. Copy a file to `build/scratchpad/` instead.
 

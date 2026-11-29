@@ -51,7 +51,7 @@ Its objects are byte-identical to the real compiler's (`--verify` checks all uni
 | `mwcc_explain.py <unit> <fn> --sections` | The sections of the full report: statement trees before and after the IR optimizer, the IR optimizer's messages (CSE, loop invariants, strength reduction), the instruction listing after every pass, the coalesce decisions, the interference graphs, the frame |
 | `mwcc_explain.py <unit> <fn> --section <text>` | The sections whose title contains the text, e.g. `"AFTER IR"`, `"INTERFERENCE f"`, `"REGISTER COLORING"` |
 | `mwcc_explain.py <unit> <fn> --ir 2` | Also the IR after every IR optimizer pass (large) |
-| `mwcc_explain.py --build` | Builds the compiler in WSL and puts it in `build/tools/mwcc_explain/`; a worktree without one copies it from `../wrbs-decomp` |
+| `mwcc_explain.py --build` | Builds the compiler in WSL and puts it in `build/tools/mwcc_explain/`; in a worktree, `mwcc_explain.py` and `mwcc_whatif.py` copy the main tree's compiler when theirs is missing or differs |
 | `mwcc_explain.py --verify` | Compiles every unit with both compilers, reporting every function, and compares the objects; run it after any change to the fork |
 
 Reading it:

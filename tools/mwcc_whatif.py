@@ -182,8 +182,7 @@ def main():
     argv = [a for a in argv if not a.startswith("--")]
     if len(argv) != 2 or not flags <= {"--list", "--alts", "--greedy"}:
         sys.exit(__doc__)
-    if not os.path.exists(mx.EXE):
-        sys.exit(f"{mx.EXE} not found: run `mwcc_explain.py --build` once in this tree")
+    mx.ensure_compiler()
     u = Unit(*argv)
     base = parse_flips(opts.get("--with"))
     kinds = set(parse_flips(opts.get("--kinds")) or KINDS)
