@@ -2195,7 +2195,11 @@ void InitJetSkiTuningFromCharacter(JetSki* jetSki) {
 // TODO: in the probe block, `upDir.z` is loaded before `position.y`, where the original loads it after (4 lines,
 // scheduling only). Tried: rewrite_search, x, y and z in four orders, the operands swapped, `Vec*` locals for the up
 // direction or the position, no `forward`, a probe pointer, new locals for the probe base, CSE'd sums, the
-// `simulateHandlebar` and `forward` statements moved, other -proc models.
+// `simulateHandlebar` and `forward` statements moved, other -proc models, x, y and z per axis with their probes, the
+// velocity loop ascending or written out, `upDir.x * 2.0f`, and 3 minutes of the permuter (noise only).
+// The block is scheduled again after colouring (the peephole folds the `addi` of `forward` and of the unrolled loop,
+// which clears its scheduled flag); there `upDir.z` wins by its count of dependents, since the `y` sum still waits for
+// the earlier reader of its register `f2`. The order before that second pass already has the original's load order.
 void ResetJetSki(s32 racer, Mtx m) {
     JetSki* jetSki = &JetSkis[racer];
     s32 i;
