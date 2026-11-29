@@ -295,15 +295,13 @@ void InitCourseNST(u8 course) {
         for (i = 0; i < scene->numObjects - 1; i++) {
             for (j = i + 1; j < scene->numObjects; j++) {
                 BinObj* a;
-                BinObj* b;
 
                 if (scene->objectPtrArray[i] == NULL || scene->objectPtrArray[j] == NULL) {
                     OSPanic(__FILE__, 549, "InitCourseNST: error, in sorting\n");
                 }
                 a = scene->objectPtrArray[i];
-                b = scene->objectPtrArray[j];
-                if ((a->type & 0xFF) > (b->type & 0xFF)) {
-                    scene->objectPtrArray[i] = b;
+                if ((a->type & 0xFF) > (scene->objectPtrArray[j]->type & 0xFF)) {
+                    scene->objectPtrArray[i] = scene->objectPtrArray[j];
                     scene->objectPtrArray[j] = a;
                     CourseObjIndexMap[k][i] ^= CourseObjIndexMap[k][j];
                     CourseObjIndexMap[k][j] ^= CourseObjIndexMap[k][i];
