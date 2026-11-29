@@ -4863,7 +4863,12 @@ void CourseSelectFreeRoamUpdate(void) {
 // TODO: 14 lines apart from registers: the original keeps &GameKind in a saved register for the whole function,
 // where ours computes it again after MenuMovieStartFadeOut, and it loads 0.0f for lbl_806917C4 before the buttons.
 // The `buttons` pointer explains the reloads of the buttons after each store and the frame (102 to 35 masked).
-// Where `buttons` is declared or set (top, else block) changes nothing; rewrite_search found nothing.
+// rewrite_search found nothing.
+// The original computes the buttons address after THPMovieUpdate and tests A, B and LEFT/RIGHT on one load.
+// `buttons = ButtonDownBitfield;` after THPMovieUpdate puts the address there (35 to 36 masked), but exprprop
+// (IroPropagate, per basic block) turns the A test's `*buttons` into ButtonDownBitfield[0], so the B test reloads;
+// mwcc_whatif with that exprprop reversed gives 10 masked, the GameKind and 0.0f differences left. Lead: what
+// keeps the A test's read of `buttons` from propagating (assignment in another block than the A test?).
 void CourseSelectMultiplayerUpdate(void) {
     CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
     s32* buttons = ButtonDownBitfield;
@@ -6186,6 +6191,9 @@ void DrawWeatherSelectorFadeOut(void) {
 // inline fixes those too, but leaves 15 statements or fewer, and the caller then auto-inlines this function.
 // Tried for the lis: a `variant` local, `course` written out twice, no `state`, the lookup as an inline taking
 // the difficulty or returning a CourseFiles pointer, a row pointer, declaration orders, rewrite_search.
+// mwcc_whatif: no reversal matches (sched#7 fixes the order only); the codegen evaluates the lookup's tree left
+// first, so the outer table's lis comes first unless the inner index is its own statement, and a `variant`
+// local (s16 or s32), a row pointer or a CourseFiles pointer each give 34 to 38 wrong lines.
 void DrawStuntModeCourseSelectWeatherFadeIn(void) {
     CourseSelectDifficultyState* state;
     s16 course;

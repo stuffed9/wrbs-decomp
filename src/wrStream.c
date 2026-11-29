@@ -437,6 +437,11 @@ static s16 AdpDecodeNibble(AdpHistory* hist, s8 header, s16 nibble, u8 volume) {
 // The data byte's address is (i + 4) then frame in the original (ours: frame + i, then lbzu 4), and the low nibble keeps an extsb.
 // Tried: s8* frame or p, frame[i + 4], (s8)*p, s32/u8/s8 nibble, s32 header (drops the header's extsb), a pred local.
 // rewrite_search lead: frame written as src + off and declaration orders, registers only (65 to 58).
+// Only 12 lines differ with registers masked. Ours starts as the original (add; addi 4; lbz; extsb; rlwinm), and the
+// PCODE optimizer drops the extsb (Peephole.c bypass_extsb_for_low_byte_rotated_mask: only when its result is
+// dead after the mask) and makes the lbzu, so in the original the sign-extended byte had another use there.
+// Also tried: an AdpFrame struct (header[2], pad[2], data[28]), s16/int data, (s16)/(int) casts before the mask;
+// mwcc_whatif: no reversal fixes it (exprprop of data changes nothing).
 // Decodes size bytes (32-byte frames of 28 stereo sample pairs) and returns the number of samples
 int AdpDecodeStereo(AdpHistory* hist, u8* src, int size, s16* outL, s16* outR, u8 volume) {
     int count = 0;
