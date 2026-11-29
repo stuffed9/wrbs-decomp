@@ -1014,9 +1014,12 @@ void CollideJetSkiWithCourseOutBuoys(JetSki* jetSki) {
 }
 
 // Course-out buoys of type 4 are cylinders with their top at the buoy's position, the others are spheres.
-// TODO: 30 masked lines, 16 with registers masked: the original puts each sqrtf root in the register of the sum
-// (f0), ours in f2, with a `b` and an `fmr` on the inline's skip path. Tried: the root in pen, inv or a fresh len,
-// a distSq for the sum (plain or assigned in the if), the sum written again in the sqrtf argument, rewrite_search.
+// TODO: float registers only (66 lines): the original has the sums in f0, dx/dy/dz in f4-f6 and x/y/z in f7-f9,
+// ours f7, f0/f4/f5 and f8-f10. No declaration order gives them all (mwcc_explain; moving dz after dist gives 48).
+// The sums written as expressions (CSE temps) put the sqrtf roots in the sums' register like the original: with
+// `dist = dx * dx + dz * dz; ... dist += dy * dy;` (30 lines, 16 with registers masked) dist is one named variable,
+// and the copy into each inline's result stays as a `b; fmr` on its skip path. dist reused for the impact (as in
+// CheckCollisionWithBreakables) gives the frame: as only the root, it kept an unused slot (+8).
 void CollideProbeWithCourseOutBuoys(s32 last, u8* cell, JetSki* jetSki, JetSkiCollisionProbes* probe) {
     s32 i;
     CourseOutBuoy* buoy;
@@ -1032,7 +1035,6 @@ void CollideProbeWithCourseOutBuoys(s32 last, u8* cell, JetSki* jetSki, JetSkiCo
     f32 px;
     f32 py;
     f32 pz;
-    f32 impact;
     f32 x = probe->pos.x;
     f32 y = probe->pos.y;
     f32 z = probe->pos.z;
@@ -1044,8 +1046,7 @@ void CollideProbeWithCourseOutBuoys(s32 last, u8* cell, JetSki* jetSki, JetSkiCo
         buoy = &CourseOutBuoys[cell[i]];
         dx = x - buoy->position.x;
         dz = z - buoy->position.z;
-        dist = dx * dx + dz * dz;
-        if (dist > JetSkiCourseOutBuoyCollisionDistSqr) {
+        if (dx * dx + dz * dz > JetSkiCourseOutBuoyCollisionDistSqr) {
             continue;
         }
         dy = y - buoy->position.y;
@@ -1053,18 +1054,17 @@ void CollideProbeWithCourseOutBuoys(s32 last, u8* cell, JetSki* jetSki, JetSkiCo
             if (dy > 0.0f) {
                 continue;
             }
-            dist = sqrtf(dist);
+            dist = sqrtf(dx * dx + dz * dz);
             inv = 1.0f / dist;
             dy = 0.0f;
             dx *= inv;
             dz *= inv;
             pen = (JETSKI_SPHERE_RADIUS + CourseOutBuoyRadius) - dist;
         } else {
-            dist += dy * dy;
-            if (dist > JetSkiCourseOutBuoyCollisionDistSqr) {
+            if (dx * dx + dz * dz + dy * dy > JetSkiCourseOutBuoyCollisionDistSqr) {
                 continue;
             }
-            dist = sqrtf(dist);
+            dist = sqrtf(dx * dx + dz * dz + dy * dy);
             inv = 1.0f / dist;
             dx *= inv;
             dy *= inv;
@@ -1074,9 +1074,9 @@ void CollideProbeWithCourseOutBuoys(s32 last, u8* cell, JetSki* jetSki, JetSkiCo
         px = pen * dx;
         py = pen * dy;
         pz = pen * dz;
-        impact = -dx * apex->vel.x - dy * apex->vel.y - dz * apex->vel.z;
-        if (impact > jetSki->impactMagWithCourseOutBuoys) {
-            jetSki->impactMagWithCourseOutBuoys = impact;
+        dist = -dx * apex->vel.x - dy * apex->vel.y - dz * apex->vel.z;
+        if (dist > jetSki->impactMagWithCourseOutBuoys) {
+            jetSki->impactMagWithCourseOutBuoys = dist;
             jetSki->collNormal.x = dx;
             jetSki->collNormal.y = dy;
             jetSki->collNormal.z = dz;

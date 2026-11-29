@@ -6,7 +6,7 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-208 functions: 1 open, 89 improved, 118 stuck, 0 data-blocked.
+207 functions: 1 open, 88 improved, 118 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -15,8 +15,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrStream | AdpDecodeStereo | 65 | struct | 12 | 0x178 | 2 | 2026-11-28 | improved |  | TODO in the source |
 | wrMainMenu | CourseSelectMultiplayerUpdate | 35 | struct | 14 | 0x58C | 2 | 2026-11-28 | improved |  | buttons pointer; &GameKind not kept |
 | wrMainMenu | DrawMultiplayerStuntModeCourseSelect | 32 | struct | 15 | 0x2A4 | 2 | 2026-11-28 | improved |  | TODO in the source |
-| wrRiderAnim | PickFinishOrRetireAnimMaybe | 52 | struct | 15 | 0x698 | 2 | 2026-11-29 | improved |  | unrolled-loop constant placement, PAD_STACK(4) |
-| wrCollision | CollideProbeWithCourseOutBuoys | 30 | struct | 16 | 0x2C0 | 2 | 2026-11-29 | improved |  | root not in the sum's register |
 | wrGuiDrawText | DrawTextScaledCentered | 26 | struct | 16 | 0xB50 | 2 | 2026-11-29 | improved |  | registers and scheduling of the color bytes |
 | wrjetskidraw | UpdateMenuJetSki | 68 | struct | 17 | 0x574 | 2 | 2026-11-29 | improved |  | bone loop i*0x30 setup, frame 8 big |
 | wrRiderPlayer | RiderStuntAnimFrame | 17 | regs |  | 0x790 | 2 | 2026-11-29 | improved | rider-anim-last-frame | registers only (r6/r7 swap) |
@@ -150,6 +148,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | DrawCharacterSelect | 32 | struct | 30 | 0x4B4 | 3 | 2026-11-29 | improved |  | uses CopyMovieFrame now; frame 0x10 short |
 | wrCamera | GetFallenCamBehindDirMaybe | 36 | regs |  | 0x1A4 | 3 | 2026-11-29 | improved |  | registers only: out above cam/follow, 2nd block f4/f5 |
 | wrAudioVisualizer | FFTStereo | 96 | struct | 40 | 0x284 | 3 | 2026-11-29 | improved |  | frame 0x18 short, float regs reversed |
+| wrCollision | CollideProbeWithCourseOutBuoys | 66 | regs |  | 0x2C0 | 3 | 2026-11-30 | improved |  | registers only; structure fixed (16 masked to 0), count 30 to 66 |
 | wrStatus | UpdateStuntScoreNotifications | 67 | regs |  | 0x1B0 | 3 | 2026-11-29 | improved |  | registers only, structure exact |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 114 | struct | 67 | 0xA3C | 3 | 2026-11-29 | improved |  | see TODO |
 | waveBG | WaveBGDrawVariantA | 241 | struct | 69 | 0x1244 | 3 | 2026-11-29 | improved |  | wobble written out like VariantB; TODO in the source |

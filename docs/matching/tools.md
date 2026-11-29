@@ -127,6 +127,8 @@ Reading it:
 Solved cases, from a reversal to the source (measured only; one line each, with the note that has the details):
 
 - `exprprop` of a variable into the test that follows its assignment: the original assigned the variable in the test, `if ((k = ...) < 0.0f)` (UpdateRiderJointSpringsMaybe, 86 to 10; [regalloc-case-log-3.md](regalloc-case-log-3.md), Assignment in a condition).
+- `hoist` of a constant `li` out of two loops behind an `if`: the original had one loop that assigns a ternary of the two constants, which MWCC unswitches after code motion (PickFinishOrRetireAnimMaybe, 52 to 28; [loops.md](loops.md), Loop-invariant code).
+- `coalesce` of a copy into a named pointer before a loop, kept outside the window: the original indexed the array, `Array[i].field`, so the pointer was a strength-reduced temp (PickFinishOrRetireAnimMaybe, 28 to 0; [loop-pointers.md](loop-pointers.md)).
 
 ## Data and libraries
 
