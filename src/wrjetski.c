@@ -650,6 +650,8 @@ void ApplyForcesAndStepJetSkiPhysics(s32 racer) {
 
 // One substep: moves the hull points by their velocities, pulls each constraint's two points back to its rest
 // length, then gets the velocities, the center and the direction of motion from where the points ended up.
+// TODO: `n` holds the point count and then the squared speed and the speed. The speed has to be a split web of an
+// earlier variable (`n`, `along` or `factor`): a fresh `speed` adds an `fmr` on sqrtf's early return.
 void IntegrateHullPointsAndConstraints(JetSki* jetSki) {
     HullPoint* p;
     Vec* prev;
@@ -674,15 +676,9 @@ void IntegrateHullPointsAndConstraints(JetSki* jetSki) {
 
     damping = jetSki->hullVelDamping;
     for (p = &jetSki->hullPointsPtr[jetSki->lastHullPointIdx], prev = &HullPrevPosScratch[jetSki->lastHullPointIdx]; p >= jetSki->hullPointsPtr; p--, prev--) {
-        x = p->pos.x;
-        prev->x = x;
-        p->pos.x = x + damping * p->vel.x;
-        x = p->pos.y;
-        prev->y = x;
-        p->pos.y = x + damping * p->vel.y;
-        x = p->pos.z;
-        prev->z = x;
-        p->pos.z = x + damping * p->vel.z;
+        p->pos.x = (prev->x = p->pos.x) + damping * p->vel.x;
+        p->pos.y = (prev->y = p->pos.y) + damping * p->vel.y;
+        p->pos.z = (prev->z = p->pos.z) + damping * p->vel.z;
         p->vel.x = p->vel.y = p->vel.z = 0.0f;
     }
     stiffness = 0.5f / (1.0f + jetSki->hullConstraintSoftness * (jetSki->lastHullPointIdx - 1));
@@ -746,6 +742,8 @@ void IntegrateHullPointsAndConstraints(JetSki* jetSki) {
 
 // The basis comes from the middle ring of hull points, then the collision probes follow it
 void RecomputeJetSkiBasisFromHullPoints(JetSki* jetSki) {
+    f32 c;
+    f32 s;
     f32 scale;
     f32 x;
     f32 y;
@@ -774,15 +772,14 @@ void RecomputeJetSkiBasisFromHullPoints(JetSki* jetSki) {
     jetSki->upDir.x = jetSki->forwardDir.y * jetSki->leftDir.z - jetSki->forwardDir.z * jetSki->leftDir.y;
     jetSki->upDir.y = jetSki->forwardDir.z * jetSki->leftDir.x - jetSki->forwardDir.x * jetSki->leftDir.z;
     jetSki->upDir.z = jetSki->forwardDir.x * jetSki->leftDir.y - jetSki->forwardDir.y * jetSki->leftDir.x;
-    scale = jetSki->forwardDir.x * jetSki->forwardDir.x + jetSki->forwardDir.z * jetSki->forwardDir.z;
-    if (scale) {
-        invLen = 1.0f / sqrtf(scale);
-        x = invLen * jetSki->forwardDir.x;
-        jetSki->headingMtx2d[0][0] = x;
-        jetSki->headingMtx2d[1][1] = -x;
-        x = invLen * jetSki->forwardDir.z;
-        jetSki->headingMtx2d[0][1] = x;
-        jetSki->headingMtx2d[1][0] = x;
+    if (jetSki->forwardDir.x * jetSki->forwardDir.x + jetSki->forwardDir.z * jetSki->forwardDir.z) {
+        invLen = 1.0f / sqrtf(jetSki->forwardDir.x * jetSki->forwardDir.x + jetSki->forwardDir.z * jetSki->forwardDir.z);
+        c = invLen * jetSki->forwardDir.x;
+        jetSki->headingMtx2d[0][0] = c;
+        jetSki->headingMtx2d[1][1] = -c;
+        s = invLen * jetSki->forwardDir.z;
+        jetSki->headingMtx2d[0][1] = s;
+        jetSki->headingMtx2d[1][0] = s;
     }
     x = jetSki->position.x + 2.0f * jetSki->upDir.x;
     y = jetSki->position.y + 2.0f * jetSki->upDir.y;
