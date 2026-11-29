@@ -683,12 +683,13 @@ void CollideJetSkiWithBuoys(JetSki* jetSki) {
         dist = sqrtf(dist);                                                         \
         inv = 1.0f / dist;                                                          \
         dx *= inv;                                                              \
+        dy = 0.0f;                                                                  \
         dz *= inv;                                                              \
         pen = (radius) - dist;                                                      \
         px = pen * dx;                                                              \
-        py = pen * 0.0f;                                                            \
+        py = pen * dy;                                                              \
         pz = pen * dz;                                                              \
-        impact = -dx * apex->vel.x - 0.0f * apex->vel.y - dz * apex->vel.z;         \
+        impact = -dx * apex->vel.x - dy * apex->vel.y - dz * apex->vel.z;           \
         if (impact > jetSki->impactMagWithCourseOutBuoys) {                         \
             if (jetSki->impactMagWithRamps == 0.0f) {                               \
                 jetSki->lastObjContactType = (contactType);                         \
@@ -712,17 +713,18 @@ void CollideJetSkiWithBuoys(JetSki* jetSki) {
 
 // Buoys are spheres that the jet ski pushes away (and that push back), the poles of the start line and of the
 // other line buoys are cylinders that don't move. At most one buoy is handled per call.
-// TODO: frame 0x48 against 0x38: the five sqrtf slots are 0x14 higher than the original's, with 0x1C unused
-// bytes below them; the pole blocks also load apex->vel and 0.0f in another order.
+// TODO: registers only (4 lines): the original builds TrackBuoyArray in r6 and loads NumBuoys into r5, ours uses r5
+// and r7 (rewrite_search found nothing). PAD_STACK(8) fills the frame.
 void CollideProbeWithBuoys(JetSki* jetSki, JetSkiCollisionProbes* probe) {
     f32 x;
     f32 y;
     f32 z;
+    Buoy* buoy;
     HullPoint* apex;
     HullPoint* left;
     HullPoint* right;
-    Buoy* buoy;
     f32 dx;
+    f32 dy;
     f32 dz;
     f32 dist;
     f32 inv;
@@ -735,6 +737,7 @@ void CollideProbeWithBuoys(JetSki* jetSki, JetSkiCollisionProbes* probe) {
     f32 py;
     f32 pz;
     f32 impact;
+    PAD_STACK(8);
 
     x = probe->pos.x;
     y = probe->pos.y;
@@ -756,15 +759,16 @@ void CollideProbeWithBuoys(JetSki* jetSki, JetSkiCollisionProbes* probe) {
             dist = sqrtf(dist);
             inv = 1.0f / dist;
             dx *= inv;
+            dy = 0.0f;
             dz *= inv;
             pen = (JETSKI_SPHERE_RADIUS + lbl_806914DC) - dist;
             share = pen * lbl_806908BC;
             pen -= share;
             px = share * dx;
-            py = share * 0.0f;
+            py = share * dy;
             pz = share * dz;
             vx = pen * dx;
-            vy = pen * 0.0f;
+            vy = pen * dy;
             vz = pen * dz;
             buoy->position.x -= vx;
             buoy->position.y -= vy;
@@ -790,7 +794,7 @@ void CollideProbeWithBuoys(JetSki* jetSki, JetSkiCollisionProbes* probe) {
             buoy->linePoint3Vel.x -= vx;
             buoy->linePoint3Vel.y -= vy;
             buoy->linePoint3Vel.z -= vz;
-            impact = -dx * apex->vel.x - 0.0f * apex->vel.y - dz * apex->vel.z;
+            impact = -dx * apex->vel.x - dy * apex->vel.y - dz * apex->vel.z;
             if (impact > jetSki->impactMagWithBuoys) {
                 jetSki->impactMagWithBuoys = impact;
                 jetSki->collNormal.x = dx;
@@ -1109,7 +1113,7 @@ void CollideProbesWithBreakables(s16 playerId) {
 
 // TODO: the 4 copies of this in CheckCollisionWithBreakables look like an inlined helper; the name is ours
 static void BreakBreakable(JetSki* jetSki, Breakable* breakable, HullPoint* p) {
-    s8 zone;
+    s32 zone;
 
     breakable->ringCollectedMask = 1;
     ApplyImpactVelocityToFragmentsMaybe(p->vel.x, p->vel.y, p->vel.z, breakable);
@@ -1126,24 +1130,28 @@ static void BreakBreakable(JetSki* jetSki, Breakable* breakable, HullPoint* p) {
 
 // The breakables (kind 12). Kind 2 is a sphere, 3 a thin wall (crossed segments for the CPU racers), 4 a cylinder.
 // The jet ski breaks them when it is fast enough or in turbo, otherwise they are solid.
-// TODO: in the player branch of kind 3, the original turns `side > 0.0f` into an s16 flag (`li 1`/`li 0`, two
-// `extsh`) before it flips dir, and takes |side| with a ternary; an s16 local or a ternary in the test didn't
-// help. The float registers of the kind 2 block and the frame (Vec2 locals 4 bytes too high) differ too.
+// TODO: 34 masked wrong lines, 4 with registers masked. Kinds 2 and 4 keep the impact speed in `dist`: the
+// original computes it straight into a saved register, which needs a later live range of a variable used earlier
+// (dist, rr, inv or y all match; `impact` there gives an fmr). In the kind 3 player branch, side, across and
+// impact are computed into f0 and copied (fmr) where the original computes them in place; reusing any earlier
+// variable for them fixes the copies but grows the frame by 8 to 16 bytes. `front = side > 0.0f ? 1 : 0;` gives the
+// original's two extsh but grows the frame by 8 too (the if/else has one extsh). Kind 4's py, pz and impact are in
+// rotated saved registers (no statement or declaration order fixes them), and side's fmuls operands are swapped.
 void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {
-    s16 i;
     Breakable* breakable;
     f32 x;
     f32 y;
     f32 z;
-    s16 speed;
     HullPoint* apex;
     HullPoint* left;
     HullPoint* right;
+    BreakableDefinition* def;
+    s16 i;
+    s16 speed;
     HullPoint* p;
     HullPoint* q;
     s16 type;
     s16 k;
-    BreakableDefinition* def;
     f32 dx;
     f32 dy;
     f32 dz;
@@ -1155,13 +1163,10 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
     f32 px;
     f32 py;
     f32 pz;
-    f32 bx;
-    f32 bz;
-    f32 dirX;
-    f32 dirZ;
-    f32 half;
     f32 side;
     f32 absSide;
+    f32 half;
+    s16 front;
     f32 ex;
     f32 ez;
     f32 along;
@@ -1171,8 +1176,6 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
     Vec2 end0;
     Vec2 end1;
 
-    i = 0;
-    breakable = BreakableArray;
     x = probe->pos.x;
     y = probe->pos.y;
     z = probe->pos.z;
@@ -1180,7 +1183,8 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
     apex = probe->hullApexPoint;
     left = probe->leftBottomPoint;
     right = probe->rightBottomPoint;
-    for (; i < NumBreakables; i++, breakable++) {
+    for (i = 0; i < NumBreakables; i++) {
+        breakable = &BreakableArray[i];
         if (breakable->kind != 12 || breakable->ringCollectedMask != 0) {
             continue;
         }
@@ -1188,8 +1192,8 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
         def = &BreakableDefinitions[type];
         if (breakable->field14_0x54 == 2) {
             dx = x - breakable->position.x;
-            dz = z - breakable->position.z;
             rr = (JETSKI_SPHERE_RADIUS + breakable->sphereRadius) * (JETSKI_SPHERE_RADIUS + breakable->sphereRadius);
+            dz = z - breakable->position.z;
             dist = dx * dx + dz * dz;
             if (dist > rr) {
                 continue;
@@ -1205,23 +1209,23 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
             dy *= inv;
             dz *= inv;
             pen = (JETSKI_SPHERE_RADIUS + breakable->sphereRadius) - dist;
-            impact = -dx * apex->vel.x - dy * apex->vel.y - dz * apex->vel.z;
-            px = pen * dx;
+            dist = -dx * apex->vel.x - dy * apex->vel.y - dz * apex->vel.z;
             py = pen * dy;
+            px = pen * dx;
             pz = pen * dz;
-            if (impact > jetSki->impactMagWithBreakables) {
+            if (dist > jetSki->impactMagWithBreakables) {
                 if (speed > def->unk12 || jetSki->turboFramesLeft > 0) {
                     BreakBreakable(jetSki, breakable, apex);
                     jetSki->impactSfxMaybe = def->breakSfx;
                     if (def->unkC > 0.0f) {
-                        impact *= def->unkC;
+                        dist *= def->unkC;
                     } else {
                         return;
                     }
                 } else {
                     jetSki->impactSfxMaybe = def->hitSfx;
                 }
-                jetSki->impactMagWithBreakables = impact;
+                jetSki->impactMagWithBreakables = dist;
                 jetSki->collNormal.x = dx;
                 jetSki->collNormal.y = dy;
                 jetSki->collNormal.z = dz;
@@ -1278,27 +1282,31 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
                     } else {
                         p = probe->hullApexPoint;
                     }
-                    bx = breakable->position.x;
-                    bz = breakable->position.z;
-                    dirX = breakable->quat.x;
-                    dirZ = breakable->quat.y;
                     half = def->unk8;
-                    side = (p->pos.x - bx) * dirX + (p->pos.z - bz) * dirZ;
-                    if (side < 0.0f) {
-                        absSide = -side;
-                    } else {
-                        absSide = side;
-                    }
+                    side = (p->pos.x - breakable->position.x) * breakable->quat.x
+                           + (p->pos.z - breakable->position.z) * breakable->quat.y;
+                    absSide = (side >= 0.0f) ? side : -side;
                     if (absSide > half) {
                         continue;
                     }
-                    if (side <= 0.0f) {
-                        dirX = -dirX;
-                        dirZ = -dirZ;
+                    if (side > 0.0f) {
+                        front = 1;
+                    } else {
+                        front = 0;
                     }
-                    ex = bx + dirX * half - p->pos.x;
-                    ez = bz + dirZ * half - p->pos.z;
-                    along = ex * dirX + ez * dirZ;
+                    if (front) {
+                        dx = breakable->quat.x;
+                        dz = breakable->quat.y;
+                    } else {
+                        dx = -breakable->quat.x;
+                        dz = -breakable->quat.y;
+                    }
+                    // x and z are overwritten, so later breakables are tested against this face point, as in the game
+                    x = breakable->position.x + dx * half;
+                    z = breakable->position.z + dz * half;
+                    ex = x - p->pos.x;
+                    ez = z - p->pos.z;
+                    along = ex * dx + ez * dz;
                     if (along < 0.0f || along > half) {
                         continue;
                     }
@@ -1312,7 +1320,7 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
                     if (dy > breakable->float_0x44) {
                         continue;
                     }
-                    impact = -p->vel.x * dirX - p->vel.z * dirZ;
+                    impact = -p->vel.x * dx - p->vel.z * dz;
                     if (impact < 0.0f) {
                         continue;
                     }
@@ -1329,13 +1337,13 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
                         jetSki->impactSfxMaybe = def->hitSfx;
                     }
                     jetSki->impactMagWithBreakables = impact;
-                    jetSki->collNormal.x = dirX;
+                    jetSki->collNormal.x = dx;
                     jetSki->collNormal.y = 0.0f;
-                    jetSki->collNormal.z = dirZ;
-                    p->vel.x += impact * dirX;
-                    p->vel.z += impact * dirZ;
-                    px = along * dirX;
-                    pz = along * dirZ;
+                    jetSki->collNormal.z = dz;
+                    p->vel.x += impact * dx;
+                    p->vel.z += impact * dz;
+                    px = along * dx;
+                    pz = along * dz;
                     for (q = jetSki->hullPoints; q < &jetSki->hullPoints[12]; q++) {
                         q->pos.x += px;
                         q->pos.z += pz;
@@ -1359,25 +1367,26 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
             dist = sqrtf(dist);
             inv = 1.0f / dist;
             dx *= inv;
+            dy = 0.0f;
             dz *= inv;
             pen = (JETSKI_SPHERE_RADIUS + def->unk0) - dist;
             px = pen * dx;
-            py = pen * 0.0f;
+            py = pen * dy;
             pz = pen * dz;
-            impact = -dx * apex->vel.x - 0.0f * apex->vel.y - dz * apex->vel.z;
-            if (impact > jetSki->impactMagWithBreakables) {
+            dist = -dx * apex->vel.x - dy * apex->vel.y - dz * apex->vel.z;
+            if (dist > jetSki->impactMagWithBreakables) {
                 if (speed > def->unk12 || jetSki->turboFramesLeft > 0) {
                     BreakBreakable(jetSki, breakable, apex);
                     jetSki->impactSfxMaybe = def->breakSfx;
                     if (def->unkC > 0.0f) {
-                        impact *= def->unkC;
+                        dist *= def->unkC;
                     } else {
                         return;
                     }
                 } else {
                     jetSki->impactSfxMaybe = def->hitSfx;
                 }
-                jetSki->impactMagWithBreakables = impact;
+                jetSki->impactMagWithBreakables = dist;
                 jetSki->collNormal.x = dx;
                 jetSki->collNormal.y = 0.0f;
                 jetSki->collNormal.z = dz;
@@ -1598,92 +1607,71 @@ f32 GetPointPenetrationInTerrain(f32 x, f32 y, f32 z, f32* outNormalX, f32* outN
 
 // If the point is inside one of the WorldOBBs, returns its depth behind the nearest face and that face's normal.
 // Otherwise returns 0.
-// TODO: pointer loop (obb >= WorldOBBs) and compare directions now match. Left: float registers. The original keeps
-// the first axis in f0/f4/f5 as the result normal with no copies, ours copies it (fmr f0,f6) and uses more FPRs
-// (frame 0x68 vs 0x60). rewrite_search only scrambles the loads (99 to 65) and changes the structure.
 f32 GetPointPenetrationInWorldOBBs(f32 x, f32 y, f32 z, f32* outNormalX, f32* outNormalY, f32* outNormalZ) {
-    s32 i;
     WorldOBB* obb;
-    f32 dx;
-    f32 dy;
-    f32 dz;
-    f32 ax;
-    f32 ay;
-    f32 az;
-    f32 bx;
-    f32 by;
-    f32 bz;
-    f32 cx;
-    f32 cy;
-    f32 cz;
+    f32 vx; // the offset to the corner, then the normal of the nearest face
+    f32 vy;
+    f32 vz;
     f32 d0;
     f32 d1;
     f32 d2;
     f32 t;
+    f32 depth;
 
-    for (i = NumWorldOBBs - 1; i >= 0; i--) {
-        obb = &WorldOBBs[i];
-        dx = obb->corner.x - x;
-        dy = obb->corner.y - y;
-        ax = obb->axes[0].x;
-        ay = obb->axes[0].y;
-        dz = obb->corner.z - z;
-        az = obb->axes[0].z;
-        d0 = dx * ax + dy * ay + dz * az;
+    for (obb = &WorldOBBs[NumWorldOBBs - 1]; obb >= WorldOBBs; obb--) {
+        vx = obb->corner.x - x;
+        vy = obb->corner.y - y;
+        vz = obb->corner.z - z;
+        d0 = vx * obb->axes[0].x + vy * obb->axes[0].y + vz * obb->axes[0].z;
         if (d0 < 0.0f || d0 >= obb->extents[0]) {
             continue;
         }
-        bx = obb->axes[1].x;
-        by = obb->axes[1].y;
-        bz = obb->axes[1].z;
-        d1 = dx * bx + dy * by + dz * bz;
+        depth = d0;
+        d1 = vx * obb->axes[1].x + vy * obb->axes[1].y + vz * obb->axes[1].z;
         if (d1 < 0.0f || d1 >= obb->extents[1]) {
             continue;
         }
-        cx = obb->axes[2].x;
-        cy = obb->axes[2].y;
-        cz = obb->axes[2].z;
-        d2 = dx * cx + dy * cy + dz * cz;
+        d2 = vx * obb->axes[2].x + vy * obb->axes[2].y + vz * obb->axes[2].z;
         if (d2 < 0.0f || d2 >= obb->extents[2]) {
             continue;
         }
-        t = obb->extents[0] - d0;
-        if (d0 > t) {
-            ax = -ax;
-            ay = -ay;
-            az = -az;
-            d0 = t;
+        vx = obb->axes[0].x;
+        vy = obb->axes[0].y;
+        vz = obb->axes[0].z;
+        if (depth > (t = obb->extents[0] - d0)) {
+            depth = t;
+            vx = -vx;
+            vy = -vy;
+            vz = -vz;
         }
-        if (d0 > d1) {
-            d0 = d1;
-            ax = bx;
-            ay = by;
-            az = bz;
+        if (depth > d1) {
+            depth = d1;
+            vx = obb->axes[1].x;
+            vy = obb->axes[1].y;
+            vz = obb->axes[1].z;
         }
-        t = obb->extents[1] - d1;
-        if (d0 > t) {
-            ax = -bx;
-            ay = -by;
-            az = -bz;
-            d0 = t;
+        if (depth > (t = obb->extents[1] - d1)) {
+            depth = t;
+            vx = -obb->axes[1].x;
+            vy = -obb->axes[1].y;
+            vz = -obb->axes[1].z;
         }
-        if (d0 > d2) {
-            d0 = d2;
-            ax = cx;
-            ay = cy;
-            az = cz;
+        if (depth > d2) {
+            depth = d2;
+            vx = obb->axes[2].x;
+            vy = obb->axes[2].y;
+            vz = obb->axes[2].z;
         }
-        t = obb->extents[2] - d2;
-        if (d0 > t) {
-            ax = -cx;
-            ay = -cy;
-            az = -cz;
-            d0 = t;
+        if (depth > (t = obb->extents[2] - d2)) {
+            depth = t;
+            vx = -obb->axes[2].x;
+            vy = -obb->axes[2].y;
+            vz = -obb->axes[2].z;
         }
-        *outNormalX = ax;
-        *outNormalY = ay;
-        *outNormalZ = az;
-        return d0;
+        *outNormalX = vx;
+        *outNormalY = vy;
+        *outNormalZ = vz;
+        return depth;
     }
     return 0.0f;
 }

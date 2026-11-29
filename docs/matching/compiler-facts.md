@@ -43,6 +43,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `s32 ghostX = 53;` passed to `DrawSpriteUntinted` gave the original's conversion and its stack slot, where `53` loaded a float (DrawWeatherSelector, 183 wrong lines to 87 together with two other changes); `y = 393;` set just before the loop that uses it took DrawChampionshipCourseIcons from 24 to 16 (frame-only left), and the same `y` set at the top of the function kept it in a register for the whole function.
   It may also be an inlined helper's int parameter (both functions also have frames too small): not proven.
 - **`0.0f + y` vs `0.0f * x + y`**: MWCC folds the first away, but the second keeps an `fadds` with a `0.0` constant (the `fmuls` is gone) (`PausePulseColor` in wrPause, a lerp from 255, 200, 0).
+- **An `fmuls` by a `0.0` constant loaded into a register, which ours folds away, is a variable set to `0.0f`**: `dy = 0.0f; py = pen * dy; impact = -dx * v.x - dy * v.y - dz * v.z;` keeps both products, where `pen * 0.0f` and `0.0f * v.y` folded them.
+  Seen here: the flat normals of the cylinder and pole blocks (CollideProbeWithBuoys, 322 masked wrong lines to 186; CheckCollisionWithBreakables); `dy` was also set in other blocks there.
 - **`-x` vs `-1.0f * x`**: `-x` gives `fneg`; an `fmuls` by a `-1.0` constant means the source wrote `-1.0f * x` (SMS).
 - **`srawi rS, rX, 31; clrlwi rT, rS, 31; xor rX, rX, rS; add rX, rT, rX` is an absolute value written with shifts**: `((x) ^ ((x) >> 31)) + (((x) >> 31) & 1)`.
   `abs()` (the intrinsic) gives `srawi; xor; subf`, and `x < 0 ? -x : x` gives branches.

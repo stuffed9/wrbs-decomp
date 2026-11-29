@@ -46,6 +46,7 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c` and `ValueNumbering.c` in 
   A dead `fmr f1, f0` before the epilogue means two variables: an inner one feeding the returned one.
   Seen here both ways: the legs' own pointer locals (`hip`, `knee`, `foot`, in their first live range) gave the original's `mr r22, r24; mr r21, r23` copies of the address temps, where reusing the arms' `root`, `mid`, `end` coalesced them (LeanRiderPoseBySlipMaybe, about 124 wrong lines to 99, registers only left).
   And `k = ex * ex + ...; k = sqrtf(k);` reusing an earlier variable removed the `fmr` on the inline `sqrtf`'s early-return path that a fresh `dist` gave (BuildHandstandPose, 606 to 527).
+  A dead store doesn't start a live range: `impact = 0.0f;` before the loop left the copy of the first `impact` in CheckCollisionWithBreakables, where the same value in `dist` (dead after its last use) removed it.
 - **`mr rA, rB` where the source sets a constant comes from value numbering**: a `li` is replaced by a copy of a register that holds the same constant, only for temps (the coalesce window opens after the named locals and parameters), in chains of single-predecessor blocks.
   So a `mr` for a constant that ours writes as `li` can mean a later live range of a reused local, or an inline.
   Seen here: `onRamp = 1;` is `mr r5, r4` from `full = 1;` once both are set in a `static inline void` helper that writes `full` through a pointer (CpuUpdatePostFinishThrottle; GetCpuRubberBandSpeedFactor too).
