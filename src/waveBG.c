@@ -644,8 +644,7 @@ void WaveBGSimulateRippleGrid(void) {
     }
 }
 
-// TODO: the brush clamps are scheduled in another order (the original stores the X lower bound before
-// WaveBGBrushY -= dy), and the frame is 8 bytes too small.
+// TODO: registers only, in the four corner stores: the original keeps row0 in r30 and row1 in r8.
 void WaveBGUpdateTitleScreen(void) {
     s32 blend;
     s32 step;
@@ -767,11 +766,11 @@ void WaveBGUpdateTitleScreen(void) {
             }
             row0 = WaveBGBrushXOrProgScanChoice + ((WaveBGBrushY - y) << 7);
             row1 = WaveBGBrushXOrProgScanChoice + ((WaveBGBrushY + y) << 7);
-            WaveBGRippleGrid[x + row1].height = WaveBGRippleGrid[row1 - x].height = WaveBGRippleGrid[x + row0].height = WaveBGRippleGrid[row0 - x].height = dome;
+            WaveBGRippleGrid[row1 + x].height = WaveBGRippleGrid[row1 - x].height = WaveBGRippleGrid[row0 + x].height = WaveBGRippleGrid[row0 - x].height = dome;
             WaveBGRippleGrid[row0 - x].velocity = 0;
-            WaveBGRippleGrid[x + row0].velocity = 0;
+            WaveBGRippleGrid[row0 + x].velocity = 0;
             WaveBGRippleGrid[row1 - x].velocity = 0;
-            WaveBGRippleGrid[x + row1].velocity = 0;
+            WaveBGRippleGrid[row1 + x].velocity = 0;
         }
     }
 }
