@@ -5,10 +5,12 @@ hash: D500D8F5BAB39AE5FED67D0A0864095A9EA190D9
 symbols: config/GWRE01/symbols.txt
 splits: config/GWRE01/splits.txt
 # No mw_comment_version: with it set, mwld (GC 1.3.2) hangs once SDK files are split.
-# Texture data in .data whose words look like pointers into the particle TPL
+# Texture data in .data whose words look like pointers (into the particle TPL, or into
+# wrRainDroplets.c's .bss): CourseCharaVideoMaskTexPalette, DiscErrorMsgTexPalette and
+# OpeningTexPalette, back to back. Their noreloc in symbols.txt doesn't stop these.
 block_relocations:
-  - source: 0x801C5D90
-  - source: 0x801C6740
+  - source: 0x80173DA0
+    end: 0x802009C0
 # main() builds its game state table with raw lis/addi address math that dtk
 # doesn't turn into relocations, so mwld would strip these functions once their
 # TUs are linked. main() reaches some .data around 0x80250100 the same way.

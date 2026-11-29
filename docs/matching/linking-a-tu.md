@@ -18,7 +18,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
    If the link fails with `undefined:` for a symbol inside your TU's range, there are two common causes.
    Either the data split is too large and the symbol belongs to the next file: shrink the split (vi: `DemoPad`, used by DEMOPadInit).
    Or a value in some binary blob looks like a pointer into your range: add `noreloc` to the blob in symbols.txt and delete the false label (dvd: `lbl_80668045`, from `CourseCharaVideoMaskTexPalette`).
+   If the link still fails with the blob referencing your TU's object (`undefined: 'RainDropletSlots'`, referenced from `OpeningTexPalette`), `noreloc` didn't stop the relocation: add the blob's range to `block_relocations` in config.yml with `source:` and `end:` (wrRainDroplets: the three texture blobs at 0x80173DA0..0x802009C0).
    When the link fails, `sha1sum` still checks the previous `main.dol`, so read ninja's output and don't trust a hash from a failed build.
+   If only `.sdata2` differs, in the order of a few constants, the source uses them in another order: MWCC pools literals by first use, but not always in source order, so try the permutations against the hash (wrRainDroplets: `(d > 25.0f) + (d > 64.0f) + (d > 121.0f)` matches, the order `121, 25, 64` that the pool shows does not).
 6. If the TU emits a second copy of a constant like `0.0f`, `1.0f` or `0x4330000080000000` (int to float), it is probably two TUs.
 7. Change `NonMatching` to `Matching` in configure.py, run ninja; `ninja diff` explains link failures.
 8. Generate big data tables with `tools/dump_data.py` (wrBreakable: 13 KB of point arrays and definitions with pointers).

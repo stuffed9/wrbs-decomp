@@ -58,9 +58,11 @@ extern f32 RainSpawnRateMaybe;
 extern f32 RainSpawnAccumulatorMaybe;
 extern s8 UnusedRainFlagMaybe;
 
-// Warp texture of a droplet that slides, by direction: down or up, left or right, then how steep (0x10 bytes with
-// the padding)
-extern const u8 lbl_8016D668[2][2][3];
+// Warp texture of a droplet that slides, by direction: down or up, left or right, then how steep
+static const u8 RainDropletSlideWarpTex[2][2][3] = {
+    { { 2, 6, 10 }, { 18, 14, 10 } },
+    { { 2, 30, 26 }, { 18, 22, 26 } },
+};
 // Indirect texture matrix, scaled down as a droplet dries
 static f32 RainDropletIndTexMtx[2][3] = {
     { 0.5f, 0.0f, 0.0f },
@@ -227,9 +229,9 @@ void UpdateRainDroplets(void) {
                 if (slope < 0.0f) {
                     slope = -slope;
                 }
-                droplet->warpTexIndex = lbl_8016D668[dy > 0][dx < 0][(slope > 0.4142f) + (slope > 4.511f)];
+                droplet->warpTexIndex = RainDropletSlideWarpTex[dy > 0][dx < 0][(slope > 0.4142f) + (slope > 4.511f)];
                 distSqF = distSq;
-                droplet->warpTexIndex += (distSqF > 121.0f) + (distSqF > 25.0f) + (distSqF > 64.0f);
+                droplet->warpTexIndex += (distSqF > 25.0f) + (distSqF > 64.0f) + (distSqF > 121.0f);
             }
             if (--droplet->framesLeft == 0) {
                 droplet->active = 0;
