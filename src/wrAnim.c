@@ -755,7 +755,7 @@ void UpdateAvgSpeedRingBuffer(s32 playerId) {
     }
 }
 
-void ResetSomething_8004d27c(void) {
+void ResetAvgSpeedRingBuffer(void) {
     s32* counter;
     s32* idx;
     f32* sample;

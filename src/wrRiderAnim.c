@@ -100,7 +100,7 @@ void ResetRiderPoseStateMaybe(s32 playerId) {
     jetSki->shoulderLeanCounter = 0;
     jetSki->shoulderLeanAmount = 0.0f;
     jetSki->avgSpeed = 0.0f;
-    ResetSomething_8004d27c();
+    ResetAvgSpeedRingBuffer();
     jetSki->speedLurchPhaseMaybe = 0;
     jetSki->lookAtRacerState = 0;
     jetSki->lookAtRacerTimer = 0;

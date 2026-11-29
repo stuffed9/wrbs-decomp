@@ -29,7 +29,7 @@ void SolveArmElbowsMaybe(JetSki* jetSki, Vec* root, Vec* gripA, Vec* gripB);
 void PullTorsoWhenArmsOverstretchedMaybe(JetSki* jetSki);
 void PinHandToPoseAtLowSpeedMaybe(JetSki* jetSki);
 void UpdateAvgSpeedRingBuffer(s32 playerId);
-void ResetSomething_8004d27c(void);
+void ResetAvgSpeedRingBuffer(void);
 void BlendThreeKeyPosesToBoneMaybe(JetSki* jetSki, BoneFrame* out, AnimFrame* frame, AnimFrame* frameA, AnimFrame* frameB, f32 tA, f32 tB);
 void BlendThreeKeyPosesToBoneYawOnly(JetSki* jetSki, BoneFrame* out, AnimFrame* frame, AnimFrame* frameA, AnimFrame* frameB, f32 tA, f32 tB);
 void StartFallMaybe(JetSki* jetSki);
