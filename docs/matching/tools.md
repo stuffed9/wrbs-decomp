@@ -45,6 +45,7 @@ Its objects are byte-identical to the real compiler's (`--verify` checks all uni
 | Command | What it prints |
 |---|---|
 | `mwcc_explain.py <unit> <fn>` | Each wrong register traced to its virtual register and local, its place in the colouring order and why, and the registers its neighbours held; the named locals with our register and the original's; the declaration orders that would give the original's registers (or that none does); the `mr`/`fmr` copies that stayed and why; our frame against the original's, slot by slot |
+| `mwcc_explain.py <unit> <fn> --diff [N]` | The asm diff with registers, symbols and `r1` offsets masked, each of our instructions labelled with the source line of the statement that generated it and each hunk headed by the text of those lines; then the differing instructions counted by line, the instructions that only moved, and the original's extra ones by the lines around them. N lines of context (default 2); `--frame` keeps the `r1` offsets |
 | `mwcc_explain.py <unit> <fn> --exhaustive` | The declaration order search tries every order up to 10 locals (default 9, about 13 s), instead of moving one declaration at a time from the current order |
 | `mwcc_explain.py <unit> <fn> --sections` | The sections of the full report: statement trees before and after the IR optimizer, the IR optimizer's messages (CSE, loop invariants, strength reduction), the instruction listing after every pass, the coalesce decisions, the interference graphs, the frame |
 | `mwcc_explain.py <unit> <fn> --section <text>` | The sections whose title contains the text, e.g. `"AFTER IR"`, `"INTERFERENCE f"`, `"REGISTER COLORING"` |
@@ -70,8 +71,15 @@ Reading it:
   It is a lead, not a prediction like the declaration order search: the rewrite that creates the values in that order can change the code too.
   Not solved yet: in LoadSoundVolumeTables it named the loop's hoisted load of `SfxVolFileData` as kept in a local, and the local changed other code (22 wrong lines to 31); in DrawStuntModeCourseSelectWeatherFadeIn it named the inner index of the weather lookup as computed first, which its `TODO` had already tried as a `variant` local.
 - `;@N` after an instruction in a listing is the source line of the statement that generated it, and the summary shows it after "first set by"; values made by later passes (hoisted, CSE) have none.
+- `--diff` is for structural differences: it says which statement to rewrite, without `marker__` calls.
+  Our instructions carry their line from the compiler; an instruction that a later pass made (spill code, a peephole rewrite) gets the line of the instruction next to it in that pass's listing, marked `~`.
+  The original's instructions have no lines: an extra one is placed by the lines of the paired instructions around it.
+  Inlined code has the line of the call, and the prologue and epilogue have none.
+  Unlike `func_diff.py`, it pairs a bare address in the original (`lis r0, 0x800c`, where dtk found no relocation) with our symbol at that address, and compares branches by where they go, not by label number, so one extra label doesn't make every later branch differ; a branch to another place is marked "goes elsewhere".
+  The `structure` count of the summary pairs them the same way, so it can be lower than `func_diff.py`'s: wrMain's main has 56 wrong lines in the queue and 4 here.
+  The scheduler interleaves statements, so one statement can show up in several hunks, and a hunk can hold several statements.
 - The full report is in `build/GWRE01/explain/<unit>.<fn>.txt`.
-  The mapping to the original works only where the structure matches; with structural differences, fix those first (`func_diff.py`).
+  The register mapping works only where the structure matches; with structural differences, fix those first (`--diff` says where they are).
 
 ## Data and libraries
 
