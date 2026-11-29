@@ -396,8 +396,9 @@ void DrawTimeAttackGhost(void) {
     GXSetCullMode(GX_CULL_FRONT);
 }
 
-// TODO: registers only: `start` and `numBatches - 1` swap r30/r31, and the two index inductions start
-// from a copy (`addi rX, rY, 0`) where ours has `extsh`/`slwi`; `s32` j or start, and moving `start = 0`, didn't help.
+// TODO: 1 line: the else branch's second loop starts its offset with `slwi r20, r19, 2` where the original
+// copies `i` (`addi r20, r19, 0`, both 0). DrawAnimal in wrAnimal.c gets the copy. No effect: `j`, `count`
+// or `start + i` in the else loops, a `while`, a `(s32)i` index, declaration orders.
 void DrawAnimalModel(s16 animalIdx) {
     Mtx mtx;
     s16 start;
