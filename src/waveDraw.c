@@ -511,6 +511,11 @@ static inline void SetXZTexMtx(Mtx m, s32 minX, s32 maxX, s32 minZ, s32 maxZ) {
     m[2][0] = m[2][1] = m[2][2] = m[2][3] = 0.0f;
 }
 
+// TODO: 36 wrong lines, all in the scheduling of the WavePatch block: the original loads patch->minZ and maxZ
+// after the fdivs of sx and negates minX before maxZ - minZ (the CourseBounds block matches). A cast of the maxZ
+// argument to s16 or u8 gives the original's registers (4 lines left: minZ is still loaded early, and a wrong
+// extsh or clrlwi), so the original may pass
+// maxZ in another form; the parameter order, int vs s32, a bounds pointer and the order of the body don't help.
 void UpdateWaterTexGenMatrices(void) {
     f32 lo;
     f32 range;
@@ -693,7 +698,8 @@ static inline void ComputeWaveTangents(Vec* nbt) {
 // TODO: the setup before the loops is scheduled differently and its registers differ (88 wrong lines, 58 with
 // registers masked), in the halfW/centerX/halfH/distortion block and in the block after sinf; in the loop
 // only the register of w and the place of the halfW reload differ. Moving the distortion lines, swapping
-// px/py or dropping w didn't help. PAD_STACK stands for 0xC bytes at the bottom of the frame that no helper
+// px/py or dropping w didn't help, and the permuter (3 minutes) gave only noise (WavePatchViewMtx[2][0] read
+// through an inline, distortX moved after centerX). PAD_STACK stands for 0xC bytes at the bottom of the frame that no helper
 // tried (sinf/cosf wrappers, other shapes of ComputeWaveTangents) explains.
 void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
     f32 halfW;

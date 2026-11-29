@@ -101,3 +101,8 @@ The original authors also copied code by hand, so don't assume every repeated bl
 - **A loop that recomputes a whole small function of this file in its body, with every global it reads hoisted above the loop, can be a call to that function, expanded by `-inline auto`.**
   Seen here: `Cameras[i].overlayTexAlphaAtPos = SampleOverlayTexAlphaAt(Cameras[i].camPos.x, Cameras[i].camPos.z);` took SampleOverlayTexAlphaAtCameras from 73 wrong lines to 36, with no `bl`; the non-static callee is defined earlier in the file.
   Not solved: the original's frame is 0x10 bigger and it converts `x` before `z`.
+
+- **Two calls of one inlined helper, scheduled differently, where only one matches** (not solved).
+  Seen here: in UpdateWaterTexGenMatrices the fabricated `SetXZTexMtx` matches for `CourseBounds[CourseId]`, but for `patch->minX...maxZ` the original loads `minZ` and `maxZ` after the first `fdivs`.
+  Every argument read through a pointer gets a temp (`fn_00513910` in `CInline.c`), so the argument order changes nothing; a narrowing cast on the last argument alone gives the original's registers, as a hint.
+  Its `TODO` lists what was tried.
