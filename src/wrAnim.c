@@ -23,6 +23,12 @@ extern Mtx sJetSkiViewPosMtx[][20];
 
 #define DIMS lbl_805A4640.dims[skeleton]
 
+// fabricated, copied from wrRiderPose.c: the original clears the sign bit through memory
+static inline f32 AbsF(f32 x) {
+    *(s32*)&x &= 0x7FFFFFFF;
+    return x;
+}
+
 void OrthonormalizeBoneFrame(BoneFrame* bone) {
     f32 lenSq;
     f32 scale;
@@ -547,106 +553,98 @@ void ConstrainPoseSegmentLengthMaybe(JetSki* jetSki) {
     VEC3_SUB(b7->dir, b8->pos, b7->pos);
 }
 
-// TODO: nonmatching, the frame is 0x48 too small, so something inlined or a struct on the stack is missing.
+// TODO: nonmatching, 47 wrong lines: the frame is 0x18 too small (0x90 for 0xA8), lenSq/offY get other float
+// registers and schedule, and the straight-arm hint builds the slot address with addi/lwzx (the original: add, then
+// lwz 0xe08), loads bones[2] before bones[0], and reads bones[4] without the original's lfsu. A BoneFrame* bones
+// local gets the address right but schedules the floats worse (59). Tried: inline helpers for the whole arm, the
+// hint and the length, a Vec for dx/dy/dz (worse), mid bone pointers, every move of one declaration.
 void SolveArmElbowsMaybe(JetSki* jetSki, Vec* root, Vec* gripA, Vec* gripB) {
+    Vec* shoulderA;
     Vec* elbowA;
     Vec* handA;
     Vec* shoulderB;
     Vec* elbowB;
     Vec* handB;
-    Vec* shoulderA;
-    BoneFrame* bones;
     BoneFrame* bone;
-    f32 offX;
-    f32 offY;
-    f32 offZ;
+    PoseSlot* slot;
+    Vec off;
     f32 lenSqA;
     f32 lenSqB;
     f32 dx;
     f32 dy;
     f32 dz;
-    f32 dot;
     f32 t;
     f32 invT;
-    f32 hintX;
-    f32 hintY;
-    f32 hintZ;
+    Vec hint;
 
+    shoulderA = &jetSki->riderJoints[9].pos;
     elbowA = &jetSki->riderJoints[10].pos;
     handA = &jetSki->riderJoints[11].pos;
     shoulderB = &jetSki->riderJoints[17].pos;
     elbowB = &jetSki->riderJoints[18].pos;
     handB = &jetSki->riderJoints[19].pos;
-    offX = jetSki->riderJoints[4].pos.x - root->x;
-    shoulderA = &jetSki->riderJoints[9].pos;
     lenSqA = lbl_805A4640.dims[jetSki->e00_riderOrSkeletonIndexMaybe].unk2C * lbl_805A4640.dims[jetSki->e00_riderOrSkeletonIndexMaybe].unk2C;
     lenSqB = lbl_805A4640.dims[jetSki->e00_riderOrSkeletonIndexMaybe].unk30 * lbl_805A4640.dims[jetSki->e00_riderOrSkeletonIndexMaybe].unk30;
-    offY = jetSki->riderJoints[4].pos.y - root->y;
-    offZ = jetSki->riderJoints[4].pos.z - root->z;
+    VEC3_SUB(off, jetSki->riderJoints[4].pos, *root);
     if (jetSki->anim != ANIM_REGULAR || !(jetSki->curSpeed > KMH_TO_UNITS(20.0f))) {
-        shoulderA->x = gripA->x + offX;
-        shoulderA->y = gripA->y + offY;
-        shoulderA->z = gripA->z + offZ;
-        shoulderB->x = gripB->x + offX;
-        shoulderB->y = gripB->y + offY;
-        shoulderB->z = gripB->z + offZ;
+        shoulderA->x = gripA->x + off.x;
+        shoulderA->y = gripA->y + off.y;
+        shoulderA->z = gripA->z + off.z;
+        shoulderB->x = gripB->x + off.x;
+        shoulderB->y = gripB->y + off.y;
+        shoulderB->z = gripB->z + off.z;
 
         if (jetSki->anim != ANIM_REGULAR) {
             dx = handA->x - shoulderA->x;
             dy = handA->y - shoulderA->y;
             bone = &jetSki->poseSlots[jetSki->poseSlotCur].bones[2];
             dz = handA->z - shoulderA->z;
-            dot = dx * bone->up.x + dy * bone->up.y + dz * bone->up.z;
-            *(s32*)&dot &= 0x7FFFFFFF;
-            t = dot / sqrtf(dx * dx + dy * dy + dz * dz);
+            t = AbsF(dx * bone->up.x + dy * bone->up.y + dz * bone->up.z);
+            t /= sqrtf(dx * dx + dy * dy + dz * dz);
             invT = 1.0 - t;
-            hintX = t * (elbowA->x - 0.5 * (shoulderA->x + handA->x)) + invT * bone->up.x;
-            hintY = t * (elbowA->y - 0.5 * (shoulderA->y + handA->y)) + invT * bone->up.y;
-            hintZ = t * (elbowA->z - 0.5 * (shoulderA->z + handA->z)) + invT * bone->up.z;
+            hint.x = t * (elbowA->x - 0.5 * (shoulderA->x + handA->x)) + invT * bone->up.x;
+            hint.y = t * (elbowA->y - 0.5 * (shoulderA->y + handA->y)) + invT * bone->up.y;
+            hint.z = t * (elbowA->z - 0.5 * (shoulderA->z + handA->z)) + invT * bone->up.z;
         } else {
-            bones = jetSki->poseSlots[jetSki->poseSlotCur].bones;
-            hintX = bones[1].pos.x - 0.5 * (bones[2].pos.x + bones[0].pos.x);
-            hintY = bones[1].pos.y - 0.5 * (bones[2].pos.y + bones[0].pos.y);
-            hintZ = bones[1].pos.z - 0.5 * (bones[2].pos.z + bones[0].pos.z);
+            slot = &jetSki->poseSlots[jetSki->poseSlotCur];
+            hint.x = slot->bones[1].pos.x - 0.5 * (slot->bones[2].pos.x + slot->bones[0].pos.x);
+            hint.y = slot->bones[1].pos.y - 0.5 * (slot->bones[2].pos.y + slot->bones[0].pos.y);
+            hint.z = slot->bones[1].pos.z - 0.5 * (slot->bones[2].pos.z + slot->bones[0].pos.z);
         }
-        SolveTwoBoneIkMaybe(&elbowA->x, &elbowA->y, &elbowA->z, shoulderA->x, shoulderA->y, shoulderA->z, handA->x, handA->y, handA->z, lenSqA, lenSqB, hintX, hintY, hintZ);
+        SolveTwoBoneIkMaybe(&elbowA->x, &elbowA->y, &elbowA->z, shoulderA->x, shoulderA->y, shoulderA->z, handA->x, handA->y, handA->z, lenSqA, lenSqB, hint.x, hint.y, hint.z);
 
         if (jetSki->anim != ANIM_REGULAR) {
             dx = handB->x - shoulderB->x;
             dy = handB->y - shoulderB->y;
             bone = &jetSki->poseSlots[jetSki->poseSlotCur].bones[5];
             dz = handB->z - shoulderB->z;
-            dot = dx * bone->up.x + dy * bone->up.y + dz * bone->up.z;
-            *(s32*)&dot &= 0x7FFFFFFF;
-            t = dot / sqrtf(dx * dx + dy * dy + dz * dz);
+            t = AbsF(dx * bone->up.x + dy * bone->up.y + dz * bone->up.z);
+            t /= sqrtf(dx * dx + dy * dy + dz * dz);
             invT = 1.0 - t;
-            hintX = t * (elbowB->x - 0.5 * (shoulderB->x + handB->x)) + invT * bone->up.x;
-            hintY = t * (elbowB->y - 0.5 * (shoulderB->y + handB->y)) + invT * bone->up.y;
-            hintZ = t * (elbowB->z - 0.5 * (shoulderB->z + handB->z)) + invT * bone->up.z;
+            hint.x = t * (elbowB->x - 0.5 * (shoulderB->x + handB->x)) + invT * bone->up.x;
+            hint.y = t * (elbowB->y - 0.5 * (shoulderB->y + handB->y)) + invT * bone->up.y;
+            hint.z = t * (elbowB->z - 0.5 * (shoulderB->z + handB->z)) + invT * bone->up.z;
         } else {
-            bones = jetSki->poseSlots[jetSki->poseSlotCur].bones;
-            hintX = bones[4].pos.x - 0.5 * (bones[5].pos.x + bones[3].pos.x);
-            hintY = bones[4].pos.y - 0.5 * (bones[5].pos.y + bones[3].pos.y);
-            hintZ = bones[4].pos.z - 0.5 * (bones[5].pos.z + bones[3].pos.z);
+            slot = &jetSki->poseSlots[jetSki->poseSlotCur];
+            hint.x = slot->bones[4].pos.x - 0.5 * (slot->bones[5].pos.x + slot->bones[3].pos.x);
+            hint.y = slot->bones[4].pos.y - 0.5 * (slot->bones[5].pos.y + slot->bones[3].pos.y);
+            hint.z = slot->bones[4].pos.z - 0.5 * (slot->bones[5].pos.z + slot->bones[3].pos.z);
         }
-        SolveTwoBoneIkMaybe(&elbowB->x, &elbowB->y, &elbowB->z, shoulderB->x, shoulderB->y, shoulderB->z, handB->x, handB->y, handB->z, lenSqA, lenSqB, hintX, hintY, hintZ);
+        SolveTwoBoneIkMaybe(&elbowB->x, &elbowB->y, &elbowB->z, shoulderB->x, shoulderB->y, shoulderB->z, handB->x, handB->y, handB->z, lenSqA, lenSqB, hint.x, hint.y, hint.z);
 
-        bones = jetSki->poseSlots[jetSki->poseSlotPrev].bones;
-        bones[1].pos.x = elbowA->x;
-        bones[1].pos.y = elbowA->y;
-        bones[1].pos.z = elbowA->z;
-        bones = jetSki->poseSlots[jetSki->poseSlotPrev].bones;
-        bones[4].pos.x = elbowB->x;
-        bones[4].pos.y = elbowB->y;
-        bones[4].pos.z = elbowB->z;
+        bone = &jetSki->poseSlots[jetSki->poseSlotPrev].bones[1];
+        VEC3_SET(bone->pos, *elbowA);
+        bone = &jetSki->poseSlots[jetSki->poseSlotPrev].bones[4];
+        VEC3_SET(bone->pos, *elbowB);
     }
 }
 
-// TODO: nonmatching, the frame is 8 bytes too small and the float registers differ.
 void PullTorsoWhenArmsOverstretchedMaybe(JetSki* jetSki) {
-    RiderDims* dims;
-    RiderJoint* joint;
-    Vec* armB;
+    Vec* chest;
+    Vec* waist;
+    Vec* shoulderA;
+    Vec* handA;
+    Vec* shoulderB;
     Vec* handB;
     f32 x;
     f32 y;
@@ -654,43 +652,48 @@ void PullTorsoWhenArmsOverstretchedMaybe(JetSki* jetSki) {
     f32 distA;
     f32 distB;
     f32 limit;
+    f32 excessA;
+    f32 excessB;
     f32 excess;
     f32 scale;
+    s32 skeleton;
     s32 i;
 
-    armB = &jetSki->riderJoints[17].pos;
+    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
+    shoulderA = &jetSki->riderJoints[9].pos;
+    handA = &jetSki->riderJoints[11].pos;
+    shoulderB = &jetSki->riderJoints[17].pos;
     handB = &jetSki->riderJoints[19].pos;
-    x = jetSki->riderJoints[9].pos.x - jetSki->riderJoints[11].pos.x;
-    y = jetSki->riderJoints[9].pos.y - jetSki->riderJoints[11].pos.y;
-    z = jetSki->riderJoints[9].pos.z - jetSki->riderJoints[11].pos.z;
+    x = shoulderA->x - handA->x;
+    y = shoulderA->y - handA->y;
+    z = shoulderA->z - handA->z;
     distA = sqrtf(x * x + y * y + z * z);
-    x = armB->x - handB->x;
-    y = armB->y - handB->y;
-    z = armB->z - handB->z;
+    x = shoulderB->x - handB->x;
+    y = shoulderB->y - handB->y;
+    z = shoulderB->z - handB->z;
     distB = sqrtf(x * x + y * y + z * z);
-    dims = &lbl_805A4640.dims[jetSki->e00_riderOrSkeletonIndexMaybe];
-    limit = 0.9f * (dims->unk2C + dims->unk30);
-    if (distA >= limit || distB >= limit) {
-        excess = distB - limit;
-        if (distA - limit > excess) {
-            excess = distA - limit;
-        }
-        x = jetSki->riderJoints[4].pos.x - jetSki->riderJoints[3].pos.x;
-        y = jetSki->riderJoints[4].pos.y - jetSki->riderJoints[3].pos.y;
-        z = jetSki->riderJoints[4].pos.z - jetSki->riderJoints[3].pos.z;
-        distA = sqrtf(x * x + y * y + z * z);
-        scale = excess / distA;
-        x *= scale;
-        y *= scale;
-        z *= scale;
-        joint = jetSki->riderJoints;
-        for (i = 0; i < 24; i++) {
-            if (!(i >= 7 && i <= 8) && !(i >= 15 && i <= 16) && !(i >= 10 && i <= 12)) {
-                joint->pos.x += x;
-                joint->pos.y += y;
-                joint->pos.z += z;
-            }
-            joint++;
+    limit = 0.9f * (DIMS.unk2C + DIMS.unk30);
+    if (distA < limit && distB < limit) {
+        return;
+    }
+    excessA = distA - limit;
+    excessB = distB - limit;
+    excess = excessA > excessB ? excessA : excessB;
+    chest = &jetSki->riderJoints[4].pos;
+    waist = &jetSki->riderJoints[3].pos;
+    x = chest->x - waist->x;
+    y = chest->y - waist->y;
+    z = chest->z - waist->z;
+    distA = sqrtf(x * x + y * y + z * z);
+    scale = excess / distA;
+    x *= scale;
+    y *= scale;
+    z *= scale;
+    for (i = 0; i < 18; i++) {
+        if (!(i == 7 || i == 8 || i == 15 || i == 16 || i == 10 || i == 11 || i == 12)) {
+            jetSki->riderJoints[i].pos.x += x;
+            jetSki->riderJoints[i].pos.y += y;
+            jetSki->riderJoints[i].pos.z += z;
         }
     }
 }
@@ -752,24 +755,22 @@ void UpdateAvgSpeedRingBuffer(s32 playerId) {
     }
 }
 
-// TODO: nonmatching, the original walks three pointers through the arrays; the real loop shape is unknown.
 void ResetSomething_8004d27c(void) {
-    AvgSpeedRing* ring;
-    s32* writeIdx;
-    f32* samples;
+    s32* counter;
+    s32* idx;
+    f32* sample;
     s32 i;
+    s32 j;
 
-    ring = &lbl_805A4A00;
-    writeIdx = ring->writeIdx;
-    samples = ring->samples[0];
-    for (i = 0; i < 8; i++) {
-        ring->frameCounters[i] = 0;
-        writeIdx[i] = 0;
-        samples[i * 5] = 0.0f;
-        samples[i * 5 + 1] = 0.0f;
-        samples[i * 5 + 2] = 0.0f;
-        samples[i * 5 + 3] = 0.0f;
-        samples[i * 5 + 4] = 0.0f;
+    counter = lbl_805A4A00.frameCounters;
+    idx = lbl_805A4A00.writeIdx;
+    sample = lbl_805A4A00.samples[0];
+    for (i = 0; i < 8; i++, counter++, idx++, sample += 5) {
+        *counter = 0;
+        *idx = 0;
+        for (j = 0; j < 5; j++) {
+            sample[j] = 0.0f;
+        }
     }
 }
 

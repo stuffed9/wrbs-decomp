@@ -66,6 +66,8 @@ A named local ranks below every temp, so adding or removing one moves a value's 
   Seen here: a rotation matrix with `sinYawSinRoll = sinYaw * sinRoll;` and three more shared products assigned before the four stores that use them, where the products written inline left only float registers wrong (UpdateAnimalMtx, 19 to 0).
 - **A float that lands in a new register when it is scaled (`fmuls f4, f6, f2`, `f2` free afterwards) is a new variable, not `x *= scale`.**
   Seen here: `dx = scale * x;` for the normalized direction and up, with `x`, `y`, `z` reused for the lerps and the side vector (`x *= scale` stays in place there), as in LerpBoneFrame, matched LerpAnimFrame (84 to 0); declaration orders did nothing.
+- **A quotient computed into its numerator's register (`fdivs f0, f0, f5`), with the numerator loaded into that register before the inline `sqrtf` of the denominator, is one variable divided in place.**
+  Seen here: `t = AbsF(dx * up.x + dy * up.y + dz * up.z); t /= sqrtf(dx * dx + dy * dy + dz * dz);` in both arms of SolveArmElbowsMaybe (177 wrong lines to 59), where a `dot` local divided into `t`, or one expression, put the quotient in another register and coloured the root around it.
 - **A pointer kept in a callee-saved register through several calls, where ours reloads it each time, is a named local.**
   Seen here: `anims = RiderAnimSets[skeleton]; anim = anims[1];` before three calls that read `anim->tracks[...]` (BuildHoldOnPose, 950 to 750).
 - **A loop inside a small `static inline` helper with its own local, against the same loop in the caller**: the helper's local gets its own rank and the caller's registers rotate.
@@ -95,6 +97,9 @@ A named local ranks below every temp, so adding or removing one moves a value's 
   Seen here: `n = &StuntScoreNotifications[player][i];` (DrawStuntScoreNotifications, 48 to 0); three loops of NameEntryUpdate.
 - **A row pointer indexed by the counter, `row[x] = f(x, y);`, vs a pointer that walks, `*out++ = ...`**: the same loop, but the indexed form puts the pointer in the register of the row's base (AudioVisualizerCopyTextureToWork, UpdateBlurWaveform).
 - **The same `addi rB, rJ, offset` twice in one function can be two pointer locals to the same array** (ReseedHullIfMisoriented: `p = jetSki->hullPoints` for the tests, `q = jetSki->hullPoints` for the loop).
+- **Two pointer locals in `r6`/`r7` where ours has `r4`/`r5`, and the float loads of other vectors coloured or scheduled differently, mean those vectors were read through pointer locals too.**
+  The constant offsets fold back into the loads (`lfs f4, 0x8bc(r3)`), so the extra pointers show only in the registers left to the others.
+  Seen here: `shoulderA = &jetSki->riderJoints[9].pos; handA = &jetSki->riderJoints[11].pos;` next to the existing `shoulderB`/`handB`, then `chest`/`waist` pointers assigned right before the torso vector, matched PullTorsoWhenArmsOverstretchedMaybe (27 wrong lines to 7, then 0), where `jetSki->riderJoints[9].pos.x` at each use did not.
 - **Float loads from a `Vec` field in another order can be a `Vec*` local to that field** (`forward = &jetSki->forwardDir;` in ResetJetSki, found by the permuter).
 - **A field offset folded into a hoisted array base (`addi rB, rArr, 0x2ff`, then `lbzx` at each use) means two reads of `Array[i].f` and `Array[j].f`**; the original's `add; lbz 0x2ff(r3)` came from an element pointer, `ctx = &RaceContexts[id]; if (ctx->raceFinished == 0)` (CpuUpdatePostFinishThrottle).
   `(&A[i])->f` and `(A + i)->f` don't change anything, only a separate statement does.
