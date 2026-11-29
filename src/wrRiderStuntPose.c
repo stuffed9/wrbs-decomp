@@ -33,7 +33,11 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
 // slot and frame (r26) where the original gives it r20, which shifts slot and frame down by one.
 // No declaration position of track or i changes that, nor a numTracks local, nor the arrays declared last;
 // reusing playerId for track gives the original's slot and frame registers (152 to 118), but isn't plausible.
-// The u8 _[16] is unexplained frame space between the declarations and trackIds.
+// trackIds[i] at each use instead of track fixes slot and frame too (146) but reloads it after each call.
+// In the chest block the original gives lean and k volatile registers (f10, f6) where ours gives them f31 and
+// f26; locals for the position, lean and k inline, or k as a later web of t didn't fix it.
+// The u8 _[16] is unexplained frame space between the declarations and trackIds: no scalar local declared
+// there fills any of it.
 s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 track;
@@ -214,14 +218,21 @@ PoseSlot lbl_80690888 = { 20, lbl_805B0F20 };
 // The handstand: between its first and last event frames, the jetski's tracks are sampled, the knees lean with
 // the side slip and the vertical sway, and the legs, the spine and the arms are solved again.
 // Then it blends in and out of the plain handstand pose.
-// TODO: nonmatching, about 520 wrong lines, mostly registers and the scheduling of the knee block and the track
-// loops. yawOnlyTracks is 4 bytes higher than in the original, which has 4 bytes between the two arrays.
+// TODO: nonmatching, about 510 wrong lines, mostly registers and the scheduling of the knee block and the track
+// loops. The original colours the parameters first (frame r31, slot r30, playerId r29) and jetSki last (r22);
+// ours colours them in the other order. No declaration order changes that; animData as a re-read of
+// RiderAnimSets[skeleton][anim] moves slot and frame to r30/r31 but reloads it in the loops, where the original
+// keeps it in r23.
 // k is reused for the squared distance, and the knee hint reads the bones through hip/knee/foot: both are
-// needed for the original's reloads of the hip's y and z and its FPR count.
+// needed for the original's reloads of the hip's y and z and its FPR count. hip/knee/foot declared between the
+// arrays give the original's 4-byte gap there.
 s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;
     s32 fullTracks[11] = { 11, 12, 13, 14, 15, 16, 8, 9, 19, 18, 17 };
+    BoneFrame* hip;
+    BoneFrame* knee;
+    BoneFrame* foot;
     s32 yawOnlyTracks[9] = { 0, 1, 2, 3, 4, 5, 6, 7, 10 };
     PoseSlot* handstand = &lbl_80690888;
     AnimData* animData;
@@ -255,9 +266,6 @@ s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
     f32 moveZ;
     s32 start;
     f32 range;
-    BoneFrame* hip;
-    BoneFrame* knee;
-    BoneFrame* foot;
 
     if (anim >= 26) {
         return -1;
@@ -524,7 +532,8 @@ s32 BuildBulletPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
 // get longer. TODO: the name says leg, but LeanRiderPoseBySlipMaybe passes the arms (bones 2, 1, 0 and 5, 4, 3)
 // and the length is the upper arm of the arm IK.
 // TODO: nonmatching, 5 wrong lines: dx and e.x swap f28 and f31 (writing `k * dx` for e.x alone matches, but
-// not for e.y and e.z); the order of the float declarations, a Vec for dx/dy/dz and PSVECAdd for newEnd didn't help.
+// not for e.y and e.z); the order of the float declarations, a Vec for dx/dy/dz and PSVECAdd for newEnd didn't help,
+// nor f32 ex/ey/ez, e.x as a later web of swing, bend, t or len, nor computing e and newEnd per component.
 void BendLegForLeanMaybe(JetSki* jetSki, BoneFrame* root, BoneFrame* mid, BoneFrame* end, f32 bend, f32 t) {
     Vec newEnd;
     Vec toEnd;
@@ -583,6 +592,9 @@ void BendLegForLeanMaybe(JetSki* jetSki, BoneFrame* root, BoneFrame* mid, BoneFr
 // TODO: nonmatching, about 80 wrong lines, float and GPR registers only: the original keeps lean in f31 (ours
 // f28) and rotates the other saved FPRs and r21-r25. The legs' own hip/knee/foot pointers give the original's
 // copies (mr r22, r24; mr r21, r23), and the arrays declared after the scalars give its frame layout.
+// In the first half the original colours lean, moveX, moveY, moveZ (f31 to f28), ours moveZ, moveX, moveY, lean.
+// Reusing offX/hint/dx for the moves, new or reused locals for the chest delta of the second half, and t
+// declared earlier didn't help (the chest delta as new locals declared last: 81 to 77).
 void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 eventFrame, f32 lean) {
     f32 dx = slot->bones[6].pos.x - jetSki->position.x;
     f32 dy = slot->bones[6].pos.y - jetSki->position.y;
