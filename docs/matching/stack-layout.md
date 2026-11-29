@@ -61,7 +61,7 @@ Where locals go:
   The original's holes under `corners`, `v` and `right` then gave the declaration order `corners, <slot>, v, x, right, y`, and every object above them moved to the original's offsets.
   Spilled scalars (`s16` counters reloaded with `lha`) are laid out above all those locals whatever their declaration position: moving the seven `s16` declarations after the `Vec`s changed nothing (same function).
   Among themselves, spilled named locals go up the frame by ascending virtual register, which is the reverse of their declaration order, and above the slots of locals that propagation emptied; the compiler's own spill temps go above them.
-  Seen here: the original's `x, pointsX, frameX` from low to high gave the declaration order `frameX, labelX, pointsX, x` (DrawChampionshipDayWeatherTableFadeIn, with the unused `step` slot below `x`: 68 masked wrong lines to 42).
+  Seen here: the original's `x, pointsX, frameX` from low to high gave the declaration order `frameX, labelX, pointsX, x` (DrawChampionshipDayWeatherTableFadeIn, with a propagated `step` local for the unused slot below `x`: 68 masked wrong lines to 42).
   Seen here: 8 unexplained bytes between a `GXColor` and its argument copy were `f32 u = 1.0f; f32 v = 1.0f;` declared after the color and used as `offsetX + u`; they also fixed two `fadds` operand orders, 4 wrong lines to 0 (DrawSpriteUntintedCenteredX, and five siblings).
   The siblings that assign `u = 1.0f` in both branches of an `if` keep them in callee-saved FPRs instead (DrawSpriteResized).
 - **A manually aligned stack buffer** is `u8 raw[0x20 + 0x1F]; u8* buf = (u8*)OSRoundUp32B(raw);`: `addi r0, r1, 0x2f; clrrwi r, r0, 5`.
