@@ -8412,7 +8412,8 @@ void RecordsSetupCourseListMaybe(void) {
 // and every long-lived value one register up. Tried: declaration orders, only one flag as a local, no state local
 // (CourseSelectStates[RecordsDifficulty].courseSelection everywhere: 25 -> 21, 8 -> 4 masked, but cmpw operands swap
 // and the sibling CourseSelectCycleCourse has the local), other types for start/course/tries, `start == sel`.
-// mwcc_whatif: the original keeps the `extsh r48,start` copy of the == compare (bcopy#5), then two sched picks follow.
+// mwcc_whatif: the original keeps the copy of `start` made for the == compare, then its scheduler issues the `lis` of
+// CourseMenuOrder before the `addi` of CourseInMode, and the `add` of CourseInMode + course before the `lbzx`.
 s32 RecordsCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;
     s16 start;

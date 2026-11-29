@@ -1727,6 +1727,7 @@ void CreateCardSaveFile(void) {
 // argument (copy-propagated away, same code). mwcc_whatif finds no decision that makes the copy, so the
 // original's `data` was probably not a temp: a copy between a named local and a temp never coalesces.
 // The frame: ours has one more 4-byte slot below the stats, among the inlines' unused slots.
+// mwcc_explain names them: two loop unrolling temps for each of the four unrolled loops.
 void VerifyAndRepairCardSaveFile(void) {
     s32 result;
     s32 slot;

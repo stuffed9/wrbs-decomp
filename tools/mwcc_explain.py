@@ -20,6 +20,10 @@ byte-identical to the real compiler's, and summarises its report for one functio
 - the register copies (mr/fmr) that the compiler kept, and why it couldn't merge them,
 - the frame: our size against the original's, and each stack slot with its owner and offset.
 
+An unnamed object (@1334) is labelled with what made it: an inlined function's parameter, local or result, a later web
+of a variable, an IR common subexpression or lowering temp, a loop unrolling or strength reduction temp, or a spill
+slot (the report's OBJECT ORIGINS section lists them; the frame lines carry the label too).
+
 The full report (statement trees before and after the IR optimizer, the IR optimizer's messages, the instruction
 listing after every pass, the interference graphs) is written next to it; --section prints one part of it.
 
@@ -170,6 +174,22 @@ def read_report(path, fn):
     body = text.split(marker, 1)[1].split("\n##### END", 1)[0]
     parts = re.split(r"\n=== (.*?) ===\n", "\n" + body)
     return [(parts[i], parts[i + 1]) for i in range(1, len(parts) - 1, 2)]
+
+
+def object_origins(sections):
+    """{@name: what made it} from the OBJECT ORIGINS section: an inlined function's variable, an optimizer temp."""
+    origins = {}
+    for title, body in sections:
+        if title == "OBJECT ORIGINS":
+            for line in body.splitlines():
+                name, _, what = line.strip().partition(" ")
+                if name.startswith("@") and what:
+                    origins[name] = what
+    return origins
+
+
+def labelled(name, origins):
+    return f"{name} = {origins[name]}" if name in origins else name
 
 
 def listing(body):
@@ -1050,6 +1070,7 @@ def main():
         if len(gs) == 1 and not mwcc_colouring.check_replay(gs[0]):
             hows[cls_name] = mwcc_colouring.simulate(gs[0], explain=True)[2]
 
+    origins = object_origins(sections)
     print(f"structure: {structure} lines differ with registers and symbols masked (--diff shows their source lines)")
     for cls_name, label in (("r", "GPR"), ("f", "FPR")):
         rows = [(v, c) for (pc, v), c in mism.items() if pc == cls_name]
@@ -1066,7 +1087,7 @@ def main():
             name, degree, _ = cls["graph"].get(v, ("?", 0, 0))
             pairs = ", ".join(f"{cls_name}{u}->{cls_name}{o} x{n}" for (u, o), n in c.most_common())
             why = f" ({how[v]})" if v in how else ""
-            print(f"  {cls_name}{v} [{name}] ours->orig {pairs}; coloured #{order.get(v, '?')} of {len(order)}{why},"
+            print(f"  {cls_name}{v} [{labelled(name, origins)}] ours->orig {pairs}; coloured #{order.get(v, '?')} of {len(order)}{why},"
                   f" degree {degree}")
             if (cls_name, v) in defs:
                 at = f" (line {def_lines[(cls_name, v)]})" if (cls_name, v) in def_lines else ""
@@ -1108,7 +1129,7 @@ def main():
             for l in kept:
                 v = [int(x) for x in re.findall(r"[rf](\d+)", l.split("(roots")[0])]
                 names = [cls["graph"].get(root(cls, x), ("?",))[0] for x in v]
-                print(f"  {l}   [{' <- '.join(names)}]")
+                print(f"  {l}   [{' <- '.join(labelled(n, origins) for n in names)}]")
 
     frame = [b for t, b in sections if t == "FRAME"]
     if frame:

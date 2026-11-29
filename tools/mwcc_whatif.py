@@ -13,9 +13,13 @@ function matches" means the original computed it again. It doesn't give the sour
 compiler decide that way by itself (for a CSE: a cast, another type, a store in between; read the deciding code in
 refs/mwcc). The reason given for a scheduler pick is select_ready_coloring_node's test that decided it.
 
+Each reversal is printed with two lines: "ours:" is the decision as our compile made it, "original:" what the compiler
+does instead with it reversed (for a scheduler pick, the instruction it issues first). The output ends with a summary
+(the totals and the best reversal, or with --greedy the kept ones), so that `| tail` keeps it.
+
 usage: mwcc_whatif.py <unit> <function> [options]
   --list          only list the decisions, with the compiler's choice
-  --kinds K,...   reverse only these kinds (cse, copyprop, exprprop, vn, coalesce, sched)
+  --kinds K,...   reverse only these kinds (cse, copyprop, exprprop, vn, bcopy, hoist, coalesce, sched)
   --alts          try every alternative of a scheduler pick (default: only the runner-up)
   --with F,...    reverse these in every run, e.g. --with cse#9: to look for the next decision after a first
   --greedy        repeat: keep the best reversal and search again, until the function matches or nothing helps
@@ -97,7 +101,41 @@ def parse_flips(text):
     return [f for f in (text or "").split(",") if f]
 
 
-def search(u, base, kinds, alts, jobs, top, quiet=False):
+def original_side(kind, text, k=1):
+    """What the compiler does with the decision reversed (alternative K of a scheduler pick), from our side's TEXT."""
+    m = re.match(r"line (\d+): (.*) reuses the value computed at line \d+$", text)
+    if kind == "cse" and m:
+        return f"computes {m.group(2)} again at line {m.group(1)}"
+    m = re.match(r"line (\d+): (.*) replaced by .*, from the assignment at line \d+$", text)
+    if kind in ("copyprop", "exprprop") and m:
+        return f"reads {m.group(2)} at line {m.group(1)}"
+    m = re.match(r"(.*) removed: the value is already in \S+$", text)
+    if kind == "vn" and m:
+        return f"keeps {m.group(1)} (computes the value again)"
+    m = re.match(r"(.*): its uses read the source instead", text)
+    if kind == "bcopy" and m:
+        return f"keeps the copy {m.group(1)}"
+    m = re.match(r"(.*): loop-invariant, moved before the loop$", text)
+    if kind == "hoist" and m:
+        return f"leaves {m.group(1)} in the loop"
+    if kind == "coalesce":
+        return "keeps the copy" if text.endswith(": merged") else "merges the copy"
+    m = re.match(r"(.*?), cycle (\d+): .* first, before (.*); because .*$", text)
+    if kind == "sched" and m:
+        alts = m.group(3).split(" | ")
+        return f"{m.group(1)}, cycle {m.group(2)}: {alts[min(k, len(alts)) - 1]} first"
+    return "the other way"
+
+
+def print_reversal(flip, kind, k, text, w, s):
+    mark = "  MATCH" if w == 0 else ""
+    alt = f" (alternative {k})" if k > 1 else ""
+    print(f"  {w:4d} {s:4d}  {flip}{alt}{mark}")
+    print(f"            ours:     {text}")
+    print(f"            original: {original_side(kind, text, k)}")
+
+
+def search(u, base, kinds, alts, jobs, top, quiet=False, summary_last=True):
     """Tries every decision reversed on top of BASE; returns the results sorted best first."""
     t0 = time.time()
     asm, decisions, err = u.compile("base", base)
@@ -148,12 +186,25 @@ def search(u, base, kinds, alts, jobs, top, quiet=False):
             print(f"\nreversals that bring us closer (wrong lines, with registers masked; now {base_score[0]}, "
                   f"{base_score[1]}):")
         for (flip, kind, n, k, text), (w, s), _ in better[:top]:
-            mark = "  MATCH" if w == 0 else ""
-            alt = f" (alternative {k})" if k > 1 else ""
-            print(f"  {w:4d} {s:4d}  {flip}{alt}{mark}\n            {text}")
+            print_reversal(flip, kind, k, text, w, s)
         if failed:
             for (flip, *_), _, err in [r for r in results if r[1] is None][:3]:
                 print(f"  failed: {flip}: {err.splitlines()[-1] if err else '?'}")
+        if not summary_last:
+            return base_score, ok
+        # Last, so that `| tail` keeps it: the totals and the best reversal.
+        print(f"\nsummary: {u.fn} {base_score[0]} wrong lines, {base_score[1]} with registers masked; "
+              f"{len(better)} reversals closer" + (f" ({len(better) - top} not shown, --top)" if len(better) > top
+                                                   else ""))
+        if better:
+            (flip, *_), (w, s), _ = better[0]
+            print(f"  best: {flip} gives {w} wrong lines, {s} with registers masked" + ("  MATCH" if w == 0 else ""))
+            late = sum(1 for (_, kind, *_), *_ in better if kind in ("sched", "hoist"))
+            if len(better) > top and late * 2 > len(better) and len(kinds - {"sched", "hoist"}) > 0 \
+                    and kinds & {"sched", "hoist"}:
+                print("  most are sched and hoist picks: --kinds " + ",".join(k for k in KINDS if k in kinds and
+                                                                            k not in ("sched", "hoist"))
+                      + " lists the others")
     return base_score, ok
 
 
@@ -209,16 +260,32 @@ def main():
         return 0
 
     # Greedy: keep the best reversal, then search again on top of it.
+    start = None
+    kept = []   # (flip, kind, k, text) of each kept reversal, for the summary
+    final = None
     for round_ in range(1, 9):
         print(f"\n--- round {round_}" + (f", with {','.join(base)}" if base else ""))
-        base_score, ok = search(u, base, kinds, "--alts" in flags, jobs, 5)
+        base_score, ok = search(u, base, kinds, "--alts" in flags, jobs, 5, summary_last=False)
+        start = start or base_score
+        final = base_score
         if not ok or ok[0][1][0] >= base_score[0]:
             print("no reversal brings us closer")
             break
-        base.append(ok[0][0][0])
-        if ok[0][1][0] == 0:
+        (flip, kind, n, k, text), score, _ = ok[0]
+        base.append(flip)
+        kept.append((flip, kind, k, text))
+        final = score
+        if score[0] == 0:
             break
-    print(f"\nkept: {','.join(base) or 'nothing'}")
+    # Last, so that `| tail` keeps it.
+    print(f"\nsummary: {start[0]} wrong lines, {start[1]} with registers masked; with the kept reversals "
+          f"{final[0]}, {final[1]}" + ("  MATCH" if final[0] == 0 else ""))
+    for flip, kind, k, text in kept:
+        print(f"  {flip}" + (f" (alternative {k})" if k > 1 else ""))
+        print(f"      ours:     {text}\n      original: {original_side(kind, text, k)}")
+    if final[0] and not final[1]:
+        print("  only registers differ after them: mwcc_explain.py says why each register got its colour")
+    print(f"kept: {','.join(base) or 'nothing'}")
     return 0
 
 

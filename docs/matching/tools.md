@@ -57,7 +57,10 @@ Its objects are byte-identical to the real compiler's (`--verify` checks all uni
 Reading it:
 
 - Registers 32 and up are virtual, and `@1234` names are compiler objects: CSE temps, later webs of a reused variable, an inlined function's parameters and locals.
+  The summary labels each with what made it (`[@1464 = later web of slot]`, `@1334 size 4 (inlined ComputeSaveChecksum's result)` in the frame), from the report's `OBJECT ORIGINS` section; spill slots are labelled in the frame only.
   `[-]` is a temp with no object; the summary shows the instruction that first sets it.
+- A frame slot labelled "loop unrolling" belongs to a temp that the unroller made and that stays in the frame even when the code no longer uses it, so a frame that is too big can mean that the original unrolled fewer loops.
+  Seen here: VerifyAndRepairCardSaveFile has two such slots for each of its four unrolled loops, and its frame is 8 bytes too big (not solved).
 - A node is coloured with the lowest free register of the class mask (`r0`, `r3`-`r12` for GPRs), and once none is free it claims a callee-saved one from `r31` down.
   "Taken" lists the registers its neighbours already held: to move a value to another register, change what is coloured before it or what lives beside it.
 - The colouring order is the reverse of the order in which the simplifier removed the nodes; in one simplify pass it removes them by ascending virtual register, so the highest number is coloured first.
@@ -110,11 +113,20 @@ Every reversal keeps the code correct, so one that matches says what the origina
 
 Reading it:
 
+- Each reversal has two lines: `ours:` is the decision as our compile made it, and `original:` is what the compiler does instead when it is reversed (for a `sched`, the instruction it issues first).
+  The output ends with a summary line (the counts and the best reversal; with `--greedy`, the kept reversals), so `| tail` keeps it.
 - Decisions are numbered per kind in the order the compiler makes them; lines are source lines of `src/<unit>.c` (or of the header an inlined function comes from).
   Registers in the descriptions are virtual (32 and up) before colouring.
+- The numbers (`sched#71`) and the virtual registers change with any edit to the unit, so don't write them in a `TODO` or a note: describe the decision in words ("the original issues the reload of `NumReplayCameraShots` before the load of `numTriggers`").
 - A reversal is a target, not a fix: find a source spelling that makes the compiler decide that way by itself.
+  We don't have a table from decisions to spellings: too few cases are solved to say which spelling causes which decision.
+  The solved ones are listed below; add yours when a reversal leads you to a source change that matches or lowers the count.
   For a `cse` or `vn`, what makes the second computation differ from the first (a cast, another type, an assignment in between); for a `sched`, the reason given is the test of `select_ready_coloring_node` (`Scheduler.c`) that decided, and "tie: it came first before scheduling" means the order of the instructions before scheduling, which follows the source.
 - A reversal that matches only with registers masked (the second count is 0) shows the structure; the registers then follow from colouring (`mwcc_explain.py`).
+
+Solved cases, from a reversal to the source (measured only; one line each, with the note that has the details):
+
+- `exprprop` of a variable into the test that follows its assignment: the original assigned the variable in the test, `if ((k = ...) < 0.0f)` (UpdateRiderJointSpringsMaybe, 86 to 10; [regalloc-case-log-3.md](regalloc-case-log-3.md), Assignment in a condition).
 
 ## Data and libraries
 
