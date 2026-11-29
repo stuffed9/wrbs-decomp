@@ -129,7 +129,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wave | UpdateOceanRippleSim | 138 | regs |  | 0x80C | 2 | 2026-11-29 | stuck |  | registers only |
 | wave | BuildWavePatchGrid | 382 | struct | 209 | 0xA20 | 2 | 2026-11-29 | stuck |  | -y < 0.95f negates y |
 | wrReplay | LoadReplayCameraFiles | 754 | struct | 585 | 0xCB4 | 2 | 2026-11-29 | stuck |  | byte swap gives stwbrx |
-| waveBG | WaveBGUpdateTitleScreen | 43 | struct | 4 | 0x754 | 3 | 2026-11-29 | open |  | registers only (row0 r30 / row1 r8 in corner stores) |
+| waveBG | WaveBGUpdateTitleScreen | 43 | struct | 4 | 0x754 | 3 | 2026-11-29 | open |  | pulse step reload (plain += for the assignment in the if), row0/row1 regs |
 | wrGhost | DrawAnimalModel | 1 | struct | 1 | 0x1F4 | 3 | 2026-11-29 | improved |  | 1 line: induction init slwi vs copy |
 | wave | GetWakeHeightAt | 14 | struct | 2 | 0x208 | 3 | 2026-11-29 | improved |  | registers only |
 | wrAnim | SolveTwoBoneIkMaybe | 11 | struct | 2 | 0x2C0 | 3 | 2026-11-29 | improved |  | registers only: hintX/hintZ f29/f31; frame matches |
