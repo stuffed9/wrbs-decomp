@@ -418,9 +418,9 @@ void DrawAnimalModel(s16 animalIdx) {
         remainder = numMtxs % 10;
         numBatches = remainder != 0 ? quot + 1 : quot;
         count = 10;
-        start = 0;
         for (i = 0; i < numBatches; i++) {
             count = (i == numBatches - 1) ? remainder : count;
+            start = i * 10;
             for (j = 0; j < count; j++) {
                 GetGhostModelViewMtx(mtx, start + j);
                 GXLoadPosMtxImm(mtx, GXPosMtxIds[j]);
@@ -428,7 +428,6 @@ void DrawAnimalModel(s16 animalIdx) {
             for (j = 0; j < count; j++) {
                 DrawAnimalPart((GeomStruct*)scene->objectPtrArray[start + j]);
             }
-            start += 10;
         }
     } else {
         for (i = 0; i < numMtxs; i++) {
