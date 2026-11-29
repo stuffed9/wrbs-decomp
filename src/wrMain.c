@@ -155,9 +155,13 @@ Mtx CurViewMtx;
 // TODO: in the RACE_STATE and REPLAY_STATE cases, the original reloads NextGameState after the
 // GameKind.numPlayers check, where ours keeps the switch's value in a register (8 lines; the other
 // ~52 wrong lines are dtk's missing relocations, see todo.md). Ours CSEs NextGameState in the IR
-// across the if/else join; the original looks like only the backend's per-EBB value numbering
-// reused it. Tried: != 1 with swapped branches, ternaries, a nested switch, < 2, the End store
-// before or inside the if, u32/enum/s16 types for the two globals, and defining them in the file.
+// across the if/else join (mwcc_whatif names only these two CSEs). The original did CSE the straight
+// cases in the IR: with CSE off (a pragma) or a volatile NextGameState every case reloads it. The IR
+// CSE drops an expression only after a call or a store through a pointer (mark_dependent_exprs in
+// IroCSE.c), and the asm has neither in the if. Tried: != 1 with swapped branches, ternaries, a
+// nested switch, < 2, the End store before or inside the if, u32/enum/s16 types for the two globals,
+// defining them in the file, the case body, the if or the test (IsSinglePlayer(), GetNumPlayers())
+// as static inlines, and the four function pointers as a struct.
 void main(void) {
     BootInit();
     WaveRaceHWInit();
