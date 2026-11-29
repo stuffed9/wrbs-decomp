@@ -3199,14 +3199,13 @@ void UpdateAnimalPrisms(AnimalStruct* animal) {
 // compare's 170.0f in the original; the yaw updates in floatMode 2 load the yaw in another order.
 void UpdateBirdAnimal(s32 idx) {
     AnimalStruct* animal = &Animals[idx];
-    f32 targetX = animal->targetOffsetMaybe.x + LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x;
-    f32 targetY = animal->targetOffsetMaybe.y + LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.y;
-    f32 targetZ = animal->targetOffsetMaybe.z + LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.z;
-    f32 speed = sqrtf(animal->velocity.x * animal->velocity.x + animal->velocity.z * animal->velocity.z);
-    f32 triggerRadiusSq = animal->triggerRadius * animal->triggerRadius;
-    AnimalBuoy* buoy = &LoadedAnimalBuoys[animal->curBuoyIdx];
-    f32 playerDistSq = (AnimalRefPlayerPosX - buoy->initPosition.x) * (AnimalRefPlayerPosX - buoy->initPosition.x) +
-                       (AnimalRefPlayerPosZ - buoy->initPosition.z) * (AnimalRefPlayerPosZ - buoy->initPosition.z);
+    f32 speed;
+    f32 playerDistSq;
+    f32 targetX;
+    f32 targetY;
+    f32 targetZ;
+    f32 triggerRadiusSq;
+    AnimalBuoy* buoy;
     f32 distSq;
     f32 delta;
     f32 savedSpeed;
@@ -3215,16 +3214,23 @@ void UpdateBirdAnimal(s32 idx) {
     s32 yawIdx;
     s16 i;
 
+    targetX = animal->targetOffsetMaybe.x + LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x;
+    targetY = animal->targetOffsetMaybe.y + LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.y;
+    targetZ = animal->targetOffsetMaybe.z + LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.z;
+    speed = sqrtf(animal->velocity.x * animal->velocity.x + animal->velocity.z * animal->velocity.z);
+    triggerRadiusSq = animal->triggerRadius * animal->triggerRadius;
+    playerDistSq = (AnimalRefPlayerPosX - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x) * (AnimalRefPlayerPosX - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x) +
+                   (AnimalRefPlayerPosZ - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.z) * (AnimalRefPlayerPosZ - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.z);
     if (GameKind_80690fe6 == 3) {
         for (i = 1; i < NumHumanPlayers; i++) {
-            distSq = (JetSkis[i].position.x - buoy->initPosition.x) * (JetSkis[i].position.x - buoy->initPosition.x) +
-                     (JetSkis[i].position.z - buoy->initPosition.z) * (JetSkis[i].position.z - buoy->initPosition.z);
+            distSq = (JetSkis[i].position.x - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x) * (JetSkis[i].position.x - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x) +
+                     (JetSkis[i].position.z - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.z) * (JetSkis[i].position.z - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.z);
             playerDistSq = distSq < playerDistSq ? distSq : playerDistSq;
         }
     } else if (animal->visibilityPerPlayer[0] == 0) {
         for (i = 1; i < NumCharactersInRace; i++) {
-            distSq = (JetSkis[i].position.x - buoy->initPosition.x) * (JetSkis[i].position.x - buoy->initPosition.x) +
-                     (JetSkis[i].position.z - buoy->initPosition.z) * (JetSkis[i].position.z - buoy->initPosition.z);
+            distSq = (JetSkis[i].position.x - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x) * (JetSkis[i].position.x - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x) +
+                     (JetSkis[i].position.z - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.z) * (JetSkis[i].position.z - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.z);
             playerDistSq = distSq < playerDistSq ? distSq : playerDistSq;
         }
     }
@@ -3282,13 +3288,14 @@ void UpdateBirdAnimal(s32 idx) {
         animal->position.x += animal->velocity.x;
         animal->position.z += animal->velocity.z;
         if (ABS(animal->position.y - targetY) > 10.0f) {
-            dy = targetY - animal->position.y;
             if (animal->type == PIGEON) {
+                dy = targetY - animal->position.y;
                 buoy = &LoadedAnimalBuoys[animal->curBuoyIdx];
                 distSq = sqrtf((animal->position.x - buoy->initPosition.x) * (animal->position.x - buoy->initPosition.x) +
                                (animal->position.z - buoy->initPosition.z) * (animal->position.z - buoy->initPosition.z));
-                animal->position.y += distSq != 0.0f ? dy * (animal->targetSpeed / distSq) : 0.05f * dy;
+                animal->position.y += distSq ? dy * (animal->targetSpeed / distSq) : 0.05f * dy;
             } else {
+                dy = targetY - animal->position.y;
                 animal->position.y += 0.05f * dy;
             }
         }
@@ -3369,16 +3376,17 @@ void UpdateBirdAnimal(s32 idx) {
         }
         break;
     case 3:
-        savedSpeed = animal->targetSpeed;
+        speed = animal->targetSpeed;
         AnimalFollowBuoyPath(idx, animal->animChangeStateMaybe);
         if (ABS(animal->position.y - targetY) > 10.0f) {
-            dy = targetY - animal->position.y;
             if (animal->type == PIGEON) {
+                dy = targetY - animal->position.y;
                 buoy = &LoadedAnimalBuoys[animal->curBuoyIdx];
                 distSq = sqrtf((animal->position.x - buoy->initPosition.x) * (animal->position.x - buoy->initPosition.x) +
                                (animal->position.z - buoy->initPosition.z) * (animal->position.z - buoy->initPosition.z));
-                animal->position.y += distSq != 0.0f ? dy * (animal->targetSpeed / distSq) : 0.05f * dy;
+                animal->position.y += distSq ? dy * (animal->targetSpeed / distSq) : 0.05f * dy;
             } else {
+                dy = targetY - animal->position.y;
                 animal->position.y += 0.05f * dy;
             }
         }
@@ -3392,7 +3400,7 @@ void UpdateBirdAnimal(s32 idx) {
                 animal->targetOffsetMaybe.x = (anotherRand() & 0x1FF) - 256;
                 animal->targetOffsetMaybe.z = (anotherRand() & 0xFF) - 128;
                 animal->nextBuoyIdx = animal->curBuoyIdx;
-                animal->targetSpeed = savedSpeed;
+                animal->targetSpeed = speed;
                 animal->targetOffsetMaybe.y = 0.0f;
                 animal->triggerRadius = 12000.0f;
                 break;
@@ -3433,13 +3441,14 @@ void UpdateBirdAnimal(s32 idx) {
                 animal->state = 6;
             }
             if (ABS(animal->position.y - targetY) > 5.0f) {
-                dy = targetY - animal->position.y;
                 if (animal->type == PIGEON) {
+                    dy = targetY - animal->position.y;
                     buoy = &LoadedAnimalBuoys[animal->curBuoyIdx];
                     distSq = sqrtf((animal->position.x - buoy->initPosition.x) * (animal->position.x - buoy->initPosition.x) +
                                    (animal->position.z - buoy->initPosition.z) * (animal->position.z - buoy->initPosition.z));
-                    animal->position.y += distSq != 0.0f ? dy * (animal->targetSpeed / distSq) : 0.05f * dy;
+                    animal->position.y += distSq ? dy * (animal->targetSpeed / distSq) : 0.05f * dy;
                 } else {
+                    dy = targetY - animal->position.y;
                     animal->position.y += 0.05f * dy;
                 }
             } else {
