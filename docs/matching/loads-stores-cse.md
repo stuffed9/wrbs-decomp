@@ -93,6 +93,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: with `anim = jetSki->anim;`, `IS_TRACKED_RIDER_ANIM(anim) ? jetSki->anim : ANIM_JANKY` (the macro `JETSKI_ANIM_LAST_FRAME`) matched CheckJetSkiCrash and nine rider state functions in wrRiderPlayer, wrRiderCpu and wrRiderReward.
   The field in the arm is CSE'd to `anim`'s register, where `? anim :` copies `anim` first (`mr`, and every register of the case moves), and `jetSki->anim` in the test loads the field again.
   `RIDER_ANIM_LAST_FRAME` with `anim` in both places still matches after a call, with `anim = jetSki->anim;` again before it (RiderUpdateRetireMaybe, RiderHeelClickerAnimFrame), and AwardStuntTurboMaybe needs it.
+- **The outer index of `Table[a][cond ? x : y]` loaded among the ternary's tests, before its branch, is a local assigned before the statement.**
+  MWCC lowers a ternary inside an expression to statements ahead of the rest of the expression, so an index written in place loads after the ternary.
+  Seen here: `s32 skeleton = JetSkis[playerId].e00_...;` with `RIDER_ANIM_LAST_FRAME(skeleton, jetSki->anim)` (UpdateRiderJointSpringsMaybe, 10 wrong lines to 0).
+  `jetSki->e00_...` there read `jetSki` twice in the first block, which stopped its expression propagation (register-allocation.md), so the ternary's test load of `jetSki->anim` was CSE'd with every later one (89 wrong lines in `try_variants.py`, against 42 that were all the frame).
 - **One index load and one `mulli` for several fields of `Table[p->idx]`, after stores through `p`, is a pointer local to the element.**
   Seen here: `def = &BreakableDefinitions[b->type]; b->sphereRadius = def->unk0; ...` where `BreakableDefinitions[b->type].unk0` reloaded `b->type` after each store to `b` (InitBreakables, 32 wrong lines to 3); in the same function the jump table `lbl_8033C1CC[b->type]` is reloaded each time in the original too.
 - **A global index reloaded after a float store into a struct array, where ours keeps it, is a store through a cast pointer.**

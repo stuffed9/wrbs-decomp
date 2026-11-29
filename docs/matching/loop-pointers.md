@@ -13,6 +13,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **`addi rT, rEnd, size; subf rT, rBase, rT; divwu rT, rT, size; cmplw rEnd, rBase; mtctr rT` before a loop is a pointer that walks an array backwards**: `for (p = &Array[n - 1]; p >= Array; p--)`, not `for (i = n - 1; i >= 0; i--)` with `p = &Array[i]` (that gives `subic.` and an `addi; mtctr` on the count).
   Seen here: CollideProbeWithBreakableSpheres.
   With the index still needed in the body, step both: `j = last; for (p = &hullPoints[j]; p >= hullPoints; p--, j--)` (CollideHullWithWorldOBBs).
+- **A constant counted loop whose `li r0, N; mtctr r0` is scheduled first, above the prologue's `stwu`, with the base address built after it, is a pointer stepped at the end of the body**: `link = jetSki->riderLinks; for (i = 0; i < 24; i++) { link->a = ...; link->b = ...; link++; }`.
+  Seen here: InitRiderJointLinks, 9 wrong lines to 0, where `links[i].a` set the counter up after the address (`mwcc_whatif.py` named the pre-colouring pick of the `li` as the difference).
+  The step in the `for` header (`i++, link++`) or as `link++->b` gave other code (180 and 160 wrong lines in `try_variants.py`).
 - **The index type changes strength reduction** (SMS): `array[i]` in a loop normally becomes a pointer that advances by `sizeof` (`addi`), even with `-opt nostrength`.
   A `u16` index adds a `clrlwi` that breaks it, and the `mulli` stays in the loop.
   Seen here: `prev = &grid[z * 64]` at the top of an outer loop became a pointer that advances by 0x100, while `&grid[z << 6]` kept the original's byte-offset counter and `add rP, rBase, rOff; addi rP, rP, 0xc0` (UpdateOceanRippleSim, about 75 wrong lines).
