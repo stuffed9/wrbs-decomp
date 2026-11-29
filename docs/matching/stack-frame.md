@@ -55,6 +55,8 @@ What reserves a slot:
   A frame that is too big usually means one inline too many.
   An inline whose loop is fully unrolled still costs its counter's slot: `static inline void ResetTopSpeedPoints(void) { s32 i; for (i = 0; i < 5; i++) SmthTopSpeedPoints[i] = 0; }` filled the 16 missing bytes of both GoToCharacterSelectMenu and GoToMultiplayerCharacterSelectMenu, where each had a `PAD_STACK(16)`.
   The loop written in place matched only the first: the second already uses its own `i` in a register, so the reused counter left no slot.
+  A loop in the function's own body can cost the unroller's two 4-byte temps, even when its counter lives in a register for a later loop.
+  Seen here: five `CourseSrmData->reverb[k] = ... / 16777216.0f;` statements written as `for (i = 0; i < 5; i++)` gave the same instructions and filled 8 bytes of a `PAD_STACK(0x10)` (LoadCourseSrmData); `mwcc_explain.py` labels the slots "loop unrolling".
   The other way round, a frame 8 bytes too big can be a fully unrolled loop's own counter: only a counter that is used elsewhere (and so lives in a register) leaves no slot.
   Not solved: VerifyAndRepairCardSaveFile's icon loop on its own `i` gives 0x180 against 0x178, and the same loop on another local of the function gives 0x178 (46 to 41 wrong lines), but no such reuse reads like real code; its `TODO` lists what else was tried.
   Or one local too many in the inline: GetCubicBezier's `f32 u = 1.0f - t;` cost each expansion a 4-byte object, and writing `(1.0f - t)` at each use put the stack objects of UpdateCameraMode1 and 12 at the original's offsets (6 wrong lines each to 0).

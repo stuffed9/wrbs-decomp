@@ -187,10 +187,13 @@ s16 CheckCullGridCellMaybe(s32 x, s32 z, u8 level) {
     return 0;
 }
 
-// TODO: 6 wrong lines: ours computes minX and minZ in f3/f4 and copies them to f9/f10 with `fmr`. The 0x30 bytes of
-// frame are unexplained, and they may be what explains the rest: a struct local or an inline for the bounds.
-// Tried: `Vec min, max` locals (kept on the stack, 62-78 lines), subtracting the 64 after computing max (27),
-// rewrite_search (nothing).
+// TODO: 6 wrong lines: ours computes minX and minZ in f3/f4 and copies them to f9/f10 with `fmr`. mwcc_whatif.py:
+// the IR optimizer propagates minX's and minZ's expressions into maxX and maxZ (each is read once in the block),
+// and with both propagations reversed the function matches. The 0x30 bytes of frame are unexplained.
+// Tried: `Vec min, max` locals (kept on the stack, 62-78 lines), `f32` arrays for the bounds (62-78), subtracting
+// the 64 after computing max (27), `minX -= 64.0f` as its own statement (8, the base goes straight into f9),
+// locals for the cell's corner (26), an inline returning it (27), one writing the bounds through pointers (same),
+// a dead `sizeX = maxX - minX` (no change), rewrite_search (nothing).
 s32 IsCullCellInFrustum(s32 player, s32 x, s32 z, s32 useObjectBounds) {
     f32 maxX;
     f32 maxZ;
@@ -206,8 +209,8 @@ s32 IsCullCellInFrustum(s32 player, s32 x, s32 z, s32 useObjectBounds) {
 
     minX = CourseCenterXZ + ((x - 16) << 11) - 64.0f;
     minZ = CourseCenterZ + ((z - 16) << 11) - 64.0f;
-    maxX = 128.0f + (2048.0f + minX);
-    maxZ = 128.0f + (2048.0f + minZ);
+    maxX = minX + 2048.0f + 128.0f;
+    maxZ = minZ + 2048.0f + 128.0f;
     if (useObjectBounds != 0) {
         s32 idx = CourseSpatialGrid[0][x + (z << 5)];
 
@@ -250,8 +253,11 @@ s32 IsCullCellInFrustum(s32 player, s32 x, s32 z, s32 useObjectBounds) {
     return i < 5 ? 0 : 1;
 }
 
-// TODO: float registers only. Declaration order, block scope, statement order, locals for the camera position and
-// compilers 1.0 to 1.2.5 change nothing. SegmentsIntersect2D (wrCollision) has the same problem.
+// TODO: float registers only. The original colours denom, wallDx, dx, dz, z0, x0, camX, camZ in that order (f4 to
+// f11), nearly the reverse of ours, where camX and camZ are CSE temps coloured first. Declaration order, block
+// scope, statement order, locals for the camera position, compilers 1.0 to 1.2.5, reversing every expression
+// propagation (mwcc_whatif.py) and a segment intersection inline change nothing or worse; the permuter found only
+// noise. SegmentsIntersect2D (wrCollision) has the same problem.
 s16 IsLineOccludedByCullWalls(Camera* cam, f32 x, f32 z) {
     f32 camX;
     f32 camZ;
