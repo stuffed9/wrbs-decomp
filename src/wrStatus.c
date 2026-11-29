@@ -3527,13 +3527,14 @@ void DrawMultiplayerHUDs(void) {
 // Checks whether each human player goes the wrong way (facing back along the course: red arrow) or misses a buoy
 // (heading to a buoy that isn't one of the last two passed: green arrow), and places the 3D arrow that points to the
 // next buoy in front of the player's camera.
-// TODO: the original tests nextBuoy with `cmpwi`, not `extsh.`: `(s32)ctx->nextBuoy != 0` gives it, and then
-// with `Buoy*`-free indexing `TrackBuoyArray[nearest]` in the plane test the GPRs match but f0-f3 rotate there;
-// with `buoy` (as here) NumBuoys and the buoy pointer swap r3 and r4. An inline helper for the wraps breaks the frame.
+// TODO: 15 lines. The original tests nextBuoy with `cmpwi`, not `extsh.` (`(s32)ctx->nextBuoy != 0` gives it, 13),
+// and in the plane test of `nearest` its f0-f3 rotate (indexing, as in the plane test of buoy 0, fixed its GPRs; an
+// inline for the plane distance breaks the frame). An inline helper for the wraps breaks the frame too.
 // TODO: the three wraps written as `prev = ctx->nextBuoy - 1; prev = ctx->nextBuoy != 0 ? prev : NumBuoys - 1;`
 // (the same for `prev2`) and `nearest = --nearest >= 0 ? nearest : NumBuoys - 1;` gave the original's `subi` before
-// the branch and `subic.` on `nearest` (8 wrong lines, 18 with the if/else here), but `x = cond ? x : y` and a double
-// modification are not plausible source: find a plainer spelling.
+// the branch and `subic.` on `nearest` (8 wrong lines when the if/else gave 18), but `x = cond ? x : y` and a double
+// modification are not plausible source: find a plainer spelling. Plain ternaries, `if (prev < 0)` and
+// `if (--nearest < 0)` are worse.
 void UpdateWrongWayArrow(void) {
     s32 i;
     s32 j;
@@ -3592,9 +3593,8 @@ void UpdateWrongWayArrow(void) {
                 }
             }
         }
-        buoy = &TrackBuoyArray[nearest];
-        if (buoy->forwardDirXZ.x * jetski->position.x + buoy->forwardDirXZ.y * jetski->position.z +
-                buoy->forwardPlaneD <
+        if (TrackBuoyArray[nearest].forwardDirXZ.x * jetski->position.x +
+                TrackBuoyArray[nearest].forwardDirXZ.y * jetski->position.z + TrackBuoyArray[nearest].forwardPlaneD <
             0.0f) {
             nearest = nearest - 1 >= 0 ? nearest - 1 : NumBuoys - 1;
         }
