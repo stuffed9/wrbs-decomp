@@ -793,21 +793,23 @@ void DrawRacersBehindIndicatorsHUD(void) {
 
 #define FABS(x) ((x) >= 0.0f ? (x) : -(x))
 
-// Moves `cur` `speed` units toward `target`, and snaps to it when it is closer than that.
-// fabricated name and signature; the snaps reuse the target's register, a copy that MWCC only coalesces for temps.
-static s32 StepToward(s32 target, s32 cur, f32 speed) {
+// Moves the shown turbo meter 7 points toward the real one, and snaps to it when it is closer than that.
+// fabricated name and signature; the snaps reuse the meter's register, a copy that MWCC only coalesces for temps.
+// The step is a ternary here and an if/else in StepHeadIconCoord: each expansion of this one keeps a 4-byte slot,
+// which DrawTurboMultiplayerHUD's frame has and UpdateHeadIconGridAnim's doesn't.
+static s32 StepTurboMeter(s32 target, s32 shown) {
     f32 diff;
     f32 step;
 
-    diff = target - cur;
+    diff = target - shown;
     if (FABS(diff) < 1e-5f) {
         return target;
     }
-    step = diff > 0.0f ? speed : -speed;
+    step = diff > 0.0f ? 7.0f : -7.0f;
     if (FABS(diff) < FABS(step)) {
         return target;
     }
-    return cur + step;
+    return shown + step;
 }
 
 // Draws the turbo meter of player `player`: the gauge, one pip per 15 points of meter that the shown value has
@@ -825,7 +827,7 @@ void DrawTurboHUD(s32 player) {
     MessageSpritePtr->alpha = 255;
     DrawSpriteUntinted(MessageSpritePtr, 445.0f, 383.0f);
     if (TransitionStateMaybe == -1) {
-        HudDisplayedTurboMeter[player] = StepToward(JetSkis[player].turboMeter, HudDisplayedTurboMeter[player], 7.0f);
+        HudDisplayedTurboMeter[player] = StepTurboMeter(JetSkis[player].turboMeter, HudDisplayedTurboMeter[player]);
     }
     lbl_80633240[player] = HudDisplayedTurboMeter[player] / 15;
     if (lbl_80633240[player] > 5) {
@@ -1914,14 +1916,29 @@ void DrawStuntModeRaceHUD(s32 player) {
     Menu2DYOffset = 0;
 }
 
+// Moves one coordinate of a sliding head icon 4 units toward `target`, and snaps to it when it is closer than that.
+// fabricated name and signature, like StepTurboMeter, whose step is a ternary.
+static s32 StepHeadIconCoord(s32 target, s32 cur) {
+    f32 diff;
+    f32 step;
+
+    diff = target - cur;
+    if (FABS(diff) < 1e-5f) {
+        return target;
+    }
+    if (diff > 0.0f) {
+        step = 4.0f;
+    } else {
+        step = -4.0f;
+    }
+    if (FABS(diff) < FABS(step)) {
+        return target;
+    }
+    return cur + step;
+}
+
 // Steps the head icon of racer `player` in the rank grid: it pulses when it arrives in a slot, and when the racer's
 // rank changes it waits 4 frames, then slides one slot at a time towards the new rank.
-// TODO: frame only (46 lines, all r1 offsets): every instruction and register matches, but the frame is 0x30
-// against 0x20, the slots of StepToward's four return values (an inline's result always gets a temp, see
-// `expand_inline_calls` in CInline.c). Written out with named locals, the frame matches but the first slide
-// copies the target with `mr` and doesn't negate `diff` in place, and the later slides colour other registers
-// (35 lines): those copies coalesce only for temps, which the four slides with locals can't all be. Void inlines
-// (per axis with a pointer, or one per slide) cost 4 bytes each too and change the registers.
 // The `return`s of states 4 and 5 give the original's jump table (MWCC needs 8 case ranges); what these states are
 // is unknown.
 void UpdateHeadIconGridAnim(s32 player) {
@@ -1984,9 +2001,9 @@ void UpdateHeadIconGridAnim(s32 player) {
         break;
     case 2:
         HeadIconGridAnims[player].x =
-            StepToward(HeadIconGridAnims[player].targetX, HeadIconGridAnims[player].x, 4.0f);
+            StepHeadIconCoord(HeadIconGridAnims[player].targetX, HeadIconGridAnims[player].x);
         HeadIconGridAnims[player].y =
-            StepToward(HeadIconGridAnims[player].targetY, HeadIconGridAnims[player].y, 4.0f);
+            StepHeadIconCoord(HeadIconGridAnims[player].targetY, HeadIconGridAnims[player].y);
         if (HeadIconGridAnims[player].x == HeadIconGridAnims[player].targetX &&
             HeadIconGridAnims[player].y == HeadIconGridAnims[player].targetY) {
             HeadIconGridAnims[player].state = 1;
@@ -1997,9 +2014,9 @@ void UpdateHeadIconGridAnim(s32 player) {
         break;
     case 3:
         HeadIconGridAnims[player].x =
-            StepToward(HeadIconGridAnims[player].targetX, HeadIconGridAnims[player].x, 4.0f);
+            StepHeadIconCoord(HeadIconGridAnims[player].targetX, HeadIconGridAnims[player].x);
         HeadIconGridAnims[player].y =
-            StepToward(HeadIconGridAnims[player].targetY, HeadIconGridAnims[player].y, 4.0f);
+            StepHeadIconCoord(HeadIconGridAnims[player].targetY, HeadIconGridAnims[player].y);
         if (HeadIconGridAnims[player].x == HeadIconGridAnims[player].targetX &&
             HeadIconGridAnims[player].y == HeadIconGridAnims[player].targetY) {
             HeadIconGridAnims[player].state = 1;
@@ -2553,7 +2570,7 @@ void DrawTurboMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
         DrawSpriteScaledCentered(MessageSpritePtr, x + 155, y + 185 + yOffset, 0.75f, 0.75f);
     }
     if (TransitionStateMaybe == -1) {
-        HudDisplayedTurboMeter[player] = StepToward(JetSkis[player].turboMeter, HudDisplayedTurboMeter[player], 7.0f);
+        HudDisplayedTurboMeter[player] = StepTurboMeter(JetSkis[player].turboMeter, HudDisplayedTurboMeter[player]);
     }
     lbl_80633240[player] = HudDisplayedTurboMeter[player] / 15;
     if (lbl_80633240[player] > 5) {
