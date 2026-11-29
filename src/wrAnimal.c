@@ -1064,10 +1064,10 @@ void SnapAnimalsToWaterMaybe(void) {
     }
 }
 
-// TODO: registers only: the original has buoy in r3 and AnimalDefinitions in r5, ours the reverse.
-// Tried: declaration orders, s16 total, buoy assigned before the loop, total initialized at its declaration.
 void CountCourseAnimalBuoys(void) {
     AnimalBuoy* buoy;
+    s16 numTypes;
+    AnimalDefinition* defs;
     s16 i;
     s32 total;
 
@@ -1078,9 +1078,12 @@ void CountCourseAnimalBuoys(void) {
     }
     NumLoadedAnimalBuoys = 0;
     memset(AnimalTypeCounts, 0, sizeof(AnimalTypeCounts));
+    buoy = LoadedAnimalBuoys;
+    numTypes = AnimalTypes;
+    defs = AnimalDefinitions;
     total = 0;
-    for (buoy = LoadedAnimalBuoys; buoy->type != -1 && buoy->nextBuoyIdx != -1; buoy++) {
-        if (buoy->type < AnimalTypes && buoy->type < MAX_ANIMAL_TYPES) {
+    while (buoy->type != -1 && buoy->nextBuoyIdx != -1) {
+        if (buoy->type < numTypes && buoy->type < MAX_ANIMAL_TYPES) {
             if (buoy->type == 11) {
                 for (i = 0; i < buoy->count; i++) {
                     if (i % 3 == 0) {
@@ -1091,7 +1094,7 @@ void CountCourseAnimalBuoys(void) {
                         AnimalTypeCounts[BLUE_YELLOW_FISH]++;
                     }
                 }
-            } else if (AnimalDefinitions[buoy->type].numMtxs_0xa != 0) {
+            } else if (defs[buoy->type].numMtxs_0xa != 0) {
                 AnimalTypeCounts[buoy->type] += buoy->count;
             }
             total += buoy->count;
@@ -1099,6 +1102,7 @@ void CountCourseAnimalBuoys(void) {
             AnimalTypeCounts[MAX_ANIMAL_TYPES]++;
         }
         NumLoadedAnimalBuoys++;
+        buoy++;
     }
     if (GameKind_80690fe6 == 1) {
         AnimalTypeCounts[72]++;
@@ -1106,7 +1110,8 @@ void CountCourseAnimalBuoys(void) {
     if (GameKind_80690fe6 == 4) {
         AnimalTypeCounts[1]++;
     }
-    for (i = 0; i < AnimalTypes; i++) {
+    for (i = 0; i < numTypes; i++) {
+        defs[i]; // TODO: a dead read, maybe what is left of stripped debug output
     }
 }
 
@@ -1397,14 +1402,8 @@ void DrawAnimalPart(GeomStruct* part) {
     }
 }
 
-// TODO: registers only: start and numBatches - 1 are swapped (r31/r30), and the inner loop counters
-// use other registers (the original has a different one in each of the four loops).
-// `start = i = 0` fixed the order of the two `li` (23 -> 22). No effect: other names for the inner and
-// else loop counters (k, j), declaration orders of start/numBatches/i/j, `numBatches - 1 == i`.
-// Worse: a `last` local, `i + 1 == numBatches`.
 void DrawAnimal(s16 idx) {
     AnimalStruct* animal = &Animals[idx];
-    s16 start;
     s16 numBatches;
     s16 numParts = animal->numParts;
     Mtx* mtxs = animal->mtxs[PlayerWindowToRender];
@@ -1413,6 +1412,7 @@ void DrawAnimal(s16 idx) {
     s16 count;
     s16 quot;
     s16 j;
+    s16 start;
 
     CurQvStruct = &AnimalQvStructArray[animal->type];
     ScenePointer = CurQvStruct->scenePtr;
@@ -1423,10 +1423,11 @@ void DrawAnimal(s16 idx) {
         remainder = numParts % 10;
         numBatches = remainder != 0 ? quot + 1 : quot;
         count = 10;
-        for (start = i = 0; i < numBatches; i++) {
+        for (i = 0; i < numBatches; i++) {
             if (i == numBatches - 1) {
                 count = remainder;
             }
+            start = i * 10;
             for (j = 0; j < count; j++) {
                 GXLoadPosMtxImm(mtxs[start + j], GXPosMtxIds[j]);
             }
@@ -1434,7 +1435,6 @@ void DrawAnimal(s16 idx) {
                 ObjectPointer = (GeomStruct*)ScenePointer->objectPtrArray[start + j];
                 DrawAnimalPart(ObjectPointer);
             }
-            start += 10;
         }
     } else {
         for (i = 0; i < numParts; i++) {
@@ -3193,38 +3193,42 @@ void UpdateAnimalPrisms(AnimalStruct* animal) {
     }
 }
 
-// TODO: 307 lines with the labels ignored, mostly registers and stack offsets. Left:
-// the frame is 0x78, 0x98 in the original; the loops over the jet skis reload the buoy position in each
-// iteration (ours keeps it from the playerDistSq computation); the -170/170 heading clamp reuses the
-// compare's 170.0f in the original; the yaw updates in floatMode 2 load the yaw in another order.
 void UpdateBirdAnimal(s32 idx) {
     AnimalStruct* animal = &Animals[idx];
-    f32 targetX = animal->targetOffsetMaybe.x + LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x;
-    f32 targetY = animal->targetOffsetMaybe.y + LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.y;
-    f32 targetZ = animal->targetOffsetMaybe.z + LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.z;
-    f32 speed = sqrtf(animal->velocity.x * animal->velocity.x + animal->velocity.z * animal->velocity.z);
-    f32 triggerRadiusSq = animal->triggerRadius * animal->triggerRadius;
-    AnimalBuoy* buoy = &LoadedAnimalBuoys[animal->curBuoyIdx];
-    f32 playerDistSq = (AnimalRefPlayerPosX - buoy->initPosition.x) * (AnimalRefPlayerPosX - buoy->initPosition.x) +
-                       (AnimalRefPlayerPosZ - buoy->initPosition.z) * (AnimalRefPlayerPosZ - buoy->initPosition.z);
+    f32 savedSpeed;
+    f32 speed;
+    f32 playerDistSq;
+    f32 targetX;
+    f32 targetY;
+    f32 targetZ;
+    f32 triggerRadiusSq;
+    AnimalBuoy* buoy;
     f32 distSq;
     f32 delta;
-    f32 savedSpeed;
     f32 maxSpeed;
     f32 dy;
     s32 yawIdx;
     s16 i;
+    PAD_STACK(0x20);
+
+    targetX = animal->targetOffsetMaybe.x + LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x;
+    targetY = animal->targetOffsetMaybe.y + LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.y;
+    targetZ = animal->targetOffsetMaybe.z + LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.z;
+    speed = sqrtf(animal->velocity.x * animal->velocity.x + animal->velocity.z * animal->velocity.z);
+    triggerRadiusSq = animal->triggerRadius * animal->triggerRadius;
+    playerDistSq = (AnimalRefPlayerPosX - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x) * (AnimalRefPlayerPosX - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x) +
+                   (AnimalRefPlayerPosZ - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.z) * (AnimalRefPlayerPosZ - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.z);
 
     if (GameKind_80690fe6 == 3) {
         for (i = 1; i < NumHumanPlayers; i++) {
-            distSq = (JetSkis[i].position.x - buoy->initPosition.x) * (JetSkis[i].position.x - buoy->initPosition.x) +
-                     (JetSkis[i].position.z - buoy->initPosition.z) * (JetSkis[i].position.z - buoy->initPosition.z);
+            distSq = (JetSkis[i].position.x - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x) * (JetSkis[i].position.x - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x) +
+                     (JetSkis[i].position.z - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.z) * (JetSkis[i].position.z - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.z);
             playerDistSq = distSq < playerDistSq ? distSq : playerDistSq;
         }
     } else if (animal->visibilityPerPlayer[0] == 0) {
         for (i = 1; i < NumCharactersInRace; i++) {
-            distSq = (JetSkis[i].position.x - buoy->initPosition.x) * (JetSkis[i].position.x - buoy->initPosition.x) +
-                     (JetSkis[i].position.z - buoy->initPosition.z) * (JetSkis[i].position.z - buoy->initPosition.z);
+            distSq = (JetSkis[i].position.x - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x) * (JetSkis[i].position.x - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x) +
+                     (JetSkis[i].position.z - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.z) * (JetSkis[i].position.z - LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.z);
             playerDistSq = distSq < playerDistSq ? distSq : playerDistSq;
         }
     }
@@ -3282,13 +3286,14 @@ void UpdateBirdAnimal(s32 idx) {
         animal->position.x += animal->velocity.x;
         animal->position.z += animal->velocity.z;
         if (ABS(animal->position.y - targetY) > 10.0f) {
-            dy = targetY - animal->position.y;
             if (animal->type == PIGEON) {
+                dy = targetY - animal->position.y;
                 buoy = &LoadedAnimalBuoys[animal->curBuoyIdx];
                 distSq = sqrtf((animal->position.x - buoy->initPosition.x) * (animal->position.x - buoy->initPosition.x) +
                                (animal->position.z - buoy->initPosition.z) * (animal->position.z - buoy->initPosition.z));
-                animal->position.y += distSq != 0.0f ? dy * (animal->targetSpeed / distSq) : 0.05f * dy;
+                animal->position.y += distSq ? dy * (animal->targetSpeed / distSq) : 0.05f * dy;
             } else {
+                dy = targetY - animal->position.y;
                 animal->position.y += 0.05f * dy;
             }
         }
@@ -3372,13 +3377,14 @@ void UpdateBirdAnimal(s32 idx) {
         savedSpeed = animal->targetSpeed;
         AnimalFollowBuoyPath(idx, animal->animChangeStateMaybe);
         if (ABS(animal->position.y - targetY) > 10.0f) {
-            dy = targetY - animal->position.y;
             if (animal->type == PIGEON) {
+                dy = targetY - animal->position.y;
                 buoy = &LoadedAnimalBuoys[animal->curBuoyIdx];
                 distSq = sqrtf((animal->position.x - buoy->initPosition.x) * (animal->position.x - buoy->initPosition.x) +
                                (animal->position.z - buoy->initPosition.z) * (animal->position.z - buoy->initPosition.z));
-                animal->position.y += distSq != 0.0f ? dy * (animal->targetSpeed / distSq) : 0.05f * dy;
+                animal->position.y += distSq ? dy * (animal->targetSpeed / distSq) : 0.05f * dy;
             } else {
+                dy = targetY - animal->position.y;
                 animal->position.y += 0.05f * dy;
             }
         }
@@ -3433,13 +3439,14 @@ void UpdateBirdAnimal(s32 idx) {
                 animal->state = 6;
             }
             if (ABS(animal->position.y - targetY) > 5.0f) {
-                dy = targetY - animal->position.y;
                 if (animal->type == PIGEON) {
+                    dy = targetY - animal->position.y;
                     buoy = &LoadedAnimalBuoys[animal->curBuoyIdx];
                     distSq = sqrtf((animal->position.x - buoy->initPosition.x) * (animal->position.x - buoy->initPosition.x) +
                                    (animal->position.z - buoy->initPosition.z) * (animal->position.z - buoy->initPosition.z));
-                    animal->position.y += distSq != 0.0f ? dy * (animal->targetSpeed / distSq) : 0.05f * dy;
+                    animal->position.y += distSq ? dy * (animal->targetSpeed / distSq) : 0.05f * dy;
                 } else {
+                    dy = targetY - animal->position.y;
                     animal->position.y += 0.05f * dy;
                 }
             } else {

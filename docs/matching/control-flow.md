@@ -54,6 +54,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The chain read `jetSki->anim` at each operand: with a local `anim`, MWCC merged `anim == 7 || anim == 8` into `subi; cmplwi 1`.
 - **An empty loop that unrolls had a dead read in its body.**
   Seen here: `srwi. r0, r3, 3; mtctr; beq; bdnz; andi. r3, r3, 7; ...; bdnz` with nothing inside comes from a bare `JetSkis[i].character;` in the body; `{}`, `;`, `(void)0`, `if (i) {}` and a dead local keep a plain `bdnz` (InitRaceSessionAndPlayers).
+  An `s16` counter unrolled by 8 without `ctr`, with a dead `b L_exit; b L_loop` pair after it, was `defs[i];` (a whole struct element of a pointer local) in the body; an empty body or a read of a `u8` array dropped the pair, and a read of one field gave other code (CountCourseAnimalBuoys).
 - **Dead computations survive.**
   A comparison whose result is never used can stay in the asm (OnMusicStreamStatusFetched).
   Ghidra hides it; read the asm.
