@@ -6,10 +6,12 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 How MWCC orders the instructions of a block (`Scheduler.c`, `MachineSimulation750.c`, `CodeGen.c`, `Peephole.c`):
 
 - **Each block is scheduled once**: blocks without `flags & 3` before register allocation, the others after it.
+  A block scheduled before register allocation is scheduled again after it when a later pass inserts or removes one of its instructions (`PCode.c` clears its scheduled flag), as when the peephole folds an `addi` base into the loads that use it; that second pass sees the real registers, so a value waits for the earlier reader of its register.
+  Seen here: ResetJetSki's probe block has the original's load order after the first pass and loses it in the second.
   The 750 model issues up to two instructions per cycle; among ready ones it picks the one with more unscheduled dependents, then the greater height (longest latency path), then, in the pass before register allocation, the lower opcode rank (a copy before an `add`), then the source order.
   `mulli` has a latency of 3, so an independent instruction normally fills the slot after it.
   "More unscheduled dependents" counts the dependents for which it is the last unscheduled input (`CountScheduled` in `select_ready_coloring_node`), and a tie on all of these keeps the one generated first, so two loads a slot apart at such a tie were generated in the other order.
-  Not solved: in ReseedHullIfMisoriented and ResetJetSki one load is a slot away from the original's at such a tie; their `TODO`s list what was tried.
+  Not solved: in ReseedHullIfMisoriented one load is a slot away from the original's at such a tie, and in ResetJetSki one load is a slot away by its count of dependents; their `TODO`s list what was tried.
 - **A copy (`addi rC, rA, 0x0`) after an independent `add rB` in the original, where ours issues the copy first, means the `add` had a dependent in the block that later went away**: at a tie the copy wins by its opcode rank, and a dependent gives the `add` more height.
   The dependent can be a copy that register allocation coalesced: the `add`'s value read again elsewhere in the function, so that the named pointer became a copy of a CSE temp.
   Seen here: `state = WakeVtxStates[i][row]; v = verts[row];` with `PSMTXMultVec(..., &verts[row][0])` in the `else` instead of `&v[0]` (UpdateJetSkiWakes, 2 wrong lines to 0); `mwcc_whatif.py` named the scheduler pick, and the `else` spelling came from trying the other reads of `v`.

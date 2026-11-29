@@ -276,10 +276,6 @@ void FreeRaceSoundGroups(void) {
     ResetSoundQueue();
 }
 
-// TODO: registers only: in the first statement of the dry branch the original loads prevInput_0x90 into f0 and adds
-// into it, where ours puts the fneg in f0 (the `/ 32`, `(0.0f - x)`, `-(x / 32)`, `-1.0f * x`, `* (1.0f / 32)`,
-// constant-local, block-local `v`, `+=` and value-returning decay or lerp helper spellings don't fix it; rewrite_search
-// finds nothing). The original colours the load before the fneg, which suggests it is not a CSE temp like ours.
 // The PAD_STACK stands for 4 unknown bytes above sqrtf's slot: an inline AbsF or lerp helper doesn't fill them.
 void UpdateRacerSfxParamsMaybe(RacerSfxState* s, JetSki* ski) {
     f32 dx;
@@ -297,7 +293,9 @@ void UpdateRacerSfxParamsMaybe(RacerSfxState* s, JetSki* ski) {
     dz = ski->position.z - ski->prevFramePosition.z;
     if (ski->isWet == 0) {
         s->prevInput_0x90 = s->input_0x90;
-        s->input_0x90 = s->prevInput_0x90 + -s->prevInput_0x90 / 32;
+        level = -s->prevInput_0x90;
+        level /= 32;
+        s->input_0x90 = s->prevInput_0x90 + level;
         s->prevInput_0x94 = s->input_0x94;
         s->input_0x94 = s->prevInput_0x94 + (1.0f / 8) * -s->prevInput_0x94;
         s->timer_0x84 = 0;
@@ -1212,7 +1210,10 @@ void ResumeSfxLoopGroup(SfxGroup* group, u32 input) {
 // TODO: registers only: the original writes `x - x0` back into x's register (r4) and x1 into r6, as if `x` were not
 // split into a second web; rewrite_search, declaration orders, a u32 `x`, the order of the four loads, a `dx` local,
 // `(x - x0)` at each use, a `mode` local, a raw `y1` masked in place, dropping any of the four locals and 3 minutes of
-// the permuter (noise only) didn't fix it.
+// the permuter (noise only) didn't fix it. Nor did block-scoped x0..y1, a result variable with `break`, an index local,
+// operand swaps in the first case, or a named `dx` or local copy of x (declared above y0 it changes every register).
+// mwcc_whatif: issuing `lis SineTableQ16` before the `divw` in the first case's pre-colouring schedule gives every
+// register outside that case, so the original's first case was probably shaped differently before scheduling.
 u32 EvalSfxCurve(SfxCurve* curve, s32 x) {
     u32 n = curve->numPoints;
     u32 i;
