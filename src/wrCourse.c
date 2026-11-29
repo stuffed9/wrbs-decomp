@@ -54,8 +54,11 @@ s32 MaxDrawnSubMeshes;
 // The draw pass of a material, as the bits of its flags. A kind other than 0 or 1 keeps the old value of `pass`.
 #define GET_MATERIAL_PASS(pass, idx)                                                      if ((idx) < 0) {                                                                          pass = 0;                                                                         } else {                                                                                  Material* mat = scene->materialArray[idx];                                            s32 kind = MATERIAL_KIND(mat->header);                                                                                                                                      if (kind == 0) {                                                                          pass = mat->flags & 0x3000000;                                                    } else if (kind == 1) {                                                                   pass = ((AnimatedMaterial*)mat)->flags & 0x3000000;                               }                                                                                 }
 
-// TODO: registers, and `name0 = names0 + j * 0x20` isn't folded in the original, so `j` isn't known to be 0 there.
-// The stack objects line up with the 0x40 bytes of padding, which nothing explains.
+// TODO: 9 lines left (15 unmasked). In the remap loop the original builds name0 from j (`slwi r0, r26, 5; add`)
+// where ours copies names0: its strength reduction didn't see `li r26, 0` in the preheader; `j = 0` before the
+// outer loop and again at the end of its body gets the shift and add but hoists the li. At the end of the k loop
+// the original reloads k into r3 and compares before the pointer update.
+// The stack objects line up with the 0x48 bytes of padding, which nothing explains.
 void InitCourseNST(u8 course) {
     CourseEnvHeader* header;
     u32* offsets;
