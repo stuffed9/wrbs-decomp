@@ -270,9 +270,9 @@ static inline void ApplyLowSpeedYaw(JetSki* jetSki) {
 
 // One physics substep of one racer: thrust, torques from the rider and the tricks, buoyancy, collisions, integration.
 // `t` holds the thrust and, much later, the trick's half gravity: a fresh local there rotates the volatile registers.
-// TODO: 4 wrong lines, registers only: `s *= s` after the stickY / 70 test. `if ((s = ...) < 0.0f)` matches, but an
-// assignment in the test is not this file's habit (CLAUDE.md: Fakematches).
-// Ours divides into f4 and gives the later values of `s` f2; the original keeps them all in f4. Tried: x, y, z, t,
+// TODO: the stickY / 70 test assigns `s` in the condition, which is not this file's habit; the user accepted it
+// because no plain spelling was found. Plain `s = ...; if (s < 0.0f)` gives 4 wrong lines, registers only: ours
+// divides into f4 and gives the later values of `s` f2; the original keeps them all in f4. Tried: x, y, z, t,
 // grav or a fresh `stick` local for the stick value (and `s` for the product), `s = s * s`, `0.0f > s`, an int
 // local for stickY, other -proc models. `s = jetSki->input.stickY; s /= 70.0f;` gets the f4 chain but converts
 // into f4 too (2 lines).
@@ -605,8 +605,7 @@ void ApplyForcesAndStepJetSkiPhysics(s32 racer) {
     }
     heightOffset = jetSki->hullBuoyancyHeightOffsetMaybe;
     ApplyHullBuoyancy(jetSki, jetSki->isCpuControlled, racer, heightOffset);
-    s = jetSki->input.stickY / 70.0f;
-    if (s < 0.0f) {
+    if ((s = jetSki->input.stickY / 70.0f) < 0.0f) {
         s *= s;
         jetSki->verticalVelocityRetention = 0.835f + (0.882f - 0.835f) * s;
     } else {
