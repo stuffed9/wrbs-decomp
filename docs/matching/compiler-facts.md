@@ -29,6 +29,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The reverse: a constant first where ours has `x += c` is a plain assignment: `t = t + 0.25f` gave `fadds fT, fConst, fT`, where `t += 0.25f` gave `fadds fT, fT, fConst` (ApplyForcesAndStepJetSkiPhysics).
 - **`fctiwz; stfd; lwz; extsb; stb` (an `extsb` before a byte store of a float) is an `(s32)` cast stored to an `s8`.**
   Seen here: `s->speedLevel = (s32)(2.16f * ski->curSpeed);` with an `s8` field gave the `extsb`, and the same without the cast (or with `(s8)`, `(char)`, `(u8)`) stored the converted word directly (UpdateRacerEngineAndImpactSfx).
+  The same for a `u8` argument: `lwz r0; clrlwi r3, r0, 24` after the `fctiwz` is `GXSetPointSize((s32)(24.0f + ...), ...)`, where `(u8)(...)` or no cast loaded the word straight into `r3` (WaveBGDrawVariantC).
 - **`x += -2.0f` vs `x -= 2.0f`**: the first gives `fadds` with a `-2.0` constant, the second `fsubs` with `2.0` (UpdateLighthouseBeam).
 - **A 1-iteration `for (i = 0; i < 1; i++)`** keeps `i` in a register (`li r0, 0; slwi r0, r0, 5`) when it indexes an array of structs, with the base reused from a neighbouring `.bss` object (InitLighthouse).
 - **Write folded constants as expressions.** MWCC folds `1.0f / 16` and `(f32)(M_PI / 180.0)` into one `.sdata2` constant, so the expression matches the same bytes as the decimal and is what a person would write (see Goal in `../../CLAUDE.md`).

@@ -2321,12 +2321,19 @@ static inline f32 SplashParticleProgress(s16 timer, s16 duration) {
     return 1.0f - (f32)timer / duration;
 }
 
-// TODO: the particle loop tests timer + 0 < 0 once more before t (li r0, 0; add.), and the argument copies of
-// the two GXSetTevColor calls sit 4 bytes lower in the original; the rest is scheduling.
+// TODO: nonmatching (22 masked wrong lines). The particle loop's first test is cmpwi in the original (ours extsh.,
+// so the original compares an int, not the s16 temp), and it tests timer + 0 < 0 once more before t (li r0, 0;
+// add.); the registers of the frame and size computations and of the 0xFF color stores follow from that.
+// The argument copies of the two GXSetTevColor calls sit 4 bytes lower in the original: it has no slots for
+// SplashParticleProgress's parameters below them and 4 more bytes above them. Writing the progress out in the
+// loop with PAD_STACK(4) fixes the frame but merges its division with t's, which the original computes twice.
+// Tried: s32 parameters, a SplashParticle* parameter, an s16 timer local or a continue (worse or no change); an s32
+// timer local gains one masked line but leaves the extsh.
 void WaveBGDrawVariantC(void) {
     Mtx scale;
     Mtx rot;
     GXColor color;
+    s32 j;
     s32 i;
     s32 fade;
     s32 frame;
@@ -2435,12 +2442,12 @@ void WaveBGDrawVariantC(void) {
     GXLoadTexMtxImm(rot, GX_TEXMTX1, GX_MTX2x4);
 
     // One texture matrix per cloud, mapping the screen onto it.
-    for (i = 0; i < 4; i++) {
-        s = 640.0f / WaveBGCloudW[i];
+    for (j = 0; j < 4; j++) {
+        s = 640.0f / WaveBGCloudW[j];
         MTXScale(rot, s, s, 1.0f);
-        rot[0][3] = s * (-WaveBGCloudX[i] / 640.0f);
-        rot[1][3] = s * (-WaveBGCloudY[i] / 480.0f);
-        GXLoadTexMtxImm(rot, GX_TEXMTX2 + i * 3, GX_MTX2x4);
+        rot[0][3] = s * (-WaveBGCloudX[j] / 640.0f);
+        rot[1][3] = s * (-WaveBGCloudY[j] / 480.0f);
+        GXLoadTexMtxImm(rot, GX_TEXMTX2 + j * 3, GX_MTX2x4);
     }
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX1, GX_TEXMTX0);
     GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX1, GX_TEXMTX1);
@@ -2486,15 +2493,15 @@ void WaveBGDrawVariantC(void) {
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXEnableTexOffsets(GX_TEXCOORD0, GX_FALSE, GX_TRUE);
     for (i = 0; i < 256; i++) {
-        particle = &WaveBGParticles[i];
-        if (particle->timer >= 0 && particle->timer <= particle->duration) {
+        if (WaveBGParticles[i].timer >= 0 && WaveBGParticles[i].timer <= WaveBGParticles[i].duration) {
+            particle = &WaveBGParticles[i];
             t = 1.0f - (f32)particle->timer / particle->duration;
             x = 8192.0f * (particle->x0 * (1.0f - t) + particle->x1 * t) / 640.0f;
             y = 6144.0f * (particle->y0 * (1.0f - t) + particle->y1 * t) / 480.0f;
-            frame = ((particle->duration - particle->timer) * 4) / particle->duration;
             arc = 2.0f * SplashParticleProgress(particle->timer, particle->duration) - 1.0f;
             arc = 1.0f - arc * arc;
-            GXSetPointSize((u8)(24.0f + arc * (particle->size * 6)), GX_TO_HALF);
+            frame = ((particle->duration - particle->timer) * 4) / particle->duration;
+            GXSetPointSize((s32)(24.0f + arc * (particle->size * 6)), GX_TO_HALF);
             GXBegin(GX_POINTS, GX_VTXFMT0, 1);
             GXPosition3s16(x, 0, y);
             GXColor4u8(0xFF, 0xFF, 0xFF, 128.0f + 127.0f * arc);

@@ -14,6 +14,8 @@ By hand: `rewrite_search.py` doesn't merge or split counters.
   Seen here: BuildCourseOutBuoyGrid's first loop counts with `k`, the counter of the innermost grid loop, and with `i` there the grid counters rotated (14 to 0); InitRaceSoundGroups swaps which of `i` and `j` is outer between its loops.
   No declaration order fixes this.
 - **The reverse: a counter shared by several loops can rank too high**, and a separate counter for one loop fixes it (`charIdx` in CreditsStateUpdate).
+  The same when the original has a `li rN, 0` before a loop that ours lacks, its counter in a saved register that already held an earlier constant 0 (`mwcc_whatif.py` names a `vn` of the loop's `li`): value numbering reuses the zero for a later live range of a shared counter, not for a counter of its own.
+  Seen here: WaveBGDrawVariantC's cloud loop as `for (j = 0; j < 4; j++)` beside `i` for the other loops, which had shared the zero of `color.r = 0;` (56 masked wrong lines to 34).
 - **Loop counters in lower volatile registers than the loop's strength-reduced pointers (the `add rP, rBase, r0` after a `mulli`) are the locals of an inlined helper; counters in higher registers than the pointers are the function's own.**
   Seen here: a code block that MultiplayerCharacterSelectUpdate repeats three times was a `static inline` helper with its own `i`, `j`, `n` in our draft; written out three times with the function's counters, and a block-scope `s32 state[4];` in each copy, it took the function from 117 wrong lines to 32 (frame only).
   One copy can swap the roles of two counters: the third copy had `i` and `n` exchanged in the original (`for (n = i = 0; n < 4 && i < ready; n++)`, 10 to 0).
