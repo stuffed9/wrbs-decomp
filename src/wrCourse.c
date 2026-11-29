@@ -613,7 +613,6 @@ void SpriteInit(void) {
     SpriteList* list;
     char* name;
     s32 k;
-    s32 off;
     s32 i;
     s32 j;
     s8 remap[0x1000];
@@ -627,13 +626,13 @@ void SpriteInit(void) {
         if (CourseSceneQvStruct[k].scenePtr == NULL) {
             continue;
         }
-        for (off = CourseSceneQvStruct[k].sceneSizeBytes - 0x20; off >= 0; off--) {
-            name = (char*)CourseSceneQvStruct[k].scenePtr + off;
+        for (i = CourseSceneQvStruct[k].sceneSizeBytes - 0x20; i >= 0; i--) {
+            name = (char*)CourseSceneQvStruct[k].scenePtr + i;
             if (strncmp(name, "SPRITE_LIST", 11) == 0) {
                 break;
             }
         }
-        if (off < 0) {
+        if (i < 0) {
             continue;
         }
         list = SpriteLists[k] = (SpriteList*)(name + 0x20);
