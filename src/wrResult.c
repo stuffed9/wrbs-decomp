@@ -783,9 +783,13 @@ void ResultStateDraw(void) {
 }
 
 // TODO: 26 wrong lines: the original keeps &ChampionshipCareerPoints in r28 and reloads [3]; ours caches &[3].
-// ChampionshipResultsUpdate's same four lines compile like ours in the original too.
-// Tried: an `s32* career` local (set before the `if` or at the use), and reusing `bestLap` or `i` for
-// careerPoints and totalTimeMs (no change); rewrite_search finds nothing.
+// ResultStateInit's same four lines compile like ours in the original too.
+// mwcc_whatif: the original's IR doesn't CSE &[CourseDifficulty] and &[3] from the `+=` lines into the copies
+// (26 to 13, 4 with registers masked); r28 also means &ChampionshipCareerPoints lived across a call, which no
+// later code shows. totalTimeMs is r5 in the original (r3 here): something live beside it took r3 and r4.
+// Tried: an `s32* career` local (set before the `if` or at the use), reusing `bestLap` or `i` for careerPoints
+// and totalTimeMs, one variable for all three, `x = x + c` for the `+=` lines, the four lines in other orders,
+// u32 or volatile arrays, an inline helper for the lines and the setCardData; rewrite_search finds nothing.
 void RaceResultsScreenInit(void) {
     s32 i;
     s32 bestLap;
@@ -1472,8 +1476,11 @@ void DrawChampionshipResultsScreen(void) {
     TextUseCustomTevMaybe = 0;
 }
 
-// TODO: 25 wrong lines: the original builds &JetSkis[i] with a mulli by the counter (MWCC's pcode strength
-// reduction, so JetSkis was indexed by a copy of the counter), then registers. `for (i = frame = 0; ...)` gives
+// TODO: 25 wrong lines: the original builds &JetSkis[i] with a mulli by the counter, then registers.
+// The mulli is the IR strength reduction's start value `JetSkis + i * 0x119c` with `i = 0` not propagated into it
+// (the s32 arrays' start values were); our second loop has two such start values too (lbl_80659D58, lbl_803351DC),
+// in the original as well, for a reason not found: not their order or count, nor `int i` or `(int)i`.
+// `for (i = frame = 0; ...)` gives
 // that mulli but also a slwi base for the s32 arrays indexed by i (28 lines); `for (j = i = 0; ...; i++, j++)`
 // with JetSkis[j] gives only the mulli (23) but invents a counter. A JetSki* local (indexed, stepped, or set at the
 // top of the body) is much worse, and so are (JetSkis + i), JetSkis[(s16)i], an inline GetRacerCharacter(i),
@@ -2129,31 +2136,30 @@ void DrawMultiplayerResultsScreen(void) {
     }
 }
 
-// TODO: 7 wrong lines: the original's unrolled loop has no entry check, but keeps a `li r6, 8; cmpwi r6, 16; bgt`
-// between the two blocks of 8 stores. `s32 i` keeps the entry check and folds the middle one, `int i` folds both.
-// Tried: `i < 17`, `s16`/`u16`/`u8`/`u32` counters, `while` and `do`/`while` forms, rewrite_search.
 void NewRecordScreenInit(void) {
     GXColor white = { 0xFF, 0xFF, 0xFF, 0xFF };
     s32 i;
 
-    PAD_STACK(24);
     SetFont(8);
     if (GameKind_80690fe6 != 2) {
         ResultSpriteTable = lbl_8033471C;
     } else {
         ResultSpriteTable = lbl_80334BF4;
     }
-    for (i = 0; i <= 16; i++) {
+    for (i = 0; i < 8; i++) {
+        ResultSpriteTable[i].flags = SPRITE_HIDDEN;
+    }
+    for (i = 8; i <= 16; i++) {
         ResultSpriteTable[i].flags = SPRITE_HIDDEN;
     }
     ResultSpriteTable[8 + CourseId].flags = 0;
-    ResultSpriteTable[17].color = lbl_80690C5C;
-    ResultSpriteTable[18].color = lbl_80690C5C;
-    ResultSpriteTable[19].color = lbl_80690C5C;
+    for (i = 17; i < 20; i++) {
+        ResultSpriteTable[i].color = lbl_80690C5C;
+    }
     if (GameKind_80690fe6 == 2) {
-        ResultSpriteTable[23].color = white;
-        ResultSpriteTable[24].color = white;
-        ResultSpriteTable[25].color = white;
+        for (i = 23; i < 26; i++) {
+            ResultSpriteTable[i].color = white;
+        }
     }
     lbl_80690C6C = lbl_80690C4C;
     lbl_80691CD4 = lbl_80690C54;
