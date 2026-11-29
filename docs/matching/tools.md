@@ -130,6 +130,7 @@ Solved cases, from a reversal to the source (measured only; one line each, with 
 - `cse` of a field's address in a `switch` from the `if` that tests it just before: the original wrote the test bare, `if (s.f)`, not `if (s.f != 0)` (UpdateGhostAnimal, 25 to 0; [switches-and-ternaries.md](switches-and-ternaries.md), Switches).
 - `coalesce` of a copy into a named pointer before a loop, kept outside the window: the original indexed the array, `Array[i].field`, so the pointer was a strength-reduced temp (PickFinishOrRetireAnimMaybe, 28 to 0; [loop-pointers.md](loop-pointers.md)).
 - `cse` of an array element's address (`&a + 56`) from the stores to its fields into the call that takes it: the elements were separate statics (CpuUpdateNodeLineDistancesAndDirections, 4 to 0; [pooling.md](pooling.md)).
+- `exprprop` of a local into the test after its assignment: the original rewrote the parameter in place, `idx = Music.trackToFileIdx[idx];`, which the IR optimizer doesn't propagate (PlayMusicStream, 12 to 0; [regalloc-case-log-3.md](regalloc-case-log-3.md), Parameters).
 - `bcopy` of the copy of an `s16` parameter's `extsh` into the shift amount of a hoisted `1 << player`: the original called `StartTurboRumble(int player)` in the loop, so the CSE shared `(int)player` as an object, whose copy stays (CheckPlayerStuntRings, 2 to 0; [types-and-arguments.md](types-and-arguments.md)).
 
 ## Data and libraries
