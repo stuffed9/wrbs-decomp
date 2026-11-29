@@ -124,11 +124,14 @@ void* LoadSndFile(char* name, u32* outSize, s32 useCurrHeap) {
     return buf;
 }
 
-// TODO: only the copy of name is scheduled first in the prologue, where the original has it last; declaration
-// orders and rewrite_search change nothing. A junk `char* n = name;` passed to FindSndFileOffset matches: the
-// original copies name at the inline site, as if the inliner made a temp for it (it does that for a parameter
-// the inlined body writes or takes the address of, see refs/mwcc CInline.c setup_inline_locals_and_arguments).
-// Assignment in the if, an initialized declaration and a cast don't give it.
+// TODO: only the copy of name is scheduled first in the prologue, where the original has it last (2 wrong lines,
+// 0 with registers masked). A junk `char* n = name;` passed to FindSndFileOffset matches, but only declared
+// after the other locals (declared first: 14); the same junk local leaves LoadSndFile matching. So the original
+// copies name at the inline site, like an inliner temp (refs/mwcc CInline.c setup_inline_locals_and_arguments),
+// but MWCC makes one only when the inline body writes the parameter or takes its address, or the argument has
+// side effects, and FindSndFileOffset does neither. Declaration orders, rewrite_search, assignment in the if,
+// an initialized declaration and `if (outSize)` don't give it. 1080's version (8002F2E0) takes an extra
+// DVDFileInfo* first, so it doesn't settle it.
 void* LoadSndFileAsync(char* name, u32* outSize, s32 useCurrHeap, DVDCallback callback, s32 prio) {
     u32 size;
     void* buf;
