@@ -374,9 +374,20 @@ void UpdateOceanRippleSim(void) {
     FrameCounterMaybe++;
 }
 
-// TODO: the original frame is 8 bytes bigger; in the crest tint the original does the four multiplies first,
-// then the add and clamp of r, g, b, a in turn (clamps as separate statements give that order but not the
-// multiplies) (144 lines).
+// fabricated: the inline's result temps give the 8 bytes that the frames of WavePatch_AddOceanHeights and the
+// two GetWaveHeightAt functions need, and it lowered all three
+static inline s32 ScaleByWaveAmp(s32 h, s32 x, s32 z) {
+    x = (SmthWave_K_texW__worldSizeX * (x + SmthWaveCourseMinX)) >> 12;
+    z = (SmthWave_K_texH__worldSizeZ * (z + SmthWaveCourseMinY)) >> 12;
+    x = MAX_ZERO(x);
+    x = CLAMP_MAX(x, SmthWaveTexWidth - 1);
+    z = MAX_ZERO(z);
+    z = CLAMP_MAX(z, SmthWaveTexHeight - 1);
+    return h * (OceanSim.waveAmpTexData[z * SmthWaveTexWidth + x] & 0xF) >> 4;
+}
+
+// TODO: registers differ (131 lines, 6 with registers masked): the original has patch in r29 and the pooled base
+// in r31, and a few instructions of the bilinear sum and the crest tint are scheduled in another order.
 static void WavePatch_AddOceanHeights(WavePatch* patch) {
     s32 n = patch->gridDim * patch->gridDim;
     s32 i;
@@ -387,8 +398,6 @@ static void WavePatch_AddOceanHeights(WavePatch* patch) {
     s32 cellZ;
     s32 fracZ;
     s32 h;
-    s32 texX;
-    s32 texZ;
     s32 crest;
     u32 color;
     s32 g;
@@ -415,22 +424,26 @@ static void WavePatch_AddOceanHeights(WavePatch* patch) {
         h += fracZ * ((OceanSim.cellSize - fracX) * OceanSim.grid[OCEAN_CELL(cellX, cellZ + 1)].height);
         h += fracZ * (fracX * OceanSim.grid[OCEAN_CELL(cellX + 1, cellZ + 1)].height);
         if (OceanSim.waveAmpTexData != NULL) {
-            texX = (SmthWave_K_texW__worldSizeX * (x + SmthWaveCourseMinX)) >> 12;
-            texZ = (SmthWave_K_texH__worldSizeZ * (z + SmthWaveCourseMinY)) >> 12;
-            texX = CLAMP_MAX(MAX_ZERO(texX), SmthWaveTexWidth - 1);
-            texZ = CLAMP_MAX(MAX_ZERO(texZ), SmthWaveTexHeight - 1);
-            h = h * (OceanSim.waveAmpTexData[texZ * SmthWaveTexWidth + texX] & 0xF) >> 4;
+            h = ScaleByWaveAmp(h, x, z);
         }
         h /= (OceanSim.cellSize * OceanSim.cellSize) << 6;
         if (OceanSim.crestTint[3] != 0 && h > 0) {
             crest = 255 - h * 255 / (OceanSim.amplitude * 3 >> 2);
             crest = 255 - MAX_ZERO(crest);
+            r = OceanSim.crestTint[0] * crest >> 8;
+            g = OceanSim.crestTint[1] * crest >> 8;
+            b = OceanSim.crestTint[2] * crest >> 8;
+            a = OceanSim.crestTint[3] * crest >> 8;
             color = patch->colorsCur[i];
-            r = 255 - ((color >> 24) + (OceanSim.crestTint[0] * crest >> 8));
-            g = 255 - ((u8)(color >> 16) + (OceanSim.crestTint[1] * crest >> 8));
-            b = 255 - ((u8)(color >> 8) + (OceanSim.crestTint[2] * crest >> 8));
-            a = 255 - ((u8)color + (OceanSim.crestTint[3] * crest >> 8));
-            patch->colorsCur[i] = ((255 - MAX_ZERO(r)) << 24) | ((255 - MAX_ZERO(g)) << 16) | ((255 - MAX_ZERO(b)) << 8) | (255 - MAX_ZERO(a));
+            r = 255 - ((color >> 24) + r);
+            r = 255 - MAX_ZERO(r);
+            g = 255 - (((color >> 16) & 0xFF) + g);
+            g = 255 - MAX_ZERO(g);
+            b = 255 - (((color >> 8) & 0xFF) + b);
+            b = 255 - MAX_ZERO(b);
+            a = 255 - ((color & 0xFF) + a);
+            a = 255 - MAX_ZERO(a);
+            patch->colorsCur[i] = (r << 24) | (g << 16) | (b << 8) | a;
         }
         patch->vertsCur[i].y += CurrentWaterLevel + h;
     }
@@ -1194,9 +1207,10 @@ void WaveGenInit(s32 course, s32 weather) {
     }
 }
 
-// TODO: registers differ, and the original copies each period quotient (fmr) before clamping it; a separate
-// quotient variable, a clamp inline and a ternary were all worse. v and vel are 4 bytes lower in the original
-// (240 lines, 25 with registers masked).
+// TODO: registers differ (163 lines, 4 with registers masked): the original schedules the `andc` of lap before the
+// `lis` of JetSkis in the zone loop's preheader and keeps maxLap - 1 in its own register; mwcc_whatif.py --greedy
+// matches it only with a separate `lis 0x4330` for the trigger loop, 1.0675f not hoisted and five scheduler picks.
+// lap and the 4 bytes it adds below vel are a guess for the frame (r1 offsets of v and vel).
 // A wave zone with flag 0x800 waits for a player to cross its trigger line, then runs one wave from it.
 // Bit 8 + lap of the flags turns a zone off in that lap.
 void UpdateWaveZones(void) {
@@ -1217,17 +1231,22 @@ void UpdateWaveZones(void) {
     f32 prevPhase;
     f32 side0;
     f32 side1;
+    f32 speed;
+    f32 target;
     s32* amp;
     s32* ph;
     WaveCell* cell;
     WaveCell* prev;
     WaveCell* cur;
     s32 p;
+    s32 lap;
 
-    for (i = 0, maxLap = -1; i < NumHumanPlayers; i++) {
+    maxLap = -1;
+    for (i = 0; i < NumHumanPlayers; i++) {
         maxLap = BRANCHLESS_MAX(maxLap, RaceContexts[i].currentLap);
     }
-    lapBit = MAX_ZERO(maxLap - 1) + 8;
+    lap = MAX_ZERO(maxLap - 1);
+    lapBit = lap + 8;
     for (i = 0; i < NumWaveZones; i++) {
         zone = &WaveZones[i];
         if (zone->flags & 0x800) {
@@ -1259,7 +1278,8 @@ void UpdateWaveZones(void) {
                     v.x = ski->position.x - ski->prevPos.x;
                     v.y = ski->position.y - ski->prevPos.y;
                     v.z = ski->position.z - ski->prevPos.z;
-                    period = zone->periodNumeratorMaybe / (0.01f + 30.0f * VECMag(&v) / 36.0f);
+                    speed = 30.0f * VECMag(&v) / 36.0f;
+                    period = zone->periodNumeratorMaybe / (0.01f + speed);
                     if (period < 0.8f * zone->wavePeriodBase) {
                         period = 0.8f * zone->wavePeriodBase;
                     } else if (period > 1.2f * zone->wavePeriodBase) {
@@ -1269,19 +1289,20 @@ void UpdateWaveZones(void) {
                     zone->triggerPlayerIndex = j;
                 }
             }
-            if ((zone->flags & 0x1000) && zone->wavePeriodMaybe != 0.0f) {
+            if ((zone->flags & 0x1000) && zone->wavePeriodMaybe) {
                 prevPhase = zone->phase;
                 ski = &JetSkis[zone->triggerPlayerIndex];
                 vel.x = ski->position.x - ski->prevPos.x;
                 vel.y = ski->position.y - ski->prevPos.y;
                 vel.z = ski->position.z - ski->prevPos.z;
-                period = zone->periodNumeratorMaybe / (0.01f + 1.03f * (30.0f * VECMag(&vel) / 36.0f));
-                if (period < 0.8f * zone->wavePeriodBase) {
-                    period = 0.8f * zone->wavePeriodBase;
-                } else if (period > 1.2f * zone->wavePeriodBase) {
-                    period = 1.2f * zone->wavePeriodBase;
+                speed = 30.0f * VECMag(&vel) / 36.0f;
+                target = zone->periodNumeratorMaybe / (0.01f + 1.03f * speed);
+                if (target < 0.8f * zone->wavePeriodBase) {
+                    target = 0.8f * zone->wavePeriodBase;
+                } else if (target > 1.2f * zone->wavePeriodBase) {
+                    target = 1.2f * zone->wavePeriodBase;
                 }
-                zone->wavePeriodMaybe += 0.1f * (period - zone->wavePeriodMaybe);
+                zone->wavePeriodMaybe += 0.1f * (target - zone->wavePeriodMaybe);
                 zone->currentWaveHeight += 0.05f * (zone->targetWaveHeight - zone->currentWaveHeight);
                 zone->phase -= (1.0f / 30) / zone->wavePeriodMaybe;
                 if (zone->phase < 0.0f) {
@@ -1294,7 +1315,7 @@ void UpdateWaveZones(void) {
             }
         }
         if (!(zone->flags & 0x800)) {
-            if (zone->wavePeriodMaybe != 0.0f) {
+            if (zone->wavePeriodMaybe) {
                 zone->phase -= (1.0f / 30) / zone->wavePeriodMaybe;
             }
             if (zone->phase < 0.0f) {
@@ -1303,7 +1324,7 @@ void UpdateWaveZones(void) {
         }
         zone->phaseIndex = 1024.0f * zone->phase;
         if ((zone->flags >> lapBit) & 1) {
-            zone->currentWaveHeight *= 0.99f;
+            zone->currentWaveHeight = 0.99f * zone->currentWaveHeight;
         } else if (zone->currentWaveHeight < zone->targetWaveHeight) {
             zone->currentWaveHeight += 0.01f * (zone->targetWaveHeight - zone->currentWaveHeight);
         }
@@ -1331,11 +1352,11 @@ void UpdateWaveZones(void) {
             }
             if (NumHumanPlayers < 4 || !(FrameCounterMaybe & 1)) {
                 for (col = 0; col < zone->paddedGridWidth; col++) {
-                    prev = (WaveCell*)zone->cells + col;
-                    cur = prev + zone->paddedGridWidth;
+                    cell = (WaveCell*)zone->cells + col;
+                    cur = cell + zone->paddedGridWidth;
                     for (row = 1; row < zone->paddedGridHeight; row++) {
-                        COUPLE_WAVE_CELLS(prev, cur, 5, 9);
-                        prev = cur;
+                        COUPLE_WAVE_CELLS(cell, cur, 5, 9);
+                        cell = cur;
                         cur += zone->paddedGridWidth;
                     }
                 }
@@ -1504,12 +1525,26 @@ static void WavePatch_ApplyWaveZones(WavePatch* patch) {
     }
 }
 
-// TODO: the original frame is 0x18 bytes bigger, with the sqrtf temp at 0x28 just below rings and 0x20 bytes
-// under it (PAD_STACK(0x18) gives the size, not the layout; sqrtf helpers didn't move it); the normal-table loop
-// starts its index from a copy of z (mr r8, r9) where ours loads 0 (110 lines).
+// fabricated: the inline's result temp gives the frame slot of the original
+static inline f32 InvSqrtf(f32 x) {
+    return 1.0f / sqrtf(x);
+}
+
+// fabricated: OSAlloc is a macro, but each call of an inline leaves a 4-byte slot that the original's frame has
+static inline void* WaveAlloc(u32 size) {
+    return OSAllocFromHeap(__OSCurrHeap, size);
+}
+
+// TODO: registers differ (81 lines, 0 with registers masked): the saved registers of the WavePatchArray pointers,
+// numVerts, j, row and the hoisted OSPanic file name are in another order, and w is in r0 in the row spans.
+// No declaration order gives them (mwcc_explain.py), and rewrite_search found nothing.
+// The frame layout (sqrtf's y at 0x28 under rings, six 4-byte slots under it) needs the six inline result
+// temps of WaveAlloc and InvSqrtf; the 8 bytes above rings are unexplained.
 void WavePatchInit(s32 player, s32 numPatches) {
+    u8 _[8];
     s8 rings[48][48];
     s32 dim;
+    s32 size;
     s32 numVerts;
     s32 i;
     s32 j;
@@ -1519,10 +1554,6 @@ void WavePatchInit(s32 player, s32 numPatches) {
     s32 dz;
     s32 w;
     s32 ring;
-    s32 index;
-    s32 x;
-    s32 z;
-    f32 len;
 
     if (numPatches < 1) {
         numPatches = 1;
@@ -1531,32 +1562,32 @@ void WavePatchInit(s32 player, s32 numPatches) {
     }
     NumWavePatches = numPatches;
     if (numPatches == 1) {
-        dim = 48;
+        size = 48;
     } else if (numPatches == 2) {
-        dim = 48;
+        size = 48;
     } else {
-        dim = 24;
+        size = 24;
     }
-    dim &= ~3;
+    dim = size & ~3;
     numVerts = dim * dim;
     for (i = 0; i < NumWavePatches; i++) {
         WavePatchArray[i].gridDim = dim;
         WavePatchArray[i].numVerts = numVerts;
         for (j = 0; j < 2; j++) {
             if (WavePatchArray[i].vertsBuf[j] == NULL) {
-                WavePatchArray[i].vertsBuf[j] = OSAlloc(WavePatchArray[i].numVerts * sizeof(Vec));
+                WavePatchArray[i].vertsBuf[j] = WaveAlloc(WavePatchArray[i].numVerts * sizeof(Vec));
             }
             if (WavePatchArray[i].nbtBuf[j] == NULL) {
-                WavePatchArray[i].nbtBuf[j] = OSAlloc(WavePatchArray[i].numVerts * sizeof(Vec) * 3);
+                WavePatchArray[i].nbtBuf[j] = WaveAlloc(WavePatchArray[i].numVerts * sizeof(Vec) * 3);
             }
             if (WavePatchArray[i].texBuf[j][0] == NULL) {
-                WavePatchArray[i].texBuf[j][0] = OSAlloc(WavePatchArray[i].numVerts * sizeof(f32) * 2);
+                WavePatchArray[i].texBuf[j][0] = WaveAlloc(WavePatchArray[i].numVerts * sizeof(f32) * 2);
             }
             if (WavePatchArray[i].texBuf[j][1] == NULL) {
-                WavePatchArray[i].texBuf[j][1] = OSAlloc(WavePatchArray[i].numVerts * sizeof(f32) * 2);
+                WavePatchArray[i].texBuf[j][1] = WaveAlloc(WavePatchArray[i].numVerts * sizeof(f32) * 2);
             }
             if (WavePatchArray[i].colorsBuf[j] == NULL) {
-                WavePatchArray[i].colorsBuf[j] = OSAlloc(WavePatchArray[i].numVerts * sizeof(u32));
+                WavePatchArray[i].colorsBuf[j] = WaveAlloc(WavePatchArray[i].numVerts * sizeof(u32));
             }
             if (WavePatchArray[i].vertsBuf[j] == NULL || WavePatchArray[i].nbtBuf[j] == NULL ||
                 WavePatchArray[i].texBuf[j][0] == NULL || WavePatchArray[i].texBuf[j][1] == NULL ||
@@ -1645,10 +1676,9 @@ void WavePatchInit(s32 player, s32 numPatches) {
     }
 
     // 1 / the length of the normal (dx, 1, dz), with dx and dz in steps of 1/31
-    for (z = 0; z < 64; z++) {
-        for (x = 0; x < 64; x++) {
-            len = sqrtf(1.0f + (x * x) / 961.0f + (z * z) / 961.0f);
-            lbl_803935EC[z * 64 + x] = 1.0f / len;
+    for (row = 0; row < 64; row++) {
+        for (col = 0; col < 64; col++) {
+            lbl_803935EC[row * 64 + col] = InvSqrtf(1.0f + (col * col) / 961.0f + (row * row) / 961.0f);
         }
     }
     WavePatchRefractionTexCoordsFunPtr[0] = NULL;
@@ -2167,18 +2197,15 @@ static void BuildWavePatchGrid(WavePatch* patch, s16 window) {
     }
 }
 
-// TODO: the original frame is 8 bytes bigger (as in WavePatch_AddOceanHeights). In the wave amplitude texture block
-// the original computes texX and texZ in the registers of x and z, with copies of x and z kept aside (mr r4, r30)
-// and moved back after: an inline helper with x and z as parameters gave that frame 8 bytes too big and not the
-// copies. Scheduling and registers differ elsewhere (204 lines).
+// TODO: in ScaleByWaveAmp the original copies x and z aside before it (mr r4, r30) and back after it
+// (addi r30, r4, 0), which ours doesn't; scheduling and registers differ elsewhere (163 lines, 41 with registers
+// masked).
 s32 GetWaveHeightAt_OverlappingZones(s32 x, s32 z) {
     s32 cellX;
     s32 cellZ;
     s32 fracX;
     s32 fracZ;
     s32 h;
-    s32 texX;
-    s32 texZ;
     s32 dx;
     s32 dz;
     s32 x0;
@@ -2202,11 +2229,7 @@ s32 GetWaveHeightAt_OverlappingZones(s32 x, s32 z) {
     h += fracZ * ((OceanSim.cellSize - fracX) * OceanSim.grid[OCEAN_CELL(cellX, cellZ + 1)].height);
     h += fracZ * (fracX * OceanSim.grid[OCEAN_CELL(cellX + 1, cellZ + 1)].height);
     if (OceanSim.waveAmpTexData != NULL) {
-        texX = (SmthWave_K_texW__worldSizeX * (x + SmthWaveCourseMinX)) >> 12;
-        texZ = (SmthWave_K_texH__worldSizeZ * (z + SmthWaveCourseMinY)) >> 12;
-        texX = CLAMP_MAX(MAX_ZERO(texX), SmthWaveTexWidth - 1);
-        texZ = CLAMP_MAX(MAX_ZERO(texZ), SmthWaveTexHeight - 1);
-        h = h * (OceanSim.waveAmpTexData[texZ * SmthWaveTexWidth + texX] & 0xF) >> 4;
+        h = ScaleByWaveAmp(h, x, z);
     }
     BaseWaveHeightMaybe = (f32)h / (f32)((OceanSim.cellSize * OceanSim.cellSize) << 6);
 
@@ -2283,18 +2306,15 @@ s32 GetWaveHeightAt_OverlappingZones(s32 x, s32 z) {
     return BaseWaveHeightMaybe + (JetSkiWakeHeightMaybe + WaveZoneAndWakeHeightMaybe);
 }
 
-// TODO: the original frame is 8 bytes bigger (as in WavePatch_AddOceanHeights). In the wave amplitude texture block
-// the original computes texX and texZ in the registers of x and z, with copies of x and z kept aside (mr r4, r30)
-// and moved back after: an inline helper with x and z as parameters gave that frame 8 bytes too big and not the
-// copies. Scheduling and registers differ elsewhere (201 lines).
+// TODO: in ScaleByWaveAmp the original copies x and z aside before it (mr r4, r30) and back after it
+// (addi r30, r4, 0), which ours doesn't; scheduling and registers differ elsewhere (162 lines, 43 with registers
+// masked).
 s32 GetWaveHeightAt_SingleZone(s32 x, s32 z) {
     s32 cellX;
     s32 cellZ;
     s32 fracX;
     s32 fracZ;
     s32 h;
-    s32 texX;
-    s32 texZ;
     s32 dx;
     s32 dz;
     s32 x0;
@@ -2317,11 +2337,7 @@ s32 GetWaveHeightAt_SingleZone(s32 x, s32 z) {
     h += fracZ * ((OceanSim.cellSize - fracX) * OceanSim.grid[OCEAN_CELL(cellX, cellZ + 1)].height);
     h += fracZ * (fracX * OceanSim.grid[OCEAN_CELL(cellX + 1, cellZ + 1)].height);
     if (OceanSim.waveAmpTexData != NULL) {
-        texX = (SmthWave_K_texW__worldSizeX * (x + SmthWaveCourseMinX)) >> 12;
-        texZ = (SmthWave_K_texH__worldSizeZ * (z + SmthWaveCourseMinY)) >> 12;
-        texX = CLAMP_MAX(MAX_ZERO(texX), SmthWaveTexWidth - 1);
-        texZ = CLAMP_MAX(MAX_ZERO(texZ), SmthWaveTexHeight - 1);
-        h = h * (OceanSim.waveAmpTexData[texZ * SmthWaveTexWidth + texX] & 0xF) >> 4;
+        h = ScaleByWaveAmp(h, x, z);
     }
     BaseWaveHeightMaybe = (f32)h / (f32)((OceanSim.cellSize * OceanSim.cellSize) << 6);
 
