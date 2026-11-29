@@ -420,9 +420,10 @@ void AdpResetHistory(AdpHistory* hist) {
 }
 
 // Decodes one nibble of a frame: the header byte has the scale in its low half and the predictor in its high half
-static s16 AdpDecodeNibble(AdpHistory* hist, s8 header, s16 nibble, u8 volume) {
+static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) {
     s16 shift = header & 0xF;
-    s32 sample = AdpPredict(header >> 4, hist->h1, hist->h2);
+    s16 pred = header >> 4;
+    s32 sample = AdpPredict(pred, hist->h1, hist->h2);
     s16 out;
 
     nibble = (s16)(nibble << 12) >> shift;
@@ -433,30 +434,26 @@ static s16 AdpDecodeNibble(AdpHistory* hist, s8 header, s16 nibble, u8 volume) {
     return out;
 }
 
-// TODO: the original frame is 0x38 bytes bigger (no inline variant tried changed it).
-// The data byte's address is (i + 4) then frame in the original (ours: frame + i, then lbzu 4), and the low nibble keeps an extsb.
-// Tried: s8* frame or p, frame[i + 4], (s8)*p, s32/u8/s8 nibble, s32 header (drops the header's extsb), a pred local.
-// rewrite_search lead: frame written as src + off and declaration orders, registers only (65 to 58).
-// Only 12 lines differ with registers masked. Ours starts as the original (add; addi 4; lbz; extsb; rlwinm), and the
-// PCODE optimizer drops the extsb (Peephole.c bypass_extsb_for_low_byte_rotated_mask: only when its result is
-// dead after the mask) and makes the lbzu, so in the original the sign-extended byte had another use there.
-// Also tried: an AdpFrame struct (header[2], pad[2], data[28]), s16/int data, (s16)/(int) casts before the mask;
-// mwcc_whatif: no reversal fixes it (exprprop of data changes nothing).
+// TODO: every instruction matches; the original frame is 0x38 bytes bigger and some registers differ.
+// No change to the helper moved the frame: an out pointer, a two-level helper per data byte (i + 4 as its
+// argument), h1/h2 locals, s32 locals, int parameters, the result returned as an expression.
+// Registers: the original colours hist/src/size first (r29-r31, they need about 3 more neighbours than ours have),
+// then off before count and frame before i, and its left header value goes last (r18), so it has fewer neighbours.
+// Replaying the colouring (mwcc_colouring.py) shows no declaration order fixes it; the extsb kept on the low
+// nibble in the original is a register effect: the peephole drops it only when its result register is dead.
+// Tried here: char/s8/u8/s16 header, s16/s32/s8 pred, statement orders of shift and pred, argument orders,
+// for (off = 0, count = 0; ...) (42, the same with registers masked).
 // Decodes size bytes (32-byte frames of 28 stereo sample pairs) and returns the number of samples
 int AdpDecodeStereo(AdpHistory* hist, u8* src, int size, s16* outL, s16* outR, u8 volume) {
     int count = 0;
     int off;
     int i;
-    s8 data;
 
     for (off = 0; off < size; off += 32) {
-        u8* frame = src + off;
+        s8* frame = (s8*)(src + off);
         for (i = 0; i < 28; i++) {
-            u8* p = frame + (i + 4);
-            data = *p;
-            outL[count] = AdpDecodeNibble(&hist[0], frame[0], data & 0xF, volume);
-            data = *p;
-            outR[count] = AdpDecodeNibble(&hist[1], frame[1], data >> 4, volume);
+            outL[count] = AdpDecodeNibble(&hist[0], frame[0], frame[i + 4] & 0xF, volume);
+            outR[count] = AdpDecodeNibble(&hist[1], frame[1], frame[i + 4] >> 4, volume);
             count++;
         }
     }
