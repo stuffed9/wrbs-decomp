@@ -92,6 +92,7 @@ Padding and unexplained gaps:
   An inline helper with an `f32` parameter also filled the gap in RiderUpdateNormalCpu, so the 4 bytes may be an inline's temp; not solved.
 - **The inline `sqrtf` temps (its `volatile` result) 4 bytes lower than the original's, with ours having a free word above them: an inline expanded after the last `sqrtf`.**
   Declared locals of any scope, `PAD_STACK` included, sit above all the inline temps, so only another inline's slot can go below them.
+  A `PAD_STACK` or any other unused local in the inline's own body doesn't go there either: `setup_inline_locals_and_arguments` (`CInline.c`) makes no object for a local the body never uses, so it costs nothing (DrawMultiplayerStuntModeCourseSelect, measured).
   Seen here: `force = MinF(force, forceCap);` (a fabricated `a > b ? b : a` helper) in ApplyHullBuoyancy's last branch put the four `sqrtf` slots at the original's offsets and replaced `PAD_STACK(4)` (8 masked wrong lines to 0); the same helper in the earlier branch too, or other helpers there, did not fit.
   The parameter types decide how many bytes the helper makes: DrawSprites' `SpriteGrowFactor(depths[i], dist2)` (fabricated) put 12 bytes under its `sqrtf` slot with a `u16 depth` parameter converted in the body, and 8 with an `f32 depth` (12 masked wrong lines to 10, every `r1` offset right).
 - **Padding inside a loop or inner block goes below the conversion slots**, where function-level `PAD_STACK` does not (RewardStateInit).
