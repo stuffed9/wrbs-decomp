@@ -228,18 +228,19 @@ void LoadWeatherParamsFromARAM(s32 course, s32 weather) {
 
 static GXFogType FogTypes[6] = { GX_FOG_NONE, GX_FOG_LIN, GX_FOG_EXP, GX_FOG_EXP2, GX_FOG_REVEXP, GX_FOG_REVEXP2 };
 
-// TODO: registers and load order left; the frame padding is a guess.
-// The original loads numVerts (0x48) before verts (0x4C) for ComputeOneOverDistToVert, and its GXColor temps sit 4 higher.
-// Tried: storing sceneSizeBytes or texPalette first, u32 offsets, u32/int params, no `dome` local; only `s16 offs1` helps (fakematch).
+// TODO: frame-only: the two GXColor argument copies sit 4 bytes higher in the original, so it has a 4-byte object
+// below them (probably an inline's temp); the padding is a guess.
 void SetWeather(s16 course, s16 weather) {
     Vec pos;
     Vec params;
+    u32* offsets;
     int i;
     f32 tmp;
-    s32 offs0;
-    s32 offs1;
-    s32 offs2;
-    s32 offs3;
+    f32 fog;
+    u32 offs0;
+    u32 offs1;
+    u32 offs2;
+    u32 offs3;
     PAD_STACK(0x14);
 
     if (KeepCourseDataLoadedMaybe == 0) {
@@ -260,10 +261,11 @@ void SetWeather(s16 course, s16 weather) {
         CurWeatherParams->windEnd.z = -tmp;
         CurFogType = FogTypes[CurWeatherParams->fogType];
         QvLoadMode = 0;
-        offs0 = ((s32*)courseEnvFileContents[1].addr)[1];
-        offs1 = ((s32*)courseEnvFileContents[1].addr)[2];
-        offs2 = ((s32*)courseEnvFileContents[1].addr)[3];
-        offs3 = ((s32*)courseEnvFileContents[1].addr)[4];
+        offsets = (u32*)courseEnvFileContents[1].addr + 1;
+        offs0 = *offsets++;
+        offs1 = *offsets++;
+        offs2 = *offsets++;
+        offs3 = *offsets;
         WeatherDomeQvStruct.scenePtr = (Scene*)((u8*)courseEnvFileContents[1].addr + offs0);
         WeatherDomeQvStruct.sceneSizeBytes = offs1 - offs0;
         WeatherDomeQvStruct.texPalette = (TEXPalettePtr)((u8*)courseEnvFileContents[1].addr + offs1);
@@ -279,13 +281,15 @@ void SetWeather(s16 course, s16 weather) {
         if (CurWeatherParams->domeColorRefVertex != 0) {
             Scene* scene;
             GeomStruct* dome;
+            int numVerts;
             int numColors;
 
             CurWeatherParams->domeColorRefVertex--;
             DomeColorBlendEnabled = 1;
             scene = WeatherDomeQvStruct.scenePtr;
             dome = (GeomStruct*)scene->objectPtrArray[0];
-            ComputeOneOverDistToVert(dome->verts.s16, dome->numVerts, CurWeatherParams->domeColorRefVertex, DomeVtxDists);
+            numVerts = dome->numVerts;
+            ComputeOneOverDistToVert(dome->verts.s16, numVerts, CurWeatherParams->domeColorRefVertex, DomeVtxDists);
             DomeVtxColors = dome->clr[0].data;
             numColors = dome->clr[0].count;
             for (i = 0; i < numColors; i++) {
@@ -315,8 +319,10 @@ void SetWeather(s16 course, s16 weather) {
     SetWeatherSoundParams(CurWeatherParams->soundParams);
     CurWeatherParams->fogType = CurFogType;
     if (CurWeatherParams->fogType != 0) {
-        lbl_80691BCC = (1.0f - CurWeatherParams->fogStartPerLap[0]) * Cameras[PlayerWindowToRender].nearZ + CurWeatherParams->fogStartPerLap[0] * Cameras[PlayerWindowToRender].farZ;
-        lbl_80691BC8 = (1.0f - CurWeatherParams->fogEndPerLap[0]) * Cameras[PlayerWindowToRender].nearZ + CurWeatherParams->fogEndPerLap[0] * Cameras[PlayerWindowToRender].farZ;
+        fog = CurWeatherParams->fogStartPerLap[0];
+        lbl_80691BCC = (1.0f - fog) * Cameras[PlayerWindowToRender].nearZ + fog * Cameras[PlayerWindowToRender].farZ;
+        fog = CurWeatherParams->fogEndPerLap[0];
+        lbl_80691BC8 = (1.0f - fog) * Cameras[PlayerWindowToRender].nearZ + fog * Cameras[PlayerWindowToRender].farZ;
         lbl_80690BA0.r = CurWeatherParams->fogColorPerLap[0].r;
         lbl_80690BA0.g = CurWeatherParams->fogColorPerLap[0].g;
         lbl_80690BA0.b = CurWeatherParams->fogColorPerLap[0].b;
@@ -410,9 +416,10 @@ void FreeCourseWeatherData(void) {
     EndRainSfxLoop();
 }
 
-// TODO: UpdateWeatherByLapProgress: a register rotation is left, p is in r31 in the original and r25 here,
-// and the dome color loop starts its byte offset with `li 0` where ours copies `i` (`mr`). Tried: rewrite_search,
-// writing the `lap` clamp without the reused `i` (much worse).
+// TODO: UpdateWeatherByLapProgress: only registers are left: p is in r31 in the original and r25 here, which shifts
+// the saved registers above it, and f28/f29 swap in the dome loop. Tried: rewrite_search, the permuter (5 min, noise),
+// p declared last / in a block / as a later web of a use in the early branch, the `lap` clamp without the reused `i`
+// (much worse), BLEND_U8/LERP_U8 as inline functions (much worse), the storm sky block as an inline.
 #define BLEND_U8(a, b) ((u8)(((u32)((invT * ((a) << 8)) + (t * ((b) << 8)))) >> 16))
 #define LERP_U8(a, b) ((u8)(0.5f + (((f32)(a) * inv) + ((f32)(b) * lbl_80691BD0))))
 
@@ -431,6 +438,7 @@ void UpdateWeatherByLapProgress(void) {
     u32 t;
     u32 invT;
     s32 i;
+    s32 j;
     PAD_STACK(8);
 
     if (TransitionStateMaybe != -1) {
@@ -537,8 +545,8 @@ void UpdateWeatherByLapProgress(void) {
     if (DomeColorBlendEnabled != 0) {
         f32 blend = invProgress * p->domeColorBlendPerLap[lap] + progress * p->domeColorBlendPerLap[nextLap];
 
-        for (i = 0; i < 61; i++) {
-            f32 amount = blend + DomeVtxDists[i];
+        for (j = 0; j < 61; j++) {
+            f32 amount = blend + DomeVtxDists[j];
             u32 vt;
             u32 invVt;
 
@@ -549,9 +557,9 @@ void UpdateWeatherByLapProgress(void) {
             }
             vt = 256.0f * amount;
             invVt = 0x100 - vt;
-            DomeVtxColors[i].r = (invVt * DomeOrigVtxColors[i].r + vt * DomeTargetVtxColors[i].r) >> 8;
-            DomeVtxColors[i].g = (invVt * DomeOrigVtxColors[i].g + vt * DomeTargetVtxColors[i].g) >> 8;
-            DomeVtxColors[i].b = (invVt * DomeOrigVtxColors[i].b + vt * DomeTargetVtxColors[i].b) >> 8;
+            DomeVtxColors[j].r = (invVt * DomeOrigVtxColors[j].r + vt * DomeTargetVtxColors[j].r) >> 8;
+            DomeVtxColors[j].g = (invVt * DomeOrigVtxColors[j].g + vt * DomeTargetVtxColors[j].g) >> 8;
+            DomeVtxColors[j].b = (invVt * DomeOrigVtxColors[j].b + vt * DomeTargetVtxColors[j].b) >> 8;
         }
         DCStoreRange(DomeVtxColors, 61 * sizeof(GXColor));
     }
@@ -1026,9 +1034,11 @@ void UpdateSunVisibility(void) {
     }
 }
 
-// TODO: only registers are left; the padding is a guess.
-// cam/index swap r5/r6 after PSVECDotProduct, and in the first loop the original has dist r28, ids r26, colors r25, alpha r27 (ours r26, r27, r28, r25).
-// Tried: increment order and placement, scl/dist/alpha declaration order, alpha as int, indexed arrays (much worse), Cameras[...] without cam (much worse), rewrite_search.
+// TODO: only registers are left: in the first loop the original has dist r28, ids r26, colors r25, alpha r27
+// (ours r26, r27, r28, r25), and the second loop's ids pointer is r25 (ours r26).
+// Tried: scl/dist/alpha declaration orders, alpha as int/s16, alpha computed in the loop, indexed arrays (much worse),
+// a stepped `color` pointer (much worse), rewrite_search, the permuter (4 min).
+// `color = &SunFlareColors[i];` for the GXColor4u8 calls fills the frame without PAD_STACK, with the same instructions.
 static void DrawSunLensFlare(void) {
     Vec sunDir;
     Vec camDir;
@@ -1048,6 +1058,7 @@ static void DrawSunLensFlare(void) {
     f32* scl;
     u8 alpha;
     int i;
+    int w;
     PAD_STACK(4);
 
     center.x = pRenderMode->fbWidth / 2;
@@ -1062,8 +1073,9 @@ static void DrawSunLensFlare(void) {
     PSVECNormalize(&camDir, &camDir);
     dot = PSVECDotProduct(&sunDir, &camDir);
     proj[0] = 0.0f;
-    cam = &Cameras[PlayerWindowToRender];
-    vp = &CurWindowViewports[PlayerWindowToRender];
+    w = PlayerWindowToRender;
+    cam = &Cameras[w];
+    vp = &CurWindowViewports[w];
     proj[1] = cam->projMtx[0][0];
     proj[2] = cam->projMtx[0][2];
     proj[3] = cam->projMtx[1][1];
@@ -1104,7 +1116,7 @@ static void DrawSunLensFlare(void) {
         alpha = 0.5f + (dot * (dot * (dot * (255.0f * dot * dot))));
         dist = SunFlareDists;
         scl = SunFlareScales;
-        for (i = 0; i < 6; i++, scl++, dist++) {
+        for (i = 0; i < 6; i++, dist++, scl++) {
             MTXTrans(trans, sunScreen.x + toCenter.x * *dist, sunScreen.y + toCenter.y * *dist, 0.0f);
             MTXScale(scale, *scl, *scl, 1.0f);
             PSMTXConcat(trans, scale, mtx);
