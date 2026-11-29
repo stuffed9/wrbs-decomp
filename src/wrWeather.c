@@ -1139,9 +1139,6 @@ static void DrawSunLensFlare(void) {
     GXSetProjection(Cameras[PlayerWindowToRender].projMtx, GX_PERSPECTIVE);
 }
 
-// TODO: the original computes all the corner products before the first store; the padding is a guess.
-// Its products sit in f4-f10 and it loads 4096.0f, dir.x and 0.0f (the MTXTrans args) before the corner stores, ours after them.
-// Tried: six product temporaries (same score, more registers), chained `corners[0].x = corners[1].x = ...` (stores out of order), rewrite_search.
 static void DrawLightningBolt(u8 alpha) {
     Mtx trans;
     Mtx mtx;
@@ -1149,9 +1146,7 @@ static void DrawLightningBolt(u8 alpha) {
     Vec up = { 0.0f, 1.0f, 0.0f };
     Vec right;
     Vec corners[4];
-    f32 w;
-    f32 h;
-    PAD_STACK(0xC);
+    s32 i;
 
     if (alpha == 0xFF && IsDrawingReflection == 0) {
         dir.x = Cameras[PlayerWindowToRender].field13_0x70;
@@ -1162,34 +1157,25 @@ static void DrawLightningBolt(u8 alpha) {
             return;
         }
         PSVECNormalize(&right, &right);
-        w = LightningBoltSizes[LightningBoltType].x;
-        h = LightningBoltSizes[LightningBoltType].y;
-        corners[0].x = -right.x * w;
-        corners[0].y = up.y * h;
-        corners[0].z = -right.z * w;
-        corners[1].x = -right.x * w;
-        corners[1].y = -up.y * h;
-        corners[1].z = -right.z * w;
-        corners[2].x = right.x * w;
-        corners[2].y = -up.y * h;
-        corners[2].z = right.z * w;
-        corners[3].x = right.x * w;
-        corners[3].y = up.y * h;
-        corners[3].z = right.z * w;
+        corners[0].x = -right.x * LightningBoltSizes[LightningBoltType].x;
+        corners[0].y = up.y * LightningBoltSizes[LightningBoltType].y;
+        corners[0].z = -right.z * LightningBoltSizes[LightningBoltType].x;
+        corners[1].x = -right.x * LightningBoltSizes[LightningBoltType].x;
+        corners[1].y = -up.y * LightningBoltSizes[LightningBoltType].y;
+        corners[1].z = -right.z * LightningBoltSizes[LightningBoltType].x;
+        corners[2].x = right.x * LightningBoltSizes[LightningBoltType].x;
+        corners[2].y = -up.y * LightningBoltSizes[LightningBoltType].y;
+        corners[2].z = right.z * LightningBoltSizes[LightningBoltType].x;
+        corners[3].x = right.x * LightningBoltSizes[LightningBoltType].x;
+        corners[3].y = up.y * LightningBoltSizes[LightningBoltType].y;
+        corners[3].z = right.z * LightningBoltSizes[LightningBoltType].x;
         MTXTrans(mtx, 4096.0f * dir.x, 0.0f, 4096.0f * dir.z);
         PSMTXMultVecArray(mtx, corners, corners, 4);
-        LightningBoltVerts[0].x = 0.5f + corners[0].x;
-        LightningBoltVerts[0].y = 0.5f + corners[0].y;
-        LightningBoltVerts[0].z = 0.5f + corners[0].z;
-        LightningBoltVerts[1].x = 0.5f + corners[1].x;
-        LightningBoltVerts[1].y = 0.5f + corners[1].y;
-        LightningBoltVerts[1].z = 0.5f + corners[1].z;
-        LightningBoltVerts[2].x = 0.5f + corners[2].x;
-        LightningBoltVerts[2].y = 0.5f + corners[2].y;
-        LightningBoltVerts[2].z = 0.5f + corners[2].z;
-        LightningBoltVerts[3].x = 0.5f + corners[3].x;
-        LightningBoltVerts[3].y = 0.5f + corners[3].y;
-        LightningBoltVerts[3].z = 0.5f + corners[3].z;
+        for (i = 0; i < 4; i++) {
+            LightningBoltVerts[i].x = 0.5f + corners[i].x;
+            LightningBoltVerts[i].y = 0.5f + corners[i].y;
+            LightningBoltVerts[i].z = 0.5f + corners[i].z;
+        }
         DCStoreRange(LightningBoltVerts, sizeof(LightningBoltVerts));
     }
     GXSetCurrentMtx(GX_PNMTX0);
