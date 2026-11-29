@@ -1393,10 +1393,6 @@ void SpawnAnimalSplashParticle(AnimalStruct* animal) {
     }
 }
 
-// TODO: left: the registers of the loop: the original steps `p` by 0x28 in r21 after its three counters (r23, r24,
-// r25), ours indexes it, which steps it first and rotates r21/r26. Stepping `p` (`p++` in the for) rotates every
-// register instead, and no order of the declarations helps. The 4 unknown bytes between `corners` and `v` are
-// also in UpdateJetSkiSprayParticles.
 void UpdateRetireSplashParticles(void) {
     // The corners of a quad, then turned to face the camera of each window
     Vec corners[4][4] = {
@@ -1405,13 +1401,12 @@ void UpdateRetireSplashParticles(void) {
         { { 0.5f, 0.5f, 0.0f }, { 0.5f, -0.5f, 0.0f }, { -0.5f, -0.5f, 0.0f }, { -0.5f, 0.5f, 0.0f } },
         { { 0.5f, 0.5f, 0.0f }, { 0.5f, -0.5f, 0.0f }, { -0.5f, -0.5f, 0.0f }, { -0.5f, 0.5f, 0.0f } },
     };
-    u8 _[4];
-    Vec v;
     s16 i;
     s16 j;
     f32 h;
-    SplashParticle* p;
     Vec* vtx;
+    SplashParticle* p;
+    Vec v;
 
     for (i = 0; i < NumHumanPlayers; i++) {
         for (j = 0; j < 4; j++) {
@@ -1421,8 +1416,8 @@ void UpdateRetireSplashParticles(void) {
             corners[i][j].z = v.x * Cameras[i].viewMtxMaybe[0][2] + v.y * Cameras[i].viewMtxMaybe[1][2];
         }
     }
-    for (i = 0; i < NUM_SPLASH_PARTICLES; i++) {
-        p = &RetireSplashParticles[i];
+    p = RetireSplashParticles;
+    for (i = 0; i < NUM_SPLASH_PARTICLES; i++, p++) {
         if (p->life != 0) {
             p->pos.x += p->vel.x;
             p->pos.y += p->vel.y;
@@ -1444,14 +1439,14 @@ void UpdateRetireSplashParticles(void) {
                 p->life = 0;
             }
             vtx = RetireSplashVerts[GameStateFrameCounter & 1][i];
-            for (j = 0; j < 4; vtx++, j++) {
-                vtx->x = p->pos.x + p->size * corners[p->player][j].x;
-                vtx->y = p->pos.y + p->size * corners[p->player][j].y;
-                vtx->z = p->pos.z + p->size * corners[p->player][j].z;
+            for (j = 0; j < 4; j++) {
+                vtx[j].x = p->pos.x + p->size * corners[p->player][j].x;
+                vtx[j].y = p->pos.y + p->size * corners[p->player][j].y;
+                vtx[j].z = p->pos.z + p->size * corners[p->player][j].z;
                 if (j == 1 || j == 2) {
-                    h = CurrentWaterLevel + GetWaveHeightAt(vtx->x, vtx->z);
-                    if (!(vtx->y > h)) {
-                        vtx->y = h;
+                    h = CurrentWaterLevel + GetWaveHeightAt(vtx[j].x, vtx[j].z);
+                    if (!(vtx[j].y > h)) {
+                        vtx[j].y = h;
                     }
                 }
             }
