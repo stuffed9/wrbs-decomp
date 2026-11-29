@@ -2500,7 +2500,9 @@ static void CopyMovieFrame(void) {
         GXCopyTex(FrameBufCopy, GX_FALSE);
         GXPixModeSync();
     }
-}// The character select: the rider's movie in the frame, the name, the icon row and the stat bars, which grow or shrink
+}
+
+// The character select: the rider's movie in the frame, the name, the icon row and the stat bars, which grow or shrink
 // one point per frame towards the selected character's values.
 // TODO: frame-only, 0x18 bytes bigger with the color's argument copy just above it (see DrawFreeRoamCourseSelect).
 void DrawCharacterSelect(void) {
