@@ -130,6 +130,10 @@ void LoadSoundVolumeTables(void) {
 // Lead: the output mode block as an inline taking the mode (`SetDefaultOutputMode(SND_OUTPUTMODE_MONO)`) shares the
 // 0 with the zero stores like the original, but then arenaLo/arenaHi take r31 and the frame loses r29 (29 lines).
 // Also tried: the arena block as an inline, declaration orders, `mode == STEREO` as the argument.
+// mwcc_whatif: backend value numbering turns the second SOUND_ARAM_BASE into a copy of the first, and the
+// original keeps that copy where ours propagates it away; reversing that alone gives 8 lines (with the inline
+// lead, 1 line with registers masked). Not found in source: an aramBase local (also initialised at the top),
+// an aramSize local, outputMode = MONO after the zero stores (VN never reuses a named local with two defs).
 void InitSound(void) {
     SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };
     void* arenaLo;

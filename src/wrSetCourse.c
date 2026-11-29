@@ -580,9 +580,14 @@ void InitCourseOutBuoyArray(void) {
 }
 
 // TODO: 51 lines, 5 with registers masked: the original computes `def` before `buoy`, and the rest is registers.
+// The original's registers are ours with CourseDifficulty and CourseId coloured first (r3, r4) and every other
+// value two registers up. Ours hold them in IR CSE temps (the named locals are propagated away), which are
+// coloured after def, buoy and type; with K = 29 they would go to simplify pass 2 (coloured first) only if
+// they were checked before def and buoy, e.g. as surviving named locals declared after them.
 // Tried: every declaration order that compiles, rewrite_search (its leads re-read the first def, which is wrong),
-// the globals read again in the def initializer, int locals, a row pointer, separate assignments (49 lines,
-// same shape), 3 minutes of permuter (its best moves buoy++ into the break, which changes the logic),
+// the globals read again in the def initializer or in the switch, int locals, def and buoy declared first with
+// the locals after them, a row pointer, separate assignments (49 lines, same shape), an inline helper taking
+// course and difficulty, 3 minutes of permuter (its best moves buoy++ into the break, which changes the logic),
 // `type` at function scope (no change), the statements in the asm's load order with def last (worse).
 void AddCourseOutBuoys_ByDifficulty(void) {
     s16 difficulty = CourseDifficulty;
@@ -700,20 +705,16 @@ void InitCourseAABBListsAndStartGridSide(void) {
     }
 }
 
-// TODO: registers only. The original copies n into a volatile register for the lane loop (j), and the
-// float temps of the type 0/1 branch are colored differently; rewrite_search found nothing plausible.
-// In the lane loop the original also keeps j and k in r28 and r26 with every volatile register in use. Also tried, none
-// better: the last loop counted with k, j or idx, the chain searches counting with j, numBuoys for the lane loop's
-// bound or k, no n local, every order of x1 z1 x2 z2, x3 and z3 locals, `x1 + b->position.x`, x1..z2 at function
-// scope, the lane loop as an inline helper taking n (its copy is propagated away), a block-local copy of n for the
-// lane loop, `n = numBuoys;` again before it.
+// TODO: 8 lines, registers only: in the type 0/1 branch the first z and the second z swap f5 and f7.
+// mwcc_explain says the original's first z was a temp (an expression or CSE) and its second z the named local,
+// so the first z probably isn't `z` in the original. `z` is declared before `x` only because it scores 4 lines
+// fewer (12 to 8). Tried: named x1 z1 x2 z2 (19 lines; with x3 z3 too, it spills), the rotation with the new z in t,
+// t holding the first z, dx dz len or angle reused for x z t, every order of x z t.
 void InitBuoys_800c0688(Buoy* buoys, s16 numBuoys) {
-    s32 i;
-    s32 j;
-    s32 k;
-    s32 n = numBuoys;
-    s32 idx;
-    s16 group;
+    int i;
+    int j;
+    int k;
+    int idx;
     f32 width;
     f32 sideX;
     f32 sideZ;
@@ -728,7 +729,7 @@ void InitBuoys_800c0688(Buoy* buoys, s16 numBuoys) {
     Buoy* b;
     PAD_STACK(4);
 
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < numBuoys; i++) {
         buoys[i].position.x = buoys[i].initPosition.x;
         buoys[i].position.z = buoys[i].initPosition.y;
         if (buoys[i].subtypeMaybe == 3 && StartLineCollisionInfoPerCourse[CourseId][IsPractice].subtype3BuoysAtZeroY != 0) {
@@ -741,7 +742,7 @@ void InitBuoys_800c0688(Buoy* buoys, s16 numBuoys) {
 
     AssignBuoyTypesAndChainGroups(buoys, numBuoys);
 
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < numBuoys; i++) {
         buoys[i].nextCourseIdx = buoys[i].nextBuoyIndex = buoys[i].rawNextIdx;
         buoys[i].prevCourseIdx = buoys[i].prevBuoyIndex = buoys[i].rawPrevIdx;
         for (j = 0; j < 8; j++) {
@@ -750,10 +751,10 @@ void InitBuoys_800c0688(Buoy* buoys, s16 numBuoys) {
         }
     }
 
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < numBuoys; i++) {
         if (buoys[i].chainGroup < 2) {
             idx = buoys[i].rawNextIdx;
-            for (k = n; buoys[idx].chainGroup >= 2 && --k > 0;) {
+            for (k = numBuoys; buoys[idx].chainGroup >= 2 && --k > 0;) {
                 idx = buoys[idx].rawNextIdx;
             }
             buoys[i].nextCourseIdx = (s16)idx;
@@ -761,10 +762,10 @@ void InitBuoys_800c0688(Buoy* buoys, s16 numBuoys) {
         }
     }
 
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < numBuoys; i++) {
         if (buoys[i].chainGroup != 1) {
             idx = buoys[i].rawNextIdx;
-            for (k = n; buoys[idx].chainGroup == 1 && --k > 0;) {
+            for (k = numBuoys; buoys[idx].chainGroup == 1 && --k > 0;) {
                 idx = buoys[idx].rawNextIdx;
             }
             buoys[i].nextBuoyIndex = (s16)idx;
@@ -773,11 +774,10 @@ void InitBuoys_800c0688(Buoy* buoys, s16 numBuoys) {
     }
 
     for (j = 0; j < 8; j++) {
-        for (i = 0; i < n; i++) {
-            group = buoys[i].chainGroup;
-            if (group == 0 || group == 2 || j + 3 == group) {
+        for (i = 0; i < numBuoys; i++) {
+            if (buoys[i].chainGroup == 0 || buoys[i].chainGroup == 2 || j + 3 == buoys[i].chainGroup) {
                 idx = buoys[i].rawNextIdx;
-                for (k = n; (group = buoys[idx].chainGroup) != 0 && group != 2 && j + 3 != group && --k > 0;) {
+                for (k = numBuoys; buoys[idx].chainGroup != 0 && buoys[idx].chainGroup != 2 && j + 3 != buoys[idx].chainGroup && --k > 0;) {
                     idx = buoys[idx].rawNextIdx;
                 }
                 buoys[i].laneNextIdx[j] = (s16)idx;
@@ -786,7 +786,7 @@ void InitBuoys_800c0688(Buoy* buoys, s16 numBuoys) {
         }
     }
 
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < numBuoys; i++) {
         b = &buoys[i];
         switch ((s16)b->type) {
         default:
@@ -922,19 +922,24 @@ void InitBuoys_800c0688(Buoy* buoys, s16 numBuoys) {
             lineX = lineZ = 1.0f;
         }
         if (b->type == 0 || b->type == 1) {
-            f32 x1 = offsetX * width;
-            f32 z1 = offsetZ * width;
-            f32 x2 = -0.5f * x1 - 0.8660254f * z1;
-            f32 z2 = 0.8660254f * x1 + -0.5f * z1;
-            b->linePoint1.x = b->linePoint1InitXZ.x = b->position.x + x1;
+            f32 z = offsetZ * width;
+            f32 x = offsetX * width;
+            f32 t;
+            b->linePoint1.x = b->linePoint1InitXZ.x = b->position.x + x;
             b->linePoint1.y = b->position.y;
-            b->linePoint1.z = b->linePoint1InitXZ.y = b->position.z + z1;
-            b->linePoint2.x = b->linePoint2InitXZ.x = b->position.x + x2;
+            b->linePoint1.z = b->linePoint1InitXZ.y = b->position.z + z;
+            t = x;
+            x = -0.5f * t - 0.8660254f * z;
+            z = 0.8660254f * t + -0.5f * z;
+            b->linePoint2.x = b->linePoint2InitXZ.x = b->position.x + x;
             b->linePoint2.y = b->position.y;
-            b->linePoint2.z = b->linePoint2InitXZ.y = b->position.z + z2;
-            b->linePoint3.x = b->linePoint3InitXZ.x = b->position.x + (-0.5f * x2 - 0.8660254f * z2);
+            b->linePoint2.z = b->linePoint2InitXZ.y = b->position.z + z;
+            t = x;
+            x = -0.5f * t - 0.8660254f * z;
+            z = 0.8660254f * t + -0.5f * z;
+            b->linePoint3.x = b->linePoint3InitXZ.x = b->position.x + x;
             b->linePoint3.y = b->position.y;
-            b->linePoint3.z = b->linePoint3InitXZ.y = b->position.z + (0.8660254f * x2 + -0.5f * z2);
+            b->linePoint3.z = b->linePoint3InitXZ.y = b->position.z + z;
             b->topPointMaybe.x = b->position.x;
             b->topPointMaybe.y = 75.0f + b->position.y;
             b->topPointMaybe.z = b->position.z;
