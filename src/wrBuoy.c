@@ -1490,15 +1490,24 @@ void InitBuoyArrowTextures(void) {
     }
 }
 
-// TODO: the original frame is 0x18 bytes bigger and keeps pointers into `visible` in registers.
 void PrepareRedYellowBuoyArrows(void) {
-    Buoy* buoys = TrackBuoyArray;
+    Buoy* buoy;
     Camera* cam = &Cameras[PlayerWindowToRender];
+    Buoy* buoys = TrackBuoyArray;
     RaceContext* ctx = &RaceContexts[PlayerWindowToRender];
     Mtx m;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+    f32 dist;
+    f32 scale;
     s16 i;
     s16 visible[3];
     s16 idx[3];
+    s16 buoyIdx;
 
     if (PlayerWindowToRender == 0 && !(GameStateNonPausedFrameCounter & 7)) {
         lbl_806914AC ^= 1;
@@ -1513,15 +1522,15 @@ void PrepareRedYellowBuoyArrows(void) {
         return;
     }
 
-    visible[0] = 1;
-    visible[1] = 1;
-    visible[2] = 1;
+    for (i = 0; i < 3; i++) {
+        visible[i] = 1;
+    }
     idx[0] = ctx->nextBuoy;
     if (idx[0] == StartFinishBuoyIndex) {
         if (ctx->currentLap >= NumLaps) {
-            visible[0] = 0;
-            visible[1] = 0;
-            visible[2] = 0;
+            for (i = 0; i < 3; i++) {
+                visible[i] = 0;
+            }
         } else {
             ctx->nextBuoy++;
             idx[0]++;
@@ -1548,15 +1557,13 @@ void PrepareRedYellowBuoyArrows(void) {
     }
 
     if (buoys[idx[0]].isLine == 0 && visible[0]) {
-        Buoy* buoy = &buoys[idx[0]];
-        f32 x = buoy->position.x;
-        f32 y = BuoyArrowHeight + buoy->position.y;
-        f32 z = buoy->position.z;
-        f32 dx = cam->camPos.x - x;
-        f32 dy = cam->camPos.y - y;
-        f32 dz = cam->camPos.z - z;
-        f32 dist = sqrtf(dx * dx + dy * dy + dz * dz);
-        f32 scale;
+        x = buoys[idx[0]].position.x;
+        y = BuoyArrowHeight + buoys[idx[0]].position.y;
+        z = buoys[idx[0]].position.z;
+        dx = cam->camPos.x - x;
+        dy = cam->camPos.y - y;
+        dz = cam->camPos.z - z;
+        dist = sqrtf(dx * dx + dy * dy + dz * dz);
 
         if (dist > 2500.0f) {
             scale = dist / 2500.0f;
@@ -1588,14 +1595,15 @@ void PrepareRedYellowBuoyArrows(void) {
     }
 
     for (i = 1; i < 3; i++) {
-        if (buoys[idx[i]].isLine == 0 && visible[i]) {
-            Buoy* buoy = &buoys[idx[i]];
-            f32 x = buoy->position.x;
-            f32 y = BuoyArrowHeight + buoy->position.y;
-            f32 z = buoy->position.z;
-            f32 dx = cam->camPos.x - x;
-            f32 dy = cam->camPos.y - y;
-            f32 dz = cam->camPos.z - z;
+        buoyIdx = idx[i];
+        if (buoys[buoyIdx].isLine == 0 && visible[i]) {
+            buoy = &buoys[buoyIdx];
+            x = buoy->position.x;
+            y = BuoyArrowHeight + buoy->position.y;
+            z = buoy->position.z;
+            dx = cam->camPos.x - x;
+            dy = cam->camPos.y - y;
+            dz = cam->camPos.z - z;
 
             if (0.0f != dx || 0.0f != dz) {
                 MTXLookAt2(m, dx, dy, dz, 0.0f, 1.0f, 0.0f, x, y, z);
@@ -1606,12 +1614,10 @@ void PrepareRedYellowBuoyArrows(void) {
         }
     }
 
-    BuoyArrowVisible[PlayerWindowToRender][0] = visible[0];
-    BuoyArrowBuoyIdx[PlayerWindowToRender][0] = idx[0];
-    BuoyArrowVisible[PlayerWindowToRender][1] = visible[1];
-    BuoyArrowBuoyIdx[PlayerWindowToRender][1] = idx[1];
-    BuoyArrowVisible[PlayerWindowToRender][2] = visible[2];
-    BuoyArrowBuoyIdx[PlayerWindowToRender][2] = idx[2];
+    for (i = 0; i < 3; i++) {
+        BuoyArrowVisible[PlayerWindowToRender][i] = visible[i];
+        BuoyArrowBuoyIdx[PlayerWindowToRender][i] = idx[i];
+    }
 }
 
 static inline void DrawArrowQuad(void) {
