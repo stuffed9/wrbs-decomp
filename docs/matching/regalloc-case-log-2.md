@@ -35,6 +35,8 @@ By hand: `rewrite_search.py` doesn't merge or split counters.
 - **A local of another width with the same instructions moves its rank**: `s32 mat` for an `s16` field that only feeds `s32` parameters (DrawAnimalPart, 16 to 0); `u8 v` for a voice index set with `(u8)` (VoiceSetPriority, 14 to 0).
   It works for a field read twice that the optimizer already keeps in one register: `s32 difficulty = GameKind.difficulty;` used as both indexes fixed the swap of that register with another, where an `s16 difficulty` changed nothing (DrawStuntModeCourseSelectWeatherFadeIn, 20 to 12).
 - **A `(u8)` cast in a loop compare can be a `u8` local set before the loop, declared last** (`u8 weather = WeatherOrRaceIndex;`, HasUnlockedCourseVariantForWeatherMaybe and IsWeatherAvailableForCourse, 20 to 0).
+- **A loop-invariant float cast in the loop body (`(s16)centerX`, converted before the loop by the optimizer) can be an `s16` local set before the loop**: the instructions are the same, the registers of the conversions differ.
+  Seen here: `s16 centerX, centerY;` in place of `f32` locals cast at each use (UpdateRainDroplets, 29 masked wrong lines to 17).
 - **A value that sits in `r3`/`f1` from its computation to the `blr` is probably the return value**, even when no caller reads it (`f32 SalNormalizeVector` returns the length, 38 to 0).
 - **Values in `r3`-`r5` before a call with no arguments are not evidence of parameters**: they are free volatile registers (`void MacInit(void)`, 26 to 0).
 - **A parameter's width shows at an inline site**: an `s16` parameter gives `extsh` on the argument, a `u8` gives `clrlwi`; a `u8` parameter folds `x < 0` away, an `s32` keeps `cmpwi` (SetStreamVolume).

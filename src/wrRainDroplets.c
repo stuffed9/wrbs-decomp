@@ -245,9 +245,8 @@ void UpdateRainDroplets(void) {
     RainPrevCamUp.z = Cameras[PlayerWindowToRender].camUp.z;
 }
 
-// TODO: only the frame (0xC8 vs 0xD0) and the order of the int-to-float conversion slots are left: the original
-// has 8 more bytes of locals below them; the dedicated float temps of the second viewport call also schedule differently.
 void DrawRainDropletDistortion(void) {
+    u8 _[8]; // like PAD_STACK, but it has to be declared first (highest stack address)
     Mtx mtx;
     Mtx44 proj;
     s16 i;
@@ -319,8 +318,6 @@ void DrawRainDropletDistortion(void) {
                   CurWindowViewports[PlayerWindowToRender].nearZ, CurWindowViewports[PlayerWindowToRender].farZ);
 }
 
-// TODO: frame 8 bytes too big (every conversion slot is 8 higher than the original's) and registers.
-// rewrite_search fixes the frame with `u32 x`, which can't be right for a screen x compared with 320.
 void PlayRetireSplashEffect(s16 player, f32 strength) {
     s16 n;
     s16 x;
@@ -340,9 +337,11 @@ void PlayRetireSplashEffect(s16 player, f32 strength) {
                                 CurWindowViewports[PlayerWindowToRender].width - 33.0f) -
                                (33.0f + CurWindowViewports[PlayerWindowToRender].left));
             r = rand() % h;
-            maxY = (320 - (x < 320 ? 320 - x : x - 320)) / 2 + 160;
+            maxY = 320 - (x < 320 ? 320 - x : x - 320);
+            maxY = maxY / 2 + 160;
+            r = r * maxY / 320;
             y = (CurWindowViewports[PlayerWindowToRender].top + CurWindowViewports[PlayerWindowToRender].height - 63.0f) -
-                (s16)(r * maxY / 320);
+                r;
             if (!SpawnRainDroplet(x, y, rand() % 50 + 35)) {
                 break;
             }
