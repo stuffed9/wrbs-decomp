@@ -1755,7 +1755,8 @@ void DrawChampionshipRaceHUD(s32 window) {
 // Draws the time attack HUD of player `window`: the lap and the total time, the lap times, the split, the buoy
 // miss markers and the turbo meter.
 // TODO: 3 lines: the original indexes lbl_802E3794 with the BuoyMissSlideFrames it loads for the `!= 0` check,
-// where ours reuses `frames` (as an index or not; without the `frames` local everything moves).
+// where ours reuses `frames` (as an index or not; without the `frames` local everything moves). Also tried: the
+// index in `i` (set before the row reads, or in the condition), and `i = BuoyMissSlideFrames[window]` (6 to 13).
 void DrawTimeAttackRaceHUD(s32 window) {
     RaceContext* ctx;
     s32 i;
