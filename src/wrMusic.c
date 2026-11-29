@@ -68,14 +68,13 @@ s32 MusicStreamStatusPollCounter;
 
 static MusicStream Music;
 
-// TODO: the original spills result to the stack (a local MusicStreamStatus, copied into audioStatus) and
-// ends with a dead signed compare of it against 0 (eqv/subfc/addze); no spelling matched it yet.
-// The sequence is MWCC's ELESS (`v < 0`) in InstrSelection.c: a local MusicStreamStatus and a trailing
-// `status.word < 0;` produce it, but reload the local twice and put it at 0x10 (original: one load, 0x8).
-// Tried: the other compares, `*(MusicStreamStatus*)&result`, the compare before the state store, inlines
-// taking the status or the result and returning the compare.
 void OnMusicStreamStatusFetched(s32 result, DVDCommandBlock* block) {
-    Music.audioStatus.word = result;
+    PAD_STACK(4);
+
+    // TODO: empty, but its compare is still in the asm: maybe a debug print compiled out
+    if (result < 0) {
+    }
+    Music.audioStatus = *(MusicStreamStatus*)&result;
     Music.statusQueryState = MUSIC_QUERY_DONE;
 }
 
@@ -234,24 +233,21 @@ int GetMusicTrackFileIdx(int trackIdx) {
     return Music.trackToFileIdx[trackIdx];
 }
 
-// TODO: registers differ: the original keeps fileIdx in r9 and the &pending.fileIdx pointer in r8
-// Tried: u8/s16 fileIdx, the declarations swapped, fileIdx assigned after the DVD entry check,
-// GetMusicTrackFileIdx, rewrite_search, 3 minutes of permuter.
-void PlayMusicStream(int trackIdx, int volume, int fadeInFrames, int flags) {
-    int fileIdx;
+// idx is a track index, then the track's file index
+void PlayMusicStream(int idx, int volume, int fadeInFrames, int flags) {
     int queueOnly;
 
-    if (trackIdx < 0 || trackIdx >= Music.numTracks) {
+    if (idx < 0 || idx >= Music.numTracks) {
         return;
     }
-    fileIdx = Music.trackToFileIdx[trackIdx];
-    if (Music.fileIdxToDvdEntry[fileIdx] < 0) {
+    idx = Music.trackToFileIdx[idx];
+    if (Music.fileIdxToDvdEntry[idx] < 0) {
         return;
     }
     if (volume < 0) {
-        volume = MusicFileDefaultVolumes[fileIdx];
+        volume = MusicFileDefaultVolumes[idx];
     }
-    if (fileIdx == Music.cur.fileIdx && volume == Music.cur.volume &&
+    if (idx == Music.cur.fileIdx && volume == Music.cur.volume &&
         ((Music.state >= MUSIC_OPENING && Music.state <= MUSIC_FADING_IN) || Music.state == MUSIC_OPENING_PAUSED)) {
         return;
     }
@@ -261,7 +257,7 @@ void PlayMusicStream(int trackIdx, int volume, int fadeInFrames, int flags) {
     if (Music.pending.fileIdx >= 0) {
         queueOnly = 0;
     }
-    Music.pending.fileIdx = fileIdx;
+    Music.pending.fileIdx = idx;
     Music.pending.fadeFrames = fadeInFrames;
     Music.pending.volume = volume;
     Music.pending.flags.loop = flags;
