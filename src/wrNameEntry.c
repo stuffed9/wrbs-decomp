@@ -595,11 +595,10 @@ void NameEntryUpdate(void) {
     }
 }
 
-// TODO: 31 lines, 11 with registers masked: `tile` is built in r0 and copied to r30 (the original builds it in r30),
-// the two fmuls of the ripple have their operands swapped (every spelling of `* (1.0f / 512)`, `/ 512.0f` and
-// `0.5f * ripple` gives the same code), and the second DrawRippledTileOverlay call truncates tile->timer to u8 where
-// the original passes it as loaded. An s16 or s32 alpha parameter breaks DrawEndOfChallengeScreen; a u8 or s16
-// local for the timer is worse.
+// TODO: 13 lines, 3 with registers masked: the first loop's `tile` is built in r0 and copied to r30 (the original builds
+// it in r30), which also moves the loads of two float constants; in the second loop the conversion of 0xFF - timer and
+// the load of tile->y swap r0 and r5. A pointer per loop, `tile = &lbl_806568B4[i]`, plain indexing, the tile set
+// before lbl_80691B30 or in the `for`, and a timer local were all worse or the same.
 void NameEntryDraw(void) {
     GXColor color = {0x80, 0xC4, 0xFF, 0x00};
     GXTexObj glyphTex;
@@ -617,7 +616,7 @@ void NameEntryDraw(void) {
             s32 halfW;
             s32 h;
             s32 halfH;
-            u8 alpha;
+            s32 alpha;
             f32 ripple;
 
             TEXGetGXTexObjFromPalette(NameEntryTexPalette, &baseTex, (tile->glyphIndex & (NextGameState == MENU_STATE)) + 0x2A);
@@ -629,15 +628,16 @@ void NameEntryDraw(void) {
                 halfH = h * (tile->phase + 0x300) / 1024;
                 color.a = 0x80 - (tile->phase >> 1);
                 alpha = (tile->phase << 6 >> 8) + 0xBF;
-                ripple = (0x100 - tile->phase) * (1.0f / 512);
+                ripple = (0x100 - tile->phase) / 512.0f;
             } else {
-                ripple = 0.5f;
-                color.a = 0x80;
                 halfW = halfW * 3 / 4;
                 halfH = h * 3 / 4;
+                color.a = 0x80;
                 alpha = 0xBF;
+                ripple = 0.5f;
             }
-                DrawRippledTileOverlay(ripple * 0.5f, &glyphTex, tile->x - halfW, tile->y - halfH, halfW * 2, halfH * 2, alpha,
+            ripple *= 0.5f;
+            DrawRippledTileOverlay(ripple, &glyphTex, tile->x - halfW, tile->y - halfH, halfW * 2, halfH * 2, alpha,
                                    color, &baseTex);
             if (lbl_80691B10 == 2) {
                 if (i == lbl_80691B18) {
@@ -651,7 +651,7 @@ void NameEntryDraw(void) {
             }
         }
         tile = lbl_80656BFC;
-        for (i = 0; i < lbl_80691B14; i++, tile++) {
+        for (i = 0; i < lbl_80691B14; tile++, i++) {
             s32 halfW;
             s32 halfH;
 
@@ -663,7 +663,7 @@ void NameEntryDraw(void) {
             halfW = GXGetTexObjWidth(&glyphTex2) / 2;
             halfH = GXGetTexObjHeight(&glyphTex2) / 2;
             color.a = 0;
-                DrawRippledTileOverlay((0xFF - tile->timer) / 255.0f, &glyphTex2, tile->x - halfW, tile->y - halfH, halfW * 2,
+            DrawRippledTileOverlay((0xFF - tile->timer) / 255.0f, &glyphTex2, tile->x - halfW, tile->y - halfH, halfW * 2,
                                    halfH * 2, tile->timer, color, &baseTex2);
             if (tile->phase != 2) {
                 WaveBG_AddRippleCircle(tile->x, tile->y, halfW, 0x60);
@@ -709,13 +709,20 @@ void PasswordEntryEnd(void) {
     NameEntryTexPalette = NULL;
 }
 
-// TODO: the frame is 8 bytes smaller than the original's, and the pool base, prevState and lbl_80691B50 rotate in r29-r31.
-// A fabricated `static s32 CountBits8(s16 x)` for the parity sum gives the frame size (33 to 27 lines), but savedCleared lands at 0x10, not 0x8,
-// and the registers stay; savedCleared in an inline helper of its own moved it to 0xC.
+// Turns the 8 letters of a password back into its data bytes; 0 when the code is valid
+static inline s32 DecodePassword(char* code, u8* data) { // fabricated
+    s32 size = strToData(code, (char*)data, 8);
+
+    return DecryptData((char*)data, size);
+}
+
+// TODO: 4 lines: savedCleared is at 0xC(r1), above the slot of DecodePassword at 0x8, where the original has it at 0x8;
+// and the original loads lbl_80691B20[1] before it stores lbl_80691B56 = 0. Swapping those two statements fixes the
+// load but stores them in the wrong order. savedCleared at the top or in an inline of its own, and a `size` local
+// in the caller instead of the inline, did not move it.
 void PasswordEntryUpdate(void) {
     s32 prevState;
     s32 prevFlag;
-    s16 savedCleared[4];
     s32 d;
 
     prevState = lbl_80691B10;
@@ -762,7 +769,7 @@ void PasswordEntryUpdate(void) {
             lbl_80691B54 = 0;
             lbl_80691B56 = 0;
             PasswordAcceptedOrDolphinMode = 1;
-        } else if (DecryptData((char*)lbl_80691B20, strToData(lbl_80656C9C, (char*)lbl_80691B20, 8)) == 0) {
+        } else if (DecodePassword(lbl_80656C9C, lbl_80691B20) == 0) {
             PasswordAcceptedOrDolphinMode = (s8)lbl_80691B20[0];
             lbl_80691B5A = (s8)lbl_80691B20[2] & 0xC0;
             lbl_80691B58 = (s8)lbl_80691B20[2] & 0x30;
@@ -798,6 +805,8 @@ void PasswordEntryUpdate(void) {
             }
         }
         if (PasswordAcceptedOrDolphinMode != 0) {
+            s16 savedCleared[4];
+
             memcpy(savedCleared, NormalChampionshipCleared, 8);
             ClearCardSaveFileBuffers();
             ResetGameDataToDefaults();
@@ -1067,15 +1076,13 @@ void PrepareEndOfChallengeStrings(void) {
     lbl_80691B3A = 0;
 }
 
-// TODO: the logic follows the asm, but the original keeps row, idx, i and active in stack slots (0x8, 0xC, 0x10) and recomputes every address.
-// `volatile` locals and `#pragma optimization_level 0/1` did not reproduce it (880 wrong lines in both).
 // The result screen: the tiles of the text fly in, wait for A, then fly out
 void EndOfChallengeScreenUpdate(void) {
-    s32 row;
-    s32 idx;
-    s32 i;
+    volatile s32 i;
+    volatile s32 j;
+    volatile s32 k;
     s32 len;
-    s32 active;
+    s32 firstX;
     NameEntryTile* tile;
 
     if (lbl_80691B0C == 0) {
@@ -1095,38 +1102,35 @@ void EndOfChallengeScreenUpdate(void) {
     }
     switch (lbl_80691B34) {
     case 0:
-        idx = 0;
-        for (row = 0; row < 5; row++) {
-            len = strlen(ResultTextLines[row]);
-            for (i = 0; i < len; i++, idx++) {
-                char c;
-
-                tile = &lbl_80656D1C[idx];
-                tile->targetX = 0x140 - (len - 1) * 0x28 / 2 + i * 0x28;
-                tile->targetY = row * 0x30 + 0xA8;
-                tile->startX = tile->x = tile->targetX + 0x280;
-                tile->startY = tile->y = tile->targetY;
-                tile->phase = 0x1E;
-                tile->timer = idx;
-                tile->baseIndex = ((lbl_80691B38 >> row) & 1) + 0x2A;
-                c = ResultTextLines[row][i];
-                if (c >= '0' && c <= '9') {
-                    tile->glyphIndex = c - '0';
-                } else if (c >= 'A' && c <= 'Z') {
-                    tile->glyphIndex = c - 'A' + 10;
-                } else if (c == '-') {
-                    tile->glyphIndex = 36;
-                } else if (c == '.') {
-                    tile->glyphIndex = 37;
-                } else if (c == '\'') {
-                    tile->glyphIndex = 38;
+        // j is the row, k the tile
+        for (j = 0, k = 0; j < 5; j++) {
+            len = strlen(ResultTextLines[j]);
+            firstX = 0x140 - (len - 1) * 0x28 / 2;
+            for (i = 0; i < len; i++, k++) {
+                lbl_80656D1C[k].targetX = firstX + i * 0x28;
+                lbl_80656D1C[k].targetY = j * 0x30 + 0xA8;
+                lbl_80656D1C[k].x = lbl_80656D1C[k].startX = lbl_80656D1C[k].targetX + 0x280;
+                lbl_80656D1C[k].y = lbl_80656D1C[k].startY = lbl_80656D1C[k].targetY;
+                lbl_80656D1C[k].phase = 0x1E;
+                lbl_80656D1C[k].timer = k;
+                lbl_80656D1C[k].baseIndex = ((lbl_80691B38 >> j) & 1) + 0x2A;
+                if (ResultTextLines[j][i] >= '0' && ResultTextLines[j][i] <= '9') {
+                    lbl_80656D1C[k].glyphIndex = ResultTextLines[j][i] - '0';
+                } else if (ResultTextLines[j][i] >= 'A' && ResultTextLines[j][i] <= 'Z') {
+                    lbl_80656D1C[k].glyphIndex = ResultTextLines[j][i] - 'A' + 10;
+                } else if (ResultTextLines[j][i] == '-') {
+                    lbl_80656D1C[k].glyphIndex = 36;
+                } else if (ResultTextLines[j][i] == '.') {
+                    lbl_80656D1C[k].glyphIndex = 37;
+                } else if (ResultTextLines[j][i] == '\'') {
+                    lbl_80656D1C[k].glyphIndex = 38;
                 } else {
-                    tile->glyphIndex = -1;
+                    lbl_80656D1C[k].glyphIndex = -1;
                 }
-                if (ResultPasswordCode[0] != 0 && row > 1) {
-                    tile->y += 0x18;
-                    tile->targetY += 0x18;
-                    tile->startY += 0x18;
+                if (ResultPasswordCode[0] != 0 && j > 1) {
+                    lbl_80656D1C[k].y += 0x18;
+                    lbl_80656D1C[k].targetY += 0x18;
+                    lbl_80656D1C[k].startY += 0x18;
                 }
             }
         }
@@ -1134,34 +1138,33 @@ void EndOfChallengeScreenUpdate(void) {
         PlaySfx(0x27, 0x7F, 0x40);
         break;
     case 1:
-        active = 0;
-        tile = lbl_80656D1C;
-        for (i = 0; i < 80; i++, tile++) {
+        // j counts the tiles that still move
+        j = 0;
+        for (i = 0; i < 80; i++) {
+            tile = &lbl_80656D1C[i];
             if (tile->glyphIndex < 0) {
                 continue;
             }
             if (tile->timer != 0) {
                 tile->timer--;
-                active++;
+                j++;
             } else if (tile->phase >= 0) {
                 f32 t = (f32)tile->phase / 30.0f;
-                f32 cube = t * (t * t);
-                f32 inv = 1.0f - cube;
+                f32 inv;
 
-                tile->x = inv * tile->targetX + cube * tile->startX;
-                tile->y = inv * tile->targetY + cube * tile->startY;
+                t = t * (t * t);
+                inv = 1.0f - t;
+                tile->x = inv * tile->targetX + t * tile->startX;
+                tile->y = inv * tile->targetY + t * tile->startY;
                 tile->phase--;
-                active++;
+                j++;
             } else if (tile->phase > -0x100) {
-                s32 v;
-
                 tile->phase -= 0x40;
-                v = tile->phase + 0x100;
-                tile->phase = MAX_ZERO(v) - 0x100;
-                active++;
+                tile->phase = MAX_ZERO(tile->phase + 0x100) - 0x100;
+                j++;
             }
         }
-        if (active == 0) {
+        if (j == 0) {
             lbl_80691B34 = 2;
         }
         break;
@@ -1172,69 +1175,63 @@ void EndOfChallengeScreenUpdate(void) {
         }
         break;
     case 4:
-        idx = 0;
-        for (row = 0; row < 5; row++) {
-            len = strlen(ResultTextLines[row]);
-            for (i = 0; i < len; i++, idx++) {
-                char c;
-
-                tile = &lbl_80656D1C[idx];
-                tile->targetX = tile->x = 0x140 - (len - 1) * 0x28 / 2 + i * 0x28;
-                tile->targetY = tile->y = row * 0x30 + 0xA8;
-                tile->startX = tile->targetX - 0x280;
-                tile->startY = tile->targetY;
-                tile->phase = -0x100;
-                tile->timer = idx;
-                tile->baseIndex = ((lbl_80691B38 >> row) & 1) + 0x2A;
-                c = ResultTextLines[row][i];
-                if (c >= '0' && c <= '9') {
-                    tile->glyphIndex = c - '0';
-                } else if (c >= 'A' && c <= 'Z') {
-                    tile->glyphIndex = c - 'A' + 10;
-                } else if (c == '-') {
-                    tile->glyphIndex = 36;
-                } else if (c == '.') {
-                    tile->glyphIndex = 37;
-                } else if (c == '\'') {
-                    tile->glyphIndex = 38;
+        for (j = 0, k = 0; j < 5; j++) {
+            len = strlen(ResultTextLines[j]);
+            firstX = 0x140 - (len - 1) * 0x28 / 2;
+            for (i = 0; i < len; i++, k++) {
+                lbl_80656D1C[k].x = lbl_80656D1C[k].targetX = firstX + i * 0x28;
+                lbl_80656D1C[k].y = lbl_80656D1C[k].targetY = j * 0x30 + 0xA8;
+                lbl_80656D1C[k].startX = lbl_80656D1C[k].targetX - 0x280;
+                lbl_80656D1C[k].startY = lbl_80656D1C[k].targetY;
+                lbl_80656D1C[k].phase = -0x100;
+                lbl_80656D1C[k].timer = k;
+                lbl_80656D1C[k].baseIndex = ((lbl_80691B38 >> j) & 1) + 0x2A;
+                if (ResultTextLines[j][i] >= '0' && ResultTextLines[j][i] <= '9') {
+                    lbl_80656D1C[k].glyphIndex = ResultTextLines[j][i] - '0';
+                } else if (ResultTextLines[j][i] >= 'A' && ResultTextLines[j][i] <= 'Z') {
+                    lbl_80656D1C[k].glyphIndex = ResultTextLines[j][i] - 'A' + 10;
+                } else if (ResultTextLines[j][i] == '-') {
+                    lbl_80656D1C[k].glyphIndex = 36;
+                } else if (ResultTextLines[j][i] == '.') {
+                    lbl_80656D1C[k].glyphIndex = 37;
+                } else if (ResultTextLines[j][i] == '\'') {
+                    lbl_80656D1C[k].glyphIndex = 38;
                 } else {
-                    tile->glyphIndex = -1;
+                    lbl_80656D1C[k].glyphIndex = -1;
                 }
-                if (ResultPasswordCode[0] != 0 && row > 1) {
-                    tile->y += 0x18;
-                    tile->targetY += 0x18;
-                    tile->startY += 0x18;
+                if (ResultPasswordCode[0] != 0 && j > 1) {
+                    lbl_80656D1C[k].y += 0x18;
+                    lbl_80656D1C[k].targetY += 0x18;
+                    lbl_80656D1C[k].startY += 0x18;
                 }
             }
         }
         lbl_80691B34 = 6;
         break;
     case 6:
-        active = 0;
-        tile = lbl_80656D1C;
-        for (i = 0; i < 80; i++, tile++) {
+        j = 0;
+        for (i = 0; i < 80; i++) {
+            tile = &lbl_80656D1C[i];
             if (tile->glyphIndex < 0) {
                 continue;
             }
             if (tile->timer != 0) {
                 tile->timer--;
-                active++;
+                j++;
             } else if (tile->phase < 0) {
-                s32 v;
-
                 tile->phase += 0x64;
-                v = -tile->phase;
-                tile->phase = -MAX_ZERO(v);
-                active++;
+                tile->phase = -MAX_ZERO(-tile->phase);
+                j++;
             } else if (tile->phase <= 0x1E) {
                 f32 t = (f32)tile->phase / 30.0f;
-                f32 cube = t * (t * t);
-                f32 inv = 1.0f - cube;
+                f32 inv;
 
-                tile->x = inv * tile->targetX + cube * tile->startX;
-                tile->y = inv * tile->targetY + cube * tile->startY;
+                t = t * (t * t);
+                inv = 1.0f - t;
+                tile->x = inv * tile->targetX + t * tile->startX;
+                tile->y = inv * tile->targetY + t * tile->startY;
                 tile->phase++;
-                active++;
+                j++;
             }
         }
         break;
@@ -1249,10 +1246,10 @@ void EndOfChallengeScreenUpdate(void) {
         if (lbl_80691B3A < 0) {
             lbl_80691B3A = 0;
         }
-        if (active == 0 && lbl_80691B3A == 0) {
+        if (j == 0 && lbl_80691B3A == 0) {
             lbl_80691B50 = 0;
         }
-    } else if (active == 0) {
+    } else if (j == 0) {
         lbl_80691B50 = 0;
     }
 }
@@ -1278,7 +1275,7 @@ void DrawEndOfChallengeScreen(void) {
     for (i = 0; i < 80; i++) {
         s32 radius;
         s32 radiusY;
-        u8 alpha;
+        s32 alpha;
         f32 ripple;
 
         tile = &lbl_80656D1C[i];

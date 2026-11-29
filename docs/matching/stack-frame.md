@@ -54,6 +54,7 @@ What reserves a slot:
   The loop written in place matched only the first: the second already uses its own `i` in a register, so the reused counter left no slot.
   Or one local too many in the inline: GetCubicBezier's `f32 u = 1.0f - t;` cost each expansion a 4-byte object, and writing `(1.0f - t)` at each use put the stack objects of UpdateCameraMode1 and 12 at the original's offsets (6 wrong lines each to 0).
   The standalone GetCubicBezier then computed `3.0f * t` before `1.0f - t`, and declaring `b0` before `threeT` matched all three.
+  The helper can fix the colouring too, since its temps rank after the named locals: PasswordEntryUpdate was 8 bytes short with its pool base, a saved value and a constant rotated in `r29`-`r31`, and `static inline s32 DecodePassword(char* code, u8* data) { s32 size = strToData(code, data, 8); return DecryptData(data, size); }` fixed both (30 masked wrong lines to 4); a parity helper or `PAD_STACK(8)` fixed only the frame, and the same helper without the `size` local neither.
 - **A value computed before an earlier store doesn't need a temp.**
   Seen here: `keel * (along * dirZ)` is computed before the store to `vel.x`, but one-line assignments give the same order, and removing the temps took the frame from 0x60 to the original's 0x10 (ApplySubmergedHullKeelDamping).
 - **Float locals** change the frame: a float expression split into locals (`ax = 3*x; ...`) can add stack slots; that, not padding, fixed UpdateRumbleFromImpacts' frame.
