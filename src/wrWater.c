@@ -207,8 +207,7 @@ void ApplySubmergedHullKeelDamping(JetSki* jetSki) {
     }
 }
 
-// TODO: float registers and the loop preheader order differ. The fade check is `bge; b` in the original,
-// which only comes out with a `k = k;` in an empty branch.
+// TODO: float registers and the loop preheader order differ.
 void ApplyHullBuoyancy(JetSki* jetSki, u16 isCpuControlled, s32 player, f32 heightOffset) {
     s32 slopeScale;
     HullPoint* p;
@@ -317,7 +316,8 @@ void ApplyHullBuoyancy(JetSki* jetSki, u16 isCpuControlled, s32 player, f32 heig
             ny *= len;
             nz *= len;
 
-            force = -1.0f * ((nx * x + ny * y + nz * z) - (nx * x + ny * h + nz * z));
+            force = (nx * x + ny * y + nz * z) - (nx * x + ny * h + nz * z);
+            force *= -1.0f;
             force *= jetSki->buoyancyForceScale;
             if (force > forceCap) {
                 force = forceCap;
@@ -393,8 +393,10 @@ void ApplyHullBuoyancy(JetSki* jetSki, u16 isCpuControlled, s32 player, f32 heig
                     len = 1.0f / sqrtf(nx * nx + ny * ny + nz * nz);
                     ny *= len;
                     // TODO (0.045f - 0.01f) is a weird expression, but I'm not sure what that is
-                    p->vel.y += ny * ((jetSki->hullSubstepSpeed - effectMin) / (effectMax - effectMin)
-                                      * (effectScale / 32.0f) * ((jetSki->buoyancyForceScale - 0.01f) / (0.045f - 0.01f)));
+                    k = (jetSki->hullSubstepSpeed - effectMin) / (effectMax - effectMin);
+                    k *= effectScale / 32.0f;
+                    k *= (jetSki->buoyancyForceScale - 0.01f) / (0.045f - 0.01f);
+                    p->vel.y += ny * k;
                 }
             }
         } else {
