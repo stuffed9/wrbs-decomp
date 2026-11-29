@@ -2462,16 +2462,14 @@ void LerpAnimFrame(AnimFrame* out, AnimFrame* a, AnimFrame* b, f32 t) {
 }
 
 // Advances the animation of the dolphin that the rider rides, at the jetski's speed, and builds
-// its part matrices on the jetski's bone 19.
-// TODO: registers only: dolphin and i are swapped (r25/r23 against the original's r23/r25); declaration orders,
-// s16 i and rewrite_search didn't help.
+// its part matrices on BONE_JETSKI.
 void UpdateDolphinModeAnim(void) {
-    AnimalStruct* dolphin;
+    s32 i;
     AnimFrame* frame;
+    AnimalStruct* dolphin;
     f32 speed;
     s32 numFrames;
     f32 frac;
-    s32 i;
     AnimData** anims;
     AnimFrame* frames;
     AnimFrame tmp;

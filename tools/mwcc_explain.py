@@ -5,18 +5,40 @@ Compiles the unit with our instrumented GC/1.2.5 (../refs/mwcc-stuffed9, branch 
 byte-identical to the real compiler's, and summarises its report for one function:
 
 - every virtual register whose physical register differs from the original's, with the local it belongs to,
-  where it came in the colouring order, and which registers its neighbours had taken when it was coloured,
+  where it came in the colouring order and why (which simplify pass removed it, or that it was a spill candidate),
+  and which registers its neighbours had taken when it was coloured,
+- the named locals in declaration order, with their colouring place, our register and the original's,
+- a search of the declaration orders: it replays the colouring for every order of the named locals (each moving
+  only among the declarations of its own block) and prints the orders that give the original's registers, the
+  one closest to the source, and what every one of them has in common; or, if none does, that the declaration order
+  alone can't explain the registers (see mwcc_colouring.py for why the replay predicts the compiler),
+- when no declaration order works, a creation order search: the single value that, numbered elsewhere (as if the
+  original created it at another time), gives every register, with the values it must come after and before and
+  the source line of each; else the two values whose numbers exchanged would. This is a hypothesis about the source
+  (computed earlier or later, kept in a named local or not), not a prediction: the source change that creates the
+  values in that order can also change the code,
 - the register copies (mr/fmr) that the compiler kept, and why it couldn't merge them,
 - the frame: our size against the original's, and each stack slot with its owner and offset.
 
 The full report (statement trees before and after the IR optimizer, the IR optimizer's messages, the instruction
 listing after every pass, the interference graphs) is written next to it; --section prints one part of it.
 
-usage: mwcc_explain.py <unit> <function> [--ir N] [--section NAME | --sections]
+With --diff it prints instead the asm diff against the original, each of our instructions labelled with the source line
+of the statement that generated it, for structural differences: which statement to rewrite.
+
+usage: mwcc_explain.py <unit> <function> [--ir N] [--section NAME | --sections] [--no-solve] [--exhaustive]
+       mwcc_explain.py <unit> <function> --diff [N] [--frame]
        mwcc_explain.py --build | --verify
+  --diff [N]    the annotated diff, with N lines of context (default 2), registers, symbols and r1 offsets masked;
+                then the differing instructions counted by source line. A bare address in the original pairs with our
+                symbol at that address, and branches compare by where they go, not by label number
+  --frame       with --diff, keep the r1 offsets (a wrong stack local passed to a call hides behind them)
   --ir N        0: no IR; 1 (default): IR optimizer messages and statement trees; 2: also the IR after every pass
   --section S   print the report sections whose title contains S (e.g. "REGISTER COLORING", "STATEMENTS", "FRAME")
   --sections    list the report's sections
+  --no-solve    skip the declaration order and creation order searches
+  --exhaustive  try every order up to 10! (default 9!, about 13 s); above that the search moves one declaration at
+                a time from the current order (a beam search), which can miss an answer
   --build       build the explain compiler in WSL (../refs/mwcc-stuffed9/tools/wsl_build.sh) and copy it here
   --verify      compile every GC/1.2.5 unit with it and with the real compiler, reporting every function, and
                 check that the objects are identical (about 10 s): run it after every change to the fork
@@ -36,6 +58,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mwcc_colouring  # noqa: E402
 from func_diff import BUILD, read_function  # noqa: E402
 
 EXE_DIR = os.path.join("build", "tools", "mwcc_explain")
@@ -148,12 +171,57 @@ def listing(body):
     return out
 
 
+def emitted(body):
+    """listing() of the final PCODE section without the branches (B, BT, BF) to a block that the code falls through
+    to anyway, the next one or one after only empty blocks, which the object writer leaves out."""
+    out = []
+    layout = []   # block numbers in layout order
+    for line in body.splitlines():
+        b = re.match(r"B(\d+): ", line)
+        if b:
+            layout.append(int(b.group(1)))
+            continue
+        m = re.match(r"    ([0-9A-F]{8})  (\S+)\s*(.*)$", line)
+        if m and layout:
+            out.append((m.group(1), m.group(2), m.group(3).split(";")[0].strip(), len(layout) - 1))
+    filled = {pos for _, _, _, pos in out}
+    # A block that is only `B Bx`: a branch to it goes to Bx (the writer follows the chain).
+    by_pos = collections.defaultdict(list)
+    for iid, mnem, ops, pos in out:
+        by_pos[pos].append((mnem, ops))
+    jump = {layout[p]: int(ins[0][1][1:]) for p, ins in by_pos.items()
+            if len(ins) == 1 and ins[0][0] == "B" and re.fullmatch(r"B\d+", ins[0][1])}
+    keep = []
+    for i, (iid, mnem, ops, pos) in enumerate(out):
+        t = re.search(r"(?:^|,)B(\d+)$", ops)
+        if mnem in ("B", "BT", "BF") and t and (i + 1 == len(out) or out[i + 1][3] != pos):
+            fall = []   # the blocks that the end of this one falls through to
+            for p in range(pos + 1, len(layout)):
+                fall.append(layout[p])
+                if p in filled:
+                    break
+            target, seen = int(t.group(1)), set()
+            while target not in fall and target in jump and target not in seen:
+                seen.add(target)
+                target = jump[target]
+            if target in fall:
+                continue
+        keep.append((iid, mnem, ops))
+    return keep
+
+
 def regs(text):
     return [(m.group(1), int(m.group(2))) for m in REG.finditer(text)]
 
 
 def mask(line):
     return REG.sub(lambda m: m.group(1), SYMBOL.sub(r"S@\2", line))
+
+
+def mask_frame(line):
+    """mask() with the offsets from r1 and the frame size in the epilogue hidden too: frame differences."""
+    line = re.sub(r"^addi r1, r1, (?:0x[0-9a-fA-F]+|\d+)$", "addi r1, r1, N", line)
+    return mask(re.sub(r"-?(?:0x[0-9a-fA-F]+|\d+)\(r1\)", "N(r1)", line))
 
 
 def disasm(obj, fn):
@@ -193,7 +261,7 @@ def colouring(sections):
             if g:
                 cls["into"][int(g.group(1))] = int(g.group(2))
                 continue
-            g = re.match(r"[rf](\d+) \[(.*?)\] degree (\d+):(.*)$", line)
+            g = re.match(r"[rf](\d+) \[(.*?)\] degree (\d+)(?: cost \d+)?(?: phys -?\d+)?:(.*)$", line)
             if g:
                 cls["graph"][int(g.group(1))] = (g.group(2), int(g.group(3)), len(g.group(4).split()))
                 continue
@@ -215,6 +283,630 @@ def root(cls, v):
     return v
 
 
+KEYWORDS = {"return", "goto", "case", "else", "do", "sizeof", "break", "continue", "default", "if", "while", "for",
+            "switch"}
+DECL = re.compile(r"(?:(?:const|volatile|static|register|unsigned|signed|struct|union|enum)\s+)*([A-Za-z_]\w*)"
+                  r"((?:\s*\*+\s*|\s+|\s*(?=\(\s*\*))\**\s*(?:\(\s*\*+\s*[A-Za-z_]\w*\s*\)|[A-Za-z_]\w*)"
+                  r"\s*(?:\[[^\]]*\])*\s*(?:=[^;]*?)?"
+                  r"(?:,\s*\**\s*[A-Za-z_]\w*\s*(?:\[[^\]]*\])*\s*(?:=[^;,]*)?)*)\s*;")
+
+
+def declarator_names(text):
+    """The declared names of 'a, *b = f(x, y), c[2]': split at the commas outside brackets."""
+    parts, depth, cur = [], 0, ""
+    for ch in text:
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        if ch == "," and depth == 0:
+            parts.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    parts.append(cur)
+    names = []
+    for p in parts:
+        m = re.match(r"[\s*(]*([A-Za-z_]\w*)", p)
+        if m:
+            names.append(m.group(1))
+    return names
+
+
+def source_blocks(unit, fn, named):
+    """Group the named locals (vreg, name), highest number first, by the block that declares them in src/<unit>.c.
+    Returns a list of groups (lists of vregs) or None when the declarations can't be matched to the locals."""
+    path = os.path.join("src", unit + ".c")
+    try:
+        text = open(path, encoding="utf-8", errors="replace").read()
+    except OSError:
+        return None
+    # The definition starts at column 0 with its return type; a call inside another function is indented.
+    m = re.search(r"^[A-Za-z_][\w \t*]*\b" + re.escape(fn) + r"\s*\([^;{]*?\)\s*\{", text, re.M)
+    if not m:
+        return None
+    # Blank out comments and string/char literals, keeping offsets.
+    body = text[m.end() - 1:]
+    body = re.sub(r"/\*.*?\*/|//[^\n]*|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'",
+                  lambda x: " " * len(x.group(0)), body, flags=re.S)
+    stack, blocks, depth_end = [], [], None
+    decls = []      # (position, block id, name)
+    i = 0
+    block_id = -1
+    statement_start = True
+    while i < len(body):
+        ch = body[i]
+        if ch == "{":
+            block_id = len(blocks)
+            blocks.append(block_id)
+            stack.append(block_id)
+            statement_start = True
+            i += 1
+            continue
+        if ch == "}":
+            stack.pop()
+            if not stack:
+                depth_end = i
+                break
+            statement_start = True
+            i += 1
+            continue
+        if ch in ";":
+            statement_start = True
+            i += 1
+            continue
+        if ch.isspace():
+            i += 1
+            continue
+        if statement_start:
+            d = DECL.match(body, i)
+            if d and d.group(1) not in KEYWORDS:
+                for n in declarator_names(d.group(2)):
+                    decls.append((i, stack[-1], n))
+                i = d.end()
+                continue
+            statement_start = False
+        i += 1
+    if depth_end is None:
+        return None
+    # Match the declarations of register locals to the numbers: the i-th declaration of a name is its i-th local.
+    # A name with no declaration in the text is declared by a macro, in the macro's own block: it stays in place.
+    wanted = collections.Counter(n for _, n in named)
+    seen = collections.Counter()
+    order = []
+    for pos, blk, n in decls:
+        if n in wanted:
+            seen[n] += 1
+            order.append((n, seen[n], blk))
+    if any(seen[n] not in (0, c) for n, c in wanted.items()):
+        return None
+    by_name = collections.defaultdict(list)
+    for v, n in named:          # highest number first = declaration order
+        by_name[n].append(v)
+    vregs = [by_name[n][k - 1] for n, k, _ in order]
+    if vregs != [v for v, n in named if seen[n]]:
+        return None             # the text order doesn't give the numbers: don't trust the match
+    groups = collections.OrderedDict()
+    for (n, k, blk), v in zip(order, vregs):
+        groups.setdefault(blk, []).append(v)
+    return list(groups.values()) + [[v] for v, n in named if not seen[n]]
+
+
+def solve_declarations(cls_name, cls, graphs, named, target, structure, exhaustive, groups=None):
+    """Search the declaration orders of the named locals of one class with the colouring replay (mwcc_colouring)."""
+    print(f"\n  declaration order search ({cls_name}):")
+    if not graphs:
+        print("    skipped: the report has no spill costs: the explain compiler predates the search, run"
+              " `mwcc_explain.py --build`")
+        return None
+    if len(graphs) != 1:
+        print(f"    skipped: {len(graphs)} colouring rounds (the compiler spilled), which the replay can't predict")
+        return None
+    g = graphs[0]
+    bad = mwcc_colouring.check_replay(g)
+    if bad:
+        print(f"    skipped: {bad}")
+        return None
+    if len(named) < 2:
+        print("    skipped: fewer than two named locals in registers")
+        return "none"
+    target = {v: r for v, r in target.items() if v in g.nodes}
+    names = dict(named)
+    limit = 10 if exhaustive else 9
+
+    def show(order):
+        return ", ".join(names[v] for v in order)
+
+    def moved(order):
+        return ", ".join(names[v] for v in mwcc_colouring.moves([v for v, _ in named], order)) or "nothing"
+
+    blocks = len(groups) if groups else 1
+    if groups is None:
+        print("    (couldn't match the declarations in the source to the locals: every local may move anywhere)")
+    res = mwcc_colouring.solve(g, named, target, max_exhaustive=limit, groups=groups)
+    print(f"    {len(named)} named locals in {blocks} block{'s' if blocks > 1 else ''}; the current order gets"
+          f" {res['current']} of the {res['total']} registers that pair with the original")
+    if structure:
+        print(f"    (the code still differs in {structure} lines: only the registers of the paired instructions count)")
+    if res["current"] == res["total"]:
+        print("    the current order already gives every paired register")
+        return "right"
+    if res["space"] < 2:
+        print("    nothing to reorder: no block declares two of these locals")
+        return "none"
+    how = ("all of them" if res["exhaustive"] else
+           f"a beam search over moved declarations, of {res['space']}; --exhaustive tries all up to 10! orders")
+    print(f"    tried {res['tried']} orders, each local moving only among its block's declarations ({how});"
+          " predicted by replaying the colouring, not by compiling")
+    if res["matches"]:
+        m = res["matches"]
+        print(f"    {len(m)} orders give every register; the closest to the current one moves {moved(m[0])}:")
+        print(f"      {show(m[0])}")
+        cons = mwcc_colouring.common_constraints(m)
+        if cons and len(m) > 1 and res["exhaustive"]:
+            text = ", ".join(f"{names[a]} before {names[b]}" for a, b in cons[:16])
+            more = f" (+{len(cons) - 16})" if len(cons) > 16 else ""
+            print(f"    every one of them declares {text}{more}")
+        print("    compile it to check: the prediction assumes nothing before colouring depends on the order")
+        return "fixed"
+    best = res["best"][0]
+    assign, _, _ = mwcc_colouring.simulate(g, mwcc_colouring.renaming(sorted(res["current_order"], reverse=True), best))
+    left = [v for v, r in target.items() if assign.get(v) != r]
+    print(f"    no order gives every register: the best get {res['best_score']} of {res['total']}, e.g. (moves"
+          f" {moved(best)}):")
+    print(f"      {show(best)}")
+    lst = ", ".join(f"{cls_name}{v} [{cls['graph'].get(v, ('?',))[0]}] {cls_name}{assign.get(v)}->"
+                    f"{cls_name}{target[v]}" for v in left[:8])
+    print(f"    still wrong with it: {lst}{' ...' if len(left) > 8 else ''}")
+    if blocks > 1:
+        free = mwcc_colouring.solve(g, named, target, max_exhaustive=limit)
+        if free["matches"]:
+            o = free["matches"][0]
+            print(f"    across blocks, {len(free['matches'])} orders would give every register, e.g. (moves {moved(o)}):")
+            print(f"      {show(o)}")
+            print("    a local would need a number among another block's: declared in that block, if its uses allow,"
+                  " or a variable the compiler numbers there")
+            return "none"
+    print("    so the declaration order alone doesn't explain these registers: look at what is live beside them")
+    return "none"
+
+
+def solve_creation_order(cls_name, cls, g, target, numbers, defs, def_lines):
+    """When no declaration order works: which single value, numbered elsewhere, gives every register."""
+    target = {v: r for v, r in target.items() if v in g.nodes}
+    base = mwcc_colouring.simulate(g)[0]
+    wrong = [v for v, r in target.items() if base.get(v) != r]
+    if not wrong:
+        return
+    params = {v for kind, c, v, n in numbers if kind == "param" and c == cls_name}
+    local_nums = sorted(v for kind, c, v, n in numbers if kind == "local" and c == cls_name)
+    last_local = local_nums[-1] if local_nums else max(params | {31})
+    print(f"\n  creation order search ({cls_name}): one value numbered elsewhere, as if the original created it at"
+          " another time:")
+    # Bound the run time on long functions: the values coloured first matter most, and they are tried first.
+    order = {v: i for i, v in enumerate(mwcc_colouring.simulate(g)[1])}
+    wrong = sorted((v for v in wrong if v not in params), key=lambda v: order.get(v, 1 << 30))
+    if len(wrong) * len(g.nodes) > 6000:
+        keep = max(1, 6000 // max(1, len(g.nodes)))
+        print(f"    ({len(wrong)} values are wrong: trying the {keep} coloured first)")
+        wrong = wrong[:keep]
+    res = mwcc_colouring.creation_search(g, target, wrong)
+    if not any(valid for valid, _, _ in res.values()) and len(g.nodes) <= 120:
+        rest = [v for v in g.nodes if v >= 32 and v not in params and v not in res]
+        res.update(mwcc_colouring.creation_search(g, target, rest))
+
+    def name(x):
+        return g.nodes[x][0] if x in g.nodes else "?"
+
+    def desc(x):
+        what = defs.get((cls_name, x))
+        at = f" line {def_lines[(cls_name, x)]}" if (cls_name, x) in def_lines else ""
+        return f"{cls_name}{x} [{name(x)}]" + (f" `{what}`{at}" if what else "")
+
+    def bound(others, i, step):
+        """The nearest value with a description from others[i] going in step's direction."""
+        while 0 <= i < len(others):
+            if others[i] in g.nodes:
+                return others[i]
+            i += step
+        return None
+
+    options = []
+    for v, (valid, best, best_k) in res.items():
+        k0 = v - 32
+        iv = mwcc_colouring.interval_near(valid, k0)
+        if iv is None:
+            continue
+        others = [x for x in range(32, g.count) if x != v]
+        lo = bound(others, iv[0] - 1, -1) if iv[0] > 0 else None
+        hi = bound(others, iv[1], 1) if iv[1] < len(others) else None
+        dist = sum(1 for x in others[min(k0, iv[0]):max(k0, iv[1] + 1)] if x in g.nodes) if not iv[0] <= k0 <= iv[1] else 0
+        options.append((dist, v, iv, lo, hi, iv[0] > k0))
+    options.sort()
+    if not options:
+        swaps = mwcc_colouring.swap_search(g, target, [v for v in wrong if v not in params])
+        pairs = sorted({tuple(sorted((a, b))) for a, bs in swaps.items() for b in bs if b not in params},
+                       key=lambda ab: sum(1 for x in range(ab[0], ab[1]) if x in g.nodes))
+        if pairs:
+            print(f"    no single value moved does, but exchanging the numbers of two values does ({len(pairs)} pairs),"
+                  " the closest first:")
+            for a, b in pairs[:3]:
+                print(f"    {desc(a)}\n      <-> {desc(b)}")
+                kinds = [("named local" if x in local_nums else "temp") for x in (a, b)]
+                if kinds[0] != kinds[1]:
+                    print("      a named local and a temp in each other's places: the local's value was an expression"
+                          " (or a CSE) in the original, and the temp's a named local")
+                else:
+                    print(f"      two {kinds[0]}s created in the other order: statement or operand order")
+        else:
+            v, (_, best, best_k) = max(res.items(), key=lambda kv: kv[1][1]) if res else (None, (0, 0, 0))
+            print(f"    no single value moved, and no exchange of two, does: the best move gets {best} of {len(target)}"
+                  " registers" + (f" ({desc(v)})" if v else "") + ", so more than one value is out of order")
+        print("    a hypothesis about how the values were created, not a prediction: the source change that creates"
+              " them in that order can also change the code")
+        return
+    n = len(options)
+    print(f"    {n} value{'s' if n > 1 else ''} could {'each ' if n > 1 else ''}fix every register on"
+          f" {'their' if n > 1 else 'its'} own" + ("; the smallest moves first:" if n > 1 else ":"))
+    for dist, v, iv, lo, hi, later in options[:3]:
+        where = []
+        if lo is not None:
+            where.append(f"after {desc(lo)}")
+        if hi is not None:
+            where.append(f"before {desc(hi)}")
+        print(f"    {desc(v)}")
+        print(f"      created {' and '.join(where) or 'anywhere else'} ({'later' if later else 'earlier'} than now,"
+              f" past {dist} values)")
+        is_local = v in local_nums
+        lands_in_temps = lo is not None and lo > last_local
+        lands_in_locals = hi is not None and hi <= last_local and not is_local
+        if is_local and lands_in_temps:
+            hint = ("the original had no named local here: the expression written where it is used, a CSE, or a"
+                    " reused variable (its later webs are numbered with the temps)")
+        elif is_local:
+            hint = "a named local declared elsewhere (another block, or another order)"
+        elif lands_in_locals:
+            hint = "the original kept this value in a named local declared there"
+        elif later:
+            hint = "computed later in the original: statement or operand order"
+        else:
+            hint = "computed earlier in the original: statement or operand order, or kept in a local from earlier"
+        if name(v).startswith("@") and not is_local:
+            hint += "; an @ object is a CSE temp, an inline's parameter or local, or a later web of a reused variable"
+        print(f"      {hint}")
+    print("    a hypothesis about how the values were created, not a prediction: the source change that creates"
+          " them in that order can also change the code")
+
+
+_ADDRESSES = None
+
+
+def symbol_address(name):
+    global _ADDRESSES
+    if _ADDRESSES is None:
+        _ADDRESSES = {}
+        path = os.path.join("config", "GWRE01", "symbols.txt")
+        if os.path.exists(path):
+            for m in re.finditer(r"^(\S+) = \.\w+:0x([0-9A-Fa-f]+);", open(path, encoding="utf-8").read(), re.M):
+                _ADDRESSES[m.group(1)] = int(m.group(2), 16)
+    return _ADDRESSES.get(name)
+
+
+WILD = object()
+
+
+def operands_value(line, resolve):
+    """(mnemonic, operands) with registers masked and numbers as ints; with resolve, Sym@ha and Sym@l become the
+    numbers of the symbol's address, and a local symbol (a string, a jump table, `...data.0`) the wildcard WILD.
+    subi becomes addi. None when a global symbol isn't in symbols.txt."""
+    mnem, _, ops = line.partition(" ")
+    out = []
+    for op in [o.strip() for o in ops.split(",")] if ops else []:
+        m = re.fullmatch(r'("[^"]*"|[\w.$]+)@(ha|l|sda21)(\(\w+\))?', op)
+        if m and resolve:
+            if m.group(2) == "sda21":
+                return None
+            addr = symbol_address(m.group(1))
+            if addr is None and re.match(r'"?@|\.\.\.', m.group(1)):
+                out.append((WILD, REG.sub(lambda r: r.group(1), m.group(3) or "")))
+                continue
+            if addr is None:
+                return None
+            value = (addr + 0x8000) >> 16 if m.group(2) == "ha" else (addr & 0xFFFF) - ((addr & 0x8000) << 1)
+            op = str(value) + (m.group(3) or "")
+        m = re.fullmatch(r"(-?)(0x[0-9a-fA-F]+|\d+)(\(\w+\))?", op)
+        if m:
+            value = int(m.group(2), 0) * (-1 if m.group(1) else 1)
+            if mnem == "lis":
+                value &= 0xFFFF
+            out.append((value, REG.sub(lambda r: r.group(1), m.group(3) or "")))
+        else:
+            out.append(REG.sub(lambda r: r.group(1), op))
+    if mnem == "subi" and len(out) == 3 and isinstance(out[2], tuple) and out[2][0] is not WILD:
+        mnem, out[2] = "addi", (-out[2][0], out[2][1])
+    return mnem, out
+
+
+def same_address(orig, ours):
+    """The original's instruction has a bare number where ours has a symbol at that address (dtk found no
+    relocation there in the original)."""
+    if "@" not in ours:
+        return False
+    a, b = operands_value(orig, False), operands_value(ours, True)
+    if a is None or b is None or a[0] != b[0] or len(a[1]) != len(b[1]):
+        return False
+    return all(x == y or (isinstance(x, tuple) and isinstance(y, tuple) and y[0] is WILD and x[1] == y[1])
+               for x, y in zip(a[1], b[1]))
+
+
+def label_targets(lines):
+    """{label: index of the instruction after it} for a function's lines (read_function's, labels included)."""
+    out = {}
+    n = 0
+    for line in lines:
+        m = re.fullmatch(r"(L\d+):", line)
+        if m:
+            out[m.group(1)] = n
+        else:
+            n += 1
+    return out
+
+
+LABEL = re.compile(r"\bL\d+\b")
+
+
+def pair(orig_i, ours_i, key=None, targets=None):
+    """SequenceMatcher opcodes on the text with registers and symbols masked, with the lines of a one-for-one
+    replacement that only differ by a symbol against its bare address counted as equal. With targets (the
+    label_targets of the original's and our lines), label names are masked too, so that one extra label doesn't
+    make every later branch differ, and a paired branch differs when it goes somewhere else than the original's."""
+    key = key or mask
+    if targets:
+        base = key
+        key = lambda l: LABEL.sub("L", base(l))  # noqa: E731
+    sm = difflib.SequenceMatcher(None, [key(l) for l in orig_i], [key(l) for l in ours_i], autojunk=False)
+    out = []
+
+    def add(tag, a, b, c, d):
+        if out and out[-1][0] == tag:
+            out[-1] = (tag, out[-1][1], b, out[-1][3], d)
+        else:
+            out.append((tag, a, b, c, d))
+
+    first = []
+    for tag, a, b, c, d in sm.get_opcodes():
+        if tag == "replace" and b - a == d - c:
+            for k in range(b - a):
+                first.append(("equal" if same_address(orig_i[a + k], ours_i[c + k]) else "replace", a + k, a + k + 1,
+                              c + k, c + k + 1))
+        else:
+            first.append((tag, a, b, c, d))
+    paired = {a + k: c + k for tag, a, b, c, d in first if tag == "equal" for k in range(b - a)}
+    for tag, a, b, c, d in first:
+        if tag != "equal" or not targets:
+            add(tag, a, b, c, d)
+            continue
+        for k in range(b - a):
+            lo, lu = LABEL.search(orig_i[a + k]), LABEL.search(ours_i[c + k])
+            wrong = False
+            if lo and lu:
+                to, tu = targets[0].get(lo.group(0)), targets[1].get(lu.group(0))
+                wrong = to in paired and paired[to] != tu
+            add("replace" if wrong else "equal", a + k, a + k + 1, c + k, c + k + 1)
+    return out
+
+
+def grouped(opcodes, n):
+    """difflib's get_grouped_opcodes for a list of opcodes."""
+    codes = list(opcodes) or [("equal", 0, 1, 0, 1)]
+    if codes[0][0] == "equal":
+        tag, a, b, c, d = codes[0]
+        codes[0] = tag, max(a, b - n), b, max(c, d - n), d
+    if codes[-1][0] == "equal":
+        tag, a, b, c, d = codes[-1]
+        codes[-1] = tag, a, min(b, a + n), c, min(d, c + n)
+    group = []
+    for tag, a, b, c, d in codes:
+        if tag == "equal" and b - a > n * 2:
+            group.append((tag, a, min(b, a + n), c, min(d, c + n)))
+            yield group
+            group = []
+            a, c = max(a, b - n), max(c, d - n)
+        group.append((tag, a, b, c, d))
+    if group and not (len(group) == 1 and group[0][0] == "equal"):
+        yield group
+
+
+def line_tags(sections):
+    """The source line of every listed instruction: {id: (line, inherited)}.
+
+    The compiler tags the instructions that a statement generated with its line (`;@N`). An instruction that a later
+    pass made (spill code, a peephole rewrite, a copy) has no tag; it gets the line of its neighbour in the listing of
+    the pass that made it, when it still sits where the pass put it: a store to the stack after the instruction that
+    computed the value, anything else before the instruction that uses it. The entry code and the prologue and
+    epilogue keep no line."""
+    tags = {}
+    for title, body in sections:
+        if not title.startswith("PCODE"):
+            continue
+        blocks = []
+        for line in body.splitlines():
+            if re.match(r"B\d+: ", line):
+                blocks.append([])
+                continue
+            m = re.match(r"    ([0-9A-F]{8})  (\S+)\s*(.*)$", line)
+            if m and blocks:
+                tag = re.search(r";@(\d+)$", line)
+                blocks[-1].append((m.group(1), m.group(2), m.group(3).split(";")[0].strip(),
+                                   int(tag.group(1)) if tag else None))
+        new = []
+        for block in blocks:
+            for iid, mnem, ops, tag in block:
+                if iid in tags:
+                    continue
+                if tag is not None:
+                    tags[iid] = (tag, False)
+                elif title == "PCODE INITIAL CODE" or "PROLOGUE" in title:
+                    tags[iid] = (None, False)
+                else:
+                    new.append(iid)
+        if not new:
+            continue
+        new = set(new)
+        for block in blocks:
+            for k, (iid, mnem, ops, _) in enumerate(block):
+                if iid not in new:
+                    continue
+                before = [tags[b[0]][0] for b in reversed(block[:k]) if tags.get(b[0], (None,))[0] is not None]
+                after = [tags[b[0]][0] for b in block[k + 1:] if tags.get(b[0], (None,))[0] is not None]
+                store = mnem.startswith("ST") and "(r1)" in ops
+                pick = (before + after) if store else (after + before)
+                tags[iid] = (pick[0] if pick else None, True)
+    return tags
+
+
+def function_ranges(text):
+    """(first line, last line, name) of every function definition in a C file."""
+    clean = re.sub(r"/\*.*?\*/|//[^\n]*|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'",
+                   lambda x: re.sub(r"[^\n]", " ", x.group(0)), text, flags=re.S)
+    out = []
+    for m in re.finditer(r"^[A-Za-z_][\w \t*]*\b(\w+)\s*\([^;{]*?\)\s*\{", clean, re.M):
+        depth = 0
+        for i in range(m.end() - 1, len(clean)):
+            if clean[i] == "{":
+                depth += 1
+            elif clean[i] == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+        out.append((clean.count("\n", 0, m.start()) + 1, clean.count("\n", 0, i) + 1, m.group(1)))
+    return out
+
+
+def place(prev, nxt):
+    if prev is None and nxt is None:
+        return "no line"
+    if prev is None or nxt is None or prev == nxt:
+        return f"{'after' if nxt is None else 'before' if prev is None else 'at'} line {prev or nxt}"
+    return f"between lines {prev} and {nxt}"
+
+
+def annotated_diff(src, fn, orig_i, ours_i, final, tags, context, frame=False, targets=None):
+    """The asm diff (on text with registers and symbols masked) with the source line of each of our instructions,
+    the source text of the lines in each hunk, and the wrong instructions counted by line."""
+    text = open(src, encoding="utf-8", errors="replace").read()
+    source = text.splitlines()
+    ranges = function_ranges(text)
+    own = next(((a, b) for a, b, name in ranges if name == fn), None)
+
+    def where(line):
+        if own and not own[0] <= line <= own[1]:
+            inner = next((name for a, b, name in ranges if a <= line <= b), None)
+            return f" [in {inner}]" if inner else " [outside the function]"
+        return ""
+
+    def text_of(line):
+        return (source[line - 1].strip() if 0 < line <= len(source) else "?") + where(line)
+
+    lines = [tags.get(iid, (None, False)) for iid, _, _ in final] if final else [(None, False)] * len(ours_i)
+
+    def label(k):
+        line, inherited = lines[k]
+        return "" if line is None else f"{'~' if inherited else ''}{line}"
+
+    def near(c, d):
+        """The lines of our paired instructions just before and after position c..d."""
+        prev = next((lines[k][0] for k in range(c - 1, -1, -1) if lines[k][0] is not None), None)
+        nxt = next((lines[k][0] for k in range(d, len(lines)) if lines[k][0] is not None), None)
+        return prev, nxt
+
+    key = mask if frame else mask_frame
+    opcodes = pair(orig_i, ours_i, key, targets)
+    wrong = collections.Counter()      # our instructions in a hunk, by line
+    missing = collections.Counter()    # the original's instructions with no counterpart, by the lines around them
+    moved = collections.Counter()      # our instructions that the original has elsewhere in the hunk, by line
+    width = max((len(l) for l in orig_i + ours_i), default=20)
+    if not final:
+        print("(no source lines: the final listing doesn't map onto the object)")
+    for group in grouped(opcodes, context):
+        hunk_lines = set()
+        for tag, a, b, c, d in group:
+            if tag == "equal":
+                continue
+            hunk_lines.update(lines[k][0] for k in range(c, d) if lines[k][0] is not None)
+            if b - a > d - c:
+                prev, nxt = near(c, d)
+                hunk_lines.update(x for x in (prev, nxt) if x is not None)
+        a0, c0 = group[0][1], group[0][3]
+        a1, c1 = group[-1][2], group[-1][4]
+        print(f"\n@@ original {a0 + 1}-{a1}, ours {c0 + 1}-{c1} @@")
+        for line in sorted(hunk_lines):
+            print(f"  {line:>5} | {text_of(line)}")
+        # An instruction on both sides of the hunk, in another place: the same instruction, moved.
+        moved_o, moved_u = {}, {}
+        spare = collections.defaultdict(list)
+        for tag, a, b, c, d in group:
+            if tag != "equal":
+                for k in range(c, d):
+                    if not LABEL.search(ours_i[k]):   # branches: label names don't say where they go
+                        spare[key(ours_i[k])].append(k)
+        for tag, a, b, c, d in group:
+            if tag != "equal":
+                for k in range(a, b):
+                    if spare.get(key(orig_i[k])):
+                        u = spare[key(orig_i[k])].pop(0)
+                        moved_o[k], moved_u[u] = u, k
+        for tag, a, b, c, d in group:
+            if tag == "equal":
+                for k in range(d - c):
+                    print(f"    {label(c + k):>6}  {ours_i[c + k]}")
+                continue
+            elsewhere = set()   # the same branch on both sides, going to another instruction
+            if b - a == d - c:
+                elsewhere = {k for k in range(b - a) if LABEL.search(orig_i[a + k])
+                             and LABEL.sub("L", key(orig_i[a + k])) == LABEL.sub("L", key(ours_i[c + k]))}
+            for k in range(a, b):
+                note = ""
+                if k in moved_o:
+                    u, here = moved_o[k], c + k - a
+                    at = f", line {lines[u][0]}" if lines[u][0] is not None else ""
+                    note = f"(moved: ours has it {abs(u - here)} {'later' if u > here else 'earlier'}{at})"
+                elif k - a in elsewhere:
+                    note = "(the same branch, to another instruction than ours)"
+                elif d == c:
+                    note = f"({place(*near(c, d))})"
+                print(f"  - {'':>6}  {orig_i[k]}" + (f"{'':{width - len(orig_i[k])}}   {note}" if note else ""))
+            for k in range(c, d):
+                note = "(moved)" if k in moved_u else "(goes elsewhere)" if k - c in elsewhere else ""
+                note = f"{'':{width - len(ours_i[k])}}   {note}" if note else ""
+                print(f"  + {label(k):>6}  {ours_i[k]}{note}")
+                (moved if k in moved_u else wrong)[lines[k][0]] += 1
+            extra = sum(k not in moved_o for k in range(a, b)) - sum(k not in moved_u for k in range(c, d))
+            if extra > 0:
+                missing[near(c, d)] += extra
+
+    if not wrong and not missing and not moved:
+        print("\nno differences with registers and symbols masked")
+        return
+    print("\n(~N in the listing: no tag, the line of the instruction next to it, for code that a later pass made;"
+          " the scheduler mixes statements, so a line can show up in several hunks)")
+    if wrong:
+        print("our instructions that differ, by source line:")
+    for line, n in sorted(wrong.items(), key=lambda kv: (-kv[1], kv[0] or 0)):
+        if line is None:
+            print(f"  {n:>4}  (no line: the entry code, the prologue or the epilogue)")
+        else:
+            print(f"  {n:>4}  line {line:<5} {text_of(line)}")
+    if moved:
+        print("instructions that the original has in another place (the order of loads and stores, or the scheduler):")
+        for line, n in sorted(moved.items(), key=lambda kv: (-kv[1], kv[0] or 0)):
+            print(f"  {n:>4}  " + ("(no line)" if line is None else f"line {line:<5} {text_of(line)}"))
+    if missing:
+        print("instructions only in the original, by the lines of the paired instructions around them:")
+        for (prev, nxt), n in missing.most_common():
+            print(f"  {n:>4}  {place(prev, nxt)}")
+
+
 def main():
     argv = sys.argv[1:]
     if "--build" in argv:
@@ -232,8 +924,14 @@ def main():
             i = argv.index(name)
             opts[name] = argv[i + 1]
             del argv[i:i + 2]
-    list_sections = "--sections" in argv
-    argv = [a for a in argv if a != "--sections"]
+    if "--diff" in argv:   # an optional count of context lines follows
+        i = argv.index("--diff")
+        n = argv[i + 1] if i + 1 < len(argv) and argv[i + 1].isdigit() else None
+        opts["--diff"] = int(n) if n else 2
+        del argv[i:i + (2 if n else 1)]
+    flags = {a for a in argv if a in ("--sections", "--no-solve", "--exhaustive", "--frame")}
+    list_sections = "--sections" in flags
+    argv = [a for a in argv if a not in flags]
     if len(argv) != 2:
         sys.exit(__doc__)
     unit, fn = argv
@@ -278,7 +976,7 @@ def main():
 
     # Map each emitted instruction to its instruction in the last listing before register colouring.
     pcode = [(t, b) for t, b in sections if t.startswith("PCODE")]
-    final = listing(pcode[-1][1])
+    final = emitted(pcode[-1][1])
     first_colour = next(i for i, (t, _) in enumerate(sections) if t.startswith(("COALESCE", "INTERFERENCE")))
     before = [b for t, b in sections[:first_colour] if t.startswith("PCODE")]
     pre = {i: regs(ops) for i, _, ops in listing(before[-1])} if before else {}
@@ -286,40 +984,67 @@ def main():
         print(f"(the final listing has {len(final)} instructions and the object {len(ours_i)}: "
               "register mapping skipped)")
         final = []
+    if "--diff" in opts:
+        annotated_diff(src, fn, orig_i, ours_i, final, line_tags(sections), opts["--diff"], "--frame" in flags,
+                       (label_targets(orig), label_targets(ours)))
+        return 0
     info = colouring(sections)
     # The first instruction that writes each virtual register (after coalescing), to place unnamed temporaries.
     defs = {}
-    for _, mnem, ops in listing(before[-1]) if before else []:
+    def_lines = {}  # the source line of the statement that generated that instruction, when the compiler knows it
+    for line in (before[-1] if before else "").splitlines():
+        m = re.match(r"    [0-9A-F]{8}  (\S+)\s*(.*)$", line)
+        if not m:
+            continue
+        mnem, ops = m.group(1), m.group(2).split(";")[0].strip()
         r = regs(ops)
         if r and r[0][1] >= 32 and r[0][0] in info and not mnem.startswith(("ST", "CMP", "B", "MT", "FCMP")):
-            defs.setdefault((r[0][0], root(info[r[0][0]], r[0][1])), f"{mnem.lower()} {ops}")
+            key = (r[0][0], root(info[r[0][0]], r[0][1]))
+            if key not in defs:
+                defs[key] = f"{mnem.lower()} {ops}"
+                src_line = re.search(r";@(\d+)$", line)
+                if src_line:
+                    def_lines[key] = int(src_line.group(1))
 
     # Pair our instructions with the original's on the masked text, then compare registers operand by operand.
     mism = collections.defaultdict(collections.Counter)
     fixed = collections.Counter()
-    sm = difflib.SequenceMatcher(None, [mask(l) for l in orig_i], [mask(l) for l in ours_i], autojunk=False)
+    votes = collections.defaultdict(collections.Counter)  # (class, virtual register) -> the original's registers
+    replays = mwcc_colouring.rounds(sections)
+    coloured = {c: gs[-1].actual for c, gs in replays.items()}   # the compiler's colour of each virtual register
     structure = 0
-    for tag, a, b, c, d in sm.get_opcodes():
+    for tag, a, b, c, d in pair(orig_i, ours_i, targets=(label_targets(orig), label_targets(ours))):
         if tag != "equal":
             structure += max(b - a, d - c)
             continue
         for k in range(b - a):
             o_regs, u_regs = regs(orig_i[a + k]), regs(ours_i[c + k])
-            if o_regs == u_regs or len(o_regs) != len(u_regs) or not final:
+            if len(o_regs) != len(u_regs) or not final:
                 continue
             pid = final[c + k][0]
             p_regs = pre.get(pid)
             if p_regs is None or len(p_regs) != len(u_regs):
                 continue
             for (oc, on), (uc, un), (pc, pn) in zip(o_regs, u_regs, p_regs):
+                if pn >= 32 and pc in info:
+                    # Only where the operand still holds the register's colour: instructions changed after
+                    # colouring (copy forwarding, the peephole) can put another register in this slot.
+                    rv = root(info[pc], pn)
+                    if coloured.get(pc, {}).get(rv, un) == un:
+                        votes[(pc, rv)][on] += 1
                 if on == un:
                     continue
                 if pn >= 32 and pc in info:
                     mism[(pc, root(info[pc], pn))][(un, on)] += 1
                 else:
                     fixed[(uc, un, on)] += 1
+    numbers = mwcc_colouring.register_numbers(sections)
+    hows = {}
+    for cls_name, gs in replays.items():
+        if len(gs) == 1 and not mwcc_colouring.check_replay(gs[0]):
+            hows[cls_name] = mwcc_colouring.simulate(gs[0], explain=True)[2]
 
-    print(f"structure: {structure} lines differ with registers and symbols masked (see func_diff.py / func_shape.py)")
+    print(f"structure: {structure} lines differ with registers and symbols masked (--diff shows their source lines)")
     for cls_name, label in (("r", "GPR"), ("f", "FPR")):
         rows = [(v, c) for (pc, v), c in mism.items() if pc == cls_name]
         if not rows:
@@ -330,17 +1055,38 @@ def main():
         if cls["rounds"] > 1:
             print(f"  ({cls['rounds']} colouring rounds: the compiler spilled)")
         order = {v: i + 1 for i, v in enumerate(cls["order"])}
+        how = hows.get(cls_name, {})
         for v, c in sorted(rows, key=lambda r: order.get(r[0], 9999)):
             name, degree, _ = cls["graph"].get(v, ("?", 0, 0))
             pairs = ", ".join(f"{cls_name}{u}->{cls_name}{o} x{n}" for (u, o), n in c.most_common())
-            print(f"  {cls_name}{v} [{name}] ours->orig {pairs}; coloured #{order.get(v, '?')} of {len(order)},"
+            why = f" ({how[v]})" if v in how else ""
+            print(f"  {cls_name}{v} [{name}] ours->orig {pairs}; coloured #{order.get(v, '?')} of {len(order)}{why},"
                   f" degree {degree}")
             if (cls_name, v) in defs:
-                print(f"      first set by: {defs[(cls_name, v)]}")
+                at = f" (line {def_lines[(cls_name, v)]})" if (cls_name, v) in def_lines else ""
+                print(f"      first set by: {defs[(cls_name, v)]}{at}")
             pick = cls["pick"].get(v)
             if pick:
                 taken = pick.split(": taken", 1)[1]
                 print(f"      when coloured, taken:{taken}")
+        target = {v: cnt.most_common(1)[0][0] for (pc, v), cnt in votes.items() if pc == cls_name}
+        named = [(v, n) for kind, pc, v, n in numbers if kind == "local" and pc == cls_name]
+        named.sort(key=lambda vn: -vn[0])   # declaration order: the first declared has the highest number
+        if named:
+            print("  named locals, in declaration order (the first declared gets the highest number):")
+            for v, n in named:
+                rv = root(cls, v)
+                ours = cls["pick"].get(rv, "").rsplit("-> ", 1)[-1].split(" ")[0] if rv in cls["pick"] else "-"
+                orig = f"{cls_name}{target[rv]}" if rv in target else "?"
+                where = f"#{order[rv]}" if rv in order else "-"
+                mark = "" if ours == orig or orig == "?" else "   <- differs"
+                print(f"    {cls_name}{v:<4} {n:<20} coloured {where:<5} {how.get(rv, ''):<40} ours {ours:<4}"
+                      f" original {orig}{mark}")
+        if "--no-solve" not in flags:
+            verdict = solve_declarations(cls_name, cls, replays.get(cls_name, []), named, target, structure,
+                                         "--exhaustive" in flags, source_blocks(unit, fn, named))
+            if verdict == "none":
+                solve_creation_order(cls_name, cls, replays[cls_name][0], target, numbers, defs, def_lines)
     if fixed:
         print("\nregisters that differ on fixed (non-virtual) registers or instructions made after colouring:")
         print("  " + ", ".join(f"{c}{u}->{c}{o} x{n}" for (c, u, o), n in fixed.most_common(12)))

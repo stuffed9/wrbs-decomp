@@ -44,7 +44,10 @@ Its objects are byte-identical to the real compiler's (`--verify` checks all uni
 
 | Command | What it prints |
 |---|---|
-| `mwcc_explain.py <unit> <fn>` | Each wrong register traced to its virtual register and local, its place in the colouring order, and the registers its neighbours held; the `mr`/`fmr` copies that stayed and why; our frame against the original's, slot by slot |
+| `mwcc_explain.py <unit> <fn>` | Each wrong register traced to its virtual register and local, its place in the colouring order and why, and the registers its neighbours held; the named locals with our register and the original's; the declaration orders that would give the original's registers (or that none does), and then the value that the original probably created at another time (the creation order search); the `mr`/`fmr` copies that stayed and why; our frame against the original's, slot by slot |
+| `mwcc_explain.py <unit> <fn> --diff [N]` | The asm diff with registers, symbols and `r1` offsets masked, each of our instructions labelled with the source line of the statement that generated it and each hunk headed by the text of those lines; then the differing instructions counted by line, the instructions that only moved, and the original's extra ones by the lines around them. N lines of context (default 2); `--frame` keeps the `r1` offsets |
+| `mwcc_explain.py <unit> <fn> --exhaustive` | The declaration order search tries every order up to 10 locals (default 9, about 13 s), instead of moving one declaration at a time from the current order |
+| `mwcc_explain.py <unit> <fn> --no-solve` | The summary without the declaration order and creation order searches, which take up to about 35 s on a large function |
 | `mwcc_explain.py <unit> <fn> --sections` | The sections of the full report: statement trees before and after the IR optimizer, the IR optimizer's messages (CSE, loop invariants, strength reduction), the instruction listing after every pass, the coalesce decisions, the interference graphs, the frame |
 | `mwcc_explain.py <unit> <fn> --section <text>` | The sections whose title contains the text, e.g. `"AFTER IR"`, `"INTERFERENCE f"`, `"REGISTER COLORING"` |
 | `mwcc_explain.py <unit> <fn> --ir 2` | Also the IR after every IR optimizer pass (large) |
@@ -58,8 +61,27 @@ Reading it:
 - A node is coloured with the lowest free register of the class mask (`r0`, `r3`-`r12` for GPRs), and once none is free it claims a callee-saved one from `r31` down.
   "Taken" lists the registers its neighbours already held: to move a value to another register, change what is coloured before it or what lives beside it.
 - The colouring order is the reverse of the order in which the simplifier removed the nodes; in one simplify pass it removes them by ascending virtual register, so the highest number is coloured first.
+  "simplify pass 2" means the node still had too many neighbours in pass 1: it is coloured before every node of pass 1.
+  A "spill candidate" was removed when no node had few enough neighbours: the one with the lowest spill cost / degree goes first, so it is coloured late.
+- The declaration order search doesn't compile: reordering declarations only renumbers the named locals, so it replays the colouring (`tools/mwcc_colouring.py`) on the dumped graph with the new numbers.
+  `mwcc_colouring.py` has no command line: import it in a script to replay a report's graphs (`rounds`, `simulate`) with other numbers.
+  The replay reproduces the compiler on every colouring round of every unit, and its predictions held on all 32 orders compiled to check it, but compile the order it proposes before you keep it.
+  It moves each local only among the declarations of its own block, read from the source; if the source's declarations can't be matched to the locals, it says so and lets every local move anywhere.
+  It is skipped when the compiler spilled (more than one colouring round).
+- When no declaration order works, the creation order search names the one value that, numbered elsewhere, would give every register: temporaries are numbered in the order the compiler creates them, so it says which value the original created earlier or later ("created after X and before Y"), or kept in a named local, or computed as an expression instead of a named local.
+  When no single value does, it tries exchanging two values' numbers; a named local and a temp exchanged mean the original had the local's value as an expression and the temp's in a local.
+  It is a lead, not a prediction like the declaration order search: the rewrite that creates the values in that order can change the code too.
+  Not solved yet: in LoadSoundVolumeTables it named the loop's hoisted load of `SfxVolFileData` as kept in a local, and the local changed other code (22 wrong lines to 31); in DrawStuntModeCourseSelectWeatherFadeIn it named the inner index of the weather lookup as computed first, which its `TODO` had already tried as a `variant` local.
+- `;@N` after an instruction in a listing is the source line of the statement that generated it, and the summary shows it after "first set by"; values made by later passes (hoisted, CSE) have none.
+- `--diff` is for structural differences: it says which statement to rewrite, without `marker__` calls.
+  Our instructions carry their line from the compiler; an instruction that a later pass made (spill code, a peephole rewrite) gets the line of the instruction next to it in that pass's listing, marked `~`.
+  The original's instructions have no lines: an extra one is placed by the lines of the paired instructions around it.
+  Inlined code has the line of the call, and the prologue and epilogue have none.
+  Unlike `func_diff.py`, it pairs a bare address in the original (`lis r0, 0x800c`, where dtk found no relocation) with our symbol at that address, and compares branches by where they go, not by label number, so one extra label doesn't make every later branch differ; a branch to another place is marked "goes elsewhere".
+  The `structure` count of the summary pairs them the same way, so it can be lower than `func_diff.py`'s: wrMain's main has 56 wrong lines in the queue and 4 here.
+  The scheduler interleaves statements, so one statement can show up in several hunks, and a hunk can hold several statements.
 - The full report is in `build/GWRE01/explain/<unit>.<fn>.txt`.
-  The mapping to the original works only where the structure matches; with structural differences, fix those first (`func_diff.py`).
+  The register mapping works only where the structure matches; with structural differences, fix those first (`--diff` says where they are).
 
 ## Reversing the compiler's decisions
 

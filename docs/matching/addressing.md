@@ -34,7 +34,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A global base vs a local base**: `lwz rX, 0xNN(rBase)` everywhere in the target, but `addi rT, rBase, 0xNN; lwz rX, 0(rT)` in ours, means the target's base was a local or a parameter and ours is the global.
   The reverse means we added a local that the original didn't have.
 - **`addi rT, rBase, 0xNN` for a field of a table entry, kept across statements, means the source indexes the table every time.**
-  Seen here: `lbl_805A4640.dims[skeleton].unk28` in each statement gave the original's `addi` bases for 0x28, 0x34 and 0x3C, where a `dims` pointer local loads `0x28(r3)` directly (InitRiderJointsFromPoseMaybe, 132 wrong lines to 0; FillRiderJointsFromPoseMaybe with `JetSkis[playerId]` in place of a `jetSki` local, 140 to 8).
+  Seen here: `RiderSkeletonDims.dims[skeleton].handLength` in each statement gave the original's `addi` bases for 0x28, 0x34 and 0x3C, where a `dims` pointer local loads `0x28(r3)` directly (InitRiderJointsFromPoseMaybe, 132 wrong lines to 0; FillRiderJointsFromPoseMaybe with `JetSkis[playerId]` in place of a `jetSki` local, 140 to 8).
   `T* p = &Global;` propagates back into the global, so it doesn't help.
 - **`li rN, Sym@sda21` at the top of a function, copied with `addi r4, rN, 0` for each call that takes it, is a pointer local to the global**, where `&Sym` written at each call gives a `li r4, Sym@sda21` there.
   Seen here: `blendSlot = &lbl_80690878;` passed to two calls (BuildRegularPoseDolphinMode, 16 wrong lines to 12, the rest frame).

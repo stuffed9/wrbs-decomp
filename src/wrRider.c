@@ -273,12 +273,12 @@ void SetRiderJointModesForAnim(s32 playerId, RiderAnim anim) {
 
     jetSki->simulateHandlebar = IS_UNUSED_ANIM(anim) ? FALSE : TRUE;
     if (anim == ANIM_FALLEN || anim == ANIM_HOLD_ON || anim == ANIM_STANDING || (anim >= ANIM_UNUSED_26 && anim <= ANIM_UNUSED_29)) {
-        for (joint = &jetSki->riderJoints[20]; joint >= jetSki->riderJoints; joint--) {
+        for (joint = &jetSki->riderJoints[JOINT_RIGHT_TOE]; joint >= jetSki->riderJoints; joint--) {
             joint->mode = 0;
         }
         jetSki->holdOnFrames = anim == ANIM_HOLD_ON ? 0 : jetSki->holdOnFrames;
     } else {
-        for (joint = &jetSki->riderJoints[20]; joint >= jetSki->riderJoints; joint--) {
+        for (joint = &jetSki->riderJoints[JOINT_RIGHT_TOE]; joint >= jetSki->riderJoints; joint--) {
             joint->mode = 1;
         }
     }
@@ -287,35 +287,35 @@ void SetRiderJointModesForAnim(s32 playerId, RiderAnim anim) {
     case ANIM_REGULAR:
     case ANIM_33:
         if (jetSki->dolphinMode != 0) {
-            jetSki->riderJoints[17].mode = 0;
-            jetSki->riderJoints[9].mode = 0;
-            jetSki->riderJoints[4].mode = 0;
-            jetSki->riderJoints[16].mode = 0;
-            jetSki->riderJoints[8].mode = 0;
+            jetSki->riderJoints[JOINT_RIGHT_HIP].mode = 0;
+            jetSki->riderJoints[JOINT_LEFT_HIP].mode = 0;
+            jetSki->riderJoints[JOINT_PELVIS].mode = 0;
+            jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode = 0;
+            jetSki->riderJoints[JOINT_LEFT_FINGERS].mode = 0;
         }
         break;
     case ANIM_HOLD_ON:
-        jetSki->riderJoints[4].mode = 5;
-        jetSki->riderJoints[17].mode = 5;
-        jetSki->riderJoints[9].mode = 5;
-        jetSki->riderJoints[13].mode = 5;
-        jetSki->riderJoints[5].mode = 5;
-        jetSki->riderJoints[8].mode = 2;
-        jetSki->riderJoints[16].mode = 3;
+        jetSki->riderJoints[JOINT_PELVIS].mode = 5;
+        jetSki->riderJoints[JOINT_RIGHT_HIP].mode = 5;
+        jetSki->riderJoints[JOINT_LEFT_HIP].mode = 5;
+        jetSki->riderJoints[JOINT_RIGHT_SHOULDER].mode = 5;
+        jetSki->riderJoints[JOINT_LEFT_SHOULDER].mode = 5;
+        jetSki->riderJoints[JOINT_LEFT_FINGERS].mode = 2;
+        jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode = 3;
         break;
     case ANIM_IDLE:
-        jetSki->riderJoints[20].mode = 0;
-        jetSki->riderJoints[19].mode = 0;
-        jetSki->riderJoints[12].mode = 0;
-        jetSki->riderJoints[11].mode = 0;
-        jetSki->riderJoints[8].mode = 2;
-        jetSki->riderJoints[16].mode = 3;
+        jetSki->riderJoints[JOINT_RIGHT_TOE].mode = 0;
+        jetSki->riderJoints[JOINT_RIGHT_ANKLE].mode = 0;
+        jetSki->riderJoints[JOINT_LEFT_TOE].mode = 0;
+        jetSki->riderJoints[JOINT_LEFT_ANKLE].mode = 0;
+        jetSki->riderJoints[JOINT_LEFT_FINGERS].mode = 2;
+        jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode = 3;
         break;
     case ANIM_HANDSTAND:
-        jetSki->riderJoints[16].mode = 0;
-        jetSki->riderJoints[8].mode = 0;
-        jetSki->riderJoints[17].mode = 0;
-        jetSki->riderJoints[9].mode = 0;
+        jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode = 0;
+        jetSki->riderJoints[JOINT_LEFT_FINGERS].mode = 0;
+        jetSki->riderJoints[JOINT_RIGHT_HIP].mode = 0;
+        jetSki->riderJoints[JOINT_LEFT_HIP].mode = 0;
         jetSki->simulateHandlebar = FALSE;
         break;
     case ANIM_STANDING:
@@ -323,68 +323,68 @@ void SetRiderJointModesForAnim(s32 playerId, RiderAnim anim) {
         break;
     case ANIM_GET_UP_FAST:
     case ANIM_GET_UP_STRUGGLE:
-        jetSki->riderJoints[16].mode = 0;
-        jetSki->riderJoints[8].mode = 0;
-        jetSki->riderJoints[18].mode = 0;
-        jetSki->riderJoints[20].mode = 0;
-        jetSki->riderJoints[19].mode = 0;
-        jetSki->riderJoints[17].mode = 0;
-        jetSki->riderJoints[10].mode = 0;
-        jetSki->riderJoints[12].mode = 0;
-        jetSki->riderJoints[11].mode = 0;
-        jetSki->riderJoints[9].mode = 0;
-        jetSki->riderJoints[4].mode = 0;
-        jetSki->riderJoints[1].mode = 0;
-        jetSki->riderJoints[0].mode = 0;
+        jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode = 0;
+        jetSki->riderJoints[JOINT_LEFT_FINGERS].mode = 0;
+        jetSki->riderJoints[JOINT_RIGHT_KNEE].mode = 0;
+        jetSki->riderJoints[JOINT_RIGHT_TOE].mode = 0;
+        jetSki->riderJoints[JOINT_RIGHT_ANKLE].mode = 0;
+        jetSki->riderJoints[JOINT_RIGHT_HIP].mode = 0;
+        jetSki->riderJoints[JOINT_LEFT_KNEE].mode = 0;
+        jetSki->riderJoints[JOINT_LEFT_TOE].mode = 0;
+        jetSki->riderJoints[JOINT_LEFT_ANKLE].mode = 0;
+        jetSki->riderJoints[JOINT_LEFT_HIP].mode = 0;
+        jetSki->riderJoints[JOINT_PELVIS].mode = 0;
+        jetSki->riderJoints[JOINT_HEAD].mode = 0;
+        jetSki->riderJoints[JOINT_HEAD_FRONT].mode = 0;
         break;
     case ANIM_CELEBRATE:
-        jetSki->riderJoints[20].mode = 0;
-        jetSki->riderJoints[19].mode = 0;
-        jetSki->riderJoints[12].mode = 0;
-        jetSki->riderJoints[11].mode = 0;
-        jetSki->riderJoints[16].mode = 3;
+        jetSki->riderJoints[JOINT_RIGHT_TOE].mode = 0;
+        jetSki->riderJoints[JOINT_RIGHT_ANKLE].mode = 0;
+        jetSki->riderJoints[JOINT_LEFT_TOE].mode = 0;
+        jetSki->riderJoints[JOINT_LEFT_ANKLE].mode = 0;
+        jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode = 3;
         break;
     case ANIM_COWBOY:
     case ANIM_BULLET:
         jetSki->simulateHandlebar = FALSE;
-        jetSki->riderJoints[15].mode = 0;
-        jetSki->riderJoints[7].mode = 0;
+        jetSki->riderJoints[JOINT_RIGHT_WRIST].mode = 0;
+        jetSki->riderJoints[JOINT_LEFT_WRIST].mode = 0;
         // fallthrough
     case ANIM_BACKWARDS:
     case ANIM_FLIP_SUB:
-        jetSki->riderJoints[17].mode = 0;
-        jetSki->riderJoints[9].mode = 0;
-        jetSki->riderJoints[4].mode = 0;
-        jetSki->riderJoints[18].mode = 0;
-        jetSki->riderJoints[10].mode = 0;
+        jetSki->riderJoints[JOINT_RIGHT_HIP].mode = 0;
+        jetSki->riderJoints[JOINT_LEFT_HIP].mode = 0;
+        jetSki->riderJoints[JOINT_PELVIS].mode = 0;
+        jetSki->riderJoints[JOINT_RIGHT_KNEE].mode = 0;
+        jetSki->riderJoints[JOINT_LEFT_KNEE].mode = 0;
         break;
     case ANIM_CELEBRATE_BIG:
-        jetSki->riderJoints[20].mode = 0;
-        jetSki->riderJoints[19].mode = 0;
-        jetSki->riderJoints[12].mode = 0;
-        jetSki->riderJoints[11].mode = 0;
+        jetSki->riderJoints[JOINT_RIGHT_TOE].mode = 0;
+        jetSki->riderJoints[JOINT_RIGHT_ANKLE].mode = 0;
+        jetSki->riderJoints[JOINT_LEFT_TOE].mode = 0;
+        jetSki->riderJoints[JOINT_LEFT_ANKLE].mode = 0;
         break;
     case ANIM_SAD:
-        jetSki->riderJoints[20].mode = 0;
-        jetSki->riderJoints[19].mode = 0;
-        jetSki->riderJoints[12].mode = 0;
-        jetSki->riderJoints[11].mode = 0;
-        jetSki->riderJoints[16].mode = 3;
+        jetSki->riderJoints[JOINT_RIGHT_TOE].mode = 0;
+        jetSki->riderJoints[JOINT_RIGHT_ANKLE].mode = 0;
+        jetSki->riderJoints[JOINT_LEFT_TOE].mode = 0;
+        jetSki->riderJoints[JOINT_LEFT_ANKLE].mode = 0;
+        jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode = 3;
         break;
     case ANIM_RETIRE:
-        jetSki->riderJoints[18].mode = 0;
-        jetSki->riderJoints[20].mode = 0;
-        jetSki->riderJoints[19].mode = 0;
-        jetSki->riderJoints[10].mode = 0;
-        jetSki->riderJoints[12].mode = 0;
-        jetSki->riderJoints[11].mode = 0;
+        jetSki->riderJoints[JOINT_RIGHT_KNEE].mode = 0;
+        jetSki->riderJoints[JOINT_RIGHT_TOE].mode = 0;
+        jetSki->riderJoints[JOINT_RIGHT_ANKLE].mode = 0;
+        jetSki->riderJoints[JOINT_LEFT_KNEE].mode = 0;
+        jetSki->riderJoints[JOINT_LEFT_TOE].mode = 0;
+        jetSki->riderJoints[JOINT_LEFT_ANKLE].mode = 0;
         break;
     case ANIM_HEEL_CLICKER:
-        jetSki->riderJoints[16].mode = 0;
-        jetSki->riderJoints[8].mode = 0;
-        jetSki->riderJoints[17].mode = 0;
-        jetSki->riderJoints[9].mode = 0;
-        jetSki->riderJoints[4].mode = 0;
+        jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode = 0;
+        jetSki->riderJoints[JOINT_LEFT_FINGERS].mode = 0;
+        jetSki->riderJoints[JOINT_RIGHT_HIP].mode = 0;
+        jetSki->riderJoints[JOINT_LEFT_HIP].mode = 0;
+        jetSki->riderJoints[JOINT_PELVIS].mode = 0;
         jetSki->simulateHandlebar = FALSE;
         break;
     }
@@ -471,12 +471,12 @@ void UpdateRiderJointSpringsMaybe(s32 playerId) {
         pinned = 0;
     }
 
-    for (joint = &jetSki->riderJoints[20]; joint >= jetSki->riderJoints; joint--) {
+    for (joint = &jetSki->riderJoints[JOINT_RIGHT_TOE]; joint >= jetSki->riderJoints; joint--) {
         if (pinned) {
             if (joint->mode == 2) {
-                joint->pos = jetSki->riderJoints[24].pos;
+                joint->pos = jetSki->riderJoints[JOINT_LEFT_GRIP].pos;
             } else if (joint->mode == 3) {
-                joint->pos = jetSki->riderJoints[25].pos;
+                joint->pos = jetSki->riderJoints[JOINT_RIGHT_GRIP].pos;
             } else {
                 joint->pos = joint->targetPos;
             }
@@ -516,7 +516,7 @@ void UpdateRiderJointSpringsMaybe(s32 playerId) {
             }
             if (jetSki->anim == ANIM_BACKWARDS || jetSki->anim == ANIM_FLIP_SUB || jetSki->dolphinMode == 1) {
                 k *= 0.7f;
-                if (joint == &jetSki->riderJoints[3]) {
+                if (joint == &jetSki->riderJoints[JOINT_SPINE]) {
                     k *= 0.4f;
                 }
             }
@@ -526,10 +526,10 @@ void UpdateRiderJointSpringsMaybe(s32 playerId) {
             joint->pos.z += dz + k * upZ;
             break;
         case 2:
-            joint->pos = jetSki->riderJoints[24].pos;
+            joint->pos = jetSki->riderJoints[JOINT_LEFT_GRIP].pos;
             break;
         case 3:
-            joint->pos = jetSki->riderJoints[25].pos;
+            joint->pos = jetSki->riderJoints[JOINT_RIGHT_GRIP].pos;
             break;
         case 4:
         case 5:
@@ -596,7 +596,7 @@ void RelaxRiderJointLinks(s32 playerId) {
         iterations = 1;
     }
     for (; iterations != 0; iterations--) {
-        for (joint = &jetSki->riderJoints[20]; joint >= jetSki->riderJoints; joint--) {
+        for (joint = &jetSki->riderJoints[JOINT_RIGHT_TOE]; joint >= jetSki->riderJoints; joint--) {
             joint->delta.x = joint->delta.y = joint->delta.z = 0.0f;
         }
         for (link = &jetSki->riderLinks[23]; link >= jetSki->riderLinks; link--) {
@@ -631,7 +631,7 @@ void RelaxRiderJointLinks(s32 playerId) {
                 }
             }
         }
-        for (joint = &jetSki->riderJoints[20]; joint >= jetSki->riderJoints; joint--) {
+        for (joint = &jetSki->riderJoints[JOINT_RIGHT_TOE]; joint >= jetSki->riderJoints; joint--) {
             joint->pos.x += joint->delta.x;
             joint->pos.y += joint->delta.y;
             joint->pos.z += joint->delta.z;
@@ -680,7 +680,7 @@ void UpdateRiderSwayAndLeanMaybe(s32 playerId) {
 }
 
 // TODO: 72 lines left with symbols masked, float registers only: every instruction is in the original's order,
-// but the original also saves f27 (for joint 22's z, in the frame slot that is alignment padding in ours) and
+// but the original also saves f27 (for the steering column joint's z, in the frame slot that is alignment padding in ours) and
 // keeps the m cross-product temps in f28-f31. Tried: the order of the d/a/b/n/m blocks and of dx/dy/dz,
 // rewrite_search (nothing below 72), 5 minutes of the permuter (only logic changes).
 void SolveHandlebarPoleJointsMaybe(s32 playerId) {
@@ -705,21 +705,21 @@ void SolveHandlebarPoleJointsMaybe(s32 playerId) {
     f32 ay;
     f32 ax;
 
-    jetSki->riderJoints[21].pos = jetSki->riderJoints[21].targetPos;
-    jetSki->riderJoints[26].pos = jetSki->riderJoints[26].targetPos;
-    jetSki->riderJoints[22].pos = jetSki->riderJoints[22].targetPos;
+    jetSki->riderJoints[JOINT_JETSKI].pos = jetSki->riderJoints[JOINT_JETSKI].targetPos;
+    jetSki->riderJoints[JOINT_JETSKI_FRONT].pos = jetSki->riderJoints[JOINT_JETSKI_FRONT].targetPos;
+    jetSki->riderJoints[JOINT_STEERING_COLUMN].pos = jetSki->riderJoints[JOINT_STEERING_COLUMN].targetPos;
     switch (jetSki->simulateHandlebar) {
     case 0:
-        jetSki->riderJoints[23].pos = jetSki->riderJoints[23].targetPos;
-        jetSki->riderJoints[24].pos = jetSki->riderJoints[24].targetPos;
-        jetSki->riderJoints[25].pos = jetSki->riderJoints[25].targetPos;
+        jetSki->riderJoints[JOINT_HANDLEBAR].pos = jetSki->riderJoints[JOINT_HANDLEBAR].targetPos;
+        jetSki->riderJoints[JOINT_LEFT_GRIP].pos = jetSki->riderJoints[JOINT_LEFT_GRIP].targetPos;
+        jetSki->riderJoints[JOINT_RIGHT_GRIP].pos = jetSki->riderJoints[JOINT_RIGHT_GRIP].targetPos;
         break;
     case 1:
-        dx = jetSki->riderJoints[23].targetPos.x - jetSki->riderJoints[23].pos.x;
-        dy = jetSki->riderJoints[23].targetPos.y - jetSki->riderJoints[23].pos.y;
-        dz = jetSki->riderJoints[23].targetPos.z - jetSki->riderJoints[23].pos.z;
-        if ((k = jetSki->upDir.x * jetSki->riderJoints[23].delta.x + jetSki->upDir.y * jetSki->riderJoints[23].delta.y +
-                 jetSki->upDir.z * jetSki->riderJoints[23].delta.z) < 0.0f) {
+        dx = jetSki->riderJoints[JOINT_HANDLEBAR].targetPos.x - jetSki->riderJoints[JOINT_HANDLEBAR].pos.x;
+        dy = jetSki->riderJoints[JOINT_HANDLEBAR].targetPos.y - jetSki->riderJoints[JOINT_HANDLEBAR].pos.y;
+        dz = jetSki->riderJoints[JOINT_HANDLEBAR].targetPos.z - jetSki->riderJoints[JOINT_HANDLEBAR].pos.z;
+        if ((k = jetSki->upDir.x * jetSki->riderJoints[JOINT_HANDLEBAR].delta.x + jetSki->upDir.y * jetSki->riderJoints[JOINT_HANDLEBAR].delta.y +
+                 jetSki->upDir.z * jetSki->riderJoints[JOINT_HANDLEBAR].delta.z) < 0.0f) {
             k *= 0.8f;
         } else {
             k *= 0.0f;
@@ -728,22 +728,22 @@ void SolveHandlebarPoleJointsMaybe(s32 playerId) {
         if (k < -3.0f) {
             k = -3.0f;
         }
-        jetSki->riderJoints[23].pos.x += dx + k * jetSki->upDir.x;
-        jetSki->riderJoints[23].pos.y += dy + k * jetSki->upDir.y;
-        jetSki->riderJoints[23].pos.z += dz + k * jetSki->upDir.z;
+        jetSki->riderJoints[JOINT_HANDLEBAR].pos.x += dx + k * jetSki->upDir.x;
+        jetSki->riderJoints[JOINT_HANDLEBAR].pos.y += dy + k * jetSki->upDir.y;
+        jetSki->riderJoints[JOINT_HANDLEBAR].pos.z += dz + k * jetSki->upDir.z;
         break;
     }
 
     if (jetSki->simulateHandlebar != 0) {
-        dx = jetSki->riderJoints[23].pos.x - jetSki->riderJoints[22].pos.x;
-        dy = jetSki->riderJoints[23].pos.y - jetSki->riderJoints[22].pos.y;
-        dz = jetSki->riderJoints[23].pos.z - jetSki->riderJoints[22].pos.z;
-        ax = jetSki->riderJoints[22].pos.x - jetSki->riderJoints[26].pos.x;
-        ay = jetSki->riderJoints[22].pos.y - jetSki->riderJoints[26].pos.y;
-        az = jetSki->riderJoints[22].pos.z - jetSki->riderJoints[26].pos.z;
-        bx = jetSki->riderJoints[26].pos.x - jetSki->riderJoints[21].pos.x;
-        by = jetSki->riderJoints[26].pos.y - jetSki->riderJoints[21].pos.y;
-        bz = jetSki->riderJoints[26].pos.z - jetSki->riderJoints[21].pos.z;
+        dx = jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x;
+        dy = jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y;
+        dz = jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z;
+        ax = jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x - jetSki->riderJoints[JOINT_JETSKI_FRONT].pos.x;
+        ay = jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y - jetSki->riderJoints[JOINT_JETSKI_FRONT].pos.y;
+        az = jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z - jetSki->riderJoints[JOINT_JETSKI_FRONT].pos.z;
+        bx = jetSki->riderJoints[JOINT_JETSKI_FRONT].pos.x - jetSki->riderJoints[JOINT_JETSKI].pos.x;
+        by = jetSki->riderJoints[JOINT_JETSKI_FRONT].pos.y - jetSki->riderJoints[JOINT_JETSKI].pos.y;
+        bz = jetSki->riderJoints[JOINT_JETSKI_FRONT].pos.z - jetSki->riderJoints[JOINT_JETSKI].pos.z;
         nx = ay * bz - az * by;
         ny = az * bx - ax * bz;
         nz = ax * by - ay * bx;
@@ -752,9 +752,9 @@ void SolveHandlebarPoleJointsMaybe(s32 playerId) {
         mz = bx * ny - by * nx;
         if (dx * mx + dy * my + dz * mz < 0.0f) {
             if (dx * bx + dy * by + dz * bz < 0.0f) {
-                len = -lbl_805A4640.dims[skeleton].unk38;
+                len = -RiderSkeletonDims.dims[skeleton].steeringColumnLength;
             } else {
-                len = lbl_805A4640.dims[skeleton].unk38;
+                len = RiderSkeletonDims.dims[skeleton].steeringColumnLength;
             }
         } else {
             len = 1.0f / sqrtf(nx * nx + ny * ny + nz * nz);
@@ -762,27 +762,27 @@ void SolveHandlebarPoleJointsMaybe(s32 playerId) {
             ny *= len;
             nz *= len;
             dot = dx * nx + dy * ny + dz * nz;
-            jetSki->riderJoints[23].pos.x = jetSki->riderJoints[22].pos.x + (dx - dot * nx);
-            jetSki->riderJoints[23].pos.y = jetSki->riderJoints[22].pos.y + (dy - dot * ny);
-            jetSki->riderJoints[23].pos.z = jetSki->riderJoints[22].pos.z + (dz - dot * nz);
-            bx = jetSki->riderJoints[23].pos.x - jetSki->riderJoints[22].pos.x;
-            by = jetSki->riderJoints[23].pos.y - jetSki->riderJoints[22].pos.y;
-            bz = jetSki->riderJoints[23].pos.z - jetSki->riderJoints[22].pos.z;
-            len = lbl_805A4640.dims[skeleton].unk38;
+            jetSki->riderJoints[JOINT_HANDLEBAR].pos.x = jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x + (dx - dot * nx);
+            jetSki->riderJoints[JOINT_HANDLEBAR].pos.y = jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y + (dy - dot * ny);
+            jetSki->riderJoints[JOINT_HANDLEBAR].pos.z = jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z + (dz - dot * nz);
+            bx = jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x;
+            by = jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y;
+            bz = jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z;
+            len = RiderSkeletonDims.dims[skeleton].steeringColumnLength;
         }
         len /= sqrtf(bx * bx + by * by + bz * bz);
-        jetSki->riderJoints[23].pos.x = jetSki->riderJoints[22].pos.x + len * bx;
-        jetSki->riderJoints[23].pos.y = jetSki->riderJoints[22].pos.y + len * by;
-        jetSki->riderJoints[23].pos.z = jetSki->riderJoints[22].pos.z + len * bz;
-        dx = jetSki->riderJoints[23].pos.x - jetSki->riderJoints[23].targetPos.x;
-        dy = jetSki->riderJoints[23].pos.y - jetSki->riderJoints[23].targetPos.y;
-        dz = jetSki->riderJoints[23].pos.z - jetSki->riderJoints[23].targetPos.z;
-        jetSki->riderJoints[24].pos.x = jetSki->riderJoints[24].targetPos.x + dx;
-        jetSki->riderJoints[24].pos.y = jetSki->riderJoints[24].targetPos.y + dy;
-        jetSki->riderJoints[24].pos.z = jetSki->riderJoints[24].targetPos.z + dz;
-        jetSki->riderJoints[25].pos.x = jetSki->riderJoints[25].targetPos.x + dx;
-        jetSki->riderJoints[25].pos.y = jetSki->riderJoints[25].targetPos.y + dy;
-        jetSki->riderJoints[25].pos.z = jetSki->riderJoints[25].targetPos.z + dz;
+        jetSki->riderJoints[JOINT_HANDLEBAR].pos.x = jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x + len * bx;
+        jetSki->riderJoints[JOINT_HANDLEBAR].pos.y = jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y + len * by;
+        jetSki->riderJoints[JOINT_HANDLEBAR].pos.z = jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z + len * bz;
+        dx = jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - jetSki->riderJoints[JOINT_HANDLEBAR].targetPos.x;
+        dy = jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - jetSki->riderJoints[JOINT_HANDLEBAR].targetPos.y;
+        dz = jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - jetSki->riderJoints[JOINT_HANDLEBAR].targetPos.z;
+        jetSki->riderJoints[JOINT_LEFT_GRIP].pos.x = jetSki->riderJoints[JOINT_LEFT_GRIP].targetPos.x + dx;
+        jetSki->riderJoints[JOINT_LEFT_GRIP].pos.y = jetSki->riderJoints[JOINT_LEFT_GRIP].targetPos.y + dy;
+        jetSki->riderJoints[JOINT_LEFT_GRIP].pos.z = jetSki->riderJoints[JOINT_LEFT_GRIP].targetPos.z + dz;
+        jetSki->riderJoints[JOINT_RIGHT_GRIP].pos.x = jetSki->riderJoints[JOINT_RIGHT_GRIP].targetPos.x + dx;
+        jetSki->riderJoints[JOINT_RIGHT_GRIP].pos.y = jetSki->riderJoints[JOINT_RIGHT_GRIP].targetPos.y + dy;
+        jetSki->riderJoints[JOINT_RIGHT_GRIP].pos.z = jetSki->riderJoints[JOINT_RIGHT_GRIP].targetPos.z + dz;
     }
 }
 
@@ -917,8 +917,8 @@ void UpdateRiderPoseAndJoints(s32 playerId) {
     RiderJoint* joint;
     PoseSlot* pose;
     Vec root;
-    Vec gripA;
-    Vec gripB;
+    Vec hipA;
+    Vec hipB;
     s32 blendA;
     s32 blendB;
     PAD_STACK(8);
@@ -952,15 +952,15 @@ void UpdateRiderPoseAndJoints(s32 playerId) {
     }
 
     FillRiderJointsFromPoseMaybe(playerId, &jetSki->poseSlots[jetSki->poseSlotCur], jetSki->riderJoints);
-    root.x = jetSki->riderJoints[4].targetPos.x;
-    root.y = jetSki->riderJoints[4].targetPos.y;
-    root.z = jetSki->riderJoints[4].targetPos.z;
-    gripA.x = jetSki->riderJoints[9].targetPos.x;
-    gripA.y = jetSki->riderJoints[9].targetPos.y;
-    gripA.z = jetSki->riderJoints[9].targetPos.z;
-    gripB.x = jetSki->riderJoints[17].targetPos.x;
-    gripB.y = jetSki->riderJoints[17].targetPos.y;
-    gripB.z = jetSki->riderJoints[17].targetPos.z;
+    root.x = jetSki->riderJoints[JOINT_PELVIS].targetPos.x;
+    root.y = jetSki->riderJoints[JOINT_PELVIS].targetPos.y;
+    root.z = jetSki->riderJoints[JOINT_PELVIS].targetPos.z;
+    hipA.x = jetSki->riderJoints[JOINT_LEFT_HIP].targetPos.x;
+    hipA.y = jetSki->riderJoints[JOINT_LEFT_HIP].targetPos.y;
+    hipA.z = jetSki->riderJoints[JOINT_LEFT_HIP].targetPos.z;
+    hipB.x = jetSki->riderJoints[JOINT_RIGHT_HIP].targetPos.x;
+    hipB.y = jetSki->riderJoints[JOINT_RIGHT_HIP].targetPos.y;
+    hipB.z = jetSki->riderJoints[JOINT_RIGHT_HIP].targetPos.z;
     SolveHandlebarPoleJointsMaybe(playerId);
     if (jetSki->crouchDipFactor < 1.0f) {
         if (jetSki->input.held & 0x200) {
@@ -971,14 +971,14 @@ void UpdateRiderPoseAndJoints(s32 playerId) {
     }
     UpdateRiderJointSpringsMaybe(playerId);
     if (jetSki->anim == ANIM_REGULAR || jetSki->anim == ANIM_IDLE) {
-        PullTorsoWhenArmsOverstretchedMaybe(jetSki);
-        PinHandToPoseAtLowSpeedMaybe(jetSki);
+        LowerTorsoWhenLegsOverstretchedMaybe(jetSki);
+        PinLeftFootToPoseAtLowSpeedMaybe(jetSki);
     }
     RelaxRiderJointLinks(playerId);
-    SolveArmElbowsMaybe(jetSki, &root, &gripA, &gripB);
+    SolveKneesMaybe(jetSki, &root, &hipA, &hipB);
 
     FillRiderJointsFromPoseMaybe(playerId, &jetSki->poseSlots[jetSki->poseSlotPrev], jetSki->riderJoints);
-    for (joint = &jetSki->riderJoints[26]; joint >= jetSki->riderJoints; joint--) {
+    for (joint = &jetSki->riderJoints[JOINT_JETSKI_FRONT]; joint >= jetSki->riderJoints; joint--) {
         joint->delta.x = joint->pos.x - joint->targetPos.x;
         joint->delta.y = joint->pos.y - joint->targetPos.y;
         joint->delta.z = joint->pos.z - joint->targetPos.z;

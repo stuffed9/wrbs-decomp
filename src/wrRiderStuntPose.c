@@ -24,17 +24,17 @@ extern f32 lbl_802BCC68[8];
 
 void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 eventFrame, f32 lean);
 
-#define DIMS lbl_805A4640.dims[skeleton]
+#define DIMS RiderSkeletonDims.dims[skeleton]
 
-// The standing stunt: the chest leans with the side slip and keeps less of its height along the jetski's up
-// direction with the vertical sway, then the arms and legs are solved again.
-// TODO: nonmatching, about 150 wrong lines: the chest block at the top is scheduled and coloured differently
+// The standing stunt: the pelvis leans with the side slip and keeps less of its height along the jetski's up
+// direction with the vertical sway, then the legs and arms are solved again.
+// TODO: nonmatching, about 150 wrong lines: the pelvis block at the top is scheduled and coloured differently
 // (the original keeps oldX, the position and the up direction in f27-f31), and track takes a saved GPR above
 // slot and frame (r26) where the original gives it r20, which shifts slot and frame down by one.
 // No declaration position of track or i changes that, nor a numTracks local, nor the arrays declared last;
 // reusing playerId for track gives the original's slot and frame registers (152 to 118), but isn't plausible.
 // trackIds[i] at each use instead of track fixes slot and frame too (146) but reloads it after each call.
-// In the chest block the original gives lean and k volatile registers (f10, f6) where ours gives them f31 and
+// In the pelvis block the original gives lean and k volatile registers (f10, f6) where ours gives them f31 and
 // f26; locals for the position, lean and k inline, or k as a later web of t didn't fix it.
 // The u8 _[16] is unexplained frame space between the declarations and trackIds: no scalar local declared
 // there fills any of it.
@@ -43,7 +43,7 @@ s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     s32 track;
     s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
     u8 _[16];
-    s32 trackIds[7] = { 8, 9, 10, 13, 16, 12, 15 };
+    s32 trackIds[7] = { BONE_CHEST, BONE_NECK, BONE_HEAD, BONE_LEFT_UPPER_ARM, BONE_RIGHT_UPPER_ARM, BONE_LEFT_FOREARM, BONE_RIGHT_FOREARM };
     AnimData* animData = RiderAnimSets[skeleton][ANIM_STANDING];
     BoneFrame full;
     BoneFrame yawOnly;
@@ -73,9 +73,9 @@ s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     f32 t;
 
     nextFrame = SampleAnimFrameToPoseSlot(playerId, slot, anim, frame);
-    oldX = slot->bones[6].pos.x;
-    oldY = slot->bones[6].pos.y;
-    oldZ = slot->bones[6].pos.z;
+    oldX = slot->bones[BONE_PELVIS].pos.x;
+    oldY = slot->bones[BONE_PELVIS].pos.y;
+    oldZ = slot->bones[BONE_PELVIS].pos.z;
     dx = oldX - jetSki->position.x;
     dy = oldY - jetSki->position.y;
     dz = oldZ - jetSki->position.z;
@@ -85,58 +85,58 @@ s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));
     y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));
     z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));
-    slot->bones[6].pos.x = x;
+    slot->bones[BONE_PELVIS].pos.x = x;
     moveX = x - oldX;
     moveY = y - oldY;
     moveZ = z - oldZ;
-    slot->bones[6].pos.y = y;
-    slot->bones[6].pos.z = z;
-    slot->bones[7].pos.x = x;
-    slot->bones[7].pos.y = y;
-    slot->bones[7].pos.z = z;
-    slot->bones[2].pos.x += moveX;
-    slot->bones[2].pos.y += moveY;
-    slot->bones[2].pos.z += moveZ;
-    slot->bones[5].pos.x += moveX;
-    slot->bones[5].pos.y += moveY;
-    slot->bones[5].pos.z += moveZ;
+    slot->bones[BONE_PELVIS].pos.y = y;
+    slot->bones[BONE_PELVIS].pos.z = z;
+    slot->bones[BONE_ABDOMEN].pos.x = x;
+    slot->bones[BONE_ABDOMEN].pos.y = y;
+    slot->bones[BONE_ABDOMEN].pos.z = z;
+    slot->bones[BONE_LEFT_THIGH].pos.x += moveX;
+    slot->bones[BONE_LEFT_THIGH].pos.y += moveY;
+    slot->bones[BONE_LEFT_THIGH].pos.z += moveZ;
+    slot->bones[BONE_RIGHT_THIGH].pos.x += moveX;
+    slot->bones[BONE_RIGHT_THIGH].pos.y += moveY;
+    slot->bones[BONE_RIGHT_THIGH].pos.z += moveZ;
 
-    // The arms, bent towards the up direction of the shoulders
-    SolveTwoBoneIkMaybe(&slot->bones[1].pos.x, &slot->bones[1].pos.y, &slot->bones[1].pos.z, slot->bones[2].pos.x,
-                        slot->bones[2].pos.y, slot->bones[2].pos.z, slot->bones[0].pos.x, slot->bones[0].pos.y,
-                        slot->bones[0].pos.z, DIMS.unk2C * DIMS.unk2C, DIMS.unk30 * DIMS.unk30, slot->bones[2].up.x,
-                        slot->bones[2].up.y, slot->bones[2].up.z);
-    SolveTwoBoneIkMaybe(&slot->bones[4].pos.x, &slot->bones[4].pos.y, &slot->bones[4].pos.z, slot->bones[5].pos.x,
-                        slot->bones[5].pos.y, slot->bones[5].pos.z, slot->bones[3].pos.x, slot->bones[3].pos.y,
-                        slot->bones[3].pos.z, DIMS.unk2C * DIMS.unk2C, DIMS.unk30 * DIMS.unk30, slot->bones[5].up.x,
-                        slot->bones[5].up.y, slot->bones[5].up.z);
-    VEC3_SUB(slot->bones[2].dir, slot->bones[1].pos, slot->bones[2].pos);
-    VEC3_SUB(slot->bones[5].dir, slot->bones[4].pos, slot->bones[5].pos);
-    VEC3_SUB(slot->bones[1].dir, slot->bones[0].pos, slot->bones[1].pos);
-    VEC3_SUB(slot->bones[4].dir, slot->bones[3].pos, slot->bones[4].pos);
-    OrthonormalizeBoneFrame(&slot->bones[2]);
-    OrthonormalizeBoneFrame(&slot->bones[5]);
-    OrthonormalizeBoneFrame(&slot->bones[1]);
-    OrthonormalizeBoneFrame(&slot->bones[4]);
+    // The legs, bent towards the up direction of the thighs
+    SolveTwoBoneIkMaybe(&slot->bones[BONE_LEFT_SHIN].pos.x, &slot->bones[BONE_LEFT_SHIN].pos.y, &slot->bones[BONE_LEFT_SHIN].pos.z, slot->bones[BONE_LEFT_THIGH].pos.x,
+                        slot->bones[BONE_LEFT_THIGH].pos.y, slot->bones[BONE_LEFT_THIGH].pos.z, slot->bones[BONE_LEFT_FOOT].pos.x, slot->bones[BONE_LEFT_FOOT].pos.y,
+                        slot->bones[BONE_LEFT_FOOT].pos.z, DIMS.thighLength * DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, slot->bones[BONE_LEFT_THIGH].up.x,
+                        slot->bones[BONE_LEFT_THIGH].up.y, slot->bones[BONE_LEFT_THIGH].up.z);
+    SolveTwoBoneIkMaybe(&slot->bones[BONE_RIGHT_SHIN].pos.x, &slot->bones[BONE_RIGHT_SHIN].pos.y, &slot->bones[BONE_RIGHT_SHIN].pos.z, slot->bones[BONE_RIGHT_THIGH].pos.x,
+                        slot->bones[BONE_RIGHT_THIGH].pos.y, slot->bones[BONE_RIGHT_THIGH].pos.z, slot->bones[BONE_RIGHT_FOOT].pos.x, slot->bones[BONE_RIGHT_FOOT].pos.y,
+                        slot->bones[BONE_RIGHT_FOOT].pos.z, DIMS.thighLength * DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, slot->bones[BONE_RIGHT_THIGH].up.x,
+                        slot->bones[BONE_RIGHT_THIGH].up.y, slot->bones[BONE_RIGHT_THIGH].up.z);
+    VEC3_SUB(slot->bones[BONE_LEFT_THIGH].dir, slot->bones[BONE_LEFT_SHIN].pos, slot->bones[BONE_LEFT_THIGH].pos);
+    VEC3_SUB(slot->bones[BONE_RIGHT_THIGH].dir, slot->bones[BONE_RIGHT_SHIN].pos, slot->bones[BONE_RIGHT_THIGH].pos);
+    VEC3_SUB(slot->bones[BONE_LEFT_SHIN].dir, slot->bones[BONE_LEFT_FOOT].pos, slot->bones[BONE_LEFT_SHIN].pos);
+    VEC3_SUB(slot->bones[BONE_RIGHT_SHIN].dir, slot->bones[BONE_RIGHT_FOOT].pos, slot->bones[BONE_RIGHT_SHIN].pos);
+    OrthonormalizeBoneFrame(&slot->bones[BONE_LEFT_THIGH]);
+    OrthonormalizeBoneFrame(&slot->bones[BONE_RIGHT_THIGH]);
+    OrthonormalizeBoneFrame(&slot->bones[BONE_LEFT_SHIN]);
+    OrthonormalizeBoneFrame(&slot->bones[BONE_RIGHT_SHIN]);
 
-    // Around the event frames, bone 7 and the legs keep part of the jetski's yaw only
+    // Around the event frames, the abdomen and the upper body keep part of the jetski's yaw only
     if (frame <= (eventFrame = lbl_802BCD20[jetSki->character][11])) {
         eventFrame = lbl_802BCD20[jetSki->character][10];
     }
     t = fabsf(eventFrame - frame) / 7.0f;
     weight = 0.75f * (1.0f - t);
-    if (t <= 1.0f && animData->tracks[7] != NULL) {
-        animFrame = &animData->tracks[7]->frames[frame];
+    if (t <= 1.0f && animData->tracks[BONE_ABDOMEN] != NULL) {
+        animFrame = &animData->tracks[BONE_ABDOMEN]->frames[frame];
         JetSkiLocalToWorldForAnimation(jetSki, animFrame, &full);
         AnimFrameLocalToWorldYawOnly(jetSki, animFrame, &yawOnly);
-        LerpBoneFrame(&slot->bones[7], &full, &yawOnly, weight);
+        LerpBoneFrame(&slot->bones[BONE_ABDOMEN], &full, &yawOnly, weight);
     }
-    moveX = slot->bones[6].pos.x - slot->bones[7].pos.x;
-    moveY = slot->bones[6].pos.y - slot->bones[7].pos.y;
-    moveZ = slot->bones[6].pos.z - slot->bones[7].pos.z;
-    slot->bones[7].pos.x += moveX;
-    slot->bones[7].pos.y += moveY;
-    slot->bones[7].pos.z += moveZ;
+    moveX = slot->bones[BONE_PELVIS].pos.x - slot->bones[BONE_ABDOMEN].pos.x;
+    moveY = slot->bones[BONE_PELVIS].pos.y - slot->bones[BONE_ABDOMEN].pos.y;
+    moveZ = slot->bones[BONE_PELVIS].pos.z - slot->bones[BONE_ABDOMEN].pos.z;
+    slot->bones[BONE_ABDOMEN].pos.x += moveX;
+    slot->bones[BONE_ABDOMEN].pos.y += moveY;
+    slot->bones[BONE_ABDOMEN].pos.z += moveZ;
     for (i = 0; i < 5; i++) {
         track = trackIds[i];
         if (t <= 1.0f && animData->tracks[track] != NULL) {
@@ -150,30 +150,30 @@ s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
         slot->bones[track].pos.y += moveY;
         slot->bones[track].pos.z += moveZ;
     }
-    if (t <= 1.0f && animData->tracks[7] != NULL) {
-        animFrame = &animData->tracks[7]->frames[frame];
+    if (t <= 1.0f && animData->tracks[BONE_ABDOMEN] != NULL) {
+        animFrame = &animData->tracks[BONE_ABDOMEN]->frames[frame];
         JetSkiLocalToWorldForAnimation(jetSki, animFrame, &full2);
         AnimFrameLocalToWorldYawOnly(jetSki, animFrame, &yawOnly2);
-        LerpBoneFrame(&slot->bones[7], &full2, &yawOnly2, 0.5f * weight);
+        LerpBoneFrame(&slot->bones[BONE_ABDOMEN], &full2, &yawOnly2, 0.5f * weight);
     }
 
-    // The legs, bent away from the up direction of the hips
-    SolveTwoBoneIkMaybe(&slot->bones[12].pos.x, &slot->bones[12].pos.y, &slot->bones[12].pos.z, slot->bones[13].pos.x,
-                        slot->bones[13].pos.y, slot->bones[13].pos.z, slot->bones[11].pos.x, slot->bones[11].pos.y,
-                        slot->bones[11].pos.z, DIMS.unk20 * DIMS.unk20, DIMS.unk24 * DIMS.unk24, -slot->bones[13].up.x,
-                        -slot->bones[13].up.y, -slot->bones[13].up.z);
-    SolveTwoBoneIkMaybe(&slot->bones[15].pos.x, &slot->bones[15].pos.y, &slot->bones[15].pos.z, slot->bones[16].pos.x,
-                        slot->bones[16].pos.y, slot->bones[16].pos.z, slot->bones[14].pos.x, slot->bones[14].pos.y,
-                        slot->bones[14].pos.z, DIMS.unk20 * DIMS.unk20, DIMS.unk24 * DIMS.unk24, -slot->bones[16].up.x,
-                        -slot->bones[16].up.y, -slot->bones[16].up.z);
-    VEC3_SUB(slot->bones[13].dir, slot->bones[12].pos, slot->bones[13].pos);
-    VEC3_SUB(slot->bones[12].dir, slot->bones[11].pos, slot->bones[12].pos);
-    VEC3_SUB(slot->bones[16].dir, slot->bones[15].pos, slot->bones[16].pos);
-    VEC3_SUB(slot->bones[15].dir, slot->bones[14].pos, slot->bones[15].pos);
-    OrthonormalizeBoneFrame(&slot->bones[13]);
-    OrthonormalizeBoneFrame(&slot->bones[12]);
-    OrthonormalizeBoneFrame(&slot->bones[16]);
-    OrthonormalizeBoneFrame(&slot->bones[15]);
+    // The arms, bent away from the up direction of the upper arms
+    SolveTwoBoneIkMaybe(&slot->bones[BONE_LEFT_FOREARM].pos.x, &slot->bones[BONE_LEFT_FOREARM].pos.y, &slot->bones[BONE_LEFT_FOREARM].pos.z, slot->bones[BONE_LEFT_UPPER_ARM].pos.x,
+                        slot->bones[BONE_LEFT_UPPER_ARM].pos.y, slot->bones[BONE_LEFT_UPPER_ARM].pos.z, slot->bones[BONE_LEFT_HAND].pos.x, slot->bones[BONE_LEFT_HAND].pos.y,
+                        slot->bones[BONE_LEFT_HAND].pos.z, DIMS.upperArmLength * DIMS.upperArmLength, DIMS.forearmLength * DIMS.forearmLength, -slot->bones[BONE_LEFT_UPPER_ARM].up.x,
+                        -slot->bones[BONE_LEFT_UPPER_ARM].up.y, -slot->bones[BONE_LEFT_UPPER_ARM].up.z);
+    SolveTwoBoneIkMaybe(&slot->bones[BONE_RIGHT_FOREARM].pos.x, &slot->bones[BONE_RIGHT_FOREARM].pos.y, &slot->bones[BONE_RIGHT_FOREARM].pos.z, slot->bones[BONE_RIGHT_UPPER_ARM].pos.x,
+                        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y, slot->bones[BONE_RIGHT_UPPER_ARM].pos.z, slot->bones[BONE_RIGHT_HAND].pos.x, slot->bones[BONE_RIGHT_HAND].pos.y,
+                        slot->bones[BONE_RIGHT_HAND].pos.z, DIMS.upperArmLength * DIMS.upperArmLength, DIMS.forearmLength * DIMS.forearmLength, -slot->bones[BONE_RIGHT_UPPER_ARM].up.x,
+                        -slot->bones[BONE_RIGHT_UPPER_ARM].up.y, -slot->bones[BONE_RIGHT_UPPER_ARM].up.z);
+    VEC3_SUB(slot->bones[BONE_LEFT_UPPER_ARM].dir, slot->bones[BONE_LEFT_FOREARM].pos, slot->bones[BONE_LEFT_UPPER_ARM].pos);
+    VEC3_SUB(slot->bones[BONE_LEFT_FOREARM].dir, slot->bones[BONE_LEFT_HAND].pos, slot->bones[BONE_LEFT_FOREARM].pos);
+    VEC3_SUB(slot->bones[BONE_RIGHT_UPPER_ARM].dir, slot->bones[BONE_RIGHT_FOREARM].pos, slot->bones[BONE_RIGHT_UPPER_ARM].pos);
+    VEC3_SUB(slot->bones[BONE_RIGHT_FOREARM].dir, slot->bones[BONE_RIGHT_HAND].pos, slot->bones[BONE_RIGHT_FOREARM].pos);
+    OrthonormalizeBoneFrame(&slot->bones[BONE_LEFT_UPPER_ARM]);
+    OrthonormalizeBoneFrame(&slot->bones[BONE_LEFT_FOREARM]);
+    OrthonormalizeBoneFrame(&slot->bones[BONE_RIGHT_UPPER_ARM]);
+    OrthonormalizeBoneFrame(&slot->bones[BONE_RIGHT_FOREARM]);
     if (frame == lbl_802BCD20[jetSki->character][11]) {
         nextFrame = -1;
     }
@@ -207,7 +207,7 @@ s32 BuildBackwardsPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
     nextFrame = SampleAnimFrameToPoseSlot(playerId, slot, anim, frame);
     weight *= jetSki->sideSlipMaybe * lbl_802BCBE8[jetSki->character];
     LeanRiderPoseBySlipMaybe(jetSki, animData, slot, frame, lbl_802BCD20[jetSki->character][4], weight);
-    jetSki->riderJoints[4].mode = 1;
+    jetSki->riderJoints[JOINT_PELVIS].mode = 1;
     return nextFrame;
 }
 
@@ -215,25 +215,29 @@ s32 BuildBackwardsPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
 BoneFrame lbl_805B0F20[20];
 PoseSlot lbl_80690888 = { 20, lbl_805B0F20 };
 
-// The handstand: between its first and last event frames, the jetski's tracks are sampled, the knees lean with
-// the side slip and the vertical sway, and the legs, the spine and the arms are solved again.
+// The handstand: between its first and last event frames, the jetski's tracks are sampled, the elbows lean with
+// the side slip and the vertical sway, and the arms, the spine and the legs are solved again.
 // Then it blends in and out of the plain handstand pose.
-// TODO: nonmatching, about 510 wrong lines, mostly registers and the scheduling of the knee block and the track
+// TODO: nonmatching, about 510 wrong lines, mostly registers and the scheduling of the elbow block and the track
 // loops. The original colours the parameters first (frame r31, slot r30, playerId r29) and jetSki last (r22);
 // ours colours them in the other order. No declaration order changes that; animData as a re-read of
 // RiderAnimSets[skeleton][anim] moves slot and frame to r30/r31 but reloads it in the loops, where the original
 // keeps it in r23.
-// k is reused for the squared distance, and the knee hint reads the bones through hip/knee/foot: both are
-// needed for the original's reloads of the hip's y and z and its FPR count. hip/knee/foot declared between the
+// k is reused for the squared distance, and the elbow hint reads the bones through shoulder/elbow/hand: both
+// are needed for the original's reloads of the shoulder's y and z and its FPR count. shoulder/elbow/hand
+// declared between the
 // arrays give the original's 4-byte gap there.
 s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;
-    s32 fullTracks[11] = { 11, 12, 13, 14, 15, 16, 8, 9, 19, 18, 17 };
-    BoneFrame* hip;
-    BoneFrame* knee;
-    BoneFrame* foot;
-    s32 yawOnlyTracks[9] = { 0, 1, 2, 3, 4, 5, 6, 7, 10 };
+    s32 fullTracks[11] = { BONE_LEFT_HAND, BONE_LEFT_FOREARM, BONE_LEFT_UPPER_ARM, BONE_RIGHT_HAND,
+                           BONE_RIGHT_FOREARM, BONE_RIGHT_UPPER_ARM, BONE_CHEST, BONE_NECK,
+                           BONE_JETSKI, BONE_STEERING_COLUMN, BONE_HANDLEBAR };
+    BoneFrame* shoulder;
+    BoneFrame* elbow;
+    BoneFrame* hand;
+    s32 yawOnlyTracks[9] = { BONE_LEFT_FOOT, BONE_LEFT_SHIN, BONE_LEFT_THIGH, BONE_RIGHT_FOOT, BONE_RIGHT_SHIN,
+                             BONE_RIGHT_THIGH, BONE_PELVIS, BONE_ABDOMEN, BONE_HEAD };
     PoseSlot* handstand = &lbl_80690888;
     AnimData* animData;
     AnimTrack* track;
@@ -293,142 +297,142 @@ s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
         nextFrame = -1;
     }
 
-    // The knees lean with the side slip, and lose their height along the jetski's up direction as the
-    // vertical sway drops; they stay within reach of the feet
-    dx = slot->bones[13].pos.x - jetSki->position.x;
-    dy = slot->bones[13].pos.y - jetSki->position.y;
-    dz = slot->bones[13].pos.z - jetSki->position.z;
+    // The elbows lean with the side slip, and lose their height along the jetski's up direction as the
+    // vertical sway drops; they stay within reach of the hands
+    dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - jetSki->position.x;
+    dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - jetSki->position.y;
+    dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - jetSki->position.z;
     k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);
-    hip = &slot->bones[13];
-    knee = &slot->bones[12];
-    foot = &slot->bones[11];
-    hint0x = knee->pos.x - 0.5 * (hip->pos.x + foot->pos.x);
-    hint0y = knee->pos.y - 0.5 * (hip->pos.y + foot->pos.y);
-    hint0z = knee->pos.z - 0.5 * (hip->pos.z + foot->pos.z);
+    shoulder = &slot->bones[BONE_LEFT_UPPER_ARM];
+    elbow = &slot->bones[BONE_LEFT_FOREARM];
+    hand = &slot->bones[BONE_LEFT_HAND];
+    hint0x = elbow->pos.x - 0.5 * (shoulder->pos.x + hand->pos.x);
+    hint0y = elbow->pos.y - 0.5 * (shoulder->pos.y + hand->pos.y);
+    hint0z = elbow->pos.z - 0.5 * (shoulder->pos.z + hand->pos.z);
     lean = jetSki->sideSlipMaybe * lbl_802BCBC8[jetSki->character];
     offX = lean * jetSki->leftDir.x;
     offY = lean * jetSki->leftDir.y;
     offZ = lean * jetSki->leftDir.z;
-    hint1x = slot->bones[15].pos.x - 0.5 * (slot->bones[16].pos.x + slot->bones[14].pos.x);
-    hint1y = slot->bones[15].pos.y - 0.5 * (slot->bones[16].pos.y + slot->bones[14].pos.y);
-    hint1z = slot->bones[15].pos.z - 0.5 * (slot->bones[16].pos.z + slot->bones[14].pos.z);
+    hint1x = slot->bones[BONE_RIGHT_FOREARM].pos.x - 0.5 * (slot->bones[BONE_RIGHT_UPPER_ARM].pos.x + slot->bones[BONE_RIGHT_HAND].pos.x);
+    hint1y = slot->bones[BONE_RIGHT_FOREARM].pos.y - 0.5 * (slot->bones[BONE_RIGHT_UPPER_ARM].pos.y + slot->bones[BONE_RIGHT_HAND].pos.y);
+    hint1z = slot->bones[BONE_RIGHT_FOREARM].pos.z - 0.5 * (slot->bones[BONE_RIGHT_UPPER_ARM].pos.z + slot->bones[BONE_RIGHT_HAND].pos.z);
     x = offX + (jetSki->position.x + dx + k * jetSki->upDir.x);
-    slot->bones[12].pos.x = x;
-    ex = x - slot->bones[11].pos.x;
+    slot->bones[BONE_LEFT_FOREARM].pos.x = x;
+    ex = x - slot->bones[BONE_LEFT_HAND].pos.x;
     y = offY + (jetSki->position.y + dy + k * jetSki->upDir.y);
-    slot->bones[12].pos.y = y;
-    ey = y - slot->bones[11].pos.y;
+    slot->bones[BONE_LEFT_FOREARM].pos.y = y;
+    ey = y - slot->bones[BONE_LEFT_HAND].pos.y;
     z = offZ + (jetSki->position.z + dz + k * jetSki->upDir.z);
-    slot->bones[12].pos.z = z;
-    ez = z - slot->bones[11].pos.z;
+    slot->bones[BONE_LEFT_FOREARM].pos.z = z;
+    ez = z - slot->bones[BONE_LEFT_HAND].pos.z;
     k = ex * ex + ey * ey + ez * ez;
-    if (k > (DIMS.unk24 + DIMS.unk20) * (DIMS.unk24 + DIMS.unk20)) {
+    if (k > (DIMS.forearmLength + DIMS.upperArmLength) * (DIMS.forearmLength + DIMS.upperArmLength)) {
         k = sqrtf(k);
-        scale = (DIMS.unk24 + DIMS.unk20) / k;
-        slot->bones[12].pos.x = slot->bones[11].pos.x + scale * ex;
-        slot->bones[12].pos.y = slot->bones[11].pos.y + scale * ey;
-        slot->bones[12].pos.z = slot->bones[11].pos.z + scale * ez;
+        scale = (DIMS.forearmLength + DIMS.upperArmLength) / k;
+        slot->bones[BONE_LEFT_FOREARM].pos.x = slot->bones[BONE_LEFT_HAND].pos.x + scale * ex;
+        slot->bones[BONE_LEFT_FOREARM].pos.y = slot->bones[BONE_LEFT_HAND].pos.y + scale * ey;
+        slot->bones[BONE_LEFT_FOREARM].pos.z = slot->bones[BONE_LEFT_HAND].pos.z + scale * ez;
     }
-    dx = slot->bones[16].pos.x - jetSki->position.x;
-    dy = slot->bones[16].pos.y - jetSki->position.y;
-    dz = slot->bones[16].pos.z - jetSki->position.z;
+    dx = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - jetSki->position.x;
+    dy = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - jetSki->position.y;
+    dz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - jetSki->position.z;
     k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);
     x = offX + (jetSki->position.x + dx + k * jetSki->upDir.x);
-    slot->bones[15].pos.x = x;
-    ex = x - slot->bones[14].pos.x;
+    slot->bones[BONE_RIGHT_FOREARM].pos.x = x;
+    ex = x - slot->bones[BONE_RIGHT_HAND].pos.x;
     y = offY + (jetSki->position.y + dy + k * jetSki->upDir.y);
-    slot->bones[15].pos.y = y;
-    ey = y - slot->bones[14].pos.y;
+    slot->bones[BONE_RIGHT_FOREARM].pos.y = y;
+    ey = y - slot->bones[BONE_RIGHT_HAND].pos.y;
     z = offZ + (jetSki->position.z + dz + k * jetSki->upDir.z);
-    slot->bones[15].pos.z = z;
-    ez = z - slot->bones[14].pos.z;
+    slot->bones[BONE_RIGHT_FOREARM].pos.z = z;
+    ez = z - slot->bones[BONE_RIGHT_HAND].pos.z;
     k = ex * ex + ey * ey + ez * ez;
-    if (k > (DIMS.unk24 + DIMS.unk20) * (DIMS.unk24 + DIMS.unk20)) {
+    if (k > (DIMS.forearmLength + DIMS.upperArmLength) * (DIMS.forearmLength + DIMS.upperArmLength)) {
         k = sqrtf(k);
-        scale = (DIMS.unk24 + DIMS.unk20) / k;
-        slot->bones[15].pos.x = slot->bones[14].pos.x + scale * ex;
-        slot->bones[15].pos.y = slot->bones[14].pos.y + scale * ey;
-        slot->bones[15].pos.z = slot->bones[14].pos.z + scale * ez;
+        scale = (DIMS.forearmLength + DIMS.upperArmLength) / k;
+        slot->bones[BONE_RIGHT_FOREARM].pos.x = slot->bones[BONE_RIGHT_HAND].pos.x + scale * ex;
+        slot->bones[BONE_RIGHT_FOREARM].pos.y = slot->bones[BONE_RIGHT_HAND].pos.y + scale * ey;
+        slot->bones[BONE_RIGHT_FOREARM].pos.z = slot->bones[BONE_RIGHT_HAND].pos.z + scale * ez;
     }
 
-    // The hips follow the knees halfway
-    moveX = 0.5f * (slot->bones[15].pos.x + (slot->bones[12].pos.x - slot->bones[13].pos.x) - slot->bones[16].pos.x);
-    moveY = 0.5f * (slot->bones[15].pos.y + (slot->bones[12].pos.y - slot->bones[13].pos.y) - slot->bones[16].pos.y);
-    moveZ = 0.5f * (slot->bones[15].pos.z + (slot->bones[12].pos.z - slot->bones[13].pos.z) - slot->bones[16].pos.z);
-    slot->bones[13].pos.x += moveX;
-    slot->bones[13].pos.y += moveY;
-    slot->bones[13].pos.z += moveZ;
-    slot->bones[16].pos.x += moveX;
-    slot->bones[16].pos.y += moveY;
-    slot->bones[16].pos.z += moveZ;
-    SolveTwoBoneIkMaybe(&slot->bones[12].pos.x, &slot->bones[12].pos.y, &slot->bones[12].pos.z, slot->bones[13].pos.x,
-                        slot->bones[13].pos.y, slot->bones[13].pos.z, slot->bones[11].pos.x, slot->bones[11].pos.y,
-                        slot->bones[11].pos.z, DIMS.unk20 * DIMS.unk20, DIMS.unk24 * DIMS.unk24, hint0x, hint0y, hint0z);
-    SolveTwoBoneIkMaybe(&slot->bones[15].pos.x, &slot->bones[15].pos.y, &slot->bones[15].pos.z, slot->bones[16].pos.x,
-                        slot->bones[16].pos.y, slot->bones[16].pos.z, slot->bones[14].pos.x, slot->bones[14].pos.y,
-                        slot->bones[14].pos.z, DIMS.unk20 * DIMS.unk20, DIMS.unk24 * DIMS.unk24, hint1x, hint1y, hint1z);
-    VEC3_SUB(slot->bones[13].dir, slot->bones[12].pos, slot->bones[13].pos);
-    VEC3_SUB(slot->bones[12].dir, slot->bones[11].pos, slot->bones[12].pos);
-    VEC3_SUB(slot->bones[16].dir, slot->bones[15].pos, slot->bones[16].pos);
-    VEC3_SUB(slot->bones[15].dir, slot->bones[14].pos, slot->bones[15].pos);
-    OrthonormalizeBoneFrame(&slot->bones[13]);
-    OrthonormalizeBoneFrame(&slot->bones[12]);
-    OrthonormalizeBoneFrame(&slot->bones[16]);
-    OrthonormalizeBoneFrame(&slot->bones[15]);
+    // The shoulders follow the elbows halfway
+    moveX = 0.5f * (slot->bones[BONE_RIGHT_FOREARM].pos.x + (slot->bones[BONE_LEFT_FOREARM].pos.x - slot->bones[BONE_LEFT_UPPER_ARM].pos.x) - slot->bones[BONE_RIGHT_UPPER_ARM].pos.x);
+    moveY = 0.5f * (slot->bones[BONE_RIGHT_FOREARM].pos.y + (slot->bones[BONE_LEFT_FOREARM].pos.y - slot->bones[BONE_LEFT_UPPER_ARM].pos.y) - slot->bones[BONE_RIGHT_UPPER_ARM].pos.y);
+    moveZ = 0.5f * (slot->bones[BONE_RIGHT_FOREARM].pos.z + (slot->bones[BONE_LEFT_FOREARM].pos.z - slot->bones[BONE_LEFT_UPPER_ARM].pos.z) - slot->bones[BONE_RIGHT_UPPER_ARM].pos.z);
+    slot->bones[BONE_LEFT_UPPER_ARM].pos.x += moveX;
+    slot->bones[BONE_LEFT_UPPER_ARM].pos.y += moveY;
+    slot->bones[BONE_LEFT_UPPER_ARM].pos.z += moveZ;
+    slot->bones[BONE_RIGHT_UPPER_ARM].pos.x += moveX;
+    slot->bones[BONE_RIGHT_UPPER_ARM].pos.y += moveY;
+    slot->bones[BONE_RIGHT_UPPER_ARM].pos.z += moveZ;
+    SolveTwoBoneIkMaybe(&slot->bones[BONE_LEFT_FOREARM].pos.x, &slot->bones[BONE_LEFT_FOREARM].pos.y, &slot->bones[BONE_LEFT_FOREARM].pos.z, slot->bones[BONE_LEFT_UPPER_ARM].pos.x,
+                        slot->bones[BONE_LEFT_UPPER_ARM].pos.y, slot->bones[BONE_LEFT_UPPER_ARM].pos.z, slot->bones[BONE_LEFT_HAND].pos.x, slot->bones[BONE_LEFT_HAND].pos.y,
+                        slot->bones[BONE_LEFT_HAND].pos.z, DIMS.upperArmLength * DIMS.upperArmLength, DIMS.forearmLength * DIMS.forearmLength, hint0x, hint0y, hint0z);
+    SolveTwoBoneIkMaybe(&slot->bones[BONE_RIGHT_FOREARM].pos.x, &slot->bones[BONE_RIGHT_FOREARM].pos.y, &slot->bones[BONE_RIGHT_FOREARM].pos.z, slot->bones[BONE_RIGHT_UPPER_ARM].pos.x,
+                        slot->bones[BONE_RIGHT_UPPER_ARM].pos.y, slot->bones[BONE_RIGHT_UPPER_ARM].pos.z, slot->bones[BONE_RIGHT_HAND].pos.x, slot->bones[BONE_RIGHT_HAND].pos.y,
+                        slot->bones[BONE_RIGHT_HAND].pos.z, DIMS.upperArmLength * DIMS.upperArmLength, DIMS.forearmLength * DIMS.forearmLength, hint1x, hint1y, hint1z);
+    VEC3_SUB(slot->bones[BONE_LEFT_UPPER_ARM].dir, slot->bones[BONE_LEFT_FOREARM].pos, slot->bones[BONE_LEFT_UPPER_ARM].pos);
+    VEC3_SUB(slot->bones[BONE_LEFT_FOREARM].dir, slot->bones[BONE_LEFT_HAND].pos, slot->bones[BONE_LEFT_FOREARM].pos);
+    VEC3_SUB(slot->bones[BONE_RIGHT_UPPER_ARM].dir, slot->bones[BONE_RIGHT_FOREARM].pos, slot->bones[BONE_RIGHT_UPPER_ARM].pos);
+    VEC3_SUB(slot->bones[BONE_RIGHT_FOREARM].dir, slot->bones[BONE_RIGHT_HAND].pos, slot->bones[BONE_RIGHT_FOREARM].pos);
+    OrthonormalizeBoneFrame(&slot->bones[BONE_LEFT_UPPER_ARM]);
+    OrthonormalizeBoneFrame(&slot->bones[BONE_LEFT_FOREARM]);
+    OrthonormalizeBoneFrame(&slot->bones[BONE_RIGHT_UPPER_ARM]);
+    OrthonormalizeBoneFrame(&slot->bones[BONE_RIGHT_FOREARM]);
 
-    // The spine is rebuilt from the pelvis (bone 8), and the chest follows it
-    slot->bones[8].pos.x += moveX;
-    slot->bones[8].pos.y += moveY;
-    slot->bones[8].pos.z += moveZ;
-    slot->bones[7].pos.x = slot->bones[8].pos.x - slot->bones[7].dir.x * DIMS.unk10;
-    slot->bones[7].pos.y = slot->bones[8].pos.y - slot->bones[7].dir.y * DIMS.unk10;
-    slot->bones[7].pos.z = slot->bones[8].pos.z - slot->bones[7].dir.z * DIMS.unk10;
-    VEC3_ADD_SCALED(slot->bones[9].pos, slot->bones[8].pos, slot->bones[8].dir, DIMS.unkC + DIMS.unk8);
-    VEC3_ADD_SCALED(slot->bones[10].pos, slot->bones[9].pos, slot->bones[9].dir, DIMS.unk4);
-    moveX = slot->bones[7].pos.x - slot->bones[6].pos.x;
-    moveY = slot->bones[7].pos.y - slot->bones[6].pos.y;
-    moveZ = slot->bones[7].pos.z - slot->bones[6].pos.z;
-    VEC3_SET(slot->bones[6].pos, slot->bones[7].pos);
-    slot->bones[2].pos.x += moveX;
-    slot->bones[2].pos.y += moveY;
-    slot->bones[2].pos.z += moveZ;
-    slot->bones[5].pos.x += moveX;
-    slot->bones[5].pos.y += moveY;
-    slot->bones[5].pos.z += moveZ;
+    // The spine is rebuilt from the chest, and the pelvis follows it
+    slot->bones[BONE_CHEST].pos.x += moveX;
+    slot->bones[BONE_CHEST].pos.y += moveY;
+    slot->bones[BONE_CHEST].pos.z += moveZ;
+    slot->bones[BONE_ABDOMEN].pos.x = slot->bones[BONE_CHEST].pos.x - slot->bones[BONE_ABDOMEN].dir.x * DIMS.abdomenLength;
+    slot->bones[BONE_ABDOMEN].pos.y = slot->bones[BONE_CHEST].pos.y - slot->bones[BONE_ABDOMEN].dir.y * DIMS.abdomenLength;
+    slot->bones[BONE_ABDOMEN].pos.z = slot->bones[BONE_CHEST].pos.z - slot->bones[BONE_ABDOMEN].dir.z * DIMS.abdomenLength;
+    VEC3_ADD_SCALED(slot->bones[BONE_NECK].pos, slot->bones[BONE_CHEST].pos, slot->bones[BONE_CHEST].dir, DIMS.chestToShoulderLine + DIMS.shoulderLineToNeck);
+    VEC3_ADD_SCALED(slot->bones[BONE_HEAD].pos, slot->bones[BONE_NECK].pos, slot->bones[BONE_NECK].dir, DIMS.neckLength);
+    moveX = slot->bones[BONE_ABDOMEN].pos.x - slot->bones[BONE_PELVIS].pos.x;
+    moveY = slot->bones[BONE_ABDOMEN].pos.y - slot->bones[BONE_PELVIS].pos.y;
+    moveZ = slot->bones[BONE_ABDOMEN].pos.z - slot->bones[BONE_PELVIS].pos.z;
+    VEC3_SET(slot->bones[BONE_PELVIS].pos, slot->bones[BONE_ABDOMEN].pos);
+    slot->bones[BONE_LEFT_THIGH].pos.x += moveX;
+    slot->bones[BONE_LEFT_THIGH].pos.y += moveY;
+    slot->bones[BONE_LEFT_THIGH].pos.z += moveZ;
+    slot->bones[BONE_RIGHT_THIGH].pos.x += moveX;
+    slot->bones[BONE_RIGHT_THIGH].pos.y += moveY;
+    slot->bones[BONE_RIGHT_THIGH].pos.z += moveZ;
 
-    // The hands move with the chest, with less height along the jetski's up direction
-    dx = slot->bones[0].pos.x + moveX - jetSki->position.x;
-    dy = slot->bones[0].pos.y + moveY - jetSki->position.y;
-    dz = slot->bones[0].pos.z + moveZ - jetSki->position.z;
+    // The feet move with the pelvis, with less height along the jetski's up direction
+    dx = slot->bones[BONE_LEFT_FOOT].pos.x + moveX - jetSki->position.x;
+    dy = slot->bones[BONE_LEFT_FOOT].pos.y + moveY - jetSki->position.y;
+    dz = slot->bones[BONE_LEFT_FOOT].pos.z + moveZ - jetSki->position.z;
     k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *
         (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);
-    slot->bones[0].pos.x = dx + jetSki->position.x + k * jetSki->upDir.x;
-    slot->bones[0].pos.y = dy + jetSki->position.y + k * jetSki->upDir.y;
-    slot->bones[0].pos.z = dz + jetSki->position.z + k * jetSki->upDir.z;
-    dx = slot->bones[3].pos.x + moveX - jetSki->position.x;
-    dy = slot->bones[3].pos.y + moveY - jetSki->position.y;
-    dz = slot->bones[3].pos.z + moveZ - jetSki->position.z;
+    slot->bones[BONE_LEFT_FOOT].pos.x = dx + jetSki->position.x + k * jetSki->upDir.x;
+    slot->bones[BONE_LEFT_FOOT].pos.y = dy + jetSki->position.y + k * jetSki->upDir.y;
+    slot->bones[BONE_LEFT_FOOT].pos.z = dz + jetSki->position.z + k * jetSki->upDir.z;
+    dx = slot->bones[BONE_RIGHT_FOOT].pos.x + moveX - jetSki->position.x;
+    dy = slot->bones[BONE_RIGHT_FOOT].pos.y + moveY - jetSki->position.y;
+    dz = slot->bones[BONE_RIGHT_FOOT].pos.z + moveZ - jetSki->position.z;
     k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *
         (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);
-    slot->bones[3].pos.x = dx + jetSki->position.x + k * jetSki->upDir.x;
-    slot->bones[3].pos.y = dy + jetSki->position.y + k * jetSki->upDir.y;
-    slot->bones[3].pos.z = dz + jetSki->position.z + k * jetSki->upDir.z;
-    SolveTwoBoneIkMaybe(&slot->bones[1].pos.x, &slot->bones[1].pos.y, &slot->bones[1].pos.z, slot->bones[2].pos.x,
-                        slot->bones[2].pos.y, slot->bones[2].pos.z, slot->bones[0].pos.x, slot->bones[0].pos.y,
-                        slot->bones[0].pos.z, DIMS.unk2C * DIMS.unk2C, DIMS.unk30 * DIMS.unk30, slot->bones[2].up.x,
-                        slot->bones[2].up.y, slot->bones[2].up.z);
-    SolveTwoBoneIkMaybe(&slot->bones[4].pos.x, &slot->bones[4].pos.y, &slot->bones[4].pos.z, slot->bones[5].pos.x,
-                        slot->bones[5].pos.y, slot->bones[5].pos.z, slot->bones[3].pos.x, slot->bones[3].pos.y,
-                        slot->bones[3].pos.z, DIMS.unk2C * DIMS.unk2C, DIMS.unk30 * DIMS.unk30, slot->bones[5].up.x,
-                        slot->bones[5].up.y, slot->bones[5].up.z);
-    VEC3_SUB(slot->bones[2].dir, slot->bones[1].pos, slot->bones[2].pos);
-    VEC3_SUB(slot->bones[5].dir, slot->bones[4].pos, slot->bones[5].pos);
-    VEC3_SUB(slot->bones[1].dir, slot->bones[0].pos, slot->bones[1].pos);
-    VEC3_SUB(slot->bones[4].dir, slot->bones[3].pos, slot->bones[4].pos);
-    OrthonormalizeBoneFrame(&slot->bones[2]);
-    OrthonormalizeBoneFrame(&slot->bones[5]);
-    OrthonormalizeBoneFrame(&slot->bones[1]);
-    OrthonormalizeBoneFrame(&slot->bones[4]);
+    slot->bones[BONE_RIGHT_FOOT].pos.x = dx + jetSki->position.x + k * jetSki->upDir.x;
+    slot->bones[BONE_RIGHT_FOOT].pos.y = dy + jetSki->position.y + k * jetSki->upDir.y;
+    slot->bones[BONE_RIGHT_FOOT].pos.z = dz + jetSki->position.z + k * jetSki->upDir.z;
+    SolveTwoBoneIkMaybe(&slot->bones[BONE_LEFT_SHIN].pos.x, &slot->bones[BONE_LEFT_SHIN].pos.y, &slot->bones[BONE_LEFT_SHIN].pos.z, slot->bones[BONE_LEFT_THIGH].pos.x,
+                        slot->bones[BONE_LEFT_THIGH].pos.y, slot->bones[BONE_LEFT_THIGH].pos.z, slot->bones[BONE_LEFT_FOOT].pos.x, slot->bones[BONE_LEFT_FOOT].pos.y,
+                        slot->bones[BONE_LEFT_FOOT].pos.z, DIMS.thighLength * DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, slot->bones[BONE_LEFT_THIGH].up.x,
+                        slot->bones[BONE_LEFT_THIGH].up.y, slot->bones[BONE_LEFT_THIGH].up.z);
+    SolveTwoBoneIkMaybe(&slot->bones[BONE_RIGHT_SHIN].pos.x, &slot->bones[BONE_RIGHT_SHIN].pos.y, &slot->bones[BONE_RIGHT_SHIN].pos.z, slot->bones[BONE_RIGHT_THIGH].pos.x,
+                        slot->bones[BONE_RIGHT_THIGH].pos.y, slot->bones[BONE_RIGHT_THIGH].pos.z, slot->bones[BONE_RIGHT_FOOT].pos.x, slot->bones[BONE_RIGHT_FOOT].pos.y,
+                        slot->bones[BONE_RIGHT_FOOT].pos.z, DIMS.thighLength * DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, slot->bones[BONE_RIGHT_THIGH].up.x,
+                        slot->bones[BONE_RIGHT_THIGH].up.y, slot->bones[BONE_RIGHT_THIGH].up.z);
+    VEC3_SUB(slot->bones[BONE_LEFT_THIGH].dir, slot->bones[BONE_LEFT_SHIN].pos, slot->bones[BONE_LEFT_THIGH].pos);
+    VEC3_SUB(slot->bones[BONE_RIGHT_THIGH].dir, slot->bones[BONE_RIGHT_SHIN].pos, slot->bones[BONE_RIGHT_THIGH].pos);
+    VEC3_SUB(slot->bones[BONE_LEFT_SHIN].dir, slot->bones[BONE_LEFT_FOOT].pos, slot->bones[BONE_LEFT_SHIN].pos);
+    VEC3_SUB(slot->bones[BONE_RIGHT_SHIN].dir, slot->bones[BONE_RIGHT_FOOT].pos, slot->bones[BONE_RIGHT_SHIN].pos);
+    OrthonormalizeBoneFrame(&slot->bones[BONE_LEFT_THIGH]);
+    OrthonormalizeBoneFrame(&slot->bones[BONE_RIGHT_THIGH]);
+    OrthonormalizeBoneFrame(&slot->bones[BONE_LEFT_SHIN]);
+    OrthonormalizeBoneFrame(&slot->bones[BONE_RIGHT_SHIN]);
 
     // Blend in from the handstand pose until the middle event frame, then back out to it
     if (frame >= lbl_802BCD20[jetSki->character][0] && frame <= lbl_802BCD20[jetSki->character][1]) {
@@ -523,14 +527,13 @@ s32 BuildBulletPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
         weight = -5.0f;
     }
     LeanRiderPoseBySlipMaybe(jetSki, animData, slot, frame, lbl_802BCD20[jetSki->character][15], weight);
-    jetSki->riderJoints[3].mode = 1;
-    jetSki->riderJoints[4].mode = 1;
+    jetSki->riderJoints[JOINT_SPINE].mode = 1;
+    jetSki->riderJoints[JOINT_PELVIS].mode = 1;
     return nextFrame;
 }
 
-// Swings the elbow (mid) of an arm sideways by bend, and moves the hand (end) with it as long as the arm doesn't
-// get longer. TODO: the name says leg, but LeanRiderPoseBySlipMaybe passes the arms (bones 2, 1, 0 and 5, 4, 3)
-// and the length is the upper arm of the arm IK.
+// Swings the knee (mid) of a leg sideways by bend, and moves the foot (end) with it as long as the leg doesn't
+// get longer.
 // TODO: nonmatching, 5 wrong lines: dx and e.x swap f28 and f31 (writing `k * dx` for e.x alone matches, but
 // not for e.y and e.z); the order of the float declarations, a Vec for dx/dy/dz and PSVECAdd for newEnd didn't help,
 // nor f32 ex/ey/ez, e.x as a later web of swing, bend, t or len, nor computing e and newEnd per component.
@@ -565,7 +568,7 @@ void BendLegForLeanMaybe(JetSki* jetSki, BoneFrame* root, BoneFrame* mid, BoneFr
     newDir.y = dir.y + swing * side.y;
     newDir.z = dir.z + swing * side.z;
     PSVECNormalize(&newDir, &newDir);
-    len = lbl_805A4640.dims[skeleton].unk2C;
+    len = RiderSkeletonDims.dims[skeleton].thighLength;
     dx = (root->pos.x + newDir.x * len) - mid->pos.x;
     dy = (root->pos.y + newDir.y * len) - mid->pos.y;
     dz = (root->pos.z + newDir.z * len) - mid->pos.z;
@@ -586,19 +589,19 @@ void BendLegForLeanMaybe(JetSki* jetSki, BoneFrame* root, BoneFrame* mid, BoneFr
     end->pos.z += e.z;
 }
 
-// Moves the chest (bone 6) sideways by lean, keeping its distance to the jetski, moves the shoulders with it
-// and lifts one hand, then solves the arms; near eventFrame, bone 7 and the legs keep part of the jetski's yaw
-// only, and the legs are solved again.
+// Moves the pelvis sideways by lean, keeping its distance to the jetski, moves the hips with it and lifts one
+// foot, then solves the legs; near eventFrame, the abdomen and the upper body keep part of the jetski's yaw
+// only, and the arms are solved again.
 // TODO: nonmatching, about 80 wrong lines, float and GPR registers only: the original keeps lean in f31 (ours
-// f28) and rotates the other saved FPRs and r21-r25. The legs' own hip/knee/foot pointers give the original's
+// f28) and rotates the other saved FPRs and r21-r25. The arms' own shoulder/elbow/hand pointers give the original's
 // copies (mr r22, r24; mr r21, r23), and the arrays declared after the scalars give its frame layout.
 // In the first half the original colours lean, moveX, moveY, moveZ (f31 to f28), ours moveZ, moveX, moveY, lean.
-// Reusing offX/hint/dx for the moves, new or reused locals for the chest delta of the second half, and t
-// declared earlier didn't help (the chest delta as new locals declared last: 81 to 77).
+// Reusing offX/hint/dx for the moves, new or reused locals for the pelvis delta of the second half, and t
+// declared earlier didn't help (the pelvis delta as new locals declared last: 81 to 77).
 void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 eventFrame, f32 lean) {
-    f32 dx = slot->bones[6].pos.x - jetSki->position.x;
-    f32 dy = slot->bones[6].pos.y - jetSki->position.y;
-    f32 dz = slot->bones[6].pos.z - jetSki->position.z;
+    f32 dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;
+    f32 dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;
+    f32 dz = slot->bones[BONE_PELVIS].pos.z - jetSki->position.z;
     s32 i;
     s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
     f32 dist = sqrtf(dx * dx + dy * dy + dz * dz);
@@ -606,9 +609,9 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
     BoneFrame* root;
     BoneFrame* mid;
     BoneFrame* end;
-    BoneFrame* hip;
-    BoneFrame* knee;
-    BoneFrame* foot;
+    BoneFrame* shoulder;
+    BoneFrame* elbow;
+    BoneFrame* hand;
     AnimFrame* animFrame;
     s32 numTracks;
     f32 newDist;
@@ -629,7 +632,7 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
     f32 hintX;
     f32 hintY;
     f32 hintZ;
-    s32 trackIds[7] = { 8, 9, 10, 13, 16, 12, 15 };
+    s32 trackIds[7] = { BONE_CHEST, BONE_NECK, BONE_HEAD, BONE_LEFT_UPPER_ARM, BONE_RIGHT_UPPER_ARM, BONE_LEFT_FOREARM, BONE_RIGHT_FOREARM };
     BoneFrame full;
     BoneFrame yawOnly;
     BoneFrame trackFull;
@@ -640,29 +643,29 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
     offX = lean * jetSki->leftDir.x;
     offY = lean * jetSki->leftDir.y;
     offZ = lean * jetSki->leftDir.z;
-    oldX = slot->bones[6].pos.x;
-    oldY = slot->bones[6].pos.y;
-    oldZ = slot->bones[6].pos.z;
-    slot->bones[6].pos.x += offX;
-    slot->bones[6].pos.y += offY;
-    slot->bones[6].pos.z += offZ;
-    dx = slot->bones[6].pos.x - jetSki->position.x;
-    dy = slot->bones[6].pos.y - jetSki->position.y;
-    dz = slot->bones[6].pos.z - jetSki->position.z;
+    oldX = slot->bones[BONE_PELVIS].pos.x;
+    oldY = slot->bones[BONE_PELVIS].pos.y;
+    oldZ = slot->bones[BONE_PELVIS].pos.z;
+    slot->bones[BONE_PELVIS].pos.x += offX;
+    slot->bones[BONE_PELVIS].pos.y += offY;
+    slot->bones[BONE_PELVIS].pos.z += offZ;
+    dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;
+    dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;
+    dz = slot->bones[BONE_PELVIS].pos.z - jetSki->position.z;
     newDist = sqrtf(dx * dx + dy * dy + dz * dz);
     scale = dist / newDist;
-    slot->bones[6].pos.x = jetSki->position.x + dx * scale;
-    slot->bones[6].pos.y = jetSki->position.y + dy * scale;
-    slot->bones[6].pos.z = jetSki->position.z + dz * scale;
-    moveX = slot->bones[6].pos.x - oldX;
-    moveY = slot->bones[6].pos.y - oldY;
-    moveZ = slot->bones[6].pos.z - oldZ;
+    slot->bones[BONE_PELVIS].pos.x = jetSki->position.x + dx * scale;
+    slot->bones[BONE_PELVIS].pos.y = jetSki->position.y + dy * scale;
+    slot->bones[BONE_PELVIS].pos.z = jetSki->position.z + dz * scale;
+    moveX = slot->bones[BONE_PELVIS].pos.x - oldX;
+    moveY = slot->bones[BONE_PELVIS].pos.y - oldY;
+    moveZ = slot->bones[BONE_PELVIS].pos.z - oldZ;
     if (jetSki->anim == ANIM_BACKWARDS && jetSki->animFrame >= lbl_802BCD20[jetSki->character][4] - 5 &&
         jetSki->animFrame <= lbl_802BCD20[jetSki->character][4] + 5) {
-        dx = slot->bones[6].pos.x - jetSki->position.x;
-        dy = slot->bones[6].pos.y - jetSki->position.y;
-        dz = slot->bones[6].pos.z - jetSki->position.z;
-        // TODO: the negative lean pushes the chest out instead of pulling it in (maybe a bug)
+        dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;
+        dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;
+        dz = slot->bones[BONE_PELVIS].pos.z - jetSki->position.z;
+        // TODO: the negative lean pushes the pelvis out instead of pulling it in (maybe a bug)
         if (lean > 0.01f) {
             scale = 1.0 - 0.955 * (lean - 0.01f);
         } else if (lean < -0.01f) {
@@ -670,53 +673,53 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
         } else {
             scale = 1.0f;
         }
-        slot->bones[6].pos.x = jetSki->position.x + dx * scale;
-        slot->bones[6].pos.y = jetSki->position.y + dy * scale;
-        slot->bones[6].pos.z = jetSki->position.z + dz * scale;
-        moveX = slot->bones[6].pos.x - oldX;
-        moveY = slot->bones[6].pos.y - oldY;
-        moveZ = slot->bones[6].pos.z - oldZ;
+        slot->bones[BONE_PELVIS].pos.x = jetSki->position.x + dx * scale;
+        slot->bones[BONE_PELVIS].pos.y = jetSki->position.y + dy * scale;
+        slot->bones[BONE_PELVIS].pos.z = jetSki->position.z + dz * scale;
+        moveX = slot->bones[BONE_PELVIS].pos.x - oldX;
+        moveY = slot->bones[BONE_PELVIS].pos.y - oldY;
+        moveZ = slot->bones[BONE_PELVIS].pos.z - oldZ;
         if (lean > 0.01f) {
-            BendLegForLeanMaybe(jetSki, &slot->bones[2], &slot->bones[1], &slot->bones[0], lean, 1.0f);
+            BendLegForLeanMaybe(jetSki, &slot->bones[BONE_LEFT_THIGH], &slot->bones[BONE_LEFT_SHIN], &slot->bones[BONE_LEFT_FOOT], lean, 1.0f);
         }
         if (lean < -0.01f) {
-            BendLegForLeanMaybe(jetSki, &slot->bones[5], &slot->bones[4], &slot->bones[3], lean, -1.0f);
+            BendLegForLeanMaybe(jetSki, &slot->bones[BONE_RIGHT_THIGH], &slot->bones[BONE_RIGHT_SHIN], &slot->bones[BONE_RIGHT_FOOT], lean, -1.0f);
         }
     }
-    slot->bones[2].pos.x += moveX;
-    slot->bones[2].pos.y += moveY;
-    slot->bones[2].pos.z += moveZ;
-    slot->bones[5].pos.x += moveX;
-    slot->bones[5].pos.y += moveY;
-    slot->bones[5].pos.z += moveZ;
+    slot->bones[BONE_LEFT_THIGH].pos.x += moveX;
+    slot->bones[BONE_LEFT_THIGH].pos.y += moveY;
+    slot->bones[BONE_LEFT_THIGH].pos.z += moveZ;
+    slot->bones[BONE_RIGHT_THIGH].pos.x += moveX;
+    slot->bones[BONE_RIGHT_THIGH].pos.y += moveY;
+    slot->bones[BONE_RIGHT_THIGH].pos.z += moveZ;
     if (lean < 0.0f) {
-        slot->bones[3].pos.x -= lean * jetSki->upDir.x;
-        slot->bones[3].pos.y -= lean * jetSki->upDir.y;
-        slot->bones[3].pos.z -= lean * jetSki->upDir.z;
+        slot->bones[BONE_RIGHT_FOOT].pos.x -= lean * jetSki->upDir.x;
+        slot->bones[BONE_RIGHT_FOOT].pos.y -= lean * jetSki->upDir.y;
+        slot->bones[BONE_RIGHT_FOOT].pos.z -= lean * jetSki->upDir.z;
     } else {
-        slot->bones[0].pos.x += lean * jetSki->upDir.x;
-        slot->bones[0].pos.y += lean * jetSki->upDir.y;
-        slot->bones[0].pos.z += lean * jetSki->upDir.z;
+        slot->bones[BONE_LEFT_FOOT].pos.x += lean * jetSki->upDir.x;
+        slot->bones[BONE_LEFT_FOOT].pos.y += lean * jetSki->upDir.y;
+        slot->bones[BONE_LEFT_FOOT].pos.z += lean * jetSki->upDir.z;
     }
 
-    // The arms
-    end = slot->bones;
-    mid = &slot->bones[1];
-    root = &slot->bones[2];
+    // The legs
+    end = &slot->bones[BONE_LEFT_FOOT];
+    mid = &slot->bones[BONE_LEFT_SHIN];
+    root = &slot->bones[BONE_LEFT_THIGH];
     hintX = mid->pos.x - 0.5 * (root->pos.x + end->pos.x);
     hintY = mid->pos.y - 0.5 * (root->pos.y + end->pos.y);
     hintZ = mid->pos.z - 0.5 * (root->pos.z + end->pos.z);
-    lenSqB = lbl_805A4640.dims[skeleton].unk30 * lbl_805A4640.dims[skeleton].unk30;
-    lenSqA = lbl_805A4640.dims[skeleton].unk2C * lbl_805A4640.dims[skeleton].unk2C;
+    lenSqB = RiderSkeletonDims.dims[skeleton].shinLength * RiderSkeletonDims.dims[skeleton].shinLength;
+    lenSqA = RiderSkeletonDims.dims[skeleton].thighLength * RiderSkeletonDims.dims[skeleton].thighLength;
     SolveTwoBoneIkMaybe(&mid->pos.x, &mid->pos.y, &mid->pos.z, root->pos.x, root->pos.y, root->pos.z, end->pos.x,
                         end->pos.y, end->pos.z, lenSqA, lenSqB, hintX, hintY, hintZ);
     VEC3_SUB(root->dir, mid->pos, root->pos);
     OrthonormalizeBoneFrame(root);
     VEC3_SUB(mid->dir, end->pos, mid->pos);
     OrthonormalizeBoneFrame(mid);
-    root = &slot->bones[5];
-    end = &slot->bones[3];
-    mid = &slot->bones[4];
+    root = &slot->bones[BONE_RIGHT_THIGH];
+    end = &slot->bones[BONE_RIGHT_FOOT];
+    mid = &slot->bones[BONE_RIGHT_SHIN];
     hintX = mid->pos.x - 0.5 * (root->pos.x + end->pos.x);
     hintY = mid->pos.y - 0.5 * (root->pos.y + end->pos.y);
     hintZ = mid->pos.z - 0.5 * (root->pos.z + end->pos.z);
@@ -727,20 +730,20 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
     VEC3_SUB(mid->dir, end->pos, mid->pos);
     OrthonormalizeBoneFrame(mid);
 
-    // Near the event frame, bone 7 and the legs keep part of the jetski's yaw only
+    // Near the event frame, the abdomen and the upper body keep part of the jetski's yaw only
     t = fabsf(eventFrame - frame) / 10.0f;
-    if (t <= 1.0f && anim->tracks[7] != NULL) {
-        animFrame = &anim->tracks[7]->frames[frame];
+    if (t <= 1.0f && anim->tracks[BONE_ABDOMEN] != NULL) {
+        animFrame = &anim->tracks[BONE_ABDOMEN]->frames[frame];
         JetSkiLocalToWorldForAnimation(jetSki, animFrame, &full);
         AnimFrameLocalToWorldYawOnly(jetSki, animFrame, &yawOnly);
-        LerpBoneFrame(&slot->bones[7], &full, &yawOnly, 0.75f * (1.0f - t));
+        LerpBoneFrame(&slot->bones[BONE_ABDOMEN], &full, &yawOnly, 0.75f * (1.0f - t));
     }
-    moveX = slot->bones[6].pos.x - slot->bones[7].pos.x;
-    moveY = slot->bones[6].pos.y - slot->bones[7].pos.y;
-    moveZ = slot->bones[6].pos.z - slot->bones[7].pos.z;
-    slot->bones[7].pos.x += moveX;
-    slot->bones[7].pos.y += moveY;
-    slot->bones[7].pos.z += moveZ;
+    moveX = slot->bones[BONE_PELVIS].pos.x - slot->bones[BONE_ABDOMEN].pos.x;
+    moveY = slot->bones[BONE_PELVIS].pos.y - slot->bones[BONE_ABDOMEN].pos.y;
+    moveZ = slot->bones[BONE_PELVIS].pos.z - slot->bones[BONE_ABDOMEN].pos.z;
+    slot->bones[BONE_ABDOMEN].pos.x += moveX;
+    slot->bones[BONE_ABDOMEN].pos.y += moveY;
+    slot->bones[BONE_ABDOMEN].pos.z += moveZ;
     numTracks = jetSki->anim != ANIM_FLIP_SUB ? 7 : 5;
     weight = 0.75f * (1.0f - t);
     for (i = 0; i < numTracks; i++) {
@@ -756,40 +759,40 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
         slot->bones[track].pos.y += moveY;
         slot->bones[track].pos.z += moveZ;
     }
-    if (t <= 1.0f && anim->tracks[7] != NULL) {
-        animFrame = &anim->tracks[7]->frames[frame];
+    if (t <= 1.0f && anim->tracks[BONE_ABDOMEN] != NULL) {
+        animFrame = &anim->tracks[BONE_ABDOMEN]->frames[frame];
         JetSkiLocalToWorldForAnimation(jetSki, animFrame, &full2);
         AnimFrameLocalToWorldYawOnly(jetSki, animFrame, &yawOnly2);
-        LerpBoneFrame(&slot->bones[7], &full2, &yawOnly2, 0.375f * (1.0f - t));
+        LerpBoneFrame(&slot->bones[BONE_ABDOMEN], &full2, &yawOnly2, 0.375f * (1.0f - t));
     }
 
-    // The legs
-    hintX = slot->bones[12].pos.x - 0.5 * (slot->bones[13].pos.x + slot->bones[11].pos.x);
-    hintY = slot->bones[12].pos.y - 0.5 * (slot->bones[13].pos.y + slot->bones[11].pos.y);
-    hintZ = slot->bones[12].pos.z - 0.5 * (slot->bones[13].pos.z + slot->bones[11].pos.z);
-    hip = &slot->bones[13];
-    knee = &slot->bones[12];
-    foot = &slot->bones[11];
-    lenSqA = lbl_805A4640.dims[skeleton].unk20 * lbl_805A4640.dims[skeleton].unk20;
-    lenSqB = lbl_805A4640.dims[skeleton].unk24 * lbl_805A4640.dims[skeleton].unk24;
-    SolveTwoBoneIkMaybe(&knee->pos.x, &knee->pos.y, &knee->pos.z, hip->pos.x, hip->pos.y, hip->pos.z, foot->pos.x,
-                        foot->pos.y, foot->pos.z, lenSqA, lenSqB, hintX, hintY, hintZ);
-    VEC3_SUB(hip->dir, knee->pos, hip->pos);
-    OrthonormalizeBoneFrame(hip);
-    VEC3_SUB(knee->dir, foot->pos, knee->pos);
-    OrthonormalizeBoneFrame(knee);
-    knee = &slot->bones[15];
-    hintX = knee->pos.x - 0.5 * (slot->bones[16].pos.x + slot->bones[14].pos.x);
-    hintY = knee->pos.y - 0.5 * (slot->bones[16].pos.y + slot->bones[14].pos.y);
-    hintZ = knee->pos.z - 0.5 * (slot->bones[16].pos.z + slot->bones[14].pos.z);
-    hip = &slot->bones[16];
-    foot = &slot->bones[14];
-    SolveTwoBoneIkMaybe(&knee->pos.x, &knee->pos.y, &knee->pos.z, hip->pos.x, hip->pos.y, hip->pos.z, foot->pos.x,
-                        foot->pos.y, foot->pos.z, lenSqA, lenSqB, hintX, hintY, hintZ);
-    VEC3_SUB(hip->dir, knee->pos, hip->pos);
-    OrthonormalizeBoneFrame(hip);
-    VEC3_SUB(knee->dir, foot->pos, knee->pos);
-    OrthonormalizeBoneFrame(knee);
+    // The arms
+    hintX = slot->bones[BONE_LEFT_FOREARM].pos.x - 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.x + slot->bones[BONE_LEFT_HAND].pos.x);
+    hintY = slot->bones[BONE_LEFT_FOREARM].pos.y - 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.y + slot->bones[BONE_LEFT_HAND].pos.y);
+    hintZ = slot->bones[BONE_LEFT_FOREARM].pos.z - 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.z + slot->bones[BONE_LEFT_HAND].pos.z);
+    shoulder = &slot->bones[BONE_LEFT_UPPER_ARM];
+    elbow = &slot->bones[BONE_LEFT_FOREARM];
+    hand = &slot->bones[BONE_LEFT_HAND];
+    lenSqA = RiderSkeletonDims.dims[skeleton].upperArmLength * RiderSkeletonDims.dims[skeleton].upperArmLength;
+    lenSqB = RiderSkeletonDims.dims[skeleton].forearmLength * RiderSkeletonDims.dims[skeleton].forearmLength;
+    SolveTwoBoneIkMaybe(&elbow->pos.x, &elbow->pos.y, &elbow->pos.z, shoulder->pos.x, shoulder->pos.y, shoulder->pos.z, hand->pos.x,
+                        hand->pos.y, hand->pos.z, lenSqA, lenSqB, hintX, hintY, hintZ);
+    VEC3_SUB(shoulder->dir, elbow->pos, shoulder->pos);
+    OrthonormalizeBoneFrame(shoulder);
+    VEC3_SUB(elbow->dir, hand->pos, elbow->pos);
+    OrthonormalizeBoneFrame(elbow);
+    elbow = &slot->bones[BONE_RIGHT_FOREARM];
+    hintX = elbow->pos.x - 0.5 * (slot->bones[BONE_RIGHT_UPPER_ARM].pos.x + slot->bones[BONE_RIGHT_HAND].pos.x);
+    hintY = elbow->pos.y - 0.5 * (slot->bones[BONE_RIGHT_UPPER_ARM].pos.y + slot->bones[BONE_RIGHT_HAND].pos.y);
+    hintZ = elbow->pos.z - 0.5 * (slot->bones[BONE_RIGHT_UPPER_ARM].pos.z + slot->bones[BONE_RIGHT_HAND].pos.z);
+    shoulder = &slot->bones[BONE_RIGHT_UPPER_ARM];
+    hand = &slot->bones[BONE_RIGHT_HAND];
+    SolveTwoBoneIkMaybe(&elbow->pos.x, &elbow->pos.y, &elbow->pos.z, shoulder->pos.x, shoulder->pos.y, shoulder->pos.z, hand->pos.x,
+                        hand->pos.y, hand->pos.z, lenSqA, lenSqB, hintX, hintY, hintZ);
+    VEC3_SUB(shoulder->dir, elbow->pos, shoulder->pos);
+    OrthonormalizeBoneFrame(shoulder);
+    VEC3_SUB(elbow->dir, hand->pos, elbow->pos);
+    OrthonormalizeBoneFrame(elbow);
 }
 
 s32 BuildFlipSubPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {

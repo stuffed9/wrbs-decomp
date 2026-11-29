@@ -29,7 +29,7 @@ They often fix themselves when steps 1 to 3 are right.
 Registers can depend on the frame: the temps of a correct inline change the colouring order.
 
 For problems that don't yield to guesswork (a register rotation when every instruction matches, a frame a few slots off, a load that MWCC keeps or drops for no visible reason), ask the compiler before you guess.
-`tools/mwcc_explain.py <unit> <function>` runs an instrumented copy of our compiler and says which local each wrong register belongs to and why it got its register, which copies stayed as `mr`/`fmr` and why, and what fills our frame; its full report has the code after every pass and the IR optimizer's own messages (see "Asking the compiler" in [tools.md](matching/tools.md)).
+`tools/mwcc_explain.py <unit> <function>` runs an instrumented copy of our compiler and says which local each wrong register belongs to and why it got its register, which declaration orders would give the original's registers, which copies stayed as `mr`/`fmr` and why, and what fills our frame; `--diff` labels every instruction of the asm diff with its source line, for structural differences; its full report has the code after every pass and the IR optimizer's own messages (see "Asking the compiler" in [tools.md](matching/tools.md)).
 For an instruction too many or too few, two instructions in another order, or a copy, `tools/mwcc_whatif.py <unit> <function>` reverses the compiler's decisions one at a time (a CSE, a propagation, a hoist, a scheduler pick...) and says which one the original made differently (see "Reversing the compiler's decisions" in [tools.md](matching/tools.md)).
 To understand a decision it reports, read the compiler.
 `refs/mwcc` is a matching decompilation of `mwcceppc.exe` for GC/1.0 to 1.3:
@@ -50,6 +50,7 @@ Each one starts with a line on what it covers.
 | You see | Read |
 |---|---|
 | Only register numbers differ | `tools/mwcc_explain.py` first, then [register-allocation.md](matching/register-allocation.md) (method, declaration order), then [regalloc-case-log.md](matching/regalloc-case-log.md), [regalloc-case-log-2.md](matching/regalloc-case-log-2.md) and [regalloc-case-log-3.md](matching/regalloc-case-log-3.md) |
+| Instructions differ and you don't know which statement makes them | `tools/mwcc_explain.py <unit> <function> --diff`: the diff with the source line of each instruction |
 | Two independent instructions in another order | `tools/mwcc_whatif.py` first, then [register-allocation.md](matching/register-allocation.md) (Instruction order) |
 | The frame size differs | [stack-frame.md](matching/stack-frame.md) |
 | The `r1` offsets of locals differ, or a gap in the frame | [stack-layout.md](matching/stack-layout.md) |

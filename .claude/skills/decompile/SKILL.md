@@ -43,9 +43,10 @@ Don't call `decompile_function*` to compare against m2c or to read a function th
    Read the asm, not just the draft.
 2. Build and diff with `tools/func_diff.py <unit> <function>`: it runs ninja itself and prints the compiler error if the build fails.
    Its last line counts the wrong lines, and the count in parentheses ignores symbol names, which is what is left in a unit whose data isn't split yet.
+   To find which statement a structural difference comes from, `tools/mwcc_explain.py <unit> <function> --diff` labels each instruction of the diff with its source line and counts the differences by line.
 3. When only registers differ, use `tools/func_shape.py`.
    `tools/score_unit.py <unit>` scores the whole TU.
-   When the structure matches but registers, an extra `mr`/`fmr` or the frame don't, run `tools/mwcc_explain.py <unit> <function>` before guessing: it says which local each wrong register belongs to and why the compiler gave it that register, why a copy stayed, and what fills our frame (see "Asking the compiler" in `docs/matching/tools.md`).
+   When the structure matches but registers, an extra `mr`/`fmr` or the frame don't, run `tools/mwcc_explain.py <unit> <function>` before guessing: it says which local each wrong register belongs to and why the compiler gave it that register, which declaration orders would give the original's registers (or that none does, so stop trying orders), why a copy stayed, and what fills our frame (see "Asking the compiler" in `docs/matching/tools.md`).
    When instructions differ (one too many or too few, another order, an extra copy), run `tools/mwcc_whatif.py <unit> <function>`: it reverses the compiler's decisions one at a time and names the one the original made differently, such as a CSE it didn't do (see "Reversing the compiler's decisions" in `docs/matching/tools.md`).
    Base your next change on what they report, and say in the `TODO` what they showed when the function stays nonmatching.
 4. Fix in the order of "Where to start" in the core, one change per rebuild.

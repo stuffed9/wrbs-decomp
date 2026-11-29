@@ -58,7 +58,7 @@ void ResetRiderPoseStateMaybe(s32 playerId) {
 
     jetSki = &JetSkis[playerId];
     InitRiderJointLinks(playerId);
-    for (joint = &jetSki->riderJoints[26]; joint >= jetSki->riderJoints; joint--) {
+    for (joint = &jetSki->riderJoints[JOINT_JETSKI_FRONT]; joint >= jetSki->riderJoints; joint--) {
         joint->delta.x = joint->delta.y = joint->delta.z = 0.0f;
     }
     jetSki->poseSlotPrev = 0;
@@ -292,8 +292,8 @@ void PickFinishOrRetireAnimMaybe(JetSki* jetSki, s32 playerId) {
     if (jetSki->requestedAnimMaybe != ANIM_NONE) {
         return;
     }
-    // The side axis of the rider's bone 19, in the previous and the current pose
-    bone = &jetSki->poseSlots[jetSki->poseSlotPrev].bones[19];
+    // The side axis of the jetski's bone, in the previous and the current pose
+    bone = &jetSki->poseSlots[jetSki->poseSlotPrev].bones[BONE_JETSKI];
     memcpy(&up, &bone->up, sizeof(Vec));
     if (PSVECSquareMag(&up) < 0.01f) {
         up.y = 1.0f;
@@ -305,7 +305,7 @@ void PickFinishOrRetireAnimMaybe(JetSki* jetSki, s32 playerId) {
     PSVECNormalize(&up, &up);
     PSVECNormalize(&dir, &dir);
     PSVECCrossProduct(&up, &dir, &prevSide);
-    bone = &jetSki->poseSlots[jetSki->poseSlotCur].bones[19];
+    bone = &jetSki->poseSlots[jetSki->poseSlotCur].bones[BONE_JETSKI];
     memcpy(&up, &bone->up, sizeof(Vec));
     if (PSVECSquareMag(&up) < 0.01f) {
         up.y = 1.0f;

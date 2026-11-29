@@ -113,7 +113,9 @@ The user doesn't run objdiff or work in the tree at the same time, so you can us
   Otherwise revert it, and note it in the `TODO` as a lead.
 - Make one change at a time and rebuild: small changes have non-local effects on registers and scheduling.
 - Read the whole diff before you act, and work on the biggest cluster first.
-- To map source to asm where there are no anchors, call a temporary `extern void marker__(void);`, then remove it.
+- To map source to asm, `tools/mwcc_explain.py <unit> <fn> --diff` labels each instruction of the diff with its source line.
+  Without `--diff` it says why each wrong register got its register and which declaration order would fix it (see "Asking the compiler" in `docs/matching/tools.md`).
+  Where that isn't enough, call a temporary `extern void marker__(void);`, then remove it.
 - Use a tool (Python, a shell) for arithmetic: offsets, sizes, hex.
 - For register or frame problems that resist guessing, read the compiler: a matching decompilation of `mwcceppc.exe` is in `../refs/mwcc` (it has 1.0, 1.1, 1.2.5 and others).
   `src/frontend/CInline.c` covers inlining, `src/optimizer/Iro*.c` covers CSE and copy propagation, and `src/backend/` covers register colouring (`Coloring.c`, `InterferenceGraph.c`), the stack frame (`StackFrameEABI.c`), scheduling and the peephole.
