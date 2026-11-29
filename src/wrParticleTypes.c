@@ -206,10 +206,7 @@ void MoveRainParticles(ParticleSystem* ps) {
     DCStoreRangeNoSync(ps->posBufs[PSPosBufferIdx], 2 * sizeof(Vec) * ps->desc.maxParticles);
 }
 
-// TODO: registers only, and the frame padding is a guess: ps shares r29 with count in the original (ours r30, with
-// end), and maxParticles / n and PlayerWindowToRender are in r6 and r5 (ours r0 and r6), the same as in
-// DrawSnowParticles. Tried: every order of the five int declarations, the mullw operands swapped, a perPlayer or
-// window local, end inlined or set later, rewrite_search.
+// TODO: the frame padding is a guess: 0x90 bytes above view and 0x4C below the locals are unexplained.
 void DrawRainParticles(ParticleSystem* ps) {
     u8 _[0x90];
     Mtx view;
@@ -217,6 +214,7 @@ void DrawRainParticles(ParticleSystem* ps) {
     Vec up = { 0.0f, 1.0f, 0.0f };
     Vec target;
     int color;
+    s32 perPlayer;
     u32 start;
     u32 end;
     s32 count;
@@ -257,8 +255,11 @@ void DrawRainParticles(ParticleSystem* ps) {
     GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
 
-    count = ps->numToDraw / NumHumanPlayers * 2;
-    start = PlayerWindowToRender * (ps->desc.maxParticles / NumHumanPlayers * 2);
+    perPlayer = ps->desc.maxParticles / NumHumanPlayers;
+    perPlayer *= 2;
+    start = perPlayer * PlayerWindowToRender;
+    count = ps->numToDraw / NumHumanPlayers;
+    count *= 2;
     end = start + count;
     if (NextGameState != 8 && NextGameState != 2 && NextGameState != 9) {
         eye.x = Cameras[PlayerWindowToRender].camPos.x;
@@ -402,17 +403,15 @@ void MoveSnowParticles(ParticleSystem* ps) {
     DCStoreRangeNoSync(positions, 2 * sizeof(Vec) * ps->desc.maxParticles);
 }
 
-// TODO: only the two registers of the mullw of start differ (max / n in r4 and the player in r3, ours swapped).
-// Tried: operands swapped, a local for NumHumanPlayers, count first, casts, s32 start/end, u32 i, rewrite_search: no change.
-// A perPlayer local (as in the move functions) is worse, and 3 minutes of permuter gave only noise.
 void DrawSnowParticles(ParticleSystem* ps) {
     PSParticle* particles;
+    s32 perPlayer;
     u32 start;
     u32 end;
     s32 count;
     int i;
     u8 corner;
-    PAD_STACK(0x98);
+    PAD_STACK(0x94);
 
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
     GXSetZMode(GX_TRUE, GX_LESS, GX_FALSE);
@@ -445,7 +444,8 @@ void DrawSnowParticles(ParticleSystem* ps) {
     GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 255);
 
     particles = ps->particles;
-    start = PlayerWindowToRender * (ps->desc.maxParticles / NumHumanPlayers);
+    perPlayer = ps->desc.maxParticles / NumHumanPlayers;
+    start = perPlayer * PlayerWindowToRender;
     count = ps->numToDraw / NumHumanPlayers;
     end = start + count;
     if (NumHumanPlayers == 1) {
