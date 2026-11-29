@@ -28,7 +28,9 @@ The frame, the prologue/epilogue shape and the registers look easy but are the h
 They often fix themselves when steps 1 to 3 are right.
 Registers can depend on the frame: the temps of a correct inline change the colouring order.
 
-For problems that don't yield to guesswork (a register rotation when every instruction matches, a frame a few slots off, a load that MWCC keeps or drops for no visible reason), read the compiler.
+For problems that don't yield to guesswork (a register rotation when every instruction matches, a frame a few slots off, a load that MWCC keeps or drops for no visible reason), ask the compiler before you guess.
+`tools/mwcc_explain.py <unit> <function>` runs an instrumented copy of our compiler and says which local each wrong register belongs to and why it got its register, which copies stayed as `mr`/`fmr` and why, and what fills our frame; its full report has the code after every pass and the IR optimizer's own messages (see "Asking the compiler" in [tools.md](matching/tools.md)).
+To understand a decision it reports, read the compiler.
 `refs/mwcc` is a matching decompilation of `mwcceppc.exe` for GC/1.0 to 1.3:
 
 | Topic | Files |
@@ -46,7 +48,7 @@ Each one starts with a line on what it covers.
 
 | You see | Read |
 |---|---|
-| Only register numbers differ | [register-allocation.md](matching/register-allocation.md) (method, declaration order), then [regalloc-case-log.md](matching/regalloc-case-log.md), [regalloc-case-log-2.md](matching/regalloc-case-log-2.md) and [regalloc-case-log-3.md](matching/regalloc-case-log-3.md) |
+| Only register numbers differ | `tools/mwcc_explain.py` first, then [register-allocation.md](matching/register-allocation.md) (method, declaration order), then [regalloc-case-log.md](matching/regalloc-case-log.md), [regalloc-case-log-2.md](matching/regalloc-case-log-2.md) and [regalloc-case-log-3.md](matching/regalloc-case-log-3.md) |
 | Two independent instructions in another order | [register-allocation.md](matching/register-allocation.md) (Instruction order) |
 | The frame size differs | [stack-frame.md](matching/stack-frame.md) |
 | The `r1` offsets of locals differ, or a gap in the frame | [stack-layout.md](matching/stack-layout.md) |
