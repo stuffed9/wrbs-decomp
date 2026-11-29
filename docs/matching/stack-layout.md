@@ -71,6 +71,8 @@ Where locals go:
 
 Padding and unexplained gaps:
 
+- **Every stack object 4 bytes higher than ours, with ours having an alignment gap below the conversion slots that the original doesn't, is a 4-byte slot at the bottom: look for a ternary assigned to a fresh local** (see "A ternary assigned to a local costs a 4-byte slot" in [stack-frame.md](stack-frame.md)).
+  Seen here: the clamp of UpdateBuoys as `f32 clamped = depth > 30.0f ? 30.0f : depth;` in its block moved `a`, `b` and `up` to the original's offsets (12 wrong lines to 0); the same ternary into `depth` itself, or the `if` clamp, costs no slot.
 - **4 unexplained bytes at the low end of the frame.**
   Seen here: a `GXTexObj` 4 bytes lower than the original's, with every declaration order tried, and `PAD_STACK(4)` after the declarations matched (DrawJetSkiSprayParticles, 4 wrong lines to 0; `PAD_STACK(8)` gave 14).
 - **8 unexplained bytes right below the float-to-int slots.**
