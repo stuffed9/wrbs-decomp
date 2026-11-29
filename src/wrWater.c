@@ -240,6 +240,7 @@ void ApplyHullBuoyancy(JetSki* jetSki, u16 isCpuControlled, s32 player, f32 heig
     f32 baseX;
     f32 baseZ;
     f32 hx;
+    f32 hz;
     f32 nx;
     f32 ny;
     f32 nz;
@@ -304,13 +305,13 @@ void ApplyHullBuoyancy(JetSki* jetSki, u16 isCpuControlled, s32 player, f32 heig
             hx = bounce + GetWaveHeightAt(x + 16, z);
             wakeX = JetSkiWakeHeightMaybe;
             baseX = BaseWaveHeightMaybe;
-            nz = bounce + GetWaveHeightAt(x, z + 16);
+            hz = bounce + GetWaveHeightAt(x, z + 16);
             wakeZ = JetSkiWakeHeightMaybe;
             baseZ = BaseWaveHeightMaybe;
 
             nx = h - hx;
             ny = 16.0f;
-            nz = h - nz;
+            nz = h - hz;
             len = 1.0f / sqrtf(nx * nx + ny * ny + nz * nz);
             nx *= len;
             ny *= len;
