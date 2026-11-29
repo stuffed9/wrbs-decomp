@@ -125,6 +125,11 @@ The DSP library says `May 22 2001`, the dolsdk2001 date.
   `__OSActiveThreadQueue` and `__OSCurrentThread` are only declared `AT_ADDRESS` in `targimpl.h`: melee's extra definitions in `targimpl.c` made our `.bss` 0xC too big.
 - **MSL math has weak out-of-line copies of `math.h` inlines.** Seen here: `fabs__Fd` (8 bytes, before `__ieee754_pow`) is the weak copy of `math.h`'s `fabs` kept from `e_asin.c`, whose `asin` the linker dropped, so it is its own unit; `fabsf__Ff` is the same in `hyperbolicsf.c`.
   In `e_pow.c`, `scalbn` is the same kind of copy and `#pragma dont_inline on` keeps the call (without it, `scalbn` is inlined and dead-stripped, and `.text` is 0x20 short).
+- **`fabs` and `fabsf` as inline functions cost frame space that the intrinsics don't.**
+  Our `libc/math.h` makes them macros for `__fabs` and `__fabsf`; SMS's MSL `math.h` has `inline double fabs(double f) { return __fabs(f); }` and `inline float fabsf(float f) { return __fabsf(f); }`, which the weak copies above come from.
+  Seen here: wrRiderPose.c with those two inlines matched ComputeRiderLeanPoseBlendMaybe (16 unexplained bytes below its inline temporaries, `PAD_STACK(16)` before) and fixed the float registers of ApplyRiderBobMaybe's tail (24 wrong lines to frame-only).
+  But in math.h itself they cost wrRider.c's TriggerRivalBumpDodgeMaybe and wrRiderAnim.c's PickFinishOrRetireAnimMaybe a 4-byte slot each (0 to 29 and 0 to 25 wrong lines), so wrRiderPose.c defines them itself (not solved: why the TUs differ).
+  So for a frame a few bytes short in a function that calls `fabs`/`fabsf`, try them as inlines.
 - **`powf` needs SFA's flags.** Seen here: `exponentialsf.c` matches with `-O2,p -opt nopeephole,nopropagation`.
 - **After adding a new source file, rerun `configure.py`.** Until then, `score_unit.py` reports every function of that unit as missing.
 - `DolphinLib` in configure.py uses the release flags of the dolsdk2001 Makefile: `-char unsigned`, but `-char signed` for mtx and CARDOpen, and `-ir src/dolphin` for the private headers.

@@ -57,10 +57,15 @@ static inline f32 AbsF(f32 x) {
     return x;
 }
 
-// TODO: nonmatching, frame-only (6 wrong lines): the inline sqrtf and AbsF temporaries sit 16 bytes lower than
-// the original's. The original has them right below unusedA and unusedB, and 16 more bytes below them, so
-// they are the temporaries of some inline expanded after the AbsF, not a declared local: PAD_STACK(16) stands
-// in for them (without it the frame is 0x60, not 0x70).
+// fabs and fabsf as the inline functions of MSL's math.h (as in SMS's copy of it; the game keeps their
+// out-of-line copies fabs__Fd and fabsf__Ff), not our header's intrinsic macros: their temporaries fill
+// the frames of ComputeRiderLeanPoseBlendMaybe and ApplyRiderBobMaybe.
+// TODO: wrRider.c and wrRiderAnim.c match with the macros, and get a slot too many with these.
+#undef fabs
+#undef fabsf
+inline double fabs(double f) { return __fabs(f); }
+inline float fabsf(float f) { return __fabsf(f); }
+
 void ComputeRiderLeanPoseBlendMaybe(s32 playerId, s32* keyA, s32* keyB, f32* blend, s32* extraKey, f32* extraBlend) {
     s32 unusedA;
     s32 unusedB;
@@ -73,7 +78,6 @@ void ComputeRiderLeanPoseBlendMaybe(s32 playerId, s32* keyA, s32* keyB, f32* ble
     s32 len;
     s32 phase;
     f32 sample;
-    PAD_STACK(16);
 
     if (jetSki->isCpuControlled) {
         jetSki->sideSlipAvg.avg = jetSki->sideSlipMaybe;
@@ -296,17 +300,14 @@ void InitRiderBobMaybe(s32 playerId) {
     RiderBobSeed[playerId] = playerId + 0x506;
 }
 
-// TODO: about 24 wrong lines, all in the return expression: the original loads 0.7f after the fabs and keeps
-// speedScale in f6 (ours f5), so the float registers of the tail differ.
-// The bob local gives the original's operand order of the RiderBobAmp and sine multiplies (24 wrong lines, 22 without
-// it but with those multiplies reversed). Tried: every declaration order, double 0.7 (fmul), other operand orders,
-// locals for the amplitude, the sine or the side-slip factor, rewrite_search.
+// TODO: matches with PAD_STACK(8); fabsf written with a named result (`float r = __fabsf(f); return r;`)
+// fills those 8 bytes too and keeps the rest of the unit matching, but MSL has no such fabsf.
 f32 ApplyRiderBobMaybe(s32 playerId, f32 vel) {
     JetSki* jetSki = &JetSkis[playerId];
     f32 speedScale;
     f32 bobWeight;
     f32 bob;
-    PAD_STACK(16);
+    PAD_STACK(8);
 
     speedScale = 1.0f + 1.5f * jetSki->curSpeed / KMH_TO_UNITS(100.0f);
     if (speedScale > 2.5f) {
@@ -345,8 +346,8 @@ f32 ApplyRiderBobMaybe(s32 playerId, f32 vel) {
 // The same, then the bone keeps only the yaw of the jetski as yawBlend goes to 0 at low speed
 #define BLEND_KEY_POSES_YAW(i)                                                                                 \
     if (anim->tracks[i] != NULL) {                                                                             \
-        BoneFrame full;                                                                                        \
         BoneFrame yawOnly;                                                                                     \
+        BoneFrame full;                                                                                        \
         frames = anim->tracks[i]->frames;                                                                      \
         frameA = &frames[keyA];                                                                                \
         frameExtra = &frames[extraKey];                                                                        \
@@ -361,11 +362,18 @@ f32 ApplyRiderBobMaybe(s32 playerId, f32 vel) {
 
 #define DIMS RiderSkeletonDims.dims[skeleton]
 
-// TODO: nonmatching, 89 lines differ with registers and stack offsets masked, all scheduling and
-// registers (same instructions); left: the pelvis spring before and after ApplyRiderBobMaybe and the leg
-// IK setup are scheduled differently (the y, z, x orders of the hips and of the chest's cross product
-// are what scored best), and the frame is 0x38 bytes short at its bottom (below the inline
-// sqrtf and AbsF temporaries, so not a declared local).
+// TODO: nonmatching, 699 wrong lines, nearly all r1 offsets; 128 differ with registers and stack offsets masked,
+// all scheduling and registers (same instructions): the pelvis spring before and after ApplyRiderBobMaybe and
+// the leg IK setup are scheduled differently (the y, z, x orders of the hips and of the chest's cross product
+// are what scored best; mwcc_whatif finds only single scheduler picks there, and that the original
+// computes vertSway * dotUp again for each of the steering column's dir.y and dir.z).
+// The frame is 0x20 bytes short: the original has 0x28 more bytes below the inline temporaries (where the
+// IR's ternary temporaries go) and 8 fewer among the named locals. The inline temporaries line up with the
+// original's except the first sqrtf and AbsF (the speed), which the original has below all the others: a
+// static inline helper for the speed to yawBlend (sqrtf, AbsF, fabs, both ternaries) puts them there with
+// the same code, but fills none of the 0x28 bytes, so it is not in. A ClampF inline for the cx, cy, cz
+// clamps adds 16 of them, but cy then computes -lim * spring before the first compare, where the original
+// computes it after.
 // The eight Vec locals fill the original's 0x70 bytes between the BoneFrame temporaries and the keys with
 // the four scalars that keep a slot; rel, rest and mid0..mid2 as Vec also improve the registers. side,
 // prevPelvis and hint0 as three f32 each compile to the same code with a frame 0x28 smaller, so only the
