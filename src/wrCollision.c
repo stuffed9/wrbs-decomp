@@ -130,6 +130,9 @@ void InitWallCollisionGrid(CollisionGridDesc* grid) {
 
 // TODO: scheduling only, like InitWallCollisionGrid: ours loads headerOffset after the other offsets and
 // builds the lbl_802C9968 address first; see docs/matching/loads-stores-cse.md for the spellings tried.
+// Also tried: the CourseId line at each place among the stores (first is one line better),
+// `*(lbl_802C9968 + CourseId)`. Ours gives the header sum r3 (grid's register), so after register allocation
+// its add must come after every other use of grid.
 void InitTerrainCollisionGrid(CollisionGridDesc* grid) {
     u32 header = grid->headerOffset;
     u32 prims = grid->primitivesOffset;
@@ -928,58 +931,56 @@ void CollideJetSkiWithAnimals(JetSki* jetSki) {
     CollideProbeWithAnimalSpheres(jetSki, &jetSki->collisionProbesMaybe[2]);
 }
 
-// TODO: float registers, and the original sets animal and i before reading the probe; see
-// CollideProbeWithBreakableSpheres for the shape (distSq, rr *= rr) that got that sibling close.
 void CollideProbeWithAnimalSpheres(JetSki* jetSki, JetSkiCollisionProbes* probe) {
     AnimalStruct* animal;
     HullPoint* apex;
     HullPoint* left;
     HullPoint* right;
     s16 i;
+    f32 distSq;
+    f32 x;
+    f32 y;
+    f32 z;
     f32 dx;
     f32 dy;
     f32 dz;
     f32 dist;
-    f32 r;
     f32 rr;
     f32 inv;
     f32 pen;
     f32 px;
     f32 py;
     f32 pz;
-    f32 x = probe->pos.x;
-    f32 y = probe->pos.y;
-    f32 z = probe->pos.z;
 
-    animal = Animals;
-    i = 0;
+    x = probe->pos.x;
+    y = probe->pos.y;
+    z = probe->pos.z;
     apex = probe->hullApexPoint;
     left = probe->leftBottomPoint;
     right = probe->rightBottomPoint;
-    for (; i < NumAnimals; i++, animal++) {
+    for (i = 0; i < NumAnimals; i++) {
+        animal = &Animals[i];
         if (animal->collisionType != 2) {
             continue;
         }
         dx = x - animal->position.x;
         dz = z - animal->position.z;
-        r = JETSKI_SPHERE_RADIUS + animal->sphereRadius;
-        dist = dx * dx + dz * dz;
-        rr = r * r;
-        if (dist > rr) {
+        rr = JETSKI_SPHERE_RADIUS + animal->sphereRadius;
+        rr *= rr;
+        if ((dist = dx * dx + dz * dz) > rr) {
             continue;
         }
         dy = y - animal->position.y;
-        dist += dy * dy;
-        if (dist >= rr) {
+        if ((distSq = dist + dy * dy) >= rr) {
             continue;
         }
-        dist = sqrtf(dist);
+        dist = sqrtf(distSq);
         inv = 1.0f / dist;
         dx *= inv;
         dy *= inv;
+        pen = (JETSKI_SPHERE_RADIUS + animal->sphereRadius) - dist;
         jetSki->impactSfxMaybe = AnimalDefinitions[animal->type].impactSfx;
         dz *= inv;
-        pen = (JETSKI_SPHERE_RADIUS + animal->sphereRadius) - dist;
         px = pen * dx;
         py = pen * dy;
         pz = pen * dz;
@@ -1130,13 +1131,13 @@ static void BreakBreakable(JetSki* jetSki, Breakable* breakable, HullPoint* p) {
 
 // The breakables (kind 12). Kind 2 is a sphere, 3 a thin wall (crossed segments for the CPU racers), 4 a cylinder.
 // The jet ski breaks them when it is fast enough or in turbo, otherwise they are solid.
-// TODO: 34 masked wrong lines, 4 with registers masked. Kinds 2 and 4 keep the impact speed in `dist`: the
-// original computes it straight into a saved register, which needs a later live range of a variable used earlier
-// (dist, rr, inv or y all match; `impact` there gives an fmr). In the kind 3 player branch, side, across and
-// impact are computed into f0 and copied (fmr) where the original computes them in place; reusing any earlier
-// variable for them fixes the copies but grows the frame by 8 to 16 bytes. `front = side > 0.0f ? 1 : 0;` gives the
-// original's two extsh but grows the frame by 8 too (the if/else has one extsh). Kind 4's py, pz and impact are in
-// rotated saved registers (no statement or declaration order fixes them), and side's fmuls operands are swapped.
+// TODO: 26 masked wrong lines, 2 with registers masked. Kind 4's px, py, pz and impact are in rotated saved
+// registers (orig impact f24 below px f27; ours f29 above): impact in dist, impact, rr, inv, y, pen or dy, impact
+// computed before px, px/py/pz in other orders didn't move it. In the kind 3 player branch, across is computed into
+// f0 and copied (fmr) where the original computes it in place: across assigned in its ternary's test, the abs into
+// absSide, side or dy, an if/else, swapped operands: none better. `front = side > 0.0f ? 1 : 0;` gives the
+// original's two extsh but costs more elsewhere (the if/else has one extsh; s32/s8/u8 front no better). side's two
+// fmuls have swapped operands: quat.x/y read into dx/dz before side, or written first in the product, no better.
 void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {
     Breakable* breakable;
     f32 x;
@@ -1210,8 +1211,8 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
             dz *= inv;
             pen = (JETSKI_SPHERE_RADIUS + breakable->sphereRadius) - dist;
             dist = -dx * apex->vel.x - dy * apex->vel.y - dz * apex->vel.z;
-            py = pen * dy;
             px = pen * dx;
+            py = pen * dy;
             pz = pen * dz;
             if (dist > jetSki->impactMagWithBreakables) {
                 if (speed > def->unk12 || jetSki->turboFramesLeft > 0) {
@@ -1283,9 +1284,10 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
                         p = probe->hullApexPoint;
                     }
                     half = def->unk8;
-                    side = (p->pos.x - breakable->position.x) * breakable->quat.x
-                           + (p->pos.z - breakable->position.z) * breakable->quat.y;
-                    absSide = (side >= 0.0f) ? side : -side;
+                    absSide = ((side = (p->pos.x - breakable->position.x) * breakable->quat.x
+                                       + (p->pos.z - breakable->position.z) * breakable->quat.y) >= 0.0f)
+                                  ? side
+                                  : -side;
                     if (absSide > half) {
                         continue;
                     }
@@ -1320,8 +1322,7 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
                     if (dy > breakable->float_0x44) {
                         continue;
                     }
-                    impact = -p->vel.x * dx - p->vel.z * dz;
-                    if (impact < 0.0f) {
+                    if ((impact = -p->vel.x * dx - p->vel.z * dz) < 0.0f) {
                         continue;
                     }
                     speed = UNITS_TO_KMH(jetSki->curSpeed);
@@ -1354,7 +1355,8 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
         } else if (breakable->field14_0x54 == 4) {
             dx = x - breakable->position.x;
             dz = z - breakable->position.z;
-            rr = (JETSKI_SPHERE_RADIUS + def->unk0) * (JETSKI_SPHERE_RADIUS + def->unk0);
+            rr = JETSKI_SPHERE_RADIUS + def->unk0;
+            rr *= rr;
             dist = dx * dx + dz * dz;
             if (dist > rr) {
                 continue;
@@ -1411,7 +1413,8 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
 // TODO: float registers only (11 lines): the original has pen in the sqrt's register (f3, colored before the
 // else branch's pen * d temps). push = pen before the if gives pen f3 but copies push in both paths (12); pen as a
 // later web of dist/distSq/rr/inv, an inline helper for the breakable's push, (pen - push) written at each use:
-// all worse. The permuter found only noise.
+// all worse. The permuter found only noise. Also no better: the two sums as dist and distSq each assigned in its
+// test (as in CollideProbeWithAnimalSpheres), pen computed at other places, dist reused for pen (frame 8 short).
 void CollideProbeWithBreakableSpheres(s16 playerId, JetSki* jetSki, JetSkiCollisionProbes* probe) {
     Breakable* breakable;
     HullPoint* apex;
