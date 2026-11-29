@@ -752,9 +752,9 @@ void SolveHandlebarPoleJointsMaybe(s32 playerId) {
         mz = bx * ny - by * nx;
         if (dx * mx + dy * my + dz * mz < 0.0f) {
             if (dx * bx + dy * by + dz * bz < 0.0f) {
-                len = -lbl_805A4640.dims[skeleton].unk38;
+                len = -RiderSkeletonDims.dims[skeleton].steeringColumnLength;
             } else {
-                len = lbl_805A4640.dims[skeleton].unk38;
+                len = RiderSkeletonDims.dims[skeleton].steeringColumnLength;
             }
         } else {
             len = 1.0f / sqrtf(nx * nx + ny * ny + nz * nz);
@@ -768,7 +768,7 @@ void SolveHandlebarPoleJointsMaybe(s32 playerId) {
             bx = jetSki->riderJoints[JOINT_HANDLEBAR].pos.x - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x;
             by = jetSki->riderJoints[JOINT_HANDLEBAR].pos.y - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.y;
             bz = jetSki->riderJoints[JOINT_HANDLEBAR].pos.z - jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.z;
-            len = lbl_805A4640.dims[skeleton].unk38;
+            len = RiderSkeletonDims.dims[skeleton].steeringColumnLength;
         }
         len /= sqrtf(bx * bx + by * by + bz * bz);
         jetSki->riderJoints[JOINT_HANDLEBAR].pos.x = jetSki->riderJoints[JOINT_STEERING_COLUMN].pos.x + len * bx;

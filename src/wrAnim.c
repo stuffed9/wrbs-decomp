@@ -21,7 +21,7 @@ static AvgSpeedRing AvgSpeedRingBuffer;
 
 extern Mtx sJetSkiViewPosMtx[][20];
 
-#define DIMS lbl_805A4640.dims[skeleton]
+#define DIMS RiderSkeletonDims.dims[skeleton]
 
 // fabricated, copied from wrRiderPose.c: the original clears the sign bit through memory
 static inline f32 AbsF(f32 x) {
@@ -322,7 +322,7 @@ void FillRiderJointsFromPoseMaybe(s32 playerId, PoseSlot* slot, RiderJoint* join
     s32 skeleton;
 
     skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;
-    VEC3_ADD_SCALED(joints[JOINT_HEAD_FRONT].targetPos, slot->bones[BONE_HEAD].pos, slot->bones[BONE_HEAD].dir, DIMS.unk0);
+    VEC3_ADD_SCALED(joints[JOINT_HEAD_FRONT].targetPos, slot->bones[BONE_HEAD].pos, slot->bones[BONE_HEAD].dir, DIMS.headFrontLength);
     VEC3_SET(joints[JOINT_HEAD].targetPos, slot->bones[BONE_HEAD].pos);
     VEC3_SET(joints[JOINT_NECK].targetPos, slot->bones[BONE_NECK].pos);
     VEC3_SET(joints[JOINT_SPINE].targetPos, slot->bones[BONE_CHEST].pos);
@@ -330,19 +330,19 @@ void FillRiderJointsFromPoseMaybe(s32 playerId, PoseSlot* slot, RiderJoint* join
     VEC3_SET(joints[JOINT_LEFT_SHOULDER].targetPos, slot->bones[BONE_LEFT_UPPER_ARM].pos);
     VEC3_SET(joints[JOINT_LEFT_ELBOW].targetPos, slot->bones[BONE_LEFT_FOREARM].pos);
     VEC3_SET(joints[JOINT_LEFT_WRIST].targetPos, slot->bones[BONE_LEFT_HAND].pos);
-    VEC3_ADD_SCALED(joints[JOINT_LEFT_FINGERS].targetPos, slot->bones[BONE_LEFT_HAND].pos, slot->bones[BONE_LEFT_HAND].dir, DIMS.unk28);
+    VEC3_ADD_SCALED(joints[JOINT_LEFT_FINGERS].targetPos, slot->bones[BONE_LEFT_HAND].pos, slot->bones[BONE_LEFT_HAND].dir, DIMS.handLength);
     VEC3_SET(joints[JOINT_LEFT_HIP].targetPos, slot->bones[BONE_LEFT_THIGH].pos);
     VEC3_SET(joints[JOINT_LEFT_KNEE].targetPos, slot->bones[BONE_LEFT_SHIN].pos);
     VEC3_SET(joints[JOINT_LEFT_ANKLE].targetPos, slot->bones[BONE_LEFT_FOOT].pos);
-    VEC3_ADD_SCALED(joints[JOINT_LEFT_TOE].targetPos, slot->bones[BONE_LEFT_FOOT].pos, slot->bones[BONE_LEFT_FOOT].dir, DIMS.unk34);
+    VEC3_ADD_SCALED(joints[JOINT_LEFT_TOE].targetPos, slot->bones[BONE_LEFT_FOOT].pos, slot->bones[BONE_LEFT_FOOT].dir, DIMS.footLength);
     VEC3_SET(joints[JOINT_RIGHT_SHOULDER].targetPos, slot->bones[BONE_RIGHT_UPPER_ARM].pos);
     VEC3_SET(joints[JOINT_RIGHT_ELBOW].targetPos, slot->bones[BONE_RIGHT_FOREARM].pos);
     VEC3_SET(joints[JOINT_RIGHT_WRIST].targetPos, slot->bones[BONE_RIGHT_HAND].pos);
-    VEC3_ADD_SCALED(joints[JOINT_RIGHT_FINGERS].targetPos, slot->bones[BONE_RIGHT_HAND].pos, slot->bones[BONE_RIGHT_HAND].dir, DIMS.unk28);
+    VEC3_ADD_SCALED(joints[JOINT_RIGHT_FINGERS].targetPos, slot->bones[BONE_RIGHT_HAND].pos, slot->bones[BONE_RIGHT_HAND].dir, DIMS.handLength);
     VEC3_SET(joints[JOINT_RIGHT_HIP].targetPos, slot->bones[BONE_RIGHT_THIGH].pos);
     VEC3_SET(joints[JOINT_RIGHT_KNEE].targetPos, slot->bones[BONE_RIGHT_SHIN].pos);
     VEC3_SET(joints[JOINT_RIGHT_ANKLE].targetPos, slot->bones[BONE_RIGHT_FOOT].pos);
-    VEC3_ADD_SCALED(joints[JOINT_RIGHT_TOE].targetPos, slot->bones[BONE_RIGHT_FOOT].pos, slot->bones[BONE_RIGHT_FOOT].dir, DIMS.unk34);
+    VEC3_ADD_SCALED(joints[JOINT_RIGHT_TOE].targetPos, slot->bones[BONE_RIGHT_FOOT].pos, slot->bones[BONE_RIGHT_FOOT].dir, DIMS.footLength);
     VEC3_SET(joints[JOINT_JETSKI].targetPos, slot->bones[BONE_JETSKI].pos);
     VEC3_ADD_SCALED(joints[JOINT_JETSKI_FRONT].targetPos, slot->bones[BONE_JETSKI].pos, slot->bones[BONE_JETSKI].dir, 10.0f);
     VEC3_SET(joints[JOINT_STEERING_COLUMN].targetPos, slot->bones[BONE_STEERING_COLUMN].pos);
@@ -352,19 +352,19 @@ void FillRiderJointsFromPoseMaybe(s32 playerId, PoseSlot* slot, RiderJoint* join
             return;
         }
     }
-    joints[JOINT_LEFT_GRIP].targetPos.x = slot->bones[BONE_HANDLEBAR].pos.x + (slot->bones[BONE_STEERING_COLUMN].dir.x * DIMS.unk3C) + (slot->bones[BONE_HANDLEBAR].dir.x * DIMS.unk40);
-    joints[JOINT_LEFT_GRIP].targetPos.y = slot->bones[BONE_HANDLEBAR].pos.y + (slot->bones[BONE_STEERING_COLUMN].dir.y * DIMS.unk3C) + (slot->bones[BONE_HANDLEBAR].dir.y * DIMS.unk40);
-    joints[JOINT_LEFT_GRIP].targetPos.z = slot->bones[BONE_HANDLEBAR].pos.z + (slot->bones[BONE_STEERING_COLUMN].dir.z * DIMS.unk3C) + (slot->bones[BONE_HANDLEBAR].dir.z * DIMS.unk40);
-    joints[JOINT_RIGHT_GRIP].targetPos.x = (slot->bones[BONE_HANDLEBAR].pos.x + (slot->bones[BONE_STEERING_COLUMN].dir.x * DIMS.unk3C)) - (slot->bones[BONE_HANDLEBAR].dir.x * DIMS.unk40);
-    joints[JOINT_RIGHT_GRIP].targetPos.y = (slot->bones[BONE_HANDLEBAR].pos.y + (slot->bones[BONE_STEERING_COLUMN].dir.y * DIMS.unk3C)) - (slot->bones[BONE_HANDLEBAR].dir.y * DIMS.unk40);
-    joints[JOINT_RIGHT_GRIP].targetPos.z = (slot->bones[BONE_HANDLEBAR].pos.z + (slot->bones[BONE_STEERING_COLUMN].dir.z * DIMS.unk3C)) - (slot->bones[BONE_HANDLEBAR].dir.z * DIMS.unk40);
+    joints[JOINT_LEFT_GRIP].targetPos.x = slot->bones[BONE_HANDLEBAR].pos.x + (slot->bones[BONE_STEERING_COLUMN].dir.x * DIMS.gripOffset) + (slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth);
+    joints[JOINT_LEFT_GRIP].targetPos.y = slot->bones[BONE_HANDLEBAR].pos.y + (slot->bones[BONE_STEERING_COLUMN].dir.y * DIMS.gripOffset) + (slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth);
+    joints[JOINT_LEFT_GRIP].targetPos.z = slot->bones[BONE_HANDLEBAR].pos.z + (slot->bones[BONE_STEERING_COLUMN].dir.z * DIMS.gripOffset) + (slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth);
+    joints[JOINT_RIGHT_GRIP].targetPos.x = (slot->bones[BONE_HANDLEBAR].pos.x + (slot->bones[BONE_STEERING_COLUMN].dir.x * DIMS.gripOffset)) - (slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth);
+    joints[JOINT_RIGHT_GRIP].targetPos.y = (slot->bones[BONE_HANDLEBAR].pos.y + (slot->bones[BONE_STEERING_COLUMN].dir.y * DIMS.gripOffset)) - (slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth);
+    joints[JOINT_RIGHT_GRIP].targetPos.z = (slot->bones[BONE_HANDLEBAR].pos.z + (slot->bones[BONE_STEERING_COLUMN].dir.z * DIMS.gripOffset)) - (slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth);
 }
 
 void InitRiderJointsFromPoseMaybe(s32 playerId, PoseSlot* slot, RiderJoint* joints) {
     s32 skeleton;
 
     skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;
-    VEC3_ADD_SCALED(joints[JOINT_HEAD_FRONT].pos, slot->bones[BONE_HEAD].pos, slot->bones[BONE_HEAD].dir, DIMS.unk0);
+    VEC3_ADD_SCALED(joints[JOINT_HEAD_FRONT].pos, slot->bones[BONE_HEAD].pos, slot->bones[BONE_HEAD].dir, DIMS.headFrontLength);
     VEC3_SET(joints[JOINT_HEAD].pos, slot->bones[BONE_HEAD].pos);
     VEC3_SET(joints[JOINT_NECK].pos, slot->bones[BONE_NECK].pos);
     VEC3_SET(joints[JOINT_SPINE].pos, slot->bones[BONE_CHEST].pos);
@@ -372,29 +372,29 @@ void InitRiderJointsFromPoseMaybe(s32 playerId, PoseSlot* slot, RiderJoint* join
     VEC3_SET(joints[JOINT_LEFT_SHOULDER].pos, slot->bones[BONE_LEFT_UPPER_ARM].pos);
     VEC3_SET(joints[JOINT_LEFT_ELBOW].pos, slot->bones[BONE_LEFT_FOREARM].pos);
     VEC3_SET(joints[JOINT_LEFT_WRIST].pos, slot->bones[BONE_LEFT_HAND].pos);
-    VEC3_ADD_SCALED(joints[JOINT_LEFT_FINGERS].pos, slot->bones[BONE_LEFT_HAND].pos, slot->bones[BONE_LEFT_HAND].dir, DIMS.unk28);
+    VEC3_ADD_SCALED(joints[JOINT_LEFT_FINGERS].pos, slot->bones[BONE_LEFT_HAND].pos, slot->bones[BONE_LEFT_HAND].dir, DIMS.handLength);
     VEC3_SET(joints[JOINT_LEFT_HIP].pos, slot->bones[BONE_LEFT_THIGH].pos);
     VEC3_SET(joints[JOINT_LEFT_KNEE].pos, slot->bones[BONE_LEFT_SHIN].pos);
     VEC3_SET(joints[JOINT_LEFT_ANKLE].pos, slot->bones[BONE_LEFT_FOOT].pos);
-    VEC3_ADD_SCALED(joints[JOINT_LEFT_TOE].pos, slot->bones[BONE_LEFT_FOOT].pos, slot->bones[BONE_LEFT_FOOT].dir, DIMS.unk34);
+    VEC3_ADD_SCALED(joints[JOINT_LEFT_TOE].pos, slot->bones[BONE_LEFT_FOOT].pos, slot->bones[BONE_LEFT_FOOT].dir, DIMS.footLength);
     VEC3_SET(joints[JOINT_RIGHT_SHOULDER].pos, slot->bones[BONE_RIGHT_UPPER_ARM].pos);
     VEC3_SET(joints[JOINT_RIGHT_ELBOW].pos, slot->bones[BONE_RIGHT_FOREARM].pos);
     VEC3_SET(joints[JOINT_RIGHT_WRIST].pos, slot->bones[BONE_RIGHT_HAND].pos);
-    VEC3_ADD_SCALED(joints[JOINT_RIGHT_FINGERS].pos, slot->bones[BONE_RIGHT_HAND].pos, slot->bones[BONE_RIGHT_HAND].dir, DIMS.unk28);
+    VEC3_ADD_SCALED(joints[JOINT_RIGHT_FINGERS].pos, slot->bones[BONE_RIGHT_HAND].pos, slot->bones[BONE_RIGHT_HAND].dir, DIMS.handLength);
     VEC3_SET(joints[JOINT_RIGHT_HIP].pos, slot->bones[BONE_RIGHT_THIGH].pos);
     VEC3_SET(joints[JOINT_RIGHT_KNEE].pos, slot->bones[BONE_RIGHT_SHIN].pos);
     VEC3_SET(joints[JOINT_RIGHT_ANKLE].pos, slot->bones[BONE_RIGHT_FOOT].pos);
-    VEC3_ADD_SCALED(joints[JOINT_RIGHT_TOE].targetPos, slot->bones[BONE_RIGHT_FOOT].pos, slot->bones[BONE_RIGHT_FOOT].dir, DIMS.unk34);
+    VEC3_ADD_SCALED(joints[JOINT_RIGHT_TOE].targetPos, slot->bones[BONE_RIGHT_FOOT].pos, slot->bones[BONE_RIGHT_FOOT].dir, DIMS.footLength);
     VEC3_SET(joints[JOINT_JETSKI].pos, slot->bones[BONE_JETSKI].pos);
     VEC3_ADD_SCALED(joints[JOINT_JETSKI_FRONT].pos, slot->bones[BONE_JETSKI].pos, slot->bones[BONE_JETSKI].dir, 10.0f);
     VEC3_SET(joints[JOINT_STEERING_COLUMN].pos, slot->bones[BONE_STEERING_COLUMN].pos);
     VEC3_SET(joints[JOINT_HANDLEBAR].pos, slot->bones[BONE_HANDLEBAR].pos);
-    joints[JOINT_LEFT_GRIP].pos.x = slot->bones[BONE_HANDLEBAR].pos.x + (slot->bones[BONE_STEERING_COLUMN].dir.x * DIMS.unk3C) + (slot->bones[BONE_HANDLEBAR].dir.x * DIMS.unk40);
-    joints[JOINT_LEFT_GRIP].pos.y = slot->bones[BONE_HANDLEBAR].pos.y + (slot->bones[BONE_STEERING_COLUMN].dir.y * DIMS.unk3C) + (slot->bones[BONE_HANDLEBAR].dir.y * DIMS.unk40);
-    joints[JOINT_LEFT_GRIP].pos.z = slot->bones[BONE_HANDLEBAR].pos.z + (slot->bones[BONE_STEERING_COLUMN].dir.z * DIMS.unk3C) + (slot->bones[BONE_HANDLEBAR].dir.z * DIMS.unk40);
-    joints[JOINT_RIGHT_GRIP].pos.x = (slot->bones[BONE_HANDLEBAR].pos.x + (slot->bones[BONE_STEERING_COLUMN].dir.x * DIMS.unk3C)) - (slot->bones[BONE_HANDLEBAR].dir.x * DIMS.unk40);
-    joints[JOINT_RIGHT_GRIP].pos.y = (slot->bones[BONE_HANDLEBAR].pos.y + (slot->bones[BONE_STEERING_COLUMN].dir.y * DIMS.unk3C)) - (slot->bones[BONE_HANDLEBAR].dir.y * DIMS.unk40);
-    joints[JOINT_RIGHT_GRIP].pos.z = (slot->bones[BONE_HANDLEBAR].pos.z + (slot->bones[BONE_STEERING_COLUMN].dir.z * DIMS.unk3C)) - (slot->bones[BONE_HANDLEBAR].dir.z * DIMS.unk40);
+    joints[JOINT_LEFT_GRIP].pos.x = slot->bones[BONE_HANDLEBAR].pos.x + (slot->bones[BONE_STEERING_COLUMN].dir.x * DIMS.gripOffset) + (slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth);
+    joints[JOINT_LEFT_GRIP].pos.y = slot->bones[BONE_HANDLEBAR].pos.y + (slot->bones[BONE_STEERING_COLUMN].dir.y * DIMS.gripOffset) + (slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth);
+    joints[JOINT_LEFT_GRIP].pos.z = slot->bones[BONE_HANDLEBAR].pos.z + (slot->bones[BONE_STEERING_COLUMN].dir.z * DIMS.gripOffset) + (slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth);
+    joints[JOINT_RIGHT_GRIP].pos.x = (slot->bones[BONE_HANDLEBAR].pos.x + (slot->bones[BONE_STEERING_COLUMN].dir.x * DIMS.gripOffset)) - (slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth);
+    joints[JOINT_RIGHT_GRIP].pos.y = (slot->bones[BONE_HANDLEBAR].pos.y + (slot->bones[BONE_STEERING_COLUMN].dir.y * DIMS.gripOffset)) - (slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth);
+    joints[JOINT_RIGHT_GRIP].pos.z = (slot->bones[BONE_HANDLEBAR].pos.z + (slot->bones[BONE_STEERING_COLUMN].dir.z * DIMS.gripOffset)) - (slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth);
 }
 
 void WriteRiderJointsToPoseSlot(s32 playerId) {
@@ -544,7 +544,7 @@ void ConstrainPoseSegmentLengthMaybe(JetSki* jetSki) {
     y = chest->pos.y + 0.25 * (neck->pos.y - chest->pos.y) - abdomen->pos.y;
     z = chest->pos.z + 0.25 * (neck->pos.z - chest->pos.z) - abdomen->pos.z;
     lenSq = sqrtf(x * x + y * y + z * z);
-    scale = DIMS.unk10 / lenSq;
+    scale = DIMS.abdomenLength / lenSq;
     chest->pos.x = abdomen->pos.x + scale * x;
     chest->pos.y = abdomen->pos.y + scale * y;
     chest->pos.z = abdomen->pos.z + scale * z;
@@ -585,8 +585,8 @@ void SolveKneesMaybe(JetSki* jetSki, Vec* root, Vec* hipTargetA, Vec* hipTargetB
     hipB = &jetSki->riderJoints[JOINT_RIGHT_HIP].pos;
     kneeB = &jetSki->riderJoints[JOINT_RIGHT_KNEE].pos;
     ankleB = &jetSki->riderJoints[JOINT_RIGHT_ANKLE].pos;
-    lenSqA = lbl_805A4640.dims[jetSki->e00_riderOrSkeletonIndexMaybe].unk2C * lbl_805A4640.dims[jetSki->e00_riderOrSkeletonIndexMaybe].unk2C;
-    lenSqB = lbl_805A4640.dims[jetSki->e00_riderOrSkeletonIndexMaybe].unk30 * lbl_805A4640.dims[jetSki->e00_riderOrSkeletonIndexMaybe].unk30;
+    lenSqA = RiderSkeletonDims.dims[jetSki->e00_riderOrSkeletonIndexMaybe].thighLength * RiderSkeletonDims.dims[jetSki->e00_riderOrSkeletonIndexMaybe].thighLength;
+    lenSqB = RiderSkeletonDims.dims[jetSki->e00_riderOrSkeletonIndexMaybe].shinLength * RiderSkeletonDims.dims[jetSki->e00_riderOrSkeletonIndexMaybe].shinLength;
     VEC3_SUB(off, jetSki->riderJoints[JOINT_PELVIS].pos, *root);
     if (jetSki->anim != ANIM_REGULAR || !(jetSki->curSpeed > KMH_TO_UNITS(20.0f))) {
         hipA->x = hipTargetA->x + off.x;
@@ -674,7 +674,7 @@ void LowerTorsoWhenLegsOverstretchedMaybe(JetSki* jetSki) {
     y = hipB->y - ankleB->y;
     z = hipB->z - ankleB->z;
     distB = sqrtf(x * x + y * y + z * z);
-    limit = 0.9f * (DIMS.unk2C + DIMS.unk30);
+    limit = 0.9f * (DIMS.thighLength + DIMS.shinLength);
     if (distA < limit && distB < limit) {
         return;
     }
@@ -727,7 +727,7 @@ void PinLeftFootToPoseAtLowSpeedMaybe(JetSki* jetSki) {
         return;
     }
     bones = slot->bones;
-    reach = DIMS.unk34;
+    reach = DIMS.footLength;
     toe = &jetSki->riderJoints[JOINT_LEFT_TOE].pos;
     x = bones[BONE_LEFT_FOOT].pos.x + bones[BONE_LEFT_FOOT].dir.x * reach;
     y = bones[BONE_LEFT_FOOT].pos.y + bones[BONE_LEFT_FOOT].dir.y * reach;
@@ -839,7 +839,7 @@ void StartFallMaybe(JetSki* jetSki) {
     z = jetSki->hullPoints[1].pos.z - 0.5 * (jetSki->hullPoints[2].pos.z + jetSki->hullPoints[0].pos.z);
     dist = sqrtf(x * x + y * y + z * z);
     dims = &DIMS;
-    reach = dims->unk30 + (dims->unk14 + dims->unk2C);
+    reach = dims->shinLength + (dims->pelvisToHipLine + dims->thighLength);
     terrainDist = ProbeTerrainTriangle(&jetSki->hullPoints[1]);
     if (terrainDist < 0.0f || terrainDist > (reach + dist) - 10.0f) {
         jetSki->fallOntoGroundMaybe = 0;

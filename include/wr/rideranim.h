@@ -23,25 +23,27 @@ struct AnimData {
     AnimTrack** tracks; // 0x4
 };
 
+// The lengths of a rider's skeleton, measured from frame 0 of its first animation by
+// ComputeRiderSegmentLengths, except for the ones it copies from a table.
 typedef struct RiderDims {
-    f32 unk0; // 0x0
-    f32 unk4; // 0x4
-    f32 unk8; // 0x8
-    f32 unkC; // 0xC
-    f32 unk10; // 0x10
-    f32 unk14; // 0x14
-    f32 unk18; // 0x18
-    f32 unk1C; // 0x1C
-    f32 unk20; // 0x20
-    f32 unk24; // 0x24
-    f32 unk28; // 0x28
-    f32 unk2C; // 0x2C
-    f32 unk30; // 0x30
-    f32 unk34; // 0x34
-    f32 unk38; // 0x38
-    f32 unk3C; // 0x3C
-    f32 unk40; // 0x40
-    f32 unk44; // 0x44
+    f32 headFrontLength; // 0x0, BONE_HEAD to JOINT_HEAD_FRONT
+    f32 neckLength; // 0x4
+    f32 shoulderLineToNeck; // 0x8, the middle of the shoulders to the neck, along BONE_CHEST
+    f32 chestToShoulderLine; // 0xC, the start of BONE_CHEST to the middle of the shoulders
+    f32 abdomenLength; // 0x10
+    f32 pelvisToHipLine; // 0x14, the pelvis to the middle of the hips, along BONE_PELVIS
+    f32 hipHalfWidth; // 0x18
+    f32 shoulderHalfWidth; // 0x1C
+    f32 upperArmLength; // 0x20
+    f32 forearmLength; // 0x24
+    f32 handLength; // 0x28
+    f32 thighLength; // 0x2C
+    f32 shinLength; // 0x30
+    f32 footLength; // 0x34
+    f32 steeringColumnLength; // 0x38, the steering column to the handlebar
+    f32 gripOffset; // 0x3C, the grips from the handlebar, along the steering column
+    f32 gripHalfWidth; // 0x40, the grips from the middle of the handlebar
+    f32 chestToShoulder; // 0x44, the start of BONE_CHEST to each shoulder
 } RiderDims;
 
 typedef struct RiderTables {
@@ -66,9 +68,9 @@ static inline s32 RiderAnimLastFrame(s32 skeleton, RiderAnim anim) {
     (RiderAnimSets[skeleton][IS_TRACKED_RIDER_ANIM(id) ? (jetSki)->anim : ANIM_JANKY]->tracks[0]->numFrames - 1)
 // The animations 26 to 29 have no data: BuildUnusedAnimPoseStub builds them
 #define IS_UNUSED_ANIM(anim) ((anim) >= ANIM_UNUSED_26 && (anim) <= ANIM_UNUSED_29)
-extern RiderTables lbl_805A4640;
+extern RiderTables RiderSkeletonDims;
 // Rest offsets of the rider for [character]. A separate object: wrjetski addresses it by its own symbol (its own TU,
-// wrAnimUnk_80048B34, reaches it from the pool base lbl_805A4640)
+// wrAnimUnk_80048B34, reaches it from the pool base RiderSkeletonDims)
 extern Vec lbl_805A4880[8][4];
 
 #endif

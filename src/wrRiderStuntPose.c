@@ -24,7 +24,7 @@ extern f32 lbl_802BCC68[8];
 
 void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 eventFrame, f32 lean);
 
-#define DIMS lbl_805A4640.dims[skeleton]
+#define DIMS RiderSkeletonDims.dims[skeleton]
 
 // The standing stunt: the pelvis leans with the side slip and keeps less of its height along the jetski's up
 // direction with the vertical sway, then the legs and arms are solved again.
@@ -104,11 +104,11 @@ s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     // The legs, bent towards the up direction of the thighs
     SolveTwoBoneIkMaybe(&slot->bones[BONE_LEFT_SHIN].pos.x, &slot->bones[BONE_LEFT_SHIN].pos.y, &slot->bones[BONE_LEFT_SHIN].pos.z, slot->bones[BONE_LEFT_THIGH].pos.x,
                         slot->bones[BONE_LEFT_THIGH].pos.y, slot->bones[BONE_LEFT_THIGH].pos.z, slot->bones[BONE_LEFT_FOOT].pos.x, slot->bones[BONE_LEFT_FOOT].pos.y,
-                        slot->bones[BONE_LEFT_FOOT].pos.z, DIMS.unk2C * DIMS.unk2C, DIMS.unk30 * DIMS.unk30, slot->bones[BONE_LEFT_THIGH].up.x,
+                        slot->bones[BONE_LEFT_FOOT].pos.z, DIMS.thighLength * DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, slot->bones[BONE_LEFT_THIGH].up.x,
                         slot->bones[BONE_LEFT_THIGH].up.y, slot->bones[BONE_LEFT_THIGH].up.z);
     SolveTwoBoneIkMaybe(&slot->bones[BONE_RIGHT_SHIN].pos.x, &slot->bones[BONE_RIGHT_SHIN].pos.y, &slot->bones[BONE_RIGHT_SHIN].pos.z, slot->bones[BONE_RIGHT_THIGH].pos.x,
                         slot->bones[BONE_RIGHT_THIGH].pos.y, slot->bones[BONE_RIGHT_THIGH].pos.z, slot->bones[BONE_RIGHT_FOOT].pos.x, slot->bones[BONE_RIGHT_FOOT].pos.y,
-                        slot->bones[BONE_RIGHT_FOOT].pos.z, DIMS.unk2C * DIMS.unk2C, DIMS.unk30 * DIMS.unk30, slot->bones[BONE_RIGHT_THIGH].up.x,
+                        slot->bones[BONE_RIGHT_FOOT].pos.z, DIMS.thighLength * DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, slot->bones[BONE_RIGHT_THIGH].up.x,
                         slot->bones[BONE_RIGHT_THIGH].up.y, slot->bones[BONE_RIGHT_THIGH].up.z);
     VEC3_SUB(slot->bones[BONE_LEFT_THIGH].dir, slot->bones[BONE_LEFT_SHIN].pos, slot->bones[BONE_LEFT_THIGH].pos);
     VEC3_SUB(slot->bones[BONE_RIGHT_THIGH].dir, slot->bones[BONE_RIGHT_SHIN].pos, slot->bones[BONE_RIGHT_THIGH].pos);
@@ -160,11 +160,11 @@ s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     // The arms, bent away from the up direction of the upper arms
     SolveTwoBoneIkMaybe(&slot->bones[BONE_LEFT_FOREARM].pos.x, &slot->bones[BONE_LEFT_FOREARM].pos.y, &slot->bones[BONE_LEFT_FOREARM].pos.z, slot->bones[BONE_LEFT_UPPER_ARM].pos.x,
                         slot->bones[BONE_LEFT_UPPER_ARM].pos.y, slot->bones[BONE_LEFT_UPPER_ARM].pos.z, slot->bones[BONE_LEFT_HAND].pos.x, slot->bones[BONE_LEFT_HAND].pos.y,
-                        slot->bones[BONE_LEFT_HAND].pos.z, DIMS.unk20 * DIMS.unk20, DIMS.unk24 * DIMS.unk24, -slot->bones[BONE_LEFT_UPPER_ARM].up.x,
+                        slot->bones[BONE_LEFT_HAND].pos.z, DIMS.upperArmLength * DIMS.upperArmLength, DIMS.forearmLength * DIMS.forearmLength, -slot->bones[BONE_LEFT_UPPER_ARM].up.x,
                         -slot->bones[BONE_LEFT_UPPER_ARM].up.y, -slot->bones[BONE_LEFT_UPPER_ARM].up.z);
     SolveTwoBoneIkMaybe(&slot->bones[BONE_RIGHT_FOREARM].pos.x, &slot->bones[BONE_RIGHT_FOREARM].pos.y, &slot->bones[BONE_RIGHT_FOREARM].pos.z, slot->bones[BONE_RIGHT_UPPER_ARM].pos.x,
                         slot->bones[BONE_RIGHT_UPPER_ARM].pos.y, slot->bones[BONE_RIGHT_UPPER_ARM].pos.z, slot->bones[BONE_RIGHT_HAND].pos.x, slot->bones[BONE_RIGHT_HAND].pos.y,
-                        slot->bones[BONE_RIGHT_HAND].pos.z, DIMS.unk20 * DIMS.unk20, DIMS.unk24 * DIMS.unk24, -slot->bones[BONE_RIGHT_UPPER_ARM].up.x,
+                        slot->bones[BONE_RIGHT_HAND].pos.z, DIMS.upperArmLength * DIMS.upperArmLength, DIMS.forearmLength * DIMS.forearmLength, -slot->bones[BONE_RIGHT_UPPER_ARM].up.x,
                         -slot->bones[BONE_RIGHT_UPPER_ARM].up.y, -slot->bones[BONE_RIGHT_UPPER_ARM].up.z);
     VEC3_SUB(slot->bones[BONE_LEFT_UPPER_ARM].dir, slot->bones[BONE_LEFT_FOREARM].pos, slot->bones[BONE_LEFT_UPPER_ARM].pos);
     VEC3_SUB(slot->bones[BONE_LEFT_FOREARM].dir, slot->bones[BONE_LEFT_HAND].pos, slot->bones[BONE_LEFT_FOREARM].pos);
@@ -326,9 +326,9 @@ s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
     slot->bones[BONE_LEFT_FOREARM].pos.z = z;
     ez = z - slot->bones[BONE_LEFT_HAND].pos.z;
     k = ex * ex + ey * ey + ez * ez;
-    if (k > (DIMS.unk24 + DIMS.unk20) * (DIMS.unk24 + DIMS.unk20)) {
+    if (k > (DIMS.forearmLength + DIMS.upperArmLength) * (DIMS.forearmLength + DIMS.upperArmLength)) {
         k = sqrtf(k);
-        scale = (DIMS.unk24 + DIMS.unk20) / k;
+        scale = (DIMS.forearmLength + DIMS.upperArmLength) / k;
         slot->bones[BONE_LEFT_FOREARM].pos.x = slot->bones[BONE_LEFT_HAND].pos.x + scale * ex;
         slot->bones[BONE_LEFT_FOREARM].pos.y = slot->bones[BONE_LEFT_HAND].pos.y + scale * ey;
         slot->bones[BONE_LEFT_FOREARM].pos.z = slot->bones[BONE_LEFT_HAND].pos.z + scale * ez;
@@ -347,9 +347,9 @@ s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
     slot->bones[BONE_RIGHT_FOREARM].pos.z = z;
     ez = z - slot->bones[BONE_RIGHT_HAND].pos.z;
     k = ex * ex + ey * ey + ez * ez;
-    if (k > (DIMS.unk24 + DIMS.unk20) * (DIMS.unk24 + DIMS.unk20)) {
+    if (k > (DIMS.forearmLength + DIMS.upperArmLength) * (DIMS.forearmLength + DIMS.upperArmLength)) {
         k = sqrtf(k);
-        scale = (DIMS.unk24 + DIMS.unk20) / k;
+        scale = (DIMS.forearmLength + DIMS.upperArmLength) / k;
         slot->bones[BONE_RIGHT_FOREARM].pos.x = slot->bones[BONE_RIGHT_HAND].pos.x + scale * ex;
         slot->bones[BONE_RIGHT_FOREARM].pos.y = slot->bones[BONE_RIGHT_HAND].pos.y + scale * ey;
         slot->bones[BONE_RIGHT_FOREARM].pos.z = slot->bones[BONE_RIGHT_HAND].pos.z + scale * ez;
@@ -367,10 +367,10 @@ s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
     slot->bones[BONE_RIGHT_UPPER_ARM].pos.z += moveZ;
     SolveTwoBoneIkMaybe(&slot->bones[BONE_LEFT_FOREARM].pos.x, &slot->bones[BONE_LEFT_FOREARM].pos.y, &slot->bones[BONE_LEFT_FOREARM].pos.z, slot->bones[BONE_LEFT_UPPER_ARM].pos.x,
                         slot->bones[BONE_LEFT_UPPER_ARM].pos.y, slot->bones[BONE_LEFT_UPPER_ARM].pos.z, slot->bones[BONE_LEFT_HAND].pos.x, slot->bones[BONE_LEFT_HAND].pos.y,
-                        slot->bones[BONE_LEFT_HAND].pos.z, DIMS.unk20 * DIMS.unk20, DIMS.unk24 * DIMS.unk24, hint0x, hint0y, hint0z);
+                        slot->bones[BONE_LEFT_HAND].pos.z, DIMS.upperArmLength * DIMS.upperArmLength, DIMS.forearmLength * DIMS.forearmLength, hint0x, hint0y, hint0z);
     SolveTwoBoneIkMaybe(&slot->bones[BONE_RIGHT_FOREARM].pos.x, &slot->bones[BONE_RIGHT_FOREARM].pos.y, &slot->bones[BONE_RIGHT_FOREARM].pos.z, slot->bones[BONE_RIGHT_UPPER_ARM].pos.x,
                         slot->bones[BONE_RIGHT_UPPER_ARM].pos.y, slot->bones[BONE_RIGHT_UPPER_ARM].pos.z, slot->bones[BONE_RIGHT_HAND].pos.x, slot->bones[BONE_RIGHT_HAND].pos.y,
-                        slot->bones[BONE_RIGHT_HAND].pos.z, DIMS.unk20 * DIMS.unk20, DIMS.unk24 * DIMS.unk24, hint1x, hint1y, hint1z);
+                        slot->bones[BONE_RIGHT_HAND].pos.z, DIMS.upperArmLength * DIMS.upperArmLength, DIMS.forearmLength * DIMS.forearmLength, hint1x, hint1y, hint1z);
     VEC3_SUB(slot->bones[BONE_LEFT_UPPER_ARM].dir, slot->bones[BONE_LEFT_FOREARM].pos, slot->bones[BONE_LEFT_UPPER_ARM].pos);
     VEC3_SUB(slot->bones[BONE_LEFT_FOREARM].dir, slot->bones[BONE_LEFT_HAND].pos, slot->bones[BONE_LEFT_FOREARM].pos);
     VEC3_SUB(slot->bones[BONE_RIGHT_UPPER_ARM].dir, slot->bones[BONE_RIGHT_FOREARM].pos, slot->bones[BONE_RIGHT_UPPER_ARM].pos);
@@ -384,11 +384,11 @@ s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
     slot->bones[BONE_CHEST].pos.x += moveX;
     slot->bones[BONE_CHEST].pos.y += moveY;
     slot->bones[BONE_CHEST].pos.z += moveZ;
-    slot->bones[BONE_ABDOMEN].pos.x = slot->bones[BONE_CHEST].pos.x - slot->bones[BONE_ABDOMEN].dir.x * DIMS.unk10;
-    slot->bones[BONE_ABDOMEN].pos.y = slot->bones[BONE_CHEST].pos.y - slot->bones[BONE_ABDOMEN].dir.y * DIMS.unk10;
-    slot->bones[BONE_ABDOMEN].pos.z = slot->bones[BONE_CHEST].pos.z - slot->bones[BONE_ABDOMEN].dir.z * DIMS.unk10;
-    VEC3_ADD_SCALED(slot->bones[BONE_NECK].pos, slot->bones[BONE_CHEST].pos, slot->bones[BONE_CHEST].dir, DIMS.unkC + DIMS.unk8);
-    VEC3_ADD_SCALED(slot->bones[BONE_HEAD].pos, slot->bones[BONE_NECK].pos, slot->bones[BONE_NECK].dir, DIMS.unk4);
+    slot->bones[BONE_ABDOMEN].pos.x = slot->bones[BONE_CHEST].pos.x - slot->bones[BONE_ABDOMEN].dir.x * DIMS.abdomenLength;
+    slot->bones[BONE_ABDOMEN].pos.y = slot->bones[BONE_CHEST].pos.y - slot->bones[BONE_ABDOMEN].dir.y * DIMS.abdomenLength;
+    slot->bones[BONE_ABDOMEN].pos.z = slot->bones[BONE_CHEST].pos.z - slot->bones[BONE_ABDOMEN].dir.z * DIMS.abdomenLength;
+    VEC3_ADD_SCALED(slot->bones[BONE_NECK].pos, slot->bones[BONE_CHEST].pos, slot->bones[BONE_CHEST].dir, DIMS.chestToShoulderLine + DIMS.shoulderLineToNeck);
+    VEC3_ADD_SCALED(slot->bones[BONE_HEAD].pos, slot->bones[BONE_NECK].pos, slot->bones[BONE_NECK].dir, DIMS.neckLength);
     moveX = slot->bones[BONE_ABDOMEN].pos.x - slot->bones[BONE_PELVIS].pos.x;
     moveY = slot->bones[BONE_ABDOMEN].pos.y - slot->bones[BONE_PELVIS].pos.y;
     moveZ = slot->bones[BONE_ABDOMEN].pos.z - slot->bones[BONE_PELVIS].pos.z;
@@ -419,11 +419,11 @@ s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
     slot->bones[BONE_RIGHT_FOOT].pos.z = dz + jetSki->position.z + k * jetSki->upDir.z;
     SolveTwoBoneIkMaybe(&slot->bones[BONE_LEFT_SHIN].pos.x, &slot->bones[BONE_LEFT_SHIN].pos.y, &slot->bones[BONE_LEFT_SHIN].pos.z, slot->bones[BONE_LEFT_THIGH].pos.x,
                         slot->bones[BONE_LEFT_THIGH].pos.y, slot->bones[BONE_LEFT_THIGH].pos.z, slot->bones[BONE_LEFT_FOOT].pos.x, slot->bones[BONE_LEFT_FOOT].pos.y,
-                        slot->bones[BONE_LEFT_FOOT].pos.z, DIMS.unk2C * DIMS.unk2C, DIMS.unk30 * DIMS.unk30, slot->bones[BONE_LEFT_THIGH].up.x,
+                        slot->bones[BONE_LEFT_FOOT].pos.z, DIMS.thighLength * DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, slot->bones[BONE_LEFT_THIGH].up.x,
                         slot->bones[BONE_LEFT_THIGH].up.y, slot->bones[BONE_LEFT_THIGH].up.z);
     SolveTwoBoneIkMaybe(&slot->bones[BONE_RIGHT_SHIN].pos.x, &slot->bones[BONE_RIGHT_SHIN].pos.y, &slot->bones[BONE_RIGHT_SHIN].pos.z, slot->bones[BONE_RIGHT_THIGH].pos.x,
                         slot->bones[BONE_RIGHT_THIGH].pos.y, slot->bones[BONE_RIGHT_THIGH].pos.z, slot->bones[BONE_RIGHT_FOOT].pos.x, slot->bones[BONE_RIGHT_FOOT].pos.y,
-                        slot->bones[BONE_RIGHT_FOOT].pos.z, DIMS.unk2C * DIMS.unk2C, DIMS.unk30 * DIMS.unk30, slot->bones[BONE_RIGHT_THIGH].up.x,
+                        slot->bones[BONE_RIGHT_FOOT].pos.z, DIMS.thighLength * DIMS.thighLength, DIMS.shinLength * DIMS.shinLength, slot->bones[BONE_RIGHT_THIGH].up.x,
                         slot->bones[BONE_RIGHT_THIGH].up.y, slot->bones[BONE_RIGHT_THIGH].up.z);
     VEC3_SUB(slot->bones[BONE_LEFT_THIGH].dir, slot->bones[BONE_LEFT_SHIN].pos, slot->bones[BONE_LEFT_THIGH].pos);
     VEC3_SUB(slot->bones[BONE_RIGHT_THIGH].dir, slot->bones[BONE_RIGHT_SHIN].pos, slot->bones[BONE_RIGHT_THIGH].pos);
@@ -568,7 +568,7 @@ void BendLegForLeanMaybe(JetSki* jetSki, BoneFrame* root, BoneFrame* mid, BoneFr
     newDir.y = dir.y + swing * side.y;
     newDir.z = dir.z + swing * side.z;
     PSVECNormalize(&newDir, &newDir);
-    len = lbl_805A4640.dims[skeleton].unk2C;
+    len = RiderSkeletonDims.dims[skeleton].thighLength;
     dx = (root->pos.x + newDir.x * len) - mid->pos.x;
     dy = (root->pos.y + newDir.y * len) - mid->pos.y;
     dz = (root->pos.z + newDir.z * len) - mid->pos.z;
@@ -709,8 +709,8 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
     hintX = mid->pos.x - 0.5 * (root->pos.x + end->pos.x);
     hintY = mid->pos.y - 0.5 * (root->pos.y + end->pos.y);
     hintZ = mid->pos.z - 0.5 * (root->pos.z + end->pos.z);
-    lenSqB = lbl_805A4640.dims[skeleton].unk30 * lbl_805A4640.dims[skeleton].unk30;
-    lenSqA = lbl_805A4640.dims[skeleton].unk2C * lbl_805A4640.dims[skeleton].unk2C;
+    lenSqB = RiderSkeletonDims.dims[skeleton].shinLength * RiderSkeletonDims.dims[skeleton].shinLength;
+    lenSqA = RiderSkeletonDims.dims[skeleton].thighLength * RiderSkeletonDims.dims[skeleton].thighLength;
     SolveTwoBoneIkMaybe(&mid->pos.x, &mid->pos.y, &mid->pos.z, root->pos.x, root->pos.y, root->pos.z, end->pos.x,
                         end->pos.y, end->pos.z, lenSqA, lenSqB, hintX, hintY, hintZ);
     VEC3_SUB(root->dir, mid->pos, root->pos);
@@ -773,8 +773,8 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
     shoulder = &slot->bones[BONE_LEFT_UPPER_ARM];
     elbow = &slot->bones[BONE_LEFT_FOREARM];
     hand = &slot->bones[BONE_LEFT_HAND];
-    lenSqA = lbl_805A4640.dims[skeleton].unk20 * lbl_805A4640.dims[skeleton].unk20;
-    lenSqB = lbl_805A4640.dims[skeleton].unk24 * lbl_805A4640.dims[skeleton].unk24;
+    lenSqA = RiderSkeletonDims.dims[skeleton].upperArmLength * RiderSkeletonDims.dims[skeleton].upperArmLength;
+    lenSqB = RiderSkeletonDims.dims[skeleton].forearmLength * RiderSkeletonDims.dims[skeleton].forearmLength;
     SolveTwoBoneIkMaybe(&elbow->pos.x, &elbow->pos.y, &elbow->pos.z, shoulder->pos.x, shoulder->pos.y, shoulder->pos.z, hand->pos.x,
                         hand->pos.y, hand->pos.z, lenSqA, lenSqB, hintX, hintY, hintZ);
     VEC3_SUB(shoulder->dir, elbow->pos, shoulder->pos);

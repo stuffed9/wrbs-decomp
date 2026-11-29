@@ -10,11 +10,11 @@
 extern JetSki JetSkis[];
 
 typedef struct RiderBodyParams {
-    f32 unk0; // 0x0
-    f32 unk4; // 0x4
-    f32 unk8; // 0x8
-    f32 unkC; // 0xC
-    f32 unk10; // 0x10
+    f32 headFrontLength; // 0x0
+    f32 handLength; // 0x4
+    f32 footLength; // 0x8
+    f32 gripOffset; // 0xC
+    f32 gripHalfWidth; // 0x10
 } RiderBodyParams;
 
 const RiderBodyParams lbl_8016DE48[8] = {
@@ -29,7 +29,7 @@ const RiderBodyParams lbl_8016DE48[8] = {
 };
 extern f32 lbl_802BCA60[];
 
-RiderTables lbl_805A4640;
+RiderTables RiderSkeletonDims;
 Vec lbl_805A4880[8][4];
 
 // TODO: nonmatching, registers only: r6 and r7 swapped between `a` (the left upper arm's track) and the address of unk1C.
@@ -46,8 +46,8 @@ void ComputeRiderSegmentLengths(s32 playerId) {
     f32 midZ;
     f32 scale;
     f32 twoScale;
-    f32 hipWidth;
     f32 shoulderWidth;
+    f32 hipWidth;
     f32 len;
     f32 halfWidth;
     s32 skeleton;
@@ -55,26 +55,26 @@ void ComputeRiderSegmentLengths(s32 playerId) {
     jetSki = &JetSkis[playerId];
     skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
     anim = RiderAnimSets[skeleton][0];
-    lbl_805A4640.dims[skeleton].unk0 = lbl_8016DE48[playerId].unk0;
-    lbl_805A4640.dims[skeleton].unk28 = lbl_8016DE48[playerId].unk4;
-    lbl_805A4640.dims[skeleton].unk34 = lbl_8016DE48[playerId].unk8;
-    lbl_805A4640.dims[skeleton].unk3C = lbl_8016DE48[playerId].unkC;
-    lbl_805A4640.dims[skeleton].unk40 = lbl_8016DE48[playerId].unk10;
+    RiderSkeletonDims.dims[skeleton].headFrontLength = lbl_8016DE48[playerId].headFrontLength;
+    RiderSkeletonDims.dims[skeleton].handLength = lbl_8016DE48[playerId].handLength;
+    RiderSkeletonDims.dims[skeleton].footLength = lbl_8016DE48[playerId].footLength;
+    RiderSkeletonDims.dims[skeleton].gripOffset = lbl_8016DE48[playerId].gripOffset;
+    RiderSkeletonDims.dims[skeleton].gripHalfWidth = lbl_8016DE48[playerId].gripHalfWidth;
 
     a = anim->tracks[BONE_HEAD]->frames;
     b = anim->tracks[BONE_NECK]->frames;
     x = (1.0f / 16) * (a->pos[0] - b->pos[0]);
     y = (1.0f / 16) * (a->pos[1] - b->pos[1]);
     z = (1.0f / 16) * (a->pos[2] - b->pos[2]);
-    lbl_805A4640.dims[skeleton].unk4 = sqrtf(x * x + y * y + z * z);
+    RiderSkeletonDims.dims[skeleton].neckLength = sqrtf(x * x + y * y + z * z);
 
     a = anim->tracks[BONE_LEFT_UPPER_ARM]->frames;
     b = anim->tracks[BONE_RIGHT_UPPER_ARM]->frames;
     x = (1.0f / 16) * (a->pos[0] - b->pos[0]);
     y = (1.0f / 16) * (a->pos[1] - b->pos[1]);
     z = (1.0f / 16) * (a->pos[2] - b->pos[2]);
-    hipWidth = sqrtf(x * x + y * y + z * z);
-    lbl_805A4640.dims[skeleton].unk1C = 0.5 * hipWidth;
+    shoulderWidth = sqrtf(x * x + y * y + z * z);
+    RiderSkeletonDims.dims[skeleton].shoulderHalfWidth = 0.5 * shoulderWidth;
 
     midX = (1.0f / 16) * (0.5f * (a->pos[0] + b->pos[0]));
     midY = (1.0f / 16) * (0.5f * (a->pos[1] + b->pos[1]));
@@ -83,28 +83,28 @@ void ComputeRiderSegmentLengths(s32 playerId) {
     x = (1.0f / 16) * a->pos[0] - midX;
     y = (1.0f / 16) * a->pos[1] - midY;
     z = (1.0f / 16) * a->pos[2] - midZ;
-    lbl_805A4640.dims[skeleton].unk8 = sqrtf(x * x + y * y + z * z);
+    RiderSkeletonDims.dims[skeleton].shoulderLineToNeck = sqrtf(x * x + y * y + z * z);
 
     a = anim->tracks[BONE_CHEST]->frames;
     x = (1.0f / 16) * a->pos[0] - midX;
     y = (1.0f / 16) * a->pos[1] - midY;
     z = (1.0f / 16) * a->pos[2] - midZ;
-    lbl_805A4640.dims[skeleton].unkC = sqrtf(x * x + y * y + z * z);
+    RiderSkeletonDims.dims[skeleton].chestToShoulderLine = sqrtf(x * x + y * y + z * z);
 
     a = anim->tracks[BONE_CHEST]->frames;
     b = anim->tracks[BONE_ABDOMEN]->frames;
     x = (1.0f / 16) * (a->pos[0] - b->pos[0]);
     y = (1.0f / 16) * (a->pos[1] - b->pos[1]);
     z = (1.0f / 16) * (a->pos[2] - b->pos[2]);
-    lbl_805A4640.dims[skeleton].unk10 = sqrtf(x * x + y * y + z * z);
+    RiderSkeletonDims.dims[skeleton].abdomenLength = sqrtf(x * x + y * y + z * z);
 
     a = anim->tracks[BONE_LEFT_THIGH]->frames;
     b = anim->tracks[BONE_RIGHT_THIGH]->frames;
     x = (1.0f / 16) * (a->pos[0] - b->pos[0]);
     y = (1.0f / 16) * (a->pos[1] - b->pos[1]);
     z = (1.0f / 16) * (a->pos[2] - b->pos[2]);
-    shoulderWidth = sqrtf(x * x + y * y + z * z);
-    lbl_805A4640.dims[skeleton].unk18 = 0.5 * shoulderWidth;
+    hipWidth = sqrtf(x * x + y * y + z * z);
+    RiderSkeletonDims.dims[skeleton].hipHalfWidth = 0.5 * hipWidth;
 
     midX = (1.0f / 16) * (0.5f * (a->pos[0] + b->pos[0]));
     midY = (1.0f / 16) * (0.5f * (a->pos[1] + b->pos[1]));
@@ -113,66 +113,66 @@ void ComputeRiderSegmentLengths(s32 playerId) {
     x = (1.0f / 16) * a->pos[0] - midX;
     y = (1.0f / 16) * a->pos[1] - midY;
     z = (1.0f / 16) * a->pos[2] - midZ;
-    lbl_805A4640.dims[skeleton].unk14 = sqrtf(x * x + y * y + z * z);
+    RiderSkeletonDims.dims[skeleton].pelvisToHipLine = sqrtf(x * x + y * y + z * z);
 
     a = anim->tracks[BONE_LEFT_UPPER_ARM]->frames;
     b = anim->tracks[BONE_LEFT_FOREARM]->frames;
     x = (1.0f / 16) * (a->pos[0] - b->pos[0]);
     y = (1.0f / 16) * (a->pos[1] - b->pos[1]);
     z = (1.0f / 16) * (a->pos[2] - b->pos[2]);
-    lbl_805A4640.dims[skeleton].unk20 = sqrtf(x * x + y * y + z * z);
+    RiderSkeletonDims.dims[skeleton].upperArmLength = sqrtf(x * x + y * y + z * z);
 
     a = anim->tracks[BONE_LEFT_FOREARM]->frames;
     b = anim->tracks[BONE_LEFT_HAND]->frames;
     x = (1.0f / 16) * (a->pos[0] - b->pos[0]);
     y = (1.0f / 16) * (a->pos[1] - b->pos[1]);
     z = (1.0f / 16) * (a->pos[2] - b->pos[2]);
-    lbl_805A4640.dims[skeleton].unk24 = sqrtf(x * x + y * y + z * z);
+    RiderSkeletonDims.dims[skeleton].forearmLength = sqrtf(x * x + y * y + z * z);
 
     a = anim->tracks[BONE_LEFT_THIGH]->frames;
     b = anim->tracks[BONE_LEFT_SHIN]->frames;
     x = (1.0f / 16) * (a->pos[0] - b->pos[0]);
     y = (1.0f / 16) * (a->pos[1] - b->pos[1]);
     z = (1.0f / 16) * (a->pos[2] - b->pos[2]);
-    lbl_805A4640.dims[skeleton].unk2C = sqrtf(x * x + y * y + z * z);
+    RiderSkeletonDims.dims[skeleton].thighLength = sqrtf(x * x + y * y + z * z);
 
     a = anim->tracks[BONE_LEFT_SHIN]->frames;
     b = anim->tracks[BONE_LEFT_FOOT]->frames;
     x = (1.0f / 16) * (a->pos[0] - b->pos[0]);
     y = (1.0f / 16) * (a->pos[1] - b->pos[1]);
     z = (1.0f / 16) * (a->pos[2] - b->pos[2]);
-    lbl_805A4640.dims[skeleton].unk30 = sqrtf(x * x + y * y + z * z);
+    RiderSkeletonDims.dims[skeleton].shinLength = sqrtf(x * x + y * y + z * z);
 
     a = anim->tracks[BONE_HANDLEBAR]->frames;
     b = anim->tracks[BONE_STEERING_COLUMN]->frames;
     x = (1.0f / 16) * (a->pos[0] - b->pos[0]);
     y = (1.0f / 16) * (a->pos[1] - b->pos[1]);
     z = (1.0f / 16) * (a->pos[2] - b->pos[2]);
-    lbl_805A4640.dims[skeleton].unk38 = sqrtf(x * x + y * y + z * z);
+    RiderSkeletonDims.dims[skeleton].steeringColumnLength = sqrtf(x * x + y * y + z * z);
 
-    lbl_805A4640.dims[skeleton].unk44 = sqrtf(lbl_805A4640.dims[skeleton].unk1C * lbl_805A4640.dims[skeleton].unk1C + lbl_805A4640.dims[skeleton].unkC * lbl_805A4640.dims[skeleton].unkC);
+    RiderSkeletonDims.dims[skeleton].chestToShoulder = sqrtf(RiderSkeletonDims.dims[skeleton].shoulderHalfWidth * RiderSkeletonDims.dims[skeleton].shoulderHalfWidth + RiderSkeletonDims.dims[skeleton].chestToShoulderLine * RiderSkeletonDims.dims[skeleton].chestToShoulderLine);
 
     scale = 0.5f / (1.0f + 19.0f * lbl_802BCA60[jetSki->character]);
-    jetSki->riderLinks[0].restLength = scale * lbl_805A4640.dims[skeleton].unk0;
-    jetSki->riderLinks[1].restLength = scale * lbl_805A4640.dims[skeleton].unk4;
-    jetSki->riderLinks[2].restLength = jetSki->riderLinks[3].restLength = scale * sqrtf(lbl_805A4640.dims[skeleton].unk8 * lbl_805A4640.dims[skeleton].unk8 + lbl_805A4640.dims[skeleton].unk1C * lbl_805A4640.dims[skeleton].unk1C);
-    len = lbl_805A4640.dims[skeleton].unkC;
-    jetSki->riderLinks[4].restLength = scale * (lbl_805A4640.dims[skeleton].unk8 + len);
+    jetSki->riderLinks[0].restLength = scale * RiderSkeletonDims.dims[skeleton].headFrontLength;
+    jetSki->riderLinks[1].restLength = scale * RiderSkeletonDims.dims[skeleton].neckLength;
+    jetSki->riderLinks[2].restLength = jetSki->riderLinks[3].restLength = scale * sqrtf(RiderSkeletonDims.dims[skeleton].shoulderLineToNeck * RiderSkeletonDims.dims[skeleton].shoulderLineToNeck + RiderSkeletonDims.dims[skeleton].shoulderHalfWidth * RiderSkeletonDims.dims[skeleton].shoulderHalfWidth);
+    len = RiderSkeletonDims.dims[skeleton].chestToShoulderLine;
+    jetSki->riderLinks[4].restLength = scale * (RiderSkeletonDims.dims[skeleton].shoulderLineToNeck + len);
     twoScale = 2.0f * scale;
-    halfWidth = lbl_805A4640.dims[skeleton].unk1C;
+    halfWidth = RiderSkeletonDims.dims[skeleton].shoulderHalfWidth;
     jetSki->riderLinks[5].restLength = twoScale * halfWidth;
     jetSki->riderLinks[6].restLength = jetSki->riderLinks[10].restLength = scale * sqrtf(halfWidth * halfWidth + len * len);
-    jetSki->riderLinks[7].restLength = jetSki->riderLinks[11].restLength = scale * lbl_805A4640.dims[skeleton].unk20;
-    jetSki->riderLinks[8].restLength = jetSki->riderLinks[12].restLength = scale * lbl_805A4640.dims[skeleton].unk24;
-    jetSki->riderLinks[9].restLength = jetSki->riderLinks[13].restLength = scale * lbl_805A4640.dims[skeleton].unk28;
-    jetSki->riderLinks[14].restLength = scale * lbl_805A4640.dims[skeleton].unk10;
-    len = lbl_805A4640.dims[skeleton].unk14;
-    halfWidth = lbl_805A4640.dims[skeleton].unk18;
+    jetSki->riderLinks[7].restLength = jetSki->riderLinks[11].restLength = scale * RiderSkeletonDims.dims[skeleton].upperArmLength;
+    jetSki->riderLinks[8].restLength = jetSki->riderLinks[12].restLength = scale * RiderSkeletonDims.dims[skeleton].forearmLength;
+    jetSki->riderLinks[9].restLength = jetSki->riderLinks[13].restLength = scale * RiderSkeletonDims.dims[skeleton].handLength;
+    jetSki->riderLinks[14].restLength = scale * RiderSkeletonDims.dims[skeleton].abdomenLength;
+    len = RiderSkeletonDims.dims[skeleton].pelvisToHipLine;
+    halfWidth = RiderSkeletonDims.dims[skeleton].hipHalfWidth;
     jetSki->riderLinks[15].restLength = jetSki->riderLinks[16].restLength = scale * sqrtf(len * len + halfWidth * halfWidth);
     jetSki->riderLinks[17].restLength = twoScale * halfWidth;
-    jetSki->riderLinks[18].restLength = jetSki->riderLinks[21].restLength = scale * lbl_805A4640.dims[skeleton].unk2C;
-    jetSki->riderLinks[19].restLength = jetSki->riderLinks[22].restLength = scale * lbl_805A4640.dims[skeleton].unk30;
-    jetSki->riderLinks[20].restLength = jetSki->riderLinks[23].restLength = scale * lbl_805A4640.dims[skeleton].unk34;
+    jetSki->riderLinks[18].restLength = jetSki->riderLinks[21].restLength = scale * RiderSkeletonDims.dims[skeleton].thighLength;
+    jetSki->riderLinks[19].restLength = jetSki->riderLinks[22].restLength = scale * RiderSkeletonDims.dims[skeleton].shinLength;
+    jetSki->riderLinks[20].restLength = jetSki->riderLinks[23].restLength = scale * RiderSkeletonDims.dims[skeleton].footLength;
 }
 
 // TODO: nonmatching, the first block's z gets y, unk34 and 1 / 127 in f3 to f5 in another order, which also moves
@@ -201,7 +201,7 @@ void ComputeRiderRestOffsetsMaybe(s32 playerId) {
     z = (1.0f / 16) * (bone->pos[2] - root->pos[2]);
     lbl_805A4880[jetSki->character][0].x = z;
     lbl_805A4880[jetSki->character][0].y = x;
-    lbl_805A4880[jetSki->character][0].z = y + (1.0f / 127) * (bone->dir[1] * lbl_805A4640.dims[skeleton].unk34);
+    lbl_805A4880[jetSki->character][0].z = y + (1.0f / 127) * (bone->dir[1] * RiderSkeletonDims.dims[skeleton].footLength);
     bone = anim->tracks[BONE_RIGHT_FOOT]->frames;
     root = rootTrack->frames;
     x = (1.0f / 16) * (bone->pos[0] - root->pos[0]);
@@ -209,7 +209,7 @@ void ComputeRiderRestOffsetsMaybe(s32 playerId) {
     z = (1.0f / 16) * (bone->pos[2] - root->pos[2]);
     lbl_805A4880[jetSki->character][1].x = z;
     lbl_805A4880[jetSki->character][1].y = x;
-    lbl_805A4880[jetSki->character][1].z = y + (1.0f / 127) * (bone->dir[1] * lbl_805A4640.dims[skeleton].unk34);
+    lbl_805A4880[jetSki->character][1].z = y + (1.0f / 127) * (bone->dir[1] * RiderSkeletonDims.dims[skeleton].footLength);
     bone = anim->tracks[BONE_PELVIS]->frames;
     root = rootTrack->frames;
     x = (1.0f / 16) * (bone->pos[0] - root->pos[0]);
