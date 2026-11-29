@@ -20,6 +20,7 @@
 #define MAX_ZERO(x) ((x) & ~((x) >> 31))
 #define CLAMP_BYTE(x) (0xFF - MAX_ZERO(0xFF - MAX_ZERO(x)))
 #define CLAMP_256(x) (0x100 - MAX_ZERO(0x100 - MAX_ZERO(x)))
+#define ABS(x) (((x) ^ ((x) >> 31)) + (((x) >> 31) & 1))
 
 extern s32 NextGameState;
 extern s32 ChampionshipCareerPoints[4];
@@ -1464,6 +1465,10 @@ void DrawTexturedPanelWithOverlayMaybe_800d5574(s32 x, s32 y, s32 width, s32 hei
 
 // TODO: nonmatching, registers only: the original copies lines into a new register for the loop pointer and reuses
 // lines' register for the y step. Tried: decl orders, c at the top, a ternary, a y local, rewrite_search.
+// mwcc_whatif: with the scheduler issuing the .g line's pulse * highlight1.g before the .r store's truncation,
+// every saved register matches (only the volatile ones of the lerp move): the loop's invariant addresses and y step
+// then get one more neighbour and are coloured first. Also tried: the lerp operands in each order, the .a lines
+// moved or reordered, an inv = 10 - pulse local, fadeAlpha clamped in place, 160 + 20 * i, a line local, the permuter.
 void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {
     GXColor textColor = { 0xFF, 0xFF, 0xFF, 0xFF };
     GXColor highlight0 = { 0xFF, 0xDC, 0x00, 0xFF };
@@ -1478,8 +1483,7 @@ void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {
         color1.a = (color1.a * alpha) >> 8;
     }
     DrawTintedTextureAt(0, 80, 160, color0, color1);
-    pulse = MemCardHighlightPulse >> 31;
-    pulse = (pulse & 1) + (MemCardHighlightPulse ^ pulse);
+    pulse = ABS(MemCardHighlightPulse);
     highlight0.r = ((10 - pulse) * highlight0.r + pulse * highlight1.r) / 10;
     highlight0.g = ((10 - pulse) * highlight0.g + pulse * highlight1.g) / 10;
     highlight0.b = ((10 - pulse) * highlight0.b + pulse * highlight1.b) / 10;
@@ -1502,9 +1506,6 @@ void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {
     }
 }
 
-// TODO: nonmatching: x and slot * 4 have each other's registers, and the x += 0x1B doesn't stay a separate step
-// (the original adds it into x's register before the loop). A textX for x + 0x1B, x assigned after the
-// declarations, and the slotColors operand order didn't help, nor did rewrite_search.
 void DrawSaveSlotPanel(s32 slot, s32* lines, s32 highlighted, s32 fadeAlpha) {
     GXColor textColor = { 0xFF, 0xFF, 0xFF, 0xFF };
     GXColor dimColor = { 0x36, 0x63, 0xA1, 0xFF };
@@ -1517,12 +1518,9 @@ void DrawSaveSlotPanel(s32 slot, s32* lines, s32 highlighted, s32 fadeAlpha) {
         { 0xE1, 0xFF, 0xB2, 0xFF },
         { 0xFF, 0xC2, 0xBF, 0xFF },
     };
-    s32 x = slot * 205;
     s32 alpha = CLAMP_BYTE(fadeAlpha);
     s32 pulse;
     s32 i;
-    s32 doubled;
-    s32 textX;
 
     textColor.a = (textColor.a * alpha) >> 8;
     dimColor.a = (dimColor.a * alpha) >> 8;
@@ -1530,19 +1528,16 @@ void DrawSaveSlotPanel(s32 slot, s32* lines, s32 highlighted, s32 fadeAlpha) {
     highlight1.a = (highlight1.a * alpha) >> 8;
     white.a = (white.a * alpha) >> 8;
     slotColors[slot].a = (alpha * slotColors[slot].a) >> 8;
-    DrawTintedTextureAt(0x17, x + 0x10, 0xA0, black, white);
+    DrawTintedTextureAt(0x17, slot * 205 + 16, 160, black, white);
     if (slot == SelectedSaveSlot) {
-        textX = x + 0x17;
-        doubled = slot * 2;
-        DrawTintedTextureAt(doubled + 0x19, textX, 0xA6, black, white);
-        DrawTintedTextureAt(doubled + 0x18, textX, 0xA6, black, slotColors[slot]);
+        DrawTintedTextureAt(slot * 2 + 0x19, slot * 205 + 23, 166, black, white);
+        DrawTintedTextureAt(slot * 2 + 0x18, slot * 205 + 23, 166, black, slotColors[slot]);
     } else {
-        DrawTintedTextureAt(slot * 2 + 0x18, x + 0x17, 0xA6, black, dimColor);
+        DrawTintedTextureAt(slot * 2 + 0x18, slot * 205 + 23, 166, black, dimColor);
     }
     if (slot == SelectedSaveSlot) {
         if (MemCardSubState == 0) {
-            pulse = MemCardHighlightPulse >> 31;
-            pulse = (pulse & 1) + (MemCardHighlightPulse ^ pulse);
+            pulse = ABS(MemCardHighlightPulse);
             highlight0.r = ((10 - pulse) * highlight0.r + pulse * highlight1.r) / 10;
             highlight0.g = ((10 - pulse) * highlight0.g + pulse * highlight1.g) / 10;
             highlight0.b = ((10 - pulse) * highlight0.b + pulse * highlight1.b) / 10;
@@ -1550,7 +1545,6 @@ void DrawSaveSlotPanel(s32 slot, s32* lines, s32 highlighted, s32 fadeAlpha) {
     } else {
         textColor = highlight0 = highlight1 = dimColor;
     }
-    x += 0x1B;
     for (i = 0; i < 7; i++) {
         if (lines[i] >= 0) {
             GXColor* c;
@@ -1562,7 +1556,7 @@ void DrawSaveSlotPanel(s32 slot, s32* lines, s32 highlighted, s32 fadeAlpha) {
             } else {
                 c = &highlight1;
             }
-            DrawTintedTextureAt(lines[i], x, 214.0f + 17.5f * i, black, *c);
+            DrawTintedTextureAt(lines[i], slot * 205 + 27, 214.0f + 17.5f * i, black, *c);
         }
     }
 }
@@ -1626,10 +1620,8 @@ static inline void BuildCardFileHeader(void) {
     *(s32*)CardFileBuffer = ComputeSaveChecksum((char*)CardFileBuffer, 0x6000);
 }
 
-// TODO: frame-only: the original's frame is 0x38 bytes larger and the locals are 8 bytes higher.
-// `u8 _[0x30];` declared first plus PAD_STACK(8) gives everything but the inlined header's date and
-// texObj, which stay 8 bytes low (51 to 6 lines); a pad inside BuildCardFileHeader changes nothing.
 void CreateCardSaveFile(void) {
+    u8 _[0x30];
     CARDStat stat;
     s32 result;
     s32 i;
@@ -1643,9 +1635,9 @@ void CreateCardSaveFile(void) {
             lbl_80691AB0 = 2;
             return;
         }
-        CardSaveFileChecksums[0] = 0;
-        CardSaveFileChecksums[1] = 0;
-        CardSaveFileChecksums[2] = 0;
+        for (i = 0; i < SAVE_FILE_COUNT; i++) {
+            CardSaveFileChecksums[i] = 0;
+        }
         lbl_80691AD8 = CARDGetXferredBytes(MemCardChannel);
         lbl_80691ADC = 0x1E000;
         MemCardSubState = 0x25;
