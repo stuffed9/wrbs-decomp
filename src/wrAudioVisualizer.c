@@ -767,12 +767,11 @@ void AudioVisualizerDrawTexturedQuad(s32 (*quad)[2], s32 (*uvs)[2], u8* out, s32
     }
 }
 
-// TODO: mostly registers, and one fewer saved register than the original (r21); the same loops as
-// AudioVisualizerUpdateBlurWaveform, with 10 for 11, but here the walked `below` pointer improves the count.
 void AudioVisualizerUpdateSpectrum(StereoSample* samples, u8 (*peaks)[3], u8 (*bars)[2], s32 numSamples) {
     s32 width = AudioVisualizerState->width;
     int x;
     int y;
+    s32 sum;
 
     for (y = 1; y < AudioVisualizerState->height - 1; y++) {
         u8* row = AudioVisualizerState->workBuffer + y * width;
@@ -782,24 +781,28 @@ void AudioVisualizerUpdateSpectrum(StereoSample* samples, u8 (*peaks)[3], u8 (*b
     }
     for (y = 1; y < AudioVisualizerState->height - 1; y++) {
         u8* row = &AudioVisualizerState->workBuffer[y * width];
-        u8* below = &row[width + 1];
         for (x = 1; x < width - 1; x++) {
-            u8* p = &row[x];
-            u8* above = &row[x - width];
-            AudioVisualizerSetTexel(x, y, (p[0] + above[0] + above[-1] + above[1] + p[-1] + p[1] + below[0] + below[-1] + below[1]) / 10);
-            below++;
+            sum = row[x];
+            sum += row[x - width];
+            sum += row[x - width - 1];
+            sum += row[x - width + 1];
+            sum += row[x - 1];
+            sum += row[x + 1];
+            sum += row[x + width];
+            sum += row[x + width - 1];
+            sum += row[x + width + 1];
+            sum /= 10;
+            AudioVisualizerSetTexel(x, y, sum);
         }
     }
     AudioVisualizerDrawSpectrumBars(samples, peaks, bars, numSamples);
 }
 
-// TODO: mostly registers, and the order of the loads and adds of the nine-term sum: the original adds the terms in
-// the source order (the same in UpdateSpectrum and UpdateZoomWaveform). Tried: the sum accumulated in statements,
-// by rows, fully parenthesized (all worse or the same).
 void AudioVisualizerUpdateBlurWaveform(StereoSample* samples, s32 numSamples) {
     s32 width = AudioVisualizerState->width;
     int x;
     int y;
+    s32 sum;
 
     for (y = 1; y < AudioVisualizerState->height - 1; y++) {
         u8* row = AudioVisualizerState->workBuffer + y * width;
@@ -809,28 +812,34 @@ void AudioVisualizerUpdateBlurWaveform(StereoSample* samples, s32 numSamples) {
     }
     for (y = 1; y < AudioVisualizerState->height - 1; y++) {
         u8* row = &AudioVisualizerState->workBuffer[y * width];
-        u8* below = &row[width + 1];
         for (x = 1; x < width - 1; x++) {
-            u8* p = &row[x];
-            u8* above = &row[x - width];
-            AudioVisualizerSetTexel(x, y, (p[0] + above[0] + above[-1] + above[1] + p[-1] + p[1] + below[0] + below[-1] + below[1]) / 11);
-            below++;
+            sum = row[x];
+            sum += row[x - width];
+            sum += row[x - width - 1];
+            sum += row[x - width + 1];
+            sum += row[x - 1];
+            sum += row[x + 1];
+            sum += row[x + width];
+            sum += row[x + width - 1];
+            sum += row[x + width + 1];
+            sum /= 11;
+            AudioVisualizerSetTexel(x, y, sum);
         }
     }
     AudioVisualizerDrawWaveform(samples, numSamples);
 }
 
-// TODO: registers, and the order of the loads of the blur sum; PAD_STACK(8) puts quad and uvs at the original's offsets.
-// quad and uvs are flat because only that unrolls like the original.
+// quad and uvs are flat arrays: only that unrolls like the original.
 void AudioVisualizerUpdateZoomWaveform(StereoSample* samples, s32 numSamples) {
     s32 quad[8] = {-1, -1, -1, 1, 1, 1, 1, -1};
     s32 uvs[8] = {0, 0, 0, 1, 1, 1, 1, 0};
     s32 endX;
     s32 endY;
     s32 width;
-    int y;
     int x;
+    int y;
     int i;
+    s32 sum;
     PAD_STACK(8);
 
     width = AudioVisualizerState->width;
@@ -849,12 +858,18 @@ void AudioVisualizerUpdateZoomWaveform(StereoSample* samples, s32 numSamples) {
     AudioVisualizerDrawTexturedQuad((s32(*)[2])quad, (s32(*)[2])uvs, AudioVisualizerState->workBuffer, width);
     for (y = 1; y < AudioVisualizerState->height - 1; y++) {
         u8* row = &AudioVisualizerState->workBuffer[y * width];
-        u8* below = &row[width + 1];
         for (x = 1; x < width - 1; x++) {
-            u8* p = &row[x];
-            u8* above = &row[x - width];
-            AudioVisualizerSetTexel(x, y, (p[0] + above[0] + above[-1] + above[1] + p[-1] + p[1] + below[0] + below[-1] + below[1]) / 10);
-            below++;
+            sum = row[x];
+            sum += row[x - width];
+            sum += row[x - width - 1];
+            sum += row[x - width + 1];
+            sum += row[x - 1];
+            sum += row[x + 1];
+            sum += row[x + width];
+            sum += row[x + width - 1];
+            sum += row[x + width + 1];
+            sum /= 10;
+            AudioVisualizerSetTexel(x, y, sum);
         }
     }
     AudioVisualizerDrawWaveform(samples, numSamples);
