@@ -641,8 +641,13 @@ void UpdateCameraInputAndTargets(void) {
         } else {
             // TODO: the original computes curve here with an addi; our load of minY merges it into an lfsu before the
             // branch, and the prologue schedules differently (the original hoists the JetSkis address first).
+            // In the original the test, the low arm and curve only share the base register (0x8ac(r3), 0x8b4(r3),
+            // then addi), and minY is loaded again in the last arm, so &CamYFollowCurves[p][c] is not one CSE there;
+            // ours always makes it one, whatever the spelling.
             // Tried: curve without the (s16) cast, `CamYFollowCurves[p] + CourseId`, an inline helper for this
-            // branch (returning the factor, or storing it): none better.
+            // branch (returning the factor, or storing it, with a const or an s16 proximity parameter), curve set
+            // before the if (108 masked try_variants lines against 56), the full expression in every arm (104),
+            // (int)/(s32) casts on one of the indexes, rewrite_search: none better.
             CameraYFollowCurve* curve = &CamYFollowCurves[(s16)Cameras[i].camProximity][CourseId];
 
             if (CameraControllers[i].follow.followTarget[1] > curve->maxY) {
@@ -764,17 +769,23 @@ void UpdateCameraFollowJetSki(s32 player) {
 }
 
 // TODO: fabricated helper. The block is repeated in GetFallenCamBehindDirMaybe and the original frame needs
-// inline locals, but the registers still differ (the original keeps out in r31).
-// Tried: follow declared before cam (42 to 48), the block written out twice with function-level locals,
-// toBuoy as a Vec2, interleaved locals, out as the first parameter: none better; rewrite_search only offers
-// a `x = c ? 0 : x` ternary.
+// inline locals. Only registers differ: the original keeps out in r31 above cam and follow, and its two
+// expansions colour the floats differently (followTarget[0] and [2] swap f4/f5 in the second one).
+// Parameters get the lowest virtual registers, so the original's out acts like a temp; a local copy of out,
+// and wrappers taking out as an inline parameter (cam and follow inside or outside), were folded back into
+// the parameter by copy propagation: same registers.
+// Tried: follow declared before cam (42 to 48, 44 now), the block written out twice with function-level locals,
+// toBuoy as a Vec2, interleaved locals, every order of the four statements, scalar locals, out as the first
+// parameter, the permuter (3 min, noise): none better; rewrite_search only offers a `x = c ? 0 : x` ternary.
 static inline void FallenCamDirFromBuoy(CameraFollow* follow, Camera* cam, Vec2* out) {
     Vec2 toAnchor;
-    f32 buoyX = -(cam->nextBuoyXZ.x - follow->followTarget[0]);
-    f32 buoyZ = -(cam->nextBuoyXZ.y - follow->followTarget[2]);
+    f32 buoyX;
+    f32 buoyZ;
 
     toAnchor.x = follow->trailAnchorXZ.x - follow->followTarget[0];
     toAnchor.y = follow->trailAnchorXZ.y - follow->followTarget[2];
+    buoyX = -(cam->nextBuoyXZ.x - follow->followTarget[0]);
+    buoyZ = -(cam->nextBuoyXZ.y - follow->followTarget[2]);
     out->x = toAnchor.x + (buoyX - toAnchor.x) / 60.0f;
     out->y = toAnchor.y + (buoyZ - toAnchor.y) / 60.0f;
 }

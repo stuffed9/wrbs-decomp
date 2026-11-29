@@ -138,3 +138,5 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **An int converted to float twice (two `xoris`/`stw`/`lfd` for one value), where the original converts it once and reuses the FPR, is an `f32` local assigned the int expression.**
   `(f32)dxA` written at each use of an `s32 dxA` is not CSEd across the conversion slots.
   Seen here: `f32 dxA = (row[gx - 1].height - row[gx + 1].height) >> 1;` in waveBG's screen-space water loops (DrawScreenSpaceWaterOverlay 426 wrong lines to 293, and its four siblings).
+- **Not solved: an element address that the original doesn't CSE** (`lfs 0x8ac(r3)` in the test, `lfs 0x8b4(r3)` in its arm, `addi r3, r3, 0x8ac` for a pointer in the other arm, and offset 0 loaded again), where ours makes `&Table[p][c]` one temp and the peephole turns its first load into `lfsu`.
+  Seen in UpdateCameraInputAndTargets; every spelling tried (pointer before the `if`, full expressions, inline helpers, casts) gave the `lfsu`, and its `TODO` lists them.
