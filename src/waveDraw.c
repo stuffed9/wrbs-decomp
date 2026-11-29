@@ -25,7 +25,7 @@
 // Drawing the water surface: the textures that it samples (heightmap, height ramp, radial gradient,
 // the reflection and the copy of the framebuffer for refraction), its TEV setup and texgen matrices.
 
-#define MAX_ZERO(x) ((x) & ~((x) >> 31))
+#define MAX_ZERO(x) (~((x) >> 31) & (x))
 #define ABS(x) ((x) >= 0 ? (x) : -(x))
 #define LERP(a, b, t) ((a) + (t) * ((b) - (a)))
 #define COS(deg) SinTable[((s32)((4096 / 360.0f) * (deg)) + 0x400) & 0xFFF]
@@ -1817,7 +1817,7 @@ void ApplyStrongwaterKeepOverlayTexPatch(void) {
 
 // Colors the inner vertices of the patch by their height, from waveColorLow to waveColorHigh, with
 // random alpha on the high ones
-// TODO: 42 wrong lines (5 with registers masked). The `start` local gives the original's copy into col (`mr` here,
+// TODO: 38 wrong lines (5 with registers masked). The `start` local gives the original's copy into col (`mr` here,
 // `addi r28, r3, 0` there: the same copy, which the peephole's rewrite_as_addi spells by its neighbours) and its two
 // `mulli`; left: the original adds the row base into a temp before v (`add r0, r6, r0; add r27, r0, r4`), patch and
 // r are in r23 and r24 (ours swapped), and the r/g/b clamps are scheduled in another order. `v = &vertsCur[row * dim

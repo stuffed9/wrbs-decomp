@@ -64,6 +64,11 @@ Where locals go:
   Spilled scalars (`s16` counters reloaded with `lha`) are laid out above all those locals whatever their declaration position: moving the seven `s16` declarations after the `Vec`s changed nothing (same function).
   Among themselves, spilled named locals go up the frame by ascending virtual register, which is the reverse of their declaration order, and above the slots of locals that propagation emptied; the compiler's own spill temps go above them.
   Seen here: the original's `x, pointsX, frameX` from low to high gave the declaration order `frameX, labelX, pointsX, x` (DrawChampionshipDayWeatherTableFadeIn, with a propagated `step` local for the unused slot below `x`: 68 masked wrong lines to 42).
+- **How the conversion slots are handed out** (`CodeGen_AllocateTemporaryObject` in `CodeGen.c`): every conversion takes the newest free 8-byte temp, or makes a new one, and the temps are freed only at a label or a `goto`, not after each statement.
+  The newest temp gets the lowest slot, so within a block the slots of earlier blocks are reused from the bottom up, then new ones go below them.
+- **A local's conversions in the statement that reads it, where the original has them at its assignment: a single-use local that the IR propagated into its read.**
+  Propagation needs exactly one read of the variable in the block after the assignment (compiler-facts.md), so a variable that is reused keeps its own statement and its conversions there.
+  Seen here: `x0 = patch->gridCenterX - ...; x0 = ((s32)(px - x0) >> 6) - 8;` converted both grid origins before both cells like the original, where an `originX` local for the origin was folded into the `x0` statement (DrawJetSkiShadow, 50 masked wrong lines to 6).
   Seen here: 8 unexplained bytes between a `GXColor` and its argument copy were `f32 u = 1.0f; f32 v = 1.0f;` declared after the color and used as `offsetX + u`; they also fixed two `fadds` operand orders, 4 wrong lines to 0 (DrawSpriteUntintedCenteredX, and five siblings).
   The siblings that assign `u = 1.0f` in both branches of an `if` keep them in callee-saved FPRs instead (DrawSpriteResized).
 - **A manually aligned stack buffer** is `u8 raw[0x20 + 0x1F]; u8* buf = (u8*)OSRoundUp32B(raw);`: `addi r0, r1, 0x2f; clrrwi r, r0, 5`.

@@ -22,7 +22,7 @@
 
 #define REWARD_STATE 10
 
-#define MAX_ZERO(x) ((x) & ~((x) >> 31))
+#define MAX_ZERO(x) (~((x) >> 31) & (x))
 #define CLAMP_MAX(x, max) ((max) - MAX_ZERO((max) - (x)))
 #define ABS(x) (((x) ^ ((x) >> 31)) + (((x) >> 31) & 1))
 #define BRANCHLESS_MAX(a, b) (((b) & (((a) - (b)) >> 31)) | ((a) & ((((a) - (b)) >> 31) ^ -1)))
