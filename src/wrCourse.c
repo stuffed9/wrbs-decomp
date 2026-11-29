@@ -604,9 +604,8 @@ static u8 SpriteFallbackTexture[32] ATTRIBUTE_ALIGN(32) = {
     0x00, 0x00, 0xF8, 0x40, 0x00, 0x00, 0x86, 0x20, 0x00, 0x00, 0x42, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-// TODO: 8 lines left. In the first loop the original stores a copy of i's 0 (`addi r3, r7, 0`, ours `li r3, 0`) and
-// loads textureRefArray after numTextureRefs; refs in the inner if, before texRef or as s32* changed nothing.
-// In the second loop it reads refs[i] with `add; lwz` (ours `lwzx`); &refs[i], refs + i, no refs, s32 refs didn't help.
+// TODO: 2 lines left (4 unmasked). In the second loop the original reads refs[i] with `add; lwz` (ours `lwzx`);
+// &refs[i], refs + i, no refs, refs in the if, s32 refs, no `ref` local didn't help.
 void SpriteInit(void) {
     s32 numTexObjs;
     Scene* scene;
