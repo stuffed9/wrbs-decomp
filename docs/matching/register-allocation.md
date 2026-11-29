@@ -52,6 +52,7 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c` and `ValueNumbering.c` in 
   Seen here: `li r0, 1; mr r5, r0`, then a `li 0` for each group, was `flag = a != 0.0f || b != 0.0f || c != 0.0f;`, where the same logic as two hand-written flags (`hit = flag = 1; if (...) hit = 0; ...`) gave `li r5, 1` (CpuUpdateRecoveryAndRacerProximity).
   And `li r6, 1; li r8, 0; ...; mr r8, r6` was `full = (a != 0 && b != 0) || ABS(stick) > 56.0;`, which a `static inline void` helper with hand-written `full` and `onRamp` flags had faked (CpuUpdatePostFinishThrottle, GetCpuRubberBandSpeedFactor).
   Not solved: the reverse in PrepareSceneObjectsMaybe.
+  Not solved either: InitSound's original sets a local to 0 with no `li` of its own, in the register of earlier zero stores; the local as an inline's parameter (`SetDefaultOutputMode(SND_OUTPUTMODE_MONO)`) shares it, but moves the other saved registers (its `TODO`).
 - **A loop's step register copied from its counter (`li r26, 0; addi r29, r26, 0`, where ours has `li r29, 0`) means the counter variable was used before that loop**, so the loop is its later live range.
   Seen here: the submesh loops of wrjetskidraw matched with the matrix base held in `j` (`j = DrawJetSkiCharIdx * 20;`) instead of a `firstMtx` local, in about fifteen functions (DrawJetSkiLod0Menu, DrawRiderOnDolphinNight...).
   The same loop in an inlined helper gave the copy too, but wrong registers everywhere.

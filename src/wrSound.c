@@ -100,7 +100,9 @@ static char** GetSfxGroupNames(SfxVolFile* file) {
 }
 
 // TODO: registers only: the original has i in r6 and file in r7. Declaration orders, an s32 i and rewrite_search
-// don't help.
+// don't help, nor: no file local, i in an inner block, the loop or the whole parse as an inline taking file, a
+// LoadSndFile wrapper inline, `+=` in the loop. Storing SfxNumFx before lbl_80691294 fixes the registers but loads
+// numFx too early (3 lines).
 void LoadSoundVolumeTables(void) {
     u32 i;
     SfxVolFile* file;
@@ -125,6 +127,9 @@ void LoadSoundVolumeTables(void) {
 // Tried: outputMode = MONO in five places and at its declaration, other int types for it, a ternary, an
 // if/else around the call, and rewrite_search.
 // Rounding the arena bounds as the SDK demos do fixed the instruction order around OSCreateHeap.
+// Lead: the output mode block as an inline taking the mode (`SetDefaultOutputMode(SND_OUTPUTMODE_MONO)`) shares the
+// 0 with the zero stores like the original, but then arenaLo/arenaHi take r31 and the frame loses r29 (29 lines).
+// Also tried: the arena block as an inline, declaration orders, `mode == STEREO` as the argument.
 void InitSound(void) {
     SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };
     void* arenaLo;

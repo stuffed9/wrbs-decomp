@@ -6416,7 +6416,7 @@ void CourseSelectDrawCourseTitle(void) {
 
 // The championship course select: the day's weather table instead of the weather selector.
 // TODO: frame-only: PAD_STACK(16) gives the frame, but white and its argument copy sit 8 bytes low
-// (see DrawStuntModeCourseSelectFadeIn).
+// (see DrawStuntModeCourseSelectFadeIn and DrawTimeAttackCourseSelect).
 void DrawChampionshipMenuCourseSelect(void) {
     s32 r, g, b;
     PAD_STACK(16);
@@ -6609,7 +6609,11 @@ void DrawChampionshipMenuCourseSelectFadeOut(void) {
 }
 
 // TODO: frame-only: PAD_STACK(8) gives the frame, but white and its argument copy sit 8 bytes low
-// (see DrawStuntModeCourseSelectFadeIn).
+// (see DrawStuntModeCourseSelectFadeIn). The original has 8 more bytes below white, in every CopyMovieFrame caller,
+// so they are objects made after white, likely in CopyMovieFrame. No change from: PAD_STACK after the call, unused
+// or constant locals in CopyMovieFrame, constant-returning helpers for 389/279, a BOOL result, FrameBufCopy as a
+// parameter. A GXColor parameter put the copy below white; a `GXColor MenuWhite(void)` helper put the copy at the
+// original's 0x18 but dropped white's store before the `if` (22 lines).
 void DrawTimeAttackCourseSelect(void) {
     s32 r, g, b;
     PAD_STACK(8);
