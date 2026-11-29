@@ -52,6 +52,8 @@ By hand.
   A flat sum of eight terms comes out as `t0 + (t1 + ... + t7)`, with `t0` added last; the same terms written with those parentheses moved `t1` last instead (PasswordEntryUpdate's parity check, 8 lines).
 - **The order of the terms of a sum recolours a whole unrolled loop, even when the instructions stay the same**: try every order of the big terms of an index.
   Seen here: the row term first in `data[row * width + col % 8 + tileCol * 8]` (WaveLinearizeTexData, 354 to 327 lines, registers only; not solved).
+- **`y * 128 + x` and `(y << 7) + x` give the same `slwi`, but the `add` operands in opposite orders**: the multiply comes out as `add rT, x, y<<7`, the written shift as `add rT, y<<7, x`; `x + y * 128` and `128 * y + x` gave the first order too.
+  Seen here: `WaveBGRippleGrid[(y << 7) + x]` (WaveBGSpawnSweepingWaveFront, 1 to 0).
 - **`a & ~b` and `~b & a` give the same `andc`, but other registers and address temps around it.**
   Seen here: `ButtonUpBitfield[i] = ~ButtonPressedBitfield[i] & PreviousButtonBitfield[i];` in an unrolled loop removed an extra address temp and matched (UpdatePauseMenuAndInputsMaybe, 35 to 0 by try_variants); try both orders of each `andc`.
 - **Two statements or one expression**: `t = (a * b) >> 3; t *= speed;` puts the shift result and `speed` in other registers than one expression (HandleTrackEvents, 7 to 0; UpdateSfxLoopGroup and PlaySfxGroupOneShot with a `>> 7` step, 6 to 0).
