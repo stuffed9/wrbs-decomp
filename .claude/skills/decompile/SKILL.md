@@ -76,5 +76,6 @@ Report:
 
 - the functions that match, and those left nonmatching with what is left,
 - the hard calls (ambiguous structure, uncertain names, shared header changes),
+- every spelling kept mainly because it lowered the count (an assignment in a condition, a new local or helper, an order or cast with no other reason, `PAD_STACK`): the line as committed, the plain spelling you would write without the score, the count with each, and its evidence beyond the score (or "none"),
 - each note added or changed in `docs/matching/`, one line each, so the user can review them,
 - Ghidra renames, in the format of the project `CLAUDE.md`.

@@ -27,6 +27,8 @@ Read the summary like this:
   net     when the rewrite changes another function (a callee that MWCC inlines, and so every
           function that inlines it), the change summed over all of them; candidates rank by it.
   check:  what the tool could not verify (aliasing, value ranges, a value changing in between).
+  STYLE RISK  the result uses a kind in STYLE_RISK (an assignment moved into a condition): it matches
+          more often than a person would write it, so keep it only if it reads naturally.
 The source is parsed line by line (clang-format style: one statement or declaration per line,
 4-space indents), not as C, so a rewrite can fail to compile; those are listed at the end of the report.
 
@@ -106,7 +108,16 @@ PLAUSIBILITY = {
     "ternary_to_if": "high", "if_to_ternary": "high", "chain_split": "high", "chain_merge": "medium",
     "incdec": "high", "int_type": "medium", "swap_stmts": "medium", "pad_remove": "high",
     "inline_local": "medium", "reread": "medium", "if_flip": "medium", "sum_stmt": "medium",
-    "for_chain_init": "medium", "for_chain_split": "high", "assign_in_cond": "medium", "assign_out_cond": "high",
+    "for_chain_init": "medium", "for_chain_split": "high", "assign_in_cond": "low", "assign_out_cond": "high",
+}
+
+# Kinds that often match by moving a value into the variable's register in a spelling a person would not
+# write. A result that uses one is flagged STYLE RISK: keep it only if it reads naturally (a loop condition,
+# `if ((p = f()) != NULL)`); if the plain spelling doesn't match, leave the function nonmatching
+# (CLAUDE.md: Fakematches).
+STYLE_RISK = {
+    "assign_in_cond": "an assignment moved into the condition: idiomatic for a lookup or a call tested against "
+                      "NULL/0, a fakematch for arithmetic that a person writes as a statement",
 }
 
 KEYWORDS = {"return", "goto", "break", "continue", "case", "default", "else", "do", "sizeof", "if",
@@ -1398,10 +1409,14 @@ class Search:
             t = e["scores"][self.fn]
             net = "" if len(e["scores"]) == 1 else "  net %+d" % (e["total"] - b["total"])
             worse = "" if t[1] <= bt[1] else " (STRUCTURE WORSE: was %d, so likely not the real fix)" % bt[1]
-            p("  #%d  score %d  regs %d%s%s  frame %s  %s  %s%s" % (e["id"], t[0], t[1], worse, net, t[3], plaus(e),
-                                                                   " + ".join(e["desc"]), per))
+            risky = [k for k in dict.fromkeys(e["kinds"]) if k in STYLE_RISK]
+            p("  #%d  score %d  regs %d%s%s  frame %s  %s%s  %s%s" % (e["id"], t[0], t[1], worse, net, t[3], plaus(e),
+                                                                     "  STYLE RISK" if risky else "",
+                                                                     " + ".join(e["desc"]), per))
             for c in dict.fromkeys(e["caveats"]):
                 p("       check: " + c)
+            for k in risky:
+                p("       style risk: " + STYLE_RISK[k])
 
         p("rewrite_search %s %s: current score %d (wrong asm lines, symbol names masked); %d with registers "
           "masked too; %d with registers and r1 offsets masked; frame %s, original %s"
@@ -1444,6 +1459,7 @@ class Search:
                 md += ["## #%d score %d (regs %d, net %+d), %s" % (e["id"], e["scores"][self.fn][0], e["scores"][self.fn][1],
                                                                     e["total"] - b["total"], title.lower()), ""]
                 md += ["- " + d for d in e["desc"]] + ["- check: " + c for c in dict.fromkeys(e["caveats"])]
+                md += ["- STYLE RISK: " + STYLE_RISK[k] for k in dict.fromkeys(e["kinds"]) if k in STYLE_RISK]
                 if len(e["scores"]) > 1:
                     md.append("- per function: " + ", ".join("%s %d" % (n, v[0]) for n, v in e["scores"].items()))
                 if e["same_asm"]:
@@ -1506,6 +1522,8 @@ def main():
     if args.list:
         for k, (what, note) in KINDS.items():
             print("%-18s %s\n%18s (%s; plausibility %s)" % (k, what, "", note, PLAUSIBILITY[k]))
+            if k in STYLE_RISK:
+                print("%18s STYLE RISK: %s" % ("", STYLE_RISK[k]))
         return
     if not args.unit or not args.function:
         ap.error("unit and function are required")

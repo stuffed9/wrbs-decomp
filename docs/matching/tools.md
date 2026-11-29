@@ -66,6 +66,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A `rewrite_search.py` candidate is a spelling a developer could write, not proof.**
   `regs` is the score with registers masked too: when it goes up (STRUCTURE WORSE), the rewrite changed the code, not the colouring.
   `net` sums the change over every function that inlines a changed callee.
+  STYLE RISK marks a candidate that uses `assign_in_cond`: keep it only for a lookup or a call tested against NULL or 0, never for arithmetic that a person writes as a statement (`if ((s = stickY / 70.0f) < 0.0f)`).
   Its leads are often better than its candidates: write the spelling a candidate points to (`Array[i].x`, not `(&Array[i])->x`) and check that one.
   Reject: a re-read in a loop condition or across a call that can change the value (InitCourseCulling, PasswordEntryUpdate), a split initializer that leaves the variable read before it is set (InitRiderJointLinks), `x = cond ? a : x`, and a narrower integer type that what the variable holds doesn't support (`u8 n` for an `s16` count).
   It rarely helps where only registers differ and the declarations are already right.

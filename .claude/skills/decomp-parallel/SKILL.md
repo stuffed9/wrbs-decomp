@@ -59,6 +59,7 @@ Rules:
 - Do NOT update `decompilation_queue.md` and do NOT run `tools/decomp_queue.py record/refresh`. The coordinator updates the queue after merging.
 - When finished, make sure the full build passes and nothing that matched before regresses, then commit your work on `wt/<name>` (commit message ending with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`). Don't merge, push, or switch branches.
 - Your final report must include: the commit hash; for every function you tried, its unit and result as one of matched / improved / stuck / data-blocked, with the before and after wrong-line counts (symbol names masked) and a one-line note of the kind the queue's `note` column uses (e.g. "registers only"); any Ghidra renames (address, old name, new name); hard calls the user should know about.
+- In the report, list every spelling you kept mainly because it lowered the count, each with: the line as committed, the plain spelling you would write without the score, the count with each, and the evidence for the kept one beyond the score (or "none"). Examples: an assignment in a condition, a new local or helper, a statement or declaration order with no other reason, `x = x + c` for `x += c`, a cast, `PAD_STACK`. If there are none, say so. A spelling with no evidence beyond the score that reads worse than the plain one is a fakematch: commit the plain one and leave a `TODO` instead.
 ```
 
 Say nothing else about scope: not which units the other agents have, not to avoid other files or shared headers.
@@ -73,8 +74,8 @@ While the agents run, the user may ask you to work on a unit yourself: use the m
 A notification that an agent "is waiting on its own background work" is not its report: wait for the hand-back message.
 When the report arrives:
 
-1. Read its hard calls against `CLAUDE.md` (Fakematches, comment markers) before merging.
-   Things that came up before: `x = cond ? x : y`, a variable modified twice in one statement, a pointless cast, an invented helper or local with no evidence beyond the score, `PAD_STACK` or `u8 _[n]` (allowed, but report them).
+1. Read its hard calls and its list of spellings kept for the score against `CLAUDE.md` (Fakematches, comment markers) before merging, and pass that list on to the user with the plain alternatives.
+   Things that came up before: `x = cond ? x : y`, a variable modified twice in one statement, an assignment nested in a ternary or in arithmetic, a pointless cast, an invented helper or local with no evidence beyond the score, `PAD_STACK` or `u8 _[n]` (allowed, but report them).
    Merge anyway unless something breaks a rule outright, and tell the user what to decide; revert on main only what the user asks.
 2. `git diff --stat main...wt/<name>` shows every file the branch changed; note the ones outside its unit for the user.
 3. `git merge --no-edit wt/<name>`, then `../venv/Scripts/ninja.exe` and check that it passes.
