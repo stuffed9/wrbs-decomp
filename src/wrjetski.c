@@ -272,6 +272,10 @@ static inline void ApplyLowSpeedYaw(JetSki* jetSki) {
 // `t` holds the thrust and, much later, the trick's half gravity: a fresh local there rotates the volatile registers.
 // TODO: 4 wrong lines, registers only: `s *= s` after the stickY / 70 test. `if ((s = ...) < 0.0f)` matches, but an
 // assignment in the test is not this file's habit (CLAUDE.md: Fakematches).
+// Ours divides into f4 and gives the later values of `s` f2; the original keeps them all in f4. Tried: x, y, z, t,
+// grav or a fresh `stick` local for the stick value (and `s` for the product), `s = s * s`, `0.0f > s`, an int
+// local for stickY, other -proc models. `s = jetSki->input.stickY; s /= 70.0f;` gets the f4 chain but converts
+// into f4 too (2 lines).
 void ApplyForcesAndStepJetSkiPhysics(s32 racer) {
     JetSki* jetSki = &JetSkis[racer];
     u8 _2[8]; // unused, needed for the stack frame size
@@ -1628,7 +1632,9 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
 // TODO: in the first leftDir and upDir tests, the point's z is loaded before the direction's x, where the original
 // loads it after (4 lines, scheduling only). Tried: rewrite_search, the multiplies swapped, the terms or the
 // parentheses in another order, `Vec*` locals for the directions or the position, the position read in place,
-// `jetSki->hullPoints` for `p`, `q = p`, the declarations reordered, a `HullPointDot` inline, other MWCC versions.
+// `jetSki->hullPoints` for `p`, `q = p`, the declarations reordered, a `HullPointDot` inline, other MWCC versions,
+// other -proc models. After the first `fsubs`, the scheduler sees the two loads as equal (height, successors) and
+// keeps the one generated first, so the original generated the direction's x before the point's z.
 void ReseedHullIfMisoriented(s32 racer) {
     JetSki* jetSki = &JetSkis[racer];
     HullPoint* p = jetSki->hullPoints;
@@ -1999,7 +2005,10 @@ static inline Buoy* GetStartFinishBuoy(void) {
 // TODO: two registers differ at the end: the original loads StartFinishBuoyIndex into r3 and the base into r5.
 // Tried: no inline, `+` instead of `&[]`, the index or base in a local, an inline with the index as parameter.
 // Also: a separate buoy pointer at each place in the declarations, `grid` reused for the index, the fields read
-// through `RacingLineLap1BuoyArray[StartFinishBuoyIndex]`, `y` set elsewhere, the permuter (3 minutes).
+// through `RacingLineLap1BuoyArray[StartFinishBuoyIndex]`, `y` set elsewhere, the permuter (3 + 5 minutes).
+// The registers match when the base is computed first, as in `buoy = RacingLineLap1BuoyArray; buoy +=
+// StartFinishBuoyIndex;`, but then the fields aren't loaded again for MTXLookAt2 (44 lines); a separate base local,
+// or an inline with parameters, costs frame slots.
 void GetJetSkiStartMatrix(s32 racer, Mtx m) {
     Buoy* buoy;
     f32 side;
@@ -2186,7 +2195,8 @@ void InitJetSkiTuningFromCharacter(JetSki* jetSki) {
 
 // TODO: in the probe block, `upDir.z` is loaded before `position.y`, where the original loads it after (4 lines,
 // scheduling only). Tried: rewrite_search, x, y and z in four orders, the operands swapped, `Vec*` locals for the up
-// direction or the position, no `forward`, a probe pointer, new locals for the probe base, CSE'd sums.
+// direction or the position, no `forward`, a probe pointer, new locals for the probe base, CSE'd sums, the
+// `simulateHandlebar` and `forward` statements moved, other -proc models.
 void ResetJetSki(s32 racer, Mtx m) {
     JetSki* jetSki = &JetSkis[racer];
     s32 i;
