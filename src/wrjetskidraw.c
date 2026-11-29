@@ -664,12 +664,17 @@ void InitJetSkiMemory(void) {
 
 // Chooses the lod of each jetski in the current window (-1 when it is hidden), and computes the
 // view matrices of their parts and the reflection matrices of player 1's jetski.
-// TODO: 208 wrong lines: the original keeps hidden in a stack slot (its frame is 8 bytes bigger),
+// TODO: 194 wrong lines: the original keeps hidden in a stack slot (its frame is 8 bytes bigger),
 // and registers. It computes hidden in a register (li 1 at the top of the loop, outOfView a copy of
 // it), then does one extsb; stb, and the else-if reads it back with lbz: a volatile s8 assigned
 // once, like `hidden = outOfView || IsLineOccludedByCullWalls(...)`, gives that store but not the
-// li at the top (same count). In the bone loop the original has no entry guard and no extsh (an
-// int j, which alone is worse) and computes (i * 20 + j) * 0x30 each time instead of stepping it.
+// li at the top (same count). The two flags as locals of an inline helper that returns dist and
+// ends with `*hidden = h;` give the li, the copy and the extsb, but the inliner substitutes
+// &hidden, so hidden stays in a register (204); only with hidden volatile too did the 1-player loop
+// take the original's shape. The frame also has a 12-byte object between target and m (target at
+// r1+0x74, eye at r1+0x80). In the bone loop the original has no entry guard (a do-while gives
+// that) and no extsh (an int j, which alone is worse: then MWCC steps (i * 20 + j) * 0x30, which
+// the original computes each time).
 void UpdateJetSkiLodsAndViewMatrices(void) {
     s32 i;
     s16 j;
@@ -684,7 +689,7 @@ void UpdateJetSkiLodsAndViewMatrices(void) {
     Vec target;
     Mtx m;
     Mtx t;
-    s32 waterY;
+    f32 waterY;
 
     memset(CloseCamCharPerWindow, -1, sizeof(CloseCamCharPerWindow));
     memset(DeferCloseCamRiderPerWindow, 0, sizeof(DeferCloseCamRiderPerWindow));
@@ -831,7 +836,7 @@ void UpdateJetSkiLodsAndViewMatrices(void) {
         target.y = eye.y - Cameras[0].camForward.y;
         target.z = eye.z + Cameras[0].camForward.z;
         C_MTXLookAt(m, &eye, &JetSkiReflectionCamUp, &target);
-        MTXTrans(t, 0.0f, -(f32)waterY, 0.0f);
+        MTXTrans(t, 0.0f, -waterY, 0.0f);
         PSMTXConcat(m, t, m);
         for (i = 0; i < 20; i++) {
             PSMTXConcat(m, sJetSkiViewPosMtx[0][i], Player1JetSkiReflectionPartMtxs[i]);
@@ -1337,6 +1342,11 @@ Vec MenuJetSkiCamUp = { 0.0f, 1.0f, 0.0f };
 // for the 3x3 copy before the j loop (extsh, mulli) where ours steps them with the bone loop, and
 // gives the destination of the second PSMTXConcat its own step register; ours needs one more
 // saved register (frame 8 bytes bigger). Chained inits in the bone loop didn't help.
+// The destination's step starts from `mulli` of its own `li 0`, not of i: the IR's strength
+// reduction of the bone loop differs, where ours makes one step for all three i * 0x30 and one for
+// i * 0x24. rewrite_search and mwcc_whatif found nothing; the view loop with other counters, the
+// copy as an inline with an s16 bone parameter (propagated back to i), other types for i, j and k,
+// and a second counter for the destination were worse or the same.
 void UpdateMenuJetSki(void) {
     s16 i;
     s16 j;
@@ -1445,16 +1455,12 @@ void LoadMenuJetSkiModel(void) {
     LoadRiderAnimsFromARAM();
 }
 
-// TODO: 3 wrong lines: the original copies the NULL for RiderAnimSets from the 0 of i, after the
-// address of RiderAnimSets. rewrite_search found nothing; int/s16/u8 i, a skeleton variable (also
-// chained with i), an `anims` pointer and an `anim` local were all worse or the same.
 void FreePlayer1RiderModel(void) {
-    u16 token;
     u16 i;
 
     do {
-        token = GXReadDrawSync();
-    } while (token != 0xB004 && token != 0xB000);
+        i = GXReadDrawSync();
+    } while (i != 0xB004 && i != 0xB000);
     if (JetSkis[0].qvStructs[0].texPalette != NULL) {
         OSFree(JetSkis[0].qvStructs[0].texPalette);
         JetSkis[0].qvStructs[0].texPalette = NULL;
