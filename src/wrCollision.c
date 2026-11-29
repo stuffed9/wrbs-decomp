@@ -430,14 +430,11 @@ f32 ProbeTerrainTriangle(HullPoint* probe) {
 }
 
 // Pushes the hull points out of the boxes, through the face that they are the least deep behind.
-// TODO: registers only, plus one move: the original keeps d0 and depth in one register (`fmr f4, f2` when the far face wins),
-// ours copies d0 into depth in the else branch. Tried depth = d0 before the if, the if/else swapped, a ternary, no d0 at all.
-// The declaration order is rewrite_search's; the recomputed extents[0] - d0 instead of a t local takes 100 lines off.
 void CollideHullWithWorldOBBs(JetSki* jetSki, WorldOBB* obbs, s16 n) {
     HullPoint* p;
-    s32 i;
-    s32 j;
     HullPoint* q;
+    s32 j;
+    s32 i;
     f32 r;
     f32 cx;
     f32 cz;
@@ -449,14 +446,11 @@ void CollideHullWithWorldOBBs(JetSki* jetSki, WorldOBB* obbs, s16 n) {
     f32 d2;
     f32 t;
     f32 nx;
-    f32 depth;
+    f32 nz;
     f32 impact;
     f32 ny;
     f32 mag;
-    f32 px;
-    f32 nz;
-    f32 py;
-    f32 pz;
+    f32 depth;
 
     for (i = 0; i < n; obbs++, i++) {
         r = obbs->extents[2];
@@ -478,6 +472,7 @@ void CollideHullWithWorldOBBs(JetSki* jetSki, WorldOBB* obbs, s16 n) {
             if (d0 < 0.0f || d0 >= obbs->extents[0]) {
                 continue;
             }
+            depth = d0;
             d1 = dx * obbs->axes[1].x + dy * obbs->axes[1].y + dz * obbs->axes[1].z;
             if (d1 < 0.0f || d1 >= obbs->extents[1]) {
                 continue;
@@ -487,16 +482,15 @@ void CollideHullWithWorldOBBs(JetSki* jetSki, WorldOBB* obbs, s16 n) {
                 continue;
             }
             p->flags |= 8;
-            if (d0 > obbs->extents[0] - d0) {
+            if (d0 > (t = obbs->extents[0] - d0)) {
                 nx = -obbs->axes[0].x;
                 ny = -obbs->axes[0].y;
                 nz = -obbs->axes[0].z;
-                depth = obbs->extents[0] - d0;
+                depth = t;
             } else {
                 nx = obbs->axes[0].x;
                 ny = obbs->axes[0].y;
                 nz = obbs->axes[0].z;
-                depth = d0;
             }
             if (depth > d1) {
                 nx = obbs->axes[1].x;
@@ -504,8 +498,7 @@ void CollideHullWithWorldOBBs(JetSki* jetSki, WorldOBB* obbs, s16 n) {
                 nz = obbs->axes[1].z;
                 depth = d1;
             }
-            t = obbs->extents[1] - d1;
-            if (depth > t) {
+            if (depth > (t = obbs->extents[1] - d1)) {
                 nx = -obbs->axes[1].x;
                 ny = -obbs->axes[1].y;
                 nz = -obbs->axes[1].z;
@@ -517,8 +510,7 @@ void CollideHullWithWorldOBBs(JetSki* jetSki, WorldOBB* obbs, s16 n) {
                 nz = obbs->axes[2].z;
                 depth = d2;
             }
-            t = obbs->extents[2] - d2;
-            if (depth > t) {
+            if (depth > (t = obbs->extents[2] - d2)) {
                 nx = -obbs->axes[2].x;
                 ny = -obbs->axes[2].y;
                 nz = -obbs->axes[2].z;
@@ -545,25 +537,24 @@ void CollideHullWithWorldOBBs(JetSki* jetSki, WorldOBB* obbs, s16 n) {
             p->vel.x += impact * nx;
             p->vel.y += impact * ny;
             p->vel.z += impact * nz;
-            px = nx * depth;
-            py = ny * depth;
-            pz = nz * depth;
+            nx *= depth;
+            ny *= depth;
+            nz *= depth;
             for (q = jetSki->hullPoints; q < &jetSki->hullPoints[12]; q++) {
-                q->pos.x += px;
-                q->pos.y += py;
-                q->pos.z += pz;
+                q->pos.x += nx;
+                q->pos.y += ny;
+                q->pos.z += nz;
             }
         }
     }
 }
 
 // The same as CollideHullWithWorldOBBs, with a scale for the impact of boxes that are not ramps.
-// TODO: the same d0/depth register difference as CollideHullWithWorldOBBs, and registers.
 void CollideHullWithAnimalOBBs(f32 impactScale, JetSki* jetSki, WorldOBB* obbs, s16 n) {
     HullPoint* p;
-    s32 i;
-    s32 j;
     HullPoint* q;
+    s32 j;
+    s32 i;
     f32 r;
     f32 cx;
     f32 cz;
@@ -575,14 +566,11 @@ void CollideHullWithAnimalOBBs(f32 impactScale, JetSki* jetSki, WorldOBB* obbs, 
     f32 d2;
     f32 t;
     f32 nx;
-    f32 depth;
+    f32 nz;
     f32 impact;
     f32 ny;
-    f32 nz;
     f32 mag;
-    f32 px;
-    f32 py;
-    f32 pz;
+    f32 depth;
 
     for (i = 0; i < n; obbs++, i++) {
         r = obbs->extents[2];
@@ -604,6 +592,7 @@ void CollideHullWithAnimalOBBs(f32 impactScale, JetSki* jetSki, WorldOBB* obbs, 
             if (d0 < 0.0f || d0 >= obbs->extents[0]) {
                 continue;
             }
+            depth = d0;
             d1 = dx * obbs->axes[1].x + dy * obbs->axes[1].y + dz * obbs->axes[1].z;
             if (d1 < 0.0f || d1 >= obbs->extents[1]) {
                 continue;
@@ -613,16 +602,15 @@ void CollideHullWithAnimalOBBs(f32 impactScale, JetSki* jetSki, WorldOBB* obbs, 
                 continue;
             }
             p->flags |= 8;
-            if (d0 > obbs->extents[0] - d0) {
+            if (d0 > (t = obbs->extents[0] - d0)) {
                 nx = -obbs->axes[0].x;
                 ny = -obbs->axes[0].y;
                 nz = -obbs->axes[0].z;
-                depth = obbs->extents[0] - d0;
+                depth = t;
             } else {
                 nx = obbs->axes[0].x;
                 ny = obbs->axes[0].y;
                 nz = obbs->axes[0].z;
-                depth = d0;
             }
             if (depth > d1) {
                 nx = obbs->axes[1].x;
@@ -630,8 +618,7 @@ void CollideHullWithAnimalOBBs(f32 impactScale, JetSki* jetSki, WorldOBB* obbs, 
                 nz = obbs->axes[1].z;
                 depth = d1;
             }
-            t = obbs->extents[1] - d1;
-            if (depth > t) {
+            if (depth > (t = obbs->extents[1] - d1)) {
                 nx = -obbs->axes[1].x;
                 ny = -obbs->axes[1].y;
                 nz = -obbs->axes[1].z;
@@ -643,8 +630,7 @@ void CollideHullWithAnimalOBBs(f32 impactScale, JetSki* jetSki, WorldOBB* obbs, 
                 nz = obbs->axes[2].z;
                 depth = d2;
             }
-            t = obbs->extents[2] - d2;
-            if (depth > t) {
+            if (depth > (t = obbs->extents[2] - d2)) {
                 nx = -obbs->axes[2].x;
                 ny = -obbs->axes[2].y;
                 nz = -obbs->axes[2].z;
@@ -671,13 +657,13 @@ void CollideHullWithAnimalOBBs(f32 impactScale, JetSki* jetSki, WorldOBB* obbs, 
             p->vel.x += impact * nx;
             p->vel.y += impact * ny;
             p->vel.z += impact * nz;
-            px = nx * depth;
-            py = ny * depth;
-            pz = nz * depth;
+            nx *= depth;
+            ny *= depth;
+            nz *= depth;
             for (q = jetSki->hullPoints; q < &jetSki->hullPoints[12]; q++) {
-                q->pos.x += px;
-                q->pos.y += py;
-                q->pos.z += pz;
+                q->pos.x += nx;
+                q->pos.y += ny;
+                q->pos.z += nz;
             }
         }
     }
@@ -1414,8 +1400,10 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
 
 // The other objects (not breakables, rings or jumps) that have a collision sphere. Kind 10 doesn't move, the
 // others are pushed away.
-// TODO: float registers only: the original keeps both squared distances in one register and pen in the sqrt's
-// register, and computes push straight into f9. pen as a reuse of dist is worse.
+// TODO: float registers only (11 lines): the original has pen in the sqrt's register (f3, colored before the
+// else branch's pen * d temps). push = pen before the if gives pen f3 but copies push in both paths (12); pen as a
+// later web of dist/distSq/rr/inv, an inline helper for the breakable's push, (pen - push) written at each use:
+// all worse. The permuter found only noise.
 void CollideProbeWithBreakableSpheres(s16 playerId, JetSki* jetSki, JetSkiCollisionProbes* probe) {
     Breakable* breakable;
     HullPoint* apex;
@@ -1448,8 +1436,7 @@ void CollideProbeWithBreakableSpheres(s16 playerId, JetSki* jetSki, JetSkiCollis
         rr *= rr;
         dx = x - breakable->position.x;
         dz = z - breakable->position.z;
-        distSq = dx * dx + dz * dz;
-        if (distSq > rr) {
+        if ((distSq = dx * dx + dz * dz) > rr) {
             continue;
         }
         dy = y - breakable->position.y;
@@ -1468,8 +1455,7 @@ void CollideProbeWithBreakableSpheres(s16 playerId, JetSki* jetSki, JetSkiCollis
             push = pen;
         } else {
             jetSki->impactSfxMaybe = breakable->kind == 9 ? 0xA6 : 0xD;
-            push = pen * lbl_806908BC;
-            pen -= push;
+            pen -= (push = pen * lbl_806908BC);
             breakable->position.x -= pen * dx;
             breakable->position.y -= pen * dy;
             breakable->position.z -= pen * dz;

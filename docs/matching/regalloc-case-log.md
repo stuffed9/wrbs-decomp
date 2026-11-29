@@ -42,6 +42,9 @@ Sections, in the order to try them:
 - **A value computed early shows in the `subfic` order**: `k = 2 - j;` at the top of the loop, with `k * 2` at the uses, where `(2 - j) * 2` did not match (RewardStateInit).
 - **An `fmr` copy of a float sum before the compare that uses it, where the original sums straight into the variable: try other orders of the independent statements that feed it.**
   Seen here: in a nearest-of-three search, `dxPrev = ...; dzPrev = ...; dx = ...; dz = ...; dxNext = ...; dzNext = ...; best = dx * dx + dz * dz; distSq = ...;` removed the `fmr` of `best` (masked 35 to 21), and declaring `best` and `distSq` before `dxNext` removed the one of `distSq` (21 to 17), with the instructions unchanged (UpdatePlayerCoursePosition).
+- **Two variables in one register, with a copy on one path of an `if` and none on the other where ours copies, can mean the copy is earlier in the source.**
+  Seen here: `depth = d0;` right after `d0`'s range test, before `d1` is computed, instead of in the near face's `else`, removed the `fmr` and fixed the `d0`/`dz` registers (CollideHullWithWorldOBBs and CollideHullWithAnimalOBBs, 9 to 0, found by the permuter).
+  Right before the face test it was hundreds of lines worse, and no declaration place of `d0` or `dz` changed the asm at all.
 - **Locals for values that are computed before their stores**: `dx = a.x - b.x; dz = a.z - b.z; a.x = b.x; a.z = b.z;` where interleaving each store gave `lfsu` (CpuUpdateTargetNode).
   One load used for a store and a later sum is the same: `x = a[i].x; p->x = x; ... p->v = x + v;` (ApplyImpactVelocityToFragmentsMaybe).
 
@@ -69,6 +72,7 @@ A named local ranks below every temp, so adding or removing one moves a value's 
   Seen here: a rotation matrix with `sinYawSinRoll = sinYaw * sinRoll;` and three more shared products assigned before the four stores that use them, where the products written inline left only float registers wrong (UpdateAnimalMtx, 19 to 0).
 - **A float that lands in a new register when it is scaled (`fmuls f4, f6, f2`, `f2` free afterwards) is a new variable, not `x *= scale`.**
   Seen here: `dx = scale * x;` for the normalized direction and up, with `x`, `y`, `z` reused for the lerps and the side vector (`x *= scale` stays in place there), as in LerpBoneFrame, matched LerpAnimFrame (84 to 0); declaration orders did nothing.
+  The reverse: a product written over its factor's register (`fmuls f1, f1, f4` with `nx` in `f1`), where ours puts it in a new one, is the factor scaled in place: `nx *= depth;` and `q->pos.x += nx;` in the loop, not `px = nx * depth;` (CollideHullWithWorldOBBs, 128 to 127, then 9 with declaration orders from `rewrite_search.py`).
 - **A quotient computed into its numerator's register (`fdivs f0, f0, f5`), with the numerator loaded into that register before the inline `sqrtf` of the denominator, is one variable divided in place.**
   Seen here: `t = AbsF(dx * up.x + dy * up.y + dz * up.z); t /= sqrtf(dx * dx + dy * dy + dz * dz);` in both arms of SolveArmElbowsMaybe (177 wrong lines to 59), where a `dot` local divided into `t`, or one expression, put the quotient in another register and coloured the root around it.
 - **A pointer kept in a callee-saved register through several calls, where ours reloads it each time, is a named local.**

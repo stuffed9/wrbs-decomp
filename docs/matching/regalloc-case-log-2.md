@@ -120,6 +120,9 @@ The general shape: ours computes into a temp, compares, and copies (`mr`/`fmr`/`
 - **Integers**: `if ((macId = Cseq->prgState[midi].macId) != 0xFFFF)` (HandleEvent); `if ((sl = adsr->data.linear.slevel << 3) > 0x7FFF) sl = 0x7FFF;` (HwSetADSR); `mr.` for `if ((sl = StartGroup[i].list) != NULL)` (AddStartingEmitter).
 - **`lhz` then `cmpwi` in a loop over a `u16` list is the value assigned to an `s32` in the condition**: `for (; (n = *idx) != 0; idx++)` (wrCollision's grid lookups).
 - **Floats compared with zero right after they are computed**: `if ((lenSq = x * x + y * y + z * z) != 0.0f) { scale = 1.0f / sqrtf(lenSq); ... }` (LerpBoneFrame, 49 to 0; Vec2ToAngleDeg; ComputeSegment2DDirAndLength; CollideHullWithAnimalPrisms with `<= 0.0f`).
+- **A sum tested, extended and tested again in one register (`fadds f7, f2, f1`, then `fadds f7, f7, f1`), where ours gives the first sum its own register, is the first sum assigned in its test**: `if ((distSq = dx * dx + dz * dz) > rr) continue; dy = ...; distSq += dy * dy;` (CollideProbeWithBreakableSpheres, 15 to 12).
+  Here there is no copy to see: the first sum lands in a low register, and only the second is in the variable's.
+- **The same inside an expression statement**: `pen -= (push = pen * k);` computes `push` straight into its register, where `push = pen * k; pen -= push;` gave an `fmuls` into a temp and an `fmr` (CollideProbeWithBreakableSpheres, 12 to 11).
 - **A search loop's result and a later loop's counter in each other's saved registers**: `if ((firstTrack = anim->tracks[i]) != NULL) break;` (SampleAnimFrameToPoseSlot, 8 to 0), where no declaration order helped.
 - **Callee-saved locals rotated with every instruction the same can come from a local assigned inside a call argument**: `if ((result = cmp(key, element = (u8*)base + size * (mid - 1))) == 0)` (SndBSearch, 8 to 0).
   When all the permuter's matches add a copy of one value, look for an embedded assignment that makes that copy.
