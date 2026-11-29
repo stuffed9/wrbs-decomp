@@ -40,7 +40,7 @@ void UnknownMenu6Draw(void);
 void ExitCourseSelectMenu(void);
 s32 HasUnlockedCourseVariantForWeatherMaybe(s32 course);
 void CourseSelectCycleWeather(s16 dir);
-s32 IsWeatherAvailableForCourse(s32 course, s16 weather);
+s32 IsWeatherAvailableForCourse(s32 course, s32 weather);
 void SetNextMenu(s32 menu, s32 unused);
 void MenuMovieStartFadeOut(void);
 void ExitAudioSettingsMenu(void);

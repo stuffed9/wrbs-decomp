@@ -843,6 +843,8 @@ void ExitCurrentMenu(void) {
 // In refs/mwcc Operands_Add, lwzx needs the row address as a plain register, but ours is reg+0.
 // Tried: a char** row local (copy-propagated away), the definition's [10][15] shape, other element types,
 // one return at the end, rewrite_search.
+// Also tried: an inline helper for the three lookups (s16 or int parameters, or a row local in it), an incomplete
+// extern [][5][3], *(row + d), a byte offset cast, a flat [150] or [10][15] table, an s32 difficulty, d[row].
 char* GetCourseMovieFilePath(void) {
     s16 course;
     s16 weather;
@@ -5857,8 +5859,9 @@ void DrawChampionshipDayWeatherTableFadeOut(void) {
     }
 }
 
-// weatherIdx is s16, not u8: CourseSelectCycleWeather passes WeatherOrRaceIndex with no clrlwi.
-s32 IsWeatherAvailableForCourse(s32 course, s16 weatherIdx) {
+// weatherIdx is s32, not u8: CourseSelectCycleWeather passes WeatherOrRaceIndex with no clrlwi, and the weather
+// selectors pass their s16 i sign-extended (the extsh of the compare with WeatherOrRaceIndex).
+s32 IsWeatherAvailableForCourse(s32 course, s32 weatherIdx) {
     s16 first;
     s16 count;
     s16 i;
@@ -5883,8 +5886,9 @@ s32 IsWeatherAvailableForCourse(s32 course, s16 weatherIdx) {
     return 0;
 }
 
-// TODO: the original passes the extsh'd i (from the compare with WeatherOrRaceIndex) to IsWeatherAvailableForCourse
-// where ours copies i, which shifts a few registers.
+// TODO: the inlined MenuPulseColor has an extsh on the blue byte in the original (an s16 conversion), missing in
+// ours; the rest is registers. MenuPulseColor with an (s16) blue lowers the fade-in and fade-out (30 to 26, 49 to
+// 47) but breaks three matching functions; the expression written out in place is worse.
 // The original converts the ghost icon's x (53) to float at run time and keeps it in a stack slot, so it is a
 // variable there.
 // The weather list of the course select: the unselected weathers first, then the selected one, with the ghost icon
@@ -5967,8 +5971,7 @@ void DrawWeatherSelector(void) {
     CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
 }
 
-// TODO: the same differences as DrawWeatherSelector: the copy of i passed to IsWeatherAvailableForCourse shifts
-// registers.
+// TODO: the same differences as DrawWeatherSelector: the extsh in MenuPulseColor, then registers (r22/r23 swap).
 // The weather list sliding in from the left, with the labels fading in once the transition passes 30.
 void DrawWeatherSelectorFadeIn(void) {
     CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
@@ -6061,8 +6064,8 @@ void DrawWeatherSelectorFadeIn(void) {
     CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
 }
 
-// TODO: the same differences as DrawWeatherSelector: the copy of i passed to IsWeatherAvailableForCourse shifts
-// registers.
+// TODO: the same differences as DrawWeatherSelector: the extsh in MenuPulseColor, then registers and the order
+// of the lis of the constants before the second loop.
 // The weather list sliding out to the left, with the labels fading out.
 void DrawWeatherSelectorFadeOut(void) {
     CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
@@ -7765,9 +7768,10 @@ void PickChampionshipWeatherForecast(void) {
 
 // For each course and race, picks one of the course's weather variants whose weather is the forecast's.
 // TODO: the original sign-extends race before the candidates memset and keeps it in a saved register (frame 0x58
-// to our 0x50), and its n == 0 branch moves first unextended where ours keeps (s32)first in r22.
+// to our 0x50); with registers masked that is all that is left (an s16 variant fixed the n == 0 branch and the
+// store: 24 to 51 wrong lines, but it has the original's 151 instructions, where s32 adds an mr and an extsh).
 // Tried: the forecast pointer before the memset, indexing lbl_80690AA8[race] in the loop, candidates[n++],
-// s32 pick, s32 n, no variant local.
+// s32 pick, s32 n, no variant local, the pick as an inline with an s16 or s32 race parameter, rewrite_search.
 void PickWeatherVariantPerCourse(void) {
     s16 first;
     s16 count;
@@ -7775,7 +7779,7 @@ void PickWeatherVariantPerCourse(void) {
     s16 course;
     s16 pick;
     u8 n;
-    s32 variant;
+    s16 variant;
     u8 candidates[8];
     u8* p;
     u8* forecast;
