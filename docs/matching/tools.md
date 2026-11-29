@@ -129,6 +129,7 @@ Solved cases, from a reversal to the source (measured only; one line each, with 
 - `hoist` of a constant `li` out of two loops behind an `if`: the original had one loop that assigns a ternary of the two constants, which MWCC unswitches after code motion (PickFinishOrRetireAnimMaybe, 52 to 28; [loops.md](loops.md), Loop-invariant code).
 - `cse` of a field's address in a `switch` from the `if` that tests it just before: the original wrote the test bare, `if (s.f)`, not `if (s.f != 0)` (UpdateGhostAnimal, 25 to 0; [switches-and-ternaries.md](switches-and-ternaries.md), Switches).
 - `coalesce` of a copy into a named pointer before a loop, kept outside the window: the original indexed the array, `Array[i].field`, so the pointer was a strength-reduced temp (PickFinishOrRetireAnimMaybe, 28 to 0; [loop-pointers.md](loop-pointers.md)).
+- `cse` of an array element's address (`&a + 56`) from the stores to its fields into the call that takes it: the elements were separate statics (CpuUpdateNodeLineDistancesAndDirections, 4 to 0; [pooling.md](pooling.md)).
 
 ## Data and libraries
 

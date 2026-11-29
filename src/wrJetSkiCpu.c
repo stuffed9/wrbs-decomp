@@ -57,8 +57,11 @@ extern const f32 lbl_80171E48[];
 #include "wrJetSkiCpuData.h"
 
 static CpuSegment2D CpuAimSegment;
-// To the target node, to the next node, to the next node's line points
-static CpuSegment2D CpuNodeSegments[4];
+// From the jet ski to the target node, to the next node, and to the next node's line points
+static CpuSegment2D CpuTargetNodeSegment;
+static CpuSegment2D CpuNextNodeSegment;
+static CpuSegment2D CpuNextLinePoint1Segment;
+static CpuSegment2D CpuNextLinePoint2Segment;
 CpuRacerState CpuRacerStates[8];
 
 // .sbss globals come out in reverse declaration order
@@ -407,8 +410,8 @@ void CpuUpdateTargetNode(void) {
         case 19:
         case 20:
             if (CheckPointOrientation(CpuJetSki->position.x, CpuJetSki->position.z,
-                                      80.0f * CpuNodeSegments[1].dirZ + CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.x,
-                                      CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.z - 80.0f * CpuNodeSegments[1].dirX,
+                                      80.0f * CpuNextNodeSegment.dirZ + CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.x,
+                                      CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.z - 80.0f * CpuNextNodeSegment.dirX,
                                       CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].position.x,
                                       CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].position.z) == 1) {
                 CpuRaceStruct->targetNodeIdx = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].laneNextIdx[CpuRaceStruct->character];
@@ -417,10 +420,10 @@ void CpuUpdateTargetNode(void) {
             break;
         case 0:
             if (CheckPointOrientation(CpuJetSki->position.x, CpuJetSki->position.z,
-                                      80.0f * CpuNodeSegments[1].dirZ + CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.x,
-                                      CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.z - 80.0f * CpuNodeSegments[1].dirX,
-                                      CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].position.x - 300.0f * CpuNodeSegments[1].dirZ,
-                                      300.0f * CpuNodeSegments[1].dirX + CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].position.z) == 1) {
+                                      80.0f * CpuNextNodeSegment.dirZ + CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.x,
+                                      CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.z - 80.0f * CpuNextNodeSegment.dirX,
+                                      CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].position.x - 300.0f * CpuNextNodeSegment.dirZ,
+                                      300.0f * CpuNextNodeSegment.dirX + CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].position.z) == 1) {
                 CpuRaceStruct->targetNodeIdx = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].laneNextIdx[CpuRaceStruct->character];
                 CpuRefreshTargetNodeInfo();
             }
@@ -428,10 +431,10 @@ void CpuUpdateTargetNode(void) {
         case 2:
         case 3:
             if (CheckPointOrientation(CpuJetSki->position.x, CpuJetSki->position.z,
-                                      80.0f * CpuNodeSegments[2].dirZ + CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.x,
-                                      CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.z - 80.0f * CpuNodeSegments[2].dirX,
-                                      CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].linePoint1.x - 50.0f * CpuNodeSegments[2].dirZ,
-                                      50.0f * CpuNodeSegments[2].dirX + CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].linePoint1.z) == 1) {
+                                      80.0f * CpuNextLinePoint1Segment.dirZ + CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.x,
+                                      CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.z - 80.0f * CpuNextLinePoint1Segment.dirX,
+                                      CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].linePoint1.x - 50.0f * CpuNextLinePoint1Segment.dirZ,
+                                      50.0f * CpuNextLinePoint1Segment.dirX + CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].linePoint1.z) == 1) {
                 CpuRaceStruct->targetNodeIdx = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].laneNextIdx[CpuRaceStruct->character];
                 CpuRefreshTargetNodeInfo();
             }
@@ -455,8 +458,8 @@ void CpuUpdateTargetNode(void) {
         case 19:
         case 20:
             if (CheckPointOrientation(CpuJetSki->position.x, CpuJetSki->position.z,
-                                      CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.x - 80.0f * CpuNodeSegments[1].dirZ,
-                                      80.0f * CpuNodeSegments[1].dirX + CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.z,
+                                      CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.x - 80.0f * CpuNextNodeSegment.dirZ,
+                                      80.0f * CpuNextNodeSegment.dirX + CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.z,
                                       CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].position.x,
                                       CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].position.z) == -1) {
                 CpuRaceStruct->targetNodeIdx = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].laneNextIdx[CpuRaceStruct->character];
@@ -465,10 +468,10 @@ void CpuUpdateTargetNode(void) {
             break;
         case 1:
             if (CheckPointOrientation(CpuJetSki->position.x, CpuJetSki->position.z,
-                                      CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.x - 80.0f * CpuNodeSegments[1].dirZ,
-                                      80.0f * CpuNodeSegments[1].dirX + CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.z,
-                                      300.0f * CpuNodeSegments[1].dirZ + CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].position.x,
-                                      CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].position.z - 300.0f * CpuNodeSegments[1].dirX) == -1) {
+                                      CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.x - 80.0f * CpuNextNodeSegment.dirZ,
+                                      80.0f * CpuNextNodeSegment.dirX + CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.z,
+                                      300.0f * CpuNextNodeSegment.dirZ + CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].position.x,
+                                      CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].position.z - 300.0f * CpuNextNodeSegment.dirX) == -1) {
                 CpuRaceStruct->targetNodeIdx = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].laneNextIdx[CpuRaceStruct->character];
                 CpuRefreshTargetNodeInfo();
             }
@@ -476,10 +479,10 @@ void CpuUpdateTargetNode(void) {
         case 2:
         case 3:
             if (CheckPointOrientation(CpuJetSki->position.x, CpuJetSki->position.z,
-                                      CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.x - 80.0f * CpuNodeSegments[3].dirZ,
-                                      80.0f * CpuNodeSegments[3].dirX + CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.z,
-                                      50.0f * CpuNodeSegments[3].dirZ + CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].linePoint2.x,
-                                      CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].linePoint2.z - 50.0f * CpuNodeSegments[3].dirX) == -1) {
+                                      CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.x - 80.0f * CpuNextLinePoint2Segment.dirZ,
+                                      80.0f * CpuNextLinePoint2Segment.dirX + CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.z,
+                                      50.0f * CpuNextLinePoint2Segment.dirZ + CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].linePoint2.x,
+                                      CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].linePoint2.z - 50.0f * CpuNextLinePoint2Segment.dirX) == -1) {
                 CpuRaceStruct->targetNodeIdx = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].laneNextIdx[CpuRaceStruct->character];
                 CpuRefreshTargetNodeInfo();
             }
@@ -511,8 +514,8 @@ void CpuUpdateTargetNode(void) {
     case 18:
     case 19:
     case 20:
-        if (CpuNodeSegments[0].length < 500.0f
-            || (CpuRaceStruct->distToTargetNodeLine < 500.0f && CpuNodeSegments[0].length < 1000.0f)) {
+        if (CpuTargetNodeSegment.length < 500.0f
+            || (CpuRaceStruct->distToTargetNodeLine < 500.0f && CpuTargetNodeSegment.length < 1000.0f)) {
             CpuRaceStruct->targetNodeIdx = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].laneNextIdx[CpuRaceStruct->character];
             CpuRefreshTargetNodeInfo();
         }
@@ -974,37 +977,36 @@ void Normalize2D(f32* x, f32* z) {
     }
 }
 
-// TODO: `margin` is a guess for 8 bytes of frame (a constant local keeps its slot, like `length`). The two
-// `addi r6, r4, 0x8` of segments 2 and 3 come before their `lwz r0, 0x8(r4)` in the original and after it here.
-// Tried: margin set at the top, in its declaration, or right before its use, a literal 50.0f, rewrite_search.
+// TODO: `margin` is a guess for 8 bytes of frame (a constant local keeps its slot, like `length`); a literal
+// 50.0f matches all but the frame.
 void CpuUpdateNodeLineDistancesAndDirections(void) {
     f32 length;
     f32 margin;
 
-    CpuNodeSegments[0].x0 = CpuJetSki->position.x;
-    CpuNodeSegments[0].z0 = CpuJetSki->position.z;
-    CpuNodeSegments[0].x1 = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.x;
-    CpuNodeSegments[0].z1 = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.z;
-    ComputeSegment2DDirAndLength(&CpuNodeSegments[0]);
+    CpuTargetNodeSegment.x0 = CpuJetSki->position.x;
+    CpuTargetNodeSegment.z0 = CpuJetSki->position.z;
+    CpuTargetNodeSegment.x1 = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.x;
+    CpuTargetNodeSegment.z1 = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.z;
+    ComputeSegment2DDirAndLength(&CpuTargetNodeSegment);
 
-    CpuNodeSegments[1].x0 = CpuJetSki->position.x;
-    CpuNodeSegments[1].z0 = CpuJetSki->position.z;
-    CpuNodeSegments[1].x1 = CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].position.x;
-    CpuNodeSegments[1].z1 = CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].position.z;
-    ComputeSegment2DDirAndLength(&CpuNodeSegments[1]);
+    CpuNextNodeSegment.x0 = CpuJetSki->position.x;
+    CpuNextNodeSegment.z0 = CpuJetSki->position.z;
+    CpuNextNodeSegment.x1 = CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].position.x;
+    CpuNextNodeSegment.z1 = CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].position.z;
+    ComputeSegment2DDirAndLength(&CpuNextNodeSegment);
 
     margin = 50.0f;
-    CpuNodeSegments[2].x0 = CpuJetSki->position.x;
-    CpuNodeSegments[2].z0 = CpuJetSki->position.z;
-    CpuNodeSegments[2].x1 = CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].linePoint1.x - margin * CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].sideDirXZ.x;
-    CpuNodeSegments[2].z1 = CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].linePoint1.z - margin * CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].sideDirXZ.y;
-    ComputeSegment2DDirAndLength(&CpuNodeSegments[2]);
+    CpuNextLinePoint1Segment.x0 = CpuJetSki->position.x;
+    CpuNextLinePoint1Segment.z0 = CpuJetSki->position.z;
+    CpuNextLinePoint1Segment.x1 = CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].linePoint1.x - margin * CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].sideDirXZ.x;
+    CpuNextLinePoint1Segment.z1 = CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].linePoint1.z - margin * CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].sideDirXZ.y;
+    ComputeSegment2DDirAndLength(&CpuNextLinePoint1Segment);
 
-    CpuNodeSegments[3].x0 = CpuJetSki->position.x;
-    CpuNodeSegments[3].z0 = CpuJetSki->position.z;
-    CpuNodeSegments[3].x1 = CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].linePoint2.x + margin * CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].sideDirXZ.x;
-    CpuNodeSegments[3].z1 = CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].linePoint2.z + margin * CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].sideDirXZ.y;
-    ComputeSegment2DDirAndLength(&CpuNodeSegments[3]);
+    CpuNextLinePoint2Segment.x0 = CpuJetSki->position.x;
+    CpuNextLinePoint2Segment.z0 = CpuJetSki->position.z;
+    CpuNextLinePoint2Segment.x1 = CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].linePoint2.x + margin * CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].sideDirXZ.x;
+    CpuNextLinePoint2Segment.z1 = CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].linePoint2.z + margin * CpuBuoyArray[CpuRaceStruct->targetNextNodeIdx].sideDirXZ.y;
+    ComputeSegment2DDirAndLength(&CpuNextLinePoint2Segment);
 
     length = 256.0f;
     CpuRaceStruct->distToProgressGateLine = DistPointToLine2D(
@@ -1063,7 +1065,7 @@ void ComputeSegment2DDirAndLength(CpuSegment2D* seg) {
 }
 
 void CpuUpdateAimPoint(void) {
-    CpuRaceStruct->nearTargetNode = (CpuRaceStruct->distToTargetNodeLine < 600.0f || CpuNodeSegments[0].length < 600.0f) ? 1 : 0;
+    CpuRaceStruct->nearTargetNode = (CpuRaceStruct->distToTargetNodeLine < 600.0f || CpuTargetNodeSegment.length < 600.0f) ? 1 : 0;
     CpuComputeAimPoint(CpuRaceStruct->nearTargetNode);
 }
 
@@ -1087,20 +1089,20 @@ void CpuComputeAimPoint(s32 nearTarget) {
         break;
     case 0:
         if (CpuBuoyArray[CpuRaceStruct->targetNodeIdx].noCollisionMaybe != 0) {
-            CpuAimSegment.x1 += 120.0f * CpuNodeSegments[0].dirX - 200.0f * CpuNodeSegments[0].dirZ;
-            CpuAimSegment.z1 += 120.0f * CpuNodeSegments[0].dirZ + 200.0f * CpuNodeSegments[0].dirX;
+            CpuAimSegment.x1 += 120.0f * CpuTargetNodeSegment.dirX - 200.0f * CpuTargetNodeSegment.dirZ;
+            CpuAimSegment.z1 += 120.0f * CpuTargetNodeSegment.dirZ + 200.0f * CpuTargetNodeSegment.dirX;
         } else {
-            CpuAimSegment.x1 += before * CpuNodeSegments[0].dirX - sideways * CpuNodeSegments[0].dirZ;
-            CpuAimSegment.z1 += before * CpuNodeSegments[0].dirZ + sideways * CpuNodeSegments[0].dirX;
+            CpuAimSegment.x1 += before * CpuTargetNodeSegment.dirX - sideways * CpuTargetNodeSegment.dirZ;
+            CpuAimSegment.z1 += before * CpuTargetNodeSegment.dirZ + sideways * CpuTargetNodeSegment.dirX;
         }
         break;
     case 1:
         if (CpuBuoyArray[CpuRaceStruct->targetNodeIdx].noCollisionMaybe != 0) {
-            CpuAimSegment.x1 += 120.0f * CpuNodeSegments[0].dirX + 200.0f * CpuNodeSegments[0].dirZ;
-            CpuAimSegment.z1 += 120.0f * CpuNodeSegments[0].dirZ - 200.0f * CpuNodeSegments[0].dirX;
+            CpuAimSegment.x1 += 120.0f * CpuTargetNodeSegment.dirX + 200.0f * CpuTargetNodeSegment.dirZ;
+            CpuAimSegment.z1 += 120.0f * CpuTargetNodeSegment.dirZ - 200.0f * CpuTargetNodeSegment.dirX;
         } else {
-            CpuAimSegment.x1 += before * CpuNodeSegments[0].dirX + sideways * CpuNodeSegments[0].dirZ;
-            CpuAimSegment.z1 += before * CpuNodeSegments[0].dirZ - sideways * CpuNodeSegments[0].dirX;
+            CpuAimSegment.x1 += before * CpuTargetNodeSegment.dirX + sideways * CpuTargetNodeSegment.dirZ;
+            CpuAimSegment.z1 += before * CpuTargetNodeSegment.dirZ - sideways * CpuTargetNodeSegment.dirX;
         }
         break;
     default:
@@ -1122,8 +1124,8 @@ void CpuComputeAimPoint(s32 nearTarget) {
         } else if (CpuRaceStruct->progressNodeIdx != CpuRaceStruct->targetNodeIdx) {
             if (CpuRaceStruct->prevTargetNodeKind == 0
                 && CheckPointOrientation(CpuJetSki->position.x, CpuJetSki->position.z,
-                                         CpuBuoyArray[CpuRaceStruct->targetPrevNodeIdx].position.x - 50.0f * CpuNodeSegments[0].dirZ,
-                                         50.0f * CpuNodeSegments[0].dirX + CpuBuoyArray[CpuRaceStruct->targetPrevNodeIdx].position.z,
+                                         CpuBuoyArray[CpuRaceStruct->targetPrevNodeIdx].position.x - 50.0f * CpuTargetNodeSegment.dirZ,
+                                         50.0f * CpuTargetNodeSegment.dirX + CpuBuoyArray[CpuRaceStruct->targetPrevNodeIdx].position.z,
                                          CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.x,
                                          CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.z) == 1) {
                 CpuAimSegment.x1 = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].linePoint2.x + 120.0f * CpuBuoyArray[CpuRaceStruct->targetNodeIdx].sideDirXZ.x;
@@ -1131,8 +1133,8 @@ void CpuComputeAimPoint(s32 nearTarget) {
                 CpuAimSegment.z1 = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].linePoint2.z + 120.0f * CpuBuoyArray[CpuRaceStruct->targetNodeIdx].sideDirXZ.x;
             } else if (CpuRaceStruct->prevTargetNodeKind == 1
                        && CheckPointOrientation(CpuJetSki->position.x, CpuJetSki->position.z,
-                                                50.0f * CpuNodeSegments[0].dirZ + CpuBuoyArray[CpuRaceStruct->targetPrevNodeIdx].position.x,
-                                                CpuBuoyArray[CpuRaceStruct->targetPrevNodeIdx].position.z - 50.0f * CpuNodeSegments[0].dirX,
+                                                50.0f * CpuTargetNodeSegment.dirZ + CpuBuoyArray[CpuRaceStruct->targetPrevNodeIdx].position.x,
+                                                CpuBuoyArray[CpuRaceStruct->targetPrevNodeIdx].position.z - 50.0f * CpuTargetNodeSegment.dirX,
                                                 CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.x,
                                                 CpuBuoyArray[CpuRaceStruct->targetNodeIdx].position.z) == -1) {
                 CpuAimSegment.x1 = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].linePoint1.x - 120.0f * CpuBuoyArray[CpuRaceStruct->targetNodeIdx].sideDirXZ.x;

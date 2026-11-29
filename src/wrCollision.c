@@ -116,6 +116,10 @@ void InitStaticCollisionFromEnvFile(void) {
 // TODO: the locals give the original's four loads before the stores, but the scheduling and registers still differ
 // (ours loads headerOffset last). The same in InitTerrainCollisionGrid.
 // Also no better: pointer locals, a pointer local for the header only, a CollisionGridDesc copy (much worse).
+// mwcc_whatif: `header` is the only local whose use has no store before it, so the IR propagates its load into
+// the WallGrid store, after the other loads; kept as a local, the loads come in the original's order (5 to 2 wrong
+// lines with registers masked, 9 to 11 with them: only where WallGrid's store and the cells sum go, then colouring). Also tried: the 24 orders of the stores, the four sums as arguments of an inline that stores
+// them, `header` not a local, and a 3-minute permuter run (only noise: `u64` locals, `inline_fn`).
 void InitWallCollisionGrid(CollisionGridDesc* grid) {
     u32 header = grid->headerOffset;
     u32 prims = grid->primitivesOffset;
