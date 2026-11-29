@@ -852,10 +852,10 @@ void DrawSprites(void) {
     curTex = -1;
     curNoFog = -1;
     for (i = 0; i < count; i++) {
+        SpriteListEntry* e = &list->entries[order[i]];
         s32 scaleUp;
         s32 noFog;
 
-        e = &list->entries[order[i]];
         if (e->texRef != curTex) {
             curTex = e->texRef;
             GXLoadTexObj(&texObjs[curTex], GX_TEXMAP0);
