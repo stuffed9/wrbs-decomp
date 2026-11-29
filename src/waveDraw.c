@@ -23,8 +23,7 @@
 #include <placeholder.h>
 
 // Drawing the water surface: the textures that it samples (heightmap, height ramp, radial gradient,
-// the reflection and the copy of the framebuffer for refraction), its TEV setup and texgen matrices,
-// and the jetski reflection drawn on it.
+// the reflection and the copy of the framebuffer for refraction), its TEV setup and texgen matrices.
 
 #define MAX_ZERO(x) ((x) & ~((x) >> 31))
 #define ABS(x) ((x) >= 0 ? (x) : -(x))
@@ -48,20 +47,6 @@ typedef struct CourseXZBounds {
     s32 minZ; // 0x8
     s32 maxZ; // 0xC
 } CourseXZBounds;
-
-// The indirect texture matrix of the jet ski shadow, per course
-static f32 JetSkiShadowIndTexMtxPerCourse[10][2][3] = {
-    { { 1.0f / 128, 0.0f, 0.0f }, { 0.0f, 1.0f / 128, 0.0f } },
-    { { 1.0f / 128, 0.0f, 0.0f }, { 0.0f, 1.0f / 128, 0.0f } },
-    { { 1.0f / 128, 0.0f, 0.0f }, { 0.0f, 1.0f / 128, 0.0f } },
-    { { 1.0f / 128, 0.0f, 0.0f }, { 0.0f, 1.0f / 128, 0.0f } },
-    { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f } },
-    { { 1.0f / 128, 0.0f, 0.0f }, { 0.0f, 1.0f / 128, 0.0f } },
-    { { 1.0f / 128, 0.0f, 0.0f }, { 0.0f, 1.0f / 128, 0.0f } },
-    { { 1.0f / 128, 0.0f, 0.0f }, { 0.0f, 1.0f / 128, 0.0f } },
-    { { 1.0f / 128, 0.0f, 0.0f }, { 0.0f, 1.0f / 128, 0.0f } },
-    { { 1.0f / 128, 0.0f, 0.0f }, { 0.0f, 1.0f / 128, 0.0f } },
-};
 
 static CourseXZBounds CourseBounds[10] = {
     { -9161, 8847, -8287, 9814 },
@@ -146,11 +131,6 @@ extern s8 IsDrawingWaterHeightmap;
 extern s16 IsDrawingReflection;
 extern VisibleCells VisibleCellGrid_Reflection[5];
 void DrawAnimalReflections(void);
-extern GXTexObj JetSkiShadowTplTexObjs[2];
-extern f32 lbl_80691DD0; // scroll of the indirect texture in SetupJetSkiShadowDraw
-extern f32 WavePatchScaleNear;
-extern f32 WavePatchScaleSlope;
-extern f32 lbl_80690680; // the far distance of the wave patch scale, set in wave.c
 extern WavePatch WavePatchArray[];
 extern MtxPtr WavePatchViewMtx;
 extern Mtx44Ptr WavePatchProjMtx;
@@ -209,216 +189,6 @@ Mtx WorldYToHeightRampTexMtx_Bias5;
 Mtx WorldXZToWavePatchUVTexMtx;
 Mtx lbl_8039E200 ATTRIBUTE_ALIGN(32);
 GXTexObj WaterGradientTexObj; // fabricated name
-
-// Draws the jetski reflection texture on a 16x16 piece of the wave patch, around the point halfway
-// between pos and where the segment from top to pos crosses the water.
-// TODO: the parameter names are guesses, and height is never read.
-// TODO: registers differ in the sqrtf result, the binary search and the grid clamp, and the stack slots
-// of a few int-to-float temps; `_` is 0x18 bytes of unknown locals between view and up.
-// The original's conversion slots of originX/originZ/x0/z0 (bottom up: z0 f2i, z0 i2f, x0 f2i, X half,
-// originX f2i, Z half, originZ f2i, x0 i2f) don't follow statement order: reordering those four
-// statements, hoisting them above the search, and naming projCenter + scale * d didn't line them up.
-void DrawJetSkiShadow(s32 window, GXTexObj* tex, Vec* top, Vec* pos, BOOL full, f32 height) {
-    WavePatch* patch;
-    f32 t;
-    f32 hitX;
-    f32 hitZ;
-    f32 dx;
-    f32 dz;
-    s32 distSq;
-    f32 mid;
-    f32 lo;
-    f32 hi;
-    f32 scale;
-    s32 originX;
-    s32 originZ;
-    s32 x0;
-    s32 z0;
-    s32 i;
-    s32 j;
-    s32 row;
-    s32 nextRow;
-    f32 x;
-    f32 z;
-    Mtx m;
-    Mtx proj;
-    Mtx tmp;
-    Mtx view;
-    u8 _[0x18];
-    Vec up;
-    Vec a;
-    Vec b;
-    Vec eye;
-    Vec target;
-    f32 dist;
-
-    if (pos->y > top->y || top->y < CurrentWaterLevel) {
-        return;
-    }
-    patch = &WavePatchArray[window];
-    t = (top->y - CurrentWaterLevel) / (top->y - pos->y);
-    hitX = top->x - t * (top->x - pos->x);
-    hitZ = top->z - t * (top->z - pos->z);
-    hitX = 0.5f * (hitX + pos->x);
-    hitZ = 0.5f * (hitZ + pos->z);
-    dx = hitX - patch->projCenterX;
-    dz = hitZ - patch->projCenterZ;
-    distSq = dx * dx + dz * dz;
-    dist = sqrtf(distSq);
-
-    // Find the distance in the patch whose projection is dist (see the patch scale in wave.c)
-    lo = 0.0f;
-    hi = 8.0f * lbl_80690680;
-    for (;;) {
-        mid = 0.5f * (hi + lo);
-        if (mid * (WavePatchScaleNear + mid * (WavePatchScaleSlope * mid)) < dist) {
-            lo = mid;
-        } else {
-            hi = mid;
-        }
-        if (hi - lo < 1.0f) {
-            break;
-        }
-    }
-    scale = 0.5f * (hi + lo) / dist;
-
-    originX = patch->gridCenterX - (patch->gridDim / 2) * 64;
-    originZ = patch->gridCenterZ - (patch->gridDim / 2) * 64;
-    x0 = ((s32)(patch->projCenterX + scale * dx - originX) >> 6) - 8;
-    z0 = ((s32)(patch->projCenterZ + scale * dz - originZ) >> 6) - 8;
-    x0 = MAX_ZERO(x0);
-    z0 = MAX_ZERO(z0);
-    x0 = patch->gridDim - 16 - MAX_ZERO(patch->gridDim - 16 - x0);
-    z0 = patch->gridDim - 16 - MAX_ZERO(patch->gridDim - 16 - z0);
-
-    if (full) {
-        up.x = 0.0f;
-        up.y = 0.0f;
-        up.z = -1.0f;
-        target.x = JetSkis[window].position.x;
-        target.y = 20.0f + JetSkis[window].position.y;
-        target.z = JetSkis[window].position.z;
-        eye.x = target.x;
-        eye.y = 50.0f + target.y;
-        eye.z = target.z;
-        a.x = JetSkis[window].forwardDir.z;
-        a.y = -JetSkis[window].forwardDir.x;
-        a.z = 0.0f;
-        PSVECNormalize(&a, &a);
-        b.x = -JetSkis[window].forwardDir.x;
-        b.y = -JetSkis[window].forwardDir.z;
-        b.z = 0.0f;
-        PSVECNormalize(&b, &b);
-
-        // Rotate around the jetski so that the texture follows its heading
-        x = JetSkis[window].position.x;
-        z = JetSkis[window].position.z;
-        MTXScale(m, 0.0f, 0.0f, 0.0f);
-        m[0][0] = a.x;
-        m[0][2] = a.y;
-        m[1][1] = 1.0f;
-        m[2][0] = b.x;
-        m[2][2] = b.y;
-        m[0][3] = a.x * -x + a.y * -z;
-        m[2][3] = b.x * -x + b.y * -z;
-        m[0][3] += x;
-        m[2][3] += z;
-
-        C_MTXLookAt(view, &eye, &up, &target);
-        MTXLightPerspective(proj, 45.0f, 1.0f, 0.5f, -0.5f, 0.5f, 0.5f);
-        PSMTXConcat(proj, view, tmp);
-        PSMTXConcat(tmp, m, proj);
-        GXLoadTexMtxImm(proj, GX_TEXMTX2, GX_MTX3x4);
-    }
-
-    GXLoadTexObj(tex, GX_TEXMAP0);
-    GXSetNumTexGens(full ? 3 : 1);
-    GXSetNumTevStages(full ? 4 : 1);
-    if (full) {
-        GXSetNumIndStages(1);
-        GXSetTevIndirect(GX_TEVSTAGE1, GX_INDTEXSTAGE0, GX_ITF_8, GX_ITB_ST, GX_ITM_0, GX_ITW_0, GX_ITW_0, GX_TRUE,
-                         GX_FALSE, GX_ITBA_OFF);
-    }
-
-    GXSetArray(GX_VA_POS, &patch->vertsCur[x0 + z0 * patch->gridDim], sizeof(Vec));
-    for (j = 0; j < 16; j++) {
-        row = patch->gridDim * j;
-        nextRow = patch->gridDim + row;
-        GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 32);
-        for (i = 0; i < 16; i++) {
-            GXPosition1x16(row + i);
-            GXTexCoord2f32(i / 15.0f, j / 16.0f);
-            GXPosition1x16(nextRow + i);
-            GXTexCoord2f32(i / 15.0f, (j + 1) / 16.0f);
-        }
-    }
-    if (full) {
-        GXSetNumIndStages(0);
-        GXSetTevDirect(GX_TEVSTAGE1);
-    }
-}
-
-// Projects the jetski shadow textures from the camera, with an indirect texture that wobbles them
-void SetupJetSkiShadowDraw(void) {
-    Vec pos;
-    Vec up;
-    Vec target;
-    Mtx view;
-    Mtx m;
-    GXColor color = {0, 0, 0, 128};
-    Camera* cam;
-
-    if (JetSkis[0].numSubmergedHullPoints != 0) {
-        color.a = 0;
-    }
-    up.x = 0.0f;
-    up.y = 1.0f;
-    up.z = 0.0f;
-    cam = &Cameras[PlayerWindowToRender];
-    pos.x = cam->camPos.x;
-    pos.y = cam->camPos.y;
-    pos.z = cam->camPos.z;
-    target.x = pos.x + cam->camForward.x;
-    target.y = pos.y + cam->camForward.y;
-    target.z = pos.z + cam->camForward.z;
-    C_MTXLookAt(view, &pos, &up, &target);
-    MTXLightPerspective(m, Cameras[PlayerWindowToRender].currentFov, 4.0f / 3, -0.5f, -0.5f, 0.5f, 0.5f);
-    PSMTXConcat(m, view, m);
-    GXLoadTexMtxImm(m, GX_TEXMTX0, GX_MTX3x4);
-    MTXTrans(m, 0.0f, lbl_80691DD0, 0.0f);
-    GXLoadTexMtxImm(m, GX_TEXMTX1, GX_MTX2x4);
-    GXLoadTexObj(&JetSkiShadowTplTexObjs[1], GX_TEXMAP1);
-    GXLoadTexObj(&JetSkiShadowTplTexObjs[0], GX_TEXMAP2);
-    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX3x4, GX_TG_POS, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
-    GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX1, GX_FALSE, GX_PTIDENTITY);
-    GXSetTexCoordGen2(GX_TEXCOORD2, GX_TG_MTX3x4, GX_TG_POS, GX_TEXMTX2, GX_FALSE, GX_PTIDENTITY);
-    GXSetIndTexOrder(GX_INDTEXSTAGE0, GX_TEXCOORD1, GX_TEXMAP1);
-    GXSetIndTexCoordScale(GX_INDTEXSTAGE0, GX_ITS_16, GX_ITS_1);
-    GXSetIndTexMtx(GX_ITM_0, JetSkiShadowIndTexMtxPerCourse[CourseId], 1);
-    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
-    GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP0, GX_COLOR_NULL);
-    GXSetTevOrder(GX_TEVSTAGE2, GX_TEXCOORD2, GX_TEXMAP2, GX_COLOR_NULL);
-    GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
-    GXSetTevOp(GX_TEVSTAGE1, GX_REPLACE);
-    GXSetTevColor(GX_TEVREG2, color);
-    GXSetTevColorIn(GX_TEVSTAGE2, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO);
-    GXSetTevAlphaIn(GX_TEVSTAGE2, GX_CA_ZERO, GX_CA_A2, GX_CA_TEXA, GX_CA_ZERO);
-    GXSetTevColorOp(GX_TEVSTAGE2, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVREG0);
-    GXSetTevAlphaOp(GX_TEVSTAGE2, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVREG0);
-    GXSetTevColorIn(GX_TEVSTAGE3, GX_CC_CPREV, GX_CC_C0, GX_CC_A0, GX_CC_ZERO);
-    GXSetTevAlphaIn(GX_TEVSTAGE3, GX_CA_APREV, GX_CA_A0, GX_CA_A0, GX_CA_ZERO);
-    GXSetTevColorOp(GX_TEVSTAGE3, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-    GXSetTevAlphaOp(GX_TEVSTAGE3, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-    GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0);
-    GXSetZCompLoc(GX_FALSE);
-    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
-    GXClearVtxDesc();
-    GXSetVtxDesc(GX_VA_POS, GX_INDEX16);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
-    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-}
 
 // An RGBA8 texture laid over the course, sampled by world position
 extern s32 SmthWaveCourseMinX;
@@ -484,14 +254,13 @@ void SampleOverlayTexAlphaAtCameras(void) {
 // Sets up the water textures of the course: the projected overlay texture and its matrix (cast along the sun), the
 // distance table of the radial gradient, the environment map, the screen copy and reflection textures, and the
 // water effects that the weather enables.
-// TODO: 107 lines with the .bss pool laid out; the rest has the original's operations, not yet checked line by line.
 void InitWaterRendering(void) {
     s16 i;
     s16 j;
-    f32 kx;
-    f32 kz;
     f32 sx;
     f32 sz;
+    f32 kx;
+    f32 kz;
     s32 sizeX;
     s32 sizeZ;
 
@@ -499,14 +268,14 @@ void InitWaterRendering(void) {
         TEXGetGXTexObjFromPalette(lbl_8069117C, &ProjectedOverlayTexObj, 0);
         GXInitTexObjWrapMode(&ProjectedOverlayTexObj, GX_CLAMP, GX_CLAMP);
         sizeX = CourseBounds[CourseId].maxX - CourseBounds[CourseId].minX;
-        kx = -SunDirection.x / SunDirection.y;
         sizeZ = CourseBounds[CourseId].maxZ - CourseBounds[CourseId].minZ;
         sx = 1.0f / sizeX;
-        WorldToCourseMapTexMtx[0][0] = sx;
+        sz = 1.0f / sizeZ;
+        kx = -SunDirection.x / SunDirection.y;
         kz = -SunDirection.z / SunDirection.y;
+        WorldToCourseMapTexMtx[0][0] = sx;
         WorldToCourseMapTexMtx[0][1] = kx * sx;
         WorldToCourseMapTexMtx[0][2] = 0.0f;
-        sz = 1.0f / sizeZ;
         WorldToCourseMapTexMtx[0][3] = sx * (-CourseBounds[CourseId].minX + kx * -CurrentWaterLevel);
         WorldToCourseMapTexMtx[1][0] = 0.0f;
         WorldToCourseMapTexMtx[1][1] = kz * sz;
@@ -721,15 +490,31 @@ void RenderWaterHeightmapToTexture(void) {
     }
 }
 
-// TODO: the .bss pool is laid out, but the code still differs (the .data pool starts at CourseBounds in the
-// original, see todo.md); the frame is 0x10 smaller
+// A texgen matrix that maps world x and z in [min, max] to s and t in [0, 1].
+// fabricated: inlined twice in UpdateWaterTexGenMatrices, which loads all four bounds before the first store
+// and has 0x10 more frame than the code written out twice.
+static inline void SetXZTexMtx(Mtx m, s32 minX, s32 maxX, s32 minZ, s32 maxZ) {
+    f32 sz;
+    f32 sx;
+
+    sx = 1.0f / (maxX - minX);
+    sz = 1.0f / (maxZ - minZ);
+
+    m[0][0] = sx;
+    m[0][1] = 0.0f;
+    m[0][2] = 0.0f;
+    m[0][3] = sx * -minX;
+    m[1][0] = 0.0f;
+    m[1][1] = 0.0f;
+    m[1][2] = sz;
+    m[1][3] = sz * -minZ;
+    m[2][0] = m[2][1] = m[2][2] = m[2][3] = 0.0f;
+}
+
 void UpdateWaterTexGenMatrices(void) {
     f32 lo;
     f32 range;
-    f32 sx;
-    f32 sz;
     WavePatch* patch;
-    CourseXZBounds* bounds;
 
     // t = (y - lo) / range, for the heights within 128 of the water level
     lo = CurrentWaterLevel - 128;
@@ -758,17 +543,7 @@ void UpdateWaterTexGenMatrices(void) {
     WorldYToHeightRampTexMtx_Bias5[2][0] = WorldYToHeightRampTexMtx_Bias5[2][1] = WorldYToHeightRampTexMtx_Bias5[2][2] = WorldYToHeightRampTexMtx_Bias5[2][3] = 0.0f;
 
     patch = &WavePatchArray[PlayerWindowToRender];
-    sx = 1.0f / (patch->maxX - patch->minX);
-    WorldXZToWavePatchUVTexMtx[0][0] = sx;
-    WorldXZToWavePatchUVTexMtx[0][1] = 0.0f;
-    sz = 1.0f / (patch->maxZ - patch->minZ);
-    WorldXZToWavePatchUVTexMtx[0][2] = 0.0f;
-    WorldXZToWavePatchUVTexMtx[0][3] = sx * -patch->minX;
-    WorldXZToWavePatchUVTexMtx[1][0] = 0.0f;
-    WorldXZToWavePatchUVTexMtx[1][1] = 0.0f;
-    WorldXZToWavePatchUVTexMtx[1][2] = sz;
-    WorldXZToWavePatchUVTexMtx[1][3] = sz * -patch->minZ;
-    WorldXZToWavePatchUVTexMtx[2][0] = WorldXZToWavePatchUVTexMtx[2][1] = WorldXZToWavePatchUVTexMtx[2][2] = WorldXZToWavePatchUVTexMtx[2][3] = 0.0f;
+    SetXZTexMtx(WorldXZToWavePatchUVTexMtx, patch->minX, patch->maxX, patch->minZ, patch->maxZ);
 
     lbl_8039E200[0][0] = 0.5f * CurViewMtx[0][0];
     lbl_8039E200[0][1] = 0.5f * CurViewMtx[0][1] + 0.2f * CurViewMtx[2][0];
@@ -780,18 +555,8 @@ void UpdateWaterTexGenMatrices(void) {
     lbl_8039E200[1][3] = 0.5f + JetSkis[0].position.z / 10000.0f;
     lbl_8039E200[2][0] = lbl_8039E200[2][1] = lbl_8039E200[2][2] = lbl_8039E200[2][3] = 0.0f;
 
-    bounds = &CourseBounds[CourseId];
-    sx = 1.0f / (bounds->maxX - bounds->minX);
-    WorldToCourseMapTexMtx[0][0] = sx;
-    WorldToCourseMapTexMtx[0][1] = 0.0f;
-    sz = 1.0f / (bounds->maxZ - bounds->minZ);
-    WorldToCourseMapTexMtx[0][2] = 0.0f;
-    WorldToCourseMapTexMtx[0][3] = sx * -bounds->minX;
-    WorldToCourseMapTexMtx[1][0] = 0.0f;
-    WorldToCourseMapTexMtx[1][1] = 0.0f;
-    WorldToCourseMapTexMtx[1][2] = sz;
-    WorldToCourseMapTexMtx[1][3] = sz * -bounds->minZ;
-    WorldToCourseMapTexMtx[2][0] = WorldToCourseMapTexMtx[2][1] = WorldToCourseMapTexMtx[2][2] = WorldToCourseMapTexMtx[2][3] = 0.0f;
+    SetXZTexMtx(WorldToCourseMapTexMtx, CourseBounds[CourseId].minX, CourseBounds[CourseId].maxX, CourseBounds[CourseId].minZ,
+                CourseBounds[CourseId].maxZ);
 }
 
 void SetupWaterHeightmapDraw(void) {
@@ -925,9 +690,11 @@ static inline void ComputeWaveTangents(Vec* nbt) {
 // against its normal (more with distance, up to 5000), with a wobble from lbl_80254808 that moves by one row
 // per frame, then projected with the camera; coordinates past the viewport are pulled halfway back.
 // Also computes the tangents for bump mapping.
-// TODO: the setup before the loops is scheduled differently and its registers differ (100 wrong lines, 58 with
-// registers masked); the loops match. PAD_STACK stands for 0x20 bytes at the bottom of the frame that no
-// helper tried (sinf/cosf wrappers, other shapes of ComputeWaveTangents) explains.
+// TODO: the setup before the loops is scheduled differently and its registers differ (88 wrong lines, 58 with
+// registers masked), in the halfW/centerX/halfH/distortion block and in the block after sinf; in the loop
+// only the register of w and the place of the halfW reload differ. Moving the distortion lines, swapping
+// px/py or dropping w didn't help. PAD_STACK stands for 0xC bytes at the bottom of the frame that no helper
+// tried (sinf/cosf wrappers, other shapes of ComputeWaveTangents) explains.
 void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
     f32 halfW;
     f32 offsetX;
@@ -963,7 +730,6 @@ void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
     Vec* nbt;
     f32* uv;
     f32 depth;
-    f32 k;
     f32 x;
     f32 y;
     f32 z;
@@ -971,7 +737,12 @@ void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
     f32 vy;
     f32 vz;
     f32 w;
-    PAD_STACK(0x20);
+    f32 px;
+    f32 py;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+    PAD_STACK(0xC);
 
     if (!WaterRefractionEnabled) {
         if (WaterBumpMappingEnabled) {
@@ -1032,21 +803,23 @@ void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
                 }
                 nbt = &patch->nbtCur[(i * n + j) * 3];
                 uv = &patch->tex0Cur[(i * n + j) * 2];
-                depth = -((v->x - camX) * WavePatchViewMtx[2][0] + (v->y - camY) * WavePatchViewMtx[2][1] +
-                          (v->z - camZ) * WavePatchViewMtx[2][2]);
+                dx = v->x - camX;
+                dy = v->y - camY;
+                dz = v->z - camZ;
+                depth = -(dx * WavePatchViewMtx[2][0] + dy * WavePatchViewMtx[2][1] + dz * WavePatchViewMtx[2][2]);
                 if (depth < 0.0f) {
                     continue;
                 }
                 if (WaterBumpMappingEnabled && (nbt[0].x != 0.0f || nbt[0].y != 0.0f || nbt[0].z != 0.0f)) {
                     ComputeWaveTangents(nbt);
                 }
-                k = depth * (1.0f / 20000);
-                if (k > 0.25f) {
-                    k = 0.25f;
+                depth *= 1.0f / 20000;
+                if (depth > 0.25f) {
+                    depth = 0.25f;
                 }
-                x = v->x - k * fovScale * (3500.0f * (nbt[0].x + distortX * wobble));
+                x = v->x - depth * fovScale * (3500.0f * (nbt[0].x + distortX * wobble));
                 y = v->y;
-                z = v->z - k * fovScale * (3500.0f * (nbt[0].z + distortZ * wobble));
+                z = v->z - depth * fovScale * (3500.0f * (nbt[0].z + distortZ * wobble));
                 vx = WavePatchViewMtx[0][0] * x + WavePatchViewMtx[0][1] * y + WavePatchViewMtx[0][2] * z +
                      WavePatchViewMtx[0][3];
                 vy = WavePatchViewMtx[1][0] * x + WavePatchViewMtx[1][1] * y + WavePatchViewMtx[1][2] * z +
@@ -1055,8 +828,10 @@ void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
                      WavePatchViewMtx[2][3];
                 if (vz < -nearZ) {
                     w = -vz;
-                    uv[0] = centerX + (p00 * vx + p02 * vz) / w * halfW;
-                    uv[1] = centerY + -((p11 * vy + p12 * vz) / w) * halfH;
+                    px = (p00 * vx + p02 * vz) / w;
+                    py = (p11 * vy + p12 * vz) / w;
+                    uv[0] = centerX + px * halfW;
+                    uv[1] = centerY + -py * halfH;
                     if (uv[0] < centerX - halfW) {
                         uv[0] -= 0.5f * (uv[0] - (centerX - halfW));
                     } else if (uv[0] > centerX + halfW) {

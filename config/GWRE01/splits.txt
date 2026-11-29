@@ -24,9 +24,13 @@ waveBG.c:
 	.text       start:0x80011960 end:0x8001D2E0
 	.data       start:0x80250888 end:0x80250AC8
 
+waveJetSkiShadow.c:
+	.text       start:0x8001D2E0 end:0x8001DEE4
+	.data       start:0x80253FE8 end:0x802540D8
+
 waveDraw.c:
-	.text       start:0x8001D2E0 end:0x80023A2C
-	.data       start:0x80253FE8 end:0x80254870
+	.text       start:0x8001DEE4 end:0x80023A2C
+	.data       start:0x802540D8 end:0x80254870
 	.bss        start:0x80399780 end:0x8039E260
 
 wrReplay.c:
