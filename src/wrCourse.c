@@ -84,8 +84,6 @@ void InitCourseNST(u8 course) {
     s32 k;
     s32 i;
     s32 j;
-    s32 off0;
-    s32 off1;
     char* names0;
     char* names1;
     char* name0;
@@ -199,19 +197,19 @@ void InitCourseNST(u8 course) {
         }
         if (k == 1) {
             // The reflection scene's texture refs become indices into the course scene's, by name.
-            for (off0 = CourseSceneQvStruct[0].sceneSizeBytes - 0x20; off0 > 0; off0--) {
-                names0 = (char*)CourseSceneQvStruct[0].scenePtr + off0;
+            for (i = CourseSceneQvStruct[0].sceneSizeBytes - 0x20; i > 0; i--) {
+                names0 = (char*)CourseSceneQvStruct[0].scenePtr + i;
                 if (strncmp(names0, "TEX_NAME_LIST", 13) == 0) {
                     break;
                 }
             }
-            for (off1 = CourseSceneQvStruct[1].sceneSizeBytes - 0x20; off1 > 0; off1--) {
-                names1 = (char*)CourseSceneQvStruct[1].scenePtr + off1;
+            for (j = CourseSceneQvStruct[1].sceneSizeBytes - 0x20; j > 0; j--) {
+                names1 = (char*)CourseSceneQvStruct[1].scenePtr + j;
                 if (strncmp(names1, "TEX_NAME_LIST", 13) == 0) {
                     break;
                 }
             }
-            if (off0 == 0 || off1 == 0) {
+            if (i == 0 || j == 0) {
                 Scene* refl = CourseSceneQvStruct[1].scenePtr;
 
                 for (i = 0; i < refl->numTextureRefs; i++) {
@@ -224,15 +222,13 @@ void InitCourseNST(u8 course) {
                 names0 += 0x20;
                 names1 += 0x20;
                 for (i = 0; i < scene1->numTextureRefs; i++) {
-                    j = 0;
-                    name0 = names0 + j * 0x20;
                     name1 = names1 + scene1->textureRefArray[i] * 0x20;
-                    for (; j < scene0->numTextureRefs; j++) {
+                    for (j = 0; j < scene0->numTextureRefs; j++) {
+                        name0 = names0 + j * 0x20;
                         if (strcmp(name0, name1) == 0) {
                             scene1->textureRefArray[i] = j;
                             break;
                         }
-                        name0 += 0x20;
                     }
                     if (j == scene0->numTextureRefs) {
                         scene1->textureRefArray[i] = -1;
