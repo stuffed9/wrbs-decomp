@@ -69,8 +69,14 @@ def strip_other_functions(source, keep):
                 if depth == 0:
                     break
         header = source[m.start():m.end() - 1].rstrip()
+        body = source[m.end() - 1:end + 1]
         if m.group(1) == keep:
             out += source[pos:end + 1]
+        elif re.search(r"\basm\b", header) or re.search(r"\basm\s*[{(]", body):
+            # pycparser can't parse asm blocks (OSFastCast.h's inlines), so these become plain
+            # prototypes. Their inlined instructions then show as a call in the permuter's diff.
+            header = re.sub(r"\b(static|inline|register|asm)\s+", "", header)
+            out += source[pos:m.start()] + header + ";"
         elif header.lstrip().startswith("static"):
             # The permuter drops the bodies of other functions unless they're inline
             if "inline" not in header:
