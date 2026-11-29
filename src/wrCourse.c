@@ -404,12 +404,14 @@ void UpdateCourseSceneAndCulling(void) {
     UpdateCourseCulling_80090044();
 }
 
-// Branchless clamps, as in wave.c.
-#define MAX_ZERO(x) ((x) & ~((x) >> 31))
+// Branchless clamps, as in wave.c but with the operands of `&` the other way round.
+#define MAX_ZERO(x) (~((x) >> 31) & (x))
 #define CLAMP_MAX(x, max) ((max) - MAX_ZERO((max) - (x)))
 
-// TODO: 11 lines left: the scheduling of the cell clamps in the first loop, and the operand order of
-// `range += pass` (the original adds `pass * 4` first) and of the portal cell index.
+// TODO: 3 lines left (7 unmasked): the operand order of `range += pass` (the original adds `pass * 4` first)
+// and of the portal cell index (the original adds the cell's x first). Writing the sum the other way round
+// changes nothing; an `s32 x` local for the cell's x gives the original's order but swaps x and z (r22, r23)
+// in any declaration order.
 // `range += pass` as its own statement is the only spelling tried that keeps a `range` register;
 // `pass + ...`, `.pass + pass` and `&...pass[pass]` are worse.
 // The 4 bytes of `_` sit above the arrays; which local they belong to is not found (not `visible`).
