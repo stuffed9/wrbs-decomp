@@ -724,8 +724,11 @@ static QuadDisplayList SpriteQuadDLs[2] = {
     { SpriteQuadDL1, 0x40 },
 };
 
-// TODO: registers (list r24 for r26, curTex r21 for r24) and the sqrtf temp at 0x8 where the original's is at
-// 0x14; 43 wrong lines, 4 with registers masked. Other splits of the 0x30 padding moved the frame.
+// TODO: 12 lines left (30 unmasked): the sqrtf temp at 0x8 where the original's is at 0x14, with 12 bytes under it
+// (PAD_STACK in a later block, or a function-level array instead, stays above it), and the float registers of
+// the distance scale: the original keeps dist2 in dx*dx's f3 and scale in f4 from the u16 conversion on.
+// No dist2 local, scale or dist2 at function level, `scale *= scale; scale /= dist2;` changed nothing.
+// Other splits of the 0x30 padding moved the frame.
 // The stack objects line up with the padding, which nothing explains.
 void DrawSprites(void) {
     s32 j;
