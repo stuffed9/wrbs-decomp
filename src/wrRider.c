@@ -419,22 +419,10 @@ s32 SetRiderAnim(s32 playerId, RiderAnim anim, s32 frame, s16 freezeNextFrame, f
     return 0;
 }
 
-// fabricated
-static inline s32 JetSkiAnimLastFrame(JetSki* jetSki) {
-    return RIDER_ANIM_LAST_FRAME(jetSki->e00_riderOrSkeletonIndexMaybe, jetSki->anim);
-}
-
-// TODO: 10 lines left with symbols masked:
-// - the original loads jetSki->e00_riderOrSkeletonIndexMaybe right after jetSki->anim, before the ternary, as if
-//   from a `skeleton` local; ours loads it after the ternary. With a `skeleton` local (in the function or the
-//   inline, or passed to it) the load moves up, but the `pinned` chain then reuses the fade's anim load and
-//   merges 15..19 into one range check, unless the ternary's condition is an inline's argument
-//   (`IsTrackedRiderAnim(jetSki->anim)`), which loses the arm's reload of jetSki->anim instead.
-//   With the `k` tests below, a skeleton local or parameter still gives 51, RiderAnimLastFrame() 29 (try_variants).
-// - sqrtf's volatile slot is at 0xC(r1) in the original, 0x10 in ours: the original's 8 extra bytes are above it.
-// Also tried: an inline returning the clamped fade, the fade in a named local, an `IsRiderPinned(jetSki)` inline.
 void UpdateRiderJointSpringsMaybe(s32 playerId) {
     JetSki* jetSki = &JetSkis[playerId];
+    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;
+    s32 lastFrame;
     RiderJoint* joint;
     s32 pinned;
     f32 dist;
@@ -449,7 +437,8 @@ void UpdateRiderJointSpringsMaybe(s32 playerId) {
     f32 height;
     f32 minHeight;
 
-    fade = (f32)(JetSkiAnimLastFrame(jetSki) - jetSki->animFrame) / 10.0f;
+    lastFrame = RIDER_ANIM_LAST_FRAME(skeleton, jetSki->anim);
+    fade = (f32)(lastFrame - jetSki->animFrame) / 10.0f;
     if (fade < 0.0f) {
         fade = 0.0f;
     }
@@ -677,10 +666,16 @@ void UpdateRiderSwayAndLeanMaybe(s32 playerId) {
     jetSki->riderForeAftSwayRatio = jetSki->riderForeAftSway / lbl_805A4880[jetSki->character][2].x;
 }
 
-// TODO: 72 lines left with symbols masked, float registers only: every instruction is in the original's order,
-// but the original also saves f27 (for the steering column joint's z, in the frame slot that is alignment padding in ours) and
-// keeps the m cross-product temps in f28-f31. Tried: the order of the d/a/b/n/m blocks and of dx/dy/dz,
-// rewrite_search (nothing below 72), 5 minutes of the permuter (only logic changes).
+// TODO: 72 lines left with symbols masked, float registers (7 with registers masked: the post-colouring schedule of
+// the m products). The original keeps the steering column's x/y in f0/f1 (dx/dy reuse them) and its z in f27, ax/az
+// and the m products in f28-f31; ours puts the column's x/y/z and the handlebar's z in f28-f31. mwcc_explain: the
+// column loads are IR CSE temps (shared by dx and ax) numbered before the jetski joints' loads, so they are coloured
+// last; no declaration order gives all registers. The frame hints that mx/my/mz are not all locals: ours has their
+// three slots (they are propagated into the `if`), and with the original's 5 FPR saves only 4 bytes are left for
+// them; written inline the score is the same. mwcc_whatif --greedy only reaches 65 (reading dy/dz in the `if`
+// instead of propagating them, and one pre-colouring pick in the m products). Also tried: the order of the
+// d/a/b/n/m blocks, of dx/dy/dz and of the nx/ny/nz declarations, the `if` operands in other orders, Vec locals
+// for any of d/a/b/n/m, rewrite_search (best 69 with a worse structure), 5 minutes of the permuter.
 void SolveHandlebarPoleJointsMaybe(s32 playerId) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
@@ -784,18 +779,15 @@ void SolveHandlebarPoleJointsMaybe(s32 playerId) {
     }
 }
 
-// TODO: 9 lines left: the original sets up the counter (`li r0, 3; mtctr`) before the JetSkis address, which it
-// builds in r4/r5 where ours uses r0. Tried: declaration orders, `JetSkis + playerId`, links from
-// `JetSkis[playerId]`, no links local, a stepped links pointer, s16/u8 counters, JetSkis[playerId] at each use,
-// rewrite_search and the permuter (both only reach it by reading links or jetSki uninitialized).
 void InitRiderJointLinks(s32 playerId) {
     JetSki* jetSki = &JetSkis[playerId];
-    RiderJointLink* links = jetSki->riderLinks;
+    RiderJointLink* link = jetSki->riderLinks;
     int i;
 
     for (i = 0; i < 24; i++) {
-        links[i].a = &jetSki->riderJoints[lbl_8016FA60[i][0]];
-        links[i].b = &jetSki->riderJoints[lbl_8016FA60[i][1]];
+        link->a = &jetSki->riderJoints[lbl_8016FA60[i][0]];
+        link->b = &jetSki->riderJoints[lbl_8016FA60[i][1]];
+        link++;
     }
     ComputeRiderSegmentLengths(playerId);
     ComputeRiderRestOffsetsMaybe(playerId);

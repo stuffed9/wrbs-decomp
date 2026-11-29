@@ -131,6 +131,7 @@ Solved cases, from a reversal to the source (measured only; one line each, with 
 - `coalesce` of a copy into a named pointer before a loop, kept outside the window: the original indexed the array, `Array[i].field`, so the pointer was a strength-reduced temp (PickFinishOrRetireAnimMaybe, 28 to 0; [loop-pointers.md](loop-pointers.md)).
 - `cse` of an array element's address (`&a + 56`) from the stores to its fields into the call that takes it: the elements were separate statics (CpuUpdateNodeLineDistancesAndDirections, 4 to 0; [pooling.md](pooling.md)).
 - `bcopy` of the copy of an `s16` parameter's `extsh` into the shift amount of a hoisted `1 << player`: the original called `StartTurboRumble(int player)` in the loop, so the CSE shared `(int)player` as an object, whose copy stays (CheckPlayerStuntRings, 2 to 0; [types-and-arguments.md](types-and-arguments.md)).
+- `sched` of a counted loop's `li` (for `mtctr`) issued first before colouring, with `--greedy` stuck after it: the loop stepped a pointer at the end of its body, `link++;`, instead of indexing `links[i]` (InitRiderJointLinks, 9 to 0; [loop-pointers.md](loop-pointers.md)).
 
 ## Data and libraries
 
