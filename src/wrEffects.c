@@ -340,11 +340,11 @@ void DrawJetSkiWaterEffects(void) {
     GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
 }
 
-// TODO: 184 wrong lines, 31 with registers and r1 offsets masked. `j * 4` gets two induction variables where
-// the original has one (a `rise = j * 4;` local at the top of the `j % WakeStep[i]` block gives one, but
-// with a copy); the copies that start the walking pointers of the k loops (`v`, and `state` of the two head
-// rows) are placed right before the loops where the original puts them right after the base is computed;
-// the increments of the k loops are in another order; then registers.
+// TODO: 2 wrong lines: in the two head rows, the copy of `state` is scheduled before `v = verts[row]`'s add,
+// where the original puts it after; swapping the two assignments or `&WakeVtxStates[i][row][0]` changes nothing.
+// `rise` stepped by 4 is the only spelling found that gives the original's one induction variable: `j * 4`
+// written twice in the ternary gets two (98 wrong lines in try_variants.py), `lbl_806911EC <= j * 4` one but
+// with the compare reversed.
 // A wake is a ring buffer of rows of WAKE_WIDTH vertices; the head row is at the jetski. Only the outer
 // vertices of a row move, the inner ones are spread between them.
 void UpdateJetSkiWakes(void) {
@@ -360,8 +360,9 @@ void UpdateJetSkiWakes(void) {
     WakeVtxState* state;
     Vec* next;
     WakeVtxState* nextState;
+    Vec* vtx;
     f32 speed;
-    f32 fade;
+    f32 spread;
     f32 len;
     f32 dist;
     f32 dx;
@@ -373,6 +374,7 @@ void UpdateJetSkiWakes(void) {
     f32 x1;
     f32 z1;
     f32 camY;
+    s32 rise;
     PAD_STACK(0x10);
 
     lbl_806911F0 -= 2;
@@ -396,11 +398,13 @@ void UpdateJetSkiWakes(void) {
                 x1 = JetSkis[i].position.x + dist * dx / 2;
                 z1 = JetSkis[i].position.z + dist * dz / 2;
             } else {
+                row = (lbl_806911F0 + lbl_806911EC / 2 / WakeStepLastFrame[i] * WakeStepLastFrame[i]) % lbl_806911EC;
                 verts = WakeVerts[(GameStateFrameCounter & 1) ^ 1][i];
-                x0 = verts[(s16)((lbl_806911F0 + lbl_806911EC / 2 / WakeStepLastFrame[i] * WakeStepLastFrame[i]) % lbl_806911EC)][4].x;
-                z0 = verts[(s16)((lbl_806911F0 + lbl_806911EC / 2 / WakeStepLastFrame[i] * WakeStepLastFrame[i]) % lbl_806911EC)][4].z;
-                x1 = verts[(s16)((lbl_806911F0 + (lbl_806911EC - 1) / WakeStepLastFrame[i] * WakeStepLastFrame[i]) % lbl_806911EC)][4].x;
-                z1 = verts[(s16)((lbl_806911F0 + (lbl_806911EC - 1) / WakeStepLastFrame[i] * WakeStepLastFrame[i]) % lbl_806911EC)][4].z;
+                x0 = verts[row][4].x;
+                z0 = verts[row][4].z;
+                row = (lbl_806911F0 + (lbl_806911EC - 1) / WakeStepLastFrame[i] * WakeStepLastFrame[i]) % lbl_806911EC;
+                x1 = verts[row][4].x;
+                z1 = verts[row][4].z;
             }
             for (k = 0; k < NumHumanPlayers; k++) {
                 if (Cameras[k].camForward.x * (x0 - Cameras[k].camPos.x) + Cameras[k].camForward.y * (CurrentWaterLevel - Cameras[k].camPos.y) + Cameras[k].camForward.z * (z0 - Cameras[k].camPos.z) > 0.0f) {
@@ -428,44 +432,45 @@ void UpdateJetSkiWakes(void) {
             }
         }
         speed = JetSkiHorizSpeed[i];
-        fade = speed / 20.0f;
         verts = WakeVerts[GameStateFrameCounter & 1][i];
         colors = WakeColors[GameStateFrameCounter & 1][i];
         texCoords = WakeTexCoords[GameStateFrameCounter & 1][i];
         // the rows behind the jetski spread out and fade
-        for (j = 2; j < lbl_806911EC; j++) {
+        for (j = 2, rise = 8; j < lbl_806911EC; j++) {
             row = (j + lbl_806911F0) % lbl_806911EC;
             v = verts[row];
-            v[0].x += WakeVtxStates[i][row][0].vel.x;
-            v[0].z += WakeVtxStates[i][row][0].vel.z;
-            v[8].x += WakeVtxStates[i][row][8].vel.x;
-            v[8].z += WakeVtxStates[i][row][8].vel.z;
-            WakeVtxStates[i][row][0].vel.x *= 0.8f;
-            WakeVtxStates[i][row][0].vel.z *= 0.8f;
-            WakeVtxStates[i][row][8].vel.x *= 0.8f;
-            WakeVtxStates[i][row][8].vel.z *= 0.8f;
+            state = WakeVtxStates[i][row];
+            v[0].x += state[0].vel.x;
+            v[0].z += state[0].vel.z;
+            v[8].x += state[8].vel.x;
+            v[8].z += state[8].vel.z;
+            state[0].vel.x *= 0.8f;
+            state[0].vel.z *= 0.8f;
+            state[8].vel.x *= 0.8f;
+            state[8].vel.z *= 0.8f;
             if (j % WakeStep[i] == 0) {
-                for (k = 0; k < WAKE_WIDTH; k++) {
+                for (k = 0; k < WAKE_WIDTH; k++, state++, v++) {
                     if (k != 0 && k != 8) {
-                        v[k].x = v[0].x + k * (v[8].x - v[0].x) / 8;
-                        v[k].z = v[0].z + k * (v[8].z - v[0].z) / 8;
+                        v->x = verts[row][0].x + k * (verts[row][8].x - verts[row][0].x) / 8;
+                        v->z = verts[row][0].z + k * (verts[row][8].z - verts[row][0].z) / 8;
                     }
-                    v[k].y = 5.0f + (CurrentWaterLevel + GetWaveHeightAt(v[k].x, v[k].z));
+                    v->y = 5.0f + (CurrentWaterLevel + GetWaveHeightAt(v->x, v->z));
                     if (j < lbl_806911EC - 1) {
-                        v[k].y += (j * 4 >= lbl_806911EC ? lbl_806911EC : j * 4) * 6 / lbl_806911EC;
+                        v->y += (rise >= lbl_806911EC ? lbl_806911EC : rise) * 6 / lbl_806911EC;
                     }
                     texCoords[row][k][1] = (f32)j / (f32)(lbl_806911EC - 1);
-                    colors[row][k].a = WakeVtxStates[i][row][k].alpha * (255 - j * 255 / (lbl_806911EC - 1)) / 255;
-                    t = fade;
-                    if (fade > 1.0f) {
+                    colors[row][k].a = state->alpha * (255 - j * 255 / (lbl_806911EC - 1)) / 255;
+                    t = speed / 20.0f;
+                    if (t > 1.0f) {
                         t = 1.0f;
                     }
                     colors[row][k].a *= t;
                 }
             }
+            rise += 4;
         }
         // the two rows at the jetski
-        fade = 0.0029166667f * speed;
+        spread = 0.0029166667f * speed;
         row = (lbl_806911F0 + 2) % lbl_806911EC;
         next = verts[row];
         nextState = WakeVtxStates[i][row];
@@ -489,22 +494,22 @@ void UpdateJetSkiWakes(void) {
                 PSMTXMultVec(sJetSkiViewPosMtx[i][19], &lbl_8016D698[0], &v[0]);
                 PSMTXMultVec(sJetSkiViewPosMtx[i][19], &lbl_8016D698[1], &v[8]);
             }
-            for (k = 1; k < 8; k++) {
+            for (k = 1, vtx = &v[1]; k < 8; k++, vtx++) {
                 if (k != 0 && k != 8) {
-                    v[k].x = v[0].x + k / 8.0f * (v[8].x - v[0].x);
-                    v[k].y = v[0].y + k / 8.0f * (v[8].y - v[0].y);
-                    v[k].z = v[0].z + k / 8.0f * (v[8].z - v[0].z);
+                    vtx->x = v[0].x + k / 8.0f * (v[8].x - v[0].x);
+                    vtx->y = v[0].y + k / 8.0f * (v[8].y - v[0].y);
+                    vtx->z = v[0].z + k / 8.0f * (v[8].z - v[0].z);
                 }
             }
-            for (k = 0; k < WAKE_WIDTH; k++) {
-                h = CurrentWaterLevel + GetWaveHeightAt(v[k].x, v[k].z);
+            for (k = 0, vtx = v; k < WAKE_WIDTH; k++, state++, vtx++) {
+                h = CurrentWaterLevel + GetWaveHeightAt(vtx->x, vtx->z);
                 if (WakeStepLastFrame[i] != -1) {
-                    t = (v[k].y - h >= 0.0f ? v[k].y - h : -(v[k].y - h)) / 20.0f;
-                    state[k].alpha = t > 1.0f ? 0.0f : 255.0f * (1.0f - t);
+                    t = (vtx->y - h >= 0.0f ? vtx->y - h : -(vtx->y - h)) / 20.0f;
+                    state->alpha = t > 1.0f ? 0.0f : 255.0f * (1.0f - t);
                 }
-                v[k].y = 5.0f + h;
+                vtx->y = 5.0f + h;
                 if (j > 0) {
-                    state[k].alpha = WakeVtxStates[i][lbl_806911F0][k].alpha;
+                    state->alpha = WakeVtxStates[i][lbl_806911F0][k].alpha;
                 }
                 texCoords[row][k][0] = k / 8.0f;
                 texCoords[row][k][1] = (f32)j / (f32)(lbl_806911EC - 1);
@@ -514,12 +519,12 @@ void UpdateJetSkiWakes(void) {
             if (j == 0 || WakeStepLastFrame[i] == -1) {
                 dx = v[0].x - v[8].x;
                 dz = v[0].z - v[8].z;
-                dx *= fade;
-                dz *= fade;
-                state[0].vel.x = 8.0f * dx;
-                state[0].vel.z = 8.0f * dz;
-                state[8].vel.x = -state[0].vel.x;
-                state[8].vel.z = -state[0].vel.z;
+                dx *= spread;
+                dz *= spread;
+                WakeVtxStates[i][row][0].vel.x = 8.0f * dx;
+                WakeVtxStates[i][row][0].vel.z = 8.0f * dz;
+                WakeVtxStates[i][row][8].vel.x = -WakeVtxStates[i][row][0].vel.x;
+                WakeVtxStates[i][row][8].vel.z = -WakeVtxStates[i][row][0].vel.z;
             }
         }
     }
@@ -618,6 +623,8 @@ void DrawJetSkiWakes(void) {
 // `radius / 2` written in place (with `half` left unused) gives the slot but makes the frame 8 bytes too big.
 // The original also reloads `j` from its slot to start the particle loop's offsets, and steps the matrix pointer
 // before the speed pointer at the end of the jetski loop (reading `speed` before `mtx` fixes the loads, not that).
+// In UpdateRetireSplashParticles the same slot was its `vtx` base pointer; here `verts` declared between `corners`
+// and `v` changes nothing, nor do `j = 0` set before the LOD test or `p` set before it.
 // Each emitter of a jetski spawns one particle a frame at the nearest LOD, and every second or fourth frame at the
 // far ones. With one player, the big particles in front of the camera splash rain droplets on the screen.
 void UpdateJetSkiSprayParticles(void) {
@@ -1107,6 +1114,9 @@ void DrawJetSkiSprayParticles(s8 opaque) {
 // The callee-saved FPRs are the original's order rotated by four: 0.8f, 0.5f, 0.6f and `speed` get f31-f28
 // where the original gives them f21-f18. Moving each f32 declaration first or last changes nothing;
 // `if ((dy = ...) < 0.0f)` keeps the fmr. Maybe an inlined helper for the widening (14 words of frame).
+// The original's FPRs follow the first use of the constants (segment loop lowest, then the head's, then the k
+// loop's), so ours makes the segment loop's later. Tried without effect: a fabricated `WidenNozzleTriangle`
+// inline (with `i` or a `JetSki*`), `Vec p0, p1, p2` for x0..z2, `dy *= 4.0f`, `dy` as a ternary or if/else.
 // The jet of a nozzle is a tube of NUM_NOZZLE_SEGMENTS triangles: each frame, every segment moves one step
 // back along the tube with its velocity, and a new segment starts at the nozzle.
 void UpdateJetSkiNozzleJet(void) {
@@ -1393,10 +1403,6 @@ void SpawnAnimalSplashParticle(AnimalStruct* animal) {
     }
 }
 
-// TODO: left: the registers of the loop: the original steps `p` by 0x28 in r21 after its three counters (r23, r24,
-// r25), ours indexes it, which steps it first and rotates r21/r26. Stepping `p` (`p++` in the for) rotates every
-// register instead, and no order of the declarations helps. The 4 unknown bytes between `corners` and `v` are
-// also in UpdateJetSkiSprayParticles.
 void UpdateRetireSplashParticles(void) {
     // The corners of a quad, then turned to face the camera of each window
     Vec corners[4][4] = {
@@ -1405,13 +1411,12 @@ void UpdateRetireSplashParticles(void) {
         { { 0.5f, 0.5f, 0.0f }, { 0.5f, -0.5f, 0.0f }, { -0.5f, -0.5f, 0.0f }, { -0.5f, 0.5f, 0.0f } },
         { { 0.5f, 0.5f, 0.0f }, { 0.5f, -0.5f, 0.0f }, { -0.5f, -0.5f, 0.0f }, { -0.5f, 0.5f, 0.0f } },
     };
-    u8 _[4];
-    Vec v;
     s16 i;
     s16 j;
     f32 h;
-    SplashParticle* p;
     Vec* vtx;
+    SplashParticle* p;
+    Vec v;
 
     for (i = 0; i < NumHumanPlayers; i++) {
         for (j = 0; j < 4; j++) {
@@ -1421,8 +1426,8 @@ void UpdateRetireSplashParticles(void) {
             corners[i][j].z = v.x * Cameras[i].viewMtxMaybe[0][2] + v.y * Cameras[i].viewMtxMaybe[1][2];
         }
     }
-    for (i = 0; i < NUM_SPLASH_PARTICLES; i++) {
-        p = &RetireSplashParticles[i];
+    p = RetireSplashParticles;
+    for (i = 0; i < NUM_SPLASH_PARTICLES; i++, p++) {
         if (p->life != 0) {
             p->pos.x += p->vel.x;
             p->pos.y += p->vel.y;
@@ -1444,14 +1449,14 @@ void UpdateRetireSplashParticles(void) {
                 p->life = 0;
             }
             vtx = RetireSplashVerts[GameStateFrameCounter & 1][i];
-            for (j = 0; j < 4; vtx++, j++) {
-                vtx->x = p->pos.x + p->size * corners[p->player][j].x;
-                vtx->y = p->pos.y + p->size * corners[p->player][j].y;
-                vtx->z = p->pos.z + p->size * corners[p->player][j].z;
+            for (j = 0; j < 4; j++) {
+                vtx[j].x = p->pos.x + p->size * corners[p->player][j].x;
+                vtx[j].y = p->pos.y + p->size * corners[p->player][j].y;
+                vtx[j].z = p->pos.z + p->size * corners[p->player][j].z;
                 if (j == 1 || j == 2) {
-                    h = CurrentWaterLevel + GetWaveHeightAt(vtx->x, vtx->z);
-                    if (!(vtx->y > h)) {
-                        vtx->y = h;
+                    h = CurrentWaterLevel + GetWaveHeightAt(vtx[j].x, vtx[j].z);
+                    if (!(vtx[j].y > h)) {
+                        vtx[j].y = h;
                     }
                 }
             }
