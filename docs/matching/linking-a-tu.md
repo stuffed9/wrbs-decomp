@@ -7,8 +7,12 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
    If they are and `.text` still isn't, the function order is wrong.
 2. Remove unused declarations or includes that emit data.
 3. Split the TU's data sections in splits.txt and map our symbols to the originals in objdiff.
+   Every section our `.o` has needs a split, `.rodata` and `.sdata2` too: without one, the TU's constants are linked twice, once from our `.o` and once from the auto-split file (wrRiderCpu and wrRiderReward: `.sdata2` 0x60 too big, and a `multiply-defined` error for a non-static `.rodata` table).
+   Find the ranges from the `lbl_` constants the TU's `build/GWRE01/asm/<unit>.s` references, and compare with `objdump -h` of our `.o`.
 4. Put data in the right section (`const`, size) and in the right order: see "Which section" and "Order of objects in a section" in [data-and-sections.md](data-and-sections.md).
 5. If `.data` comes out short by the padding before the next file, the next file's first object is aligned: add `align:32` (or whatever fits) to it in symbols.txt (wrLoader: `lbl_8033F5E0`).
+   Seen here also: `align:16` on wrBuoy's `BuoySmthSizePerCourse2` after wrRiderReward's `.data`, and `align:8` on `lbl_80693308` after its `.sdata2`.
+   A split only a few bytes longer than our section often needs nothing: wrWater's `.data`, `.bss`, `.sdata` and `.sbss` are 2 to 4 bytes shorter than their splits, and the DOL hash passed with no change (the next objects are at 8-byte boundaries, which the default alignment reaches).
    The same goes for `.bss`: when every pointer after a newly linked TU is off by the same small amount, align the next file's first object (dvdlow: `tmpBuffer`, a −0x10 shift).
    A symbols.txt size that includes that padding has to shrink too: hw_aramdma.c linked with `AramStreamBuffers` at 0x400 (dtk had 0x408) and `align:32` on hw_dolphin.c's `DspTask`, after its `static` `.sbss` declarations were put in the original's address order.
    If the link fails with `undefined:` for a symbol inside your TU's range, there are two common causes.
