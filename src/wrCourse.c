@@ -639,9 +639,10 @@ void SpriteInit(void) {
         memset(remap, -1, sizeof(remap));
         for (i = 0; i < list->count; i++) {
             s16 texRef = list->entries[i].texRef;
-            u32* refs = scene->textureRefArray;
 
             if (texRef >= 0) {
+                u32* refs = scene->textureRefArray;
+
                 if (texRef >= scene->numTextureRefs || (s32)refs[texRef] < 0) {
                     list->entries[i].texRef = -1;
                 } else {
