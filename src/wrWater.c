@@ -372,11 +372,9 @@ void ApplyHullBuoyancy(JetSki* jetSki, u16 isCpuControlled, s32 player, f32 heig
                     } else {
                         k = 0.2f - 2.0f * k;
                     }
-                    if (jetSki->hullSubstepSpeed > fadeEnd) {
-                        k = 0.0f;
-                    } else if (jetSki->hullSubstepSpeed >= fadeStart) {
-                        k = k * (fadeEnd - jetSki->hullSubstepSpeed) / (fadeEnd - fadeStart);
-                    }
+                    k = jetSki->hullSubstepSpeed > fadeEnd ? 0.0f
+                        : jetSki->hullSubstepSpeed < fadeStart ? k
+                        : k * (fadeEnd - jetSki->hullSubstepSpeed) / (fadeEnd - fadeStart);
                     push = k * (wakeI / 8.0f);
                     p->vel.x += push * (nx * hScale / 32.0f);
                     p->vel.y += push * (ny * vScale / 32.0f);
