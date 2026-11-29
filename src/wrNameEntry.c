@@ -595,10 +595,9 @@ void NameEntryUpdate(void) {
     }
 }
 
-// TODO: 13 lines, 3 with registers masked: the first loop's `tile` is built in r0 and copied to r30 (the original builds
-// it in r30), which also moves the loads of two float constants; in the second loop the conversion of 0xFF - timer and
-// the load of tile->y swap r0 and r5. A pointer per loop, `tile = &lbl_806568B4[i]`, plain indexing, the tile set
-// before lbl_80691B30 or in the `for`, and a timer local were all worse or the same.
+// TODO: 5 lines, registers only: in the second loop the conversion of 0xFF - timer and the load of tile->y swap r0 and
+// r5. A timer or ripple local, a (f32) cast, color.a set earlier, an `if` block instead of `continue`, the halfW/halfH
+// declaration order, rewrite_search and the permuter (noise) were worse or the same.
 void NameEntryDraw(void) {
     GXColor color = {0x80, 0xC4, 0xFF, 0x00};
     GXTexObj glyphTex;
@@ -611,14 +610,14 @@ void NameEntryDraw(void) {
     if (lbl_80691B0C != 0 && lbl_80691B3C != 0) {
         SetupWaveBGPerspective();
         lbl_80691B30 = (lbl_80691B30 + 0x80) & 0xFFF;
-        tile = lbl_806568B4;
-        for (i = 0; i < 42; i++, tile++) {
+        for (i = 0; i < 42; i++) {
             s32 halfW;
             s32 h;
             s32 halfH;
             s32 alpha;
             f32 ripple;
 
+            tile = &lbl_806568B4[i];
             TEXGetGXTexObjFromPalette(NameEntryTexPalette, &baseTex, (tile->glyphIndex & (NextGameState == MENU_STATE)) + 0x2A);
             TEXGetGXTexObjFromPalette(NameEntryTexPalette, &glyphTex, tile->glyphIndex);
             halfW = GXGetTexObjWidth(&glyphTex) / 2;
@@ -650,11 +649,11 @@ void NameEntryDraw(void) {
                 WaveBG_AddRippleCircle(tile->x, tile->y, halfW, 80.0f * tile->phase / 30.0f);
             }
         }
-        tile = lbl_80656BFC;
-        for (i = 0; i < lbl_80691B14; tile++, i++) {
+        for (i = 0; i < lbl_80691B14; i++) {
             s32 halfW;
             s32 halfH;
 
+            tile = &lbl_80656BFC[i];
             if (tile->timer <= 0) {
                 continue;
             }
@@ -717,9 +716,13 @@ static inline s32 DecodePassword(char* code, u8* data) { // fabricated
 }
 
 // TODO: 4 lines: savedCleared is at 0xC(r1), above the slot of DecodePassword at 0x8, where the original has it at 0x8;
-// and the original loads lbl_80691B20[1] before it stores lbl_80691B56 = 0. Swapping those two statements fixes the
-// load but stores them in the wrong order. savedCleared at the top or in an inline of its own, and a `size` local
+// and the original stores lbl_80691B56 = 0 before lbl_80691B54. lbl_80691B54 is assigned first because the original
+// loads lbl_80691B20[1] before the store to lbl_80691B56, and a load through a register can't move above a store to
+// a global (the other order is 4 lines too). savedCleared at the top or in an inline of its own, and a `size` local
 // in the caller instead of the inline, did not move it.
+// Without DecodePassword (the calls nested in the `if`), savedCleared is at 0x8 and the registers match, but the frame
+// is 8 bytes short; every 4 bytes added back (PAD_STACK, an unused local, a parity local, `code`/`data` pointer
+// locals, the reset block as an inline) rotate r29-r31 again.
 void PasswordEntryUpdate(void) {
     s32 prevState;
     s32 prevFlag;
@@ -774,8 +777,8 @@ void PasswordEntryUpdate(void) {
             lbl_80691B5A = (s8)lbl_80691B20[2] & 0xC0;
             lbl_80691B58 = (s8)lbl_80691B20[2] & 0x30;
             if (lbl_80691B5A == 0x40) {
-                lbl_80691B56 = 0;
                 lbl_80691B54 = lbl_80691B20[1];
+                lbl_80691B56 = 0;
             } else {
                 lbl_80691B54 = (s8)lbl_80691B20[1] & 0xF;
                 lbl_80691B56 = ((s8)lbl_80691B20[1] >> 4) & 0xF;
