@@ -17,6 +17,7 @@ typedef struct RiderBodyParams {
     f32 gripHalfWidth; // 0x10
 } RiderBodyParams;
 
+// read by player slot, but the rows look per character (see ../docs/maybe bugs.md)
 const RiderBodyParams lbl_8016DE48[8] = {
     { 25.0f, 3.07f, 8.0f, 0.14f, 9.9f },
     { 25.0f, 3.12f, 8.0f, 0.46f, 9.9f },
