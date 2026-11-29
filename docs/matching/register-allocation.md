@@ -93,3 +93,5 @@ How MWCC orders the instructions of a block (`Scheduler.c`, `MachineSimulation75
   Seen here: `hintx = ...; hinty = ...; hintz = ...;` then `SolveTwoBoneIkMaybe(..., hintx, hinty, hintz)` in both arm calls took BuildRegularPoseDolphinMode from 87 wrong lines to 16, where a `Vec hint` got 53; the same locals in BuildPoseFromAnimWithArmIK's leg calls took it from 308 to 236.
   The idiom is already in wrRiderPose.c and wrRiderStuntPose.c (`hint0x`...).
 - **Independent stores of constants can be reordered freely**: four stores in ResetGameDataToDefaults matched in six source orders, so the first order that matches is not evidence.
+- **Independent loads and subtracts before a loop don't come out in source order: permute the statements with `try_variants.py`.**
+  Seen here: the original computes five color deltas as dg, range, dr, da, db, and that source order put dg last; `range, dr, dg, db, da` followed by `span = ...` (of 240 orders) gave the original's order, 99 wrong lines to 61 by try_variants (WavePatch_ApplyFoamAndSprayColorsMaybe_80023734).

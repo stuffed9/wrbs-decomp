@@ -11,6 +11,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   A store like `ResultSpriteTable[8 + i].color = c` folds the constant into the offset either way.
 - **`addi rT, rI4, 8; stwx rV, rBase, rT` is a byte offset `*(T**)(base + 8 + i * 4)`, not `((T**)(base + 8))[i]`** (which keeps `base + 8` in a register).
   Seen here: `*(AnimTrack**)(data + sizeof(AnimData) + i * sizeof(AnimTrack*)) = track;` in a function that computes every other address in bytes too (LoadAnimalAnimation, 115 wrong lines to 39 by try_variants).
+- **`mulli rR, rRow, size; add rR, rBase, rR`, then `mulli rC, rCol, size; add rV, rR, rC` (the base added to the row first) is `v = &a[row * n]; v += col;`.**
+  `a + row * n + col` adds the two scaled terms first and the base last, and `&a[row * n + col]` has one `mulli`.
+  Seen here: WavePatch_ApplyFoamAndSprayColorsMaybe_80023734's row setup (the same count with registers masked, the original's order of the `add`s).
 - **A pointer to the element, not its field**: `add rE, rBase, rJ8; lwz r0, 0x4(rE)` is `entry = &list->entries[j]; entry->data = ...`, while `list->entries[j].data` folds the field offset into the index first (`addi r6, rJ8, 0x4; add r6, rBase, r6; lwz r0, 0x0(r6)`).
   Seen here: 71 wrong lines to 38 in `LoadSongBank`.
 - **`mulli rT, rI, size; addi r0, rT, off; lhax r0, rBase, r0` for each field, with no shared `add rBase, rT`, is an index read into a local first.**
