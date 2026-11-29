@@ -841,33 +841,28 @@ void TriggerOvertakeWaveMaybe(JetSki* jetSki, JetSki* other) {
     }
 }
 
-// TODO: 2 lines left: the original adds JetSkis@l straight into r30 for `other`, ours goes through r0 and
-// an `mr`. The frame has 8 unexplained bytes above the Vecs and 8 below them, hence the two pads.
-// No effect or worse: `other = &JetSkis[i]` in the body (frame 8 bigger, with or without the pads),
-// `JetSkis[i].field` at each use, `other` set before the loop, at its declaration or in a `while`,
-// other declaration orders of `other`/`rival`, `s16 i`, rewrite_search, 3 minutes of the permuter.
 void TriggerRivalBumpDodgeMaybe(s32 playerId) {
-    JetSki* jetSki = &JetSkis[playerId];
-    f32 minDist = 100.0f;
-    u8 _[8];
     JetSki* other;
+    f32 minDist = 100.0f;
     s32 i;
     s32 nearest;
     JetSki* rival;
+    JetSki* jetSki = &JetSkis[playerId];
     f32 dist;
     f32 dot;
     f32 speedDiff;
     Vec forward;
     Vec toRival;
     Vec cross;
-    u8 _2[8];
+    PAD_STACK(8);
 
     if ((GameKind_80690fe6 != 0 && GameKind_80690fe6 != 3) || jetSki->impactMagWithOtherJetSki < 0.1f * jetSki->crashThresholdOtherJetSki ||
         jetSki->impactMagWithOtherJetSki > 1.5f * jetSki->crashThresholdOtherJetSki || jetSki->curSpeed < KMH_TO_UNITS(60.0f) || jetSki->dolphinMode ||
         jetSki->overtakeWaveState != 0 || jetSki->dodgeAnimState != 0) {
         return;
     }
-    for (i = 0, other = JetSkis; i < NumCharactersInRace; other++, i++) {
+    for (i = 0; i < NumCharactersInRace; i++) {
+        other = &JetSkis[i];
         if (playerId != other->character) {
             toRival.x = other->position.x - jetSki->position.x;
             toRival.y = 0.0f;
