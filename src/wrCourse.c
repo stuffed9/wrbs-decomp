@@ -454,8 +454,10 @@ void DrawCourseGeometry(void) {
         s32 z = camCellZ + offsets[i][1];
         u32 bit;
 
-        x = MAX_ZERO(CLAMP_MAX(x, 31));
-        z = MAX_ZERO(CLAMP_MAX(z, 31));
+        x = CLAMP_MAX(x, 31);
+        z = CLAMP_MAX(z, 31);
+        x = MAX_ZERO(x);
+        z = MAX_ZERO(z);
         bit = 1 << x;
         if ((VisibleCellGrid[PlayerWindowToRender][z] & bit) == 0 || CourseSpatialGrid[sceneIdx][x + (z << 5)] == -1) {
             objs[i] = -1;
