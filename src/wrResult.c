@@ -2221,23 +2221,27 @@ void NewRecordScreenUpdate(void) {
     }
 }
 
-// TODO: about 320 wrong lines, all r1 offsets, registers and scheduling: the frame is 8 smaller.
+// fabricated
+static inline s16 GetRecordWeatherType(TimeRecord* record) {
+    return lbl_802C9FC4[CourseId][(s16)record->weather].weatherType;
+}
+
 void DrawNewRecordScreen(void) {
+    u32 nameColor = (lbl_80690C5C.r << 24) | (lbl_80690C5C.g << 16) | (lbl_80690C5C.b << 8) | 0xFF;
     char str[256];
+    u8 _[4];
     TimeRecord record;
+    u8 _2[4];
     GXColor tevColor = { 0xFF, 0xFF, 0xFF, 0xFF };
     GXColor white = { 0xFF, 0xFF, 0xFF, 0xFF };
     GXColor iconColor;
-    GXColor lapIconColor;
-    u32 nameColor;
-    u32 color;
+    s32 color;
     ScreenPos* namePos;
     ScreenPos* timePos;
     ScreenPos* iconPos;
     s32 i;
     s32 index;
 
-    nameColor = (lbl_80690C5C.r << 24) | (lbl_80690C5C.g << 16) | (lbl_80690C5C.b << 8) | 0xFF;
     if (GameKind_80690fe6 != 2) {
         namePos = lbl_803352A4;
         timePos = lbl_80335284;
@@ -2266,7 +2270,7 @@ void DrawNewRecordScreen(void) {
         GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_APREV, GX_CA_A0, GX_CA_ZERO);
         GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
         GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-        color = 0xFFFFFFFF;
+        color = -1;
         iconColor = white;
         if (GameKind_80690fe6 == 2) {
             if (lbl_806915F0 == i) {
@@ -2277,8 +2281,8 @@ void DrawNewRecordScreen(void) {
                 record.name[2] = lbl_80690C48[2];
                 record.name[3] = '\0';
                 record.weather = WeatherIndex;
-                iconColor = lbl_80691CD4;
                 color = (lbl_80690C6C.r << 24) | (lbl_80690C6C.g << 16) | (lbl_80690C6C.b << 8) | 0xFF;
+                iconColor = lbl_80691CD4;
             } else if (CourseDifficulty == 0) {
                 record = StuntRecordsNormal[CourseId][i];
             } else if (CourseDifficulty == 1) {
@@ -2294,8 +2298,8 @@ void DrawNewRecordScreen(void) {
             record.name[2] = lbl_80690C48[2];
             record.name[3] = '\0';
             record.weather = WeatherIndex;
-            iconColor = lbl_80691CD4;
             color = (lbl_80690C6C.r << 24) | (lbl_80690C6C.g << 16) | (lbl_80690C6C.b << 8) | 0xFF;
+            iconColor = lbl_80691CD4;
         } else if (CourseDifficulty == 0) {
             record = BestTimeRecordsNormal[CourseId][i];
         } else if (CourseDifficulty == 1) {
@@ -2314,10 +2318,11 @@ void DrawNewRecordScreen(void) {
         ResultSpriteTable[index].flags = SPRITE_HIDDEN;
         if (GameKind_80690fe6 != 2) {
             if (NewBestTimeRank == i) {
-                index = lbl_802C9FC4[CourseId][WeatherIndex].weatherType + 20;
+                index = lbl_802C9FC4[CourseId][WeatherIndex].weatherType;
             } else {
-                index = lbl_802C9FC4[CourseId][(s16)record.weather].weatherType + 20;
+                index = GetRecordWeatherType(&record);
             }
+            index += 20;
             ResultSpriteTable[index].x = lbl_803352B4[i].x;
             ResultSpriteTable[index].y = lbl_803352B4[i].y;
             ResultSpriteTable[index].flags ^= SPRITE_HIDDEN;
@@ -2325,7 +2330,7 @@ void DrawNewRecordScreen(void) {
             ResultSpriteTable[index].flags = SPRITE_HIDDEN;
         }
         sprintf(str, "%s", record.name);
-        if (color != 0xFFFFFFFF) {
+        if (color != -1) {
             DrawText(namePos[i].x, namePos[i].y, color, str);
         } else {
             DrawText(namePos[i].x, namePos[i].y, nameColor, str);
@@ -2338,8 +2343,8 @@ void DrawNewRecordScreen(void) {
         }
     }
     if (GameKind_80690fe6 != 2) {
-        color = 0xFFFFFFFF;
-        lapIconColor = white;
+        color = -1;
+        iconColor = white;
         if (NewBestLapFlag) {
             record.character = JetSkis[0].character;
             record.timeMs = lbl_80691CE8;
@@ -2348,8 +2353,8 @@ void DrawNewRecordScreen(void) {
             record.name[2] = lbl_80690C48[2];
             record.name[3] = '\0';
             record.weather = WeatherIndex;
-            lapIconColor = lbl_80691CD4;
             color = (lbl_80690C6C.r << 24) | (lbl_80690C6C.g << 16) | (lbl_80690C6C.b << 8) | 0xFF;
+            iconColor = lbl_80691CD4;
         } else if (CourseDifficulty == 0) {
             record = BestLapRecordsNormal[CourseId];
         } else if (CourseDifficulty == 1) {
@@ -2364,14 +2369,15 @@ void DrawNewRecordScreen(void) {
         GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_APREV, GX_CA_A0, GX_CA_ZERO);
         GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
         GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-        ResultSpriteTable[record.character].color = lapIconColor;
-        ResultSpriteTable[record.character].x = lbl_80335294[3].x;
-        ResultSpriteTable[record.character].y = lbl_80335294[3].y;
-        ResultSpriteTable[record.character].flags ^= SPRITE_HIDDEN;
-        DrawTexturedQuad(&ResultSpriteTable[record.character]);
-        ResultSpriteTable[record.character].flags = SPRITE_HIDDEN;
+        index = record.character;
+        ResultSpriteTable[index].color = iconColor;
+        ResultSpriteTable[index].x = lbl_80335294[3].x;
+        ResultSpriteTable[index].y = lbl_80335294[3].y;
+        ResultSpriteTable[index].flags ^= SPRITE_HIDDEN;
+        DrawTexturedQuad(&ResultSpriteTable[index]);
+        ResultSpriteTable[index].flags = SPRITE_HIDDEN;
         sprintf(str, "%s", record.name);
-        if (color != 0xFFFFFFFF) {
+        if (color != -1) {
             DrawText(lbl_803352A4[3].x, lbl_803352A4[3].y, color, str);
         } else {
             DrawText(lbl_803352A4[3].x, lbl_803352A4[3].y, nameColor, str);
