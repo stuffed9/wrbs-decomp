@@ -47,6 +47,11 @@ Sections, in the order to try them:
   Right before the face test it was hundreds of lines worse, and no declaration place of `d0` or `dz` changed the asm at all.
 - **Locals for values that are computed before their stores**: `dx = a.x - b.x; dz = a.z - b.z; a.x = b.x; a.z = b.z;` where interleaving each store gave `lfsu` (CpuUpdateTargetNode).
   One load used for a store and a later sum is the same: `x = a[i].x; p->x = x; ... p->v = x + v;` (ApplyImpactVelocityToFragmentsMaybe).
+  So is a field read early and reused, many statements later, in a store back to it, where ours loads it again: `prev.x = bone->pos.x; d.x = target.x - prev.x; ... bone->pos.x = prev.x + c.x;`; `bone->pos.x += c.x` reloads even right after the first read (BuildRegularPose, 130 masked lines to 124, and 811 to 734 with registers).
+- **A call's float arguments computed together before the call (three chains interleaved), where ours computes and stores each argument in turn, are locals assigned before the call.**
+  Seen here: `hint.x = 1.5f * left.x + (-fwd.x - up.x); hint.y = ...; hint.z = ...;` then `SolveTwoBoneIkMaybe(..., hint.x, hint.y, hint.z)`, where the expressions written in the arguments were evaluated one by one (BuildRegularPose, 198 masked lines to 130); wrAnimData's IK calls use the same locals.
+- **An expression computed before an `if` or an inline `sqrtf` in the original, and after it in ours, is a statement placed before that block**: the scheduler never moves code across a branch.
+  Seen here: `dx -= spring * rel.x;` right after the `if`/`else` that sets `spring`, with `c.x = dx * k;` after the `sqrtf` blocks that compute `k`, where `c.x = (dx - spring * rel.x) * k;` computed the product late (BuildRegularPose, 243 to 222); `lim = crouchFrames / 15.0f; if (extraKey == 9) { lim = 1.0f - lim; ...` for a division the original does before the test.
 
 ## Named locals: add or remove
 
@@ -98,6 +103,9 @@ A named local ranks below every temp, so adding or removing one moves a value's 
 - **But a global's address in a saved register for only part of a function is a pointer local used there**, and the global everywhere else.
   Seen here: `JetSki* jetSki = &JetSkis[0];` for the lesson `switch` and `JetSkis[0].field` after it (TutorialCheckSuccessConditionsMaybe_800e5298, 280 to 44); `Camera* camera = Cameras;` at the top (UpdateTutDolphinAnimal, 352 to 55); `JetSki* player = &JetSkis[0];` kept across calls (CpuAdjustAimToAvoidPlayer, 66 to 0).
   Without the local, CSE keeps the addresses of two fields in two saved registers.
+- **A table's address built in the prologue (its `lis` scheduled before the `stwu`) for a table read only late in a long function is a pointer local initialized at its declaration**, as the first local.
+  Seen here: `const f32 (*chestSpring)[8] = lbl_8016FAA0;` (BuildRegularPose); without it the address was built at the first use.
+- **The object pointer copied right after it is computed (`add r25, r0, r5; ...; addi r30, r25, 0`), with the first fields read through the original register and the rest through the copy, is `Array[i]` written once more next to the pointer local**: `JetSki* jetSki = &JetSkis[playerId]; s32 skeleton = JetSkis[playerId].field;` (BuildRegularPose); CSE keeps the address in a temp and the local is its copy.
 - **A callee-saved register shared with a later temp means the value was a temp too**: `CpuBuoyArray[idx].field` at each use instead of `node = &CpuBuoyArray[idx]` (UpdateCpuRacingLineNodes).
 - **A short-lived pointer local can be wrong even when every load matches**: indexing `RaceContexts[racer].field` and `PadStatus[...]` at each use let the compiler share the address (PlayerControlJetSki, 42 to 11).
 - **A loop pointer and counter in each other's registers, with the same setup (`addi rP, rB, off; li rI, 0`), can be `p = &Array[i];` at the top of the body instead of `p = Array;` and `p++`.**

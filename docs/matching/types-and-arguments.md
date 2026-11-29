@@ -25,6 +25,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `DrawMaskedFrameBufCopy(s32 x, s32 y)` with `GXPosition2s16(x, y + 279)` matched; `s16 x, s16 y` stored the parameters as they are and sign-extended the sums (78 wrong lines to 14 on the try_variants scale, the rest is the frame).
 - **Signedness and width show in the compare**: `cmpwi` vs `cmplwi`, `extsb`/`extsh` vs `clrlwi`.
   Fix the declared type (of a parameter, a return value, a local, a field) before you add a cast (SMS).
+- **`lhz r0; cmpwi r0, N; mr rX, r0; ble L; li rX, N` is a `u16` read into an `s32` local, then a clamp into another local.**
+  Seen here: `len = table[c]; n = len; if (len > 30) { n = 30; }` (ComputeRiderLeanPoseBlendMaybe, 11 wrong lines to 6, frame-only); the clamp on the `u16` itself, as a ternary or an `if`, compared it with `cmplwi`, and `(s32)` casts in a ternary gave `cmpwi` with no copy.
 - **A bit test kept in a register and tested again compares like its type**: `rlwinm. r4, r3, 0, 22, 22` then a later `cmpwi r4, 0` is a signed bitfield; with a `u32` it is `cmplwi`.
   Seen here: `ButtonDownBitfield[0] & PAD_BUTTON_B` tested twice in CharacterCustomizeUpdate matched with `extern s32 ButtonDownBitfield[4]` (as wrAudioVisualizer.c declares it), 1 wrong line to 0, no other function of wrMainMenu changed.
 - **A color packed with `clrlslwi` and two `rlwimi` instead of three `slwi` and two `or` has `u8` components.**

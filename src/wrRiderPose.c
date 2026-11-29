@@ -57,9 +57,10 @@ static inline f32 AbsF(f32 x) {
     return x;
 }
 
-// TODO: nonmatching, 11 wrong lines: the original clamps the average length with cmpwi on a copy (ours
-// cmplwi; only a (s16) cast gets cmpwi), keeps speedLurchPhaseMaybe in a register for the final negation
-// (`*= -1` and `0 -` don't help), and its locals sit 16 bytes higher above the PAD_STACK.
+// TODO: nonmatching, frame-only (6 wrong lines): the inline sqrtf and AbsF temporaries sit 16 bytes lower than
+// the original's. The original has them right below unusedA and unusedB, and 16 more bytes below them, so
+// they are the temporaries of some inline expanded after the AbsF, not a declared local: PAD_STACK(16) stands
+// in for them (without it the frame is 0x60, not 0x70).
 void ComputeRiderLeanPoseBlendMaybe(s32 playerId, s32* keyA, s32* keyB, f32* blend, s32* extraKey, f32* extraBlend) {
     s32 unusedA;
     s32 unusedB;
@@ -67,8 +68,10 @@ void ComputeRiderLeanPoseBlendMaybe(s32 playerId, s32* keyA, s32* keyB, f32* ble
     f32 leanScale;
     f32 flat;
     f32 limit;
-    s32 idx;
     s32 n;
+    s32 idx;
+    s32 len;
+    s32 phase;
     f32 sample;
     PAD_STACK(16);
 
@@ -76,7 +79,11 @@ void ComputeRiderLeanPoseBlendMaybe(s32 playerId, s32* keyA, s32* keyB, f32* ble
         jetSki->sideSlipAvg.avg = jetSki->sideSlipMaybe;
     } else {
         idx = jetSki->sideSlipAvg.writeIdx;
-        n = lbl_8016F760[jetSki->character] > 30 ? 30 : lbl_8016F760[jetSki->character];
+        len = lbl_8016F760[jetSki->character];
+        n = len;
+        if (len > 30) {
+            n = 30;
+        }
         sample = jetSki->sideSlipMaybe / n;
         jetSki->sideSlipAvg.avg += sample - jetSki->sideSlipAvg.samples[idx];
         jetSki->sideSlipAvg.samples[idx++] = sample;
@@ -203,28 +210,25 @@ void ComputeRiderLeanPoseBlendMaybe(s32 playerId, s32* keyA, s32* keyB, f32* ble
         if (*extraBlend > 1.0f) {
             *extraBlend = 1.0f;
         }
-        if (jetSki->speedLurchPhaseMaybe < 0) {
-            jetSki->speedLurchPhaseMaybe++;
-        } else if (jetSki->avgSpeed > 0.8f * lbl_80692FC4 && jetSki->speedLurchPhaseMaybe < 20) {
-            jetSki->speedLurchPhaseMaybe++;
-        } else if (jetSki->speedLurchPhaseMaybe > 5) {
+        phase = jetSki->speedLurchPhaseMaybe;
+        if (phase < 0) {
+            jetSki->speedLurchPhaseMaybe = phase + 1;
+        } else if (jetSki->avgSpeed > 0.8f * lbl_80692FC4 && phase < 20) {
+            jetSki->speedLurchPhaseMaybe = phase + 1;
+        } else if (phase > 5) {
             jetSki->speedLurchPhaseMaybe = -5;
         } else {
-            jetSki->speedLurchPhaseMaybe = -jetSki->speedLurchPhaseMaybe;
+            jetSki->speedLurchPhaseMaybe = -phase;
         }
     }
 }
 
-// TODO: nonmatching, 4 wrong lines: the original builds the JetSkis address for the loop pointer with one addi
-// (ours adds an mr), and steps the camera pointer before `other`. Tried: `other = &JetSkis[i]` in the loop, the
-// increments swapped or in the for init, a Camera pointer local, rewrite_search.
 void UpdateLookAtNearestRacerMaybe(s32 playerId) {
     Vec forward;
     Vec nearest;
     Vec toOther;
     Vec cross;
     JetSki* jetSki = &JetSkis[playerId];
-    JetSki* other;
     s32 i;
     f32 dist;
     f32 nearestDist = 1000.0f;
@@ -245,10 +249,9 @@ void UpdateLookAtNearestRacerMaybe(s32 playerId) {
         }
     }
     if (jetSki->lookAtRacerState == 0) {
-        other = JetSkis;
-        for (i = 0; i < NumCharactersInRace; other++, i++) {
+        for (i = 0; i < NumCharactersInRace; i++) {
             if (Cameras[playerId].racerCatchingUp[i]) {
-                VEC3_SUB(toOther, other->position, jetSki->position);
+                VEC3_SUB(toOther, JetSkis[i].position, jetSki->position);
                 dist = VECMag(&toOther);
                 if (dist < nearestDist) {
                     nearestDist = dist;
@@ -358,19 +361,27 @@ f32 ApplyRiderBobMaybe(s32 playerId, f32 vel) {
 
 #define DIMS lbl_805A4640.dims[skeleton]
 
-// TODO: nonmatching. Same length as the original, about 350 lines differ with registers and stack offsets
-// masked. The frame is 0xC8 bytes smaller than the original's (about 0x60 bytes below the sqrtf temporaries
-// and 0x70 between the BoneFrame temporaries and the key locals are unexplained), the original keeps two
-// copies of the jetSki pointer (r25 for the skeleton and the first isCpuControlled test, r30 after), and
-// several blocks are scheduled differently.
+// TODO: nonmatching, 89 lines differ with registers and stack offsets masked, all scheduling and
+// registers (same instructions); left: the chest spring before and after ApplyRiderBobMaybe and the arm
+// IK setup are scheduled differently (the y, z, x orders of the shoulders and of the leg cross product
+// are what scored best), and the frame is 0x38 bytes short at its bottom (below the inline
+// sqrtf and AbsF temporaries, so not a declared local).
+// The eight Vec locals fill the original's 0x70 bytes between the BoneFrame temporaries and the keys with
+// the four scalars that keep a slot; rel, rest and mid0..mid2 as Vec also improve the registers, side,
+// prevChest and hint0 are only fillers. The stiffness and upScale ternaries each add 4 bytes there (8 too
+// many) but improve the registers (540 to 491 wrong lines with stack offsets masked), so one of the fillers
+// or of those ternaries is probably wrong. hint1 as a Vec makes the arm IK worse (136).
+// The leg loop keeps the inline sqrtf's copy only with one named sum (written twice it matches), and the
+// root of the forward and left lengths needs a reused local.
 void BuildRegularPose(s32 playerId, PoseSlot* slot) {
+    const f32 (*chestSpring)[8] = lbl_8016FAA0; // the original sets its address up first
     f32 blend;
     f32 extraBlend;
     s32 keyA;
     s32 keyB;
     s32 extraKey;
     JetSki* jetSki = &JetSkis[playerId];
-    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
+    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;
     AnimData* anim = RiderAnimSets[skeleton][ANIM_JANKY];
     AnimFrame* frames;
     AnimFrame* frameA;
@@ -400,6 +411,9 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     f32 invStiffness;
     f32 gain;
     f32 keep;
+    f32 lookBlend;
+    Vec side;
+    Vec prevChest;
     f32 vertSway;
     f32 dotUp;
     f32 dotFwd;
@@ -419,30 +433,18 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     f32 cy;
     f32 cz;
     f32 lim;
-    f32 mid0x;
-    f32 mid0y;
-    f32 mid0z;
-    f32 mid1x;
-    f32 mid1y;
-    f32 mid1z;
-    f32 mid2x;
-    f32 mid2y;
-    f32 mid2z;
-    f32 restX;
-    f32 restY;
-    f32 restZ;
-    f32 relX;
-    f32 relY;
-    f32 relZ;
+    Vec mid0;
+    Vec mid1;
+    Vec mid2;
+    Vec rest;
+    Vec rel;
     f32 restLen;
     f32 len;
     f32 unusedLen; // computed, then not used
     f32 spring;
     f32 follow;
     f32 lift;
-    f32 hint0x;
-    f32 hint0y;
-    f32 hint0z;
+    Vec hint0;
     f32 hint1x;
     f32 hint1y;
     f32 hint1z;
@@ -450,13 +452,9 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     f32 baseY;
     f32 baseZ;
     f32 maxLenSq;
-    f32 fwdLenSq;
-    f32 leftLenSq;
     f32 upScale;
     f32 sinA;
     f32 cosA;
-    f32 ax;
-    f32 az;
     f32 k;
 
     ComputeRiderLeanPoseBlendMaybe(playerId, &keyA, &keyB, &blend, &extraKey, &extraBlend);
@@ -485,19 +483,13 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
 
     speed = sqrtf(jetSki->velocity.x * jetSki->velocity.x + jetSki->velocity.z * jetSki->velocity.z);
     minSpeed = 5.0f * AbsF(jetSki->leftDir.y);
-    if (speed <= minSpeed) {
-        speed = minSpeed;
-    }
+    speed = speed > minSpeed ? speed : minSpeed;
     if (jetSki->crouchFrames != 0) {
         speed += KMH_TO_UNITS(2.0f) * jetSki->crouchFrames;
     } else {
         speed += KMH_TO_UNITS(2.0) * fabs(jetSki->shoulderLeanCounter);
     }
-    if (speed >= KMH_TO_UNITS(20.0f)) {
-        yawBlend = 1.0f;
-    } else {
-        yawBlend = speed / KMH_TO_UNITS(20.0f);
-    }
+    yawBlend = speed >= KMH_TO_UNITS(20.0f) ? 1.0f : speed / KMH_TO_UNITS(20.0f);
     if (yawBlend < 1.0f) {
         t = 5.0f * yawBlend;
         if (t > 1.0f) {
@@ -530,11 +522,7 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     VEC3_SET(slot->bones[19].up, jetSki->upDir);
     BLEND_KEY_POSES(17);
 
-    if (lbl_8016F7B0[jetSki->character] < 250.0f) {
-        stiffness = 5.0f * (25.0f + (250.0f - lbl_8016F7B0[jetSki->character]));
-    } else {
-        stiffness = 125.0f;
-    }
+    stiffness = lbl_8016F7B0[jetSki->character] < 250.0f ? 5.0f * (25.0f + (250.0f - lbl_8016F7B0[jetSki->character])) : 125.0f;
 
     // The chest relative to the hands, in three poses
     bone0 = &slot->bones[0];
@@ -548,18 +536,18 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     BLEND_KEY_POSES(6);
     BLEND_KEY_POSES(0);
     BLEND_KEY_POSES(3);
-    mid0x = bone6->pos.x - 0.5 * (bone0->pos.x + bone3->pos.x);
-    mid0y = bone6->pos.y - 0.5 * (bone0->pos.y + bone3->pos.y);
-    mid0z = bone6->pos.z - 0.5 * (bone0->pos.z + bone3->pos.z);
+    mid0.x = bone6->pos.x - 0.5 * (bone0->pos.x + bone3->pos.x);
+    mid0.y = bone6->pos.y - 0.5 * (bone0->pos.y + bone3->pos.y);
+    mid0.z = bone6->pos.z - 0.5 * (bone0->pos.z + bone3->pos.z);
     extraKey = 9;
     extraBlend = 1.0f;
     blend = 0.0f;
     BLEND_KEY_POSES(6);
     BLEND_KEY_POSES(0);
     BLEND_KEY_POSES(3);
-    mid1x = bone6->pos.x - 0.5 * (bone0->pos.x + bone3->pos.x);
-    mid1y = bone6->pos.y - 0.5 * (bone0->pos.y + bone3->pos.y);
-    mid1z = bone6->pos.z - 0.5 * (bone0->pos.z + bone3->pos.z);
+    mid1.x = bone6->pos.x - 0.5 * (bone0->pos.x + bone3->pos.x);
+    mid1.y = bone6->pos.y - 0.5 * (bone0->pos.y + bone3->pos.y);
+    mid1.z = bone6->pos.z - 0.5 * (bone0->pos.z + bone3->pos.z);
     extraKey = savedExtraKey;
     blend = savedBlend;
     extraBlend = jetSki->numSubmergedHullPoints * 0.125f * jetSki->curSpeed / KMH_TO_UNITS(120.0f);
@@ -572,9 +560,9 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     }
     extraKey = 9;
     BLEND_KEY_POSES(6);
-    mid2x = bone6->pos.x - 0.5 * (bone0->pos.x + bone3->pos.x);
-    mid2y = bone6->pos.y - 0.5 * (bone0->pos.y + bone3->pos.y);
-    mid2z = bone6->pos.z - 0.5 * (bone0->pos.z + bone3->pos.z);
+    mid2.x = bone6->pos.x - 0.5 * (bone0->pos.x + bone3->pos.x);
+    mid2.y = bone6->pos.y - 0.5 * (bone0->pos.y + bone3->pos.y);
+    mid2.z = bone6->pos.z - 0.5 * (bone0->pos.z + bone3->pos.z);
     extraKey = savedExtraKey;
     extraBlend = savedExtraBlend;
     blend = savedBlend;
@@ -583,40 +571,45 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
 
     // The chest follows riderJoints[4] like a spring
     chestPos = &jetSki->riderJoints[4].pos;
+    gain = 20.0f * chestSpring[0][jetSki->character] / stiffness;
     invStiffness = 250.0f / stiffness;
-    restX = jetSki->riderJoints[4].pos.x - 0.5 * (jetSki->riderJoints[11].pos.x + jetSki->riderJoints[19].pos.x);
-    restY = jetSki->riderJoints[4].pos.y - 0.5 * (jetSki->riderJoints[11].pos.y + jetSki->riderJoints[19].pos.y);
-    restZ = jetSki->riderJoints[4].pos.z - 0.5 * (jetSki->riderJoints[11].pos.z + jetSki->riderJoints[19].pos.z);
-    gain = 20.0f * lbl_8016FAA0[0][jetSki->character] / stiffness;
-    sx = gain * (mid2x - restX) +
+    rest.x = jetSki->riderJoints[4].pos.x - 0.5 * (jetSki->riderJoints[11].pos.x + jetSki->riderJoints[19].pos.x);
+    rest.y = jetSki->riderJoints[4].pos.y - 0.5 * (jetSki->riderJoints[11].pos.y + jetSki->riderJoints[19].pos.y);
+    rest.z = jetSki->riderJoints[4].pos.z - 0.5 * (jetSki->riderJoints[11].pos.z + jetSki->riderJoints[19].pos.z);
+    sx = gain * (mid2.x - rest.x) +
          (jetSki->riderJoints[4].delta.x + invStiffness * ((slot->bones[19].pos.x - jetSki->riderJoints[21].pos.x) - jetSki->riderJoints[21].delta.x));
-    sy = gain * (mid2y - restY) +
+    sy = gain * (mid2.y - rest.y) +
          (jetSki->riderJoints[4].delta.y + invStiffness * ((slot->bones[19].pos.y - jetSki->riderJoints[21].pos.y) - jetSki->riderJoints[21].delta.y));
-    sz = gain * (mid2z - restZ) +
+    sz = gain * (mid2.z - rest.z) +
          (jetSki->riderJoints[4].delta.z + invStiffness * ((slot->bones[19].pos.z - jetSki->riderJoints[21].pos.z) - jetSki->riderJoints[21].delta.z));
     sy = ApplyRiderBobMaybe(playerId, sy);
-    follow = lbl_8016FAA0[1][jetSki->character];
-    restLen = restX * restX + restY * restY + restZ * restZ;
-    dx = (chestPos->x + (0.1f * sx + 0.9f * (slot->bones[6].pos.x - jetSki->riderJoints[4].pos.x))) - bone6->pos.x;
-    dy = (chestPos->y + (sy * follow + (slot->bones[6].pos.y - jetSki->riderJoints[4].pos.y) * (1.0f - follow))) - bone6->pos.y;
-    dz = (chestPos->z + (0.1f * sz + 0.9f * (slot->bones[6].pos.z - jetSki->riderJoints[4].pos.z))) - bone6->pos.z;
-    relX = (bone6->pos.x + dx) - 0.5 * (bone0->pos.x + bone3->pos.x);
-    relY = (bone6->pos.y + dy) - 0.5 * (bone0->pos.y + bone3->pos.y);
-    relZ = (bone6->pos.z + dz) - 0.5 * (bone0->pos.z + bone3->pos.z);
-    restLen = sqrtf(restLen);
-    len = sqrtf(relX * relX + relY * relY + relZ * relZ);
-    unusedLen = sqrtf(mid2x * mid2x + mid2y * mid2y + mid2z * mid2z);
+    follow = chestSpring[1][jetSki->character];
+    prevChest.x = bone6->pos.x;
+    prevChest.y = bone6->pos.y;
+    prevChest.z = bone6->pos.z;
+    dx = (chestPos->x + (0.1f * sx + 0.9f * (slot->bones[6].pos.x - jetSki->riderJoints[4].pos.x))) - prevChest.x;
+    dy = (chestPos->y + (sy * follow + (slot->bones[6].pos.y - jetSki->riderJoints[4].pos.y) * (1.0f - follow))) - prevChest.y;
+    dz = (chestPos->z + (0.1f * sz + 0.9f * (slot->bones[6].pos.z - jetSki->riderJoints[4].pos.z))) - prevChest.z;
+    rel.x = (prevChest.x + dx) - 0.5 * (bone0->pos.x + bone3->pos.x);
+    rel.y = (prevChest.y + dy) - 0.5 * (bone0->pos.y + bone3->pos.y);
+    rel.z = (prevChest.z + dz) - 0.5 * (bone0->pos.z + bone3->pos.z);
+    restLen = sqrtf(rest.x * rest.x + rest.y * rest.y + rest.z * rest.z);
+    len = sqrtf(rel.x * rel.x + rel.y * rel.y + rel.z * rel.z);
+    unusedLen = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);
     t = len - restLen;
     if (t <= 0.0f) {
         spring = t * (t * (-0.1f * (1.0f - lbl_8016F7F0[jetSki->character]))) / len;
     } else {
         spring = t * (t * (0.2f * (1.0f - lbl_8016F7D0[jetSki->character]))) / len;
     }
-    t = lbl_8016F810[jetSki->character] * sqrtf(mid1x * mid1x + mid1y * mid1y + mid1z * mid1z);
+    dx -= spring * rel.x;
+    dy -= spring * rel.y;
+    dz -= spring * rel.z;
+    t = lbl_8016F810[jetSki->character] * sqrtf(mid1.x * mid1.x + mid1.y * mid1.y + mid1.z * mid1.z);
     if (len < t) {
         k = len / t;
     } else {
-        t = 1.2f * sqrtf(mid0x * mid0x + mid0y * mid0y + mid0z * mid0z);
+        t = 1.2f * sqrtf(mid0.x * mid0.x + mid0.y * mid0.y + mid0.z * mid0.z);
         if (len > t) {
             k = t / len;
         } else {
@@ -624,22 +617,23 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
         }
     }
     k = k * k * (1.0 - 0.4f * fabsf(jetSki->sideSlipMaybe));
-    ox = (dx - spring * relX) * k;
-    oy = (dy - spring * relY) * k;
-    oz = (dz - spring * relZ) * k;
+    cx = dx * k;
+    cy = dy * k;
+    cz = dz * k;
+    lim = jetSki->crouchFrames / 15.0f;
     if (extraKey == 9) {
-        lim = 1.0f - jetSki->crouchFrames / 15.0f;
+        lim = 1.0f - lim;
         if (lim < 0.2f) {
             lim = 0.2f;
         }
     } else {
         lim = 1.0f;
     }
-    cx = ox > KMH_TO_UNITS(20.0f) ? KMH_TO_UNITS(20.0f) : ox < -KMH_TO_UNITS(20.0f) ? -KMH_TO_UNITS(20.0f) : ox;
-    cy = oy > lim * lbl_8016FAA0[2][jetSki->character]     ? lim * lbl_8016FAA0[2][jetSki->character]
-       : oy < -lim * lbl_8016FAA0[2][jetSki->character] ? -lim * lbl_8016FAA0[2][jetSki->character]
-                                                         : oy;
-    cz = oz > KMH_TO_UNITS(20.0f) ? KMH_TO_UNITS(20.0f) : oz < -KMH_TO_UNITS(20.0f) ? -KMH_TO_UNITS(20.0f) : oz;
+    cx = cx > KMH_TO_UNITS(20.0f) ? KMH_TO_UNITS(20.0f) : cx < -KMH_TO_UNITS(20.0f) ? -KMH_TO_UNITS(20.0f) : cx;
+    cy = cy > lim * chestSpring[2][jetSki->character]     ? lim * chestSpring[2][jetSki->character]
+       : cy < -lim * chestSpring[2][jetSki->character] ? -lim * chestSpring[2][jetSki->character]
+                                                         : cy;
+    cz = cz > KMH_TO_UNITS(20.0f) ? KMH_TO_UNITS(20.0f) : cz < -KMH_TO_UNITS(20.0f) ? -KMH_TO_UNITS(20.0f) : cz;
     len = sqrtf(cx * cx + cy * cy + cz * cz);
     if (len > KMH_TO_UNITS(60.0f)) {
         t = KMH_TO_UNITS(60.0f) / len;
@@ -647,9 +641,9 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
         cy *= t;
         cz *= t;
     }
-    bone6->pos.x += cx;
-    bone6->pos.y += cy;
-    bone6->pos.z += cz;
+    bone6->pos.x = prevChest.x + cx;
+    bone6->pos.y = prevChest.y + cy;
+    bone6->pos.z = prevChest.z + cz;
 
     t = 1.0f - lbl_8016F850[jetSki->character];
     dx = (slot->bones[17].pos.x + cx * t) - slot->bones[18].pos.x;
@@ -669,8 +663,8 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     BLEND_KEY_POSES_YAW(7);
     VEC3_SET(slot->bones[7].pos, slot->bones[6].pos);
     VEC3_ADD_SCALED(slot->bones[17].pos, slot->bones[18].pos, slot->bones[18].dir, DIMS.unk38);
-    dy = 0.4f * jetSki->smthLeftRightTurnVector.y - jetSki->throttleForwardComponent.y;
     dx = 0.4f * jetSki->smthLeftRightTurnVector.x - jetSki->throttleForwardComponent.x;
+    dy = 0.4f * jetSki->smthLeftRightTurnVector.y - jetSki->throttleForwardComponent.y;
     dz = 0.4f * jetSki->smthLeftRightTurnVector.z - jetSki->throttleForwardComponent.z;
     ox = jetSki->upDir.z * dy - jetSki->upDir.y * dz;
     oy = jetSki->upDir.x * dz - jetSki->upDir.z * dx;
@@ -686,18 +680,18 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     BLEND_KEY_POSES(4);
 
     // The arms: the shoulders on each side of the chest, then the elbows from IK
-    hint0x = slot->bones[1].pos.x - 0.5 * (slot->bones[2].pos.x + slot->bones[0].pos.x);
-    hint0y = slot->bones[1].pos.y - 0.5 * (slot->bones[2].pos.y + slot->bones[0].pos.y);
-    hint0z = slot->bones[1].pos.z - 0.5 * (slot->bones[2].pos.z + slot->bones[0].pos.z);
     hint1x = slot->bones[4].pos.x - 0.5 * (slot->bones[5].pos.x + slot->bones[3].pos.x);
     hint1y = slot->bones[4].pos.y - 0.5 * (slot->bones[5].pos.y + slot->bones[3].pos.y);
     hint1z = slot->bones[4].pos.z - 0.5 * (slot->bones[5].pos.z + slot->bones[3].pos.z);
-    baseX = slot->bones[6].pos.x + slot->bones[6].dir.x * DIMS.unk14;
+    hint0.x = slot->bones[1].pos.x - 0.5 * (slot->bones[2].pos.x + slot->bones[0].pos.x);
+    hint0.y = slot->bones[1].pos.y - 0.5 * (slot->bones[2].pos.y + slot->bones[0].pos.y);
+    hint0.z = slot->bones[1].pos.z - 0.5 * (slot->bones[2].pos.z + slot->bones[0].pos.z);
     baseY = slot->bones[6].pos.y + slot->bones[6].dir.y * DIMS.unk14;
     baseZ = slot->bones[6].pos.z + slot->bones[6].dir.z * DIMS.unk14;
-    sx = DIMS.unk18 * (slot->bones[6].up.y * slot->bones[6].dir.z - slot->bones[6].up.z * slot->bones[6].dir.y);
+    baseX = slot->bones[6].pos.x + slot->bones[6].dir.x * DIMS.unk14;
     sy = DIMS.unk18 * (slot->bones[6].up.z * slot->bones[6].dir.x - slot->bones[6].up.x * slot->bones[6].dir.z);
     sz = DIMS.unk18 * (slot->bones[6].up.x * slot->bones[6].dir.y - slot->bones[6].up.y * slot->bones[6].dir.x);
+    sx = DIMS.unk18 * (slot->bones[6].up.y * slot->bones[6].dir.z - slot->bones[6].up.z * slot->bones[6].dir.y);
     slot->bones[2].pos.x = baseX + sx;
     slot->bones[2].pos.y = baseY + sy;
     slot->bones[2].pos.z = baseZ + sz;
@@ -706,7 +700,7 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     slot->bones[5].pos.z = baseZ - sz;
     SolveTwoBoneIkMaybe(&slot->bones[1].pos.x, &slot->bones[1].pos.y, &slot->bones[1].pos.z, slot->bones[2].pos.x,
                         slot->bones[2].pos.y, slot->bones[2].pos.z, slot->bones[0].pos.x, slot->bones[0].pos.y,
-                        slot->bones[0].pos.z, DIMS.unk2C * DIMS.unk2C, DIMS.unk30 * DIMS.unk30, hint0x, hint0y, hint0z);
+                        slot->bones[0].pos.z, DIMS.unk2C * DIMS.unk2C, DIMS.unk30 * DIMS.unk30, hint0.x, hint0.y, hint0.z);
     SolveTwoBoneIkMaybe(&slot->bones[4].pos.x, &slot->bones[4].pos.y, &slot->bones[4].pos.z, slot->bones[5].pos.x,
                         slot->bones[5].pos.y, slot->bones[5].pos.z, slot->bones[3].pos.x, slot->bones[3].pos.y,
                         slot->bones[3].pos.z, DIMS.unk2C * DIMS.unk2C, DIMS.unk30 * DIMS.unk30, hint1x, hint1y, hint1z);
@@ -778,9 +772,8 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
         dx = slot->bones[13].pos.x - slot->bones[11].pos.x;
         dy = slot->bones[13].pos.y - slot->bones[11].pos.y;
         dz = slot->bones[13].pos.z - slot->bones[11].pos.z;
-        len = dx * dx + dy * dy + dz * dz;
-        if (len > maxLenSq) {
-            t = (DIMS.unk24 + DIMS.unk20) / sqrtf(len);
+        if (dx * dx + dy * dy + dz * dz > maxLenSq) {
+            t = (DIMS.unk24 + DIMS.unk20) / sqrtf(dx * dx + dy * dy + dz * dz);
             slot->bones[13].pos.x = slot->bones[11].pos.x + t * dx;
             slot->bones[13].pos.y = slot->bones[11].pos.y + t * dy;
             slot->bones[13].pos.z = slot->bones[11].pos.z + t * dz;
@@ -788,9 +781,8 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
         dx = slot->bones[16].pos.x - slot->bones[14].pos.x;
         dy = slot->bones[16].pos.y - slot->bones[14].pos.y;
         dz = slot->bones[16].pos.z - slot->bones[14].pos.z;
-        len = dx * dx + dy * dy + dz * dz;
-        if (len > maxLenSq) {
-            t = (DIMS.unk24 + DIMS.unk20) / sqrtf(len);
+        if (dx * dx + dy * dy + dz * dz > maxLenSq) {
+            t = (DIMS.unk24 + DIMS.unk20) / sqrtf(dx * dx + dy * dy + dz * dz);
             slot->bones[16].pos.x = slot->bones[14].pos.x + t * dx;
             slot->bones[16].pos.y = slot->bones[14].pos.y + t * dy;
             slot->bones[16].pos.z = slot->bones[14].pos.z + t * dz;
@@ -833,28 +825,23 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     slot->bones[8].dir.x = t * dx;
     slot->bones[8].dir.y = t * dy;
     slot->bones[8].dir.z = t * dz;
-    dx = slot->bones[13].pos.x - slot->bones[8].pos.x;
-    dy = slot->bones[13].pos.y - slot->bones[8].pos.y;
-    dz = slot->bones[13].pos.z - slot->bones[8].pos.z;
-    ox = slot->bones[16].pos.x - slot->bones[8].pos.x;
-    oy = slot->bones[16].pos.y - slot->bones[8].pos.y;
-    oz = slot->bones[16].pos.z - slot->bones[8].pos.z;
-    rx = oz * dy - oy * dz;
-    ry = ox * dz - oz * dx;
-    rz = oy * dx - ox * dy;
+    rx = (slot->bones[16].pos.z - slot->bones[8].pos.z) * (slot->bones[13].pos.y - slot->bones[8].pos.y) - (slot->bones[16].pos.y - slot->bones[8].pos.y) * (slot->bones[13].pos.z - slot->bones[8].pos.z);
+    ry = (slot->bones[16].pos.x - slot->bones[8].pos.x) * (slot->bones[13].pos.z - slot->bones[8].pos.z) - (slot->bones[16].pos.z - slot->bones[8].pos.z) * (slot->bones[13].pos.x - slot->bones[8].pos.x);
+    rz = (slot->bones[16].pos.y - slot->bones[8].pos.y) * (slot->bones[13].pos.x - slot->bones[8].pos.x) - (slot->bones[16].pos.x - slot->bones[8].pos.x) * (slot->bones[13].pos.y - slot->bones[8].pos.y);
     t = 1.0f / sqrtf(rx * rx + ry * ry + rz * rz);
     slot->bones[8].up.x = t * rx;
     slot->bones[8].up.y = t * ry;
     slot->bones[8].up.z = t * rz;
     if (jetSki->riderJoints[8].mode == 2) {
-        boneA = &slot->bones[12];
         boneB = &slot->bones[13];
+        boneA = &slot->bones[12];
         boneC = &slot->bones[11];
+        hint0.x = 1.5f * jetSki->leftDir.x + (-jetSki->forwardDir.x - jetSki->upDir.x);
+        hint0.y = 1.5f * jetSki->leftDir.y + (-jetSki->forwardDir.y - jetSki->upDir.y);
+        hint0.z = 1.5f * jetSki->leftDir.z + (-jetSki->forwardDir.z - jetSki->upDir.z);
         SolveTwoBoneIkMaybe(&boneA->pos.x, &boneA->pos.y, &boneA->pos.z, boneB->pos.x, boneB->pos.y, boneB->pos.z,
                             boneC->pos.x, boneC->pos.y, boneC->pos.z, DIMS.unk20 * DIMS.unk20, DIMS.unk24 * DIMS.unk24,
-                            1.5f * jetSki->leftDir.x + (-jetSki->forwardDir.x - jetSki->upDir.x),
-                            1.5f * jetSki->leftDir.y + (-jetSki->forwardDir.y - jetSki->upDir.y),
-                            1.5f * jetSki->leftDir.z + (-jetSki->forwardDir.z - jetSki->upDir.z));
+                            hint0.x, hint0.y, hint0.z);
         VEC3_SUB(boneB->dir, boneA->pos, boneB->pos);
         VEC3_SET(boneB->up, jetSki->forwardDir);
         OrthonormalizeBoneFrame(boneB);
@@ -867,14 +854,15 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
         BLEND_KEY_POSES(11);
     }
     if (jetSki->riderJoints[16].mode == 3) {
-        boneA = &slot->bones[15];
         boneB = &slot->bones[16];
+        boneA = &slot->bones[15];
         boneC = &slot->bones[14];
+        hint1x = (-jetSki->forwardDir.x - jetSki->upDir.x) - 1.5f * jetSki->leftDir.x;
+        hint1y = (-jetSki->forwardDir.y - jetSki->upDir.y) - 1.5f * jetSki->leftDir.y;
+        hint1z = (-jetSki->forwardDir.z - jetSki->upDir.z) - 1.5f * jetSki->leftDir.z;
         SolveTwoBoneIkMaybe(&boneA->pos.x, &boneA->pos.y, &boneA->pos.z, boneB->pos.x, boneB->pos.y, boneB->pos.z,
                             boneC->pos.x, boneC->pos.y, boneC->pos.z, DIMS.unk20 * DIMS.unk20, DIMS.unk24 * DIMS.unk24,
-                            (-jetSki->forwardDir.x - jetSki->upDir.x) - 1.5f * jetSki->leftDir.x,
-                            (-jetSki->forwardDir.y - jetSki->upDir.y) - 1.5f * jetSki->leftDir.y,
-                            (-jetSki->forwardDir.z - jetSki->upDir.z) - 1.5f * jetSki->leftDir.z);
+                            hint1x, hint1y, hint1z);
         VEC3_SUB(boneB->dir, boneA->pos, boneB->pos);
         VEC3_SET(boneB->up, jetSki->forwardDir);
         OrthonormalizeBoneFrame(boneB);
@@ -900,17 +888,13 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     VEC3_ADD_SCALED(bone10->pos, bone9->pos, bone9->dir, DIMS.unk4);
     if (extraKey != 14) {
         angle = roundToInt(1.2f * jetSki->smoothedStickX) + 0x400;
-        fwdLenSq = jetSki->forwardDir.x * jetSki->forwardDir.x + jetSki->forwardDir.z * jetSki->forwardDir.z;
-        leftLenSq = jetSki->leftDir.x * jetSki->leftDir.x + jetSki->leftDir.z * jetSki->leftDir.z;
-        if (jetSki->upDir.y > 0.0f) {
-            upScale = 0.1f;
-        } else {
-            upScale = 1.0f;
-        }
-        if (AbsF(fwdLenSq) > 0.0001f) {
-            if (AbsF(leftLenSq) > 0.0001f) {
-                sinA = SinTable[angle & 0xFFF] / sqrtf(fwdLenSq);
-                cosA = SinTable[(angle + 0x400) & 0xFFF] / sqrtf(leftLenSq);
+        k = jetSki->forwardDir.x * jetSki->forwardDir.x + jetSki->forwardDir.z * jetSki->forwardDir.z;
+        t = jetSki->leftDir.x * jetSki->leftDir.x + jetSki->leftDir.z * jetSki->leftDir.z;
+        upScale = jetSki->upDir.y > 0.0f ? 0.1f : 1.0f;
+        if (AbsF(k) > 0.0001f) {
+            if (AbsF(t) > 0.0001f) {
+                sinA = SinTable[angle & 0xFFF] / sqrtf(k);
+                cosA = SinTable[(angle + 0x400) & 0xFFF] / sqrtf(t);
                 bone10->dir.x = sinA * jetSki->forwardDir.x + cosA * jetSki->leftDir.x;
                 bone10->dir.y = upScale * (sinA * jetSki->forwardDir.y + cosA * jetSki->leftDir.y);
                 bone10->dir.z = sinA * jetSki->forwardDir.z + cosA * jetSki->leftDir.z;
@@ -922,27 +906,28 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
         }
     }
     if (!jetSki->isCpuControlled && jetSki->lookAtRacerState != 0 && jetSki->lookAtRacerState != 4) {
-        t = (f32)jetSki->lookAtRacerTimer / (f32)lbl_8016F900[jetSki->character];
-        if (t > 1.0f) {
-            t = 1.0f;
+        lookBlend = (f32)jetSki->lookAtRacerTimer / (f32)lbl_8016F900[jetSki->character];
+        if (lookBlend > 1.0f) {
+            lookBlend = 1.0f;
         }
-        keep = 1.0f - t;
+        keep = 1.0f - lookBlend;
         if (jetSki->lookAtRacerState > 0) {
-            t = -t;
+            lookBlend = -lookBlend;
         }
         OrthonormalizeBoneFrame(bone8);
-        rx = bone8->up.y * bone8->dir.z - bone8->up.z * bone8->dir.y;
-        rz = bone8->up.x * bone8->dir.y - bone8->up.y * bone8->dir.x;
+        side.x = bone8->up.y * bone8->dir.z - bone8->up.z * bone8->dir.y;
+        side.y = bone8->up.z * bone8->dir.x - bone8->up.x * bone8->dir.z;
+        side.z = bone8->up.x * bone8->dir.y - bone8->up.y * bone8->dir.x;
         if (jetSki->lookAtRacerState > 0) {
-            ax = rx - bone10->dir.x * lbl_8016F8E0[jetSki->character];
-            az = rz - bone10->dir.z * lbl_8016F8E0[jetSki->character];
+            side.x -= bone10->dir.x * lbl_8016F8E0[jetSki->character];
+            side.z -= bone10->dir.z * lbl_8016F8E0[jetSki->character];
         } else {
-            ax = rx + bone10->dir.x * lbl_8016F8E0[jetSki->character];
-            az = rz + bone10->dir.z * lbl_8016F8E0[jetSki->character];
+            side.x += bone10->dir.x * lbl_8016F8E0[jetSki->character];
+            side.z += bone10->dir.z * lbl_8016F8E0[jetSki->character];
         }
-        bone10->dir.x = keep * bone10->dir.x - t * ax;
-        bone10->dir.y = keep * bone10->dir.y - t * (bone8->up.z * bone8->dir.x - bone8->up.x * bone8->dir.z);
-        bone10->dir.z = keep * bone10->dir.z - t * az;
+        bone10->dir.x = keep * bone10->dir.x - lookBlend * side.x;
+        bone10->dir.y = keep * bone10->dir.y - lookBlend * side.y;
+        bone10->dir.z = keep * bone10->dir.z - lookBlend * side.z;
         OrthonormalizeBoneFrame(bone10);
     }
 }
