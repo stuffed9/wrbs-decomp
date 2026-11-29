@@ -60,6 +60,11 @@ What reserves a slot:
 - **Float locals** change the frame: a float expression split into locals (`ax = 3*x; ...`) can add stack slots; that, not padding, fixed UpdateRumbleFromImpacts' frame.
   Seen here: `yaw = (4096 / 360.0f) * (...)` as `f32` locals, then `SinTable[(s32)yaw & 0xFFF]`, made the frame 8 bytes short and scheduled the conversions in another order; `s32` degree locals with `(s32)((4096 / 360.0f) * yawDeg)` written at each use matched, because the int-to-float slots are then laid out in the order of the uses (`dist`, yaw, pitch) (UpdateFireworks, 170 wrong lines to 0).
   A 2-argument inline `RandRange(min, max)` also fixed that frame (170 to 34), but it loaded `max` before the `rand()` call, which the original doesn't: a frame fix alone is not evidence for a helper.
+- **A `Vec` local keeps its slot even when all its members live in registers**, so three `f32` locals for a vector can leave the frame short.
+  Seen here: MTXLookAt2 was 8 bytes short (0x38 against 0x40) with `f32 rx, ry, rz` for the right vector, and `Vec right` with `right.x`... matched with the same instructions; the SDK's `C_MTXLookAt` has a `Vec vRight` too.
+  The same for BuildAxisAngleRotationMtx's normalized axis made it worse: its frame already matched with `f32` locals.
+- **Not solved: a frame 8 bytes short whose registers match, where every 4 bytes added back rotate the saved GPRs.**
+  Seen here: PasswordEntryUpdate without its `DecodePassword` inline; `PAD_STACK(4)`, an unused local, a used local or a second inline all rotated r29-r31, and its `TODO` lists what was tried.
 - **A named local that only holds an inline's result until one use keeps a slot**: copy propagation replaces its use with the result, as for the copies above.
   Seen here: `spinA = sqrtf(...); ... spin = spinA + spinB;` made the frame 8 bytes too big with every instruction right; `spin = sqrtf(...); ... spin += sqrtf(...);` matched, and so did the rider anchor's `oldPos` and `oldVel`, declared in its macro's block (UpdateJetSkiAfterMove).
   A later web of a reused variable is a compiler temp and keeps no slot, which is why reusing the anchor's two locals for the speeds matched too.
