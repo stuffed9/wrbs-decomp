@@ -1658,7 +1658,7 @@ void DrawScreenSpaceWaterTint(GXTexObj* tex, s32 x, s32 y, s32 width, s32 height
 }
 
 // TODO: as DrawScreenSpaceWaterTint; the clip bounds computed as left, right, top, bottom score 11 lines better here.
-void DrawRippledTileOverlay(f32 rippleStrength, GXTexObj* glyphTex, s32 x, s32 y, s32 width, s32 height, s32 alpha, GXColor tintColor, GXTexObj* baseTex) {
+void DrawRippledTileOverlay(GXTexObj* glyphTex, s32 x, s32 y, s32 width, s32 height, s32 alpha, GXColor tintColor, GXTexObj* baseTex, f32 rippleStrength) {
     Mtx tmp;
     Mtx texMtx;
     GXColor color;

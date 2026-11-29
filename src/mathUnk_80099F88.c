@@ -131,41 +131,47 @@ void MakeTRMtx(Mtx m, f32 rotX, f32 rotY, f32 rotZ, f32 tx, f32 ty, f32 tz) {
     m[2][3] = tz;
 }
 
-// TODO: 38 lines, 13 with registers masked: the original keeps x, y, z and t in f28-f31 and c, s in f13/f12, and
-// schedules c * (1 - y * y) and x * y earlier. Tried: xx/xy temporaries, a Vec for the axis, axisX *= len, no t,
-// other operand orders, the SIN/COS macros, declaration orders (rewrite_search) and the permuter (noise).
 // Rotation of angle degrees around the axis, then translation. Leaves m alone if the axis is zero.
-void BuildAxisAngleRotationMtx(Mtx m, f32 angle, f32 axisX, f32 axisY, f32 axisZ, f32 tx, f32 ty, f32 tz) {
+void BuildAxisAngleRotationMtx(Mtx m, f32 angle, f32 x, f32 y, f32 z, f32 tx, f32 ty, f32 tz) {
     f32 lenSq;
     f32 len;
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 c;
+    f32 zz;
+    f32 yy;
+    f32 xx;
     f32 s;
+    f32 c;
     f32 t;
+    f32 xy;
+    f32 yz;
+    f32 zx;
 
-    if (0.0f != (lenSq = axisX * axisX + axisY * axisY + axisZ * axisZ)) {
+    if (0.0f != (lenSq = x * x + y * y + z * z)) {
         len = sqrtf(lenSq);
         len = 1.0f / len;
-        x = axisX * len;
-        y = axisY * len;
-        z = axisZ * len;
+        x *= len;
+        y *= len;
+        z *= len;
         s = SIN_IDX((int)(SIN_IDX_PER_DEG * angle));
         c = COS_IDX((int)(SIN_IDX_PER_DEG * angle));
         t = 1.0f - c;
+        xx = x * x;
+        yy = y * y;
+        zz = z * z;
+        xy = t * (x * y);
+        yz = t * (y * z);
+        zx = t * (z * x);
         m[0][3] = tx;
         m[1][3] = ty;
         m[2][3] = tz;
-        m[0][0] = x * x + c * (1.0f - x * x);
-        m[1][2] = t * (y * z) - x * s;
-        m[2][1] = t * (y * z) + x * s;
-        m[1][1] = y * y + c * (1.0f - y * y);
-        m[0][2] = t * (z * x) + y * s;
-        m[2][0] = t * (z * x) - y * s;
-        m[2][2] = z * z + c * (1.0f - z * z);
-        m[0][1] = t * (x * y) - z * s;
-        m[1][0] = t * (x * y) + z * s;
+        m[0][0] = xx + c * (1.0f - xx);
+        m[1][2] = yz - x * s;
+        m[2][1] = yz + x * s;
+        m[1][1] = yy + c * (1.0f - yy);
+        m[0][2] = zx + y * s;
+        m[2][0] = zx - y * s;
+        m[2][2] = zz + c * (1.0f - zz);
+        m[0][1] = xy - z * s;
+        m[1][0] = xy + z * s;
     }
 }
 
