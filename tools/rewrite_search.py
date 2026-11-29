@@ -102,6 +102,8 @@ KINDS = {
                        "regalloc-case-log-3.md: Assignment in a condition"),
     "assign_out_cond": ("`if ((x = e) ...)` becomes `x = e; if (x ...)`",
                         "regalloc-case-log-3.md: Assignment in a condition"),
+    "byte_mask": ("`b = x >> n;` and `b = (x >> n) & 0xFF;` as each other, one at a time and all at once",
+                  "regalloc-case-log-2.md: `(c >> 16) & 0xFF` vs `c >> 16` into a `u8`"),
 }
 
 # Higher is more likely to be what a developer wrote; shown so the reader weighs equal scores.
@@ -111,6 +113,7 @@ PLAUSIBILITY = {
     "incdec": "high", "int_type": "medium", "swap_stmts": "medium", "pad_remove": "high",
     "inline_local": "medium", "reread": "medium", "if_flip": "medium", "sum_stmt": "medium",
     "for_chain_init": "medium", "for_chain_split": "high", "assign_in_cond": "low", "assign_out_cond": "high",
+    "byte_mask": "high",
 }
 
 # Kinds that often match by moving a value into the variable's register in a spelling a person would not
@@ -662,6 +665,35 @@ def gen_incdec(fname, lines, ll):
                     {fname: replace_ranges(lines, [(l.a, l.b, [" " * l.indent + f])])}
 
 
+def gen_byte_mask(fname, lines, ll):
+    # `b = x >> n;` and `b = (x >> n) & 0xFF;` as each other, one statement at a time and all of the
+    # function's at once (wrGuiDrawText's colour bytes only matched with every one of them changed)
+    plain = re.compile(r"([\w.]+)\s*>>\s*(\d+)")
+    masked = re.compile(r"\(\s*([\w.]+)\s*>>\s*(\d+)\s*\)\s*&\s*0x[fF][fF]")
+    edits = {"mask": [], "unmask": []}
+    for l in ll:
+        if l.kind != "stmt":
+            continue
+        sa = split_assign(l.code)
+        if not sa or sa[1] != "=":
+            continue
+        m = masked.fullmatch(sa[2])
+        if m:
+            new, way = "%s = %s >> %s;" % (sa[0], m.group(1), m.group(2)), "unmask"
+        else:
+            m = plain.fullmatch(sa[2])
+            if not m:
+                continue
+            new, way = "%s = (%s >> %s) & 0xFF;" % (sa[0], m.group(1), m.group(2)), "mask"
+        edit = (l.a, l.b, [" " * l.indent + new])
+        edits[way].append(edit)
+        yield "byte_mask", "`%s` as `%s`" % (l.code, new), "", {fname: replace_ranges(lines, [edit])}
+    for way, es in edits.items():
+        if len(es) > 1:
+            yield "byte_mask", "every `x >> n` byte assignment (%d) %sed" % (len(es), way), "", \
+                {fname: replace_ranges(lines, es)}
+
+
 def gen_int_type(fname, lines, ll):
     for l in ll:
         d = l.decl
@@ -1075,6 +1107,7 @@ GENERATORS = [
     ("int_type", gen_int_type), ("swap_stmts", gen_swap), ("pad_remove", gen_pad),
     ("inline_local", gen_inline_local), ("reread", gen_reread), ("if_flip", gen_if_flip),
     ("sum_stmt", gen_sum_stmt), ("for_chain_init", gen_for_chain), ("assign_in_cond", gen_assign_cond),
+    ("byte_mask", gen_byte_mask),
 ]
 
 

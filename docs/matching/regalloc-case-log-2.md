@@ -70,6 +70,9 @@ By hand.
 - **Two statements or one expression**: `t = (a * b) >> 3; t *= speed;` puts the shift result and `speed` in other registers than one expression (HandleTrackEvents, 7 to 0; UpdateSfxLoopGroup and PlaySfxGroupOneShot with a `>> 7` step, 6 to 0).
 - **`(x & 0x7F00) >> 8` vs `(x >> 8) & 0x7F`, and `(c >> 16) & 0xFF` vs `c >> 16` into a `u8`**: the same `extrwi` after the peephole, but other steps before it, and other registers.
   Seen here: `(flags & 0x7F00) >> 8` (UpdateSoundQueue); `color.g = (sprite->color1 >> 16) & 0xFF;` (DrawSpriteDuotone, 26 to 0, and the four OnWater draws).
+  The mask makes one `rlwinm` where `c >> 16` into a `u8` makes two (a shift, then a truncation) until the peephole merges them, so the first scheduling pass, which runs before colouring, orders the code differently and the bytes get other registers.
+  Mask every byte of a colour at once: in DrawTextCenteredX and DrawTextScaledCentered, masking `color.g` or `color.b` alone changed nothing, and `color.r = (rgba >> 24) & 0xFF; color.g = (rgba >> 16) & 0xFF; color.b = (rgba >> 8) & 0xFF;` matched both (11 and 26 wrong lines to 0); the four sibling functions with the same lines matched either way.
+  `tools/rewrite_search.py` tries it as `byte_mask`.
 - **An assignment inside an expression, when a value is stored and used in the same statement.**
   Seen here: `pos.x = jet.x + (upX = 60.0f * up.x);` gave the `fadds` operands in the original's order (UpdateCameraMode9, 26 to 0); `slot->bones[17].pos.x = slot->bones[18].pos.x + k * (slot->bones[18].dir.x = t * vx);` stored both through one load of `slot->bones` (BuildHoldOnPose).
   Seen here: `old = probe->pos.x; probe->vel.x = (probe->pos.x = x + dist * fwd.x) - old;` fixed every float register of the four probe updates, where a `v` local for the new position (`d = v - pos; pos = v; vel = d;`) put the loaded position and the product in each other's registers (RecomputeJetSkiBasisFromHullPoints, 77 to 11).

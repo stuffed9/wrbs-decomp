@@ -456,9 +456,9 @@ void DrawText(s16 x, s16 y, u32 rgba, char* str) {
     advances = CurFont->glyphAdvances;
     StringToGlyphs(str, g);
 
-    color.r = rgba >> 24;
-    color.g = rgba >> 16;
-    color.b = rgba >> 8;
+    color.r = (rgba >> 24) & 0xFF;
+    color.g = (rgba >> 16) & 0xFF;
+    color.b = (rgba >> 8) & 0xFF;
     if (MenuFadeAlpha < 255) {
         if ((rgba & 0xFF) < 255) {
             color.a = MenuFadeAlpha * (rgba & 0xFF) / 255;
@@ -595,9 +595,9 @@ void DrawTextScaled(f32 scale, s16 x, s16 y, u32 rgba, char* str) {
     advances = CurFont->glyphAdvances;
     StringToGlyphs(str, glyphs);
 
-    color.r = rgba >> 24;
-    color.g = rgba >> 16;
-    color.b = rgba >> 8;
+    color.r = (rgba >> 24) & 0xFF;
+    color.g = (rgba >> 16) & 0xFF;
+    color.b = (rgba >> 8) & 0xFF;
     if (MenuFadeAlpha < 255) {
         if ((rgba & 0xFF) < 255) {
             color.a = MenuFadeAlpha * (rgba & 0xFF) / 255;
@@ -719,11 +719,6 @@ void DrawTextScaled(f32 scale, s16 x, s16 y, u32 rgba, char* str) {
     }
 }
 
-// TODO: same as DrawTextCenteredX: the color bytes get other temps (r6, r5, r4 in the original),
-// which changes the scheduling of the centering (26 lines, registers and order only).
-// The original has 0x14 bytes between color and glyphs: width, glyphHeight, halfWidth and halfHeight
-// fill 16 of them (each gets a slot without a register), and `_` the 4 left, unknown.
-// `u8 _[16]` in place of the three named locals gives the same code too.
 void DrawTextScaledCentered(f32 scale, s16 x, s16 y, u32 rgba, char* str) {
     s8 glyphs[512];
     s8* g = glyphs;
@@ -749,9 +744,9 @@ void DrawTextScaledCentered(f32 scale, s16 x, s16 y, u32 rgba, char* str) {
     x -= halfWidth;
     y -= halfHeight;
 
-    color.r = rgba >> 24;
-    color.g = rgba >> 16;
-    color.b = rgba >> 8;
+    color.r = (rgba >> 24) & 0xFF;
+    color.g = (rgba >> 16) & 0xFF;
+    color.b = (rgba >> 8) & 0xFF;
     if (MenuFadeAlpha < 255) {
         if ((rgba & 0xFF) < 255) {
             color.a = MenuFadeAlpha * (rgba & 0xFF) / 255;
@@ -890,9 +885,9 @@ void DrawTextScaledRightAligned(f32 scale, s16 rightX, s16 y, u32 rgba, char* st
     StringToGlyphs(str, glyphs);
     x = rightX - GetGlyphStringWidth(glyphs);
 
-    color.r = rgba >> 24;
-    color.g = rgba >> 16;
-    color.b = rgba >> 8;
+    color.r = (rgba >> 24) & 0xFF;
+    color.g = (rgba >> 16) & 0xFF;
+    color.b = (rgba >> 8) & 0xFF;
     if (MenuFadeAlpha < 255) {
         if ((rgba & 0xFF) < 255) {
             color.a = MenuFadeAlpha * (rgba & 0xFF) / 255;
@@ -1029,9 +1024,9 @@ void DrawTextRightAligned(s16 rightX, s16 y, u32 rgba, char* str) {
     StringToGlyphs(str, g);
     x = rightX - GetGlyphStringWidth(glyphs);
 
-    color.r = rgba >> 24;
-    color.g = rgba >> 16;
-    color.b = rgba >> 8;
+    color.r = (rgba >> 24) & 0xFF;
+    color.g = (rgba >> 16) & 0xFF;
+    color.b = (rgba >> 8) & 0xFF;
     if (MenuFadeAlpha < 255) {
         if ((rgba & 0xFF) < 255) {
             color.a = MenuFadeAlpha * (rgba & 0xFF) / 255;
@@ -1154,12 +1149,6 @@ void DrawTextRightAligned(s16 rightX, s16 y, u32 rgba, char* str) {
     }
 }
 
-// TODO: the color bytes get other temps (r6, r5, r4 in the original), which changes the scheduling.
-// In the original all three are computed before the first stb, which comes after the last load of
-// a conversion temp. Tried: x computed after the color (with or without an int width local),
-// (u8) casts, `/ 2.0f`, `0.5f *` first, a SetTextColor(&color, rgba[, MenuFadeAlpha]) inline,
-// and the decl orders of rewrite_search. `GXColor* c = &color; c->r = ...` moves the stbs after
-// the conversions like the original, but also moves the MenuFadeAlpha load and reloads CurFont.
 void DrawTextCenteredX(s16 centerX, s16 y, u32 rgba, char* str) {
     s8 glyphs[512];
     GXColor color;
@@ -1174,9 +1163,9 @@ void DrawTextCenteredX(s16 centerX, s16 y, u32 rgba, char* str) {
     StringToGlyphs(str, g);
     x = centerX - GetGlyphStringWidth(glyphs) * 0.5f;
 
-    color.r = rgba >> 24;
-    color.g = rgba >> 16;
-    color.b = rgba >> 8;
+    color.r = (rgba >> 24) & 0xFF;
+    color.g = (rgba >> 16) & 0xFF;
+    color.b = (rgba >> 8) & 0xFF;
     if (MenuFadeAlpha < 255) {
         if ((rgba & 0xFF) < 255) {
             color.a = MenuFadeAlpha * (rgba & 0xFF) / 255;

@@ -522,7 +522,7 @@ config.libs = [
             Object(NonMatching, "wrCourseCull.c"),
             Object(NonMatching, "wrCollision.c"),
             Object(NonMatching, "image.c"),
-            Object(NonMatching, "wrGuiDrawText.c"),
+            Object(Matching, "wrGuiDrawText.c"),
             Object(NonMatching, "wave.c"),
             Object(NonMatching, "waveJetSkiShadow.c"),
             Object(NonMatching, "waveDraw.c"),
