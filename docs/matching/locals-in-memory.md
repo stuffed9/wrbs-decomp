@@ -27,6 +27,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A `volatile` field reloads on every access.** `lwzu r3, 0x1454(r4)` followed by `lwz r0, 0(r4)` for the same field, or two loads of one field in a row, means the field is `volatile` (wrStream's `AudioStream.flags`, written by DVD callbacks).
   A `volatile` loop counter reloads the same way, with the loop still unrolled: `lwz r0, 0x18(r1)` before each use, and `str[i] = str[i] + 0x32` reloads where `str[i] += 0x32` doesn't.
   Seen here: dataToStr went from 509 wrong lines to 15 and strToData from 545 to 12 (also encryptData and DecryptData).
+  With `volatile` indices into an array of structs, every field access recomputes the address from the slot (`lwz r6, 0x8(r1); mulli r6, r6, 0x14; add r6, r31, r6` before each `sth`), and each test of a `char` reloads it.
+  That needs `Array[k].field` and `Lines[j][i]` written at each use: a `tile = &Array[k]` pointer or a `char c` copy in a register keeps one address (an earlier try with `volatile` locals scored 880).
+  A slot that holds the row in one `case` and a count in another is one variable reused, like `j` in `volatile s32 i, j, k;`.
+  Seen here: EndOfChallengeScreenUpdate, 729 masked wrong lines to 0 (the loops that step a pointer in its other cases kept `tile = &Array[i];`).
   A busy-wait `while (s->flags & X) {}` also reloads inside the loop.
   A `volatile` pointer parameter does it too: `lbz r5, 0(r3)` again before the stored value, where the compare chain uses the `c` of `while ((c = *str) != 0)`, came from `volatile char* str`.
   Seen here: the seven StringToGlyphs_Enc functions, 1 to 3 wrong lines each to 0; `s8*` and `u8*` parameters keep the CSE, and a `*(s8*)str` cast on either load breaks it too, since MWCC doesn't merge loads of `char` and `signed char`.
