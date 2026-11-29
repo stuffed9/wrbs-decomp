@@ -278,8 +278,10 @@ void FreeRaceSoundGroups(void) {
 }
 
 // TODO: registers only: in the first statement of the dry branch the original loads prevInput_0x90 into f0 and adds
-// into it, where ours puts the fneg in f0 (the `/ 32`, `(0.0f - x)`, `-(x / 32)` and constant-local spellings don't
-// fix it). The PAD_STACK stands for 4 unknown bytes above sqrtf's slot: an inline AbsF or lerp helper doesn't fill them.
+// into it, where ours puts the fneg in f0 (the `/ 32`, `(0.0f - x)`, `-(x / 32)`, `-1.0f * x`, `* (1.0f / 32)`,
+// constant-local, block-local `v`, `+=` and value-returning decay or lerp helper spellings don't fix it; rewrite_search
+// finds nothing). The original colours the load before the fneg, which suggests it is not a CSE temp like ours.
+// The PAD_STACK stands for 4 unknown bytes above sqrtf's slot: an inline AbsF or lerp helper doesn't fill them.
 void UpdateRacerSfxParamsMaybe(RacerSfxState* s, JetSki* ski) {
     f32 dx;
     f32 dz;
@@ -856,13 +858,12 @@ void CalcPositionalSfxParamsMaybe_8003b16c(f32* listenerPos, f32* sourcePos, f32
 
 // Once per frame in a race: the pit crew's start voice, the course sfx fade-out, each human racer's sfx and reverb,
 // the nearest CPU racer's positional sfx, and a random rival voice.
-// TODO: the first load of the rank loop is `lhau r0, 0xe(r6)` where the original loads `lha r0, 0xe(r3)` from the
-// table and sets the walking pointer with a separate `addi r7, r3, 0xe` (other registers in the loop follow); the loop's
-// form, the counter's type and the operand orders don't change it.
-// The pads stand for unknown objects in the original's frame: 8 bytes and a 2-byte object (an s16? a 2-byte u8 pad is
-// placed 4-aligned and doesn't fit) between sourceVel and waves, and 2 bytes between weather and dist.
+// TODO: the pads stand for unknown objects in the original's frame: 8 bytes between sourceVel and waves, and 2 bytes
+// between weather and dist.
 void UpdateRaceSfx(void) {
     Camera* camera;
+    s32 qual;
+    s32 score;
     JetSki* player;
     s32 zone;
     s32 j;
@@ -888,7 +889,6 @@ void UpdateRaceSfx(void) {
     f32 sourcePos[3];
     f32 sourceVel[3];
     u8 _pad1[8];
-    s16 _pad2;
     s16 waves;
     s16 weather;
     u8 _pad3[2];
@@ -904,8 +904,10 @@ void UpdateRaceSfx(void) {
         voice = 0;
         if (WeatherOrRaceIndex < lbl_80690AAC - 1) {
             // The worst place that still qualifies for the next race.
+            qual = ChampionshipQualifyingPoints[CourseDifficulty][WeatherOrRaceIndex];
+            score = ChampionshipScore[0];
             for (rank = 7; rank > 0; rank--) {
-                if (ChampionshipScore[0] + ChampionshipPointsPerRank[rank] >= ChampionshipQualifyingPoints[CourseDifficulty][WeatherOrRaceIndex]) {
+                if (score + ChampionshipPointsPerRank[rank] >= qual) {
                     break;
                 }
             }
@@ -1208,8 +1210,10 @@ void ResumeSfxLoopGroup(SfxGroup* group, u32 input) {
     }
 }
 
-// TODO: registers only: the original writes `x - x0` back into x's register (r4) and x1 into r6;
-// rewrite_search, declaration orders, a u32 `x` and the order of the four loads didn't fix it.
+// TODO: registers only: the original writes `x - x0` back into x's register (r4) and x1 into r6, as if `x` were not
+// split into a second web; rewrite_search, declaration orders, a u32 `x`, the order of the four loads, a `dx` local,
+// `(x - x0)` at each use, a `mode` local, a raw `y1` masked in place, dropping any of the four locals and 3 minutes of
+// the permuter (noise only) didn't fix it.
 u32 EvalSfxCurve(SfxCurve* curve, s32 x) {
     u32 n = curve->numPoints;
     u32 i;
