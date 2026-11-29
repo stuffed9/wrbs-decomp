@@ -44,9 +44,10 @@ Its objects are byte-identical to the real compiler's (`--verify` checks all uni
 
 | Command | What it prints |
 |---|---|
-| `mwcc_explain.py <unit> <fn>` | Each wrong register traced to its virtual register and local, its place in the colouring order and why, and the registers its neighbours held; the named locals with our register and the original's; the declaration orders that would give the original's registers (or that none does); the `mr`/`fmr` copies that stayed and why; our frame against the original's, slot by slot |
+| `mwcc_explain.py <unit> <fn>` | Each wrong register traced to its virtual register and local, its place in the colouring order and why, and the registers its neighbours held; the named locals with our register and the original's; the declaration orders that would give the original's registers (or that none does), and then the value that the original probably created at another time (the creation order search); the `mr`/`fmr` copies that stayed and why; our frame against the original's, slot by slot |
 | `mwcc_explain.py <unit> <fn> --diff [N]` | The asm diff with registers, symbols and `r1` offsets masked, each of our instructions labelled with the source line of the statement that generated it and each hunk headed by the text of those lines; then the differing instructions counted by line, the instructions that only moved, and the original's extra ones by the lines around them. N lines of context (default 2); `--frame` keeps the `r1` offsets |
 | `mwcc_explain.py <unit> <fn> --exhaustive` | The declaration order search tries every order up to 10 locals (default 9, about 13 s), instead of moving one declaration at a time from the current order |
+| `mwcc_explain.py <unit> <fn> --no-solve` | The summary without the declaration order and creation order searches, which take up to about 35 s on a large function |
 | `mwcc_explain.py <unit> <fn> --sections` | The sections of the full report: statement trees before and after the IR optimizer, the IR optimizer's messages (CSE, loop invariants, strength reduction), the instruction listing after every pass, the coalesce decisions, the interference graphs, the frame |
 | `mwcc_explain.py <unit> <fn> --section <text>` | The sections whose title contains the text, e.g. `"AFTER IR"`, `"INTERFERENCE f"`, `"REGISTER COLORING"` |
 | `mwcc_explain.py <unit> <fn> --ir 2` | Also the IR after every IR optimizer pass (large) |
@@ -63,6 +64,7 @@ Reading it:
   "simplify pass 2" means the node still had too many neighbours in pass 1: it is coloured before every node of pass 1.
   A "spill candidate" was removed when no node had few enough neighbours: the one with the lowest spill cost / degree goes first, so it is coloured late.
 - The declaration order search doesn't compile: reordering declarations only renumbers the named locals, so it replays the colouring (`tools/mwcc_colouring.py`) on the dumped graph with the new numbers.
+  `mwcc_colouring.py` has no command line: import it in a script to replay a report's graphs (`rounds`, `simulate`) with other numbers.
   The replay reproduces the compiler on every colouring round of every unit, and its predictions held on all 32 orders compiled to check it, but compile the order it proposes before you keep it.
   It moves each local only among the declarations of its own block, read from the source; if the source's declarations can't be matched to the locals, it says so and lets every local move anywhere.
   It is skipped when the compiler spilled (more than one colouring round).
