@@ -1131,10 +1131,12 @@ static void BreakBreakable(JetSki* jetSki, Breakable* breakable, HullPoint* p) {
 
 // The breakables (kind 12). Kind 2 is a sphere, 3 a thin wall (crossed segments for the CPU racers), 4 a cylinder.
 // The jet ski breaks them when it is fast enough or in turbo, otherwise they are solid.
-// TODO: 26 masked wrong lines, 2 with registers masked. Kind 4's px, py, pz and impact are in rotated saved
+// TODO: 29 masked wrong lines, 3 with registers masked. Kind 4's px, py, pz and impact are in rotated saved
 // registers (orig impact f24 below px f27; ours f29 above): impact in dist, impact, rr, inv, y, pen or dy, impact
-// computed before px, px/py/pz in other orders didn't move it. In the kind 3 player branch, across is computed into
-// f0 and copied (fmr) where the original computes it in place: across assigned in its ternary's test, the abs into
+// computed before px, px/py/pz in other orders didn't move it. In the kind 3 player branch, side and across are
+// computed into f0 and copied (fmr) where the original computes them in place. `absSide = ((side = ...) >= 0.0f) ?
+// side : -side;` removes side's fmr (26 lines) but was rejected as unnatural. For across: assigned in its
+// ternary's test, the abs into
 // absSide, side or dy, an if/else, swapped operands: none better. `front = side > 0.0f ? 1 : 0;` gives the
 // original's two extsh but costs more elsewhere (the if/else has one extsh; s32/s8/u8 front no better). side's two
 // fmuls have swapped operands: quat.x/y read into dx/dz before side, or written first in the product, no better.
@@ -1284,10 +1286,9 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
                         p = probe->hullApexPoint;
                     }
                     half = def->unk8;
-                    absSide = ((side = (p->pos.x - breakable->position.x) * breakable->quat.x
-                                       + (p->pos.z - breakable->position.z) * breakable->quat.y) >= 0.0f)
-                                  ? side
-                                  : -side;
+                    side = (p->pos.x - breakable->position.x) * breakable->quat.x
+                           + (p->pos.z - breakable->position.z) * breakable->quat.y;
+                    absSide = (side >= 0.0f) ? side : -side;
                     if (absSide > half) {
                         continue;
                     }
