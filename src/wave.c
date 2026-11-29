@@ -1436,6 +1436,10 @@ s32 WaveZone_SampleSimHeight(WaveZone* zone, s32 x, s32 z) {
            18;
 }
 
+// TODO: 17 lines, all at the two `added = ...; v->y += added;`: MWCC propagates the assignment into the `+=`
+// (its only use in the block), so the original's single int-to-float conversion of h is done twice, and the
+// product is computed into a temp and copied to added (fmr). `v->y += added = ...;` matches (0) but is a
+// fakematch; `added += ...` and `dy = ...; v->y += dy; added = dy;` convert once but add an fadds or an fmr (15).
 static void WavePatch_ApplyWaveZones(WavePatch* patch) {
     u8* c;
     s32 i;
@@ -1470,7 +1474,8 @@ static void WavePatch_ApplyWaveZones(WavePatch* patch) {
                 if (zone->gridPadding != 0) {
                     h = WaveZone_SampleSimHeight(zone, v->x, v->z);
                     if (h > -5000) {
-                        v->y += added = h;
+                        added = h;
+                        v->y += added;
                     }
                 } else {
                     amp = WaveZone_SampleStaticGrid(zone, zone->cellAmplitudes, v->x, v->z, 0);
@@ -1478,7 +1483,8 @@ static void WavePatch_ApplyWaveZones(WavePatch* patch) {
                         phase = zone->phaseIndex + WaveZone_SampleStaticGrid(zone, zone->cellPhaseOffsets, v->x, v->z, 1);
                         phase %= zone->gridIndexMaskMaybe;
                         if (phase < zone->patternOrLimit) {
-                            v->y += added = zone->currentWaveHeight * ((1.0f / 1024) * amp * SinTable[(phase * 4) & 0xFFF]);
+                            added = zone->currentWaveHeight * ((1.0f / 1024) * amp * SinTable[(phase * 4) & 0xFFF]);
+                            v->y += added;
                         }
                     }
                 }
