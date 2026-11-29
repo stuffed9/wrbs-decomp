@@ -553,7 +553,11 @@ void ConstrainPoseSegmentLengthMaybe(JetSki* jetSki) {
     VEC3_SUB(b7->dir, b8->pos, b7->pos);
 }
 
-// TODO: nonmatching, the frame is 0x48 too small, so something inlined or a struct on the stack is missing.
+// TODO: nonmatching, 47 wrong lines: the frame is 0x18 too small (0x90 for 0xA8), lenSq/offY get other float
+// registers and schedule, and the straight-arm hint builds the slot address with addi/lwzx (the original: add, then
+// lwz 0xe08), loads bones[2] before bones[0], and reads bones[4] without the original's lfsu. A BoneFrame* bones
+// local gets the address right but schedules the floats worse (59). Tried: inline helpers for the whole arm, the
+// hint and the length, a Vec for dx/dy/dz (worse), mid bone pointers, every move of one declaration.
 void SolveArmElbowsMaybe(JetSki* jetSki, Vec* root, Vec* gripA, Vec* gripB) {
     Vec* shoulderA;
     Vec* elbowA;
