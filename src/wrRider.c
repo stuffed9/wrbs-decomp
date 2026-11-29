@@ -419,16 +419,22 @@ s32 SetRiderAnim(s32 playerId, RiderAnim anim, s32 frame, s16 freezeNextFrame, f
     return 0;
 }
 
-// TODO: 97 lines left with symbols masked, 3 with registers masked too:
-// - the original loads jetSki->anim again in the RiderAnimLastFrame ternary's arm, ours reuses the inline's `anim`.
-// - sqrtf's volatile slot is at 0xC(r1) in the original, 0x14 in ours (the inline's 8 bytes sit below it).
+// fabricated
+static inline s32 JetSkiAnimLastFrame(JetSki* jetSki) {
+    return RIDER_ANIM_LAST_FRAME(jetSki->e00_riderOrSkeletonIndexMaybe, jetSki->anim);
+}
+
+// TODO: 86 lines left with symbols masked:
+// - the original loads jetSki->e00_riderOrSkeletonIndexMaybe right after jetSki->anim, before the ternary, as if
+//   from a `skeleton` local; ours loads it after the ternary. With a `skeleton` local (in the function or the
+//   inline, or passed to it) the load moves up, but the `pinned` chain then reuses the fade's anim load and
+//   merges 15..19 into one range check, unless the ternary's condition is an inline's argument
+//   (`IsTrackedRiderAnim(jetSki->anim)`), which loses the arm's reload of jetSki->anim instead.
+// - sqrtf's volatile slot is at 0xC(r1) in the original, 0x10 in ours: the original's 8 extra bytes are above it.
 // - float registers of the mode 1 and 4/5 temps are shifted by one (f25-f27 against our f26-f28).
-// With RIDER_ANIM_LAST_FRAME written out and the 8 bytes from another inline (an `IsRiderPinned(jetSki)`
-// returning 1 or 0) or an unused local, the arm reload and every r1 offset match, but the `pinned` chain then
-// reuses the fade's anim load and merges 15..19 into one range check.
+// Also tried: an inline returning the clamped fade, the fade in a named local, an `IsRiderPinned(jetSki)` inline.
 void UpdateRiderJointSpringsMaybe(s32 playerId) {
     JetSki* jetSki = &JetSkis[playerId];
-    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
     RiderJoint* joint;
     s32 pinned;
     f32 dist;
@@ -443,7 +449,7 @@ void UpdateRiderJointSpringsMaybe(s32 playerId) {
     f32 height;
     f32 minHeight;
 
-    fade = (f32)(RiderAnimLastFrame(skeleton, jetSki->anim) - jetSki->animFrame) / 10.0f;
+    fade = (f32)(JetSkiAnimLastFrame(jetSki) - jetSki->animFrame) / 10.0f;
     if (fade < 0.0f) {
         fade = 0.0f;
     }
