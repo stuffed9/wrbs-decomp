@@ -535,7 +535,7 @@ config.libs = [
             Object(NonMatching, "wrRider.c"),
             Object(NonMatching, "wrAnimData.c"),
             Object(NonMatching, "wrRiderPose.c"),
-            Object(NonMatching, "wrRiderAnim.c"),
+            Object(Matching, "wrRiderAnim.c"),
             Object(NonMatching, "wrRiderPlayer.c"),
             Object(Matching, "wrRiderCpu.c"),
             Object(Matching, "wrRiderReward.c"),
