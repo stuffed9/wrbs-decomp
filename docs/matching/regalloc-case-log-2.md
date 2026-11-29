@@ -119,8 +119,9 @@ The inline `sqrtf` has shapes of its own:
 - **`frsqrte` on the register the sum went to, with no `fmr`, is the sum passed straight to `sqrtf`** (`dist = sqrtf(x * x + y * y + z * z);`, StartFallMaybe, 26 to 0); a root only past a limit reuses one variable, `if (dist > len * len) { dist = sqrtf(dist); }` (BuildHandstandPose).
 - **`fcmpo; fmr fX, fSum; ble; ble` with a `b` after the inline is one variable for the sum and the root, with an `else`**: `dist = dx * dx + dz * dz; if (dist > 0.0f) { dist = sqrtf(dist); } else { dist = 0.0f; }` (CalcPositionalSfxParamsMaybe_8003b16c).
 - **A sum tested with a folded constant but recomputed for `frsqrte` is a local set to the constant inside the argument**: `b = -1.0f; len = sqrtf(a * a + b * b);` (DistPointToLine2D, 47 to 0).
-- **An `fmr` on the path that skips the root, after `if ((n = expr) != 0.0f) { n = sqrtf(n); }`, means the sum's variable was used earlier in the function**: its later web ranks like a temp and shares the root's register.
-  Seen here: the squared speed in the count's `n` (IntegrateHullPointsAndConstraints, 93 to 14 with other changes), the planar length in the thrust's `t` (ApplyForcesAndStepJetSkiPhysics, 443 to 206), the heading's length in `scale` (RecomputeJetSkiBasisFromHullPoints); a fresh `speed` or `dist` kept the `fmr`.
+- **An `fmr` on the path that skips the root, after `if ((n = expr) != 0.0f) { n = sqrtf(n); }`, means the sum is a compiler temp, not a named local**: a temp coalesces with the root's register, a named local never does.
+  When the root is used inside one expression, the sum is written twice: `if (x * x + z * z) { s = held / sqrtf(x * x + z * z); }` (ApplyForcesAndStepJetSkiPhysics) and `invLen = 1.0f / sqrtf(...)` (RecomputeJetSkiBasisFromHullPoints) matched like the reused locals they replaced.
+  When the root is kept in a variable, it is a later web of a variable used earlier: the squared speed and the speed in the count's `n` (IntegrateHullPointsAndConstraints, 93 to 14 with other changes); a fresh `speed`, as one variable or with the sum written twice, kept the `fmr` (17 to 64 by try_variants).
 
 ## Parameters
 
