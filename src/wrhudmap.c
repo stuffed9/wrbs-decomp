@@ -103,6 +103,10 @@ s32 lbl_80691E40; // vertical offset of the map, set by wrStatus
 // half size, position, offset, map coordinate) or none, the statements interleaved. Worse: an
 // inline helper (same code, frame +0x10), `ratio * offset`, the ratios as locals, x/y reused for
 // the arrow, ArrowColor.a set earlier. rewrite_search and a 35-minute permuter run found nothing.
+// mwcc_whatif: before scheduling, the original has each `(position - center) * ratio` product before
+// the half size (two scheduler ties), then only registers differ (14). Lead, not kept (reads worse):
+// the product assigned to arrowX/arrowY first, then `arrowX = x + (HudMapTexWidth / 2.0f + arrowX);`
+// gives that order (17 masked wrong lines to 14); dx/dz locals for the products cost frame space.
 void DrawMiniMap(void) {
     f32 arrowX;
     f32 arrowY;
