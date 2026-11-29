@@ -2679,9 +2679,13 @@ void WaveBG_AddRippleRect(s32 x, s32 y, s32 w, s32 h, s32 strength) {
     }
 }
 
-// TODO: registers (strength, maskTex, the mask spans and texData sit in other callee-saved registers), and the
-// original computes the mask spans before the last bottom clamp. The 8 bytes of PAD_STACK could be an inline with
-// a return value (a texel fetch helper gives the same asm). Tried: moving the mask spans, the index terms' order.
+// TODO: registers only. The callee-saved registers are claimed in another order: the original's go texData,
+// maskTex, strength, maskSpanY, maskSpanX (r25 down to r21), ours maskSpanX, texData, maskSpanY, maskTex, strength,
+// and the spans' subi move with them. The 8 bytes of PAD_STACK could be an inline with a return value. Tried with
+// no gain: moving the mask spans or strength <<= 6, any declaration order (a hill climb and grouped orders), the
+// raw locals reused as the spans, a local for the shifted strength, a texel index local (row term first: 82 to 44
+// by try_variants, but the row's * texWidth leaves the outer loop), inline helpers for the texel fetch (same asm),
+// the texture data pointer and the strength clamp (worse), the permuter (3 minutes, noise).
 void WaveBG_AddRippleFromTexture(s32 x, s32 y, s32 width, s32 height, s32 strength, GXTexObj* maskTex) {
     s32 texWidth;
     s32 gy;
@@ -2710,9 +2714,9 @@ void WaveBG_AddRippleFromTexture(s32 x, s32 y, s32 width, s32 height, s32 streng
     topRaw = y * RIPPLE_GRID_H / 480;
     rightRaw = ((x + width) << 7) / 640 + 2;
     bottomRaw = (y + height) * RIPPLE_GRID_H / 480 + 2;
-    left = MAX_ZERO(leftRaw - 1) + 1;
+    left = 1 + MAX_ZERO(leftRaw - 1);
     left = 126 - MAX_ZERO(126 - left);
-    top = MAX_ZERO(topRaw - 1) + 1;
+    top = 1 + MAX_ZERO(topRaw - 1);
     top = 94 - MAX_ZERO(94 - top);
     right = left + MAX_ZERO(rightRaw - left);
     right = 127 - MAX_ZERO(127 - right);
