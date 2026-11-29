@@ -641,9 +641,7 @@ void SolveArmElbowsMaybe(JetSki* jetSki, Vec* root, Vec* gripA, Vec* gripB) {
 
 // TODO: nonmatching, the frame is 8 bytes too small and the float registers differ.
 void PullTorsoWhenArmsOverstretchedMaybe(JetSki* jetSki) {
-    RiderDims* dims;
-    RiderJoint* joint;
-    Vec* armB;
+    Vec* shoulderB;
     Vec* handB;
     f32 x;
     f32 y;
@@ -651,43 +649,44 @@ void PullTorsoWhenArmsOverstretchedMaybe(JetSki* jetSki) {
     f32 distA;
     f32 distB;
     f32 limit;
+    f32 excessA;
+    f32 excessB;
     f32 excess;
     f32 scale;
+    s32 skeleton;
     s32 i;
 
-    armB = &jetSki->riderJoints[17].pos;
+    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
+    shoulderB = &jetSki->riderJoints[17].pos;
     handB = &jetSki->riderJoints[19].pos;
     x = jetSki->riderJoints[9].pos.x - jetSki->riderJoints[11].pos.x;
     y = jetSki->riderJoints[9].pos.y - jetSki->riderJoints[11].pos.y;
     z = jetSki->riderJoints[9].pos.z - jetSki->riderJoints[11].pos.z;
     distA = sqrtf(x * x + y * y + z * z);
-    x = armB->x - handB->x;
-    y = armB->y - handB->y;
-    z = armB->z - handB->z;
+    x = shoulderB->x - handB->x;
+    y = shoulderB->y - handB->y;
+    z = shoulderB->z - handB->z;
     distB = sqrtf(x * x + y * y + z * z);
-    dims = &lbl_805A4640.dims[jetSki->e00_riderOrSkeletonIndexMaybe];
-    limit = 0.9f * (dims->unk2C + dims->unk30);
-    if (distA >= limit || distB >= limit) {
-        excess = distB - limit;
-        if (distA - limit > excess) {
-            excess = distA - limit;
-        }
-        x = jetSki->riderJoints[4].pos.x - jetSki->riderJoints[3].pos.x;
-        y = jetSki->riderJoints[4].pos.y - jetSki->riderJoints[3].pos.y;
-        z = jetSki->riderJoints[4].pos.z - jetSki->riderJoints[3].pos.z;
-        distA = sqrtf(x * x + y * y + z * z);
-        scale = excess / distA;
-        x *= scale;
-        y *= scale;
-        z *= scale;
-        joint = jetSki->riderJoints;
-        for (i = 0; i < 24; i++) {
-            if (!(i >= 7 && i <= 8) && !(i >= 15 && i <= 16) && !(i >= 10 && i <= 12)) {
-                joint->pos.x += x;
-                joint->pos.y += y;
-                joint->pos.z += z;
-            }
-            joint++;
+    limit = 0.9f * (DIMS.unk2C + DIMS.unk30);
+    if (distA < limit && distB < limit) {
+        return;
+    }
+    excessA = distA - limit;
+    excessB = distB - limit;
+    excess = excessA > excessB ? excessA : excessB;
+    x = jetSki->riderJoints[4].pos.x - jetSki->riderJoints[3].pos.x;
+    y = jetSki->riderJoints[4].pos.y - jetSki->riderJoints[3].pos.y;
+    z = jetSki->riderJoints[4].pos.z - jetSki->riderJoints[3].pos.z;
+    distA = sqrtf(x * x + y * y + z * z);
+    scale = excess / distA;
+    x *= scale;
+    y *= scale;
+    z *= scale;
+    for (i = 0; i < 18; i++) {
+        if (!(i == 7 || i == 8 || i == 15 || i == 16 || i == 10 || i == 11 || i == 12)) {
+            jetSki->riderJoints[i].pos.x += x;
+            jetSki->riderJoints[i].pos.y += y;
+            jetSki->riderJoints[i].pos.z += z;
         }
     }
 }
