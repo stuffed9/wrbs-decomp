@@ -6,7 +6,7 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-208 functions: 1 open, 89 improved, 118 stuck, 0 data-blocked.
+208 functions: 1 open, 90 improved, 117 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -187,7 +187,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | RecordsCycleCourse | 25 | struct | 8 | 0xC4 | 3 | 2026-11-29 | stuck |  | registers; whatif: original keeps start's extsh copy |
 | wrStatus | UpdateCourseOutCountdown | 27 | struct | 8 | 0x2B8 | 3 | 2026-11-29 | stuck |  | TODO in the source |
 | wrReplay | InitReplayCameraShotsMaybe_800253d4 | 9 | regs |  | 0xAE4 | 3 | 2026-11-29 | stuck |  | registers; whatif: one sched pick (sched#71) |
-| wrMemCard | VerifyAndRepairCardSaveFile | 46 | struct | 9 | 0xF3C | 3 | 2026-11-29 | stuck |  | regs, extra base copy, frame 8 big |
 | wrAnim | ConstrainPoseSegmentLengthMaybe | 79 | struct | 10 | 0x2A8 | 3 | 2026-11-29 | stuck |  | bone pointer locals 79 to 73, not kept |
 | wrBuoy | InitDeformableObjects | 10 | regs |  | 0x360 | 3 | 2026-11-29 | stuck |  | declaration orders all score the same, see TODO |
 | wrSound | LoadSoundVolumeTables | 11 | regs |  | 0xE8 | 3 | 2026-11-29 | stuck |  | registers only (i/file r6/r7) |
@@ -202,6 +201,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrEffects | UpdateJetSkiSprayParticles | 262 | struct | 269 | 0x1D10 | 3 | 2026-11-29 | stuck |  | spills, registers, frame |
 | wrCourse | DrawCourseGeometry | 1 | regs |  | 0x468 | 4 | 2026-11-29 | improved |  | 1 line: cell index add operand order |
 | wrCollision | CheckCollisionWithBreakables | 29 | struct | 3 | 0xC2C | 4 | 2026-11-29 | improved |  | 3 lines regs masked: side/across fmr, kind 4 regs, extsh |
+| wrMemCard | VerifyAndRepairCardSaveFile | 41 | struct | 4 | 0xF3C | 4 | 2026-11-30 | improved |  | frame fixed (one i); registers, extra copy |
 | wrCourse | SpriteInit | 7 | regs |  | 0x4A0 | 4 | 2026-11-29 | improved |  | registers only: remap[i]/refs r3/r4 swap |
 | wrAudioVisualizer | AudioVisualizerUpdateBlurWaveform | 80 | struct | 9 | 0x2B8 | 4 | 2026-11-29 | improved | blur-loops | nine-term sum order (texel offset fix) |
 | wrCourse | DrawSprites | 10 | regs |  | 0x98C | 4 | 2026-11-29 | improved |  | registers only: float regs of the distance scale |

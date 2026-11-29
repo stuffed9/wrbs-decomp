@@ -1719,21 +1719,20 @@ void CreateCardSaveFile(void) {
     }
 }
 
-// TODO: nonmatching: registers, and the original's frame is 8 bytes smaller (the stats 4 bytes lower).
+// TODO: nonmatching: registers.
 // In state 0x35 the original copies the CardFileBuffer base into a new register for the inlined checksum
 // (addi r29, r31, 0), and keeps the base in r31 across the 0x2F path where ours reuses r31. Tried: a
 // header pointer local, &CardFileBuffer[0], a checksum inline with a header parameter (465), every
 // order of the scalars, s16/u8/int i (s16 gives the frame but 195 lines), a `char* data` local for the
 // argument (copy-propagated away, same code). mwcc_whatif finds no decision that makes the copy, so the
 // original's `data` was probably not a temp: a copy between a named local and a temp never coalesces.
-// The frame: ours has one more 4-byte slot below the stats, among the inlines' unused slots.
-// mwcc_explain names them: two loop unrolling temps for each of the four unrolled loops.
+// The save slot index and the icon loop's counter are one `i`, as in CreateCardSaveFile: with a separate counter,
+// the fully unrolled loop leaves it unused but with a slot, and the frame was 8 bytes too big (46 -> 41 lines).
 void VerifyAndRepairCardSaveFile(void) {
     s32 result;
-    s32 slot;
+    s32 i;
     s32 fileNo;
     s32 checksum;
-    s32 i;
     CARDStat stat;
     CARDStat oldStat;
 
@@ -1756,19 +1755,19 @@ void VerifyAndRepairCardSaveFile(void) {
         lbl_80691AFC = 0;
         MemCardSubState = 0x2F;
     } else if (MemCardSubState == 0x2F || MemCardSubState == 0x31 || MemCardSubState == 0x33) {
-        slot = MemCardSubState == 0x2F ? 0 : MemCardSubState == 0x31 ? 1 : 2;
-        CardSaveFileBuffers[slot][1] = 0;
-        CardSaveFileBuffers[slot][1] = ComputeSaveChecksum((char*)CardSaveFileBuffers[slot], SAVE_FILE_SIZE);
-        if (CardSaveFileBuffers[slot][1] == CardSaveFileChecksums[slot]) {
+        i = MemCardSubState == 0x2F ? 0 : MemCardSubState == 0x31 ? 1 : 2;
+        CardSaveFileBuffers[i][1] = 0;
+        CardSaveFileBuffers[i][1] = ComputeSaveChecksum((char*)CardSaveFileBuffers[i], SAVE_FILE_SIZE);
+        if (CardSaveFileBuffers[i][1] == CardSaveFileChecksums[i]) {
             lbl_80691AFC = 0x4000;
             MemCardSubState++;
             return;
         }
-        if (*CardSaveFileBuffers[3] == *CardSaveFileBuffers[slot]) {
-            memcpy(CardSaveFileBuffers[slot], CardSaveFileBuffers[3], SAVE_FILE_SIZE);
-            DCStoreRange(CardSaveFileBuffers[slot], SAVE_FILE_SIZE);
-            result = CARDWriteAsync(&lbl_80656828, CardSaveFileBuffers[slot], SAVE_FILE_SIZE,
-                                    (slot << 14) + 0x6000, NULL);
+        if (*CardSaveFileBuffers[3] == *CardSaveFileBuffers[i]) {
+            memcpy(CardSaveFileBuffers[i], CardSaveFileBuffers[3], SAVE_FILE_SIZE);
+            DCStoreRange(CardSaveFileBuffers[i], SAVE_FILE_SIZE);
+            result = CARDWriteAsync(&lbl_80656828, CardSaveFileBuffers[i], SAVE_FILE_SIZE,
+                                    (i << 14) + 0x6000, NULL);
             if (result != 0) {
                 CARDUnmount(MemCardChannel);
                 MemCardNextState = result == -3 ? 0 : 0x14;
@@ -1778,38 +1777,38 @@ void VerifyAndRepairCardSaveFile(void) {
             MemCardSubState++;
             return;
         }
-        MemCardNextSubState = slot + 0x3A;
+        MemCardNextSubState = i + 0x3A;
         lbl_80691ABA = 2;
     } else if (MemCardSubState == 0x3A || MemCardSubState == 0x3B || MemCardSubState == 0x3C) {
         if (ButtonDownBitfield[0] & 0x100) {
             PlaySfx(0x18, 0x7F, 0x40);
-            slot = MemCardSubState == 0x3A ? 0 : MemCardSubState == 0x3B ? 1 : 2;
-            InitCardSaveFile(slot);
-            DCStoreRange(CardSaveFileBuffers[slot], SAVE_FILE_SIZE);
-            result = CARDWriteAsync(&lbl_80656828, CardSaveFileBuffers[slot], SAVE_FILE_SIZE,
-                                    (slot << 14) + 0x6000, NULL);
+            i = MemCardSubState == 0x3A ? 0 : MemCardSubState == 0x3B ? 1 : 2;
+            InitCardSaveFile(i);
+            DCStoreRange(CardSaveFileBuffers[i], SAVE_FILE_SIZE);
+            result = CARDWriteAsync(&lbl_80656828, CardSaveFileBuffers[i], SAVE_FILE_SIZE,
+                                    (i << 14) + 0x6000, NULL);
             if (result != 0) {
                 CARDUnmount(MemCardChannel);
                 MemCardNextState = result == -3 ? 0 : 0x14;
                 lbl_80691AB0 = 2;
                 return;
             }
-            MemCardNextSubState = slot == 0 ? 0x30 : slot == 1 ? 0x32 : 0x34;
+            MemCardNextSubState = i == 0 ? 0x30 : i == 1 ? 0x32 : 0x34;
             lbl_80691ABA = 2;
         }
     } else if (MemCardSubState == 0x3D || MemCardSubState == 0x3E || MemCardSubState == 0x3F) {
         if (ButtonDownBitfield[0] & 0x100) {
             PlaySfx(0x18, 0x7F, 0x40);
-            slot = MemCardSubState == 0x3D ? 0 : MemCardSubState == 0x3E ? 1 : 2;
-            result = CARDWriteAsync(&lbl_80656828, CardSaveFileBuffers[slot], SAVE_FILE_SIZE,
-                                    (slot << 14) + 0x6000, NULL);
+            i = MemCardSubState == 0x3D ? 0 : MemCardSubState == 0x3E ? 1 : 2;
+            result = CARDWriteAsync(&lbl_80656828, CardSaveFileBuffers[i], SAVE_FILE_SIZE,
+                                    (i << 14) + 0x6000, NULL);
             if (result != 0) {
                 CARDUnmount(MemCardChannel);
                 MemCardNextState = result == -3 ? 0 : 0x14;
                 lbl_80691AB0 = 2;
                 return;
             }
-            MemCardNextSubState = slot == 0 ? 0x30 : slot == 1 ? 0x32 : 0x34;
+            MemCardNextSubState = i == 0 ? 0x30 : i == 1 ? 0x32 : 0x34;
             lbl_80691ABA = 2;
         }
     } else if (MemCardSubState == 0x35) {

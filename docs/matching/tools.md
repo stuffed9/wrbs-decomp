@@ -59,8 +59,7 @@ Reading it:
 - Registers 32 and up are virtual, and `@1234` names are compiler objects: CSE temps, later webs of a reused variable, an inlined function's parameters and locals.
   The summary labels each with what made it (`[@1464 = later web of slot]`, `@1334 size 4 (inlined ComputeSaveChecksum's result)` in the frame), from the report's `OBJECT ORIGINS` section; spill slots are labelled in the frame only.
   `[-]` is a temp with no object; the summary shows the instruction that first sets it.
-- A frame slot labelled "loop unrolling" belongs to a temp that the unroller made and that stays in the frame even when the code no longer uses it, so a frame that is too big can mean that the original unrolled fewer loops.
-  Seen here: VerifyAndRepairCardSaveFile has two such slots for each of its four unrolled loops, and its frame is 8 bytes too big (not solved).
+- A frame slot labelled "loop unrolling" belongs to a temp that the unroller made and that stays in the frame even when the code no longer uses it: the unroller makes two for every loop it unrolls, so the original has them too when its code has the same unrolled loops.
 - A node is coloured with the lowest free register of the class mask (`r0`, `r3`-`r12` for GPRs), and once none is free it claims a callee-saved one from `r31` down.
   "Taken" lists the registers its neighbours already held: to move a value to another register, change what is coloured before it or what lives beside it.
 - The colouring order is the reverse of the order in which the simplifier removed the nodes; in one simplify pass it removes them by ascending virtual register, so the highest number is coloured first.
