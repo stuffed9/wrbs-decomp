@@ -396,8 +396,6 @@ s32 MTHPCalcNeedMemory(MTHPPlayer* p) {
     return total;
 }
 
-// TODO: 3 lines: the original computes width * height into a temp and copies it to ySize after the bufFrame store.
-// Moving `ySize = ...` doesn't give it. The original frame is 8 bytes bigger (PAD_STACK).
 void MTHPSetBuffer(MTHPPlayer* p, void* buf) {
     u8* cursor;
     u32 ySize;
@@ -408,11 +406,11 @@ void MTHPSetBuffer(MTHPPlayer* p, void* buf) {
     PAD_STACK(8);
 
     ySize = p->width * p->height;
+    uvSize = p->width * p->height / 4;
     cursor = buf;
     p->frameBufs = buf;
     cursor += OSRoundUp32B(p->numBuffers * 4);
     p->bufFrame = (u32*)cursor;
-    uvSize = ySize / 4;
     cursor += OSRoundUp32B(p->numBuffers * 4);
     frames = p->header->frames;
     if (p->streaming) {

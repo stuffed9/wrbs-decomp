@@ -34,6 +34,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A copy scaled in place (`fmr fB, fA; fmuls fB, fB, fK`), where ours multiplies straight from `fA`, is a chained assignment and a compound multiply**: copy propagation removes `b = a; b *= k;` but not the chain.
   Seen here: `lean = climb = dot >= 0.0f ? dot : -dot; climb *= 20.0f;` (UpdateRacerSfxParamsMaybe); `front = side = 1.0f / dist; side *= ...; front *= ...;`, where `front *= ...` before `side *= ...` was still propagated, and `f32 side; f32 front;` put the copy in the higher register (UpdateRaceSfx, 37 masked wrong lines to 25).
 - **A float passed as two arguments, computed into `f0` and then `frsp`, is the expression written twice (CSE'd), not a local**, as a macro would expand (AudioSettingsDrawSpeakers).
+- **A product computed into a volatile register, then copied to one local (`addi r29, r5, 0`) and shifted into another, where ours computes straight into the first, is the expression written out in both assignments (CSE'd)**: `ySize = p->width * p->height; uvSize = p->width * p->height / 4;` together before any store (MTHPSetBuffer, 3 to 0), where `uvSize = ySize / 4;` gave no copy; the second line after a store of a field recomputed the product.
 - **An expression used twice, as an inline helper's argument and as a store, can need a named local when the constants load in the other order** (`q = 2.0f - p;` in SalCalcVolume, 14 to 0; the reference decomp has no `q`).
 
 ## Assignment in a condition

@@ -41,7 +41,8 @@ void SetFogTypeOnly(GXFogType type) {
 // TODO: registers: size and the string base have each other's registers (r30, r29).
 // The EditMeshInit cases read scene->objectPtrArray[i] again (55 to 18 wrong lines) where PtclObjInit takes obj:
 // reading it in all three, or no obj at all, is worse. Check this mix if a better spelling turns up.
-// Tried after that: obj only in the PtclObjInit case, u32 length, rewrite_search.
+// Tried after that: obj only in the PtclObjInit case, u32 length, rewrite_search, every declaration order, the read
+// assigned in the if, OSRoundUp32B in the call, the relocation as a static inline helper (27), 3 min of permuter.
 s32 loadBinScene(char* filename, Scene* scene, s32 size) {
     DVDFileInfo fileInfo;
     s32 length;
@@ -848,10 +849,6 @@ void GetFrustumPlanes(f32 fov, f32 aspect, f32 nearZ, f32 farZ, FrustumPlanes* o
     }
 }
 
-// TODO: the original computes records2End into r0 at the end of the limit if/else and copies it to its register
-// after the loop setup (`add r0, r25, r29` ... `mr r22, r0`); ours adds into the register directly.
-// Tried: records2End computed elsewhere (before the limit, in the for init, from record or setupDLListP), from count,
-// written in the call, chained with record2.
 s32 BinViewMakeObjSetupDL(QvStruct* qv, s32 size) {
     Scene* scene = qv->scenePtr;
     s32 i;
@@ -904,7 +901,6 @@ s32 BinViewMakeObjSetupDL(QvStruct* qv, s32 size) {
     } else {
         limit = (u8*)qv->scenePtr + qv->sceneSizeBytes;
     }
-    records2End = (DisplayList*)((u8*)recordsEnd + recordsSize);
 
     for (i = 0; i < scene->numObjects; i++) {
         obj = (GeomStruct*)scene->objectPtrArray[i];
@@ -921,6 +917,7 @@ s32 BinViewMakeObjSetupDL(QvStruct* qv, s32 size) {
         case 6:
             if (QvLoadMode == QV_MODE_TWO_SETUP_DLS) {
                 record2 = (DisplayList*)((u8*)record + recordsSize);
+                records2End = (DisplayList*)((u8*)recordsEnd + recordsSize);
                 QvLoadMode = QV_MODE_WATER_CLIP_NO_BAKE;
                 ret = EditMeshMakeObjSetupDL(scene, obj, &record2, records2End, &dl, limit);
                 QvLoadMode = QV_MODE_TWO_SETUP_DLS;
