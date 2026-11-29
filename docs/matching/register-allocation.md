@@ -60,6 +60,8 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c` and `ValueNumbering.c` in 
 - **One value written twice into one variable is one node**: `u32 v = s->x; v <<= 16; r |= v;` uses one register, `r |= s->x << 16;` two.
 - **Not solved: a rotation of float temporaries** means their virtual registers were made in another order, which the order of the expressions controls; 20 reorderings of DrawMiniMap's arrow math all scored the same or worse.
   Also not solved in ComputeRiderRestOffsetsMaybe, where the original gives a CSE'd field and constant the registers below a float local and ours gives the local the lowest; its `TODO` lists what was tried.
+- **Not solved: a pointer parameter coloured before the named locals** (`out` in `r31` above `cam` and `follow` in GetFallenCamBehindDirMaybe), although parameters get the lowest virtual registers.
+  A local copy of the parameter (`Vec2* out = dir;`) and an inline helper that takes it as a parameter were both folded back into the parameter by copy propagation, with the same registers; its `TODO` lists what was tried.
 
 ## Declaration order
 
