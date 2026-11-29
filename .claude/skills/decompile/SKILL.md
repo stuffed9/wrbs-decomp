@@ -45,9 +45,11 @@ Don't call `decompile_function*` to compare against m2c or to read a function th
    Its last line counts the wrong lines, and the count in parentheses ignores symbol names, which is what is left in a unit whose data isn't split yet.
 3. When only registers differ, use `tools/func_shape.py`.
    `tools/score_unit.py <unit>` scores the whole TU.
+   When the structure matches but registers, an extra `mr`/`fmr` or the frame don't, run `tools/mwcc_explain.py <unit> <function>` before guessing: it says which local each wrong register belongs to and why the compiler gave it that register, why a copy stayed, and what fills our frame (see "Asking the compiler" in `docs/matching/tools.md`).
+   Base your next change on what it reports, and say in the `TODO` what it showed when the function stays nonmatching.
 4. Fix in the order of "Where to start" in the core, one change per rebuild.
    Open the topic file that the core's table names for the symptom.
-5. When guesses run out: `tools/rewrite_search.py <unit> <function>` first (about a minute; it tries the source rewrites from `docs/matching/` and their combinations, and ranks what lowers the score), then `tools/try_variants.py` for your own ideas, then the permuter (`docs/matching/permuter.md` for how long to run it), then `refs/mwcc`.
+5. When guesses run out: `tools/rewrite_search.py <unit> <function>` first (about a minute; it tries the source rewrites from `docs/matching/` and their combinations, and ranks what lowers the score), then `tools/try_variants.py` for your own ideas, then the permuter (`docs/matching/permuter.md` for how long to run it), then `refs/mwcc` to understand a decision that `mwcc_explain.py` reports.
    A rewrite_search result is a candidate, not proof: check its `check:` caveats and the Fakematches section before you keep it, and see `docs/matching/tools.md` for how to read its output.
 6. Stop when a function stalls with no new evidence: leave it nonmatching with a `TODO` that says what is left, and move on.
 

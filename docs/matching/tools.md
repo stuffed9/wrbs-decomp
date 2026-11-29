@@ -37,6 +37,30 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 | decomp-permuter | Random rewrites, for registers; setup and reading in [permuter.md](permuter.md) | `permuter_setup.py <unit> <fn>`, then `tools/permuter.sh <fn> -j24 --best-only` |
 | `refs/mwcc` | The compiler's source, see "Where to start" in the core | |
 
+## Asking the compiler
+
+`tools/mwcc_explain.py` compiles a unit with our instrumented GC/1.2.5 (`../refs/mwcc-stuffed9`, branch `explain`) and summarises why the compiler generated one function's code.
+Its objects are byte-identical to the real compiler's (`--verify` checks all units).
+
+| Command | What it prints |
+|---|---|
+| `mwcc_explain.py <unit> <fn>` | Each wrong register traced to its virtual register and local, its place in the colouring order, and the registers its neighbours held; the `mr`/`fmr` copies that stayed and why; our frame against the original's, slot by slot |
+| `mwcc_explain.py <unit> <fn> --sections` | The sections of the full report: statement trees before and after the IR optimizer, the IR optimizer's messages (CSE, loop invariants, strength reduction), the instruction listing after every pass, the coalesce decisions, the interference graphs, the frame |
+| `mwcc_explain.py <unit> <fn> --section <text>` | The sections whose title contains the text, e.g. `"AFTER IR"`, `"INTERFERENCE f"`, `"REGISTER COLORING"` |
+| `mwcc_explain.py <unit> <fn> --ir 2` | Also the IR after every IR optimizer pass (large) |
+| `mwcc_explain.py --build` | Builds the compiler in WSL and puts it in `build/tools/mwcc_explain/`; a worktree without one copies it from `../wrbs-decomp` |
+| `mwcc_explain.py --verify` | Compiles every unit with both compilers, reporting every function, and compares the objects; run it after any change to the fork |
+
+Reading it:
+
+- Registers 32 and up are virtual, and `@1234` names are compiler objects: CSE temps, later webs of a reused variable, an inlined function's parameters and locals.
+  `[-]` is a temp with no object; the summary shows the instruction that first sets it.
+- A node is coloured with the lowest free register of the class mask (`r0`, `r3`-`r12` for GPRs), and once none is free it claims a callee-saved one from `r31` down.
+  "Taken" lists the registers its neighbours already held: to move a value to another register, change what is coloured before it or what lives beside it.
+- The colouring order is the reverse of the order in which the simplifier removed the nodes; in one simplify pass it removes them by ascending virtual register, so the highest number is coloured first.
+- The full report is in `build/GWRE01/explain/<unit>.<fn>.txt`.
+  The mapping to the original works only where the structure matches; with structural differences, fix those first (`func_diff.py`).
+
 ## Data and libraries
 
 | Tool | What it does |

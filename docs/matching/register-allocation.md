@@ -8,11 +8,14 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 
 1. Make sure the code is equivalent: in objdiff, click a swapped register on each side, and the highlighted uses should line up.
    `tools/func_shape.py` prints the mapping of the original's registers to ours.
-2. Run `tools/rewrite_search.py`: it tries declaration orders, integer types, statement swaps, a local replaced by its expression, a re-read instead of a local, chained and split assignments, ternary against `if`, an assignment moved into or out of an `if` condition, a chained initializer in a `for`, a sum done as a statement before its use, and their pairs.
-3. Then try by hand what it doesn't: a temp for a sub-expression, an alias of a parameter or global (or removing one), a pointer local against indexing, a reused variable against a new one, an assignment inside a call argument, a `static inline` helper.
+2. Ask the compiler why with `tools/mwcc_explain.py <unit> <function>` (see [tools.md](tools.md)).
+   For each wrong register it names the virtual register and the local behind it, its place in the colouring order, and the registers its neighbours held when it was coloured; it also lists the copies that stay as `mr`/`fmr` and why.
+   That tells you which value has to be coloured earlier or later, or which copy has to go, before you guess at spellings.
+3. Run `tools/rewrite_search.py`: it tries declaration orders, integer types, statement swaps, a local replaced by its expression, a re-read instead of a local, chained and split assignments, ternary against `if`, an assignment moved into or out of an `if` condition, a chained initializer in a `for`, a sum done as a statement before its use, and their pairs.
+4. Then try by hand what it doesn't: a temp for a sub-expression, an alias of a parameter or global (or removing one), a pointer local against indexing, a reused variable against a new one, an assignment inside a call argument, a `static inline` helper.
    The case logs list these by symptom.
-4. Changes combine: when one does nothing, try it together with another (FFTInitBitReverseTable needed both `j + i` and the order of `int j; int i;`).
-5. Then the permuter ([permuter.md](permuter.md)), or `Coloring.c` in `refs/mwcc`.
+5. Changes combine: when one does nothing, try it together with another (FFTInitBitReverseTable needed both `j + i` and the order of `int j; int i;`).
+6. Then the permuter ([permuter.md](permuter.md)), or `Coloring.c` in `refs/mwcc`.
 
 ## How MWCC colours registers
 
@@ -35,6 +38,9 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c` and `ValueNumbering.c` in 
   To lower a value's priority, give it its own variable; to raise it, reuse one.
   Seen here: values in distant parts of BuildHoldOnPose that share `f28`, `f27`, `f26` in the original were one variable reused (`mx`, `my`, `mz`).
   The later webs are new objects named `@...`, like CSE temps and an inline helper's parameters and locals: all of them get virtual registers after the named locals (`allocate_object_registers` in `CodeGen.c`), and only they can coalesce.
+  Exactly: `CodeGen.c` opens the coalesce window after the function's own register locals get their numbers, and `SpillCode_CoalesceCopies` merges a copy only when the two don't interfere and either one is a physical register or both are inside the window.
+  So a copy between two of the function's named locals, or between a named local and a temp, always stays as `mr`/`fmr`; `mwcc_explain.py` prints the window and each copy's verdict.
+  Seen here: in CollideProbeWithCourseOutBuoys the local `dist` is `f44`, the window starts at `f45`, and both copies of `dist` into the inlined `sqrtf`'s temps stay as `fmr`.
   So a match that seems to need an unrelated value in a reused variable can often keep its own name another way: the expression written at each use (a CSE temp), or an inline helper whose parameter takes the value.
   Seen here: CollideRacersWithEachOther matched with the closing speed as the `closing` parameter of a fabricated `RecordRacerImpact(a, b, closing, x, y, z)` instead of a second web of the normalizing `t`; a `closing` local in any place of the declarations scored 174, and the dot product written at each of its four uses fixed the registers but recomputed it.
   A named local declared first gets the highest named rank, which is enough when nothing has to coalesce: the probe offsets `x` and `z`, which were the second webs of the pair distance's locals, matched as their own locals declared before `otherScale` and `y`, with `dx` and `dz` for the pair (same function, 134 in any other place).

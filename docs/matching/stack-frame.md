@@ -6,6 +6,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 
 The frame is the last thing to fix, and a frame match alone is not evidence (see Fakematches in `../../CLAUDE.md`).
 
+`tools/mwcc_explain.py <unit> <fn>` lists our frame slot by slot: each local, compiler object (`@1234`) and late temporary with its size and `r1` offset, and the saved register counts.
+It shows what fills our frame, not the original's, but it tells you whether a difference is a slot (and of what size) or saved registers.
+
 Frame arithmetic (SMS): `frame = round8(8 + round8(locals) + 4 × saved GPRs + 8 × saved FPRs)`.
 Because of the rounding, one 4-byte slot can change the frame by 8 or by 0.
 A 4-byte gap between the highest local and the saved registers is rounding, not an object.
