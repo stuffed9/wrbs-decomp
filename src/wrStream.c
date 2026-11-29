@@ -434,20 +434,18 @@ static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) 
     return out;
 }
 
-// TODO: every instruction matches; the original frame is 0x38 bytes bigger and some registers differ.
-// No change to the helper moved the frame: an out pointer, a two-level helper per data byte (i + 4 as its
-// argument), h1/h2 locals, s32 locals, int parameters, the result returned as an expression.
-// Registers: the original colours hist/src/size first (r29-r31, they need about 3 more neighbours than ours have),
-// then off before count and frame before i, and its left header value goes last (r18), so it has fewer neighbours.
-// Replaying the colouring (mwcc_colouring.py) shows no declaration order fixes it; the extsb kept on the low
-// nibble in the original is a register effect: the peephole drops it only when its result register is dead.
-// Tried here: char/s8/u8/s16 header, s16/s32/s8 pred, statement orders of shift and pred, argument orders,
-// for (off = 0, count = 0; ...) (42, the same with registers masked).
+// TODO: registers only (38 lines). The original colours the left channel's header value last (r18), so its
+// node had fewer neighbours than ours (31, it needs under 29 to be simplified in the first pass), then off before
+// count and frame before i; replaying the colouring (mwcc_colouring.py) shows no declaration order fixes it.
+// The extsb kept on the low nibble is a register effect: the peephole drops it when its result register is dead.
+// Tried: char/s8/u8/s16 header, s16/s32/s8 pred, the orders of shift and pred, the argument order, an out pointer,
+// a two-level helper per data byte, h1/h2 locals; for (off = 0, count = 0; ...) gets 37.
 // Decodes size bytes (32-byte frames of 28 stereo sample pairs) and returns the number of samples
 int AdpDecodeStereo(AdpHistory* hist, u8* src, int size, s16* outL, s16* outR, u8 volume) {
     int count = 0;
     int off;
     int i;
+    s16 buf[28]; // unused, needed for the stack frame size (one frame's samples of a channel?)
 
     for (off = 0; off < size; off += 32) {
         s8* frame = (s8*)(src + off);
