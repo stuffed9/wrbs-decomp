@@ -289,8 +289,8 @@ void ApplyHullBuoyancy(JetSki* jetSki, u16 isCpuControlled, s32 player, f32 heig
     for (p = &jetSki->hullPointsPtr[jetSki->lastHullPointIdx]; p >= jetSki->hullPointsPtr; p--) {
         if (mode > 0) {
             x = p->pos.x;
-            z = p->pos.z;
             y = p->pos.y - heightOffset;
+            z = p->pos.z;
             h = bounce + GetWaveHeightAt(x, z);
             wake = JetSkiWakeHeightMaybe;
             base = BaseWaveHeightMaybe;
