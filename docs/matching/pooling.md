@@ -25,6 +25,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: our `VoiceSfxQueue` uses show up as `...bss.0`; objdiff resolves them fine.
   Seen here: quickView's functions address its whole `.data` (tables, then strings) from `TexCoordIds`, so our `.data` must match byte for byte before their offsets do.
   Objects declared `extern` instead of defined in the TU lose the pool base: ResetAnimals and FreeAnimals matched once wrAnimal's `.bss` was defined in the TU (94 to 14).
+  It can show as registers only: with its one-struct `.bss` `extern`, UpdateAvgSpeedRingBuffer built the base in `r6` and the `JetSkis` offset in `r7`, the original's swapped, and `static AvgSpeedRing AvgSpeedRingBuffer;` in the TU gave the original's (9 masked wrong lines to 3).
 - **Pooling needs `static` objects** (seen in wrLoader).
   With a global queue struct, `LoaderAddFile` addressed it directly.
   Making it `static` made MWCC address it from `...bss.0`, like the original.

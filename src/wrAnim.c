@@ -17,7 +17,7 @@ typedef struct AvgSpeedRing {
 } AvgSpeedRing;
 
 extern JetSki JetSkis[];
-extern AvgSpeedRing lbl_805A4A00;
+static AvgSpeedRing AvgSpeedRingBuffer;
 
 extern Mtx sJetSkiViewPosMtx[][20];
 
@@ -204,8 +204,8 @@ s32 SampleAnimFrameToPoseSlotYawOnly(s32 playerId, PoseSlot* slot, s32 animIdx, 
     return frameIdx;
 }
 
-// TODO: nonmatching, the frame is 8 bytes too big and hintX/hintZ swap f29/f31; 27 wrong lines.
-// h = heightSq / perpLenSq; h = sqrtf(h); gives the frame but adds an fmr and a branch around the root.
+// TODO: nonmatching, only hintX and hintZ swap f29/f31 (the original loads hintY, hintX, hintZ); 11 wrong lines.
+// Tried: every move of one declaration, the order of the side and perp statements, the cross products negated.
 void SolveTwoBoneIkMaybe(f32* outX, f32* outY, f32* outZ, f32 ax, f32 ay, f32 az, f32 bx, f32 by, f32 bz, f32 lenSqA, f32 lenSqB, f32 hintX, f32 hintY, f32 hintZ) {
     f32 dx;
     f32 dy;
@@ -226,7 +226,6 @@ void SolveTwoBoneIkMaybe(f32* outX, f32* outY, f32* outZ, f32 ax, f32 ay, f32 az
     f32 perpY;
     f32 perpX;
     f32 perpLenSq;
-    f32 h;
 
     dz = bz - az;
     dx = bx - ax;
@@ -250,10 +249,10 @@ void SolveTwoBoneIkMaybe(f32* outX, f32* outY, f32* outZ, f32 ax, f32 ay, f32 az
             perpZ = dx * sideY - dy * sideX;
             perpLenSq = perpX * perpX + perpY * perpY + perpZ * perpZ;
             if (perpLenSq != 0.0f) {
-                h = sqrtf(heightSq / perpLenSq);
-                *outX = midX + h * perpX;
-                *outY = midY + h * perpY;
-                *outZ = midZ + h * perpZ;
+                t = sqrtf(heightSq / perpLenSq);
+                *outX = midX + t * perpX;
+                *outY = midY + t * perpY;
+                *outZ = midZ + t * perpZ;
                 return;
             }
         }
@@ -557,7 +556,10 @@ void ConstrainPoseSegmentLengthMaybe(JetSki* jetSki) {
 // registers and schedule, and the straight-arm hint builds the slot address with addi/lwzx (the original: add, then
 // lwz 0xe08), loads bones[2] before bones[0], and reads bones[4] without the original's lfsu. A BoneFrame* bones
 // local gets the address right but schedules the floats worse (59). Tried: inline helpers for the whole arm, the
-// hint and the length, a Vec for dx/dy/dz (worse), mid bone pointers, every move of one declaration.
+// hint and the length, a Vec for dx/dy/dz (worse), mid bone pointers, every move of one declaration, block-scope
+// dx/dy/dz/t/invT and a named len (no frame change). Lead: `static inline f32 VecMag(f32 x, f32 y, f32 z)` with a
+// `len` local gives the frame (30 lines), but its slot lands between AbsF's and sqrtf's (sqrtf's y at 0x4C, the
+// original's 0x58): the 12 bytes per arm are made after both arms' AbsF and sqrtf slots.
 void SolveArmElbowsMaybe(JetSki* jetSki, Vec* root, Vec* gripA, Vec* gripB) {
     Vec* shoulderA;
     Vec* elbowA;
@@ -698,8 +700,10 @@ void PullTorsoWhenArmsOverstretchedMaybe(JetSki* jetSki) {
     }
 }
 
-// TODO: nonmatching, float registers and scheduling (x/y in f8/f7 for f7/f8, reach f9 for f4, the joint 12
-// load later); 23 wrong lines. Tried: no reach local, the hand pointer before reach or after x/y/z.
+// TODO: nonmatching, float registers and scheduling (x/y in f8/f7 for f7/f8, reach f9 for f4, tip r4 for r7, the
+// joint 12 load later); 19 wrong lines. Tried: no reach local, the tip pointer before reach or before the speed
+// test, every order of the x/y/z and dx/dy/dz declarations, Vec locals for the target and the difference, the operand orders of
+// the target sums, x = pos; x += dir * reach; the permuter (3 minutes, nothing).
 void PinHandToPoseAtLowSpeedMaybe(JetSki* jetSki) {
     BoneFrame* bones;
     PoseSlot* slot;
@@ -707,6 +711,9 @@ void PinHandToPoseAtLowSpeedMaybe(JetSki* jetSki) {
     Vec* tip;
     Vec* hand;
     f32 reach;
+    f32 dx;
+    f32 dy;
+    f32 dz;
     f32 x;
     f32 y;
     f32 z;
@@ -723,7 +730,10 @@ void PinHandToPoseAtLowSpeedMaybe(JetSki* jetSki) {
     x = bones[0].pos.x + bones[0].dir.x * reach;
     y = bones[0].pos.y + bones[0].dir.y * reach;
     z = bones[0].pos.z + bones[0].dir.z * reach;
-    if ((tip->x - x) * bones[19].up.x + (tip->y - y) * bones[19].up.y + (tip->z - z) * bones[19].up.z >= 0.0) {
+    dx = tip->x - x;
+    dy = tip->y - y;
+    dz = tip->z - z;
+    if (dx * bones[19].up.x + dy * bones[19].up.y + dz * bones[19].up.z >= 0.0) {
         return;
     }
     tip->x = x;
@@ -736,22 +746,23 @@ void PinHandToPoseAtLowSpeedMaybe(JetSki* jetSki) {
     VEC3_SET(prevBones[0].pos, *hand);
 }
 
-// TODO: only registers differ (r6 and r7 swap): the original builds &lbl_805A4A00 before the JetSkis offset.
-// Declaration and statement orders, a ring pointer for every access and no jetSki/idx locals don't fix it;
-// the permuter's best (8 lines) reads only writeIdx through a ring pointer.
+// TODO: only idx's register differs (r9 for r6); 3 wrong lines. idx is a compiler temp in the original: the
+// permuter matched with `idx = inline_fn(playerId)` returning writeIdx[playerId] (or an identity inline around the
+// read), which has no other evidence. Tried: every declaration order, idx and sample in the if block, a slot or row
+// pointer, a helper that pushes the sample, the stores in other orders without idx.
 void UpdateAvgSpeedRingBuffer(s32 playerId) {
     s32 idx;
     JetSki* jetSki;
     f32 sample;
 
     jetSki = &JetSkis[playerId];
-    if (++lbl_805A4A00.frameCounters[playerId] == 10) {
-        idx = lbl_805A4A00.writeIdx[playerId];
+    if (++AvgSpeedRingBuffer.frameCounters[playerId] == 10) {
+        idx = AvgSpeedRingBuffer.writeIdx[playerId];
         sample = jetSki->curSpeed / 5.0f;
-        lbl_805A4A00.frameCounters[playerId] = 0;
-        lbl_805A4A00.writeIdx[playerId] = (idx + 1) % 5;
-        jetSki->avgSpeed += sample - lbl_805A4A00.samples[playerId][idx];
-        lbl_805A4A00.samples[playerId][idx] = sample;
+        AvgSpeedRingBuffer.frameCounters[playerId] = 0;
+        AvgSpeedRingBuffer.writeIdx[playerId] = (idx + 1) % 5;
+        jetSki->avgSpeed += sample - AvgSpeedRingBuffer.samples[playerId][idx];
+        AvgSpeedRingBuffer.samples[playerId][idx] = sample;
     }
 }
 
@@ -762,9 +773,9 @@ void ResetAvgSpeedRingBuffer(void) {
     s32 i;
     s32 j;
 
-    counter = lbl_805A4A00.frameCounters;
-    idx = lbl_805A4A00.writeIdx;
-    sample = lbl_805A4A00.samples[0];
+    counter = AvgSpeedRingBuffer.frameCounters;
+    idx = AvgSpeedRingBuffer.writeIdx;
+    sample = AvgSpeedRingBuffer.samples[0];
     for (i = 0; i < 8; i++, counter++, idx++, sample += 5) {
         *counter = 0;
         *idx = 0;
