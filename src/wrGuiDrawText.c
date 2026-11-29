@@ -721,15 +721,19 @@ void DrawTextScaled(f32 scale, s16 x, s16 y, u32 rgba, char* str) {
 
 // TODO: same as DrawTextCenteredX: the color bytes get other temps (r6, r5, r4 in the original),
 // which changes the scheduling of the centering (26 lines, registers and order only).
-// `width` before `color` and `_` fill the 0x14 bytes between color and glyphs that the original has;
-// u16 glyphHeight + f32 halfWidth, halfHeight + one more local fill them as well, with the same code.
+// The original has 0x14 bytes between color and glyphs: width, glyphHeight, halfWidth and halfHeight
+// fill 16 of them (each gets a slot without a register), and `_` the 4 left, unknown.
+// `u8 _[16]` in place of the three named locals gives the same code too.
 void DrawTextScaledCentered(f32 scale, s16 x, s16 y, u32 rgba, char* str) {
     s8 glyphs[512];
     s8* g = glyphs;
     f32 height;
     u16* advances;
     int width;
-    u8 _[16];
+    u16 glyphHeight;
+    f32 halfWidth;
+    f32 halfHeight;
+    u8 _[4];
     f32* uv;
     GXColor color;
 
@@ -739,8 +743,11 @@ void DrawTextScaledCentered(f32 scale, s16 x, s16 y, u32 rgba, char* str) {
     advances = CurFont->glyphAdvances;
     StringToGlyphs(str, glyphs);
     width = GetGlyphStringWidth(glyphs);
-    x -= scale * width * 0.5f;
-    y -= CurFont->glyphHeight * scale * 0.5f;
+    glyphHeight = CurFont->glyphHeight;
+    halfWidth = scale * width * 0.5f;
+    halfHeight = glyphHeight * scale * 0.5f;
+    x -= halfWidth;
+    y -= halfHeight;
 
     color.r = rgba >> 24;
     color.g = rgba >> 16;
