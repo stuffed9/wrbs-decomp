@@ -951,7 +951,7 @@ s32 DrawSpriteTintedOnWater(Sprite* sprite, s32 x, s32 y, f32 strength, f32 scal
 }
 
 // Integer position, scaled by SpriteScale around the center, tinted by color1; flags & 8 mirrors it
-s32 DrawSpriteTinted(Sprite* sprite, s32 x, s32 y) {
+s32 DrawSpriteTinted(Sprite* sprite, int x, int y) {
     s16 descriptor;
     TEXHeaderPtr header;
     u16 width;

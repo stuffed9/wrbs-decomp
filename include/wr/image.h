@@ -28,7 +28,7 @@ s32 DrawSpriteOnWater(Sprite* sprite, s32 x, s32 y, f32 strength);
 s32 DrawSpriteScaledOnWater(Sprite* sprite, s32 x, s32 y, f32 strength, f32 scale);
 s32 DrawSpriteScaledTintedOnWater(Sprite* sprite, s32 x, s32 y, f32 strength, f32 scale);
 s32 DrawSpriteTintedOnWater(Sprite* sprite, s32 x, s32 y, f32 strength, f32 scale);
-s32 DrawSpriteTinted(Sprite* sprite, s32 x, s32 y);
+s32 DrawSpriteTinted(Sprite* sprite, int x, int y);
 s32 DrawSpriteScaledCenteredTinted(Sprite* sprite, f32 x, f32 y, f32 scaleX, f32 scaleY);
 s32 DrawSpriteResizedCentered(Sprite* sprite, f32 x, f32 y, f32 width, f32 height);
 s32 DrawSpriteResized(Sprite* sprite, f32 x, f32 y, f32 width, f32 height);
