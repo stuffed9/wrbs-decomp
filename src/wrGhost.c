@@ -289,11 +289,12 @@ void UpdateGhostAnimal(void) {
     len = sqrtf(dir.x * dir.x + dir.z * dir.z);
     dot = sqrtf(TimeAttackGhost.forward.x * TimeAttackGhost.forward.x + TimeAttackGhost.forward.z * TimeAttackGhost.forward.z);
     scale = scale / 1600.0f;
+    t = scale;
     if (scale < 0.3f) {
-        scale = 0.3f;
+        t = 0.3f;
     }
-    up.x = scale * (10.0f * (dir.x / len - TimeAttackGhost.forward.x / dot));
-    up.z = scale * (10.0f * (dir.z / len - TimeAttackGhost.forward.z / dot));
+    up.x = t * (10.0f * (dir.x / len - TimeAttackGhost.forward.x / dot));
+    up.z = t * (10.0f * (dir.z / len - TimeAttackGhost.forward.z / dot));
     PSVECCrossProduct(&up, &dir, &side);
     len = sqrtf(side.x * side.x + side.y * side.y + side.z * side.z);
     side.x /= len;
