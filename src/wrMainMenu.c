@@ -6171,6 +6171,17 @@ void DrawWeatherSelectorFadeOut(void) {
     CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
 }
 
+// The weather and waves of the stunt mode course under the cursor, like GetCourseSfxEnvIdsMaybe_8009b9e0's
+// stunt branch.
+// fabricated: the callers that draw the weather fix their registers with it, and their frames keep its slots.
+static inline void GetStuntModeCourseEnv(s16* waves, s16* weather) {
+    CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
+    s16 course = CourseMenuOrder[state->courseSelection];
+    s16 variant = lbl_802CD2A0[course][GameKind.difficulty];
+    *weather = lbl_802C9FC4[course][variant].weatherType;
+    *waves = lbl_802C9FC4[course][variant].field4_0x3d;
+}
+
 // TODO: the frames of the six weather fade functions are 0x20 bytes bigger than ours (the original's float
 // conversion temps are at 0x30), and no local here explains it: PAD_STACK(0x20) stands in for it.
 // PAD_STACK(0x1c) gives the same frame, so 7 or 8 dead 4-byte objects are missing.
@@ -6187,6 +6198,10 @@ void DrawWeatherSelectorFadeOut(void) {
 // DrawChampionshipDayWeatherTableFadeOut too).
 // TODO: registers: two lis temps swap r6 and r7: the original gives lbl_802CD2A0's address r7 and the
 // CourseSelectStates offset (mulli) r6, so it made the lbl_802CD2A0 address before the mulli.
+// `GetStuntModeCourseEnv(&waves, &weather)` in place of the lookup (with PAD_STACK(0x20)) matches this function,
+// as it does DrawStuntModeCourseSelectWeatherFadeOut, but leaves 15 statements, and DrawStuntModeCourseSelectFadeIn
+// then auto-inlines it (0 to 123 wrong lines); an explicit `return;` or `x = 0;` before the if doesn't stop it.
+// So the original has the helper and one or more statements that we don't know, like the Exhibition pair.
 // An `s32 difficulty` local fixed x and the difficulty (r8, r9), 20 to 12; the lookup or the x computation as an
 // inline fixes those too, but leaves 15 statements or fewer, and the caller then auto-inlines this function.
 // Tried for the lis: a `variant` local, `course` written out twice, no `state`, the lookup as an inline taking
@@ -6222,15 +6237,12 @@ void DrawStuntModeCourseSelectWeatherFadeIn(void) {
     }
 }
 
-// TODO: registers: the r6/r7 swap of two lis temps, as in DrawStuntModeCourseSelectWeatherFadeIn.
 void DrawStuntModeCourseSelectWeatherFadeOut(void) {
-    CourseSelectDifficultyState* state;
-    s16 course;
+    s16 waves;
     s16 weather;
     s16 x;
     f32 t;
     s32 step;
-    s32 difficulty;
     PAD_STACK(0x20);
 
     if (CharToCourseTransitionVal > 60.0f) {
@@ -6244,10 +6256,7 @@ void DrawStuntModeCourseSelectWeatherFadeOut(void) {
     } else {
         x = 0;
     }
-    difficulty = GameKind.difficulty;
-    state = &CourseSelectStates[difficulty];
-    course = CourseMenuOrder[state->courseSelection];
-    weather = lbl_802C9FC4[course][lbl_802CD2A0[course][difficulty]].weatherType;
+    GetStuntModeCourseEnv(&waves, &weather);
     CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
     DrawSpriteUntinted(CurrentMenuSpritePtr, x + 83, 178.0f);
     if (CharToCourseTransitionVal < 60.0f) {
@@ -6812,19 +6821,15 @@ void DrawTimeAttackCourseSelectFadeOut(void) {
     MenuFadeAlpha = 255;
 }
 
-// TODO: frame 0x38 bytes bigger (see DrawFreeRoamCourseSelect), and the original loads the difficulty once for both
-// table lookups.
-// Lead: the course/weather lookup as a `static inline s16` helper with a `state` pointer (the body of
-// DrawStuntModeCourseSelectWeatherFadeIn) loads the difficulty once and grows the frame by 0x10 (32 to 24 masked),
-// but the frame is still 0x28 short and the lis order differs; helpers that also draw the weather, or the movie
-// block as a second inline, change nothing, so it was left out like in DrawExhibitionCourseSelect.
-// The same inline in the weather fade functions (`GetStuntModeCourseWeather()`, fabricated) fixes their registers
-// too, but makes DrawStuntModeCourseSelectWeatherFadeIn small enough to be auto-inlined (see its TODO).
-// Taking `course` as a parameter, with `state` and `course` left in the caller, changes nothing.
-// A `state` pointer local or a `difficulty` local without the inline did not help.
-// The movie inline plus PAD_STACK(0x34) gives the frame (32 to 23).
+// TODO: frame-only, 0x28 bytes bigger: the original has 0x28 more bytes of dead objects below white, among the
+// inlines' objects (the waves/weather slots above the argument copy are right).
+// A PAD_STACK lands above the argument copy, and unused locals of an inline get no slot, so neither can put
+// them there; they may be the unexplained 0x20 of the weather fade functions, if the weather part was a static
+// function like DrawStuntModeCourseSelectWeatherFadeIn that was auto-inlined here.
+// The same holds for DrawMultiplayerStuntModeCourseSelect and DrawFreeRoamCourseSelect.
+// PAD_STACK(0x28) gives the frame size and the conversion slot but not white's slot (13 to 8 masked).
 void DrawStuntModeCourseSelect(void) {
-    s16 course;
+    s16 waves;
     s16 weather;
 
     CopyMovieFrame();
@@ -6843,8 +6848,7 @@ void DrawStuntModeCourseSelect(void) {
     CurrentMenuSpritePtr->descriptor = 13;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 363.0f, 96.0f);
     DrawStuntModeCourseSelectBestRecord();
-    course = CourseMenuOrder[CourseSelectStates[GameKind.difficulty].courseSelection];
-    weather = lbl_802C9FC4[course][lbl_802CD2A0[course][GameKind.difficulty]].weatherType;
+    GetStuntModeCourseEnv(&waves, &weather);
     CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
     DrawSpriteUntinted(CurrentMenuSpritePtr, 83.0f, 178.0f);
     CurrentMenuSpritePtr->color1 = 0xBEF7FEFF;
@@ -6961,9 +6965,21 @@ void DrawStuntModeCourseSelectFadeOut(void) {
     }
 }
 
-// TODO: the original's frame is 0x30 bytes bigger, and it computes the CourseSelectStates address in other registers.
+// The weather and waves of the free roam course under the cursor (its variant 20).
+// fabricated: like GetStuntModeCourseEnv; a `state` local in the caller fixes the registers too, but its slot
+// would sit above the argument copy, where the original has room for waves and weather only.
+static inline void GetFreeRoamCourseEnv(s16* waves, s16* weather) {
+    CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
+    s16 course = CourseMenuOrder[state->courseSelection];
+    *weather = lbl_802C9FC4[course][20].weatherType;
+    *waves = lbl_802C9FC4[course][20].field4_0x3d;
+}
+
+// TODO: frame-only, 0x20 bytes bigger: the original has 0x24 more bytes of dead objects below white (see
+// DrawStuntModeCourseSelect).
 // CopyMovieFrame puts the color's argument copy above white, like the original.
 void DrawFreeRoamCourseSelect(void) {
+    s16 waves;
     s16 weather;
 
     CopyMovieFrame();
@@ -6977,7 +6993,7 @@ void DrawFreeRoamCourseSelect(void) {
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
     CurrentMenuSpritePtr->descriptor = 65;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
-    weather = lbl_802C9FC4[CourseMenuOrder[CourseSelectStates[GameKind.difficulty].courseSelection]][20].weatherType;
+    GetFreeRoamCourseEnv(&waves, &weather);
     CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
     DrawSpriteUntinted(CurrentMenuSpritePtr, 83.0f, 178.0f);
     CurrentMenuSpritePtr->color1 = 0xBEF7FEFF;
@@ -6993,10 +7009,9 @@ void DrawFreeRoamCourseSelect(void) {
     MenuFadeAlpha = 255;
 }
 
-// TODO: ours inlines DrawFreeRoamCourseSelectWeatherFadeIn, which the original calls: the original callee must be
-// bigger than ours (its frame is 0x20 bigger too).
 void DrawFreeRoamCourseSelectFadeIn(void) {
     s32 t;
+    PAD_STACK(8);
 
     CopyMovieFrame();
     WaveBGDraw();
@@ -7081,10 +7096,11 @@ void DrawFreeRoamCourseSelectFadeOut(void) {
     }
 }
 
-// TODO: like DrawStuntModeCourseSelect.
+// TODO: frame-only, 0x28 bytes bigger, with 0x28 more bytes of dead objects below white (see
+// DrawStuntModeCourseSelect).
 void DrawMultiplayerStuntModeCourseSelect(void) {
     u8 alpha = MenuTransitionOpacityR.a;
-    s16 course;
+    s16 waves;
     s16 weather;
 
     CopyMovieFrame();
@@ -7104,8 +7120,7 @@ void DrawMultiplayerStuntModeCourseSelect(void) {
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 62.0f);
     CurrentMenuSpritePtr->descriptor = 65;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
-    course = CourseMenuOrder[CourseSelectStates[GameKind.difficulty].courseSelection];
-    weather = lbl_802C9FC4[course][lbl_802CD2A0[course][GameKind.difficulty]].weatherType;
+    GetStuntModeCourseEnv(&waves, &weather);
     CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
     DrawSpriteUntinted(CurrentMenuSpritePtr, 83.0f, 178.0f);
     CurrentMenuSpritePtr->color1 = 0xBEF7FEFF;
@@ -7745,10 +7760,19 @@ void ResetCharacterAndControllerMenuSettings(void) {
     RestoreJsrgeousPalettesOnMemCardExitMaybe = 1;
 }
 
-// TODO: the original keeps the pooled .data base (CharacterStatBarValues) in r31 and the difficulty in r30, and its
-// frame is 0x40 (ours 0x20): 0x18 bytes of unknown objects sit below its two conversion slots.
-// Neither saved register is live across rand(), so something in the source may have been a call or an inline.
-// Tried: a u32* points local (37 lines; diff is 35), direct ChampionshipCareerPoints[GameKind.difficulty] (worse), s32 idx, rewrite_search.
+// The row of the 64-row forecast table for career points between min and min + range.
+// fabricated: the same expression in three branches; its parameter and result temps are the 0x18 bytes that the
+// original's frame has below its conversion slots.
+static inline u8 ForecastIndex(u32 points, u32 min, f32 range) {
+    return 64.0f * ((points - min) / range);
+}
+
+// TODO: the original keeps the pooled .data base (CharacterStatBarValues) in r31, the difficulty in r30 and
+// forecasts in r29, so all three are live across rand(), but neither of the first two is used after it.
+// With registers masked only the two extra saved registers differ (frame 0x40 against our 0x38).
+// Tried: a u32* points local, direct ChampionshipCareerPoints[GameKind.difficulty], s32 idx, s32 diff, the helper
+// taking diff, the whole pick as an inline returning the row, rand() % 10 as an inline, rewrite_search.
+// Assigning forecasts after rand() puts the base in r31 but forecasts in r5 (20 to 18 masked).
 void PickChampionshipWeatherForecast(void) {
     s16 diff;
     u8(*forecasts)[8];
@@ -7757,16 +7781,16 @@ void PickChampionshipWeatherForecast(void) {
     diff = GameKind.difficulty;
     if (ChampionshipCareerPoints[diff] < 300) {
         forecasts = ChampionshipForecastsLow;
-        idx = 64.0f * (ChampionshipCareerPoints[diff] / 300.0f);
+        idx = ForecastIndex(ChampionshipCareerPoints[diff], 0, 300.0f);
     } else if (ChampionshipCareerPoints[diff] < 1000) {
         forecasts = ChampionshipForecastsMid;
-        idx = 64.0f * ((ChampionshipCareerPoints[diff] - 300) / 700.0f);
+        idx = ForecastIndex(ChampionshipCareerPoints[diff], 300, 700.0f);
     } else if (ChampionshipCareerPoints[diff] < 7000) {
         forecasts = ChampionshipForecastsHigh;
         if (ChampionshipCareerPoints[diff] >= 7000) {
             ChampionshipCareerPoints[diff] = 6999;
         }
-        idx = 64.0f * ((ChampionshipCareerPoints[diff] - 1000) / 6000.0f);
+        idx = ForecastIndex(ChampionshipCareerPoints[diff], 1000, 6000.0f);
     } else {
         forecasts = ChampionshipForecastsRandom;
         idx = rand() % 10;
