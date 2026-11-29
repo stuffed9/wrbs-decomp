@@ -9,6 +9,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   `Array[i].field` with an index is hoisted.
   Seen here: `letter = &CreditsLetters[i];` at the top of the loop body, and the same for the inner loops, also fixed the compare's load order and the frame (CreditsStateUpdate).
   The other way round: `lfs` of a pointer parameter's fields before the loop, used in the loop, are locals read before it: `f32 x = probe->pos.x;` (and `y`, `z`) above the loop fixed CollideProbeWithBreakableSpheres (with the pointer loop below, 20 structural lines to 4), CollideProbeWithAnimalSpheres (121 to 99) and CollideProbeWithCourseOutBuoys (131 to 114).
+  The reverse: fields loaded before a loop and reloaded in each iteration from the same address register, where ours keeps the first loads, were read as `Array[idx].x` at every use; a pointer local (`buoy->initPosition.x` before and in the loop) let MWCC reuse the loads (UpdateBirdAnimal, 291 asm lines to 231 with `LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x` in the loops and before them).
 - **`addi rT, rEnd, size; subf rT, rBase, rT; divwu rT, rT, size; cmplw rEnd, rBase; mtctr rT` before a loop is a pointer that walks an array backwards**: `for (p = &Array[n - 1]; p >= Array; p--)`, not `for (i = n - 1; i >= 0; i--)` with `p = &Array[i]` (that gives `subic.` and an `addi; mtctr` on the count).
   Seen here: CollideProbeWithBreakableSpheres.
   With the index still needed in the body, step both: `j = last; for (p = &hullPoints[j]; p >= hullPoints; p--, j--)` (CollideHullWithWorldOBBs).

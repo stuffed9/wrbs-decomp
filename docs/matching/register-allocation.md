@@ -61,6 +61,7 @@ The cheapest thing to try, and `rewrite_search.py` tries it (every order of a bl
 - **Float locals too**: in a leaf loop, `f32 bestDistSq; f32 distSq; f32 dx; f32 dz;` fixed every float register (FindRacingLineBuoyIndexAheadOfPlayer, 102 to 44).
 - **A float updated in a loop (a running best) that gets a low register is declared last** (UpdateCameraShotTriggers, `f32 bestT = 2.0f;`, 92 to 40).
 - **A declaration with an initializer counts by its place in the declarations**: `AudioStream* s; s32 size; int done; BOOL enabled;` matched wrStream's callbacks where `int done = 0; AudioStream* s = ...` did not.
+  When the saved registers follow another order than the computations, declare the locals without initializers in the register order and assign them in the computation order: `f32 speed; f32 playerDistSq; f32 targetX; ...` then `targetX = ...; ...; speed = sqrtf(...); ...; playerDistSq = ...;` fixed six saved float registers (UpdateBirdAnimal, 231 asm lines to 175).
 - **The order of declarations also moves the stack locals**, even of locals that live in registers: see [stack-layout.md](stack-layout.md).
 - When no order works, the value is probably not a named local in the original (a temp, a reused variable, a parameter, an inline's local): see the case logs.
 
