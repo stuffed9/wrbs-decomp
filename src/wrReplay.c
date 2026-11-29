@@ -676,6 +676,9 @@ void InitReplayCameraShotsMaybe_800253d4(void) {
 // projection, then fades between the shots of the course intro and the ending.
 // TODO: r5 and r6 are swapped around the fov check (the window index against the shot's base).
 // rewrite_search found nothing; `fov == 0.0f`, `!= 0` in the intro test and dropping the bare block didn't help.
+// mwcc_whatif.py: the original's IR doesn't reuse the index of the fov check in the projection calls (it
+// recomputes it, and the backend then merges the two loads); undoing that one CSE matches. A CameraShot* for the
+// fov check, an int-typed index there and a volatile lbl_8069118B didn't reproduce it.
 void UpdateCameraShotsAndProjection(void) {
     f32 len;
     f32 elapsed;
@@ -1654,9 +1657,15 @@ void UpdateCameraMode12(void) {
 }
 
 /// Moves along the Bezier curve of ctrlPoints like cameraType 12, but looks along the curve, turned by pitch, yaw and roll.
-// TODO: the frame is 8 bytes too big, and the CSE of the Bezier weights differs: for cur (s again) the original
-// reuses u*u, 3*s, b2 and b3 of the pos call and recomputes b0 = u*(u*u) and b1 = u*(3*s*u), where ours reuses all
-// four weights. GetCubicBezier with a threeT local scored 169 here, but Mode16 needs 3.0f * t (183 now).
+// TODO: 183 wrong lines. The CSE of the Bezier weights differs: for cur (s again) the original reuses u*u, 3*s, b2
+// and b3 of the pos call and recomputes (3*s)*u, b0 = u*(u*u) and b1 = u*(3*s*u), where ours reuses all four
+// weights. That is also the frame's 8 extra bytes: cur's unused b0 and b1 keep slots in ours.
+// mwcc_whatif.py: undoing those three CSEs gives 3 wrong lines, and also not propagating next into its test
+// (so next is computed in f1 like the original) matches.
+// GetCubicBezier with a threeT local scored 169 here, but Mode16 needs 3.0f * t; a `u = 1.0f - t` local in it
+// scored 125 but breaks GetCubicBezier itself and four other modes; t reused for next (`t += ...`) changed nothing.
+// TODO: t is clamped to at most 1 - 1 / (30 * segDurationSecs0), so the t >= 1.0f branch can only run with a
+// negative segDurationSecs0 (Mode16 tests s > 0.999999f instead): a possible game bug.
 void UpdateCameraMode13(void) {
     Vec up = { 0.0f, 1.0f, 0.0f };
     Mtx rot;
