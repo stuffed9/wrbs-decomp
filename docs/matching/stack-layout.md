@@ -34,6 +34,8 @@ Where locals go:
   Seen here: DrawNewRecordScreen's original has a `GXColor` at `0x8`, under its three `GXSetTevColor` copies and an inline temp; it was one `iconColor` for the loop rows and the best-lap row, and MWCC gave the second use its own object (a separate `lapIconColor` sat above the copies).
   The inline temp, from `GetRecordWeatherType(&record)` (fabricated, the one helper form tried that made 4 bytes), sat under the copies though the lap row's `GXSetTevColor` comes after it (322 wrong lines to 0, with `u8 _[4]` pads for two gaps between the locals).
   In a small test, `static inline s16 f(s16 v)` called with `r.c` made 4 bytes when its result went straight into a call and 8 when assigned in an `if`/`else`; a pointer parameter made 4.
+- **A `u8 _[n]` pad is placed 4-aligned, so it can't stand for a 2-byte object at an address that is 2 mod 4**: an `s16` there fits.
+  Seen here: UpdateRaceSfx's original has a 2-byte object between its `f32` arrays and an `s16` at 0x24; `u8 _[10]` pushed the arrays 4 bytes up, and `u8 _[8]; s16 _pad2;` matched every `r1` offset (not solved what the object is, see its `TODO`).
 - **`Mtx` and `Vec` are not 8-aligned**: `StackFrameEABI_GetTypeAlignment` gives them 4, so a local sitting 4 bytes off from the original is a missing or extra object, not alignment.
   `refs/mwcc` allocates the `locals` list from the bottom up, then the temporaries, and rounds the total to 8.
 - **The conversion slots (int-to-float and float-to-int) tell the order of statements that the scheduler mixed.**

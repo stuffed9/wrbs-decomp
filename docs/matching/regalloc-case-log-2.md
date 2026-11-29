@@ -75,6 +75,8 @@ By hand.
 - **A field loaded before a constant in a call argument can be a named local for the argument** (`level = s->impactVolume; PlaySfxGroupOneShot(group, 65535.0f * level / 127.0f);`, same function, 8 to 0).
 - **A field saved in a local and read again from the global**: `alpha = Opacity.a; Opacity.a = Opacity.a * fade / 255; ... Opacity.a = alpha;` (DrawCharacterSelectFadeOut, 5 to 0).
 - **`old = x; x += n; new = x;` keeps the loaded value in place, `x = old + n;` copies `old`** (AddTurboMeter).
+- **`p->x += k * (t - p->x)` and `p->x = p->x + k * (t - p->x)` give the same instructions but other registers.**
+  Seen here: four such lerps through a pointer, with constants shared by two statements, got the original's registers only as `s->unk_0x80 = s->unk_0x80 + 0.25f * (...)` (UpdateRacerSfxParamsMaybe, 32 masked wrong lines to 6).
 - **A value computed in place across a ternary**: `plate = (flags >> 4) & 3; plate += c ? 5 : 1;` (CreditsStateDraw).
 - **`x & ~(x >> 31)` (`srawi; andc`) is in the source, and its operand order recolours the clamp**: DrawCourseGeometry's clamp to 0..31 is `~(x >> 31) & x` (9 masked wrong lines to 3; the permuter found it).
 
@@ -89,6 +91,7 @@ By hand.
   It didn't help `dy` in UpdateJetSkiNozzleJet; the same spelling is in wrAnim (`if ((lenSq = ...) != 0.0f)`).
 - **A float maximum with an `fmr` of the first operand before the compare (`fsubs f2; fsubs f0; fmr f1, f2; fcmpo f2, f0; ble L; fmr f0, f1`) is a ternary on two named locals.**
   Seen here: `excessA = distA - limit; excessB = distB - limit; excess = excessA > excessB ? excessA : excessB;` (PullTorsoWhenArmsOverstretchedMaybe, 101 wrong lines to 48); the ternary on the expressions gave a `b` around the copy, and an `if` dropped the copy and made the frame 8 bytes short.
+- **An abs ternary computed in the operand's register, with no `fmr` on the positive path, writes a new variable**: `dot = ...; sign = dot < 0.0f ? -1.0f : 1.0f; lean = dot >= 0.0f ? dot : -dot;`, where `lean = lean >= 0.0f ? lean : -lean;` put the result in a new register with an `fmr` on that path (UpdateRacerSfxParamsMaybe, 87 masked wrong lines to 48).
 - **A clamp with `mr` between the compare and the branch is two variables**: `c = x; idx = c; if (c >= 8) idx = 0;` (OpeningStateInit).
 - **A parameter clamped in `r3` and copied to a saved register after the clamp (`addi r31, r3, 0`) is a clamped parameter copied into a second local**: `if (index < 0) index = 0; else if (...) ...; window = index;` (DrawWater, 10 to 0); the clamp in place, as a ternary chain or as an inline `ClampWindow()` did not move it.
 - **A branchless clamp in `r3` that feeds a multiply, while ours computes it in `r0`, is a clamped parameter assigned in place**: `fadeAlpha = CLAMP_256(fadeAlpha); color1.a = (color1.a * fadeAlpha) >> 8;`, not the clamp inside the product (DrawTexturedPanelWithOverlayMaybe_800d5574, 14 to 0; a new `alpha` local made it worse).
@@ -104,6 +107,8 @@ By hand.
   The test can still use the local: with `anim = jetSki->anim;`, `IS_TRACKED_RIDER_ANIM(anim) ? jetSki->anim : ANIM_JANKY` writes the result into `anim`'s register, where `? anim :` copies `anim` first and `jetSki->anim` in the test loads the field again (`JETSKI_ANIM_LAST_FRAME`: CheckJetSkiCrash 3 to 0 and nine rider state functions 4 to 0).
 - **A clamp whose compare comes after the store of the new value is an assignment inside the ternary**: `x = (x += 0.01f) > 1.0f ? 1.0f : x;` (UpdateRiderPoseAndJoints).
 - **A chained assignment also decides a copy**: `w = a[i] = expr;` computes straight into `w`'s register, `a[i] = w = expr;` copies (DoPanningSetup, confirmed by the debug copy).
+- **A copy scaled in place (`fmr fB, fA; fmuls fB, fB, fK`), where ours multiplies straight from `fA`, is a chained assignment and a compound multiply**: copy propagation removes `b = a; b *= k;` but not the chain.
+  Seen here: `lean = climb = dot >= 0.0f ? dot : -dot; climb *= 20.0f;` (UpdateRacerSfxParamsMaybe); `front = side = 1.0f / dist; side *= ...; front *= ...;`, where `front *= ...` before `side *= ...` was still propagated, and `f32 side; f32 front;` put the copy in the higher register (UpdateRaceSfx, 37 masked wrong lines to 25).
 - **A float passed as two arguments, computed into `f0` and then `frsp`, is the expression written twice (CSE'd), not a local**, as a macro would expand (AudioSettingsDrawSpeakers).
 - **An expression used twice, as an inline helper's argument and as a store, can need a named local when the constants load in the other order** (`q = 2.0f - p;` in SalCalcVolume, 14 to 0; the reference decomp has no `q`).
 
