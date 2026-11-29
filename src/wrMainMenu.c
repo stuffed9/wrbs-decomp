@@ -6161,13 +6161,15 @@ void DrawWeatherSelectorFadeOut(void) {
 // TODO: the frames of the six weather fade functions are 0x20 bytes bigger than ours (the original's float
 // conversion temps are at 0x30), and no local here explains it: PAD_STACK(0x20) stands in for it.
 // PAD_STACK(0x1c) gives the same frame, so 7 or 8 dead 4-byte objects are missing.
-// DrawExhibitionCourseSelectWeatherFadeIn pins the layout: `u8 _a[2..8]` declared first and PAD_STACK(0x1a) last
-// match it, so the original has 2 to 8 bytes above waves and exactly 0x1a below weather.
-// The originals have at least 16 statements too: ours of FreeRoam and Exhibition are auto-inlined by their FadeIn
-// callers, which the original calls.
+// The Exhibition pair pins the layout: `u8 _[2..8]` declared first and PAD_STACK(0x1a) last match it, so the
+// original has 2 to 8 bytes above waves and exactly 0x1a below weather.
+// The originals have at least 16 statements too: ours of DrawExhibitionCourseSelectWeatherFadeIn has 15, and
+// DrawExhibitionCourseSelectFadeIn auto-inlines it where the original calls it.
 // Named constants don't explain it: in DrawExhibitionCourseSelectWeatherFadeIn, only 80.0f, 30.0f, the color and
 // 255 keep a slot when named (16 bytes at most, short of the 0x1a + 2 needed); 83, 64 and 246 keep none, and a
 // named 70 or 178.0f changes the code. They do add enough statements to stop the auto-inlining (callers 106 to 22).
+// TODO: the fade-out functions convert t to an int twice before the test, in two stack slots; `step` keeps one
+// conversion and the test makes the other. The redundant cast is odd, but it matches all three.
 // TODO: registers: two lis temps swap r6 and r7: the original gives lbl_802CD2A0's address r7 and the
 // CourseSelectStates offset (mulli) r6, so it made the lbl_802CD2A0 address before the mulli.
 // An `s32 difficulty` local fixed x and the difficulty (r8, r9), 20 to 12; the lookup or the x computation as an
@@ -6202,28 +6204,32 @@ void DrawStuntModeCourseSelectWeatherFadeIn(void) {
     }
 }
 
-// TODO: the original converts t to an int twice before the compare (two stack slots); ours converts again in the
-// else branch.
+// TODO: registers: the r6/r7 swap of two lis temps, as in DrawStuntModeCourseSelectWeatherFadeIn.
 void DrawStuntModeCourseSelectWeatherFadeOut(void) {
     CourseSelectDifficultyState* state;
     s16 course;
     s16 weather;
     s16 x;
     f32 t;
+    s32 step;
+    s32 difficulty;
+    PAD_STACK(0x20);
 
     if (CharToCourseTransitionVal > 60.0f) {
         t = CharToCourseTransitionVal - 60.0f;
+        step = (s32)t;
         if (10 - (s32)t < 0) {
             x = WeatherIconSlideX[0];
         } else {
-            x = WeatherIconSlideX[10 - (s32)t];
+            x = WeatherIconSlideX[10 - step];
         }
     } else {
         x = 0;
     }
-    state = &CourseSelectStates[GameKind.difficulty];
+    difficulty = GameKind.difficulty;
+    state = &CourseSelectStates[difficulty];
     course = CourseMenuOrder[state->courseSelection];
-    weather = lbl_802C9FC4[course][lbl_802CD2A0[course][GameKind.difficulty]].weatherType;
+    weather = lbl_802C9FC4[course][lbl_802CD2A0[course][difficulty]].weatherType;
     CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
     DrawSpriteUntinted(CurrentMenuSpritePtr, x + 83, 178.0f);
     if (CharToCourseTransitionVal < 60.0f) {
@@ -6236,9 +6242,11 @@ void DrawStuntModeCourseSelectWeatherFadeOut(void) {
 }
 
 void DrawExhibitionCourseSelectWeatherFadeIn(void) {
+    u8 _[4];
     s16 waves;
     s16 weather;
     s16 x;
+    PAD_STACK(0x1a);
 
     if (CharToCourseTransitionVal < 80.0f) {
         x = WeatherIconSlideX[(s32)CharToCourseTransitionVal - 70];
@@ -6257,20 +6265,22 @@ void DrawExhibitionCourseSelectWeatherFadeIn(void) {
     }
 }
 
-// TODO: the original converts t to an int twice before the compare (two stack slots); ours converts again in the
-// else branch.
 void DrawExhibitionCourseSelectWeatherFadeOut(void) {
+    u8 _[4];
     s16 waves;
     s16 weather;
     s16 x;
     f32 t;
+    s32 step;
+    PAD_STACK(0x1a);
 
     if (CharToCourseTransitionVal > 60.0f) {
         t = CharToCourseTransitionVal - 60.0f;
+        step = (s32)t;
         if (10 - (s32)t < 0) {
             x = WeatherIconSlideX[0];
         } else {
-            x = WeatherIconSlideX[10 - (s32)t];
+            x = WeatherIconSlideX[10 - step];
         }
     } else {
         x = 0;
@@ -6313,20 +6323,21 @@ void DrawFreeRoamCourseSelectWeatherFadeIn(void) {
     }
 }
 
-// TODO: the original converts t to an int twice before the compare (two stack slots); ours converts again in the
-// else branch.
 void DrawFreeRoamCourseSelectWeatherFadeOut(void) {
     CourseSelectDifficultyState* state;
     s16 weather;
     s16 x;
     f32 t;
+    s32 step;
+    PAD_STACK(0x20);
 
     if (CharToCourseTransitionVal > 60.0f) {
         t = CharToCourseTransitionVal - 60.0f;
+        step = (s32)t;
         if (10 - (s32)t < 0) {
             x = WeatherIconSlideX[0];
         } else {
-            x = WeatherIconSlideX[10 - (s32)t];
+            x = WeatherIconSlideX[10 - step];
         }
     } else {
         x = 0;
