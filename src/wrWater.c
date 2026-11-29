@@ -1,6 +1,5 @@
 #include <dolphin.h>
 #include <math.h>
-#include "placeholder.h"
 #include <wr/jetski.h>
 #include <wr/wave.h>
 #include <wr/wrWater.h>
@@ -207,7 +206,12 @@ void ApplySubmergedHullKeelDamping(JetSki* jetSki) {
     }
 }
 
-// TODO: float registers and the loop preheader order differ.
+// fabricated: the frame has the slot of an inline expanded after the last sqrtf of ApplyHullBuoyancy,
+// and this clamp in its grid branch (and only there) matches it
+static inline f32 MinF(f32 a, f32 b) {
+    return a > b ? b : a;
+}
+
 void ApplyHullBuoyancy(JetSki* jetSki, u16 isCpuControlled, s32 player, f32 heightOffset) {
     s32 slopeScale;
     HullPoint* p;
@@ -248,7 +252,6 @@ void ApplyHullBuoyancy(JetSki* jetSki, u16 isCpuControlled, s32 player, f32 heig
     f32 force;
     f32 k;
     f32 push;
-    PAD_STACK(4);
 
     params = CurrentHullBuoyancyParams;
     if (params != NULL) {
@@ -424,9 +427,7 @@ void ApplyHullBuoyancy(JetSki* jetSki, u16 isCpuControlled, s32 player, f32 heig
             if ((force = nz * z + (nx * x + ny * (heightOffset + h00 - p->pos.y))) >= 0.0f) {
                 p->flags |= 1;
                 force *= jetSki->buoyancyForceScale;
-                if (force > forceCap) {
-                    force = forceCap;
-                }
+                force = MinF(force, forceCap);
                 if (isCpuControlled == 0) {
                     HullBuoyancyForceTotal[player] += force;
                 }

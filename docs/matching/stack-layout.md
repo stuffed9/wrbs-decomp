@@ -71,6 +71,9 @@ Padding and unexplained gaps:
   In wrRiderCpu.c, 9 functions are 8 bytes short and `PAD_STACK(4)` after the declarations matches all of them.
   In RiderUpdateFallenCpu the frame size was already right but its `volatile s8` sat 4 bytes low: `PAD_STACK(4)` matched, `PAD_STACK(8)` and `u8 _[4];` as the first local did not.
   An inline helper with an `f32` parameter also filled the gap in RiderUpdateNormalCpu, so the 4 bytes may be an inline's temp; not solved.
+- **The inline `sqrtf` temps (its `volatile` result) 4 bytes lower than the original's, with ours having a free word above them: an inline expanded after the last `sqrtf`.**
+  Declared locals of any scope, `PAD_STACK` included, sit above all the inline temps, so only another inline's slot can go below them.
+  Seen here: `force = MinF(force, forceCap);` (a fabricated `a > b ? b : a` helper) in ApplyHullBuoyancy's last branch put the four `sqrtf` slots at the original's offsets and replaced `PAD_STACK(4)` (8 masked wrong lines to 0); the same helper in the earlier branch too, or other helpers there, did not fit.
 - **Padding inside a loop or inner block goes below the conversion slots**, where function-level `PAD_STACK` does not (RewardStateInit).
 - **Unexplained frame space above `volatile` flags fits flags declared in an inner block, with the padding at function level.**
   Seen here: two `volatile s8` flags at 0x10/0x11 with 16 free bytes above them; at function level with `PAD_STACK(16)` they sat at 0x20/0x21, and declared in the `else` block of the function's one `if`/`else`, with `PAD_STACK(16)` at the top, they matched (RiderUpdateRewardCeremony, 6 wrong lines to 0).

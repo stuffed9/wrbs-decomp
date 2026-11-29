@@ -92,6 +92,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Compiler versions 1.0, 1.1 and 1.2.5, the optimizer pragmas and wrapping the loop in `while (1)` or `goto` don't produce it.
 - **A dead `b` to the return right after a `b` to the code that follows an `if` (`ble ret; fmuls; b next; b ret`) is `if (x > 0.0f) { ... } else { return; }`.**
   Seen here: `if (def->unkC > 0.0f) { impact *= def->unkC; } else { return; }` in each of the three blocks of CheckCollisionWithBreakables, where `if (def->unkC <= 0.0f) return; impact *= def->unkC;` gave `cror; beq` and no dead branch (with the absolute values below, 434 wrong lines to 378).
+- **`bge body; b join` in the middle of a float `if`/`else if` chain, where ours has `cror; bne join`, is a ternary whose middle arm is the variable itself.**
+  Seen here: `k = s > hi ? 0.0f : s < lo ? k : k * (hi - s) / (hi - lo);` (ApplyHullBuoyancy, 223 wrong lines to 143); `if (s > hi) k = 0.0f; else if (s >= lo) k = ...;` gave the `cror`, an empty `else if (s < lo) {}` was dropped, and a new `push` variable for the result added an `fmr` in that arm.
 - **Two float tests with plain `bge body; ...; blt return` and no `cror` are an early return on the `&&` of `<` tests, not a block on the `||` of `>=` tests.**
   Seen here: `if (distA < limit && distB < limit) { return; }` in PullTorsoWhenArmsOverstretchedMaybe, where `if (distA >= limit || distB >= limit) { ... }` gave `cror eq, gt, eq` before each branch.
 - **The same hit code repeated after each test, each copy ending in a `bl` and a branch to the epilogue, is a helper written once and expanded at each place.**
