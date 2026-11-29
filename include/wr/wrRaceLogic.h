@@ -10,7 +10,7 @@ typedef struct JetSki JetSki;
 typedef struct RaceContext RaceContext;
 
 s32 CheckTurboMeterBecameFull(s32 racer);
-void SetTurboMeter(s32 player, s32 value);
+void SetTurboMeter(int player, s32 value);
 void FlushPendingTurboMeterGain(s32 racer);
 s32 AddTurboMeter(int racer, s32 amount);
 void InitRaceProgressAndScores(void);
