@@ -107,7 +107,7 @@ void AddRumble(s32 player, s32 intensity, s32 decay) {
     }
 }
 
-void StartTurboRumble(s32 player) {
+void StartTurboRumble(int player) {
     RumbleChannel* ch = &RumbleChannels[PlayerPadChan[player]];
 
     if (!RumbleEnabledMaybe) {
