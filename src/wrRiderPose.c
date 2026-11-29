@@ -361,9 +361,10 @@ f32 ApplyRiderBobMaybe(s32 playerId, f32 vel) {
 
 #define DIMS lbl_805A4640.dims[skeleton]
 
-// TODO: nonmatching, 114 lines differ with registers and stack offsets masked, all scheduling and
+// TODO: nonmatching, 89 lines differ with registers and stack offsets masked, all scheduling and
 // registers (same instructions); left: the chest spring before and after ApplyRiderBobMaybe and the arm
-// IK setup are scheduled differently, and the frame is 0x38 bytes short at its bottom (below the inline
+// IK setup are scheduled differently (the y, z, x orders of the shoulders and of the leg cross product
+// are what scored best), and the frame is 0x38 bytes short at its bottom (below the inline
 // sqrtf and AbsF temporaries, so not a declared local).
 // The eight Vec locals fill the original's 0x70 bytes between the BoneFrame temporaries and the keys with
 // the four scalars that keep a slot; rel, rest and mid0..mid2 as Vec also improve the registers, side,
@@ -685,12 +686,12 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     hint0.x = slot->bones[1].pos.x - 0.5 * (slot->bones[2].pos.x + slot->bones[0].pos.x);
     hint0.y = slot->bones[1].pos.y - 0.5 * (slot->bones[2].pos.y + slot->bones[0].pos.y);
     hint0.z = slot->bones[1].pos.z - 0.5 * (slot->bones[2].pos.z + slot->bones[0].pos.z);
-    baseX = slot->bones[6].pos.x + slot->bones[6].dir.x * DIMS.unk14;
     baseY = slot->bones[6].pos.y + slot->bones[6].dir.y * DIMS.unk14;
     baseZ = slot->bones[6].pos.z + slot->bones[6].dir.z * DIMS.unk14;
-    sx = DIMS.unk18 * (slot->bones[6].up.y * slot->bones[6].dir.z - slot->bones[6].up.z * slot->bones[6].dir.y);
+    baseX = slot->bones[6].pos.x + slot->bones[6].dir.x * DIMS.unk14;
     sy = DIMS.unk18 * (slot->bones[6].up.z * slot->bones[6].dir.x - slot->bones[6].up.x * slot->bones[6].dir.z);
     sz = DIMS.unk18 * (slot->bones[6].up.x * slot->bones[6].dir.y - slot->bones[6].up.y * slot->bones[6].dir.x);
+    sx = DIMS.unk18 * (slot->bones[6].up.y * slot->bones[6].dir.z - slot->bones[6].up.z * slot->bones[6].dir.y);
     slot->bones[2].pos.x = baseX + sx;
     slot->bones[2].pos.y = baseY + sy;
     slot->bones[2].pos.z = baseZ + sz;
@@ -832,8 +833,8 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     slot->bones[8].up.y = t * ry;
     slot->bones[8].up.z = t * rz;
     if (jetSki->riderJoints[8].mode == 2) {
-        boneA = &slot->bones[12];
         boneB = &slot->bones[13];
+        boneA = &slot->bones[12];
         boneC = &slot->bones[11];
         hint0.x = 1.5f * jetSki->leftDir.x + (-jetSki->forwardDir.x - jetSki->upDir.x);
         hint0.y = 1.5f * jetSki->leftDir.y + (-jetSki->forwardDir.y - jetSki->upDir.y);
@@ -853,8 +854,8 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
         BLEND_KEY_POSES(11);
     }
     if (jetSki->riderJoints[16].mode == 3) {
-        boneA = &slot->bones[15];
         boneB = &slot->bones[16];
+        boneA = &slot->bones[15];
         boneC = &slot->bones[14];
         hint1x = (-jetSki->forwardDir.x - jetSki->upDir.x) - 1.5f * jetSki->leftDir.x;
         hint1y = (-jetSki->forwardDir.y - jetSki->upDir.y) - 1.5f * jetSki->leftDir.y;
