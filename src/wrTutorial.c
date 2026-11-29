@@ -959,6 +959,9 @@ static void UpdateTutorialMenu(void) {
 }
 
 // TODO: 14 wrong lines, registers only: r4 and r5 are swapped around the loop that hides the lesson descriptions.
+// In the original the hoisted SPRITE_HIDDEN takes r4 and the loop's temps and the count r5. Tried: the order of the
+// declarations, `n` and `group` declared in the blocks, the loop bound without `n`, the if/else of the loop body
+// flipped, and rewrite_search (a narrower `n` swaps them back but adds an extsh).
 static void SetupTutorialMenuScreenSprites(s32 screen, s32 cursor) {
     GXColor white = { 255, 255, 255, 255 };
     s32 group;
@@ -1741,6 +1744,9 @@ void DrawTexturedQuad(SpriteDrawEntry* sprite) {
 
 // TODO: registers, and the original builds &sprite->color.a in the fade block (addi) where ours has lbzu.
 // An `alpha` pointer local there with an `s32` sum gets closer (13 to 11) but still has lbzu.
+// In the original `sprite` is r9 and the pointer r4, so they don't share a register; the hint's x is loaded into r4
+// and the index into r3, the reverse of ours. Also tried: a static inline fade helper taking `u8*` (folded back),
+// the pointer declared first or in the block, no `sprite` local, an index local, and a 3-minute permuter run.
 static void ShowTutorialControlHints(s32 lesson) {
     TutorialControlHint* hint;
     SpriteDrawEntry* sprite;

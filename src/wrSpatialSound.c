@@ -224,7 +224,9 @@ void SoundStackPushAtPosition(f32 maxDist, f32 minDist, f32* emitterX, f32* emit
 }
 
 // TODO: registers only: `inst` is r30 and `pan` r29 in the original, the reverse here;
-// the order and types of the pan declarations didn't fix it.
+// the order and types of the pan declarations didn't fix it, nor rewrite_search, a 4-minute permuter run,
+// casts on the pan, rearPan, volume and pitch conversions, or extra temps (inst still coloured last).
+// MWCC numbers parameters before locals, so `pan` coloured after `inst` is unexplained.
 void UpdateSoundSpatialization(SoundInstance* inst, Camera* listener, f32* delta, f32 distSq, f32 fade) {
     f32 dx;
     f32 dz;
