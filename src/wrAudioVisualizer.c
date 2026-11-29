@@ -1036,7 +1036,10 @@ void AudioVisualizerFree(void) {
 }
 
 // TODO: case 1 swaps r3 and r6 (pointer and sample); every other instruction matches. Separate `left`/`right`
-// locals, `samples` as the pointer, a function-level `level` and `s16`/`int` types don't fix it.
+// locals, `samples` as the pointer, a function-level `level` and `s16`/`int` types don't fix it, nor a pointer of
+// its own (block or function level, s16* or StereoSample*), `s[0]`, `s++` in the for, or the sample in a local.
+// The sample loads are CSE temps of VIS_ABS's two reads, coloured before the pointer; mwcc_whatif finds no single
+// decision, and mwcc_explain says the original created the pointer after the loads.
 // It reads n / 2 consecutive samples, not every second one.
 void AudioSettingsComputeSpeakerLevels(s32 mode, u8* levels) {
     s32 sums[4];
