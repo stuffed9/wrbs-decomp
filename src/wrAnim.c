@@ -639,8 +639,9 @@ void SolveArmElbowsMaybe(JetSki* jetSki, Vec* root, Vec* gripA, Vec* gripB) {
     }
 }
 
-// TODO: nonmatching, the frame is 8 bytes too small and the float registers differ.
 void PullTorsoWhenArmsOverstretchedMaybe(JetSki* jetSki) {
+    Vec* chest;
+    Vec* waist;
     Vec* shoulderA;
     Vec* handA;
     Vec* shoulderB;
@@ -678,9 +679,11 @@ void PullTorsoWhenArmsOverstretchedMaybe(JetSki* jetSki) {
     excessA = distA - limit;
     excessB = distB - limit;
     excess = excessA > excessB ? excessA : excessB;
-    x = jetSki->riderJoints[4].pos.x - jetSki->riderJoints[3].pos.x;
-    y = jetSki->riderJoints[4].pos.y - jetSki->riderJoints[3].pos.y;
-    z = jetSki->riderJoints[4].pos.z - jetSki->riderJoints[3].pos.z;
+    chest = &jetSki->riderJoints[4].pos;
+    waist = &jetSki->riderJoints[3].pos;
+    x = chest->x - waist->x;
+    y = chest->y - waist->y;
+    z = chest->z - waist->z;
     distA = sqrtf(x * x + y * y + z * z);
     scale = excess / distA;
     x *= scale;
