@@ -561,8 +561,8 @@ void SolveArmElbowsMaybe(JetSki* jetSki, Vec* root, Vec* gripA, Vec* gripB) {
     Vec* shoulderB;
     Vec* elbowB;
     Vec* handB;
-    BoneFrame* bones;
     BoneFrame* bone;
+    PoseSlot* slot;
     Vec off;
     f32 lenSqA;
     f32 lenSqB;
@@ -602,10 +602,10 @@ void SolveArmElbowsMaybe(JetSki* jetSki, Vec* root, Vec* gripA, Vec* gripB) {
             hint.y = t * (elbowA->y - 0.5 * (shoulderA->y + handA->y)) + invT * bone->up.y;
             hint.z = t * (elbowA->z - 0.5 * (shoulderA->z + handA->z)) + invT * bone->up.z;
         } else {
-            bones = jetSki->poseSlots[jetSki->poseSlotCur].bones;
-            hint.x = bones[1].pos.x - 0.5 * (bones[2].pos.x + bones[0].pos.x);
-            hint.y = bones[1].pos.y - 0.5 * (bones[2].pos.y + bones[0].pos.y);
-            hint.z = bones[1].pos.z - 0.5 * (bones[2].pos.z + bones[0].pos.z);
+            slot = &jetSki->poseSlots[jetSki->poseSlotCur];
+            hint.x = slot->bones[1].pos.x - 0.5 * (slot->bones[2].pos.x + slot->bones[0].pos.x);
+            hint.y = slot->bones[1].pos.y - 0.5 * (slot->bones[2].pos.y + slot->bones[0].pos.y);
+            hint.z = slot->bones[1].pos.z - 0.5 * (slot->bones[2].pos.z + slot->bones[0].pos.z);
         }
         SolveTwoBoneIkMaybe(&elbowA->x, &elbowA->y, &elbowA->z, shoulderA->x, shoulderA->y, shoulderA->z, handA->x, handA->y, handA->z, lenSqA, lenSqB, hint.x, hint.y, hint.z);
 
@@ -621,10 +621,10 @@ void SolveArmElbowsMaybe(JetSki* jetSki, Vec* root, Vec* gripA, Vec* gripB) {
             hint.y = t * (elbowB->y - 0.5 * (shoulderB->y + handB->y)) + invT * bone->up.y;
             hint.z = t * (elbowB->z - 0.5 * (shoulderB->z + handB->z)) + invT * bone->up.z;
         } else {
-            bones = jetSki->poseSlots[jetSki->poseSlotCur].bones;
-            hint.x = bones[4].pos.x - 0.5 * (bones[5].pos.x + bones[3].pos.x);
-            hint.y = bones[4].pos.y - 0.5 * (bones[5].pos.y + bones[3].pos.y);
-            hint.z = bones[4].pos.z - 0.5 * (bones[5].pos.z + bones[3].pos.z);
+            slot = &jetSki->poseSlots[jetSki->poseSlotCur];
+            hint.x = slot->bones[4].pos.x - 0.5 * (slot->bones[5].pos.x + slot->bones[3].pos.x);
+            hint.y = slot->bones[4].pos.y - 0.5 * (slot->bones[5].pos.y + slot->bones[3].pos.y);
+            hint.z = slot->bones[4].pos.z - 0.5 * (slot->bones[5].pos.z + slot->bones[3].pos.z);
         }
         SolveTwoBoneIkMaybe(&elbowB->x, &elbowB->y, &elbowB->z, shoulderB->x, shoulderB->y, shoulderB->z, handB->x, handB->y, handB->z, lenSqA, lenSqB, hint.x, hint.y, hint.z);
 
