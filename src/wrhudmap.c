@@ -97,9 +97,12 @@ static f32 HudMapTexWidth;
 static f32 HudMapTexHeight;
 s32 lbl_80691E40; // vertical offset of the map, set by wrStatus
 
-// TODO: float registers only, in the arrowX/arrowY computation: the original schedules
-// `HudMapTexHeight / 2.0f` before `(position.z - centerZ) * ratio`. rewrite_search, `* 0.5f`
-// and reordered terms didn't fix it.
+// TODO: float registers only (17 lines), in the arrowX/arrowY math: the original schedules
+// `HudMapTexHeight / 2.0f` before `(position.z - centerZ) * ratio` and colours the temps another
+// way. Same asm with: the `+` operands swapped, `* 0.5f`, any pair of single-use locals (center,
+// half size, position, offset, map coordinate) or none, the statements interleaved. Worse: an
+// inline helper (same code, frame +0x10), `ratio * offset`, the ratios as locals, x/y reused for
+// the arrow, ArrowColor.a set earlier. rewrite_search and a 35-minute permuter run found nothing.
 void DrawMiniMap(void) {
     f32 arrowX;
     f32 arrowY;
@@ -110,8 +113,7 @@ void DrawMiniMap(void) {
     f32 originX;
     f32 originZ;
     s16 lap;
-    // TODO: only registers differ, in the arrowX/arrowY math (f1/f2/f3/f5/f6 rotated); rewrite_search and hand variants found nothing
-    // Two float locals are needed for the stack frame size; which ones is a guess
+    // Two single-use float locals are needed for the stack frame size; which ones is a guess
     f32 centerX;
     f32 centerZ;
 
