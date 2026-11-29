@@ -72,6 +72,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **`add rT, rBase, rIdx; lwz rX, 0(rT)` where ours has `lwzx rX, rBase, rIdx` can come from the spelling of the constant: `!= 0xFFFFFFFF` against a `u32` field, not `!= (u32)-1`.**
   Seen here: the "next stream" test in SndStreamFree (6 wrong lines to 0) and SndStreamDeactivate (21 to 0, with `u32 i`; `s32 i` was a worse lead from rewrite_search).
   SndStreamActivate in the same file matches with `(u32)-1`, so the original mixed both spellings.
+- **`lbzx rD, rTable, rIdx` (and `addi r0, rIdx, 1; lbzx` for the next column) from a table whose base is in a register, where ours has `add rT, rTable, rIdx; lbz rD, 0x0(rT)` / `lbz rD, 0x1(rT)`, is a table defined in the TU, not an `extern` one.**
+  Seen here: `const u8 lbl_8016DA20[17][2] = {...};` in wrGroundTracks.c (it is in the TU's `.rodata`) turned every lookup of UpdateJetSkiGroundTracks into the original's `lbzx`, 290 masked wrong lines from 308; the `extern` declaration with or without a size, `const`, or a flat `[type * 2]` index changed nothing.
 - **Stores at small offsets from a second register (`addi r9, r10, 0x750` then `stw r0, 0x1E0(r9)`) in later blocks are a pointer local to an array member.**
   In the block that sets the local, accesses through it still come out at full offsets from the struct (`stw r0, 0x930(r10)`), since copy propagation folds the local there, so those offsets don't show whether the source used the local.
   The place of the `addi` does: it comes right after the struct address when the stores of that block go through the local, and later in the block when they go through the struct.

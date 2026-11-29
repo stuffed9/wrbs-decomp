@@ -107,3 +107,7 @@ The original authors also copied code by hand, so don't assume every repeated bl
   Seen here: in UpdateWaterTexGenMatrices the fabricated `SetXZTexMtx` matches for `CourseBounds[CourseId]`, but for `patch->minX...maxZ` the original loads `minZ` and `maxZ` after the first `fdivs`.
   Every argument read through a pointer gets a temp (`fn_00513910` in `CInline.c`), so the argument order changes nothing; a narrowing cast on the last argument alone gives the original's registers, as a hint.
   Its `TODO` lists what was tried.
+
+- **Several calls of an inline with statements in one expression are expanded before the statement in reverse order, while a ternary on each result stays in the expression.**
+  `expand_inline_calls` (`CInline.c`) inserts each call's body before the statement, so the last one collected comes first; a chain `f(a) | f(b) | ... | f(h)` expanded `h, g, ..., c, a, b`, and its selects and ORs came after all the bodies.
+  When the original has each body followed at once by its select and keeps the results in registers until the ORs, each call is a statement of its own: `b1 = f(a) ? 2 : 0; b0 = f(b) ? 1 : 0; ... mask = b0 | b1 | ...;` gave the original's order of tests, selects and ORs (UpdateJetSkiGroundTracks; the count first went up, 696 masked wrong lines to 751, and came down to 229 with the fixes that followed).

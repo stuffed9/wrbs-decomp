@@ -1593,7 +1593,8 @@ void DrawRetireHUD(s32 window) {
 // markers, the rank grid and the rank, the turbo meter and the racers behind.
 // TODO: 3 lines, the same as DrawTimeAttackRaceHUD: the original indexes lbl_802E3794 with the
 // BuoyMissSlideFrames it loads for the `!= 0` check, ours with `frames`. Tried: rewrite_search, indexing
-// with `frames`, comparing the reload with 15, `(frames = ...) != 0`, `15 < frames`.
+// with `frames`, comparing the reload with 15, `(frames = ...) != 0`, `15 < frames`, `int` or `s16` `frames`,
+// an `int` array, the permuter (3 minutes, nothing better).
 void DrawChampionshipRaceHUD(s32 window) {
     RaceContext* ctx = &RaceContexts[window];
     s32 frames;
