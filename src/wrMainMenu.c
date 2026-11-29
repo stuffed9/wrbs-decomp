@@ -5692,7 +5692,7 @@ void DrawChampionshipDayWeatherTableFadeIn(void) {
     }
 }
 
-// TODO: 126 lines off, as DrawChampionshipDayWeatherTableFadeIn.
+// TODO: 114 lines off, as DrawChampionshipDayWeatherTableFadeIn.
 // DrawChampionshipDayWeatherTable while the course select fades out: the left column slides out and the
 // points fade out.
 void DrawChampionshipDayWeatherTableFadeOut(void) {
@@ -5711,13 +5711,15 @@ void DrawChampionshipDayWeatherTableFadeOut(void) {
     s16 weather;
     char buf[48];
     s32 left;
+    s32 step;
 
     if (CharToCourseTransitionVal > 60.0f) {
         t = CharToCourseTransitionVal - 60.0f;
+        step = (s32)t;
         if (10 - (s32)t < 0) {
             x = WeatherIconSlideX[0];
         } else {
-            x = WeatherIconSlideX[10 - (s32)t];
+            x = WeatherIconSlideX[10 - step];
         }
     } else {
         x = 0;
@@ -6059,7 +6061,6 @@ void DrawWeatherSelectorFadeIn(void) {
 
 // TODO: the same differences as DrawWeatherSelector: the copy of i passed to IsWeatherAvailableForCourse shifts
 // registers.
-// TODO: the original converts t to an int twice before the compare, as in DrawStuntModeCourseSelectWeatherFadeOut.
 // The weather list sliding out to the left, with the labels fading out.
 void DrawWeatherSelectorFadeOut(void) {
     CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
@@ -6068,13 +6069,15 @@ void DrawWeatherSelectorFadeOut(void) {
     s16 x;
     s32 ghostX;
     f32 t;
+    s32 step;
 
     if (CharToCourseTransitionVal > 60.0f) {
         t = CharToCourseTransitionVal - 60.0f;
+        step = (s32)t;
         if (10 - (s32)t < 0) {
             x = WeatherIconSlideX[0];
         } else {
-            x = WeatherIconSlideX[10 - (s32)t];
+            x = WeatherIconSlideX[10 - step];
         }
     } else {
         x = 0;
@@ -6169,7 +6172,9 @@ void DrawWeatherSelectorFadeOut(void) {
 // 255 keep a slot when named (16 bytes at most, short of the 0x1a + 2 needed); 83, 64 and 246 keep none, and a
 // named 70 or 178.0f changes the code. They do add enough statements to stop the auto-inlining (callers 106 to 22).
 // TODO: the fade-out functions convert t to an int twice before the test, in two stack slots; `step` keeps one
-// conversion and the test makes the other. The redundant cast is odd, but it matches all three.
+// conversion and the test makes the other. The redundant cast is odd, but it fixes that code in all five
+// fade-out functions that slide the weather icons (DrawWeatherSelectorFadeOut and
+// DrawChampionshipDayWeatherTableFadeOut too).
 // TODO: registers: two lis temps swap r6 and r7: the original gives lbl_802CD2A0's address r7 and the
 // CourseSelectStates offset (mulli) r6, so it made the lbl_802CD2A0 address before the mulli.
 // An `s32 difficulty` local fixed x and the difficulty (r8, r9), 20 to 12; the lookup or the x computation as an
