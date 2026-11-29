@@ -41,6 +41,9 @@ Check our order with `powerpc-eabi-nm -n` on the `.o`, and the original's with `
 - **MWCC emits unreferenced statics, file-scope and function-local alike, in source order**, and the linker keeps them when the code addresses the section through a pooled base (`static int A[4]; f1() { static E x1; } static int B[4];` gave `A`, `x1$1`, `B`).
   So stripped functions leave their statics: musyx/snd3d.c linked with two unreferenced `static` placeholders where AxioDL's `AddEmitter` has `static SND_EMITTER tmp_em`.
 - **Stripped functions leave their string literals too, in source order**: rebuild them with a `static` dummy function where the stripped one was (tww's `DEAD_STRING`), `static void StrippedQvInit(void) { OSReport("QvInit: error, ..."); }`, which the linker strips again (quickView, wrLoader).
+- **The literals of an inlined function are made when its caller is compiled, in the caller's statement order** (`CInit_RewriteString` runs in the backend), so a `static inline` helper doesn't move them.
+  A literal of a function that comes before a literal used earlier in that function was made by an out-of-line copy compiled before it: a global function that MWCC also inlined into its only caller, and that the linker stripped.
+  Seen here: LoadSoundStateStack's OSPanic message comes before its `strcat` suffix in soundstack's `.data`; it did only with the async load as a global `void LoadSoundGroupAsync(...)` defined before LoadSoundStateStack, and the same code as a `static inline` left the message after the suffix.
 - **Gaps before a 32-byte-aligned address and at the end of the section can be one `ATTRIBUTE_ALIGN(32)` object**, since the alignment also rounds the section's size (waveDraw's `Mtx lbl_8039E200 ATTRIBUTE_ALIGN(32);`).
 - `-common on` puts uninitialized globals at the end of `.bss` (not checked for WRBS).
 

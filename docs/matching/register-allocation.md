@@ -20,6 +20,10 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c` and `ValueNumbering.c` in 
 
 - **Virtual registers are numbered parameters first, then named locals in reverse declaration order, then compiler temps.**
   `Coloring_SimplifyGraph` pushes the nodes in virtual-register order and `Coloring_SelectColors` pops them, so the highest-numbered node is coloured first and takes the lowest free register (`r0`, then `r3` and up; callee-saved ones count down from `r31`).
+- **A callee-saved register is claimed only when no claimed one is free, and a node takes the lowest-numbered free one among those already claimed** (`Coloring_SelectColors`).
+  So a value in `r28` although nothing in `r31` lives beside it was coloured after `r28` was claimed: it is a named local declared after the value that claimed `r28`, not a later web of a reused variable (those are coloured early and take `r31`).
+  Seen here: LoadSoundBanksToAram matched (2 to 0) once the last loop's file pointer and counter were their own locals (`file` declared after `offset`, and `j` for the earlier loop's counter so that `i` starts in the last loop), where reusing the first block's `file` and the first loop's `i` put both in `r31`.
+  A loop that goes on from where an earlier loop stopped is the same: `for (group = i; group < SoundStackDepth; group++)` with its own `group`, not `for (; i < ...; i++)` (LoadSoundStateStack, 89 to 31 in `try_variants.py`; reusing `j` or `count` did nothing).
 - **Nodes with as many neighbours as there are registers are ordered by spill cost / degree, not by number**: `Coloring_SimplifyGraph` pushes the cheapest first, so it is coloured last and gets the lowest callee-saved register.
   The spill cost counts each use twice and each definition once, times the block's execution weight (`SpillCode_ComputeSpillCosts`).
   In a long function, values that live across calls are such nodes, and declaration order then does nothing.
