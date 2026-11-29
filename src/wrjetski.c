@@ -249,7 +249,12 @@ void UpdateRaceJetSkis(void) {
     } while (0)
 
 // One physics substep of one racer: thrust, torques from the rider and the tricks, buoyancy, collisions, integration.
-// TODO: nonmatching: float registers, and the sqrtf copies. The frame only fits with two unexplained pads
+// TODO: 18 lines. The four sqrtf slots sit 12 bytes lower than the original's, which has 16 free bytes under
+// them where ours has 4 (and `_` above them): the bytes look like the locals of a later inline, and a pad in an
+// inner block or PAD_STACK lands above the sqrtf slots too. `t += 0.25f` is `fadds t, 0.25, t` in the original
+// (only `t = 0.25f + t` gives it). ApplyHullBuoyancy's `lhz` and `mr r3` come in the other order. `s *= s` (and
+// the scale of the other branch) goes to f2 where the original keeps it in s's f4; other variables there and a
+// Lerp inline changed nothing or broke the frame.
 void ApplyForcesAndStepJetSkiPhysics(s32 racer) {
     JetSki* jetSki = &JetSkis[racer];
     u8 _2[8]; // unused, needed for the stack frame size
@@ -270,56 +275,51 @@ void ApplyForcesAndStepJetSkiPhysics(s32 racer) {
     HullPoint* p;
     s32 angle;
     s32 i;
-    s32 dive;
-    f32 thrust;
     f32 one;
     f32 x;
     f32 y;
     f32 z;
     f32 s;
     f32 t;
-    f32 near;
-    f32 mid2;
-    f32 far;
     f32 grav;
     f32 rollScale;
     u8 _[12]; // unused, needed for the stack frame size
 
     if (jetSki->numFramesAccelOnGround >= 40) {
-        thrust = jetSki->baseSpeedFactor;
+        t = jetSki->baseSpeedFactor;
     } else if (0.0f != jetSki->impactMagWithCourseGround) {
-        thrust = lbl_806908B8 * jetSki->baseSpeedFactor;
+        t = lbl_806908B8 * jetSki->baseSpeedFactor;
     } else {
         if (jetSki->hullSubstepSpeed >= KMH(100.0f)) {
-            thrust = jetSki->turboEffectModifier * jetSki->maxSpeedModifier;
+            t = jetSki->turboEffectModifier * jetSki->maxSpeedModifier;
         } else if (jetSki->hullSubstepSpeed >= jetSki->peakThrustSpeed) {
-            thrust = jetSki->maxSpeedModifier *
-                     (1.0f - jetSki->abovePeakThrustDrop *
-                                 (1.0f - COS_TABLE((s32)(jetSki->abovePeakCurvePhaseScale * (jetSki->hullSubstepSpeed - jetSki->peakThrustSpeed)))));
+            t = jetSki->maxSpeedModifier *
+                (1.0f - jetSki->abovePeakThrustDrop *
+                            (1.0f - COS_TABLE((s32)(jetSki->abovePeakCurvePhaseScale * (jetSki->hullSubstepSpeed - jetSki->peakThrustSpeed)))));
         } else {
-            thrust = jetSki->maxSpeedModifier *
-                     (1.0f - jetSki->belowPeakThrustDip *
-                                 (1.0f - COS_TABLE((s32)(jetSki->belowPeakCurvePhaseScale * (jetSki->peakThrustSpeed - jetSki->hullSubstepSpeed)))));
+            t = jetSki->maxSpeedModifier *
+                (1.0f - jetSki->belowPeakThrustDip *
+                            (1.0f - COS_TABLE((s32)(jetSki->belowPeakCurvePhaseScale * (jetSki->peakThrustSpeed - jetSki->hullSubstepSpeed)))));
         }
-        thrust += jetSki->turboBarNormalized;
-        thrust *= sqrtf(1.0f - jetSki->forwardDir.y * jetSki->forwardDir.y);
+        t += jetSki->turboBarNormalized;
+        t *= sqrtf(1.0f - jetSki->forwardDir.y * jetSki->forwardDir.y);
         if (!((jetSki->hullPoints[2].flags | jetSki->hullPoints[0].flags) & 1)) {
-            thrust *= 0.75f;
+            t *= 0.75f;
             if (jetSki->isCpuControlled) {
-                thrust *= 1.25f;
+                t *= 1.25f;
             }
         }
-        thrust *= jetSki->throttleForceScale;
+        t *= jetSki->throttleForceScale;
         if (jetSki->isCpuControlled && !RaceContexts[racer].raceFinished) {
-            thrust = GetCpuRubberBandSpeedFactor(jetSki, racer);
+            t = GetCpuRubberBandSpeedFactor(jetSki, racer);
         }
         if (jetSki->turboFramesLeft > 0) {
-            thrust += 0.25f;
+            t += 0.25f;
         } else if (jetSki->turboMeter >= 75 && jetSki->throtte != 0 && (jetSki->input.pressed & PAD_TRIGGER_Z)) {
             PlayTurboStartSfx(jetSki->character);
             IsMeterTurboActive[racer] = 1;
             jetSki->turboFramesLeft = 220;
-            thrust += 0.25f;
+            t += 0.25f;
             StartTurboRumble(racer);
         }
     }
@@ -332,7 +332,7 @@ void ApplyForcesAndStepJetSkiPhysics(s32 racer) {
         }
     }
     if (jetSki->throtte != 0) {
-        jetSki->throttleHeld = thrust;
+        jetSki->throttleHeld = t;
     } else if (RaceContexts[racer].raceFinished && racer < NumHumanPlayers) {
         if (jetSki->throttleHeld > 0.002f) {
             jetSki->throttleHeld -= 0.002f;
@@ -362,9 +362,9 @@ void ApplyForcesAndStepJetSkiPhysics(s32 racer) {
     y = jetSki->throttleForwardComponent.y + jetSki->smthLeftRightTurnVector.y;
     z = jetSki->throttleForwardComponent.z + jetSki->smthLeftRightTurnVector.z;
     s = 0.0f;
-    if ((t = x * x + z * z) != s) {
-        t = sqrtf(t);
-        s = jetSki->throttleHeld / t;
+    t = x * x + z * z;
+    if (t) {
+        s = jetSki->throttleHeld / sqrtf(t);
     }
     t = 0.8f * s;
     x *= t;
@@ -488,86 +488,80 @@ void ApplyForcesAndStepJetSkiPhysics(s32 racer) {
         ADD_HULL_VEL(1, x, y, z);
         ADD_HULL_VEL(2, x, y, z);
     }
-    dive = jetSki->diveState;
-    if (dive == 2 || dive == 1) {
-            grav = 0.5f * jetSki->gravityY;
-            angle = 4096.0f / (lbl_80172308[jetSki->character] * 9);
-            if (dive == 1) {
-                rollScale = -1.0f;
-            } else {
-                rollScale = 1.0f;
+    if (jetSki->diveState == 2 || jetSki->diveState == 1) {
+        angle = 4096.0f / (lbl_80172308[jetSki->character] * 9);
+        grav = 0.5f * jetSki->gravityY;
+        if (jetSki->diveState == 1) {
+            rollScale = -1.0f;
+        } else {
+            rollScale = 1.0f;
+        }
+        if (jetSki->isCpuControlled) {
+            rollScale *= 4.0f;
+            grav *= 4.0f;
+        }
+        memcpy(&p0, &jetSki->hullPoints[0].pos, sizeof(Vec));
+        memcpy(&p1, &jetSki->hullPoints[1].pos, sizeof(Vec));
+        memcpy(&p2, &jetSki->hullPoints[2].pos, sizeof(Vec));
+        PSVECAdd(&p0, &p2, &mid);
+        PSVECScale(&mid, &mid, 0.5f);
+        PSVECSubtract(&p1, &mid, &apexOffset);
+        PSVECScale(&apexOffset, &apexOffset, 0.8f);
+        PSVECAdd(&mid, &apexOffset, &center);
+        PSVECSubtract(&p1, &p0, &radial);
+        PSVECSubtract(&p2, &p0, &rotated);
+        PSVECCrossProduct(&radial, &rotated, &axis);
+        PSVECNormalize(&axis, &axis);
+        BARREL_ROLL_IMPULSE(p0);
+        PSVECSubtract(&impulse, &jetSki->barrelRollImpulsePrev, &delta);
+        s = VECMag(&delta);
+        if (s < 0.01f) {
+            if (s < 0.001f) {
+                s = 0.001f;
             }
-            if (jetSki->isCpuControlled) {
-                rollScale *= 4.0f;
-                grav *= 4.0f;
-            }
-            memcpy(&p0, &jetSki->hullPoints[0].pos, sizeof(Vec));
-            memcpy(&p1, &jetSki->hullPoints[1].pos, sizeof(Vec));
-            memcpy(&p2, &jetSki->hullPoints[2].pos, sizeof(Vec));
-            PSVECAdd(&p0, &p2, &mid);
-            PSVECScale(&mid, &mid, 0.5f);
-            PSVECSubtract(&p1, &mid, &apexOffset);
-            PSVECScale(&apexOffset, &apexOffset, 0.8f);
-            PSVECAdd(&mid, &apexOffset, &center);
-            PSVECSubtract(&p1, &p0, &radial);
-            PSVECSubtract(&p2, &p0, &rotated);
-            PSVECCrossProduct(&radial, &rotated, &axis);
-            PSVECNormalize(&axis, &axis);
+            angle *= 2;
+            rollScale *= 0.015f / s;
             BARREL_ROLL_IMPULSE(p0);
-            PSVECSubtract(&impulse, &jetSki->barrelRollImpulsePrev, &delta);
-            s = VECMag(&delta);
-            if (s < 0.01f) {
-                if (s < 0.001f) {
-                    s = 0.001f;
-                }
-                angle *= 2;
-                rollScale *= 0.015f / s;
-                BARREL_ROLL_IMPULSE(p0);
-            } else {
-                jetSki->barrelRollImpulsePrev = impulse;
-            }
-            ADD_HULL_VEL(0, impulse.x, impulse.y - grav, impulse.z);
-            near = 0.5f * grav;
-            ADD_HULL_VEL(9, impulse.x, impulse.y - near, impulse.z);
-            mid2 = 0.2f * grav;
-            ADD_HULL_VEL(6, impulse.x, impulse.y + mid2, impulse.z);
-            far = 0.4f * grav;
-            ADD_HULL_VEL(3, impulse.x, impulse.y + far, impulse.z);
-            BARREL_ROLL_IMPULSE(p1);
-            ADD_HULL_VEL(1, impulse.x, impulse.y - near, impulse.z);
-            ADD_HULL_VEL(11, impulse.x, impulse.y - near, impulse.z);
-            ADD_HULL_VEL(8, impulse.x, impulse.y + mid2, impulse.z);
-            ADD_HULL_VEL(4, impulse.x, impulse.y + far, impulse.z);
-            BARREL_ROLL_IMPULSE(p2);
-            ADD_HULL_VEL(2, impulse.x, impulse.y - grav, impulse.z);
-            ADD_HULL_VEL(10, impulse.x, impulse.y - near, impulse.z);
-            ADD_HULL_VEL(7, impulse.x, impulse.y + mid2, impulse.z);
-            ADD_HULL_VEL(5, impulse.x, impulse.y + far, impulse.z);
-    } else if (dive == 4) {
-            x = jetSki->trickTorque * jetSki->upDir.x;
-            y = jetSki->trickTorque * jetSki->upDir.y;
-            z = jetSki->trickTorque * jetSki->upDir.z;
-            grav = 0.5f * jetSki->gravityY;
-            if (jetSki->isCpuControlled) {
-                x *= 4.0f;
-                y *= 4.0f;
-                z *= 4.0f;
-                grav *= 4.0f;
-            }
-            s = y - grav;
-            t = y + grav;
-            ADD_HULL_VEL(3, x, s, z);
-            ADD_HULL_VEL(4, x, t, z);
-            ADD_HULL_VEL(5, x, s, z);
-            SUB_HULL_VEL(0, x, t, z);
-            SUB_HULL_VEL(1, x, s, z);
-            SUB_HULL_VEL(2, x, t, z);
-            jetSki->hullPoints[8].vel.y += grav;
-            jetSki->hullPoints[11].vel.y += grav;
-            jetSki->hullPoints[6].vel.y -= grav;
-            jetSki->hullPoints[7].vel.y -= grav;
-            jetSki->hullPoints[9].vel.y -= grav;
-            jetSki->hullPoints[10].vel.y -= grav;
+        } else {
+            jetSki->barrelRollImpulsePrev = impulse;
+        }
+        ADD_HULL_VEL(0, impulse.x, impulse.y - grav, impulse.z);
+        ADD_HULL_VEL(9, impulse.x, impulse.y - 0.5f * grav, impulse.z);
+        ADD_HULL_VEL(6, impulse.x, impulse.y + 0.2f * grav, impulse.z);
+        ADD_HULL_VEL(3, impulse.x, impulse.y + 0.4f * grav, impulse.z);
+        BARREL_ROLL_IMPULSE(p1);
+        ADD_HULL_VEL(1, impulse.x, impulse.y - 0.5f * grav, impulse.z);
+        ADD_HULL_VEL(11, impulse.x, impulse.y - 0.5f * grav, impulse.z);
+        ADD_HULL_VEL(8, impulse.x, impulse.y + 0.2f * grav, impulse.z);
+        ADD_HULL_VEL(4, impulse.x, impulse.y + 0.4f * grav, impulse.z);
+        BARREL_ROLL_IMPULSE(p2);
+        ADD_HULL_VEL(2, impulse.x, impulse.y - grav, impulse.z);
+        ADD_HULL_VEL(10, impulse.x, impulse.y - 0.5f * grav, impulse.z);
+        ADD_HULL_VEL(7, impulse.x, impulse.y + 0.2f * grav, impulse.z);
+        ADD_HULL_VEL(5, impulse.x, impulse.y + 0.4f * grav, impulse.z);
+    } else if (jetSki->diveState == 4) {
+        x = jetSki->trickTorque * jetSki->upDir.x;
+        y = jetSki->trickTorque * jetSki->upDir.y;
+        z = jetSki->trickTorque * jetSki->upDir.z;
+        t = 0.5f * jetSki->gravityY;
+        if (jetSki->isCpuControlled) {
+            x *= 4.0f;
+            y *= 4.0f;
+            z *= 4.0f;
+            t *= 4.0f;
+        }
+        ADD_HULL_VEL(3, x, y - t, z);
+        ADD_HULL_VEL(4, x, y + t, z);
+        ADD_HULL_VEL(5, x, y - t, z);
+        SUB_HULL_VEL(0, x, y + t, z);
+        SUB_HULL_VEL(1, x, y - t, z);
+        SUB_HULL_VEL(2, x, y + t, z);
+        jetSki->hullPoints[8].vel.y += t;
+        jetSki->hullPoints[11].vel.y += t;
+        jetSki->hullPoints[6].vel.y -= t;
+        jetSki->hullPoints[7].vel.y -= t;
+        jetSki->hullPoints[9].vel.y -= t;
+        jetSki->hullPoints[10].vel.y -= t;
     }
     if (jetSki->numSubmergedHullPoints == 0 && jetSki->diveState == 0) {
         s = -0.0045f * (jetSki->hullCenterVel.x * jetSki->upDir.x + jetSki->hullCenterVel.z * jetSki->upDir.z);
@@ -606,9 +600,11 @@ void ApplyForcesAndStepJetSkiPhysics(s32 racer) {
     ApplyHullBuoyancy(jetSki, jetSki->isCpuControlled, racer, jetSki->hullBuoyancyHeightOffsetMaybe);
     s = jetSki->input.stickY / 70.0f;
     if (s < 0.0f) {
-        jetSki->verticalVelocityRetention = 0.835f + (0.882f - 0.835f) * (s * s);
+        s *= s;
+        jetSki->verticalVelocityRetention = 0.835f + (0.882f - 0.835f) * s;
     } else {
-        jetSki->verticalVelocityRetention = 0.835f + (0.53f - 0.835f) * (s * ((jetSki->buoyancyForceScale - 0.01f) / (0.045f - 0.01f)));
+        s *= (jetSki->buoyancyForceScale - 0.01f) / (0.045f - 0.01f);
+        jetSki->verticalVelocityRetention = 0.835f + (0.53f - 0.835f) * s;
     }
     CollideHullWithStaticWalls(jetSki, jetSki);
     CollideHullWithStaticTerrain(jetSki, jetSki);
@@ -639,37 +635,29 @@ void ApplyForcesAndStepJetSkiPhysics(s32 racer) {
 }
 
 // Moves collision probe i to its new place along the hull; its velocity is how far it moved
-#define UPDATE_PROBE(i, dist)                                                                                           \
-    do {                                                                                                                \
-        f32 v;                                                                                                          \
-        f32 d;                                                                                                          \
-        v = x + (dist) * jetSki->forwardDir.x;                                                                          \
-        d = v - jetSki->collisionProbesMaybe[i].pos.x;                                                                    \
-        jetSki->collisionProbesMaybe[i].pos.x = v;                                                                        \
-        jetSki->collisionProbesMaybe[i].vel.x = d;                                                                        \
-        v = y + (dist) * jetSki->forwardDir.y;                                                                          \
-        d = v - jetSki->collisionProbesMaybe[i].pos.y;                                                                    \
-        jetSki->collisionProbesMaybe[i].pos.y = v;                                                                        \
-        jetSki->collisionProbesMaybe[i].vel.y = d;                                                                        \
-        v = z + (dist) * jetSki->forwardDir.z;                                                                          \
-        d = v - jetSki->collisionProbesMaybe[i].pos.z;                                                                    \
-        jetSki->collisionProbesMaybe[i].pos.z = v;                                                                        \
-        jetSki->collisionProbesMaybe[i].vel.z = d;                                                                        \
+#define UPDATE_PROBE(i, dist)                                                                                            \
+    do {                                                                                                                 \
+        f32 old;                                                                                                         \
+        probe = &jetSki->collisionProbesMaybe[i];                                                                        \
+        old = probe->pos.x;                                                                                              \
+        probe->vel.x = (probe->pos.x = x + (dist) * jetSki->forwardDir.x) - old;                                         \
+        old = probe->pos.y;                                                                                              \
+        probe->vel.y = (probe->pos.y = y + (dist) * jetSki->forwardDir.y) - old;                                         \
+        old = probe->pos.z;                                                                                              \
+        probe->vel.z = (probe->pos.z = z + (dist) * jetSki->forwardDir.z) - old;                                         \
     } while (0)
 
 // One substep: moves the hull points by their velocities, pulls each constraint's two points back to its rest
 // length, then gets the velocities, the center and the direction of motion from where the points ended up.
-// TODO: registers, and the inline sqrtf's `return x` path: the original keeps the sum and the root in one register,
-// ours adds `fmr f2, f7` (tried a plain `speed = ...; if`, the sum written twice, a `dist` local, `0.0f != (...)`).
 void IntegrateHullPointsAndConstraints(JetSki* jetSki) {
     HullPoint* p;
     Vec* prev;
-    HullConstraint* c;
     HullPoint* a;
     HullPoint* b;
-    f32 damping;
+    HullConstraint* c;
     f32 stiffness;
     f32 x;
+    f32 damping;
     f32 y;
     f32 z;
     f32 dx;
@@ -681,23 +669,20 @@ void IntegrateHullPointsAndConstraints(JetSki* jetSki) {
     f32 sumY;
     f32 sumZ;
     f32 along;
-    f32 speed;
     f32 n;
 
     damping = jetSki->hullVelDamping;
-    prev = &HullPrevPosScratch[jetSki->lastHullPointIdx];
-    for (p = &jetSki->hullPointsPtr[jetSki->lastHullPointIdx]; p >= jetSki->hullPointsPtr; p--) {
+    for (p = &jetSki->hullPointsPtr[jetSki->lastHullPointIdx], prev = &HullPrevPosScratch[jetSki->lastHullPointIdx]; p >= jetSki->hullPointsPtr; p--, prev--) {
         x = p->pos.x;
         prev->x = x;
         p->pos.x = x + damping * p->vel.x;
-        y = p->pos.y;
-        prev->y = y;
-        p->pos.y = y + damping * p->vel.y;
-        z = p->pos.z;
-        prev->z = z;
-        p->pos.z = z + damping * p->vel.z;
+        x = p->pos.y;
+        prev->y = x;
+        p->pos.y = x + damping * p->vel.y;
+        x = p->pos.z;
+        prev->z = x;
+        p->pos.z = x + damping * p->vel.z;
         p->vel.x = p->vel.y = p->vel.z = 0.0f;
-        prev--;
     }
     stiffness = 0.5f / (1.0f + jetSki->hullConstraintSoftness * (jetSki->lastHullPointIdx - 1));
     for (c = &jetSki->hullConstraintsPtr[jetSki->lastConstraintIdx]; c >= jetSki->hullConstraintsPtr; c--) {
@@ -719,8 +704,7 @@ void IntegrateHullPointsAndConstraints(JetSki* jetSki) {
         a->vel.z -= dz;
     }
     sumX = sumY = sumZ = 0.0f;
-    prev = &HullPrevPosScratch[jetSki->lastHullPointIdx];
-    for (p = &jetSki->hullPointsPtr[jetSki->lastHullPointIdx]; p >= jetSki->hullPointsPtr; p--) {
+    for (p = &jetSki->hullPointsPtr[jetSki->lastHullPointIdx], prev = &HullPrevPosScratch[jetSki->lastHullPointIdx]; p >= jetSki->hullPointsPtr; p--, prev--) {
         p->pos.x += p->vel.x;
         p->pos.y += p->vel.y;
         p->pos.z += p->vel.z;
@@ -737,43 +721,36 @@ void IntegrateHullPointsAndConstraints(JetSki* jetSki) {
         p->vel.x = along * jetSki->hullMoveDir.x + p->stationFactorMaybe * dx;
         p->vel.y = along * jetSki->hullMoveDir.y + p->stationFactorMaybe * dy;
         p->vel.z = along * jetSki->hullMoveDir.z + p->stationFactorMaybe * dz;
-        prev--;
     }
     n = jetSki->lastHullPointIdx + 1;
-    x = sumX / n;
-    dx = x - jetSki->position.x;
-    jetSki->position.x = x;
+    x = jetSki->position.x;
+    dx = (jetSki->position.x = sumX / n) - x;
     jetSki->hullCenterVel.x = dx;
-    y = sumY / n;
-    dy = y - jetSki->position.y;
-    jetSki->position.y = y;
+    y = jetSki->position.y;
+    dy = (jetSki->position.y = sumY / n) - y;
     jetSki->hullCenterVel.y = dy;
-    z = sumZ / n;
-    dz = z - jetSki->position.z;
-    jetSki->position.z = z;
+    z = jetSki->position.z;
+    dz = (jetSki->position.z = sumZ / n) - z;
     jetSki->hullCenterVel.z = dz;
-    if ((speed = dx * dx + dy * dy + dz * dz) != 0.0f) {
-        speed = sqrtf(speed);
-        jetSki->hullSubstepSpeed = speed;
-        jetSki->hullMoveDir.x = dx / speed;
-        jetSki->hullMoveDir.y = dy / speed;
-        jetSki->hullMoveDir.z = dz / speed;
+    if ((n = dx * dx + dy * dy + dz * dz) != 0.0f) {
+        n = sqrtf(n);
+        jetSki->hullSubstepSpeed = n;
+        jetSki->hullMoveDir.x = dx / n;
+        jetSki->hullMoveDir.y = dy / n;
+        jetSki->hullMoveDir.z = dz / n;
     } else {
         jetSki->hullSubstepSpeed = jetSki->hullMoveDir.x = jetSki->hullMoveDir.y = jetSki->hullMoveDir.z = 0.0f;
     }
 }
 
 // The basis comes from the middle ring of hull points, then the collision probes follow it
-// TODO: 89 lines, 12 with registers masked: the original keeps `n`, sqrtf's argument and its result in one register
-// (ours copies `n` and has an `fmr` on sqrtf's `return x` path), and builds `&collisionProbesMaybe[3]` early for the
-// last store. Tried: `n = sqrtf(n)`, no `n` local, `(n = ...) != 0.0f`, rewrite_search.
 void RecomputeJetSkiBasisFromHullPoints(JetSki* jetSki) {
     f32 scale;
     f32 x;
     f32 y;
     f32 z;
-    f32 n;
-    f32 heading;
+    f32 invLen;
+    JetSkiCollisionProbes* probe;
 
     jetSki->forwardDir.x = jetSki->hullPoints[8].pos.x - jetSki->hullPoints[11].pos.x;
     jetSki->forwardDir.y = jetSki->hullPoints[8].pos.y - jetSki->hullPoints[11].pos.y;
@@ -796,15 +773,15 @@ void RecomputeJetSkiBasisFromHullPoints(JetSki* jetSki) {
     jetSki->upDir.x = jetSki->forwardDir.y * jetSki->leftDir.z - jetSki->forwardDir.z * jetSki->leftDir.y;
     jetSki->upDir.y = jetSki->forwardDir.z * jetSki->leftDir.x - jetSki->forwardDir.x * jetSki->leftDir.z;
     jetSki->upDir.z = jetSki->forwardDir.x * jetSki->leftDir.y - jetSki->forwardDir.y * jetSki->leftDir.x;
-    n = jetSki->forwardDir.x * jetSki->forwardDir.x + jetSki->forwardDir.z * jetSki->forwardDir.z;
-    if (n != 0.0f) {
-        scale = 1.0f / sqrtf(n);
-        heading = scale * jetSki->forwardDir.x;
-        jetSki->headingMtx2d[0][0] = heading;
-        jetSki->headingMtx2d[1][1] = -heading;
-        heading = scale * jetSki->forwardDir.z;
-        jetSki->headingMtx2d[0][1] = heading;
-        jetSki->headingMtx2d[1][0] = heading;
+    scale = jetSki->forwardDir.x * jetSki->forwardDir.x + jetSki->forwardDir.z * jetSki->forwardDir.z;
+    if (scale) {
+        invLen = 1.0f / sqrtf(scale);
+        x = invLen * jetSki->forwardDir.x;
+        jetSki->headingMtx2d[0][0] = x;
+        jetSki->headingMtx2d[1][1] = -x;
+        x = invLen * jetSki->forwardDir.z;
+        jetSki->headingMtx2d[0][1] = x;
+        jetSki->headingMtx2d[1][0] = x;
     }
     x = jetSki->position.x + 2.0f * jetSki->upDir.x;
     y = jetSki->position.y + 2.0f * jetSki->upDir.y;
@@ -1095,10 +1072,9 @@ s32 QuadraticScalingTo70AndRounding(f32 x) {
     ((cpu)->isCpuControlled && (cpu)->hullSubstepSpeed < (other)->hullSubstepSpeed && (other)->hullSubstepSpeed >= (other)->peakThrustSpeed)
 
 // Pushes each pair of racers apart where their collision probes overlap
-// TODO: float registers differ throughout (the original keeps x, z in f18, f17; ours f31, f29), and the
-// two impactStunFramesMaybe lines load committedCharacter after character. Swapping the factors of the
-// lbl_801722C8 product changes nothing; moving lastJ after lastI only changes registers.
 void CollideRacersWithEachOther(void) {
+    s16 lastI = NumCharactersInRace - 2;
+    s16 lastJ = NumCharactersInRace - 1;
     JetSki* b;
     CpuRacerState* stateB;
     JetSki* a = JetSkis;
@@ -1107,19 +1083,14 @@ void CollideRacersWithEachOther(void) {
     s16 j;
     JetSkiCollisionProbes* probeA;
     JetSkiCollisionProbes* probeB;
-    s16 lastJ = NumCharactersInRace - 1;
-    s16 lastI = NumCharactersInRace - 2;
-    f32 dx;
-    f32 dz;
+    f32 otherScale = 0.0f;
     f32 x;
     f32 y;
     f32 z;
     f32 distSq;
     f32 dist;
-    f32 scale;
-    f32 closing;
+    f32 t;
     f32 push;
-    f32 otherScale = 0.0f;
 
     for (i = 0; i <= lastI; i++) {
         if (a->smthCanCollide) {
@@ -1128,9 +1099,9 @@ void CollideRacersWithEachOther(void) {
             stateB = &CpuRacerStates[j];
             for (; j <= lastJ; j++) {
                 if (b->smthCanCollide) {
-                    dx = a->position.x - b->position.x;
-                    dz = a->position.z - b->position.z;
-                    if (!(dx * dx + dz * dz > 6084.0f)) {
+                    x = a->position.x - b->position.x;
+                    z = a->position.z - b->position.z;
+                    if (!(x * x + z * z > 6084.0f)) {
                         for (probeA = a->collisionProbesMaybe; probeA <= &a->collisionProbesMaybe[3]; probeA++) {
                             for (probeB = b->collisionProbesMaybe; probeB <= &b->collisionProbesMaybe[3]; probeB++) {
                                 x = probeA->pos.x - probeB->pos.x;
@@ -1145,24 +1116,24 @@ void CollideRacersWithEachOther(void) {
                                     continue;
                                 }
                                 dist = sqrtf(distSq);
-                                scale = 1.0f / dist;
-                                x *= scale;
-                                y *= scale;
-                                z *= scale;
+                                t = 1.0f / dist;
+                                x *= t;
+                                y *= t;
+                                z *= t;
                                 if (a->isCpuControlled || b->isCpuControlled) {
                                     x *= 0.25f;
                                     y *= 0.25f;
                                     z *= 0.25f;
                                 }
-                                closing = x * (probeB->vel.x - probeA->vel.x) + y * (probeB->vel.y - probeA->vel.y) + z * (probeB->vel.z - probeA->vel.z);
-                                if (closing > a->impactMagWithOtherJetSki) {
-                                    a->impactMagWithOtherJetSki = IS_HUMAN_HIT_BY_CPU(a, b) ? 0.6f * closing : closing;
+                                t = x * (probeB->vel.x - probeA->vel.x) + y * (probeB->vel.y - probeA->vel.y) + z * (probeB->vel.z - probeA->vel.z);
+                                if (t > a->impactMagWithOtherJetSki) {
+                                    a->impactMagWithOtherJetSki = IS_HUMAN_HIT_BY_CPU(a, b) ? 0.6f * t : t;
                                     a->collNormal.x = x;
                                     a->collNormal.y = y;
                                     a->collNormal.z = z;
                                 }
-                                if (closing > b->impactMagWithOtherJetSki) {
-                                    b->impactMagWithOtherJetSki = closing;
+                                if (t > b->impactMagWithOtherJetSki) {
+                                    b->impactMagWithOtherJetSki = t;
                                     b->collNormal.x = -x;
                                     b->collNormal.y = -y;
                                     b->collNormal.z = -z;
@@ -1182,10 +1153,10 @@ void CollideRacersWithEachOther(void) {
                                     push = 0.3f * (24.0f - dist);
                                 }
                                 if (a->impactStunFramesMaybe == 0) {
-                                    a->impactStunFramesMaybe = a->impactMagWithOtherJetSki * (lbl_801722C8[0][a->committedCharacter] * lbl_801722C8[1][a->character]);
+                                    a->impactStunFramesMaybe = a->impactMagWithOtherJetSki * (lbl_801722C8[a->committedCharacter] * lbl_801722E8[a->character]);
                                 }
                                 if (b->impactStunFramesMaybe == 0) {
-                                    b->impactStunFramesMaybe = b->impactMagWithOtherJetSki * (lbl_801722C8[0][b->committedCharacter] * lbl_801722C8[1][b->character]);
+                                    b->impactStunFramesMaybe = b->impactMagWithOtherJetSki * (lbl_801722C8[b->committedCharacter] * lbl_801722E8[b->character]);
                                 }
                                 if (a->isCpuControlled || b->isCpuControlled) {
                                     push *= 0.25f;
@@ -1203,7 +1174,7 @@ void CollideRacersWithEachOther(void) {
                                 probeA->rightBottomPoint->vel.y += y;
                                 probeA->rightBottomPoint->vel.z += z;
                                 TranslateHullPoints(x, y, z, a);
-                                if (otherScale != 0.0f) {
+                                if (otherScale) {
                                     x *= otherScale;
                                     y *= otherScale;
                                     z *= otherScale;
@@ -1679,21 +1650,15 @@ void ReseedHullIfMisoriented(s32 racer) {
 // Where the rider sits on axis `a`, and how far that moved since the last frame
 #define UPDATE_RIDER_ANCHOR(a)                                                                                          \
     do {                                                                                                                \
-        oldPos = jetSki->riderAnchorPosMaybe.a;                                                                         \
-        oldVel = jetSki->riderAnchorVelMaybe.a;                                                                         \
+        u = jetSki->riderAnchorPosMaybe.a;                                                                              \
+        v = jetSki->riderAnchorVelMaybe.a;                                                                              \
         x = jetSki->position.a +                                                                                        \
             jetSki->upDir.a * (0.5f * (lbl_805A4880[jetSki->character][0].z + lbl_805A4880[jetSki->character][1].z)) +  \
             jetSki->forwardDir.a * (0.5f * (lbl_805A4880[jetSki->character][0].x + lbl_805A4880[jetSki->character][1].x)); \
-        y = x - oldPos;                                                                                                 \
         jetSki->riderAnchorPosMaybe.a = x;                                                                              \
-        z = y - oldVel;                                                                                                 \
-        jetSki->riderAnchorVelMaybe.a = y;                                                                              \
-        jetSki->riderAnchorAccelMaybe.a = z;                                                                            \
+        jetSki->riderAnchorAccelMaybe.a = (jetSki->riderAnchorVelMaybe.a = x - u) - v;                                  \
     } while (0)
 
-// TODO: the frame is 8 bytes too big (an unused 8 bytes between `fell` and the float-to-int slots), and the float
-// registers of UPDATE_RIDER_ANCHOR(x) and (y) differ. Not it: `fell` in the inner block, `1.0f` in `tilt`;
-// rewrite_search found nothing.
 // Once per frame, after the substeps: velocity and speed, contact and water state, air spin, the rider's pose, and
 // the trick state that the stunt scoring reads.
 void UpdateJetSkiAfterMove(s32 racer) {
@@ -1702,10 +1667,8 @@ void UpdateJetSkiAfterMove(s32 racer) {
     f32 x;
     f32 y;
     f32 z;
-    f32 oldPos;
-    f32 oldVel;
-    f32 spinA;
-    f32 spinB;
+    f32 u;
+    f32 v;
     f32 tilt;
     f32 spin;
     s32 n;
@@ -1768,12 +1731,12 @@ void UpdateJetSkiAfterMove(s32 racer) {
         x = jetSki->hullPoints[4].vel.x - jetSki->hullCenterVel.x;
         y = jetSki->hullPoints[4].vel.y - jetSki->hullCenterVel.y;
         z = jetSki->hullPoints[4].vel.z - jetSki->hullCenterVel.z;
-        spinA = sqrtf(x * x + y * y + z * z);
+        u = sqrtf(x * x + y * y + z * z);
         x = jetSki->hullPoints[1].vel.x - jetSki->hullCenterVel.x;
         y = jetSki->hullPoints[1].vel.y - jetSki->hullCenterVel.y;
         z = jetSki->hullPoints[1].vel.z - jetSki->hullCenterVel.z;
-        spinB = sqrtf(x * x + y * y + z * z);
-        spin = spinA + spinB;
+        v = sqrtf(x * x + y * y + z * z);
+        spin = u + v;
         if (jetSki->leftDir.y < 0.0f) {
             tilt = 1.0 - 0.5f * jetSki->leftDir.y;
         } else {
