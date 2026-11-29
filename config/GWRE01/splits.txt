@@ -48,6 +48,7 @@ wrEffects.c:
 
 wrGroundTracks.c:
 	.text       start:0x8003569C end:0x80036AA0
+	.rodata     start:0x8016DA20 end:0x8016DAF8
 	.bss        start:0x80592A00 end:0x805A29B0
 	.sdata      start:0x806906D0 end:0x806906E0
 	.sbss       start:0x80691210 end:0x80691220
