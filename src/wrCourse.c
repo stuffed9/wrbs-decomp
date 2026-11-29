@@ -271,8 +271,7 @@ void InitCourseNST(u8 course) {
 
         // Remove the objects that are missing or are not meshes or particle objects.
         for (i = 0; i < scene->numObjects && scene->numObjects != 0; i++) {
-            obj = (GeomStruct*)scene->objectPtrArray[i];
-            if (obj == NULL) {
+            if (scene->objectPtrArray[i] == NULL) {
                 scene->objectPtrArray[i] = scene->objectPtrArray[scene->numObjects - 1];
                 scene->objectPtrArray[scene->numObjects - 1] = NULL;
                 CourseObjIndexMap[k][i] ^= CourseObjIndexMap[k][scene->numObjects - 1];
@@ -280,7 +279,7 @@ void InitCourseNST(u8 course) {
                 CourseObjIndexMap[k][i] ^= CourseObjIndexMap[k][scene->numObjects - 1];
                 scene->numObjects--;
                 i--;
-            } else if ((obj->type & 0xFF) != 0 && (obj->type & 0xFF) != 4) {
+            } else if ((scene->objectPtrArray[i]->type & 0xFF) != 0 && (scene->objectPtrArray[i]->type & 0xFF) != 4) {
                 scene->objectPtrArray[i] = scene->objectPtrArray[scene->numObjects - 1];
                 scene->objectPtrArray[scene->numObjects - 1] = NULL;
                 CourseObjIndexMap[k][i] ^= CourseObjIndexMap[k][scene->numObjects - 1];
