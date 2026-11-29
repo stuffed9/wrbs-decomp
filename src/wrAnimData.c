@@ -1176,18 +1176,16 @@ void LoadRiderAnimsFromARAM(void) {
     }
 }
 
-// TODO: 106 lines left with symbols masked (45 with registers masked too), all in the loop, which MWCC unrolls 8
-// times: the original derives the third slot offset from the first (i * 4 + 8, then + 8) and keeps the track offset
-// in a scratch register, so it saves r20-r31 (ours r18-r31). Tried: s16/u16 i, s32 offsets, the stores in other orders.
 // The copy in main memory starts with an 8-byte header (the number of tracks at 0x4, of frames per track at 0x6),
 // then the AnimData, the track pointers, the tracks and the frames.
 void CopyAnimFromARAMToSRAM(s32 skeleton, s32 anim, AramFile* file) {
     u16 numTracks;
-    u32 framesOffset;
     u16 numFrames;
     s32 i;
+    u32 framesOffset;
     u32 tracksOffset;
     AnimTrack* track;
+    PAD_STACK(4);
 
     if ((lbl_80691440 = OSAlloc(file->length)) == NULL) {
         OSPanic(__FILE__, 785, "CopyAnimFromARAMToSRAM: Can't allocate memory for animation");
@@ -1203,7 +1201,7 @@ void CopyAnimFromARAMToSRAM(s32 skeleton, s32 anim, AramFile* file) {
     framesOffset = tracksOffset + numTracks * sizeof(AnimTrack);
     for (i = 0; i < numTracks; i++) {
         track = (AnimTrack*)(lbl_80691440 + tracksOffset + i * sizeof(AnimTrack));
-        ((AnimTrack**)lbl_80691440)[i + 2] = track;
+        *(AnimTrack**)(lbl_80691440 + sizeof(AnimData) + i * sizeof(AnimTrack*)) = track;
         track->numFrames = numFrames;
         track->frames = (AnimFrame*)(lbl_80691440 + framesOffset);
         framesOffset += numFrames * sizeof(AnimFrame);
