@@ -962,6 +962,11 @@ static void UpdateTutorialMenu(void) {
 // In the original the hoisted SPRITE_HIDDEN takes r4 and the loop's temps and the count r5. Tried: the order of the
 // declarations, `n` and `group` declared in the blocks, the loop bound without `n`, the if/else of the loop body
 // flipped, and rewrite_search (a narrower `n` swaps them back but adds an extsh).
+// mwcc_whatif: it matches when the backend keeps the copy of the lesson loop's last count load into the CSE temp
+// for `n` (value numbering turns `n`'s reload into that copy); ours removes it in the second copy propagation pass,
+// once the copies of the temp into `n` and the hide loop's `i` are gone, so the count keeps a codegen temp's rank.
+// Also tried: `j` for either loop, `n` before the lesson loop, `n + (n - 1)`, `i < n + n`, `i <= n * 2 - 1`,
+// `n = i`, and continuing the hide loop from the lesson loop's `i`.
 static void SetupTutorialMenuScreenSprites(s32 screen, s32 cursor) {
     GXColor white = { 255, 255, 255, 255 };
     s32 group;
@@ -1747,6 +1752,11 @@ void DrawTexturedQuad(SpriteDrawEntry* sprite) {
 // In the original `sprite` is r9 and the pointer r4, so they don't share a register; the hint's x is loaded into r4
 // and the index into r3, the reverse of ours. Also tried: a static inline fade helper taking `u8*` (folded back),
 // the pointer declared first or in the block, no `sprite` local, an index local, and a 3-minute permuter run.
+// mwcc_explain/whatif with the `alpha` local: our scheduler issues the `lbz` before the `addi` of `alpha` (critical
+// path), so `sprite` dies there, `alpha` gets its register and the peephole makes the lbzu; with that order
+// reversed the code matches but `sprite`/`alpha` are r4/r9. The original's `sprite` is coloured after `frame` and
+// `phase`. Also tried: a MIN-style ternary, reading the globals instead of `frame`/`phase` (not hoisted),
+// indexing TutorialControlSprites for the stores (much worse), and stepping `hint` through the loop.
 static void ShowTutorialControlHints(s32 lesson) {
     TutorialControlHint* hint;
     SpriteDrawEntry* sprite;
