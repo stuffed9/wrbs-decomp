@@ -8,6 +8,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   To find where an `if` ends, find the unconditional `b` at the end of the true block: its target is the first statement after the `if`.
 - **`bne body; b end` with nothing else in the skip path can be a dead statement before a `continue`.**
   Seen here: `if (x == -1) { skipped++; continue; }` with `skipped` never read again gave it, and without `skipped++` the compiler wrote `beq end` (wrPause's confirmation lists, copied from the pause lists, which do use `skipped`).
+  The dead statement has to survive the IR optimizer: a dead store of a constant before each `continue` still gave `blt next`, where `skipped++;` with `skipped` never read gave the original's `bge L; b next` for each of four tests (InitAnimalsFromMemInfo, 34 masked wrong lines to 16).
 - **Code repeated in each branch is in the source.**
   MWCC doesn't duplicate tails, so if every branch ends with the same store, write it in every branch (SoundQueueUnlink).
   The same with a computation in each arm (ZeroOffsetHandler, 89 to 18, not solved).

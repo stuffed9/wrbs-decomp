@@ -96,3 +96,7 @@ By hand.
   Seen here: four such lerps through a pointer, with constants shared by two statements, got the original's registers only as `s->unk_0x80 = s->unk_0x80 + 0.25f * (...)` (UpdateRacerSfxParamsMaybe, 32 masked wrong lines to 6).
 - **A value computed in place across a ternary**: `plate = (flags >> 4) & 3; plate += c ? 5 : 1;` (CreditsStateDraw).
 - **`x & ~(x >> 31)` (`srawi; andc`) is in the source, and its operand order recolours the clamp**: DrawCourseGeometry's clamp to 0..31 is `~(x >> 31) & x` (9 masked wrong lines to 3; the permuter found it).
+- **Two CSE temps of one comparison in swapped registers can mean that one operand was an inline helper's parameter.**
+  IR CSE temps get virtual registers in the reverse order of their creation, which is at each operand's second use in evaluation order, so the radius in `dx * dx + dz * dz < r * r` is created last and coloured first; an inline's parameters are created by the front end, before every CSE temp.
+  `mwcc_explain.py`'s creation order search names such a value as created later in the original, "an inline's parameter or local" among its guesses.
+  Seen here: `IsPlayerWithin(animal, animal->triggerRadius)`, with the distance test in the helper and the radius as its parameter (AnimalFollowBuoyPath, 4 masked wrong lines to 0); UpdateObjectAnimal's copy of the test still matches with the helper, and swapping the sides of the `<` or the terms of the sum was worse.

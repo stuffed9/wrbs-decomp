@@ -961,11 +961,6 @@ void ParseAnimalsAllHeader(FileContents* file) {
 }
 
 // Animal files: a count, then offsets to the geometry, the texture palette and each animation
-// TODO: the original skips with `bge L; b next` for each of the four tests (numEntries >= 2, numEntries >= 3,
-// numAnims > 0, numAnims == numEntries - 2), its frame is 0x10 bigger, and j is compared as an s32 but passed
-// as an s16. Tried continue, empty if/else, nested ifs and a static inline helper with returns.
-// Also tried (all give `blt next`): do/while(0) with breaks, gotos, an `||` chain with continue, an inline
-// helper returning BOOL (s16 or s32 index), and a dead store to a local before each continue; rewrite_search finds nothing.
 void InitAnimalsFromMemInfo(void) {
     AnimalDefinition* def;
     u32* header;
@@ -974,32 +969,47 @@ void InitAnimalsFromMemInfo(void) {
     s32 j;
     u32 sceneOffset;
     u32 paletteOffset;
+    u32 animOffset;
+    s32 skipped = 0; // fabricated name; TODO: never read, maybe printed by stripped debug output
+    PAD_STACK(0x10);
 
     if (KeepCourseDataLoadedMaybe != 1) {
         FreeAnimalAnimTables();
         for (i = 0; i < AnimalTypes; i++) {
             if (AnimalTypeCounts[i] != 0) {
+                def = &AnimalDefinitions[i];
                 header = AnimalFileContents[i].addr;
                 numEntries = *header;
-                def = &AnimalDefinitions[i];
-                if (numEntries >= 2) {
-                    sceneOffset = *++header;
-                    paletteOffset = *++header;
-                    AnimalQvStructArray[i].scenePtr = (Scene*)((u8*)AnimalFileContents[i].addr + sceneOffset);
-                    AnimalQvStructArray[i].sceneSizeBytes = paletteOffset - sceneOffset;
-                    AnimalQvStructArray[i].texPalette =
-                        (TEXPalettePtr)((u8*)AnimalFileContents[i].addr + paletteOffset);
-                    UnpackTexPalette(AnimalQvStructArray[i].texPalette);
-                    if (QvInitDynamicNODVDLOAD(&AnimalQvStructArray[i]) < 0) {
-                        OSPanic("wrAnimal.c", 2249, "InitAnimalsFromMemInfo: error loading Animal Geometry\n");
-                    }
-                    VerifyQuickViewScene(&AnimalQvStructArray[i]);
-                    if (numEntries >= 3 && def->numAnims > 0 && def->numAnims == numEntries - 2) {
-                        def->anims = OSAllocFromHeap(__OSCurrHeap, def->numAnims * sizeof(AnimData*));
-                        for (j = 0; j < def->numAnims; j++) {
-                            LoadAnimalAnimation(def, j, (u8*)AnimalFileContents[i].addr + *++header);
-                        }
-                    }
+                if (numEntries < 2) {
+                    skipped++;
+                    continue;
+                }
+                sceneOffset = *++header;
+                paletteOffset = *++header;
+                AnimalQvStructArray[i].scenePtr = (Scene*)((u8*)AnimalFileContents[i].addr + sceneOffset);
+                AnimalQvStructArray[i].sceneSizeBytes = paletteOffset - sceneOffset;
+                AnimalQvStructArray[i].texPalette = (TEXPalettePtr)((u8*)AnimalFileContents[i].addr + paletteOffset);
+                UnpackTexPalette(AnimalQvStructArray[i].texPalette);
+                if (QvInitDynamicNODVDLOAD(&AnimalQvStructArray[i]) < 0) {
+                    OSPanic("wrAnimal.c", 2249, "InitAnimalsFromMemInfo: error loading Animal Geometry\n");
+                }
+                VerifyQuickViewScene(&AnimalQvStructArray[i]);
+                if (numEntries < 3) {
+                    skipped++;
+                    continue;
+                }
+                if (def->numAnims <= 0) {
+                    skipped++;
+                    continue;
+                }
+                if (def->numAnims != numEntries - 2) {
+                    skipped++;
+                    continue;
+                }
+                def->anims = OSAllocFromHeap(__OSCurrHeap, def->numAnims * sizeof(AnimData*));
+                for (j = 0; j < def->numAnims; j++) {
+                    animOffset = *++header;
+                    LoadAnimalAnimation(def, j, (u8*)AnimalFileContents[i].addr + animOffset);
                 }
             }
         }
@@ -1896,18 +1906,14 @@ void UpdateDolphinAnimMatrices(s32 idx) {
     }
 }
 
-// TODO: registers only: in floatMode 5 state 0, the absolute value of delta goes to r0 through an mr (r28 in place in
-// the original); the same lines in state 1 and floatMode 10 match.
-// A 3-minute permuter run only found noise (sqrtf wrapped in inlines).
 void UpdateFishAnimal(s32 idx) {
     AnimalStruct* animal = &Animals[idx];
-    s32 camAngle = Normalize0_360(-Vec2ToAngleDeg(Cameras[0].field13_0x70, Cameras[0].field14_0x74));
-    s32 camAngleIdx = (4096 / 360.0f) * camAngle;
+    s32 angle = Normalize0_360(-Vec2ToAngleDeg(Cameras[0].field13_0x70, Cameras[0].field14_0x74));
+    s32 camAngleIdx = (4096 / 360.0f) * angle;
     f32 circleRadius = 200.0f + (anotherRand() & 100U);
     f32 targetX;
     f32 targetZ;
     f32 playerRadius;
-    s32 delta;
     s32 yawIdx;
     PAD_STACK(8);
 
@@ -1958,20 +1964,20 @@ void UpdateFishAnimal(s32 idx) {
     case 5:
         switch (animal->state) {
         case 0:
-            delta = Normalize_Minus180_180(Vec2ToAngleDeg(targetX - animal->position.x, -(targetZ - animal->position.z)) - animal->yaw);
+            angle = Normalize_Minus180_180(Vec2ToAngleDeg(targetX - animal->position.x, -(targetZ - animal->position.z)) - animal->yaw);
             lbl_806913F8 = animal->type == ORANGE_FISH ? 0.5f : lbl_806913F8;
             lbl_806913F8 = animal->type == YELLOW_FISH ? 0.7f : lbl_806913F8;
             lbl_806913F8 = animal->type == BLUE_YELLOW_FISH ? 1.0f : lbl_806913F8;
             lbl_806913F8 = animal->type == TROUT ? 0.7f : lbl_806913F8;
-            if (delta > 0.0f) {
+            if (angle > 0.0f) {
                 animal->yaw = Normalize0_360(animal->yaw + lbl_806913F8);
-                animal->yaw = delta > 45.0f ? Normalize0_360(animal->yaw + 2.0f * lbl_806913F8) : animal->yaw;
+                animal->yaw = angle > 45.0f ? Normalize0_360(animal->yaw + 2.0f * lbl_806913F8) : animal->yaw;
             } else {
                 animal->yaw = Normalize0_360(animal->yaw - lbl_806913F8);
-                animal->yaw = delta < -45.0f ? Normalize0_360(animal->yaw - 2.0f * lbl_806913F8) : animal->yaw;
+                animal->yaw = angle < -45.0f ? Normalize0_360(animal->yaw - 2.0f * lbl_806913F8) : animal->yaw;
             }
-            delta = delta >= 0.0f ? delta : -delta;
-            lbl_806913F8 = 10.0f * ((180.0f - delta) / 180.0f);
+            angle = angle >= 0.0f ? angle : -angle;
+            lbl_806913F8 = 10.0f * ((180.0f - angle) / 180.0f);
             AnimalHeadingDelta = sqrtf(animal->velocity.x * animal->velocity.x + animal->velocity.z * animal->velocity.z);
             lbl_806913F8 = AnimalHeadingDelta + 0.1f * (lbl_806913F8 - AnimalHeadingDelta);
             yawIdx = (4096 / 360.0f) * animal->yaw;
@@ -1989,20 +1995,20 @@ void UpdateFishAnimal(s32 idx) {
             }
             break;
         case 1:
-            delta = Normalize_Minus180_180(Vec2ToAngleDeg(targetX - animal->position.x, -(targetZ - animal->position.z)) - animal->yaw);
+            angle = Normalize_Minus180_180(Vec2ToAngleDeg(targetX - animal->position.x, -(targetZ - animal->position.z)) - animal->yaw);
             lbl_806913F8 = animal->type == ORANGE_FISH ? 0.5f : lbl_806913F8;
             lbl_806913F8 = animal->type == YELLOW_FISH ? 0.7f : lbl_806913F8;
             lbl_806913F8 = animal->type == BLUE_YELLOW_FISH ? 1.0f : lbl_806913F8;
             lbl_806913F8 = animal->type == TROUT ? 0.7f : lbl_806913F8;
-            if (delta > 0.0f) {
+            if (angle > 0.0f) {
                 animal->yaw = Normalize0_360(animal->yaw + lbl_806913F8);
-                animal->yaw = delta > 45.0f ? Normalize0_360(animal->yaw + 2.0f * lbl_806913F8) : animal->yaw;
+                animal->yaw = angle > 45.0f ? Normalize0_360(animal->yaw + 2.0f * lbl_806913F8) : animal->yaw;
             } else {
                 animal->yaw = Normalize0_360(animal->yaw - lbl_806913F8);
-                animal->yaw = delta < -45.0f ? Normalize0_360(animal->yaw - 2.0f * lbl_806913F8) : animal->yaw;
+                animal->yaw = angle < -45.0f ? Normalize0_360(animal->yaw - 2.0f * lbl_806913F8) : animal->yaw;
             }
-            delta = delta >= 0.0f ? delta : -delta;
-            lbl_806913F8 = 10.0f * ((180.0f - delta) / 180.0f);
+            angle = angle >= 0.0f ? angle : -angle;
+            lbl_806913F8 = 10.0f * ((180.0f - angle) / 180.0f);
             AnimalHeadingDelta = sqrtf(animal->velocity.x * animal->velocity.x + animal->velocity.z * animal->velocity.z);
             lbl_806913F8 = AnimalHeadingDelta + 0.1f * (lbl_806913F8 - AnimalHeadingDelta);
             yawIdx = (4096 / 360.0f) * animal->yaw;
@@ -2030,20 +2036,20 @@ void UpdateFishAnimal(s32 idx) {
         }
         break;
     case 10:
-        delta = Normalize_Minus180_180(180.0f + (Vec2ToAngleDeg(AnimalRefPlayerPosX - animal->position.x, -(AnimalRefPlayerPosZ - animal->position.z)) - animal->yaw));
+        angle = Normalize_Minus180_180(180.0f + (Vec2ToAngleDeg(AnimalRefPlayerPosX - animal->position.x, -(AnimalRefPlayerPosZ - animal->position.z)) - animal->yaw));
         lbl_806913F8 = animal->type == ORANGE_FISH ? 0.5f : lbl_806913F8;
         lbl_806913F8 = animal->type == YELLOW_FISH ? 0.7f : lbl_806913F8;
         lbl_806913F8 = animal->type == BLUE_YELLOW_FISH ? 1.0f : lbl_806913F8;
         lbl_806913F8 = animal->type == TROUT ? 0.7f : lbl_806913F8;
-        if (delta > 0.0f) {
+        if (angle > 0.0f) {
             animal->yaw = Normalize0_360(animal->yaw + 3.0f * lbl_806913F8);
-            animal->yaw = delta > 45.0f ? Normalize0_360(animal->yaw + 6.0f * lbl_806913F8) : animal->yaw;
+            animal->yaw = angle > 45.0f ? Normalize0_360(animal->yaw + 6.0f * lbl_806913F8) : animal->yaw;
         } else {
             animal->yaw = Normalize0_360(animal->yaw - 3.0f * lbl_806913F8);
-            animal->yaw = delta < -45.0f ? Normalize0_360(animal->yaw - 6.0f * lbl_806913F8) : animal->yaw;
+            animal->yaw = angle < -45.0f ? Normalize0_360(animal->yaw - 6.0f * lbl_806913F8) : animal->yaw;
         }
-        delta = delta >= 0.0f ? delta : -delta;
-        lbl_806913F8 = 25.0f * ((180.0f - delta) / 180.0f);
+        angle = angle >= 0.0f ? angle : -angle;
+        lbl_806913F8 = 25.0f * ((180.0f - angle) / 180.0f);
         AnimalHeadingDelta = sqrtf(animal->velocity.x * animal->velocity.x + animal->velocity.z * animal->velocity.z);
         lbl_806913F8 = AnimalHeadingDelta + 0.1f * (lbl_806913F8 - AnimalHeadingDelta);
         yawIdx = (4096 / 360.0f) * animal->yaw;
@@ -2149,6 +2155,13 @@ void UpdateDefaultAnimal(s32 idx) {
             animal->animChangeStateMaybe = 0;
         }
     }
+}
+
+// fabricated
+static inline BOOL IsPlayerWithin(AnimalStruct* animal, f32 radius) {
+    return (animal->position.x - AnimalRefPlayerPosX) * (animal->position.x - AnimalRefPlayerPosX)
+               + (animal->position.z - AnimalRefPlayerPosZ) * (animal->position.z - AnimalRefPlayerPosZ)
+           < radius * radius;
 }
 
 void UpdateObjectAnimal(s32 idx) {
@@ -2405,9 +2418,7 @@ void UpdateAnimalBuoyancy(AnimalStruct* animal) {
 
     if (AnimalDefinitions[type].field3_0xe == 1 && animal->floatMode != 1
         && (animal->position.y <= CurrentWaterLevel
-            || (animal->position.x - AnimalRefPlayerPosX) * (animal->position.x - AnimalRefPlayerPosX)
-                    + (animal->position.z - AnimalRefPlayerPosZ) * (animal->position.z - AnimalRefPlayerPosZ)
-                < animal->triggerRadius * animal->triggerRadius)) {
+            || IsPlayerWithin(animal, animal->triggerRadius))) {
         animal->floatMode = 1;
     }
     if (animal->floatMode == 101) {
@@ -2692,9 +2703,6 @@ void UpdateYellowHeliCullingAndMatrices(s32 idx) {
     }
 }
 
-// TODO: float registers only: in the player distance test, ours puts dz in f1 and triggerRadius in f4, the original
-// triggerRadius in f1 and dz in f3. rewrite_search finds nothing; swapping the operands of either distance test,
-// or comparing r*r > d2, is worse.
 void AnimalFollowBuoyPath(s32 idx, f32 arrivalRadius) {
     AnimalStruct* animal = &Animals[idx];
     f32 targetX = animal->targetOffsetMaybe.x + LoadedAnimalBuoys[animal->curBuoyIdx].initPosition.x;
@@ -2727,9 +2735,7 @@ void AnimalFollowBuoyPath(s32 idx, f32 arrivalRadius) {
     animal->pitch = animal->type == YELLOW_HELICOPTER ? lbl_806913FC / 7.0f : animal->pitch;
     lbl_806913F8 = lbl_806913FC + 0.15f * (animal->targetSpeed * ((180.0f - ABS(AnimalHeadingDelta)) / 180.0f) - lbl_806913FC);
     if ((animal->position.x - targetX) * (animal->position.x - targetX) + (animal->position.z - targetZ) * (animal->position.z - targetZ) < arrivalRadius * arrivalRadius) {
-        if ((animal->position.x - AnimalRefPlayerPosX) * (animal->position.x - AnimalRefPlayerPosX)
-                + (animal->position.z - AnimalRefPlayerPosZ) * (animal->position.z - AnimalRefPlayerPosZ)
-                < animal->triggerRadius * animal->triggerRadius
+        if (IsPlayerWithin(animal, animal->triggerRadius)
             && (animal->minLap == 0 || animal->minLap <= RaceContexts[0].currentLap)) {
             if (animal->type == 30 && animal->animChangeStateMaybe != -1) {
                 SoundStackPushAtPosition(15000.0f, 8000.0f, &animal->position.x, &animal->position.z, &animal->velocity.x, &animal->velocity.z, 0x91, 1);
