@@ -2488,15 +2488,24 @@ void DrawCharacterSelectCursorCharSprite(void) {
 }
 
 // Draws the menu movie and copies it to FrameBufCopy, while the menu is faded in enough.
-// fabricated
+// fabricated: the movie block that the course and character select screens share.
+// TODO: rect is a guess for the 8 dead frame bytes that every caller has below white (any struct local declared
+// before white and folded away fits).
 static void CopyMovieFrame(void) {
+    struct {
+        s16 x, y, w, h;
+    } rect;
     GXColor white = { 255, 255, 255, 255 };
 
+    rect.x = 0;
+    rect.y = 5;
+    rect.w = 389;
+    rect.h = 279;
     if (MenuFadeInOutVar > 128) {
         Setup2DRenderState();
         DrawTHPMovie(white);
-        GXSetTexCopySrc(0, 5, 389, 279);
-        GXSetTexCopyDst(389, 279, GX_TF_RGB565, GX_FALSE);
+        GXSetTexCopySrc(rect.x, rect.y, rect.w, rect.h);
+        GXSetTexCopyDst(rect.w, rect.h, GX_TF_RGB565, GX_FALSE);
         GXCopyTex(FrameBufCopy, GX_FALSE);
         GXPixModeSync();
     }
@@ -2504,7 +2513,8 @@ static void CopyMovieFrame(void) {
 
 // The character select: the rider's movie in the frame, the name, the icon row and the stat bars, which grow or shrink
 // one point per frame towards the selected character's values.
-// TODO: frame-only, 0x18 bytes bigger with the color's argument copy just above it (see DrawFreeRoamCourseSelect).
+// TODO: the original's frame is 0x10 bigger: 4 more bytes below white than in DrawCharacterSelectTransitionToCustomize,
+// and 12 between the color's argument copy and the conversion slots. The last descriptor store uses r5 for r0.
 void DrawCharacterSelect(void) {
     s32 fadeAlpha;
     s32 i;
@@ -2515,16 +2525,8 @@ void DrawCharacterSelect(void) {
 
     if (MenuMovieState != 0 && MenuMovieState != 9) {
         u8 alpha = MenuTransitionOpacityR.a;
-        GXColor white = { 255, 255, 255, 255 };
 
-        if (MenuFadeInOutVar > 128) {
-            Setup2DRenderState();
-            DrawTHPMovie(white);
-            GXSetTexCopySrc(0, 5, 389, 279);
-            GXSetTexCopyDst(389, 279, GX_TF_RGB565, GX_FALSE);
-            GXCopyTex(FrameBufCopy, GX_FALSE);
-            GXPixModeSync();
-        }
+        CopyMovieFrame();
         WaveBGDraw();
         if (MenuTransitionState == 4 || MenuTransitionState == 6) {
             MenuTransitionOpacityR.a = MenuTransitionOpacityR.a * MenuFadeInOutVar / 255;
@@ -2602,8 +2604,6 @@ void DrawCharacterSelect(void) {
     CurrentMenuSpritePtr->alpha = 255;
 }
 
-// TODO: frame-only: PAD_STACK(8) gives the frame, but white and its argument copy sit 8 bytes low
-// (see DrawStuntModeCourseSelectFadeIn). Inline movie code instead of CopyMovieFrame put the copy below white.
 void DrawCharacterSelectTransitionToCustomize(void) {
     s32 fadeAlpha;
     s32 i;
@@ -2611,7 +2611,6 @@ void DrawCharacterSelectTransitionToCustomize(void) {
     s32 x;
     s32 y;
     s32 step;
-    PAD_STACK(8);
 
     if (MenuMovieState != 0 && MenuMovieState != 9) {
         CopyMovieFrame();
@@ -3790,7 +3789,8 @@ void MultiplayerCharacterSelectUpdate(void) {
 
 #include "wrMainMenuData3.h"
 
-// TODO: labelX/labelY load into swapped registers.
+// TODO: labelX/labelY load into swapped registers (r0/r4), though the colorX/colorY call has the same shape and
+// matches. No change from: rewrite_search, the scalars' declaration order, f32 casts, the permuter (200 s).
 // The panel of one player while they pick a character: the portrait, the custom color, the stat bars filling up
 // to the character's values, and the blinking cursor.
 void DrawMultiplayerCharSelectPickPanel(s32 port) {
@@ -6417,11 +6417,9 @@ void CourseSelectDrawCourseTitle(void) {
 
 
 // The championship course select: the day's weather table instead of the weather selector.
-// TODO: frame-only: PAD_STACK(16) gives the frame, but white and its argument copy sit 8 bytes low
-// (see DrawStuntModeCourseSelectFadeIn and DrawTimeAttackCourseSelect).
 void DrawChampionshipMenuCourseSelect(void) {
     s32 r, g, b;
-    PAD_STACK(16);
+    PAD_STACK(8);
 
     CopyMovieFrame();
     WaveBGDraw();
@@ -6471,12 +6469,10 @@ void DrawChampionshipMenuCourseSelect(void) {
     }
 }
 
-// TODO: frame-only: PAD_STACK(16) gives the frame, but white and its argument copy sit 8 bytes low
-// (see DrawStuntModeCourseSelectFadeIn).
 void DrawChampionshipMenuCourseSelectFadeIn(void) {
     s32 t;
     s32 r, g, b;
-    PAD_STACK(16);
+    PAD_STACK(8);
 
     CopyMovieFrame();
     WaveBGDraw();
@@ -6610,15 +6606,8 @@ void DrawChampionshipMenuCourseSelectFadeOut(void) {
     }
 }
 
-// TODO: frame-only: PAD_STACK(8) gives the frame, but white and its argument copy sit 8 bytes low
-// (see DrawStuntModeCourseSelectFadeIn). The original has 8 more bytes below white, in every CopyMovieFrame caller,
-// so they are objects made after white, likely in CopyMovieFrame. No change from: PAD_STACK after the call, unused
-// or constant locals in CopyMovieFrame, constant-returning helpers for 389/279, a BOOL result, FrameBufCopy as a
-// parameter. A GXColor parameter put the copy below white; a `GXColor MenuWhite(void)` helper put the copy at the
-// original's 0x18 but dropped white's store before the `if` (22 lines).
 void DrawTimeAttackCourseSelect(void) {
     s32 r, g, b;
-    PAD_STACK(8);
 
     CopyMovieFrame();
     WaveBGDraw();
@@ -6670,12 +6659,9 @@ void DrawTimeAttackCourseSelect(void) {
     MenuFadeAlpha = 255;
 }
 
-// TODO: frame-only: PAD_STACK(8) gives the frame, but white and its argument copy sit 8 bytes low
-// (see DrawStuntModeCourseSelectFadeIn).
 void DrawTimeAttackCourseSelectFadeIn(void) {
     s32 t;
     s32 r, g, b;
-    PAD_STACK(8);
 
     CopyMovieFrame();
     WaveBGDraw();
@@ -6863,13 +6849,9 @@ void DrawStuntModeCourseSelect(void) {
     MenuFadeAlpha = 255;
 }
 
-// TODO: frame-only: PAD_STACK(16) gives the frame, but white and its argument copy sit 8 bytes lower than the
-// original's, which has 8 bytes below white and 8 above the copy (like DrawMultiplayerCourseSelect).
-// Tried: `u8 _[8]` first with PAD_STACK(8) (same), padding inside CopyMovieFrame (dropped, no change), the
-// course title block as a static inline (no change).
 void DrawStuntModeCourseSelectFadeIn(void) {
     s32 t;
-    PAD_STACK(16);
+    PAD_STACK(8);
 
     CopyMovieFrame();
     WaveBGDraw();
@@ -6969,7 +6951,7 @@ void DrawStuntModeCourseSelectFadeOut(void) {
 }
 
 // TODO: the original's frame is 0x30 bytes bigger, and it computes the CourseSelectStates address in other registers.
-// CopyMovieFrame puts the color's argument copy above white, like the original (see DrawMultiplayerCourseSelect).
+// CopyMovieFrame puts the color's argument copy above white, like the original.
 void DrawFreeRoamCourseSelect(void) {
     s16 weather;
 
@@ -7128,13 +7110,9 @@ void DrawMultiplayerStuntModeCourseSelect(void) {
     MenuFadeAlpha = 255;
 }
 
-// TODO: frame-only: PAD_STACK(16) gives the frame (13 wrong lines to 4), but the original has 8 bytes below
-// white and 8 between its argument copy and the float conversion slot, and ours has the 16 above the copy.
-// CopyMovieFrame, with white inside it, gave the copy above white and the load of white
-// after MenuFadeInOutVar, like the original (17 wrong lines to 13).
 void DrawMultiplayerCourseSelect(void) {
     u8 alpha = MenuTransitionOpacityR.a;
-    PAD_STACK(16);
+    PAD_STACK(8);
 
     CopyMovieFrame();
     WaveBGDraw();

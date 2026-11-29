@@ -6,14 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-217 functions: 1 open, 98 improved, 118 stuck, 0 data-blocked.
+210 functions: 1 open, 93 improved, 116 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrMainMenu | DrawChampionshipMenuCourseSelectFadeIn | 4 | struct | 4 | 0x434 | 2 | 2026-11-28 | improved | movie-white-low | PAD_STACK frame; white 8 bytes low |
-| wrMainMenu | DrawTimeAttackCourseSelectFadeIn | 4 | struct | 4 | 0x458 | 2 | 2026-11-28 | improved | movie-white-low | PAD_STACK frame; white 8 bytes low |
-| wrMainMenu | DrawMultiplayerCharSelectPickPanel | 4 | regs |  | 0x478 | 2 | 2026-11-29 | improved |  | registers only: labelX/labelY |
-| wrMainMenu | DrawCharacterSelectTransitionToCustomize | 4 | struct | 4 | 0x49C | 2 | 2026-11-28 | improved |  | white+copy 8 low, CopyMovieFrame family |
 | wrMainMenu | DrawWeatherSelectorFadeIn | 36 | struct | 4 | 0x61C | 2 | 2026-11-29 | improved |  | extsh'd i copy |
 | wrMainMenu | GetCourseMovieFilePath | 16 | struct | 6 | 0x1C4 | 2 | 2026-11-27 | improved |  | lwzx vs add+lwz only |
 | wrMainMenu | PickWeatherVariantPerCourse | 24 | struct | 7 | 0x1FC | 2 | 2026-11-27 | improved |  | s32 variant; race extsh placement, frame |
@@ -32,7 +28,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrGuiDrawText | DrawTextScaledCentered | 26 | struct | 16 | 0xB50 | 2 | 2026-11-29 | improved |  | registers and scheduling of the color bytes |
 | wrjetskidraw | UpdateMenuJetSki | 68 | struct | 17 | 0x574 | 2 | 2026-11-29 | improved |  | bone loop i*0x30 setup, frame 8 big |
 | wrRiderPlayer | RiderStuntAnimFrame | 17 | regs |  | 0x790 | 2 | 2026-11-29 | improved | rider-anim-last-frame | registers only (r6/r7 swap) |
-| wrMainMenu | DrawFreeRoamCourseSelectFadeIn | 22 | struct | 22 | 0x284 | 2 | 2026-11-28 | improved |  | CopyMovieFrame: copy above white like the original |
+| wrMainMenu | DrawFreeRoamCourseSelectFadeIn | 18 | frame |  | 0x284 | 2 | 2026-11-28 | improved |  | CopyMovieFrame: copy above white like the original |
 | wave | UpdateWaveZones | 240 | struct | 25 | 0xA8C | 2 | 2026-11-29 | improved |  | fmr before period clamps, regs |
 | wrGhost | UpdateGhostAnimal | 25 | regs |  | 0xE0C | 2 | 2026-11-29 | improved |  | GPRs only (address temps) |
 | wrMainMenu | PickChampionshipWeatherForecast | 35 | struct | 28 | 0x178 | 2 | 2026-11-28 | improved |  | frame 0x18 short, saved regs |
@@ -56,7 +52,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | waveBG | WaveBGSimulateRippleGrid | 61 | regs |  | 0x7DC | 2 | 2026-11-28 | improved |  | TODO in the source |
 | waveBG | DrawTintedWaterEffectPanel_80016de8 | 121 | struct | 66 | 0x758 | 2 | 2026-11-28 | improved | water-clip | TODO in the source |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeIn | 92 | struct | 66 | 0xA14 | 2 | 2026-11-29 | improved |  | spill order and scheduling |
-| wrMainMenu | DrawExhibitionCourseSelectFadeIn | 108 | struct | 96 | 0x2EC | 2 | 2026-11-28 | improved |  | CopyMovieFrame: copy above white like the original |
+| wrMainMenu | DrawExhibitionCourseSelectFadeIn | 99 | struct | 87 | 0x2EC | 2 | 2026-11-28 | improved |  | CopyMovieFrame: copy above white like the original |
 | waveDraw | WavePatch_ComputeWaterReflectionTexCoords | 172 | struct | 99 | 0x4EC | 2 | 2026-11-29 | improved |  | float regs, setup scheduling, clamp fmr copy |
 | wrRiderPlayer | RiderUpdateNormal | 146 | struct | 100 | 0x15D8 | 2 | 2026-11-26 | improved |  | blend local like RiderUpdateNormalCpu |
 | wrRaceLogic | UpdatePlayerRaceProgress | 477 | struct | 100 | 0x1700 | 2 | 2026-11-29 | improved |  | frame 0x48 short, registers |
@@ -114,7 +110,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrJetSkiCpu | CpuComputeAimPoint | 24 | struct | 24 | 0x554 | 2 | 2026-11-29 | stuck |  | switch compare tree: case 5-20 body, see TODO |
 | wrStatus | DrawChampionshipRaceEndClassificationHUD | 24 | regs |  | 0x688 | 2 | 2026-11-28 | stuck |  | registers only, i/x swap |
 | wrAnimal | InitAnimalsFromMemInfo | 34 | struct | 25 | 0x17C | 2 | 2026-11-28 | stuck |  | TODO in the source |
-| wrMainMenu | DrawCharacterSelect | 32 | struct | 30 | 0x4B4 | 2 | 2026-11-29 | stuck |  | frame-only |
 | wrMainMenu | DrawChampionshipDayWeatherTable | 63 | struct | 39 | 0x960 | 2 | 2026-11-29 | stuck |  | spills |
 | wrReplay | UpdateCameraMode13 | 183 | struct | 44 | 0x92C | 2 | 2026-11-29 | stuck |  | Bezier weight CSE, frame 8 big |
 | wrMainMenu | DrawMultiplayerCustomColorSwatches | 88 | struct | 45 | 0x270 | 2 | 2026-11-29 | stuck |  | frame 8 short, arrays 0xc low |
@@ -139,8 +134,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrAnim | UpdateAvgSpeedRingBuffer | 3 | regs |  | 0xA0 | 3 | 2026-11-29 | improved |  | registers only: idx in r9 for r6 |
 | wrMainMenu | AudioSettingsDraw | 3 | frame |  | 0x1E4 | 3 | 2026-11-28 | improved |  | PAD_STACK(4); color copy 4 bytes off |
 | wrAnim | PinHandToPoseAtLowSpeedMaybe | 19 | struct | 4 | 0x114 | 3 | 2026-11-29 | improved |  | float/int registers and scheduling only |
-| wrMainMenu | DrawMultiplayerCourseSelect | 4 | struct | 4 | 0x200 | 3 | 2026-11-28 | improved | movie-white-low | PAD_STACK frame; white 8 bytes low |
-| wrMainMenu | DrawStuntModeCourseSelectFadeIn | 4 | struct | 4 | 0x2EC | 3 | 2026-11-28 | improved | movie-white-low | PAD_STACK frame; white 8 bytes low |
 | wrWeather | SetWeather | 4 | struct | 4 | 0x5F8 | 3 | 2026-11-29 | improved |  | frame-only: GXColor copies 4 bytes low |
 | wrCollision | CollideProbeWithBuoys | 4 | regs |  | 0x9BC | 3 | 2026-11-29 | improved |  | registers only: TrackBuoyArray/NumBuoys r5/r7 |
 | wrCourse | InitCourseNST | 4 | struct | 4 | 0xF98 | 3 | 2026-11-29 | improved |  | k spill reloaded into r0, not r3; PAD_STACK(0x48) |
@@ -159,6 +152,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | waveBG | WaveBG_DrawWaterMeshMaybe | 14 | regs |  | 0x458 | 3 | 2026-11-29 | improved |  | registers only: hoisted float consts f28/f29 swap, clamp temp |
 | wrWeather | DrawSunLensFlare | 15 | regs |  | 0x5A8 | 3 | 2026-11-29 | improved |  | registers only, first loop |
 | wrMainMenu | DrawWeatherSelectorFadeOut | 55 | struct | 29 | 0x648 | 3 | 2026-11-29 | improved |  | see TODO |
+| wrMainMenu | DrawCharacterSelect | 32 | struct | 30 | 0x4B4 | 3 | 2026-11-29 | improved |  | uses CopyMovieFrame now; frame 0x10 short |
 | wrCamera | GetFallenCamBehindDirMaybe | 36 | regs |  | 0x1A4 | 3 | 2026-11-29 | improved |  | registers only: out above cam/follow, 2nd block f4/f5 |
 | wrAudioVisualizer | FFTStereo | 96 | struct | 40 | 0x284 | 3 | 2026-11-29 | improved |  | frame 0x18 short, float regs reversed |
 | wrStatus | UpdateStuntScoreNotifications | 67 | regs |  | 0x1B0 | 3 | 2026-11-29 | improved |  | registers only, structure exact |
@@ -184,9 +178,8 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrSetCourse | InitBuoys_800c0688 | 69 | struct | 3 | 0xA4C | 3 | 2026-11-29 | stuck |  | registers only: addi copy of n before lane loop |
 | wrAnimal | RegisterAnimalPrisms | 4 | regs |  | 0x164 | 3 | 2026-11-29 | stuck |  | registers only; defs local no help |
 | wrSound | InitSound | 24 | struct | 4 | 0x1DC | 3 | 2026-11-29 | stuck |  | registers, outputMode li; inline lead in TODO |
-| wrMainMenu | DrawChampionshipMenuCourseSelect | 4 | struct | 4 | 0x338 | 3 | 2026-11-29 | stuck | movie-white-low | frame only: white 8 bytes low (CopyMovieFrame family) |
-| wrMainMenu | DrawTimeAttackCourseSelect | 4 | struct | 4 | 0x350 | 3 | 2026-11-29 | stuck | movie-white-low | frame only: white 8 bytes low, see TODO |
 | wrRaceSfx | UpdateRacerSfxParamsMaybe | 4 | regs |  | 0x3E4 | 3 | 2026-11-29 | stuck |  | registers only: fneg/load f0 swap in dry branch |
+| wrMainMenu | DrawMultiplayerCharSelectPickPanel | 4 | regs |  | 0x478 | 3 | 2026-11-29 | stuck |  | registers only: labelX/labelY r0/r4 |
 | wave | WaveLinearizeTexData | 327 | struct | 4 | 0x4B4 | 3 | 2026-11-29 | stuck |  | registers only, i in r23 |
 | wrResult | DrawChampionshipResultsVariant | 25 | struct | 4 | 0x524 | 3 | 2026-11-29 | stuck |  | preheader mulli: index was a copy of the counter |
 | wrjetski | ResetJetSki | 4 | struct | 4 | 0x730 | 3 | 2026-11-29 | stuck |  | scheduling tie: upDir.z loaded before position.y |
