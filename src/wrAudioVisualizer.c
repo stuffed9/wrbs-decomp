@@ -207,7 +207,11 @@ static u16 PackRGB565(u8* color) {
     return RGB565(color[0], color[1], color[2]);
 }
 
-// TODO: the four palette functions differ in the registers of r, g and b; declaration order and types change nothing
+// fabricated
+static u8 LerpColorChannel(u8 from, u8 to, s32 i, s32 n) {
+    return from + i * (to - from) / n;
+}
+
 void AudioVisualizerPurpleWhitePalette(u16* palette, s32 n) {
     u8 colors[6][3] = {
         {0x00, 0x00, 0x00}, {0x8C, 0x00, 0xFA}, {0x8C, 0x8C, 0xFF},
@@ -220,9 +224,9 @@ void AudioVisualizerPurpleWhitePalette(u16* palette, s32 n) {
     memset(palette, 0, n * 2);
     for (i = 0; i < segLen; i++) {
         for (j = 0; j < 5; j++) {
-            s32 r = colors[j][0] + i * (colors[j + 1][0] - colors[j][0]) / segLen;
-            s32 g = colors[j][1] + i * (colors[j + 1][1] - colors[j][1]) / segLen;
-            s32 b = colors[j][2] + i * (colors[j + 1][2] - colors[j][2]) / segLen;
+            u8 r = LerpColorChannel(colors[j][0], colors[j + 1][0], i, segLen);
+            u8 g = LerpColorChannel(colors[j][1], colors[j + 1][1], i, segLen);
+            u8 b = LerpColorChannel(colors[j][2], colors[j + 1][2], i, segLen);
             palette[i + j * segLen] = RGB565(r, g, b);
         }
     }
@@ -243,9 +247,9 @@ void AudioVisualizerRedYellowPalette(u16* palette, s32 n) {
     memset(palette, 0, n * 2);
     for (i = 0; i < segLen; i++) {
         for (j = 0; j < 5; j++) {
-            s32 r = colors[j][0] + i * (colors[j + 1][0] - colors[j][0]) / segLen;
-            s32 g = colors[j][1] + i * (colors[j + 1][1] - colors[j][1]) / segLen;
-            s32 b = colors[j][2] + i * (colors[j + 1][2] - colors[j][2]) / segLen;
+            u8 r = LerpColorChannel(colors[j][0], colors[j + 1][0], i, segLen);
+            u8 g = LerpColorChannel(colors[j][1], colors[j + 1][1], i, segLen);
+            u8 b = LerpColorChannel(colors[j][2], colors[j + 1][2], i, segLen);
             palette[i + j * segLen] = RGB565(r, g, b);
         }
     }
@@ -268,9 +272,9 @@ void AudioVisualizerRandomGradientPalette(u16* palette, s32 n) {
     memset(palette, 0, n * 2);
     for (i = 0; i < segLen; i++) {
         for (j = 0; j < 1; j++) {
-            s32 r = colors[j][0] + i * (colors[j + 1][0] - colors[j][0]) / segLen;
-            s32 g = colors[j][1] + i * (colors[j + 1][1] - colors[j][1]) / segLen;
-            s32 b = colors[j][2] + i * (colors[j + 1][2] - colors[j][2]) / segLen;
+            u8 r = LerpColorChannel(colors[j][0], colors[j + 1][0], i, segLen);
+            u8 g = LerpColorChannel(colors[j][1], colors[j + 1][1], i, segLen);
+            u8 b = LerpColorChannel(colors[j][2], colors[j + 1][2], i, segLen);
             palette[i + j * segLen] = RGB565(r, g, b);
         }
     }
@@ -290,9 +294,9 @@ void AudioVisualizerPurpleCyanPalette(u16* palette, s32 n) {
     memset(palette, 0, n * 2);
     for (i = 0; i < segLen; i++) {
         for (j = 0; j < 4; j++) {
-            s32 r = colors[j][0] + i * (colors[j + 1][0] - colors[j][0]) / segLen;
-            s32 g = colors[j][1] + i * (colors[j + 1][1] - colors[j][1]) / segLen;
-            s32 b = colors[j][2] + i * (colors[j + 1][2] - colors[j][2]) / segLen;
+            u8 r = LerpColorChannel(colors[j][0], colors[j + 1][0], i, segLen);
+            u8 g = LerpColorChannel(colors[j][1], colors[j + 1][1], i, segLen);
+            u8 b = LerpColorChannel(colors[j][2], colors[j + 1][2], i, segLen);
             palette[i + j * segLen] = RGB565(r, g, b);
         }
     }
