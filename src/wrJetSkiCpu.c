@@ -550,10 +550,8 @@ void CpuRefreshTargetNodeInfo(void) {
     }
 }
 
-// TODO: the frame's 8 unknown bytes are 4 below the Vecs and 4 above the s16s (an unused f32 declared first plus
-// PAD_STACK(4) scores 10 with symbol names masked, PAD_STACK(8) 31). Also left: the original reads `character` through
-// the CpuJetSki loaded at the top and reloads it only for animFrame, and copies `flag` into `hit` (`mr r5, r0`).
 void CpuUpdateRecoveryAndRacerProximity(void) {
+    JetSki* jetSki;
     s16 first;
     s16 second;
     s16 firstP1;
@@ -562,13 +560,14 @@ void CpuUpdateRecoveryAndRacerProximity(void) {
     Vec toP1;
     RaceContext* context;
     s8 inBoxWithP1;
-    s32 flag;
-    s32 hit;
+    s32 touching;
+    s32 count;
     f32 distSq;
     f32 angle;
-    PAD_STACK(8);
+    PAD_STACK(4);
 
-    switch (CpuJetSki->anim) {
+    jetSki = CpuJetSki;
+    switch (jetSki->anim) {
     case ANIM_FALLEN:
         CpuRaceStruct->recoveryPhase = 1;
         break;
@@ -576,7 +575,7 @@ void CpuUpdateRecoveryAndRacerProximity(void) {
         if (CpuRaceStruct->recoveryPhase == 1) {
             CpuRaceStruct->recoveryPhase = 2;
         }
-        if (CpuRaceStruct->recoveryPhase == 2 && CpuJetSki->animFrame >= lbl_802BCD20[CpuJetSki->character][6]) {
+        if (CpuRaceStruct->recoveryPhase == 2 && CpuJetSki->animFrame >= lbl_802BCD20[jetSki->character][6]) {
             CpuRaceStruct->recoveryPhase = 3;
         }
         break;
@@ -588,35 +587,29 @@ void CpuUpdateRecoveryAndRacerProximity(void) {
     CpuRaceStruct->field11_0x2c = CpuJetSki->hullMoveDir.x;
     CpuRaceStruct->field12_0x30 = CpuJetSki->hullMoveDir.z;
 
-    hit = flag = 1;
-    if (CpuJetSki->collNormal.x == 0.0f && CpuJetSki->collNormal.y == 0.0f) {
-        hit = 0;
-    }
-    if (hit == 0 && CpuJetSki->collNormal.z == 0.0f) {
-        flag = 0;
-    }
-    CpuRaceStruct->unk50 = flag != 0 ? 1 : 0;
+    touching = CpuJetSki->collNormal.x != 0.0f || CpuJetSki->collNormal.y != 0.0f || CpuJetSki->collNormal.z != 0.0f;
+    CpuRaceStruct->unk50 = touching != 0 ? 1 : 0;
 
     if (CpuJetSki->inputEnabledMaybe != 0 && RaceContexts[CpuRaceStruct->playerIdMaybe].raceFinished == 0) {
         context = &RaceContexts[CpuRaceStruct->playerIdMaybe];
         if (UNITS_TO_KMH(CpuJetSki->curSpeed) < 30.0f && context->currentLap > 0 && CpuJetSki->throtte != 0) {
-            hit = CpuRaceStruct->stuckFrameCount;
-            if (hit < 60) {
-                hit++;
-                CpuRaceStruct->stuckFrameCount = hit;
+            count = CpuRaceStruct->stuckFrameCount;
+            if (count < 60) {
+                count++;
+                CpuRaceStruct->stuckFrameCount = count;
             }
-            CpuRaceStruct->stuckFrameCount = hit;
+            CpuRaceStruct->stuckFrameCount = count;
         } else if (CpuRaceStruct->stuckFrameCount < 60) {
             CpuRaceStruct->stuckFrameCount = 0;
         }
     } else if (UNITS_TO_KMH(CpuJetSki->curSpeed) < 20.0f && RaceContexts[CpuRaceStruct->playerIdMaybe].raceFinished == 1
                && CpuJetSki->throtte != 0) {
-        hit = CpuRaceStruct->stuckFrameCount;
-        if (hit < 60) {
-            hit++;
-            CpuRaceStruct->stuckFrameCount = hit;
+        count = CpuRaceStruct->stuckFrameCount;
+        if (count < 60) {
+            count++;
+            CpuRaceStruct->stuckFrameCount = count;
         }
-        CpuRaceStruct->stuckFrameCount = hit;
+        CpuRaceStruct->stuckFrameCount = count;
     } else if (CpuRaceStruct->stuckFrameCount < 60) {
         CpuRaceStruct->stuckFrameCount = 0;
     }
@@ -644,53 +637,17 @@ void CpuUpdateRecoveryAndRacerProximity(void) {
         PSVECNormalize(&toP1, &toP1);
         angle = (f32)(180.0 / M_PI) * acosf(PSVECDotProduct(&toP1, &p1Heading));
 
-        flag = 1;
-        if (!(3000.0f * 3000.0f > distSq) && inBoxWithP1 == 0) {
-            flag = 0;
-        }
-        CpuJetSki->smthCanCollide = flag;
+        CpuJetSki->smthCanCollide = 3000.0f * 3000.0f > distSq || inBoxWithP1 != 0;
 
         CpuRaceStruct->prevFarBehindP1 = CpuRaceStruct->farBehindP1;
-        flag = 0;
-        hit = 0;
-        if (35000.0f > distSq && RaceContexts[0].rank < RaceContexts[CpuRaceStruct->playerIdMaybe].rank) {
-            hit = 1;
-        }
-        if (hit != 0 && angle < 70.0f) {
-            flag = 1;
-        }
-        CpuRaceStruct->closeBehindP1 = flag;
+        CpuRaceStruct->closeBehindP1 = 35000.0f > distSq && RaceContexts[0].rank < RaceContexts[CpuRaceStruct->playerIdMaybe].rank && angle < 70.0f;
 
-        flag = 0;
-        hit = 0;
-        if (35000.0f < distSq && RaceContexts[0].rank < RaceContexts[CpuRaceStruct->playerIdMaybe].rank) {
-            hit = 1;
-        }
-        if (hit != 0 && angle < 70.0f) {
-            flag = 1;
-        }
-        CpuRaceStruct->farBehindP1 = flag;
+        CpuRaceStruct->farBehindP1 = 35000.0f < distSq && RaceContexts[0].rank < RaceContexts[CpuRaceStruct->playerIdMaybe].rank && angle < 70.0f;
 
         CpuRaceStruct->prevFarBehindP1_b = CpuRaceStruct->farBehindP1_b;
-        flag = 0;
-        hit = 0;
-        if (35000.0f > distSq && RaceContexts[0].rank < RaceContexts[CpuRaceStruct->playerIdMaybe].rank) {
-            hit = 1;
-        }
-        if (hit != 0 && angle < 70.0f) {
-            flag = 1;
-        }
-        CpuRaceStruct->closeBehindP1_b = flag;
+        CpuRaceStruct->closeBehindP1_b = 35000.0f > distSq && RaceContexts[0].rank < RaceContexts[CpuRaceStruct->playerIdMaybe].rank && angle < 70.0f;
 
-        flag = 0;
-        hit = 0;
-        if (35000.0f < distSq && RaceContexts[0].rank < RaceContexts[CpuRaceStruct->playerIdMaybe].rank) {
-            hit = 1;
-        }
-        if (hit != 0 && angle < 70.0f) {
-            flag = 1;
-        }
-        CpuRaceStruct->farBehindP1_b = flag;
+        CpuRaceStruct->farBehindP1_b = 35000.0f < distSq && RaceContexts[0].rank < RaceContexts[CpuRaceStruct->playerIdMaybe].rank && angle < 70.0f;
 
         CpuRaceStruct->field36_0x5d = 600.0f * 600.0f > distSq;
         CpuRaceStruct->field37_0x5e = 1000.0f * 1000.0f > distSq;
@@ -761,28 +718,6 @@ void CpuUpdateRecoveryButtons(void) {
     }
 }
 
-// fabricated: onRamp = 1 is a copy of full's register (mr), which value numbering only makes for an inline's locals,
-// and a returned value costs 8 bytes of frame that the original doesn't have. It reads the globals: a JetSki* parameter
-// caches CpuJetSki, which the original reloads, so it can't be CpuRacerWantsFullThrottle.
-static inline void CpuWantsFullThrottle(s32* out) {
-    s32 stick;
-    s32 onRamp;
-    s32 full;
-
-    full = 1;
-    onRamp = 0;
-    if (CpuRaceStruct->nearRampOBB != 0 && RaceContexts[CpuJetSki->character].raceFinished != 0) {
-        onRamp = 1;
-    }
-    if (onRamp == 0) {
-        stick = CpuJetSki->input.stickX >= 0 ? CpuJetSki->input.stickX : -CpuJetSki->input.stickX;
-        if (!(stick > 56.0)) {
-            full = 0;
-        }
-    }
-    *out = full;
-}
-
 // TODO: `ctx` is a guess: it keeps the +0x2FF of raceFinished out of the RaceContexts base (no lbzx) in both reads.
 void CpuUpdatePostFinishThrottle(void) {
     s32 full;
@@ -795,14 +730,12 @@ void CpuUpdatePostFinishThrottle(void) {
     }
 
     CpuJetSki->throttleForceScale = CpuFinishThrottleByDifficultyAndCharacterMaybe[CourseDifficulty][CpuRaceStruct->character];
-    CpuWantsFullThrottle(&full);
+    full = (CpuRaceStruct->nearRampOBB != 0 && RaceContexts[CpuJetSki->character].raceFinished != 0)
+           || ABS(CpuJetSki->input.stickX) > 56.0;
     CpuJetSki->throttleForceScale = full != 0 ? 1.0f : CpuJetSki->throttleForceScale;
     CpuJetSki->throttleForceScale = CpuJetSki->onRampMaybe != 0 ? 1.05f : CpuJetSki->throttleForceScale;
     CpuJetSki->throttleForceScale = CpuJetSki->isWet == 0 ? 1.2f : CpuJetSki->throttleForceScale;
-    full = 1;
-    if (CpuRaceStruct->stuckFrameCount <= 15 && CpuJetSki->numFramesAccelOnGround <= 15) {
-        full = 0;
-    }
+    full = CpuRaceStruct->stuckFrameCount > 15 || CpuJetSki->numFramesAccelOnGround > 15;
     CpuJetSki->throttleForceScale = full != 0 ? 1.0f : CpuJetSki->throttleForceScale;
     if (RaceContexts[0].currentLap > 1) {
         if (CpuLateBoostCountdown < 0) {
@@ -1207,24 +1140,10 @@ void CpuComputeAimPoint(s32 nearTarget) {
     ComputeSegment2DDirAndLength(&CpuAimSegment);
 }
 
-// fabricated: the same as CpuWantsFullThrottle for any racer; it gives GetCpuRubberBandSpeedFactor the original's mr
-static inline void CpuRacerWantsFullThrottle(JetSki* jetSki, CpuRacerState* cpu, s32* out) {
-    s32 stick;
-    s32 onRamp;
-    s32 full;
-
-    full = 1;
-    onRamp = 0;
-    if (cpu->nearRampOBB != 0 && RaceContexts[jetSki->character].raceFinished != 0) {
-        onRamp = 1;
-    }
-    if (onRamp == 0) {
-        stick = jetSki->input.stickX >= 0 ? jetSki->input.stickX : -jetSki->input.stickX;
-        if (!(stick > 56.0)) {
-            full = 0;
-        }
-    }
-    *out = full;
+// fabricated: CpuUpdatePostFinishThrottle has the same test written out, but here an inline's 8 bytes of frame fit
+static inline s32 CpuRacerWantsFullThrottle(JetSki* jetSki, s32 racer) {
+    return (CpuRacerStates[racer].nearRampOBB != 0 && RaceContexts[jetSki->character].raceFinished != 0)
+           || ABS(jetSki->input.stickX) > 56.0;
 }
 
 // TODO: the rows are difficulty + 3 * (place of P1 / 2), and the columns are the profile + 1, so a human
@@ -1232,17 +1151,15 @@ static inline void CpuRacerWantsFullThrottle(JetSki* jetSki, CpuRacerState* cpu,
 f32 GetCpuRubberBandSpeedFactor(JetSki* jetSki, s32 racer) {
     f32 factor;
     s16 row;
-    s32 id;
     s32 full;
 
     factor = 0.0f;
-    id = CpuRacerStates[racer].playerIdMaybe;
     row = CourseDifficulty + (CurChampionshipPlaceByRacer[0] >> 1) * 3;
-    if ((RaceContexts[id].currentLap == 0 && StartFinishBuoyIndex == RaceContexts[id].cpuLaneNodeIdx)
-        || (RaceContexts[id].currentLap == 1
-            && StartFinishBuoyIndex == RaceContexts[id].startFinishBuoy[RaceContexts[id].cpuLaneNodeIdx].lanePrevIdx[jetSki->committedCharacter])) {
+    if ((RaceContexts[CpuRacerStates[racer].playerIdMaybe].currentLap == 0 && StartFinishBuoyIndex == RaceContexts[CpuRacerStates[racer].playerIdMaybe].cpuLaneNodeIdx)
+        || (RaceContexts[CpuRacerStates[racer].playerIdMaybe].currentLap == 1
+            && StartFinishBuoyIndex == RaceContexts[CpuRacerStates[racer].playerIdMaybe].startFinishBuoy[RaceContexts[CpuRacerStates[racer].playerIdMaybe].cpuLaneNodeIdx].lanePrevIdx[jetSki->committedCharacter])) {
         factor = CpuStartLineSpeedFactor[row][CpuRaceStruct->cpuProfileIdx + 1];
-    } else if (RaceContexts[id].raceFinished == 0) {
+    } else if (RaceContexts[CpuRacerStates[racer].playerIdMaybe].raceFinished == 0) {
         if (RaceContexts[racer].rank > RaceContexts[0].rank) {
             if (CpuRacerStates[racer].field37_0x5e == 0) {
                 factor = jetSki->baseSpeedFactor * CpuSpeedFactorFarBehind[row][(s8)CpuRacerStates[racer].cpuProfileIdx + 1];
@@ -1262,7 +1179,7 @@ f32 GetCpuRubberBandSpeedFactor(JetSki* jetSki, s32 racer) {
         }
     }
 
-    CpuRacerWantsFullThrottle(jetSki, &CpuRacerStates[racer], &full);
+    full = CpuRacerWantsFullThrottle(jetSki, racer);
     factor = full != 0 ? jetSki->baseSpeedFactor : factor;
     if (jetSki->onRampMaybe != 0) {
         factor = 1.05f * jetSki->baseSpeedFactor;
@@ -1270,10 +1187,7 @@ f32 GetCpuRubberBandSpeedFactor(JetSki* jetSki, s32 racer) {
     if (jetSki->isWet == 0) {
         factor = 1.2f * jetSki->baseSpeedFactor;
     }
-    full = 1;
-    if (CpuRaceStruct->stuckFrameCount <= 15 && CpuJetSki->numFramesAccelOnGround <= 15) {
-        full = 0;
-    }
+    full = CpuRaceStruct->stuckFrameCount > 15 || CpuJetSki->numFramesAccelOnGround > 15;
     if (full != 0) {
         factor = jetSki->baseSpeedFactor;
     }

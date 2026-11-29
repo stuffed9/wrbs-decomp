@@ -48,6 +48,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **`&&`/`||` assigned to a variable**: `x = a && b && c;` makes flag temps: several `li rN, 0`, `li rN, 1` at the success points, then `clrlwi.`/`beq` merges.
   Seen here: `li r0, 0; ...; li r3, 1; ...; li r0, 1; extsh r0, r0` is `s16 x = a != 0 && !(b || c);` (UpdateCameraInputAndTargets).
   Nested `if`s branch to the body directly instead.
+  The drafts write these temps out as flags (`f = 0; t = 0; if (a && b) t = 1; if (t && c) f = 1; x = f;`): that compiles the same as `x = a && b && c;`, so write the chain.
+  Seen here: four such blocks in CpuUpdateRecoveryAndRacerProximity became one-line assignments with no change in the asm.
   A ternary chain writes one register in each arm.
   Seen here: the same flag shape directly in an `if` (`li r3, 1; ...; li r0, 0; ...; cmpwi r3, 0; beq`) was a `static inline` returning the `||` chain, `if (IsRaceEndAnim(jetSki))`, which matched with the original's frame (OnAnimFinishedMaybe, 51 wrong lines to 0).
   The chain assigned to an `s32` local first gave the same code but a frame 8 bytes too big, the chain written in the `if` gave branches, and `if ((chain) != 0)` also matched.
