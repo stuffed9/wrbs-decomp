@@ -179,10 +179,10 @@ void UpdateGhostAnimal(void) {
     Vec dir;
     Vec up;
     Vec side;
+    f32 len;
     u8 _[0x4C];
     Mtx rot;
     s32 i;
-    f32 len;
     f32 t;
     f32 scale;
     f32 dot;
@@ -289,7 +289,9 @@ void UpdateGhostAnimal(void) {
     len = sqrtf(dir.x * dir.x + dir.z * dir.z);
     dot = sqrtf(TimeAttackGhost.forward.x * TimeAttackGhost.forward.x + TimeAttackGhost.forward.z * TimeAttackGhost.forward.z);
     scale = scale / 1600.0f;
-    scale = scale < 0.3f ? 0.3f : scale;
+    if (scale < 0.3f) {
+        scale = 0.3f;
+    }
     up.x = scale * (10.0f * (dir.x / len - TimeAttackGhost.forward.x / dot));
     up.z = scale * (10.0f * (dir.z / len - TimeAttackGhost.forward.z / dot));
     PSVECCrossProduct(&up, &dir, &side);
