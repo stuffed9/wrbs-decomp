@@ -62,6 +62,7 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c` and `ValueNumbering.c` in 
   Seen here: `progressNodeIdx = ctx.cpuLaneNodeIdx = idx;` stores the `s16` field first (CpuUpdateTargetNode); `scene = CurScenePtr = x;` instead of two statements took RenderP1JetSkiShadowTexture from 166 to 28.
 - **One value written twice into one variable is one node**: `u32 v = s->x; v <<= 16; r |= v;` uses one register, `r |= s->x << 16;` two.
 - **Not solved: a rotation of float temporaries** means their virtual registers were made in another order, which the order of the expressions controls; 20 reorderings of DrawMiniMap's arrow math all scored the same or worse.
+  There, `a / 2.0f + b * c` and `b * c + a / 2.0f` gave the same asm, and so did single-use locals for any sub-expression (they are propagated away), while `c * b` for `b * c` changed it; its `TODO` lists the rest.
   Also not solved in ComputeRiderRestOffsetsMaybe, where the original gives a CSE'd field and constant the registers below a float local and ours gives the local the lowest; its `TODO` lists what was tried.
 - **Not solved: a pointer parameter coloured before the named locals** (`out` in `r31` above `cam` and `follow` in GetFallenCamBehindDirMaybe), although parameters get the lowest virtual registers.
   A local copy of the parameter (`Vec2* out = dir;`) and an inline helper that takes it as a parameter were both folded back into the parameter by copy propagation, with the same registers; its `TODO` lists what was tried.
@@ -112,6 +113,10 @@ How MWCC orders the instructions of a block (`Scheduler.c`, `MachineSimulation75
   The idiom is already in wrRiderPose.c and wrRiderStuntPose.c (`hint0x`...).
 - **An `(s16)` cast on an index written in place (`verts[(s16)((a + b) % n)]`) can be an `s16` local reused for each index, and the scheduling of the whole block follows it.**
   Seen here: `row = (...) % n; verts = ...; x0 = verts[row][4].x; z0 = verts[row][4].z; row = (...) % n; x1 = ...` reusing the function's `row` took UpdateJetSkiWakes from 52 wrong lines to 2 in `try_variants.py`, where the cast in place, or the same with `verts = ...` before the first `row`, kept the divisions in another order.
+- **`#pragma scheduling off` before a function shows the order the instructions were generated in**, which is the order the scheduler starts from and keeps at a tie.
+  Remove it after: the registers change too, since the other blocks are no longer scheduled before the colouring.
+  Seen here: it showed that DrawMiniMap generates `HudMapTexHeight * 0.5f` before the product it is added to, though ours schedules it after.
+  `#pragma debug_listing` is accepted but prints nothing: the listing functions are empty in the release compiler (`PCodeListing.c` in refs/mwcc).
 - **Independent stores of constants can be reordered freely**: four stores in ResetGameDataToDefaults matched in six source orders, so the first order that matches is not evidence.
 - **Independent loads and subtracts before a loop don't come out in source order: permute the statements with `try_variants.py`.**
   Seen here: the original computes five color deltas as dg, range, dr, da, db, and that source order put dg last; `range, dr, dg, db, da` followed by `span = ...` (of 240 orders) gave the original's order, 99 wrong lines to 61 by try_variants (WavePatch_ApplyFoamAndSprayColorsMaybe_80023734).
