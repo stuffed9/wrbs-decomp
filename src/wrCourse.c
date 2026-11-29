@@ -688,7 +688,7 @@ void SpriteInit(void) {
                 SpriteListEntry* a = &list->entries[i];
                 SpriteListEntry* b = &list->entries[j];
 
-                if ((s32)(a->flags & 0x100) > (s32)(b->flags & 0x100)) {
+                if ((a->flags & 0x100) > (b->flags & 0x100)) {
                     SpriteListEntry tmp = *a;
 
                     *a = *b;
@@ -853,7 +853,6 @@ void DrawSprites(void) {
     curNoFog = -1;
     for (i = 0; i < count; i++) {
         SpriteListEntry* e = &list->entries[order[i]];
-        s32 scaleUp;
         s32 noFog;
 
         if (e->texRef != curTex) {
@@ -867,8 +866,7 @@ void DrawSprites(void) {
         }
         w = e->width;
         h = e->height;
-        scaleUp = e->flags & 0x60;
-        if (scaleUp != 0) {
+        if (e->flags & 0x60) {
             f32 dx = (f32)e->x - camX;
             f32 dz = (f32)e->z - camZ;
             f32 dist2 = dx * dx + dz * dz;
@@ -881,7 +879,7 @@ void DrawSprites(void) {
                 scale *= scale;
                 scale *= scale;
                 scale *= scale;
-                scale = 1.0f + (scaleUp >> 5) * scale;
+                scale = 1.0f + ((e->flags & 0x60) >> 5) * scale;
                 w *= scale;
                 h *= scale;
             }

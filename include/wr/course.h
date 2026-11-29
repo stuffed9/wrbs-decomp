@@ -41,7 +41,7 @@ typedef struct ObjPassRanges {
 
 // A textured billboard of a scene's SPRITE_LIST.
 typedef struct SpriteListEntry {
-    u32 flags; // 0x0: bits 0-3: quad display list, depth write only if 0; 4: Y axis billboard, else faces the
+    s32 flags; // 0x0: bits 0-3: quad display list, depth write only if 0; 4: Y axis billboard, else faces the
                // camera; 5-6: scale up with distance; 8: no fog
     s16 texRef; // 0x4: index into the scene's textureRefArray, <0 = none. SpriteInit makes it an index into
                 // SpriteTexObjs
