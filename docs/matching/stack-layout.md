@@ -29,6 +29,11 @@ Where locals go:
 - The locals of an inline expansion are below the function's own, in reverse declaration order (SMS).
   So a struct argument's copy just above its source local (a `GXColor` passed by value), where ours has it below, can mean that the local and the call were in an inline.
   Seen here: wrMainMenu's `CopyMovieFrame`, with `GXColor white` declared inside and the whole `if (MenuFadeInOutVar > 128) { ... DrawTHPMovie(white); ... }` block, puts the copy above `white` in the course select screens like the original, and in DrawMultiplayerCourseSelect it also moved the load of `white` after `MenuFadeInOutVar` like the original (17 wrong lines to 13, frame-only); the frames all stay short (not solved, see their `TODO`s).
+- **The bottom of the frame, below every struct argument copy, holds the objects that MWCC makes after parsing: an inline's temps, then the second live ranges of struct locals.**
+  An inline's temps sit under the argument copies of calls that come after it in the source too, and a block-scope declaration doesn't move a local there: `GXColor lapIconColor;` inside the lap block stayed with the function's locals.
+  Seen here: DrawNewRecordScreen's original has a `GXColor` at `0x8`, under its three `GXSetTevColor` copies and an inline temp; it was one `iconColor` for the loop rows and the best-lap row, and MWCC gave the second use its own object (a separate `lapIconColor` sat above the copies).
+  The inline temp, from `GetRecordWeatherType(&record)` (fabricated, the one helper form tried that made 4 bytes), sat under the copies though the lap row's `GXSetTevColor` comes after it (322 wrong lines to 0, with `u8 _[4]` pads for two gaps between the locals).
+  In a small test, `static inline s16 f(s16 v)` called with `r.c` made 4 bytes when its result went straight into a call and 8 when assigned in an `if`/`else`; a pointer parameter made 4.
 - **`Mtx` and `Vec` are not 8-aligned**: `StackFrameEABI_GetTypeAlignment` gives them 4, so a local sitting 4 bytes off from the original is a missing or extra object, not alignment.
   `refs/mwcc` allocates the `locals` list from the bottom up, then the temporaries, and rounds the total to 8.
 - **The conversion slots (int-to-float and float-to-int) tell the order of statements that the scheduler mixed.**
