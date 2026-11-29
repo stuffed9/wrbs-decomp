@@ -534,7 +534,9 @@ void BuildTrackBuoyArray(void) {
 
 // TODO: 3 lines left: the original stores `.x` and `.z` at 0xb10/0xb14 and only then makes `&ProgressGates[n]`
 // (`addi r7, r7, 0xb10`) for `.dirX`/`.dirZ`, where ours folds that `addi` into a `stfsu` on `.x`.
-// Tried: assigning `buoy` after the stores, `TrackBuoyArray[i]` for some of them, `j = 0` before the loop.
+// Tried: assigning `buoy` after the stores, `TrackBuoyArray[i]` for some of them, `j = 0` before the loop,
+// the stores in other orders, an `s16 n = NumProgressGates` index, a `ProgressGate* gate` for all four stores
+// (all at 0xb10..0xb1c displacements), for x/z only (reloads NumProgressGates) or for dirX/dirZ only (stfsu).
 void BuildProgressGates(void) {
     ExtraProgressGate* extras;
     Buoy* buoy;
@@ -1319,12 +1321,17 @@ void FreeDeformableObjects(void) {
     }
 }
 
-// TODO: float registers, and the loops over the vertices are addressed another way.
+// TODO: registers, and the last vertex loop: the original builds its update pointer with
+// `mulli r0, j, 12; add` like the first loop (the reaching def of j is not a plain `li`), ours folds it to `mr`.
+// The frame is 8 bytes short without the pad (167 wrong lines to 93); inlines that read update[j] or return
+// the wave height also fill it but change nothing else. Tried: declaration orders and types, x/z swapped
+// (fixes f21/f22, costs elsewhere), no x/z locals, named 70/15/40 constants, rewrite_search, permuter.
 void UpdateDeformableObjVertHeights(void) {
     s16 i;
     Scene* scene = DeformableGeometryQvStruct.scenePtr;
     f32 playerX = JetSkis[0].collisionProbesMaybe[2].pos.x;
     f32 playerZ = JetSkis[0].collisionProbesMaybe[2].pos.z;
+    PAD_STACK(8);
 
     for (i = 0; i < scene->numObjects; i++) {
         GeomStruct* geom = (GeomStruct*)scene->objectPtrArray[i];
@@ -1485,15 +1492,24 @@ void InitBuoyArrowTextures(void) {
     }
 }
 
-// TODO: the original frame is 0x18 bytes bigger and keeps pointers into `visible` in registers.
 void PrepareRedYellowBuoyArrows(void) {
-    Buoy* buoys = TrackBuoyArray;
+    Buoy* buoy;
     Camera* cam = &Cameras[PlayerWindowToRender];
+    Buoy* buoys = TrackBuoyArray;
     RaceContext* ctx = &RaceContexts[PlayerWindowToRender];
     Mtx m;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+    f32 dist;
+    f32 scale;
     s16 i;
     s16 visible[3];
     s16 idx[3];
+    s16 buoyIdx;
 
     if (PlayerWindowToRender == 0 && !(GameStateNonPausedFrameCounter & 7)) {
         lbl_806914AC ^= 1;
@@ -1508,15 +1524,15 @@ void PrepareRedYellowBuoyArrows(void) {
         return;
     }
 
-    visible[0] = 1;
-    visible[1] = 1;
-    visible[2] = 1;
+    for (i = 0; i < 3; i++) {
+        visible[i] = 1;
+    }
     idx[0] = ctx->nextBuoy;
     if (idx[0] == StartFinishBuoyIndex) {
         if (ctx->currentLap >= NumLaps) {
-            visible[0] = 0;
-            visible[1] = 0;
-            visible[2] = 0;
+            for (i = 0; i < 3; i++) {
+                visible[i] = 0;
+            }
         } else {
             ctx->nextBuoy++;
             idx[0]++;
@@ -1543,15 +1559,13 @@ void PrepareRedYellowBuoyArrows(void) {
     }
 
     if (buoys[idx[0]].isLine == 0 && visible[0]) {
-        Buoy* buoy = &buoys[idx[0]];
-        f32 x = buoy->position.x;
-        f32 y = BuoyArrowHeight + buoy->position.y;
-        f32 z = buoy->position.z;
-        f32 dx = cam->camPos.x - x;
-        f32 dy = cam->camPos.y - y;
-        f32 dz = cam->camPos.z - z;
-        f32 dist = sqrtf(dx * dx + dy * dy + dz * dz);
-        f32 scale;
+        x = buoys[idx[0]].position.x;
+        y = BuoyArrowHeight + buoys[idx[0]].position.y;
+        z = buoys[idx[0]].position.z;
+        dx = cam->camPos.x - x;
+        dy = cam->camPos.y - y;
+        dz = cam->camPos.z - z;
+        dist = sqrtf(dx * dx + dy * dy + dz * dz);
 
         if (dist > 2500.0f) {
             scale = dist / 2500.0f;
@@ -1583,14 +1597,15 @@ void PrepareRedYellowBuoyArrows(void) {
     }
 
     for (i = 1; i < 3; i++) {
-        if (buoys[idx[i]].isLine == 0 && visible[i]) {
-            Buoy* buoy = &buoys[idx[i]];
-            f32 x = buoy->position.x;
-            f32 y = BuoyArrowHeight + buoy->position.y;
-            f32 z = buoy->position.z;
-            f32 dx = cam->camPos.x - x;
-            f32 dy = cam->camPos.y - y;
-            f32 dz = cam->camPos.z - z;
+        buoyIdx = idx[i];
+        if (buoys[buoyIdx].isLine == 0 && visible[i]) {
+            buoy = &buoys[buoyIdx];
+            x = buoy->position.x;
+            y = BuoyArrowHeight + buoy->position.y;
+            z = buoy->position.z;
+            dx = cam->camPos.x - x;
+            dy = cam->camPos.y - y;
+            dz = cam->camPos.z - z;
 
             if (0.0f != dx || 0.0f != dz) {
                 MTXLookAt2(m, dx, dy, dz, 0.0f, 1.0f, 0.0f, x, y, z);
@@ -1601,12 +1616,10 @@ void PrepareRedYellowBuoyArrows(void) {
         }
     }
 
-    BuoyArrowVisible[PlayerWindowToRender][0] = visible[0];
-    BuoyArrowBuoyIdx[PlayerWindowToRender][0] = idx[0];
-    BuoyArrowVisible[PlayerWindowToRender][1] = visible[1];
-    BuoyArrowBuoyIdx[PlayerWindowToRender][1] = idx[1];
-    BuoyArrowVisible[PlayerWindowToRender][2] = visible[2];
-    BuoyArrowBuoyIdx[PlayerWindowToRender][2] = idx[2];
+    for (i = 0; i < 3; i++) {
+        BuoyArrowVisible[PlayerWindowToRender][i] = visible[i];
+        BuoyArrowBuoyIdx[PlayerWindowToRender][i] = idx[i];
+    }
 }
 
 static inline void DrawArrowQuad(void) {
@@ -1621,15 +1634,11 @@ static inline void DrawArrowQuad(void) {
     GXTexCoord1x16(3);
 }
 
-// TODO: the first arrow's isLine is read from TrackBuoyArray directly in the original, its type through
-// the local.
-// TODO: 4 lines left, in the loop: the original folds the field into the index (addi r0, off, 0xce;
-// lhax r0, buoys, r0) where ours CSEs &buoys[idx]. TrackBuoyArray in the loop, s32 i, !isLine, the
-// operands of && swapped and rewrite_search changed nothing or made it worse.
 void DrawBuoyArrows(void) {
     GXColor black = {0, 0, 0, 0xFF};
     Buoy* buoys;
     s16 i;
+    s16 buoyIdx;
 
     if (HideBuoyArrowsPerPlayer[PlayerWindowToRender] != 0) {
         return;
@@ -1654,8 +1663,9 @@ void DrawBuoyArrows(void) {
     GXSetZCompLoc(GX_FALSE);
     GXSetAlphaCompare(GX_GREATER, 0x80, GX_AOP_AND, GX_GREATER, 0x80);
 
-    if (buoys[BuoyArrowBuoyIdx[PlayerWindowToRender][0]].isLine == 0 && BuoyArrowVisible[PlayerWindowToRender][0]) {
-        if (buoys[BuoyArrowBuoyIdx[PlayerWindowToRender][0]].type == RED_BUOY) {
+    buoyIdx = BuoyArrowBuoyIdx[PlayerWindowToRender][0];
+    if (buoys[buoyIdx].isLine == 0 && BuoyArrowVisible[PlayerWindowToRender][0]) {
+        if (buoys[buoyIdx].type == RED_BUOY) {
             GXLoadTexObj(&lbl_806914A8[lbl_806914AC + 2], GX_TEXMAP0);
         } else {
             GXLoadTexObj(&lbl_806914A8[lbl_806914AC], GX_TEXMAP0);
@@ -1664,8 +1674,9 @@ void DrawBuoyArrows(void) {
         DrawArrowQuad();
     }
     for (i = 1; i < 3; i++) {
-        if (buoys[BuoyArrowBuoyIdx[PlayerWindowToRender][i]].isLine == 0 && BuoyArrowVisible[PlayerWindowToRender][i]) {
-            if (buoys[BuoyArrowBuoyIdx[PlayerWindowToRender][i]].type == RED_BUOY) {
+        buoyIdx = BuoyArrowBuoyIdx[PlayerWindowToRender][i];
+        if (buoys[buoyIdx].isLine == 0 && BuoyArrowVisible[PlayerWindowToRender][i]) {
+            if (buoys[buoyIdx].type == RED_BUOY) {
                 GXLoadTexObj(&lbl_806914A8[3], GX_TEXMAP0);
             } else {
                 GXLoadTexObj(&lbl_806914A8[1], GX_TEXMAP0);
@@ -1713,11 +1724,12 @@ void InitRacerAheadIndicator(void) {
 }
 
 // Picks the racer just ahead of the player, among those in view, and shows their rank above them.
-// TODO: 20 lines left. The frame is 8 bytes too big (inView at 0x54, the original's at 0x4c):
-// splitting the sqrtf initializers, the ternary as an if, and no `cam` pointer didn't change it.
-// The 3D distances put ey and ez in swapped float registers, and `i = 0` is scheduled after `best = -1`.
 void PrepareRacerAheadIndicator(void) {
     s32 inView[MAX_RACERS];
+    f32 dx;
+    f32 dy;
+    f32 dz;
+    f32 dist;
     s32 i;
     s32 best;
     s32 bestRank;
@@ -1727,10 +1739,11 @@ void PrepareRacerAheadIndicator(void) {
         inView[i] = 0;
         if (PlayerWindowToRender != i && RaceContexts[i].rank <= RaceContexts[PlayerWindowToRender].rank
             && !RaceContexts[i].raceFinished && !RaceContexts[i].retireStatus) {
-            f32 dx = JetSkis[i].position.x - Cameras[PlayerWindowToRender].camPos.x;
-            f32 dz = JetSkis[i].position.z - Cameras[PlayerWindowToRender].camPos.z;
-            f32 dist = sqrtf(dx * dx + dz * dz);
             f32 dot;
+
+            dx = JetSkis[i].position.x - Cameras[PlayerWindowToRender].camPos.x;
+            dz = JetSkis[i].position.z - Cameras[PlayerWindowToRender].camPos.z;
+            dist = sqrtf(dx * dx + dz * dz);
 
             if (dist > 0.0f) {
                 dx /= dist;
@@ -1744,12 +1757,11 @@ void PrepareRacerAheadIndicator(void) {
                 if (RacerAheadFrames[PlayerWindowToRender][i] < 0x1FF) {
                     RacerAheadFrames[PlayerWindowToRender][i]++;
                 } else {
-                    f32 ex = Cameras[PlayerWindowToRender].camPos.x - JetSkis[i].position.x;
-                    f32 ey = Cameras[PlayerWindowToRender].camPos.y - JetSkis[i].position.y;
-                    f32 ez = Cameras[PlayerWindowToRender].camPos.z - JetSkis[i].position.z;
-                    f32 d = sqrtf(ex * ex + ey * ey + ez * ez);
-
-                    RacerAheadFrames[PlayerWindowToRender][i] = d >= 1024.0f ? 0 : RacerAheadFrames[PlayerWindowToRender][i];
+                    dx = Cameras[PlayerWindowToRender].camPos.x - JetSkis[i].position.x;
+                    dy = Cameras[PlayerWindowToRender].camPos.y - JetSkis[i].position.y;
+                    dz = Cameras[PlayerWindowToRender].camPos.z - JetSkis[i].position.z;
+                    dist = sqrtf(dx * dx + dy * dy + dz * dz);
+                    RacerAheadFrames[PlayerWindowToRender][i] = dist >= 1024.0f ? 0 : RacerAheadFrames[PlayerWindowToRender][i];
                 }
             } else {
                 RacerAheadFrames[PlayerWindowToRender][i] = 0;
@@ -1757,9 +1769,7 @@ void PrepareRacerAheadIndicator(void) {
         }
     }
 
-    best = -1;
-    bestRank = -1;
-    for (i = 0; i < NumCharactersInRace; i++) {
+    for (i = 0, best = -1, bestRank = -1; i < NumCharactersInRace; i++) {
         if (inView[i] && RaceContexts[i].rank > bestRank) {
             bestRank = RaceContexts[i].rank;
             best = i;
@@ -1786,10 +1796,6 @@ void PrepareRacerAheadIndicator(void) {
         best = second;
     }
     {
-        f32 dx = Cameras[PlayerWindowToRender].camPos.x - JetSkis[best].position.x;
-        f32 dy = Cameras[PlayerWindowToRender].camPos.y - JetSkis[best].position.y;
-        f32 dz = Cameras[PlayerWindowToRender].camPos.z - JetSkis[best].position.z;
-        f32 dist = sqrtf(dx * dx + dy * dy + dz * dz);
         Camera* cam;
         f32 scale;
         f32 fwdX;
@@ -1800,6 +1806,10 @@ void PrepareRacerAheadIndicator(void) {
         f32 upZ;
         Mtx m;
 
+        dx = Cameras[PlayerWindowToRender].camPos.x - JetSkis[best].position.x;
+        dy = Cameras[PlayerWindowToRender].camPos.y - JetSkis[best].position.y;
+        dz = Cameras[PlayerWindowToRender].camPos.z - JetSkis[best].position.z;
+        dist = sqrtf(dx * dx + dy * dy + dz * dz);
         if (dist < 1024.0f) {
             RacerAheadFrames[PlayerWindowToRender][best] = 0xFF;
             return;

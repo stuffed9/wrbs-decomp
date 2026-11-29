@@ -92,6 +92,7 @@ What reserves a slot:
   The wrapper's real name and why it existed are unknown, so it is marked `// fabricated`.
 - **The inline `sqrtf` costs a 4-byte stack slot per call** (its `volatile float y`): UpdateGhostAnimal has seven calls and its `stfs`/`lfs` pairs at 0x8 to 0x20(r1).
   Seen here: `dist = sqrtf(dist);` was 8 bytes short (frame 0x18 against 0x20), and a separate `distSq` (`distSq = dx * dx + dz * dz; ...; dist = sqrtf(distSq);`) gave the original's frame with no other change (CollideProbeWithBreakableSpheres).
+  Each block-scope `f32 dist = sqrtf(...)` also keeps its own 4-byte slot, so three of them in different blocks made the frame 8 bytes too big; one `f32 dist;` at the top, reused by the three blocks (with their `dx`, `dy`, `dz`, which also gave the original's float registers), matched (PrepareRacerAheadIndicator, 20 wrong lines to 2).
   Not solved the other way: `h = sqrtf(heightSq / perpLenSq);` is 8 bytes too big with every other instruction right, and `h = heightSq / perpLenSq; h = sqrtf(h);` gives the frame but adds an `fmr` and a branch around the root (SolveTwoBoneIkMaybe).
   `len = sqrtf(x * x + z * z); if (len != 0.0f) { x /= len; z /= len; }` is a normalize; `if (len != 0.0f)` gave the original's `fcmpu 0.0, len`.
 - **An `s16` field compared to a float and also read into a float local** is converted twice, and each conversion reserves its own 8-byte slot: `y = p->posY; if (p->posY > 40.0f + water) y += 40.0f;` (UpdateGhostAnimal).
