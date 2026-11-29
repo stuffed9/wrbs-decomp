@@ -131,7 +131,8 @@ void* LoadSndFile(char* name, u32* outSize, s32 useCurrHeap) {
 // but MWCC makes one only when the inline body writes the parameter or takes its address, or the argument has
 // side effects, and FindSndFileOffset does neither. Declaration orders, rewrite_search, assignment in the if,
 // an initialized declaration and `if (outSize)` don't give it. 1080's version (8002F2E0) takes an extra
-// DVDFileInfo* first, so it doesn't settle it.
+// DVDFileInfo* first, so it doesn't settle it. The body as a static inline called by LoadSndFileAsync, with the
+// same parameters or with the DVDFileInfo* first like 1080's, is far off (104 lines).
 void* LoadSndFileAsync(char* name, u32* outSize, s32 useCurrHeap, DVDCallback callback, s32 prio) {
     u32 size;
     void* buf;

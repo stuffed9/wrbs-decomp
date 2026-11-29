@@ -1634,6 +1634,9 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
 // `jetSki->hullPoints` for `p`, `q = p`, the declarations reordered, a `HullPointDot` inline, other MWCC versions,
 // other -proc models. After the first `fsubs`, the scheduler sees the two loads as equal (height, successors) and
 // keeps the one generated first, so the original generated the direction's x before the point's z.
+// The frontend turns `x + y + z` into `z + (x + y)`, so the z term (direction, then point) is generated first;
+// all six term orders, both groupings and both factor orders give either that tree or 60 to 86 lines, and
+// `HULL_DOT(...) < 0.0f` (68), negated subtractions (56 to 62) and a dot minus a dot (515) are worse.
 void ReseedHullIfMisoriented(s32 racer) {
     JetSki* jetSki = &JetSkis[racer];
     HullPoint* p = jetSki->hullPoints;
@@ -2008,6 +2011,12 @@ static inline Buoy* GetStartFinishBuoy(void) {
 // The registers match when the base is computed first, as in `buoy = RacingLineLap1BuoyArray; buoy +=
 // StartFinishBuoyIndex;`, but then the fields aren't loaded again for MTXLookAt2 (44 lines); a separate base local,
 // or an inline with parameters, costs frame slots.
+// For `&Array[i]`, `emit_add` (refs/mwcc InstrSelection.c) builds the array's address only after the index's
+// multiply, so the original had the base in a register first. A `[3][256]` array (the three laps are contiguous
+// in .bss), a struct of the laps, casts and the index as `+` don't change it; a base or index local in the inline
+// is far off (110 to 122). `buoy = RacingLineLap1BuoyArray; buoy += StartFinishBuoyIndex;` with MTXLookAt2's
+// fields read through `GetStartFinishBuoy()` matches the end, but `buoy` then takes r6 in the podium branch
+// (7 lines).
 void GetJetSkiStartMatrix(s32 racer, Mtx m) {
     Buoy* buoy;
     f32 side;
