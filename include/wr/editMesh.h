@@ -5,10 +5,11 @@
 
 #include <dolphin.h>
 
+typedef struct BinObj BinObj;
 typedef struct GeomStruct GeomStruct;
 
-void DrawQvGeomSubMeshes(GeomStruct* obj, s32 first, s32 count, s32 setupDLCount);
-void DrawQvGeomSubMeshRangeSorted(GeomStruct* obj, s32 first, s32 count);
+void DrawQvGeomSubMeshes(BinObj* binObj, s32 first, s32 count, s32 setupDLCount);
+void DrawQvGeomSubMeshRangeSorted(BinObj* binObj, s32 first, s32 count);
 void SetEditMeshVtxAttrFmts(GeomStruct* obj);
 void SetEditMeshVtxArrays(GeomStruct* obj);
 void SetupSubMeshVtxDesc(GeomStruct* obj, s32 idx);

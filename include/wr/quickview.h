@@ -30,8 +30,8 @@ extern s32 QvLoadMode;
 
 // editMesh.c
 s32 EditMeshInit(GeomStruct* obj, void* base);
-s32 EditMeshMakeObjSetupDL(Scene* scene, GeomStruct* obj, DisplayList** recordP, DisplayList* recordsEnd, u8** dlP, u8* limit);
-s32 GetSetupDLSizeForObject(Scene* scene, GeomStruct* obj);
+s32 EditMeshMakeObjSetupDL(Scene* scene, BinObj* binObj, DisplayList** recordP, DisplayList* recordsEnd, u8** dlP, u8* limit);
+s32 GetSetupDLSizeForObject(Scene* scene, BinObj* binObj);
 
 // binView.c
 void SetMaterialRenderState(s32 idx);

@@ -864,7 +864,7 @@ s32 BinViewMakeObjSetupDL(QvStruct* qv, s32 size) {
     DisplayList* record2;
     DisplayList* recordsEnd;
     s32 count;
-    GeomStruct* obj;
+    BinObj* obj;
     DisplayList* records2End;
     s32 recordsSize;
     s32 ret;
@@ -907,7 +907,7 @@ s32 BinViewMakeObjSetupDL(QvStruct* qv, s32 size) {
     records2End = (DisplayList*)((u8*)recordsEnd + recordsSize);
 
     for (i = 0; i < scene->numObjects; i++) {
-        obj = (GeomStruct*)scene->objectPtrArray[i];
+        obj = scene->objectPtrArray[i];
 
         if (obj == NULL) {
             continue;
@@ -965,7 +965,7 @@ s32 GetSizeOfSetupDLListP(QvStruct* qv) {
     s32 kind;
     s32 mat;
     s32 size;
-    GeomStruct* obj;
+    BinObj* obj;
 
     for (i = count = 0; i < scene->numObjects; i++) {
         GeomStruct* geom = (GeomStruct*)scene->objectPtrArray[i];
@@ -993,7 +993,7 @@ s32 GetSizeOfSetupDLListP(QvStruct* qv) {
         size += ((count + 1) << 4) & ~0x1F;
     }
     for (i = 0; i < scene->numObjects; i++) {
-        obj = (GeomStruct*)scene->objectPtrArray[i];
+        obj = scene->objectPtrArray[i];
         if (obj == NULL) {
             continue;
         }
