@@ -30,6 +30,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A color packed with `clrlslwi` and two `rlwimi` instead of three `slwi` and two `or` has `u8` components.**
   Seen here: `u8 r, g, b;` set from float expressions, then `r << 24 | g << 16 | b << 8 | 0xFF`, matched where `s32` components gave the `slwi`/`or` form (DrawLapSplitVsRecord; the same line in DrawLapSplitDiff matches with `s32`).
 - **A cast on a store**: `clrlwi r0, r3, 24; sth r0` after a call is `field = (u8)f();`; without the cast, MWCC stores `r3` directly (SMS).
+- **A `clrlwi rX, rX, 24` right before an `add` into a `u8` local is a `(u8)` on the operand.**
+  Seen here: `c = MAX_ZERO(c); r = (u8)c + CurWeatherParams->waveColorLow.r;` for the three channels gave the original's three `clrlwi` (WavePatch_ApplyFoamAndSprayColorsMaybe_80023734, 110 to 99 by try_variants); with `u8 r`, `r = MAX_ZERO(c); r += low.r;` emits none (the truncation waits for the use), and one `u8` temp reused for the three channels emits one.
+  The cast is a guess: the source may truncate in some other way.
 - **Redundant casts are not free**: `((u16)x & 0xFFF0)` emits a dead `rlwinm` that the scheduler sees before MWCC removes it, and that changes registers (SMS).
   Casts between pointer types change nothing.
 - Never access a field through a byte offset and a cast: the codegen almost always differs from a real field access (SMS).

@@ -700,7 +700,9 @@ static inline void ComputeWaveTangents(Vec* nbt) {
 // only the register of w and the place of the halfW reload differ. Moving the distortion lines, swapping
 // px/py or dropping w didn't help, and the permuter (3 minutes) gave only noise (WavePatchViewMtx[2][0] read
 // through an inline, distortX moved after centerX). PAD_STACK stands for 0xC bytes at the bottom of the frame that no helper
-// tried (sinf/cosf wrappers, other shapes of ComputeWaveTangents) explains.
+// tried (sinf/cosf wrappers, other shapes of ComputeWaveTangents) explains. A `Vec d` (or `Vec view`) in place of
+// dx/dy/dz (vx/vy/vz) gives the same code without the pad, as the Vec locals did in the reflection function next
+// door, but nothing tells which one.
 void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
     f32 halfW;
     f32 offsetX;
@@ -866,66 +868,67 @@ void CaptureFramebufferForWaterTransparency(void) {
     }
 }
 
+// fabricated
+static inline f32 ClampAbs(f32 x, f32 max) {
+    if (ABS(x) > max) {
+        x = x < 0.0f ? -max : max;
+    }
+    return x;
+}
+
 // Texture coordinates into the reflection texture for each vertex of the patch: the eye vector is reflected on
 // the vertex normal (tilted less with distance, up to 3500), and the reflected point is projected with the
 // camera, or mapped onto the near plane when it is behind it.
-// TODO: the original saves f14 to f31 in a 0x140 frame (ours: f14 to f22, 0xF8) and its float registers differ;
-// the control flow and the operations match.
+// TODO: 172 wrong lines (103 with registers masked), frame and GPRs right. Left: the setup after cosf is
+// scheduled differently (the original computes &Cameras[PlayerWindowToRender] and top before the efbHeight
+// conversion), the float registers in the loop, the adds of vz and vx in the other order, and the clamps: the
+// original computes the ternary into the ABS temp and copies it into nrm.x (`fmr f12, f5`), ours coalesces it.
+// The Vec locals and ClampAbs fill the frame (0x48 + 8 bytes that PAD_STACK alone scores worse) and gave the
+// original's order of the nrm.x/nrm.z divides; declaring i before n gave the GPRs. Tried for the clamp: an if
+// with returns, nested ternaries, if/else, a CopySign inline, a pointer parameter, locals in ClampAbs.
 void WavePatch_ComputeWaterReflectionTexCoords(WavePatch* patch) {
-    f32 camX;
-    f32 camY;
-    f32 camZ;
+    Vec cam;
     f32 nearZ;
     f32 halfFov;
     f32 halfH;
     f32 halfW;
     f32 negNearZ;
-    f32 top;
     f32 left;
+    f32 top;
     f32 scaleX;
     f32 scaleY;
     f32 p00;
     f32 p02;
     f32 p11;
     f32 p12;
-    s32 n;
     s32 i;
     s32 j;
+    s32 n;
     Vec* v;
     Vec* normal;
     f32* uv;
-    f32 x;
-    f32 y;
-    f32 z;
+    Vec pos;
     f32 depth;
     f32 k;
-    f32 nx;
-    f32 nz;
-    f32 ny;
-    f32 dx;
-    f32 dy;
-    f32 dz;
+    Vec nrm;
+    Vec d;
     f32 dot;
-    f32 rx;
-    f32 ry;
-    f32 rz;
-    f32 vx;
-    f32 vy;
-    f32 vz;
+    Vec r;
+    Vec view;
     f32 w;
 
     if (WaterReflectionEnabled) {
-        camX = Cameras[PlayerWindowToRender].camPos.x;
-        camY = Cameras[PlayerWindowToRender].camPos.y;
-        camZ = Cameras[PlayerWindowToRender].camPos.z;
+        cam.x = Cameras[PlayerWindowToRender].camPos.x;
+        cam.y = Cameras[PlayerWindowToRender].camPos.y;
+        cam.z = Cameras[PlayerWindowToRender].camPos.z;
         nearZ = Cameras[PlayerWindowToRender].nearZ;
         halfFov = 3.14159f * (0.5f * Cameras[PlayerWindowToRender].currentFov) / 180.0f;
         halfH = nearZ * (sinf(halfFov) / cosf(halfFov));
-        halfW = halfH * ((f32)pRenderMode->fbWidth / (f32)pRenderMode->xfbHeight);
         negNearZ = -nearZ;
         top = halfH + Cameras[PlayerWindowToRender].tiltMaybe;
-        left = Cameras[PlayerWindowToRender].field9_0x60 - halfW;
         scaleY = (1.0f / -(2.0f * halfH)) * (480.0f / pRenderMode->efbHeight);
+        halfW = halfH * ((f32)pRenderMode->fbWidth / (f32)pRenderMode->xfbHeight);
+        left = Cameras[PlayerWindowToRender].field9_0x60 - halfW;
         scaleX = (1.0f / (2.0f * halfW)) * ((f32)pRenderMode->fbWidth / (f32)pRenderMode->fbWidth);
         p00 = WavePatchProjMtx[0][0];
         p02 = WavePatchProjMtx[0][2];
@@ -938,13 +941,13 @@ void WavePatch_ComputeWaterReflectionTexCoords(WavePatch* patch) {
                 if (v->y < -5000.0f) {
                     continue;
                 }
-                x = v->x;
-                y = v->y;
-                z = v->z;
+                pos.x = v->x;
+                pos.y = v->y;
+                pos.z = v->z;
                 normal = &patch->nbtCur[(i * n + j) * 3];
                 uv = &patch->tex1Cur[(i * n + j) * 2];
-                depth = -((x - camX) * WavePatchViewMtx[2][0] + (y - camY) * WavePatchViewMtx[2][1] +
-                          (z - camZ) * WavePatchViewMtx[2][2]);
+                depth = -((pos.x - cam.x) * WavePatchViewMtx[2][0] + (pos.y - cam.y) * WavePatchViewMtx[2][1] +
+                          (pos.z - cam.z) * WavePatchViewMtx[2][2]);
                 if (depth < 0.0f) {
                     continue;
                 }
@@ -952,32 +955,28 @@ void WavePatch_ComputeWaterReflectionTexCoords(WavePatch* patch) {
                     depth = 3500.0f;
                 }
                 k = depth / 3500.0f;
-                nx = k * (0.15f * normal->x * Cameras[PlayerWindowToRender].currentFov / 80.0f);
-                nz = k * (0.15f * normal->z * Cameras[PlayerWindowToRender].currentFov / 80.0f);
-                if (ABS(nx) > 0.03f) {
-                    nx = nx < 0.0f ? -0.03f : 0.03f;
-                }
-                if (ABS(nz) > 0.03f) {
-                    nz = nz < 0.0f ? -0.03f : 0.03f;
-                }
-                dx = camX - x;
-                dz = camZ - z;
-                ny = normal->y;
-                dy = camY - (CurrentWaterLevel + k * (CurrentWaterLevel - y));
-                dot = 2.0f * (dx * nx + dy * ny + dz * nz);
-                rx = nx * dot - dx;
-                ry = -(ny * dot - dy);
-                rz = nz * dot - dz;
-                vz = WavePatchViewMtx[2][0] * rx + WavePatchViewMtx[2][1] * ry + WavePatchViewMtx[2][2] * rz;
-                vx = -(WavePatchViewMtx[0][0] * rx + WavePatchViewMtx[0][1] * ry + WavePatchViewMtx[0][2] * rz);
-                vy = WavePatchViewMtx[1][0] * rx + WavePatchViewMtx[1][1] * ry + WavePatchViewMtx[1][2] * rz;
-                if (vz < negNearZ) {
-                    w = 1.0f / -vz;
-                    uv[0] = 0.5f * (1.0f + (p00 * vx + p02 * vz) * w);
-                    uv[1] = 0.5f * (1.0f - (p11 * vy + p12 * vz) * w);
+                nrm.x = k * (0.15f * normal->x * Cameras[PlayerWindowToRender].currentFov / 80.0f);
+                nrm.z = k * (0.15f * normal->z * Cameras[PlayerWindowToRender].currentFov / 80.0f);
+                nrm.x = ClampAbs(nrm.x, 0.03f);
+                nrm.z = ClampAbs(nrm.z, 0.03f);
+                d.x = cam.x - pos.x;
+                d.z = cam.z - pos.z;
+                nrm.y = normal->y;
+                d.y = cam.y - (CurrentWaterLevel + k * (CurrentWaterLevel - pos.y));
+                dot = 2.0f * (d.x * nrm.x + d.y * nrm.y + d.z * nrm.z);
+                r.x = nrm.x * dot - d.x;
+                r.y = -(nrm.y * dot - d.y);
+                r.z = nrm.z * dot - d.z;
+                view.z = WavePatchViewMtx[2][0] * r.x + WavePatchViewMtx[2][1] * r.y + WavePatchViewMtx[2][2] * r.z;
+                view.x = -(WavePatchViewMtx[0][0] * r.x + WavePatchViewMtx[0][1] * r.y + WavePatchViewMtx[0][2] * r.z);
+                view.y = WavePatchViewMtx[1][0] * r.x + WavePatchViewMtx[1][1] * r.y + WavePatchViewMtx[1][2] * r.z;
+                if (view.z < negNearZ) {
+                    w = 1.0f / -view.z;
+                    uv[0] = 0.5f * (1.0f + (p00 * view.x + p02 * view.z) * w);
+                    uv[1] = 0.5f * (1.0f - (p11 * view.y + p12 * view.z) * w);
                 } else {
-                    uv[0] = scaleX * (vx - left);
-                    uv[1] = scaleY * (vy - top);
+                    uv[0] = scaleX * (view.x - left);
+                    uv[1] = scaleY * (view.y - top);
                 }
             }
         }
@@ -1069,13 +1068,15 @@ void DrawWaterReflectionToTexture(void) {
 // Sets up the GX state to draw the water surface: the lighting, the TEV stages, the texgens and their matrices,
 // and the textures.
 // TODO: every instruction matches apart from:
-// - the .data pool offsets: the original's pool starts at CourseBounds, 0xF0 bytes after ours, because
-//   JetSkiShadowIndTexMtxPerCourse is probably in another TU (see todo.md).
 // - the registers: the original keeps the .bss pool in r30 and the 0x4330 of the int-to-float conversions in
-//   r28, ours the other way round (both are compiler temps, so the pool layout may decide it); and
-//   `addi r5, r25, 0` where ours has `mr r5, r25` for nextIdx.
-//   Declaring useAltOverlay after stage lowered the count from 53 to 43; rewrite_search found nothing else.
+//   r28 (with courseCoord and colorC), ours the other way round: in the colouring order, the original's pool
+//   base comes after the 0x4330, ours before; and `addi r5, r25, 0` where ours has `mr r5, r25` for nextIdx.
+//   Declaring useAltOverlay after stage lowered the count from 53 to 43; rewrite_search found nothing else, nor
+//   did moving courseCoord or colorC, or nextIdx as an if, a reversed ternary, an argument or an s16.
 // - the frame: _pad1, _pad2 and PAD_STACK stand for 0x2C bytes that the original has and we can't explain.
+//   PAD_STACK's 0x24 sit between the GXColor argument copies at the bottom and the Mtx locals. An inline
+//   `Lerp(a, b, t)` for the three float LERPs gives the frame size (16 bytes each) but puts its slots below the
+//   argument copies, and a u8 inline for the color LERPs stores each result through the stack.
 void SetupWaterSurfaceDraw(void) {
     static f32 fadeThresholds[3] = { 0.05f, 0.1f, 0.7f };
     static f32 indTexMtx[2][3] = { { 0.5f, 0.0f, 0.0f }, { 0.0f, 0.5f, 0.0f } };
@@ -1811,10 +1812,12 @@ void ApplyStrongwaterKeepOverlayTexPatch(void) {
 
 // Colors the inner vertices of the patch by their height, from waveColorLow to waveColorHigh, with
 // random alpha on the high ones
-// TODO: not matched (88 wrong lines, 37 with registers masked). The original loads and subtracts the color deltas in the
-// order dg, range, dr, da, db like ours, but interleaves the loads differently, and the row setup (r28 = col base, three
-// adds) and the stw/fsubs order of the int-to-float conversions differ. rewrite_search only reorders the deltas (88 to 62) with
-// no support from the asm.
+// TODO: 42 wrong lines (7 with registers masked). Left: the original computes span->start + 1 in r3 and copies it
+// to col (`addi r28, r3, 0`), and patch and r are in r23 and r24 (ours swapped), with the r/g/b clamps scheduled
+// in another order. A `start` local (copied into col, in any order), CSE'd `span->start + 1` and an index
+// `&patch->vertsCur[row * patch->gridDim + col]` (24 wrong lines, but one `mulli` where the original has two) didn't
+// match. The (u8) casts give the original's `clrlwi` before each add, which `r = MAX_ZERO(c); r += ...` and u8
+// temps don't; the deltas in this order (and span after them) give the original's setup.
 void WavePatch_ApplyFoamAndSprayColorsMaybe_80023734(WavePatch* patch) {
     WavePatchRowSpan* span;
     Vec* v;
@@ -1833,29 +1836,30 @@ void WavePatch_ApplyFoamAndSprayColorsMaybe_80023734(WavePatch* patch) {
     u8 b;
     u8 alpha;
 
-    span = &WavePatchRowSpans[1];
-    dg = CurWeatherParams->waveColorHigh.g - CurWeatherParams->waveColorLow.g;
     range = CurWeatherParams->waveColorMaxY - CurWeatherParams->waveColorMinY;
     dr = CurWeatherParams->waveColorHigh.r - CurWeatherParams->waveColorLow.r;
-    da = CurWeatherParams->waveColorHigh.a - CurWeatherParams->waveColorLow.a;
+    dg = CurWeatherParams->waveColorHigh.g - CurWeatherParams->waveColorLow.g;
     db = CurWeatherParams->waveColorHigh.b - CurWeatherParams->waveColorLow.b;
+    da = CurWeatherParams->waveColorHigh.a - CurWeatherParams->waveColorLow.a;
+    span = &WavePatchRowSpans[1];
     for (row = 1; row < patch->gridDim - 1; row++, span++) {
         col = span->start + 1;
         end = col + span->width - 2;
-        v = patch->vertsCur + row * patch->gridDim + col;
-        for (; col < end; col++, v++) {
+        v = &patch->vertsCur[row * patch->gridDim];
+        v += col;
+        for (; col < end; v++, col++) {
             c = dr * (v->y - CurWeatherParams->waveColorMinY) / range;
             c = dr - MAX_ZERO(dr - c);
             c = MAX_ZERO(c);
-            r = c + CurWeatherParams->waveColorLow.r;
+            r = (u8)c + CurWeatherParams->waveColorLow.r;
             c = dg * (v->y - CurWeatherParams->waveColorMinY) / range;
             c = dg - MAX_ZERO(dg - c);
             c = MAX_ZERO(c);
-            g = c + CurWeatherParams->waveColorLow.g;
+            g = (u8)c + CurWeatherParams->waveColorLow.g;
             c = db * (v->y - CurWeatherParams->waveColorMinY) / range;
             c = db - MAX_ZERO(db - c);
             c = MAX_ZERO(c);
-            b = c + CurWeatherParams->waveColorLow.b;
+            b = (u8)c + CurWeatherParams->waveColorLow.b;
             a = da * (v->y - CurWeatherParams->waveColorMinY) / range;
             if (a > 128) {
                 a += rand() % 64 - 32;
