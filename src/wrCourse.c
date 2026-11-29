@@ -72,15 +72,15 @@ void InitCourseNST(u8 course) {
     u32 breakableTexPaletteOffset;
     u32 objectSceneOffset;
     u32 objectTexPaletteOffset;
-    u32 jumpSceneOffset;
-    u32 jumpTexPaletteOffset;
-    u32 stuntSceneOffset;
-    u32 stuntTexPaletteOffset;
-    u32 jumpSceneSize;
-    u32 stuntSceneSize;
     u32 buoySceneSize;
     u32 breakableSceneSize;
     u32 objectSceneSize;
+    u32 stuntSceneOffset;
+    u32 stuntTexPaletteOffset;
+    u32 stuntSceneSize;
+    u32 jumpSceneOffset;
+    u32 jumpTexPaletteOffset;
+    u32 jumpSceneSize;
     s32 k;
     s32 i;
     s32 j;
@@ -94,7 +94,7 @@ void InitCourseNST(u8 course) {
     s32 passA;
     s32 passB;
     s32 pass;
-    PAD_STACK(0x40);
+    PAD_STACK(0x48);
 
     if (KeepCourseDataLoadedMaybe == 1 || course > 9) {
         return;
@@ -106,24 +106,24 @@ void InitCourseNST(u8 course) {
     CourseObjIndexMap[0] = CourseObjIndexMap[1] = NULL;
 
     header = courseEnvFileContents[0].addr;
-    courseSceneOffset = header->courseSceneOffset;
-    reflectionSceneOffset = header->reflectionSceneOffset;
-    texPaletteOffset = header->courseTexPaletteOffset;
-    deformableSceneOffset = header->deformableSceneOffset;
-    deformableTexPaletteOffset = header->deformableTexPaletteOffset;
-    buoySceneOffset = header->buoySceneOffset;
-    buoyTexPaletteOffset = header->buoyTexPaletteOffset;
-    breakableSceneOffset = header->breakableSceneOffset;
-    breakableTexPaletteOffset = header->breakableTexPaletteOffset;
-    objectSceneOffset = header->objectSceneOffset;
     offsets = &header->courseSceneOffset;
-    offsets += 11;
+    courseSceneOffset = *offsets++;
+    reflectionSceneOffset = *offsets++;
+    texPaletteOffset = *offsets++;
+    offsets++;
+    deformableSceneOffset = *offsets++;
+    deformableTexPaletteOffset = *offsets++;
+    buoySceneOffset = *offsets++;
+    buoyTexPaletteOffset = *offsets++;
+    breakableSceneOffset = *offsets++;
+    breakableTexPaletteOffset = *offsets++;
+    objectSceneOffset = *offsets++;
     objectTexPaletteOffset = *offsets;
     if (IsStuntMode != 0) {
-        jumpSceneOffset = offsets[1];
-        jumpTexPaletteOffset = offsets[2];
-        stuntSceneOffset = offsets[3];
-        stuntTexPaletteOffset = offsets[4];
+        jumpSceneOffset = *++offsets;
+        jumpTexPaletteOffset = *++offsets;
+        stuntSceneOffset = *++offsets;
+        stuntTexPaletteOffset = *++offsets;
         jumpSceneSize = jumpTexPaletteOffset - jumpSceneOffset;
         stuntSceneSize = stuntTexPaletteOffset - stuntSceneOffset;
     }
