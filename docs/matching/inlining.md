@@ -41,6 +41,7 @@ The original authors also copied code by hand, so don't assume every repeated bl
 - **SDK calls can go through the SDK's own inline wrappers.**
   Seen here: `GXSetTexCoordGen2(..., GX_FALSE, GX_PTIDENTITY)` written as `GXSetTexCoordGen(...)` (the `static inline` in `GXGeometry.h`) changed the order of the argument loads and the start of a strength-reduced array pointer (`TexCoordIds` set up without adding `i << 2`), 29 wrong lines to 8 (SetStaticMaterialTextures).
   When a call passes the default arguments of an SDK inline, try the inline.
+  The inline's parameter copy can also show as `lwz r0, 0x0(rX); mr r3, r0` where a direct call loads into `r3` (AddEnvMapTevStage, 2 to 0), or only as other registers in a large function (SetupWaterSurfaceDraw, 37 to 1).
 - **A small function that stays a `bl` although it is defined above its caller** is called from inside an inlined `static` helper (pass 1 or later, and over that pass's budget).
   Seen here: `AdpClampSample` (5 statements) is called by `AdpDecodeStereo` through `bl`, because the calls sit in a `static` helper `AdpDecodeNibble` that is expanded twice per sample.
   The bigger frame of the original (0xA8 against 0x58) agreed.
