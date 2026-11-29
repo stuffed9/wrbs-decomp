@@ -361,14 +361,17 @@ f32 ApplyRiderBobMaybe(s32 playerId, f32 vel) {
 
 #define DIMS lbl_805A4640.dims[skeleton]
 
-// TODO: nonmatching, 118 lines differ with registers and stack offsets masked, all scheduling and
+// TODO: nonmatching, 114 lines differ with registers and stack offsets masked, all scheduling and
 // registers (same instructions); left: the chest spring before and after ApplyRiderBobMaybe and the arm
 // IK setup are scheduled differently, and the frame is 0x38 bytes short at its bottom (below the inline
-// sqrtf and AbsF temporaries, so not a declared local) plus 4 bytes above them.
-// The eight Vec locals fill the original's 0x60 bytes between the BoneFrame temporaries and the keys;
-// rel, rest and mid0..mid2 as Vec also improve the registers, side, prevChest and hint0 are only fillers.
-// hint1 as a Vec makes the arm IK worse (136). The leg loop keeps the inline sqrtf's copy only with one
-// named sum (written twice it matches), and the root of the forward and left lengths needs a reused local.
+// sqrtf and AbsF temporaries, so not a declared local).
+// The eight Vec locals fill the original's 0x70 bytes between the BoneFrame temporaries and the keys with
+// the four scalars that keep a slot; rel, rest and mid0..mid2 as Vec also improve the registers, side,
+// prevChest and hint0 are only fillers. The stiffness and upScale ternaries each add 4 bytes there (8 too
+// many) but improve the registers (540 to 491 wrong lines with stack offsets masked), so one of the fillers
+// or of those ternaries is probably wrong. hint1 as a Vec makes the arm IK worse (136).
+// The leg loop keeps the inline sqrtf's copy only with one named sum (written twice it matches), and the
+// root of the forward and left lengths needs a reused local.
 void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     const f32 (*chestSpring)[8] = lbl_8016FAA0; // the original sets its address up first
     f32 blend;
@@ -485,11 +488,7 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     } else {
         speed += KMH_TO_UNITS(2.0) * fabs(jetSki->shoulderLeanCounter);
     }
-    if (speed >= KMH_TO_UNITS(20.0f)) {
-        yawBlend = 1.0f;
-    } else {
-        yawBlend = speed / KMH_TO_UNITS(20.0f);
-    }
+    yawBlend = speed >= KMH_TO_UNITS(20.0f) ? 1.0f : speed / KMH_TO_UNITS(20.0f);
     if (yawBlend < 1.0f) {
         t = 5.0f * yawBlend;
         if (t > 1.0f) {
@@ -522,11 +521,7 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     VEC3_SET(slot->bones[19].up, jetSki->upDir);
     BLEND_KEY_POSES(17);
 
-    if (lbl_8016F7B0[jetSki->character] < 250.0f) {
-        stiffness = 5.0f * (25.0f + (250.0f - lbl_8016F7B0[jetSki->character]));
-    } else {
-        stiffness = 125.0f;
-    }
+    stiffness = lbl_8016F7B0[jetSki->character] < 250.0f ? 5.0f * (25.0f + (250.0f - lbl_8016F7B0[jetSki->character])) : 125.0f;
 
     // The chest relative to the hands, in three poses
     bone0 = &slot->bones[0];
@@ -894,11 +889,7 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
         angle = roundToInt(1.2f * jetSki->smoothedStickX) + 0x400;
         k = jetSki->forwardDir.x * jetSki->forwardDir.x + jetSki->forwardDir.z * jetSki->forwardDir.z;
         t = jetSki->leftDir.x * jetSki->leftDir.x + jetSki->leftDir.z * jetSki->leftDir.z;
-        if (jetSki->upDir.y > 0.0f) {
-            upScale = 0.1f;
-        } else {
-            upScale = 1.0f;
-        }
+        upScale = jetSki->upDir.y > 0.0f ? 0.1f : 1.0f;
         if (AbsF(k) > 0.0001f) {
             if (AbsF(t) > 0.0001f) {
                 sinA = SinTable[angle & 0xFFF] / sqrtf(k);
