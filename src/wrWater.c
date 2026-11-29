@@ -355,8 +355,8 @@ void ApplyHullBuoyancy(JetSki* jetSki, u16 isCpuControlled, s32 player, f32 heig
 
                 if (jetSki->hullSubstepSpeed < fadeEnd) {
                     s32 wakeI = wake;
-                    f32 nx;
                     f32 ny;
+                    f32 nx;
                     f32 nz;
 
                     nx = wakeI - wakeX;
