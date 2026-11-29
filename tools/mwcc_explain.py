@@ -359,6 +359,10 @@ def source_blocks(unit, fn, named):
 def solve_declarations(cls_name, cls, graphs, named, target, structure, exhaustive, groups=None):
     """Search the declaration orders of the named locals of one class with the colouring replay (mwcc_colouring)."""
     print(f"\n  declaration order search ({cls_name}):")
+    if not graphs:
+        print("    skipped: the report has no spill costs: the explain compiler predates the search, run"
+              " `mwcc_explain.py --build`")
+        return
     if len(graphs) != 1:
         print(f"    skipped: {len(graphs)} colouring rounds (the compiler spilled), which the replay can't predict")
         return
