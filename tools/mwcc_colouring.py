@@ -385,3 +385,77 @@ def moves(current, order):
         stay.add(order[k])
         k = prev[k]
     return [v for v in order if v not in stay]
+
+
+# --- creation order --------------------------------------------------------------------------------------------
+# Temporaries are numbered in the order the compiler creates them. When no declaration order gives the original's
+# registers, this asks which single value, numbered elsewhere (as if created at another time), would: a hypothesis
+# about the source (that value was computed earlier or later, or was or wasn't a named local), not a prediction.
+
+def move_renaming(count, v, k):
+    """Renumber so that v sits at insertion point k among the other numbers 32..count-1, which keep their order."""
+    others = [x for x in range(32, count) if x != v]
+    order = others[:k] + [v] + others[k:]
+    return {old: 32 + i for i, old in enumerate(order) if old != 32 + i}
+
+
+def _init_moves(g, target):
+    _W["g"], _W["target"] = g, target
+
+
+def _score_moves(v):
+    g, target = _W["g"], _W["target"]
+    out = []
+    for k in range(g.count - 32):
+        out.append((k, score(g, move_renaming(g.count, v, k), target)))
+    return v, out
+
+
+def creation_search(g, target, candidates, jobs=None):
+    """For each candidate value: the insertion points that give every target register, and the best score.
+    Returns {v: (valid insertion points, best score, best point)}."""
+    jobs = jobs or min(24, os.cpu_count() or 4)
+    results = {}
+    if len(candidates) * (g.count - 32) < 3000:
+        _init_moves(g, target)
+        parts = [_score_moves(v) for v in candidates]
+    else:
+        with ProcessPoolExecutor(jobs, initializer=_init_moves, initargs=(g, target)) as pool:
+            parts = list(pool.map(_score_moves, candidates))
+    total = len(target)
+    for v, scored in parts:
+        valid = [k for k, s in scored if s == total]
+        bk, bs = max(scored, key=lambda ks: (ks[1], -abs(ks[0] - (v - 32))))
+        results[v] = (valid, bs, bk)
+    return results
+
+
+def interval_near(valid, k0):
+    """The run of consecutive insertion points in valid that is closest to k0, as (first, last)."""
+    if not valid:
+        return None
+    runs = []
+    start = prev = valid[0]
+    for k in valid[1:]:
+        if k != prev + 1:
+            runs.append((start, prev))
+            start = k
+        prev = k
+    runs.append((start, prev))
+    return min(runs, key=lambda r: 0 if r[0] <= k0 <= r[1] else min(abs(r[0] - k0), abs(r[1] - k0)))
+
+
+def _score_swaps(v):
+    g, target = _W["g"], _W["target"]
+    total = len(target)
+    return v, [b for b in g.nodes if b >= 32 and b != v and score(g, {v: b, b: v}, target) == total]
+
+
+def swap_search(g, target, candidates, jobs=None):
+    """For each candidate value: the values whose number it can exchange with to give every target register."""
+    jobs = jobs or min(24, os.cpu_count() or 4)
+    if len(candidates) * len(g.nodes) < 3000:
+        _init_moves(g, target)
+        return dict(_score_swaps(v) for v in candidates)
+    with ProcessPoolExecutor(jobs, initializer=_init_moves, initargs=(g, target)) as pool:
+        return dict(pool.map(_score_swaps, candidates))

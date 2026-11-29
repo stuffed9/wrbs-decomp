@@ -65,6 +65,11 @@ Reading it:
   The replay reproduces the compiler on every colouring round of every unit, and its predictions held on all 32 orders compiled to check it, but compile the order it proposes before you keep it.
   It moves each local only among the declarations of its own block, read from the source; if the source's declarations can't be matched to the locals, it says so and lets every local move anywhere.
   It is skipped when the compiler spilled (more than one colouring round).
+- When no declaration order works, the creation order search names the one value that, numbered elsewhere, would give every register: temporaries are numbered in the order the compiler creates them, so it says which value the original created earlier or later ("created after X and before Y"), or kept in a named local, or computed as an expression instead of a named local.
+  When no single value does, it tries exchanging two values' numbers; a named local and a temp exchanged mean the original had the local's value as an expression and the temp's in a local.
+  It is a lead, not a prediction like the declaration order search: the rewrite that creates the values in that order can change the code too.
+  Not solved yet: in LoadSoundVolumeTables it named the loop's hoisted load of `SfxVolFileData` as kept in a local, and the local changed other code (22 wrong lines to 31); in DrawStuntModeCourseSelectWeatherFadeIn it named the inner index of the weather lookup as computed first, which its `TODO` had already tried as a `variant` local.
+- `;@N` after an instruction in a listing is the source line of the statement that generated it, and the summary shows it after "first set by"; values made by later passes (hoisted, CSE) have none.
 - The full report is in `build/GWRE01/explain/<unit>.<fn>.txt`.
   The mapping to the original works only where the structure matches; with structural differences, fix those first (`func_diff.py`).
 

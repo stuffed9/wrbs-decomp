@@ -11,6 +11,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 2. Ask the compiler why with `tools/mwcc_explain.py <unit> <function>` (see [tools.md](tools.md)).
    For each wrong register it names the virtual register and the local behind it, its place in the colouring order and why, and the registers its neighbours held when it was coloured; it also lists the copies that stay as `mr`/`fmr` and why.
    It also tries every declaration order of the named locals by replaying the colouring, and prints the orders that give the original's registers, or says that none does.
+   Then it names the value that the original probably created at another time (earlier, later, in a named local or not), with the source lines around it: a lead for the rewrite, not a prediction.
    That tells you which value has to be coloured earlier or later, or which copy has to go, before you guess at spellings.
 3. Run `tools/rewrite_search.py`: it tries declaration orders, integer types, statement swaps, a local replaced by its expression, a re-read instead of a local, chained and split assignments, ternary against `if`, an assignment moved into or out of an `if` condition, a chained initializer in a `for`, a sum done as a statement before its use, and their pairs.
 4. Then try by hand what it doesn't: a temp for a sub-expression, an alias of a parameter or global (or removing one), a pointer local against indexing, a reused variable against a new one, an assignment inside a call argument, a `static inline` helper.

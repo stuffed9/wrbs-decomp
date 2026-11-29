@@ -12,6 +12,11 @@ byte-identical to the real compiler's, and summarises its report for one functio
   only among the declarations of its own block) and prints the orders that give the original's registers, the
   one closest to the source, and what every one of them has in common; or, if none does, that the declaration order
   alone can't explain the registers (see mwcc_colouring.py for why the replay predicts the compiler),
+- when no declaration order works, a creation order search: the single value that, numbered elsewhere (as if the
+  original created it at another time), gives every register, with the values it must come after and before and
+  the source line of each; else the two values whose numbers exchanged would. This is a hypothesis about the source
+  (computed earlier or later, kept in a named local or not), not a prediction: the source change that creates the
+  values in that order can also change the code,
 - the register copies (mr/fmr) that the compiler kept, and why it couldn't merge them,
 - the frame: our size against the original's, and each stack slot with its owner and offset.
 
@@ -23,7 +28,7 @@ usage: mwcc_explain.py <unit> <function> [--ir N] [--section NAME | --sections] 
   --ir N        0: no IR; 1 (default): IR optimizer messages and statement trees; 2: also the IR after every pass
   --section S   print the report sections whose title contains S (e.g. "REGISTER COLORING", "STATEMENTS", "FRAME")
   --sections    list the report's sections
-  --no-solve    skip the declaration order search
+  --no-solve    skip the declaration order and creation order searches
   --exhaustive  try every order up to 10! (default 9!, about 13 s); above that the search moves one declaration at
                 a time from the current order (a beam search), which can miss an answer
   --build       build the explain compiler in WSL (../refs/mwcc-stuffed9/tools/wsl_build.sh) and copy it here
@@ -362,18 +367,18 @@ def solve_declarations(cls_name, cls, graphs, named, target, structure, exhausti
     if not graphs:
         print("    skipped: the report has no spill costs: the explain compiler predates the search, run"
               " `mwcc_explain.py --build`")
-        return
+        return None
     if len(graphs) != 1:
         print(f"    skipped: {len(graphs)} colouring rounds (the compiler spilled), which the replay can't predict")
-        return
+        return None
     g = graphs[0]
     bad = mwcc_colouring.check_replay(g)
     if bad:
         print(f"    skipped: {bad}")
-        return
+        return None
     if len(named) < 2:
         print("    skipped: fewer than two named locals in registers")
-        return
+        return "none"
     target = {v: r for v, r in target.items() if v in g.nodes}
     names = dict(named)
     limit = 10 if exhaustive else 9
@@ -394,10 +399,10 @@ def solve_declarations(cls_name, cls, graphs, named, target, structure, exhausti
         print(f"    (the code still differs in {structure} lines: only the registers of the paired instructions count)")
     if res["current"] == res["total"]:
         print("    the current order already gives every paired register")
-        return
+        return "right"
     if res["space"] < 2:
         print("    nothing to reorder: no block declares two of these locals")
-        return
+        return "none"
     how = ("all of them" if res["exhaustive"] else
            f"a beam search over moved declarations, of {res['space']}; --exhaustive tries all up to 10! orders")
     print(f"    tried {res['tried']} orders, each local moving only among its block's declarations ({how});"
@@ -412,7 +417,7 @@ def solve_declarations(cls_name, cls, graphs, named, target, structure, exhausti
             more = f" (+{len(cons) - 16})" if len(cons) > 16 else ""
             print(f"    every one of them declares {text}{more}")
         print("    compile it to check: the prediction assumes nothing before colouring depends on the order")
-        return
+        return "fixed"
     best = res["best"][0]
     assign, _, _ = mwcc_colouring.simulate(g, mwcc_colouring.renaming(sorted(res["current_order"], reverse=True), best))
     left = [v for v, r in target.items() if assign.get(v) != r]
@@ -430,8 +435,116 @@ def solve_declarations(cls_name, cls, graphs, named, target, structure, exhausti
             print(f"      {show(o)}")
             print("    a local would need a number among another block's: declared in that block, if its uses allow,"
                   " or a variable the compiler numbers there")
-            return
+            return "none"
     print("    so the declaration order alone doesn't explain these registers: look at what is live beside them")
+    return "none"
+
+
+def solve_creation_order(cls_name, cls, g, target, numbers, defs, def_lines):
+    """When no declaration order works: which single value, numbered elsewhere, gives every register."""
+    target = {v: r for v, r in target.items() if v in g.nodes}
+    base = mwcc_colouring.simulate(g)[0]
+    wrong = [v for v, r in target.items() if base.get(v) != r]
+    if not wrong:
+        return
+    params = {v for kind, c, v, n in numbers if kind == "param" and c == cls_name}
+    local_nums = sorted(v for kind, c, v, n in numbers if kind == "local" and c == cls_name)
+    last_local = local_nums[-1] if local_nums else max(params | {31})
+    print(f"\n  creation order search ({cls_name}): one value numbered elsewhere, as if the original created it at"
+          " another time:")
+    # Bound the run time on long functions: the values coloured first matter most, and they are tried first.
+    order = {v: i for i, v in enumerate(mwcc_colouring.simulate(g)[1])}
+    wrong = sorted((v for v in wrong if v not in params), key=lambda v: order.get(v, 1 << 30))
+    if len(wrong) * len(g.nodes) > 6000:
+        keep = max(1, 6000 // max(1, len(g.nodes)))
+        print(f"    ({len(wrong)} values are wrong: trying the {keep} coloured first)")
+        wrong = wrong[:keep]
+    res = mwcc_colouring.creation_search(g, target, wrong)
+    if not any(valid for valid, _, _ in res.values()) and len(g.nodes) <= 120:
+        rest = [v for v in g.nodes if v >= 32 and v not in params and v not in res]
+        res.update(mwcc_colouring.creation_search(g, target, rest))
+
+    def name(x):
+        return g.nodes[x][0] if x in g.nodes else "?"
+
+    def desc(x):
+        what = defs.get((cls_name, x))
+        at = f" line {def_lines[(cls_name, x)]}" if (cls_name, x) in def_lines else ""
+        return f"{cls_name}{x} [{name(x)}]" + (f" `{what}`{at}" if what else "")
+
+    def bound(others, i, step):
+        """The nearest value with a description from others[i] going in step's direction."""
+        while 0 <= i < len(others):
+            if others[i] in g.nodes:
+                return others[i]
+            i += step
+        return None
+
+    options = []
+    for v, (valid, best, best_k) in res.items():
+        k0 = v - 32
+        iv = mwcc_colouring.interval_near(valid, k0)
+        if iv is None:
+            continue
+        others = [x for x in range(32, g.count) if x != v]
+        lo = bound(others, iv[0] - 1, -1) if iv[0] > 0 else None
+        hi = bound(others, iv[1], 1) if iv[1] < len(others) else None
+        dist = sum(1 for x in others[min(k0, iv[0]):max(k0, iv[1] + 1)] if x in g.nodes) if not iv[0] <= k0 <= iv[1] else 0
+        options.append((dist, v, iv, lo, hi, iv[0] > k0))
+    options.sort()
+    if not options:
+        swaps = mwcc_colouring.swap_search(g, target, [v for v in wrong if v not in params])
+        pairs = sorted({tuple(sorted((a, b))) for a, bs in swaps.items() for b in bs if b not in params},
+                       key=lambda ab: sum(1 for x in range(ab[0], ab[1]) if x in g.nodes))
+        if pairs:
+            print(f"    no single value moved does, but exchanging the numbers of two values does ({len(pairs)} pairs),"
+                  " the closest first:")
+            for a, b in pairs[:3]:
+                print(f"    {desc(a)}\n      <-> {desc(b)}")
+                kinds = [("named local" if x in local_nums else "temp") for x in (a, b)]
+                if kinds[0] != kinds[1]:
+                    print("      a named local and a temp in each other's places: the local's value was an expression"
+                          " (or a CSE) in the original, and the temp's a named local")
+                else:
+                    print(f"      two {kinds[0]}s created in the other order: statement or operand order")
+        else:
+            v, (_, best, best_k) = max(res.items(), key=lambda kv: kv[1][1]) if res else (None, (0, 0, 0))
+            print(f"    no single value moved, and no exchange of two, does: the best move gets {best} of {len(target)}"
+                  " registers" + (f" ({desc(v)})" if v else "") + ", so more than one value is out of order")
+        print("    a hypothesis about how the values were created, not a prediction: the source change that creates"
+              " them in that order can also change the code")
+        return
+    n = len(options)
+    print(f"    {n} value{'s' if n > 1 else ''} could {'each ' if n > 1 else ''}fix every register on"
+          f" {'their' if n > 1 else 'its'} own" + ("; the smallest moves first:" if n > 1 else ":"))
+    for dist, v, iv, lo, hi, later in options[:3]:
+        where = []
+        if lo is not None:
+            where.append(f"after {desc(lo)}")
+        if hi is not None:
+            where.append(f"before {desc(hi)}")
+        print(f"    {desc(v)}")
+        print(f"      created {' and '.join(where) or 'anywhere else'} ({'later' if later else 'earlier'} than now,"
+              f" past {dist} values)")
+        is_local = v in local_nums
+        lands_in_temps = lo is not None and lo > last_local
+        lands_in_locals = hi is not None and hi <= last_local and not is_local
+        if is_local and lands_in_temps:
+            hint = ("the original had no named local here: the expression written where it is used, a CSE, or a"
+                    " reused variable (its later webs are numbered with the temps)")
+        elif is_local:
+            hint = "a named local declared elsewhere (another block, or another order)"
+        elif lands_in_locals:
+            hint = "the original kept this value in a named local declared there"
+        elif later:
+            hint = "computed later in the original: statement or operand order"
+        else:
+            hint = "computed earlier in the original: statement or operand order, or kept in a local from earlier"
+        if name(v).startswith("@") and not is_local:
+            hint += "; an @ object is a CSE temp, an inline's parameter or local, or a later web of a reused variable"
+        print(f"      {hint}")
+    print("    a hypothesis about how the values were created, not a prediction: the source change that creates"
+          " them in that order can also change the code")
 
 
 def main():
@@ -509,10 +622,20 @@ def main():
     info = colouring(sections)
     # The first instruction that writes each virtual register (after coalescing), to place unnamed temporaries.
     defs = {}
-    for _, mnem, ops in listing(before[-1]) if before else []:
+    def_lines = {}  # the source line of the statement that generated that instruction, when the compiler knows it
+    for line in (before[-1] if before else "").splitlines():
+        m = re.match(r"    [0-9A-F]{8}  (\S+)\s*(.*)$", line)
+        if not m:
+            continue
+        mnem, ops = m.group(1), m.group(2).split(";")[0].strip()
         r = regs(ops)
         if r and r[0][1] >= 32 and r[0][0] in info and not mnem.startswith(("ST", "CMP", "B", "MT", "FCMP")):
-            defs.setdefault((r[0][0], root(info[r[0][0]], r[0][1])), f"{mnem.lower()} {ops}")
+            key = (r[0][0], root(info[r[0][0]], r[0][1]))
+            if key not in defs:
+                defs[key] = f"{mnem.lower()} {ops}"
+                src_line = re.search(r";@(\d+)$", line)
+                if src_line:
+                    def_lines[key] = int(src_line.group(1))
 
     # Pair our instructions with the original's on the masked text, then compare registers operand by operand.
     mism = collections.defaultdict(collections.Counter)
@@ -572,7 +695,8 @@ def main():
             print(f"  {cls_name}{v} [{name}] ours->orig {pairs}; coloured #{order.get(v, '?')} of {len(order)}{why},"
                   f" degree {degree}")
             if (cls_name, v) in defs:
-                print(f"      first set by: {defs[(cls_name, v)]}")
+                at = f" (line {def_lines[(cls_name, v)]})" if (cls_name, v) in def_lines else ""
+                print(f"      first set by: {defs[(cls_name, v)]}{at}")
             pick = cls["pick"].get(v)
             if pick:
                 taken = pick.split(": taken", 1)[1]
@@ -591,8 +715,10 @@ def main():
                 print(f"    {cls_name}{v:<4} {n:<20} coloured {where:<5} {how.get(rv, ''):<40} ours {ours:<4}"
                       f" original {orig}{mark}")
         if "--no-solve" not in flags:
-            solve_declarations(cls_name, cls, replays.get(cls_name, []), named, target, structure,
-                               "--exhaustive" in flags, source_blocks(unit, fn, named))
+            verdict = solve_declarations(cls_name, cls, replays.get(cls_name, []), named, target, structure,
+                                         "--exhaustive" in flags, source_blocks(unit, fn, named))
+            if verdict == "none":
+                solve_creation_order(cls_name, cls, replays[cls_name][0], target, numbers, defs, def_lines)
     if fixed:
         print("\nregisters that differ on fixed (non-virtual) registers or instructions made after colouring:")
         print("  " + ", ".join(f"{c}{u}->{c}{o} x{n}" for (c, u, o), n in fixed.most_common(12)))
