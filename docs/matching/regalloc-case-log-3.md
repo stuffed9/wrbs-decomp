@@ -98,6 +98,10 @@ By hand.
 - **`extsh r0, r4; mr r3, r0` before a `blr`: a `s16` local that a dead compare also reads**, where `return (s16)weather;` and `w = weather; return w;` give `extsh r3, r4`.
   Seen here: `w = weather; if (w < 0) {} return w;` (GetWeatherIndexForDifficulty), probably a stripped debug check; any compare of `w` matches, and so does `weather = (s16)weather; return weather;`.
 - **Reassigning a parameter or naming a call's value stops copy propagation and changes the order**: `volume = (u8)volume;` gave the early `clrlwi` (StreamOpen); `size = sizeof(x); memset(p, 0, size);` swapped the argument loads.
+- **A pointer parameter in the highest saved register, above locals that ours colours first, with every instruction the same: one more value lived beside it, so it went to the second simplify pass.**
+  The backend's copy propagation keeps a copy only into a named local or an IR object (`CopyPropagation.c` skips registers up to `gInitialObjectGPRLast`), so a call's result copied into a named local stays as a value of its own, live beside the parameter, and coalesces away after colouring.
+  Seen here: `nearest = FindNearestBuoy(...); next = nearest; next++;` with `s16 nearest`, not `next = FindNearestBuoy(...) + 1;`, put `out` in `r31` (GetFallenCamBehindDirMaybe, 36 masked wrong lines to 15; `mwcc_whatif.py` named the kept `mr` of the result as a `bcopy`).
+  `next = nearest + 1;` added an `extsh` of `nearest`, and an `s32 nearest` extended the call's result.
 - **`addi rX, rY, 0` vs `mr rX, rY`**: a late peephole (`rewrite_as_addi` in `Peephole.c`) turns `mr` into `addi` only when the instruction right before or after it, in the first scheduling order, is an integer ALU instruction (`addi`, `li`, `mr`, `extsh`..., not loads, stores or branches).
   The final neighbours don't tell, and the permuter scores both as equal.
   Seen here: AppendRecPipesToWorldOBBs's entry copy `addi r26, r4, 0` only matched with a dead `if (block == NULL) {}` at the top, probably left by stripped debug code.

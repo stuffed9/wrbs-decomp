@@ -768,15 +768,6 @@ void UpdateCameraFollowJetSki(s32 player) {
         ctrl->view.currentOffY + ctrl->view.offYAnimSpeed * (ctrl->view.targetOffY - ctrl->view.currentOffY);
 }
 
-// TODO: only registers differ. The original keeps out in r31 above cam and follow (ours: cam r31, follow r30,
-// out r29), and its second block swaps f4/f5 for followTarget[0] and [2]; the first block's floats match.
-// Parameters get the lowest virtual registers, so the original's out acts like a temp; a local copy of out,
-// and wrappers taking out as an inline parameter (cam and follow inside or outside), were folded back into
-// the parameter by copy propagation: same registers.
-// Tried: a fabricated inline for the repeated block (41: the original's two copies colour their floats
-// differently, so they are not one inline), toAnchor or all locals at function level, scalar or Vec2 locals
-// for the buoy terms, every order of the statements and declarations of the second block, follow declared
-// before cam, out as the first parameter, the permuter (3 min, noise).
 void GetFallenCamBehindDirMaybe(s32 player, Vec2* out) {
     Camera* cam = &Cameras[player];
     CameraFollow* follow = &CameraControllers[player].follow;
@@ -787,11 +778,14 @@ void GetFallenCamBehindDirMaybe(s32 player, Vec2* out) {
         f32 buoyZ;
 
         if (cam->fallenCamActive == 0) {
+            s16 nearest;
             s16 next;
             Buoy* buoy;
 
             cam->fallenCamActive = 1;
-            next = FindNearestBuoy(follow->followTarget[0], follow->followTarget[2]) + 1;
+            nearest = FindNearestBuoy(follow->followTarget[0], follow->followTarget[2]);
+            next = nearest;
+            next++;
             if (next >= NumBuoys) {
                 next = StartFinishBuoyIndex;
             }
@@ -806,19 +800,21 @@ void GetFallenCamBehindDirMaybe(s32 player, Vec2* out) {
         out->x = toAnchor.x + (buoyX - toAnchor.x) / 60.0f;
         out->y = toAnchor.y + (buoyZ - toAnchor.y) / 60.0f;
     } else if (cam->fallenCamActive != 0) {
-        Vec2 toAnchor;
+        Vec2 toAnchor; // unused, needed for the stack frame size
+        f32 anchorX;
+        f32 anchorZ;
         f32 buoyX;
         f32 buoyZ;
 
         if (follow->horizSpeed > 6.0f) {
             cam->fallenCamActive = 0;
         }
-        toAnchor.x = follow->trailAnchorXZ.x - follow->followTarget[0];
-        toAnchor.y = follow->trailAnchorXZ.y - follow->followTarget[2];
+        anchorX = follow->trailAnchorXZ.x - follow->followTarget[0];
+        anchorZ = follow->trailAnchorXZ.y - follow->followTarget[2];
         buoyX = -(cam->nextBuoyXZ.x - follow->followTarget[0]);
         buoyZ = -(cam->nextBuoyXZ.y - follow->followTarget[2]);
-        out->x = toAnchor.x + (buoyX - toAnchor.x) / 60.0f;
-        out->y = toAnchor.y + (buoyZ - toAnchor.y) / 60.0f;
+        out->x = anchorX + (buoyX - anchorX) / 60.0f;
+        out->y = anchorZ + (buoyZ - anchorZ) / 60.0f;
     }
 }
 
