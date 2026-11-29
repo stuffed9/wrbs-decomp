@@ -793,40 +793,39 @@ void DrawRacersBehindIndicatorsHUD(void) {
 
 #define FABS(x) ((x) >= 0.0f ? (x) : -(x))
 
+// Moves the shown turbo meter 7 points toward the real one, and snaps to it when it is closer than that.
+// fabricated name and signature; the snaps reuse the meter's register, a copy that MWCC only coalesces for temps.
+static s32 StepTurboMeter(s32 target, s32 shown) {
+    f32 diff;
+    f32 step;
+
+    diff = target - shown;
+    if (FABS(diff) < 1e-5f) {
+        return target;
+    }
+    step = diff > 0.0f ? 7.0f : -7.0f;
+    if (FABS(diff) < FABS(step)) {
+        return target;
+    }
+    return shown + step;
+}
+
 // Draws the turbo meter of player `player`: the gauge, one pip per 15 points of meter that the shown value has
 // (moving 7 points per frame toward the real one), and the "TURBO" sign, which blinks while the turbo is on.
-// TODO: registers: the original loads the turbo meter straight into the register that it stores (ours copies it
-// with `mr` in both snap branches), negates `diff` in place in the last FABS, and has `player` in r28 (r29 here).
-// Starting `shown` from the displayed value (`shown += step`) fixed the load order and the `fadds` operands.
-// Tried one `meter` local (alone and with this), stores in each branch, decl orders, `diff = FABS(diff);` before
-// the second test, `FABS(step) > FABS(diff)`, `step + Hud...`, `shown` set to the meter first with the snap
-// branches inverted or empty, a ternary, and a `StepToward(target, cur, speed)` inline (all worse or the same).
+// TODO: registers only (17 lines): `player` is in r28 in the original (r29 here), and the loop's 0x4330 constant
+// shares r31 with the pool base where ours gives r31 to `&lbl_80633240[player]`. The same code with
+// DrawTurboMultiplayerHUD's colouring matches there; rewrite_search found nothing.
 void DrawTurboHUD(s32 player) {
     static u16 signAlphaFalling = TRUE;
     static u16 signAlpha = 255;
     static u16 blinkFrames;
-    s32 shown;
-    f32 step;
-    f32 diff;
     u32 i;
 
     MessageSpritePtr->descriptor = 39;
     MessageSpritePtr->alpha = 255;
     DrawSpriteUntinted(MessageSpritePtr, 445.0f, 383.0f);
     if (TransitionStateMaybe == -1) {
-        shown = HudDisplayedTurboMeter[player];
-        diff = JetSkis[player].turboMeter - shown;
-        if (FABS(diff) < 1e-5f) {
-            shown = JetSkis[player].turboMeter;
-        } else {
-            step = diff > 0.0f ? 7.0f : -7.0f;
-            if (FABS(diff) < FABS(step)) {
-                shown = JetSkis[player].turboMeter;
-            } else {
-                shown += step;
-            }
-        }
-        HudDisplayedTurboMeter[player] = shown;
+        HudDisplayedTurboMeter[player] = StepTurboMeter(JetSkis[player].turboMeter, HudDisplayedTurboMeter[player]);
     }
     lbl_80633240[player] = HudDisplayedTurboMeter[player] / 15;
     if (lbl_80633240[player] > 5) {
@@ -2580,15 +2579,10 @@ void DrawBuoyMissMarkersHUD(s32 player) {
 
 // Draws the turbo meter of one split screen window at (x, y): the windows on the left (layouts 0 and 1) have it on
 // the right side.
-// TODO: the turbo smoothing has DrawTurboHUD's differences (the meter copied with `mr`, `diff` not negated in place
-// in the last FABS); see the TODO there for what was tried.
 void DrawTurboMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
     static u16 signAlphaFalling = TRUE;
     static u16 signAlpha = 255;
     static u16 blinkFrames;
-    s32 shown;
-    f32 step;
-    f32 diff;
     s32 i;
     s32 yOffset;
 
@@ -2605,19 +2599,7 @@ void DrawTurboMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
         DrawSpriteScaledCentered(MessageSpritePtr, x + 155, y + 185 + yOffset, 0.75f, 0.75f);
     }
     if (TransitionStateMaybe == -1) {
-        shown = HudDisplayedTurboMeter[player];
-        diff = JetSkis[player].turboMeter - shown;
-        if (FABS(diff) < 1e-5f) {
-            shown = JetSkis[player].turboMeter;
-        } else {
-            step = diff > 0.0f ? 7.0f : -7.0f;
-            if (FABS(diff) < FABS(step)) {
-                shown = JetSkis[player].turboMeter;
-            } else {
-                shown += step;
-            }
-        }
-        HudDisplayedTurboMeter[player] = shown;
+        HudDisplayedTurboMeter[player] = StepTurboMeter(JetSkis[player].turboMeter, HudDisplayedTurboMeter[player]);
     }
     lbl_80633240[player] = HudDisplayedTurboMeter[player] / 15;
     if (lbl_80633240[player] > 5) {
