@@ -133,6 +133,7 @@ Solved cases, from a reversal to the source (measured only; one line each, with 
 - `exprprop` of a local into the test after its assignment: the original rewrote the parameter in place, `idx = Music.trackToFileIdx[idx];`, which the IR optimizer doesn't propagate (PlayMusicStream, 12 to 0; [regalloc-case-log-3.md](regalloc-case-log-3.md), Parameters).
 - `bcopy` of the copy of an `s16` parameter's `extsh` into the shift amount of a hoisted `1 << player`: the original called `StartTurboRumble(int player)` in the loop, so the CSE shared `(int)player` as an object, whose copy stays (CheckPlayerStuntRings, 2 to 0; [types-and-arguments.md](types-and-arguments.md)).
 - `sched` of a counted loop's `li` (for `mtctr`) issued first before colouring, with `--greedy` stuck after it: the loop stepped a pointer at the end of its body, `link++;`, instead of indexing `links[i]` (InitRiderJointLinks, 9 to 0; [loop-pointers.md](loop-pointers.md)).
+- `bcopy` of the copy of a call's result (`MR rN, r3`), which the original keeps, only registers wrong: the result was a named local, `nearest = FindNearestBuoy(...); next = nearest; next++;` (GetFallenCamBehindDirMaybe, 36 to 15 and to 0 with the float fix; [regalloc-case-log-3.md](regalloc-case-log-3.md), Parameters).
 
 ## Data and libraries
 
