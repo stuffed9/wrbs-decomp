@@ -329,12 +329,12 @@ void ApplyForcesAndStepJetSkiPhysics(s32 racer) {
             t = GetCpuRubberBandSpeedFactor(jetSki, racer);
         }
         if (jetSki->turboFramesLeft > 0) {
-            t = 0.25f + t;
+            t = t + 0.25f;
         } else if (jetSki->turboMeter >= 75 && jetSki->throtte != 0 && (jetSki->input.pressed & PAD_TRIGGER_Z)) {
             PlayTurboStartSfx(jetSki->character);
             IsMeterTurboActive[racer] = 1;
             jetSki->turboFramesLeft = 220;
-            t = 0.25f + t;
+            t = t + 0.25f;
             StartTurboRumble(racer);
         }
     }
@@ -1622,8 +1622,10 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
 
 // Puts the hull points back in their rest shape when one is on the wrong side of the center (the hull was turned
 // inside out), or at the start of a fall.
-// TODO: two `lfs` of the hull points are scheduled one place later, twice (4 lines).
-// rewrite_search (61 rewrites, 27 pairs) found nothing.
+// TODO: in the first leftDir and upDir tests, the point's z is loaded before the direction's x, where the original
+// loads it after (4 lines, scheduling only). Tried: rewrite_search, the multiplies swapped, the terms or the
+// parentheses in another order, `Vec*` locals for the directions or the position, the position read in place,
+// `jetSki->hullPoints` for `p`, `q = p`, the declarations reordered, a `HullPointDot` inline, other MWCC versions.
 void ReseedHullIfMisoriented(s32 racer) {
     JetSki* jetSki = &JetSkis[racer];
     HullPoint* p = jetSki->hullPoints;
@@ -1993,6 +1995,8 @@ static inline Buoy* GetStartFinishBuoy(void) {
 // Where a racer starts: on the podium line in state 10, else on the grid behind the start buoy.
 // TODO: two registers differ at the end: the original loads StartFinishBuoyIndex into r3 and the base into r5.
 // Tried: no inline, `+` instead of `&[]`, the index or base in a local, an inline with the index as parameter.
+// Also: a separate buoy pointer at each place in the declarations, `grid` reused for the index, the fields read
+// through `RacingLineLap1BuoyArray[StartFinishBuoyIndex]`, `y` set elsewhere, the permuter (3 minutes).
 void GetJetSkiStartMatrix(s32 racer, Mtx m) {
     Buoy* buoy;
     f32 side;
@@ -2177,6 +2181,9 @@ void InitJetSkiTuningFromCharacter(JetSki* jetSki) {
     }
 }
 
+// TODO: in the probe block, `upDir.z` is loaded before `position.y`, where the original loads it after (4 lines,
+// scheduling only). Tried: rewrite_search, x, y and z in four orders, the operands swapped, `Vec*` locals for the up
+// direction or the position, no `forward`, a probe pointer, new locals for the probe base, CSE'd sums.
 void ResetJetSki(s32 racer, Mtx m) {
     JetSki* jetSki = &JetSkis[racer];
     s32 i;
