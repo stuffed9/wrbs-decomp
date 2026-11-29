@@ -12,9 +12,9 @@ Sections, in the order to try them:
 - [Loop counters](regalloc-case-log-2.md#loop-counters): when later loops have the wrong registers, or counters spill to the stack.
 - [Types](regalloc-case-log-2.md#types): when a `clrlwi`/`extsh`/`addc` appears or vanishes, or registers move with no other difference.
 - [Expression spelling](regalloc-case-log-2.md#expression-spelling): when the same operation comes out with other steps or another operand order.
-- [Clamps and ternaries](regalloc-case-log-2.md#clamps-and-ternaries): when the `mr`/`fmr` around a compare and a branch is in another place.
-- [Assignment in a condition](regalloc-case-log-2.md#assignment-in-a-condition): when a value is compared right after it is computed, with a copy in ours.
-- [Parameters](regalloc-case-log-2.md#parameters): when a parameter's register or its entry copy differs.
+- [Clamps and ternaries](regalloc-case-log-3.md#clamps-and-ternaries): when the `mr`/`fmr` around a compare and a branch is in another place.
+- [Assignment in a condition](regalloc-case-log-3.md#assignment-in-a-condition): when a value is compared right after it is computed, with a copy in ours.
+- [Parameters](regalloc-case-log-3.md#parameters): when a parameter's register or its entry copy differs.
 
 ## Statement order and splitting
 
@@ -98,7 +98,7 @@ A named local ranks below every temp, so adding or removing one moves a value's 
 - **A file pointer that is both read through (`file->size`) and offset (`(u8*)file + file->offset`), in the wrong saved register, can be two locals: a byte pointer and a header pointer cast from it.**
   Seen here: `data = (u8*)local.data; file = (SoundGroupFile*)data;` with `data + file->poolOffset` at the uses matched PushAsyncLoadedSoundGroup (39 masked wrong lines to 0, found from a permuter hint), where one `file` swapped two saved registers in every declaration order.
   The explicit `(u8*)` on the `void*` field was needed: `data = local.data;` scored 39 again.
-- **Not solved: a value that gets a higher register than the temps around it** (`committed` in UpdateJetSkiPhysicsParamsAndTricks, later fixed by a re-read in the ternary: see [Clamps and ternaries](regalloc-case-log-2.md#clamps-and-ternaries)).
+- **Not solved: a value that gets a higher register than the temps around it** (`committed` in UpdateJetSkiPhysicsParamsAndTricks, later fixed by a re-read in the ternary: see [Clamps and ternaries](regalloc-case-log-3.md#clamps-and-ternaries)).
 
 ## Pointer locals vs indexing
 

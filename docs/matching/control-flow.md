@@ -58,7 +58,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **Dead computations survive.**
   A comparison whose result is never used can stay in the asm (OnMusicStreamStatusFetched).
   Ghidra hides it; read the asm.
-  Stripped debug code can explain it (SMS, and seen here in AppendRecPipesToWorldOBBs, see [regalloc-case-log-2.md](regalloc-case-log-2.md#parameters)): `if (cond) {}` keeps the compare as dead nodes that still take registers, while `(void)0` (what a release `ASSERT` expands to) drops it early.
+  Stripped debug code can explain it (SMS, and seen here in AppendRecPipesToWorldOBBs, see [regalloc-case-log-3.md](regalloc-case-log-3.md#parameters)): `if (cond) {}` keeps the compare as dead nodes that still take registers, while `(void)0` (what a release `ASSERT` expands to) drops it early.
   An unused `unsigned >= 0` leaves a `li 0; li -1; subfc; subfze` sequence.
   `subfc; eqv; srwi 31; addze` is a signed `a < b` or `a > b` made into a value (ELESS/EGREATER in `refs/mwcc` InstrSelection.c); `status.word < 0;` gives it, but not solved in OnMusicStreamStatusFetched, where the original also has 0 in a register.
 - **Function arguments are evaluated right to left.**

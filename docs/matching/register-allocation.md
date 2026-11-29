@@ -1,7 +1,7 @@
 # Register allocation
 
 What to try when only register numbers differ, how MWCC colours registers, and how it orders the instructions of a block.
-The cases, grouped by the source change that fixed them, are in [regalloc-case-log.md](regalloc-case-log.md) and [regalloc-case-log-2.md](regalloc-case-log-2.md).
+The cases, grouped by the source change that fixed them, are in [regalloc-case-log.md](regalloc-case-log.md), [regalloc-case-log-2.md](regalloc-case-log-2.md) and [regalloc-case-log-3.md](regalloc-case-log-3.md).
 Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
 
 ## Method

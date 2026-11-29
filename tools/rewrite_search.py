@@ -95,9 +95,9 @@ KINDS = {
                        "loops.md: Chained initializers"),
     "for_chain_split": ("`for (i = v = c; ...)` becomes `v = c; for (i = c; ...)`", "loops.md: Chained initializers"),
     "assign_in_cond": ("`x = e; if (x ...)` becomes `if ((x = e) ...)`, when `x` is in the first operand",
-                       "regalloc-case-log-2.md: Assignment in a condition"),
+                       "regalloc-case-log-3.md: Assignment in a condition"),
     "assign_out_cond": ("`if ((x = e) ...)` becomes `x = e; if (x ...)`",
-                        "regalloc-case-log-2.md: Assignment in a condition"),
+                        "regalloc-case-log-3.md: Assignment in a condition"),
 }
 
 # Higher is more likely to be what a developer wrote; shown so the reader weighs equal scores.
