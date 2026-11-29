@@ -18,6 +18,7 @@ What reserves a slot:
   The helpers are still guesses.
   Update's frame is the same with or without the helper, so it doesn't rule one out there.
 - **Unused locals.** Unused locals (structs and scalars alike) get a stack slot; used scalars of 4 bytes or less get a register and no slot.
+  "Used" means used after optimization: `allocate_registers_and_local_slots` in `refs/mwcc` gives a slot to every local left with no register, so a local whose only use was propagated away (`width = GetGlyphStringWidth(glyphs); x -= scale * width * 0.5f;`) keeps one too (DrawTextScaledCentered).
   Seen here: QvInitDynamicNODVDLOAD has a `DVDFileInfo` and a 4-byte local, left over from copy-paste.
   So deleting a "dead" local from a written function can break its frame: the warning `variable / argument 'x' is not used in function` is not a safe cleanup list.
   Seen here: removing an unused `Buoy* next` took InitBuoys_800c0688's frame from the original's 0xF8 to 0xF0 (218 wrong lines to 272), and `PAD_STACK(4)` in its place scored 218 again; removing waveBG's unused `s32 sy` cost DrawRippledTileOverlay 665 to 684.

@@ -61,8 +61,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **`clrlwi rX, r3, 16` right after a call that returns `u16`, instead of at the use** means the local is `s32`, not `u16`.
   Seen here: wrNameEntry's `DrawNameEntrySpriteDuotone`: `u16 width = GXGetTexObjWidth(..)` delayed the clrlwi and swapped the registers (6 wrong lines); `s32 width` matched.
 - **An inlined `u16` function keeps its `clrlwi` even when the caller truncates the result again**: `x -= GetGlyphStringWidth(glyphs)` with an `s16 x` gives `clrlwi; subf`, the same with GC/1.0, 1.1 and 1.2.5.
-  An `int` return type drops it, so an original with a bare `subf` inlined an `int`-valued width.
-  Seen here, not solved: DrawTextScaledRightAligned and DrawTextRightAligned, where the standalone GetGlyphStringWidth does return `u16`; their `TODO`s list what was tried.
+  An `int` function that returns a `u16` local gives the same `clrlwi r3` in its own body, but its inlined copies drop the `clrlwi` where the result is truncated again and keep it where the full value is used.
+  Seen here: `int GetGlyphStringWidth` with `u16 width` (it was `u16` with `int width`) gave the bare `subf` of DrawTextScaledRightAligned and DrawTextRightAligned (5 wrong lines to 0 each), kept the `clrlwi; xoris` before the int-to-float conversion in DrawTextCenteredX (which then needs no `(int)` cast), and kept GetGlyphStringWidth and its callers matching.
 - **A `clrlwi rX, r0, 16` after `addi` for a `u16` argument means the value went through an `s32` local.**
   MWCC drops the conversion when it can see that the expression fits in 16 bits: `f(..., 0x94 + ((type - 15) & 1), ...)` gave a bare `addi r7, r7, 0x94`.
   Seen here: `s32 sfx = 0x94 + ((animal->type - 15) & 1);` then `f(..., sfx, ...)` gave the original's `addi r0, r7, 0x94; clrlwi r7, r0, 16` (UpdateObjectAnimal); casts inside the expression changed nothing.

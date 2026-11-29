@@ -184,9 +184,9 @@ void SetupFont(TEXPalettePtr pal, s32 id) {
 }
 
 // Width in pixels of a glyph string in the current font
-u16 GetGlyphStringWidth(s8* glyphs) {
+int GetGlyphStringWidth(s8* glyphs) {
     u16 i = 0;
-    int width = 0;
+    u16 width = 0;
 
     while (glyphs[i] != -1) {
         width += CurFont->glyphAdvances[glyphs[i++]];
@@ -719,16 +719,19 @@ void DrawTextScaled(f32 scale, s16 x, s16 y, u32 rgba, char* str) {
     }
 }
 
-// TODO: frame-only: the original has 0x14 more bytes between color and glyphs (frame 0x318, ours 0x308),
-// and the int-to-float conversion slots and the scheduling of the centering differ with it.
+// TODO: same as DrawTextCenteredX: the color bytes get other temps (r6, r5, r4 in the original),
+// which changes the scheduling of the centering (26 lines, registers and order only).
+// `width` before `color` and `_` fill the 0x14 bytes between color and glyphs that the original has;
+// u16 glyphHeight + f32 halfWidth, halfHeight + one more local fill them as well, with the same code.
 void DrawTextScaledCentered(f32 scale, s16 x, s16 y, u32 rgba, char* str) {
     s8 glyphs[512];
-    GXColor color;
     s8* g = glyphs;
     f32 height;
     u16* advances;
     int width;
+    u8 _[16];
     f32* uv;
+    GXColor color;
 
     y += Menu2DYOffset;
     scale = scale <= 0.0f ? 0.1f : scale;
@@ -864,10 +867,6 @@ void DrawTextScaledCentered(f32 scale, s16 x, s16 y, u32 rgba, char* str) {
     }
 }
 
-// TODO: the original subtracts the inlined width with no clrlwi (the only difference left).
-// The original inlines an int-valued width: with GetGlyphStringWidth returning int, the clrlwi goes,
-// but GetGlyphStringWidth itself returns u16 (clrlwi r3), and GC/1.0 and 1.1 keep the clrlwi too.
-// Writing the loop out in the caller blows up the frame. `(s16)` on the width or `x = rightX; x -= ...` don't help.
 void DrawTextScaledRightAligned(f32 scale, s16 rightX, s16 y, u32 rgba, char* str) {
     s16 x;
     s8 glyphs[512];
@@ -1009,7 +1008,6 @@ void DrawTextScaledRightAligned(f32 scale, s16 rightX, s16 y, u32 rgba, char* st
     }
 }
 
-// TODO: same as DrawTextScaledRightAligned: no clrlwi on the width (the only difference left).
 void DrawTextRightAligned(s16 rightX, s16 y, u32 rgba, char* str) {
     s8 glyphs[512];
     GXColor color;
@@ -1150,8 +1148,11 @@ void DrawTextRightAligned(s16 rightX, s16 y, u32 rgba, char* str) {
 }
 
 // TODO: the color bytes get other temps (r6, r5, r4 in the original), which changes the scheduling.
-// Tried: x computed after the color, (u8) casts, `/ 2.0f`. The (int) gives the original's signed
-// conversion of the width; an int local does too, but adds 8 bytes of frame.
+// In the original all three are computed before the first stb, which comes after the last load of
+// a conversion temp. Tried: x computed after the color (with or without an int width local),
+// (u8) casts, `/ 2.0f`, `0.5f *` first, a SetTextColor(&color, rgba[, MenuFadeAlpha]) inline,
+// and the decl orders of rewrite_search. `GXColor* c = &color; c->r = ...` moves the stbs after
+// the conversions like the original, but also moves the MenuFadeAlpha load and reloads CurFont.
 void DrawTextCenteredX(s16 centerX, s16 y, u32 rgba, char* str) {
     s8 glyphs[512];
     GXColor color;
@@ -1164,7 +1165,7 @@ void DrawTextCenteredX(s16 centerX, s16 y, u32 rgba, char* str) {
     y += Menu2DYOffset;
     advances = CurFont->glyphAdvances;
     StringToGlyphs(str, g);
-    x = centerX - (int)GetGlyphStringWidth(glyphs) * 0.5f;
+    x = centerX - GetGlyphStringWidth(glyphs) * 0.5f;
 
     color.r = rgba >> 24;
     color.g = rgba >> 16;

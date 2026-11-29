@@ -19,6 +19,6 @@ void DrawTextCenteredX(s16 x, s16 y, u32 rgba, char* str);
 // Glyph strings: one glyph index per byte, ended by -1
 void StringToGlyphs(char* str, s8* glyphs);
 void ConvertStringToGlyphs(char* str, s8* glyphs, s32 encoding);
-u16 GetGlyphStringWidth(s8* glyphs);
+int GetGlyphStringWidth(s8* glyphs);
 
 #endif // WR_GUITEXT_H
