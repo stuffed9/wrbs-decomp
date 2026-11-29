@@ -698,9 +698,6 @@ void CpuUpdateRecoveryAndRacerProximity(void) {
     }
 }
 
-// TODO: registers only at the top of the first loop (NumWorldOBBs in r4, not r0; WorldOBBs built in r0 then `mr r3`).
-// Tried: a JetSki* local, `obb` set in the `for`, `obb++` in the `for`, `&WorldOBBs[i]`, the permuter (3 min, logic-changing output only).
-// Locals for extents[0] and extents[1] change the load order; a dead `extent1 = obb->extents[1];` scores the same as none.
 void CpuCheckNearRampOBB(void) {
     WorldOBB* obb;
     s32 i;
@@ -708,8 +705,8 @@ void CpuCheckNearRampOBB(void) {
     f32 dx;
     f32 dz;
 
-    obb = WorldOBBs;
     for (i = 0; i < NumWorldOBBs; i++) {
+        obb = &WorldOBBs[i];
         if (obb->isRamp != 0) {
             radius = obb->extents[2];
             dx = obb->corner.x + 0.5f * (-obb->axes[0].x * obb->extents[0] - obb->axes[1].x * obb->extents[1] - obb->axes[2].x * radius) - CpuJetSki->position.x;
@@ -719,14 +716,13 @@ void CpuCheckNearRampOBB(void) {
                 return;
             }
         }
-        obb++;
     }
     if (AnyAnimalOBBIsRamp == 0) {
         CpuRaceStruct->nearRampOBB = 0;
         return;
     }
-    obb = AnimalOBBs;
     for (i = 0; i < NumAnimalOBBs; i++) {
+        obb = &AnimalOBBs[i];
         if (obb->isRamp != 0) {
             radius = obb->extents[2];
             dx = obb->corner.x + 0.5f * (-obb->axes[0].x * obb->extents[0] - obb->axes[1].x * obb->extents[1] - obb->axes[2].x * radius) - CpuJetSki->position.x;
@@ -736,7 +732,6 @@ void CpuCheckNearRampOBB(void) {
                 return;
             }
         }
-        obb++;
     }
     CpuRaceStruct->nearRampOBB = 0;
 }
@@ -913,8 +908,6 @@ s16 CheckCpuLookaheadOutsideCorridorMaybe(f32* outDot) {
     return 0;
 }
 
-// TODO: the two `stickY = 70.0f * steer` stores have an `extsb` before the `stb` in the original (casts to s8, s16,
-// s32 and u8 don't add it), and the `lbz` of stickX is scheduled later.
 void CpuComputeSteeringInput(void) {
     s16 character;
     s16 outside;
@@ -961,10 +954,10 @@ void CpuComputeSteeringInput(void) {
     } else if ((steer >= 0.0f ? steer : -steer) > 0.05f) {
         if (steer < 0.0f) {
             stick = (s32)(gain * (2.0f * -steer));
-            CpuJetSki->input.stickY = 70.0f * steer;
+            CpuJetSki->input.stickY = (s32)(70.0f * steer);
         } else {
             stick = (s32)(-gain * (2.0f * steer));
-            CpuJetSki->input.stickY = -70.0f * steer;
+            CpuJetSki->input.stickY = (s32)(-70.0f * steer);
         }
     } else {
         stick = 0.0f;
@@ -975,8 +968,7 @@ void CpuComputeSteeringInput(void) {
     }
     stick = stick > 70.0f ? 70.0f : stick;
     stick = stick < -70.0f ? -70.0f : stick;
-    delta = stick - CpuJetSki->input.stickX;
-    if (delta > 35.0f) {
+    if ((delta = stick - CpuJetSki->input.stickX) > 35.0f) {
         CpuJetSki->input.stickX += 35;
     } else if (delta < -35.0f) {
         CpuJetSki->input.stickX -= 35;
@@ -1108,7 +1100,18 @@ f32 DistPointToLine2D(f32 px, f32 pz, f32 ax, f32 az, f32 bx, f32 bz) {
 }
 
 s32 CheckPointOrientation(f32 px, f32 pz, f32 ax, f32 az, f32 bx, f32 bz) {
-    return (ax - px) * (bz - pz) - (bx - px) * (az - pz) < 0.0f ? 1 : -1;
+    f32 dax;
+    f32 daz;
+    f32 dbx;
+    f32 dbz;
+    f32 cross;
+
+    dax = ax - px;
+    daz = az - pz;
+    dbx = bx - px;
+    dbz = bz - pz;
+    cross = dax * dbz - dbx * daz;
+    return cross < 0.0f ? 1 : -1;
 }
 
 void ComputeSegment2DDirAndLength(CpuSegment2D* seg) {
@@ -1126,9 +1129,11 @@ void CpuUpdateAimPoint(void) {
     CpuComputeAimPoint(CpuRaceStruct->nearTargetNode);
 }
 
-// TODO: the switch's compare tree: the original tests 4 first, sends 2 and 3 to the gate code and 5 to 20 to a block
-// that only branches to the end (`cmpwi 0x15`), so the source may have cases up to 20. `case 2: case 3:` for the gate,
-// with or without `case 5:` to `case 20:` and with `case 4` moved last, scored worse. The frame is 0x50 short.
+// TODO: the switch's compare tree: the original has no case 4, `case 2: case 3:` for the gate, and `case 5:` to
+// `case 20:` with a body that only the backend's peephole deletes (see switches-and-ternaries.md). With that, a
+// `CpuAimSegment.x1 = CpuAimSegment.x1;` (and z1) body leaves only the slot of sqrtf's `y`, 0x5C against 0x6C:
+// 16 bytes of the frame belong below it, in objects made after the inlines (not a function-level pad or the ternaries).
+// Re-aiming at the node, a dead CheckPointOrientation, or copies through locals there give real code.
 void CpuComputeAimPoint(s32 nearTarget) {
     f32 before;
     f32 sideways;
