@@ -718,6 +718,11 @@ void CpuUpdateRecoveryButtons(void) {
     }
 }
 
+// fabricated: the same test in CpuUpdatePostFinishThrottle and GetCpuRubberBandSpeedFactor
+static inline s32 CpuRacerIsStuck(void) {
+    return CpuRaceStruct->stuckFrameCount > 15 || CpuJetSki->numFramesAccelOnGround > 15;
+}
+
 // TODO: `ctx` is a guess: it keeps the +0x2FF of raceFinished out of the RaceContexts base (no lbzx) in both reads.
 void CpuUpdatePostFinishThrottle(void) {
     s32 full;
@@ -735,7 +740,7 @@ void CpuUpdatePostFinishThrottle(void) {
     CpuJetSki->throttleForceScale = full != 0 ? 1.0f : CpuJetSki->throttleForceScale;
     CpuJetSki->throttleForceScale = CpuJetSki->onRampMaybe != 0 ? 1.05f : CpuJetSki->throttleForceScale;
     CpuJetSki->throttleForceScale = CpuJetSki->isWet == 0 ? 1.2f : CpuJetSki->throttleForceScale;
-    full = CpuRaceStruct->stuckFrameCount > 15 || CpuJetSki->numFramesAccelOnGround > 15;
+    full = CpuRacerIsStuck();
     CpuJetSki->throttleForceScale = full != 0 ? 1.0f : CpuJetSki->throttleForceScale;
     if (RaceContexts[0].currentLap > 1) {
         if (CpuLateBoostCountdown < 0) {
@@ -1188,7 +1193,7 @@ f32 GetCpuRubberBandSpeedFactor(JetSki* jetSki, s32 racer) {
     if (jetSki->isWet == 0) {
         factor = 1.2f * jetSki->baseSpeedFactor;
     }
-    full = CpuRaceStruct->stuckFrameCount > 15 || CpuJetSki->numFramesAccelOnGround > 15;
+    full = CpuRacerIsStuck();
     if (full != 0) {
         factor = jetSki->baseSpeedFactor;
     }
