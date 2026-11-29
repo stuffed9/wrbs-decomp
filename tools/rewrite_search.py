@@ -60,8 +60,10 @@ TMP_DIR = os.path.join("build", "permuter", "tmp", "rewrite")  # excluded from a
 
 # kind -> (what it does, where the idea comes from)
 KINDS = {
-    "decl_order": ("moves one declaration of a block (every order when the block has at most 5)",
-                   "stack-layout.md: Locals that live in registers still move a stack array"),
+    "decl_order": ("moves one declaration of a block, or a run of 2 or 3 of one type together "
+                   "(every order when the block has at most 5)",
+                   "stack-layout.md: Locals that live in registers still move a stack array; "
+                   "register-allocation.md: Declaration order"),
     "hoist_block_decls": ("moves the declarations of an inner block to the top of the function, at each "
                           "position, with their initializers left as assignments",
                           "stack-layout.md: Block-scope locals moved to the top of the function"),
@@ -408,6 +410,18 @@ def gen_decl_order(fname, lines, ll, max_perm):
                     if i != j and tuple(o) not in orders:
                         where = "first" if j == 0 else "after `%s`" % names[o[j - 1]]
                         orders[tuple(o)] = "move `%s` %s" % (names[i], where)
+            # a run of 2 or 3 consecutive declarations of one type, moved together
+            bases = [(ll[k].decl["base"], ll[k].decl["stars"], ll[k].decl["arr"]) for k in run]
+            for i in range(len(run)):
+                for n in (2, 3):
+                    if i + n > len(run) or len(set(bases[i:i + n])) != 1:
+                        continue
+                    rest = [x for x in range(len(run)) if not i <= x < i + n]
+                    for j in range(len(rest) + 1):
+                        o = tuple(rest[:j] + list(range(i, i + n)) + rest[j:])
+                        if o != tuple(range(len(run))) and o not in orders:
+                            where = "first" if j == 0 else "after `%s`" % names[rest[j - 1]]
+                            orders[o] = "move %s %s" % (", ".join("`%s`" % names[x] for x in range(i, i + n)), where)
         # register-sized locals before or after the stack objects, keeping the order inside each group
         aggr = [ll[k].decl["aggregate"] for k in run]
         for first, label in ((False, "scalars and pointers first"), (True, "structs and arrays first")):

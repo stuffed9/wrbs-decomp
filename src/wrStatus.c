@@ -1301,7 +1301,7 @@ void DrawRaceHUD(s32 window) {
         DrawSpeedometer(window, FALSE, 0, 0);
         Menu2DYOffset = lbl_80633088[4];
         DrawTurboHUD(window);
-        DrawFreeRoamMapMaybe(lbl_80633088[3]);
+        DrawFreeRoamMap(lbl_80633088[3]);
         DrawFreeRoamCompass(lbl_80633088[5]);
         Menu2DYOffset = 0;
         break;

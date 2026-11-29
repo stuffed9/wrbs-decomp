@@ -48,7 +48,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: DrawWavePatchGridStrips reads `WavePatchArray[index].gridDim` and `WavePatchRowSpans[r].start` and `.width`, and stayed unpooled with `if (row > half) r = row + 1; else r = row;`; with `r = row > half ? row + 1 : row;` it addressed both from the pool base like the original (29 wrong lines to 17).
   Reading `gridDim` again inside the loop also pooled it, but the original loads it once.
   Seen here: a function that reads `Bounds[CourseId].minX`, `.maxX`, `.minZ`, `.maxZ` and `RotAdjusts[CourseId]` addressed both statics from one `.data` base.
-  Through a local `bounds = &Bounds[CourseId]` it counted one reference and each static got its own `lis`/`addi` (DrawFreeRoamMapMaybe).
+  Through a local `bounds = &Bounds[CourseId]` it counted one reference and each static got its own `lis`/`addi` (DrawFreeRoamMap).
 - **GX vertex arrays in a pool are 32-byte aligned (`ATTRIBUTE_ALIGN(32)`), the other statics are not.**
   Seen here: wrEffects' pool had 0x10-byte gaps before `RetireSplashVerts` and `WakeVerts`; with `ATTRIBUTE_ALIGN(32)` on every array passed to `GXSetArray`, every offset matched and `UpdateJetSkiWaterEffects` went from 8 wrong lines to 0.
   Arrays that only the CPU reads (`RetireSplashParticles` at pool offset 0xD0) stay 16-byte aligned.

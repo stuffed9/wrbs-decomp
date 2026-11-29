@@ -5,7 +5,7 @@ Integer types, signedness, casts, parameter widths, prototypes and call argument
 Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
 
 - Game code: GC/1.0, 1.1 or 1.2.5 (we use 1.2.5).
-  Seen here: three wrFreeRoam functions (`DrawFreeRoamMapMaybe`, `UpdateFreeRoamMapIconRotation`, `DrawFreeRoamCompass`) get the same score on all three versions, and 1.1p1 is worse (`DrawFreeRoamCompass` goes from 0 to 58 wrong lines), so the version doesn't explain their stack differences.
+  Seen here: three wrFreeRoam functions (`DrawFreeRoamMap`, `UpdateFreeRoamMapIconRotation`, `DrawFreeRoamCompass`) get the same score on all three versions, and 1.1p1 is worse (`DrawFreeRoamCompass` goes from 0 to 58 wrong lines), so the version doesn't explain their stack differences.
   Not 1.2.5n: the game has instructions scheduled after `addi r1, r1, N` (stack frame freed), which the 1.2.5n patch prevents.
   Not 1.3+: those store LR after the `stwu`, the game stores it before (`mflr r0; stw r0, 0x4(r1); stwu ...`).
 - Game code is built with `-inline auto` and without `-inline deferred`.
@@ -80,7 +80,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **MWCC factors a common integer factor out of two products added in one expression, `a * x + a * y` to `a * (x + y)`** (`remove_common_op` in `IroTransform.c`, any operand order); a `mullw` per term followed by an `add` chain means the terms were added in separate statements.
   Seen here: the bilinear sums `h = (32 - fz) * (...); h += (32 - fz) * (...); h += fz * (...); h += fz * (...);` in place of one expression (WavePatch_SetJetSkiWakeHeights 144 wrong lines to 51, WavePatch_AddOceanHeights 183 to 144, GetWakeHeightAt 82 to 14).
 - **The same `add rT, rA, rB` done twice for two statements means the source's sums didn't share that subexpression**: `a + b - 16` and `a + b + 16` compute `a + b` once.
-  Seen here: `iconX0 = mapX - 0x10 + left; iconX1 = mapX + 0x10 + left;` gave the original's two `add`s, where `mapX + left - 0x10` gave one (DrawFreeRoamMapMaybe, 3 wrong lines with registers masked to 0); `mapX + (left - 0x10)` and `left + (mapX - 0x10)` gave the same code.
+  Seen here: `iconX0 = mapX - 0x10 + left; iconX1 = mapX + 0x10 + left;` gave the original's two `add`s, where `mapX + left - 0x10` gave one (DrawFreeRoamMap, 3 wrong lines with registers masked to 0); `mapX + (left - 0x10)` and `left + (mapX - 0x10)` gave the same code.
 - **`add rT, rA, rB; add rD, rX, rT` (the two products added first, then the variable) is `x + a * b + c * d` with no parentheses; `x + (a * b + c * d)` gives `add rT, rB, rX; add rD, rA, rT`.**
   Seen here: `cornerX[3] = cornerX[0] + sin1 * (w + 2 * pad) + sin2 * (h + 2 * pad);` and its five siblings (WaveGenInit, 316 wrong lines to 203).
 - **`clrlwi r0, r3, 24; xoris r0, r0, 0x8000` before an int-to-float conversion is `x & 0xFF`, not a `(u8)` cast.**

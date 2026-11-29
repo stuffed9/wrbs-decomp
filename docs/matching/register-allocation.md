@@ -71,10 +71,13 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c` and `ValueNumbering.c` in 
 
 ## Declaration order
 
-The cheapest thing to try, and `rewrite_search.py` tries it (every order of a block of up to 5, single moves above that); `try_variants.py --decl-orders` tries every order.
+The cheapest thing to try, and `rewrite_search.py` tries it (every order of a block of up to 5, single moves and moves of a run of 2 or 3 locals of one type above that); `try_variants.py --decl-orders` tries every order.
 
 - **The first-declared local gets the highest callee-saved register, and declaring a local earlier moves it towards `r31`.**
   For a rotated callee-saved block, try moving each declaration to the front first.
+- **In a long function the rule can run backwards: locals declared later can take the highest saved registers.**
+  Most long-lived values there go through the passes and the spill-cost phase of `Coloring_SimplifyGraph`, not the plain virtual-register order.
+  Seen here: `s16 left; s16 right; s16 bottom;` moved from the top of 20 declarations to after the other `s16` screen coordinates took them from `r22`-`r20` to the original's `r31`-`r29`, and every other saved register with them (DrawFreeRoamMap, 88 masked wrong lines to 11); moving them to the top, or any one of them alone, made it worse.
 - **Declaration order also decides which values get the low volatile registers, and which get a saved register at all.**
   Seen here: a counter in a volatile `r11`, with its `li 0` scheduled up into the prologue, where the original has a saved register, was `i` declared after the nested loop counters (`s16 bx; s16 y; s16 n; s16 i; s16 x;`, UpdateWaterRadialGradientTexIncremental, 85 to 21).
 - **Float locals too**: in a leaf loop, `f32 bestDistSq; f32 distSq; f32 dx; f32 dz;` fixed every float register (FindRacingLineBuoyIndexAheadOfPlayer, 102 to 44).
