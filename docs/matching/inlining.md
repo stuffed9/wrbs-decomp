@@ -10,6 +10,7 @@ The original authors also copied code by hand, so don't assume every repeated bl
 - **The 15-statement gate**: a function is inlinable only with at most 15 statements and at most 1024 bytes of locals (`CInline_IsSmallFunction`).
   The decision is per function, so it is the same at every call site: a difference between two sites is never caused by the callee.
   Counting: a declaration with an initializer is 1, one without is 0, `if (c) x;` is 2, `while`/`for` is 4, `return` is 1 (also the implicit one at the end of a `void` function), `break`/`continue` is 1, `(void)0;` is 1, `{}` and `;` are 0, an `&&` chain in one `if` is still 1.
+  An `||` chain is not: `if (t < 0.0f || t > 1.0f) { return 0; }` counts 3, measured by SegmentsIntersect2D, whose two such tests put a body of 14 by the count above over the gate (16), where 12 was inlined into PredictWallHitAhead.
   If the target inlines a function that our build calls, its body was 15 statements or fewer, and the reverse.
   A one-line `static inline` that returns an expression adds no statement to its caller's count, but the same value through a local does.
   Seen here: UnknownMenu6Draw with `blink = MenuBlinkCounter();` (a fabricated `return 10.0f * GameStateTimer;` inline) was 15 statements and MenuDraw inlined it; `t = 10.0f * GameStateTimer; blink = t;` with an `f32 t` gave the same code and frame, 16 statements, and the original's `bl` (MenuDraw 49 wrong lines to 0).
