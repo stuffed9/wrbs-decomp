@@ -17,7 +17,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **`fmuls` with the constant as the second operand is a division by a power of two.**
   MWCC puts a literal first in a multiplication whichever way the source has it, so `(x / 2.7f) * 0.25f` and `0.25f * (x / 2.7f)` both give `fmuls fD, fConst, fX`.
   Seen here: `x / 2.7f / 4` gave the original's `fmuls fD, fX, fConst` with 0.25 in `.sdata2` (InitJetSkiTuningFromCharacter, 14 to 0).
-- **The operands of a float `*` or `+` in the asm are in tree order after the frontend's `optimizecomm` (`CExpr.c` in refs/mwcc), which puts the cheaper operand first.**
+- **The operands of a `*` or `+` (float or integer) in the asm are in tree order after the frontend's `optimizecomm` (`CExpr.c` in refs/mwcc), which puts the cheaper operand first.**
+  An operator costs as much as its costlier operand, or one more when both cost the same (`makediadicnode` in `CExpr2.c`), so `a / b` costs more than a plain variable; on a tie nothing is swapped.
+  Seen here (integer): `perPlayer = max / n; start = perPlayer * PlayerWindowToRender;` gave the original's `mullw rD, rPerPlayer, rPlayer` and its registers, where `PlayerWindowToRender * (max / n)` in either order put the global first (DrawSnowParticles, 2 to 0).
   So `fmuls fD, fBig, fLoad` (the long subexpression first) can't come from `big * Array[i]` in one expression, which gives `fmuls fD, fLoad, fBig`: the long part was a local, which costs less than the load.
   Seen here: `bob = (speedScale - 1.0f) * (...); return ... + bob * RiderBobAmp[playerId] * SinTable[...]` gave the original's operand order of both multiplies (ApplyRiderBobMaybe; registers still differ).
 - **A float product whose operands are in the order that `optimizecomm` would swap (a constant second, or the costlier operand first) is a compound assignment: `optimizecomm` leaves `*=` alone.**

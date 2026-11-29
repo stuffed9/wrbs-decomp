@@ -206,10 +206,7 @@ void MoveRainParticles(ParticleSystem* ps) {
     DCStoreRangeNoSync(ps->posBufs[PSPosBufferIdx], 2 * sizeof(Vec) * ps->desc.maxParticles);
 }
 
-// TODO: registers only, and the frame padding is a guess: ps shares r29 with count in the original (ours r30, with
-// end), and maxParticles / n and PlayerWindowToRender are in r6 and r5 (ours r0 and r6), the same as in
-// DrawSnowParticles. Tried: every order of the five int declarations, the mullw operands swapped, a perPlayer or
-// window local, end inlined or set later, rewrite_search.
+// TODO: the frame padding is a guess: 0x90 bytes above view and 0x4C below the locals are unexplained.
 void DrawRainParticles(ParticleSystem* ps) {
     u8 _[0x90];
     Mtx view;
@@ -217,6 +214,7 @@ void DrawRainParticles(ParticleSystem* ps) {
     Vec up = { 0.0f, 1.0f, 0.0f };
     Vec target;
     int color;
+    s32 perPlayer;
     u32 start;
     u32 end;
     s32 count;
@@ -257,8 +255,11 @@ void DrawRainParticles(ParticleSystem* ps) {
     GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
 
-    count = ps->numToDraw / NumHumanPlayers * 2;
-    start = PlayerWindowToRender * (ps->desc.maxParticles / NumHumanPlayers * 2);
+    perPlayer = ps->desc.maxParticles / NumHumanPlayers;
+    perPlayer *= 2;
+    start = perPlayer * PlayerWindowToRender;
+    count = ps->numToDraw / NumHumanPlayers;
+    count *= 2;
     end = start + count;
     if (NextGameState != 8 && NextGameState != 2 && NextGameState != 9) {
         eye.x = Cameras[PlayerWindowToRender].camPos.x;
@@ -402,17 +403,15 @@ void MoveSnowParticles(ParticleSystem* ps) {
     DCStoreRangeNoSync(positions, 2 * sizeof(Vec) * ps->desc.maxParticles);
 }
 
-// TODO: only the two registers of the mullw of start differ (max / n in r4 and the player in r3, ours swapped).
-// Tried: operands swapped, a local for NumHumanPlayers, count first, casts, s32 start/end, u32 i, rewrite_search: no change.
-// A perPlayer local (as in the move functions) is worse, and 3 minutes of permuter gave only noise.
 void DrawSnowParticles(ParticleSystem* ps) {
     PSParticle* particles;
+    s32 perPlayer;
     u32 start;
     u32 end;
     s32 count;
     int i;
     u8 corner;
-    PAD_STACK(0x98);
+    PAD_STACK(0x94);
 
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
     GXSetZMode(GX_TRUE, GX_LESS, GX_FALSE);
@@ -445,7 +444,8 @@ void DrawSnowParticles(ParticleSystem* ps) {
     GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 255);
 
     particles = ps->particles;
-    start = PlayerWindowToRender * (ps->desc.maxParticles / NumHumanPlayers);
+    perPlayer = ps->desc.maxParticles / NumHumanPlayers;
+    start = perPlayer * PlayerWindowToRender;
     count = ps->numToDraw / NumHumanPlayers;
     end = start + count;
     if (NumHumanPlayers == 1) {
@@ -502,7 +502,9 @@ void RespawnTumblingParticles(ParticleSystem* ps) {
 
 // TODO: only the registers of the PlayerWindowToRender and PSPosBufferIdx loads differ (r0/r5 swapped);
 // rewrite_search, every order of the jetSki/p/x/z/positions statements, JetSkis[...] without jetSki, the bounds
-// written in the compare, and particles[i] indexing didn't help
+// written in the compare, and particles[i] indexing didn't help; nor did bound locals (maxX...) set before the loop,
+// moving the statements above the wind test, every order of the i/p/positions/jetSki declarations, a player local,
+// or 3 minutes of permuter
 void MoveTumblingParticles(ParticleSystem* ps) {
     u8 _[8];
     Vec wind = { 0.0f, 0.0f, 0.0f };
@@ -541,9 +543,13 @@ void MoveTumblingParticles(ParticleSystem* ps) {
     DCStoreRange(ps->posBufs[PSPosBufferIdx], 2 * sizeof(Vec) * ps->desc.maxParticles);
 }
 
-// TODO: the dead i % n, and the n and fifo registers that follow from it. The original keeps the divw/mullw/subf.
-// with no branch, as if the if's body vanished after codegen. Tried: `if (...) ;`, an else, `i % n;`, `(void)`, a
-// dead self-assignment, an empty inline call in the body (all drop it); a ternary arg keeps it with a branch.
+// TODO: the original keeps the i % n compare (divw/mullw/subf.) with no branch: the if survived the IR optimizer and
+// its body became a no-op only in the backend. The body `p = &particles[i];` is a stand-in that does this (a copy of
+// the strength-reduced p into itself); an empty body, a dead store, a self-assignment or `i % n;` drop it all.
+// Left: the preheader computes p's start as particles + i * 0x28 (mulli of i, so i's start reached the backend's
+// strength reduction as something other than `li`, see the "mulli rP, rZ, size" notes in loop-pointers.md); ours
+// folds it to particles. The declaration order gives the original's saved registers (23 masked wrong lines without
+// it, 26 with it, the same with registers masked).
 void DrawTumblingParticles(ParticleSystem* ps) {
     Mtx rotX;
     Mtx rotY;
@@ -554,12 +560,12 @@ void DrawTumblingParticles(ParticleSystem* ps) {
         { -5.0f, 5.0f, -5.0f }, { -5.0f, 5.0f, -5.0f }, { 5.0f, 5.0f, 0.0f }, { 0.0f, 0.0f, 0.0f },
     };
     Vec out[4];
-    s32 i;
-    s32 n;
     PSParticle* p;
     Vec* positions;
+    s32 i;
+    s32 n;
     PSParticle* particles;
-    PAD_STACK(0x10);
+    PAD_STACK(0x14);
 
     GXSetCullMode(GX_CULL_NONE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
@@ -581,8 +587,8 @@ void DrawTumblingParticles(ParticleSystem* ps) {
     positions = ps->posBufs[PSPosBufferIdx];
     for (i = 0; i < ps->desc.maxParticles; i++) {
         p = &particles[i];
-        // TODO: the original computes i % n here with a dead subf., and this empty if compiles to nothing
-        if (i % n) {
+        if (i % n == 0) {
+            p = &particles[i]; // fabricated: a stand-in for a body that the backend removes, see the TODO
         }
         MTXRotRad(rotX, 'x', (f32)(M_PI / 180.0) * p->velocity.x);
         MTXRotRad(rotY, 'y', (f32)(M_PI / 180.0) * p->velocity.y);

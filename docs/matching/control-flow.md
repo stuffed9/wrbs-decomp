@@ -62,6 +62,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Ghidra hides it; read the asm.
   Stripped debug code can explain it (SMS, and seen here in AppendRecPipesToWorldOBBs, see [regalloc-case-log-3.md](regalloc-case-log-3.md#parameters)): `if (cond) {}` keeps the compare as dead nodes that still take registers, while `(void)0` (what a release `ASSERT` expands to) drops it early.
   An unused `unsigned >= 0` leaves a `li 0; li -1; subfc; subfze` sequence.
+- **A compare with no branch (`divw; mullw; subf.` and nothing reads `cr0`), where `if (cond) {}` drops it all, is an `if` whose body only the backend removed.**
+  The IR optimizer removes an `if` that jumps to the next statement once its body is empty or dead (`IRO_RemoveRedundantJumps` with dead-store removal, in a loop in `IrOptimizer.c`), so an empty body, a dead store, a self-assignment and `i % n;` all drop the compare.
+  A body that becomes a no-op only after the backend's strength reduction keeps it, and the peephole then removes the branch to the next instruction: `p = &particles[i]; if (i % n == 0) { p = &particles[i]; }` copies the loop pointer into itself (DrawTumblingParticles, 49 masked wrong lines to 26; a stand-in, the real body is unknown).
   `subfc; eqv; srwi 31; addze` is a signed `a < b` or `a > b` made into a value (ELESS/EGREATER in `refs/mwcc` InstrSelection.c); `status.word < 0;` gives it, but not solved in OnMusicStreamStatusFetched, where the original also has 0 in a register.
 - **Function arguments are evaluated right to left.**
   If the code for the last argument comes first, the expressions were probably written inside the call.
