@@ -490,6 +490,7 @@ def generate_build_ninja(
     build_path = config.out_path()
     report_path = build_path / "report.json"
     report_md_path = build_path / "report.md"
+    treemap_path = build_path / "treemap.html"
     build_tools_path = config.build_dir / "tools"
     download_tool = config.tools_dir / "download_tool.py"
     n.rule(
@@ -1381,6 +1382,20 @@ def generate_build_ninja(
             implicit=[Path("tools/tu_report.py")],
         )
 
+        # Interactive treemap of TUs and functions next to report.json
+        n.comment("Generate progress treemap")
+        n.rule(
+            name="treemap",
+            command="$python tools/treemap.py --report $in -o $out",
+            description="TREEMAP $out",
+        )
+        n.build(
+            outputs=treemap_path,
+            rule="treemap",
+            inputs=report_path,
+            implicit=[Path("tools/treemap.py")],
+        )
+
         n.comment("Phony edge that will always be considered dirty by ninja.")
         n.comment(
             "This can be used as an implicit to a target that should always be rerun, ignoring file modified times."
@@ -1551,7 +1566,7 @@ def generate_build_ninja(
         if config.non_matching:
             n.default(link_outputs)
         elif config.progress:
-            n.default(["progress", report_md_path])
+            n.default(["progress", report_md_path, treemap_path])
         else:
             n.default(ok_path)
     else:
