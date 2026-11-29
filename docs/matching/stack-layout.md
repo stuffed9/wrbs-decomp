@@ -24,6 +24,8 @@ Where locals go:
 - **A `GXTexObj` at the bottom of the frame (`0x8`) where ours is above a `PAD_STACK`: declare it in the block that uses it.**
   Seen here: `GXTexObj texObj;` inside `if (waveAmpPaths[CourseId] != NULL) { ... }`, with `PAD_STACK(16)` still at the top, moved it from `0x18` to `0x8` (InitOceanWaves).
   Declared at the top but after `texObj`, ApplyStrongwaterKeepOverlayTexPatch scored 6.
+- **A value spilled to the lowest local slot (`0x8(r1)`), with nothing at the slots above it, can be a parameter whose address is taken**: every parameter gets a slot before any local does (`CodeGen.c` in refs/mwcc), used or not.
+  Seen here: `Music.audioStatus = *(MusicStreamStatus*)&result;` stores `result` at `0x8` like the original, where a local `MusicStreamStatus status; status.word = result;` went to `0x10`, above the slots of `result` and `block` (OnMusicStreamStatusFetched).
 - **A store just past the top of the frame is a buffer overrun in the original, not a bigger frame.**
   Seen here: DrawHudTotalTime has a 0x18 frame, its string at 0x10(r1), and writes the NUL at 0x18(r1), so the buffer is `char str[8]` with `str[8] = '\0';`.
 - The locals of an inline expansion are below the function's own, in reverse declaration order (SMS).

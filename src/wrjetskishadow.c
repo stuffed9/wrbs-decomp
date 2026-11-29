@@ -81,6 +81,12 @@ void FreeJetSkiShadow(void) {
 // instead of i, more registers differ.
 // Also tried: a new counter `k` at every declaration position, `i`/`j` as the outer counter with
 // `first` as the start, every position of `i` and of `j`, and rewrite_search (nothing).
+// mwcc_explain: count is coloured early (high degree) and takes r28, which the second loop's counter
+// claimed; in the original the last loop's counter must be coloured before the hoisted LOD address.
+// No declaration order or single value created elsewhere fixes it, and no mwcc_whatif reversal helps.
+// Also tried: a static inline for the two identical submesh loops (frame grows; try_variants 20 to 138), count as a
+// ternary or in j, `int`/`u16` count, every inner/outer counter pair of the two loops with a new `k`,
+// 5 minutes of permuter (nothing below the base score).
 void RenderP1JetSkiShadowTexture(void) {
     Mtx mv;
     Mtx44 proj;

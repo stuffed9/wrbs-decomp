@@ -70,7 +70,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A compare with no branch (`divw; mullw; subf.` and nothing reads `cr0`), where `if (cond) {}` drops it all, is an `if` whose body only the backend removed.**
   The IR optimizer removes an `if` that jumps to the next statement once its body is empty or dead (`IRO_RemoveRedundantJumps` with dead-store removal, in a loop in `IrOptimizer.c`), so an empty body, a dead store, a self-assignment and `i % n;` all drop the compare.
   A body that becomes a no-op only after the backend's strength reduction keeps it, and the peephole then removes the branch to the next instruction: `p = &particles[i]; if (i % n == 0) { p = &particles[i]; }` copies the loop pointer into itself (DrawTumblingParticles, 49 masked wrong lines to 26; a stand-in, the real body is unknown).
-  `subfc; eqv; srwi 31; addze` is a signed `a < b` or `a > b` made into a value (ELESS/EGREATER in `refs/mwcc` InstrSelection.c); `status.word < 0;` gives it, but not solved in OnMusicStreamStatusFetched, where the original also has 0 in a register.
+  `subfc; eqv; srwi 31; addze` with 0 in a register is a signed `a < b` or `a > b` made into a value (ELESS/EGREATER in `refs/mwcc` InstrSelection.c), and `if (x < 0) {}` keeps it.
+  Seen here: `if (result < 0) {}` before `Music.audioStatus = *(MusicStreamStatus*)&result;` (OnMusicStreamStatusFetched, 14 to 0 with the `&result` of [stack-layout.md](stack-layout.md)); after the copy, its operand was loaded from the stack a second time.
 - **Function arguments are evaluated right to left.**
   If the code for the last argument comes first, the expressions were probably written inside the call.
   QvLoadTexture computes the T wrap mode before S: `GXInitTexObjWrapMode(&obj, (f & 4) ? GX_MIRROR : ..., (f & 8) ? GX_MIRROR : ...)`.
