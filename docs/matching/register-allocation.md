@@ -9,7 +9,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 1. Make sure the code is equivalent: in objdiff, click a swapped register on each side, and the highlighted uses should line up.
    `tools/func_shape.py` prints the mapping of the original's registers to ours.
 2. Ask the compiler why with `tools/mwcc_explain.py <unit> <function>` (see [tools.md](tools.md)).
-   For each wrong register it names the virtual register and the local behind it, its place in the colouring order, and the registers its neighbours held when it was coloured; it also lists the copies that stay as `mr`/`fmr` and why.
+   For each wrong register it names the virtual register and the local behind it, its place in the colouring order and why, and the registers its neighbours held when it was coloured; it also lists the copies that stay as `mr`/`fmr` and why.
+   It also tries every declaration order of the named locals by replaying the colouring, and prints the orders that give the original's registers, or says that none does.
    That tells you which value has to be coloured earlier or later, or which copy has to go, before you guess at spellings.
 3. Run `tools/rewrite_search.py`: it tries declaration orders, integer types, statement swaps, a local replaced by its expression, a re-read instead of a local, chained and split assignments, ternary against `if`, an assignment moved into or out of an `if` condition, a chained initializer in a `for`, a sum done as a statement before its use, and their pairs.
 4. Then try by hand what it doesn't: a temp for a sub-expression, an alias of a parameter or global (or removing one), a pointer local against indexing, a reused variable against a new one, an assignment inside a call argument, a `static inline` helper.
@@ -78,18 +79,21 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c` and `ValueNumbering.c` in 
 
 ## Declaration order
 
-The cheapest thing to try, and `rewrite_search.py` tries it (every order of a block of up to 5, single moves and moves of a run of 2 or 3 locals of one type above that); `try_variants.py --decl-orders` tries every order.
+The cheapest thing to try, and `mwcc_explain.py` searches it for you: it replays the compiler's colouring for every order of the named locals, each moving only among the declarations of its own block, without compiling (up to 9 locals, a beam search above that).
+When it says that no order gives the original's registers, don't try more orders: the registers depend on temporaries, on what lives beside them, or on code that differs.
+When it finds orders, compile the closest one; "across blocks" means a local needs a number among another block's locals.
+`rewrite_search.py` also tries orders (every order of a block of up to 5, single moves and moves of a run of 2 or 3 locals of one type above that), and `try_variants.py --decl-orders` compiles every order of up to 6.
 
 - **The first-declared local gets the highest callee-saved register, and declaring a local earlier moves it towards `r31`.**
   For a rotated callee-saved block, try moving each declaration to the front first.
 - **In a long function the rule can run backwards: locals declared later can take the highest saved registers.**
   Most long-lived values there go through the passes and the spill-cost phase of `Coloring_SimplifyGraph`, not the plain virtual-register order.
   Seen here: `s16 left; s16 right; s16 bottom;` moved from the top of 20 declarations to after the other `s16` screen coordinates took them from `r22`-`r20` to the original's `r31`-`r29`, and every other saved register with them (DrawFreeRoamMap, 88 masked wrong lines to 11); moving them to the top, or any one of them alone, made it worse.
-- **When single moves don't fix a swap of claimed saved registers, work out the original's colouring order from `mwcc_explain.py`, then try only the orders that give it.**
-  Locals removed in the same simplify pass are coloured highest virtual register first, and each takes the lowest free claimed register, else claims the next one down.
-  From the original's registers and the report's "taken" lists, find the order that gives them, turn it into "declared before" constraints, and score the orders that satisfy them with a generated `try_variants.py` variants file (`--decl-orders` stops at 6 declarations).
-  Seen here: in DrawChampionshipResultsScreen `color` (claimed `r19`) and `rank` (`r18`) were swapped; the original needs `rank`, then `sprite` and `texObj`, then `color` in the colouring order, so `rank` declared before them and `color` after them.
-  That moves two locals at once, which `rewrite_search.py` doesn't try: 120 of the 210 orders that met the constraints matched (11 masked wrong lines to 0), and `rank` alone moved up rotated `sprite` and `texObj` instead (32).
+- **A swap of claimed saved registers can need two declarations moved at once, which `rewrite_search.py`'s moves miss.**
+  Locals removed in the same simplify pass are coloured highest virtual register first, and each takes the lowest free claimed register, else claims the next one down, so fixing one pair can rotate the next.
+  `mwcc_explain.py`'s search finds these, with the "declared before" constraints that every matching order shares.
+  Seen here: in DrawChampionshipResultsScreen `color` (claimed `r19`) and `rank` (`r18`) were swapped; the original needs `rank`, then `sprite` and `texObj`, then `color` in the colouring order (11 masked wrong lines to 0), and `rank` alone moved up rotated `sprite` and `texObj` instead (32).
+  In UpdateDolphinModeAnim `s32 i;` then `AnimFrame* frame;` declared before `dolphin` fixed a swap of `dolphin` and `i` (28 to 0), where `i` alone moved to the top gave 44.
 - **Declaration order also decides which values get the low volatile registers, and which get a saved register at all.**
   Seen here: a counter in a volatile `r11`, with its `li 0` scheduled up into the prologue, where the original has a saved register, was `i` declared after the nested loop counters (`s16 bx; s16 y; s16 n; s16 i; s16 x;`, UpdateWaterRadialGradientTexIncremental, 85 to 21).
 - **Float locals too**: in a leaf loop, `f32 bestDistSq; f32 distSq; f32 dx; f32 dz;` fixed every float register (FindRacingLineBuoyIndexAheadOfPlayer, 102 to 44).

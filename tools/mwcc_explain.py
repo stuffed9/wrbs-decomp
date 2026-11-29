@@ -5,18 +5,27 @@ Compiles the unit with our instrumented GC/1.2.5 (../refs/mwcc-stuffed9, branch 
 byte-identical to the real compiler's, and summarises its report for one function:
 
 - every virtual register whose physical register differs from the original's, with the local it belongs to,
-  where it came in the colouring order, and which registers its neighbours had taken when it was coloured,
+  where it came in the colouring order and why (which simplify pass removed it, or that it was a spill candidate),
+  and which registers its neighbours had taken when it was coloured,
+- the named locals in declaration order, with their colouring place, our register and the original's,
+- a search of the declaration orders: it replays the colouring for every order of the named locals (each moving
+  only among the declarations of its own block) and prints the orders that give the original's registers, the
+  one closest to the source, and what every one of them has in common; or, if none does, that the declaration order
+  alone can't explain the registers (see mwcc_colouring.py for why the replay predicts the compiler),
 - the register copies (mr/fmr) that the compiler kept, and why it couldn't merge them,
 - the frame: our size against the original's, and each stack slot with its owner and offset.
 
 The full report (statement trees before and after the IR optimizer, the IR optimizer's messages, the instruction
 listing after every pass, the interference graphs) is written next to it; --section prints one part of it.
 
-usage: mwcc_explain.py <unit> <function> [--ir N] [--section NAME | --sections]
+usage: mwcc_explain.py <unit> <function> [--ir N] [--section NAME | --sections] [--no-solve] [--exhaustive]
        mwcc_explain.py --build | --verify
   --ir N        0: no IR; 1 (default): IR optimizer messages and statement trees; 2: also the IR after every pass
   --section S   print the report sections whose title contains S (e.g. "REGISTER COLORING", "STATEMENTS", "FRAME")
   --sections    list the report's sections
+  --no-solve    skip the declaration order search
+  --exhaustive  try every order up to 10! (default 9!, about 13 s); above that the search moves one declaration at
+                a time from the current order (a beam search), which can miss an answer
   --build       build the explain compiler in WSL (../refs/mwcc-stuffed9/tools/wsl_build.sh) and copy it here
   --verify      compile every GC/1.2.5 unit with it and with the real compiler, reporting every function, and
                 check that the objects are identical (about 10 s): run it after every change to the fork
@@ -36,6 +45,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mwcc_colouring  # noqa: E402
 from func_diff import BUILD, read_function  # noqa: E402
 
 EXE_DIR = os.path.join("build", "tools", "mwcc_explain")
@@ -148,6 +158,28 @@ def listing(body):
     return out
 
 
+def emitted(body):
+    """listing() of the final PCODE section without the branches to the next block that has instructions,
+    which the object writer leaves out (they fall through)."""
+    out = []
+    block = None
+    for line in body.splitlines():
+        b = re.match(r"B(\d+): ", line)
+        if b:
+            block = int(b.group(1))
+            continue
+        m = re.match(r"    ([0-9A-F]{8})  (\S+)\s*(.*)$", line)
+        if m:
+            out.append((m.group(1), m.group(2), m.group(3).split(";")[0].strip(), block))
+    keep = []
+    for i, (iid, mnem, ops, blk) in enumerate(out):
+        t = re.fullmatch(r"B(\d+)", ops)
+        if mnem == "B" and t and i + 1 < len(out) and out[i + 1][3] == int(t.group(1)):
+            continue
+        keep.append((iid, mnem, ops))
+    return keep
+
+
 def regs(text):
     return [(m.group(1), int(m.group(2))) for m in REG.finditer(text)]
 
@@ -193,7 +225,7 @@ def colouring(sections):
             if g:
                 cls["into"][int(g.group(1))] = int(g.group(2))
                 continue
-            g = re.match(r"[rf](\d+) \[(.*?)\] degree (\d+):(.*)$", line)
+            g = re.match(r"[rf](\d+) \[(.*?)\] degree (\d+)(?: cost \d+)?(?: phys -?\d+)?:(.*)$", line)
             if g:
                 cls["graph"][int(g.group(1))] = (g.group(2), int(g.group(3)), len(g.group(4).split()))
                 continue
@@ -215,6 +247,189 @@ def root(cls, v):
     return v
 
 
+KEYWORDS = {"return", "goto", "case", "else", "do", "sizeof", "break", "continue", "default", "if", "while", "for",
+            "switch"}
+DECL = re.compile(r"(?:(?:const|volatile|static|register|unsigned|signed|struct|union|enum)\s+)*([A-Za-z_]\w*)"
+                  r"((?:\s*\*+\s*|\s+|\s*(?=\(\s*\*))\**\s*(?:\(\s*\*+\s*[A-Za-z_]\w*\s*\)|[A-Za-z_]\w*)"
+                  r"\s*(?:\[[^\]]*\])*\s*(?:=[^;]*?)?"
+                  r"(?:,\s*\**\s*[A-Za-z_]\w*\s*(?:\[[^\]]*\])*\s*(?:=[^;,]*)?)*)\s*;")
+
+
+def declarator_names(text):
+    """The declared names of 'a, *b = f(x, y), c[2]': split at the commas outside brackets."""
+    parts, depth, cur = [], 0, ""
+    for ch in text:
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        if ch == "," and depth == 0:
+            parts.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    parts.append(cur)
+    names = []
+    for p in parts:
+        m = re.match(r"[\s*(]*([A-Za-z_]\w*)", p)
+        if m:
+            names.append(m.group(1))
+    return names
+
+
+def source_blocks(unit, fn, named):
+    """Group the named locals (vreg, name), highest number first, by the block that declares them in src/<unit>.c.
+    Returns a list of groups (lists of vregs) or None when the declarations can't be matched to the locals."""
+    path = os.path.join("src", unit + ".c")
+    try:
+        text = open(path, encoding="utf-8", errors="replace").read()
+    except OSError:
+        return None
+    # The definition starts at column 0 with its return type; a call inside another function is indented.
+    m = re.search(r"^[A-Za-z_][\w \t*]*\b" + re.escape(fn) + r"\s*\([^;{]*?\)\s*\{", text, re.M)
+    if not m:
+        return None
+    # Blank out comments and string/char literals, keeping offsets.
+    body = text[m.end() - 1:]
+    body = re.sub(r"/\*.*?\*/|//[^\n]*|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'",
+                  lambda x: " " * len(x.group(0)), body, flags=re.S)
+    stack, blocks, depth_end = [], [], None
+    decls = []      # (position, block id, name)
+    i = 0
+    block_id = -1
+    statement_start = True
+    while i < len(body):
+        ch = body[i]
+        if ch == "{":
+            block_id = len(blocks)
+            blocks.append(block_id)
+            stack.append(block_id)
+            statement_start = True
+            i += 1
+            continue
+        if ch == "}":
+            stack.pop()
+            if not stack:
+                depth_end = i
+                break
+            statement_start = True
+            i += 1
+            continue
+        if ch in ";":
+            statement_start = True
+            i += 1
+            continue
+        if ch.isspace():
+            i += 1
+            continue
+        if statement_start:
+            d = DECL.match(body, i)
+            if d and d.group(1) not in KEYWORDS:
+                for n in declarator_names(d.group(2)):
+                    decls.append((i, stack[-1], n))
+                i = d.end()
+                continue
+            statement_start = False
+        i += 1
+    if depth_end is None:
+        return None
+    # Match the declarations of register locals to the numbers: the i-th declaration of a name is its i-th local.
+    # A name with no declaration in the text is declared by a macro, in the macro's own block: it stays in place.
+    wanted = collections.Counter(n for _, n in named)
+    seen = collections.Counter()
+    order = []
+    for pos, blk, n in decls:
+        if n in wanted:
+            seen[n] += 1
+            order.append((n, seen[n], blk))
+    if any(seen[n] not in (0, c) for n, c in wanted.items()):
+        return None
+    by_name = collections.defaultdict(list)
+    for v, n in named:          # highest number first = declaration order
+        by_name[n].append(v)
+    vregs = [by_name[n][k - 1] for n, k, _ in order]
+    if vregs != [v for v, n in named if seen[n]]:
+        return None             # the text order doesn't give the numbers: don't trust the match
+    groups = collections.OrderedDict()
+    for (n, k, blk), v in zip(order, vregs):
+        groups.setdefault(blk, []).append(v)
+    return list(groups.values()) + [[v] for v, n in named if not seen[n]]
+
+
+def solve_declarations(cls_name, cls, graphs, named, target, structure, exhaustive, groups=None):
+    """Search the declaration orders of the named locals of one class with the colouring replay (mwcc_colouring)."""
+    print(f"\n  declaration order search ({cls_name}):")
+    if len(graphs) != 1:
+        print(f"    skipped: {len(graphs)} colouring rounds (the compiler spilled), which the replay can't predict")
+        return
+    g = graphs[0]
+    bad = mwcc_colouring.check_replay(g)
+    if bad:
+        print(f"    skipped: {bad}")
+        return
+    if len(named) < 2:
+        print("    skipped: fewer than two named locals in registers")
+        return
+    target = {v: r for v, r in target.items() if v in g.nodes}
+    names = dict(named)
+    limit = 10 if exhaustive else 9
+
+    def show(order):
+        return ", ".join(names[v] for v in order)
+
+    def moved(order):
+        return ", ".join(names[v] for v in mwcc_colouring.moves([v for v, _ in named], order)) or "nothing"
+
+    blocks = len(groups) if groups else 1
+    if groups is None:
+        print("    (couldn't match the declarations in the source to the locals: every local may move anywhere)")
+    res = mwcc_colouring.solve(g, named, target, max_exhaustive=limit, groups=groups)
+    print(f"    {len(named)} named locals in {blocks} block{'s' if blocks > 1 else ''}; the current order gets"
+          f" {res['current']} of the {res['total']} registers that pair with the original")
+    if structure:
+        print(f"    (the code still differs in {structure} lines: only the registers of the paired instructions count)")
+    if res["current"] == res["total"]:
+        print("    the current order already gives every paired register")
+        return
+    if res["space"] < 2:
+        print("    nothing to reorder: no block declares two of these locals")
+        return
+    how = ("all of them" if res["exhaustive"] else
+           f"a beam search over moved declarations, of {res['space']}; --exhaustive tries all up to 10! orders")
+    print(f"    tried {res['tried']} orders, each local moving only among its block's declarations ({how});"
+          " predicted by replaying the colouring, not by compiling")
+    if res["matches"]:
+        m = res["matches"]
+        print(f"    {len(m)} orders give every register; the closest to the current one moves {moved(m[0])}:")
+        print(f"      {show(m[0])}")
+        cons = mwcc_colouring.common_constraints(m)
+        if cons and len(m) > 1 and res["exhaustive"]:
+            text = ", ".join(f"{names[a]} before {names[b]}" for a, b in cons[:16])
+            more = f" (+{len(cons) - 16})" if len(cons) > 16 else ""
+            print(f"    every one of them declares {text}{more}")
+        print("    compile it to check: the prediction assumes nothing before colouring depends on the order")
+        return
+    best = res["best"][0]
+    assign, _, _ = mwcc_colouring.simulate(g, mwcc_colouring.renaming(sorted(res["current_order"], reverse=True), best))
+    left = [v for v, r in target.items() if assign.get(v) != r]
+    print(f"    no order gives every register: the best get {res['best_score']} of {res['total']}, e.g. (moves"
+          f" {moved(best)}):")
+    print(f"      {show(best)}")
+    lst = ", ".join(f"{cls_name}{v} [{cls['graph'].get(v, ('?',))[0]}] {cls_name}{assign.get(v)}->"
+                    f"{cls_name}{target[v]}" for v in left[:8])
+    print(f"    still wrong with it: {lst}{' ...' if len(left) > 8 else ''}")
+    if blocks > 1:
+        free = mwcc_colouring.solve(g, named, target, max_exhaustive=limit)
+        if free["matches"]:
+            o = free["matches"][0]
+            print(f"    across blocks, {len(free['matches'])} orders would give every register, e.g. (moves {moved(o)}):")
+            print(f"      {show(o)}")
+            print("    a local would need a number among another block's: declared in that block, if its uses allow,"
+                  " or a variable the compiler numbers there")
+            return
+    print("    so the declaration order alone doesn't explain these registers: look at what is live beside them")
+
+
 def main():
     argv = sys.argv[1:]
     if "--build" in argv:
@@ -232,8 +447,9 @@ def main():
             i = argv.index(name)
             opts[name] = argv[i + 1]
             del argv[i:i + 2]
-    list_sections = "--sections" in argv
-    argv = [a for a in argv if a != "--sections"]
+    flags = {a for a in argv if a in ("--sections", "--no-solve", "--exhaustive")}
+    list_sections = "--sections" in flags
+    argv = [a for a in argv if a not in flags]
     if len(argv) != 2:
         sys.exit(__doc__)
     unit, fn = argv
@@ -278,7 +494,7 @@ def main():
 
     # Map each emitted instruction to its instruction in the last listing before register colouring.
     pcode = [(t, b) for t, b in sections if t.startswith("PCODE")]
-    final = listing(pcode[-1][1])
+    final = emitted(pcode[-1][1])
     first_colour = next(i for i, (t, _) in enumerate(sections) if t.startswith(("COALESCE", "INTERFERENCE")))
     before = [b for t, b in sections[:first_colour] if t.startswith("PCODE")]
     pre = {i: regs(ops) for i, _, ops in listing(before[-1])} if before else {}
@@ -297,6 +513,9 @@ def main():
     # Pair our instructions with the original's on the masked text, then compare registers operand by operand.
     mism = collections.defaultdict(collections.Counter)
     fixed = collections.Counter()
+    votes = collections.defaultdict(collections.Counter)  # (class, virtual register) -> the original's registers
+    replays = mwcc_colouring.rounds(sections)
+    coloured = {c: gs[-1].actual for c, gs in replays.items()}   # the compiler's colour of each virtual register
     sm = difflib.SequenceMatcher(None, [mask(l) for l in orig_i], [mask(l) for l in ours_i], autojunk=False)
     structure = 0
     for tag, a, b, c, d in sm.get_opcodes():
@@ -305,19 +524,30 @@ def main():
             continue
         for k in range(b - a):
             o_regs, u_regs = regs(orig_i[a + k]), regs(ours_i[c + k])
-            if o_regs == u_regs or len(o_regs) != len(u_regs) or not final:
+            if len(o_regs) != len(u_regs) or not final:
                 continue
             pid = final[c + k][0]
             p_regs = pre.get(pid)
             if p_regs is None or len(p_regs) != len(u_regs):
                 continue
             for (oc, on), (uc, un), (pc, pn) in zip(o_regs, u_regs, p_regs):
+                if pn >= 32 and pc in info:
+                    # Only where the operand still holds the register's colour: instructions changed after
+                    # colouring (copy forwarding, the peephole) can put another register in this slot.
+                    rv = root(info[pc], pn)
+                    if coloured.get(pc, {}).get(rv, un) == un:
+                        votes[(pc, rv)][on] += 1
                 if on == un:
                     continue
                 if pn >= 32 and pc in info:
                     mism[(pc, root(info[pc], pn))][(un, on)] += 1
                 else:
                     fixed[(uc, un, on)] += 1
+    numbers = mwcc_colouring.register_numbers(sections)
+    hows = {}
+    for cls_name, gs in replays.items():
+        if len(gs) == 1 and not mwcc_colouring.check_replay(gs[0]):
+            hows[cls_name] = mwcc_colouring.simulate(gs[0], explain=True)[2]
 
     print(f"structure: {structure} lines differ with registers and symbols masked (see func_diff.py / func_shape.py)")
     for cls_name, label in (("r", "GPR"), ("f", "FPR")):
@@ -330,10 +560,12 @@ def main():
         if cls["rounds"] > 1:
             print(f"  ({cls['rounds']} colouring rounds: the compiler spilled)")
         order = {v: i + 1 for i, v in enumerate(cls["order"])}
+        how = hows.get(cls_name, {})
         for v, c in sorted(rows, key=lambda r: order.get(r[0], 9999)):
             name, degree, _ = cls["graph"].get(v, ("?", 0, 0))
             pairs = ", ".join(f"{cls_name}{u}->{cls_name}{o} x{n}" for (u, o), n in c.most_common())
-            print(f"  {cls_name}{v} [{name}] ours->orig {pairs}; coloured #{order.get(v, '?')} of {len(order)},"
+            why = f" ({how[v]})" if v in how else ""
+            print(f"  {cls_name}{v} [{name}] ours->orig {pairs}; coloured #{order.get(v, '?')} of {len(order)}{why},"
                   f" degree {degree}")
             if (cls_name, v) in defs:
                 print(f"      first set by: {defs[(cls_name, v)]}")
@@ -341,6 +573,22 @@ def main():
             if pick:
                 taken = pick.split(": taken", 1)[1]
                 print(f"      when coloured, taken:{taken}")
+        target = {v: cnt.most_common(1)[0][0] for (pc, v), cnt in votes.items() if pc == cls_name}
+        named = [(v, n) for kind, pc, v, n in numbers if kind == "local" and pc == cls_name]
+        named.sort(key=lambda vn: -vn[0])   # declaration order: the first declared has the highest number
+        if named:
+            print("  named locals, in declaration order (the first declared gets the highest number):")
+            for v, n in named:
+                rv = root(cls, v)
+                ours = cls["pick"].get(rv, "").rsplit("-> ", 1)[-1].split(" ")[0] if rv in cls["pick"] else "-"
+                orig = f"{cls_name}{target[rv]}" if rv in target else "?"
+                where = f"#{order[rv]}" if rv in order else "-"
+                mark = "" if ours == orig or orig == "?" else "   <- differs"
+                print(f"    {cls_name}{v:<4} {n:<20} coloured {where:<5} {how.get(rv, ''):<40} ours {ours:<4}"
+                      f" original {orig}{mark}")
+        if "--no-solve" not in flags:
+            solve_declarations(cls_name, cls, replays.get(cls_name, []), named, target, structure,
+                               "--exhaustive" in flags, source_blocks(unit, fn, named))
     if fixed:
         print("\nregisters that differ on fixed (non-virtual) registers or instructions made after colouring:")
         print("  " + ", ".join(f"{c}{u}->{c}{o} x{n}" for (c, u, o), n in fixed.most_common(12)))
