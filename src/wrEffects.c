@@ -300,9 +300,9 @@ void UpdateJetSkiWaterEffects(void) {
         dx = JetSkis[i].position.x - JetSkis[i].prevFramePosition.x;
         dz = JetSkis[i].position.z - JetSkis[i].prevFramePosition.z;
         JetSkiHorizSpeed[i] = sqrtf(dx * dx + dz * dz);
-        JetSkiTurnDot[i] = sJetSkiViewPosMtx[i][19][0][2] * JetSkiPrevSideDir[i].x +
-                           sJetSkiViewPosMtx[i][19][1][2] * JetSkiPrevSideDir[i].y +
-                           sJetSkiViewPosMtx[i][19][2][2] * JetSkiPrevSideDir[i].z;
+        JetSkiTurnDot[i] = sJetSkiViewPosMtx[i][BONE_JETSKI][0][2] * JetSkiPrevSideDir[i].x +
+                           sJetSkiViewPosMtx[i][BONE_JETSKI][1][2] * JetSkiPrevSideDir[i].y +
+                           sJetSkiViewPosMtx[i][BONE_JETSKI][2][2] * JetSkiPrevSideDir[i].z;
         if ((JetSkis[i].hullPoints[0].flags & 1) || (JetSkis[i].hullPoints[2].flags & 1)) {
             JetSkiFramesInAir[i] = 0;
         } else {
@@ -317,9 +317,9 @@ void UpdateJetSkiWaterEffects(void) {
         for (j = 0; j < NumHumanPlayers; j++) {
             JetSkiLodLastFrame[j][i] = lbl_806911E4[i];
         }
-        JetSkiPrevSideDir[i].x = sJetSkiViewPosMtx[i][19][0][0];
-        JetSkiPrevSideDir[i].y = sJetSkiViewPosMtx[i][19][1][0];
-        JetSkiPrevSideDir[i].z = sJetSkiViewPosMtx[i][19][2][0];
+        JetSkiPrevSideDir[i].x = sJetSkiViewPosMtx[i][BONE_JETSKI][0][0];
+        JetSkiPrevSideDir[i].y = sJetSkiViewPosMtx[i][BONE_JETSKI][1][0];
+        JetSkiPrevSideDir[i].z = sJetSkiViewPosMtx[i][BONE_JETSKI][2][0];
     }
 }
 
@@ -491,8 +491,8 @@ void UpdateJetSkiWakes(void) {
                 state[8].vel.x = WakeVtxStates[i][lbl_806911F0][8].vel.x + t * (nextState[8].vel.x - WakeVtxStates[i][lbl_806911F0][8].vel.x);
                 state[8].vel.z = WakeVtxStates[i][lbl_806911F0][8].vel.z + t * (nextState[8].vel.z - WakeVtxStates[i][lbl_806911F0][8].vel.z);
             } else {
-                PSMTXMultVec(sJetSkiViewPosMtx[i][19], &lbl_8016D698[0], &v[0]);
-                PSMTXMultVec(sJetSkiViewPosMtx[i][19], &lbl_8016D698[1], &v[8]);
+                PSMTXMultVec(sJetSkiViewPosMtx[i][BONE_JETSKI], &lbl_8016D698[0], &v[0]);
+                PSMTXMultVec(sJetSkiViewPosMtx[i][BONE_JETSKI], &lbl_8016D698[1], &v[8]);
             }
             for (k = 1, vtx = &v[1]; k < 8; k++, vtx++) {
                 if (k != 0 && k != 8) {
@@ -711,7 +711,7 @@ void UpdateJetSkiSprayParticles(void) {
             continue;
         }
         speed = JetSkiHorizSpeed[i];
-        mtx = sJetSkiViewPosMtx[i][19];
+        mtx = sJetSkiViewPosMtx[i][BONE_JETSKI];
         alpha = speed / 20.0f;
         if (alpha > 1.0f) {
             alpha = 1.0f;
@@ -955,9 +955,9 @@ void UpdateJetSkiSprayParticles(void) {
                     p->vel.y = 2.0f;
                     p->vel.z = 0.7f * (JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);
                     if (EndOfRacePhase == 3) {
-                        v.x = sJetSkiViewPosMtx[i][10][0][3] - p->pos.x;
-                        v.y = sJetSkiViewPosMtx[i][10][1][3] - p->pos.y;
-                        v.z = sJetSkiViewPosMtx[i][10][2][3] - p->pos.z;
+                        v.x = sJetSkiViewPosMtx[i][BONE_HEAD][0][3] - p->pos.x;
+                        v.y = sJetSkiViewPosMtx[i][BONE_HEAD][1][3] - p->pos.y;
+                        v.z = sJetSkiViewPosMtx[i][BONE_HEAD][2][3] - p->pos.z;
                         p->pos.x += 0.8f * (v.x * ABS(n - 4) / 4);
                         p->pos.y += 0.8f * (v.y * ABS(n - 4) / 4);
                         p->pos.z += 0.8f * (v.z * ABS(n - 4) / 4);
@@ -1226,7 +1226,7 @@ void UpdateJetSkiNozzleJet(void) {
         colors = NozzleColors[GameStateFrameCounter & 1][i][0];
         texCoords = NozzleTexCoords[GameStateFrameCounter & 1][i][0];
         for (k = 0; k < 3; k++, verts++) {
-            PSMTXMultVec(sJetSkiViewPosMtx[i][19], &lbl_8016D840[k], verts);
+            PSMTXMultVec(sJetSkiViewPosMtx[i][BONE_JETSKI], &lbl_8016D840[k], verts);
             colors[k].r = colors[k].g = colors[k].b = 255;
             if (JetSkiLodLastFrame[PlayerWindowToRender][i] != -1) {
                 if (JetSkis[i].throtte != 0) {

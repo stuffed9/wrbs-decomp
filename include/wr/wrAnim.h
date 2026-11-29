@@ -25,9 +25,9 @@ void InitRiderJointsFromPoseMaybe(s32 playerId, PoseSlot* slot, RiderJoint* join
 void WriteRiderJointsToPoseSlot(s32 playerId);
 void FinalizePoseSlotMaybe(s32 playerId, PoseSlot* slot);
 void ConstrainPoseSegmentLengthMaybe(JetSki* jetSki);
-void SolveArmElbowsMaybe(JetSki* jetSki, Vec* root, Vec* gripA, Vec* gripB);
-void PullTorsoWhenArmsOverstretchedMaybe(JetSki* jetSki);
-void PinHandToPoseAtLowSpeedMaybe(JetSki* jetSki);
+void SolveKneesMaybe(JetSki* jetSki, Vec* root, Vec* hipTargetA, Vec* hipTargetB);
+void LowerTorsoWhenLegsOverstretchedMaybe(JetSki* jetSki);
+void PinLeftFootToPoseAtLowSpeedMaybe(JetSki* jetSki);
 void UpdateAvgSpeedRingBuffer(s32 playerId);
 void ResetAvgSpeedRingBuffer(void);
 void BlendThreeKeyPosesToBoneMaybe(JetSki* jetSki, BoneFrame* out, AnimFrame* frame, AnimFrame* frameA, AnimFrame* frameB, f32 tA, f32 tB);

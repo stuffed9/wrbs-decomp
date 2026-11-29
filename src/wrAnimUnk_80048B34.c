@@ -32,7 +32,7 @@ extern f32 lbl_802BCA60[];
 RiderTables lbl_805A4640;
 Vec lbl_805A4880[8][4];
 
-// TODO: nonmatching, registers only: r6 and r7 swapped between `a` (track 13) and the address of unk1C.
+// TODO: nonmatching, registers only: r6 and r7 swapped between `a` (the left upper arm's track) and the address of unk1C.
 void ComputeRiderSegmentLengths(s32 playerId) {
     JetSki* jetSki;
     AnimData* anim;
@@ -61,15 +61,15 @@ void ComputeRiderSegmentLengths(s32 playerId) {
     lbl_805A4640.dims[skeleton].unk3C = lbl_8016DE48[playerId].unkC;
     lbl_805A4640.dims[skeleton].unk40 = lbl_8016DE48[playerId].unk10;
 
-    a = anim->tracks[10]->frames;
-    b = anim->tracks[9]->frames;
+    a = anim->tracks[BONE_HEAD]->frames;
+    b = anim->tracks[BONE_NECK]->frames;
     x = (1.0f / 16) * (a->pos[0] - b->pos[0]);
     y = (1.0f / 16) * (a->pos[1] - b->pos[1]);
     z = (1.0f / 16) * (a->pos[2] - b->pos[2]);
     lbl_805A4640.dims[skeleton].unk4 = sqrtf(x * x + y * y + z * z);
 
-    a = anim->tracks[13]->frames;
-    b = anim->tracks[16]->frames;
+    a = anim->tracks[BONE_LEFT_UPPER_ARM]->frames;
+    b = anim->tracks[BONE_RIGHT_UPPER_ARM]->frames;
     x = (1.0f / 16) * (a->pos[0] - b->pos[0]);
     y = (1.0f / 16) * (a->pos[1] - b->pos[1]);
     z = (1.0f / 16) * (a->pos[2] - b->pos[2]);
@@ -79,27 +79,27 @@ void ComputeRiderSegmentLengths(s32 playerId) {
     midX = (1.0f / 16) * (0.5f * (a->pos[0] + b->pos[0]));
     midY = (1.0f / 16) * (0.5f * (a->pos[1] + b->pos[1]));
     midZ = (1.0f / 16) * (0.5f * (a->pos[2] + b->pos[2]));
-    a = anim->tracks[9]->frames;
+    a = anim->tracks[BONE_NECK]->frames;
     x = (1.0f / 16) * a->pos[0] - midX;
     y = (1.0f / 16) * a->pos[1] - midY;
     z = (1.0f / 16) * a->pos[2] - midZ;
     lbl_805A4640.dims[skeleton].unk8 = sqrtf(x * x + y * y + z * z);
 
-    a = anim->tracks[8]->frames;
+    a = anim->tracks[BONE_CHEST]->frames;
     x = (1.0f / 16) * a->pos[0] - midX;
     y = (1.0f / 16) * a->pos[1] - midY;
     z = (1.0f / 16) * a->pos[2] - midZ;
     lbl_805A4640.dims[skeleton].unkC = sqrtf(x * x + y * y + z * z);
 
-    a = anim->tracks[8]->frames;
-    b = anim->tracks[7]->frames;
+    a = anim->tracks[BONE_CHEST]->frames;
+    b = anim->tracks[BONE_ABDOMEN]->frames;
     x = (1.0f / 16) * (a->pos[0] - b->pos[0]);
     y = (1.0f / 16) * (a->pos[1] - b->pos[1]);
     z = (1.0f / 16) * (a->pos[2] - b->pos[2]);
     lbl_805A4640.dims[skeleton].unk10 = sqrtf(x * x + y * y + z * z);
 
-    a = anim->tracks[2]->frames;
-    b = anim->tracks[5]->frames;
+    a = anim->tracks[BONE_LEFT_THIGH]->frames;
+    b = anim->tracks[BONE_RIGHT_THIGH]->frames;
     x = (1.0f / 16) * (a->pos[0] - b->pos[0]);
     y = (1.0f / 16) * (a->pos[1] - b->pos[1]);
     z = (1.0f / 16) * (a->pos[2] - b->pos[2]);
@@ -109,42 +109,42 @@ void ComputeRiderSegmentLengths(s32 playerId) {
     midX = (1.0f / 16) * (0.5f * (a->pos[0] + b->pos[0]));
     midY = (1.0f / 16) * (0.5f * (a->pos[1] + b->pos[1]));
     midZ = (1.0f / 16) * (0.5f * (a->pos[2] + b->pos[2]));
-    a = anim->tracks[6]->frames;
+    a = anim->tracks[BONE_PELVIS]->frames;
     x = (1.0f / 16) * a->pos[0] - midX;
     y = (1.0f / 16) * a->pos[1] - midY;
     z = (1.0f / 16) * a->pos[2] - midZ;
     lbl_805A4640.dims[skeleton].unk14 = sqrtf(x * x + y * y + z * z);
 
-    a = anim->tracks[13]->frames;
-    b = anim->tracks[12]->frames;
+    a = anim->tracks[BONE_LEFT_UPPER_ARM]->frames;
+    b = anim->tracks[BONE_LEFT_FOREARM]->frames;
     x = (1.0f / 16) * (a->pos[0] - b->pos[0]);
     y = (1.0f / 16) * (a->pos[1] - b->pos[1]);
     z = (1.0f / 16) * (a->pos[2] - b->pos[2]);
     lbl_805A4640.dims[skeleton].unk20 = sqrtf(x * x + y * y + z * z);
 
-    a = anim->tracks[12]->frames;
-    b = anim->tracks[11]->frames;
+    a = anim->tracks[BONE_LEFT_FOREARM]->frames;
+    b = anim->tracks[BONE_LEFT_HAND]->frames;
     x = (1.0f / 16) * (a->pos[0] - b->pos[0]);
     y = (1.0f / 16) * (a->pos[1] - b->pos[1]);
     z = (1.0f / 16) * (a->pos[2] - b->pos[2]);
     lbl_805A4640.dims[skeleton].unk24 = sqrtf(x * x + y * y + z * z);
 
-    a = anim->tracks[2]->frames;
-    b = anim->tracks[1]->frames;
+    a = anim->tracks[BONE_LEFT_THIGH]->frames;
+    b = anim->tracks[BONE_LEFT_SHIN]->frames;
     x = (1.0f / 16) * (a->pos[0] - b->pos[0]);
     y = (1.0f / 16) * (a->pos[1] - b->pos[1]);
     z = (1.0f / 16) * (a->pos[2] - b->pos[2]);
     lbl_805A4640.dims[skeleton].unk2C = sqrtf(x * x + y * y + z * z);
 
-    a = anim->tracks[1]->frames;
-    b = anim->tracks[0]->frames;
+    a = anim->tracks[BONE_LEFT_SHIN]->frames;
+    b = anim->tracks[BONE_LEFT_FOOT]->frames;
     x = (1.0f / 16) * (a->pos[0] - b->pos[0]);
     y = (1.0f / 16) * (a->pos[1] - b->pos[1]);
     z = (1.0f / 16) * (a->pos[2] - b->pos[2]);
     lbl_805A4640.dims[skeleton].unk30 = sqrtf(x * x + y * y + z * z);
 
-    a = anim->tracks[17]->frames;
-    b = anim->tracks[18]->frames;
+    a = anim->tracks[BONE_HANDLEBAR]->frames;
+    b = anim->tracks[BONE_STEERING_COLUMN]->frames;
     x = (1.0f / 16) * (a->pos[0] - b->pos[0]);
     y = (1.0f / 16) * (a->pos[1] - b->pos[1]);
     z = (1.0f / 16) * (a->pos[2] - b->pos[2]);
@@ -176,7 +176,7 @@ void ComputeRiderSegmentLengths(s32 playerId) {
 }
 
 // TODO: nonmatching, the first block's z gets y, unk34 and 1 / 127 in f3 to f5 in another order, which also moves
-// the scheduling of the second and last blocks. Reading anim->tracks[0]->frames->dir[1] again instead of bone->dir[1]
+// the scheduling of the second and last blocks. Reading anim->tracks[BONE_LEFT_FOOT]->frames->dir[1] again instead of bone->dir[1]
 // fixes the colours (12 wrong lines left) but reloads the pointer, which the original doesn't; the order of the f32
 // declarations changes nothing.
 void ComputeRiderRestOffsetsMaybe(s32 playerId) {
@@ -193,8 +193,8 @@ void ComputeRiderRestOffsetsMaybe(s32 playerId) {
     jetSki = &JetSkis[playerId];
     skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
     anim = RiderAnimSets[skeleton][0];
-    bone = anim->tracks[0]->frames;
-    rootTrack = anim->tracks[19];
+    bone = anim->tracks[BONE_LEFT_FOOT]->frames;
+    rootTrack = anim->tracks[BONE_JETSKI];
     root = rootTrack->frames;
     x = (1.0f / 16) * (bone->pos[0] - root->pos[0]);
     y = (1.0f / 16) * (bone->pos[1] - root->pos[1]);
@@ -202,7 +202,7 @@ void ComputeRiderRestOffsetsMaybe(s32 playerId) {
     lbl_805A4880[jetSki->character][0].x = z;
     lbl_805A4880[jetSki->character][0].y = x;
     lbl_805A4880[jetSki->character][0].z = y + (1.0f / 127) * (bone->dir[1] * lbl_805A4640.dims[skeleton].unk34);
-    bone = anim->tracks[3]->frames;
+    bone = anim->tracks[BONE_RIGHT_FOOT]->frames;
     root = rootTrack->frames;
     x = (1.0f / 16) * (bone->pos[0] - root->pos[0]);
     y = (1.0f / 16) * (bone->pos[1] - root->pos[1]);
@@ -210,7 +210,7 @@ void ComputeRiderRestOffsetsMaybe(s32 playerId) {
     lbl_805A4880[jetSki->character][1].x = z;
     lbl_805A4880[jetSki->character][1].y = x;
     lbl_805A4880[jetSki->character][1].z = y + (1.0f / 127) * (bone->dir[1] * lbl_805A4640.dims[skeleton].unk34);
-    bone = anim->tracks[6]->frames;
+    bone = anim->tracks[BONE_PELVIS]->frames;
     root = rootTrack->frames;
     x = (1.0f / 16) * (bone->pos[0] - root->pos[0]);
     y = (1.0f / 16) * (bone->pos[1] - root->pos[1]);
@@ -218,7 +218,7 @@ void ComputeRiderRestOffsetsMaybe(s32 playerId) {
     lbl_805A4880[jetSki->character][2].x = z;
     lbl_805A4880[jetSki->character][2].y = x;
     lbl_805A4880[jetSki->character][2].z = y;
-    bone = anim->tracks[18]->frames;
+    bone = anim->tracks[BONE_STEERING_COLUMN]->frames;
     root = rootTrack->frames;
     x = (1.0f / 16) * (bone->pos[0] - root->pos[0]);
     y = (1.0f / 16) * (bone->pos[1] - root->pos[1]);

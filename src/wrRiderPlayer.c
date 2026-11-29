@@ -204,7 +204,7 @@ void RiderUpdateCapsized(JetSki* jetSki, s32 playerId) {
         AddTurboMeter(playerId, 0);
         SetRiderAnim(playerId, ANIM_FALLEN, 0, 0, 1.0f);
         jetSki->setRiderStateFunc(jetSki, 9);
-        for (joint = &jetSki->riderJoints[20]; joint >= jetSki->riderJoints; joint--) {
+        for (joint = &jetSki->riderJoints[JOINT_RIGHT_TOE]; joint >= jetSki->riderJoints; joint--) {
             joint->delta.x *= 0.8f;
             joint->delta.z *= 0.8f;
             if (joint->delta.y < 0.0f && jetSki->upDir.y > 0.6f) {
@@ -408,7 +408,7 @@ void RiderUpdateFallen(JetSki* jetSki, s32 playerId) {
             jetSki->getUpHoldTimerMaybe--;
         }
     } else if (jetSki->fallenRecoveryCounter < 0) {
-        if (jetSki->riderJoints[4].pos.y < CurrentWaterLevel) {
+        if (jetSki->riderJoints[JOINT_PELVIS].pos.y < CurrentWaterLevel) {
             jetSki->fallenRecoveryCounter = 0;
         }
     } else {
@@ -421,7 +421,7 @@ void RiderUpdateFallen(JetSki* jetSki, s32 playerId) {
                        (((jetSki->fallenRecoveryCounter >= lbl_8069086E && jetSki->numSubmergedHullPoints >= 8) &&
                          jetSki->curSpeed < KMH_TO_UNITS(15.0f)) ||
                         jetSki->fallenRecoveryCounter >= lbl_80690870[0])) {
-            for (joint = &jetSki->riderJoints[20]; joint >= jetSki->riderJoints; joint--) {
+            for (joint = &jetSki->riderJoints[JOINT_RIGHT_TOE]; joint >= jetSki->riderJoints; joint--) {
                 joint->delta.x = joint->delta.y = joint->delta.z = 0.0f;
             }
             if (jetSki->getUpStruggleFlagMaybe == 2) {
@@ -482,7 +482,7 @@ void RiderUpdateCrash(JetSki* jetSki, s32 playerId) {
         } else if (--jetSki->crashPendingMaybe == 0 || jetSki->diveState) {
             SetRiderAnim(playerId, ANIM_HOLD_ON, 0, 1, 1.0f);
             jetSki->setRiderStateFunc(jetSki, 11);
-            for (joint = &jetSki->riderJoints[20]; joint >= jetSki->riderJoints; joint--) {
+            for (joint = &jetSki->riderJoints[JOINT_RIGHT_TOE]; joint >= jetSki->riderJoints; joint--) {
                 joint->delta.x *= 0.8f;
                 joint->delta.z *= 0.8f;
                 if (joint->delta.y < 0.0f && jetSki->upDir.y > 0.6f) {
@@ -574,24 +574,24 @@ void RiderStuntAnimFrame(JetSki* jetSki, s32 playerId, s32 frame) {
     if (anim == ANIM_STANDING) {
         if (frame == lbl_802BCD20[jetSki->character][10]) {
             jetSki->animFrame = frame;
-            for (joint = &jetSki->riderJoints[20]; joint >= jetSki->riderJoints; joint--) {
+            for (joint = &jetSki->riderJoints[JOINT_RIGHT_TOE]; joint >= jetSki->riderJoints; joint--) {
                 joint->mode = 1;
             }
             jetSki->simulateHandlebar = TRUE;
-            jetSki->riderJoints[8].mode = 2;
-            jetSki->riderJoints[16].mode = 3;
-            jetSki->riderJoints[20].mode = 0;
-            jetSki->riderJoints[19].mode = 0;
-            jetSki->riderJoints[12].mode = 0;
-            jetSki->riderJoints[11].mode = 0;
-            jetSki->riderJoints[7].mode = 0;
-            jetSki->riderJoints[15].mode = 0;
+            jetSki->riderJoints[JOINT_LEFT_FINGERS].mode = 2;
+            jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode = 3;
+            jetSki->riderJoints[JOINT_RIGHT_TOE].mode = 0;
+            jetSki->riderJoints[JOINT_RIGHT_ANKLE].mode = 0;
+            jetSki->riderJoints[JOINT_LEFT_TOE].mode = 0;
+            jetSki->riderJoints[JOINT_LEFT_ANKLE].mode = 0;
+            jetSki->riderJoints[JOINT_LEFT_WRIST].mode = 0;
+            jetSki->riderJoints[JOINT_RIGHT_WRIST].mode = 0;
         } else if (frame == lbl_802BCD20[jetSki->character][10] + 1) {
             if (RaceContexts[playerId].raceFinished || RaceContexts[playerId].retireStatus) {
                 jetSki->animFrame = frame;
             } else if (jetSki->input.stickY < 35) {
                 jetSki->simulateHandlebar = FALSE;
-                for (joint = &jetSki->riderJoints[20]; joint >= jetSki->riderJoints; joint--) {
+                for (joint = &jetSki->riderJoints[JOINT_RIGHT_TOE]; joint >= jetSki->riderJoints; joint--) {
                     joint->mode = 0;
                 }
                 if (jetSki->input.stickY < -35) {

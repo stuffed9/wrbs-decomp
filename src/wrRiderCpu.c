@@ -270,7 +270,7 @@ void RiderUpdateCapsizedCpu(JetSki* jetSki, s32 playerId) {
     if (jetSki->capsizeTimerMaybe != 0 && --jetSki->capsizeTimerMaybe == 0) {
         SetRiderAnim(playerId, ANIM_FALLEN, 0, 0, 1.0f);
         jetSki->setRiderStateFunc(jetSki, 6);
-        for (joint = &jetSki->riderJoints[20]; joint >= jetSki->riderJoints; joint--) {
+        for (joint = &jetSki->riderJoints[JOINT_RIGHT_TOE]; joint >= jetSki->riderJoints; joint--) {
             joint->delta.x *= 0.8f;
             joint->delta.z *= 0.8f;
             if (joint->delta.y < 0.0f && jetSki->upDir.y > 0.6f) {
@@ -288,7 +288,7 @@ void RiderUpdateFallenCpu(JetSki* jetSki, s32 playerId) {
     PAD_STACK(4);
 
     if (jetSki->fallenRecoveryCounter < 0) {
-        if (jetSki->riderJoints[4].pos.y < CurrentWaterLevel) {
+        if (jetSki->riderJoints[JOINT_PELVIS].pos.y < CurrentWaterLevel) {
             jetSki->fallenRecoveryCounter = 0;
         }
     } else {
@@ -298,7 +298,7 @@ void RiderUpdateFallenCpu(JetSki* jetSki, s32 playerId) {
                           jetSki->curSpeed < KMH_TO_UNITS(15.0f)) ||
                          jetSki->fallenRecoveryCounter >= lbl_80690870[0])) ||
                        jetSki->fallenRecoveryCounter >= lbl_80690870[0] * 2) {
-            for (joint = &jetSki->riderJoints[20]; joint >= jetSki->riderJoints; joint--) {
+            for (joint = &jetSki->riderJoints[JOINT_RIGHT_TOE]; joint >= jetSki->riderJoints; joint--) {
                 joint->delta.x = joint->delta.y = joint->delta.z = 0.0f;
             }
             jetSki->getUpStruggleFlagMaybe = 0;
@@ -326,7 +326,7 @@ void RiderUpdateCrashCpu(JetSki* jetSki, s32 playerId) {
         if (--jetSki->crashPendingMaybe == 0 || jetSki->diveState) {
             SetRiderAnim(playerId, ANIM_HOLD_ON, 0, 1, 1.0f);
             jetSki->setRiderStateFunc(jetSki, 8);
-            for (joint = &jetSki->riderJoints[20]; joint >= jetSki->riderJoints; joint--) {
+            for (joint = &jetSki->riderJoints[JOINT_RIGHT_TOE]; joint >= jetSki->riderJoints; joint--) {
                 joint->delta.x *= 0.8f;
                 joint->delta.z *= 0.8f;
                 if (joint->delta.y < 0.0f && jetSki->upDir.y > 0.6f) {

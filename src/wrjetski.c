@@ -397,9 +397,9 @@ void ApplyForcesAndStepJetSkiPhysics(s32 racer) {
     ADD_HULL_VEL(2, x, y, z);
     ADD_HULL_VEL(0, x, y, z);
     if (0.0f != jetSki->stickPitchTorque) {
-        x = jetSki->riderJoints[4].pos.x - jetSki->position.x;
-        y = jetSki->riderJoints[4].pos.y - jetSki->position.y;
-        z = jetSki->riderJoints[4].pos.z - jetSki->position.z;
+        x = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;
+        y = jetSki->riderJoints[JOINT_PELVIS].pos.y - jetSki->position.y;
+        z = jetSki->riderJoints[JOINT_PELVIS].pos.z - jetSki->position.z;
         s = x * jetSki->forwardDir.x + y * jetSki->forwardDir.y + z * jetSki->forwardDir.z;
         x -= s * jetSki->forwardDir.x;
         y -= s * jetSki->forwardDir.y;
@@ -1769,7 +1769,7 @@ void UpdateJetSkiAfterMove(s32 racer) {
     jetSki->riderHeadUnderwater = FALSE;
     if (jetSki->anim == ANIM_FALLEN || jetSki->anim == ANIM_SAD || jetSki->anim == ANIM_RETIRE) {
         jetSki->riderHeadUnderwater =
-            jetSki->riderJoints[4].pos.y - (CurrentWaterLevel + GetWaveHeightAt(jetSki->riderJoints[4].pos.x, jetSki->riderJoints[4].pos.z)) <
+            jetSki->riderJoints[JOINT_PELVIS].pos.y - (CurrentWaterLevel + GetWaveHeightAt(jetSki->riderJoints[JOINT_PELVIS].pos.x, jetSki->riderJoints[JOINT_PELVIS].pos.z)) <
             0.0f;
     }
     if (TransitionStateMaybe == -1) {

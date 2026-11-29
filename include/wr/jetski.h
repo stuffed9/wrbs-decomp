@@ -109,6 +109,65 @@ typedef struct RiderJoint {
     Vec delta; // 0x1C
 } RiderJoint;
 
+// fabricated names. The bones of a PoseSlot, which are also the tracks of a rider animation.
+// A bone starts at its pos and points along its dir to the next joint down the limb.
+// Left and right are the rider's, checked in Dolphin.
+typedef enum RiderBone {
+    BONE_LEFT_FOOT = 0, // ankle to toe
+    BONE_LEFT_SHIN = 1,
+    BONE_LEFT_THIGH = 2,
+    BONE_RIGHT_FOOT = 3,
+    BONE_RIGHT_SHIN = 4,
+    BONE_RIGHT_THIGH = 5,
+    BONE_PELVIS = 6, // points to the middle of the hips
+    BONE_ABDOMEN = 7, // the pelvis to JOINT_SPINE, short
+    BONE_CHEST = 8, // JOINT_SPINE to the neck, the shoulders hang from it
+    BONE_NECK = 9,
+    BONE_HEAD = 10, // points where the rider looks
+    BONE_LEFT_HAND = 11, // wrist to fingers
+    BONE_LEFT_FOREARM = 12,
+    BONE_LEFT_UPPER_ARM = 13,
+    BONE_RIGHT_HAND = 14,
+    BONE_RIGHT_FOREARM = 15,
+    BONE_RIGHT_UPPER_ARM = 16,
+    BONE_HANDLEBAR = 17, // points from the right grip to the left grip
+    BONE_STEERING_COLUMN = 18, // from the front of the jetski up to the handlebar
+    BONE_JETSKI = 19,
+    NUM_RIDER_BONES = 20
+} RiderBone;
+
+// fabricated names. The joints of JetSki.riderJoints, the points of the rider's ragdoll.
+typedef enum RiderJointId {
+    JOINT_HEAD_FRONT = 0, // a point in front of the face, along BONE_HEAD
+    JOINT_HEAD = 1, // the top of the neck
+    JOINT_NECK = 2, // the bottom of the neck
+    JOINT_SPINE = 3, // between BONE_ABDOMEN and BONE_CHEST
+    JOINT_PELVIS = 4,
+    JOINT_LEFT_SHOULDER = 5,
+    JOINT_LEFT_ELBOW = 6,
+    JOINT_LEFT_WRIST = 7,
+    JOINT_LEFT_FINGERS = 8, // the end of BONE_LEFT_HAND, mode 2 when it holds the grip
+    JOINT_LEFT_HIP = 9,
+    JOINT_LEFT_KNEE = 10,
+    JOINT_LEFT_ANKLE = 11,
+    JOINT_LEFT_TOE = 12, // the end of BONE_LEFT_FOOT
+    JOINT_RIGHT_SHOULDER = 13,
+    JOINT_RIGHT_ELBOW = 14,
+    JOINT_RIGHT_WRIST = 15,
+    JOINT_RIGHT_FINGERS = 16, // mode 3 when it holds the grip
+    JOINT_RIGHT_HIP = 17,
+    JOINT_RIGHT_KNEE = 18,
+    JOINT_RIGHT_ANKLE = 19,
+    JOINT_RIGHT_TOE = 20,
+    JOINT_JETSKI = 21,
+    JOINT_STEERING_COLUMN = 22, // its bottom, at the front of the jetski
+    JOINT_HANDLEBAR = 23,
+    JOINT_LEFT_GRIP = 24,
+    JOINT_RIGHT_GRIP = 25,
+    JOINT_JETSKI_FRONT = 26, // 10 units ahead of JOINT_JETSKI
+    NUM_RIDER_JOINTS = 27
+} RiderJointId;
+
 typedef struct JetSkiCollisionProbes {
     Vec pos; // 0x0
     Vec vel; // 0xC
@@ -157,7 +216,7 @@ typedef struct JetSki {
     HullConstraint hullConstraints[66]; // 0x300
     f32 hullConstraintRestLen[66]; // 0x618
     f32 baseStationFactorsMaybe[12]; // 0x720
-    RiderJoint riderJoints[27]; // 0x750
+    RiderJoint riderJoints[NUM_RIDER_JOINTS]; // 0x750
     RiderJointLink riderLinks[24]; // 0xB88
     PlayerInput input; // 0xCA8
     u8 unkCB2[2]; // 0xCB2
