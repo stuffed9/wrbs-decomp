@@ -61,6 +61,39 @@ Reading it:
 - The full report is in `build/GWRE01/explain/<unit>.<fn>.txt`.
   The mapping to the original works only where the structure matches; with structural differences, fix those first (`func_diff.py`).
 
+## Reversing the compiler's decisions
+
+`tools/mwcc_whatif.py <unit> <fn>` finds the compiler decision where our code and the original's part ways.
+The explain compiler logs the decisions it makes in the function, then the tool compiles once per decision with that one reversed (in parallel, a few seconds for most functions) and lists the reversals that bring the diff closer to the original.
+Every reversal keeps the code correct, so one that matches says what the original compiler did differently; it doesn't give the source.
+
+| Kind | The compiler's decision | Reversed |
+|---|---|---|
+| `cse` | IR optimizer: an expression reuses the value of an earlier identical one | computed again |
+| `copyprop`, `exprprop` | IR optimizer: a read of a variable replaced by the value or expression last assigned to it | the variable is read |
+| `vn` | backend value numbering: an instruction removed because its value is already in a register (an `mr` may replace it) | kept |
+| `bcopy` | backend copy propagation: the uses of an `mr` read its source, and the `mr` goes | kept |
+| `hoist` | loop code motion: a loop-invariant instruction moved before the loop | left in the loop |
+| `coalesce` | register allocation: a copy merged, or kept because it is outside the coalesce window | the other way |
+| `sched` | the scheduler issues one ready instruction before the others | the runner-up first (`--alts`: each other one) |
+
+| Command | What it does |
+|---|---|
+| `mwcc_whatif.py <unit> <fn>` | Tries every reversal, lists the ones that lower the count, `MATCH` for one that matches |
+| `--greedy` | Keeps the best reversal and searches again, until it matches or nothing helps: for two or more decisions |
+| `--show <kind>#<n>,...` | Compiles with those reversals and prints the diff, like `func_diff.py` |
+| `--list` | Lists the decisions only |
+| `--kinds cse,vn` | Only these kinds |
+| `--with <kind>#<n>,...` | Applies these reversals in every run (numbers after a reversal can shift: list them again with `--list --with`) |
+
+Reading it:
+
+- Decisions are numbered per kind in the order the compiler makes them; lines are source lines of `src/<unit>.c` (or of the header an inlined function comes from).
+  Registers in the descriptions are virtual (32 and up) before colouring.
+- A reversal is a target, not a fix: find a source spelling that makes the compiler decide that way by itself.
+  For a `cse` or `vn`, what makes the second computation differ from the first (a cast, another type, an assignment in between); for a `sched`, the reason given is the test of `select_ready_coloring_node` (`Scheduler.c`) that decided, and "tie: it came first before scheduling" means the order of the instructions before scheduling, which follows the source.
+- A reversal that matches only with registers masked (the second count is 0) shows the structure; the registers then follow from colouring (`mwcc_explain.py`).
+
 ## Data and libraries
 
 | Tool | What it does |
