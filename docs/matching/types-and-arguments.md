@@ -60,6 +60,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `int StartingGrid[]` for `StartingGrid[i] = i;` (InitRaceProgressAndScores) and `AddTurboMeter(int racer, ...)` for `AddTurboMeter(i, 15);` (UpdatePassiveTurboRecharge, 1 wrong line to 0); a `(s32)i` cast changed nothing, an `(int)i` cast also matched.
   The same split shows in an inline: an `extsh` of an `s16` parameter and a new `mulli`/`add` for `&Array[player]` inside the inlined body, where ours reuses the caller's `&Array[player]`, is an `int` parameter, which the CSE doesn't merge with the caller's `s32` index.
   Seen here: `SetTurboMeter(int player, ...)` inlined into UpdatePlayerRaceProgress, whose `ctx = &RaceContexts[player]` ours shared (the 3 differing lines of the call to 0, every other caller unchanged in structure).
+  The same holds for an `s16` local passed to a call and then used in `int` arithmetic: the original's `extsh rT, rV; mr r5, rT` before the call, with `rT` reused by `rowY - 8` and `rowY + 8` in later blocks, means an `int` parameter; an `s32` one gives `extsh r5, rV` at the call and another `extsh` at each later use.
+  Seen here: `DrawSpriteTinted(Sprite*, int x, int y)` took DrawChampionshipDayWeatherTable and its two fade variants from 63, 92 and 114 wrong lines to 39, 68 and 69, with no change in the other callers.
 - **`fctiwz` going straight into a `u16` argument, with no `clrlwi`**: pass the float expression and let the parameter convert it.
   Seen here: `(s32)(x)` before a `u16` parameter adds a `clrlwi`; dropping the cast matches (UpdateSoundSpatialization, 95.40% back to 95.89%).
 - **A `li r3, 0` scheduled into unrelated code before a `bl`, with `r3` not read before the call, is an argument**, even when the callee ignores it.
@@ -70,6 +72,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `if ((WaveBGFadeAlpha -= 0x10) < -0x10)` (WaveBGUpdateWaves, 8 wrong lines to 5); a separate statement before the `if` reloads with `lha`.
 - **`extsh rT, rV; sth rT` of a value loaded with `lha`, in a swap, is a `u32` temporary.**
   Seen here: `tmp = a[j]; a[j] = a[i]; a[i] = tmp;` on `s16` arrays gave the original's `extsh` before the last store with `u32 tmp`, and none with `s32`, `s16` or `u16` (DrawRacersBehindIndicatorsHUD, 6 wrong lines to 0).
+- **`extsh rT, rV; sth rT` restoring a saved `s32` copy of an `s16` global, where ours stores `rV` bare, means the copy's definition was not the `lha` itself.**
+  Constant propagation turns `extsh` into `mr` when the register's only reaching definition is an `lha` or an `extsh` (`GetKind` in `ConstantPropagation.c`), so the original's copy came from a CSE temp: the global was read twice, once into the copy and once in the next statement.
+  Seen here: `prev = WeatherOrRaceIndex; ... WeatherOrRaceIndex = WeatherOrRaceIndex + dir;` kept the `extsh` at the later `WeatherOrRaceIndex = prev;`, where `+=` (a single read) dropped it (CourseSelectCycleWeather, 2 wrong lines to 0); `mwcc_whatif.py` showed it as a kept `mr`.
 - **A mask that the value already fits in can cost a `clrlwi` later**: with a `u16 mid`, `u16 main = (mid >> 6) & 0x3FF` gave `clrlslwi r0, r0, 16, 2` at a later index, and `s32 main = mid >> 6` gave the original's `slwi` (DataInsertMacro, 1 wrong line to 0; its sibling functions keep the `& 0x3FF` and match).
 - **`clrlwi. rV, r0, 16` (the low half tested at once in the variable's register), where ours has `clrlwi r0, r0, 16; mr. rV, r0`, is `x = arg & 0xFFFF;`, not `x = (u16)arg;`.**
   Seen here: `s32 character = arg & 0xFFFF; if (character < 0) ...` (LoadSoundStateStack, 21 to 18 in `try_variants.py`), in a function that tests the high half as `arg & 0xFFFF0000`.

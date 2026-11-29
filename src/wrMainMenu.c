@@ -4373,8 +4373,6 @@ s32 HasUnlockedCourseVariantForWeatherMaybe(s32 course) {
     return 0;
 }
 
-// TODO: 2 lines: the original sign-extends prev again (extsh) before it restores it. An s16 `prev`, an s16
-// `tries` and a `(s16)prev` cast don't give it.
 void CourseSelectCycleWeather(s16 dir) {
     s32 prev;
     CourseSelectDifficultyState* state;
@@ -4383,7 +4381,7 @@ void CourseSelectCycleWeather(s16 dir) {
     tries = 0;
     prev = WeatherOrRaceIndex;
     state = &CourseSelectStates[GameKind.difficulty];
-    WeatherOrRaceIndex += dir;
+    WeatherOrRaceIndex = WeatherOrRaceIndex + dir;
     WeatherOrRaceIndex = WeatherOrRaceIndex < 0 ? 4 : WeatherOrRaceIndex;
     WeatherOrRaceIndex = WeatherOrRaceIndex > 4 ? 0 : WeatherOrRaceIndex;
     while (!IsWeatherAvailableForCourse(CourseMenuOrder[state->courseSelection], WeatherOrRaceIndex)) {
@@ -5401,8 +5399,9 @@ void DrawStuntModeCourseSelectBestRecord(void) {
     DrawTextCenteredX(410, 108, 0xFFE785FF, str);
 }
 
-// TODO: 63 lines off: the original keeps only pointsX on the stack and reloads 42 as a constant in the second
-// loop, where ours spills frameX too; rewrite_search only found type changes with no support (iconX s16).
+// TODO: 5 lines off (2 with registers masked): in the second loop's setup the original issues the `lis` of
+// 0x166782FF before iconX = 118; the orders of the setup statements and mwcc_whatif found nothing.
+// `u8 _[4]` stands for an unused 4-byte local that the original has above `waves`, like the two fade variants.
 // The championship's day table: one row per race with its weather, the points of the races run so far, the
 // selected race's waves and title, the total and the points needed to qualify.
 void DrawChampionshipDayWeatherTable(void) {
@@ -5415,6 +5414,7 @@ void DrawChampionshipDayWeatherTable(void) {
     s32 frameX;
     s32 labelX;
     s32 pointsX;
+    u8 _[4];
     s16 waves;
     s16 weather;
     char buf[48];
@@ -5422,10 +5422,10 @@ void DrawChampionshipDayWeatherTable(void) {
 
     total = 0;
     SetFont(8);
+    pointsX = 159;
     iconX = 136;
     frameX = 42;
     labelX = 43;
-    pointsX = 159;
     weatherY = DayTableFirstWeatherY[GameKind.difficulty];
     frameY = DayTableFirstFrameY[GameKind.difficulty];
     rowY = DayTableFirstRowY[GameKind.difficulty];
@@ -5480,6 +5480,7 @@ void DrawChampionshipDayWeatherTable(void) {
     frameY = DayTableFirstFrameY[GameKind.difficulty];
     rowY = DayTableFirstRowY[GameKind.difficulty];
     iconX = 118;
+    frameX = 42;
     for (i = 0; i < NumCoursesForMode; i++, weatherY += 38, frameY += 38, rowY += 38) {
         GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);
         if (i == WeatherOrRaceIndex) {
@@ -5545,12 +5546,13 @@ void DrawChampionshipDayWeatherTable(void) {
     }
 }
 
-// TODO: 92 lines off: MenuPulseColor gives the original's frame, but the original spills x, pointsX, frameX and
-// two colors to the stack in another order and schedules the loop setup differently (see DrawChampionshipDayWeatherTable).
+// TODO: 42 lines off, all in the first loop's setup: the original issues the `lis` of lbl_80631DFC before the
+// GameKind.difficulty chain, which our scheduler takes as the critical path (mwcc_whatif). The orders of the setup
+// statements didn't fix it (frameX first: 46, structure worse), nor iconX as s16 (37, no evidence for it).
+// `step` gives the original's unused slot above x, as in the weather fade-ins (DrawStuntModeCourseSelectWeatherFadeIn).
 // DrawChampionshipDayWeatherTable while the course select fades in: the left column slides in and the
 // points fade in.
 void DrawChampionshipDayWeatherTableFadeIn(void) {
-    s32 x;
     s32 total;
     s16 i;
     s16 weatherY;
@@ -5560,17 +5562,20 @@ void DrawChampionshipDayWeatherTableFadeIn(void) {
     s32 frameX;
     s32 labelX;
     s32 pointsX;
+    s32 x;
+    s32 step;
     s16 waves;
     s16 weather;
     char buf[48];
     s32 left;
 
+    total = 0;
     if (CharToCourseTransitionVal < 80.0f) {
-        x = WeatherIconSlideX[(s32)CharToCourseTransitionVal - 70];
+        step = (s32)CharToCourseTransitionVal;
+        x = WeatherIconSlideX[step - 70];
     } else {
         x = 0;
     }
-    total = 0;
     SetFont(8);
     iconX = x + 136;
     frameX = x + 42;
@@ -5638,7 +5643,10 @@ void DrawChampionshipDayWeatherTableFadeIn(void) {
         if (i == WeatherOrRaceIndex) {
             CurrentMenuSpritePtr->descriptor = 90;
             DrawSpriteUntinted(CurrentMenuSpritePtr, frameX, frameY);
-            CurrentMenuSpritePtr->color1 = MenuPulseColor();
+            CurrentMenuSpritePtr->color1 =
+                ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
+                ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
+                ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
             if (WeatherOrRaceIndex == NumCoursesForMode - 1) {
                 CurrentMenuSpritePtr->descriptor = 28;
             } else {
@@ -5701,11 +5709,13 @@ void DrawChampionshipDayWeatherTableFadeIn(void) {
     }
 }
 
-// TODO: 114 lines off, as DrawChampionshipDayWeatherTableFadeIn.
+// TODO: 42 lines off, the same loop setup scheduling as DrawChampionshipDayWeatherTableFadeIn.
+// `u8 _[4]` stands for the unused 4-byte local above `waves`, as in DrawChampionshipDayWeatherTable.
+// `step = t; if (10 - step < 0)` matches too (t's slot, the two conversions), but DrawWeatherSelectorFadeOut,
+// with the same slide code, has no slot for t.
 // DrawChampionshipDayWeatherTable while the course select fades out: the left column slides out and the
 // points fade out.
 void DrawChampionshipDayWeatherTableFadeOut(void) {
-    s32 x;
     f32 t;
     s32 total;
     s16 i;
@@ -5716,12 +5726,15 @@ void DrawChampionshipDayWeatherTableFadeOut(void) {
     s32 frameX;
     s32 labelX;
     s32 pointsX;
+    s32 x;
+    u8 _[4];
     s16 waves;
     s16 weather;
     char buf[48];
     s32 left;
     s32 step;
 
+    total = 0;
     if (CharToCourseTransitionVal > 60.0f) {
         t = CharToCourseTransitionVal - 60.0f;
         step = (s32)t;
@@ -5733,7 +5746,6 @@ void DrawChampionshipDayWeatherTableFadeOut(void) {
     } else {
         x = 0;
     }
-    total = 0;
     SetFont(8);
     iconX = x + 136;
     frameX = x + 42;
@@ -5801,7 +5813,10 @@ void DrawChampionshipDayWeatherTableFadeOut(void) {
         if (i == WeatherOrRaceIndex) {
             CurrentMenuSpritePtr->descriptor = 90;
             DrawSpriteUntinted(CurrentMenuSpritePtr, frameX, frameY);
-            CurrentMenuSpritePtr->color1 = MenuPulseColor();
+            CurrentMenuSpritePtr->color1 =
+                ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
+                ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
+                ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
             if (WeatherOrRaceIndex == NumCoursesForMode - 1) {
                 CurrentMenuSpritePtr->descriptor = 28;
             } else {
@@ -6183,51 +6198,37 @@ static inline void GetStuntModeCourseEnv(s16* waves, s16* weather) {
 }
 
 // TODO: the frames of the six weather fade functions are 0x20 bytes bigger than ours (the original's float
-// conversion temps are at 0x30), and no local here explains it: PAD_STACK(0x20) stands in for it.
-// PAD_STACK(0x1c) gives the same frame, so 7 or 8 dead 4-byte objects are missing.
-// The Exhibition pair pins the layout: `u8 _[2..8]` declared first and PAD_STACK(0x1a) last match it, so the
-// original has 2 to 8 bytes above waves and exactly 0x1a below weather.
-// The originals have at least 16 statements too: ours of DrawExhibitionCourseSelectWeatherFadeIn has 15, and
-// DrawExhibitionCourseSelectFadeIn auto-inlines it where the original calls it.
-// Named constants don't explain it: in DrawExhibitionCourseSelectWeatherFadeIn, only 80.0f, 30.0f, the color and
-// 255 keep a slot when named (16 bytes at most, short of the 0x1a + 2 needed); 83, 64 and 246 keep none, and a
-// named 70 or 178.0f changes the code. They do add enough statements to stop the auto-inlining (callers 106 to 22).
+// conversion temps are at 0x30), and no local here explains it all: PAD_STACK stands in for the rest.
+// In the fade-ins, `step` (propagated into the index, so it keeps a slot) gives the 4 bytes above waves that
+// the Exhibition pair pins, and PAD_STACK(0x1a) the bytes below weather.
+// The fade-ins have at least 16 statements, since their callers call them: `step` and the named `iconX` (no slot)
+// bring them there, where 15 let -inline auto expand them into DrawExhibitionCourseSelectFadeIn and
+// DrawStuntModeCourseSelectFadeIn.
+// Other named constants: only 80.0f, 30.0f, the color and 255 keep a slot when named; 64 and 246 keep none, and a
+// named 70 or 178.0f changes the code.
 // TODO: the fade-out functions convert t to an int twice before the test, in two stack slots; `step` keeps one
 // conversion and the test makes the other. The redundant cast is odd, but it fixes that code in all five
 // fade-out functions that slide the weather icons (DrawWeatherSelectorFadeOut and
-// DrawChampionshipDayWeatherTableFadeOut too).
-// TODO: registers: two lis temps swap r6 and r7: the original gives lbl_802CD2A0's address r7 and the
-// CourseSelectStates offset (mulli) r6, so it made the lbl_802CD2A0 address before the mulli.
-// `GetStuntModeCourseEnv(&waves, &weather)` in place of the lookup (with PAD_STACK(0x20)) matches this function,
-// as it does DrawStuntModeCourseSelectWeatherFadeOut, but leaves 15 statements, and DrawStuntModeCourseSelectFadeIn
-// then auto-inlines it (0 to 123 wrong lines); an explicit `return;` or `x = 0;` before the if doesn't stop it.
-// So the original has the helper and one or more statements that we don't know, like the Exhibition pair.
-// An `s32 difficulty` local fixed x and the difficulty (r8, r9), 20 to 12; the lookup or the x computation as an
-// inline fixes those too, but leaves 15 statements or fewer, and the caller then auto-inlines this function.
-// Tried for the lis: a `variant` local, `course` written out twice, no `state`, the lookup as an inline taking
-// the difficulty or returning a CourseFiles pointer, a row pointer, declaration orders, rewrite_search.
-// mwcc_whatif: no reversal matches (sched#7 fixes the order only); the codegen evaluates the lookup's tree left
-// first, so the outer table's lis comes first unless the inner index is its own statement, and a `variant`
-// local (s16 or s32), a row pointer or a CourseFiles pointer each give 34 to 38 wrong lines.
+// DrawChampionshipDayWeatherTableFadeOut too). `step = t; if (10 - step < 0)` gives the two conversions too, but
+// t then keeps a slot, which DrawWeatherSelectorFadeOut doesn't have.
 void DrawStuntModeCourseSelectWeatherFadeIn(void) {
-    CourseSelectDifficultyState* state;
-    s16 course;
+    s32 step;
+    s16 waves;
     s16 weather;
     s16 x;
-    s32 difficulty;
-    PAD_STACK(0x20);
+    s32 iconX;
+    PAD_STACK(0x1a);
 
+    iconX = 83;
     if (CharToCourseTransitionVal < 80.0f) {
-        x = WeatherIconSlideX[(s32)CharToCourseTransitionVal - 70];
+        step = (s32)CharToCourseTransitionVal;
+        x = WeatherIconSlideX[step - 70];
     } else {
         x = 0;
     }
-    difficulty = GameKind.difficulty;
-    state = &CourseSelectStates[difficulty];
-    course = CourseMenuOrder[state->courseSelection];
-    weather = lbl_802C9FC4[course][lbl_802CD2A0[course][difficulty]].weatherType;
+    GetStuntModeCourseEnv(&waves, &weather);
     CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
-    DrawSpriteUntinted(CurrentMenuSpritePtr, x + 83, 178.0f);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, x + iconX, 178.0f);
     if (CharToCourseTransitionVal > 30.0f) {
         MenuFadeAlpha = MenuFadeInOutVar;
         CurrentMenuSpritePtr->color1 = 0xBEF7FEFF;
@@ -6269,20 +6270,23 @@ void DrawStuntModeCourseSelectWeatherFadeOut(void) {
 }
 
 void DrawExhibitionCourseSelectWeatherFadeIn(void) {
-    u8 _[4];
+    s32 step;
     s16 waves;
     s16 weather;
     s16 x;
+    s32 iconX;
     PAD_STACK(0x1a);
 
+    iconX = 83;
     if (CharToCourseTransitionVal < 80.0f) {
-        x = WeatherIconSlideX[(s32)CharToCourseTransitionVal - 70];
+        step = (s32)CharToCourseTransitionVal;
+        x = WeatherIconSlideX[step - 70];
     } else {
         x = 0;
     }
     GetCourseSfxEnvIdsMaybe_8009b9e0(WeatherOrRaceIndex, &waves, &weather);
     CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
-    DrawSpriteUntinted(CurrentMenuSpritePtr, x + 83, 178.0f);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, x + iconX, 178.0f);
     if (CharToCourseTransitionVal > 30.0f) {
         MenuFadeAlpha = MenuFadeInOutVar;
         CurrentMenuSpritePtr->color1 = 0xBEF7FEFF;
@@ -6325,14 +6329,18 @@ void DrawExhibitionCourseSelectWeatherFadeOut(void) {
 }
 
 void DrawFreeRoamCourseSelectWeatherFadeIn(void) {
+    s32 step;
     CourseSelectDifficultyState* state;
     s16 course;
     s16 weather;
     s16 x;
-    PAD_STACK(0x20);
+    s32 iconX;
+    PAD_STACK(0x1a);
 
+    iconX = 83;
     if (CharToCourseTransitionVal < 80.0f) {
-        x = WeatherIconSlideX[(s32)CharToCourseTransitionVal - 70];
+        step = (s32)CharToCourseTransitionVal;
+        x = WeatherIconSlideX[step - 70];
     } else {
         x = 0;
     }
@@ -6340,7 +6348,7 @@ void DrawFreeRoamCourseSelectWeatherFadeIn(void) {
     course = CourseMenuOrder[state->courseSelection];
     weather = lbl_802C9FC4[course][20].weatherType;
     CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
-    DrawSpriteUntinted(CurrentMenuSpritePtr, x + 83, 178.0f);
+    DrawSpriteUntinted(CurrentMenuSpritePtr, x + iconX, 178.0f);
     if (CharToCourseTransitionVal > 30.0f) {
         MenuFadeAlpha = MenuFadeInOutVar;
         CurrentMenuSpritePtr->color1 = 0xBEF7FEFF;
@@ -7207,10 +7215,9 @@ void DrawExhibitionCourseSelect(void) {
     MenuFadeAlpha = 255;
 }
 
-// TODO: ours inlines DrawExhibitionCourseSelectWeatherFadeIn, which the original calls (see
-// DrawFreeRoamCourseSelectFadeIn).
 void DrawExhibitionCourseSelectFadeIn(void) {
     s32 t;
+    PAD_STACK(8);
 
     CopyMovieFrame();
     WaveBGDraw();
