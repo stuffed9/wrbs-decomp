@@ -623,6 +623,8 @@ void DrawJetSkiWakes(void) {
 // `radius / 2` written in place (with `half` left unused) gives the slot but makes the frame 8 bytes too big.
 // The original also reloads `j` from its slot to start the particle loop's offsets, and steps the matrix pointer
 // before the speed pointer at the end of the jetski loop (reading `speed` before `mtx` fixes the loads, not that).
+// In UpdateRetireSplashParticles the same slot was its `vtx` base pointer; here `verts` declared between `corners`
+// and `v` changes nothing, nor do `j = 0` set before the LOD test or `p` set before it.
 // Each emitter of a jetski spawns one particle a frame at the nearest LOD, and every second or fourth frame at the
 // far ones. With one player, the big particles in front of the camera splash rain droplets on the screen.
 void UpdateJetSkiSprayParticles(void) {
@@ -1112,6 +1114,9 @@ void DrawJetSkiSprayParticles(s8 opaque) {
 // The callee-saved FPRs are the original's order rotated by four: 0.8f, 0.5f, 0.6f and `speed` get f31-f28
 // where the original gives them f21-f18. Moving each f32 declaration first or last changes nothing;
 // `if ((dy = ...) < 0.0f)` keeps the fmr. Maybe an inlined helper for the widening (14 words of frame).
+// The original's FPRs follow the first use of the constants (segment loop lowest, then the head's, then the k
+// loop's), so ours makes the segment loop's later. Tried without effect: a fabricated `WidenNozzleTriangle`
+// inline (with `i` or a `JetSki*`), `Vec p0, p1, p2` for x0..z2, `dy *= 4.0f`, `dy` as a ternary or if/else.
 // The jet of a nozzle is a tube of NUM_NOZZLE_SEGMENTS triangles: each frame, every segment moves one step
 // back along the tube with its velocity, and a new segment starts at the nozzle.
 void UpdateJetSkiNozzleJet(void) {
