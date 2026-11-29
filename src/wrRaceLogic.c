@@ -217,7 +217,7 @@ TimeRecord BestTimeRecordsNormal[10][3];
 TimeRecord BestLapRecordsNormal[10];
 TimeRecord BestLapRecordsHard[10];
 TimeRecord BestLapRecordsExpert[10];
-s32 StartingGrid[MAX_RACERS];
+int StartingGrid[MAX_RACERS];
 s32 CourseNewLapRecord[10];
 s32 CourseNewTimeRecordRank[10];
 TimeRecord StuntRecordsNormal[10][3];
@@ -283,7 +283,7 @@ void FlushPendingTurboMeterGain(s32 racer) {
 
 // While a turbo is running, the gain is kept in PendingTurboMeterGain. Returns nonzero when a sound
 // was played.
-s32 AddTurboMeter(s32 racer, s32 amount) {
+s32 AddTurboMeter(int racer, s32 amount) {
     RaceContext* ctx = &RaceContexts[racer];
     JetSki* jetSki = &JetSkis[racer];
     s32 result = 0;
@@ -333,17 +333,16 @@ s32 AddTurboMeter(s32 racer, s32 amount) {
     return result;
 }
 
-// TODO: registers differ: the original loads each bound into its own register, where ours copies the
-// array address (`mr r5, r0`), and its absolute values are negated in place (ours copies with `fmr`).
-// `jetSki` is walked but never read: dropping it costs 90 in try_variants' count, so it may be a leftover.
+// TODO: 4 wrong lines with registers masked, the rest registers. The original steps the inlined
+// SetTurboMeter's RaceContexts pointer before its JetSkis pointer, ours the other way (no effect: the
+// extern order, a walked `jetSki`). In the first bounds loop the original negates the absolute values in
+// place where ours copies the load with `fmr`: there `x` and `z` are in their first live range, so the
+// copies stay outside the coalesce window (the second loop's are later webs). No effect: `x`/`z` declared
+// in each loop, the absolute values as ternaries.
 void InitRaceProgressAndScores(void) {
     s16 i;
     s16 j;
     RaceContext* ctx;
-    JetSki* jetSki;
-    Buoy* buoy;
-    CourseOutBuoy* courseOut;
-    Breakable* breakable;
     f32 x;
     f32 z;
 
@@ -410,61 +409,61 @@ void InitRaceProgressAndScores(void) {
     lbl_80691628 = -32768.0f;
     lbl_80691630 = -32768.0f;
     lbl_80691638 = 0.0f;
-    for (i = 0, buoy = RacingLineLap1BuoyArray; i < RacingLineLap1NumBuoys; i++, buoy++) {
-        if (buoy->initPosition.x < lbl_80691634) {
-            lbl_80691634 = buoy->initPosition.x;
+    for (i = 0; i < RacingLineLap1NumBuoys; i++) {
+        if (RacingLineLap1BuoyArray[i].initPosition.x < lbl_80691634) {
+            lbl_80691634 = RacingLineLap1BuoyArray[i].initPosition.x;
         }
-        if (buoy->initPosition.x > lbl_80691630) {
-            lbl_80691630 = buoy->initPosition.x;
+        if (RacingLineLap1BuoyArray[i].initPosition.x > lbl_80691630) {
+            lbl_80691630 = RacingLineLap1BuoyArray[i].initPosition.x;
         }
-        if (buoy->initPosition.y < lbl_8069162C) {
-            lbl_8069162C = buoy->initPosition.y;
+        if (RacingLineLap1BuoyArray[i].initPosition.y < lbl_8069162C) {
+            lbl_8069162C = RacingLineLap1BuoyArray[i].initPosition.y;
         }
-        if (buoy->initPosition.y > lbl_80691628) {
-            lbl_80691628 = buoy->initPosition.y;
+        if (RacingLineLap1BuoyArray[i].initPosition.y > lbl_80691628) {
+            lbl_80691628 = RacingLineLap1BuoyArray[i].initPosition.y;
         }
-        if (buoy->initPosition.x >= 0.0f) {
-            x = buoy->initPosition.x;
+        if (RacingLineLap1BuoyArray[i].initPosition.x >= 0.0f) {
+            x = RacingLineLap1BuoyArray[i].initPosition.x;
         } else {
-            x = -buoy->initPosition.x;
+            x = -RacingLineLap1BuoyArray[i].initPosition.x;
         }
         if (x > lbl_80691638) {
             lbl_80691638 = x;
         }
-        if (buoy->initPosition.y >= 0.0f) {
-            z = buoy->initPosition.y;
+        if (RacingLineLap1BuoyArray[i].initPosition.y >= 0.0f) {
+            z = RacingLineLap1BuoyArray[i].initPosition.y;
         } else {
-            z = -buoy->initPosition.y;
+            z = -RacingLineLap1BuoyArray[i].initPosition.y;
         }
         if (z > lbl_80691638) {
             lbl_80691638 = z;
         }
     }
-    for (i = 0, courseOut = CourseOutBuoys; i < NumCourseOutBuoys; i++, courseOut++) {
-        if (courseOut->position.x < lbl_80691634) {
-            lbl_80691634 = courseOut->position.x;
+    for (i = 0; i < NumCourseOutBuoys; i++) {
+        if (CourseOutBuoys[i].position.x < lbl_80691634) {
+            lbl_80691634 = CourseOutBuoys[i].position.x;
         }
-        if (courseOut->position.x > lbl_80691630) {
-            lbl_80691630 = courseOut->position.x;
+        if (CourseOutBuoys[i].position.x > lbl_80691630) {
+            lbl_80691630 = CourseOutBuoys[i].position.x;
         }
-        if (courseOut->position.z < lbl_8069162C) {
-            lbl_8069162C = courseOut->position.z;
+        if (CourseOutBuoys[i].position.z < lbl_8069162C) {
+            lbl_8069162C = CourseOutBuoys[i].position.z;
         }
-        if (courseOut->position.z > lbl_80691628) {
-            lbl_80691628 = courseOut->position.z;
+        if (CourseOutBuoys[i].position.z > lbl_80691628) {
+            lbl_80691628 = CourseOutBuoys[i].position.z;
         }
-        if (courseOut->position.x >= 0.0f) {
-            x = courseOut->position.x;
+        if (CourseOutBuoys[i].position.x >= 0.0f) {
+            x = CourseOutBuoys[i].position.x;
         } else {
-            x = -courseOut->position.x;
+            x = -CourseOutBuoys[i].position.x;
         }
         if (x > lbl_80691638) {
             lbl_80691638 = x;
         }
-        if (courseOut->position.z >= 0.0f) {
-            z = courseOut->position.z;
+        if (CourseOutBuoys[i].position.z >= 0.0f) {
+            z = CourseOutBuoys[i].position.z;
         } else {
-            z = -courseOut->position.z;
+            z = -CourseOutBuoys[i].position.z;
         }
         if (z > lbl_80691638) {
             lbl_80691638 = z;
@@ -481,8 +480,7 @@ void InitRaceProgressAndScores(void) {
     lbl_80691620 = lbl_80691628 - lbl_8069162C;
     lbl_8069161C = 2048.0f + 1.4142f * lbl_80691638;
 
-    for (i = 0, jetSki = JetSkis; i < NumCharactersInRace; i++, jetSki++) {
-        ctx = &RaceContexts[i];
+    for (i = 0, ctx = RaceContexts; i < NumCharactersInRace; ctx++, i++) {
         ctx->bestLapNumber = 0;
         ctx->currentLap = 0;
         if (lbl_80690FE4 != 0 || (GameKind_80690fe6 != 0 && GameKind_80690fe6 != 7)) {
@@ -579,8 +577,8 @@ void InitRaceProgressAndScores(void) {
     CurrentLapIdxMaybe = 0;
     memset(lbl_80691610, 0, sizeof(lbl_80691610));
     if (CourseId == 3) {
-        for (i = 0, breakable = BreakableArray; i < NumBreakables; i++, breakable++) {
-            if (breakable->kind == 2) {
+        for (i = 0; i < NumBreakables; i++) {
+            if (BreakableArray[i].kind == 2) {
                 break;
             }
         }
@@ -636,9 +634,6 @@ void InitRaceProgressAndScores(void) {
     }
 }
 
-// TODO: one extsh left: the original passes the s16 counter to AddTurboMeter in r3 as extended by the
-// loop test, ours extends it again. Walking pointers instead of indexing gave a smaller frame and another
-// prologue; dropping either local, or swapping them, is worse.
 void UpdatePassiveTurboRecharge(void) {
     JetSki* jetSki;
     RaceContext* ctx;

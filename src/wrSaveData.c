@@ -41,7 +41,7 @@ extern s8 BestChampionshipRank[3];
 extern s16 NormalChampionshipCleared[4]; // normal, hard, expert, unknown
 extern s32 ChampionshipCareerPoints[4];
 extern s32 BestTimeLapSplitsMs[10][9];
-extern s32 StartingGrid[8];
+extern int StartingGrid[8];
 extern s32 NumCharactersInRace;
 extern s16 lbl_8069170E;
 extern CourseSelectDifficultyState CourseSelectStates[3];

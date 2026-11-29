@@ -55,6 +55,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: with `u8 alpha` on `DrawTexQuadOnWater`, `image.c`'s callers gained a `clrlwi` that the original doesn't have, so the parameter is `s32`.
   Seen here: `extsh r6, r7` before `bl AddStuntScoreNotification`, for `buoyIdx == StartFinishBuoyIndex ? 1 : 0`, made its last parameter `s16` (UpdatePlayerStuntModeProgress).
   The same with `clrlwi` for a `u16` value passed to an `s32` parameter (CopyAnimFromARAMToSRAM).
+- **An `s16` loop counter passed or stored with the `extsh` of the loop test (`extsh r4, r5; cmpw r4, r0; blt` then `stw r4` or `mr r3, r4` in the body), where ours extends it again, goes to an `int`, not an `s32` (`long`).**
+  The test promotes the counter to `int`, and only a conversion to the same type shares it.
+  Seen here: `int StartingGrid[]` for `StartingGrid[i] = i;` (InitRaceProgressAndScores) and `AddTurboMeter(int racer, ...)` for `AddTurboMeter(i, 15);` (UpdatePassiveTurboRecharge, 1 wrong line to 0); a `(s32)i` cast changed nothing, an `(int)i` cast also matched.
 - **`fctiwz` going straight into a `u16` argument, with no `clrlwi`**: pass the float expression and let the parameter convert it.
   Seen here: `(s32)(x)` before a `u16` parameter adds a `clrlwi`; dropping the cast matches (UpdateSoundSpatialization, 95.40% back to 95.89%).
 - **A `li r3, 0` scheduled into unrelated code before a `bl`, with `r3` not read before the call, is an argument**, even when the callee ignores it.
