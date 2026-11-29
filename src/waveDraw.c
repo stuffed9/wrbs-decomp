@@ -516,6 +516,10 @@ static inline void SetXZTexMtx(Mtx m, s32 minX, s32 maxX, s32 minZ, s32 maxZ) {
 // argument to s16 or u8 gives the original's registers (4 lines left: minZ is still loaded early, and a wrong
 // extsh or clrlwi), so the original may pass
 // maxZ in another form; the parameter order, int vs s32, a bounds pointer and the order of the body don't help.
+// CInline evaluates an argument that reads through a pointer into a temp at the call (fn_00513910 in CInline.c),
+// which is why ours loads all four first. Also tried: `WavePatchArray[PlayerWindowToRender].minX` as the arguments
+// (50 masked), and the patch block written out (92: minZ is loaded late as in the original, but minX and minZ are
+// reloaded after the matrix stores).
 void UpdateWaterTexGenMatrices(void) {
     f32 lo;
     f32 range;
@@ -1548,8 +1552,6 @@ void SetupWaterSurfaceDraw(void) {
 // Fills the 128x128 RGBA8 radial gradient texture of the water from the weather's gradient: the color
 // blends between the three stops by the distance from the center, and the alpha falls off as a cosine
 // up to alphaRadius.
-// TODO: only float registers: dist and inv get f11 and the hoisted 0.0f and 255.0f get f9 and f10, the original has dist and inv in f9.
-// Tried: dist *= or /= in a second statement, (1.0f / 128) first, dist or all floats in the block, float declaration orders, the clamp as an if, 0.0f on the right.
 void InitWaterRadialGradientTex(void) {
     f32 val;
     f32 colors[3][3];
@@ -1560,7 +1562,6 @@ void InitWaterRadialGradientTex(void) {
     s16 x;
     s16 i;
     f32 dist;
-    f32 inv;
     f32 t;
 
     lbl_8069111C = 0;
@@ -1579,7 +1580,7 @@ void InitWaterRadialGradientTex(void) {
         for (bx = 0; bx < 128; bx += 4) {
             for (y = by; y < by + 4; y++) {
                 for (x = bx; x < bx + 4; x++) {
-                    dist = WaterGradientDistTable[ABS(y - 64)][ABS(x - 64)] * (1.0f / 128);
+                    dist = WaterGradientDistTable[ABS(y - 64)][ABS(x - 64)] / 128.0f;
                     if (dist >= CurWaterGradient.alphaRadius) {
                         dst[0] = 0;
                     } else {
@@ -1608,12 +1609,11 @@ void InitWaterRadialGradientTex(void) {
                     } else if (i == 0) {
                         i++;
                     }
-                    inv = 1.0f - t;
-                    val = t * colors[i][0] + inv * colors[i - 1][0];
+                    val = t * colors[i][0] + (1.0f - t) * colors[i - 1][0];
                     OSf32tou8(&val, dst + 1);
-                    val = t * colors[i][1] + inv * colors[i - 1][1];
+                    val = t * colors[i][1] + (1.0f - t) * colors[i - 1][1];
                     OSf32tou8(&val, dst + 32);
-                    val = t * colors[i][2] + inv * colors[i - 1][2];
+                    val = t * colors[i][2] + (1.0f - t) * colors[i - 1][2];
                     OSf32tou8(&val, dst + 33);
                     dst += 2;
                 }
@@ -1627,17 +1627,15 @@ void InitWaterRadialGradientTex(void) {
 // Fills 4 rows of the hidden buffer of the radial gradient texture per call, like InitWaterRadialGradientTex.
 // When the buffer is full it is shown, and CurWaterGradient moves towards the second gradient of the weather
 // by the progress of the race.
-// TODO: registers: n and x swapped, and the float registers of InitWaterRadialGradientTex (see its TODO, the same tries).
 void UpdateWaterRadialGradientTexIncremental(void) {
     f32 val;
     f32 colors[3][3];
     s16 bx;
     s16 y;
-    s16 n;
-    s16 i;
     s16 x;
+    s16 i;
+    s16 n;
     f32 dist;
-    f32 inv;
     f32 t;
 
     for (i = 0; i < 3; i++) {
@@ -1649,7 +1647,7 @@ void UpdateWaterRadialGradientTexIncremental(void) {
         for (bx = 0; bx < 128; bx += 4) {
             for (y = lbl_80691124; y < lbl_80691124 + 4; y++) {
                 for (x = bx; x < bx + 4; x++) {
-                    dist = WaterGradientDistTable[ABS(y - 64)][ABS(x - 64)] * (1.0f / 128);
+                    dist = WaterGradientDistTable[ABS(y - 64)][ABS(x - 64)] / 128.0f;
                     if (dist >= CurWaterGradient.alphaRadius) {
                         lbl_80691120[0] = 0;
                     } else {
@@ -1678,12 +1676,11 @@ void UpdateWaterRadialGradientTexIncremental(void) {
                     } else if (i == 0) {
                         i++;
                     }
-                    inv = 1.0f - t;
-                    val = t * colors[i][0] + inv * colors[i - 1][0];
+                    val = t * colors[i][0] + (1.0f - t) * colors[i - 1][0];
                     OSf32tou8(&val, lbl_80691120 + 1);
-                    val = t * colors[i][1] + inv * colors[i - 1][1];
+                    val = t * colors[i][1] + (1.0f - t) * colors[i - 1][1];
                     OSf32tou8(&val, lbl_80691120 + 32);
-                    val = t * colors[i][2] + inv * colors[i - 1][2];
+                    val = t * colors[i][2] + (1.0f - t) * colors[i - 1][2];
                     OSf32tou8(&val, lbl_80691120 + 33);
                     lbl_80691120 += 2;
                 }
@@ -1812,15 +1809,19 @@ void ApplyStrongwaterKeepOverlayTexPatch(void) {
 
 // Colors the inner vertices of the patch by their height, from waveColorLow to waveColorHigh, with
 // random alpha on the high ones
-// TODO: 42 wrong lines (7 with registers masked). Left: the original computes span->start + 1 in r3 and copies it
-// to col (`addi r28, r3, 0`), and patch and r are in r23 and r24 (ours swapped), with the r/g/b clamps scheduled
-// in another order. A `start` local (copied into col, in any order), CSE'd `span->start + 1` and an index
-// `&patch->vertsCur[row * patch->gridDim + col]` (24 wrong lines, but one `mulli` where the original has two) didn't
-// match. The (u8) casts give the original's `clrlwi` before each add, which `r = MAX_ZERO(c); r += ...` and u8
-// temps don't; the deltas in this order (and span after them) give the original's setup.
+// TODO: 42 wrong lines (5 with registers masked). The `start` local gives the original's copy into col (`mr` here,
+// `addi r28, r3, 0` there: the same copy, which the peephole's rewrite_as_addi spells by its neighbours) and its two
+// `mulli`; left: the original adds the row base into a temp before v (`add r0, r6, r0; add r27, r0, r4`), patch and
+// r are in r23 and r24 (ours swapped), and the r/g/b clamps are scheduled in another order. `v = &vertsCur[row * dim
+// + start]` scores 25 but has one `mulli` where the original has two; `v = &vertsCur[row * dim] + start`, `v[col]` in
+// the body and a separate `verts` local reassociate to base + (row + start) * 12, and the last two add a stack slot.
+// Declaration moves change nothing. The (u8) casts give the original's `clrlwi` before each add, which
+// `r = MAX_ZERO(c); r += ...` and u8 temps don't; the deltas in this order (and span after them) give the original's
+// setup.
 void WavePatch_ApplyFoamAndSprayColorsMaybe_80023734(WavePatch* patch) {
     WavePatchRowSpan* span;
     Vec* v;
+    s32 start;
     s32 row;
     s32 col;
     s32 end;
@@ -1843,11 +1844,11 @@ void WavePatch_ApplyFoamAndSprayColorsMaybe_80023734(WavePatch* patch) {
     da = CurWeatherParams->waveColorHigh.a - CurWeatherParams->waveColorLow.a;
     span = &WavePatchRowSpans[1];
     for (row = 1; row < patch->gridDim - 1; row++, span++) {
-        col = span->start + 1;
-        end = col + span->width - 2;
+        start = span->start + 1;
+        end = start + span->width - 2;
         v = &patch->vertsCur[row * patch->gridDim];
-        v += col;
-        for (; col < end; v++, col++) {
+        v += start;
+        for (col = start; col < end; v++, col++) {
             c = dr * (v->y - CurWeatherParams->waveColorMinY) / range;
             c = dr - MAX_ZERO(dr - c);
             c = MAX_ZERO(c);
