@@ -81,7 +81,9 @@ By hand.
 
 `rewrite_search.py` tries ternary against `if`; the variable choices are by hand.
 
-- **A clamp with the `fmr` before the compare is a ternary**: `scale = scale < 0.3f ? 0.3f : scale;` (UpdateGhostAnimal); with the `fmr` in a branch of its own, `scale = scale <= 0.0f ? 0.1f : scale;` (DrawTextScaled).
+- **A clamp with the `fmr` of the value into the result before the compare (`fdivs f2; fcmpo f2, f3; fmr f5, f2; bge L; fmr f5, f3`) is a second variable set before an `if`.**
+  Seen here: `scale = scale / 1600.0f; bank = scale; if (scale < 0.3f) bank = 0.3f;` (UpdateGhostAnimal, 283 masked wrong lines to 25 with a declaration order from stack-layout.md); `scale = scale < 0.3f ? 0.3f : scale;` loaded the constant into the result and gave `bge; b`, `bank = scale < 0.3f ? 0.3f : scale;` the same, and an `if` on one variable dropped the `fmr`.
+  With the `fmr` in a branch of its own: `scale = scale <= 0.0f ? 0.1f : scale;` (DrawTextScaled).
 - **A float clamp computed into a scratch register and copied with `fmr` before the compare, where the original computes it straight into the variable's register, is an assignment in the condition**: `if ((div = 1.0f + 40.0f * turn) < 1.0f) { div = 1.0f; }` dropped the `fmr` that `div = ...; if (div < 1.0f) div = 1.0f;` had (UpdateJetSkiSprayParticles, 268 to 262).
   It didn't help `dy` in UpdateJetSkiNozzleJet; the same spelling is in wrAnim (`if ((lenSq = ...) != 0.0f)`).
 - **A float maximum with an `fmr` of the first operand before the compare (`fsubs f2; fsubs f0; fmr f1, f2; fcmpo f2, f0; ble L; fmr f0, f1`) is a ternary on two named locals.**

@@ -171,9 +171,9 @@ void UpdateTimeAttackGhost(void) {
     UpdateGhostAnimal();
 }
 
-// TODO: registers differ: the pointers to forward.x and forward.z, to up and to stuntState are in other
-// callee-saved registers, and the clamped scale is in f5. The frame is only right with unknown padding
-// (`_`) that sits between side and rot.
+// TODO: GPRs only: the compiler's address temps for vel.z, forward.x, forward.z, up and stuntState get
+// other callee-saved registers (orig r28, r27, r28, r26, r28). No effect: scalar declaration orders, a
+// named clamp local. The frame is only right with unknown padding (`_`) between len and rot.
 void UpdateGhostAnimal(void) {
     Vec tmp;
     Vec dir;
@@ -186,6 +186,7 @@ void UpdateGhostAnimal(void) {
     f32 t;
     f32 scale;
     f32 dot;
+    f32 bank;
     f32 x1;
     f32 y1;
     f32 z1;
@@ -289,12 +290,12 @@ void UpdateGhostAnimal(void) {
     len = sqrtf(dir.x * dir.x + dir.z * dir.z);
     dot = sqrtf(TimeAttackGhost.forward.x * TimeAttackGhost.forward.x + TimeAttackGhost.forward.z * TimeAttackGhost.forward.z);
     scale = scale / 1600.0f;
-    t = scale;
+    bank = scale;
     if (scale < 0.3f) {
-        t = 0.3f;
+        bank = 0.3f;
     }
-    up.x = t * (10.0f * (dir.x / len - TimeAttackGhost.forward.x / dot));
-    up.z = t * (10.0f * (dir.z / len - TimeAttackGhost.forward.z / dot));
+    up.x = bank * (10.0f * (dir.x / len - TimeAttackGhost.forward.x / dot));
+    up.z = bank * (10.0f * (dir.z / len - TimeAttackGhost.forward.z / dot));
     PSVECCrossProduct(&up, &dir, &side);
     len = sqrtf(side.x * side.x + side.y * side.y + side.z * side.z);
     side.x /= len;
