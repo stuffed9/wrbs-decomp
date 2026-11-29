@@ -646,6 +646,10 @@ void WaveBGSimulateRippleGrid(void) {
 // Tried: every declaration position, every order of the chained stores, an s16 height local with
 // separate stores (row1 in r8 but the height in a saved register), row1 or row0 inline, the permuter,
 // x + row operand orders, `* RIPPLE_GRID_W` rows, an s32 height local (worse), rewrite_search (only s16 rows, worse).
+// TODO: the WaveBGBrushPulse step is written plainly to avoid an arithmetic assignment in the if, which matched it:
+// `if ((WaveBGBrushPulse = WaveBGBrushPulse + 1 + lbl_80691100 * 3) > 17)` (try_variants 34, plain += 60).
+// The original compares the extsh'd new value in a register; the plain form stores it and reloads it with lha.
+// Looking for a spelling a person would write that gives the same; an s16 local copy is worse (78).
 void WaveBGUpdateTitleScreen(void) {
     s32 blend;
     s32 step;
@@ -748,7 +752,8 @@ void WaveBGUpdateTitleScreen(void) {
 
     blend = (WaveBGStateFlags >> 8) & 0xFF;
     amplitude = ((depth - 0x80) * blend + (0xFF - blend) * (20 - ABS(WaveBGBrushPulse))) / 255;
-    if ((WaveBGBrushPulse = WaveBGBrushPulse + 1 + lbl_80691100 * 3) > 17) {
+    WaveBGBrushPulse += 1 + lbl_80691100 * 3;
+    if (WaveBGBrushPulse > 17) {
         WaveBGBrushPulse = -16;
     }
     for (y = 0; y <= WaveBGBrushHalfHeight + 1; y++) {
