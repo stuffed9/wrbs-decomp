@@ -6159,8 +6159,8 @@ void DrawWeatherSelectorFadeOut(void) {
 }
 
 // TODO: the frames of the six weather fade functions are 0x20 bytes bigger than ours (the original's float
-// conversion temps are at 0x30), and no local here explains it.
-// PAD_STACK(0x20) or (0x24) gives the frame, so 8 or 9 dead 4-byte objects are missing.
+// conversion temps are at 0x30), and no local here explains it: PAD_STACK(0x20) stands in for it.
+// PAD_STACK(0x1c) gives the same frame, so 7 or 8 dead 4-byte objects are missing.
 // DrawExhibitionCourseSelectWeatherFadeIn pins the layout: `u8 _a[2..8]` declared first and PAD_STACK(0x1a) last
 // match it, so the original has 2 to 8 bytes above waves and exactly 0x1a below weather.
 // The originals have at least 16 statements too: ours of FreeRoam and Exhibition are auto-inlined by their FadeIn
@@ -6168,14 +6168,18 @@ void DrawWeatherSelectorFadeOut(void) {
 // Named constants don't explain it: in DrawExhibitionCourseSelectWeatherFadeIn, only 80.0f, 30.0f, the color and
 // 255 keep a slot when named (16 bytes at most, short of the 0x1a + 2 needed); 83, 64 and 246 keep none, and a
 // named 70 or 178.0f changes the code. They do add enough statements to stop the auto-inlining (callers 106 to 22).
-// TODO: registers: the original keeps x in r8 and the difficulty in r9, ours the other way round.
-// The lookup as an inline with `state` and `course` inside fixes them (30 to 22, see DrawStuntModeCourseSelect),
-// but then this function is small enough for DrawStuntModeCourseSelectFadeIn to auto-inline it (22 to 112).
+// TODO: registers: two lis temps swap r6 and r7: the original gives lbl_802CD2A0's address r7 and the
+// CourseSelectStates offset (mulli) r6, so it made the lbl_802CD2A0 address before the mulli.
+// An `s32 difficulty` local fixed x and the difficulty (r8, r9), 20 to 12; the lookup or the x computation as an
+// inline fixes those too, but leaves 15 statements or fewer, and the caller then auto-inlines this function.
+// Tried for the lis: a `variant` local, `course` written out twice, no `state`, the lookup as an inline taking
+// the difficulty or returning a CourseFiles pointer, a row pointer, declaration orders, rewrite_search.
 void DrawStuntModeCourseSelectWeatherFadeIn(void) {
     CourseSelectDifficultyState* state;
     s16 course;
     s16 weather;
     s16 x;
+    s32 difficulty;
     PAD_STACK(0x20);
 
     if (CharToCourseTransitionVal < 80.0f) {
@@ -6183,9 +6187,10 @@ void DrawStuntModeCourseSelectWeatherFadeIn(void) {
     } else {
         x = 0;
     }
-    state = &CourseSelectStates[GameKind.difficulty];
+    difficulty = GameKind.difficulty;
+    state = &CourseSelectStates[difficulty];
     course = CourseMenuOrder[state->courseSelection];
-    weather = lbl_802C9FC4[course][lbl_802CD2A0[course][GameKind.difficulty]].weatherType;
+    weather = lbl_802C9FC4[course][lbl_802CD2A0[course][difficulty]].weatherType;
     CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
     DrawSpriteUntinted(CurrentMenuSpritePtr, x + 83, 178.0f);
     if (CharToCourseTransitionVal > 30.0f) {
