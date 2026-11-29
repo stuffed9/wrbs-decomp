@@ -72,7 +72,7 @@ By hand.
 - **A field saved in a local and read again from the global**: `alpha = Opacity.a; Opacity.a = Opacity.a * fade / 255; ... Opacity.a = alpha;` (DrawCharacterSelectFadeOut, 5 to 0).
 - **`old = x; x += n; new = x;` keeps the loaded value in place, `x = old + n;` copies `old`** (AddTurboMeter).
 - **A value computed in place across a ternary**: `plate = (flags >> 4) & 3; plate += c ? 5 : 1;` (CreditsStateDraw).
-- **`x & ~(x >> 31)` (`srawi; andc`) is in the source** (DrawCourseGeometry's clamp to 0..31).
+- **`x & ~(x >> 31)` (`srawi; andc`) is in the source, and its operand order recolours the clamp**: DrawCourseGeometry's clamp to 0..31 is `~(x >> 31) & x` (9 masked wrong lines to 3; the permuter found it).
 
 ## Clamps and ternaries
 
