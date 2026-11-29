@@ -277,9 +277,9 @@ void FreeRaceSoundGroups(void) {
     ResetSoundQueue();
 }
 
-// TODO: frame 8 bytes short, and the abs of `lean` comes out with `fmr` in the positive branch where the original copies
-// the result into `climb` after it (f1/f2 swapped from there on). An inline AbsF on either abs fills the frame but puts
-// sqrtf's slot at 0x14 or 0x18 instead of 0x10, and doesn't fix the fmr.
+// TODO: registers only: in the first statement of the dry branch the original loads prevInput_0x90 into f0 and adds
+// into it, where ours puts the fneg in f0 (the `/ 32`, `(0.0f - x)`, `-(x / 32)` and constant-local spellings don't
+// fix it). The PAD_STACK stands for 4 unknown bytes above sqrtf's slot: an inline AbsF or lerp helper doesn't fill them.
 void UpdateRacerSfxParamsMaybe(RacerSfxState* s, JetSki* ski) {
     f32 dx;
     f32 dz;
@@ -289,24 +289,26 @@ void UpdateRacerSfxParamsMaybe(RacerSfxState* s, JetSki* ski) {
     f32 lean;
     f32 level;
     f32 climb;
+    f32 dot;
+    PAD_STACK(4);
 
     dx = ski->position.x - ski->prevFramePosition.x;
     dz = ski->position.z - ski->prevFramePosition.z;
     if (ski->isWet == 0) {
         s->prevInput_0x90 = s->input_0x90;
-        s->input_0x90 = s->prevInput_0x90 + -s->prevInput_0x90 * (1.0f / 32);
+        s->input_0x90 = s->prevInput_0x90 + -s->prevInput_0x90 / 32;
         s->prevInput_0x94 = s->input_0x94;
         s->input_0x94 = s->prevInput_0x94 + (1.0f / 8) * -s->prevInput_0x94;
         s->timer_0x84 = 0;
         s->input_0x90 = s->prevInput_0x90 + (1.0f / 32) * -s->prevInput_0x90;
-        s->unk_0x80 += (1.0f / 8) * -s->unk_0x80;
+        s->unk_0x80 = s->unk_0x80 + (1.0f / 8) * -s->unk_0x80;
         s->input_0x98 *= 0.875f;
     } else {
         horizSpeedSq = dx * dx + dz * dz;
-        lean = ski->forwardDir.x * s->prevVec_0x84[0] + ski->forwardDir.y * s->prevVec_0x84[1] + ski->forwardDir.z * s->prevVec_0x84[2];
-        sign = lean < 0.0f ? -1.0f : 1.0f;
-        lean = lean >= 0.0f ? lean : -lean;
-        climb = lean * 20.0f;
+        dot = ski->forwardDir.x * s->prevVec_0x84[0] + ski->forwardDir.y * s->prevVec_0x84[1] + ski->forwardDir.z * s->prevVec_0x84[2];
+        sign = dot < 0.0f ? -1.0f : 1.0f;
+        lean = climb = dot >= 0.0f ? dot : -dot;
+        climb *= 20.0f;
         speed = 0.0f;
         if (horizSpeedSq > 0.0f) {
             speed = sqrtf(horizSpeedSq) / 30.0f;
@@ -332,7 +334,11 @@ void UpdateRacerSfxParamsMaybe(RacerSfxState* s, JetSki* ski) {
         s->prevUnk_0xcf0 = ski->velocity.y;
         if (s->timer_0x84 > 0) {
             s->timer_0x84--;
-            level = lean <= 0.1f ? 1.0f - 10.0f * lean : 0.0f;
+            if (lean <= 0.1f) {
+                level = 1.0f - 10.0f * lean;
+            } else {
+                level = 0.0f;
+            }
             level *= 0.75f * speed > 1.0f ? 1.0f : 0.75f * speed;
             level *= s->target_0x94;
             s->prevInput_0x94 = s->input_0x94;
@@ -340,19 +346,19 @@ void UpdateRacerSfxParamsMaybe(RacerSfxState* s, JetSki* ski) {
         } else {
             s->prevInput_0x94 = s->input_0x94;
             s->input_0x94 = s->prevInput_0x94 + 0.25f * -s->prevInput_0x94;
-            s->unk_0x80 += 0.25f * -s->unk_0x80;
+            s->unk_0x80 = s->unk_0x80 + 0.25f * -s->unk_0x80;
         }
         if ((ski->input.held & PAD_BUTTON_A) && speed < 1.0f) {
             speed = 1.0f;
         }
-        level = climb * speed;
-        if (level > 1.0f) {
-            level = 1.0f;
+        climb *= speed;
+        if (climb > 1.0f) {
+            climb = 1.0f;
         }
         s->prevInput_0x90 = s->input_0x90;
-        s->input_0x90 = s->prevInput_0x90 + (1.0f / 8) * (level - s->prevInput_0x90);
-        s->unk_0x80 += 0.25f * (0.75f * (level * sign) - s->unk_0x80);
-        s->input_0x98 += 0.25f * (s->target_0x98 - s->input_0x98);
+        s->input_0x90 = s->prevInput_0x90 + (1.0f / 8) * (climb - s->prevInput_0x90);
+        s->unk_0x80 = s->unk_0x80 + 0.25f * (0.75f * (climb * sign) - s->unk_0x80);
+        s->input_0x98 = s->input_0x98 + 0.25f * (s->target_0x98 - s->input_0x98);
     }
     s->prevVec_0x84[0] = ski->leftDir.x;
     s->prevVec_0x84[1] = ski->leftDir.y;
@@ -782,14 +788,14 @@ void ResetNearestRivalSfxParams(void) {
     NearestRivalSfxPan[1] = 0.0f;
 }
 
-// TODO: registers only: the original adds vz into a new register for the second distance, where ours
-// writes it back into dz. `dx += vx; vz += dz;` gets closer but is not a spelling anyone would write.
 void CalcPositionalSfxParamsMaybe_8003b16c(f32* listenerPos, f32* sourcePos, f32* listenerVel, f32* sourceVel, s32* pan) {
     f32 vx;
     f32 vz;
     f32 dist;
     f32 dx;
     f32 dz;
+    f32 nextDx;
+    f32 nextDz;
     f32 nextDist;
     f32 closing;
     f32 pitch;
@@ -805,9 +811,9 @@ void CalcPositionalSfxParamsMaybe_8003b16c(f32* listenerPos, f32* sourcePos, f32
     } else {
         dist = 0.0f;
     }
-    dx += vx;
-    dz += vz;
-    nextDist = dx * dx + dz * dz;
+    nextDx = dx + vx;
+    nextDz = dz + vz;
+    nextDist = nextDx * nextDx + nextDz * nextDz;
     if (nextDist > 0.0f) {
         nextDist = sqrtf(nextDist);
     } else {
@@ -850,36 +856,43 @@ void CalcPositionalSfxParamsMaybe_8003b16c(f32* listenerPos, f32* sourcePos, f32
 
 // Once per frame in a race: the pit crew's start voice, the course sfx fade-out, each human racer's sfx and reverb,
 // the nearest CPU racer's positional sfx, and a random rival voice.
-// TODO: frame 0x1B0, original 0x1B8 (locals 0x10 lower, waves/weather 6 lower); the first rank load is an lhau where
-// the original has lha + addi; the pan math lacks the original's `fmr` copy of invDist.
+// TODO: the first load of the rank loop is `lhau r0, 0xe(r6)` where the original loads `lha r0, 0xe(r3)` from the
+// table and sets the walking pointer with a separate `addi r7, r3, 0xe` (other registers in the loop follow); the loop's
+// form, the counter's type and the operand orders don't change it.
+// The pads stand for unknown objects in the original's frame: 8 bytes and a 2-byte object (an s16? a 2-byte u8 pad is
+// placed 4-aligned and doesn't fit) between sourceVel and waves, and 2 bytes between weather and dist.
 void UpdateRaceSfx(void) {
     Camera* camera;
     JetSki* player;
-    s32 i;
+    s32 zone;
     s32 j;
+    s32 i;
     s32 nearest;
     s32 voice;
     s32 rank;
     s32 announceConditions;
-    s32 zone;
     f32 reverb;
     f32 minDistSq;
     f32 listenerX;
     f32 listenerZ;
     f32 dx;
     f32 dz;
+    f32 sourceDx;
+    f32 sourceDz;
     f32 distSq;
-    f32 dist;
-    f32 invDist;
-    f32 front;
     f32 side;
+    f32 front;
     s32 pan[2];
     f32 listenerPos[3];
     f32 listenerVel[3];
     f32 sourcePos[3];
     f32 sourceVel[3];
+    u8 _pad1[8];
+    s16 _pad2;
     s16 waves;
     s16 weather;
+    u8 _pad3[2];
+    f32 dist;
 
     camera = &Cameras[0];
     if (NextGameState == 9) {
@@ -1024,21 +1037,19 @@ void UpdateRaceSfx(void) {
             sourcePos[0] = 3000.0f + listenerPos[0];
             sourcePos[1] = 3000.0f + listenerPos[1];
             sourcePos[2] = 3000.0f + listenerPos[2];
-            sourceVel[0] = 0.0f;
-            sourceVel[1] = 0.0f;
-            sourceVel[2] = 0.0f;
+            sourceVel[0] = sourceVel[1] = sourceVel[2] = 0.0f;
         }
-        dx = sourcePos[0] - listenerPos[0];
-        dz = sourcePos[2] - listenerPos[2];
-        distSq = dx * dx + dz * dz;
+        sourceDx = sourcePos[0] - listenerPos[0];
+        sourceDz = sourcePos[2] - listenerPos[2];
+        distSq = sourceDx * sourceDx + sourceDz * sourceDz;
         if (distSq <= 0.0f) {
             pan[0] = 64;
             pan[1] = 0;
         } else {
             dist = sqrtf(distSq);
-            invDist = 1.0f / dist;
-            front = invDist * (camera->field14_0x74 * dz + camera->field13_0x70 * dx);
-            side = invDist * (camera->field14_0x74 * dx - camera->field13_0x70 * dz);
+            front = side = 1.0f / dist;
+            side *= camera->field14_0x74 * sourceDx - camera->field13_0x70 * sourceDz;
+            front *= camera->field14_0x74 * sourceDz + camera->field13_0x70 * sourceDx;
             if (front < 0.0f) {
                 pan[1] = (u8)(0.5f + 127.0f * -front);
             } else {
