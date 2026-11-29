@@ -99,7 +99,9 @@ static MTHPPlayer Movie;
 s32 MovieState = -1;
 s32 MovieRequestedState = -1;
 
+// Globals in .sbss are laid out in reverse declaration order.
 volatile s32 MovieCancelDone;
+s32 lbl_80691DF4; // fabricated: nothing uses these 4 bytes
 u8 MovieFlags;
 u8 MovieRequestedFlags;
 char* THP_OpenedTHPFileName;
