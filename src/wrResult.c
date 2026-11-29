@@ -1362,10 +1362,8 @@ void ChampionshipResultsUpdate(void) {
     }
 }
 
-// TODO: registers only: color and rank swap r18/r19 (rewrite_search's declaration moves, a ternary or if/else
-// for color, and moving the rank load don't fix it; nor rank as a reuse of offset, frame or alpha, s32 color
-// with -1, rank or color in the loop block, or 3 minutes of the permuter). u8 _[4] stands in for 4 bytes between
-// digit and str (char digit[6] or [8] also gives them); PAD_STACK(4) for 4 bytes at the bottom of the frame.
+// TODO: the frame is unexplained: u8 _[4] stands in for 4 bytes between digit and str (char digit[6] or [8]
+// also gives them); PAD_STACK(4) for 4 bytes at the bottom of the frame.
 // The TEV setup as an inline taking the GXColor by value gives those 4 bytes too (same score), but
 // DrawNewRecordScreen's identical setup can't be that inline, so it was not kept.
 void DrawChampionshipResultsScreen(void) {
@@ -1376,14 +1374,14 @@ void DrawChampionshipResultsScreen(void) {
     Mtx trans;
     Mtx mtx;
     f32 refraction;
-    u32 color;
+    s16 rank;
     s32 i;
     s32 alpha;
     s32 frame;
     s16 offset;
     SpriteDrawEntry* sprite;
     GXTexObj* texObj;
-    s16 rank;
+    u32 color;
     u32 highlightColor;
     PAD_STACK(4);
 

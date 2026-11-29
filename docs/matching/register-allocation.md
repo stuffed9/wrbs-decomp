@@ -85,6 +85,11 @@ The cheapest thing to try, and `rewrite_search.py` tries it (every order of a bl
 - **In a long function the rule can run backwards: locals declared later can take the highest saved registers.**
   Most long-lived values there go through the passes and the spill-cost phase of `Coloring_SimplifyGraph`, not the plain virtual-register order.
   Seen here: `s16 left; s16 right; s16 bottom;` moved from the top of 20 declarations to after the other `s16` screen coordinates took them from `r22`-`r20` to the original's `r31`-`r29`, and every other saved register with them (DrawFreeRoamMap, 88 masked wrong lines to 11); moving them to the top, or any one of them alone, made it worse.
+- **When single moves don't fix a swap of claimed saved registers, work out the original's colouring order from `mwcc_explain.py`, then try only the orders that give it.**
+  Locals removed in the same simplify pass are coloured highest virtual register first, and each takes the lowest free claimed register, else claims the next one down.
+  From the original's registers and the report's "taken" lists, find the order that gives them, turn it into "declared before" constraints, and score the orders that satisfy them with a generated `try_variants.py` variants file (`--decl-orders` stops at 6 declarations).
+  Seen here: in DrawChampionshipResultsScreen `color` (claimed `r19`) and `rank` (`r18`) were swapped; the original needs `rank`, then `sprite` and `texObj`, then `color` in the colouring order, so `rank` declared before them and `color` after them.
+  That moves two locals at once, which `rewrite_search.py` doesn't try: 120 of the 210 orders that met the constraints matched (11 masked wrong lines to 0), and `rank` alone moved up rotated `sprite` and `texObj` instead (32).
 - **Declaration order also decides which values get the low volatile registers, and which get a saved register at all.**
   Seen here: a counter in a volatile `r11`, with its `li 0` scheduled up into the prologue, where the original has a saved register, was `i` declared after the nested loop counters (`s16 bx; s16 y; s16 n; s16 i; s16 x;`, UpdateWaterRadialGradientTexIncremental, 85 to 21).
 - **Float locals too**: in a leaf loop, `f32 bestDistSq; f32 distSq; f32 dx; f32 dz;` fixed every float register (FindRacingLineBuoyIndexAheadOfPlayer, 102 to 44).
