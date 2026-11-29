@@ -698,6 +698,9 @@ void InitCourseAABBListsAndStartGridSide(void) {
 
 // TODO: registers only. The original copies n into a volatile register for the lane loop (j), and the
 // float temps of the type 0/1 branch are colored differently; rewrite_search found nothing plausible.
+// In the lane loop the original also keeps j and k in r28 and r26 with every volatile register in use. Also tried, none
+// better: the last loop counted with k, j or idx, the chain searches counting with j, numBuoys for the lane loop's
+// bound or k, no n local, every order of x1 z1 x2 z2, x3 and z3 locals, `x1 + b->position.x`.
 void InitBuoys_800c0688(Buoy* buoys, s16 numBuoys) {
     s32 i;
     s32 j;
