@@ -270,9 +270,10 @@ static inline StackFile* ReadStackFile(char* name) {
 
 // fabricated: the name and parameters. A global function inlined into LoadSoundStateStack and stripped by the
 // linker: its OSPanic message comes before LoadSoundStateStack's "Files.obj" in .data.
-void LoadSoundGroupAsync(char* name, StackFileEntry* entry, s32 idx) {
+void LoadSoundGroupAsync(char* name, StackFile* stack, s32 idx) {
     s32 prio = idx == 0 ? 3 : 2;
     PendingSoundGroup* pending = &PendingSoundGroups[SoundGroupLoadsInFlight];
+    StackFileEntry* entry = &stack->entries[idx];
 
     pending->stackIdx = idx;
     memcpy(&pending->entry, entry, sizeof(StackFileEntry));
@@ -287,12 +288,6 @@ void LoadSoundGroupAsync(char* name, StackFileEntry* entry, s32 idx) {
     }
 }
 
-// TODO: registers only (11 masked wrong lines): in the last loop, the original's two pointers to `stack->entries[group]`
-// serve the two strcpy and then the memcpy and `.groupId`, where ours shares one between the strcpy and the memcpy, and
-// the remap pointer takes another register. Tried `stack->entries + group`, passing `stack` to LoadSoundGroupAsync,
-// its parameter orders, and the async code written in the loop; also every spelling of the name, entry and
-// groupId addresses (`(stack->entries + group)->`, `&...name[0]`, `entry->name` in the memcpy), a static inline,
-// and rewrite_search. In the original the memcpy's entry address is not shared with the name's, as if CSE missed it.
 void LoadSoundStateStack(u32 kind, s32 arg) {
     char name[0x40];
     char lastFile[0x40];
@@ -519,7 +514,7 @@ void LoadSoundStateStack(u32 kind, s32 arg) {
             strcpy(name, stack->entries[group].name);
             strcat(name, "Files.obj");
             if (async == 1) {
-                LoadSoundGroupAsync(name, &stack->entries[group], group);
+                LoadSoundGroupAsync(name, stack, group);
             } else {
                 if (strcmp(lastFile, name) != 0) {
                     if (file != NULL) {
