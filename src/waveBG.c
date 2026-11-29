@@ -2134,8 +2134,6 @@ void WaveBGDrawVariantA(void) {
 }
 
 // The race loading screens: the ripple grid lit by WaveBGLightDir, then faded in from white.
-// TODO: registers only: the row's byte offset (the strength-reduced row * RIPPLE_GRID_W) is in r31 in the
-// original and in r14 in ours, which moves every other saved register up by one. Declaration order doesn't move it.
 void WaveBGDrawVariantB(void) {
     Mtx scale;
     Mtx rot;
@@ -2252,15 +2250,14 @@ void WaveBGDrawVariantB(void) {
         GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
         GXSetVtxDesc(GX_VA_TEX1, GX_DIRECT);
         for (row = 0; row < RIPPLE_GRID_H - 1; row++) {
+            cell = &WaveBGRippleGrid[row << 7];
+            below = cell + RIPPLE_GRID_W;
             y = row << 6;
             y1 = y + 0x40;
-            cell = &WaveBGRippleGrid[row * RIPPLE_GRID_W];
             t0 = (f32)y / 6144.0f;
             t1 = (f32)y1 / 6144.0f;
             GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, RIPPLE_GRID_W * 2);
-            below = cell + RIPPLE_GRID_W;
-            x = 0;
-            for (col = 0; col < RIPPLE_GRID_W; col++) {
+            for (col = 0, x = 0; col < RIPPLE_GRID_W; col++, x += 0x40) {
                 fx = (f32)x / 8192.0f;
                 dx = (cell[col - 1].height - cell[col + 1].height) >> 1;
                 dy = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;
@@ -2290,7 +2287,6 @@ void WaveBGDrawVariantB(void) {
                 GXTexCoord2s16(16384.0f * (fx - dx * lbl_806910E0), 16384.0f * (t1 - dy * lbl_806910E0));
                 GXTexCoord2s16(16384.0f * ((fx - dx * lbl_806910E0) + 0.04f * SinTable[(lbl_80691094[0] + y1) & 0xFFF]),
                                16384.0f * ((t1 - dy * lbl_806910E0) + 0.025f * SinTable[(lbl_80691094[1] + x) & 0xFFF]));
-                x += 0x40;
             }
         }
 
@@ -2602,16 +2598,13 @@ void WaveBGDrawVariantD(void) {
     }
 }
 
-// TODO: the float constant loads differ, and registers: the clip values as in WaveBG_AddRippleRect.
-// Computing the raw values left, top, right, bottom took it from 81 to 50.
 void WaveBG_AddRippleCircle(s32 x, s32 y, s32 radius, s32 strength) {
-    s32 left;
-    s32 right;
-    s32 top;
-    s32 bottom;
     s32 gx;
     s32 gy;
-    s32 peak;
+    s32 left;
+    s32 top;
+    s32 right;
+    s32 bottom;
     f32 dx;
     f32 dy;
 
@@ -2620,30 +2613,29 @@ void WaveBG_AddRippleCircle(s32 x, s32 y, s32 radius, s32 strength) {
     } else if (strength < -0x80) {
         strength = -0x80;
     }
-    left = ((x - radius) << 7) / 640 - 1;
-    top = (y - radius) * RIPPLE_GRID_H / 480 - 1;
+    left = ((x - radius) << 7) / 640;
+    top = (y - radius) * RIPPLE_GRID_H / 480;
     right = ((x + radius) << 7) / 640 + 2;
     bottom = (y + radius) * RIPPLE_GRID_H / 480 + 2;
-    left = MAX_ZERO(left) + 1;
+    left = 1 + MAX_ZERO(left - 1);
     left = 126 - MAX_ZERO(126 - left);
-    top = MAX_ZERO(top) + 1;
+    top = 1 + MAX_ZERO(top - 1);
     top = 94 - MAX_ZERO(94 - top);
     right = left + MAX_ZERO(right - left);
     right = 127 - MAX_ZERO(127 - right);
     bottom = top + MAX_ZERO(bottom - top);
     bottom = 95 - MAX_ZERO(95 - bottom);
-    peak = strength << 6;
     for (gy = top; gy < bottom; gy++) {
         for (gx = left; gx < right; gx++) {
-            dx = 640.0f * (f32)gx * (1.0f / 128) - (f32)x;
+            dx = 640.0f * (f32)gx / 128.0f - (f32)x;
             dy = 480.0f * (f32)gy / 96.0f - (f32)y;
             if (dx * dx + dy * dy > (f32)(radius * radius)) {
                 continue;
             }
-            if (WaveBGRippleGrid[gy * RIPPLE_GRID_W + gx].height < peak) {
-                WaveBGRippleGrid[gy * RIPPLE_GRID_W + gx].height = peak;
+            if (WaveBGRippleGrid[(gy << 7) + gx].height < (strength << 6)) {
+                WaveBGRippleGrid[(gy << 7) + gx].height = strength << 6;
             }
-            WaveBGRippleGrid[gy * RIPPLE_GRID_W + gx].velocity = 0;
+            WaveBGRippleGrid[(gy << 7) + gx].velocity = 0;
         }
     }
 }
@@ -2653,16 +2645,13 @@ void ShakeWaveBGWater(s32 x, s32 y, s32 radius, s32 strength) {
     WaveBG_SpawnSplashParticlesMaybe(x, y, radius, radius * 2, 8, 0x1E, 0x28, strength * 2, 8);
 }
 
-// TODO: registers. The rounded quotients of top, right and bottom go to new registers in the original and are
-// rounded in place here. Computing the raw values left, top, right, bottom took it from 54 to 24; separate raw
-// locals and the -1 moved into the clamps (as in WaveBG_AddRippleFromTexture) are worse.
 void WaveBG_AddRippleRect(s32 x, s32 y, s32 w, s32 h, s32 strength) {
-    s32 left;
-    s32 right;
-    s32 top;
-    s32 bottom;
     s32 gx;
     s32 gy;
+    s32 left;
+    s32 top;
+    s32 right;
+    s32 bottom;
 
     if (strength > 0x80) {
         strength = 0x80;
@@ -2670,13 +2659,13 @@ void WaveBG_AddRippleRect(s32 x, s32 y, s32 w, s32 h, s32 strength) {
         strength = -0x80;
     }
     strength <<= 6;
-    left = (x << 7) / 640 - 1;
-    top = y * RIPPLE_GRID_H / 480 - 1;
+    left = (x << 7) / 640;
+    top = y * RIPPLE_GRID_H / 480;
     right = ((x + w) << 7) / 640 + 2;
     bottom = (y + h) * RIPPLE_GRID_H / 480 + 2;
-    left = MAX_ZERO(left) + 1;
+    left = 1 + MAX_ZERO(left - 1);
     left = 126 - MAX_ZERO(126 - left);
-    top = MAX_ZERO(top) + 1;
+    top = 1 + MAX_ZERO(top - 1);
     top = 94 - MAX_ZERO(94 - top);
     right = left + MAX_ZERO(right - left);
     right = 127 - MAX_ZERO(127 - right);
@@ -2684,15 +2673,19 @@ void WaveBG_AddRippleRect(s32 x, s32 y, s32 w, s32 h, s32 strength) {
     bottom = 95 - MAX_ZERO(95 - bottom);
     for (gy = top; gy < bottom; gy++) {
         for (gx = left; gx < right; gx++) {
-            WaveBGRippleGrid[gy * RIPPLE_GRID_W + gx].height = strength;
-            WaveBGRippleGrid[gy * RIPPLE_GRID_W + gx].velocity = 0;
+            WaveBGRippleGrid[(gy << 7) + gx].height = strength;
+            WaveBGRippleGrid[(gy << 7) + gx].velocity = 0;
         }
     }
 }
 
-// TODO: registers (strength, maskTex, the mask spans and texData sit in other callee-saved registers), and the
-// original computes the mask spans before the last bottom clamp. The 8 bytes of PAD_STACK could be an inline with
-// a return value (a texel fetch helper gives the same asm). Tried: moving the mask spans, the index terms' order.
+// TODO: registers only. The callee-saved registers are claimed in another order: the original's go texData,
+// maskTex, strength, maskSpanY, maskSpanX (r25 down to r21), ours maskSpanX, texData, maskSpanY, maskTex, strength,
+// and the spans' subi move with them. The 8 bytes of PAD_STACK could be an inline with a return value. Tried with
+// no gain: moving the mask spans or strength <<= 6, any declaration order (a hill climb and grouped orders), the
+// raw locals reused as the spans, a local for the shifted strength, a texel index local (row term first: 82 to 44
+// by try_variants, but the row's * texWidth leaves the outer loop), inline helpers for the texel fetch (same asm),
+// the texture data pointer and the strength clamp (worse), the permuter (3 minutes, noise).
 void WaveBG_AddRippleFromTexture(s32 x, s32 y, s32 width, s32 height, s32 strength, GXTexObj* maskTex) {
     s32 texWidth;
     s32 gy;
@@ -2721,9 +2714,9 @@ void WaveBG_AddRippleFromTexture(s32 x, s32 y, s32 width, s32 height, s32 streng
     topRaw = y * RIPPLE_GRID_H / 480;
     rightRaw = ((x + width) << 7) / 640 + 2;
     bottomRaw = (y + height) * RIPPLE_GRID_H / 480 + 2;
-    left = MAX_ZERO(leftRaw - 1) + 1;
+    left = 1 + MAX_ZERO(leftRaw - 1);
     left = 126 - MAX_ZERO(126 - left);
-    top = MAX_ZERO(topRaw - 1) + 1;
+    top = 1 + MAX_ZERO(topRaw - 1);
     top = 94 - MAX_ZERO(94 - top);
     right = left + MAX_ZERO(rightRaw - left);
     right = 127 - MAX_ZERO(127 - right);
@@ -2740,8 +2733,8 @@ void WaveBG_AddRippleFromTexture(s32 x, s32 y, s32 width, s32 height, s32 streng
         for (gx = left; gx < right; gx++) {
             mask = texData[texWidth * (gx - leftRaw) / maskSpanX + texHeight * (gy - topRaw) / maskSpanY * texWidth];
             if (mask != 0) {
-                WaveBGRippleGrid[gy * RIPPLE_GRID_W + gx].height = strength * mask >> 8;
-                WaveBGRippleGrid[gy * RIPPLE_GRID_W + gx].velocity = 0;
+                WaveBGRippleGrid[(gy << 7) + gx].height = strength * mask >> 8;
+                WaveBGRippleGrid[(gy << 7) + gx].velocity = 0;
             }
         }
     }
