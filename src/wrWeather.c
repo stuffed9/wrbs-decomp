@@ -416,10 +416,6 @@ void FreeCourseWeatherData(void) {
     EndRainSfxLoop();
 }
 
-// TODO: UpdateWeatherByLapProgress: only registers are left: p is in r31 in the original and r25 here, which shifts
-// the saved registers above it, and f28/f29 swap in the dome loop. Tried: rewrite_search, the permuter (5 min, noise),
-// p declared last / in a block / as a later web of a use in the early branch, the `lap` clamp without the reused `i`
-// (much worse), BLEND_U8/LERP_U8 as inline functions (much worse), the storm sky block as an inline.
 #define BLEND_U8(a, b) ((u8)(((u32)((invT * ((a) << 8)) + (t * ((b) << 8)))) >> 16))
 #define LERP_U8(a, b) ((u8)(0.5f + (((f32)(a) * inv) + ((f32)(b) * lbl_80691BD0))))
 
@@ -428,17 +424,26 @@ void UpdateWeatherByLapProgress(void) {
     Vec toJetSki;
     Vec proj;
     Vec dir;
-    WeatherParams* p;
     f32 progress;
     f32 invProgress;
     f32 inv;
     f32 fog;
+    f32 blend;
+    f32 amount;
     s32 lap;
     s32 nextLap;
     u32 t;
     u32 invT;
     s32 i;
     s32 j;
+    GeomStruct* geom;
+    s32 buoy;
+    s32 prevBuoy;
+    u32 vt;
+    u32 invVt;
+    WeatherParams* p;
+    AnimatedMaterial* mat;
+    s32 maxTime;
     PAD_STACK(8);
 
     if (TransitionStateMaybe != -1) {
@@ -448,7 +453,7 @@ void UpdateWeatherByLapProgress(void) {
         UpdateParticleSystems();
         UpdateLightning();
         if (CurWeatherParams->skyId == 10) {
-            GeomStruct* geom = (GeomStruct*)WeatherDomeQvStruct.scenePtr->objectPtrArray[19];
+            geom = (GeomStruct*)WeatherDomeQvStruct.scenePtr->objectPtrArray[19];
             geom->texAnimTimer = (geom->texAnimTimer + 16) % 57600;
         }
         if (WeatherParticleSystem != NULL && CurWeatherParams->particleType == 1) {
@@ -460,9 +465,7 @@ void UpdateWeatherByLapProgress(void) {
     p = CurWeatherParams;
     progress = 0.0f;
     if (RaceContexts[0].currentLap > 0) {
-        s32 buoy = RaceContexts[0].nextBuoy;
-        s32 prevBuoy;
-
+        buoy = RaceContexts[0].nextBuoy;
         if (buoy == 1 && TrackBuoyArray[0].forwardDirXZ.x * JetSkis[0].position.x + TrackBuoyArray[0].forwardDirXZ.y * JetSkis[0].position.z + TrackBuoyArray[0].forwardPlaneD < progress) {
             buoy = 0;
         }
@@ -543,18 +546,11 @@ void UpdateWeatherByLapProgress(void) {
     SkyRotatingLayerAngle += p->skyRotationSpeed;
 
     if (DomeColorBlendEnabled != 0) {
-        f32 blend = invProgress * p->domeColorBlendPerLap[lap] + progress * p->domeColorBlendPerLap[nextLap];
+        blend = invProgress * p->domeColorBlendPerLap[lap] + progress * p->domeColorBlendPerLap[nextLap];
 
         for (j = 0; j < 61; j++) {
-            f32 amount = blend + DomeVtxDists[j];
-            u32 vt;
-            u32 invVt;
-
-            if (amount < 0.0f) {
-                amount = 0.0f;
-            } else if (amount > 1.0f) {
-                amount = 1.0f;
-            }
+            amount = blend + DomeVtxDists[j];
+            amount = amount < 0.0f ? 0.0f : (amount > 1.0f ? 1.0f : amount);
             vt = 256.0f * amount;
             invVt = 0x100 - vt;
             DomeVtxColors[j].r = (invVt * DomeOrigVtxColors[j].r + vt * DomeTargetVtxColors[j].r) >> 8;
@@ -565,19 +561,15 @@ void UpdateWeatherByLapProgress(void) {
     }
     WeatherFromLapIdx = lap;
 
-    {
-        GeomStruct* geom = (GeomStruct*)WeatherDomeQvStruct.scenePtr->objectPtrArray[2];
-        AnimatedMaterial* mat = (AnimatedMaterial*)WeatherDomeQvStruct.scenePtr->materialArray[geom->subMeshes[0].materialIdx];
-        s32 maxTime;
-
-        maxTime = mat->keys[mat->numKeys - 1].time[0] * 16;
-        geom->texAnimTimer += 16;
-        if (geom->texAnimTimer > maxTime) {
-            geom->texAnimTimer = maxTime;
-        }
+    geom = (GeomStruct*)WeatherDomeQvStruct.scenePtr->objectPtrArray[2];
+    mat = (AnimatedMaterial*)WeatherDomeQvStruct.scenePtr->materialArray[geom->subMeshes[0].materialIdx];
+    maxTime = mat->keys[mat->numKeys - 1].time[0] * 16;
+    geom->texAnimTimer += 16;
+    if (geom->texAnimTimer > maxTime) {
+        geom->texAnimTimer = maxTime;
     }
     if (CurWeatherParams->skyId == 10) {
-        GeomStruct* geom = (GeomStruct*)WeatherDomeQvStruct.scenePtr->objectPtrArray[19];
+        geom = (GeomStruct*)WeatherDomeQvStruct.scenePtr->objectPtrArray[19];
         geom->texAnimTimer = (geom->texAnimTimer + 16) % 57600;
     }
 
