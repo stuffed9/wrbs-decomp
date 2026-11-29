@@ -6283,6 +6283,7 @@ void DrawExhibitionCourseSelectWeatherFadeOut(void) {
 
 void DrawFreeRoamCourseSelectWeatherFadeIn(void) {
     CourseSelectDifficultyState* state;
+    s16 course;
     s16 weather;
     s16 x;
 
@@ -6292,7 +6293,8 @@ void DrawFreeRoamCourseSelectWeatherFadeIn(void) {
         x = 0;
     }
     state = &CourseSelectStates[GameKind.difficulty];
-    weather = lbl_802C9FC4[CourseMenuOrder[state->courseSelection]][20].weatherType;
+    course = CourseMenuOrder[state->courseSelection];
+    weather = lbl_802C9FC4[course][20].weatherType;
     CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
     DrawSpriteUntinted(CurrentMenuSpritePtr, x + 83, 178.0f);
     if (CharToCourseTransitionVal > 30.0f) {
