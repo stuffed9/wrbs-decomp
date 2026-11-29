@@ -131,7 +131,9 @@ void MakeTRMtx(Mtx m, f32 rotX, f32 rotY, f32 rotZ, f32 tx, f32 ty, f32 tz) {
     m[2][3] = tz;
 }
 
-// TODO: nonmatching, 88 wrong lines: ours saves one more FPR (f27) and colours the rotation part differently.
+// TODO: 38 lines, 13 with registers masked: the original keeps x, y, z and t in f28-f31 and c, s in f13/f12, and
+// schedules c * (1 - y * y) and x * y earlier. Tried: xx/xy temporaries, a Vec for the axis, axisX *= len, no t,
+// other operand orders, the SIN/COS macros, declaration orders (rewrite_search) and the permuter (noise).
 // Rotation of angle degrees around the axis, then translation. Leaves m alone if the axis is zero.
 void BuildAxisAngleRotationMtx(Mtx m, f32 angle, f32 axisX, f32 axisY, f32 axisZ, f32 tx, f32 ty, f32 tz) {
     f32 lenSq;
@@ -149,32 +151,29 @@ void BuildAxisAngleRotationMtx(Mtx m, f32 angle, f32 axisX, f32 axisY, f32 axisZ
         x = axisX * len;
         y = axisY * len;
         z = axisZ * len;
-        c = COS_IDX((int)(SIN_IDX_PER_DEG * angle));
         s = SIN_IDX((int)(SIN_IDX_PER_DEG * angle));
+        c = COS_IDX((int)(SIN_IDX_PER_DEG * angle));
         t = 1.0f - c;
-        m[0][0] = x * x + c * (1.0f - x * x);
-        m[0][1] = t * (x * y) - z * s;
-        m[0][2] = t * (z * x) + y * s;
         m[0][3] = tx;
-        m[1][0] = t * (x * y) + z * s;
-        m[1][1] = y * y + c * (1.0f - y * y);
-        m[1][2] = t * (y * z) - x * s;
         m[1][3] = ty;
-        m[2][0] = t * (z * x) - y * s;
-        m[2][1] = t * (y * z) + x * s;
-        m[2][2] = z * z + c * (1.0f - z * z);
         m[2][3] = tz;
+        m[0][0] = x * x + c * (1.0f - x * x);
+        m[1][2] = t * (y * z) - x * s;
+        m[2][1] = t * (y * z) + x * s;
+        m[1][1] = y * y + c * (1.0f - y * y);
+        m[0][2] = t * (z * x) + y * s;
+        m[2][0] = t * (z * x) - y * s;
+        m[2][2] = z * z + c * (1.0f - z * z);
+        m[0][1] = t * (x * y) - z * s;
+        m[1][0] = t * (x * y) + z * s;
     }
 }
 
-// TODO: frame-only: ours is 8 bytes smaller (0x38 against 0x40).
 // Look-at matrix with the forward vector given directly (not target - eye).
 void MTXLookAt2(Mtx m, f32 fwdX, f32 fwdY, f32 fwdZ, f32 upX, f32 upY, f32 upZ, f32 tx, f32 ty, f32 tz) {
     f32 lenSq;
     f32 len;
-    f32 rx;
-    f32 ry;
-    f32 rz;
+    Vec right;
 
     if (0.0f != (lenSq = fwdX * fwdX + fwdY * fwdY + fwdZ * fwdZ)) {
         len = sqrtf(lenSq);
@@ -185,21 +184,21 @@ void MTXLookAt2(Mtx m, f32 fwdX, f32 fwdY, f32 fwdZ, f32 upX, f32 upY, f32 upZ, 
         m[0][2] = fwdX;
         m[1][2] = fwdY;
         m[2][2] = fwdZ;
-        rx = upY * fwdZ - upZ * fwdY;
-        ry = upZ * fwdX - upX * fwdZ;
-        rz = upX * fwdY - upY * fwdX;
-        if (0.0f != (lenSq = rx * rx + ry * ry + rz * rz)) {
+        right.x = upY * fwdZ - upZ * fwdY;
+        right.y = upZ * fwdX - upX * fwdZ;
+        right.z = upX * fwdY - upY * fwdX;
+        if (0.0f != (lenSq = right.x * right.x + right.y * right.y + right.z * right.z)) {
             len = sqrtf(lenSq);
             len = 1.0f / len;
-            rx *= len;
-            ry *= len;
-            rz *= len;
-            m[0][0] = rx;
-            m[1][0] = ry;
-            m[2][0] = rz;
-            m[0][1] = fwdY * rz - fwdZ * ry;
-            m[1][1] = fwdZ * rx - fwdX * rz;
-            m[2][1] = fwdX * ry - fwdY * rx;
+            right.x *= len;
+            right.y *= len;
+            right.z *= len;
+            m[0][0] = right.x;
+            m[1][0] = right.y;
+            m[2][0] = right.z;
+            m[0][1] = fwdY * right.z - fwdZ * right.y;
+            m[1][1] = fwdZ * right.x - fwdX * right.z;
+            m[2][1] = fwdX * right.y - fwdY * right.x;
             m[0][3] = tx;
             m[1][3] = ty;
             m[2][3] = tz;
