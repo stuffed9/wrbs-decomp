@@ -23,8 +23,16 @@ byte-identical to the real compiler's, and summarises its report for one functio
 The full report (statement trees before and after the IR optimizer, the IR optimizer's messages, the instruction
 listing after every pass, the interference graphs) is written next to it; --section prints one part of it.
 
+With --diff it prints instead the asm diff against the original, each of our instructions labelled with the source line
+of the statement that generated it, for structural differences: which statement to rewrite.
+
 usage: mwcc_explain.py <unit> <function> [--ir N] [--section NAME | --sections] [--no-solve] [--exhaustive]
+       mwcc_explain.py <unit> <function> --diff [N] [--frame]
        mwcc_explain.py --build | --verify
+  --diff [N]    the annotated diff, with N lines of context (default 2), registers, symbols and r1 offsets masked;
+                then the differing instructions counted by source line. A bare address in the original pairs with our
+                symbol at that address, and branches compare by where they go, not by label number
+  --frame       with --diff, keep the r1 offsets (a wrong stack local passed to a call hides behind them)
   --ir N        0: no IR; 1 (default): IR optimizer messages and statement trees; 2: also the IR after every pass
   --section S   print the report sections whose title contains S (e.g. "REGISTER COLORING", "STATEMENTS", "FRAME")
   --sections    list the report's sections
@@ -164,23 +172,40 @@ def listing(body):
 
 
 def emitted(body):
-    """listing() of the final PCODE section without the branches to the next block that has instructions,
-    which the object writer leaves out (they fall through)."""
+    """listing() of the final PCODE section without the branches (B, BT, BF) to a block that the code falls through
+    to anyway, the next one or one after only empty blocks, which the object writer leaves out."""
     out = []
-    block = None
+    layout = []   # block numbers in layout order
     for line in body.splitlines():
         b = re.match(r"B(\d+): ", line)
         if b:
-            block = int(b.group(1))
+            layout.append(int(b.group(1)))
             continue
         m = re.match(r"    ([0-9A-F]{8})  (\S+)\s*(.*)$", line)
-        if m:
-            out.append((m.group(1), m.group(2), m.group(3).split(";")[0].strip(), block))
+        if m and layout:
+            out.append((m.group(1), m.group(2), m.group(3).split(";")[0].strip(), len(layout) - 1))
+    filled = {pos for _, _, _, pos in out}
+    # A block that is only `B Bx`: a branch to it goes to Bx (the writer follows the chain).
+    by_pos = collections.defaultdict(list)
+    for iid, mnem, ops, pos in out:
+        by_pos[pos].append((mnem, ops))
+    jump = {layout[p]: int(ins[0][1][1:]) for p, ins in by_pos.items()
+            if len(ins) == 1 and ins[0][0] == "B" and re.fullmatch(r"B\d+", ins[0][1])}
     keep = []
-    for i, (iid, mnem, ops, blk) in enumerate(out):
-        t = re.fullmatch(r"B(\d+)", ops)
-        if mnem == "B" and t and i + 1 < len(out) and out[i + 1][3] == int(t.group(1)):
-            continue
+    for i, (iid, mnem, ops, pos) in enumerate(out):
+        t = re.search(r"(?:^|,)B(\d+)$", ops)
+        if mnem in ("B", "BT", "BF") and t and (i + 1 == len(out) or out[i + 1][3] != pos):
+            fall = []   # the blocks that the end of this one falls through to
+            for p in range(pos + 1, len(layout)):
+                fall.append(layout[p])
+                if p in filled:
+                    break
+            target, seen = int(t.group(1)), set()
+            while target not in fall and target in jump and target not in seen:
+                seen.add(target)
+                target = jump[target]
+            if target in fall:
+                continue
         keep.append((iid, mnem, ops))
     return keep
 
@@ -191,6 +216,12 @@ def regs(text):
 
 def mask(line):
     return REG.sub(lambda m: m.group(1), SYMBOL.sub(r"S@\2", line))
+
+
+def mask_frame(line):
+    """mask() with the offsets from r1 and the frame size in the epilogue hidden too: frame differences."""
+    line = re.sub(r"^addi r1, r1, (?:0x[0-9a-fA-F]+|\d+)$", "addi r1, r1, N", line)
+    return mask(re.sub(r"-?(?:0x[0-9a-fA-F]+|\d+)\(r1\)", "N(r1)", line))
 
 
 def disasm(obj, fn):
@@ -547,6 +578,335 @@ def solve_creation_order(cls_name, cls, g, target, numbers, defs, def_lines):
           " them in that order can also change the code")
 
 
+_ADDRESSES = None
+
+
+def symbol_address(name):
+    global _ADDRESSES
+    if _ADDRESSES is None:
+        _ADDRESSES = {}
+        path = os.path.join("config", "GWRE01", "symbols.txt")
+        if os.path.exists(path):
+            for m in re.finditer(r"^(\S+) = \.\w+:0x([0-9A-Fa-f]+);", open(path, encoding="utf-8").read(), re.M):
+                _ADDRESSES[m.group(1)] = int(m.group(2), 16)
+    return _ADDRESSES.get(name)
+
+
+WILD = object()
+
+
+def operands_value(line, resolve):
+    """(mnemonic, operands) with registers masked and numbers as ints; with resolve, Sym@ha and Sym@l become the
+    numbers of the symbol's address, and a local symbol (a string, a jump table, `...data.0`) the wildcard WILD.
+    subi becomes addi. None when a global symbol isn't in symbols.txt."""
+    mnem, _, ops = line.partition(" ")
+    out = []
+    for op in [o.strip() for o in ops.split(",")] if ops else []:
+        m = re.fullmatch(r'("[^"]*"|[\w.$]+)@(ha|l|sda21)(\(\w+\))?', op)
+        if m and resolve:
+            if m.group(2) == "sda21":
+                return None
+            addr = symbol_address(m.group(1))
+            if addr is None and re.match(r'"?@|\.\.\.', m.group(1)):
+                out.append((WILD, REG.sub(lambda r: r.group(1), m.group(3) or "")))
+                continue
+            if addr is None:
+                return None
+            value = (addr + 0x8000) >> 16 if m.group(2) == "ha" else (addr & 0xFFFF) - ((addr & 0x8000) << 1)
+            op = str(value) + (m.group(3) or "")
+        m = re.fullmatch(r"(-?)(0x[0-9a-fA-F]+|\d+)(\(\w+\))?", op)
+        if m:
+            value = int(m.group(2), 0) * (-1 if m.group(1) else 1)
+            if mnem == "lis":
+                value &= 0xFFFF
+            out.append((value, REG.sub(lambda r: r.group(1), m.group(3) or "")))
+        else:
+            out.append(REG.sub(lambda r: r.group(1), op))
+    if mnem == "subi" and len(out) == 3 and isinstance(out[2], tuple) and out[2][0] is not WILD:
+        mnem, out[2] = "addi", (-out[2][0], out[2][1])
+    return mnem, out
+
+
+def same_address(orig, ours):
+    """The original's instruction has a bare number where ours has a symbol at that address (dtk found no
+    relocation there in the original)."""
+    if "@" not in ours:
+        return False
+    a, b = operands_value(orig, False), operands_value(ours, True)
+    if a is None or b is None or a[0] != b[0] or len(a[1]) != len(b[1]):
+        return False
+    return all(x == y or (isinstance(x, tuple) and isinstance(y, tuple) and y[0] is WILD and x[1] == y[1])
+               for x, y in zip(a[1], b[1]))
+
+
+def label_targets(lines):
+    """{label: index of the instruction after it} for a function's lines (read_function's, labels included)."""
+    out = {}
+    n = 0
+    for line in lines:
+        m = re.fullmatch(r"(L\d+):", line)
+        if m:
+            out[m.group(1)] = n
+        else:
+            n += 1
+    return out
+
+
+LABEL = re.compile(r"\bL\d+\b")
+
+
+def pair(orig_i, ours_i, key=None, targets=None):
+    """SequenceMatcher opcodes on the text with registers and symbols masked, with the lines of a one-for-one
+    replacement that only differ by a symbol against its bare address counted as equal. With targets (the
+    label_targets of the original's and our lines), label names are masked too, so that one extra label doesn't
+    make every later branch differ, and a paired branch differs when it goes somewhere else than the original's."""
+    key = key or mask
+    if targets:
+        base = key
+        key = lambda l: LABEL.sub("L", base(l))  # noqa: E731
+    sm = difflib.SequenceMatcher(None, [key(l) for l in orig_i], [key(l) for l in ours_i], autojunk=False)
+    out = []
+
+    def add(tag, a, b, c, d):
+        if out and out[-1][0] == tag:
+            out[-1] = (tag, out[-1][1], b, out[-1][3], d)
+        else:
+            out.append((tag, a, b, c, d))
+
+    first = []
+    for tag, a, b, c, d in sm.get_opcodes():
+        if tag == "replace" and b - a == d - c:
+            for k in range(b - a):
+                first.append(("equal" if same_address(orig_i[a + k], ours_i[c + k]) else "replace", a + k, a + k + 1,
+                              c + k, c + k + 1))
+        else:
+            first.append((tag, a, b, c, d))
+    paired = {a + k: c + k for tag, a, b, c, d in first if tag == "equal" for k in range(b - a)}
+    for tag, a, b, c, d in first:
+        if tag != "equal" or not targets:
+            add(tag, a, b, c, d)
+            continue
+        for k in range(b - a):
+            lo, lu = LABEL.search(orig_i[a + k]), LABEL.search(ours_i[c + k])
+            wrong = False
+            if lo and lu:
+                to, tu = targets[0].get(lo.group(0)), targets[1].get(lu.group(0))
+                wrong = to in paired and paired[to] != tu
+            add("replace" if wrong else "equal", a + k, a + k + 1, c + k, c + k + 1)
+    return out
+
+
+def grouped(opcodes, n):
+    """difflib's get_grouped_opcodes for a list of opcodes."""
+    codes = list(opcodes) or [("equal", 0, 1, 0, 1)]
+    if codes[0][0] == "equal":
+        tag, a, b, c, d = codes[0]
+        codes[0] = tag, max(a, b - n), b, max(c, d - n), d
+    if codes[-1][0] == "equal":
+        tag, a, b, c, d = codes[-1]
+        codes[-1] = tag, a, min(b, a + n), c, min(d, c + n)
+    group = []
+    for tag, a, b, c, d in codes:
+        if tag == "equal" and b - a > n * 2:
+            group.append((tag, a, min(b, a + n), c, min(d, c + n)))
+            yield group
+            group = []
+            a, c = max(a, b - n), max(c, d - n)
+        group.append((tag, a, b, c, d))
+    if group and not (len(group) == 1 and group[0][0] == "equal"):
+        yield group
+
+
+def line_tags(sections):
+    """The source line of every listed instruction: {id: (line, inherited)}.
+
+    The compiler tags the instructions that a statement generated with its line (`;@N`). An instruction that a later
+    pass made (spill code, a peephole rewrite, a copy) has no tag; it gets the line of its neighbour in the listing of
+    the pass that made it, when it still sits where the pass put it: a store to the stack after the instruction that
+    computed the value, anything else before the instruction that uses it. The entry code and the prologue and
+    epilogue keep no line."""
+    tags = {}
+    for title, body in sections:
+        if not title.startswith("PCODE"):
+            continue
+        blocks = []
+        for line in body.splitlines():
+            if re.match(r"B\d+: ", line):
+                blocks.append([])
+                continue
+            m = re.match(r"    ([0-9A-F]{8})  (\S+)\s*(.*)$", line)
+            if m and blocks:
+                tag = re.search(r";@(\d+)$", line)
+                blocks[-1].append((m.group(1), m.group(2), m.group(3).split(";")[0].strip(),
+                                   int(tag.group(1)) if tag else None))
+        new = []
+        for block in blocks:
+            for iid, mnem, ops, tag in block:
+                if iid in tags:
+                    continue
+                if tag is not None:
+                    tags[iid] = (tag, False)
+                elif title == "PCODE INITIAL CODE" or "PROLOGUE" in title:
+                    tags[iid] = (None, False)
+                else:
+                    new.append(iid)
+        if not new:
+            continue
+        new = set(new)
+        for block in blocks:
+            for k, (iid, mnem, ops, _) in enumerate(block):
+                if iid not in new:
+                    continue
+                before = [tags[b[0]][0] for b in reversed(block[:k]) if tags.get(b[0], (None,))[0] is not None]
+                after = [tags[b[0]][0] for b in block[k + 1:] if tags.get(b[0], (None,))[0] is not None]
+                store = mnem.startswith("ST") and "(r1)" in ops
+                pick = (before + after) if store else (after + before)
+                tags[iid] = (pick[0] if pick else None, True)
+    return tags
+
+
+def function_ranges(text):
+    """(first line, last line, name) of every function definition in a C file."""
+    clean = re.sub(r"/\*.*?\*/|//[^\n]*|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'",
+                   lambda x: re.sub(r"[^\n]", " ", x.group(0)), text, flags=re.S)
+    out = []
+    for m in re.finditer(r"^[A-Za-z_][\w \t*]*\b(\w+)\s*\([^;{]*?\)\s*\{", clean, re.M):
+        depth = 0
+        for i in range(m.end() - 1, len(clean)):
+            if clean[i] == "{":
+                depth += 1
+            elif clean[i] == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+        out.append((clean.count("\n", 0, m.start()) + 1, clean.count("\n", 0, i) + 1, m.group(1)))
+    return out
+
+
+def place(prev, nxt):
+    if prev is None and nxt is None:
+        return "no line"
+    if prev is None or nxt is None or prev == nxt:
+        return f"{'after' if nxt is None else 'before' if prev is None else 'at'} line {prev or nxt}"
+    return f"between lines {prev} and {nxt}"
+
+
+def annotated_diff(src, fn, orig_i, ours_i, final, tags, context, frame=False, targets=None):
+    """The asm diff (on text with registers and symbols masked) with the source line of each of our instructions,
+    the source text of the lines in each hunk, and the wrong instructions counted by line."""
+    text = open(src, encoding="utf-8", errors="replace").read()
+    source = text.splitlines()
+    ranges = function_ranges(text)
+    own = next(((a, b) for a, b, name in ranges if name == fn), None)
+
+    def where(line):
+        if own and not own[0] <= line <= own[1]:
+            inner = next((name for a, b, name in ranges if a <= line <= b), None)
+            return f" [in {inner}]" if inner else " [outside the function]"
+        return ""
+
+    def text_of(line):
+        return (source[line - 1].strip() if 0 < line <= len(source) else "?") + where(line)
+
+    lines = [tags.get(iid, (None, False)) for iid, _, _ in final] if final else [(None, False)] * len(ours_i)
+
+    def label(k):
+        line, inherited = lines[k]
+        return "" if line is None else f"{'~' if inherited else ''}{line}"
+
+    def near(c, d):
+        """The lines of our paired instructions just before and after position c..d."""
+        prev = next((lines[k][0] for k in range(c - 1, -1, -1) if lines[k][0] is not None), None)
+        nxt = next((lines[k][0] for k in range(d, len(lines)) if lines[k][0] is not None), None)
+        return prev, nxt
+
+    key = mask if frame else mask_frame
+    opcodes = pair(orig_i, ours_i, key, targets)
+    wrong = collections.Counter()      # our instructions in a hunk, by line
+    missing = collections.Counter()    # the original's instructions with no counterpart, by the lines around them
+    moved = collections.Counter()      # our instructions that the original has elsewhere in the hunk, by line
+    width = max((len(l) for l in orig_i + ours_i), default=20)
+    if not final:
+        print("(no source lines: the final listing doesn't map onto the object)")
+    for group in grouped(opcodes, context):
+        hunk_lines = set()
+        for tag, a, b, c, d in group:
+            if tag == "equal":
+                continue
+            hunk_lines.update(lines[k][0] for k in range(c, d) if lines[k][0] is not None)
+            if b - a > d - c:
+                prev, nxt = near(c, d)
+                hunk_lines.update(x for x in (prev, nxt) if x is not None)
+        a0, c0 = group[0][1], group[0][3]
+        a1, c1 = group[-1][2], group[-1][4]
+        print(f"\n@@ original {a0 + 1}-{a1}, ours {c0 + 1}-{c1} @@")
+        for line in sorted(hunk_lines):
+            print(f"  {line:>5} | {text_of(line)}")
+        # An instruction on both sides of the hunk, in another place: the same instruction, moved.
+        moved_o, moved_u = {}, {}
+        spare = collections.defaultdict(list)
+        for tag, a, b, c, d in group:
+            if tag != "equal":
+                for k in range(c, d):
+                    if not LABEL.search(ours_i[k]):   # branches: label names don't say where they go
+                        spare[key(ours_i[k])].append(k)
+        for tag, a, b, c, d in group:
+            if tag != "equal":
+                for k in range(a, b):
+                    if spare.get(key(orig_i[k])):
+                        u = spare[key(orig_i[k])].pop(0)
+                        moved_o[k], moved_u[u] = u, k
+        for tag, a, b, c, d in group:
+            if tag == "equal":
+                for k in range(d - c):
+                    print(f"    {label(c + k):>6}  {ours_i[c + k]}")
+                continue
+            elsewhere = set()   # the same branch on both sides, going to another instruction
+            if b - a == d - c:
+                elsewhere = {k for k in range(b - a) if LABEL.search(orig_i[a + k])
+                             and LABEL.sub("L", key(orig_i[a + k])) == LABEL.sub("L", key(ours_i[c + k]))}
+            for k in range(a, b):
+                note = ""
+                if k in moved_o:
+                    u, here = moved_o[k], c + k - a
+                    at = f", line {lines[u][0]}" if lines[u][0] is not None else ""
+                    note = f"(moved: ours has it {abs(u - here)} {'later' if u > here else 'earlier'}{at})"
+                elif k - a in elsewhere:
+                    note = "(the same branch, to another instruction than ours)"
+                elif d == c:
+                    note = f"({place(*near(c, d))})"
+                print(f"  - {'':>6}  {orig_i[k]}" + (f"{'':{width - len(orig_i[k])}}   {note}" if note else ""))
+            for k in range(c, d):
+                note = "(moved)" if k in moved_u else "(goes elsewhere)" if k - c in elsewhere else ""
+                note = f"{'':{width - len(ours_i[k])}}   {note}" if note else ""
+                print(f"  + {label(k):>6}  {ours_i[k]}{note}")
+                (moved if k in moved_u else wrong)[lines[k][0]] += 1
+            extra = sum(k not in moved_o for k in range(a, b)) - sum(k not in moved_u for k in range(c, d))
+            if extra > 0:
+                missing[near(c, d)] += extra
+
+    if not wrong and not missing and not moved:
+        print("\nno differences with registers and symbols masked")
+        return
+    print("\n(~N in the listing: no tag, the line of the instruction next to it, for code that a later pass made;"
+          " the scheduler mixes statements, so a line can show up in several hunks)")
+    if wrong:
+        print("our instructions that differ, by source line:")
+    for line, n in sorted(wrong.items(), key=lambda kv: (-kv[1], kv[0] or 0)):
+        if line is None:
+            print(f"  {n:>4}  (no line: the entry code, the prologue or the epilogue)")
+        else:
+            print(f"  {n:>4}  line {line:<5} {text_of(line)}")
+    if moved:
+        print("instructions that the original has in another place (the order of loads and stores, or the scheduler):")
+        for line, n in sorted(moved.items(), key=lambda kv: (-kv[1], kv[0] or 0)):
+            print(f"  {n:>4}  " + ("(no line)" if line is None else f"line {line:<5} {text_of(line)}"))
+    if missing:
+        print("instructions only in the original, by the lines of the paired instructions around them:")
+        for (prev, nxt), n in missing.most_common():
+            print(f"  {n:>4}  {place(prev, nxt)}")
+
+
 def main():
     argv = sys.argv[1:]
     if "--build" in argv:
@@ -564,7 +924,12 @@ def main():
             i = argv.index(name)
             opts[name] = argv[i + 1]
             del argv[i:i + 2]
-    flags = {a for a in argv if a in ("--sections", "--no-solve", "--exhaustive")}
+    if "--diff" in argv:   # an optional count of context lines follows
+        i = argv.index("--diff")
+        n = argv[i + 1] if i + 1 < len(argv) and argv[i + 1].isdigit() else None
+        opts["--diff"] = int(n) if n else 2
+        del argv[i:i + (2 if n else 1)]
+    flags = {a for a in argv if a in ("--sections", "--no-solve", "--exhaustive", "--frame")}
     list_sections = "--sections" in flags
     argv = [a for a in argv if a not in flags]
     if len(argv) != 2:
@@ -619,6 +984,10 @@ def main():
         print(f"(the final listing has {len(final)} instructions and the object {len(ours_i)}: "
               "register mapping skipped)")
         final = []
+    if "--diff" in opts:
+        annotated_diff(src, fn, orig_i, ours_i, final, line_tags(sections), opts["--diff"], "--frame" in flags,
+                       (label_targets(orig), label_targets(ours)))
+        return 0
     info = colouring(sections)
     # The first instruction that writes each virtual register (after coalescing), to place unnamed temporaries.
     defs = {}
@@ -643,9 +1012,8 @@ def main():
     votes = collections.defaultdict(collections.Counter)  # (class, virtual register) -> the original's registers
     replays = mwcc_colouring.rounds(sections)
     coloured = {c: gs[-1].actual for c, gs in replays.items()}   # the compiler's colour of each virtual register
-    sm = difflib.SequenceMatcher(None, [mask(l) for l in orig_i], [mask(l) for l in ours_i], autojunk=False)
     structure = 0
-    for tag, a, b, c, d in sm.get_opcodes():
+    for tag, a, b, c, d in pair(orig_i, ours_i, targets=(label_targets(orig), label_targets(ours))):
         if tag != "equal":
             structure += max(b - a, d - c)
             continue
@@ -676,7 +1044,7 @@ def main():
         if len(gs) == 1 and not mwcc_colouring.check_replay(gs[0]):
             hows[cls_name] = mwcc_colouring.simulate(gs[0], explain=True)[2]
 
-    print(f"structure: {structure} lines differ with registers and symbols masked (see func_diff.py / func_shape.py)")
+    print(f"structure: {structure} lines differ with registers and symbols masked (--diff shows their source lines)")
     for cls_name, label in (("r", "GPR"), ("f", "FPR")):
         rows = [(v, c) for (pc, v), c in mism.items() if pc == cls_name]
         if not rows:
