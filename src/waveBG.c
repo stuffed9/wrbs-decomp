@@ -2134,8 +2134,6 @@ void WaveBGDrawVariantA(void) {
 }
 
 // The race loading screens: the ripple grid lit by WaveBGLightDir, then faded in from white.
-// TODO: registers only: the row's byte offset (the strength-reduced row * RIPPLE_GRID_W) is in r31 in the
-// original and in r14 in ours, which moves every other saved register up by one. Declaration order doesn't move it.
 void WaveBGDrawVariantB(void) {
     Mtx scale;
     Mtx rot;
@@ -2252,15 +2250,14 @@ void WaveBGDrawVariantB(void) {
         GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
         GXSetVtxDesc(GX_VA_TEX1, GX_DIRECT);
         for (row = 0; row < RIPPLE_GRID_H - 1; row++) {
+            cell = &WaveBGRippleGrid[row << 7];
+            below = cell + RIPPLE_GRID_W;
             y = row << 6;
             y1 = y + 0x40;
-            cell = &WaveBGRippleGrid[row * RIPPLE_GRID_W];
             t0 = (f32)y / 6144.0f;
             t1 = (f32)y1 / 6144.0f;
             GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, RIPPLE_GRID_W * 2);
-            below = cell + RIPPLE_GRID_W;
-            x = 0;
-            for (col = 0; col < RIPPLE_GRID_W; col++) {
+            for (col = 0, x = 0; col < RIPPLE_GRID_W; col++, x += 0x40) {
                 fx = (f32)x / 8192.0f;
                 dx = (cell[col - 1].height - cell[col + 1].height) >> 1;
                 dy = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;
@@ -2290,7 +2287,6 @@ void WaveBGDrawVariantB(void) {
                 GXTexCoord2s16(16384.0f * (fx - dx * lbl_806910E0), 16384.0f * (t1 - dy * lbl_806910E0));
                 GXTexCoord2s16(16384.0f * ((fx - dx * lbl_806910E0) + 0.04f * SinTable[(lbl_80691094[0] + y1) & 0xFFF]),
                                16384.0f * ((t1 - dy * lbl_806910E0) + 0.025f * SinTable[(lbl_80691094[1] + x) & 0xFFF]));
-                x += 0x40;
             }
         }
 
@@ -2733,8 +2729,8 @@ void WaveBG_AddRippleFromTexture(s32 x, s32 y, s32 width, s32 height, s32 streng
         for (gx = left; gx < right; gx++) {
             mask = texData[texWidth * (gx - leftRaw) / maskSpanX + texHeight * (gy - topRaw) / maskSpanY * texWidth];
             if (mask != 0) {
-                WaveBGRippleGrid[gy * RIPPLE_GRID_W + gx].height = strength * mask >> 8;
-                WaveBGRippleGrid[gy * RIPPLE_GRID_W + gx].velocity = 0;
+                WaveBGRippleGrid[(gy << 7) + gx].height = strength * mask >> 8;
+                WaveBGRippleGrid[(gy << 7) + gx].velocity = 0;
             }
         }
     }
