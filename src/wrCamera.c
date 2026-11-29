@@ -768,33 +768,24 @@ void UpdateCameraFollowJetSki(s32 player) {
         ctrl->view.currentOffY + ctrl->view.offYAnimSpeed * (ctrl->view.targetOffY - ctrl->view.currentOffY);
 }
 
-// TODO: fabricated helper. The block is repeated in GetFallenCamBehindDirMaybe and the original frame needs
-// inline locals. Only registers differ: the original keeps out in r31 above cam and follow, and its two
-// expansions colour the floats differently (followTarget[0] and [2] swap f4/f5 in the second one).
+// TODO: only registers differ. The original keeps out in r31 above cam and follow (ours: cam r31, follow r30,
+// out r29), and its second block swaps f4/f5 for followTarget[0] and [2]; the first block's floats match.
 // Parameters get the lowest virtual registers, so the original's out acts like a temp; a local copy of out,
 // and wrappers taking out as an inline parameter (cam and follow inside or outside), were folded back into
 // the parameter by copy propagation: same registers.
-// Tried: follow declared before cam (42 to 48, 44 now), the block written out twice with function-level locals,
-// toBuoy as a Vec2, interleaved locals, every order of the four statements, scalar locals, out as the first
-// parameter, the permuter (3 min, noise): none better; rewrite_search only offers a `x = c ? 0 : x` ternary.
-static inline void FallenCamDirFromBuoy(CameraFollow* follow, Camera* cam, Vec2* out) {
-    Vec2 toAnchor;
-    f32 buoyX;
-    f32 buoyZ;
-
-    toAnchor.x = follow->trailAnchorXZ.x - follow->followTarget[0];
-    toAnchor.y = follow->trailAnchorXZ.y - follow->followTarget[2];
-    buoyX = -(cam->nextBuoyXZ.x - follow->followTarget[0]);
-    buoyZ = -(cam->nextBuoyXZ.y - follow->followTarget[2]);
-    out->x = toAnchor.x + (buoyX - toAnchor.x) / 60.0f;
-    out->y = toAnchor.y + (buoyZ - toAnchor.y) / 60.0f;
-}
-
+// Tried: a fabricated inline for the repeated block (41: the original's two copies colour their floats
+// differently, so they are not one inline), toAnchor or all locals at function level, scalar or Vec2 locals
+// for the buoy terms, every order of the statements and declarations of the second block, follow declared
+// before cam, out as the first parameter, the permuter (3 min, noise).
 void GetFallenCamBehindDirMaybe(s32 player, Vec2* out) {
     Camera* cam = &Cameras[player];
     CameraFollow* follow = &CameraControllers[player].follow;
 
     if (JetSkis[player].anim == ANIM_FALLEN) {
+        Vec2 toAnchor;
+        f32 buoyX;
+        f32 buoyZ;
+
         if (cam->fallenCamActive == 0) {
             s16 next;
             Buoy* buoy;
@@ -808,12 +799,26 @@ void GetFallenCamBehindDirMaybe(s32 player, Vec2* out) {
             cam->nextBuoyXZ.x = buoy->position.x;
             cam->nextBuoyXZ.y = buoy->position.z;
         }
-        FallenCamDirFromBuoy(follow, cam, out);
+        toAnchor.x = follow->trailAnchorXZ.x - follow->followTarget[0];
+        toAnchor.y = follow->trailAnchorXZ.y - follow->followTarget[2];
+        buoyX = -(cam->nextBuoyXZ.x - follow->followTarget[0]);
+        buoyZ = -(cam->nextBuoyXZ.y - follow->followTarget[2]);
+        out->x = toAnchor.x + (buoyX - toAnchor.x) / 60.0f;
+        out->y = toAnchor.y + (buoyZ - toAnchor.y) / 60.0f;
     } else if (cam->fallenCamActive != 0) {
+        Vec2 toAnchor;
+        f32 buoyX;
+        f32 buoyZ;
+
         if (follow->horizSpeed > 6.0f) {
             cam->fallenCamActive = 0;
         }
-        FallenCamDirFromBuoy(follow, cam, out);
+        toAnchor.x = follow->trailAnchorXZ.x - follow->followTarget[0];
+        toAnchor.y = follow->trailAnchorXZ.y - follow->followTarget[2];
+        buoyX = -(cam->nextBuoyXZ.x - follow->followTarget[0]);
+        buoyZ = -(cam->nextBuoyXZ.y - follow->followTarget[2]);
+        out->x = toAnchor.x + (buoyX - toAnchor.x) / 60.0f;
+        out->y = toAnchor.y + (buoyZ - toAnchor.y) / 60.0f;
     }
 }
 

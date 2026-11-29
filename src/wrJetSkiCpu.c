@@ -1140,7 +1140,8 @@ void CpuComputeAimPoint(s32 nearTarget) {
     ComputeSegment2DDirAndLength(&CpuAimSegment);
 }
 
-// fabricated: CpuUpdatePostFinishThrottle has the same test written out, but here an inline's 8 bytes of frame fit
+// fabricated: here an inline's 8 bytes of frame fit, but CpuUpdatePostFinishThrottle has the same test written out:
+// this helper there (taking a CpuRacerState*) gives 14 lines, CpuJetSki loaded once and 8 bytes of frame too many
 static inline s32 CpuRacerWantsFullThrottle(JetSki* jetSki, s32 racer) {
     return (CpuRacerStates[racer].nearRampOBB != 0 && RaceContexts[jetSki->character].raceFinished != 0)
            || ABS(jetSki->input.stickX) > 56.0;
