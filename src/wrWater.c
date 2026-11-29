@@ -421,8 +421,7 @@ void ApplyHullBuoyancy(JetSki* jetSki, u16 isCpuControlled, s32 player, f32 heig
             nx *= len;
             ny = 4096.0f * len;
             nz *= len;
-            force = nz * z + (nx * x + ny * (heightOffset + h00 - p->pos.y));
-            if (force >= 0.0f) {
+            if ((force = nz * z + (nx * x + ny * (heightOffset + h00 - p->pos.y))) >= 0.0f) {
                 p->flags |= 1;
                 force *= jetSki->buoyancyForceScale;
                 if (force > forceCap) {
