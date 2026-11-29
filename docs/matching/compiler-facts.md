@@ -14,6 +14,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   With it on, `a + b * b` came out as `fmadds` (UpdateRumbleFromImpacts).
 - **`int` vs `s32` (`long`) for float conversions**: two `stfd`s of one `fctiwz` mean one type, one `stfd` the other.
   Seen here, the other way round: `s32 result = 0.5 + 70.0f * (t * t);` read twice (a compare and the return value) gives one `stfd`, `int result` gives two (QuadraticScalingTo70AndRounding, 6 to 0).
+  The second store is the IR expression propagation of an `int` local's conversion into a test right after its assignment, which it doesn't do for an `s32`: `int gx, gy; gx = 0.5f + ...; gy = ...; if (gx > 1 && gx < 126 ...)` stored `gx` twice and tested the first copy, as in the original (WaveBGUpdateRippleEmitters; `mwcc_whatif.py` lists it as an `exprprop` of `gx` into the test).
 - **`fmuls` with the constant as the second operand is a division by a power of two.**
   MWCC puts a literal first in a multiplication whichever way the source has it, so `(x / 2.7f) * 0.25f` and `0.25f * (x / 2.7f)` both give `fmuls fD, fConst, fX`.
   Seen here: `x / 2.7f / 4` gave the original's `fmuls fD, fX, fConst` with 0.25 in `.sdata2` (InitJetSkiTuningFromCharacter, 14 to 0).
