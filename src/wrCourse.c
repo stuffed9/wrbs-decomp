@@ -56,8 +56,13 @@ s32 MaxDrawnSubMeshes;
 
 // TODO: 4 lines left (10 unmasked). At the end of the k loop the original reloads the spilled k into r3 and
 // compares before the pointer update; ours reloads into r0 and the scheduler moves it. Moving `s32 k` among the
-// counters, `++k`, `k <= 1`, `k != 2`, `u32 k`, an if/else for QvLoadMode didn't help.
-// The stack objects line up with the 0x48 bytes of padding, which nothing explains.
+// counters, `++k`, `k <= 1`, `k != 2`, `u32 k`, an if/else for QvLoadMode didn't help, nor did `int k`, a
+// do/while, `scene = ...` before `QvLoadMode = 0` or rewrite_search. mwcc_whatif finds no decision to reverse: the
+// compare's reload is a spill-code register with no neighbours in the second colouring round, so it gets r0; for
+// r3 the original had a value live beside it that took r0, which nothing in this code is.
+// The stack objects line up with the 0x48 bytes of padding, which nothing explains. The gap is where named locals
+// declared between k and the last `tmp` would go; GET_MATERIAL_PASS as an inline returning the pass keeps the code
+// but puts its three result temps below the `tmp`s, where the original has none.
 void InitCourseNST(u8 course) {
     CourseEnvHeader* header;
     u32* offsets;
@@ -405,11 +410,7 @@ void UpdateCourseSceneAndCulling(void) {
 #define MAX_ZERO(x) (~((x) >> 31) & (x))
 #define CLAMP_MAX(x, max) ((max) - MAX_ZERO((max) - (x)))
 
-// TODO: 1 line left (5 unmasked): the operand order of the portal cell index (the original adds the cell's x
-// first). Writing the sum the other way round or `z * 32` changes nothing; an `s32 x` local for the cell's x gives
-// the original's order but swaps x and z (r22, r23) in any declaration or statement order, also with x and z
-// shared with the first loop; `u8 x` and a `cell` pointer are worse.
-// The 4 bytes of `_` sit above the arrays; which local they belong to is not found (not `visible`, not `cam`).
+// TODO: the 4 bytes of `_` sit above the arrays; which local they belong to is not found (not `visible`, not `cam`).
 void DrawCourseGeometry(void) {
     s32 count;
     Scene* scene;
@@ -469,14 +470,14 @@ void DrawCourseGeometry(void) {
             s32 j;
 
             for (j = 0; (s16)j < CullPortals[i].count; j++) {
+                s32 x = CullPortals[i].cells[j][0];
                 s32 z = CullPortals[i].cells[j][1];
-                u32 bit = 1 << CullPortals[i].cells[j][0];
 
-                if ((drawnCells[z] & bit) == 0) {
-                    if ((VisibleCellGrid[PlayerWindowToRender][z] & bit) == 0 || CourseSpatialGrid[sceneIdx][CullPortals[i].cells[j][0] + (z << 5)] == -1) {
+                if ((drawnCells[z] & (1 << x)) == 0) {
+                    if ((VisibleCellGrid[PlayerWindowToRender][z] & (1 << x)) == 0 || CourseSpatialGrid[sceneIdx][x + (z << 5)] == -1) {
                         portalObjs[j] = -1;
                     } else {
-                        portalObjs[j] = CourseSpatialGrid[sceneIdx][CullPortals[i].cells[j][0] + (z << 5)];
+                        portalObjs[j] = CourseSpatialGrid[sceneIdx][x + (z << 5)];
                         hasPortal = 1;
                     }
                 }
@@ -594,10 +595,6 @@ static u8 SpriteFallbackTexture[32] ATTRIBUTE_ALIGN(32) = {
     0x00, 0x00, 0xF8, 0x40, 0x00, 0x00, 0x86, 0x20, 0x00, 0x00, 0x42, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-// TODO: 7 lines left (9 unmasked), registers only: in the second loop remap[i] and refs are in r3 and r4 the
-// other way round. The `ref` pointer gives the original's `add; lwz` (`refs[i]` read directly gave `lwzx`, 2 lines
-// but with an instruction wrong); refs must be read before the `if`. Moving refs or ref to function level in any
-// declaration position, `remap[i]` in a local, and the permuter (only an extra pointer copy) didn't help.
 void SpriteInit(void) {
     s32 numTexObjs;
     Scene* scene;
@@ -651,11 +648,10 @@ void SpriteInit(void) {
             OSPanic(__FILE__, 1511, "SpriteInit: error, cannot allocate memory for the sprite texture object list\n");
         }
         for (i = 0; i < scene->numTextureRefs; i++) {
-            u32* refs = scene->textureRefArray;
+            u32* ref = scene->textureRefArray;
 
             if (remap[i] >= 0) {
-                u32* ref = &refs[i];
-
+                ref += i;
                 if ((s32)*ref < 0) {
                     GXInitTexObj(&SpriteTexObjs[k][remap[i]], SpriteFallbackTexture, 8, 8, GX_TF_I4, GX_CLAMP, GX_CLAMP, GX_FALSE);
                 } else {
