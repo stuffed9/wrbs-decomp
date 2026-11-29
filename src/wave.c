@@ -783,7 +783,9 @@ void UpdateJetSkiWake(void) {
 
 
 // TODO: registers differ in the multiplayer branch, where the original schedules the four hoisted index adds
-// as z0 + x0, z1 + x0, z0 + x1, z1 + x1 (51 lines, 2 with registers masked).
+// as z0 + x0, z1 + x0, z0 + x1, z1 + x1 and keeps three of their `* 4` in r10-r12 (48 lines, 2 with registers
+// masked). Tried: every order of the z0/z1/x0/x1 statements and declarations, the frac statements moved,
+// `grid[x0 + z0]`, the index expressions inline, mask and shift locals, four index locals, the permuter.
 static void WavePatch_SetJetSkiWakeHeights(WavePatch* patch) {
     s32 n = patch->gridDim * patch->gridDim;
     s32 i;
@@ -849,7 +851,8 @@ static void WavePatch_SetJetSkiWakeHeights(WavePatch* patch) {
                         sum += fracZ * (fracX * grid[z1 + x1].height);
                     }
                 }
-                h = 0xC00 - sum / 1024;
+                sum /= 1024;
+                h = 0xC00 - sum;
                 patch->vertsCur[i].y = (0xC00 - MAX_ZERO(h)) / 256.0f;
             }
         }
@@ -881,8 +884,12 @@ s32 SegmentsIntersect(f32 x0, f32 z0, f32 x1, f32 z1, f32 x2, f32 z2, f32 x3, f3
     return 1;
 }
 
-// TODO: registers differ, and the original tests minOceanAmplitude with extsh. (`!x` and an (s16) cast didn't give
-// it); the 4 bytes of PAD_STACK at the bottom of the frame are unexplained (131 lines).
+// TODO: registers differ (104 lines), and the original tests minOceanAmplitude with extsh. (`!x`, (s16) casts and
+// an s16 local didn't give it); the 4 bytes of PAD_STACK at the bottom of the frame are unexplained.
+// Left: region and the gridPadding temp swap in the first loop; 0.5f and 7.0f are hoisted in the other order;
+// fz shares ampZ's f2 in the original (fz merged into ampZ was far worse); the (k + 1) % 4 bases of xs and zs
+// swap. Tried for those: decl orders of the pointers and arrays, orders of the x0/z0/x1/z1 statements, region
+// as a pointer local in the first loop, other spellings of the edge fade, rewrite_search.
 void WaveGenInit(s32 course, s32 weather) {
     WaveGenConfig* cfg;
     WaveRegionConfig* region;
@@ -900,11 +907,11 @@ void WaveGenInit(s32 course, s32 weather) {
     s32 k;
     s32 l;
     s32 bit;
-    s32 row;
     s32 col;
+    s32 row;
     s32 hit;
-    s32 x0;
     s32 z0;
+    s32 x0;
     s32 x1;
     s32 z1;
     s32 cornerX[4];
@@ -933,17 +940,18 @@ void WaveGenInit(s32 course, s32 weather) {
     numCells = 0;
     numPaddedCells = 0;
     for (n = 0; cfg->regions[n].angle1 != -1 && n < 12; n++) {
-        WaveZones[n].gridPadding = cfg->regions[n].flags & 0xF;
-        if (WaveZones[n].gridPadding != 0) {
-            WaveZones[n].gridPadding += 8;
+        zone = &WaveZones[n];
+        zone->gridPadding = cfg->regions[n].flags & 0xF;
+        if (zone->gridPadding != 0) {
+            zone->gridPadding += 8;
         }
-        if (WaveZones[n].gridPadding > 15) {
-            WaveZones[n].gridPadding += 8;
+        if (zone->gridPadding > 15) {
+            zone->gridPadding += 8;
         }
         numCells += cfg->regions[n].gridWidth * cfg->regions[n].gridHeight;
-        if (WaveZones[n].gridPadding != 0) {
-            numPaddedCells += (cfg->regions[n].gridWidth + WaveZones[n].gridPadding * 2) *
-                              (cfg->regions[n].gridHeight + WaveZones[n].gridPadding * 2);
+        if (zone->gridPadding != 0) {
+            numPaddedCells += (cfg->regions[n].gridWidth + zone->gridPadding * 2) *
+                              (cfg->regions[n].gridHeight + zone->gridPadding * 2);
         }
     }
     if (WaveZoneCellPhaseOffsetsBuf != NULL) {
@@ -969,7 +977,8 @@ void WaveGenInit(s32 course, s32 weather) {
     phaseBuf = WaveZoneCellPhaseOffsetsBuf;
     ampBuf = WaveZoneCellAmplitudesBuf;
     cellBuf = WaveZoneCellsBuf;
-    for (region = &cfg->regions[NumWaveZones = 0]; region->angle1 != -1 && NumWaveZones < 12; region++) {
+    for (n = NumWaveZones = 0; cfg->regions[n].angle1 != -1 && NumWaveZones < 12; n++) {
+        region = &cfg->regions[n];
         zone = &WaveZones[NumWaveZones];
         zone->originX = region->originX;
         zone->originZ = region->originZ;
@@ -979,10 +988,10 @@ void WaveGenInit(s32 course, s32 weather) {
         zone->gridHeight = region->gridHeight;
         zone->paddedGridWidth = region->gridWidth + zone->gridPadding * 2;
         zone->paddedGridHeight = region->gridHeight + zone->gridPadding * 2;
-        zone->targetWaveHeight = 36.0f * (region->targetHeight * (1.0f / 256));
-        zone->wavePeriodMaybe = region->periodParam * (1.0f / 256);
-        zone->wavePeriodBase = region->periodParam * (1.0f / 256);
-        zone->periodNumeratorMaybe = region->gridStepParam * (1.0f / 256);
+        zone->targetWaveHeight = 36.0f * (region->targetHeight / 256.0f);
+        zone->wavePeriodMaybe = region->periodParam / 256.0f;
+        zone->wavePeriodBase = region->periodParam / 256.0f;
+        zone->periodNumeratorMaybe = region->gridStepParam / 256.0f;
         zone->phaseWrap = 0.5f * region->sizeParam1;
         zone->field21_0x40 = 0.5f * region->sizeParam2;
         zone->flags = region->flags;
@@ -1166,8 +1175,8 @@ void WaveGenInit(s32 course, s32 weather) {
             xs2[3] = xs2[0] + other->sinAngle2Scaled * (other->gridHeight + other->gridPadding * 2);
             zs2[3] = zs2[0] + other->cosAngle2Scaled * (other->gridHeight + other->gridPadding * 2);
             for (k = hit = 0; k < 4 && !hit; k++) {
-                x0 = xs[k];
                 z0 = zs[k];
+                x0 = xs[k];
                 x1 = xs[(k + 1) % 4];
                 z1 = zs[(k + 1) % 4];
                 for (l = 0; l < 4; l++) {
@@ -1427,13 +1436,10 @@ s32 WaveZone_SampleSimHeight(WaveZone* zone, s32 x, s32 z) {
            18;
 }
 
-// TODO: registers (zone, v and col rotate) and the order of the col increment, which the original does after
-// v and c. Not fixed by `v++, c += 4, col++`, by an `if (!(v->y < -5000.0f))` block with v++ and c += 4 at the
-// end of the body, by declaration orders of zone/v/col, or by rewrite_search.
 static void WavePatch_ApplyWaveZones(WavePatch* patch) {
     u8* c;
-    s32 col;
     s32 i;
+    s32 col;
     Vec* v;
     s32 row;
     WaveZone* zone;
@@ -1454,9 +1460,9 @@ static void WavePatch_ApplyWaveZones(WavePatch* patch) {
         verts = patch->vertsCur;
         colors = (u8*)patch->colorsCur;
         for (row = 0; row < patch->gridDim; row++) {
-            v = verts;
-            c = colors;
-            for (col = 0; col < patch->gridDim; col++, v++, c += 4) {
+            for (col = 0; col < patch->gridDim; col++) {
+                v = &verts[col];
+                c = &colors[col * 4];
                 added = 0.0f;
                 if (v->y < -5000.0f) {
                     continue;
@@ -1469,8 +1475,8 @@ static void WavePatch_ApplyWaveZones(WavePatch* patch) {
                 } else {
                     amp = WaveZone_SampleStaticGrid(zone, zone->cellAmplitudes, v->x, v->z, 0);
                     if (amp != 0) {
-                        phase = (zone->phaseIndex + WaveZone_SampleStaticGrid(zone, zone->cellPhaseOffsets, v->x, v->z, 1)) %
-                                zone->gridIndexMaskMaybe;
+                        phase = zone->phaseIndex + WaveZone_SampleStaticGrid(zone, zone->cellPhaseOffsets, v->x, v->z, 1);
+                        phase %= zone->gridIndexMaskMaybe;
                         if (phase < zone->patternOrLimit) {
                             v->y += added = zone->currentWaveHeight * ((1.0f / 1024) * amp * SinTable[(phase * 4) & 0xFFF]);
                         }
@@ -1956,7 +1962,10 @@ static void WavePatch_FadeEdgeRingsMaybe(WavePatch* patch) {
 // TODO: registers differ (65 lines); with registers masked only one instruction is left: the original copies
 // `start` into `col` (`addi r7, r9, 0`) and keeps using `start` for the strength-reduced pointers.
 // Tried: end/start computed after verts, `for (col = start, end = ...)`, no `start`, `start + 1` in the loop,
-// the end inline in the condition, declaration orders.
+// the end inline in the condition, declaration orders, `end = start + width - 1` with `col = start + 1`,
+// `v = i + col` or `i + col` as the index into the patch arrays, an `n` pointer stepped by 3, the permuter.
+// The copy is a copy that the coalescer didn't merge (SpillCode_CoalesceCopies in refs/mwcc), so `start` and
+// `col` interfere in the original: something keeps `start` alive or redefines `col`.
 static void WavePatch_ComputeNormals(WavePatch* patch) {
     s32 row;
     s32 col;
@@ -2155,7 +2164,7 @@ static void BuildWavePatchGrid(WavePatch* patch, s16 window) {
 // TODO: the original frame is 8 bytes bigger (as in WavePatch_AddOceanHeights). In the wave amplitude texture block
 // the original computes texX and texZ in the registers of x and z, with copies of x and z kept aside (mr r4, r30)
 // and moved back after: an inline helper with x and z as parameters gave that frame 8 bytes too big and not the
-// copies. Scheduling and registers differ elsewhere (207 lines).
+// copies. Scheduling and registers differ elsewhere (204 lines).
 s32 GetWaveHeightAt_OverlappingZones(s32 x, s32 z) {
     s32 cellX;
     s32 cellZ;
@@ -2252,7 +2261,8 @@ s32 GetWaveHeightAt_OverlappingZones(s32 x, s32 z) {
         } else {
             amp = WaveZone_SampleStaticGrid(zone, zone->cellAmplitudes, x, z, 0);
             if (amp != 0) {
-                phase = (zone->phaseIndex + WaveZone_SampleStaticGrid(zone, zone->cellPhaseOffsets, x, z, 1)) % zone->gridIndexMaskMaybe;
+                phase = zone->phaseIndex + WaveZone_SampleStaticGrid(zone, zone->cellPhaseOffsets, x, z, 1);
+                phase %= zone->gridIndexMaskMaybe;
                 if (phase < zone->patternOrLimit) {
                     WaveZoneAndWakeHeightMaybe += zone->currentWaveHeight * ((1.0f / 1024) * amp * SinTable[(phase * 4) & 0xFFF]);
                 }
@@ -2270,7 +2280,7 @@ s32 GetWaveHeightAt_OverlappingZones(s32 x, s32 z) {
 // TODO: the original frame is 8 bytes bigger (as in WavePatch_AddOceanHeights). In the wave amplitude texture block
 // the original computes texX and texZ in the registers of x and z, with copies of x and z kept aside (mr r4, r30)
 // and moved back after: an inline helper with x and z as parameters gave that frame 8 bytes too big and not the
-// copies. Scheduling and registers differ elsewhere (207 lines).
+// copies. Scheduling and registers differ elsewhere (201 lines).
 s32 GetWaveHeightAt_SingleZone(s32 x, s32 z) {
     s32 cellX;
     s32 cellZ;
@@ -2364,7 +2374,8 @@ s32 GetWaveHeightAt_SingleZone(s32 x, s32 z) {
         } else {
             amp = WaveZone_SampleStaticGrid(zone, zone->cellAmplitudes, x, z, 0);
             if (amp != 0) {
-                phase = (zone->phaseIndex + WaveZone_SampleStaticGrid(zone, zone->cellPhaseOffsets, x, z, 1)) % zone->gridIndexMaskMaybe;
+                phase = zone->phaseIndex + WaveZone_SampleStaticGrid(zone, zone->cellPhaseOffsets, x, z, 1);
+                phase %= zone->gridIndexMaskMaybe;
                 if (phase < zone->patternOrLimit) {
                     WaveZoneAndWakeHeightMaybe = zone->currentWaveHeight * ((1.0f / 1024) * amp * SinTable[(phase * 4) & 0xFFF]);
                 }
@@ -2386,7 +2397,8 @@ s32 GetWaveHeightAt_SingleZone(s32 x, s32 z) {
             } else {
                 amp = WaveZone_SampleStaticGrid(zone, zone->cellAmplitudes, x, z, 0);
                 if (amp != 0) {
-                    phase = (zone->phaseIndex + WaveZone_SampleStaticGrid(zone, zone->cellPhaseOffsets, x, z, 1)) % zone->gridIndexMaskMaybe;
+                    phase = zone->phaseIndex + WaveZone_SampleStaticGrid(zone, zone->cellPhaseOffsets, x, z, 1);
+                    phase %= zone->gridIndexMaskMaybe;
                     if (phase < zone->patternOrLimit) {
                         WaveZoneAndWakeHeightMaybe = zone->currentWaveHeight * ((1.0f / 1024) * amp * SinTable[(phase * 4) & 0xFFF]);
                     }
