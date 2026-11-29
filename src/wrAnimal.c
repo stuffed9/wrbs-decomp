@@ -1064,10 +1064,10 @@ void SnapAnimalsToWaterMaybe(void) {
     }
 }
 
-// TODO: registers only: the original has buoy in r3 and AnimalDefinitions in r5, ours the reverse.
-// Tried: declaration orders, s16 total, buoy assigned before the loop, total initialized at its declaration.
 void CountCourseAnimalBuoys(void) {
     AnimalBuoy* buoy;
+    s16 numTypes;
+    AnimalDefinition* defs;
     s16 i;
     s32 total;
 
@@ -1078,9 +1078,12 @@ void CountCourseAnimalBuoys(void) {
     }
     NumLoadedAnimalBuoys = 0;
     memset(AnimalTypeCounts, 0, sizeof(AnimalTypeCounts));
+    buoy = LoadedAnimalBuoys;
+    numTypes = AnimalTypes;
+    defs = AnimalDefinitions;
     total = 0;
-    for (buoy = LoadedAnimalBuoys; buoy->type != -1 && buoy->nextBuoyIdx != -1; buoy++) {
-        if (buoy->type < AnimalTypes && buoy->type < MAX_ANIMAL_TYPES) {
+    while (buoy->type != -1 && buoy->nextBuoyIdx != -1) {
+        if (buoy->type < numTypes && buoy->type < MAX_ANIMAL_TYPES) {
             if (buoy->type == 11) {
                 for (i = 0; i < buoy->count; i++) {
                     if (i % 3 == 0) {
@@ -1091,7 +1094,7 @@ void CountCourseAnimalBuoys(void) {
                         AnimalTypeCounts[BLUE_YELLOW_FISH]++;
                     }
                 }
-            } else if (AnimalDefinitions[buoy->type].numMtxs_0xa != 0) {
+            } else if (defs[buoy->type].numMtxs_0xa != 0) {
                 AnimalTypeCounts[buoy->type] += buoy->count;
             }
             total += buoy->count;
@@ -1099,6 +1102,7 @@ void CountCourseAnimalBuoys(void) {
             AnimalTypeCounts[MAX_ANIMAL_TYPES]++;
         }
         NumLoadedAnimalBuoys++;
+        buoy++;
     }
     if (GameKind_80690fe6 == 1) {
         AnimalTypeCounts[72]++;
@@ -1106,7 +1110,8 @@ void CountCourseAnimalBuoys(void) {
     if (GameKind_80690fe6 == 4) {
         AnimalTypeCounts[1]++;
     }
-    for (i = 0; i < AnimalTypes; i++) {
+    for (i = 0; i < numTypes; i++) {
+        defs[i]; // TODO: a dead read, maybe what is left of stripped debug output
     }
 }
 
