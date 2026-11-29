@@ -1632,15 +1632,11 @@ static inline void DrawArrowQuad(void) {
     GXTexCoord1x16(3);
 }
 
-// TODO: the first arrow's isLine is read from TrackBuoyArray directly in the original, its type through
-// the local.
-// TODO: 4 lines left, in the loop: the original folds the field into the index (addi r0, off, 0xce;
-// lhax r0, buoys, r0) where ours CSEs &buoys[idx]. TrackBuoyArray in the loop, s32 i, !isLine, the
-// operands of && swapped and rewrite_search changed nothing or made it worse.
 void DrawBuoyArrows(void) {
     GXColor black = {0, 0, 0, 0xFF};
     Buoy* buoys;
     s16 i;
+    s16 buoyIdx;
 
     if (HideBuoyArrowsPerPlayer[PlayerWindowToRender] != 0) {
         return;
@@ -1665,8 +1661,9 @@ void DrawBuoyArrows(void) {
     GXSetZCompLoc(GX_FALSE);
     GXSetAlphaCompare(GX_GREATER, 0x80, GX_AOP_AND, GX_GREATER, 0x80);
 
-    if (buoys[BuoyArrowBuoyIdx[PlayerWindowToRender][0]].isLine == 0 && BuoyArrowVisible[PlayerWindowToRender][0]) {
-        if (buoys[BuoyArrowBuoyIdx[PlayerWindowToRender][0]].type == RED_BUOY) {
+    buoyIdx = BuoyArrowBuoyIdx[PlayerWindowToRender][0];
+    if (buoys[buoyIdx].isLine == 0 && BuoyArrowVisible[PlayerWindowToRender][0]) {
+        if (buoys[buoyIdx].type == RED_BUOY) {
             GXLoadTexObj(&lbl_806914A8[lbl_806914AC + 2], GX_TEXMAP0);
         } else {
             GXLoadTexObj(&lbl_806914A8[lbl_806914AC], GX_TEXMAP0);
@@ -1675,8 +1672,9 @@ void DrawBuoyArrows(void) {
         DrawArrowQuad();
     }
     for (i = 1; i < 3; i++) {
-        if (buoys[BuoyArrowBuoyIdx[PlayerWindowToRender][i]].isLine == 0 && BuoyArrowVisible[PlayerWindowToRender][i]) {
-            if (buoys[BuoyArrowBuoyIdx[PlayerWindowToRender][i]].type == RED_BUOY) {
+        buoyIdx = BuoyArrowBuoyIdx[PlayerWindowToRender][i];
+        if (buoys[buoyIdx].isLine == 0 && BuoyArrowVisible[PlayerWindowToRender][i]) {
+            if (buoys[buoyIdx].type == RED_BUOY) {
                 GXLoadTexObj(&lbl_806914A8[3], GX_TEXMAP0);
             } else {
                 GXLoadTexObj(&lbl_806914A8[1], GX_TEXMAP0);
