@@ -199,6 +199,10 @@ static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {
 // (`cmpw r31, r30`), and keeps HudDataFile in a register; ours reuses the `hudIndex >= 0` compare.
 // Tried: HudDataFile as a local or a parameter, a sizes pointer, a while loop, `i = 1; i <= index`, the branches
 // swapped, the helper returning the palette, not inline; a 3-minute permuter run gave only noise.
+// The guard is the loop test that MWCC's IR unroller copies before the loop; our second copy and constant
+// propagation pass then replaces i by 0, so in the original `i = 0` did not reach it as a propagatable constant.
+// mwcc_whatif finds no single decision. Also tried: `index > i`, `s32 i = 0` with `for (;`, `u32 i`, `int index`,
+// `if (i < index) do ... while (++i < index)`, the loop written in LoadMenuSprite with i set at the top (worse).
 void LoadMenuSprite(Sprite** sprite, char* path, s32 hudIndex) {
     DVDChangeDir("Menus");
     if (*sprite != NULL) {

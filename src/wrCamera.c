@@ -648,6 +648,9 @@ void UpdateCameraInputAndTargets(void) {
             // branch (returning the factor, or storing it, with a const or an s16 proximity parameter), curve set
             // before the if (108 masked try_variants lines against 56), the full expression in every arm (104),
             // (int)/(s32) casts on one of the indexes, rewrite_search: none better.
+            // mwcc_whatif --greedy fixes only the prologue and the formula's load order with four scheduler picks
+            // (26 lines left, 13 masked); the lfsu and the CSE of minY stay. Also tried: a `t` local for the
+            // quotient, a `range` local for high - low (72 and 78 against 56).
             CameraYFollowCurve* curve = &CamYFollowCurves[(s16)Cameras[i].camProximity][CourseId];
 
             if (CameraControllers[i].follow.followTarget[1] > curve->maxY) {
