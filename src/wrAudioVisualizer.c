@@ -7,7 +7,7 @@
 #include <wr/wrSound.h>
 
 // The visualizer of the sound test screen: draws the audio captured from the AI DMA into a C8 texture.
-// TODO: only AudioSettingsDMACallback, AudioVisualizerLerpPalette and AudioVisualizerFree match; see todo.md.
+// TODO: see todo.md and the TODO of each function that doesn't match yet.
 
 #define VIS_PALETTE_SIZE 256
 #define VIS_FFT_SIZE 512
@@ -68,13 +68,15 @@ extern JetSki JetSkis[];
 
 #define VIS_ABS(x) ((x) >= 0 ? (x) : -(x))
 
-// fabricated names; with them the frames of Init (with its pad), UpdateSpectrum and UpdateBlurWaveform match
+// fabricated names. The offset is two statements, the tile and then the texel in it: as one expression MWCC adds the
+// texture pointer in before the last term.
 static u8 AudioVisualizerGetTexel(int x, int y) {
     int tileX = x >> 3;
     int tileY = y >> 2;
     int subX = x & 7;
     int subY = y & 3;
-    int offset = ((tileX + tileY * AudioVisualizerState->tilesX) << 5) + subX + (subY << 3);
+    int offset = (tileX + tileY * AudioVisualizerState->tilesX) << 5;
+    offset += (subY << 3) + subX;
     return AudioVisualizerState->texture[offset];
 }
 
@@ -84,7 +86,8 @@ static void AudioVisualizerSetTexel(int x, int y, int color) {
         int tileY = y >> 2;
         int subX = x & 7;
         int subY = y & 3;
-        int offset = ((tileX + tileY * AudioVisualizerState->tilesX) << 5) + (subY << 3) + subX;
+        int offset = (tileX + tileY * AudioVisualizerState->tilesX) << 5;
+        offset += (subY << 3) + subX;
         AudioVisualizerState->texture[offset] = color;
     }
 }
@@ -319,10 +322,6 @@ void AudioVisualizerLerpPalette(u16* from, u16* to, u16* out, s32 n, s32 step, s
     DCStoreRange(out, n * 2);
 }
 
-// TODO: registers only (16 lines, 2 with registers masked: one more saved register than the original). The original
-// adds subX + (tile << 5), then subY << 3, and stores with the texture as the stbx base; ours adds the texture in
-// before subY << 3, so the state pointer can't share r31 with it. In AudioVisualizerSetTexel, `offset = tile << 5;
-// offset += subX; offset += subY << 3;` gives the registers but the frame 8 too small, and costs the other callers.
 void AudioVisualizerUpdateFire(StereoSample* samples, s32 numSamples) {
     s32 width = AudioVisualizerState->width;
     s32 height = AudioVisualizerState->height;
@@ -331,6 +330,7 @@ void AudioVisualizerUpdateFire(StereoSample* samples, s32 numSamples) {
     int x;
     int y;
     s32 v;
+    u8* above;
 
     for (x = 0; x < width; x++) {
         s32 idx = x * numSamples / width;
@@ -356,15 +356,13 @@ void AudioVisualizerUpdateFire(StereoSample* samples, s32 numSamples) {
                 v = 0;
             }
             AudioVisualizerSetTexel(x, y - 1, v);
-            (row - AudioVisualizerState->width)[x] = v;
+            above = row - AudioVisualizerState->width;
+            above[x] = v;
         }
     }
     DCStoreRange(AudioVisualizerState->texture, AudioVisualizerState->textureSize);
 }
 
-// TODO: registers only, in the inlined AudioVisualizerGetTexel (texture in r4 and the state pointer in r11 in the original).
-// Tried: rewrite_search, the order and types of GetTexel's locals, the texel as an expression, a tile pointer in
-// AudioVisualizerGetTexel (worse in its other callers), the permuter (no plausible result).
 void AudioVisualizerInit(s32 width, s32 height) {
     BOOL enabled;
 
@@ -401,7 +399,6 @@ static const u16 SoundTestCheatButtonSequence[11] = {
     PAD_BUTTON_LEFT, PAD_BUTTON_RIGHT, PAD_BUTTON_A,    PAD_BUTTON_X,    PAD_TRIGGER_Z,
 };
 
-// TODO: registers only, the same as AudioVisualizerInit.
 void AudioVisualizerUpdate(void) {
     BOOL enabled;
 
@@ -787,11 +784,9 @@ void AudioVisualizerUpdateSpectrum(StereoSample* samples, u8 (*peaks)[3], u8 (*b
     AudioVisualizerDrawSpectrumBars(samples, peaks, bars, numSamples);
 }
 
-// TODO: mostly registers. In the second loop the original walks `below` as its own pointer from row + width + 1;
-// ours computes it from x. Tried: `&row[width + x]`, `p + width`, `row + x + width`, `&row[x] + width`, three row
-// pointers (above, row, below), one pointer walking p, and GetTexel spellings (only registers differ there).
-// `u8* below = &row[width + 1];` stepped with `below++`, as in UpdateSpectrum and UpdateZoomWaveform, walks it
-// (125 to 123 wrong lines) but makes the frame 8 too big, wherever `below` is declared.
+// TODO: mostly registers, and the order of the loads and adds of the nine-term sum: the original adds the terms in
+// the source order (the same in UpdateSpectrum and UpdateZoomWaveform). Tried: the sum accumulated in statements,
+// by rows, fully parenthesized (all worse or the same).
 void AudioVisualizerUpdateBlurWaveform(StereoSample* samples, s32 numSamples) {
     s32 width = AudioVisualizerState->width;
     int x;
@@ -805,17 +800,18 @@ void AudioVisualizerUpdateBlurWaveform(StereoSample* samples, s32 numSamples) {
     }
     for (y = 1; y < AudioVisualizerState->height - 1; y++) {
         u8* row = &AudioVisualizerState->workBuffer[y * width];
+        u8* below = &row[width + 1];
         for (x = 1; x < width - 1; x++) {
             u8* p = &row[x];
             u8* above = &row[x - width];
-            u8* below = &row[x + width];
             AudioVisualizerSetTexel(x, y, (p[0] + above[0] + above[-1] + above[1] + p[-1] + p[1] + below[0] + below[-1] + below[1]) / 11);
+            below++;
         }
     }
     AudioVisualizerDrawWaveform(samples, numSamples);
 }
 
-// TODO: registers, and quad and uvs sit 4 bytes below the original's (a 4-byte slot is missing under them).
+// TODO: registers, and the order of the loads of the blur sum; PAD_STACK(8) puts quad and uvs at the original's offsets.
 // quad and uvs are flat because only that unrolls like the original.
 void AudioVisualizerUpdateZoomWaveform(StereoSample* samples, s32 numSamples) {
     s32 quad[8] = {-1, -1, -1, 1, 1, 1, 1, -1};
@@ -826,6 +822,7 @@ void AudioVisualizerUpdateZoomWaveform(StereoSample* samples, s32 numSamples) {
     int y;
     int x;
     int i;
+    PAD_STACK(8);
 
     width = AudioVisualizerState->width;
     endX = width << 14;
