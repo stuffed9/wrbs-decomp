@@ -16,6 +16,8 @@ By hand: `rewrite_search.py` doesn't merge or split counters.
 - **The reverse: a counter shared by several loops can rank too high**, and a separate counter for one loop fixes it (`charIdx` in CreditsStateUpdate).
 - **The increments in a `for` header come out in source order**: `addi rP, rP, 0xa0` before `addi rI, rI, 1` is `for (...; ring++, i++)` (CheckPlayerTurboRings, UpdateBreakables).
 - **`base + i` as a counter**: a value stored with `extsh` and incremented each iteration can be `base + i` turned into its own induction variable, not `base++` in the source.
+- **A stepped value in a volatile register (`addi r10, r10, 0x1000` next to `addi r25, r25, 1`), where ours gets a saved one, is `n * step` in the source, not an accumulator**: the induction variable that MWCC makes is coloured before the locals.
+  Seen here: `angle = spawned * 0x1000 / count;` in place of `angleAccum += 0x1000;` (WaveBG_SpawnSplashParticlesMaybe, 53 to 47, and it freed `r28` for the hoisted `amplitude << 6` like the original).
 - **Loop counters on the stack mean register pressure**, not `volatile` or a taken address: eight `HullPointLeavesTrack(...) ? bit : 0` terms in one OR keep eight registers live and spill `i` (UpdateJetSkiGroundTracks); eight `mask |= ...` statements don't.
 - **Not solved: DrawJetSkiGroundTracks** keeps `start` and `end` in different registers with `k = start; start += len; end = start; ... start = end;`; an `s32 firstVtx` local at the top of the player loop took it from 46 to 35.
 

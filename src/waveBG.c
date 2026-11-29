@@ -645,6 +645,8 @@ void WaveBGSimulateRippleGrid(void) {
 }
 
 // TODO: registers only, in the four corner stores: the original keeps row0 in r30 and row1 in r8.
+// Tried: every declaration position, every order of the chained stores, an s16 height local with
+// separate stores (row1 in r8 but the height in a saved register), row1 or row0 inline, the permuter.
 void WaveBGUpdateTitleScreen(void) {
     s32 blend;
     s32 step;

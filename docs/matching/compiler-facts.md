@@ -55,6 +55,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The same spelling for `[i / 26][i - i / 26 * 26]` shares one division between both indexes, where `i % 26` computed the quotient twice (CopyJsranimToARAM, 17 to 10).
 - **`x / 8` vs `x * (1.0f / 8)`**: with a float constant folded to a multiply, `x / 8` puts the constant second (`fmuls f0, f1, fConst`) and `x * 0.125f` puts it first, which moves the float registers after it (MTHPCalcNeedMemory; BuildCourseOutBuoyGrid with `/ COURSE_OUT_GRID_SIZE`, 54 to 22).
 - **A compare with a double `0.0` loads an 8-byte zero from `.sdata2`** (`lfd`, then `fcmpu` with the constant first): `if (det == 0.0)`, not `0.0f` (SegmentsIntersect2D).
+- **An `extrwi rD, rS, 20, 3` (a 20-bit mask after a shift by 9) on an unsigned value is `u * 8 / 0x1000`**: the `slwi 3` and the `srwi 12` fold into one `rlwinm`, where `u >> 9` gives `srwi`.
+  Seen here: `particle->variant = (angle + ...) * 8 / 0x1000;`, one of 8 sectors of a 4096-step circle, made unsigned by a `u32` term (WaveBG_SpawnSplashParticlesMaybe).
 - **`li r0, N; sraw rD, rS, r0` for a constant shift is a compound assignment.**
   `x >> 2` gives `srawi`, or folds with a mask into `extrwi`, while `x >>= 2` loads the count into a register.
   Seen here: `u8 zoneIdx = zone & 0xC; zoneIdx >>= 2;` (GetAmbientZoneReverb, 5 wrong lines to 0, and UpdateAmbientZoneCrossfadeMaybe_8003d584, 17 to 0); MemCardUpdate has the same shape for `lbl_80691AB4 >>= 1`.
