@@ -659,37 +659,35 @@ void UpdateBuoys(void) {
     }
 }
 
-// TODO: registers, and the original frame is 8 bytes bigger.
-// An inline helper for the two copies of the visible-buoy block changed nothing; `u8 n` gives the frame
-// but adds a `clrlwi` (NumBuoys is an s16).
 void PrepareBuoys(void) {
-    Buoy* buoy;
+    Buoy* buoy; // unused, needed for the stack frame size
     s16 i;
     s16 slot;
     s16 n;
 
     slot = 0;
-    buoy = TrackBuoyArray;
     n = NumBuoys;
     VisibleBuoyCount[PlayerWindowToRender] = 0;
     UnusedBuoyListCount[PlayerWindowToRender] = 0;
-    for (i = 0; i < n; buoy++, i++) {
+    for (i = 0; i < n; i++) {
         BuoyVisible[PlayerWindowToRender][i] = 0;
-        if (buoy->isLine == 1) {
-            if (!AreBothPointsCulledForPlayer(PlayerWindowToRender, buoy->linePoint1.x, buoy->linePoint1.z,
-                                              buoy->linePoint2.x, buoy->linePoint2.z)) {
+        if (TrackBuoyArray[i].isLine == 1) {
+            if (!AreBothPointsCulledForPlayer(PlayerWindowToRender, TrackBuoyArray[i].linePoint1.x,
+                                              TrackBuoyArray[i].linePoint1.z, TrackBuoyArray[i].linePoint2.x,
+                                              TrackBuoyArray[i].linePoint2.z)) {
                 BuoyVisible[PlayerWindowToRender][i] = 1;
                 VisibleBuoyIndices[PlayerWindowToRender][VisibleBuoyCount[PlayerWindowToRender]] = i;
                 VisibleBuoyCount[PlayerWindowToRender]++;
-                PSMTXConcat(CurViewMtx, buoy->matrix, BuoyViewMtx[PlayerWindowToRender][slot]);
-                PSMTXConcat(lbl_8039E134, buoy->matrix, BuoyReflViewMtx[PlayerWindowToRender][slot]);
+                PSMTXConcat(CurViewMtx, TrackBuoyArray[i].matrix, BuoyViewMtx[PlayerWindowToRender][slot]);
+                PSMTXConcat(lbl_8039E134, TrackBuoyArray[i].matrix, BuoyReflViewMtx[PlayerWindowToRender][slot]);
             }
-        } else if (!IsPointCulledForPlayer_XZ(PlayerWindowToRender, buoy->position.x, buoy->position.z)) {
+        } else if (!IsPointCulledForPlayer_XZ(PlayerWindowToRender, TrackBuoyArray[i].position.x,
+                                              TrackBuoyArray[i].position.z)) {
             BuoyVisible[PlayerWindowToRender][i] = 1;
             VisibleBuoyIndices[PlayerWindowToRender][VisibleBuoyCount[PlayerWindowToRender]] = i;
             VisibleBuoyCount[PlayerWindowToRender]++;
-            PSMTXConcat(CurViewMtx, buoy->matrix, BuoyViewMtx[PlayerWindowToRender][slot]);
-            PSMTXConcat(lbl_8039E134, buoy->matrix, BuoyReflViewMtx[PlayerWindowToRender][slot]);
+            PSMTXConcat(CurViewMtx, TrackBuoyArray[i].matrix, BuoyViewMtx[PlayerWindowToRender][slot]);
+            PSMTXConcat(lbl_8039E134, TrackBuoyArray[i].matrix, BuoyReflViewMtx[PlayerWindowToRender][slot]);
         }
         if (BuoyVisible[PlayerWindowToRender][i]) {
             BuoyMtxSlot[PlayerWindowToRender][i] = slot;
@@ -814,19 +812,16 @@ void UpdateBreakables(void) {
     }
 }
 
-// TODO: the original frame is 8 bytes bigger, and in the billboard block it reloads position.x/y (and z in the
-// first branch) for MTXLookAt2's last arguments, where ours reuses the loads of dx/dy/dz.
-// Tried: rewrite_search, a static inline FaceCamera helper (four signatures; frame unchanged),
-// a local `Vec d` or PSVECSubtract. Lead: `Vec* pos = &b->position;` for dx/dy/dz only gave 30 to 23, with no evidence.
 void PrepareBreakables(void) {
-    Breakable* b = BreakableArray;
+    Breakable* b;
     s16 i;
-    Camera* cam;
+    Camera* cam = &Cameras[PlayerWindowToRender];
+    PAD_STACK(4);
 
     VisibleBreakableCount[PlayerWindowToRender] = 0;
     lbl_80691468 = 0;
-    cam = &Cameras[PlayerWindowToRender];
-    for (i = 0; i < NumBreakables; b++, i++) {
+    for (i = 0; i < NumBreakables; i++) {
+        b = &BreakableArray[i];
         if (b->kind == 1) {
             if (b->qv == NULL) {
                 BreakableVisible[PlayerWindowToRender][i] = 0;
@@ -1070,9 +1065,6 @@ void DrawCourseOutBuoys(void) {
     }
 }
 
-// TODO: 2 wrong lines: the hoisted `slwi r0, player, 1` (the chain arrays' index) is scheduled one `lfs` too early.
-// Tried: every order of the x/y/z statements and of the declarations, bit set in other places of the loop,
-// pointer locals for one chain array, rewrite_search, permuter (noise).
 void CheckPlayerStuntRings(s16 player) {
     Breakable* ring;
     RaceContext* ctx = &RaceContexts[player];
@@ -1310,11 +1302,15 @@ void FreeDeformableObjects(void) {
 }
 
 // TODO: 14 wrong lines: `scene` and `pushedDown` swap r22/r31, and the last vertex loop: the original builds
-// its update pointer with `li j, 0; mulli r0, j, 12; add` like the first loop (j's reaching def is not a plain
-// `li`, see initialize_candidate_register in refs/mwcc) and steps `orig` itself, ours folds both to `addi rX, rY, 0`.
-// `orig->y` with `orig++` steps orig in place but moves j out of r23. The frame is 8 bytes short without the pad;
+// its update pointer with `li j, 0; mulli r0, j, 12; add` like the first loop and steps `orig` itself, ours folds
+// both to `addi rX, rY, 0` (copies of update and orig outside the coalesce window, which may also cause the swap).
+// The fold is the IR's: it propagates `j = 0` into the start value of the strength-reduced `&update[j]` in the
+// last loop but not in the first, where `update[j]` is first read in the call's arguments; reading it into
+// locals before the call in the first loop folds it there too. The frame is 8 bytes short without the pad;
 // a `height` local for the wave height stays in a register. Tried: single moves and swaps of every declaration,
-// x/y/z/offset in the loop block, rewrite_search, permuter (its best start j from an unset variable).
+// x/y/z/offset in the loop block, z loaded first, `orig->y` with `orig++` (same code), a `Vec* vtx = &update[j]`,
+// an inline for the whole vertex height, rewrite_search, permuter (its best start j from an unset variable),
+// mwcc_whatif --greedy (only two scheduling picks, 14 to 10).
 void UpdateDeformableObjVertHeights(void) {
     s8 pushedDown;
     GeomStruct* geom;
