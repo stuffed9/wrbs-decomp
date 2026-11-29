@@ -59,6 +59,9 @@ By hand.
   Seen here: `(flags & 0x7F00) >> 8` (UpdateSoundQueue); `color.g = (sprite->color1 >> 16) & 0xFF;` (DrawSpriteDuotone, 26 to 0, and the four OnWater draws).
 - **An assignment inside an expression, when a value is stored and used in the same statement.**
   Seen here: `pos.x = jet.x + (upX = 60.0f * up.x);` gave the `fadds` operands in the original's order (UpdateCameraMode9, 26 to 0); `slot->bones[17].pos.x = slot->bones[18].pos.x + k * (slot->bones[18].dir.x = t * vx);` stored both through one load of `slot->bones` (BuildHoldOnPose).
+  Seen here: `old = probe->pos.x; probe->vel.x = (probe->pos.x = x + dist * fwd.x) - old;` fixed every float register of the four probe updates, where a `v` local for the new position (`d = v - pos; pos = v; vel = d;`) put the loaded position and the product in each other's registers (RecomputeJetSkiBasisFromHullPoints, 77 to 11).
+- **A product of a local and a constant used several times, in a callee-saved register above the local's, is the expression written at each use**: the CSE temp outranks the named local.
+  Seen here: `impulse.y - 0.5f * grav` in each of four calls (and `0.2f * grav`, `0.4f * grav`) gave the original's f31, f30, f29 above `grav` in f28, where `near = 0.5f * grav;` locals took the registers below it (ApplyForcesAndStepJetSkiPhysics, 285 to 239); `y - t` and `y + t` written at each use did the same for volatile registers (198 to 124).
 - **A float constant loaded long before its multiply, into a high register, is a local set to the constant and scaled later** (`threshold = 0.21f; ... threshold *= level;`, UpdateRacerEngineAndImpactSfx).
 - **A field loaded before a constant in a call argument can be a named local for the argument** (`level = s->impactVolume; PlaySfxGroupOneShot(group, 65535.0f * level / 127.0f);`, same function, 8 to 0).
 - **A field saved in a local and read again from the global**: `alpha = Opacity.a; Opacity.a = Opacity.a * fade / 255; ... Opacity.a = alpha;` (DrawCharacterSelectFadeOut, 5 to 0).
@@ -108,7 +111,8 @@ The inline `sqrtf` has shapes of its own:
 - **`frsqrte` on the register the sum went to, with no `fmr`, is the sum passed straight to `sqrtf`** (`dist = sqrtf(x * x + y * y + z * z);`, StartFallMaybe, 26 to 0); a root only past a limit reuses one variable, `if (dist > len * len) { dist = sqrtf(dist); }` (BuildHandstandPose).
 - **`fcmpo; fmr fX, fSum; ble; ble` with a `b` after the inline is one variable for the sum and the root, with an `else`**: `dist = dx * dx + dz * dz; if (dist > 0.0f) { dist = sqrtf(dist); } else { dist = 0.0f; }` (CalcPositionalSfxParamsMaybe_8003b16c).
 - **A sum tested with a folded constant but recomputed for `frsqrte` is a local set to the constant inside the argument**: `b = -1.0f; len = sqrtf(a * a + b * b);` (DistPointToLine2D, 47 to 0).
-- **Not solved: an `fmr` left on the path that skips the root** after `if ((n = expr) != 0.0f) { n = sqrtf(n); }`, in RecomputeJetSkiBasisFromHullPoints, IntegrateHullPointsAndConstraints and ApplyForcesAndStepJetSkiPhysics (the same spelling matches in wrAnim).
+- **An `fmr` on the path that skips the root, after `if ((n = expr) != 0.0f) { n = sqrtf(n); }`, means the sum's variable was used earlier in the function**: its later web ranks like a temp and shares the root's register.
+  Seen here: the squared speed in the count's `n` (IntegrateHullPointsAndConstraints, 93 to 14 with other changes), the planar length in the thrust's `t` (ApplyForcesAndStepJetSkiPhysics, 443 to 206), the heading's length in `scale` (RecomputeJetSkiBasisFromHullPoints); a fresh `speed` or `dist` kept the `fmr`.
 
 ## Parameters
 

@@ -635,24 +635,20 @@ void ApplyForcesAndStepJetSkiPhysics(s32 racer) {
 }
 
 // Moves collision probe i to its new place along the hull; its velocity is how far it moved
-#define UPDATE_PROBE(i, dist)                                                                                           \
-    do {                                                                                                                \
-        f32 old;                                                                                                        \
-        probe = &jetSki->collisionProbesMaybe[i];                                                                       \
-        old = probe->pos.x;                                                                                             \
-        probe->vel.x = (probe->pos.x = x + (dist) * jetSki->forwardDir.x) - old;                                        \
-        old = probe->pos.y;                                                                                             \
-        probe->vel.y = (probe->pos.y = y + (dist) * jetSki->forwardDir.y) - old;                                        \
-        old = probe->pos.z;                                                                                             \
-        probe->vel.z = (probe->pos.z = z + (dist) * jetSki->forwardDir.z) - old;                                        \
+#define UPDATE_PROBE(i, dist)                                                                                            \
+    do {                                                                                                                 \
+        f32 old;                                                                                                         \
+        probe = &jetSki->collisionProbesMaybe[i];                                                                        \
+        old = probe->pos.x;                                                                                              \
+        probe->vel.x = (probe->pos.x = x + (dist) * jetSki->forwardDir.x) - old;                                         \
+        old = probe->pos.y;                                                                                              \
+        probe->vel.y = (probe->pos.y = y + (dist) * jetSki->forwardDir.y) - old;                                         \
+        old = probe->pos.z;                                                                                              \
+        probe->vel.z = (probe->pos.z = z + (dist) * jetSki->forwardDir.z) - old;                                         \
     } while (0)
 
 // One substep: moves the hull points by their velocities, pulls each constraint's two points back to its rest
 // length, then gets the velocities, the center and the direction of motion from where the points ended up.
-// TODO: 14 lines, registers only, in the center: the original divides y and z into f0 like x and keeps `n` in f3.
-// Tried: other variables (or one) for the tail's x, y, z, all three divisions first, `dx = (x = ...) - ...`,
-// a chained store, no `n` local (three conversions), a fresh `speed`/`dist` for the squared length (adds an `fmr`
-// on sqrtf's `return x` path), separate x/y/z in the first loop (54 against 28), rewrite_search.
 void IntegrateHullPointsAndConstraints(JetSki* jetSki) {
     HullPoint* p;
     Vec* prev;
@@ -727,17 +723,14 @@ void IntegrateHullPointsAndConstraints(JetSki* jetSki) {
         p->vel.z = along * jetSki->hullMoveDir.z + p->stationFactorMaybe * dz;
     }
     n = jetSki->lastHullPointIdx + 1;
-    x = sumX / n;
-    dx = x - jetSki->position.x;
-    jetSki->position.x = x;
+    x = jetSki->position.x;
+    dx = (jetSki->position.x = sumX / n) - x;
     jetSki->hullCenterVel.x = dx;
-    y = sumY / n;
-    dy = y - jetSki->position.y;
-    jetSki->position.y = y;
+    y = jetSki->position.y;
+    dy = (jetSki->position.y = sumY / n) - y;
     jetSki->hullCenterVel.y = dy;
-    z = sumZ / n;
-    dz = z - jetSki->position.z;
-    jetSki->position.z = z;
+    z = jetSki->position.z;
+    dz = (jetSki->position.z = sumZ / n) - z;
     jetSki->hullCenterVel.z = dz;
     if ((n = dx * dx + dy * dy + dz * dz) != 0.0f) {
         n = sqrtf(n);
@@ -1663,21 +1656,15 @@ void ReseedHullIfMisoriented(s32 racer) {
 // Where the rider sits on axis `a`, and how far that moved since the last frame
 #define UPDATE_RIDER_ANCHOR(a)                                                                                          \
     do {                                                                                                                \
-        oldPos = jetSki->riderAnchorPosMaybe.a;                                                                         \
-        oldVel = jetSki->riderAnchorVelMaybe.a;                                                                         \
+        u = jetSki->riderAnchorPosMaybe.a;                                                                              \
+        v = jetSki->riderAnchorVelMaybe.a;                                                                              \
         x = jetSki->position.a +                                                                                        \
             jetSki->upDir.a * (0.5f * (lbl_805A4880[jetSki->character][0].z + lbl_805A4880[jetSki->character][1].z)) +  \
             jetSki->forwardDir.a * (0.5f * (lbl_805A4880[jetSki->character][0].x + lbl_805A4880[jetSki->character][1].x)); \
-        y = x - oldPos;                                                                                                 \
         jetSki->riderAnchorPosMaybe.a = x;                                                                              \
-        z = y - oldVel;                                                                                                 \
-        jetSki->riderAnchorVelMaybe.a = y;                                                                              \
-        jetSki->riderAnchorAccelMaybe.a = z;                                                                            \
+        jetSki->riderAnchorAccelMaybe.a = (jetSki->riderAnchorVelMaybe.a = x - u) - v;                                  \
     } while (0)
 
-// TODO: the frame is 8 bytes too big (an unused 8 bytes between `fell` and the float-to-int slots), and the float
-// registers of UPDATE_RIDER_ANCHOR(x) and (y) differ. Not it: `fell` in the inner block, `1.0f` in `tilt`;
-// rewrite_search found nothing.
 // Once per frame, after the substeps: velocity and speed, contact and water state, air spin, the rider's pose, and
 // the trick state that the stunt scoring reads.
 void UpdateJetSkiAfterMove(s32 racer) {
@@ -1686,10 +1673,8 @@ void UpdateJetSkiAfterMove(s32 racer) {
     f32 x;
     f32 y;
     f32 z;
-    f32 oldPos;
-    f32 oldVel;
-    f32 spinA;
-    f32 spinB;
+    f32 u;
+    f32 v;
     f32 tilt;
     f32 spin;
     s32 n;
@@ -1752,12 +1737,12 @@ void UpdateJetSkiAfterMove(s32 racer) {
         x = jetSki->hullPoints[4].vel.x - jetSki->hullCenterVel.x;
         y = jetSki->hullPoints[4].vel.y - jetSki->hullCenterVel.y;
         z = jetSki->hullPoints[4].vel.z - jetSki->hullCenterVel.z;
-        spinA = sqrtf(x * x + y * y + z * z);
+        u = sqrtf(x * x + y * y + z * z);
         x = jetSki->hullPoints[1].vel.x - jetSki->hullCenterVel.x;
         y = jetSki->hullPoints[1].vel.y - jetSki->hullCenterVel.y;
         z = jetSki->hullPoints[1].vel.z - jetSki->hullCenterVel.z;
-        spinB = sqrtf(x * x + y * y + z * z);
-        spin = spinA + spinB;
+        v = sqrtf(x * x + y * y + z * z);
+        spin = u + v;
         if (jetSki->leftDir.y < 0.0f) {
             tilt = 1.0 - 0.5f * jetSki->leftDir.y;
         } else {
