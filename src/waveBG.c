@@ -2745,13 +2745,11 @@ void WaveBG_AddRippleFromTexture(s32 x, s32 y, s32 width, s32 height, s32 streng
     }
 }
 
-// TODO: registers and the scheduling they cause: the original colours angle before i and total last.
 void WaveBG_SpawnSplashParticlesMaybe(s32 x, s32 y, s32 innerRadius, s32 outerRadius, s32 count, s32 sizeMin, s32 sizeMax, s32 amplitude, s32 life) {
+    s32 angle;
     SplashParticle* particle;
     s32 i;
     s32 spawned;
-    s32 total;
-    s32 angle;
     s32 inner;
     s32 outer;
     f32 spread;
@@ -2759,25 +2757,25 @@ void WaveBG_SpawnSplashParticlesMaybe(s32 x, s32 y, s32 innerRadius, s32 outerRa
     u32 randB;
 
     RNG_STEP();
-    total = count * ((RngState & 0x3F) + 0xC0) / 255;
+    count = count * ((RngState & 0x3F) + 0xC0) / 255;
     spread = 0.25f * (f32)(outerRadius - innerRadius);
-    for (i = spawned = 0; i < 256 && spawned < total; i++) {
+    for (i = spawned = 0; i < 256 && spawned < count; i++) {
         particle = &WaveBGParticles[i];
         if (particle->timer < 0) {
-            angle = spawned * 0x1000 / total;
+            angle = spawned * 0x1000 / count;
             RNG_STEP();
             randA = RngState;
             RNG_STEP();
             randB = RngState;
             RNG_STEP();
-            particle->variant = (angle + ((RngState & 0xFF) << 12) / 255 / total) * 8 / 0x1000;
             inner = (f32)innerRadius + (f32)(randA & 0xFF) * spread / 255.0f;
-            particle->variant &= 7;
             outer = (f32)outerRadius - (f32)(randB & 0xFF) * spread / 255.0f;
-            particle->x0 = (f32)x + (f32)inner * SinTable[(angle + ((RngState & 0xFF) << 12) / 255 / total + 0x400) & 0xFFF];
-            particle->y0 = (f32)y + (f32)inner * SinTable[(angle + ((RngState & 0xFF) << 12) / 255 / total) & 0xFFF];
-            particle->x1 = (f32)x + (f32)outer * SinTable[(angle + ((RngState & 0xFF) << 12) / 255 / total + 0x400) & 0xFFF];
-            particle->y1 = (f32)y + (f32)outer * SinTable[(angle + ((RngState & 0xFF) << 12) / 255 / total) & 0xFFF];
+            particle->variant = (angle + ((RngState & 0xFF) << 12) / 255 / count) * 8 / 0x1000;
+            particle->variant &= 7;
+            particle->x0 = (f32)x + (f32)inner * SinTable[(angle + ((RngState & 0xFF) << 12) / 255 / count + 0x400) & 0xFFF];
+            particle->y0 = (f32)y + (f32)inner * SinTable[(angle + ((RngState & 0xFF) << 12) / 255 / count) & 0xFFF];
+            particle->x1 = (f32)x + (f32)outer * SinTable[(angle + ((RngState & 0xFF) << 12) / 255 / count + 0x400) & 0xFFF];
+            particle->y1 = (f32)y + (f32)outer * SinTable[(angle + ((RngState & 0xFF) << 12) / 255 / count) & 0xFFF];
             spawned++;
             RNG_STEP();
             particle->timer = particle->duration = life * ((RngState & 0x3F) + 0xC0) / 255;
