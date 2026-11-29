@@ -413,8 +413,6 @@ void WaveBGUpdate(void) {
     lbl_80691090 = 0;
 }
 
-// TODO: one operand order left: the original adds the grid index as (y << 7) + x, ours as x + (y << 7).
-// Tried: x + y * RIPPLE_GRID_W, RIPPLE_GRID_W * y + x, a WaveCell* local, velocity stored first, rewrite_search.
 void WaveBGSpawnSweepingWaveFront(s32 arg0) {
     s32 t;
     s32 pos;
@@ -441,8 +439,8 @@ void WaveBGSpawnSweepingWaveFront(s32 arg0) {
         y += 8.0f * SinTable[((x << 12) / 128 + 0x800) & 0xFFF];
         if (y >= 1 && y < RIPPLE_GRID_H - 1) {
             RNG_STEP();
-            WaveBGRippleGrid[y * RIPPLE_GRID_W + x].height = (RngState & 0x1F) << 6;
-            WaveBGRippleGrid[y * RIPPLE_GRID_W + x].velocity = 0;
+            WaveBGRippleGrid[(y << 7) + x].height = (RngState & 0x1F) << 6;
+            WaveBGRippleGrid[(y << 7) + x].velocity = 0;
         }
     }
 }
@@ -646,9 +644,11 @@ void WaveBGSimulateRippleGrid(void) {
     }
 }
 
-// TODO: the brush clamps are scheduled in another order (the original stores the X lower bound before
-// WaveBGBrushY -= dy), and the frame is 8 bytes too small.
+// TODO: registers only, in the four corner stores: the original keeps row0 in r30 and row1 in r8.
+// Tried: every declaration position, every order of the chained stores, an s16 height local with
+// separate stores (row1 in r8 but the height in a saved register), row1 or row0 inline, the permuter.
 void WaveBGUpdateTitleScreen(void) {
+    s32 blend;
     s32 step;
     s32 dy;
     s32 level;
@@ -661,7 +661,6 @@ void WaveBGUpdateTitleScreen(void) {
     f32 fx;
     f32 fy;
     f32 dome;
-    s16 height;
 
     if (lbl_806910B2 == WAVE_STATE && WaveBGFrameCounter > 480) {
         WaveBGStateFlags |= 1;
@@ -722,11 +721,7 @@ void WaveBGUpdateTitleScreen(void) {
         WaveBGStateFlags |= 4;
     }
     level = (WaveBGStateFlags >> 8) & 0xFF;
-    if (WaveBGStateFlags & 2) {
-        step = 0x20;
-    } else {
-        step = -0x20;
-    }
+    step = (WaveBGStateFlags & 2) ? 0x20 : -0x20;
     level += step;
     level = 0xFF - MAX_ZERO(0xFF - MAX_ZERO(level));
     WaveBGStateFlags = (WaveBGStateFlags & 0xFFFF00FF) | (level << 8);
@@ -736,48 +731,25 @@ void WaveBGUpdateTitleScreen(void) {
     WaveBGBrushHalfWidth = ((0xFF - level) * 12 + level * 7) / 255;
     WaveBGBrushHalfHeight = ((0xFF - level) * 4 + level * 7) / 255;
 
-    if (PadStatus[0].stickX < 0) {
-        step = -1;
-    } else if (PadStatus[0].stickX > 0) {
-        step = 1;
-    } else {
-        step = 0;
-    }
+    step = PadStatus[0].stickX < 0 ? -1 : PadStatus[0].stickX > 0 ? 1 : 0;
     WaveBGBrushXOrProgScanChoice += step;
-    if (PadStatus[0].stickY < 0) {
-        dy = -1;
-    } else if (PadStatus[0].stickY > 0) {
-        dy = 1;
-    } else {
-        dy = 0;
-    }
-    WaveBGBrushXOrProgScanChoice =
-        (WaveBGBrushHalfWidth + 1) + MAX_ZERO(WaveBGBrushXOrProgScanChoice - (WaveBGBrushHalfWidth + 1));
+    dy = PadStatus[0].stickY < 0 ? -1 : PadStatus[0].stickY > 0 ? 1 : 0;
     WaveBGBrushY -= dy;
+    WaveBGBrushXOrProgScanChoice = (WaveBGBrushHalfWidth + 1) + MAX_ZERO(WaveBGBrushXOrProgScanChoice - (WaveBGBrushHalfWidth + 1));
+    WaveBGBrushXOrProgScanChoice = (RIPPLE_GRID_W - 2 - WaveBGBrushHalfWidth) - MAX_ZERO((RIPPLE_GRID_W - 2 - WaveBGBrushHalfWidth) - WaveBGBrushXOrProgScanChoice);
     WaveBGBrushY = (WaveBGBrushHalfHeight + 1) + MAX_ZERO(WaveBGBrushY - (WaveBGBrushHalfHeight + 1));
-    WaveBGBrushXOrProgScanChoice = (RIPPLE_GRID_W - 2 - WaveBGBrushHalfWidth) -
-                                   MAX_ZERO((RIPPLE_GRID_W - 2 - WaveBGBrushHalfWidth) - WaveBGBrushXOrProgScanChoice);
-    WaveBGBrushY = (RIPPLE_GRID_H - 2 - WaveBGBrushHalfHeight) -
-                   MAX_ZERO((RIPPLE_GRID_H - 2 - WaveBGBrushHalfHeight) - WaveBGBrushY);
+    WaveBGBrushY = (RIPPLE_GRID_H - 2 - WaveBGBrushHalfHeight) - MAX_ZERO((RIPPLE_GRID_H - 2 - WaveBGBrushHalfHeight) - WaveBGBrushY);
 
     depth = (WaveBGStateFlags >> 16) & 0xFF;
-    if (PadStatus[0].substickX < 0) {
-        step = -8;
-    } else if (PadStatus[0].substickX > 0) {
-        step = 8;
-    } else {
-        step = 0;
-    }
+    step = PadStatus[0].substickX < 0 ? -8 : PadStatus[0].substickX > 0 ? 8 : 0;
     depth += step;
     depth = 0x20 + MAX_ZERO(depth - 0x20);
     depth = 0xE0 - MAX_ZERO(0xE0 - depth);
     WaveBGStateFlags = (WaveBGStateFlags & 0xFF00FFFF) | (depth << 16);
 
-    level = (WaveBGStateFlags >> 8) & 0xFF;
-    amplitude = ((depth - 0x80) * level +
-                 (0xFF - level) * (20 - ((WaveBGBrushPulse ^ (WaveBGBrushPulse >> 31)) + ((WaveBGBrushPulse >> 31) & 1)))) /
-                255;
-    if ((WaveBGBrushPulse += lbl_80691100 * 3 + 1) > 17) {
+    blend = (WaveBGStateFlags >> 8) & 0xFF;
+    amplitude = ((depth - 0x80) * blend + (0xFF - blend) * (20 - ABS(WaveBGBrushPulse))) / 255;
+    if ((WaveBGBrushPulse = WaveBGBrushPulse + 1 + lbl_80691100 * 3) > 17) {
         WaveBGBrushPulse = -16;
     }
     for (y = 0; y <= WaveBGBrushHalfHeight + 1; y++) {
@@ -794,13 +766,9 @@ void WaveBGUpdateTitleScreen(void) {
             if (lbl_80691100 != 0) {
                 dome += (f32)(WaveBGBrushPulse << 7);
             }
-            height = dome;
             row0 = WaveBGBrushXOrProgScanChoice + ((WaveBGBrushY - y) << 7);
             row1 = WaveBGBrushXOrProgScanChoice + ((WaveBGBrushY + y) << 7);
-            WaveBGRippleGrid[row0 - x].height = height;
-            WaveBGRippleGrid[row0 + x].height = height;
-            WaveBGRippleGrid[row1 - x].height = height;
-            WaveBGRippleGrid[row1 + x].height = height;
+            WaveBGRippleGrid[row1 + x].height = WaveBGRippleGrid[row1 - x].height = WaveBGRippleGrid[row0 + x].height = WaveBGRippleGrid[row0 - x].height = dome;
             WaveBGRippleGrid[row0 - x].velocity = 0;
             WaveBGRippleGrid[row0 + x].velocity = 0;
             WaveBGRippleGrid[row1 - x].velocity = 0;
@@ -2779,41 +2747,37 @@ void WaveBG_AddRippleFromTexture(s32 x, s32 y, s32 width, s32 height, s32 streng
     }
 }
 
-// TODO: the frame is 8 bytes too small, and the original stores variant as extrwi 20 bits (a mask we don't know the source of).
 void WaveBG_SpawnSplashParticlesMaybe(s32 x, s32 y, s32 innerRadius, s32 outerRadius, s32 count, s32 sizeMin, s32 sizeMax, s32 amplitude, s32 life) {
-    SplashParticle* particle;
-    s32 i = 0;
-    s32 spawned = 0;
-    s32 angleAccum = 0;
-    s32 total;
     s32 angle;
+    SplashParticle* particle;
+    s32 i;
+    s32 spawned;
     s32 inner;
     s32 outer;
     f32 spread;
     u32 randA;
     u32 randB;
 
-    particle = &WaveBGParticles[i];
     RNG_STEP();
+    count = count * ((RngState & 0x3F) + 0xC0) / 255;
     spread = 0.25f * (f32)(outerRadius - innerRadius);
-    total = count * ((RngState & 0x3F) + 0xC0) / 255;
-    for (; i < 256 && spawned < total; i++, particle++) {
+    for (i = spawned = 0; i < 256 && spawned < count; i++) {
+        particle = &WaveBGParticles[i];
         if (particle->timer < 0) {
-            angle = angleAccum / total;
+            angle = spawned * 0x1000 / count;
             RNG_STEP();
             randA = RngState;
             RNG_STEP();
             randB = RngState;
             RNG_STEP();
-            particle->variant = (angle + ((RngState & 0xFF) << 12) / 255 / total) >> 9;
             inner = (f32)innerRadius + (f32)(randA & 0xFF) * spread / 255.0f;
-            particle->variant &= 7;
             outer = (f32)outerRadius - (f32)(randB & 0xFF) * spread / 255.0f;
-            particle->x0 = (f32)x + (f32)inner * SinTable[(angle + (((RngState & 0xFF) << 12) / 255 / total + 0x400)) & 0xFFF];
-            particle->y0 = (f32)y + (f32)inner * SinTable[(angle + ((RngState & 0xFF) << 12) / 255 / total) & 0xFFF];
-            particle->x1 = (f32)x + (f32)outer * SinTable[(angle + (((RngState & 0xFF) << 12) / 255 / total + 0x400)) & 0xFFF];
-            particle->y1 = (f32)y + (f32)outer * SinTable[(angle + ((RngState & 0xFF) << 12) / 255 / total) & 0xFFF];
-            angleAccum += 0x1000;
+            particle->variant = (angle + ((RngState & 0xFF) << 12) / 255 / count) * 8 / 0x1000;
+            particle->variant &= 7;
+            particle->x0 = (f32)x + (f32)inner * SinTable[(angle + ((RngState & 0xFF) << 12) / 255 / count + 0x400) & 0xFFF];
+            particle->y0 = (f32)y + (f32)inner * SinTable[(angle + ((RngState & 0xFF) << 12) / 255 / count) & 0xFFF];
+            particle->x1 = (f32)x + (f32)outer * SinTable[(angle + ((RngState & 0xFF) << 12) / 255 / count + 0x400) & 0xFFF];
+            particle->y1 = (f32)y + (f32)outer * SinTable[(angle + ((RngState & 0xFF) << 12) / 255 / count) & 0xFFF];
             spawned++;
             RNG_STEP();
             particle->timer = particle->duration = life * ((RngState & 0x3F) + 0xC0) / 255;

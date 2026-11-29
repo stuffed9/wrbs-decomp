@@ -16,6 +16,8 @@ By hand: `rewrite_search.py` doesn't merge or split counters.
 - **The reverse: a counter shared by several loops can rank too high**, and a separate counter for one loop fixes it (`charIdx` in CreditsStateUpdate).
 - **The increments in a `for` header come out in source order**: `addi rP, rP, 0xa0` before `addi rI, rI, 1` is `for (...; ring++, i++)` (CheckPlayerTurboRings, UpdateBreakables).
 - **`base + i` as a counter**: a value stored with `extsh` and incremented each iteration can be `base + i` turned into its own induction variable, not `base++` in the source.
+- **A stepped value in a volatile register (`addi r10, r10, 0x1000` next to `addi r25, r25, 1`), where ours gets a saved one, is `n * step` in the source, not an accumulator**: the induction variable that MWCC makes is coloured before the locals.
+  Seen here: `angle = spawned * 0x1000 / count;` in place of `angleAccum += 0x1000;` (WaveBG_SpawnSplashParticlesMaybe, 53 to 47, and it freed `r28` for the hoisted `amplitude << 6` like the original).
 - **Loop counters on the stack mean register pressure**, not `volatile` or a taken address: eight `HullPointLeavesTrack(...) ? bit : 0` terms in one OR keep eight registers live and spill `i` (UpdateJetSkiGroundTracks); eight `mask |= ...` statements don't.
 - **Not solved: DrawJetSkiGroundTracks** keeps `start` and `end` in different registers with `k = start; start += len; end = start; ... start = end;`; an `s32 firstVtx` local at the top of the player loop took it from 46 to 35.
 
@@ -52,6 +54,8 @@ By hand.
   A flat sum of eight terms comes out as `t0 + (t1 + ... + t7)`, with `t0` added last; the same terms written with those parentheses moved `t1` last instead (PasswordEntryUpdate's parity check, 8 lines).
 - **The order of the terms of a sum recolours a whole unrolled loop, even when the instructions stay the same**: try every order of the big terms of an index.
   Seen here: the row term first in `data[row * width + col % 8 + tileCol * 8]` (WaveLinearizeTexData, 354 to 327 lines, registers only; not solved).
+- **`y * 128 + x` and `(y << 7) + x` give the same `slwi`, but the `add` operands in opposite orders**: the multiply comes out as `add rT, x, y<<7`, the written shift as `add rT, y<<7, x`; `x + y * 128` and `128 * y + x` gave the first order too.
+  Seen here: `WaveBGRippleGrid[(y << 7) + x]` (WaveBGSpawnSweepingWaveFront, 1 to 0).
 - **`a & ~b` and `~b & a` give the same `andc`, but other registers and address temps around it.**
   Seen here: `ButtonUpBitfield[i] = ~ButtonPressedBitfield[i] & PreviousButtonBitfield[i];` in an unrolled loop removed an extra address temp and matched (UpdatePauseMenuAndInputsMaybe, 35 to 0 by try_variants); try both orders of each `andc`.
 - **Two statements or one expression**: `t = (a * b) >> 3; t *= speed;` puts the shift result and `speed` in other registers than one expression (HandleTrackEvents, 7 to 0; UpdateSfxLoopGroup and PlaySfxGroupOneShot with a `>> 7` step, 6 to 0).

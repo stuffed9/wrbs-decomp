@@ -32,6 +32,9 @@ Sections, in the order to try them:
   Seen here: `cell = &OceanSim.grid[...];` moved above `amp = ...; rng = ...;` (whose operands come from base + 0x10000) gave the base `r31`, though the asm computes the address after them (InitOceanWaves, 28 to 11; declaring `x` before `z` fixed the rest).
 - **A constant stored twice gets the lower register when its first store is later in the source**, and the order of such stores picks the registers of all the constants.
   Seen here: the "back to the menu" transition matched only as `B = 12; C = 0x60000000; A = 4; D = 4;` although the asm stores `A` first (SaveGhostScreenUpdate and two others); try_variants over all orders is the quickest way.
+- **Loop-hoisted constants in swapped volatile registers (the `/ 255` magic `lis 0x8081` and the int-to-float `lis 0x4330`): the constant used first in the source gets the higher register.**
+  A swap shows as a scheduling difference too: the original's magic is loaded first in the function, ours waits for the register it shares with an earlier constant.
+  Seen here: `count = count * (...) / 255;` before `spread = 0.25f * (f32)(outerRadius - innerRadius);` (WaveBG_SpawnSplashParticlesMaybe, 81 to 53).
 - **`x = ++x % n`**: a store of `x + 1` and a modulo of it without a reload (wrBreakable's `NextFragment`); `x++; x %= n;` reloads, `x = (x + 1) % n` stores once.
   On a local, `x++; x %= n;` keeps `x` in one register, where `x = (x + 1) % n;` puts `x + 1` in another (AssignRandomCpuProfiles).
 - **`a[i] = c++;` vs `a[i] = c; ... c++;`**: an `mr r0, rC` before the store means the increment is a separate statement (PollPadsAndMapControllers).
