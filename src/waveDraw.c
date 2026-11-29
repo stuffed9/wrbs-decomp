@@ -572,7 +572,7 @@ void SetupWaterHeightmapDraw(void) {
     GXLoadPosMtxImm(CurViewMtx, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetNumChans(0);
-    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
+    GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX0);
     GXSetNumTexGens(1);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
     GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
@@ -589,15 +589,18 @@ void SetupWaterHeightmapDraw(void) {
 
 // TODO: the original zero-extends stage into r31 at the start and keeps each stage in r30.
 // int s = stage; u8 cur; with cur = s; and cur = s + 1; gives the instructions but swaps r30/r31 (no declaration order helps);
-// cur = ++s; for the second stage leaves only addi r0 + clrlwi r30, r0 for addi r30 + clrlwi r30, r30, but these locals look invented
+// cur = ++s; for the second stage leaves only addi r0 + clrlwi r30, r0 for addi r30 + clrlwi r30, r30, but these locals look invented.
+// With the int/u8 pair mwcc_explain says that the per-stage truncations are CSE temps, which take r31 before s
+// does, and that no declaration order fixes it (22 wrong lines against 25). Also tried: stage + 1 written in
+// each call, (u8)(stage + 1), stage = stage + 1, stage += 1, ++stage in the first call, u8 cur = stage / stage + 1.
 void AddWaterClipTevStages(u8 stage, u8 texCoord, u8 texMap) {
     GXTexCoordID coord0 = TexCoordIds[texCoord];
     GXTexMapID map0 = TexMapIds[texMap];
     GXTexCoordID coord1 = TexCoordIds[texCoord + 1];
     GXTexMapID map1 = TexMapIds[texMap + 1];
 
-    GXSetTexCoordGen2(coord0, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX6, GX_FALSE, GX_PTIDENTITY);
-    GXSetTexCoordGen2(coord1, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX7, GX_FALSE, GX_PTIDENTITY);
+    GXSetTexCoordGen(coord0, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX6);
+    GXSetTexCoordGen(coord1, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX7);
 
     GXSetTevOrder(stage, coord0, map0, GX_COLOR_NULL);
     GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);
@@ -627,9 +630,8 @@ void LoadWaterClipTexMtxs(Mtx m) {
     GXLoadTexMtxImm(tmp, GX_TEXMTX7, GX_MTX2x4);
 }
 
-// TODO: the original loads the first TexCoordIds[texCoord] into r0, then moves it to r3; tried a local (enum, int, u32, s32: 46 wrong) and casts on the first argument, rewrite_search finds nothing
 void AddEnvMapTevStage(u8 stage, u8 texCoord, u8 texMap) {
-    GXSetTexCoordGen2(TexCoordIds[texCoord], GX_TG_MTX2x4, GX_TG_NRM, GX_TEXMTX5, GX_FALSE, GX_PTIDENTITY);
+    GXSetTexCoordGen(TexCoordIds[texCoord], GX_TG_MTX2x4, GX_TG_NRM, GX_TEXMTX5);
     GXSetTevKColorSel(stage, GX_TEV_KCSEL_3_8);
     GXSetTevOrder(stage, TexCoordIds[texCoord], TexMapIds[texMap], GX_COLOR_NULL);
     GXSetTevColorIn(stage, GX_CC_CPREV, GX_CC_TEXC, GX_CC_KONST, GX_CC_ZERO);
@@ -668,7 +670,7 @@ s32 AddProjectedOverlayStageMaybe_8001f69c(u8 stage, u8 texCoord, u8 texMap) {
     if (!added) {
         return added;
     }
-    GXSetTexCoordGen2(TexCoordIds[texCoord], GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX5, GX_FALSE, GX_PTIDENTITY);
+    GXSetTexCoordGen(TexCoordIds[texCoord], GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX5);
     GXLoadTexObj(&ProjectedOverlayTexObj, TexMapIds[texMap]);
     return added;
 }
@@ -887,13 +889,18 @@ static inline f32 ClampAbs(f32 x, f32 max) {
 // Texture coordinates into the reflection texture for each vertex of the patch: the eye vector is reflected on
 // the vertex normal (tilted less with distance, up to 3500), and the reflected point is projected with the
 // camera, or mapped onto the near plane when it is behind it.
-// TODO: 172 wrong lines (103 with registers masked), frame and GPRs right. Left: the setup after cosf is
+// TODO: 172 wrong lines (99 with registers masked), frame and GPRs right. Left: the setup after cosf is
 // scheduled differently (the original computes &Cameras[PlayerWindowToRender] and top before the efbHeight
-// conversion), the float registers in the loop, the adds of vz and vx in the other order, and the clamps: the
-// original computes the ternary into the ABS temp and copies it into nrm.x (`fmr f12, f5`), ours coalesces it.
+// conversion; no statement order helps, mwcc_whatif --greedy needs 8 scheduler and copy decisions for 132), the
+// float registers in the loop (two colouring rounds), the schedule of the projection, and the clamps: the
+// original computes the ternary into the ABS temp and copies it into nrm.x (`fmr f12, f5`), ours merges the
+// ternary temp with x; the original's copy stays if the ternary temp was merged with the ABS temp first.
+// view = pos - cam and the projection into view.x/view.y give the original's operand order of the multiplies
+// (the difference first, the sum before w); new locals for them spill and grow the frame.
 // The Vec locals and ClampAbs fill the frame (0x48 + 8 bytes that PAD_STACK alone scores worse) and gave the
 // original's order of the nrm.x/nrm.z divides; declaring i before n gave the GPRs. Tried for the clamp: an if
-// with returns, nested ternaries, if/else, a CopySign inline, a pointer parameter, locals in ClampAbs.
+// with returns, nested ternaries, if/else, a CopySign inline, a pointer parameter, locals in ClampAbs (an ABS
+// local that takes the ternary, a result local), `x >= 0.0f ? max : -max`, the clamp written out without ClampAbs.
 void WavePatch_ComputeWaterReflectionTexCoords(WavePatch* patch) {
     Vec cam;
     f32 nearZ;
@@ -954,8 +961,11 @@ void WavePatch_ComputeWaterReflectionTexCoords(WavePatch* patch) {
                 pos.z = v->z;
                 normal = &patch->nbtCur[(i * n + j) * 3];
                 uv = &patch->tex1Cur[(i * n + j) * 2];
-                depth = -((pos.x - cam.x) * WavePatchViewMtx[2][0] + (pos.y - cam.y) * WavePatchViewMtx[2][1] +
-                          (pos.z - cam.z) * WavePatchViewMtx[2][2]);
+                view.x = pos.x - cam.x;
+                view.y = pos.y - cam.y;
+                view.z = pos.z - cam.z;
+                depth = -(view.x * WavePatchViewMtx[2][0] + view.y * WavePatchViewMtx[2][1] +
+                          view.z * WavePatchViewMtx[2][2]);
                 if (depth < 0.0f) {
                     continue;
                 }
@@ -979,9 +989,11 @@ void WavePatch_ComputeWaterReflectionTexCoords(WavePatch* patch) {
                 view.x = -(WavePatchViewMtx[0][0] * r.x + WavePatchViewMtx[0][1] * r.y + WavePatchViewMtx[0][2] * r.z);
                 view.y = WavePatchViewMtx[1][0] * r.x + WavePatchViewMtx[1][1] * r.y + WavePatchViewMtx[1][2] * r.z;
                 if (view.z < negNearZ) {
+                    view.x = p00 * view.x + p02 * view.z;
+                    view.y = p11 * view.y + p12 * view.z;
                     w = 1.0f / -view.z;
-                    uv[0] = 0.5f * (1.0f + (p00 * view.x + p02 * view.z) * w);
-                    uv[1] = 0.5f * (1.0f - (p11 * view.y + p12 * view.z) * w);
+                    uv[0] = 0.5f * (1.0f + view.x * w);
+                    uv[1] = 0.5f * (1.0f - view.y * w);
                 } else {
                     uv[0] = scaleX * (view.x - left);
                     uv[1] = scaleY * (view.y - top);
@@ -1075,13 +1087,7 @@ void DrawWaterReflectionToTexture(void) {
 
 // Sets up the GX state to draw the water surface: the lighting, the TEV stages, the texgens and their matrices,
 // and the textures.
-// TODO: every instruction matches apart from:
-// - the registers: the original keeps the .bss pool in r30 and the 0x4330 of the int-to-float conversions in
-//   r28 (with courseCoord and colorC), ours the other way round: in the colouring order, the original's pool
-//   base comes after the 0x4330, ours before; and `addi r5, r25, 0` where ours has `mr r5, r25` for nextIdx.
-//   Declaring useAltOverlay after stage lowered the count from 53 to 43; rewrite_search found nothing else, nor
-//   did moving courseCoord or colorC, or nextIdx as an if, a reversed ternary, an argument or an s16.
-// - the frame: _pad1, _pad2 and PAD_STACK stand for 0x2C bytes that the original has and we can't explain.
+// TODO: the frame: _pad1, _pad2 and PAD_STACK stand for 0x2C bytes that the original has and we can't explain.
 //   PAD_STACK's 0x24 sit between the GXColor argument copies at the bottom and the Mtx locals. An inline
 //   `Lerp(a, b, t)` for the three float LERPs gives the frame size (16 bytes each) but puts its slots below the
 //   argument copies, and a u8 inline for the color LERPs stores each result through the stack.
@@ -1108,7 +1114,6 @@ void SetupWaterSurfaceDraw(void) {
     Mtx m;
     Mtx viewRot;
     s16 bumpIdx;
-    s32 nextIdx;
     u8 bumpBlend;
     f32 dist;
     f32 amount;
@@ -1136,8 +1141,7 @@ void SetupWaterSurfaceDraw(void) {
         bumpIdx = lbl_80691130;
         bumpBlend = 128.0 * (lbl_80691130 - bumpIdx);
         TEXGetGXTexObjFromPalette(lbl_80691128, &bumpTexCur, bumpIdx);
-        nextIdx = bumpIdx + 1 >= 10 ? bumpIdx : bumpIdx + 1;
-        TEXGetGXTexObjFromPalette(lbl_80691128, &bumpTexNext, nextIdx);
+        TEXGetGXTexObjFromPalette(lbl_80691128, &bumpTexNext, bumpIdx + 1 >= 10 ? bumpIdx : bumpIdx + 1);
         BlendTexObjData(&bumpTexCur, &bumpTexNext, bumpBlend, &lbl_8039E0B4[GameStateFrameCounter & 1]);
         if (PlayerWindowToRender == 0 && TransitionStateMaybe == -1) {
             lbl_80691130 += lbl_806906B0;
@@ -1213,29 +1217,29 @@ void SetupWaterSurfaceDraw(void) {
 
     // The texgens: the main texture, the reflection, the bump map or the normal, the course map, the overlay
     texCoord = 1;
-    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+    GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     if (WaterReflectionEnabled) {
         texCoord = 2;
-        GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX1, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+        GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX1, GX_IDENTITY);
     }
     if (WaterBumpMappingEnabled) {
         gradCoord = texCoord;
-        GXSetTexCoordGen2(texCoord++, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
-        GXSetTexCoordGen2(texCoord++, GX_TG_MTX2x4, GX_TG_BINRM, GX_TEXMTX1, GX_FALSE, GX_PTIDENTITY);
-        GXSetTexCoordGen2(texCoord++, GX_TG_MTX2x4, GX_TG_TANGENT, GX_TEXMTX1, GX_FALSE, GX_PTIDENTITY);
-        GXSetTexCoordGen2(texCoord++, GX_TG_MTX2x4, GX_TG_NRM, GX_TEXMTX2, GX_FALSE, GX_PTIDENTITY);
+        GXSetTexCoordGen(texCoord++, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX0);
+        GXSetTexCoordGen(texCoord++, GX_TG_MTX2x4, GX_TG_BINRM, GX_TEXMTX1);
+        GXSetTexCoordGen(texCoord++, GX_TG_MTX2x4, GX_TG_TANGENT, GX_TEXMTX1);
+        GXSetTexCoordGen(texCoord++, GX_TG_MTX2x4, GX_TG_NRM, GX_TEXMTX2);
     } else {
         gradCoord = texCoord;
-        GXSetTexCoordGen2(texCoord++, GX_TG_MTX2x4, GX_TG_NRM, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
+        GXSetTexCoordGen(texCoord++, GX_TG_MTX2x4, GX_TG_NRM, GX_TEXMTX0);
     }
     courseCoord = texCoord;
-    GXSetTexCoordGen2(texCoord++, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX3, GX_FALSE, GX_PTIDENTITY);
+    GXSetTexCoordGen(texCoord++, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX3);
     if (!useAltOverlay) {
         flatCoord = texCoord;
-        GXSetTexCoordGen2(texCoord++, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX4, GX_FALSE, GX_PTIDENTITY);
+        GXSetTexCoordGen(texCoord++, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX4);
     } else {
         flatCoord = texCoord;
-        GXSetTexCoordGen2(texCoord++, GX_TG_MTX2x4, GX_TG_NRM, GX_TEXMTX4, GX_FALSE, GX_PTIDENTITY);
+        GXSetTexCoordGen(texCoord++, GX_TG_MTX2x4, GX_TG_NRM, GX_TEXMTX4);
     }
     GXSetNumTexGens(texCoord);
 
