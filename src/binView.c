@@ -132,14 +132,12 @@ s32 loadBinScene(char* filename, Scene* scene, s32 size) {
 
 // Removes the empty objects and sub-meshes, and sorts the sub-meshes of each mesh by draw pass, the static
 // materials after the animated ones.
-// TODO: the `li` of the constant 0 for dlSize32 is separate in the original; ours copies it from `j = 0`.
-// rewrite_search found nothing; a nested if, `j = 0;` or a while loop, `(s16)0`, a SubMesh pointer and
-// `dlSize32 = kind = 0` didn't help (FreePlayer1RiderModel has the reverse problem).
 void PrepareSceneObjectsMaybe(Scene* scene) {
     GeomStruct* obj;
     s32 i;
     s32 j;
     s32 k;
+    s32 n;
     s32 passA;
     s32 passB;
     s32 matA;
@@ -169,16 +167,16 @@ void PrepareSceneObjectsMaybe(Scene* scene) {
             continue;
         }
 
-        for (j = 0; j < obj->numSubMeshes; j++) {
-            if (obj->subMeshes[j].dlSize32 != 0 && obj->subMeshes[j].materialIdx >= scene->numMaterials) {
-                obj->subMeshes[j].dlSize32 = 0;
+        for (n = 0; n < obj->numSubMeshes; n++) {
+            if (obj->subMeshes[n].dlSize32 != 0 && obj->subMeshes[n].materialIdx >= scene->numMaterials) {
+                obj->subMeshes[n].dlSize32 = 0;
             }
         }
 
-        for (j = 0; j < obj->numSubMeshes; j++) {
-            if (obj->subMeshes[j].dlSize32 == 0) {
-                obj->subMeshes[j] = obj->subMeshes[obj->numSubMeshes - 1];
-                j--;
+        for (n = 0; n < obj->numSubMeshes; n++) {
+            if (obj->subMeshes[n].dlSize32 == 0) {
+                obj->subMeshes[n] = obj->subMeshes[obj->numSubMeshes - 1];
+                n--;
                 obj->numSubMeshes--;
             }
         }
@@ -307,9 +305,14 @@ void SetStaticMaterialTextures(Material* mat) {
     }
 }
 
-// TODO: registers, the order of two hoisted float constants, and the color indices: the original has
-// `add r16, mat, k0 * 0x26; lhz 0x34(r16)` where ours has `lhzx`. Key pointer locals make it much worse,
-// at function level or in the `if (i == 0)` block; `colorIdx[i]` is wrong too (no i term in the original).
+// TODO: the color indices: the original has `add r16, mat, k0 * 0x26; lhz 0x34(r16)`, in saved registers r16
+// and r15 though nothing reads them after the call, where ours has `lhzx`; that also swaps the r15/r16 of the
+// two `wrap` tests, coloured after them. Key pointer locals (in the block, at function level, set before the
+// `if` and used for the UV indices too) and a static inline for the color lerp are copy propagated back to
+// `lhzx`; `colorIdx[i]` is wrong too (no i term in the original).
+// Also left: the original loads the u8-to-float magic first of the hoisted float constants (ours loads the
+// degrees-to-radians factor first), and computes `(k1 - k0) * 16` of `frac` before `t - k0 * 16`; spellings
+// of `frac` (`<< 4`, `16 *`, time locals, a `/=`) didn't change that.
 void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {
     UVTransform lerped;
     GXColor color;
@@ -324,8 +327,8 @@ void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {
     f32 frac;
     f32 scaleS;
     f32 scaleT;
-    s32 wrap;
     u32* texRef;
+    s32 wrap;
     UVTransform* uv;
     UVTransform* uv0;
     UVTransform* uv1;
@@ -334,7 +337,11 @@ void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {
 
     numLayers = MATERIAL_NUM_LAYERS(mat->header);
     for (i = 0; i < numLayers; i++) {
-        t = mat->keys[mat->numKeys - 1].time[i] != 0 ? time % (mat->keys[mat->numKeys - 1].time[i] * 16) : 0;
+        if (mat->keys[mat->numKeys - 1].time[i] != 0) {
+            t = time % (mat->keys[mat->numKeys - 1].time[i] * 16);
+        } else {
+            t = 0;
+        }
         if (mat->numKeys == 1) {
             frac = 0.0f;
             k1 = 0;
@@ -360,10 +367,10 @@ void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {
             GXSetTevColor(GX_TEVREG0, color);
         }
 
-        texRef = &CurScenePtr->textureRefArray[mat->texRefIdx[i]];
-        wrap = (mat->wrapModes >> (i * 4)) & 0xF;
         uv0 = &CurScenePtr->uvTransformArray[mat->keys[k0].uvTransformIdx[i]];
         uv1 = &CurScenePtr->uvTransformArray[mat->keys[k1].uvTransformIdx[i]];
+        texRef = &CurScenePtr->textureRefArray[mat->texRefIdx[i]];
+        wrap = (mat->wrapModes >> (i * 4)) & 0xF;
         uv = &lerped;
         lerped.scaleU = (1.0 - frac) * uv0->scaleU + frac * uv1->scaleU;
         lerped.scaleV = (1.0 - frac) * uv0->scaleV + frac * uv1->scaleV;
@@ -783,9 +790,7 @@ void SetMaterialTevStages(s32 idx, s32 time) {
     GXSetNumTexGens(tex);
 }
 
-// TODO: float registers of the near and far planes (forward.x is in f7 in the original, f4 here), and `fov / 2.0f` is
-// the spelling that gets the operands of the multiply right.
-// Tried: every order of x/y/z, the sign or dot product operands swapped, rewrite_search (nothing).
+// `fov / 2.0f` is the spelling that gets the operands of the multiply right.
 void GetFrustumPlanes(f32 fov, f32 aspect, f32 nearZ, f32 farZ, FrustumPlanes* out, Vec* camPos, Vec* camForward, Vec* camUp) {
     Vec pos;
     Vec forward;
@@ -797,11 +802,8 @@ void GetFrustumPlanes(f32 fov, f32 aspect, f32 nearZ, f32 farZ, FrustumPlanes* o
     f32 tanY;
     f32 tanX;
     f32 cosine;
-    f32 y;
-    f32 z;
-    f32 x;
+    Vec point;
     s32 i;
-    PAD_STACK(0xC);
 
     angle = 3.14159 * (fov / 2.0f) / 180.0;
     pos = *camPos;
@@ -839,13 +841,14 @@ void GetFrustumPlanes(f32 fov, f32 aspect, f32 nearZ, f32 farZ, FrustumPlanes* o
     }
 
     for (i = 0; i < 2; i++) {
-        x = pos.x + forward.x * (i ? farZ : nearZ);
-        y = pos.y + forward.y * (i ? farZ : nearZ);
-        z = pos.z + forward.z * (i ? farZ : nearZ);
+        point.x = pos.x + forward.x * (i ? farZ : nearZ);
+        point.y = pos.y + forward.y * (i ? farZ : nearZ);
+        point.z = pos.z + forward.z * (i ? farZ : nearZ);
         out->nearFar[i].normal.x = forward.x * (i * 2 - 1);
         out->nearFar[i].normal.y = forward.y * (i * 2 - 1);
         out->nearFar[i].normal.z = forward.z * (i * 2 - 1);
-        out->nearFar[i].d = -(x * out->nearFar[i].normal.x + y * out->nearFar[i].normal.y + z * out->nearFar[i].normal.z);
+        out->nearFar[i].d = -(point.x * out->nearFar[i].normal.x + point.y * out->nearFar[i].normal.y +
+                              point.z * out->nearFar[i].normal.z);
     }
 }
 
