@@ -741,11 +741,11 @@ void DrawSprites(void) {
     Vec right;
     Vec up;
     Vec forward;
-    GXTexObj* texObjs;
     SpriteList* list;
+    GXTexObj* texObjs;
+    s32 curTex;
     s32 curNoFog;
     s32 count;
-    s32 curTex;
     SpriteListEntry* e;
     s32 i;
     f32 camX;
