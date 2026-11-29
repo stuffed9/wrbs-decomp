@@ -27,7 +27,7 @@
 // fabricated: the file name. Its own .sdata2 constants and the .data pool of waveDraw.c, which starts after
 // JetSkiShadowIndTexMtxPerCourse, show that these two functions are a TU of their own.
 
-#define MAX_ZERO(x) ((x) & ~((x) >> 31))
+#define MAX_ZERO(x) (~((x) >> 31) & (x))
 
 extern s16 CourseId;
 extern Camera Cameras[];
@@ -58,28 +58,23 @@ static f32 JetSkiShadowIndTexMtxPerCourse[10][2][3] = {
 // Draws the jetski reflection texture on a 16x16 piece of the wave patch, around the point halfway
 // between pos and where the segment from top to pos crosses the water.
 // TODO: the parameter names are guesses, and height is never read.
-// TODO: registers differ in the sqrtf result, the binary search and the grid clamp, and the stack slots
-// of a few int-to-float temps; `_` is 0x18 bytes of unknown locals between view and up.
-// The original's conversion slots of originX/originZ/x0/z0 (bottom up: z0 f2i, z0 i2f, x0 f2i, X half,
-// originX f2i, Z half, originZ f2i, x0 i2f) don't follow statement order: reordering those four
-// statements, hoisting them above the search, and naming projCenter + scale * d didn't line them up.
-// 50 wrong lines, 12 with registers masked (the stack slots above): the sqrtf slot is at 0x34 in the original, 0x38 in
-// ours, with 4 more bytes between it and target. Moving dist's declaration anywhere else, an unused f32 next to
-// target or dist, an int distSq, and sqrtf((s32)(...)) without distSq made it worse.
+// TODO: only the sqrtf slot is left (2 wrong lines): it is at 0x34 in the original, 0x38 in ours, so the
+// original has one object fewer under it (ours has the inner loop's two unrolling temps and two hoisted
+// constants of its trip count) and one more above it, beside dist.
+// Moving dist's declaration, an unused f32 next to target or dist, an int distSq, sqrtf((s32)(...)) without
+// distSq, and other forms or counter types of the inner loop made it worse.
+// The frame is the only evidence for hit and d as Vec (the 0x18 bytes between view and up) and for px and
+// pz (the 8 bytes above m, which they keep because they are propagated away).
 void DrawJetSkiShadow(s32 window, GXTexObj* tex, Vec* top, Vec* pos, BOOL full, f32 height) {
     WavePatch* patch;
     f32 t;
-    f32 hitX;
-    f32 hitZ;
-    f32 dx;
-    f32 dz;
     s32 distSq;
     f32 mid;
     f32 lo;
     f32 hi;
     f32 scale;
-    s32 originX;
-    s32 originZ;
+    f32 px;
+    f32 pz;
     s32 x0;
     s32 z0;
     s32 i;
@@ -92,7 +87,8 @@ void DrawJetSkiShadow(s32 window, GXTexObj* tex, Vec* top, Vec* pos, BOOL full, 
     Mtx proj;
     Mtx tmp;
     Mtx view;
-    u8 _[0x18];
+    Vec hit;
+    Vec d;
     Vec up;
     Vec a;
     Vec b;
@@ -105,13 +101,13 @@ void DrawJetSkiShadow(s32 window, GXTexObj* tex, Vec* top, Vec* pos, BOOL full, 
     }
     patch = &WavePatchArray[window];
     t = (top->y - CurrentWaterLevel) / (top->y - pos->y);
-    hitX = top->x - t * (top->x - pos->x);
-    hitZ = top->z - t * (top->z - pos->z);
-    hitX = 0.5f * (hitX + pos->x);
-    hitZ = 0.5f * (hitZ + pos->z);
-    dx = hitX - patch->projCenterX;
-    dz = hitZ - patch->projCenterZ;
-    distSq = dx * dx + dz * dz;
+    hit.x = top->x - t * (top->x - pos->x);
+    hit.z = top->z - t * (top->z - pos->z);
+    hit.x = 0.5f * (hit.x + pos->x);
+    hit.z = 0.5f * (hit.z + pos->z);
+    d.x = hit.x - patch->projCenterX;
+    d.z = hit.z - patch->projCenterZ;
+    distSq = d.x * d.x + d.z * d.z;
     dist = sqrtf(distSq);
 
     // Find the distance in the patch whose projection is dist (see the patch scale in wave.c)
@@ -130,10 +126,13 @@ void DrawJetSkiShadow(s32 window, GXTexObj* tex, Vec* top, Vec* pos, BOOL full, 
     }
     scale = 0.5f * (hi + lo) / dist;
 
-    originX = patch->gridCenterX - (patch->gridDim / 2) * 64;
-    originZ = patch->gridCenterZ - (patch->gridDim / 2) * 64;
-    x0 = ((s32)(patch->projCenterX + scale * dx - originX) >> 6) - 8;
-    z0 = ((s32)(patch->projCenterZ + scale * dz - originZ) >> 6) - 8;
+    // The patch cell at the projected point, less 8 to center the 16x16 piece, clamped to the grid
+    px = patch->projCenterX + scale * d.x;
+    pz = patch->projCenterZ + scale * d.z;
+    x0 = patch->gridCenterX - (patch->gridDim / 2) * 64;
+    z0 = patch->gridCenterZ - (patch->gridDim / 2) * 64;
+    x0 = ((s32)(px - x0) >> 6) - 8;
+    z0 = ((s32)(pz - z0) >> 6) - 8;
     x0 = MAX_ZERO(x0);
     z0 = MAX_ZERO(z0);
     x0 = patch->gridDim - 16 - MAX_ZERO(patch->gridDim - 16 - x0);
