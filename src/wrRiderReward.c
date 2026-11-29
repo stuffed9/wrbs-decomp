@@ -149,9 +149,6 @@ void RiderUpdateRewardCeremony(JetSki* jetSki, s32 playerId) {
     }
 }
 
-// TODO: nonmatching (4 lines), the same RIDER_ANIM_LAST_FRAME register difference as in wrRiderPlayer.c: the
-// original writes the ternary back into anim's register, where ours copies anim first (mr).
-// An inline helper called with jetSki->anim matches, but breaks the macro's other users (register-allocation.md).
 void RiderLoopingAnimFrameReward(JetSki* jetSki, s32 playerId, s32 frame) {
     s32 skeleton;
     RiderAnim anim;
@@ -159,7 +156,7 @@ void RiderLoopingAnimFrameReward(JetSki* jetSki, s32 playerId, s32 frame) {
     skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
     jetSki->animFrame = frame;
     anim = jetSki->anim;
-    if (jetSki->animFrame >= RIDER_ANIM_LAST_FRAME(skeleton, anim)) {
+    if (jetSki->animFrame >= JETSKI_ANIM_LAST_FRAME(jetSki, skeleton, anim)) {
         jetSki->animFrame = lbl_802BCD20[jetSki->character][20];
     }
 }
@@ -179,8 +176,6 @@ void RiderIdleAnimFrameReward(JetSki* jetSki, s32 playerId, s32 frame) {
     jetSki->animFrame = frame;
 }
 
-// TODO: nonmatching (4 lines), the same RIDER_ANIM_LAST_FRAME register difference as in wrRiderPlayer.c: the
-// original writes the ternary back into anim's register, where ours copies anim first (mr).
 void RiderStuntAnimFrameReward(JetSki* jetSki, s32 playerId, s32 frame) {
     s32 skeleton;
     RiderAnim anim;
@@ -201,7 +196,7 @@ void RiderStuntAnimFrameReward(JetSki* jetSki, s32 playerId, s32 frame) {
         jetSki->hullPoints[2].vel.z *= damping;
     }
     anim = jetSki->anim;
-    if (frame >= RIDER_ANIM_LAST_FRAME(skeleton, anim) - 1) {
+    if (frame >= JETSKI_ANIM_LAST_FRAME(jetSki, skeleton, anim) - 1) {
         jetSki->crouchFrames = 0;
         jetSki->crouchBlend = 0.0f;
     }
@@ -276,8 +271,6 @@ void RiderGetUpAnimFrameReward(JetSki* jetSki, s32 playerId, s32 frame) {
     jetSki->speedLurchPhaseMaybe = 0;
 }
 
-// TODO: nonmatching (4 lines), the same RIDER_ANIM_LAST_FRAME register difference as in wrRiderPlayer.c: the
-// original writes the ternary back into anim's register, where ours copies anim first (mr).
 void RiderIntroWaveAnimFrameReward(JetSki* jetSki, s32 playerId, s32 frame) {
     s32 skeleton;
     RiderAnim anim;
@@ -294,7 +287,7 @@ void RiderIntroWaveAnimFrameReward(JetSki* jetSki, s32 playerId, s32 frame) {
         return;
     }
     anim = jetSki->anim;
-    if (jetSki->animFrame >= RIDER_ANIM_LAST_FRAME(skeleton, anim) || RaceControlModeMaybe == 3) {
+    if (jetSki->animFrame >= JETSKI_ANIM_LAST_FRAME(jetSki, skeleton, anim) || RaceControlModeMaybe == 3) {
         if (!jetSki->dolphinMode) {
             SetRiderAnim(playerId, ANIM_GET_UP_FAST, lbl_802BCD20[jetSki->character][6], 0, 1.0f);
             jetSki->setRiderStateFunc(jetSki, 5);

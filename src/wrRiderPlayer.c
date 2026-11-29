@@ -300,8 +300,6 @@ void RiderHeelClickerAnimFrame(JetSki* jetSki, s32 playerId, s32 frame) {
     }
 }
 
-// TODO: nonmatching, the original writes the RIDER_ANIM_LAST_FRAME ternary back into anim's register, where ours
-// copies anim first (mr). It matches when anim has an earlier definition (RiderHeelClickerAnimFrame, RiderUpdateRetireMaybe).
 void RiderOvertakeWaveAnimFrame(JetSki* jetSki, s32 playerId, s32 frame) {
     s32 skeleton;
     RiderAnim anim;
@@ -309,7 +307,7 @@ void RiderOvertakeWaveAnimFrame(JetSki* jetSki, s32 playerId, s32 frame) {
     skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
     jetSki->animFrame = frame;
     anim = jetSki->anim;
-    if (jetSki->animFrame >= RIDER_ANIM_LAST_FRAME(skeleton, anim)) {
+    if (jetSki->animFrame >= JETSKI_ANIM_LAST_FRAME(jetSki, skeleton, anim)) {
         jetSki->overtakeWaveState = 0;
     }
     if (jetSki->sideSlipMaybe > lbl_80692FD0 || jetSki->sideSlipMaybe < -lbl_80692FD0 ||
@@ -319,8 +317,6 @@ void RiderOvertakeWaveAnimFrame(JetSki* jetSki, s32 playerId, s32 frame) {
     }
 }
 
-// TODO: nonmatching, the original writes the RIDER_ANIM_LAST_FRAME ternary back into anim's register, where ours
-// copies anim first (mr). It matches when anim has an earlier definition (RiderHeelClickerAnimFrame, RiderUpdateRetireMaybe).
 void RiderDodgeAnimFrame(JetSki* jetSki, s32 playerId, s32 frame) {
     s32 skeleton;
     RiderAnim anim;
@@ -328,7 +324,7 @@ void RiderDodgeAnimFrame(JetSki* jetSki, s32 playerId, s32 frame) {
     skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
     jetSki->animFrame = frame;
     anim = jetSki->anim;
-    if (jetSki->animFrame >= RIDER_ANIM_LAST_FRAME(skeleton, anim)) {
+    if (jetSki->animFrame >= JETSKI_ANIM_LAST_FRAME(jetSki, skeleton, anim)) {
         jetSki->dodgeAnimState = 0;
     }
     if (jetSki->sideSlipMaybe > lbl_80692FD4 || jetSki->sideSlipMaybe < -lbl_80692FD4 ||
@@ -338,8 +334,6 @@ void RiderDodgeAnimFrame(JetSki* jetSki, s32 playerId, s32 frame) {
     }
 }
 
-// TODO: nonmatching, the original writes the RIDER_ANIM_LAST_FRAME ternary back into anim's register, where ours
-// copies anim first (mr). It matches when anim has an earlier definition (RiderHeelClickerAnimFrame, RiderUpdateRetireMaybe).
 void RiderChampIntroAnimFrameMaybe_80076220(JetSki* jetSki, s32 playerId, s32 frame) {
     s32 skeleton;
     RiderAnim anim;
@@ -356,7 +350,7 @@ void RiderChampIntroAnimFrameMaybe_80076220(JetSki* jetSki, s32 playerId, s32 fr
         return;
     }
     anim = jetSki->anim;
-    if (jetSki->animFrame >= RIDER_ANIM_LAST_FRAME(skeleton, anim) || RaceControlModeMaybe == 3) {
+    if (jetSki->animFrame >= JETSKI_ANIM_LAST_FRAME(jetSki, skeleton, anim) || RaceControlModeMaybe == 3) {
         if (!jetSki->dolphinMode) {
             SetRiderAnim(playerId, ANIM_GET_UP_FAST, lbl_802BCD20[jetSki->character][6], 0, 1.0f);
             jetSki->setRiderStateFunc(jetSki, 5);
@@ -561,8 +555,8 @@ void RiderGetUpAnimFrame(JetSki* jetSki, s32 playerId, s32 frame) {
     jetSki->speedLurchPhaseMaybe = 0;
 }
 
-// TODO: nonmatching (21 lines), the original writes the RIDER_ANIM_LAST_FRAME ternary back into anim's register, where ours
-// copies anim first (mr). It matches when anim has an earlier definition (RiderHeelClickerAnimFrame, RiderUpdateRetireMaybe).
+// TODO: nonmatching (17 lines), registers only: the original swaps r6 and r7 between the RiderAnimSets row of
+// JETSKI_ANIM_LAST_FRAME and the second anim.
 void RiderStuntAnimFrame(JetSki* jetSki, s32 playerId, s32 frame) {
     volatile s32 hold;
     s32 skeleton;
@@ -572,7 +566,7 @@ void RiderStuntAnimFrame(JetSki* jetSki, s32 playerId, s32 frame) {
     skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
     AwardStuntTurboMaybe(jetSki, playerId, jetSki->anim, frame);
     anim = jetSki->anim;
-    if (frame >= RIDER_ANIM_LAST_FRAME(skeleton, anim) - 1) {
+    if (frame >= JETSKI_ANIM_LAST_FRAME(jetSki, skeleton, anim) - 1) {
         jetSki->crouchFrames = 0;
         jetSki->crouchBlend = 0.0f;
     }

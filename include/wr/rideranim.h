@@ -58,6 +58,12 @@ extern AnimData* RiderAnimSets[][26];
 static inline s32 RiderAnimLastFrame(s32 skeleton, RiderAnim anim) {
     return RIDER_ANIM_LAST_FRAME(skeleton, anim);
 }
+// The same for an animation id already read from jetSki->anim: the index reads the field again. In the rider
+// state functions and CheckJetSkiCrash only this matches, where RIDER_ANIM_LAST_FRAME copies id into a new
+// register (mr).
+// fabricated name
+#define JETSKI_ANIM_LAST_FRAME(jetSki, skeleton, id)                                                                    \
+    (RiderAnimSets[skeleton][IS_TRACKED_RIDER_ANIM(id) ? (jetSki)->anim : ANIM_JANKY]->tracks[0]->numFrames - 1)
 // The animations 26 to 29 have no data: BuildUnusedAnimPoseStub builds them
 #define IS_UNUSED_ANIM(anim) ((anim) >= ANIM_UNUSED_26 && (anim) <= ANIM_UNUSED_29)
 extern RiderTables lbl_805A4640;

@@ -63,6 +63,9 @@ static f32 JetSkiShadowIndTexMtxPerCourse[10][2][3] = {
 // The original's conversion slots of originX/originZ/x0/z0 (bottom up: z0 f2i, z0 i2f, x0 f2i, X half,
 // originX f2i, Z half, originZ f2i, x0 i2f) don't follow statement order: reordering those four
 // statements, hoisting them above the search, and naming projCenter + scale * d didn't line them up.
+// 50 wrong lines, 12 with registers masked (the stack slots above): the sqrtf slot is at 0x34 in the original, 0x38 in
+// ours, with 4 more bytes between it and target. Moving dist's declaration anywhere else, an unused f32 next to
+// target or dist, an int distSq, and sqrtf((s32)(...)) without distSq made it worse.
 void DrawJetSkiShadow(s32 window, GXTexObj* tex, Vec* top, Vec* pos, BOOL full, f32 height) {
     WavePatch* patch;
     f32 t;
