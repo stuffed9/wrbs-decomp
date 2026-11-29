@@ -64,6 +64,7 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c` and `ValueNumbering.c` in 
   Also not solved in ComputeRiderRestOffsetsMaybe, where the original gives a CSE'd field and constant the registers below a float local and ours gives the local the lowest; its `TODO` lists what was tried.
 - **Not solved: a pointer parameter coloured before the named locals** (`out` in `r31` above `cam` and `follow` in GetFallenCamBehindDirMaybe), although parameters get the lowest virtual registers.
   A local copy of the parameter (`Vec2* out = dir;`) and an inline helper that takes it as a parameter were both folded back into the parameter by copy propagation, with the same registers; its `TODO` lists what was tried.
+  Lead: a local cast from a parameter of another pointer type solved the same symptom in editMesh.c (Parameters in [regalloc-case-log-3.md](regalloc-case-log-3.md#parameters)).
 - **Two copies of a block whose floats are coloured differently in the original are not one inline**: expansions of one inline colour alike.
   In GetFallenCamBehindDirMaybe the fabricated helper gave 41 lines; written out twice with locals declared in each branch it gave 36, and the first copy's floats then matched.
 

@@ -32,19 +32,19 @@ s32 EditMeshInit(GeomStruct* obj, void* base) {
     return 0;
 }
 
-// TODO: registers. `obj` and the web of `setupDLCount`/`record`/`mat` are swapped (r29 and r26 in the original).
-// The `i` copy of `first` and `count = first + count` fixed `first` and `count` (24 to 17).
-// Declaration orders, inner-block `record`/`mat`, a `SubMesh*` walked in the loop and removing `record` or `mat` don't help.
-void DrawQvGeomSubMeshes(GeomStruct* obj, s32 first, s32 count, s32 setupDLCount) {
+void DrawQvGeomSubMeshes(BinObj* binObj, s32 first, s32 count, s32 setupDLCount) {
+    GeomStruct* obj = (GeomStruct*)binObj;
+    s32 i;
+    s32 end;
     DisplayList* record;
     s32 mat;
-    s32 i;
 
     GXCallDisplayList(obj->setup.setupDL, obj->setup.setupDLSize & 0xFFFF);
-    count = first + count;
-    for (i = first; i < count; i++) {
+    end = first + count;
+    for (i = first; i < end; i++) {
         if (obj->subMeshes[i].dlSize32 == -1) {
-            record = obj->subMeshes[i].dl + setupDLCount;
+            record = obj->subMeshes[i].dl;
+            record += setupDLCount;
             GXCallDisplayList(record->setupDL, record->setupDLSize & 0xFFFF);
             GXCallDisplayList(record->data, record->size);
         } else {
@@ -62,16 +62,15 @@ void DrawQvGeomSubMeshes(GeomStruct* obj, s32 first, s32 count, s32 setupDLCount
 }
 
 // The sub-meshes with no setup display list (animated materials) sort before the others
-// TODO: registers. The original keeps first + count in the register of `first`, after copying it to `i`:
-// `i = first; first += count;` gives that order (26 against 29 by try_variants) but swaps `obj` and `mat`;
-// an `end` local, `count = first + count` and both declaration orders don't help.
-void DrawQvGeomSubMeshRangeSorted(GeomStruct* obj, s32 first, s32 count) {
-    s32 mat;
+void DrawQvGeomSubMeshRangeSorted(BinObj* binObj, s32 first, s32 count) {
+    GeomStruct* obj = (GeomStruct*)binObj;
     s32 i;
+    s32 end;
+    s32 mat;
 
     GXCallDisplayList(obj->setup.setupDL, obj->setup.setupDLSize & 0xFFFF);
-    count += first;
-    for (i = first; i < count; i++) {
+    end = first + count;
+    for (i = first; i < end; i++) {
         mat = obj->subMeshes[i].materialIdx;
         if (obj->subMeshes[i].dlSize32 == -1) {
             break;
@@ -85,7 +84,7 @@ void DrawQvGeomSubMeshRangeSorted(GeomStruct* obj, s32 first, s32 count) {
         SetupSubMeshVtxDesc(obj, i);
         GXCallDisplayList(obj->subMeshes[i].dl, obj->subMeshes[i].dlSize32 << 5);
     }
-    for (; i < count; i++) {
+    for (; i < end; i++) {
         GXCallDisplayList(obj->subMeshes[i].dl->setupDL, obj->subMeshes[i].dl->setupDLSize & 0xFFFF);
         GXCallDisplayList(obj->subMeshes[i].dl->data, obj->subMeshes[i].dl->size);
     }
@@ -253,16 +252,13 @@ void SetSubMeshVtxDescFmtAndArrays(GeomStruct* obj, s32 idx) {
     }
 }
 
-// TODO: registers. obj is in r28 in the original, out of parameter order (r20 to r24 for the others).
-// A local copy (param `geom`, locals dl, obj = geom, record, size, i, mat) leaves only `mr r28, r4` early where the
-// original has `addi r28, r4, 0` last among the parameter copies, which looks like a real parameter; the same copy
-// makes GetSetupDLSizeForObject worse (24 to 48). A static inline for the vertex setup calls made it worse too.
-s32 EditMeshMakeObjSetupDL(Scene* scene, GeomStruct* obj, DisplayList** recordP, DisplayList* recordsEnd, u8** dlP, u8* limit) {
+s32 EditMeshMakeObjSetupDL(Scene* scene, BinObj* binObj, DisplayList** recordP, DisplayList* recordsEnd, u8** dlP, u8* limit) {
     u8* dl = *dlP;
-    s32 mat;
+    GeomStruct* obj = (GeomStruct*)binObj;
     DisplayList* record = *recordP;
     s32 size;
     s32 i;
+    s32 mat;
 
     GXSetNumChans(1);
     size = OSRoundDown32B(limit - dl);
@@ -347,10 +343,9 @@ s32 EditMeshMakeObjSetupDL(Scene* scene, GeomStruct* obj, DisplayList** recordP,
     return 0;
 }
 
-// TODO: registers (obj and buf are swapped). The size of raw is a guess: only its start and the frame are known.
-// Same symptom as EditMeshMakeObjSetupDL: obj ranks above the locals. Tried: buf as an initializer, declared
-// before raw, set before GXSetNumChans, a size local for 0x1000, rewrite_search.
-s32 GetSetupDLSizeForObject(Scene* scene, GeomStruct* obj) {
+// TODO: the size of raw is a guess: only its start and the frame are known.
+s32 GetSetupDLSizeForObject(Scene* scene, BinObj* binObj) {
+    GeomStruct* obj = (GeomStruct*)binObj;
     u8 raw[0x1040];
     u8* buf;
     s32 total;

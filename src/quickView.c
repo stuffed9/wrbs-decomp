@@ -159,7 +159,7 @@ void DrawQvObject(QvStruct* qv, s32 idx) {
     obj = (GeomStruct*)CurScenePtr->objectPtrArray[idx];
     if ((obj->type & 0xF0) == 0) {
         if ((obj->type & 0xF) == 0) {
-            DrawQvGeomSubMeshes(obj, 0, obj->numSubMeshes, 0);
+            DrawQvGeomSubMeshes((BinObj*)obj, 0, obj->numSubMeshes, 0);
         } else if ((obj->type & 0xF) == 4) {
             DrawPtclObj((PtclObj*)obj, CurViewMtx);
         }
@@ -169,13 +169,13 @@ void DrawQvObject(QvStruct* qv, s32 idx) {
 void DrawQvMeshObject(QvStruct* qv, s32 idx) {
     CurTexPalette = qv->texPalette;
     CurScenePtr = qv->scenePtr;
-    DrawQvGeomSubMeshes((GeomStruct*)CurScenePtr->objectPtrArray[idx], 0, ((GeomStruct*)CurScenePtr->objectPtrArray[idx])->numSubMeshes, 0);
+    DrawQvGeomSubMeshes(CurScenePtr->objectPtrArray[idx], 0, ((GeomStruct*)CurScenePtr->objectPtrArray[idx])->numSubMeshes, 0);
 }
 
 void DrawQvMeshObjectReflectionVariant(QvStruct* qv, s32 idx) {
     CurTexPalette = qv->texPalette;
     CurScenePtr = qv->scenePtr;
-    DrawQvGeomSubMeshes((GeomStruct*)CurScenePtr->objectPtrArray[idx], 0, ((GeomStruct*)CurScenePtr->objectPtrArray[idx])->numSubMeshes, qv->setupDLCount);
+    DrawQvGeomSubMeshes(CurScenePtr->objectPtrArray[idx], 0, ((GeomStruct*)CurScenePtr->objectPtrArray[idx])->numSubMeshes, qv->setupDLCount);
 }
 
 void DrawQvObjectRange(QvStruct* qv, s32 first, s32 last) {
@@ -186,6 +186,6 @@ void DrawQvObjectRange(QvStruct* qv, s32 first, s32 last) {
     CurScenePtr = qv->scenePtr;
     for (i = first; i <= last; i++) {
         obj = (GeomStruct*)CurScenePtr->objectPtrArray[i];
-        DrawQvGeomSubMeshes(obj, 0, obj->numSubMeshes, 0);
+        DrawQvGeomSubMeshes((BinObj*)obj, 0, obj->numSubMeshes, 0);
     }
 }

@@ -503,7 +503,7 @@ void DrawCourseGeometry(void) {
                     range += pass;
                     count = range->count;
                     if (count != 0) {
-                        DrawQvGeomSubMeshRangeSorted((GeomStruct*)scene->objectPtrArray[idx], range->first, count);
+                        DrawQvGeomSubMeshRangeSorted(scene->objectPtrArray[idx], range->first, count);
                         total += count;
                     }
                 }
@@ -519,7 +519,7 @@ void DrawCourseGeometry(void) {
                         range += pass;
                         count = range->count;
                         if (count != 0) {
-                            DrawQvGeomSubMeshRangeSorted((GeomStruct*)scene->objectPtrArray[idx], range->first, count);
+                            DrawQvGeomSubMeshRangeSorted(scene->objectPtrArray[idx], range->first, count);
                             total += count;
                         }
                     }
