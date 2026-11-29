@@ -36,6 +36,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The same above a store: `s16 courseWeather = ...;` before `IsGhostDataLoadedMaybe = 0;` (CourseSelectTimeAttackUpdate, 30 to 8).
 - **A global index loaded once before an `if` (`lha r4, Global` above the compare), then multiplied again at each use, is an index local.**
   Seen here: `weather = WeatherOrRaceIndex;` before `if (t < 20.0) { if (...) items[weather].a = 1; items[weather].b = ...; }` matched, where `items[WeatherOrRaceIndex]` reloaded the global after the first store (CourseSelectTimeAttackUpdate, 8 wrong lines to 0).
+- **A loop bound global loaded once for several loops in a row, where ours loads it again in the guard of each later loop, is a local copy of the global, of the global's type.**
+  MWCC's CSE keeps a global's first load for the first loop's `mtctr`, but the guards of later counted loops (after another loop) load it again, even with no store in between.
+  Seen here: `s16 n;` with `} else if ((n = NumHumanPlayers) == 1) {` and `i < n` in the four loops after it (PickFinishOrRetireAnimMaybe, 174 wrong lines to 86); an `s32 n` was worse, and the original's line after a loop of `s16` stores, `rank = NumHumanPlayers - 1;`, reads the global again.
 - **An inline accessor breaks load merging**: a read inside an inlined function is a separate load from a direct read of the same field.
   An extra `lwz` of a field that MWCC could have kept in a register is a hint of an inline.
   A `const` pointer parameter on an inline also stops the merge.

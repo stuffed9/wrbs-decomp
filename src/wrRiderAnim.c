@@ -266,9 +266,13 @@ void UpdateRiderAnimation(s32 playerId) {
     }
 }
 
-// TODO: nonmatching, about 170 wrong lines, mostly registers. The original loads NumHumanPlayers once for the
-// check loop and the loops that set every requestedAnimMaybe, where ours loads it again before them.
-// The frame is 8 bytes short and the Vec locals sit 4 bytes lower than in the original.
+// TODO: nonmatching, 52 wrong lines (15 with registers masked). In the loops that set every requestedAnimMaybe,
+// the original loads the constant (li r0) in the preheaders of the unrolled loop and of its remainder, where ours
+// loads it once before the guard (li r4), and the first block copies JetSkis into js (mr). Tried: js in the for
+// initializer, indexing JetSkis[i] or js[i], js++ in the body, a while loop, js set before tied or at the top, a
+// block-scope js, a separate counter, other types for still and tied, and the permuter.
+// The s16 n local is what keeps NumHumanPlayers in one register across the loops (174 lines to 86), and the
+// PAD_STACK gives the frame and the Vec offsets (86 to 52).
 void PickFinishOrRetireAnimMaybe(JetSki* jetSki, s32 playerId) {
     BoneFrame* bone;
     Vec curSide;
@@ -281,6 +285,9 @@ void PickFinishOrRetireAnimMaybe(JetSki* jetSki, s32 playerId) {
     s8 tied;
     s8 allRetired;
     RiderAnim anim;
+    s16 n;
+
+    PAD_STACK(4);
 
     if (jetSki->requestedAnimMaybe != ANIM_NONE) {
         return;
@@ -293,7 +300,7 @@ void PickFinishOrRetireAnimMaybe(JetSki* jetSki, s32 playerId) {
     }
     memcpy(&dir, &bone->dir, sizeof(Vec));
     if (PSVECSquareMag(&dir) < 0.01f) {
-        dir.y = 1.0f;
+        dir.z = 1.0f;
     }
     PSVECNormalize(&up, &up);
     PSVECNormalize(&dir, &dir);
@@ -305,7 +312,7 @@ void PickFinishOrRetireAnimMaybe(JetSki* jetSki, s32 playerId) {
     }
     memcpy(&dir, &bone->dir, sizeof(Vec));
     if (PSVECSquareMag(&dir) < 0.01f) {
-        dir.y = 1.0f;
+        dir.z = 1.0f;
     }
     PSVECNormalize(&up, &up);
     PSVECNormalize(&dir, &dir);
@@ -333,7 +340,7 @@ void PickFinishOrRetireAnimMaybe(JetSki* jetSki, s32 playerId) {
             } else {
                 jetSki->requestedAnimMaybe = ANIM_SAD;
             }
-        } else if (NumHumanPlayers == 1) {
+        } else if ((n = NumHumanPlayers) == 1) {
             if (RaceContexts[playerId].rank == 0) {
                 anim = still ? ANIM_CELEBRATE_BIG : ANIM_CELEBRATE_SMALL;
             } else if (RaceContexts[playerId].rank <= 3) {
@@ -344,7 +351,7 @@ void PickFinishOrRetireAnimMaybe(JetSki* jetSki, s32 playerId) {
             jetSki->requestedAnimMaybe = anim;
         } else {
             tied = 1;
-            for (i = 0; i < NumHumanPlayers; i++) {
+            for (i = 0; i < n; i++) {
                 if (i != playerId && (!RaceContexts[i].raceFinished ||
                                       RaceContexts[playerId].curTotalTimeMs != RaceContexts[i].curTotalTimeMs)) {
                     tied = 0;
@@ -352,19 +359,20 @@ void PickFinishOrRetireAnimMaybe(JetSki* jetSki, s32 playerId) {
                 }
             }
             if (tied) {
+                js = JetSkis;
                 if (still) {
-                    for (i = 0, js = JetSkis; i < NumHumanPlayers; i++, js++) {
+                    for (i = 0; i < n; i++, js++) {
                         js->requestedAnimMaybe = ANIM_CELEBRATE;
                     }
                 } else {
-                    for (i = 0, js = JetSkis; i < NumHumanPlayers; i++, js++) {
+                    for (i = 0; i < n; i++, js++) {
                         js->requestedAnimMaybe = ANIM_CELEBRATE_SMALL;
                     }
                 }
             } else {
                 if (RaceContexts[playerId].rank == 0) {
                     anim = still ? ANIM_CELEBRATE_BIG : ANIM_CELEBRATE_SMALL;
-                } else if (NumHumanPlayers - 1 == RaceContexts[playerId].rank) {
+                } else if (n - 1 == RaceContexts[playerId].rank) {
                     anim = ANIM_SAD;
                 } else {
                     anim = still ? ANIM_CELEBRATE : ANIM_CELEBRATE_SMALL;
@@ -373,28 +381,30 @@ void PickFinishOrRetireAnimMaybe(JetSki* jetSki, s32 playerId) {
             }
         }
     } else if (RaceContexts[playerId].retireStatus && RacePhaseMaybe != 1) {
-        if (NumHumanPlayers == 1) {
+        n = NumHumanPlayers;
+        if (n == 1) {
             jetSki->requestedAnimMaybe = jetSki->numSubmergedHullPoints >= 6 ? ANIM_RETIRE : ANIM_SAD;
         } else {
             allRetired = 1;
-            for (i = 0; i < NumHumanPlayers; i++) {
+            for (i = 0; i < n; i++) {
                 if (!RaceContexts[i].retireStatus) {
                     allRetired = 0;
                     break;
                 }
             }
             if (allRetired) {
+                js = JetSkis;
                 if (still) {
-                    for (i = 0, js = JetSkis; i < NumHumanPlayers; i++, js++) {
+                    for (i = 0; i < n; i++, js++) {
                         js->requestedAnimMaybe = ANIM_CELEBRATE;
                     }
                 } else {
-                    for (i = 0, js = JetSkis; i < NumHumanPlayers; i++, js++) {
+                    for (i = 0; i < n; i++, js++) {
                         js->requestedAnimMaybe = ANIM_CELEBRATE_SMALL;
                     }
                 }
             } else {
-                for (i = 0; i < NumHumanPlayers; i++) {
+                for (i = 0; i < n; i++) {
                     if (i != playerId && RaceContexts[i].rank > RaceContexts[playerId].rank) {
                         RaceContexts[i].rank--;
                     }
