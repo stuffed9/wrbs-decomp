@@ -22,6 +22,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A `case` with no `b` to the end, right before the `default` code, is a missing `break`** (BuildCourseOutBuoyGrid's `case 1:` falls into `default:`).
   When m2c lists `default` first for a body shared by several cases, write those labels first in the `switch` (DrawMenuHeaderRect, 16 to 0).
 - **`extsh. r0, rX; beq end` right before a compare tree on the same `rX` is `else if (x != 0) { switch (x) ... }`.**
+- **A field tested and then switched on (`lwz r0, off(rBase); cmpwi r0, 0; beq end`, then the compare tree on the same `r0`) with the same code but other callee-saved registers for the later address temps: try `if (s.f)` against `if (s.f != 0)`.**
+  With `!= 0` the IR optimizer shares the field's address between the test and the `switch`, which shifts the colouring of every later address temp; with the bare test it computes the address again, and only the back end merges the two loads (`0 != s.f` did the same, which no one writes).
+  Seen here: `if (TimeAttackGhost.stuntState) { switch (TimeAttackGhost.stuntState) {` (UpdateGhostAnimal, 25 wrong lines to 0); `mwcc_whatif.py` named it as a `cse` of the address in the `switch` that the original didn't make.
 - **m2c's `switch (x) /* irregular */` with three or four cases can be an `if`/`else if` chain**, which tests in source order (and reloads a field for each test), where a `switch` tests in sorted order.
   Seen here: ProcessJetSkiInput_800948e0 (223 to 39), DrawCourseIcons (67 to 16), and InitJetSkiWaterEffects, whose chain ends with an `else` that repeats the last case (106 to 0).
 - **`cmpwi 0; blt out; cmpwi 3; ble next; b out` with an `if` chain after it whose last case has no compare is `if (x < 0 || x > 3) return;` then `if`/`else if`/`else`** (CopyJsrgeousToARAM).

@@ -171,9 +171,7 @@ void UpdateTimeAttackGhost(void) {
     UpdateGhostAnimal();
 }
 
-// TODO: GPRs only: the compiler's address temps for vel.z, forward.x, forward.z, up and stuntState get
-// other callee-saved registers (orig r28, r27, r28, r26, r28). No effect: scalar declaration orders, a
-// named clamp local. The frame is only right with unknown padding (`_`) between len and rot.
+// TODO: the frame is only right with unknown padding (`_`) between len and rot.
 void UpdateGhostAnimal(void) {
     Vec tmp;
     Vec dir;
@@ -332,7 +330,7 @@ void UpdateGhostAnimal(void) {
     TimeAttackGhost.modelMtx[2][1] = up.z;
     TimeAttackGhost.modelMtx[2][2] = dir.z;
     TimeAttackGhost.modelMtx[2][3] = TimeAttackGhost.pos.z;
-    if (TimeAttackGhost.stuntState != 0) {
+    if (TimeAttackGhost.stuntState) {
         switch (TimeAttackGhost.stuntState) {
         case 2:
             TimeAttackGhost.stuntProgress += 1.0f / 36;
@@ -400,9 +398,6 @@ void DrawTimeAttackGhost(void) {
     GXSetCullMode(GX_CULL_FRONT);
 }
 
-// TODO: 1 line: the else branch's second loop starts its offset with `slwi r20, r19, 2` where the original
-// copies `i` (`addi r20, r19, 0`, both 0). DrawAnimal in wrAnimal.c gets the copy. No effect: `j`, `count`
-// or `start + i` in the else loops, a `while`, a `(s32)i` index, declaration orders.
 void DrawAnimalModel(s16 animalIdx) {
     Mtx mtx;
     s16 start;
@@ -415,6 +410,7 @@ void DrawAnimalModel(s16 animalIdx) {
     s16 quot;
     s16 remainder;
     s16 count;
+    GeomStruct* part;
 
     CurTexPalette = qv->texPalette;
     CurScenePtr = qv->scenePtr;
@@ -431,7 +427,8 @@ void DrawAnimalModel(s16 animalIdx) {
                 GXLoadPosMtxImm(mtx, GXPosMtxIds[j]);
             }
             for (j = 0; j < count; j++) {
-                DrawAnimalPart((GeomStruct*)scene->objectPtrArray[start + j]);
+                part = (GeomStruct*)scene->objectPtrArray[start + j];
+                DrawAnimalPart(part);
             }
         }
     } else {
@@ -440,7 +437,8 @@ void DrawAnimalModel(s16 animalIdx) {
             GXLoadPosMtxImm(mtx, GXPosMtxIds[i]);
         }
         for (i = 0; i < numMtxs; i++) {
-            DrawAnimalPart((GeomStruct*)scene->objectPtrArray[i]);
+            part = (GeomStruct*)scene->objectPtrArray[i];
+            DrawAnimalPart(part);
         }
     }
 }
