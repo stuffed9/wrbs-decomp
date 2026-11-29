@@ -78,6 +78,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A statement after the loop body vs in the `for` header**: `for (...; i *= 2, half >>= 1)` gives `slwi` before `srawi`, and `half >>= 1;` in the body the other order (FFTInitBitReverseTable).
 - **`subi rE, rC, 1; add rE, rN, rE; cmpw rN, rE; bgt` before an unrolled loop is `for (i = n; i <= n + count - 1; i++)` with both locals** (UpdateRaceTutorial, 120 to 0).
   Not solved: the same with `n` and `count` equal in SetupTutorialMenuScreenSprites.
+- **`for (i = 3; i != 0; i--)` and `i = 3; do { ... } while (--i != 0);` give the same `subic.` loop, but only after the `for` does the next block load its constants again**: after the `do`, the block that follows the loop reused the loop's hoisted `0.5` (`fmul f0, f30, f0`) and CSE'd the argument addresses with the loads of the call after it.
+  Seen here: the shoulder loop of BuildPoseFromAnimWithArmIK (the left arm's IK call right after it, 154 to 119 in try_variants; `i > 0` scored 121, `for (i = 0; i < 3; i++)` 128).
 - **A bit mask stepped by `slwi rB, rB, 1` (the first iteration an `ori 1`) is a mask variable, not `1 << i`**: `for (i = 0, bit = 1; i < 4; i++, bit <<= 1)` (ExitMultiplayerCharacterSelectMenu).
 - **A local replaced by its expression can bring back an index shift**: `li rI, 0; slwi r0, rI, 1` for `&Frames[window][i]` came back once `scale = Table[Frames[window][i]];` was written in both arguments (DrawRetireHUD, 3 to 0).
 - **A saved register that a loop reads with no write before it (no `li`, kept by the `stmw`) is a local the original never initializes.**

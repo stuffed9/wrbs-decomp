@@ -32,7 +32,7 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c` and `ValueNumbering.c` in 
 - **Nodes with as many neighbours as there are registers are ordered by spill cost / degree, not by number**: `Coloring_SimplifyGraph` pushes the cheapest first, so it is coloured last and gets the lowest callee-saved register.
   The spill cost counts each use twice and each definition once, times the block's execution weight (`SpillCode_ComputeSpillCosts`).
   In a long function, values that live across calls are such nodes, and declaration order then does nothing.
-  Seen here: in BuildFallenPose no order of the five declarations changed a register; not solved, its `TODO` lists what was tried.
+  Seen here: in BuildFallenPose no order of the five declarations changed a register; not solved, but the cause is a propagation (the `exprprop` note below), and its `TODO` lists what was tried.
 - **Every compiler temp outranks every named local**, and a local in an inner block outranks the outer ones.
   So a value that is a CSE temp in the original and a named local in ours (or the reverse) gets another register with the same instructions.
 - **Inside an inlined helper the order flips**: its last-declared local gets the highest register.
@@ -56,6 +56,11 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c` and `ValueNumbering.c` in 
   Seen here both ways: the legs' own pointer locals (`hip`, `knee`, `foot`, in their first live range) gave the original's `mr r22, r24; mr r21, r23` copies of the address temps, where reusing the arms' `root`, `mid`, `end` coalesced them (LeanRiderPoseBySlipMaybe, about 124 wrong lines to 99, registers only left).
   And `k = ex * ex + ...; k = sqrtf(k);` reusing an earlier variable removed the `fmr` on the inline `sqrtf`'s early-return path that a fresh `dist` gave (BuildHandstandPose, 606 to 527).
   A dead store doesn't start a live range: `impact = 0.0f;` before the loop left the copy of the first `impact` in CheckCollisionWithBreakables, where the same value in `dist` (dead after its last use) removed it.
+- **A named local computed into a scratch register and then copied (`add r3, r0, r10; ...; addi r20, r3, 0x0`) was read exactly once in the rest of its block.**
+  The IR optimizer replaces such a read by the assigned expression (`IroPropagate_PropagateExpressions` only does it when the block reads the variable once), the two copies of the expression become a CSE temp, and the local is assigned from the temp with a copy that never coalesces (the note above).
+  A second read in the block, or none, keeps the value straight in the local; `mwcc_whatif.py` lists the propagation as an `exprprop`.
+  Seen here both ways: `skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;` (wrAnim.c's form) instead of `jetSki->e00...` left `jetSki` unread in BuildPoseFromAnimWithArmIK's first block, which ends at `if (animIdx >= 26)`, and removed our copy; in BuildHoldOnPose it left `jetSki` read once, by `if (jetSki->fallOntoGroundMaybe)`, and gave the original's copy.
+  And `track = anim->tracks[13]; animFrame = &track->frames[frame]; F(jetSki, animFrame, ...);` gave the original's `addi r27, r6, 0x0` after the frames load, where the read in the call's arguments, `F(jetSki, &track->frames[frame], ...)`, was not propagated (BuildPoseFromAnimWithArmIK, 227 wrong lines to 99 with the find loop's `track` assigned in its test).
 - **`mr rA, rB` where the source sets a constant comes from value numbering**: a `li` is replaced by a copy of a register that holds the same constant, only for temps (the coalesce window opens after the named locals and parameters), in chains of single-predecessor blocks.
   So a `mr` for a constant that ours writes as `li` can mean the flag temps of an `&&`/`||` chain, a later live range of a reused local, or an inline.
   Seen here: `li r0, 1; mr r5, r0`, then a `li 0` for each group, was `flag = a != 0.0f || b != 0.0f || c != 0.0f;`, where the same logic as two hand-written flags (`hit = flag = 1; if (...) hit = 0; ...`) gave `li r5, 1` (CpuUpdateRecoveryAndRacerProximity).

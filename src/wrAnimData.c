@@ -136,12 +136,14 @@ static inline void SetJointLength(RiderJoint* joint, RiderJoint* parent, f32 len
 // lengths of the bones, and the bones take the joints' positions.
 // TODO: every instruction matches but the first load (position.x before riderJoints[JOINT_PELVIS].pos.x), and the
 // callee-saved registers rotate: the original has jetSki in r31, slot in r30, anim in r24 and skeleton in r23,
-// ours has skeleton in r31. Declaration order, initializers and the type of skeleton (all but s16, which adds an
-// extsh) don't change it. These four live across calls, so MWCC colours them by spill cost / degree, not by
-// declaration. `anim = RiderAnimSets[skeleton = ...][1]` or a u8 skeleton (adds a clrlwi) give jetSki r31 but
-// still put skeleton above slot and anim. Not it either: skeleton through playerId or i, an `anims` local, a
-// pelvis joint pointer, other float locals or no t for the first distance, block-local PUSH_JOINT, SET_JOINT_LENGTH
-// as a macro; the permuter (5 min) gave noise.
+// ours has skeleton in r31. The cause: MWCC propagates `jetSki->e00...` into the anim lookup (skeleton's only use
+// in the first block), so skeleton becomes a CSE temp; mwcc_whatif.py with that propagation reversed gives 150
+// wrong lines (2 with registers masked) with jetSki r31 and slot r30. `anim = RiderAnimSets[skeleton = ...][1]`
+// blocks it the same way, and with skeleton also a later web of a reused variable (playerId) only skeleton r29
+// against r23 and anim r23 against r24 are left (9 lines), but both spellings are fakematches.
+// Not it: declaration order, initializers, the type of skeleton (s16 adds an extsh, u8 a clrlwi), skeleton read
+// through JetSkis[playerId] or assigned before jetSki, an `anims` local, a pelvis joint pointer, other float locals
+// or no t for the first distance, block-local PUSH_JOINT, SET_JOINT_LENGTH as a macro; the permuter (5 min) gave noise.
 void BuildFallenPose(s32 playerId, PoseSlot* slot) {
     AnimData* anim;
     JetSki* jetSki;
@@ -319,8 +321,8 @@ void BuildFallenPose(s32 playerId, PoseSlot* slot) {
 
 // The rider holds on: the hands go to the targets of the finger joints, the feet to those of the ankles, and
 // the body follows the joint springs, whose velocities are damped first.
-// TODO: about 400 wrong lines with symbols masked, 65 with registers masked too: the original computes jetSki in r5
-// and copies it to r29, folds 6 * 4 in the BONE_PELVIS to BONE_RIGHT_UPPER_ARM loop, and has no fmr for the lengths in the first clamp,
+// TODO: about 400 wrong lines with symbols masked, 62 with registers masked too: the original
+// folds 6 * 4 in the BONE_PELVIS to BONE_RIGHT_UPPER_ARM loop, and has no fmr for the lengths in the first clamp,
 // in the right upper arm reach test and in the first leg reach test. The f29/f31 pair of dx/dz is swapped throughout.
 // Tried: f32 hint locals for the IK calls (worse, 831 to 865 in try_variants); rewrite_search finds only
 // fakematches that re-read expressions in place of dz, reach and lenSq16 (288, but 238 with registers masked).
@@ -356,7 +358,7 @@ void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     PAD_STACK(4);
 
     jetSki = &JetSkis[playerId];
-    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
+    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;
     if (jetSki->fallOntoGroundMaybe) {
         SampleAnimFrameToPoseSlot(playerId, slot, ANIM_JANKY, 12);
         return;
