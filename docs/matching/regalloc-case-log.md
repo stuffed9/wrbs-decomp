@@ -60,6 +60,8 @@ A named local ranks below every temp, so adding or removing one moves a value's 
 - **Two saved registers swapped, where one holds a two-step clamp: one variable for both steps.**
   Seen here: `alpha = 0xFF - MAX_ZERO(WaveBGFadeAlpha); alpha = 0xFF - MAX_ZERO(alpha);` matched WaveBGEnd (7 to 0), where a `fade` local for the first step swapped `alpha` with the texture width, and one nested expression was worse.
 - **A named local fixes a compare's operand order**: `a / n != next` always gave `cmpw next, a`; `cur = a / n; if (cur != next)` gave `cmpw cur, next` (CreditsStateUpdate).
+- **Two float registers swapped where one variable is reused for a sample and then for a difference: a separate local for the sample.**
+  Seen here: `hz = h(x, z + 16); nz = h - hz;` like the `hx` beside it, instead of `nz = h(x, z + 16); nz = h - nz;` (ApplyHullBuoyancy, 53 masked wrong lines to 39); the declaration order `nx, nz, ny` then fixed the rest of the normal (39 to 12, with `ny, nx, nz` in a nested block).
 - **Locals for fields that are read twice can fix swapped float registers** (`sx = wall->start.x; sz = wall->start.y;` in GetPointPenetrationInWalls).
 - **A float local for one step of an expression moves the registers around it**: `fog = 1.0f - powf(...); a = 0.5f + 255.0f * fog;` (DrawRace_Sky, 42 to 32).
 - **A named temp for a common factor, declared after the value it multiplies**: `u = 1.0f - t; threeT = 3.0f * t; b1 = threeT * u * u; b2 = threeT * t * u;` (GetCubicBezier, 16 to 0).

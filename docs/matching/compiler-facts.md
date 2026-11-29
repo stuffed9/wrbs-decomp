@@ -20,6 +20,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **The operands of a float `*` or `+` in the asm are in tree order after the frontend's `optimizecomm` (`CExpr.c` in refs/mwcc), which puts the cheaper operand first.**
   So `fmuls fD, fBig, fLoad` (the long subexpression first) can't come from `big * Array[i]` in one expression, which gives `fmuls fD, fLoad, fBig`: the long part was a local, which costs less than the load.
   Seen here: `bob = (speedScale - 1.0f) * (...); return ... + bob * RiderBobAmp[playerId] * SinTable[...]` gave the original's operand order of both multiplies (ApplyRiderBobMaybe; registers still differ).
+- **A float product whose operands are in the order that `optimizecomm` would swap (a constant second, or the costlier operand first) is a compound assignment: `optimizecomm` leaves `*=` alone.**
+  When every grouping and order of one expression compiles the same, try splitting it into `x = a; x *= b; x *= c;`.
+  Seen here: `force = a - b; force *= -1.0f;` gave `fmuls fD, fDiff, fConst`, where `-1.0f * (a - b)` and `(a - b) * -1.0f` both put the constant first; `k = S; k *= C; k *= B; vel.y += ny * k;` gave the order of a three-factor product (ApplyHullBuoyancy, 143 masked wrong lines to 63, which also fixed its loop preheader).
 - **`fctiwz; stfd; lwz; extsb; stb` (an `extsb` before a byte store of a float) is an `(s32)` cast stored to an `s8`.**
   Seen here: `s->speedLevel = (s32)(2.16f * ski->curSpeed);` with an `s8` field gave the `extsb`, and the same without the cast (or with `(s8)`, `(char)`, `(u8)`) stored the converted word directly (UpdateRacerEngineAndImpactSfx).
 - **`x += -2.0f` vs `x -= 2.0f`**: the first gives `fadds` with a `-2.0` constant, the second `fsubs` with `2.0` (UpdateLighthouseBeam).

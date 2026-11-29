@@ -1,6 +1,5 @@
 #include <dolphin.h>
 #include <math.h>
-#include "placeholder.h"
 #include <wr/jetski.h>
 #include <wr/wave.h>
 #include <wr/wrWater.h>
@@ -207,8 +206,12 @@ void ApplySubmergedHullKeelDamping(JetSki* jetSki) {
     }
 }
 
-// TODO: float registers and the loop preheader order differ. The fade check is `bge; b` in the original,
-// which only comes out with a `k = k;` in an empty branch.
+// fabricated: the frame has the slot of an inline expanded after the last sqrtf of ApplyHullBuoyancy,
+// and this clamp in its grid branch (and only there) matches it
+static inline f32 MinF(f32 a, f32 b) {
+    return a > b ? b : a;
+}
+
 void ApplyHullBuoyancy(JetSki* jetSki, u16 isCpuControlled, s32 player, f32 heightOffset) {
     s32 slopeScale;
     HullPoint* p;
@@ -241,14 +244,14 @@ void ApplyHullBuoyancy(JetSki* jetSki, u16 isCpuControlled, s32 player, f32 heig
     f32 baseX;
     f32 baseZ;
     f32 hx;
+    f32 hz;
     f32 nx;
-    f32 ny;
     f32 nz;
+    f32 ny;
     f32 len;
     f32 force;
     f32 k;
     f32 push;
-    PAD_STACK(4);
 
     params = CurrentHullBuoyancyParams;
     if (params != NULL) {
@@ -290,8 +293,8 @@ void ApplyHullBuoyancy(JetSki* jetSki, u16 isCpuControlled, s32 player, f32 heig
     for (p = &jetSki->hullPointsPtr[jetSki->lastHullPointIdx]; p >= jetSki->hullPointsPtr; p--) {
         if (mode > 0) {
             x = p->pos.x;
-            z = p->pos.z;
             y = p->pos.y - heightOffset;
+            z = p->pos.z;
             h = bounce + GetWaveHeightAt(x, z);
             wake = JetSkiWakeHeightMaybe;
             base = BaseWaveHeightMaybe;
@@ -305,19 +308,20 @@ void ApplyHullBuoyancy(JetSki* jetSki, u16 isCpuControlled, s32 player, f32 heig
             hx = bounce + GetWaveHeightAt(x + 16, z);
             wakeX = JetSkiWakeHeightMaybe;
             baseX = BaseWaveHeightMaybe;
-            nz = bounce + GetWaveHeightAt(x, z + 16);
+            hz = bounce + GetWaveHeightAt(x, z + 16);
             wakeZ = JetSkiWakeHeightMaybe;
             baseZ = BaseWaveHeightMaybe;
 
             nx = h - hx;
             ny = 16.0f;
-            nz = h - nz;
+            nz = h - hz;
             len = 1.0f / sqrtf(nx * nx + ny * ny + nz * nz);
             nx *= len;
             ny *= len;
             nz *= len;
 
-            force = -1.0f * ((nx * x + ny * y + nz * z) - (nx * x + ny * h + nz * z));
+            force = (nx * x + ny * y + nz * z) - (nx * x + ny * h + nz * z);
+            force *= -1.0f;
             force *= jetSki->buoyancyForceScale;
             if (force > forceCap) {
                 force = forceCap;
@@ -354,8 +358,8 @@ void ApplyHullBuoyancy(JetSki* jetSki, u16 isCpuControlled, s32 player, f32 heig
 
                 if (jetSki->hullSubstepSpeed < fadeEnd) {
                     s32 wakeI = wake;
-                    f32 nx;
                     f32 ny;
+                    f32 nx;
                     f32 nz;
 
                     nx = wakeI - wakeX;
@@ -372,11 +376,9 @@ void ApplyHullBuoyancy(JetSki* jetSki, u16 isCpuControlled, s32 player, f32 heig
                     } else {
                         k = 0.2f - 2.0f * k;
                     }
-                    if (jetSki->hullSubstepSpeed > fadeEnd) {
-                        k = 0.0f;
-                    } else if (jetSki->hullSubstepSpeed >= fadeStart) {
-                        k = k * (fadeEnd - jetSki->hullSubstepSpeed) / (fadeEnd - fadeStart);
-                    }
+                    k = jetSki->hullSubstepSpeed > fadeEnd ? 0.0f
+                        : jetSki->hullSubstepSpeed < fadeStart ? k
+                        : k * (fadeEnd - jetSki->hullSubstepSpeed) / (fadeEnd - fadeStart);
                     push = k * (wakeI / 8.0f);
                     p->vel.x += push * (nx * hScale / 32.0f);
                     p->vel.y += push * (ny * vScale / 32.0f);
@@ -395,8 +397,10 @@ void ApplyHullBuoyancy(JetSki* jetSki, u16 isCpuControlled, s32 player, f32 heig
                     len = 1.0f / sqrtf(nx * nx + ny * ny + nz * nz);
                     ny *= len;
                     // TODO (0.045f - 0.01f) is a weird expression, but I'm not sure what that is
-                    p->vel.y += ny * ((jetSki->hullSubstepSpeed - effectMin) / (effectMax - effectMin)
-                                      * (effectScale / 32.0f) * ((jetSki->buoyancyForceScale - 0.01f) / (0.045f - 0.01f)));
+                    k = (jetSki->hullSubstepSpeed - effectMin) / (effectMax - effectMin);
+                    k *= effectScale / 32.0f;
+                    k *= (jetSki->buoyancyForceScale - 0.01f) / (0.045f - 0.01f);
+                    p->vel.y += ny * k;
                 }
             }
         } else {
@@ -420,13 +424,10 @@ void ApplyHullBuoyancy(JetSki* jetSki, u16 isCpuControlled, s32 player, f32 heig
             nx *= len;
             ny = 4096.0f * len;
             nz *= len;
-            force = nz * z + (nx * x + ny * (heightOffset + h00 - p->pos.y));
-            if (force >= 0.0f) {
+            if ((force = nz * z + (nx * x + ny * (heightOffset + h00 - p->pos.y))) >= 0.0f) {
                 p->flags |= 1;
                 force *= jetSki->buoyancyForceScale;
-                if (force > forceCap) {
-                    force = forceCap;
-                }
+                force = MinF(force, forceCap);
                 if (isCpuControlled == 0) {
                     HullBuoyancyForceTotal[player] += force;
                 }

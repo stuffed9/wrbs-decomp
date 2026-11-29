@@ -171,21 +171,22 @@ void UpdateTimeAttackGhost(void) {
     UpdateGhostAnimal();
 }
 
-// TODO: registers differ: the pointers to forward.x and forward.z, to up and to stuntState are in other
-// callee-saved registers, and the clamped scale is in f5. The frame is only right with unknown padding
-// (`_`) that sits between side and rot.
+// TODO: GPRs only: the compiler's address temps for vel.z, forward.x, forward.z, up and stuntState get
+// other callee-saved registers (orig r28, r27, r28, r26, r28). No effect: scalar declaration orders, a
+// named clamp local. The frame is only right with unknown padding (`_`) between len and rot.
 void UpdateGhostAnimal(void) {
     Vec tmp;
     Vec dir;
     Vec up;
     Vec side;
+    f32 len;
     u8 _[0x4C];
     Mtx rot;
     s32 i;
-    f32 len;
     f32 t;
     f32 scale;
     f32 dot;
+    f32 bank;
     f32 x1;
     f32 y1;
     f32 z1;
@@ -289,9 +290,12 @@ void UpdateGhostAnimal(void) {
     len = sqrtf(dir.x * dir.x + dir.z * dir.z);
     dot = sqrtf(TimeAttackGhost.forward.x * TimeAttackGhost.forward.x + TimeAttackGhost.forward.z * TimeAttackGhost.forward.z);
     scale = scale / 1600.0f;
-    scale = scale < 0.3f ? 0.3f : scale;
-    up.x = scale * (10.0f * (dir.x / len - TimeAttackGhost.forward.x / dot));
-    up.z = scale * (10.0f * (dir.z / len - TimeAttackGhost.forward.z / dot));
+    bank = scale;
+    if (scale < 0.3f) {
+        bank = 0.3f;
+    }
+    up.x = bank * (10.0f * (dir.x / len - TimeAttackGhost.forward.x / dot));
+    up.z = bank * (10.0f * (dir.z / len - TimeAttackGhost.forward.z / dot));
     PSVECCrossProduct(&up, &dir, &side);
     len = sqrtf(side.x * side.x + side.y * side.y + side.z * side.z);
     side.x /= len;
@@ -396,8 +400,9 @@ void DrawTimeAttackGhost(void) {
     GXSetCullMode(GX_CULL_FRONT);
 }
 
-// TODO: registers only: `start` and `numBatches - 1` swap r30/r31, and the two index inductions start
-// from a copy (`addi rX, rY, 0`) where ours has `extsh`/`slwi`; `s32` j or start, and moving `start = 0`, didn't help.
+// TODO: 1 line: the else branch's second loop starts its offset with `slwi r20, r19, 2` where the original
+// copies `i` (`addi r20, r19, 0`, both 0). DrawAnimal in wrAnimal.c gets the copy. No effect: `j`, `count`
+// or `start + i` in the else loops, a `while`, a `(s32)i` index, declaration orders.
 void DrawAnimalModel(s16 animalIdx) {
     Mtx mtx;
     s16 start;
@@ -418,9 +423,9 @@ void DrawAnimalModel(s16 animalIdx) {
         remainder = numMtxs % 10;
         numBatches = remainder != 0 ? quot + 1 : quot;
         count = 10;
-        start = 0;
         for (i = 0; i < numBatches; i++) {
             count = (i == numBatches - 1) ? remainder : count;
+            start = i * 10;
             for (j = 0; j < count; j++) {
                 GetGhostModelViewMtx(mtx, start + j);
                 GXLoadPosMtxImm(mtx, GXPosMtxIds[j]);
@@ -428,7 +433,6 @@ void DrawAnimalModel(s16 animalIdx) {
             for (j = 0; j < count; j++) {
                 DrawAnimalPart((GeomStruct*)scene->objectPtrArray[start + j]);
             }
-            start += 10;
         }
     } else {
         for (i = 0; i < numMtxs; i++) {
