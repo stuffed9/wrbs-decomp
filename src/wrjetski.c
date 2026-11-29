@@ -1071,6 +1071,21 @@ s32 QuadraticScalingTo70AndRounding(f32 x) {
 #define IS_SLOWER_CPU_BUMPED_BY_PEAK_SPEED_RACER(cpu, other)                                                            \
     ((cpu)->isCpuControlled && (cpu)->hullSubstepSpeed < (other)->hullSubstepSpeed && (other)->hullSubstepSpeed >= (other)->peakThrustSpeed)
 
+static inline void RecordRacerImpact(JetSki* a, JetSki* b, f32 closing, f32 x, f32 y, f32 z) {
+    if (closing > a->impactMagWithOtherJetSki) {
+        a->impactMagWithOtherJetSki = IS_HUMAN_HIT_BY_CPU(a, b) ? 0.6f * closing : closing;
+        a->collNormal.x = x;
+        a->collNormal.y = y;
+        a->collNormal.z = z;
+    }
+    if (closing > b->impactMagWithOtherJetSki) {
+        b->impactMagWithOtherJetSki = closing;
+        b->collNormal.x = -x;
+        b->collNormal.y = -y;
+        b->collNormal.z = -z;
+    }
+}
+
 // Pushes each pair of racers apart where their collision probes overlap
 void CollideRacersWithEachOther(void) {
     s16 lastI = NumCharactersInRace - 2;
@@ -1083,13 +1098,15 @@ void CollideRacersWithEachOther(void) {
     s16 j;
     JetSkiCollisionProbes* probeA;
     JetSkiCollisionProbes* probeB;
-    f32 otherScale = 0.0f;
+    f32 dx;
+    f32 dz;
     f32 x;
-    f32 y;
     f32 z;
+    f32 otherScale = 0.0f;
+    f32 y;
     f32 distSq;
     f32 dist;
-    f32 t;
+    f32 scale;
     f32 push;
 
     for (i = 0; i <= lastI; i++) {
@@ -1099,9 +1116,9 @@ void CollideRacersWithEachOther(void) {
             stateB = &CpuRacerStates[j];
             for (; j <= lastJ; j++) {
                 if (b->smthCanCollide) {
-                    x = a->position.x - b->position.x;
-                    z = a->position.z - b->position.z;
-                    if (!(x * x + z * z > 6084.0f)) {
+                    dx = a->position.x - b->position.x;
+                    dz = a->position.z - b->position.z;
+                    if (!(dx * dx + dz * dz > 6084.0f)) {
                         for (probeA = a->collisionProbesMaybe; probeA <= &a->collisionProbesMaybe[3]; probeA++) {
                             for (probeB = b->collisionProbesMaybe; probeB <= &b->collisionProbesMaybe[3]; probeB++) {
                                 x = probeA->pos.x - probeB->pos.x;
@@ -1116,28 +1133,16 @@ void CollideRacersWithEachOther(void) {
                                     continue;
                                 }
                                 dist = sqrtf(distSq);
-                                t = 1.0f / dist;
-                                x *= t;
-                                y *= t;
-                                z *= t;
+                                scale = 1.0f / dist;
+                                x *= scale;
+                                y *= scale;
+                                z *= scale;
                                 if (a->isCpuControlled || b->isCpuControlled) {
                                     x *= 0.25f;
                                     y *= 0.25f;
                                     z *= 0.25f;
                                 }
-                                t = x * (probeB->vel.x - probeA->vel.x) + y * (probeB->vel.y - probeA->vel.y) + z * (probeB->vel.z - probeA->vel.z);
-                                if (t > a->impactMagWithOtherJetSki) {
-                                    a->impactMagWithOtherJetSki = IS_HUMAN_HIT_BY_CPU(a, b) ? 0.6f * t : t;
-                                    a->collNormal.x = x;
-                                    a->collNormal.y = y;
-                                    a->collNormal.z = z;
-                                }
-                                if (t > b->impactMagWithOtherJetSki) {
-                                    b->impactMagWithOtherJetSki = t;
-                                    b->collNormal.x = -x;
-                                    b->collNormal.y = -y;
-                                    b->collNormal.z = -z;
-                                }
+                                RecordRacerImpact(a, b, x * (probeB->vel.x - probeA->vel.x) + y * (probeB->vel.y - probeA->vel.y) + z * (probeB->vel.z - probeA->vel.z), x, y, z);
                                 // TODO: b's anim is compared to ANIM_WAVE_CROWD where a's is compared to ANIM_GET_UP_STRUGGLE
                                 if (a->anim == ANIM_GET_UP_FAST || a->anim == ANIM_GET_UP_STRUGGLE || b->anim == ANIM_WAVE_CROWD || a->anim == ANIM_HOLD_ON ||
                                     b->anim == ANIM_HOLD_ON || a->anim == ANIM_FALLEN || b->anim == ANIM_FALLEN) {
