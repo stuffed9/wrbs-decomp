@@ -242,8 +242,8 @@ void ApplyHullBuoyancy(JetSki* jetSki, u16 isCpuControlled, s32 player, f32 heig
     f32 hx;
     f32 hz;
     f32 nx;
-    f32 ny;
     f32 nz;
+    f32 ny;
     f32 len;
     f32 force;
     f32 k;
