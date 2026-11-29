@@ -21,6 +21,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The unrolled loop still costs its counter's slot, and its constant is set up first (`li r7, -1` before the call's arguments), so the loads of the next call's arguments are scheduled above the stores.
   Seen here: `s32 i; s32 lines[8];` then `for (i = 0; i < 8; i++) lines[i] = -1;` matched SaveConfirmPopupDraw (26 to 0), MemCardDraw, DrawSaveSlotSelect and DrawSaveMenuScreen, each of which had a `PAD_STACK(8)`; with `i` declared after the array, the array sat 4 bytes lower.
   4 stores in a row with a frame 0x10 too big were a `for` loop too.
+- **A copy into a local array written out element by element, where the original has a `for` loop, leaves the array's address unshared and the frame 8 bytes short per copy.**
+  With the loop, a later loop over the array keeps one `addi rB, r1, off` and builds its pointers from it (`add rP, rB, r0`, `addi rQ, rB, 0`), where the written-out copy gave a new `addi rX, r1, off` at each use.
+  Seen here: `for (i = 0; i < 4; i++) state[i] = MultiplayerCharSelectPlayerState[i];` in each of MultiplayerCharacterSelectUpdate's three copies of its compaction code (part of 196 wrong lines to 0).
 
 ## Chained initializers
 

@@ -3560,45 +3560,30 @@ void MultiplayerCharacterSelectWaitReady(s32 port) {
     }
 }
 
-// fabricated: the name. Moves the ready players' choices to the first jet skis, in order, so that the ready
-// players become players 1 to n.
-static inline void MultiplayerMoveReadyPlayersFirst(s32 ready) {
-    s32 state[4];
+// fabricated
+static inline s32 MultiplayerCountReadyPlayers(void) {
     s32 i;
-    s32 j;
     s32 n;
 
-    state[0] = MultiplayerCharSelectPlayerState[0];
-    state[1] = MultiplayerCharSelectPlayerState[1];
-    state[2] = MultiplayerCharSelectPlayerState[2];
-    state[3] = MultiplayerCharSelectPlayerState[3];
-    for (i = 0, n = 0; i < 4 && n < ready; i++) {
-        if (state[i] == 2) {
+    for (i = n = 0; i < 4; i++) {
+        if (MultiplayerCharSelectPlayerState[i] == 2) {
             n++;
-            for (j = 0; j < i; j++) {
-                if (state[j] != 2) {
-                    JetSkis[j].character = JetSkis[i].character;
-                    JetSkis[j].customColorIdx = JetSkis[i].customColorIdx;
-                    JetSkis[j].looseTight = JetSkis[i].looseTight;
-                    JetSkis[j].accelSpeed = JetSkis[i].accelSpeed;
-                    state[j] = 2;
-                    state[i] = 0;
-                    break;
-                }
-            }
         }
     }
+    return n;
 }
 
-// TODO: 199 lines off. The original computes &JetSkis[i] and &state[i] from a zero i register in each copy of
-// the helper's loop, unrolls the dropped-out loop with pointer steps, and its frame is 0x28 bigger.
 // The multiplayer character select: each player picks a character, customizes it and readies up. When at least
 // two players are ready a countdown starts; when it ends, or when every player is ready, the ready players go on
 // to the course select. Players whose controller was unplugged are reset.
+// The ready players' choices are moved to the first jet skis, so that they become players 1 to n: that code is
+// written out three times with the function's own counters (the third swaps the roles of i and n).
 void MultiplayerCharacterSelectUpdate(void) {
     s32 used[4] = { 0 };
     s32 i;
     s32 ready;
+    s32 j;
+    s32 n;
 
     if (MenuTransitionState == 0) {
         GameKind.numPlayers = NumPads;
@@ -3628,8 +3613,8 @@ void MultiplayerCharacterSelectUpdate(void) {
         GameKind.numCharacters = GameKind.numPlayers;
         AssignCpuCharacters(GameKind.numPlayers);
     } else if (MenuTransitionState == 6) {
-        MultiplayerActiveControllerBitfield = 0;
         NextMenu = BackMenu;
+        MultiplayerActiveControllerBitfield = 0;
         MultiplayerPortDroppedOut[0] = MultiplayerPortDroppedOut[1] = MultiplayerPortDroppedOut[2] =
             MultiplayerPortDroppedOut[3] = 0;
         ResetControllerAssignments();
@@ -3655,11 +3640,32 @@ void MultiplayerCharacterSelectUpdate(void) {
                     }
                 }
                 if (ready >= NumPads) {
+                    u8 _[8];
+                    s32 state[4];
+
                     lbl_8069173C = 1;
                     MenuTransitionState = 2;
                     memcpy(JetSkisMenuSnapshot, JetSkis, sizeof(JetSkisMenuSnapshot));
                     MultiplayerCharSelectUseSnapshot = 1;
-                    MultiplayerMoveReadyPlayersFirst(ready);
+                    for (i = 0; i < 4; i++) {
+                        state[i] = MultiplayerCharSelectPlayerState[i];
+                    }
+                    for (i = n = 0; i < 4 && n < ready; i++) {
+                        if (state[i] == 2) {
+                            n++;
+                            for (j = 0; j < i; j++) {
+                                if (state[j] != 2) {
+                                    JetSkis[j].character = JetSkis[i].character;
+                                    JetSkis[j].customColorIdx = JetSkis[i].customColorIdx;
+                                    JetSkis[j].looseTight = JetSkis[i].looseTight;
+                                    JetSkis[j].accelSpeed = JetSkis[i].accelSpeed;
+                                    state[j] = 2;
+                                    state[i] = 0;
+                                    break;
+                                }
+                            }
+                        }
+                    }
                     GameKind.numPlayers = ready;
                     LoadMenuTPL(&NextMenuSpritePtr, "MENUCRS.TPL");
                     return;
@@ -3668,11 +3674,9 @@ void MultiplayerCharacterSelectUpdate(void) {
         }
         MenuArrowBlinkUpdate();
         if (GameStateTimer - SavedGameStateTimer >= 10.0f) {
-            for (i = ready = 0; i < 4; i++) {
-                if (MultiplayerCharSelectPlayerState[i] == 2) {
-                    ready++;
-                }
-            }
+            s32 state[4];
+
+            ready = MultiplayerCountReadyPlayers();
             if (ready < 2) {
                 SavedGameStateTimer = GameStateTimer;
                 MultiplayerCharSelectCountdownActive = 0;
@@ -3689,7 +3693,25 @@ void MultiplayerCharacterSelectUpdate(void) {
             }
             AssignedPadChanMask = 0xFF;
             PollPadsAndMapControllers();
-            MultiplayerMoveReadyPlayersFirst(ready);
+            for (i = 0; i < 4; i++) {
+                state[i] = MultiplayerCharSelectPlayerState[i];
+            }
+            for (i = n = 0; i < 4 && n < ready; i++) {
+                if (state[i] == 2) {
+                    n++;
+                    for (j = 0; j < i; j++) {
+                        if (state[j] != 2) {
+                            JetSkis[j].character = JetSkis[i].character;
+                            JetSkis[j].customColorIdx = JetSkis[i].customColorIdx;
+                            JetSkis[j].looseTight = JetSkis[i].looseTight;
+                            JetSkis[j].accelSpeed = JetSkis[i].accelSpeed;
+                            state[j] = 2;
+                            state[i] = 0;
+                            break;
+                        }
+                    }
+                }
+            }
             PlaySfx(217, 127, 64);
             GameKind.numPlayers = ready;
             LoadMenuTPL(&NextMenuSpritePtr, "MENUCRS.TPL");
@@ -3706,11 +3728,32 @@ void MultiplayerCharacterSelectUpdate(void) {
             MultiplayerCharSelectCountdownActive = 1;
         }
         if (ready == GameKind.numPlayers && ready >= 2) {
+            u8 _[8];
+            s32 state[4];
+
             lbl_8069173C = 1;
             MenuTransitionState = 2;
             memcpy(JetSkisMenuSnapshot, JetSkis, sizeof(JetSkisMenuSnapshot));
             MultiplayerCharSelectUseSnapshot = 1;
-            MultiplayerMoveReadyPlayersFirst(ready);
+            for (i = 0; i < 4; i++) {
+                state[i] = MultiplayerCharSelectPlayerState[i];
+            }
+            for (n = i = 0; n < 4 && i < ready; n++) {
+                if (state[n] == 2) {
+                    i++;
+                    for (j = 0; j < n; j++) {
+                        if (state[j] != 2) {
+                            JetSkis[j].character = JetSkis[n].character;
+                            JetSkis[j].customColorIdx = JetSkis[n].customColorIdx;
+                            JetSkis[j].looseTight = JetSkis[n].looseTight;
+                            JetSkis[j].accelSpeed = JetSkis[n].accelSpeed;
+                            state[j] = 2;
+                            state[n] = 0;
+                            break;
+                        }
+                    }
+                }
+            }
             LoadMenuTPL(&NextMenuSpritePtr, "MENUCRS.TPL");
             return;
         }
@@ -3731,16 +3774,12 @@ void MultiplayerCharacterSelectUpdate(void) {
             }
         }
         for (i = 0; i < GameKind.numPlayers; i++) {
-            switch (MultiplayerCharSelectPlayerState[PlayerPadChan[i]]) {
-            case 0:
+            if (MultiplayerCharSelectPlayerState[PlayerPadChan[i]] == 0) {
                 MultiplayerCharacterSelectPickCharacter(i);
-                break;
-            case 1:
+            } else if (MultiplayerCharSelectPlayerState[PlayerPadChan[i]] == 1) {
                 MultiplayerCharacterSelectCustomize(i);
-                break;
-            case 2:
+            } else if (MultiplayerCharSelectPlayerState[PlayerPadChan[i]] == 2) {
                 MultiplayerCharacterSelectWaitReady(i);
-                break;
             }
         }
         ResetControllerAssignments();
@@ -5653,7 +5692,7 @@ void DrawChampionshipDayWeatherTableFadeIn(void) {
     }
 }
 
-// TODO: 126 lines off, as DrawChampionshipDayWeatherTableFadeIn.
+// TODO: 114 lines off, as DrawChampionshipDayWeatherTableFadeIn.
 // DrawChampionshipDayWeatherTable while the course select fades out: the left column slides out and the
 // points fade out.
 void DrawChampionshipDayWeatherTableFadeOut(void) {
@@ -5672,13 +5711,15 @@ void DrawChampionshipDayWeatherTableFadeOut(void) {
     s16 weather;
     char buf[48];
     s32 left;
+    s32 step;
 
     if (CharToCourseTransitionVal > 60.0f) {
         t = CharToCourseTransitionVal - 60.0f;
+        step = (s32)t;
         if (10 - (s32)t < 0) {
             x = WeatherIconSlideX[0];
         } else {
-            x = WeatherIconSlideX[10 - (s32)t];
+            x = WeatherIconSlideX[10 - step];
         }
     } else {
         x = 0;
@@ -6020,7 +6061,6 @@ void DrawWeatherSelectorFadeIn(void) {
 
 // TODO: the same differences as DrawWeatherSelector: the copy of i passed to IsWeatherAvailableForCourse shifts
 // registers.
-// TODO: the original converts t to an int twice before the compare, as in DrawStuntModeCourseSelectWeatherFadeOut.
 // The weather list sliding out to the left, with the labels fading out.
 void DrawWeatherSelectorFadeOut(void) {
     CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
@@ -6029,13 +6069,15 @@ void DrawWeatherSelectorFadeOut(void) {
     s16 x;
     s32 ghostX;
     f32 t;
+    s32 step;
 
     if (CharToCourseTransitionVal > 60.0f) {
         t = CharToCourseTransitionVal - 60.0f;
+        step = (s32)t;
         if (10 - (s32)t < 0) {
             x = WeatherIconSlideX[0];
         } else {
-            x = WeatherIconSlideX[10 - (s32)t];
+            x = WeatherIconSlideX[10 - step];
         }
     } else {
         x = 0;
@@ -6120,32 +6162,42 @@ void DrawWeatherSelectorFadeOut(void) {
 }
 
 // TODO: the frames of the six weather fade functions are 0x20 bytes bigger than ours (the original's float
-// conversion temps are at 0x30), and no local here explains it.
-// PAD_STACK(0x20) or (0x24) gives the frame, so 8 or 9 dead 4-byte objects are missing.
-// DrawExhibitionCourseSelectWeatherFadeIn pins the layout: `u8 _a[2..8]` declared first and PAD_STACK(0x1a) last
-// match it, so the original has 2 to 8 bytes above waves and exactly 0x1a below weather.
-// The originals have at least 16 statements too: ours of FreeRoam and Exhibition are auto-inlined by their FadeIn
-// callers, which the original calls.
+// conversion temps are at 0x30), and no local here explains it: PAD_STACK(0x20) stands in for it.
+// PAD_STACK(0x1c) gives the same frame, so 7 or 8 dead 4-byte objects are missing.
+// The Exhibition pair pins the layout: `u8 _[2..8]` declared first and PAD_STACK(0x1a) last match it, so the
+// original has 2 to 8 bytes above waves and exactly 0x1a below weather.
+// The originals have at least 16 statements too: ours of DrawExhibitionCourseSelectWeatherFadeIn has 15, and
+// DrawExhibitionCourseSelectFadeIn auto-inlines it where the original calls it.
 // Named constants don't explain it: in DrawExhibitionCourseSelectWeatherFadeIn, only 80.0f, 30.0f, the color and
 // 255 keep a slot when named (16 bytes at most, short of the 0x1a + 2 needed); 83, 64 and 246 keep none, and a
 // named 70 or 178.0f changes the code. They do add enough statements to stop the auto-inlining (callers 106 to 22).
-// TODO: registers: the original keeps x in r8 and the difficulty in r9, ours the other way round.
-// The lookup as an inline with `state` and `course` inside fixes them (30 to 22, see DrawStuntModeCourseSelect),
-// but then this function is small enough for DrawStuntModeCourseSelectFadeIn to auto-inline it (22 to 112).
+// TODO: the fade-out functions convert t to an int twice before the test, in two stack slots; `step` keeps one
+// conversion and the test makes the other. The redundant cast is odd, but it fixes that code in all five
+// fade-out functions that slide the weather icons (DrawWeatherSelectorFadeOut and
+// DrawChampionshipDayWeatherTableFadeOut too).
+// TODO: registers: two lis temps swap r6 and r7: the original gives lbl_802CD2A0's address r7 and the
+// CourseSelectStates offset (mulli) r6, so it made the lbl_802CD2A0 address before the mulli.
+// An `s32 difficulty` local fixed x and the difficulty (r8, r9), 20 to 12; the lookup or the x computation as an
+// inline fixes those too, but leaves 15 statements or fewer, and the caller then auto-inlines this function.
+// Tried for the lis: a `variant` local, `course` written out twice, no `state`, the lookup as an inline taking
+// the difficulty or returning a CourseFiles pointer, a row pointer, declaration orders, rewrite_search.
 void DrawStuntModeCourseSelectWeatherFadeIn(void) {
     CourseSelectDifficultyState* state;
     s16 course;
     s16 weather;
     s16 x;
+    s32 difficulty;
+    PAD_STACK(0x20);
 
     if (CharToCourseTransitionVal < 80.0f) {
         x = WeatherIconSlideX[(s32)CharToCourseTransitionVal - 70];
     } else {
         x = 0;
     }
-    state = &CourseSelectStates[GameKind.difficulty];
+    difficulty = GameKind.difficulty;
+    state = &CourseSelectStates[difficulty];
     course = CourseMenuOrder[state->courseSelection];
-    weather = lbl_802C9FC4[course][lbl_802CD2A0[course][GameKind.difficulty]].weatherType;
+    weather = lbl_802C9FC4[course][lbl_802CD2A0[course][difficulty]].weatherType;
     CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
     DrawSpriteUntinted(CurrentMenuSpritePtr, x + 83, 178.0f);
     if (CharToCourseTransitionVal > 30.0f) {
@@ -6157,28 +6209,32 @@ void DrawStuntModeCourseSelectWeatherFadeIn(void) {
     }
 }
 
-// TODO: the original converts t to an int twice before the compare (two stack slots); ours converts again in the
-// else branch.
+// TODO: registers: the r6/r7 swap of two lis temps, as in DrawStuntModeCourseSelectWeatherFadeIn.
 void DrawStuntModeCourseSelectWeatherFadeOut(void) {
     CourseSelectDifficultyState* state;
     s16 course;
     s16 weather;
     s16 x;
     f32 t;
+    s32 step;
+    s32 difficulty;
+    PAD_STACK(0x20);
 
     if (CharToCourseTransitionVal > 60.0f) {
         t = CharToCourseTransitionVal - 60.0f;
+        step = (s32)t;
         if (10 - (s32)t < 0) {
             x = WeatherIconSlideX[0];
         } else {
-            x = WeatherIconSlideX[10 - (s32)t];
+            x = WeatherIconSlideX[10 - step];
         }
     } else {
         x = 0;
     }
-    state = &CourseSelectStates[GameKind.difficulty];
+    difficulty = GameKind.difficulty;
+    state = &CourseSelectStates[difficulty];
     course = CourseMenuOrder[state->courseSelection];
-    weather = lbl_802C9FC4[course][lbl_802CD2A0[course][GameKind.difficulty]].weatherType;
+    weather = lbl_802C9FC4[course][lbl_802CD2A0[course][difficulty]].weatherType;
     CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
     DrawSpriteUntinted(CurrentMenuSpritePtr, x + 83, 178.0f);
     if (CharToCourseTransitionVal < 60.0f) {
@@ -6191,9 +6247,11 @@ void DrawStuntModeCourseSelectWeatherFadeOut(void) {
 }
 
 void DrawExhibitionCourseSelectWeatherFadeIn(void) {
+    u8 _[4];
     s16 waves;
     s16 weather;
     s16 x;
+    PAD_STACK(0x1a);
 
     if (CharToCourseTransitionVal < 80.0f) {
         x = WeatherIconSlideX[(s32)CharToCourseTransitionVal - 70];
@@ -6212,20 +6270,22 @@ void DrawExhibitionCourseSelectWeatherFadeIn(void) {
     }
 }
 
-// TODO: the original converts t to an int twice before the compare (two stack slots); ours converts again in the
-// else branch.
 void DrawExhibitionCourseSelectWeatherFadeOut(void) {
+    u8 _[4];
     s16 waves;
     s16 weather;
     s16 x;
     f32 t;
+    s32 step;
+    PAD_STACK(0x1a);
 
     if (CharToCourseTransitionVal > 60.0f) {
         t = CharToCourseTransitionVal - 60.0f;
+        step = (s32)t;
         if (10 - (s32)t < 0) {
             x = WeatherIconSlideX[0];
         } else {
-            x = WeatherIconSlideX[10 - (s32)t];
+            x = WeatherIconSlideX[10 - step];
         }
     } else {
         x = 0;
@@ -6244,8 +6304,10 @@ void DrawExhibitionCourseSelectWeatherFadeOut(void) {
 
 void DrawFreeRoamCourseSelectWeatherFadeIn(void) {
     CourseSelectDifficultyState* state;
+    s16 course;
     s16 weather;
     s16 x;
+    PAD_STACK(0x20);
 
     if (CharToCourseTransitionVal < 80.0f) {
         x = WeatherIconSlideX[(s32)CharToCourseTransitionVal - 70];
@@ -6253,7 +6315,8 @@ void DrawFreeRoamCourseSelectWeatherFadeIn(void) {
         x = 0;
     }
     state = &CourseSelectStates[GameKind.difficulty];
-    weather = lbl_802C9FC4[CourseMenuOrder[state->courseSelection]][20].weatherType;
+    course = CourseMenuOrder[state->courseSelection];
+    weather = lbl_802C9FC4[course][20].weatherType;
     CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
     DrawSpriteUntinted(CurrentMenuSpritePtr, x + 83, 178.0f);
     if (CharToCourseTransitionVal > 30.0f) {
@@ -6265,20 +6328,21 @@ void DrawFreeRoamCourseSelectWeatherFadeIn(void) {
     }
 }
 
-// TODO: the original converts t to an int twice before the compare (two stack slots); ours converts again in the
-// else branch.
 void DrawFreeRoamCourseSelectWeatherFadeOut(void) {
     CourseSelectDifficultyState* state;
     s16 weather;
     s16 x;
     f32 t;
+    s32 step;
+    PAD_STACK(0x20);
 
     if (CharToCourseTransitionVal > 60.0f) {
         t = CharToCourseTransitionVal - 60.0f;
+        step = (s32)t;
         if (10 - (s32)t < 0) {
             x = WeatherIconSlideX[0];
         } else {
-            x = WeatherIconSlideX[10 - (s32)t];
+            x = WeatherIconSlideX[10 - step];
         }
     } else {
         x = 0;

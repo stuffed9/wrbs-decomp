@@ -14,6 +14,9 @@ By hand: `rewrite_search.py` doesn't merge or split counters.
   Seen here: BuildCourseOutBuoyGrid's first loop counts with `k`, the counter of the innermost grid loop, and with `i` there the grid counters rotated (14 to 0); InitRaceSoundGroups swaps which of `i` and `j` is outer between its loops.
   No declaration order fixes this.
 - **The reverse: a counter shared by several loops can rank too high**, and a separate counter for one loop fixes it (`charIdx` in CreditsStateUpdate).
+- **Loop counters in lower volatile registers than the loop's strength-reduced pointers (the `add rP, rBase, r0` after a `mulli`) are the locals of an inlined helper; counters in higher registers than the pointers are the function's own.**
+  Seen here: a code block that MultiplayerCharacterSelectUpdate repeats three times was a `static inline` helper with its own `i`, `j`, `n` in our draft; written out three times with the function's counters, and a block-scope `s32 state[4];` in each copy, it took the function from 117 wrong lines to 32 (frame only).
+  One copy can swap the roles of two counters: the third copy had `i` and `n` exchanged in the original (`for (n = i = 0; n < 4 && i < ready; n++)`, 10 to 0).
 - **The increments in a `for` header come out in source order**: `addi rP, rP, 0xa0` before `addi rI, rI, 1` is `for (...; ring++, i++)` (CheckPlayerTurboRings, UpdateBreakables).
 - **`base + i` as a counter**: a value stored with `extsh` and incremented each iteration can be `base + i` turned into its own induction variable, not `base++` in the source.
 - **A stepped value in a volatile register (`addi r10, r10, 0x1000` next to `addi r25, r25, 1`), where ours gets a saved one, is `n * step` in the source, not an accumulator**: the induction variable that MWCC makes is coloured before the locals.
@@ -30,6 +33,7 @@ By hand: `rewrite_search.py` doesn't merge or split counters.
   `int` counters also keep the `li r5, 0; cmpw r5, r4` guard of a first loop that `s32` folds (AssignRandomCpuProfiles).
   wrJetSkiCpu's author seems to use `int`.
 - **A local of another width with the same instructions moves its rank**: `s32 mat` for an `s16` field that only feeds `s32` parameters (DrawAnimalPart, 16 to 0); `u8 v` for a voice index set with `(u8)` (VoiceSetPriority, 14 to 0).
+  It works for a field read twice that the optimizer already keeps in one register: `s32 difficulty = GameKind.difficulty;` used as both indexes fixed the swap of that register with another, where an `s16 difficulty` changed nothing (DrawStuntModeCourseSelectWeatherFadeIn, 20 to 12).
 - **A `(u8)` cast in a loop compare can be a `u8` local set before the loop, declared last** (`u8 weather = WeatherOrRaceIndex;`, HasUnlockedCourseVariantForWeatherMaybe and IsWeatherAvailableForCourse, 20 to 0).
 - **A value that sits in `r3`/`f1` from its computation to the `blr` is probably the return value**, even when no caller reads it (`f32 SalNormalizeVector` returns the length, 38 to 0).
 - **Values in `r3`-`r5` before a call with no arguments are not evidence of parameters**: they are free volatile registers (`void MacInit(void)`, 26 to 0).
