@@ -6,7 +6,7 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-208 functions: 1 open, 90 improved, 117 stuck, 0 data-blocked.
+208 functions: 1 open, 89 improved, 118 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -201,7 +201,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrEffects | UpdateJetSkiSprayParticles | 262 | struct | 269 | 0x1D10 | 3 | 2026-11-29 | stuck |  | spills, registers, frame |
 | wrCourse | DrawCourseGeometry | 1 | regs |  | 0x468 | 4 | 2026-11-29 | improved |  | 1 line: cell index add operand order |
 | wrCollision | CheckCollisionWithBreakables | 29 | struct | 3 | 0xC2C | 4 | 2026-11-29 | improved |  | 3 lines regs masked: side/across fmr, kind 4 regs, extsh |
-| wrMemCard | VerifyAndRepairCardSaveFile | 41 | struct | 4 | 0xF3C | 4 | 2026-11-30 | improved |  | frame fixed (one i); registers, extra copy |
 | wrCourse | SpriteInit | 7 | regs |  | 0x4A0 | 4 | 2026-11-29 | improved |  | registers only: remap[i]/refs r3/r4 swap |
 | wrAudioVisualizer | AudioVisualizerUpdateBlurWaveform | 80 | struct | 9 | 0x2B8 | 4 | 2026-11-29 | improved | blur-loops | nine-term sum order (texel offset fix) |
 | wrCourse | DrawSprites | 10 | regs |  | 0x98C | 4 | 2026-11-29 | improved |  | registers only: float regs of the distance scale |
@@ -217,4 +216,5 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrEffects | UpdateJetSkiNozzleJet | 136 | struct | 10 | 0x8A0 | 4 | 2026-11-29 | stuck |  | float registers rotated, extra fmr |
 | wrRaceSfx | EvalSfxCurve | 13 | regs |  | 0x150 | 4 | 2026-11-29 | stuck |  | registers only: x - x0 in r9, not x's r4 |
 | wrTutorial | SetupTutorialMenuScreenSprites | 14 | regs |  | 0x7F8 | 4 | 2026-11-29 | stuck |  | registers only, r4/r5 around the hide loop |
+| wrMemCard | VerifyAndRepairCardSaveFile | 46 | struct | 9 | 0xF3C | 5 | 2026-11-30 | stuck |  | registers, extra copy; frame: unrolled loop's i slot |
 | wrStatus | DrawTurboHUD | 17 | regs |  | 0x374 | 5 | 2026-11-29 | stuck | turbo-smoothing | StepToward inline; registers only: player r28 vs r29 |
