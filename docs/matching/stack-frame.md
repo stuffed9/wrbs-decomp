@@ -57,6 +57,8 @@ What reserves a slot:
 - **Float locals** change the frame: a float expression split into locals (`ax = 3*x; ...`) can add stack slots; that, not padding, fixed UpdateRumbleFromImpacts' frame.
   Seen here: `yaw = (4096 / 360.0f) * (...)` as `f32` locals, then `SinTable[(s32)yaw & 0xFFF]`, made the frame 8 bytes short and scheduled the conversions in another order; `s32` degree locals with `(s32)((4096 / 360.0f) * yawDeg)` written at each use matched, because the int-to-float slots are then laid out in the order of the uses (`dist`, yaw, pitch) (UpdateFireworks, 170 wrong lines to 0).
   A 2-argument inline `RandRange(min, max)` also fixed that frame (170 to 34), but it loaded `max` before the `rand()` call, which the original doesn't: a frame fix alone is not evidence for a helper.
+- **A frame 8 bytes too big with every instruction right can be two locals that were really other variables reused.**
+  Seen here: the rider anchor's `oldPos` and `oldVel` were the two spin magnitudes' locals (now `u` and `v`), which fixed the frame and the float registers of the three anchor updates (UpdateJetSkiAfterMove, 55 wrong lines to 0 with the chained store of the velocity).
 - **A loop counter passed to a narrower inline parameter** costs frame space.
   Seen here: wrTransition's WaveWipe had a frame 0x10 too big with `for (s32 i...) GXPosition1x8(i);`; writing the 4 vertices out (or a `u8 i`) matched.
 - **A `GXColor` local passed by value keeps an unused slot where it is declared**, and the argument copy goes at the bottom of the frame.

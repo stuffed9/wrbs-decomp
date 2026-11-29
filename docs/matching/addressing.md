@@ -47,6 +47,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A `lis; addi` per element where ours adds offsets to one base are separate objects, not one array.**
   Seen here: `&lbl_8033C3B8[2]`, `[1]`, `[0]` and `[3]` came out as `addi rN, rBase, 0x80`... from one base, and four `extern WorldOBB` objects (dtk had already split them, 0x40 bytes each) gave the original's four addresses (InitBreakables, 107 wrong lines to 32).
   Check `symbols.txt` for a symbol at each element's address before writing an array of another TU's data.
+- **A product of two rows of a 2D table that loads the second row first, whatever the order of the factors, is two 1D arrays.**
+  Seen here: `lbl_801722C8[0][a->committedCharacter] * lbl_801722C8[1][a->character]` loaded `character` and row 1 first, also with the factors swapped; two `static const f32 [8]` tables (as the rest of the file declares them) gave the original's order (CollideRacersWithEachOther, with the float locals reused, 101 masked wrong lines to 0).
 - **The address of the second element kept in a register across a call, where the original recomputes it from the pool base, is two objects, not a 2-element array.**
   Seen here: with `Vec JetSkiLightPos[2]`, `&JetSkiLightPos[1]` passed to `PSMTXMultVec` stayed in a callee-saved register and `[1].x` was read through it; two globals `Vec JetSkiLight0Pos, JetSkiLight1Pos` (like the weather's `jetSkiLight0Pos`/`jetSkiLight1Pos` fields) matched, 14 wrong lines to 0, in the same pool (SetupJetSkiLighting).
 - **An `sda21` `lwz` of a table's base where ours builds it with `lis; addi` is a pointer global, not an array.**

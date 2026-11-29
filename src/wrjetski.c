@@ -1072,10 +1072,9 @@ s32 QuadraticScalingTo70AndRounding(f32 x) {
     ((cpu)->isCpuControlled && (cpu)->hullSubstepSpeed < (other)->hullSubstepSpeed && (other)->hullSubstepSpeed >= (other)->peakThrustSpeed)
 
 // Pushes each pair of racers apart where their collision probes overlap
-// TODO: float registers differ throughout (the original keeps x, z in f18, f17; ours f31, f29), and the
-// two impactStunFramesMaybe lines load committedCharacter after character. Swapping the factors of the
-// lbl_801722C8 product changes nothing; moving lastJ after lastI only changes registers.
 void CollideRacersWithEachOther(void) {
+    s16 lastI = NumCharactersInRace - 2;
+    s16 lastJ = NumCharactersInRace - 1;
     JetSki* b;
     CpuRacerState* stateB;
     JetSki* a = JetSkis;
@@ -1084,19 +1083,14 @@ void CollideRacersWithEachOther(void) {
     s16 j;
     JetSkiCollisionProbes* probeA;
     JetSkiCollisionProbes* probeB;
-    s16 lastJ = NumCharactersInRace - 1;
-    s16 lastI = NumCharactersInRace - 2;
-    f32 dx;
-    f32 dz;
+    f32 otherScale = 0.0f;
     f32 x;
     f32 y;
     f32 z;
     f32 distSq;
     f32 dist;
-    f32 scale;
-    f32 closing;
+    f32 t;
     f32 push;
-    f32 otherScale = 0.0f;
 
     for (i = 0; i <= lastI; i++) {
         if (a->smthCanCollide) {
@@ -1105,9 +1099,9 @@ void CollideRacersWithEachOther(void) {
             stateB = &CpuRacerStates[j];
             for (; j <= lastJ; j++) {
                 if (b->smthCanCollide) {
-                    dx = a->position.x - b->position.x;
-                    dz = a->position.z - b->position.z;
-                    if (!(dx * dx + dz * dz > 6084.0f)) {
+                    x = a->position.x - b->position.x;
+                    z = a->position.z - b->position.z;
+                    if (!(x * x + z * z > 6084.0f)) {
                         for (probeA = a->collisionProbesMaybe; probeA <= &a->collisionProbesMaybe[3]; probeA++) {
                             for (probeB = b->collisionProbesMaybe; probeB <= &b->collisionProbesMaybe[3]; probeB++) {
                                 x = probeA->pos.x - probeB->pos.x;
@@ -1122,24 +1116,24 @@ void CollideRacersWithEachOther(void) {
                                     continue;
                                 }
                                 dist = sqrtf(distSq);
-                                scale = 1.0f / dist;
-                                x *= scale;
-                                y *= scale;
-                                z *= scale;
+                                t = 1.0f / dist;
+                                x *= t;
+                                y *= t;
+                                z *= t;
                                 if (a->isCpuControlled || b->isCpuControlled) {
                                     x *= 0.25f;
                                     y *= 0.25f;
                                     z *= 0.25f;
                                 }
-                                closing = x * (probeB->vel.x - probeA->vel.x) + y * (probeB->vel.y - probeA->vel.y) + z * (probeB->vel.z - probeA->vel.z);
-                                if (closing > a->impactMagWithOtherJetSki) {
-                                    a->impactMagWithOtherJetSki = IS_HUMAN_HIT_BY_CPU(a, b) ? 0.6f * closing : closing;
+                                t = x * (probeB->vel.x - probeA->vel.x) + y * (probeB->vel.y - probeA->vel.y) + z * (probeB->vel.z - probeA->vel.z);
+                                if (t > a->impactMagWithOtherJetSki) {
+                                    a->impactMagWithOtherJetSki = IS_HUMAN_HIT_BY_CPU(a, b) ? 0.6f * t : t;
                                     a->collNormal.x = x;
                                     a->collNormal.y = y;
                                     a->collNormal.z = z;
                                 }
-                                if (closing > b->impactMagWithOtherJetSki) {
-                                    b->impactMagWithOtherJetSki = closing;
+                                if (t > b->impactMagWithOtherJetSki) {
+                                    b->impactMagWithOtherJetSki = t;
                                     b->collNormal.x = -x;
                                     b->collNormal.y = -y;
                                     b->collNormal.z = -z;
@@ -1159,10 +1153,10 @@ void CollideRacersWithEachOther(void) {
                                     push = 0.3f * (24.0f - dist);
                                 }
                                 if (a->impactStunFramesMaybe == 0) {
-                                    a->impactStunFramesMaybe = a->impactMagWithOtherJetSki * (lbl_801722C8[0][a->committedCharacter] * lbl_801722C8[1][a->character]);
+                                    a->impactStunFramesMaybe = a->impactMagWithOtherJetSki * (lbl_801722C8[a->committedCharacter] * lbl_801722E8[a->character]);
                                 }
                                 if (b->impactStunFramesMaybe == 0) {
-                                    b->impactStunFramesMaybe = b->impactMagWithOtherJetSki * (lbl_801722C8[0][b->committedCharacter] * lbl_801722C8[1][b->character]);
+                                    b->impactStunFramesMaybe = b->impactMagWithOtherJetSki * (lbl_801722C8[b->committedCharacter] * lbl_801722E8[b->character]);
                                 }
                                 if (a->isCpuControlled || b->isCpuControlled) {
                                     push *= 0.25f;
@@ -1180,7 +1174,7 @@ void CollideRacersWithEachOther(void) {
                                 probeA->rightBottomPoint->vel.y += y;
                                 probeA->rightBottomPoint->vel.z += z;
                                 TranslateHullPoints(x, y, z, a);
-                                if (otherScale != 0.0f) {
+                                if (otherScale) {
                                     x *= otherScale;
                                     y *= otherScale;
                                     z *= otherScale;
