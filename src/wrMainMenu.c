@@ -6176,6 +6176,7 @@ void DrawStuntModeCourseSelectWeatherFadeIn(void) {
     s16 course;
     s16 weather;
     s16 x;
+    PAD_STACK(0x20);
 
     if (CharToCourseTransitionVal < 80.0f) {
         x = WeatherIconSlideX[(s32)CharToCourseTransitionVal - 70];
@@ -6286,6 +6287,7 @@ void DrawFreeRoamCourseSelectWeatherFadeIn(void) {
     s16 course;
     s16 weather;
     s16 x;
+    PAD_STACK(0x20);
 
     if (CharToCourseTransitionVal < 80.0f) {
         x = WeatherIconSlideX[(s32)CharToCourseTransitionVal - 70];
