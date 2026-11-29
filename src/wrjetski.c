@@ -248,16 +248,28 @@ void UpdateRaceJetSkis(void) {
         PSVECScale(&impulse, &impulse, rollScale);                                                                      \
     } while (0)
 
+// fabricated: the frame has a `Vec` slot under the last sqrtf's, from an inline expanded after it
+static inline void ApplyLowSpeedYaw(JetSki* jetSki) {
+    Vec f;
+
+    f.x = jetSki->lowSpeedYawForce * jetSki->leftDir.x;
+    f.y = jetSki->lowSpeedYawForce * jetSki->leftDir.y;
+    f.z = jetSki->lowSpeedYawForce * jetSki->leftDir.z;
+    if (jetSki->isCpuControlled) {
+        f.x *= 4.0f;
+        f.y *= 4.0f;
+        f.z *= 4.0f;
+    }
+    SUB_HULL_VEL(3, f.x, f.y, f.z);
+    SUB_HULL_VEL(4, f.x, f.y, f.z);
+    SUB_HULL_VEL(5, f.x, f.y, f.z);
+    ADD_HULL_VEL(0, f.x, f.y, f.z);
+    ADD_HULL_VEL(1, f.x, f.y, f.z);
+    ADD_HULL_VEL(2, f.x, f.y, f.z);
+}
+
 // One physics substep of one racer: thrust, torques from the rider and the tricks, buoyancy, collisions, integration.
-// TODO: 18 lines. The four sqrtf slots sit 12 bytes lower than the original's, which has 16 free bytes under
-// them where ours has 4 (and `_` above them): the bytes look like the locals of a later inline, and a pad in an
-// inner block or PAD_STACK lands above the sqrtf slots too. `t += 0.25f` is `fadds t, 0.25, t` in the original
-// (only `t = 0.25f + t` gives it). ApplyHullBuoyancy's `lhz` and `mr r3` come in the other order. `s *= s` (and
-// the scale of the other branch) goes to f2 where the original keeps it in s's f4; other variables there and a
-// Lerp inline changed nothing or broke the frame.
-// TODO: `t` holds the thrust and, much later, the trick's half gravity. That second value has to be a split web of
-// a variable first used before `x`, or its volatile registers rotate: `grav`, `s`, `rollScale`, a fresh local, a
-// block-scoped one or an inline helper for the trick block all give 50 lines or more.
+// `t` holds the thrust and, much later, the trick's half gravity: a fresh local there rotates the volatile registers.
 void ApplyForcesAndStepJetSkiPhysics(s32 racer) {
     JetSki* jetSki = &JetSkis[racer];
     u8 _2[8]; // unused, needed for the stack frame size
@@ -286,7 +298,7 @@ void ApplyForcesAndStepJetSkiPhysics(s32 racer) {
     f32 t;
     f32 grav;
     f32 rollScale;
-    u8 _[12]; // unused, needed for the stack frame size
+    f32 heightOffset;
 
     if (jetSki->numFramesAccelOnGround >= 40) {
         t = jetSki->baseSpeedFactor;
@@ -317,12 +329,12 @@ void ApplyForcesAndStepJetSkiPhysics(s32 racer) {
             t = GetCpuRubberBandSpeedFactor(jetSki, racer);
         }
         if (jetSki->turboFramesLeft > 0) {
-            t += 0.25f;
+            t = t + 0.25f;
         } else if (jetSki->turboMeter >= 75 && jetSki->throtte != 0 && (jetSki->input.pressed & PAD_TRIGGER_Z)) {
             PlayTurboStartSfx(jetSki->character);
             IsMeterTurboActive[racer] = 1;
             jetSki->turboFramesLeft = 220;
-            t += 0.25f;
+            t = t + 0.25f;
             StartTurboRumble(racer);
         }
     }
@@ -474,20 +486,7 @@ void ApplyForcesAndStepJetSkiPhysics(s32 racer) {
         jetSki->hullPoints[0].vel.y += grav;
     }
     if (0.0f != jetSki->lowSpeedYawForce) {
-        x = jetSki->lowSpeedYawForce * jetSki->leftDir.x;
-        y = jetSki->lowSpeedYawForce * jetSki->leftDir.y;
-        z = jetSki->lowSpeedYawForce * jetSki->leftDir.z;
-        if (jetSki->isCpuControlled) {
-            x *= 4.0f;
-            y *= 4.0f;
-            z *= 4.0f;
-        }
-        SUB_HULL_VEL(3, x, y, z);
-        SUB_HULL_VEL(4, x, y, z);
-        SUB_HULL_VEL(5, x, y, z);
-        ADD_HULL_VEL(0, x, y, z);
-        ADD_HULL_VEL(1, x, y, z);
-        ADD_HULL_VEL(2, x, y, z);
+        ApplyLowSpeedYaw(jetSki);
     }
     if (jetSki->diveState == 2 || jetSki->diveState == 1) {
         angle = 4096.0f / (lbl_80172308[jetSki->character] * 9);
@@ -598,9 +597,9 @@ void ApplyForcesAndStepJetSkiPhysics(s32 racer) {
             jetSki->buoyancyForceScale = s;
         }
     }
-    ApplyHullBuoyancy(jetSki, jetSki->isCpuControlled, racer, jetSki->hullBuoyancyHeightOffsetMaybe);
-    s = jetSki->input.stickY / 70.0f;
-    if (s < 0.0f) {
+    heightOffset = jetSki->hullBuoyancyHeightOffsetMaybe;
+    ApplyHullBuoyancy(jetSki, jetSki->isCpuControlled, racer, heightOffset);
+    if ((s = jetSki->input.stickY / 70.0f) < 0.0f) {
         s *= s;
         jetSki->verticalVelocityRetention = 0.835f + (0.882f - 0.835f) * s;
     } else {
@@ -1623,8 +1622,10 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
 
 // Puts the hull points back in their rest shape when one is on the wrong side of the center (the hull was turned
 // inside out), or at the start of a fall.
-// TODO: two `lfs` of the hull points are scheduled one place later, twice (4 lines).
-// rewrite_search (61 rewrites, 27 pairs) found nothing.
+// TODO: in the first leftDir and upDir tests, the point's z is loaded before the direction's x, where the original
+// loads it after (4 lines, scheduling only). Tried: rewrite_search, the multiplies swapped, the terms or the
+// parentheses in another order, `Vec*` locals for the directions or the position, the position read in place,
+// `jetSki->hullPoints` for `p`, `q = p`, the declarations reordered, a `HullPointDot` inline, other MWCC versions.
 void ReseedHullIfMisoriented(s32 racer) {
     JetSki* jetSki = &JetSkis[racer];
     HullPoint* p = jetSki->hullPoints;
@@ -1994,6 +1995,8 @@ static inline Buoy* GetStartFinishBuoy(void) {
 // Where a racer starts: on the podium line in state 10, else on the grid behind the start buoy.
 // TODO: two registers differ at the end: the original loads StartFinishBuoyIndex into r3 and the base into r5.
 // Tried: no inline, `+` instead of `&[]`, the index or base in a local, an inline with the index as parameter.
+// Also: a separate buoy pointer at each place in the declarations, `grid` reused for the index, the fields read
+// through `RacingLineLap1BuoyArray[StartFinishBuoyIndex]`, `y` set elsewhere, the permuter (3 minutes).
 void GetJetSkiStartMatrix(s32 racer, Mtx m) {
     Buoy* buoy;
     f32 side;
@@ -2178,6 +2181,9 @@ void InitJetSkiTuningFromCharacter(JetSki* jetSki) {
     }
 }
 
+// TODO: in the probe block, `upDir.z` is loaded before `position.y`, where the original loads it after (4 lines,
+// scheduling only). Tried: rewrite_search, x, y and z in four orders, the operands swapped, `Vec*` locals for the up
+// direction or the position, no `forward`, a probe pointer, new locals for the probe base, CSE'd sums.
 void ResetJetSki(s32 racer, Mtx m) {
     JetSki* jetSki = &JetSkis[racer];
     s32 i;
