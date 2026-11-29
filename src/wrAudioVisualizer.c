@@ -144,54 +144,54 @@ void FFTInitBitReverseTable(s32* table, s32 n) {
     }
 }
 
-// TODO: the frame is 0x20 too small and the butterflies are scheduled differently.
-// The original's swap reads data[table[i]] with the table[i] loaded for the test, then rereads it for the store.
-// An inline SwapComplex(FFTComplex* a, FFTComplex* b) gives that first read and the temps' offsets, but not the reread.
+// fabricated
+static void FFTButterfly(FFTComplex* a, FFTComplex* b, f32 wRe, f32 wIm) {
+    f32 tRe = wRe * b->re - wIm * b->im;
+    f32 tIm = wRe * b->im + wIm * b->re;
+    b->re = a->re - tRe;
+    b->im = a->im - tIm;
+    a->re += tRe;
+    a->im += tIm;
+}
+
+// TODO: the frame is 0x18 too small (0x58, original 0x70) and the float registers rotate: the original gives the
+// butterfly temps f2-f6 and wRe, stepRe, stepIm f8-f10, ours the reverse; declaration orders change nothing.
+// The original's first swap reads data[table[i]] with the table[i] loaded for the test, then rereads it for the store,
+// and both swap temps sit at the bottom of the frame (inline temps or later webs): one reused temp gives the second
+// half exactly, but the first still reloads table[i]. An inline SwapComplex(FFTComplex* a, FFTComplex* b), a
+// bit-reverse inline, block or init-form temps don't give both. The original also reads data[i].r through a copy
+// of the data[i] pointer (`addi r8, r10, 8`); a `pr = &data[i].r` local gives it but in a callee-saved register.
+// Struct FFTComplex w and step give the original's conversion slots but more saved registers (not kept).
 void FFTStereo(FFTStereoSample* data, s32* table, s32 n) {
-    FFTComplex tempL;
-    FFTComplex tempR;
+    FFTComplex temp;
     f32 toSinIdx = 4096.0f / (2.0f * Pi);
     int i;
     s32 le;
 
     for (i = 0; i < n; i++) {
         if (table[i] != 0) {
-            tempL = data[i].l;
+            temp = data[i].l;
             data[i].l = data[table[i]].l;
-            data[table[i]].l = tempL;
-            tempR = data[i].r;
+            data[table[i]].l = temp;
+            temp = data[i].r;
             data[i].r = data[table[i]].r;
-            data[table[i]].r = tempR;
+            data[table[i]].r = temp;
         }
     }
 
     for (le = 1; le < n; le *= 2) {
         f32 angle = -Pi / le;
-        f32 stepIm = -SinTable[(s32)(angle * toSinIdx) & 0xFFF];
         f32 stepRe = SinTable[((s32)(angle * toSinIdx) + 0x400) & 0xFFF];
+        f32 stepIm = -SinTable[(s32)(angle * toSinIdx) & 0xFFF];
         f32 wRe = 1.0f;
         f32 wIm = 0.0f;
         int m;
 
         for (m = 0; m < le; m++) {
-            FFTStereoSample* p = &data[m];
             f32 next;
             for (i = m; i < n; i += le * 2) {
-                FFTStereoSample* q = &data[i + le];
-                FFTComplex* pr = &p->r;
-                f32 tRe = wRe * q->l.re - wIm * q->l.im;
-                f32 tIm = wRe * q->l.im + wIm * q->l.re;
-                q->l.re = p->l.re - tRe;
-                q->l.im = p->l.im - tIm;
-                p->l.re += tRe;
-                p->l.im += tIm;
-                p += le * 2;
-                tRe = wRe * q->r.re - wIm * q->r.im;
-                tIm = wRe * q->r.im + wIm * q->r.re;
-                q->r.re = pr->re - tRe;
-                q->r.im = pr->im - tIm;
-                pr->re += tRe;
-                pr->im += tIm;
+                FFTButterfly(&data[i].l, &data[i + le].l, wRe, wIm);
+                FFTButterfly(&data[i].r, &data[i + le].r, wRe, wIm);
             }
             next = wRe * stepRe - wIm * stepIm;
             wIm = wRe * stepIm + wIm * stepRe;
@@ -207,7 +207,11 @@ static u16 PackRGB565(u8* color) {
     return RGB565(color[0], color[1], color[2]);
 }
 
-// TODO: the four palette functions differ in the registers of r, g and b; declaration order and types change nothing
+// fabricated
+static u8 LerpColorChannel(u8 from, u8 to, s32 i, s32 n) {
+    return from + i * (to - from) / n;
+}
+
 void AudioVisualizerPurpleWhitePalette(u16* palette, s32 n) {
     u8 colors[6][3] = {
         {0x00, 0x00, 0x00}, {0x8C, 0x00, 0xFA}, {0x8C, 0x8C, 0xFF},
@@ -220,9 +224,9 @@ void AudioVisualizerPurpleWhitePalette(u16* palette, s32 n) {
     memset(palette, 0, n * 2);
     for (i = 0; i < segLen; i++) {
         for (j = 0; j < 5; j++) {
-            s32 r = colors[j][0] + i * (colors[j + 1][0] - colors[j][0]) / segLen;
-            s32 g = colors[j][1] + i * (colors[j + 1][1] - colors[j][1]) / segLen;
-            s32 b = colors[j][2] + i * (colors[j + 1][2] - colors[j][2]) / segLen;
+            u8 r = LerpColorChannel(colors[j][0], colors[j + 1][0], i, segLen);
+            u8 g = LerpColorChannel(colors[j][1], colors[j + 1][1], i, segLen);
+            u8 b = LerpColorChannel(colors[j][2], colors[j + 1][2], i, segLen);
             palette[i + j * segLen] = RGB565(r, g, b);
         }
     }
@@ -243,9 +247,9 @@ void AudioVisualizerRedYellowPalette(u16* palette, s32 n) {
     memset(palette, 0, n * 2);
     for (i = 0; i < segLen; i++) {
         for (j = 0; j < 5; j++) {
-            s32 r = colors[j][0] + i * (colors[j + 1][0] - colors[j][0]) / segLen;
-            s32 g = colors[j][1] + i * (colors[j + 1][1] - colors[j][1]) / segLen;
-            s32 b = colors[j][2] + i * (colors[j + 1][2] - colors[j][2]) / segLen;
+            u8 r = LerpColorChannel(colors[j][0], colors[j + 1][0], i, segLen);
+            u8 g = LerpColorChannel(colors[j][1], colors[j + 1][1], i, segLen);
+            u8 b = LerpColorChannel(colors[j][2], colors[j + 1][2], i, segLen);
             palette[i + j * segLen] = RGB565(r, g, b);
         }
     }
@@ -268,9 +272,9 @@ void AudioVisualizerRandomGradientPalette(u16* palette, s32 n) {
     memset(palette, 0, n * 2);
     for (i = 0; i < segLen; i++) {
         for (j = 0; j < 1; j++) {
-            s32 r = colors[j][0] + i * (colors[j + 1][0] - colors[j][0]) / segLen;
-            s32 g = colors[j][1] + i * (colors[j + 1][1] - colors[j][1]) / segLen;
-            s32 b = colors[j][2] + i * (colors[j + 1][2] - colors[j][2]) / segLen;
+            u8 r = LerpColorChannel(colors[j][0], colors[j + 1][0], i, segLen);
+            u8 g = LerpColorChannel(colors[j][1], colors[j + 1][1], i, segLen);
+            u8 b = LerpColorChannel(colors[j][2], colors[j + 1][2], i, segLen);
             palette[i + j * segLen] = RGB565(r, g, b);
         }
     }
@@ -290,9 +294,9 @@ void AudioVisualizerPurpleCyanPalette(u16* palette, s32 n) {
     memset(palette, 0, n * 2);
     for (i = 0; i < segLen; i++) {
         for (j = 0; j < 4; j++) {
-            s32 r = colors[j][0] + i * (colors[j + 1][0] - colors[j][0]) / segLen;
-            s32 g = colors[j][1] + i * (colors[j + 1][1] - colors[j][1]) / segLen;
-            s32 b = colors[j][2] + i * (colors[j + 1][2] - colors[j][2]) / segLen;
+            u8 r = LerpColorChannel(colors[j][0], colors[j + 1][0], i, segLen);
+            u8 g = LerpColorChannel(colors[j][1], colors[j + 1][1], i, segLen);
+            u8 b = LerpColorChannel(colors[j][2], colors[j + 1][2], i, segLen);
             palette[i + j * segLen] = RGB565(r, g, b);
         }
     }
@@ -1011,8 +1015,9 @@ void AudioVisualizerFree(void) {
     AudioVisualizerState = NULL;
 }
 
-// TODO: frame 8 bytes too small, which moves every r1 offset, and case 1 swaps r3 and r6 (pointer and sample).
-// Every other instruction matches. It reads n / 2 consecutive samples, not every second one.
+// TODO: case 1 swaps r3 and r6 (pointer and sample); every other instruction matches. Separate `left`/`right`
+// locals, `samples` as the pointer, a function-level `level` and `s16`/`int` types don't fix it.
+// It reads n / 2 consecutive samples, not every second one.
 void AudioSettingsComputeSpeakerLevels(s32 mode, u8* levels) {
     s32 sums[4];
     StereoSample* samples;
@@ -1033,7 +1038,8 @@ void AudioSettingsComputeSpeakerLevels(s32 mode, u8* levels) {
     case 0:
         s = samples;
         for (i = 0; i < n; i += 2) {
-            sums[2] += VIS_ABS((s->l + s->r) / 2);
+            s32 level = VIS_ABS((s->l + s->r) / 2);
+            sums[2] += level;
             s++;
         }
         levels[2] = sums[2] / n;
@@ -1041,8 +1047,10 @@ void AudioSettingsComputeSpeakerLevels(s32 mode, u8* levels) {
     case 1:
         s = samples;
         for (i = 0; i < n; i += 2) {
-            sums[1] += VIS_ABS(s->l);
-            sums[0] += VIS_ABS(s->r);
+            s32 level = VIS_ABS(s->l);
+            sums[1] += level;
+            level = VIS_ABS(s->r);
+            sums[0] += level;
             s++;
         }
         levels[1] = sums[1] / n;
