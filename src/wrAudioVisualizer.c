@@ -84,7 +84,7 @@ static void AudioVisualizerSetTexel(int x, int y, int color) {
         int tileY = y >> 2;
         int subX = x & 7;
         int subY = y & 3;
-        int offset = ((tileX + tileY * AudioVisualizerState->tilesX) << 5) + subX + (subY << 3);
+        int offset = ((tileX + tileY * AudioVisualizerState->tilesX) << 5) + (subY << 3) + subX;
         AudioVisualizerState->texture[offset] = color;
     }
 }
@@ -319,8 +319,10 @@ void AudioVisualizerLerpPalette(u16* from, u16* to, u16* out, s32 n, s32 step, s
     DCStoreRange(out, n * 2);
 }
 
-// TODO: 61 lines, 10 with registers masked: in the blur loop the original sums p[-1] + p[1] first, then the three
-// below; ours loads p[1] first and adds p[-1] last. Tried: every order of the five terms, rewrite_search.
+// TODO: registers only (16 lines, 2 with registers masked: one more saved register than the original). The original
+// adds subX + (tile << 5), then subY << 3, and stores with the texture as the stbx base; ours adds the texture in
+// before subY << 3, so the state pointer can't share r31 with it. In AudioVisualizerSetTexel, `offset = tile << 5;
+// offset += subX; offset += subY << 3;` gives the registers but the frame 8 too small, and costs the other callers.
 void AudioVisualizerUpdateFire(StereoSample* samples, s32 numSamples) {
     s32 width = AudioVisualizerState->width;
     s32 height = AudioVisualizerState->height;
@@ -342,8 +344,14 @@ void AudioVisualizerUpdateFire(StereoSample* samples, s32 numSamples) {
         row = &work[y * AudioVisualizerState->width];
         for (x = 1; x < width - 1; x++) {
             u8* p = &row[x];
-            u8* below = p + AudioVisualizerState->width;
-            v = (p[-1] + p[1] + below[-1] + below[1] + below[0]) / 5 - 1;
+            v = p[-1];
+            v += p[1];
+            p += AudioVisualizerState->width;
+            v += p[-1];
+            v += p[1];
+            v += p[0];
+            v /= 5;
+            v--;
             if (v < 0) {
                 v = 0;
             }
@@ -852,14 +860,13 @@ static void AudioVisualizerFFTToSamples(StereoSample* samples) {
     int i;
 
     for (i = 0; i < VIS_FFT_SIZE; i++) {
-        s16 l = 16384.0f + (fft[i].l.re - fft[i].l.im) * 0.5f;
-        s16 r = 16384.0f + (fft[i].r.re - fft[i].r.im) * 0.5f;
-        samples[i].l = l;
-        samples[i].r = r;
+        f32 l = fft[i].l.re - fft[i].l.im;
+        f32 r = fft[i].r.re - fft[i].r.im;
+        samples[i].l = 16384.0f + l / 2;
+        samples[i].r = 16384.0f + r / 2;
     }
 }
 
-// TODO: registers, and the frame is 8 too small; the original saves fewer registers and has a pointer to pos in r28
 void AudioVisualizerDraw(GXTexObj* mask, s32 x0, s32 y0, s32 x1, s32 y1, GXColor color, f32 u0, f32 v0, f32 u1,
                          f32 v1) {
     s16 pos[4][2] = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
@@ -868,11 +875,12 @@ void AudioVisualizerDraw(GXTexObj* mask, s32 x0, s32 y0, s32 x1, s32 y1, GXColor
     GXColor white = {0xFF, 0xFF, 0xFF, 0xFF};
     FFTStereoSample* fft;
     s32* table;
-    StereoSample* samples;
     s32 numBytes;
+    StereoSample* samples;
     int i;
     s32 w;
     s32 h;
+    PAD_STACK(8);
 
     if (AudioVisualizerState == NULL) {
         return;
@@ -970,14 +978,10 @@ void AudioVisualizerDraw(GXTexObj* mask, s32 x0, s32 y0, s32 x1, s32 y1, GXColor
         GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
         GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
         GXSetVtxDesc(GX_VA_TEX1, GX_DIRECT);
-        maskUv[0][0] = u0;
-        maskUv[0][1] = v0;
-        maskUv[1][0] = u1;
-        maskUv[1][1] = v0;
-        maskUv[2][0] = u1;
-        maskUv[2][1] = v1;
-        maskUv[3][0] = u0;
-        maskUv[3][1] = v1;
+        maskUv[0][0] = maskUv[3][0] = u0;
+        maskUv[0][1] = maskUv[1][1] = v0;
+        maskUv[1][0] = maskUv[2][0] = u1;
+        maskUv[2][1] = maskUv[3][1] = v1;
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
         for (i = 0; i < 4; i++) {
             GXPosition2s16(pos[i][0], pos[i][1]);
