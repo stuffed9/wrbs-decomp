@@ -97,7 +97,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | waveBG | WaveBG_DrawWaterMeshMaybe | 113 | struct | 39 | 0x458 | 2 | 2026-11-28 | improved |  | TODO in the source |
 | wave | WavePatchInit | 110 | struct | 39 | 0x948 | 2 | 2026-11-29 | improved |  | frame 0x18 short |
 | waveBG | WaveBGDrawVariantC | 89 | struct | 39 | 0xECC | 2 | 2026-11-28 | improved |  | TODO in the source |
-| wrCamera | GetFallenCamBehindDirMaybe | 41 | regs |  | 0x1A4 | 2 | 2026-11-29 | improved |  | registers only: out coloured like a temp |
 | wrAnimData | CopyAnimFromARAMToSRAM | 106 | struct | 45 | 0x2D4 | 2 | 2026-11-29 | improved |  | 8x unrolled loop scheduling, saved regs |
 | wrGroundTracks | UpdateJetSkiGroundTracks | 229 | struct | 45 | 0xB08 | 2 | 2026-11-29 | improved |  | address CSE, frame 0x10 big, regs |
 | wave | WavePatch_AddOceanHeights | 144 | struct | 46 | 0x400 | 2 | 2026-11-29 | improved |  | frame 8 short, tint scheduling |
@@ -225,6 +224,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrTutorial | SetupTutorialMenuScreenSprites | 14 | regs |  | 0x7F8 | 3 | 2026-11-29 | improved |  | registers only, r4/r5 around the hide loop |
 | wrWeather | DrawSunLensFlare | 15 | regs |  | 0x5A8 | 3 | 2026-11-29 | improved |  | registers only, first loop |
 | wrMainMenu | DrawWeatherSelectorFadeOut | 55 | struct | 29 | 0x648 | 3 | 2026-11-29 | improved |  | see TODO |
+| wrCamera | GetFallenCamBehindDirMaybe | 36 | regs |  | 0x1A4 | 3 | 2026-11-29 | improved |  | registers only: out above cam/follow, 2nd block f4/f5 |
 | wrAudioVisualizer | FFTStereo | 96 | struct | 40 | 0x284 | 3 | 2026-11-29 | improved |  | frame 0x18 short, float regs reversed |
 | wrStatus | UpdateStuntScoreNotifications | 67 | regs |  | 0x1B0 | 3 | 2026-11-29 | improved |  | registers only, structure exact |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 114 | struct | 67 | 0xA3C | 3 | 2026-11-29 | improved |  | see TODO |
