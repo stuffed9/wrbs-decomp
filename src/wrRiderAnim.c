@@ -266,13 +266,6 @@ void UpdateRiderAnimation(s32 playerId) {
     }
 }
 
-// TODO: nonmatching, 52 wrong lines (15 with registers masked). In the loops that set every requestedAnimMaybe,
-// the original loads the constant (li r0) in the preheaders of the unrolled loop and of its remainder, where ours
-// loads it once before the guard (li r4), and the first block copies JetSkis into js (mr). Tried: js in the for
-// initializer, indexing JetSkis[i] or js[i], js++ in the body, a while loop, js set before tied or at the top, a
-// block-scope js, a separate counter, other types for still and tied, and the permuter.
-// The s16 n local is what keeps NumHumanPlayers in one register across the loops (174 lines to 86), and the
-// PAD_STACK gives the frame and the Vec offsets (86 to 52).
 void PickFinishOrRetireAnimMaybe(JetSki* jetSki, s32 playerId) {
     BoneFrame* bone;
     Vec curSide;
@@ -281,7 +274,6 @@ void PickFinishOrRetireAnimMaybe(JetSki* jetSki, s32 playerId) {
     Vec dir;
     s32 still;
     s32 i;
-    JetSki* js;
     s8 tied;
     s8 allRetired;
     RiderAnim anim;
@@ -359,15 +351,8 @@ void PickFinishOrRetireAnimMaybe(JetSki* jetSki, s32 playerId) {
                 }
             }
             if (tied) {
-                js = JetSkis;
-                if (still) {
-                    for (i = 0; i < n; i++, js++) {
-                        js->requestedAnimMaybe = ANIM_CELEBRATE;
-                    }
-                } else {
-                    for (i = 0; i < n; i++, js++) {
-                        js->requestedAnimMaybe = ANIM_CELEBRATE_SMALL;
-                    }
+                for (i = 0; i < n; i++) {
+                    JetSkis[i].requestedAnimMaybe = still ? ANIM_CELEBRATE : ANIM_CELEBRATE_SMALL;
                 }
             } else {
                 if (RaceContexts[playerId].rank == 0) {
@@ -393,15 +378,8 @@ void PickFinishOrRetireAnimMaybe(JetSki* jetSki, s32 playerId) {
                 }
             }
             if (allRetired) {
-                js = JetSkis;
-                if (still) {
-                    for (i = 0; i < n; i++, js++) {
-                        js->requestedAnimMaybe = ANIM_CELEBRATE;
-                    }
-                } else {
-                    for (i = 0; i < n; i++, js++) {
-                        js->requestedAnimMaybe = ANIM_CELEBRATE_SMALL;
-                    }
+                for (i = 0; i < n; i++) {
+                    JetSkis[i].requestedAnimMaybe = still ? ANIM_CELEBRATE : ANIM_CELEBRATE_SMALL;
                 }
             } else {
                 for (i = 0; i < n; i++) {
