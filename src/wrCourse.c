@@ -54,10 +54,9 @@ s32 MaxDrawnSubMeshes;
 // The draw pass of a material, as the bits of its flags. A kind other than 0 or 1 keeps the old value of `pass`.
 #define GET_MATERIAL_PASS(pass, idx)                                                      if ((idx) < 0) {                                                                          pass = 0;                                                                         } else {                                                                                  Material* mat = scene->materialArray[idx];                                            s32 kind = MATERIAL_KIND(mat->header);                                                                                                                                      if (kind == 0) {                                                                          pass = mat->flags & 0x3000000;                                                    } else if (kind == 1) {                                                                   pass = ((AnimatedMaterial*)mat)->flags & 0x3000000;                               }                                                                                 }
 
-// TODO: 9 lines left (15 unmasked). In the remap loop the original builds name0 from j (`slwi r0, r26, 5; add`)
-// where ours copies names0: its strength reduction didn't see `li r26, 0` in the preheader; `j = 0` before the
-// outer loop and again at the end of its body gets the shift and add but hoists the li. At the end of the k loop
-// the original reloads k into r3 and compares before the pointer update.
+// TODO: 4 lines left (10 unmasked). At the end of the k loop the original reloads the spilled k into r3 and
+// compares before the pointer update; ours reloads into r0 and the scheduler moves it. Moving `s32 k` among the
+// counters, `++k`, `k <= 1`, `k != 2`, `u32 k`, an if/else for QvLoadMode didn't help.
 // The stack objects line up with the 0x48 bytes of padding, which nothing explains.
 void InitCourseNST(u8 course) {
     CourseEnvHeader* header;
@@ -201,7 +200,6 @@ void InitCourseNST(u8 course) {
             s32 j;
             char* names0;
             char* names1;
-            char* name0;
             char* name1;
 
             // The reflection scene's texture refs become indices into the course scene's, by name.
@@ -232,8 +230,7 @@ void InitCourseNST(u8 course) {
                 for (i = 0; i < scene1->numTextureRefs; i++) {
                     name1 = names1 + scene1->textureRefArray[i] * 0x20;
                     for (j = 0; j < scene0->numTextureRefs; j++) {
-                        name0 = names0 + j * 0x20;
-                        if (strcmp(name0, name1) == 0) {
+                        if (strcmp(names0 + j * 0x20, name1) == 0) {
                             scene1->textureRefArray[i] = j;
                             break;
                         }
@@ -408,15 +405,12 @@ void UpdateCourseSceneAndCulling(void) {
 #define MAX_ZERO(x) (~((x) >> 31) & (x))
 #define CLAMP_MAX(x, max) ((max) - MAX_ZERO((max) - (x)))
 
-// TODO: 3 lines left (7 unmasked): the operand order of `range += pass` (the original adds `pass * 4` first)
-// and of the portal cell index (the original adds the cell's x first). Writing the sum the other way round
-// changes nothing; an `s32 x` local for the cell's x gives the original's order but swaps x and z (r22, r23)
-// in any declaration order.
-// `range += pass` as its own statement is the only spelling tried that keeps a `range` register;
-// `pass + ...`, `.pass + pass` and `&...pass[pass]` are worse.
-// The 4 bytes of `_` sit above the arrays; which local they belong to is not found (not `visible`).
+// TODO: 1 line left (5 unmasked): the operand order of the portal cell index (the original adds the cell's x
+// first). Writing the sum the other way round or `z * 32` changes nothing; an `s32 x` local for the cell's x gives
+// the original's order but swaps x and z (r22, r23) in any declaration or statement order, also with x and z
+// shared with the first loop; `u8 x` and a `cell` pointer are worse.
+// The 4 bytes of `_` sit above the arrays; which local they belong to is not found (not `visible`, not `cam`).
 void DrawCourseGeometry(void) {
-    SubMeshRange* range;
     s32 count;
     Scene* scene;
     Camera* cam = &Cameras[PlayerWindowToRender];
@@ -499,11 +493,9 @@ void DrawCourseGeometry(void) {
                 s32 idx = objs[i];
 
                 if (idx != -1) {
-                    range = CourseObjPassRanges[sceneIdx][idx].pass;
-                    range += pass;
-                    count = range->count;
+                    count = CourseObjPassRanges[sceneIdx][idx].pass[pass].count;
                     if (count != 0) {
-                        DrawQvGeomSubMeshRangeSorted(scene->objectPtrArray[idx], range->first, count);
+                        DrawQvGeomSubMeshRangeSorted(scene->objectPtrArray[idx], CourseObjPassRanges[sceneIdx][idx].pass[pass].first, count);
                         total += count;
                     }
                 }
@@ -515,11 +507,9 @@ void DrawCourseGeometry(void) {
                     s32 idx = portalObjs[i];
 
                     if (idx != -1) {
-                        range = CourseObjPassRanges[sceneIdx][idx].pass;
-                        range += pass;
-                        count = range->count;
+                        count = CourseObjPassRanges[sceneIdx][idx].pass[pass].count;
                         if (count != 0) {
-                            DrawQvGeomSubMeshRangeSorted(scene->objectPtrArray[idx], range->first, count);
+                            DrawQvGeomSubMeshRangeSorted(scene->objectPtrArray[idx], CourseObjPassRanges[sceneIdx][idx].pass[pass].first, count);
                             total += count;
                         }
                     }
@@ -604,8 +594,10 @@ static u8 SpriteFallbackTexture[32] ATTRIBUTE_ALIGN(32) = {
     0x00, 0x00, 0xF8, 0x40, 0x00, 0x00, 0x86, 0x20, 0x00, 0x00, 0x42, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-// TODO: 2 lines left (4 unmasked). In the second loop the original reads refs[i] with `add; lwz` (ours `lwzx`);
-// &refs[i], refs + i, no refs, refs in the if, s32 refs, no `ref` local didn't help.
+// TODO: 7 lines left (9 unmasked), registers only: in the second loop remap[i] and refs are in r3 and r4 the
+// other way round. The `ref` pointer gives the original's `add; lwz` (`refs[i]` read directly gave `lwzx`, 2 lines
+// but with an instruction wrong); refs must be read before the `if`. Moving refs or ref to function level in any
+// declaration position, `remap[i]` in a local, and the permuter (only an extra pointer copy) didn't help.
 void SpriteInit(void) {
     s32 numTexObjs;
     Scene* scene;
@@ -662,12 +654,12 @@ void SpriteInit(void) {
             u32* refs = scene->textureRefArray;
 
             if (remap[i] >= 0) {
-                s32 ref = refs[i];
+                u32* ref = &refs[i];
 
-                if (ref < 0) {
+                if ((s32)*ref < 0) {
                     GXInitTexObj(&SpriteTexObjs[k][remap[i]], SpriteFallbackTexture, 8, 8, GX_TF_I4, GX_CLAMP, GX_CLAMP, GX_FALSE);
                 } else {
-                    TEXGetGXTexObjFromPalette(CourseSceneQvStruct[k].texPalette, &SpriteTexObjs[k][remap[i]], ref);
+                    TEXGetGXTexObjFromPalette(CourseSceneQvStruct[k].texPalette, &SpriteTexObjs[k][remap[i]], *ref);
                     GXInitTexObj(&SpriteTexObjs[k][remap[i]], GXGetTexObjData(&SpriteTexObjs[k][remap[i]]),
                                  GXGetTexObjWidth(&SpriteTexObjs[k][remap[i]]), GXGetTexObjHeight(&SpriteTexObjs[k][remap[i]]),
                                  GXGetTexObjFmt(&SpriteTexObjs[k][remap[i]]), GX_CLAMP, GX_CLAMP,
@@ -727,12 +719,24 @@ static QuadDisplayList SpriteQuadDLs[2] = {
     { SpriteQuadDL1, 0x40 },
 };
 
-// TODO: 12 lines left (30 unmasked): the sqrtf temp at 0x8 where the original's is at 0x14, with 12 bytes under it
-// (PAD_STACK in a later block, or a function-level array instead, stays above it), and the float registers of
-// the distance scale: the original keeps dist2 in dx*dx's f3 and scale in f4 from the u16 conversion on.
-// No dist2 local, scale or dist2 at function level, `scale *= scale; scale /= dist2;` changed nothing.
-// Other splits of the 0x30 padding moved the frame.
-// The stack objects line up with the padding, which nothing explains.
+// How much a sprite grows with its distance. fabricated: it gives the 12 bytes under the sqrtf slot, which only an
+// inline expanded after the sqrtf can make.
+static inline f32 SpriteGrowFactor(u16 depth, f32 dist2) {
+    f32 scale = depth;
+
+    scale = scale * scale / dist2;
+    scale *= scale;
+    scale *= scale;
+    scale *= scale;
+    scale *= scale;
+    return scale;
+}
+
+// TODO: 10 lines left (28 unmasked), registers only: the float registers of the distance scale. The original
+// keeps dist2 in dx*dx's f3 and the scale in f4 from the u16 conversion on; ours has dist2 in f4. No dist2 local,
+// dist2 declared first, `scale *= scale; scale /= dist2;`, the level as a local or as a helper parameter, other
+// parameter orders didn't help; `scale / dist2 * scale` gives the original's registers but divides first.
+// The rest of the padding (0x18 bytes above the arrays, 0xC between the sqrtf slot and the Vecs) is unexplained.
 void DrawSprites(void) {
     s32 j;
     s32 m;
@@ -761,7 +765,7 @@ void DrawSprites(void) {
     f32 len;
     f32 w;
     f32 h;
-    PAD_STACK(0x18);
+    PAD_STACK(0xC);
 
     list = SpriteLists[IsDrawingReflection == 0 ? 0 : 1];
     if (list == NULL) {
@@ -876,14 +880,8 @@ void DrawSprites(void) {
             f32 dist2 = dx * dx + dz * dz;
 
             if (dist2 > 1.0f) {
-                f32 scale = (f32)depths[i];
+                f32 scale = 1.0f + ((e->flags & 0x60) >> 5) * SpriteGrowFactor(depths[i], dist2);
 
-                scale = scale * scale / dist2;
-                scale *= scale;
-                scale *= scale;
-                scale *= scale;
-                scale *= scale;
-                scale = 1.0f + ((e->flags & 0x60) >> 5) * scale;
                 w *= scale;
                 h *= scale;
             }
