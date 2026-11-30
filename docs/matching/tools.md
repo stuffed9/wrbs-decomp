@@ -136,6 +136,7 @@ Solved cases, from a reversal to the source (measured only; one line each, with 
 - `sched` of a counted loop's `li` (for `mtctr`) issued first before colouring, with `--greedy` stuck after it: the loop stepped a pointer at the end of its body, `link++;`, instead of indexing `links[i]` (InitRiderJointLinks, 9 to 0; [loop-pointer-steps.md](loop-pointer-steps.md)).
 - `cse` of an inlined `s8` parameter's conversion to `int` (`(s32)@232`), shared by its two uses, with the original computing it again: the helper took the byte as an `int` parameter, so the conversion happens once at the call (AdpDecodeStereo's `AdpDecodeNibble(..., int header, ...)`, 79 to 43, registers only).
 - `bcopy` of the copy of a call's result (`MR rN, r3`), which the original keeps, only registers wrong: the result was a named local, `nearest = FindNearestBuoy(...); next = nearest; next++;` (GetFallenCamBehindDirMaybe, 36 to 15 and to 0 with the float fix; [regalloc-parameters.md](regalloc-parameters.md)).
+- `cse` of a global's mask (`WaveBGStateFlags & 0xFF00`) from an `if` into the `switch` after it, with the original computing it again: the original read the global into a local once, `flags = WaveBGStateFlags;`, and masked the local in both (WaveBGUpdateProgressiveScanPrompt, 4 to 0; [loads-stores-cse.md](loads-stores-cse.md), What MWCC keeps).
 
 ## Data and libraries
 

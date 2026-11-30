@@ -105,6 +105,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   With `u16 held = jetSki->input.held;` (or any other type) MWCC recomputed the `rlwinm.` in the second `if`.
   Seen here: `if ((jetSki->input.held & PAD_BUTTON_X) && ...) { ... return; } if ((jetSki->input.held & PAD_BUTTON_X) && ...)` (UpdateLookAtNearestRacerMaybe, ComputeRiderLeanPoseBlendMaybe).
   When the original keeps one bit in a register and tests the other bits of the same `held` again with fresh `rlwinm.`s, the kept bit was a local of its own: `held = jetSki->input.held; pressedB = held & PAD_BUTTON_B;` (RiderUpdateNormal).
+  The reverse holds for a global: one load, a mask in an `if` and the same mask computed again for a `switch` from that load's register, where ours reuses the first mask, is a local copy of the global.
+  Seen here: `flags = WaveBGStateFlags; if (!(flags & 0xFF00) && ...) ... switch (flags & 0xFF00)` (WaveBGUpdateProgressiveScanPrompt, 4 to 0; `mwcc_whatif.py` named the CSE).
 - **A ternary that tests a local and writes its result into the local's register, with no `mr`, reads the field again in its arm.**
   Seen here: with `anim = jetSki->anim;`, `IS_TRACKED_RIDER_ANIM(anim) ? jetSki->anim : ANIM_JANKY` (the macro `JETSKI_ANIM_LAST_FRAME`) matched CheckJetSkiCrash and nine rider state functions in wrRiderPlayer, wrRiderCpu and wrRiderReward.
   The field in the arm is CSE'd to `anim`'s register, where `? anim :` copies `anim` first, and `jetSki->anim` in the test loads the field again.
