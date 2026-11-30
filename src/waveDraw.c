@@ -893,6 +893,8 @@ static inline f32 ClampAbs(f32 x, f32 max) {
 // original's order of the nrm.x/nrm.z divides; declaring i before n gave the GPRs. Tried for the clamp: an if
 // with returns, nested ternaries, if/else, a CopySign inline, a pointer parameter, locals in ClampAbs (an ABS
 // local that takes the ternary, a result local), `x >= 0.0f ? max : -max`, the clamp written out without ClampAbs.
+// mwcc_whatif's closest single decision keeps the copy of the setup's PlayerWindowToRender for the loop's
+// Cameras[PlayerWindowToRender].currentFov (157 wrong lines, 97 masked); the others are scheduler picks.
 void WavePatch_ComputeWaterReflectionTexCoords(WavePatch* patch) {
     Vec cam;
     f32 nearZ;
