@@ -1040,7 +1040,9 @@ void AssignCpuCharacters(s32 numHumans) {
 // doesn't here. No declaration order or creation order gives it (mwcc_explain), mwcc_whatif finds no decision,
 // rewrite_search nothing. The local declared after tries, or in the loop body, changes the code (92 wrong lines);
 // an s32/u8 local (91), an inMode local too (14), a local for champCourseRaced[course] (same or worse), s32 course or
-// swapped declarations (no change).
+// swapped declarations (no change); no local, the test of inDifficulty first (57, 71), nested ifs or a for loop
+// (no change). An edge between inDifficulty and the address of its own load (mwcc_explain --replay "link") gives
+// every register, so the address outlives the load in the original, or inDifficulty is live before it is set.
 s32 CourseSelectCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;
     s8 inDifficulty;
@@ -1831,13 +1833,12 @@ static inline u32 MenuPulseColor(void) {
     return color;
 }
 
-// TODO: frame-only, 0x10 bytes short, and the missing bytes are above ghostX/ghostY. MenuPulseColor at any two of
-// the six sites gives the frame but puts its temps below the ghost arrays (8 lines); at all six the frame is 0x20 too big.
 // The items of the open submenu, below the game mode's icon: gray when locked, pulsing when selected.
 // The time attack submenu shows the ghost icon next to the difficulty of the loaded ghost.
 void MainMenuSubmenuDraw(void) {
     s32 i;
     s32 y;
+    s32 r, g, b;
 
     switch (GameKind.kind) {
     case 0:
@@ -1846,10 +1847,10 @@ void MainMenuSubmenuDraw(void) {
             if (MainMenuSubmenuItemEnabled[i] == 0) {
                 CurrentMenuSpritePtr->color1 = 0x808080FF;
             } else if (SubmenuSelection == i) {
-                CurrentMenuSpritePtr->color1 =
-                    ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
-                    ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
-                    ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+                r = 255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
+                g = 200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
+                b = 0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
+                CurrentMenuSpritePtr->color1 = (r << 24) | (g << 16) | (b << 8) | 0xFF;
             } else {
                 CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
             }
@@ -1863,10 +1864,10 @@ void MainMenuSubmenuDraw(void) {
             if (MainMenuSubmenuItemEnabled[i] == 0) {
                 CurrentMenuSpritePtr->color1 = 0x808080FF;
             } else if (SubmenuSelection == i) {
-                CurrentMenuSpritePtr->color1 =
-                    ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
-                    ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
-                    ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+                r = 255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
+                g = 200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
+                b = 0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
+                CurrentMenuSpritePtr->color1 = (r << 24) | (g << 16) | (b << 8) | 0xFF;
             } else {
                 CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
             }
@@ -1880,10 +1881,10 @@ void MainMenuSubmenuDraw(void) {
             if (MainMenuSubmenuItemEnabled[i] == 0) {
                 CurrentMenuSpritePtr->color1 = 0x808080FF;
             } else if (SubmenuSelection == i) {
-                CurrentMenuSpritePtr->color1 =
-                    ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
-                    ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
-                    ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+                r = 255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
+                g = 200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
+                b = 0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
+                CurrentMenuSpritePtr->color1 = (r << 24) | (g << 16) | (b << 8) | 0xFF;
             } else {
                 CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
             }
@@ -1910,10 +1911,10 @@ void MainMenuSubmenuDraw(void) {
             if (MainMenuSubmenuItemEnabled[i] == 0) {
                 CurrentMenuSpritePtr->color1 = 0x808080FF;
             } else if (SubmenuSelection == i) {
-                CurrentMenuSpritePtr->color1 =
-                    ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
-                    ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
-                    ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+                r = 255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
+                g = 200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
+                b = 0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
+                CurrentMenuSpritePtr->color1 = (r << 24) | (g << 16) | (b << 8) | 0xFF;
             } else {
                 CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
             }
@@ -1928,10 +1929,10 @@ void MainMenuSubmenuDraw(void) {
                 if (MainMenuSubmenuItemEnabled[i] == 0) {
                     CurrentMenuSpritePtr->color1 = 0x808080FF;
                 } else if (SubmenuSelection == i) {
-                    CurrentMenuSpritePtr->color1 =
-                        ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
-                        ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
-                        ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+                    r = 255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
+                    g = 200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
+                    b = 0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
+                    CurrentMenuSpritePtr->color1 = (r << 24) | (g << 16) | (b << 8) | 0xFF;
                 } else {
                     CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
                 }
@@ -1943,10 +1944,10 @@ void MainMenuSubmenuDraw(void) {
                 if (MainMenuSubmenuItemEnabled[i] == 0) {
                     CurrentMenuSpritePtr->color1 = 0x808080FF;
                 } else if (SubmenuSelection == i) {
-                    CurrentMenuSpritePtr->color1 =
-                        ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
-                        ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
-                        ((s32)(0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 8) | 0xFF;
+                    r = 255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
+                    g = 200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
+                    b = 0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
+                    CurrentMenuSpritePtr->color1 = (r << 24) | (g << 16) | (b << 8) | 0xFF;
                 } else {
                     CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
                 }
@@ -5410,6 +5411,8 @@ void DrawStuntModeCourseSelectBestRecord(void) {
 // TODO: 5 lines off (2 with registers masked): in the second loop's setup the original issues the `lis` of
 // 0x166782FF before iconX = 118; the orders of the setup statements and mwcc_whatif found nothing.
 // `u8 _[4]` stands for an unused 4-byte local that the original has above `waves`, like the two fade variants.
+// A `u32 color` there, assigned the pulse color and then stored to color1, fills it too (same count, here and in
+// the fade-out), but nothing else points to it.
 // The championship's day table: one row per race with its weather, the points of the races run so far, the
 // selected race's waves and title, the total and the points needed to qualify.
 void DrawChampionshipDayWeatherTable(void) {
@@ -8731,16 +8734,23 @@ void RecordsDrawCourseTitle(void) {
     CurrentMenuSpritePtr->alpha = 255;
 }
 
+// fabricated: the records screens' frames have room for its record pointer and its named result in each call.
+// The weather type of a record of the course selected in the records menu.
+static inline s16 RecordsWeatherType(TimeRecord* record) {
+    s16 type = CourseVariantFiles[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
+                                 [(s16)record->weather]
+                                     .weatherType;
+    return type;
+}
+
 // The three best times of the selected course and difficulty, then the best lap: character, initials, time, place and weather.
 // The hard best lap tests the first course's record for "no record" (BestLapRecordsHard[0]) and draws sprite 29 under the character, as in the original.
 void RecordsDrawTimeAttack(void) {
     CourseSelectDifficultyState* state = &CourseSelectStates[RecordsDifficulty];
-    char str[64]; // unused, needed for the stack frame size
-    s8 glyphs[64]; // unused, needed for the stack frame size
+    char str[64]; // unused, needed for the stack frame size (RecordsDrawStuntScores has the same buffer)
     s16 i;
     s16 weather;
     s16 hasRecord;
-    s16 width; // unused, needed for the stack frame size
 
     SetFont(0);
     for (i = 0; i < 3; i++) {
@@ -8758,9 +8768,7 @@ void RecordsDrawTimeAttack(void) {
                 DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
                 DrawText(391, RecordsRowTextY[i], -1, BestTimeRecordsNormal[CourseMenuOrder[state->courseSelection]][i].name);
                 DrawRaceTime(445, RecordsRowTextY[i], BestTimeRecordsNormal[CourseMenuOrder[state->courseSelection]][i].timeMs, -1, 0);
-                weather = CourseVariantFiles[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
-                                      [(s16)BestTimeRecordsNormal[CourseMenuOrder[state->courseSelection]][i].weather]
-                                          .weatherType;
+                weather = RecordsWeatherType(&BestTimeRecordsNormal[CourseMenuOrder[state->courseSelection]][i]);
             }
             break;
         case 1:
@@ -8775,9 +8783,7 @@ void RecordsDrawTimeAttack(void) {
                 DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
                 DrawText(391, RecordsRowTextY[i], -1, BestTimeRecordsHard[CourseMenuOrder[state->courseSelection]][i].name);
                 DrawRaceTime(445, RecordsRowTextY[i], BestTimeRecordsHard[CourseMenuOrder[state->courseSelection]][i].timeMs, -1, 0);
-                weather = CourseVariantFiles[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
-                                      [(s16)BestTimeRecordsHard[CourseMenuOrder[state->courseSelection]][i].weather]
-                                          .weatherType;
+                weather = RecordsWeatherType(&BestTimeRecordsHard[CourseMenuOrder[state->courseSelection]][i]);
             }
             break;
         case 2:
@@ -8792,9 +8798,7 @@ void RecordsDrawTimeAttack(void) {
                 DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
                 DrawText(391, RecordsRowTextY[i], -1, BestTimeRecordsExpert[CourseMenuOrder[state->courseSelection]][i].name);
                 DrawRaceTime(445, RecordsRowTextY[i], BestTimeRecordsExpert[CourseMenuOrder[state->courseSelection]][i].timeMs, -1, 0);
-                weather = CourseVariantFiles[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
-                                      [(s16)BestTimeRecordsExpert[CourseMenuOrder[state->courseSelection]][i].weather]
-                                          .weatherType;
+                weather = RecordsWeatherType(&BestTimeRecordsExpert[CourseMenuOrder[state->courseSelection]][i]);
             }
             break;
         }
@@ -8820,9 +8824,7 @@ void RecordsDrawTimeAttack(void) {
             DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
             DrawText(391, RecordsRowTextY[i], -1, BestLapRecordsNormal[CourseMenuOrder[state->courseSelection]].name);
             DrawRaceTime(445, RecordsRowTextY[i], BestLapRecordsNormal[CourseMenuOrder[state->courseSelection]].timeMs, -1, 0);
-            weather = CourseVariantFiles[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
-                                  [(s16)BestLapRecordsNormal[CourseMenuOrder[state->courseSelection]].weather]
-                                      .weatherType;
+            weather = RecordsWeatherType(&BestLapRecordsNormal[CourseMenuOrder[state->courseSelection]]);
         }
         break;
     case 1:
@@ -8839,9 +8841,7 @@ void RecordsDrawTimeAttack(void) {
             DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
             DrawText(391, RecordsRowTextY[i], -1, BestLapRecordsHard[CourseMenuOrder[state->courseSelection]].name);
             DrawRaceTime(445, RecordsRowTextY[i], BestLapRecordsHard[CourseMenuOrder[state->courseSelection]].timeMs, -1, 0);
-            weather = CourseVariantFiles[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
-                                  [(s16)BestLapRecordsHard[CourseMenuOrder[state->courseSelection]].weather]
-                                      .weatherType;
+            weather = RecordsWeatherType(&BestLapRecordsHard[CourseMenuOrder[state->courseSelection]]);
         }
         break;
     case 2:
@@ -8856,9 +8856,7 @@ void RecordsDrawTimeAttack(void) {
             DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
             DrawText(391, RecordsRowTextY[i], -1, BestLapRecordsExpert[CourseMenuOrder[state->courseSelection]].name);
             DrawRaceTime(445, RecordsRowTextY[i], BestLapRecordsExpert[CourseMenuOrder[state->courseSelection]].timeMs, -1, 0);
-            weather = CourseVariantFiles[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
-                                  [(s16)BestLapRecordsExpert[CourseMenuOrder[state->courseSelection]].weather]
-                                      .weatherType;
+            weather = RecordsWeatherType(&BestLapRecordsExpert[CourseMenuOrder[state->courseSelection]]);
         }
         break;
     }
@@ -8868,7 +8866,6 @@ void RecordsDrawTimeAttack(void) {
     }
 }
 
-// TODO: frame-only, 0x28 bytes short (both the 8 and the 0x20 are unexplained).
 // The three best stunt scores of the selected course and difficulty: character, initials, score, place and weather.
 void RecordsDrawStuntScores(void) {
     CourseSelectDifficultyState* state = &CourseSelectStates[RecordsDifficulty];
@@ -8901,9 +8898,7 @@ void RecordsDrawStuntScores(void) {
                 width = GetGlyphStringWidth(glyphs) + 5;
                 CurrentMenuSpritePtr->descriptor = 32;
                 DrawSpriteUntinted(CurrentMenuSpritePtr, width + 445, RecordsRowTextY[i]);
-                weather = CourseVariantFiles[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
-                                      [(s16)StuntRecordsNormal[CourseMenuOrder[state->courseSelection]][i].weather]
-                                          .weatherType;
+                weather = RecordsWeatherType(&StuntRecordsNormal[CourseMenuOrder[state->courseSelection]][i]);
             }
             break;
         case 1:
@@ -8924,9 +8919,7 @@ void RecordsDrawStuntScores(void) {
                 width = GetGlyphStringWidth(glyphs) + 5;
                 CurrentMenuSpritePtr->descriptor = 32;
                 DrawSpriteUntinted(CurrentMenuSpritePtr, width + 445, RecordsRowTextY[i]);
-                weather = CourseVariantFiles[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
-                                      [(s16)StuntRecordsHard[CourseMenuOrder[state->courseSelection]][i].weather]
-                                          .weatherType;
+                weather = RecordsWeatherType(&StuntRecordsHard[CourseMenuOrder[state->courseSelection]][i]);
             }
             break;
         case 2:
@@ -8947,9 +8940,7 @@ void RecordsDrawStuntScores(void) {
                 width = GetGlyphStringWidth(glyphs) + 5;
                 CurrentMenuSpritePtr->descriptor = 32;
                 DrawSpriteUntinted(CurrentMenuSpritePtr, width + 445, RecordsRowTextY[i]);
-                weather = CourseVariantFiles[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
-                                      [(s16)StuntRecordsExpert[CourseMenuOrder[state->courseSelection]][i].weather]
-                                          .weatherType;
+                weather = RecordsWeatherType(&StuntRecordsExpert[CourseMenuOrder[state->courseSelection]][i]);
             }
             break;
         }

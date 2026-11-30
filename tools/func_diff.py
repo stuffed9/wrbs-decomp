@@ -16,7 +16,8 @@ import subprocess
 import sys
 
 BUILD = os.path.join("build", "GWRE01")
-SYMBOL = re.compile(r'("[^"]*"|[\w.$]+)(@ha|@l|@sda21)')
+# A symbol with an offset (`lbl_806938DC+0x4@sda21`) keeps the offset: `SYM+0x4@sda21`.
+SYMBOL = re.compile(r'("[^"]*"|[\w.$]+)(\+0x[0-9a-fA-F]+)?(@ha|@l|@sda21)')
 
 
 def read_function(path, fn):
@@ -45,7 +46,7 @@ def read_function(path, fn):
 
 
 def mask(lines):
-    return [SYMBOL.sub(r"SYM\2", l) for l in lines]
+    return [SYMBOL.sub(r"SYM\2\3", l) for l in lines]
 
 
 def wrong_lines(orig, ours):
