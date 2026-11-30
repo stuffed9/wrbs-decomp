@@ -63,6 +63,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: five `static Vec`s where we had `Vec lbl_8025ACE8[5]`, normalized one after the other (InitReplayCameraShotsMaybe_800253d4, 51 wrong lines to 14; the camera modes that read them still matched).
   The same goes for an element's address passed to a call after stores to its fields, `a[2].x = ...; f(&a[2]);`: the IR optimizer reuses the stores' `&a + 56` for the argument, which only moves a few instructions (`tools/mwcc_whatif.py` lists it as a `cse` of `&a + 56`).
   Seen here: `CpuSegment2D CpuNodeSegments[4]` was four statics (CpuUpdateNodeLineDistancesAndDirections, 4 wrong lines to 0).
+  A struct of four named `CpuSegment2D` members does no better than the array (4 wrong lines): `&s.b` is a CSE candidate like `&a[2]`.
   To test for it, give one use a differently typed index (`a[2u]`, `a[(s16)2]`) for one build: the CSE needs both constants of the same type, so if that matches, the element is a separate object.
 - **A 4-byte object inside a `.bss` pool is a member of a bigger object.**
   Objects of 8 bytes or less go to `.sbss`, so scalars at offsets like `0x80C0`, `0x80C4`, ... of wave.c's pool can't be separate variables; they are in a struct for now (`OceanRippleSim`), whose exact extent is a guess.

@@ -63,7 +63,8 @@ Reference decomps use other MWCC versions and C++: take source-level facts from 
 
 **Structs and object boundaries.** Without a map, the data symbols that dtk found and their sizes are guesses too.
 A struct is required when the code needs it: an index scaled by the element size, a pointer read at many offsets, a block copy or a pass by value, an allocation of its size, or a pointer that steps from one object into the next (see `docs/matching/pooling.md`).
-Statics read at constant offsets from a pooled base compile the same as one struct, several arrays or separate variables, so there the choice is readability.
+Statics read at constant offsets from a pooled base usually compile the same as one struct, several arrays or separate variables, so there the choice is readability.
+The exception is an address that the IR optimizer can reuse: `&a[2]` or `&s.b` after stores to its fields is a common subexpression, and the address of a separate object is not (see `docs/matching/pooling.md`).
 A fabricated struct is fine there when its members belong together and the code reads better with it, like a table of per-course settings: mark it `// fabricated`, like an invented helper.
 Don't make one only to cover an address range: a struct of unrelated members, or one that needs a member for padding or an unreferenced word, is worse than separate objects.
 Check the data with `tools/check_unit_data.py`; a zero word at the end of a section can be alignment padding, not an object.
