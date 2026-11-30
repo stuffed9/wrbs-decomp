@@ -26,6 +26,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A short-lived pointer local can be wrong even when every load matches**: indexing `RaceContexts[racer].field` and `PadStatus[...]` at each use let the compiler share the address (PlayerControlJetSki).
 - **A loop pointer and counter in each other's registers, with the same setup (`addi rP, rB, off; li rI, 0`), can be `p = &Array[i];` at the top of the body instead of `p = Array;` and `p++`.**
   Seen here: `n = &StuntScoreNotifications[player][i];` (DrawStuntScoreNotifications); three loops of NameEntryUpdate.
+  It can also show as the pointer coloured after the loop's hoisted CSE temps instead of before them (`mwcc_explain.py`'s creation order search says the original had no named local there): the address set in the body is strength-reduced into a temp, and the named local is copy-propagated away.
+  Seen here: the same `n` in UpdateStuntScoreNotifications, in `r3` before four hoisted score pointers, where `n = StuntScoreNotifications[player];` and `n++` put it in `r8` after them (67 wrong lines to 0).
 - **A row pointer indexed by the counter, `row[x] = f(x, y);`, vs a pointer that walks, `*out++ = ...`**: the same loop, but the indexed form puts the pointer in the register of the row's base (AudioVisualizerCopyTextureToWork, UpdateBlurWaveform).
 - **The same `addi rB, rJ, offset` twice in one function can be two pointer locals to the same array** (ReseedHullIfMisoriented: `p = jetSki->hullPoints` for the tests, `q = jetSki->hullPoints` for the loop).
 - **Two pointer locals in `r6`/`r7` where ours has `r4`/`r5`, and the float loads of other vectors coloured or scheduled differently, mean those vectors were read through pointer locals too.**

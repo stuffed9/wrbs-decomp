@@ -2189,11 +2189,9 @@ void DrawClassificationRaceTime(s32 timeMs, s32 x, s32 y, BOOL highlight) {
 
 // The end of race classification of the championship: each racer's head icon pops into its row in finishing order,
 // then its total time is shown.
-// TODO: registers: `i` is in r24 here and r23 in the original, and the last loop swaps `i` and `x`; declaration orders,
-// `x = i = 0` and the order of the steps don't fix it. Neither do a separate x local for either loop, `x = 0;`
-// before the loop, or `j` as the first loop's counter; rewrite_search finds nothing (0 with registers masked).
 void DrawChampionshipRaceEndClassificationHUD(void) {
     char str[32]; // TODO: the size is a guess from the frame
+    s32 player;
     s32 i;
     s32 j;
     u32 color;
@@ -2207,12 +2205,12 @@ void DrawChampionshipRaceEndClassificationHUD(void) {
     lbl_806918CA += 50;
     lbl_806918CA = lbl_806918CA > 255 ? 255 : lbl_806918CA;
     MenuFadeAlpha = lbl_806918CA;
-    for (i = 0; i < 8; i++) {
-        if (RaceContexts[i].raceFinished && ClassificationIconPopFrame[RaceContexts[i].rank] > 0) {
-            HeadIconSpritePtr->descriptor = JetSkis[i].character;
-            scale = 1.3f + ClassificationIconPopScale[ClassificationIconPopFrame[RaceContexts[i].rank]];
-            DrawSpriteScaledCentered(HeadIconSpritePtr, RaceContexts[i].rank * 25 + 154,
-                                     ClassificationSlotPositions[RaceContexts[i].rank].y, scale, scale);
+    for (player = 0; player < 8; player++) {
+        if (RaceContexts[player].raceFinished && ClassificationIconPopFrame[RaceContexts[player].rank] > 0) {
+            HeadIconSpritePtr->descriptor = JetSkis[player].character;
+            scale = 1.3f + ClassificationIconPopScale[ClassificationIconPopFrame[RaceContexts[player].rank]];
+            DrawSpriteScaledCentered(HeadIconSpritePtr, RaceContexts[player].rank * 25 + 154,
+                                     ClassificationSlotPositions[RaceContexts[player].rank].y, scale, scale);
         }
     }
     for (i = x = 0; i < 8; i++, x += 25) {
@@ -3032,15 +3030,13 @@ void DrawStuntScoreNotifications(s16 player, s16 x, s16 y) {
     }
 }
 
-// TODO: registers only: the original has `n` in r3, coloured before the four hoisted score pointers (r4 to r7);
-// here it is r8 and they are r3 to r6. Tried: every switch case order, the total score update after the switch
-// (both worse), `n` assigned in the `for` or as a statement, indexing `StuntScoreNotifications[player][i]`
-// instead of `n`, `i++, n++`, and every declaration order.
+// Moves the score popups of player `player`, and adds the points of each expired one to the player's scores.
 void UpdateStuntScoreNotifications(s16 player) {
     s16 i;
-    StuntScoreNotification* n = StuntScoreNotifications[player];
+    StuntScoreNotification* n;
 
-    for (i = 0; i < 4; n++, i++) {
+    for (i = 0; i < 4; i++) {
+        n = &StuntScoreNotifications[player][i];
         if (n->kind == 0) {
             continue;
         }
@@ -3533,14 +3529,12 @@ void DrawMultiplayerHUDs(void) {
 // Checks whether each human player goes the wrong way (facing back along the course: red arrow) or misses a buoy
 // (heading to a buoy that isn't one of the last two passed: green arrow), and places the 3D arrow that points to the
 // next buoy in front of the player's camera.
-// TODO: 15 lines. The original tests nextBuoy with `cmpwi`, not `extsh.` (`(s32)ctx->nextBuoy != 0` gives it, 13),
-// and in the plane test of `nearest` its f0-f3 rotate (indexing, as in the plane test of buoy 0, fixed its GPRs; an
-// inline for the plane distance breaks the frame). An inline helper for the wraps breaks the frame too.
-// TODO: the three wraps written as `prev = ctx->nextBuoy - 1; prev = ctx->nextBuoy != 0 ? prev : NumBuoys - 1;`
-// (the same for `prev2`) and `nearest = --nearest >= 0 ? nearest : NumBuoys - 1;` gave the original's `subi` before
-// the branch and `subic.` on `nearest` (8 wrong lines when the if/else gave 18), but `x = cond ? x : y` and a double
-// modification are not plausible source: find a plainer spelling. Plain ternaries, `if (prev < 0)` and
-// `if (--nearest < 0)` are worse.
+// TODO: 9 lines, all in the wraps of `prev` and `prev2`: the original computes `ctx->nextBuoy - 1` (and `prev - 1`)
+// before the test, into a temp that it copies on the nonzero path, and tests nextBuoy with `cmpwi`, not `extsh.`.
+// It matches with `prev = ctx->nextBuoy - 1; prev = (s32)ctx->nextBuoy != 0 ? prev : NumBuoys - 1;` and
+// `prev2 = prev - 1; prev2 = prev != 0 ? prev2 : NumBuoys - 1;` (1 line without the cast), but the cast is
+// pointless and the condition isn't on the variable kept: find a plainer spelling. `if (ctx->nextBuoy == 0)` after
+// the subtraction, `prev < 0`, `prev != -1`, plain ternaries and inline helpers are worse.
 void UpdateWrongWayArrow(void) {
     s32 i;
     s32 j;
@@ -3552,7 +3546,6 @@ void UpdateWrongWayArrow(void) {
     f32 best;
     f32 angle;
     RaceContext* ctx;
-    JetSki* jetski;
     Buoy* buoy;
     Vec d;
     Vec fwd;
@@ -3565,7 +3558,6 @@ void UpdateWrongWayArrow(void) {
     fwd.y = 0.0f;
     for (i = 0; i < NumHumanPlayers; i++) {
         ctx = &RaceContexts[i];
-        jetski = &JetSkis[i];
         wrong = 0;
         if (ctx->raceFinished || ctx->retireStatus) {
             continue;
@@ -3581,17 +3573,17 @@ void UpdateWrongWayArrow(void) {
             prev2 = NumBuoys - 1;
         }
         buoy = &TrackBuoyArray[prev];
-        d.x = buoy->position.x - jetski->position.x;
+        d.x = buoy->position.x - JetSkis[i].position.x;
         d.y = 0.0f;
-        d.z = buoy->position.z - jetski->position.z;
+        d.z = buoy->position.z - JetSkis[i].position.z;
         best = d.x * d.x + d.z * d.z;
         nearest = prev;
         for (j = 0; j < NumBuoys; j++) {
-            if (PointsShareAABB(TrackBuoyArray[j].position.x, TrackBuoyArray[j].position.z, jetski->position.x,
-                                jetski->position.z)) {
-                d.x = TrackBuoyArray[j].position.x - jetski->position.x;
+            if (PointsShareAABB(TrackBuoyArray[j].position.x, TrackBuoyArray[j].position.z, JetSkis[i].position.x,
+                                JetSkis[i].position.z)) {
+                d.x = TrackBuoyArray[j].position.x - JetSkis[i].position.x;
                 d.y = 0.0f;
-                d.z = TrackBuoyArray[j].position.z - jetski->position.z;
+                d.z = TrackBuoyArray[j].position.z - JetSkis[i].position.z;
                 dist = d.x * d.x + d.z * d.z;
                 if (dist < best) {
                     best = dist;
@@ -3599,13 +3591,15 @@ void UpdateWrongWayArrow(void) {
                 }
             }
         }
-        if (TrackBuoyArray[nearest].forwardDirXZ.x * jetski->position.x +
-                TrackBuoyArray[nearest].forwardDirXZ.y * jetski->position.z + TrackBuoyArray[nearest].forwardPlaneD <
+        if (TrackBuoyArray[nearest].forwardDirXZ.x * JetSkis[i].position.x +
+                TrackBuoyArray[nearest].forwardDirXZ.y * JetSkis[i].position.z +
+                TrackBuoyArray[nearest].forwardPlaneD <
             0.0f) {
-            nearest = nearest - 1 >= 0 ? nearest - 1 : NumBuoys - 1;
+            nearest--;
+            nearest = nearest >= 0 ? nearest : NumBuoys - 1;
         }
-        fwd.x = jetski->forwardDir.x;
-        fwd.z = jetski->forwardDir.z;
+        fwd.x = JetSkis[i].forwardDir.x;
+        fwd.z = JetSkis[i].forwardDir.z;
         if (0.0f == fwd.x + fwd.z) {
             continue;
         }
@@ -3618,8 +3612,8 @@ void UpdateWrongWayArrow(void) {
             wrong = 1;
         }
         if (!wrong && ctx->currentLapForBuoys <= 0 &&
-            TrackBuoyArray[0].forwardDirXZ.x * jetski->position.x +
-                    TrackBuoyArray[0].forwardDirXZ.y * jetski->position.z + TrackBuoyArray[0].forwardPlaneD >
+            TrackBuoyArray[0].forwardDirXZ.x * JetSkis[i].position.x +
+                    TrackBuoyArray[0].forwardDirXZ.y * JetSkis[i].position.z + TrackBuoyArray[0].forwardPlaneD >
                 0.0f) {
             wrong = 1;
         }
@@ -3630,7 +3624,7 @@ void UpdateWrongWayArrow(void) {
             ctx->arrowOpacity -= 32;
             wrong = 1;
         }
-        if (ctx->arrowOpacity == 0 && wrong && SmthAABBCheck_800c232c(jetski->position.x, jetski->position.z)) {
+        if (ctx->arrowOpacity == 0 && wrong && SmthAABBCheck_800c232c(JetSkis[i].position.x, JetSkis[i].position.z)) {
             wrong = 0;
         }
         if (!wrong) {
@@ -3641,9 +3635,9 @@ void UpdateWrongWayArrow(void) {
         }
         if (ctx->numFramesWrongWay > 75) {
             buoy = &TrackBuoyArray[(nearest + 1) % NumBuoys];
-            d.x = buoy->position.x - jetski->position.x;
+            d.x = buoy->position.x - JetSkis[i].position.x;
             d.y = 0.0f;
-            d.z = buoy->position.z - jetski->position.z;
+            d.z = buoy->position.z - JetSkis[i].position.z;
             PSVECNormalize(&d, &d);
             if (ctx->numFramesWrongWay - 1 > 75) {
                 // Turn the arrow smoothly from where it pointed.
