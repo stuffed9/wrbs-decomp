@@ -63,6 +63,9 @@ static f32 JetSkiShadowIndTexMtxPerCourse[10][2][3] = {
 // constants of its trip count) and one more above it, beside dist.
 // Moving dist's declaration, an unused f32 next to target or dist, an int distSq, sqrtf((s32)(...)) without
 // distSq, and other forms or counter types of the inner loop made it worse.
+// The object above must be created before sqrtf's inline (named locals and inline objects go into the frame
+// in creation order); a copy local or block local for the result changed nothing, and inline helpers
+// for the length or the squared length (with distSq in or out of them) made it worse.
 // The frame is the only evidence for hit and d as Vec (the 0x18 bytes between view and up) and for px and
 // pz (the 8 bytes above m, which they keep because they are propagated away).
 void DrawJetSkiShadow(s32 window, GXTexObj* tex, Vec* top, Vec* pos, BOOL full, f32 height) {

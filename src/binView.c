@@ -315,6 +315,9 @@ void SetStaticMaterialTextures(Material* mat) {
 // `if` and used for the UV indices too) and a static inline for the color lerp (also one that takes the key
 // pointers and calls GXSetTevColor) are copy propagated back to `lhzx`; `colorIdx[i]` is wrong too (no i term
 // in the original).
+// A key pointer local propagated away keeps a frame slot (the frame grows by 8), so the original has none; key
+// pointers set before the `if` stay in r18/r19 and are reused by the UV indices after the call (98 wrong lines).
+// The saved registers suggest that `mat + k0 * 0x26` lives across GXSetTevColor in the original's graph.
 // Also left: the original loads the u8-to-float magic first of the hoisted float constants (ours loads the
 // degrees-to-radians factor first); mwcc_whatif.py brings it closer by keeping the copies of the magic constant
 // into each u8 conversion, which ours removes.
@@ -494,7 +497,10 @@ void SetMaterialRenderState(s32 idx) {
 // TODO: scheduling: the original issues the `neg` of `env` before the `rlwinm` of the `key & 0x80` test (ours has
 // the test higher in the dependence graph), so the `env` bit gets r0 where ours has r4.
 // Tried: the three statements before the test in other orders, `env` and `key` of other types, `env` from
-// CurTevKey, `numLayers` from `mat`, rewrite_search (nothing).
+// CurTevKey, `numLayers` from `mat`, rewrite_search (nothing), `env` as a ternary or `!!` (much worse), `0x100000U`,
+// `key = key & 0xFF`, and the test on `(u8)key`.
+// The scheduler prefers the test because its path to the block's end is longer than the `env` chain
+// (`neg`, `subic`, `subfe`); the original's graph has the `env` chain at least as high.
 void SetMaterialTevStages(s32 idx, s32 time) {
     Material* mat;
     s32 key;
