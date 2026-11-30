@@ -56,3 +56,6 @@ The IR optimizer's own strength reduction (`IroLoop.c`) and copy propagation cha
 - **Not solved: `li rI, 0; mulli rT, rI, size; add rP, rBase, rT` for one array while the other arrays of the same loop start folded (`addi rP, rBase, off`).**
   In the original that one array's index was a copy of the counter that coalesced into it later.
   Seen here: in DrawChampionshipResultsVariant, `for (j = i = 0; ...; i++, j++)` with `JetSkis[j]` gives the `mulli` and keeps the `s32` arrays folded, but the redundant counter is not source; its `TODO` lists what was tried.
+- **Not solved: a loop value `a[k] + i * c` that starts as `mulli rT, rI, c; add` on the counter's `li 0`, where the original starts it with the plain load of `a[k]`, while an `i * 4` offset of the same loop starts at `li 0`.**
+  The IR optimizer's strength reduction makes both, and its propagation of `i = 0` reached the first one's start and not the second's (`Found propagation at` in `mwcc_explain.py`'s IR OPTIMIZER section).
+  Seen here: in DrawMultiplayerCustomColorSwatches, `x = xs[port] + i * 20;` at the top of the body made the value first and folded its start, but the two steps swapped and the named `x` kept its copy; its `TODO` lists what was tried.

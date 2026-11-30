@@ -8732,7 +8732,6 @@ void RecordsDrawCourseTitle(void) {
 }
 
 // The three best times of the selected course and difficulty, then the best lap: character, initials, time, place and weather.
-// TODO: frame-only, 8 bytes short, cause unknown (not TU-wide: other GPR-saving functions of this TU match).
 // The hard best lap tests the first course's record for "no record" (BestLapRecordsHard[0]) and draws sprite 29 under the character, as in the original.
 void RecordsDrawTimeAttack(void) {
     CourseSelectDifficultyState* state = &CourseSelectStates[RecordsDifficulty];
@@ -8741,6 +8740,7 @@ void RecordsDrawTimeAttack(void) {
     s16 i;
     s16 weather;
     s16 hasRecord;
+    s16 width; // unused, needed for the stack frame size
 
     SetFont(0);
     for (i = 0; i < 3; i++) {
