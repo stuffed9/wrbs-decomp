@@ -14,16 +14,6 @@
 #define VIS_PALETTE_FADE_STEPS 32
 
 // The texture is C8, in tiles of 8x4 texels
-typedef struct FFTComplex {
-    f32 re;
-    f32 im;
-} FFTComplex;
-
-typedef struct FFTStereoSample {
-    FFTComplex l;
-    FFTComplex r;
-} FFTStereoSample;
-
 typedef struct StereoSample {
     s16 l;
     s16 r;
@@ -50,7 +40,7 @@ typedef struct VisualizerState {
     s32 tilesY;                                  // 0x2734
     GXTexObj texObj;                             // 0x2738
     GXTlutObj tlutObj;                           // 0x2758
-    FFTStereoSample fftBuffer[VIS_FFT_SIZE];     // 0x2764
+    FFTStereoSample fftBuffer[VIS_FFT_SIZE];     // 0x2764, left and right
     s32 fftBitReverseTable[VIS_FFT_SIZE];        // 0x4764
     u8 spectrumPeaks[VIS_FFT_SIZE][3];           // 0x4F64, y, hold timer, fall speed
     u8 spectrumBars[VIS_FFT_SIZE][2];            // 0x5564, y, speed
@@ -170,24 +160,28 @@ void FFTInitBitReverseTable(s32* table, s32 n) {
     }
 }
 
-// fabricated
+// fabricated; with the struct t here and the structs w and step in FFTStereo, its frame is the original's
 static void FFTButterfly(FFTComplex* a, FFTComplex* b, f32 wRe, f32 wIm) {
-    f32 tRe = wRe * b->re - wIm * b->im;
-    f32 tIm = wRe * b->im + wIm * b->re;
-    b->re = a->re - tRe;
-    b->im = a->im - tIm;
-    a->re += tRe;
-    a->im += tIm;
+    FFTComplex t;
+    t.re = wRe * b->re - wIm * b->im;
+    t.im = wRe * b->im + wIm * b->re;
+    b->re = a->re - t.re;
+    b->im = a->im - t.im;
+    a->re += t.re;
+    a->im += t.im;
 }
 
-// TODO: the frame is 0x18 too small (0x58, original 0x70) and the float registers rotate: the original gives the
-// butterfly temps f2-f6 and wRe, stepRe, stepIm f8-f10, ours the reverse; declaration orders change nothing.
-// The original's first swap reads data[table[i]] with the table[i] loaded for the test, then rereads it for the store,
-// and both swap temps sit at the bottom of the frame (inline temps or later webs): one reused temp gives the second
-// half exactly, but the first still reloads table[i]. An inline SwapComplex(FFTComplex* a, FFTComplex* b), a
-// bit-reverse inline, block or init-form temps don't give both. The original also reads data[i].r through a copy
-// of the data[i] pointer (`addi r8, r10, 8`); a `pr = &data[i].r` local gives it but in a callee-saved register.
-// Struct FFTComplex w and step give the original's conversion slots but more saved registers (not kept).
+// fabricated; written in FFTStereo with a `next` local, the copy of next into w.re stays an fmr
+static void FFTComplexMul(FFTComplex* a, FFTComplex* b) {
+    f32 im = a->re * b->im + a->im * b->re;
+    a->re = a->re * b->re - a->im * b->im;
+    a->im = im;
+}
+
+// TODO: registers only: the float registers are one off, the original gives toSinIdx f1 and w.im f0 where ours
+// gives toSinIdx f0 and every other value the register below the original's. mwcc_explain's annealing gets them by
+// numbering w.re after step.re and w.im just after toSinIdx; the orders of the w and step initializations and
+// declarations don't do it.
 void FFTStereo(FFTStereoSample* data, s32* table, s32 n) {
     FFTComplex temp;
     f32 toSinIdx = 4096.0f / (2.0f * Pi);
@@ -195,33 +189,35 @@ void FFTStereo(FFTStereoSample* data, s32* table, s32 n) {
     s32 le;
 
     for (i = 0; i < n; i++) {
-        if (table[i] != 0) {
-            temp = data[i].l;
-            data[i].l = data[table[i]].l;
-            data[table[i]].l = temp;
-            temp = data[i].r;
-            data[i].r = data[table[i]].r;
-            data[table[i]].r = temp;
+        if (table[i]) {
+            temp = data[i][0];
+            data[i][0] = data[table[i]][0];
+            data[table[i]][0] = temp;
+            temp = data[i][1];
+            data[i][1] = data[table[i]][1];
+            data[table[i]][1] = temp;
         }
     }
 
     for (le = 1; le < n; le *= 2) {
         f32 angle = -Pi / le;
-        f32 stepRe = SinTable[((s32)(angle * toSinIdx) + 0x400) & 0xFFF];
-        f32 stepIm = -SinTable[(s32)(angle * toSinIdx) & 0xFFF];
-        f32 wRe = 1.0f;
-        f32 wIm = 0.0f;
+        FFTComplex step;
+        FFTComplex w;
         int m;
+        int j;
+        int c;
 
+        step.re = SinTable[((s32)(angle * toSinIdx) + 0x400) & 0xFFF];
+        step.im = -SinTable[(s32)(angle * toSinIdx) & 0xFFF];
+        w.re = 1.0f;
+        w.im = 0.0f;
         for (m = 0; m < le; m++) {
-            f32 next;
-            for (i = m; i < n; i += le * 2) {
-                FFTButterfly(&data[i].l, &data[i + le].l, wRe, wIm);
-                FFTButterfly(&data[i].r, &data[i + le].r, wRe, wIm);
+            for (j = m; j < n; j += le * 2) {
+                for (c = 0; c < 2; c++) {
+                    FFTButterfly(&data[j][c], &data[j + le][c], w.re, w.im);
+                }
             }
-            next = wRe * stepRe - wIm * stepIm;
-            wIm = wRe * stepIm + wIm * stepRe;
-            wRe = next;
+            FFTComplexMul(&w, &step);
         }
     }
 }
@@ -902,8 +898,8 @@ static void AudioVisualizerFFTToSamples(StereoSample* samples) {
     int i;
 
     for (i = 0; i < VIS_FFT_SIZE; i++) {
-        f32 l = fft[i].l.re - fft[i].l.im;
-        f32 r = fft[i].r.re - fft[i].r.im;
+        f32 l = fft[i][0].re - fft[i][0].im;
+        f32 r = fft[i][1].re - fft[i][1].im;
         samples[i].l = 16384.0f + l / 2;
         samples[i].r = 16384.0f + r / 2;
     }
@@ -932,10 +928,10 @@ void AudioVisualizerDraw(GXTexObj* mask, s32 x0, s32 y0, s32 x1, s32 y1, GXColor
     fft = AudioVisualizerState->fftBuffer;
     table = AudioVisualizerState->fftBitReverseTable;
     for (i = 0; i < VIS_FFT_SIZE; i++) {
-        fft[i].r.im = 0.0f;
-        fft[i].l.im = 0.0f;
-        fft[i].l.re = samples[i].l;
-        fft[i].r.re = samples[i].r;
+        fft[i][1].im = 0.0f;
+        fft[i][0].im = 0.0f;
+        fft[i][0].re = samples[i].l;
+        fft[i][1].re = samples[i].r;
     }
     FFTStereo(fft, table, VIS_FFT_SIZE);
     if (AudioVisualizerState->paletteFadeStep <= VIS_PALETTE_FADE_STEPS) {
