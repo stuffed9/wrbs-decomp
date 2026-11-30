@@ -27,7 +27,7 @@ extern s16 WeatherOrRaceIndex;
 extern s16 CurrentShotIndex[];
 extern s16 TransitionStateMaybe;
 extern s32 NextGameState;
-extern s32 lbl_80690FF0;
+extern s32 GameStateAfterTransition;
 extern s32 FireworksActive;
 extern u32 GameStateFrameCounter;
 extern u32 ScreenTransitionFlags;
@@ -64,7 +64,7 @@ s32 lbl_80691A40;
 // Announcer voice lines per course (seconds), and per character
 extern f32 lbl_8016E870[][9];
 extern s32 lbl_8016DD08[];
-extern s16 lbl_80632B10[][8];
+extern s16 ChampionshipStandings[][8];
 
 static void RewardOverlayFree(void);
 static void RewardOverlayUpdate(void);
@@ -78,8 +78,8 @@ void RewardStateInit(void) {
     s32 k;
 
     for (i = 0; i < 8; i++) {
-        if (lbl_80632B10[GameKind.difficulty][i] <= 2) {
-            PodiumCharacters[lbl_80632B10[GameKind.difficulty][i]] = JetSkis[i].character;
+        if (ChampionshipStandings[GameKind.difficulty][i] <= 2) {
+            PodiumCharacters[ChampionshipStandings[GameKind.difficulty][i]] = JetSkis[i].character;
         }
     }
     lbl_80691A40 = JetSkis[0].character;
@@ -137,9 +137,9 @@ void RewardStateUpdate(void) {
     }
     if (NextGameState == 0xA && GameStateFrameCounter >= RewardStepFrameTable[RewardStepCount]) {
         if (CourseDifficulty == 2 && ChampionshipLost == 0) {
-            lbl_80690FF0 = 0xC;
+            GameStateAfterTransition = 0xC;
         } else {
-            lbl_80690FF0 = 0;
+            GameStateAfterTransition = 0;
         }
         ScreenTransitionFlags = 0x40000000;
         TransitionStateMaybe = 0xC;
@@ -299,7 +299,7 @@ void RewardOverlayDraw(void) {
             GXLoadTexObj(&texE, GX_TEXMAP0);
             RewardOverlayDrawQuad(0, 0x172, GXGetTexObjWidth(&texE), GXGetTexObjHeight(&texE));
         } else {
-            switch (lbl_80632B10[CourseDifficulty][0]) {
+            switch (ChampionshipStandings[CourseDifficulty][0]) {
             case 0:
                 TEXGetGXTexObjFromPalette(RewardOverlayTexFile, &texE, 15);
                 TEXGetGXTexObjFromPalette(RewardOverlayTexFile, &texF, 16);

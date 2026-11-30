@@ -42,11 +42,11 @@ extern TimeRecord BestLapRecordsExpert[10];
 extern const s16 ChampionshipPointsPerRank[10];
 extern const s16 ChampionshipQualifyingPoints[3][8];
 extern s32 ChampionshipScore[];
-extern GXColor lbl_8069065C;
-extern GXColor lbl_80690660;
+extern GXColor BlackColor;
+extern GXColor GrayColor;
 extern s32 VoiceVolSetting;
 extern s32 lbl_8069072C;
-extern s32 lbl_80691284;
+extern s32 RaceMusicTrack;
 extern u8 SoundTestCheatEnabled;
 extern s16 CourseId;
 extern s16 WeatherIndex;
@@ -60,7 +60,7 @@ extern s16 TransitionStateMaybe;
 extern s16 NumHumanPlayers;
 extern s8 WaterReflectionEnabled;
 extern s32 NextGameState;
-extern s32 lbl_80690FF0;
+extern s32 GameStateAfterTransition;
 extern u32 ScreenTransitionFlags;
 
 // First voice line for each course; the line is picked from two
@@ -189,7 +189,7 @@ void OpeningStateInit(void) {
     }
     SndWriteFlag(0xF, 0);
     SndWriteFlag(0xE, 0);
-    PlayMusicStream(lbl_80691284 - 3, -1, 0, 1);
+    PlayMusicStream(RaceMusicTrack - 3, -1, 0, 1);
 }
 
 void OpeningStateUpdate(void) {
@@ -206,7 +206,7 @@ void OpeningStateUpdate(void) {
                 && OpeningLineIdx > 5)) {
             OpeningFadeOut = 1;
             KeepCourseDataLoadedMaybe = 1;
-            lbl_80690FF0 = 5;
+            GameStateAfterTransition = 5;
             ScreenTransitionFlags = 0x40000000;
             TransitionStateMaybe = 0xC;
             if (OpeningStartSfx == -1) {
@@ -559,9 +559,9 @@ void OpeningStateDraw(void) {
         InvokeScreenTransitionFunction();
     }
     if (NextGameState != state) {
-        GXSetCopyClear(lbl_8069065C, 0xFFFFFF);
+        GXSetCopyClear(BlackColor, 0xFFFFFF);
     } else if (WaterReflectionEnabled) {
-        GXSetCopyClear(lbl_80690660, 0xFFFFFF);
+        GXSetCopyClear(GrayColor, 0xFFFFFF);
     }
 }
 

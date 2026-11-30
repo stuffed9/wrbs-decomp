@@ -321,7 +321,7 @@ CourseFiles CourseVariantFiles[10][21] = {
 };
 
 // Stunt mode weather by course and difficulty.
-s16 lbl_802CD2A0[10][3] = {
+s16 StuntCourseVariants[10][3] = {
     { 12, 12, 12 },
     { 0, 5, 13 },
     { 4, 7, 12 },
@@ -334,7 +334,7 @@ s16 lbl_802CD2A0[10][3] = {
     { 0, 0, 0 },
 };
 
-RewardCourseFiles lbl_802CD2DC[10][3] = {
+RewardCourseFiles RewardVariantFiles[10][3] = {
     {
         { 0, "Crs00/Crs00.env", "Crs00/Crs00W00.wea" },
         { 0, "Crs00/Crs00.env", "Crs00/Crs00W00.wea" },

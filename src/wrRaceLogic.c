@@ -110,12 +110,12 @@ extern s16 TransitionStateMaybe;
 extern s16 UnusedReverseDirectionFlagMaybe;
 extern s32 VoiceVolSetting;
 extern s16 WeatherIndex;
-extern s8 lbl_806908B3;
+extern s8 RecordsEnabled;
 extern s16 lbl_806908B4;
-extern s8 lbl_80690FE4;
+extern s8 FirstChampionshipRace;
 extern u8 lbl_806912F0;
 extern f32 lbl_806914DC;
-extern s16 lbl_80691860;
+extern s16 PlayerRetired;
 extern s16 IsMeterTurboActive[MAX_RACERS];
 extern s16 TimeExtendBannerFrames;
 extern s32 StartCountdownPhase;
@@ -484,7 +484,7 @@ void InitRaceProgressAndScores(void) {
     for (i = 0, ctx = RaceContexts; i < NumCharactersInRace; ctx++, i++) {
         ctx->bestLapNumber = 0;
         ctx->currentLap = 0;
-        if (lbl_80690FE4 != 0 || (GameKind_80690fe6 != 0 && GameKind_80690fe6 != 7)) {
+        if (FirstChampionshipRace != 0 || (GameKind_80690fe6 != 0 && GameKind_80690fe6 != 7)) {
             ctx->rank = 0;
         }
         ctx->wasPastStartLine = 0;
@@ -606,8 +606,8 @@ void InitRaceProgressAndScores(void) {
         break;
     }
 
-    if (KeepCourseDataLoadedMaybe == 0 || EndOfRacePhase == 3 || lbl_80690FE4 != 0) {
-        if (lbl_80690FE4 != 0) {
+    if (KeepCourseDataLoadedMaybe == 0 || EndOfRacePhase == 3 || FirstChampionshipRace != 0) {
+        if (FirstChampionshipRace != 0) {
             for (i = 0; i < NumCharactersInRace; i++) {
                 RaceContexts[i].rank = StartingGrid[i] = NumCharactersInRace - 1 - i;
             }
@@ -759,7 +759,7 @@ void UpdateRaceLogic(void) {
                 break;
             }
         }
-        if (RaceResultsFinalized == 0 && RaceContexts[0].raceFinished != 0 && lbl_806908B3 != 0 &&
+        if (RaceResultsFinalized == 0 && RaceContexts[0].raceFinished != 0 && RecordsEnabled != 0 &&
             StuntModeFinishTrickPoints[0] == 0 && notificationsDone) {
             RaceResultsFinalized = 1;
             for (i = 0; i < NumHumanPlayers; i++) {
@@ -784,7 +784,7 @@ void UpdateRaceLogic(void) {
             UpdatePlayerRaceProgress(i);
         }
         if (RaceResultsFinalized == 0 && RaceContexts[0].raceFinished != 0 && NumHumanPlayers == 1 &&
-            lbl_806908B3 != 0) {
+            RecordsEnabled != 0) {
             RaceResultsFinalized = 1;
             ctx = &RaceContexts[0];
             if (UnusedReverseDirectionFlagMaybe == 0) {
@@ -989,7 +989,7 @@ void UpdateRaceLogic(void) {
         UpdateStartCountdown();
     }
     if (NextGameState == 5 && TransitionStateMaybe == -1 && GameKind_80690fe6 != 2 && RaceControlModeMaybe == 3 &&
-        (NumHumanPlayers < 2 || lbl_80691860 == 0) && GameKind_80690fe6 != 5) {
+        (NumHumanPlayers < 2 || PlayerRetired == 0) && GameKind_80690fe6 != 5) {
         UpdateWrongWayArrow();
     }
     UpdateCourseOutCountdown();
@@ -2115,7 +2115,7 @@ void UpdatePlayerStuntModeProgress(s16 player) {
                     }
                     lbl_8061B2F8[player] = 0;
                     total = StuntModeScorePlayer1[player] + (StuntModeFinishTrickPoints[player] + StuntModeFinishTimeBonus[player]);
-                    if (lbl_806908B3 != 0) {
+                    if (RecordsEnabled != 0) {
                         for (j = 0; j < 3; j++) {
                             switch (GameKind.difficulty) {
                             case 0:

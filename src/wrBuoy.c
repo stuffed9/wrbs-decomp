@@ -239,12 +239,12 @@ s16 VisibleBreakableCount[4];
 s16 VisibleCourseOutBuoyCount[4];
 s16 UnusedBuoyListCount[4];
 s16 VisibleBuoyCount[4];
-s16 lbl_8069146A; // deformable objects are allocated
+s16 DeformableObjsAllocated; // deformable objects are allocated
 s16 lbl_80691468; // visible breakables so far
 s16 IsDrawingReflection;
 s16 IsPractice;
 s16 IsStuntMode;
-s16 lbl_80691460;
+s16 VersusStuntMode;
 
 void InitBuoysAndCourseObjects(void) {
     s16 i;
@@ -1126,7 +1126,7 @@ void CheckPlayerStuntRings(s16 player) {
                                 StartTurboRumble(player);
                                 PlayTurboStartSfx(jetSki->character);
                             }
-                        } else if (lbl_80691460 == 3 && type != 0) {
+                        } else if (VersusStuntMode == 3 && type != 0) {
                             ring->type = type - 1;
                             if (GameKind_80690fe6 == 3) {
                                 ring->objIdx = ring->type + 7;
@@ -1264,7 +1264,7 @@ void InitDeformableObjects(void) {
             }
         }
     }
-    lbl_8069146A = 1;
+    DeformableObjsAllocated = 1;
     for (i = 0; i < NumHumanPlayers; i++) {
         DeformableObjVisibleForPlayer[i] = OSAllocFromHeap(__OSCurrHeap, scene->numObjects);
         memset(DeformableObjVisibleForPlayer[i], 0, scene->numObjects);

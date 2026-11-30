@@ -83,13 +83,13 @@ for c in range(10):
 o.append("};\n")
 
 o.append("// Stunt mode weather by course and difficulty.")
-o.append("s16 lbl_802CD2A0[10][3] = {")
+o.append("s16 StuntCourseVariants[10][3] = {")
 for c in range(10):
     vals = struct.unpack(">3h", rd(STUNT_WEATHER + c * 6, 6))
     o.append("    { %d, %d, %d }," % vals)
 o.append("};\n")
 
-o.append("RewardCourseFiles lbl_802CD2DC[10][3] = {")
+o.append("RewardCourseFiles RewardVariantFiles[10][3] = {")
 for c in range(10):
     o.append("    {")
     for w in range(3):

@@ -38,8 +38,8 @@ typedef struct CreditsMusic {
 
 extern s32 NextGameState;
 extern u32 ButtonDownBitfield[];
-extern s16 lbl_80691100;
-extern s16 lbl_80691102;
+extern s16 WaveBGFadingOut;
+extern s16 WaveBGActive;
 
 CreditsLetter CreditsLetters[CREDITS_NUM_LETTERS];
 
@@ -414,9 +414,9 @@ void CreditsStateUpdate(void) {
 
     if (!letterActive && CreditsFrameCounter >= 0x40000000) {
         FadeOutMusic(15);
-        lbl_80691100 = 1;
+        WaveBGFadingOut = 1;
     }
-    if (lbl_80691100 == 0 && CreditsMusicIndex < 7) {
+    if (WaveBGFadingOut == 0 && CreditsMusicIndex < 7) {
         if (CreditsMusicTimer > 0) {
             CreditsMusicTimer--;
             if (CreditsMusicTimer == 0) {
@@ -438,7 +438,7 @@ void CreditsStateUpdate(void) {
         }
     }
 
-    if (lbl_80691102 == 0) {
+    if (WaveBGActive == 0) {
         NextGameState = NextGameState == CREDITS_STATE ? MENU_STATE : WAVE_STATE;
     }
 

@@ -85,7 +85,7 @@ extern u8* MusicFileDefaultVolumes;
 extern s32 LoadFileInProgress;
 extern u8 PitCrewVoiceEnabledMaybe;
 extern u8 lbl_806906EC[8];
-extern s32 lbl_80691284;
+extern s32 RaceMusicTrack;
 extern u8* lbl_80691294;
 
 extern s32 CurSoundStateStackIdx;
@@ -321,7 +321,7 @@ void LoadSoundStateStack(u32 kind, s32 arg) {
     if (kind != 7 || !(arg & 0xFFFF0000)) {
         ResetSoundQueue();
     }
-    lbl_80691284 = -1;
+    RaceMusicTrack = -1;
     SndVolume(0x7F, 0, 0xFE);
     if (NextGameState == 8 || NextGameState == 2) {
         SndVolume(0, 0, 4);
@@ -580,7 +580,7 @@ void LoadSoundStateStack(u32 kind, s32 arg) {
         }
     }
     if (state == 7 && (NextGameState == 9 || GameKind.kind == 7 || (u16)(GameKind.kind - 4) <= 1)) {
-        lbl_80691284 = lbl_806906EC[2] + 0x30;
+        RaceMusicTrack = lbl_806906EC[2] + 0x30;
     }
     RaceMusicActive = 0;
     if (state == 7) {
@@ -601,7 +601,7 @@ void LoadSoundStateStack(u32 kind, s32 arg) {
     if (NextGameState == 8 || NextGameState == 2) {
         SetActiveVolSettingPtr(&MusicVolSetting);
         if (NextGameState == 8 && (u16)GameKind.kind <= 1) {
-            lbl_80691284 = 0x2A;
+            RaceMusicTrack = 0x2A;
             return;
         }
         if (state == 7 && (arg & 0xFFFF0000)) {

@@ -101,7 +101,7 @@ extern s8 IntroCameraActive;
 extern u8 PitCrewVoiceEnabledMaybe;
 extern s16 WeatherOrRaceIndex;
 extern s16 CourseDifficulty;
-extern s16 lbl_80690AAC;
+extern s16 NumChampionshipRaces;
 extern u8 lbl_80690720[8];
 extern s32 ChampionshipScore[8];
 extern const s16 ChampionshipPointsPerRank[10];
@@ -899,7 +899,7 @@ void UpdateRaceSfx(void) {
     if (lbl_806912A8 == 0 && IntroCameraActive != 0 && PitCrewVoiceEnabledMaybe != 0 && GameKind.kind == 0) {
         announceConditions = 0;
         voice = 0;
-        if (WeatherOrRaceIndex < lbl_80690AAC - 1) {
+        if (WeatherOrRaceIndex < NumChampionshipRaces - 1) {
             // The worst place that still qualifies for the next race.
             qual = ChampionshipQualifyingPoints[CourseDifficulty][WeatherOrRaceIndex];
             score = ChampionshipScore[0];
@@ -913,7 +913,7 @@ void UpdateRaceSfx(void) {
             } else {
                 voice = 11 - rank;
             }
-            if (WeatherOrRaceIndex != lbl_80690AAC - 2 && announceConditions == 0) {
+            if (WeatherOrRaceIndex != NumChampionshipRaces - 2 && announceConditions == 0) {
                 announceConditions = (rand() & 3) == 0;
             }
         } else {

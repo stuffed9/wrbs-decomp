@@ -8,7 +8,7 @@
 // The intro movie that plays before the title screen. Pressing A fades it out.
 
 extern s32 NextGameState;
-extern s32 lbl_80690FF0;
+extern s32 GameStateAfterTransition;
 extern s16 TransitionStateMaybe;
 extern u32 ButtonDownBitfield[];
 
@@ -50,7 +50,7 @@ void IntroMovieUpdate(void) {
     }
 
     if (TransitionStateMaybe == 12) {
-        NextGameState = lbl_80690FF0;
+        NextGameState = GameStateAfterTransition;
         TransitionStateMaybe = -1;
     } else if (MovieFinished) {
         NextGameState = 0;

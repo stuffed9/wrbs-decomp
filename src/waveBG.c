@@ -102,8 +102,8 @@ extern s16 WaveBGImageFadeDuration;
 extern s32 WaveBGSavedMusicIdx;
 extern s16 WaveBGProgScanStickDelay;
 extern u32 WaveBGStateFlags;
-extern s16 lbl_80691100;
-extern s16 lbl_80691102;
+extern s16 WaveBGFadingOut;
+extern s16 WaveBGActive;
 extern TEXPalettePtr lbl_806910C4;
 extern s16 lbl_806910CC;
 extern s16 lbl_806910CE;
@@ -356,8 +356,8 @@ void WaveBGInit(void) {
     WaveBGTime[1] = 0;
     lbl_80691090 = 1;
     WaveBGFrameCounter = 0;
-    lbl_80691100 = 0;
-    lbl_80691102 = 1;
+    WaveBGFadingOut = 0;
+    WaveBGActive = 1;
     WaveBGBrushXOrProgScanChoice = 0x40;
     WaveBGBrushY = 0x45;
     WaveBGBrushPulse = 0;
@@ -634,7 +634,7 @@ void WaveBGSimulateRippleGrid(void) {
 // separate stores (row1 in r8 but the height in a saved register), row1 or row0 inline, the permuter,
 // x + row operand orders, `* RIPPLE_GRID_W` rows, an s32 height local (worse), rewrite_search (only s16 rows, worse).
 // TODO: the WaveBGBrushPulse step is written plainly to avoid an arithmetic assignment in the if, which matched it:
-// `if ((WaveBGBrushPulse = WaveBGBrushPulse + 1 + lbl_80691100 * 3) > 17)` (try_variants 34, plain += 60).
+// `if ((WaveBGBrushPulse = WaveBGBrushPulse + 1 + WaveBGFadingOut * 3) > 17)` (try_variants 34, plain += 60).
 // The original compares the extsh'd new value in a register; the plain form stores it and reloads it with lha.
 // Looking for a spelling a person would write that gives the same; an s16 local copy is worse (78).
 void WaveBGUpdateTitleScreen(void) {
@@ -655,10 +655,10 @@ void WaveBGUpdateTitleScreen(void) {
     if (lbl_806910B2 == WAVE_STATE && WaveBGFrameCounter > 480) {
         WaveBGStateFlags |= 1;
     }
-    if ((PadStatus[0].button & (PAD_BUTTON_A | PAD_BUTTON_START)) && lbl_80691100 == 0 && WaveBGFrameCounter > 32 &&
+    if ((PadStatus[0].button & (PAD_BUTTON_A | PAD_BUTTON_START)) && WaveBGFadingOut == 0 && WaveBGFrameCounter > 32 &&
         WaveBGFadeAlpha >= 0xFF && ((WaveBGStateFlags & 1) || lbl_806910B2 == WAVE_STATE)) {
         PlaySfx(0xE0, 0x7F, 0x40);
-        lbl_80691100 = 1;
+        WaveBGFadingOut = 1;
         LoadCardMenuPopupTPL();
         WaveBGFadeAlpha = 0x1FF;
     }
@@ -667,11 +667,11 @@ void WaveBGUpdateTitleScreen(void) {
         if (WaveBGFrameCounter == 32) {
             WaveBGFadeAlpha = 0x5460;
         }
-    } else if (lbl_80691100 != 0) {
+    } else if (WaveBGFadingOut != 0) {
         WaveBGFadeAlpha -= 8;
         if (WaveBGFadeAlpha < -8) {
             NextGameState = MEMORY_CARD_STATE;
-            lbl_80691102 = 0;
+            WaveBGActive = 0;
         }
     } else {
         WaveBGFadeAlpha -= 8;
@@ -681,7 +681,7 @@ void WaveBGUpdateTitleScreen(void) {
         if (WaveBGFadeAlpha < -8) {
             NextGameState = INTRO_MOVIE_STATE;
             lbl_806910CE ^= 1;
-            lbl_80691102 = 0;
+            WaveBGActive = 0;
         }
     }
     WaveBGSpawnSweepingWaveFront(-0x10E);
@@ -739,7 +739,7 @@ void WaveBGUpdateTitleScreen(void) {
 
     blend = (WaveBGStateFlags >> 8) & 0xFF;
     amplitude = ((depth - 0x80) * blend + (0xFF - blend) * (20 - ABS(WaveBGBrushPulse))) / 255;
-    WaveBGBrushPulse += 1 + lbl_80691100 * 3;
+    WaveBGBrushPulse += 1 + WaveBGFadingOut * 3;
     if (WaveBGBrushPulse > 17) {
         WaveBGBrushPulse = -16;
     }
@@ -754,7 +754,7 @@ void WaveBGUpdateTitleScreen(void) {
             }
             dome = sqrtf(1.0f - fx - fy);
             dome = 64.0f * ((f32)((0xFF - (u8)(WaveBGStateFlags >> 8)) / 16) + (f32)amplitude * dome);
-            if (lbl_80691100 != 0) {
+            if (WaveBGFadingOut != 0) {
                 dome += (f32)(WaveBGBrushPulse << 7);
             }
             row0 = WaveBGBrushXOrProgScanChoice + ((WaveBGBrushY - y) << 7);
@@ -816,7 +816,7 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
                     if (WaveBGFadeAlpha < -8) {
                         NextGameState = INTRO_MOVIE_STATE;
                         lbl_806910CE ^= 1;
-                        lbl_80691102 = 0;
+                        WaveBGActive = 0;
                         return;
                     }
                 } else {
@@ -858,7 +858,7 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
                 if (WaveBGFadeAlpha < -8) {
                     WaveBGStateFlags = (WaveBGStateFlags & 0xFFFF00FF) | 0x300;
                     NextGameState = MEMORY_CARD_STATE;
-                    lbl_80691102 = 0;
+                    WaveBGActive = 0;
                 }
                 break;
             }
@@ -909,10 +909,10 @@ void WaveBGUpdateLoadingScreen(void) {
     }
     if (WaveBGFrameCounter <= 32) {
         WaveBGFadeAlpha = (WaveBGFrameCounter * 0xFF) >> 5;
-    } else if (lbl_80691100 != 0) {
+    } else if (WaveBGFadingOut != 0) {
         WaveBGFadeAlpha -= 8;
         if (WaveBGFadeAlpha < -8) {
-            lbl_80691102 = 0;
+            WaveBGActive = 0;
         }
         if (WaveBGFadeAlpha <= 0xFF) {
             FadeOutMusic(WaveBGFadeAlpha / 8 - 1);
@@ -1016,9 +1016,9 @@ void WaveBGUpdateWaves(void) {
         WaveBGSpawnRandomDrops(2, 8);
     }
     WaveBGSimulateRippleGrid();
-    if (lbl_80691100 != 0) {
+    if (WaveBGFadingOut != 0) {
         if ((WaveBGFadeAlpha -= 0x10) < -0x10) {
-            lbl_80691102 = 0;
+            WaveBGActive = 0;
         }
     } else if (WaveBGFadeAlpha < 0xFF) {
         WaveBGFadeAlpha += 0x10;
@@ -1057,7 +1057,7 @@ void WaveBGUpdateWaves(void) {
 void WaveBGDraw(void) {
     s32 alpha;
 
-    if (lbl_80691102 != 0) {
+    if (WaveBGActive != 0) {
         switch (lbl_806910B2) {
         case DEMO_STATE:
         case RACE_STATE:
@@ -2872,7 +2872,7 @@ void WaveBGEnd(void) {
         TEXReleasePalette(&lbl_806910C4);
         lbl_806910C4 = NULL;
     }
-    lbl_80691102 = 0;
+    WaveBGActive = 0;
 }
 
 u32 RngStateRand(void) {

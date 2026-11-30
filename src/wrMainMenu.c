@@ -130,9 +130,9 @@ extern s32 MultiplayerPortDroppedOut[4];
 extern CourseFiles CourseVariantFiles[10][21];
 extern s16 IsExhibition;
 extern s16 NumCoursesForMode;
-extern s16 lbl_802CD2A0[10][3];
-extern s16 lbl_80632A70[10][8];
-extern u8* lbl_80690AA8;
+extern s16 StuntCourseVariants[10][3];
+extern s16 CourseVariantPerRace[10][8];
+extern u8* WeatherForecast;
 extern char* MovieFilePathList[10][5][3];
 extern s32 MenuFadeAlpha;
 extern s32 MainMenuSubmenuOpen;
@@ -173,7 +173,7 @@ extern u32 GameStateFrameCounter;
 extern s16 MultiplayerCharSelectCountdownActive;
 extern s16 MultiplayerReadyArrowFrame[4];
 extern u32 ChampionshipCareerPoints[4];
-extern s16 lbl_80691460;
+extern s16 VersusStuntMode;
 extern s16 lbl_8069170C;
 extern s32 lbl_806917C8;
 extern s32 lbl_80690FE8;
@@ -209,9 +209,9 @@ extern u8* MusicFileDefaultVolumes;
 extern u8 SoundTestCheatCharacter;
 extern const CharacterVoices lbl_8016DC28[];
 extern s32 ChampionshipScore[8];
-extern s32 lbl_80632B60[8];
-extern s8 lbl_80690FE4;
-extern s16 lbl_80691864;
+extern s32 ChampionshipRaceTimes[8];
+extern s8 FirstChampionshipRace;
+extern s16 ChampionshipWon;
 extern s16 lbl_80691B54;
 extern s16 lbl_80691B56;
 extern s16 lbl_80691B58;
@@ -260,8 +260,8 @@ extern s16 lbl_80691800;
 extern s32 lbl_80691804;
 extern s32 DolphinParkCleared;
 extern s16 NormalChampionshipCleared[4];
-extern s32 lbl_80690FF0;
-extern u8 lbl_80690A08[8];
+extern s32 GameStateAfterTransition;
+extern u8 DefaultForecast[8];
 extern s16 lbl_80691B00[4];
 extern s32 MenuMovieState;
 extern s16 MenuMovieFadeTimer;
@@ -854,7 +854,7 @@ char* GetCourseMovieFilePath(void) {
     if (IsExhibition) {
         return "Movies/dolphin.mvm";
     }
-    if (course == 3 && lbl_80632A70[course][WeatherOrRaceIndex] == 19) {
+    if (course == 3 && CourseVariantPerRace[course][WeatherOrRaceIndex] == 19) {
         return "Movies/mfnight.mvm";
     }
     if (GameKind.kind == 4) {
@@ -872,10 +872,10 @@ char* GetCourseMovieFilePath(void) {
         return MovieFilePathList[course][weather][difficulty];
     }
     if (GameKind.kind == 2 || (GameKind.unk10 == 1 && GameKind.kind == 3)) {
-        weather = CourseVariantFiles[course][lbl_802CD2A0[course][GameKind.difficulty]].weatherType;
+        weather = CourseVariantFiles[course][StuntCourseVariants[course][GameKind.difficulty]].weatherType;
         return MovieFilePathList[course][weather][GameKind.difficulty];
     }
-    return MovieFilePathList[course][lbl_80690AA8[WeatherOrRaceIndex]][GameKind.difficulty];
+    return MovieFilePathList[course][WeatherForecast[WeatherOrRaceIndex]][GameKind.difficulty];
 }
 
 void GetCourseSfxEnvIdsMaybe_8009b9e0(s16 race, s16* waves, s16* weather) {
@@ -896,11 +896,11 @@ void GetCourseSfxEnvIdsMaybe_8009b9e0(s16 race, s16* waves, s16* weather) {
     }
     course = CourseMenuOrder[state->courseSelection];
     if (GameKind.kind == 2 || (GameKind.kind == 3 && GameKind.unk10 == 1)) {
-        variant = lbl_802CD2A0[course][GameKind.difficulty];
+        variant = StuntCourseVariants[course][GameKind.difficulty];
         *weather = CourseVariantFiles[course][variant].weatherType;
     } else {
-        variant = lbl_80632A70[course][race];
-        *weather = lbl_80690AA8[race];
+        variant = CourseVariantPerRace[course][race];
+        *weather = WeatherForecast[race];
     }
     *waves = CourseVariantFiles[course][variant].field4_0x3d;
 }
@@ -1444,7 +1444,7 @@ void MainMenuGameModeSelectUpdate(void) {
         MenuArrowBlinkUpdate();
         if (GameStateTimer - SavedGameStateTimer >= 30.0f) {
             ScreenTransitionFlags = 0xC0000000;
-            lbl_80690FF0 = 0;
+            GameStateAfterTransition = 0;
             MenuTransitionState = 7;
             GameKind.kind = 0;
         }
@@ -1534,7 +1534,7 @@ void MainMenuApplySubmenuSelection(void) {
             GameKind.difficulty = SubmenuSelection;
         }
         WeatherOrRaceIndex = 0;
-        lbl_80690AA8 = lbl_80690A08;
+        WeatherForecast = DefaultForecast;
         PickWeatherVariantPerCourse();
         break;
     case 3:
@@ -1555,7 +1555,7 @@ void MainMenuApplySubmenuSelection(void) {
         } else {
             GameKind.difficulty = SubmenuSelection;
         }
-        lbl_80690AA8 = lbl_80690A08;
+        WeatherForecast = DefaultForecast;
         PickWeatherVariantPerCourse();
         break;
     case 4:
@@ -1676,7 +1676,7 @@ void MainMenuSubmenuUpdate(void) {
                     break;
                 case 5:
                     ScreenTransitionFlags = 0xC0000000;
-                    lbl_80690FF0 = 11;
+                    GameStateAfterTransition = 11;
                     MenuTransitionState = 7;
                     NextMenu = -1;
                     FadeOutMusic(15);
@@ -1701,7 +1701,7 @@ void MainMenuSubmenuUpdate(void) {
                     break;
                 case 4:
                     ScreenTransitionFlags = 0xC0000000;
-                    lbl_80690FF0 = 11;
+                    GameStateAfterTransition = 11;
                     MenuTransitionState = 7;
                     NextMenu = -1;
                     FadeOutMusic(15);
@@ -2192,7 +2192,7 @@ void CharacterSelectUpdate(void) {
             AssignCpuCharacters(1);
             NextMenu = -1;
             ScreenTransitionFlags = 0xC0000000;
-            lbl_80690FF0 = GameKind.kind == 5 ? 14 : 5;
+            GameStateAfterTransition = GameKind.kind == 5 ? 14 : 5;
             FadeOutMusic(15);
             MenuTransitionState = 7;
         } else if (InCharacterCustomizeScreen == 0 && lbl_80691812 != 0) {
@@ -2256,7 +2256,7 @@ void CharacterSelectUpdate(void) {
             JetSkis[0].committedCharacter = JetSkis[0].character;
             AssignCpuCharacters(1);
             ScreenTransitionFlags = 0xC0000000;
-            lbl_80690FF0 = 9;
+            GameStateAfterTransition = 9;
             MenuTransitionState = 7;
             NextMenu = -1;
             MenuFadeAlpha = 255;
@@ -2270,7 +2270,7 @@ void CharacterSelectUpdate(void) {
                 JetSkis[0].committedCharacter = JetSkis[0].character;
                 AssignCpuCharacters(1);
                 ScreenTransitionFlags = 0xC0000000;
-                lbl_80690FF0 = 9;
+                GameStateAfterTransition = 9;
                 MenuTransitionState = 7;
                 NextMenu = -1;
                 MenuFadeAlpha = 255;
@@ -4293,7 +4293,7 @@ void CourseSelectChampionshipUpdate(void) {
         MenuArrowBlinkUpdate();
         if ((ButtonDownBitfield[0] & PAD_BUTTON_A) && CourseInDifficulty[CourseMenuOrder[state->courseSelection]] != 0) {
             PlaySfx(0xCC, 0x7F, 0x40);
-            lbl_80690FF0 = 9;
+            GameStateAfterTransition = 9;
             GameKind.course = CourseMenuOrder[state->courseSelection];
             lbl_8069171E = 1;
             ScreenTransitionFlags = 0xC0000000;
@@ -4482,7 +4482,7 @@ void CourseSelectTimeAttackUpdate(void) {
         if (ButtonDownBitfield[0] & PAD_BUTTON_A) {
             if (CourseInDifficulty[CourseMenuOrder[state->courseSelection]] != 0 &&
                 HasUnlockedCourseVariantForWeatherMaybe(CourseMenuOrder[state->courseSelection]) != 0) {
-                s16 courseWeather = lbl_80632A70[CourseMenuOrder[state->courseSelection]][WeatherOrRaceIndex];
+                s16 courseWeather = CourseVariantPerRace[CourseMenuOrder[state->courseSelection]][WeatherOrRaceIndex];
 
                 // The ghost saved for this course, difficulty and weather: the first A press asks whether to race it.
                 IsGhostDataLoadedMaybe = 0;
@@ -4494,7 +4494,7 @@ void CourseSelectTimeAttackUpdate(void) {
                         GameKind.course = CourseMenuOrder[state->courseSelection];
                         lbl_8069171E = 1;
                         ScreenTransitionFlags = 0xC0000000;
-                        lbl_80690FF0 = 9;
+                        GameStateAfterTransition = 9;
                         MenuTransitionState = 7;
                         NextMenu = -1;
                         MenuFadeAlpha = 255;
@@ -4510,7 +4510,7 @@ void CourseSelectTimeAttackUpdate(void) {
                 GameKind.course = CourseMenuOrder[state->courseSelection];
                 lbl_8069171E = 1;
                 ScreenTransitionFlags = 0xC0000000;
-                lbl_80690FF0 = 9;
+                GameStateAfterTransition = 9;
                 MenuTransitionState = 7;
                 NextMenu = -1;
                 MenuFadeAlpha = 255;
@@ -4680,7 +4680,7 @@ void CourseSelectStuntModeUpdate(void) {
             GameKind.course = CourseMenuOrder[state->courseSelection];
             lbl_8069171E = 1;
             ScreenTransitionFlags = 0xC0000000;
-            lbl_80690FF0 = 9;
+            GameStateAfterTransition = 9;
             MenuTransitionState = 7;
             NextMenu = -1;
             MenuFadeAlpha = 255;
@@ -4806,7 +4806,7 @@ void CourseSelectFreeRoamUpdate(void) {
             GameKind.course = CourseMenuOrder[state->courseSelection];
             lbl_8069171E = 1;
             ScreenTransitionFlags = 0xC0000000;
-            lbl_80690FF0 = 9;
+            GameStateAfterTransition = 9;
             MenuTransitionState = 7;
             NextMenu = -1;
             MenuFadeAlpha = 255;
@@ -4910,13 +4910,13 @@ void CourseSelectMultiplayerUpdate(void) {
         if ((*buttons & PAD_BUTTON_A) && CourseInDifficulty[CourseMenuOrder[state->courseSelection]] != 0) {
             PlaySfx(0xCC, 0x7F, 0x40);
             if (GameKind.unk10 == 1) {
-                lbl_80691460 = 3;
+                VersusStuntMode = 3;
                 GameKind.difficulty = CourseFirstDifficulty[CourseMenuOrder[state->courseSelection]];
                 CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
                 GameKind.course = CourseMenuOrder[state->courseSelection];
                 lbl_8069171E = 1;
                 ScreenTransitionFlags = 0xC0000000;
-                lbl_80690FF0 = 9;
+                GameStateAfterTransition = 9;
                 MenuTransitionState = 7;
                 NextMenu = -1;
                 MenuFadeAlpha = 255;
@@ -4926,7 +4926,7 @@ void CourseSelectMultiplayerUpdate(void) {
                 GameKind.course = CourseMenuOrder[state->courseSelection];
                 lbl_8069171E = 1;
                 ScreenTransitionFlags = 0xC0000000;
-                lbl_80690FF0 = 9;
+                GameStateAfterTransition = 9;
                 MenuTransitionState = 7;
                 NextMenu = -1;
                 MenuFadeAlpha = 255;
@@ -5087,7 +5087,7 @@ void CourseSelectExhibitionUpdate(void) {
             GameKind.course = CourseMenuOrder[state->courseSelection];
             lbl_8069171E = 1;
             ScreenTransitionFlags = 0xC0000000;
-            lbl_80690FF0 = 9;
+            GameStateAfterTransition = 9;
             MenuTransitionState = 7;
             NextMenu = -1;
             MenuFadeAlpha = 255;
@@ -5929,7 +5929,7 @@ void DrawWeatherSelector(void) {
                 CurrentMenuSpritePtr->descriptor = WeatherSelectorLabelDescriptors[i];
                 DrawSpriteScaledTintedOnWater(CurrentMenuSpritePtr, 110, WeatherSelectorLabelY[i],
                                               lbl_80631BE0[i].progress, lbl_80631BE0[i].value);
-                courseWeather = lbl_80632A70[CourseMenuOrder[state->courseSelection]][i];
+                courseWeather = CourseVariantPerRace[CourseMenuOrder[state->courseSelection]][i];
                 if (GameKind.kind == 1 && LoadedGhostCourseId == CourseMenuOrder[state->courseSelection] &&
                     GameKind.difficulty == LoadedGhostDifficulty && courseWeather == LoadedGhostWeather) {
                     MenuFadeAlpha = 178;
@@ -5961,7 +5961,7 @@ void DrawWeatherSelector(void) {
                 DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 23, WeatherSelectorIconY[i], lbl_80631BE0[i].progress,
                                         lbl_80631BE0[i].value);
                 CurrentMenuSpritePtr->color1 = MenuPulseColor();
-                courseWeather = lbl_80632A70[CourseMenuOrder[state->courseSelection]][WeatherOrRaceIndex];
+                courseWeather = CourseVariantPerRace[CourseMenuOrder[state->courseSelection]][WeatherOrRaceIndex];
                 if (GameKind.kind == 1 && LoadedGhostCourseId == CourseMenuOrder[state->courseSelection] &&
                     GameKind.difficulty == LoadedGhostDifficulty && courseWeather == LoadedGhostWeather) {
                     CurrentMenuSpritePtr->descriptor = 43;
@@ -6018,7 +6018,7 @@ void DrawWeatherSelectorFadeIn(void) {
                     CurrentMenuSpritePtr->descriptor = WeatherSelectorLabelDescriptors[i];
                     DrawSpriteScaledTintedOnWater(CurrentMenuSpritePtr, x + 110, WeatherSelectorLabelY[i],
                                                   lbl_80631BE0[i].progress, lbl_80631BE0[i].value);
-                    courseWeather = lbl_80632A70[CourseMenuOrder[state->courseSelection]][i];
+                    courseWeather = CourseVariantPerRace[CourseMenuOrder[state->courseSelection]][i];
                     if (GameKind.kind == 1 && LoadedGhostCourseId == CourseMenuOrder[state->courseSelection] &&
                         GameKind.difficulty == LoadedGhostDifficulty && courseWeather == LoadedGhostWeather) {
                         MenuFadeAlpha = 178;
@@ -6066,7 +6066,7 @@ void DrawWeatherSelectorFadeIn(void) {
                 MenuFadeAlpha = MenuFadeInOutVar;
                 CurrentMenuSpritePtr->descriptor = WeatherSelectorLabelDescriptors[i];
                 DrawSpriteTinted(CurrentMenuSpritePtr, x + 110, WeatherSelectorLabelY[i]);
-                courseWeather = lbl_80632A70[CourseMenuOrder[state->courseSelection]][WeatherOrRaceIndex];
+                courseWeather = CourseVariantPerRace[CourseMenuOrder[state->courseSelection]][WeatherOrRaceIndex];
                 if (GameKind.kind == 1 && LoadedGhostCourseId == CourseMenuOrder[state->courseSelection] &&
                     GameKind.difficulty == LoadedGhostDifficulty && courseWeather == LoadedGhostWeather) {
                     CurrentMenuSpritePtr->descriptor = 43;
@@ -6120,7 +6120,7 @@ void DrawWeatherSelectorFadeOut(void) {
                     CurrentMenuSpritePtr->descriptor = WeatherSelectorLabelDescriptors[i];
                     DrawSpriteScaledTintedOnWater(CurrentMenuSpritePtr, x + 110, WeatherSelectorLabelY[i],
                                                   lbl_80631BE0[i].progress, lbl_80631BE0[i].value);
-                    courseWeather = lbl_80632A70[CourseMenuOrder[state->courseSelection]][i];
+                    courseWeather = CourseVariantPerRace[CourseMenuOrder[state->courseSelection]][i];
                     if (GameKind.kind == 1 && LoadedGhostCourseId == CourseMenuOrder[state->courseSelection] &&
                         GameKind.difficulty == LoadedGhostDifficulty && courseWeather == LoadedGhostWeather) {
                         MenuFadeAlpha = 178;
@@ -6168,7 +6168,7 @@ void DrawWeatherSelectorFadeOut(void) {
                 MenuFadeAlpha = MenuFadeInOutVar;
                 CurrentMenuSpritePtr->descriptor = WeatherSelectorLabelDescriptors[i];
                 DrawSpriteTinted(CurrentMenuSpritePtr, x + 110, WeatherSelectorLabelY[i]);
-                courseWeather = lbl_80632A70[CourseMenuOrder[state->courseSelection]][WeatherOrRaceIndex];
+                courseWeather = CourseVariantPerRace[CourseMenuOrder[state->courseSelection]][WeatherOrRaceIndex];
                 if (GameKind.kind == 1 && LoadedGhostCourseId == CourseMenuOrder[state->courseSelection] &&
                     GameKind.difficulty == LoadedGhostDifficulty && courseWeather == LoadedGhostWeather) {
                     CurrentMenuSpritePtr->descriptor = 43;
@@ -6193,7 +6193,7 @@ void DrawWeatherSelectorFadeOut(void) {
 static inline void GetStuntModeCourseEnv(s16* waves, s16* weather) {
     CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
     s16 course = CourseMenuOrder[state->courseSelection];
-    s16 variant = lbl_802CD2A0[course][GameKind.difficulty];
+    s16 variant = StuntCourseVariants[course][GameKind.difficulty];
     *weather = CourseVariantFiles[course][variant].weatherType;
     *waves = CourseVariantFiles[course][variant].field4_0x3d;
 }
@@ -7429,7 +7429,7 @@ void InitCourseMenu(void) {
     GXColor black = { 0, 0, 0, 0xFF };
     s32 track;
 
-    lbl_80691460 = 0;
+    VersusStuntMode = 0;
     InCharacterCustomizeScreen = 0;
     lbl_8069170C = 0;
     LoadSoundStateStack(3, -1);
@@ -7804,14 +7804,14 @@ void PickChampionshipWeatherForecast(void) {
         forecasts = ChampionshipForecastsRandom;
         idx = rand() % 10;
     }
-    lbl_80690AA8 = forecasts[idx];
+    WeatherForecast = forecasts[idx];
 }
 
 // For each course and race, picks one of the course's weather variants whose weather is the forecast's.
 // TODO: the original sign-extends race before the candidates memset and keeps it in a saved register (frame 0x58
 // to our 0x50); with registers masked that is all that is left (an s16 variant fixed the n == 0 branch and the
 // store: 24 to 51 wrong lines, but it has the original's 151 instructions, where s32 adds an mr and an extsh).
-// Tried: the forecast pointer before the memset, indexing lbl_80690AA8[race] in the loop, candidates[n++],
+// Tried: the forecast pointer before the memset, indexing WeatherForecast[race] in the loop, candidates[n++],
 // s32 pick, s32 n, no variant local, the pick as an inline with an s16 or s32 race parameter, rewrite_search.
 void PickWeatherVariantPerCourse(void) {
     s16 first;
@@ -7836,12 +7836,12 @@ void PickWeatherVariantPerCourse(void) {
         first = 12;
         count = 8;
     }
-    memset(lbl_80632A70, 0, sizeof(lbl_80632A70));
+    memset(CourseVariantPerRace, 0, sizeof(CourseVariantPerRace));
     for (course = 0; course < 10; course++) {
         for (race = 0; race < count; race++) {
             n = 0;
             memset(candidates, 0, sizeof(candidates));
-            forecast = &lbl_80690AA8[race];
+            forecast = &WeatherForecast[race];
             p = candidates;
             for (i = first; i < first + count; i++) {
                 if (*forecast == CourseVariantFiles[course][i].weatherType) {
@@ -7859,14 +7859,14 @@ void PickWeatherVariantPerCourse(void) {
                 }
                 variant = candidates[pick];
             }
-            lbl_80632A70[course][race] = variant;
+            CourseVariantPerRace[course][race] = variant;
         }
     }
     for (course = 0; course < 10; course++) {
         // TODO: only a dead read gives the unrolled empty loop and its trailing branches, so this is probably
         // stripped debug code
         for (race = 0; race < count; race++) {
-            lbl_80632A70[course][race];
+            CourseVariantPerRace[course][race];
         }
     }
 }
@@ -7884,11 +7884,11 @@ void ResetChampionshipProgress(void) {
         JetSkis[i].looseTight = 5;
     }
     for (i = 0; i < 8; i++) {
-        lbl_80632B60[i] = 0;
+        ChampionshipRaceTimes[i] = 0;
     }
-    lbl_80690FE4 = 1;
+    FirstChampionshipRace = 1;
     WeatherOrRaceIndex = 0;
-    lbl_80691864 = 0;
+    ChampionshipWon = 0;
     for (i = 0; i < 10; i++) {
         CourseSelectStates[GameKind.difficulty].champCourseRaced[i] = 0;
         ChampionshipCourseRank[i] = -1;
@@ -9329,7 +9329,7 @@ void ExitPasswordMenu(void) {
         if (GameKind.kind == 1) {
             GameKind.weather = GetWeatherIndexForDifficulty(GameKind.difficulty, lbl_80691B54);
         } else if (GameKind.kind == 2) {
-            GameKind.weather = lbl_802CD2A0[GameKind.course][GameKind.difficulty];
+            GameKind.weather = StuntCourseVariants[GameKind.course][GameKind.difficulty];
         } else if (GameKind.kind == 4) {
             GameKind.weather = 20;
         } else {
@@ -9337,7 +9337,7 @@ void ExitPasswordMenu(void) {
             forecasts = lbl_80691B54 < 64    ? ChampionshipForecastsLow
                         : lbl_80691B54 < 128 ? ChampionshipForecastsMid
                                              : ChampionshipForecastsHigh;
-            lbl_80690AA8 = forecasts[lbl_80691B54 % 64];
+            WeatherForecast = forecasts[lbl_80691B54 % 64];
             PickWeatherVariantPerCourse();
         }
     }

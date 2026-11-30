@@ -35,7 +35,7 @@ Mtx Player1JetSkiReflectionPartMtxs[20]; // set by wrjetskidraw
 
 // Declared in reverse of their .sbss order
 void* JetSkiShadowTexData;
-GXColor lbl_80691DD8; // copy clear color, set by wrWeather
+GXColor WeatherClearColor; // copy clear color, set by wrWeather
 f32 lbl_80691DD4;
 f32 lbl_80691DD0; // scroll of the indirect texture in SetupJetSkiShadowDraw
 TEXPalettePtr JetSkiShadowTpl;

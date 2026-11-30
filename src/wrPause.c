@@ -52,8 +52,8 @@ extern s16 KeepCourseDataLoadedMaybe;
 extern s16 RaceControlModeMaybe;
 extern s16 lbl_80691812;
 extern s32 NextGameState;
-extern s32 lbl_80690FF0;
-extern s32 lbl_80691284;
+extern s32 GameStateAfterTransition;
+extern s32 RaceMusicTrack;
 extern s32 ScreenTransitionNextMenu;
 extern s32 ScreenTransitionNextMenuUnusedArg;
 extern s32 FadeTransitionStartAlpha;
@@ -225,7 +225,7 @@ void UpdatePauseMenu(void) {
                 PauseConfirmationSelection = 1;
             } else {
                 IsChampionshipExitConfirmation = 0;
-                lbl_80690FF0 = MENU_STATE;
+                GameStateAfterTransition = MENU_STATE;
                 ScreenTransitionNextMenu = MENU_MAIN;
                 ScreenTransitionNextMenuUnusedArg = 1;
                 TransitionStateMaybe = TRANSITION_FADING;
@@ -248,7 +248,7 @@ void UpdatePauseMenu(void) {
                 TutorialPhaseRequest = 0;
             } else {
                 ScreenTransitionFlags |= 0x40000000;
-                lbl_80690FF0 = TUTORIAL_STATE;
+                GameStateAfterTransition = TUTORIAL_STATE;
                 GameKind.kind = 5;
             }
             break;
@@ -273,11 +273,11 @@ void UpdatePauseMenu(void) {
                 ScreenTransitionFlags = 0xD0000000;
                 FadeTransitionStartAlpha = 0x80;
                 TransitionStateMaybe = TRANSITION_FADING;
-                lbl_80690FF0 = 9;
+                GameStateAfterTransition = 9;
                 KeepCourseDataLoadedMaybe = 1;
-                if (lbl_80691284 >= 0) {
+                if (RaceMusicTrack >= 0) {
                     FadeOutMusic(0);
-                    PlayMusicStream(lbl_80691284, -1, 0, 1);
+                    PlayMusicStream(RaceMusicTrack, -1, 0, 1);
                 }
                 SndSilence();
                 PlaySfx(0x18, 0x7F, 0x40);
@@ -296,7 +296,7 @@ void UpdatePauseMenu(void) {
             }
             break;
         case PAUSE_CHANGE_CHARACTER:
-            lbl_80690FF0 = MENU_STATE;
+            GameStateAfterTransition = MENU_STATE;
             ScreenTransitionNextMenu = GameKind.numPlayers == 1 ? MENU_CHARACTER_SELECT : MENU_MULTIPLAYER_CHARACTER_SELECT;
             ScreenTransitionNextMenuUnusedArg = 0;
             TransitionStateMaybe = TRANSITION_FADING;
@@ -306,7 +306,7 @@ void UpdatePauseMenu(void) {
             FadeOutMusic(10);
             break;
         case PAUSE_CHANGE_COURSE:
-            lbl_80690FF0 = MENU_STATE;
+            GameStateAfterTransition = MENU_STATE;
             TransitionStateMaybe = TRANSITION_FADING;
             ScreenTransitionFlags = 0x70000000;
             FadeTransitionStartAlpha = 0x80;
@@ -316,7 +316,7 @@ void UpdatePauseMenu(void) {
             FadeOutMusic(10);
             break;
         case 7: // no list has this entry
-            lbl_80690FF0 = MENU_STATE;
+            GameStateAfterTransition = MENU_STATE;
             TransitionStateMaybe = TRANSITION_FADING;
             ScreenTransitionFlags = 0x70000000;
             FadeTransitionStartAlpha = 0x80;
@@ -327,7 +327,7 @@ void UpdatePauseMenu(void) {
             }
             break;
         case 9: // no list has this entry
-            lbl_80690FF0 = MENU_STATE;
+            GameStateAfterTransition = MENU_STATE;
             ScreenTransitionNextMenu = MENU_MAIN;
             ScreenTransitionNextMenuUnusedArg = 1;
             TransitionStateMaybe = TRANSITION_FADING;
@@ -355,7 +355,7 @@ void UpdateChampionshipExitConfirmation(void) {
     } else if (ButtonDownBitfield[PlayerWhoPaused] & PAD_BUTTON_A) {
         PlaySfx(0x18, 0x7F, 0x40);
         if (PauseConfirmationSelection == 0) {
-            lbl_80690FF0 = MENU_STATE;
+            GameStateAfterTransition = MENU_STATE;
             ScreenTransitionNextMenu = MENU_MAIN;
             ScreenTransitionNextMenuUnusedArg = 1;
             TransitionStateMaybe = TRANSITION_FADING;

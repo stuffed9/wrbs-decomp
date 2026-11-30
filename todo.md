@@ -36,7 +36,7 @@ Linked (`Matching`) TUs have no entry.
   Its `.data` (0x80173DA0-0x80250460) is in splits.txt and matches the DOL: four embedded TPLs extracted by dtk (`CourseCharaVideoMaskTexPalette`, `DiscErrorMsgTexPalette`, `OpeningTexPalette`, `FontTexPalette`, back to back, 0xDC260 bytes), then from 0x80250000 the file name strings, `MiscFileNames`, `IdentityMtx`, the state names, `main`'s jump table and the other strings.
   `IdentityMtx` is global (image.c, waveDraw.c, wrhudmap.c, wrReward.c and wrTutorial.c use it); its z row has a -1 translation, so the name is not accurate.
   Its `.bss` pool is 0x80345DE0 to 0x803463C8 and is already defined in `src/wrMain.c` in the original's order; its first 0x38 bytes (`lbl_80345DE0`) are used by no code in the TU.
-  Its `.sbss`/`.sdata` globals (`GameStateInitFunc`, `XfbA`, `pRenderMode`, `lbl_8069065C`...) are still `extern`.
+  Its `.sbss`/`.sdata` globals (`GameStateInitFunc`, `XfbA`, `pRenderMode`, `BlackColor`...) are still `extern`.
 - **wrEffects.c** (jetski water effects, retire splash, fireworks):
   Its `.rodata` (0x8016D678-0x8016DA20) is defined as `static const` tables in address order, in splits.txt, and matches byte for byte; it ends with the `Vec[4][4]` initializers of `UpdateJetSkiSprayParticles` and `UpdateRetireSplashParticles`.
   Two of its tables (`lbl_8016D6B0`, 22 floats, and `lbl_8016D88C`, 5 floats) are read by no code.
@@ -134,7 +134,7 @@ Linked (`Matching`) TUs have no entry.
   `lbl_80399140` (0x2C bytes) was a `GXTexObj` and a `Vec`: they are now `WaveBGDropTexObj` and `WaveBGLightDir` in the source, `symbols.txt` and Ghidra.
   The `.bss` objects are `static` because the original reaches them from one pooled base, but `splits.txt` has no `.bss` range for this TU yet.
   The names of the large `Draw*` functions and the new array names are guesses.
-  `lbl_80691100` (set to start the fade out) and `lbl_80691102` (0 when it is done) are waveBG.c's; their exact meaning is not checked.
+  `WaveBGFadingOut` (set to start the fade out) and `WaveBGActive` (0 when it is done) are waveBG.c's; their exact meaning is not checked.
 
 - **waveDraw.c** (was waveUnk_8001D2E0.c; the water surface rendering):
   Its `.bss` (0x80399780 to 0x8039E260) is in splits.txt and laid out like the original's: the statics `CurWaterGradient`, `OverlayTexPatchSave` (0x640, SaveOrRestoreStrongwaterKeepOverlayTexPatch's buffer) and `WaterGradientDistTable` (65x65 floats) first, then the globals by first use, ending with `WaterGradientTexObj` (0x8039E230).
@@ -235,7 +235,7 @@ Linked (`Matching`) TUs have no entry.
 - **wrjetskishadow.c**:
   It is not a shadow: `RenderP1JetSkiShadowTexture` renders P1's jetski into the reflection texture.
   Every object in its `.bss`/`.sbss` must be global for the layout to match, even ones only this file uses.
-  `lbl_80691DD8` (a `GXColor`, the copy clear color set by wrWeather) lives here although this file never uses it.
+  `WeatherClearColor` (a `GXColor`, the copy clear color set by wrWeather) lives here although this file never uses it.
 - **wrMusic.c** (background music streamed from disc through the AI stream):
   The state is one `.bss` blob (`MusicStream`, symbol `FileIdxToDvdEntry` in symbols.txt) that only this TU touches.
   Data is not split to `.data`/`.sdata` completely: `MusicFileDefaultVolumes` (a pointer in `.sdata`) belongs to the sound code before it.

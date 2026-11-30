@@ -130,7 +130,7 @@ extern s32 NumCharactersInRace;
 extern s32 RacePhaseMaybe;
 extern s8 StartBoostHandledFlags[8];
 extern u8 lbl_806908B2;
-extern s16 lbl_80691460;
+extern s16 VersusStuntMode;
 extern TimeRecord BestTimeRecordsNormal[10][3];
 extern TimeRecord BestTimeRecordsHard[10][3];
 extern TimeRecord BestTimeRecordsExpert[10][3];
@@ -160,7 +160,7 @@ void DrawHeadIconGridHUD(void);
 void DrawRacersBehindIndicatorsHUD(void);
 
 extern s32 lbl_80691828; // wrPause.c: set on retiring
-extern s16 lbl_80691860; // wrRace.c
+extern s16 PlayerRetired; // wrRace.c
 extern s32 lbl_80691998;
 extern s32 SplitDeltaMs; // wrRaceLogic.c
 extern s16 SplitPopupRivalCharacter;
@@ -1269,7 +1269,7 @@ void DrawRaceHUD(s32 window) {
         DrawStartLights();
     }
     if (NextGameState == 5 && TransitionStateMaybe == -1 && GameKind_80690fe6 != 2 && RaceControlModeMaybe == 3 &&
-        (NumHumanPlayers < 2 || lbl_80691860 == 0) && GameKind_80690fe6 != 5) {
+        (NumHumanPlayers < 2 || PlayerRetired == 0) && GameKind_80690fe6 != 5) {
         DrawWrongWayArrow();
     }
     lbl_80691998 = 10.0f * GameStateTimer;
@@ -2695,7 +2695,7 @@ void DrawPlayerMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
     }
     SetFont(3);
     if (layout == 0 || layout == 1) {
-        if (lbl_80691460 == 3) {
+        if (VersusStuntMode == 3) {
             MessageSpritePtr->descriptor = 23;
             MessageSpritePtr->color1 = 0x9D47CFFF;
             DrawSpriteWithBlendMode(MessageSpritePtr, x + 15, y + 19 + yOffset, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO,
@@ -2725,7 +2725,7 @@ void DrawPlayerMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
             MessageSpritePtr->descriptor = ctx->currentLap + 24;
             DrawSpriteUntinted(MessageSpritePtr, x + 15, y + 19 + yOffset);
         }
-    } else if (lbl_80691460 == 3) {
+    } else if (VersusStuntMode == 3) {
         MessageSpritePtr->descriptor = 23;
         MessageSpritePtr->color1 = 0x5ACF47FF;
         DrawSpriteWithBlendMode(MessageSpritePtr, x + 245, y + 19 + yOffset, GX_BM_BLEND, GX_BL_DSTCLR, GX_BL_ZERO, GX_LO_NOOP);
@@ -2752,7 +2752,7 @@ void DrawPlayerMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
         DrawSpriteUntinted(MessageSpritePtr, x + 15, y + 19 + yOffset);
     }
     DrawSpeedometer(player, TRUE, x, y + yOffset);
-    if (lbl_80691460 == 3) {
+    if (VersusStuntMode == 3) {
         sec = RaceContexts[player].stuntModeRemainingTimeMs / 1000;
         frac = RaceContexts[player].stuntModeRemainingTimeMs % 1000;
         timeStr[0] = sec / 10 + '0';

@@ -87,7 +87,7 @@ extern s32 lbl_80690650; // 1: clear the EFB when copying it out
 extern u32 LastRetraceCount;
 extern OSHeapHandle MainHeap;
 extern GXRenderModeObj* pRenderMode;
-extern GXColor lbl_8069065C; // black
+extern GXColor BlackColor; // black
 extern GXColor lbl_80690664[2]; // disc error screen: background and message colors
 extern TEXPalettePtr lbl_80690FE0;
 extern s32 LoadFileInProgress;
@@ -96,7 +96,7 @@ extern u32 AramAllocCursor;
 extern u32 ResetComboStartRetrace;
 extern s32 MusicVolSetting;
 extern u32 WaveBGStateFlags;
-extern s16 lbl_80691102;
+extern s16 WaveBGActive;
 extern s32 jsrtplusFileEntryNum;
 extern u32 lbl_80691DAC;
 extern u32 AnimalsAllFileSize;
@@ -455,7 +455,7 @@ void WaveRaceHWInit(void) {
     // Loading screen: one loading step per frame once the files are in
     frames = 0;
     stepsLeft = 20;
-    while (lbl_80691102 != 0 || LoadFileInProgress != 0 || stepsLeft > 0) {
+    while (WaveBGActive != 0 || LoadFileInProgress != 0 || stepsLeft > 0) {
         startMs = OSTicksToMilliseconds(OSGetTick());
         CheckResetRequest(0);
         HandleDiscError();
@@ -607,7 +607,7 @@ void SystemAndGraphicsInit(s32 unused) {
     GXSetDispCopyDst(pRenderMode->fbWidth, pRenderMode->xfbHeight);
     GXSetDispCopyYScale((f32)pRenderMode->xfbHeight / (f32)pRenderMode->efbHeight);
     GXSetCopyFilter(pRenderMode->aa, pRenderMode->sample_pattern, GX_TRUE, pRenderMode->vfilter);
-    GXSetCopyClear(lbl_8069065C, 0xFFFFFF);
+    GXSetCopyClear(BlackColor, 0xFFFFFF);
     GXSetPixelFmt(GX_PF_RGB8_Z24, GX_ZC_LINEAR);
     GXSetDispCopyGamma(GX_GM_1_0);
     GXCopyDisp(XfbB, GX_TRUE);
@@ -897,7 +897,7 @@ void DrawDiscErrorScreen(GXTexObj* tex, s32 x, s32 y) {
     GXSetScissorBoxOffset(0, 0);
     GXSetCullMode(GX_CULL_NONE);
     GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
-    GXSetCopyClear(lbl_8069065C, 0xFFFFFF);
+    GXSetCopyClear(BlackColor, 0xFFFFFF);
 
     // Black screen
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);

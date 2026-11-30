@@ -201,8 +201,8 @@ AramFile JetSkiGeomAramFiles[32]; // 0x2258: 4 per character, one per lod
 AramFile JsrtplusAramFiles[8]; // 0x2358
 AramFile RiderSkinAramFiles[8]; // 0x2398
 FileContents JsrtplusEntryTable[32]; // 0x23D8
-FileContents lbl_8065CF68[8]; // 0x24D8
-DVDFileInfo lbl_8065CFA8[8]; // 0x2518
+FileContents JsrtplusFileContents[8]; // 0x24D8
+DVDFileInfo JsrtplusFileInfos[8]; // 0x2518
 
 // .sdata
 
@@ -251,8 +251,8 @@ static void PoolOrderPlaceholder(void) {
     JsrtplusAramFiles[0].aramAddr = 0;
     RiderSkinAramFiles[0].aramAddr = 0;
     JsrtplusEntryTable[0].addr = NULL;
-    lbl_8065CF68[0].addr = NULL;
-    lbl_8065CFA8[0].length = 0;
+    JsrtplusFileContents[0].addr = NULL;
+    JsrtplusFileInfos[0].length = 0;
 }
 
 #include "wrjetskidraw.fn"
@@ -976,7 +976,7 @@ void initJetDolphin(void) {
             CurJetSkiQv = &JetSkis[i].qvStructs[lod];
             if (lod == firstLod) {
                 if (NextGameState == 2) {
-                    CurJetSkiQv->texPalette = lbl_8065CF68[i].addr;
+                    CurJetSkiQv->texPalette = JsrtplusFileContents[i].addr;
                 } else {
                     CurJetSkiQv->texPalette =
                         CopyARAMToSRAM(JsrtplusAramFiles[idx / 4].aramAddr, JsrtplusAramFiles[idx / 4].length);
@@ -1537,14 +1537,14 @@ void LoadJsrtplusVariant0AllCharacters(void) {
     s16 i;
 
     LoadFileInProgress = 0;
-    DVDFastOpen(jsrtplusFileEntryNum, &lbl_8065CFA8[0]);
+    DVDFastOpen(jsrtplusFileEntryNum, &JsrtplusFileInfos[0]);
     for (i = 1; i < 8; i++) {
-        memcpy(&lbl_8065CFA8[i], &lbl_8065CFA8[0], sizeof(DVDFileInfo));
+        memcpy(&JsrtplusFileInfos[i], &JsrtplusFileInfos[0], sizeof(DVDFileInfo));
     }
     for (i = 0; i < 8; i++) {
         JsrtplusFragments[i].addr = JsrtplusEntryTable[i * 4].addr;
         JsrtplusFragments[i].length = JsrtplusEntryTable[i * 4].length;
-        CopyFileFragmentFromDVDToSRAM(&JsrtplusFragments[i], &lbl_8065CF68[i], &lbl_8065CFA8[i], LoadFileCallback);
+        CopyFileFragmentFromDVDToSRAM(&JsrtplusFragments[i], &JsrtplusFileContents[i], &JsrtplusFileInfos[i], LoadFileCallback);
     }
 }
 
@@ -1553,18 +1553,18 @@ void FreeJsrtplusAllCharacters(BOOL copyToARAM) {
 
     if (copyToARAM) {
         for (i = 0; i < 8; i++) {
-            DCStoreRange(lbl_8065CF68[i].addr, lbl_8065CF68[i].length);
-            ARStartDMAWrite((u32)lbl_8065CF68[i].addr, JsrtplusAramFiles[i].aramAddr, lbl_8065CF68[i].length);
+            DCStoreRange(JsrtplusFileContents[i].addr, JsrtplusFileContents[i].length);
+            ARStartDMAWrite((u32)JsrtplusFileContents[i].addr, JsrtplusAramFiles[i].aramAddr, JsrtplusFileContents[i].length);
             while (ARGetDMAStatus()) {
             }
         }
     }
     for (i = 0; i < 8; i++) {
-        if (lbl_8065CF68[i].addr != NULL) {
-            OSFree(lbl_8065CF68[i].addr);
+        if (JsrtplusFileContents[i].addr != NULL) {
+            OSFree(JsrtplusFileContents[i].addr);
         }
-        lbl_8065CF68[i].addr = NULL;
-        lbl_8065CF68[i].length = 0;
+        JsrtplusFileContents[i].addr = NULL;
+        JsrtplusFileContents[i].length = 0;
     }
 }
 

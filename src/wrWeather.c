@@ -48,7 +48,7 @@ extern RaceContext RaceContexts[];
 extern Camera Cameras[];
 extern Mtx CurViewMtx;
 extern GXColor WhiteColor;
-extern GXColor lbl_80691DD8; // copy clear color
+extern GXColor WeatherClearColor; // copy clear color
 extern TEXPalettePtr lbl_8069117C;
 extern TEXPalettePtr lbl_80691180;
 extern WindowViewport* CurWindowViewports;
@@ -355,9 +355,9 @@ void SetWeather(s16 course, s16 weather) {
     JetSkiMatColor.r = CurWeatherParams->jetSkiMatColor[0].r;
     JetSkiMatColor.g = CurWeatherParams->jetSkiMatColor[0].g;
     JetSkiMatColor.b = CurWeatherParams->jetSkiMatColor[0].b;
-    lbl_80691DD8.r = CurWeatherParams->clearColor[0].r;
-    lbl_80691DD8.g = CurWeatherParams->clearColor[0].g;
-    lbl_80691DD8.b = CurWeatherParams->clearColor[0].b;
+    WeatherClearColor.r = CurWeatherParams->clearColor[0].r;
+    WeatherClearColor.g = CurWeatherParams->clearColor[0].g;
+    WeatherClearColor.b = CurWeatherParams->clearColor[0].b;
     ((GeomStruct*)WeatherDomeQvStruct.scenePtr->objectPtrArray[2])->texAnimTimer = 0;
     for (i = 0; i < 2; i++) {
         DomeFlashTimer[i] = rand() & 0x7F;
@@ -366,8 +366,8 @@ void SetWeather(s16 course, s16 weather) {
     }
     SunPosition = ((PtclObj*)WeatherDomeQvStruct.scenePtr->objectPtrArray[23])->particles[0].position;
     PSVECNormalize(&SunPosition, &SunDirection);
-    lbl_80691DD8 = CurWeatherParams->clearColor[0];
-    GXSetCopyClear(lbl_80691DD8, 0xFFFFFF);
+    WeatherClearColor = CurWeatherParams->clearColor[0];
+    GXSetCopyClear(WeatherClearColor, 0xFFFFFF);
 }
 
 static S16Vec SunFlareVerts[4] = { { -10, -10, -100 }, { -10, 10, -100 }, { 10, 10, -100 }, { 10, -10, -100 } };
@@ -602,9 +602,9 @@ void UpdateWeatherByLapProgress(void) {
     JetSkiMatColor.r = LERP_U8(p->jetSkiMatColor[0].r, p->jetSkiMatColor[1].r);
     JetSkiMatColor.g = LERP_U8(p->jetSkiMatColor[0].g, p->jetSkiMatColor[1].g);
     JetSkiMatColor.b = LERP_U8(p->jetSkiMatColor[0].b, p->jetSkiMatColor[1].b);
-    lbl_80691DD8.r = LERP_U8(p->clearColor[0].r, p->clearColor[1].r);
-    lbl_80691DD8.g = LERP_U8(p->clearColor[0].g, p->clearColor[1].g);
-    lbl_80691DD8.b = LERP_U8(p->clearColor[0].b, p->clearColor[1].b);
+    WeatherClearColor.r = LERP_U8(p->clearColor[0].r, p->clearColor[1].r);
+    WeatherClearColor.g = LERP_U8(p->clearColor[0].g, p->clearColor[1].g);
+    WeatherClearColor.b = LERP_U8(p->clearColor[0].b, p->clearColor[1].b);
     UpdateLightning();
     WeatherTime += 0.01f;
     if (CourseId == 2) {

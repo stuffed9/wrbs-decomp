@@ -20,7 +20,7 @@ extern u32 ScreenTransitionFlags;
 extern s32 NextGameState;
 extern s16 lbl_80691A9A;
 extern s16 KeepCourseDataLoadedMaybe;
-extern s32 lbl_80690FF0;
+extern s32 GameStateAfterTransition;
 
 // Globals are laid out in reverse declaration order.
 u8 ResetButtonLatched;
@@ -101,7 +101,7 @@ void QuitRaceToMenu(void) {
         StopAllRumble();
         SetEndOfRacePhase(0);
         KeepCourseDataLoadedMaybe = 0;
-        lbl_80690FF0 = 4;
+        GameStateAfterTransition = 4;
         ScreenTransitionFlags = 0x40000000;
         TransitionStateMaybe = 12;
     }

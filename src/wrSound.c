@@ -37,7 +37,7 @@ extern s16 GameKind_80690fe6;
 extern s16 TransitionStateMaybe;
 extern s16 NumHumanPlayers;
 extern SND_VOICEID OpeningStartSfx;
-extern s32 lbl_80691284;
+extern s32 RaceMusicTrack;
 extern u8 MenuMusicTrackIdMaybe;
 extern u8* lbl_80691294;
 
@@ -216,13 +216,13 @@ void UpdateAudio(void) {
     u8 numRetired;
     PAD_STACK(0x10);
 
-    if (lbl_80691284 >= 0 && ((NextGameState == 8 && GameKind_80690fe6 == 0) || (u16)GameKind_80690fe6 <= 2) &&
+    if (RaceMusicTrack >= 0 && ((NextGameState == 8 && GameKind_80690fe6 == 0) || (u16)GameKind_80690fe6 <= 2) &&
         IsMusicStreamIdle() && TransitionStateMaybe != 12) {
         if (NextGameState == 5) {
             SndVolume(0, 300, 4);
         }
-        PlayMusicStream(lbl_80691284, -1, 0, 1);
-        lbl_80691284 = -1;
+        PlayMusicStream(RaceMusicTrack, -1, 0, 1);
+        RaceMusicTrack = -1;
     }
 
     if (RaceMusicActive != 0 && TransitionStateMaybe != 12) {
@@ -290,19 +290,19 @@ void UpdateAudio(void) {
                         PlaySfx(0, 127, 64);
                         PlayMusicStream(37, -1, 0, 0);
                         if (GameKind_80690fe6 != 2) {
-                            lbl_80691284 = 42;
+                            RaceMusicTrack = 42;
                         }
                     } else if (RaceContexts[0].rank <= 4) {
                         PlaySfx(0, 127, 64);
                         PlayMusicStream(38, -1, 0, 0);
                         if (GameKind_80690fe6 != 2) {
-                            lbl_80691284 = 42;
+                            RaceMusicTrack = 42;
                         }
                     } else {
                         PlaySfx(0xD4, 127, 64);
                         PlayMusicStream(39, -1, 0, 0);
                         if (GameKind_80690fe6 != 2) {
-                            lbl_80691284 = 42;
+                            RaceMusicTrack = 42;
                         }
                     }
                 }

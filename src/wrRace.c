@@ -63,23 +63,25 @@
 
 GameKindInfo GameKind = { 1, 1, 1, 3, 0, 0, 5, 3 };
 
-// TODO: no code found that uses these tables; rectangles per window for 2, 3 and 4 players is a guess
-s16 lbl_802DFD6C[2][5] = {
+// No code reads these tables. Each row is x, y, 64, 64, 0x80: a 64x64 box at the bottom left of each
+// player's window, for 2, 3 and 4 players.
+// TODO: what the box was for (a hud map?) is unknown
+s16 UnusedWindowBoxes2P[2][5] = {
     { 0xA, 0xA4, 0x40, 0x40, 0x80 },
     { 0xA, 0x194, 0x40, 0x40, 0x80 },
 };
-s16 lbl_802DFD80[3][5] = {
+s16 UnusedWindowBoxes3P[3][5] = {
     { 0xA, 0xA8, 0x40, 0x40, 0x80 },
     { 0x14A, 0xA8, 0x40, 0x40, 0x80 },
     { 0xAA, 0x198, 0x40, 0x40, 0x80 },
 };
-s16 lbl_802DFDA0[4][5] = {
+s16 UnusedWindowBoxes4P[4][5] = {
     { 0xA, 0xA8, 0x40, 0x40, 0x80 },
     { 0x14A, 0xA8, 0x40, 0x40, 0x80 },
     { 0xA, 0x198, 0x40, 0x40, 0x80 },
     { 0x14A, 0x198, 0x40, 0x40, 0x80 },
 };
-s16 (*lbl_802DFDC8[3])[5] = { lbl_802DFD6C, lbl_802DFD80, lbl_802DFDA0 };
+s16 (*UnusedWindowBoxTables[3])[5] = { UnusedWindowBoxes2P, UnusedWindowBoxes3P, UnusedWindowBoxes4P };
 
 const s16 ChampionshipPointsPerRank[10] = { 12, 10, 8, 6, 4, 3, 2, 1, 0, 0 };
 const s16 ChampionshipQualifyingPoints[3][8] = {
@@ -88,16 +90,16 @@ const s16 ChampionshipQualifyingPoints[3][8] = {
     { 3, 10, 20, 30, 40, 50, 0, 0 },
 };
 
-extern u8 lbl_80690A08[];
+extern u8 DefaultForecast[]; // race i has weather type i, up to 4: for the modes where the player picks the weather
 // TODO: only wrMainMenu reads this, so it may belong to wrParticleTypes.c instead
-u8* lbl_80690AA8 = lbl_80690A08;
-s16 lbl_80690AAC = 5; // 5, 6 or 7 by difficulty
+u8* WeatherForecast = DefaultForecast; // the weather type of each race
+s16 NumChampionshipRaces = 5; // 5, 6 or 7 by difficulty
 s8 BestChampionshipRank[3] = { -1, -1, -1 };
 
-s16 lbl_80632A70[10][8]; // weather by course and race
-s16 lbl_80632B10[3][8]; // finishing rank by difficulty and character
+s16 CourseVariantPerRace[10][8]; // the weather variant by course and race, picked from WeatherForecast
+s16 ChampionshipStandings[3][8]; // the final place by difficulty and racer, 0-based
 s32 ChampionshipScore[8];
-s32 lbl_80632B60[8]; // total time by race
+s32 ChampionshipRaceTimes[8]; // total time by race
 s32 ChampionshipCareerPoints[4];
 s32 SavedChampionshipCareerPoints[4];
 
@@ -109,16 +111,16 @@ s16 RaceControlModeMaybe;
 s32 GameStateNonPausedFrameCounter;
 s16 EndOfRaceFrameCount;
 s16 ChampionshipLost;
-s16 lbl_80691864;
+s16 ChampionshipWon; // finished the championship on the podium
 s16 KeepCourseDataLoadedMaybe;
-s16 lbl_80691860;
+s16 PlayerRetired; // single player: the player retired from the race
 
 extern CourseFiles CourseVariantFiles[10][21];
-extern s16 lbl_802CD2A0[10][3]; // stunt mode weather by course and difficulty
-extern RewardCourseFiles lbl_802CD2DC[10][3];
+extern s16 StuntCourseVariants[10][3]; // stunt mode weather variant by course and difficulty
+extern RewardCourseFiles RewardVariantFiles[10][3];
 extern FileContents JsrtplusEntryTable[];
-extern FileContents lbl_8065CF68[];
-extern DVDFileInfo lbl_8065CFA8[];
+extern FileContents JsrtplusFileContents[];
+extern DVDFileInfo JsrtplusFileInfos[];
 extern FileContents courseEnvFileContents[];
 extern DVDFileInfo courseEnvFileInfo[];
 extern u32 jsrtplusFileEntryNum;
@@ -153,10 +155,10 @@ extern s16 PlayerWindowToRender;
 extern s16 TransitionStateMaybe;
 extern s16 MemCardScreenActive;
 extern s32 NextGameState;
-extern s32 lbl_80690FF0;
-extern s32 lbl_80690FEC;
-extern s32 lbl_80690FE8;
-extern s8 lbl_80690FE4;
+extern s32 GameStateAfterTransition; // NextGameState when a transition with flag 0x40000000 ends
+extern s32 RaceEndGameState; // UpdateRaceEnd's next state for the other modes; 0, or RESULT_STATE after a replay
+extern s32 lbl_80690FE8; // TODO: written (0, or RESULT_STATE) but never read
+extern s8 FirstChampionshipRace; // the next championship race is the first (or a demo): reset the grid
 extern u32 GameStateFrameCounter;
 extern s32 RacePhaseMaybe;
 extern char EndOfRacePhase;
@@ -171,15 +173,15 @@ extern int ReplayTargetPlayer;
 extern s32 GhostModeMaybe;
 extern s32 IsGhostDataLoadedMaybe;
 extern s8 WaterReflectionEnabled;
-extern s8 lbl_806908B3;
-extern s16 lbl_80691100;
-extern s16 lbl_80691102;
-extern s32 lbl_80691284;
-extern s16 lbl_80691460;
-extern s16 lbl_8069146A; // the course has deformable objects
-extern GXColor lbl_80691DD8;
-extern GXColor lbl_8069065C;
-extern GXColor lbl_80690660;
+extern s8 RecordsEnabled; // only ever set to 1
+extern s16 WaveBGFadingOut;
+extern s16 WaveBGActive; // 1 until the wave background has faded out
+extern s32 RaceMusicTrack; // the music stream of the race, or -1
+extern s16 VersusStuntMode; // 3 in a versus stunt match, else 0
+extern s16 DeformableObjsAllocated; // set by InitDeformableObjects and never cleared
+extern GXColor WeatherClearColor; // the copy clear color, set by wrWeather
+extern GXColor BlackColor;
+extern GXColor GrayColor;
 
 s32 GetWeatherIndexForDifficulty(s16 difficulty, s32 weather) {
     s16 w;
@@ -212,7 +214,7 @@ void RaceStateInit(void) {
     if (GameKind_80690fe6 != 5) {
         LCDisable();
     }
-    lbl_80690FE8 = lbl_80690FEC = 0;
+    lbl_80690FE8 = RaceEndGameState = 0;
     InitRaceSessionAndPlayers();
     LoadWeatherParamsFromARAM(CourseId, WeatherIndex);
     if (NextGameState != REPLAY_STATE) {
@@ -280,9 +282,9 @@ void RaceStateInit(void) {
             EndFrameAndPresent();
             NextGameState = state;
         }
-        lbl_80691100 = 1;
+        WaveBGFadingOut = 1;
         FadeOutMusic(14);
-        while (lbl_80691102 != 0) {
+        while (WaveBGActive != 0) {
             CheckResetRequest(1);
             UpdateMusicStream();
             WaveBGUpdate();
@@ -306,9 +308,9 @@ void RaceStateInit(void) {
 
     if (NextGameState != OPENING_STATE && (GameKind.kind == 7 || GameKind.kind == 4 || GameKind.kind == 5)) {
         if (JetSkis[0].dolphinMode != 0) {
-            lbl_80691284 = 0x1C;
+            RaceMusicTrack = 0x1C;
         }
-        PlayMusicStream(lbl_80691284, -1, 0, 1);
+        PlayMusicStream(RaceMusicTrack, -1, 0, 1);
     }
 
     if (GameKind_80690fe6 == 3 && KeepCourseDataLoadedMaybe == 0) {
@@ -335,7 +337,7 @@ void RaceStateInit(void) {
     InitCpuRacerStates();
     InitStartSignal();
     if (GameKind_80690fe6 == 0 && (NextGameState == RACE_STATE || NextGameState == REPLAY_STATE)) {
-        lbl_80690FE4 = 0;
+        FirstChampionshipRace = 0;
     }
     InitDeformableObjects();
     InitRainDroplets();
@@ -364,7 +366,7 @@ void RaceStateInit(void) {
 void ConfigureRaceCourseAndRules(void) {
     s16 difficulty;
 
-    IsStuntMode = GameKind_80690fe6 == 2 || lbl_80691460 == 3;
+    IsStuntMode = GameKind_80690fe6 == 2 || VersusStuntMode == 3;
     CourseId = GameKind.course;
     CourseDifficulty = GameKind.difficulty;
     if (PasswordAcceptedOrDolphinMode != 0 && GameKind.kind != 0) {
@@ -374,9 +376,9 @@ void ConfigureRaceCourseAndRules(void) {
     } else if (GameKind_80690fe6 == 4 || GameKind_80690fe6 == 5) {
         WeatherIndex = 20;
     } else if (IsStuntMode != 0) {
-        WeatherIndex = lbl_802CD2A0[CourseId][CourseDifficulty];
+        WeatherIndex = StuntCourseVariants[CourseId][CourseDifficulty];
     } else {
-        WeatherIndex = lbl_80632A70[CourseId][WeatherOrRaceIndex];
+        WeatherIndex = CourseVariantPerRace[CourseId][WeatherOrRaceIndex];
     }
     if (WeatherIndex >= 21) {
         WeatherIndex = 0;
@@ -386,13 +388,13 @@ void ConfigureRaceCourseAndRules(void) {
     if (difficulty == 0) {
         GameKind.maxBuoyMisses = 5;
         GameKind.numLaps = 3;
-        lbl_80690AAC = 5;
+        NumChampionshipRaces = 5;
     } else if (difficulty == 1) {
         GameKind.maxBuoyMisses = 5;
         GameKind.numLaps = 3;
-        lbl_80690AAC = 6;
+        NumChampionshipRaces = 6;
     } else {
-        lbl_80690AAC = 7;
+        NumChampionshipRaces = 7;
         if (UnusedReverseDirectionFlagMaybe != 0) {
             GameKind.maxBuoyMisses = 5;
             GameKind.numLaps = 3;
@@ -404,11 +406,11 @@ void ConfigureRaceCourseAndRules(void) {
     MaxBuoyMisses = GameKind.maxBuoyMisses;
 
     if (GameKind.kind == 0) {
-        if (lbl_80690FE4 != 0) {
+        if (FirstChampionshipRace != 0) {
             NumLaps = GameKind.numLaps;
         }
     } else if (IsStuntMode != 0) {
-        lbl_806908B3 = 1;
+        RecordsEnabled = 1;
         NumLaps = 1;
         GameKind.numLaps = 1;
     } else {
@@ -416,7 +418,7 @@ void ConfigureRaceCourseAndRules(void) {
     }
 
     if (NextGameState == REWARD_STATE) {
-        WeatherIndex = lbl_802CD2DC[CourseId][difficulty].weather;
+        WeatherIndex = RewardVariantFiles[CourseId][difficulty].weather;
         if (ChampionshipLost != 0) {
             NumCharactersInRace = 1;
             GameKind.numCharacters = 1;
@@ -442,7 +444,7 @@ void InitRaceSessionAndPlayers(void) {
         LoadDemoData();
         KeepCourseDataLoadedMaybe = 0;
     }
-    lbl_806908B3 = 1;
+    RecordsEnabled = 1;
     GameKind_80690fe6 = GameKind.kind;
     NumHumanPlayers = GameKind.numPlayers;
     NumCharactersInRace = GameKind_80690fe6 == 3 ? GameKind.numPlayers : GameKind.numCharacters;
@@ -454,7 +456,7 @@ void InitRaceSessionAndPlayers(void) {
     if (KeepCourseDataLoadedMaybe != 1) {
         ConfigureRaceCourseAndRules();
     }
-    lbl_80691860 = 0;
+    PlayerRetired = 0;
     TransitionStateMaybe = -1;
     if (NextGameState == DEMO_STATE) {
         SetEndOfRacePhase(3);
@@ -490,7 +492,7 @@ void InitRaceSessionAndPlayers(void) {
             JetSkis[i].skipCpuUpdate = 1;
         }
         for (i = 0; i < 8; i++) {
-            rank = lbl_80632B10[GameKind.difficulty][i];
+            rank = ChampionshipStandings[GameKind.difficulty][i];
             if (rank == 0) {
                 first = JetSkis[i].character;
                 firstColor = JetSkis[i].customColorIdx;
@@ -547,7 +549,7 @@ void RaceStateUpdate(void) {
     }
     PlayerWindowToRender = 0;
     GameStateNonPausedFrameCounter++;
-    if (lbl_8069146A != 0) {
+    if (DeformableObjsAllocated != 0) {
         CommitDeformableObjVerts();
     }
     UpdateCpuRacingLineNodes();
@@ -579,7 +581,7 @@ void RaceStateUpdate(void) {
     }
     UpdateSunVisibility();
     UpdateWaterTexGenMatrices();
-    if (lbl_8069146A != 0) {
+    if (DeformableObjsAllocated != 0) {
         UpdateDeformableObjVertHeights();
     }
     if (IsStuntMode != 0) {
@@ -610,7 +612,7 @@ void DefaultStateUpdate(void) {
     }
     PlayerWindowToRender = 0;
     GameStateNonPausedFrameCounter++;
-    if (lbl_8069146A != 0) {
+    if (DeformableObjsAllocated != 0) {
         CommitDeformableObjVerts();
     }
     UpdateRaceJetSkis();
@@ -640,7 +642,7 @@ void DefaultStateUpdate(void) {
     UpdateFireworks();
     UpdateJetSkiGroundTracks();
     UpdateSunVisibility();
-    if (lbl_8069146A != 0) {
+    if (DeformableObjsAllocated != 0) {
         UpdateDeformableObjVertHeights();
     }
     ApplyStrongwaterKeepOverlayTexPatch();
@@ -663,7 +665,7 @@ void DefaultStateDraw(void) {
         ResetGXDrawState();
         RenderP1JetSkiShadowTexture();
         ResetGXDrawState();
-        GXSetCopyClear(lbl_80691DD8, 0xFFFFFF);
+        GXSetCopyClear(WeatherClearColor, 0xFFFFFF);
         DrawWaterReflectionToTexture();
         ResetGXDrawState();
     }
@@ -680,7 +682,7 @@ void DefaultStateDraw(void) {
     ResetGXDrawState();
     DrawAnimals();
     ResetGXDrawState();
-    if (lbl_8069146A != 0) {
+    if (DeformableObjsAllocated != 0) {
         DrawDeformableObjsWithoutVtxAlpha();
         ResetGXDrawState();
     }
@@ -707,7 +709,7 @@ void DefaultStateDraw(void) {
     ResetGXDrawState();
     DrawCloseCamRiderTranslucentDeferred();
     ResetGXDrawState();
-    if (lbl_8069146A != 0) {
+    if (DeformableObjsAllocated != 0) {
         DrawDeformableObjsWithVtxAlpha();
         ResetGXDrawState();
     }
@@ -753,9 +755,9 @@ void DefaultStateDraw(void) {
             InvokeScreenTransitionFunction();
         }
         if (NextGameState != state) {
-            GXSetCopyClear(lbl_8069065C, 0xFFFFFF);
+            GXSetCopyClear(BlackColor, 0xFFFFFF);
         } else if (WaterReflectionEnabled) {
-            GXSetCopyClear(lbl_80690660, 0xFFFFFF);
+            GXSetCopyClear(GrayColor, 0xFFFFFF);
         }
     }
 }
@@ -778,11 +780,11 @@ void RaceStateDraw(void) {
     if (WaterReflectionEnabled) {
         RenderWaterHeightmapToTexture();
         ResetGXDrawState();
-        GXSetCopyClear(lbl_80691DD8, 0xFFFFFF);
+        GXSetCopyClear(WeatherClearColor, 0xFFFFFF);
         DrawWaterReflectionToTexture();
         ResetGXDrawState();
     } else {
-        GXSetCopyClear(lbl_80691DD8, 0xFFFFFF);
+        GXSetCopyClear(WeatherClearColor, 0xFFFFFF);
     }
     for (PlayerWindowToRender = start; PlayerWindowToRender < end; PlayerWindowToRender++) {
         SetupWindowViewportAndCamera();
@@ -842,7 +844,7 @@ void RaceStateDraw(void) {
     DrawCloseCamRiderTranslucentAllWindows(start, end);
     ResetGXDrawState();
     for (PlayerWindowToRender = start; PlayerWindowToRender < end; PlayerWindowToRender++) {
-        if (lbl_8069146A != 0) {
+        if (DeformableObjsAllocated != 0) {
             SetupWindowViewportAndCamera();
             DrawDeformableObjsWithVtxAlpha();
             ResetGXDrawState();
@@ -890,9 +892,9 @@ void RaceStateDraw(void) {
             InvokeScreenTransitionFunction();
         }
         if (NextGameState != state) {
-            GXSetCopyClear(lbl_8069065C, 0xFFFFFF);
+            GXSetCopyClear(BlackColor, 0xFFFFFF);
         } else if (WaterReflectionEnabled) {
-            GXSetCopyClear(lbl_80690660, 0xFFFFFF);
+            GXSetCopyClear(GrayColor, 0xFFFFFF);
         }
     }
 }
@@ -912,7 +914,7 @@ void DefaultStateEnd(void) {
     }
     FreeCourseWeatherData();
     FreeStartSignal();
-    if (lbl_8069146A != 0) {
+    if (DeformableObjsAllocated != 0) {
         FreeDeformableObjects();
     }
     FreeCourseNST();
@@ -1066,7 +1068,7 @@ void UpdateRaceEnd(void) {
             EndOfRaceFrameCount++;
             if (GameKind.kind == 0 && EndOfRaceFrameCount == 1) {
                 CourseSelectStates[GameKind.difficulty].champCourseRaced[GameKind.course] = 1;
-                lbl_80632B60[WeatherOrRaceIndex] = RaceContexts[0].curTotalTimeMs;
+                ChampionshipRaceTimes[WeatherOrRaceIndex] = RaceContexts[0].curTotalTimeMs;
             }
             done = 0;
             for (n = 0; n < NumCharactersInRace; n++) {
@@ -1081,7 +1083,7 @@ void UpdateRaceEnd(void) {
                     if (EndOfRacePhase == 1) {
                         SetEndOfRacePhase(2);
                         KeepCourseDataLoadedMaybe = 1;
-                        lbl_80690FF0 = 8;
+                        GameStateAfterTransition = 8;
                         ScreenTransitionFlags = 0x40000000;
                         TransitionStateMaybe = 12;
                         if (GameKind_80690fe6 != 0 && GameKind_80690fe6 != 1) {
@@ -1090,14 +1092,14 @@ void UpdateRaceEnd(void) {
                         SndVolume(0, 300, 4);
                         SndVolume(0, 300, 0xFE);
                     } else if (EndOfRacePhase == 3) {
-                        lbl_80690FF0 = lbl_80690FEC = 6;
+                        GameStateAfterTransition = RaceEndGameState = 6;
                         ScreenTransitionFlags = 0x40000000;
                         ScreenTransition = 4;
                         TransitionStateMaybe = 12;
                     }
                 } else {
                     ScreenTransitionFlags = 0x40000000;
-                    lbl_80690FF0 = lbl_80690FEC;
+                    GameStateAfterTransition = RaceEndGameState;
                     TransitionStateMaybe = 12;
                     FadeOutMusic(10);
                     SndVolume(0, 300, 4);
@@ -1111,7 +1113,7 @@ void UpdateRaceEnd(void) {
             }
             switch (GameKind_80690fe6) {
                 case 5:
-                    lbl_80690FF0 = 4;
+                    GameStateAfterTransition = 4;
                     ScreenTransitionFlags = 0x40000000;
                     TransitionStateMaybe = 12;
                     GameKind.kind = 0;
@@ -1119,23 +1121,23 @@ void UpdateRaceEnd(void) {
                     break;
                 case 4:
                     ScreenTransitionFlags = 0x60000000;
-                    lbl_80690FF0 = 4;
+                    GameStateAfterTransition = 4;
                     ScreenTransitionNextMenu = 4;
                     ScreenTransitionNextMenuUnusedArg = 1;
                     TransitionStateMaybe = 12;
                     GameKind.kind = 4;
                     break;
                 case 0:
-                    lbl_80632B60[WeatherOrRaceIndex] = RaceContexts[0].curTotalTimeMs;
-                    lbl_80691860 = 1;
-                    lbl_80690FF0 = 6;
+                    ChampionshipRaceTimes[WeatherOrRaceIndex] = RaceContexts[0].curTotalTimeMs;
+                    PlayerRetired = 1;
+                    GameStateAfterTransition = 6;
                     ScreenTransitionFlags = 0x40000000;
                     ScreenTransition = 4;
                     TransitionStateMaybe = 12;
                     break;
                 default:
-                    lbl_80691860 = 1;
-                    lbl_80690FF0 = 6;
+                    PlayerRetired = 1;
+                    GameStateAfterTransition = 6;
                     ScreenTransitionFlags = 0x40000000;
                     ScreenTransition = 4;
                     TransitionStateMaybe = 12;
@@ -1158,11 +1160,11 @@ void UpdateRaceEnd(void) {
                 if (EndOfRacePhase == 1) {
                     SetEndOfRacePhase(2);
                     KeepCourseDataLoadedMaybe = 1;
-                    lbl_80690FF0 = 8;
+                    GameStateAfterTransition = 8;
                     ScreenTransitionFlags = 0x40000000;
                     TransitionStateMaybe = 12;
                 } else if (EndOfRacePhase == 3) {
-                    lbl_80690FF0 = lbl_80690FEC = 6;
+                    GameStateAfterTransition = RaceEndGameState = 6;
                     ScreenTransitionFlags = 0x40000000;
                     ScreenTransition = 4;
                     TransitionStateMaybe = 12;
@@ -1173,7 +1175,7 @@ void UpdateRaceEnd(void) {
 }
 
 // The demo's first load uses each character's first color
-static s8 lbl_80690AB5 = 1;
+static s8 FirstDemo = 1; // the first demo uses each character's first color, the others random ones
 
 void LoadCourseFilesAndRaceAssets(void) {
     char* envFile;
@@ -1182,8 +1184,8 @@ void LoadCourseFilesAndRaceAssets(void) {
     s32 color;
 
     if (NextGameState == REWARD_STATE) {
-        envFile = lbl_802CD2DC[CourseId][CourseDifficulty].envFile;
-        weatherFile = lbl_802CD2DC[CourseId][CourseDifficulty].weatherFile;
+        envFile = RewardVariantFiles[CourseId][CourseDifficulty].envFile;
+        weatherFile = RewardVariantFiles[CourseId][CourseDifficulty].weatherFile;
     } else {
         envFile = IsStuntMode != 0 ? CourseVariantFiles[CourseId][WeatherIndex].stuntEnvFile
                                    : CourseVariantFiles[CourseId][WeatherIndex].normalEnvFile;
@@ -1202,21 +1204,21 @@ void LoadCourseFilesAndRaceAssets(void) {
                                           &courseEnvFileContents[i + 2], &courseEnvFileInfo[i + 2], LoadFileCallback);
         }
     } else if (NextGameState == DEMO_STATE) {
-        DVDFastOpen(jsrtplusFileEntryNum, &lbl_8065CFA8[0]);
+        DVDFastOpen(jsrtplusFileEntryNum, &JsrtplusFileInfos[0]);
         for (i = 1; i < NumCharactersInRace; i++) {
-            memcpy(&lbl_8065CFA8[i], &lbl_8065CFA8[0], sizeof(DVDFileInfo));
+            memcpy(&JsrtplusFileInfos[i], &JsrtplusFileInfos[0], sizeof(DVDFileInfo));
         }
-        if (lbl_80690AB5) {
-            // TODO: the chained init is from the permuter; lbl_80690AB5 shares the register of i
-            for (i = lbl_80690AB5 = 0; i < NumCharactersInRace; i++) {
-                CopyFileFragmentFromDVDToSRAM(&JsrtplusEntryTable[JetSkis[i].character * 4], &lbl_8065CF68[i],
-                                              &lbl_8065CFA8[i], LoadFileCallback);
+        if (FirstDemo) {
+            // TODO: the chained init is from the permuter; FirstDemo shares the register of i
+            for (i = FirstDemo = 0; i < NumCharactersInRace; i++) {
+                CopyFileFragmentFromDVDToSRAM(&JsrtplusEntryTable[JetSkis[i].character * 4], &JsrtplusFileContents[i],
+                                              &JsrtplusFileInfos[i], LoadFileCallback);
             }
         } else {
             for (i = 0; i < NumCharactersInRace; i++) {
                 color = rand() % 4;
                 CopyFileFragmentFromDVDToSRAM(&JsrtplusEntryTable[color + JetSkis[i].character * 4],
-                                              &lbl_8065CF68[i], &lbl_8065CFA8[i], LoadFileCallback);
+                                              &JsrtplusFileContents[i], &JsrtplusFileInfos[i], LoadFileCallback);
             }
         }
     }

@@ -11,7 +11,7 @@
 extern GXRenderModeObj* pRenderMode;
 extern s16 TransitionStateMaybe;
 extern s32 NextGameState;
-extern s32 lbl_80690FF0;
+extern s32 GameStateAfterTransition;
 extern s32 lbl_80690650;
 
 // TPL file with the 64x64 IA8 wave edge texture
@@ -90,7 +90,7 @@ static void FinishScreenTransition(void) {
     PrevScreenTransitionFlags = ScreenTransitionFlags;
     ScreenTransitionFlags = 0;
     if (flags & 0x40000000) {
-        NextGameState = lbl_80690FF0;
+        NextGameState = GameStateAfterTransition;
     } else if (flags & 0x20000000) {
         PrevScreenTransitionFlags = 0;
         SetNextMenu(ScreenTransitionNextMenu, ScreenTransitionNextMenuUnusedArg);

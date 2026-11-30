@@ -50,7 +50,7 @@ extern s16 CurrentWaterLevel;
 extern s32 (*GetWaveHeightAt)(s32 x, s32 z);
 extern Mtx CurViewMtx;
 extern GXRenderModeObj* pRenderMode;
-extern s8 lbl_80690FE4;
+extern s8 FirstChampionshipRace;
 extern s8 CameraCutFlag[4];
 extern s32 NumCharactersInRace;
 extern s16 NumHumanPlayers;
@@ -74,9 +74,9 @@ extern s16 StuntModeNumStuntsPlayer[4];
 extern s16 PassedRingsPlayer1[4];
 extern s32 TutorialPhase;
 extern s16 TransitionStateMaybe;
-extern s32 lbl_80691284;
+extern s32 RaceMusicTrack;
 extern u32 ScreenTransitionFlags;
-extern s32 lbl_80690FF0;
+extern s32 GameStateAfterTransition;
 extern s32 ScreenTransition;
 extern s32 GhostModeMaybe;
 extern s32 IsGhostDataLoadedMaybe;
@@ -287,7 +287,7 @@ void SaveRaceSnapshot(void) {
             break;
         }
     }
-    lbl_8069119C = lbl_80690FE4;
+    lbl_8069119C = FirstChampionshipRace;
 }
 
 void RestoreRaceSnapshotAndCommitRecords(void) {
@@ -347,7 +347,7 @@ void RestoreRaceSnapshotAndCommitRecords(void) {
                 break;
             }
         }
-        lbl_80690FE4 = lbl_8069119C;
+        FirstChampionshipRace = lbl_8069119C;
         if (GameKind.kind == 2) {
             switch (GameKind.difficulty) {
             case 0:
@@ -438,23 +438,23 @@ void RecordOrPlaybackReplayInput(s8 afterInput) {
             }
         }
     } else if (EndOfRacePhase == 3 && afterInput == 0) {
-        if (lbl_8069118C == 15 && lbl_80691284 >= 0 && (GameKind_80690fe6 == 0 || GameKind_80690fe6 == 1)) {
-            lbl_80691284 = -1;
+        if (lbl_8069118C == 15 && RaceMusicTrack >= 0 && (GameKind_80690fe6 == 0 || GameKind_80690fe6 == 1)) {
+            RaceMusicTrack = -1;
         }
         if (((PadStatus[0].button & PAD_BUTTON_A) && ScreenTransitionFlags == 0) || lbl_8069118C + 1 >= lbl_80691190) {
             if (NextGameState == 2) {
-                lbl_80691284 = -1;
+                RaceMusicTrack = -1;
                 FadeOutMusic(15);
                 TransitionStateMaybe = 12;
-                lbl_80690FF0 = 0;
+                GameStateAfterTransition = 0;
                 ScreenTransitionFlags = 0x40000000;
                 return;
             }
-            lbl_80691284 = -1;
+            RaceMusicTrack = -1;
             FadeOutMusic(15);
             RaceContexts[0].raceFinished = 1;
             TransitionStateMaybe = 12;
-            lbl_80690FF0 = 6;
+            GameStateAfterTransition = 6;
             ScreenTransitionFlags = 0x40000000;
             ScreenTransition = 4;
             ApplyNewRecordsFromShadow();
@@ -2389,7 +2389,7 @@ void LoadDemoData(void) {
         HandleDiscError();
     }
     DVDClose(&fileInfo);
-    lbl_80690FE4 = 1;
+    FirstChampionshipRace = 1;
     memcpy(&NumCharactersInRace, data, sizeof(NumCharactersInRace));
     memcpy(JetSkis, data + 0x20, NumCharactersInRace * sizeof(JetSki));
     offset = OSRoundUp32B(NumCharactersInRace * sizeof(JetSki)) + 0x20;

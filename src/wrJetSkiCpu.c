@@ -35,7 +35,7 @@ extern s32 CurChampionshipPlaceByRacer[];
 
 extern s16 CourseId;
 extern s16 CourseDifficulty;
-extern s8 lbl_80690FE4;
+extern s8 FirstChampionshipRace;
 extern s16 GameKind_80690fe6;
 extern s32 NextGameState;
 extern s32 (*GetWaveHeightAt)(s32 x, s32 z);
@@ -94,7 +94,7 @@ void InitCpuRacerStates(void) {
         CpuRaceStruct->wantDiveMaybe = 0;
         CpuRaceStruct->field17_0x44 = CpuSteerGainByCharacter[character];
     }
-    if (lbl_80690FE4 != 0 || NextGameState == 2) {
+    if (FirstChampionshipRace != 0 || NextGameState == 2) {
         AssignRandomCpuProfiles();
     }
     CpuLateBoostCountdown = -1;

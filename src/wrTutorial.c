@@ -45,7 +45,7 @@ extern s16 MemCardScreenActive;
 extern s16 TransitionStateMaybe;
 extern u32 ScreenTransitionFlags;
 extern s32 NextGameState;
-extern s32 lbl_80690FF0;
+extern s32 GameStateAfterTransition;
 extern s16 KeepCourseDataLoadedMaybe;
 extern PADStatus PadStatus[PAD_MAX_CONTROLLERS];
 extern s32 ButtonDownBitfield[];
@@ -570,7 +570,7 @@ void InitTutorial(void) {
         QueueVoiceSfx(0x21, 0, 0xFFFE, 30, 0, 4);
     }
     SaveConfirmPopupInit();
-    lbl_80690FF0 = 15;
+    GameStateAfterTransition = 15;
     lbl_80691C68 = 0;
     if (TutorialPhase == 0) {
         SndVolume(0, 0, 4);
@@ -587,7 +587,7 @@ void UpdateRaceTutorial(void) {
     s32 n;
     s32 count;
 
-    if (lbl_80690FF0 != 15 && lbl_80691C68 == 0) {
+    if (GameStateAfterTransition != 15 && lbl_80691C68 == 0) {
         UpdateMemCardSaveStateMachine();
         if (MemCardScreenActive != 0) {
             return;
@@ -751,7 +751,7 @@ static void UpdateTutorialMenu(void) {
             } else {
                 TransitionStateMaybe = 12;
                 ScreenTransitionFlags = 0x40000000;
-                lbl_80690FF0 = 5;
+                GameStateAfterTransition = 5;
                 GameKind.course = 0;
                 GameKind.difficulty = 0;
                 GameKind.numPlayers = 1;
@@ -764,7 +764,7 @@ static void UpdateTutorialMenu(void) {
         } else if ((ButtonDownBitfield[0] & PAD_BUTTON_B) && lbl_80691C88 == 0) {
             TransitionStateMaybe = 12;
             ScreenTransitionFlags = 0x40000000;
-            lbl_80690FF0 = 4;
+            GameStateAfterTransition = 4;
             SndSilence();
             ResetSoundQueue();
             PlaySfx(0x17, 127, 64);
