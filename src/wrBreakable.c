@@ -3,7 +3,7 @@
 #include <wr/breakable.h>
 #include <wr/particle.h>
 #include <wr/quickview.h>
-#include <wr/mathUnk_80099F88.h>
+#include <wr/wrMath.h>
 #include <wr/waveDraw.h>
 #include <wr/wrBreakable.h>
 

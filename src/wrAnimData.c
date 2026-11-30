@@ -5,7 +5,7 @@
 #include <wr/filecontents.h>
 #include <wr/gamekind.h>
 #include <wr/jetski.h>
-#include <wr/mathUnk_80099F88.h>
+#include <wr/wrMath.h>
 #include <wr/rideranim.h>
 #include <wr/vecmacros.h>
 #include <wr/wrAnim.h>

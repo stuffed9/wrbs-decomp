@@ -268,15 +268,12 @@ wrjetski.c:
 	.data       start:0x802D5E90 end:0x802D5FE0
 	.bss        start:0x80620278 end:0x80629028
 
-mathUnk_80099F88.c:
-	.text       start:0x80099F88 end:0x8009AA40
+wrMath.c:
+	.text       start:0x80099F88 end:0x8009AA94
 	.data       start:0x802D5FE0 end:0x802D67E0
 	.bss        start:0x80629028 end:0x8062D028
 	.sdata      start:0x806909E0 end:0x806909E8
 	.sdata2     start:0x80693808 end:0x80693860
-
-mathUnk_8009AA40.c:
-	.text       start:0x8009AA40 end:0x8009AA94
 
 wrMainMenu.c:
 	.text       start:0x8009AA94 end:0x800B560C

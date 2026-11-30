@@ -1,10 +1,10 @@
 #include <dolphin.h>
 #include <math.h>
-#include <wr/mathUnk_80099F88.h>
+#include <wr/wrMath.h>
 
 // Sine lookup table: 4096 entries for a full turn, filled by InitSinTable.
 f32 SinTable[4096];
-#include "mathUnk_80099F88Data.h"
+#include "wrMathData.h"
 
 s32 randNext = 1;
 
@@ -226,4 +226,23 @@ void Camera_MTXPerspectiveOffset(f32 fov, f32 aspect, f32 nearZ, f32 farZ, f32 o
     f32 l = offX - top * aspect;
 
     MTXFrustum(out, t, b, l, r, nearZ, farZ);
+}
+
+// MTXLookAt with the eye, target and up vectors passed as floats (gluLookAt order).
+void MTXLookAtFromFloats(Mtx m, f32 eyeX, f32 eyeY, f32 eyeZ, f32 targetX, f32 targetY, f32 targetZ, f32 upX,
+                         f32 upY, f32 upZ) {
+    Point3d eye;
+    Point3d target;
+    Vec up;
+
+    eye.x = eyeX;
+    eye.y = eyeY;
+    eye.z = eyeZ;
+    target.x = targetX;
+    target.y = targetY;
+    target.z = targetZ;
+    up.x = upX;
+    up.y = upY;
+    up.z = upZ;
+    C_MTXLookAt(m, &eye, &up, &target);
 }

@@ -9,7 +9,7 @@
 #include <wr/gamestate.h>
 #include <wr/guitext.h>
 #include <wr/image.h>
-#include <wr/mathUnk_80099F88.h>
+#include <wr/wrMath.h>
 #include <wr/particle.h>
 #include <wr/quickview.h>
 #include <wr/soundstack.h>

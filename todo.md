@@ -231,9 +231,6 @@ Linked (`Matching`) TUs have no entry.
   `0.045f - 0.01f` is a guess at where 0.035000004f comes from; the meanings of `lbl_80690AC0`..`AD8` are deductions.
   `lbl_8016B1D4` (params per course and weather) is only used here, but its `.rodata` address is before wrPause's, so it stays extern.
 - **wrCamera.c** (race camera): who writes `Camera.unk148` is unknown: nothing found so far, so the `CamSettle*` branch may be dead code.
-- **mathUnk_80099F88.c** (sin table, acos, atan2, rand, matrix builders):
-  All its data is split and matches: `ARCCOS_TABLE` (`.data`, generated into `src/mathUnk_80099F88Data.h` by `tools/gen_math_data.py`), `SinTable` (`.bss`), `randNext` (`.sdata`) and the `.sdata2` constants.
-  mathUnk_8009AA40.c has no data.
 - **wrhudmap.c**: `lbl_80691E40` (map y offset, set by wrStatus) is not renamed.
 - **wrjetskishadow.c**:
   It is not a shadow: `RenderP1JetSkiShadowTexture` renders P1's jetski into the reflection texture.

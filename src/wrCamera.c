@@ -6,7 +6,7 @@
 #include <wr/cpuracerstate.h>
 #include <wr/jetski.h>
 #include <wr/racecontext.h>
-#include <wr/mathUnk_80099F88.h>
+#include <wr/wrMath.h>
 #include <wr/wrCamera.h>
 #include <wr/wrSoundQueue.h>
 

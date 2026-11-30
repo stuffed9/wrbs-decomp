@@ -15,7 +15,7 @@
 #include <wr/filecontents.h>
 #include <wr/image.h>
 #include <wr/jetski.h>
-#include <wr/mathUnk_8009AA40.h>
+#include <wr/wrMath.h>
 #include <wr/quickview.h>
 #include <wr/qvstruct.h>
 #include <wr/racecontext.h>

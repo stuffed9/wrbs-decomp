@@ -10,7 +10,7 @@
 #include <wr/course.h>
 #include <wr/coursecollision.h>
 #include <wr/jetski.h>
-#include <wr/mathUnk_80099F88.h>
+#include <wr/wrMath.h>
 #include <wr/quickview.h>
 #include <wr/racecontext.h>
 #include <wr/scene.h>

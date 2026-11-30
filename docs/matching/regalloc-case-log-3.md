@@ -55,7 +55,7 @@ This spelling removes a copy far more often than a person would write it, so a r
 Each entry below is labelled:
 
 - **[idiomatic]**: a lookup, a call result or a loop variable tested against NULL, 0 or a sentinel, or library code that matches a reference decomp's source. Use it freely.
-- **[file habit]**: arithmetic assigned in an `if` test, kept because the same file does it in several independently matched functions (wrCollision's `impact` and distance tests, the `lenSq != 0.0f` guard before a division in wrAnim and mathUnk_80099F88). Use it in those files, or where a file already shows the habit; a one-off elsewhere is diagnosis only.
+- **[file habit]**: arithmetic assigned in an `if` test, kept because the same file does it in several independently matched functions (wrCollision's `impact` and distance tests, the `lenSq != 0.0f` guard before a division in wrAnim and wrMath). Use it in those files, or where a file already shows the habit; a one-off elsewhere is diagnosis only.
 - **[diagnosis only]**: an assignment nested in a ternary, in arithmetic or in a compound assignment. It shows where the copy comes from, but don't commit it: find another spelling or leave the function nonmatching with a `TODO`.
 
 - **[idiomatic] Integers**: `if ((macId = Cseq->prgState[midi].macId) != 0xFFFF)` (HandleEvent, as in refs/SFA-Decomp's musyx `seq.c`); `if ((sl = adsr->data.linear.slevel << 3) > 0x7FFF) sl = 0x7FFF;` (HwSetADSR, MusyX); `mr.` for `if ((sl = StartGroup[i].list) != NULL)` (AddStartingEmitter).

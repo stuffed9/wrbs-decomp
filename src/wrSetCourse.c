@@ -9,7 +9,7 @@
 #include <placeholder.h>
 #include <wr/quickview.h>
 #include <wr/scene.h>
-#include <wr/mathUnk_80099F88.h>
+#include <wr/wrMath.h>
 #include <wr/wrBuoy.h>
 #include <wr/wrMain.h>
 #include <wr/wrSetCourse.h>

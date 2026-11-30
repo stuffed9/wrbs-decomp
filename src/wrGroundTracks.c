@@ -9,7 +9,7 @@
 #include <wr/filecontents.h>
 #include <wr/jetski.h>
 #include <wr/weatherparams.h>
-#include <wr/mathUnk_80099F88.h>
+#include <wr/wrMath.h>
 #include <wr/wrGroundTracks.h>
 #include <wr/wrMain.h>
 
