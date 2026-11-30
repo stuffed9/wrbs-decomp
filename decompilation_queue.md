@@ -6,18 +6,14 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-134 functions: 1 open, 53 improved, 80 stuck, 0 data-blocked.
+129 functions: 1 open, 48 improved, 80 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrMainMenu | DrawWeatherSelectorFadeIn | 30 | struct | 2 | 0x61C | 3 | 2026-11-29 | improved |  | extsh in MenuPulseColor blue, then regs |
-| wrMainMenu | DrawChampionshipDayWeatherTable | 5 | struct | 2 | 0x960 | 3 | 2026-11-30 | improved |  | lis scheduling 2nd loop |
-| wrMainMenu | AudioSettingsDraw | 3 | frame |  | 0x1E4 | 3 | 2026-11-28 | improved |  | PAD_STACK(4); color copy 4 bytes off |
 | wave | UpdateWaveZones | 163 | struct | 4 | 0xA8C | 3 | 2026-11-30 | improved |  | regs + preheader scheduling |
 | wave | WavePatch_AddOceanHeights | 131 | struct | 6 | 0x400 | 3 | 2026-11-30 | improved |  | see TODO |
 | wave | WaveGenInit | 104 | struct | 6 | 0x139C | 3 | 2026-11-29 | improved |  | registers, one extsh., two float consts swapped |
 | wrMainMenu | PickWeatherVariantPerCourse | 51 | struct | 7 | 0x1FC | 3 | 2026-11-29 | improved |  | s16 variant (count up, structure right); race extsh before memset, frame |
-| wrMainMenu | DrawWeatherSelector | 25 | struct | 8 | 0x5C4 | 3 | 2026-11-29 | improved |  | extsh in MenuPulseColor blue, then regs |
 | wrMainMenu | DrawExhibitionCourseSelect | 11 | struct | 11 | 0x1F0 | 3 | 2026-11-28 | improved |  | CopyMovieFrame: copy above white like the original, frame-only |
 | wrMainMenu | DrawFreeRoamCourseSelect | 11 | struct | 11 | 0x210 | 3 | 2026-11-30 | improved |  | frame only |
 | wrMainMenu | PickChampionshipWeatherForecast | 20 | struct | 12 | 0x178 | 3 | 2026-11-30 | improved |  | 2 extra saved regs r30/r31 |
@@ -99,7 +95,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrCourse | DrawSprites | 10 | regs |  | 0x98C | 4 | 2026-11-29 | improved |  | registers only: float regs of the distance scale |
 | wrCollision | CollideProbeWithCourseOutBuoys | 30 | struct | 16 | 0x2C0 | 4 | 2026-11-30 | improved |  | fmr on sqrtf paths only |
 | wrWeather | DrawSunLensFlare | 17 | regs |  | 0x5A8 | 4 | 2026-11-30 | improved |  | loop step order fixed (15 to 17), registers only |
-| wrMainMenu | DrawWeatherSelectorFadeOut | 49 | struct | 27 | 0x648 | 4 | 2026-11-29 | improved |  | extsh in MenuPulseColor blue, then regs |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 42 | struct | 28 | 0xA3C | 4 | 2026-11-30 | improved |  | see TODO |
 | wrStream | AdpDecodeStereo | 38 | regs |  | 0x178 | 4 | 2026-11-30 | improved |  | regs only |
 | wave | GetWaveHeightAt_OverlappingZones | 163 | struct | 41 | 0x61C | 4 | 2026-11-30 | improved |  | see TODO |

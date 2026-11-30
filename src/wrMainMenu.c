@@ -5408,9 +5408,7 @@ void DrawStuntModeCourseSelectBestRecord(void) {
     DrawTextCenteredX(410, 108, 0xFFE785FF, str);
 }
 
-// TODO: 5 lines off (2 with registers masked): in the second loop's setup the original issues the `lis` of
-// 0x166782FF before iconX = 118; the orders of the setup statements and mwcc_whatif found nothing.
-// `u8 _[4]` stands for an unused 4-byte local that the original has above `waves`, like the two fade variants.
+// TODO: `u8 _[4]` stands for an unused 4-byte local that the original has above `waves`, like the two fade variants.
 // A `u32 color` there, assigned the pulse color and then stored to color1, fills it too (same count, here and in
 // the fade-out), but nothing else points to it.
 // The championship's day table: one row per race with its weather, the points of the races run so far, the
@@ -5421,8 +5419,8 @@ void DrawChampionshipDayWeatherTable(void) {
     s16 weatherY;
     s16 frameY;
     s16 rowY;
-    s32 iconX;
-    s32 frameX;
+    s16 iconX;
+    s16 frameX;
     s32 labelX;
     s32 pointsX;
     u8 _[4];
@@ -5917,9 +5915,6 @@ s32 IsWeatherAvailableForCourse(s32 course, s32 weatherIdx) {
     return 0;
 }
 
-// TODO: the inlined MenuPulseColor has an extsh on the blue byte in the original (an s16 conversion), missing in
-// ours; the rest is registers. MenuPulseColor with an (s16) blue lowers the fade-in and fade-out (30 to 26, 49 to
-// 47) but breaks three matching functions; the expression written out in place is worse.
 // The original converts the ghost icon's x (53) to float at run time and keeps it in a stack slot, so it is a
 // variable there.
 // The weather list of the course select: the unselected weathers first, then the selected one, with the ghost icon
@@ -5929,6 +5924,7 @@ void DrawWeatherSelector(void) {
     s16 i;
     s16 courseWeather;
     s32 ghostX = 53;
+    s16 r, g, b;
 
     for (i = 0; i < 5; i++) {
         if (i != WeatherOrRaceIndex) {
@@ -5971,7 +5967,10 @@ void DrawWeatherSelector(void) {
                 CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
                 DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 23, WeatherSelectorIconY[i], lbl_80631BE0[i].progress,
                                         lbl_80631BE0[i].value);
-                CurrentMenuSpritePtr->color1 = MenuPulseColor();
+                r = 255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
+                g = 200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
+                b = 0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
+                CurrentMenuSpritePtr->color1 = (r << 24) | (g << 16) | (b << 8) | 0xFF;
                 courseWeather = CourseVariantPerRace[CourseMenuOrder[state->courseSelection]][WeatherOrRaceIndex];
                 if (GameKind.kind == 1 && LoadedGhostCourseId == CourseMenuOrder[state->courseSelection] &&
                     GameKind.difficulty == LoadedGhostDifficulty && courseWeather == LoadedGhostWeather) {
@@ -6002,7 +6001,6 @@ void DrawWeatherSelector(void) {
     CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
 }
 
-// TODO: the same differences as DrawWeatherSelector: the extsh in MenuPulseColor, then registers (r22/r23 swap).
 // The weather list sliding in from the left, with the labels fading in once the transition passes 30.
 void DrawWeatherSelectorFadeIn(void) {
     CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
@@ -6010,6 +6008,7 @@ void DrawWeatherSelectorFadeIn(void) {
     s16 courseWeather;
     s16 x;
     s32 ghostX;
+    s16 r, g, b;
 
     if (CharToCourseTransitionVal < 80.0f) {
         x = WeatherIconSlideX[(s32)CharToCourseTransitionVal - 70];
@@ -6065,7 +6064,10 @@ void DrawWeatherSelectorFadeIn(void) {
                 CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
                 DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x + 23, WeatherSelectorIconY[i], lbl_80631BE0[i].progress,
                                         lbl_80631BE0[i].value);
-                CurrentMenuSpritePtr->color1 = MenuPulseColor();
+                r = 255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
+                g = 200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
+                b = 0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
+                CurrentMenuSpritePtr->color1 = (r << 24) | (g << 16) | (b << 8) | 0xFF;
             } else {
                 CurrentMenuSpritePtr->color1 = 0x282828FF;
                 CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
@@ -6095,8 +6097,6 @@ void DrawWeatherSelectorFadeIn(void) {
     CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
 }
 
-// TODO: the same differences as DrawWeatherSelector: the extsh in MenuPulseColor, then registers and the order
-// of the lis of the constants before the second loop.
 // The weather list sliding out to the left, with the labels fading out.
 void DrawWeatherSelectorFadeOut(void) {
     CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
@@ -6106,6 +6106,7 @@ void DrawWeatherSelectorFadeOut(void) {
     s32 ghostX;
     f32 t;
     s32 step;
+    s16 r, g, b;
 
     if (CharToCourseTransitionVal > 60.0f) {
         t = CharToCourseTransitionVal - 60.0f;
@@ -6167,7 +6168,10 @@ void DrawWeatherSelectorFadeOut(void) {
                 CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
                 DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x + 23, WeatherSelectorIconY[i], lbl_80631BE0[i].progress,
                                         lbl_80631BE0[i].value);
-                CurrentMenuSpritePtr->color1 = MenuPulseColor();
+                r = 255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
+                g = 200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
+                b = 0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
+                CurrentMenuSpritePtr->color1 = (r << 24) | (g << 16) | (b << 8) | 0xFF;
             } else {
                 CurrentMenuSpritePtr->color1 = 0x282828FF;
                 CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
@@ -6191,6 +6195,7 @@ void DrawWeatherSelectorFadeOut(void) {
                         GhostIconBobFrame = GhostIconBobFrame >= 8 ? 0 : GhostIconBobFrame;
                     }
                 }
+                MenuFadeAlpha = 255;
             }
         }
     }
@@ -7971,12 +7976,10 @@ void ExitAudioSettingsMenu(void) {
     OSCheckHeap(MainHeap);
 }
 
-// TODO: frame-only: PAD_STACK(4) gives the frame size, but the argument copy of color is at 0xC in the original
-// (ours 0x10), so the missing bytes are some 4-byte object, not padding at the end.
 void AudioSettingsDraw(void) {
+    u8 _[4]; // like PAD_STACK, but above color (declared first, highest stack address)
     GXColor color = { 255, 255, 255, 0 };
     s32 i;
-    PAD_STACK(4);
 
     WaveBGDraw();
     Setup2DRenderState();

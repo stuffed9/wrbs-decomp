@@ -45,6 +45,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The cast is a guess: the source may truncate in some other way.
 - **An `extsh` in the middle of an integer expression, before the next operation, is an `s16` variable stored there.**
   Seen here: `maxY = 320 - (x < 320 ? 320 - x : x - 320); maxY = maxY / 2 + 160;` gave the original's `subfic; extsh; srawi` where one statement gave `subfic; srawi`, and it also made the frame 8 bytes smaller, the original's size (PlayRetireSplashEffect, 52 masked wrong lines to 23).
+  The `extsh` goes when a shift drops the bits it sets: in an RGBA word built from `s16` locals, only the byte shifted by 8 keeps one.
+  Seen here: an `extsh` on the blue byte alone of `(r << 24) | (g << 16) | (b << 8) | 0xFF` was `s16 r, g, b;` assigned from the float expressions, where the same expression in place or `s32` locals has none (DrawWeatherSelector and its fade-in, 43 and 79 masked wrong lines to 0).
 - **Redundant casts are not free**: `((u16)x & 0xFFF0)` emits a dead `rlwinm` that the scheduler sees before MWCC removes it, and that changes registers (SMS).
   Casts between pointer types change nothing.
 - Never access a field through a byte offset and a cast: the codegen almost always differs from a real field access (SMS).
