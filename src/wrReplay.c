@@ -565,7 +565,9 @@ void RecordOrPlaybackReplayInput(s8 afterInput) {
 // slot local), statement orders, every declaration order, rewrite_search, 3 minutes of permuter (noise).
 // mwcc_whatif: matches when the pre-colouring scheduler issues the NumReplayCameraShots reload before the numTriggers
 // load (ours wins on "more dependent instructions"). Tried for that: every order of the four statements,
-// slot[i] instead of slot->, sizeof first, a u32 or index form of the trigger pointer.
+// slot[i] instead of slot->, sizeof first, a u32 or index form of the trigger pointer, and again every order with
+// ReplayCamFileSlots[i] written out (18 to 37 wrong lines). mwcc_explain: the load of numShots created after the
+// address of data would give every register.
 void InitReplayCameraShotsMaybe_800253d4(void) {
     s32 group[4];
     ReplayCamFileSlot* slot;
@@ -678,7 +680,8 @@ void InitReplayCameraShotsMaybe_800253d4(void) {
 // rewrite_search found nothing; `fov == 0.0f`, `!= 0` in the intro test and dropping the bare block didn't help.
 // mwcc_whatif.py: the original's IR doesn't reuse the index of the fov check in the projection calls (it
 // recomputes it, and the backend then merges the two loads); undoing that one CSE matches. A CameraShot* for the
-// fov check, an int-typed index there and a volatile lbl_8069118B didn't reproduce it.
+// fov check, an int-typed index there and a volatile lbl_8069118B didn't reproduce it, nor did the fov check in
+// the MTXPerspective branch, a ternary, `<= 0.0f`, or an if block instead of the continue.
 void UpdateCameraShotsAndProjection(void) {
     f32 len;
     f32 elapsed;
@@ -877,8 +880,12 @@ void UpdateCameraShotsAndProjection(void) {
 // TODO: every SWAP32 compiles to stwbrx here, where the original builds it with rlwinm, two rlwimi, slwi and or
 // (the game never uses stwbrx), so the macro was spelled some other way (what was tried is in the byte swap note of
 // docs/matching/compiler-facts.md; the original's term order looks like x >> 24, (x >> 8) & 0xFF00,
-// (x << 8) & 0xFF0000, x << 24). 4 bytes at the bottom of the frame are
-// unexplained.
+// (x << 8) & 0xFF0000, x << 24). The final `or r, d, r` writes its own chain operand, which is what keeps the
+// slwi apart; `r |= x << 24` on a chain in r gives the five instructions but as `or r, r, d`, with r in a
+// callee-saved register (more wrong lines), and `r = (x << 24) | r` is split into two webs and merges again.
+// Also tried: SWAP32 built from SWAP16 halves (659 masked lines against 754, but its own rlwimi chain, not the
+// original's), a reused function-level temp, nested assignments, signed masks. 4 bytes at the bottom of the
+// frame are unexplained.
 void LoadReplayCameraFiles(void) {
     char path[52];
     DVDFileInfo introFileInfo;
