@@ -228,8 +228,12 @@ void LoadWeatherParamsFromARAM(s32 course, s32 weather) {
 
 static GXFogType FogTypes[6] = { GX_FOG_NONE, GX_FOG_LIN, GX_FOG_EXP, GX_FOG_EXP2, GX_FOG_REVEXP, GX_FOG_REVEXP2 };
 
-// TODO: frame-only: the two GXColor argument copies sit 4 bytes higher in the original, so it has a 4-byte object
-// below them (probably an inline's temp); the padding is a guess.
+// fabricated: its pointer parameter is the 4-byte object under SetWeather's two GXColor argument copies
+static inline void SetSunPosition(Vec* pos) {
+    SunPosition = *pos;
+    PSVECNormalize(&SunPosition, &SunDirection);
+}
+
 void SetWeather(s16 course, s16 weather) {
     Vec pos;
     Vec params;
@@ -241,7 +245,7 @@ void SetWeather(s16 course, s16 weather) {
     u32 offs1;
     u32 offs2;
     u32 offs3;
-    PAD_STACK(0x14);
+    PAD_STACK(0x10);
 
     if (KeepCourseDataLoadedMaybe == 0) {
         if (CourseId == 3 && NextGameState == 10) {
@@ -364,8 +368,7 @@ void SetWeather(s16 course, s16 weather) {
         DomeFlashPatternIdx[i] = (u8)i;
         DomeFlashStep[i] = 0;
     }
-    SunPosition = ((PtclObj*)WeatherDomeQvStruct.scenePtr->objectPtrArray[23])->particles[0].position;
-    PSVECNormalize(&SunPosition, &SunDirection);
+    SetSunPosition(&((PtclObj*)WeatherDomeQvStruct.scenePtr->objectPtrArray[23])->particles[0].position);
     WeatherClearColor = CurWeatherParams->clearColor[0];
     GXSetCopyClear(WeatherClearColor, 0xFFFFFF);
 }
@@ -1028,8 +1031,13 @@ void UpdateSunVisibility(void) {
 
 // TODO: only registers are left: in the first loop the original has dist r28, ids r26, colors r25, alpha r27
 // (ours r26, r27, r28, r25), and the second loop's ids pointer is r25 (ours r26).
-// Tried: scl/dist/alpha declaration orders, alpha as int/s16, alpha computed in the loop, indexed arrays (much worse),
-// a stepped `color` pointer (much worse), rewrite_search, the permuter (4 min).
+// `dist++, scl++, i++` puts their steps before the strength-reduced ones like the original (15 wrong lines to 17,
+// 0 with registers masked either way). mwcc_explain.py: no declaration order fixes it; the annealing search wants the
+// first loop's colors pointer and the second loop's ids pointer numbered among the named locals, and alpha before dist.
+// Tried: scl/dist/alpha declaration orders, alpha as int/s16, alpha computed in the loop, indexed arrays (much worse:
+// dist and scl share one pointer), stepped `color` or `id` pointers in either loop (much worse: the colors base is
+// no longer shared with the second loop), `color = &SunFlareColors[i]` in the second loop (4 lines worse), dist/scl
+// stepped in the body, rewrite_search, the permuter (4 min).
 // `color = &SunFlareColors[i];` for the GXColor4u8 calls fills the frame without PAD_STACK, with the same instructions.
 static void DrawSunLensFlare(void) {
     Vec sunDir;
@@ -1108,7 +1116,7 @@ static void DrawSunLensFlare(void) {
         alpha = 0.5f + (dot * (dot * (dot * (255.0f * dot * dot))));
         dist = SunFlareDists;
         scl = SunFlareScales;
-        for (i = 0; i < 6; i++, dist++, scl++) {
+        for (i = 0; i < 6; dist++, scl++, i++) {
             MTXTrans(trans, sunScreen.x + toCenter.x * *dist, sunScreen.y + toCenter.y * *dist, 0.0f);
             MTXScale(scale, *scl, *scl, 1.0f);
             PSMTXConcat(trans, scale, mtx);

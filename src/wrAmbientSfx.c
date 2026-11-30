@@ -174,6 +174,12 @@ void LoadCourseSrmFilesToAram(void) {
 // Tried: rewrite_search, `u32 base`, declaration orders, s32 offset/end, no `base` local, `base` after the reverb
 // line, in the `if` or before the call, `offset` assigned before its test (16), casts on ReadFromAram's argument or result, a
 // union for the file's integers, a fixed-to-float inline. The reverb loop's unroller slots fill 8 bytes of frame.
+// Also tried: the alloc assigned in its `if`, `if (CourseSrmData)`, `CourseSrmData->reverb` as the argument, a
+// `SrmFile* srm` copy for the reverb line and the base, `base`/`offset`/`end` declared in their blocks, `end` as a
+// ternary or with `j < 4` first (all no change or worse). mwcc_whatif.py --greedy: also computing CourseSrmData again
+// for `end = CourseSrmData->zones[j]...` leaves 1 line (that reload), so the original reuses the offset test's load
+// there too, but numbered as if created before the `base` load (every `base` spelling tried became the same IR temp).
+// The IR CSE of the NULL test's load is only stopped by a call, a store or an assignment in between: none is in the asm.
 void LoadCourseSrmData(s32 course) {
     s32 idx;
     s32 i;
