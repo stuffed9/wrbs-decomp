@@ -85,7 +85,15 @@ def parse_progress(raw_output: str) -> dict[str, Optional[float]]:
 
 def get_commits(repo: Path, start_ref: Optional[str], end_ref: str) -> list[tuple[str, datetime]]:
     end_hash = run_git(["rev-parse", "--verify", f"{end_ref}^{{commit}}"], cwd=repo)
-    hashes = run_git(["rev-list", "--reverse", "--topo-order", end_hash], cwd=repo).splitlines()
+    # One git call for every hash and date: a `git show` per commit costs ~30 ms
+    # each on Windows, which adds up to many seconds on a long history.
+    dates: dict[str, datetime] = {}
+    hashes: list[str] = []
+    log = run_git(["log", "--reverse", "--topo-order", "--format=%H %cI", end_hash], cwd=repo)
+    for line in log.splitlines():
+        commit, iso_date = line.split(" ", 1)
+        hashes.append(commit)
+        dates[commit] = datetime.fromisoformat(iso_date)
     if not hashes:
         raise RuntimeError(f"No commits found for end revision {end_ref!r}.")
 
@@ -111,11 +119,7 @@ def get_commits(repo: Path, start_ref: Optional[str], end_ref: str) -> list[tupl
     if not selected:
         raise RuntimeError("The selected commit interval is empty.")
 
-    commits: list[tuple[str, datetime]] = []
-    for commit in selected:
-        iso_date = run_git(["show", "-s", "--format=%cI", commit], cwd=repo)
-        commits.append((commit, datetime.fromisoformat(iso_date)))
-    return commits
+    return [(commit, dates[commit]) for commit in selected]
 
 
 def build_commit(repo: Path, commit: str, cache_dir: Path,
