@@ -82,6 +82,7 @@ The original authors also copied code by hand, so don't assume every repeated bl
   The reason is in `setup_inline_locals_and_arguments` (`CInline.c`): an argument with no side effects is substituted at each use of a parameter that the helper never assigns, but a parameter that it assigns gets a temp, set from the argument at the call.
   So an argument computed before a call inside the helper, where ours computes it after, points to a helper that assigns that parameter.
   Seen here: `nibble = (s16)(nibble << 12) >> shift;` in AdpDecodeNibble moved `data & 0xF` above the `bl AdpPredict` as in AdpDecodeStereo's original.
+  The same holds for the conversions of float arguments to `s32` parameters: SampleOverlayTexAlphaAt with its parameters reused for the texel coordinates, `x = (SmthWave_K_texW__worldSizeX * (x + SmthWaveCourseMinX)) >> 12; x = MAX_ZERO(x); ...` (like `ScaleByWaveAmp` in wave.c), gave SampleOverlayTexAlphaAtCameras the original's `fctiwz` order and registers (42 wrong lines to 14, frame only), where `u`, `v`, `tx`, `ty` locals did not; the function itself matches either way.
 
 - **A value loaded before an `if` but used only inside it, in a block repeated many times, is an argument of an inline helper.**
   The argument is evaluated at the call, before the helper's test; a second call with the same argument keeps the base pointer (`lfsu f7, 0x20(r3)` in the first block, `lfs f7, 0x0(r3)` in the second).
