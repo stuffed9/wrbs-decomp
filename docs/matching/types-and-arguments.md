@@ -60,6 +60,12 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: with `u8 alpha` on `DrawTexQuadOnWater`, `image.c`'s callers gained a `clrlwi` that the original doesn't have, so the parameter is `s32`.
   Not solved: `extsh r6, r7` before `bl AddStuntScoreNotification`, for `buoyIdx == StartFinishBuoyIndex ? 1 : 0`, points to an `s16`, but an `s16` last parameter made UpdatePlayerStuntModeProgress 150 wrong lines to 459 and AddStuntScoreNotification itself 0 to 1.
   The same with `clrlwi` for a `u16` value passed to an `s32` parameter (CopyAnimFromARAMToSRAM).
+- **A byte value computed before a call into a callee-saved register that a named local gets wrong can be an argument converted by a narrow parameter.**
+  Seen here: `volume = expr; StreamOpen(path(), ..., volume, ...)` with a `u8 volume` local and an `s32` parameter gave the right instructions, but in two of three places `r30` where the original has `r31` (a named local is coloured after the temps).
+  `StreamOpen(..., u8 volume, ...)` with the expression written in the argument matched all three (AudioSettingsUpdate, 11 wrong lines to 0, with `PAD_STACK(8)`); an explicit `(u8)` cast on an `s32` parameter fixed the registers but scheduled one load later.
+  The callee then needed its own conversion: `s32 vol = volume; SetStreamVolume(vol);` (StreamOpen).
+- **A `clrlwi rX, rX, 16` where the value is loaded into a `u16` local, and another at the call that takes a `u16`, means the value passed through something wider on the way.**
+  Seen here: `u16 voice = table[c].fxId; ... PlaySfx(voice, ...)` lacked the second `clrlwi`; an `s32 voice = (u16)...` gave both but left an `mr` (a named local's copy doesn't coalesce), and `static inline void PlayCharacterVoice(s32 voice) { PlaySfx(voice, ...); }` matched (CharacterSelectUpdate, 1 wrong line to 0).
 - **An `s16` loop counter passed or stored with the `extsh` of the loop test (`extsh r4, r5; cmpw r4, r0; blt` then `stw r4` or `mr r3, r4` in the body), where ours extends it again, goes to an `int`, not an `s32` (`long`).**
   The test promotes the counter to `int`, and only a conversion to the same type shares it.
   Seen here: `int StartingGrid[]` for `StartingGrid[i] = i;` (InitRaceProgressAndScores) and `AddTurboMeter(int racer, ...)` for `AddTurboMeter(i, 15);` (UpdatePassiveTurboRecharge, 1 wrong line to 0); a `(s32)i` cast changed nothing, an `(int)i` cast also matched.

@@ -12,7 +12,7 @@ void StreamCopyChannelSamples(AudioStream* s, void* dest, u32 samples, u32 chann
 u32 StreamSndUpdateCallback(void* buffer1, u32 len1, void* buffer2, u32 len2, u32 user);
 void StreamAlloc(u8 volume);
 void SetStreamVolume(s32 volume);
-void StreamOpen(char* path, u32 offset, u32 length, u32 flags, s32 volume, u32 frequency);
+void StreamOpen(char* path, u32 offset, u32 length, u32 flags, u8 volume, u32 frequency);
 void StreamActivate(void);
 void StreamAdpReadCallback(s32 result, DVDFileInfo* fileInfo);
 void StreamPcmReadCallback(s32 result, DVDFileInfo* fileInfo);
