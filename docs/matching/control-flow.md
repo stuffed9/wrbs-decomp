@@ -65,7 +65,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **Dead computations survive.**
   A comparison whose result is never used can stay in the asm (OnMusicStreamStatusFetched).
   Ghidra hides it; read the asm.
-  Stripped debug code can explain it (SMS, and seen here in AppendRecPipesToWorldOBBs, see [regalloc-case-log-3.md](regalloc-case-log-3.md#parameters)): `if (cond) {}` keeps the compare as dead nodes that still take registers, while `(void)0` (what a release `ASSERT` expands to) drops it early.
+  Stripped debug code can explain it (SMS, and seen here in AppendRecPipesToWorldOBBs, see [regalloc-parameters.md](regalloc-parameters.md)): `if (cond) {}` keeps the compare as dead nodes that still take registers, while `(void)0` (what a release `ASSERT` expands to) drops it early.
   An unused `unsigned >= 0` leaves a `li 0; li -1; subfc; subfze` sequence.
 - **A compare with no branch (`divw; mullw; subf.` and nothing reads `cr0`), where `if (cond) {}` drops it all, is an `if` whose body only the backend removed.**
   The IR optimizer removes an `if` that jumps to the next statement once its body is empty or dead (`IRO_RemoveRedundantJumps` with dead-store removal, in a loop in `IrOptimizer.c`), so an empty body, a dead store, a self-assignment and `i % n;` all drop the compare.

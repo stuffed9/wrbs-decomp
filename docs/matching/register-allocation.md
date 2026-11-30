@@ -2,7 +2,7 @@
 
 What to try when only register numbers differ, and how MWCC colours registers.
 How it orders the instructions of a block is in [scheduling.md](scheduling.md).
-The cases, grouped by the source change that fixed them, are in [regalloc-case-log.md](regalloc-case-log.md), [regalloc-case-log-2.md](regalloc-case-log-2.md) and [regalloc-case-log-3.md](regalloc-case-log-3.md).
+The cases, grouped by the source change that fixed them, are in [regalloc-case-log.md](regalloc-case-log.md), [pointer-locals.md](pointer-locals.md), [regalloc-case-log-2.md](regalloc-case-log-2.md), [regalloc-case-log-3.md](regalloc-case-log-3.md) and [regalloc-parameters.md](regalloc-parameters.md).
 Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
 
 ## Method
@@ -97,7 +97,7 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c` and `ValueNumbering.c` in 
   Ours removes the copy in the second copy propagation pass, once the temp's copies into `n` and the next loop's `i` are gone (`COpt_CopyPropagation` never propagates into a use that is a move); its `TODO` lists the spellings tried.
 - **Not solved: a pointer parameter coloured before the named locals** (`out` in `r31` above `cam` and `follow` in GetFallenCamBehindDirMaybe), although parameters get the lowest virtual registers.
   A local copy of the parameter (`Vec2* out = dir;`) and an inline helper that takes it as a parameter were both folded back into the parameter by copy propagation, with the same registers; its `TODO` lists what was tried.
-  Lead: a local cast from a parameter of another pointer type solved the same symptom in editMesh.c (Parameters in [regalloc-case-log-3.md](regalloc-case-log-3.md#parameters)).
+  Lead: a local cast from a parameter of another pointer type solved the same symptom in editMesh.c ([regalloc-parameters.md](regalloc-parameters.md)).
 - **Two copies of a block whose floats are coloured differently in the original are not one inline**: expansions of one inline colour alike.
   In GetFallenCamBehindDirMaybe the fabricated helper gave 41 lines; written out twice with locals declared in each branch it gave 36, and the first copy's floats then matched.
 

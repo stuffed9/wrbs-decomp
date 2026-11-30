@@ -49,7 +49,7 @@ Each one starts with a line on what it covers.
 
 | You see | Read |
 |---|---|
-| Only register numbers differ | `tools/mwcc_explain.py` first, then [register-allocation.md](matching/register-allocation.md) (method, declaration order), then [regalloc-case-log.md](matching/regalloc-case-log.md), [pointer-locals.md](matching/pointer-locals.md), [regalloc-case-log-2.md](matching/regalloc-case-log-2.md) and [regalloc-case-log-3.md](matching/regalloc-case-log-3.md) |
+| Only register numbers differ | `tools/mwcc_explain.py` first, then [register-allocation.md](matching/register-allocation.md) (method, declaration order), then [regalloc-case-log.md](matching/regalloc-case-log.md), [pointer-locals.md](matching/pointer-locals.md), [regalloc-case-log-2.md](matching/regalloc-case-log-2.md), [regalloc-case-log-3.md](matching/regalloc-case-log-3.md) and [regalloc-parameters.md](matching/regalloc-parameters.md) |
 | Instructions differ and you don't know which statement makes them | `tools/mwcc_explain.py <unit> <function> --diff`: the diff with the source line of each instruction |
 | Two independent instructions in another order | `tools/mwcc_whatif.py` first, then [scheduling.md](matching/scheduling.md) |
 | The frame size differs | [stack-frame.md](matching/stack-frame.md) |
@@ -73,7 +73,7 @@ Each one starts with a line on what it covers.
 | How to run a tool | [tools.md](matching/tools.md) |
 | All functions match and the TU is next | [linking-a-tu.md](matching/linking-a-tu.md) |
 
-The register case log is in four files, grouped by the source change to try (statement order, named locals, pointer locals, counters, types, parameters...).
+The register case log is in five files, grouped by the source change to try (statement order, named locals, pointer locals, counters, types, parameters...).
 The top of [regalloc-case-log.md](matching/regalloc-case-log.md) lists the sections with their symptoms: read that list, then only the section that fits.
 
 ## Adding a note

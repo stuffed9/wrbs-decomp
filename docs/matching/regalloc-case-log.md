@@ -14,7 +14,7 @@ Sections, in the order to try them:
 - [Expression spelling](regalloc-case-log-2.md#expression-spelling): when the same operation comes out with other steps or another operand order.
 - [Clamps and ternaries](regalloc-case-log-3.md#clamps-and-ternaries): when the `mr`/`fmr` around a compare and a branch is in another place.
 - [Assignment in a condition](regalloc-case-log-3.md#assignment-in-a-condition): when a value is compared right after it is computed, with a copy in ours; each entry says whether the spelling is idiomatic, a file habit or diagnosis only.
-- [Parameters](regalloc-case-log-3.md#parameters): when a parameter's register or its entry copy differs.
+- [Parameters](regalloc-parameters.md): when a parameter's register or its entry copy differs.
 
 ## Statement order and splitting
 
