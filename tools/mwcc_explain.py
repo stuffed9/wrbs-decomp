@@ -19,8 +19,9 @@ byte-identical to the real compiler's, and summarises its report for one functio
   values in that order can also change the code,
 - then force: whether reordering the nodes that claim callee-saved registers gives the original's (EXACT: only the
   colouring order is wrong, look for a renumbering), and the graph edits that give fewer wrong registers on their
-  own: a merged copy's value dropped, a degree one higher or lower, an edge removed (from mwcc-tools' trace.force
-  and trace.search, see mwcc_colouring.py),
+  own: a merged copy's value dropped, a degree one higher or lower, an edge removed; and the annealing search, which
+  renumbers the values that matter together with those edits and gives the smallest changes that give every register,
+  each with its --replay (from mwcc-tools' trace.force and trace.search, see mwcc_colouring.py),
 - the register copies (mr/fmr) that the compiler kept, and why it couldn't merge them,
 - the frame: our size against the original's, and each stack slot with its owner and offset.
 
@@ -35,7 +36,7 @@ With --diff it prints instead the asm diff against the original, each of our ins
 of the statement that generated it, for structural differences: which statement to rewrite.
 
 usage: mwcc_explain.py <unit> <function> [--ir N] [--section NAME | --sections] [--no-solve] [--exhaustive]
-                       [--edits K,...] [--replay EDITS]
+                       [--edits K,...] [--anneal N] [--seed S] [--replay EDITS]
        mwcc_explain.py <unit> <function> --diff [N] [--frame]
        mwcc_explain.py --build | --verify
   --diff [N]    the annotated diff, with N lines of context (default 2), registers, symbols and r1 offsets masked;
@@ -45,10 +46,12 @@ usage: mwcc_explain.py <unit> <function> [--ir N] [--section NAME | --sections] 
   --ir N        0: no IR; 1 (default): IR optimizer messages and statement trees; 2: also the IR after every pass
   --section S   print the report sections whose title contains S (e.g. "REGISTER COLORING", "STATEMENTS", "FRAME")
   --sections    list the report's sections
-  --no-solve    skip the declaration order, force, creation order and graph edit searches
+  --no-solve    skip the declaration order, force, creation order, graph edit and annealing searches
   --exhaustive  try every order up to 10! (default 9!, about 13 s); above that the search moves one declaration at
                 a time from the current order (a beam search), which can miss an answer
   --edits K,... the graph edit kinds tried (default drop,degree,unlink; also neighbours, link)
+  --anneal N    the annealing search's iterations (default 20000, 0 skips it; up to about 15 s on a large function)
+  --seed S      its random seed (default 1): another seed can find other solutions
   --replay E    instead of the searches, replay the colouring with these graph edits and print the registers they
                 change: "move r97 after r33; order r40 r35 r36; drop r245; degree r35 1; neighbours r35 1;
                 unlink r40 r41; link r40 r41" (numbers as the summary gives them)
@@ -593,6 +596,57 @@ def solve_graph_edits(cls_name, g, target, defs, def_lines, kinds):
           " does it and compile it")
 
 
+def solve_anneal(cls_name, g, target, numbers, defs, def_lines, kinds, iterations, seed):
+    """mwcc-tools' trace.search: a renumbering and graph edits together, by simulated annealing. The parameters keep
+    their numbers: the source can't create them at another time."""
+    import time
+    target = {v: r for v, r in target.items() if v in g.nodes}
+    params = {v for kind, c, v, n in numbers if kind == "param" and c == cls_name}
+    t0 = time.time()
+    try:
+        res = mwcc_colouring.anneal_search(g, target, kinds, iterations=iterations, seed=seed, fixed=params)
+    except ValueError as e:
+        print(f"\n  annealing search ({cls_name}): skipped, {e}")
+        return
+    if not res["base"]:
+        return
+    names = {v: g.nodes[v][0] for v in g.nodes}
+
+    def short(v):
+        return f"{cls_name}{v} [{names.get(v, '?')}]"
+
+    print(f"\n  annealing search ({cls_name}): {len(res['nodes'])} values renumbered together with graph edits"
+          f" ({', '.join(kinds)}), {iterations} iterations, seed {seed}, {time.time() - t0:.0f} s:")
+
+    def show(edits):
+        moves = [e for e in edits if e[0] == "move"]
+        other = [e for e in edits if e[0] != "move"]
+        for _, v, side, w in moves:
+            print(f"      {describe(cls_name, g, v, defs, def_lines)}")
+            print(f"        numbered just {side} {short(w)}")
+        for e in other:
+            key = e[0] + ("+" if e[0] == "degree" and e[2] > 0 else "-" if e[0] == "degree" else "")
+            print(f"      {mwcc_colouring.show_edit(e, cls_name)}: {EDIT_HINTS[key]}")
+        print(f"      --replay \"{'; '.join(mwcc_colouring.show_edit(e, cls_name) for e in edits)}\"")
+
+    if res["exact"]:
+        print(f"    {len(res['exact'])} give every register; the smallest change first:")
+        for k, (cost, edits) in enumerate(res["exact"][:3], 1):
+            moves = sum(1 for e in edits if e[0] == "move")
+            print(f"    {k}. {moves} value{'s' if moves != 1 else ''} numbered elsewhere,"
+                  f" {len(edits) - moves} graph edit{'s' if len(edits) - moves != 1 else ''}:")
+            show(edits)
+        print("    a value numbered elsewhere: a named local declared there, or a temp created there (see the"
+              " creation order search); a hypothesis about the graph, not a prediction: find the rewrite and compile it")
+    else:
+        wrong, edits = res["best"]
+        print(f"    none gives every register: the best leaves {wrong} of the {res['base']} wrong"
+              + (":" if edits else " (no change)"))
+        if edits:
+            show(edits)
+        print("    try another --seed, more --anneal iterations, or --edits with neighbours,link")
+
+
 def replay_edits(cls_name, g, target, edits, defs, def_lines):
     """mwcc-tools' trace.replay: the registers that the edits change, and how many stay wrong."""
     target = {v: r for v, r in target.items() if v in g.nodes}
@@ -1066,7 +1120,7 @@ def main():
             sys.exit(f"{EXE} not found: run `mwcc_explain.py --build` first")
         return verify()
     opts = {}
-    for name in ("--ir", "--section", "--edits", "--replay"):
+    for name in ("--ir", "--section", "--edits", "--replay", "--anneal", "--seed"):
         if name in argv:
             i = argv.index(name)
             opts[name] = argv[i + 1]
@@ -1086,6 +1140,11 @@ def main():
     if set(kinds) - set(mwcc_colouring.KINDS):
         sys.exit(f"--edits: unknown kinds {', '.join(set(kinds) - set(mwcc_colouring.KINDS))}"
                  f" (the kinds: {', '.join(mwcc_colouring.KINDS)})")
+    try:
+        anneal = int(opts.get("--anneal", 20000))
+        seed = int(opts.get("--seed", 1))
+    except ValueError:
+        sys.exit("--anneal and --seed take a number")
     replay = None
     if "--replay" in opts:
         try:
@@ -1252,6 +1311,8 @@ def main():
                 solve_force(cls_name, g, target)
                 solve_creation_order(cls_name, cls, g, target, numbers, defs, def_lines)
                 solve_graph_edits(cls_name, g, target, defs, def_lines, kinds)
+                if anneal:
+                    solve_anneal(cls_name, g, target, numbers, defs, def_lines, kinds, anneal, seed)
     if replay:
         print(f"\nreplay: no {replay[0]} register differs from the original's in this function")
     if fixed:

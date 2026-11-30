@@ -12,14 +12,15 @@ dumped graph with the locals renumbered predicts the registers of any declaratio
 The prediction holds when the class needs one colouring round (no spill code was inserted), and as long as
 nothing before colouring depends on the order of the locals (check the result by compiling it).
 
-The graph edits (a value dropped, a degree or an edge changed, values renumbered), force and the single edit search
-are ported from mwcc-tools' trace.replay, trace.force and the first step of trace.search (refs/mwcc-tools,
+The graph edits (a value dropped, a degree or an edge changed, values renumbered), force, the single edit search and
+the annealing search are ported from mwcc-tools' trace.replay, trace.force and trace.search (refs/mwcc-tools,
 crates/mwcc-trace/src/colouring.rs and colouring/search.rs), whose oracle has no GC/1.2.5. Unlike a declaration
 order, an edit is a hypothesis about the graph, not a prediction about a source.
 """
 import itertools
 import math
 import os
+import random
 import re
 from concurrent.futures import ProcessPoolExecutor
 
@@ -118,13 +119,23 @@ FLOOR = 14     # the lowest callee-saved register (r14, f14): select claims them
 #   ("unlink", a, b), ("link", a, b)  the edge between a and b removed or added, both degrees changed by one
 # The degree edits change the degree even where the edge is absent or already there, as mwcc-tools does.
 
-def _increasing_kept(order):
-    """The values of order that stay when it is renumbered: a longest run whose numbers increase."""
-    best = []
+def _increasing_kept(order, must=()):
+    """The values of order that stay when it is renumbered: a longest run whose numbers increase, through every value
+    of must (None if no run goes through them all: they are out of order)."""
+    best = []           # best[k]: a longest run ending at k that holds every must value before k, or None
+    last = -1           # the index of the last must value before k
     for k, v in enumerate(order):
-        run = max((best[j] for j in range(k) if order[j] < v), key=len, default=[])
-        best.append(run + [k])
-    return {order[k] for k in max(best, key=len, default=[])}
+        runs = [best[j] for j in range(max(last, 0), k) if best[j] is not None and order[j] < v]
+        if runs:
+            best.append(max(runs, key=len) + [k])
+        else:
+            best.append([k] if last < 0 else None)
+        if v in must:
+            last = k
+    full = [r for r in best[max(last, 0):] if r is not None]
+    if not full:
+        return None if last >= 0 else set()
+    return {order[k] for k in max(full, key=len)}
 
 
 def edits_renaming(g, edits):
@@ -679,6 +690,331 @@ def edit_search(g, target, kinds=DEFAULT_KINDS, jobs=None):
     better = [(e, w) for e, w in scored if w is not None and len(w) < len(base)]
     better.sort(key=lambda ew: (len(ew[1]), KINDS.index(ew[0][0])))
     return better
+
+
+# --- annealing search (mwcc-tools' trace.search, crates/mwcc-trace/src/colouring/search.rs) --------------------
+# A renumbering of the nodes that matter (the claimers, the wrong nodes, the nodes in callee-saved registers that the
+# original has no register for), together with a set of graph edits and of the single moves that helped, searched by
+# simulated annealing from the best single change. It first lowers the registers wrong, then the claims coloured out
+# of order; once every register is right, it lowers the size of the change: each node moved out of order and each
+# edit counts 100, then the pairs swapped and the values a move jumps. Each solution is then tightened: moved nodes
+# put back, swaps undone and edits removed while every register stays right; on the best two, groups of two or three
+# moved nodes are put back together and two moves are replaced by one.
+
+def renumbered(order, fixed=()):
+    """The values of order that move when it is renumbered (outside a longest increasing run, which holds every
+    fixed value), in order."""
+    kept = _increasing_kept(order, fixed)
+    return list(order) if kept is None else [v for v in order if v not in kept]
+
+
+def order_as_moves(order, fixed=()):
+    """The order edit as the moves it makes: each moved value just after the one before it in the order, or before
+    the first value that stays."""
+    kept = _increasing_kept(order, fixed)
+    first = next((v for v in order if v in kept), None)
+    out = []
+    for k, v in enumerate(order):
+        if v not in kept:
+            out.append(("move", v, "after", order[k - 1]) if k else ("move", v, "before", first))
+    return out
+
+
+def _edit_key(e):
+    if e[0] == "move":
+        return (e[0], e[1], e[2] != "after", e[3])
+    return (e[0],) + tuple(e[1:])
+
+
+def _vregs(e):
+    if e[0] == "move":
+        return (e[1], e[3])
+    if e[0] in ("degree", "neighbours"):
+        return (e[1],)
+    return tuple(e[1:])
+
+
+def compatible(others, e):
+    """Whether edit e can join the set others: not twice, one move per node, nothing about a dropped node."""
+    if e in others or (e[0] == "move" and any(x[0] == "move" and x[1] == e[1] for x in others)):
+        return False
+    dropped = {x[1] for x in others if x[0] == "drop"}
+    if any(v in dropped for v in _vregs(e)):
+        return False
+    return not (e[0] == "drop" and any(e[1] in _vregs(x) for x in others))
+
+
+def claimers(g, target, order):
+    """The first node in colouring order to hold each callee-saved register of the target, highest register first."""
+    pos = {v: k for k, v in enumerate(order)}
+    nodes = sorted((v for v, c in target.items() if c >= FLOOR and v in pos), key=lambda v: (-target[v], pos[v]))
+    seen, out = set(), []
+    for v in nodes:
+        if target[v] not in seen:
+            seen.add(target[v])
+            out.append(v)
+    return out
+
+
+def search_nodes(g, target, fixed=()):
+    """The nodes to renumber: the claimers, the wrong nodes, the nodes in callee-saved registers with no target; and
+    the fixed ones (which keep their numbers, as anchors for the others)."""
+    assign, order, _ = simulate(g)
+    nodes = set(claimers(g, target, order))
+    nodes |= {v for v, want in target.items() if assign.get(v) != want}
+    nodes |= {v for v, c in assign.items() if c is not None and c >= FLOOR and v not in target}
+    nodes |= set(fixed)
+    return sorted(v for v in nodes if v >= 32 and v in g.nodes)
+
+
+def _inversions(seq):
+    return sum(1 for i in range(len(seq)) for j in range(i + 1, len(seq)) if seq[i] > seq[j])
+
+
+class _Search:
+    def __init__(self, g, target, nodes, fixed=()):
+        self.g, self.target, self.nodes = g, target, list(nodes)
+        self.fixed = frozenset(fixed)
+        self.chain = claimers(g, target, simulate(g)[1])
+        self.rank = {v: k for k, v in enumerate(self.nodes)}
+
+    def renumbered(self, order):
+        return renumbered(order, self.fixed)
+
+    def edits(self, order, chosen):
+        out = [] if list(order) == self.nodes else order_as_moves(order, self.fixed)
+        return out + sorted(chosen, key=_edit_key)
+
+    def jumped(self, e):
+        if e[0] != "move":
+            return 0
+        _, v, side, w = e
+        lo, hi = min(v, w), max(v, w)
+        passed = (side == "after") == (w >= v)
+        return sum(1 for x in self.nodes if lo < x < hi) + (1 if passed and w in self.rank else 0)
+
+    def evaluate(self, order, chosen):
+        """(wrong, cost), or None when a node spills, the edits don't apply, or the order moves a fixed node."""
+        if self.fixed and _increasing_kept(order, self.fixed) is None:
+            return None
+        if any(e[0] == "move" and e[1] in self.fixed for e in chosen):
+            return None
+        edits = self.edits(order, chosen)
+        try:
+            assign, colour_order, _ = simulate(self.g, edits=edits)
+        except (ValueError, IndexError):
+            return None
+        if any(c is None for v, c in assign.items() if v in self.g.nodes):
+            return None
+        dropped = {e[1] for e in chosen if e[0] == "drop"}
+        wrong = sum(1 for v, want in self.target.items() if v not in dropped and assign.get(v) != want)
+        if wrong:
+            pos = {v: k for k, v in enumerate(colour_order)}
+            cost = 1_000_000 + wrong * 1000 + _inversions([pos.get(v, -1) for v in self.chain]) + 50 * len(chosen)
+        else:
+            rank = self.rank
+            cost = (100 * (len(self.renumbered(order)) + len(chosen)) + _inversions([rank[v] for v in order])
+                    + sum(self.jumped(e) for e in chosen))
+        return wrong, cost
+
+    def _ok(self, order, chosen, limit):
+        r = self.evaluate(order, chosen)
+        return r is not None and r[0] <= limit
+
+    def put_back(self, order, v):
+        moved = set(self.renumbered(order))
+        rest = [x for x in order if x != v]
+        at = next((k for k, x in enumerate(rest) if x not in moved and self.rank[x] > self.rank[v]), len(rest))
+        return rest[:at] + [v] + rest[at:]
+
+    def tighten(self, order, chosen, limit):
+        order, chosen = list(order), set(chosen)
+        while True:
+            improved = False
+            for v in self.renumbered(order):
+                moved = self.renumbered(order)
+                trial = self.put_back(order, v)
+                if len(self.renumbered(trial)) < len(moved) and self._ok(trial, chosen, limit):
+                    order, improved = trial, True
+            for k in range(len(order) - 1):
+                if self.rank[order[k]] > self.rank[order[k + 1]]:
+                    trial = list(order)
+                    trial[k], trial[k + 1] = trial[k + 1], trial[k]
+                    if self._ok(trial, chosen, limit):
+                        order, improved = trial, True
+            for e in list(chosen):
+                trial = chosen - {e}
+                if self._ok(order, trial, limit):
+                    chosen, improved = trial, True
+            if not improved:
+                return order, chosen
+
+    def merge(self, order, chosen, budget=20000):
+        """Put back groups of two or three moved nodes together, or replace two moves by one, while exact."""
+        order = list(order)
+        while budget > 0:
+            moved = self.renumbered(order)
+            better = None
+            for size in (2, 3):
+                for group in itertools.combinations(moved, size):
+                    trial = order
+                    for v in group:
+                        trial = self.put_back(trial, v)
+                    budget -= 1
+                    if len(self.renumbered(trial)) < len(moved) and self._ok(trial, chosen, 0):
+                        better = trial
+                        break
+                if better:
+                    break
+            if not better:
+                for a, b in itertools.combinations(moved, 2):
+                    back = self.put_back(self.put_back(order, a), b)
+                    for u in back:
+                        rest = [x for x in back if x != u]
+                        for at in range(len(back)):
+                            trial = rest[:at] + [u] + rest[at:]
+                            if len(self.renumbered(trial)) >= len(moved):
+                                continue
+                            budget -= 1
+                            if self._ok(trial, chosen, 0):
+                                better = trial
+                                break
+                        if better or budget <= 0:
+                            break
+                    if better or budget <= 0:
+                        break
+            if not better:
+                break
+            order = better
+        return order
+
+
+def _remember(found, s, order, chosen, cost):
+    """Keep a solution once, by its edits: {edits: (order, chosen, cost)}."""
+    key = tuple(s.edits(order, chosen))
+    if key not in found:
+        found[key] = (list(order), frozenset(chosen), cost)
+
+
+def _anneal(args):
+    """One restart: ({edits: (order, chosen, cost)} of the exact states, (wrong, order, chosen) of the best other)."""
+    g, target, nodes, fixed, extras, start, iterations, seed = args
+    s = _Search(g, target, nodes, fixed)
+    rng = random.Random(seed)
+    order, chosen = list(start[0]), set(start[1])
+    wrong, cost = s.evaluate(order, chosen)
+    best = (wrong, list(order), set(chosen))
+    exact = {}
+    temperature = 200.0
+    for _ in range(iterations):
+        new_order, new_chosen = list(order), set(chosen)
+        roll = rng.random()
+        if extras and (roll < 0.2 or len(nodes) < 2):
+            e = rng.choice(extras)
+            if e in new_chosen:
+                new_chosen.remove(e)
+            else:
+                new_chosen.add(e)
+        elif len(nodes) >= 2:
+            i, j = rng.sample(range(len(nodes)), 2)
+            if roll < 0.6:
+                new_order[i], new_order[j] = new_order[j], new_order[i]
+            else:
+                new_order.insert(j, new_order.pop(i))
+        else:
+            break
+        if not all(compatible(new_chosen - {x}, x) for x in new_chosen):
+            continue
+        r = s.evaluate(new_order, new_chosen)
+        if r is None:
+            continue
+        new_wrong, new_cost = r
+        if new_cost <= cost or rng.random() < math.exp((cost - new_cost) / temperature):
+            order, chosen, wrong, cost = new_order, new_chosen, new_wrong, new_cost
+            if 0 < wrong < best[0]:
+                best = (wrong, list(order), set(chosen))
+            if wrong == 0:
+                _remember(exact, s, order, chosen, cost)
+        temperature = max(temperature * 0.999, 0.5)
+    return exact, best
+
+
+def anneal_search(g, target, kinds=DEFAULT_KINDS, iterations=20000, restarts=10, seed=1, keep=8, nodes=None,
+                  fixed=(), jobs=None):
+    """mwcc-tools' trace.search. Returns {"nodes", "base" (wrong now), "singles" [(wrong, edit)], "exact"
+    [(cost, edits)], "best" (wrong, edits) when none is exact}. The restarts run in parallel, each with its own seed
+    (seed, restart), so the results differ from mwcc-tools' for the same seed."""
+    target = {v: c for v, c in target.items() if v in g.nodes}
+    nodes = list(nodes) if nodes is not None else search_nodes(g, target, fixed)
+    s = _Search(g, target, nodes, fixed)
+    r = s.evaluate(nodes, set())
+    if r is None:
+        raise ValueError("the replay spills without edits")
+    base = r[0]
+    out = {"nodes": nodes, "base": base, "singles": [], "exact": [], "best": None}
+    if not base:
+        return out
+    extras = [e for e in candidate_edits(g, target, kinds)]
+    singles, starts = [], []
+
+    def single(e):
+        r = s.evaluate(nodes, {e})
+        if r is not None and r[0] < base:
+            singles.append((r[0], e))
+            starts.append((r[0], (nodes, {e})))
+            return True
+        return False
+    for e in list(extras):
+        single(e)
+    for v in (v for v in nodes if v not in s.fixed):
+        moves = [("move", v, "before", nodes[0])] + [("move", v, "after", w) for w in nodes]
+        for e in moves:
+            if e[1] != e[3] and single(e):
+                extras.append(e)
+    singles.sort(key=lambda we: (we[0], s.jumped(we[1])))
+    starts.sort(key=lambda ws: (ws[0], sum(s.jumped(e) for e in ws[1][1])))
+    start = starts[0][1] if starts else (nodes, set())
+    wrong = s.evaluate(*start)[0]
+    exact = {}
+    for w, (order, chosen) in starts:
+        if w == 0:
+            _remember(exact, s, order, chosen, s.evaluate(order, chosen)[1])
+    best = (wrong, list(start[0]), set(start[1]))
+    if wrong:
+        per = max(1, iterations // restarts)
+        args = [(g, target, nodes, s.fixed, extras, start, per, f"{seed}-{k}") for k in range(restarts)]
+        if per * restarts * len(g.nodes) < 200000:
+            parts = [_anneal(a) for a in args]
+        else:
+            with ProcessPoolExecutor(min(restarts, jobs or os.cpu_count() or 4)) as pool:
+                parts = list(pool.map(_anneal, args))
+        for ex, b in parts:
+            for key, value in ex.items():
+                exact.setdefault(key, value)
+            if b[0] < best[0]:
+                best = b
+
+    tightened = {}
+    for order, chosen, _ in sorted(exact.values(), key=lambda x: x[2])[:3 * keep]:
+        order, chosen = s.tighten(order, chosen, 0)
+        r = s.evaluate(order, chosen)
+        if r and r[0] == 0:
+            _remember(tightened, s, order, chosen, r[1])
+    for order, chosen, _ in sorted(tightened.values(), key=lambda x: x[2])[:2]:
+        if len(s.renumbered(order)) >= 2:
+            order = s.merge(order, chosen)
+            order, chosen = s.tighten(order, chosen, 0)
+            r = s.evaluate(order, chosen)
+            if r and r[0] == 0:
+                _remember(tightened, s, order, chosen, r[1])
+    out["exact"] = sorted(((c, s.edits(o, ch)) for o, ch, c in tightened.values()),
+                          key=lambda ce: (ce[0], len(ce[1])))[:keep]
+    if not out["exact"]:
+        w, order, chosen = best
+        order, chosen = s.tighten(order, chosen, w)
+        out["best"] = (s.evaluate(order, chosen)[0], s.edits(order, chosen))
+    out["singles"] = singles[:keep]
+    return out
 
 
 def _score_swaps(v):
