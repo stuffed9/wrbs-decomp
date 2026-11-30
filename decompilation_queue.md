@@ -6,12 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-129 functions: 1 open, 44 improved, 84 stuck, 0 data-blocked.
+128 functions: 1 open, 43 improved, 84 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrMainMenu | PickChampionshipWeatherForecast | 20 | struct | 12 | 0x178 | 3 | 2026-11-30 | improved |  | 2 extra saved regs r30/r31 |
-| wrMainMenu | DrawStuntModeCourseSelect | 13 | struct | 13 | 0x288 | 3 | 2026-11-30 | improved |  | frame only |
 | wrMainMenu | DrawMultiplayerStuntModeCourseSelect | 15 | struct | 15 | 0x2A4 | 3 | 2026-11-30 | improved |  | frame only, 0x28 dead bytes below white |
 | wrRaceLogic | InitRaceProgressAndScores | 137 | struct | 15 | 0xC18 | 3 | 2026-11-30 | improved |  | SetTurboMeter(int) fix raised count 122->137; see TODO |
 | wrRaceLogic | UpdatePlayerStuntModeProgress | 120 | struct | 19 | 0x152C | 3 | 2026-11-30 | improved |  | see TODO |
@@ -124,11 +122,12 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | DrawFreeRoamCourseSelect | 11 | struct | 11 | 0x210 | 4 | 2026-12-01 | stuck |  | frame-only, 0x24 below white |
 | wrReplay | UpdateCameraShotsAndProjection | 12 | regs |  | 0xB18 | 4 | 2026-11-30 | stuck |  | IR CSE of window index |
 | wrCollision | InitTerrainCollisionGrid | 15 | struct | 13 | 0x50 | 4 | 2026-11-30 | stuck |  | lis scheduled early (block boundary?) |
+| wrMainMenu | DrawStuntModeCourseSelect | 13 | struct | 13 | 0x288 | 4 | 2026-12-01 | stuck |  | frame only, 0x24 dead bytes below white (weather fade family) |
 | wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 4 | 2026-11-30 | stuck |  | float regs, two scheduler ties |
 | wrRiderStuntPose | BuildStandingPose | 152 | struct | 33 | 0x86C | 4 | 2026-11-30 | stuck |  | see TODO |
 | waveDraw | WavePatch_ComputeWaterReflectionTexCoords | 172 | struct | 99 | 0x4EC | 4 | 2026-11-30 | stuck |  | setup schedule, float regs, clamp fmr; whatif lead in TODO |
-| wrRiderStuntPose | BuildHandstandPose | 509 | struct | 106 | 0xFCC | 4 | 2026-11-30 | stuck |  | see TODO |
 | wrEffects | UpdateJetSkiNozzleJet | 128 | struct | 6 | 0x8A0 | 5 | 2026-11-30 | improved |  | see TODO |
+| wrRiderStuntPose | BuildHandstandPose | 346 | struct | 106 | 0xFCC | 5 | 2026-12-01 | improved |  | dead read of playerId at the end fixed the parameters' registers |
 | wrCollision | InitWallCollisionGrid | 2 | regs |  | 0x34 | 5 | 2026-11-30 | stuck |  | registers only: one GPR |
 | wrSndArchive | LoadSndFileAsync | 2 | regs |  | 0x134 | 5 | 2026-11-30 | stuck |  | prologue copy of name |
 | wrjetski | ReseedHullIfMisoriented | 4 | struct | 4 | 0x454 | 5 | 2026-11-30 | stuck |  | 2 loads a slot off, first pass |

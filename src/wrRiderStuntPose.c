@@ -226,7 +226,7 @@ PoseSlot lbl_80690888 = { 20, lbl_805B0F20 };
 // The handstand: between its first and last event frames, the jetski's tracks are sampled, the elbows lean with
 // the side slip and the vertical sway, and the arms, the spine and the legs are solved again.
 // Then it blends in and out of the plain handstand pose.
-// TODO: nonmatching, about 510 wrong lines, mostly registers and the scheduling of the elbow block and the track
+// TODO: nonmatching, about 350 wrong lines, mostly registers and the scheduling of the elbow block and the track
 // loops. The original colours the parameters first (frame r31, slot r30, playerId r29) and jetSki last (r22);
 // ours colours them in the other order. No declaration order changes that; animData as a re-read of
 // RiderAnimSets[skeleton][anim] moves slot and frame to r30/r31 but reloads it in the loops, where the original
@@ -236,6 +236,8 @@ PoseSlot lbl_80690888 = { 20, lbl_805B0F20 };
 // pass, as slot and frame do: then frame, slot and playerId are left for a third pass and take r31-r29.
 // slot and frame have two more neighbours, the results of the two SampleAnimFrameToPoseSlot calls at the end, so
 // the original's playerId seems live across those calls, though its asm doesn't read it after them.
+// A dead read of a table indexed by playerId at the end gives that (509 to 346 masked, the same 126 lines with
+// registers masked): the compiler computes liveness before it deletes dead instructions. The notes below predate it.
 // jetSki declared last alone: 509 to 531. JetSkis[playerId].character in the blend block gives the parameters
 // their registers but recomputes the jetski's address there (402, 117 masked). A one-use inline wrapper for the
 // handstand SampleAnimFrameToPoseSlot calls fixes slot and frame (509 to 384) and so does keeping any of several
@@ -467,6 +469,9 @@ s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
             BlendPoseSlotsMaybe(slot, slot, handstand, (frame - start) / range);
         }
     }
+    // TODO: a dead read, probably left by stripped debug output: a dead use of playerId here keeps it live across
+    // the calls above, like the original, and any read of a table indexed by playerId matches as well.
+    lbl_802BCBC8[playerId];
     return nextFrame;
 }
 

@@ -293,7 +293,8 @@ static u32 CustomColorSwatchColors[8][4] = {
     { 0xED0000FF, 0x4696FFFF, 0xD278FFFF, 0x32C850FF },
 };
 
-// fabricated name: no code reads it; its only long name, "Cloudy-Rainy", comes first in .data.
+// fabricated name: no code in the binary reads it (PickChampionshipWeatherForecast's dead read is a guess); its only
+// long name, "Cloudy-Rainy", comes first in .data.
 static char* WeatherDebugNames[5] = { "Sunny", "Cloudy", "Cloudy-Rainy", "Rainy", "Stormy" };
 
 // The championship weather forecasts, one weather per race, for each career points bracket.
@@ -6854,6 +6855,7 @@ void DrawTimeAttackCourseSelectFadeOut(void) {
 // function like DrawStuntModeCourseSelectWeatherFadeIn that was auto-inlined here.
 // The same holds for DrawMultiplayerStuntModeCourseSelect and DrawFreeRoamCourseSelect.
 // PAD_STACK(0x28) gives the frame size and the conversion slot but not white's slot (13 to 8 masked).
+// The weather part (waves, weather and its five statements) as a static function auto-inlined here changes nothing.
 void DrawStuntModeCourseSelect(void) {
     s16 waves;
     s16 weather;
@@ -7805,12 +7807,6 @@ static inline u8 ForecastIndex(u32 points, u32 min, f32 range) {
     return 64.0f * ((points - min) / range);
 }
 
-// TODO: the original keeps the pooled .data base (CharacterStatBarValues) in r31, the difficulty in r30 and
-// forecasts in r29, so all three are live across rand(), but neither of the first two is used after it.
-// With registers masked only the two extra saved registers differ (frame 0x40 against our 0x38).
-// Tried: a u32* points local, direct ChampionshipCareerPoints[GameKind.difficulty], s32 idx, s32 diff, the helper
-// taking diff, the whole pick as an inline returning the row, rand() % 10 as an inline, rewrite_search.
-// Assigning forecasts after rand() puts the base in r31 but forecasts in r5 (20 to 18 masked).
 void PickChampionshipWeatherForecast(void) {
     s16 diff;
     u8(*forecasts)[8];
@@ -7834,6 +7830,11 @@ void PickChampionshipWeatherForecast(void) {
         idx = rand() % 10;
     }
     WeatherForecast = forecasts[idx];
+    // TODO: a dead read, probably left by stripped debug output. The original keeps diff and the unit's .data base
+    // in saved registers across rand() with no use after it, which only a dead use after the pick gives (the
+    // compiler computes liveness before it deletes dead instructions). Any read of an object in this .data indexed
+    // by diff matches, so which one is a guess.
+    WeatherDebugNames[diff];
 }
 
 // For each course and race, picks one of the course's weather variants whose weather is the forecast's.

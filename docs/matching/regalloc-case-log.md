@@ -109,6 +109,11 @@ A named local ranks below every temp, so adding or removing one moves a value's 
   Seen here: `w = PlayerWindowToRender; cam = &Cameras[w]; vp = &CurWindowViewports[w];` with an `int w` (DrawSunLensFlare), where no order of the assignments or declarations, or an `s16 w`, did it.
 - **A pointer kept in a callee-saved register through several calls, where ours reloads it each time, is a named local.**
   Seen here: `anims = RiderAnimSets[skeleton]; anim = anims[1];` before three calls that read `anim->tracks[...]` (BuildHoldOnPose).
+- **A value in a callee-saved register across a call, where nothing in the asm reads it after the call, was read by a dead statement after it.**
+  The colouring computes each block's live-out before it deletes the dead instructions (`SpillCode_MarkLastUses` in `InterferenceGraph.c` unlinks them while it walks each block back from that live-out), so a value read only by a dead instruction in a later block stays live through the blocks before it.
+  A bare read survives to the backend, where `diff;`, `diff = diff;` and `if (playerId) {}` don't (the IR optimizer drops them), and the read must use the value itself, not an address that a CSE already holds: `JetSkis[playerId].character;` changed nothing in BuildHandstandPose.
+  Seen here: `WeatherDebugNames[diff];` after the last statement, probably left by stripped debug output, kept `diff` and the pooled `.data` base in `r30` and `r31` across `rand()` (PickChampionshipWeatherForecast, 20 masked wrong lines to 0); a read of any `.data` object indexed by `diff` matches.
+  The same at the end of BuildHandstandPose with `playerId` gave the parameters their saved registers (509 to 346, with the same 126 lines with registers masked).
 - **A loop inside a small `static inline` helper with its own local, against the same loop in the caller**: the helper's local gets its own rank and the caller's registers rotate.
   Seen here: SeqStop and SeqPause matched with the two note-killing loops in `static inline void KillNotes(SEQ_INSTANCE* seq)`, as in the reference decomp.
 - **Three identical integer computations (one per color channel) that the original schedules one after the other, each result in a register of its own loads, where ours interleaves them: a small inline helper with byte parameters and a byte result.**
