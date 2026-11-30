@@ -53,6 +53,7 @@ Each one starts with a line on what it covers.
 | Only register numbers differ | `tools/mwcc_explain.py` first, then [register-allocation.md](matching/register-allocation.md) (method, declaration order), then [regalloc-case-log.md](matching/regalloc-case-log.md), [pointer-locals.md](matching/pointer-locals.md), [regalloc-case-log-2.md](matching/regalloc-case-log-2.md), [regalloc-case-log-3.md](matching/regalloc-case-log-3.md) and [regalloc-parameters.md](matching/regalloc-parameters.md) |
 | Instructions differ and you don't know which statement makes them | `tools/mwcc_explain.py <unit> <function> --diff`: the diff with the source line of each instruction |
 | Two independent instructions in another order | `tools/mwcc_whatif.py` first, then [scheduling.md](matching/scheduling.md) |
+| Differences bunched on the statements around one place, in a long function or around a call or label | `tools/mwcc_explain.py <unit> <function> --blocks`: where the blocks are cut and why they didn't merge (see [scheduling.md](matching/scheduling.md)) |
 | The frame size differs | [stack-frame.md](matching/stack-frame.md) |
 | The `r1` offsets of locals differ, or a gap in the frame | [stack-layout.md](matching/stack-layout.md) |
 | An extra or missing load, loads and stores in another order | `tools/mwcc_whatif.py` first, then [loads-stores-cse.md](matching/loads-stores-cse.md) |

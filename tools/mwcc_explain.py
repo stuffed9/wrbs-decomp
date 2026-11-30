@@ -35,7 +35,7 @@ listing after every pass, the interference graphs) is written next to it; --sect
 With --diff it prints instead the asm diff against the original, each of our instructions labelled with the source line
 of the statement that generated it, for structural differences: which statement to rewrite.
 
-usage: mwcc_explain.py <unit> <function> [--ir N] [--section NAME | --sections] [--no-solve] [--exhaustive]
+usage: mwcc_explain.py <unit> <function> [--ir N] [--section NAME | --sections | --blocks] [--no-solve] [--exhaustive]
                        [--edits K,...] [--anneal N] [--seed S] [--replay EDITS]
        mwcc_explain.py <unit> <function> --diff [N] [--frame]
        mwcc_explain.py --build | --verify
@@ -46,6 +46,10 @@ usage: mwcc_explain.py <unit> <function> [--ir N] [--section NAME | --sections] 
   --ir N        0: no IR; 1 (default): IR optimizer messages and statement trees; 2: also the IR after every pass
   --section S   print the report sections whose title contains S (e.g. "REGISTER COLORING", "STATEMENTS", "FRAME")
   --sections    list the report's sections
+  --blocks      the basic blocks: why code generation started each one (a call, a branch, a label, a statement once
+                a block holds over 100 instructions), and why the merge passes joined or kept apart each pair of
+                neighbours; then the source lines where our code differs. The scheduler, the value numbering and the
+                register allocator work block by block, so a block boundary in another place changes their choices
   --no-solve    skip the declaration order, force, creation order, graph edit and annealing searches
   --exhaustive  try every order up to 10! (default 9!, about 13 s); above that the search moves one declaration at
                 a time from the current order (a beam search), which can miss an answer
@@ -1156,7 +1160,7 @@ def main():
         n = argv[i + 1] if i + 1 < len(argv) and argv[i + 1].isdigit() else None
         opts["--diff"] = int(n) if n else 2
         del argv[i:i + (2 if n else 1)]
-    flags = {a for a in argv if a in ("--sections", "--no-solve", "--exhaustive", "--frame")}
+    flags = {a for a in argv if a in ("--sections", "--no-solve", "--exhaustive", "--frame", "--blocks")}
     list_sections = "--sections" in flags
     argv = [a for a in argv if a not in flags]
     if len(argv) != 2:
@@ -1201,6 +1205,18 @@ def main():
         exact = [s for s in sections if s[0].lower() == want]
         for title, body in exact or [s for s in sections if want in s[0].lower()]:
             print(f"=== {title} ===\n{body}")
+        return 0
+    if "--blocks" in flags:
+        for title, body in sections:
+            if title.startswith(("BLOCKS", "BLOCK MERGES")):
+                print(f"=== {title} ===\n{body.rstrip()}\n")
+        orig = read_function(os.path.join(BUILD, "asm", unit + ".s"), fn)
+        lines = differing_lines(report, fn, disasm(ours_obj, fn), orig) if orig else None
+        if lines:
+            print("source lines where our code differs from the original's: "
+                  + ", ".join(str(n) for n in sorted(lines)))
+        elif lines is not None:
+            print("our code matches the original's (registers, symbols and r1 offsets masked)")
         return 0
 
     print(f"{fn} ({unit}): full report {os.path.relpath(report)}")
