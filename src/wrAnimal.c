@@ -1611,6 +1611,8 @@ void UpdateTutDolphinAnimal(s32 idx) {
         lbl_806913FC = sqrtf(animal->velocity.x * animal->velocity.x + animal->velocity.z * animal->velocity.z);
         lbl_806913F8 = lbl_806913FC + 0.15f * (animal->targetSpeed * ((180.0f - ABS(AnimalHeadingDelta)) / 180.0f) - lbl_806913FC);
         angleIdx = (4096 / 360.0f) * animal->yaw;
+        // TODO: nested assignment (a fakematch); as separate statements, velocity is reloaded from memory
+        // and UpdateTutDolphinAnimal, UpdateFishAnimal and UpdateOrcaAnimal stop matching
         animal->position.x += animal->velocity.x = lbl_806913F8 * SinTable[(angleIdx + 0x400) & 0xFFF];
         animal->position.z += animal->velocity.z = lbl_806913F8 * SinTable[angleIdx & 0xFFF];
         UpdateDolphinBehavior(idx);
@@ -1659,6 +1661,8 @@ void UpdateTutDolphinAnimal(s32 idx) {
         lbl_806913F8 = lbl_806913FC + 0.15f * (lbl_80691400 * (AnimalRefPlayerMaxSpeed * ((180.0f - ABS(AnimalHeadingDelta)) / 180.0f)) - lbl_806913FC);
         if (animal->field21_0x84 < AnimalWaterHeight) {
             angleIdx = (4096 / 360.0f) * animal->yaw;
+            // TODO: nested assignment (a fakematch); as separate statements, velocity is reloaded from memory
+            // and UpdateTutDolphinAnimal, UpdateFishAnimal and UpdateOrcaAnimal stop matching
             animal->position.x += animal->velocity.x = lbl_806913F8 * SinTable[(angleIdx + 0x400) & 0xFFF];
             animal->position.z += animal->velocity.z = lbl_806913F8 * SinTable[angleIdx & 0xFFF];
         } else {
@@ -1817,6 +1821,8 @@ void UpdateTutDolphinAnimal(s32 idx) {
         lbl_806913F0 = animal->position.z;
         if (animal->field21_0x84 < AnimalWaterHeight) {
             angleIdx = (4096 / 360.0f) * animal->yaw;
+            // TODO: nested assignment (a fakematch); as separate statements, velocity is reloaded from memory
+            // and UpdateTutDolphinAnimal, UpdateFishAnimal and UpdateOrcaAnimal stop matching
             animal->position.x += animal->velocity.x = lbl_806913F8 * SinTable[(angleIdx + 0x400) & 0xFFF];
             animal->position.z += animal->velocity.z = lbl_806913F8 * SinTable[angleIdx & 0xFFF];
         } else {
@@ -1981,6 +1987,8 @@ void UpdateFishAnimal(s32 idx) {
             AnimalHeadingDelta = sqrtf(animal->velocity.x * animal->velocity.x + animal->velocity.z * animal->velocity.z);
             lbl_806913F8 = AnimalHeadingDelta + 0.1f * (lbl_806913F8 - AnimalHeadingDelta);
             yawIdx = (4096 / 360.0f) * animal->yaw;
+            // TODO: nested assignment (a fakematch); as separate statements, velocity is reloaded from memory
+            // and UpdateTutDolphinAnimal, UpdateFishAnimal and UpdateOrcaAnimal stop matching
             animal->position.x += animal->velocity.x = lbl_806913F8 * SinTable[(yawIdx + 0x400) & 0xFFF];
             animal->position.z += animal->velocity.z = lbl_806913F8 * SinTable[yawIdx & 0xFFF];
             if ((animal->position.x - AnimalRefPlayerPosX) * (animal->position.x - AnimalRefPlayerPosX) +
@@ -2012,6 +2020,8 @@ void UpdateFishAnimal(s32 idx) {
             AnimalHeadingDelta = sqrtf(animal->velocity.x * animal->velocity.x + animal->velocity.z * animal->velocity.z);
             lbl_806913F8 = AnimalHeadingDelta + 0.1f * (lbl_806913F8 - AnimalHeadingDelta);
             yawIdx = (4096 / 360.0f) * animal->yaw;
+            // TODO: nested assignment (a fakematch); as separate statements, velocity is reloaded from memory
+            // and UpdateTutDolphinAnimal, UpdateFishAnimal and UpdateOrcaAnimal stop matching
             animal->position.x += animal->velocity.x = lbl_806913F8 * SinTable[(yawIdx + 0x400) & 0xFFF];
             animal->position.z += animal->velocity.z = lbl_806913F8 * SinTable[yawIdx & 0xFFF];
             if ((targetX - AnimalRefPlayerPosX) * (targetX - AnimalRefPlayerPosX) +
@@ -2053,6 +2063,8 @@ void UpdateFishAnimal(s32 idx) {
         AnimalHeadingDelta = sqrtf(animal->velocity.x * animal->velocity.x + animal->velocity.z * animal->velocity.z);
         lbl_806913F8 = AnimalHeadingDelta + 0.1f * (lbl_806913F8 - AnimalHeadingDelta);
         yawIdx = (4096 / 360.0f) * animal->yaw;
+        // TODO: nested assignment (a fakematch); as separate statements, velocity is reloaded from memory
+        // and UpdateTutDolphinAnimal, UpdateFishAnimal and UpdateOrcaAnimal stop matching
         animal->position.x += animal->velocity.x = lbl_806913F8 * SinTable[(yawIdx + 0x400) & 0xFFF];
         animal->position.z += animal->velocity.z = lbl_806913F8 * SinTable[yawIdx & 0xFFF];
         animal->floatMode = (AnimalRefPlayerPosX - animal->position.x) * (AnimalRefPlayerPosX - animal->position.x) +
@@ -2660,6 +2672,8 @@ void UpdateOrcaAnimal(s32 idx) {
         lbl_806913FC = sqrtf(animal->velocity.x * animal->velocity.x + animal->velocity.z * animal->velocity.z);
         lbl_806913F8 = lbl_806913FC + 0.15f * (animal->targetSpeed * ((180.0f - ABS(AnimalHeadingDelta)) / 180.0f) - lbl_806913FC);
         yawIdx = (4096 / 360.0f) * animal->yaw;
+        // TODO: nested assignment (a fakematch); as separate statements, velocity is reloaded from memory
+        // and UpdateTutDolphinAnimal, UpdateFishAnimal and UpdateOrcaAnimal stop matching
         animal->position.x += animal->velocity.x = lbl_806913F8 * SinTable[(yawIdx + 0x400) & 0xFFF];
         animal->position.z += animal->velocity.z = lbl_806913F8 * SinTable[yawIdx & 0xFFF];
         UpdateAnimalBuoyancy(animal);
