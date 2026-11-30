@@ -55,7 +55,8 @@ Its objects are byte-identical to the real compiler's (`--verify` checks all uni
 | `mwcc_explain.py <unit> <fn> --section <text>` | The sections whose title contains the text, e.g. `"AFTER IR"`, `"INTERFERENCE f"`, `"REGISTER COLORING"` |
 | `mwcc_explain.py <unit> <fn> --ir 2` | Also the IR after every IR optimizer pass (large) |
 | `mwcc_explain.py --build` | Builds the compiler in WSL and puts it in `build/tools/mwcc_explain/`; in a worktree, `mwcc_explain.py` and `mwcc_whatif.py` copy the main tree's compiler when theirs is missing or differs |
-| `mwcc_explain.py --verify` | Compiles every unit with both compilers, reporting every function, and compares the objects; run it after any change to the fork |
+| `mwcc_explain.py --verify` | Compiles every unit with both compilers, reporting every function, and compares the objects; run it after any change to the fork, also with `MWCC_WHATIF_OUT` set to a file, which runs the what-if log in every function |
+| `MWCC_EXPLAIN_DIR=<dir>` | Both tools run the compiler in that directory instead, as it is: to try a build of the fork under development (from a git worktree of it, built with `MWCC_BUILD_DIR=~/<own dir> tools/wsl_build.sh <dir>`) without changing the one that the worktrees copy |
 
 Reading it:
 
@@ -126,21 +127,40 @@ Every reversal keeps the code correct, so one that matches says what the origina
 | `mwcc_whatif.py <unit> <fn>` | Tries every reversal, lists the ones that lower the count, `MATCH` for one that matches |
 | `--greedy` | Keeps the best reversal and searches again, until it matches or nothing helps: for two or more decisions |
 | `--show <kind>#<n>,...` | Compiles with those reversals and prints the diff, like `func_diff.py` |
-| `--list` | Lists the decisions only |
+| `--list` | Lists the decisions only, each with its reason, then the near misses |
+| `--near` | Lists every near miss (by default the first 20) |
 | `--kinds cse,vn` | Only these kinds |
 | `--with <kind>#<n>,...` | Applies these reversals in every run (numbers after a reversal can shift: list them again with `--list --with`) |
 
 Reading it:
 
-- Each reversal has two lines: `ours:` is the decision as our compile made it, and `original:` is what the compiler does instead when it is reversed (for a `sched`, the instruction it issues first).
+- Each reversal has these lines: `ours:` is the decision as our compile made it, `why:` the conditions that made the compiler decide so, and `original:` is what the compiler does instead when it is reversed (for a `sched`, the instruction it issues first).
   The output ends with a summary line (the counts and the best reversal; with `--greedy`, the kept reversals), so `| tail` keeps it.
+- `why:` is there for `cse`, `copyprop`, `exprprop`, `vn` and `bcopy`, and it names what the original's source needs for the other choice:
+  - `cse`: the value is available on every path from the first line, and nothing in between writes the variables it reads (nor calls or stores through a pointer, when it reads memory).
+    So the original had a write, a call or a store in between, or a path that doesn't compute it, or another expression (a cast, another type).
+    An expression that reads no variable (an address like `&table + 12`) is killed by nothing: only another path, or another expression, recomputes it.
+  - `exprprop`: a variable assigned an expression is replaced by it when it is read only once in its block: a second read of it in the block keeps the value in the variable.
+  - `copyprop`: a copy or constant reaches the read on every path, and the read is in no deeper loop.
+  - `vn`: the same instruction computed or loaded the value in the same extended block, and nothing in between changed its inputs or wrote that memory.
+  - `bcopy`: the copy reaches each use with nothing writing its source in between, and its destination is a temporary.
+- Then the near misses: what a pass found again but didn't reuse, and what stopped it.
+  They answer the other direction, when the original reuses a value that ours computes again (or removes a copy that ours keeps): look for its line there.
+  A near miss on a line where our code differs from the original's comes first, marked `*`.
+  - `cse`: an expression computed again, the earlier one it matches, and what killed it ("the call to f at line 12 may write g", "the assignment at line 12 writes i", "on the path through lines 10-11, ...", or "the path through lines 10-11 doesn't compute it", for another branch or a loop entry).
+  - `exprprop`: a read not replaced by the assigned expression, because the variable is read several times in its block, the types differ, or a write killed it.
+  - `copyprop`: not replaced because the read is in a deeper loop, or the types differ.
+  - `vn`: a load of the same address as an earlier one, after a store or call that may write it, or once no register holds the value any more.
+  - `bcopy`: a copy kept, because a use is itself a copy, the source is written before a use, a use is in a block the copy doesn't reach on every path, its destination is a variable's register, or its source is a machine register (an argument).
+    The colouring can still merge such a copy (`mwcc_explain.py` says which copies it kept); those merged are left out.
+  Near misses are not decisions: they can't be reversed, only explained.
 - Decisions are numbered per kind in the order the compiler makes them; lines are source lines of `src/<unit>.c` (or of the header an inlined function comes from).
   Registers in the descriptions are virtual (32 and up) before colouring.
 - The numbers (`sched#71`) and the virtual registers change with any edit to the unit, so don't write them in a `TODO` or a note: describe the decision in words ("the original issues the reload of `NumReplayCameraShots` before the load of `numTriggers`").
 - A reversal is a target, not a fix: find a source spelling that makes the compiler decide that way by itself.
   The table below covers only the kinds whose conditions we read in the compiler's source and whose spellings fixed more than one function here; for the other kinds, read the solved cases.
   Add yours to the solved cases when a reversal leads you to a source change that matches or lowers the count.
-  For a `cse` or `vn`, what makes the second computation differ from the first (a cast, another type, an assignment in between); for a `sched`, the reason given is the test of `select_ready_coloring_node` (`Scheduler.c`) that decided, and "tie: it came first before scheduling" means the order of the instructions before scheduling, which follows the source.
+  For a `cse` or `vn`, what makes the second computation differ from the first (a cast, another type, an assignment in between; its `why:` lists what would kill it); for a `sched`, the reason given is the test of `select_ready_coloring_node` (`Scheduler.c`) that decided, and "tie: it came first before scheduling" means the order of the instructions before scheduling, which follows the source.
 - A reversal that matches only with registers masked (the second count is 0) shows the structure; the registers then follow from colouring (`mwcc_explain.py`).
 
 From a reversal to the source, for the kinds we can explain:

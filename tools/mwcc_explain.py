@@ -77,7 +77,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mwcc_colouring  # noqa: E402
 from func_diff import BUILD, read_function  # noqa: E402
 
-EXE_DIR = os.path.join("build", "tools", "mwcc_explain")
+# MWCC_EXPLAIN_DIR: another build of the compiler to run (one of the fork under development), used as it is.
+EXE_DIR = os.environ.get("MWCC_EXPLAIN_DIR") or os.path.join("build", "tools", "mwcc_explain")
 EXE = os.path.join(EXE_DIR, "mwcceppc.exe")
 STOCK = os.path.join("build", "compilers", "GC", "1.2.5")
 FORK = os.path.join("..", "refs", "mwcc-stuffed9")
@@ -94,7 +95,7 @@ def wsl_path(path):
 def ensure_compiler():
     """In a worktree, take the main tree's compiler when ours is missing or differs (a newer build); exit if none."""
     main_exe = os.path.join("..", "wrbs-decomp", EXE)
-    if (os.path.exists(main_exe) and not os.path.samefile(".", os.path.join("..", "wrbs-decomp"))
+    if (not os.environ.get("MWCC_EXPLAIN_DIR") and os.path.exists(main_exe) and not os.path.samefile(".", os.path.join("..", "wrbs-decomp"))
             and not (os.path.exists(EXE) and filecmp.cmp(EXE, main_exe, shallow=False))):
         shutil.copytree(os.path.dirname(main_exe), EXE_DIR, dirs_exist_ok=True)
         print(f"(copied the explain compiler from {os.path.dirname(main_exe)})")
@@ -990,6 +991,31 @@ def place(prev, nxt):
     if prev is None or nxt is None or prev == nxt:
         return f"{'after' if nxt is None else 'before' if prev is None else 'at'} line {prev or nxt}"
     return f"between lines {prev} and {nxt}"
+
+
+def differing_lines(report, fn, ours, orig):
+    """The source lines of our instructions that differ from the original's (registers, symbols and r1 offsets
+    masked), with the lines around the original's instructions that we lack; None if the report's final listing
+    doesn't map onto our object. REPORT is the explain report of the compile that made OURS."""
+    sections = read_report(report, fn)
+    pcode = [(t, b) for t, b in sections if t.startswith("PCODE")]
+    ours_i = [l for l in ours if not re.match(r"L\d+:", l)]
+    orig_i = [l for l in orig if not re.match(r"L\d+:", l)]
+    final = emitted(pcode[-1][1]) if pcode else []
+    if not final or len(final) != len(ours_i):
+        return None
+    tags = line_tags(sections)
+    lines = [tags.get(iid, (None, False))[0] for iid, _, _ in final]
+    out = set()
+    for tag, a, b, c, d in pair(orig_i, ours_i, mask_frame, (label_targets(orig), label_targets(ours))):
+        if tag == "equal":
+            continue
+        out.update(lines[k] for k in range(c, d) if lines[k] is not None)
+        if b - a > d - c:
+            out.update(x for x in (next((lines[k] for k in range(c - 1, -1, -1) if lines[k] is not None), None),
+                                   next((lines[k] for k in range(d, len(lines)) if lines[k] is not None), None))
+                       if x is not None)
+    return out
 
 
 def annotated_diff(src, fn, orig_i, ours_i, final, tags, context, frame=False, targets=None):

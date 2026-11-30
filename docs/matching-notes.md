@@ -31,6 +31,7 @@ Registers can depend on the frame: the temps of a correct inline change the colo
 For problems that don't yield to guesswork (a register rotation when every instruction matches, a frame a few slots off, a load that MWCC keeps or drops for no visible reason), ask the compiler before you guess.
 `tools/mwcc_explain.py <unit> <function>` runs an instrumented copy of our compiler and says which local each wrong register belongs to and why it got its register, which declaration orders would give the original's registers, which copies stayed as `mr`/`fmr` and why, and what fills our frame; `--diff` labels every instruction of the asm diff with its source line, for structural differences; its full report has the code after every pass and the IR optimizer's own messages (see "Asking the compiler" in [tools.md](matching/tools.md)).
 For an instruction too many or too few, two instructions in another order, or a copy, `tools/mwcc_whatif.py <unit> <function>` reverses the compiler's decisions one at a time (a CSE, a propagation, a hoist, a scheduler pick...) and says which one the original made differently (see "Reversing the compiler's decisions" in [tools.md](matching/tools.md)).
+With each decision it gives the compiler's reason, and it lists the near misses: values computed again or copies kept, with what stopped the reuse.
 To understand a decision it reports, read the compiler.
 `refs/mwcc` is a matching decompilation of `mwcceppc.exe` for GC/1.0 to 1.3:
 

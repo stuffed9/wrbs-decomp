@@ -13,12 +13,23 @@ function matches" means the original computed it again. It doesn't give the sour
 compiler decide that way by itself (for a CSE: a cast, another type, a store in between; read the deciding code in
 refs/mwcc). The reason given for a scheduler pick is select_ready_coloring_node's test that decided it.
 
-Each reversal is printed with two lines: "ours:" is the decision as our compile made it, "original:" what the compiler
-does instead with it reversed (for a scheduler pick, the instruction it issues first). The output ends with a summary
-(the totals and the best reversal, or with --greedy the kept ones), so that `| tail` keeps it.
+Each reversal is printed with its lines: "ours:" is the decision as our compile made it, "why:" the conditions that
+made the compiler decide so (for cse, copyprop, exprprop and vn: what is available, what nothing in between writes,
+how often a variable is read), and "original:" what the compiler does instead with it reversed (for a scheduler pick,
+the instruction it issues first). A reason names what the source would need for the original's choice: a write in
+between, a second read, another type.
+
+Then the near misses: the values that a pass found again but did not reuse, with what stopped it (an IR CSE or a load
+killed by a store, a call or another path; a propagation blocked by a second read, a type or a loop). They answer the
+other direction: when the original reuses a value that ours computes again, look for its line here. They are not
+decisions and can't be reversed.
+
+The output ends with a summary (the totals and the best reversal, or with --greedy the kept ones), so that `| tail`
+keeps it.
 
 usage: mwcc_whatif.py <unit> <function> [options]
-  --list          only list the decisions, with the compiler's choice
+  --list          only list the decisions, with the compiler's choice and reason, and the near misses
+  --near          list every near miss (default: the first 20 by line)
   --kinds K,...   reverse only these kinds (cse, copyprop, exprprop, vn, bcopy, hoist, coalesce, sched)
   --alts          try every alternative of a scheduler pick (default: only the runner-up)
   --with F,...    reverse these in every run, e.g. --with cse#9: to look for the next decision after a first
@@ -45,7 +56,14 @@ from func_diff import BUILD, mask as mask_symbols, read_function, wrong_lines  #
 # One directory per run, so that two runs in one tree don't clash; removed at the end.
 OUT = os.path.abspath(os.path.join(BUILD, "whatif", str(os.getpid())))
 DECISION = re.compile(r"^(\w+)#(\d+) (\d+)/(\d+): (.*)$")
+NEAR = re.compile(r"^near (\w+) @(\w+): (.*)$")
+DONE = re.compile(r"^done @(\w+)$")
 KINDS = ("cse", "copyprop", "exprprop", "vn", "bcopy", "hoist", "coalesce", "sched")
+
+
+def line_of(text):
+    m = re.search(r"\bline (\d+)", text)
+    return int(m.group(1)) if m else 0
 
 
 class Unit:
@@ -57,6 +75,7 @@ class Unit:
             sys.exit(f"{fn} not found in the original asm of {unit}")
         self.orig_sym = mask_symbols(self.orig)
         self.orig_regs = [mx.mask(l) for l in self.orig]
+        self.notes = {}
 
     def compile(self, tag, flips, log=True):
         """Compiles with the reversals FLIPS; returns (asm lines or None, decisions, error text)."""
@@ -84,12 +103,30 @@ class Unit:
             return None, [], f"dtk failed: {r.stdout}{r.stderr}"
         asm = read_function(s, self.fn)
         decisions = []
+        why, near = {}, {}
         if log and os.path.exists(log_path):
             for line in open(log_path, encoding="latin-1"):
-                m = DECISION.match(line.rstrip("\r\n"))
+                line = line.rstrip("\r\n")
+                m = DECISION.match(line)
                 if m:
                     decisions.append((m.group(1), int(m.group(2)), int(m.group(3)), int(m.group(4)), m.group(5)))
+                elif line.startswith("why: ") and decisions:
+                    why[decisions[-1][:2]] = line[5:]
+                elif (m := NEAR.match(line)):
+                    if not m.group(3).startswith("line 0:"):   # compiler temporaries, with no source line
+                        near[m.group(2)] = (m.group(1), m.group(3))
+                elif (m := DONE.match(line)):
+                    near.pop(m.group(1), None)   # a later run of the pass did it after all
+        # Per tag, so that parallel compiles don't mix: why each decision went its way, and the near misses.
+        self.notes[tag] = (why, sorted(near.values(), key=lambda kt: (line_of(kt[1]), kt[0])))
         return asm, decisions, ""
+
+    def differing_lines(self, tag, asm):
+        """The source lines where our code (of the compile TAG) differs from the original's, or None."""
+        try:
+            return mx.differing_lines(os.path.join(OUT, tag, "report.txt"), self.fn, asm, self.orig)
+        except (SystemExit, OSError, StopIteration):
+            return None
 
     def score(self, asm):
         """(wrong lines with symbols masked, wrong lines with registers masked too)."""
@@ -127,15 +164,32 @@ def original_side(kind, text, k=1):
     return "the other way"
 
 
-def print_reversal(flip, kind, k, text, w, s):
+def print_reversal(flip, kind, k, text, w, s, why=None):
     mark = "  MATCH" if w == 0 else ""
     alt = f" (alternative {k})" if k > 1 else ""
     print(f"  {w:4d} {s:4d}  {flip}{alt}{mark}")
     print(f"            ours:     {text}")
+    if why:
+        print(f"            why:      {why}")
     print(f"            original: {original_side(kind, text, k)}")
 
 
-def search(u, base, kinds, alts, jobs, top, quiet=False, summary_last=True):
+def print_near(near, limit, differing=None):
+    """The near misses: what a pass found again but didn't reuse, and what stopped it. Those on the source lines
+    DIFFERING (where our code differs from the original's) come first, marked with *."""
+    near = list(dict.fromkeys(near))   # the same text from two IR nodes of one expression
+    if not near:
+        return
+    differing = differing or set()
+    near.sort(key=lambda kt: line_of(kt[1]) not in differing)   # stable: by line within each group
+    on = sum(1 for _, text in near if line_of(text) in differing)
+    print(f"\nnear misses ({len(near)}, {on} on lines where our code differs, marked *): values computed or loaded "
+          "again, not reused, and why" + (f"; the first {limit} (--near lists all)" if len(near) > limit else ""))
+    for kind, text in near[:limit]:
+        print(f"  {'*' if line_of(text) in differing else ' '} {kind:8s} {text}")
+
+
+def search(u, base, kinds, alts, jobs, top, quiet=False, summary_last=True, near_limit=20):
     """Tries every decision reversed on top of BASE; returns the results sorted best first."""
     t0 = time.time()
     asm, decisions, err = u.compile("base", base)
@@ -144,6 +198,8 @@ def search(u, base, kinds, alts, jobs, top, quiet=False, summary_last=True):
     if not decisions and not os.path.exists(os.path.join(OUT, "base", "decisions.txt")):
         sys.exit(f"{mx.EXE} logged no decisions: it has no what-if support (rebuild it with mwcc_explain.py --build)")
     base_score = u.score(asm)
+    why, near = u.notes["base"]
+    differing = u.differing_lines("base", asm) if not quiet else None
     tries = []
     for kind, n, choice, count, text in decisions:
         if kind not in kinds or choice != 0:
@@ -162,6 +218,7 @@ def search(u, base, kinds, alts, jobs, top, quiet=False, summary_last=True):
         flip = tries[i][0]
         asm, decs, err = u.compile(f"t{i}", base + [flip], log=True)
         shutil.rmtree(os.path.join(OUT, f"t{i}"), ignore_errors=True)
+        u.notes.pop(f"t{i}", None)
         if asm is None:
             return i, None, err, None
         # The reversed decision as this run logged it, to catch a renumbering.
@@ -186,12 +243,13 @@ def search(u, base, kinds, alts, jobs, top, quiet=False, summary_last=True):
             print(f"\nreversals that bring us closer (wrong lines, with registers masked; now {base_score[0]}, "
                   f"{base_score[1]}):")
         for (flip, kind, n, k, text), (w, s), _ in better[:top]:
-            print_reversal(flip, kind, k, text, w, s)
+            print_reversal(flip, kind, k, text, w, s, why.get((kind, n)))
         if failed:
             for (flip, *_), _, err in [r for r in results if r[1] is None][:3]:
                 print(f"  failed: {flip}: {err.splitlines()[-1] if err else '?'}")
         if not summary_last:
             return base_score, ok
+        print_near(near, near_limit, differing)
         # Last, so that `| tail` keeps it: the totals and the best reversal.
         print(f"\nsummary: {u.fn} {base_score[0]} wrong lines, {base_score[1]} with registers masked; "
               f"{len(better)} reversals closer" + (f" ({len(better) - top} not shown, --top)" if len(better) > top
@@ -231,7 +289,7 @@ def main():
             del argv[i:i + 2]
     flags = {a for a in argv if a.startswith("--")}
     argv = [a for a in argv if not a.startswith("--")]
-    if len(argv) != 2 or not flags <= {"--list", "--alts", "--greedy"}:
+    if len(argv) != 2 or not flags <= {"--list", "--alts", "--greedy", "--near"}:
         sys.exit(__doc__)
     mx.ensure_compiler()
     u = Unit(*argv)
@@ -241,6 +299,7 @@ def main():
         sys.exit(f"unknown kinds: {', '.join(kinds - set(KINDS))}")
     jobs = int(opts.get("-j", os.cpu_count() or 4))
     top = int(opts.get("--top", 15))
+    near_limit = 10 ** 6 if "--near" in flags else 20
 
     if "--show" in opts:
         show(u, base + parse_flips(opts["--show"]))
@@ -249,40 +308,51 @@ def main():
         asm, decisions, err = u.compile("base", base)
         if asm is None:
             sys.exit(f"compile failed: {err}")
+        why, near = u.notes["base"]
         for kind, n, choice, count, text in decisions:
             if kind in kinds:
                 print(f"{kind}#{n}" + (f" [reversed: {choice}]" if choice else "") + f" ({count} alt): {text}")
+                if (kind, n) in why:
+                    print(f"    why: {why[(kind, n)]}")
+        print_near([kt for kt in near if kt[0] in kinds], near_limit, u.differing_lines("base", asm))
         w, s = u.score(asm)
         print(f"{u.fn}: {w} wrong lines, {s} with registers masked", file=sys.stderr)
         return 0
     if "--greedy" not in flags:
-        search(u, base, kinds, "--alts" in flags, jobs, top)
+        search(u, base, kinds, "--alts" in flags, jobs, top, near_limit=near_limit)
         return 0
 
     # Greedy: keep the best reversal, then search again on top of it.
     start = None
-    kept = []   # (flip, kind, k, text) of each kept reversal, for the summary
+    kept = []   # (flip, kind, k, text, why) of each kept reversal, for the summary
     final = None
+    near = None
     for round_ in range(1, 9):
         print(f"\n--- round {round_}" + (f", with {','.join(base)}" if base else ""))
         base_score, ok = search(u, base, kinds, "--alts" in flags, jobs, 5, summary_last=False)
         start = start or base_score
         final = base_score
+        why, round_near = u.notes["base"]
+        if near is None:
+            near = round_near
+            differing = u.differing_lines("base", u.compile("base", base)[0])
         if not ok or ok[0][1][0] >= base_score[0]:
             print("no reversal brings us closer")
             break
         (flip, kind, n, k, text), score, _ = ok[0]
         base.append(flip)
-        kept.append((flip, kind, k, text))
+        kept.append((flip, kind, k, text, why.get((kind, n))))
         final = score
         if score[0] == 0:
             break
+    print_near(near or [], near_limit, differing)
     # Last, so that `| tail` keeps it.
     print(f"\nsummary: {start[0]} wrong lines, {start[1]} with registers masked; with the kept reversals "
           f"{final[0]}, {final[1]}" + ("  MATCH" if final[0] == 0 else ""))
-    for flip, kind, k, text in kept:
+    for flip, kind, k, text, why in kept:
         print(f"  {flip}" + (f" (alternative {k})" if k > 1 else ""))
-        print(f"      ours:     {text}\n      original: {original_side(kind, text, k)}")
+        print(f"      ours:     {text}" + (f"\n      why:      {why}" if why else "")
+              + f"\n      original: {original_side(kind, text, k)}")
     if final[0] and not final[1]:
         print("  only registers differ after them: mwcc_explain.py says why each register got its colour")
     print(f"kept: {','.join(base) or 'nothing'}")
