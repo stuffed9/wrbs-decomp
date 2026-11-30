@@ -60,6 +60,8 @@ In order of strength, our evidence is:
 
 Our own names (Ghidra, `GWRE01.map`, `symbols.txt`, earlier source) are labels that we gave, often with good reason, but they are deductions.
 Reference decomps use other MWCC versions and C++: take source-level facts from them (names, field order, control flow), not register or frame details.
+A compiler explanation (`mwcc_whatif.py` naming the decision, a search of `mwcc_explain.py`, a rule in refs/mwcc) shows why a spelling compiles as it does, not that the developers wrote it.
+Use it to choose between spellings that a person would write as readily as each other, like `if (x)` and `if (x != 0)`, but not as the evidence for one that reads oddly.
 
 **Structs and object boundaries.** Without a map, the data symbols that dtk found and their sizes are guesses too.
 A struct is required when the code needs it: an index scaled by the element size, a pointer read at many offsets, a block copy or a pass by value, an allocation of its size, or a pointer that steps from one object into the next (see `docs/matching/pooling.md`).

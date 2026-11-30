@@ -128,10 +128,17 @@ Reading it:
   Registers in the descriptions are virtual (32 and up) before colouring.
 - The numbers (`sched#71`) and the virtual registers change with any edit to the unit, so don't write them in a `TODO` or a note: describe the decision in words ("the original issues the reload of `NumReplayCameraShots` before the load of `numTriggers`").
 - A reversal is a target, not a fix: find a source spelling that makes the compiler decide that way by itself.
-  We don't have a table from decisions to spellings: too few cases are solved to say which spelling causes which decision.
-  The solved ones are listed below; add yours when a reversal leads you to a source change that matches or lowers the count.
+  The table below covers only the kinds whose conditions we read in the compiler's source and whose spellings fixed more than one function here; for the other kinds, read the solved cases.
+  Add yours to the solved cases when a reversal leads you to a source change that matches or lowers the count.
   For a `cse` or `vn`, what makes the second computation differ from the first (a cast, another type, an assignment in between); for a `sched`, the reason given is the test of `select_ready_coloring_node` (`Scheduler.c`) that decided, and "tie: it came first before scheduling" means the order of the instructions before scheduling, which follows the source.
 - A reversal that matches only with registers masked (the second count is 0) shows the structure; the registers then follow from colouring (`mwcc_explain.py`).
+
+From a reversal to the source, for the kinds we can explain:
+
+| Reversal | When the compiler makes the decision (refs/mwcc) | So in the original, one of these held | Spellings that fixed a function here |
+|---|---|---|---|
+| `exprprop`: the original reads the variable | `IroPropagate_PropagateExpressions` forwards an assignment's expression into a later read of the variable only when, among other conditions: both are in one block; the variable is a non-volatile local whose address isn't taken; the assignment's value isn't used, as it is in a test or a chain; the right side doesn't read the variable itself; the read has the assignment's type; the variable is read only once in the rest of the block; and no call or assignment in between changes the variable or what the right side reads | The variable was rewritten in place, assigned in a test, read twice, or another type at the read, or a call or store came in between | The variable rewritten in place: `idx = Music.trackToFileIdx[idx];` (PlayMusicStream), `ref += i;` (SpriteInit). The assignment in the test, `if ((k = ...) < 0.0f)` (UpdateRiderJointSpringsMaybe), but only where [regalloc-case-log-3.md](regalloc-case-log-3.md) (Assignment in a condition) allows it |
+| `bcopy`: the original keeps the copy | `CopyPropagation_ReplaceRegisterUses` never removes a copy into a named local or an IR object (a CSE temp, a conversion that the CSE shares), and `can_propagate_copy_to_use` keeps it when a use is itself a copy or an `rlwimi` into it, or when the source register is written again between the copy and a use | The copied value was in a variable, either named or made one by the IR optimizer, or the code around the copy differs | A call's result in a named local, `nearest = FindNearestBuoy(...);` (GetFallenCamBehindDirMaybe). An `int` parameter, so that the CSE shares `(int)player` between the call and the shift (CheckPlayerStuntRings) |
 
 Solved cases, from a reversal to the source (measured only; one line each, with the note that has the details):
 
