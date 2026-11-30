@@ -1035,10 +1035,15 @@ void AssignCpuCharacters(s32 numHumans) {
     }
 }
 
-// TODO: the original loads CourseInDifficulty[course] before the champCourseRaced test (lbz 0xc off CourseInMode).
-// Tried: an s8 local or a pointer for it (worse), s32 course, rewrite_search (nothing).
+// TODO: registers only (2 lines): the original has inDifficulty in r12, ours in r6. It only gets r12 if it
+// interferes with the address `&CourseInMode[course]` or the clamp's courseSelection temp (both r6), which it
+// doesn't here. No declaration order or creation order gives it (mwcc_explain), mwcc_whatif finds no decision,
+// rewrite_search nothing. The local declared after tries, or in the loop body, changes the code (92 wrong lines);
+// an s32/u8 local (91), an inMode local too (14), a local for champCourseRaced[course] (same or worse), s32 course or
+// swapped declarations (no change).
 s32 CourseSelectCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;
+    s8 inDifficulty;
     s16 start;
     s16 course;
     s32 tries;
@@ -1067,8 +1072,9 @@ s32 CourseSelectCycleCourse(s16 dir) {
             }
         }
         course = CourseMenuOrder[state->courseSelection];
+        inDifficulty = CourseInDifficulty[course];
         if ((state->champCourseRaced[course] == 0 || GameKind.kind != 0) && CourseInMode[course] == 1 &&
-            CourseInDifficulty[course] == 1) {
+            inDifficulty == 1) {
             return 1;
         }
         tries++;
@@ -2063,9 +2069,12 @@ void ExitCharacterSelectMenu(void) {
     OSCheckHeap(MainHeap);
 }
 
-// TODO: one line: the original converts the voice to u16 again before PlaySfx (u32/s32 voice did not give it).
-// `s32 voice = (u16)...unk14` gives both clrlwi but in r0 with an `mr r3, r0` (2 lines); a static u16 helper for
-// the clamp and lookup changes the code (43+).
+// fabricated: the original converts the u16 voice to u16 again before PlaySfx, so it passed through a wider
+// value; a parameter coalesces where an `s32 voice` local leaves an `mr`.
+static inline void PlayCharacterVoice(s32 voice) {
+    PlaySfx(voice, -VoiceVolSetting, 64);
+}
+
 // The single player character select. A picks the character (and goes on to the course select, or straight to
 // the race), Z opens the customize screen, B goes back. The selected character's music and movie start after a
 // moment on the same character.
@@ -2241,7 +2250,7 @@ void CharacterSelectUpdate(void) {
             if (SoundTestCheatEnabled != 0 && JetSkis[0].character == SoundTestCheatCharacter) {
                 voice = 221;
             }
-            PlaySfx(voice, -VoiceVolSetting, 64);
+            PlayCharacterVoice(voice);
             if (MenuMovieState != 0 && MenuMovieState != 9) {
                 MenuMovieStartFadeOut();
             }
@@ -7994,13 +8003,11 @@ void AudioSettingsDraw(void) {
     }
 }
 
-// TODO: frame 8 bytes short (cause unknown, not TU-wide), and the volume of the track change cases is in r31 where ours
-// uses r30 (both the string base in r31 and the ButtonDownBitfield address in r30 are dead there). Tried: rewrite_search,
-// the open-track block as a static inline (in two or three places), and a block-scoped `volume` (all the same).
+/// TODO: frame-only: PAD_STACK stands in for 8 unexplained frame bytes (an unused `u8 volume` fits too).
 // The audio settings screen: the music test track, the music, sound effect and voice volumes, the sound mode and
 // the default settings. The selected track plays while the screen is open; B asks to save changed settings.
 void AudioSettingsUpdate(void) {
-    u8 volume;
+    PAD_STACK(8);
 
     AudioVisualizerUpdate();
     if (MenuTransitionState == 0) {
@@ -8026,8 +8033,8 @@ void AudioSettingsUpdate(void) {
     }
     if (lbl_806917D4 == 0) {
         lbl_806917D4 = 1;
-        volume = MusicVolSetting * MusicFileDefaultVolumes[GetMusicTrackFileIdx(AudioSettTrackSelection)] / 127;
-        StreamOpen(GetMusicTrackFilePath(AudioSettTrackSelection), 0, 0, 0x70, volume, 48000);
+        StreamOpen(GetMusicTrackFilePath(AudioSettTrackSelection), 0, 0, 0x70,
+                   MusicVolSetting * MusicFileDefaultVolumes[GetMusicTrackFileIdx(AudioSettTrackSelection)] / 127, 48000);
         StreamActivate();
     }
     if (MenuTransitionState == 2) {
@@ -8063,7 +8070,7 @@ void AudioSettingsUpdate(void) {
         MenuArrowBlinkUpdate();
         if (ButtonDownBitfield[0] & PAD_BUTTON_A) {
             if (RecordsTabSelectionMaybe == 5) {
-                MusicVolSetting = SfxVolSetting = VoiceVolSetting = 127;
+                SfxVolSetting = MusicVolSetting = VoiceVolSetting = 127;
                 SetStreamVolume(MusicVolSetting * MusicFileDefaultVolumes[GetMusicTrackFileIdx(AudioSettTrackSelection)] / 127);
                 SetSoundOutputMode(128);
                 PlaySfx(24, 127, 64);
@@ -8101,8 +8108,8 @@ void AudioSettingsUpdate(void) {
                         AudioSettTrackSelection = 48;
                     }
                     StreamDeactivate();
-                    volume = MusicVolSetting * MusicFileDefaultVolumes[GetMusicTrackFileIdx(AudioSettTrackSelection)] / 127;
-                    StreamOpen(GetMusicTrackFilePath(AudioSettTrackSelection), 0, 0, 0x70, volume, 48000);
+                    StreamOpen(GetMusicTrackFilePath(AudioSettTrackSelection), 0, 0, 0x70,
+                               MusicVolSetting * MusicFileDefaultVolumes[GetMusicTrackFileIdx(AudioSettTrackSelection)] / 127, 48000);
                     StreamActivate();
                     break;
                 case 1:
@@ -8177,8 +8184,8 @@ void AudioSettingsUpdate(void) {
                         AudioSettTrackSelection = 0;
                     }
                     StreamDeactivate();
-                    volume = MusicVolSetting * MusicFileDefaultVolumes[GetMusicTrackFileIdx(AudioSettTrackSelection)] / 127;
-                    StreamOpen(GetMusicTrackFilePath(AudioSettTrackSelection), 0, 0, 0x70, volume, 48000);
+                    StreamOpen(GetMusicTrackFilePath(AudioSettTrackSelection), 0, 0, 0x70,
+                               MusicVolSetting * MusicFileDefaultVolumes[GetMusicTrackFileIdx(AudioSettTrackSelection)] / 127, 48000);
                     StreamActivate();
                     break;
                 case 1:

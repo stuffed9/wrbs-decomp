@@ -124,9 +124,12 @@ void SetStreamVolume(s32 volume) {
     }
 }
 
-// TODO: volume's type and cast and the size local are guesses: the plainest spellings that match
-void StreamOpen(char* path, u32 offset, u32 length, u32 flags, s32 volume, u32 frequency) {
+// The callers convert the volume to u8 at the call (AudioSettingsUpdate, and 1080's caller), so volume is a u8.
+// TODO: vol and size are guesses: the plainest locals that match (a u8 volume passed straight to SetStreamVolume
+// drops a copy and stores it before the conversion).
+void StreamOpen(char* path, u32 offset, u32 length, u32 flags, u8 volume, u32 frequency) {
     u32 size;
+    s32 vol;
 
     if (StreamState != NULL && StreamState->flags != -1) {
         if (StreamState->flags & STREAM_FILE_OPEN) {
@@ -152,8 +155,8 @@ void StreamOpen(char* path, u32 offset, u32 length, u32 flags, s32 volume, u32 f
         }
         AdpResetHistory(&StreamState->hist[0]);
         AdpResetHistory(&StreamState->hist[1]);
-        volume = (u8)volume;
-        SetStreamVolume(volume);
+        vol = volume;
+        SetStreamVolume(vol);
         if (flags & STREAM_OPEN_PRELOAD) {
             StreamState->flags |= STREAM_NEED_BOTH;
             StreamRequestNextBlock();
