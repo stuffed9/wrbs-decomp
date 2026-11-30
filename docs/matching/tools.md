@@ -5,6 +5,17 @@ Every script in `tools/` has its full usage and options in its docstring: read i
 Run them from `wrbs-decomp` with `../venv/Scripts/python.exe tools/<name>.py`.
 Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
 
+Contents (read the first six sections in full; the last two are reference for when you run those tools):
+
+- [Choosing what to work on](#choosing-what-to-work-on): the queue, near misses, link cost, TU briefs.
+- [Diffing and scoring](#diffing-and-scoring): `func_diff.py`, `func_shape.py`, `score_unit.py`, `check_unit_data.py`.
+- [Searching for the source](#searching-for-the-source): m2c, `rewrite_search.py`, `try_variants.py`, the permuter.
+- [Reading the output](#reading-the-output): traps that make a wrong function look matched, or a tool's result mean less than it seems.
+- [Data and libraries](#data-and-libraries): `dump_data.py`, data splits, generated tables, MusyX and 1080 tools.
+- [Compiler warnings](#compiler-warnings): how to see every warning, and which ones find bugs.
+- [Asking the compiler](#asking-the-compiler): `mwcc_explain.py`, why each register, copy and frame slot is what it is.
+- [Reversing the compiler's decisions](#reversing-the-compilers-decisions): `mwcc_whatif.py`, and from a reversal to a source spelling.
+
 ## Choosing what to work on
 
 | Tool | What it does | Command |
@@ -36,6 +47,53 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 | `try_variants.py` | Scores your own text replacements, or every declaration order | `try_variants.py <unit> <fn> (<variants.py> \| --decl-orders) [--keep]` |
 | decomp-permuter | Random rewrites, for registers; setup and reading in [permuter.md](permuter.md) | `permuter_setup.py <unit> <fn>`, then `tools/permuter.sh <fn> -j24 --best-only` |
 | `refs/mwcc` | The compiler's source, see "Where to start" in the core | |
+
+## Reading the output
+
+- **The masked count hides a wrong global of the same kind.**
+  `func_diff.py --mask` and every score hide symbol names, so a load of the wrong global, or a wrong `.sdata2` constant, scores 0.
+  Read the unmasked diff before calling a function done, and run `check_unit_data.py` once the unit's data is defined.
+  Seen here: StuntResultsScreenInit matched with a black `GXColor` where the original's is white, and only `check_unit_data.py` showed it.
+- **Two counts that differ mean only symbol names are left**: pooled `...bss.0`/`...data.0` against the original's names, or `"@92"` strings, the normal state of a unit whose data isn't split.
+- **A jump table scores as a difference until the TU has a `.data` range in `splits.txt`**: the original asm has no labels for the targets.
+  Use `func_diff_nolabels.py` until then.
+- **`missing` in `score_unit.py` can be a name mismatch with `symbols.txt`**, for example a `static` function that needs `scope:local`.
+- **`try_variants.py` replaces the first place the text is found.**
+  Sibling functions with the same lines need a longer anchor: when every variant gets the same score, check that the edit landed in the right function.
+- **`--no-build` diffs whatever `.o` is there**, which can be the last candidate of a tool that restored the source but didn't rebuild.
+- **`dump_data.py` without `--fmt` reads a `double` as two words** (`0.1` came out as `1.4499999f, 0x9999999A`): check `.sdata2` constants with `check_unit_data.py`.
+- **A `rewrite_search.py` candidate is a spelling a developer could write, not proof.**
+  `regs` is the score with registers masked too: when it goes up (STRUCTURE WORSE), the rewrite changed the code, not the colouring.
+  `net` sums the change over every function that inlines a changed callee.
+  STYLE RISK marks a candidate that uses `assign_in_cond`: keep it only for a lookup or a call tested against NULL or 0, never for arithmetic that a person writes as a statement (`if ((s = stickY / 70.0f) < 0.0f)`).
+  Its leads are often better than its candidates: write the spelling a candidate points to (`Array[i].x`, not `(&Array[i])->x`) and check that one.
+  Reject: a re-read in a loop condition or across a call that can change the value (InitCourseCulling, PasswordEntryUpdate), a split initializer that leaves the variable read before it is set (InitRiderJointLinks), `x = cond ? a : x`, and a narrower integer type that what the variable holds doesn't support (`u8 n` for an `s16` count).
+  It rarely helps where only registers differ and the declarations are already right.
+- **`propose_sdk_data_splits.py` can't see a TU with no code**, so a data-only TU's data goes to a neighbour: check a reference decomp's splits.
+  Seen here: musyx/synth_adsr.c had been given the dB tables of the data-only `synth_dbtab.c` (as in refs/pkmn-colosseum).
+  `OVERRIDES` in the script lists symbols defined by a later TU than the one that uses them (`GXNtsc480IntDf`).
+- **`musyx_debug_diff.py` compares with a slightly newer MusyX**, so some differences are real: check the asm before changing a function that matches.
+- **`link_cost.py` estimates size times (100 - match %)**, so a one-register difference looks cheap: open the diff before trusting it.
+
+## Data and libraries
+
+| Tool | What it does |
+|---|---|
+| `dump_data.py` | C initializers for the objects in an address range of the DOL (`--fmt` for the fields of an element), or `--strings` for packed string literals with their offsets |
+| `propose_sdk_data_splits.py` | Proposes data ranges for library TUs from the symbols their code references (`--write dolphin/` writes them) |
+| `gen_result_data.py`, `gen_replay_data.py`, `gen_animal_data.py`, `gen_course_data.py` | Generate the `src/wr*Data.h` tables from the DOL |
+| `cross_game_match.py` | Finds WRBS functions in another DOL, built for 1080 Avalanche (see [1080-avalanche.md](../1080-avalanche.md)) |
+| `extract_ar.py` | Extracts a CodeWarrior `.a` (GNU ar can't read `musyxD.a`) |
+| `lib_diff.py` | Diffs our `.o` against the same functions in a library object (MusyX) |
+| `musyx_asserts.py`, `musyx_dwarf_diff.py`, `musyx_debug_diff.py` | Compare a MusyX unit with the debug library: its asserts, its DWARF types, and its `-O0` code (see [headers-and-sdk.md](headers-and-sdk.md)) |
+
+## Compiler warnings
+
+Ninja shows only the warnings of the files it recompiles.
+To see them all, touch the sources and rebuild: `find src -name '*.c' -exec touch {} +` then `../venv/Scripts/ninja.exe`.
+The useful one at the default level is an uninitialized local (it found a dropped `buoy = RacingLineLap1BuoyArray;` in LoadRaceBuoysFromBuiltinTables).
+For more, run `configure.py --warn all`, touch, `ninja -k 0`, then `configure.py` again to restore the flags.
+Most of `-W all` is noise; the useful ones are `function has no prototype` on a call, `not initialized`, `return value expected`, and unused locals (but see "Unused locals" in [stack-frame.md](stack-frame.md) before deleting one).
 
 ## Asking the compiler
 
@@ -185,50 +243,3 @@ Solved cases, from a reversal to the source (measured only; one line each, with 
 - `cse` of an inlined `s8` parameter's conversion to `int` (`(s32)@232`), shared by its two uses, with the original computing it again: the helper took the byte as an `int` parameter, so the conversion happens once at the call (AdpDecodeStereo's `AdpDecodeNibble(..., int header, ...)`, 79 to 43, registers only).
 - `bcopy` of the copy of a call's result (`MR rN, r3`), which the original keeps, only registers wrong: the result was a named local, `nearest = FindNearestBuoy(...); next = nearest; next++;` (GetFallenCamBehindDirMaybe, 36 to 15 and to 0 with the float fix; [regalloc-parameters.md](regalloc-parameters.md)).
 - `cse` of a global's mask (`WaveBGStateFlags & 0xFF00`) from an `if` into the `switch` after it, with the original computing it again: the original read the global into a local once, `flags = WaveBGStateFlags;`, and masked the local in both (WaveBGUpdateProgressiveScanPrompt, 4 to 0; [loads-stores-cse.md](loads-stores-cse.md), What MWCC keeps).
-
-## Data and libraries
-
-| Tool | What it does |
-|---|---|
-| `dump_data.py` | C initializers for the objects in an address range of the DOL (`--fmt` for the fields of an element), or `--strings` for packed string literals with their offsets |
-| `propose_sdk_data_splits.py` | Proposes data ranges for library TUs from the symbols their code references (`--write dolphin/` writes them) |
-| `gen_result_data.py`, `gen_replay_data.py`, `gen_animal_data.py`, `gen_course_data.py` | Generate the `src/wr*Data.h` tables from the DOL |
-| `cross_game_match.py` | Finds WRBS functions in another DOL, built for 1080 Avalanche (see [1080-avalanche.md](../1080-avalanche.md)) |
-| `extract_ar.py` | Extracts a CodeWarrior `.a` (GNU ar can't read `musyxD.a`) |
-| `lib_diff.py` | Diffs our `.o` against the same functions in a library object (MusyX) |
-| `musyx_asserts.py`, `musyx_dwarf_diff.py`, `musyx_debug_diff.py` | Compare a MusyX unit with the debug library: its asserts, its DWARF types, and its `-O0` code (see [headers-and-sdk.md](headers-and-sdk.md)) |
-
-## Reading the output
-
-- **The masked count hides a wrong global of the same kind.**
-  `func_diff.py --mask` and every score hide symbol names, so a load of the wrong global, or a wrong `.sdata2` constant, scores 0.
-  Read the unmasked diff before calling a function done, and run `check_unit_data.py` once the unit's data is defined.
-  Seen here: StuntResultsScreenInit matched with a black `GXColor` where the original's is white, and only `check_unit_data.py` showed it.
-- **Two counts that differ mean only symbol names are left**: pooled `...bss.0`/`...data.0` against the original's names, or `"@92"` strings, the normal state of a unit whose data isn't split.
-- **A jump table scores as a difference until the TU has a `.data` range in `splits.txt`**: the original asm has no labels for the targets.
-  Use `func_diff_nolabels.py` until then.
-- **`missing` in `score_unit.py` can be a name mismatch with `symbols.txt`**, for example a `static` function that needs `scope:local`.
-- **`try_variants.py` replaces the first place the text is found.**
-  Sibling functions with the same lines need a longer anchor: when every variant gets the same score, check that the edit landed in the right function.
-- **`--no-build` diffs whatever `.o` is there**, which can be the last candidate of a tool that restored the source but didn't rebuild.
-- **`dump_data.py` without `--fmt` reads a `double` as two words** (`0.1` came out as `1.4499999f, 0x9999999A`): check `.sdata2` constants with `check_unit_data.py`.
-- **A `rewrite_search.py` candidate is a spelling a developer could write, not proof.**
-  `regs` is the score with registers masked too: when it goes up (STRUCTURE WORSE), the rewrite changed the code, not the colouring.
-  `net` sums the change over every function that inlines a changed callee.
-  STYLE RISK marks a candidate that uses `assign_in_cond`: keep it only for a lookup or a call tested against NULL or 0, never for arithmetic that a person writes as a statement (`if ((s = stickY / 70.0f) < 0.0f)`).
-  Its leads are often better than its candidates: write the spelling a candidate points to (`Array[i].x`, not `(&Array[i])->x`) and check that one.
-  Reject: a re-read in a loop condition or across a call that can change the value (InitCourseCulling, PasswordEntryUpdate), a split initializer that leaves the variable read before it is set (InitRiderJointLinks), `x = cond ? a : x`, and a narrower integer type that what the variable holds doesn't support (`u8 n` for an `s16` count).
-  It rarely helps where only registers differ and the declarations are already right.
-- **`propose_sdk_data_splits.py` can't see a TU with no code**, so a data-only TU's data goes to a neighbour: check a reference decomp's splits.
-  Seen here: musyx/synth_adsr.c had been given the dB tables of the data-only `synth_dbtab.c` (as in refs/pkmn-colosseum).
-  `OVERRIDES` in the script lists symbols defined by a later TU than the one that uses them (`GXNtsc480IntDf`).
-- **`musyx_debug_diff.py` compares with a slightly newer MusyX**, so some differences are real: check the asm before changing a function that matches.
-- **`link_cost.py` estimates size times (100 - match %)**, so a one-register difference looks cheap: open the diff before trusting it.
-
-## Compiler warnings
-
-Ninja shows only the warnings of the files it recompiles.
-To see them all, touch the sources and rebuild: `find src -name '*.c' -exec touch {} +` then `../venv/Scripts/ninja.exe`.
-The useful one at the default level is an uninitialized local (it found a dropped `buoy = RacingLineLap1BuoyArray;` in LoadRaceBuoysFromBuiltinTables).
-For more, run `configure.py --warn all`, touch, `ninja -k 0`, then `configure.py` again to restore the flags.
-Most of `-W all` is noise; the useful ones are `function has no prototype` on a call, `not initialized`, `return value expected`, and unused locals (but see "Unused locals" in [stack-frame.md](stack-frame.md) before deleting one).
