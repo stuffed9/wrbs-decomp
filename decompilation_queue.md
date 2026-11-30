@@ -83,7 +83,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrStatus | UpdateWrongWayArrow | 9 | struct | 7 | 0x6C0 | 4 | 2026-11-30 | improved |  | only prev/prev2 wraps (cast form matches, not committed) |
 | wrSetCourse | InitBuoys_800c0688 | 8 | regs |  | 0xA4C | 4 | 2026-11-30 | improved |  | regs only f5/f7 |
 | wrCourse | DrawSprites | 10 | regs |  | 0x98C | 4 | 2026-11-29 | improved |  | registers only: float regs of the distance scale |
-| wrRaceLogic | UpdateRaceLogic | 251 | struct | 14 | 0x13C8 | 4 | 2026-12-01 | improved |  | structure right; registers (pool base r31) and frame +8 |
 | wrCollision | CollideProbeWithCourseOutBuoys | 30 | struct | 16 | 0x2C0 | 4 | 2026-11-30 | improved |  | fmr on sqrtf paths only |
 | wrWeather | DrawSunLensFlare | 17 | regs |  | 0x5A8 | 4 | 2026-11-30 | improved |  | loop step order fixed (15 to 17), registers only |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 42 | struct | 28 | 0xA3C | 4 | 2026-11-30 | improved |  | see TODO |
@@ -124,6 +123,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrRiderStuntPose | BuildStandingPose | 152 | struct | 33 | 0x86C | 4 | 2026-11-30 | stuck |  | see TODO |
 | waveDraw | WavePatch_ComputeWaterReflectionTexCoords | 172 | struct | 99 | 0x4EC | 4 | 2026-11-30 | stuck |  | setup schedule, float regs, clamp fmr; whatif lead in TODO |
 | wrEffects | UpdateJetSkiNozzleJet | 128 | struct | 6 | 0x8A0 | 5 | 2026-11-30 | improved |  | see TODO |
+| wrRaceLogic | UpdateRaceLogic | 232 | struct | 7 | 0x13C8 | 5 | 2026-12-01 | improved |  | frame right (OSTime local); registers only, pool base r31 |
 | wrRiderStuntPose | BuildHandstandPose | 346 | struct | 106 | 0xFCC | 5 | 2026-12-01 | improved |  | dead read of playerId at the end fixed the parameters' registers |
 | wrCollision | InitWallCollisionGrid | 2 | regs |  | 0x34 | 5 | 2026-11-30 | stuck |  | registers only: one GPR |
 | wrSndArchive | LoadSndFileAsync | 2 | regs |  | 0x134 | 5 | 2026-11-30 | stuck |  | prologue copy of name |

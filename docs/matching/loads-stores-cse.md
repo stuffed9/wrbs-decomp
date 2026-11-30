@@ -117,6 +117,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The other macro, `RIDER_ANIM_LAST_FRAME`, has `anim` in both places; it still matches after a call with `anim = jetSki->anim;` again before it (RiderUpdateRetireMaybe, RiderHeelClickerAnimFrame).
   In AwardStuntTurboMaybe the field is read into the unused `anim` parameter, which keeps it in `r3` for that ternary, where `jetSki->anim` in the macro loaded the field again in the arm.
 - **Not solved: an element address that the original doesn't CSE** (`lfs 0x8ac(r3)` in the test, `lfs 0x8b4(r3)` in its arm, `addi r3, r3, 0x8ac` for a pointer in the other arm, and offset 0 loaded again), where ours makes `&Table[p][c]` one temp and the peephole turns its first load into `lfsu` (UpdateCameraInputAndTargets, its `TODO` lists the spellings tried).
+- **Not solved: a field read twice across an `if` (tested, then stored in the arm) that the original's IR doesn't share, though its backend still loads it once.**
+  `mwcc_whatif.py` matches the registers better when that `cse` is reversed, and a spelling that stops the IR sharing it also stops the backend: the second read through another pointer to the same element (`RaceContexts[0].f` beside `ctx->f`) is a load off the pool base, and a store through a pointer in between kills both.
+  Seen here: UpdateRaceLogic's `ctx->bestLapTimeMs` (its `TODO`).
 
 ## Chained and compound assignments
 

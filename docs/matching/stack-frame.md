@@ -29,6 +29,9 @@ What reserves a slot:
   A large gap whose size is a natural array of the data can be an unused array: AdpDecodeStereo was 0x38 bytes short with every instruction right, no change to its inlined helper moved the frame, and an unused `s16 buf[28]` (28 samples per ADPCM frame) gave the original's frame (43 wrong lines to 38, registers only).
   In a function that others inline, an unused local costs each caller a slot only when it has an initializer.
   Seen here: ComputeSaveChecksum is inlined by UpdateMemCardSaveStateMachine, InitCardSaveFile and CreateNewSaveInSlot, which were all 8 bytes short with its loop bound written `size * 8`; an unused `s32 numBits = size * 8;` matched all three (and the function itself), while `s32 numBits;` alone changed nothing.
+- **A call whose result the original throws away can be a local assigned from it and never read**: the call stays, the store goes, and the local keeps its slot.
+  Seen here: UpdateRaceLogic calls `OSGetTime()` twice and drops both results (probably profiling whose output was removed); its frame was 8 bytes short, with the gap above the highest local, and `OSTime startTime;` declared first with `startTime = OSGetTime();` gave the original's 0x70 with the same instructions (251 wrong lines to 246).
+  An 8-byte local is aligned to 8, so it can fill a gap that one more 4-byte local can't, after the round8 above.
 - **A local that holds a constant gets a slot like an unused one**, since constant propagation removes all its uses.
   Seen here: `s16 w = 389; s16 h = 279;` with `x + w`, `y + h` in the quad's vertices gave the 8 bytes that DrawMaskedFrameBufCopy was short (7 wrong lines to 0, same instructions); `s32` and a separate assignment matched too.
   So for a frame a few bytes short, look for literals that a person would have named (sizes, counts).

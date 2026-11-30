@@ -694,8 +694,8 @@ void UpdatePassiveTurboRecharge(void) {
     records = timeRecords[CourseId];                                                                   \
     for (j = 0; j < 3; j++) {                                                                          \
         if (ctx->curTotalTimeMs < records[j].timeMs) {                                                 \
-            lbl_806915EC = j + 1;                                                                      \
             rec = &records[j];                                                                         \
+            lbl_806915EC = j + 1;                                                                      \
             for (k = 2; k > j; k--) {                                                                  \
                 records[k] = records[k - 1];                                                           \
             }                                                                                          \
@@ -713,12 +713,14 @@ void UpdatePassiveTurboRecharge(void) {
         }                                                                                              \
     }
 
-// TODO: the instructions match; the registers and the frame differ. The pool base is r31 in the original
-// (coloured first), r28 here, which moves a few instructions in the scheduler; mwcc_explain finds no
-// declaration order, and its annealing needs 16 values renumbered. The original frame is 8 bytes bigger
-// (locals end after `tmp`, as if one more short loop were unrolled; the empty loop after the stunt ranking
-// may be a leftover). The original keeps INSERT_TIME_RECORDS' ctx->bestLapTimeMs in another register.
+// TODO: the instructions and the frame match; the registers differ. The pool base is r31 in the original,
+// r28 here, which moves a few instructions in the scheduler: ours is coloured after the GameKind 0 split
+// loop's hoisted `/ 990` magic, `1` and `&JetSkis` (r31-r29, the original's r30-r28), so the original's
+// simplify passes differ; mwcc_explain finds no declaration order. mwcc_whatif: the original's IR doesn't
+// share INSERT_TIME_RECORDS' two reads of ctx->bestLapTimeMs (232 to 202, registers only), but
+// RaceContexts[0].bestLapTimeMs at either read, or the character stored first, adds a load.
 void UpdateRaceLogic(void) {
+    OSTime startTime; // unused, needed for the stack frame size
     s16 i;
     s16 j;
     s16 k;
@@ -734,7 +736,7 @@ void UpdateRaceLogic(void) {
     TimeRecord* records;
     TimeRecord* rec;
 
-    OSGetTime();
+    startTime = OSGetTime();
     if (NextGameState == 9 || NextGameState == 10) {
         return;
     }
