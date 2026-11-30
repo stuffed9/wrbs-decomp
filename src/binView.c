@@ -42,7 +42,11 @@ void SetFogTypeOnly(GXFogType type) {
 // The EditMeshInit cases read scene->objectPtrArray[i] again (55 to 18 wrong lines) where PtclObjInit takes obj:
 // reading it in all three, or no obj at all, is worse. Check this mix if a better spelling turns up.
 // Tried after that: obj only in the PtclObjInit case, u32 length, rewrite_search, every declaration order, the read
-// assigned in the if, OSRoundUp32B in the call, the relocation as a static inline helper (27), 3 min of permuter.
+// assigned in the if, OSRoundUp32B in the call, the relocation as a static inline helper (27), 3 min of permuter,
+// a separate counter for the second loop in every declaration place (no change).
+// The cause is the colouring order: the original colours size after the second loop's i and before scene, which
+// in simplify pass 2 (ascending numbers) needs size numbered between that i and the loop's induction pointer, as
+// a temp would be, or that i numbered between scene and size; a parameter and named locals can't be either.
 s32 loadBinScene(char* filename, Scene* scene, s32 size) {
     DVDFileInfo fileInfo;
     s32 length;
@@ -308,11 +312,12 @@ void SetStaticMaterialTextures(Material* mat) {
 // TODO: the color indices: the original has `add r16, mat, k0 * 0x26; lhz 0x34(r16)`, in saved registers r16
 // and r15 though nothing reads them after the call, where ours has `lhzx`; that also swaps the r15/r16 of the
 // two `wrap` tests, coloured after them. Key pointer locals (in the block, at function level, set before the
-// `if` and used for the UV indices too) and a static inline for the color lerp are copy propagated back to
-// `lhzx`; `colorIdx[i]` is wrong too (no i term in the original).
+// `if` and used for the UV indices too) and a static inline for the color lerp (also one that takes the key
+// pointers and calls GXSetTevColor) are copy propagated back to `lhzx`; `colorIdx[i]` is wrong too (no i term
+// in the original).
 // Also left: the original loads the u8-to-float magic first of the hoisted float constants (ours loads the
-// degrees-to-radians factor first), and computes `(k1 - k0) * 16` of `frac` before `t - k0 * 16`; spellings
-// of `frac` (`<< 4`, `16 *`, time locals, a `/=`) didn't change that.
+// degrees-to-radians factor first); mwcc_whatif.py brings it closer by keeping the copies of the magic constant
+// into each u8 conversion, which ours removes.
 void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {
     UVTransform lerped;
     GXColor color;
@@ -354,7 +359,8 @@ void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {
             }
             k0 = k - 1;
             k1 = k;
-            frac = (f32)(t - mat->keys[k0].time[i] * 16) / (f32)((mat->keys[k1].time[i] - mat->keys[k0].time[i]) * 16);
+            t -= mat->keys[k0].time[i] * 16;
+            frac = (f32)t / (f32)((mat->keys[k1].time[i] - mat->keys[k0].time[i]) * 16);
         }
 
         if (i == 0) {
@@ -485,18 +491,20 @@ void SetMaterialRenderState(s32 idx) {
     }
 }
 
-// TODO: registers of numLayers in the switch (r29 in the original). In the switch, numLayers counts TEV stages and tex
-// counts texgens: one variable each for both paths is what gets the closest registers, but it is odd.
-// Where both get the same constant, ours copies one into the other (addi r30, r31, 0) and the original has two li.
-// Tried: `stage`/`numLayers` in the switch as in the first path (worse), other integer types for either (worse
-// or the same), rewrite_search (nothing).
+// TODO: scheduling: the original issues the `neg` of `env` before the `rlwinm` of the `key & 0x80` test (ours has
+// the test higher in the dependence graph), so the `env` bit gets r0 where ours has r4.
+// Tried: the three statements before the test in other orders, `env` and `key` of other types, `env` from
+// CurTevKey, `numLayers` from `mat`, rewrite_search (nothing).
 void SetMaterialTevStages(s32 idx, s32 time) {
     Material* mat;
     s32 key;
     s32 i;
+    s32 curStage;
     s32 tex;
     s32 numLayers;
     s32 env;
+    s32 numStages;
+    s32 numTexGens;
     s32 numBase;
     s32 numExtra;
     s32 stage;
@@ -565,13 +573,13 @@ void SetMaterialTevStages(s32 idx, s32 time) {
             stage++;
         }
         for (i = 0; i < numExtra; i++) {
-            tex = stage + i;
-            GXSetTevOrder(tex, numBase + i, numBase + i, GX_COLOR0A0);
-            GXSetTevColorIn(tex, GX_CC_C0, GX_CC_CPREV, GX_CC_TEXC, GX_CC_ZERO);
-            GXSetTevAlphaIn(tex, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
-            GXSetTevColorOp(tex, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-            GXSetTevAlphaOp(tex, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-            GXSetTevSwapMode(tex, GX_TEV_SWAP0, GX_TEV_SWAP0);
+            curStage = stage + i;
+            GXSetTevOrder(curStage, numBase + i, numBase + i, GX_COLOR0A0);
+            GXSetTevColorIn(curStage, GX_CC_C0, GX_CC_CPREV, GX_CC_TEXC, GX_CC_ZERO);
+            GXSetTevAlphaIn(curStage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
+            GXSetTevColorOp(curStage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+            GXSetTevAlphaOp(curStage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+            GXSetTevSwapMode(curStage, GX_TEV_SWAP0, GX_TEV_SWAP0);
         }
         stage += numExtra;
         if (env) {
@@ -609,22 +617,22 @@ void SetMaterialTevStages(s32 idx, s32 time) {
             GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
             GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
             GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
-            numLayers = 1;
-            tex = 0;
+            numStages = 1;
+            numTexGens = 0;
             break;
         case 2:
             GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
             GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
             GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
-            numLayers = 1;
-            tex = 1;
+            numStages = 1;
+            numTexGens = 1;
             break;
         case 3:
             GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
             GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
             GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
-            numLayers = 1;
-            tex = 1;
+            numStages = 1;
+            numTexGens = 1;
             break;
         case 12:
             GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
@@ -636,15 +644,15 @@ void SetMaterialTevStages(s32 idx, s32 time) {
             GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
             GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
             GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP0, GX_TEV_SWAP0);
-            numLayers = 2;
-            tex = 2;
+            numStages = 2;
+            numTexGens = 2;
             break;
         case 4:
             GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
             GXSetTevOp(GX_TEVSTAGE0, GX_DECAL);
             GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
-            numLayers = 1;
-            tex = 1;
+            numStages = 1;
+            numTexGens = 1;
             break;
         case 5:
             GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
@@ -668,8 +676,8 @@ void SetMaterialTevStages(s32 idx, s32 time) {
             GXSetTevColorOp(GX_TEVSTAGE3, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
             GXSetTevAlphaOp(GX_TEVSTAGE3, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
             GXSetTevSwapMode(GX_TEVSTAGE3, GX_TEV_SWAP0, GX_TEV_SWAP0);
-            numLayers = 4;
-            tex = 3;
+            numStages = 4;
+            numTexGens = 3;
             break;
         case 6:
             GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
@@ -687,8 +695,8 @@ void SetMaterialTevStages(s32 idx, s32 time) {
             GXSetTevColorOp(GX_TEVSTAGE2, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
             GXSetTevAlphaOp(GX_TEVSTAGE2, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
             GXSetTevSwapMode(GX_TEVSTAGE2, GX_TEV_SWAP0, GX_TEV_SWAP0);
-            numLayers = 3;
-            tex = 2;
+            numStages = 3;
+            numTexGens = 2;
             break;
         case 7:
             GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
@@ -700,8 +708,8 @@ void SetMaterialTevStages(s32 idx, s32 time) {
             GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
             GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
             GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP0, GX_TEV_SWAP0);
-            numLayers = 2;
-            tex = 2;
+            numStages = 2;
+            numTexGens = 2;
             break;
         case 8:
             GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
@@ -715,8 +723,8 @@ void SetMaterialTevStages(s32 idx, s32 time) {
             GXSetTevColorOp(GX_TEVSTAGE2, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
             GXSetTevAlphaOp(GX_TEVSTAGE2, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
             GXSetTevSwapMode(GX_TEVSTAGE2, GX_TEV_SWAP0, GX_TEV_SWAP0);
-            numLayers = 3;
-            tex = 2;
+            numStages = 3;
+            numTexGens = 2;
             break;
         case 9:
             GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
@@ -725,8 +733,8 @@ void SetMaterialTevStages(s32 idx, s32 time) {
             GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
             GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
             GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
-            numLayers = 1;
-            tex = 0;
+            numStages = 1;
+            numTexGens = 0;
             break;
         case 11:
             GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
@@ -735,8 +743,8 @@ void SetMaterialTevStages(s32 idx, s32 time) {
             GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
             GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
             GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
-            numLayers = 1;
-            tex = 1;
+            numStages = 1;
+            numTexGens = 1;
             break;
         case 10:
             GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
@@ -748,46 +756,46 @@ void SetMaterialTevStages(s32 idx, s32 time) {
             GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
             GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
             GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP0, GX_TEV_SWAP0);
-            numLayers = 2;
-            tex = 2;
+            numStages = 2;
+            numTexGens = 2;
             break;
     case 0:
     default:
         GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
         GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
         GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
-        numLayers = 1;
-        tex = 0;
+        numStages = 1;
+        numTexGens = 0;
         break;
     }
 
     if (env) {
-        AddEnvMapTevStage(numLayers, tex, tex);
-        numLayers++;
-        tex++;
+        AddEnvMapTevStage(numStages, numTexGens, numTexGens);
+        numStages++;
+        numTexGens++;
     }
     if (QvLoadMode == QV_MODE_JETSKI && JetSkiDrawNoExtraStageMaybe == 0) {
         if (CurJetSkiObjIdxMaybe <= 1) {
-            AddJetSkiSpecularStageBody(numLayers, tex, tex);
+            AddJetSkiSpecularStageBody(numStages, numTexGens, numTexGens);
         } else {
-            AddJetSkiSpecularStageBodyOther(numLayers, tex, tex);
+            AddJetSkiSpecularStageBodyOther(numStages, numTexGens, numTexGens);
         }
-        numLayers++;
-        tex++;
+        numStages++;
+        numTexGens++;
     }
     if (QvLoadMode == QV_MODE_JETSKI) {
-        if (AddProjectedOverlayStageMaybe_8001f69c(numLayers, tex, tex) != 0) {
-            numLayers++;
-            tex++;
+        if (AddProjectedOverlayStageMaybe_8001f69c(numStages, numTexGens, numTexGens) != 0) {
+            numStages++;
+            numTexGens++;
         }
     }
     if ((QvLoadMode == QV_MODE_WATER_CLIP || QvLoadMode == QV_MODE_WATER_CLIP_NO_BAKE) && !(CurTevKey & 0x200000)) {
-        AddWaterClipTevStages(numLayers, tex, tex);
-        numLayers += 2;
-        tex += 2;
+        AddWaterClipTevStages(numStages, numTexGens, numTexGens);
+        numStages += 2;
+        numTexGens += 2;
     }
-    GXSetNumTevStages(numLayers);
-    GXSetNumTexGens(tex);
+    GXSetNumTevStages(numStages);
+    GXSetNumTexGens(numTexGens);
 }
 
 // `fov / 2.0f` is the spelling that gets the operands of the multiply right.

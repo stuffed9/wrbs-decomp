@@ -39,6 +39,7 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c` and `ValueNumbering.c` in 
 - **Inside an inlined helper the order flips**: its last-declared local gets the highest register.
 - **A reused variable starts a new web at each assignment, and the later webs rank like temps** (`split_variable_range` in `IROUseDef.c`).
   To lower a value's priority, give it its own variable; to raise it, reuse one.
+  Two webs keep the name: the one read before any assignment (from the function's entry), if there is one, and the one visited last; webs are visited from the latest assignment in the code backwards, so that is usually the first web in the code (`fn_00459420` in `IROUseDef.c`).
   Seen here: values in distant parts of BuildHoldOnPose that share `f28`, `f27`, `f26` in the original were one variable reused (`mx`, `my`, `mz`).
   The later webs are new objects named `@...`, like CSE temps and an inline helper's parameters and locals: all of them get virtual registers after the named locals (`allocate_object_registers` in `CodeGen.c`), and only they can coalesce.
   Exactly: `CodeGen.c` opens the coalesce window after the function's own register locals get their numbers, and `SpillCode_CoalesceCopies` merges a copy only when the two don't interfere and either one is a physical register or both are inside the window.
@@ -75,6 +76,8 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c` and `ValueNumbering.c` in 
   So a `mr` for a constant that ours writes as `li` can mean the flag temps of an `&&`/`||` chain, a later live range of a reused local, or an inline.
   Seen here: `li r0, 1; mr r5, r0`, then a `li 0` for each group, was `flag = a != 0.0f || b != 0.0f || c != 0.0f;`, where the same logic as two hand-written flags (`hit = flag = 1; if (...) hit = 0; ...`) gave `li r5, 1` (CpuUpdateRecoveryAndRacerProximity).
   And `li r6, 1; li r8, 0; ...; mr r8, r6` was `full = (a != 0 && b != 0) || ABS(stick) > 56.0;`, which a `static inline void` helper with hand-written `full` and `onRamp` flags had faked (CpuUpdatePostFinishThrottle, GetCpuRubberBandSpeedFactor).
+  The reverse, two `li` of one constant in the original where ours has `li; addi rB, rA, 0`, means the second variable was a named local in its first web, not a later web of a reused one.
+  Seen here: the `switch` path of SetMaterialTevStages counting its TEV stages and texgens in the first path's `numLayers` and `tex` gave the copies; its own `numStages` and `numTexGens` gave the two `li` (32 masked wrong lines to 2, with the declaration order from `mwcc_explain.py`).
   Not solved: the reverse in PrepareSceneObjectsMaybe.
   Not solved either: InitSound's original sets a local to 0 with no `li` of its own, in the register of earlier zero stores; the local as an inline's parameter (`SetDefaultOutputMode(SND_OUTPUTMODE_MONO)`) shares it, but moves the other saved registers (its `TODO`).
 - **A loop's step register or a constant 0 in the loop copied from its counter (`li r26, 0; addi r29, r26, 0`, where ours has `li r29, 0`) means the counter variable was used before that loop**, so the loop is its later live range (a temp in the coalesce window, whose `li` value numbering can reuse).
