@@ -107,3 +107,6 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Grouping the terms in two pairs, `(a | b) | (c | d)`, gives two chains of two and an `or` (2+2); all 120 parenthesizations and orders of the four terms, in four spellings, give either `stwbrx` or 2+2, never the original's 3+1.
   The chain comes from `optimize_rlwinm_and_addi` in the same file, which turns an `rlwinm` feeding an `or` into an `rlwimi`; it leaves the `slwi` alone only if the `or` writes the swapped value's own register, that register is written between the two, or the `slwi` result has another use.
   The 16-bit swap of the same function matched as `(((x) >> 8) & 0xFF) | (((x) & 0xFF) << 8)`: `clrlslwi` then `rlwimi`, where the other order gives `extrwi` then `rlwimi`.
+- **Two small fields combined with `slwi` and `or`, where ours has one `rlwimi`, is an `|=` into the variable that holds the other field.**
+  The `or` then writes its own operand's register, which `optimize_rlwinm_and_addi` leaves alone (see the byte swap above).
+  Seen here: a cell quadrant as `x >>= 4; z >>= 4; x |= z << 1; switch (x)`, where `switch (((z >> 4) << 1) | (x >> 4))` and `x = (x >> 4) | ...` gave `rlwimi` (UpdateJetSkiWake).

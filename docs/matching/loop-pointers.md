@@ -68,6 +68,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   With `u32 i`, `Array[i - 32]` is strength-reduced to a stepped pointer; an `s32 j` is not.
   The `subi` lands where `j` is assigned, so it can sit before an `if` that the rest of the address follows.
   Seen here: `j = i - 32;` at the top of each loop, then `JsrtplusAramFiles[j]` (CopyJsrgeousToARAM, with `j` declared last).
+- **`add rT, rInv, rK` recomputed from a loop invariant and the counter in each iteration, where ours steps an induction variable started at `rInv - 1`, is an invariant in an `s32` local, not a `u8`.**
+  `match_induction_expression` (`IroLoop.c`) strength-reduces `inv + k` only when the invariant is not a register variable: a `u8` local is read through a cast to `int`, which passes, and an `s32` local does not.
+  Seen here: `s32 x0 = ((wakeX >> 5) - 64) & 0xFF;` with `WAKE_CELL(x0 + k, z0 - 1)` (which masks again) in UpdateJetSkiWake's border and coupling loops, where `u8 x0` stepped `x0 + k` and `z0 + k` (1826 masked wrong lines to 984).
 - **An offset stepped by `addi rO, rO, 4` from a `slwi rO, rRow, 2` before the inner loop, next to `subf; slwi` recomputed each time, is `Array[rowExpr + x]` and `Array[rowExpr - x]` with the row written inline, not a local.**
   `match_induction_expression` (`IroLoop.c`) reduces `inv + i` only when `inv` is not a register-eligible variable, and never reduces `inv - i`.
   Seen here: `WaveBGRippleGrid[centerX + ((centerY - y) << 7) + x]` in the stores gave the original's two stepped offsets; a `row0` local before the loop reduced none of the four (WaveBGUpdateLoadingScreen).

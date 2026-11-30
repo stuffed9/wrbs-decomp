@@ -9,6 +9,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **The strength-reduced pointer steps at the bottom of a loop come in the order of each array's first use in the body**, a stack array's step included; `ctx++, jetSki++` in the `for` puts those before the ones MWCC makes itself.
   Seen here: `inView[i] = 0;` then `RaceContexts[i].rank`, `JetSkis[i].position` and `RacerAheadFrames[w][i]`, with no `ctx`/`jetSki` pointers, gave the original's `inView, ctx, jetSki, frames, i` steps (PrepareRacerAheadIndicator); mixing `RaceContexts[i].rank` with a stepped `ctx->raceFinished` made two pointers into the same array.
   Seen here: `mtx = sJetSkiViewPosMtx[i][19];` written before `speed = JetSkiHorizSpeed[i];` stepped the matrices first, like the original (UpdateJetSkiSprayParticles).
+- **A walked pair whose new pointer is built with the field offset left in it (`add rC, rBase, rT; lha rX, -0x5644(rC)`), fixed with `subi rC, rC, 0x5644` at the end of the body and copied with `addi rP, rC, 0` at its top, is `prev = cur;` as the first statement of the body.**
+  `prev = cur;` at the end gave `lhau` on the new pointer and the copy at the bottom.
+  Seen here: `cur = &cells[...(z0 - 1)]; for (...) { prev = cur; cur = &cells[...(z0 + i)]; COUPLE(prev, cur); }` (UpdateJetSkiWake, 984 masked wrong lines to 691).
 - **Two pointer steps before the counter's `addi` are `p++; q++;` at the end of the body, with only `i++` in the `for`.**
   The `addi`s of a `for` step come out in the order the step lists them, so `for (...; dst++, src++, j++)` is the same fix (UpdateAnimalPrisms, UpdateAnimalOBBs).
   When that doesn't change the saved registers, the pointers can be strength-reduced from the counter: `v = &verts[col]; c = &colors[col * 4];` at the top of the body, with only `col++` in the `for`, matched the original's `v, c, col` steps and registers (WavePatch_ApplyWaveZones).
