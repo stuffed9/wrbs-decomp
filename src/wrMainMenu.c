@@ -6203,7 +6203,8 @@ static inline void GetStuntModeCourseEnv(s16* waves, s16* weather) {
 // the Exhibition pair pins, and PAD_STACK(0x1a) the bytes below weather.
 // The fade-ins have at least 16 statements, since their callers call them: `step` and the named `iconX` (no slot)
 // bring them there, where 15 let -inline auto expand them into DrawExhibitionCourseSelectFadeIn and
-// DrawStuntModeCourseSelectFadeIn.
+// DrawStuntModeCourseSelectFadeIn. `iconX` is a guess at the missing statement, after `ghostX = 53;` in
+// DrawWeatherSelectorFadeIn; it matches anywhere in the function.
 // Other named constants: only 80.0f, 30.0f, the color and 255 keep a slot when named; 64 and 246 keep none, and a
 // named 70 or 178.0f changes the code.
 // TODO: the fade-out functions convert t to an int twice before the test, in two stack slots; `step` keeps one
@@ -6219,13 +6220,13 @@ void DrawStuntModeCourseSelectWeatherFadeIn(void) {
     s32 iconX;
     PAD_STACK(0x1a);
 
-    iconX = 83;
     if (CharToCourseTransitionVal < 80.0f) {
         step = (s32)CharToCourseTransitionVal;
         x = WeatherIconSlideX[step - 70];
     } else {
         x = 0;
     }
+    iconX = 83;
     GetStuntModeCourseEnv(&waves, &weather);
     CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
     DrawSpriteUntinted(CurrentMenuSpritePtr, x + iconX, 178.0f);
@@ -6277,13 +6278,13 @@ void DrawExhibitionCourseSelectWeatherFadeIn(void) {
     s32 iconX;
     PAD_STACK(0x1a);
 
-    iconX = 83;
     if (CharToCourseTransitionVal < 80.0f) {
         step = (s32)CharToCourseTransitionVal;
         x = WeatherIconSlideX[step - 70];
     } else {
         x = 0;
     }
+    iconX = 83;
     GetCourseSfxEnvIdsMaybe_8009b9e0(WeatherOrRaceIndex, &waves, &weather);
     CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
     DrawSpriteUntinted(CurrentMenuSpritePtr, x + iconX, 178.0f);
@@ -6337,13 +6338,13 @@ void DrawFreeRoamCourseSelectWeatherFadeIn(void) {
     s32 iconX;
     PAD_STACK(0x1a);
 
-    iconX = 83;
     if (CharToCourseTransitionVal < 80.0f) {
         step = (s32)CharToCourseTransitionVal;
         x = WeatherIconSlideX[step - 70];
     } else {
         x = 0;
     }
+    iconX = 83;
     state = &CourseSelectStates[GameKind.difficulty];
     course = CourseMenuOrder[state->courseSelection];
     weather = lbl_802C9FC4[course][20].weatherType;
