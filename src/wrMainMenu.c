@@ -6189,6 +6189,7 @@ void DrawWeatherSelectorFadeOut(void) {
 // The weather and waves of the stunt mode course under the cursor, like GetCourseSfxEnvIdsMaybe_8009b9e0's
 // stunt branch.
 // fabricated: the callers that draw the weather fix their registers with it, and their frames keep its slots.
+// No caller reads waves, but without its store three callers stop matching, so the original wrote it too.
 static inline void GetStuntModeCourseEnv(s16* waves, s16* weather) {
     CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
     s16 course = CourseMenuOrder[state->courseSelection];
