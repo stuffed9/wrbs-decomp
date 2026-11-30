@@ -201,50 +201,42 @@ extern s32 SmthWaveTilesPerRow;
 extern u8* SmthWaveTexObjDataPtr;
 
 u8 SampleOverlayTexAlphaAt(s32 x, s32 z) {
-    s32 u = (SmthWave_K_texW__worldSizeX * (x + SmthWaveCourseMinX)) >> 12;
-    s32 v = (SmthWave_K_texH__worldSizeZ * (z + SmthWaveCourseMinY)) >> 12;
-    s32 tx;
-    s32 ty;
-
-    tx = MAX_ZERO(u);
-    tx = SmthWaveTexWidth - 1 - MAX_ZERO(SmthWaveTexWidth - 1 - tx);
-    ty = MAX_ZERO(v);
-    ty = SmthWaveTexHeight - 1 - MAX_ZERO(SmthWaveTexHeight - 1 - ty);
-    return *(SmthWaveTexObjDataPtr + ((tx >> 2) + (ty >> 2) * SmthWaveTilesPerRow) * 64 + (ty & 3) * 8 + (tx & 3) * 2);
+    x = (SmthWave_K_texW__worldSizeX * (x + SmthWaveCourseMinX)) >> 12;
+    z = (SmthWave_K_texH__worldSizeZ * (z + SmthWaveCourseMinY)) >> 12;
+    x = MAX_ZERO(x);
+    x = SmthWaveTexWidth - 1 - MAX_ZERO(SmthWaveTexWidth - 1 - x);
+    z = MAX_ZERO(z);
+    z = SmthWaveTexHeight - 1 - MAX_ZERO(SmthWaveTexHeight - 1 - z);
+    return *(SmthWaveTexObjDataPtr + ((x >> 2) + (z >> 2) * SmthWaveTilesPerRow) * 64 + (z & 3) * 8 + (x & 3) * 2);
 }
 
-// TODO: registers differ in the clamp and the texel offsets, and the original computes tx % 4 before ty % 4.
-// Tried: the order of the ox/oy statements and declarations, no gb, no locals at all, ox/oy without the
-// scale, and rewrite_search (only narrower tx types, which make the structure worse).
+// ox and oy hold the tile's column and row, then the texel's byte offset in the tile.
 void SampleOverlayTexRGBAt(s32 x, s32 z, u8* rgb) {
-    s32 u = (SmthWave_K_texW__worldSizeX * (x + SmthWaveCourseMinX)) >> 12;
-    s32 v = (SmthWave_K_texH__worldSizeZ * (z + SmthWaveCourseMinY)) >> 12;
-    s32 tx;
-    s32 ty;
-    s32 tile;
-    s32 oy;
     s32 ox;
+    s32 oy;
+    s32 tile;
     s32 gb;
 
-    tx = MAX_ZERO(u);
-    tx = SmthWaveTexWidth - 1 - MAX_ZERO(SmthWaveTexWidth - 1 - tx);
-    ty = MAX_ZERO(v);
-    ty = SmthWaveTexHeight - 1 - MAX_ZERO(SmthWaveTexHeight - 1 - ty);
-    tile = (tx / 4 + (ty / 4) * (SmthWaveTexWidth / 4)) * 64;
-    oy = (ty % 4) * 8;
-    ox = (tx % 4) * 2;
+    x = (SmthWave_K_texW__worldSizeX * (x + SmthWaveCourseMinX)) >> 12;
+    z = (SmthWave_K_texH__worldSizeZ * (z + SmthWaveCourseMinY)) >> 12;
+    x = MAX_ZERO(x);
+    x = SmthWaveTexWidth - 1 - MAX_ZERO(SmthWaveTexWidth - 1 - x);
+    z = MAX_ZERO(z);
+    z = SmthWaveTexHeight - 1 - MAX_ZERO(SmthWaveTexHeight - 1 - z);
+    ox = x / 4;
+    oy = z / 4;
+    tile = (ox + oy * (SmthWaveTexWidth / 4)) * 64;
+    ox = (x % 4) * 2;
+    oy = (z % 4) * 8;
     gb = tile + 32;
-    rgb[0] = SmthWaveTexObjDataPtr[tile + oy + ox + 1];
-    rgb[1] = SmthWaveTexObjDataPtr[gb + oy + ox];
-    rgb[2] = SmthWaveTexObjDataPtr[gb + oy + ox + 1];
+    rgb[0] = *(SmthWaveTexObjDataPtr + tile + oy + ox + 1);
+    rgb[1] = *(SmthWaveTexObjDataPtr + gb + oy + ox);
+    rgb[2] = *(SmthWaveTexObjDataPtr + gb + oy + ox + 1);
 }
 
-// TODO: the original frame is 0x10 bigger, with x's conversion slot below z's, and the registers of the inlined
-// clamp differ. Tried: explicit casts, s32 locals for x and z, a Camera pointer, `s32 i`.
-// A `static inline s32 ClampTexCoord(s32 v, s32 max)` for the clamps of SampleOverlayTexAlphaAt gave 42 to 35 but a
-// frame 0x10 too big (0x58) and one more saved register; it may still be a lead for a smaller inline.
 void SampleOverlayTexAlphaAtCameras(void) {
     s16 i;
+    PAD_STACK(0x18);
 
     for (i = 0; i < NumHumanPlayers; i++) {
         Cameras[i].overlayTexAlphaAtPos = SampleOverlayTexAlphaAt(Cameras[i].camPos.x, Cameras[i].camPos.z);
