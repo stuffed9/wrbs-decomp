@@ -637,14 +637,25 @@ void WaveBGSimulateRippleGrid(void) {
     }
 }
 
-// TODO: registers only, in the four corner stores: the original keeps row0 in r30 and row1 in r8.
-// Tried: every declaration position, every order of the chained stores, an s16 height local with
-// separate stores (row1 in r8 but the height in a saved register), row1 or row0 inline, the permuter,
-// x + row operand orders, `* RIPPLE_GRID_W` rows, an s32 height local (worse), rewrite_search (only s16 rows, worse).
-// TODO: the WaveBGBrushPulse step is written plainly to avoid an arithmetic assignment in the if, which matched it:
-// `if ((WaveBGBrushPulse = WaveBGBrushPulse + 1 + WaveBGFadingOut * 3) > 17)` (try_variants 34, plain += 60).
-// The original compares the extsh'd new value in a register; the plain form stores it and reloads it with lha.
-// Looking for a spelling a person would write that gives the same; an s16 local copy is worse (78).
+// Sets the four cells mirrored around the brush centre and stops them.
+// fabricated
+static inline void SetBrushCells(s32 x, s32 y, f32 height) {
+    s32 row0;
+    s32 row1;
+    s32 cx;
+    s32 cy;
+
+    cx = WaveBGBrushXOrProgScanChoice;
+    cy = WaveBGBrushY;
+    row0 = cx + (cy - y) * RIPPLE_GRID_W;
+    row1 = cx + (cy + y) * RIPPLE_GRID_W;
+    WaveBGRippleGrid[x + row1].height = WaveBGRippleGrid[row1 - x].height = WaveBGRippleGrid[x + row0].height = WaveBGRippleGrid[row0 - x].height = height;
+    WaveBGRippleGrid[row0 - x].velocity = 0;
+    WaveBGRippleGrid[x + row0].velocity = 0;
+    WaveBGRippleGrid[row1 - x].velocity = 0;
+    WaveBGRippleGrid[x + row1].velocity = 0;
+}
+
 void WaveBGUpdateTitleScreen(void) {
     s32 blend;
     s32 step;
@@ -654,8 +665,6 @@ void WaveBGUpdateTitleScreen(void) {
     s32 amplitude;
     s32 x;
     s32 y;
-    s32 row0;
-    s32 row1;
     f32 fx;
     f32 fy;
     f32 dome;
@@ -747,7 +756,12 @@ void WaveBGUpdateTitleScreen(void) {
 
     blend = (WaveBGStateFlags >> 8) & 0xFF;
     amplitude = ((depth - 0x80) * blend + (0xFF - blend) * (20 - ABS(WaveBGBrushPulse))) / 255;
-    WaveBGBrushPulse += 1 + WaveBGFadingOut * 3;
+    // TODO: the original compares the extsh'd new value in a register, where this stores it and reloads it
+    // with lha (13 wrong lines; `+= 1 + WaveBGFadingOut * 3` also swaps the add's operands, 14).
+    // Only `if ((WaveBGBrushPulse = WaveBGBrushPulse + 1 + WaveBGFadingOut * 3) > 17)` matches, an arithmetic
+    // assignment in a condition that the file has nowhere else. Worse: an s16 or s32 local copy, a chained
+    // `pulse = WaveBGBrushPulse = ...` (registers), `++WaveBGBrushPulse` after a `+=`, inline helpers.
+    WaveBGBrushPulse = WaveBGBrushPulse + 1 + WaveBGFadingOut * 3;
     if (WaveBGBrushPulse > 17) {
         WaveBGBrushPulse = -16;
     }
@@ -765,13 +779,7 @@ void WaveBGUpdateTitleScreen(void) {
             if (WaveBGFadingOut != 0) {
                 dome += (f32)(WaveBGBrushPulse << 7);
             }
-            row0 = WaveBGBrushXOrProgScanChoice + ((WaveBGBrushY - y) << 7);
-            row1 = WaveBGBrushXOrProgScanChoice + ((WaveBGBrushY + y) << 7);
-            WaveBGRippleGrid[row1 + x].height = WaveBGRippleGrid[row1 - x].height = WaveBGRippleGrid[row0 + x].height = WaveBGRippleGrid[row0 - x].height = dome;
-            WaveBGRippleGrid[row0 - x].velocity = 0;
-            WaveBGRippleGrid[row0 + x].velocity = 0;
-            WaveBGRippleGrid[row1 - x].velocity = 0;
-            WaveBGRippleGrid[row1 + x].velocity = 0;
+            SetBrushCells(x, y, dome);
         }
     }
 }
@@ -1815,9 +1823,6 @@ void DrawRippledTileOverlay(GXTexObj* glyphTex, s32 x, s32 y, s32 width, s32 hei
     }
 }
 
-// TODO: registers only: the hoisted 16384.0f and 1.0f / 32768 swap f28 and f29, and one clamp temporary differs.
-// Tried: s and t written inline in the calls (as in WaveBGDrawVariantB, much worse), `dx * k` operand orders,
-// float declaration orders, rewrite_search.
 void WaveBG_DrawWaterMeshMaybe(void) {
     WaveCell* row;
     WaveCell* below;
@@ -1831,8 +1836,6 @@ void WaveBG_DrawWaterMeshMaybe(void) {
     f32 dyA;
     f32 dxB;
     f32 dyB;
-    f32 t;
-    f32 s;
     f32 tA;
     f32 tB;
     f32 fx;
@@ -1859,23 +1862,20 @@ void WaveBG_DrawWaterMeshMaybe(void) {
             dxA = (row[gx - 1].height - row[gx + 1].height) >> 1;
             dyA = (row[gx - RIPPLE_GRID_W].height - row[gx + RIPPLE_GRID_W].height) >> 1;
             a = 255.0f * (dxA + dyA) / 1024 - 8.0f;
-            s = fx - (1.0f / 32768) * dxA;
-            t = tA - (1.0f / 32768) * dyA;
-            a = 255 - MAX_ZERO(255 - MAX_ZERO(a));
+            a = MAX_ZERO(a);
+            a = 255 - MAX_ZERO(255 - a);
             GXPosition3s16(x, 0, y);
             GXColor4u8(255, 255, 255, a);
-            GXTexCoord2s16(16384.0f * s, 16384.0f * t);
-            GXTexCoord2s16(16384.0f * (s + 0.04f * SinTable[(lbl_80691094[0] + y) & 0xFFF]), 16384.0f * (t + 0.025f * SinTable[(lbl_80691094[1] + x) & 0xFFF]));
+            GXTexCoord2s16(16384.0f * (fx - (1.0f / 32768) * dxA), 16384.0f * (tA - (1.0f / 32768) * dyA));
+            GXTexCoord2s16(16384.0f * (fx - (1.0f / 32768) * dxA + 0.04f * SinTable[(lbl_80691094[0] + y) & 0xFFF]), 16384.0f * (tA - (1.0f / 32768) * dyA + 0.025f * SinTable[(lbl_80691094[1] + x) & 0xFFF]));
             dxB = (below[gx - 1].height - below[gx + 1].height) >> 1;
             dyB = (below[gx - RIPPLE_GRID_W].height - below[gx + RIPPLE_GRID_W].height) >> 1;
             a = 255.0f * (dxB + dyB) / 1024 - 8.0f;
-            s = fx - (1.0f / 32768) * dxB;
-            t = tB - (1.0f / 32768) * dyB;
             a = 255 - MAX_ZERO(255 - MAX_ZERO(a));
             GXPosition3s16(x, 0, y1);
             GXColor4u8(255, 255, 255, a);
-            GXTexCoord2s16(16384.0f * s, 16384.0f * t);
-            GXTexCoord2s16(16384.0f * (s + 0.04f * SinTable[(lbl_80691094[0] + y1) & 0xFFF]), 16384.0f * (t + 0.025f * SinTable[(lbl_80691094[1] + x) & 0xFFF]));
+            GXTexCoord2s16(16384.0f * (fx - (1.0f / 32768) * dxB), 16384.0f * (tB - (1.0f / 32768) * dyB));
+            GXTexCoord2s16(16384.0f * (fx - (1.0f / 32768) * dxB + 0.04f * SinTable[(lbl_80691094[0] + y1) & 0xFFF]), 16384.0f * (tB - (1.0f / 32768) * dyB + 0.025f * SinTable[(lbl_80691094[1] + x) & 0xFFF]));
         }
     }
 }
@@ -2325,7 +2325,8 @@ static inline f32 SplashParticleProgress(s16 timer, s16 duration) {
 // SplashParticleProgress's parameters below them and 4 more bytes above them. Writing the progress out in the
 // loop with PAD_STACK(4) fixes the frame but merges its division with t's, which the original computes twice.
 // Tried: s32 parameters, a SplashParticle* parameter, an s16 timer local or a continue (worse or no change); an s32
-// timer local gains one masked line but leaves the extsh.
+// timer local gains one masked line but leaves the extsh. The `li r0, 0` is not a local zero, nor an inline's
+// zero argument or local: the IR folds all three, and they give extsh. for the test too (95 and 301 in try_variants).
 void WaveBGDrawVariantC(void) {
     Mtx scale;
     Mtx rot;
