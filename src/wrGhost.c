@@ -52,7 +52,7 @@ extern AnimalDefinition* AnimalDefinitions;
 extern QvStruct AnimalQvStructArray[];
 extern u32 GXPosMtxIds[];
 extern Mtx CurViewMtx;
-extern Mtx lbl_8039E134;
+extern Mtx WaterReflectionViewMtx;
 extern TEXPalettePtr CurTexPalette;
 extern Scene* CurScenePtr;
 
@@ -385,7 +385,7 @@ void DrawTimeAttackGhost(void) {
         return;
     }
     if (IsDrawingReflection) {
-        PSMTXConcat(lbl_8039E134, TimeAttackGhost.modelMtx, TimeAttackGhost.modelViewMtxReflection);
+        PSMTXConcat(WaterReflectionViewMtx, TimeAttackGhost.modelMtx, TimeAttackGhost.modelViewMtxReflection);
     } else {
         PSMTXConcat(CurViewMtx, TimeAttackGhost.modelMtx, TimeAttackGhost.modelViewMtx);
     }

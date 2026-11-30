@@ -10,7 +10,7 @@
 #include <wr/wrParticleTypes.h>
 
 // The particle types: the weather (rain, snow, tumbling particles), the sparkles on a jetski, the fireworks
-// and the splashes. Each one is a PSDescriptor, see lbl_802DFD38.
+// and the splashes. Each one is a PSDescriptor, see PSDescriptorsByType.
 
 #define M_PI 3.14159265358979323846
 
@@ -74,7 +74,7 @@ static PSDescriptor SplashPSDescriptor = {
     InitSplashParticles, CopyPrevSplashParticleBufs, UpdateSplashParticles, 1, 4, DrawSplashParticles,
 };
 
-PSDescriptor* lbl_802DFD38[] = {
+PSDescriptor* PSDescriptorsByType[] = {
     NULL,
     &RainPSDescriptor,
     &SnowPSDescriptor,

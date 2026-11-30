@@ -45,7 +45,7 @@ extern int StartingGrid[8];
 extern s32 NumCharactersInRace;
 extern s16 lbl_8069170E;
 extern CourseSelectDifficultyState CourseSelectStates[3];
-extern CourseFiles lbl_802C9FC4[10][21];
+extern CourseFiles CourseVariantFiles[10][21];
 
 #include "wrSaveDataDefaults.h"
 
@@ -74,7 +74,7 @@ void ResetGameDataToDefaults(void) {
     BestChampionshipRank[2] = -1;
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 21; j++) {
-            if (lbl_802C9FC4[i][j].weatherType == 0) {
+            if (CourseVariantFiles[i][j].weatherType == 0) {
                 CourseVariantUnlocked[i][j] = 1;
             } else {
                 CourseVariantUnlocked[i][j] = 0;

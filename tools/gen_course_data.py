@@ -70,7 +70,7 @@ for c in range(10):
     o.append("    },")
 o.append("};\n")
 
-o.append("CourseFiles lbl_802C9FC4[10][21] = {")
+o.append("CourseFiles CourseVariantFiles[10][21] = {")
 for c in range(10):
     o.append("    {")
     for w in range(21):

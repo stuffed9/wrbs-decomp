@@ -99,7 +99,7 @@ extern u32 WaveBGStateFlags;
 extern s16 lbl_80691102;
 extern s32 jsrtplusFileEntryNum;
 extern u32 lbl_80691DAC;
-extern u32 lbl_80691418;
+extern u32 AnimalsAllFileSize;
 extern FileContents lbl_8069141C; // Animal/Animals.all header
 extern DVDFileInfo lbl_805AFE08;
 extern FileContents lbl_8069100C; // private heap for the first files
@@ -732,7 +732,7 @@ void LoadAnimalsAllHeaderAsync(char* filename, FileContents* dest, DVDFileInfo* 
     if (!DVDOpen(filename, fileInfo)) {
         OSPanic(__FILE__, 2560, "Can't open file!!!");
     }
-    lbl_80691418 = fileInfo->length;
+    AnimalsAllFileSize = fileInfo->length;
     dest->length = 0x160;
     dest->addr = OSAlloc(dest->length);
     if (dest->addr == NULL) {

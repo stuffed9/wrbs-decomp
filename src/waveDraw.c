@@ -183,7 +183,7 @@ GXTexObj WaterReflectionTexObj;
 GXTexObj lbl_8039E0B4[2];
 GXTexObj HeightRampTexObj;
 GXTexObj WaterHeightmapTexObj;
-Mtx lbl_8039E134;
+Mtx WaterReflectionViewMtx;
 Mtx WorldYToHeightRampTexMtx;
 Mtx WorldYToHeightRampTexMtx_Bias5;
 Mtx WorldXZToWavePatchUVTexMtx;
@@ -436,7 +436,7 @@ void BuildWaterReflectionViewMtx(void) {
     target.x = cam->camLookAt.x;
     target.y = CurrentWaterLevel - (cam->camLookAt.y - CurrentWaterLevel);
     target.z = cam->camLookAt.z;
-    C_MTXLookAt(lbl_8039E134, &pos, &up, &target);
+    C_MTXLookAt(WaterReflectionViewMtx, &pos, &up, &target);
 }
 
 // Draws the water seen from above into WaterHeightmapTexData, one texel per world unit

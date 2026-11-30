@@ -113,7 +113,7 @@ s16 lbl_80691864;
 s16 KeepCourseDataLoadedMaybe;
 s16 lbl_80691860;
 
-extern CourseFiles lbl_802C9FC4[10][21];
+extern CourseFiles CourseVariantFiles[10][21];
 extern s16 lbl_802CD2A0[10][3]; // stunt mode weather by course and difficulty
 extern RewardCourseFiles lbl_802CD2DC[10][3];
 extern FileContents JsrtplusEntryTable[];
@@ -1185,9 +1185,9 @@ void LoadCourseFilesAndRaceAssets(void) {
         envFile = lbl_802CD2DC[CourseId][CourseDifficulty].envFile;
         weatherFile = lbl_802CD2DC[CourseId][CourseDifficulty].weatherFile;
     } else {
-        envFile = IsStuntMode != 0 ? lbl_802C9FC4[CourseId][WeatherIndex].stuntEnvFile
-                                   : lbl_802C9FC4[CourseId][WeatherIndex].normalEnvFile;
-        weatherFile = lbl_802C9FC4[CourseId][WeatherIndex].weatherFile;
+        envFile = IsStuntMode != 0 ? CourseVariantFiles[CourseId][WeatherIndex].stuntEnvFile
+                                   : CourseVariantFiles[CourseId][WeatherIndex].normalEnvFile;
+        weatherFile = CourseVariantFiles[CourseId][WeatherIndex].weatherFile;
     }
     LoadFileAsync(envFile, &courseEnvFileContents[0], &courseEnvFileInfo[0], LoadFileCallback);
     LoadFileAsync(weatherFile, &courseEnvFileContents[1], &courseEnvFileInfo[1], LoadFileCallback);

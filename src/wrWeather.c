@@ -299,7 +299,7 @@ void SetWeather(s16 course, s16 weather) {
         }
         WeatherParticleSystem = NULL;
         if (CurWeatherParams->particleType != 0 && CurWeatherParams->particleType != 6) {
-            WeatherParticleSystem = PSCreate(lbl_802DFD38[CurWeatherParams->particleType], &pos, &params);
+            WeatherParticleSystem = PSCreate(PSDescriptorsByType[CurWeatherParams->particleType], &pos, &params);
             WeatherParticleSystem->drawFraction = CurWeatherParams->particleDensityPerLap[0];
             if (CurWeatherParams->particleType == 1) {
                 StartRainSfxLoop();

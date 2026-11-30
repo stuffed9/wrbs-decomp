@@ -117,7 +117,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A chained assignment reuses the value without a reload**: `stw r4, 4(r8); stw r4, 0(r7)` comes from `a[i] = b[i][1] = f(...)`; two statements, with the second reading `b[i][1]` back, added a `lwz` (CreateCardSaveFile).
   The other way: `VelX = VelY = VelZ = 0.0f;` stores Z, Y, X and then reloads `VelX` for a later read, while `VelZ` is propagated as 0; three statements folded everything to a constant (InitAnimals).
 - **`pos += vel = expr` computes the sum before it stores `vel`**: `fmuls f1, ...; fadds f0, f2, f1; stfs f1, vel; stfs f0, pos`, with `pos` loaded before the product.
-  Seen here: `animal->position.x += animal->velocity.x = lbl_806913F8 * SinTable[...]`; two statements stored `vel` first and reloaded it (UpdateOrcaAnimal, UpdateFishAnimal).
+  Seen here: `animal->position.x += animal->velocity.x = AnimalMoveSpeed * SinTable[...]`; two statements stored `vel` first and reloaded it (UpdateOrcaAnimal, UpdateFishAnimal).
   On a local in a saved FPR, the two statements give an extra `fmr fN, f1` after the `fadds`; the nested form removes it but is a fakematch there, and no plain spelling was found (WavePatch_ApplyWaveZones, see "Two conversions where the original has one" in [compiler-facts.md](compiler-facts.md)).
 - **A value stored by `+=` and then used from its register, where ours loads it back, is the value of the assignment.**
   Seen here: `dx = (positions[particles[i].vtxIdx].x += RainVelocity.x + WeatherWind.x + particles[i].velocity.x - moveX) - camX;` (MoveRainParticles, MoveSnowParticles); `+=` then `dx = positions[...].x - camX;` reloaded `x`.

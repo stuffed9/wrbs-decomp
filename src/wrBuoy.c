@@ -91,7 +91,7 @@ extern RaceContext RaceContexts[];
 extern JetSki JetSkis[];
 extern f32 SinTable[];
 extern Mtx CurViewMtx;
-extern Mtx lbl_8039E134; // the view matrix of the reflection
+extern Mtx WaterReflectionViewMtx; // the view matrix of the reflection
 extern GXColor WhiteColor;
 extern GXColor lbl_80690BA0;
 extern s8 lbl_80691619;
@@ -679,7 +679,7 @@ void PrepareBuoys(void) {
                 VisibleBuoyIndices[PlayerWindowToRender][VisibleBuoyCount[PlayerWindowToRender]] = i;
                 VisibleBuoyCount[PlayerWindowToRender]++;
                 PSMTXConcat(CurViewMtx, TrackBuoyArray[i].matrix, BuoyViewMtx[PlayerWindowToRender][slot]);
-                PSMTXConcat(lbl_8039E134, TrackBuoyArray[i].matrix, BuoyReflViewMtx[PlayerWindowToRender][slot]);
+                PSMTXConcat(WaterReflectionViewMtx, TrackBuoyArray[i].matrix, BuoyReflViewMtx[PlayerWindowToRender][slot]);
             }
         } else if (!IsPointCulledForPlayer_XZ(PlayerWindowToRender, TrackBuoyArray[i].position.x,
                                               TrackBuoyArray[i].position.z)) {
@@ -687,7 +687,7 @@ void PrepareBuoys(void) {
             VisibleBuoyIndices[PlayerWindowToRender][VisibleBuoyCount[PlayerWindowToRender]] = i;
             VisibleBuoyCount[PlayerWindowToRender]++;
             PSMTXConcat(CurViewMtx, TrackBuoyArray[i].matrix, BuoyViewMtx[PlayerWindowToRender][slot]);
-            PSMTXConcat(lbl_8039E134, TrackBuoyArray[i].matrix, BuoyReflViewMtx[PlayerWindowToRender][slot]);
+            PSMTXConcat(WaterReflectionViewMtx, TrackBuoyArray[i].matrix, BuoyReflViewMtx[PlayerWindowToRender][slot]);
         }
         if (BuoyVisible[PlayerWindowToRender][i]) {
             BuoyMtxSlot[PlayerWindowToRender][i] = slot;
@@ -859,15 +859,15 @@ void PrepareBreakables(void) {
                 MTXLookAt2(b->matrix, dx, dy, dz, 0.0f, 0.0f, 1.0f, b->position.x, b->position.y, b->position.z);
             }
             PSMTXConcat(CurViewMtx, b->matrix, BreakableViewMtx[PlayerWindowToRender][lbl_80691468]);
-            PSMTXConcat(lbl_8039E134, b->matrix, BreakableReflViewMtx[PlayerWindowToRender][lbl_80691468]);
+            PSMTXConcat(WaterReflectionViewMtx, b->matrix, BreakableReflViewMtx[PlayerWindowToRender][lbl_80691468]);
             lbl_80691468++;
         } else if (b->enum_0x52 == 0) {
             PSMTXConcat(CurViewMtx, b->matrix, BreakableViewMtx[PlayerWindowToRender][lbl_80691468]);
-            PSMTXConcat(lbl_8039E134, b->matrix, BreakableReflViewMtx[PlayerWindowToRender][lbl_80691468]);
+            PSMTXConcat(WaterReflectionViewMtx, b->matrix, BreakableReflViewMtx[PlayerWindowToRender][lbl_80691468]);
             lbl_80691468++;
         } else {
             PSMTXConcat(CurViewMtx, b->matrix, BreakableViewMtx[PlayerWindowToRender][lbl_80691468]);
-            PSMTXConcat(lbl_8039E134, b->matrix, BreakableReflViewMtx[PlayerWindowToRender][lbl_80691468]);
+            PSMTXConcat(WaterReflectionViewMtx, b->matrix, BreakableReflViewMtx[PlayerWindowToRender][lbl_80691468]);
             lbl_80691468++;
         }
     }
@@ -951,7 +951,7 @@ void PrepareCourseOutBuoys(void) {
             MTXLookAt2(buoy->mtx, dx, dy, dz, 0.0f, 0.0f, 1.0f, buoy->position.x, buoy->position.y, buoy->position.z);
         }
         PSMTXConcat(CurViewMtx, buoy->mtx, CourseOutBuoyViewMtx[PlayerWindowToRender][slot]);
-        PSMTXConcat(lbl_8039E134, buoy->mtx, CourseOutBuoyReflViewMtx[PlayerWindowToRender][slot]);
+        PSMTXConcat(WaterReflectionViewMtx, buoy->mtx, CourseOutBuoyReflViewMtx[PlayerWindowToRender][slot]);
         CourseOutBuoyMtxSlot[PlayerWindowToRender][i] = slot;
         slot++;
         if (slot >= MAX_VISIBLE_COURSE_OUT_BUOYS) {

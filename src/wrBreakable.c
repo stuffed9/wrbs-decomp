@@ -27,7 +27,7 @@ extern s16 CurrentWaterLevel;
 extern s16 PlayerWindowToRender;
 extern s16 IsDrawingReflection;
 extern Mtx CurViewMtx;
-extern Mtx lbl_8039E134;
+extern Mtx WaterReflectionViewMtx;
 extern QvStruct BreakableGeometryQvStruct;
 
 s16 MaxBreakableType = 80;
@@ -141,7 +141,7 @@ void UpdateBreakableFragments(void) {
                     pos.x = Fragments[i].mtx[0][3];
                     pos.y = CurrentWaterLevel;
                     pos.z = Fragments[i].mtx[2][3];
-                    PSCreate(lbl_802DFD38[5], &pos, &scale);
+                    PSCreate(PSDescriptorsByType[5], &pos, &scale);
                 }
             } else {
                 numActive++;
@@ -163,7 +163,7 @@ void BuildFallingChunkMatricesMaybe_80091948(void) {
                                       Fragments[i].pos.y, Fragments[i].pos.z);
             PSMTXConcat(Fragments[i].breakable->matrix, FragmentViewMtx[PlayerWindowToRender][i], Fragments[i].mtx);
             PSMTXConcat(CurViewMtx, Fragments[i].mtx, FragmentViewMtx[PlayerWindowToRender][i]);
-            PSMTXConcat(lbl_8039E134, Fragments[i].mtx, FragmentReflectionMtx[PlayerWindowToRender][i]);
+            PSMTXConcat(WaterReflectionViewMtx, Fragments[i].mtx, FragmentReflectionMtx[PlayerWindowToRender][i]);
             FragmentDrawList[PlayerWindowToRender][FragmentDrawCount[PlayerWindowToRender]] = i;
             FragmentDrawCount[PlayerWindowToRender]++;
         }

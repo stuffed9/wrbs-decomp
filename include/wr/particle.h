@@ -53,7 +53,7 @@ typedef char ParticleSystemSizeCheck[sizeof(ParticleSystem) == 0x68 ? 1 : -1];
 typedef char PSParticleSizeCheck[sizeof(PSParticle) == 0x28 ? 1 : -1];
 
 extern u8 PSPosBufferIdx;
-extern PSDescriptor* lbl_802DFD38[]; // indexed by particle type: 1 rain, 2 snow, 3 tumbling, 4 sparkle, 5 splash, 6 fireworks
+extern PSDescriptor* PSDescriptorsByType[]; // indexed by particle type: 1 rain, 2 snow, 3 tumbling, 4 sparkle, 5 splash, 6 fireworks
 
 void InitParticleTextures(void);
 void PSLoadTexObj(GXTexMapID map, s32 idx);

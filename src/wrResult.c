@@ -135,7 +135,7 @@ extern s32 lbl_80690FE8;
 extern s16 ChampionshipCourseRank[10];
 extern s16 lbl_80631DFC[10];
 extern CourseSelectDifficultyState CourseSelectStates[3];
-extern CourseFiles lbl_802C9FC4[10][21];
+extern CourseFiles CourseVariantFiles[10][21];
 extern s32 TextUseCustomTevMaybe;
 extern Mtx lbl_80658BD0;
 extern s16 IsStuntMode;
@@ -830,8 +830,8 @@ void RaceResultsScreenInit(void) {
             }
         }
     }
-    ResultSpriteTable[44 + lbl_802C9FC4[CourseId][WeatherIndex].weatherType].flags = 0;
-    ResultSpriteTable[51 + lbl_802C9FC4[CourseId][WeatherIndex].field4_0x3d].flags = 0;
+    ResultSpriteTable[44 + CourseVariantFiles[CourseId][WeatherIndex].weatherType].flags = 0;
+    ResultSpriteTable[51 + CourseVariantFiles[CourseId][WeatherIndex].field4_0x3d].flags = 0;
     if (PasswordAcceptedOrDolphinMode == 0 && NewBestLapFlag && RaceContexts[0].raceFinished) {
         bestLap = 0;
         lbl_80691CE8 = RaceContexts[0].lapTimes[0];
@@ -2233,7 +2233,7 @@ void NewRecordScreenUpdate(void) {
 
 // fabricated
 static inline s16 GetRecordWeatherType(TimeRecord* record) {
-    return lbl_802C9FC4[CourseId][(s16)record->weather].weatherType;
+    return CourseVariantFiles[CourseId][(s16)record->weather].weatherType;
 }
 
 void DrawNewRecordScreen(void) {
@@ -2328,7 +2328,7 @@ void DrawNewRecordScreen(void) {
         ResultSpriteTable[index].flags = SPRITE_HIDDEN;
         if (GameKind_80690fe6 != 2) {
             if (NewBestTimeRank == i) {
-                index = lbl_802C9FC4[CourseId][WeatherIndex].weatherType;
+                index = CourseVariantFiles[CourseId][WeatherIndex].weatherType;
             } else {
                 index = GetRecordWeatherType(&record);
             }

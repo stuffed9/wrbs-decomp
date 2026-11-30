@@ -127,7 +127,7 @@ extern s32 RumbleEnabledMaybe;
 extern s16 WeatherOrRaceIndex;
 extern s16 MultiplayerActiveControllerBitfield;
 extern s32 MultiplayerPortDroppedOut[4];
-extern CourseFiles lbl_802C9FC4[10][21];
+extern CourseFiles CourseVariantFiles[10][21];
 extern s16 IsExhibition;
 extern s16 NumCoursesForMode;
 extern s16 lbl_802CD2A0[10][3];
@@ -858,7 +858,7 @@ char* GetCourseMovieFilePath(void) {
         return "Movies/mfnight.mvm";
     }
     if (GameKind.kind == 4) {
-        weather = lbl_802C9FC4[course][20].weatherType;
+        weather = CourseVariantFiles[course][20].weatherType;
         difficulty = GameKind.difficulty;
         if (course == 1) {
             difficulty = 2;
@@ -872,7 +872,7 @@ char* GetCourseMovieFilePath(void) {
         return MovieFilePathList[course][weather][difficulty];
     }
     if (GameKind.kind == 2 || (GameKind.unk10 == 1 && GameKind.kind == 3)) {
-        weather = lbl_802C9FC4[course][lbl_802CD2A0[course][GameKind.difficulty]].weatherType;
+        weather = CourseVariantFiles[course][lbl_802CD2A0[course][GameKind.difficulty]].weatherType;
         return MovieFilePathList[course][weather][GameKind.difficulty];
     }
     return MovieFilePathList[course][lbl_80690AA8[WeatherOrRaceIndex]][GameKind.difficulty];
@@ -890,19 +890,19 @@ void GetCourseSfxEnvIdsMaybe_8009b9e0(s16 race, s16* waves, s16* weather) {
         return;
     }
     if (PasswordAcceptedOrDolphinMode && GameKind.kind != 0) {
-        *weather = lbl_802C9FC4[GameKind.course][GameKind.weather].weatherType;
-        *waves = lbl_802C9FC4[GameKind.course][GameKind.weather].field4_0x3d;
+        *weather = CourseVariantFiles[GameKind.course][GameKind.weather].weatherType;
+        *waves = CourseVariantFiles[GameKind.course][GameKind.weather].field4_0x3d;
         return;
     }
     course = CourseMenuOrder[state->courseSelection];
     if (GameKind.kind == 2 || (GameKind.kind == 3 && GameKind.unk10 == 1)) {
         variant = lbl_802CD2A0[course][GameKind.difficulty];
-        *weather = lbl_802C9FC4[course][variant].weatherType;
+        *weather = CourseVariantFiles[course][variant].weatherType;
     } else {
         variant = lbl_80632A70[course][race];
         *weather = lbl_80690AA8[race];
     }
-    *waves = lbl_802C9FC4[course][variant].field4_0x3d;
+    *waves = CourseVariantFiles[course][variant].field4_0x3d;
 }
 
 // Draws the copy of the frame buffer through the mask texture, faded by MenuTransitionOpacityR.
@@ -4366,7 +4366,7 @@ s32 HasUnlockedCourseVariantForWeatherMaybe(s32 course) {
     }
     weather = WeatherOrRaceIndex;
     for (i = first; i < first + count; i++) {
-        if (weather == lbl_802C9FC4[course][i].weatherType && CourseVariantUnlocked[course][i] == 1) {
+        if (weather == CourseVariantFiles[course][i].weatherType && CourseVariantUnlocked[course][i] == 1) {
             return 1;
         }
     }
@@ -5899,7 +5899,7 @@ s32 IsWeatherAvailableForCourse(s32 course, s32 weatherIdx) {
     }
     weather = weatherIdx;
     for (i = first; i < first + count; i++) {
-        if (weather == lbl_802C9FC4[course][i].weatherType && CourseVariantUnlocked[course][i] == 1) {
+        if (weather == CourseVariantFiles[course][i].weatherType && CourseVariantUnlocked[course][i] == 1) {
             return 1;
         }
     }
@@ -6194,8 +6194,8 @@ static inline void GetStuntModeCourseEnv(s16* waves, s16* weather) {
     CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
     s16 course = CourseMenuOrder[state->courseSelection];
     s16 variant = lbl_802CD2A0[course][GameKind.difficulty];
-    *weather = lbl_802C9FC4[course][variant].weatherType;
-    *waves = lbl_802C9FC4[course][variant].field4_0x3d;
+    *weather = CourseVariantFiles[course][variant].weatherType;
+    *waves = CourseVariantFiles[course][variant].field4_0x3d;
 }
 
 // TODO: the frames of the six weather fade functions are 0x20 bytes bigger than ours (the original's float
@@ -6348,7 +6348,7 @@ void DrawFreeRoamCourseSelectWeatherFadeIn(void) {
     iconX = 83;
     state = &CourseSelectStates[GameKind.difficulty];
     course = CourseMenuOrder[state->courseSelection];
-    weather = lbl_802C9FC4[course][20].weatherType;
+    weather = CourseVariantFiles[course][20].weatherType;
     CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
     DrawSpriteUntinted(CurrentMenuSpritePtr, x + iconX, 178.0f);
     if (CharToCourseTransitionVal > 30.0f) {
@@ -6380,7 +6380,7 @@ void DrawFreeRoamCourseSelectWeatherFadeOut(void) {
         x = 0;
     }
     state = &CourseSelectStates[GameKind.difficulty];
-    weather = lbl_802C9FC4[CourseMenuOrder[state->courseSelection]][20].weatherType;
+    weather = CourseVariantFiles[CourseMenuOrder[state->courseSelection]][20].weatherType;
     CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
     DrawSpriteUntinted(CurrentMenuSpritePtr, x + 83, 178.0f);
     if (CharToCourseTransitionVal < 60.0f) {
@@ -6981,8 +6981,8 @@ void DrawStuntModeCourseSelectFadeOut(void) {
 static inline void GetFreeRoamCourseEnv(s16* waves, s16* weather) {
     CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
     s16 course = CourseMenuOrder[state->courseSelection];
-    *weather = lbl_802C9FC4[course][20].weatherType;
-    *waves = lbl_802C9FC4[course][20].field4_0x3d;
+    *weather = CourseVariantFiles[course][20].weatherType;
+    *waves = CourseVariantFiles[course][20].field4_0x3d;
 }
 
 // TODO: frame-only, 0x20 bytes bigger: the original has 0x24 more bytes of dead objects below white (see
@@ -7844,7 +7844,7 @@ void PickWeatherVariantPerCourse(void) {
             forecast = &lbl_80690AA8[race];
             p = candidates;
             for (i = first; i < first + count; i++) {
-                if (*forecast == lbl_802C9FC4[course][i].weatherType) {
+                if (*forecast == CourseVariantFiles[course][i].weatherType) {
                     *p++ = i;
                     n++;
                 }
@@ -8747,7 +8747,7 @@ void RecordsDrawTimeAttack(void) {
                 DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
                 DrawText(391, RecordsRowTextY[i], -1, BestTimeRecordsNormal[CourseMenuOrder[state->courseSelection]][i].name);
                 DrawRaceTime(445, RecordsRowTextY[i], BestTimeRecordsNormal[CourseMenuOrder[state->courseSelection]][i].timeMs, -1, 0);
-                weather = lbl_802C9FC4[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
+                weather = CourseVariantFiles[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
                                       [(s16)BestTimeRecordsNormal[CourseMenuOrder[state->courseSelection]][i].weather]
                                           .weatherType;
             }
@@ -8764,7 +8764,7 @@ void RecordsDrawTimeAttack(void) {
                 DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
                 DrawText(391, RecordsRowTextY[i], -1, BestTimeRecordsHard[CourseMenuOrder[state->courseSelection]][i].name);
                 DrawRaceTime(445, RecordsRowTextY[i], BestTimeRecordsHard[CourseMenuOrder[state->courseSelection]][i].timeMs, -1, 0);
-                weather = lbl_802C9FC4[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
+                weather = CourseVariantFiles[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
                                       [(s16)BestTimeRecordsHard[CourseMenuOrder[state->courseSelection]][i].weather]
                                           .weatherType;
             }
@@ -8781,7 +8781,7 @@ void RecordsDrawTimeAttack(void) {
                 DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
                 DrawText(391, RecordsRowTextY[i], -1, BestTimeRecordsExpert[CourseMenuOrder[state->courseSelection]][i].name);
                 DrawRaceTime(445, RecordsRowTextY[i], BestTimeRecordsExpert[CourseMenuOrder[state->courseSelection]][i].timeMs, -1, 0);
-                weather = lbl_802C9FC4[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
+                weather = CourseVariantFiles[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
                                       [(s16)BestTimeRecordsExpert[CourseMenuOrder[state->courseSelection]][i].weather]
                                           .weatherType;
             }
@@ -8809,7 +8809,7 @@ void RecordsDrawTimeAttack(void) {
             DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
             DrawText(391, RecordsRowTextY[i], -1, BestLapRecordsNormal[CourseMenuOrder[state->courseSelection]].name);
             DrawRaceTime(445, RecordsRowTextY[i], BestLapRecordsNormal[CourseMenuOrder[state->courseSelection]].timeMs, -1, 0);
-            weather = lbl_802C9FC4[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
+            weather = CourseVariantFiles[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
                                   [(s16)BestLapRecordsNormal[CourseMenuOrder[state->courseSelection]].weather]
                                       .weatherType;
         }
@@ -8828,7 +8828,7 @@ void RecordsDrawTimeAttack(void) {
             DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
             DrawText(391, RecordsRowTextY[i], -1, BestLapRecordsHard[CourseMenuOrder[state->courseSelection]].name);
             DrawRaceTime(445, RecordsRowTextY[i], BestLapRecordsHard[CourseMenuOrder[state->courseSelection]].timeMs, -1, 0);
-            weather = lbl_802C9FC4[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
+            weather = CourseVariantFiles[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
                                   [(s16)BestLapRecordsHard[CourseMenuOrder[state->courseSelection]].weather]
                                       .weatherType;
         }
@@ -8845,7 +8845,7 @@ void RecordsDrawTimeAttack(void) {
             DrawSpriteUntinted(CurrentMenuSpritePtr, 210.0f, RecordsRowCharacterY[i]);
             DrawText(391, RecordsRowTextY[i], -1, BestLapRecordsExpert[CourseMenuOrder[state->courseSelection]].name);
             DrawRaceTime(445, RecordsRowTextY[i], BestLapRecordsExpert[CourseMenuOrder[state->courseSelection]].timeMs, -1, 0);
-            weather = lbl_802C9FC4[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
+            weather = CourseVariantFiles[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
                                   [(s16)BestLapRecordsExpert[CourseMenuOrder[state->courseSelection]].weather]
                                       .weatherType;
         }
@@ -8890,7 +8890,7 @@ void RecordsDrawStuntScores(void) {
                 width = GetGlyphStringWidth(glyphs) + 5;
                 CurrentMenuSpritePtr->descriptor = 32;
                 DrawSpriteUntinted(CurrentMenuSpritePtr, width + 445, RecordsRowTextY[i]);
-                weather = lbl_802C9FC4[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
+                weather = CourseVariantFiles[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
                                       [(s16)StuntRecordsNormal[CourseMenuOrder[state->courseSelection]][i].weather]
                                           .weatherType;
             }
@@ -8913,7 +8913,7 @@ void RecordsDrawStuntScores(void) {
                 width = GetGlyphStringWidth(glyphs) + 5;
                 CurrentMenuSpritePtr->descriptor = 32;
                 DrawSpriteUntinted(CurrentMenuSpritePtr, width + 445, RecordsRowTextY[i]);
-                weather = lbl_802C9FC4[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
+                weather = CourseVariantFiles[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
                                       [(s16)StuntRecordsHard[CourseMenuOrder[state->courseSelection]][i].weather]
                                           .weatherType;
             }
@@ -8936,7 +8936,7 @@ void RecordsDrawStuntScores(void) {
                 width = GetGlyphStringWidth(glyphs) + 5;
                 CurrentMenuSpritePtr->descriptor = 32;
                 DrawSpriteUntinted(CurrentMenuSpritePtr, width + 445, RecordsRowTextY[i]);
-                weather = lbl_802C9FC4[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
+                weather = CourseVariantFiles[CourseMenuOrder[CourseSelectStates[RecordsDifficulty].courseSelection]]
                                       [(s16)StuntRecordsExpert[CourseMenuOrder[state->courseSelection]][i].weather]
                                           .weatherType;
             }

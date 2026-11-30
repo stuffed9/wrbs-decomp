@@ -87,7 +87,7 @@ char* MovieFilePathList[10][15] = {
     },
 };
 
-CourseFiles lbl_802C9FC4[10][21] = {
+CourseFiles CourseVariantFiles[10][21] = {
     {
         { "Crs00/Crs00.env", "Crs00/Crs00S.env", "Crs00/Crs00W00.wea", 0, 2 },
         { "Crs00/Crs00.env", "Crs00/Crs00S.env", "Crs00/Crs00W00.wea", 0, 2 },
