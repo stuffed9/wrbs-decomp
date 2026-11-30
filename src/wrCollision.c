@@ -81,25 +81,26 @@ static f32 lbl_802C9968[10] = {
     0.05f, 0.1f, 0.25f, 0.08f, 0.08f, 0.25f, 0.15f, 0.18f, 0.8f, 0.25f,
 };
 
-// TODO: the original reads the terrain and rec pipe offsets through a pointer to wallGridOffset (`addi r31, block, 4;
-// lwzu r28, 4(r31)` before the first call, then `0x4(r31)`), and its frame is 0x10 bigger with r28 saved too.
-// A `u32*` walking the header (`*++p`, `*p++` from count, `p[1]`) gets the lwzu but loads it after the first call.
 void InitStaticCollisionFromEnvFile(void) {
-    CourseEnvHeader* header;
-    u32 terrainGridOffset;
+    u32 wallGridOffset;
+    u32* offset;
     StaticCollisionBlock* block;
     s32 count;
-    f32 r;
+    u32 terrainGridOffset;
+    CourseEnvHeader* header;
+    PAD_STACK(16);
 
     header = courseEnvFileContents[0].addr;
     block = (StaticCollisionBlock*)((u8*)header + header->staticCollisionOffset);
     count = block->count;
-    terrainGridOffset = block->terrainGridOffset;
-    InitWallCollisionGrid((CollisionGridDesc*)((u8*)block + block->wallGridOffset));
+    offset = &block->wallGridOffset;
+    wallGridOffset = *offset;
+    terrainGridOffset = *++offset;
+    InitWallCollisionGrid((CollisionGridDesc*)((u8*)block + wallGridOffset));
     InitTerrainCollisionGrid((CollisionGridDesc*)((u8*)block + terrainGridOffset));
     NumEnvFileOBBs = 0;
     if (count > 2) {
-        AppendRecPipesToWorldOBBs((RecPipesHeader*)((u8*)block + block->recPipesOffset), WorldOBBs, &NumEnvFileOBBs,
+        AppendRecPipesToWorldOBBs((RecPipesHeader*)((u8*)block + *++offset), WorldOBBs, &NumEnvFileOBBs,
                                   128);
         NumWorldOBBs += NumEnvFileOBBs;
     }
@@ -109,40 +110,45 @@ void InitStaticCollisionFromEnvFile(void) {
     LineBuoyPoleHeightMaybe = 270.0f;
     JetSkiCourseOutBuoyCollisionDistSqr =
         (JETSKI_SPHERE_RADIUS + CourseOutBuoyRadius) * (JETSKI_SPHERE_RADIUS + CourseOutBuoyRadius);
-    r = JETSKI_SPHERE_RADIUS + StartLinePoleRadius;
-    JetSkiStartLinePoleCollisionDistSqr = r * r;
+    JetSkiStartLinePoleCollisionDistSqr =
+        (JETSKI_SPHERE_RADIUS + StartLinePoleRadius) * (JETSKI_SPHERE_RADIUS + StartLinePoleRadius);
 }
 
-// TODO: the locals give the original's four loads before the stores, but the scheduling and registers still differ
-// (ours loads headerOffset last). The same in InitTerrainCollisionGrid.
-// Also no better: pointer locals, a pointer local for the header only, a CollisionGridDesc copy (much worse).
-// mwcc_whatif: `header` is the only local whose use has no store before it, so the IR propagates its load into
-// the WallGrid store, after the other loads; kept as a local, the loads come in the original's order (5 to 2 wrong
-// lines with registers masked, 9 to 11 with them: only where WallGrid's store and the cells sum go, then colouring). Also tried: the 24 orders of the stores, the four sums as arguments of an inline that stores
-// them, `header` not a local, and a 3-minute permuter run (only noise: `u64` locals, `inline_fn`).
+// TODO: one register left: the original has prims and its sum in r5, ours prims in r4 (no declaration order fixes
+// it, mwcc_explain). The dead check on `header` is a guess, probably left by stripped debug code like the one in
+// AppendRecPipesToWorldOBBs: with a single use, the IR propagates the header load into the WallGrid store, after
+// the other loads (9 wrong lines without it, 2 with it). `header < 32`, `header == prims` and other compares
+// give 2 too; `!header`, a check on `grid` and checks on two locals are worse.
+// Also tried before: pointer locals, a CollisionGridDesc copy, the 24 orders of the stores, the sums as arguments
+// of an inline that stores them, and a 3-minute permuter run (only noise).
 void InitWallCollisionGrid(CollisionGridDesc* grid) {
     u32 header = grid->headerOffset;
     u32 prims = grid->primitivesOffset;
     u32 lists = grid->indexListsOffset;
     u32 cells = grid->cellsOffset;
 
+    if (header == 0) {
+    }
     WallGrid = (WallGridHeader*)((u8*)grid + header);
     WallSegments = (WallSegment*)((u8*)grid + prims);
     WallGridIndexList = (u16*)((u8*)grid + lists);
     WallGridCells = (u16*)((u8*)grid + cells);
 }
 
-// TODO: scheduling only, like InitWallCollisionGrid: ours loads headerOffset after the other offsets and
-// builds the lbl_802C9968 address first; see docs/matching/loads-stores-cse.md for the spellings tried.
-// Also tried: the CourseId line at each place among the stores (first is one line better),
-// `*(lbl_802C9968 + CourseId)`. Ours gives the header sum r3 (grid's register), so after register allocation
-// its add must come after every other use of grid.
+// TODO: the dead check on `header` is the guess of InitWallCollisionGrid (16 wrong lines without it, 15 with it):
+// the header load now comes first like the original's, but ours builds the lbl_802C9968 address at cycle 0,
+// the only integer instruction ready there, while the original's `lis` comes after the last use of grid and
+// takes its r3. mwcc_whatif finds no single decision. `if (grid == NULL || header == 0) {}` moves the `lis`
+// late (13) but leaves its `cmplwi`; checks on grid alone or on CourseId, and the lookup line at each place
+// among the stores, are no better.
 void InitTerrainCollisionGrid(CollisionGridDesc* grid) {
     u32 header = grid->headerOffset;
     u32 prims = grid->primitivesOffset;
     u32 lists = grid->indexListsOffset;
     u32 cells = grid->cellsOffset;
 
+    if (header == 0) {
+    }
     TerrainGrid = (TerrainGridHeader*)((u8*)grid + header);
     TerrainTriangles = (TerrainTriangle*)((u8*)grid + prims);
     TerrainGridIndexList = (u16*)((u8*)grid + lists);
@@ -718,13 +724,12 @@ void CollideJetSkiWithBuoys(JetSki* jetSki) {
 
 // Buoys are spheres that the jet ski pushes away (and that push back), the poles of the start line and of the
 // other line buoys are cylinders that don't move. At most one buoy is handled per call.
-// TODO: registers only (4 lines): the original builds TrackBuoyArray in r6 and loads NumBuoys into r5, ours uses r5
-// and r7 (rewrite_search found nothing). PAD_STACK(8) fills the frame.
 void CollideProbeWithBuoys(JetSki* jetSki, JetSkiCollisionProbes* probe) {
     f32 x;
     f32 y;
     f32 z;
     Buoy* buoy;
+    Buoy* buoys;
     HullPoint* apex;
     HullPoint* left;
     HullPoint* right;
@@ -750,7 +755,8 @@ void CollideProbeWithBuoys(JetSki* jetSki, JetSkiCollisionProbes* probe) {
     apex = probe->hullApexPoint;
     left = probe->leftBottomPoint;
     right = probe->rightBottomPoint;
-    for (buoy = &TrackBuoyArray[NumBuoys - 1]; buoy >= TrackBuoyArray; buoy--) {
+    buoys = TrackBuoyArray;
+    for (buoy = &buoys[NumBuoys - 1]; buoy >= buoys; buoy--) {
         if (buoy->isLine == 0) {
             if (buoy->isCollidable == 0 || y - buoy->position.y > lbl_806914D8) {
                 continue;

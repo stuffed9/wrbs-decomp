@@ -14,6 +14,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **But a global's address in a saved register for only part of a function is a pointer local used there**, and the global everywhere else.
   Seen here: `JetSki* jetSki = &JetSkis[0];` for the lesson `switch` and `JetSkis[0].field` after it (TutorialCheckSuccessConditionsMaybe_800e5298); `Camera* camera = Cameras;` at the top (UpdateTutDolphinAnimal); `JetSki* player = &JetSkis[0];` kept across calls (CpuAdjustAimToAvoidPlayer).
   Without the local, CSE keeps the addresses of two fields in two saved registers.
+- **A global array's `lis` and the load of a loop's start index in swapped registers, everything else the same: the original built the array's address before it loaded the index, so it was a pointer local set first.**
+  `&Array[n - 1]` emits the index first and the address at the `add`.
+  Seen here: `buoys = TrackBuoyArray; for (buoy = &buoys[NumBuoys - 1]; buoy >= buoys; buoy--)` (CollideProbeWithBuoys, 4 masked wrong lines to 0; wrBuoy.c has the same `buoys` local); `mwcc_explain.py`'s creation order search named it.
+  GetPointPenetrationInWorldOBBs matches with `&WorldOBBs[NumWorldOBBs - 1]`, so check the registers before using the local.
 - **A table's address built in the prologue (its `lis` scheduled before the `stwu`) for a table read only late in a long function is a pointer local initialized at its declaration**, as the first local.
   Seen here: `const f32 (*chestSpring)[8] = lbl_8016FAA0;` (BuildRegularPose); without it the address was built at the first use.
 - **The object pointer copied right after it is computed (`add rT, rBase, rOff; addi rS, rT, 0`), with the first fields read through `rT` and the rest through the copy, is `Array[i]` written once more next to the pointer local**: CSE keeps the address in a temp and the local is its copy.
