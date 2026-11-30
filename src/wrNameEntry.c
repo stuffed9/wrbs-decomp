@@ -15,11 +15,6 @@ extern s32 NextGameState;
 extern s16 GameKind_80690fe6;
 extern JetSki JetSkis[];
 extern char lbl_80690C48[3]; // the initials of the player
-extern s8 lbl_80691B20[6];
-extern s32 PasswordBestLapIndex;
-extern s32 PasswordBestLapTimeMs;
-extern s32 PasswordScore;
-extern s32 PasswordTotalTimeMs;
 
 // A sprite tile of the name entry and result screens, drawn with a ripple
 typedef struct NameEntryTile {
@@ -36,46 +31,54 @@ typedef struct NameEntryTile {
 } NameEntryTile;
 
 // .bss, declared in reverse order of address
-NameEntryTile lbl_80656D1C[80]; // TODO: the object is 0x644 bytes in symbols.txt
+NameEntryTile lbl_80656D1C[80];
 char ResultPasswordCode[16]; // lbl_80656CA8, 0 when the player does not qualify
 char ResultTextLines[5][20]; // lbl_80656CB8
 char lbl_80656C9C[12]; // the name or the password being entered
 NameEntryTile lbl_80656BFC[8]; // the tiles of its letters
 NameEntryTile lbl_806568B4[42];
 DVDFileInfo NameEntryTPLDVDFileInfo;
-extern s32 lbl_80691B34;
-extern s8 lbl_80691B38;
-extern s16 lbl_80691B3A;
-extern TEXPalettePtr NameEntryTexPalette;
-extern s16 lbl_80691B0C;
-extern s32 lbl_80691B10;
-extern s16 lbl_80691B14;
-extern s16 lbl_80691B18;
-extern s16 lbl_80691B30;
+
+// .sbss, declared in reverse order of address
+s16 lbl_80691B5A;
+s16 lbl_80691B58;
+s16 lbl_80691B56;
+s16 lbl_80691B54;
+s16 PasswordAcceptedOrDolphinMode;
+s16 lbl_80691B50;
+s32 PasswordScore;
+s32 PasswordTotalTimeMs;
+s32 PasswordBestLapTimeMs;
+s32 PasswordBestLapIndex;
+s16 lbl_80691B3C;
+s16 lbl_80691B3A;
+s8 lbl_80691B38;
+s32 lbl_80691B34;
+s16 lbl_80691B30;
+s32 lbl_80691B2C;
+s16 lbl_80691B2A;
+s16 lbl_80691B28;
+s16 lbl_80691B26;
+s8 lbl_80691B20[6];
+s16 lbl_80691B1E;
+s16 lbl_80691B1C;
+s16 lbl_80691B1A;
+s16 lbl_80691B18;
+s16 lbl_80691B16;
+s16 lbl_80691B14;
+s32 lbl_80691B10;
+s16 lbl_80691B0C;
+TEXPalettePtr NameEntryTexPalette;
+
 extern f32 SinTable[];
 extern u32 ButtonDownBitfield[];
-extern s16 lbl_80691B26;
-extern s16 lbl_80691B28;
-extern s16 lbl_80691B2A;
-extern s16 lbl_80691B58;
-extern s16 lbl_80691B16;
-extern s16 lbl_80691B54;
-extern s16 lbl_80691B56;
-extern s32 lbl_80691B2C;
 extern s16 NormalChampionshipCleared[4];
 void UnpackTexPalette(TEXPalettePtr pal);
-extern s16 lbl_80691B5A;
-extern s16 PasswordAcceptedOrDolphinMode;
 extern Mtx44 lbl_806567A4;
 extern Mtx lbl_806567E4;
-extern s16 lbl_80691B3C;
-extern s16 lbl_80691B50;
 extern u32 ButtonPressedBitfield[];
 extern PADStatus PadStatus[PAD_MAX_CONTROLLERS];
 extern s32 GameStateFrameCounter;
-extern s16 lbl_80691B1A;
-extern s16 lbl_80691B1C;
-extern s16 lbl_80691B1E;
 
 #define MENU_STATE 4
 #define MAX_ZERO(x) ((x) & ~((x) >> 31))

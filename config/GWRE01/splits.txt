@@ -187,6 +187,7 @@ wrRiderAnim.c:
 wrRiderPlayer.c:
 	.text       start:0x80072C88 end:0x8007638C
 	.data       start:0x802BD3A0 end:0x802BD3F0
+	.sdata2     start:0x80693248 end:0x806932A8
 
 wrRiderCpu.c:
 	.text       start:0x8007638C end:0x800777D8
@@ -383,6 +384,9 @@ wrMemCard.c:
 wrNameEntry.c:
 	.text       start:0x800D9D54 end:0x800DDE78
 	.data       start:0x802E5380 end:0x802E5560
+	.bss        start:0x80656878 end:0x80657360
+	.sbss       start:0x80691B08 end:0x80691B60
+	.sdata2     start:0x80693F10 end:0x80693F58
 
 wrWeather.c:
 	.text       start:0x800DDE78 end:0x800E227C

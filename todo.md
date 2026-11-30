@@ -31,8 +31,6 @@ Linked (`Matching`) TUs have no entry.
 - **Data splits.** Every library TU has its data ranges in `splits.txt` (proposed by `tools/propose_sdk_data_splits.py`, see docs/matching/tools.md), except `dolphin/base/PPCArch.c`, `dolphin/os/OSLink.c` and `dolphin/os/OSMutex.c`, which have none.
   Every game TU has data ranges now; wrAnimal.c's `.data` and `.rodata` were the last.
   Some TUs have only part of their data (wrBuoy.c without `.bss` and `.sbss`): see their entries below.
-  wrNameEntry.c has only its `.data` (0x802E5380-0x802E5560, matching the DOL; the last 4 bytes are padding before wrWeather's 32-aligned TPL).
-  Its `.bss` (the pool from `NameEntryTPLDVDFileInfo`), `.sbss`, `.sdata` and `.sdata2` are not split yet; the pool offsets of NameEntryUpdate and PrepareEndOfChallengeStrings already match, those of PasswordEntryUpdate don't.
   wave.c has only its `.data` (0x80250460-0x80250888, matching): its `.bss` pool, `.sdata`, `.sbss` and `.sdata2` objects are still `extern`.
 - **wrMain.c data.**
   Its `.data` (0x80173DA0-0x80250460) is in splits.txt and matches the DOL: four embedded TPLs extracted by dtk (`CourseCharaVideoMaskTexPalette`, `DiscErrorMsgTexPalette`, `OpeningTexPalette`, `FontTexPalette`, back to back, 0xDC260 bytes), then from 0x80250000 the file name strings, `MiscFileNames`, `IdentityMtx`, the state names, `main`'s jump table and the other strings.

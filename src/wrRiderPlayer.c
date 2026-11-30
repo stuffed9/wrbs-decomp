@@ -186,495 +186,6 @@ void SetRiderStatePlayer(JetSki* jetSki, s32 state) {
     }
 }
 
-void RiderUpdateDive(JetSki* jetSki, s32 playerId) {
-    volatile s8 done;
-
-    if (done = (!jetSki->diveState || RaceContexts[playerId].raceFinished) || RaceContexts[playerId].retireStatus) {
-        SetRiderAnim(playerId, ANIM_REGULAR, 0, 0, 0.1f);
-        jetSki->setRiderStateFunc(jetSki, 0);
-        jetSki->int_0xde8 = -1;
-    }
-}
-
-void RiderUpdateCapsized(JetSki* jetSki, s32 playerId) {
-    RiderJoint* joint;
-    PAD_STACK(4);
-
-    if (jetSki->capsizeTimerMaybe != 0 && --jetSki->capsizeTimerMaybe == 0) {
-        AddTurboMeter(playerId, 0);
-        SetRiderAnim(playerId, ANIM_FALLEN, 0, 0, 1.0f);
-        jetSki->setRiderStateFunc(jetSki, 9);
-        for (joint = &jetSki->riderJoints[JOINT_RIGHT_TOE]; joint >= jetSki->riderJoints; joint--) {
-            joint->delta.x *= 0.8f;
-            joint->delta.z *= 0.8f;
-            if (joint->delta.y < 0.0f && jetSki->upDir.y > 0.6f) {
-                joint->delta.y = 0.0f;
-            }
-        }
-        jetSki->int_0xde8 = -1;
-        jetSki->fallenRecoveryCounter = -1;
-    }
-}
-
-void RiderUpdateHangingMaybe(JetSki* jetSki, s32 playerId) {
-    PAD_STACK(4);
-    if (jetSki->isWet || jetSki->impactMagWithCourseGround != 0.0f || jetSki->impactMagWithRamps != 0.0f) {
-        jetSki->holdOnFrames++;
-        if (jetSki->holdOnFrames > 40 ||
-            (jetSki->holdOnFrames > 10 && (!jetSki->throtte || jetSki->curSpeed < KMH_TO_UNITS(20.0f)))) {
-            if (!jetSki->dolphinMode) {
-                jetSki->getUpStruggleFlagMaybe = 1;
-                SetRiderAnim(playerId, ANIM_GET_UP_FAST, lbl_802BCD20[jetSki->character][6] + 1, 0, 0.1f);
-                jetSki->setRiderStateFunc(jetSki, 1);
-            } else {
-                SetRiderAnim(playerId, ANIM_REGULAR, 0, 0, 0.05f);
-                jetSki->setRiderStateFunc(jetSki, 0);
-            }
-        }
-    }
-}
-
-void RiderUpdateRetireMaybe(JetSki* jetSki, s32 playerId) {
-    s32 skeleton;
-    RiderAnim anim;
-
-    anim = jetSki->anim;
-    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
-    if (anim == ANIM_RETIRE && jetSki->animFrame == lbl_802BCD20[jetSki->character][17]) {
-        PlayRetireSplashEffect(playerId, 1.0f);
-    }
-    anim = jetSki->anim;
-    if (anim == ANIM_RETIRE && jetSki->animFrame >= RIDER_ANIM_LAST_FRAME(skeleton, anim) - 2) {
-        jetSki->getUpHoldTimerMaybe = -1;
-    }
-}
-
-void RiderStartPoseAnimFrame(JetSki* jetSki, s32 playerId, s32 frame) {
-    if (RaceControlModeMaybe == 2 || RaceControlModeMaybe == 3) {
-        jetSki->animFrame = frame;
-    }
-}
-
-void RiderIdleAnimFrame(JetSki* jetSki, s32 playerId, s32 frame) {
-    if (jetSki->input.held || jetSki->input.stickX > 12 || jetSki->input.stickX < -12 || jetSki->input.stickY > 12 ||
-        jetSki->input.stickY < -12) {
-        SetRiderAnim(playerId, ANIM_REGULAR, 0, 0, 0.2f);
-        jetSki->setRiderStateFunc(jetSki, 0);
-    }
-    jetSki->animFrame = frame;
-}
-
-void RiderLoopingAnimFrame(JetSki* jetSki, s32 playerId, s32 frame) {
-    s16* list;
-    s32 i;
-
-    jetSki->animFrame = frame;
-    list = lbl_802BCD10[jetSki->anim - ANIM_UNUSED_26];
-    for (i = 1; list[i] != 0; i += 3) {
-        if (jetSki->animFrame == list[i + 1]) {
-            if (++jetSki->animLoopRepeatCount == list[i + 2]) {
-                jetSki->animLoopRepeatCount = 0;
-            } else {
-                jetSki->animFrame = list[i] - 1;
-            }
-            return;
-        }
-    }
-}
-
-void RiderHeelClickerAnimFrame(JetSki* jetSki, s32 playerId, s32 frame) {
-    RiderAnim anim;
-    s32 skeleton;
-
-    anim = jetSki->anim;
-    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
-    switch (anim) {
-    case ANIM_HEEL_CLICKER:
-        AwardStuntTurboMaybe(jetSki, playerId, anim, frame);
-        jetSki->animFrame = frame;
-        anim = jetSki->anim;
-        if (jetSki->animFrame >= RIDER_ANIM_LAST_FRAME(skeleton, anim)) {
-            jetSki->capsizeTimerMaybe = 0;
-        }
-        break;
-    }
-}
-
-void RiderOvertakeWaveAnimFrame(JetSki* jetSki, s32 playerId, s32 frame) {
-    s32 skeleton;
-    RiderAnim anim;
-
-    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
-    jetSki->animFrame = frame;
-    anim = jetSki->anim;
-    if (jetSki->animFrame >= JETSKI_ANIM_LAST_FRAME(jetSki, skeleton, anim)) {
-        jetSki->overtakeWaveState = 0;
-    }
-    if (jetSki->sideSlipMaybe > lbl_80692FD0 || jetSki->sideSlipMaybe < -lbl_80692FD0 ||
-        jetSki->numSubmergedHullPoints <= 0) {
-        SetRiderAnim(playerId, ANIM_REGULAR, 0, 0, 0.2f);
-        jetSki->setRiderStateFunc(jetSki, 0);
-    }
-}
-
-void RiderDodgeAnimFrame(JetSki* jetSki, s32 playerId, s32 frame) {
-    s32 skeleton;
-    RiderAnim anim;
-
-    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
-    jetSki->animFrame = frame;
-    anim = jetSki->anim;
-    if (jetSki->animFrame >= JETSKI_ANIM_LAST_FRAME(jetSki, skeleton, anim)) {
-        jetSki->dodgeAnimState = 0;
-    }
-    if (jetSki->sideSlipMaybe > lbl_80692FD4 || jetSki->sideSlipMaybe < -lbl_80692FD4 ||
-        jetSki->numSubmergedHullPoints <= 0) {
-        SetRiderAnim(playerId, ANIM_REGULAR, 0, 0, 0.2f);
-        jetSki->setRiderStateFunc(jetSki, 0);
-    }
-}
-
-void RiderChampIntroAnimFrameMaybe_80076220(JetSki* jetSki, s32 playerId, s32 frame) {
-    s32 skeleton;
-    RiderAnim anim;
-
-    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
-    jetSki->animFrame = frame;
-    if (frame == lbl_802BCD20[jetSki->character][19] && jetSki->nextAnim < 0) {
-        if (-jetSki->nextAnim < 1) {
-            jetSki->nextAnim--;
-        } else {
-            jetSki->nextAnim = ANIM_GET_UP_FAST;
-        }
-        jetSki->animFrame = 0;
-        return;
-    }
-    anim = jetSki->anim;
-    if (jetSki->animFrame >= JETSKI_ANIM_LAST_FRAME(jetSki, skeleton, anim) || RaceControlModeMaybe == 3) {
-        if (!jetSki->dolphinMode) {
-            SetRiderAnim(playerId, ANIM_GET_UP_FAST, lbl_802BCD20[jetSki->character][6], 0, 1.0f);
-            jetSki->setRiderStateFunc(jetSki, 5);
-        } else {
-            SetRiderAnim(playerId, ANIM_REGULAR, 0, 0, 1.0f);
-            jetSki->setRiderStateFunc(jetSki, 0);
-        }
-    }
-}
-
-void RiderUpdateStartPoseMaybe(JetSki* jetSki, s32 playerId) {
-    volatile s32 hitByJetSki;
-    s32 c;
-
-    c = jetSki->committedCharacter;
-    hitByJetSki = (jetSki->impactMagWithOtherJetSki > ImpactThresholdsOtherJetSkis[c] &&
-                   jetSki->frameNumOnJetSki > NoCrashFramesAfterImpactMaybe) &&
-                  UNITS_TO_KMH(jetSki->curSpeed) > lbl_8069365C;
-    if (jetSki->requestedAnimMaybe >= 0 && jetSki->getUpHoldTimerMaybe >= 0) {
-        if (jetSki->getUpHoldTimerMaybe == 0) {
-            SetRiderAnim(playerId, jetSki->requestedAnimMaybe, 1, 1, 0.1f);
-            jetSki->setRiderStateFunc(jetSki, 12);
-        } else {
-            jetSki->getUpHoldTimerMaybe--;
-        }
-        return;
-    }
-    if (((jetSki->avgSpeed > KMH_TO_UNITS(30.0f) && !RaceContexts[playerId].raceFinished) &&
-         (jetSki->impactMagWithBreakables > ImpactThresholdsYellowRedBuoysAndBreakables[c] ||
-          jetSki->impactMagWithCourseOutBuoys > ImpactThresholdsCourseOutBuoys[c] ||
-          jetSki->impactMagWithWallsMaybe > ImpactThresholdsWalls[c] ||
-          jetSki->impactMagWithCourseGround > ImpactThresholdsCourseGroundMaybe[c] ||
-          jetSki->impactMagWithRamps > ImpactThresholdsRampsMaybe[c])) ||
-        hitByJetSki) {
-        if (jetSki->anim != ANIM_GET_UP_FAST && jetSki->anim != ANIM_GET_UP_STRUGGLE && jetSki->anim != ANIM_HOLD_ON) {
-            StartFallMaybe(jetSki);
-            jetSki->crashPendingMaybe = 1;
-            jetSki->setRiderStateFunc(jetSki, 10);
-        }
-    }
-}
-
-void RiderUpdateFallen(JetSki* jetSki, s32 playerId) {
-    volatile s8 canGetUp;
-    RiderAnim anim;
-    RiderJoint* joint;
-    HullPoint* point;
-    f32* factor;
-
-    if (jetSki->fallenRecoveryCounter >= 210) {
-        if (!RaceContexts[playerId].retireStatus) {
-            RaceContexts[playerId].retireStatus = 4;
-            jetSki->getUpHoldTimerMaybe = 180;
-        } else {
-            jetSki->getUpHoldTimerMaybe--;
-        }
-    } else if (jetSki->fallenRecoveryCounter < 0) {
-        if (jetSki->riderJoints[JOINT_PELVIS].pos.y < CurrentWaterLevel) {
-            jetSki->fallenRecoveryCounter = 0;
-        }
-    } else {
-        if ((jetSki->input.pressed | jetSki->input.released) & PAD_BUTTON_A) {
-            jetSki->fallenRecoveryCounter += lbl_8016F8D0[jetSki->character];
-        } else {
-            jetSki->fallenRecoveryCounter++;
-        }
-        if (canGetUp = jetSki->upDir.y > 0.8f &&
-                       (((jetSki->fallenRecoveryCounter >= lbl_8069086E && jetSki->numSubmergedHullPoints >= 8) &&
-                         jetSki->curSpeed < KMH_TO_UNITS(15.0f)) ||
-                        jetSki->fallenRecoveryCounter >= lbl_80690870[0])) {
-            for (joint = &jetSki->riderJoints[JOINT_RIGHT_TOE]; joint >= jetSki->riderJoints; joint--) {
-                joint->delta.x = joint->delta.y = joint->delta.z = 0.0f;
-            }
-            if (jetSki->getUpStruggleFlagMaybe == 2) {
-                anim = ANIM_GET_UP_STRUGGLE;
-                jetSki->setRiderStateFunc(jetSki, 17);
-            } else {
-                anim = ANIM_GET_UP_FAST;
-                jetSki->setRiderStateFunc(jetSki, 1);
-            }
-            jetSki->getUpStruggleFlagMaybe = 0;
-            if (!SetRiderAnim(playerId, anim, 0, 0, 1.0f)) {
-                jetSki->fallenRecoveryCounter = -1;
-            }
-            if (jetSki->hitOtherJetSkiMaybe) {
-                jetSki->hitOtherJetSkiMaybe = 0;
-            }
-            if (jetSki->hullStationFactorsModifiedMaybe) {
-                for (point = &jetSki->hullPoints[11], factor = &jetSki->baseStationFactorsMaybe[11];
-                     point >= jetSki->hullPoints; point--, factor--) {
-                    point->stationFactorMaybe = *factor;
-                }
-                jetSki->hullStationFactorsModifiedMaybe = 0;
-            }
-        }
-    }
-}
-
-void RiderUpdateCrash(JetSki* jetSki, s32 playerId) {
-    HullPoint* point;
-    RiderJoint* joint;
-    f32 dot;
-    PAD_STACK(8);
-
-    if (jetSki->crashPendingMaybe) {
-        jetSki->speedLurchPhaseMaybe = 0;
-        jetSki->lookAtRacerTimer = 0;
-        jetSki->lookAtRacerState = 0;
-        jetSki->dodgeAnimState = 0;
-        jetSki->overtakeWaveState = 0;
-        if (jetSki->upDir.y < 0.0f) {
-            jetSki->crashPendingMaybe = 0;
-            jetSki->capsizeTimerMaybe = 5;
-            jetSki->setRiderStateFunc(jetSki, 2);
-            if (!jetSki->hullStationFactorsModifiedMaybe) {
-                for (point = &jetSki->hullPoints[11]; point >= jetSki->hullPoints; point--) {
-                    point->stationFactorMaybe = 0.999f;
-                    dot = -1.0f * (jetSki->collNormal.x * point->vel.x + jetSki->collNormal.y * point->vel.y +
-                                   jetSki->collNormal.z * point->vel.z);
-                    point->vel.x = 1.5f * point->vel.x + dot * jetSki->collNormal.x;
-                    point->vel.y = 1.5f * point->vel.y + dot * jetSki->collNormal.y;
-                    point->vel.z = 1.5f * point->vel.z + dot * jetSki->collNormal.z;
-                }
-                jetSki->hullStationFactorsModifiedMaybe = 1;
-            }
-            if (!jetSki->hitOtherJetSkiMaybe) {
-                jetSki->hitOtherJetSkiMaybe = 1;
-            }
-        } else if (--jetSki->crashPendingMaybe == 0 || jetSki->diveState) {
-            SetRiderAnim(playerId, ANIM_HOLD_ON, 0, 1, 1.0f);
-            jetSki->setRiderStateFunc(jetSki, 11);
-            for (joint = &jetSki->riderJoints[JOINT_RIGHT_TOE]; joint >= jetSki->riderJoints; joint--) {
-                joint->delta.x *= 0.8f;
-                joint->delta.z *= 0.8f;
-                if (joint->delta.y < 0.0f && jetSki->upDir.y > 0.6f) {
-                    joint->delta.y = 0.0f;
-                }
-                joint->delta.x -= jetSki->forwardDir.x;
-                joint->delta.y -= jetSki->forwardDir.y;
-                joint->delta.z -= jetSki->forwardDir.z;
-            }
-            jetSki->int_0xde8 = -1;
-            jetSki->fallenRecoveryCounter = -1;
-            jetSki->crashPendingMaybe = 0;
-            jetSki->hitOtherJetSkiMaybe = 0;
-        } else {
-            if (jetSki->upDir.y > lbl_802BCA00[0][jetSki->character] + (1.0f - lbl_802BCA00[0][jetSki->character]) * lbl_80171C68[0][jetSki->committedCharacter]) {
-                jetSki->fallOntoGroundMaybe = 0;
-                jetSki->crashPendingMaybe = 0;
-                jetSki->hitOtherJetSkiMaybe = 0;
-                SetRiderAnim(playerId, ANIM_REGULAR, 0, 0, 0.1f);
-                jetSki->setRiderStateFunc(jetSki, 0);
-            }
-        }
-    }
-}
-
-void RiderGetUpAnimFrame(JetSki* jetSki, s32 playerId, s32 frame) {
-    volatile s8 done;
-    s32 state;
-    int i;
-    HullPoint* point;
-    f32* factor;
-
-    state = jetSki->riderState;
-    if (done = (state == 17 && frame >= lbl_802BCD20[jetSki->character][9]) ||
-               (state == 1 && frame >= lbl_802BCD20[jetSki->character][7])) {
-        SetRiderAnim(playerId, ANIM_REGULAR, 0, 0, 0.05f);
-        jetSki->setRiderStateFunc(jetSki, 0);
-        jetSki->fallenRecoveryCounter = -1;
-        return;
-    }
-    if (done = (state == 17 && frame >= lbl_802BCD20[jetSki->character][8]) ||
-               (state == 1 && frame >= lbl_802BCD20[jetSki->character][6]) ||
-               (!(jetSki->input.stickX <= 12 && jetSki->input.stickX >= -12) && !(jetSki->input.held & PAD_BUTTON_A))) {
-        jetSki->sideSlipAvg.writeIdx = 0;
-        jetSki->sideSlipAvg.avg = 0.0f;
-        for (i = 0; i < 30; i++) {
-            jetSki->sideSlipAvg.samples[i] = 0.0f;
-        }
-        if (jetSki->hullStationFactorsModifiedMaybe) {
-            for (point = &jetSki->hullPoints[11], factor = &jetSki->baseStationFactorsMaybe[11];
-                 point >= jetSki->hullPoints; point--, factor--) {
-                point->stationFactorMaybe = *factor;
-            }
-            jetSki->hullStationFactorsModifiedMaybe = 0;
-        }
-    }
-    if ((jetSki->input.pressed | jetSki->input.released) & PAD_BUTTON_A) {
-        jetSki->fallenRecoveryCounter = lbl_8016F8D0[jetSki->character];
-    }
-    jetSki->animFrame = frame;
-    if ((jetSki->anim == ANIM_GET_UP_FAST && jetSki->animFrame < lbl_802BCD20[jetSki->character][6]) ||
-        (jetSki->anim == ANIM_GET_UP_STRUGGLE && jetSki->animFrame < lbl_802BCD20[jetSki->character][8])) {
-        if (jetSki->fallenRecoveryCounter > 0) {
-            jetSki->animFrame++;
-            jetSki->fallenRecoveryCounter--;
-        } else {
-            jetSki->fallenRecoveryCounter *= -1;
-        }
-    }
-    jetSki->speedLurchPhaseMaybe = 0;
-}
-
-void RiderStuntAnimFrame(JetSki* jetSki, s32 playerId, s32 frame) {
-    volatile s32 hold;
-    s32 skeleton;
-    RiderAnim anim;
-    RiderJoint* joint;
-
-    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
-    AwardStuntTurboMaybe(jetSki, playerId, jetSki->anim, frame);
-    anim = jetSki->anim;
-    if (frame >= JETSKI_ANIM_LAST_FRAME(jetSki, skeleton, anim) - 1) {
-        jetSki->crouchFrames = 0;
-        jetSki->crouchBlend = 0.0f;
-    }
-    if (jetSki->anim == ANIM_STANDING) {
-        if (frame == lbl_802BCD20[jetSki->character][10]) {
-            jetSki->animFrame = frame;
-            for (joint = &jetSki->riderJoints[JOINT_RIGHT_TOE]; joint >= jetSki->riderJoints; joint--) {
-                joint->mode = 1;
-            }
-            jetSki->simulateHandlebar = TRUE;
-            jetSki->riderJoints[JOINT_LEFT_FINGERS].mode = 2;
-            jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode = 3;
-            jetSki->riderJoints[JOINT_RIGHT_TOE].mode = 0;
-            jetSki->riderJoints[JOINT_RIGHT_ANKLE].mode = 0;
-            jetSki->riderJoints[JOINT_LEFT_TOE].mode = 0;
-            jetSki->riderJoints[JOINT_LEFT_ANKLE].mode = 0;
-            jetSki->riderJoints[JOINT_LEFT_WRIST].mode = 0;
-            jetSki->riderJoints[JOINT_RIGHT_WRIST].mode = 0;
-        } else if (frame == lbl_802BCD20[jetSki->character][10] + 1) {
-            if (RaceContexts[playerId].raceFinished || RaceContexts[playerId].retireStatus) {
-                jetSki->animFrame = frame;
-            } else if (jetSki->input.stickY < 35) {
-                jetSki->simulateHandlebar = FALSE;
-                for (joint = &jetSki->riderJoints[JOINT_RIGHT_TOE]; joint >= jetSki->riderJoints; joint--) {
-                    joint->mode = 0;
-                }
-                if (jetSki->input.stickY < -35) {
-                    jetSki->animFrame = lbl_802BCD20[jetSki->character][12];
-                    AddTurboMeter(playerId, 3);
-                } else {
-                    jetSki->animFrame = frame;
-                }
-            }
-        } else {
-            jetSki->animFrame = frame;
-        }
-    } else if (jetSki->anim == ANIM_BACKWARDS) {
-        if (frame == lbl_802BCD20[jetSki->character][3]) {
-            if (jetSki->stickDirPrevMask & 4) {
-                jetSki->animFrame = frame;
-            } else {
-                jetSki->animFrame = lbl_802BCD20[jetSki->character][5] + 1;
-            }
-        } else if (frame == lbl_802BCD20[jetSki->character][4] + 1) {
-            if (jetSki->input.stickY > -35 || RaceContexts[playerId].raceFinished ||
-                RaceContexts[playerId].retireStatus) {
-                jetSki->animFrame = frame;
-            }
-        } else {
-            jetSki->animFrame = frame;
-        }
-    } else if (jetSki->anim == ANIM_HANDSTAND) {
-        if (frame == lbl_802BCD20[jetSki->character][1]) {
-            jetSki->animFrame = frame;
-        } else if (frame == lbl_802BCD20[jetSki->character][1] + 1) {
-            if (jetSki->input.stickY < 35 || RaceContexts[playerId].raceFinished ||
-                RaceContexts[playerId].retireStatus) {
-                jetSki->animFrame = frame;
-            }
-        } else {
-            jetSki->animFrame = frame;
-        }
-    } else if (jetSki->anim == ANIM_COWBOY) {
-        hold = ((frame == lbl_802BCD20[jetSki->character][14] + 1 && jetSki->input.stickY > 35) &&
-                !RaceContexts[playerId].raceFinished) &&
-               !RaceContexts[playerId].retireStatus;
-        if (hold) {
-            jetSki->animFrame = frame - 1;
-        } else {
-            jetSki->animFrame = frame;
-        }
-    } else if (jetSki->anim == ANIM_FLIP_SUB) {
-        hold = ((frame == lbl_802BCD20[jetSki->character][16] + 1 && jetSki->input.stickY < -35) &&
-                !RaceContexts[playerId].raceFinished) &&
-               !RaceContexts[playerId].retireStatus;
-        if (hold) {
-            jetSki->animFrame = frame - 1;
-        } else {
-            jetSki->animFrame = frame;
-        }
-    } else if (jetSki->anim == ANIM_BULLET) {
-        hold = ((frame == lbl_802BCD20[jetSki->character][15] + 1 && jetSki->input.stickY > 35) &&
-                !RaceContexts[playerId].raceFinished) &&
-               !RaceContexts[playerId].retireStatus;
-        if (hold) {
-            jetSki->animFrame = frame - 1;
-        } else {
-            jetSki->animFrame = frame;
-        }
-    } else if (hold = jetSki->anim == ANIM_HEEL_CLICKER || jetSki->anim == ANIM_SUPERMAN ||
-                      jetSki->anim == ANIM_LEFT_CANCAN || jetSki->anim == ANIM_RIGHT_CANCAN ||
-                      jetSki->anim == ANIM_NACNAC) {
-        jetSki->animFrame = frame;
-        anim = jetSki->anim;
-        if (jetSki->animFrame >= RIDER_ANIM_LAST_FRAME(skeleton, anim)) {
-            jetSki->capsizeTimerMaybe = 0;
-        }
-    } else if (jetSki->anim == ANIM_CELEBRATE_SMALL) {
-        jetSki->animFrame = frame;
-        anim = jetSki->anim;
-        if (jetSki->animFrame >= RIDER_ANIM_LAST_FRAME(skeleton, anim)) {
-            jetSki->capsizeTimerMaybe = 0;
-        }
-        if (jetSki->sideSlipMaybe > lbl_80692FCC || (jetSki->sideSlipMaybe < -lbl_80692FCC && frame > 7)) {
-            SetRiderAnim(playerId, ANIM_REGULAR, 0, 0, 0.2f);
-            jetSki->setRiderStateFunc(jetSki, 0);
-        }
-    }
-}
-
 // The jetski is high enough above the water, fast enough and rising, for a trick in the air
 #define CAN_START_AIR_TRICK(jetSki)                                                                                    \
     (((jetSki)->int_0xde8 < 0 && (jetSki)->field142_0xe8c < 0) &&                                                      \
@@ -871,6 +382,495 @@ void RiderUpdateNormal(JetSki* jetSki, s32 playerId) {
             jetSki->input.stickY > -12 && ++jetSki->stillFramesBeforeIdle > 100) {
             jetSki->setRiderStateFunc(jetSki, 6);
             SetRiderAnim(playerId, ANIM_IDLE, 0, 1, 0.1f);
+        }
+    }
+}
+
+void RiderUpdateStartPoseMaybe(JetSki* jetSki, s32 playerId) {
+    volatile s32 hitByJetSki;
+    s32 c;
+
+    c = jetSki->committedCharacter;
+    hitByJetSki = (jetSki->impactMagWithOtherJetSki > ImpactThresholdsOtherJetSkis[c] &&
+                   jetSki->frameNumOnJetSki > NoCrashFramesAfterImpactMaybe) &&
+                  UNITS_TO_KMH(jetSki->curSpeed) > lbl_8069365C;
+    if (jetSki->requestedAnimMaybe >= 0 && jetSki->getUpHoldTimerMaybe >= 0) {
+        if (jetSki->getUpHoldTimerMaybe == 0) {
+            SetRiderAnim(playerId, jetSki->requestedAnimMaybe, 1, 1, 0.1f);
+            jetSki->setRiderStateFunc(jetSki, 12);
+        } else {
+            jetSki->getUpHoldTimerMaybe--;
+        }
+        return;
+    }
+    if (((jetSki->avgSpeed > KMH_TO_UNITS(30.0f) && !RaceContexts[playerId].raceFinished) &&
+         (jetSki->impactMagWithBreakables > ImpactThresholdsYellowRedBuoysAndBreakables[c] ||
+          jetSki->impactMagWithCourseOutBuoys > ImpactThresholdsCourseOutBuoys[c] ||
+          jetSki->impactMagWithWallsMaybe > ImpactThresholdsWalls[c] ||
+          jetSki->impactMagWithCourseGround > ImpactThresholdsCourseGroundMaybe[c] ||
+          jetSki->impactMagWithRamps > ImpactThresholdsRampsMaybe[c])) ||
+        hitByJetSki) {
+        if (jetSki->anim != ANIM_GET_UP_FAST && jetSki->anim != ANIM_GET_UP_STRUGGLE && jetSki->anim != ANIM_HOLD_ON) {
+            StartFallMaybe(jetSki);
+            jetSki->crashPendingMaybe = 1;
+            jetSki->setRiderStateFunc(jetSki, 10);
+        }
+    }
+}
+
+void RiderUpdateDive(JetSki* jetSki, s32 playerId) {
+    volatile s8 done;
+
+    if (done = (!jetSki->diveState || RaceContexts[playerId].raceFinished) || RaceContexts[playerId].retireStatus) {
+        SetRiderAnim(playerId, ANIM_REGULAR, 0, 0, 0.1f);
+        jetSki->setRiderStateFunc(jetSki, 0);
+        jetSki->int_0xde8 = -1;
+    }
+}
+
+void RiderUpdateCapsized(JetSki* jetSki, s32 playerId) {
+    RiderJoint* joint;
+    PAD_STACK(4);
+
+    if (jetSki->capsizeTimerMaybe != 0 && --jetSki->capsizeTimerMaybe == 0) {
+        AddTurboMeter(playerId, 0);
+        SetRiderAnim(playerId, ANIM_FALLEN, 0, 0, 1.0f);
+        jetSki->setRiderStateFunc(jetSki, 9);
+        for (joint = &jetSki->riderJoints[JOINT_RIGHT_TOE]; joint >= jetSki->riderJoints; joint--) {
+            joint->delta.x *= 0.8f;
+            joint->delta.z *= 0.8f;
+            if (joint->delta.y < 0.0f && jetSki->upDir.y > 0.6f) {
+                joint->delta.y = 0.0f;
+            }
+        }
+        jetSki->int_0xde8 = -1;
+        jetSki->fallenRecoveryCounter = -1;
+    }
+}
+
+void RiderUpdateFallen(JetSki* jetSki, s32 playerId) {
+    volatile s8 canGetUp;
+    RiderAnim anim;
+    RiderJoint* joint;
+    HullPoint* point;
+    f32* factor;
+
+    if (jetSki->fallenRecoveryCounter >= 210) {
+        if (!RaceContexts[playerId].retireStatus) {
+            RaceContexts[playerId].retireStatus = 4;
+            jetSki->getUpHoldTimerMaybe = 180;
+        } else {
+            jetSki->getUpHoldTimerMaybe--;
+        }
+    } else if (jetSki->fallenRecoveryCounter < 0) {
+        if (jetSki->riderJoints[JOINT_PELVIS].pos.y < CurrentWaterLevel) {
+            jetSki->fallenRecoveryCounter = 0;
+        }
+    } else {
+        if ((jetSki->input.pressed | jetSki->input.released) & PAD_BUTTON_A) {
+            jetSki->fallenRecoveryCounter += lbl_8016F8D0[jetSki->character];
+        } else {
+            jetSki->fallenRecoveryCounter++;
+        }
+        if (canGetUp = jetSki->upDir.y > 0.8f &&
+                       (((jetSki->fallenRecoveryCounter >= lbl_8069086E && jetSki->numSubmergedHullPoints >= 8) &&
+                         jetSki->curSpeed < KMH_TO_UNITS(15.0f)) ||
+                        jetSki->fallenRecoveryCounter >= lbl_80690870[0])) {
+            for (joint = &jetSki->riderJoints[JOINT_RIGHT_TOE]; joint >= jetSki->riderJoints; joint--) {
+                joint->delta.x = joint->delta.y = joint->delta.z = 0.0f;
+            }
+            if (jetSki->getUpStruggleFlagMaybe == 2) {
+                anim = ANIM_GET_UP_STRUGGLE;
+                jetSki->setRiderStateFunc(jetSki, 17);
+            } else {
+                anim = ANIM_GET_UP_FAST;
+                jetSki->setRiderStateFunc(jetSki, 1);
+            }
+            jetSki->getUpStruggleFlagMaybe = 0;
+            if (!SetRiderAnim(playerId, anim, 0, 0, 1.0f)) {
+                jetSki->fallenRecoveryCounter = -1;
+            }
+            if (jetSki->hitOtherJetSkiMaybe) {
+                jetSki->hitOtherJetSkiMaybe = 0;
+            }
+            if (jetSki->hullStationFactorsModifiedMaybe) {
+                for (point = &jetSki->hullPoints[11], factor = &jetSki->baseStationFactorsMaybe[11];
+                     point >= jetSki->hullPoints; point--, factor--) {
+                    point->stationFactorMaybe = *factor;
+                }
+                jetSki->hullStationFactorsModifiedMaybe = 0;
+            }
+        }
+    }
+}
+
+void RiderUpdateCrash(JetSki* jetSki, s32 playerId) {
+    HullPoint* point;
+    RiderJoint* joint;
+    f32 dot;
+    PAD_STACK(8);
+
+    if (jetSki->crashPendingMaybe) {
+        jetSki->speedLurchPhaseMaybe = 0;
+        jetSki->lookAtRacerTimer = 0;
+        jetSki->lookAtRacerState = 0;
+        jetSki->dodgeAnimState = 0;
+        jetSki->overtakeWaveState = 0;
+        if (jetSki->upDir.y < 0.0f) {
+            jetSki->crashPendingMaybe = 0;
+            jetSki->capsizeTimerMaybe = 5;
+            jetSki->setRiderStateFunc(jetSki, 2);
+            if (!jetSki->hullStationFactorsModifiedMaybe) {
+                for (point = &jetSki->hullPoints[11]; point >= jetSki->hullPoints; point--) {
+                    point->stationFactorMaybe = 0.999f;
+                    dot = -1.0f * (jetSki->collNormal.x * point->vel.x + jetSki->collNormal.y * point->vel.y +
+                                   jetSki->collNormal.z * point->vel.z);
+                    point->vel.x = 1.5f * point->vel.x + dot * jetSki->collNormal.x;
+                    point->vel.y = 1.5f * point->vel.y + dot * jetSki->collNormal.y;
+                    point->vel.z = 1.5f * point->vel.z + dot * jetSki->collNormal.z;
+                }
+                jetSki->hullStationFactorsModifiedMaybe = 1;
+            }
+            if (!jetSki->hitOtherJetSkiMaybe) {
+                jetSki->hitOtherJetSkiMaybe = 1;
+            }
+        } else if (--jetSki->crashPendingMaybe == 0 || jetSki->diveState) {
+            SetRiderAnim(playerId, ANIM_HOLD_ON, 0, 1, 1.0f);
+            jetSki->setRiderStateFunc(jetSki, 11);
+            for (joint = &jetSki->riderJoints[JOINT_RIGHT_TOE]; joint >= jetSki->riderJoints; joint--) {
+                joint->delta.x *= 0.8f;
+                joint->delta.z *= 0.8f;
+                if (joint->delta.y < 0.0f && jetSki->upDir.y > 0.6f) {
+                    joint->delta.y = 0.0f;
+                }
+                joint->delta.x -= jetSki->forwardDir.x;
+                joint->delta.y -= jetSki->forwardDir.y;
+                joint->delta.z -= jetSki->forwardDir.z;
+            }
+            jetSki->int_0xde8 = -1;
+            jetSki->fallenRecoveryCounter = -1;
+            jetSki->crashPendingMaybe = 0;
+            jetSki->hitOtherJetSkiMaybe = 0;
+        } else {
+            if (jetSki->upDir.y > lbl_802BCA00[0][jetSki->character] + (1.0f - lbl_802BCA00[0][jetSki->character]) * lbl_80171C68[0][jetSki->committedCharacter]) {
+                jetSki->fallOntoGroundMaybe = 0;
+                jetSki->crashPendingMaybe = 0;
+                jetSki->hitOtherJetSkiMaybe = 0;
+                SetRiderAnim(playerId, ANIM_REGULAR, 0, 0, 0.1f);
+                jetSki->setRiderStateFunc(jetSki, 0);
+            }
+        }
+    }
+}
+
+void RiderUpdateHangingMaybe(JetSki* jetSki, s32 playerId) {
+    PAD_STACK(4);
+    if (jetSki->isWet || jetSki->impactMagWithCourseGround != 0.0f || jetSki->impactMagWithRamps != 0.0f) {
+        jetSki->holdOnFrames++;
+        if (jetSki->holdOnFrames > 40 ||
+            (jetSki->holdOnFrames > 10 && (!jetSki->throtte || jetSki->curSpeed < KMH_TO_UNITS(20.0f)))) {
+            if (!jetSki->dolphinMode) {
+                jetSki->getUpStruggleFlagMaybe = 1;
+                SetRiderAnim(playerId, ANIM_GET_UP_FAST, lbl_802BCD20[jetSki->character][6] + 1, 0, 0.1f);
+                jetSki->setRiderStateFunc(jetSki, 1);
+            } else {
+                SetRiderAnim(playerId, ANIM_REGULAR, 0, 0, 0.05f);
+                jetSki->setRiderStateFunc(jetSki, 0);
+            }
+        }
+    }
+}
+
+void RiderUpdateRetireMaybe(JetSki* jetSki, s32 playerId) {
+    s32 skeleton;
+    RiderAnim anim;
+
+    anim = jetSki->anim;
+    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
+    if (anim == ANIM_RETIRE && jetSki->animFrame == lbl_802BCD20[jetSki->character][17]) {
+        PlayRetireSplashEffect(playerId, 1.0f);
+    }
+    anim = jetSki->anim;
+    if (anim == ANIM_RETIRE && jetSki->animFrame >= RIDER_ANIM_LAST_FRAME(skeleton, anim) - 2) {
+        jetSki->getUpHoldTimerMaybe = -1;
+    }
+}
+
+void RiderStartPoseAnimFrame(JetSki* jetSki, s32 playerId, s32 frame) {
+    if (RaceControlModeMaybe == 2 || RaceControlModeMaybe == 3) {
+        jetSki->animFrame = frame;
+    }
+}
+
+void RiderIdleAnimFrame(JetSki* jetSki, s32 playerId, s32 frame) {
+    if (jetSki->input.held || jetSki->input.stickX > 12 || jetSki->input.stickX < -12 || jetSki->input.stickY > 12 ||
+        jetSki->input.stickY < -12) {
+        SetRiderAnim(playerId, ANIM_REGULAR, 0, 0, 0.2f);
+        jetSki->setRiderStateFunc(jetSki, 0);
+    }
+    jetSki->animFrame = frame;
+}
+
+void RiderStuntAnimFrame(JetSki* jetSki, s32 playerId, s32 frame) {
+    volatile s32 hold;
+    s32 skeleton;
+    RiderAnim anim;
+    RiderJoint* joint;
+
+    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
+    AwardStuntTurboMaybe(jetSki, playerId, jetSki->anim, frame);
+    anim = jetSki->anim;
+    if (frame >= JETSKI_ANIM_LAST_FRAME(jetSki, skeleton, anim) - 1) {
+        jetSki->crouchFrames = 0;
+        jetSki->crouchBlend = 0.0f;
+    }
+    if (jetSki->anim == ANIM_STANDING) {
+        if (frame == lbl_802BCD20[jetSki->character][10]) {
+            jetSki->animFrame = frame;
+            for (joint = &jetSki->riderJoints[JOINT_RIGHT_TOE]; joint >= jetSki->riderJoints; joint--) {
+                joint->mode = 1;
+            }
+            jetSki->simulateHandlebar = TRUE;
+            jetSki->riderJoints[JOINT_LEFT_FINGERS].mode = 2;
+            jetSki->riderJoints[JOINT_RIGHT_FINGERS].mode = 3;
+            jetSki->riderJoints[JOINT_RIGHT_TOE].mode = 0;
+            jetSki->riderJoints[JOINT_RIGHT_ANKLE].mode = 0;
+            jetSki->riderJoints[JOINT_LEFT_TOE].mode = 0;
+            jetSki->riderJoints[JOINT_LEFT_ANKLE].mode = 0;
+            jetSki->riderJoints[JOINT_LEFT_WRIST].mode = 0;
+            jetSki->riderJoints[JOINT_RIGHT_WRIST].mode = 0;
+        } else if (frame == lbl_802BCD20[jetSki->character][10] + 1) {
+            if (RaceContexts[playerId].raceFinished || RaceContexts[playerId].retireStatus) {
+                jetSki->animFrame = frame;
+            } else if (jetSki->input.stickY < 35) {
+                jetSki->simulateHandlebar = FALSE;
+                for (joint = &jetSki->riderJoints[JOINT_RIGHT_TOE]; joint >= jetSki->riderJoints; joint--) {
+                    joint->mode = 0;
+                }
+                if (jetSki->input.stickY < -35) {
+                    jetSki->animFrame = lbl_802BCD20[jetSki->character][12];
+                    AddTurboMeter(playerId, 3);
+                } else {
+                    jetSki->animFrame = frame;
+                }
+            }
+        } else {
+            jetSki->animFrame = frame;
+        }
+    } else if (jetSki->anim == ANIM_BACKWARDS) {
+        if (frame == lbl_802BCD20[jetSki->character][3]) {
+            if (jetSki->stickDirPrevMask & 4) {
+                jetSki->animFrame = frame;
+            } else {
+                jetSki->animFrame = lbl_802BCD20[jetSki->character][5] + 1;
+            }
+        } else if (frame == lbl_802BCD20[jetSki->character][4] + 1) {
+            if (jetSki->input.stickY > -35 || RaceContexts[playerId].raceFinished ||
+                RaceContexts[playerId].retireStatus) {
+                jetSki->animFrame = frame;
+            }
+        } else {
+            jetSki->animFrame = frame;
+        }
+    } else if (jetSki->anim == ANIM_HANDSTAND) {
+        if (frame == lbl_802BCD20[jetSki->character][1]) {
+            jetSki->animFrame = frame;
+        } else if (frame == lbl_802BCD20[jetSki->character][1] + 1) {
+            if (jetSki->input.stickY < 35 || RaceContexts[playerId].raceFinished ||
+                RaceContexts[playerId].retireStatus) {
+                jetSki->animFrame = frame;
+            }
+        } else {
+            jetSki->animFrame = frame;
+        }
+    } else if (jetSki->anim == ANIM_COWBOY) {
+        hold = ((frame == lbl_802BCD20[jetSki->character][14] + 1 && jetSki->input.stickY > 35) &&
+                !RaceContexts[playerId].raceFinished) &&
+               !RaceContexts[playerId].retireStatus;
+        if (hold) {
+            jetSki->animFrame = frame - 1;
+        } else {
+            jetSki->animFrame = frame;
+        }
+    } else if (jetSki->anim == ANIM_FLIP_SUB) {
+        hold = ((frame == lbl_802BCD20[jetSki->character][16] + 1 && jetSki->input.stickY < -35) &&
+                !RaceContexts[playerId].raceFinished) &&
+               !RaceContexts[playerId].retireStatus;
+        if (hold) {
+            jetSki->animFrame = frame - 1;
+        } else {
+            jetSki->animFrame = frame;
+        }
+    } else if (jetSki->anim == ANIM_BULLET) {
+        hold = ((frame == lbl_802BCD20[jetSki->character][15] + 1 && jetSki->input.stickY > 35) &&
+                !RaceContexts[playerId].raceFinished) &&
+               !RaceContexts[playerId].retireStatus;
+        if (hold) {
+            jetSki->animFrame = frame - 1;
+        } else {
+            jetSki->animFrame = frame;
+        }
+    } else if (hold = jetSki->anim == ANIM_HEEL_CLICKER || jetSki->anim == ANIM_SUPERMAN ||
+                      jetSki->anim == ANIM_LEFT_CANCAN || jetSki->anim == ANIM_RIGHT_CANCAN ||
+                      jetSki->anim == ANIM_NACNAC) {
+        jetSki->animFrame = frame;
+        anim = jetSki->anim;
+        if (jetSki->animFrame >= RIDER_ANIM_LAST_FRAME(skeleton, anim)) {
+            jetSki->capsizeTimerMaybe = 0;
+        }
+    } else if (jetSki->anim == ANIM_CELEBRATE_SMALL) {
+        jetSki->animFrame = frame;
+        anim = jetSki->anim;
+        if (jetSki->animFrame >= RIDER_ANIM_LAST_FRAME(skeleton, anim)) {
+            jetSki->capsizeTimerMaybe = 0;
+        }
+        if (jetSki->sideSlipMaybe > lbl_80692FCC || (jetSki->sideSlipMaybe < -lbl_80692FCC && frame > 7)) {
+            SetRiderAnim(playerId, ANIM_REGULAR, 0, 0, 0.2f);
+            jetSki->setRiderStateFunc(jetSki, 0);
+        }
+    }
+}
+
+void RiderGetUpAnimFrame(JetSki* jetSki, s32 playerId, s32 frame) {
+    volatile s8 done;
+    s32 state;
+    int i;
+    HullPoint* point;
+    f32* factor;
+
+    state = jetSki->riderState;
+    if (done = (state == 17 && frame >= lbl_802BCD20[jetSki->character][9]) ||
+               (state == 1 && frame >= lbl_802BCD20[jetSki->character][7])) {
+        SetRiderAnim(playerId, ANIM_REGULAR, 0, 0, 0.05f);
+        jetSki->setRiderStateFunc(jetSki, 0);
+        jetSki->fallenRecoveryCounter = -1;
+        return;
+    }
+    if (done = (state == 17 && frame >= lbl_802BCD20[jetSki->character][8]) ||
+               (state == 1 && frame >= lbl_802BCD20[jetSki->character][6]) ||
+               (!(jetSki->input.stickX <= 12 && jetSki->input.stickX >= -12) && !(jetSki->input.held & PAD_BUTTON_A))) {
+        jetSki->sideSlipAvg.writeIdx = 0;
+        jetSki->sideSlipAvg.avg = 0.0f;
+        for (i = 0; i < 30; i++) {
+            jetSki->sideSlipAvg.samples[i] = 0.0f;
+        }
+        if (jetSki->hullStationFactorsModifiedMaybe) {
+            for (point = &jetSki->hullPoints[11], factor = &jetSki->baseStationFactorsMaybe[11];
+                 point >= jetSki->hullPoints; point--, factor--) {
+                point->stationFactorMaybe = *factor;
+            }
+            jetSki->hullStationFactorsModifiedMaybe = 0;
+        }
+    }
+    if ((jetSki->input.pressed | jetSki->input.released) & PAD_BUTTON_A) {
+        jetSki->fallenRecoveryCounter = lbl_8016F8D0[jetSki->character];
+    }
+    jetSki->animFrame = frame;
+    if ((jetSki->anim == ANIM_GET_UP_FAST && jetSki->animFrame < lbl_802BCD20[jetSki->character][6]) ||
+        (jetSki->anim == ANIM_GET_UP_STRUGGLE && jetSki->animFrame < lbl_802BCD20[jetSki->character][8])) {
+        if (jetSki->fallenRecoveryCounter > 0) {
+            jetSki->animFrame++;
+            jetSki->fallenRecoveryCounter--;
+        } else {
+            jetSki->fallenRecoveryCounter *= -1;
+        }
+    }
+    jetSki->speedLurchPhaseMaybe = 0;
+}
+
+void RiderLoopingAnimFrame(JetSki* jetSki, s32 playerId, s32 frame) {
+    s16* list;
+    s32 i;
+
+    jetSki->animFrame = frame;
+    list = lbl_802BCD10[jetSki->anim - ANIM_UNUSED_26];
+    for (i = 1; list[i] != 0; i += 3) {
+        if (jetSki->animFrame == list[i + 1]) {
+            if (++jetSki->animLoopRepeatCount == list[i + 2]) {
+                jetSki->animLoopRepeatCount = 0;
+            } else {
+                jetSki->animFrame = list[i] - 1;
+            }
+            return;
+        }
+    }
+}
+
+void RiderHeelClickerAnimFrame(JetSki* jetSki, s32 playerId, s32 frame) {
+    RiderAnim anim;
+    s32 skeleton;
+
+    anim = jetSki->anim;
+    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
+    switch (anim) {
+    case ANIM_HEEL_CLICKER:
+        AwardStuntTurboMaybe(jetSki, playerId, anim, frame);
+        jetSki->animFrame = frame;
+        anim = jetSki->anim;
+        if (jetSki->animFrame >= RIDER_ANIM_LAST_FRAME(skeleton, anim)) {
+            jetSki->capsizeTimerMaybe = 0;
+        }
+        break;
+    }
+}
+
+void RiderOvertakeWaveAnimFrame(JetSki* jetSki, s32 playerId, s32 frame) {
+    s32 skeleton;
+    RiderAnim anim;
+
+    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
+    jetSki->animFrame = frame;
+    anim = jetSki->anim;
+    if (jetSki->animFrame >= JETSKI_ANIM_LAST_FRAME(jetSki, skeleton, anim)) {
+        jetSki->overtakeWaveState = 0;
+    }
+    if (jetSki->sideSlipMaybe > lbl_80692FD0 || jetSki->sideSlipMaybe < -lbl_80692FD0 ||
+        jetSki->numSubmergedHullPoints <= 0) {
+        SetRiderAnim(playerId, ANIM_REGULAR, 0, 0, 0.2f);
+        jetSki->setRiderStateFunc(jetSki, 0);
+    }
+}
+
+void RiderDodgeAnimFrame(JetSki* jetSki, s32 playerId, s32 frame) {
+    s32 skeleton;
+    RiderAnim anim;
+
+    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
+    jetSki->animFrame = frame;
+    anim = jetSki->anim;
+    if (jetSki->animFrame >= JETSKI_ANIM_LAST_FRAME(jetSki, skeleton, anim)) {
+        jetSki->dodgeAnimState = 0;
+    }
+    if (jetSki->sideSlipMaybe > lbl_80692FD4 || jetSki->sideSlipMaybe < -lbl_80692FD4 ||
+        jetSki->numSubmergedHullPoints <= 0) {
+        SetRiderAnim(playerId, ANIM_REGULAR, 0, 0, 0.2f);
+        jetSki->setRiderStateFunc(jetSki, 0);
+    }
+}
+
+void RiderChampIntroAnimFrameMaybe_80076220(JetSki* jetSki, s32 playerId, s32 frame) {
+    s32 skeleton;
+    RiderAnim anim;
+
+    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
+    jetSki->animFrame = frame;
+    if (frame == lbl_802BCD20[jetSki->character][19] && jetSki->nextAnim < 0) {
+        if (-jetSki->nextAnim < 1) {
+            jetSki->nextAnim--;
+        } else {
+            jetSki->nextAnim = ANIM_GET_UP_FAST;
+        }
+        jetSki->animFrame = 0;
+        return;
+    }
+    anim = jetSki->anim;
+    if (jetSki->animFrame >= JETSKI_ANIM_LAST_FRAME(jetSki, skeleton, anim) || RaceControlModeMaybe == 3) {
+        if (!jetSki->dolphinMode) {
+            SetRiderAnim(playerId, ANIM_GET_UP_FAST, lbl_802BCD20[jetSki->character][6], 0, 1.0f);
+            jetSki->setRiderStateFunc(jetSki, 5);
+        } else {
+            SetRiderAnim(playerId, ANIM_REGULAR, 0, 0, 1.0f);
+            jetSki->setRiderStateFunc(jetSki, 0);
         }
     }
 }
