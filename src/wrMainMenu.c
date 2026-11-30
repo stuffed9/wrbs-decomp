@@ -3848,46 +3848,45 @@ void DrawMultiplayerCharSelectPickPanel(s32 port) {
     }
 }
 
-// TODO: the original builds the pooled .data base (CharacterStatBarValues) in the prologue, scheduled differently
-// from ours, and its frame is 8 bytes bigger.
+// TODO: two differences left (65 masked wrong lines, 26 of them r1 offsets). The swatch x steps by 20 in a
+// register: the original starts it with a plain load of xs[port], ours with xs[port] + i * 20 (`mulli` on i = 0),
+// because the IR optimizer propagates i = 0 into the start of the i * 4 color offset but not into this one.
+// `x = xs[port] + i * 20;` at the top of the body starts it right, but its copy into the named x stays and the two
+// steps swap. The original also has 12 more bytes between port and ys (frame 0x90, ours 0x88).
+// Named JetSki pointers and x (the earlier source) gave 88 lines: mwcc_explain numbered them as temps.
 void DrawMultiplayerCustomColorSwatches(s32 port) {
     s32 xs[4] = { 194, 504, 194, 504 };
     s32 ys[4] = { 142, 142, 322, 322 };
-    JetSki* snapshot = &JetSkisMenuSnapshot[port];
-    JetSki* jetski = &JetSkis[port];
-    s32 x = xs[port];
-    s32 y = ys[port];
     s32 i;
     f32 scale;
 
     for (i = 0; i < 4; i++) {
-        if (i == jetski->customColorIdx) {
+        if (i == JetSkis[port].customColorIdx) {
             CurrentMenuSpritePtr->descriptor = 27;
             if (MultiplayerCharSelectUseSnapshot != 0) {
-                CurrentMenuSpritePtr->color1 = CustomColorSwatchColors[snapshot->character][i];
+                CurrentMenuSpritePtr->color1 = CustomColorSwatchColors[JetSkisMenuSnapshot[port].character][i];
             } else {
-                CurrentMenuSpritePtr->color1 = CustomColorSwatchColors[jetski->character][i];
+                CurrentMenuSpritePtr->color1 = CustomColorSwatchColors[JetSkis[port].character][i];
             }
             if (MultiplayerCustomizeCursorRow[port] == 0) {
                 if (MultiplayerCharSelectPlayerState[port] < 2) {
                     scale = 0.7f + 0.3f * MenuArrowTransparencyVal;
-                    DrawSpriteScaledCenteredTinted(CurrentMenuSpritePtr, x, y, scale, scale);
+                    DrawSpriteScaledCenteredTinted(CurrentMenuSpritePtr, xs[port] + i * 20, ys[port], scale, scale);
                 } else {
-                    DrawSpriteTinted(CurrentMenuSpritePtr, x, y);
+                    DrawSpriteTinted(CurrentMenuSpritePtr, xs[port] + i * 20, ys[port]);
                 }
             } else {
-                DrawSpriteTinted(CurrentMenuSpritePtr, x, y);
+                DrawSpriteTinted(CurrentMenuSpritePtr, xs[port] + i * 20, ys[port]);
             }
         } else {
             CurrentMenuSpritePtr->descriptor = 27;
             if (MultiplayerCharSelectUseSnapshot != 0) {
-                CurrentMenuSpritePtr->color1 = CustomColorSwatchColors[snapshot->character][i];
+                CurrentMenuSpritePtr->color1 = CustomColorSwatchColors[JetSkisMenuSnapshot[port].character][i];
             } else {
-                CurrentMenuSpritePtr->color1 = CustomColorSwatchColors[jetski->character][i];
+                CurrentMenuSpritePtr->color1 = CustomColorSwatchColors[JetSkis[port].character][i];
             }
-            DrawSpriteScaledCenteredTinted(CurrentMenuSpritePtr, x, y, 0.7f, 0.7f);
+            DrawSpriteScaledCenteredTinted(CurrentMenuSpritePtr, xs[port] + i * 20, ys[port], 0.7f, 0.7f);
         }
-        x += 20;
     }
 }
 
@@ -7430,10 +7429,17 @@ void UpdateButtonBitmasks(void) {
     }
 }
 
-// TODO: frame-only: the original's frame is 8 bytes bigger, and the 8 bytes are at the bottom, below the two
-// GXColor argument copies (0x10/0x14, ours 0x8/0xC). PAD_STACK(8) at the top, in the music blocks or in the
-// OSPanic block puts them above the copies; a second GXColor local, a size local, inline helpers for
-// the music track or the allocation did not help.
+// The track of the character's theme, or the sound test's when its cheat is on.
+// fabricated: its parameter and result temps are the 8 bytes at the bottom of InitCourseMenu's frame
+static inline s32 CharacterMusicTrack(s32 character) {
+    s32 track = character + 0x10;
+
+    if (SoundTestCheatEnabled) {
+        track = 0xF;
+    }
+    return track;
+}
+
 void InitCourseMenu(void) {
     GXColor black = { 0, 0, 0, 0xFF };
     s32 track;
@@ -7455,14 +7461,12 @@ void InitCourseMenu(void) {
         OSPanic("wrMainMenu.c", 13626, "sInitCourseMenu: error, cannot allocate memory for the frame buffer copy\n");
     }
     GXInitTexObj(&lbl_8062D0C4, FrameBufCopy, 389, 279, GX_TF_RGB565, GX_CLAMP, GX_CLAMP, GX_FALSE);
-    if (GetPlayingMusicFileIdx() != 0x28 || GameKind.kind != 0) {
+    track = GetPlayingMusicFileIdx();
+    if (track != 0x28 || GameKind.kind != 0) {
         if (GameKind.numPlayers > 1 || CurrentMenu == 0) {
             PlayMusicStream(MenuMusicTrackIdMaybe, -1, 0, 1);
         } else {
-            track = JetSkis[0].character + 0x10;
-            if (SoundTestCheatEnabled) {
-                track = 0xF;
-            }
+            track = CharacterMusicTrack(JetSkis[0].character);
             PlayMusicStream(track, -1, 0, 1);
         }
     }
