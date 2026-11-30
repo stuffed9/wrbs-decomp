@@ -17,6 +17,10 @@ byte-identical to the real compiler's, and summarises its report for one functio
   the source line of each; else the two values whose numbers exchanged would. This is a hypothesis about the source
   (computed earlier or later, kept in a named local or not), not a prediction: the source change that creates the
   values in that order can also change the code,
+- then force: whether reordering the nodes that claim callee-saved registers gives the original's (EXACT: only the
+  colouring order is wrong, look for a renumbering), and the graph edits that give fewer wrong registers on their
+  own: a merged copy's value dropped, a degree one higher or lower, an edge removed (from mwcc-tools' trace.force
+  and trace.search, see mwcc_colouring.py),
 - the register copies (mr/fmr) that the compiler kept, and why it couldn't merge them,
 - the frame: our size against the original's, and each stack slot with its owner and offset.
 
@@ -31,6 +35,7 @@ With --diff it prints instead the asm diff against the original, each of our ins
 of the statement that generated it, for structural differences: which statement to rewrite.
 
 usage: mwcc_explain.py <unit> <function> [--ir N] [--section NAME | --sections] [--no-solve] [--exhaustive]
+                       [--edits K,...] [--replay EDITS]
        mwcc_explain.py <unit> <function> --diff [N] [--frame]
        mwcc_explain.py --build | --verify
   --diff [N]    the annotated diff, with N lines of context (default 2), registers, symbols and r1 offsets masked;
@@ -40,9 +45,13 @@ usage: mwcc_explain.py <unit> <function> [--ir N] [--section NAME | --sections] 
   --ir N        0: no IR; 1 (default): IR optimizer messages and statement trees; 2: also the IR after every pass
   --section S   print the report sections whose title contains S (e.g. "REGISTER COLORING", "STATEMENTS", "FRAME")
   --sections    list the report's sections
-  --no-solve    skip the declaration order and creation order searches
+  --no-solve    skip the declaration order, force, creation order and graph edit searches
   --exhaustive  try every order up to 10! (default 9!, about 13 s); above that the search moves one declaration at
                 a time from the current order (a beam search), which can miss an answer
+  --edits K,... the graph edit kinds tried (default drop,degree,unlink; also neighbours, link)
+  --replay E    instead of the searches, replay the colouring with these graph edits and print the registers they
+                change: "move r97 after r33; order r40 r35 r36; drop r245; degree r35 1; neighbours r35 1;
+                unlink r40 r41; link r40 r41" (numbers as the summary gives them)
   --build       build the explain compiler in WSL (../refs/mwcc-stuffed9/tools/wsl_build.sh) and copy it here
   --verify      compile every GC/1.2.5 unit with it and with the real compiler, reporting every function, and
                 check that the objects are identical (about 10 s): run it after every change to the fork
@@ -502,6 +511,115 @@ def solve_declarations(cls_name, cls, graphs, named, target, structure, exhausti
     return "none"
 
 
+def describe(cls_name, g, x, defs, def_lines):
+    """A vreg with its object, the instruction that first sets it and that instruction's line."""
+    if x in g.nodes:
+        name = g.nodes[x][0]
+    elif x in g.phys:
+        name = f"coalesced into {cls_name}{g.phys[x]}"
+    else:
+        name = "?"
+    what = defs.get((cls_name, x))
+    at = f" line {def_lines[(cls_name, x)]}" if (cls_name, x) in def_lines else ""
+    return f"{cls_name}{x} [{name}]" + (f" `{what}`{at}" if what else "")
+
+
+def solve_force(cls_name, g, target):
+    """mwcc-tools' trace.force: whether reordering the nodes that claim callee-saved registers gives the target."""
+    target = {v: r for v, r in target.items() if v in g.nodes}
+    if not any(r >= mwcc_colouring.FLOOR for r in target.values()):
+        return None
+    exact, wrong, _ = mwcc_colouring.force(g, target)
+    print(f"\n  force ({cls_name}): the nodes that hold callee-saved registers in the original put in the colouring"
+          " order by those registers, highest first:")
+    if exact:
+        print("    EXACT: the graph can give every register, only the colouring order is wrong: look for a"
+              " renumbering (a declaration or creation order) or a degree that changes a node's simplify pass")
+    else:
+        saved = [v for v in wrong if target[v] >= mwcc_colouring.FLOOR]
+        lst = ", ".join(f"{cls_name}{v}" for v in wrong[:8]) + (" ..." if len(wrong) > 8 else "")
+        now = len(mwcc_colouring.wrong_with(g, target) or ())
+        print(f"    not exact: {len(wrong)} of the {now} wrong now stay wrong ({lst}; {len(saved)} of them callee-saved"
+              " in the original):"
+              " no order of these claims gives the registers, so the graph itself probably differs (a value that"
+              " lives longer or shorter, or is or isn't a value of its own); a renumbering that changes the simplify"
+              " passes still can, rarely")
+        if not saved:
+            print("    every callee-saved register comes right: only volatile ones are left, which the claims don't"
+                  " decide")
+    return exact
+
+
+EDIT_HINTS = {
+    "drop": "the original has no such value: the copy the compiler merged it through isn't there (an expression"
+            " written where it is used, or `x ? 1 : 0` where we compute `x != 0`)",
+    "degree+": "one more neighbour: another value live beside it (a value of its own, or a use later)",
+    "degree-": "one neighbour fewer: a value beside it gone, or set after it ends (a definition split or later)",
+    "neighbours": "it lives longer: its last use later (a statement after it moved before it)",
+    "unlink": "these two not live at the same time: one's last use before the other is set (statement order, or a"
+              " value read again instead of kept)",
+    "link": "these two live at the same time: one used later, or the other set earlier",
+}
+
+
+def solve_graph_edits(cls_name, g, target, defs, def_lines, kinds):
+    """mwcc-tools' single graph edits (trace.search's first step): each one tried alone on the replay."""
+    target = {v: r for v, r in target.items() if v in g.nodes}
+    base = mwcc_colouring.wrong_with(g, target)
+    if not base:
+        return
+    found = mwcc_colouring.edit_search(g, target, kinds)
+    tried = len(mwcc_colouring.candidate_edits(g, target, kinds))
+    print(f"\n  graph edits ({cls_name}, {', '.join(kinds)}): {tried} tried alone, {len(found)} leave fewer than the"
+          f" {len(base)} wrong now")
+    if not found:
+        more = [k for k in mwcc_colouring.KINDS if k not in kinds]
+        if more:
+            print(f"    --edits {','.join(mwcc_colouring.KINDS)} also tries {', '.join(more)}")
+        return
+    exact = [ew for ew in found if not ew[1]]
+    shown = exact[:6] if exact else found[:6]
+    if exact:
+        print(f"    {len(exact)} give every register on their own:")
+    for e, w in shown:
+        key = e[0] + ("+" if e[0] == "degree" and e[2] > 0 else "-" if e[0] == "degree" else "")
+        left = "every register" if not w else f"{len(w)} wrong"
+        print(f"    {mwcc_colouring.show_edit(e, cls_name)}: {left}")
+        for x in e[1:]:
+            if isinstance(x, int) and x >= 32:
+                print(f"      {describe(cls_name, g, x, defs, def_lines)}")
+        print(f"      {EDIT_HINTS[key]}")
+    print("    a hypothesis about the graph, not about the source: check it with --replay, then find a rewrite that"
+          " does it and compile it")
+
+
+def replay_edits(cls_name, g, target, edits, defs, def_lines):
+    """mwcc-tools' trace.replay: the registers that the edits change, and how many stay wrong."""
+    target = {v: r for v, r in target.items() if v in g.nodes}
+    print(f"\n  replay ({cls_name}): {'; '.join(mwcc_colouring.show_edit(e, cls_name) for e in edits)}")
+    try:
+        before = mwcc_colouring.simulate(g)[0]
+        after = mwcc_colouring.simulate(g, edits=edits)[0]
+    except (ValueError, IndexError, KeyError) as e:
+        print(f"    can't apply: {e}")
+        return
+    spilled = [v for v, c in after.items() if c is None and v in g.nodes]
+    if spilled:
+        print(f"    a node spills ({cls_name}{spilled[0]}): the replay can't predict that")
+        return
+    dropped = {e[1] for e in edits if e[0] == "drop"}
+    w0 = [v for v, r in target.items() if before.get(v) != r]
+    w1 = [v for v, r in target.items() if v not in dropped and after.get(v) != r]
+    print(f"    wrong: {len(w0)} -> {len(w1)}" + ("  (every register)" if not w1 else ""))
+    for v in sorted(g.nodes, key=lambda v: (before.get(v) is None, before.get(v) or 0)):
+        if v >= 32 and before.get(v) != after.get(v):
+            want = f", original {cls_name}{target[v]}" if v in target else ""
+            mark = "  right" if v in target and after.get(v) == target[v] else \
+                "  wrong" if v in target and before.get(v) == target[v] else ""
+            print(f"    {describe(cls_name, g, v, defs, def_lines)}: {cls_name}{before.get(v)} -> "
+                  f"{cls_name}{after.get(v)}{want}{mark}")
+
+
 def solve_creation_order(cls_name, cls, g, target, numbers, defs, def_lines):
     """When no declaration order works: which single value, numbered elsewhere, gives every register."""
     target = {v: r for v, r in target.items() if v in g.nodes}
@@ -530,9 +648,7 @@ def solve_creation_order(cls_name, cls, g, target, numbers, defs, def_lines):
         return g.nodes[x][0] if x in g.nodes else "?"
 
     def desc(x):
-        what = defs.get((cls_name, x))
-        at = f" line {def_lines[(cls_name, x)]}" if (cls_name, x) in def_lines else ""
-        return f"{cls_name}{x} [{name(x)}]" + (f" `{what}`{at}" if what else "")
+        return describe(cls_name, g, x, defs, def_lines)
 
     def bound(others, i, step):
         """The nearest value with a description from others[i] going in step's direction."""
@@ -950,7 +1066,7 @@ def main():
             sys.exit(f"{EXE} not found: run `mwcc_explain.py --build` first")
         return verify()
     opts = {}
-    for name in ("--ir", "--section"):
+    for name in ("--ir", "--section", "--edits", "--replay"):
         if name in argv:
             i = argv.index(name)
             opts[name] = argv[i + 1]
@@ -966,6 +1082,16 @@ def main():
     if len(argv) != 2:
         sys.exit(__doc__)
     unit, fn = argv
+    kinds = tuple(k for k in opts.get("--edits", ",".join(mwcc_colouring.DEFAULT_KINDS)).split(",") if k)
+    if set(kinds) - set(mwcc_colouring.KINDS):
+        sys.exit(f"--edits: unknown kinds {', '.join(set(kinds) - set(mwcc_colouring.KINDS))}"
+                 f" (the kinds: {', '.join(mwcc_colouring.KINDS)})")
+    replay = None
+    if "--replay" in opts:
+        try:
+            replay = mwcc_colouring.parse_edits(opts["--replay"])
+        except ValueError as e:
+            sys.exit(f"--replay: {e}")
     ensure_compiler()
 
     rule, src, cflags = ninja_statement(unit)
@@ -1109,11 +1235,25 @@ def main():
                 mark = "" if ours == orig or orig == "?" else "   <- differs"
                 print(f"    {cls_name}{v:<4} {n:<20} coloured {where:<5} {how.get(rv, ''):<40} ours {ours:<4}"
                       f" original {orig}{mark}")
+        if replay and replay[0] == cls_name:
+            gs = replays.get(cls_name, [])
+            if len(gs) != 1 or mwcc_colouring.check_replay(gs[0]):
+                print(f"\n  replay ({cls_name}): skipped, the replay doesn't reproduce this colouring (a spill, or"
+                      " an old explain compiler)")
+            else:
+                replay_edits(cls_name, gs[0], target, replay[1], defs, def_lines)
+            replay = None
+            continue
         if "--no-solve" not in flags:
             verdict = solve_declarations(cls_name, cls, replays.get(cls_name, []), named, target, structure,
                                          "--exhaustive" in flags, source_blocks(unit, fn, named))
             if verdict == "none":
-                solve_creation_order(cls_name, cls, replays[cls_name][0], target, numbers, defs, def_lines)
+                g = replays[cls_name][0]
+                solve_force(cls_name, g, target)
+                solve_creation_order(cls_name, cls, g, target, numbers, defs, def_lines)
+                solve_graph_edits(cls_name, g, target, defs, def_lines, kinds)
+    if replay:
+        print(f"\nreplay: no {replay[0]} register differs from the original's in this function")
     if fixed:
         print("\nregisters that differ on fixed (non-virtual) registers or instructions made after colouring:")
         print("  " + ", ".join(f"{c}{u}->{c}{o} x{n}" for (c, u, o), n in fixed.most_common(12)))

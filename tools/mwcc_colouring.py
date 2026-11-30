@@ -11,6 +11,11 @@ dumped graph with the locals renumbered predicts the registers of any declaratio
 
 The prediction holds when the class needs one colouring round (no spill code was inserted), and as long as
 nothing before colouring depends on the order of the locals (check the result by compiling it).
+
+The graph edits (a value dropped, a degree or an edge changed, values renumbered), force and the single edit search
+are ported from mwcc-tools' trace.replay, trace.force and the first step of trace.search (refs/mwcc-tools,
+crates/mwcc-trace/src/colouring.rs and colouring/search.rs), whose oracle has no GC/1.2.5. Unlike a declaration
+order, an edit is a hypothesis about the graph, not a prediction about a source.
 """
 import itertools
 import math
@@ -98,9 +103,103 @@ def register_numbers(sections):
     return []
 
 
-def simulate(g, ren=None, explain=False):
-    """Colour g with the virtual registers renamed by ren (old -> new). Returns ({old vreg: register or None},
-    [old vregs in colouring order], {old vreg: how it got its place} if explain)."""
+FLOOR = 14     # the lowest callee-saved register (r14, f14): select claims them from r31 down
+
+
+# --- graph edits -----------------------------------------------------------------------------------------------
+# A hypothesis about the source, as a change of the graph (after mwcc-tools' trace.replay, refs/mwcc-tools,
+# crates/mwcc-trace/src/colouring.rs). Each is a tuple, the vregs by their current numbers:
+#   ("move", v, "before"|"after", w)  v numbered just before or after w, the values between shifting by one
+#   ("order", [v, ...])               these values numbered in this order: the fewest move, each just after the one
+#                                     before it in the list, as their declarations would
+#   ("drop", v)                       v gone: removed from its neighbours' lists, each one's degree one lower
+#   ("degree", v, d)                  v's degree changed by d (decides the simplify pass, not the colours taken)
+#   ("neighbours", v, d)              the degree of each of v's virtual neighbours changed by d: v lives longer
+#   ("unlink", a, b), ("link", a, b)  the edge between a and b removed or added, both degrees changed by one
+# The degree edits change the degree even where the edge is absent or already there, as mwcc-tools does.
+
+def _increasing_kept(order):
+    """The values of order that stay when it is renumbered: a longest run whose numbers increase."""
+    best = []
+    for k, v in enumerate(order):
+        run = max((best[j] for j in range(k) if order[j] < v), key=len, default=[])
+        best.append(run + [k])
+    return {order[k] for k in max(best, key=len, default=[])}
+
+
+def edits_renaming(g, edits):
+    """The renumbering (old -> new) that the move and order edits make, over the numbers 32..count-1."""
+    if not any(e[0] in ("move", "order") for e in edits):
+        return None
+    slots = list(range(32, g.count))
+    seq = list(slots)
+    for e in edits:
+        if e[0] == "move":
+            _, v, side, w = e
+            if v == w:
+                raise ValueError("a value can't move relative to itself")
+            seq.remove(v)
+            seq.insert(seq.index(w) + (side == "after"), v)
+        elif e[0] == "order":
+            order = list(e[1])
+            if len(set(order)) != len(order):
+                raise ValueError("a value twice in an order")
+            stay = _increasing_kept(order)
+            anchor0 = next(v for v in order if v in stay)
+            for k, v in enumerate(order):
+                if v in stay:
+                    continue
+                seq.remove(v)
+                seq.insert(seq.index(order[k - 1]) + 1 if k else seq.index(anchor0), v)
+    return {old: new for old, new in zip(seq, slots) if old != new}
+
+
+def parse_edits(text):
+    """'move r97 after r33; degree r35 1; drop r245' -> (class, [edits])."""
+    edits, classes = [], set()
+    for part in filter(None, (p.strip() for p in text.split(";"))):
+        words = part.replace(",", " ").split()
+        kind, args = words[0], words[1:]
+
+        def vreg(w):
+            m = re.fullmatch(r"([rf])?(\d+)", w)
+            if not m:
+                raise ValueError(f"not a register: {w}")
+            if m.group(1):
+                classes.add(m.group(1))
+            return int(m.group(2))
+        if kind == "move" and len(args) == 3 and args[1] in ("before", "after"):
+            edits.append(("move", vreg(args[0]), args[1], vreg(args[2])))
+        elif kind == "order" and args:
+            edits.append(("order", [vreg(a) for a in args]))
+        elif kind == "drop" and len(args) == 1:
+            edits.append(("drop", vreg(args[0])))
+        elif kind in ("degree", "neighbours") and len(args) == 2:
+            edits.append((kind, vreg(args[0]), int(args[1])))
+        elif kind in ("unlink", "link") and len(args) == 2:
+            edits.append((kind, vreg(args[0]), vreg(args[1])))
+        else:
+            raise ValueError(f"can't read the edit `{part}`: move V before|after W, order V W ..., drop V,"
+                             " degree V D, neighbours V D, unlink A B, link A B")
+    if len(classes) > 1:
+        raise ValueError("the edits name registers of two classes")
+    return (classes.pop() if classes else "r"), edits
+
+
+def show_edit(e, cls="r"):
+    if e[0] == "move":
+        return f"move {cls}{e[1]} {e[2]} {cls}{e[3]}"
+    if e[0] == "order":
+        return "order " + " ".join(f"{cls}{v}" for v in e[1])
+    if e[0] == "drop":
+        return f"drop {cls}{e[1]}"
+    if e[0] in ("degree", "neighbours"):
+        return f"{e[0]} {cls}{e[1]} {e[2]:+d}"
+    return f"{e[0]} {cls}{e[1]} {cls}{e[2]}"
+
+
+def _state(g, ren=None, edits=None):
+    """The graph as arrays in the numbering of ren (old -> new), with the structural edits applied."""
     n = g.count
     back = list(range(n))
     if ren:
@@ -126,6 +225,71 @@ def simulate(g, ren=None, explain=False):
     for v in g.phys:
         if v not in g.nodes:
             active[rn(v)] = False   # coalesced: never simplified or coloured
+    for e in edits or ():
+        kind = e[0]
+        if kind == "drop":
+            if e[1] not in g.nodes and e[1] not in g.phys:
+                raise ValueError(f"drop: no node {e[1]}")
+            x = rn(e[1])
+            active[x] = False
+            for y in range(n):
+                if x in nbrs[y]:
+                    nbrs[y] = tuple(z for z in nbrs[y] if z != x)
+                    deg[y] -= 1
+        elif kind == "degree":
+            deg[rn(e[1])] += e[2]
+        elif kind == "neighbours":
+            for y in nbrs[rn(e[1])]:
+                if y >= 32 and active[y]:
+                    deg[y] += e[2]
+        elif kind in ("unlink", "link"):
+            a, b = rn(e[1]), rn(e[2])
+            for x, y in ((a, b), (b, a)):
+                if kind == "unlink":
+                    nbrs[x] = tuple(z for z in nbrs[x] if z != y)
+                    deg[x] -= 1
+                else:
+                    if y not in nbrs[x]:
+                        nbrs[x] += (y,)
+                    deg[x] += 1
+    return n, back, deg, nbrs, cost, active, phys
+
+
+def _select(g, n, nbrs, phys, order):
+    """SelectColors over order (new numbers, first coloured first): {new vreg: register or None}."""
+    phys = list(phys)
+    colours = g.mask
+    claims = iter(g.claims)
+    assign = {}
+    for v in order:
+        avail = colours
+        for x in nbrs[v]:
+            p = phys[x]
+            if 0 <= p < 32:
+                avail &= ~(1 << p)
+        if avail:
+            c = (avail & -avail).bit_length() - 1
+        else:
+            c = next(claims, None)
+            if c is not None:
+                colours |= 1 << c
+        if c is not None:
+            phys[v] = c
+        assign[v] = c
+    return assign
+
+
+def simulate(g, ren=None, explain=False, edits=None):
+    """Colour g with the virtual registers renamed by ren (old -> new), or by the graph edits (above). Returns
+    ({old vreg: register or None (spilled)}, [old vregs in colouring order], {old vreg: how it got its place} if
+    explain)."""
+    if edits:
+        moved = edits_renaming(g, edits)
+        if moved is not None:
+            if ren:
+                raise ValueError("both a renaming and move or order edits")
+            ren = moved
+    n, back, deg, nbrs, cost, active, phys = _state(g, ren, [e for e in edits or () if e[0] not in ("move", "order")])
     K = g.colours
     limit = g.spill_limit
     gone = [False] * n
@@ -176,27 +340,9 @@ def simulate(g, ren=None, explain=False):
             p += 1
             changed, remaining = sweep(f"after spill candidate {picks}, pass {p}")
 
-    colours = g.mask
-    claims = iter(g.claims)
-    assign = {}
-    order = []
-    for v in reversed(stack):
-        avail = colours
-        for x in nbrs[v]:
-            p = phys[x]
-            if 0 <= p < 32:
-                avail &= ~(1 << p)
-        if avail:
-            c = (avail & -avail).bit_length() - 1
-        else:
-            c = next(claims, None)
-            if c is not None:
-                colours |= 1 << c
-        if c is not None:
-            phys[v] = c
-        old = back[v]
-        assign[old] = c
-        order.append(old)
+    picked = _select(g, n, nbrs, phys, list(reversed(stack)))
+    assign = {back[v]: c for v, c in picked.items()}
+    order = [back[v] for v in reversed(stack)]
     if explain:
         return assign, order, {back[v]: h for v, h in how.items()}
     return assign, order, None
@@ -443,6 +589,96 @@ def interval_near(valid, k0):
         prev = k
     runs.append((start, prev))
     return min(runs, key=lambda r: 0 if r[0] <= k0 <= r[1] else min(abs(r[0] - k0), abs(r[1] - k0)))
+
+
+# --- force and graph edits (after mwcc-tools' trace.force and trace.search, crates/mwcc-trace/src/colouring) -------
+
+def wrong_with(g, target, edits=None):
+    """The target vregs coloured otherwise with the edits (a dropped vreg doesn't count), or None if a node spills."""
+    assign, _, _ = simulate(g, edits=edits)
+    if any(c is None for v, c in assign.items() if v in g.nodes):
+        return None
+    dropped = {e[1] for e in edits or () if e[0] == "drop"}
+    return [v for v, want in target.items() if v not in dropped and assign.get(v) != want]
+
+
+def force(g, target):
+    """Colour in the replayed colouring order, with the claimers (the first node in that order to hold each
+    callee-saved register of the target) put in their places ordered by that register, highest first: select
+    claims from r31 down in colouring order. Returns (exact, [vregs still wrong], {vreg: register}). Exact: the graph
+    can give the target, only the colouring order is wrong, so a renumbering (or a degree, which decides the
+    passes) is what to look for; otherwise the graph itself probably differs.
+
+    mwcc-tools' force reorders every node with a callee-saved target; that also moves the later nodes that only take
+    an already claimed register as the lowest free one, which then lose it: on the compiler's own colours it was not
+    exact in 16 of 209 colourings (six units), and with only the claimers moved it is in all."""
+    n, back, deg, nbrs, cost, active, phys = _state(g)
+    _, order, _ = simulate(g)
+    first = {}
+    for v in order:
+        if target.get(v, -1) >= FLOOR:
+            first.setdefault(target[v], v)
+    claimers = set(first.values())
+    ranked = iter(sorted(claimers, key=lambda v: -target[v]))
+    forced = [next(ranked) if v in claimers else v for v in order]
+    assign = _select(g, n, nbrs, phys, forced)
+    wrong = [v for v, want in target.items() if v in g.nodes and assign.get(v) != want]
+    spilled = any(c is None for c in assign.values())
+    return not wrong and not spilled, wrong, assign
+
+
+KINDS = ("drop", "degree", "unlink", "neighbours", "link")
+DEFAULT_KINDS = ("drop", "degree", "unlink")
+
+
+def candidate_edits(g, target, kinds=DEFAULT_KINDS):
+    """mwcc-tools' single graph edits: a coalesced node next to a wrong one dropped; a degree one higher or lower, or
+    (neighbours) a longer live range, for a node that is wrong or holds or should hold a callee-saved register; an
+    edge between a wrong node and such a node removed, or (link) added."""
+    base, _, _ = simulate(g)
+    wrong = [v for v, want in target.items() if v in g.nodes and base.get(v) != want]
+    movers = sorted(v for v in g.nodes if v >= 32 and (v in wrong or (base.get(v) or -1) >= FLOOR
+                                                      or target.get(v, -1) >= FLOOR))
+    mover_set = set(movers)
+    coalesced = {v for v in g.phys if v not in g.nodes}
+    edits = []
+    if "drop" in kinds:
+        near = sorted({n for v in wrong for n in g.nodes[v][3] if n in coalesced})
+        edits += [("drop", n) for n in near]
+    if "degree" in kinds:
+        for v in movers:
+            edits += [("degree", v, 1), ("degree", v, -1)]
+    if "neighbours" in kinds:
+        edits += [("neighbours", v, 1) for v in movers]
+    if "unlink" in kinds:
+        edits += [("unlink", min(v, n), max(v, n)) for v in wrong for n in g.nodes[v][3] if n in mover_set]
+    if "link" in kinds:
+        edits += [("link", min(v, n), max(v, n)) for v in wrong for n in movers
+                  if n != v and n not in g.nodes[v][3]]
+    return list(dict.fromkeys(edits))
+
+
+def _score_edits(edits):
+    g, target = _W["g"], _W["target"]
+    return [(e, wrong_with(g, target, [e])) for e in edits]
+
+
+def edit_search(g, target, kinds=DEFAULT_KINDS, jobs=None):
+    """Each candidate edit alone: [(edit, [vregs still wrong])] for those that leave fewer wrong, best first."""
+    base = wrong_with(g, target)
+    edits = candidate_edits(g, target, kinds)
+    jobs = jobs or min(24, os.cpu_count() or 4)
+    if len(edits) * len(g.nodes) < 20000:
+        _init_moves(g, target)
+        scored = _score_edits(edits)
+    else:
+        size = max(1, math.ceil(len(edits) / (jobs * 4)))
+        with ProcessPoolExecutor(jobs, initializer=_init_moves, initargs=(g, target)) as pool:
+            scored = [r for part in pool.map(_score_edits, [edits[i:i + size] for i in range(0, len(edits), size)])
+                      for r in part]
+    better = [(e, w) for e, w in scored if w is not None and len(w) < len(base)]
+    better.sort(key=lambda ew: (len(ew[1]), KINDS.index(ew[0][0])))
+    return better
 
 
 def _score_swaps(v):
