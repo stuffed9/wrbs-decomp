@@ -92,6 +92,32 @@ static void AudioVisualizerSetTexel(int x, int y, int color) {
     }
 }
 
+// fabricated names. The same with coordinates in 18.14 fixed point: written in the helper, (x >> 14) >> 3 is folded
+// to x >> 17 as in the original, which an `x >> 14` argument to the helpers above isn't.
+// TODO: both callers are 8 bytes of frame short with these (DrawSpectrumBars has a PAD_STACK for it), so the original
+// helpers probably had one more slot; an unused local, a texture or tilesX local and a split offset add none.
+static u8 AudioVisualizerGetTexelFx(s32 x, s32 y) {
+    int tileX = (x >> 14) >> 3;
+    int tileY = (y >> 14) >> 2;
+    int subX = (x >> 14) & 7;
+    int subY = (y >> 14) & 3;
+    int offset = (tileX + tileY * AudioVisualizerState->tilesX) << 5;
+    offset += (subY << 3) + subX;
+    return AudioVisualizerState->texture[offset];
+}
+
+static void AudioVisualizerSetTexelFx(s32 x, int y, int color) {
+    if (y >= 0 && y < AudioVisualizerState->height) {
+        int tileX = (x >> 14) >> 3;
+        int tileY = y >> 2;
+        int subX = (x >> 14) & 7;
+        int subY = y & 3;
+        int offset = (tileX + tileY * AudioVisualizerState->tilesX) << 5;
+        offset += (subY << 3) + subX;
+        AudioVisualizerState->texture[offset] = color;
+    }
+}
+
 // fabricated: the same loop in AudioVisualizerInit and three cases of AudioVisualizerUpdate; as an inline it explains
 // Init's frame and the scheduling of both.
 static inline void AudioVisualizerCopyTextureToWork(void) {
@@ -523,8 +549,11 @@ void AudioVisualizerDrawLine(s32 x0, s32 y0, s32 x1, s32 y1, s32 color, s32 colo
     }
 }
 
-// A y coordinate from a stereo sample, written like this for the two separate divisions in the asm
-#define SAMPLE_Y(h, sample) ((h) / 2 + (h) * (((sample).l + (sample).r) >> 9) / 2 / 64)
+// fabricated name. The y coordinate of a stereo sample, written like this for the two separate divisions in the asm;
+// as an inline it explains the frame of AudioVisualizerDrawWaveform.
+static s32 AudioVisualizerSampleY(StereoSample* sample) {
+    return AudioVisualizerState->height / 2 + AudioVisualizerState->height * ((sample->l + sample->r) >> 9) / 2 / 64;
+}
 
 void AudioVisualizerDrawWaveform(StereoSample* samples, s32 numSamples) {
     s32 endX = AudioVisualizerState->width << 14;
@@ -532,18 +561,17 @@ void AudioVisualizerDrawWaveform(StereoSample* samples, s32 numSamples) {
     s32 x;
     s32 stepX = endX / numSamples;
     s32 prevX = 0;
-    s32 prevY = SAMPLE_Y(AudioVisualizerState->height, samples[0]);
+    s32 prevY = AudioVisualizerSampleY(&samples[0]);
     s32 s;
     s32 stepS = 0x4000;
     s32 endS = numSamples << 14;
-    PAD_STACK(8);
 
     if (stepX < 0x4000) {
         stepS = endS / AudioVisualizerState->width;
         stepX = 0x4000;
     }
     for (x = stepX, s = stepS; s < endS && x < endX; x += stepX, s += stepS) {
-        s32 y = SAMPLE_Y(AudioVisualizerState->height, samples[s >> 14]);
+        s32 y = AudioVisualizerSampleY(&samples[s >> 14]);
         AudioVisualizerDrawLine(prevX >> 14, prevY, x >> 14, y, 0xFF, 0);
         prevX = x;
         prevY = y;
@@ -551,18 +579,17 @@ void AudioVisualizerDrawWaveform(StereoSample* samples, s32 numSamples) {
     DCStoreRange(AudioVisualizerState->texture, size);
 }
 
-// TODO: the frame is 8 too small (two unused s32 locals fill it: 53 lines, not kept). The original stores peak[1]-- and reads and bumps peak[2] and reads bar[1] (the
-// 0xFA test) through addi'd addresses; peaks[idx][k] at those sites changes nothing. SetTexel inlines with x >> 17
-// folded and the offset sum in another order; SetTexel without locals is worse here and in its other callers.
 void AudioVisualizerDrawSpectrumBars(StereoSample* samples, u8 (*peaks)[3], u8 (*bars)[2], s32 numSamples) {
-    s32 endS = numSamples << 14;
     s32 endX = AudioVisualizerState->width << 14;
+    s32 top;
     s32 size = AudioVisualizerState->textureSize;
-    s32 stepX = endX / numSamples;
-    s32 colorStep = 0x200000 / AudioVisualizerState->height;
-    s32 stepS = 0x4000;
     s32 x;
+    s32 stepX = endX / numSamples;
     s32 s;
+    s32 stepS = 0x4000;
+    s32 colorStep = 0x200000 / AudioVisualizerState->height;
+    s32 endS = numSamples << 14;
+    PAD_STACK(8);
 
     if (stepX < 0x4000) {
         stepS = endS / AudioVisualizerState->width;
@@ -572,54 +599,50 @@ void AudioVisualizerDrawSpectrumBars(StereoSample* samples, u8 (*peaks)[3], u8 (
     stepX *= 2;
     for (x = 0, s = stepS; s < endS && x < endX; x += stepX, s += stepS) {
         s32 idx = s >> 14;
-        s32 y = SAMPLE_Y(AudioVisualizerState->height, samples[idx]);
-        u8* bar;
-        u8* peak;
-        s32 top;
+        s32 y = AudioVisualizerSampleY(&samples[idx]);
         s32 fall;
 
         if (y < 1) {
             y = 1;
         }
-        bar = bars[idx];
-        if (y < bar[0]) {
-            bar[0] = y;
-            bar[1] = 1;
+        if (y < bars[idx][0]) {
+            bars[idx][0] = y;
+            bars[idx][1] = 1;
         }
-        peak = peaks[idx];
-        if (y < peak[0]) {
-            peak[0] = y;
-            peak[1] = 3;
-            peak[2] = 0;
-        } else if (peak[1] != 0) {
-            peak[1]--;
+        if (y < peaks[idx][0]) {
+            peaks[idx][0] = y;
+            peaks[idx][1] = 3;
+            peaks[idx][2] = 0;
+        } else if (peaks[idx][1] != 0) {
+            peaks[idx][1]--;
         } else {
-            fall = peak[2] >> 2;
-            if (peak[0] < AudioVisualizerState->height - 1 - fall) {
-                peak[0] += fall;
+            fall = peaks[idx][2] >> 2;
+            if (peaks[idx][0] < AudioVisualizerState->height - 1 - fall) {
+                peaks[idx][0] += fall;
             } else {
-                peak[0] = AudioVisualizerState->height - 1;
+                peaks[idx][0] = AudioVisualizerState->height - 1;
             }
-            if (peak[2] < 0xFF) {
-                peak[2]++;
+            if (peaks[idx][2] < 0xFF) {
+                peaks[idx][2]++;
             }
         }
-        top = bar[0];
+        top = bars[idx][0];
         AudioVisualizerDrawLine(x >> 14, AudioVisualizerState->height - 1, x >> 14, top, 0x80, colorStep);
-        AudioVisualizerSetTexel(x >> 14, peak[0], 0xFF);
-        top += bar[1];
+        AudioVisualizerSetTexelFx(x, peaks[idx][0], 0xFF);
+        top += bars[idx][1];
         if (top >= AudioVisualizerState->height) {
             top = AudioVisualizerState->height - 1;
         }
-        bar[0] = top;
-        if (bar[1] < 0xFA) {
-            bar[0] += top;
+        bars[idx][0] = top;
+        if (bars[idx][1] < 0xFA) {
+            bars[idx][0] += top;
         }
     }
     DCStoreRange(AudioVisualizerState->texture, size);
 }
 
-// TODO: the original folds (u >> 14) >> 3 into u >> 17, which the locals of AudioVisualizerGetTexel prevent
+// TODO: registers (the original keeps `out` in r3, ours in r31) and the frame is 8 too small, see
+// AudioVisualizerGetTexelFx.
 void AudioVisualizerDrawTexturedSpan(s32 x, s32 y, s32 len, s32 u, s32 v, s32 stepU, s32 stepV, u8* out, s32 stride) {
     int i;
 
@@ -639,16 +662,16 @@ void AudioVisualizerDrawTexturedSpan(s32 x, s32 y, s32 len, s32 u, s32 v, s32 st
     if (len > 0) {
         out += y * stride + x;
         for (i = 0; i < len; i++) {
-            *out++ = AudioVisualizerGetTexel(u >> 14, v >> 14);
+            *out++ = AudioVisualizerGetTexelFx(u, v);
             u += stepU;
             v += stepV;
         }
     }
 }
 
-// TODO: registers only: after the setup the original copies leftU, leftV, leftX from rightU, rightV, rightX (ours
-// from the loads, which the IR optimizer propagates), and stepLeftX and stepRightV swap r19 and r20.
-// Tried: chained assignments, the copies after `edges = 4`, x/u/v locals, int types, other step declaration orders.
+// TODO: registers only: the loads of quad[left][0], uvs[left][0] and uvs[right][0] in the setup rotate r17-r19.
+// The compiler spills (two colouring rounds), so mwcc_explain can't search declaration orders. Tried: every order of
+// the six setup differences by side and by component, the rewrites of rewrite_search.
 void AudioVisualizerDrawTexturedQuad(s32 (*quad)[2], s32 (*uvs)[2], u8* out, s32 stride) {
     s32 minY = quad[0][1];
     s32 first = 0;
@@ -658,8 +681,9 @@ void AudioVisualizerDrawTexturedQuad(s32 (*quad)[2], s32 (*uvs)[2], u8* out, s32
     s32 right;
     int leftHeight;
     int rightHeight;
-    s32 leftU, leftV, leftX, stepLeftU, stepLeftV, stepLeftX;
-    s32 rightU, rightV, rightX, stepRightU, stepRightV, stepRightX;
+    s32 leftU, leftV, stepLeftU, stepLeftV;
+    s32 rightU, rightV, stepRightU, stepRightV;
+    s32 leftX, stepLeftX, rightX, stepRightX;
     s32 y;
     s32 dx, du, dv;
     s32 prev;
@@ -697,12 +721,9 @@ void AudioVisualizerDrawTexturedQuad(s32 (*quad)[2], s32 (*uvs)[2], u8* out, s32
             stepRightU = stepRightV = 0;
         }
     }
-    rightV = uvs[first][1];
-    rightU = uvs[first][0];
-    rightX = quad[first][0];
-    leftU = rightU;
-    leftV = rightV;
-    leftX = rightX;
+    leftU = rightU = uvs[first][0];
+    leftV = rightV = uvs[first][1];
+    leftX = rightX = quad[first][0];
     y = quad[first][1] >> 14;
     edges = 4;
     while (edges > 0) {
