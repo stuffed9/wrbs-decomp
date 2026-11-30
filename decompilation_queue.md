@@ -6,12 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-129 functions: 1 open, 46 improved, 82 stuck, 0 data-blocked.
+129 functions: 1 open, 44 improved, 84 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrMainMenu | DrawExhibitionCourseSelect | 11 | struct | 11 | 0x1F0 | 3 | 2026-11-28 | improved |  | CopyMovieFrame: copy above white like the original, frame-only |
-| wrMainMenu | DrawFreeRoamCourseSelect | 11 | struct | 11 | 0x210 | 3 | 2026-11-30 | improved |  | frame only |
 | wrMainMenu | PickChampionshipWeatherForecast | 20 | struct | 12 | 0x178 | 3 | 2026-11-30 | improved |  | 2 extra saved regs r30/r31 |
 | wrMainMenu | DrawStuntModeCourseSelect | 13 | struct | 13 | 0x288 | 3 | 2026-11-30 | improved |  | frame only |
 | wrMainMenu | DrawMultiplayerStuntModeCourseSelect | 15 | struct | 15 | 0x2A4 | 3 | 2026-11-30 | improved |  | frame only, 0x28 dead bytes below white |
@@ -122,6 +120,8 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrReplay | InitReplayCameraShotsMaybe_800253d4 | 9 | regs |  | 0xAE4 | 4 | 2026-11-30 | stuck |  | registers; pre-colouring scheduler order |
 | wrAudioVisualizer | AudioSettingsComputeSpeakerLevels | 10 | regs |  | 0x2AC | 4 | 2026-11-30 | stuck |  | case 1 r3/r6 |
 | waveBG | WaveBGDrawVariantC | 22 | struct | 10 | 0xECC | 4 | 2026-11-30 | stuck |  | li 0; add. third loop test, plus frame |
+| wrMainMenu | DrawExhibitionCourseSelect | 11 | struct | 11 | 0x1F0 | 4 | 2026-12-01 | stuck |  | frame-only; lead: weather fade-in's locals mirrored |
+| wrMainMenu | DrawFreeRoamCourseSelect | 11 | struct | 11 | 0x210 | 4 | 2026-12-01 | stuck |  | frame-only, 0x24 below white |
 | wrReplay | UpdateCameraShotsAndProjection | 12 | regs |  | 0xB18 | 4 | 2026-11-30 | stuck |  | IR CSE of window index |
 | wrCollision | InitTerrainCollisionGrid | 15 | struct | 13 | 0x50 | 4 | 2026-11-30 | stuck |  | lis scheduled early (block boundary?) |
 | wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 4 | 2026-11-30 | stuck |  | float regs, two scheduler ties |

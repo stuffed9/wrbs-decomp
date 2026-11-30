@@ -7002,7 +7002,9 @@ static inline void GetFreeRoamCourseEnv(s16* waves, s16* weather) {
 }
 
 // TODO: frame-only, 0x20 bytes bigger: the original has 0x24 more bytes of dead objects below white (see
-// DrawStuntModeCourseSelect).
+// DrawStuntModeCourseSelect and the lead at DrawExhibitionCourseSelect).
+// DrawFreeRoamCourseSelectWeatherFadeIn's locals mirrored (step, state, course and its 0x1A bytes) give 0x24 below
+// rect, 8 bytes less than the original's 0x2C, so that lead fits this function less well than Exhibition.
 // CopyMovieFrame puts the color's argument copy above white, like the original.
 void DrawFreeRoamCourseSelect(void) {
     s16 waves;
@@ -7194,13 +7196,19 @@ void DrawMultiplayerCourseSelect(void) {
     MenuFadeAlpha = 255;
 }
 
-// TODO: frame-only, 0x28 bytes bigger (see DrawFreeRoamCourseSelect).
-// The original has waves and weather at 0xC/0xE, 0x24 unexplained bytes, then white at 0x34 and its copy at 0x38.
+// TODO: frame-only, 0x20 bytes bigger (see DrawFreeRoamCourseSelect).
+// The original has 4 bytes at 0x8, waves and weather at 0xC/0xE, 0x1C unexplained bytes, then (rect and) white at
+// 0x34 and its copy at 0x38.
 // Tried: the movie block as a `static inline` with a GXColor parameter (with and without the if): same frame.
 // CopyMovieFrame puts the copy above white, like the original (an inline's locals land in reverse order), and the
-// waves/weather part as a second inline puts them at the bottom, like the original; the 0x24 bytes between are
-// still missing, so that second inline was left out.
-// Constant-argument sprite or header helpers add no slots.
+// waves/weather part as a second inline (a static function auto-inlined, like the weather fade functions) puts them
+// at the bottom, like the original; the bytes around them are still missing, so that second inline was left out.
+// Lead: that region is DrawExhibitionCourseSelectWeatherFadeIn's frame mirrored, as an inline's locals are: its
+// `step` (4 bytes) above waves becomes the 4 bytes below, and its 0x1A unexplained bytes below weather (an s16 and
+// six 4-byte locals fit both, declared after weather) become the 0x1C above. So the weather part was probably a
+// copy of the fade-in with the same locals; whatever fills the fade-ins must also keep its slots when inlined,
+// which unused locals, PAD_STACK and constants assigned to scalar locals don't (int and float constants tried).
+// Constant-argument sprite or header helpers add no slots, nor a parameter passed WeatherOrRaceIndex.
 void DrawExhibitionCourseSelect(void) {
     s16 weather;
     s16 waves;
