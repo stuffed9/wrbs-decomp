@@ -1,7 +1,7 @@
 # Loops
 
 Unrolling and the counter type, entry guards, loop forms (`do`/`while`, `while (n--)`, unswitching), loop-invariant code.
-Strength reduction, pointer steps and tables indexed against walked with a pointer are in [loop-pointers.md](loop-pointers.md); counters and registers are in [regalloc-case-log-2.md](regalloc-case-log-2.md#loop-counters).
+Strength reduction, pointer steps and tables indexed against walked with a pointer are in [loop-pointers.md](loop-pointers.md) and [loop-pointer-steps.md](loop-pointer-steps.md); counters and registers are in [regalloc-case-log-2.md](regalloc-case-log-2.md#loop-counters).
 Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
 
 ## Counter types and the entry guard

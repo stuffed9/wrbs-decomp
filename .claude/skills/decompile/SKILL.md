@@ -68,7 +68,7 @@ If your result contradicts the note, fix the note.
 - Only measured results: a spelling that changed the asm, with the before and after wrong-line count when you have it.
   Not guesses, and not facts about this TU's data (those belong in commit messages or `todo.md`).
 - Put it where someone with the same symptom would look, using the core's table, even if you found it while fixing something else.
-  Register cases go in the section of `docs/matching/regalloc-case-log.md` (or its part 2) for the source change that fixed them.
+  Register cases go in the section of the register case log for the source change that fixed them (`docs/matching/regalloc-case-log.md` lists the sections and their files).
 - Write it like the existing notes: a bold lead-in that names the asm shape, then `Seen here:` with the source that matched and the function in parentheses.
   One sentence per line.
 - A result that was not solved is worth a note too, marked "not solved", in one or two lines: the shape, the function, and that its `TODO` lists what was tried.

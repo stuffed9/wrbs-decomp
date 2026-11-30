@@ -2,7 +2,7 @@
 
 How an address is built: index arithmetic, field offsets folded into a displacement or kept in a base register, pointer locals against indexing, `sda21` against `lis; addi`, one array against separate objects.
 Split from [loads-stores-cse.md](loads-stores-cse.md), which has the extra and missing loads.
-Pooled bases are in [pooling.md](pooling.md), pointers stepped in loops in [loop-pointers.md](loop-pointers.md), and the registers of pointer locals in [regalloc-case-log.md](regalloc-case-log.md#pointer-locals-vs-indexing).
+Pooled bases are in [pooling.md](pooling.md), pointers stepped in loops in [loop-pointers.md](loop-pointers.md), and the registers of pointer locals in [pointer-locals.md](pointer-locals.md).
 Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
 
 - **`mulli rT, rI, size; addi rT, rT, k * size; add rT, rBase, rT` is `p + k + i`, not `&p[k + i]`.**
