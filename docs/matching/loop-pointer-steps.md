@@ -53,6 +53,8 @@ The IR optimizer's own strength reduction (`IroLoop.c`) and copy propagation cha
   Seen here: in the inner sub-mesh loops of the jetski draw functions (DrawJetSkiLod0Menu and 12 others, 1 wrong line each), the permuter matched DrawJetSkiLod0Reward only by giving `j` a use before the loop (`j = GX_PNMTX0` passed as an argument), which is not source.
   The other way round, the original's `li` where ours copies the counter, is a counter in its first live range, so give the loops before it other variables: InitCourseNST's texture-name block with its own `s32 i; s32 j;`, and its object sort with its own counter, gave the later loops the original's `li`.
   Not solved in UpdateJetSkiSprayParticles' loop over the windows.
+- **`li rI, 0; mulli rT, rI, size; add rP, rBase, rT` for one array while another of the same loop starts folded (`addi rP, rBase, off`) can be that array indexed at its use, where the other is a pointer local set at the top of the body.**
+  Seen here: `QueueVoiceSfx(lbl_8016DD08[JetSkis[i].character], ...)` in a branch gave the original's `mulli` start, next to the folded `ctx = &RaceContexts[i];`, where a `jetSki = &JetSkis[i];` beside `ctx` folded both (UpdateRaceLogic's last loop, 266 wrong lines to 256).
 - **Not solved: `li rI, 0; mulli rT, rI, size; add rP, rBase, rT` for one array while the other arrays of the same loop start folded (`addi rP, rBase, off`).**
   In the original that one array's index was a copy of the counter that coalesced into it later.
   Seen here: in DrawChampionshipResultsVariant, `for (j = i = 0; ...; i++, j++)` with `JetSkis[j]` gives the `mulli` and keeps the `s32` arrays folded, but the redundant counter is not source; its `TODO` lists what was tried.

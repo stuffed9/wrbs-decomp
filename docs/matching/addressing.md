@@ -40,6 +40,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `buoyIdx = idx[i]; if (buoys[buoyIdx].isLine == 0 && ...) { buoy = &buoys[buoyIdx]; ...` matched PrepareRedYellowBuoyArrows (its last 7 lines), and the same local matched DrawBuoyArrows, 17 to 0, where the first arrow (no loop) then also got the original's registers.
 - **A register set to `rowPointer + offset` once per outer iteration, with small displacements off it, is a pointer local to a sub-array.**
   Seen here: `addi r24, rM, 0x390` from the strength-reduced `sJetSkiViewPosMtx[i]`, then `0x0(r24)` to `0x28(r24)`, is `mtx = sJetSkiViewPosMtx[i][19];`, where `sJetSkiViewPosMtx[i][19][r][c]` at each use folded `0x390` into every displacement (UpdateJetSkiSprayParticles, 875 masked wrong lines to 660).
+- **`add rT, pool, rC; addi rT, rT, 0x1E80; add rE, rT, rJ16`, then fields at `0x0(rE)`, `0x4(rE)`, `0x8(rE)`, where ours stores at `0x1E80(rX)`, `0x1E84(rX)`, `0x1E88(rX)`, is a pointer local to the row, stepped in place.**
+  `table[c][j].f` at each use, `rec = &table[c][j];` and `rec = table[c]; rec[j].f = ...` all fold the pool offset into the displacements: after the CSE shares `rec + j * 16`, `rec` is read once, so the IR optimizer forwards its expression into the read (`mwcc_whatif.py` names that `exprprop`).
+  Seen here: `rec = StuntRecordsNormal[CourseId]; rec += j;` then `rec->timeMs = ...` (UpdateRaceLogic, 260 wrong lines to 251, the structure all right but the frame).
 - **`lwz a; lwz b; slwi a, 2; add b, a; slwi 1; add base` (the index summed before the base is added) is a flat `table[a * 4 + b]`.**
   A 2D `table[a][b]` adds `a * 8` to the base first, then `b * 2`.
   Seen here: `CustomColorDescriptors[character * 4 + customColorIdx]` gave the original's order, and `[character][customColorIdx]` did not (DrawMultiplayerCharSelectPickPanel, 118 wrong lines to 116; the rest was registers).

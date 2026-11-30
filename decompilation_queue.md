@@ -10,7 +10,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrRaceLogic | UpdateRaceLogic | 266 | struct | 27 | 0x13C8 | 3 | 2026-11-30 | improved |  | see TODO |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeIn | 42 | struct | 28 | 0xA14 | 3 | 2026-11-30 | improved |  | first loop setup scheduling |
 | wrMainMenu | DrawCharacterSelect | 32 | struct | 30 | 0x4B4 | 3 | 2026-11-29 | improved |  | uses CopyMovieFrame now; frame 0x10 short |
 | waveBG | WaveBGSimulateRippleGrid | 30 | regs |  | 0x7DC | 3 | 2026-11-30 | improved |  | registers only; PAD_STACK(8) unexplained |
@@ -84,6 +83,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrStatus | UpdateWrongWayArrow | 9 | struct | 7 | 0x6C0 | 4 | 2026-11-30 | improved |  | only prev/prev2 wraps (cast form matches, not committed) |
 | wrSetCourse | InitBuoys_800c0688 | 8 | regs |  | 0xA4C | 4 | 2026-11-30 | improved |  | regs only f5/f7 |
 | wrCourse | DrawSprites | 10 | regs |  | 0x98C | 4 | 2026-11-29 | improved |  | registers only: float regs of the distance scale |
+| wrRaceLogic | UpdateRaceLogic | 251 | struct | 14 | 0x13C8 | 4 | 2026-12-01 | improved |  | structure right; registers (pool base r31) and frame +8 |
 | wrCollision | CollideProbeWithCourseOutBuoys | 30 | struct | 16 | 0x2C0 | 4 | 2026-11-30 | improved |  | fmr on sqrtf paths only |
 | wrWeather | DrawSunLensFlare | 17 | regs |  | 0x5A8 | 4 | 2026-11-30 | improved |  | loop step order fixed (15 to 17), registers only |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 42 | struct | 28 | 0xA3C | 4 | 2026-11-30 | improved |  | see TODO |

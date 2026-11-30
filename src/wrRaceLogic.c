@@ -713,12 +713,11 @@ void UpdatePassiveTurboRecharge(void) {
         }                                                                                              \
     }
 
-// TODO: the pool base is r31 in the original (coloured first), r28 here, and the original frame is 8 bytes
-// bigger; the JetSkis pointer of the last loop starts as `JetSkis + i * size` with i = 0 (`jetSki` walked or
-// set first in the body made it worse); INSERT_STUNT_RECORD's last three stores address the record from the
-// table again (`add`, `addi 0x1E80`) where ours uses the hoisted `table + CourseId` (a `records` local made it
-// worse); the GameKind 3 split loop reloads NumCharactersInRace each iteration (a walked or a body `ctx`
-// pointer there gave 6 more wrong lines). Registers differ.
+// TODO: the instructions match; the registers and the frame differ. The pool base is r31 in the original
+// (coloured first), r28 here, which moves a few instructions in the scheduler; mwcc_explain finds no
+// declaration order, and its annealing needs 16 values renumbered. The original frame is 8 bytes bigger
+// (locals end after `tmp`, as if one more short loop were unrolled; the empty loop after the stunt ranking
+// may be a leftover). The original keeps INSERT_TIME_RECORDS' ctx->bestLapTimeMs in another register.
 void UpdateRaceLogic(void) {
     s16 i;
     s16 j;
@@ -732,7 +731,6 @@ void UpdateRaceLogic(void) {
     s32 notificationsDone;
     s32 scores[MAX_RACERS];
     RaceContext* ctx;
-    JetSki* jetSki;
     TimeRecord* records;
     TimeRecord* rec;
 
@@ -769,7 +767,22 @@ void UpdateRaceLogic(void) {
                 lbl_8061B2F8[i] = 0;
                 switch (GameKind.difficulty) {
                 case 0:
-                    INSERT_STUNT_RECORD(StuntRecordsNormal);
+                    for (j = 0; j < 3; j++) {
+                        if (StuntModeScorePlayer1[i] > StuntRecordsNormal[CourseId][j].timeMs) {
+                            lbl_8061B2F8[i] = j + 1;
+                            lbl_806915F0 = j;
+                            NewStuntRecordFlag = 1;
+                            for (k = 2; k > j; k--) {
+                                StuntRecordsNormal[CourseId][k] = StuntRecordsNormal[CourseId][k - 1];
+                            }
+                            rec = StuntRecordsNormal[CourseId];
+                            rec += j;
+                            rec->timeMs = StuntModeScorePlayer1[i];
+                            rec->character = JetSkis[0].character;
+                            rec->weather = WeatherIndex;
+                            break;
+                        }
+                    }
                     break;
                 case 1:
                     INSERT_STUNT_RECORD(StuntRecordsHard);
@@ -868,7 +881,6 @@ void UpdateRaceLogic(void) {
     if (GameKind_80690fe6 == 0) {
         for (i = 0; i < NumCharactersInRace; i++) {
             ctx = &RaceContexts[i];
-            jetSki = &JetSkis[i];
             if (ctx->splitState != 10) {
                 continue;
             }
@@ -905,7 +917,7 @@ void UpdateRaceLogic(void) {
                         AnnounceSplitGapSeconds((ctx->splitDeltaMs + 500) / 990);
                         ChampionshipSplitPopupPending = 1;
                         SplitDeltaMs = ctx->splitDeltaMs;
-                        SplitPopupRivalCharacter = jetSki->character;
+                        SplitPopupRivalCharacter = JetSkis[i].character;
                     }
                 } else {
                     ctx->splitState = 0;
@@ -916,42 +928,41 @@ void UpdateRaceLogic(void) {
         }
     } else if (GameKind_80690fe6 == 3) {
         for (i = 0; i < NumCharactersInRace; i++) {
-            if (RaceContexts[i].splitState != 10) {
+            ctx = &RaceContexts[i];
+            if (ctx->splitState != 10) {
                 continue;
             }
-            if (RaceContexts[i].rank == 1) {
-                time = RaceContexts[i]
-                           .lapCheckpointTimes[RaceContexts[i].currentLap - 2]
-                           .timesMs[RaceContexts[i].nextStuntModeCheckpoint];
+            if (ctx->rank == 1) {
+                time = ctx->lapCheckpointTimes[ctx->currentLap - 2].timesMs[ctx->nextStuntModeCheckpoint];
                 if (i == 0) {
                     rivalTime = RaceContexts[1]
-                                    .lapCheckpointTimes[RaceContexts[i].currentLap - 2]
-                                    .timesMs[RaceContexts[i].nextStuntModeCheckpoint];
+                                    .lapCheckpointTimes[ctx->currentLap - 2]
+                                    .timesMs[ctx->nextStuntModeCheckpoint];
                     if (rivalTime == 0) {
                         rivalTime = time;
                     }
-                    RaceContexts[i].splitState = 1;
-                    RaceContexts[i].splitDeltaMs = time - rivalTime;
-                    RaceContexts[i].splitDisplayFramesLeft = 40;
+                    ctx->splitState = 1;
+                    ctx->splitDeltaMs = time - rivalTime;
+                    ctx->splitDisplayFramesLeft = 40;
                     RaceContexts[1].splitState = 2;
                     RaceContexts[1].splitDeltaMs = time - rivalTime;
                     RaceContexts[1].splitDisplayFramesLeft = 40;
                 } else {
                     rivalTime = RaceContexts[0]
-                                    .lapCheckpointTimes[RaceContexts[i].currentLap - 2]
-                                    .timesMs[RaceContexts[i].nextStuntModeCheckpoint];
+                                    .lapCheckpointTimes[ctx->currentLap - 2]
+                                    .timesMs[ctx->nextStuntModeCheckpoint];
                     if (rivalTime == 0) {
                         rivalTime = time;
                     }
-                    RaceContexts[i].splitState = 1;
-                    RaceContexts[i].splitDeltaMs = time - rivalTime;
-                    RaceContexts[i].splitDisplayFramesLeft = 40;
+                    ctx->splitState = 1;
+                    ctx->splitDeltaMs = time - rivalTime;
+                    ctx->splitDisplayFramesLeft = 40;
                     RaceContexts[0].splitState = 2;
                     RaceContexts[0].splitDeltaMs = time - rivalTime;
                     RaceContexts[0].splitDisplayFramesLeft = 40;
                 }
             } else {
-                RaceContexts[i].splitState = 0;
+                ctx->splitState = 0;
             }
         }
     }
@@ -1000,7 +1011,6 @@ void UpdateRaceLogic(void) {
     // Announce the rank of a human player who just finished
     for (i = 0; i < NumHumanPlayers; i++) {
         ctx = &RaceContexts[i];
-        jetSki = &JetSkis[i];
         if (!(ctx->raceFinished & 0x80)) {
             continue;
         }
@@ -1019,7 +1029,7 @@ void UpdateRaceLogic(void) {
             }
         } else if (NumHumanPlayers > 1 && ctx->rank < 4) {
             QueueVoiceSfx(ctx->rank + 0x28, 0, 0xFFFF - ctx->rank * 2, 0, 0, 0);
-            QueueVoiceSfx(lbl_8016DD08[jetSki->character], 0, 0xFFFE - ctx->rank * 2, 0, 0, 0);
+            QueueVoiceSfx(lbl_8016DD08[JetSkis[i].character], 0, 0xFFFE - ctx->rank * 2, 0, 0, 0);
         }
     }
 }
