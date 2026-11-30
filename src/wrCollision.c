@@ -121,6 +121,9 @@ void InitStaticCollisionFromEnvFile(void) {
 // give 2 too; `!header`, a check on `grid` and checks on two locals are worse.
 // Also tried before: pointer locals, a CollisionGridDesc copy, the 24 orders of the stores, the sums as arguments
 // of an inline that stores them, and a 3-minute permuter run (only noise).
+// Also no better: the 24 store orders with the check on each local or none, `header != 0`, `(void)(header == 0)`,
+// `||`/`&&` checks (they leave a branch), an `OffsetPtr(base, offset)` inline, a `u8* base` local. In the original,
+// r4 is taken when prims is coloured; `--replay "link"` of prims and the lists sum fixes prims but moves lists to r4.
 void InitWallCollisionGrid(CollisionGridDesc* grid) {
     u32 header = grid->headerOffset;
     u32 prims = grid->primitivesOffset;
@@ -141,6 +144,9 @@ void InitWallCollisionGrid(CollisionGridDesc* grid) {
 // takes its r3. mwcc_whatif finds no single decision. `if (grid == NULL || header == 0) {}` moves the `lis`
 // late (13) but leaves its `cmplwi`; checks on grid alone or on CourseId, and the lookup line at each place
 // among the stores, are no better.
+// With the `||` check, the lookup sits in its own block before scheduling, which is why its `lis` moves late:
+// a block boundary there that a later pass removes would explain the original. The check forms of
+// InitWallCollisionGrid's TODO, at each place among the stores and the lookup, don't do it.
 void InitTerrainCollisionGrid(CollisionGridDesc* grid) {
     u32 header = grid->headerOffset;
     u32 prims = grid->primitivesOffset;
@@ -1022,12 +1028,13 @@ void CollideJetSkiWithCourseOutBuoys(JetSki* jetSki) {
 }
 
 // Course-out buoys of type 4 are cylinders with their top at the buoy's position, the others are spheres.
-// TODO: float registers only (66 lines): the original has the sums in f0, dx/dy/dz in f4-f6 and x/y/z in f7-f9,
-// ours f7, f0/f4/f5 and f8-f10. No declaration order gives them all (mwcc_explain; moving dz after dist gives 48).
-// The sums written as expressions (CSE temps) put the sqrtf roots in the sums' register like the original: with
-// `dist = dx * dx + dz * dz; ... dist += dy * dy;` (30 lines, 16 with registers masked) dist is one named variable,
-// and the copy into each inline's result stays as a `b; fmr` on its skip path. dist reused for the impact (as in
-// CheckCollisionWithBreakables) gives the frame: as only the root, it kept an unused slot (+8).
+// TODO: float registers only (30 lines): the original merges each inlined sqrtf's result with the sum (no `b; fmr` on
+// the skip path), which needs the sum to be a compiler temp, and only temps coalesce. Here the sum is the first web
+// of `dist`, which keeps the name. Any live assignment of dist before the loop (e.g. `dist = left->vel.x;` stored
+// twice) makes the sum a later web and gives the original's float registers exactly, but no such code is in the asm.
+// A dead store there, a web after the loop body, a separate `impact`, the impact in `pen` or `inv`, and `pen` merged
+// into dist don't help. The sums as expressions (CSE temps) fix the roots but give the sums f7, dx/dy/dz f0/f4/f5
+// and x/y/z f8-f10 (66 lines): the temp then has too few neighbours to be coloured first like the original's.
 void CollideProbeWithCourseOutBuoys(s32 last, u8* cell, JetSki* jetSki, JetSkiCollisionProbes* probe) {
     s32 i;
     CourseOutBuoy* buoy;
@@ -1054,7 +1061,8 @@ void CollideProbeWithCourseOutBuoys(s32 last, u8* cell, JetSki* jetSki, JetSkiCo
         buoy = &CourseOutBuoys[cell[i]];
         dx = x - buoy->position.x;
         dz = z - buoy->position.z;
-        if (dx * dx + dz * dz > JetSkiCourseOutBuoyCollisionDistSqr) {
+        dist = dx * dx + dz * dz;
+        if (dist > JetSkiCourseOutBuoyCollisionDistSqr) {
             continue;
         }
         dy = y - buoy->position.y;
@@ -1062,17 +1070,18 @@ void CollideProbeWithCourseOutBuoys(s32 last, u8* cell, JetSki* jetSki, JetSkiCo
             if (dy > 0.0f) {
                 continue;
             }
-            dist = sqrtf(dx * dx + dz * dz);
+            dist = sqrtf(dist);
             inv = 1.0f / dist;
             dy = 0.0f;
             dx *= inv;
             dz *= inv;
             pen = (JETSKI_SPHERE_RADIUS + CourseOutBuoyRadius) - dist;
         } else {
-            if (dx * dx + dz * dz + dy * dy > JetSkiCourseOutBuoyCollisionDistSqr) {
+            dist += dy * dy;
+            if (dist > JetSkiCourseOutBuoyCollisionDistSqr) {
                 continue;
             }
-            dist = sqrtf(dx * dx + dz * dz + dy * dy);
+            dist = sqrtf(dist);
             inv = 1.0f / dist;
             dx *= inv;
             dy *= inv;
