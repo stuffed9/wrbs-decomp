@@ -391,14 +391,16 @@ static inline s32 ScaleByWaveAmp(s32 h, s32 x, s32 z) {
     return h * (OceanSim.waveAmpTexData[z * SmthWaveTexWidth + x] & 0xF) >> 4;
 }
 
-// TODO: registers differ (131 lines, 6 with registers masked): the original has patch in r29 and the pooled base
+// TODO: registers differ (117 lines, 6 with registers masked): the original has patch in r29 and the pooled base
 // in r31, and a few instructions of the bilinear sum and the crest tint are scheduled in another order.
+// No declaration order gives patch its register (mwcc_explain.py); its graph edits point at the CSE of
+// SmthWaveTexWidth in the fabricated ScaleByWaveAmp having one neighbour fewer in the original.
 static void WavePatch_AddOceanHeights(WavePatch* patch) {
     s32 n = patch->gridDim * patch->gridDim;
     s32 i;
-    s32 fracX;
     s32 z;
     s32 x;
+    s32 fracX;
     s32 cellX;
     s32 cellZ;
     s32 fracZ;
@@ -918,7 +920,10 @@ s32 SegmentsIntersect(f32 x0, f32 z0, f32 x1, f32 z1, f32 x2, f32 z2, f32 x3, f3
 // Left: region and the gridPadding temp swap in the first loop; 0.5f and 7.0f are hoisted in the other order;
 // fz shares ampZ's f2 in the original (fz merged into ampZ was far worse); the (k + 1) % 4 bases of xs and zs
 // swap. Tried for those: decl orders of the pointers and arrays, orders of the x0/z0/x1/z1 statements, region
-// as a pointer local in the first loop, other spellings of the edge fade, rewrite_search.
+// as a pointer local in the first loop, other spellings of the edge fade, rewrite_search; in the first loop, no zone
+// local (WaveZones[n].gridPadding) and a region local before or after zone (200 to 210 and 200).
+// Lead: mwcc_whatif.py says the original computes the address of OceanSim.cellSize again for the cellMask line
+// instead of sharing it with the line before (104 to 88, registers only); no spelling found for that yet.
 void WaveGenInit(s32 course, s32 weather) {
     WaveGenConfig* cfg;
     WaveRegionConfig* region;
@@ -1223,10 +1228,11 @@ void WaveGenInit(s32 course, s32 weather) {
     }
 }
 
-// TODO: registers differ (163 lines, 4 with registers masked): the original schedules the `andc` of lap before the
-// `lis` of JetSkis in the zone loop's preheader and keeps maxLap - 1 in its own register; mwcc_whatif.py --greedy
-// matches it only with a separate `lis 0x4330` for the trigger loop, 1.0675f not hoisted and five scheduler picks.
-// lap and the 4 bytes it adds below vel are a guess for the frame (r1 offsets of v and vel).
+// TODO: registers differ (70 lines, 2 with registers masked): before colouring, the original schedules the `andc`
+// of lap before the `lis` of JetSkis in the zone loop's preheader (maxLap - 1 then stays in its own register), and
+// the load of cellAmplitudes before the load of cells; mwcc_whatif.py with both reversed still leaves 62 lines.
+// `lap + 8` is written in both shifts: a lapBit local scheduled its `addi` elsewhere (163 lines instead of 83).
+// The 4 bytes of PAD_STACK are below vel (83 to 70, r1 offsets only).
 // A wave zone with flag 0x800 waits for a player to cross its trigger line, then runs one wave from it.
 // Bit 8 + lap of the flags turns a zone off in that lap.
 void UpdateWaveZones(void) {
@@ -1235,7 +1241,6 @@ void UpdateWaveZones(void) {
     s32 row;
     s32 col;
     s32 maxLap;
-    s32 lapBit;
     WaveZone* zone;
     JetSki* ski;
     Vec v;
@@ -1256,17 +1261,17 @@ void UpdateWaveZones(void) {
     WaveCell* cur;
     s32 p;
     s32 lap;
+    PAD_STACK(4);
 
     maxLap = -1;
     for (i = 0; i < NumHumanPlayers; i++) {
         maxLap = BRANCHLESS_MAX(maxLap, RaceContexts[i].currentLap);
     }
     lap = MAX_ZERO(maxLap - 1);
-    lapBit = lap + 8;
     for (i = 0; i < NumWaveZones; i++) {
         zone = &WaveZones[i];
         if (zone->flags & 0x800) {
-            if (!(zone->flags & 0x1000) && !((zone->flags >> lapBit) & 1)) {
+            if (!(zone->flags & 0x1000) && !((zone->flags >> (lap + 8)) & 1)) {
                 v.x = zone->sinAngle2Scaled;
                 v.y = 0.0f;
                 v.z = zone->cosAngle2Scaled;
@@ -1339,7 +1344,7 @@ void UpdateWaveZones(void) {
             }
         }
         zone->phaseIndex = 1024.0f * zone->phase;
-        if ((zone->flags >> lapBit) & 1) {
+        if ((zone->flags >> (lap + 8)) & 1) {
             zone->currentWaveHeight = 0.99f * zone->currentWaveHeight;
         } else if (zone->currentWaveHeight < zone->targetWaveHeight) {
             zone->currentWaveHeight += 0.01f * (zone->targetWaveHeight - zone->currentWaveHeight);

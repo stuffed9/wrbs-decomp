@@ -7834,6 +7834,8 @@ void PickChampionshipWeatherForecast(void) {
 // store: 24 to 51 wrong lines, but it has the original's 151 instructions, where s32 adds an mr and an extsh).
 // Tried: the forecast pointer before the memset, indexing WeatherForecast[race] in the loop, candidates[n++],
 // s32 pick, s32 n, no variant local, the pick as an inline with an s16 or s32 race parameter, rewrite_search.
+// Lead: mwcc_whatif.py --greedy says the original keeps the copies of the (s32)count CSE and of the
+// CourseVariantFiles base that the race loop's entry makes (51 to 19, first and count then get r31 and r30).
 void PickWeatherVariantPerCourse(void) {
     s16 first;
     s16 count;

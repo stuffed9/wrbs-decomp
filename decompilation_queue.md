@@ -6,14 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-129 functions: 1 open, 48 improved, 80 stuck, 0 data-blocked.
+129 functions: 1 open, 46 improved, 82 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wave | UpdateWaveZones | 163 | struct | 4 | 0xA8C | 3 | 2026-11-30 | improved |  | regs + preheader scheduling |
-| wave | WavePatch_AddOceanHeights | 131 | struct | 6 | 0x400 | 3 | 2026-11-30 | improved |  | see TODO |
-| wave | WaveGenInit | 104 | struct | 6 | 0x139C | 3 | 2026-11-29 | improved |  | registers, one extsh., two float consts swapped |
-| wrMainMenu | PickWeatherVariantPerCourse | 51 | struct | 7 | 0x1FC | 3 | 2026-11-29 | improved |  | s16 variant (count up, structure right); race extsh before memset, frame |
 | wrMainMenu | DrawExhibitionCourseSelect | 11 | struct | 11 | 0x1F0 | 3 | 2026-11-28 | improved |  | CopyMovieFrame: copy above white like the original, frame-only |
 | wrMainMenu | DrawFreeRoamCourseSelect | 11 | struct | 11 | 0x210 | 3 | 2026-11-30 | improved |  | frame only |
 | wrMainMenu | PickChampionshipWeatherForecast | 20 | struct | 12 | 0x178 | 3 | 2026-11-30 | improved |  | 2 extra saved regs r30/r31 |
@@ -82,6 +78,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrRiderPose | BuildRegularPose | 699 | struct | 403 | 0x319C | 3 | 2026-11-30 | stuck |  | frame 0x20 short; scheduling |
 | wrReplay | LoadReplayCameraFiles | 754 | struct | 585 | 0xCB4 | 3 | 2026-11-30 | stuck |  | byte swap gives stwbrx; only /= blocks the merge |
 | wrMainMenu | CourseSelectMultiplayerUpdate | 35 | struct | 14 | 0x58C | 4 | 2026-11-30 | open |  | buttons exprprop lead in TODO |
+| wave | UpdateWaveZones | 70 | struct | 2 | 0xA8C | 4 | 2026-11-30 | improved |  | 2 pre-colouring sched picks left, registers |
 | wrRiderStuntPose | LeanRiderPoseBySlipMaybe | 68 | struct | 2 | 0xBA4 | 4 | 2026-11-30 | improved |  | regs only |
 | wrCollision | CheckCollisionWithBreakables | 29 | struct | 3 | 0xC2C | 4 | 2026-11-29 | improved |  | 3 lines regs masked: side/across fmr, kind 4 regs, extsh |
 | wrAudioVisualizer | FFTStereo | 66 | struct | 4 | 0x284 | 4 | 2026-11-30 | improved |  | registers only: float regs off by one |
@@ -90,6 +87,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | waveDraw | WavePatch_ApplyFoamAndSprayColorsMaybe_80023734 | 38 | struct | 5 | 0x2F8 | 4 | 2026-11-30 | improved |  | see TODO |
 | wrAnim | PinLeftFootToPoseAtLowSpeedMaybe | 6 | regs |  | 0x114 | 4 | 2026-11-30 | improved |  | regs only x/y f7/f8 |
 | wrAudioVisualizer | AudioVisualizerDrawTexturedQuad | 6 | regs |  | 0x35C | 4 | 2026-11-30 | improved |  | registers only: setup loads r17-r19 |
+| wave | WavePatch_AddOceanHeights | 117 | struct | 6 | 0x400 | 4 | 2026-11-30 | improved |  | registers only: patch r29, base r31 |
 | wrStatus | UpdateWrongWayArrow | 9 | struct | 7 | 0x6C0 | 4 | 2026-11-30 | improved |  | only prev/prev2 wraps (cast form matches, not committed) |
 | wrSetCourse | InitBuoys_800c0688 | 8 | regs |  | 0xA4C | 4 | 2026-11-30 | improved |  | regs only f5/f7 |
 | wrCourse | DrawSprites | 10 | regs |  | 0x98C | 4 | 2026-11-29 | improved |  | registers only: float regs of the distance scale |
@@ -118,6 +116,8 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrParticleTypes | MoveTumblingParticles | 5 | regs |  | 0x1B4 | 4 | 2026-11-29 | stuck |  | r0/r5 swap only |
 | wrRiderStuntPose | BendLegForLeanMaybe | 5 | regs |  | 0x2A0 | 4 | 2026-11-29 | stuck |  | registers only: dx/e.x swap |
 | wrBuoy | UpdateDeformableObjVertHeights | 14 | struct | 6 | 0x510 | 4 | 2026-11-30 | stuck |  | j=0 folded into update ptr; reg swap |
+| wave | WaveGenInit | 104 | struct | 6 | 0x139C | 4 | 2026-11-30 | stuck |  | cse lead: cellMask address recomputed (104 to 88) |
+| wrMainMenu | PickWeatherVariantPerCourse | 51 | struct | 7 | 0x1FC | 4 | 2026-11-30 | stuck |  | bcopy lead: race-loop entry copies kept (51 to 19) |
 | wrRider | SolveHandlebarPoleJointsMaybe | 72 | struct | 7 | 0x534 | 4 | 2026-11-30 | stuck |  | float regs, steering column CSE temps |
 | wrReplay | InitReplayCameraShotsMaybe_800253d4 | 9 | regs |  | 0xAE4 | 4 | 2026-11-30 | stuck |  | registers; pre-colouring scheduler order |
 | wrAudioVisualizer | AudioSettingsComputeSpeakerLevels | 10 | regs |  | 0x2AC | 4 | 2026-11-30 | stuck |  | case 1 r3/r6 |
