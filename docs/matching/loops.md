@@ -55,6 +55,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **The back-end shape with `addic. rN, rK, n` and a remainder loop after `andi. rN, rN, 3` is a down-counting `while (n--)`** (BlendTexObjData, 113 to 0, where `for (i = 0; i < 0x8000; i++)` was unrolled by 8); `for (i = 0x8000; i != 0; i--)` gives the same.
 - **A full `for (c = 0; c < 4; c++)` can stay in the code with its tests of a constant**: `clrlwi. r0, r5, 31` on `li r5, 0`, then `li r5, 1`, comes from `(c & 1) ? a : b` in a loop unrolled without propagating `c` (IsCullCellInFrustum).
 - **A 1-iteration `for (j = 0; j < 1; j++)` stops the outer loop from being strength-reduced and unrolled** (AudioVisualizerRandomGradientPalette, the same template as its siblings with one segment).
+- **A second pointer `addi rB, rA, 8` from a strength-reduced pointer, used with offsets 0 and 4 for the second half of an element, is a 2-iteration loop over the halves that the front end unrolled**: `for (c = 0; c < 2; c++) FFTButterfly(&data[j][c], &data[j + le][c], ...)`, where two calls written out read the second half as `8(rA)`; it also freed two saved registers (FFTStereo, with `FFTComplex data[][2]`).
 
 ## Loop-invariant code
 

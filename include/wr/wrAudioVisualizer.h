@@ -5,7 +5,14 @@
 
 #include <dolphin.h>
 
-typedef struct FFTStereoSample FFTStereoSample;
+typedef struct FFTComplex {
+    f32 re;
+    f32 im;
+} FFTComplex;
+
+// The left and the right channel
+typedef FFTComplex FFTStereoSample[2];
+
 typedef struct StereoSample StereoSample;
 
 void AudioSettingsDMACallback(void);

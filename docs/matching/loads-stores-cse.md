@@ -36,6 +36,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Not solved: in DrawTimeAttackRaceHUD and DrawChampionshipRaceHUD, `BuoyMissSlideFrames[window]` is loaded again for an `if` after `frames` was tested, and the original indexes a table with that second load where ours reuses `frames`.
 - **The IR CSE drops a global's value only at a call or a store through a pointer** (`mark_dependent_exprs` in `IroCSE.c`), so a reload of a global where ours reuses it, with neither in between, has another cause.
   Not solved: main in wrMain.c; and without a reload, UpdateCameraShotsAndProjection and UpdateCameraMode13 (wrReplay.c), which `mwcc_whatif.py` matches only when some IR CSEs across an `if` are undone (their `TODO`s).
+- **An element tested in an `if` and used again first thing in its body, where ours loads it again after a struct copy to a stack temp, was tested bare: `if (table[i])`, not `if (table[i] != 0)`.**
+  With the bare test the back end merges the body's load with the test's across the copy, and the loads after the first store through a pointer still reload, like the original's.
+  Seen here: `if (table[i]) { temp = data[i][0]; data[i][0] = data[table[i]][0]; ...` (FFTStereo, the last structural difference; see also the `switch` case in [switches-and-ternaries.md](switches-and-ternaries.md)).
 - **A global loaded once before a loop, where ours reloads it after each store, means the loop stores into a global array by index, not through a pointer.**
   MWCC knows that `Table[i].field = ...` can't change another global, but a store through a pointer local can.
   Seen here: `AnimalsAllEntryTable[i].length = ...; AnimalsAllEntryTable[i].addr = ...;` hoisted the `lwz` of the file size out of the loop, where `entry->length = ...; entry++;` reloaded it; the strength-reduced pointer is the same both ways (ParseAnimalsAllHeader, written like its sibling ParseJsrtplusHeader).
@@ -119,6 +122,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 
 - **A chained assignment reuses the value without a reload**: `stw r4, 4(r8); stw r4, 0(r7)` comes from `a[i] = b[i][1] = f(...)`; two statements, with the second reading `b[i][1]` back, added a `lwz` (CreateCardSaveFile).
   The other way: `VelX = VelY = VelZ = 0.0f;` stores Z, Y, X and then reloads `VelX` for a later read, while `VelZ` is propagated as 0; three statements folded everything to a constant (InitAnimals).
+- **Copies between two locals that start equal (`addi rL, rR, 0` after `addi rR, rT, 0`), where ours copies both from the loaded value, are a chained assignment `left = right = load;`.**
+  The chain keeps the IR from propagating `right`'s expression into `left = right` (the assignment's value is used); two statements `right = load; left = right;` lose the copy.
+  Seen here: `leftU = rightU = uvs[first][0];` for each of u, v and x, in that order (AudioVisualizerDrawTexturedQuad, 22 to 16; the order v, u, x was worse).
 - **`pos += vel = expr` computes the sum before it stores `vel`**: `fmuls f1, ...; fadds f0, f2, f1; stfs f1, vel; stfs f0, pos`, with `pos` loaded before the product.
   Seen here: `animal->position.x += animal->velocity.x = AnimalMoveSpeed * SinTable[...]`; two statements stored `vel` first and reloaded it (UpdateOrcaAnimal, UpdateFishAnimal).
   On a local in a saved FPR, the two statements give an extra `fmr fN, f1` after the `fadds`; the nested form removes it but is a fakematch there, and no plain spelling was found (WavePatch_ApplyWaveZones, see "Two conversions where the original has one" in [compiler-facts.md](compiler-facts.md)).
