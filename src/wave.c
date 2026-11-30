@@ -1542,9 +1542,12 @@ static inline void* WaveAlloc(u32 size) {
     return OSAllocFromHeap(__OSCurrHeap, size);
 }
 
-// TODO: registers differ (81 lines, 0 with registers masked): the saved registers of the WavePatchArray pointers,
-// numVerts, j, row and the hoisted OSPanic file name are in another order, and w is in r0 in the row spans.
-// No declaration order gives them (mwcc_explain.py), and rewrite_search found nothing.
+// TODO: registers differ (77 lines, 0 with registers masked): the saved registers of the WavePatchArray pointers,
+// numVerts, j, row, half * half and the hoisted OSPanic file name are in another order.
+// No declaration order gives them (mwcc_explain.py), and rewrite_search found nothing. Its annealing search
+// wants half * half and the file name's address numbered among the named locals; a local for half * half
+// at any declaration position is worse (77 to 79-80), and so was j declared before i (81 to 84, before the
+// chained row span stores).
 // The frame layout (sqrtf's y at 0x28 under rings, six 4-byte slots under it) needs the six inline result
 // temps of WaveAlloc and InvSqrtf; the 8 bytes above rings are unexplained.
 void WavePatchInit(s32 player, s32 numPatches) {
@@ -1628,10 +1631,8 @@ void WavePatchInit(s32 player, s32 numPatches) {
     for (row = half - 1; row >= 0; row--) {
         dz = half - (row + 1);
         w = 0.5 + sqrt_800118d0(half * half - dz * dz);
-        WavePatchRowSpans[dim - 1 - row].start = half - w;
-        WavePatchRowSpans[row].start = half - w;
-        WavePatchRowSpans[dim - 1 - row].width = w * 2;
-        WavePatchRowSpans[row].width = w * 2;
+        WavePatchRowSpans[row].start = WavePatchRowSpans[dim - 1 - row].start = half - w;
+        WavePatchRowSpans[row].width = WavePatchRowSpans[dim - 1 - row].width = w * 2;
     }
     for (i = 0; i < NumWavePatches; i++) {
         for (j = 0; j < WavePatchArray[i].numVerts; j++) {

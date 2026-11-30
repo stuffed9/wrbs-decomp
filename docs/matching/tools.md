@@ -86,7 +86,9 @@ Reading it:
   It prints the smallest solutions, each move as "numbered just after X" (a named local declared there, or a temp created there: read it like the creation order search), with the `--replay` that reproduces it; when none is exact, the best it found.
   The parameters keep their numbers, as anchors for the others: the source can't create them at another time.
   It is randomised: try another `--seed` or more `--anneal` iterations when it finds nothing.
-  In WavePatchInit, where no declaration order, single value or single edit did, it found six values numbered elsewhere (`j` after `i`, `row` and four temps) that give all 15 wrong registers; not tried in the source yet.
+  In WavePatchInit, where no declaration order, single value or single edit did, it found six values numbered elsewhere (`j` after `i`, `row` and four temps) that give all 15 wrong registers.
+  Taken literally it didn't work (`j` declared before `i` went from 81 to 84 wrong lines), but the moves that all five seeds shared did lead somewhere: they numbered the IR common subexpressions `half - w` and `w * 2` after the codegen temps of their loop, as values that the IR optimizer never made, and the mirrored stores written as chained assignments (`a[row].start = a[dim - 1 - row].start = half - w;`) took it from 81 to 77.
+  Read a solution for what its moves share, and for the kind of value each one moves (an IR temp numbered among the codegen temps, a temp numbered among the named locals), not as a list of declarations to move.
 - Force, the graph edits, the annealing search and `--replay` are ported from mwcc-tools (`../refs/mwcc-tools`, `trace.force`, `trace.search` and `trace.replay`), whose oracle has no GC/1.2.5 and so can't trace our units.
   Its force reorders every node with a callee-saved target, which on the compiler's own colours was not exact in 16 of 209 colourings: ours reorders only the first node to hold each register, and is exact on all of them.
   Not ported: `trace.realize`, which writes source variants for an edit.
