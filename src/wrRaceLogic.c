@@ -340,6 +340,9 @@ s32 AddTurboMeter(int racer, s32 amount) {
 // copies stay outside the coalesce window (the second loop's are later webs). No effect: `x`/`z` declared
 // in each loop, the absolute values as ternaries. SetTurboMeter's `int player` (which UpdatePlayerRaceProgress
 // needs) made the registers worse here (122 to 137 wrong lines, the same 4 with registers masked).
+// Lead: an earlier web of x and z removes both fmr: `PlayerX = x = 0.0f; ... PlayerZ = z = 0.0f;` (137 to 129
+// masked, 16 to 14 lines with registers masked), but nothing gives those assignments a meaning, so it isn't kept.
+// `x = 0.0f; z = 0.0f; PlayerX = x; ...` is propagated away (no change), and x, z as MTXScale's -1.0f is worse.
 void InitRaceProgressAndScores(void) {
     s16 i;
     s16 j;
@@ -1662,6 +1665,9 @@ void UpdatePlayerRaceProgress(s16 player) {
 // help); the `0` of lbl_8061B2F8[player] is shared with the `j` loop; the d2 abs of LineCrossFracMs lacks
 // the original's `fmr`. Registers: the buoy pointer and buoyIdx (CSE temps) are swapped, and the finish
 // block's temps are one register off; no declaration order fixes them.
+// The numLaps copy is of an IR common subexpression of NumLaps, kept outside the coalesce window.
+// Lead, not kept: `i = NumLaps; if (i > 9) {...} for (j = 0; j < i; j++)` lowers the registers (113 to 81 masked,
+// the same 23 lines with registers masked) but keeps the copy, and makes UpdatePlayerRaceProgress worse.
 void UpdatePlayerStuntModeProgress(s16 player) {
     s16* notifDelay = &StuntModeFinishTrickNotifDelay[player];
     s32 fracMs;
