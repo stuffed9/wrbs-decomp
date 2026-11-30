@@ -568,16 +568,18 @@ void WaveBGSpawnRandomDrops(s32 interval, s32 amplitude) {
     }
 }
 
-/// TODO: registers only: the temporaries of the unrolled neighbour passes and the row counters are coloured
-// differently. The PAD_STACK bytes are unexplained.
+// TODO: registers only, in the row pass: mwcc_explain says the original created the row offset's induction value
+// (`y * RIPPLE_GRID_W`) later, so the row counters and one unrolled iteration's temporaries are coloured differently.
+// Tried: `WaveBGRippleGrid + y * RIPPLE_GRID_W`, `y << 7`, b from its own index, other counters or names (worse);
+// rewrite_search and mwcc_whatif find nothing. The PAD_STACK bytes are unexplained: our two slots are the
+// iteration counts of the two front-end unrolled passes; stepping `cell` in the body of the last loops makes the front
+// end unroll them too, but with other code.
 void WaveBGSimulateRippleGrid(void) {
     WaveCell* cell;
     s32 x;
     s32 y;
     WaveCell* a;
     WaveCell* b;
-    s32 spread;
-    s32 average;
     PAD_STACK(8);
 
     // Neighbouring cells pull on each other's velocity, first down the columns...
@@ -585,6 +587,9 @@ void WaveBGSimulateRippleGrid(void) {
         a = &WaveBGRippleGrid[x];
         b = a + RIPPLE_GRID_W;
         for (y = 1; y < RIPPLE_GRID_H; y++) {
+            s32 spread;
+            s32 average;
+
             spread = (b->height - a->height) >> 5;
             average = (b->height + a->height) >> 9;
             a->velocity += spread - average;
@@ -598,6 +603,9 @@ void WaveBGSimulateRippleGrid(void) {
         a = &WaveBGRippleGrid[y * RIPPLE_GRID_W];
         b = a + 1;
         for (x = 1; x < RIPPLE_GRID_W; x++) {
+            s32 spread;
+            s32 average;
+
             spread = (b->height - a->height) >> 5;
             average = (b->height + a->height) >> 9;
             a->velocity += spread - average;
@@ -768,12 +776,9 @@ void WaveBGUpdateTitleScreen(void) {
     }
 }
 
-// TODO: 4 wrong lines: the original computes WaveBGStateFlags & 0xFF00 again for the switch, where ours reuses it.
-// A (s32) cast on the flags in either the `if` or the `switch` gives that (0 wrong lines), but nothing explains a cast.
-// Also tried: an s32 declaration (both CSE again), `((flags >> 8) & 0xFF) == 0` in the if (extrwi. for the rlwinm.),
-// `(u16)flags >> 8` (2 lines), a `state` local for the switch (s32 or u32, no change).
 void WaveBGUpdateProgressiveScanPrompt(void) {
     s32 isProgressive;
+    u32 flags;
 
     WaveBGSpawnSweepingWaveFront(-0x10E);
     if (lbl_80691090 != 0 || WaveBGFrameCounter > 60) {
@@ -800,7 +805,8 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
     if (lbl_806910B2 == WAVE_STATE) {
         WaveBGStateFlags |= 1;
     }
-    if (!(WaveBGStateFlags & 0xFF00) && WaveBGFadeAlpha < 0xFF) {
+    flags = WaveBGStateFlags;
+    if (!(flags & 0xFF00) && WaveBGFadeAlpha < 0xFF) {
         WaveBGFadeAlpha += 8;
         if (WaveBGFadeAlpha >= 0xFF) {
             WaveBGFadeAlpha = 0x5460;
@@ -808,8 +814,8 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
         }
     } else {
         WaveBGFadeAlpha -= 8;
-        if (WaveBGStateFlags & 1) {
-            switch (WaveBGStateFlags & 0xFF00) {
+        if (flags & 1) {
+            switch (flags & 0xFF00) {
             case 0x100:
                 if (WaveBGFadeAlpha < 0xFF) {
                     FadeOutMusic(WaveBGFadeAlpha / 8 - 1);
@@ -866,9 +872,14 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
     }
 }
 
-// TODO: the brush clamps are scheduled differently (our `WaveBGBrushY -= dy` comes first), as in
-// WaveBGUpdateTitleScreen; the ring loop's two int-to-float slots are swapped, and registers differ.
-// Tried with no change: WaveBGBrushY -= dy before the X clamp, WaveBGBrushY = WaveBGBrushY - dy, s16 dx and dy,
+// TODO: the brush clamps are scheduled differently (our `WaveBGBrushY -= dy` store comes first), and the ring
+// loop's conversion slots and most registers differ. mwcc_whatif: the original doesn't propagate the ring's x into
+// `index` (y it does), and computes `WaveBGBrushHalfWidth + 1` again in the X clamp; with those and three scheduler
+// picks reversed, 50 lines still differ with registers masked.
+// `x += centerX; index = ((centerY + y) << 7) + x;` gives the original's slots (266 to 214 in try_variants) but adds
+// centerX first, where the original adds it last: a lead, not kept.
+// Tried, no better: every order of the clamps and the lbl_806910F8 step, TitleScreen's ternaries for dx and dy,
+// other operand orders of the clamps and of `index`, no `index` local, `angle += 0x400` for y, s16 dx and dy,
 // the ring's y before x.
 void WaveBGUpdateLoadingScreen(void) {
     s32 x;
@@ -889,11 +900,11 @@ void WaveBGUpdateLoadingScreen(void) {
     WaveCell* cell;
 
     if (lbl_80691090 != 0) {
-        WaveBGBrushHalfWidth = 6;
+        cell = &WaveBGRippleGrid[RIPPLE_GRID_W + 1];
         WaveBGBrushXOrProgScanChoice = 0x70;
         WaveBGBrushY = 0x50;
+        WaveBGBrushHalfWidth = 6;
         WaveBGBrushHalfHeight = 6;
-        cell = &WaveBGRippleGrid[RIPPLE_GRID_W + 1];
         for (y = 1; y < RIPPLE_GRID_H - 1; y++) {
             amp = SinTable[((y << 12) / RIPPLE_GRID_H * 4) & 0xFFF];
             for (x = 1; x < RIPPLE_GRID_W - 1; x++) {
