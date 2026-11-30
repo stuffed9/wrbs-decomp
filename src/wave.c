@@ -319,10 +319,12 @@ void InitOceanWaves(void) {
         (b)->velocity -= diff + sum;                          \
     }
 
-// TODO: one register differs (3 lines): the original keeps one unrolled copy's diff of the row loop in r28.
+// TODO: one register differs (3 lines): the original keeps the last unrolled copy's diff of the row loop in r28.
 // mwcc_explain says the compiler made that later web of diff at another time; no reversal of mwcc_whatif helps.
 // The loop variables are what the registers need: the row loop reuses the splash loop's counter for x, and the
 // column and row loops share i.
+// Tried in the row loop: prev++ or prev = cur++ or cur = prev + 1 for the steps, the steps in the for header,
+// cur from its own index, i * 64 for i << 6 (all worse); rewrite_search finds nothing.
 void UpdateOceanRippleSim(void) {
     s32 i;
     s32 x;
@@ -519,9 +521,10 @@ void CreateWake(s32 x, s32 z, s32 radius, s32 radiusSpeed, s32 frames, s32 waveH
     }
 }
 
-// TODO: registers differ: the original keeps x - Wakes[i].x in r24 and Wakes[i].z in r26, and adds the
-// z part of the table indices first (14 lines, 2 with registers masked).
 s32 GetWakeHeightAt(s32 x, s32 z) {
+    Wake* w;
+    s32 relX;
+    s32 relZ;
     s32 fracX;
     s32 i;
     s32 left;
@@ -540,24 +543,27 @@ s32 GetWakeHeightAt(s32 x, s32 z) {
         return 0;
     }
     for (i = height = 0, left = NumWakes; i < 4 && left != 0; i++) {
-        if (Wakes[i].framesLeft > 0) {
-            dx = ABS(x - Wakes[i].x) << 6;
-            dz = ABS(z - Wakes[i].z) << 6;
-            cellX = dx / Wakes[i].radiusX;
-            cellZ = dz / Wakes[i].radiusZ;
+        w = &Wakes[i];
+        if (w->framesLeft > 0) {
+            relX = x - w->x;
+            relZ = z - w->z;
+            dx = ABS(relX) << 6;
+            dz = ABS(relZ) << 6;
+            cellX = dx / w->radiusX;
+            cellZ = dz / w->radiusZ;
             if (cellX < 63 && cellZ < 63) {
-                fracX = ((dx % Wakes[i].radiusX) << 6) / Wakes[i].radiusX;
-                fracZ = ((dz % Wakes[i].radiusZ) << 6) / Wakes[i].radiusZ;
-                d11 = WakeRadialDistTable[(cellZ + 1) * 64 + cellX + 1];
+                fracX = ((dx % w->radiusX) << 6) / w->radiusX;
+                fracZ = ((dz % w->radiusZ) << 6) / w->radiusZ;
+                d11 = WakeRadialDistTable[((cellZ + 1) << 6) + cellX + 1];
                 if (d11 >= 0) {
                     dist = fracZ * (d11 * fracX);
-                    dist += fracZ * ((64 - fracX) * WakeRadialDistTable[(cellZ + 1) * 64 + cellX]);
-                    dist += (64 - fracZ) * (fracX * WakeRadialDistTable[cellZ * 64 + cellX + 1]);
-                    dist += (64 - fracZ) * ((64 - fracX) * WakeRadialDistTable[cellZ * 64 + cellX]);
+                    dist += fracZ * ((64 - fracX) * WakeRadialDistTable[((cellZ + 1) << 6) + cellX]);
+                    dist += (64 - fracZ) * (fracX * WakeRadialDistTable[(cellZ << 6) + cellX + 1]);
+                    dist += (64 - fracZ) * ((64 - fracX) * WakeRadialDistTable[(cellZ << 6) + cellX]);
                     dist /= 4096;
-                    phase = ((0x400 - dist) * Wakes[i].radiusX / Wakes[i].waveLengthX) * 4;
+                    phase = ((0x400 - dist) * w->radiusX / w->waveLengthX) * 4;
                     if (phase <= 0x3000) {
-                        amp = phase > 0x2000 ? Wakes[i].curWaveHeight * (0x3000 - phase) / 4096 : Wakes[i].curWaveHeight;
+                        amp = phase > 0x2000 ? w->curWaveHeight * (0x3000 - phase) / 4096 : w->curWaveHeight;
                         left--;
                         height += amp * SinTable[phase & 0xFFF];
                     }
@@ -805,7 +811,10 @@ void UpdateJetSkiWake(void) {
 // TODO: registers differ in the multiplayer branch, where the original schedules the four hoisted index adds
 // as z0 + x0, z1 + x0, z0 + x1, z1 + x1 and keeps three of their `* 4` in r10-r12 (48 lines, 2 with registers
 // masked). Tried: every order of the z0/z1/x0/x1 statements and declarations, the frac statements moved,
-// `grid[x0 + z0]`, the index expressions inline, mask and shift locals, four index locals, the permuter.
+// `grid[x0 + z0]`, the index expressions inline, mask and shift locals, four index locals, the permuter,
+// every order of the four sum lines (no better), a Vec pointer to the vertex (worse).
+// mwcc_whatif: the original keeps the copies fracX = x & 31 and fracZ = z & 31, which our copy propagation
+// removes, and schedules the z0 + x1 add later; the two together give 41 lines (4 masked).
 static void WavePatch_SetJetSkiWakeHeights(WavePatch* patch) {
     s32 n = patch->gridDim * patch->gridDim;
     s32 i;
