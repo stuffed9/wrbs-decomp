@@ -3809,6 +3809,9 @@ void MultiplayerCharacterSelectUpdate(void) {
 
 // TODO: labelX/labelY load into swapped registers (r0/r4), though the colorX/colorY call has the same shape and
 // matches. No change from: rewrite_search, the scalars' declaration order, f32 casts, the permuter (200 s).
+// mwcc_explain: the labelY[port] value numbered before labelX[port]'s (among the IR's objects) gives both registers,
+// and mwcc_whatif finds no optimizer decision. An inline `(s32 x, s32 y)` wrapper of the call creates y's temp
+// first, but loads it first too (7 lines).
 // The panel of one player while they pick a character: the portrait, the custom color, the stat bars filling up
 // to the character's values, and the blinking cursor.
 void DrawMultiplayerCharSelectPickPanel(s32 port) {
@@ -3861,6 +3864,10 @@ void DrawMultiplayerCharSelectPickPanel(s32 port) {
 // `x = xs[port] + i * 20;` at the top of the body starts it right, but its copy into the named x stays and the two
 // steps swap. The original also has 12 more bytes between port and ys (frame 0x90, ours 0x88).
 // Named JetSki pointers and x (the earlier source) gave 88 lines: mwcc_explain numbered them as temps.
+// The named pointers, x and y all get registers, so none of them is the 12 bytes. With `PAD_STACK(12)`, x as a
+// local (`s32 x = xs[port];` and `x += 20;` at the end of the body, or in the `for`) starts the step right and
+// leaves 52 lines, 18 with registers masked, all in the prologue: the original makes port * 2 before port * 4,
+// and steps x after i; without x, `PAD_STACK(12)` leaves 42 lines (40 with registers masked).
 void DrawMultiplayerCustomColorSwatches(s32 port) {
     s32 xs[4] = { 194, 504, 194, 504 };
     s32 ys[4] = { 142, 142, 322, 322 };
