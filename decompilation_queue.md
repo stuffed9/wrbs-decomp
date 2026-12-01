@@ -60,7 +60,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrStream | AdpDecodeStereo | 38 | regs |  | 0x178 | 4 | 2026-11-30 | improved |  | regs only |
 | wave | GetWaveHeightAt_OverlappingZones | 163 | struct | 41 | 0x61C | 4 | 2026-11-30 | improved |  | see TODO |
 | wave | GetWaveHeightAt_SingleZone | 162 | struct | 43 | 0x6E4 | 4 | 2026-11-30 | improved |  | see TODO |
-| wave | BuildWavePatchGrid | 370 | struct | 200 | 0xA20 | 4 | 2026-12-01 | improved |  | fneg fixed; frame 0x28 short, regs/scheduling |
 | wrRiderPose | BuildRegularPose | 621 | struct | 407 | 0x319C | 4 | 2026-12-01 | improved |  | frame 0x28 short (bottom only); pelvis/hip scheduling |
 | wave | WavePatch_ComputeNormals | 65 | struct | 1 | 0x18C | 4 | 2026-12-01 | stuck |  | registers only; colouring graph differs |
 | waveDraw | AddWaterClipTevStages | 25 | struct | 1 | 0x1D4 | 4 | 2026-12-01 | stuck |  | registers only; s needs a later number than the CSE temps |
@@ -105,6 +104,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrResult | DrawChampionshipResultsVariant | 20 | regs |  | 0x524 | 5 | 2026-12-01 | improved |  | registers only: two swaps, no declaration order fixes them |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 28 | struct | 21 | 0xA3C | 5 | 2026-12-01 | improved | day-table-fades | preheader scheduling only |
 | wrEffects | UpdateJetSkiSprayParticles | 116 | struct | 79 | 0x1D10 | 5 | 2026-12-01 | improved |  | registers + post-colouring schedule; one pre-colouring sched pick (see TODO) |
+| wave | BuildWavePatchGrid | 336 | struct | 178 | 0xA20 | 5 | 2026-12-01 | improved |  | scheduling only (37 fully masked): block cut 1 instr late at minZ; frame 0x20 short |
 | wrCollision | InitWallCollisionGrid | 2 | regs |  | 0x34 | 5 | 2026-11-30 | stuck |  | registers only: one GPR |
 | wrSndArchive | LoadSndFileAsync | 2 | regs |  | 0x134 | 5 | 2026-11-30 | stuck |  | prologue copy of name |
 | wrCourseCull | IsCullCellInFrustum | 6 | struct | 2 | 0x274 | 5 | 2026-12-01 | stuck |  | minX/minZ propagated into maxX/maxZ, 2 fmr; AABB3 bounds removes them but miscolours |
