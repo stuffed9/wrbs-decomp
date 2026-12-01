@@ -98,6 +98,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Maybe a macro with an unsigned cast or constant.
 - **`fneg` of a constant that was just stored is `b = -a;` after `a = -c;`.**
   Seen here: `minX = -4096.0f; ...; maxX = -minX;` loads -4096 once and negates it, and `maxX = 4096.0f` reused the register of an earlier 4096 instead (InitRaceProgressAndScores).
+- **`lfs` of a positive constant, then `fneg` into a compare (`y > -0.95f` at run time), is a named local that holds the constant: `f32 straightDown = 0.95f; if (y > -straightDown)`.**
+  The front end folds a negated literal (`-0.95f`, `-(0.95f)`, `0.0f - 0.95f`), and copy propagation puts the local's constant in later, where the IR folds a difference of two constants (`straightDown - blendStart` is one `lfs`) but not a float negation.
+  Seen here: BuildWavePatchGrid's three camera pitch thresholds (structure lines 213 to 204); `-y < 0.95f` negates `y` instead.
 - **`xoris rN, rM, 0xffff; xori rN, rN, 0xffff; and` is `m ^ -1` (or `^ 0xFFFFFFFF`), not `~m`.**
   `~m` folds into `andc`.
   Seen here: a branchless max `(b & m) | (a & (m ^ -1))` with `m = (a - b) >> 31` on four color bytes; `~m` gave `andc` (WavePatch_ApplyWaveZones, 182 to 146 by try_variants).

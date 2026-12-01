@@ -1182,7 +1182,12 @@ static f32 LineCrossFracMs(Buoy* buoy, f32 fx, f32 fz, JetSki* jetSki) {
 
 // TODO: the original frame is 0x48 bigger: its first two sqrtf slots are at 0x3C and 0x38 and the third at
 // 0x1C, so 6 words of inline temps come between them (more inlines in the lap and finish code?), and 11
-// words of named locals with slots sit between the sqrtf slots and playerA (0x6C). Registers differ (ctx is
+// words of named locals with slots sit between the sqrtf slots and playerA (0x6C). Read by the frame rules
+// of docs/matching/stack-layout.md: the 11 words are locals declared after otherB that end up unused (each
+// local that copy propagation empties keeps a slot; ours has only dist), the original's word above playerA
+// is one declared before it, and the 6 words are temps of inlines expanded between the second and third
+// sqrtf. An `IsWithinLine(buoy, dirX, dirZ)` inline for the two `side` tests made 4 of them (48 structure
+// lines to 53). LineCrossFracMs makes the two IR lowering temps at the bottom. Registers differ (ctx is
 // r29 in the original, r31 here; no declaration order fixes them). The original loads the `lis` of the from
 // buoys later in the lap 3 block; the numLaps clamp copies NumLaps with `mr` (the original merges the
 // copy); the d2 abs of LineCrossFracMs lacks the original's `fmr`. No effect: the LineCrossFracMs body written
@@ -1664,7 +1669,8 @@ void UpdatePlayerRaceProgress(s16 player) {
 }
 
 // TODO: the inline sqrtf slot is at 0x14, the original's at 0x10 (one of the two IR temps under it is not
-// there in the original). The last argument of the bonus AddStuntScoreNotification is extended with `extsh`
+// there in the original). The two are LineCrossFracMs's (its comma expansion); with its abs values as `if`s
+// it leaves one slot there, its result, but the branches change (19 structure lines to 35-38). The last argument of the bonus AddStuntScoreNotification is extended with `extsh`
 // in the original (an `s16` parameter broke wrStatus.c; an `s16` local gave 1 line); the held trick points
 // are tested with `extsh.` (an `s16` local gave 1 line); the numLaps clamp copies NumLaps with `mr` (the
 // original merges the copy: numLaps is outside the coalesce window; block scope, `>= 10`, ternaries didn't
