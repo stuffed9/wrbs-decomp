@@ -38,6 +38,13 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
 // slot and frame (r26) where the original gives it r20, which shifts slot and frame down by one.
 // No declaration position of track or i changes that, nor a numTracks local, nor the arrays declared last;
 // reusing playerId for track gives the original's slot and frame registers (152 to 118), but isn't plausible.
+// Replaying the colouring: track has 30 neighbours (29 colours), so it leaves in the second simplify pass and is
+// coloured before slot and frame; numbered after the loop's CSE temps (`--replay "move r42 after r67"`) it
+// leaves in the first pass and slot and frame get their registers (nextFrame then shifts). As a later web of
+// track itself (`track = BONE_ABDOMEN;` for the first abdomen block) it is numbered among the first temps and
+// stays in the second pass (152 to 185); a later web of anim, or of an s32 eventFrame, is worse too.
+// `mwcc_whatif.py`'s only IR reversal that helps, the event-frame row's address computed again at the end,
+// makes the structure worse (33 to 55 lines with registers masked); the original reuses it there as ours does.
 // trackIds[i] at each use instead of track fixes slot and frame too (146) but reloads it after each call.
 // In the pelvis block the original gives lean and k volatile registers (f10, f6) where ours gives them f31 and
 // f26; locals for the position, lean and k inline, or k as a later web of t didn't fix it.

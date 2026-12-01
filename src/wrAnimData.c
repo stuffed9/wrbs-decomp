@@ -136,15 +136,20 @@ static inline void SetJointLength(RiderJoint* joint, RiderJoint* parent, f32 len
 // lengths of the bones, and the bones take the joints' positions.
 // TODO: every instruction matches but the first load (position.x before riderJoints[JOINT_PELVIS].pos.x), and the
 // callee-saved registers rotate: the original has jetSki in r31, slot in r30, anim in r24 and skeleton in r23,
-// ours has skeleton in r31. The cause: MWCC propagates `jetSki->e00...` into the anim lookup (skeleton's only use
-// in the first block), so skeleton becomes a CSE temp; mwcc_whatif.py with that propagation reversed gives 150
-// wrong lines (2 with registers masked) with jetSki r31 and slot r30. `anim = RiderAnimSets[skeleton = ...][1]`
-// blocks it the same way, and with skeleton also a later web of a reused variable (playerId) only skeleton r29
-// against r23 and anim r23 against r24 are left (9 lines), but both spellings are fakematches.
+// ours has skeleton in r30 and slot in r29 (150 wrong lines, 2 with registers masked).
+// skeleton read through JetSkis[playerId] and the anim lookup through jetSki keep MWCC from propagating
+// skeleton's expression into the lookup (skeleton is no longer read in its block), which `mwcc_whatif.py` named
+// as the original's decision: with skeleton read in both, it became a CSE temp in r31 (696 masked to 150).
+// The two reads of one field are odd; `anim = RiderAnimSets[skeleton = ...][1]` does the same but is a fakematch.
+// What is left: replaying the colouring with skeleton numbered as a codegen temp after the anim lookup's
+// (`--replay "move r35 after r100"`) gives every register, but a named local and every @ object are numbered
+// before all codegen temps, and skeleton is loaded before them, so no spelling we know gives that.
+// As a named local it has 33 neighbours, too many to be coloured late; as a later web of playerId (fakematch)
+// it took r29.
 // Not it: declaration order, initializers, the type of skeleton (s16 adds an extsh, u8 a clrlwi, int and u32 change
-// nothing), skeleton read
-// through JetSkis[playerId] or assigned before jetSki, an `anims` local, a pelvis joint pointer, other float locals
-// or no t for the first distance, block-local PUSH_JOINT, SET_JOINT_LENGTH as a macro; the permuter (5 min) gave noise.
+// nothing), skeleton assigned before jetSki, an `anims` local, a pelvis joint pointer, other float locals
+// or no t for the first distance, block-local PUSH_JOINT, SET_JOINT_LENGTH as a macro, the anim lookup and its
+// three calls as an inline helper (no change); the permuter (5 min) gave noise.
 void BuildFallenPose(s32 playerId, PoseSlot* slot) {
     AnimData* anim;
     JetSki* jetSki;
@@ -163,8 +168,8 @@ void BuildFallenPose(s32 playerId, PoseSlot* slot) {
     f32 t;
 
     jetSki = &JetSkis[playerId];
-    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
-    anim = RiderAnimSets[skeleton][1];
+    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;
+    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];
     JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_JETSKI]->frames, &slot->bones[BONE_JETSKI]);
     JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_STEERING_COLUMN]->frames, &slot->bones[BONE_STEERING_COLUMN]);
     JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_HANDLEBAR]->frames, &slot->bones[BONE_HANDLEBAR]);
