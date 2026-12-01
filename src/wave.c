@@ -614,7 +614,10 @@ static void InitJetSkiWake(void) {
 // where the original has k in r17 and the zero in r11, and the order of `parity` against a hoisted addis.
 // No declaration order gets all the registers (the best moves grid and amount down, as here), and no single value
 // created elsewhere fixes the rest. In the turn computation the original makes 1000.0f * dot before it loads
-// forwardDir.z for prevForward.
+// forwardDir.z for prevForward (dot in f6, ours f7): `turn = ...` between the y and z stores gives that (245 to
+// 240 lines) but more differences with registers masked; `dot * 1000.0f` changed nothing, and turn before the
+// three stores or `-(1000.0f * dot - 999.0f)` were worse. The first border loop's scheduling follows from its
+// registers: the original's zero is in r11, and ours in r0 makes false dependences on the r0 index temps.
 void UpdateJetSkiWake(void) {
     s32 i;
     s32 j;
@@ -1557,11 +1560,13 @@ static inline void* WaveAlloc(u32 size) {
 }
 
 // TODO: registers differ (77 lines, 0 with registers masked): the saved registers of the WavePatchArray pointers,
-// numVerts, j, row, half * half and the hoisted OSPanic file name are in another order.
+// numVerts, j, row, half * half and the hoisted address of the OSPanic message are in another order (the message
+// is in r22 in the original, coloured last, and in r30 in ours).
 // No declaration order gives them (mwcc_explain.py), and rewrite_search found nothing. Its annealing search
-// wants half * half and the file name's address numbered among the named locals; a local for half * half
+// wants half * half and the message's address numbered among the named locals; a local for half * half
 // at any declaration position is worse (77 to 79-80), and so was j declared before i (81 to 84, before the
-// chained row span stores).
+// chained row span stores). The span loop counted with i, j, col or ring instead of row, and
+// `dz = half - 1 - row`, were worse.
 // The frame layout (sqrtf's y at 0x28 under rings, six 4-byte slots under it) needs the six inline result
 // temps of WaveAlloc and InvSqrtf; the 8 bytes above rings are unexplained.
 void WavePatchInit(s32 player, s32 numPatches) {
@@ -2022,8 +2027,13 @@ static void WavePatch_FadeEdgeRingsMaybe(WavePatch* patch) {
 // Tried: end/start computed after verts, `for (col = start, end = ...)`, no `start`, `start + 1` in the loop,
 // the end inline in the condition, declaration orders, `end = start + width - 1` with `col = start + 1`,
 // `v = i + col` or `i + col` as the index into the patch arrays, an `n` pointer stepped by 3, the permuter.
-// The copy is a copy that the coalescer didn't merge (SpillCode_CoalesceCopies in refs/mwcc), so `start` and
-// `col` interfere in the original: something keeps `start` alive or redefines `col`.
+// The copy is in our code too: start and col are named locals, which the coalescer never merges (mwcc_explain.py),
+// and it disappears only because colouring gives both r9. So it is a colouring difference, not an interference:
+// in the original the verts pointer (verts + start * 12, stepped by 12) is coloured late (r31), and the row span
+// pointer, the verts row base, the nbt pointer and col are coloured before row, so the graph differs.
+// The annealing search of mwcc_explain.py, over several seeds, keeps numbering col and i among the codegen temps,
+// as if they weren't named locals. Also tried: no `i` (worse), the table index as `ix + iz * 64` or with the
+// clamps as statements (same code), a span pointer, the row's statements in other orders (same code).
 static void WavePatch_ComputeNormals(WavePatch* patch) {
     s32 row;
     s32 col;
