@@ -123,10 +123,10 @@ The original authors also copied code by hand, so don't assume every repeated bl
   Seen here: `Cameras[i].overlayTexAlphaAtPos = SampleOverlayTexAlphaAt(Cameras[i].camPos.x, Cameras[i].camPos.z);` took SampleOverlayTexAlphaAtCameras from 73 wrong lines to 36, with no `bl`; the non-static callee is defined earlier in the file.
   Not solved: the original's frame is 0x10 bigger and it converts `x` before `z`.
 
-- **Two calls of one inlined helper, scheduled differently, where only one matches** (not solved).
-  Seen here: in UpdateWaterTexGenMatrices the fabricated `SetXZTexMtx` matches for `CourseBounds[CourseId]`, but for `patch->minX...maxZ` the original loads `minZ` and `maxZ` after the first `fdivs`.
-  Every argument read through a pointer gets a temp (`fn_00513910` in `CInline.c`), so the argument order changes nothing; a narrowing cast on the last argument alone gives the original's registers, as a hint.
-  Its `TODO` lists what was tried.
+- **Two blocks that look like calls of one inlined helper, where the original loads one block's arguments late (after the first `int`-to-`float` conversion's stack stores) and never reloads them: that block is written out, reading a global array by index.**
+  Every argument that reads memory gets a temp at the call (`fn_00513910` in `CInline.c`), so an inline loads them all before its body and the scheduler hoists them; written out, each field is read where it is used, which gave the original's late loads.
+  Read through a pointer local (`patch->minZ`), the second read is reloaded after the stores to the matrix; read as `WavePatchArray[PlayerWindowToRender].minZ`, the IR CSE keeps it across them.
+  Seen here: UpdateWaterTexGenMatrices, the WavePatch block written out with `WavePatchArray[PlayerWindowToRender]` (36 wrong lines to 0, with `PAD_STACK(4)`), while the `CourseBounds` block stays the fabricated `SetXZTexMtx`.
 
 - **Several calls of an inline with statements in one expression are expanded before the statement in reverse order, while a ternary on each result stays in the expression.**
   `expand_inline_calls` (`CInline.c`) inserts each call's body before the statement, so the last one collected comes first; a chain `f(a) | f(b) | ... | f(h)` expanded `h, g, ..., c, a, b`, and its selects and ORs came after all the bodies.

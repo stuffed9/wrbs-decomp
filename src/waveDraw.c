@@ -483,8 +483,8 @@ void RenderWaterHeightmapToTexture(void) {
 }
 
 // A texgen matrix that maps world x and z in [min, max] to s and t in [0, 1].
-// fabricated: inlined twice in UpdateWaterTexGenMatrices, which loads all four bounds before the first store
-// and has 0x10 more frame than the code written out twice.
+// fabricated: inlined in UpdateWaterTexGenMatrices for CourseBounds, which loads all four bounds before the first store
+// and has a larger frame than the code written out (the WavePatch bounds are written out there and read late).
 static inline void SetXZTexMtx(Mtx m, s32 minX, s32 maxX, s32 minZ, s32 maxZ) {
     f32 sz;
     f32 sx;
@@ -503,19 +503,12 @@ static inline void SetXZTexMtx(Mtx m, s32 minX, s32 maxX, s32 minZ, s32 maxZ) {
     m[2][0] = m[2][1] = m[2][2] = m[2][3] = 0.0f;
 }
 
-// TODO: 36 wrong lines, all in the scheduling of the WavePatch block: the original loads patch->minZ and maxZ
-// after the fdivs of sx and negates minX before maxZ - minZ (the CourseBounds block matches). A cast of the maxZ
-// argument to s16 or u8 gives the original's registers (4 lines left: minZ is still loaded early, and a wrong
-// extsh or clrlwi), so the original may pass
-// maxZ in another form; the parameter order, int vs s32, a bounds pointer and the order of the body don't help.
-// CInline evaluates an argument that reads through a pointer into a temp at the call (fn_00513910 in CInline.c),
-// which is why ours loads all four first. Also tried: `WavePatchArray[PlayerWindowToRender].minX` as the arguments
-// (50 masked), and the patch block written out (92: minZ is loaded late as in the original, but minX and minZ are
-// reloaded after the matrix stores).
 void UpdateWaterTexGenMatrices(void) {
     f32 lo;
     f32 range;
-    WavePatch* patch;
+    f32 sx;
+    f32 sz;
+    PAD_STACK(4);
 
     // t = (y - lo) / range, for the heights within 128 of the water level
     lo = CurrentWaterLevel - 128;
@@ -543,8 +536,17 @@ void UpdateWaterTexGenMatrices(void) {
     WorldYToHeightRampTexMtx_Bias5[1][3] = 0.0f;
     WorldYToHeightRampTexMtx_Bias5[2][0] = WorldYToHeightRampTexMtx_Bias5[2][1] = WorldYToHeightRampTexMtx_Bias5[2][2] = WorldYToHeightRampTexMtx_Bias5[2][3] = 0.0f;
 
-    patch = &WavePatchArray[PlayerWindowToRender];
-    SetXZTexMtx(WorldXZToWavePatchUVTexMtx, patch->minX, patch->maxX, patch->minZ, patch->maxZ);
+    sx = 1.0f / (WavePatchArray[PlayerWindowToRender].maxX - WavePatchArray[PlayerWindowToRender].minX);
+    sz = 1.0f / (WavePatchArray[PlayerWindowToRender].maxZ - WavePatchArray[PlayerWindowToRender].minZ);
+    WorldXZToWavePatchUVTexMtx[0][0] = sx;
+    WorldXZToWavePatchUVTexMtx[0][1] = 0.0f;
+    WorldXZToWavePatchUVTexMtx[0][2] = 0.0f;
+    WorldXZToWavePatchUVTexMtx[0][3] = sx * -WavePatchArray[PlayerWindowToRender].minX;
+    WorldXZToWavePatchUVTexMtx[1][0] = 0.0f;
+    WorldXZToWavePatchUVTexMtx[1][1] = 0.0f;
+    WorldXZToWavePatchUVTexMtx[1][2] = sz;
+    WorldXZToWavePatchUVTexMtx[1][3] = sz * -WavePatchArray[PlayerWindowToRender].minZ;
+    WorldXZToWavePatchUVTexMtx[2][0] = WorldXZToWavePatchUVTexMtx[2][1] = WorldXZToWavePatchUVTexMtx[2][2] = WorldXZToWavePatchUVTexMtx[2][3] = 0.0f;
 
     lbl_8039E200[0][0] = 0.5f * CurViewMtx[0][0];
     lbl_8039E200[0][1] = 0.5f * CurViewMtx[0][1] + 0.2f * CurViewMtx[2][0];
@@ -585,6 +587,10 @@ void SetupWaterHeightmapDraw(void) {
 // With the int/u8 pair mwcc_explain says that the per-stage truncations are CSE temps, which take r31 before s
 // does, and that no declaration order fixes it (22 wrong lines against 25). Also tried: stage + 1 written in
 // each call, (u8)(stage + 1), stage = stage + 1, stage += 1, ++stage in the first call, u8 cur = stage / stage + 1.
+// With int s, declaring coord1 before map0 gives the four coord/map registers (16 wrong lines, registers only, also
+// with (u8)s and (u8)(s + 1) written in each call): s then needs a number above the two CSE temps, like a later web
+// or a temp; s = stage as a later web of an int used first for texCoord folds the double zero-extension away (30).
+// The order coord1 before map0 alone, on the code as it is, gives 28. rewrite_search found nothing.
 void AddWaterClipTevStages(u8 stage, u8 texCoord, u8 texMap) {
     GXTexCoordID coord0 = TexCoordIds[texCoord];
     GXTexMapID map0 = TexMapIds[texMap];
@@ -705,6 +711,11 @@ static inline void ComputeWaveTangents(Vec* nbt) {
 // tried (sinf/cosf wrappers, other shapes of ComputeWaveTangents) explains. A `Vec d` (or `Vec view`) in place of
 // dx/dy/dz (vx/vy/vz) gives the same code without the pad, as the Vec locals did in the reflection function next
 // door, but nothing tells which one.
+// mwcc_whatif --greedy: three scheduler picks give 61 (44 masked): the fbWidth load of scaleX before the viewport
+// width load of nearW, the store of scaleY's efbHeight conversion before the tiltMaybe load, and in the loop py's
+// add before w = -vz's fneg (a tie broken by source order). Also tried for that tie: w = -vz after the two sums,
+// px and py with / -vz and no w, py first, py's sum before w (all worse); and the distortion lines after halfW,
+// centerX or halfH, halfH before centerX or first (worse).
 void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
     f32 halfW;
     f32 offsetX;
