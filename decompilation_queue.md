@@ -6,7 +6,7 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-128 functions: 1 open, 35 improved, 92 stuck, 0 data-blocked.
+127 functions: 1 open, 34 improved, 92 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -120,7 +120,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | DrawMultiplayerCustomColorSwatches | 65 | struct | 53 | 0x270 | 4 | 2026-12-01 | stuck |  | frame 12 bytes short + prologue order |
 | wave | WavePatchInit | 77 | regs |  | 0x948 | 4 | 2026-12-01 | stuck |  | registers only |
 | waveDraw | WavePatch_ComputeWaterReflectionTexCoords | 172 | struct | 99 | 0x4EC | 4 | 2026-11-30 | stuck |  | setup schedule, float regs, clamp fmr; whatif lead in TODO |
-| wrRaceLogic | InitRaceProgressAndScores | 8 | struct | 2 | 0xC18 | 5 | 2026-12-01 | improved |  | 2 fmr in the first bounds loop; nested assign matches but is a fakematch |
 | wrEffects | UpdateJetSkiNozzleJet | 128 | struct | 6 | 0x8A0 | 5 | 2026-11-30 | improved |  | see TODO |
 | wrRaceLogic | UpdateRaceLogic | 232 | struct | 7 | 0x13C8 | 5 | 2026-12-01 | improved |  | frame right (OSTime local); registers only, pool base r31 |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 28 | struct | 21 | 0xA3C | 5 | 2026-12-01 | improved | day-table-fades | preheader scheduling only |
