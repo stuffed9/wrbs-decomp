@@ -3860,7 +3860,10 @@ void DrawMultiplayerCharSelectPickPanel(s32 port) {
 
 // TODO: two differences left (65 masked wrong lines, 26 of them r1 offsets). The swatch x steps by 20 in a
 // register: the original starts it with a plain load of xs[port], ours with xs[port] + i * 20 (`mulli` on i = 0),
-// because the IR optimizer propagates i = 0 into the start of the i * 4 color offset but not into this one.
+// because the IR optimizer propagates i = 0 into the start of the i * 4 color offset but not into this one: copy
+// propagation skips reads in a call's arguments, and every `xs[port] + i * 20` here is one (see "Start of the
+// pointer" in loop-pointer-steps.md), so the original's first one was not (x assigned in the first branch, before
+// the row test: 39 masked lines, the start right but x's copy kept and the frame still 8 bytes short).
 // `x = xs[port] + i * 20;` at the top of the body starts it right, but its copy into the named x stays and the two
 // steps swap. The original also has 12 more bytes between port and ys (frame 0x90, ours 0x88).
 // Named JetSki pointers and x (the earlier source) gave 88 lines: mwcc_explain numbered them as temps.

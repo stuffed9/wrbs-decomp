@@ -546,14 +546,16 @@ void MoveTumblingParticles(ParticleSystem* ps) {
 // TODO: the original keeps the i % n compare (divw/mullw/subf.) with no branch: the if survived the IR optimizer and
 // its body became a no-op only in the backend. The body `p = &particles[i];` is a stand-in that does this (a copy of
 // the strength-reduced p into itself); an empty body, a dead store, a self-assignment or `i % n;` drop it all.
-// Left: the preheader computes p's start as particles + i * 0x28 (mulli of i, so i's start reached the backend's
-// strength reduction as something other than `li`, see the "mulli rP, rZ, size" notes in loop-pointers.md); ours
-// folds it to particles. The declaration order gives the original's saved registers (23 masked wrong lines without
-// it, 26 with it, the same with registers masked).
-// StrengthReduction.c clones that mulli only when the reaching definition of i before the loop is not an li,
-// so i probably started as a copy of another zero (as in the `for (j = i = 0; ...)` note); mwcc_whatif only
-// shows scheduler effects of the extra mulli. Also tried: `i = 0;` before n, `p = particles + i;` in the if,
-// `p = &ps->particles[i];`, p stepped with p++ and reset in the if (with or without `p = particles;`).
+// Left: the preheader computes p's start as particles + i * 0x28 (`li i, 0; mulli; add`); ours folds it to
+// particles. That start is the IR strength reduction's `particles + i * 0x28` with `i = 0` not propagated into it,
+// which happens when the first read of particles[i] in the loop is in a call's arguments (see "Start of the
+// pointer" in loop-pointer-steps.md): `MTXRotRad(rotX, 'x', ... * particles[i].velocity.x)` with no p before it
+// gives the original's start, but our stand-in needs p assigned first. So the original read particles[i] in
+// MTXRotRad's argument, and its if body read neither p nor particles[i] before it; that body is still unknown.
+// The declaration order gives the original's saved registers (23 masked wrong lines without it, 26 with it, the
+// same with registers masked). Also tried: `i = 0;` before n, `p = particles + i;` in the if,
+// `p = &ps->particles[i];`, p stepped with p++ and reset in the if (with or without `p = particles;`); an empty
+// inline call, an inline with a dead local, or `;` as the if body drop the compare too.
 void DrawTumblingParticles(ParticleSystem* ps) {
     Mtx rotX;
     Mtx rotY;

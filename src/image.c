@@ -203,6 +203,8 @@ static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {
 // propagation pass then replaces i by 0, so in the original `i = 0` did not reach it as a propagatable constant.
 // mwcc_whatif finds no single decision. Also tried: `index > i`, `s32 i = 0` with `for (;`, `u32 i`, `int index`,
 // `if (i < index) do ... while (++i < index)`, the loop written in LoadMenuSprite with i set at the top (worse).
+// IR copy propagation leaves a read of `i = 0` alone only when the read is in a call's arguments, in a deeper loop
+// than the assignment, or of another type (IroPropagate.c), and none of them fits a loop guard here.
 void LoadMenuSprite(Sprite** sprite, char* path, s32 hudIndex) {
     DVDChangeDir("Menus");
     if (*sprite != NULL) {
