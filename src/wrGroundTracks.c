@@ -97,7 +97,7 @@ void FreeJetSkiGroundTracks(void) {
 }
 
 // Can this hull point leave a track? It must touch ground that takes tracks.
-static BOOL HullPointLeavesTrack(HullPoint* hp) {
+static BOOL HullPointLeavesTrack(HullPoint* points, u16* idx) {
     BOOL touching;
     BOOL validType;
     BOOL result;
@@ -105,13 +105,13 @@ static BOOL HullPointLeavesTrack(HullPoint* hp) {
     result = FALSE;
     validType = FALSE;
     touching = FALSE;
-    if ((hp->flags & 4) && hp->groundSurfaceType < 17) {
+    if ((points[*idx].flags & 4) && points[*idx].groundSurfaceType < 17) {
         touching = TRUE;
     }
-    if (touching && hp->groundSurfaceType >= 0) {
+    if (touching && points[*idx].groundSurfaceType >= 0) {
         validType = TRUE;
     }
-    if (validType && lbl_8016DA20[hp->groundSurfaceType][0] != 5) {
+    if (validType && lbl_8016DA20[points[*idx].groundSurfaceType][0] != 5) {
         result = TRUE;
     }
     return result;
@@ -128,16 +128,17 @@ static void StartTrackRun(s16 player) {
     JetSkiGroundTracksRunLen[player][JetSkiGroundTracksRunHead[player]] = 0;
 }
 
-// TODO: 192 lines (45 with registers masked) and the frame 0x10 too big. The eight `b` locals give the original's
-// order of the tests and of the ORs, where `mask |=` ORs as it goes and one `|` expression hoists the inlined tests
-// in another order; but they are a guess. `points` set again before the surface chain gives the original's
-// `addi r3, r31, 0x90` there (a block-scoped copy compiles the same), also a guess. Left: the first test reads
-// the surface type as `points + (idx * 0x34 + 0x30)` like the surface chain, not through `hp` (a helper taking
-// `(points, idx)` or `&jetSki->hullPoints[...]` were worse), `&hullPoints[leftIdx].groundNormalMaybe.y` kept by the
-// IR CSE for the vertices (the original keeps only the base), the surface chain reusing each test's
-// `points + idx * 0x34` (the original recomputes them), registers. Writing the tests of b0, b1 and b7 (not the
-// other five) as `if`s fixes the frame (169 lines), but no one would write that mix. HullPointLeavesTrack's
-// `result, validType, touching` init order is only from the score (229 lines with `result, touching, validType`).
+// TODO: 157 lines (28 with registers and r1 offsets masked) and the frame 0x10 too big. Ours has 8 inline result
+// slots, jetSki and b7 above sqrtf's `y`; the original has 5 there and one more below `y` (an object made after it).
+// Writing the tests of b0, b1 and b7 (not the other five) as `if`s gives the right size (133 lines) but `y` stays at
+// the bottom, and no one would write that mix; all eight as `if`s leave no result slots (0x18 too small).
+// HullPointLeavesTrack takes a pointer to the index because an inline's argument that reads memory gets a temp
+// (CInline.c) and the original has none: `&points[GroundTrackHullPointIdxMaybe[1]]` as an argument kept the first
+// test's hull point in a register, where the original reads its surface type as `points + (idx * 0x34 + 0x30)`.
+// The eight `b` locals give the original's order of the tests and of the ORs (`mask |=` ORs as it goes, one `|`
+// expression hoists the tests in another order), but they are a guess. `points` set again before the surface chain
+// gives the original's `addi r3, r31, 0x90` there, also a guess. Left: b7's flags start from `r5` instead of `r0`,
+// registers. HullPointLeavesTrack's `result, validType, touching` init order is only from the score.
 void UpdateJetSkiGroundTracks(void) {
     s16 i;
     s16 j;
@@ -159,6 +160,8 @@ void UpdateJetSkiGroundTracks(void) {
     s16 type;
     s16 tex;
     Vec* verts;
+    HullPoint* left;
+    HullPoint* right;
     f32 dz;
     f32 dx;
     f32 len;
@@ -170,14 +173,14 @@ void UpdateJetSkiGroundTracks(void) {
         points = jetSki->hullPoints;
         added = FALSE;
 
-        b1 = HullPointLeavesTrack(&points[GroundTrackHullPointIdxMaybe[1]]) ? 2 : 0;
-        b0 = HullPointLeavesTrack(&points[GroundTrackHullPointIdxMaybe[0]]) ? 1 : 0;
-        b2 = HullPointLeavesTrack(&points[GroundTrackHullPointIdxMaybe[2]]) ? 4 : 0;
-        b3 = HullPointLeavesTrack(&points[GroundTrackHullPointIdxMaybe[3]]) ? 8 : 0;
-        b4 = HullPointLeavesTrack(&points[GroundTrackHullPointIdxMaybe2[0]]) ? 16 : 0;
-        b5 = HullPointLeavesTrack(&points[GroundTrackHullPointIdxMaybe2[1]]) ? 32 : 0;
-        b6 = HullPointLeavesTrack(&points[GroundTrackHullPointIdxMaybe2[2]]) ? 64 : 0;
-        b7 = HullPointLeavesTrack(&points[GroundTrackHullPointIdxMaybe2[3]]) ? 128 : 0;
+        b1 = HullPointLeavesTrack(points, &GroundTrackHullPointIdxMaybe[1]) ? 2 : 0;
+        b0 = HullPointLeavesTrack(points, &GroundTrackHullPointIdxMaybe[0]) ? 1 : 0;
+        b2 = HullPointLeavesTrack(points, &GroundTrackHullPointIdxMaybe[2]) ? 4 : 0;
+        b3 = HullPointLeavesTrack(points, &GroundTrackHullPointIdxMaybe[3]) ? 8 : 0;
+        b4 = HullPointLeavesTrack(points, &GroundTrackHullPointIdxMaybe2[0]) ? 16 : 0;
+        b5 = HullPointLeavesTrack(points, &GroundTrackHullPointIdxMaybe2[1]) ? 32 : 0;
+        b6 = HullPointLeavesTrack(points, &GroundTrackHullPointIdxMaybe2[2]) ? 64 : 0;
+        b7 = HullPointLeavesTrack(points, &GroundTrackHullPointIdxMaybe2[3]) ? 128 : 0;
         mask = b0 | b1 | b2 | b3 | b4 | b5 | b6 | b7;
 
         if (mask != 0) {
@@ -264,25 +267,21 @@ void UpdateJetSkiGroundTracks(void) {
                     JetSkiGroundTracksFade[i][j] = JetSkiGroundTracksFade[i][j - 1];
                     JetSkiGroundTracksUvColumn[i][j] = JetSkiGroundTracksUvColumn[i][j - 1];
                 }
+                left = &jetSki->hullPoints[leftIdx];
+                right = &jetSki->hullPoints[rightIdx];
                 verts = JetSkiGroundTracksVerts[GameStateFrameCounter & 1][i];
-                verts[0].x = jetSki->hullPoints[leftIdx].pos.x;
-                verts[0].y = jetSki->hullPoints[leftIdx].pos.y;
-                verts[0].z = jetSki->hullPoints[leftIdx].pos.z;
-                verts[0].x +=
-                    jetSki->hullPoints[leftIdx].groundNormalMaybe.x * jetSki->hullPoints[leftIdx].groundDistMaybe;
-                verts[0].y +=
-                    jetSki->hullPoints[leftIdx].groundNormalMaybe.y * jetSki->hullPoints[leftIdx].groundDistMaybe;
-                verts[0].z +=
-                    jetSki->hullPoints[leftIdx].groundNormalMaybe.z * jetSki->hullPoints[leftIdx].groundDistMaybe;
-                verts[1].x = jetSki->hullPoints[rightIdx].pos.x;
-                verts[1].y = jetSki->hullPoints[rightIdx].pos.y;
-                verts[1].z = jetSki->hullPoints[rightIdx].pos.z;
-                verts[1].x +=
-                    jetSki->hullPoints[rightIdx].groundNormalMaybe.x * jetSki->hullPoints[rightIdx].groundDistMaybe;
-                verts[1].y +=
-                    jetSki->hullPoints[rightIdx].groundNormalMaybe.y * jetSki->hullPoints[rightIdx].groundDistMaybe;
-                verts[1].z +=
-                    jetSki->hullPoints[rightIdx].groundNormalMaybe.z * jetSki->hullPoints[rightIdx].groundDistMaybe;
+                verts[0].x = left->pos.x;
+                verts[0].y = left->pos.y;
+                verts[0].z = left->pos.z;
+                verts[0].x += left->groundNormalMaybe.x * left->groundDistMaybe;
+                verts[0].y += left->groundNormalMaybe.y * left->groundDistMaybe;
+                verts[0].z += left->groundNormalMaybe.z * left->groundDistMaybe;
+                verts[1].x = right->pos.x;
+                verts[1].y = right->pos.y;
+                verts[1].z = right->pos.z;
+                verts[1].x += right->groundNormalMaybe.x * right->groundDistMaybe;
+                verts[1].y += right->groundNormalMaybe.y * right->groundDistMaybe;
+                verts[1].z += right->groundNormalMaybe.z * right->groundDistMaybe;
                 JetSkiGroundTracksFade[i][0] = 127;
                 JetSkiGroundTracksUvColumn[i][0] = rand() % NUM_UV_COLUMNS;
             }
