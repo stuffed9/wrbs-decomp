@@ -337,6 +337,9 @@ void BuildFallenPose(s32 playerId, PoseSlot* slot) {
 // Tried: f32 hint locals for the IK calls (worse); lenSq for the first sum (`t = 1.0f / sqrtf(lenSq)`) and for
 // both arms; reach before lenSq; `fwd` as a ternary or with the pos.z store moved; rewrite_search finds only
 // fakematches that re-read expressions in place of dz, reach and lenSq16, and now runs past 20 minutes.
+// fwd and up both computed before the pos.z store (which would block fwd's propagation and keep upDir.z) took the
+// structural differences from 14 to 61. Not tried: lenSq16 as a later web needs a variable assigned earlier and dead
+// in the arm loop, and only unrelated ones are (fwd, up).
 void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     Vec toHip;
     AnimData* anim;

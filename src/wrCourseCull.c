@@ -195,7 +195,12 @@ s16 CheckCullGridCellMaybe(s32 x, s32 z, u8 level) {
 // locals for the cell's corner (26), an inline returning it (27), one writing the bounds through pointers (same),
 // a dead `sizeX = maxX - minX` (no change), rewrite_search (nothing), maxX before maxZ or each max after its min,
 // `maxX = minX + 2048.0f; maxX += 128.0f;`, minX and minZ declared first (all worse).
-// A second read of minX anywhere in the first block (up to `if (useObjectBounds != 0)`) would block the propagation.
+// A second read of minX anywhere in the first block (up to `if (useObjectBounds != 0)`) would block the propagation,
+// but a dead one doesn't (`nx = maxX - minX` changed nothing; the IR optimizer removes it as a dead assignment).
+// The copies go when the bounds are temps: `AABB3 bounds` (its members are scalarized into temps) removes them and
+// fills 0x18 of the frame, but colours the minimums before nz, nx, d (36 lines; the colouring wants maxX, maxZ, then
+// nz, nx, d, then the minimums, so nz, nx, d would have to be temps made between them). The plane loop as an inline
+// with nz, nx, d as its locals gives the minimums f9/f10 but moves maxX/maxZ (47 lines at best, frame 0x58).
 s32 IsCullCellInFrustum(s32 player, s32 x, s32 z, s32 useObjectBounds) {
     f32 maxX;
     f32 maxZ;

@@ -1035,6 +1035,8 @@ void CollideJetSkiWithCourseOutBuoys(JetSki* jetSki) {
 // A dead store there, a web after the loop body, a separate `impact`, the impact in `pen` or `inv`, and `pen` merged
 // into dist don't help. The sums as expressions (CSE temps) fix the roots but give the sums f7, dx/dy/dz f0/f4/f5
 // and x/y/z f8-f10 (66 lines): the temp then has too few neighbours to be coloured first like the original's.
+// Only the first web of a variable in the code keeps its name, so the sum needs a variable assigned before it, and
+// the loop's first float assignment is this sum; `(dist = ...) > max` in the test changes nothing.
 void CollideProbeWithCourseOutBuoys(s32 last, u8* cell, JetSki* jetSki, JetSkiCollisionProbes* probe) {
     s32 i;
     CourseOutBuoy* buoy;
@@ -1148,15 +1150,13 @@ static void BreakBreakable(JetSki* jetSki, Breakable* breakable, HullPoint* p) {
 
 // The breakables (kind 12). Kind 2 is a sphere, 3 a thin wall (crossed segments for the CPU racers), 4 a cylinder.
 // The jet ski breaks them when it is fast enough or in turbo, otherwise they are solid.
-// TODO: 29 masked wrong lines, 3 with registers masked. Kind 4's px, py, pz and impact are in rotated saved
+// TODO: 22 masked wrong lines, 1 with registers masked. Kind 4's px, py, pz and impact are in rotated saved
 // registers (orig impact f24 below px f27; ours f29 above): impact in dist, impact, rr, inv, y, pen or dy, impact
-// computed before px, px/py/pz in other orders didn't move it. In the kind 3 player branch, side and across are
-// computed into f0 and copied (fmr) where the original computes them in place. `absSide = ((side = ...) >= 0.0f) ?
-// side : -side;` removes side's fmr (26 lines) but was rejected as unnatural. For across: assigned in its
-// ternary's test, the abs into
-// absSide, side or dy, an if/else, swapped operands: none better. `front = side > 0.0f ? 1 : 0;` gives the
-// original's two extsh but costs more elsewhere (the if/else has one extsh; s32/s8/u8 front no better). side's two
-// fmuls have swapped operands: quat.x/y read into dx/dz before side, or written first in the product, no better.
+// computed before px, px/py/pz in other orders didn't move it. The kind 3 wall distances are later webs of `dist`
+// (in their own variables, the first web, the IR optimizer propagated them into their abs and kept an fmr; 29 lines).
+// `front = side > 0.0f ? 1 : 0;` gives the original's two extsh but cost more elsewhere before (the if/else has one
+// extsh; s32/s8/u8 front no better). The first distance's two fmuls have swapped operands: quat.x/y read into dx/dz
+// before it, or written first in the product, no better.
 void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {
     Breakable* breakable;
     f32 x;
@@ -1183,14 +1183,12 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
     f32 px;
     f32 py;
     f32 pz;
-    f32 side;
     f32 absSide;
     f32 half;
     s16 front;
     f32 ex;
     f32 ez;
     f32 along;
-    f32 across;
     Vec2 prevPos;
     Vec2 pos;
     Vec2 end0;
@@ -1303,13 +1301,13 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
                         p = probe->hullApexPoint;
                     }
                     half = def->unk8;
-                    side = (p->pos.x - breakable->position.x) * breakable->quat.x
+                    dist = (p->pos.x - breakable->position.x) * breakable->quat.x
                            + (p->pos.z - breakable->position.z) * breakable->quat.y;
-                    absSide = (side >= 0.0f) ? side : -side;
+                    absSide = (dist >= 0.0f) ? dist : -dist;
                     if (absSide > half) {
                         continue;
                     }
-                    if (side > 0.0f) {
+                    if (dist > 0.0f) {
                         front = 1;
                     } else {
                         front = 0;
@@ -1330,9 +1328,9 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
                     if (along < 0.0f || along > half) {
                         continue;
                     }
-                    across = ex * breakable->quat.z + ez * breakable->quat.w;
-                    across = (across >= 0.0f) ? across : -across;
-                    if (across > breakable->sphereRadius) {
+                    dist = ex * breakable->quat.z + ez * breakable->quat.w;
+                    dist = (dist >= 0.0f) ? dist : -dist;
+                    if (dist > breakable->sphereRadius) {
                         continue;
                     }
                     dy = breakable->position.y - p->pos.y;
@@ -1428,12 +1426,6 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
 
 // The other objects (not breakables, rings or jumps) that have a collision sphere. Kind 10 doesn't move, the
 // others are pushed away.
-// TODO: float registers only (12 lines): `pen -= (push = pen * k);` removes push's fmr (11) but is a fakematch.
-// The original has pen in the sqrt's register (f3, colored before the
-// else branch's pen * d temps). push = pen before the if gives pen f3 but copies push in both paths (12); pen as a
-// later web of dist/distSq/rr/inv, an inline helper for the breakable's push, (pen - push) written at each use:
-// all worse. The permuter found only noise. Also no better: the two sums as dist and distSq each assigned in its
-// test (as in CollideProbeWithAnimalSpheres), pen computed at other places, dist reused for pen (frame 8 short).
 void CollideProbeWithBreakableSpheres(s16 playerId, JetSki* jetSki, JetSkiCollisionProbes* probe) {
     Breakable* breakable;
     HullPoint* apex;
@@ -1445,9 +1437,11 @@ void CollideProbeWithBreakableSpheres(s16 playerId, JetSki* jetSki, JetSkiCollis
     f32 distSq;
     f32 dist;
     f32 rr;
-    f32 inv;
-    f32 push;
+    f32 t;
     f32 pen;
+    f32 vx;
+    f32 vy;
+    f32 vz;
     f32 px;
     f32 py;
     f32 pz;
@@ -1475,28 +1469,31 @@ void CollideProbeWithBreakableSpheres(s16 playerId, JetSki* jetSki, JetSkiCollis
             continue;
         }
         dist = sqrtf(distSq);
-        inv = 1.0f / dist;
-        dx *= inv;
-        dy *= inv;
+        t = 1.0f / dist;
+        dx *= t;
+        dy *= t;
         pen = (JETSKI_SPHERE_RADIUS + breakable->sphereRadius) - dist;
-        dz *= inv;
+        dz *= t;
         if (breakable->kind == 10) {
             jetSki->impactSfxMaybe = 0x40000034;
-            push = pen;
+            t = pen;
         } else {
             jetSki->impactSfxMaybe = breakable->kind == 9 ? 0xA6 : 0xD;
-            push = pen * lbl_806908BC;
-            pen -= push;
-            breakable->position.x -= pen * dx;
-            breakable->position.y -= pen * dy;
-            breakable->position.z -= pen * dz;
-            breakable->velocity.x -= pen * dx;
-            breakable->velocity.y -= pen * dy;
-            breakable->velocity.z -= pen * dz;
+            t = pen * lbl_806908BC;
+            pen -= t;
+            vx = pen * dx;
+            vy = pen * dy;
+            vz = pen * dz;
+            breakable->position.x -= vx;
+            breakable->position.y -= vy;
+            breakable->position.z -= vz;
+            breakable->velocity.x -= vx;
+            breakable->velocity.y -= vy;
+            breakable->velocity.z -= vz;
         }
-        px = push * dx;
-        py = push * dy;
-        pz = push * dz;
+        px = t * dx;
+        py = t * dy;
+        pz = t * dz;
         if (-dx * apex->vel.x - dy * apex->vel.y - dz * apex->vel.z > jetSki->impactMagWithBreakables) {
             jetSki->impactMagWithBreakables = -dx * apex->vel.x - dy * apex->vel.y - dz * apex->vel.z;
             jetSki->collNormal.x = dx;
