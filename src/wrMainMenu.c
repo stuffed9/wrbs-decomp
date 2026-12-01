@@ -2527,7 +2527,11 @@ static void CopyMovieFrame(void) {
 // The character select: the rider's movie in the frame, the name, the icon row and the stat bars, which grow or shrink
 // one point per frame towards the selected character's values.
 // TODO: the original's frame is 0x10 bigger: 4 more bytes below white than in DrawCharacterSelectTransitionToCustomize,
-// and 12 between the color's argument copy and the conversion slots. The last descriptor store uses r5 for r0.
+// and 12 between the color's argument copy and the conversion slots, which PAD_STACK(12) stands for (32 to 6).
+// The 4 below white would be a dead object of an inline expanded after CopyMovieFrame: a test inline of the arrow
+// at the end with a folded 4-byte struct or a constant `u32 color` put them there (6 to 2), but the matching
+// course selects draw the same arrow inline, so there is no evidence for it.
+// The last descriptor store uses r5 for r0; no arrow helper signature (x, y, descriptor) changed that.
 void DrawCharacterSelect(void) {
     s32 fadeAlpha;
     s32 i;
@@ -2535,6 +2539,7 @@ void DrawCharacterSelect(void) {
     s32 x;
     s32 y;
     s32 step;
+    PAD_STACK(12);
 
     if (MenuMovieState != 0 && MenuMovieState != 9) {
         u8 alpha = MenuTransitionOpacityR.a;
@@ -5556,9 +5561,13 @@ void DrawChampionshipDayWeatherTable(void) {
     }
 }
 
-// TODO: 42 lines off, all in the first loop's setup: the original issues the `lis` of lbl_80631DFC before the
-// GameKind.difficulty chain, which our scheduler takes as the critical path (mwcc_whatif). The orders of the setup
-// statements didn't fix it (frameX first: 46, structure worse), nor iconX as s16 (37, no evidence for it).
+// TODO: 28 lines off, all in the scheduling of the first loop's preheader, the same as the fade-out.
+// The original issues the `lis` of lbl_80631DFC before `&GameKind.difficulty`, which our scheduler takes as the
+// critical path, and the hoisted `x + 136` before the low half of lbl_80631DFC (mwcc_whatif: these and one
+// tie after colouring leave 5).
+// `x + iconX` at each call, with iconX as in DrawChampionshipDayWeatherTable, took it from 42 to 28 (hoisted
+// sums); `iconX = x + 136` before the loop for any of the three is worse, as are s16 x, the setup statements in
+// other orders and every rewrite_search candidate.
 // `step` gives the original's unused slot above x, as in the weather fade-ins (DrawStuntModeCourseSelectWeatherFadeIn).
 // DrawChampionshipDayWeatherTable while the course select fades in: the left column slides in and the
 // points fade in.
@@ -5568,8 +5577,8 @@ void DrawChampionshipDayWeatherTableFadeIn(void) {
     s16 weatherY;
     s16 frameY;
     s16 rowY;
-    s32 iconX;
-    s32 frameX;
+    s16 iconX;
+    s16 frameX;
     s32 labelX;
     s32 pointsX;
     s32 x;
@@ -5587,9 +5596,9 @@ void DrawChampionshipDayWeatherTableFadeIn(void) {
         x = 0;
     }
     SetFont(8);
-    iconX = x + 136;
-    frameX = x + 42;
-    labelX = x + 43;
+    iconX = 136;
+    frameX = 42;
+    labelX = 43;
     pointsX = 159;
     weatherY = DayTableFirstWeatherY[GameKind.difficulty];
     frameY = DayTableFirstFrameY[GameKind.difficulty];
@@ -5599,12 +5608,12 @@ void DrawChampionshipDayWeatherTableFadeIn(void) {
         if (i < WeatherOrRaceIndex) {
             CurrentMenuSpritePtr->descriptor = DayTableWeatherDescriptors[weather];
             CurrentMenuSpritePtr->color1 = 0x646464FF;
-            DrawSpriteTinted(CurrentMenuSpritePtr, iconX, weatherY);
+            DrawSpriteTinted(CurrentMenuSpritePtr, x + iconX, weatherY);
             CurrentMenuSpritePtr->descriptor = 87;
-            DrawSpriteUntinted(CurrentMenuSpritePtr, frameX, frameY);
+            DrawSpriteUntinted(CurrentMenuSpritePtr, x + frameX, frameY);
             CurrentMenuSpritePtr->color1 = 0x7392FFFF;
             CurrentMenuSpritePtr->descriptor = DayTableRaceDescriptors[i];
-            DrawSpriteTinted(CurrentMenuSpritePtr, labelX, rowY);
+            DrawSpriteTinted(CurrentMenuSpritePtr, x + labelX, rowY);
             if (CharToCourseTransitionVal > 30.0f) {
                 MenuFadeAlpha = MenuFadeInOutVar;
                 if (ChampionshipCourseRank[lbl_80631DFC[i]] < 0 || lbl_80631DFC[i] < 0) {
@@ -5623,25 +5632,25 @@ void DrawChampionshipDayWeatherTableFadeIn(void) {
         } else if (i > WeatherOrRaceIndex) {
             if (i == WeatherOrRaceIndex + 1 || i == WeatherOrRaceIndex + 2) {
                 CurrentMenuSpritePtr->descriptor = DayTableWeatherDescriptors[weather];
-                DrawSpriteUntinted(CurrentMenuSpritePtr, iconX, weatherY);
+                DrawSpriteUntinted(CurrentMenuSpritePtr, x + iconX, weatherY);
             } else {
                 CurrentMenuSpritePtr->descriptor = 60;
                 CurrentMenuSpritePtr->alpha = 100;
-                DrawSpriteUntinted(CurrentMenuSpritePtr, iconX, weatherY);
+                DrawSpriteUntinted(CurrentMenuSpritePtr, x + iconX, weatherY);
                 CurrentMenuSpritePtr->alpha = 255;
             }
             if (i == NumCoursesForMode - 1) {
                 CurrentMenuSpritePtr->descriptor = 88;
-                DrawSpriteUntinted(CurrentMenuSpritePtr, frameX, frameY);
+                DrawSpriteUntinted(CurrentMenuSpritePtr, x + frameX, frameY);
                 CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
                 CurrentMenuSpritePtr->descriptor = 28;
             } else {
                 CurrentMenuSpritePtr->descriptor = 89;
-                DrawSpriteUntinted(CurrentMenuSpritePtr, frameX, frameY);
+                DrawSpriteUntinted(CurrentMenuSpritePtr, x + frameX, frameY);
                 CurrentMenuSpritePtr->descriptor = DayTableRaceDescriptors[i];
                 CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
             }
-            DrawSpriteTinted(CurrentMenuSpritePtr, labelX, rowY);
+            DrawSpriteTinted(CurrentMenuSpritePtr, x + labelX, rowY);
         }
         CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
     }
@@ -5652,7 +5661,7 @@ void DrawChampionshipDayWeatherTableFadeIn(void) {
         GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);
         if (i == WeatherOrRaceIndex) {
             CurrentMenuSpritePtr->descriptor = 90;
-            DrawSpriteUntinted(CurrentMenuSpritePtr, frameX, frameY);
+            DrawSpriteUntinted(CurrentMenuSpritePtr, x + frameX, frameY);
             CurrentMenuSpritePtr->color1 =
                 ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
                 ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
@@ -5662,7 +5671,7 @@ void DrawChampionshipDayWeatherTableFadeIn(void) {
             } else {
                 CurrentMenuSpritePtr->descriptor = DayTableRaceDescriptors[i];
             }
-            DrawSpriteTinted(CurrentMenuSpritePtr, labelX, rowY);
+            DrawSpriteTinted(CurrentMenuSpritePtr, x + labelX, rowY);
             CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
             DrawSpriteUntinted(CurrentMenuSpritePtr, x + 118, weatherY);
             if (GhostPromptActive == 0) {
@@ -5719,7 +5728,7 @@ void DrawChampionshipDayWeatherTableFadeIn(void) {
     }
 }
 
-// TODO: 42 lines off, the same loop setup scheduling as DrawChampionshipDayWeatherTableFadeIn.
+// TODO: 28 lines off, the same preheader scheduling as DrawChampionshipDayWeatherTableFadeIn.
 // `u8 _[4]` stands for the unused 4-byte local above `waves`, as in DrawChampionshipDayWeatherTable.
 // `step = t; if (10 - step < 0)` matches too (t's slot, the two conversions), but DrawWeatherSelectorFadeOut,
 // with the same slide code, has no slot for t.
@@ -5732,8 +5741,8 @@ void DrawChampionshipDayWeatherTableFadeOut(void) {
     s16 weatherY;
     s16 frameY;
     s16 rowY;
-    s32 iconX;
-    s32 frameX;
+    s16 iconX;
+    s16 frameX;
     s32 labelX;
     s32 pointsX;
     s32 x;
@@ -5757,9 +5766,9 @@ void DrawChampionshipDayWeatherTableFadeOut(void) {
         x = 0;
     }
     SetFont(8);
-    iconX = x + 136;
-    frameX = x + 42;
-    labelX = x + 43;
+    iconX = 136;
+    frameX = 42;
+    labelX = 43;
     pointsX = 159;
     weatherY = DayTableFirstWeatherY[GameKind.difficulty];
     frameY = DayTableFirstFrameY[GameKind.difficulty];
@@ -5769,12 +5778,12 @@ void DrawChampionshipDayWeatherTableFadeOut(void) {
         if (i < WeatherOrRaceIndex) {
             CurrentMenuSpritePtr->descriptor = DayTableWeatherDescriptors[weather];
             CurrentMenuSpritePtr->color1 = 0x646464FF;
-            DrawSpriteTinted(CurrentMenuSpritePtr, iconX, weatherY);
+            DrawSpriteTinted(CurrentMenuSpritePtr, x + iconX, weatherY);
             CurrentMenuSpritePtr->descriptor = 87;
-            DrawSpriteUntinted(CurrentMenuSpritePtr, frameX, frameY);
+            DrawSpriteUntinted(CurrentMenuSpritePtr, x + frameX, frameY);
             CurrentMenuSpritePtr->color1 = 0x7392FFFF;
             CurrentMenuSpritePtr->descriptor = DayTableRaceDescriptors[i];
-            DrawSpriteTinted(CurrentMenuSpritePtr, labelX, rowY);
+            DrawSpriteTinted(CurrentMenuSpritePtr, x + labelX, rowY);
             if (CharToCourseTransitionVal < 60.0f) {
                 MenuFadeAlpha = MenuFadeInOutVar;
                 if (ChampionshipCourseRank[lbl_80631DFC[i]] < 0 || lbl_80631DFC[i] < 0) {
@@ -5793,25 +5802,25 @@ void DrawChampionshipDayWeatherTableFadeOut(void) {
         } else if (i > WeatherOrRaceIndex) {
             if (i == WeatherOrRaceIndex + 1 || i == WeatherOrRaceIndex + 2) {
                 CurrentMenuSpritePtr->descriptor = DayTableWeatherDescriptors[weather];
-                DrawSpriteUntinted(CurrentMenuSpritePtr, iconX, weatherY);
+                DrawSpriteUntinted(CurrentMenuSpritePtr, x + iconX, weatherY);
             } else {
                 CurrentMenuSpritePtr->descriptor = 60;
                 CurrentMenuSpritePtr->alpha = 100;
-                DrawSpriteUntinted(CurrentMenuSpritePtr, iconX, weatherY);
+                DrawSpriteUntinted(CurrentMenuSpritePtr, x + iconX, weatherY);
                 CurrentMenuSpritePtr->alpha = 255;
             }
             if (i == NumCoursesForMode - 1) {
                 CurrentMenuSpritePtr->descriptor = 88;
-                DrawSpriteUntinted(CurrentMenuSpritePtr, frameX, frameY);
+                DrawSpriteUntinted(CurrentMenuSpritePtr, x + frameX, frameY);
                 CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
                 CurrentMenuSpritePtr->descriptor = 28;
             } else {
                 CurrentMenuSpritePtr->descriptor = 89;
-                DrawSpriteUntinted(CurrentMenuSpritePtr, frameX, frameY);
+                DrawSpriteUntinted(CurrentMenuSpritePtr, x + frameX, frameY);
                 CurrentMenuSpritePtr->descriptor = DayTableRaceDescriptors[i];
                 CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
             }
-            DrawSpriteTinted(CurrentMenuSpritePtr, labelX, rowY);
+            DrawSpriteTinted(CurrentMenuSpritePtr, x + labelX, rowY);
         }
         CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
     }
@@ -5822,7 +5831,7 @@ void DrawChampionshipDayWeatherTableFadeOut(void) {
         GetCourseSfxEnvIdsMaybe_8009b9e0(i, &waves, &weather);
         if (i == WeatherOrRaceIndex) {
             CurrentMenuSpritePtr->descriptor = 90;
-            DrawSpriteUntinted(CurrentMenuSpritePtr, frameX, frameY);
+            DrawSpriteUntinted(CurrentMenuSpritePtr, x + frameX, frameY);
             CurrentMenuSpritePtr->color1 =
                 ((s32)(255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 24) |
                 ((s32)(200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal) << 16) |
@@ -5832,7 +5841,7 @@ void DrawChampionshipDayWeatherTableFadeOut(void) {
             } else {
                 CurrentMenuSpritePtr->descriptor = DayTableRaceDescriptors[i];
             }
-            DrawSpriteTinted(CurrentMenuSpritePtr, labelX, rowY);
+            DrawSpriteTinted(CurrentMenuSpritePtr, x + labelX, rowY);
             CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
             DrawSpriteUntinted(CurrentMenuSpritePtr, x + 118, weatherY);
             if (GhostPromptActive == 0) {

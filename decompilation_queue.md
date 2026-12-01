@@ -10,8 +10,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrMainMenu | DrawChampionshipDayWeatherTableFadeIn | 42 | struct | 28 | 0xA14 | 3 | 2026-11-30 | improved |  | first loop setup scheduling |
-| wrMainMenu | DrawCharacterSelect | 32 | struct | 30 | 0x4B4 | 3 | 2026-11-29 | improved |  | uses CopyMovieFrame now; frame 0x10 short |
 | waveBG | WaveBGSimulateRippleGrid | 30 | regs |  | 0x7DC | 3 | 2026-11-30 | improved |  | registers only; PAD_STACK(8) unexplained |
 | wave | UpdateJetSkiWake | 245 | struct | 44 | 0x1254 | 3 | 2026-11-30 | improved |  | registers + first border loop scheduling |
 | wrGroundTracks | UpdateJetSkiGroundTracks | 192 | struct | 45 | 0xB08 | 3 | 2026-11-30 | improved |  | see TODO |
@@ -74,6 +72,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrRiderStuntPose | LeanRiderPoseBySlipMaybe | 68 | struct | 2 | 0xBA4 | 4 | 2026-11-30 | improved |  | regs only |
 | wrCollision | CheckCollisionWithBreakables | 29 | struct | 3 | 0xC2C | 4 | 2026-11-29 | improved |  | 3 lines regs masked: side/across fmr, kind 4 regs, extsh |
 | wrAudioVisualizer | FFTStereo | 66 | struct | 4 | 0x284 | 4 | 2026-11-30 | improved |  | registers only: float regs off by one |
+| wrMainMenu | DrawCharacterSelect | 6 | struct | 4 | 0x4B4 | 4 | 2026-12-01 | improved |  | PAD_STACK(12); 4 bytes below white and one register left |
 | waveBG | WaveBGUpdateTitleScreen | 13 | struct | 4 | 0x754 | 4 | 2026-11-30 | improved |  | pulse step only (needs an assign-in-if) |
 | wrAudioVisualizer | AudioVisualizerDrawTexturedSpan | 74 | struct | 5 | 0x1F0 | 4 | 2026-11-30 | improved |  | Fx texel helper; regs + frame 8 short |
 | waveDraw | WavePatch_ApplyFoamAndSprayColorsMaybe_80023734 | 38 | struct | 5 | 0x2F8 | 4 | 2026-11-30 | improved |  | see TODO |
@@ -85,7 +84,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrCourse | DrawSprites | 10 | regs |  | 0x98C | 4 | 2026-11-29 | improved |  | registers only: float regs of the distance scale |
 | wrCollision | CollideProbeWithCourseOutBuoys | 30 | struct | 16 | 0x2C0 | 4 | 2026-11-30 | improved |  | fmr on sqrtf paths only |
 | wrWeather | DrawSunLensFlare | 17 | regs |  | 0x5A8 | 4 | 2026-11-30 | improved |  | loop step order fixed (15 to 17), registers only |
-| wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 42 | struct | 28 | 0xA3C | 4 | 2026-11-30 | improved |  | see TODO |
+| wrMainMenu | DrawChampionshipDayWeatherTableFadeIn | 28 | struct | 21 | 0xA14 | 4 | 2026-12-01 | improved | day-table-fades | preheader scheduling only |
 | wrStream | AdpDecodeStereo | 38 | regs |  | 0x178 | 4 | 2026-11-30 | improved |  | regs only |
 | wave | GetWaveHeightAt_OverlappingZones | 163 | struct | 41 | 0x61C | 4 | 2026-11-30 | improved |  | see TODO |
 | wave | GetWaveHeightAt_SingleZone | 162 | struct | 43 | 0x6E4 | 4 | 2026-11-30 | improved |  | see TODO |
@@ -124,6 +123,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | waveDraw | WavePatch_ComputeWaterReflectionTexCoords | 172 | struct | 99 | 0x4EC | 4 | 2026-11-30 | stuck |  | setup schedule, float regs, clamp fmr; whatif lead in TODO |
 | wrEffects | UpdateJetSkiNozzleJet | 128 | struct | 6 | 0x8A0 | 5 | 2026-11-30 | improved |  | see TODO |
 | wrRaceLogic | UpdateRaceLogic | 232 | struct | 7 | 0x13C8 | 5 | 2026-12-01 | improved |  | frame right (OSTime local); registers only, pool base r31 |
+| wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 28 | struct | 21 | 0xA3C | 5 | 2026-12-01 | improved | day-table-fades | preheader scheduling only |
 | wrRiderStuntPose | BuildHandstandPose | 346 | struct | 106 | 0xFCC | 5 | 2026-12-01 | improved |  | dead read of playerId at the end fixed the parameters' registers |
 | wrCollision | InitWallCollisionGrid | 2 | regs |  | 0x34 | 5 | 2026-11-30 | stuck |  | registers only: one GPR |
 | wrSndArchive | LoadSndFileAsync | 2 | regs |  | 0x134 | 5 | 2026-11-30 | stuck |  | prologue copy of name |
