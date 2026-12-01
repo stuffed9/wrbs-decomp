@@ -60,6 +60,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 ## Loop-invariant code
 
 - **Constant hoisting** (SMS): MWCC hoists float constant loads out of loops; if the original hoists one and we don't, the loop body or an inline in it is different, so don't try to move the load.
+- **A value computed before a loop can be an expression in a branch of its body: the order of the `.sdata2` literals says where the source first used it.**
+  The literals are emitted in the order the source text first uses them, whatever code motion does later, so a literal of a value computed before the loop that comes after the literals of the loop body was written in the body.
+  Seen here: UpdateJetSkiSprayParticles's 15.0, 40.0 and 30.0 come after the body's 10.0 in the original, and `t = CLAMP(speed / 15.0f, 1.0f, 1.5f);`, `spread = ...` and `grow = ...` in the spawn branch gave its `.sdata2` order and were still computed before the loop (74 wrong lines with registers and `r1` offsets masked to 72).
+  Written in place (a macro), the expression lands in its register with no copy; a local assigned in the branch, read more than once, got a copy in the preheader (`widen`).
 - **MWCC doesn't hoist out of an inner loop that has calls or volatile stores**, so a division of the outer counter right before `GXBegin` is a local set per row (`t0 = (f32)y / 6144.0f;`, WaveBGDrawVariantA and B).
 - **An outer counter's conversion left inside an unrolled inner loop, then an `fmuls` by a power-of-two reciprocal, is a division written in the inner loop**: MWCC turns `j / 16.0f` into `* 0.0625f` after loop-invariant motion, while `j * (1.0f / 16)` is hoisted whole (DrawJetSkiShadow).
 - **A copy of a value made before a nested loop (`addi r7, r27, 0` above the outer loop), used for the inner loop's count and a counter's start while the value itself stays live for a later loop, is an `s16` parameter used directly in the loops**: the conversion of the parameter is hoisted out of the outer loop as a temp, and value numbering makes it a copy of the conversion done at entry.

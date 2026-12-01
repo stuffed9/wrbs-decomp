@@ -65,8 +65,8 @@ Where locals go:
   So does a local whose value is never read: a value computed and then overwritten may have had a local of its own.
   Seen here: `f32 timeLeft = ms / 1000.0f;` read once by the `if` moved `str` from 0xC to the original's 0x10 (DrawStuntTimeCountdownHUD, 10 wrong lines to 0).
   Seen here: ClassifyRacerBehindDistance's first `acosf` result, overwritten before any read, took its own local (`angleToSelf`), and with `forward` declared before `toOther` the 8 missing bytes were filled (25 to 0).
-  Seen here: the view-space `x` and `y` of UpdateJetSkiSprayParticles each left an unused 4-byte slot; moving one declaration at a time after the last `Vec` showed which locals own the holes.
-  The original's holes under `corners`, `v` and `right` then gave the declaration order `corners, <slot>, v, x, right, y`, and every object above them moved to the original's offsets.
+  Seen here: UpdateJetSkiSprayParticles' original has holes under `corners`, `v` and `right`; `scaleX = halfW / -z;` and `scaleY = halfH / z;`, each read once in its block, declared between those objects filled two of them with no change to the code, `PAD_STACK(4)` filled the lowest, and every object above them moved to the original's offsets.
+  A local assigned twice in a row (`x = ...; x = x * projXX + z * projXZ;`) keeps no slot: it is read twice after its first assignment, so nothing is propagated, and the second value is a later web that stays in a register.
   Spilled scalars (`s16` counters reloaded with `lha`) are laid out above all those locals whatever their declaration position: moving the seven `s16` declarations after the `Vec`s changed nothing (same function).
   Among themselves, spilled named locals go up the frame by ascending virtual register, which is the reverse of their declaration order, and above the slots of locals that propagation emptied; the compiler's own spill temps go above them.
   Seen here: the original's `x, pointsX, frameX` from low to high gave the declaration order `frameX, labelX, pointsX, x` (DrawChampionshipDayWeatherTableFadeIn, with a propagated `step` local for the unused slot below `x`: 68 masked wrong lines to 42).

@@ -11,10 +11,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The spilled locals, float or integer, get their slots in declaration order, from the highest address down, so reorder the declarations to put them at the original's offsets.
   Integer spills (`stw` after the value is computed, `lwz` back) follow the same rule: InitCourseNST's eight spilled `u32` offsets and sizes landed in the original's slots once declared in that order.
   Seen here: 11 spilled locals of WavePatch_ComputeRefractionTexCoordsAndTangents landed in the original's order once declared `halfW, offsetX, offsetY, camX, camY, camZ, halfH, centerX, centerY, distortX, distortZ` (475 masked wrong lines with the earlier order).
-- **A spilled float reloaded with `lfs` is a named `f32` local, one reloaded with `lfd` is a compiler temporary.**
-  Named locals spill to their own 4-byte slots; the constants and loop-invariant expressions that MWCC hoists spill to 8-byte slots.
-  Seen here: `speed`, `alpha`, `spread` and `damp` set before the particle loop of UpdateJetSkiSprayParticles sit in 4-byte slots in both builds, and `speed / 10.0f` and `2.0f * speed / 40.0f`, written inline in the loop, in 8-byte slots like the original's.
-  `speed / 15.0f` and `speed / 30.0f` in registers, computed before the hoisted temporaries, matched as named locals set before the loop (`widen`, `grow`), not as inline expressions.
+- **A spilled float reloaded with `lfs` is a named `f32` local or an IR common subexpression, one reloaded with `lfd` is a compiler temporary.**
+  Named locals spill to their own 4-byte slots; the constants and loop-invariant expressions that the backend hoists spill to 8-byte slots.
+  Seen here: `speed`, `alpha` and `spread` sit in 4-byte slots in both builds of UpdateJetSkiSprayParticles, and `speed / 10.0f` and `2.0f * speed / 40.0f`, written inline in the loop, in 8-byte slots like the original's.
+  The IR's common subexpressions get 4-byte slots too, above the named locals': the original's slot above `speed`'s held `1.0f + 0.5f * speed`, written in place in the loop (it shares `0.5f * speed` with `spread`), where a `damp` local set before the loop sat below the named ones (same function, every 4-byte slot then at the original's offset).
 - **An extra `stfd`/`lfd` pair of a loop constant, with every FPR saved, is one register too many in the loop, often from statement order.**
   Seen here: in a loop that computes a vertex's view-space `vx`, `vy`, `vz` from three matrix rows, computing `vz` first spilled the `5e-5f` constant to an 8-byte slot; `vx`, `vy`, `vz` in that order freed a register, removed the spill and took the function from 475 masked wrong lines to 243 (WavePatch_ComputeRefractionTexCoordsAndTangents; the permuter found it).
 - **Local structs stay in registers only when touched field by field.**

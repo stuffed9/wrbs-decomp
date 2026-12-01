@@ -34,6 +34,7 @@
 #define FIREWORK_LIFE 40 // frames
 
 #define ABS(x) ((x) >= 0 ? (x) : -(x)) // fabricated
+#define CLAMP(x, lo, hi) ((x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x))) // fabricated
 
 extern s16 CourseId;
 extern s16 WeatherIndex;
@@ -615,18 +616,20 @@ void DrawJetSkiWakes(void) {
     }
 }
 
-// TODO: 257 wrong lines (symbols masked): registers, scheduling, spills, and a 4-byte shift of the frame.
-// The original has an unused 4-byte slot between `corners` and `v` that no local here explains (`half` doesn't take
-// it, nor does any other scalar declared there), and converts `radius / 2` without the `extsh` of an s16 `half`.
-// But an int `half`, or `radius / 2` written in place, saves one FPR fewer than the original (16, not 17): the
-// original has one more float value live somewhere, likely in the screen box block, where its `halfW` sits in f26
-// and its spills differ (it spills the converted `half`, ours spills `halfH / z` and the viewport's `left`).
-// The original's spilled s16 slots, from low to high, are maxY, maxX, minY, minX, radius, i, j, which is the
-// declaration order j, i, radius, minX, minY, maxX, maxY; that order scores worse (registers) while the slot is off.
-// The original also steps the matrix pointer before the speed pointer at the end of the jetski loop (reading
-// `speed` before `mtx` fixes the loads, not that).
-// In UpdateRetireSplashParticles the same slot was its `vtx` base pointer; here `verts` declared between `corners`
-// and `v` changes nothing, nor do `j = 0` set before the LOD test or `p` set before it.
+// TODO: 116 wrong lines (symbols masked), 72 with registers and r1 offsets masked too: registers and scheduling.
+// The biggest cluster is the screen box block: before colouring, the scheduler issues the load of
+// `viewMtxMaybe[0][2]` before the viewport's `height`, being higher in the dependence graph; mwcc_whatif.py with that
+// one decision reversed gives 77 (37 with registers masked). No source for it found: the order of the statements in
+// the block, and the clip coordinates as new locals or in one statement with the view ones, change nothing or worse.
+// The other clusters follow the colouring: the particle loop's preheader in another order after colouring, the
+// prologue loading the hoisted 3.0f before 25.0f (same slots), and the `w` loop, whose induction start keeps its own
+// `li 0` in the original where value numbering merges ours with `w = 0`.
+// The three 4-byte slots under `corners`, `v` and `right` hold locals with no code: `scaleX` and `scaleY` (read
+// once, so propagated) fill two, `PAD_STACK` the third. `div` set in the `if` saves a copy; written before it, 122.
+// `.sdata2` puts 15.0f, 40.0f and 30.0f after the constants of the loop body, so the widening, `spread` and `grow`
+// are computed in the spawn branch, and code motion hoists them; the damping's 4-byte slot above `speed`'s is such
+// a hoisted expression, not a local. Moving them there took 104 masked wrong lines to 116, but 74 to 72 with
+// registers and r1 offsets masked, and the `.sdata2` order now matches.
 // Each emitter of a jetski spawns one particle a frame at the nearest LOD, and every second or fourth frame at the
 // far ones. With one player, the big particles in front of the camera splash rain droplets on the screen.
 void UpdateJetSkiSprayParticles(void) {
@@ -637,7 +640,6 @@ void UpdateJetSkiSprayParticles(void) {
     f32 projXZ;
     f32 projYY;
     f32 projYZ;
-    f32 damp;
     s16 w;
     s16 k;
     s16 n; // emitters left to spawn from
@@ -652,7 +654,6 @@ void UpdateJetSkiSprayParticles(void) {
     SplashParticle* p;
     Vec* verts;
     MtxPtr mtx;
-    f32 widen;
     f32 grow;
     f32 turn;
     f32 climb;
@@ -664,12 +665,12 @@ void UpdateJetSkiSprayParticles(void) {
     f32 halfW;
     f32 halfH;
     s16 j;
-    s16 minX; // screen box of the big particles
     s16 i;
     s16 radius;
-    s16 maxY;
+    s16 minX; // screen box of the big particles
     s16 minY;
     s16 maxX;
+    s16 maxY;
     // The corners of a quad, then turned to face the camera of each window
     Vec corners[4][4] = {
         { { 0.5f, 0.5f, 0.0f }, { 0.5f, -0.5f, 0.0f }, { -0.5f, -0.5f, 0.0f }, { -0.5f, 0.5f, 0.0f } },
@@ -677,11 +678,14 @@ void UpdateJetSkiSprayParticles(void) {
         { { 0.5f, 0.5f, 0.0f }, { 0.5f, -0.5f, 0.0f }, { -0.5f, -0.5f, 0.0f }, { -0.5f, 0.5f, 0.0f } },
         { { 0.5f, 0.5f, 0.0f }, { 0.5f, -0.5f, 0.0f }, { -0.5f, -0.5f, 0.0f }, { -0.5f, 0.5f, 0.0f } },
     };
-    s16 half;
+    s32 half;
+    f32 scaleX;
     Vec v;
     f32 x;
+    f32 scaleY;
     Vec right;
     f32 y;
+    PAD_STACK(4);
 
     cam = &Cameras[PlayerWindowToRender];
     minX = 640;
@@ -712,8 +716,8 @@ void UpdateJetSkiSprayParticles(void) {
         if (lbl_806911E4[i] == -1) {
             continue;
         }
-        speed = JetSkiHorizSpeed[i];
         mtx = sJetSkiViewPosMtx[i][BONE_JETSKI];
+        speed = JetSkiHorizSpeed[i];
         alpha = speed / 20.0f;
         if (alpha > 1.0f) {
             alpha = 1.0f;
@@ -726,10 +730,6 @@ void UpdateJetSkiSprayParticles(void) {
         } else {
             n = 0;
         }
-        widen = speed / 15.0f;
-        spread = 0.5f * speed / 40.0f;
-        grow = speed / 30.0f;
-        damp = 1.0f + 0.5f * speed;
         p = SprayParticles[i];
         for (j = 0; j < NUM_SPRAY_PARTICLES; j++, p++) {
             if (p->life != 0) {
@@ -781,10 +781,12 @@ void UpdateJetSkiSprayParticles(void) {
                         y = Cameras[0].viewMtxMaybe[1][0] * p->pos.x + Cameras[0].viewMtxMaybe[1][1] * p->pos.y +
                             Cameras[0].viewMtxMaybe[1][2] * p->pos.z + Cameras[0].viewMtxMaybe[1][3];
                         half = radius / 2;
-                        sx = CurWindowViewports[0].left +
-                             (halfW + ((x * projXX + z * projXZ) * (halfW / -z) - half));
-                        sy = CurWindowViewports[0].top +
-                             (halfH + ((y * projYY + z * projYZ) * (halfH / z) - half));
+                        x = x * projXX + z * projXZ;
+                        scaleX = halfW / -z;
+                        sx = CurWindowViewports[0].left + (halfW + (x * scaleX - half));
+                        y = y * projYY + z * projYZ;
+                        scaleY = halfH / z;
+                        sy = CurWindowViewports[0].top + (halfH + (y * scaleY - half));
                         sx2 = sx + radius;
                         sy2 = sy + radius;
                         vp = &CurWindowViewports[PlayerWindowToRender];
@@ -820,9 +822,10 @@ void UpdateJetSkiSprayParticles(void) {
                 if (speed < 10.0f) {
                     climb *= speed / 10.0f;
                 }
+                grow = speed / 30.0f;
                 p->player = n;
-                v.x = (widen < 1.0f ? 1.0f : (widen > 1.5f ? 1.5f : widen)) *
-                      SprayEmitterPos[n].x;
+                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);
+                v.x = t * SprayEmitterPos[n].x;
                 v.y = SprayEmitterPos[n].y;
                 v.z = SprayEmitterPos[n].z + (rand() % 16 - 8.0f);
                 PSMTXMultVec(mtx, &v, &p->pos);
@@ -841,6 +844,7 @@ void UpdateJetSkiSprayParticles(void) {
                     p->pos.y += rand() % 32 - 16;
                     p->pos.z += rand() % 32 - 16;
                 }
+                spread = 0.5f * speed / 40.0f;
                 v = SprayEmitterVel[n];
                 v.x *= spread + rand() / 32767.0f;
                 v.y *= spread + rand() / 32767.0f;
@@ -877,7 +881,7 @@ void UpdateJetSkiSprayParticles(void) {
                     } else if (t > 3.0f) {
                         t = 3.0f;
                     }
-                    t *= 10.0f * (SprayEmitterVel[n].x / damp);
+                    t *= 10.0f * (SprayEmitterVel[n].x / (1.0f + 0.5f * speed));
                     p->vel.x += mtx[0][0] * t;
                     p->vel.z += mtx[2][0] * t;
                     t = t > 0.0f ? 0.5f * -t : 0.5f * t;
@@ -911,8 +915,8 @@ void UpdateJetSkiSprayParticles(void) {
                     }
                     p->size += t;
                 }
-                p->sizeVel = (grow < 0.5f ? 0.5f : (grow > 1.0f ? 1.0f : grow)) *
-                             SprayEmitterSize[n][1];
+                t = CLAMP(grow, 0.5f, 1.0f);
+                p->sizeVel = t * SprayEmitterSize[n][1];
                 if (SprayEmitterFlags[n] & 2) {
                     p->size += 3.0f * climb;
                     p->sizeVel += 0.5f * climb;
