@@ -1117,7 +1117,11 @@ void DrawJetSkiSprayParticles(s8 opaque) {
 // where the original gives them f21-f18. The colouring removes them in its third simplify pass (with z2, y2, z1),
 // where the original's order means its second pass, coloured after the later constants: one more float value
 // interferes with them in ours. Moving each f32 declaration first or last changes nothing.
-// Maybe an inlined helper for the widening (14 words of frame). Tried without effect: a fabricated
+// Maybe an inlined helper for the widening (14 words of frame). The 14 words are under texCoords, so they
+// are objects made after the declarations: an inline's temps, the IR lowering temp of a value inline's
+// result, or unused locals declared after texCoords. A `Widen(spread, p, a, b)` inline for each of the nine
+// coordinates made 9 lowering temps there, with the same 7 structure lines but worse registers (128 to 169
+// with PAD_STACK(0x14)). Tried without effect: a fabricated
 // `WidenNozzleTriangle` inline (with `i` or a `JetSki*`), `Vec p0, p1, p2` for x0..z2.
 // The jet of a nozzle is a tube of NUM_NOZZLE_SEGMENTS triangles: each frame, every segment moves one step
 // back along the tube with its velocity, and a new segment starts at the nozzle.

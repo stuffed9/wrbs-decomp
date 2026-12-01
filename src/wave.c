@@ -2072,19 +2072,24 @@ static void WavePatch_ComputeNormals(WavePatch* patch) {
 
 // Centers the wave patch on the sea in front of the camera, and lays its vertices on a disc that gets
 // sparser away from the center
-// TODO: the original negates the constants of -0.95f, -0.1f and -0.75f with fneg, which no spelling tried gives
-// (`-y < 0.95f` negates y instead; `-(0.95f)`, `0.0f - 0.95f`, `-(f32)0.95` fold). The IR doesn't fold float
-// negation, so the operand may have come through a variable or an inline's parameter.
-// Registers and scheduling differ (371 lines). The original frame is 0x30 bytes bigger: it has a 52-byte gap
-// above fwd and 8 bytes between the sqrtf temps and up, maybe more Vec locals like dir (center and dx/dy/dz as
-// Vecs fill the frame but score worse). dist is in f27 in the original, so it lives beside centerX there.
+// TODO: registers and scheduling differ (370 lines). The original frame is 0x28 bytes bigger: its sqrtf temps
+// are at 0xC and 0x10, where ours has window's slot at 0xC (the definition without window gives that layout
+// and 363 lines, but UpdateWavePatches passes i in r4: 0 to 4 lines, or 6 with an unprototyped declaration),
+// and 40 bytes above fwd are unexplained (more named constants or Vec locals? center and dx/dy/dz as Vecs
+// fill the frame but score worse). dist is in f27 in the original, so it lives beside centerX there.
+// The thresholds are named locals because the original negates them with fneg at run time: copy propagation
+// puts the constant in after the front end has folded the literals, and the IR folds `straightDown -
+// blendStart` but not a float negation (`-0.95f`, `-(0.95f)`, `0.0f - 0.95f` fold, `-y < 0.95f` negates y).
 static void BuildWavePatchGrid(WavePatch* patch, s16 window) {
     f32 dist;
     f32 halfFov;
     f32 c;
+    f32 straightDown = 0.95f;
+    f32 blendStart = 0.1f;
+    f32 farStart = 0.75f;
+    Vec dir;
     Vec fwd;
     f32 d;
-    Vec dir;
     f32 h;
     f32 t;
     f32 centerX;
@@ -2113,7 +2118,7 @@ static void BuildWavePatchGrid(WavePatch* patch, s16 window) {
     halfFov = (f32)M_PI * CurWavePatchCamera->currentFov / 360.0f;
     c = cosf(halfFov);
     tanHalfFov = sinf(halfFov) / c;
-    if (CurWavePatchCamera->camForward.y > -0.95f) {
+    if (CurWavePatchCamera->camForward.y > -straightDown) {
         Vec up = { 0.0f, 1.0f, 0.0f };
 
         fwd.x = CurWavePatchCamera->camForward.x;
@@ -2140,9 +2145,9 @@ static void BuildWavePatchGrid(WavePatch* patch, s16 window) {
             t = h / -dir.y;
             centerX = CurWavePatchCamera->camPos.x + t * dir.x;
             centerZ = CurWavePatchCamera->camPos.z + t * dir.z;
-            if (CurWavePatchCamera->camForward.y < -0.1f) {
+            if (CurWavePatchCamera->camForward.y < -blendStart) {
                 t = h / -fwd.y;
-                blend = (-CurWavePatchCamera->camForward.y - 0.1f) / (0.95f - 0.1f);
+                blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - blendStart);
                 blend = blend * blend;
                 centerX += blend * ((CurWavePatchCamera->camPos.x + t * fwd.x) - centerX);
                 centerZ += blend * ((CurWavePatchCamera->camPos.z + t * fwd.z) - centerZ);
@@ -2181,8 +2186,8 @@ static void BuildWavePatchGrid(WavePatch* patch, s16 window) {
     lbl_80690680 = 1000.0f;
     WavePatchScaleNear = dist * tanHalfFov / 0.75f;
     WavePatchScaleFar = 2.0f * dist * tanHalfFov / 0.75f;
-    if (CurWavePatchCamera->camForward.y < -0.75f) {
-        t = (-CurWavePatchCamera->camForward.y - 0.75f) / (0.95f - 0.75f);
+    if (CurWavePatchCamera->camForward.y < -farStart) {
+        t = (-CurWavePatchCamera->camForward.y - farStart) / (straightDown - farStart);
         WavePatchScaleFar += (f32)(t > 1.0f ? 1.0 : t * t) * (WavePatchScaleNear - WavePatchScaleFar);
     }
     lbl_80690684 = 1000000.0f;

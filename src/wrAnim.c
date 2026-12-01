@@ -29,6 +29,22 @@ static inline f32 AbsF(f32 x) {
     return x;
 }
 
+// fabricated: the knee's offset from the middle of the hip and the ankle
+static inline void KneeOffset(Vec* out, Vec* hip, Vec* knee, Vec* ankle) {
+    out->x = knee->x - 0.5 * (hip->x + ankle->x);
+    out->y = knee->y - 0.5 * (hip->y + ankle->y);
+    out->z = knee->z - 0.5 * (hip->z + ankle->z);
+}
+
+// fabricated: KneeOffset of a leg in the current pose
+static inline void PoseKneeOffset(Vec* out, JetSki* jetSki, s32 thigh, s32 shin, s32 foot) {
+    Vec* hip = &jetSki->poseSlots[jetSki->poseSlotCur].bones[thigh].pos;
+    Vec* knee = &jetSki->poseSlots[jetSki->poseSlotCur].bones[shin].pos;
+    Vec* ankle = &jetSki->poseSlots[jetSki->poseSlotCur].bones[foot].pos;
+
+    KneeOffset(out, hip, knee, ankle);
+}
+
 void OrthonormalizeBoneFrame(BoneFrame* bone) {
     f32 lenSq;
     f32 scale;
@@ -548,14 +564,13 @@ void ConstrainPoseSegmentLengthMaybe(JetSki* jetSki) {
     VEC3_SUB(abdomen->dir, chest->pos, abdomen->pos);
 }
 
-// TODO: nonmatching, 47 wrong lines: the frame is 0x18 too small (0x90 for 0xA8), lenSq/offY get other float
-// registers and schedule, and the straight-leg hint builds the slot address with addi/lwzx (the original: add, then
-// lwz 0xe08), loads bones[BONE_LEFT_THIGH] before bones[BONE_LEFT_FOOT], and reads bones[BONE_RIGHT_SHIN] without the original's lfsu. A BoneFrame* bones
-// local gets the address right but schedules the floats worse (59). Tried: inline helpers for the whole leg, the
-// hint and the length, a Vec for dx/dy/dz (worse), mid bone pointers, every move of one declaration, block-scope
-// dx/dy/dz/t/invT and a named len (no frame change). Lead: `static inline f32 VecMag(f32 x, f32 y, f32 z)` with a
-// `len` local gives the frame (30 lines), but its slot lands between AbsF's and sqrtf's (sqrtf's y at 0x4C, the
-// original's 0x58): the 12 bytes per leg are made after both legs' AbsF and sqrtf slots.
+// TODO: 33 wrong lines, 4 with registers masked, frame right: the first block loads the two lengths and
+// computes off in other float registers and order (skeleton first, the off before the lengths or `lenSqA *=
+// lenSqA` changed nothing), and the straight-leg hint's bones pointer is in r5 where the original has r3:
+// PoseKneeOffset's hip/knee/ankle pointers are coloured before it, so the original's were created after it
+// (not named locals?). But they must stay locals: KneeOffset's parameters made from an outer inline's locals
+// are the 6 unused slots under the sqrtf slots; the same pointers passed as expressions leave none, and as
+// a bones local or a slot parameter worse (27 to 48 structure lines).
 void SolveKneesMaybe(JetSki* jetSki, Vec* root, Vec* hipTargetA, Vec* hipTargetB) {
     Vec* hipA;
     Vec* kneeA;
@@ -564,7 +579,6 @@ void SolveKneesMaybe(JetSki* jetSki, Vec* root, Vec* hipTargetA, Vec* hipTargetB
     Vec* kneeB;
     Vec* ankleB;
     BoneFrame* bone;
-    PoseSlot* slot;
     Vec off;
     f32 lenSqA;
     f32 lenSqB;
@@ -574,15 +588,17 @@ void SolveKneesMaybe(JetSki* jetSki, Vec* root, Vec* hipTargetA, Vec* hipTargetB
     f32 t;
     f32 invT;
     Vec hint;
+    s32 skeleton;
 
+    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
     hipA = &jetSki->riderJoints[JOINT_LEFT_HIP].pos;
     kneeA = &jetSki->riderJoints[JOINT_LEFT_KNEE].pos;
     ankleA = &jetSki->riderJoints[JOINT_LEFT_ANKLE].pos;
     hipB = &jetSki->riderJoints[JOINT_RIGHT_HIP].pos;
     kneeB = &jetSki->riderJoints[JOINT_RIGHT_KNEE].pos;
     ankleB = &jetSki->riderJoints[JOINT_RIGHT_ANKLE].pos;
-    lenSqA = RiderSkeletonDims.dims[jetSki->e00_riderOrSkeletonIndexMaybe].thighLength * RiderSkeletonDims.dims[jetSki->e00_riderOrSkeletonIndexMaybe].thighLength;
-    lenSqB = RiderSkeletonDims.dims[jetSki->e00_riderOrSkeletonIndexMaybe].shinLength * RiderSkeletonDims.dims[jetSki->e00_riderOrSkeletonIndexMaybe].shinLength;
+    lenSqA = DIMS.thighLength * DIMS.thighLength;
+    lenSqB = DIMS.shinLength * DIMS.shinLength;
     VEC3_SUB(off, jetSki->riderJoints[JOINT_PELVIS].pos, *root);
     if (jetSki->anim != ANIM_REGULAR || !(jetSki->curSpeed > KMH_TO_UNITS(20.0f))) {
         hipA->x = hipTargetA->x + off.x;
@@ -604,10 +620,7 @@ void SolveKneesMaybe(JetSki* jetSki, Vec* root, Vec* hipTargetA, Vec* hipTargetB
             hint.y = t * (kneeA->y - 0.5 * (hipA->y + ankleA->y)) + invT * bone->up.y;
             hint.z = t * (kneeA->z - 0.5 * (hipA->z + ankleA->z)) + invT * bone->up.z;
         } else {
-            slot = &jetSki->poseSlots[jetSki->poseSlotCur];
-            hint.x = slot->bones[BONE_LEFT_SHIN].pos.x - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.x + slot->bones[BONE_LEFT_FOOT].pos.x);
-            hint.y = slot->bones[BONE_LEFT_SHIN].pos.y - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.y + slot->bones[BONE_LEFT_FOOT].pos.y);
-            hint.z = slot->bones[BONE_LEFT_SHIN].pos.z - 0.5 * (slot->bones[BONE_LEFT_THIGH].pos.z + slot->bones[BONE_LEFT_FOOT].pos.z);
+            PoseKneeOffset(&hint, jetSki, BONE_LEFT_THIGH, BONE_LEFT_SHIN, BONE_LEFT_FOOT);
         }
         SolveTwoBoneIkMaybe(&kneeA->x, &kneeA->y, &kneeA->z, hipA->x, hipA->y, hipA->z, ankleA->x, ankleA->y, ankleA->z, lenSqA, lenSqB, hint.x, hint.y, hint.z);
 
@@ -623,10 +636,7 @@ void SolveKneesMaybe(JetSki* jetSki, Vec* root, Vec* hipTargetA, Vec* hipTargetB
             hint.y = t * (kneeB->y - 0.5 * (hipB->y + ankleB->y)) + invT * bone->up.y;
             hint.z = t * (kneeB->z - 0.5 * (hipB->z + ankleB->z)) + invT * bone->up.z;
         } else {
-            slot = &jetSki->poseSlots[jetSki->poseSlotCur];
-            hint.x = slot->bones[BONE_RIGHT_SHIN].pos.x - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.x + slot->bones[BONE_RIGHT_FOOT].pos.x);
-            hint.y = slot->bones[BONE_RIGHT_SHIN].pos.y - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.y + slot->bones[BONE_RIGHT_FOOT].pos.y);
-            hint.z = slot->bones[BONE_RIGHT_SHIN].pos.z - 0.5 * (slot->bones[BONE_RIGHT_THIGH].pos.z + slot->bones[BONE_RIGHT_FOOT].pos.z);
+            PoseKneeOffset(&hint, jetSki, BONE_RIGHT_THIGH, BONE_RIGHT_SHIN, BONE_RIGHT_FOOT);
         }
         SolveTwoBoneIkMaybe(&kneeB->x, &kneeB->y, &kneeB->z, hipB->x, hipB->y, hipB->z, ankleB->x, ankleB->y, ankleB->z, lenSqA, lenSqB, hint.x, hint.y, hint.z);
 
