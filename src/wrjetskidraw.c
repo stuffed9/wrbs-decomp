@@ -924,7 +924,10 @@ void CopyJsrgeousToARAM(FileContents* file, s32 part) {
 // (8 characters, 4 colors each). The last one ends at the end of the file.
 // TODO: 6 wrong lines, registers only: n and the reloaded file->addr swap r7/r8. The int copy n
 // is from the asm (cmpwi, and i * 4 not strength-reduced). Tried: every declaration order, n in
-// the loop's block, a data local for file->addr, inline helpers for the end or the size.
+// the loop's block, a data local for file->addr, inline helpers for the end or the size, for the
+// whole entry or for the offset of entry n, start read after end, i in place of n, a ternary.
+// mwcc_explain: n numbered after the file->addr load would give both registers, as if n were a
+// temp created after it.
 void ParseJsrtplusHeader(FileContents* file) {
     s32 n;
     u16 i;
@@ -1355,6 +1358,12 @@ Vec MenuJetSkiCamUp = { 0.0f, 1.0f, 0.0f };
 // i * 0x24. rewrite_search and mwcc_whatif found nothing; the view loop with other counters, the
 // copy as an inline with an s16 bone parameter (propagated back to i), other types for i, j and k,
 // and a second counter for the destination were worse or the same.
+// Lead: the copy as an inline `CopyPartNrmMtx(s32 window, u16 part)` with its own j and k loops,
+// called as `CopyPartNrmMtx(0, i)`, leaves only 4 wrong lines with registers masked (68 to 38
+// masked): the u16 conversion keeps the parameter from being propagated back to i, so the copy's
+// part * 0x30 and part * 0x24 are computed before the j loop as in the original, but with
+// clrlwi where it has extsh (an s16 or s32 parameter is propagated, 139). Still missing: the
+// destination's own step, which ours shares with sJetSkiViewPosMtx[0][i].
 void UpdateMenuJetSki(void) {
     s16 i;
     s16 j;
