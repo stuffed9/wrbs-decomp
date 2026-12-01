@@ -1301,27 +1301,23 @@ void FreeDeformableObjects(void) {
     }
 }
 
-// TODO: 14 wrong lines: `scene` and `pushedDown` swap r22/r31, and the last vertex loop: the original builds
-// its update pointer with `li j, 0; mulli r0, j, 12; add` like the first loop and steps `orig` itself, ours folds
-// both to `addi rX, rY, 0` (copies of update and orig outside the coalesce window, which may also cause the swap).
-// The fold is the IR's: it propagates `j = 0` into the start value of the strength-reduced `&update[j]` in the
-// last loop but not in the first, where `update[j]` is first read in the call's arguments; reading it into
-// locals before the call in the first loop folds it there too. The frame is 8 bytes short without the pad;
-// a `height` local for the wave height stays in a register. Tried: single moves and swaps of every declaration,
-// x/y/z/offset in the loop block, z loaded first, `orig->y` with `orig++` (same code), a `Vec* vtx = &update[j]`,
-// an inline for the whole vertex height, rewrite_search, permuter (its best start j from an unset variable),
-// mwcc_whatif --greedy (only two scheduling picks, 14 to 10).
+// TODO: 2 wrong lines: the original loads the hoisted 15.0f before playerX and playerZ (scheduling only; mwcc_whatif
+// finds no single decision, and moving the playerX/playerZ loads didn't change it). The frame is 8 bytes short
+// without the pad. The last loop's x and z are assigned in GetWaveHeightAt's arguments: a read in a call's arguments
+// keeps `j = 0` out of the strength-reduced start (`li j, 0; mulli; add`, as in the original), and the original
+// keeps x and z in registers across the call, so they are not read again after it (see loop-pointer-steps.md);
+// with x and z assigned before the call: 14 wrong lines.
 void UpdateDeformableObjVertHeights(void) {
-    s8 pushedDown;
+    Scene* scene;
     GeomStruct* geom;
     s16 i;
     Vec* orig;
     Vec* update;
     s16 numVerts;
     s8 onWavePatch;
+    s8 pushedDown;
     s16 j;
     f32 playerX = JetSkis[0].collisionProbesMaybe[2].pos.x;
-    Scene* scene = DeformableGeometryQvStruct.scenePtr;
     f32 playerZ = JetSkis[0].collisionProbesMaybe[2].pos.z;
     f32 dx;
     f32 dz;
@@ -1332,6 +1328,7 @@ void UpdateDeformableObjVertHeights(void) {
     f32 offset;
     PAD_STACK(8);
 
+    scene = DeformableGeometryQvStruct.scenePtr;
     for (i = 0; i < scene->numObjects; i++) {
         geom = (GeomStruct*)scene->objectPtrArray[i];
         pushedDown = 0;
@@ -1369,9 +1366,7 @@ void UpdateDeformableObjVertHeights(void) {
                 pushedDown = 1;
             }
             for (j = 0; j < numVerts; j++) {
-                x = update[j].x;
-                z = update[j].z;
-                y = orig[j].y + (f32)(CurrentWaterLevel + GetWaveHeightAt(x, z));
+                y = orig[j].y + (f32)(CurrentWaterLevel + GetWaveHeightAt(x = update[j].x, z = update[j].z));
                 offset = 3.0f;
                 if (pushedDown) {
                     dx = x - playerX;

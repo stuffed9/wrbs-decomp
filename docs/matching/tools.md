@@ -210,6 +210,7 @@ Reading it:
   - `cse`: an expression computed again, the earlier one it matches, and what killed it ("the call to f at line 12 may write g", "the assignment at line 12 writes i", "on the path through lines 10-11, ...", or "the path through lines 10-11 doesn't compute it", for another branch or a loop entry).
   - `exprprop`: a read not replaced by the assigned expression, because the variable is read several times in its block, the types differ, or a write killed it.
   - `copyprop`: not replaced because the read is in a deeper loop, or the types differ.
+    A read in a call's arguments is never replaced and is not listed: the compiler marks those reads before it looks for candidates (see "Start of the pointer" in [loop-pointer-steps.md](loop-pointer-steps.md)).
   - `vn`: a load of the same address as an earlier one, after a store or call that may write it, or once no register holds the value any more.
   - `bcopy`: a copy kept, because a use is itself a copy, the source is written before a use, a use is in a block the copy doesn't reach on every path, or its source is a machine register (an argument).
     The colouring can still merge such a copy (`mwcc_explain.py` says which copies it kept); those merged are left out.

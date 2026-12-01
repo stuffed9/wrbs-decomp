@@ -1349,21 +1349,6 @@ Vec MenuJetSkiCamUp = { 0.0f, 1.0f, 0.0f };
 
 // Animates the rider of the menu jetski with two idle animations in turn, reloads the model when
 // the character changes and the texture palette when the color changes.
-// TODO: 68 wrong lines. In the loop over the 20 bones, the original computes i * 0x30 and i * 0x24
-// for the 3x3 copy before the j loop (extsh, mulli) where ours steps them with the bone loop, and
-// gives the destination of the second PSMTXConcat its own step register; ours needs one more
-// saved register (frame 8 bytes bigger). Chained inits in the bone loop didn't help.
-// The destination's step starts from `mulli` of its own `li 0`, not of i: the IR's strength
-// reduction of the bone loop differs, where ours makes one step for all three i * 0x30 and one for
-// i * 0x24. rewrite_search and mwcc_whatif found nothing; the view loop with other counters, the
-// copy as an inline with an s16 bone parameter (propagated back to i), other types for i, j and k,
-// and a second counter for the destination were worse or the same.
-// Lead: the copy as an inline `CopyPartNrmMtx(s32 window, u16 part)` with its own j and k loops,
-// called as `CopyPartNrmMtx(0, i)`, leaves only 4 wrong lines with registers masked (68 to 38
-// masked): the u16 conversion keeps the parameter from being propagated back to i, so the copy's
-// part * 0x30 and part * 0x24 are computed before the j loop as in the original, but with
-// clrlwi where it has extsh (an s16 or s32 parameter is propagated, 139). Still missing: the
-// destination's own step, which ours shares with sJetSkiViewPosMtx[0][i].
 void UpdateMenuJetSki(void) {
     s16 i;
     s16 j;
@@ -1371,6 +1356,7 @@ void UpdateMenuJetSki(void) {
     Mtx m;
     Mtx rot;
     s16 k;
+    s16 base;
 
     if (CurrentMenu == 1 && NextMenu == -1 && CharacterSelection != JetSkis[0].character) {
         CharacterSelection = JetSkis[0].character;
@@ -1395,6 +1381,7 @@ void UpdateMenuJetSki(void) {
     }
     MTXPerspective(Cameras[0].projMtx, 20.0f, 320.0f / 420.0f, 1.0f, 1000.0f);
     MTXRotRad(rot, 'y', (f32)(-M_PI / 2));
+    base = 0;
     for (i = 0; i < 20; i++) {
         frame = &RiderAnimSets[0][MenuJetSkiAnimIdx[0]]->tracks[i]->frames[MenuJetSkiAnimFrame[0]];
         m[0][2] = (1.0f / 127) * frame->dir[0];
@@ -1410,10 +1397,10 @@ void UpdateMenuJetSki(void) {
         m[1][3] = (1.0f / 16) * frame->pos[1];
         m[2][3] = (1.0f / 16) * frame->pos[2];
         PSMTXConcat(rot, m, sJetSkiViewPosMtx[0][i]);
-        PSMTXConcat(Cameras[0].viewMtxMaybe, sJetSkiViewPosMtx[0][i], JetSkiPartModelViewMtxsPerWindow[0][i]);
+        PSMTXConcat(Cameras[0].viewMtxMaybe, sJetSkiViewPosMtx[0][i], JetSkiPartModelViewMtxsPerWindow[0][base + i]);
         for (j = 0; j < 3; j++) {
             for (k = 0; k < 3; k++) {
-                JetSkiPartNrmMtxsPerWindow[0][i][j][k] = JetSkiPartModelViewMtxsPerWindow[0][i][j][k];
+                JetSkiPartNrmMtxsPerWindow[0][base + i][j][k] = JetSkiPartModelViewMtxsPerWindow[0][base + i][j][k];
             }
         }
     }
