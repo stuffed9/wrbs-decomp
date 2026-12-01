@@ -549,9 +549,10 @@ def solve_force(cls_name, g, target):
         now = len(mwcc_colouring.wrong_with(g, target) or ())
         print(f"    not exact: {len(wrong)} of the {now} wrong now stay wrong ({lst}; {len(saved)} of them callee-saved"
               " in the original):"
-              " no order of these claims gives the registers, so the graph itself probably differs (a value that"
-              " lives longer or shorter, or is or isn't a value of its own); a renumbering that changes the simplify"
-              " passes still can, rarely")
+              " neither forced order gives the registers. A renumbering still can, as force reorders only the"
+              " callee-saved nodes: on renumbered copies of the compiler's own colours, it missed three in four."
+              " Else the graph itself differs (a value that lives longer or shorter, or is or isn't a value of its"
+              " own)")
         if not saved:
             print("    every callee-saved register comes right: only volatile ones are left, which the claims don't"
                   " decide")

@@ -614,28 +614,70 @@ def wrong_with(g, target, edits=None):
 
 
 def force(g, target):
-    """Colour in the replayed colouring order, with the claimers (the first node in that order to hold each
-    callee-saved register of the target) put in their places ordered by that register, highest first: select
-    claims from r31 down in colouring order. Returns (exact, [vregs still wrong], {vreg: register}). Exact: the graph
-    can give the target, only the colouring order is wrong, so a renumbering (or a degree, which decides the
-    passes) is what to look for; otherwise the graph itself probably differs.
+    """Colour in the replayed colouring order with the claims reordered by their target registers, highest first:
+    select claims from r31 down in colouring order. The claimer of a register is the first node in that order whose
+    target it is; the other nodes with that target, its sharers, take it once claimed, as the lowest free register.
+    Two orders, as each gives the target where the other doesn't; the one with fewer registers wrong is kept, the
+    first on a tie:
 
-    mwcc-tools' force reorders every node with a callee-saved target; that also moves the later nodes that only take
-    an already claimed register as the lowest free one, which then lose it: on the compiler's own colours it was not
-    exact in 16 of 209 colourings (six units), and with only the claimers moved it is in all."""
+    1. Every node with a callee-saved target, in their places, ordered by target. Each sharer comes before the next
+       claim, so it can't take a lower callee-saved register that no neighbour holds yet; but moved earlier, with
+       fewer neighbours coloured, a sharer can take a volatile register instead.
+    2. Only the claimers, ordered by target. The sharers stay in place, except one that its claimer moved past, which
+       goes to just after the claimer. On an order that already gives the target, nothing moves.
+
+    Returns (exact, [vregs still wrong], {vreg: register}). Exact: the graph can give the target, only the colouring
+    order is wrong, so a renumbering (or a degree, which decides the passes) is what to look for. Not exact: neither
+    order gives it, but the numbering can still be all that is wrong, as these reorder only the nodes with
+    callee-saved targets.
+
+    This is mwcc-tools' trace.force. On six of our units, with the compiler's own colours as the target, order 1 alone
+    was exact on 279 of 312 colourings, and order 2 alone and both on all of them. On one random renumbering of each
+    (a wrong order, whose target the original numbering reaches), order 1 alone was exact on 262 of 1071, order 2
+    alone on 230, and both on 271: force misses most of the wrong orders that a renumbering would fix."""
     n, back, deg, nbrs, cost, active, phys = _state(g)
     _, order, _ = simulate(g)
-    first = {}
-    for v in order:
-        if target.get(v, -1) >= FLOOR:
+    sharing = [v for v in order if target.get(v, -1) >= FLOOR]
+
+    def placed(moving, ranked):
+        ranked = iter(ranked)
+        return [next(ranked) if v in moving else v for v in order]
+
+    def by_target():
+        ranked = sorted(sharing, key=lambda v: -target[v])
+        return placed(set(ranked), ranked)
+
+    def by_claimer():
+        first = {}
+        for v in sharing:
             first.setdefault(target[v], v)
-    claimers = set(first.values())
-    ranked = iter(sorted(claimers, key=lambda v: -target[v]))
-    forced = [next(ranked) if v in claimers else v for v in order]
-    assign = _select(g, n, nbrs, phys, forced)
-    wrong = [v for v, want in target.items() if v in g.nodes and assign.get(v) != want]
-    spilled = any(c is None for c in assign.values())
-    return not wrong and not spilled, wrong, assign
+        claimers = set(first.values())
+        forced = placed(claimers, sorted(claimers, key=lambda v: -target[v]))
+        claimed, passed = set(), set()
+        for v in forced:
+            if v in claimers:
+                claimed.add(target[v])
+            elif target.get(v, -1) >= FLOOR and target[v] not in claimed:
+                passed.add(v)
+        out = []
+        for v in forced:
+            if v in passed:
+                continue
+            out.append(v)
+            if v in claimers:
+                out += [s for s in forced if s in passed and target[s] == target[v]]
+        return out
+
+    best = None
+    for make in (by_target, by_claimer):
+        assign = _select(g, n, nbrs, phys, make())
+        wrong = [v for v, want in target.items() if v in g.nodes and assign.get(v) != want]
+        spilled = sum(c is None for c in assign.values())
+        if best is None or len(wrong) + spilled < len(best[1]) + best[3]:
+            best = (not wrong and not spilled, wrong, assign, spilled)
+        if best[0]:
+            break
+    return best[:3]
 
 
 KINDS = ("drop", "degree", "unlink", "neighbours", "link")
