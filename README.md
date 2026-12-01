@@ -43,7 +43,7 @@ And the usual decomp tooling: [decomp-toolkit](https://github.com/encounter/deco
 ### Tools I developed
 
 Matching a function by hand often comes down to guessing why the compiler chose one register, one instruction order or one stack slot over another.
-To stop guessing, I forked the compiler decompilation above into an instrumented build of GC/1.2.5 (the version this game uses), whose objects are byte-identical to the original compiler's, but which can report why it generated a function's code.
+To stop guessing, I [forked the compiler decompilation above](https://github.com/stuffed9/mwcc/tree/explain) into an instrumented build of GC/1.2.5 (the version this game uses), whose objects are byte-identical to the original compiler's, but which can report why it generated a function's code.
 
 I didn't realize mwcc-tools already existed, so part of the work was duplicated, and mwcc-tools is definitely more robust and its devs actually understand what is going on, unlike me. So take my tools with a grain of salt. All I can say is they helped decomp WRBS.
 
