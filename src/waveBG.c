@@ -570,8 +570,9 @@ void WaveBGSpawnRandomDrops(s32 interval, s32 amplitude) {
 
 // TODO: registers only, in the row pass: mwcc_explain says the original created the row offset's induction value
 // (`y * RIPPLE_GRID_W`) later, so the row counters and one unrolled iteration's temporaries are coloured differently.
-// Tried: `WaveBGRippleGrid + y * RIPPLE_GRID_W`, `y << 7`, b from its own index, other counters or names (worse);
-// rewrite_search and mwcc_whatif find nothing. The PAD_STACK bytes are unexplained: our two slots are the
+// Tried: `WaveBGRippleGrid + y * RIPPLE_GRID_W`, `y << 7`, b from its own index, other counters or names (worse),
+// `b = &a[1]`, `b += 1`, `y <= RIPPLE_GRID_H - 2`, x and y swapped in either pass, separate i/j counters and
+// spread/average declared once at the top (all worse or the same); rewrite_search and mwcc_whatif find nothing. The PAD_STACK bytes are unexplained: our two slots are the
 // iteration counts of the two front-end unrolled passes; stepping `cell` in the body of the last loops makes the front
 // end unroll them too, but with other code.
 void WaveBGSimulateRippleGrid(void) {
@@ -1198,6 +1199,10 @@ void DrawOceanWaterMeshStrip_800156f8(void) {
 // when its target is a variable's register, as if the inline's parameters were variables. Tried: every order of the
 // four bound statements and of the clamps, MAX_ZERO on the raw bounds, a row pointer stepped by the loop, row
 // before tA, ys0/ys1 in the for, int locals, a u8 alpha local, the alpha cast. The PAD_STACK bytes are unexplained.
+// The copies are made and dropped in the second value numbering, and only in the first vertex's block (the second
+// vertex's are dropped in the original too). Inline parameters that are variables (assigned in the body, or a K&R
+// helper) do keep them, but cost a float register and 8 bytes of frame (74 to 247 masked lines); `const` parameters
+// in GXVert.h's 4-parameter inlines change nothing.
 void DrawScreenSpaceWaterOverlay(GXTexObj* tex, s32 x, s32 y, s32 width, s32 height, s32 alpha, f32 refraction) {
     GXColor color;
     s32 left;
