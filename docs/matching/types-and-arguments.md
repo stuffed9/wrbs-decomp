@@ -49,6 +49,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: an `extsh` on the blue byte alone of `(r << 24) | (g << 16) | (b << 8) | 0xFF` was `s16 r, g, b;` assigned from the float expressions, where the same expression in place or `s32` locals has none (DrawWeatherSelector and its fade-in, 43 and 79 masked wrong lines to 0).
 - **Redundant casts are not free**: `((u16)x & 0xFFF0)` emits a dead `rlwinm` that the scheduler sees before MWCC removes it, and that changes registers (SMS).
   Casts between pointer types change nothing.
+  An `int` variable passed to a `u8` parameter does the same: its `clrlwi` before the `stb` is in the block when the scheduler first runs, and the peephole drops it after, so the final code has the instructions of a float expression converted straight to the `u8`, in another order.
+  Seen here: in the mesh loops of the waveBG overlays, `a *= refraction;` then `GXColor4u8(255, 255, 255, a)` with `s32 a` matched, where `GXColor4u8(255, 255, 255, (f32)a * refraction)` stored the first vertex's three 255s elsewhere (DrawScreenSpaceWaterOverlay, 69 wrong lines to 12, and four siblings).
+  `a = a * refraction;` gave the same order but other registers in the clip at the top of the function (16 lines): only the compound assignment matched.
 - Never access a field through a byte offset and a cast: the codegen almost always differs from a real field access (SMS).
   Add the field to the struct.
 - **A missing `#include` makes the function implicitly `int`.**
