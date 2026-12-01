@@ -587,6 +587,10 @@ void SetupWaterHeightmapDraw(void) {
 // With the int/u8 pair mwcc_explain says that the per-stage truncations are CSE temps, which take r31 before s
 // does, and that no declaration order fixes it (22 wrong lines against 25). Also tried: stage + 1 written in
 // each call, (u8)(stage + 1), stage = stage + 1, stage += 1, ++stage in the first call, u8 cur = stage / stage + 1.
+// With int s, declaring coord1 before map0 gives the four coord/map registers (16 wrong lines, registers only, also
+// with (u8)s and (u8)(s + 1) written in each call): s then needs a number above the two CSE temps, like a later web
+// or a temp; s = stage as a later web of an int used first for texCoord folds the double zero-extension away (30).
+// The order coord1 before map0 alone, on the code as it is, gives 28. rewrite_search found nothing.
 void AddWaterClipTevStages(u8 stage, u8 texCoord, u8 texMap) {
     GXTexCoordID coord0 = TexCoordIds[texCoord];
     GXTexMapID map0 = TexMapIds[texMap];
@@ -707,6 +711,11 @@ static inline void ComputeWaveTangents(Vec* nbt) {
 // tried (sinf/cosf wrappers, other shapes of ComputeWaveTangents) explains. A `Vec d` (or `Vec view`) in place of
 // dx/dy/dz (vx/vy/vz) gives the same code without the pad, as the Vec locals did in the reflection function next
 // door, but nothing tells which one.
+// mwcc_whatif --greedy: three scheduler picks give 61 (44 masked): the fbWidth load of scaleX before the viewport
+// width load of nearW, the store of scaleY's efbHeight conversion before the tiltMaybe load, and in the loop py's
+// add before w = -vz's fneg (a tie broken by source order). Also tried for that tie: w = -vz after the two sums,
+// px and py with / -vz and no w, py first, py's sum before w (all worse); and the distortion lines after halfW,
+// centerX or halfH, halfH before centerX or first (worse).
 void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
     f32 halfW;
     f32 offsetX;
