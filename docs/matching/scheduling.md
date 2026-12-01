@@ -22,6 +22,8 @@ How MWCC orders the instructions of a block (`Scheduler.c`, `MachineSimulation75
     So the statement cuts of a long straight-line function stay: two blocks of 95 and 87 instructions can't merge.
   - A cut in another place than the original's shows as differing code on the statements just before and after it, in an otherwise matching function.
     Seen here: ComputeRiderRestOffsetsMaybe is cut at lines 213 and 228 by the 100-instruction rule, and its differences are on lines 211-215 and 225-232; the original's cuts were probably at other statements, because the code before them generated another count of instructions.
+    To count them, `mwcc_explain.py <unit> <fn> --section "PCODE INITIAL CODE"` tags each instruction with its line (`;@2212`): sum the tags from the block's first line.
+    Not solved: BuildWavePatchGrid's first vertex comes to exactly 100 before the `minZ` statement, so the cut falls one statement later, at `maxZ`, where the original mixes `col++` into `minZ`; any one instruction more there moves the cut (`mwcc_whatif.py` finds three CSE reversals that do), but no spelling tried adds one (see its `TODO`).
   Seen here: `state = WakeVtxStates[i][row]; v = verts[row];` with `PSMTXMultVec(..., &verts[row][0])` in the `else` instead of `&v[0]` (UpdateJetSkiWakes, 2 wrong lines to 0); `mwcc_whatif.py` named the scheduler pick, and the `else` spelling came from trying the other reads of `v`.
 - **The peephole runs between the first scheduling and register allocation, and can move an instruction after it was scheduled.**
   When it folds two `rlwinm` (`srwi`, `clrlwi`, `extrwi`...) into one, it keeps the later one's position, so a shift that comes later than ours can be a shift and a truncation that were folded.

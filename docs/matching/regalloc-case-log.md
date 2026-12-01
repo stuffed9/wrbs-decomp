@@ -108,6 +108,9 @@ A named local ranks below every temp, so adding or removing one moves a value's 
 - **A quotient computed into its numerator's register (`fdivs f0, f0, f5`), with the numerator loaded into that register before the inline `sqrtf` of the denominator, is one variable divided in place.**
   Seen here: `t = AbsF(dx * up.x + dy * up.y + dz * up.z); t /= sqrtf(dx * dx + dy * dy + dz * dz);` in both legs of SolveKneesMaybe, where a `dot` local or one expression put the quotient elsewhere.
   The same for a negated step (`fneg f1, f0; fmuls f1, f1, f2` with the CSE'd load in `f0`): `level = -s->prevInput_0x90; level /= 32; s->input_0x90 = s->prevInput_0x90 + level;` (UpdateRacerSfxParamsMaybe).
+- **One more saved FPR in the original, with a quotient computed straight into it (`fdivs f27, f4, f1`) and scaled in place later (`fmuls f27, f27, f6`), is the variable assigned the quotient, then `*=`.**
+  Assigned before the stores of two values that live in callee-saved registers, the variable is live beside them, so it can't share their register and takes a fifth.
+  Seen here: `dist = d / 400.0f; dist *= 1.0f - 0.5f * blend;` before `patch->projCenterX = centerX;` (BuildWavePatchGrid), where `dist = (d / 400.0f) * (1.0f - 0.5f * blend);` divided into a temp and shared `centerX`'s `f31`.
 - **An index and the pointer computed from it in each other's volatile registers (`lha r6, Global; mulli r0, r6, size; add r5, rBase, r0`, ours `r5` and `r6`) mean the index was a named local.**
   Seen here: `w = PlayerWindowToRender; cam = &Cameras[w]; vp = &CurWindowViewports[w];` with an `int w` (DrawSunLensFlare), where no order of the assignments or declarations, or an `s16 w`, did it.
 - **A pointer kept in a callee-saved register through several calls, where ours reloads it each time, is a named local.**

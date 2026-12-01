@@ -26,7 +26,9 @@
 #define CLAMP_MAX(x, max) ((max) - MAX_ZERO((max) - (x)))
 #define ABS(x) (((x) ^ ((x) >> 31)) + (((x) >> 31) & 1))
 #define BRANCHLESS_MAX(a, b) (((b) & (((a) - (b)) >> 31)) | ((a) & ((((a) - (b)) >> 31) ^ -1)))
-#define BRANCHLESS_MIN(a, b) (((b) & (((b) - (a)) >> 31)) | ((a) & ((((b) - (a)) >> 31) ^ -1)))
+// A bound that moves out to v when v is past it: the bound's own term first, unlike BRANCHLESS_MAX
+#define GROW_MIN(bound, v) (((bound) & ((((v) - (bound)) >> 31) ^ -1)) | ((v) & (((v) - (bound)) >> 31)))
+#define GROW_MAX(bound, v) (((bound) & ((((bound) - (v)) >> 31) ^ -1)) | ((v) & (((bound) - (v)) >> 31)))
 
 typedef struct WaveCell {
     s16 height; // 0x0
@@ -2075,11 +2077,19 @@ static void WavePatch_ComputeNormals(WavePatch* patch) {
 
 // Centers the wave patch on the sea in front of the camera, and lays its vertices on a disc that gets
 // sparser away from the center
-// TODO: registers and scheduling differ (370 lines). The original frame is 0x28 bytes bigger: its sqrtf temps
-// are at 0xC and 0x10, where ours has window's slot at 0xC (the definition without window gives that layout
-// and 363 lines, but UpdateWavePatches passes i in r4: 0 to 4 lines, or 6 with an unprototyped declaration),
-// and 40 bytes above fwd are unexplained (more named constants or Vec locals? center and dx/dy/dz as Vecs
-// fill the frame but score worse). dist is in f27 in the original, so it lives beside centerX there.
+// TODO: 336 wrong lines, 37 with registers, symbols and r1 offsets masked, all scheduling: the setup before the
+// row loop, the first vertex's loads, and col++ with the loop count, which the original mixes into the minZ
+// statement. That last one is a block cut: our first vertex generates exactly 100 instructions before minZ, so
+// code generation cuts the block at maxZ; one instruction more cuts it at minZ (mwcc_whatif: patch->projCenterX
+// or minX/maxX read again), but no spelling tried adds one (span pointer, verts/v/x spellings, a shared inline
+// for the vertex, void bound helpers; GROW_MIN/GROW_MAX as inlines that return the value do, but put 8 result
+// temps under the sqrtf slots, where the original has none).
+// The frame is 0x20 bytes short: the original's sqrtf temps are at 0xC and 0x10, where ours has window's slot
+// at 0xC (the definition without window gives that layout, but UpdateWavePatches passes i in r4: 0 to 4 lines,
+// or 6 with an unprototyped declaration), 8 unexplained bytes sit between them and up, and 0x1C more above dir
+// (more named constants? center and dx/dy/dz as Vecs fill the frame but score worse).
+// Lead from rewrite_search (registers only): blend's statement before `t = h / -fwd.y;` with h read again
+// there, 565 to 546 raw lines.
 // The thresholds are named locals because the original negates them with fneg at run time: copy propagation
 // puts the constant in after the front end has folded the literals, and the IR folds `straightDown -
 // blendStart` but not a float negation (`-0.95f`, `-(0.95f)`, `0.0f - 0.95f` fold, `-y < 0.95f` negates y).
@@ -2161,10 +2171,11 @@ static void BuildWavePatchGrid(WavePatch* patch, s16 window) {
             dz = CurWavePatchCamera->camPos.z - centerZ;
             dy = CurWavePatchCamera->camPos.y - CurrentWaterLevel;
             d = sqrtf(dx * dx + dy * dy + dz * dz);
+            dist = d / 400.0f;
+            dist *= 1.0f - 0.5f * blend;
             patch->projCenterX = centerX;
             patch->projCenterZ = centerZ;
             t = 1.0f - blend;
-            dist = (d / 400.0f) * (1.0f - 0.5f * blend);
             patch->gridCenterX = patch->projCenterX + 0.3f * (64.0f * (patch->gridDim * (fwd.x * t)));
             patch->gridCenterZ = patch->projCenterZ + 0.3f * (64.0f * (patch->gridDim * (fwd.z * t)));
         }
@@ -2198,10 +2209,10 @@ static void BuildWavePatchGrid(WavePatch* patch, s16 window) {
     WavePatchScaleSlope = (WavePatchScaleFar - WavePatchScaleNear) / 1000000.0f;
     half = (patch->gridDim / 2) << 6;
     startX = patch->gridCenterX - half;
-    patch->minX = patch->maxX = patch->projCenterX;
     z = patch->gridCenterZ - half;
+    patch->minX = patch->maxX = patch->projCenterX;
     patch->minZ = patch->maxZ = patch->projCenterZ;
-    for (row = 0; row < patch->gridDim; row++) {
+    for (row = 0; row < patch->gridDim; row++, z += 64) {
         col = WavePatchRowSpans[row].start;
         end = col + WavePatchRowSpans[row].width;
         x = startX + (col << 6);
@@ -2215,10 +2226,10 @@ static void BuildWavePatchGrid(WavePatch* patch, s16 window) {
         v->z = patch->projCenterZ + vz * scale;
         vx = v->x;
         vz = v->z;
-        patch->minX = BRANCHLESS_MIN(patch->minX, vx);
-        patch->maxX = BRANCHLESS_MAX(patch->maxX, vx);
-        patch->minZ = BRANCHLESS_MIN(patch->minZ, vz);
-        patch->maxZ = BRANCHLESS_MAX(patch->maxZ, vz);
+        patch->minX = GROW_MIN(patch->minX, vx);
+        patch->maxX = GROW_MAX(patch->maxX, vx);
+        patch->minZ = GROW_MIN(patch->minZ, vz);
+        patch->maxZ = GROW_MAX(patch->maxZ, vz);
         for (col++, x += 64; col < end; col++, x += 64) {
             v = &verts[col];
             v->y = 0.0f;
@@ -2231,11 +2242,10 @@ static void BuildWavePatchGrid(WavePatch* patch, s16 window) {
         v = &verts[col - 1];
         vx = v->x;
         vz = v->z;
-        patch->minX = BRANCHLESS_MIN(patch->minX, vx);
-        patch->maxX = BRANCHLESS_MAX(patch->maxX, vx);
-        patch->minZ = BRANCHLESS_MIN(patch->minZ, vz);
-        patch->maxZ = BRANCHLESS_MAX(patch->maxZ, vz);
-        z += 64;
+        patch->minX = GROW_MIN(patch->minX, vx);
+        patch->maxX = GROW_MAX(patch->maxX, vx);
+        patch->minZ = GROW_MIN(patch->minZ, vz);
+        patch->maxZ = GROW_MAX(patch->maxZ, vz);
     }
 }
 

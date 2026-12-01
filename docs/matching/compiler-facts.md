@@ -107,6 +107,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **`xoris rN, rM, 0xffff; xori rN, rN, 0xffff; and` is `m ^ -1` (or `^ 0xFFFFFFFF`), not `~m`.**
   `~m` folds into `andc`.
   Seen here: a branchless max `(b & m) | (a & (m ^ -1))` with `m = (a - b) >> 31` on four color bytes; `~m` gave `andc` (WavePatch_ApplyWaveZones, 182 to 146 by try_variants).
+  The two `and`s come in the order of the terms of the `|`, so which one the original issues first tells the order: BuildWavePatchGrid's bounds take the kept value's term first, `(bound & (m ^ -1)) | (v & m)` (601 wrong lines to 566), so the same file has both orders.
 - **A truncated float constant can be a difference written in the source.**
   Seen here: `0x3F599999` (0.84999996, one ulp under 0.85f) is `(0.95f - 0.1f)`, the width of a ramp from 10% to 95% of a wave height (WavePatch_ApplyWaveZones).
 - **A byte swap that the original builds with `rlwinm`, `rlwimi`, `rlwimi`, `slwi`, `or` is the fully masked swap of a signed value; the usual unsigned spellings become `stwbrx`.**
