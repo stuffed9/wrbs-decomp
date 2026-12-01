@@ -662,31 +662,77 @@ void InitJetSkiMemory(void) {
     }
 }
 
-// Chooses the lod of each jetski in the current window (-1 when it is hidden), and computes the
-// view matrices of their parts and the reflection matrices of player 1's jetski.
-// TODO: 194 wrong lines: the original keeps hidden in a stack slot (its frame is 8 bytes bigger),
-// and registers. It computes hidden in a register (li 1 at the top of the loop, outOfView a copy of
-// it), then does one extsb; stb, and the else-if reads it back with lbz: a volatile s8 assigned
-// once, like `hidden = outOfView || IsLineOccludedByCullWalls(...)`, gives that store but not the
-// li at the top (same count). The two flags as locals of an inline helper that returns dist and
-// ends with `*hidden = h;` give the li, the copy and the extsb, but the inliner substitutes
-// &hidden, so hidden stays in a register (204); only with hidden volatile too did the 1-player loop
-// take the original's shape. The frame also has a 12-byte object between target and m (target at
-// r1+0x74, eye at r1+0x80). In the bone loop the original has no entry guard (a do-while gives
-// that) and no extsh (an int j, which alone is worse: then MWCC steps (i * 20 + j) * 0x30, which
-// the original computes each time).
-void UpdateJetSkiLodsAndViewMatrices(void) {
-    s32 i;
-    s16 j;
-    s8 hidden;
-    BOOL outOfView;
+// The depth of a jetski along the camera's forward axis, and whether it is hidden: behind the
+// camera, out of the visible cells or behind a cull wall.
+// fabricated
+static f32 GetJetSkiDepthAndHidden(Camera* cam, JetSki* jetSki, volatile s8* hidden) {
+    BOOL isHidden = TRUE;
+    BOOL outOfView = TRUE;
+    f32 dist;
+
+    dist = cam->camForward.x * (jetSki->position.x - cam->camPos.x) +
+           cam->camForward.y * (jetSki->position.y - cam->camPos.y) +
+           cam->camForward.z * (jetSki->position.z - cam->camPos.z);
+    if (!(dist < 0.0f) &&
+        (VisibleCellGrid[PlayerWindowToRender][(s32)(32768.0f + (jetSki->position.z - CourseCenterZ)) >> 11] &
+         (1 << ((s32)(32768.0f + (jetSki->position.x - CourseCenterXZ)) >> 11)))) {
+        outOfView = FALSE;
+    }
+    if (!outOfView && !IsLineOccludedByCullWalls(cam, jetSki->position.x, jetSki->position.z)) {
+        isHidden = FALSE;
+    }
+    *hidden = isHidden;
+    return dist;
+}
+
+// The same in split screen, where only a jetski under the cull walls' top can be hidden by them.
+// fabricated
+static f32 GetJetSkiDepthAndHiddenMulti(Camera* cam, JetSki* jetSki, volatile s8* hidden) {
+    BOOL isHidden = TRUE;
+    BOOL outOfView = TRUE;
     BOOL occluded;
     f32 dist;
+
+    dist = cam->camForward.x * (jetSki->position.x - cam->camPos.x) +
+           cam->camForward.y * (jetSki->position.y - cam->camPos.y) +
+           cam->camForward.z * (jetSki->position.z - cam->camPos.z);
+    if (!(dist < 0.0f) &&
+        (VisibleCellGrid[PlayerWindowToRender][(s32)(32768.0f + (jetSki->position.z - CourseCenterZ)) >> 11] &
+         (1 << ((s32)(32768.0f + (jetSki->position.x - CourseCenterXZ)) >> 11)))) {
+        outOfView = FALSE;
+    }
+    if (!outOfView) {
+        occluded = FALSE;
+        if (12.0f + jetSki->position.y < CullWallMaxCamYPerCourse[CourseId] &&
+            IsLineOccludedByCullWalls(cam, jetSki->position.x, jetSki->position.z)) {
+            occluded = TRUE;
+        }
+        if (!occluded) {
+            isHidden = FALSE;
+        }
+    }
+    *hidden = isHidden;
+    return dist;
+}
+
+// Chooses the lod of each jetski in the current window (-1 when it is hidden), and computes the
+// view matrices of their parts and the reflection matrices of player 1's jetski.
+// TODO: frame layout only (5 wrong lines): the original has t at r1+0x8 and m at r1+0x38, below
+// the slots of the two helpers' results, where ours puts those slots below t. Inlined locals get
+// their slots below the function's own, so m and t as locals of an inline helper that does the
+// reflection (look-at, translation and the part loop) put every slot in its place, but its loop
+// counter then gets other registers than the function's i (16 masked wrong lines).
+void UpdateJetSkiLodsAndViewMatrices(void) {
+    s32 i;
+    s32 j;
+    s32 base;
+    volatile s8 hidden;
     Camera* cam;
     Camera reflCam;
     Mtx reflView;
     Vec eye;
     Vec target;
+    f32 dist;
     Mtx m;
     Mtx t;
     f32 waterY;
@@ -694,24 +740,13 @@ void UpdateJetSkiLodsAndViewMatrices(void) {
     memset(CloseCamCharPerWindow, -1, sizeof(CloseCamCharPerWindow));
     memset(DeferCloseCamRiderPerWindow, 0, sizeof(DeferCloseCamRiderPerWindow));
     if (NumHumanPlayers == 1) {
+        cam = &Cameras[0];
         for (i = 0; i < NumCharactersInRace; i++) {
             if (i == 0) {
                 JetSkiLodPerWindow[PlayerWindowToRender][i] = JetSkis[i].character * 4;
                 continue;
             }
-            hidden = TRUE;
-            outOfView = TRUE;
-            dist = Cameras[0].camForward.x * (JetSkis[i].position.x - Cameras[0].camPos.x) +
-                   Cameras[0].camForward.y * (JetSkis[i].position.y - Cameras[0].camPos.y) +
-                   Cameras[0].camForward.z * (JetSkis[i].position.z - Cameras[0].camPos.z);
-            if (!(dist < 0.0f) &&
-                (VisibleCellGrid[PlayerWindowToRender][(s32)(32768.0f + (JetSkis[i].position.z - CourseCenterZ)) >> 11] &
-                 (1 << ((s32)(32768.0f + (JetSkis[i].position.x - CourseCenterXZ)) >> 11)))) {
-                outOfView = FALSE;
-            }
-            if (!outOfView && !IsLineOccludedByCullWalls(&Cameras[0], JetSkis[i].position.x, JetSkis[i].position.z)) {
-                hidden = FALSE;
-            }
+            dist = GetJetSkiDepthAndHidden(cam, &JetSkis[i], &hidden);
             if (RaceControlModeMaybe != 3) {
                 JetSkiLodPerWindow[PlayerWindowToRender][i] = JetSkis[i].character * 4 + 1;
             } else if (NextGameState == 10) {
@@ -736,26 +771,7 @@ void UpdateJetSkiLodsAndViewMatrices(void) {
                 JetSkiLodPerWindow[PlayerWindowToRender][i] = NumHumanPlayers <= 2 ? JetSkis[i].character * 4 : JetSkis[i].character * 4 + 1;
                 continue;
             }
-            hidden = TRUE;
-            outOfView = TRUE;
-            dist = cam->camForward.x * (JetSkis[i].position.x - cam->camPos.x) +
-                   cam->camForward.y * (JetSkis[i].position.y - cam->camPos.y) +
-                   cam->camForward.z * (JetSkis[i].position.z - cam->camPos.z);
-            if (!(dist < 0.0f) &&
-                (VisibleCellGrid[PlayerWindowToRender][(s32)(32768.0f + (JetSkis[i].position.z - CourseCenterZ)) >> 11] &
-                 (1 << ((s32)(32768.0f + (JetSkis[i].position.x - CourseCenterXZ)) >> 11)))) {
-                outOfView = FALSE;
-            }
-            if (!outOfView) {
-                occluded = FALSE;
-                if (12.0f + JetSkis[i].position.y < CullWallMaxCamYPerCourse[CourseId] &&
-                    IsLineOccludedByCullWalls(cam, JetSkis[i].position.x, JetSkis[i].position.z)) {
-                    occluded = TRUE;
-                }
-                if (!occluded) {
-                    hidden = FALSE;
-                }
-            }
+            dist = GetJetSkiDepthAndHiddenMulti(cam, &JetSkis[i], &hidden);
             if (RaceControlModeMaybe != 3) {
                 JetSkiLodPerWindow[PlayerWindowToRender][i] = JetSkis[i].character * 4 + 1;
             } else if (hidden) {
@@ -801,26 +817,18 @@ void UpdateJetSkiLodsAndViewMatrices(void) {
         if (JetSkiLodPerWindow[PlayerWindowToRender][i] == -1) {
             continue;
         }
+        base = i * 20;
         for (j = 0; j < 20; j++) {
-            PSMTXConcat(CurViewMtx, sJetSkiViewPosMtx[i][j], JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][i * 20 + j]);
-            JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][i * 20 + j][0][0] =
-                JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][i * 20 + j][0][0];
-            JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][i * 20 + j][0][1] =
-                JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][i * 20 + j][0][1];
-            JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][i * 20 + j][0][2] =
-                JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][i * 20 + j][0][2];
-            JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][i * 20 + j][1][0] =
-                JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][i * 20 + j][1][0];
-            JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][i * 20 + j][1][1] =
-                JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][i * 20 + j][1][1];
-            JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][i * 20 + j][1][2] =
-                JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][i * 20 + j][1][2];
-            JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][i * 20 + j][2][0] =
-                JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][i * 20 + j][2][0];
-            JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][i * 20 + j][2][1] =
-                JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][i * 20 + j][2][1];
-            JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][i * 20 + j][2][2] =
-                JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][i * 20 + j][2][2];
+            PSMTXConcat(CurViewMtx, sJetSkiViewPosMtx[i][j], JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][base + j]);
+            JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][base + j][0][0] = JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][base + j][0][0];
+            JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][base + j][0][1] = JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][base + j][0][1];
+            JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][base + j][0][2] = JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][base + j][0][2];
+            JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][base + j][1][0] = JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][base + j][1][0];
+            JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][base + j][1][1] = JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][base + j][1][1];
+            JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][base + j][1][2] = JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][base + j][1][2];
+            JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][base + j][2][0] = JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][base + j][2][0];
+            JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][base + j][2][1] = JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][base + j][2][1];
+            JetSkiPartNrmMtxsPerWindow[PlayerWindowToRender][base + j][2][2] = JetSkiPartModelViewMtxsPerWindow[PlayerWindowToRender][base + j][2][2];
         }
     }
     if (JetSkis[0].dolphinMode) {
@@ -916,7 +924,10 @@ void CopyJsrgeousToARAM(FileContents* file, s32 part) {
 // (8 characters, 4 colors each). The last one ends at the end of the file.
 // TODO: 6 wrong lines, registers only: n and the reloaded file->addr swap r7/r8. The int copy n
 // is from the asm (cmpwi, and i * 4 not strength-reduced). Tried: every declaration order, n in
-// the loop's block, a data local for file->addr, inline helpers for the end or the size.
+// the loop's block, a data local for file->addr, inline helpers for the end or the size, for the
+// whole entry or for the offset of entry n, start read after end, i in place of n, a ternary.
+// mwcc_explain: n numbered after the file->addr load would give both registers, as if n were a
+// temp created after it.
 void ParseJsrtplusHeader(FileContents* file) {
     s32 n;
     u16 i;
@@ -1347,6 +1358,12 @@ Vec MenuJetSkiCamUp = { 0.0f, 1.0f, 0.0f };
 // i * 0x24. rewrite_search and mwcc_whatif found nothing; the view loop with other counters, the
 // copy as an inline with an s16 bone parameter (propagated back to i), other types for i, j and k,
 // and a second counter for the destination were worse or the same.
+// Lead: the copy as an inline `CopyPartNrmMtx(s32 window, u16 part)` with its own j and k loops,
+// called as `CopyPartNrmMtx(0, i)`, leaves only 4 wrong lines with registers masked (68 to 38
+// masked): the u16 conversion keeps the parameter from being propagated back to i, so the copy's
+// part * 0x30 and part * 0x24 are computed before the j loop as in the original, but with
+// clrlwi where it has extsh (an s16 or s32 parameter is propagated, 139). Still missing: the
+// destination's own step, which ours shares with sJetSkiViewPosMtx[0][i].
 void UpdateMenuJetSki(void) {
     s16 i;
     s16 j;
