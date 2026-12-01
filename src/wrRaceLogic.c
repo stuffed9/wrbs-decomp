@@ -260,10 +260,9 @@ s32 CheckTurboMeterBecameFull(s32 racer) {
 }
 
 void SetTurboMeter(int player, s32 value) {
-    RaceContext* ctx;
+    RaceContext* ctx = &RaceContexts[player];
 
     JetSkis[player].turboMeter = value;
-    ctx = &RaceContexts[player];
     ctx->turboBarTo7 = 0.1f * JetSkis[player].turboMeter;
     ctx->smthBuoyMissed = 0;
     if (value < TURBO_METER_MAX) {
@@ -333,16 +332,13 @@ s32 AddTurboMeter(int racer, s32 amount) {
     return result;
 }
 
-// TODO: 4 wrong lines with registers masked, the rest registers. The original steps the inlined
-// SetTurboMeter's RaceContexts pointer before its JetSkis pointer, ours the other way (no effect: the
-// extern order, a walked `jetSki`). In the first bounds loop the original negates the absolute values in
-// place where ours copies the load with `fmr`: there `x` and `z` are in their first live range, so the
-// copies stay outside the coalesce window (the second loop's are later webs). No effect: `x`/`z` declared
-// in each loop, the absolute values as ternaries. SetTurboMeter's `int player` (which UpdatePlayerRaceProgress
-// needs) made the registers worse here (122 to 137 wrong lines, the same 4 with registers masked).
-// Lead: an earlier web of x and z removes both fmr: `PlayerX = x = 0.0f; ... PlayerZ = z = 0.0f;` (137 to 129
-// masked, 16 to 14 lines with registers masked), but nothing gives those assignments a meaning, so it isn't kept.
+// TODO: 8 wrong lines, all in the first bounds loop: the original negates the absolute values in place where
+// ours copies the load with `fmr`. There `x` and `z` are in their first live range, so the copies stay outside
+// the coalesce window (the second loop's are later webs). No effect: `x`/`z` declared in each loop, the absolute
+// values as ternaries (`x = x >= 0.0f ? x : -x;` too). An earlier web of x and z matches the whole function:
+// `PlayerX = x = 0.0f; ... PlayerZ = z = 0.0f;`, but nothing gives those assignments a meaning, so it isn't kept.
 // `x = 0.0f; z = 0.0f; PlayerX = x; ...` is propagated away (no change), and x, z as MTXScale's -1.0f is worse.
+// SetTurboMeter's `s32 player` instead of `int` gives 108.
 void InitRaceProgressAndScores(void) {
     s16 i;
     s16 j;
@@ -484,7 +480,8 @@ void InitRaceProgressAndScores(void) {
     lbl_80691620 = lbl_80691628 - lbl_8069162C;
     lbl_8069161C = 2048.0f + 1.4142f * lbl_80691638;
 
-    for (i = 0, ctx = RaceContexts; i < NumCharactersInRace; ctx++, i++) {
+    for (i = 0; i < NumCharactersInRace; i++) {
+        ctx = &RaceContexts[i];
         ctx->bestLapNumber = 0;
         ctx->currentLap = 0;
         if (FirstChampionshipRace != 0 || (GameKind_80690fe6 != 0 && GameKind_80690fe6 != 7)) {
@@ -1191,9 +1188,11 @@ static f32 LineCrossFracMs(Buoy* buoy, f32 fx, f32 fz, JetSki* jetSki) {
 // TODO: the original frame is 0x48 bigger: its first two sqrtf slots are at 0x3C and 0x38 and the third at
 // 0x1C, so 6 words of inline temps come between them (more inlines in the lap and finish code?), and 11
 // words of named locals with slots sit between the sqrtf slots and playerA (0x6C). Registers differ (ctx is
-// r29 in the original, r31 here; no declaration order fixes them). The original loads `lis` of the from
-// buoys earlier in the lap 3 block; the numLaps clamp copies NumLaps with `mr` (the original merges the
-// copy); the d2 abs of LineCrossFracMs lacks the original's `fmr`.
+// r29 in the original, r31 here; no declaration order fixes them). The original loads the `lis` of the from
+// buoys later in the lap 3 block; the numLaps clamp copies NumLaps with `mr` (the original merges the
+// copy); the d2 abs of LineCrossFracMs lacks the original's `fmr`. No effect: the LineCrossFracMs body written
+// in place with the function's d1 and d2, a separate `fromBuoys` local in the lap blocks; the arrays passed
+// directly is worse (429).
 void UpdatePlayerRaceProgress(s16 player) {
     RaceContext* ctx = &RaceContexts[player];
     Buoy* sfb;
@@ -2205,8 +2204,12 @@ void RetirePlayer(RaceContext* ctx) {
 
 // Turbo for holding a stunt, and for finishing one. The `anim` argument is overwritten with the jet ski's anim.
 // TODO: registers in the cancan branch: the original writes the RIDER_ANIM_LAST_FRAME ternary into anim's register,
-// ours copies anim first (mr). JETSKI_ANIM_LAST_FRAME, which fixed that in the rider functions, reloads jetSki->anim
-// here (8 lines to 11 in every branch), and in the cancan branch alone it changes nothing.
+// ours copies anim first (mr). mwcc_whatif: the copy of anim into the ternary's temp stays because anim, a
+// parameter, is outside the coalesce window; the original merges it (or, per mwcc_explain, colours the temp first,
+// as if created after the address terms). JETSKI_ANIM_LAST_FRAME, which fixed that in the rider functions, reloads
+// jetSki->anim here (8 lines to 11 in every branch), and in the cancan branch alone it changes nothing. No effect:
+// a RiderAnim parameter, the cancan test nested, `RIDER_ANIM_LAST_FRAME(...) == frame`; worse: a range test,
+// RiderAnimLastFrame (frame +8), `jetSki->anim` in every test with no `anim = ` (11, it reloads in the ternary).
 void AwardStuntTurboMaybe(JetSki* jetSki, s32 racer, s32 anim, s32 frame) {
     s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
 
