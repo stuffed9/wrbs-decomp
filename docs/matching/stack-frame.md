@@ -144,5 +144,7 @@ Each function's `TODO` lists what was tried.
 
 - **A frame 8 bytes short whose registers match, where every 4 bytes added back rotate the saved GPRs.**
   Seen here: PasswordEntryUpdate without its `DecodePassword` inline; `PAD_STACK(4)`, an unused local, a used local or a second inline all rotated r29-r31 (the inline that fixed it is in [stack-frame-inlines.md](stack-frame-inlines.md)).
+- **Unaccessed bytes below every inline slot, where ours has only the IR's temporaries for the results of `AbsF`, `fabs` and `fabsf`**: BuildRegularPose's 0x28 and probably SolveKneesMaybe's 0x18 (wrAnim, see its `TODO`), both with two or three `AbsF` calls.
+  Other bodies for `AbsF` (a named `s32` local for the bits, a pointer, `u32`) left them as they were.
 - NameEntryUpdate's last 0x14 bytes: `static inline` helpers for its two character conversions inlined with no change to the frame.
 - VerifyAndRepairCardSaveFile and UpdateRaceSfx, loop cases in [stack-frame-floats-loops.md](stack-frame-floats-loops.md).

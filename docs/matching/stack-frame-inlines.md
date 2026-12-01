@@ -25,6 +25,11 @@ Seen here (wrMainMenu, measured, not kept):
 - Inline sprite helpers called with `Table[i]` and `x + 83` cost little or nothing.
 - An inline's `s16 w = 389; s16 h = 279;` left no slot, unlike the same locals in DrawMaskedFrameBufCopy's own body (see "Locals that keep a slot" in [stack-frame.md](stack-frame.md)).
 
+- **The calls inside an inlined helper get their slots below every slot of the function's own inlined calls.**
+  The helper is expanded with the other calls written in the function, and the calls in its body one pass later (the pass ladder in [inlining.md](inlining.md)), so their objects are made last and get the lowest addresses.
+  So one inline's slots below all the others', out of source order, can mean that its call was in a helper.
+  Seen here: in BuildRegularPose the speed's `sqrtf` and `AbsF` slots are the lowest of the 22 inline slots in the original, and the highest written in place; a fabricated `static inline f32 RiderYawBlend(JetSki* jetSki)` around the speed put them at the bottom, and its result slot at the top, where the original has an unaccessed slot too.
+
 ## A frame too small: a missing inline
 
 **A frame that is too small usually means a missing inlined helper**, or a deeper chain of them, and rarely a missing local.

@@ -362,24 +362,37 @@ f32 ApplyRiderBobMaybe(s32 playerId, f32 vel) {
 
 #define DIMS RiderSkeletonDims.dims[skeleton]
 
-// TODO: nonmatching, 699 wrong lines, nearly all r1 offsets; 128 differ with registers and stack offsets masked,
-// all scheduling and registers (same instructions): the pelvis spring before and after ApplyRiderBobMaybe and
-// the leg IK setup are scheduled differently (the y, z, x orders of the hips and of the chest's cross product
-// are what scored best; mwcc_whatif finds only single scheduler picks there, and that the original
-// computes vertSway * dotUp again for each of the steering column's dir.y and dir.z).
-// The frame is 0x20 bytes short: the original has 0x28 more bytes below the inline temporaries (where the
-// IR's ternary temporaries go) and 8 fewer among the named locals. The inline temporaries line up with the
-// original's except the first sqrtf and AbsF (the speed), which the original has below all the others: a
-// static inline helper for the speed to yawBlend (sqrtf, AbsF, fabs, both ternaries) puts them there with
-// the same code, but fills none of the 0x28 bytes, so it is not in. A ClampF inline for the cx, cy, cz
-// clamps adds 16 of them, but cy then computes -lim * spring before the first compare, where the original
-// computes it after.
-// The eight Vec locals fill the original's 0x70 bytes between the BoneFrame temporaries and the keys with
-// the four scalars that keep a slot; rel, rest and mid0..mid2 as Vec also improve the registers. side,
-// prevPelvis and hint0 as three f32 each compile to the same code with a frame 0x28 smaller, so only the
-// frame says they are Vecs. The stiffness and upScale ternaries each add 4 bytes there (8 too many) but
-// improve the registers (540 to 491 wrong lines with stack offsets masked), so one of those three Vecs or
-// of the ternaries is probably wrong. hint1 as a Vec makes the leg IK worse (136).
+// fabricated: 1 from 20 km/h, down to 0 at rest, where the bones keep only the jet ski's yaw
+static inline f32 RiderYawBlend(JetSki* jetSki) {
+    f32 speed;
+    f32 minSpeed;
+
+    speed = sqrtf(jetSki->velocity.x * jetSki->velocity.x + jetSki->velocity.z * jetSki->velocity.z);
+    minSpeed = 5.0f * AbsF(jetSki->leftDir.y);
+    speed = speed > minSpeed ? speed : minSpeed;
+    if (jetSki->crouchFrames != 0) {
+        speed += KMH_TO_UNITS(2.0f) * jetSki->crouchFrames;
+    } else {
+        speed += KMH_TO_UNITS(2.0) * fabs(jetSki->shoulderLeanCounter);
+    }
+    return speed >= KMH_TO_UNITS(20.0f) ? 1.0f : speed / KMH_TO_UNITS(20.0f);
+}
+
+// TODO: nonmatching, 621 wrong lines; 80 differ with registers and stack offsets masked, all scheduling (same
+// instructions): the pelvis spring before and after ApplyRiderBobMaybe and the hips of the leg IK are scheduled
+// differently, and most of the wrong registers follow from them. mwcc_whatif finds only single scheduler picks
+// there (after the call, the original issues dx's sum before dz's 0.9f product, and keeps a second load of 0.1f
+// for dz). The y, z, x orders of the hips' bases and offsets still score best (x, y, z: 101 masked lines); the
+// cross products, the bases and the scaling by hipHalfWidth as separate statements, or the hints after them,
+// are worse in every order, and so are the orders of follow, prevPelvis and restLen around the call.
+// The frame is 0x28 bytes short, all at the bottom: the original has 0x50 bytes there that no instruction
+// touches, ours 0x28 of the IR's temporaries for the AbsF, fabs and fabsf results. Every other slot lines up.
+// A ClampF inline for the cx and cz clamps adds 4 bytes each with the same code (not cy: the original
+// computes -lim * spring after the first compare), so it is not in; a separate Vec for the left arm's hint, or
+// a dead Vec reused for it, adds nothing there, and neither do other bodies for AbsF.
+// The named slots are the eight Vecs and four scalars (stiffness, upScale, restLen, len): the ternaries for
+// stiffness and upScale give the original's registers (upScale as BuildRegularPoseDolphinMode's if/else
+// doesn't), and the unused length of mid2 goes to t (an unusedLen local would be one slot too many).
 // The shoulder loop keeps the inline sqrtf's copy only with one named sum (written twice it matches), and the
 // root of the forward and left lengths needs a reused local.
 void BuildRegularPose(s32 playerId, PoseSlot* slot) {
@@ -403,8 +416,8 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     BoneFrame* chest;
     BoneFrame* head;
     BoneFrame* neck;
-    BoneFrame* boneA;
     BoneFrame* boneB;
+    BoneFrame* boneA;
     BoneFrame* boneC;
     s32 i;
     s32 iter;
@@ -412,8 +425,6 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     s32 angle;
     f32 savedExtraBlend;
     f32 savedBlend;
-    f32 speed;
-    f32 minSpeed;
     f32 yawBlend;
     f32 t;
     f32 stiffness;
@@ -423,7 +434,6 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     f32 lookBlend;
     Vec side;
     Vec prevPelvis;
-    f32 vertSway;
     f32 dotUp;
     f32 dotFwd;
     f32 sx;
@@ -449,7 +459,6 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     Vec rel;
     f32 restLen;
     f32 len;
-    f32 unusedLen; // computed, then not used
     f32 spring;
     f32 follow;
     f32 lift;
@@ -490,15 +499,7 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
         return;
     }
 
-    speed = sqrtf(jetSki->velocity.x * jetSki->velocity.x + jetSki->velocity.z * jetSki->velocity.z);
-    minSpeed = 5.0f * AbsF(jetSki->leftDir.y);
-    speed = speed > minSpeed ? speed : minSpeed;
-    if (jetSki->crouchFrames != 0) {
-        speed += KMH_TO_UNITS(2.0f) * jetSki->crouchFrames;
-    } else {
-        speed += KMH_TO_UNITS(2.0) * fabs(jetSki->shoulderLeanCounter);
-    }
-    yawBlend = speed >= KMH_TO_UNITS(20.0f) ? 1.0f : speed / KMH_TO_UNITS(20.0f);
+    yawBlend = RiderYawBlend(jetSki);
     if (yawBlend < 1.0f) {
         t = 5.0f * yawBlend;
         if (t > 1.0f) {
@@ -510,14 +511,13 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     // The jetski, the steering column and the handlebar
     BLEND_KEY_POSES(BONE_JETSKI);
     BLEND_KEY_POSES(BONE_STEERING_COLUMN);
-    vertSway = jetSki->riderVertSwayRatio;
-    dotUp = slot->bones[BONE_STEERING_COLUMN].dir.x * slot->bones[BONE_JETSKI].up.x + slot->bones[BONE_STEERING_COLUMN].dir.y * slot->bones[BONE_JETSKI].up.y +
-            slot->bones[BONE_STEERING_COLUMN].dir.z * slot->bones[BONE_JETSKI].up.z;
+    dotUp = jetSki->riderVertSwayRatio * (slot->bones[BONE_STEERING_COLUMN].dir.x * slot->bones[BONE_JETSKI].up.x + slot->bones[BONE_STEERING_COLUMN].dir.y * slot->bones[BONE_JETSKI].up.y +
+                        slot->bones[BONE_STEERING_COLUMN].dir.z * slot->bones[BONE_JETSKI].up.z);
     dotFwd = slot->bones[BONE_STEERING_COLUMN].dir.x * slot->bones[BONE_JETSKI].dir.x + slot->bones[BONE_STEERING_COLUMN].dir.y * slot->bones[BONE_JETSKI].dir.y +
              slot->bones[BONE_STEERING_COLUMN].dir.z * slot->bones[BONE_JETSKI].dir.z;
-    slot->bones[BONE_STEERING_COLUMN].dir.x = vertSway * dotUp * jetSki->upDir.x + dotFwd * jetSki->forwardDir.x;
-    slot->bones[BONE_STEERING_COLUMN].dir.y = vertSway * dotUp * jetSki->upDir.y + dotFwd * jetSki->forwardDir.y;
-    slot->bones[BONE_STEERING_COLUMN].dir.z = vertSway * dotUp * jetSki->upDir.z + dotFwd * jetSki->forwardDir.z;
+    slot->bones[BONE_STEERING_COLUMN].dir.x = dotUp * jetSki->upDir.x + dotFwd * jetSki->forwardDir.x;
+    slot->bones[BONE_STEERING_COLUMN].dir.y = dotUp * jetSki->upDir.y + dotFwd * jetSki->forwardDir.y;
+    slot->bones[BONE_STEERING_COLUMN].dir.z = dotUp * jetSki->upDir.z + dotFwd * jetSki->forwardDir.z;
     VEC3_SET(slot->bones[BONE_STEERING_COLUMN].up, jetSki->upDir);
     slot->bones[BONE_STEERING_COLUMN].pos.x = jetSki->position.x + jetSki->forwardDir.x * lbl_805A4880[jetSki->character][3].x +
                             jetSki->upDir.x * lbl_805A4880[jetSki->character][3].z;
@@ -604,7 +604,7 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     rel.z = (prevPelvis.z + dz) - 0.5 * (leftFoot->pos.z + rightFoot->pos.z);
     restLen = sqrtf(rest.x * rest.x + rest.y * rest.y + rest.z * rest.z);
     len = sqrtf(rel.x * rel.x + rel.y * rel.y + rel.z * rel.z);
-    unusedLen = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);
+    t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);
     t = len - restLen;
     if (t <= 0.0f) {
         spring = t * (t * (-0.1f * (1.0f - lbl_8016F7F0[jetSki->character]))) / len;
