@@ -20,7 +20,7 @@
 #define RIPPLE_GRID_H 96
 
 #define RNG_STEP() (RngState = RngState * 0x41C64E6D + 0x3039)
-#define MAX_ZERO(x) ((x) & ~((x) >> 31))
+#define MAX_ZERO(x) (~((x) >> 31) & (x))
 #define ABS(x) (((x) ^ ((x) >> 31)) + (((x) >> 31) & 1))
 
 typedef struct WaveCell {
@@ -1195,7 +1195,7 @@ void DrawOceanWaterMeshStrip_800156f8(void) {
 
 // TODO: scheduling only: the original starts the clip with the vertical bounds, and its row offset steps first at
 // the end of the strip loop. In the mesh loop, mwcc_whatif.py says the original keeps the value-numbering copy of the
-// second 255 of GXColor4u8 (74 lines to 33, 7 with registers masked); the backend copy propagation keeps such a copy
+// second 255 of GXColor4u8 (69 lines to 28, 4 with registers masked); the backend copy propagation keeps such a copy
 // when its target is a variable's register, as if the inline's parameters were variables. Tried: every order of the
 // four bound statements and of the clamps, MAX_ZERO on the raw bounds, a row pointer stepped by the loop, row
 // before tA, ys0/ys1 in the for, int locals, a u8 alpha local, the alpha cast. The PAD_STACK bytes are unexplained.
@@ -1322,8 +1322,11 @@ void DrawScreenSpaceWaterOverlay(GXTexObj* tex, s32 x, s32 y, s32 width, s32 hei
     }
 }
 
-// TODO: ours converts the raw top bound twice (one fctiwz, two stack slots), the original once, which moves
-// the other conversion slots; otherwise as DrawScreenSpaceWaterOverlay.
+// TODO: as DrawScreenSpaceWaterOverlay: keeping the copies of the second and third 255 of the first vertex's
+// GXColor4u8 takes it from 121 lines to 103 (31 to 20 with registers masked). mwcc_whatif.py --greedy gets to 82 (25)
+// with the copy of the second vertex's extsh'd xs kept, the conversion of right stored before top's, and the row offset
+// (gy * 512) computed after the strip's vertex count; the original also reuses top's register for that offset.
+// K&R helpers for the color, which make the 255s variables, cost about 100 lines.
 void DrawTexQuadOnWater(GXTexObj* tex, s32 alpha, GXColor tint, f32 x, f32 y, f32 w, f32 h, f32 rippleStrength) {
     GXColor color;
     s32 left;
@@ -1450,8 +1453,7 @@ void DrawTexQuadOnWater(GXTexObj* tex, s32 alpha, GXColor tint, f32 x, f32 y, f3
     }
 }
 
-// TODO: as DrawScreenSpaceWaterOverlay; the clip bounds computed as left, right, top, bottom score 29 lines
-// better here (the order of the siblings is kept).
+// TODO: as DrawScreenSpaceWaterOverlay: keeping the 255 copies takes it from 68 lines to 27 (7 with registers masked).
 void DrawTintedWaterEffectPanel_80016de8(GXTexObj* tex, s32 x, s32 y, s32 width, s32 height, s32 alpha, GXColor tint0, GXColor tint1, f32 refraction) {
     s32 left;
     s32 right;
@@ -1681,7 +1683,7 @@ void DrawScreenSpaceWaterTint(GXTexObj* tex, s32 x, s32 y, s32 width, s32 height
     }
 }
 
-// TODO: as DrawScreenSpaceWaterTint; the clip bounds computed as left, right, top, bottom score 11 lines better here.
+// TODO: as DrawScreenSpaceWaterTint: keeping the 255 copies takes it from 58 lines to 17 (4 with registers masked).
 void DrawRippledTileOverlay(GXTexObj* glyphTex, s32 x, s32 y, s32 width, s32 height, s32 alpha, GXColor tintColor, GXTexObj* baseTex, f32 rippleStrength) {
     Mtx tmp;
     Mtx texMtx;

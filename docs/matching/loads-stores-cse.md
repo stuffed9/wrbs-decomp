@@ -105,6 +105,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **An int converted to float twice (two `xoris`/`stw`/`lfd` for one value), where the original converts it once and reuses the FPR, is an `f32` local assigned the int expression.**
   `(f32)dxA` written at each use of an `s32 dxA` is not CSE'd across the conversion slots.
   Seen here: `f32 dxA = (row[gx - 1].height - row[gx + 1].height) >> 1;` in waveBG's screen-space water loops (DrawScreenSpaceWaterOverlay and its four siblings).
+- **A float rounded to an int once (one `fctiwz`, one `stfd`, one `lwz`), where ours stores the same `fctiwz` result to two slots and loads it twice, can be a branchless clamp written with the macro's operands the other way.**
+  `x = x & ~(x >> 31)` becomes the compound `x &= ~(x >> 31)`, which reads `x` once, so the IR moves the rounded expression into it and converts it again; `~(x >> 31) & x` reads `x` twice and keeps it.
+  Seen here: `#define MAX_ZERO(x) (~((x) >> 31) & (x))` after `top = 96.0f * y / 480.0f - 1.0f;` (DrawTexQuadOnWater, 143 to 121, and its four int siblings 74 to 69, 115 to 68, 74 to 69, 101 to 58; see [regalloc-case-log-3.md](regalloc-case-log-3.md)).
 - **A bit test kept in a register (`rlwinm. rX` then later `cmpwi rX, 0`) for a second `if` comes from reading the field directly in both conditions, not from a local copy.**
   With `u16 held = jetSki->input.held;` (or any other type) MWCC recomputed the `rlwinm.` in the second `if`.
   Seen here: `if ((jetSki->input.held & PAD_BUTTON_X) && ...) { ... return; } if ((jetSki->input.held & PAD_BUTTON_X) && ...)` (UpdateLookAtNearestRacerMaybe, ComputeRiderLeanPoseBlendMaybe).
