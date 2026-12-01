@@ -97,6 +97,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 
 ## What MWCC keeps (CSE)
 
+- **The IR CSE shares two expressions only when every node of the two trees has the same type (`IroUtil_LinearConstantTreesSame` in refs/mwcc `IroUtil.c`), except that any two pointer types count as the same.**
+  So a constant or an index of another integer type is another expression: `a[3]` and `a[3u]`, or an `s16` index (converted to `s32`, a `long`) and an `int` one (not converted).
+  Two loads of one pointer global are always the same expression, whatever casts are written on them, so a cast can't explain a reload of a pointer global.
+  Seen here: `ChampionshipCareerPoints[3u]` in RaceResultsScreenInit's copy line stopped the IR sharing `&ChampionshipCareerPoints + 12` with the `+=` line before it, as the `cse` reversal of `mwcc_whatif.py` does (26 wrong lines to 16, with 4 when registers are masked); it is a test, not source (its `TODO`).
 - **An expression written out twice is computed once across a store to a named global**: a store to `glob` doesn't kill a load of another named global like `SinTable[k]`.
   Seen here: `glob1 = x + SinTable[a] * (400.0f + 200.0f * SinTable[k]); glob2 = z + SinTable[b] * (400.0f + 200.0f * SinTable[k]);` matched, where a `radius` local scheduled the loads in another order (UpdateOrcaAnimal).
 - **A float expression used by two texture coordinates can be written out in both, not kept in a local: CSE gives it one register either way, but the local changes the scheduling and the float registers.**

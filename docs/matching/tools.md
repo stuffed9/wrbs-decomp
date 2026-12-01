@@ -221,6 +221,9 @@ Reading it:
   Add yours to the solved cases when a reversal leads you to a source change that matches or lowers the count.
   For a `cse` or `vn`, what makes the second computation differ from the first (a cast, another type, an assignment in between; its `why:` lists what would kill it); for a `sched`, the reason given is the test of `select_ready_coloring_node` (`Scheduler.c`) that decided, and "tie: it came first before scheduling" means the order of the instructions before scheduling, which follows the source.
 - A reversal that matches only with registers masked (the second count is 0) shows the structure; the registers then follow from colouring (`mwcc_explain.py`).
+- A `cse` reversal that changes only registers (the count with registers masked is the same with and without it) doesn't show that the original made that decision: undoing a CSE adds a value and renumbers the values after it, and other source changes renumber them too.
+  Seen here: UpdateCameraShotsAndProjection matches with the CSE of its window index undone, and also with `CurWindowViewports[(int)PlayerWindowToRender]` in its two projection calls, which adds a conversion there and leaves that CSE alone.
+  For such a function, look for any change that renumbers, not only for one that undoes the named CSE.
 
 From a reversal to the source, for the kinds we can explain:
 
