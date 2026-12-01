@@ -54,11 +54,11 @@ The agents run inside a worktree, so they have a different Claude memory dir: th
 ```
 You are one of several agents decompiling Wave Race: Blue Storm (GameCube) in parallel, each in its own git worktree. <assignment>
 
-Your worktree: `C:/Users/USER/Coding/Wave Race decomp/wrbs-decomp-<name>` (branch `wt/<name>`, up to date with main). Do ALL work there, using absolute paths or `cd` into it in each shell command. Never touch `C:/Users/USER/Coding/Wave Race decomp/wrbs-decomp` (the main tree) or the other worktrees, and don't run ninja anywhere but your worktree. Build with `../venv/Scripts/ninja.exe` and run tools with `../venv/Scripts/python.exe` from inside your worktree.
+Your worktree: `<root>/wrbs-decomp-<name>` (branch `wt/<name>`, up to date with main). Do ALL work there, using absolute paths or `cd` into it in each shell command. Never touch `<root>/wrbs-decomp` (the main tree) or the other worktrees, and don't run ninja anywhere but your worktree. Build with `../venv/Scripts/ninja.exe` and run tools with `../venv/Scripts/python.exe` from inside your worktree.
 
 Before starting:
-1. Read `C:/Users/USER/Coding/Wave Race decomp/CLAUDE.md` and your worktree's `CLAUDE.md` and `docs/matching-notes.md`.
-2. Read the user's memories, which you don't get by default: `C:/Users/USER/.claude/projects/c--Users-USER-Coding-Wave-Race-decomp-wrbs-decomp/memory/MEMORY.md`, the index of the memory files in that directory; open a file it links to when its line bears on what you are doing, and follow them. (The rules about branches and the queue are handled by the coordinator: you commit on your worktree branch.)
+1. Read `<root>/CLAUDE.md` and your worktree's `CLAUDE.md` and `docs/matching-notes.md`.
+2. Read the user's memories, which you don't get by default: `<memory dir>/MEMORY.md`, the index of the memory files in that directory; open a file it links to when its line bears on what you are doing, and follow them. (The rules about branches and the queue are handled by the coordinator: you commit on your worktree branch.)
 3. Invoke the `decompile` skill with your functions as its target and follow its loop.
 
 Every function here has had several attempts: read its `TODO` first (`tools/show_todos.py UNIT:FUNCTION`) and don't repeat what it says was tried. Spellings that are fakematches under CLAUDE.md stay out, however well they score.
@@ -78,6 +78,11 @@ Rules:
 - When finished, make sure the full build passes and nothing that matched before regresses, then commit your work on `wt/<name>` (commit message ending with `Co-Authored-By: Claude <yourname> <noreply@anthropic.com>`). Don't merge, push, or switch branches.
 - Report as the `decompile` skill's "End of turn" says, and add the commit hash and, for every function you tried, its status as one of matched / improved / stuck / data-blocked with a one-line note of the kind the queue's `note` column uses (e.g. "registers only"): the coordinator records the queue from these. <report addition>
 ```
+
+For every agent:
+
+- `<root>`: the absolute path of the directory that holds `wrbs-decomp` and the worktrees, with forward slashes.
+- `<memory dir>`: the absolute path of your own memory directory, as your system prompt gives it, with forward slashes.
 
 For a cause:
 
