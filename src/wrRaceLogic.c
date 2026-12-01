@@ -332,13 +332,8 @@ s32 AddTurboMeter(int racer, s32 amount) {
     return result;
 }
 
-// TODO: 8 wrong lines, all in the first bounds loop: the original negates the absolute values in place where
-// ours copies the load with `fmr`. There `x` and `z` are in their first live range, so the copies stay outside
-// the coalesce window (the second loop's are later webs). No effect: `x`/`z` declared in each loop, the absolute
-// values as ternaries (`x = x >= 0.0f ? x : -x;` too). An earlier web of x and z matches the whole function:
-// `PlayerX = x = 0.0f; ... PlayerZ = z = 0.0f;`, but nothing gives those assignments a meaning, so it isn't kept.
-// `x = 0.0f; z = 0.0f; PlayerX = x; ...` is propagated away (no change), and x, z as MTXScale's -1.0f is worse.
-// SetTurboMeter's `s32 player` instead of `int` gives 108.
+// TODO: the zeroing of `x` and `z` with PlayerX/PlayerZ is never read; without it the first bounds loop copies
+// its loads with `fmr` (8 wrong lines). `x = 0.0f; ... PlayerX = x;` is propagated away and doesn't match.
 void InitRaceProgressAndScores(void) {
     s16 i;
     s16 j;
@@ -383,9 +378,9 @@ void InitRaceProgressAndScores(void) {
         StuntModeAirTrickKind[i] = 0;
     }
 
-    PlayerX = 0.0f;
+    PlayerX = x = 0.0f;
     PlayerY = 0.0f;
-    PlayerZ = 0.0f;
+    PlayerZ = z = 0.0f;
     for (i = 0; i < NumCharactersInRace; i++) {
         ctx = &RaceContexts[i];
         MTXScale(ctx->someMatrix, -1.0f, 1.0f, -1.0f);
