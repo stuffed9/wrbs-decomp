@@ -874,29 +874,27 @@ void UpdateCameraShotsAndProjection(void) {
 }
 
 // The replay camera files were written on a little-endian machine.
-#define SWAP16(x) ((((x) >> 8) & 0xFF) | (((x) & 0xFF) << 8))
-#define SWAP32(x) ((((x) & 0xFF) << 24) | (((x) & 0xFF00) << 8) | (((x) & 0xFF0000) >> 8) | (((x) & 0xFF000000) >> 24))
+// SWAP16 and SWAP32 read the bytes of any 2- or 4-byte lvalue (a float too) as a signed integer and swap them.
+#define SWAP16(x) (((*(s16*)&(x) >> 8) & 0xFF) | ((*(s16*)&(x) & 0xFF) << 8))
+#define SWAP32(x)                                                                                    \
+    (((*(s32*)&(x) >> 24) & 0xFF) | ((*(s32*)&(x) >> 8) & 0xFF00) | ((*(s32*)&(x) << 8) & 0xFF0000) | \
+     ((*(s32*)&(x) << 24) & 0xFF000000))
 #define SWAP_S16(v) ((v) = SWAP16(v))
-#define SWAP_F32(f) (*(u32*)&(f) = SWAP32(*(u32*)&(f)))
+#define SWAP_F32(f) (*(s32*)&(f) = SWAP32(f))
 
 // Loads the replay camera shots and triggers for the course, and the course intro's into the second slot.
-// TODO: every SWAP32 compiles to stwbrx here, where the original builds it with rlwinm, two rlwimi, slwi and or
-// (the game never uses stwbrx), so the macro was spelled some other way (what was tried is in the byte swap note of
-// docs/matching/compiler-facts.md; the original's term order looks like x >> 24, (x >> 8) & 0xFF00,
-// (x << 8) & 0xFF0000, x << 24). The final `or r, d, r` writes its own chain operand, which is what keeps the
-// slwi apart; `r |= x << 24` on a chain in r gives the five instructions but as `or r, r, d`, with r in a
-// callee-saved register (more wrong lines), and `r = (x << 24) | r` is split into two webs and merges again.
-// Also tried: SWAP32 built from SWAP16 halves (659 masked lines against 754, but its own rlwimi chain, not the
-// original's), a reused function-level temp, nested assignments, signed masks. 4 bytes at the bottom of the
-// frame are unexplained.
+// TODO: 4 lines left: the original reads NumReplayCamTriggers through `addi r9, r5, 2` set at the top of the slot
+// loop (an address common subexpression), where ours folds the 2 into the lha. Tried: the statement orders,
+// ReplayCamFileSlots[n] instead of slot (also assigned in the body), casts on the read, rewrite_search.
 void LoadReplayCameraFiles(void) {
     char path[52];
-    DVDFileInfo introFileInfo;
-    DVDFileInfo fileInfo;
+    DVDFileInfo fileInfo[2];
     ReplayCamFileSlot* slot;
     s16 n;
     s16 i;
-    s32 maxWaterLevel;
+    int maxWaterLevel;
+    u32 size;
+    PAD_STACK(4);
 
     if (NextGameState != 9 && KeepCourseDataLoadedMaybe == 1) {
         return;
@@ -926,35 +924,37 @@ void LoadReplayCameraFiles(void) {
     } else {
         sprintf(path, "RepData/rep%c%d.bin", DifficultyLettersNHE[CourseDifficulty], CourseId);
     }
-    if (DVDOpen(path, &fileInfo) != TRUE) {
+    if (DVDOpen(path, &fileInfo[0]) != TRUE) {
         OSReport("LoadReplay(): File could not be found!\n");
         return;
     }
+    size = OSRoundUp32B(fileInfo[0].length);
     LoadFileInProgress++;
-    DVDReadAsyncPrio(&fileInfo, &ReplayCamFileSlots[0], OSRoundUp32B(fileInfo.length), 0, LoadFileCallback, 2);
+    DVDReadAsyncPrio(&fileInfo[0], &ReplayCamFileSlots[0], size, 0, LoadFileCallback, 2);
     if (NextGameState == 9) {
         sprintf(path, "RepData/open%d.bin", CourseId);
-        if (DVDOpen(path, &introFileInfo) != TRUE) {
+        if (DVDOpen(path, &fileInfo[1]) != TRUE) {
             OSReport("LoadReplay(): File could not be found!\n");
             return;
         }
+        size = OSRoundUp32B(fileInfo[1].length);
         LoadFileInProgress++;
-        DVDReadAsyncPrio(&introFileInfo, &ReplayCamFileSlots[1], OSRoundUp32B(introFileInfo.length), 0, LoadFileCallback, 2);
+        DVDReadAsyncPrio(&fileInfo[1], &ReplayCamFileSlots[1], size, 0, LoadFileCallback, 2);
     }
     while (LoadFileInProgress > 0) {
         CheckResetRequest(1);
         HandleDiscError();
     }
-    DVDClose(&fileInfo);
+    DVDClose(&fileInfo[0]);
     if (NextGameState == 9) {
-        DVDClose(&introFileInfo);
+        DVDClose(&fileInfo[1]);
     }
     for (slot = ReplayCamFileSlots, n = 0; NextGameState == 9 ? n < 2 : n < 1; slot++, n++) {
         SWAP_S16(slot->numShots);
         SWAP_S16(slot->numTriggers);
         NumReplayCameraShots = slot->numShots;
-        ReplayCamShots = (CameraShot*)slot->data;
         NumReplayCamTriggers = slot->numTriggers;
+        ReplayCamShots = (CameraShot*)slot->data;
         ReplayCamTriggers = (CameraTrigger*)((u8*)ReplayCamShots + OSRoundUp32B(NumReplayCameraShots * sizeof(CameraShot)));
         for (i = 0; i < NumReplayCameraShots; i++) {
             SWAP_F32(ReplayCamShots[i].pos.x);
