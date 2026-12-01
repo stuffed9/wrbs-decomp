@@ -68,13 +68,13 @@ KINDS = {
                           "position, with their initializers left as assignments",
                           "stack-layout.md: Block-scope locals moved to the top of the function"),
     "split_init": ("`T x = e;` becomes `T x;` and `x = e;` after the declarations",
-                   "stack-frame.md: `T x = f();` vs `T x; x = f();`"),
+                   "stack-frame-inlines.md: `T x = f();` vs `T x; x = f();`"),
     "merge_init": ("a leading `x = e;` becomes the initializer of `x`",
-                   "stack-frame.md: `T x = f();` vs `T x; x = f();`"),
-    "ternary_to_if": ("`x = c ? a : b;` becomes an if/else", "stack-frame.md: A ternary costs a 4-byte slot"),
+                   "stack-frame-inlines.md: `T x = f();` vs `T x; x = f();`"),
+    "ternary_to_if": ("`x = c ? a : b;` becomes an if/else", "stack-frame.md: A ternary assigned to a local costs a 4-byte slot"),
     "if_to_ternary": ("an if/else (or an if/else if/.../else chain) that assigns one variable becomes a "
                       "(nested) ternary",
-                      "stack-frame.md: A ternary costs a 4-byte slot; switches-and-ternaries.md: One `extsh` and one store "
+                      "stack-frame.md: A ternary assigned to a local costs a 4-byte slot; switches-and-ternaries.md: One `extsh` and one store "
                       "after a chain of compares"),
     "chain_split": ("`a = b = e;` becomes `b = e; a = b;`",
                     "stack-frame.md: A clamp ternary chained into a global's assignment costs no slot"),
@@ -89,7 +89,7 @@ KINDS = {
     "pad_remove": ("removes `PAD_STACK(n);` or `u8 _[n];`", "CLAUDE.md: Fakematches (PAD_STACK is a placeholder)"),
     "inline_local": ("replaces a local that is set once by its expression, in the function or in a "
                      "unit-local callee that may be inlined",
-                     "stack-frame.md: Inline expansions (GetCubicBezier's `u`)"),
+                     "stack-frame-inlines.md: one local too many in the inline (GetCubicBezier's `u`)"),
     "reread": ("reads the source expression again instead of a local copy of it, in one run of statements",
                "loads-stores-cse.md: Values stored from the registers of an earlier load"),
     "if_flip": ("`if (c) A else B` becomes `if (!c) B else A`", "control-flow.md"),

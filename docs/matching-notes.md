@@ -54,7 +54,7 @@ Each one starts with a line on what it covers.
 | Instructions differ and you don't know which statement makes them | `tools/mwcc_explain.py <unit> <function> --diff`: the diff with the source line of each instruction |
 | Two independent instructions in another order | `tools/mwcc_whatif.py` first, then [scheduling.md](matching/scheduling.md) |
 | Differences bunched on the statements around one place, in a long function or around a call or label | `tools/mwcc_explain.py <unit> <function> --blocks`: where the blocks are cut and why they didn't merge (see [scheduling.md](matching/scheduling.md)) |
-| The frame size differs | [stack-frame.md](matching/stack-frame.md) |
+| The frame size differs | [stack-frame.md](matching/stack-frame.md) (method, plain locals, parameters, structs), then [stack-frame-inlines.md](matching/stack-frame-inlines.md) (inline expansions) and [stack-frame-floats-loops.md](matching/stack-frame-floats-loops.md) (conversions, `sqrtf`, loops) |
 | The `r1` offsets of locals differ, or a gap in the frame | [stack-layout.md](matching/stack-layout.md) |
 | An extra or missing load, loads and stores in another order | `tools/mwcc_whatif.py` first, then [loads-stores-cse.md](matching/loads-stores-cse.md) |
 | A load or computation above an `if`, among a condition's tests or before a call in the original, below it in ours | [loads-before-branches.md](matching/loads-before-branches.md) |

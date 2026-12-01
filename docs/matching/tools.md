@@ -93,7 +93,7 @@ Ninja shows only the warnings of the files it recompiles.
 To see them all, touch the sources and rebuild: `find src -name '*.c' -exec touch {} +` then `../venv/Scripts/ninja.exe`.
 The useful one at the default level is an uninitialized local (it found a dropped `buoy = RacingLineLap1BuoyArray;` in LoadRaceBuoysFromBuiltinTables).
 For more, run `configure.py --warn all`, touch, `ninja -k 0`, then `configure.py` again to restore the flags.
-Most of `-W all` is noise; the useful ones are `function has no prototype` on a call, `not initialized`, `return value expected`, and unused locals (but see "Unused locals" in [stack-frame.md](stack-frame.md) before deleting one).
+Most of `-W all` is noise; the useful ones are `function has no prototype` on a call, `not initialized`, `return value expected`, and unused locals (but see "Locals that keep a slot" in [stack-frame.md](stack-frame.md) before deleting one).
 
 ## Asking the compiler
 

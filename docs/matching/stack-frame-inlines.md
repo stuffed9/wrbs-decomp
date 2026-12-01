@@ -1,0 +1,91 @@
+# Inline expansions and the stack frame
+
+What each inline expansion reserves in its caller's frame, and how to tell a real helper from one that only fills the frame.
+Split from [stack-frame.md](stack-frame.md), which has the frame arithmetic, the method and the slots of plain locals.
+When to inline at all is in [inlining.md](inlining.md).
+Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
+
+- [What an expansion reserves](#what-an-expansion-reserves)
+- [A frame too small: a missing inline](#a-frame-too-small-a-missing-inline)
+- [Return values](#return-values)
+- [A frame too big: one inline or one local too many](#a-frame-too-big-one-inline-or-one-local-too-many)
+- [Evidence for a helper](#evidence-for-a-helper)
+
+## What an expansion reserves
+
+MWCC keeps the slot of each temp of an expansion, even when the optimizer removes every instruction that used it (SMS, and seen here in the cases below).
+An expansion makes a temp for each argument that is an expression (not a plain variable), for the return value when there is one, and for each named local in the inlined body.
+Not every temp keeps a slot: one that lives in a register has none, and an argument that is a constant, or a local whose address is not taken, is substituted with no temp at all (`setup_inline_locals_and_arguments` in `CInline.c`).
+A global read passed as an argument does keep one when it is converted to the parameter's type: its temp is a copy that the optimizer folds away.
+A global of the parameter's own type is substituted like a local: an inline's `s16 index` passed `WeatherOrRaceIndex` (an `s16`) made no slot (DrawExhibitionCourseSelect, measured, not kept).
+
+Seen here (wrMainMenu, measured, not kept):
+
+- `static inline void SetMenuFadeAlpha(s32 alpha) { MenuFadeAlpha = alpha; }` cost 4 bytes per `SetMenuFadeAlpha(MenuFadeInOutVar)` and nothing for `SetMenuFadeAlpha(255)`.
+- Inline sprite helpers called with `Table[i]` and `x + 83` cost little or nothing.
+- An inline's `s16 w = 389; s16 h = 279;` left no slot, unlike the same locals in DrawMaskedFrameBufCopy's own body (see "Locals that keep a slot" in [stack-frame.md](stack-frame.md)).
+
+## A frame too small: a missing inline
+
+**A frame that is too small usually means a missing inlined helper**, or a deeper chain of them, and rarely a missing local.
+
+- **Slot counts can suggest an inline's locals.**
+  Seen here: counting 4 bytes per named local, 4 per expression argument and 8 for a return value, a getter (5 locals + return = 0x1C) and a setter (5 locals + 1 argument = 0x18) gave the original frames of UpdateBlurWaveform and UpdateSpectrum.
+  The helpers are still guesses.
+  Update's frame is the same with or without the helper, so it doesn't rule one out there.
+- **The arguments of an inline that is there can be expressions in the original, not locals.**
+  Seen here: CpuComputeAimPoint's four auto-inlined `CheckPointOrientation` calls with `px`, `rightX`... locals gave a frame of 0x68 against the original's 0x128.
+  The same calls with `CpuJetSki->position.x` and `CpuBuoyArray[CpuRaceStruct->targetNodeIdx].linePoint2.x + 120.0f * ...` written in the arguments gave 0xD8 and took it from 194 wrong lines to 28.
+  The last 0x50 were named locals in the inlined body: `CheckPointOrientation` written with `dax`, `daz`, `dbx`, `dbz` and `cross` (4 bytes each, times 4 expansions) gave the original's frame, and its standalone code didn't change (28 to 24); `cross` alone added 0x10 and the four deltas 0x40.
+- **An inline whose loop is fully unrolled still costs its counter's slot.**
+  Seen here: `static inline void ResetTopSpeedPoints(void) { s32 i; for (i = 0; i < 5; i++) SmthTopSpeedPoints[i] = 0; }` filled the 16 missing bytes of both GoToCharacterSelectMenu and GoToMultiplayerCharacterSelectMenu, where each had a `PAD_STACK(16)`.
+  The loop written in place matched only the first: the second already uses its own `i` in a register, so the reused counter left no slot.
+- **In a function that others inline, an unused local costs each caller a slot only when it has an initializer.**
+  Seen here: ComputeSaveChecksum is inlined by UpdateMemCardSaveStateMachine, InitCardSaveFile and CreateNewSaveInSlot, which were all 8 bytes short with its loop bound written `size * 8`; an unused `s32 numBits = size * 8;` matched all three (and the function itself), while `s32 numBits;` alone changed nothing.
+- **An inlined helper that assigns to one of its parameters costs each expansion a slot.**
+  The expansion can't use the caller's variable for a parameter that the body changes, so it makes a copy.
+  Seen here: `SetTickDelta(section, deltaTime)` written as in musyxD.a, with `deltaTime = (deltaTime << 8) / 1000;` before the tick delta, matched SeqHandle's frame (0x50 to the original's 0x58; it inlines SetTickDelta twice) and musyx.a's RewindMTrack, while the helper itself matched in either spelling.
+  The new slot also moved HandleTrackEvents' `loopFlag` up by 4, which `GetGlobalEvent` written as its musyx.a copy (`if ((ev = section->globalEventRoot) != NULL && ...)`) took back: the whole seq.c then matched.
+  So when the helpers match their library copies and only the callers' frames are off, try the debug build's exact form of each helper.
+- **4 unexplained bytes per `sinf`/`cosf` call fit a one-parameter inline wrapper around each call, with the radians as its argument.**
+  Seen here: `static f32 Sin(f32 x) { return sinf(x); }` called as `Sin(3.14159f * shot.yaw / 180.0f)` made UpdateCameraMode3 (which needed `PAD_STACK(0x18)`), UpdateCameraMode10 (`PAD_STACK(0x14)`) and UpdateCameraMode14 (21 wrong lines to 0, frame 0x18 short) match, five calls each.
+  A wrapper that takes degrees, `SinDeg(shot.yaw)`, also fixes the frame, but loads the field before the `3.14159f` constant, where the original loads the constant first.
+  The wrapper's real name and why it existed are unknown, so it is marked `// fabricated`.
+
+## Return values
+
+- **An inlined function with a return value costs 8 bytes per expansion**, even when its result is stored at once.
+  Seen here: `PausePulseColor` fixed the frames of wrPause's draw lists, and the one with three expansions (`DrawStuntModePauseMenuList`) matched with no padding.
+- **A body of a single `return expr;` can cost only 4 bytes; the result in a named local (`u32 color = expr; return color;`) costs the 8.**
+  Seen here: wrMainMenu's `MenuPulseColor` written as `return ...;` left DrawCharacterCustomize 8 bytes short with two expansions (53 wrong lines to 49), and with `color` it matched, as did DrawCharacterCustomizeFadeOut and, with three expansions, DrawMultiplayerCharSelectCustomizePanel (271 to 0).
+- **Several `return`s that merge cost nothing**: the result temp is assigned in each branch and stays live at the join, so it gets a register (`if (a > 2) return 2; return a;` in a test file, and StepToward's three `return`s in UpdateHeadIconGridAnim).
+- **A named result of an inlined call explains 8 bytes of frame.**
+  Seen here: `int idx = AddMusicTrack(path); return idx;` matches with no padding, where `return AddMusicTrack(path);` is 8 bytes short (RegisterMusicTrack).
+  The frame can come out short only once the statements are in the asm's order (UnknownMenu6Draw, a fabricated `static inline s32 MenuBlinkCounter(void)`).
+- **`T x = f();` vs `T x; x = f();`** (SMS): with `f` inlined, the first form builds the result in a temp and copies it, so it costs one more object.
+  Frame one object too big: look for an initialization to split; too small: look for a call result that should have a name.
+- **To measure what each helper's return value costs, turn it into a macro** (the same text as writing the expression out).
+  Seen here: ProcessJetSkiInput_800948e0 had a frame 0x10 too big with every instruction matching; each of `IsTrackedRiderAnim` and `RiderAnimLastFrame` cost 8 bytes as a `static inline`, and with both as macros the function matched.
+  `IsRaceOverAnim` stayed an inline: the original's frame has room for exactly one, which is a way to tell which helpers can be real functions.
+
+## A frame too big: one inline or one local too many
+
+**A frame that is too big usually means one inline too many.**
+
+- **Or one local too many in the inline.**
+  Seen here: GetCubicBezier's `f32 u = 1.0f - t;` cost each expansion a 4-byte object, and writing `(1.0f - t)` at each use put the stack objects of UpdateCameraMode1 and 12 at the original's offsets (6 wrong lines each to 0).
+  The standalone GetCubicBezier then computed `3.0f * t` before `1.0f - t`, and declaring `b0` before `threeT` matched all three.
+- **A ternary assigned to a local in an inline costs each expansion a slot** (see "Ternaries" in [stack-frame.md](stack-frame.md)).
+- **A loop counter passed to a narrower inline parameter costs frame space.**
+  Seen here: wrTransition's WaveWipe had a frame 0x10 too big with `for (s32 i...) GXPosition1x8(i);`; writing the 4 vertices out (or a `u8 i`) matched.
+
+## Evidence for a helper
+
+- **An inline that only moves the frame proves little.**
+  Seen here: in UpdateRiderJointSpringsMaybe, four different invented inlines each fixed the frame by the same 8 bytes (444 to 402) and nothing else.
+  A 2-argument inline `RandRange(min, max)` fixed UpdateFireworks' frame (170 to 34), but it loaded `max` before the `rand()` call, which the original doesn't; the real fix was in its float locals (see [stack-frame-floats-loops.md](stack-frame-floats-loops.md)).
+- **Better evidence is an inline that fixes the frame and the code.**
+  Seen here: a flag built in `r3` and copied with `extsh` into a saved register is an `s16` result of an inline that worked on a `BOOL`; `static s16 IsBeached(JetSki*)` with `canBeach = beached = FALSE;` inside gave both the frame and the copy (UpdateCourseOutCountdown, 34 wrong lines to 27).
+- **The helper can fix the colouring too, since its temps rank after the named locals.**
+  Seen here: PasswordEntryUpdate was 8 bytes short with its pool base, a saved value and a constant rotated in `r29`-`r31`, and `static inline s32 DecodePassword(char* code, u8* data) { s32 size = strToData(code, data, 8); return DecryptData(data, size); }` fixed both (30 masked wrong lines to 4).
+  A parity helper or `PAD_STACK(8)` fixed only the frame, and the same helper without the `size` local neither.

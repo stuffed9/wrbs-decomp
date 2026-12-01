@@ -24,6 +24,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A pointer to a local struct keeps it in memory.**
   Seen here: `uv = &lerped;` with the writes through `lerped.` and the reads through `uv->` took two extra saved FPRs away, and it lets the code be the same as the static version's, which has a `UVTransform* uv` (SetAnimatedMaterialTextures).
 - **Small local arrays** can live in registers and get reordered; a fill written as a short `for` loop keeps them on the stack in order.
+  An array local is scalarized into registers unless its address escapes (it keeps its frame slot either way, see "Structs and arrays" in [stack-frame.md](stack-frame.md)).
+  Seen here: UpdateJetSkiPhysicsParamsAndTricks stores two `s16` flags to the stack and reloads them; plain `s16 roll[2]` kept them in registers (2174 wrong lines), and reading them through `s16* rollPtr = roll` kept them on the stack (1190), the same as `volatile`.
 - **A `volatile` field reloads on every access.** `lwzu r3, 0x1454(r4)` followed by `lwz r0, 0(r4)` for the same field, or two loads of one field in a row, means the field is `volatile` (wrStream's `AudioStream.flags`, written by DVD callbacks).
   A `volatile` loop counter reloads the same way, with the loop still unrolled: `lwz r0, 0x18(r1)` before each use, and `str[i] = str[i] + 0x32` reloads where `str[i] += 0x32` doesn't.
   Seen here: dataToStr went from 509 wrong lines to 15 and strToData from 545 to 12 (also encryptData and DecryptData).

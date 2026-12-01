@@ -79,7 +79,7 @@ If only a fakematch matches, leave the function nonmatching with a `TODO` that s
 
 - **The frame is not evidence.** A frame difference can be closed in many ways, so a frame match alone says nothing about the source.
   If every instruction matches and only the frame or the `r1` offsets differ, the function is "frame-only": say so, and don't add locals whose only job is the frame.
-  A frame that is too small usually means a missing inlined `static` helper, not a missing local (see `docs/matching/stack-frame.md`).
+  A frame that is too small usually means a missing inlined `static` helper, not a missing local (see `docs/matching/stack-frame-inlines.md`).
   `PAD_STACK(n)` (from melee) is our placeholder for frame space that we can't explain: it says "unknown" and is easy to grep, so prefer it to an invented local.
   Name an unused local only when there is a reason to think it existed (a copy-paste leftover, like `QvInitDynamicNODVDLOAD`'s `DVDFileInfo`).
 - **When two spellings both match, choose the one that invents nothing.** A plain local beats a new helper, and an existing helper beats a new one.
