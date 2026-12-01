@@ -6,28 +6,18 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-128 functions: 1 open, 40 improved, 87 stuck, 0 data-blocked.
+128 functions: 1 open, 35 improved, 92 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| waveBG | WaveBGSimulateRippleGrid | 30 | regs |  | 0x7DC | 3 | 2026-11-30 | improved |  | registers only; PAD_STACK(8) unexplained |
-| wave | UpdateJetSkiWake | 245 | struct | 44 | 0x1254 | 3 | 2026-11-30 | improved |  | registers + first border loop scheduling |
-| wrGroundTracks | UpdateJetSkiGroundTracks | 192 | struct | 45 | 0xB08 | 3 | 2026-11-30 | improved |  | see TODO |
-| waveBG | DrawScreenSpaceWaterOverlay | 74 | struct | 46 | 0x8FC | 3 | 2026-11-30 | improved | water-clip | scheduling + kept 255 copy |
-| waveBG | DrawScreenSpaceWaterTint | 74 | struct | 46 | 0x96C | 3 | 2026-11-30 | improved | water-clip | scheduling + kept 255 copy |
-| wrRaceLogic | UpdatePlayerRaceProgress | 428 | struct | 48 | 0x1700 | 3 | 2026-11-30 | improved |  | frame 0x48 short, regs |
 | waveBG | DrawTexQuadOnWater | 143 | struct | 51 | 0x8F0 | 3 | 2026-11-30 | improved | water-clip | see TODO |
-| wrMainMenu | DrawMultiplayerCustomColorSwatches | 65 | struct | 53 | 0x270 | 3 | 2026-11-30 | improved |  | x loop start value not folded, frame 12 short |
 | waveBG | DrawRippledTileOverlay | 101 | struct | 54 | 0xBC0 | 3 | 2026-11-30 | improved | water-clip | see TODO |
 | waveBG | DrawTintedWaterEffectPanel_80016de8 | 115 | struct | 61 | 0x758 | 3 | 2026-11-30 | improved | water-clip | see TODO |
 | wrAnimData | BuildHoldOnPose | 402 | struct | 62 | 0x2048 | 3 | 2026-11-30 | improved |  | see TODO |
 | waveBG | WaveBGUpdateLoadingScreen | 143 | struct | 67 | 0x72C | 3 | 2026-11-30 | improved |  | clamp scheduling, ring x propagated, see TODO |
 | waveBG | WaveBGDrawVariantA | 241 | struct | 69 | 0x1244 | 3 | 2026-11-29 | improved |  | wobble written out like VariantB; TODO in the source |
-| wave | WavePatchInit | 77 | regs |  | 0x948 | 3 | 2026-11-30 | improved |  | saved-register order |
 | wrjetskidraw | UpdateJetSkiLodsAndViewMatrices | 194 | struct | 116 | 0xA0C | 3 | 2026-11-30 | improved |  | hidden in stack slot, 12-byte gap, bone loop |
-| wave | WavePatch_ComputeNormals | 65 | struct | 1 | 0x18C | 3 | 2026-11-29 | stuck |  | registers only: one unmerged copy of start into col |
 | waveDraw | AddWaterClipTevStages | 25 | struct | 1 | 0x1D4 | 3 | 2026-11-30 | stuck |  | regs only stage r30/r31 |
-| wrRaceLogic | AwardStuntTurboMaybe | 8 | struct | 1 | 0x7DC | 3 | 2026-11-29 | stuck |  | JETSKI_ANIM_LAST_FRAME makes it worse |
 | waveBG | WaveBG_AddRippleFromTexture | 43 | struct | 2 | 0x210 | 3 | 2026-11-29 | stuck |  | registers only: saved regs claimed in another order |
 | wrCourseCull | IsCullCellInFrustum | 6 | struct | 2 | 0x274 | 3 | 2026-11-30 | stuck |  | minX/minZ exprprop into maxX/maxZ |
 | wrStatus | DrawMultiplayerHUDs | 2 | struct | 2 | 0x3F4 | 3 | 2026-11-29 | stuck |  | frame only |
@@ -37,7 +27,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrStatus | DrawChampionshipRaceHUD | 3 | regs |  | 0x6F0 | 3 | 2026-11-30 | stuck | buoy-miss-slide-reload | IR reuses frames load |
 | wrAnimal | RegisterAnimalPrisms | 4 | regs |  | 0x164 | 3 | 2026-11-29 | stuck |  | registers only; defs local no help |
 | wrMemCard | DrawMemCardMessageBox | 24 | struct | 4 | 0x1FC | 3 | 2026-11-30 | stuck |  | regs only, scheduler tie |
-| wrMainMenu | DrawMultiplayerCharSelectPickPanel | 4 | regs |  | 0x478 | 3 | 2026-11-29 | stuck |  | registers only: labelX/labelY r0/r4 |
 | wrStatus | DrawCourseOutCountdownHUD | 4 | regs |  | 0x4AC | 3 | 2026-11-30 | stuck |  | y offset load order |
 | wave | WaveLinearizeTexData | 327 | struct | 4 | 0x4B4 | 3 | 2026-11-29 | stuck |  | registers only, i in r23 |
 | wrjetskidraw | ParseJsrtplusHeader | 6 | regs |  | 0x74 | 3 | 2026-11-29 | stuck |  | registers only |
@@ -85,11 +74,15 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrCollision | CollideProbeWithCourseOutBuoys | 30 | struct | 16 | 0x2C0 | 4 | 2026-11-30 | improved |  | fmr on sqrtf paths only |
 | wrWeather | DrawSunLensFlare | 17 | regs |  | 0x5A8 | 4 | 2026-11-30 | improved |  | loop step order fixed (15 to 17), registers only |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeIn | 28 | struct | 21 | 0xA14 | 4 | 2026-12-01 | improved | day-table-fades | preheader scheduling only |
+| wrGroundTracks | UpdateJetSkiGroundTracks | 157 | struct | 28 | 0xB08 | 4 | 2026-12-01 | improved |  | frame 0x10 too big, every test's code matches with registers masked |
 | wrStream | AdpDecodeStereo | 38 | regs |  | 0x178 | 4 | 2026-11-30 | improved |  | regs only |
 | wave | GetWaveHeightAt_OverlappingZones | 163 | struct | 41 | 0x61C | 4 | 2026-11-30 | improved |  | see TODO |
 | wave | GetWaveHeightAt_SingleZone | 162 | struct | 43 | 0x6E4 | 4 | 2026-11-30 | improved |  | see TODO |
+| wrRaceLogic | UpdatePlayerRaceProgress | 422 | struct | 48 | 0x1700 | 4 | 2026-12-01 | improved |  | frame 0x48 short + ctx register r29/r31; 48 lines with registers masked |
 | wrEffects | UpdateJetSkiSprayParticles | 257 | struct | 250 | 0x1D10 | 4 | 2026-11-30 | improved |  | see TODO |
+| wave | WavePatch_ComputeNormals | 65 | struct | 1 | 0x18C | 4 | 2026-12-01 | stuck |  | registers only; colouring graph differs |
 | wrCollision | CollideProbeWithBreakableSpheres | 12 | struct | 1 | 0x2D0 | 4 | 2026-11-29 | stuck |  | float regs: push fmr; nested assignment rejected |
+| wrRaceLogic | AwardStuntTurboMaybe | 8 | struct | 1 | 0x7DC | 4 | 2026-12-01 | stuck |  | registers only, cancan branch mr |
 | wrMainMenu | CourseSelectCycleCourse | 2 | regs |  | 0x13C | 4 | 2026-11-30 | stuck |  | registers only: inDifficulty interference |
 | binView | loadBinScene | 18 | struct | 2 | 0x2A0 | 4 | 2026-11-30 | stuck |  | registers only: size/string base r30/r29 |
 | wrAmbientSfx | LoadCourseSrmData | 13 | struct | 2 | 0x2D4 | 4 | 2026-11-30 | stuck |  | CSE of the NULL test load, see TODO |
@@ -100,6 +93,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrTutorial | ShowTutorialControlHints | 13 | struct | 3 | 0xFC | 4 | 2026-11-30 | stuck |  | see TODO |
 | wave | UpdateOceanRippleSim | 3 | regs |  | 0x80C | 4 | 2026-11-30 | stuck |  | registers only: one unrolled diff r27/r28 |
 | wrSound | InitSound | 24 | struct | 4 | 0x1DC | 4 | 2026-11-30 | stuck |  | VN copy of SOUND_ARAM_BASE |
+| wrMainMenu | DrawMultiplayerCharSelectPickPanel | 4 | regs |  | 0x478 | 4 | 2026-12-01 | stuck |  | registers only, 4 lines |
 | wrResult | DrawChampionshipResultsVariant | 25 | struct | 4 | 0x524 | 4 | 2026-11-30 | stuck |  | JetSkis SR start value mulli |
 | wrjetski | ResetJetSki | 4 | struct | 4 | 0x730 | 4 | 2026-11-30 | stuck |  | scheduling, rescheduled after colouring |
 | wrCourse | InitCourseNST | 4 | struct | 4 | 0xF98 | 4 | 2026-11-30 | stuck |  | spilled-k reload reg, k-loop end scheduling |
@@ -116,11 +110,17 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrReplay | UpdateCameraShotsAndProjection | 12 | regs |  | 0xB18 | 4 | 2026-11-30 | stuck |  | IR CSE of window index |
 | wrCollision | InitTerrainCollisionGrid | 15 | struct | 13 | 0x50 | 4 | 2026-11-30 | stuck |  | lis scheduled early (block boundary?) |
 | wrMainMenu | DrawMultiplayerStuntModeCourseSelect | 15 | struct | 15 | 0x2A4 | 4 | 2026-12-01 | stuck | course-select-frames | frame only: dead objects below white, as the weather fades' PAD_STACK |
-| wrRaceLogic | InitRaceProgressAndScores | 137 | struct | 15 | 0xC18 | 4 | 2026-12-01 | stuck |  | fmr lead: x/z need an earlier web, see TODO |
 | wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 4 | 2026-11-30 | stuck |  | float regs, two scheduler ties |
 | wrRaceLogic | UpdatePlayerStuntModeProgress | 120 | struct | 19 | 0x152C | 4 | 2026-12-01 | stuck |  | registers; i/j lap-count lead in TODO |
+| waveBG | WaveBGSimulateRippleGrid | 30 | regs |  | 0x7DC | 4 | 2026-12-01 | stuck |  | registers only (row pass); PAD_STACK(8) unexplained |
 | wrRiderStuntPose | BuildStandingPose | 152 | struct | 33 | 0x86C | 4 | 2026-11-30 | stuck |  | see TODO |
+| wave | UpdateJetSkiWake | 245 | struct | 44 | 0x1254 | 4 | 2026-12-01 | stuck |  | registers only; first border loop's scheduling follows its registers |
+| waveBG | DrawScreenSpaceWaterOverlay | 74 | struct | 46 | 0x8FC | 4 | 2026-12-01 | stuck | water-clip | scheduling only; kept 255 copies in GXColor4u8 |
+| waveBG | DrawScreenSpaceWaterTint | 74 | struct | 46 | 0x96C | 4 | 2026-12-01 | stuck | water-clip | same as DrawScreenSpaceWaterOverlay |
+| wrMainMenu | DrawMultiplayerCustomColorSwatches | 65 | struct | 53 | 0x270 | 4 | 2026-12-01 | stuck |  | frame 12 bytes short + prologue order |
+| wave | WavePatchInit | 77 | regs |  | 0x948 | 4 | 2026-12-01 | stuck |  | registers only |
 | waveDraw | WavePatch_ComputeWaterReflectionTexCoords | 172 | struct | 99 | 0x4EC | 4 | 2026-11-30 | stuck |  | setup schedule, float regs, clamp fmr; whatif lead in TODO |
+| wrRaceLogic | InitRaceProgressAndScores | 8 | struct | 2 | 0xC18 | 5 | 2026-12-01 | improved |  | 2 fmr in the first bounds loop; nested assign matches but is a fakematch |
 | wrEffects | UpdateJetSkiNozzleJet | 128 | struct | 6 | 0x8A0 | 5 | 2026-11-30 | improved |  | see TODO |
 | wrRaceLogic | UpdateRaceLogic | 232 | struct | 7 | 0x13C8 | 5 | 2026-12-01 | improved |  | frame right (OSTime local); registers only, pool base r31 |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 28 | struct | 21 | 0xA3C | 5 | 2026-12-01 | improved | day-table-fades | preheader scheduling only |
