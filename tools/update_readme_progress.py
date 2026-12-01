@@ -2,7 +2,9 @@
 """Write the progress badges in README.md from the build's report.json.
 
 Replaces the text between <!-- progress --> and <!-- /progress --> with
-shields.io badges for the matched and linked code percentages.
+the URLs of shields.io badges for the matched and linked code percentages,
+as link reference definitions for the ![Code matched] ![Code linked] line
+under the title.
 Run it after `ninja progress`; the pre-commit hook in tools/hooks does both.
 """
 
@@ -17,13 +19,10 @@ BLOCK = re.compile(r"(<!-- progress -->\n).*?(<!-- /progress -->)", re.S)
 
 
 def badge(label: str, percent: float, color: str) -> str:
-    value = f"{percent:.1f}%"
+    """A link reference definition, used by ![label] in the README's title."""
     url_label = label.replace("-", "--").replace(" ", "_")
-    url_value = value.replace("%", "%25")
-    return (
-        f"![{label}: {value}]"
-        f"(https://img.shields.io/badge/{url_label}-{url_value}-{color})"
-    )
+    url_value = f"{percent:.1f}%25"
+    return f"[{label}]: https://img.shields.io/badge/{url_label}-{url_value}-{color}"
 
 
 def main() -> int:
@@ -37,8 +36,8 @@ def main() -> int:
 
     badges = "\n".join(
         [
-            badge("code matched", measures.get("matched_code_percent", 0.0), "blue"),
-            badge("code linked", measures.get("complete_code_percent", 0.0), "green"),
+            badge("Code matched", measures.get("matched_code_percent", 0.0), "blue"),
+            badge("Code linked", measures.get("complete_code_percent", 0.0), "green"),
         ]
     )
 

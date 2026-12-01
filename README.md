@@ -1,12 +1,13 @@
-Wave Race: Blue Storm
+Wave Race: Blue Storm  
+![Code matched] ![Code linked]
 =============
 
-A work-in-progress decompilation of Wave Race: Blue Storm.
-
 <!-- progress -->
-![code matched: 83.9%](https://img.shields.io/badge/code_matched-83.9%25-blue)
-![code linked: 34.8%](https://img.shields.io/badge/code_linked-34.8%25-green)
+[Code matched]: https://img.shields.io/badge/Code_matched-83.9%25-blue
+[Code linked]: https://img.shields.io/badge/Code_linked-34.8%25-green
 <!-- /progress -->
+
+A work-in-progress decompilation of Wave Race: Blue Storm.
 
 This repository does **not** contain any game assets or assembly whatsoever. An existing copy of the game is required.
 
