@@ -36,6 +36,8 @@ Functions that are registers-only or frame-only, without a cause that other func
    - **A cause**: 3 to 6 functions, from any units, whose `TODO`s name the same decision or symptom.
      Look for what `mwcc_whatif.py` named (an IR CSE the original didn't do, a value-numbering copy it kept, a propagation, a scheduler pick), the same frame gap (often a missing inline), the same parameter colouring, or the same code (a shared inline or idiom).
      A note alike is not enough: the `TODO`s must show the same mechanism.
+     A shared `mwcc_whatif.py` label alone is not a cause either: reversing that decision often reproduces the asm without being what the original did.
+     A cause needs shared code, or the same symptom in the asm or the frame, with or without the label.
      An existing group is a cause and comes whole.
    - **A large function**: one function with a large `left` (about 100 lines or more with registers masked), alone or with a sibling that shares its code.
 4. Order the candidates by what a rule would gain: functions times their `left` (or `wrong` for `regs`), and fewer attempts first among equals.
