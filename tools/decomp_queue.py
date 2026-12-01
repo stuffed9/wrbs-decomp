@@ -16,7 +16,8 @@ pick     prints the next N picks (default 5): fewest attempts first, then open b
          masked), then size. data-blocked functions are never picked. A group counts as one pick and comes
          out whole.
 record   rebuilds the functions' units and records an attempt: attempts + 1, today's date, the new counts and
-         STATUS (open, improved, stuck, data-blocked). A function that matches now is removed, whatever STATUS.
+         STATUS (open, improved, stuck, data-blocked, or keep for the current one). A function that matches now
+         is removed, whatever STATUS.
          --note replaces the one-line note (the details belong in the TODO above the function, not here);
          --group puts the functions in one group (a family with one shared cause), --group "" takes them out;
          --no-attempt changes status, note or group without counting an attempt; --attempts N sets the count
@@ -201,8 +202,8 @@ def resolve(entries, name):
 
 
 def cmd_record(entries, args):
-    if args.status not in STATUSES:
-        sys.exit("STATUS must be one of: " + ", ".join(STATUSES))
+    if args.status not in STATUSES + ("keep",):
+        sys.exit("STATUS must be one of: " + ", ".join(STATUSES + ("keep",)))
     targets = [resolve(entries, name) for name in args.functions]
     fresh = {(u, f): (n, k, l, s) for u, f, n, k, l, s in scan(sorted({e["unit"] for e in targets}))}
     for e in targets:
@@ -219,7 +220,8 @@ def cmd_record(entries, args):
         elif not args.no_attempt:
             e["attempts"] += 1
             e["last"] = today()
-        e["status"] = args.status
+        if args.status != "keep":
+            e["status"] = args.status
         if args.note is not None:
             e["note"] = args.note
         if args.group is not None:
