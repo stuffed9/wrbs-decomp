@@ -1,0 +1,25 @@
+#!/bin/sh
+# Update the progress badges in README.md before each commit on main.
+# Enable with: git config core.hooksPath tools/hooks
+# Never blocks a commit: any failure only skips the update.
+
+[ "$(git symbolic-ref --short -q HEAD)" = "main" ] || exit 0
+
+# Don't stage README edits that the user left out of this commit.
+if ! git diff --quiet -- README.md; then
+    echo "pre-commit: README.md has unstaged changes, progress badges not updated"
+    exit 0
+fi
+
+PY=../venv/Scripts/python.exe
+NINJA=../venv/Scripts/ninja.exe
+[ -x "$PY" ] || PY=python
+[ -x "$NINJA" ] || NINJA=ninja
+
+if ! "$NINJA" progress >/dev/null 2>&1; then
+    echo "pre-commit: build failed, progress badges not updated"
+    exit 0
+fi
+
+"$PY" tools/update_readme_progress.py && git add README.md
+exit 0
