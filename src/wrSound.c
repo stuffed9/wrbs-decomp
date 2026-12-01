@@ -134,6 +134,10 @@ void LoadSoundVolumeTables(void) {
 // original keeps that copy where ours propagates it away; reversing that alone gives 8 lines (with the inline
 // lead, 1 line with registers masked). Not found in source: an aramBase local (also initialised at the top),
 // an aramSize local, outputMode = MONO after the zero stores (VN never reuses a named local with two defs).
+// The kept copy may be a stand-in, as in waveBG's mesh loops (docs/matching/tools.md): what it changes is that the
+// first ready instruction after SndInit is the `li 0`, where ours issues the SndAramAllocPtr store first because
+// it is on the critical path. The copy propagation never keeps a copy for being into a variable in C.
+// Also tried: the output mode block as an inline with a local (no change) or one returning the mode (worse).
 void InitSound(void) {
     SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };
     void* arenaLo;
