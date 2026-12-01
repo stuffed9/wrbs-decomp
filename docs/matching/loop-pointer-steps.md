@@ -49,6 +49,8 @@ The IR optimizer's own strength reduction (`IroLoop.c`) and copy propagation cha
 - **The start of a strength-reduced offset as a copy of the counter (`li rI, 0; addi rO, rI, 0`) where ours shifts it (`li rI, 0; slwi rO, rI, 2`): the element read into a local before the call, not written as the call argument.**
   The IR optimizer's strength reduction starts the offset at `(long)i << 2`; with the local, its copy propagation folds the `i = 0` into it, and the back end's value numbering turns that `li 0` into the copy of the counter.
   Seen here: `part = (GeomStruct*)scene->objectPtrArray[i]; DrawAnimalPart(part);` in DrawAnimalModel's second loop; DrawAnimal in wrAnimal.c has the same shape with the global `ObjectPointer`.
+  With a counter that starts above 0, the folded start is the constant itself (`li r25, 6; mulli r26, r25, 0x24; li r27, 0x18`), and the array still indexed in the call keeps its `mulli` clone.
+  Seen here: `track = anim->tracks[i]; JetSkiLocalToWorldForAnimation(jetSki, &track->frames[12], &slot->bones[i]);` in BuildHoldOnPose's `for (i = 6; ...)` loop, where `&anim->tracks[i]->frames[12]` in the call cloned both starts (`mulli` and `slwi`).
 - **Not solved: the start as a copy of the counter (`li rJ, 0; addi rO, rJ, 0`) where ours loads 0 (`li rO, 0`).**
   In our source it happens to the counter's later loops but not to its first one.
   Seen here: in the inner sub-mesh loops of the jetski draw functions (DrawJetSkiLod0Menu and 12 others, 1 wrong line each), the permuter matched DrawJetSkiLod0Reward only by giving `j` a use before the loop (`j = GX_PNMTX0` passed as an argument), which is not source.

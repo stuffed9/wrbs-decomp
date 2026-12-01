@@ -141,7 +141,8 @@ static inline void SetJointLength(RiderJoint* joint, RiderJoint* parent, f32 len
 // wrong lines (2 with registers masked) with jetSki r31 and slot r30. `anim = RiderAnimSets[skeleton = ...][1]`
 // blocks it the same way, and with skeleton also a later web of a reused variable (playerId) only skeleton r29
 // against r23 and anim r23 against r24 are left (9 lines), but both spellings are fakematches.
-// Not it: declaration order, initializers, the type of skeleton (s16 adds an extsh, u8 a clrlwi), skeleton read
+// Not it: declaration order, initializers, the type of skeleton (s16 adds an extsh, u8 a clrlwi, int and u32 change
+// nothing), skeleton read
 // through JetSkis[playerId] or assigned before jetSki, an `anims` local, a pelvis joint pointer, other float locals
 // or no t for the first distance, block-local PUSH_JOINT, SET_JOINT_LENGTH as a macro; the permuter (5 min) gave noise.
 void BuildFallenPose(s32 playerId, PoseSlot* slot) {
@@ -321,15 +322,20 @@ void BuildFallenPose(s32 playerId, PoseSlot* slot) {
 
 // The rider holds on: the hands go to the targets of the finger joints, the feet to those of the ankles, and
 // the body follows the joint springs, whose velocities are damped first.
-// TODO: about 400 wrong lines with symbols masked, 62 with registers masked too: the original
-// folds 6 * 4 in the BONE_PELVIS to BONE_RIGHT_UPPER_ARM loop, and has no fmr for the lengths in the first clamp,
-// in the right upper arm reach test and in the first leg reach test. The f29/f31 pair of dx/dz is swapped throughout.
-// Tried: f32 hint locals for the IK calls (worse, 831 to 865 in try_variants); rewrite_search finds only
-// fakematches that re-read expressions in place of dz, reach and lenSq16 (288, but 238 with registers masked).
+// TODO: 365 wrong lines with symbols masked, 14 with registers masked too (mwcc_explain.py): the original has no
+// fmr for fwd before its clamp, for lenSq16 before the right arm reach test and for lenSq in the right leg. In ours
+// the IR optimizer propagates each into its test (the local is read once in its block) and the named local, in its
+// first live range, keeps a copy; mwcc_whatif.py says merging lenSq16's copy alone would leave 23. The left leg
+// matched with `t` (a later web, which coalesces), but `t` in the right leg puts the reach product before the sum
+// and, with lenSq unused, moves toHip by 4 (638 to 834 in try_variants). The original also keeps the upDir.z load
+// of the steering column for `up` across the pos.z store, where ours loads it again, and dx/dz swap f29/f31.
+// Tried: f32 hint locals for the IK calls (worse); lenSq for the first sum (`t = 1.0f / sqrtf(lenSq)`) and for
+// both arms; reach before lenSq; `fwd` as a ternary or with the pos.z store moved; rewrite_search finds only
+// fakematches that re-read expressions in place of dz, reach and lenSq16, and now runs past 20 minutes.
 void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     Vec toHip;
-    AnimData** anims;
     AnimData* anim;
+    AnimTrack* track;
     JetSki* jetSki;
     RiderJoint* joint;
     s32 skeleton;
@@ -368,12 +374,11 @@ void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
         joint->delta.y *= 0.7f;
         joint->delta.z *= 0.7f;
     }
-    anims = RiderAnimSets[skeleton];
-    anim = anims[1];
+    anim = RiderAnimSets[skeleton][1];
     JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_JETSKI]->frames, &slot->bones[BONE_JETSKI]);
     JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_STEERING_COLUMN]->frames, &slot->bones[BONE_STEERING_COLUMN]);
     JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_HANDLEBAR]->frames, &slot->bones[BONE_HANDLEBAR]);
-    anim = anims[0];
+    anim = RiderAnimSets[skeleton][0];
 
     // The steering column sits at the rider's rest offset and points at the handlebar joint, but always back and
     // never down
@@ -409,12 +414,12 @@ void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
 
     // The hand targets
     if (jetSki->dolphinMode == 0) {
-        mx = slot->bones[BONE_HANDLEBAR].pos.x - slot->bones[BONE_JETSKI].dir.x * DIMS.gripOffset;
         sx = slot->bones[BONE_HANDLEBAR].dir.x * DIMS.gripHalfWidth;
-        my = slot->bones[BONE_HANDLEBAR].pos.y - slot->bones[BONE_JETSKI].dir.y * DIMS.gripOffset;
         sy = slot->bones[BONE_HANDLEBAR].dir.y * DIMS.gripHalfWidth;
-        mz = slot->bones[BONE_HANDLEBAR].pos.z - slot->bones[BONE_JETSKI].dir.z * DIMS.gripOffset;
         sz = slot->bones[BONE_HANDLEBAR].dir.z * DIMS.gripHalfWidth;
+        mx = slot->bones[BONE_HANDLEBAR].pos.x - slot->bones[BONE_JETSKI].dir.x * DIMS.gripOffset;
+        my = slot->bones[BONE_HANDLEBAR].pos.y - slot->bones[BONE_JETSKI].dir.y * DIMS.gripOffset;
+        mz = slot->bones[BONE_HANDLEBAR].pos.z - slot->bones[BONE_JETSKI].dir.z * DIMS.gripOffset;
         jetSki->riderJoints[JOINT_LEFT_FINGERS].targetPos.x = mx + sx;
         jetSki->riderJoints[JOINT_LEFT_FINGERS].targetPos.y = my + sy;
         jetSki->riderJoints[JOINT_LEFT_FINGERS].targetPos.z = mz + sz;
@@ -511,7 +516,8 @@ void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     fwd = toHip.x * jetSki->forwardDir.x + toHip.y * jetSki->forwardDir.y + toHip.z * jetSki->forwardDir.z;
     if (up <= 0.1f || fwd >= -0.1f) {
         for (i = 6; i <= 16; i++) {
-            JetSkiLocalToWorldForAnimation(jetSki, &anim->tracks[i]->frames[12], &slot->bones[i]);
+            track = anim->tracks[i];
+            JetSkiLocalToWorldForAnimation(jetSki, &track->frames[12], &slot->bones[i]);
         }
         VEC3_SET(jetSki->riderJoints[JOINT_PELVIS].targetPos, slot->bones[BONE_PELVIS].pos);
     }
@@ -645,10 +651,10 @@ void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     vx = jetSki->riderJoints[JOINT_LEFT_ANKLE].targetPos.x - slot->bones[BONE_LEFT_THIGH].pos.x;
     vy = jetSki->riderJoints[JOINT_LEFT_ANKLE].targetPos.y - slot->bones[BONE_LEFT_THIGH].pos.y;
     vz = jetSki->riderJoints[JOINT_LEFT_ANKLE].targetPos.z - slot->bones[BONE_LEFT_THIGH].pos.z;
-    lenSq = vx * vx + vy * vy + vz * vz;
+    t = vx * vx + vy * vy + vz * vz;
     reach = DIMS.thighLength + DIMS.shinLength - 2.0f;
-    if (lenSq > reach * reach) {
-        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(lenSq);
+    if (t > reach * reach) {
+        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(t);
         vx *= t;
         vy *= t;
         vz *= t;

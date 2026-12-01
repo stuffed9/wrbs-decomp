@@ -193,7 +193,9 @@ s16 CheckCullGridCellMaybe(s32 x, s32 z, u8 level) {
 // Tried: `Vec min, max` locals (kept on the stack, 62-78 lines), `f32` arrays for the bounds (62-78), subtracting
 // the 64 after computing max (27), `minX -= 64.0f` as its own statement (8, the base goes straight into f9),
 // locals for the cell's corner (26), an inline returning it (27), one writing the bounds through pointers (same),
-// a dead `sizeX = maxX - minX` (no change), rewrite_search (nothing).
+// a dead `sizeX = maxX - minX` (no change), rewrite_search (nothing), maxX before maxZ or each max after its min,
+// `maxX = minX + 2048.0f; maxX += 128.0f;`, minX and minZ declared first (all worse).
+// A second read of minX anywhere in the first block (up to `if (useObjectBounds != 0)`) would block the propagation.
 s32 IsCullCellInFrustum(s32 player, s32 x, s32 z, s32 useObjectBounds) {
     f32 maxX;
     f32 maxZ;
