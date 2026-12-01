@@ -180,6 +180,8 @@ void LoadCourseSrmFilesToAram(void) {
 // for `end = CourseSrmData->zones[j]...` leaves 1 line (that reload), so the original reuses the offset test's load
 // there too, but numbered as if created before the `base` load (every `base` spelling tried became the same IR temp).
 // The IR CSE of the NULL test's load is only stopped by a call, a store or an assignment in between: none is in the asm.
+// A cast can't separate the two loads either: the CSE compares the types of the trees, but any two pointer types
+// compare equal (IRO_TypesEqual in IroUtil.c). `if (CourseSrmData)` still shares it.
 void LoadCourseSrmData(s32 course) {
     s32 idx;
     s32 i;

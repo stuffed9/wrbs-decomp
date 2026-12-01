@@ -927,6 +927,9 @@ s32 SegmentsIntersect(f32 x0, f32 z0, f32 x1, f32 z1, f32 x2, f32 z2, f32 x3, f3
 // local (WaveZones[n].gridPadding) and a region local before or after zone (200 to 210 and 200).
 // Lead: mwcc_whatif.py says the original computes the address of OceanSim.cellSize again for the cellMask line
 // instead of sharing it with the line before (104 to 88, registers only); no spelling found for that yet.
+// The masked count stays 6 with it, so it may only be a renumbering of the values, not the original's decision:
+// the address reads no variable, so only another expression for one of the two `OceanSim.cellSize` or another
+// path stops the sharing; the same holds for amplitude in the crest tint test and unk8824, which it also lists.
 void WaveGenInit(s32 course, s32 weather) {
     WaveGenConfig* cfg;
     WaveRegionConfig* region;

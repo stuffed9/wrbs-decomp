@@ -679,9 +679,12 @@ void InitReplayCameraShotsMaybe_800253d4(void) {
 // TODO: r5 and r6 are swapped around the fov check (the window index against the shot's base).
 // rewrite_search found nothing; `fov == 0.0f`, `!= 0` in the intro test and dropping the bare block didn't help.
 // mwcc_whatif.py: the original's IR doesn't reuse the index of the fov check in the projection calls (it
-// recomputes it, and the backend then merges the two loads); undoing that one CSE matches. A CameraShot* for the
+// converts the shared load of PlayerWindowToRender again); undoing that one CSE matches. A CameraShot* for the
 // fov check, an int-typed index there and a volatile lbl_8069118B didn't reproduce it, nor did the fov check in
 // the MTXPerspective branch, a ternary, `<= 0.0f`, or an if block instead of the continue.
+// `CurWindowViewports[(int)PlayerWindowToRender]` in both projection calls also matches (with Cameras cast too it
+// doesn't, nor with CurrentShots), so the reversal is one of several IR shapes that give these registers; an `int`
+// local for that index or an inline `GetWindowAspect(int window)` didn't, and the cast alone has no reason.
 void UpdateCameraShotsAndProjection(void) {
     f32 len;
     f32 elapsed;
@@ -1671,6 +1674,9 @@ void UpdateCameraMode12(void) {
 // (so next is computed in f1 like the original) matches.
 // GetCubicBezier with a threeT local scored 169 here, but Mode16 needs 3.0f * t; a `u = 1.0f - t` local in it
 // scored 125 but breaks GetCubicBezier itself and four other modes; t reused for next (`t += ...`) changed nothing.
+// No store or call between the two calls can give that split: the reused and the recomputed products read the
+// same variables, so in the original the recomputed trees differed from the pos call's (a type or operand order), or
+// the pos call's were reuses themselves (IRO_CommonSubs never reuses a reuse, nor a subtree of a reused tree).
 // TODO: t is clamped to at most 1 - 1 / (30 * segDurationSecs0), so the t >= 1.0f branch can only run with a
 // negative segDurationSecs0 (Mode16 tests s > 0.999999f instead): a possible game bug.
 void UpdateCameraMode13(void) {

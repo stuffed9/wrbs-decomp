@@ -790,6 +790,10 @@ void ResultStateDraw(void) {
 // Tried: an `s32* career` local (set before the `if` or at the use), reusing `bestLap` or `i` for careerPoints
 // and totalTimeMs, one variable for all three, `x = x + c` for the `+=` lines, the four lines in other orders,
 // u32 or volatile arrays, an inline helper for the lines and the setCardData; rewrite_search finds nothing.
+// `ChampionshipCareerPoints[3u]` in the copy line gives what undoing the CSE gives (16 wrong lines, 4 with
+// registers masked): the IR CSE needs the two constants of one type, so the original's two [3] were not the same
+// expression (the address reads no variable, so no store or call can stop the reuse, only another path); that
+// still leaves &ChampionshipCareerPoints in r28.
 void RaceResultsScreenInit(void) {
     s32 i;
     s32 bestLap;
