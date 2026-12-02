@@ -14,7 +14,7 @@
 extern s32 NextGameState;
 extern s16 GameKind_80690fe6;
 extern JetSki JetSkis[];
-extern char lbl_80690C48[3]; // the initials of the player
+extern char PlayerInitials[3];
 
 // A sprite tile of the name entry and result screens, drawn with a ripple
 typedef struct NameEntryTile {
@@ -31,43 +31,43 @@ typedef struct NameEntryTile {
 } NameEntryTile;
 
 // .bss, declared in reverse order of address
-NameEntryTile lbl_80656D1C[80];
+NameEntryTile EndOfChallengeTiles[80];
 char ResultPasswordCode[16]; // lbl_80656CA8, 0 when the player does not qualify
 char ResultTextLines[5][20]; // lbl_80656CB8
-char lbl_80656C9C[12]; // the name or the password being entered
-NameEntryTile lbl_80656BFC[8]; // the tiles of its letters
-NameEntryTile lbl_806568B4[42];
+char EnteredPassword[12];
+NameEntryTile NameEntryLetterTiles[8]; // the tiles of the entered letters
+NameEntryTile NameEntryKeyTiles[42];
 DVDFileInfo NameEntryTPLDVDFileInfo;
 
 // .sbss, declared in reverse order of address
-s16 lbl_80691B5A;
-s16 lbl_80691B58;
-s16 lbl_80691B56;
-s16 lbl_80691B54;
+s16 PasswordGameKindBits; // 0x40 championship, 0x80 time attack, 0xC0 stunt mode, 0 free roam (DLPHNMOD)
+s16 PasswordDifficultyBits; // 0x10 normal, 0x20 hard, 0x30 expert
+s16 PasswordCourse;
+s16 PasswordWeather; // for championship, the forecast index
 s16 PasswordAcceptedOrDolphinMode;
-s16 lbl_80691B50;
+s16 PasswordScreenActive;
 s32 PasswordScore;
 s32 PasswordTotalTimeMs;
 s32 PasswordBestLapTimeMs;
 s32 PasswordBestLapIndex;
-s16 lbl_80691B3C;
-s16 lbl_80691B3A;
-s8 lbl_80691B38;
-s32 lbl_80691B34;
-s16 lbl_80691B30;
-s32 lbl_80691B2C;
-s16 lbl_80691B2A;
-s16 lbl_80691B28;
-s16 lbl_80691B26;
-s8 lbl_80691B20[6];
-s16 lbl_80691B1E;
-s16 lbl_80691B1C;
-s16 lbl_80691B1A;
-s16 lbl_80691B18;
-s16 lbl_80691B16;
-s16 lbl_80691B14;
-s32 lbl_80691B10;
-s16 lbl_80691B0C;
+s16 NameEntryActive;
+s16 EndOfChallengeHeaderAlpha;
+s8 EndOfChallengeHighlightRows;
+s32 EndOfChallengeState;
+s16 NameEntryRipplePhase;
+s32 PlayerInitialsEntered;
+s16 PasswordVerdictAlpha;
+s16 PasswordVerdictState; // the accepted or rejected message: 0 fades in, 2 shown, 1 fades out, 3 gone
+s16 PasswordScreenAlpha;
+s8 PasswordData[6];
+s16 NameEntryBackspaceCooldown;
+s16 NameEntryStickRepeatDelay;
+s16 NameEntryStickRepeatTimer;
+s16 NameEntryCursor;
+s16 NameEntryLength;
+s16 NameEntryMaxLength;
+s32 NameEntryState;
+s16 NameEntryTPLLoaded;
 TEXPalettePtr NameEntryTexPalette;
 
 extern f32 SinTable[];
@@ -87,7 +87,7 @@ extern s32 GameStateFrameCounter;
 void NameEntryInit(void) {
     PAD_STACK(16);
 
-    lbl_80691B10 = 0;
+    NameEntryState = 0;
     if (!DVDOpen("LoadScr/namEntry.tpl", &NameEntryTPLDVDFileInfo)) {
         OSPanic(__FILE__, 254, "NameEntryInit: error, cannot find namEntry.TPL\n");
     }
@@ -97,9 +97,9 @@ void NameEntryInit(void) {
     if (!DVDReadAsyncPrio(&NameEntryTPLDVDFileInfo, NameEntryTexPalette, NameEntryTPLDVDFileInfo.length, 0, NULL, 2)) {
         OSPanic(__FILE__, 263, "NameEntryInit: error, cannot initiate asynchronous read\n");
     }
-    lbl_80691B0C = 0;
-    lbl_80691B3C = 1;
-    lbl_80691B14 = (NextGameState == MENU_STATE) ? 8 : 3;
+    NameEntryTPLLoaded = 0;
+    NameEntryActive = 1;
+    NameEntryMaxLength = (NextGameState == MENU_STATE) ? 8 : 3;
 }
 
 void NameEntryEnd(void) {
@@ -124,11 +124,11 @@ void NameEntryUpdate(void) {
     PAD_STACK(0x14);
 
     moved = 0;
-    if (lbl_80691B0C == 0) {
+    if (NameEntryTPLLoaded == 0) {
         if (DVDGetCommandBlockStatus(&NameEntryTPLDVDFileInfo.cb) != 0) {
             return;
         }
-        lbl_80691B0C = 1;
+        NameEntryTPLLoaded = 1;
         UnpackTexPalette(NameEntryTexPalette);
         if (NameEntryTexPalette->numDescriptors < 0x2A) {
             OSReport("NameEntryUpdate: %d < %d\n", NameEntryTexPalette->numDescriptors, 0x2A);
@@ -158,20 +158,20 @@ void NameEntryUpdate(void) {
         PadStatus[0].stickY = 0;
     }
     if (PadStatus[0].stickX != 0 || PadStatus[0].stickY != 0) {
-        if (lbl_80691B1C != 0) {
-            lbl_80691B1C--;
-        } else if (lbl_80691B1A > 5) {
-            lbl_80691B1A = 5;
+        if (NameEntryStickRepeatDelay != 0) {
+            NameEntryStickRepeatDelay--;
+        } else if (NameEntryStickRepeatTimer > 5) {
+            NameEntryStickRepeatTimer = 5;
         }
-        if (lbl_80691B1A != 0) {
-            lbl_80691B1A--;
+        if (NameEntryStickRepeatTimer != 0) {
+            NameEntryStickRepeatTimer--;
             PadStatus[0].stickX = PadStatus[0].stickY = 0;
         } else {
-            lbl_80691B1A = 20;
+            NameEntryStickRepeatTimer = 20;
         }
     } else {
-        lbl_80691B1C = 20;
-        lbl_80691B1A = 0;
+        NameEntryStickRepeatDelay = 20;
+        NameEntryStickRepeatTimer = 0;
     }
     ButtonDownBitfield[0] &= ~0xF;
     if (PadStatus[0].stickX < 0) {
@@ -186,31 +186,31 @@ void NameEntryUpdate(void) {
     if (PadStatus[0].stickY > 0) {
         ButtonDownBitfield[0] |= 8;
     }
-    switch (lbl_80691B10) {
+    switch (NameEntryState) {
     case 0:
         for (row = idx = 0; row < 4; row++) {
             for (i = 0; i < (row & 1) + 10; i++, idx++) {
-                lbl_806568B4[idx].targetX = (f32)(i * 50 + 95) - 25.0f * (row & 1);
-                lbl_806568B4[idx].targetY = row * 56 + 131;
-                lbl_806568B4[idx].x = lbl_806568B4[idx].startX = lbl_806568B4[idx].targetX + 640;
-                lbl_806568B4[idx].y = lbl_806568B4[idx].startY = lbl_806568B4[idx].targetY;
-                lbl_806568B4[idx].phase = 30;
-                lbl_806568B4[idx].timer = idx - row * 5;
-                lbl_806568B4[idx].glyphIndex = idx;
+                NameEntryKeyTiles[idx].targetX = (f32)(i * 50 + 95) - 25.0f * (row & 1);
+                NameEntryKeyTiles[idx].targetY = row * 56 + 131;
+                NameEntryKeyTiles[idx].x = NameEntryKeyTiles[idx].startX = NameEntryKeyTiles[idx].targetX + 640;
+                NameEntryKeyTiles[idx].y = NameEntryKeyTiles[idx].startY = NameEntryKeyTiles[idx].targetY;
+                NameEntryKeyTiles[idx].phase = 30;
+                NameEntryKeyTiles[idx].timer = idx - row * 5;
+                NameEntryKeyTiles[idx].glyphIndex = idx;
             }
         }
-        lbl_80691B16 = 0;
-        lbl_80691B18 = 10;
-        lbl_80691B1C = 30;
-        lbl_80691B1A = 0;
-        lbl_80691B1E = 0;
-        for (i = 0; i < lbl_80691B14; i++) {
-            lbl_80656BFC[i].timer = 0;
+        NameEntryLength = 0;
+        NameEntryCursor = 10;
+        NameEntryStickRepeatDelay = 30;
+        NameEntryStickRepeatTimer = 0;
+        NameEntryBackspaceCooldown = 0;
+        for (i = 0; i < NameEntryMaxLength; i++) {
+            NameEntryLetterTiles[i].timer = 0;
         }
         if (NextGameState == MENU_STATE) {
-            if (lbl_80656C9C[0] != 0) {
-                for (i = 0; i < lbl_80691B14 && lbl_80656C9C[i] != 0; i++) {
-                    c = lbl_80656C9C[i];
+            if (EnteredPassword[0] != 0) {
+                for (i = 0; i < NameEntryMaxLength && EnteredPassword[i] != 0; i++) {
+                    c = EnteredPassword[i];
                     if (c >= '0' && c <= '9') {
                         glyph = c - '0';
                     } else if (c >= 'A' && c <= 'Z') {
@@ -224,21 +224,21 @@ void NameEntryUpdate(void) {
                     } else {
                         glyph = 39;
                     }
-                    lbl_80656BFC[lbl_80691B16].x = lbl_806568B4[glyph].targetX;
-                    lbl_80656BFC[lbl_80691B16].y = lbl_806568B4[glyph].targetY;
-                    lbl_80656BFC[lbl_80691B16].targetX = lbl_806568B4[glyph].targetX;
-                    lbl_80656BFC[lbl_80691B16].targetY = lbl_806568B4[glyph].targetY;
-                    lbl_80656BFC[lbl_80691B16].startX = 320 - (lbl_80691B14 - 1) * 50 / 2 + lbl_80691B16 * 50;
-                    lbl_80656BFC[lbl_80691B16].startY = 400;
-                    lbl_80656BFC[lbl_80691B16].glyphIndex = lbl_806568B4[glyph].glyphIndex;
-                    lbl_80656BFC[lbl_80691B16].phase = 0;
-                    lbl_80656BFC[lbl_80691B16].timer = 0;
-                    lbl_80691B16++;
+                    NameEntryLetterTiles[NameEntryLength].x = NameEntryKeyTiles[glyph].targetX;
+                    NameEntryLetterTiles[NameEntryLength].y = NameEntryKeyTiles[glyph].targetY;
+                    NameEntryLetterTiles[NameEntryLength].targetX = NameEntryKeyTiles[glyph].targetX;
+                    NameEntryLetterTiles[NameEntryLength].targetY = NameEntryKeyTiles[glyph].targetY;
+                    NameEntryLetterTiles[NameEntryLength].startX = 320 - (NameEntryMaxLength - 1) * 50 / 2 + NameEntryLength * 50;
+                    NameEntryLetterTiles[NameEntryLength].startY = 400;
+                    NameEntryLetterTiles[NameEntryLength].glyphIndex = NameEntryKeyTiles[glyph].glyphIndex;
+                    NameEntryLetterTiles[NameEntryLength].phase = 0;
+                    NameEntryLetterTiles[NameEntryLength].timer = 0;
+                    NameEntryLength++;
                 }
             }
-        } else if (lbl_80691B2C != 0) {
-            for (i = 0; i < lbl_80691B14; i++) {
-                c = lbl_80690C48[i];
+        } else if (PlayerInitialsEntered != 0) {
+            for (i = 0; i < NameEntryMaxLength; i++) {
+                c = PlayerInitials[i];
                 if (c >= '0' && c <= '9') {
                     glyph = c - '0';
                 } else if (c >= 'A' && c <= 'Z') {
@@ -252,24 +252,24 @@ void NameEntryUpdate(void) {
                 } else {
                     glyph = 39;
                 }
-                lbl_80656BFC[lbl_80691B16].x = lbl_806568B4[glyph].targetX;
-                lbl_80656BFC[lbl_80691B16].y = lbl_806568B4[glyph].targetY;
-                lbl_80656BFC[lbl_80691B16].targetX = lbl_806568B4[glyph].targetX;
-                lbl_80656BFC[lbl_80691B16].targetY = lbl_806568B4[glyph].targetY;
-                lbl_80656BFC[lbl_80691B16].startX = 320 - (lbl_80691B14 - 1) * 50 / 2 + lbl_80691B16 * 50;
-                lbl_80656BFC[lbl_80691B16].startY = 400;
-                lbl_80656BFC[lbl_80691B16].glyphIndex = lbl_806568B4[glyph].glyphIndex;
-                lbl_80656BFC[lbl_80691B16].phase = 0;
-                lbl_80656BFC[lbl_80691B16].timer = 0;
-                lbl_80691B16++;
+                NameEntryLetterTiles[NameEntryLength].x = NameEntryKeyTiles[glyph].targetX;
+                NameEntryLetterTiles[NameEntryLength].y = NameEntryKeyTiles[glyph].targetY;
+                NameEntryLetterTiles[NameEntryLength].targetX = NameEntryKeyTiles[glyph].targetX;
+                NameEntryLetterTiles[NameEntryLength].targetY = NameEntryKeyTiles[glyph].targetY;
+                NameEntryLetterTiles[NameEntryLength].startX = 320 - (NameEntryMaxLength - 1) * 50 / 2 + NameEntryLength * 50;
+                NameEntryLetterTiles[NameEntryLength].startY = 400;
+                NameEntryLetterTiles[NameEntryLength].glyphIndex = NameEntryKeyTiles[glyph].glyphIndex;
+                NameEntryLetterTiles[NameEntryLength].phase = 0;
+                NameEntryLetterTiles[NameEntryLength].timer = 0;
+                NameEntryLength++;
             }
         }
-        lbl_80691B10 = 1;
+        NameEntryState = 1;
         PlaySfx(0x27, 0x7F, 0x40);
         // fall through
     case 1:
         for (i = busy = 0; i < 42; i++) {
-            tile = &lbl_806568B4[i];
+            tile = &NameEntryKeyTiles[i];
             if (tile->timer != 0) {
                 tile->timer--;
                 busy++;
@@ -287,36 +287,36 @@ void NameEntryUpdate(void) {
             }
         }
         if (busy == 0) {
-            lbl_80691B10 = 2;
-            if (lbl_80691B16 == lbl_80691B14) {
+            NameEntryState = 2;
+            if (NameEntryLength == NameEntryMaxLength) {
                 PlaySfx(0xC0, 0x7F, 0x40);
             }
         }
         break;
     case 2:
-        if (lbl_80691B16 == lbl_80691B14) {
+        if (NameEntryLength == NameEntryMaxLength) {
             // The name is full: move the cursor to the end key by itself
-            if (lbl_80691B18 == 9 || lbl_80691B18 == 20 || lbl_80691B18 == 30) {
-                lbl_80691B18--;
+            if (NameEntryCursor == 9 || NameEntryCursor == 20 || NameEntryCursor == 30) {
+                NameEntryCursor--;
             }
-            if (lbl_80691B18 == 41) {
+            if (NameEntryCursor == 41) {
                 if (ButtonDownBitfield[0] & 2) {
                     ButtonDownBitfield[0] |= 1;
                 }
                 ButtonDownBitfield[0] &= ~0xE;
-            } else if (lbl_80691B18 == 40) {
+            } else if (NameEntryCursor == 40) {
                 if (ButtonDownBitfield[0] & 1) {
                     ButtonDownBitfield[0] |= 2;
                 }
                 ButtonDownBitfield[0] &= ~0xD;
-            } else if (lbl_80691B18 == 39) {
-                lbl_80691B18++;
+            } else if (NameEntryCursor == 39) {
+                NameEntryCursor++;
                 ButtonDownBitfield[0] &= ~0xF;
                 ButtonDownBitfield[0] = 2;
             } else {
                 ButtonDownBitfield[0] &= ~0xF;
                 if (GameStateFrameCounter & 1) {
-                    if (lbl_80691B18 < 31) {
+                    if (NameEntryCursor < 31) {
                         ButtonDownBitfield[0] = 4;
                     } else {
                         ButtonDownBitfield[0] = 2;
@@ -325,105 +325,105 @@ void NameEntryUpdate(void) {
             }
         }
         if (ButtonDownBitfield[0] & 1) {
-            if (lbl_80691B18 == 0) {
-                lbl_80691B18 = 9;
-            } else if (lbl_80691B18 == 10) {
-                lbl_80691B18 = 20;
-            } else if (lbl_80691B18 == 21) {
-                lbl_80691B18 = 30;
-            } else if (lbl_80691B18 == 31) {
-                lbl_80691B18 = 41;
+            if (NameEntryCursor == 0) {
+                NameEntryCursor = 9;
+            } else if (NameEntryCursor == 10) {
+                NameEntryCursor = 20;
+            } else if (NameEntryCursor == 21) {
+                NameEntryCursor = 30;
+            } else if (NameEntryCursor == 31) {
+                NameEntryCursor = 41;
             } else {
-                lbl_80691B18 = (lbl_80691B18 + 41) % 42;
+                NameEntryCursor = (NameEntryCursor + 41) % 42;
             }
             PlaySfx(0x20, 0x7F, 0x40);
             moved = 1;
         } else if (ButtonDownBitfield[0] & 2) {
-            if (lbl_80691B18 == 9) {
-                lbl_80691B18 = 0;
-            } else if (lbl_80691B18 == 20) {
-                lbl_80691B18 = 10;
-            } else if (lbl_80691B18 == 30) {
-                lbl_80691B18 = 21;
-            } else if (lbl_80691B18 == 41) {
-                lbl_80691B18 = 31;
+            if (NameEntryCursor == 9) {
+                NameEntryCursor = 0;
+            } else if (NameEntryCursor == 20) {
+                NameEntryCursor = 10;
+            } else if (NameEntryCursor == 30) {
+                NameEntryCursor = 21;
+            } else if (NameEntryCursor == 41) {
+                NameEntryCursor = 31;
             } else {
-                lbl_80691B18 = (lbl_80691B18 + 1) % 42;
+                NameEntryCursor = (NameEntryCursor + 1) % 42;
             }
-            if (lbl_80691B16 != lbl_80691B14) {
+            if (NameEntryLength != NameEntryMaxLength) {
                 PlaySfx(0x21, 0x7F, 0x40);
                 moved = 1;
             }
         }
         if (ButtonDownBitfield[0] & 4) {
-            if (lbl_80691B18 == 41) {
-                lbl_80691B18 = 9;
-            } else if (lbl_80691B18 == 20) {
-                lbl_80691B18 = 30;
-            } else if ((lbl_80691B18 >= 0 && lbl_80691B18 <= 9) || (lbl_80691B18 >= 21 && lbl_80691B18 <= 30)) {
-                lbl_80691B18 = (lbl_80691B18 + 10) % 42;
+            if (NameEntryCursor == 41) {
+                NameEntryCursor = 9;
+            } else if (NameEntryCursor == 20) {
+                NameEntryCursor = 30;
+            } else if ((NameEntryCursor >= 0 && NameEntryCursor <= 9) || (NameEntryCursor >= 21 && NameEntryCursor <= 30)) {
+                NameEntryCursor = (NameEntryCursor + 10) % 42;
             } else {
-                lbl_80691B18 = (lbl_80691B18 + 11) % 42;
+                NameEntryCursor = (NameEntryCursor + 11) % 42;
             }
             if (moved == 0) {
                 PlaySfx(0x20, 0x7F, 0x40);
             }
         } else if (ButtonDownBitfield[0] & 8) {
-            if (lbl_80691B18 == 41) {
-                lbl_80691B18 = 30;
-            } else if (lbl_80691B18 == 20) {
-                lbl_80691B18 = 9;
-            } else if ((lbl_80691B18 >= 0 && lbl_80691B18 <= 9) || (lbl_80691B18 >= 21 && lbl_80691B18 <= 30)) {
-                lbl_80691B18 = (lbl_80691B18 + 31) % 42;
+            if (NameEntryCursor == 41) {
+                NameEntryCursor = 30;
+            } else if (NameEntryCursor == 20) {
+                NameEntryCursor = 9;
+            } else if ((NameEntryCursor >= 0 && NameEntryCursor <= 9) || (NameEntryCursor >= 21 && NameEntryCursor <= 30)) {
+                NameEntryCursor = (NameEntryCursor + 31) % 42;
             } else {
-                lbl_80691B18 = (lbl_80691B18 + 32) % 42;
+                NameEntryCursor = (NameEntryCursor + 32) % 42;
             }
             if (moved == 0) {
                 PlaySfx(0x21, 0x7F, 0x40);
             }
         }
-        if (lbl_80691B1E != 0) {
-            lbl_80691B1E--;
+        if (NameEntryBackspaceCooldown != 0) {
+            NameEntryBackspaceCooldown--;
         } else if (ButtonDownBitfield[0] & 0x100) {
-            if (lbl_80691B18 == 40) {
-                if (lbl_80691B16 != 0) {
-                    lbl_80691B16--;
+            if (NameEntryCursor == 40) {
+                if (NameEntryLength != 0) {
+                    NameEntryLength--;
                     PlaySfx(0x1E, 0x7F, 0x40);
                 }
-            } else if (lbl_80691B16 < lbl_80691B14 && lbl_80691B18 != 41) {
-                lbl_80656BFC[lbl_80691B16].x = lbl_806568B4[lbl_80691B18].x;
-                lbl_80656BFC[lbl_80691B16].y = lbl_806568B4[lbl_80691B18].y;
-                lbl_80656BFC[lbl_80691B16].targetX = lbl_806568B4[lbl_80691B18].x;
-                lbl_80656BFC[lbl_80691B16].targetY = lbl_806568B4[lbl_80691B18].y;
-                lbl_80656BFC[lbl_80691B16].startX = 320 - (lbl_80691B14 - 1) * 50 / 2 + lbl_80691B16 * 50;
-                lbl_80656BFC[lbl_80691B16].startY = 400;
-                lbl_80656BFC[lbl_80691B16].glyphIndex = lbl_806568B4[lbl_80691B18].glyphIndex;
-                lbl_80656BFC[lbl_80691B16].phase = 0;
-                lbl_80656BFC[lbl_80691B16].timer = 0;
-                lbl_80691B16++;
-                if (lbl_80691B16 == lbl_80691B14) {
+            } else if (NameEntryLength < NameEntryMaxLength && NameEntryCursor != 41) {
+                NameEntryLetterTiles[NameEntryLength].x = NameEntryKeyTiles[NameEntryCursor].x;
+                NameEntryLetterTiles[NameEntryLength].y = NameEntryKeyTiles[NameEntryCursor].y;
+                NameEntryLetterTiles[NameEntryLength].targetX = NameEntryKeyTiles[NameEntryCursor].x;
+                NameEntryLetterTiles[NameEntryLength].targetY = NameEntryKeyTiles[NameEntryCursor].y;
+                NameEntryLetterTiles[NameEntryLength].startX = 320 - (NameEntryMaxLength - 1) * 50 / 2 + NameEntryLength * 50;
+                NameEntryLetterTiles[NameEntryLength].startY = 400;
+                NameEntryLetterTiles[NameEntryLength].glyphIndex = NameEntryKeyTiles[NameEntryCursor].glyphIndex;
+                NameEntryLetterTiles[NameEntryLength].phase = 0;
+                NameEntryLetterTiles[NameEntryLength].timer = 0;
+                NameEntryLength++;
+                if (NameEntryLength == NameEntryMaxLength) {
                     PlaySfx(0xC0, 0x7F, 0x40);
                 } else {
                     PlaySfx(0x22, 0x7F, 0x40);
                 }
-            } else if (lbl_80691B18 == 41) {
-                lbl_80691B10 = 3;
-                if (NextGameState != MENU_STATE || lbl_80691B16 == 0) {
+            } else if (NameEntryCursor == 41) {
+                NameEntryState = 3;
+                if (NextGameState != MENU_STATE || NameEntryLength == 0) {
                     PlaySfx(0x1F, 0x7F, 0x40);
                 } else {
                     PlaySfx(0x22, 0x7F, 0x40);
                 }
             }
         } else if (ButtonDownBitfield[0] & 0x200) {
-            if (lbl_80691B16 != 0) {
-                lbl_80691B16--;
+            if (NameEntryLength != 0) {
+                NameEntryLength--;
                 PlaySfx(0x1E, 0x7F, 0x40);
             }
-            lbl_80691B1E = 4;
+            NameEntryBackspaceCooldown = 4;
         }
         for (i = 0; i < 42; i++) {
-            tile = &lbl_806568B4[i];
-            if (i == lbl_80691B18) {
+            tile = &NameEntryKeyTiles[i];
+            if (i == NameEntryCursor) {
                 tile->phase += 0x40;
             } else {
                 tile->phase -= 0x20;
@@ -431,8 +431,8 @@ void NameEntryUpdate(void) {
             tile->phase = MAX_ZERO(tile->phase);
             tile->phase = 0x100 - MAX_ZERO(0x100 - tile->phase);
         }
-        for (i = 0; i < lbl_80691B14; i++) {
-            tile = &lbl_80656BFC[i];
+        for (i = 0; i < NameEntryMaxLength; i++) {
+            tile = &NameEntryLetterTiles[i];
             if (tile->phase == 0) {
                 if (tile->x < tile->startX) {
                     tile->x += 16;
@@ -452,7 +452,7 @@ void NameEntryUpdate(void) {
                     tile->phase = 2;
                 }
             }
-            if (i < lbl_80691B16) {
+            if (i < NameEntryLength) {
                 tile->timer += 0x20;
                 tile->timer = 0xFF - MAX_ZERO(0xFF - tile->timer);
             } else {
@@ -462,8 +462,8 @@ void NameEntryUpdate(void) {
         }
         break;
     case 3:
-        for (i = busy = 0; i < lbl_80691B14; i++) {
-            tile = &lbl_80656BFC[i];
+        for (i = busy = 0; i < NameEntryMaxLength; i++) {
+            tile = &NameEntryLetterTiles[i];
             if (tile->phase == 0) {
                 if (tile->x < tile->startX) {
                     tile->x += 16;
@@ -486,7 +486,7 @@ void NameEntryUpdate(void) {
                     tile->phase = 2;
                 }
             }
-            if (i < lbl_80691B16) {
+            if (i < NameEntryLength) {
                 tile->timer += 0x20;
                 tile->timer = 0xFF - MAX_ZERO(0xFF - tile->timer);
                 busy |= tile->timer != 0xFF;
@@ -497,78 +497,78 @@ void NameEntryUpdate(void) {
             }
         }
         if (busy == 0) {
-            lbl_80691B10 = 4;
+            NameEntryState = 4;
         }
         break;
     case 4:
         for (row = idx = 0; row < 4; row++) {
             for (i = 0; i < (row & 1) + 10; i++, idx++) {
-                lbl_806568B4[idx].targetX = (f32)(i * 50 + 95) - 25.0f * (row & 1);
-                lbl_806568B4[idx].targetY = row * 56 + 131;
-                lbl_806568B4[idx].startX = lbl_806568B4[idx].targetX - 640;
-                lbl_806568B4[idx].startY = lbl_806568B4[idx].targetY;
-                lbl_806568B4[idx].phase = 0;
-                lbl_806568B4[idx].timer = idx - row * 5;
-                lbl_806568B4[idx].glyphIndex = idx;
+                NameEntryKeyTiles[idx].targetX = (f32)(i * 50 + 95) - 25.0f * (row & 1);
+                NameEntryKeyTiles[idx].targetY = row * 56 + 131;
+                NameEntryKeyTiles[idx].startX = NameEntryKeyTiles[idx].targetX - 640;
+                NameEntryKeyTiles[idx].startY = NameEntryKeyTiles[idx].targetY;
+                NameEntryKeyTiles[idx].phase = 0;
+                NameEntryKeyTiles[idx].timer = idx - row * 5;
+                NameEntryKeyTiles[idx].glyphIndex = idx;
             }
         }
         if (NextGameState == MENU_STATE) {
-            for (i = 0; i < lbl_80691B14; i++) {
-                if (i >= lbl_80691B16) {
-                    lbl_80656C9C[i] = 0;
+            for (i = 0; i < NameEntryMaxLength; i++) {
+                if (i >= NameEntryLength) {
+                    EnteredPassword[i] = 0;
                 } else {
-                    tile = &lbl_80656BFC[i];
+                    tile = &NameEntryLetterTiles[i];
                     if (tile->glyphIndex < 10) {
-                        lbl_80656C9C[i] = tile->glyphIndex + '0';
+                        EnteredPassword[i] = tile->glyphIndex + '0';
                     } else if (tile->glyphIndex < 36) {
-                        lbl_80656C9C[i] = tile->glyphIndex - 10 + 'A';
+                        EnteredPassword[i] = tile->glyphIndex - 10 + 'A';
                     } else if (tile->glyphIndex == 36) {
-                        lbl_80656C9C[i] = '-';
+                        EnteredPassword[i] = '-';
                     } else if (tile->glyphIndex == 37) {
-                        lbl_80656C9C[i] = '.';
+                        EnteredPassword[i] = '.';
                     } else if (tile->glyphIndex == 38) {
-                        lbl_80656C9C[i] = '\'';
+                        EnteredPassword[i] = '\'';
                     } else {
-                        lbl_80656C9C[i] = ' ';
+                        EnteredPassword[i] = ' ';
                     }
                 }
             }
-            lbl_80691B10 = 5;
+            NameEntryState = 5;
             break;
         }
-        if (lbl_80691B16 == 0) {
-            lbl_80690C48[0] = 'N';
-            lbl_80690C48[1] = 'S';
-            lbl_80690C48[2] = 'T';
-            lbl_80691B2C = 0;
+        if (NameEntryLength == 0) {
+            PlayerInitials[0] = 'N';
+            PlayerInitials[1] = 'S';
+            PlayerInitials[2] = 'T';
+            PlayerInitialsEntered = 0;
         } else {
-            for (i = 0; i < lbl_80691B14; i++) {
-                if (i >= lbl_80691B16) {
-                    lbl_80690C48[i] = ' ';
+            for (i = 0; i < NameEntryMaxLength; i++) {
+                if (i >= NameEntryLength) {
+                    PlayerInitials[i] = ' ';
                 } else {
-                    tile = &lbl_80656BFC[i];
+                    tile = &NameEntryLetterTiles[i];
                     if (tile->glyphIndex < 10) {
-                        lbl_80690C48[i] = tile->glyphIndex + '0';
+                        PlayerInitials[i] = tile->glyphIndex + '0';
                     } else if (tile->glyphIndex < 36) {
-                        lbl_80690C48[i] = tile->glyphIndex - 10 + 'A';
+                        PlayerInitials[i] = tile->glyphIndex - 10 + 'A';
                     } else if (tile->glyphIndex == 36) {
-                        lbl_80690C48[i] = '-';
+                        PlayerInitials[i] = '-';
                     } else if (tile->glyphIndex == 37) {
-                        lbl_80690C48[i] = '.';
+                        PlayerInitials[i] = '.';
                     } else if (tile->glyphIndex == 38) {
-                        lbl_80690C48[i] = '\'';
+                        PlayerInitials[i] = '\'';
                     } else {
-                        lbl_80690C48[i] = ' ';
+                        PlayerInitials[i] = ' ';
                     }
                 }
             }
-            lbl_80691B2C = 1;
+            PlayerInitialsEntered = 1;
         }
-        lbl_80691B10 = 6;
+        NameEntryState = 6;
         break;
     case 6:
         for (i = busy = 0; i < 42; i++) {
-            tile = &lbl_806568B4[i];
+            tile = &NameEntryKeyTiles[i];
             if (tile->timer != 0) {
                 tile->timer--;
                 busy |= 1;
@@ -585,14 +585,14 @@ void NameEntryUpdate(void) {
                 tile->phase++;
             }
         }
-        for (i = 0; i < lbl_80691B14; i++) {
-            tile = &lbl_80656BFC[i];
+        for (i = 0; i < NameEntryMaxLength; i++) {
+            tile = &NameEntryLetterTiles[i];
             tile->timer -= 0x10;
             tile->timer = MAX_ZERO(tile->timer);
             busy |= tile->timer != 0;
         }
         if (busy == 0) {
-            lbl_80691B3C = 0;
+            NameEntryActive = 0;
         }
         break;
     }
@@ -607,9 +607,9 @@ void NameEntryDraw(void) {
     NameEntryTile* tile;
     s32 i;
 
-    if (lbl_80691B0C != 0 && lbl_80691B3C != 0) {
+    if (NameEntryTPLLoaded != 0 && NameEntryActive != 0) {
         SetupWaveBGPerspective();
-        lbl_80691B30 = (lbl_80691B30 + 0x80) & 0xFFF;
+        NameEntryRipplePhase = (NameEntryRipplePhase + 0x80) & 0xFFF;
         for (i = 0; i < 42; i++) {
             s32 halfW;
             s32 h;
@@ -617,12 +617,12 @@ void NameEntryDraw(void) {
             s32 alpha;
             f32 ripple;
 
-            tile = &lbl_806568B4[i];
+            tile = &NameEntryKeyTiles[i];
             TEXGetGXTexObjFromPalette(NameEntryTexPalette, &baseTex, (tile->glyphIndex & (NextGameState == MENU_STATE)) + 0x2A);
             TEXGetGXTexObjFromPalette(NameEntryTexPalette, &glyphTex, tile->glyphIndex);
             halfW = GXGetTexObjWidth(&glyphTex) / 2;
             h = GXGetTexObjHeight(&glyphTex) / 2;
-            if (lbl_80691B10 == 2) {
+            if (NameEntryState == 2) {
                 halfW = halfW * (tile->phase + 0x300) / 1024;
                 halfH = h * (tile->phase + 0x300) / 1024;
                 color.a = 0x80 - (tile->phase >> 1);
@@ -638,22 +638,22 @@ void NameEntryDraw(void) {
             ripple *= 0.5f;
             DrawRippledTileOverlay(&glyphTex, tile->x - halfW, tile->y - halfH, halfW * 2, halfH * 2, alpha, color,
                                    &baseTex, ripple);
-            if (lbl_80691B10 == 2) {
-                if (i == lbl_80691B18) {
-                    WaveBG_AddRippleCircle(tile->x, tile->y, halfW, 32.0f * SinTable[lbl_80691B30 & 0xFFF]);
+            if (NameEntryState == 2) {
+                if (i == NameEntryCursor) {
+                    WaveBG_AddRippleCircle(tile->x, tile->y, halfW, 32.0f * SinTable[NameEntryRipplePhase & 0xFFF]);
                     if (ButtonDownBitfield[0] & 0xF) {
                         WaveBG_SpawnSplashParticlesMaybe(tile->x, tile->y, halfW, halfW * 3, 12, 5, 12, 60, 8);
                     }
                 }
-            } else if (lbl_80691B10 == 1 || lbl_80691B10 == 6) {
+            } else if (NameEntryState == 1 || NameEntryState == 6) {
                 WaveBG_AddRippleCircle(tile->x, tile->y, halfW, 80.0f * tile->phase / 30.0f);
             }
         }
-        for (i = 0; i < lbl_80691B14; i++) {
+        for (i = 0; i < NameEntryMaxLength; i++) {
             s32 halfW;
             s32 halfH;
 
-            tile = &lbl_80656BFC[i];
+            tile = &NameEntryLetterTiles[i];
             if (tile->timer <= 0) {
                 continue;
             }
@@ -669,18 +669,18 @@ void NameEntryDraw(void) {
                 WaveBG_SpawnSplashParticlesMaybe(tile->x, tile->y, halfW, halfW * 2, 4, 5, 10, 40, 8);
             }
         }
-        if (lbl_80691B10 == 4) {
-            WaveBG_AddRippleRect(0x134 - (lbl_80691B14 - 1) * 0x32 / 2, 0x184, (lbl_80691B14 * 2 - 1) * 0x32 / 2, 0x19,
+        if (NameEntryState == 4) {
+            WaveBG_AddRippleRect(0x134 - (NameEntryMaxLength - 1) * 0x32 / 2, 0x184, (NameEntryMaxLength * 2 - 1) * 0x32 / 2, 0x19,
                                  0x80);
-        } else if (lbl_80691B10 != 6) {
-            WaveBG_AddRippleRect(0x134 - (lbl_80691B14 - 1) * 0x32 / 2, 0x184, (lbl_80691B14 * 2 - 1) * 0x32 / 2, 0x19,
-                                 32.0f * SinTable[lbl_80691B30 & 0xFFF]);
+        } else if (NameEntryState != 6) {
+            WaveBG_AddRippleRect(0x134 - (NameEntryMaxLength - 1) * 0x32 / 2, 0x184, (NameEntryMaxLength * 2 - 1) * 0x32 / 2, 0x19,
+                                 32.0f * SinTable[NameEntryRipplePhase & 0xFFF]);
         }
     }
 }
 
 void PasswordEntryInit(void) {
-    lbl_80691B10 = 0;
+    NameEntryState = 0;
     if (!DVDOpen("LoadScr/namEntry.tpl", &NameEntryTPLDVDFileInfo)) {
         OSPanic(__FILE__, 254, "NameEntryInit: error, cannot find namEntry.TPL\n");
     }
@@ -690,13 +690,13 @@ void PasswordEntryInit(void) {
     if (!DVDReadAsyncPrio(&NameEntryTPLDVDFileInfo, NameEntryTexPalette, NameEntryTPLDVDFileInfo.length, 0, NULL, 2)) {
         OSPanic(__FILE__, 263, "NameEntryInit: error, cannot initiate asynchronous read\n");
     }
-    lbl_80691B0C = 0;
-    lbl_80691B3C = 1;
-    lbl_80691B14 = (NextGameState == MENU_STATE) ? 8 : 3;
-    lbl_80691B26 = 0;
-    lbl_80691B28 = 2;
-    lbl_80691B2A = 0;
-    lbl_80691B50 = 1;
+    NameEntryTPLLoaded = 0;
+    NameEntryActive = 1;
+    NameEntryMaxLength = (NextGameState == MENU_STATE) ? 8 : 3;
+    PasswordScreenAlpha = 0;
+    PasswordVerdictState = 2;
+    PasswordVerdictAlpha = 0;
+    PasswordScreenActive = 1;
 }
 
 void PasswordEntryEnd(void) {
@@ -714,84 +714,84 @@ void PasswordEntryUpdate(void) {
     s32 d;
     s32 parity;
 
-    prevState = lbl_80691B10;
-    if (lbl_80691B50 == 0) {
+    prevState = NameEntryState;
+    if (PasswordScreenActive == 0) {
         return;
     }
-    if (lbl_80691B3C != 0) {
-        prevFlag = lbl_80691B16;
+    if (NameEntryActive != 0) {
+        prevFlag = NameEntryLength;
         NameEntryUpdate();
-        if (lbl_80691B0C == 0) {
+        if (NameEntryTPLLoaded == 0) {
             return;
         }
-        if (prevFlag == 0 && lbl_80691B10 == 2 && (ButtonDownBitfield[0] & 0x200)) {
+        if (prevFlag == 0 && NameEntryState == 2 && (ButtonDownBitfield[0] & 0x200)) {
             PlaySfx(0x27, 0x7F, 0x40);
-            lbl_80691B10 = 3;
+            NameEntryState = 3;
         }
-        lbl_80691B26 += 0x20;
-        d = 0xFF - lbl_80691B26;
-        lbl_80691B26 = 0xFF - MAX_ZERO(d);
+        PasswordScreenAlpha += 0x20;
+        d = 0xFF - PasswordScreenAlpha;
+        PasswordScreenAlpha = 0xFF - MAX_ZERO(d);
     } else {
-        lbl_80691B26 -= 0x20;
-        if (lbl_80691B26 < -0x40) {
-            lbl_80691B50 = 0;
+        PasswordScreenAlpha -= 0x20;
+        if (PasswordScreenAlpha < -0x40) {
+            PasswordScreenActive = 0;
         }
     }
-    if (prevState != 5 && lbl_80691B10 == 5 && lbl_80691B16 != 0) {
+    if (prevState != 5 && NameEntryState == 5 && NameEntryLength != 0) {
         PasswordAcceptedOrDolphinMode = 0;
-        lbl_80691B56 = -1;
-        lbl_80691B54 = -1;
-        lbl_80691B58 = -1;
-        lbl_80691B5A = -1;
+        PasswordCourse = -1;
+        PasswordWeather = -1;
+        PasswordDifficultyBits = -1;
+        PasswordGameKindBits = -1;
         PasswordScore = 0;
         PasswordBestLapIndex = 0;
         PasswordBestLapTimeMs = 0;
         PasswordTotalTimeMs = 0;
         memset(ResultPasswordCode, 0, sizeof(ResultPasswordCode));
-        lbl_80690C48[2] = ' ';
-        lbl_80690C48[1] = ' ';
-        lbl_80690C48[0] = ' ';
-        lbl_80691B2C = 0;
-        if (strcmp(lbl_80656C9C, "DLPHNMOD") == 0) {
-            lbl_80691B5A = 0;
-            lbl_80691B58 = 0x10;
-            lbl_80691B54 = 0;
-            lbl_80691B56 = 0;
+        PlayerInitials[2] = ' ';
+        PlayerInitials[1] = ' ';
+        PlayerInitials[0] = ' ';
+        PlayerInitialsEntered = 0;
+        if (strcmp(EnteredPassword, "DLPHNMOD") == 0) {
+            PasswordGameKindBits = 0;
+            PasswordDifficultyBits = 0x10;
+            PasswordWeather = 0;
+            PasswordCourse = 0;
             PasswordAcceptedOrDolphinMode = 1;
-        } else if (DecryptData((char*)lbl_80691B20, strToData(lbl_80656C9C, (char*)lbl_80691B20, 8)) == 0) {
-            PasswordAcceptedOrDolphinMode = lbl_80691B20[0];
-            lbl_80691B5A = lbl_80691B20[2] & 0xC0;
-            lbl_80691B58 = lbl_80691B20[2] & 0x30;
-            if (lbl_80691B5A == 0x40) {
-                lbl_80691B54 = lbl_80691B20[1] & 0xFF;
-                lbl_80691B56 = 0;
+        } else if (DecryptData((char*)PasswordData, strToData(EnteredPassword, (char*)PasswordData, 8)) == 0) {
+            PasswordAcceptedOrDolphinMode = PasswordData[0];
+            PasswordGameKindBits = PasswordData[2] & 0xC0;
+            PasswordDifficultyBits = PasswordData[2] & 0x30;
+            if (PasswordGameKindBits == 0x40) {
+                PasswordWeather = PasswordData[1] & 0xFF;
+                PasswordCourse = 0;
             } else {
-                lbl_80691B54 = lbl_80691B20[1] & 0xF;
-                lbl_80691B56 = (lbl_80691B20[1] >> 4) & 0xF;
+                PasswordWeather = PasswordData[1] & 0xF;
+                PasswordCourse = (PasswordData[1] >> 4) & 0xF;
             }
             parity = BIT(PasswordAcceptedOrDolphinMode, 0) + BIT(PasswordAcceptedOrDolphinMode, 1) + BIT(PasswordAcceptedOrDolphinMode, 2) + BIT(PasswordAcceptedOrDolphinMode, 3)
                      + BIT(PasswordAcceptedOrDolphinMode, 4) + BIT(PasswordAcceptedOrDolphinMode, 5) + BIT(PasswordAcceptedOrDolphinMode, 6) + BIT(PasswordAcceptedOrDolphinMode, 7);
             if (!(parity & 1)
-                || lbl_80691B5A == 0 || lbl_80691B58 == 0 || lbl_80691B54 < 0
-                || (lbl_80691B5A == 0x40 && lbl_80691B54 >= 0xC0)
-                || (lbl_80691B5A == 0xC0 && lbl_80691B54 != 0)
-                || (lbl_80691B5A == 0xC0 && lbl_80691B58 == 0x10 && lbl_80691B56 == 6)
-                || (lbl_80691B5A == 0xC0 && lbl_80691B58 == 0x10 && lbl_80691B56 == 3)
-                || (lbl_80691B5A == 0xC0 && lbl_80691B58 == 0x20 && lbl_80691B56 == 0)
-                || (lbl_80691B5A == 0xC0 && lbl_80691B58 == 0x20 && lbl_80691B56 == 3)
-                || (lbl_80691B5A == 0xC0 && lbl_80691B58 == 0x30 && lbl_80691B56 == 0)
-                || (lbl_80691B5A == 0x80 && lbl_80691B58 == 0x10 && lbl_80691B54 >= 5)
-                || (lbl_80691B5A == 0x80 && lbl_80691B58 == 0x20 && lbl_80691B54 >= 7)
-                || (lbl_80691B5A == 0x80 && lbl_80691B58 == 0x30 && lbl_80691B54 >= 8)
-                || (lbl_80691B5A == 0x80 && lbl_80691B58 == 0x10 && lbl_80691B56 == 6)
-                || (lbl_80691B5A == 0x80 && lbl_80691B58 == 0x10 && lbl_80691B56 == 3)
-                || (lbl_80691B5A == 0x80 && lbl_80691B58 == 0x20 && lbl_80691B56 == 3)
-                || (lbl_80691B5A == 0x80 && lbl_80691B56 == 0)
-                || lbl_80691B56 < 0 || lbl_80691B56 >= 10 || lbl_80691B56 == 9 || lbl_80691B56 == 5) {
-                lbl_80691B56 = -1;
-                lbl_80691B54 = -1;
-                lbl_80691B58 = -1;
-                lbl_80691B5A = -1;
+                || PasswordGameKindBits == 0 || PasswordDifficultyBits == 0 || PasswordWeather < 0
+                || (PasswordGameKindBits == 0x40 && PasswordWeather >= 0xC0)
+                || (PasswordGameKindBits == 0xC0 && PasswordWeather != 0)
+                || (PasswordGameKindBits == 0xC0 && PasswordDifficultyBits == 0x10 && PasswordCourse == 6)
+                || (PasswordGameKindBits == 0xC0 && PasswordDifficultyBits == 0x10 && PasswordCourse == 3)
+                || (PasswordGameKindBits == 0xC0 && PasswordDifficultyBits == 0x20 && PasswordCourse == 0)
+                || (PasswordGameKindBits == 0xC0 && PasswordDifficultyBits == 0x20 && PasswordCourse == 3)
+                || (PasswordGameKindBits == 0xC0 && PasswordDifficultyBits == 0x30 && PasswordCourse == 0)
+                || (PasswordGameKindBits == 0x80 && PasswordDifficultyBits == 0x10 && PasswordWeather >= 5)
+                || (PasswordGameKindBits == 0x80 && PasswordDifficultyBits == 0x20 && PasswordWeather >= 7)
+                || (PasswordGameKindBits == 0x80 && PasswordDifficultyBits == 0x30 && PasswordWeather >= 8)
+                || (PasswordGameKindBits == 0x80 && PasswordDifficultyBits == 0x10 && PasswordCourse == 6)
+                || (PasswordGameKindBits == 0x80 && PasswordDifficultyBits == 0x10 && PasswordCourse == 3)
+                || (PasswordGameKindBits == 0x80 && PasswordDifficultyBits == 0x20 && PasswordCourse == 3)
+                || (PasswordGameKindBits == 0x80 && PasswordCourse == 0)
+                || PasswordCourse < 0 || PasswordCourse >= 10 || PasswordCourse == 9 || PasswordCourse == 5) {
+                PasswordCourse = -1;
+                PasswordWeather = -1;
+                PasswordDifficultyBits = -1;
+                PasswordGameKindBits = -1;
                 PasswordAcceptedOrDolphinMode = 0;
             }
         }
@@ -801,36 +801,36 @@ void PasswordEntryUpdate(void) {
             memcpy(savedCleared, NormalChampionshipCleared, 8);
             ClearCardSaveFileBuffers();
             ResetGameDataToDefaults();
-            if (lbl_80691B5A == 0) {
+            if (PasswordGameKindBits == 0) {
                 memcpy(NormalChampionshipCleared, savedCleared, 8);
             }
         }
-        lbl_80691B28 = 0;
-        lbl_80691B2A = 0;
+        PasswordVerdictState = 0;
+        PasswordVerdictAlpha = 0;
     }
-    if (lbl_80691B10 == 5 && lbl_80691B16 == 0) {
-        lbl_80691B10 = 6;
+    if (NameEntryState == 5 && NameEntryLength == 0) {
+        NameEntryState = 6;
     }
     if (prevState == 5) {
         if (ButtonDownBitfield[0] & 0x100) {
-            lbl_80691B28 = 1;
+            PasswordVerdictState = 1;
             PlaySfx(0x18, 0x7F, 0x40);
         }
-        switch (lbl_80691B28) {
+        switch (PasswordVerdictState) {
         case 0:
-            lbl_80691B2A += 0x20;
-            if (lbl_80691B2A >= 0xFF) {
-                lbl_80691B28 = 2;
-                lbl_80691B2A = 0xFF;
+            PasswordVerdictAlpha += 0x20;
+            if (PasswordVerdictAlpha >= 0xFF) {
+                PasswordVerdictState = 2;
+                PasswordVerdictAlpha = 0xFF;
             }
             break;
         case 1:
-            lbl_80691B2A -= 0x20;
-            if (lbl_80691B2A < -0x20) {
-                lbl_80691B28 = 3;
-                lbl_80691B2A = 0;
-                lbl_80691B10 = (PasswordAcceptedOrDolphinMode != 0) ? 6 : 2;
-                if (lbl_80691B10 == 6) {
+            PasswordVerdictAlpha -= 0x20;
+            if (PasswordVerdictAlpha < -0x20) {
+                PasswordVerdictState = 3;
+                PasswordVerdictAlpha = 0;
+                NameEntryState = (PasswordAcceptedOrDolphinMode != 0) ? 6 : 2;
+                if (NameEntryState == 6) {
                     PlaySfx(0x1F, 0x7F, 0x40);
                 }
             }
@@ -886,7 +886,7 @@ void PasswordEntryDraw(void) {
     s32 col;
     PAD_STACK(0x28);
 
-    if (lbl_80691B0C == 0 || lbl_80691B50 == 0 || lbl_80691B26 <= 0) {
+    if (NameEntryTPLLoaded == 0 || PasswordScreenActive == 0 || PasswordScreenAlpha <= 0) {
         return;
     }
     SetupWaveBGPerspective();
@@ -909,37 +909,37 @@ void PasswordEntryDraw(void) {
     white.r = 8;
     white.g = 0x13;
     white.b = 0x75;
-    white.a = lbl_80691B26 * 0x49 / 100;
+    white.a = PasswordScreenAlpha * 0x49 / 100;
     DrawNameEntrySpriteDuotone(0x2C, 0, 0, black, white);
     white.r = white.g = white.b = 0xFF;
-    white.a = lbl_80691B26;
+    white.a = PasswordScreenAlpha;
     DrawNameEntrySpriteDuotone(0x2D, 0, 0x18, black, white);
     DrawNameEntrySpriteDuotone(0x2E, 0, 0x20, black, white);
-    if (lbl_80691B2A > 0) {
-        white.a = lbl_80691B2A;
+    if (PasswordVerdictAlpha > 0) {
+        white.a = PasswordVerdictAlpha;
         DrawNameEntrySpriteDuotone(0x2F, 0x50, 0xA0, black, white);
         t = VIGetRetraceCount() % 40 - 20;
         t = (t ^ (t >> 31)) + ((t >> 31) & 1);
         white.r = ((20 - t) * 0xFF + t * 128) / 20;
         white.g = ((20 - t) * 0xDC + t * 128) / 20;
         white.b = t * 128 / 20;
-        white.a = lbl_80691B2A;
+        white.a = PasswordVerdictAlpha;
         DrawNameEntrySpriteDuotone(0x30, 0x64, 0x104, black, white);
         if (PasswordAcceptedOrDolphinMode != 0) {
             white.r = white.g = white.b = 0xFF;
             DrawNameEntrySpriteDuotone(0x32, 0x64, 0xB4, black, white);
-            if (lbl_80691B5A == 0x40) {
+            if (PasswordGameKindBits == 0x40) {
                 row = 0;
-            } else if (lbl_80691B5A == 0x80) {
+            } else if (PasswordGameKindBits == 0x80) {
                 row = 3;
-            } else if (lbl_80691B5A == 0xC0) {
+            } else if (PasswordGameKindBits == 0xC0) {
                 row = 6;
             } else {
                 row = 9;
             }
-            if (lbl_80691B58 == 0x10) {
+            if (PasswordDifficultyBits == 0x10) {
                 col = 0;
-            } else if (lbl_80691B58 == 0x20) {
+            } else if (PasswordDifficultyBits == 0x20) {
                 col = 1;
             } else {
                 col = 2;
@@ -968,7 +968,7 @@ void GenerateResultPasswordCode(void) {
 
     memset(data.b, 0, sizeof(data.b));
     for (initials = i = 0; i < 3; i++) {
-        char c = lbl_80690C48[i];
+        char c = PlayerInitials[i];
         s32 digit;
 
         if (c >= '0' && c <= '9') {
@@ -1032,7 +1032,7 @@ void GenerateResultPasswordCode(void) {
     if (data.w[0] != 0 || data.w[1] != 0) {
         encryptData((char*)data.b, 10);
         for (i = 0; i < 10; i++) {
-            data.b[i] ^= lbl_80691B20[i % 5];
+            data.b[i] ^= PasswordData[i % 5];
         }
         dataToStr((char*)data.b, ResultPasswordCode, 10);
     }
@@ -1040,16 +1040,16 @@ void GenerateResultPasswordCode(void) {
 
 // The end of the challenge screen: either a code that the player can enter on the password screen, or a "sorry" message
 void PrepareEndOfChallengeStrings(void) {
-    lbl_80691B50 = 1;
-    lbl_80691B34 = 0;
+    PasswordScreenActive = 1;
+    EndOfChallengeState = 0;
     memset(ResultTextLines, 0, sizeof(ResultTextLines));
-    memset(lbl_80656D1C, -1, sizeof(lbl_80656D1C));
+    memset(EndOfChallengeTiles, -1, sizeof(EndOfChallengeTiles));
     if (ResultPasswordCode[0] == 0) {
         sprintf(ResultTextLines[0], "SORRY... YOU");
         sprintf(ResultTextLines[1], "DON'T QUALIFY");
         sprintf(ResultTextLines[2], "TO GET THE CODE");
         sprintf(ResultTextLines[3], "PLEASE TRY AGAIN");
-        lbl_80691B38 = 0;
+        EndOfChallengeHighlightRows = 0;
     } else {
         sprintf(ResultTextLines[0], "CONGRATULATIONS");
         sprintf(ResultTextLines[1], "YOUR CODE IS");
@@ -1059,12 +1059,12 @@ void PrepareEndOfChallengeStrings(void) {
         sprintf(ResultTextLines[3], "%c%c%c%c-%c%c%c%c", ResultPasswordCode[8], ResultPasswordCode[9],
                 ResultPasswordCode[10], ResultPasswordCode[11], ResultPasswordCode[12], ResultPasswordCode[13],
                 ResultPasswordCode[14], ResultPasswordCode[15]);
-        sprintf(ResultTextLines[4], "%c%c%c%c-%c%c%c%c", lbl_80656C9C[0], lbl_80656C9C[1],
-                lbl_80656C9C[2], lbl_80656C9C[3], lbl_80656C9C[4], lbl_80656C9C[5],
-                lbl_80656C9C[6], lbl_80656C9C[7]);
-        lbl_80691B38 = 0x1C;
+        sprintf(ResultTextLines[4], "%c%c%c%c-%c%c%c%c", EnteredPassword[0], EnteredPassword[1],
+                EnteredPassword[2], EnteredPassword[3], EnteredPassword[4], EnteredPassword[5],
+                EnteredPassword[6], EnteredPassword[7]);
+        EndOfChallengeHighlightRows = 0x1C;
     }
-    lbl_80691B3A = 0;
+    EndOfChallengeHeaderAlpha = 0;
 }
 
 // The result screen: the tiles of the text fly in, wait for A, then fly out
@@ -1076,11 +1076,11 @@ void EndOfChallengeScreenUpdate(void) {
     s32 firstX;
     NameEntryTile* tile;
 
-    if (lbl_80691B0C == 0) {
+    if (NameEntryTPLLoaded == 0) {
         if (DVDGetCommandBlockStatus(&NameEntryTPLDVDFileInfo.cb) != 0) {
             return;
         }
-        lbl_80691B0C = 1;
+        NameEntryTPLLoaded = 1;
         UnpackTexPalette(NameEntryTexPalette);
         if (NameEntryTexPalette->numDescriptors < 0x2A) {
             OSReport("NameEntryUpdate: %d < %d\n", NameEntryTexPalette->numDescriptors, 0x2A);
@@ -1091,48 +1091,48 @@ void EndOfChallengeScreenUpdate(void) {
             NameEntryTexPalette->descriptorArray[i].textureHeader->wrapT = GX_CLAMP;
         }
     }
-    switch (lbl_80691B34) {
+    switch (EndOfChallengeState) {
     case 0:
         // j is the row, k the tile
         for (j = 0, k = 0; j < 5; j++) {
             len = strlen(ResultTextLines[j]);
             firstX = 0x140 - (len - 1) * 0x28 / 2;
             for (i = 0; i < len; i++, k++) {
-                lbl_80656D1C[k].targetX = firstX + i * 0x28;
-                lbl_80656D1C[k].targetY = j * 0x30 + 0xA8;
-                lbl_80656D1C[k].x = lbl_80656D1C[k].startX = lbl_80656D1C[k].targetX + 0x280;
-                lbl_80656D1C[k].y = lbl_80656D1C[k].startY = lbl_80656D1C[k].targetY;
-                lbl_80656D1C[k].phase = 0x1E;
-                lbl_80656D1C[k].timer = k;
-                lbl_80656D1C[k].baseIndex = ((lbl_80691B38 >> j) & 1) + 0x2A;
+                EndOfChallengeTiles[k].targetX = firstX + i * 0x28;
+                EndOfChallengeTiles[k].targetY = j * 0x30 + 0xA8;
+                EndOfChallengeTiles[k].x = EndOfChallengeTiles[k].startX = EndOfChallengeTiles[k].targetX + 0x280;
+                EndOfChallengeTiles[k].y = EndOfChallengeTiles[k].startY = EndOfChallengeTiles[k].targetY;
+                EndOfChallengeTiles[k].phase = 0x1E;
+                EndOfChallengeTiles[k].timer = k;
+                EndOfChallengeTiles[k].baseIndex = ((EndOfChallengeHighlightRows >> j) & 1) + 0x2A;
                 if (ResultTextLines[j][i] >= '0' && ResultTextLines[j][i] <= '9') {
-                    lbl_80656D1C[k].glyphIndex = ResultTextLines[j][i] - '0';
+                    EndOfChallengeTiles[k].glyphIndex = ResultTextLines[j][i] - '0';
                 } else if (ResultTextLines[j][i] >= 'A' && ResultTextLines[j][i] <= 'Z') {
-                    lbl_80656D1C[k].glyphIndex = ResultTextLines[j][i] - 'A' + 10;
+                    EndOfChallengeTiles[k].glyphIndex = ResultTextLines[j][i] - 'A' + 10;
                 } else if (ResultTextLines[j][i] == '-') {
-                    lbl_80656D1C[k].glyphIndex = 36;
+                    EndOfChallengeTiles[k].glyphIndex = 36;
                 } else if (ResultTextLines[j][i] == '.') {
-                    lbl_80656D1C[k].glyphIndex = 37;
+                    EndOfChallengeTiles[k].glyphIndex = 37;
                 } else if (ResultTextLines[j][i] == '\'') {
-                    lbl_80656D1C[k].glyphIndex = 38;
+                    EndOfChallengeTiles[k].glyphIndex = 38;
                 } else {
-                    lbl_80656D1C[k].glyphIndex = -1;
+                    EndOfChallengeTiles[k].glyphIndex = -1;
                 }
                 if (ResultPasswordCode[0] != 0 && j > 1) {
-                    lbl_80656D1C[k].y += 0x18;
-                    lbl_80656D1C[k].targetY += 0x18;
-                    lbl_80656D1C[k].startY += 0x18;
+                    EndOfChallengeTiles[k].y += 0x18;
+                    EndOfChallengeTiles[k].targetY += 0x18;
+                    EndOfChallengeTiles[k].startY += 0x18;
                 }
             }
         }
-        lbl_80691B34 = 1;
+        EndOfChallengeState = 1;
         PlaySfx(0x27, 0x7F, 0x40);
         break;
     case 1:
         // j counts the tiles that still move
         j = 0;
         for (i = 0; i < 80; i++) {
-            tile = &lbl_80656D1C[i];
+            tile = &EndOfChallengeTiles[i];
             if (tile->glyphIndex < 0) {
                 continue;
             }
@@ -1156,12 +1156,12 @@ void EndOfChallengeScreenUpdate(void) {
             }
         }
         if (j == 0) {
-            lbl_80691B34 = 2;
+            EndOfChallengeState = 2;
         }
         break;
     case 2:
         if (ButtonDownBitfield[0] & 0x100) {
-            lbl_80691B34 = 4;
+            EndOfChallengeState = 4;
             PlaySfx(0x1F, 0x7F, 0x40);
         }
         break;
@@ -1170,39 +1170,39 @@ void EndOfChallengeScreenUpdate(void) {
             len = strlen(ResultTextLines[j]);
             firstX = 0x140 - (len - 1) * 0x28 / 2;
             for (i = 0; i < len; i++, k++) {
-                lbl_80656D1C[k].x = lbl_80656D1C[k].targetX = firstX + i * 0x28;
-                lbl_80656D1C[k].y = lbl_80656D1C[k].targetY = j * 0x30 + 0xA8;
-                lbl_80656D1C[k].startX = lbl_80656D1C[k].targetX - 0x280;
-                lbl_80656D1C[k].startY = lbl_80656D1C[k].targetY;
-                lbl_80656D1C[k].phase = -0x100;
-                lbl_80656D1C[k].timer = k;
-                lbl_80656D1C[k].baseIndex = ((lbl_80691B38 >> j) & 1) + 0x2A;
+                EndOfChallengeTiles[k].x = EndOfChallengeTiles[k].targetX = firstX + i * 0x28;
+                EndOfChallengeTiles[k].y = EndOfChallengeTiles[k].targetY = j * 0x30 + 0xA8;
+                EndOfChallengeTiles[k].startX = EndOfChallengeTiles[k].targetX - 0x280;
+                EndOfChallengeTiles[k].startY = EndOfChallengeTiles[k].targetY;
+                EndOfChallengeTiles[k].phase = -0x100;
+                EndOfChallengeTiles[k].timer = k;
+                EndOfChallengeTiles[k].baseIndex = ((EndOfChallengeHighlightRows >> j) & 1) + 0x2A;
                 if (ResultTextLines[j][i] >= '0' && ResultTextLines[j][i] <= '9') {
-                    lbl_80656D1C[k].glyphIndex = ResultTextLines[j][i] - '0';
+                    EndOfChallengeTiles[k].glyphIndex = ResultTextLines[j][i] - '0';
                 } else if (ResultTextLines[j][i] >= 'A' && ResultTextLines[j][i] <= 'Z') {
-                    lbl_80656D1C[k].glyphIndex = ResultTextLines[j][i] - 'A' + 10;
+                    EndOfChallengeTiles[k].glyphIndex = ResultTextLines[j][i] - 'A' + 10;
                 } else if (ResultTextLines[j][i] == '-') {
-                    lbl_80656D1C[k].glyphIndex = 36;
+                    EndOfChallengeTiles[k].glyphIndex = 36;
                 } else if (ResultTextLines[j][i] == '.') {
-                    lbl_80656D1C[k].glyphIndex = 37;
+                    EndOfChallengeTiles[k].glyphIndex = 37;
                 } else if (ResultTextLines[j][i] == '\'') {
-                    lbl_80656D1C[k].glyphIndex = 38;
+                    EndOfChallengeTiles[k].glyphIndex = 38;
                 } else {
-                    lbl_80656D1C[k].glyphIndex = -1;
+                    EndOfChallengeTiles[k].glyphIndex = -1;
                 }
                 if (ResultPasswordCode[0] != 0 && j > 1) {
-                    lbl_80656D1C[k].y += 0x18;
-                    lbl_80656D1C[k].targetY += 0x18;
-                    lbl_80656D1C[k].startY += 0x18;
+                    EndOfChallengeTiles[k].y += 0x18;
+                    EndOfChallengeTiles[k].targetY += 0x18;
+                    EndOfChallengeTiles[k].startY += 0x18;
                 }
             }
         }
-        lbl_80691B34 = 6;
+        EndOfChallengeState = 6;
         break;
     case 6:
         j = 0;
         for (i = 0; i < 80; i++) {
-            tile = &lbl_80656D1C[i];
+            tile = &EndOfChallengeTiles[i];
             if (tile->glyphIndex < 0) {
                 continue;
             }
@@ -1227,21 +1227,21 @@ void EndOfChallengeScreenUpdate(void) {
         }
         break;
     }
-    if (lbl_80691B34 != 6) {
-        lbl_80691B3A += 0x10;
-        if (lbl_80691B3A > 0xFF) {
-            lbl_80691B3A = 0xFF;
+    if (EndOfChallengeState != 6) {
+        EndOfChallengeHeaderAlpha += 0x10;
+        if (EndOfChallengeHeaderAlpha > 0xFF) {
+            EndOfChallengeHeaderAlpha = 0xFF;
         }
     } else if (GameKind_80690fe6 == 0 && ResultPasswordCode[0] == 0) {
-        lbl_80691B3A -= 0x10;
-        if (lbl_80691B3A < 0) {
-            lbl_80691B3A = 0;
+        EndOfChallengeHeaderAlpha -= 0x10;
+        if (EndOfChallengeHeaderAlpha < 0) {
+            EndOfChallengeHeaderAlpha = 0;
         }
-        if (j == 0 && lbl_80691B3A == 0) {
-            lbl_80691B50 = 0;
+        if (j == 0 && EndOfChallengeHeaderAlpha == 0) {
+            PasswordScreenActive = 0;
         }
     } else if (j == 0) {
-        lbl_80691B50 = 0;
+        PasswordScreenActive = 0;
     }
 }
 
@@ -1253,14 +1253,14 @@ void DrawEndOfChallengeScreen(void) {
     NameEntryTile* tile;
     s32 i;
 
-    if (lbl_80691B0C == 0) {
+    if (NameEntryTPLLoaded == 0) {
         return;
     }
     SetupWaveBGPerspective();
     TEXGetGXTexObjFromPalette(NameEntryTexPalette, &glyphTex, 0x2E);
     height = GXGetTexObjHeight(&glyphTex);
-    DrawScreenSpaceWaterOverlay(&glyphTex, 0, 0x20, GXGetTexObjWidth(&glyphTex), height, lbl_80691B3A, 0.0f);
-    if (lbl_80691B50 == 0) {
+    DrawScreenSpaceWaterOverlay(&glyphTex, 0, 0x20, GXGetTexObjWidth(&glyphTex), height, EndOfChallengeHeaderAlpha, 0.0f);
+    if (PasswordScreenActive == 0) {
         return;
     }
     for (i = 0; i < 80; i++) {
@@ -1269,7 +1269,7 @@ void DrawEndOfChallengeScreen(void) {
         s32 alpha;
         f32 ripple;
 
-        tile = &lbl_80656D1C[i];
+        tile = &EndOfChallengeTiles[i];
         if (tile->glyphIndex < 0) {
             continue;
         }
@@ -1292,7 +1292,7 @@ void DrawEndOfChallengeScreen(void) {
         }
         DrawRippledTileOverlay(&glyphTex, tile->x - radius, tile->y - radiusY, radius * 2, radiusY * 2, alpha, color,
                                &baseTex, ripple);
-        if (lbl_80691B34 == 1 || lbl_80691B34 == 6) {
+        if (EndOfChallengeState == 1 || EndOfChallengeState == 6) {
             WaveBG_AddRippleCircle(tile->x, tile->y, radius, 80.0f * tile->phase / 30.0f);
         }
     }

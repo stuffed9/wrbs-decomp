@@ -120,7 +120,7 @@ extern s32 NumPads;
 extern s32 LoadFileInProgress;
 extern f32 GameStateTimer;
 extern s16 MemCardScreenActive;
-extern s16 lbl_80691B50;
+extern s16 PasswordScreenActive;
 extern s16 PasswordAcceptedOrDolphinMode;
 extern JetSki JetSkis[];
 extern s32 RumbleEnabledMaybe;
@@ -212,10 +212,10 @@ extern s32 ChampionshipScore[8];
 extern s32 ChampionshipRaceTimes[8];
 extern s8 FirstChampionshipRace;
 extern s16 ChampionshipWon;
-extern s16 lbl_80691B54;
-extern s16 lbl_80691B56;
-extern s16 lbl_80691B58;
-extern s16 lbl_80691B5A;
+extern s16 PasswordWeather;
+extern s16 PasswordCourse;
+extern s16 PasswordDifficultyBits;
+extern s16 PasswordGameKindBits;
 void PasswordEntryEnd(void);
 // Not wrRace.h's s32: ExitPasswordMenu stores the result with no extsh, so this file's own prototype was probably
 // s16, while the definition in wrRace.c only matches as s32. Don't include wrRace.h here, it would conflict.
@@ -7908,7 +7908,7 @@ void PickWeatherVariantPerCourse(void) {
             if (n == 0 || n > count) {
                 variant = first;
             } else {
-                if (GameKind.kind == 1 || lbl_80691B50 != 0) {
+                if (GameKind.kind == 1 || PasswordScreenActive != 0) {
                     pick = 0;
                 } else {
                     pick = rand() % n;
@@ -9359,25 +9359,25 @@ void ExitPasswordMenu(void) {
     PasswordEntryEnd();
     if (PasswordAcceptedOrDolphinMode != 0) {
         GameKind.numPlayers = 1;
-        GameKind.numCharacters = lbl_80691B5A == 0x40 ? 8 : 1;
+        GameKind.numCharacters = PasswordGameKindBits == 0x40 ? 8 : 1;
         GameKind.maxBuoyMisses = 5;
         GameKind.numLaps = 3;
         GameKind.unk10 = 0;
-        GameKind.kind = lbl_80691B5A == 0x40 ? 0 : lbl_80691B5A == 0x80 ? 1 : lbl_80691B5A == 0xC0 ? 2 : 4;
-        GameKind.difficulty = lbl_80691B58 == 0x10 ? 0 : lbl_80691B58 == 0x20 ? 1 : 2;
-        GameKind.course = lbl_80691B5A == 0x40 ? 0 : lbl_80691B56;
+        GameKind.kind = PasswordGameKindBits == 0x40 ? 0 : PasswordGameKindBits == 0x80 ? 1 : PasswordGameKindBits == 0xC0 ? 2 : 4;
+        GameKind.difficulty = PasswordDifficultyBits == 0x10 ? 0 : PasswordDifficultyBits == 0x20 ? 1 : 2;
+        GameKind.course = PasswordGameKindBits == 0x40 ? 0 : PasswordCourse;
         if (GameKind.kind == 1) {
-            GameKind.weather = GetWeatherIndexForDifficulty(GameKind.difficulty, lbl_80691B54);
+            GameKind.weather = GetWeatherIndexForDifficulty(GameKind.difficulty, PasswordWeather);
         } else if (GameKind.kind == 2) {
             GameKind.weather = StuntCourseVariants[GameKind.course][GameKind.difficulty];
         } else if (GameKind.kind == 4) {
             GameKind.weather = 20;
         } else {
             ResetChampionshipProgress();
-            forecasts = lbl_80691B54 < 64    ? ChampionshipForecastsLow
-                        : lbl_80691B54 < 128 ? ChampionshipForecastsMid
+            forecasts = PasswordWeather < 64    ? ChampionshipForecastsLow
+                        : PasswordWeather < 128 ? ChampionshipForecastsMid
                                              : ChampionshipForecastsHigh;
-            WeatherForecast = forecasts[lbl_80691B54 % 64];
+            WeatherForecast = forecasts[PasswordWeather % 64];
             PickWeatherVariantPerCourse();
         }
     }
@@ -9385,7 +9385,7 @@ void ExitPasswordMenu(void) {
 
 void PasswordMenuUpdate(void) {
     PasswordEntryUpdate();
-    if (lbl_80691B50 == 0) {
+    if (PasswordScreenActive == 0) {
         if (PasswordAcceptedOrDolphinMode != 0) {
             MenuTransitionState = 7;
             LoadMenuTPL(&NextMenuSpritePtr, "MENU1CHR.TPL");

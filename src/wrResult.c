@@ -127,8 +127,8 @@ extern s16 NumChampionshipRaces; // 5, 6 or 7 by difficulty
 extern s32 LoadedGhostTotalTimeMs;
 extern s32 DolphinParkCleared;
 extern s16 MemCardScreenActive;
-extern s16 lbl_80691B3C;
-extern s16 lbl_80691B50;
+extern s16 NameEntryActive;
+extern s16 PasswordScreenActive;
 extern s32 GhostDataFinished;
 extern u32 GameStateFrameCounter;
 extern s32 lbl_80690FE8;
@@ -147,7 +147,7 @@ extern s32 StuntModeStuntScorePlayer1[];
 extern s32 StuntModeTimeScorePlayer1[];
 
 // .sdata
-char lbl_80690C48[4] = "   "; // the initials of the player
+char PlayerInitials[4] = "   "; // the initials of the player
 static GXColor lbl_80690C4C = { 0x50, 0x50, 0x50, 0xFF };
 static GXColor lbl_80690C50 = { 0xFF, 0xC8, 0x00, 0xFF };
 static GXColor lbl_80690C54 = { 0x9A, 0x9A, 0x9A, 0xFF };
@@ -623,7 +623,7 @@ void ResultStateUpdate(void) {
         }
         lbl_803324BC[8].color.a = lbl_80691D18;
         NameEntryUpdate();
-        if (lbl_80691B3C == 0 && lbl_80691D1C >= 0) {
+        if (NameEntryActive == 0 && lbl_80691D1C >= 0) {
             lbl_80691D1C = -16;
         }
         break;
@@ -688,7 +688,7 @@ void ResultStateUpdate(void) {
         break;
     case 10:
         EndOfChallengeScreenUpdate();
-        if (lbl_80691B50) {
+        if (PasswordScreenActive) {
             break;
         }
         if (GameKind_80690fe6 == 0) {
@@ -2288,9 +2288,9 @@ void DrawNewRecordScreen(void) {
             if (lbl_806915F0 == i) {
                 record.character = JetSkis[0].character;
                 record.timeMs = StuntModeScorePlayer1[0];
-                record.name[0] = lbl_80690C48[0];
-                record.name[1] = lbl_80690C48[1];
-                record.name[2] = lbl_80690C48[2];
+                record.name[0] = PlayerInitials[0];
+                record.name[1] = PlayerInitials[1];
+                record.name[2] = PlayerInitials[2];
                 record.name[3] = '\0';
                 record.weather = WeatherIndex;
                 color = (lbl_80690C6C.r << 24) | (lbl_80690C6C.g << 16) | (lbl_80690C6C.b << 8) | 0xFF;
@@ -2305,9 +2305,9 @@ void DrawNewRecordScreen(void) {
         } else if (NewBestTimeRank == i) {
             record.character = JetSkis[0].character;
             record.timeMs = RaceContexts[0].curTotalTimeMs;
-            record.name[0] = lbl_80690C48[0];
-            record.name[1] = lbl_80690C48[1];
-            record.name[2] = lbl_80690C48[2];
+            record.name[0] = PlayerInitials[0];
+            record.name[1] = PlayerInitials[1];
+            record.name[2] = PlayerInitials[2];
             record.name[3] = '\0';
             record.weather = WeatherIndex;
             color = (lbl_80690C6C.r << 24) | (lbl_80690C6C.g << 16) | (lbl_80690C6C.b << 8) | 0xFF;
@@ -2360,9 +2360,9 @@ void DrawNewRecordScreen(void) {
         if (NewBestLapFlag) {
             record.character = JetSkis[0].character;
             record.timeMs = lbl_80691CE8;
-            record.name[0] = lbl_80690C48[0];
-            record.name[1] = lbl_80690C48[1];
-            record.name[2] = lbl_80690C48[2];
+            record.name[0] = PlayerInitials[0];
+            record.name[1] = PlayerInitials[1];
+            record.name[2] = PlayerInitials[2];
             record.name[3] = '\0';
             record.weather = WeatherIndex;
             color = (lbl_80690C6C.r << 24) | (lbl_80690C6C.g << 16) | (lbl_80690C6C.b << 8) | 0xFF;
@@ -2567,23 +2567,23 @@ void SaveNewBestTimesToCard(void) {
         switch (GameKind.difficulty) {
         case 0:
             getCardData(BestTimeRecordsNormal, 0x5D6, sizeof(BestTimeRecordsNormal));
-            BestTimeRecordsNormal[CourseId][NewBestTimeRank].name[0] = lbl_80690C48[0];
-            BestTimeRecordsNormal[CourseId][NewBestTimeRank].name[1] = lbl_80690C48[1];
-            BestTimeRecordsNormal[CourseId][NewBestTimeRank].name[2] = lbl_80690C48[2];
+            BestTimeRecordsNormal[CourseId][NewBestTimeRank].name[0] = PlayerInitials[0];
+            BestTimeRecordsNormal[CourseId][NewBestTimeRank].name[1] = PlayerInitials[1];
+            BestTimeRecordsNormal[CourseId][NewBestTimeRank].name[2] = PlayerInitials[2];
             setCardData(BestTimeRecordsNormal, 0x5D6, sizeof(BestTimeRecordsNormal));
             break;
         case 1:
             getCardData(BestTimeRecordsHard, 0x856, sizeof(BestTimeRecordsHard));
-            BestTimeRecordsHard[CourseId][NewBestTimeRank].name[0] = lbl_80690C48[0];
-            BestTimeRecordsHard[CourseId][NewBestTimeRank].name[1] = lbl_80690C48[1];
-            BestTimeRecordsHard[CourseId][NewBestTimeRank].name[2] = lbl_80690C48[2];
+            BestTimeRecordsHard[CourseId][NewBestTimeRank].name[0] = PlayerInitials[0];
+            BestTimeRecordsHard[CourseId][NewBestTimeRank].name[1] = PlayerInitials[1];
+            BestTimeRecordsHard[CourseId][NewBestTimeRank].name[2] = PlayerInitials[2];
             setCardData(BestTimeRecordsHard, 0x856, sizeof(BestTimeRecordsHard));
             break;
         case 2:
             getCardData(BestTimeRecordsExpert, 0xAD6, sizeof(BestTimeRecordsExpert));
-            BestTimeRecordsExpert[CourseId][NewBestTimeRank].name[0] = lbl_80690C48[0];
-            BestTimeRecordsExpert[CourseId][NewBestTimeRank].name[1] = lbl_80690C48[1];
-            BestTimeRecordsExpert[CourseId][NewBestTimeRank].name[2] = lbl_80690C48[2];
+            BestTimeRecordsExpert[CourseId][NewBestTimeRank].name[0] = PlayerInitials[0];
+            BestTimeRecordsExpert[CourseId][NewBestTimeRank].name[1] = PlayerInitials[1];
+            BestTimeRecordsExpert[CourseId][NewBestTimeRank].name[2] = PlayerInitials[2];
             setCardData(BestTimeRecordsExpert, 0xAD6, sizeof(BestTimeRecordsExpert));
             break;
         }
@@ -2592,23 +2592,23 @@ void SaveNewBestTimesToCard(void) {
         switch (GameKind.difficulty) {
         case 0:
             getCardData(BestLapRecordsNormal, 0x7B6, sizeof(BestLapRecordsNormal));
-            BestLapRecordsNormal[CourseId].name[0] = lbl_80690C48[0];
-            BestLapRecordsNormal[CourseId].name[1] = lbl_80690C48[1];
-            BestLapRecordsNormal[CourseId].name[2] = lbl_80690C48[2];
+            BestLapRecordsNormal[CourseId].name[0] = PlayerInitials[0];
+            BestLapRecordsNormal[CourseId].name[1] = PlayerInitials[1];
+            BestLapRecordsNormal[CourseId].name[2] = PlayerInitials[2];
             setCardData(BestLapRecordsNormal, 0x7B6, sizeof(BestLapRecordsNormal));
             break;
         case 1:
             getCardData(BestLapRecordsHard, 0xA36, sizeof(BestLapRecordsHard));
-            BestLapRecordsHard[CourseId].name[0] = lbl_80690C48[0];
-            BestLapRecordsHard[CourseId].name[1] = lbl_80690C48[1];
-            BestLapRecordsHard[CourseId].name[2] = lbl_80690C48[2];
+            BestLapRecordsHard[CourseId].name[0] = PlayerInitials[0];
+            BestLapRecordsHard[CourseId].name[1] = PlayerInitials[1];
+            BestLapRecordsHard[CourseId].name[2] = PlayerInitials[2];
             setCardData(BestLapRecordsHard, 0xA36, sizeof(BestLapRecordsHard));
             break;
         case 2:
             getCardData(BestLapRecordsExpert, 0xCB6, sizeof(BestLapRecordsExpert));
-            BestLapRecordsExpert[CourseId].name[0] = lbl_80690C48[0];
-            BestLapRecordsExpert[CourseId].name[1] = lbl_80690C48[1];
-            BestLapRecordsExpert[CourseId].name[2] = lbl_80690C48[2];
+            BestLapRecordsExpert[CourseId].name[0] = PlayerInitials[0];
+            BestLapRecordsExpert[CourseId].name[1] = PlayerInitials[1];
+            BestLapRecordsExpert[CourseId].name[2] = PlayerInitials[2];
             setCardData(BestLapRecordsExpert, 0xCB6, sizeof(BestLapRecordsExpert));
             break;
         }
@@ -2620,23 +2620,23 @@ void SaveStuntRecordNameToCard(void) {
         switch (GameKind.difficulty) {
         case 0:
             getCardData(StuntRecordsNormal, 0x36, sizeof(StuntRecordsNormal));
-            StuntRecordsNormal[CourseId][lbl_806915F0].name[0] = lbl_80690C48[0];
-            StuntRecordsNormal[CourseId][lbl_806915F0].name[1] = lbl_80690C48[1];
-            StuntRecordsNormal[CourseId][lbl_806915F0].name[2] = lbl_80690C48[2];
+            StuntRecordsNormal[CourseId][lbl_806915F0].name[0] = PlayerInitials[0];
+            StuntRecordsNormal[CourseId][lbl_806915F0].name[1] = PlayerInitials[1];
+            StuntRecordsNormal[CourseId][lbl_806915F0].name[2] = PlayerInitials[2];
             setCardData(StuntRecordsNormal, 0x36, sizeof(StuntRecordsNormal));
             break;
         case 1:
             getCardData(StuntRecordsHard, 0x216, sizeof(StuntRecordsHard));
-            StuntRecordsHard[CourseId][lbl_806915F0].name[0] = lbl_80690C48[0];
-            StuntRecordsHard[CourseId][lbl_806915F0].name[1] = lbl_80690C48[1];
-            StuntRecordsHard[CourseId][lbl_806915F0].name[2] = lbl_80690C48[2];
+            StuntRecordsHard[CourseId][lbl_806915F0].name[0] = PlayerInitials[0];
+            StuntRecordsHard[CourseId][lbl_806915F0].name[1] = PlayerInitials[1];
+            StuntRecordsHard[CourseId][lbl_806915F0].name[2] = PlayerInitials[2];
             setCardData(StuntRecordsHard, 0x216, sizeof(StuntRecordsHard));
             break;
         case 2:
             getCardData(StuntRecordsExpert, 0x3F6, sizeof(StuntRecordsExpert));
-            StuntRecordsExpert[CourseId][lbl_806915F0].name[0] = lbl_80690C48[0];
-            StuntRecordsExpert[CourseId][lbl_806915F0].name[1] = lbl_80690C48[1];
-            StuntRecordsExpert[CourseId][lbl_806915F0].name[2] = lbl_80690C48[2];
+            StuntRecordsExpert[CourseId][lbl_806915F0].name[0] = PlayerInitials[0];
+            StuntRecordsExpert[CourseId][lbl_806915F0].name[1] = PlayerInitials[1];
+            StuntRecordsExpert[CourseId][lbl_806915F0].name[2] = PlayerInitials[2];
             setCardData(StuntRecordsExpert, 0x3F6, sizeof(StuntRecordsExpert));
             break;
         }
