@@ -59,6 +59,8 @@ In order of strength, our evidence is:
 5. How the value is used: what it is passed to, what it is compared with, what sets it.
 
 Our own names (Ghidra, `GWRE01.map`, `symbols.txt`, earlier source) are labels that we gave, often with good reason, but they are deductions.
+Ghidra has fallen behind the decomp: the names in `src/`, `include/` and `config/GWRE01/symbols.txt` are usually newer than the names in Ghidra and `GWRE01.map`.
+Look for a name in the decomp first, and when the two disagree, prefer the decomp's.
 Reference decomps use other MWCC versions and C++: take source-level facts from them (names, field order, control flow), not register or frame details.
 A compiler explanation (`mwcc_whatif.py` naming the decision, a search of `mwcc_explain.py`, a rule in refs/mwcc) shows why a spelling compiles as it does, not that the developers wrote it.
 Use it to choose between spellings that a person would write as readily as each other, like `if (x)` and `if (x != 0)`, but not as the evidence for one that reads oddly.
