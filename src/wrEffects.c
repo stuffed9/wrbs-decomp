@@ -7,6 +7,7 @@
 #include <wr/camera.h>
 #include <wr/filecontents.h>
 #include <wr/jetski.h>
+#include <wr/macros.h>
 #include <wr/particle.h>
 #include <wr/quickview.h>
 #include <wr/racecontext.h>
@@ -33,7 +34,6 @@
 #define NUM_FIREWORK_PARTICLES 2000
 #define FIREWORK_LIFE 40 // frames
 
-#define ABS(x) ((x) >= 0 ? (x) : -(x)) // fabricated
 #define CLAMP(x, lo, hi) ((x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x))) // fabricated
 
 extern s16 CourseId;
@@ -503,7 +503,7 @@ void UpdateJetSkiWakes(void) {
             for (k = 0, vtx = v; k < WAKE_WIDTH; k++, state++, vtx++) {
                 h = CurrentWaterLevel + GetWaveHeightAt(vtx->x, vtx->z);
                 if (WakeStepLastFrame[i] != -1) {
-                    t = (vtx->y - h >= 0.0f ? vtx->y - h : -(vtx->y - h)) / 20.0f;
+                    t = ABS(vtx->y - h) / 20.0f;
                     state->alpha = t > 1.0f ? 0.0f : 255.0f * (1.0f - t);
                 }
                 vtx->y = 5.0f + h;

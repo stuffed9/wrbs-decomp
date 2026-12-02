@@ -6,6 +6,7 @@
 #include <wr/camera.h>
 #include <wr/gamekind.h>
 #include <wr/jetski.h>
+#include <wr/macros.h>
 #include <wr/racecontext.h>
 #include <wr/racersfxstate.h>
 #include <wr/soundstack.h>
@@ -306,13 +307,13 @@ void UpdateRacerSfxParamsMaybe(RacerSfxState* s, JetSki* ski) {
         horizSpeedSq = dx * dx + dz * dz;
         dot = ski->forwardDir.x * s->prevVec_0x84[0] + ski->forwardDir.y * s->prevVec_0x84[1] + ski->forwardDir.z * s->prevVec_0x84[2];
         sign = dot < 0.0f ? -1.0f : 1.0f;
-        lean = climb = dot >= 0.0f ? dot : -dot;
+        lean = climb = ABS(dot);
         climb *= 20.0f;
         speed = 0.0f;
         if (horizSpeedSq > 0.0f) {
             speed = sqrtf(horizSpeedSq) / 30.0f;
         }
-        if (ski->justEnteredWater != 0 && (ski->velocity.y >= 0.0f ? ski->velocity.y : -ski->velocity.y) > 1.0f) {
+        if (ski->justEnteredWater != 0 && ABS(ski->velocity.y) > 1.0f) {
             s->timer_0x84 = 15;
             s->rate_0x94 = 0.25f;
             s->target_0x94 = 1.0f;

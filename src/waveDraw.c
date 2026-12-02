@@ -5,6 +5,7 @@
 #include <charPipeline/texPalette.h>
 #include <wr/camera.h>
 #include <wr/jetski.h>
+#include <wr/macros.h>
 #include <wr/particle.h>
 #include <wr/quickview.h>
 #include <wr/weatherparams.h>
@@ -26,7 +27,6 @@
 // the reflection and the copy of the framebuffer for refraction), its TEV setup and texgen matrices.
 
 #define MAX_ZERO(x) (~((x) >> 31) & (x))
-#define ABS(x) ((x) >= 0 ? (x) : -(x))
 #define LERP(a, b, t) ((a) + (t) * ((b) - (a)))
 #define COS(deg) SinTable[((s32)((4096 / 360.0f) * (deg)) + 0x400) & 0xFFF]
 

@@ -8,6 +8,7 @@
 #include <wr/camera.h>
 #include <wr/filecontents.h>
 #include <wr/jetski.h>
+#include <wr/macros.h>
 #include <wr/weatherparams.h>
 #include <wr/wrMath.h>
 #include <wr/wrGroundTracks.h>
@@ -198,12 +199,12 @@ void UpdateJetSkiGroundTracks(void) {
                          jetSki->hullPoints[GroundTrackHullPointIdxMaybe2[3]].pos.x) +
                    dz * (jetSki->hullPoints[GroundTrackHullPointIdxMaybe[0]].pos.z -
                          jetSki->hullPoints[GroundTrackHullPointIdxMaybe2[3]].pos.z);
-            dotA = (dotA >= 0.0f) ? dotA : -dotA;
+            dotA = ABS(dotA);
             dotB = dx * (jetSki->hullPoints[GroundTrackHullPointIdxMaybe[3]].pos.x -
                          jetSki->hullPoints[GroundTrackHullPointIdxMaybe2[0]].pos.x) +
                    dz * (jetSki->hullPoints[GroundTrackHullPointIdxMaybe[3]].pos.z -
                          jetSki->hullPoints[GroundTrackHullPointIdxMaybe2[0]].pos.z);
-            dotB = (dotB >= 0.0f) ? dotB : -dotB;
+            dotB = ABS(dotB);
             if (dotA > dotB) {
                 leftIdx = GroundTrackHullPointIdxMaybe[3];
                 rightIdx = GroundTrackHullPointIdxMaybe2[0];

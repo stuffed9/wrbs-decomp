@@ -15,6 +15,7 @@
 #include <wr/filecontents.h>
 #include <wr/image.h>
 #include <wr/jetski.h>
+#include <wr/macros.h>
 #include <wr/wrMath.h>
 #include <wr/quickview.h>
 #include <wr/qvstruct.h>
@@ -791,8 +792,6 @@ void DrawRacersBehindIndicatorsHUD(void) {
     }
 }
 
-#define FABS(x) ((x) >= 0.0f ? (x) : -(x))
-
 // Moves `cur` `speed` units toward `target`, and snaps to it when it is closer than that.
 // fabricated name and signature; the snaps reuse the target's register, a copy that MWCC only coalesces for temps.
 static s32 StepToward(s32 target, s32 cur, f32 speed) {
@@ -800,7 +799,7 @@ static s32 StepToward(s32 target, s32 cur, f32 speed) {
     f32 step;
 
     diff = target - cur;
-    if (FABS(diff) < 1e-5f) {
+    if (ABS(diff) < 1e-5f) {
         return target;
     }
     if (diff > 0.0f) {
@@ -808,7 +807,7 @@ static s32 StepToward(s32 target, s32 cur, f32 speed) {
     } else {
         step = -speed;
     }
-    if (FABS(diff) < FABS(step)) {
+    if (ABS(diff) < ABS(step)) {
         return target;
     }
     return cur + step;

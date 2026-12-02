@@ -5,6 +5,7 @@
 #include <wr/coursecollision.h>
 #include <wr/cpuracerstate.h>
 #include <wr/jetski.h>
+#include <wr/macros.h>
 #include <wr/racecontext.h>
 #include <wr/wrMath.h>
 #include <wr/wrJetSkiCpu.h>
@@ -14,7 +15,6 @@
 // speed factor that follow from that.
 
 #define M_PI 3.14159265358979323846
-#define ABS(x) ((x) >= 0 ? (x) : -(x))
 
 // A line from (x0, z0) to (x1, z1) with its direction and length
 typedef struct CpuSegment2D {
@@ -884,7 +884,7 @@ void CpuComputeSteeringInput(void) {
     if (steer * (aimX * CpuRaceStruct->field14_0x38 - aimZ * CpuRaceStruct->field13_0x34) < 0.0f) {
         stick = 0.0f;
         CpuJetSki->input.stickY = 0;
-    } else if ((steer >= 0.0f ? steer : -steer) > 0.5f) {
+    } else if (ABS(steer) > 0.5f) {
         if (steer < 0.0f) {
             stick = (s32)gain;
             CpuJetSki->input.stickY = -42;
@@ -892,7 +892,7 @@ void CpuComputeSteeringInput(void) {
             stick = (s32)-gain;
             CpuJetSki->input.stickY = -42;
         }
-    } else if ((steer >= 0.0f ? steer : -steer) > 0.05f) {
+    } else if (ABS(steer) > 0.05f) {
         if (steer < 0.0f) {
             stick = (s32)(gain * (2.0f * -steer));
             CpuJetSki->input.stickY = (s32)(70.0f * steer);
@@ -913,7 +913,7 @@ void CpuComputeSteeringInput(void) {
         CpuJetSki->input.stickX += 35;
     } else if (delta < -35.0f) {
         CpuJetSki->input.stickX -= 35;
-    } else if ((delta >= 0.0f ? delta : -delta) <= 35.0f) {
+    } else if (ABS(delta) <= 35.0f) {
         CpuJetSki->input.stickX = stick;
     }
     CpuApplyStuckRecoverySteering(steer);
