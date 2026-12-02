@@ -34,7 +34,8 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c` and `ValueNumbering.c` in 
   The spill cost counts each use twice and each definition once, times the block's execution weight (`SpillCode_ComputeSpillCosts`).
   In a long function, values that live across calls are such nodes, and declaration order then does nothing.
   Seen here: in BuildFallenPose no order of the five declarations changed a register; part of the cause was a propagation (the `exprprop` note below), and its `TODO` lists what was tried.
-- **Every compiler temp outranks every named local**, and a local in an inner block outranks the outer ones.
+- **Every compiler temp outranks every named local**, and the named locals rank in the order of their declarations in the text, inner blocks included, so a local of an inner block ranks below the outer locals declared before it.
+  Seen here: the locals of the two branch blocks of WavePatch_SetJetSkiWakeHeights are numbered after `n` and `i`, the second block's after the first's (`mwcc_explain.py`'s REGISTER NUMBERS).
   So a value that is a CSE temp in the original and a named local in ours (or the reverse) gets another register with the same instructions.
 - **Inside an inlined helper the order flips**: its last-declared local gets the highest register.
 - **A reused variable starts a new web at each assignment, and the later webs rank like temps** (`split_variable_range` in `IROUseDef.c`).
