@@ -378,18 +378,28 @@ static inline f32 RiderYawBlend(JetSki* jetSki) {
     return speed >= KMH_TO_UNITS(20.0f) ? 1.0f : speed / KMH_TO_UNITS(20.0f);
 }
 
-// TODO: nonmatching, 621 wrong lines; 80 differ with registers and stack offsets masked, all scheduling (same
-// instructions): the pelvis spring before and after ApplyRiderBobMaybe and the hips of the leg IK are scheduled
-// differently, and most of the wrong registers follow from them. mwcc_whatif finds only single scheduler picks
-// there (after the call, the original issues dx's sum before dz's 0.9f product, and keeps a second load of 0.1f
-// for dz). The y, z, x orders of the hips' bases and offsets still score best (x, y, z: 101 masked lines); the
-// cross products, the bases and the scaling by hipHalfWidth as separate statements, or the hints after them,
-// are worse in every order, and so are the orders of follow, prevPelvis and restLen around the call.
+// TODO: nonmatching, 569 wrong lines; 55 differ with registers and stack offsets masked (89 before rest moved
+// up), nearly all scheduling (same instructions): the pelvis spring after ApplyRiderBobMaybe and the hips of the
+// leg IK, and most of the wrong registers follow from them.
+// Before the call, rest before gain and invStiffness is the best of all 11340 statement orders, and with
+// pelvisJoint read in rest that block matches but for `addi r3, r24, 0x0` where the original has `mr`: ours
+// puts the copy next to the character index's rlwinm in the first scheduling (see "addi rX, rY, 0 vs mr" in
+// docs/matching/regalloc-parameters.md). pelvisJoint read in dx, dy and dz too is worse (61).
+// After the call, none of the 8400 orders of follow, prevPelvis, dx, dy, dz and rel does better than rel.x,
+// rel.z, rel.y (51, not kept: nothing but the count for it); sy *= follow as a statement after the call, or
+// prevPelvis = pelvis->pos, is worse. mwcc_whatif finds only scheduler picks there, mostly before colouring:
+// the original issues sy * follow before 0.1f * sx at a tie, and dx's sum before dz's 0.9f product, which ours
+// takes first by its height.
+// No order of the hips' bases and offsets (720) does better than y, z, x (x, y, z: 62), and the hints in any
+// other place are worse (91 and up); the cross products, the bases and the scaling by hipHalfWidth as separate
+// statements are worse too.
 // The frame is 0x28 bytes short, all at the bottom: the original has 0x50 bytes there that no instruction
-// touches, ours 0x28 of the IR's temporaries for the AbsF, fabs and fabsf results. Every other slot lines up.
+// touches, ours 0x28 of the IR's temporaries for the AbsF, fabs and fabsf results (dead after optimization: two
+// for each AbsF, one for fabsf, a double for fabs). Every other slot lines up.
 // A ClampF inline for the cx and cz clamps adds 4 bytes each with the same code (not cy: the original
 // computes -lim * spring after the first compare), so it is not in; a separate Vec for the left arm's hint, or
-// a dead Vec reused for it, adds nothing there, and neither do other bodies for AbsF.
+// a dead Vec reused for it, adds nothing there. AbsF or fabs with a named result (`f32 r; ... return r;`) adds
+// 0x10 or 8 bytes there, but with ClampF that is still 8 short, and nothing else points to those bodies.
 // The named slots are the eight Vecs and four scalars (stiffness, upScale, restLen, len): the ternaries for
 // stiffness and upScale give the original's registers (upScale as BuildRegularPoseDolphinMode's if/else
 // doesn't), and the unused length of mid2 goes to t (an unusedLen local would be one slot too many).
@@ -580,11 +590,11 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
 
     // The pelvis follows its joint like a spring
     pelvisJoint = &jetSki->riderJoints[JOINT_PELVIS].pos;
+    rest.x = pelvisJoint->x - 0.5 * (jetSki->riderJoints[JOINT_LEFT_ANKLE].pos.x + jetSki->riderJoints[JOINT_RIGHT_ANKLE].pos.x);
+    rest.y = pelvisJoint->y - 0.5 * (jetSki->riderJoints[JOINT_LEFT_ANKLE].pos.y + jetSki->riderJoints[JOINT_RIGHT_ANKLE].pos.y);
+    rest.z = pelvisJoint->z - 0.5 * (jetSki->riderJoints[JOINT_LEFT_ANKLE].pos.z + jetSki->riderJoints[JOINT_RIGHT_ANKLE].pos.z);
     gain = 20.0f * pelvisSpring[0][jetSki->character] / stiffness;
     invStiffness = 250.0f / stiffness;
-    rest.x = jetSki->riderJoints[JOINT_PELVIS].pos.x - 0.5 * (jetSki->riderJoints[JOINT_LEFT_ANKLE].pos.x + jetSki->riderJoints[JOINT_RIGHT_ANKLE].pos.x);
-    rest.y = jetSki->riderJoints[JOINT_PELVIS].pos.y - 0.5 * (jetSki->riderJoints[JOINT_LEFT_ANKLE].pos.y + jetSki->riderJoints[JOINT_RIGHT_ANKLE].pos.y);
-    rest.z = jetSki->riderJoints[JOINT_PELVIS].pos.z - 0.5 * (jetSki->riderJoints[JOINT_LEFT_ANKLE].pos.z + jetSki->riderJoints[JOINT_RIGHT_ANKLE].pos.z);
     sx = gain * (mid2.x - rest.x) +
          (jetSki->riderJoints[JOINT_PELVIS].delta.x + invStiffness * ((slot->bones[BONE_JETSKI].pos.x - jetSki->riderJoints[JOINT_JETSKI].pos.x) - jetSki->riderJoints[JOINT_JETSKI].delta.x));
     sy = gain * (mid2.y - rest.y) +
