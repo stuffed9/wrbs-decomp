@@ -39,6 +39,7 @@ Add it to CALLEE_KINDS if it makes sense in an inlined callee too.
 """
 
 import argparse
+import atexit
 import concurrent.futures
 import difflib
 import hashlib
@@ -50,7 +51,9 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from func_diff import BUILD, mask, read_function, wrong_lines  # noqa: E402
@@ -1139,31 +1142,50 @@ class Compiler:
         self.dtk = os.path.join(root, "build", "tools", "dtk.exe")
         self.slots = []
         self.lock = threading.Lock()
+        atexit.register(lambda: [shutil.rmtree(d, ignore_errors=True) for d in self.slots])
 
     def compile(self, src):
-        """Returns the disassembly path's function reader, or None if it doesn't compile."""
+        """Returns the disassembly's text, or None and the compiler's output if it doesn't compile.
+
+        Each slot is a fresh mkdtemp directory and each compile writes new file names: two runs at once never share
+        a directory (thread ids, which named the slots before, are reused across processes), and a file that a
+        virus scanner still holds is never written again or removed in the way of the next compile."""
         with self.lock:
-            slot = self.slots.pop() if self.slots else os.path.join(TMP_DIR, "w%d" % (threading.get_ident() % 100000))
+            slot = self.slots.pop() if self.slots else tempfile.mkdtemp(prefix="%d_" % os.getpid(), dir=TMP_DIR)
+            n = self.count = getattr(self, "count", 0) + 1
         try:
             path = os.path.join(slot, "src", self.unit + ".c")
             os.makedirs(os.path.dirname(path), exist_ok=True)
-            with open(path, "w", newline="") as f:
-                f.write(src)
-            obj, asm = os.path.join(slot, "out.o"), os.path.join(slot, "out.s")
-            for p in (obj, asm):
-                if os.path.exists(p):
-                    os.remove(p)
-            r = subprocess.run(self.argv + ["-c", "src\\%s.c" % self.unit, "-o", "out.o"], cwd=slot,
+            retry(lambda: open(path, "w", newline="").write(src))
+            obj, asm = os.path.join(slot, "o%d.o" % n), os.path.join(slot, "o%d.s" % n)
+            r = subprocess.run(self.argv + ["-c", "src\\%s.c" % self.unit, "-o", os.path.basename(obj)], cwd=slot,
                                capture_output=True, text=True)
             if r.returncode or not os.path.exists(obj):
-                return None, (r.stdout + r.stderr).strip()
-            subprocess.run([self.dtk, "elf", "disasm", obj, asm], check=True, capture_output=True)
-            with open(asm) as f:
-                text = f.read()
+                return None, (r.stdout + r.stderr).strip() or "the compiler failed (exit code %d)" % r.returncode
+            d = subprocess.run([self.dtk, "elf", "disasm", obj, asm], capture_output=True, text=True)
+            if d.returncode:
+                return None, "dtk failed: " + (d.stdout + d.stderr).strip()
+            text = retry(lambda: open(asm).read())
+            for p in (obj, asm):
+                try:
+                    os.remove(p)
+                except OSError:
+                    pass
             return text, None
         finally:
             with self.lock:
                 self.slots.append(slot)
+
+
+def retry(f, tries=6):
+    """Runs f, retrying an OSError (a file that another process, such as a virus scanner, holds for a moment)."""
+    for k in range(tries):
+        try:
+            return f()
+        except OSError:
+            if k == tries - 1:
+                raise
+            time.sleep(0.05 * 2 ** k)
 
 
 def read_fn_from_text(text, fn, cache_path):
@@ -1198,9 +1220,8 @@ class Scorer:
     def score(self, asm_text, fns):
         """{fn: (masked, regs_masked, frame_and_regs_masked, frame)} and the target's asm hash."""
         out = {}
-        tmp = os.path.join(TMP_DIR, "score_%d.s" % threading.get_ident())
-        with open(tmp, "w") as f:
-            f.write(asm_text)
+        tmp = os.path.join(TMP_DIR, "score_%d_%d.s" % (os.getpid(), threading.get_ident()))
+        retry(lambda: open(tmp, "w").write(asm_text))
         h = None
         for fn in fns:
             o = self.orig(fn)
@@ -1327,8 +1348,14 @@ class Search:
             tot = [sc[self.fn][i] + sum(sc[n][i] - bs[n][i] for n in sc if n != self.fn) for i in range(3)]
             return dict(c, all_texts=texts, scores=sc, total=tot[0], regs=tot[1], stack=tot[2], hash=h)
 
+        def safe(c):   # one candidate never stops the search
+            try:
+                return run(c)
+            except Exception as e:
+                return dict(c, error="%s: %s" % (type(e).__name__, e))
+
         with concurrent.futures.ThreadPoolExecutor(self.args.jobs) as ex:
-            for r in ex.map(run, cands):
+            for r in ex.map(safe, cands):
                 if r is not None:
                     results.append(r)
         return results

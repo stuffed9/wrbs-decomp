@@ -54,7 +54,7 @@ Don't call `decompile_function*` to compare against m2c or to read a function th
    Say it in words, without the decision numbers (`sched#71`, `bcopy#5`) or virtual registers: those change with any edit and mean nothing to a reader.
 4. Fix in the order of "Where to start" in the core, one change per rebuild.
    Open the topic file that the core's table names for the symptom.
-5. When guesses run out: `tools/rewrite_search.py <unit> <function>` first (about a minute; it tries the source rewrites from `docs/matching/` and their combinations, and ranks what lowers the score), then `tools/try_variants.py` for your own ideas, then the permuter (`docs/matching/permuter.md` for how long to run it), then `refs/mwcc` to understand a decision that `mwcc_explain.py` reports.
+5. When guesses run out: `tools/rewrite_search.py <unit> <function>` first (about a minute; it tries the source rewrites from `docs/matching/` and their combinations, and ranks what lowers the score), then `tools/try_variants.py` for your own ideas (a VARIANTS file of text replacements, every declaration order, or every legal order of a block of statements with `--permute-block`; see "Trying variants" in `docs/matching/tools.md`) instead of a scratch script of your own, then the permuter (`docs/matching/permuter.md` for how long to run it), then `refs/mwcc` to understand a decision that `mwcc_explain.py` reports.
    A rewrite_search result is a candidate, not proof: check its `check:` caveats and the Fakematches section before you keep it, and see `docs/matching/tools.md` for how to read its output.
 6. Stop when a function stalls with no new evidence: leave it nonmatching with a `TODO` that says what is left, and move on.
 

@@ -44,9 +44,37 @@ Contents (read the first six sections in full; the last two are reference for wh
 | `m2c_jumptable.py` | m2c draft of a function with a jump table while the unit's `.data` isn't split (plain m2c fails with `Cannot find jtbl target`) | `m2c_jumptable.py <unit> <fn> <table symbol>` |
 | `rewrite_search.py` | Tries the source rewrites from these notes and their combinations, about a minute | `rewrite_search.py <unit> <fn>`, then `--apply <id>`; `--list` names the note behind each kind |
 | `rewrite_batch.py` | `rewrite_search.py` on every function 1 to 40 lines off, about 25 minutes for all units | `rewrite_batch.py [<unit>...]` |
-| `try_variants.py` | Scores your own text replacements, or every declaration order | `try_variants.py <unit> <fn> (<variants.py> \| --decl-orders) [--keep]` |
+| `try_variants.py` | Scores your own text replacements, every declaration order, or every legal order of a block of statements, compiled in parallel outside `src/`; see [Trying variants](#trying-variants) | `try_variants.py <unit> <fn> (<variants.py> \| --decl-orders \| --permute-block A B) [--src FILE] [--region A-B] [--keep]` |
 | decomp-permuter | Random rewrites, for registers; setup and reading in [permuter.md](permuter.md) | `permuter_setup.py <unit> <fn>`, then `tools/permuter.sh <fn> -j24 --best-only` |
 | `refs/mwcc` | The compiler's source, see "Where to start" in the core | |
+
+### Trying variants
+
+Use `try_variants.py` for any search over source spellings, instead of writing a scratch evaluator.
+It compiles each variant with the unit's flags from `build.ninja` in a temp dir of its own (in `build/permuter/tmp/try_variants`, with its cache), so `src/` is never touched and several runs can go at once, in one tree or in several.
+
+- **Variants file**: `VARIANTS = {"name": [(old, new), ...]}`, as the docstring shows; an old text inside the function is replaced there, otherwise at its first place in the file.
+- **`--decl-orders`**: every order of the declarations at the top of the function, up to 7.
+- **`--permute-block A B`**: every order of the statements from line A to before line B that keeps the meaning; A and B are line numbers or a text on one line of the function.
+  It prints each statement's reads and writes, the constraints between them with the reason, and the number of legal orders before compiling anything; `--show-deps` stops there.
+  The analysis is conservative: control flow, blocks, declarations, preprocessor lines, function-like macros and accesses through a cast or a call's result are barriers that nothing crosses, a call is ordered against every other call and every access to memory, to a global or to a local whose address is taken, and two different pointer expressions may alias.
+  Fields of one base (`p->a`, `p->b`) and constant indices (`a[0]`, `a[1]`) don't alias, and a store through a pointer is assumed not to change that pointer itself (`p->arr[0]` and `p->arr`); a union would break the first rule.
+  Tell it about a call or macro that only reads its arguments with `--pure F,G` (`sqrtf`, `fabs`, `fabsf`, `__fabs` already are).
+  With more orders than `--max-orders` (20000), pass `--sample N` for N of them chosen uniformly at random.
+  `tools/test_try_variants.py` tests the analysis: run it after changing it.
+- **`--src FILE`** takes the variants of another file, compiled as if it were `src/<unit>.c`: an old version from `git show HASH:src/<unit>.c > build/scratchpad/old.c`, or a copy to experiment on.
+- **`--region A-B`** scores the original's instructions A to B too (indices from 0, or byte offsets as `0x...`), and `--region-lines A-B` the ones that our code for those source lines lines up with (through `mwcc_explain.py`'s compiler); a long function's search then ranks by the block it changes, not by noise elsewhere.
+- **`--keep`** writes the best variant into the source file.
+
+It prints the best variants with two counts and the rank of the current source among them:
+`masked` is `func_diff.py`'s count with symbol names masked, and `left` is `near_misses.py`'s `left`, with registers and `r1` offsets masked too (`addi rX, r1, N` is not masked, so a frame that is off still counts there).
+Results are cached by the hash of the compiled text, the flags and the headers, so a rerun or an overlapping search compiles only what is new.
+
+How it is fast: it leaves out the bodies of the functions that the target doesn't call (after checking that the target's code stays the same, and compiling the best three again with the whole unit at the end), compiles up to 16 variants in one compiler call (the compiler's start is most of a small unit's time), and diffs each distinct output once.
+Measured on this 12-core machine: about 165 variants a second for AwardStuntTurboMaybe (wrRaceLogic, 0x7DC bytes), and 40 for BuildRegularPose (wrRiderPose, 0x319C bytes), where the old one-at-a-time ninja loop did about 6 and 4.
+The 11340 orders of a block of BuildRegularPose took 5 minutes, and 20 seconds again from the cache.
+`-j` defaults to half the logical CPUs, to leave room for other agents: on a free machine `-j 24` is about a third faster on a large function, and no faster on a small one, because the compiler's start doesn't scale past about 4 processes (one small unit per call: 100 compiles a second at `-j 4`, 73 at `-j 24`).
+Until 2026-12 it ran ninja on `src/` for each variant and counted a changed line twice (`+` and `-`): the counts "on the try_variants scale" in older notes are on that scale.
 
 ## Reading the output
 
@@ -58,8 +86,8 @@ Contents (read the first six sections in full; the last two are reference for wh
 - **A jump table scores as a difference until the TU has a `.data` range in `splits.txt`**: the original asm has no labels for the targets.
   Use `func_diff_nolabels.py` until then.
 - **`missing` in `score_unit.py` can be a name mismatch with `symbols.txt`**, for example a `static` function that needs `scope:local`.
-- **`try_variants.py` replaces the first place the text is found.**
-  Sibling functions with the same lines need a longer anchor: when every variant gets the same score, check that the edit landed in the right function.
+- **`try_variants.py` replaces the text in the function when it is there, otherwise at its first place in the file.**
+  To change a callee whose text also appears in the function, give a longer anchor: when every variant gets the same score, check that the edit landed in the right function.
 - **`--no-build` diffs whatever `.o` is there**, which can be the last candidate of a tool that restored the source but didn't rebuild.
 - **`dump_data.py` without `--fmt` reads a `double` as two words** (`0.1` came out as `1.4499999f, 0x9999999A`): check `.sdata2` constants with `check_unit_data.py`.
 - **A `rewrite_search.py` candidate is a spelling a developer could write, not proof.**

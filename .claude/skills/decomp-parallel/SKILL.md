@@ -68,7 +68,8 @@ Every function here has had several attempts: read its `TODO` first (`tools/show
 When what you find also applies to other functions (the same snippet, the same decision, a `TODO` naming the same symptom), try it on them too and report them apart from your list.
 
 Practical tips from earlier agents:
-- With several agents compiling at once, `tools/rewrite_search.py` can crash in its parallel compile step; pass `-j 6` if it does.
+- To compare spellings or statement orders, use `tools/try_variants.py` (a VARIANTS file, `--decl-orders`, or `--permute-block A B` for every legal order of a block of statements), not a scratch evaluator of your own: it compiles in parallel outside `src/`, caches, scores like `func_diff.py` and `near_misses.py`, takes an old version with `--src` and a part of the function with `--region` (see "Trying variants" in `docs/matching/tools.md`).
+- `tools/rewrite_search.py` and `tools/try_variants.py` are safe to run while other agents compile.
   `tools/mwcc_whatif.py` uses every CPU by default: pass it `-j 6` too, and expect `--greedy` to take minutes on a large function.
 - Don't use `sed -i` on sources (it turns CRLF files into LF); write a Python script file for scripted edits and check `git diff --stat`.
 - Don't use `git stash`: the stash is shared by all worktrees. Copy a file to `build/scratchpad/` instead.
