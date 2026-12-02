@@ -430,7 +430,7 @@ static DVDFileInfo TutorialTplFileInfos[2];
 static FileContents TutorialTplFiles[2]; // misc/tutor.tpl, misc/control.tpl
 
 // Globals are laid out in reverse declaration order.
-Mtx lbl_80658BD0;
+Mtx TutorialPosMtx;
 u8 TutorialLessonCleared[8][8]; // [screen][lesson], saved to the memory card
 
 s32 TutorialPhase = -1; // -1 not in the tutorial, 0 menu, 1 ?, 2 doing a lesson
@@ -1187,15 +1187,15 @@ void DrawTutorialMenu(void) {
     if (TutorialMenuScreen != 0) {
         for (i = 0; TutorialCurrentLessonSprites[i].x != -1 && TutorialCurrentLessonSprites[i].y != -1; i++) {
             if (i == TutorialLessonsPerGroup[TutorialCurrentLessonGroup] && TutorialPhase == 0) {
-                GXLoadPosMtxImm(lbl_80658BD0, GX_PNMTX0);
+                GXLoadPosMtxImm(TutorialPosMtx, GX_PNMTX0);
             }
             DrawTexturedQuad(&TutorialCurrentLessonSprites[i]);
         }
-        GXLoadPosMtxImm(lbl_80658BD0, GX_PNMTX0);
+        GXLoadPosMtxImm(TutorialPosMtx, GX_PNMTX0);
     }
     if (TutorialPhase == 2) {
         MTXTrans(trans, -224.0f, 0.0f, 0.0f);
-        MTXConcat(lbl_80658BD0, trans, m);
+        MTXConcat(TutorialPosMtx, trans, m);
         GXLoadPosMtxImm(m, GX_PNMTX0);
     }
     SetTutorialTexObjs(ControlTexObjs);
@@ -1669,8 +1669,8 @@ void MarkTutorialLessonCleared(void) {
 }
 
 void Setup2DUIRendering(void) {
-    MTXCopy(IdentityMtx, lbl_80658BD0);
-    GXLoadPosMtxImm(lbl_80658BD0, GX_PNMTX0);
+    MTXCopy(IdentityMtx, TutorialPosMtx);
+    GXLoadPosMtxImm(TutorialPosMtx, GX_PNMTX0);
     GXSetProjection(lbl_803462F4, GX_ORTHOGRAPHIC);
     GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, pRenderMode->xfbHeight, 0.0f, 1.0f);
     GXSetScissor(0, 0, pRenderMode->fbWidth, pRenderMode->xfbHeight);

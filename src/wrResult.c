@@ -88,7 +88,7 @@ extern s32 NumCharactersInRace;
 extern s16 NumHumanPlayers;
 extern JetSki JetSkis[];
 extern RaceContext RaceContexts[];
-extern s16 lbl_806915F0;
+extern s16 NewStuntRecordRank;
 extern s16 NewBestTimeFlag;
 extern s16 NewBestLapFlag;
 extern s16 NewBestTimeRank;
@@ -103,8 +103,8 @@ extern TimeRecord StuntRecordsHard[10][3];
 extern TimeRecord StuntRecordsExpert[10][3];
 extern s16 MenuEnteredFromPause;
 extern s32 LoadFileInProgress;
-extern s32 lbl_80690650;
-extern s32 lbl_8069135C;
+extern s32 ClearEFBOnCopy;
+extern s32 CpuProfile0Character;
 extern s16 ChampionshipWon;
 extern s16 ChampionshipLost;
 extern s16 NormalChampionshipCleared[4];
@@ -137,9 +137,9 @@ extern s16 ChampionshipRaceCourse[10];
 extern CourseSelectDifficultyState CourseSelectStates[3];
 extern CourseFiles CourseVariantFiles[10][21];
 extern s32 TextUseCustomTevMaybe;
-extern Mtx lbl_80658BD0;
+extern Mtx TutorialPosMtx;
 extern s16 IsStuntMode;
-extern s32 lbl_8016DD08[];
+extern s32 CharacterNameVoices[];
 extern s16 SaveConfirmPopupAnswer[4];
 extern s32 StuntModeScorePlayer1[];
 extern s32 StuntModeRingScorePlayer1[];
@@ -148,52 +148,52 @@ extern s32 StuntModeTimeScorePlayer1[];
 
 // .sdata
 char PlayerInitials[4] = "   "; // the initials of the player
-static GXColor lbl_80690C4C = { 0x50, 0x50, 0x50, 0xFF };
-static GXColor lbl_80690C50 = { 0xFF, 0xC8, 0x00, 0xFF };
-static GXColor lbl_80690C54 = { 0x9A, 0x9A, 0x9A, 0xFF };
-static GXColor lbl_80690C58 = { 0xFF, 0xFF, 0xFF, 0xFF };
-static GXColor lbl_80690C5C = { 0xAD, 0xFF, 0x55, 0xFF };
-static GXColor lbl_80690C60 = { 0xFF, 0xFF, 0xFF, 0xFF };
-static GXColor lbl_80690C64 = { 0xFF, 0xE4, 0x00, 0xFF };
-static GXColor lbl_80690C68 = { 0x9A, 0x9A, 0x9A, 0xFF };
-static GXColor lbl_80690C6C = { 0xFF, 0xFF, 0xFF, 0xFF };
+static GXColor HighlightPulseDim = { 0x50, 0x50, 0x50, 0xFF };
+static GXColor HighlightPulseBright = { 0xFF, 0xC8, 0x00, 0xFF };
+static GXColor PlayerPulseDim = { 0x9A, 0x9A, 0x9A, 0xFF };
+static GXColor PlayerPulseBright = { 0xFF, 0xFF, 0xFF, 0xFF };
+static GXColor NewRecordNameColor = { 0xAD, 0xFF, 0x55, 0xFF };
+static GXColor ResultTextColor = { 0xFF, 0xFF, 0xFF, 0xFF };
+static GXColor QualifyingTextColor = { 0xFF, 0xE4, 0x00, 0xFF };
+static GXColor StandingsDimTarget = { 0x9A, 0x9A, 0x9A, 0xFF };
+static GXColor HighlightPulseColor = { 0xFF, 0xFF, 0xFF, 0xFF };
 
 // .bss
 static GXTexObj ResultTexObjs[121];
-static s32 lbl_80659D58[8];
-static s32 lbl_80659D78[4][4];
+static s32 StandingsSortedScores[8];
+static s32 DisplayedStuntScores[4][4];
 static s32 ResultFadeAlpha[8];
-static s32 lbl_80659DD8[8];
-static s32 lbl_80659DF8[8];
+static s32 ChampionshipPointsToAdd[8];
+static s32 StandingsPlaceByRacer[8];
 static s32 GameOverLetterFrames[8];
 s32 CurChampionshipPlaceByRacer[8];
 
 // .sbss
 static TEXPalettePtr ResultTexPalette;
 static SpriteDrawEntry* ResultSpriteTable;
-static s32 lbl_80691CC0;
+static s32 ActiveResultScreenType;
 static s32 ResultScreenType;
-static s32 lbl_80691CC8;
-static s8 lbl_80691CCC;
-static u8 lbl_80691CCD;
-static s32 lbl_80691CD0;
-static GXColor lbl_80691CD4;
-static f32 lbl_80691CD8;
-static f32 lbl_80691CDC;
-static s32 lbl_80691CE0;
-static s32 lbl_80691CE4;
-static s32 lbl_80691CE8;
+static s32 ResultRaceIndex;
+static s8 ResultAnnouncerVoice;
+static u8 ResultQualified; // qualified for the next race or won the championship; 1 in multiplayer
+static s32 GhostSaveAccepted;
+static GXColor PlayerPulseColor;
+static f32 PulseT;
+static f32 PulseStep;
+static s32 PlayerStandingsPlace;
+static s32 PointsCountDelay;
+static s32 NewBestLapTimeMs;
 static s32 GameOverFrameCounter;
 static s32 ResultShownQualifyingPoints;
-static s32 lbl_80691CF4;
+static s32 ResultAnimFrame;
 static s32 NextResultScreenType;
 static s32 ResultInputDelayFrames;
-static s32 lbl_80691D00;
-static GXColor lbl_80691D04;
-static s16 lbl_80691D08;
-static s32 lbl_80691D0C;
-static s32 lbl_80691D10;
-static GXColor lbl_80691D14;
+static s32 QualifyingPointsAlpha;
+static GXColor StandingsDimColor;
+static s16 ChampionshipOver; // after the save menu: game over or the ending, not the new record screen
+static s32 ResultHeaderFades;
+static s32 StuntWinnerAnnounced;
+static GXColor ResultHeaderColor;
 static s32 lbl_80691D18;
 static s32 lbl_80691D1C;
 
@@ -221,7 +221,7 @@ typedef struct GameOverLetterAnim {
 
 void DrawResultColorRect(s16 x0, s16 y0, s16 x1, s16 y1, GXColor color) {
     Setup2DUIRendering();
-    if (lbl_80691D0C) {
+    if (ResultHeaderFades) {
         GXColor fade = { 0xFF, 0xFF, 0xFF, 0xFF };
 
         fade.a = ResultFadeAlpha[0];
@@ -282,7 +282,7 @@ void ResultStateInit(void) {
         DrawResultColorRect(0, 0, 640, 480, clearColor);
         EndFrameAndPresent();
     }
-    lbl_80690650 = 1;
+    ClearEFBOnCopy = 1;
     GXSetCopyClear(clearColor, 0xFFFFFF);
     ResultTexPalette = file.addr;
     UnpackTexPalette(ResultTexPalette);
@@ -298,8 +298,8 @@ void ResultStateInit(void) {
     }
     SetTutorialTexObjs(ResultTexObjs);
     WaveBGInit();
-    lbl_80691D08 = 0;
-    lbl_80691D0C = 0;
+    ChampionshipOver = 0;
+    ResultHeaderFades = 0;
     if (GameKind_80690fe6 == 0 && RaceContexts[0].retireStatus) {
         anyFinished = 0;
         for (i = 0; i < NumCharactersInRace; i++) {
@@ -308,7 +308,7 @@ void ResultStateInit(void) {
             }
         }
         if (!anyFinished) {
-            player = lbl_8069135C;
+            player = CpuProfile0Character;
             for (i = 0; i < NumCharactersInRace; i++) {
                 if (player == JetSkis[i].character) {
                     player = i;
@@ -411,111 +411,111 @@ void ResultStateInit(void) {
             NewBestChampRank = 0;
         }
     }
-    lbl_80691CCD = 0;
-    lbl_80691CC8 = WeatherOrRaceIndex;
+    ResultQualified = 0;
+    ResultRaceIndex = WeatherOrRaceIndex;
     if (GameKind_80690fe6 == 0 || GameKind_80690fe6 == 1) {
         ResultScreenType = 0;
-        lbl_80691CC0 = 0;
+        ActiveResultScreenType = 0;
         RaceResultsScreenInit();
     } else if (GameKind_80690fe6 == 2) {
         ResultScreenType = 3;
-        lbl_80691CC0 = 3;
+        ActiveResultScreenType = 3;
         StuntResultsScreenInit();
     } else if (GameKind_80690fe6 == 3) {
         ResultScreenType = 7;
-        lbl_80691CC0 = 7;
+        ActiveResultScreenType = 7;
         MultiplayerResultsScreenInit();
     }
     SetFont(8);
     ScreenTransitionFlags = 0x80000001;
-    lbl_80691CCC = -1;
+    ResultAnnouncerVoice = -1;
     if (GameKind_80690fe6 == 0) {
-        if (lbl_80691CC8 < NumChampionshipRaces - 1) {
-            if (lbl_80691CC8 == NumChampionshipRaces - 2) {
-                lbl_80691CCC = 3;
+        if (ResultRaceIndex < NumChampionshipRaces - 1) {
+            if (ResultRaceIndex == NumChampionshipRaces - 2) {
+                ResultAnnouncerVoice = 3;
             } else {
-                lbl_80691CCC = 0;
+                ResultAnnouncerVoice = 0;
             }
         } else {
             switch (GameKind.difficulty) {
             case 0:
             default:
-                lbl_80691CCC = 5;
+                ResultAnnouncerVoice = 5;
                 break;
             case 1:
-                lbl_80691CCC = 7;
+                ResultAnnouncerVoice = 7;
                 break;
             case 2:
-                lbl_80691CCC = 9;
+                ResultAnnouncerVoice = 9;
                 break;
             }
         }
-        if (lbl_80691CCD == 0) {
-            if (lbl_80691CCC != 2) {
-                lbl_80691CCC++;
+        if (ResultQualified == 0) {
+            if (ResultAnnouncerVoice != 2) {
+                ResultAnnouncerVoice++;
             } else {
-                lbl_80691CCC = 12;
+                ResultAnnouncerVoice = 12;
             }
         }
-        if (lbl_80691CCC == 9 && ChampionshipStandings[GameKind.difficulty][0] <= 2) {
-            lbl_80691CCC += ChampionshipStandings[GameKind.difficulty][0];
+        if (ResultAnnouncerVoice == 9 && ChampionshipStandings[GameKind.difficulty][0] <= 2) {
+            ResultAnnouncerVoice += ChampionshipStandings[GameKind.difficulty][0];
         }
-        if (lbl_80691CCC == 0 && RaceContexts[0].rank >= 4) {
-            lbl_80691CCC = 2;
+        if (ResultAnnouncerVoice == 0 && RaceContexts[0].rank >= 4) {
+            ResultAnnouncerVoice = 2;
         }
     } else if (GameKind.kind == 1) {
         if (NewBestTimeFlag && RaceContexts[0].raceFinished) {
-            lbl_80691CCC = 28;
+            ResultAnnouncerVoice = 28;
         }
-    } else if (GameKind.kind == 2 && lbl_806915F0 >= 0 && RaceContexts[0].raceFinished) {
-        lbl_80691CCC = 17;
+    } else if (GameKind.kind == 2 && NewStuntRecordRank >= 0 && RaceContexts[0].raceFinished) {
+        ResultAnnouncerVoice = 17;
     }
-    LoadSoundStateStack(4, ((lbl_80691CCD != 1) << 16) | RaceContexts[0].rank);
+    LoadSoundStateStack(4, ((ResultQualified != 1) << 16) | RaceContexts[0].rank);
     ResetSoundQueue();
     if (GameKind_80690fe6 == 0) {
-        if (lbl_80691CCC > -1 && lbl_80691CCD == 0) {
-            QueueVoiceSfx(15, lbl_80691CCC, 0xFFFF, 0, 0, 4);
-            lbl_80691CCC = -1;
+        if (ResultAnnouncerVoice > -1 && ResultQualified == 0) {
+            QueueVoiceSfx(15, ResultAnnouncerVoice, 0xFFFF, 0, 0, 4);
+            ResultAnnouncerVoice = -1;
         }
-    } else if (lbl_80691CCC != -1) {
-        QueueVoiceSfx(lbl_80691CCC, 0, 0xFFFF, 0, 0, 4);
+    } else if (ResultAnnouncerVoice != -1) {
+        QueueVoiceSfx(ResultAnnouncerVoice, 0, 0xFFFF, 0, 0, 4);
     }
-    for (sprite = lbl_803324BC; sprite->x != -1 && sprite->y != -1; sprite++) {
+    for (sprite = ResultHeaderSprites; sprite->x != -1 && sprite->y != -1; sprite++) {
         sprite->flags = SPRITE_HIDDEN;
         sprite->color.a = 0xFF;
     }
     switch (GameKind_80690fe6) {
     case 0:
-        lbl_803324BC[0].flags = 0;
+        ResultHeaderSprites[0].flags = 0;
         if (CourseDifficulty == 0 && CourseId == 0) {
-            lbl_803324BC[7].flags = 0;
+            ResultHeaderSprites[7].flags = 0;
         } else {
-            lbl_803324BC[4 + CourseDifficulty].flags = 0;
+            ResultHeaderSprites[4 + CourseDifficulty].flags = 0;
         }
-        lbl_80691D14 = lbl_803324A8[0];
+        ResultHeaderColor = ResultHeaderColors[0];
         break;
     case 1:
-        lbl_803324BC[1].flags = 0;
-        lbl_803324BC[4 + CourseDifficulty].flags = 0;
-        lbl_80691D14 = lbl_803324A8[1];
+        ResultHeaderSprites[1].flags = 0;
+        ResultHeaderSprites[4 + CourseDifficulty].flags = 0;
+        ResultHeaderColor = ResultHeaderColors[1];
         break;
     case 2:
         if (CourseId != 0) {
-            lbl_803324BC[2].flags = 0;
-            lbl_803324BC[4 + CourseDifficulty].flags = 0;
-            lbl_80691D14 = lbl_803324A8[2];
+            ResultHeaderSprites[2].flags = 0;
+            ResultHeaderSprites[4 + CourseDifficulty].flags = 0;
+            ResultHeaderColor = ResultHeaderColors[2];
         } else {
-            lbl_80691D14 = lbl_803324A8[3];
+            ResultHeaderColor = ResultHeaderColors[3];
         }
         break;
     case 3:
-        lbl_803324BC[3].flags = 0;
+        ResultHeaderSprites[3].flags = 0;
         if (GameKind.unk10 == 1) {
-            lbl_803324BC[9].flags = 0;
+            ResultHeaderSprites[9].flags = 0;
         } else {
-            lbl_803324BC[4 + CourseDifficulty].flags = 0;
+            ResultHeaderSprites[4 + CourseDifficulty].flags = 0;
         }
-        lbl_80691D14 = lbl_803324A8[4];
+        ResultHeaderColor = ResultHeaderColors[4];
         break;
     }
     GameStateAfterTransition = 15;
@@ -541,15 +541,15 @@ void ResultStateUpdate(void) {
     if (TransitionStateMaybe != -1) {
         return;
     }
-    if (lbl_80691CC0 != ResultScreenType) {
-        lbl_80691CC0 = ResultScreenType;
+    if (ActiveResultScreenType != ResultScreenType) {
+        ActiveResultScreenType = ResultScreenType;
         switch (ResultScreenType) {
         case 1:
             ChampionshipRaceResultsInit();
             break;
         case 2:
-            if (lbl_80691CCC > -1) {
-                QueueVoiceSfx(15, lbl_80691CCC, 0xFFFF, 45, 0, 4);
+            if (ResultAnnouncerVoice > -1) {
+                QueueVoiceSfx(15, ResultAnnouncerVoice, 0xFFFF, 45, 0, 4);
             }
             ChampionshipStandingsInit();
             break;
@@ -558,15 +558,15 @@ void ResultStateUpdate(void) {
             break;
         case 8:
             NewRecordScreenInit();
-            lbl_803324BC[8].flags = SPRITE_HIDDEN;
+            ResultHeaderSprites[8].flags = SPRITE_HIDDEN;
             break;
         case 6:
             PlaySfx(0xCD, 0x7F, 0x40);
             GameOverScreenInit();
             break;
         case 4:
-            lbl_803324BC[8].flags = 0;
-            lbl_803324BC[8].color.a = 0;
+            ResultHeaderSprites[8].flags = 0;
+            ResultHeaderSprites[8].color.a = 0;
             lbl_80691D18 = 0;
             lbl_80691D1C = 16;
             break;
@@ -588,14 +588,14 @@ void ResultStateUpdate(void) {
             }
             break;
         case 10:
-            lbl_803324BC[8].flags = SPRITE_HIDDEN;
+            ResultHeaderSprites[8].flags = SPRITE_HIDDEN;
             GenerateResultPasswordCode();
             PrepareEndOfChallengeStrings();
             ResultFadeAlpha[0] = 0;
             break;
         }
     }
-    switch (lbl_80691CC0) {
+    switch (ActiveResultScreenType) {
     case 0:
         RaceResultsScreenUpdate();
         break;
@@ -621,7 +621,7 @@ void ResultStateUpdate(void) {
             lbl_80691D18 = 0;
             ResultScreenType = 9;
         }
-        lbl_803324BC[8].color.a = lbl_80691D18;
+        ResultHeaderSprites[8].color.a = lbl_80691D18;
         NameEntryUpdate();
         if (NameEntryActive == 0 && lbl_80691D1C >= 0) {
             lbl_80691D1C = -16;
@@ -653,8 +653,8 @@ void ResultStateUpdate(void) {
                 ScreenTransitionFlags = 0x40000000;
                 GameStateAfterTransition = 4;
                 FadeOutMusic(15);
-            } else if (lbl_80691D08) {
-                if (lbl_80691CC8 + 1 >= NumCoursesForMode) {
+            } else if (ChampionshipOver) {
+                if (ResultRaceIndex + 1 >= NumCoursesForMode) {
                     FadeOutMusic(15);
                     GameStateAfterTransition = 10;
                     ScreenTransitionFlags = 0x40000000;
@@ -692,7 +692,7 @@ void ResultStateUpdate(void) {
             break;
         }
         if (GameKind_80690fe6 == 0) {
-            if (lbl_80691CC8 + 1 >= NumCoursesForMode) {
+            if (ResultRaceIndex + 1 >= NumCoursesForMode) {
                 FadeOutMusic(15);
                 GameStateAfterTransition = 10;
                 ScreenTransitionFlags = 0x40000000;
@@ -702,7 +702,7 @@ void ResultStateUpdate(void) {
                 if (NextResultScreenType != 6) {
                     NextResultScreenType = 6;
                     ResultFadeAlpha[0] = 255;
-                    lbl_80691D0C = 1;
+                    ResultHeaderFades = 1;
                 }
                 if (ResultFadeAlpha[0] > 0) {
                     if (ResultFadeAlpha[0] - 16 > 0) {
@@ -727,21 +727,21 @@ void ResultStateDraw(void) {
     s32 i;
 
     WaveBGDraw();
-    if (lbl_80691CC0 != 6) {
-        DrawResultColorRect(0, 0, 640, 87, lbl_80691D14);
+    if (ActiveResultScreenType != 6) {
+        DrawResultColorRect(0, 0, 640, 87, ResultHeaderColor);
     } else if (CourseId != 0) {
-        DrawResultColorRect(0, 370, 640, 480, lbl_80691D14);
+        DrawResultColorRect(0, 370, 640, 480, ResultHeaderColor);
     }
     Setup2DUIRendering();
-    if (lbl_80691CC0 != 6) {
-        for (i = 0; lbl_803324BC[i].x != -1 && lbl_803324BC[i].y != -1; i++) {
-            if (lbl_80691D0C) {
-                lbl_803324BC[i].color.a = ResultFadeAlpha[0];
+    if (ActiveResultScreenType != 6) {
+        for (i = 0; ResultHeaderSprites[i].x != -1 && ResultHeaderSprites[i].y != -1; i++) {
+            if (ResultHeaderFades) {
+                ResultHeaderSprites[i].color.a = ResultFadeAlpha[0];
             }
-            DrawTexturedQuad(&lbl_803324BC[i]);
+            DrawTexturedQuad(&ResultHeaderSprites[i]);
         }
     }
-    switch (lbl_80691CC0) {
+    switch (ActiveResultScreenType) {
     case 0:
         DrawRaceResultsScreen();
         break;
@@ -802,7 +802,7 @@ void RaceResultsScreenInit(void) {
     s32 totalTimeMs;
 
     points = 0;
-    ResultSpriteTable = lbl_80332804;
+    ResultSpriteTable = RaceResultsSprites;
     for (i = 0; ResultSpriteTable[i].x != -1 && ResultSpriteTable[i].y != -1; i++) {
         ResultSpriteTable[i].flags = SPRITE_HIDDEN;
         ResultSpriteTable[i].color.a = 0xFF;
@@ -838,13 +838,13 @@ void RaceResultsScreenInit(void) {
     ResultSpriteTable[51 + CourseVariantFiles[CourseId][WeatherIndex].field4_0x3d].flags = 0;
     if (PasswordAcceptedOrDolphinMode == 0 && NewBestLapFlag && RaceContexts[0].raceFinished) {
         bestLap = 0;
-        lbl_80691CE8 = RaceContexts[0].lapTimes[0];
-        if (lbl_80691CE8 > RaceContexts[0].lapTimes[1]) {
-            lbl_80691CE8 = RaceContexts[0].lapTimes[1];
+        NewBestLapTimeMs = RaceContexts[0].lapTimes[0];
+        if (NewBestLapTimeMs > RaceContexts[0].lapTimes[1]) {
+            NewBestLapTimeMs = RaceContexts[0].lapTimes[1];
             bestLap = 1;
         }
-        if (lbl_80691CE8 > RaceContexts[0].lapTimes[2]) {
-            lbl_80691CE8 = RaceContexts[0].lapTimes[2];
+        if (NewBestLapTimeMs > RaceContexts[0].lapTimes[2]) {
+            NewBestLapTimeMs = RaceContexts[0].lapTimes[2];
             bestLap = 2;
         }
         ResultSpriteTable[40 + bestLap].flags ^= SPRITE_HIDDEN;
@@ -866,11 +866,11 @@ void RaceResultsScreenInit(void) {
         RaceContexts[0].curTotalTimeMs = 0;
         ResultSpriteTable[57].flags = 0;
         if (RaceContexts[0].currentLap > 0) {
-            ResultSpriteTable[57].x = lbl_8033520C[5 + RaceContexts[0].currentLap].x;
-            ResultSpriteTable[57].y = lbl_8033520C[5 + RaceContexts[0].currentLap].y;
+            ResultSpriteTable[57].x = RaceResultsTimePos[5 + RaceContexts[0].currentLap].x;
+            ResultSpriteTable[57].y = RaceResultsTimePos[5 + RaceContexts[0].currentLap].y;
         } else {
-            ResultSpriteTable[57].x = lbl_8033520C[6].x;
-            ResultSpriteTable[57].y = lbl_8033520C[6].y;
+            ResultSpriteTable[57].x = RaceResultsTimePos[6].x;
+            ResultSpriteTable[57].y = RaceResultsTimePos[6].y;
         }
     }
     if (RaceContexts[0].raceFinished && GameKind_80690fe6 == 0) {
@@ -910,20 +910,20 @@ void RaceResultsScreenInit(void) {
         }
     }
     if (CourseId != 0 || RaceContexts[0].raceFinished) {
-        if (lbl_80691CC8 < NumChampionshipRaces - 1) {
-            if (ChampionshipScore[0] + points >= ChampionshipQualifyingPoints[CourseDifficulty][lbl_80691CC8]) {
-                lbl_80691CCD = 1;
+        if (ResultRaceIndex < NumChampionshipRaces - 1) {
+            if (ChampionshipScore[0] + points >= ChampionshipQualifyingPoints[CourseDifficulty][ResultRaceIndex]) {
+                ResultQualified = 1;
             }
         } else if (ChampionshipWon == 1) {
-            lbl_80691CCD = 1;
+            ResultQualified = 1;
         }
     }
     if (NewBestTimeFlag && RaceContexts[0].raceFinished) {
         ResultSpriteTable[43].flags = 0;
     }
-    lbl_80690C6C = lbl_80690C4C;
-    lbl_80691CD8 = 0.0f;
-    lbl_80691CDC = 1.0f / 16;
+    HighlightPulseColor = HighlightPulseDim;
+    PulseT = 0.0f;
+    PulseStep = 1.0f / 16;
     ResultFadeAlpha[0] = -1;
     ResultInputDelayFrames = 60;
 }
@@ -1003,13 +1003,13 @@ void RaceResultsScreenUpdate(void) {
             }
         }
     }
-    t = 1.0f - lbl_80691CD8;
-    lbl_80690C6C.r = lbl_80690C4C.r * t + lbl_80690C50.r * lbl_80691CD8;
-    lbl_80690C6C.g = lbl_80690C4C.g * t + lbl_80690C50.g * lbl_80691CD8;
-    lbl_80690C6C.b = lbl_80690C4C.b * t + lbl_80690C50.b * lbl_80691CD8;
-    lbl_80691CD8 += lbl_80691CDC;
-    if (lbl_80691CD8 >= 1.0f || lbl_80691CD8 <= 0.0f) {
-        lbl_80691CDC = -lbl_80691CDC;
+    t = 1.0f - PulseT;
+    HighlightPulseColor.r = HighlightPulseDim.r * t + HighlightPulseBright.r * PulseT;
+    HighlightPulseColor.g = HighlightPulseDim.g * t + HighlightPulseBright.g * PulseT;
+    HighlightPulseColor.b = HighlightPulseDim.b * t + HighlightPulseBright.b * PulseT;
+    PulseT += PulseStep;
+    if (PulseT >= 1.0f || PulseT <= 0.0f) {
+        PulseStep = -PulseStep;
     }
     if (ResultFadeAlpha[0] >= 0) {
         if (ResultFadeAlpha[0] - 16 > 0) {
@@ -1022,7 +1022,7 @@ void RaceResultsScreenUpdate(void) {
     if (ResultInputDelayFrames > 0) {
         ResultInputDelayFrames--;
     }
-    ResultSpriteTable[57].color = lbl_80690C6C;
+    ResultSpriteTable[57].color = HighlightPulseColor;
 }
 
 void DrawRaceResultsScreen(void) {
@@ -1037,11 +1037,11 @@ void DrawRaceResultsScreen(void) {
 
     if (ResultFadeAlpha[0] < 0) {
         white = 0xFFFFFFFF;
-        dimColor = (lbl_80690C60.r << 24) | (lbl_80690C60.g << 16) | (lbl_80690C60.b << 8) | lbl_80690C60.a;
-        highlightColor = (lbl_80690C6C.r << 24) | (lbl_80690C6C.g << 16) | (lbl_80690C6C.b << 8) | 0xFF;
+        dimColor = (ResultTextColor.r << 24) | (ResultTextColor.g << 16) | (ResultTextColor.b << 8) | ResultTextColor.a;
+        highlightColor = (HighlightPulseColor.r << 24) | (HighlightPulseColor.g << 16) | (HighlightPulseColor.b << 8) | 0xFF;
     } else {
-        dimColor = (lbl_80690C60.r << 24) | (lbl_80690C60.g << 16) | (lbl_80690C60.b << 8) | ResultFadeAlpha[0];
-        highlightColor = (lbl_80690C6C.r << 24) | (lbl_80690C6C.g << 16) | (lbl_80690C6C.b << 8) | ResultFadeAlpha[0];
+        dimColor = (ResultTextColor.r << 24) | (ResultTextColor.g << 16) | (ResultTextColor.b << 8) | ResultFadeAlpha[0];
+        highlightColor = (HighlightPulseColor.r << 24) | (HighlightPulseColor.g << 16) | (HighlightPulseColor.b << 8) | ResultFadeAlpha[0];
         white = 0xFFFFFF00 | ResultFadeAlpha[0];
     }
     for (i = 0; ResultSpriteTable[i].x != -1 && ResultSpriteTable[i].y != -1; i++) {
@@ -1059,7 +1059,7 @@ void DrawRaceResultsScreen(void) {
         }
         if ((!RaceContexts[0].retireStatus || RaceContexts[0].currentLap != 0 || i != 0) &&
             (!RaceContexts[0].retireStatus || RaceContexts[0].currentLap - 1 != i)) {
-            FormatAndDrawRaceTime(lbl_8033520C[i].x, lbl_8033520C[i].y, RaceContexts[0].lapTimes[i], color, 1);
+            FormatAndDrawRaceTime(RaceResultsTimePos[i].x, RaceResultsTimePos[i].y, RaceContexts[0].lapTimes[i], color, 1);
         }
     }
     if (RaceContexts[0].raceFinished) {
@@ -1067,7 +1067,7 @@ void DrawRaceResultsScreen(void) {
     } else {
         color = dimColor;
     }
-    FormatAndDrawRaceTime(lbl_8033520C[3].x, lbl_8033520C[3].y, RaceContexts[0].curTotalTimeMs, color, 1);
+    FormatAndDrawRaceTime(RaceResultsTimePos[3].x, RaceResultsTimePos[3].y, RaceContexts[0].curTotalTimeMs, color, 1);
     if (CourseId != 0 || GameKind_80690fe6 != 0) {
         if (CourseDifficulty == 0) {
             bestTime = BestTimeRecordsNormal[CourseId][0];
@@ -1076,7 +1076,7 @@ void DrawRaceResultsScreen(void) {
         } else {
             bestTime = BestTimeRecordsExpert[CourseId][0];
         }
-        FormatAndDrawRaceTime(lbl_8033520C[5].x, lbl_8033520C[5].y, bestTime.timeMs, white, 0);
+        FormatAndDrawRaceTime(RaceResultsTimePos[5].x, RaceResultsTimePos[5].y, bestTime.timeMs, white, 0);
         if (CourseDifficulty == 0) {
             bestLap = BestLapRecordsNormal[CourseId];
         } else if (CourseDifficulty == 1) {
@@ -1084,9 +1084,9 @@ void DrawRaceResultsScreen(void) {
         } else {
             bestLap = BestLapRecordsExpert[CourseId];
         }
-        FormatAndDrawRaceTime(lbl_8033520C[4].x, lbl_8033520C[4].y, bestLap.timeMs, white, 0);
+        FormatAndDrawRaceTime(RaceResultsTimePos[4].x, RaceResultsTimePos[4].y, bestLap.timeMs, white, 0);
     }
-    if (lbl_80691CC0 == 5) {
+    if (ActiveResultScreenType == 5) {
         SaveConfirmPopupDraw(2);
     }
 }
@@ -1097,27 +1097,27 @@ void ChampionshipRaceResultsInit(void) {
     s32 i;
     SpriteDrawEntry* sprite;
 
-    lbl_80690C6C = lbl_80690C4C;
-    lbl_80691CD4 = lbl_80690C54;
-    lbl_80691CD8 = 0.0f;
-    lbl_80691CDC = 1.0f / 16;
-    lbl_80691CF4 = -1;
-    lbl_80691D00 = 0;
+    HighlightPulseColor = HighlightPulseDim;
+    PlayerPulseColor = PlayerPulseDim;
+    PulseT = 0.0f;
+    PulseStep = 1.0f / 16;
+    ResultAnimFrame = -1;
+    QualifyingPointsAlpha = 0;
     lbl_80691D18 = 0;
     lbl_80691D1C = 16;
     PlaySfx(0x28, 0x7F, 0xFF);
-    ResultSpriteTable = lbl_80333204;
-    lbl_80691CE4 = 60;
+    ResultSpriteTable = ChampionshipRaceResultsSprites;
+    PointsCountDelay = 60;
     ResultInputDelayFrames = 90;
     for (i = 0; i < NumCharactersInRace; i++) {
         if (i == 0) {
             if (RaceContexts[0].raceFinished) {
-                lbl_80659DD8[i] = ChampionshipPointsPerRank[RaceContexts[i].rank];
+                ChampionshipPointsToAdd[i] = ChampionshipPointsPerRank[RaceContexts[i].rank];
             } else {
-                lbl_80659DD8[i] = 0;
+                ChampionshipPointsToAdd[i] = 0;
             }
         } else {
-            lbl_80659DD8[i] = ChampionshipPointsPerRank[RaceContexts[i].rank];
+            ChampionshipPointsToAdd[i] = ChampionshipPointsPerRank[RaceContexts[i].rank];
         }
     }
     for (i = 0; i < NumCharactersInRace; i++) {
@@ -1126,20 +1126,20 @@ void ChampionshipRaceResultsInit(void) {
         ResultSpriteTable[i].color = white;
     }
     for (i = 0; i < NumCharactersInRace; i++) {
-        ResultSpriteTable[JetSkis[i].character].x = lbl_8033511C[RaceContexts[i].rank].x;
-        ResultSpriteTable[JetSkis[i].character].y = lbl_8033511C[RaceContexts[i].rank].y;
+        ResultSpriteTable[JetSkis[i].character].x = ChampionshipIconPosByPlace[RaceContexts[i].rank].x;
+        ResultSpriteTable[JetSkis[i].character].y = ChampionshipIconPosByPlace[RaceContexts[i].rank].y;
     }
     for (i = 0; i < NumCharactersInRace; i++) {
         ResultFadeAlpha[i] = -1;
     }
-    for (sprite = lbl_80332674; sprite->x != -1 && sprite->y != -1; sprite++) {
+    for (sprite = QualifyingPointsSprites; sprite->x != -1 && sprite->y != -1; sprite++) {
         sprite->flags = SPRITE_HIDDEN;
     }
     if (ChampionshipWon == 0) {
-        lbl_80332674[0].flags = 0;
-        lbl_80332674[1 + WeatherOrRaceIndex].flags = 0;
-        lbl_80332674[1 + WeatherOrRaceIndex].color = lbl_80690C64;
-        lbl_80332674[8].flags = 0;
+        QualifyingPointsSprites[0].flags = 0;
+        QualifyingPointsSprites[1 + WeatherOrRaceIndex].flags = 0;
+        QualifyingPointsSprites[1 + WeatherOrRaceIndex].color = QualifyingTextColor;
+        QualifyingPointsSprites[8].flags = 0;
         ResultShownQualifyingPoints = ChampionshipQualifyingPoints[CourseDifficulty][WeatherOrRaceIndex];
     }
 }
@@ -1151,56 +1151,56 @@ void ChampionshipStandingsInit(void) {
     SpriteDrawEntry* sprite;
 
     PAD_STACK(0x24);
-    lbl_80690C6C = lbl_80690C4C;
-    lbl_80691CD4 = lbl_80690C54;
-    lbl_80691CD8 = 0.0f;
-    lbl_80691CDC = 1.0f / 16;
-    lbl_80691CF4 = -1;
-    lbl_80691D00 = 0;
-    lbl_80691D04 = white;
+    HighlightPulseColor = HighlightPulseDim;
+    PlayerPulseColor = PlayerPulseDim;
+    PulseT = 0.0f;
+    PulseStep = 1.0f / 16;
+    ResultAnimFrame = -1;
+    QualifyingPointsAlpha = 0;
+    StandingsDimColor = white;
     ResultFadeAlpha[0] = -1;
     lbl_80691D18 = 0;
     lbl_80691D1C = 16;
     PlaySfx(0xD7, 0x7F, 0xFF);
-    ResultSpriteTable = lbl_80333614;
+    ResultSpriteTable = ChampionshipStandingsSprites;
     ResultInputDelayFrames = 90;
     for (i = 0; i < NumCharactersInRace; i++) {
         ResultSpriteTable[8 + i].color = white;
         ResultSpriteTable[16 + i].color = white;
     }
-    memcpy(lbl_80659D58, ChampionshipScore, sizeof(lbl_80659D58));
-    SortIntsDescending(lbl_80659D58, 8);
+    memcpy(StandingsSortedScores, ChampionshipScore, sizeof(StandingsSortedScores));
+    SortIntsDescending(StandingsSortedScores, 8);
     for (i = 0; i < NumCharactersInRace; i++) {
-        lbl_80659DF8[i] = 0;
+        StandingsPlaceByRacer[i] = 0;
         for (j = 0; j < NumCharactersInRace; j++) {
             if (i != j) {
                 if (ChampionshipScore[i] < ChampionshipScore[j]) {
-                    lbl_80659DF8[i]++;
+                    StandingsPlaceByRacer[i]++;
                 } else if (ChampionshipScore[i] == ChampionshipScore[j] && RaceContexts[i].rank > RaceContexts[j].rank) {
-                    lbl_80659DF8[i]++;
+                    StandingsPlaceByRacer[i]++;
                 }
             }
         }
     }
     for (i = 0; i < NumCharactersInRace; i++) {
-        ResultSpriteTable[JetSkis[i].character].x = lbl_8033511C[lbl_80659DF8[i]].x;
-        ResultSpriteTable[JetSkis[i].character].y = lbl_8033511C[lbl_80659DF8[i]].y;
+        ResultSpriteTable[JetSkis[i].character].x = ChampionshipIconPosByPlace[StandingsPlaceByRacer[i]].x;
+        ResultSpriteTable[JetSkis[i].character].y = ChampionshipIconPosByPlace[StandingsPlaceByRacer[i]].y;
         ResultSpriteTable[JetSkis[i].character].color = white;
-        CurChampionshipPlaceByRacer[i] = lbl_80659DF8[i];
+        CurChampionshipPlaceByRacer[i] = StandingsPlaceByRacer[i];
     }
-    lbl_80691CE0 = lbl_80659DF8[0];
-    for (sprite = lbl_80332674; sprite->x != -1 && sprite->y != -1; sprite++) {
+    PlayerStandingsPlace = StandingsPlaceByRacer[0];
+    for (sprite = QualifyingPointsSprites; sprite->x != -1 && sprite->y != -1; sprite++) {
         sprite->flags = SPRITE_HIDDEN;
     }
     if (ChampionshipWon == 0) {
-        lbl_80332674[0].flags = 0;
-        lbl_80332674[8].flags = 0;
+        QualifyingPointsSprites[0].flags = 0;
+        QualifyingPointsSprites[8].flags = 0;
         if (WeatherOrRaceIndex + 1 < NumCoursesForMode) {
-            lbl_80332674[2 + WeatherOrRaceIndex].flags = 0;
-            lbl_80332674[2 + WeatherOrRaceIndex].color = lbl_80690C64;
+            QualifyingPointsSprites[2 + WeatherOrRaceIndex].flags = 0;
+            QualifyingPointsSprites[2 + WeatherOrRaceIndex].color = QualifyingTextColor;
         } else {
-            lbl_80332674[7].flags = 0;
-            lbl_80332674[7].color = lbl_80690C64;
+            QualifyingPointsSprites[7].flags = 0;
+            QualifyingPointsSprites[7].color = QualifyingTextColor;
         }
         ResultShownQualifyingPoints = ChampionshipQualifyingPoints[CourseDifficulty][WeatherOrRaceIndex + 1];
     }
@@ -1212,8 +1212,8 @@ void ChampionshipResultsUpdate(void) {
 
     PAD_STACK(8);
     if ((ButtonDownBitfield[0] & PAD_BUTTON_A) && ResultFadeAlpha[0] == -1 && ResultInputDelayFrames == 0) {
-        if (lbl_80691CC0 == 1) {
-            if (lbl_80691CCD) {
+        if (ActiveResultScreenType == 1) {
+            if (ResultQualified) {
                 PlaySfx(0x29, 0x7F, 0xFF);
             } else {
                 PlaySfx(0x2A, 0x7F, 0xFF);
@@ -1222,10 +1222,10 @@ void ChampionshipResultsUpdate(void) {
                 ResultFadeAlpha[i] = (7 - i) * 64 + 255;
             }
             for (i = 0; i < NumCharactersInRace; i++) {
-                ChampionshipScore[i] += lbl_80659DD8[i];
-                lbl_80659DD8[i] = 0;
+                ChampionshipScore[i] += ChampionshipPointsToAdd[i];
+                ChampionshipPointsToAdd[i] = 0;
             }
-        } else if (lbl_80691CC0 == 2) {
+        } else if (ActiveResultScreenType == 2) {
             if (ChampionshipWon == 1 || WeatherOrRaceIndex + 1 >= NumCoursesForMode) {
                 if (PasswordAcceptedOrDolphinMode) {
                     if (!(ScreenTransitionFlags & 0x40000000)) {
@@ -1248,7 +1248,7 @@ void ChampionshipResultsUpdate(void) {
                             PlaySfx(0xD8, 0x7F, 0x40);
                         }
                     }
-                    lbl_80691D08 = 1;
+                    ChampionshipOver = 1;
                     NextResultScreenType = 9;
                     ResultFadeAlpha[0] = 255;
                     lbl_80691D1C = -16;
@@ -1278,30 +1278,30 @@ void ChampionshipResultsUpdate(void) {
                             PlaySfx(0xD8, 0x7F, 0x40);
                         }
                     }
-                    lbl_80691D08 = 1;
+                    ChampionshipOver = 1;
                     NextResultScreenType = 9;
                     ResultFadeAlpha[0] = 255;
                     lbl_80691D1C = -16;
-                    lbl_80691D0C = PasswordAcceptedOrDolphinMode ? 0 : 1;
+                    ResultHeaderFades = PasswordAcceptedOrDolphinMode ? 0 : 1;
                 }
             }
         }
     }
-    t = 1.0f - lbl_80691CD8;
-    lbl_80690C6C.r = lbl_80690C4C.r * t + lbl_80690C50.r * lbl_80691CD8;
-    lbl_80690C6C.g = lbl_80690C4C.g * t + lbl_80690C50.g * lbl_80691CD8;
-    lbl_80690C6C.b = lbl_80690C4C.b * t + lbl_80690C50.b * lbl_80691CD8;
-    lbl_80691CD4.r = lbl_80690C54.r * t + lbl_80690C58.r * lbl_80691CD8;
-    lbl_80691CD4.g = lbl_80690C54.g * t + lbl_80690C58.g * lbl_80691CD8;
-    lbl_80691CD4.b = lbl_80690C54.b * t + lbl_80690C58.b * lbl_80691CD8;
-    lbl_80691CD8 += lbl_80691CDC;
-    if (lbl_80691CD8 >= 1.0f || lbl_80691CD8 <= 0.0f) {
-        lbl_80691CDC = -lbl_80691CDC;
+    t = 1.0f - PulseT;
+    HighlightPulseColor.r = HighlightPulseDim.r * t + HighlightPulseBright.r * PulseT;
+    HighlightPulseColor.g = HighlightPulseDim.g * t + HighlightPulseBright.g * PulseT;
+    HighlightPulseColor.b = HighlightPulseDim.b * t + HighlightPulseBright.b * PulseT;
+    PlayerPulseColor.r = PlayerPulseDim.r * t + PlayerPulseBright.r * PulseT;
+    PlayerPulseColor.g = PlayerPulseDim.g * t + PlayerPulseBright.g * PulseT;
+    PlayerPulseColor.b = PlayerPulseDim.b * t + PlayerPulseBright.b * PulseT;
+    PulseT += PulseStep;
+    if (PulseT >= 1.0f || PulseT <= 0.0f) {
+        PulseStep = -PulseStep;
     }
-    if (lbl_80691CC0 == 1) {
-        ResultSpriteTable[8 + RaceContexts[0].rank].color = lbl_80690C6C;
-        ResultSpriteTable[16 + RaceContexts[0].rank].color = lbl_80690C6C;
-        ResultSpriteTable[JetSkis[0].character].color = lbl_80691CD4;
+    if (ActiveResultScreenType == 1) {
+        ResultSpriteTable[8 + RaceContexts[0].rank].color = HighlightPulseColor;
+        ResultSpriteTable[16 + RaceContexts[0].rank].color = HighlightPulseColor;
+        ResultSpriteTable[JetSkis[0].character].color = PlayerPulseColor;
         for (i = 0; i < NumCharactersInRace; i++) {
             if (ResultFadeAlpha[i] > 0) {
                 if (ResultFadeAlpha[i] - 16 > 0) {
@@ -1314,18 +1314,18 @@ void ChampionshipResultsUpdate(void) {
                 }
             }
         }
-        if (lbl_80691CE4 == 0) {
+        if (PointsCountDelay == 0) {
             for (i = 0; i < NumCharactersInRace; i++) {
-                if (lbl_80659DD8[i] > 0 && (GameStateFrameCounter & 1)) {
+                if (ChampionshipPointsToAdd[i] > 0 && (GameStateFrameCounter & 1)) {
                     if (RaceContexts[i].rank == 0) {
                         PlaySfx(0xAE, 0x7F, 0x40);
                     }
                     ChampionshipScore[i]++;
-                    lbl_80659DD8[i]--;
+                    ChampionshipPointsToAdd[i]--;
                 }
             }
         } else {
-            lbl_80691CE4--;
+            PointsCountDelay--;
         }
     } else {
         if (ResultFadeAlpha[0] > 0) {
@@ -1336,22 +1336,22 @@ void ChampionshipResultsUpdate(void) {
                 ResultScreenType = NextResultScreenType;
             }
         }
-        if (lbl_80691CF4 >= lbl_80335254[7] + 18) {
-            if (lbl_80691D04.r - 8 > lbl_80690C68.r) {
-                lbl_80691D04.r -= 8;
-                lbl_80691D04.g -= 8;
-                lbl_80691D04.b -= 8;
+        if (ResultAnimFrame >= ResultRowStartFrame[7] + 18) {
+            if (StandingsDimColor.r - 8 > StandingsDimTarget.r) {
+                StandingsDimColor.r -= 8;
+                StandingsDimColor.g -= 8;
+                StandingsDimColor.b -= 8;
             } else {
-                lbl_80691D04 = lbl_80690C68;
+                StandingsDimColor = StandingsDimTarget;
             }
         }
     }
-    lbl_80691CF4++;
-    if (lbl_80691CF4 >= lbl_80335254[3] + 18) {
-        if (lbl_80691D00 + 16 < 255) {
-            lbl_80691D00 += 16;
+    ResultAnimFrame++;
+    if (ResultAnimFrame >= ResultRowStartFrame[3] + 18) {
+        if (QualifyingPointsAlpha + 16 < 255) {
+            QualifyingPointsAlpha += 16;
         } else {
-            lbl_80691D00 = 255;
+            QualifyingPointsAlpha = 255;
         }
     }
     if (lbl_80691D1C > 0) {
@@ -1394,7 +1394,7 @@ void DrawChampionshipResultsScreen(void) {
     PAD_STACK(4);
 
     digit[1] = '\0';
-    highlightColor = (lbl_80690C6C.r << 24) | (lbl_80690C6C.g << 16) | (lbl_80690C6C.b << 8) | 0xFF;
+    highlightColor = (HighlightPulseColor.r << 24) | (HighlightPulseColor.g << 16) | (HighlightPulseColor.b << 8) | 0xFF;
     for (i = 0; i < NumCharactersInRace; i++) {
         Setup2DUIRendering();
         if (ResultFadeAlpha[RaceContexts[i].rank] >= 0) {
@@ -1406,16 +1406,16 @@ void DrawChampionshipResultsScreen(void) {
             tevColor.a = alpha;
             refraction = (255.0f - tevColor.a) / 255.0f;
         }
-        frame = lbl_80691CF4 - lbl_80335254[RaceContexts[i].rank];
+        frame = ResultAnimFrame - ResultRowStartFrame[RaceContexts[i].rank];
         if (frame < 0) {
-            offset = lbl_80335230[0];
+            offset = ResultRowSlideX[0];
         } else if (frame >= 18) {
-            offset = lbl_80335230[17];
+            offset = ResultRowSlideX[17];
         } else {
-            offset = lbl_80335230[frame];
+            offset = ResultRowSlideX[frame];
         }
         MTXTrans(trans, offset, 0.0f, 0.0f);
-        PSMTXConcat(lbl_80658BD0, trans, mtx);
+        PSMTXConcat(TutorialPosMtx, trans, mtx);
         GXLoadPosMtxImm(mtx, GX_PNMTX0);
         if (ResultFadeAlpha[RaceContexts[i].rank] < 0) {
             DrawTexturedQuad(&ResultSpriteTable[JetSkis[i].character]);
@@ -1452,20 +1452,20 @@ void DrawChampionshipResultsScreen(void) {
         rank = RaceContexts[i].rank;
         if (str[0] != '0') {
             digit[0] = str[0];
-            DrawText(lbl_8033513C[rank].tensX, lbl_8033513C[rank].y, color, digit);
+            DrawText(ChampionshipScoreDigitPos[rank].tensX, ChampionshipScoreDigitPos[rank].y, color, digit);
         }
         digit[0] = str[1];
-        DrawText(lbl_8033513C[rank].unitsX, lbl_8033513C[rank].y, color, digit);
+        DrawText(ChampionshipScoreDigitPos[rank].unitsX, ChampionshipScoreDigitPos[rank].y, color, digit);
         SetFont(4);
         sprintf(str, "+");
-        DrawText(lbl_8033519C[rank].x, lbl_8033519C[rank].y, color, str);
-        sprintf(str, "%.2d", lbl_80659DD8[i]);
+        DrawText(ChampionshipPlusSignPos[rank].x, ChampionshipPlusSignPos[rank].y, color, str);
+        sprintf(str, "%.2d", ChampionshipPointsToAdd[i]);
         if (str[0] != '0') {
             digit[0] = str[0];
-            DrawText(lbl_8033516C[rank].tensX, lbl_8033516C[rank].y, color, digit);
+            DrawText(ChampionshipPointsDigitPos[rank].tensX, ChampionshipPointsDigitPos[rank].y, color, digit);
         }
         digit[0] = str[1];
-        DrawText(lbl_8033516C[rank].unitsX, lbl_8033516C[rank].y, color, digit);
+        DrawText(ChampionshipPointsDigitPos[rank].unitsX, ChampionshipPointsDigitPos[rank].y, color, digit);
     }
     Setup2DUIRendering();
     if (ResultFadeAlpha[0] >= 0 && ResultFadeAlpha[0] <= 255) {
@@ -1508,36 +1508,36 @@ void DrawChampionshipResultsVariant(void) {
     digit[1] = '\0';
     if (ResultFadeAlpha[0] < 0) {
         whiteColor = 0xFFFFFFFF;
-        highlightColor = (lbl_80690C6C.r << 24) | (lbl_80690C6C.g << 16) | (lbl_80690C6C.b << 8) | 0xFF;
-        grayColor = (lbl_80691D04.r << 24) | (lbl_80691D04.g << 16) | (lbl_80691D04.b << 8) | lbl_80691D04.a;
+        highlightColor = (HighlightPulseColor.r << 24) | (HighlightPulseColor.g << 16) | (HighlightPulseColor.b << 8) | 0xFF;
+        grayColor = (StandingsDimColor.r << 24) | (StandingsDimColor.g << 16) | (StandingsDimColor.b << 8) | StandingsDimColor.a;
     } else {
-        highlightColor = (lbl_80690C6C.r << 24) | (lbl_80690C6C.g << 16) | (lbl_80690C6C.b << 8) | ResultFadeAlpha[0];
+        highlightColor = (HighlightPulseColor.r << 24) | (HighlightPulseColor.g << 16) | (HighlightPulseColor.b << 8) | ResultFadeAlpha[0];
         whiteColor = 0xFFFFFF00 | ResultFadeAlpha[0];
-        grayColor = (lbl_80691D04.r << 24) | (lbl_80691D04.g << 16) | (lbl_80691D04.b << 8) | ResultFadeAlpha[0];
+        grayColor = (StandingsDimColor.r << 24) | (StandingsDimColor.g << 16) | (StandingsDimColor.b << 8) | ResultFadeAlpha[0];
     }
     for (i = 0; i < NumCharactersInRace; i++) {
-        if (lbl_80691CF4 <= lbl_80335254[lbl_80659DF8[i]]) {
-            offset = lbl_80335230[0];
+        if (ResultAnimFrame <= ResultRowStartFrame[StandingsPlaceByRacer[i]]) {
+            offset = ResultRowSlideX[0];
         } else {
-            frame = lbl_80691CF4 - lbl_80335254[lbl_80659DF8[i]];
+            frame = ResultAnimFrame - ResultRowStartFrame[StandingsPlaceByRacer[i]];
             if (frame >= 18) {
                 frame = 17;
             }
-            offset = lbl_80335230[frame];
+            offset = ResultRowSlideX[frame];
             if (frame < 17) {
                 SetupWaveBGPerspective();
                 WaveBG_AddRippleRect(offset + ResultSpriteTable[JetSkis[i].character].x,
-                                     ResultSpriteTable[JetSkis[i].character].y, lbl_80335230[frame - 1] - offset,
+                                     ResultSpriteTable[JetSkis[i].character].y, ResultRowSlideX[frame - 1] - offset,
                                      38, 100);
                 Setup2DUIRendering();
             }
         }
         if (i == 0) {
-            color = lbl_80691CD4;
+            color = PlayerPulseColor;
         } else if (CurChampionshipPlaceByRacer[i] < 3) {
             color = white;
         } else {
-            color = lbl_80691D04;
+            color = StandingsDimColor;
         }
         index = JetSkis[i].character;
         x = ResultSpriteTable[index].x;
@@ -1552,21 +1552,21 @@ void DrawChampionshipResultsVariant(void) {
         ResultSpriteTable[index].x = x;
         index = CurChampionshipPlaceByRacer[i] + 8;
         if (i == 0) {
-            ResultSpriteTable[index].color = lbl_80690C6C;
+            ResultSpriteTable[index].color = HighlightPulseColor;
         } else {
             ResultSpriteTable[index].color = color;
         }
-        ResultSpriteTable[index].x = offset + lbl_803351BC[lbl_80659DF8[i]].x;
-        ResultSpriteTable[index].y = lbl_803351BC[lbl_80659DF8[i]].y;
+        ResultSpriteTable[index].x = offset + StandingsPlaceSpritePos[StandingsPlaceByRacer[i]].x;
+        ResultSpriteTable[index].y = StandingsPlaceSpritePos[StandingsPlaceByRacer[i]].y;
         if (ResultFadeAlpha[0] >= 0) {
             ResultSpriteTable[index].color.a = ResultFadeAlpha[0];
         } else {
             ResultSpriteTable[index].color.a = 0xFF;
         }
         DrawTexturedQuad(&ResultSpriteTable[index]);
-        index = lbl_80659DF8[i] + 16;
+        index = StandingsPlaceByRacer[i] + 16;
         if (i == 0) {
-            ResultSpriteTable[index].color = lbl_80690C6C;
+            ResultSpriteTable[index].color = HighlightPulseColor;
         } else {
             ResultSpriteTable[index].color = color;
         }
@@ -1584,32 +1584,32 @@ void DrawChampionshipResultsVariant(void) {
     DrawTexturedQuad(&ResultSpriteTable[24]);
     SetFont(4);
     for (i = 0; i < NumCharactersInRace; i++) {
-        if (lbl_80691CF4 < lbl_80335254[i]) {
-            offset = lbl_80335230[0];
+        if (ResultAnimFrame < ResultRowStartFrame[i]) {
+            offset = ResultRowSlideX[0];
         } else {
-            frame = lbl_80691CF4 - lbl_80335254[i];
+            frame = ResultAnimFrame - ResultRowStartFrame[i];
             if (frame >= 18) {
                 frame = 17;
             }
-            offset = lbl_80335230[frame];
+            offset = ResultRowSlideX[frame];
         }
         textColor = whiteColor;
         spriteColor = ResultSpriteTable[16 + i].color;
-        if (spriteColor.r == lbl_80691D04.r && spriteColor.g == lbl_80691D04.g && spriteColor.b == lbl_80691D04.b) {
+        if (spriteColor.r == StandingsDimColor.r && spriteColor.g == StandingsDimColor.g && spriteColor.b == StandingsDimColor.b) {
             textColor = grayColor;
         }
-        if (i == lbl_80691CE0) {
+        if (i == PlayerStandingsPlace) {
             textColor = highlightColor;
         }
-        sprintf(str, "%.2d", lbl_80659D58[i]);
+        sprintf(str, "%.2d", StandingsSortedScores[i]);
         if (str[0] != '0') {
             digit[0] = str[0];
-            DrawText(offset + lbl_803351DC[i].tensX, lbl_803351DC[i].y, textColor, digit);
+            DrawText(offset + StandingsScoreDigitPos[i].tensX, StandingsScoreDigitPos[i].y, textColor, digit);
         }
         digit[0] = str[1];
-        DrawText(offset + lbl_803351DC[i].unitsX, lbl_803351DC[i].y, textColor, digit);
+        DrawText(offset + StandingsScoreDigitPos[i].unitsX, StandingsScoreDigitPos[i].y, textColor, digit);
     }
-    if (ChampionshipScore[0] >= ChampionshipQualifyingPoints[CourseDifficulty][lbl_80691CC8] &&
+    if (ChampionshipScore[0] >= ChampionshipQualifyingPoints[CourseDifficulty][ResultRaceIndex] &&
         WeatherOrRaceIndex + 2 < NumCoursesForMode) {
         DrawChampionshipResultsAndQualifyingPoints();
     }
@@ -1623,30 +1623,30 @@ void DrawChampionshipResultsAndQualifyingPoints(void) {
 
     digit[1] = '\0';
     Setup2DUIRendering();
-    for (sprite = lbl_80332674; sprite->x != -1 && sprite->y != -1; sprite++) {
+    for (sprite = QualifyingPointsSprites; sprite->x != -1 && sprite->y != -1; sprite++) {
         if (ResultFadeAlpha[0] >= 0 && ResultFadeAlpha[0] <= 255) {
             sprite->color.a = ResultFadeAlpha[0];
         } else {
-            sprite->color.a = lbl_80691D00;
+            sprite->color.a = QualifyingPointsAlpha;
         }
         DrawTexturedQuad(sprite);
     }
     if (ChampionshipWon == 0) {
         SetFont(4);
         if (ResultFadeAlpha[0] >= 0 && ResultFadeAlpha[0] <= 255) {
-            color = (lbl_80690C64.r << 24) | (lbl_80690C64.g << 16) | (lbl_80690C64.b << 8) | ResultFadeAlpha[0];
+            color = (QualifyingTextColor.r << 24) | (QualifyingTextColor.g << 16) | (QualifyingTextColor.b << 8) | ResultFadeAlpha[0];
         } else {
-            color = (lbl_80690C64.r << 24) | (lbl_80690C64.g << 16) | (lbl_80690C64.b << 8) | lbl_80691D00;
+            color = (QualifyingTextColor.r << 24) | (QualifyingTextColor.g << 16) | (QualifyingTextColor.b << 8) | QualifyingPointsAlpha;
         }
         sprintf(str, "%.2d", ResultShownQualifyingPoints);
         if (str[0] != '0') {
             digit[0] = str[0];
-            DrawText(lbl_803352E8[0].x, lbl_803352E8[0].y, color, digit);
+            DrawText(QualifyingPointsDigitPos[0].x, QualifyingPointsDigitPos[0].y, color, digit);
             digit[0] = str[1];
-            DrawText(lbl_803352E8[1].x, lbl_803352E8[1].y, color, digit);
+            DrawText(QualifyingPointsDigitPos[1].x, QualifyingPointsDigitPos[1].y, color, digit);
         } else {
             digit[0] = str[1];
-            DrawText(lbl_803352E8[2].x, lbl_803352E8[2].y, color, digit);
+            DrawText(QualifyingPointsDigitPos[2].x, QualifyingPointsDigitPos[2].y, color, digit);
         }
     }
 }
@@ -1656,13 +1656,13 @@ void StuntResultsScreenInit(void) {
     s32 i;
 
     PAD_STACK(8);
-    ResultSpriteTable = lbl_80332804;
+    ResultSpriteTable = RaceResultsSprites;
     for (i = 0; ResultSpriteTable[i].x != -1 && ResultSpriteTable[i].y != -1; i++) {
         ResultSpriteTable[i].flags = SPRITE_HIDDEN;
         ResultSpriteTable[i].color.a = 0xFF;
     }
     if (RaceContexts[0].raceFinished) {
-        lbl_80691CCD = 1;
+        ResultQualified = 1;
     }
     ResultSpriteTable[49].flags = 0;
     ResultSpriteTable[0].flags = 0;
@@ -1671,13 +1671,13 @@ void StuntResultsScreenInit(void) {
     ResultSpriteTable[50].flags = 0;
     ResultSpriteTable[39].flags = 0;
     ResultSpriteTable[61].color = white;
-    lbl_80659D78[0][0] = 0;
+    DisplayedStuntScores[0][0] = 0;
     ResultSpriteTable[58].flags = 0;
-    lbl_80659D78[0][1] = 0;
+    DisplayedStuntScores[0][1] = 0;
     ResultSpriteTable[59].flags = 0;
-    lbl_80659D78[0][2] = 0;
+    DisplayedStuntScores[0][2] = 0;
     ResultSpriteTable[60].flags = 0;
-    lbl_80659D78[0][3] = 0;
+    DisplayedStuntScores[0][3] = 0;
     ResultSpriteTable[61].flags = 0;
     ResultFadeAlpha[0] = -1;
     if (RaceContexts[0].retireStatus) {
@@ -1685,9 +1685,9 @@ void StuntResultsScreenInit(void) {
     } else {
         PasswordScore = StuntModeScorePlayer1[0];
     }
-    lbl_80690C6C = lbl_80690C4C;
-    lbl_80691CD8 = 0.0f;
-    lbl_80691CDC = 1.0f / 16;
+    HighlightPulseColor = HighlightPulseDim;
+    PulseT = 0.0f;
+    PulseStep = 1.0f / 16;
     ResultFadeAlpha[0] = -1;
     if (RaceContexts[0].retireStatus) {
         StuntModeRingScorePlayer1[0] = 0;
@@ -1702,12 +1702,12 @@ void StuntResultsScreenUpdate(void) {
 
     PAD_STACK(8);
     if ((ButtonDownBitfield[0] & PAD_BUTTON_A) && ResultFadeAlpha[0] == -1 && !(ScreenTransitionFlags & 0x80000000)) {
-        if (lbl_80659D78[0][3] != StuntModeScorePlayer1[0]) {
-            lbl_80659D78[0][0] = StuntModeRingScorePlayer1[0];
-            lbl_80659D78[0][1] = StuntModeStuntScorePlayer1[0];
-            lbl_80659D78[0][2] = StuntModeTimeScorePlayer1[0];
-            lbl_80659D78[0][3] = StuntModeScorePlayer1[0];
-            if (lbl_806915F0 >= 0 && RaceContexts[0].raceFinished && CourseId != 0) {
+        if (DisplayedStuntScores[0][3] != StuntModeScorePlayer1[0]) {
+            DisplayedStuntScores[0][0] = StuntModeRingScorePlayer1[0];
+            DisplayedStuntScores[0][1] = StuntModeStuntScorePlayer1[0];
+            DisplayedStuntScores[0][2] = StuntModeTimeScorePlayer1[0];
+            DisplayedStuntScores[0][3] = StuntModeScorePlayer1[0];
+            if (NewStuntRecordRank >= 0 && RaceContexts[0].raceFinished && CourseId != 0) {
                 if (ResultSpriteTable[43].flags != 0) {
                     PlaySfx(0xD1, 0x7F, 0x40);
                 }
@@ -1731,7 +1731,7 @@ void StuntResultsScreenUpdate(void) {
             PlaySfx(0x18, 0x7F, 0x40);
             NextResultScreenType = PasswordScore != 0 ? 4 : 10;
             ResultFadeAlpha[0] = 255;
-        } else if (lbl_806915F0 >= 0 && RaceContexts[0].raceFinished) {
+        } else if (NewStuntRecordRank >= 0 && RaceContexts[0].raceFinished) {
             PlaySfx(0x18, 0x7F, 0x40);
             NextResultScreenType = 4;
             ResultFadeAlpha[0] = 255;
@@ -1747,33 +1747,33 @@ void StuntResultsScreenUpdate(void) {
         }
     }
     if (RaceContexts[0].raceFinished) {
-        if (lbl_80659D78[0][0] != StuntModeRingScorePlayer1[0]) {
-            lbl_80659D78[0][0] += 51;
-            if (lbl_80659D78[0][0] > StuntModeRingScorePlayer1[0]) {
-                lbl_80659D78[0][0] = StuntModeRingScorePlayer1[0];
+        if (DisplayedStuntScores[0][0] != StuntModeRingScorePlayer1[0]) {
+            DisplayedStuntScores[0][0] += 51;
+            if (DisplayedStuntScores[0][0] > StuntModeRingScorePlayer1[0]) {
+                DisplayedStuntScores[0][0] = StuntModeRingScorePlayer1[0];
             } else {
                 PlaySfx(0xCA, 0x7F, 0x40);
             }
-        } else if (lbl_80659D78[0][1] != StuntModeStuntScorePlayer1[0]) {
-            lbl_80659D78[0][1] += 51;
-            if (lbl_80659D78[0][1] > StuntModeStuntScorePlayer1[0]) {
-                lbl_80659D78[0][1] = StuntModeStuntScorePlayer1[0];
+        } else if (DisplayedStuntScores[0][1] != StuntModeStuntScorePlayer1[0]) {
+            DisplayedStuntScores[0][1] += 51;
+            if (DisplayedStuntScores[0][1] > StuntModeStuntScorePlayer1[0]) {
+                DisplayedStuntScores[0][1] = StuntModeStuntScorePlayer1[0];
             } else {
                 PlaySfx(0xCA, 0x7F, 0x40);
             }
-        } else if (lbl_80659D78[0][2] != StuntModeTimeScorePlayer1[0]) {
-            lbl_80659D78[0][2] += 51;
-            if (lbl_80659D78[0][2] > StuntModeTimeScorePlayer1[0]) {
-                lbl_80659D78[0][2] = StuntModeTimeScorePlayer1[0];
+        } else if (DisplayedStuntScores[0][2] != StuntModeTimeScorePlayer1[0]) {
+            DisplayedStuntScores[0][2] += 51;
+            if (DisplayedStuntScores[0][2] > StuntModeTimeScorePlayer1[0]) {
+                DisplayedStuntScores[0][2] = StuntModeTimeScorePlayer1[0];
             } else {
                 PlaySfx(0xCA, 0x7F, 0x40);
             }
         }
-        if (lbl_80659D78[0][3] != StuntModeScorePlayer1[0]) {
-            lbl_80659D78[0][3] += 51;
-            if (lbl_80659D78[0][3] >= StuntModeScorePlayer1[0]) {
-                lbl_80659D78[0][3] = StuntModeScorePlayer1[0];
-                if (lbl_806915F0 >= 0 && RaceContexts[0].raceFinished) {
+        if (DisplayedStuntScores[0][3] != StuntModeScorePlayer1[0]) {
+            DisplayedStuntScores[0][3] += 51;
+            if (DisplayedStuntScores[0][3] >= StuntModeScorePlayer1[0]) {
+                DisplayedStuntScores[0][3] = StuntModeScorePlayer1[0];
+                if (NewStuntRecordRank >= 0 && RaceContexts[0].raceFinished) {
                     if (ResultSpriteTable[43].flags != 0) {
                         PlaySfx(0xD1, 0x7F, 0x40);
                     }
@@ -1784,13 +1784,13 @@ void StuntResultsScreenUpdate(void) {
             }
         }
     }
-    t = 1.0f - lbl_80691CD8;
-    lbl_80690C6C.r = lbl_80690C4C.r * t + lbl_80690C50.r * lbl_80691CD8;
-    lbl_80690C6C.g = lbl_80690C4C.g * t + lbl_80690C50.g * lbl_80691CD8;
-    lbl_80690C6C.b = lbl_80690C4C.b * t + lbl_80690C50.b * lbl_80691CD8;
-    lbl_80691CD8 += lbl_80691CDC;
-    if (lbl_80691CD8 >= 1.0f || lbl_80691CD8 <= 0.0f) {
-        lbl_80691CDC = -lbl_80691CDC;
+    t = 1.0f - PulseT;
+    HighlightPulseColor.r = HighlightPulseDim.r * t + HighlightPulseBright.r * PulseT;
+    HighlightPulseColor.g = HighlightPulseDim.g * t + HighlightPulseBright.g * PulseT;
+    HighlightPulseColor.b = HighlightPulseDim.b * t + HighlightPulseBright.b * PulseT;
+    PulseT += PulseStep;
+    if (PulseT >= 1.0f || PulseT <= 0.0f) {
+        PulseStep = -PulseStep;
     }
     if (ResultFadeAlpha[0] >= 0) {
         if (ResultFadeAlpha[0] - 16 > 0) {
@@ -1801,7 +1801,7 @@ void StuntResultsScreenUpdate(void) {
         }
     }
     if (ResultSpriteTable[43].flags == 0) {
-        ResultSpriteTable[61].color = lbl_80690C6C;
+        ResultSpriteTable[61].color = HighlightPulseColor;
     }
 }
 
@@ -1818,41 +1818,41 @@ void DrawStuntResultsScreen(void) {
     }
     SetFont(8);
     if (ResultFadeAlpha[0] >= 0) {
-        color = (lbl_80690C60.r << 24) | (lbl_80690C60.g << 16) | (lbl_80690C60.b << 8) | ResultFadeAlpha[0];
+        color = (ResultTextColor.r << 24) | (ResultTextColor.g << 16) | (ResultTextColor.b << 8) | ResultFadeAlpha[0];
     } else {
-        color = (lbl_80690C60.r << 24) | (lbl_80690C60.g << 16) | (lbl_80690C60.b << 8) | 0xFF;
+        color = (ResultTextColor.r << 24) | (ResultTextColor.g << 16) | (ResultTextColor.b << 8) | 0xFF;
     }
     if (RaceContexts[0].raceFinished) {
-        sprintf(str, "%d", lbl_80659D78[0][0]);
+        sprintf(str, "%d", DisplayedStuntScores[0][0]);
     } else {
         sprintf(str, "0");
     }
-    DrawTextRightAligned(lbl_80335420[0].x, lbl_80335420[0].y, color, str);
+    DrawTextRightAligned(StuntScoreTextPos[0].x, StuntScoreTextPos[0].y, color, str);
     if (RaceContexts[0].raceFinished) {
-        sprintf(str, "%d", lbl_80659D78[0][1]);
+        sprintf(str, "%d", DisplayedStuntScores[0][1]);
     } else {
         sprintf(str, "0");
     }
-    DrawTextRightAligned(lbl_80335420[1].x, lbl_80335420[1].y, color, str);
+    DrawTextRightAligned(StuntScoreTextPos[1].x, StuntScoreTextPos[1].y, color, str);
     if (RaceContexts[0].raceFinished) {
-        sprintf(str, "%d", lbl_80659D78[0][2]);
+        sprintf(str, "%d", DisplayedStuntScores[0][2]);
     } else {
         sprintf(str, "0");
     }
-    DrawTextRightAligned(lbl_80335420[2].x, lbl_80335420[2].y, color, str);
+    DrawTextRightAligned(StuntScoreTextPos[2].x, StuntScoreTextPos[2].y, color, str);
     if (ResultFadeAlpha[0] >= 0) {
-        color = (lbl_80690C6C.r << 24) | (lbl_80690C6C.g << 16) | (lbl_80690C6C.b << 8) | ResultFadeAlpha[0];
+        color = (HighlightPulseColor.r << 24) | (HighlightPulseColor.g << 16) | (HighlightPulseColor.b << 8) | ResultFadeAlpha[0];
     } else if (ResultSpriteTable[43].flags == 0) {
-        color = (lbl_80690C6C.r << 24) | (lbl_80690C6C.g << 16) | (lbl_80690C6C.b << 8) | 0xFF;
+        color = (HighlightPulseColor.r << 24) | (HighlightPulseColor.g << 16) | (HighlightPulseColor.b << 8) | 0xFF;
     } else {
-        color = (lbl_80690C60.r << 24) | (lbl_80690C60.g << 16) | (lbl_80690C60.b << 8) | 0xFF;
+        color = (ResultTextColor.r << 24) | (ResultTextColor.g << 16) | (ResultTextColor.b << 8) | 0xFF;
     }
     if (RaceContexts[0].raceFinished) {
-        sprintf(str, "%d", lbl_80659D78[0][3]);
+        sprintf(str, "%d", DisplayedStuntScores[0][3]);
     } else {
         sprintf(str, "0");
     }
-    DrawTextRightAligned(lbl_80335420[3].x, lbl_80335420[3].y, color, str);
+    DrawTextRightAligned(StuntScoreTextPos[3].x, StuntScoreTextPos[3].y, color, str);
 }
 
 void SaveGhostScreenUpdate(void) {
@@ -1861,17 +1861,17 @@ void SaveGhostScreenUpdate(void) {
         return;
     }
     if (SaveConfirmPopupAnswer[0] == 0 || SaveConfirmPopupAnswer[0] == 1) {
-        lbl_80691CD0 = SaveConfirmPopupAnswer[0] ? 1 : 0;
+        GhostSaveAccepted = SaveConfirmPopupAnswer[0] ? 1 : 0;
         SaveConfirmPopupAnswer[0] = 2;
-        GhostDataFinished = lbl_80691CD0 == 1;
+        GhostDataFinished = GhostSaveAccepted == 1;
         KeepRecordedGhostAsLoadedGhost();
-        if (lbl_80691CD0 == 1) {
+        if (GhostSaveAccepted == 1) {
             SaveGhostToCard();
         }
         if (NewBestTimeFlag || NewBestLapFlag) {
             NextResultScreenType = 4;
             ResultFadeAlpha[0] = 255;
-        } else if (lbl_80691CD0 == 1) {
+        } else if (GhostSaveAccepted == 1) {
             NextResultScreenType = 9;
             ResultFadeAlpha[0] = 255;
         } else {
@@ -1897,9 +1897,9 @@ void MultiplayerResultsScreenInit(void) {
     s32 i;
 
     if (GameKind.unk10 != 1) {
-        ResultSpriteTable = lbl_80333A24;
+        ResultSpriteTable = MultiplayerRaceResultsSprites;
     } else {
-        ResultSpriteTable = lbl_80333EFC;
+        ResultSpriteTable = MultiplayerStuntResultsSprites;
     }
     for (i = 0; ResultSpriteTable[i].x != -1 && ResultSpriteTable[i].y != -1; i++) {
         ResultSpriteTable[i].flags = SPRITE_HIDDEN;
@@ -1939,8 +1939,8 @@ void MultiplayerResultsScreenInit(void) {
             ResultSpriteTable[27 + i].flags = 0;
             if (RaceContexts[i].raceFinished) {
                 ResultSpriteTable[17 + RaceContexts[i].rank].flags = 0;
-                ResultSpriteTable[17 + RaceContexts[i].rank].x = lbl_80335460[i].x;
-                ResultSpriteTable[17 + RaceContexts[i].rank].y = lbl_80335460[i].y;
+                ResultSpriteTable[17 + RaceContexts[i].rank].x = MultiplayerStuntRankSpritePos[i].x;
+                ResultSpriteTable[17 + RaceContexts[i].rank].y = MultiplayerStuntRankSpritePos[i].y;
             }
         } else if (RaceContexts[i].raceFinished) {
             ResultSpriteTable[17 + RaceContexts[i].rank].flags = 0;
@@ -1949,13 +1949,13 @@ void MultiplayerResultsScreenInit(void) {
             ResultSpriteTable[22 + RaceContexts[i].rank].flags = 0;
         }
     }
-    lbl_80691CCD = 1;
-    lbl_80691D10 = 1;
+    ResultQualified = 1;
+    StuntWinnerAnnounced = 1;
     for (i = 0; i < NumHumanPlayers; i++) {
-        lbl_80659D78[i][0] = 0;
-        lbl_80659D78[i][1] = 0;
-        lbl_80659D78[i][2] = 0;
-        lbl_80659D78[i][3] = 0;
+        DisplayedStuntScores[i][0] = 0;
+        DisplayedStuntScores[i][1] = 0;
+        DisplayedStuntScores[i][2] = 0;
+        DisplayedStuntScores[i][3] = 0;
         if (RaceContexts[i].retireStatus) {
             StuntModeRingScorePlayer1[i] = 0;
             StuntModeStuntScorePlayer1[i] = 0;
@@ -1963,7 +1963,7 @@ void MultiplayerResultsScreenInit(void) {
             StuntModeScorePlayer1[i] = 0;
         }
         if (StuntModeScorePlayer1[i] != 0) {
-            lbl_80691D10 = 0;
+            StuntWinnerAnnounced = 0;
         }
     }
 }
@@ -1978,16 +1978,16 @@ void MultiplayerResultsScreenUpdate(void) {
     if ((ButtonDownBitfield[0] & PAD_BUTTON_A) || (ButtonDownBitfield[1] & PAD_BUTTON_A) ||
         (ButtonDownBitfield[2] & PAD_BUTTON_A) || (ButtonDownBitfield[3] & PAD_BUTTON_A)) {
         for (i = 0; i < NumHumanPlayers; i++) {
-            if (lbl_80659D78[i][3] != StuntModeScorePlayer1[i]) {
+            if (DisplayedStuntScores[i][3] != StuntModeScorePlayer1[i]) {
                 done = 0;
             }
         }
         if (!done && IsStuntMode == 1) {
             for (i = 0; i < NumHumanPlayers; i++) {
-                lbl_80659D78[i][0] = StuntModeRingScorePlayer1[i];
-                lbl_80659D78[i][1] = StuntModeStuntScorePlayer1[i];
-                lbl_80659D78[i][2] = StuntModeTimeScorePlayer1[i];
-                lbl_80659D78[i][3] = StuntModeScorePlayer1[i];
+                DisplayedStuntScores[i][0] = StuntModeRingScorePlayer1[i];
+                DisplayedStuntScores[i][1] = StuntModeStuntScorePlayer1[i];
+                DisplayedStuntScores[i][2] = StuntModeTimeScorePlayer1[i];
+                DisplayedStuntScores[i][3] = StuntModeScorePlayer1[i];
             }
         } else {
             PlaySfx(0xD8, 0x7F, 0x40);
@@ -2004,30 +2004,30 @@ void MultiplayerResultsScreenUpdate(void) {
             if (!RaceContexts[i].raceFinished) {
                 continue;
             }
-            if (lbl_80659D78[i][0] != StuntModeRingScorePlayer1[i]) {
-                lbl_80659D78[i][0] += 51;
-                if (lbl_80659D78[i][0] > StuntModeRingScorePlayer1[i]) {
-                    lbl_80659D78[i][0] = StuntModeRingScorePlayer1[i];
+            if (DisplayedStuntScores[i][0] != StuntModeRingScorePlayer1[i]) {
+                DisplayedStuntScores[i][0] += 51;
+                if (DisplayedStuntScores[i][0] > StuntModeRingScorePlayer1[i]) {
+                    DisplayedStuntScores[i][0] = StuntModeRingScorePlayer1[i];
                 } else {
                     if (!playedSfx) {
                         PlaySfx(0xCA, 0x7F, 0x40);
                     }
                     playedSfx = 1;
                 }
-            } else if (lbl_80659D78[i][1] != StuntModeStuntScorePlayer1[i]) {
-                lbl_80659D78[i][1] += 51;
-                if (lbl_80659D78[i][1] > StuntModeStuntScorePlayer1[i]) {
-                    lbl_80659D78[i][1] = StuntModeStuntScorePlayer1[i];
+            } else if (DisplayedStuntScores[i][1] != StuntModeStuntScorePlayer1[i]) {
+                DisplayedStuntScores[i][1] += 51;
+                if (DisplayedStuntScores[i][1] > StuntModeStuntScorePlayer1[i]) {
+                    DisplayedStuntScores[i][1] = StuntModeStuntScorePlayer1[i];
                 } else {
                     if (!playedSfx) {
                         PlaySfx(0xCA, 0x7F, 0x40);
                     }
                     playedSfx = 1;
                 }
-            } else if (lbl_80659D78[i][2] != StuntModeTimeScorePlayer1[i]) {
-                lbl_80659D78[i][2] += 51;
-                if (lbl_80659D78[i][2] > StuntModeTimeScorePlayer1[i]) {
-                    lbl_80659D78[i][2] = StuntModeTimeScorePlayer1[i];
+            } else if (DisplayedStuntScores[i][2] != StuntModeTimeScorePlayer1[i]) {
+                DisplayedStuntScores[i][2] += 51;
+                if (DisplayedStuntScores[i][2] > StuntModeTimeScorePlayer1[i]) {
+                    DisplayedStuntScores[i][2] = StuntModeTimeScorePlayer1[i];
                 } else {
                     if (!playedSfx) {
                         PlaySfx(0xCA, 0x7F, 0x40);
@@ -2035,10 +2035,10 @@ void MultiplayerResultsScreenUpdate(void) {
                     playedSfx = 1;
                 }
             }
-            if (lbl_80659D78[i][3] != StuntModeScorePlayer1[i]) {
-                lbl_80659D78[i][3] += 51;
-                if (lbl_80659D78[i][3] >= StuntModeScorePlayer1[i]) {
-                    lbl_80659D78[i][3] = StuntModeScorePlayer1[i];
+            if (DisplayedStuntScores[i][3] != StuntModeScorePlayer1[i]) {
+                DisplayedStuntScores[i][3] += 51;
+                if (DisplayedStuntScores[i][3] >= StuntModeScorePlayer1[i]) {
+                    DisplayedStuntScores[i][3] = StuntModeScorePlayer1[i];
                 } else {
                     if (!playedSfx) {
                         PlaySfx(0xCA, 0x7F, 0x40);
@@ -2087,30 +2087,30 @@ void DrawMultiplayerResultsScreen(void) {
         Setup2DUIRendering();
         ResultSpriteTable[9 + JetSkis[i].character].flags = 0;
         if (GameKind.unk10 != 1) {
-            ResultSpriteTable[9 + JetSkis[i].character].x = lbl_80335430[RaceContexts[i].rank].x;
-            ResultSpriteTable[9 + JetSkis[i].character].y = lbl_80335430[RaceContexts[i].rank].y;
+            ResultSpriteTable[9 + JetSkis[i].character].x = MultiplayerIconPosByRank[RaceContexts[i].rank].x;
+            ResultSpriteTable[9 + JetSkis[i].character].y = MultiplayerIconPosByRank[RaceContexts[i].rank].y;
         } else {
-            ResultSpriteTable[9 + JetSkis[i].character].x = lbl_80335470[i].x;
-            ResultSpriteTable[9 + JetSkis[i].character].y = lbl_80335470[i].y;
+            ResultSpriteTable[9 + JetSkis[i].character].x = MultiplayerStuntIconPos[i].x;
+            ResultSpriteTable[9 + JetSkis[i].character].y = MultiplayerStuntIconPos[i].y;
         }
         DrawTexturedQuad(ResultSpriteTable + 9 + JetSkis[i].character);
         ResultSpriteTable[9 + JetSkis[i].character].flags = SPRITE_HIDDEN;
         if (GameKind.unk10 != 1) {
             sprintf(str, "%dP", i + 1);
-            DrawText(lbl_80335440[RaceContexts[i].rank].x, lbl_80335440[RaceContexts[i].rank].y, 0xFFFFFFFF, str);
+            DrawText(MultiplayerLabelPosByRank[RaceContexts[i].rank].x, MultiplayerLabelPosByRank[RaceContexts[i].rank].y, 0xFFFFFFFF, str);
             if (RaceContexts[i].raceFinished) {
-                FormatAndDrawRaceTime(lbl_80335450[RaceContexts[i].rank].x, lbl_80335450[RaceContexts[i].rank].y,
+                FormatAndDrawRaceTime(MultiplayerTimePosByRank[RaceContexts[i].rank].x, MultiplayerTimePosByRank[RaceContexts[i].rank].y,
                                       RaceContexts[i].curTotalTimeMs, 0xFFFFFFFF, 0);
             }
         } else {
-            sprintf(str, "%d", lbl_80659D78[i][0]);
-            DrawTextRightAligned(lbl_80335480[i][0], lbl_80335480[i][1], 0xFFFFFFFF, str);
-            sprintf(str, "%d", lbl_80659D78[i][1]);
-            DrawTextRightAligned(lbl_80335480[i][0], lbl_80335480[i][2], 0xFFFFFFFF, str);
-            sprintf(str, "%d", lbl_80659D78[i][2]);
-            DrawTextRightAligned(lbl_80335480[i][0], lbl_80335480[i][3], 0xFFFFFFFF, str);
-            sprintf(str, "%d", lbl_80659D78[i][3]);
-            DrawTextRightAligned(lbl_80335480[i][0], lbl_80335480[i][4], 0xFFFFFFFF, str);
+            sprintf(str, "%d", DisplayedStuntScores[i][0]);
+            DrawTextRightAligned(MultiplayerStuntScoreTextPos[i][0], MultiplayerStuntScoreTextPos[i][1], 0xFFFFFFFF, str);
+            sprintf(str, "%d", DisplayedStuntScores[i][1]);
+            DrawTextRightAligned(MultiplayerStuntScoreTextPos[i][0], MultiplayerStuntScoreTextPos[i][2], 0xFFFFFFFF, str);
+            sprintf(str, "%d", DisplayedStuntScores[i][2]);
+            DrawTextRightAligned(MultiplayerStuntScoreTextPos[i][0], MultiplayerStuntScoreTextPos[i][3], 0xFFFFFFFF, str);
+            sprintf(str, "%d", DisplayedStuntScores[i][3]);
+            DrawTextRightAligned(MultiplayerStuntScoreTextPos[i][0], MultiplayerStuntScoreTextPos[i][4], 0xFFFFFFFF, str);
         }
     }
     if (IsStuntMode == 1) {
@@ -2121,11 +2121,11 @@ void DrawMultiplayerResultsScreen(void) {
                 winner = i;
             }
         }
-        if (winner != -1 && lbl_80659D78[winner][3] == StuntModeScorePlayer1[winner]) {
-            if (lbl_80691D10 == 0) {
-                lbl_80691D10 = 1;
+        if (winner != -1 && DisplayedStuntScores[winner][3] == StuntModeScorePlayer1[winner]) {
+            if (StuntWinnerAnnounced == 0) {
+                StuntWinnerAnnounced = 1;
                 QueueVoiceSfx(0x28, 0, 0xFFFF, 0, 0, 0);
-                QueueVoiceSfx(lbl_8016DD08[JetSkis[winner].character], 0, 0xFFFE, 0, 0, 0);
+                QueueVoiceSfx(CharacterNameVoices[JetSkis[winner].character], 0, 0xFFFE, 0, 0, 0);
             }
             ResultSpriteTable[47 + winner].flags = 0;
             ResultSpriteTable[47 + winner].color.a = ResultFadeAlpha[0];
@@ -2133,7 +2133,7 @@ void DrawMultiplayerResultsScreen(void) {
             ResultSpriteTable[47 + winner].flags = SPRITE_HIDDEN;
         }
         for (i = NumHumanPlayers; i < 4; i++) {
-            DrawResultColorRect(lbl_803354D0[i][0], lbl_803354D0[i][1], lbl_803354D0[i][2], lbl_803354D0[i][3], shade);
+            DrawResultColorRect(MultiplayerStuntEmptyPlayerRects[i][0], MultiplayerStuntEmptyPlayerRects[i][1], MultiplayerStuntEmptyPlayerRects[i][2], MultiplayerStuntEmptyPlayerRects[i][3], shade);
         }
     }
 }
@@ -2144,9 +2144,9 @@ void NewRecordScreenInit(void) {
 
     SetFont(8);
     if (GameKind_80690fe6 != 2) {
-        ResultSpriteTable = lbl_8033471C;
+        ResultSpriteTable = NewRecordSprites;
     } else {
-        ResultSpriteTable = lbl_80334BF4;
+        ResultSpriteTable = NewStuntRecordSprites;
     }
     for (i = 0; i < 8; i++) {
         ResultSpriteTable[i].flags = SPRITE_HIDDEN;
@@ -2156,26 +2156,26 @@ void NewRecordScreenInit(void) {
     }
     ResultSpriteTable[8 + CourseId].flags = 0;
     for (i = 17; i < 20; i++) {
-        ResultSpriteTable[i].color = lbl_80690C5C;
+        ResultSpriteTable[i].color = NewRecordNameColor;
     }
     if (GameKind_80690fe6 == 2) {
         for (i = 23; i < 26; i++) {
             ResultSpriteTable[i].color = white;
         }
     }
-    lbl_80690C6C = lbl_80690C4C;
-    lbl_80691CD4 = lbl_80690C54;
-    lbl_80691CD8 = 0.0f;
-    lbl_80691CDC = 1.0f / 16;
+    HighlightPulseColor = HighlightPulseDim;
+    PlayerPulseColor = PlayerPulseDim;
+    PulseT = 0.0f;
+    PulseStep = 1.0f / 16;
     ResultFadeAlpha[0] = 0;
-    lbl_80691CE4 = 0;
+    PointsCountDelay = 0;
 }
 
 void NewRecordScreenUpdate(void) {
     f32 t;
 
     PAD_STACK(8);
-    if (lbl_80691CE4 == 0 && (ButtonDownBitfield[0] & PAD_BUTTON_A)) {
+    if (PointsCountDelay == 0 && (ButtonDownBitfield[0] & PAD_BUTTON_A)) {
         if (GameKind_80690fe6 == 0) {
             if (CourseId == 0) {
                 TransitionStateMaybe = 12;
@@ -2185,7 +2185,7 @@ void NewRecordScreenUpdate(void) {
                 PlaySfx(0xD8, 0x7F, 0x40);
             } else {
                 PlaySfx(0x18, 0x7F, 0x40);
-                lbl_80691CE4 = 1;
+                PointsCountDelay = 1;
             }
         } else if (PasswordAcceptedOrDolphinMode) {
             PlaySfx(0x18, 0x7F, 0x40);
@@ -2200,26 +2200,26 @@ void NewRecordScreenUpdate(void) {
             ScreenTransitionNextMenuUnusedArg = 1;
         }
     }
-    t = 1.0f - lbl_80691CD8;
-    lbl_80690C6C.r = lbl_80690C4C.r * t + lbl_80690C50.r * lbl_80691CD8;
-    lbl_80690C6C.g = lbl_80690C4C.g * t + lbl_80690C50.g * lbl_80691CD8;
-    lbl_80690C6C.b = lbl_80690C4C.b * t + lbl_80690C50.b * lbl_80691CD8;
-    lbl_80691CD4.r = lbl_80690C54.r * t + lbl_80690C58.r * lbl_80691CD8;
-    lbl_80691CD4.g = lbl_80690C54.g * t + lbl_80690C58.g * lbl_80691CD8;
-    lbl_80691CD4.b = lbl_80690C54.b * t + lbl_80690C58.b * lbl_80691CD8;
+    t = 1.0f - PulseT;
+    HighlightPulseColor.r = HighlightPulseDim.r * t + HighlightPulseBright.r * PulseT;
+    HighlightPulseColor.g = HighlightPulseDim.g * t + HighlightPulseBright.g * PulseT;
+    HighlightPulseColor.b = HighlightPulseDim.b * t + HighlightPulseBright.b * PulseT;
+    PlayerPulseColor.r = PlayerPulseDim.r * t + PlayerPulseBright.r * PulseT;
+    PlayerPulseColor.g = PlayerPulseDim.g * t + PlayerPulseBright.g * PulseT;
+    PlayerPulseColor.b = PlayerPulseDim.b * t + PlayerPulseBright.b * PulseT;
     if (GameKind_80690fe6 != 2) {
         if (NewBestTimeRank >= 0) {
-            ResultSpriteTable[17 + NewBestTimeRank].color = lbl_80690C6C;
+            ResultSpriteTable[17 + NewBestTimeRank].color = HighlightPulseColor;
         }
     } else {
-        ResultSpriteTable[17 + lbl_806915F0].color = lbl_80690C6C;
-        ResultSpriteTable[23 + lbl_806915F0].color = lbl_80690C6C;
+        ResultSpriteTable[17 + NewStuntRecordRank].color = HighlightPulseColor;
+        ResultSpriteTable[23 + NewStuntRecordRank].color = HighlightPulseColor;
     }
-    lbl_80691CD8 += lbl_80691CDC;
-    if (lbl_80691CD8 >= 1.0f || lbl_80691CD8 <= 0.0f) {
-        lbl_80691CDC = -lbl_80691CDC;
+    PulseT += PulseStep;
+    if (PulseT >= 1.0f || PulseT <= 0.0f) {
+        PulseStep = -PulseStep;
     }
-    if (lbl_80691CE4 == 0) {
+    if (PointsCountDelay == 0) {
         if (ResultFadeAlpha[0] + 16 < 255) {
             ResultFadeAlpha[0] += 16;
         } else {
@@ -2239,7 +2239,7 @@ static inline s16 GetRecordWeatherType(TimeRecord* record) {
 }
 
 void DrawNewRecordScreen(void) {
-    u32 nameColor = (lbl_80690C5C.r << 24) | (lbl_80690C5C.g << 16) | (lbl_80690C5C.b << 8) | 0xFF;
+    u32 nameColor = (NewRecordNameColor.r << 24) | (NewRecordNameColor.g << 16) | (NewRecordNameColor.b << 8) | 0xFF;
     char str[256];
     u8 _[4];
     TimeRecord record;
@@ -2255,13 +2255,13 @@ void DrawNewRecordScreen(void) {
     s32 index;
 
     if (GameKind_80690fe6 != 2) {
-        namePos = lbl_803352A4;
-        timePos = lbl_80335284;
-        iconPos = lbl_80335294;
+        namePos = NewRecordNamePos;
+        timePos = NewRecordTimePos;
+        iconPos = NewRecordIconPos;
     } else {
-        namePos = lbl_803352D0;
-        timePos = lbl_803352DC;
-        iconPos = lbl_803352C4;
+        namePos = NewStuntRecordNamePos;
+        timePos = NewStuntRecordScorePos;
+        iconPos = NewStuntRecordIconPos;
     }
     TextUseCustomTevMaybe = 1;
     tevColor.a = ResultFadeAlpha[0];
@@ -2285,7 +2285,7 @@ void DrawNewRecordScreen(void) {
         color = -1;
         iconColor = white;
         if (GameKind_80690fe6 == 2) {
-            if (lbl_806915F0 == i) {
+            if (NewStuntRecordRank == i) {
                 record.character = JetSkis[0].character;
                 record.timeMs = StuntModeScorePlayer1[0];
                 record.name[0] = PlayerInitials[0];
@@ -2293,8 +2293,8 @@ void DrawNewRecordScreen(void) {
                 record.name[2] = PlayerInitials[2];
                 record.name[3] = '\0';
                 record.weather = WeatherIndex;
-                color = (lbl_80690C6C.r << 24) | (lbl_80690C6C.g << 16) | (lbl_80690C6C.b << 8) | 0xFF;
-                iconColor = lbl_80691CD4;
+                color = (HighlightPulseColor.r << 24) | (HighlightPulseColor.g << 16) | (HighlightPulseColor.b << 8) | 0xFF;
+                iconColor = PlayerPulseColor;
             } else if (CourseDifficulty == 0) {
                 record = StuntRecordsNormal[CourseId][i];
             } else if (CourseDifficulty == 1) {
@@ -2310,8 +2310,8 @@ void DrawNewRecordScreen(void) {
             record.name[2] = PlayerInitials[2];
             record.name[3] = '\0';
             record.weather = WeatherIndex;
-            color = (lbl_80690C6C.r << 24) | (lbl_80690C6C.g << 16) | (lbl_80690C6C.b << 8) | 0xFF;
-            iconColor = lbl_80691CD4;
+            color = (HighlightPulseColor.r << 24) | (HighlightPulseColor.g << 16) | (HighlightPulseColor.b << 8) | 0xFF;
+            iconColor = PlayerPulseColor;
         } else if (CourseDifficulty == 0) {
             record = BestTimeRecordsNormal[CourseId][i];
         } else if (CourseDifficulty == 1) {
@@ -2335,8 +2335,8 @@ void DrawNewRecordScreen(void) {
                 index = GetRecordWeatherType(&record);
             }
             index += 20;
-            ResultSpriteTable[index].x = lbl_803352B4[i].x;
-            ResultSpriteTable[index].y = lbl_803352B4[i].y;
+            ResultSpriteTable[index].x = NewRecordWeatherIconPos[i].x;
+            ResultSpriteTable[index].y = NewRecordWeatherIconPos[i].y;
             ResultSpriteTable[index].flags ^= SPRITE_HIDDEN;
             DrawTexturedQuad(&ResultSpriteTable[index]);
             ResultSpriteTable[index].flags = SPRITE_HIDDEN;
@@ -2359,14 +2359,14 @@ void DrawNewRecordScreen(void) {
         iconColor = white;
         if (NewBestLapFlag) {
             record.character = JetSkis[0].character;
-            record.timeMs = lbl_80691CE8;
+            record.timeMs = NewBestLapTimeMs;
             record.name[0] = PlayerInitials[0];
             record.name[1] = PlayerInitials[1];
             record.name[2] = PlayerInitials[2];
             record.name[3] = '\0';
             record.weather = WeatherIndex;
-            color = (lbl_80690C6C.r << 24) | (lbl_80690C6C.g << 16) | (lbl_80690C6C.b << 8) | 0xFF;
-            iconColor = lbl_80691CD4;
+            color = (HighlightPulseColor.r << 24) | (HighlightPulseColor.g << 16) | (HighlightPulseColor.b << 8) | 0xFF;
+            iconColor = PlayerPulseColor;
         } else if (CourseDifficulty == 0) {
             record = BestLapRecordsNormal[CourseId];
         } else if (CourseDifficulty == 1) {
@@ -2383,24 +2383,24 @@ void DrawNewRecordScreen(void) {
         GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
         index = record.character;
         ResultSpriteTable[index].color = iconColor;
-        ResultSpriteTable[index].x = lbl_80335294[3].x;
-        ResultSpriteTable[index].y = lbl_80335294[3].y;
+        ResultSpriteTable[index].x = NewRecordIconPos[3].x;
+        ResultSpriteTable[index].y = NewRecordIconPos[3].y;
         ResultSpriteTable[index].flags ^= SPRITE_HIDDEN;
         DrawTexturedQuad(&ResultSpriteTable[index]);
         ResultSpriteTable[index].flags = SPRITE_HIDDEN;
         sprintf(str, "%s", record.name);
         if (color != -1) {
-            DrawText(lbl_803352A4[3].x, lbl_803352A4[3].y, color, str);
+            DrawText(NewRecordNamePos[3].x, NewRecordNamePos[3].y, color, str);
         } else {
-            DrawText(lbl_803352A4[3].x, lbl_803352A4[3].y, nameColor, str);
+            DrawText(NewRecordNamePos[3].x, NewRecordNamePos[3].y, nameColor, str);
         }
-        FormatAndDrawRaceTime(lbl_80335284[3].x, lbl_80335284[3].y, record.timeMs, color, 0);
+        FormatAndDrawRaceTime(NewRecordTimePos[3].x, NewRecordTimePos[3].y, record.timeMs, color, 0);
     }
     TextUseCustomTevMaybe = 0;
 }
 
 void GameOverScreenInit(void) {
-    ResultSpriteTable = lbl_80335054;
+    ResultSpriteTable = GameOverSprites;
     GameOverFrameCounter = 0;
     GameOverLetterFrames[0] = -1;
     GameOverLetterFrames[1] = -1;
@@ -2411,7 +2411,7 @@ void GameOverScreenInit(void) {
     GameOverLetterFrames[6] = -1;
     GameOverLetterFrames[7] = -1;
     ResultInputDelayFrames = 60;
-    lbl_80691D0C = 1;
+    ResultHeaderFades = 1;
     ResultFadeAlpha[0] = 0;
 }
 
@@ -2429,10 +2429,10 @@ void GameOverScreenUpdate(void) {
         if (GameOverLetterFrames[i] >= 0 && GameOverLetterFrames[i] + 1 < 16) {
             GameOverLetterFrames[i]++;
         }
-        if (GameOverFrameCounter == lbl_803353C0[i]) {
+        if (GameOverFrameCounter == GameOverLetterStartFrames[i]) {
             GameOverLetterFrames[i] = 0;
         }
-        GXInitTexObjWrapMode(&ResultTexObjs[lbl_80335400[i]], GX_CLAMP, GX_CLAMP);
+        GXInitTexObjWrapMode(&ResultTexObjs[GameOverLetterTexIdx[i]], GX_CLAMP, GX_CLAMP);
     }
     GameOverFrameCounter++;
     if (ResultInputDelayFrames > 0) {
@@ -2465,16 +2465,16 @@ void DrawGameOverScreen(void) {
     SetupWaveBGPerspective();
     for (i = 0; i < 8; i++) {
         frame = (GameOverLetterFrames[i] == -1) ? 0 : GameOverLetterFrames[i];
-        size = 0.5f + 64.0f * lbl_80335300[frame].scale;
+        size = 0.5f + 64.0f * GameOverLetterAnimFrames[frame].scale;
         w = (s32)size;
         h = (s32)size;
-        x = lbl_803353E0[i].x - (s32)size;
-        y = lbl_803353E0[i].y - (s32)size;
+        x = GameOverLetterPos[i].x - (s32)size;
+        y = GameOverLetterPos[i].y - (s32)size;
         if (frame == 28) {
-            ShakeWaveBGWater(lbl_803353E0[i].x, lbl_803353E0[i].y, 64, 100);
+            ShakeWaveBGWater(GameOverLetterPos[i].x, GameOverLetterPos[i].y, 64, 100);
         }
-        DrawScreenSpaceWaterOverlay(&ResultTexObjs[lbl_80335400[i]], x, y, w * 2, h * 2, lbl_80335300[frame].alpha,
-                                    lbl_80335300[frame].refraction);
+        DrawScreenSpaceWaterOverlay(&ResultTexObjs[GameOverLetterTexIdx[i]], x, y, w * 2, h * 2, GameOverLetterAnimFrames[frame].alpha,
+                                    GameOverLetterAnimFrames[frame].refraction);
     }
     Setup2DUIRendering();
     if (WeatherOrRaceIndex + 1 < NumCoursesForMode) {
@@ -2483,17 +2483,17 @@ void DrawGameOverScreen(void) {
         sprintf(str, "%.2d", ChampionshipQualifyingPoints[CourseDifficulty][WeatherOrRaceIndex]);
         if (str[0] != '0') {
             digit[0] = str[0];
-            DrawText(lbl_803352F4[0].tensX, lbl_803352F4[0].y, 0xFFFFFFFF, digit);
+            DrawText(GameOverDigitPos[0].tensX, GameOverDigitPos[0].y, 0xFFFFFFFF, digit);
         }
         digit[0] = str[1];
-        DrawText(lbl_803352F4[0].unitsX, lbl_803352F4[0].y, 0xFFFFFFFF, digit);
+        DrawText(GameOverDigitPos[0].unitsX, GameOverDigitPos[0].y, 0xFFFFFFFF, digit);
         sprintf(str, "%.2d", ChampionshipScore[0]);
         if (str[0] != '0') {
             digit[0] = str[0];
-            DrawText(lbl_803352F4[1].tensX, lbl_803352F4[1].y, 0xFFFFFFFF, digit);
+            DrawText(GameOverDigitPos[1].tensX, GameOverDigitPos[1].y, 0xFFFFFFFF, digit);
         }
         digit[0] = str[1];
-        DrawText(lbl_803352F4[1].unitsX, lbl_803352F4[1].y, 0xFFFFFFFF, digit);
+        DrawText(GameOverDigitPos[1].unitsX, GameOverDigitPos[1].y, 0xFFFFFFFF, digit);
     }
 }
 
@@ -2616,27 +2616,27 @@ void SaveNewBestTimesToCard(void) {
 }
 
 void SaveStuntRecordNameToCard(void) {
-    if (lbl_806915F0 >= 0) {
+    if (NewStuntRecordRank >= 0) {
         switch (GameKind.difficulty) {
         case 0:
             getCardData(StuntRecordsNormal, 0x36, sizeof(StuntRecordsNormal));
-            StuntRecordsNormal[CourseId][lbl_806915F0].name[0] = PlayerInitials[0];
-            StuntRecordsNormal[CourseId][lbl_806915F0].name[1] = PlayerInitials[1];
-            StuntRecordsNormal[CourseId][lbl_806915F0].name[2] = PlayerInitials[2];
+            StuntRecordsNormal[CourseId][NewStuntRecordRank].name[0] = PlayerInitials[0];
+            StuntRecordsNormal[CourseId][NewStuntRecordRank].name[1] = PlayerInitials[1];
+            StuntRecordsNormal[CourseId][NewStuntRecordRank].name[2] = PlayerInitials[2];
             setCardData(StuntRecordsNormal, 0x36, sizeof(StuntRecordsNormal));
             break;
         case 1:
             getCardData(StuntRecordsHard, 0x216, sizeof(StuntRecordsHard));
-            StuntRecordsHard[CourseId][lbl_806915F0].name[0] = PlayerInitials[0];
-            StuntRecordsHard[CourseId][lbl_806915F0].name[1] = PlayerInitials[1];
-            StuntRecordsHard[CourseId][lbl_806915F0].name[2] = PlayerInitials[2];
+            StuntRecordsHard[CourseId][NewStuntRecordRank].name[0] = PlayerInitials[0];
+            StuntRecordsHard[CourseId][NewStuntRecordRank].name[1] = PlayerInitials[1];
+            StuntRecordsHard[CourseId][NewStuntRecordRank].name[2] = PlayerInitials[2];
             setCardData(StuntRecordsHard, 0x216, sizeof(StuntRecordsHard));
             break;
         case 2:
             getCardData(StuntRecordsExpert, 0x3F6, sizeof(StuntRecordsExpert));
-            StuntRecordsExpert[CourseId][lbl_806915F0].name[0] = PlayerInitials[0];
-            StuntRecordsExpert[CourseId][lbl_806915F0].name[1] = PlayerInitials[1];
-            StuntRecordsExpert[CourseId][lbl_806915F0].name[2] = PlayerInitials[2];
+            StuntRecordsExpert[CourseId][NewStuntRecordRank].name[0] = PlayerInitials[0];
+            StuntRecordsExpert[CourseId][NewStuntRecordRank].name[1] = PlayerInitials[1];
+            StuntRecordsExpert[CourseId][NewStuntRecordRank].name[2] = PlayerInitials[2];
             setCardData(StuntRecordsExpert, 0x3F6, sizeof(StuntRecordsExpert));
             break;
         }

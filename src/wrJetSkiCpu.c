@@ -66,7 +66,7 @@ CpuRacerState CpuRacerStates[8];
 
 // .sbss globals come out in reverse declaration order
 f32 CpuStartDelay;
-s32 lbl_8069135C; // the character of the racer with profile 0, read by wrResult
+s32 CpuProfile0Character; // the character of the racer with profile 0, read by wrResult
 s16 lbl_80691358; // counts 0 to 3, for mashing A while fallen
 CpuRacerState* CpuRaceStruct;
 Buoy* CpuBuoyArray;
@@ -123,9 +123,9 @@ void AssignRandomCpuProfiles(void) {
         }
     }
     if (i == NumCharactersInRace) {
-        lbl_8069135C = 1;
+        CpuProfile0Character = 1;
     } else {
-        lbl_8069135C = CpuRacerStates[i].character;
+        CpuProfile0Character = CpuRacerStates[i].character;
     }
 }
 

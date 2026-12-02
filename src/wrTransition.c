@@ -12,7 +12,7 @@ extern GXRenderModeObj* pRenderMode;
 extern s16 TransitionStateMaybe;
 extern s32 NextGameState;
 extern s32 GameStateAfterTransition;
-extern s32 lbl_80690650;
+extern s32 ClearEFBOnCopy;
 
 // TPL file with the 64x64 IA8 wave edge texture
 static u8 WaveMaskTexPalette[0x2040] ATTRIBUTE_ALIGN(32) = {
@@ -403,6 +403,6 @@ void ScreenTransition3_WaveWipe(void) {
 
 void ScreenTransition4_Instant(void) {
     FinishScreenTransition();
-    lbl_80690650 = 0;
+    ClearEFBOnCopy = 0;
     ScreenTransition = 0;
 }

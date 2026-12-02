@@ -83,7 +83,7 @@ extern char EndOfRacePhase;
 extern void* XfbToShow;
 extern void* XfbA;
 extern void* XfbB;
-extern s32 lbl_80690650; // 1: clear the EFB when copying it out
+extern s32 ClearEFBOnCopy; // 1: clear the EFB when copying it out
 extern u32 LastRetraceCount;
 extern OSHeapHandle MainHeap;
 extern GXRenderModeObj* pRenderMode;
@@ -633,13 +633,13 @@ void EndFrameAndPresent(void) {
     u32 retraces;
 
     if (XfbToShow == XfbB) {
-        if (lbl_80690650 == 1) {
+        if (ClearEFBOnCopy == 1) {
             GXCopyDisp(XfbA, GX_TRUE);
         } else {
             GXCopyDisp(XfbA, GX_FALSE);
         }
     } else {
-        if (lbl_80690650 == 1) {
+        if (ClearEFBOnCopy == 1) {
             GXCopyDisp(XfbB, GX_TRUE);
         } else {
             GXCopyDisp(XfbB, GX_FALSE);

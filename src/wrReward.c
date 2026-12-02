@@ -63,7 +63,7 @@ s32 lbl_80691A40;
 
 // Announcer voice lines per course (seconds), and per character
 extern f32 lbl_8016E870[][9];
-extern s32 lbl_8016DD08[];
+extern s32 CharacterNameVoices[];
 extern s16 ChampionshipStandings[][8];
 
 static void RewardOverlayFree(void);
@@ -106,7 +106,7 @@ void RewardStateInit(void) {
                 character = 7;
             }
             QueueVoiceSfx(0x2D, j, 0xFFFE - k * 2, 30.0f * lbl_8016E870[CourseId][k * 2 + 2], 0, 0x14);
-            QueueVoiceSfx(lbl_8016DD08[character], 0, 0xFFFD - k * 2, 30.0f * lbl_8016E870[CourseId][k * 2 + 3], 0, 0x14);
+            QueueVoiceSfx(CharacterNameVoices[character], 0, 0xFFFD - k * 2, 30.0f * lbl_8016E870[CourseId][k * 2 + 3], 0, 0x14);
         }
         QueueVoiceSfx(0x2E, 0, 0xFFF7, 30.0f * lbl_8016E870[CourseId][8], 0, 0x14);
     }

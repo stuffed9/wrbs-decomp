@@ -80,7 +80,7 @@ extern Buoy RacingLineLap1BuoyArray[];
 extern Buoy RacingLineLap2BuoyArray[];
 extern Buoy RacingLineLap3BuoyArray[];
 extern StuntScoreNotification StuntScoreNotifications[MAX_HUMAN_PLAYERS][4];
-extern s32 lbl_8016DD08[];
+extern s32 CharacterNameVoices[];
 extern u16 lbl_802BCD20[][21];
 
 extern s16 ChampionshipLost;
@@ -170,7 +170,7 @@ extern s16 PassedRingsPlayer1[MAX_HUMAN_PLAYERS];
 extern s32 NewLapRecordThisFrame;
 extern s32 lbl_806915E8;
 extern s32 lbl_806915EC;
-extern s16 lbl_806915F0;
+extern s16 NewStuntRecordRank;
 extern s16 NewBestTimeRank;
 extern s16 NewStuntRecordFlag;
 extern s16 NewBestTimeFlag;
@@ -397,7 +397,7 @@ void InitRaceProgressAndScores(void) {
         NewStuntRecordFlag = 0;
         NewBestTimeFlag = 0;
         NewBestLapFlag = 0;
-        lbl_806915F0 = -1;
+        NewStuntRecordRank = -1;
         NewBestTimeRank = -1;
     }
 
@@ -648,7 +648,7 @@ void UpdatePassiveTurboRecharge(void) {
     for (j = 0; j < 3; j++) {                                                                          \
         if (StuntModeScorePlayer1[i] > records[CourseId][j].timeMs) {                                            \
             lbl_8061B2F8[i] = j + 1;                                                                   \
-            lbl_806915F0 = j;                                                                          \
+            NewStuntRecordRank = j;                                                                          \
             NewStuntRecordFlag = 1;                                                                    \
             for (k = 2; k > j; k--) {                                                                  \
                 records[CourseId][k] = records[CourseId][k - 1];                                                           \
@@ -751,7 +751,7 @@ void UpdateRaceLogic(void) {
                     for (j = 0; j < 3; j++) {
                         if (StuntModeScorePlayer1[i] > StuntRecordsNormal[CourseId][j].timeMs) {
                             lbl_8061B2F8[i] = j + 1;
-                            lbl_806915F0 = j;
+                            NewStuntRecordRank = j;
                             NewStuntRecordFlag = 1;
                             for (k = 2; k > j; k--) {
                                 StuntRecordsNormal[CourseId][k] = StuntRecordsNormal[CourseId][k - 1];
@@ -1010,7 +1010,7 @@ void UpdateRaceLogic(void) {
             }
         } else if (NumHumanPlayers > 1 && ctx->rank < 4) {
             QueueVoiceSfx(ctx->rank + 0x28, 0, 0xFFFF - ctx->rank * 2, 0, 0, 0);
-            QueueVoiceSfx(lbl_8016DD08[JetSkis[i].character], 0, 0xFFFE - ctx->rank * 2, 0, 0, 0);
+            QueueVoiceSfx(CharacterNameVoices[JetSkis[i].character], 0, 0xFFFE - ctx->rank * 2, 0, 0, 0);
         }
     }
 }

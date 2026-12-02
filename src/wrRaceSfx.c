@@ -76,7 +76,7 @@ const CharacterVoices lbl_8016DC28[8] = {
 };
 // The engine rev sfx during the start countdown, by character.
 const u32 CountdownRevSfx[8] = {0xB0, 0xAF, 0xB2, 0xB0, 0xB1, 0xAF, 0xB2, 0xB1};
-const s32 lbl_8016DD08[8] = {0x23, 0x24, 0x20, 0x25, 0x21, 0x22, 0x26, 0x27};
+const s32 CharacterNameVoices[8] = {0x23, 0x24, 0x20, 0x25, 0x21, 0x22, 0x26, 0x27};
 // Course sfx group of a buoy hit, by course (+ 0x28).
 const u8 BuoyHitSfxGroup[12] = {1, 3, 2, 3, 3, 0, 2, 1, 2, 0, 0, 0};
 // Course sfx group of a hit on a course-out object of type 2, by course (+ 0x16).

@@ -76,7 +76,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `dx = buoy->position.x - buoy->linePoint1.x; ...` then `MTXLookAt2(buoy->matrix, dx, dy, dz, up.x, up.y, up.z, buoy->position.x, ...)` loaded `position` again for the last arguments (UpdateBuoys).
   Not solved in PrepareBreakables, which already has the locals.
 - **An element address computed again after a call, where ours keeps `&table[index]` in a saved register across the call, can be an index set by a ternary that reads its source twice.**
-  Seen here: `frame = GameOverLetterFrames[i] == -1 ? 0 : GameOverLetterFrames[i];` matched, where an `if` or `frame == -1 ? 0 : frame` let MWCC reuse `&lbl_80335300[frame]` after `ShakeWaveBGWater` (DrawGameOverScreen).
+  Seen here: `frame = GameOverLetterFrames[i] == -1 ? 0 : GameOverLetterFrames[i];` matched, where an `if` or `frame == -1 ? 0 : frame` let MWCC reuse `&GameOverLetterAnimFrames[frame]` after `ShakeWaveBGWater` (DrawGameOverScreen).
 
 ### Address-taken locals
 
