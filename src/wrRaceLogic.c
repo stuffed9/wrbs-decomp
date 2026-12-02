@@ -126,7 +126,7 @@ extern s16 SplitPopupRivalCharacter;
 extern s16 ChampionshipSplitPopupPending;
 
 // .sdata
-extern s8 lbl_806908B2;
+extern s8 RaceTimerHeld; // until the start countdown's go
 
 // .sbss
 // TODO: define these here, in this order, when .sbss is split
@@ -552,7 +552,7 @@ void InitRaceProgressAndScores(void) {
     }
 
     lbl_8069160D = 0;
-    lbl_806908B2 = 1;
+    RaceTimerHeld = 1;
     RaceResultsFinalized = 0;
     FramesSinceChampionshipFinish = 0;
     LineCrossingMargin = LineCrossingMarginPerCourse[CourseId];
@@ -1253,7 +1253,7 @@ void UpdatePlayerRaceProgress(s16 player) {
         }
     }
 
-    if (ctx->raceFinished == 0 && ctx->retireStatus == 0 && lbl_806908B2 == 0 && lbl_8069160D == 0) {
+    if (ctx->raceFinished == 0 && ctx->retireStatus == 0 && RaceTimerHeld == 0 && lbl_8069160D == 0) {
         if ((ctx->currentLapTimeMs += MS_PER_FRAME) >= MAX_RACE_TIME_MS) {
             ctx->currentLapTimeMs = MAX_RACE_TIME_MS;
         }
@@ -1700,7 +1700,7 @@ void UpdatePlayerStuntModeProgress(s16 player) {
         }
     }
 
-    if (ctx->raceFinished == 0 && ctx->retireStatus == 0 && lbl_806908B2 == 0 && lbl_8069160D == 0) {
+    if (ctx->raceFinished == 0 && ctx->retireStatus == 0 && RaceTimerHeld == 0 && lbl_8069160D == 0) {
         if ((ctx->currentLapTimeMs += MS_PER_FRAME) >= MAX_STUNT_TIME_MS) {
             ctx->currentLapTimeMs = MAX_STUNT_TIME_MS;
         }

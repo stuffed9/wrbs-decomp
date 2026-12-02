@@ -95,7 +95,7 @@ static f32 ArrowTexHeight;
 static TEXPalettePtr HudMapTexPalette;
 static f32 HudMapTexWidth;
 static f32 HudMapTexHeight;
-s32 lbl_80691E40; // vertical offset of the map, set by wrStatus
+s32 HudMapFallY; // vertical offset of the map, set by wrStatus
 
 // TODO: float registers only (17 lines), in the arrowX/arrowY math: the original schedules
 // `HudMapTexHeight / 2.0f` before `(position.z - centerZ) * ratio` and colours the temps another
@@ -122,7 +122,7 @@ void DrawMiniMap(void) {
     f32 centerZ;
 
     if (NextGameState != 5 || EndOfRacePhase == 3 || HudMapTexPalette == NULL || IsRaceEndLeaderboardCameraActive == TRUE) {
-        lbl_80691E40 = 0;
+        HudMapFallY = 0;
         return;
     }
 
@@ -178,13 +178,13 @@ void DrawMiniMap(void) {
     }
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition2f32(x, y + lbl_80691E40);
+    GXPosition2f32(x, y + HudMapFallY);
     GXTexCoord2f32(0.0f, 0.0f);
-    GXPosition2f32(x, y + HudMapTexHeight + lbl_80691E40);
+    GXPosition2f32(x, y + HudMapTexHeight + HudMapFallY);
     GXTexCoord2f32(0.0f, 1.0f);
-    GXPosition2f32(x + HudMapTexWidth, y + HudMapTexHeight + lbl_80691E40);
+    GXPosition2f32(x + HudMapTexWidth, y + HudMapTexHeight + HudMapFallY);
     GXTexCoord2f32(1.0f, 1.0f);
-    GXPosition2f32(x + HudMapTexWidth, y + lbl_80691E40);
+    GXPosition2f32(x + HudMapTexWidth, y + HudMapFallY);
     GXTexCoord2f32(1.0f, 0.0f);
     GXEnd();
 
@@ -222,13 +222,13 @@ void DrawMiniMap(void) {
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition2f32(arrowX - ArrowTexWidth / 2.0f, lbl_80691E40 + (arrowY - ArrowTexHeight / 2.0f));
+    GXPosition2f32(arrowX - ArrowTexWidth / 2.0f, HudMapFallY + (arrowY - ArrowTexHeight / 2.0f));
     GXTexCoord2f32(0.0f, 0.0f);
-    GXPosition2f32(arrowX - ArrowTexWidth / 2.0f, lbl_80691E40 + (arrowY + ArrowTexHeight / 2.0f));
+    GXPosition2f32(arrowX - ArrowTexWidth / 2.0f, HudMapFallY + (arrowY + ArrowTexHeight / 2.0f));
     GXTexCoord2f32(0.0f, 1.0f);
-    GXPosition2f32(arrowX + ArrowTexWidth / 2.0f, lbl_80691E40 + (arrowY + ArrowTexHeight / 2.0f));
+    GXPosition2f32(arrowX + ArrowTexWidth / 2.0f, HudMapFallY + (arrowY + ArrowTexHeight / 2.0f));
     GXTexCoord2f32(1.0f, 1.0f);
-    GXPosition2f32(arrowX + ArrowTexWidth / 2.0f, lbl_80691E40 + (arrowY - ArrowTexHeight / 2.0f));
+    GXPosition2f32(arrowX + ArrowTexWidth / 2.0f, HudMapFallY + (arrowY - ArrowTexHeight / 2.0f));
     GXTexCoord2f32(1.0f, 0.0f);
     GXEnd();
     GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);

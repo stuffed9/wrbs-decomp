@@ -84,7 +84,7 @@ s16 PlayerWhoPaused;
 s16 PauseMenuNumEntries;
 s16 PauseMenuSelection;
 s16* PauseMenuEntries;
-s32 lbl_80691828; // set to 1 on retiring, read by wrStatus
+s32 RetiredFromPause; // set to 1 on retiring, read by wrStatus
 
 static s16 ChampionshipPauseEntries[4] = { PAUSE_CONTINUE, PAUSE_RETIRE, PAUSE_QUIT };
 static s16 StuntCourse0PauseEntries[4] = { PAUSE_CONTINUE, PAUSE_RESTART, PAUSE_TO_TUTORIAL };
@@ -395,7 +395,7 @@ void UpdateChampionshipRetireConfirmation(void) {
         PlaySfx(0x18, 0x7F, 0x40);
         if (PauseConfirmationSelection == 0) {
             TransitionStateMaybe = TRANSITION_DONE;
-            lbl_80691828 = 1;
+            RetiredFromPause = 1;
             RaceContexts[0].retireStatus = 4;
             PlayRetireMusic();
             ResumeAllSfxAndMusic();
@@ -720,7 +720,7 @@ s32 UpdatePauseMenuAndInputsMaybe(void) {
             && (ButtonDownBitfield[PlayerWindowToRender] & PAD_BUTTON_START) && TransitionStateMaybe == TRANSITION_DONE
             && RaceControlModeMaybe == 3 && NextGameState != 9 && (ScreenTransitionFlags & 0x80000000) == 0
             && EndOfRacePhase != 3 && (NextGameState != TUTORIAL_STATE || lbl_80691844 != 1)) {
-            lbl_80691828 = 0;
+            RetiredFromPause = 0;
             EnterPauseMenu();
             for (i = 0; i < 4; i++) {
                 PauseSavedButtons[i] = PreviousButtonBitfield[i];
