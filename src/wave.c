@@ -383,6 +383,8 @@ void UpdateOceanRippleSim(void) {
 
 // fabricated: its result temp gives the 4 bytes (8 with alignment) that the frames of its three callers need;
 // x and z are texel coordinates
+// TODO: `*(p + z * w + x)` reads like a fakematch; it fixes the index add's order (1 line in each caller) where
+// `p[z * w + x]` doesn't. Look for a natural spelling that gives the same order.
 static inline s32 WaveAmpAt(s32 x, s32 z) {
     return *(OceanSim.waveAmpTexData + z * SmthWaveTexWidth + x) & 0xF;
 }
