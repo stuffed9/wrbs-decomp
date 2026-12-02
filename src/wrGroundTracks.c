@@ -36,7 +36,7 @@ extern Camera Cameras[];
 extern GXTexObj ProjectedOverlayTexObj;
 extern Mtx WorldToCourseMapTexMtx;
 
-extern AramFile lbl_803462B4[];
+extern AramFile TextureBinAramFiles[];
 
 // Per surface type: the track texture on normal skies and on skies 1, 3, 8 and 9. 5 = no track.
 const u8 lbl_8016DA20[17][2] = {
@@ -83,7 +83,7 @@ void InitJetSkiGroundTracks(void) {
         JetSkiGroundTracksAlphaRamp[i].a = i * 2;
     }
     if (KeepCourseDataLoadedMaybe != 1) {
-        JetSkiGroundTracksTexPalette = CopyARAMToSRAM(lbl_803462B4[5].aramAddr, lbl_803462B4[5].length);
+        JetSkiGroundTracksTexPalette = CopyARAMToSRAM(TextureBinAramFiles[5].aramAddr, TextureBinAramFiles[5].length);
         UnpackTexPalette(JetSkiGroundTracksTexPalette);
         TEXGetGXTexObjFromPalette(JetSkiGroundTracksTexPalette, &JetSkiGroundTracksTexObj, 0);
         GXInitTexObjWrapMode(&JetSkiGroundTracksTexObj, GX_MIRROR, GX_CLAMP);

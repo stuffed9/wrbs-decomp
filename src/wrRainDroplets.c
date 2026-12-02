@@ -28,7 +28,7 @@ extern Camera Cameras[];
 extern JetSki JetSkis[];
 extern GXRenderModeObj* pRenderMode;
 extern WindowViewport* CurWindowViewports;
-extern AramFile lbl_803462B4[];
+extern AramFile TextureBinAramFiles[];
 extern ParticleSystem* WeatherParticleSystem;
 
 // A patch of the screen that a droplet on the camera distorts.
@@ -78,7 +78,7 @@ void InitRainDroplets(void) {
         RainDropletSlots[i].active = 0;
     }
     if (KeepCourseDataLoadedMaybe != 1) {
-        lbl_806911D0 = CopyARAMToSRAM(lbl_803462B4[6].aramAddr, lbl_803462B4[6].length);
+        lbl_806911D0 = CopyARAMToSRAM(TextureBinAramFiles[6].aramAddr, TextureBinAramFiles[6].length);
         UnpackTexPalette(lbl_806911D0);
     }
 }

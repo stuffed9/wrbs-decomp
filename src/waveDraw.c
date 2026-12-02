@@ -31,7 +31,7 @@
 #define COS(deg) SinTable[((s32)((4096 / 360.0f) * (deg)) + 0x400) & 0xFFF]
 
 extern f32 SinTable[4096];
-extern f32 lbl_80691BD0; // progress of the race, 0 to 1
+extern f32 RaceProgress; // progress of the race, 0 to 1
 
 extern s16 CourseId;
 extern s16 WeatherIndex;
@@ -108,7 +108,7 @@ static u32 lbl_80254178[420] = {
 };
 
 // The wobble of the refraction, per row of the wave patch, scrolled by one row per frame
-static f32 lbl_80254808[16] = {
+static f32 RefractionWobble[16] = {
     -0.032f, -0.024f, -0.016f, -0.008f, 0.0f, 0.008f, 0.016f, 0.024f,
     0.032f, 0.024f, 0.016f, 0.008f, 0.0f, -0.008f, -0.016f, -0.024f,
 };
@@ -120,10 +120,10 @@ extern void* XfbB;
 extern void* XfbToShow;
 
 extern s16 TransitionStateMaybe;
-extern s8 lbl_80691108; // never set: draws the heightmap instead of the surface
+extern s8 DebugDrawWaterHeightmap; // never set: draws the heightmap instead of the surface
 extern s8 lbl_80691138; // never set
-extern f64 lbl_80691130; // the frame of the bump map animation, 0 to 9, moves by lbl_806906B0 per frame
-extern f64 lbl_806906B0; // 0.08 or -0.08
+extern f64 WaterBumpFrame; // the frame of the bump map animation, 0 to 9, moves by WaterBumpFrameStep per frame
+extern f64 WaterBumpFrameStep; // 0.08 or -0.08
 extern ParticleSystem* WeatherParticleSystem;
 extern s8 WaterRefractionEnabled;
 extern s8 WaterReflectionEnabled;
@@ -140,26 +140,26 @@ extern WindowViewport* CurWindowViewports;
 extern s32 GameStateFrameCounter;
 extern s16 CurrentWaterLevel;
 extern Mtx CurViewMtx;
-extern Mtx44 lbl_803462F4; // orthographic projection for the HUD
+extern Mtx44 ScreenOrthoProjMtx; // orthographic projection for the HUD
 extern Mtx IdentityMtx;
 
-extern TEXPalettePtr lbl_80691128;
-extern TEXPalettePtr lbl_8069112C;
-extern TEXPalettePtr lbl_8069117C;
-extern TEXPalettePtr lbl_80691180;
+extern TEXPalettePtr WaterTexPalette;
+extern TEXPalettePtr WaterRainTexPalette;
+extern TEXPalettePtr ProjectedOverlayTexPalette;
+extern TEXPalettePtr WeatherWaterTexPalette;
 extern s32 lbl_80691140;
-extern s8 lbl_8069167C; // set when a small ring is broken in Strongwater Keep
-extern void* lbl_8069110C[2]; // 128x128 IA8 textures
-extern void* lbl_80691114[2]; // the two buffers of the radial gradient texture
-extern s8 lbl_8069111C;       // the buffer that WaterGradientTexObj shows
-extern u8* lbl_80691120;      // where UpdateWaterRadialGradientTexIncremental writes next, in the other buffer
-extern s16 lbl_80691124;      // the next row of the other buffer
+extern s8 StrongwaterKeepRingBroken; // set when a small ring is broken in Strongwater Keep
+extern void* WaterBumpTexBuffers[2];    // 128x128 IA8 textures
+extern void* WaterGradientTexBuffers[2]; // the two buffers of the radial gradient texture
+extern s8 WaterGradientShownBuffer;      // the buffer that WaterGradientTexObj shows
+extern u8* WaterGradientWritePtr;        // where UpdateWaterRadialGradientTexIncremental writes next, in the other buffer
+extern s16 WaterGradientNextRow;        // the next row of the other buffer
 extern void* WaterReflectionTexBuffer;
 extern u8* HeightRampTexData;
 extern u8* WaterHeightmapTexData;
 
 extern Vec SunDirection;
-extern AramFile lbl_803462B4[];
+extern AramFile TextureBinAramFiles[];
 extern s16 KeepCourseDataLoadedMaybe;
 extern volatile OSHeapHandle __OSCurrHeap;
 extern s8 WaterBumpMappingEnabled;
@@ -180,7 +180,7 @@ GXTexObj lbl_8039E034;
 GXTexObj EnvMapTexObj;
 GXTexObj ScreenCopyTexObj;
 GXTexObj WaterReflectionTexObj;
-GXTexObj lbl_8039E0B4[2];
+GXTexObj WaterBumpTexObjs[2];
 GXTexObj HeightRampTexObj;
 GXTexObj WaterHeightmapTexObj;
 Mtx WaterReflectionViewMtx;
@@ -257,7 +257,7 @@ void InitWaterRendering(void) {
     s32 sizeZ;
 
     if (KeepCourseDataLoadedMaybe != 1) {
-        TEXGetGXTexObjFromPalette(lbl_8069117C, &ProjectedOverlayTexObj, 0);
+        TEXGetGXTexObjFromPalette(ProjectedOverlayTexPalette, &ProjectedOverlayTexObj, 0);
         GXInitTexObjWrapMode(&ProjectedOverlayTexObj, GX_CLAMP, GX_CLAMP);
         sizeX = CourseBounds[CourseId].maxX - CourseBounds[CourseId].minX;
         sizeZ = CourseBounds[CourseId].maxZ - CourseBounds[CourseId].minZ;
@@ -291,29 +291,29 @@ void InitWaterRendering(void) {
                 WaterGradientDistTable[i][j] = sqrtf(i * i + j * j);
             }
         }
-        lbl_80691128 = CopyARAMToSRAM(lbl_803462B4[1].aramAddr, lbl_803462B4[1].length);
-        UnpackTexPalette(lbl_80691128);
-        lbl_8069112C = CopyARAMToSRAM(lbl_803462B4[2].aramAddr, lbl_803462B4[2].length);
-        UnpackTexPalette(lbl_8069112C);
+        WaterTexPalette = CopyARAMToSRAM(TextureBinAramFiles[1].aramAddr, TextureBinAramFiles[1].length);
+        UnpackTexPalette(WaterTexPalette);
+        WaterRainTexPalette = CopyARAMToSRAM(TextureBinAramFiles[2].aramAddr, TextureBinAramFiles[2].length);
+        UnpackTexPalette(WaterRainTexPalette);
         if (WaterReflectionTexBuffer == NULL) {
             WaterReflectionTexBuffer =
                 OSAllocFromHeap(__OSCurrHeap, pRenderMode->fbWidth / 2 * (pRenderMode->efbHeight / 2) * 2);
         }
-        if (lbl_8069110C[0] == NULL) {
-            lbl_8069110C[0] = OSAllocFromHeap(__OSCurrHeap, 128 * 128 * 2);
+        if (WaterBumpTexBuffers[0] == NULL) {
+            WaterBumpTexBuffers[0] = OSAllocFromHeap(__OSCurrHeap, 128 * 128 * 2);
         }
-        if (lbl_8069110C[1] == NULL) {
-            lbl_8069110C[1] = OSAllocFromHeap(__OSCurrHeap, 128 * 128 * 2);
+        if (WaterBumpTexBuffers[1] == NULL) {
+            WaterBumpTexBuffers[1] = OSAllocFromHeap(__OSCurrHeap, 128 * 128 * 2);
         }
-        if (lbl_80691114[0] == NULL) {
-            lbl_80691114[0] = OSAllocFromHeap(__OSCurrHeap, 0x10000);
+        if (WaterGradientTexBuffers[0] == NULL) {
+            WaterGradientTexBuffers[0] = OSAllocFromHeap(__OSCurrHeap, 0x10000);
         }
-        if (lbl_80691114[1] == NULL) {
-            lbl_80691114[1] = OSAllocFromHeap(__OSCurrHeap, 0x10000);
+        if (WaterGradientTexBuffers[1] == NULL) {
+            WaterGradientTexBuffers[1] = OSAllocFromHeap(__OSCurrHeap, 0x10000);
         }
-        TEXGetGXTexObjFromPalette(lbl_80691180, &lbl_8039E034, 0);
+        TEXGetGXTexObjFromPalette(WeatherWaterTexPalette, &lbl_8039E034, 0);
         GXInitTexObjWrapMode(&lbl_8039E034, GX_CLAMP, GX_CLAMP);
-        TEXGetGXTexObjFromPalette(lbl_80691128, &EnvMapTexObj, 10);
+        TEXGetGXTexObjFromPalette(WaterTexPalette, &EnvMapTexObj, 10);
         GXInitTexObjWrapMode(&EnvMapTexObj, GX_MIRROR, GX_MIRROR);
         GXInitTexObj(&ScreenCopyTexObj, XfbB, pRenderMode->fbWidth, pRenderMode->efbHeight, GX_TF_RGB565, GX_CLAMP,
                      GX_CLAMP, GX_FALSE);
@@ -322,10 +322,10 @@ void InitWaterRendering(void) {
                      pRenderMode->efbHeight / 2, GX_TF_RGB565, GX_CLAMP, GX_CLAMP, GX_FALSE);
         GXInitTexObjLOD(&WaterReflectionTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE,
                         GX_ANISO_1);
-        GXInitTexObj(&lbl_8039E0B4[0], lbl_8069110C[0], 128, 128, GX_TF_IA8, GX_REPEAT, GX_REPEAT, GX_FALSE);
-        GXInitTexObjLOD(&lbl_8039E0B4[0], GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-        GXInitTexObj(&lbl_8039E0B4[1], lbl_8069110C[1], 128, 128, GX_TF_IA8, GX_REPEAT, GX_REPEAT, GX_FALSE);
-        GXInitTexObjLOD(&lbl_8039E0B4[1], GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+        GXInitTexObj(&WaterBumpTexObjs[0], WaterBumpTexBuffers[0], 128, 128, GX_TF_IA8, GX_REPEAT, GX_REPEAT, GX_FALSE);
+        GXInitTexObjLOD(&WaterBumpTexObjs[0], GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+        GXInitTexObj(&WaterBumpTexObjs[1], WaterBumpTexBuffers[1], 128, 128, GX_TF_IA8, GX_REPEAT, GX_REPEAT, GX_FALSE);
+        GXInitTexObjLOD(&WaterBumpTexObjs[1], GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
         if (CourseId == 3) {
             SaveOrRestoreStrongwaterKeepOverlayTexPatch(0);
         }
@@ -371,11 +371,11 @@ void InitWaterHeightmapTextures(void) {
 }
 
 void FreeWaterRenderingBuffers(void) {
-    if (lbl_80691128 != NULL) {
-        TEXReleasePalette(&lbl_80691128);
+    if (WaterTexPalette != NULL) {
+        TEXReleasePalette(&WaterTexPalette);
     }
-    if (lbl_8069112C != NULL) {
-        TEXReleasePalette(&lbl_8069112C);
+    if (WaterRainTexPalette != NULL) {
+        TEXReleasePalette(&WaterRainTexPalette);
     }
     if (WaterReflectionTexBuffer != NULL) {
         OSFree(WaterReflectionTexBuffer);
@@ -386,30 +386,30 @@ void FreeWaterRenderingBuffers(void) {
     if (WaterHeightmapTexData != NULL) {
         OSFree(WaterHeightmapTexData);
     }
-    if (lbl_8069110C[0] != NULL) {
-        OSFree(lbl_8069110C[0]);
+    if (WaterBumpTexBuffers[0] != NULL) {
+        OSFree(WaterBumpTexBuffers[0]);
     }
-    if (lbl_8069110C[1] != NULL) {
-        OSFree(lbl_8069110C[1]);
+    if (WaterBumpTexBuffers[1] != NULL) {
+        OSFree(WaterBumpTexBuffers[1]);
     }
-    if (lbl_80691114[0] != NULL) {
-        OSFree(lbl_80691114[0]);
+    if (WaterGradientTexBuffers[0] != NULL) {
+        OSFree(WaterGradientTexBuffers[0]);
     }
-    if (lbl_80691114[1] != NULL) {
-        OSFree(lbl_80691114[1]);
+    if (WaterGradientTexBuffers[1] != NULL) {
+        OSFree(WaterGradientTexBuffers[1]);
     }
-    lbl_80691128 = NULL;
-    lbl_8069112C = NULL;
-    lbl_8069117C = NULL;
-    lbl_80691180 = NULL;
+    WaterTexPalette = NULL;
+    WaterRainTexPalette = NULL;
+    ProjectedOverlayTexPalette = NULL;
+    WeatherWaterTexPalette = NULL;
     lbl_80691140 = 0;
     WaterReflectionTexBuffer = NULL;
     HeightRampTexData = NULL;
     WaterHeightmapTexData = NULL;
-    lbl_8069110C[0] = NULL;
-    lbl_8069110C[1] = NULL;
-    lbl_80691114[0] = NULL;
-    lbl_80691114[1] = NULL;
+    WaterBumpTexBuffers[0] = NULL;
+    WaterBumpTexBuffers[1] = NULL;
+    WaterGradientTexBuffers[0] = NULL;
+    WaterGradientTexBuffers[1] = NULL;
 }
 
 // The camera mirrored in the plane of the water
@@ -696,7 +696,7 @@ static inline void ComputeWaveTangents(Vec* nbt) {
 }
 
 // Texture coordinates into the copy of the framebuffer for each vertex of the patch: the vertex is pushed
-// against its normal (more with distance, up to 5000), with a wobble from lbl_80254808 that moves by one row
+// against its normal (more with distance, up to 5000), with a wobble from RefractionWobble that moves by one row
 // per frame, then projected with the camera; coordinates past the viewport are pulled halfway back.
 // Also computes the tangents for bump mapping.
 // TODO: the setup before the loops is scheduled differently and its registers differ (88 wrong lines, 58 with
@@ -782,7 +782,7 @@ void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
         }
     } else {
         distortion = LERP(CurWeatherParams->refractionDistortion[0], CurWeatherParams->refractionDistortion[1],
-                          lbl_80691BD0);
+                          RaceProgress);
         distortX = 4.0f * (WavePatchViewMtx[2][0] * distortion);
         distortZ = 4.0f * (WavePatchViewMtx[2][2] * distortion);
         halfW = 0.5f * CurWindowViewports[PlayerWindowToRender].width / pRenderMode->fbWidth;
@@ -816,7 +816,7 @@ void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
         fovScale = (NumHumanPlayers > 1 ? 0.0f : 1.0f) * Cameras[PlayerWindowToRender].currentFov / 80.0f;
         n = patch->gridDim;
         for (i = 0; i < n; i++) {
-            wobble = lbl_80254808[(GameStateFrameCounter + i) & 15];
+            wobble = RefractionWobble[(GameStateFrameCounter + i) & 15];
             for (j = 0; j < n; j++) {
                 v = &patch->vertsCur[i * n + j];
                 if (v->y < -5000.0f) {
@@ -1007,7 +1007,7 @@ void ClearEFBRightStripToBlack_OCH(void) {
 
     GXSetScissor(0, 0, pRenderMode->fbWidth, pRenderMode->xfbHeight);
     GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, pRenderMode->xfbHeight, 0.0f, 1.0f);
-    GXSetProjection(lbl_803462F4, GX_ORTHOGRAPHIC);
+    GXSetProjection(ScreenOrthoProjMtx, GX_ORTHOGRAPHIC);
     GXLoadPosMtxImm(IdentityMtx, GX_PNMTX0);
     GXSetCullMode(GX_CULL_NONE);
     GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
@@ -1128,7 +1128,7 @@ void SetupWaterSurfaceDraw(void) {
     PAD_STACK(0x24);
 
     useAltOverlay = CurWeatherParams->particleType != 1 && lbl_80691138;
-    if (lbl_80691108) {
+    if (DebugDrawWaterHeightmap) {
         SetupWaterHeightmapDraw();
         return;
     }
@@ -1136,49 +1136,49 @@ void SetupWaterSurfaceDraw(void) {
     // The bump map is blended between two frames of an animated texture
     if (WaterBumpMappingEnabled) {
         UpdateWaterRadialGradientTexIncremental();
-        bumpIdx = lbl_80691130;
-        bumpBlend = 128.0 * (lbl_80691130 - bumpIdx);
-        TEXGetGXTexObjFromPalette(lbl_80691128, &bumpTexCur, bumpIdx);
-        TEXGetGXTexObjFromPalette(lbl_80691128, &bumpTexNext, bumpIdx + 1 >= 10 ? bumpIdx : bumpIdx + 1);
-        BlendTexObjData(&bumpTexCur, &bumpTexNext, bumpBlend, &lbl_8039E0B4[GameStateFrameCounter & 1]);
+        bumpIdx = WaterBumpFrame;
+        bumpBlend = 128.0 * (WaterBumpFrame - bumpIdx);
+        TEXGetGXTexObjFromPalette(WaterTexPalette, &bumpTexCur, bumpIdx);
+        TEXGetGXTexObjFromPalette(WaterTexPalette, &bumpTexNext, bumpIdx + 1 >= 10 ? bumpIdx : bumpIdx + 1);
+        BlendTexObjData(&bumpTexCur, &bumpTexNext, bumpBlend, &WaterBumpTexObjs[GameStateFrameCounter & 1]);
         if (PlayerWindowToRender == 0 && TransitionStateMaybe == -1) {
-            lbl_80691130 += lbl_806906B0;
-            if (lbl_806906B0 > 0.0) {
-                if (lbl_80691130 >= 9.0) {
-                    lbl_80691130 = 8.92;
-                    lbl_806906B0 = -0.08;
+            WaterBumpFrame += WaterBumpFrameStep;
+            if (WaterBumpFrameStep > 0.0) {
+                if (WaterBumpFrame >= 9.0) {
+                    WaterBumpFrame = 8.92;
+                    WaterBumpFrameStep = -0.08;
                 }
             } else {
-                if (lbl_80691130 <= 0.0) {
-                    lbl_80691130 = 0.0;
-                    lbl_806906B0 = 0.08;
+                if (WaterBumpFrame <= 0.0) {
+                    WaterBumpFrame = 0.0;
+                    WaterBumpFrameStep = 0.08;
                 }
             }
         }
     } else {
-        TEXGetGXTexObjFromPalette(lbl_80691128, &flatTex, 11);
+        TEXGetGXTexObjFromPalette(WaterTexPalette, &flatTex, 11);
         GXInitTexObjWrapMode(&flatTex, GX_CLAMP, GX_CLAMP);
     }
     if (useAltOverlay) {
-        TEXGetGXTexObjFromPalette(lbl_80691128, &flatTex, 11);
+        TEXGetGXTexObjFromPalette(WaterTexPalette, &flatTex, 11);
         GXInitTexObjWrapMode(&flatTex, GX_CLAMP, GX_CLAMP);
     }
     if (CurWeatherParams->particleType == 1 && WeatherParticleSystem->drawFraction > fadeThresholds[0]) {
-        TEXGetGXTexObjFromPalette(lbl_8069112C, &rainTex, (u32)GameStateFrameCounter % 12);
+        TEXGetGXTexObjFromPalette(WaterRainTexPalette, &rainTex, (u32)GameStateFrameCounter % 12);
         GXInitTexObjWrapMode(&rainTex, GX_REPEAT, GX_REPEAT);
     }
-    TEXGetGXTexObjFromPalette(lbl_80691180, &overlayTex, 1);
+    TEXGetGXTexObjFromPalette(WeatherWaterTexPalette, &overlayTex, 1);
     GXInitTexObjWrapMode(&overlayTex, GX_REPEAT, GX_REPEAT);
 
     // The colors of the light that makes the water shine, and the ambient
-    ambient.r = LERP(CurWeatherParams->waterAmbientColor[0].r, CurWeatherParams->waterAmbientColor[1].r, lbl_80691BD0);
-    ambient.g = LERP(CurWeatherParams->waterAmbientColor[0].g, CurWeatherParams->waterAmbientColor[1].g, lbl_80691BD0);
-    ambient.b = LERP(CurWeatherParams->waterAmbientColor[0].b, CurWeatherParams->waterAmbientColor[1].b, lbl_80691BD0);
-    ambient.a = LERP(CurWeatherParams->waterAmbientColor[0].a, CurWeatherParams->waterAmbientColor[1].a, lbl_80691BD0);
-    light.r = LERP(CurWeatherParams->waterLightColor[0].r, CurWeatherParams->waterLightColor[1].r, lbl_80691BD0);
-    light.g = LERP(CurWeatherParams->waterLightColor[0].g, CurWeatherParams->waterLightColor[1].g, lbl_80691BD0);
-    light.b = LERP(CurWeatherParams->waterLightColor[0].b, CurWeatherParams->waterLightColor[1].b, lbl_80691BD0);
-    light.a = LERP(CurWeatherParams->waterLightColor[0].a, CurWeatherParams->waterLightColor[1].a, lbl_80691BD0);
+    ambient.r = LERP(CurWeatherParams->waterAmbientColor[0].r, CurWeatherParams->waterAmbientColor[1].r, RaceProgress);
+    ambient.g = LERP(CurWeatherParams->waterAmbientColor[0].g, CurWeatherParams->waterAmbientColor[1].g, RaceProgress);
+    ambient.b = LERP(CurWeatherParams->waterAmbientColor[0].b, CurWeatherParams->waterAmbientColor[1].b, RaceProgress);
+    ambient.a = LERP(CurWeatherParams->waterAmbientColor[0].a, CurWeatherParams->waterAmbientColor[1].a, RaceProgress);
+    light.r = LERP(CurWeatherParams->waterLightColor[0].r, CurWeatherParams->waterLightColor[1].r, RaceProgress);
+    light.g = LERP(CurWeatherParams->waterLightColor[0].g, CurWeatherParams->waterLightColor[1].g, RaceProgress);
+    light.b = LERP(CurWeatherParams->waterLightColor[0].b, CurWeatherParams->waterLightColor[1].b, RaceProgress);
+    light.a = LERP(CurWeatherParams->waterLightColor[0].a, CurWeatherParams->waterLightColor[1].a, RaceProgress);
     light.r -= ambient.r;
     light.g -= ambient.g;
     light.b -= ambient.b;
@@ -1200,7 +1200,7 @@ void SetupWaterSurfaceDraw(void) {
     dist = Cameras[PlayerWindowToRender].camPos.y - CurrentWaterLevel;
     dist = dist < 1.0f ? 1.0f : dist;
     GXInitLightDistAttn(&lightObj,
-                        dist * LERP(CurWeatherParams->waterLightDistAttn[0], CurWeatherParams->waterLightDistAttn[1], lbl_80691BD0) / 50.0f,
+                        dist * LERP(CurWeatherParams->waterLightDistAttn[0], CurWeatherParams->waterLightDistAttn[1], RaceProgress) / 50.0f,
                         0.01f, GX_DA_STEEP);
     GXInitLightColor(&lightObj, light);
     GXLoadLightObjImm(&lightObj, GX_LIGHT0);
@@ -1466,8 +1466,8 @@ void SetupWaterSurfaceDraw(void) {
         m[2][1] = 1.0f;
         m[2][2] = 0.0f;
         m[2][3] = 0.0f;
-        MTXScale(m2, 1.0f / LERP(CurWeatherParams->waterBumpTexSizeU[0], CurWeatherParams->waterBumpTexSizeU[1], lbl_80691BD0),
-                 -1.0f / LERP(CurWeatherParams->waterBumpTexSizeV[0], CurWeatherParams->waterBumpTexSizeV[1], lbl_80691BD0), 1.0f);
+        MTXScale(m2, 1.0f / LERP(CurWeatherParams->waterBumpTexSizeU[0], CurWeatherParams->waterBumpTexSizeU[1], RaceProgress),
+                 -1.0f / LERP(CurWeatherParams->waterBumpTexSizeV[0], CurWeatherParams->waterBumpTexSizeV[1], RaceProgress), 1.0f);
         PSMTXConcat(m2, m, m2);
         GXLoadTexMtxImm(m2, GX_TEXMTX0, GX_MTX2x4);
         MTXScale(m2, 0.8f, -0.8f, 0.0f);
@@ -1535,7 +1535,7 @@ void SetupWaterSurfaceDraw(void) {
         GXLoadTexObj(&WaterReflectionTexObj, GX_TEXMAP1);
     }
     if (WaterBumpMappingEnabled) {
-        GXLoadTexObj(&lbl_8039E0B4[GameStateFrameCounter & 1], GX_TEXMAP2);
+        GXLoadTexObj(&WaterBumpTexObjs[GameStateFrameCounter & 1], GX_TEXMAP2);
         GXLoadTexObj(&WaterGradientTexObj, GX_TEXMAP3);
     } else {
         GXLoadTexObj(&flatTex, GX_TEXMAP2);
@@ -1570,13 +1570,13 @@ void InitWaterRadialGradientTex(void) {
     f32 dist;
     f32 t;
 
-    lbl_8069111C = 0;
-    lbl_80691124 = 0;
-    lbl_80691120 = lbl_80691114[lbl_8069111C ^ 1];
+    WaterGradientShownBuffer = 0;
+    WaterGradientNextRow = 0;
+    WaterGradientWritePtr = WaterGradientTexBuffers[WaterGradientShownBuffer ^ 1];
     CurWaterGradient = CurWeatherParams->waterGradient[0];
-    GXInitTexObj(&WaterGradientTexObj, lbl_80691114[lbl_8069111C], 128, 128, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
+    GXInitTexObj(&WaterGradientTexObj, WaterGradientTexBuffers[WaterGradientShownBuffer], 128, 128, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&WaterGradientTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    dst = lbl_80691114[lbl_8069111C];
+    dst = WaterGradientTexBuffers[WaterGradientShownBuffer];
     for (i = 0; i < 3; i++) {
         colors[i][0] = CurWaterGradient.stops[i].color.r;
         colors[i][1] = CurWaterGradient.stops[i].color.g;
@@ -1627,7 +1627,7 @@ void InitWaterRadialGradientTex(void) {
             dst += 32;
         }
     }
-    DCStoreRangeNoSync(lbl_80691114[lbl_8069111C], 128 * 128 * 4);
+    DCStoreRangeNoSync(WaterGradientTexBuffers[WaterGradientShownBuffer], 128 * 128 * 4);
 }
 
 // Fills 4 rows of the hidden buffer of the radial gradient texture per call, like InitWaterRadialGradientTex.
@@ -1649,18 +1649,18 @@ void UpdateWaterRadialGradientTexIncremental(void) {
         colors[i][1] = CurWaterGradient.stops[i].color.g;
         colors[i][2] = CurWaterGradient.stops[i].color.b;
     }
-    for (n = 0; n < 1 && lbl_80691124 < 128; n++) {
+    for (n = 0; n < 1 && WaterGradientNextRow < 128; n++) {
         for (bx = 0; bx < 128; bx += 4) {
-            for (y = lbl_80691124; y < lbl_80691124 + 4; y++) {
+            for (y = WaterGradientNextRow; y < WaterGradientNextRow + 4; y++) {
                 for (x = bx; x < bx + 4; x++) {
                     dist = WaterGradientDistTable[ABS(y - 64)][ABS(x - 64)] / 128.0f;
                     if (dist >= CurWaterGradient.alphaRadius) {
-                        lbl_80691120[0] = 0;
+                        WaterGradientWritePtr[0] = 0;
                     } else {
                         val = 127.5f * (CurWaterGradient.alphaScale *
                                         (1.0f - COS((180.0f / 3.14159f) * (3.14159f * (1.0f - dist / CurWaterGradient.alphaRadius)))));
                         val = val > 255.0f ? 255.0f : val;
-                        OSf32tou8(&val, lbl_80691120);
+                        OSf32tou8(&val, WaterGradientWritePtr);
                     }
                     for (i = 0; i < 3; i++) {
                         if (dist <= CurWaterGradient.stops[i].dist) {
@@ -1683,38 +1683,38 @@ void UpdateWaterRadialGradientTexIncremental(void) {
                         i++;
                     }
                     val = t * colors[i][0] + (1.0f - t) * colors[i - 1][0];
-                    OSf32tou8(&val, lbl_80691120 + 1);
+                    OSf32tou8(&val, WaterGradientWritePtr + 1);
                     val = t * colors[i][1] + (1.0f - t) * colors[i - 1][1];
-                    OSf32tou8(&val, lbl_80691120 + 32);
+                    OSf32tou8(&val, WaterGradientWritePtr + 32);
                     val = t * colors[i][2] + (1.0f - t) * colors[i - 1][2];
-                    OSf32tou8(&val, lbl_80691120 + 33);
-                    lbl_80691120 += 2;
+                    OSf32tou8(&val, WaterGradientWritePtr + 33);
+                    WaterGradientWritePtr += 2;
                 }
             }
-            lbl_80691120 += 32;
+            WaterGradientWritePtr += 32;
         }
-        lbl_80691124 += 4;
+        WaterGradientNextRow += 4;
     }
-    if (lbl_80691124 >= 128) {
-        GXInitTexObj(&WaterGradientTexObj, lbl_80691114[lbl_8069111C ^ 1], 128, 128, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
+    if (WaterGradientNextRow >= 128) {
+        GXInitTexObj(&WaterGradientTexObj, WaterGradientTexBuffers[WaterGradientShownBuffer ^ 1], 128, 128, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
         GXInitTexObjLOD(&WaterGradientTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-        lbl_80691120 = lbl_80691114[lbl_8069111C];
-        lbl_80691124 = 0;
-        DCStoreRangeNoSync(lbl_80691114[lbl_8069111C ^ 1], 128 * 128 * 4);
-        lbl_8069111C ^= 1;
+        WaterGradientWritePtr = WaterGradientTexBuffers[WaterGradientShownBuffer];
+        WaterGradientNextRow = 0;
+        DCStoreRangeNoSync(WaterGradientTexBuffers[WaterGradientShownBuffer ^ 1], 128 * 128 * 4);
+        WaterGradientShownBuffer ^= 1;
         CurWaterGradient.alphaScale = LERP(CurWeatherParams->waterGradient[0].alphaScale,
-                                           CurWeatherParams->waterGradient[1].alphaScale, lbl_80691BD0);
+                                           CurWeatherParams->waterGradient[1].alphaScale, RaceProgress);
         CurWaterGradient.alphaRadius = LERP(CurWeatherParams->waterGradient[0].alphaRadius,
-                                            CurWeatherParams->waterGradient[1].alphaRadius, lbl_80691BD0);
+                                            CurWeatherParams->waterGradient[1].alphaRadius, RaceProgress);
         for (i = 0; i < 3; i++) {
             CurWaterGradient.stops[i].color.r = LERP(CurWeatherParams->waterGradient[0].stops[i].color.r,
-                                                     CurWeatherParams->waterGradient[1].stops[i].color.r, lbl_80691BD0);
+                                                     CurWeatherParams->waterGradient[1].stops[i].color.r, RaceProgress);
             CurWaterGradient.stops[i].color.g = LERP(CurWeatherParams->waterGradient[0].stops[i].color.g,
-                                                     CurWeatherParams->waterGradient[1].stops[i].color.g, lbl_80691BD0);
+                                                     CurWeatherParams->waterGradient[1].stops[i].color.g, RaceProgress);
             CurWaterGradient.stops[i].color.b = LERP(CurWeatherParams->waterGradient[0].stops[i].color.b,
-                                                     CurWeatherParams->waterGradient[1].stops[i].color.b, lbl_80691BD0);
+                                                     CurWeatherParams->waterGradient[1].stops[i].color.b, RaceProgress);
             CurWaterGradient.stops[i].dist = LERP(CurWeatherParams->waterGradient[0].stops[i].dist,
-                                                  CurWeatherParams->waterGradient[1].stops[i].dist, lbl_80691BD0);
+                                                  CurWeatherParams->waterGradient[1].stops[i].dist, RaceProgress);
         }
     }
 }
@@ -1775,7 +1775,7 @@ void SaveOrRestoreStrongwaterKeepOverlayTexPatch(s32 restore) {
     DCStoreRangeNoSync(SmthWaveTexObjDataPtr, SmthWaveTexWidth * SmthWaveTexHeight * 4);
 }
 
-// Copies the colors of a 17x14 patch from the second texture of lbl_8069117C into the overlay
+// Copies the colors of a 17x14 patch from the second texture of ProjectedOverlayTexPalette into the overlay
 // texture, after a small ring is broken in Strongwater Keep
 void ApplyStrongwaterKeepOverlayTexPatch(void) {
     s16 dx;
@@ -1789,8 +1789,8 @@ void ApplyStrongwaterKeepOverlayTexPatch(void) {
     s16 y;
     s16 x;
 
-    if (lbl_8069167C) {
-        TEXGetGXTexObjFromPalette(lbl_8069117C, &texObj, 1);
+    if (StrongwaterKeepRingBroken) {
+        TEXGetGXTexObjFromPalette(ProjectedOverlayTexPalette, &texObj, 1);
         src = (u8*)((u32)GXGetTexObjData(&texObj) | 0x80000000);
         srcTilesPerRow = (GXGetTexObjWidth(&texObj) + 3) / 4;
         do {
@@ -1808,7 +1808,7 @@ void ApplyStrongwaterKeepOverlayTexPatch(void) {
                 d[33] = s[33];
             }
         }
-        lbl_8069167C = 0;
+        StrongwaterKeepRingBroken = 0;
         DCStoreRangeNoSync(SmthWaveTexObjDataPtr, SmthWaveTexWidth * SmthWaveTexHeight * 4);
     }
 }

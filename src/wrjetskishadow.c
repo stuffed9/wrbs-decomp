@@ -20,7 +20,7 @@ extern s16 KeepCourseDataLoadedMaybe;
 extern s16 CourseId;
 extern s16 TransitionStateMaybe;
 extern WeatherParams* CurWeatherParams;
-extern AramFile lbl_803462B4[];
+extern AramFile TextureBinAramFiles[];
 extern JetSki JetSkis[];
 extern Scene* CurScenePtr;
 extern TEXPalettePtr CurTexPalette;
@@ -43,7 +43,7 @@ u16 JetSkiShadowTexSize;
 
 void InitJetSkiShadow(void) {
     if (KeepCourseDataLoadedMaybe != 1) {
-        JetSkiShadowTpl = CopyARAMToSRAM(lbl_803462B4[3].aramAddr, lbl_803462B4[3].length);
+        JetSkiShadowTpl = CopyARAMToSRAM(TextureBinAramFiles[3].aramAddr, TextureBinAramFiles[3].length);
         UnpackTexPalette(JetSkiShadowTpl);
         if (JetSkiShadowTpl->numDescriptors < 2) {
             OSPanic(__FILE__, 132, "shadow.tpl doesn't contain enough textures!\n");

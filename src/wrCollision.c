@@ -61,7 +61,7 @@ u8 WallHitPredictedAhead[8];
 f32 lbl_806908B8 = 1.0f;
 f32 lbl_806908BC = 0.3f;
 
-u8 lbl_8069167C; // set when a small ring is broken in Strongwater Keep
+u8 StrongwaterKeepRingBroken; // set when a small ring is broken in Strongwater Keep
 WallGridHeader* WallGrid;
 WallSegment* WallSegments;
 u16* WallGridIndexList;
@@ -1141,7 +1141,7 @@ static void BreakBreakable(JetSki* jetSki, Breakable* breakable, HullPoint* p) {
     breakable->objIdx++;
     jetSki->impactMagWithBreakables = 0.0001f;
     if (CourseId == 3 && breakable->type == 0) { // Strongwater Keep, small ring
-        lbl_8069167C = 1;
+        StrongwaterKeepRingBroken = 1;
     }
     zone = BreakableToWaveZoneIdx[breakable - BreakableArray];
     if (zone >= 0) {

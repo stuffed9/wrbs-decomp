@@ -104,7 +104,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **An expression written out twice is computed once across a store to a named global**: a store to `glob` doesn't kill a load of another named global like `SinTable[k]`.
   Seen here: `glob1 = x + SinTable[a] * (400.0f + 200.0f * SinTable[k]); glob2 = z + SinTable[b] * (400.0f + 200.0f * SinTable[k]);` matched, where a `radius` local scheduled the loads in another order (UpdateOrcaAnimal).
 - **A float expression used by two texture coordinates can be written out in both, not kept in a local: CSE gives it one register either way, but the local changes the scheduling and the float registers.**
-  Seen here: `GXTexCoord2s16(16384.0f * (fx - dx * lbl_806910E0), ...)` and `16384.0f * ((fx - dx * lbl_806910E0) + 0.04f * ...)` with no `s` and `t` locals (WaveBGDrawVariantB, found by `rewrite_search.py`).
+  Seen here: `GXTexCoord2s16(16384.0f * (fx - dx * WaveBGRefraction), ...)` and `16384.0f * ((fx - dx * WaveBGRefraction) + 0.04f * ...)` with no `s` and `t` locals (WaveBGDrawVariantB, found by `rewrite_search.py`).
   Not general: the same spelling in WaveBGDrawVariantA, where a `wobbleT` local is shared by the two vertices, changed nothing.
 - **An int converted to float twice (two `xoris`/`stw`/`lfd` for one value), where the original converts it once and reuses the FPR, is an `f32` local assigned the int expression.**
   `(f32)dxA` written at each use of an `s32 dxA` is not CSE'd across the conversion slots.

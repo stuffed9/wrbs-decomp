@@ -58,10 +58,10 @@ extern u32 RngState;
 extern f32 SinTable[4096];
 
 // This unit's .bss, in address order. The statics are reached from one pooled base register.
-static Mtx44 lbl_80397A20;
-static Mtx lbl_80397A60;
-static GXTexObj lbl_80397A90[7];
-static GXTexObj lbl_80397B70[2];
+static Mtx44 WaveBGProjMtx;
+static Mtx WaveBGViewMtx;
+static GXTexObj WaveBGTexObjs[7];
+static GXTexObj WaveBGBrushTexObjs[2]; // drawn over the brush rectangle
 static s32 WaveBGCloudX[4];
 static s32 WaveBGCloudY[4];
 static s32 WaveBGCloudW[4];
@@ -83,15 +83,15 @@ static s32 WaveBGEmitterWobble[WAVEBG_EMITTER_MAX];
 static u8 lbl_8039976C[0x14];
 
 extern WaveCell* WaveBGRippleGrid;
-extern TEXPalettePtr lbl_8069108C;
-extern s32 lbl_80691090;
-extern s32 lbl_80691094[2];
-extern s32 lbl_8069109C[2];
+extern TEXPalettePtr WaveBGTexPalette;
+extern s32 WaveBGFirstFrame; // set by WaveBGInit, cleared after the first WaveBGUpdate
+extern s32 WaveBGWobblePhase[2]; // the sine phases of the texture coordinates' wobble
+extern s32 WaveBGTexAngle[2]; // the angles of two texture matrices, 0x4000 a turn; also their x scroll
 extern s32 WaveBGTime[2];
 extern s16 WaveBGFrameCounter;
 extern s16 WaveBGFadeAlpha;
-extern s16 lbl_806910B0;
-extern s16 lbl_806910B2;
+extern s16 WaveBGSweepFrontPos; // 0 to 0x4000, how far the sweeping wave front has gone
+extern s16 WaveBGGameState; // the game state that WaveBGInit set the background up for
 extern s16 WaveBGBrushXOrProgScanChoice;
 extern s16 WaveBGBrushY;
 extern s16 WaveBGBrushHalfWidth;
@@ -104,18 +104,18 @@ extern s16 WaveBGProgScanStickDelay;
 extern u32 WaveBGStateFlags;
 extern s16 WaveBGFadingOut;
 extern s16 WaveBGActive;
-extern TEXPalettePtr lbl_806910C4;
-extern s16 lbl_806910CC;
+extern TEXPalettePtr WaveBGDropTexPalette;
+extern s16 WaveBGTitleMaskFade; // -16 is the first mask, 0 no mask, 16 the second mask
 extern s16 lbl_806910CE;
 // The loading screens' wave settings (set by WaveBGInit).
-extern s16 lbl_806910D0;
-extern s16 lbl_806910D2;
-extern s16 lbl_806910D4;
-extern s16 lbl_806910D6;
-extern s16 lbl_806910D8;
-extern s16 lbl_806910DA;
-extern s16 lbl_806910DC;
-extern s32 lbl_806910F8;
+extern s16 WaveBGDropIntervalStart;
+extern s16 WaveBGDropIntervalEnd;
+extern s16 WaveBGDropAmplitude;
+extern s16 WaveBGEmitterCount;
+extern s16 WaveBGRippleStartFrame;
+extern s16 WaveBGSweepOffset;
+extern s16 WaveBGWhiteFadeAlpha; // counts up to -1 first, then 255 and down by 5
+extern s32 WaveBGBrushRingPhase;
 extern s16 ProgressiveScanPrompt;
 
 extern s32 NextGameState;
@@ -153,11 +153,11 @@ extern s16 WeatherIndex;
 extern s16 CourseDifficulty;
 // The ripple grid reuses the race's wake buffer, with a row of margin before it.
 extern u8 JetSkiWakeArray[];
-extern s16 lbl_806910DE;
-extern f32 lbl_806910E0;
-extern GXColor lbl_806910E4;
-extern GXColor lbl_806910E8;
-extern u8* lbl_806910C8;
+extern s16 WaveBGBrightness;
+extern f32 WaveBGRefraction;
+extern GXColor WaveBGColor0;
+extern GXColor WaveBGColor1;
+extern u8* WaveBGTitleMasks; // a 4-bit mask per ripple grid cell in each nibble, from intro.tpl
 
 void WaveBGInit(void) {
     Vec pos = { 4096.0f, 3072.0f, 3072.0f };
@@ -174,10 +174,10 @@ void WaveBGInit(void) {
 
     WaveBGRippleGrid = (WaveCell*)JetSkiWakeArray + RIPPLE_GRID_W;
     memset(WaveBGRippleGrid - RIPPLE_GRID_W, 0, (RIPPLE_GRID_W + 1) * RIPPLE_GRID_H * sizeof(WaveCell));
-    MTXPerspective(lbl_80397A20, 90.0f, 4.0f / 3, 1536.0f, 6144.0f);
-    C_MTXLookAt(lbl_80397A60, &pos, &up, &target);
-    lbl_806910B2 = NextGameState;
-    switch (lbl_806910B2) {
+    MTXPerspective(WaveBGProjMtx, 90.0f, 4.0f / 3, 1536.0f, 6144.0f);
+    C_MTXLookAt(WaveBGViewMtx, &pos, &up, &target);
+    WaveBGGameState = NextGameState;
+    switch (WaveBGGameState) {
     case DEMO_STATE:
     case RACE_STATE:
     case REPLAY_STATE:
@@ -185,10 +185,10 @@ void WaveBGInit(void) {
     case REWARD_STATE:
     case TUTORIAL_STATE_MAYBE:
         params = &lbl_80251E78[CourseId][WeatherIndex];
-        if (lbl_806910B2 == TUTORIAL_STATE_MAYBE) {
+        if (WaveBGGameState == TUTORIAL_STATE_MAYBE) {
             sprintf(path, "LoadScr/Crs/Crs00_02.TPL");
             params = &lbl_80253F48[3];
-        } else if (lbl_806910B2 != REWARD_STATE) {
+        } else if (WaveBGGameState != REWARD_STATE) {
             sprintf(path, "LoadScr/Crs/%s", LoadingScreenTplPerCourse[CourseId][WeatherIndex]);
         } else {
             if (CourseDifficulty == 0) {
@@ -202,26 +202,26 @@ void WaveBGInit(void) {
                 params = &lbl_80253F48[2];
             }
         }
-        WaveLoadTPL(&lbl_8069108C, path);
-        TEXGetGXTexObjFromPalette(lbl_8069108C, &lbl_80397A90[0], 0);
-        TEXGetGXTexObjFromPalette(lbl_8069108C, &lbl_80397A90[1], 1);
-        lbl_806910D0 = -params->intervalStart;
-        lbl_806910D2 = -params->intervalEnd;
-        lbl_806910D4 = params->amplitude;
-        lbl_806910D6 = params->emitterCount;
-        lbl_806910D8 = params->startFrame;
-        lbl_806910DA = params->sweepOffset;
-        lbl_806910DE = params->brightness;
-        lbl_806910DC = -params->fadeTimer;
-        lbl_806910E0 = (1.0f / 32768) * params->refraction / 255.0f;
-        lbl_806910E4.r = params->color0[0];
-        lbl_806910E4.g = params->color0[1];
-        lbl_806910E4.b = params->color0[2];
-        lbl_806910E4.a = params->color0[3];
-        lbl_806910E8.r = params->color1[0];
-        lbl_806910E8.g = params->color1[1];
-        lbl_806910E8.b = params->color1[2];
-        lbl_806910E8.a = params->color1[3];
+        WaveLoadTPL(&WaveBGTexPalette, path);
+        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[0], 0);
+        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[1], 1);
+        WaveBGDropIntervalStart = -params->intervalStart;
+        WaveBGDropIntervalEnd = -params->intervalEnd;
+        WaveBGDropAmplitude = params->amplitude;
+        WaveBGEmitterCount = params->emitterCount;
+        WaveBGRippleStartFrame = params->startFrame;
+        WaveBGSweepOffset = params->sweepOffset;
+        WaveBGBrightness = params->brightness;
+        WaveBGWhiteFadeAlpha = -params->fadeTimer;
+        WaveBGRefraction = (1.0f / 32768) * params->refraction / 255.0f;
+        WaveBGColor0.r = params->color0[0];
+        WaveBGColor0.g = params->color0[1];
+        WaveBGColor0.b = params->color0[2];
+        WaveBGColor0.a = params->color0[3];
+        WaveBGColor1.r = params->color1[0];
+        WaveBGColor1.g = params->color1[1];
+        WaveBGColor1.b = params->color1[2];
+        WaveBGColor1.a = params->color1[3];
         WaveBGLightDir.x = params->lightDir[0];
         WaveBGLightDir.y = params->lightDir[1];
         WaveBGLightDir.z = params->lightDir[2];
@@ -233,31 +233,31 @@ void WaveBGInit(void) {
     case CREDITS_STATE:
     case CREDITS2_STATE:
     case PASSWORD_STATE:
-        if (lbl_806910B2 == RESULT_STATE) {
+        if (WaveBGGameState == RESULT_STATE) {
             file = "LoadScr/resultBG.tpl";
-        } else if (lbl_806910B2 == CREDITS_STATE) {
+        } else if (WaveBGGameState == CREDITS_STATE) {
             file = "LoadScr/creditBG.tpl";
-        } else if (lbl_806910B2 == CREDITS2_STATE) {
+        } else if (WaveBGGameState == CREDITS2_STATE) {
             file = "LoadScr/creditBG.tpl";
-        } else if (lbl_806910B2 == PASSWORD_STATE) {
+        } else if (WaveBGGameState == PASSWORD_STATE) {
             file = "LoadScr/resultBG.tpl";
-        } else if (lbl_806910B2 == MEMORY_CARD_STATE) {
+        } else if (WaveBGGameState == MEMORY_CARD_STATE) {
             file = "LoadScr/mcardBG.tpl";
         } else {
             file = "LoadScr/menuBG.tpl";
         }
-        WaveLoadTPL(&lbl_8069108C, file);
-        TEXGetGXTexObjFromPalette(lbl_8069108C, &lbl_80397A90[0], 0);
-        TEXGetGXTexObjFromPalette(lbl_8069108C, &lbl_80397A90[1], 1);
-        TEXGetGXTexObjFromPalette(lbl_8069108C, &lbl_80397A90[2], 2);
-        TEXGetGXTexObjFromPalette(lbl_8069108C, &lbl_80397A90[3], 3);
-        TEXGetGXTexObjFromPalette(lbl_8069108C, &lbl_80397A90[4], 3);
+        WaveLoadTPL(&WaveBGTexPalette, file);
+        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[0], 0);
+        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[1], 1);
+        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[2], 2);
+        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[3], 3);
+        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[4], 3);
         WaveBGImageFadeTimer = 0;
         WaveBGImageFadeDuration = 1;
-        GXInitTexObj(&lbl_80397A90[1], GXGetTexObjData(&lbl_80397A90[1]), GXGetTexObjWidth(&lbl_80397A90[1]), GXGetTexObjHeight(&lbl_80397A90[1]),
-                     GXGetTexObjFmt(&lbl_80397A90[1]), GX_CLAMP, GX_CLAMP, GXGetTexObjMipMap(&lbl_80397A90[1]));
-        GXInitTexObj(&lbl_80397A90[2], GXGetTexObjData(&lbl_80397A90[2]), GXGetTexObjWidth(&lbl_80397A90[2]), GXGetTexObjHeight(&lbl_80397A90[2]),
-                     GXGetTexObjFmt(&lbl_80397A90[2]), GX_CLAMP, GX_CLAMP, GXGetTexObjMipMap(&lbl_80397A90[2]));
+        GXInitTexObj(&WaveBGTexObjs[1], GXGetTexObjData(&WaveBGTexObjs[1]), GXGetTexObjWidth(&WaveBGTexObjs[1]), GXGetTexObjHeight(&WaveBGTexObjs[1]),
+                     GXGetTexObjFmt(&WaveBGTexObjs[1]), GX_CLAMP, GX_CLAMP, GXGetTexObjMipMap(&WaveBGTexObjs[1]));
+        GXInitTexObj(&WaveBGTexObjs[2], GXGetTexObjData(&WaveBGTexObjs[2]), GXGetTexObjWidth(&WaveBGTexObjs[2]), GXGetTexObjHeight(&WaveBGTexObjs[2]),
+                     GXGetTexObjFmt(&WaveBGTexObjs[2]), GX_CLAMP, GX_CLAMP, GXGetTexObjMipMap(&WaveBGTexObjs[2]));
         for (i = 0; i < 4; i++) {
             WaveBGCloudW[i] = (RngState % 10) * 11 + 100;
             WaveBGCloudH[i] = (WaveBGCloudW[i] * 3) / 4;
@@ -276,8 +276,8 @@ void WaveBGInit(void) {
             RNG_STEP();
             WaveBGBubbleSpeed[i] = (RngState & 3) + 3;
         }
-        WaveLoadTPL(&lbl_806910C4, "LoadScr/wDrop.tpl");
-        TEXGetGXTexObjFromPalette(lbl_806910C4, &WaveBGDropTexObj, 0);
+        WaveLoadTPL(&WaveBGDropTexPalette, "LoadScr/wDrop.tpl");
+        TEXGetGXTexObjFromPalette(WaveBGDropTexPalette, &WaveBGDropTexObj, 0);
         if (NextGameState == CREDITS_STATE || NextGameState == CREDITS2_STATE || NextGameState == PASSWORD_STATE) {
             WaveBGFadeAlpha = 0;
         } else {
@@ -296,11 +296,11 @@ void WaveBGInit(void) {
                 OSPanic(__FILE__, 550, "");
             }
             length = info.length;
-            if ((lbl_8069108C = OSAlloc(length)) == NULL) {
+            if ((WaveBGTexPalette = OSAlloc(length)) == NULL) {
                 OSReport("WaveBGInit: error, cannot allocate memory for %s\n", filename);
                 OSPanic(__FILE__, 560, "");
             }
-            if (!DVDReadAsyncPrio(&info, lbl_8069108C, length, 0, NULL, 2)) {
+            if (!DVDReadAsyncPrio(&info, WaveBGTexPalette, length, 0, NULL, 2)) {
                 OSReport("WaveBGInit: error, cannot read from %s\n", filename);
                 OSPanic(__FILE__, 567, "");
             }
@@ -315,46 +315,46 @@ void WaveBGInit(void) {
                 }
             }
             DVDClose(&info);
-            UnpackTexPalette(lbl_8069108C);
+            UnpackTexPalette(WaveBGTexPalette);
             ProgressiveScanPrompt |= OSGetProgressiveMode() == 1;
         } else {
-            WaveLoadTPL(&lbl_8069108C, "LoadScr/intro.tpl");
+            WaveLoadTPL(&WaveBGTexPalette, "LoadScr/intro.tpl");
         }
-        lbl_8069108C->descriptorArray[10].textureHeader->wrapS = GX_CLAMP;
-        lbl_8069108C->descriptorArray[10].textureHeader->wrapT = GX_CLAMP;
-        lbl_8069108C->descriptorArray[11].textureHeader->wrapS = GX_CLAMP;
-        lbl_8069108C->descriptorArray[11].textureHeader->wrapT = GX_CLAMP;
-        lbl_8069108C->descriptorArray[12].textureHeader->wrapS = GX_CLAMP;
-        lbl_8069108C->descriptorArray[12].textureHeader->wrapT = GX_CLAMP;
-        lbl_8069108C->descriptorArray[13].textureHeader->wrapS = GX_CLAMP;
-        lbl_8069108C->descriptorArray[13].textureHeader->wrapT = GX_CLAMP;
-        lbl_8069108C->descriptorArray[14].textureHeader->wrapS = GX_CLAMP;
-        lbl_8069108C->descriptorArray[14].textureHeader->wrapT = GX_CLAMP;
-        TEXGetGXTexObjFromPalette(lbl_8069108C, &lbl_80397A90[0], 0);
-        TEXGetGXTexObjFromPalette(lbl_8069108C, &lbl_80397A90[1], 1);
-        TEXGetGXTexObjFromPalette(lbl_8069108C, &lbl_80397A90[2], 2);
-        TEXGetGXTexObjFromPalette(lbl_8069108C, &lbl_80397A90[3], 3);
-        TEXGetGXTexObjFromPalette(lbl_8069108C, &lbl_80397A90[4], 4);
-        TEXGetGXTexObjFromPalette(lbl_8069108C, &lbl_80397A90[5], 5);
-        TEXGetGXTexObjFromPalette(lbl_8069108C, &lbl_80397A90[6], 6);
-        TEXGetGXTexObjFromPalette(lbl_8069108C, &lbl_80397B70[0], 7);
-        TEXGetGXTexObjFromPalette(lbl_8069108C, &lbl_80397B70[1], 8);
-        GXInitTexObj(&lbl_80397A90[1], GXGetTexObjData(&lbl_80397A90[1]), GXGetTexObjWidth(&lbl_80397A90[1]), GXGetTexObjHeight(&lbl_80397A90[1]),
-                     GXGetTexObjFmt(&lbl_80397A90[1]), GX_REPEAT, GX_CLAMP, GXGetTexObjMipMap(&lbl_80397A90[1]));
-        TEXGetGXTexObjFromPalette(lbl_8069108C, &texObj, 9);
+        WaveBGTexPalette->descriptorArray[10].textureHeader->wrapS = GX_CLAMP;
+        WaveBGTexPalette->descriptorArray[10].textureHeader->wrapT = GX_CLAMP;
+        WaveBGTexPalette->descriptorArray[11].textureHeader->wrapS = GX_CLAMP;
+        WaveBGTexPalette->descriptorArray[11].textureHeader->wrapT = GX_CLAMP;
+        WaveBGTexPalette->descriptorArray[12].textureHeader->wrapS = GX_CLAMP;
+        WaveBGTexPalette->descriptorArray[12].textureHeader->wrapT = GX_CLAMP;
+        WaveBGTexPalette->descriptorArray[13].textureHeader->wrapS = GX_CLAMP;
+        WaveBGTexPalette->descriptorArray[13].textureHeader->wrapT = GX_CLAMP;
+        WaveBGTexPalette->descriptorArray[14].textureHeader->wrapS = GX_CLAMP;
+        WaveBGTexPalette->descriptorArray[14].textureHeader->wrapT = GX_CLAMP;
+        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[0], 0);
+        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[1], 1);
+        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[2], 2);
+        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[3], 3);
+        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[4], 4);
+        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[5], 5);
+        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[6], 6);
+        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGBrushTexObjs[0], 7);
+        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGBrushTexObjs[1], 8);
+        GXInitTexObj(&WaveBGTexObjs[1], GXGetTexObjData(&WaveBGTexObjs[1]), GXGetTexObjWidth(&WaveBGTexObjs[1]), GXGetTexObjHeight(&WaveBGTexObjs[1]),
+                     GXGetTexObjFmt(&WaveBGTexObjs[1]), GX_REPEAT, GX_CLAMP, GXGetTexObjMipMap(&WaveBGTexObjs[1]));
+        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &texObj, 9);
         WaveLinearizeTexData(&texObj);
-        lbl_806910C8 = OSPhysicalToCached(GXGetTexObjData(&texObj));
+        WaveBGTitleMasks = OSPhysicalToCached(GXGetTexObjData(&texObj));
         break;
     }
     memset(WaveBGStreaks, -1, sizeof(WaveBGStreaks));
     memset(WaveBGParticles, -1, sizeof(WaveBGParticles));
-    lbl_80691094[0] = 0;
-    lbl_80691094[1] = 0x400;
-    lbl_8069109C[0] = 0;
-    lbl_8069109C[1] = 0;
+    WaveBGWobblePhase[0] = 0;
+    WaveBGWobblePhase[1] = 0x400;
+    WaveBGTexAngle[0] = 0;
+    WaveBGTexAngle[1] = 0;
     WaveBGTime[0] = 0;
     WaveBGTime[1] = 0;
-    lbl_80691090 = 1;
+    WaveBGFirstFrame = 1;
     WaveBGFrameCounter = 0;
     WaveBGFadingOut = 0;
     WaveBGActive = 1;
@@ -364,25 +364,25 @@ void WaveBGInit(void) {
     WaveBGBrushHalfWidth = 12;
     WaveBGBrushHalfHeight = 4;
     WaveBGStateFlags = 0;
-    if (lbl_806910B2 == WAVE_STATE) {
+    if (WaveBGGameState == WAVE_STATE) {
         LoadSoundStateStack(2, 0);
     }
 }
 
 void WaveBGUpdate(void) {
-    if (lbl_806910B2 != MENU_STATE && lbl_806910B2 != RESULT_STATE && lbl_806910B2 != CREDITS_STATE &&
-        lbl_806910B2 != CREDITS2_STATE && lbl_806910B2 != PASSWORD_STATE && lbl_806910B2 != MEMORY_CARD_STATE &&
-        lbl_806910B2 != WAVE_STATE) {
+    if (WaveBGGameState != MENU_STATE && WaveBGGameState != RESULT_STATE && WaveBGGameState != CREDITS_STATE &&
+        WaveBGGameState != CREDITS2_STATE && WaveBGGameState != PASSWORD_STATE && WaveBGGameState != MEMORY_CARD_STATE &&
+        WaveBGGameState != WAVE_STATE) {
         PollPadsAndMapControllers();
     }
-    lbl_80691094[0] = (lbl_80691094[0] + 0x10) & 0xFFF;
-    lbl_80691094[1] = (lbl_80691094[1] + 0x18) & 0xFFF;
-    lbl_8069109C[0] = (lbl_8069109C[0] + 4) & 0x3FFF;
+    WaveBGWobblePhase[0] = (WaveBGWobblePhase[0] + 0x10) & 0xFFF;
+    WaveBGWobblePhase[1] = (WaveBGWobblePhase[1] + 0x18) & 0xFFF;
+    WaveBGTexAngle[0] = (WaveBGTexAngle[0] + 4) & 0x3FFF;
     WaveBGTime[0] = (WaveBGTime[0] + 2) & 0x3FFF;
-    lbl_8069109C[1] = (lbl_8069109C[1] - 2) & 0x3FFF;
+    WaveBGTexAngle[1] = (WaveBGTexAngle[1] - 2) & 0x3FFF;
     WaveBGTime[1] = (WaveBGTime[1] - 3) & 0x3FFF;
     WaveBGFrameCounter++;
-    switch (lbl_806910B2) {
+    switch (WaveBGGameState) {
     case DEMO_STATE:
     case RACE_STATE:
     case STATE_7:
@@ -408,7 +408,7 @@ void WaveBGUpdate(void) {
         }
         break;
     }
-    lbl_80691090 = 0;
+    WaveBGFirstFrame = 0;
 }
 
 void WaveBGSpawnSweepingWaveFront(s32 arg0) {
@@ -422,11 +422,11 @@ void WaveBGSpawnSweepingWaveFront(s32 arg0) {
     t = (WaveBGFrameCounter + arg0) * 10;
     pos = t % 0x1800;
     if (t / 0x1800 < 0) {
-        lbl_806910B0 = 0;
+        WaveBGSweepFrontPos = 0;
     } else if (t / 0x1800 > 0) {
-        lbl_806910B0 = 0x4000;
+        WaveBGSweepFrontPos = 0x4000;
     } else {
-        lbl_806910B0 = ((pos >> 4) << 12) / 96;
+        WaveBGSweepFrontPos = ((pos >> 4) << 12) / 96;
     }
     for (i = 0; i < 64; i++) {
         RNG_STEP();
@@ -470,7 +470,7 @@ void WaveBGUpdateRippleEmitters(s32 count) {
     if (count > WAVEBG_EMITTER_MAX) {
         count = WAVEBG_EMITTER_MAX;
     }
-    if (lbl_80691090 != 0) {
+    if (WaveBGFirstFrame != 0) {
         for (i = 0; i < count; i++) {
             WaveBGResetEmitter(i, count);
         }
@@ -615,8 +615,8 @@ void WaveBGSimulateRippleGrid(void) {
             b++;
         }
     }
-    if (lbl_806910B2 == RACE_STATE || lbl_806910B2 == TUTORIAL_STATE_MAYBE || lbl_806910B2 == DEMO_STATE ||
-        (u16)(lbl_806910B2 - STATE_7) <= REWARD_STATE - STATE_7) {
+    if (WaveBGGameState == RACE_STATE || WaveBGGameState == TUTORIAL_STATE_MAYBE || WaveBGGameState == DEMO_STATE ||
+        (u16)(WaveBGGameState - STATE_7) <= REWARD_STATE - STATE_7) {
         cell = &WaveBGRippleGrid[RIPPLE_GRID_W + 1];
         for (y = 1; y < RIPPLE_GRID_H - 1; y++) {
             for (x = 0; x < RIPPLE_GRID_W - 2; x++, cell++) {
@@ -670,11 +670,11 @@ void WaveBGUpdateTitleScreen(void) {
     f32 fy;
     f32 dome;
 
-    if (lbl_806910B2 == WAVE_STATE && WaveBGFrameCounter > 480) {
+    if (WaveBGGameState == WAVE_STATE && WaveBGFrameCounter > 480) {
         WaveBGStateFlags |= 1;
     }
     if ((PadStatus[0].button & (PAD_BUTTON_A | PAD_BUTTON_START)) && WaveBGFadingOut == 0 && WaveBGFrameCounter > 32 &&
-        WaveBGFadeAlpha >= 0xFF && ((WaveBGStateFlags & 1) || lbl_806910B2 == WAVE_STATE)) {
+        WaveBGFadeAlpha >= 0xFF && ((WaveBGStateFlags & 1) || WaveBGGameState == WAVE_STATE)) {
         PlaySfx(0xE0, 0x7F, 0x40);
         WaveBGFadingOut = 1;
         LoadCardMenuPopupTPL();
@@ -703,21 +703,21 @@ void WaveBGUpdateTitleScreen(void) {
         }
     }
     WaveBGSpawnSweepingWaveFront(-0x10E);
-    if (lbl_80691090 != 0 || WaveBGFrameCounter > 60) {
+    if (WaveBGFirstFrame != 0 || WaveBGFrameCounter > 60) {
         WaveBGUpdateRippleEmitters(5);
     }
     WaveBGSpawnRandomDrops(4, 0x3F);
     WaveBGSimulateRippleGrid();
     if (WaveBGFrameCounter <= 180) {
-        lbl_806910CC = -0x10;
+        WaveBGTitleMaskFade = -0x10;
     } else if (WaveBGFrameCounter <= 240) {
-        lbl_806910CC = ((WaveBGFrameCounter - 180) * 0x10) / 60 - 0x10;
+        WaveBGTitleMaskFade = ((WaveBGFrameCounter - 180) * 0x10) / 60 - 0x10;
     } else if (WaveBGFrameCounter >= 480) {
-        lbl_806910CC = 0x10;
+        WaveBGTitleMaskFade = 0x10;
     } else if (WaveBGFrameCounter >= 390) {
-        lbl_806910CC = ((WaveBGFrameCounter - 390) * 0x10) / 90;
+        WaveBGTitleMaskFade = ((WaveBGFrameCounter - 390) * 0x10) / 90;
     } else {
-        lbl_806910CC = 0;
+        WaveBGTitleMaskFade = 0;
     }
     if (!(WaveBGStateFlags & 1)) {
         return;
@@ -790,28 +790,28 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
     u32 flags;
 
     WaveBGSpawnSweepingWaveFront(-0x10E);
-    if (lbl_80691090 != 0 || WaveBGFrameCounter > 60) {
+    if (WaveBGFirstFrame != 0 || WaveBGFrameCounter > 60) {
         WaveBGUpdateRippleEmitters(5);
     }
     WaveBGSpawnRandomDrops(4, 0x3F);
     WaveBGSimulateRippleGrid();
     if (WaveBGFrameCounter <= 180) {
-        lbl_806910CC = -0x10;
+        WaveBGTitleMaskFade = -0x10;
     } else if (WaveBGFrameCounter <= 240) {
-        lbl_806910CC = ((WaveBGFrameCounter - 180) * 0x10) / 60 - 0x10;
+        WaveBGTitleMaskFade = ((WaveBGFrameCounter - 180) * 0x10) / 60 - 0x10;
     } else if (WaveBGFrameCounter >= 480) {
-        lbl_806910CC = 0x10;
+        WaveBGTitleMaskFade = 0x10;
     } else if (WaveBGFrameCounter >= 390) {
-        lbl_806910CC = ((WaveBGFrameCounter - 390) * 0x10) / 90;
+        WaveBGTitleMaskFade = ((WaveBGFrameCounter - 390) * 0x10) / 90;
     } else {
-        lbl_806910CC = 0;
+        WaveBGTitleMaskFade = 0;
     }
-    if (lbl_80691090 != 0) {
+    if (WaveBGFirstFrame != 0) {
         WaveBGProgScanStickDelay = 0;
         WaveBGBrushXOrProgScanChoice = 0;
         WaveBGFadeAlpha = 0;
     }
-    if (lbl_806910B2 == WAVE_STATE) {
+    if (WaveBGGameState == WAVE_STATE) {
         WaveBGStateFlags |= 1;
     }
     flags = WaveBGStateFlags;
@@ -887,7 +887,7 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
 // picks reversed, 50 lines still differ with registers masked.
 // `x += centerX; index = ((centerY + y) << 7) + x;` gives the original's slots (266 to 214 in try_variants) but adds
 // centerX first, where the original adds it last: a lead, not kept.
-// Tried, no better: every order of the clamps and the lbl_806910F8 step, TitleScreen's ternaries for dx and dy,
+// Tried, no better: every order of the clamps and the WaveBGBrushRingPhase step, TitleScreen's ternaries for dx and dy,
 // other operand orders of the clamps and of `index`, no `index` local, `angle += 0x400` for y, s16 dx and dy,
 // the ring's y before x.
 void WaveBGUpdateLoadingScreen(void) {
@@ -908,7 +908,7 @@ void WaveBGUpdateLoadingScreen(void) {
     s16 height;
     WaveCell* cell;
 
-    if (lbl_80691090 != 0) {
+    if (WaveBGFirstFrame != 0) {
         cell = &WaveBGRippleGrid[RIPPLE_GRID_W + 1];
         WaveBGBrushXOrProgScanChoice = 0x70;
         WaveBGBrushY = 0x50;
@@ -938,28 +938,28 @@ void WaveBGUpdateLoadingScreen(void) {
             FadeOutMusic(WaveBGFadeAlpha / 8 - 1);
         }
     }
-    if (WaveBGFrameCounter > lbl_806910D8) {
-        interval = lbl_806910D0 + (WaveBGFrameCounter * (lbl_806910D2 - lbl_806910D0)) / 120;
-        WaveBGUpdateRippleEmitters(lbl_806910D6);
-        WaveBGSpawnRandomDrops(interval, lbl_806910D4);
+    if (WaveBGFrameCounter > WaveBGRippleStartFrame) {
+        interval = WaveBGDropIntervalStart + (WaveBGFrameCounter * (WaveBGDropIntervalEnd - WaveBGDropIntervalStart)) / 120;
+        WaveBGUpdateRippleEmitters(WaveBGEmitterCount);
+        WaveBGSpawnRandomDrops(interval, WaveBGDropAmplitude);
     }
-    if (lbl_806910DC != 0) {
-        if (lbl_806910DC < -1) {
-            lbl_806910DC++;
-        } else if (lbl_806910DC == -1) {
-            lbl_806910DC = 0xFF;
+    if (WaveBGWhiteFadeAlpha != 0) {
+        if (WaveBGWhiteFadeAlpha < -1) {
+            WaveBGWhiteFadeAlpha++;
+        } else if (WaveBGWhiteFadeAlpha == -1) {
+            WaveBGWhiteFadeAlpha = 0xFF;
         } else {
-            lbl_806910DC -= 5;
-            if (lbl_806910DC < 0) {
-                lbl_806910DC = 0;
+            WaveBGWhiteFadeAlpha -= 5;
+            if (WaveBGWhiteFadeAlpha < 0) {
+                WaveBGWhiteFadeAlpha = 0;
             }
         }
     }
-    if (lbl_806910DA > 0) {
-        WaveBGSpawnSweepingWaveFront(-lbl_806910DA);
+    if (WaveBGSweepOffset > 0) {
+        WaveBGSpawnSweepingWaveFront(-WaveBGSweepOffset);
     }
     WaveBGSimulateRippleGrid();
-    if (lbl_806910B2 == REWARD_STATE) {
+    if (WaveBGGameState == REWARD_STATE) {
         return;
     }
 
@@ -988,7 +988,7 @@ void WaveBGUpdateLoadingScreen(void) {
                    MAX_ZERO((RIPPLE_GRID_H - 2 - WaveBGBrushHalfHeight) - WaveBGBrushY);
 
     // A spinning ring around the brush.
-    lbl_806910F8 = (lbl_806910F8 + 0x80) & 0xFFF;
+    WaveBGBrushRingPhase = (WaveBGBrushRingPhase + 0x80) & 0xFFF;
     centerX = WaveBGBrushXOrProgScanChoice;
     centerY = WaveBGBrushY;
     for (i = 0; i < 512; i++) {
@@ -996,7 +996,7 @@ void WaveBGUpdateLoadingScreen(void) {
         x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);
         y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);
         index = centerX + ((centerY + y) << 7) + x;
-        WaveBGRippleGrid[index].height = 2048.0f * SinTable[lbl_806910F8 & 0xFFF];
+        WaveBGRippleGrid[index].height = 2048.0f * SinTable[WaveBGBrushRingPhase & 0xFFF];
         WaveBGRippleGrid[index].velocity = 0;
     }
 
@@ -1028,7 +1028,7 @@ void WaveBGUpdateWaves(void) {
     s32 i;
     PAD_STACK(0x10);
 
-    if (lbl_806910B2 == RESULT_STATE || lbl_806910B2 == PASSWORD_STATE) {
+    if (WaveBGGameState == RESULT_STATE || WaveBGGameState == PASSWORD_STATE) {
         WaveBGUpdateRippleEmitters(32);
         WaveBGSpawnRandomDrops(1, 0x10);
     } else {
@@ -1078,7 +1078,7 @@ void WaveBGDraw(void) {
     s32 alpha;
 
     if (WaveBGActive != 0) {
-        switch (lbl_806910B2) {
+        switch (WaveBGGameState) {
         case DEMO_STATE:
         case RACE_STATE:
         case REPLAY_STATE:
@@ -1169,8 +1169,8 @@ void DrawOceanWaterMeshStrip_800156f8(void) {
     GXSetNumTexGens(1);
     GXSetNumTevStages(2);
     GXSetNumChans(0);
-    GXLoadTexObj(&lbl_80397B70[0], GX_TEXMAP0);
-    GXLoadTexObj(&lbl_80397B70[1], GX_TEXMAP1);
+    GXLoadTexObj(&WaveBGBrushTexObjs[0], GX_TEXMAP0);
+    GXLoadTexObj(&WaveBGBrushTexObjs[1], GX_TEXMAP1);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
@@ -1857,7 +1857,7 @@ void WaveBG_DrawWaterMeshMaybe(void) {
             GXPosition3s16(x, 0, y);
             GXColor4u8(255, 255, 255, a);
             GXTexCoord2s16(16384.0f * (fx - (1.0f / 32768) * dxA), 16384.0f * (tA - (1.0f / 32768) * dyA));
-            GXTexCoord2s16(16384.0f * (fx - (1.0f / 32768) * dxA + 0.04f * SinTable[(lbl_80691094[0] + y) & 0xFFF]), 16384.0f * (tA - (1.0f / 32768) * dyA + 0.025f * SinTable[(lbl_80691094[1] + x) & 0xFFF]));
+            GXTexCoord2s16(16384.0f * (fx - (1.0f / 32768) * dxA + 0.04f * SinTable[(WaveBGWobblePhase[0] + y) & 0xFFF]), 16384.0f * (tA - (1.0f / 32768) * dyA + 0.025f * SinTable[(WaveBGWobblePhase[1] + x) & 0xFFF]));
             dxB = (below[gx - 1].height - below[gx + 1].height) >> 1;
             dyB = (below[gx - RIPPLE_GRID_W].height - below[gx + RIPPLE_GRID_W].height) >> 1;
             a = 255.0f * (dxB + dyB) / 1024 - 8.0f;
@@ -1865,13 +1865,13 @@ void WaveBG_DrawWaterMeshMaybe(void) {
             GXPosition3s16(x, 0, y1);
             GXColor4u8(255, 255, 255, a);
             GXTexCoord2s16(16384.0f * (fx - (1.0f / 32768) * dxB), 16384.0f * (tB - (1.0f / 32768) * dyB));
-            GXTexCoord2s16(16384.0f * (fx - (1.0f / 32768) * dxB + 0.04f * SinTable[(lbl_80691094[0] + y1) & 0xFFF]), 16384.0f * (tB - (1.0f / 32768) * dyB + 0.025f * SinTable[(lbl_80691094[1] + x) & 0xFFF]));
+            GXTexCoord2s16(16384.0f * (fx - (1.0f / 32768) * dxB + 0.04f * SinTable[(WaveBGWobblePhase[0] + y1) & 0xFFF]), 16384.0f * (tB - (1.0f / 32768) * dyB + 0.025f * SinTable[(WaveBGWobblePhase[1] + x) & 0xFFF]));
         }
     }
 }
 
 // The title screen: the ripple grid drawn like WaveBG_DrawWaterMeshMaybe, with the ripples of each cell scaled
-// by a 4-bit mask (two masks per byte) that fades in or out with lbl_806910CC.
+// by a 4-bit mask (two masks per byte) that fades in or out with WaveBGTitleMaskFade.
 // TODO: every instruction matches with registers masked except the scheduling of the inner loop (44 masked lines).
 // Code generation cuts the loop body into blocks once one holds over 100 instructions, and the original's cuts come
 // later than ours: its first block holds all of the first GXTexCoord2s16 (ours cuts before its 16384.0f * tA), and
@@ -1907,8 +1907,8 @@ void WaveBGDrawVariantA(void) {
     f32 t0;
     f32 t1;
 
-    GXSetProjection(lbl_80397A20, GX_PERSPECTIVE);
-    GXLoadPosMtxImm(lbl_80397A60, GX_PNMTX0);
+    GXSetProjection(WaveBGProjMtx, GX_PERSPECTIVE);
+    GXLoadPosMtxImm(WaveBGViewMtx, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetCullMode(GX_CULL_FRONT);
     GXSetNumIndStages(0);
@@ -1991,26 +1991,26 @@ void WaveBGDrawVariantA(void) {
     GXSetNumChans(1);
 
     MTXScale(scale, 2.0f, 1.0f, 1.0f);
-    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * lbl_8069109C[0] / 16384.0f));
+    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * WaveBGTexAngle[0] / 16384.0f));
     MTXConcat(rot, scale, rot);
-    rot[0][3] = lbl_8069109C[0] / 16384.0f;
+    rot[0][3] = WaveBGTexAngle[0] / 16384.0f;
     rot[1][3] = WaveBGTime[0] / 16384.0f;
     GXLoadTexMtxImm(rot, GX_TEXMTX0, GX_MTX2x4);
     MTXScale(scale, 8.0f / 3, 2.0f, 1.0f);
-    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * lbl_8069109C[1] / 16384.0f));
+    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * WaveBGTexAngle[1] / 16384.0f));
     MTXConcat(rot, scale, rot);
-    rot[0][3] = lbl_8069109C[1] / 16384.0f;
+    rot[0][3] = WaveBGTexAngle[1] / 16384.0f;
     rot[1][3] = WaveBGTime[1] / 16384.0f;
     GXLoadTexMtxImm(rot, GX_TEXMTX1, GX_MTX2x4);
-    MTXTrans(rot, 0.0f, 0.55f - lbl_806910B0 / 4096.0f, 0.0f);
+    MTXTrans(rot, 0.0f, 0.55f - WaveBGSweepFrontPos / 4096.0f, 0.0f);
     GXLoadTexMtxImm(rot, GX_TEXMTX2, GX_MTX2x4);
-    GXLoadTexObj(&lbl_80397A90[0], GX_TEXMAP0);
-    GXLoadTexObj(&lbl_80397A90[1], GX_TEXMAP1);
-    GXLoadTexObj(&lbl_80397A90[2], GX_TEXMAP2);
-    GXLoadTexObj(&lbl_80397A90[3], GX_TEXMAP3);
-    GXLoadTexObj(&lbl_80397A90[4], GX_TEXMAP4);
-    GXLoadTexObj(&lbl_80397A90[5], GX_TEXMAP5);
-    GXLoadTexObj(&lbl_80397A90[6], GX_TEXMAP6);
+    GXLoadTexObj(&WaveBGTexObjs[0], GX_TEXMAP0);
+    GXLoadTexObj(&WaveBGTexObjs[1], GX_TEXMAP1);
+    GXLoadTexObj(&WaveBGTexObjs[2], GX_TEXMAP2);
+    GXLoadTexObj(&WaveBGTexObjs[3], GX_TEXMAP3);
+    GXLoadTexObj(&WaveBGTexObjs[4], GX_TEXMAP4);
+    GXLoadTexObj(&WaveBGTexObjs[5], GX_TEXMAP5);
+    GXLoadTexObj(&WaveBGTexObjs[6], GX_TEXMAP6);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX1, GX_TEXMTX0);
     GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX1, GX_TEXMTX1);
     GXSetTexCoordGen(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX2);
@@ -2027,11 +2027,11 @@ void WaveBGDrawVariantA(void) {
     GXSetScissor(0, 0, pRenderMode->fbWidth, pRenderMode->efbHeight);
 
     if (WaveBGFadeAlpha > 0) {
-        if (lbl_806910CC < 0) {
-            offset = lbl_806910CC + 16;
+        if (WaveBGTitleMaskFade < 0) {
+            offset = WaveBGTitleMaskFade + 16;
             shift = 0;
         } else {
-            offset = 16 - lbl_806910CC;
+            offset = 16 - WaveBGTitleMaskFade;
             shift = 4;
         }
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
@@ -2055,7 +2055,7 @@ void WaveBGDrawVariantA(void) {
                 fx = (f32)x / 8192.0f;
                 dx = (cell[col - 1].height - cell[col + 1].height) >> 1;
                 dy = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;
-                m = 15 - (((lbl_806910C8[(row << 7) + col] >> shift) & 0xF) + offset);
+                m = 15 - (((WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF) + offset);
                 k = (16 - MAX_ZERO(m)) / 16.0f;
                 dx *= k;
                 dy *= k;
@@ -2066,10 +2066,10 @@ void WaveBGDrawVariantA(void) {
                 GXPosition3s16(x, 0, y);
                 GXColor4u8(255, 255, 255, a);
                 GXTexCoord2s16(16384.0f * s, 16384.0f * tA);
-                GXTexCoord2s16(16384.0f * (s + 0.04f * SinTable[(lbl_80691094[0] + y) & 0xFFF]), 16384.0f * (tA + 0.025f * SinTable[(lbl_80691094[1] + x) & 0xFFF]));
+                GXTexCoord2s16(16384.0f * (s + 0.04f * SinTable[(WaveBGWobblePhase[0] + y) & 0xFFF]), 16384.0f * (tA + 0.025f * SinTable[(WaveBGWobblePhase[1] + x) & 0xFFF]));
                 dx = (below[col - 1].height - below[col + 1].height) >> 1;
                 dy = (below[col - RIPPLE_GRID_W].height - below[col + RIPPLE_GRID_W].height) >> 1;
-                m = 15 - (((lbl_806910C8[((row + 1) << 7) + col] >> shift) & 0xF) + offset);
+                m = 15 - (((WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF) + offset);
                 k = (16 - MAX_ZERO(m)) / 16.0f;
                 dx *= k;
                 dy *= k;
@@ -2080,7 +2080,7 @@ void WaveBGDrawVariantA(void) {
                 GXPosition3s16(x, 0, y1);
                 GXColor4u8(255, 255, 255, a);
                 GXTexCoord2s16(16384.0f * s, 16384.0f * tB);
-                GXTexCoord2s16(16384.0f * (s + 0.04f * SinTable[(lbl_80691094[0] + y1) & 0xFFF]), 16384.0f * (tB + 0.025f * SinTable[(lbl_80691094[1] + x) & 0xFFF]));
+                GXTexCoord2s16(16384.0f * (s + 0.04f * SinTable[(WaveBGWobblePhase[0] + y1) & 0xFFF]), 16384.0f * (tB + 0.025f * SinTable[(WaveBGWobblePhase[1] + x) & 0xFFF]));
             }
         }
     }
@@ -2101,16 +2101,16 @@ void WaveBGDrawVariantA(void) {
             blink.r = (u * blink.r + t * grey.r) / 16;
             blink.g = (u * blink.g + t * grey.g) / 16;
             blink.b = (u * blink.b + t * grey.b) / 16;
-            TEXGetGXTexObjFromPalette(lbl_8069108C, &tex, 10);
+            TEXGetGXTexObjFromPalette(WaveBGTexPalette, &tex, 10);
             width = GXGetTexObjWidth(&tex);
             height = GXGetTexObjHeight(&tex);
             DrawTintedWaterEffectPanel_80016de8(&tex, 118, 315, width, height, 0xFF, black, white, 0.0f);
-            TEXGetGXTexObjFromPalette(lbl_8069108C, &tex, 11);
+            TEXGetGXTexObjFromPalette(WaveBGTexPalette, &tex, 11);
             width = GXGetTexObjWidth(&tex);
             height = GXGetTexObjHeight(&tex);
             DrawTintedWaterEffectPanel_80016de8(&tex, 248, 365, width, height, 0xFF, black,
                                                 WaveBGBrushXOrProgScanChoice != 0 ? grey : blink, 0.0f);
-            TEXGetGXTexObjFromPalette(lbl_8069108C, &tex, 12);
+            TEXGetGXTexObjFromPalette(WaveBGTexPalette, &tex, 12);
             width = GXGetTexObjWidth(&tex);
             height = GXGetTexObjHeight(&tex);
             DrawTintedWaterEffectPanel_80016de8(&tex, 348, 365, width, height, 0xFF, black,
@@ -2143,8 +2143,8 @@ void WaveBGDrawVariantB(void) {
     f32 t1;
     f32 fx;
 
-    GXSetProjection(lbl_80397A20, GX_PERSPECTIVE);
-    GXLoadPosMtxImm(lbl_80397A60, GX_PNMTX0);
+    GXSetProjection(WaveBGProjMtx, GX_PERSPECTIVE);
+    GXLoadPosMtxImm(WaveBGViewMtx, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetCullMode(GX_CULL_FRONT);
     GXSetNumIndStages(0);
@@ -2160,11 +2160,11 @@ void WaveBGDrawVariantB(void) {
     for (i = GX_TEVSTAGE0; i < GX_MAX_TEVSTAGE; i++) {
         GXSetTevDirect((GXTevStageID)i);
     }
-    color.r = color.g = color.b = lbl_806910DE;
+    color.r = color.g = color.b = WaveBGBrightness;
     color.a = 128.0f + 127.0f * SinTable[WaveBGTime[0] & 0xFFF];
     GXSetTevKColor(GX_KCOLOR0, color);
-    GXSetTevKColor(GX_KCOLOR1, lbl_806910E4);
-    GXSetTevKColor(GX_KCOLOR2, lbl_806910E8);
+    GXSetTevKColor(GX_KCOLOR1, WaveBGColor0);
+    GXSetTevKColor(GX_KCOLOR2, WaveBGColor1);
     GXSetTevKAlphaSel(GX_TEVSTAGE0, GX_TEV_KASEL_K0_A);
     GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
     GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ONE);
@@ -2204,19 +2204,19 @@ void WaveBGDrawVariantB(void) {
     GXSetNumChans(1);
 
     MTXScale(scale, 2.0f, 1.0f, 1.0f);
-    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * lbl_8069109C[0] / 16384.0f));
+    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * WaveBGTexAngle[0] / 16384.0f));
     MTXConcat(rot, scale, rot);
-    rot[0][3] = lbl_8069109C[0] / 16384.0f;
+    rot[0][3] = WaveBGTexAngle[0] / 16384.0f;
     rot[1][3] = WaveBGTime[0] / 16384.0f;
     GXLoadTexMtxImm(rot, GX_TEXMTX0, GX_MTX2x4);
     MTXScale(scale, 8.0f / 3, 2.0f, 1.0f);
-    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * lbl_8069109C[1] / 16384.0f));
+    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * WaveBGTexAngle[1] / 16384.0f));
     MTXConcat(rot, scale, rot);
-    rot[0][3] = lbl_8069109C[1] / 16384.0f;
+    rot[0][3] = WaveBGTexAngle[1] / 16384.0f;
     rot[1][3] = WaveBGTime[1] / 16384.0f;
     GXLoadTexMtxImm(rot, GX_TEXMTX1, GX_MTX2x4);
-    GXLoadTexObj(&lbl_80397A90[0], GX_TEXMAP0);
-    GXLoadTexObj(&lbl_80397A90[1], GX_TEXMAP1);
+    GXLoadTexObj(&WaveBGTexObjs[0], GX_TEXMAP0);
+    GXLoadTexObj(&WaveBGTexObjs[1], GX_TEXMAP1);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX1, GX_TEXMTX0);
     GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX1, GX_TEXMTX1);
     GXSetTexCoordGen(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
@@ -2258,9 +2258,9 @@ void WaveBGDrawVariantB(void) {
                 a = 255 - MAX_ZERO(255 - MAX_ZERO(a));
                 GXPosition3s16(x, 0, y);
                 GXColor4u8(255, 255, 255, a);
-                GXTexCoord2s16(16384.0f * (fx - dx * lbl_806910E0), 16384.0f * (t0 - dy * lbl_806910E0));
-                GXTexCoord2s16(16384.0f * ((fx - dx * lbl_806910E0) + 0.04f * SinTable[(lbl_80691094[0] + y) & 0xFFF]),
-                               16384.0f * ((t0 - dy * lbl_806910E0) + 0.025f * SinTable[(lbl_80691094[1] + x) & 0xFFF]));
+                GXTexCoord2s16(16384.0f * (fx - dx * WaveBGRefraction), 16384.0f * (t0 - dy * WaveBGRefraction));
+                GXTexCoord2s16(16384.0f * ((fx - dx * WaveBGRefraction) + 0.04f * SinTable[(WaveBGWobblePhase[0] + y) & 0xFFF]),
+                               16384.0f * ((t0 - dy * WaveBGRefraction) + 0.025f * SinTable[(WaveBGWobblePhase[1] + x) & 0xFFF]));
                 dx = (below[col - 1].height - below[col + 1].height) >> 1;
                 dy = (below[col - RIPPLE_GRID_W].height - below[col + RIPPLE_GRID_W].height) >> 1;
                 normal.x = 2.0f * dx / 4096.0f;
@@ -2272,14 +2272,14 @@ void WaveBGDrawVariantB(void) {
                 a = 255 - MAX_ZERO(255 - MAX_ZERO(a));
                 GXPosition3s16(x, 0, y1);
                 GXColor4u8(255, 255, 255, a);
-                GXTexCoord2s16(16384.0f * (fx - dx * lbl_806910E0), 16384.0f * (t1 - dy * lbl_806910E0));
-                GXTexCoord2s16(16384.0f * ((fx - dx * lbl_806910E0) + 0.04f * SinTable[(lbl_80691094[0] + y1) & 0xFFF]),
-                               16384.0f * ((t1 - dy * lbl_806910E0) + 0.025f * SinTable[(lbl_80691094[1] + x) & 0xFFF]));
+                GXTexCoord2s16(16384.0f * (fx - dx * WaveBGRefraction), 16384.0f * (t1 - dy * WaveBGRefraction));
+                GXTexCoord2s16(16384.0f * ((fx - dx * WaveBGRefraction) + 0.04f * SinTable[(WaveBGWobblePhase[0] + y1) & 0xFFF]),
+                               16384.0f * ((t1 - dy * WaveBGRefraction) + 0.025f * SinTable[(WaveBGWobblePhase[1] + x) & 0xFFF]));
             }
         }
 
         // Fade in from white.
-        if (lbl_806910DC > 0) {
+        if (WaveBGWhiteFadeAlpha > 0) {
             GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
             GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
             GXSetNumTexGens(0);
@@ -2291,13 +2291,13 @@ void WaveBGDrawVariantB(void) {
             GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
             GXBegin(GX_QUADS, GX_VTXFMT0, 4);
             GXPosition3s16(0, 0, 0);
-            GXColor4u8(0xFF, 0xFF, 0xFF, lbl_806910DC);
+            GXColor4u8(0xFF, 0xFF, 0xFF, WaveBGWhiteFadeAlpha);
             GXPosition3s16(0, 0, 0x1800);
-            GXColor4u8(0xFF, 0xFF, 0xFF, lbl_806910DC);
+            GXColor4u8(0xFF, 0xFF, 0xFF, WaveBGWhiteFadeAlpha);
             GXPosition3s16(0x2000, 0, 0x1800);
-            GXColor4u8(0xFF, 0xFF, 0xFF, lbl_806910DC);
+            GXColor4u8(0xFF, 0xFF, 0xFF, WaveBGWhiteFadeAlpha);
             GXPosition3s16(0x2000, 0, 0);
-            GXColor4u8(0xFF, 0xFF, 0xFF, lbl_806910DC);
+            GXColor4u8(0xFF, 0xFF, 0xFF, WaveBGWhiteFadeAlpha);
         }
     }
 }
@@ -2335,8 +2335,8 @@ void WaveBGDrawVariantC(void) {
     f32 arc;
     SplashParticle* particle;
 
-    GXSetProjection(lbl_80397A20, GX_PERSPECTIVE);
-    GXLoadPosMtxImm(lbl_80397A60, GX_PNMTX0);
+    GXSetProjection(WaveBGProjMtx, GX_PERSPECTIVE);
+    GXLoadPosMtxImm(WaveBGViewMtx, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetCullMode(GX_CULL_FRONT);
     GXSetNumIndStages(0);
@@ -2414,21 +2414,21 @@ void WaveBGDrawVariantC(void) {
     GXSetNumTexGens(7);
     GXSetNumTevStages(11);
     GXSetNumChans(1);
-    GXLoadTexObj(&lbl_80397A90[0], GX_TEXMAP0);
-    GXLoadTexObj(&lbl_80397A90[1], GX_TEXMAP1);
-    GXLoadTexObj(&lbl_80397A90[3], GX_TEXMAP2);
-    GXLoadTexObj(&lbl_80397A90[4], GX_TEXMAP3);
+    GXLoadTexObj(&WaveBGTexObjs[0], GX_TEXMAP0);
+    GXLoadTexObj(&WaveBGTexObjs[1], GX_TEXMAP1);
+    GXLoadTexObj(&WaveBGTexObjs[3], GX_TEXMAP2);
+    GXLoadTexObj(&WaveBGTexObjs[4], GX_TEXMAP3);
 
     MTXScale(scale, 2.0f, 1.0f, 1.0f);
-    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * lbl_8069109C[0] / 16384.0f));
+    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * WaveBGTexAngle[0] / 16384.0f));
     MTXConcat(rot, scale, rot);
-    rot[0][3] = lbl_8069109C[0] / 16384.0f;
+    rot[0][3] = WaveBGTexAngle[0] / 16384.0f;
     rot[1][3] = WaveBGTime[0] / 16384.0f;
     GXLoadTexMtxImm(rot, GX_TEXMTX0, GX_MTX2x4);
     MTXScale(scale, 8.0f / 3, 2.0f, 1.0f);
-    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * lbl_8069109C[1] / 16384.0f));
+    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * WaveBGTexAngle[1] / 16384.0f));
     MTXConcat(rot, scale, rot);
-    rot[0][3] = lbl_8069109C[1] / 16384.0f;
+    rot[0][3] = WaveBGTexAngle[1] / 16384.0f;
     rot[1][3] = WaveBGTime[1] / 16384.0f;
     GXLoadTexMtxImm(rot, GX_TEXMTX1, GX_MTX2x4);
 
@@ -2455,9 +2455,9 @@ void WaveBGDrawVariantC(void) {
         return;
     }
     WaveBG_DrawWaterMeshMaybe();
-    if (lbl_806910B2 != CREDITS_STATE && lbl_806910B2 != CREDITS2_STATE) {
+    if (WaveBGGameState != CREDITS_STATE && WaveBGGameState != CREDITS2_STATE) {
         for (i = 0; i < 25; i++) {
-            DrawScreenSpaceWaterOverlay(&lbl_80397A90[2], WaveBGBubbleX[i], WaveBGBubbleY[i], WaveBGBubbleSize[i],
+            DrawScreenSpaceWaterOverlay(&WaveBGTexObjs[2], WaveBGBubbleX[i], WaveBGBubbleY[i], WaveBGBubbleSize[i],
                                         WaveBGBubbleSize[i] / 2, WaveBGBubbleSpeed[i] * 13 + 20,
                                         1.5f - WaveBGBubbleSpeed[i] / 6);
         }
@@ -2510,8 +2510,8 @@ void WaveBGDrawVariantD(void) {
     s32 fade;
     s32 frame; // unused, needed for the stack frame size
 
-    GXSetProjection(lbl_80397A20, GX_PERSPECTIVE);
-    GXLoadPosMtxImm(lbl_80397A60, GX_PNMTX0);
+    GXSetProjection(WaveBGProjMtx, GX_PERSPECTIVE);
+    GXLoadPosMtxImm(WaveBGViewMtx, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetCullMode(GX_CULL_FRONT);
     GXSetNumIndStages(0);
@@ -2564,21 +2564,21 @@ void WaveBGDrawVariantD(void) {
     GXSetNumTexGens(4);
     GXSetNumTevStages(7);
     GXSetNumChans(1);
-    GXLoadTexObj(&lbl_80397A90[0], GX_TEXMAP0);
-    GXLoadTexObj(&lbl_80397A90[3], GX_TEXMAP1);
-    GXLoadTexObj(&lbl_80397A90[4], GX_TEXMAP2);
+    GXLoadTexObj(&WaveBGTexObjs[0], GX_TEXMAP0);
+    GXLoadTexObj(&WaveBGTexObjs[3], GX_TEXMAP1);
+    GXLoadTexObj(&WaveBGTexObjs[4], GX_TEXMAP2);
 
     // Two layers of the same texture, scrolled and turned at their own speeds.
     MTXScale(scale, 2.0f, 1.0f, 1.0f);
-    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * lbl_8069109C[0] / 16384.0f));
+    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * WaveBGTexAngle[0] / 16384.0f));
     MTXConcat(rot, scale, rot);
-    rot[0][3] = lbl_8069109C[0] / 16384.0f;
+    rot[0][3] = WaveBGTexAngle[0] / 16384.0f;
     rot[1][3] = WaveBGTime[0] / 16384.0f;
     GXLoadTexMtxImm(rot, GX_TEXMTX0, GX_MTX2x4);
     MTXScale(scale, 8.0f / 3, 2.0f, 1.0f);
-    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * lbl_8069109C[1] / 16384.0f));
+    MTXRotRad(rot, 'z', (f32)(M_PI / 180.0) * (360.0f * WaveBGTexAngle[1] / 16384.0f));
     MTXConcat(rot, scale, rot);
-    rot[0][3] = lbl_8069109C[1] / 16384.0f;
+    rot[0][3] = WaveBGTexAngle[1] / 16384.0f;
     rot[1][3] = WaveBGTime[1] / 16384.0f;
     GXLoadTexMtxImm(rot, GX_TEXMTX1, GX_MTX2x4);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX1, GX_TEXMTX0);
@@ -2783,17 +2783,17 @@ void WaveBGCrossfadeBGImage(GXTexObj* tex, s32 duration) {
     }
     WaveBGImageFadeDuration = duration;
     WaveBGImageFadeTimer = duration;
-    lbl_80397A90[4] = lbl_80397A90[3];
+    WaveBGTexObjs[4] = WaveBGTexObjs[3];
     if (tex != NULL) {
-        lbl_80397A90[3] = *tex;
+        WaveBGTexObjs[3] = *tex;
     } else {
-        TEXGetGXTexObjFromPalette(lbl_8069108C, &lbl_80397A90[3], 3);
+        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[3], 3);
     }
 }
 
 void SetupWaveBGPerspective(void) {
-    GXSetProjection(lbl_80397A20, GX_PERSPECTIVE);
-    GXLoadPosMtxImm(lbl_80397A60, GX_PNMTX0);
+    GXSetProjection(WaveBGProjMtx, GX_PERSPECTIVE);
+    GXLoadPosMtxImm(WaveBGViewMtx, GX_PNMTX0);
 }
 
 void WaveBGEnd(void) {
@@ -2805,7 +2805,7 @@ void WaveBGEnd(void) {
     s32 state;
     GXTexObj tex;
 
-    if ((lbl_806910B2 == WAVE_STATE || lbl_806910B2 == -1) && (ProgressiveScanPrompt & 3) == 3) {
+    if ((WaveBGGameState == WAVE_STATE || WaveBGGameState == -1) && (ProgressiveScanPrompt & 3) == 3) {
         prevMode = pRenderMode;
         ProgressiveScanPrompt &= ~1;
         modeChanged = 0;
@@ -2855,13 +2855,13 @@ void WaveBGEnd(void) {
             alpha = 0xFF - MAX_ZERO(WaveBGFadeAlpha);
             alpha = 0xFF - MAX_ZERO(alpha);
             BeginFrameGX();
-            GXSetProjection(lbl_80397A20, GX_PERSPECTIVE);
-            GXLoadPosMtxImm(lbl_80397A60, GX_PNMTX0);
+            GXSetProjection(WaveBGProjMtx, GX_PERSPECTIVE);
+            GXLoadPosMtxImm(WaveBGViewMtx, GX_PNMTX0);
             UpdateMusicStream();
-            TEXGetGXTexObjFromPalette(lbl_8069108C, &tex, 15);
+            TEXGetGXTexObjFromPalette(WaveBGTexPalette, &tex, 15);
             width = GXGetTexObjWidth(&tex);
             DrawScreenSpaceWaterOverlay(&tex, 210, 129, width, GXGetTexObjHeight(&tex), alpha, 0.0f);
-            TEXGetGXTexObjFromPalette(lbl_8069108C, &tex, (ProgressiveScanPrompt & 4) ? 14 : 13);
+            TEXGetGXTexObjFromPalette(WaveBGTexPalette, &tex, (ProgressiveScanPrompt & 4) ? 14 : 13);
             width = GXGetTexObjWidth(&tex);
             DrawScreenSpaceWaterOverlay(&tex, 207, 211, width, GXGetTexObjHeight(&tex), alpha, 0.0f);
             EndFrameAndPresent();
@@ -2869,13 +2869,13 @@ void WaveBGEnd(void) {
         VIWaitForRetrace();
         VIWaitForRetrace();
     }
-    if (lbl_8069108C != NULL) {
-        TEXReleasePalette(&lbl_8069108C);
-        lbl_8069108C = NULL;
+    if (WaveBGTexPalette != NULL) {
+        TEXReleasePalette(&WaveBGTexPalette);
+        WaveBGTexPalette = NULL;
     }
-    if (lbl_806910C4 != NULL) {
-        TEXReleasePalette(&lbl_806910C4);
-        lbl_806910C4 = NULL;
+    if (WaveBGDropTexPalette != NULL) {
+        TEXReleasePalette(&WaveBGDropTexPalette);
+        WaveBGDropTexPalette = NULL;
     }
     WaveBGActive = 0;
 }

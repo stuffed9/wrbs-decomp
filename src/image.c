@@ -20,7 +20,7 @@ typedef struct LoadedSprite {
 } LoadedSprite;
 
 extern GXRenderModeObj* pRenderMode;
-extern Mtx44 lbl_803462F4; // orthographic projection for the HUD
+extern Mtx44 ScreenOrthoProjMtx; // orthographic projection for the HUD
 extern Mtx IdentityMtx;
 
 s32 MenuFadeAlpha = 255;
@@ -1530,7 +1530,7 @@ void InitHudData(u32** data) {
 
 void Setup2DRenderState(void) {
     GXLoadPosMtxImm(IdentityMtx, GX_PNMTX0);
-    GXSetProjection(lbl_803462F4, GX_ORTHOGRAPHIC);
+    GXSetProjection(ScreenOrthoProjMtx, GX_ORTHOGRAPHIC);
     GXSetCullMode(GX_CULL_NONE);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);

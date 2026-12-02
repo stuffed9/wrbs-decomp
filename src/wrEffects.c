@@ -57,7 +57,7 @@ extern GXTexObj ProjectedOverlayTexObj;
 extern Mtx WorldToCourseMapTexMtx;
 extern Vec WeatherWind;
 extern s32 (*GetWaveHeightAt)(s32 x, s32 z);
-extern AramFile lbl_803462B4[];
+extern AramFile TextureBinAramFiles[];
 extern WindowViewport* CurWindowViewports;
 extern ParticleSystem* WeatherParticleSystem;
 extern s8 UnusedRainFlagMaybe;
@@ -245,7 +245,7 @@ void InitJetSkiWaterEffects(void) {
         }
     }
     if (KeepCourseDataLoadedMaybe != 1) {
-        lbl_806911E0 = CopyARAMToSRAM(lbl_803462B4[4].aramAddr, lbl_803462B4[4].length);
+        lbl_806911E0 = CopyARAMToSRAM(TextureBinAramFiles[4].aramAddr, TextureBinAramFiles[4].length);
         UnpackTexPalette(lbl_806911E0);
     }
 }

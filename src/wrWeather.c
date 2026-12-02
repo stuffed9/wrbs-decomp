@@ -49,8 +49,8 @@ extern Camera Cameras[];
 extern Mtx CurViewMtx;
 extern GXColor WhiteColor;
 extern GXColor WeatherClearColor; // copy clear color
-extern TEXPalettePtr lbl_8069117C;
-extern TEXPalettePtr lbl_80691180;
+extern TEXPalettePtr ProjectedOverlayTexPalette;
+extern TEXPalettePtr WeatherWaterTexPalette;
 extern WindowViewport* CurWindowViewports;
 extern f32 (*lbl_8033F36C[])[3]; // mist positions per course
 extern u8 lbl_8033F3D8[];   // number of mist positions per course
@@ -137,7 +137,7 @@ static GXColor SunFlareColors[7] = {
 s32 WeatherBinARAMAddr;
 WeatherParams* CurWeatherParams;
 ParticleSystem* WeatherParticleSystem;
-f32 lbl_80691BD0; // overall progress of the race, 0 to 1
+f32 RaceProgress; // overall progress of the race, 0 to 1
 f32 lbl_80691BCC; // fog start
 f32 lbl_80691BC8; // fog end
 u8 lbl_80691BC0[8]; // rain tail and head alpha colors
@@ -274,10 +274,10 @@ void SetWeather(s16 course, s16 weather) {
         WeatherDomeQvStruct.sceneSizeBytes = offs1 - offs0;
         WeatherDomeQvStruct.texPalette = (TEXPalettePtr)((u8*)courseEnvFileContents[1].addr + offs1);
         UnpackTexPalette(WeatherDomeQvStruct.texPalette);
-        lbl_80691180 = (TEXPalettePtr)((u8*)courseEnvFileContents[1].addr + offs2);
-        UnpackTexPalette(lbl_80691180);
-        lbl_8069117C = (TEXPalettePtr)((u8*)courseEnvFileContents[1].addr + offs3);
-        UnpackTexPalette(lbl_8069117C);
+        WeatherWaterTexPalette = (TEXPalettePtr)((u8*)courseEnvFileContents[1].addr + offs2);
+        UnpackTexPalette(WeatherWaterTexPalette);
+        ProjectedOverlayTexPalette = (TEXPalettePtr)((u8*)courseEnvFileContents[1].addr + offs3);
+        UnpackTexPalette(ProjectedOverlayTexPalette);
         if (QvInitDynamicNODVDLOAD(&WeatherDomeQvStruct) < 0) {
             OSPanic(__FILE__, 722, "SetWeather: error loading weather dome\n");
         }
@@ -339,7 +339,7 @@ void SetWeather(s16 course, s16 weather) {
     WeatherLapProgress = 0.0f;
     WeatherFromLapIdx = 0;
     lbl_80691B7C = 0;
-    lbl_80691BD0 = 0.0f;
+    RaceProgress = 0.0f;
     LightningBoltTimer = (u8)rand() + 0x100;
     LightningBoltAlpha = 0;
     LightningBoltType = rand() & 3;
@@ -420,7 +420,7 @@ void FreeCourseWeatherData(void) {
 }
 
 #define BLEND_U8(a, b) ((u8)(((u32)((invT * ((a) << 8)) + (t * ((b) << 8)))) >> 16))
-#define LERP_U8(a, b) ((u8)(0.5f + (((f32)(a) * inv) + ((f32)(b) * lbl_80691BD0))))
+#define LERP_U8(a, b) ((u8)(0.5f + (((f32)(a) * inv) + ((f32)(b) * RaceProgress))))
 
 void UpdateWeatherByLapProgress(void) {
     Vec buoyDelta;
@@ -577,11 +577,11 @@ void UpdateWeatherByLapProgress(void) {
     }
 
     SmthAlphaMaybe = BLEND_U8(p->envEffectAlphaPerLap[lap], p->envEffectAlphaPerLap[nextLap]);
-    lbl_80691BD0 = ((f32)lap + progress) / 3.0f;
-    if (lbl_80691BD0 > 1.0f) {
-        lbl_80691BD0 = 1.0f;
+    RaceProgress = ((f32)lap + progress) / 3.0f;
+    if (RaceProgress > 1.0f) {
+        RaceProgress = 1.0f;
     }
-    inv = 1.0f - lbl_80691BD0;
+    inv = 1.0f - RaceProgress;
     lbl_80691BC0[0] = LERP_U8(p->rainTailAlphas[0].r, p->rainTailAlphas[1].r);
     lbl_80691BC0[1] = LERP_U8(p->rainTailAlphas[0].g, p->rainTailAlphas[1].g);
     lbl_80691BC0[2] = LERP_U8(p->rainTailAlphas[0].b, p->rainTailAlphas[1].b);
@@ -590,9 +590,9 @@ void UpdateWeatherByLapProgress(void) {
     lbl_80691BC0[5] = LERP_U8(p->rainHeadAlphas[0].g, p->rainHeadAlphas[1].g);
     lbl_80691BC0[6] = LERP_U8(p->rainHeadAlphas[0].b, p->rainHeadAlphas[1].b);
     lbl_80691BC0[7] = LERP_U8(p->rainHeadAlphas[0].a, p->rainHeadAlphas[1].a);
-    WeatherWind.x = p->windStart.x * inv + p->windEnd.x * lbl_80691BD0;
-    WeatherWind.y = p->windStart.y * inv + p->windEnd.y * lbl_80691BD0;
-    WeatherWind.z = p->windStart.z * inv + p->windEnd.z * lbl_80691BD0;
+    WeatherWind.x = p->windStart.x * inv + p->windEnd.x * RaceProgress;
+    WeatherWind.y = p->windStart.y * inv + p->windEnd.y * RaceProgress;
+    WeatherWind.z = p->windStart.z * inv + p->windEnd.z * RaceProgress;
     JetSkiLight0Color[0].r = LERP_U8(p->jetSkiLight0Color[0].r, p->jetSkiLight0Color[1].r);
     JetSkiLight0Color[0].g = LERP_U8(p->jetSkiLight0Color[0].g, p->jetSkiLight0Color[1].g);
     JetSkiLight0Color[0].b = LERP_U8(p->jetSkiLight0Color[0].b, p->jetSkiLight0Color[1].b);

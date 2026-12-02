@@ -141,7 +141,7 @@ extern s16 MaxBuoyMisses;
 extern s32 MenuFadeAlpha;
 extern u32 ScreenTransitionFlags;
 extern f32 HudSlowPulseFactor;
-extern Mtx44 lbl_803462F4; // orthographic projection for the HUD
+extern Mtx44 ScreenOrthoProjMtx; // orthographic projection for the HUD
 
 // Defined later in this file.
 void DrawLapSplitDiff(s32 timeMs, BOOL behind);
@@ -3465,7 +3465,7 @@ void DrawMultiplayerHUDs(void) {
     PAD_STACK(0x44);
 
     numQuads = MultiPlayerBorderQuadCounts[NumHumanPlayers - 1];
-    GXSetProjection(lbl_803462F4, GX_ORTHOGRAPHIC);
+    GXSetProjection(ScreenOrthoProjMtx, GX_ORTHOGRAPHIC);
     MTXTrans(m, 0.0f, 0.0f, -10.0f);
     GXLoadPosMtxImm(m, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);

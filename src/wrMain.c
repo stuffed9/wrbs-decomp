@@ -145,8 +145,8 @@ u32 ButtonDownBitfield[PAD_MAX_CONTROLLERS];
 u32 ButtonUpBitfield[PAD_MAX_CONTROLLERS];
 DVDFileInfo courseEnvFileInfo[12];
 FileContents MiscFileContents[12]; // fabricated name
-AramFile lbl_803462B4[8];
-Mtx44 lbl_803462F4; // orthographic projection for the HUD
+AramFile TextureBinAramFiles[8];
+Mtx44 ScreenOrthoProjMtx; // orthographic projection for the HUD
 FileContents courseEnvFileContents[12];
 Mtx CurViewMtx;
 
@@ -496,18 +496,18 @@ void WaveRaceHWInit(void) {
                 }
                 for (i = 1; i < TOTAL_TPL; i++) {
                     if (i != TOTAL_TPL - 1) {
-                        lbl_803462B4[i].length = OSRoundUp32B(*(u32*)((u8*)MiscFileContents[7].addr + (i + 1) * 4)) -
+                        TextureBinAramFiles[i].length = OSRoundUp32B(*(u32*)((u8*)MiscFileContents[7].addr + (i + 1) * 4)) -
                                                  OSRoundUp32B(*(u32*)((u8*)MiscFileContents[7].addr + i * 4));
                     } else {
-                        lbl_803462B4[i].length =
+                        TextureBinAramFiles[i].length =
                             MiscFileContents[7].length - OSRoundUp32B(*(u32*)((u8*)MiscFileContents[7].addr + i * 4));
                     }
                 }
-                CopyFromSRAMToARAM(&MiscFileContents[7], &lbl_803462B4[0]);
-                aramAddr = lbl_803462B4[0].aramAddr + OSRoundUp32B((numFiles + 1) * 4);
+                CopyFromSRAMToARAM(&MiscFileContents[7], &TextureBinAramFiles[0]);
+                aramAddr = TextureBinAramFiles[0].aramAddr + OSRoundUp32B((numFiles + 1) * 4);
                 for (i = 1; i < TOTAL_TPL; i++) {
-                    lbl_803462B4[i].aramAddr = aramAddr;
-                    aramAddr += lbl_803462B4[i].length;
+                    TextureBinAramFiles[i].aramAddr = aramAddr;
+                    aramAddr += TextureBinAramFiles[i].length;
                 }
                 break;
             case 15:
@@ -582,7 +582,7 @@ void SystemAndGraphicsInit(s32 unused) {
     VIFlush();
     VIWaitForRetrace();
     VIWaitForRetrace();
-    MTXOrtho(lbl_803462F4, 0.0f, pRenderMode->xfbHeight, 0.0f, pRenderMode->fbWidth, 0.1f, 10.0f);
+    MTXOrtho(ScreenOrthoProjMtx, 0.0f, pRenderMode->xfbHeight, 0.0f, pRenderMode->fbWidth, 0.1f, 10.0f);
 
     arenaLo = OSGetArenaLo();
     arenaHi = OSGetArenaHi();
@@ -890,7 +890,7 @@ void DrawDiscErrorScreen(GXTexObj* tex, s32 x, s32 y) {
     GXTexObj* bg;
 
     BeginFrameGX();
-    GXSetProjection(lbl_803462F4, GX_ORTHOGRAPHIC);
+    GXSetProjection(ScreenOrthoProjMtx, GX_ORTHOGRAPHIC);
     GXLoadPosMtxImm(IdentityMtx, GX_PNMTX0);
     GXSetViewport(0.0f, 0.0f, pRenderMode->fbWidth, pRenderMode->xfbHeight, 0.0f, 1.0f);
     GXSetScissor(0, 0, pRenderMode->fbWidth, pRenderMode->xfbHeight);
