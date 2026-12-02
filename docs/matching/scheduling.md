@@ -3,7 +3,7 @@
 Split from [register-allocation.md](register-allocation.md).
 Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
 
-`tools/mwcc_sched.py <unit> <fn>` explains a block's order pick by pick and tries every statement order in its model, with the registers each gives: run it before any search over statement orders (see "Explaining an instruction order" in [tools.md](tools.md)).
+`tools/mwcc_sched.py <unit> <fn>` tries every statement order of a block in its model, with the registers each gives, says first whether one gives the original's order, then explains the picks: run it before any search over statement orders (see "Explaining an instruction order" in [tools.md](tools.md)).
 
 How MWCC orders the instructions of a block (`Scheduler.c`, `MachineSimulation603.c`, `CodeGen.c`, `Peephole.c`):
 
