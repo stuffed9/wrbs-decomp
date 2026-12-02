@@ -225,8 +225,8 @@ extern f32 CullWallMaxCamYPerCourse[];
 extern s16 CurrentWaterLevel;
 extern GXRenderModeObj* pRenderMode;
 extern s32 (*GetWaveHeightAt)(s32 x, s32 z);
-extern u16 MenuJetSkiPickAnimStarted;
-extern u16 MenuJetSkiPickAnimRequested[4];
+extern u16 MenuJetSkiDrawnAfterPick;
+extern u16 MenuJetSkiPickPending[4];
 extern AnimFrame lbl_805B0140;
 extern AnimFrame lbl_805B014C;
 extern GeomStruct* DrawJetSkiCurGeom;
@@ -1404,11 +1404,11 @@ void UpdateMenuJetSki(void) {
             }
         }
     }
-    MenuJetSkiPickAnimStarted = MenuJetSkiPickAnimRequested[0] ? 1 : MenuJetSkiPickAnimStarted;
+    MenuJetSkiDrawnAfterPick = MenuJetSkiPickPending[0] ? 1 : MenuJetSkiDrawnAfterPick;
     if (++MenuJetSkiAnimFrame[0] >= RiderAnimSets[0][MenuJetSkiAnimIdx[0]]->tracks[0]->numFrames) {
         MenuJetSkiAnimIdx[0] ^= 1;
         MenuJetSkiAnimFrame[0] = 0;
-        MenuJetSkiPickAnimRequested[0] = 0;
+        MenuJetSkiPickPending[0] = 0;
     }
     {
         u16 token;

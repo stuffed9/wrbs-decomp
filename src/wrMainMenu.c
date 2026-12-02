@@ -226,8 +226,10 @@ extern s16 lbl_806917C0;
 extern s16 lbl_806917C2;
 extern f32 lbl_806917C4;
 extern s16 MenuShakeWaterPending;
-extern u16 MenuJetSkiPickAnimStarted;
-extern u16 MenuJetSkiPickAnimRequested[4];
+// A handshake: the character select sets MenuJetSkiPickPending, the menu jet ski's next draw sets
+// MenuJetSkiDrawnAfterPick, and the menu waits for it before leaving.
+extern u16 MenuJetSkiDrawnAfterPick;
+extern u16 MenuJetSkiPickPending[4];
 extern s16 MenuFadeInLastPulseIdx;
 extern s16 MenuFadeInDoneMaybe;
 extern GXColor MenuTransitionOpacityR;
@@ -2035,8 +2037,8 @@ void GoToCharacterSelectMenu(void) {
     StopTHPVideoAndFree();
     MenuMovieState = 0;
     MenuTransitionOpacityR.a = 0;
-    MenuJetSkiPickAnimStarted = 0;
-    MenuJetSkiPickAnimRequested[0] = 0;
+    MenuJetSkiDrawnAfterPick = 0;
+    MenuJetSkiPickPending[0] = 0;
     MenuMovieDimAlpha = 0xFF;
     CharSelectCursor = JetSkis[0].character;
     JetSkis[0].customColorIdx = CustomColorIdxPerCharArray[JetSkis[0].character];
@@ -2182,7 +2184,7 @@ void CharacterSelectUpdate(void) {
     } else if (MenuTransitionState == 2) {
         MenuExitDelay = MenuExitDelay > 0 ? MenuExitDelay - 1 : 0;
         MenuMovieFadeUpdate();
-        if ((MenuExitDelay == 0 && (MenuMovieState == 9 || MenuMovieState == 0) && MenuJetSkiPickAnimStarted != 0) ||
+        if ((MenuExitDelay == 0 && (MenuMovieState == 9 || MenuMovieState == 0) && MenuJetSkiDrawnAfterPick != 0) ||
             InCharacterCustomizeScreen != 0) {
             if (GameKind.kind == 3 || GameKind.kind == 5 || MenuEnteredFromPause != 0) {
                 WentForwardBackwardInMenus = 1;
@@ -2260,7 +2262,7 @@ void CharacterSelectUpdate(void) {
             InCharacterCustomizeScreen = 0;
             MenuShakeWaterPending = 1;
             MenuFadeInOutVar = 255;
-            MenuJetSkiPickAnimRequested[0] = 1;
+            MenuJetSkiPickPending[0] = 1;
             if (PasswordAcceptedOrDolphinMode != 0 && GameKind.kind != 0 && GameKind.kind != 4) {
             PlaySfx(204, 127, 64);
             FadeOutMusic(15);
@@ -2921,8 +2923,8 @@ void GoToCharacterCustomizeMenu(void) {
     BackMenu = 1;
     JetSkis[0].looseTight = LooseTightPerCharArray[JetSkis[0].character];
     JetSkis[0].accelSpeed = AccelSpeedPerCharArray[JetSkis[0].character];
-    MenuJetSkiPickAnimStarted = 0;
-    MenuJetSkiPickAnimRequested[0] = 0;
+    MenuJetSkiDrawnAfterPick = 0;
+    MenuJetSkiPickPending[0] = 0;
     MenuItemsHighlightInit(CustomColorSwatchAnims, 4, JetSkis[0].customColorIdx);
     LoadMenuJetSkiIfNeeded();
 }
@@ -2943,7 +2945,7 @@ void CharacterCustomizeUpdate(void) {
         return;
     }
     if (MenuTransitionState == 4) {
-        if (MenuJetSkiPickAnimStarted != 0 || WentForwardBackwardInMenus == 2) {
+        if (MenuJetSkiDrawnAfterPick != 0 || WentForwardBackwardInMenus == 2) {
             if (WentForwardBackwardInMenus == 1) {
                 MenuJetSkiAlpha = MenuFadeInOutVar;
             }
@@ -2982,7 +2984,7 @@ void CharacterCustomizeUpdate(void) {
     }
     if (MenuTransitionState == 2) {
         MenuExitDelay = MenuExitDelay > 0 ? MenuExitDelay - 1 : 0;
-        if (MenuExitDelay == 0 && MenuJetSkiPickAnimStarted != 0) {
+        if (MenuExitDelay == 0 && MenuJetSkiDrawnAfterPick != 0) {
             InCharacterCustomizeScreen = 0;
             if (MenuEnteredFromPause != 0) {
                 CharCourseSlideTransition = 0;
