@@ -8,34 +8,45 @@ generated them in), their operands, the dependence graph and the order it issued
 the graph and replays the scheduler; first it checks that the replay reproduces the compiler on every block of the
 function (it says so and gives no advice for a block where it doesn't).
 
-Then, for every block whose instructions are the original's in another order (registers, symbols and r1 offsets
-masked), it replays our schedule and forces the original's order on it, pick by pick, and explains each pick where
-the two part ways:
+For every final block whose instructions are the original's in another order (registers, symbols and r1 offsets
+masked), the output gives, in this order:
 
-- TIE: the two instructions are equal in everything the scheduler compares (dependents, height, opcode rank), so the
-  one generated first wins: the statement that generates the original's must come first, or within one statement
-  the operand that generates it. A statement order can fix it.
-- PRIORITY: the scheduler prefers ours by a test that the input order doesn't decide: more dependents for which it
-  is the last input, a greater height (a longer chain of latencies to the end of the block), the critical path, or
-  (before colouring) a lower opcode rank. No statement order fixes that pick alone: the expression's shape (the
-  dependence graph) must change; the explanation gives the two chains.
-- NOT READY: the original's instruction can't issue yet in our graph: it waits for an input (a dependence the
-  original doesn't have, with what made it: a register, a memory access that may alias, a barrier), for a latency,
-  or for a busy unit.
+1. The VERDICT, one per block of the first run in it: the answer, from the search below.
+   - FIXABLE by a statement order, in the model: the order named gives the original's order (every instruction in its
+     place), and with predicted registers the original's registers.
+   - PARTLY: the best order takes the block closer, not all the way.
+   - NOT FIXABLE by a statement order of this block, in the model: no order tried beats the current one.
+   - CAN'T TELL, and why, with no order proposed: the block's statements aren't one straight run of the source in
+     its order (code hoisted out of loops, an unrolled loop, statements of different branches or loops, code the IR
+     moved), the model can't follow the original's order and no order tried gives it, only the registers differ and
+     they can't be predicted, or the block holds one statement.
+   "In the model" makes it a candidate: --compile K gives the real counts.
+2. The search: it moves whole statements (the instructions of one source line) and keeps every dependence between
+   them (a value or memory that one writes and another reads, a value that one computes and others reuse, a load
+   and a store through pointers that may alias: the model doesn't see what such a move changes in the IR). For each
+   order it replays the first run, renumbers the temporaries as code generation would (ColourEvaluator), rebuilds
+   the interference graph (Interference), replays the colouring (mwcc_colouring.simulate) and then the second run on
+   the predicted registers, and scores the block's order (wrong lines with registers masked) and registers against
+   the original's. The best orders follow, and why the first wins.
+3. The detail: the scheduler's picks where ours parts from the original, explaining the verdict.
+   - The second run (after colouring), replayed with the original's registers on our first run's order, against the
+     original's order; when that gives the original's order, the difference is in the registers.
+   - The first run (before colouring), against a PROXY when the block is scheduled again: the original's first-run
+     order isn't known, so the target is its final order, one order that the second run would keep. A PRIORITY or
+     NOT READY there says only that the first run can't give the proxy, not that no statement order helps.
+   Each pick is one of:
+   - TIE: the two instructions are equal in everything the scheduler compares (dependents, height, opcode rank), so
+     the one generated first wins.
+   - PRIORITY: the scheduler prefers ours by a test that the input order doesn't decide: more dependents for which it
+     is the last input, a greater height (a longer chain of latencies to the end of the block), the critical path, or
+     (before colouring) a lower opcode rank; the explanation gives the two chains.
+   - NOT READY: the original's instruction can't issue yet in our graph: it waits for an input (a dependence the
+     original doesn't have, with what made it: a register, a memory access that may alias, a barrier), for a
+     latency, or for a busy unit.
 
 The scheduler runs twice: before register colouring, on the blocks without the entry or exit code, and after it, on
 those again when a later pass changed them (the peephole, spill code) and on the others; the second run starts from
-the order of the first, and real registers add dependences (a register written after an earlier read of it). Each
-explanation says which run it is about.
-
-Then it searches the statement orders of each block scheduled before colouring, in the model, without compiling: it
-moves whole statements (the instructions of one source line) and keeps every dependence between them (a value or
-memory that one writes and another reads, a value that one computes and others reuse, a load and a store through
-pointers that may alias: the model doesn't see what such a move changes in the IR). For each order it replays the
-first run, renumbers the temporaries as code generation would (ColourEvaluator), rebuilds the interference graph
-(Interference), replays the colouring (mwcc_colouring.simulate) and then the second run on the predicted registers,
-and scores the block's order (wrong lines with registers masked) and registers against the original's. With
---compile K it compiles the best K for real and gives their wrong line counts, which is the proof.
+the order of the first, and real registers add dependences (a register written after an earlier read of it).
 
 usage: mwcc_sched.py <unit> <function> [--src FILE] [--block N] [--search N] [--compile K] [--no-search] [--picks N]
                      [--check] [--verify K]
@@ -52,7 +63,8 @@ usage: mwcc_sched.py <unit> <function> [--src FILE] [--block N] [--search N] [--
   --verify K    compile K random statement orders of each block searched with registers, with the explain
                 compiler, and check that the model predicts the compiler's block (instructions and registers)
   -j N          parallel compiles for --compile (default 8)
-Run from wrbs-decomp. Set MWCC_EXPLAIN_DIR like for mwcc_explain.py to use another build of the explain compiler.
+Run from wrbs-decomp. It runs the explain compiler of mwcc_explain.py (build/tools/mwcc_explain), which must have the
+scheduler log (refs/mwcc-stuffed9 from 96723fc on): if it is older, run `tools/mwcc_explain.py --build`.
 """
 import bisect
 import collections
@@ -557,8 +569,12 @@ def node_desc(block, i, src_lines, width=60):
     return s
 
 
-def explain_divergence(block, g, d, src_lines, out):
+def explain_divergence(block, g, d, src_lines, out, proxy=False, orderable=True):
+    """Explains one pick where ours and the original part. PROXY: the target isn't the original's order of this run
+    but a stand-in (its final order), so the verdicts' conclusions are about the stand-in. ORDERABLE: the block's
+    statements are a run whose order the source can change (block_shape); if not, a tie names no statement order."""
     x, y = d.x, d.y
+    arrow = "      -> (against the proxy) " if proxy else "      -> "
     nodes = block.nodes
     run = "before colouring" if block.virtual else "after colouring"
     out(f"    pick {d.pick} (cycle {d.cycle}, {run}): ours issues   {node_desc(block, y, src_lines)}")
@@ -568,7 +584,7 @@ def explain_divergence(block, g, d, src_lines, out):
             out(f"      NOT READY: in our graph the original's instruction waits for {d.flag_x} unissued input(s):")
             for p in d.preds[:4]:
                 out(f"        {node_desc(block, p, src_lines)}: {describe_edge(g, p, x, block)}")
-            out("      so the original has no such dependence, or issued those earlier: look at the code before, or at"
+            out(("      (against the proxy) " if proxy else "      ") + "so the original has no such dependence, or issued those earlier: look at the code before, or at"
                 " what makes the dependence (a register reused after colouring, a store that may alias)")
         else:
             out(f"      NOT READY: its inputs are issued but it can't start before cycle {d.earliest} (latency); the"
@@ -584,13 +600,17 @@ def explain_divergence(block, g, d, src_lines, out):
         out(f"      TIE: equal dependents ({d.counts[0]}), height ({g.height[x]})"
             + (f" and rank ({a.rank})" if block.virtual else "") + "; ours was generated first")
         if a.line and b.line and a.line != b.line:
-            out(f"      -> the original generated line {a.line}'s instruction before line {b.line}'s: a statement order"
-                f" with line {a.line} before line {b.line} (or that part of it) can fix this pick")
+            if orderable:
+                out(f"{arrow}the original generated line {a.line}'s instruction before line {b.line}'s: a statement"
+                    f" order with line {a.line} before line {b.line} (or that part of it) can fix this pick")
+            else:
+                out(f"{arrow}the original generated line {a.line}'s instruction before line {b.line}'s: here that"
+                    " order comes from the IR, not from a statement order (see the verdict)")
         elif a.line and a.line == b.line:
-            out(f"      -> both come from line {a.line}: the original generated that statement's operands in the other"
+            out(f"{arrow}both come from line {a.line}: the original generated that statement's operands in the other"
                 " order (swap the operands of the + or *, or the order of the reads)")
         else:
-            out("      -> made by a later pass (no line): the order comes from the pass that made them")
+            out(f"{arrow}made by a later pass (no line): the order comes from the pass that made them")
         d.kind = "tie"
         return
     if d.pairwise_x_wins:
@@ -604,7 +624,7 @@ def explain_divergence(block, g, d, src_lines, out):
         out(f"        ours is the last input of {d.counts[1]}: "
             + ", ".join(nodes[j].text for j in d.lasts[1][:4]))
         out(f"        the original's of {d.counts[0]}: " + (", ".join(nodes[j].text for j in d.lasts[0][:4]) or "none"))
-        out("      -> the original's has more instructions waiting only on it, or ours fewer: the dependence graph"
+        out(f"{arrow}the original's has more instructions waiting only on it, or ours fewer: the dependence graph"
             " differs (an operand shared or computed elsewhere)")
     elif d.test == "height":
         for who, i in (("ours", y), ("original's", x)):
@@ -612,7 +632,7 @@ def explain_divergence(block, g, d, src_lines, out):
             out(f"        {who} height {g.height[i]}: " + " -> ".join(
                 f"{nodes[j].text.split()[0]}[{nodes[j].lat}]" + (f"@{nodes[j].line}" if nodes[j].line else "")
                 for j in c) + (" ..." if len(c) == 8 else ""))
-        out("      -> the original's chain to the end of the block is at least as long: its expression has another"
+        out(f"{arrow}the original's chain to the end of the block is at least as long: its expression has another"
             " shape (more operations after it, or fewer after ours), or the block ends elsewhere")
     elif d.test == "rank":
         out(f"        ranks: ours {nodes[y].rank} ({nodes[y].text.split()[0]}), the original's {nodes[x].rank}"
@@ -705,6 +725,213 @@ def group_constraints(block, groups, blocks=None):
                 else:
                     soft.add((a, b))
     return hard, soft - hard
+
+
+CONTROL = re.compile(r"^\s*(?:}\s*)?(if|else|for|while|do|switch|case|default|return|break|continue|goto)\b")
+CLOSING = re.compile(r"^\s*}")     # a loop's closing line, which carries its test
+LOOP = ("for", "while", "do")
+
+
+def _code(raw, in_comment):
+    """A source line without comments and string contents; and whether a /* comment goes on."""
+    code = raw
+    if in_comment:
+        if "*/" not in code:
+            return "", True
+        code = code.split("*/", 1)[1]
+    code = re.sub(r"/\*.*?\*/", "", code)
+    more = "/*" in code
+    if more:
+        code = code.split("/*", 1)[0]
+    code = re.sub(r"//.*", "", code)
+    return re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', '""', code), more
+
+
+def source_contexts(src_lines):
+    """For each 1-based line (index 0 unused), where it is: (the compounds that enclose it, as ids; the header lines of
+    the loops that enclose it). A loop header's own line (its init, test and increment) is outside its body, and a
+    body without braces (on the line after `if (...)`) is a compound of its own. Approximate: it reads braces and
+    keywords, not C."""
+    ctx = [((), ())]
+    stack = []           # (id, header line, is a loop)
+    in_comment = False
+    codes = []
+    prev = None          # the last line with code: (line, its code)
+    for k, raw in enumerate(src_lines, 1):
+        code, in_comment_next = _code(raw, in_comment)
+        in_comment = in_comment_next
+        codes.append(code)
+        stripped = code.strip()
+        rest = stripped
+        inside = stack[:]
+        while rest.startswith("}"):      # a closing brace at the start ends the compound before this line
+            if stack:
+                stack.pop()
+            rest = rest[1:].lstrip()
+        # but a loop's closing line (`}` alone, or `} while (...);`) carries the loop's test: it belongs to its body
+        held = inside if stripped.startswith("}") and (not rest or rest.startswith("while")) else stack
+        ids = tuple(s[0] for s in held)
+        loops = tuple(s[1] for s in held if s[2])
+        if rest and not rest.startswith("{") and prev is not None:
+            pm = CONTROL.match(prev[1])
+            pc = prev[1].strip()
+            if pm and pm.group(1) in ("if", "else", "for", "while", "do") and not pc.endswith((";", "{", "}")):
+                ids += (-prev[0],)           # the body of a control statement without braces
+                if pm.group(1) in LOOP:
+                    loops += (prev[0],)
+        ctx.append((ids, loops))
+        for ch in rest:
+            if ch == "{":
+                owner, is_loop = k, False
+                j = k
+                while j >= 1 and j > k - 6:
+                    m = CONTROL.match(codes[j - 1])
+                    if m:
+                        owner, is_loop = j, m.group(1) in LOOP
+                        break
+                    if j < k and codes[j - 1].strip().endswith((";", "{", "}")):
+                        break
+                    j -= 1
+                stack.append((k * 100 + len(stack), owner, is_loop))
+            elif ch == "}" and stack:
+                stack.pop()
+        if stripped:
+            prev = (k, code)
+    return ctx
+
+
+class Layout:
+    """How a block's statements sit in the source, for the search and the rewrite: ATTACH, {line of a statement
+    without code of its own: line of the statement that uses it}; BARRIERS, [(first, last) source lines that stay in
+    place]; FIXED, the lines of the groups in them."""
+
+    def __init__(self):
+        self.attach, self.barriers, self.fixed = {}, [], set()
+
+
+def block_shape(src_lines, groups, lines, hard, code_lines=None, block_index=None):
+    """Whether the statements of a block (its groups, in the order generated) are one straight run of simple
+    statements of the source, generated in its order: the only blocks whose statement orders the source can
+    express. A control statement's code (an `if`'s test, a `for`'s init or increment) may be first or last, where it
+    stays; a statement without code of its own (its value computed where it is used: CODE_LINES, {line: blocks with
+    code from it}, doesn't have it) may lie between, and moves with the statement that uses it; a loop unrolled here
+    stays in place with the statement after it (which got the iterations' instructions without a line), and the
+    others move on either side of it. Returns (None, the extra pins: pairs (a, b) of groups that keep their order, a
+    Layout) if so, else (why not, None, None)."""
+    seq = [ln for ln in lines if ln > 0]
+    k = len(groups)
+    layout = Layout()
+    if len(set(seq)) < 2 or not src_lines:
+        return None, set(), layout
+    code_lines = code_lines or {}
+    ctx = source_contexts(src_lines)
+
+    def where(ln):
+        return ctx[ln] if 0 < ln < len(ctx) else ((), ())
+    pos = {}
+    for p, ln in enumerate(lines):
+        if ln > 0:
+            pos.setdefault(ln, []).append(p)
+    # code hoisted out of loops: inside a loop that the shallowest of the block's lines isn't in (but a loop's own test
+    # or increment, generated after its body, belongs with the body)
+    shallow = min(set(seq), key=lambda ln: (len(where(ln)[1]), ln))
+    base = set(where(shallow)[1])
+    hoisted = collections.defaultdict(list)
+    for ln in sorted(set(seq)):
+        for h in where(ln)[1]:
+            if h in base or (h in pos and min(pos[h]) > max(pos[ln])):
+                continue
+            hoisted[h].append(ln)
+            break
+    pins = set()
+    for h, v in sorted(hoisted.items()):
+        # a loop with no code in another block was unrolled here
+        body = [ln for ln in range(h, len(ctx)) if ln == h or h in where(ln)[1]]
+        if any(code_lines.get(ln, set()) - {block_index} for ln in body):
+            continue
+        gs = sorted({p for ln in v + [h] for p in pos.get(ln, ())})
+        if gs[-1] + 1 < k:
+            gs.append(gs[-1] + 1)
+        if gs != list(range(gs[0], gs[-1] + 1)):
+            return (f"this block holds the loop at line {h}, unrolled, with other statements among its iterations:"
+                    " they don't move as statements"), None, None
+        last = max(body)
+        if lines[gs[-1]] > last:
+            sp = statement_span(src_lines, lines[gs[-1]])
+            last = max(last, sp[1] + 1 if sp else lines[gs[-1]])
+        layout.barriers.append((h, last))
+        layout.fixed.update(lines[p] for p in gs)
+        pins.update((a, b) for a, b in zip(gs, gs[1:]))
+        pins.update((g, gs[0]) for g in range(gs[0]))
+        pins.update((gs[-1], g) for g in range(gs[-1] + 1, k))
+        del hoisted[h]
+    if hoisted:
+        inner = {ln for v in hoisted.values() for ln in v}
+        what = "; ".join(f"line{'s' if len(v) > 1 else ''} {', '.join(map(str, v))} from the loop at line {h}"
+                         for h, v in sorted(hoisted.items()))
+        others = ", ".join(str(ln) for ln in sorted(set(seq) - inner))
+        return (f"this block holds code hoisted out of loops ({what}) with line(s) {others}: its order follows the"
+                " IR's code motion, not the statement order"), None, None
+    control = {ln for ln in set(seq) if CONTROL.match(src_lines[ln - 1]) or CLOSING.match(src_lines[ln - 1])}
+    edge = set()
+    if lines[0] in control:
+        edge.add(lines[0])
+        pins.update((0, j) for j in range(1, k))
+    if lines[-1] in control:
+        edge.add(lines[-1])
+        pins.update((j, k - 1) for j in range(k - 1))
+    body = [ln for ln in seq if ln not in edge and ln not in layout.fixed]
+    if len(set(body)) < 2:
+        return None, pins, layout
+    comps = collections.OrderedDict()
+    for ln in body:
+        comps.setdefault(where(ln)[0], []).append(ln)
+    if len(comps) > 1:
+        parts = [sorted(set(v)) for v in comps.values()]
+        return ("this block holds statements from different parts of the source (lines "
+                + " / ".join(", ".join(map(str, v)) for v in parts)
+                + ": branches or loop bodies that the compiler put in one block): a statement order can't move code"
+                " from one into the other"), None, None
+    runs = [ln for j, ln in enumerate(body) if j == 0 or body[j - 1] != ln]
+    back = next(((a, b) for a, b in zip(runs, runs[1:]) if b <= a), None)
+    if back is not None:
+        return (f"this block's statements were generated in another order than the source's (line {back[0]}, then"
+                f" line {back[1]}): the IR optimizer moved code, so the order of its input isn't a statement"
+                " order"), None, None
+    bad = next((ln for ln in runs if ln in control), None)
+    if bad is not None:
+        return (f"its statements aren't one run of simple statements (line {bad}:"
+                f" {src_lines[bad - 1].strip()[:50]}): a statement order can't move code across it"), None, None
+    spans = []
+    for ln in runs:
+        sp = statement_span(src_lines, ln)
+        if sp is None:
+            return f"line {ln} doesn't read as a statement", None, None
+        spans.append(sp)
+    for (a0, a1), (b0, b1) in zip(spans, spans[1:]):
+        j = a1 + 1
+        while j < b0:
+            text = src_lines[j].strip()
+            barrier = next(((lo, hi) for lo, hi in layout.barriers if lo <= j + 1 <= hi), None)
+            if barrier is not None:
+                j = barrier[1]
+                continue
+            if not text or text.startswith(("//", "/*", "*")):
+                j += 1
+                continue
+            sp = statement_span(src_lines, j + 1)
+            m = re.match(r"([A-Za-z_]\w*)\s*=[^=]", text)
+            user = None
+            if m and not CONTROL.match(text) and not code_lines.get(j + 1) and sp is not None and sp[1] < b0:
+                name = re.compile(r"\b" + m.group(1) + r"\b")
+                user = next((ln for ln, (u0, u1) in zip(runs, spans) if ln > j + 1
+                             and name.search(" ".join(src_lines[u0:u1 + 1]))), None)
+            if user is None:
+                return (f"its statements aren't one run in the source: line {j + 1} ({text[:50]}) lies between lines"
+                        f" {a0 + 1} and {b0 + 1}, outside this block"), None, None
+            layout.attach[j + 1] = user
+            j = sp[1] + 1
+    return None, pins, layout
 
 
 def topo_orders(k, before, cap):
@@ -1199,20 +1426,28 @@ class ColourEvaluator:
 
     def explain(self, cur, new, src_lines, out, limit=8):
         """Why NEW (a group order) beats CUR: the temporaries it renumbers, the registers that the colouring then
-        gives other values, and the second run's result."""
+        gives other values, and the second run's result. Returns a summary for the block's verdict."""
         ren = self.renaming(new)
         moved = sum(len(m) for m in ren.values())
-        r0, r1 = self.registers(cur), self.registers(new)
+
+        def first_run(gorder):
+            order = [i for gk in gorder for i in self.groups[gk]]
+            return [self.b0.nodes[i].ptr for i, _ in sm.Run(self.b0, sm.build_graph(self.b0, order)).picks]
+        o0, o1 = first_run(cur), first_run(new)
+        same = o0 == o1
+        r0, r1 = self.registers(cur, self.graphs_for(o0)), self.registers(new, self.graphs_for(o1))
         where = {}
         for n in self.b0.nodes:
             for c, v in self._defs(n):
                 where.setdefault((c, v), n)
         changed = [k for k in r0 if r0[k] != r1.get(k)]
         here = [k for k in changed if k in where]
-        out(f"    why the first of these wins: the first run issues the same order (the live ranges are the same),"
-            f" but the statements' temporaries get other numbers ({moved} renumbered), and the colouring, which"
-            f" scans them by number, gives {len(changed)} values other registers, {len(here)} of them made in this"
-            " block:")
+        first = ("the first run issues the same order (the live ranges are the same), but" if same else
+                 f"the first run issues another order ({sum(1 for a, b in zip(o0, o1) if a != b)} instructions"
+                 " elsewhere, so the live ranges change), and")
+        out(f"    why the first of these wins: {first} the statements' temporaries get other numbers ({moved}"
+            f" renumbered), and the colouring, which scans them by number, gives {len(changed)} values other"
+            f" registers, {len(here)} of them made in this block:")
         for c, v in sorted(here, key=lambda k: where[k].i)[:limit]:
             n = where[(c, v)]
             pre = "r" if c == "g" else "f"
@@ -1223,6 +1458,10 @@ class ColourEvaluator:
         out(f"    and with those registers the second run's dependences change (a register read and then written"
             f" again orders the two), so its order has {s1[0]} wrong line(s) (registers masked) instead of {s0[0]}, and"
             f" {s1[2]} keep registers other than the original's instead of {s0[2]}")
+        if same:
+            return (f"the first run's order stays the same: it works through the {moved} temporaries it renumbers, the"
+                    " registers that the colouring then gives, and the second run's order on those")
+        return "it changes the first run's order, then the registers, then the second run's order"
 
     def score(self, gorder):
         """(out of place, -first wrong pick, instructions with other registers, predicted?)."""
@@ -1262,31 +1501,62 @@ def moves_from(cur, new, groups_lines):
     return out
 
 
-def search_orders(b0, b1, target, cap, src_lines, out, show=5, blocks=None, colour=None):
+class Search:
+    """What search_orders found for a block: the statement groups and their lines, the current order and its score,
+    the orders better than it (best first) and how they were scored."""
+    kind = "searched"
+    better = ()
+    perfect = False
+    regs = "ours"
+    explained = None
+
+
+def describe_order(cur, o, lines):
+    """The moves from CUR to O, as text: `line A before line B` puts the statement of line A right before line B's."""
+    return "; ".join(f"line {lines[a]} " + (f"before line {lines[b]}" if b is not None else "at the end")
+                     for a, b in moves_from(cur, o, lines)) or "the current order"
+
+
+def search_orders(b0, b1, target, cap, src_lines, out, show=5, blocks=None, colour=None, pins=(), regs="ours"):
     """Searches the statement orders of B0 (scheduled before colouring). With COLOUR (a ColourEvaluator that is ok),
-    each order is scored with the registers predicted for it; else with ours. Returns the best orders as group
-    orders, with the groups and lines."""
+    each order is scored with the registers predicted for it; else the second run gets the registers of B1 (REGS says
+    whose: "ours" or "the original's"). PINS: more pairs of groups that keep their order. Returns a Search."""
+    res = Search()
     groups, lines = statement_groups(b0)
+    res.groups, res.lines = groups, lines
     k = len(groups)
     if k < 2:
-        out("    statement orders: the block holds one statement; only its operand order can change")
-        return None
+        res.kind = "one"
+        return res
     hard, soft = group_constraints(b0, groups, blocks)
     # A load moved across a store through another pointer changes what the IR optimizer may reuse (a common
     # subexpression it keeps or loses), which this model doesn't see: those orders are left out.
-    hard = hard | soft
-    soft = set()
-    if colour is not None and colour.ok:
+    hard = hard | soft | set(pins)
+    with_regs = colour is not None and colour.ok
+    res.regs = "predicted" if with_regs else regs
+    if with_regs:
         def score(o):
             w, f, r, p = colour.score(o)
             return (0 if p else 1, w, r, f)
+
+        def final(o):
+            return colour.final(o)[0]
     else:
         ev = Evaluator(b0, b1, target)
 
         def score(o):
             w, f = ev.score([i for gk in o for i in groups[gk]])
             return (0, w, 0, f)
+
+        def final(o):
+            return ev.final([i for gk in o for i in groups[gk]])
     cur = tuple(range(k))
+    seen_count = sum(1 for p in final(cur) if p in target)
+
+    def exact(s):
+        # every instruction in the original's place: no wrong line counts instructions that are alike with registers
+        # and symbols masked (loads of two constants) in another order, but they are still out of place
+        return s[0] == 0 and s[1] == 0 and s[3] == -seen_count
     t0 = time.time()
     base = score(cur)
     orders, complete = topo_orders(k, hard, cap)
@@ -1327,48 +1597,34 @@ def search_orders(b0, b1, target, cap, src_lines, out, show=5, blocks=None, colo
         how = f"{len(seen)} orders reached by moving one statement at a time (of more than {cap})"
     elapsed = time.time() - t0
     scored.sort(key=lambda t: (t[0], len(moves_from(cur, t[1], lines))))
-    with_regs = colour is not None and colour.ok
     unknown = sum(1 for s, _ in scored if s[0])
-    out(f"    statement orders ({k} statements, {len(hard)} order constraints: a value or memory that one statement writes and another reads, a value that one computes and others reuse (the model doesn't follow a common subexpression to another statement), a load and a store through pointers that may alias; {how}, {elapsed:.1f} s), scored "
-        + ("with the registers each one gives (the colouring replayed with its temporaries renumbered):" if with_regs
-           else "with our registers" + (f" ({colour.why})" if colour is not None and colour.why else "") + ":"))
+    res.cur, res.base, res.count, res.how = cur, base, len(scored), how
+    res.better = [(s, o) for s, o in scored if s < base and o != cur]
+    best = scored[0][0]
+    res.perfect = exact(best) and (not with_regs or best[2] == 0) and bool(res.better)
+    res.exact = exact
+    out(f"    statement orders: {k} statements, {len(hard)} order constraints (a value or memory that one statement"
+        " writes and another reads, a value that one computes and others reuse, a load and a store through pointers"
+        f" that may alias: the model doesn't see what moving those changes in the IR); {how}, {elapsed:.1f} s;"
+        " scored " + ("with the registers each one gives (the colouring replayed with its temporaries renumbered):"
+                      if with_regs else f"with {regs} registers"
+                      + (f" ({colour.why})" if colour is not None and colour.why else "") + ":"))
     out(f"      the current order: {base[1]} wrong line(s) with registers masked"
         + (f", {base[2]} with other registers than the original's" if with_regs else ""))
     if with_regs and unknown:
-        out(f"      {unknown} order(s) change the first run's order, and with it the live ranges: their registers"
-            " can't be predicted (scored with ours below the others; --compile tells)")
-    pos_soft = soft
+        out(f"      {unknown} order(s) change the first run's order so that the interference graph can't be rebuilt:"
+            " their registers can't be predicted (scored with ours below the others; --compile tells)")
 
     def show_order(s, o):
-        mv = moves_from(cur, o, lines)
-        risky = [(a, b) for a, b in pos_soft if o.index(a) > o.index(b)]
-        desc = "; ".join(f"line {lines[a]} " + (f"before line {lines[b]}" if b is not None else "at the end")
-                         for a, b in mv) or "the current order"
-        flag = f"  [assumes {len(risky)} pointer access(es) don't alias]" if risky else ""
-        regs = ""
+        regs_txt = ""
         if with_regs:
-            regs = (f", {s[2]:2d} with other registers" if not s[0] else ", registers unknown (first run changes)")
-        out(f"      {s[1]:3d} wrong{regs}: {desc}{flag}")
+            regs_txt = (f", {s[2]:2d} with other registers" if not s[0] else ", registers unknown (first run changes)")
+        alike = "" if s[1] or exact(s) else " (alike instructions still in another order)"
+        out(f"      {s[1]:3d} wrong{regs_txt}{alike}: {describe_order(cur, o, lines)}")
 
-    best = scored[0][0]
-    if best[0] == 0 and best[1] == 0 and (not with_regs or best[2] == 0):
-        out("    some orders give the original's order" + (" and registers" if with_regs else "") +
-            " in the model; the closest to the source:")
-    else:
-        out(f"    no order gives the original's " + ("order and registers" if with_regs else "order") +
-            f" in the model; the best leave {best[1]} wrong line(s)" +
-            (f" and {best[2]} with other registers" if with_regs and not best[0] else "") + ":")
-    shown = 0
-    for s, o in scored:
-        if o == cur:
-            continue
-        if s >= base:
-            break
+    for s, o in res.better[:show]:
         show_order(s, o)
-        shown += 1
-        if shown >= show:
-            break
-    if shown == 0:
+    if not res.better:
         out("      none is better than the current order")
         if with_regs and base[2]:
             out("    so none of the orders tried gives the original's registers: they come from outside this block's"
@@ -1377,10 +1633,34 @@ def search_orders(b0, b1, target, cap, src_lines, out, show=5, blocks=None, colo
                 " instructions whose registers differ (ours, the original's):")
             for text, line, a, b in colour.register_diffs(cur):
                 out(f"      {text:30} (line {line}): {','.join(a)} vs {','.join(b)}")
-    better = [(s, o) for s, o in scored if s < base and o != cur][:show]
-    if with_regs and better and not better[0][0][0]:
-        colour.explain(cur, better[0][1], src_lines, out)
-    return better, groups, lines, cur
+    res.better = res.better[:show]
+    if with_regs and res.better and not res.better[0][0][0]:
+        res.explained = colour.explain(cur, res.better[0][1], src_lines, out)
+    return res
+
+
+def conclusion(res):
+    """The block's verdict from its search, in one sentence."""
+    if res.kind == "one":
+        return ("CAN'T TELL: the block holds one statement, so no statement order applies; only its operands' order can"
+                " change (the picks below say which)")
+    regs = {"predicted": "", "ours": " (with our registers: the colouring of other orders can't be predicted here)",
+            "the original's": " (with the original's registers in the second run: ours can't be predicted here)"
+            }[res.regs]
+    if res.better:
+        s, o = res.better[0]
+        desc = describe_order(res.cur, o, res.lines)
+        how = f" ({res.explained})" if res.explained else ""
+        if res.perfect:
+            return (f"FIXABLE by a statement order, in the model: {desc} gives the original's order"
+                    + (" and registers" if res.regs == "predicted" else "") + f"{how}{regs}; prove it with --compile K")
+        return (f"PARTLY: the best statement order ({desc}) takes this block from {res.base[1]} to {s[1]} wrong lines with registers masked"
+                + (" (alike instructions, like loads of two constants, stay in another order)" if s[1] == 0 and not res.exact(s) else "")
+                + (f" and from {res.base[2]} to {s[2]} other registers" if res.regs == "predicted" and not s[0] else "")
+                + f"{how}{regs}; no order tried gives the original's: prove it with --compile K")
+    return (f"NOT FIXABLE by a statement order of this block, in the model: none of the {res.count} orders tried beats"
+            f" the current one ({res.base[1]} wrong lines with registers masked"
+            + (f", {res.base[2]} other registers" if res.regs == "predicted" else "") + f"){regs}")
 
 
 # ---------------------------------------------------------------- source rewriting (--compile)
@@ -1402,37 +1682,64 @@ def statement_span(text_lines, line):
     return None
 
 
-def rewrite(src_text, lines_order, all_lines):
+def rewrite(src_text, lines_order, all_lines, layout=None):
     """The source with the statements starting at ALL_LINES (1-based) put in the order LINES_ORDER; None when they
-    aren't whole statements in one run of simple statements."""
+    aren't whole statements in one run of simple statements. A control statement's line (first or last, where
+    block_shape pins it) and the lines of LAYOUT's barriers stay where they are, and the statements move on either
+    side of a barrier; a statement in LAYOUT.attach moves right before the statement that uses it."""
     nl = "\r\n" if "\r\n" in src_text else "\n"
     tl = src_text.split(nl)
+    layout = layout or Layout()
+    attach = layout.attach
+
+    def movable(ln):
+        return not CONTROL.match(tl[ln - 1]) and not CLOSING.match(tl[ln - 1]) and ln not in layout.fixed
+
+    all_lines = [ln for ln in all_lines if movable(ln)]
+    lines_order = [ln for ln in lines_order if movable(ln)]
+    if not all_lines:
+        return None
     spans = {}
-    for ln in set(all_lines):
+    for ln in set(all_lines) | set(attach):
         sp = statement_span(tl, ln)
-        if sp is None or not re.match(r"^\s*[\w*(]", tl[ln - 1]) or re.match(r"^\s*(if|for|while|do|switch|return)\b",
-                                                                              tl[ln - 1]):
+        if sp is None or not re.match(r"^\s*[\w*(]", tl[ln - 1]):
             return None
         spans[ln] = sp
-    ordered = sorted(spans.values())
-    lo, hi = ordered[0][0], ordered[-1][1]
-    covered = set()
-    for a, b in ordered:
-        covered.update(range(a, b + 1))
-    for k in range(lo, hi + 1):
-        if k not in covered and tl[k].strip() and not tl[k].strip().startswith("//"):
-            return None
-    if any(ordered[i][1] >= ordered[i + 1][0] for i in range(len(ordered) - 1)):
+    ordered = sorted(spans.items(), key=lambda kv: kv[1])
+    if any(ordered[i][1][1] >= ordered[i + 1][1][0] for i in range(len(ordered) - 1)):
         return None
-    pieces = []
-    seen = set()
-    for ln in lines_order:
-        if ln in seen:
-            continue
-        seen.add(ln)
-        a, b = spans[ln]
-        pieces.extend(tl[a:b + 1])
-    return nl.join(tl[:lo] + pieces + tl[hi + 1:])
+    # segments: runs of statements with only blank lines and comments between them; a barrier separates two
+    segments = [[ordered[0]]]
+    for (ln, (a, b)), (ln2, (c, d)) in zip(ordered, ordered[1:]):
+        gap = [k for k in range(b + 1, c) if tl[k].strip() and not tl[k].strip().startswith("//")]
+        if not gap:
+            segments[-1].append((ln2, (c, d)))
+        elif all(any(lo <= k + 1 <= hi for lo, hi in layout.barriers) for k in gap):
+            segments.append([(ln2, (c, d))])
+        else:
+            return None
+    seg_of = {ln: s for s, seg in enumerate(segments) for ln, _ in seg}
+    seq = [seg_of[ln] for ln in lines_order if ln in seg_of]
+    if seq != sorted(seq):
+        return None      # a statement across a barrier
+    out = tl[:]
+    for seg in reversed(segments):
+        mine = {ln for ln, _ in seg}
+        lo, hi = seg[0][1][0], seg[-1][1][1]
+        pieces = []
+        seen = set()
+        for ln in lines_order:
+            if ln in seen or ln not in mine:
+                continue
+            seen.add(ln)
+            for x in sorted(x for x, u in attach.items() if u == ln):
+                pieces.extend(tl[spans[x][0]:spans[x][1] + 1])
+            a, b = spans[ln]
+            pieces.extend(tl[a:b + 1])
+        if mine - seen - {x for x, u in attach.items() if u in seen}:
+            return None
+        out[lo:hi + 1] = pieces
+    return nl.join(out)
 
 
 def compile_variants(unit, fn, texts, jobs):
@@ -1465,14 +1772,14 @@ def compile_variants(unit, fn, texts, jobs):
         return list(ex.map(one, range(len(texts))))
 
 
-def verify_orders(unit, fn, src, b0, colour, blocks, k, out, seed=1):
+def verify_orders(unit, fn, src, b0, colour, blocks, k, out, seed=1, layout=None, pins=()):
     """Compiles K random statement orders of block B0 (within the search's constraints) with the explain compiler and
     compares the block that the model predicts for each (instructions in order, with their registers) with the
     compiler's: the check that the model holds for this block."""
     import random
     groups, lines = colour.groups, colour.lines
     hard, soft = group_constraints(b0, groups, blocks)
-    hard = hard | soft
+    hard = hard | soft | set(pins)
     rnd = random.Random(seed)
     orders = []
     for _ in range(50 * k):
@@ -1496,7 +1803,7 @@ def verify_orders(unit, fn, src, b0, colour, blocks, k, out, seed=1):
     agree = 0
     tried = 0
     for n, o in enumerate(orders):
-        t = rewrite(text, [lines[g] for g in o if lines[g] > 0], [ln for ln in lines if ln > 0])
+        t = rewrite(text, [lines[g] for g in o if lines[g] > 0], [ln for ln in lines if ln > 0], layout)
         if t is None:
             out(f"    verify: the block's statements aren't a run of simple statements: can't rewrite them")
             return
@@ -1540,6 +1847,9 @@ def main():
     mx.ensure_compiler()
     t0 = time.time()
     sections, ours, (rule, src, cflags), report = compile_explain(unit, fn, opts.get("--src"))
+    if not any(title.startswith(("SCHEDULE ", "INTERFERENCE INPUT")) for title, _ in sections):
+        sys.exit("the explain compiler predates the scheduler log (its report has no SCHEDULE sections): run"
+                 " `tools/mwcc_explain.py --build`")
     blocks = sm.blocks(sections)
     out = print
 
@@ -1595,8 +1905,13 @@ def main():
     if want is not None and not todo:
         st = next((s for s in status if s[0] == want), None)
         out(f"B{want}: " + (f"{st[3]}" if st else "no such final block"))
-    summary = []
     compile_jobs = []
+    code_lines = collections.defaultdict(set)     # line: the first-run blocks with code from it
+    for blk in blocks:
+        if blk.virtual:
+            for n in blk.nodes:
+                if n.line > 0:
+                    code_lines[n.line].add(blk.index)
     for bn, a, b, st, lo in todo:
         ids = [final[k][0] for k in range(a, b)]
         lines = sorted({n.line for p in ids for bb in (by_ptr0.get(p), by_ptr1.get(p)) if bb
@@ -1612,9 +1927,17 @@ def main():
             bb = by_ptr0.get(p)
             if bb is not None and bb not in s0s:
                 s0s.append(bb)
-        verdicts = []
+        verdicts, searched, picks = [], [], []
+        shapes = {}       # first-run block: (why its statement order can't be changed, or None; pins)
+        for blk in s0s:
+            groups, glines = statement_groups(blk)
+            hard, _ = group_constraints(blk, groups, blocks)
+            shapes[blk.index] = block_shape(src_lines, groups, glines, hard, code_lines, blk.index)
+        orderable = all(w is None for w, _, _ in shapes.values())
+        P = picks.append
         ob1 = None
         regs_only = False
+        stuck = None      # the pick where the model can't follow the original's actual order
         if s1 is not None and (s1.pass_, s1.index) not in bad:
             ob1 = with_original_registers(s1, {final[k][0]: ours_i[k] for k in range(a, b)},
                                           {final[k][0]: orig_i[paired[final[k][0]]] for k in range(a, b)
@@ -1624,71 +1947,107 @@ def main():
             divs, complete = replay_against(ob1, go, tgt1, opts.get("--picks", 6))
             if not divs:
                 regs_only = True
-                out(f"  {s1.name}: with the original's registers, this run turns our first run's order into the"
-                    " original's: the difference is in the REGISTERS (the colouring), not in the order before it"
-                    " (the search below predicts the registers of each statement order; mwcc_explain.py explains"
-                    " the colouring). With ours, it parts from the original here:")
+                P(f"  {s1.name}, the second run, with the original's registers: it turns our first run's order into"
+                  " the original's, so the difference is in the REGISTERS (the colouring), not in the order before it."
+                  " With ours, it parts from the original here:")
                 g = sm.build_graph(s1, why=True)
                 divs, complete = replay_against(s1, g, tgt1, min(2, opts.get("--picks", 6)))
                 for d in divs:
-                    explain_divergence(s1, g, d, src_lines, out)
+                    explain_divergence(s1, g, d, src_lines, P)
             else:
-                out(f"  {s1.name}, replayed with the original's registers on our first run's order:")
+                P(f"  {s1.name}, the second run, with the original's registers, on our first run's order, against"
+                  " the original's order:")
                 for d in divs:
-                    explain_divergence(ob1, go, d, src_lines, out)
+                    explain_divergence(ob1, go, d, src_lines, P, orderable=orderable)
                 kinds = [d.kind for d in divs]
                 if all(k == "tie" for k in kinds):
-                    out("    -> ties: this run keeps the order it gets at a tie, so the first run's order must change"
-                        " (below)")
+                    P("    -> ties: this run keeps the order it gets at a tie, so with these registers the first run's order"
+                      " must change")
                 if not complete:
-                    out(f"    (stopped after {len(divs)} differing pick(s)" + (
+                    P(f"    (stopped after {len(divs)} differing pick(s)" + (
                         ": the model can't follow the original's order past the last one)"
                         if kinds[-1] == "notready" else ")"))
-                verdicts.append((s1, kinds, complete))
+                    if kinds[-1] == "notready":
+                        stuck = (s1.name, divs[-1].pick)
         elif s1 is not None:
-            out(f"  {s1.name}: the model disagrees with the compiler here; no advice")
+            verdicts.append(f"CAN'T TELL: the model disagrees with the compiler on {s1.name}")
         if not regs_only:
             for blk in s0s:
                 if (blk.pass_, blk.index) in bad:
-                    out(f"  {blk.name}: the model disagrees with the compiler here; no advice")
                     continue
+                proxy = s1 is not None
                 tgt = {blk.by_ptr[p]: pos for p, pos in target.items() if p in blk.by_ptr}
                 g = sm.build_graph(blk, why=True)
                 divs, complete = replay_against(blk, g, tgt, opts.get("--picks", 6))
                 if not divs:
-                    out(f"  {blk.name}: issues these instructions in the original's final order")
+                    P(f"  {blk.name}, the first run: issues these instructions in the original's final order")
                     continue
-                out(f"  {blk.name}, against the original's final order"
-                    + (" (one order that the second run would keep)" if s1 is not None else "") + ":")
+                if proxy:
+                    P(f"  {blk.name}, the first run, against a PROXY: the original's first-run order isn't known, so"
+                      " this compares with its final order, one order that the second run would keep. A PRIORITY or"
+                      " NOT READY here says only that the first run can't give that proxy, not that no statement"
+                      " order helps (the verdict above says that):")
+                else:
+                    P(f"  {blk.name}, the only run, against the original's order:")
                 for d in divs:
-                    explain_divergence(blk, g, d, src_lines, out)
+                    explain_divergence(blk, g, d, src_lines, P, proxy, shapes[blk.index][0] is None)
                 kinds = [d.kind for d in divs]
                 if complete and all(k == "tie" for k in kinds):
-                    out("    -> only ties: generated in the original's order there, the model reproduces the"
-                        " original's order of this block")
+                    P("    -> only ties: generated in the original's order there, the model reproduces the"
+                      " original's order of this block")
                 elif not complete:
-                    out(f"    (stopped after {len(divs)} differing pick(s)" + (
-                        ": the model can't follow the original's order past the last one)"
-                        if kinds[-1] == "notready" else ")"))
-                verdicts.append((blk, kinds, complete))
-        if "--no-search" not in flags and (s1 is None or ob1 is not None):
-            for blk in s0s:
-                if (blk.pass_, blk.index) in bad:
-                    continue
-                colour = None
-                if s1 is not None and blk.index == s1.index:
-                    colour = ColourEvaluator(sections, blocks, blk, s1, ob1, dict(target))
-                if regs_only and (colour is None or not colour.ok):
-                    out(f"    no search: only the registers differ, and they can't be predicted here"
-                        + (f" ({colour.why})" if colour is not None else ""))
-                    continue
-                res = search_orders(blk, ob1 if colour is None or not colour.ok else s1, dict(target),
-                                    opts.get("--search", 5000), src_lines, out, blocks=blocks, colour=colour)
-                if res and opts.get("--compile") and res[0]:
-                    compile_jobs.append((bn, blk, res))
-                if opts.get("--verify") and colour is not None and colour.ok:
-                    verify_orders(unit, fn, src, blk, colour, blocks, opts["--verify"], out)
-        summary.append((bn, verdicts))
+                    P(f"    (stopped after {len(divs)} differing pick(s)" + (
+                        ": the model can't follow " + ("the proxy" if proxy else "the original's order")
+                        + " past the last one)" if kinds[-1] == "notready" else ")"))
+                    if kinds[-1] == "notready" and not proxy:
+                        stuck = (blk.name, divs[-1].pick)
+        for blk in s0s:
+            if (blk.pass_, blk.index) in bad:
+                verdicts.append(f"{blk.name}: CAN'T TELL: the model disagrees with the compiler here")
+                continue
+            if s1 is not None and ob1 is None:
+                continue
+            why, pins, layout = shapes[blk.index]
+            if why is not None:
+                verdicts.append(f"{blk.name}: CAN'T TELL from statement orders: {why}. No statement order is"
+                                " proposed; the picks below show where the orders part")
+                continue
+            colour = None
+            if s1 is not None and blk.index == s1.index:
+                colour = ColourEvaluator(sections, blocks, blk, s1, ob1, dict(target))
+            if regs_only and (colour is None or not colour.ok):
+                verdicts.append(f"{blk.name}: CAN'T TELL: only the registers differ, and they can't be predicted"
+                                " here" + (f" ({colour.why})" if colour is not None else ""))
+                continue
+            if "--no-search" in flags:
+                verdicts.append(f"{blk.name}: not searched (--no-search)")
+                continue
+            buf = []
+            res = search_orders(blk, ob1 if colour is None or not colour.ok else s1, dict(target),
+                                opts.get("--search", 5000), src_lines, buf.append, blocks=blocks, colour=colour,
+                                pins=pins, regs="the original's" if ob1 is not None else "ours")
+            if stuck is not None and not res.perfect:
+                verdicts.append(f"{blk.name}: CAN'T TELL: the model can't follow the original's order past pick"
+                                f" {stuck[1]} of {stuck[0]} (NOT READY below: a dependence or a timing that the"
+                                " original doesn't have), and no statement order tried lets it; no order is proposed")
+                continue
+            res.layout = layout
+            verdicts.append(f"{blk.name}: " + conclusion(res))
+            searched.extend(buf)
+            if res.better and opts.get("--compile"):
+                compile_jobs.append((bn, blk, res))
+            if opts.get("--verify") and colour is not None and colour.ok:
+                verify_orders(unit, fn, src, blk, colour, blocks, opts["--verify"], searched.append, layout=layout,
+                              pins=pins)
+        out("  VERDICT" + ("S" if len(verdicts) > 1 else "") + ":")
+        for v in verdicts or ["CAN'T TELL: no block of the first run to search"]:
+            out(f"    {v}")
+        for line in searched:
+            out(line)
+        if picks:
+            out("  detail, the scheduler's picks where ours parts from the original:")
+            for line in picks:
+                out(line)
 
     if compile_jobs:
         text = open(src, encoding="utf-8", newline="").read()
@@ -1697,10 +2056,12 @@ def main():
         out("")
         out(f"== compiling the proposed orders (the source as it is: {ours_sym} wrong lines, {ours_reg} with registers"
             " and stack offsets masked)")
-        for bn, blk, (best, groups, lines, cur) in compile_jobs:
+        for bn, blk, res in compile_jobs:
+            lines, cur = res.lines, res.cur
             texts, labels = [], []
-            for s, o in best[:opts["--compile"]]:
-                t = rewrite(text, [lines[gk] for gk in o if lines[gk] > 0], [ln for ln in lines if ln > 0])
+            for s, o in res.better[:opts["--compile"]]:
+                t = rewrite(text, [lines[gk] for gk in o if lines[gk] > 0], [ln for ln in lines if ln > 0],
+                            res.layout)
                 if t is None:
                     out(f"  {blk.name}: its statements aren't a run of simple statements: can't rewrite them")
                     break
