@@ -37,6 +37,10 @@ FUZZY_LOW = (0, 0, 0)
 FUZZY_HIGH = (0, 80, 255)
 CATEGORY_COLOR = "#555555"
 OTHER_CATEGORY = ("other", "Other")
+ROOT_ID = "root"
+ROOT_LABEL = "Wave Race: Blue Storm"
+# Light, because the pathbar draws its labels in a fixed dark blue on the node colour.
+ROOT_COLOR = "#d9d9d9"
 
 
 def format_percent(value):
@@ -100,7 +104,7 @@ def add_category(nodes, cat_id, cat_name, units):
     hover = (f"<b>{html.escape(cat_name)}</b><br>{total:,} code bytes<br>"
              f"matched {format_percent(100.0 * matched / total)}, fuzzy {format_percent(fuzzy)}<br>"
              f"{linked_units}/{len(units)} TUs linked")
-    nodes.add(cat_node, cat_name, "", total, CATEGORY_COLOR, "white",
+    nodes.add(cat_node, cat_name, ROOT_ID, total, CATEGORY_COLOR, "white",
               format_percent(100.0 * matched / total), hover)
 
     for unit in units:
@@ -139,6 +143,22 @@ def add_category(nodes, cat_id, cat_name, units):
                       color, text_color, text, hover)
 
 
+def add_root(nodes, units):
+    """Adds the root node. Without it the pathbar starts with an empty rectangle."""
+    total = sum(int(u["measures"].get("total_code", 0)) for u in units)
+    if total == 0:
+        return
+    matched = sum(int(u["measures"].get("matched_code", 0)) for u in units)
+    fuzzy = sum(float(u["measures"].get("fuzzy_match_percent", 0.0)) * int(u["measures"].get("total_code", 0))
+                for u in units) / total
+    linked_units = sum(1 for u in units if u.get("metadata", {}).get("complete", False))
+    hover = (f"<b>{ROOT_LABEL}</b><br>{total:,} code bytes<br>"
+             f"matched {format_percent(100.0 * matched / total)}, fuzzy {format_percent(fuzzy)}<br>"
+             f"{linked_units}/{len(units)} TUs linked")
+    nodes.add(ROOT_ID, ROOT_LABEL, "", total, ROOT_COLOR, "black",
+              format_percent(100.0 * matched / total), hover)
+
+
 def build_nodes(report, category):
     categories = {c["id"]: c["name"] for c in report.get("categories", [])}
     grouped = {}
@@ -156,6 +176,7 @@ def build_nodes(report, category):
         units = grouped.get((cat_id, cat_name), [])
         units.sort(key=lambda u: int(u["measures"].get("total_code", 0)), reverse=True)
         add_category(nodes, cat_id, cat_name, units)
+    add_root(nodes, [u for units in grouped.values() for u in units])
     return nodes
 
 
@@ -185,8 +206,8 @@ def make_figure(nodes):
         hovertext=nodes.hovers,
         branchvalues="total",
         sort=False,
-        # From any level, draw it and one level below: categories show TUs, a TU shows its functions.
-        maxdepth=2,
+        # The root, its categories and their TUs; inside a category, its TUs and their functions.
+        maxdepth=3,
         marker=dict(colors=nodes.colors, line=dict(width=1, color="#222222")),
         insidetextfont=dict(color=nodes.text_colors),
         textinfo="label+text",
