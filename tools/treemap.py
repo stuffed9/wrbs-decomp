@@ -205,7 +205,8 @@ def swatch(color, label):
 
 def write_html(fig, title, subtitle, out):
     plot = fig.to_html(full_html=False, include_plotlyjs=True, default_width="100%",
-                       default_height="100%", config={"responsive": True, "displaylogo": False})
+                       default_height="100%", config={"responsive": True, "displaylogo": False,
+                               "showSendToCloud": False})
     gradient = f"linear-gradient(to right, {percent_color(0)}, {percent_color(100)})"
     legend = (swatch(LINKED, "linked") + swatch(MATCHED, "fully matched, not linked")
               + f'<span class="key">0%<span class="swatch wide" style="background:{gradient}"></span>100% matched (TU) or fuzzy (function)</span>')
