@@ -715,7 +715,7 @@ static inline void ComputeWaveTangents(Vec* nbt) {
 // width load of nearW, the store of scaleY's efbHeight conversion before the tiltMaybe load, and in the loop py's
 // add before w = -vz's fneg (a tie broken by source order). Also tried for that tie: w = -vz after the two sums,
 // px and py with / -vz and no w, py first, py's sum before w (all worse); and the distortion lines after halfW,
-// centerX or halfH, halfH before centerX or first (worse).
+// centerX or halfH, halfH before centerX or first (worse). No declaration moved up to six places helps.
 void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
     f32 halfW;
     f32 offsetX;
