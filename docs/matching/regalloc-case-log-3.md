@@ -62,6 +62,22 @@ Each entry below is labelled:
 - **[file habit]**: arithmetic assigned in an `if` test, kept because the same file does it in several independently matched functions (wrCollision's `impact` and distance tests, the `lenSq != 0.0f` guard before a division in wrAnim and wrMath). Use it in those files, or where a file already shows the habit; a one-off elsewhere is diagnosis only.
 - **[diagnosis only]**: an assignment nested in a ternary, in arithmetic or in a compound assignment. It shows where the copy comes from, but don't commit it: find another spelling or leave the function nonmatching with a `TODO`.
 
+The reference decomps agree with the `[diagnosis only]` label, though none of them writes it down as a rule (measured 2026-12-02 over their full git histories):
+
+- ac-decomp's own game code has none in its whole history.
+  Its only two are shared library code: the SDK's `CARDBios.c`, and jaudio's `switch (*(lbzu = &track->trackState))`, which pikmin's copy of the same line labels "fakematch, but oh well".
+- melee labels them (`FAKE MATCH: comma operator required for regalloc`) or hides them behind `#ifdef MUST_MATCH`, and its cleanup commits removed them.
+  65 of the 78 that our scan finds in its tree date from its July to September 2026 push to 100%, so `git blame` a melee line before you cite it as style.
+- dolsdk2001, which is a decomp too, assigns in conditions (`if ((len = exi->immLen) != 0)`) and once in a call argument, but never inside a ternary or as an arithmetic operand.
+
+When only a nested assignment matches, melee's cleanup commits found these behind it; try them before you leave a `TODO`:
+
+- A macro that evaluates its argument twice: `f = *(p = &item->x40_vel.y); if (f < 0) f = -f;` was `ABS(item->x40_vel.y)`, with `#define ABS(x) ((x) < 0 ? -(x) : (x))` (melee `74297a114`).
+  We have no float `ABS` macro yet; ac-decomp's is `(((x) >= 0) ? (x) : -(x))`.
+- A wrong object model: `*(item_kinds = &spawner->x4.x4) = HSD_MemAlloc(...)` was a store to a global, `it_804A0E30.x4.x4 = HSD_MemAlloc(...)` (melee `247b1ef48`; see "Structs and object boundaries" in CLAUDE.md).
+- The value written where it is used: `arg1 -= (tmp = 0x7B); if (lb_800144C8(..., arg1, arg2))` was `if (lb_800144C8(..., arg1 -= FtColAnim_SpycloakStart, arg2))` (melee `c29c67335`).
+- Plain statements, once the code around them was right (melee `eb649cc09`, grshrineroute).
+
 - **[idiomatic] Integers**: `if ((macId = Cseq->prgState[midi].macId) != 0xFFFF)` (HandleEvent, as in refs/SFA-Decomp's musyx `seq.c`); `if ((sl = adsr->data.linear.slevel << 3) > 0x7FFF) sl = 0x7FFF;` (HwSetADSR, MusyX); `mr.` for `if ((sl = StartGroup[i].list) != NULL)` (AddStartingEmitter).
 - **[idiomatic] `lhz` then `cmpwi` in a loop over a `u16` list is the value assigned to an `s32` in the condition**: `for (; (n = *idx) != 0; idx++)` (wrCollision's grid lookups).
 - **[file habit] Floats compared with zero right after they are computed**: `if ((lenSq = x * x + y * y + z * z) != 0.0f) { scale = 1.0f / sqrtf(lenSq); ... }` (LerpBoneFrame; Vec2ToAngleDeg; ComputeSegment2DDirAndLength; CollideHullWithAnimalPrisms with `<= 0.0f`).
