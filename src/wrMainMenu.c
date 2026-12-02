@@ -874,7 +874,7 @@ char* GetCourseMovieFilePath(void) {
         }
         return MovieFilePathList[course][weather][difficulty];
     }
-    if (GameKind.kind == 2 || (GameKind.unk10 == 1 && GameKind.kind == 3)) {
+    if (GameKind.kind == 2 || (GameKind.multiplayerStunt == 1 && GameKind.kind == 3)) {
         weather = CourseVariantFiles[course][StuntCourseVariants[course][GameKind.difficulty]].weatherType;
         return MovieFilePathList[course][weather][GameKind.difficulty];
     }
@@ -898,7 +898,7 @@ void GetCourseSfxEnvIdsMaybe_8009b9e0(s16 race, s16* waves, s16* weather) {
         return;
     }
     course = CourseMenuOrder[state->courseSelection];
-    if (GameKind.kind == 2 || (GameKind.kind == 3 && GameKind.unk10 == 1)) {
+    if (GameKind.kind == 2 || (GameKind.kind == 3 && GameKind.multiplayerStunt == 1)) {
         variant = StuntCourseVariants[course][GameKind.difficulty];
         *weather = CourseVariantFiles[course][variant].weatherType;
     } else {
@@ -1100,7 +1100,7 @@ s32 InitCourseSelectAvailability(void) {
     if (GameKind.kind == 0 && IsExhibition == 0) {
         CourseInMode[0] = 0;
     }
-    if (GameKind.kind == 1 || GameKind.kind == 2 || (GameKind.kind == 3 && GameKind.unk10 == 0)) {
+    if (GameKind.kind == 1 || GameKind.kind == 2 || (GameKind.kind == 3 && GameKind.multiplayerStunt == 0)) {
         CourseInMode[0] = 0;
     }
     CourseInMode[9] = 0;
@@ -1136,7 +1136,7 @@ s32 InitCourseSelectAvailability(void) {
                 break;
             }
         }
-    } else if (GameKind.kind == 4 || (GameKind.kind == 3 && GameKind.unk10 == 1)) {
+    } else if (GameKind.kind == 4 || (GameKind.kind == 3 && GameKind.multiplayerStunt == 1)) {
         NumCoursesForMode = 8;
         CourseInDifficulty[8] = NormalChampionshipCleared[0];
         CourseInDifficulty[6] = NormalChampionshipCleared[1];
@@ -1146,7 +1146,7 @@ s32 InitCourseSelectAvailability(void) {
         case 0:
             CourseInMode[6] = 0;
             CourseInMode[3] = 0;
-            if (GameKind.kind == 1 || GameKind.kind == 2 || (GameKind.kind == 3 && GameKind.unk10 == 0)) {
+            if (GameKind.kind == 1 || GameKind.kind == 2 || (GameKind.kind == 3 && GameKind.multiplayerStunt == 0)) {
                 NumCoursesForMode = 5;
             } else {
                 NumCoursesForMode = 6;
@@ -1550,19 +1550,19 @@ void MainMenuApplySubmenuSelection(void) {
         break;
     case 3:
         LoadMenuTPL(&NextMenuSpritePtr, "MENUMCHR.TPL");
-        GameKind.unk10 = 0;
+        GameKind.multiplayerStunt = 0;
         GameKind.numPlayers = NumPads;
         if (DolphinParkCleared == 0) {
             GameKind.difficulty = 0;
             if (SubmenuSelection == 3) {
                 GameKind.difficulty = 0;
-                GameKind.unk10 = 1;
+                GameKind.multiplayerStunt = 1;
             } else {
                 GameKind.difficulty = SubmenuSelection;
             }
         } else if (SubmenuSelection == 3) {
             GameKind.difficulty = 0;
-            GameKind.unk10 = 1;
+            GameKind.multiplayerStunt = 1;
         } else {
             GameKind.difficulty = SubmenuSelection;
         }
@@ -4066,7 +4066,7 @@ void MultiplayerCharacterSelectDraw(void) {
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
     CurrentMenuSpritePtr->descriptor = 0;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
-    if (GameKind.unk10 != 0) {
+    if (GameKind.multiplayerStunt != 0) {
         CurrentMenuSpritePtr->descriptor = 4;
         DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 62.0f);
     } else {
@@ -4201,7 +4201,7 @@ void GoToCourseSelectMenu(void) {
 
     state = &CourseSelectStates[GameKind.difficulty];
     OSCheckHeap(MainHeap);
-    if (GameKind.kind == 3 && GameKind.unk10 == 1) {
+    if (GameKind.kind == 3 && GameKind.multiplayerStunt == 1) {
         GameKind.difficulty = 0;
         state = &CourseSelectStates[GameKind.difficulty];
     }
@@ -4940,7 +4940,7 @@ void CourseSelectMultiplayerUpdate(void) {
         THPMovieUpdate();
         if ((*buttons & PAD_BUTTON_A) && CourseInDifficulty[CourseMenuOrder[state->courseSelection]] != 0) {
             PlaySfx(0xCC, 0x7F, 0x40);
-            if (GameKind.unk10 == 1) {
+            if (GameKind.multiplayerStunt == 1) {
                 VersusStuntMode = 3;
                 GameKind.difficulty = CourseFirstDifficulty[CourseMenuOrder[state->courseSelection]];
                 CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
@@ -4986,7 +4986,7 @@ void CourseSelectMultiplayerUpdate(void) {
                     MenuShakeWaterPending = 1;
                     WeatherOrRaceIndex = 0;
                     MenuMovieStartFadeOut();
-                    if (GameKind.unk10 == 1) {
+                    if (GameKind.multiplayerStunt == 1) {
                         if (CourseMenuOrder[state->courseSelection] == 6) {
                             GameKind.difficulty = 1;
                             CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
@@ -5004,7 +5004,7 @@ void CourseSelectMultiplayerUpdate(void) {
                     MenuShakeWaterPending = 1;
                     WeatherOrRaceIndex = 0;
                     MenuMovieStartFadeOut();
-                    if (GameKind.unk10 == 1) {
+                    if (GameKind.multiplayerStunt == 1) {
                         if (CourseMenuOrder[state->courseSelection] == 6) {
                             GameKind.difficulty = 1;
                             CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
@@ -5025,7 +5025,7 @@ void CourseSelectMultiplayerUpdate(void) {
             LoadTPHMovie(GetCourseMovieFilePath(), 1);
             MenuMovieState = 1;
         }
-        if (GameKind.unk10 == 0) {
+        if (GameKind.multiplayerStunt == 0) {
             if (*buttons & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
                 MenuShakeWaterPending = 1;
                 SavedGameStateTimer = GameStateTimer;
@@ -5290,11 +5290,11 @@ void DrawCourseIcons(void) {
 
     if (IsExhibition == 1) {
         xs = ExhibitionCourseIconX;
-    } else if (GameKind.kind == 4 || (GameKind.kind == 3 && GameKind.unk10 == 1)) {
+    } else if (GameKind.kind == 4 || (GameKind.kind == 3 && GameKind.multiplayerStunt == 1)) {
         xs = CourseIconXFreeRoam;
     } else {
         if (GameKind.difficulty == 0) {
-            if (GameKind.kind == 3 && GameKind.unk10 == 1) {
+            if (GameKind.kind == 3 && GameKind.multiplayerStunt == 1) {
                 xs = CourseIconXHard;
             } else {
                 xs = CourseIconXNormal;
@@ -7420,7 +7420,7 @@ void CourseSelectDraw(void) {
         }
         break;
     case 3:
-        if (GameKind.unk10 == 0) {
+        if (GameKind.multiplayerStunt == 0) {
             DrawMultiplayerCourseSelect();
         } else {
             DrawMultiplayerStuntModeCourseSelect();
@@ -9362,7 +9362,7 @@ void ExitPasswordMenu(void) {
         GameKind.numCharacters = PasswordGameKindBits == 0x40 ? 8 : 1;
         GameKind.maxBuoyMisses = 5;
         GameKind.numLaps = 3;
-        GameKind.unk10 = 0;
+        GameKind.multiplayerStunt = 0;
         GameKind.kind = PasswordGameKindBits == 0x40 ? 0 : PasswordGameKindBits == 0x80 ? 1 : PasswordGameKindBits == 0xC0 ? 2 : 4;
         GameKind.difficulty = PasswordDifficultyBits == 0x10 ? 0 : PasswordDifficultyBits == 0x20 ? 1 : 2;
         GameKind.course = PasswordGameKindBits == 0x40 ? 0 : PasswordCourse;

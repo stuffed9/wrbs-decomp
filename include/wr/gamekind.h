@@ -13,7 +13,7 @@ typedef struct GameKindInfo {
     s16 difficulty; // 0xA
     s16 maxBuoyMisses; // 0xC
     s16 numLaps; // 0xE
-    s16 unk10; // 0x10: in multiplayer, 1 shows another result background
+    s16 multiplayerStunt; // 0x10: multiplayer's Stunt Mode, not a race
     u8 unk12[0x14 - 0x12];
 } GameKindInfo;
 

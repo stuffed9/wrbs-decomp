@@ -510,7 +510,7 @@ void ResultStateInit(void) {
         break;
     case 3:
         ResultHeaderSprites[3].flags = 0;
-        if (GameKind.unk10 == 1) {
+        if (GameKind.multiplayerStunt == 1) {
             ResultHeaderSprites[9].flags = 0;
         } else {
             ResultHeaderSprites[4 + CourseDifficulty].flags = 0;
@@ -1896,7 +1896,7 @@ void SaveGhostScreenUpdate(void) {
 void MultiplayerResultsScreenInit(void) {
     s32 i;
 
-    if (GameKind.unk10 != 1) {
+    if (GameKind.multiplayerStunt != 1) {
         ResultSpriteTable = MultiplayerRaceResultsSprites;
     } else {
         ResultSpriteTable = MultiplayerStuntResultsSprites;
@@ -1906,7 +1906,7 @@ void MultiplayerResultsScreenInit(void) {
     }
     ResultSpriteTable[21].flags = 0;
     ResultSpriteTable[CourseId].flags = 0;
-    if (GameKind.unk10 == 1) {
+    if (GameKind.multiplayerStunt == 1) {
         ResultFadeAlpha[0] = 255;
         ResultFadeAlpha[1] = -16;
         ResultSpriteTable[26].flags = 0;
@@ -1934,7 +1934,7 @@ void MultiplayerResultsScreenInit(void) {
         }
     }
     for (i = 0; i < NumHumanPlayers; i++) {
-        if (GameKind.unk10 == 1) {
+        if (GameKind.multiplayerStunt == 1) {
             ResultSpriteTable[22 + i].flags = 0;
             ResultSpriteTable[27 + i].flags = 0;
             if (RaceContexts[i].raceFinished) {
@@ -1999,7 +1999,7 @@ void MultiplayerResultsScreenUpdate(void) {
             ScreenTransitionNextMenuUnusedArg = 1;
         }
     }
-    if (GameKind.unk10 == 1) {
+    if (GameKind.multiplayerStunt == 1) {
         for (i = 0; i < NumHumanPlayers; i++) {
             if (!RaceContexts[i].raceFinished) {
                 continue;
@@ -2074,7 +2074,7 @@ void DrawMultiplayerResultsScreen(void) {
     for (i = 0; ResultSpriteTable[i].x != -1 && ResultSpriteTable[i].y != -1; i++) {
         DrawTexturedQuad(&ResultSpriteTable[i]);
     }
-    if (GameKind.unk10 != 1) {
+    if (GameKind.multiplayerStunt != 1) {
         SetFont(8);
     } else {
         DrawLine2D(0, 294, 294, 294, 12, black);
@@ -2086,7 +2086,7 @@ void DrawMultiplayerResultsScreen(void) {
     for (i = 0; i < NumHumanPlayers; i++) {
         Setup2DUIRendering();
         ResultSpriteTable[9 + JetSkis[i].character].flags = 0;
-        if (GameKind.unk10 != 1) {
+        if (GameKind.multiplayerStunt != 1) {
             ResultSpriteTable[9 + JetSkis[i].character].x = MultiplayerIconPosByRank[RaceContexts[i].rank].x;
             ResultSpriteTable[9 + JetSkis[i].character].y = MultiplayerIconPosByRank[RaceContexts[i].rank].y;
         } else {
@@ -2095,7 +2095,7 @@ void DrawMultiplayerResultsScreen(void) {
         }
         DrawTexturedQuad(ResultSpriteTable + 9 + JetSkis[i].character);
         ResultSpriteTable[9 + JetSkis[i].character].flags = SPRITE_HIDDEN;
-        if (GameKind.unk10 != 1) {
+        if (GameKind.multiplayerStunt != 1) {
             sprintf(str, "%dP", i + 1);
             DrawText(MultiplayerLabelPosByRank[RaceContexts[i].rank].x, MultiplayerLabelPosByRank[RaceContexts[i].rank].y, 0xFFFFFFFF, str);
             if (RaceContexts[i].raceFinished) {

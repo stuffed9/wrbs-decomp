@@ -1505,7 +1505,7 @@ void DrawRetireHUD(s32 window) {
                 DrawSpriteScaledCenteredX(MessageSpritePtr, 320, 200, EndBannerScale[window], EndBannerScale[window]);
             }
             MenuFadeAlpha = EndBannerAlpha[window];
-        } else if (RaceContexts[window].raceFinished && GameKind.unk10 == 0) {
+        } else if (RaceContexts[window].raceFinished && GameKind.multiplayerStunt == 0) {
             EndBannerState[window] = 2;
             if (TransitionStateMaybe == -1) {
                 MenuFadeAlpha = 128.0f + 128.0f * HudSlowPulseFactor;
@@ -1523,7 +1523,7 @@ void DrawRetireHUD(s32 window) {
                 DrawSpriteScaledCenteredX(PlaceSpritePtr, 320, 200, EndBannerScale[window], EndBannerScale[window]);
             }
             MenuFadeAlpha = EndBannerAlpha[window];
-        } else if (RaceContexts[window].raceFinished && GameKind.unk10 == 1) {
+        } else if (RaceContexts[window].raceFinished && GameKind.multiplayerStunt == 1) {
             EndBannerState[window] = 2;
             if (TransitionStateMaybe == -1) {
                 MenuFadeAlpha = 128.0f + 128.0f * HudSlowPulseFactor;
