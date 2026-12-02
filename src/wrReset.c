@@ -18,7 +18,7 @@ extern u32 QuitComboStartRetrace;
 extern s16 TransitionStateMaybe;
 extern u32 ScreenTransitionFlags;
 extern s32 NextGameState;
-extern s16 lbl_80691A9A;
+extern s16 MemCardBusy;
 extern s16 KeepCourseDataLoadedMaybe;
 extern s32 GameStateAfterTransition;
 
@@ -69,7 +69,7 @@ BOOL CheckQuitRaceButtonCombo(void) {
 
     if (QuitComboStartRetrace && retrace - QuitComboStartRetrace > 30 && TransitionStateMaybe != 12 &&
         !(ScreenTransitionFlags & 0x80000000) && (NextGameState == 5 || NextGameState == 8 || NextGameState == 9) &&
-        lbl_80691A9A == 0) {
+        MemCardBusy == 0) {
         QuitRaceToMenu();
         return TRUE;
     }

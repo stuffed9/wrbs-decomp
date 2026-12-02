@@ -93,7 +93,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A block laid out like a loop, `b test; body; test: lha r3, flag; cmpwi r3, 0; bne body`, where every path of the body branches past the test, is a `while` whose every path ends in `break`.**
   MWCC never lays out an `if` this way, so the source had a loop keyword; a path that went around again and was compiled out (`#ifdef`, `if (0) { continue; }`) leaves the same bytes.
   The loop test holds only the condition at the bottom: a second test at the top of the body is an `if (...) break;` in the body, not an `&&` in the `while` (that was 18 lines off).
-  Seen here: `while (SmthDvdCheckDiskFailed != 0) { if (lbl_80691A9A != 0) break; ...; break; }` matched (MemCardUpdate); `do { } while (0)` doesn't give the shape.
+  Seen here: `while (SmthDvdCheckDiskFailed != 0) { if (MemCardBusy != 0) break; ...; break; }` matched (MemCardUpdate); `do { } while (0)` doesn't give the shape.
 - **One extra `blr` at the very end of ours, after an out-of-line block that ends in `b`, is a 4-byte `fn_` that dtk split off the original function.**
   Seen here: `GetTutorialLessonIndex` ends with `lis; slwi; addi; add; b loop` and its last `blr` was `fn_800E5294` (size 0x4); giving the function that size in `symbols.txt` and deleting `fn_800E5294` made it match.
   The original has the same unreachable `blr`: nothing branches to it, so dtk's function scan ends the function at the `b` and makes the `blr` its own function.

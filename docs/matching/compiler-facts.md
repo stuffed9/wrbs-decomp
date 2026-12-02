@@ -81,7 +81,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `particle->variant = (angle + ...) * 8 / 0x1000;`, one of 8 sectors of a 4096-step circle, made unsigned by a `u32` term (WaveBG_SpawnSplashParticlesMaybe).
 - **`li r0, N; sraw rD, rS, r0` for a constant shift is a compound assignment.**
   `x >> 2` gives `srawi`, or folds with a mask into `extrwi`, while `x >>= 2` loads the count into a register.
-  Seen here: `u8 zoneIdx = zone & 0xC; zoneIdx >>= 2;` (GetAmbientZoneReverb, 5 wrong lines to 0, and UpdateAmbientZoneCrossfadeMaybe_8003d584, 17 to 0); MemCardUpdate has the same shape for `lbl_80691AB4 >>= 1`.
+  Seen here: `u8 zoneIdx = zone & 0xC; zoneIdx >>= 2;` (GetAmbientZoneReverb, 5 wrong lines to 0, and UpdateAmbientZoneCrossfadeMaybe_8003d584, 17 to 0); MemCardUpdate has the same shape for `MemCardBoxFadeFlags >>= 1`.
   One count register for both shifts of a sign extension (`li r4, 1; slw; extsh; sraw`) is `v <<= 16 - bits; v >>= 16 - bits;` (GetStreamValue in seq.c).
 - **Integer constants fold only when they are next to each other in the expression**: `n * 20 * sizeof(Mtx)` is `(n * 20) * 48`, two `mulli`s (`0x14`, then `0x30`), while `20 * sizeof(Mtx) * n` folds to one `mulli 0x3C0`.
   Seen here: `OSAlloc(20 * sizeof(Mtx) * NumHumanPlayers)` (InitJetSkiMemory, 10 wrong lines to 6, the rest data offsets).
