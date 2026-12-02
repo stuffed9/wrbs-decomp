@@ -3,12 +3,15 @@
 Split from [register-allocation.md](register-allocation.md).
 Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
 
-How MWCC orders the instructions of a block (`Scheduler.c`, `MachineSimulation750.c`, `CodeGen.c`, `Peephole.c`):
+`tools/mwcc_sched.py <unit> <fn>` explains a block's order pick by pick and tries every statement order in its model, with the registers each gives: run it before any search over statement orders (see "Explaining an instruction order" in [tools.md](tools.md)).
+
+How MWCC orders the instructions of a block (`Scheduler.c`, `MachineSimulation603.c`, `CodeGen.c`, `Peephole.c`):
 
 - **Each block is scheduled once**: blocks without `flags & 3` before register allocation, the others after it.
   A block scheduled before register allocation is scheduled again after it when a later pass inserts or removes one of its instructions (`PCode.c` clears its scheduled flag), as when the peephole folds an `addi` base into the loads that use it; that second pass sees the real registers, so a value waits for the earlier reader of its register.
   Seen here: ResetJetSki's probe block has the original's load order after the first pass and loses it in the second.
-  The 750 model issues up to two instructions per cycle; among ready ones it picks the one with more unscheduled dependents, then the greater height (longest latency path), then, in the pass before register allocation, the lower opcode rank (a copy before an `add`), then the source order.
+  `-proc gekko` selects the 603 machine model (`MachineSimulation603.c`), not the 750's: it issues up to two instructions per cycle; among ready ones it picks the one on the critical path (its latest start cycle reached), then the one with more unscheduled dependents, then the greater height (longest latency path), then, in the pass before register allocation, the lower opcode rank (a copy before an `add`), then the source order.
+  A statement order can change the second pass without changing the first: it renumbers the temporaries, the colouring gives them other registers, and the second pass sees other dependences (BuildRegularPose's "rest before gain", in [tools.md](tools.md)).
   `mulli` has a latency of 3, so an independent instruction normally fills the slot after it.
   "More unscheduled dependents" counts the dependents for which it is the last unscheduled input (`CountScheduled` in `select_ready_coloring_node`), and a tie on all of these keeps the one generated first, so two loads a slot apart at such a tie were generated in the other order.
   Not solved: in ReseedHullIfMisoriented one load is a slot away from the original's at such a tie, and in ResetJetSki one load is a slot away by its count of dependents; their `TODO`s list what was tried.

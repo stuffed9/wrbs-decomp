@@ -5,7 +5,7 @@ Every script in `tools/` has its full usage and options in its docstring: read i
 Run them from `wrbs-decomp` with `../venv/Scripts/python.exe tools/<name>.py`.
 Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
 
-Contents (read the first six sections in full; the last two are reference for when you run those tools):
+Contents (read the first six sections in full; the last three are reference for when you run those tools):
 
 - [Choosing what to work on](#choosing-what-to-work-on): the queue, near misses, link cost, TU briefs.
 - [Diffing and scoring](#diffing-and-scoring): `func_diff.py`, `func_shape.py`, `score_unit.py`, `check_unit_data.py`.
@@ -15,6 +15,7 @@ Contents (read the first six sections in full; the last two are reference for wh
 - [Compiler warnings](#compiler-warnings): how to see every warning, and which ones find bugs.
 - [Asking the compiler](#asking-the-compiler): `mwcc_explain.py`, why each register, copy and frame slot is what it is.
 - [Reversing the compiler's decisions](#reversing-the-compilers-decisions): `mwcc_whatif.py`, and from a reversal to a source spelling.
+- [Explaining an instruction order](#explaining-an-instruction-order): `mwcc_sched.py`, why a block's instructions come in another order, and which statement orders give the original's.
 
 ## Choosing what to work on
 
@@ -283,3 +284,56 @@ Solved cases, from a reversal to the source (measured only; one line each, with 
 - `bcopy` of the copy of a call's result (`MR rN, r3`), which the original keeps, only registers wrong: the result was a named local, `nearest = FindNearestBuoy(...); next = nearest; next++;` (GetFallenCamBehindDirMaybe, 36 to 15 and to 0 with the float fix; [regalloc-parameters.md](regalloc-parameters.md)).
 - `bcopy` of the copies of the second and third 255 of a `GXColor4u8` in a mesh loop, with no spelling that keeps them: no copy is kept in the original, whose alpha is an `int` scaled in place, `a *= refraction;` then `GXColor4u8(255, 255, 255, a)`, not `(f32)a * refraction` passed to the `u8` parameter (DrawScreenSpaceWaterOverlay and four siblings, 69 to 12; [types-and-arguments.md](types-and-arguments.md)).
 - `cse` of a global's mask (`WaveBGStateFlags & 0xFF00`) from an `if` into the `switch` after it, with the original computing it again: the original read the global into a local once, `flags = WaveBGStateFlags;`, and masked the local in both (WaveBGUpdateProgressiveScanPrompt, 4 to 0; [loads-stores-cse.md](loads-stores-cse.md), What MWCC keeps).
+
+## Explaining an instruction order
+
+`tools/mwcc_sched.py <unit> <fn>` explains why a block's instructions come in another order than the original's (the same instructions, registers masked), and which statement orders of the source give the original's.
+Run it before you search statement orders by compiling them (by hand, `try_variants.py`, a permutation script): in a few seconds it tries them all in its model, with the registers that each order gives, and its best orders are the ones to compile.
+Set `MWCC_EXPLAIN_DIR` to the build of the explain compiler with the scheduler log (`refs/mwcc-stuffed9`, branch `sched`), like for `mwcc_explain.py`.
+
+| Command | What it does |
+|---|---|
+| `mwcc_sched.py <unit> <fn>` | Explains every reordered block and searches its statement orders (BuildRegularPose: about 25 s) |
+| `--block N` | Only final block `B<N>`, as the output numbers them |
+| `--compile K` | Compiles the best K orders of each block with the real compiler and gives their wrong line counts: the proof |
+| `--no-search` | The explanations only (under a second) |
+| `--check` | The fidelity check only: exit 1 if the model doesn't reproduce the compiler on some block or graph |
+| `--src FILE` | A scratch copy of the unit's source instead (its includes still resolve) |
+| `--picks N`, `--search N`, `-j N` | Picks explained per block (6), orders tried per block before a local search (5000), parallel compiles (8) |
+
+How it works:
+
+- The explain compiler logs every block the scheduler orders: the instructions as the scheduler gets them, their operands and memory, the dependence graph, each pick, and what the colouring reads (`INTERFERENCE INPUT`).
+  `mwcc_schedmodel.py` rebuilds the graph and replays `Scheduler.c` with the 603 machine model (`-proc gekko` selects it, not the 750's).
+  The first line says whether the replay reproduces the compiler on every block of the function, and the next ones whether the interference graph and the colouring are rebuilt as the compiler's.
+  A block or class where they aren't gets no advice: it says so instead.
+- The scheduler runs twice: before colouring on virtual registers, and after it on the blocks that a later pass changed (the peephole folding an `addi` into its loads, for one), starting from the first run's order.
+  Real registers add dependences in the second run (a register read, then written again), so its order depends on the colouring.
+- For each reordered block it replays the second run with the original's registers on our first run's order.
+  When that gives the original's order, the difference is in the registers: "REGISTERS" says so.
+  Otherwise it forces the original's order pick by pick and explains each pick where ours parts from it:
+  - `TIE`: equal in everything the scheduler compares, so the instruction generated first wins: a statement order can fix it.
+  - `PRIORITY`: ours wins by the critical path, by the number of dependents for which it is the last input, by its height (the longest chain of latencies to the block's end, both chains given), or before colouring by its opcode's rank.
+    No statement order fixes that pick: the expression's shape (the dependence graph) differs.
+  - `NOT READY`: the original's instruction waits in our graph for an input (with what makes the dependence: a register, memory that may alias, a barrier), a latency or a busy unit.
+- Then it searches the statement orders of the block: whole statements (the instructions of a source line) move, every dependence between statements stays (a value or memory that one writes and another reads, a value one computes and others reuse, a load and a store through pointers that may alias), and for each order it predicts:
+  - the first run's order, by the replay;
+  - the numbers of the temporaries: codegen numbers its temporaries in statement order, so each statement keeps its range of numbers and the ranges are dealt out in the new order; the IR's own values (a struct's fields made into locals, like `rest.x`, numbered where they are first assigned; a value kept for a later statement, like `dx = @734 = ...` read by `rel.x`, numbered where it is first reused) are numbered down in the order the IR made them;
+  - the interference graph, rebuilt with the block's instructions in the new order (the other blocks' edges stay), and the coalescing of copies again;
+  - the colouring, replayed on that graph with the new numbers (`mwcc_colouring.py`), which can give values other registers even when the first run's order is the same;
+  - the second run, on those registers.
+  It scores each order by the wrong lines of the block with registers masked (as `func_diff.py` counts them, against the original), then the instructions whose registers differ from the original's, and lists the best with the statements moved ("line 583 before line 588").
+  For the best it says why it wins: how many temporaries it renumbers, which values the colouring then gives other registers, and the second run's result.
+  When nothing is better, it lists the first instructions whose registers differ: they come from outside this block's statement order (`mwcc_explain.py`).
+
+Reading it:
+
+- A better order in the model is a candidate: `--compile K` gives the real counts.
+  On BuildRegularPose the predicted block (instructions and registers) was the compiler's for every order compiled: 30 of 30 random orders before the call (35a6dec^), 30 of 30 after it, 30 of 30 of the hips.
+- The model doesn't see what a new order changes before code generation, so it leaves those orders out: a value that another statement would compute first (a common subexpression that moves: the model allows 2 of the 720 orders of the hips' bases and offsets that a brute force compiled), and a load moved across a store through another pointer, which changes what the IR optimizer reuses.
+  Search those by compiling (with the model's best as the starting point).
+- No register prediction when a class needed more than one colouring round (spill code), when the block's temporaries aren't numbered in statement order, or when a pass after colouring rewrote an instruction's registers (`mr` into `addi`, ResetJetSki): the search then scores with our registers and says so.
+- The second run is reconstructed only for the block it explains; an order can change the registers of other blocks too, which the score doesn't count (the function's count from `--compile` does).
+- TRK units use `-proc 603e`, whose model the replay doesn't have: their blocks are reported as disagreeing.
+- Seen here: before 35a6dec, BuildRegularPose's statements before ApplyRiderBobMaybe gave the same first-run order in every statement order; "rest before gain" won only through the registers: it renumbers 22 temporaries, the colouring gives 14 values other registers, and the second run then issues the block as the original (35 masked wrong lines in the block to 4; 621 to 570 in the function).
+  After the call, `rel.z` before `rel.y` is the best of 2008 orders (38 to 31 in the block; 569 to 564 compiled), as the 8400-order brute force found, at the cost of 11 more wrong registers.
