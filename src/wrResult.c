@@ -194,8 +194,8 @@ static s16 ChampionshipOver; // after the save menu: game over or the ending, no
 static s32 ResultHeaderFades;
 static s32 StuntWinnerAnnounced;
 static GXColor ResultHeaderColor;
-static s32 lbl_80691D18;
-static s32 lbl_80691D1C;
+static s32 ResultTitleAlpha;
+static s32 ResultTitleFadeStep;
 
 // .data
 typedef struct ScreenPos {
@@ -567,8 +567,8 @@ void ResultStateUpdate(void) {
         case 4:
             ResultHeaderSprites[8].flags = 0;
             ResultHeaderSprites[8].color.a = 0;
-            lbl_80691D18 = 0;
-            lbl_80691D1C = 16;
+            ResultTitleAlpha = 0;
+            ResultTitleFadeStep = 16;
             break;
         case 9:
             switch (GameKind_80690fe6) {
@@ -609,22 +609,22 @@ void ResultStateUpdate(void) {
         StuntResultsScreenUpdate();
         break;
     case 4:
-        if (lbl_80691D1C > 0) {
-            if (lbl_80691D18 + lbl_80691D1C < 255) {
-                lbl_80691D18 += lbl_80691D1C;
+        if (ResultTitleFadeStep > 0) {
+            if (ResultTitleAlpha + ResultTitleFadeStep < 255) {
+                ResultTitleAlpha += ResultTitleFadeStep;
             } else {
-                lbl_80691D18 = 255;
+                ResultTitleAlpha = 255;
             }
-        } else if (lbl_80691D18 + lbl_80691D1C > 0) {
-            lbl_80691D18 += lbl_80691D1C;
+        } else if (ResultTitleAlpha + ResultTitleFadeStep > 0) {
+            ResultTitleAlpha += ResultTitleFadeStep;
         } else {
-            lbl_80691D18 = 0;
+            ResultTitleAlpha = 0;
             ResultScreenType = 9;
         }
-        ResultHeaderSprites[8].color.a = lbl_80691D18;
+        ResultHeaderSprites[8].color.a = ResultTitleAlpha;
         NameEntryUpdate();
-        if (NameEntryActive == 0 && lbl_80691D1C >= 0) {
-            lbl_80691D1C = -16;
+        if (NameEntryActive == 0 && ResultTitleFadeStep >= 0) {
+            ResultTitleFadeStep = -16;
         }
         break;
     case 5:
@@ -1103,8 +1103,8 @@ void ChampionshipRaceResultsInit(void) {
     PulseStep = 1.0f / 16;
     ResultAnimFrame = -1;
     QualifyingPointsAlpha = 0;
-    lbl_80691D18 = 0;
-    lbl_80691D1C = 16;
+    ResultTitleAlpha = 0;
+    ResultTitleFadeStep = 16;
     PlaySfx(0x28, 0x7F, 0xFF);
     ResultSpriteTable = ChampionshipRaceResultsSprites;
     PointsCountDelay = 60;
@@ -1159,8 +1159,8 @@ void ChampionshipStandingsInit(void) {
     QualifyingPointsAlpha = 0;
     StandingsDimColor = white;
     ResultFadeAlpha[0] = -1;
-    lbl_80691D18 = 0;
-    lbl_80691D1C = 16;
+    ResultTitleAlpha = 0;
+    ResultTitleFadeStep = 16;
     PlaySfx(0xD7, 0x7F, 0xFF);
     ResultSpriteTable = ChampionshipStandingsSprites;
     ResultInputDelayFrames = 90;
@@ -1234,11 +1234,11 @@ void ChampionshipResultsUpdate(void) {
                     if (ChampionshipWon) {
                         NextResultScreenType = 4;
                         ResultFadeAlpha[0] = 255;
-                        lbl_80691D1C = -16;
+                        ResultTitleFadeStep = -16;
                     } else {
                         NextResultScreenType = 10;
                         ResultFadeAlpha[0] = 255;
-                        lbl_80691D1C = -16;
+                        ResultTitleFadeStep = -16;
                     }
                 } else {
                     if (!(ScreenTransitionFlags & 0x40000000)) {
@@ -1251,7 +1251,7 @@ void ChampionshipResultsUpdate(void) {
                     ChampionshipOver = 1;
                     NextResultScreenType = 9;
                     ResultFadeAlpha[0] = 255;
-                    lbl_80691D1C = -16;
+                    ResultTitleFadeStep = -16;
                 }
             } else {
                 CourseSelectStates[GameKind.difficulty].champCourseRaced[CourseId] = 1;
@@ -1281,7 +1281,7 @@ void ChampionshipResultsUpdate(void) {
                     ChampionshipOver = 1;
                     NextResultScreenType = 9;
                     ResultFadeAlpha[0] = 255;
-                    lbl_80691D1C = -16;
+                    ResultTitleFadeStep = -16;
                     ResultHeaderFades = PasswordAcceptedOrDolphinMode ? 0 : 1;
                 }
             }
@@ -1354,16 +1354,16 @@ void ChampionshipResultsUpdate(void) {
             QualifyingPointsAlpha = 255;
         }
     }
-    if (lbl_80691D1C > 0) {
-        if (lbl_80691D18 + lbl_80691D1C < 255) {
-            lbl_80691D18 += lbl_80691D1C;
+    if (ResultTitleFadeStep > 0) {
+        if (ResultTitleAlpha + ResultTitleFadeStep < 255) {
+            ResultTitleAlpha += ResultTitleFadeStep;
         } else {
-            lbl_80691D18 = 255;
+            ResultTitleAlpha = 255;
         }
-    } else if (lbl_80691D18 + lbl_80691D1C > 0) {
-        lbl_80691D18 += lbl_80691D1C;
+    } else if (ResultTitleAlpha + ResultTitleFadeStep > 0) {
+        ResultTitleAlpha += ResultTitleFadeStep;
     } else {
-        lbl_80691D18 = 0;
+        ResultTitleAlpha = 0;
     }
     if (ResultInputDelayFrames > 0) {
         ResultInputDelayFrames--;
@@ -1471,7 +1471,7 @@ void DrawChampionshipResultsScreen(void) {
     if (ResultFadeAlpha[0] >= 0 && ResultFadeAlpha[0] <= 255) {
         ResultSpriteTable[24].color.a = ResultFadeAlpha[0];
     } else {
-        ResultSpriteTable[24].color.a = lbl_80691D18;
+        ResultSpriteTable[24].color.a = ResultTitleAlpha;
     }
     DrawTexturedQuad(&ResultSpriteTable[24]);
     if (WeatherOrRaceIndex + 1 < NumCoursesForMode) {
@@ -1580,7 +1580,7 @@ void DrawChampionshipResultsVariant(void) {
         DrawTexturedQuad(&ResultSpriteTable[index]);
         ResultSpriteTable[index].x = x;
     }
-    ResultSpriteTable[24].color.a = lbl_80691D18;
+    ResultSpriteTable[24].color.a = ResultTitleAlpha;
     DrawTexturedQuad(&ResultSpriteTable[24]);
     SetFont(4);
     for (i = 0; i < NumCharactersInRace; i++) {
