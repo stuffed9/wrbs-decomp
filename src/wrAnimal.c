@@ -13,6 +13,7 @@
 #include <wr/gamekind.h>
 #include <wr/gamestate.h>
 #include <wr/jetski.h>
+#include <wr/macros.h>
 #include <wr/wrMath.h>
 #include <wr/particle.h>
 #include <wr/quickview.h>
@@ -33,8 +34,6 @@
 #define MAX_ANIMALS 75
 #define MAX_ANIMAL_OBBS 75
 #define MAX_ANIMAL_PRISMS 128
-
-#define ABS(x) ((x) >= 0 ? (x) : -(x))
 
 extern volatile OSHeapHandle __OSCurrHeap;
 

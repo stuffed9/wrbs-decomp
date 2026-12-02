@@ -9,6 +9,7 @@
 #include <wr/coursecollision.h>
 #include <wr/filecontents.h>
 #include <wr/jetski.h>
+#include <wr/macros.h>
 #include <wr/staticcollision.h>
 #include <wr/wavezone.h>
 #include <wr/wrBreakable.h>
@@ -1266,9 +1267,7 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
                 if (dx * dx + dz * dz > breakable->sphereRadius * breakable->sphereRadius) {
                     continue;
                 }
-                dy = breakable->position.y - probe->pos.y;
-                dy = (dy >= 0.0f) ? dy : -dy;
-                if (dy > breakable->float_0x44) {
+                if (ABS(breakable->position.y - probe->pos.y) > breakable->float_0x44) {
                     continue;
                 }
                 prevPos.x = probe->prevPos.x;
@@ -1303,7 +1302,7 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
                     half = def->unk8;
                     dist = (p->pos.x - breakable->position.x) * breakable->quat.x
                            + (p->pos.z - breakable->position.z) * breakable->quat.y;
-                    absSide = (dist >= 0.0f) ? dist : -dist;
+                    absSide = ABS(dist);
                     if (absSide > half) {
                         continue;
                     }
@@ -1328,14 +1327,10 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
                     if (along < 0.0f || along > half) {
                         continue;
                     }
-                    dist = ex * breakable->quat.z + ez * breakable->quat.w;
-                    dist = (dist >= 0.0f) ? dist : -dist;
-                    if (dist > breakable->sphereRadius) {
+                    if (ABS(ex * breakable->quat.z + ez * breakable->quat.w) > breakable->sphereRadius) {
                         continue;
                     }
-                    dy = breakable->position.y - p->pos.y;
-                    dy = (dy >= 0.0f) ? dy : -dy;
-                    if (dy > breakable->float_0x44) {
+                    if (ABS(breakable->position.y - p->pos.y) > breakable->float_0x44) {
                         continue;
                     }
                     if ((impact = -p->vel.x * dx - p->vel.z * dz) < 0.0f) {
@@ -1377,9 +1372,7 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
             if (dist > rr) {
                 continue;
             }
-            dy = y - breakable->position.y;
-            dy = (dy >= 0.0f) ? dy : -dy;
-            if (dy > def->unk4) {
+            if (ABS(y - breakable->position.y) > def->unk4) {
                 continue;
             }
             dist = sqrtf(dist);

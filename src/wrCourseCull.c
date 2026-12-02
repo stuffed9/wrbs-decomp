@@ -1,6 +1,7 @@
 #include <dolphin.h>
 #include <placeholder.h>
 #include <wr/course.h>
+#include <wr/macros.h>
 #include <wr/binView.h>
 #include <wr/wrCourseCull.h>
 
@@ -161,8 +162,6 @@ void UpdateCourseCulling_80090044(void) {
         }
     }
 }
-
-#define ABS(x) ((x) >= 0 ? (x) : -(x))
 
 // True when a cell is near enough to `level`, wrapping around between the first and the last levels.
 s16 CheckCullGridCellMaybe(s32 x, s32 z, u8 level) {

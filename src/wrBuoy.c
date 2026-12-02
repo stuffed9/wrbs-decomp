@@ -10,6 +10,7 @@
 #include <wr/course.h>
 #include <wr/coursecollision.h>
 #include <wr/jetski.h>
+#include <wr/macros.h>
 #include <wr/wrMath.h>
 #include <wr/quickview.h>
 #include <wr/racecontext.h>
@@ -1094,7 +1095,7 @@ void CheckPlayerStuntRings(s16 player) {
                 f32 along = dx * ring->quat.x + dz * ring->quat.y;
                 f32 dist;
 
-                along = along >= 0.0f ? along : -along;
+                along = ABS(along);
                 if (!(along > 32.0f)) {
                     f32 side = dx * ring->quat.z + dz * ring->quat.w;
 
@@ -1172,7 +1173,7 @@ void CheckPlayerTurboRings(s16 player) {
                 f32 along = dx * ring->quat.x + dz * ring->quat.y;
                 f32 dist;
 
-                along = along >= 0.0f ? along : -along;
+                along = ABS(along);
                 if (!(along > 32.0f)) {
                     f32 side = dx * ring->quat.z + dz * ring->quat.w;
 

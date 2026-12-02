@@ -9,6 +9,7 @@
 #include <wr/coursecollision.h>
 #include <wr/gamekind.h>
 #include <wr/jetski.h>
+#include <wr/macros.h>
 #include <wr/racecontext.h>
 #include <wr/rideranim.h>
 #include <wr/stuntscore.h>
@@ -334,6 +335,8 @@ s32 AddTurboMeter(int racer, s32 amount) {
 
 // TODO: the zeroing of `x` and `z` with PlayerX/PlayerZ is never read; without it the first bounds loop copies
 // its loads with `fmr` (8 wrong lines). `x = 0.0f; ... PlayerX = x;` is propagated away and doesn't match.
+// With ABS (written out as if/else before) and no zeroing, the loads go straight into `x` and `z`, but the stunt
+// flags loop at the top spills one more register: frame 8 bigger, 85 lines of `r1` offsets and `li` order.
 void InitRaceProgressAndScores(void) {
     s16 i;
     s16 j;
@@ -417,19 +420,11 @@ void InitRaceProgressAndScores(void) {
         if (RacingLineLap1BuoyArray[i].initPosition.y > lbl_80691628) {
             lbl_80691628 = RacingLineLap1BuoyArray[i].initPosition.y;
         }
-        if (RacingLineLap1BuoyArray[i].initPosition.x >= 0.0f) {
-            x = RacingLineLap1BuoyArray[i].initPosition.x;
-        } else {
-            x = -RacingLineLap1BuoyArray[i].initPosition.x;
-        }
+        x = ABS(RacingLineLap1BuoyArray[i].initPosition.x);
         if (x > lbl_80691638) {
             lbl_80691638 = x;
         }
-        if (RacingLineLap1BuoyArray[i].initPosition.y >= 0.0f) {
-            z = RacingLineLap1BuoyArray[i].initPosition.y;
-        } else {
-            z = -RacingLineLap1BuoyArray[i].initPosition.y;
-        }
+        z = ABS(RacingLineLap1BuoyArray[i].initPosition.y);
         if (z > lbl_80691638) {
             lbl_80691638 = z;
         }
@@ -447,19 +442,11 @@ void InitRaceProgressAndScores(void) {
         if (CourseOutBuoys[i].position.z > lbl_80691628) {
             lbl_80691628 = CourseOutBuoys[i].position.z;
         }
-        if (CourseOutBuoys[i].position.x >= 0.0f) {
-            x = CourseOutBuoys[i].position.x;
-        } else {
-            x = -CourseOutBuoys[i].position.x;
-        }
+        x = ABS(CourseOutBuoys[i].position.x);
         if (x > lbl_80691638) {
             lbl_80691638 = x;
         }
-        if (CourseOutBuoys[i].position.z >= 0.0f) {
-            z = CourseOutBuoys[i].position.z;
-        } else {
-            z = -CourseOutBuoys[i].position.z;
-        }
+        z = ABS(CourseOutBuoys[i].position.z);
         if (z > lbl_80691638) {
             lbl_80691638 = z;
         }
@@ -1174,9 +1161,9 @@ static f32 LineCrossFracMs(Buoy* buoy, f32 fx, f32 fz, JetSki* jetSki) {
     f32 d2;
 
     d1 = (PlayerX - buoy->position.x) * fx + (PlayerZ - buoy->position.z) * fz;
-    d1 = d1 >= 0.0f ? d1 : -d1;
+    d1 = ABS(d1);
     d2 = (jetSki->prevFramePosition.x - buoy->position.x) * fx + (jetSki->prevFramePosition.z - buoy->position.z) * fz;
-    d2 = d2 >= 0.0f ? d2 : -d2;
+    d2 = ABS(d2);
     return 33.0f * (d1 / (d1 + d2));
 }
 
@@ -1613,8 +1600,7 @@ void UpdatePlayerRaceProgress(s16 player) {
     sfb = &buoys[StartFinishBuoyIndex];
     d1 = (PlayerX - sfb->position.x) * sfb->forwardDirXZ.x + (PlayerZ - sfb->position.z) * sfb->forwardDirXZ.y;
     pastStart = d1 > 0.0f;
-    d1 = d1 >= 0.0f ? d1 : -d1;
-    if (d1 < 150.0f) {
+    if (ABS(d1) < 150.0f) {
         sfb = &buoys[StartFinishBuoyIndex];
         if (sfb->isLine != 1) {
             within = 0;
