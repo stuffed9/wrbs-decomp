@@ -61,7 +61,7 @@ extern f32 SinTable[4096];
 static Mtx44 WaveBGProjMtx;
 static Mtx WaveBGViewMtx;
 static GXTexObj WaveBGTexObjs[7];
-static GXTexObj WaveBGBrushTexObjs[2]; // drawn over the brush rectangle
+static GXTexObj WaveBGStartTexObjs[2]; // the title screen's START, drawn over the brush rectangle
 static s32 WaveBGCloudX[4];
 static s32 WaveBGCloudY[4];
 static s32 WaveBGCloudW[4];
@@ -105,7 +105,7 @@ extern u32 WaveBGStateFlags;
 extern s16 WaveBGFadingOut;
 extern s16 WaveBGActive;
 extern TEXPalettePtr WaveBGDropTexPalette;
-extern s16 WaveBGTitleMaskFade; // -16 is the first mask, 0 no mask, 16 the second mask
+extern s16 WaveBGTitleMaskFade; // -16 is the NST logo's mask, 0 no mask, 16 the Wave Race logo's mask
 extern s16 lbl_806910CE;
 // The loading screens' wave settings (set by WaveBGInit).
 extern s16 WaveBGDropIntervalStart;
@@ -157,7 +157,9 @@ extern s16 WaveBGBrightness;
 extern f32 WaveBGRefraction;
 extern GXColor WaveBGColor0;
 extern GXColor WaveBGColor1;
-extern u8* WaveBGTitleMasks; // a 4-bit mask per ripple grid cell in each nibble, from intro.tpl
+// From intro.tpl: two 4-bit masks per ripple grid cell that calm the ripples over the logos and the copyright,
+// the NST logo's in the low nibble and the Wave Race logo's in the high nibble.
+extern u8* WaveBGTitleMasks;
 
 void WaveBGInit(void) {
     Vec pos = { 4096.0f, 3072.0f, 3072.0f };
@@ -337,8 +339,8 @@ void WaveBGInit(void) {
         TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[4], 4);
         TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[5], 5);
         TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGTexObjs[6], 6);
-        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGBrushTexObjs[0], 7);
-        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGBrushTexObjs[1], 8);
+        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGStartTexObjs[0], 7);
+        TEXGetGXTexObjFromPalette(WaveBGTexPalette, &WaveBGStartTexObjs[1], 8);
         GXInitTexObj(&WaveBGTexObjs[1], GXGetTexObjData(&WaveBGTexObjs[1]), GXGetTexObjWidth(&WaveBGTexObjs[1]), GXGetTexObjHeight(&WaveBGTexObjs[1]),
                      GXGetTexObjFmt(&WaveBGTexObjs[1]), GX_REPEAT, GX_CLAMP, GXGetTexObjMipMap(&WaveBGTexObjs[1]));
         TEXGetGXTexObjFromPalette(WaveBGTexPalette, &texObj, 9);
@@ -1169,8 +1171,8 @@ void DrawOceanWaterMeshStrip_800156f8(void) {
     GXSetNumTexGens(1);
     GXSetNumTevStages(2);
     GXSetNumChans(0);
-    GXLoadTexObj(&WaveBGBrushTexObjs[0], GX_TEXMAP0);
-    GXLoadTexObj(&WaveBGBrushTexObjs[1], GX_TEXMAP1);
+    GXLoadTexObj(&WaveBGStartTexObjs[0], GX_TEXMAP0);
+    GXLoadTexObj(&WaveBGStartTexObjs[1], GX_TEXMAP1);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
