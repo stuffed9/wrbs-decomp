@@ -12,4 +12,15 @@
         unsigned char _[(bytes)];                                             \
     } while (0)
 
+// PAD_STACK for a static function that the compiler inlines into its callers. An inlined function's
+// locals get a slot in the caller's frame only when its code names them: unused ones, like PAD_STACK's,
+// vanish, but a local that is only written, or read once and folded away, keeps its slot. So the
+// unknown bytes here are locals of that kind, and the `(void)_;` names the array to keep its slot.
+// In a function that is not inlined it reserves the same space as PAD_STACK.
+#define PAD_STACK_INLINED(bytes)                                              \
+    do {                                                                      \
+        unsigned char _[(bytes)];                                             \
+        (void)_;                                                              \
+    } while (0)
+
 #endif // PLACEHOLDER_H

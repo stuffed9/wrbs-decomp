@@ -25,6 +25,15 @@ Seen here (wrMainMenu, measured, not kept):
 - Inline sprite helpers called with `Table[i]` and `x + 83` cost little or nothing.
 - An inline's `s16 w = 389; s16 h = 279;` left no slot, unlike the same locals in DrawMaskedFrameBufCopy's own body (see "Locals that keep a slot" in [stack-frame.md](stack-frame.md)).
 
+- **An inlined function's local gets an object only when its body names it, and then keeps the slot even if no code is left; one it never names costs nothing.**
+  So the dead locals that fill a plain function's frame vanish when the function is inlined, while locals that are only written, or read once and folded away, stay.
+  `setup_inline_locals_and_arguments` (`CInline.c`) makes an object only for the locals marked used when the body was saved, and any reference marks one, even a store or `(void)x;`.
+  Measured in an inlined copy of the weather drawing: `step = 0; x = 0; iconX = 83;`, never read, each kept a slot; `u32 color = 0xBEF7FEFF;` stored to `color1` and `s16 icon = WeatherIconDescriptors[weather];` stored to `descriptor` kept one; `x = 0; iconX = 83;` read in `x + iconX`, or `s32 nameX = 64;` passed to the draw call, kept none.
+  So `PAD_STACK` stands for nothing in an inlined function (FindSndFileOffset's `PAD_STACK(8)` is right in its own frame and in neither caller's), and `PAD_STACK_INLINED` (`placeholder.h`) names its array to keep the bytes.
+  Seen here: the four course selects that draw the idle weather (DrawStuntModeCourseSelect, DrawMultiplayerStuntModeCourseSelect, DrawFreeRoamCourseSelect, DrawExhibitionCourseSelect) had 0x24 to 0x2C bytes of dead objects under CopyMovieFrame's `rect`, where no `PAD_STACK` could go.
+  They are the locals of a static `...CourseSelectWeather` function that `-inline auto` expanded, the idle sibling of the `...WeatherFadeIn` functions, with the fade-ins' frame mirrored: their unknown 0x1a bytes under `weather` and 4 above `waves` are over `weather` and under `waves` in the callers.
+  The helper with `u32 color` (the 4 bytes) declared before `waves` and `weather` and `PAD_STACK_INLINED(0x1a)` after them matched all four (13, 15, 11 and 11 masked wrong lines to 0); the stunt pair also needed GetStuntModeCourseEnv's `s16 difficulty` parameter (passed `GameKind.difficulty`), whose temp keeps 2 bytes.
+
 - **The calls inside an inlined helper get their slots below every slot of the function's own inlined calls.**
   The helper is expanded with the other calls written in the function, and the calls in its body one pass later (the pass ladder in [inlining.md](inlining.md)), so their objects are made last and get the lowest addresses.
   So one inline's slots below all the others', out of source order, can mean that its call was in a helper.

@@ -2531,6 +2531,10 @@ static void CopyMovieFrame(void) {
 // The 4 below white would be a dead object of an inline expanded after CopyMovieFrame: a test inline of the arrow
 // at the end with a folded 4-byte struct or a constant `u32 color` put them there (6 to 2), but the matching
 // course selects draw the same arrow inline, so there is no evidence for it.
+// The other code that differs from DrawCharacterSelectTransitionToCustomize is the dim of the stats: a
+// `static s32 ScaleAlpha(s32 alpha) { return (f32)(alpha * lbl_80690A34) / 255.0f; }` puts its result temp
+// there too (6 to 2), but the sibling's same line only matches written out (28 masked lines with it).
+// Not the course selects' cause: their dead objects were an inlined function's named locals.
 // The last descriptor store uses r5 for r0; no arrow helper signature (x, y, descriptor) changed that.
 void DrawCharacterSelect(void) {
     s32 fadeAlpha;
@@ -6224,12 +6228,13 @@ void DrawWeatherSelectorFadeOut(void) {
 
 // The weather and waves of the stunt mode course under the cursor, like GetCourseSfxEnvIdsMaybe_8009b9e0's
 // stunt branch.
-// fabricated: the callers that draw the weather fix their registers with it, and their frames keep its slots.
-// No caller reads waves, but without its store three callers stop matching, so the original wrote it too.
-static inline void GetStuntModeCourseEnv(s16* waves, s16* weather) {
-    CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
+// fabricated: the callers that draw the weather fix their registers with it, and their frames keep its slots
+// (the stunt course selects need the temp of `difficulty`, and the fade-out takes it from its padding).
+// No caller reads waves, but without its store its callers stop matching, so the original wrote it too.
+static inline void GetStuntModeCourseEnv(s16 difficulty, s16* waves, s16* weather) {
+    CourseSelectDifficultyState* state = &CourseSelectStates[difficulty];
     s16 course = CourseMenuOrder[state->courseSelection];
-    s16 variant = StuntCourseVariants[course][GameKind.difficulty];
+    s16 variant = StuntCourseVariants[course][difficulty];
     *weather = CourseVariantFiles[course][variant].weatherType;
     *waves = CourseVariantFiles[course][variant].field4_0x3d;
 }
@@ -6238,6 +6243,10 @@ static inline void GetStuntModeCourseEnv(s16* waves, s16* weather) {
 // conversion temps are at 0x30), and no local here explains it all: PAD_STACK stands in for the rest.
 // In the fade-ins, `step` (propagated into the index, so it keeps a slot) gives the 4 bytes above waves that
 // the Exhibition pair pins, and PAD_STACK(0x1a) the bytes below weather.
+// The idle copies (DrawStuntModeCourseSelectWeather and its siblings) have the same bytes, mirrored, and there
+// they keep their slots when inlined, so they are locals that the code names but leaves no code for (written
+// and never read, or read once and folded), not unused ones; `color` fills the 4 bytes there, and may be the
+// fade-ins' too in place of `step`.
 // The fade-ins have at least 16 statements, since their callers call them: `step` and the named `iconX` (no slot)
 // bring them there, where 15 let -inline auto expand them into DrawExhibitionCourseSelectFadeIn and
 // DrawStuntModeCourseSelectFadeIn. `iconX` is a guess at the missing statement, after `ghostX = 53;` in
@@ -6264,7 +6273,7 @@ void DrawStuntModeCourseSelectWeatherFadeIn(void) {
         x = 0;
     }
     iconX = 83;
-    GetStuntModeCourseEnv(&waves, &weather);
+    GetStuntModeCourseEnv(GameKind.difficulty, &waves, &weather);
     CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
     DrawSpriteUntinted(CurrentMenuSpritePtr, x + iconX, 178.0f);
     if (CharToCourseTransitionVal > 30.0f) {
@@ -6282,7 +6291,7 @@ void DrawStuntModeCourseSelectWeatherFadeOut(void) {
     s16 x;
     f32 t;
     s32 step;
-    PAD_STACK(0x20);
+    PAD_STACK(0x1c);
 
     if (CharToCourseTransitionVal > 60.0f) {
         t = CharToCourseTransitionVal - 60.0f;
@@ -6295,7 +6304,7 @@ void DrawStuntModeCourseSelectWeatherFadeOut(void) {
     } else {
         x = 0;
     }
-    GetStuntModeCourseEnv(&waves, &weather);
+    GetStuntModeCourseEnv(GameKind.difficulty, &waves, &weather);
     CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
     DrawSpriteUntinted(CurrentMenuSpritePtr, x + 83, 178.0f);
     if (CharToCourseTransitionVal < 60.0f) {
@@ -6867,18 +6876,28 @@ void DrawTimeAttackCourseSelectFadeOut(void) {
     MenuFadeAlpha = 255;
 }
 
-// TODO: frame-only, 0x28 bytes bigger: the original has 0x28 more bytes of dead objects below white, among the
-// inlines' objects (the waves/weather slots above the argument copy are right).
-// A PAD_STACK lands above the argument copy, and unused locals of an inline get no slot, so neither can put
-// them there; they may be the unexplained 0x20 of the weather fade functions, if the weather part was a static
-// function like DrawStuntModeCourseSelectWeatherFadeIn that was auto-inlined here.
-// The same holds for DrawMultiplayerStuntModeCourseSelect and DrawFreeRoamCourseSelect.
-// PAD_STACK(0x28) gives the frame size and the conversion slot but not white's slot (13 to 8 masked).
-// The weather part (waves, weather and its five statements) as a static function auto-inlined here changes nothing.
-void DrawStuntModeCourseSelect(void) {
+// The weather icon and name of the stunt mode course under the cursor, while the course select is idle.
+// fabricated: a static function that -inline auto expands into its two callers, the idle sibling of
+// DrawStuntModeCourseSelectWeatherFadeIn. Its locals are the dead objects under CopyMovieFrame's in the callers'
+// frames, in the reverse order of the fade-in's (as an inline's locals are laid out); the four course selects
+// that draw the weather this way all match with it.
+// TODO: `color` is a guess at the 4 bytes under waves; PAD_STACK_INLINED stands for the same 0x1a bytes as
+// in the fade-ins.
+static void DrawStuntModeCourseSelectWeather(void) {
+    u32 color = 0xBEF7FEFF;
     s16 waves;
     s16 weather;
+    PAD_STACK_INLINED(0x1a);
 
+    GetStuntModeCourseEnv(GameKind.difficulty, &waves, &weather);
+    CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 83.0f, 178.0f);
+    CurrentMenuSpritePtr->color1 = color;
+    CurrentMenuSpritePtr->descriptor = WeatherNameDescriptors[weather];
+    DrawSpriteTinted(CurrentMenuSpritePtr, 64, 246);
+}
+
+void DrawStuntModeCourseSelect(void) {
     CopyMovieFrame();
     WaveBGDraw();
     DrawMaskedFrameBufCopy(216, 88);
@@ -6895,12 +6914,7 @@ void DrawStuntModeCourseSelect(void) {
     CurrentMenuSpritePtr->descriptor = 13;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 363.0f, 96.0f);
     DrawStuntModeCourseSelectBestRecord();
-    GetStuntModeCourseEnv(&waves, &weather);
-    CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 83.0f, 178.0f);
-    CurrentMenuSpritePtr->color1 = 0xBEF7FEFF;
-    CurrentMenuSpritePtr->descriptor = WeatherNameDescriptors[weather];
-    DrawSpriteTinted(CurrentMenuSpritePtr, 64, 246);
+    DrawStuntModeCourseSelectWeather();
     DrawCourseIcons();
     CourseSelectDrawCourseTitle();
     CurrentMenuSpritePtr->descriptor = 20;
@@ -7013,8 +7027,7 @@ void DrawStuntModeCourseSelectFadeOut(void) {
 }
 
 // The weather and waves of the free roam course under the cursor (its variant 20).
-// fabricated: like GetStuntModeCourseEnv; a `state` local in the caller fixes the registers too, but its slot
-// would sit above the argument copy, where the original has room for waves and weather only.
+// fabricated: like GetStuntModeCourseEnv.
 static inline void GetFreeRoamCourseEnv(s16* waves, s16* weather) {
     CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
     s16 course = CourseMenuOrder[state->courseSelection];
@@ -7022,15 +7035,23 @@ static inline void GetFreeRoamCourseEnv(s16* waves, s16* weather) {
     *waves = CourseVariantFiles[course][20].field4_0x3d;
 }
 
-// TODO: frame-only, 0x20 bytes bigger: the original has 0x24 more bytes of dead objects below white (see
-// DrawStuntModeCourseSelect and the lead at DrawExhibitionCourseSelect).
-// DrawFreeRoamCourseSelectWeatherFadeIn's locals mirrored (step, state, course and its 0x1A bytes) give 0x24 below
-// rect, 8 bytes less than the original's 0x2C, so that lead fits this function less well than Exhibition.
-// CopyMovieFrame puts the color's argument copy above white, like the original.
-void DrawFreeRoamCourseSelect(void) {
+// The weather icon and name of the free roam course under the cursor, while the course select is idle.
+// fabricated: like DrawStuntModeCourseSelectWeather.
+static void DrawFreeRoamCourseSelectWeather(void) {
+    u32 color = 0xBEF7FEFF;
     s16 waves;
     s16 weather;
+    PAD_STACK_INLINED(0x1a);
 
+    GetFreeRoamCourseEnv(&waves, &weather);
+    CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 83.0f, 178.0f);
+    CurrentMenuSpritePtr->color1 = color;
+    CurrentMenuSpritePtr->descriptor = WeatherNameDescriptors[weather];
+    DrawSpriteTinted(CurrentMenuSpritePtr, 64, 246);
+}
+
+void DrawFreeRoamCourseSelect(void) {
     CopyMovieFrame();
     WaveBGDraw();
     DrawMaskedFrameBufCopy(216, 88);
@@ -7042,12 +7063,7 @@ void DrawFreeRoamCourseSelect(void) {
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
     CurrentMenuSpritePtr->descriptor = 65;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
-    GetFreeRoamCourseEnv(&waves, &weather);
-    CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 83.0f, 178.0f);
-    CurrentMenuSpritePtr->color1 = 0xBEF7FEFF;
-    CurrentMenuSpritePtr->descriptor = WeatherNameDescriptors[weather];
-    DrawSpriteTinted(CurrentMenuSpritePtr, 64, 246);
+    DrawFreeRoamCourseSelectWeather();
     DrawCourseIcons();
     CourseSelectDrawCourseTitle();
     CurrentMenuSpritePtr->descriptor = 20;
@@ -7145,12 +7161,8 @@ void DrawFreeRoamCourseSelectFadeOut(void) {
     }
 }
 
-// TODO: frame-only, 0x28 bytes bigger, with 0x28 more bytes of dead objects below white (see
-// DrawStuntModeCourseSelect).
 void DrawMultiplayerStuntModeCourseSelect(void) {
     u8 alpha = MenuTransitionOpacityR.a;
-    s16 waves;
-    s16 weather;
 
     CopyMovieFrame();
     WaveBGDraw();
@@ -7169,12 +7181,7 @@ void DrawMultiplayerStuntModeCourseSelect(void) {
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 62.0f);
     CurrentMenuSpritePtr->descriptor = 65;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
-    GetStuntModeCourseEnv(&waves, &weather);
-    CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 83.0f, 178.0f);
-    CurrentMenuSpritePtr->color1 = 0xBEF7FEFF;
-    CurrentMenuSpritePtr->descriptor = WeatherNameDescriptors[weather];
-    DrawSpriteTinted(CurrentMenuSpritePtr, 64, 246);
+    DrawStuntModeCourseSelectWeather();
     DrawCourseIcons();
     CourseSelectDrawCourseTitle();
     CurrentMenuSpritePtr->descriptor = 20;
@@ -7217,23 +7224,24 @@ void DrawMultiplayerCourseSelect(void) {
     MenuFadeAlpha = 255;
 }
 
-// TODO: frame-only, 0x20 bytes bigger (see DrawFreeRoamCourseSelect).
-// The original has 4 bytes at 0x8, waves and weather at 0xC/0xE, 0x1C unexplained bytes, then (rect and) white at
-// 0x34 and its copy at 0x38.
-// Tried: the movie block as a `static inline` with a GXColor parameter (with and without the if): same frame.
-// CopyMovieFrame puts the copy above white, like the original (an inline's locals land in reverse order), and the
-// waves/weather part as a second inline (a static function auto-inlined, like the weather fade functions) puts them
-// at the bottom, like the original; the bytes around them are still missing, so that second inline was left out.
-// Lead: that region is DrawExhibitionCourseSelectWeatherFadeIn's frame mirrored, as an inline's locals are: its
-// `step` (4 bytes) above waves becomes the 4 bytes below, and its 0x1A unexplained bytes below weather (an s16 and
-// six 4-byte locals fit both, declared after weather) become the 0x1C above. So the weather part was probably a
-// copy of the fade-in with the same locals; whatever fills the fade-ins must also keep its slots when inlined,
-// which unused locals, PAD_STACK and constants assigned to scalar locals don't (int and float constants tried).
-// Constant-argument sprite or header helpers add no slots, nor a parameter passed WeatherOrRaceIndex.
-void DrawExhibitionCourseSelect(void) {
-    s16 weather;
+// The weather icon and name of the exhibition race, while the course select is idle.
+// fabricated: like DrawStuntModeCourseSelectWeather. Here the code reads waves and weather, so the frame pins
+// their slots too: 4 bytes under waves (`color`) and the 0x1a bytes over weather.
+static void DrawExhibitionCourseSelectWeather(void) {
+    u32 color = 0xBEF7FEFF;
     s16 waves;
+    s16 weather;
+    PAD_STACK_INLINED(0x1a);
 
+    GetCourseSfxEnvIdsMaybe_8009b9e0(WeatherOrRaceIndex, &waves, &weather);
+    CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 83.0f, 178.0f);
+    CurrentMenuSpritePtr->color1 = color;
+    CurrentMenuSpritePtr->descriptor = WeatherNameDescriptors[weather];
+    DrawSpriteTinted(CurrentMenuSpritePtr, 64, 246);
+}
+
+void DrawExhibitionCourseSelect(void) {
     CopyMovieFrame();
     WaveBGDraw();
     DrawMaskedFrameBufCopy(216, 88);
@@ -7251,12 +7259,7 @@ void DrawExhibitionCourseSelect(void) {
     CurrentMenuSpritePtr->color1 = 0x166782FF;
     CurrentMenuSpritePtr->color2 = 0xFFFFFFFF;
     DrawSpriteDuotone(CurrentMenuSpritePtr, 330.0f, 91.0f);
-    GetCourseSfxEnvIdsMaybe_8009b9e0(WeatherOrRaceIndex, &waves, &weather);
-    CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 83.0f, 178.0f);
-    CurrentMenuSpritePtr->color1 = 0xBEF7FEFF;
-    CurrentMenuSpritePtr->descriptor = WeatherNameDescriptors[weather];
-    DrawSpriteTinted(CurrentMenuSpritePtr, 64, 246);
+    DrawExhibitionCourseSelectWeather();
     DrawCourseIcons();
     CourseSelectDrawCourseTitle();
     MenuFadeAlpha = 255;

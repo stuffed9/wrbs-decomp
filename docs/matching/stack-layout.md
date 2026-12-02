@@ -33,7 +33,7 @@ Where locals go:
   Seen here: wrMainMenu's `CopyMovieFrame`, with `GXColor white` declared inside and the whole `if (MenuFadeInOutVar > 128) { ... DrawTHPMovie(white); ... }` block, puts the copy above `white` in the course select screens like the original, and in DrawMultiplayerCourseSelect it also moved the load of `white` after `MenuFadeInOutVar` like the original (17 wrong lines to 13, frame-only).
 - **Unexplained bytes below an inline's struct local are a struct local declared before it in the inline, whose fields are all folded away: it keeps its slot with no code.**
   `refs/mwcc` prepends each new local to the `locals` list and lays the list out from the bottom, so the newest object is the lowest; an inline's locals are created at the call in reverse declaration order, so the first one declared in the inline ends up lowest.
-  A scalar local of an inline doesn't keep a slot that way: constants assigned to `u16`/`s32` locals, before or after the struct, and constant parameters of a nested inline, all left the frame as it was.
+  A scalar local of an inline keeps a slot only when the inline's code names it and no code is left: constants assigned to `u16`/`s32` locals and then read, before or after the struct, and constant parameters of a nested inline, all left the frame as it was, but a local that is only written keeps one (see "What an expansion reserves" in [stack-frame-inlines.md](stack-frame-inlines.md)).
   A constant local stored to a field does keep one, as in a plain function: a test inline of DrawCharacterSelect's arrow, expanded after `CopyMovieFrame`, with `u32 color = 0xFFC800FF;` stored to `color1`, put 4 bytes under `white` (measured, not kept).
   Seen here: `struct { s16 x, y, w, h; } rect;` declared before `white` in `CopyMovieFrame`, with `rect.x = 0;`...`rect.h = 279;` and `GXSetTexCopySrc(rect.x, rect.y, rect.w, rect.h)`, put the 8 bytes under `white` that every caller has, and seven callers matched, three without their `PAD_STACK` and four with it 8 bytes smaller (DrawTimeAttackCourseSelect and six others).
   A dead `GXColor black; black.r = 0;` before `white` matched too, and the same rect with an initializer, or declared inside the `if`, changed the code.
@@ -91,6 +91,9 @@ Where locals go:
 
 Padding and unexplained gaps:
 
+- **A 4-byte hole right under the first 8-byte conversion temp can be its alignment, not an object.**
+  The temps go above the locals, each 8-aligned, so locals that end at 4 mod 8 leave a free word under them.
+  Seen here: the course selects' free word between CopyMovieFrame's argument copy and the conversion temp, taken for `waves` and `weather`, was the alignment under the temp; the objects missing were all under `white` (DrawStuntModeCourseSelect).
 - **Every stack object 4 bytes higher than ours, with ours having an alignment gap below the conversion slots that the original doesn't, is a 4-byte slot at the bottom: look for a ternary assigned to a fresh local** (see "Ternaries" in [stack-frame.md](stack-frame.md)).
   Seen here: the clamp of UpdateBuoys as `f32 clamped = depth > 30.0f ? 30.0f : depth;` in its block moved `a`, `b` and `up` to the original's offsets (12 wrong lines to 0); the same ternary into `depth` itself, or the `if` clamp, costs no slot.
 - **4 unexplained bytes at the low end of the frame.**
@@ -107,7 +110,7 @@ Padding and unexplained gaps:
   An inline helper with an `f32` parameter also filled the gap in RiderUpdateNormalCpu, so the 4 bytes may be an inline's temp; not solved.
 - **The inline `sqrtf` temps (its `volatile` result) 4 bytes lower than the original's, with ours having a free word above them: an inline expanded after the last `sqrtf`.**
   Declared locals of any scope, `PAD_STACK` included, sit above all the inline temps, so only another inline's slot can go below them.
-  A `PAD_STACK` or any other unused local in the inline's own body doesn't go there either: `setup_inline_locals_and_arguments` (`CInline.c`) makes no object for a local the body never uses, so it costs nothing (DrawMultiplayerStuntModeCourseSelect, measured).
+  A `PAD_STACK` or any other unused local in the inline's own body doesn't go there either: `setup_inline_locals_and_arguments` (`CInline.c`) makes no object for a local the body never names, so it costs nothing; `PAD_STACK_INLINED` names its array and keeps the slot (see "What an expansion reserves" in [stack-frame-inlines.md](stack-frame-inlines.md)).
   Seen here: `force = MinF(force, forceCap);` (a fabricated `a > b ? b : a` helper) in ApplyHullBuoyancy's last branch put the four `sqrtf` slots at the original's offsets and replaced `PAD_STACK(4)` (8 masked wrong lines to 0); the same helper in the earlier branch too, or other helpers there, did not fit.
   The parameter types decide how many bytes the helper makes: DrawSprites' `SpriteGrowFactor(depths[i], dist2)` (fabricated) put 12 bytes under its `sqrtf` slot with a `u16 depth` parameter converted in the body, and 8 with an `f32 depth` (12 masked wrong lines to 10, every `r1` offset right).
   The result temp of an inline that returns an expression (an "IR lowering temp" in `mwcc_explain.py`'s frame) goes under the `sqrtf` slots even when the inline is expanded before the `sqrtf`.
