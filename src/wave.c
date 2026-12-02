@@ -381,22 +381,17 @@ void UpdateOceanRippleSim(void) {
     FrameCounterMaybe++;
 }
 
-// fabricated: the inline's result temps give the 8 bytes that the frames of WavePatch_AddOceanHeights and the
-// two GetWaveHeightAt functions need, and it lowered all three
-static inline s32 ScaleByWaveAmp(s32 h, s32 x, s32 z) {
-    x = (SmthWave_K_texW__worldSizeX * (x + SmthWaveCourseMinX)) >> 12;
-    z = (SmthWave_K_texH__worldSizeZ * (z + SmthWaveCourseMinY)) >> 12;
-    x = MAX_ZERO(x);
-    x = CLAMP_MAX(x, SmthWaveTexWidth - 1);
-    z = MAX_ZERO(z);
-    z = CLAMP_MAX(z, SmthWaveTexHeight - 1);
-    return h * (OceanSim.waveAmpTexData[z * SmthWaveTexWidth + x] & 0xF) >> 4;
+// fabricated: its result temp gives the 4 bytes (8 with alignment) that the frames of its three callers need;
+// x and z are texel coordinates
+static inline s32 WaveAmpAt(s32 x, s32 z) {
+    return *(OceanSim.waveAmpTexData + z * SmthWaveTexWidth + x) & 0xF;
 }
 
-// TODO: registers differ (117 lines, 6 with registers masked): the original has patch in r29 and the pooled base
-// in r31, and a few instructions of the bilinear sum and the crest tint are scheduled in another order.
-// No declaration order gives patch its register (mwcc_explain.py); its graph edits point at the CSE of
-// SmthWaveTexWidth in the fabricated ScaleByWaveAmp having one neighbour fewer in the original.
+// TODO: registers differ (86 lines, 4 with registers masked): the original has patch in r29, n in r30 and the
+// pooled base in r31, and the crest tint's registers and two of its instructions differ.
+// No declaration order gives patch its register (mwcc_explain.py), and no single graph edit does.
+// mwcc_whatif: the original loads color before the four tint products; `color = patch->colorsCur[i];` moved
+// before `crest = ...` gave 83 lines (4 masked), with no other reason to write it there.
 static void WavePatch_AddOceanHeights(WavePatch* patch) {
     s32 n = patch->gridDim * patch->gridDim;
     s32 i;
@@ -433,7 +428,13 @@ static void WavePatch_AddOceanHeights(WavePatch* patch) {
         h += fracZ * ((OceanSim.cellSize - fracX) * OceanSim.grid[OCEAN_CELL(cellX, cellZ + 1)].height);
         h += fracZ * (fracX * OceanSim.grid[OCEAN_CELL(cellX + 1, cellZ + 1)].height);
         if (OceanSim.waveAmpTexData != NULL) {
-            h = ScaleByWaveAmp(h, x, z);
+            x = (SmthWave_K_texW__worldSizeX * (x + SmthWaveCourseMinX)) >> 12;
+            z = (SmthWave_K_texH__worldSizeZ * (z + SmthWaveCourseMinY)) >> 12;
+            x = MAX_ZERO(x);
+            x = CLAMP_MAX(x, SmthWaveTexWidth - 1);
+            z = MAX_ZERO(z);
+            z = CLAMP_MAX(z, SmthWaveTexHeight - 1);
+            h = h * WaveAmpAt(x, z) >> 4;
         }
         h /= (OceanSim.cellSize * OceanSim.cellSize) << 6;
         if (OceanSim.crestTint[3] != 0 && h > 0) {
@@ -2249,11 +2250,13 @@ static void BuildWavePatchGrid(WavePatch* patch, s16 window) {
     }
 }
 
-// TODO: in ScaleByWaveAmp the original copies x and z aside before it (mr r4, r30) and back after it
-// (addi r30, r4, 0), which ours doesn't; scheduling and registers differ elsewhere (163 lines, 41 with registers
-// masked).
+// TODO: the wake parts differ (100 lines, 23 with registers masked): in the one-player sum the original
+// multiplies the fourth term after the other adds, and in the multiplayer branch it schedules the index masks
+// in another order, like WavePatch_SetJetSkiWakeHeights.
 s32 GetWaveHeightAt_OverlappingZones(s32 x, s32 z) {
     s32 cellX;
+    s32 worldX;
+    s32 worldZ;
     s32 cellZ;
     s32 fracX;
     s32 fracZ;
@@ -2281,7 +2284,17 @@ s32 GetWaveHeightAt_OverlappingZones(s32 x, s32 z) {
     h += fracZ * ((OceanSim.cellSize - fracX) * OceanSim.grid[OCEAN_CELL(cellX, cellZ + 1)].height);
     h += fracZ * (fracX * OceanSim.grid[OCEAN_CELL(cellX + 1, cellZ + 1)].height);
     if (OceanSim.waveAmpTexData != NULL) {
-        h = ScaleByWaveAmp(h, x, z);
+        worldX = x;
+        worldZ = z;
+        x = (SmthWave_K_texW__worldSizeX * (x + SmthWaveCourseMinX)) >> 12;
+        z = (SmthWave_K_texH__worldSizeZ * (z + SmthWaveCourseMinY)) >> 12;
+        x = MAX_ZERO(x);
+        x = CLAMP_MAX(x, SmthWaveTexWidth - 1);
+        z = MAX_ZERO(z);
+        z = CLAMP_MAX(z, SmthWaveTexHeight - 1);
+        h = h * WaveAmpAt(x, z) >> 4;
+        x = worldX;
+        z = worldZ;
     }
     BaseWaveHeightMaybe = (f32)h / (f32)((OceanSim.cellSize * OceanSim.cellSize) << 6);
 
@@ -2358,11 +2371,13 @@ s32 GetWaveHeightAt_OverlappingZones(s32 x, s32 z) {
     return BaseWaveHeightMaybe + (JetSkiWakeHeightMaybe + WaveZoneAndWakeHeightMaybe);
 }
 
-// TODO: in ScaleByWaveAmp the original copies x and z aside before it (mr r4, r30) and back after it
-// (addi r30, r4, 0), which ours doesn't; scheduling and registers differ elsewhere (162 lines, 43 with registers
-// masked).
+// TODO: the wake parts differ (99 lines, 25 with registers masked): in the one-player sum the original
+// multiplies the fourth term after the other adds, and in the multiplayer branch it schedules the index masks
+// in another order, like WavePatch_SetJetSkiWakeHeights.
 s32 GetWaveHeightAt_SingleZone(s32 x, s32 z) {
     s32 cellX;
+    s32 worldX;
+    s32 worldZ;
     s32 cellZ;
     s32 fracX;
     s32 fracZ;
@@ -2389,7 +2404,17 @@ s32 GetWaveHeightAt_SingleZone(s32 x, s32 z) {
     h += fracZ * ((OceanSim.cellSize - fracX) * OceanSim.grid[OCEAN_CELL(cellX, cellZ + 1)].height);
     h += fracZ * (fracX * OceanSim.grid[OCEAN_CELL(cellX + 1, cellZ + 1)].height);
     if (OceanSim.waveAmpTexData != NULL) {
-        h = ScaleByWaveAmp(h, x, z);
+        worldX = x;
+        worldZ = z;
+        x = (SmthWave_K_texW__worldSizeX * (x + SmthWaveCourseMinX)) >> 12;
+        z = (SmthWave_K_texH__worldSizeZ * (z + SmthWaveCourseMinY)) >> 12;
+        x = MAX_ZERO(x);
+        x = CLAMP_MAX(x, SmthWaveTexWidth - 1);
+        z = MAX_ZERO(z);
+        z = CLAMP_MAX(z, SmthWaveTexHeight - 1);
+        h = h * WaveAmpAt(x, z) >> 4;
+        x = worldX;
+        z = worldZ;
     }
     BaseWaveHeightMaybe = (f32)h / (f32)((OceanSim.cellSize * OceanSim.cellSize) << 6);
 
