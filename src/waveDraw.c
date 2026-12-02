@@ -715,7 +715,7 @@ static inline void ComputeWaveTangents(Vec* nbt) {
 // width load of nearW, the store of scaleY's efbHeight conversion before the tiltMaybe load, and in the loop py's
 // add before w = -vz's fneg (a tie broken by source order). Also tried for that tie: w = -vz after the two sums,
 // px and py with / -vz and no w, py first, py's sum before w (all worse); and the distortion lines after halfW,
-// centerX or halfH, halfH before centerX or first (worse).
+// centerX or halfH, halfH before centerX or first (worse). No declaration moved up to six places helps.
 void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
     f32 halfW;
     f32 offsetX;
@@ -881,31 +881,19 @@ void CaptureFramebufferForWaterTransparency(void) {
     }
 }
 
-// fabricated
-static inline f32 ClampAbs(f32 x, f32 max) {
-    if (ABS(x) > max) {
-        x = x < 0.0f ? -max : max;
-    }
-    return x;
-}
-
 // Texture coordinates into the reflection texture for each vertex of the patch: the eye vector is reflected on
 // the vertex normal (tilted less with distance, up to 3500), and the reflected point is projected with the
 // camera, or mapped onto the near plane when it is behind it.
-// TODO: 172 wrong lines (99 with registers masked), frame and GPRs right. Left: the setup after cosf is
-// scheduled differently (the original computes &Cameras[PlayerWindowToRender] and top before the efbHeight
-// conversion; no statement order helps, mwcc_whatif --greedy needs 8 scheduler and copy decisions for 132), the
-// float registers in the loop (two colouring rounds), the schedule of the projection, and the clamps: the
-// original computes the ternary into the ABS temp and copies it into nrm.x (`fmr f12, f5`), ours merges the
-// ternary temp with x; the original's copy stays if the ternary temp was merged with the ABS temp first.
-// view = pos - cam and the projection into view.x/view.y give the original's operand order of the multiplies
-// (the difference first, the sum before w); new locals for them spill and grow the frame.
-// The Vec locals and ClampAbs fill the frame (0x48 + 8 bytes that PAD_STACK alone scores worse) and gave the
-// original's order of the nrm.x/nrm.z divides; declaring i before n gave the GPRs. Tried for the clamp: an if
-// with returns, nested ternaries, if/else, a CopySign inline, a pointer parameter, locals in ClampAbs (an ABS
-// local that takes the ternary, a result local), `x >= 0.0f ? max : -max`, the clamp written out without ClampAbs.
-// mwcc_whatif's closest single decision keeps the copy of the setup's PlayerWindowToRender for the loop's
-// Cameras[PlayerWindowToRender].currentFov (157 wrong lines, 97 masked); the others are scheduler picks.
+// TODO: 121 wrong lines (71 with registers masked), frame right. Left: the setup after cosf is scheduled
+// differently (the original loads PlayerWindowToRender for top before the efbHeight conversion), the float
+// registers in the loop, and the order of the projection's products. mwcc_whatif --greedy gets to 52 (34 masked)
+// by keeping the copies that value numbering makes of the setup's PlayerWindowToRender (for the loop's
+// currentFov) and of the conversion constant, plus scheduler picks; no order of the setup statements or of the
+// declarations helps, nor a fov local in the loop. It also names pos.x read in a register of its own (registers
+// only); pos assigned before the -5000 test or as `pos = *v` is worse.
+// nx and nz are named locals: the clamp's copy back (`fmr f12, f5`) stays only for a named local, where a Vec
+// member or an inline helper's parameter merges it. PAD_STACK stands for 20 bytes below the spilled locals; a
+// Vec and 8 bytes fit (an inline abs helper's two results give the 8), but nothing tells which.
 void WavePatch_ComputeWaterReflectionTexCoords(WavePatch* patch) {
     Vec cam;
     f32 nearZ;
@@ -930,12 +918,14 @@ void WavePatch_ComputeWaterReflectionTexCoords(WavePatch* patch) {
     Vec pos;
     f32 depth;
     f32 k;
-    Vec nrm;
+    f32 nx;
+    f32 nz;
     Vec d;
     f32 dot;
     Vec r;
     Vec view;
     f32 w;
+    PAD_STACK(20);
 
     if (WaterReflectionEnabled) {
         cam.x = Cameras[PlayerWindowToRender].camPos.x;
@@ -978,18 +968,21 @@ void WavePatch_ComputeWaterReflectionTexCoords(WavePatch* patch) {
                     depth = 3500.0f;
                 }
                 k = depth / 3500.0f;
-                nrm.x = k * (0.15f * normal->x * Cameras[PlayerWindowToRender].currentFov / 80.0f);
-                nrm.z = k * (0.15f * normal->z * Cameras[PlayerWindowToRender].currentFov / 80.0f);
-                nrm.x = ClampAbs(nrm.x, 0.03f);
-                nrm.z = ClampAbs(nrm.z, 0.03f);
+                nx = k * (0.15f * normal->x * Cameras[PlayerWindowToRender].currentFov / 80.0f);
+                nz = k * (0.15f * normal->z * Cameras[PlayerWindowToRender].currentFov / 80.0f);
+                if (ABS(nx) > 0.03f) {
+                    nx = nx < 0.0f ? -0.03f : 0.03f;
+                }
+                if (ABS(nz) > 0.03f) {
+                    nz = nz < 0.0f ? -0.03f : 0.03f;
+                }
                 d.x = cam.x - pos.x;
                 d.z = cam.z - pos.z;
-                nrm.y = normal->y;
                 d.y = cam.y - (CurrentWaterLevel + k * (CurrentWaterLevel - pos.y));
-                dot = 2.0f * (d.x * nrm.x + d.y * nrm.y + d.z * nrm.z);
-                r.x = nrm.x * dot - d.x;
-                r.y = -(nrm.y * dot - d.y);
-                r.z = nrm.z * dot - d.z;
+                dot = 2.0f * (d.x * nx + d.y * normal->y + d.z * nz);
+                r.x = nx * dot - d.x;
+                r.y = -(normal->y * dot - d.y);
+                r.z = nz * dot - d.z;
                 view.z = WavePatchViewMtx[2][0] * r.x + WavePatchViewMtx[2][1] * r.y + WavePatchViewMtx[2][2] * r.z;
                 view.x = -(WavePatchViewMtx[0][0] * r.x + WavePatchViewMtx[0][1] * r.y + WavePatchViewMtx[0][2] * r.z);
                 view.y = WavePatchViewMtx[1][0] * r.x + WavePatchViewMtx[1][1] * r.y + WavePatchViewMtx[1][2] * r.z;
