@@ -11,7 +11,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
 | waveBG | WaveBGUpdateLoadingScreen | 143 | struct | 67 | 0x72C | 3 | 2026-11-30 | improved |  | clamp scheduling, ring x propagated, see TODO |
-| waveBG | WaveBGDrawVariantA | 241 | struct | 69 | 0x1244 | 3 | 2026-11-29 | improved |  | wobble written out like VariantB; TODO in the source |
 | waveBG | WaveBG_AddRippleFromTexture | 43 | struct | 2 | 0x210 | 3 | 2026-11-29 | stuck |  | registers only: saved regs claimed in another order |
 | wrStatus | DrawMultiplayerHUDs | 2 | struct | 2 | 0x3F4 | 3 | 2026-11-29 | stuck |  | frame only |
 | wrBuoy | BuildProgressGates | 3 | struct | 3 | 0x23C | 3 | 2026-11-29 | stuck |  | addi folded into stfsu |
@@ -56,6 +55,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeIn | 28 | struct | 21 | 0xA14 | 4 | 2026-12-01 | improved | day-table-fades | preheader scheduling only |
 | wrGroundTracks | UpdateJetSkiGroundTracks | 157 | struct | 28 | 0xB08 | 4 | 2026-12-01 | improved |  | frame 0x10 too big, every test's code matches with registers masked |
 | wrStream | AdpDecodeStereo | 38 | regs |  | 0x178 | 4 | 2026-11-30 | improved |  | regs only |
+| waveBG | WaveBGDrawVariantA | 232 | struct | 44 | 0x1244 | 4 | 2026-12-02 | improved |  | 44 masked: inner-loop scheduling only, block cuts 2 instrs early in the first vertex (see TODO) |
 | wave | WavePatch_ComputeNormals | 65 | struct | 1 | 0x18C | 4 | 2026-12-01 | stuck |  | registers only; colouring graph differs |
 | waveDraw | AddWaterClipTevStages | 25 | struct | 1 | 0x1D4 | 4 | 2026-12-01 | stuck |  | registers only; s needs a later number than the CSE temps |
 | wrRaceLogic | AwardStuntTurboMaybe | 8 | struct | 1 | 0x7DC | 4 | 2026-12-01 | stuck |  | registers only, cancan branch mr |
