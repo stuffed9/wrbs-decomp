@@ -72,6 +72,7 @@ Practical tips from earlier agents:
   `tools/mwcc_whatif.py` uses every CPU by default: pass it `-j 6` too, and expect `--greedy` to take minutes on a large function.
 - Don't use `sed -i` on sources (it turns CRLF files into LF); write a Python script file for scripted edits and check `git diff --stat`.
 - Don't use `git stash`: the stash is shared by all worktrees. Copy a file to `build/scratchpad/` instead.
+- Before any search over statement orders (a permutation script, `try_variants.py`), run `tools/mwcc_sched.py <unit> <function>`: it tries every order in its model in seconds, with the registers each gives, and says when no order can help; compile only its best (`--compile K`).
 
 Rules:
 - Do NOT update `decompilation_queue.md` and do NOT run `tools/decomp_queue.py record/refresh`. The coordinator updates the queue after merging.
