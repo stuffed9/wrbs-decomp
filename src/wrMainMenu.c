@@ -144,28 +144,28 @@ extern s32 ButtonDownBitfield[4];
 extern u32 ButtonPressedBitfield[4];
 extern u32 PreviousButtonBitfield[4];
 extern PADStatus PadStatus[4];
-extern s16 lbl_8069173C;
+extern s16 MenuExitDelay;
 extern f32 CharToCourseTransitionVal;
 extern s16 SubmenuSelection;
-extern s16 lbl_80691716;
+extern s16 SubmenuItemCount;
 extern s8 MainMenuSubmenuItemEnabled[8];
 extern s16 MultiplayerCharSelectPlayerState[4];
 extern s16 ChampionshipPodiumFinishes[3];
 extern s16 NumUnlockedCoursesMaybe;
 extern u8 MenuMusicTrackIdMaybe;
-extern SND_VOICEID lbl_806917D8;
-extern SND_VOICEID lbl_806917DC;
+extern SND_VOICEID AudioSettingsSoundModeVoice;
+extern SND_VOICEID AudioSettingsSfxVolVoice;
 extern s32 MusicVolSetting;
 extern s32 SfxVolSetting;
 extern s32 VoiceVolSetting;
 extern s32 SoundMode;
-extern s32 lbl_806917E4;
-extern s32 lbl_806917E8;
-extern s32 lbl_806917EC;
-extern s32 lbl_806917F0;
-extern s32 lbl_806917E0;
-extern s32 lbl_806917D4;
-extern s16 lbl_806917D2;
+extern s32 MusicVolOnEntry;
+extern s32 SfxVolOnEntry;
+extern s32 VoiceVolOnEntry;
+extern s32 SoundModeOnEntry;
+extern s32 SoundModeToRestore;
+extern s32 AudioSettingsStreamStarted;
+extern s16 AudioSettingsSaveConfirmed;
 extern u8 AudioSettingsSpeakerLevels[4];
 extern s8 AudioSettTrackSelection;
 extern s32 PlayerPadChan[4];
@@ -174,22 +174,22 @@ extern s16 MultiplayerCharSelectCountdownActive;
 extern s16 MultiplayerReadyArrowFrame[4];
 extern u32 ChampionshipCareerPoints[4];
 extern s16 VersusStuntMode;
-extern s16 lbl_8069170C;
-extern s32 lbl_806917C8;
+extern s16 CharCourseSlideTransition;
+extern s32 CourseMenuHeapFree;
 extern s32 lbl_80690FE8;
 extern void* FrameBufCopy;
 extern u8 SoundTestCheatEnabled;
-extern s16 lbl_80690A34;
-extern s16 lbl_806917A6;
+extern s16 MenuMovieDimAlpha;
+extern s16 CharSelectCursor;
 extern u8 MenuJetSkiAlpha;
-extern s32 lbl_80691760;
+extern s32 CharSelectMusicDelay;
 extern s8 SmthTopSpeedPoints[5];
 extern s16 MainMenuSubmenuSlideX;
 extern s16 MainMenuSubmenuFadeAlpha;
-extern s16 lbl_80691796;
+extern s16 MainMenuEmblemAlpha;
 extern s16 GhostIconBobFrame;
-extern s8 lbl_80691784[4];
-extern s16 lbl_80691812;
+extern s8 MultiplayerPickedCharacter[4];
+extern s16 MenuEnteredFromPause;
 extern s16 GhostPromptActive; // time attack: the "race the saved ghost?" prompt is open
 extern s16 GhostPromptYes; // its answer, copied to IsGhostDataLoadedMaybe
 extern f32 lbl_80691748;
@@ -220,14 +220,14 @@ void PasswordEntryEnd(void);
 // Not wrRace.h's s32: ExitPasswordMenu stores the result with no extsh, so this file's own prototype was probably
 // s16, while the definition in wrRace.c only matches as s32. Don't include wrRace.h here, it would conflict.
 s16 GetWeatherIndexForDifficulty(s16 difficulty, s32 weather);
-extern s16 lbl_80691708;
-extern s16 lbl_8069170A;
+extern s16 CourseFrameSlideIdx;
+extern s16 CourseFrameSlideStep;
 extern s16 lbl_806917C0;
 extern s16 lbl_806917C2;
 extern f32 lbl_806917C4;
-extern s16 lbl_8069171E;
-extern u16 lbl_80691DBE;
-extern u16 lbl_80691DC0[4];
+extern s16 MenuShakeWaterPending;
+extern u16 MenuJetSkiPickAnimStarted;
+extern u16 MenuJetSkiPickAnimRequested[4];
 extern s16 MenuFadeInLastPulseIdx;
 extern s16 MenuFadeInDoneMaybe;
 extern GXColor MenuTransitionOpacityR;
@@ -245,7 +245,7 @@ extern s16 RecordsTabSelectionMaybe;
 extern s16 MultiplayerCustomizeCursorRow[4];
 extern s16 MultiplayerCharSelectUseSnapshot;
 extern f32 SinTable[4096];
-extern s16 lbl_806917A8;
+extern s16 SwatchRipplePhase;
 extern s16 WentForwardBackwardInMenus;
 extern f32 SavedGameStateTimer;
 extern s8 CustomColorIdxPerCharArray[8];
@@ -255,19 +255,19 @@ extern s8 LastSubmenuSelectionPerGameKind[8];
 extern s16 PasswordOptionUnlocked;
 extern s16 RecordsDifficulty;
 extern f32 RumbleMenuFloat;
-extern s32 lbl_806917FC;
-extern s16 lbl_80691800;
-extern s32 lbl_80691804;
+extern s32 RumbleEnabledOnEntry;
+extern s16 RumbleSaveConfirmed;
+extern s32 RumbleDemoPulseTimer;
 extern s32 DolphinParkCleared;
 extern s16 NormalChampionshipCleared[4];
 extern s32 GameStateAfterTransition;
 extern u8 DefaultForecast[8];
-extern s16 lbl_80691B00[4];
+extern s16 SaveConfirmPopupAnswer[4];
 extern s32 MenuMovieState;
 extern s16 MenuMovieFadeTimer;
 extern s16 RestoreJsrgeousPalettesOnMemCardExitMaybe;
 extern s32 BackMenu;
-extern Sprite* lbl_8069175C;
+extern Sprite* MaskSprite;
 extern s32 NextGameState;
 extern s32 IsGhostDataLoadedMaybe;
 extern s16 LoadedGhostCourseId;
@@ -378,50 +378,50 @@ static s8 CourseInMode[12];
 static s8 CourseInDifficulty[12];
 static s16 MenuFadeInPulsePeaked[12];
 static f32 MenuFadeInPulseValues[27];
-static GXTexObj lbl_8062D0C4;
-static GXTexObj lbl_8062D0E4;
+static GXTexObj FrameBufCopyTexObj;
+static GXTexObj MaskTexObj;
 static s8 MultiplayerCustomColorIdx[4][8]; // [pad][character]
 static s8 MultiplayerLooseTight[4][8]; // [pad][character]
 static s8 MultiplayerAccelSpeed[4][8]; // [pad][character]
 CourseSelectDifficultyState CourseSelectStates[3];
-MenuItemAnim lbl_8062D1B8[7];
-MenuItemAnim lbl_8062D27C[8];
-MenuItemAnim lbl_8062D35C;
-MenuItemAnim lbl_8062D378[4];
+MenuItemAnim GameModeItemAnims[7];
+MenuItemAnim CharSelectIconAnims[8];
+MenuItemAnim CharSelectCursorCharAnim;
+MenuItemAnim CustomColorSwatchAnims[4];
 s8 MultiplayerCustomColorTaken[8][4]; // [character][custom color]
 s16 MultiplayerCharSelectStatBarsShown[8][5]; // [character][stat bar]
 JetSki JetSkisMenuSnapshot[4];
-MenuItemAnim lbl_80631AC8[10];
-MenuItemAnim lbl_80631BE0[10]; // TODO: layout unknown
-MenuItemAnim lbl_80631CF8;
+MenuItemAnim CourseIconAnims[10];
+MenuItemAnim WeatherIconAnims[10]; // TODO: layout unknown
+MenuItemAnim CourseTitleAnim;
 char CourseVariantUnlocked[10][21];
 s16 ChampionshipCourseRank[10]; // by course: the 0-based place, -1 not raced, -2 retired, -3 retire status 4
-s16 lbl_80631DFC[10];
+s16 ChampionshipRaceCourse[10];
 s32 DirectionRepeatTimers[4][4]; // [pad][direction]
 f32 AudioSettingsSpeakerPulse[4];
-GXTexObj lbl_80631E60;
+GXTexObj RumbleRippleTexObj;
 u8 lbl_80631E80[0x1E];
 
 // TODO: fabricated. It puts the globals in their order of first use until every function that uses one is written;
 // remove it then, if the layout still matches without it.
 static void BssOrderPlaceholder(void) {
     CourseSelectStates[0].courseSelection = 0;
-    lbl_8062D1B8[0].state = 0;
-    lbl_8062D27C[0].state = 0;
-    lbl_8062D35C.state = 0;
-    lbl_8062D378[0].state = 0;
+    GameModeItemAnims[0].state = 0;
+    CharSelectIconAnims[0].state = 0;
+    CharSelectCursorCharAnim.state = 0;
+    CustomColorSwatchAnims[0].state = 0;
     MultiplayerCustomColorTaken[0][0] = 0;
     MultiplayerCharSelectStatBarsShown[0][0] = 0;
     JetSkisMenuSnapshot[0].gravityY = 0.0f;
-    lbl_80631AC8[0].state = 0;
-    lbl_80631BE0[0].state = 0;
-    lbl_80631CF8.state = 0;
+    CourseIconAnims[0].state = 0;
+    WeatherIconAnims[0].state = 0;
+    CourseTitleAnim.state = 0;
     CourseVariantUnlocked[0][0] = 0;
     ChampionshipCourseRank[0] = 0;
-    lbl_80631DFC[0] = 0;
+    ChampionshipRaceCourse[0] = 0;
     DirectionRepeatTimers[0][0] = 0;
     AudioSettingsSpeakerPulse[0] = 0.0f;
-    lbl_80631E60.dummy[0] = 0;
+    RumbleRippleTexObj.dummy[0] = 0;
 }
 
 // Draws the colored band at the top of the screen, colored by game mode; alpha is the low byte.
@@ -730,13 +730,13 @@ s32 SwitchToNextMenu(void) {
 
     MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuTransitionOpacityR.a = 255;
     if (WentForwardBackwardInMenus == 1) {
-        if (lbl_8069170C != 0) {
+        if (CharCourseSlideTransition != 0) {
             MenuTransitionState = 8;
         } else {
             MenuTransitionState = 0;
         }
     } else if (WentForwardBackwardInMenus == 2) {
-        if (lbl_8069170C != 0) {
+        if (CharCourseSlideTransition != 0) {
             MenuTransitionState = 8;
         } else {
             MenuTransitionState = 0;
@@ -929,8 +929,8 @@ void DrawMaskedFrameBufCopy(s32 x, s32 y) {
     GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_TEXA, GX_CA_APREV, GX_CA_ZERO);
     GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-    GXLoadTexObj(&lbl_8062D0C4, GX_TEXMAP0);
-    GXLoadTexObj(&lbl_8062D0E4, GX_TEXMAP1);
+    GXLoadTexObj(&FrameBufCopyTexObj, GX_TEXMAP0);
+    GXLoadTexObj(&MaskTexObj, GX_TEXMAP1);
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX1, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
@@ -1230,15 +1230,15 @@ void GoToMainMenu(void) {
         MultiplayerPortDroppedOut[3] = 0;
     IsExhibition = 0;
     for (i = 0; i < 4; i++) {
-        lbl_80691784[i] = i;
+        MultiplayerPickedCharacter[i] = i;
         for (j = 0; j < 8; j++) {
             MultiplayerCustomColorIdx[i][j] = 0;
             MultiplayerLooseTight[i][j] = 5;
             MultiplayerAccelSpeed[i][j] = 5;
         }
     }
-    lbl_80691812 = 0;
-    lbl_80691796 = 120;
+    MenuEnteredFromPause = 0;
+    MainMenuEmblemAlpha = 120;
     if (CurrentMenuSpritePtr != NULL) {
         FreeSprite(&CurrentMenuSpritePtr, -1);
     }
@@ -1263,7 +1263,7 @@ void GoToMainMenu(void) {
         ResetGameDataToDefaults();
         GameKind.kind = 6;
     }
-    MenuItemsHighlightInit(lbl_8062D1B8, 7, GameKind.kind);
+    MenuItemsHighlightInit(GameModeItemAnims, 7, GameKind.kind);
 }
 
 void ExitMainMenu(void) {
@@ -1274,7 +1274,7 @@ void ExitMainMenu(void) {
 }
 
 // Sets up the submenu of the selected game mode: its items, which of them are enabled, and the selection.
-// lbl_80691716 is the number of items.
+// SubmenuItemCount is the number of items.
 void ConfigureGameModeMenu(void) {
     OSCheckHeap(MainHeap);
     MainMenuSubmenuFadeAlpha = 0;
@@ -1290,7 +1290,7 @@ void ConfigureGameModeMenu(void) {
     case 0:
         GameKind.numPlayers = 1;
         GameKind.numCharacters = 8;
-        lbl_80691716 = 4;
+        SubmenuItemCount = 4;
         if (DolphinParkCleared == 0) {
             MainMenuSubmenuItemEnabled[0] = 1;
             SubmenuSelection = 0;
@@ -1314,7 +1314,7 @@ void ConfigureGameModeMenu(void) {
     case 2:
         GameKind.numPlayers = 1;
         GameKind.numCharacters = 1;
-        lbl_80691716 = 3;
+        SubmenuItemCount = 3;
         if (DolphinParkCleared == 0) {
             MainMenuSubmenuItemEnabled[0] = 1;
             SubmenuSelection = 0;
@@ -1335,7 +1335,7 @@ void ConfigureGameModeMenu(void) {
     case 1:
         GameKind.numPlayers = 1;
         GameKind.numCharacters = 1;
-        lbl_80691716 = 3;
+        SubmenuItemCount = 3;
         if (DolphinParkCleared == 0) {
             MainMenuSubmenuItemEnabled[0] = 1;
             SubmenuSelection = 0;
@@ -1354,7 +1354,7 @@ void ConfigureGameModeMenu(void) {
         }
         break;
     case 3:
-        lbl_80691716 = 4;
+        SubmenuItemCount = 4;
         if (DolphinParkCleared == 0) {
             MainMenuSubmenuItemEnabled[0] = 1;
             MainMenuSubmenuItemEnabled[3] = 1;
@@ -1382,14 +1382,14 @@ void ConfigureGameModeMenu(void) {
     case 5:
         GameKind.numPlayers = 1;
         GameKind.numCharacters = 1;
-        lbl_80691716 = 2;
+        SubmenuItemCount = 2;
         MainMenuSubmenuItemEnabled[0] = 1;
         MainMenuSubmenuItemEnabled[1] = 1;
         SubmenuSelection = 0;
         break;
     case 6:
         if (PasswordOptionUnlocked == 1) {
-            lbl_80691716 = 6;
+            SubmenuItemCount = 6;
             MainMenuSubmenuItemEnabled[0] = 1;
             MainMenuSubmenuItemEnabled[1] = 1;
             MainMenuSubmenuItemEnabled[2] = 1;
@@ -1397,7 +1397,7 @@ void ConfigureGameModeMenu(void) {
             MainMenuSubmenuItemEnabled[4] = 1;
             MainMenuSubmenuItemEnabled[5] = 1;
         } else {
-            lbl_80691716 = 5;
+            SubmenuItemCount = 5;
             MainMenuSubmenuItemEnabled[0] = 1;
             MainMenuSubmenuItemEnabled[1] = 1;
             MainMenuSubmenuItemEnabled[2] = 1;
@@ -1430,8 +1430,8 @@ void MainMenuGameModeSelectUpdate(void) {
         MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
         MenuArrowTransparencyVal = 0.0f;
     } else if (MenuTransitionState == 2) {
-        lbl_8069173C--;
-        if (lbl_8069173C == 0) {
+        MenuExitDelay--;
+        if (MenuExitDelay == 0) {
             MenuTransitionState = 4;
             WentForwardBackwardInMenus = 1;
         }
@@ -1471,7 +1471,7 @@ void MainMenuGameModeSelectUpdate(void) {
                 }
             } else if (GameKind.kind == 5) {
                 PlaySfx(0xD6, 0x7F, 0x40);
-                lbl_8069173C = 1;
+                MenuExitDelay = 1;
                 MenuTransitionState = 2;
                 LoadMenuTPL(&NextMenuSpritePtr, "MENU1CHR.TPL");
             } else if (GameKind.kind == 6) {
@@ -1479,20 +1479,20 @@ void MainMenuGameModeSelectUpdate(void) {
                 MainMenuSubmenuOpen = 1;
             } else if (GameKind.kind == 4) {
                 PlaySfx(0xD6, 0x7F, 0x40);
-                lbl_8069173C = 1;
+                MenuExitDelay = 1;
                 MenuTransitionState = 2;
                 LoadMenuTPL(&NextMenuSpritePtr, "MENU1CHR.TPL");
             } else {
                 PlaySfx(0x18, 0x7F, 0x40);
                 MainMenuSubmenuOpen = 1;
             }
-            MenuItemsHighlightInit(lbl_8062D1B8, 7, GameKind.kind);
+            MenuItemsHighlightInit(GameModeItemAnims, 7, GameKind.kind);
             return;
         }
         if (MainMenuSubmenuSlideX == 0 && MainMenuSubmenuOpen == 0 &&
             (ButtonDownBitfield[0] & (PAD_BUTTON_DOWN | PAD_BUTTON_UP))) {
             SavedGameStateTimer = GameStateTimer;
-            lbl_8069171E = 1;
+            MenuShakeWaterPending = 1;
             if (ButtonDownBitfield[0] & PAD_BUTTON_DOWN) {
                 if (++GameKind.kind >= 7) {
                     GameKind.kind = 0;
@@ -1503,7 +1503,7 @@ void MainMenuGameModeSelectUpdate(void) {
                 }
             }
         }
-        MenuItemsHighlightUpdate(lbl_8062D1B8, 7, GameKind.kind, 0x1A);
+        MenuItemsHighlightUpdate(GameModeItemAnims, 7, GameKind.kind, 0x1A);
         ResetControllerAssignments();
     }
 }
@@ -1618,12 +1618,12 @@ void MainMenuMoveSubmenuSelection(s16 dir) {
 
     prev = SubmenuSelection;
     SubmenuSelection += dir;
-    SubmenuSelection = SubmenuSelection < 0 ? lbl_80691716 - 1 : SubmenuSelection;
-    SubmenuSelection = SubmenuSelection >= lbl_80691716 ? 0 : SubmenuSelection;
+    SubmenuSelection = SubmenuSelection < 0 ? SubmenuItemCount - 1 : SubmenuSelection;
+    SubmenuSelection = SubmenuSelection >= SubmenuItemCount ? 0 : SubmenuSelection;
     while (!MainMenuSubmenuItemEnabled[SubmenuSelection]) {
         SubmenuSelection += dir;
-        SubmenuSelection = SubmenuSelection < 0 ? lbl_80691716 - 1 : SubmenuSelection;
-        SubmenuSelection = SubmenuSelection >= lbl_80691716 ? 0 : SubmenuSelection;
+        SubmenuSelection = SubmenuSelection < 0 ? SubmenuItemCount - 1 : SubmenuSelection;
+        SubmenuSelection = SubmenuSelection >= SubmenuItemCount ? 0 : SubmenuSelection;
         if (SubmenuSelection == prev) {
             SubmenuSelection = prev;
             break;
@@ -1657,8 +1657,8 @@ void MainMenuSubmenuUpdate(void) {
         MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
         MenuArrowTransparencyVal = 0.0f;
     } else if (MenuTransitionState == 2) {
-        lbl_8069173C--;
-        if (lbl_8069173C == 0) {
+        MenuExitDelay--;
+        if (MenuExitDelay == 0) {
             MenuTransitionState = 4;
             WentForwardBackwardInMenus = 1;
         }
@@ -1733,7 +1733,7 @@ void MainMenuSubmenuUpdate(void) {
         }
         if ((ButtonDownBitfield[0] & PAD_BUTTON_A) && MainMenuSubmenuSlideX == 293) {
             PlaySfx(0xD6, 0x7F, 0x40);
-            lbl_8069173C = 1;
+            MenuExitDelay = 1;
             MenuTransitionState = 2;
             MainMenuApplySubmenuSelection();
             return;
@@ -1741,7 +1741,7 @@ void MainMenuSubmenuUpdate(void) {
         if ((ButtonDownBitfield[0] & PAD_BUTTON_B) && MainMenuSubmenuSlideX == 293) {
             PlaySfx(0x17, 0x7F, 0x40);
             MainMenuSubmenuOpen = 0;
-            MenuItemsHighlightInit(lbl_8062D1B8, 7, GameKind.kind);
+            MenuItemsHighlightInit(GameModeItemAnims, 7, GameKind.kind);
             SavedGameStateTimer = GameStateTimer;
             return;
         }
@@ -1749,7 +1749,7 @@ void MainMenuSubmenuUpdate(void) {
             (ButtonPressedBitfield[0] & PAD_BUTTON_X) && (ButtonPressedBitfield[0] & PAD_TRIGGER_Z) &&
             GameKind.kind == 6 && MainMenuSubmenuSlideX == 293) {
             PlaySfx(0xCC, 0x7F, 0x40);
-            lbl_80691716 = 6;
+            SubmenuItemCount = 6;
             MainMenuSubmenuItemEnabled[0] = 1;
             MainMenuSubmenuItemEnabled[1] = 1;
             MainMenuSubmenuItemEnabled[2] = 1;
@@ -1769,7 +1769,7 @@ void MainMenuSubmenuUpdate(void) {
                 MainMenuMoveSubmenuSelection(-1);
             }
         }
-        MenuItemsHighlightUpdate(lbl_8062D1B8, 7, GameKind.kind, 0x1A);
+        MenuItemsHighlightUpdate(GameModeItemAnims, 7, GameKind.kind, 0x1A);
     }
 }
 
@@ -1787,31 +1787,31 @@ void MainMenuGameModeListDraw(void) {
 
     CurrentMenuSpritePtr->alpha = 120;
     for (i = 0; i < 7; i++) {
-        if (lbl_8062D1B8[i].state != 0) {
+        if (GameModeItemAnims[i].state != 0) {
             CurrentMenuSpritePtr->descriptor = MainMenuModeIconDescriptors[i];
-            DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 303, MainMenuModeIconY[i], lbl_8062D1B8[i].progress,
-                                    0.9f * lbl_8062D1B8[i].value);
+            DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 303, MainMenuModeIconY[i], GameModeItemAnims[i].progress,
+                                    0.9f * GameModeItemAnims[i].value);
             CurrentMenuSpritePtr->descriptor = MainMenuModeNameDescriptors[i];
-            DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 353, MainMenuModeNameY[i], lbl_8062D1B8[i].progress,
-                                    lbl_8062D1B8[i].value);
+            DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 353, MainMenuModeNameY[i], GameModeItemAnims[i].progress,
+                                    GameModeItemAnims[i].value);
         }
     }
     CurrentMenuSpritePtr->alpha = 255;
     for (i = 0; i < 7; i++) {
-        if (lbl_8062D1B8[i].state == 0) {
+        if (GameModeItemAnims[i].state == 0) {
             CurrentMenuSpritePtr->descriptor = MainMenuModeIconDescriptors[i];
             DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 303 - MainMenuSubmenuSlideX, MainMenuModeIconY[i],
-                                    lbl_8062D1B8[i].progress, lbl_8062D1B8[i].value);
+                                    GameModeItemAnims[i].progress, GameModeItemAnims[i].value);
             CurrentMenuSpritePtr->descriptor = MainMenuModeNameDescriptors[i];
             DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 375 - MainMenuSubmenuSlideX, MainMenuModeNameY[i],
-                                    lbl_8062D1B8[i].progress, lbl_8062D1B8[i].value);
-            if (lbl_8062D1B8[i].shakeWaterPending != 0) {
+                                    GameModeItemAnims[i].progress, GameModeItemAnims[i].value);
+            if (GameModeItemAnims[i].shakeWaterPending != 0) {
                 if (i < 5) {
                     ShakeWaveBGWater(336, MainMenuModeIconY[i] + 33, 33, 100);
                 } else {
                     ShakeWaveBGWater(336, MainMenuModeIconY[i] + 33, 22, 100);
                 }
-                lbl_8062D1B8[i].shakeWaterPending = 0;
+                GameModeItemAnims[i].shakeWaterPending = 0;
                 WaveBG_AddRippleRect(383, MainMenuModeIconY[i] + 32, 250, 15, 100);
             }
             if (MainMenuSubmenuSlideX > 0 && MainMenuSubmenuSlideX < 293) {
@@ -1924,7 +1924,7 @@ void MainMenuSubmenuDraw(void) {
         }
         break;
     case 6:
-        y = MainMenuModeIconY[6] - (lbl_80691716 - 1) * 30 - 15;
+        y = MainMenuModeIconY[6] - (SubmenuItemCount - 1) * 30 - 15;
         if (PasswordOptionUnlocked == 1) {
             for (i = 0; i < 6; i++, y += 30) {
                 if (MainMenuSubmenuItemEnabled[i] == 0) {
@@ -1974,13 +1974,13 @@ void MainMenuDraw(void) {
     DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 23.0f);
     CurrentMenuSpritePtr->descriptor = 0x21;
     if (MainMenuSubmenuSlideX >= 200) {
-        lbl_80691796 -= 10;
-        lbl_80691796 = lbl_80691796 < 0 ? 0 : lbl_80691796;
+        MainMenuEmblemAlpha -= 10;
+        MainMenuEmblemAlpha = MainMenuEmblemAlpha < 0 ? 0 : MainMenuEmblemAlpha;
     } else if (MainMenuSubmenuSlideX == 0) {
-        lbl_80691796 += 10;
-        lbl_80691796 = lbl_80691796 > 120 ? 120 : lbl_80691796;
+        MainMenuEmblemAlpha += 10;
+        MainMenuEmblemAlpha = MainMenuEmblemAlpha > 120 ? 120 : MainMenuEmblemAlpha;
     }
-    CurrentMenuSpritePtr->alpha = lbl_80691796;
+    CurrentMenuSpritePtr->alpha = MainMenuEmblemAlpha;
     DrawSpriteOnWater(CurrentMenuSpritePtr, 0x22, 0x90, 1.0f);
     CurrentMenuSpritePtr->alpha = 0xFF;
     MainMenuGameModeListDraw();
@@ -2031,34 +2031,34 @@ void GoToCharacterSelectMenu(void) {
     }
     BackMenu = 0;
     SavedGameStateTimer = GameStateTimer;
-    lbl_8069171E = 0;
+    MenuShakeWaterPending = 0;
     StopTHPVideoAndFree();
     MenuMovieState = 0;
     MenuTransitionOpacityR.a = 0;
-    lbl_80691DBE = 0;
-    lbl_80691DC0[0] = 0;
-    lbl_80690A34 = 0xFF;
-    lbl_806917A6 = JetSkis[0].character;
+    MenuJetSkiPickAnimStarted = 0;
+    MenuJetSkiPickAnimRequested[0] = 0;
+    MenuMovieDimAlpha = 0xFF;
+    CharSelectCursor = JetSkis[0].character;
     JetSkis[0].customColorIdx = CustomColorIdxPerCharArray[JetSkis[0].character];
     JetSkis[0].accelSpeed = AccelSpeedPerCharArray[JetSkis[0].character];
     JetSkis[0].looseTight = LooseTightPerCharArray[JetSkis[0].character];
     LoadMenuJetSkiIfNeeded();
     MenuJetSkiAlpha = MenuFadeInOutVar;
-    lbl_80691760 = 15;
+    CharSelectMusicDelay = 15;
     if (GetPlayingMusicFileIdx() < 0x10) {
         FadeOutMusic(15);
     }
     ResetTopSpeedPoints();
-    MenuItemsHighlightInit(lbl_8062D27C, 8, JetSkis[0].character);
-    if (lbl_8069170C == 0) {
-        MenuItemsHighlightInit(&lbl_8062D35C, 1, JetSkis[0].character);
-        lbl_8062D35C.unk16 = JetSkis[0].character;
-        lbl_8062D35C.progress = 0.0f;
-        lbl_8062D35C.value = 1.0f;
-        lbl_8062D35C.state = 0;
+    MenuItemsHighlightInit(CharSelectIconAnims, 8, JetSkis[0].character);
+    if (CharCourseSlideTransition == 0) {
+        MenuItemsHighlightInit(&CharSelectCursorCharAnim, 1, JetSkis[0].character);
+        CharSelectCursorCharAnim.unk16 = JetSkis[0].character;
+        CharSelectCursorCharAnim.progress = 0.0f;
+        CharSelectCursorCharAnim.value = 1.0f;
+        CharSelectCursorCharAnim.state = 0;
     } else {
-        MenuItemsHighlightInit(&lbl_8062D35C, 1, JetSkis[0].character);
-        lbl_8062D35C.state = 3;
+        MenuItemsHighlightInit(&CharSelectCursorCharAnim, 1, JetSkis[0].character);
+        CharSelectCursorCharAnim.state = 3;
     }
 }
 
@@ -2106,7 +2106,7 @@ void CharacterSelectUpdate(void) {
             }
             MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
             MenuArrowTransparencyVal = 0.0f;
-            MenuItemsTransitionInUpdateMaybe(lbl_8062D27C, 8, lbl_806917A6);
+            MenuItemsTransitionInUpdateMaybe(CharSelectIconAnims, 8, CharSelectCursor);
             MenuJetSkiAlpha = 255;
         }
     } else if (MenuTransitionState == 4) {
@@ -2126,7 +2126,7 @@ void CharacterSelectUpdate(void) {
             }
             MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
             MenuArrowTransparencyVal = 0.0f;
-            MenuItemsTransitionOutUpdateMaybe(lbl_8062D27C, 8, lbl_806917A6);
+            MenuItemsTransitionOutUpdateMaybe(CharSelectIconAnims, 8, CharSelectCursor);
         } else {
             MenuFadeInOutVar -= 10;
             if (MenuFadeInOutVar <= 0) {
@@ -2156,7 +2156,7 @@ void CharacterSelectUpdate(void) {
         }
         MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
         MenuArrowTransparencyVal = 0.0f;
-        MenuItemsTransitionInUpdateMaybe(lbl_8062D27C, 8, lbl_806917A6);
+        MenuItemsTransitionInUpdateMaybe(CharSelectIconAnims, 8, CharSelectCursor);
         MenuJetSkiAlpha = MenuFadeInOutVar;
         SavedGameStateTimer = GameStateTimer;
     } else if (MenuTransitionState == 9) {
@@ -2175,26 +2175,26 @@ void CharacterSelectUpdate(void) {
         }
         MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
         MenuArrowTransparencyVal = 0.0f;
-        MenuItemsTransitionOutUpdateMaybe(lbl_8062D27C, 8, lbl_806917A6);
+        MenuItemsTransitionOutUpdateMaybe(CharSelectIconAnims, 8, CharSelectCursor);
         if (InCharacterCustomizeScreen == 0) {
             MenuJetSkiAlpha = MenuFadeInOutVar;
         }
     } else if (MenuTransitionState == 2) {
-        lbl_8069173C = lbl_8069173C > 0 ? lbl_8069173C - 1 : 0;
+        MenuExitDelay = MenuExitDelay > 0 ? MenuExitDelay - 1 : 0;
         MenuMovieFadeUpdate();
-        if ((lbl_8069173C == 0 && (MenuMovieState == 9 || MenuMovieState == 0) && lbl_80691DBE != 0) ||
+        if ((MenuExitDelay == 0 && (MenuMovieState == 9 || MenuMovieState == 0) && MenuJetSkiPickAnimStarted != 0) ||
             InCharacterCustomizeScreen != 0) {
-            if (GameKind.kind == 3 || GameKind.kind == 5 || lbl_80691812 != 0) {
+            if (GameKind.kind == 3 || GameKind.kind == 5 || MenuEnteredFromPause != 0) {
                 WentForwardBackwardInMenus = 1;
                 MenuTransitionState = 4;
-                lbl_8069170C = 0;
+                CharCourseSlideTransition = 0;
             } else {
                 WentForwardBackwardInMenus = 1;
                 MenuTransitionState = 9;
                 CharToCourseTransitionVal = 0.0f;
-                lbl_80691708 = 0;
-                lbl_8069170A = 1;
-                lbl_8069170C = InCharacterCustomizeScreen == 1 ? 0 : 1;
+                CourseFrameSlideIdx = 0;
+                CourseFrameSlideStep = 1;
+                CharCourseSlideTransition = InCharacterCustomizeScreen == 1 ? 0 : 1;
             }
         }
     } else if (MenuTransitionState == 5 || MenuTransitionState == 10) {
@@ -2206,7 +2206,7 @@ void CharacterSelectUpdate(void) {
             GameStateAfterTransition = GameKind.kind == 5 ? 14 : 5;
             FadeOutMusic(15);
             MenuTransitionState = 7;
-        } else if (InCharacterCustomizeScreen == 0 && lbl_80691812 != 0) {
+        } else if (InCharacterCustomizeScreen == 0 && MenuEnteredFromPause != 0) {
             JetSkis[0].committedCharacter = JetSkis[0].character;
             AssignCpuCharacters(1);
             NextMenu = -1;
@@ -2237,8 +2237,8 @@ void CharacterSelectUpdate(void) {
         PlayMusicStream(1, -1, 0, 1);
     } else {
         MenuArrowBlinkUpdate();
-        MenuJetSkiAlpha = 255.0f * (1.0f - lbl_8062D35C.progress);
-        if ((ButtonDownBitfield[0] & PAD_BUTTON_A) && lbl_8062D35C.state == 0 && lbl_806917A6 == JetSkis[0].character) {
+        MenuJetSkiAlpha = 255.0f * (1.0f - CharSelectCursorCharAnim.progress);
+        if ((ButtonDownBitfield[0] & PAD_BUTTON_A) && CharSelectCursorCharAnim.state == 0 && CharSelectCursor == JetSkis[0].character) {
             music = JetSkis[0].character + 16;
             if (music != GetPlayingMusicFileIdx()) {
                 FadeOutMusic(10);
@@ -2258,9 +2258,9 @@ void CharacterSelectUpdate(void) {
             }
             MenuTransitionState = 2;
             InCharacterCustomizeScreen = 0;
-            lbl_8069171E = 1;
+            MenuShakeWaterPending = 1;
             MenuFadeInOutVar = 255;
-            lbl_80691DC0[0] = 1;
+            MenuJetSkiPickAnimRequested[0] = 1;
             if (PasswordAcceptedOrDolphinMode != 0 && GameKind.kind != 0 && GameKind.kind != 4) {
             PlaySfx(204, 127, 64);
             FadeOutMusic(15);
@@ -2275,7 +2275,7 @@ void CharacterSelectUpdate(void) {
             return;
             }
             if (GameKind.kind != 5) {
-                if (lbl_80691812 != 0) {
+                if (MenuEnteredFromPause != 0) {
                 PlaySfx(204, 127, 64);
                 FadeOutMusic(10);
                 JetSkis[0].committedCharacter = JetSkis[0].character;
@@ -2295,7 +2295,7 @@ void CharacterSelectUpdate(void) {
             PlaySfx(204, 127, 64);
             return;
         }
-        if ((ButtonDownBitfield[0] & PAD_BUTTON_B) && lbl_8062D35C.state == 0 && lbl_806917A6 == JetSkis[0].character) {
+        if ((ButtonDownBitfield[0] & PAD_BUTTON_B) && CharSelectCursorCharAnim.state == 0 && CharSelectCursor == JetSkis[0].character) {
             PlaySfx(23, 127, 64);
             if (GetPlayingMusicFileIdx() >= 16) {
                 FadeOutMusic(10);
@@ -2303,21 +2303,21 @@ void CharacterSelectUpdate(void) {
             InCharacterCustomizeScreen = 0;
             MenuTransitionState = 4;
             WentForwardBackwardInMenus = 2;
-            lbl_8069170C = 0;
+            CharCourseSlideTransition = 0;
             MenuFadeInOutVar = 255;
             LoadMenuTPL(&NextMenuSpritePtr, "MENUMODE.TPL");
             return;
         }
-        if ((ButtonDownBitfield[0] & PAD_TRIGGER_Z) && lbl_8062D35C.state == 0 && lbl_806917A6 == JetSkis[0].character) {
+        if ((ButtonDownBitfield[0] & PAD_TRIGGER_Z) && CharSelectCursorCharAnim.state == 0 && CharSelectCursor == JetSkis[0].character) {
             music = JetSkis[0].character + 16;
             if (music != GetPlayingMusicFileIdx()) {
                 FadeOutMusic(10);
             }
             PlayMusicStream(music, -1, 0, 1);
             PlaySfx(24, 127, 64);
-            lbl_8069173C = 1;
+            MenuExitDelay = 1;
             MenuTransitionState = 2;
-            lbl_8069171E = 1;
+            MenuShakeWaterPending = 1;
             InCharacterCustomizeScreen = 1;
             MenuFadeInOutVar = 255;
             CharToCourseTransitionVal = 0.0f;
@@ -2328,31 +2328,31 @@ void CharacterSelectUpdate(void) {
         if (ButtonDownBitfield[0] & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
             SavedGameStateTimer = GameStateTimer;
             if (ButtonDownBitfield[0] & PAD_BUTTON_RIGHT) {
-                lbl_8069171E = 1;
-                if (lbl_806917A6 == JetSkis[0].character) {
-                    lbl_806917A6 = JetSkis[0].character + 1;
-                    lbl_806917A6 = lbl_806917A6 > 7 ? 0 : lbl_806917A6;
+                MenuShakeWaterPending = 1;
+                if (CharSelectCursor == JetSkis[0].character) {
+                    CharSelectCursor = JetSkis[0].character + 1;
+                    CharSelectCursor = CharSelectCursor > 7 ? 0 : CharSelectCursor;
                 } else {
-                    lbl_8062D27C[lbl_806917A6].state = 4;
-                    lbl_8062D27C[lbl_806917A6].speed = 0.4f;
-                    lbl_806917A6++;
-                    lbl_806917A6 = lbl_806917A6 > 7 ? 0 : lbl_806917A6;
+                    CharSelectIconAnims[CharSelectCursor].state = 4;
+                    CharSelectIconAnims[CharSelectCursor].speed = 0.4f;
+                    CharSelectCursor++;
+                    CharSelectCursor = CharSelectCursor > 7 ? 0 : CharSelectCursor;
                 }
             } else if (ButtonDownBitfield[0] & PAD_BUTTON_LEFT) {
-                lbl_8069171E = 1;
-                if (lbl_806917A6 == JetSkis[0].character) {
-                    lbl_806917A6 = JetSkis[0].character - 1;
-                    lbl_806917A6 = lbl_806917A6 < 0 ? 7 : lbl_806917A6;
+                MenuShakeWaterPending = 1;
+                if (CharSelectCursor == JetSkis[0].character) {
+                    CharSelectCursor = JetSkis[0].character - 1;
+                    CharSelectCursor = CharSelectCursor < 0 ? 7 : CharSelectCursor;
                 } else {
-                    lbl_8062D27C[lbl_806917A6].state = 4;
-                    lbl_8062D27C[lbl_806917A6].speed = 0.4f;
-                    lbl_806917A6--;
-                    lbl_806917A6 = lbl_806917A6 < 0 ? 7 : lbl_806917A6;
+                    CharSelectIconAnims[CharSelectCursor].state = 4;
+                    CharSelectIconAnims[CharSelectCursor].speed = 0.4f;
+                    CharSelectCursor--;
+                    CharSelectCursor = CharSelectCursor < 0 ? 7 : CharSelectCursor;
                 }
             }
-        } else if (lbl_80691760 > 0 && JetSkis[0].character == lbl_806917A6 && lbl_8062D35C.state == 0) {
-            lbl_80691760--;
-            if (lbl_80691760 == 0) {
+        } else if (CharSelectMusicDelay > 0 && JetSkis[0].character == CharSelectCursor && CharSelectCursorCharAnim.state == 0) {
+            CharSelectMusicDelay--;
+            if (CharSelectMusicDelay == 0) {
                 music = JetSkis[0].character + 16;
                 if (music != GetPlayingMusicFileIdx()) {
                     FadeOutMusic(10);
@@ -2360,15 +2360,15 @@ void CharacterSelectUpdate(void) {
                 PlayMusicStream(music, -1, 0, 1);
             }
         }
-        if (lbl_806917A6 != JetSkis[0].character && lbl_8062D35C.state == 0) {
+        if (CharSelectCursor != JetSkis[0].character && CharSelectCursorCharAnim.state == 0) {
             FadeOutMusic(15);
-            lbl_80691760 = 15;
-            lbl_8062D35C.state = 4;
-            lbl_8062D35C.progress = 0.0f;
-            lbl_8062D35C.speed = 0.2f;
+            CharSelectMusicDelay = 15;
+            CharSelectCursorCharAnim.state = 4;
+            CharSelectCursorCharAnim.progress = 0.0f;
+            CharSelectCursorCharAnim.speed = 0.2f;
         }
         if (MenuJetSkiAlpha == 0) {
-            JetSkis[0].character = lbl_806917A6;
+            JetSkis[0].character = CharSelectCursor;
             JetSkis[0].customColorIdx = CustomColorIdxPerCharArray[JetSkis[0].character];
             JetSkis[0].accelSpeed = AccelSpeedPerCharArray[JetSkis[0].character];
             JetSkis[0].looseTight = LooseTightPerCharArray[JetSkis[0].character];
@@ -2382,7 +2382,7 @@ void CharacterSelectUpdate(void) {
             StartTHPMoviePlayback();
             THPMovieUpdate();
         }
-        MenuItemsHighlightUpdate(lbl_8062D27C, 8, lbl_806917A6, 26);
+        MenuItemsHighlightUpdate(CharSelectIconAnims, 8, CharSelectCursor, 26);
         MenuMovieFadeUpdate();
     }
 }
@@ -2394,25 +2394,25 @@ void DrawCharacterSelectIconRow(void) {
     x = 70;
     CurrentMenuSpritePtr->alpha = 120;
     for (i = 0; i < 8; i++) {
-        if (lbl_8062D27C[i].state != 0) {
+        if (CharSelectIconAnims[i].state != 0) {
             CurrentMenuSpritePtr->descriptor = 16;
-            DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x, 369, lbl_8062D27C[i].progress, lbl_8062D27C[i].value);
+            DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x, 369, CharSelectIconAnims[i].progress, CharSelectIconAnims[i].value);
             CurrentMenuSpritePtr->descriptor = lbl_80172DBC[i];
-            DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x, 369, lbl_8062D27C[i].progress, lbl_8062D27C[i].value);
+            DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x, 369, CharSelectIconAnims[i].progress, CharSelectIconAnims[i].value);
         }
         x += 60;
     }
     x = 70;
     CurrentMenuSpritePtr->alpha = 255;
     for (i = 0; i < 8; i++) {
-        if (lbl_8062D27C[i].state == 0) {
+        if (CharSelectIconAnims[i].state == 0) {
             CurrentMenuSpritePtr->descriptor = 16;
-            DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x, 369, lbl_8062D27C[i].progress, lbl_8062D27C[i].value);
+            DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x, 369, CharSelectIconAnims[i].progress, CharSelectIconAnims[i].value);
             CurrentMenuSpritePtr->descriptor = lbl_80172DBC[i];
-            DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x, 369, lbl_8062D27C[i].progress, lbl_8062D27C[i].value);
-            if (lbl_8062D27C[i].shakeWaterPending) {
+            DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x, 369, CharSelectIconAnims[i].progress, CharSelectIconAnims[i].value);
+            if (CharSelectIconAnims[i].shakeWaterPending) {
                 ShakeWaveBGWater(x + 35, 404, 45, 100);
-                lbl_8062D27C[i].shakeWaterPending = 0;
+                CharSelectIconAnims[i].shakeWaterPending = 0;
             }
         }
         x += 60;
@@ -2427,12 +2427,12 @@ void DrawCharacterSelectIconRowDimmed(void) {
     CurrentMenuSpritePtr->alpha = 120;
     for (i = 0; i < 8; i++) {
         CurrentMenuSpritePtr->descriptor = 16;
-        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x, 369, lbl_8062D27C[i].progress, lbl_8062D27C[i].value);
+        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x, 369, CharSelectIconAnims[i].progress, CharSelectIconAnims[i].value);
         CurrentMenuSpritePtr->descriptor = lbl_80172DBC[i];
-        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x, 369, lbl_8062D27C[i].progress, lbl_8062D27C[i].value);
-        if (lbl_8062D27C[i].shakeWaterPending) {
+        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x, 369, CharSelectIconAnims[i].progress, CharSelectIconAnims[i].value);
+        if (CharSelectIconAnims[i].shakeWaterPending) {
             ShakeWaveBGWater(x + 35, 404, 45, 100);
-            lbl_8062D27C[i].shakeWaterPending = 0;
+            CharSelectIconAnims[i].shakeWaterPending = 0;
         }
         x += 60;
     }
@@ -2443,60 +2443,60 @@ void DrawCharacterSelectIconRowDimmed(void) {
 void DrawCharacterSelectCursorCharSprite(void) {
     f32 t;
 
-    switch (lbl_8062D35C.state) {
+    switch (CharSelectCursorCharAnim.state) {
     case 0:
-        if (lbl_8062D35C.unk16 != lbl_806917A6) {
-            lbl_8062D35C.state = 1;
-            lbl_8062D35C.speed = 0.2f;
+        if (CharSelectCursorCharAnim.unk16 != CharSelectCursor) {
+            CharSelectCursorCharAnim.state = 1;
+            CharSelectCursorCharAnim.speed = 0.2f;
         }
         break;
     case 1:
-        lbl_8062D35C.progress += lbl_8062D35C.speed;
-        lbl_8062D35C.progress = lbl_8062D35C.progress > 1.0f ? 1.0f : lbl_8062D35C.progress;
-        if (1.0f == lbl_8062D35C.progress) {
-            lbl_8062D35C.state = 3;
-            lbl_8062D35C.unk16 = lbl_806917A6;
+        CharSelectCursorCharAnim.progress += CharSelectCursorCharAnim.speed;
+        CharSelectCursorCharAnim.progress = CharSelectCursorCharAnim.progress > 1.0f ? 1.0f : CharSelectCursorCharAnim.progress;
+        if (1.0f == CharSelectCursorCharAnim.progress) {
+            CharSelectCursorCharAnim.state = 3;
+            CharSelectCursorCharAnim.unk16 = CharSelectCursor;
         }
-        lbl_8062D35C.value = (1.0f - lbl_8062D35C.progress) + 0.8f * lbl_8062D35C.progress;
+        CharSelectCursorCharAnim.value = (1.0f - CharSelectCursorCharAnim.progress) + 0.8f * CharSelectCursorCharAnim.progress;
         break;
     case 4:
-        lbl_8062D35C.progress += lbl_8062D35C.speed;
-        lbl_8062D35C.progress = lbl_8062D35C.progress > 1.0f ? 1.0f : lbl_8062D35C.progress;
-        lbl_8062D35C.unk18 = 0;
-        if (1.0f == lbl_8062D35C.progress) {
-            lbl_8062D35C.state = 3;
-            lbl_8062D35C.unk16 = lbl_806917A6;
+        CharSelectCursorCharAnim.progress += CharSelectCursorCharAnim.speed;
+        CharSelectCursorCharAnim.progress = CharSelectCursorCharAnim.progress > 1.0f ? 1.0f : CharSelectCursorCharAnim.progress;
+        CharSelectCursorCharAnim.unk18 = 0;
+        if (1.0f == CharSelectCursorCharAnim.progress) {
+            CharSelectCursorCharAnim.state = 3;
+            CharSelectCursorCharAnim.unk16 = CharSelectCursor;
         }
-        lbl_8062D35C.value = (1.0f - lbl_8062D35C.progress) + 0.8f * lbl_8062D35C.progress;
+        CharSelectCursorCharAnim.value = (1.0f - CharSelectCursorCharAnim.progress) + 0.8f * CharSelectCursorCharAnim.progress;
         break;
     case 2:
-        lbl_8062D35C.value = 0.75f;
-        lbl_8062D35C.state = 3;
-        lbl_8062D35C.unk18 = 0;
+        CharSelectCursorCharAnim.value = 0.75f;
+        CharSelectCursorCharAnim.state = 3;
+        CharSelectCursorCharAnim.unk18 = 0;
         break;
     case 3:
-        lbl_8062D35C.progress -= lbl_8062D35C.speed;
-        lbl_8062D35C.progress = lbl_8062D35C.progress < 0.0f ? 0.0f : lbl_8062D35C.progress;
-        if (0.0f == lbl_8062D35C.progress) {
+        CharSelectCursorCharAnim.progress -= CharSelectCursorCharAnim.speed;
+        CharSelectCursorCharAnim.progress = CharSelectCursorCharAnim.progress < 0.0f ? 0.0f : CharSelectCursorCharAnim.progress;
+        if (0.0f == CharSelectCursorCharAnim.progress) {
             WaveBG_AddRippleRect(109, 290, 260, 60, 100);
-            lbl_8062D35C.state = 0;
-            lbl_8062D35C.value = 1.0f;
-        } else if (lbl_8062D35C.progress >= 0.25f) {
-            t = 1.818f * (lbl_8062D35C.progress - 0.2f);
-            lbl_8062D35C.value = 1.1f * (1.0f - t) + 0.85f * t;
+            CharSelectCursorCharAnim.state = 0;
+            CharSelectCursorCharAnim.value = 1.0f;
+        } else if (CharSelectCursorCharAnim.progress >= 0.25f) {
+            t = 1.818f * (CharSelectCursorCharAnim.progress - 0.2f);
+            CharSelectCursorCharAnim.value = 1.1f * (1.0f - t) + 0.85f * t;
         } else {
-            t = 1.818f * (lbl_8062D35C.progress - 0.2f);
-            lbl_8062D35C.value = (1.0f - t) + 1.1f * t;
+            t = 1.818f * (CharSelectCursorCharAnim.progress - 0.2f);
+            CharSelectCursorCharAnim.value = (1.0f - t) + 1.1f * t;
         }
         break;
     }
-    CurrentMenuSpritePtr->descriptor = lbl_80172DCC[lbl_8062D35C.unk16];
-    if (lbl_8062D35C.state != 0) {
-        lbl_8062D35C.value = lbl_8062D35C.value < 0.1f ? 0.1f : lbl_8062D35C.value;
-        CurrentMenuSpritePtr->alpha = 255.0f * lbl_8062D35C.value;
+    CurrentMenuSpritePtr->descriptor = lbl_80172DCC[CharSelectCursorCharAnim.unk16];
+    if (CharSelectCursorCharAnim.state != 0) {
+        CharSelectCursorCharAnim.value = CharSelectCursorCharAnim.value < 0.1f ? 0.1f : CharSelectCursorCharAnim.value;
+        CurrentMenuSpritePtr->alpha = 255.0f * CharSelectCursorCharAnim.value;
         CurrentMenuSpritePtr->alpha = CurrentMenuSpritePtr->alpha > 255 ? 255 : CurrentMenuSpritePtr->alpha;
     }
-    DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 109, 290, lbl_8062D35C.progress, lbl_8062D35C.value);
+    DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 109, 290, CharSelectCursorCharAnim.progress, CharSelectCursorCharAnim.value);
     CurrentMenuSpritePtr->alpha = 255;
 }
 
@@ -2532,7 +2532,7 @@ static void CopyMovieFrame(void) {
 // at the end with a folded 4-byte struct or a constant `u32 color` put them there (6 to 2), but the matching
 // course selects draw the same arrow inline, so there is no evidence for it.
 // The other code that differs from DrawCharacterSelectTransitionToCustomize is the dim of the stats: a
-// `static s32 ScaleAlpha(s32 alpha) { return (f32)(alpha * lbl_80690A34) / 255.0f; }` puts its result temp
+// `static s32 ScaleAlpha(s32 alpha) { return (f32)(alpha * MenuMovieDimAlpha) / 255.0f; }` puts its result temp
 // there too (6 to 2), but the sibling's same line only matches written out (28 masked lines with it).
 // Not the course selects' cause: their dead objects were an inlined function's named locals.
 // The last descriptor store uses r5 for r0; no arrow helper signature (x, y, descriptor) changed that.
@@ -2583,13 +2583,13 @@ void DrawCharacterSelect(void) {
     DrawCharacterSelectIconRow();
     fadeAlpha = MenuFadeAlpha;
     if (MenuMovieState != 0 && MenuMovieState != 9) {
-        lbl_80690A34 -= 10;
-        lbl_80690A34 = lbl_80690A34 < 128 ? 128 : lbl_80690A34;
+        MenuMovieDimAlpha -= 10;
+        MenuMovieDimAlpha = MenuMovieDimAlpha < 128 ? 128 : MenuMovieDimAlpha;
     } else {
-        lbl_80690A34 += 10;
-        lbl_80690A34 = lbl_80690A34 > 255 ? 255 : lbl_80690A34;
+        MenuMovieDimAlpha += 10;
+        MenuMovieDimAlpha = MenuMovieDimAlpha > 255 ? 255 : MenuMovieDimAlpha;
     }
-    MenuFadeAlpha = (f32)(fadeAlpha * lbl_80690A34) / 255.0f;
+    MenuFadeAlpha = (f32)(fadeAlpha * MenuMovieDimAlpha) / 255.0f;
     CurrentMenuSpritePtr->descriptor = 34;
     DrawSpriteUntinted(CurrentMenuSpritePtr, 89.0f, 155.0f);
     for (i = 0, y = 165; i < 5; i++, y += 23) {
@@ -2676,13 +2676,13 @@ void DrawCharacterSelectTransitionToCustomize(void) {
     if (MenuTransitionState == 1) {
         fadeAlpha = MenuFadeAlpha;
         if (MenuMovieState != 0 && MenuMovieState != 9) {
-            lbl_80690A34 -= 10;
-            lbl_80690A34 = lbl_80690A34 < 128 ? 128 : lbl_80690A34;
+            MenuMovieDimAlpha -= 10;
+            MenuMovieDimAlpha = MenuMovieDimAlpha < 128 ? 128 : MenuMovieDimAlpha;
         } else {
-            lbl_80690A34 += 10;
-            lbl_80690A34 = lbl_80690A34 > 255 ? 255 : lbl_80690A34;
+            MenuMovieDimAlpha += 10;
+            MenuMovieDimAlpha = MenuMovieDimAlpha > 255 ? 255 : MenuMovieDimAlpha;
         }
-        MenuFadeAlpha = (f32)(MenuFadeAlpha * lbl_80690A34) / 255.0f;
+        MenuFadeAlpha = (f32)(MenuFadeAlpha * MenuMovieDimAlpha) / 255.0f;
     } else {
         MenuFadeAlpha = MenuFadeInOutVar;
     }
@@ -2752,10 +2752,10 @@ void DrawCharacterSelectFadeIn(void) {
         DrawSpriteUntinted(CurrentMenuSpritePtr, 42.0f, 88.0f);
     } else {
         CurrentMenuSpritePtr->descriptor = 25;
-        DrawSpriteUntinted(CurrentMenuSpritePtr, CourseFrameSlideX[lbl_80691708], 88.0f);
-        lbl_80691708 += lbl_8069170A;
-        lbl_80691708 = lbl_80691708 < 0 ? 0 : lbl_80691708;
-        lbl_80691708 = lbl_80691708 > 19 ? 19 : lbl_80691708;
+        DrawSpriteUntinted(CurrentMenuSpritePtr, CourseFrameSlideX[CourseFrameSlideIdx], 88.0f);
+        CourseFrameSlideIdx += CourseFrameSlideStep;
+        CourseFrameSlideIdx = CourseFrameSlideIdx < 0 ? 0 : CourseFrameSlideIdx;
+        CourseFrameSlideIdx = CourseFrameSlideIdx > 19 ? 19 : CourseFrameSlideIdx;
     }
     MenuFadeAlpha = MenuFadeInOutVar;
     CurrentMenuSpritePtr->descriptor = 29;
@@ -2766,11 +2766,11 @@ void DrawCharacterSelectFadeIn(void) {
     MenuFadeAlpha = 255;
     t = CharToCourseTransitionVal - 80.0f;
     if (CharToCourseTransitionVal > 80.0f) {
-        lbl_8062D35C.progress = 0.1f * (10.0f - t);
-        lbl_8062D35C.value = 0.2f + t / 10.0f;
-        CurrentMenuSpritePtr->descriptor = lbl_80172DCC[lbl_8062D35C.unk16];
+        CharSelectCursorCharAnim.progress = 0.1f * (10.0f - t);
+        CharSelectCursorCharAnim.value = 0.2f + t / 10.0f;
+        CurrentMenuSpritePtr->descriptor = lbl_80172DCC[CharSelectCursorCharAnim.unk16];
         CurrentMenuSpritePtr->alpha = 120;
-        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 109, 290, lbl_8062D35C.progress, lbl_8062D35C.value);
+        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 109, 290, CharSelectCursorCharAnim.progress, CharSelectCursorCharAnim.value);
         CurrentMenuSpritePtr->alpha = 255;
     }
     DrawCharacterSelectIconRowDimmed();
@@ -2848,10 +2848,10 @@ void DrawCharacterSelectFadeOut(void) {
         DrawSpriteUntinted(CurrentMenuSpritePtr, 42.0f, 88.0f);
     } else {
         CurrentMenuSpritePtr->descriptor = 25;
-        DrawSpriteUntinted(CurrentMenuSpritePtr, CourseFrameSlideX[lbl_80691708], 88.0f);
-        lbl_80691708 += lbl_8069170A;
-        lbl_80691708 = lbl_80691708 < 0 ? 0 : lbl_80691708;
-        lbl_80691708 = lbl_80691708 > 19 ? 19 : lbl_80691708;
+        DrawSpriteUntinted(CurrentMenuSpritePtr, CourseFrameSlideX[CourseFrameSlideIdx], 88.0f);
+        CourseFrameSlideIdx += CourseFrameSlideStep;
+        CourseFrameSlideIdx = CourseFrameSlideIdx < 0 ? 0 : CourseFrameSlideIdx;
+        CourseFrameSlideIdx = CourseFrameSlideIdx > 19 ? 19 : CourseFrameSlideIdx;
     }
     MenuFadeAlpha = MenuFadeInOutVar;
     CurrentMenuSpritePtr->descriptor = 29;
@@ -2864,12 +2864,12 @@ void DrawCharacterSelectFadeOut(void) {
         if (CharToCourseTransitionVal == 1.0f) {
             WaveBG_AddRippleRect(109, 290, 260, 60, 100);
         }
-        lbl_8062D35C.progress = 0.1f * CharToCourseTransitionVal;
-        lbl_8062D35C.value = (10.0f - CharToCourseTransitionVal) / 10.0f;
-        CurrentMenuSpritePtr->descriptor = lbl_80172DCC[lbl_8062D35C.unk16];
-        lbl_8062D35C.value = lbl_8062D35C.value < 0.1f ? 0.1f : lbl_8062D35C.value;
-        CurrentMenuSpritePtr->alpha = 255.0f * lbl_8062D35C.value;
-        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 109, 290, lbl_8062D35C.progress, lbl_8062D35C.value);
+        CharSelectCursorCharAnim.progress = 0.1f * CharToCourseTransitionVal;
+        CharSelectCursorCharAnim.value = (10.0f - CharToCourseTransitionVal) / 10.0f;
+        CurrentMenuSpritePtr->descriptor = lbl_80172DCC[CharSelectCursorCharAnim.unk16];
+        CharSelectCursorCharAnim.value = CharSelectCursorCharAnim.value < 0.1f ? 0.1f : CharSelectCursorCharAnim.value;
+        CurrentMenuSpritePtr->alpha = 255.0f * CharSelectCursorCharAnim.value;
+        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 109, 290, CharSelectCursorCharAnim.progress, CharSelectCursorCharAnim.value);
         CurrentMenuSpritePtr->alpha = 255;
     }
     DrawCharacterSelectIconRowDimmed();
@@ -2917,13 +2917,13 @@ void GoToCharacterCustomizeMenu(void) {
     }
     RecordsTabSelectionMaybe = 0;
     SavedGameStateTimer = GameStateTimer;
-    lbl_8069171E = 0;
+    MenuShakeWaterPending = 0;
     BackMenu = 1;
     JetSkis[0].looseTight = LooseTightPerCharArray[JetSkis[0].character];
     JetSkis[0].accelSpeed = AccelSpeedPerCharArray[JetSkis[0].character];
-    lbl_80691DBE = 0;
-    lbl_80691DC0[0] = 0;
-    MenuItemsHighlightInit(lbl_8062D378, 4, JetSkis[0].customColorIdx);
+    MenuJetSkiPickAnimStarted = 0;
+    MenuJetSkiPickAnimRequested[0] = 0;
+    MenuItemsHighlightInit(CustomColorSwatchAnims, 4, JetSkis[0].customColorIdx);
     LoadMenuJetSkiIfNeeded();
 }
 
@@ -2943,7 +2943,7 @@ void CharacterCustomizeUpdate(void) {
         return;
     }
     if (MenuTransitionState == 4) {
-        if (lbl_80691DBE != 0 || WentForwardBackwardInMenus == 2) {
+        if (MenuJetSkiPickAnimStarted != 0 || WentForwardBackwardInMenus == 2) {
             if (WentForwardBackwardInMenus == 1) {
                 MenuJetSkiAlpha = MenuFadeInOutVar;
             }
@@ -2981,18 +2981,18 @@ void CharacterCustomizeUpdate(void) {
         return;
     }
     if (MenuTransitionState == 2) {
-        lbl_8069173C = lbl_8069173C > 0 ? lbl_8069173C - 1 : 0;
-        if (lbl_8069173C == 0 && lbl_80691DBE != 0) {
+        MenuExitDelay = MenuExitDelay > 0 ? MenuExitDelay - 1 : 0;
+        if (MenuExitDelay == 0 && MenuJetSkiPickAnimStarted != 0) {
             InCharacterCustomizeScreen = 0;
-            if (lbl_80691812 != 0) {
-                lbl_8069170C = 0;
+            if (MenuEnteredFromPause != 0) {
+                CharCourseSlideTransition = 0;
                 MenuTransitionState = 4;
                 WentForwardBackwardInMenus = 1;
             } else {
                 WentForwardBackwardInMenus = 1;
                 MenuTransitionState = 9;
                 CharToCourseTransitionVal = 0.0f;
-                lbl_8069170C = 1;
+                CharCourseSlideTransition = 1;
             }
         }
     } else if (MenuTransitionState == 5 || MenuTransitionState == 10) {
@@ -3015,7 +3015,7 @@ void CharacterCustomizeUpdate(void) {
             WentForwardBackwardInMenus = 2;
             MenuFadeInOutVar = 255;
             InCharacterCustomizeScreen = 1;
-            lbl_8069170C = 0;
+            CharCourseSlideTransition = 0;
             MenuTransitionOpacityR.a = 255;
             MenuMovieStartFadeOut();
             LoadMenuTPL(&NextMenuSpritePtr, "MENU1CHR.TPL");
@@ -3098,7 +3098,7 @@ void CharacterCustomizeUpdate(void) {
                 }
             }
         }
-        MenuItemsHighlightUpdate(lbl_8062D378, 4, JetSkis[0].customColorIdx, 26);
+        MenuItemsHighlightUpdate(CustomColorSwatchAnims, 4, JetSkis[0].customColorIdx, 26);
     }
 }
 
@@ -3107,33 +3107,33 @@ void DrawCustomizeColorSwatches(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if (lbl_8062D378[i].state != 0) {
+        if (CustomColorSwatchAnims[i].state != 0) {
             CurrentMenuSpritePtr->descriptor = 15;
-            DrawSpriteScaledOnWater(CurrentMenuSpritePtr, CustomColorSwatchX[i], 148, lbl_8062D378[i].progress,
-                                    lbl_8062D378[i].value);
+            DrawSpriteScaledOnWater(CurrentMenuSpritePtr, CustomColorSwatchX[i], 148, CustomColorSwatchAnims[i].progress,
+                                    CustomColorSwatchAnims[i].value);
             CurrentMenuSpritePtr->descriptor = 16;
             CurrentMenuSpritePtr->color1 = CustomColorSwatchColors[JetSkis[0].character][i];
-            DrawSpriteTintedOnWater(CurrentMenuSpritePtr, CustomColorSwatchX[i], 148, lbl_8062D378[i].progress,
-                                    lbl_8062D378[i].value);
+            DrawSpriteTintedOnWater(CurrentMenuSpritePtr, CustomColorSwatchX[i], 148, CustomColorSwatchAnims[i].progress,
+                                    CustomColorSwatchAnims[i].value);
         }
     }
     CurrentMenuSpritePtr->alpha = 255;
     for (i = 0; i < 4; i++) {
-        if (lbl_8062D378[i].state == 0) {
+        if (CustomColorSwatchAnims[i].state == 0) {
             CurrentMenuSpritePtr->descriptor = 15;
-            DrawSpriteScaledOnWater(CurrentMenuSpritePtr, CustomColorSwatchX[i], 148, lbl_8062D378[i].progress,
-                                    lbl_8062D378[i].value);
+            DrawSpriteScaledOnWater(CurrentMenuSpritePtr, CustomColorSwatchX[i], 148, CustomColorSwatchAnims[i].progress,
+                                    CustomColorSwatchAnims[i].value);
             CurrentMenuSpritePtr->descriptor = 16;
             CurrentMenuSpritePtr->color1 = CustomColorSwatchColors[JetSkis[0].character][i];
-            DrawSpriteTintedOnWater(CurrentMenuSpritePtr, CustomColorSwatchX[i], 148, lbl_8062D378[i].progress,
-                                    lbl_8062D378[i].value);
-            if (lbl_8062D378[i].shakeWaterPending != 0) {
+            DrawSpriteTintedOnWater(CurrentMenuSpritePtr, CustomColorSwatchX[i], 148, CustomColorSwatchAnims[i].progress,
+                                    CustomColorSwatchAnims[i].value);
+            if (CustomColorSwatchAnims[i].shakeWaterPending != 0) {
                 WaveBG_AddRippleCircle(CustomColorSwatchX[i] + 31, 179, 32, 100);
-                lbl_8062D378[i].shakeWaterPending = 0;
+                CustomColorSwatchAnims[i].shakeWaterPending = 0;
             } else if (RecordsTabSelectionMaybe == 0) {
-                WaveBG_AddRippleCircle(CustomColorSwatchX[i] + 31, 179, 32, 70.0f * SinTable[lbl_806917A8 & 0xFFF]);
-                lbl_8062D378[i].shakeWaterPending = 0;
-                lbl_806917A8 = (lbl_806917A8 + 128) & 0xFFF;
+                WaveBG_AddRippleCircle(CustomColorSwatchX[i] + 31, 179, 32, 70.0f * SinTable[SwatchRipplePhase & 0xFFF]);
+                CustomColorSwatchAnims[i].shakeWaterPending = 0;
+                SwatchRipplePhase = (SwatchRipplePhase + 128) & 0xFFF;
             }
         }
     }
@@ -3256,16 +3256,16 @@ void DrawCharacterCustomizeFadeOut(void) {
         value = (10.0f - CharToCourseTransitionVal) / 10.0f;
         value = value < 0.1f ? 0.1f : value;
         CurrentMenuSpritePtr->descriptor = CustomizeCharNameDescriptors[JetSkis[0].character];
-        // TODO: the alpha uses lbl_8062D35C.value, not value; a leftover from DrawCharacterSelectFadeOut?
-        CurrentMenuSpritePtr->alpha = 255.0f * lbl_8062D35C.value;
+        // TODO: the alpha uses CharSelectCursorCharAnim.value, not value; a leftover from DrawCharacterSelectFadeOut?
+        CurrentMenuSpritePtr->alpha = 255.0f * CharSelectCursorCharAnim.value;
         DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 109, 290, progress, value);
         CurrentMenuSpritePtr->alpha = 255;
     } else {
         CurrentMenuSpritePtr->descriptor = 23;
-        DrawSpriteUntinted(CurrentMenuSpritePtr, CourseFrameSlideX[lbl_80691708], 88.0f);
-        lbl_80691708 += lbl_8069170A;
-        lbl_80691708 = lbl_80691708 < 0 ? 0 : lbl_80691708;
-        lbl_80691708 = lbl_80691708 > 19 ? 19 : lbl_80691708;
+        DrawSpriteUntinted(CurrentMenuSpritePtr, CourseFrameSlideX[CourseFrameSlideIdx], 88.0f);
+        CourseFrameSlideIdx += CourseFrameSlideStep;
+        CourseFrameSlideIdx = CourseFrameSlideIdx < 0 ? 0 : CourseFrameSlideIdx;
+        CourseFrameSlideIdx = CourseFrameSlideIdx > 19 ? 19 : CourseFrameSlideIdx;
     }
     MenuFadeAlpha = MenuFadeInOutVar;
     CurrentMenuSpritePtr->descriptor = 12;
@@ -3347,7 +3347,7 @@ void GoToMultiplayerCharacterSelectMenu(void) {
     MultiplayerReadyArrowFrame[0] = MultiplayerReadyArrowFrame[1] = MultiplayerReadyArrowFrame[2] =
         MultiplayerReadyArrowFrame[2] = 0;
     for (i = 0; i < 4; i++) {
-        JetSkis[i].character = lbl_80691784[i];
+        JetSkis[i].character = MultiplayerPickedCharacter[i];
         JetSkis[i].customColorIdx = MultiplayerCustomColorIdx[i][JetSkis[i].character];
         JetSkis[i].looseTight = MultiplayerLooseTight[i][JetSkis[i].character];
         JetSkis[i].accelSpeed = MultiplayerAccelSpeed[i][JetSkis[i].character];
@@ -3414,7 +3414,7 @@ void MultiplayerCharacterSelectPickCharacter(s32 port) {
             if (++JetSkis[PlayerPadChan[port]].character > 7) {
                 JetSkis[PlayerPadChan[port]].character = 0;
             }
-            lbl_80691784[PlayerPadChan[port]] = JetSkis[PlayerPadChan[port]].character;
+            MultiplayerPickedCharacter[PlayerPadChan[port]] = JetSkis[PlayerPadChan[port]].character;
             JetSkis[PlayerPadChan[port]].customColorIdx =
                 MultiplayerCustomColorIdx[PlayerPadChan[port]][JetSkis[PlayerPadChan[port]].character];
             JetSkis[PlayerPadChan[port]].looseTight =
@@ -3425,7 +3425,7 @@ void MultiplayerCharacterSelectPickCharacter(s32 port) {
             if (--JetSkis[PlayerPadChan[port]].character < 0) {
                 JetSkis[PlayerPadChan[port]].character = 7;
             }
-            lbl_80691784[PlayerPadChan[port]] = JetSkis[PlayerPadChan[port]].character;
+            MultiplayerPickedCharacter[PlayerPadChan[port]] = JetSkis[PlayerPadChan[port]].character;
             JetSkis[PlayerPadChan[port]].customColorIdx =
                 MultiplayerCustomColorIdx[PlayerPadChan[port]][JetSkis[PlayerPadChan[port]].character];
             JetSkis[PlayerPadChan[port]].looseTight =
@@ -3626,8 +3626,8 @@ void MultiplayerCharacterSelectUpdate(void) {
         MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
         MenuArrowTransparencyVal = 0.0f;
     } else if (MenuTransitionState == 2) {
-        lbl_8069173C--;
-        if (lbl_8069173C == 0) {
+        MenuExitDelay--;
+        if (MenuExitDelay == 0) {
             MenuTransitionState = 4;
             WentForwardBackwardInMenus = 1;
         }
@@ -3666,7 +3666,7 @@ void MultiplayerCharacterSelectUpdate(void) {
                     u8 _[8];
                     s32 state[4];
 
-                    lbl_8069173C = 1;
+                    MenuExitDelay = 1;
                     MenuTransitionState = 2;
                     memcpy(JetSkisMenuSnapshot, JetSkis, sizeof(JetSkisMenuSnapshot));
                     MultiplayerCharSelectUseSnapshot = 1;
@@ -3705,7 +3705,7 @@ void MultiplayerCharacterSelectUpdate(void) {
                 MultiplayerCharSelectCountdownActive = 0;
                 return;
             }
-            lbl_8069173C = 1;
+            MenuExitDelay = 1;
             MenuTransitionState = 2;
             memcpy(JetSkisMenuSnapshot, JetSkis, sizeof(JetSkisMenuSnapshot));
             MultiplayerCharSelectUseSnapshot = 1;
@@ -3754,7 +3754,7 @@ void MultiplayerCharacterSelectUpdate(void) {
             u8 _[8];
             s32 state[4];
 
-            lbl_8069173C = 1;
+            MenuExitDelay = 1;
             MenuTransitionState = 2;
             memcpy(JetSkisMenuSnapshot, JetSkis, sizeof(JetSkisMenuSnapshot));
             MultiplayerCharSelectUseSnapshot = 1;
@@ -4145,8 +4145,8 @@ void MultiplayerPlayerCountMenuUpdate_800a55cc(void) {
         MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
         MenuArrowTransparencyVal = 0.0f;
     } else if (MenuTransitionState == 2) {
-        lbl_8069173C--;
-        if (lbl_8069173C == 0) {
+        MenuExitDelay--;
+        if (MenuExitDelay == 0) {
             MenuTransitionState = 4;
             WentForwardBackwardInMenus = 1;
         }
@@ -4157,7 +4157,7 @@ void MultiplayerPlayerCountMenuUpdate_800a55cc(void) {
         NextMenu = BackMenu;
     } else if (ButtonDownBitfield[0] & PAD_BUTTON_A) {
         PlaySfx(0x18, 0x7F, 0x40);
-        lbl_8069173C = 1;
+        MenuExitDelay = 1;
         MenuTransitionState = 2;
     } else if (ButtonDownBitfield[0] & PAD_BUTTON_B) {
         PlaySfx(0x17, 0x7F, 0x40);
@@ -4231,11 +4231,11 @@ void GoToCourseSelectMenu(void) {
     state->courseSelection = 0;
     InitCourseSelectAvailability();
     BackMenu = GameKind.kind == 3 ? 3 : 1;
-    MenuItemsHighlightInit(lbl_80631AC8, 10, state->courseSelection);
-    MenuItemsHighlightInit(lbl_80631BE0, 10, WeatherOrRaceIndex);
-    MenuItemsHighlightInit(&lbl_80631CF8, 1, state->courseSelection);
-    lbl_80631CF8.unk16 = state->courseSelection;
-    lbl_80631CF8.state = 3;
+    MenuItemsHighlightInit(CourseIconAnims, 10, state->courseSelection);
+    MenuItemsHighlightInit(WeatherIconAnims, 10, WeatherOrRaceIndex);
+    MenuItemsHighlightInit(&CourseTitleAnim, 1, state->courseSelection);
+    CourseTitleAnim.unk16 = state->courseSelection;
+    CourseTitleAnim.state = 3;
     LoadTPHMovie(GetCourseMovieFilePath(), 1);
     MenuMovieState = 0;
     MenuTransitionOpacityR.a = 0;
@@ -4286,7 +4286,7 @@ void CourseSelectChampionshipUpdate(void) {
         }
         MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
         MenuArrowTransparencyVal = 0.0f;
-        MenuItemsTransitionInUpdateMaybe(lbl_80631AC8, 10, state->courseSelection);
+        MenuItemsTransitionInUpdateMaybe(CourseIconAnims, 10, state->courseSelection);
     } else if (MenuTransitionState == 9) {
         CharToCourseTransitionVal += 1.0f;
         if (CharToCourseTransitionVal <= 60.0f) {
@@ -4303,10 +4303,10 @@ void CourseSelectChampionshipUpdate(void) {
         }
         MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
         MenuArrowTransparencyVal = 0.0f;
-        MenuItemsTransitionOutUpdateMaybe(lbl_80631AC8, 10, state->courseSelection);
+        MenuItemsTransitionOutUpdateMaybe(CourseIconAnims, 10, state->courseSelection);
     } else if (MenuTransitionState == 2) {
-        lbl_8069173C--;
-        if (lbl_8069173C == 0) {
+        MenuExitDelay--;
+        if (MenuExitDelay == 0) {
             MenuTransitionState = 4;
             WentForwardBackwardInMenus = 1;
         }
@@ -4324,7 +4324,7 @@ void CourseSelectChampionshipUpdate(void) {
             PlaySfx(0xCC, 0x7F, 0x40);
             GameStateAfterTransition = 9;
             GameKind.course = CourseMenuOrder[state->courseSelection];
-            lbl_8069171E = 1;
+            MenuShakeWaterPending = 1;
             ScreenTransitionFlags = 0xC0000000;
             MenuTransitionState = 7;
             NextMenu = -1;
@@ -4334,14 +4334,14 @@ void CourseSelectChampionshipUpdate(void) {
             return;
         }
         if ((ButtonDownBitfield[0] & PAD_BUTTON_B) && 1.0f == MenuFadeInPulseValues[10] && WeatherOrRaceIndex == 0 &&
-            lbl_80691812 == 0) {
+            MenuEnteredFromPause == 0) {
             PlaySfx(0x17, 0x7F, 0x40);
             WentForwardBackwardInMenus = 2;
             MenuTransitionState = 9;
             CharToCourseTransitionVal = 0.0f;
-            lbl_8069170C = 1;
-            lbl_80691708 = 19;
-            lbl_8069170A = -1;
+            CharCourseSlideTransition = 1;
+            CourseFrameSlideIdx = 19;
+            CourseFrameSlideStep = -1;
             if (MenuMovieState != 0 && MenuMovieState != 9) {
                 MenuMovieStartFadeOut();
             }
@@ -4351,16 +4351,16 @@ void CourseSelectChampionshipUpdate(void) {
         THPMovieUpdate();
         if (WeatherOrRaceIndex < NumCoursesForMode - 2) {
             if (ButtonDownBitfield[0] & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
-                lbl_8069171E = 1;
+                MenuShakeWaterPending = 1;
                 SavedGameStateTimer = GameStateTimer;
                 if (ButtonDownBitfield[0] & PAD_BUTTON_LEFT) {
                     if (CourseSelectCycleCourse(-1) != 0) {
-                        lbl_8069171E = 1;
+                        MenuShakeWaterPending = 1;
                         MenuMovieStartFadeOut();
                     }
                 } else if (ButtonDownBitfield[0] & PAD_BUTTON_RIGHT) {
                     if (CourseSelectCycleCourse(1) != 0) {
-                        lbl_8069171E = 1;
+                        MenuShakeWaterPending = 1;
                         MenuMovieStartFadeOut();
                     }
                 }
@@ -4372,8 +4372,8 @@ void CourseSelectChampionshipUpdate(void) {
                 MenuMovieState = 1;
             }
         }
-        MenuItemsHighlightUpdate(lbl_80631AC8, 10, state->courseSelection, 0x1A);
-        MenuItemsHighlightUpdate(lbl_80631BE0, 10, WeatherOrRaceIndex, -1);
+        MenuItemsHighlightUpdate(CourseIconAnims, 10, state->courseSelection, 0x1A);
+        MenuItemsHighlightUpdate(WeatherIconAnims, 10, WeatherOrRaceIndex, -1);
     }
 }
 
@@ -4462,8 +4462,8 @@ void CourseSelectTimeAttackUpdate(void) {
         }
         MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
         MenuArrowTransparencyVal = 0.0f;
-        MenuItemsTransitionInUpdateMaybe(lbl_80631AC8, 10, state->courseSelection);
-        MenuItemsTransitionInUpdateMaybe(lbl_80631BE0, 10, WeatherOrRaceIndex);
+        MenuItemsTransitionInUpdateMaybe(CourseIconAnims, 10, state->courseSelection);
+        MenuItemsTransitionInUpdateMaybe(WeatherIconAnims, 10, WeatherOrRaceIndex);
     } else if (MenuTransitionState == 9) {
         CharToCourseTransitionVal += 1.0f;
         if (CharToCourseTransitionVal <= 60.0f) {
@@ -4480,18 +4480,18 @@ void CourseSelectTimeAttackUpdate(void) {
         }
         MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
         MenuArrowTransparencyVal = 0.0f;
-        MenuItemsTransitionOutUpdateMaybe(lbl_80631AC8, 10, state->courseSelection);
+        MenuItemsTransitionOutUpdateMaybe(CourseIconAnims, 10, state->courseSelection);
         weather = WeatherOrRaceIndex;
         if (CharToCourseTransitionVal < 20.0) {
             if (1.0f == CharToCourseTransitionVal) {
-                lbl_80631BE0[weather].shakeWaterPending = 1;
+                WeatherIconAnims[weather].shakeWaterPending = 1;
             }
-            lbl_80631BE0[weather].progress = 0.1f * CharToCourseTransitionVal;
-            lbl_80631BE0[weather].value = 0.75f + 0.25f * ((30.0f - CharToCourseTransitionVal) / 30.0f);
+            WeatherIconAnims[weather].progress = 0.1f * CharToCourseTransitionVal;
+            WeatherIconAnims[weather].value = 0.75f + 0.25f * ((30.0f - CharToCourseTransitionVal) / 30.0f);
         }
     } else if (MenuTransitionState == 2) {
-        lbl_8069173C--;
-        if (lbl_8069173C == 0) {
+        MenuExitDelay--;
+        if (MenuExitDelay == 0) {
             MenuTransitionState = 4;
             WentForwardBackwardInMenus = 1;
         }
@@ -4500,8 +4500,8 @@ void CourseSelectTimeAttackUpdate(void) {
         NextGameState = RACE_STATE;
         NextMenu = -1;
     } else if (MenuTransitionState == 6 || MenuTransitionState == 11) {
-        if (lbl_80691812 == 1) {
-            lbl_80691812 = 0;
+        if (MenuEnteredFromPause == 1) {
+            MenuEnteredFromPause = 0;
         }
         NextMenu = BackMenu;
         MenuFadeAlpha = 255;
@@ -4521,7 +4521,7 @@ void CourseSelectTimeAttackUpdate(void) {
                         PlaySfx(0xCC, 0x7F, 0x40);
                         IsGhostDataLoadedMaybe = GhostPromptYes;
                         GameKind.course = CourseMenuOrder[state->courseSelection];
-                        lbl_8069171E = 1;
+                        MenuShakeWaterPending = 1;
                         ScreenTransitionFlags = 0xC0000000;
                         GameStateAfterTransition = 9;
                         MenuTransitionState = 7;
@@ -4537,7 +4537,7 @@ void CourseSelectTimeAttackUpdate(void) {
                 }
                 PlaySfx(0xCC, 0x7F, 0x40);
                 GameKind.course = CourseMenuOrder[state->courseSelection];
-                lbl_8069171E = 1;
+                MenuShakeWaterPending = 1;
                 ScreenTransitionFlags = 0xC0000000;
                 GameStateAfterTransition = 9;
                 MenuTransitionState = 7;
@@ -4557,10 +4557,10 @@ void CourseSelectTimeAttackUpdate(void) {
                 WentForwardBackwardInMenus = 2;
                 MenuTransitionState = 9;
                 CharToCourseTransitionVal = 0.0f;
-                lbl_8069170C = 1;
-                lbl_80691708 = 19;
-                lbl_8069170A = -1;
-                lbl_80691812 = 0;
+                CharCourseSlideTransition = 1;
+                CourseFrameSlideIdx = 19;
+                CourseFrameSlideStep = -1;
+                MenuEnteredFromPause = 0;
                 if (MenuMovieState != 0 && MenuMovieState != 9) {
                     MenuMovieStartFadeOut();
                 }
@@ -4571,7 +4571,7 @@ void CourseSelectTimeAttackUpdate(void) {
         THPMovieUpdate();
         if (GhostPromptActive == 0) {
             if (ButtonDownBitfield[0] & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
-                lbl_8069171E = 1;
+                MenuShakeWaterPending = 1;
                 SavedGameStateTimer = GameStateTimer;
                 if (ButtonDownBitfield[0] & PAD_BUTTON_UP) {
                     CourseSelectCycleWeather(-1);
@@ -4606,18 +4606,18 @@ void CourseSelectTimeAttackUpdate(void) {
         if (GhostPromptActive == 0) {
             if (ButtonDownBitfield[0] & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
                 SavedGameStateTimer = GameStateTimer;
-                lbl_8069171E = 1;
+                MenuShakeWaterPending = 1;
                 lbl_806917C0 = 1;
                 lbl_806917C4 = 0.0f;
                 if (ButtonDownBitfield[0] & PAD_BUTTON_LEFT) {
                     if (CourseSelectCycleCourse(-1) != 0) {
-                        lbl_8069171E = 1;
+                        MenuShakeWaterPending = 1;
                         WeatherOrRaceIndex = 0;
                         MenuMovieStartFadeOut();
                     }
                 } else if (ButtonDownBitfield[0] & PAD_BUTTON_RIGHT) {
                     if (CourseSelectCycleCourse(1) != 0) {
-                        lbl_8069171E = 1;
+                        MenuShakeWaterPending = 1;
                         WeatherOrRaceIndex = 0;
                         MenuMovieStartFadeOut();
                     }
@@ -4630,8 +4630,8 @@ void CourseSelectTimeAttackUpdate(void) {
                 MenuMovieState = 1;
             }
         }
-        MenuItemsHighlightUpdate(lbl_80631AC8, 10, state->courseSelection, 0x1A);
-        MenuItemsHighlightUpdate(lbl_80631BE0, 10, WeatherOrRaceIndex, -1);
+        MenuItemsHighlightUpdate(CourseIconAnims, 10, state->courseSelection, 0x1A);
+        MenuItemsHighlightUpdate(WeatherIconAnims, 10, WeatherOrRaceIndex, -1);
     }
 }
 
@@ -4667,7 +4667,7 @@ void CourseSelectStuntModeUpdate(void) {
         }
         MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
         MenuArrowTransparencyVal = 0.0f;
-        MenuItemsTransitionInUpdateMaybe(lbl_80631AC8, 10, state->courseSelection);
+        MenuItemsTransitionInUpdateMaybe(CourseIconAnims, 10, state->courseSelection);
     } else if (MenuTransitionState == 9) {
         CharToCourseTransitionVal += 1.0f;
         if (CharToCourseTransitionVal <= 60.0f) {
@@ -4684,10 +4684,10 @@ void CourseSelectStuntModeUpdate(void) {
         }
         MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
         MenuArrowTransparencyVal = 0.0f;
-        MenuItemsTransitionOutUpdateMaybe(lbl_80631AC8, 10, state->courseSelection);
+        MenuItemsTransitionOutUpdateMaybe(CourseIconAnims, 10, state->courseSelection);
     } else if (MenuTransitionState == 2) {
-        lbl_8069173C--;
-        if (lbl_8069173C == 0) {
+        MenuExitDelay--;
+        if (MenuExitDelay == 0) {
             MenuTransitionState = 4;
             WentForwardBackwardInMenus = 1;
         }
@@ -4696,8 +4696,8 @@ void CourseSelectStuntModeUpdate(void) {
         NextGameState = RACE_STATE;
         NextMenu = -1;
     } else if (MenuTransitionState == 6 || MenuTransitionState == 11) {
-        if (lbl_80691812 == 1) {
-            lbl_80691812 = 0;
+        if (MenuEnteredFromPause == 1) {
+            MenuEnteredFromPause = 0;
         }
         NextMenu = BackMenu;
         MenuFadeAlpha = 255;
@@ -4707,7 +4707,7 @@ void CourseSelectStuntModeUpdate(void) {
         if ((ButtonDownBitfield[0] & PAD_BUTTON_A) && CourseInDifficulty[CourseMenuOrder[state->courseSelection]] != 0) {
             PlaySfx(0xCC, 0x7F, 0x40);
             GameKind.course = CourseMenuOrder[state->courseSelection];
-            lbl_8069171E = 1;
+            MenuShakeWaterPending = 1;
             ScreenTransitionFlags = 0xC0000000;
             GameStateAfterTransition = 9;
             MenuTransitionState = 7;
@@ -4722,10 +4722,10 @@ void CourseSelectStuntModeUpdate(void) {
             WentForwardBackwardInMenus = 2;
             MenuTransitionState = 9;
             CharToCourseTransitionVal = 0.0f;
-            lbl_8069170C = 1;
-            lbl_80691708 = 19;
-            lbl_8069170A = -1;
-            lbl_80691812 = 0;
+            CharCourseSlideTransition = 1;
+            CourseFrameSlideIdx = 19;
+            CourseFrameSlideStep = -1;
+            MenuEnteredFromPause = 0;
             if (MenuMovieState != 0 && MenuMovieState != 9) {
                 MenuMovieStartFadeOut();
             }
@@ -4735,17 +4735,17 @@ void CourseSelectStuntModeUpdate(void) {
         THPMovieUpdate();
         if (ButtonDownBitfield[0] & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
             SavedGameStateTimer = GameStateTimer;
-            lbl_8069171E = 1;
+            MenuShakeWaterPending = 1;
             lbl_806917C0 = 1;
             lbl_806917C4 = 0.0f;
             if (ButtonDownBitfield[0] & PAD_BUTTON_LEFT) {
                 if (CourseSelectCycleCourse(-1) != 0) {
-                    lbl_8069171E = 1;
+                    MenuShakeWaterPending = 1;
                     MenuMovieStartFadeOut();
                 }
             } else if (ButtonDownBitfield[0] & PAD_BUTTON_RIGHT) {
                 if (CourseSelectCycleCourse(1) != 0) {
-                    lbl_8069171E = 1;
+                    MenuShakeWaterPending = 1;
                     MenuMovieStartFadeOut();
                 }
             }
@@ -4756,8 +4756,8 @@ void CourseSelectStuntModeUpdate(void) {
             LoadTPHMovie(GetCourseMovieFilePath(), 1);
             MenuMovieState = 1;
         }
-        MenuItemsHighlightUpdate(lbl_80631AC8, 10, state->courseSelection, 0x1A);
-        MenuItemsHighlightUpdate(lbl_80631BE0, 10, WeatherOrRaceIndex, -1);
+        MenuItemsHighlightUpdate(CourseIconAnims, 10, state->courseSelection, 0x1A);
+        MenuItemsHighlightUpdate(WeatherIconAnims, 10, WeatherOrRaceIndex, -1);
     }
 }
 
@@ -4793,7 +4793,7 @@ void CourseSelectFreeRoamUpdate(void) {
         }
         MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
         MenuArrowTransparencyVal = 0.0f;
-        MenuItemsTransitionInUpdateMaybe(lbl_80631AC8, 10, state->courseSelection);
+        MenuItemsTransitionInUpdateMaybe(CourseIconAnims, 10, state->courseSelection);
     } else if (MenuTransitionState == 9) {
         CharToCourseTransitionVal += 1.0f;
         if (CharToCourseTransitionVal <= 60.0f) {
@@ -4810,10 +4810,10 @@ void CourseSelectFreeRoamUpdate(void) {
         }
         MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
         MenuArrowTransparencyVal = 0.0f;
-        MenuItemsTransitionOutUpdateMaybe(lbl_80631AC8, 10, state->courseSelection);
+        MenuItemsTransitionOutUpdateMaybe(CourseIconAnims, 10, state->courseSelection);
     } else if (MenuTransitionState == 2) {
-        lbl_8069173C--;
-        if (lbl_8069173C == 0) {
+        MenuExitDelay--;
+        if (MenuExitDelay == 0) {
             MenuTransitionState = 4;
             WentForwardBackwardInMenus = 1;
         }
@@ -4822,8 +4822,8 @@ void CourseSelectFreeRoamUpdate(void) {
         NextGameState = RACE_STATE;
         NextMenu = -1;
     } else if (MenuTransitionState == 6 || MenuTransitionState == 11) {
-        if (lbl_80691812 == 1) {
-            lbl_80691812 = 0;
+        if (MenuEnteredFromPause == 1) {
+            MenuEnteredFromPause = 0;
         }
         NextMenu = BackMenu;
         MenuFadeAlpha = 255;
@@ -4833,7 +4833,7 @@ void CourseSelectFreeRoamUpdate(void) {
         if ((ButtonDownBitfield[0] & PAD_BUTTON_A) && CourseInDifficulty[CourseMenuOrder[state->courseSelection]] != 0) {
             PlaySfx(0xCC, 0x7F, 0x40);
             GameKind.course = CourseMenuOrder[state->courseSelection];
-            lbl_8069171E = 1;
+            MenuShakeWaterPending = 1;
             ScreenTransitionFlags = 0xC0000000;
             GameStateAfterTransition = 9;
             MenuTransitionState = 7;
@@ -4848,10 +4848,10 @@ void CourseSelectFreeRoamUpdate(void) {
             WentForwardBackwardInMenus = 2;
             MenuTransitionState = 9;
             CharToCourseTransitionVal = 0.0f;
-            lbl_8069170C = 1;
-            lbl_80691708 = 19;
-            lbl_8069170A = -1;
-            lbl_80691812 = 0;
+            CharCourseSlideTransition = 1;
+            CourseFrameSlideIdx = 19;
+            CourseFrameSlideStep = -1;
+            MenuEnteredFromPause = 0;
             if (MenuMovieState != 0 && MenuMovieState != 9) {
                 MenuMovieStartFadeOut();
             }
@@ -4861,17 +4861,17 @@ void CourseSelectFreeRoamUpdate(void) {
         THPMovieUpdate();
         if (ButtonDownBitfield[0] & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
             SavedGameStateTimer = GameStateTimer;
-            lbl_8069171E = 1;
+            MenuShakeWaterPending = 1;
             lbl_806917C0 = 1;
             lbl_806917C4 = 0.0f;
             if (ButtonDownBitfield[0] & PAD_BUTTON_LEFT) {
                 if (CourseSelectCycleCourse(-1) != 0) {
-                    lbl_8069171E = 1;
+                    MenuShakeWaterPending = 1;
                     MenuMovieStartFadeOut();
                 }
             } else if (ButtonDownBitfield[0] & PAD_BUTTON_RIGHT) {
                 if (CourseSelectCycleCourse(1) != 0) {
-                    lbl_8069171E = 1;
+                    MenuShakeWaterPending = 1;
                     MenuMovieStartFadeOut();
                 }
             }
@@ -4882,8 +4882,8 @@ void CourseSelectFreeRoamUpdate(void) {
             LoadTPHMovie(GetCourseMovieFilePath(), 1);
             MenuMovieState = 1;
         }
-        MenuItemsHighlightUpdate(lbl_80631AC8, 10, state->courseSelection, 0x1A);
-        MenuItemsHighlightUpdate(lbl_80631BE0, 10, WeatherOrRaceIndex, -1);
+        MenuItemsHighlightUpdate(CourseIconAnims, 10, state->courseSelection, 0x1A);
+        MenuItemsHighlightUpdate(WeatherIconAnims, 10, WeatherOrRaceIndex, -1);
     }
 }
 
@@ -4917,8 +4917,8 @@ void CourseSelectMultiplayerUpdate(void) {
         MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
         MenuArrowTransparencyVal = 0.0f;
     } else if (MenuTransitionState == 2) {
-        lbl_8069173C--;
-        if (lbl_8069173C == 0) {
+        MenuExitDelay--;
+        if (MenuExitDelay == 0) {
             MenuTransitionState = 4;
             WentForwardBackwardInMenus = 1;
         }
@@ -4943,7 +4943,7 @@ void CourseSelectMultiplayerUpdate(void) {
                 GameKind.difficulty = CourseFirstDifficulty[CourseMenuOrder[state->courseSelection]];
                 CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
                 GameKind.course = CourseMenuOrder[state->courseSelection];
-                lbl_8069171E = 1;
+                MenuShakeWaterPending = 1;
                 ScreenTransitionFlags = 0xC0000000;
                 GameStateAfterTransition = 9;
                 MenuTransitionState = 7;
@@ -4953,7 +4953,7 @@ void CourseSelectMultiplayerUpdate(void) {
                 FadeOutMusic(15);
             } else if (HasUnlockedCourseVariantForWeatherMaybe(CourseMenuOrder[state->courseSelection]) != 0) {
                 GameKind.course = CourseMenuOrder[state->courseSelection];
-                lbl_8069171E = 1;
+                MenuShakeWaterPending = 1;
                 ScreenTransitionFlags = 0xC0000000;
                 GameStateAfterTransition = 9;
                 MenuTransitionState = 7;
@@ -4975,13 +4975,13 @@ void CourseSelectMultiplayerUpdate(void) {
             return;
         }
         if (*buttons & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
-            lbl_8069171E = 1;
+            MenuShakeWaterPending = 1;
             SavedGameStateTimer = GameStateTimer;
             lbl_806917C0 = 1;
             lbl_806917C4 = 0.0f;
             if (*buttons & PAD_BUTTON_LEFT) {
                 if (CourseSelectCycleCourse(-1) != 0) {
-                    lbl_8069171E = 1;
+                    MenuShakeWaterPending = 1;
                     WeatherOrRaceIndex = 0;
                     MenuMovieStartFadeOut();
                     if (GameKind.unk10 == 1) {
@@ -4999,7 +4999,7 @@ void CourseSelectMultiplayerUpdate(void) {
                 }
             } else if (*buttons & PAD_BUTTON_RIGHT) {
                 if (CourseSelectCycleCourse(1) != 0) {
-                    lbl_8069171E = 1;
+                    MenuShakeWaterPending = 1;
                     WeatherOrRaceIndex = 0;
                     MenuMovieStartFadeOut();
                     if (GameKind.unk10 == 1) {
@@ -5025,7 +5025,7 @@ void CourseSelectMultiplayerUpdate(void) {
         }
         if (GameKind.unk10 == 0) {
             if (*buttons & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
-                lbl_8069171E = 1;
+                MenuShakeWaterPending = 1;
                 SavedGameStateTimer = GameStateTimer;
                 if (*buttons & PAD_BUTTON_UP) {
                     CourseSelectCycleWeather(-1);
@@ -5040,8 +5040,8 @@ void CourseSelectMultiplayerUpdate(void) {
                 MenuMovieState = 1;
             }
         }
-        MenuItemsHighlightUpdate(lbl_80631AC8, 10, state->courseSelection, 0x1A);
-        MenuItemsHighlightUpdate(lbl_80631BE0, 10, WeatherOrRaceIndex, -1);
+        MenuItemsHighlightUpdate(CourseIconAnims, 10, state->courseSelection, 0x1A);
+        MenuItemsHighlightUpdate(WeatherIconAnims, 10, WeatherOrRaceIndex, -1);
     }
 }
 
@@ -5077,7 +5077,7 @@ void CourseSelectExhibitionUpdate(void) {
         }
         MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
         MenuArrowTransparencyVal = 0.0f;
-        MenuItemsTransitionInUpdateMaybe(lbl_80631AC8, 10, state->courseSelection);
+        MenuItemsTransitionInUpdateMaybe(CourseIconAnims, 10, state->courseSelection);
     } else if (MenuTransitionState == 9) {
         CharToCourseTransitionVal += 1.0f;
         if (CharToCourseTransitionVal <= 60.0f) {
@@ -5094,10 +5094,10 @@ void CourseSelectExhibitionUpdate(void) {
         }
         MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
         MenuArrowTransparencyVal = 0.0f;
-        MenuItemsTransitionOutUpdateMaybe(lbl_80631AC8, 10, state->courseSelection);
+        MenuItemsTransitionOutUpdateMaybe(CourseIconAnims, 10, state->courseSelection);
     } else if (MenuTransitionState == 2) {
-        lbl_8069173C--;
-        if (lbl_8069173C == 0) {
+        MenuExitDelay--;
+        if (MenuExitDelay == 0) {
             MenuTransitionState = 4;
             WentForwardBackwardInMenus = 1;
         }
@@ -5114,7 +5114,7 @@ void CourseSelectExhibitionUpdate(void) {
         if ((ButtonDownBitfield[0] & PAD_BUTTON_A) && CourseInDifficulty[CourseMenuOrder[state->courseSelection]] != 0) {
             PlaySfx(0xCC, 0x7F, 0x40);
             GameKind.course = CourseMenuOrder[state->courseSelection];
-            lbl_8069171E = 1;
+            MenuShakeWaterPending = 1;
             ScreenTransitionFlags = 0xC0000000;
             GameStateAfterTransition = 9;
             MenuTransitionState = 7;
@@ -5129,9 +5129,9 @@ void CourseSelectExhibitionUpdate(void) {
             WentForwardBackwardInMenus = 2;
             MenuTransitionState = 9;
             CharToCourseTransitionVal = 0.0f;
-            lbl_8069170C = 1;
-            lbl_80691708 = 19;
-            lbl_8069170A = -1;
+            CharCourseSlideTransition = 1;
+            CourseFrameSlideIdx = 19;
+            CourseFrameSlideStep = -1;
             if (MenuMovieState != 0 && MenuMovieState != 9) {
                 MenuMovieStartFadeOut();
             }
@@ -5139,8 +5139,8 @@ void CourseSelectExhibitionUpdate(void) {
             return;
         }
         THPMovieUpdate();
-        MenuItemsHighlightUpdate(lbl_80631AC8, 10, state->courseSelection, 0x1A);
-        MenuItemsHighlightUpdate(lbl_80631BE0, 10, WeatherOrRaceIndex, -1);
+        MenuItemsHighlightUpdate(CourseIconAnims, 10, state->courseSelection, 0x1A);
+        MenuItemsHighlightUpdate(WeatherIconAnims, 10, WeatherOrRaceIndex, -1);
     }
 }
 
@@ -5218,19 +5218,19 @@ void DrawChampionshipCourseIcons(void) {
             if (CourseInDifficulty[CourseMenuOrder[i]] == 0) {
                 CurrentMenuSpritePtr->alpha = 255;
                 CurrentMenuSpritePtr->descriptor = 45;
-                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, 0.0f, lbl_80631AC8[i].value);
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, 0.0f, CourseIconAnims[i].value);
                 CurrentMenuSpritePtr->descriptor = 50;
-                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, 0.0f, lbl_80631AC8[i].value);
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, 0.0f, CourseIconAnims[i].value);
                 CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
                 CurrentMenuSpritePtr->alpha = 120;
-            } else if (state->champCourseRaced[CourseMenuOrder[i]] != 1 && lbl_80631AC8[i].state != 0) {
+            } else if (state->champCourseRaced[CourseMenuOrder[i]] != 1 && CourseIconAnims[i].state != 0) {
                 CurrentMenuSpritePtr->descriptor = 45;
-                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, lbl_80631AC8[i].progress,
-                                        lbl_80631AC8[i].value);
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, CourseIconAnims[i].progress,
+                                        CourseIconAnims[i].value);
                 CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
                 CurrentMenuSpritePtr->descriptor = CourseIconDescriptors[i][0];
-                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, lbl_80631AC8[i].progress,
-                                        lbl_80631AC8[i].value);
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, CourseIconAnims[i].progress,
+                                        CourseIconAnims[i].value);
             }
             n++;
         }
@@ -5241,9 +5241,9 @@ void DrawChampionshipCourseIcons(void) {
         if (CourseInMode[CourseMenuOrder[i]] != 0) {
             if (state->champCourseRaced[CourseMenuOrder[i]] == 1) {
                 CurrentMenuSpritePtr->descriptor = 45;
-                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, 0.0f, lbl_80631AC8[i].value);
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, 0.0f, CourseIconAnims[i].value);
                 CurrentMenuSpritePtr->descriptor = CourseIconDescriptors[i][0];
-                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, 0.0f, lbl_80631AC8[i].value);
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, 0.0f, CourseIconAnims[i].value);
                 if (ChampionshipCourseRank[CourseMenuOrder[i]] == -3) {
                     CurrentMenuSpritePtr->descriptor = 78;
                 } else if (ChampionshipCourseRank[CourseMenuOrder[i]] == -2) {
@@ -5252,24 +5252,24 @@ void DrawChampionshipCourseIcons(void) {
                     CurrentMenuSpritePtr->descriptor = RankDescriptors[ChampionshipCourseRank[CourseMenuOrder[i]]];
                 }
                 CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
-                DrawSpriteScaledCentered(CurrentMenuSpritePtr, xs[n] + 6, y, lbl_80631AC8[i].value,
-                                         lbl_80631AC8[i].value);
+                DrawSpriteScaledCentered(CurrentMenuSpritePtr, xs[n] + 6, y, CourseIconAnims[i].value,
+                                         CourseIconAnims[i].value);
             }
             n++;
         }
     }
     for (i = n = 0; i < 10 && n < NumCoursesForMode; i++) {
         if (CourseInMode[CourseMenuOrder[i]] != 0) {
-            if (lbl_80631AC8[i].state == 0) {
+            if (CourseIconAnims[i].state == 0) {
                 CurrentMenuSpritePtr->descriptor = 45;
-                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, lbl_80631AC8[i].progress,
-                                        lbl_80631AC8[i].value);
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, CourseIconAnims[i].progress,
+                                        CourseIconAnims[i].value);
                 CurrentMenuSpritePtr->descriptor = CourseIconDescriptors[i][0];
-                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, lbl_80631AC8[i].progress,
-                                        lbl_80631AC8[i].value);
-                if (lbl_80631AC8[i].shakeWaterPending != 0) {
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, CourseIconAnims[i].progress,
+                                        CourseIconAnims[i].value);
+                if (CourseIconAnims[i].shakeWaterPending != 0) {
                     ShakeWaveBGWater(xs[n] + 35, 404, 45, 100);
-                    lbl_80631AC8[i].shakeWaterPending = 0;
+                    CourseIconAnims[i].shakeWaterPending = 0;
                 }
             }
             n++;
@@ -5309,24 +5309,24 @@ void DrawCourseIcons(void) {
             if (CourseInDifficulty[CourseMenuOrder[i]] == 0) {
                 CurrentMenuSpritePtr->alpha = 255;
                 CurrentMenuSpritePtr->descriptor = 45;
-                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, 0.0f, lbl_80631AC8[i].value);
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, 0.0f, CourseIconAnims[i].value);
                 CurrentMenuSpritePtr->descriptor = 50;
-                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, 0.0f, lbl_80631AC8[i].value);
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, 0.0f, CourseIconAnims[i].value);
                 CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
                 CurrentMenuSpritePtr->alpha = 120;
-            } else if (lbl_80631AC8[i].state != 0) {
+            } else if (CourseIconAnims[i].state != 0) {
                 CurrentMenuSpritePtr->descriptor = 45;
-                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, lbl_80631AC8[i].progress,
-                                        lbl_80631AC8[i].value);
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, CourseIconAnims[i].progress,
+                                        CourseIconAnims[i].value);
                 CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
                 if (CourseInDifficulty[CourseMenuOrder[i]] == 0) {
                     CurrentMenuSpritePtr->descriptor = 50;
-                    DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, lbl_80631AC8[i].progress,
-                                            lbl_80631AC8[i].value);
+                    DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, CourseIconAnims[i].progress,
+                                            CourseIconAnims[i].value);
                 } else {
                     CurrentMenuSpritePtr->descriptor = CourseIconDescriptors[i][0];
-                    DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, lbl_80631AC8[i].progress,
-                                            lbl_80631AC8[i].value);
+                    DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, CourseIconAnims[i].progress,
+                                            CourseIconAnims[i].value);
                 }
             }
             n++;
@@ -5335,17 +5335,17 @@ void DrawCourseIcons(void) {
     CurrentMenuSpritePtr->alpha = 255;
     for (i = n = 0; i < 10 && n < NumCoursesForMode; i++) {
         if (CourseInMode[CourseMenuOrder[i]] != 0) {
-            if (CourseInDifficulty[CourseMenuOrder[i]] != 0 && lbl_80631AC8[i].state == 0) {
+            if (CourseInDifficulty[CourseMenuOrder[i]] != 0 && CourseIconAnims[i].state == 0) {
                 CurrentMenuSpritePtr->descriptor = 45;
-                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, lbl_80631AC8[i].progress,
-                                        lbl_80631AC8[i].value);
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, CourseIconAnims[i].progress,
+                                        CourseIconAnims[i].value);
                 CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
                 CurrentMenuSpritePtr->descriptor = CourseIconDescriptors[i][0];
-                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, lbl_80631AC8[i].progress,
-                                        lbl_80631AC8[i].value);
-                if (lbl_80631AC8[i].shakeWaterPending != 0) {
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, xs[n], 369, CourseIconAnims[i].progress,
+                                        CourseIconAnims[i].value);
+                if (CourseIconAnims[i].shakeWaterPending != 0) {
                     ShakeWaveBGWater(xs[n] + 35, 404, 45, 100);
-                    lbl_80631AC8[i].shakeWaterPending = 0;
+                    CourseIconAnims[i].shakeWaterPending = 0;
                 }
             }
             n++;
@@ -5469,13 +5469,13 @@ void DrawChampionshipDayWeatherTable(void) {
             CurrentMenuSpritePtr->color1 = 0x7392FFFF;
             CurrentMenuSpritePtr->descriptor = DayTableRaceDescriptors[i];
             DrawSpriteTinted(CurrentMenuSpritePtr, labelX, rowY);
-            if (ChampionshipCourseRank[lbl_80631DFC[i]] < 0 || lbl_80631DFC[i] < 0) {
+            if (ChampionshipCourseRank[ChampionshipRaceCourse[i]] < 0 || ChampionshipRaceCourse[i] < 0) {
                 DrawTextRightAligned(159, rowY - 8, -1, "0");
                 CurrentMenuSpritePtr->descriptor = 82;
                 DrawSpriteUntinted(CurrentMenuSpritePtr, pointsX, rowY + 8);
             } else {
-                total += ChampionshipPointsPerRank[ChampionshipCourseRank[lbl_80631DFC[i]]];
-                sprintf(buf, "%d", ChampionshipPointsPerRank[ChampionshipCourseRank[lbl_80631DFC[i]]]);
+                total += ChampionshipPointsPerRank[ChampionshipCourseRank[ChampionshipRaceCourse[i]]];
+                sprintf(buf, "%d", ChampionshipPointsPerRank[ChampionshipCourseRank[ChampionshipRaceCourse[i]]]);
                 DrawTextRightAligned(159, rowY - 8, -1, buf);
                 CurrentMenuSpritePtr->descriptor = 82;
                 DrawSpriteUntinted(CurrentMenuSpritePtr, pointsX, rowY + 8);
@@ -5576,8 +5576,8 @@ void DrawChampionshipDayWeatherTable(void) {
 }
 
 // TODO: 28 lines off, all in the scheduling of the first loop's preheader, the same as the fade-out.
-// The original issues the `lis` of lbl_80631DFC before `&GameKind.difficulty`, which our scheduler takes as the
-// critical path, and the hoisted `x + 136` before the low half of lbl_80631DFC (mwcc_whatif: these and one
+// The original issues the `lis` of ChampionshipRaceCourse before `&GameKind.difficulty`, which our scheduler takes as the
+// critical path, and the hoisted `x + 136` before the low half of ChampionshipRaceCourse (mwcc_whatif: these and one
 // tie after colouring leave 5).
 // `x + iconX` at each call, with iconX as in DrawChampionshipDayWeatherTable, took it from 42 to 28 (hoisted
 // sums); `iconX = x + 136` before the loop for any of the three is worse, as are s16 x, the setup statements in
@@ -5630,13 +5630,13 @@ void DrawChampionshipDayWeatherTableFadeIn(void) {
             DrawSpriteTinted(CurrentMenuSpritePtr, x + labelX, rowY);
             if (CharToCourseTransitionVal > 30.0f) {
                 MenuFadeAlpha = MenuFadeInOutVar;
-                if (ChampionshipCourseRank[lbl_80631DFC[i]] < 0 || lbl_80631DFC[i] < 0) {
+                if (ChampionshipCourseRank[ChampionshipRaceCourse[i]] < 0 || ChampionshipRaceCourse[i] < 0) {
                     DrawTextRightAligned(159, rowY - 8, -1, "0");
                     CurrentMenuSpritePtr->descriptor = 82;
                     DrawSpriteUntinted(CurrentMenuSpritePtr, pointsX, rowY + 8);
                 } else {
-                    total += ChampionshipPointsPerRank[ChampionshipCourseRank[lbl_80631DFC[i]]];
-                    sprintf(buf, "%d", ChampionshipPointsPerRank[ChampionshipCourseRank[lbl_80631DFC[i]]]);
+                    total += ChampionshipPointsPerRank[ChampionshipCourseRank[ChampionshipRaceCourse[i]]];
+                    sprintf(buf, "%d", ChampionshipPointsPerRank[ChampionshipCourseRank[ChampionshipRaceCourse[i]]]);
                     DrawTextRightAligned(159, rowY - 8, -1, buf);
                     CurrentMenuSpritePtr->descriptor = 82;
                     DrawSpriteUntinted(CurrentMenuSpritePtr, pointsX, rowY + 8);
@@ -5800,13 +5800,13 @@ void DrawChampionshipDayWeatherTableFadeOut(void) {
             DrawSpriteTinted(CurrentMenuSpritePtr, x + labelX, rowY);
             if (CharToCourseTransitionVal < 60.0f) {
                 MenuFadeAlpha = MenuFadeInOutVar;
-                if (ChampionshipCourseRank[lbl_80631DFC[i]] < 0 || lbl_80631DFC[i] < 0) {
+                if (ChampionshipCourseRank[ChampionshipRaceCourse[i]] < 0 || ChampionshipRaceCourse[i] < 0) {
                     DrawTextRightAligned(159, rowY - 8, -1, "0");
                     CurrentMenuSpritePtr->descriptor = 82;
                     DrawSpriteUntinted(CurrentMenuSpritePtr, pointsX, rowY + 8);
                 } else {
-                    total += ChampionshipPointsPerRank[ChampionshipCourseRank[lbl_80631DFC[i]]];
-                    sprintf(buf, "%d", ChampionshipPointsPerRank[ChampionshipCourseRank[lbl_80631DFC[i]]]);
+                    total += ChampionshipPointsPerRank[ChampionshipCourseRank[ChampionshipRaceCourse[i]]];
+                    sprintf(buf, "%d", ChampionshipPointsPerRank[ChampionshipCourseRank[ChampionshipRaceCourse[i]]]);
                     DrawTextRightAligned(159, rowY - 8, -1, buf);
                     CurrentMenuSpritePtr->descriptor = 82;
                     DrawSpriteUntinted(CurrentMenuSpritePtr, pointsX, rowY + 8);
@@ -5954,12 +5954,12 @@ void DrawWeatherSelector(void) {
         if (i != WeatherOrRaceIndex) {
             if (IsWeatherAvailableForCourse(CourseMenuOrder[state->courseSelection], i)) {
                 CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
-                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 23, WeatherSelectorIconY[i], lbl_80631BE0[i].progress,
-                                        lbl_80631BE0[i].value);
-                CurrentMenuSpritePtr->color1 = 1.0f == lbl_80631BE0[i].value ? 0xFFC800FF : 0x5EFF5EFF;
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 23, WeatherSelectorIconY[i], WeatherIconAnims[i].progress,
+                                        WeatherIconAnims[i].value);
+                CurrentMenuSpritePtr->color1 = 1.0f == WeatherIconAnims[i].value ? 0xFFC800FF : 0x5EFF5EFF;
                 CurrentMenuSpritePtr->descriptor = WeatherSelectorLabelDescriptors[i];
                 DrawSpriteScaledTintedOnWater(CurrentMenuSpritePtr, 110, WeatherSelectorLabelY[i],
-                                              lbl_80631BE0[i].progress, lbl_80631BE0[i].value);
+                                              WeatherIconAnims[i].progress, WeatherIconAnims[i].value);
                 courseWeather = CourseVariantPerRace[CourseMenuOrder[state->courseSelection]][i];
                 if (GameKind.kind == 1 && LoadedGhostCourseId == CourseMenuOrder[state->courseSelection] &&
                     GameKind.difficulty == LoadedGhostDifficulty && courseWeather == LoadedGhostWeather) {
@@ -5978,10 +5978,10 @@ void DrawWeatherSelector(void) {
                 CurrentMenuSpritePtr->color1 = 0x282828FF;
                 CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
                 DrawSpriteScaledTintedOnWater(CurrentMenuSpritePtr, 23, WeatherSelectorIconY[i],
-                                              lbl_80631BE0[i].progress, lbl_80631BE0[i].value);
+                                              WeatherIconAnims[i].progress, WeatherIconAnims[i].value);
                 CurrentMenuSpritePtr->descriptor = WeatherSelectorLabelDescriptors[i];
                 DrawSpriteScaledTintedOnWater(CurrentMenuSpritePtr, 110, WeatherSelectorLabelY[i],
-                                              lbl_80631BE0[i].progress, lbl_80631BE0[i].value);
+                                              WeatherIconAnims[i].progress, WeatherIconAnims[i].value);
             }
         }
     }
@@ -5989,8 +5989,8 @@ void DrawWeatherSelector(void) {
         if (i == WeatherOrRaceIndex) {
             if (IsWeatherAvailableForCourse(CourseMenuOrder[state->courseSelection], i)) {
                 CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
-                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 23, WeatherSelectorIconY[i], lbl_80631BE0[i].progress,
-                                        lbl_80631BE0[i].value);
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 23, WeatherSelectorIconY[i], WeatherIconAnims[i].progress,
+                                        WeatherIconAnims[i].value);
                 r = 255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
                 g = 200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
                 b = 0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
@@ -6011,14 +6011,14 @@ void DrawWeatherSelector(void) {
                 CurrentMenuSpritePtr->color1 = 0x282828FF;
                 CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
                 DrawSpriteScaledTintedOnWater(CurrentMenuSpritePtr, 23, WeatherSelectorIconY[i],
-                                              lbl_80631BE0[i].progress, lbl_80631BE0[i].value);
+                                              WeatherIconAnims[i].progress, WeatherIconAnims[i].value);
                 CurrentMenuSpritePtr->color1 = 0xE6E6E6FF;
             }
             CurrentMenuSpritePtr->descriptor = WeatherSelectorLabelDescriptors[i];
             DrawSpriteTinted(CurrentMenuSpritePtr, 110, WeatherSelectorLabelY[i]);
-            if (lbl_80631BE0[i].shakeWaterPending != 0) {
+            if (WeatherIconAnims[i].shakeWaterPending != 0) {
                 ShakeWaveBGWater(58, WeatherSelectorIconY[i] + 35, 45, 100);
-                lbl_80631BE0[i].shakeWaterPending = 0;
+                WeatherIconAnims[i].shakeWaterPending = 0;
             }
         }
     }
@@ -6044,14 +6044,14 @@ void DrawWeatherSelectorFadeIn(void) {
         if (i != WeatherOrRaceIndex) {
             if (IsWeatherAvailableForCourse(CourseMenuOrder[state->courseSelection], i)) {
                 CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
-                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x + 23, WeatherSelectorIconY[i], lbl_80631BE0[i].progress,
-                                        lbl_80631BE0[i].value);
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x + 23, WeatherSelectorIconY[i], WeatherIconAnims[i].progress,
+                                        WeatherIconAnims[i].value);
                 if (CharToCourseTransitionVal > 30.0f) {
                     MenuFadeAlpha = MenuFadeInOutVar;
                     CurrentMenuSpritePtr->color1 = 0x5EFF5EFF;
                     CurrentMenuSpritePtr->descriptor = WeatherSelectorLabelDescriptors[i];
                     DrawSpriteScaledTintedOnWater(CurrentMenuSpritePtr, x + 110, WeatherSelectorLabelY[i],
-                                                  lbl_80631BE0[i].progress, lbl_80631BE0[i].value);
+                                                  WeatherIconAnims[i].progress, WeatherIconAnims[i].value);
                     courseWeather = CourseVariantPerRace[CourseMenuOrder[state->courseSelection]][i];
                     if (GameKind.kind == 1 && LoadedGhostCourseId == CourseMenuOrder[state->courseSelection] &&
                         GameKind.difficulty == LoadedGhostDifficulty && courseWeather == LoadedGhostWeather) {
@@ -6071,12 +6071,12 @@ void DrawWeatherSelectorFadeIn(void) {
                 CurrentMenuSpritePtr->color1 = 0x282828FF;
                 CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
                 DrawSpriteScaledTintedOnWater(CurrentMenuSpritePtr, x + 23, WeatherSelectorIconY[i],
-                                              lbl_80631BE0[i].progress, lbl_80631BE0[i].value);
+                                              WeatherIconAnims[i].progress, WeatherIconAnims[i].value);
                 if (CharToCourseTransitionVal > 30.0f) {
                     MenuFadeAlpha = MenuFadeInOutVar;
                     CurrentMenuSpritePtr->descriptor = WeatherSelectorLabelDescriptors[i];
                     DrawSpriteScaledTintedOnWater(CurrentMenuSpritePtr, x + 110, WeatherSelectorLabelY[i],
-                                                  lbl_80631BE0[i].progress, lbl_80631BE0[i].value);
+                                                  WeatherIconAnims[i].progress, WeatherIconAnims[i].value);
                     MenuFadeAlpha = 255;
                 }
             }
@@ -6086,8 +6086,8 @@ void DrawWeatherSelectorFadeIn(void) {
         if (i == WeatherOrRaceIndex) {
             if (IsWeatherAvailableForCourse(CourseMenuOrder[state->courseSelection], i)) {
                 CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
-                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x + 23, WeatherSelectorIconY[i], lbl_80631BE0[i].progress,
-                                        lbl_80631BE0[i].value);
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x + 23, WeatherSelectorIconY[i], WeatherIconAnims[i].progress,
+                                        WeatherIconAnims[i].value);
                 r = 255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
                 g = 200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
                 b = 0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
@@ -6096,7 +6096,7 @@ void DrawWeatherSelectorFadeIn(void) {
                 CurrentMenuSpritePtr->color1 = 0x282828FF;
                 CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
                 DrawSpriteScaledTintedOnWater(CurrentMenuSpritePtr, x + 23, WeatherSelectorIconY[i],
-                                              lbl_80631BE0[i].progress, lbl_80631BE0[i].value);
+                                              WeatherIconAnims[i].progress, WeatherIconAnims[i].value);
                 CurrentMenuSpritePtr->color1 = 0xE6E6E6FF;
             }
             if (CharToCourseTransitionVal > 30.0f) {
@@ -6148,14 +6148,14 @@ void DrawWeatherSelectorFadeOut(void) {
         if (i != WeatherOrRaceIndex) {
             if (IsWeatherAvailableForCourse(CourseMenuOrder[state->courseSelection], i)) {
                 CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
-                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x + 23, WeatherSelectorIconY[i], lbl_80631BE0[i].progress,
-                                        lbl_80631BE0[i].value);
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x + 23, WeatherSelectorIconY[i], WeatherIconAnims[i].progress,
+                                        WeatherIconAnims[i].value);
                 if (CharToCourseTransitionVal < 60.0f) {
                     MenuFadeAlpha = MenuFadeInOutVar;
                     CurrentMenuSpritePtr->color1 = 0x5EFF5EFF;
                     CurrentMenuSpritePtr->descriptor = WeatherSelectorLabelDescriptors[i];
                     DrawSpriteScaledTintedOnWater(CurrentMenuSpritePtr, x + 110, WeatherSelectorLabelY[i],
-                                                  lbl_80631BE0[i].progress, lbl_80631BE0[i].value);
+                                                  WeatherIconAnims[i].progress, WeatherIconAnims[i].value);
                     courseWeather = CourseVariantPerRace[CourseMenuOrder[state->courseSelection]][i];
                     if (GameKind.kind == 1 && LoadedGhostCourseId == CourseMenuOrder[state->courseSelection] &&
                         GameKind.difficulty == LoadedGhostDifficulty && courseWeather == LoadedGhostWeather) {
@@ -6175,12 +6175,12 @@ void DrawWeatherSelectorFadeOut(void) {
                 CurrentMenuSpritePtr->color1 = 0x282828FF;
                 CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
                 DrawSpriteScaledTintedOnWater(CurrentMenuSpritePtr, x + 23, WeatherSelectorIconY[i],
-                                              lbl_80631BE0[i].progress, lbl_80631BE0[i].value);
+                                              WeatherIconAnims[i].progress, WeatherIconAnims[i].value);
                 if (CharToCourseTransitionVal < 60.0f) {
                     MenuFadeAlpha = MenuFadeInOutVar;
                     CurrentMenuSpritePtr->descriptor = WeatherSelectorLabelDescriptors[i];
                     DrawSpriteScaledTintedOnWater(CurrentMenuSpritePtr, x + 110, WeatherSelectorLabelY[i],
-                                                  lbl_80631BE0[i].progress, lbl_80631BE0[i].value);
+                                                  WeatherIconAnims[i].progress, WeatherIconAnims[i].value);
                     MenuFadeAlpha = 255;
                 }
             }
@@ -6190,8 +6190,8 @@ void DrawWeatherSelectorFadeOut(void) {
         if (i == WeatherOrRaceIndex) {
             if (IsWeatherAvailableForCourse(CourseMenuOrder[state->courseSelection], i)) {
                 CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
-                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x + 23, WeatherSelectorIconY[i], lbl_80631BE0[i].progress,
-                                        lbl_80631BE0[i].value);
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x + 23, WeatherSelectorIconY[i], WeatherIconAnims[i].progress,
+                                        WeatherIconAnims[i].value);
                 r = 255.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
                 g = 200.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
                 b = 0.0f * (1.0f - MenuArrowTransparencyVal) + 80.0f * MenuArrowTransparencyVal;
@@ -6200,7 +6200,7 @@ void DrawWeatherSelectorFadeOut(void) {
                 CurrentMenuSpritePtr->color1 = 0x282828FF;
                 CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[i];
                 DrawSpriteScaledTintedOnWater(CurrentMenuSpritePtr, x + 23, WeatherSelectorIconY[i],
-                                              lbl_80631BE0[i].progress, lbl_80631BE0[i].value);
+                                              WeatherIconAnims[i].progress, WeatherIconAnims[i].value);
                 CurrentMenuSpritePtr->color1 = 0xE6E6E6FF;
             }
             if (CharToCourseTransitionVal < 60.0f) {
@@ -6442,50 +6442,50 @@ void CourseSelectDrawCourseTitle(void) {
     CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
     f32 t;
 
-    switch (lbl_80631CF8.state) {
+    switch (CourseTitleAnim.state) {
     case 0:
-        if (lbl_80631CF8.unk16 != state->courseSelection) {
-            lbl_80631CF8.state = 1;
-            lbl_80631CF8.speed = 0.2f;
+        if (CourseTitleAnim.unk16 != state->courseSelection) {
+            CourseTitleAnim.state = 1;
+            CourseTitleAnim.speed = 0.2f;
         }
         break;
     case 1:
-        lbl_80631CF8.progress += lbl_80631CF8.speed;
-        lbl_80631CF8.progress = lbl_80631CF8.progress > 1.0f ? 1.0f : lbl_80631CF8.progress;
-        if (1.0f == lbl_80631CF8.progress) {
-            lbl_80631CF8.state = 3;
-            lbl_80631CF8.unk16 = state->courseSelection;
+        CourseTitleAnim.progress += CourseTitleAnim.speed;
+        CourseTitleAnim.progress = CourseTitleAnim.progress > 1.0f ? 1.0f : CourseTitleAnim.progress;
+        if (1.0f == CourseTitleAnim.progress) {
+            CourseTitleAnim.state = 3;
+            CourseTitleAnim.unk16 = state->courseSelection;
         }
-        lbl_80631CF8.value = (1.0f - lbl_80631CF8.progress) + 0.8f * lbl_80631CF8.progress;
+        CourseTitleAnim.value = (1.0f - CourseTitleAnim.progress) + 0.8f * CourseTitleAnim.progress;
         break;
     case 2:
-        lbl_80631CF8.value = 0.75f;
-        lbl_80631CF8.state = 3;
+        CourseTitleAnim.value = 0.75f;
+        CourseTitleAnim.state = 3;
         break;
     case 3:
-        lbl_80631CF8.progress -= lbl_80631CF8.speed;
-        lbl_80631CF8.progress = lbl_80631CF8.progress < 0.0f ? 0.0f : lbl_80631CF8.progress;
-        if (0.0f == lbl_80631CF8.progress) {
+        CourseTitleAnim.progress -= CourseTitleAnim.speed;
+        CourseTitleAnim.progress = CourseTitleAnim.progress < 0.0f ? 0.0f : CourseTitleAnim.progress;
+        if (0.0f == CourseTitleAnim.progress) {
             WaveBG_AddRippleRect(283, 290, 260, 60, 100);
-            lbl_80631CF8.state = 0;
-            lbl_80631CF8.value = 1.0f;
-        } else if (lbl_80631CF8.progress >= 0.25f) {
-            t = 1.818f * (lbl_80631CF8.progress - 0.2f);
-            lbl_80631CF8.value = 1.1f * (1.0f - t) + 0.85f * t;
+            CourseTitleAnim.state = 0;
+            CourseTitleAnim.value = 1.0f;
+        } else if (CourseTitleAnim.progress >= 0.25f) {
+            t = 1.818f * (CourseTitleAnim.progress - 0.2f);
+            CourseTitleAnim.value = 1.1f * (1.0f - t) + 0.85f * t;
         } else {
-            t = 1.818f * (lbl_80631CF8.progress - 0.2f);
-            lbl_80631CF8.value = (1.0f - t) + 1.1f * t;
+            t = 1.818f * (CourseTitleAnim.progress - 0.2f);
+            CourseTitleAnim.value = (1.0f - t) + 1.1f * t;
         }
         break;
     }
-    CurrentMenuSpritePtr->descriptor = CourseTitleSpriteDescriptors[lbl_80631CF8.unk16];
+    CurrentMenuSpritePtr->descriptor = CourseTitleSpriteDescriptors[CourseTitleAnim.unk16];
     CurrentMenuSpritePtr->alpha = 255;
-    if (lbl_80631CF8.state != 0) {
-        lbl_80631CF8.value = lbl_80631CF8.value < 0.1f ? 0.1f : lbl_80631CF8.value;
-        CurrentMenuSpritePtr->alpha = 255.0f * lbl_80631CF8.value;
+    if (CourseTitleAnim.state != 0) {
+        CourseTitleAnim.value = CourseTitleAnim.value < 0.1f ? 0.1f : CourseTitleAnim.value;
+        CurrentMenuSpritePtr->alpha = 255.0f * CourseTitleAnim.value;
         CurrentMenuSpritePtr->alpha = CurrentMenuSpritePtr->alpha > 255 ? 255 : CurrentMenuSpritePtr->alpha;
     }
-    DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 283, 290, lbl_80631CF8.progress, lbl_80631CF8.value);
+    DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 283, 290, CourseTitleAnim.progress, CourseTitleAnim.value);
     CurrentMenuSpritePtr->alpha = 255;
 }
 
@@ -6568,20 +6568,20 @@ void DrawChampionshipMenuCourseSelectFadeIn(void) {
         DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
     } else {
         CurrentMenuSpritePtr->descriptor = 65;
-        DrawSpriteUntinted(CurrentMenuSpritePtr, CourseFrameSlideX[lbl_80691708], 88.0f);
-        lbl_80691708 += lbl_8069170A;
-        lbl_80691708 = lbl_80691708 < 0 ? 0 : lbl_80691708;
-        lbl_80691708 = lbl_80691708 > 19 ? 19 : lbl_80691708;
+        DrawSpriteUntinted(CurrentMenuSpritePtr, CourseFrameSlideX[CourseFrameSlideIdx], 88.0f);
+        CourseFrameSlideIdx += CourseFrameSlideStep;
+        CourseFrameSlideIdx = CourseFrameSlideIdx < 0 ? 0 : CourseFrameSlideIdx;
+        CourseFrameSlideIdx = CourseFrameSlideIdx > 19 ? 19 : CourseFrameSlideIdx;
     }
     DrawChampionshipDayWeatherTableFadeIn();
     DrawChampionshipCourseIcons();
     t = CharToCourseTransitionVal - 80.0f;
     if (CharToCourseTransitionVal > 80.0f) {
-        lbl_80631CF8.progress = 0.1f * (10.0f - t);
-        lbl_80631CF8.value = 0.2f + t / 10.0f;
-        CurrentMenuSpritePtr->descriptor = CourseTitleSpriteDescriptors[lbl_80631CF8.unk16];
+        CourseTitleAnim.progress = 0.1f * (10.0f - t);
+        CourseTitleAnim.value = 0.2f + t / 10.0f;
+        CurrentMenuSpritePtr->descriptor = CourseTitleSpriteDescriptors[CourseTitleAnim.unk16];
         CurrentMenuSpritePtr->alpha = 120;
-        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 283, 290, lbl_80631CF8.progress, lbl_80631CF8.value);
+        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 283, 290, CourseTitleAnim.progress, CourseTitleAnim.value);
         CurrentMenuSpritePtr->alpha = 255;
     }
     MenuFadeAlpha = MenuFadeInOutVar;
@@ -6636,10 +6636,10 @@ void DrawChampionshipMenuCourseSelectFadeOut(void) {
         DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
     } else {
         CurrentMenuSpritePtr->descriptor = 65;
-        DrawSpriteUntinted(CurrentMenuSpritePtr, CourseFrameSlideX[lbl_80691708], 88.0f);
-        lbl_80691708 += lbl_8069170A;
-        lbl_80691708 = lbl_80691708 < 0 ? 0 : lbl_80691708;
-        lbl_80691708 = lbl_80691708 > 19 ? 19 : lbl_80691708;
+        DrawSpriteUntinted(CurrentMenuSpritePtr, CourseFrameSlideX[CourseFrameSlideIdx], 88.0f);
+        CourseFrameSlideIdx += CourseFrameSlideStep;
+        CourseFrameSlideIdx = CourseFrameSlideIdx < 0 ? 0 : CourseFrameSlideIdx;
+        CourseFrameSlideIdx = CourseFrameSlideIdx > 19 ? 19 : CourseFrameSlideIdx;
     }
     DrawChampionshipDayWeatherTableFadeOut();
     DrawChampionshipCourseIcons();
@@ -6647,12 +6647,12 @@ void DrawChampionshipMenuCourseSelectFadeOut(void) {
         if (1.0f == CharToCourseTransitionVal) {
             WaveBG_AddRippleRect(283, 290, 260, 60, 100);
         }
-        lbl_80631CF8.progress = 0.1f * CharToCourseTransitionVal;
-        lbl_80631CF8.value = (10.0f - CharToCourseTransitionVal) / 10.0f;
-        CurrentMenuSpritePtr->descriptor = CourseTitleSpriteDescriptors[lbl_80631CF8.unk16];
-        lbl_80631CF8.value = lbl_80631CF8.value < 0.1f ? 0.1f : lbl_80631CF8.value;
-        CurrentMenuSpritePtr->alpha = 255.0f * lbl_80631CF8.value;
-        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 283, 290, lbl_80631CF8.progress, lbl_80631CF8.value);
+        CourseTitleAnim.progress = 0.1f * CharToCourseTransitionVal;
+        CourseTitleAnim.value = (10.0f - CharToCourseTransitionVal) / 10.0f;
+        CurrentMenuSpritePtr->descriptor = CourseTitleSpriteDescriptors[CourseTitleAnim.unk16];
+        CourseTitleAnim.value = CourseTitleAnim.value < 0.1f ? 0.1f : CourseTitleAnim.value;
+        CurrentMenuSpritePtr->alpha = 255.0f * CourseTitleAnim.value;
+        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 283, 290, CourseTitleAnim.progress, CourseTitleAnim.value);
         CurrentMenuSpritePtr->alpha = 255;
     }
     MenuFadeAlpha = MenuFadeInOutVar;
@@ -6757,20 +6757,20 @@ void DrawTimeAttackCourseSelectFadeIn(void) {
         DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
     } else {
         CurrentMenuSpritePtr->descriptor = 65;
-        DrawSpriteUntinted(CurrentMenuSpritePtr, CourseFrameSlideX[lbl_80691708], 88.0f);
-        lbl_80691708 += lbl_8069170A;
-        lbl_80691708 = lbl_80691708 < 0 ? 0 : lbl_80691708;
-        lbl_80691708 = lbl_80691708 > 19 ? 19 : lbl_80691708;
+        DrawSpriteUntinted(CurrentMenuSpritePtr, CourseFrameSlideX[CourseFrameSlideIdx], 88.0f);
+        CourseFrameSlideIdx += CourseFrameSlideStep;
+        CourseFrameSlideIdx = CourseFrameSlideIdx < 0 ? 0 : CourseFrameSlideIdx;
+        CourseFrameSlideIdx = CourseFrameSlideIdx > 19 ? 19 : CourseFrameSlideIdx;
     }
     DrawWeatherSelectorFadeIn();
     DrawCourseIcons();
     t = CharToCourseTransitionVal - 80.0f;
     if (CharToCourseTransitionVal > 80.0f) {
-        lbl_80631CF8.progress = 0.1f * (10.0f - t);
-        lbl_80631CF8.value = 0.2f + t / 10.0f;
-        CurrentMenuSpritePtr->descriptor = CourseTitleSpriteDescriptors[lbl_80631CF8.unk16];
+        CourseTitleAnim.progress = 0.1f * (10.0f - t);
+        CourseTitleAnim.value = 0.2f + t / 10.0f;
+        CurrentMenuSpritePtr->descriptor = CourseTitleSpriteDescriptors[CourseTitleAnim.unk16];
         CurrentMenuSpritePtr->alpha = 120;
-        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 283, 290, lbl_80631CF8.progress, lbl_80631CF8.value);
+        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 283, 290, CourseTitleAnim.progress, CourseTitleAnim.value);
         CurrentMenuSpritePtr->alpha = 255;
     }
     MenuFadeAlpha = MenuFadeInOutVar;
@@ -6827,10 +6827,10 @@ void DrawTimeAttackCourseSelectFadeOut(void) {
         DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
     } else {
         CurrentMenuSpritePtr->descriptor = 65;
-        DrawSpriteUntinted(CurrentMenuSpritePtr, CourseFrameSlideX[lbl_80691708], 88.0f);
-        lbl_80691708 += lbl_8069170A;
-        lbl_80691708 = lbl_80691708 < 0 ? 0 : lbl_80691708;
-        lbl_80691708 = lbl_80691708 > 19 ? 19 : lbl_80691708;
+        DrawSpriteUntinted(CurrentMenuSpritePtr, CourseFrameSlideX[CourseFrameSlideIdx], 88.0f);
+        CourseFrameSlideIdx += CourseFrameSlideStep;
+        CourseFrameSlideIdx = CourseFrameSlideIdx < 0 ? 0 : CourseFrameSlideIdx;
+        CourseFrameSlideIdx = CourseFrameSlideIdx > 19 ? 19 : CourseFrameSlideIdx;
     }
     DrawWeatherSelectorFadeOut();
     DrawCourseIcons();
@@ -6838,12 +6838,12 @@ void DrawTimeAttackCourseSelectFadeOut(void) {
         if (1.0f == CharToCourseTransitionVal) {
             WaveBG_AddRippleRect(283, 290, 260, 60, 100);
         }
-        lbl_80631CF8.progress = 0.1f * CharToCourseTransitionVal;
-        lbl_80631CF8.value = (10.0f - CharToCourseTransitionVal) / 10.0f;
-        CurrentMenuSpritePtr->descriptor = CourseTitleSpriteDescriptors[lbl_80631CF8.unk16];
-        lbl_80631CF8.value = lbl_80631CF8.value < 0.1f ? 0.1f : lbl_80631CF8.value;
-        CurrentMenuSpritePtr->alpha = 255.0f * lbl_80631CF8.value;
-        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 283, 290, lbl_80631CF8.progress, lbl_80631CF8.value);
+        CourseTitleAnim.progress = 0.1f * CharToCourseTransitionVal;
+        CourseTitleAnim.value = (10.0f - CharToCourseTransitionVal) / 10.0f;
+        CurrentMenuSpritePtr->descriptor = CourseTitleSpriteDescriptors[CourseTitleAnim.unk16];
+        CourseTitleAnim.value = CourseTitleAnim.value < 0.1f ? 0.1f : CourseTitleAnim.value;
+        CurrentMenuSpritePtr->alpha = 255.0f * CourseTitleAnim.value;
+        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 283, 290, CourseTitleAnim.progress, CourseTitleAnim.value);
         CurrentMenuSpritePtr->alpha = 255;
     }
     MenuFadeAlpha = MenuFadeInOutVar;
@@ -6948,20 +6948,20 @@ void DrawStuntModeCourseSelectFadeIn(void) {
         DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
     } else {
         CurrentMenuSpritePtr->descriptor = 65;
-        DrawSpriteUntinted(CurrentMenuSpritePtr, CourseFrameSlideX[lbl_80691708], 88.0f);
-        lbl_80691708 += lbl_8069170A;
-        lbl_80691708 = lbl_80691708 < 0 ? 0 : lbl_80691708;
-        lbl_80691708 = lbl_80691708 > 19 ? 19 : lbl_80691708;
+        DrawSpriteUntinted(CurrentMenuSpritePtr, CourseFrameSlideX[CourseFrameSlideIdx], 88.0f);
+        CourseFrameSlideIdx += CourseFrameSlideStep;
+        CourseFrameSlideIdx = CourseFrameSlideIdx < 0 ? 0 : CourseFrameSlideIdx;
+        CourseFrameSlideIdx = CourseFrameSlideIdx > 19 ? 19 : CourseFrameSlideIdx;
     }
     DrawStuntModeCourseSelectWeatherFadeIn();
     DrawCourseIcons();
     t = CharToCourseTransitionVal - 80.0f;
     if (CharToCourseTransitionVal > 80.0f) {
-        lbl_80631CF8.progress = 0.1f * (10.0f - t);
-        lbl_80631CF8.value = 0.2f + t / 10.0f;
-        CurrentMenuSpritePtr->descriptor = CourseTitleSpriteDescriptors[lbl_80631CF8.unk16];
+        CourseTitleAnim.progress = 0.1f * (10.0f - t);
+        CourseTitleAnim.value = 0.2f + t / 10.0f;
+        CurrentMenuSpritePtr->descriptor = CourseTitleSpriteDescriptors[CourseTitleAnim.unk16];
         CurrentMenuSpritePtr->alpha = 120;
-        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 283, 290, lbl_80631CF8.progress, lbl_80631CF8.value);
+        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 283, 290, CourseTitleAnim.progress, CourseTitleAnim.value);
         CurrentMenuSpritePtr->alpha = 255;
     }
     MenuFadeAlpha = MenuFadeInOutVar;
@@ -7000,10 +7000,10 @@ void DrawStuntModeCourseSelectFadeOut(void) {
         DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
     } else {
         CurrentMenuSpritePtr->descriptor = 65;
-        DrawSpriteUntinted(CurrentMenuSpritePtr, CourseFrameSlideX[lbl_80691708], 88.0f);
-        lbl_80691708 += lbl_8069170A;
-        lbl_80691708 = lbl_80691708 < 0 ? 0 : lbl_80691708;
-        lbl_80691708 = lbl_80691708 > 19 ? 19 : lbl_80691708;
+        DrawSpriteUntinted(CurrentMenuSpritePtr, CourseFrameSlideX[CourseFrameSlideIdx], 88.0f);
+        CourseFrameSlideIdx += CourseFrameSlideStep;
+        CourseFrameSlideIdx = CourseFrameSlideIdx < 0 ? 0 : CourseFrameSlideIdx;
+        CourseFrameSlideIdx = CourseFrameSlideIdx > 19 ? 19 : CourseFrameSlideIdx;
     }
     DrawStuntModeCourseSelectWeatherFadeOut();
     DrawCourseIcons();
@@ -7016,12 +7016,12 @@ void DrawStuntModeCourseSelectFadeOut(void) {
         if (1.0f == CharToCourseTransitionVal) {
             WaveBG_AddRippleRect(283, 290, 260, 60, 100);
         }
-        lbl_80631CF8.progress = 0.1f * CharToCourseTransitionVal;
-        lbl_80631CF8.value = (10.0f - CharToCourseTransitionVal) / 10.0f;
-        CurrentMenuSpritePtr->descriptor = CourseTitleSpriteDescriptors[lbl_80631CF8.unk16];
-        lbl_80631CF8.value = lbl_80631CF8.value < 0.1f ? 0.1f : lbl_80631CF8.value;
-        CurrentMenuSpritePtr->alpha = 255.0f * lbl_80631CF8.value;
-        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 283, 290, lbl_80631CF8.progress, lbl_80631CF8.value);
+        CourseTitleAnim.progress = 0.1f * CharToCourseTransitionVal;
+        CourseTitleAnim.value = (10.0f - CharToCourseTransitionVal) / 10.0f;
+        CurrentMenuSpritePtr->descriptor = CourseTitleSpriteDescriptors[CourseTitleAnim.unk16];
+        CourseTitleAnim.value = CourseTitleAnim.value < 0.1f ? 0.1f : CourseTitleAnim.value;
+        CurrentMenuSpritePtr->alpha = 255.0f * CourseTitleAnim.value;
+        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 283, 290, CourseTitleAnim.progress, CourseTitleAnim.value);
         CurrentMenuSpritePtr->alpha = 255;
     }
 }
@@ -7095,18 +7095,18 @@ void DrawFreeRoamCourseSelectFadeIn(void) {
         DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
     } else {
         CurrentMenuSpritePtr->descriptor = 65;
-        DrawSpriteUntinted(CurrentMenuSpritePtr, CourseFrameSlideX[lbl_80691708], 88.0f);
-        lbl_80691708 += lbl_8069170A;
-        lbl_80691708 = lbl_80691708 < 0 ? 0 : lbl_80691708;
-        lbl_80691708 = lbl_80691708 > 19 ? 19 : lbl_80691708;
+        DrawSpriteUntinted(CurrentMenuSpritePtr, CourseFrameSlideX[CourseFrameSlideIdx], 88.0f);
+        CourseFrameSlideIdx += CourseFrameSlideStep;
+        CourseFrameSlideIdx = CourseFrameSlideIdx < 0 ? 0 : CourseFrameSlideIdx;
+        CourseFrameSlideIdx = CourseFrameSlideIdx > 19 ? 19 : CourseFrameSlideIdx;
     }
     t = CharToCourseTransitionVal - 80.0f;
     if (CharToCourseTransitionVal > 80.0f) {
-        lbl_80631CF8.progress = 0.1f * (10.0f - t);
-        lbl_80631CF8.value = 0.2f + t / 10.0f;
-        CurrentMenuSpritePtr->descriptor = CourseTitleSpriteDescriptors[lbl_80631CF8.unk16];
+        CourseTitleAnim.progress = 0.1f * (10.0f - t);
+        CourseTitleAnim.value = 0.2f + t / 10.0f;
+        CurrentMenuSpritePtr->descriptor = CourseTitleSpriteDescriptors[CourseTitleAnim.unk16];
         CurrentMenuSpritePtr->alpha = 120;
-        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 283, 290, lbl_80631CF8.progress, lbl_80631CF8.value);
+        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 283, 290, CourseTitleAnim.progress, CourseTitleAnim.value);
         CurrentMenuSpritePtr->alpha = 255;
     }
     DrawFreeRoamCourseSelectWeatherFadeIn();
@@ -7140,10 +7140,10 @@ void DrawFreeRoamCourseSelectFadeOut(void) {
         DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
     } else {
         CurrentMenuSpritePtr->descriptor = 65;
-        DrawSpriteUntinted(CurrentMenuSpritePtr, CourseFrameSlideX[lbl_80691708], 88.0f);
-        lbl_80691708 += lbl_8069170A;
-        lbl_80691708 = lbl_80691708 < 0 ? 0 : lbl_80691708;
-        lbl_80691708 = lbl_80691708 > 19 ? 19 : lbl_80691708;
+        DrawSpriteUntinted(CurrentMenuSpritePtr, CourseFrameSlideX[CourseFrameSlideIdx], 88.0f);
+        CourseFrameSlideIdx += CourseFrameSlideStep;
+        CourseFrameSlideIdx = CourseFrameSlideIdx < 0 ? 0 : CourseFrameSlideIdx;
+        CourseFrameSlideIdx = CourseFrameSlideIdx > 19 ? 19 : CourseFrameSlideIdx;
     }
     DrawFreeRoamCourseSelectWeatherFadeOut();
     DrawCourseIcons();
@@ -7151,12 +7151,12 @@ void DrawFreeRoamCourseSelectFadeOut(void) {
         if (1.0f == CharToCourseTransitionVal) {
             WaveBG_AddRippleRect(283, 290, 260, 60, 100);
         }
-        lbl_80631CF8.progress = 0.1f * CharToCourseTransitionVal;
-        lbl_80631CF8.value = (10.0f - CharToCourseTransitionVal) / 10.0f;
-        CurrentMenuSpritePtr->descriptor = CourseTitleSpriteDescriptors[lbl_80631CF8.unk16];
-        lbl_80631CF8.value = lbl_80631CF8.value < 0.1f ? 0.1f : lbl_80631CF8.value;
-        CurrentMenuSpritePtr->alpha = 255.0f * lbl_80631CF8.value;
-        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 283, 290, lbl_80631CF8.progress, lbl_80631CF8.value);
+        CourseTitleAnim.progress = 0.1f * CharToCourseTransitionVal;
+        CourseTitleAnim.value = (10.0f - CharToCourseTransitionVal) / 10.0f;
+        CurrentMenuSpritePtr->descriptor = CourseTitleSpriteDescriptors[CourseTitleAnim.unk16];
+        CourseTitleAnim.value = CourseTitleAnim.value < 0.1f ? 0.1f : CourseTitleAnim.value;
+        CurrentMenuSpritePtr->alpha = 255.0f * CourseTitleAnim.value;
+        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 283, 290, CourseTitleAnim.progress, CourseTitleAnim.value);
         CurrentMenuSpritePtr->alpha = 255;
     }
 }
@@ -7288,20 +7288,20 @@ void DrawExhibitionCourseSelectFadeIn(void) {
         DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
     } else {
         CurrentMenuSpritePtr->descriptor = 65;
-        DrawSpriteUntinted(CurrentMenuSpritePtr, CourseFrameSlideX[lbl_80691708], 88.0f);
-        lbl_80691708 += lbl_8069170A;
-        lbl_80691708 = lbl_80691708 < 0 ? 0 : lbl_80691708;
-        lbl_80691708 = lbl_80691708 > 19 ? 19 : lbl_80691708;
+        DrawSpriteUntinted(CurrentMenuSpritePtr, CourseFrameSlideX[CourseFrameSlideIdx], 88.0f);
+        CourseFrameSlideIdx += CourseFrameSlideStep;
+        CourseFrameSlideIdx = CourseFrameSlideIdx < 0 ? 0 : CourseFrameSlideIdx;
+        CourseFrameSlideIdx = CourseFrameSlideIdx > 19 ? 19 : CourseFrameSlideIdx;
     }
     DrawExhibitionCourseSelectWeatherFadeIn();
     DrawCourseIcons();
     t = CharToCourseTransitionVal - 80.0f;
     if (CharToCourseTransitionVal > 80.0f) {
-        lbl_80631CF8.progress = 0.1f * (10.0f - t);
-        lbl_80631CF8.value = 0.2f + t / 10.0f;
-        CurrentMenuSpritePtr->descriptor = CourseTitleSpriteDescriptors[lbl_80631CF8.unk16];
+        CourseTitleAnim.progress = 0.1f * (10.0f - t);
+        CourseTitleAnim.value = 0.2f + t / 10.0f;
+        CurrentMenuSpritePtr->descriptor = CourseTitleSpriteDescriptors[CourseTitleAnim.unk16];
         CurrentMenuSpritePtr->alpha = 120;
-        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 283, 290, lbl_80631CF8.progress, lbl_80631CF8.value);
+        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 283, 290, CourseTitleAnim.progress, CourseTitleAnim.value);
         CurrentMenuSpritePtr->alpha = 255;
     }
     MenuFadeAlpha = MenuFadeInOutVar;
@@ -7341,10 +7341,10 @@ void DrawExhibitionCourseSelectFadeOut(void) {
         DrawSpriteUntinted(CurrentMenuSpritePtr, 216.0f, 88.0f);
     } else {
         CurrentMenuSpritePtr->descriptor = 65;
-        DrawSpriteUntinted(CurrentMenuSpritePtr, CourseFrameSlideX[lbl_80691708], 88.0f);
-        lbl_80691708 += lbl_8069170A;
-        lbl_80691708 = lbl_80691708 < 0 ? 0 : lbl_80691708;
-        lbl_80691708 = lbl_80691708 > 19 ? 19 : lbl_80691708;
+        DrawSpriteUntinted(CurrentMenuSpritePtr, CourseFrameSlideX[CourseFrameSlideIdx], 88.0f);
+        CourseFrameSlideIdx += CourseFrameSlideStep;
+        CourseFrameSlideIdx = CourseFrameSlideIdx < 0 ? 0 : CourseFrameSlideIdx;
+        CourseFrameSlideIdx = CourseFrameSlideIdx > 19 ? 19 : CourseFrameSlideIdx;
     }
     DrawExhibitionCourseSelectWeatherFadeOut();
     DrawCourseIcons();
@@ -7352,12 +7352,12 @@ void DrawExhibitionCourseSelectFadeOut(void) {
         if (1.0f == CharToCourseTransitionVal) {
             WaveBG_AddRippleRect(283, 290, 260, 60, 100);
         }
-        lbl_80631CF8.progress = 0.1f * CharToCourseTransitionVal;
-        lbl_80631CF8.value = (10.0f - CharToCourseTransitionVal) / 10.0f;
-        CurrentMenuSpritePtr->descriptor = CourseTitleSpriteDescriptors[lbl_80631CF8.unk16];
-        lbl_80631CF8.value = lbl_80631CF8.value < 0.1f ? 0.1f : lbl_80631CF8.value;
-        CurrentMenuSpritePtr->alpha = 255.0f * lbl_80631CF8.value;
-        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 283, 290, lbl_80631CF8.progress, lbl_80631CF8.value);
+        CourseTitleAnim.progress = 0.1f * CharToCourseTransitionVal;
+        CourseTitleAnim.value = (10.0f - CharToCourseTransitionVal) / 10.0f;
+        CurrentMenuSpritePtr->descriptor = CourseTitleSpriteDescriptors[CourseTitleAnim.unk16];
+        CourseTitleAnim.value = CourseTitleAnim.value < 0.1f ? 0.1f : CourseTitleAnim.value;
+        CurrentMenuSpritePtr->alpha = 255.0f * CourseTitleAnim.value;
+        DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 283, 290, CourseTitleAnim.progress, CourseTitleAnim.value);
         CurrentMenuSpritePtr->alpha = 255;
     }
     MenuFadeAlpha = MenuFadeInOutVar;
@@ -7486,10 +7486,10 @@ void InitCourseMenu(void) {
 
     VersusStuntMode = 0;
     InCharacterCustomizeScreen = 0;
-    lbl_8069170C = 0;
+    CharCourseSlideTransition = 0;
     LoadSoundStateStack(3, -1);
     WaveBGInit();
-    lbl_806917C8 = OSCheckHeap(MainHeap);
+    CourseMenuHeapFree = OSCheckHeap(MainHeap);
     lbl_80690FE8 = 0;
     WentForwardBackwardInMenus = 1;
     NextMenuSpritePtr = NULL;
@@ -7500,7 +7500,7 @@ void InitCourseMenu(void) {
     if ((FrameBufCopy = OSAlloc(GXGetTexBufferSize(389, 279, GX_TF_RGB565, GX_FALSE, 0))) == NULL) {
         OSPanic("wrMainMenu.c", 13626, "sInitCourseMenu: error, cannot allocate memory for the frame buffer copy\n");
     }
-    GXInitTexObj(&lbl_8062D0C4, FrameBufCopy, 389, 279, GX_TF_RGB565, GX_CLAMP, GX_CLAMP, GX_FALSE);
+    GXInitTexObj(&FrameBufCopyTexObj, FrameBufCopy, 389, 279, GX_TF_RGB565, GX_CLAMP, GX_CLAMP, GX_FALSE);
     track = GetPlayingMusicFileIdx();
     if (track != 0x28 || GameKind.kind != 0) {
         if (GameKind.numPlayers > 1 || CurrentMenu == 0) {
@@ -7560,9 +7560,9 @@ void CourseMenuEnd(void) {
         break;
     }
     CurrentMenu = 0;
-    if (lbl_806917C8 - OSCheckHeap(MainHeap) != 0) {
+    if (CourseMenuHeapFree - OSCheckHeap(MainHeap) != 0) {
         s32 free = OSCheckHeap(MainHeap);
-        OSReport("**** Rory loves you -- (%d bytes)\n", lbl_806917C8 - free);
+        OSReport("**** Rory loves you -- (%d bytes)\n", CourseMenuHeapFree - free);
     }
     WaveBGEnd();
 }
@@ -7946,7 +7946,7 @@ void ResetChampionshipProgress(void) {
     for (i = 0; i < 10; i++) {
         CourseSelectStates[GameKind.difficulty].champCourseRaced[i] = 0;
         ChampionshipCourseRank[i] = -1;
-        lbl_80631DFC[i] = -1;
+        ChampionshipRaceCourse[i] = -1;
     }
 }
 
@@ -7959,10 +7959,10 @@ void GoToAudioSettingsMenu(void) {
     if (CurrentMenuSpritePtr != NULL) {
         FreeSprite(&CurrentMenuSpritePtr, -1);
     }
-    lbl_806917E4 = MusicVolSetting;
-    lbl_806917E8 = SfxVolSetting;
-    lbl_806917EC = VoiceVolSetting;
-    lbl_806917F0 = SoundMode;
+    MusicVolOnEntry = MusicVolSetting;
+    SfxVolOnEntry = SfxVolSetting;
+    VoiceVolOnEntry = VoiceVolSetting;
+    SoundModeOnEntry = SoundMode;
     if (NextMenuSpritePtr != NULL) {
         CurrentMenuSpritePtr = NextMenuSpritePtr;
         NextMenuSpritePtr = NULL;
@@ -7972,18 +7972,18 @@ void GoToAudioSettingsMenu(void) {
     BackMenu = 0;
     RecordsTabSelectionMaybe = 0;
     AudioSettTrackSelection = 0;
-    lbl_806917D2 = 0;
+    AudioSettingsSaveConfirmed = 0;
     for (i = 0; i < 4; i++) {
         AudioSettingsSpeakerPulse[i] = rand() / (f32)RAND_MAX;
     }
-    lbl_806917E0 = SoundMode;
+    SoundModeToRestore = SoundMode;
     FadeOutMusic(15);
     LoadSoundStateStack(5, 0);
     StreamAlloc(127);
     AudioVisualizerInit(392, 64);
-    lbl_806917D4 = 0;
-    lbl_806917D8 = -1;
-    lbl_806917DC = -1;
+    AudioSettingsStreamStarted = 0;
+    AudioSettingsSoundModeVoice = -1;
+    AudioSettingsSfxVolVoice = -1;
     SaveConfirmPopupInit();
 }
 
@@ -7997,13 +7997,13 @@ void ExitAudioSettingsMenu(void) {
     AudioVisualizerFree();
     LoadSoundStateStack(3, 0);
     PlayMusicStream(MenuMusicTrackIdMaybe, -1, 0, 1);
-    if (lbl_806917D8 != -1 || SndFXCheck(lbl_806917D8) != -1) {
-        SndFXKeyOff(lbl_806917D8);
-        lbl_806917D8 = -1;
+    if (AudioSettingsSoundModeVoice != -1 || SndFXCheck(AudioSettingsSoundModeVoice) != -1) {
+        SndFXKeyOff(AudioSettingsSoundModeVoice);
+        AudioSettingsSoundModeVoice = -1;
     }
-    if (lbl_806917DC != -1 || SndFXCheck(lbl_806917DC) != -1) {
-        SndFXKeyOff(lbl_806917DC);
-        lbl_806917DC = -1;
+    if (AudioSettingsSfxVolVoice != -1 || SndFXCheck(AudioSettingsSfxVolVoice) != -1) {
+        SndFXKeyOff(AudioSettingsSfxVolVoice);
+        AudioSettingsSfxVolVoice = -1;
     }
     StopSoundQueueHeadEntry();
     OSCheckHeap(MainHeap);
@@ -8039,7 +8039,7 @@ void AudioSettingsDraw(void) {
         DrawSpriteDuotone(CurrentMenuSpritePtr, 170.0f, AudioSettingsRowY[i]);
     }
     AudioSettingsDrawValues();
-    if (lbl_806917D2 == 0) {
+    if (AudioSettingsSaveConfirmed == 0) {
         SaveConfirmPopupDraw(0);
     } else if (MemCardScreenActive != 0) {
         DrawSaveMenuScreen();
@@ -8074,18 +8074,18 @@ void AudioSettingsUpdate(void) {
         SetStreamVolume(MenuFadeInOutVar * (MusicVolSetting * MusicFileDefaultVolumes[GetMusicTrackFileIdx(AudioSettTrackSelection)] / 127) / 255);
         return;
     }
-    if (lbl_806917D4 == 0) {
-        lbl_806917D4 = 1;
+    if (AudioSettingsStreamStarted == 0) {
+        AudioSettingsStreamStarted = 1;
         StreamOpen(GetMusicTrackFilePath(AudioSettTrackSelection), 0, 0, 0x70,
                    MusicVolSetting * MusicFileDefaultVolumes[GetMusicTrackFileIdx(AudioSettTrackSelection)] / 127, 48000);
         StreamActivate();
     }
     if (MenuTransitionState == 2) {
-        if (lbl_806917D2 == 0) {
+        if (AudioSettingsSaveConfirmed == 0) {
             SaveConfirmPopupUpdate();
-            if (lbl_80691B00[0] == 0 || lbl_80691B00[0] == 1) {
-                if (lbl_80691B00[0] == 1) {
-                    lbl_806917D2 = 1;
+            if (SaveConfirmPopupAnswer[0] == 0 || SaveConfirmPopupAnswer[0] == 1) {
+                if (SaveConfirmPopupAnswer[0] == 1) {
+                    AudioSettingsSaveConfirmed = 1;
                     setCardData(&MusicVolSetting, 0x26, 4);
                     setCardData(&SfxVolSetting, 0x2A, 4);
                     setCardData(&VoiceVolSetting, 0x2E, 4);
@@ -8095,7 +8095,7 @@ void AudioSettingsUpdate(void) {
                     getCardData(&MusicVolSetting, 0x26, 4);
                     getCardData(&SfxVolSetting, 0x2A, 4);
                     getCardData(&VoiceVolSetting, 0x2E, 4);
-                    SetSoundOutputMode(lbl_806917E0 + 127);
+                    SetSoundOutputMode(SoundModeToRestore + 127);
                     MenuTransitionState = 4;
                     LoadMenuTPL(&NextMenuSpritePtr, "MENUMODE.TPL");
                 }
@@ -8120,13 +8120,13 @@ void AudioSettingsUpdate(void) {
             }
         } else if (ButtonDownBitfield[0] & PAD_BUTTON_B) {
             PlaySfx(23, 127, 64);
-            lbl_8069173C = 1;
+            MenuExitDelay = 1;
             MenuTransitionState = 2;
-            if ((lbl_806917E4 != MusicVolSetting || lbl_806917E8 != SfxVolSetting || lbl_806917EC != VoiceVolSetting ||
-                 lbl_806917F0 != SoundMode) &&
+            if ((MusicVolOnEntry != MusicVolSetting || SfxVolOnEntry != SfxVolSetting || VoiceVolOnEntry != VoiceVolSetting ||
+                 SoundModeOnEntry != SoundMode) &&
                 IsCardSavingEnabled() == 1) {
                 SaveConfirmPopupInit_800d97e8(0);
-                lbl_806917D2 = 0;
+                AudioSettingsSaveConfirmed = 0;
             } else {
                 MenuTransitionState = 4;
                 LoadMenuTPL(&NextMenuSpritePtr, "MENUMODE.TPL");
@@ -8190,30 +8190,30 @@ void AudioSettingsUpdate(void) {
                         SfxVolSetting = 0;
                         PlaySfx(203, 127, 64);
                     } else {
-                        if (lbl_806917DC != -1 || SndFXCheck(lbl_806917DC) != -1) {
-                            SndFXKeyOff(lbl_806917DC);
-                            lbl_806917DC = -1;
+                        if (AudioSettingsSfxVolVoice != -1 || SndFXCheck(AudioSettingsSfxVolVoice) != -1) {
+                            SndFXKeyOff(AudioSettingsSfxVolVoice);
+                            AudioSettingsSfxVolVoice = -1;
                         }
-                        lbl_806917DC = PlaySfx(175, 127, 64);
+                        AudioSettingsSfxVolVoice = PlaySfx(175, 127, 64);
                     }
                     break;
                 case 4:
                     if (SoundMode > 0) {
-                        if (lbl_806917D8 != -1 || SndFXCheck(lbl_806917D8) != -1) {
-                            SndFXKeyOff(lbl_806917D8);
-                            lbl_806917D8 = -1;
+                        if (AudioSettingsSoundModeVoice != -1 || SndFXCheck(AudioSettingsSoundModeVoice) != -1) {
+                            SndFXKeyOff(AudioSettingsSoundModeVoice);
+                            AudioSettingsSoundModeVoice = -1;
                         }
                         SetSoundOutputMode(SoundMode - 1 + 127);
                         SndWriteFlag(0, SoundMode);
-                        lbl_806917D8 = PlaySfx(197, 127, 255);
+                        AudioSettingsSoundModeVoice = PlaySfx(197, 127, 255);
                     } else {
-                        if (lbl_806917D8 != -1 || SndFXCheck(lbl_806917D8) != -1) {
-                            SndFXKeyOff(lbl_806917D8);
-                            lbl_806917D8 = -1;
+                        if (AudioSettingsSoundModeVoice != -1 || SndFXCheck(AudioSettingsSoundModeVoice) != -1) {
+                            SndFXKeyOff(AudioSettingsSoundModeVoice);
+                            AudioSettingsSoundModeVoice = -1;
                         }
                         SetSoundOutputMode(129);
                         SndWriteFlag(0, SoundMode);
-                        lbl_806917D8 = PlaySfx(197, 127, 255);
+                        AudioSettingsSoundModeVoice = PlaySfx(197, 127, 255);
                     }
                     break;
                 case 5:
@@ -8254,30 +8254,30 @@ void AudioSettingsUpdate(void) {
                         SfxVolSetting = 127;
                         PlaySfx(203, 127, 64);
                     } else {
-                        if (lbl_806917DC != -1 || SndFXCheck(lbl_806917DC) != -1) {
-                            SndFXKeyOff(lbl_806917DC);
-                            lbl_806917DC = -1;
+                        if (AudioSettingsSfxVolVoice != -1 || SndFXCheck(AudioSettingsSfxVolVoice) != -1) {
+                            SndFXKeyOff(AudioSettingsSfxVolVoice);
+                            AudioSettingsSfxVolVoice = -1;
                         }
-                        lbl_806917DC = PlaySfx(175, 127, 64);
+                        AudioSettingsSfxVolVoice = PlaySfx(175, 127, 64);
                     }
                     break;
                 case 4:
                     if (SoundMode < 2) {
-                        if (lbl_806917D8 != -1 || SndFXCheck(lbl_806917D8) != -1) {
-                            SndFXKeyOff(lbl_806917D8);
-                            lbl_806917D8 = -1;
+                        if (AudioSettingsSoundModeVoice != -1 || SndFXCheck(AudioSettingsSoundModeVoice) != -1) {
+                            SndFXKeyOff(AudioSettingsSoundModeVoice);
+                            AudioSettingsSoundModeVoice = -1;
                         }
                         SetSoundOutputMode(SoundMode + 1 + 127);
                         SndWriteFlag(0, SoundMode);
-                        lbl_806917D8 = PlaySfx(197, 127, 255);
+                        AudioSettingsSoundModeVoice = PlaySfx(197, 127, 255);
                     } else {
-                        if (lbl_806917D8 != -1 || SndFXCheck(lbl_806917D8) != -1) {
-                            SndFXKeyOff(lbl_806917D8);
-                            lbl_806917D8 = -1;
+                        if (AudioSettingsSoundModeVoice != -1 || SndFXCheck(AudioSettingsSoundModeVoice) != -1) {
+                            SndFXKeyOff(AudioSettingsSoundModeVoice);
+                            AudioSettingsSoundModeVoice = -1;
                         }
                         SetSoundOutputMode(127);
                         SndWriteFlag(0, SoundMode);
-                        lbl_806917D8 = PlaySfx(197, 127, 255);
+                        AudioSettingsSoundModeVoice = PlaySfx(197, 127, 255);
                     }
                     break;
                 case 5:
@@ -8558,13 +8558,13 @@ void GoToRecordsMenu(void) {
     SavedGameStateTimer = GameStateTimer;
     RecordsDifficulty = 0;
     RecordsTabSelectionMaybe = 0;
-    lbl_8069171E = 0;
+    MenuShakeWaterPending = 0;
     state = &CourseSelectStates[RecordsDifficulty];
     RecordsSetupCourseListMaybe();
     LoadGameDataFromSaveSlot();
-    MenuItemsHighlightInit(lbl_80631AC8, 10, state->courseSelection);
-    MenuItemsHighlightInit(&lbl_80631CF8, 1, state->courseSelection);
-    lbl_80631CF8.unk16 = state->courseSelection;
+    MenuItemsHighlightInit(CourseIconAnims, 10, state->courseSelection);
+    MenuItemsHighlightInit(&CourseTitleAnim, 1, state->courseSelection);
+    CourseTitleAnim.unk16 = state->courseSelection;
 }
 
 void ExitRecordsMenu(void) {
@@ -8596,8 +8596,8 @@ void RecordsMenuUpdate(void) {
         MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
         MenuArrowTransparencyVal = 0.0f;
     } else if (MenuTransitionState == 2) {
-        lbl_8069173C--;
-        if (lbl_8069173C == 0) {
+        MenuExitDelay--;
+        if (MenuExitDelay == 0) {
             MenuTransitionState = 4;
             WentForwardBackwardInMenus = 1;
         }
@@ -8617,7 +8617,7 @@ void RecordsMenuUpdate(void) {
         if (ButtonDownBitfield[0] & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
             SavedGameStateTimer = GameStateTimer;
             PlaySfx(0x92, 0x7F, 0x40);
-            lbl_8069171E = 1;
+            MenuShakeWaterPending = 1;
             MenuArrowBlinkAlpha = 235;
             MenuArrowBlinkFadingOut = 0;
             MenuArrowTransparencyVal = 0.0f;
@@ -8632,35 +8632,35 @@ void RecordsMenuUpdate(void) {
                 RecordsDifficulty = RecordsTabSelectionMaybe;
                 CourseSelectStates[RecordsTabSelectionMaybe].courseSelection = 0;
                 RecordsSetupCourseListMaybe();
-                lbl_8069171E = 1;
+                MenuShakeWaterPending = 1;
             } else {
                 RecordsDifficulty = RecordsTabSelectionMaybe - 3;
                 CourseSelectStates[RecordsDifficulty].courseSelection = 0;
                 RecordsSetupCourseListMaybe();
-                lbl_8069171E = 1;
+                MenuShakeWaterPending = 1;
             }
             state = &CourseSelectStates[RecordsDifficulty];
-            lbl_80631AC8[state->courseSelection].state = 2;
-            lbl_80631AC8[state->courseSelection].value = 0.75f;
-            MenuItemsHighlightInit(&lbl_80631CF8, 1, state->courseSelection);
-            lbl_80631CF8.unk16 = state->courseSelection;
+            CourseIconAnims[state->courseSelection].state = 2;
+            CourseIconAnims[state->courseSelection].value = 0.75f;
+            MenuItemsHighlightInit(&CourseTitleAnim, 1, state->courseSelection);
+            CourseTitleAnim.unk16 = state->courseSelection;
         }
         if (ButtonDownBitfield[0] & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
-            lbl_8069171E = 1;
+            MenuShakeWaterPending = 1;
             SavedGameStateTimer = GameStateTimer;
             if (ButtonDownBitfield[0] & PAD_BUTTON_LEFT) {
                 if (RecordsCycleCourse(-1) != 0) {
-                    lbl_8069171E = 1;
+                    MenuShakeWaterPending = 1;
                     PlaySfx(0x1A, 0x7F, 0x40);
                 }
             } else if (ButtonDownBitfield[0] & PAD_BUTTON_RIGHT) {
                 if (RecordsCycleCourse(1) != 0) {
-                    lbl_8069171E = 1;
+                    MenuShakeWaterPending = 1;
                     PlaySfx(0x1A, 0x7F, 0x40);
                 }
             }
         }
-        MenuItemsHighlightUpdate(lbl_80631AC8, 10, state->courseSelection, -1);
+        MenuItemsHighlightUpdate(CourseIconAnims, 10, state->courseSelection, -1);
     }
 }
 
@@ -8677,19 +8677,19 @@ void RecordsDrawCourseList(void) {
             if (CourseInDifficulty[CourseMenuOrder[i]] == 0) {
                 CurrentMenuSpritePtr->alpha = 255;
                 CurrentMenuSpritePtr->descriptor = 16;
-                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, RecordsCourseIconX[n], 145, 0.0f, lbl_80631AC8[i].value);
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, RecordsCourseIconX[n], 145, 0.0f, CourseIconAnims[i].value);
                 CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
                 CurrentMenuSpritePtr->descriptor = 21;
-                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, RecordsCourseIconX[n], 145, 0.0f, lbl_80631AC8[i].value);
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, RecordsCourseIconX[n], 145, 0.0f, CourseIconAnims[i].value);
                 CurrentMenuSpritePtr->alpha = 120;
-            } else if (lbl_80631AC8[i].state != 0) {
+            } else if (CourseIconAnims[i].state != 0) {
                 CurrentMenuSpritePtr->descriptor = 16;
-                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, RecordsCourseIconX[n], 145, lbl_80631AC8[i].progress,
-                                        lbl_80631AC8[i].value);
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, RecordsCourseIconX[n], 145, CourseIconAnims[i].progress,
+                                        CourseIconAnims[i].value);
                 CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
                 CurrentMenuSpritePtr->descriptor = RecordsCourseIconDescriptors[i];
-                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, RecordsCourseIconX[n], 145, lbl_80631AC8[i].progress,
-                                        lbl_80631AC8[i].value);
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, RecordsCourseIconX[n], 145, CourseIconAnims[i].progress,
+                                        CourseIconAnims[i].value);
             }
             n++;
         }
@@ -8697,18 +8697,18 @@ void RecordsDrawCourseList(void) {
     CurrentMenuSpritePtr->alpha = 255;
     for (i = n = 0; i < 10 && n < NumUnlockedCoursesMaybe; i++) {
         if (CourseInMode[CourseMenuOrder[i]] != 0) {
-            if (lbl_80631AC8[i].state == 0) {
+            if (CourseIconAnims[i].state == 0) {
                 CurrentMenuSpritePtr->descriptor = 16;
-                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, RecordsCourseIconX[n], 145, lbl_80631AC8[i].progress,
-                                        lbl_80631AC8[i].value);
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, RecordsCourseIconX[n], 145, CourseIconAnims[i].progress,
+                                        CourseIconAnims[i].value);
                 CurrentMenuSpritePtr->color1 = 0xFFFFFFFF;
                 CurrentMenuSpritePtr->descriptor = RecordsCourseIconDescriptors[i];
-                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, RecordsCourseIconX[n], 145, lbl_80631AC8[i].progress,
-                                        lbl_80631AC8[i].value);
-                if (lbl_80631AC8[i].shakeWaterPending != 0 || lbl_8069171E != 0) {
+                DrawSpriteScaledOnWater(CurrentMenuSpritePtr, RecordsCourseIconX[n], 145, CourseIconAnims[i].progress,
+                                        CourseIconAnims[i].value);
+                if (CourseIconAnims[i].shakeWaterPending != 0 || MenuShakeWaterPending != 0) {
                     ShakeWaveBGWater(RecordsCourseIconX[n] + 25, 180, 25, 120);
-                    lbl_80631AC8[i].shakeWaterPending = 0;
-                    lbl_8069171E = 0;
+                    CourseIconAnims[i].shakeWaterPending = 0;
+                    MenuShakeWaterPending = 0;
                 }
             }
             n++;
@@ -8726,47 +8726,47 @@ void RecordsDrawCourseTitle(void) {
     CurrentMenuSpritePtr->descriptor = 43;
     DrawSpriteTinted(CurrentMenuSpritePtr, 227, 101);
     CurrentMenuSpritePtr->alpha = 255;
-    switch (lbl_80631CF8.state) {
+    switch (CourseTitleAnim.state) {
     case 0:
-        if (lbl_80631CF8.unk16 != state->courseSelection) {
-            lbl_80631CF8.state = 1;
-            lbl_80631CF8.speed = 0.2f;
+        if (CourseTitleAnim.unk16 != state->courseSelection) {
+            CourseTitleAnim.state = 1;
+            CourseTitleAnim.speed = 0.2f;
         }
         break;
     case 1:
-        lbl_80631CF8.progress += lbl_80631CF8.speed;
-        lbl_80631CF8.progress = lbl_80631CF8.progress > 1.0f ? 1.0f : lbl_80631CF8.progress;
-        if (1.0f == lbl_80631CF8.progress) {
-            lbl_80631CF8.state = 3;
-            lbl_80631CF8.unk16 = state->courseSelection;
+        CourseTitleAnim.progress += CourseTitleAnim.speed;
+        CourseTitleAnim.progress = CourseTitleAnim.progress > 1.0f ? 1.0f : CourseTitleAnim.progress;
+        if (1.0f == CourseTitleAnim.progress) {
+            CourseTitleAnim.state = 3;
+            CourseTitleAnim.unk16 = state->courseSelection;
         }
-        lbl_80631CF8.value = (1.0f - lbl_80631CF8.progress) + 0.8f * lbl_80631CF8.progress;
+        CourseTitleAnim.value = (1.0f - CourseTitleAnim.progress) + 0.8f * CourseTitleAnim.progress;
         break;
     case 2:
-        lbl_80631CF8.value = 0.75f;
-        lbl_80631CF8.state = 3;
+        CourseTitleAnim.value = 0.75f;
+        CourseTitleAnim.state = 3;
         break;
     case 3:
-        lbl_80631CF8.progress -= lbl_80631CF8.speed;
-        lbl_80631CF8.progress = lbl_80631CF8.progress < 0.0f ? 0.0f : lbl_80631CF8.progress;
-        if (0.0f == lbl_80631CF8.progress) {
+        CourseTitleAnim.progress -= CourseTitleAnim.speed;
+        CourseTitleAnim.progress = CourseTitleAnim.progress < 0.0f ? 0.0f : CourseTitleAnim.progress;
+        if (0.0f == CourseTitleAnim.progress) {
             WaveBG_AddRippleRect(259, 104, 230, 40, 100);
-            lbl_80631CF8.state = 0;
-            lbl_80631CF8.value = 1.0f;
-        } else if (lbl_80631CF8.progress >= 0.25f) {
-            t = 1.818f * (lbl_80631CF8.progress - 0.2f);
-            lbl_80631CF8.value = 1.1f * (1.0f - t) + 0.85f * t;
+            CourseTitleAnim.state = 0;
+            CourseTitleAnim.value = 1.0f;
+        } else if (CourseTitleAnim.progress >= 0.25f) {
+            t = 1.818f * (CourseTitleAnim.progress - 0.2f);
+            CourseTitleAnim.value = 1.1f * (1.0f - t) + 0.85f * t;
         } else {
-            t = 1.818f * (lbl_80631CF8.progress - 0.2f);
-            lbl_80631CF8.value = (1.0f - t) + 1.1f * t;
+            t = 1.818f * (CourseTitleAnim.progress - 0.2f);
+            CourseTitleAnim.value = (1.0f - t) + 1.1f * t;
         }
         break;
     }
-    CurrentMenuSpritePtr->descriptor = RecordsCourseTitleSpriteDescriptors[lbl_80631CF8.unk16];
-    if (lbl_80631CF8.state != 0) {
-        CurrentMenuSpritePtr->alpha = 255.0f - 255.0f * lbl_80631CF8.progress;
+    CurrentMenuSpritePtr->descriptor = RecordsCourseTitleSpriteDescriptors[CourseTitleAnim.unk16];
+    if (CourseTitleAnim.state != 0) {
+        CurrentMenuSpritePtr->alpha = 255.0f - 255.0f * CourseTitleAnim.progress;
     }
-    DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 259, 84, lbl_80631CF8.progress, lbl_80631CF8.value);
+    DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 259, 84, CourseTitleAnim.progress, CourseTitleAnim.value);
     CurrentMenuSpritePtr->alpha = 255;
 }
 
@@ -9096,8 +9096,8 @@ void OptionsMenuUpdate(void) {
         MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
         MenuArrowTransparencyVal = 0.0f;
     } else if (MenuTransitionState == 2) {
-        lbl_8069173C--;
-        if (lbl_8069173C == 0) {
+        MenuExitDelay--;
+        if (MenuExitDelay == 0) {
             MenuTransitionState = 5;
         }
     } else if (MenuTransitionState == 5) {
@@ -9106,7 +9106,7 @@ void OptionsMenuUpdate(void) {
         MenuArrowBlinkUpdate();
         if (ButtonDownBitfield[0] & PAD_BUTTON_A) {
             PlaySfx(0x18, 0x7F, 0x40);
-            lbl_8069173C = 1;
+            MenuExitDelay = 1;
             MenuTransitionState = 2;
         } else if (ButtonDownBitfield[0] & PAD_BUTTON_B) {
             PlaySfx(0x17, 0x7F, 0x40);
@@ -9162,10 +9162,10 @@ void GoToRumbleFeatureMenu(void) {
     BackMenu = 0;
     RumbleMenuFloat = 0.0f;
     RecordsTabSelectionMaybe = 0;
-    lbl_80691800 = 0;
-    lbl_806917FC = RumbleEnabledMaybe;
-    TEXGetGXTexObjFromPalette(CurrentMenuSpritePtr->texPalette, &lbl_80631E60, 1);
-    WaveLinearizeTexData(&lbl_80631E60);
+    RumbleSaveConfirmed = 0;
+    RumbleEnabledOnEntry = RumbleEnabledMaybe;
+    TEXGetGXTexObjFromPalette(CurrentMenuSpritePtr->texPalette, &RumbleRippleTexObj, 1);
+    WaveLinearizeTexData(&RumbleRippleTexObj);
     SaveConfirmPopupInit();
 }
 
@@ -9197,15 +9197,15 @@ void RumbleFeatureUpdate(void) {
         MenuTransitionOpacityR.r = MenuTransitionOpacityR.g = MenuTransitionOpacityR.b = MenuFadeInOutVar;
         MenuArrowTransparencyVal = 0.0f;
     } else if (MenuTransitionState == 2) {
-        if (lbl_80691800 == 0) {
+        if (RumbleSaveConfirmed == 0) {
             SaveConfirmPopupUpdate();
-            if (lbl_80691B00[0] == 0 || lbl_80691B00[0] == 1) {
-                if (lbl_80691B00[0] == 1) {
-                    lbl_80691800 = 1;
+            if (SaveConfirmPopupAnswer[0] == 0 || SaveConfirmPopupAnswer[0] == 1) {
+                if (SaveConfirmPopupAnswer[0] == 1) {
+                    RumbleSaveConfirmed = 1;
                     setCardData(&RumbleEnabledMaybe, 0x3332, 4);
                     UpdateMemCardSaveStateMachine();
                 } else {
-                    RumbleEnabledMaybe = lbl_806917FC;
+                    RumbleEnabledMaybe = RumbleEnabledOnEntry;
                     MenuTransitionState = 4;
                     WentForwardBackwardInMenus = 1;
                     LoadMenuTPL(&NextMenuSpritePtr, "MENUMODE.TPL");
@@ -9234,9 +9234,9 @@ void RumbleFeatureUpdate(void) {
             PlaySfx(0x17, 0x7F, 0x40);
             RecordsTabSelectionMaybe = 0;
             StopAllRumble();
-            if (lbl_806917FC != RumbleEnabledMaybe && IsCardSavingEnabled() == 1) {
+            if (RumbleEnabledOnEntry != RumbleEnabledMaybe && IsCardSavingEnabled() == 1) {
                 SaveConfirmPopupInit_800d97e8(0);
-                lbl_80691800 = 0;
+                RumbleSaveConfirmed = 0;
                 MenuTransitionState = 2;
                 WentForwardBackwardInMenus = 2;
             } else {
@@ -9247,7 +9247,7 @@ void RumbleFeatureUpdate(void) {
             return;
         }
         if (ButtonDownBitfield[0] & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
-            lbl_8069171E = 1;
+            MenuShakeWaterPending = 1;
             SavedGameStateTimer = GameStateTimer;
             if ((ButtonDownBitfield[0] & PAD_BUTTON_DOWN) && RumbleEnabledMaybe == 1) {
                 PlaySfx(0x92, 0x7F, 0x40);
@@ -9287,17 +9287,17 @@ void RumbleFeatureDraw(void) {
             RumbleMenuFloat -= 2.0f;
             RumbleMenuFloat = RumbleMenuFloat < 0.0f ? 0.0f : RumbleMenuFloat;
         }
-        if (lbl_80691804 < 32) {
+        if (RumbleDemoPulseTimer < 32) {
             shake = RumbleMenuFloat * sinf(70.0f * GameStateTimer);
         } else {
             shake = 0;
         }
         CurrentMenuSpritePtr->descriptor = 2;
         DrawSpriteUntinted(CurrentMenuSpritePtr, shake + 77, 148.0f);
-        if (shake != 0 && lbl_80691804 < 32) {
+        if (shake != 0 && RumbleDemoPulseTimer < 32) {
             AddRumble(0, 256, 32);
             if (!(GameStateFrameCounter & 7)) {
-                WaveBG_AddRippleFromTexture(shake * 5 + 77, 148, 246, 185, 100, &lbl_80631E60);
+                WaveBG_AddRippleFromTexture(shake * 5 + 77, 148, 246, 185, 100, &RumbleRippleTexObj);
             }
         }
     }
@@ -9325,8 +9325,8 @@ void RumbleFeatureDraw(void) {
         DrawSpriteTinted(CurrentMenuSpritePtr, 356, 288);
     }
     if (RecordsTabSelectionMaybe > 0) {
-        lbl_80691804 = (lbl_80691804 + 1) & 63;
-        if (lbl_80691804 == 63) {
+        RumbleDemoPulseTimer = (RumbleDemoPulseTimer + 1) & 63;
+        if (RumbleDemoPulseTimer == 63) {
             RecordsTabSelectionMaybe++;
             if (RecordsTabSelectionMaybe > 5) {
                 StopAllRumble();
@@ -9334,9 +9334,9 @@ void RumbleFeatureDraw(void) {
             }
         }
     } else {
-        lbl_80691804 = 0;
+        RumbleDemoPulseTimer = 0;
     }
-    if (lbl_80691800 == 0) {
+    if (RumbleSaveConfirmed == 0) {
         SaveConfirmPopupDraw(1);
     } else if (MemCardScreenActive != 0) {
         DrawSaveMenuScreen();
@@ -9402,6 +9402,6 @@ void PasswordDraw(void) {
 }
 
 void InitMaskTexture(TEXPalettePtr pal) {
-    InitSpriteFromTexPalette(&lbl_8069175C, pal, "mask.tpl");
-    TEXGetGXTexObjFromPalette(lbl_8069175C->texPalette, &lbl_8062D0E4, 0);
+    InitSpriteFromTexPalette(&MaskSprite, pal, "mask.tpl");
+    TEXGetGXTexObjFromPalette(MaskSprite->texPalette, &MaskTexObj, 0);
 }

@@ -101,7 +101,7 @@ extern TimeRecord BestLapRecordsExpert[10];
 extern TimeRecord StuntRecordsNormal[10][3];
 extern TimeRecord StuntRecordsHard[10][3];
 extern TimeRecord StuntRecordsExpert[10][3];
-extern s16 lbl_80691812;
+extern s16 MenuEnteredFromPause;
 extern s32 LoadFileInProgress;
 extern s32 lbl_80690650;
 extern s32 lbl_8069135C;
@@ -133,14 +133,14 @@ extern s32 GhostDataFinished;
 extern u32 GameStateFrameCounter;
 extern s32 lbl_80690FE8;
 extern s16 ChampionshipCourseRank[10];
-extern s16 lbl_80631DFC[10];
+extern s16 ChampionshipRaceCourse[10];
 extern CourseSelectDifficultyState CourseSelectStates[3];
 extern CourseFiles CourseVariantFiles[10][21];
 extern s32 TextUseCustomTevMaybe;
 extern Mtx lbl_80658BD0;
 extern s16 IsStuntMode;
 extern s32 lbl_8016DD08[];
-extern s16 lbl_80691B00[4];
+extern s16 SaveConfirmPopupAnswer[4];
 extern s32 StuntModeScorePlayer1[];
 extern s32 StuntModeRingScorePlayer1[];
 extern s32 StuntModeStuntScorePlayer1[];
@@ -271,7 +271,7 @@ void ResultStateInit(void) {
     SpriteDrawEntry* sprite;
 
     PAD_STACK(12);
-    lbl_80691812 = 0;
+    MenuEnteredFromPause = 0;
     LoadFileInProgress = 0;
     LoadFileAsync("misc/result.tpl", &file, &fileInfo, LoadFileCallback);
     while (LoadFileInProgress > 0) {
@@ -855,11 +855,11 @@ void RaceResultsScreenInit(void) {
         if (RaceContexts[0].retireStatus == 4) {
             ChampionshipCourseRank[CourseId] = -3;
             CourseSelectStates[GameKind.difficulty].champCourseRaced[CourseId] = 1;
-            lbl_80631DFC[WeatherOrRaceIndex] = CourseId;
+            ChampionshipRaceCourse[WeatherOrRaceIndex] = CourseId;
         } else {
             ChampionshipCourseRank[CourseId] = -2;
             CourseSelectStates[GameKind.difficulty].champCourseRaced[CourseId] = 1;
-            lbl_80631DFC[WeatherOrRaceIndex] = CourseId;
+            ChampionshipRaceCourse[WeatherOrRaceIndex] = CourseId;
         }
     }
     if (RaceContexts[0].retireStatus) {
@@ -1255,7 +1255,7 @@ void ChampionshipResultsUpdate(void) {
                 }
             } else {
                 CourseSelectStates[GameKind.difficulty].champCourseRaced[CourseId] = 1;
-                lbl_80631DFC[WeatherOrRaceIndex] = CourseId;
+                ChampionshipRaceCourse[WeatherOrRaceIndex] = CourseId;
                 if (RaceContexts[0].raceFinished) {
                     ChampionshipCourseRank[CourseId] = RaceContexts[0].rank;
                 }
@@ -1857,12 +1857,12 @@ void DrawStuntResultsScreen(void) {
 
 void SaveGhostScreenUpdate(void) {
     SaveConfirmPopupUpdate();
-    if (lbl_80691B00[0] == -1) {
+    if (SaveConfirmPopupAnswer[0] == -1) {
         return;
     }
-    if (lbl_80691B00[0] == 0 || lbl_80691B00[0] == 1) {
-        lbl_80691CD0 = lbl_80691B00[0] ? 1 : 0;
-        lbl_80691B00[0] = 2;
+    if (SaveConfirmPopupAnswer[0] == 0 || SaveConfirmPopupAnswer[0] == 1) {
+        lbl_80691CD0 = SaveConfirmPopupAnswer[0] ? 1 : 0;
+        SaveConfirmPopupAnswer[0] = 2;
         GhostDataFinished = lbl_80691CD0 == 1;
         KeepRecordedGhostAsLoadedGhost();
         if (lbl_80691CD0 == 1) {

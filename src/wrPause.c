@@ -50,7 +50,7 @@ extern s16 TransitionStateMaybe;
 extern s16 PasswordAcceptedOrDolphinMode;
 extern s16 KeepCourseDataLoadedMaybe;
 extern s16 RaceControlModeMaybe;
-extern s16 lbl_80691812;
+extern s16 MenuEnteredFromPause;
 extern s32 NextGameState;
 extern s32 GameStateAfterTransition;
 extern s32 RaceMusicTrack;
@@ -302,7 +302,7 @@ void UpdatePauseMenu(void) {
             TransitionStateMaybe = TRANSITION_FADING;
             ScreenTransitionFlags = 0x70000000;
             FadeTransitionStartAlpha = 0x80;
-            lbl_80691812 = 1;
+            MenuEnteredFromPause = 1;
             FadeOutMusic(10);
             break;
         case PAUSE_CHANGE_COURSE:
@@ -310,7 +310,7 @@ void UpdatePauseMenu(void) {
             TransitionStateMaybe = TRANSITION_FADING;
             ScreenTransitionFlags = 0x70000000;
             FadeTransitionStartAlpha = 0x80;
-            lbl_80691812 = 1;
+            MenuEnteredFromPause = 1;
             ScreenTransitionNextMenu = MENU_COURSE_SELECT;
             ScreenTransitionNextMenuUnusedArg = 1;
             FadeOutMusic(10);

@@ -83,7 +83,7 @@ s16 lbl_80691AF0;
 s16 SaveSlotPanelBrightness[3];
 s8 lbl_80691AFA;
 s32 lbl_80691AFC;
-s16 lbl_80691B00[4];
+s16 SaveConfirmPopupAnswer[4];
 
 // CRC-32, with a nonstandard initial value and with the bits fed in at the bottom
 u32 ComputeSaveChecksum(char* data, s32 size) {
@@ -2590,11 +2590,11 @@ void SaveConfirmPopupInit_800d97e8(s32 arg0) {
     lbl_80691AB4 = 3;
     MemCardMenuCursor = (arg0 & 1) ^ 1;
     lbl_80691AE8 = 0;
-    lbl_80691B00[0] = -1;
+    SaveConfirmPopupAnswer[0] = -1;
 }
 
 void SaveConfirmPopupUpdate(void) {
-    if (lbl_80691B00[0] == -1 && (lbl_80691AF0 != 0 || PollAsyncTexPaletteLoadsMaybe_80011350() == 0)) {
+    if (SaveConfirmPopupAnswer[0] == -1 && (lbl_80691AF0 != 0 || PollAsyncTexPaletteLoadsMaybe_80011350() == 0)) {
         lbl_80691AF0 = 1;
         if (NextGameState != 4) {
             if (ButtonPressedBitfield[0] & 8) {
@@ -2656,7 +2656,7 @@ void SaveConfirmPopupUpdate(void) {
             if ((MemCardScreenAlpha -= 0x20) < -0x40) {
                 MemCardScreenAlpha = 0;
                 lbl_80691AB4 >>= 1;
-                lbl_80691B00[0] = MemCardMenuCursor ^ 1;
+                SaveConfirmPopupAnswer[0] = MemCardMenuCursor ^ 1;
             }
             break;
         }
@@ -2681,7 +2681,7 @@ void SaveConfirmPopupDraw(s32 message) {
     s32 i;
     s32 lines[8];
 
-    if (lbl_80691B00[0] == -1 && lbl_80691AF0 != 0) {
+    if (SaveConfirmPopupAnswer[0] == -1 && lbl_80691AF0 != 0) {
         GXSetProjection(lbl_806567A4, GX_PERSPECTIVE);
         GXLoadPosMtxImm(lbl_806567E4, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
