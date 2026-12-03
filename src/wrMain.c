@@ -88,24 +88,24 @@ extern u32 LastRetraceCount;
 extern OSHeapHandle MainHeap;
 extern GXRenderModeObj* pRenderMode;
 extern GXColor BlackColor; // black
-extern GXColor lbl_80690664[2]; // disc error screen: background and message colors
-extern TEXPalettePtr lbl_80690FE0;
+extern GXColor DiscErrorColors[2]; // disc error screen: background and message colors
+extern TEXPalettePtr DiscErrorMsgTpl;
 extern s32 LoadFileInProgress;
-extern s32 lbl_80691018; // disc error seeks in progress
+extern s32 DiscErrorSeekInProgress; // a seek issued when DVDCheckDisk fails, cleared by DiscErrorSeekCallback
 extern u32 AramAllocCursor;
 extern u32 ResetComboStartRetrace;
 extern s32 MusicVolSetting;
 extern u32 WaveBGStateFlags;
 extern s16 WaveBGActive;
 extern s32 jsrtplusFileEntryNum;
-extern u32 lbl_80691DAC;
+extern u32 JsrtplusFileSize; // the size of Misc/jsrtplus.all
 extern u32 AnimalsAllFileSize;
-extern FileContents lbl_8069141C; // Animal/Animals.all header
-extern DVDFileInfo lbl_805AFE08;
-extern FileContents lbl_8069100C; // private heap for the first files
-extern s32 lbl_80691008; // bytes used in lbl_8069100C
-extern FileContents lbl_80691000; // private heap for the other files
-extern s32 lbl_80690FFC; // bytes used in lbl_80691000
+extern FileContents AnimalsAllHeader; // the header of Animal/Animals.all, freed once parsed
+extern DVDFileInfo AnimalsAllHeaderFileInfo;
+extern FileContents ResidentFilesHeap; // private heap for light.bin, arrow.bin and HudData.bin, never freed
+extern s32 ResidentFilesHeapUsed; // bytes used in ResidentFilesHeap
+extern FileContents BootFilesHeap; // private heap for the other boot files, freed at the end of the loading screen
+extern s32 BootFilesHeapUsed; // bytes used in BootFilesHeap
 extern s32 WeatherBinARAMAddr;
 extern Sprite* OpeningSprite;
 
@@ -408,28 +408,28 @@ void WaveRaceHWInit(void) {
     InitSound();
 
     // Size the two private heaps
-    memset(&lbl_8069100C, 0, sizeof(FileContents));
+    memset(&ResidentFilesHeap, 0, sizeof(FileContents));
     for (i = 0; i < 3; i++) {
         CheckResetRequest(1);
         DVDOpen(MiscFileNames[i], &courseEnvFileInfo[i]);
-        lbl_8069100C.length += OSRoundUp32B(courseEnvFileInfo[i].length);
+        ResidentFilesHeap.length += OSRoundUp32B(courseEnvFileInfo[i].length);
         DVDClose(&courseEnvFileInfo[i]);
     }
-    memset(&lbl_80691000, 0, sizeof(FileContents));
+    memset(&BootFilesHeap, 0, sizeof(FileContents));
     for (; i < 9; i++) {
         CheckResetRequest(1);
         if (i == 8) {
-            lbl_80691000.length += 0xA0;
+            BootFilesHeap.length += 0xA0;
         } else {
             DVDOpen(MiscFileNames[i], &courseEnvFileInfo[i]);
-            lbl_80691000.length += OSRoundUp32B(courseEnvFileInfo[i].length);
+            BootFilesHeap.length += OSRoundUp32B(courseEnvFileInfo[i].length);
             DVDClose(&courseEnvFileInfo[i]);
         }
     }
-    lbl_8069100C.addr = OSAlloc(lbl_8069100C.length);
-    lbl_80691000.addr = OSAlloc(lbl_80691000.length);
-    lbl_80690FFC = 0;
-    lbl_80691008 = 0;
+    ResidentFilesHeap.addr = OSAlloc(ResidentFilesHeap.length);
+    BootFilesHeap.addr = OSAlloc(BootFilesHeap.length);
+    BootFilesHeapUsed = 0;
+    ResidentFilesHeapUsed = 0;
     memset(MiscFileContents, 0, 9 * sizeof(FileContents));
 
     WaveBGInit();
@@ -437,20 +437,20 @@ void WaveRaceHWInit(void) {
     LoadFileInProgress = 0;
     for (i = 0; i < 3; i++) {
         CheckResetRequest(1);
-        LoadFileAsyncIntoPrivateHeap(MiscFileNames[i], &MiscFileContents[i], &courseEnvFileInfo[i], &lbl_8069100C,
-                                     &lbl_80691008, LoadFileCallback);
+        LoadFileAsyncIntoPrivateHeap(MiscFileNames[i], &MiscFileContents[i], &courseEnvFileInfo[i], &ResidentFilesHeap,
+                                     &ResidentFilesHeapUsed, LoadFileCallback);
     }
     for (; i < 9; i++) {
         CheckResetRequest(0);
         if (i == 8) {
             LoadFileHeaderAsyncIntoPrivateHeap(MiscFileNames[i], &MiscFileContents[i], &courseEnvFileInfo[i],
-                                               &lbl_80691000, &lbl_80690FFC, LoadFileCallback);
+                                               &BootFilesHeap, &BootFilesHeapUsed, LoadFileCallback);
         } else {
-            LoadFileAsyncIntoPrivateHeap(MiscFileNames[i], &MiscFileContents[i], &courseEnvFileInfo[i], &lbl_80691000,
-                                         &lbl_80690FFC, LoadFileCallback);
+            LoadFileAsyncIntoPrivateHeap(MiscFileNames[i], &MiscFileContents[i], &courseEnvFileInfo[i], &BootFilesHeap,
+                                         &BootFilesHeapUsed, LoadFileCallback);
         }
     }
-    LoadAnimalsAllHeaderAsync("Animal/Animals.all", &lbl_8069141C, &lbl_805AFE08, LoadFileCallback);
+    LoadAnimalsAllHeaderAsync("Animal/Animals.all", &AnimalsAllHeader, &AnimalsAllHeaderFileInfo, LoadFileCallback);
 
     // Loading screen: one loading step per frame once the files are in
     frames = 0;
@@ -512,11 +512,11 @@ void WaveRaceHWInit(void) {
                 break;
             case 15:
                 ParseJsrtplusHeader(&MiscFileContents[8]);
-                ParseAnimalsAllHeader(&lbl_8069141C);
-                OSFreeToHeap(__OSCurrHeap, lbl_8069141C.addr);
-                memset(&lbl_8069141C, 0, sizeof(FileContents));
-                OSFreeToHeap(__OSCurrHeap, lbl_80691000.addr);
-                memset(&lbl_80691000, 0, sizeof(FileContents));
+                ParseAnimalsAllHeader(&AnimalsAllHeader);
+                OSFreeToHeap(__OSCurrHeap, AnimalsAllHeader.addr);
+                memset(&AnimalsAllHeader, 0, sizeof(FileContents));
+                OSFreeToHeap(__OSCurrHeap, BootFilesHeap.addr);
+                memset(&BootFilesHeap, 0, sizeof(FileContents));
                 break;
             case 16:
                 LoadSoundStateStack(1, 0);
@@ -715,7 +715,7 @@ void LoadFileHeaderAsyncIntoPrivateHeap(char* filename, FileContents* dest, DVDF
     if (!DVDOpen(filename, fileInfo)) {
         OSPanic(__FILE__, 2524, "Can't open file!!!");
     }
-    lbl_80691DAC = fileInfo->length;
+    JsrtplusFileSize = fileInfo->length;
     dest->length = 0xA0;
     if (*used >= (s32)heap->length) {
         OSPanic(__FILE__, 2532, "Prasanna's private heap is empty");
@@ -781,7 +781,7 @@ void* CopyARAMToSRAM(u32 aramAddr, u32 length) {
 void DiscErrorSeekCallback(s32 result, DVDFileInfo* fileInfo) {
     if (result != -1) {
         DVDClose(fileInfo);
-        lbl_80691018--;
+        DiscErrorSeekInProgress--;
     }
 }
 
@@ -809,8 +809,8 @@ void HandleDiscError(void) {
                 status == DVD_STATE_RETRY || status == DVD_STATE_FATAL_ERROR;
         if (error == FALSE && fade == 0) {
             if (DVDCheckDisk() != TRUE) {
-                if (lbl_80691018 == 0) {
-                    lbl_80691018 = 1;
+                if (DiscErrorSeekInProgress == 0) {
+                    DiscErrorSeekInProgress = 1;
                     DVDSeekAsyncPrio(&jsrtplusFileInfo, 0, DiscErrorSeekCallback, 2);
                     status = DVDGetDriveStatus();
                     error = status == DVD_STATE_NO_DISK || status == DVD_STATE_COVER_OPEN ||
@@ -836,9 +836,9 @@ void HandleDiscError(void) {
             paused = TRUE;
             SndMasterVolume(0, 0, 1, 1);
         }
-        lbl_80690664[0].r = lbl_80690664[0].g = lbl_80690664[0].b = lbl_80690664[0].a = 255.0f * fade / 60;
-        lbl_80690664[1].r = lbl_80690664[1].g = lbl_80690664[1].b = 64.0f * fade / 60;
-        lbl_80690664[1].a = 255.0f * fade / 60;
+        DiscErrorColors[0].r = DiscErrorColors[0].g = DiscErrorColors[0].b = DiscErrorColors[0].a = 255.0f * fade / 60;
+        DiscErrorColors[1].r = DiscErrorColors[1].g = DiscErrorColors[1].b = 64.0f * fade / 60;
+        DiscErrorColors[1].a = 255.0f * fade / 60;
         if (error == TRUE) {
             fade = fade >= 60 ? 60 : fade + 1;
             shownStatus = status;
@@ -870,14 +870,14 @@ void InitDiscErrorMsgTextures(void) {
     s32 i;
     TEXDescriptorPtr desc;
 
-    lbl_80690FE0 = (TEXPalettePtr)DiscErrorMsgTexPalette;
-    UnpackTexPalette(lbl_80690FE0);
-    if (lbl_80690FE0->numDescriptors != 6) {
-        OSReport("Can't allocate memory for %d GXTexObj!!!\n", lbl_80690FE0->numDescriptors);
+    DiscErrorMsgTpl = (TEXPalettePtr)DiscErrorMsgTexPalette;
+    UnpackTexPalette(DiscErrorMsgTpl);
+    if (DiscErrorMsgTpl->numDescriptors != 6) {
+        OSReport("Can't allocate memory for %d GXTexObj!!!\n", DiscErrorMsgTpl->numDescriptors);
         OSPanic(__FILE__, 2926, "Memory allocation failed");
     }
     for (i = 0; i < 6; i++) {
-        desc = TEXGet(lbl_80690FE0, i);
+        desc = TEXGet(DiscErrorMsgTpl, i);
         GXInitTexObj(&DiscErrorMsgTexObjs[i], desc->textureHeader->data, desc->textureHeader->width,
                      desc->textureHeader->height, (GXTexFmt)desc->textureHeader->format, GX_CLAMP, GX_CLAMP, GX_FALSE);
         GXInitTexObjLOD(&DiscErrorMsgTexObjs[i], GX_LINEAR, GX_LINEAR, desc->textureHeader->minLOD,
@@ -931,11 +931,11 @@ void DrawDiscErrorScreen(GXTexObj* tex, s32 x, s32 y) {
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
     bg = &DiscErrorMsgTexObjs[5];
     GXLoadTexObj(bg, GX_TEXMAP0);
-    GXSetChanMatColor(GX_COLOR0A0, lbl_80690664[0]);
+    GXSetChanMatColor(GX_COLOR0A0, DiscErrorColors[0]);
     DrawTexturedQuad2D(80.0f, 160.0f, GXGetTexObjWidth(bg), GXGetTexObjHeight(bg));
     GXLoadTexObj(tex, GX_TEXMAP0);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_NOOP);
-    GXSetChanMatColor(GX_COLOR0A0, lbl_80690664[1]);
+    GXSetChanMatColor(GX_COLOR0A0, DiscErrorColors[1]);
     DrawTexturedQuad2D(x, y, GXGetTexObjWidth(tex), GXGetTexObjHeight(tex));
     VISetBlack(FALSE);
     EndFrameAndPresent();

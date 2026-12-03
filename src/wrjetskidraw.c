@@ -26,7 +26,7 @@ extern JetSki JetSkis[];
 extern GXTexMapID TexMapIds[];
 extern GXTexCoordID TexCoordIds[];
 extern s32 jsrtplusFileEntryNum;
-extern u32 lbl_80691DAC;
+extern u32 JsrtplusFileSize;
 extern s32 LoadFileInProgress;
 extern u32 AramAllocCursor;
 extern u16 RiderDrawnDrawSyncToken;
@@ -938,7 +938,7 @@ void ParseJsrtplusHeader(FileContents* file) {
         n = i;
         start = *(u32*)((u8*)file->addr + n * 4 + 4);
         if (n == 31) {
-            end = lbl_80691DAC;
+            end = JsrtplusFileSize;
         } else {
             end = *(u32*)((u8*)file->addr + (n + 1) * 4 + 4);
         }
