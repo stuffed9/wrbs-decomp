@@ -38,9 +38,14 @@ static inline void KneeOffset(Vec* out, Vec* hip, Vec* knee, Vec* ankle) {
 
 // fabricated: KneeOffset of a leg in the current pose
 static inline void PoseKneeOffset(Vec* out, JetSki* jetSki, s32 thigh, s32 shin, s32 foot) {
-    Vec* hip = &jetSki->poseSlots[jetSki->poseSlotCur].bones[thigh].pos;
-    Vec* knee = &jetSki->poseSlots[jetSki->poseSlotCur].bones[shin].pos;
-    Vec* ankle = &jetSki->poseSlots[jetSki->poseSlotCur].bones[foot].pos;
+    Vec* hip;
+    Vec* knee;
+    Vec* ankle;
+    BoneFrame* bones = jetSki->poseSlots[jetSki->poseSlotCur].bones;
+
+    hip = &bones[thigh].pos;
+    knee = &bones[shin].pos;
+    ankle = &bones[foot].pos;
 
     KneeOffset(out, hip, knee, ankle);
 }
@@ -507,24 +512,13 @@ void FinalizePoseSlotMaybe(s32 playerId, PoseSlot* slot) {
     }
 }
 
-// TODO: nonmatching, 79 wrong lines: the load order of the first two edge vectors differs, and the float
-// registers follow. Copying chest's position into y, z, x first (`y = chest->pos.y;` ...) takes it to 21, but no
-// other order of the copies does, so it looks like chance; reordering the six subtractions, Vec locals with
-// VEC3_SUB and a Vec copy of chest->pos all made it worse.
 void ConstrainPoseSegmentLengthMaybe(JetSki* jetSki) {
     BoneFrame* bones;
     BoneFrame* abdomen;
     BoneFrame* chest;
     BoneFrame* neck;
-    f32 ax;
-    f32 ay;
-    f32 az;
-    f32 bx;
-    f32 by;
-    f32 bz;
-    f32 nx;
-    f32 ny;
-    f32 nz;
+    BoneFrame* leftUpperArm;
+    BoneFrame* rightUpperArm;
     f32 lenSq;
     f32 scale;
     f32 x;
@@ -537,20 +531,16 @@ void ConstrainPoseSegmentLengthMaybe(JetSki* jetSki) {
     chest = &bones[BONE_CHEST];
     abdomen = &bones[BONE_ABDOMEN];
     neck = &bones[BONE_NECK];
-    ay = bones[BONE_LEFT_UPPER_ARM].pos.y - chest->pos.y;
-    by = bones[BONE_RIGHT_UPPER_ARM].pos.y - chest->pos.y;
-    bz = bones[BONE_RIGHT_UPPER_ARM].pos.z - chest->pos.z;
-    az = bones[BONE_LEFT_UPPER_ARM].pos.z - chest->pos.z;
-    ax = bones[BONE_LEFT_UPPER_ARM].pos.x - chest->pos.x;
-    bx = bones[BONE_RIGHT_UPPER_ARM].pos.x - chest->pos.x;
-    nx = bz * ay - by * az;
-    ny = bx * az - bz * ax;
-    nz = by * ax - bx * ay;
-    lenSq = sqrtf(nx * nx + ny * ny + nz * nz);
+    leftUpperArm = &bones[BONE_LEFT_UPPER_ARM];
+    rightUpperArm = &bones[BONE_RIGHT_UPPER_ARM];
+    x = (rightUpperArm->pos.z - chest->pos.z) * (leftUpperArm->pos.y - chest->pos.y) - (rightUpperArm->pos.y - chest->pos.y) * (leftUpperArm->pos.z - chest->pos.z);
+    y = (rightUpperArm->pos.x - chest->pos.x) * (leftUpperArm->pos.z - chest->pos.z) - (rightUpperArm->pos.z - chest->pos.z) * (leftUpperArm->pos.x - chest->pos.x);
+    z = (rightUpperArm->pos.y - chest->pos.y) * (leftUpperArm->pos.x - chest->pos.x) - (rightUpperArm->pos.x - chest->pos.x) * (leftUpperArm->pos.y - chest->pos.y);
+    lenSq = sqrtf(x * x + y * y + z * z);
     scale = 1.0f / lenSq;
-    chest->up.x = scale * nx;
-    chest->up.y = scale * ny;
-    chest->up.z = scale * nz;
+    chest->up.x = scale * x;
+    chest->up.y = scale * y;
+    chest->up.z = scale * z;
 
     x = chest->pos.x + 0.25 * (neck->pos.x - chest->pos.x) - abdomen->pos.x;
     y = chest->pos.y + 0.25 * (neck->pos.y - chest->pos.y) - abdomen->pos.y;
@@ -564,13 +554,10 @@ void ConstrainPoseSegmentLengthMaybe(JetSki* jetSki) {
     VEC3_SUB(abdomen->dir, chest->pos, abdomen->pos);
 }
 
-// TODO: 33 wrong lines, 4 with registers masked, frame right: the first block loads the two lengths and
-// computes off in other float registers and order (skeleton first, the off before the lengths or `lenSqA *=
-// lenSqA` changed nothing), and the straight-leg hint's bones pointer is in r5 where the original has r3:
-// PoseKneeOffset's hip/knee/ankle pointers are coloured before it, so the original's were created after it
-// (not named locals?). But they must stay locals: KneeOffset's parameters made from an outer inline's locals
-// are the 6 unused slots under the sqrtf slots; the same pointers passed as expressions leave none, and as
-// a bones local or a slot parameter worse (27 to 48 structure lines).
+// TODO: 13 wrong lines, 4 with registers masked, frame right: only the first block is left. The original loads the
+// two lengths between off.x and off.y (mwcc_sched: a tie that ours breaks the other way, "can't tell" past it).
+// Tried: every order of skeleton, the lengths and the three off subtractions, off as dx/dy/dz, the squares as
+// `lenSqA *= lenSqA`, DIMS without the skeleton local; none changes it.
 void SolveKneesMaybe(JetSki* jetSki, Vec* root, Vec* hipTargetA, Vec* hipTargetB) {
     Vec* hipA;
     Vec* kneeA;
@@ -709,11 +696,13 @@ void LowerTorsoWhenLegsOverstretchedMaybe(JetSki* jetSki) {
 }
 
 // TODO: nonmatching, only x and y swap f7/f8; 6 wrong lines. x, y and z become CSE temps (their expressions are
-// propagated into the test and the stores), and the original creates x's before y's; no declaration order helps.
-// The permuter matched only by passing dx through a second variable (`dz = toe->x - x; dx = dz;`, or an inline
-// around `toe->x - x`). Tried: the up pointer declared after toe (16 wrong lines) or left out (19), a BoneFrame*
-// for the jet ski bone, a RiderJoint* toe, the test's terms and the target sums in other orders, a dot local or
-// inline, the toe read into dx first, interleaved x/dx statements.
+// propagated into the test and the stores), created at their first use in the test, which MWCC walks right operand
+// first on equal cost: y's, then x's. `dy * up->y + dx * up->x + ...` gives x's first and the right registers, but
+// loads the test's operands in another order (14 wrong lines); no order or grouping of the test's terms or mul
+// operands gives both. The permuter matched only by passing dx through a second variable (`dz = toe->x - x; dx = dz;`).
+// Tried: the up pointer declared after toe (16) or left out (19), no toe pointer (29), a BoneFrame* for the foot or the
+// jet ski bone, a RiderJoint* toe, a Vec for the target or for dx/dy/dz, the target written twice, the target sums
+// in other orders, a dot local or inline, the test as `< 0.0` around the stores, interleaved x/dx statements.
 void PinLeftFootToPoseAtLowSpeedMaybe(JetSki* jetSki) {
     BoneFrame* bones;
     PoseSlot* slot;
