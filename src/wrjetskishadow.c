@@ -87,6 +87,10 @@ void FreeJetSkiShadow(void) {
 // Also tried: a static inline for the two identical submesh loops (frame grows; try_variants 20 to 138), count as a
 // ternary or in j, `int`/`u16` count, every inner/outer counter pair of the two loops with a new `k`,
 // 5 minutes of permuter (nothing below the base score).
+// Also tried (2026-12): a while loop, a SubMesh pointer, count before the matrix loop or as `-= 3`, i/j swapped
+// in each of the four loops (16 combinations), a new counter and/or a second obj at every declaration position
+// (none below 10 masked). mwcc_explain's annealing (100000 iterations, seeds 2 and 3) gives every register only with
+// the counter numbered next to obj plus one more neighbour for it or for first, which no spelling found gives.
 void RenderP1JetSkiShadowTexture(void) {
     Mtx mv;
     Mtx44 proj;
