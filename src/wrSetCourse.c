@@ -580,15 +580,17 @@ void InitCourseOutBuoyArray(void) {
 }
 
 // TODO: 51 lines, 5 with registers masked: the original computes `def` before `buoy`, and the rest is registers.
-// The original's registers are ours with CourseDifficulty and CourseId coloured first (r3, r4) and every other
-// value two registers up. Ours hold them in IR CSE temps (the named locals are propagated away), which are
-// coloured after def, buoy and type; with K = 29 they would go to simplify pass 2 (coloured first) only if
-// they were checked before def and buoy, e.g. as surviving named locals declared after them.
-// Tried: every declaration order that compiles, rewrite_search (its leads re-read the first def, which is wrong),
-// the globals read again in the def initializer or in the switch, int locals, def and buoy declared first with
-// the locals after them, a row pointer, separate assignments (49 lines, same shape), an inline helper taking
-// course and difficulty, 3 minutes of permuter (its best moves buoy++ into the break, which changes the logic),
-// `type` at function scope (no change), the statements in the asm's load order with def last (worse).
+// The graph is right: mwcc_explain --replay "move r39 after r70; move r38 after r39" (the CourseDifficulty and
+// CourseId IR CSE temps coloured first, difficulty first) gives every register. Ours colours them after def, buoy
+// and type because those named locals are numbered below them and leave the scan before them (degree 30, K = 29);
+// the original's two values were either created last or kept a degree of 29 or more until def and buoy left.
+// Tried: every declaration order that compiles, also with separate assignments and difficulty and course declared
+// last (the locals are always propagated into the CSE temps), rewrite_search (its leads re-read the first def,
+// which is wrong), the globals read in the def initializer, in the switch or both (54 to 59), int locals, a row
+// pointer, an inline helper taking course and difficulty, 3 minutes of permuter (its best moves buoy++ into the
+// break, which changes the logic), `type` at function scope, the asm's load order with def last (worse),
+// a for loop with `continue` (48 lines, but buoy is then computed first, and the replay leaves 3 registers wrong;
+// with def and buoy assigned before `for (; ...)` it is the same code as this), an index loop (53).
 void AddCourseOutBuoys_ByDifficulty(void) {
     s16 difficulty = CourseDifficulty;
     s16 course = CourseId;
@@ -705,11 +707,6 @@ void InitCourseAABBListsAndStartGridSide(void) {
     }
 }
 
-// TODO: 8 lines, registers only: in the type 0/1 branch the first z and the second z swap f5 and f7.
-// mwcc_explain says the original's first z was a temp (an expression or CSE) and its second z the named local,
-// so the first z probably isn't `z` in the original. `z` is declared before `x` only because it scores 4 lines
-// fewer (12 to 8). Tried: named x1 z1 x2 z2 (19 lines; with x3 z3 too, it spills), the rotation with the new z in t,
-// t holding the first z, dx dz len or angle reused for x z t, every order of x z t.
 void InitBuoys_800c0688(Buoy* buoys, s16 numBuoys) {
     int i;
     int j;
@@ -922,15 +919,14 @@ void InitBuoys_800c0688(Buoy* buoys, s16 numBuoys) {
             lineX = lineZ = 1.0f;
         }
         if (b->type == 0 || b->type == 1) {
-            f32 z = offsetZ * width;
-            f32 x = offsetX * width;
+            f32 x;
+            f32 z;
             f32 t;
-            b->linePoint1.x = b->linePoint1InitXZ.x = b->position.x + x;
+            b->linePoint1.x = b->linePoint1InitXZ.x = b->position.x + offsetX * width;
             b->linePoint1.y = b->position.y;
-            b->linePoint1.z = b->linePoint1InitXZ.y = b->position.z + z;
-            t = x;
-            x = -0.5f * t - 0.8660254f * z;
-            z = 0.8660254f * t + -0.5f * z;
+            b->linePoint1.z = b->linePoint1InitXZ.y = b->position.z + offsetZ * width;
+            x = -0.5f * (offsetX * width) - 0.8660254f * (offsetZ * width);
+            z = 0.8660254f * (offsetX * width) + -0.5f * (offsetZ * width);
             b->linePoint2.x = b->linePoint2InitXZ.x = b->position.x + x;
             b->linePoint2.y = b->position.y;
             b->linePoint2.z = b->linePoint2InitXZ.y = b->position.z + z;
