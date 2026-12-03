@@ -65,6 +65,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: with `u8 alpha` on `DrawTexQuadOnWater`, `image.c`'s callers gained a `clrlwi` that the original doesn't have, so the parameter is `s32`.
   Not solved: `extsh r6, r7` before `bl AddStuntScoreNotification`, for `buoyIdx == StartFinishBuoyIndex ? 1 : 0`, points to an `s16`, but an `s16` last parameter made UpdatePlayerStuntModeProgress 150 wrong lines to 459 and AddStuntScoreNotification itself 0 to 1.
   The same with `clrlwi` for a `u16` value passed to an `s32` parameter (CopyAnimFromARAMToSRAM).
+- **An argument register that the caller sets but the callee has no frame slot for is an extra argument through a declaration without a prototype.**
+  Every parameter passed in a register keeps a slot in the callee's frame (`CodeGen_AllocateArgumentSlots`), even an unused one, and a prototype that doesn't match the definition is an error.
+  Seen here: UpdateWavePatches puts an `extsh` of `i` in `r4` before `bl BuildWavePatchGrid`, whose frame has no slot for it; `static void BuildWavePatchGrid();` with the call `BuildWavePatchGrid(patch, (s16)i)` matched the caller, where an `s32 i` passed that way gave 6 wrong lines and no argument swapped `r3` and `r4` (4).
 - **A byte value computed before a call into a callee-saved register that a named local gets wrong can be an argument converted by a narrow parameter.**
   Seen here: `volume = expr; StreamOpen(path(), ..., volume, ...)` with a `u8 volume` local and an `s32` parameter gave the right instructions, but in two of three places `r30` where the original has `r31` (a named local is coloured after the temps).
   `StreamOpen(..., u8 volume, ...)` with the expression written in the argument matched all three (AudioSettingsUpdate, 11 wrong lines to 0, with `PAD_STACK(8)`); an explicit `(u8)` cast on an `s32` parameter fixed the registers but scheduled one load later.
