@@ -226,13 +226,6 @@ void SoundStackPushAtPosition(f32 maxDist, f32 minDist, f32* emitterX, f32* emit
     }
 }
 
-// TODO: registers only: `inst` is r30 and `pan` r29 in the original, the reverse here;
-// the order and types of the pan declarations didn't fix it, nor rewrite_search, a 4-minute permuter run,
-// casts on the pan, rearPan, volume and pitch conversions, or extra temps (inst still coloured last).
-// mwcc_explain: `pan` has exactly 29 neighbours, so it is simplified in pass 2 with `inst` and `rearPan`
-// and, being numbered between them, coloured between them. The original's `pan` was numbered after the
-// `inst->flags` CSE temp (an @ object: a later web, an inline's local), which drops it to pass 1 and
-// colours it after `inst`. A tail helper taking `pan` and `rearPan`, or the body as an inline, didn't.
 void UpdateSoundSpatialization(SoundInstance* inst, Camera* listener, f32* delta, f32 distSq, f32 fade) {
     f32 dx;
     f32 dz;
@@ -243,8 +236,7 @@ void UpdateSoundSpatialization(SoundInstance* inst, Camera* listener, f32* delta
     f32 pitchScale;
     f32 side;
     f32 dot;
-    u8 rearPan;
-    u8 pan;
+    u8 pan[2];
 
     dx = listener->camPosDelta.x - *inst->offsetX;
     dz = listener->camPosDelta.z - *inst->offsetZ;
@@ -264,18 +256,18 @@ void UpdateSoundSpatialization(SoundInstance* inst, Camera* listener, f32* delta
         vol = 0.0f;
     }
     if (dist == 0.0f) {
-        pan = 0x40;
-        rearPan = 0;
+        pan[0] = 0x40;
+        pan[1] = 0;
     } else {
         dot = side = 1.0f / dist;
         side *= listener->field14_0x74 * delta[0] - listener->field13_0x70 * delta[1];
         dot *= listener->field14_0x74 * delta[1] + listener->field13_0x70 * delta[0];
         if (dot < 0.0f) {
-            rearPan = (s32)(0.5f + 127.0f * -dot);
+            pan[1] = (s32)(0.5f + 127.0f * -dot);
         } else {
-            rearPan = 0;
+            pan[1] = 0;
         }
-        pan = 0x7F - (s32)(0.5f + 63.5f * (1.0f + side));
+        pan[0] = 0x7F - (s32)(0.5f + 63.5f * (1.0f + side));
     }
     if (inst->flags & SOUND_FADE_OUT) {
         vol *= 1.0f - fade;
@@ -294,8 +286,8 @@ void UpdateSoundSpatialization(SoundInstance* inst, Camera* listener, f32* delta
         SndFXCtrl14(inst->voice, 0x84, pitchScale * (f32)inst->pitch);
     }
     if (!(inst->flags & SOUND_NO_PAN)) {
-        SndFXCtrl(inst->voice, 10, pan);
-        SndFXCtrl(inst->voice, 0x83, rearPan);
+        SndFXCtrl(inst->voice, 10, pan[0]);
+        SndFXCtrl(inst->voice, 0x83, pan[1]);
     }
 }
 
