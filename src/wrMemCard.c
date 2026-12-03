@@ -1470,6 +1470,10 @@ void DrawTexturedPanelWithOverlayMaybe_800d5574(s32 x, s32 y, s32 width, s32 hei
 // every saved register matches (only the volatile ones of the lerp move): the loop's invariant addresses and y step
 // then get one more neighbour and are coloured first. Also tried: the lerp operands in each order, the .a lines
 // moved or reordered, an inv = 10 - pulse local, fadeAlpha clamped in place, 160 + 20 * i, a line local, the permuter.
+// The tie: before colouring, the .r line's truncation wins because it is the last input of the .r store, while the
+// .g product's add still waits for the highlight0.g load, which waits on that store; no source order changes that.
+// mwcc_sched: the final order already matches, so it has no order to propose. Also tried: if (...) continue,
+// i == highlighted, i <= 1, lines[i] != -1, pulse as s16, alpha as u8, pulse read into a local then ABS, __abs.
 void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {
     GXColor textColor = { 0xFF, 0xFF, 0xFF, 0xFF };
     GXColor highlight0 = { 0xFF, 0xDC, 0x00, 0xFF };
