@@ -929,16 +929,16 @@ s32 SegmentsIntersect(f32 x0, f32 z0, f32 x1, f32 z1, f32 x2, f32 z2, f32 x3, f3
     return 1;
 }
 
-// TODO: registers differ (104 lines), and the original tests minOceanAmplitude with extsh. (`!x`, (s16) casts and
-// an s16 local didn't give it); the 4 bytes of PAD_STACK at the bottom of the frame are unexplained.
-// Left: region and the gridPadding temp swap in the first loop; 0.5f and 7.0f are hoisted in the other order;
-// fz shares ampZ's f2 in the original (fz merged into ampZ was far worse); the (k + 1) % 4 bases of xs and zs
-// swap. Tried for those: decl orders of the pointers and arrays, orders of the x0/z0/x1/z1 statements, region
-// as a pointer local in the first loop, other spellings of the edge fade, rewrite_search; in the first loop, no zone
-// local (WaveZones[n].gridPadding) and a region local before or after zone (200 to 210 and 200).
+// TODO: registers differ (96 lines, 4 with registers masked), and the original tests minOceanAmplitude with extsh.
+// (`!x`, (s16) casts and an s16 local didn't give it); the 4 bytes of PAD_STACK at the bottom of the frame are
+// unexplained. Left: region and the gridPadding temp swap in the first loop; 0.5f and 7.0f are hoisted in the other
+// order; fz shares ampZ's f2 in the original (fz merged into ampZ was far worse). Tried for those: decl orders of
+// the pointers and arrays, region as a pointer local in the first loop, other spellings of the edge fade,
+// rewrite_search; in the first loop, no zone local (WaveZones[n].gridPadding) and a region local before or after
+// zone (200 to 210 and 200).
 // Lead: mwcc_whatif.py says the original computes the address of OceanSim.cellSize again for the cellMask line
-// instead of sharing it with the line before (104 to 88, registers only); no spelling found for that yet.
-// The masked count stays 6 with it, so it may only be a renumbering of the values, not the original's decision:
+// instead of sharing it with the line before (96 to 80, registers only); no spelling found for that yet.
+// The masked count stays 4 with it, so it may only be a renumbering of the values, not the original's decision:
 // the address reads no variable, so only another expression for one of the two `OceanSim.cellSize` or another
 // path stops the sharing; the same holds for amplitude in the crest tint test and unk8824, which it also lists.
 void WaveGenInit(s32 course, s32 weather) {
@@ -961,10 +961,6 @@ void WaveGenInit(s32 course, s32 weather) {
     s32 col;
     s32 row;
     s32 hit;
-    s32 z0;
-    s32 x0;
-    s32 x1;
-    s32 z1;
     s32 cornerX[4];
     s32 cornerZ[4];
     s32 xs[4];
@@ -1226,12 +1222,8 @@ void WaveGenInit(s32 course, s32 weather) {
             xs2[3] = xs2[0] + other->sinAngle2Scaled * (other->gridHeight + other->gridPadding * 2);
             zs2[3] = zs2[0] + other->cosAngle2Scaled * (other->gridHeight + other->gridPadding * 2);
             for (k = hit = 0; k < 4 && !hit; k++) {
-                z0 = zs[k];
-                x0 = xs[k];
-                x1 = xs[(k + 1) % 4];
-                z1 = zs[(k + 1) % 4];
                 for (l = 0; l < 4; l++) {
-                    if (SegmentsIntersect(x0, z0, x1, z1, xs2[l], zs2[l], xs2[(l + 1) % 4], zs2[(l + 1) % 4])) {
+                    if (SegmentsIntersect(xs[k], zs[k], xs[(k + 1) % 4], zs[(k + 1) % 4], xs2[l], zs2[l], xs2[(l + 1) % 4], zs2[(l + 1) % 4])) {
                         hit = 1;
                         break;
                     }
