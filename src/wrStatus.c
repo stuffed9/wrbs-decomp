@@ -3528,12 +3528,6 @@ void DrawMultiplayerHUDs(void) {
 // Checks whether each human player goes the wrong way (facing back along the course: red arrow) or misses a buoy
 // (heading to a buoy that isn't one of the last two passed: green arrow), and places the 3D arrow that points to the
 // next buoy in front of the player's camera.
-// TODO: 9 lines, all in the wraps of `prev` and `prev2`: the original computes `ctx->nextBuoy - 1` (and `prev - 1`)
-// before the test, into a temp that it copies on the nonzero path, and tests nextBuoy with `cmpwi`, not `extsh.`.
-// It matches with `prev = ctx->nextBuoy - 1; prev = (s32)ctx->nextBuoy != 0 ? prev : NumBuoys - 1;` and
-// `prev2 = prev - 1; prev2 = prev != 0 ? prev2 : NumBuoys - 1;` (1 line without the cast), but the cast is
-// pointless and the condition isn't on the variable kept: find a plainer spelling. `if (ctx->nextBuoy == 0)` after
-// the subtraction, `prev < 0`, `prev != -1`, plain ternaries and inline helpers are worse.
 void UpdateWrongWayArrow(void) {
     s32 i;
     s32 j;
@@ -3541,6 +3535,7 @@ void UpdateWrongWayArrow(void) {
     s32 wrong;
     s32 prev2;
     s32 prev;
+    s32 next;
     f32 dist;
     f32 best;
     f32 angle;
@@ -3561,16 +3556,11 @@ void UpdateWrongWayArrow(void) {
         if (ctx->raceFinished || ctx->retireStatus) {
             continue;
         }
-        if (ctx->nextBuoy != 0) {
-            prev = ctx->nextBuoy - 1;
-        } else {
-            prev = NumBuoys - 1;
-        }
-        if (prev != 0) {
-            prev2 = prev - 1;
-        } else {
-            prev2 = NumBuoys - 1;
-        }
+        next = ctx->nextBuoy;
+        prev = next - 1;
+        prev = next != 0 ? prev : NumBuoys - 1;
+        prev2 = prev - 1;
+        prev2 = prev != 0 ? prev2 : NumBuoys - 1;
         buoy = &TrackBuoyArray[prev];
         d.x = buoy->position.x - JetSkis[i].position.x;
         d.y = 0.0f;
