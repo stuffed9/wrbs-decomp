@@ -41,6 +41,8 @@ Sections, in the order to try them:
 - **`x = ++x % n`**: a store of `x + 1` and a modulo of it without a reload (wrBreakable's `NextFragment`); `x++; x %= n;` reloads, `x = (x + 1) % n` stores once.
   On a local, `x++; x %= n;` keeps `x` in one register, where `x = (x + 1) % n;` puts `x + 1` in another (AssignRandomCpuProfiles).
   The same for any dividend: a remainder written back into the sum's register (`divw; mullw; subf r5, r3, r5`) is `phase = base + Sample(...); phase %= mask;` (WavePatch_ApplyWaveZones, GetWaveHeightAt_SingleZone).
+- **A shift and an add into one register (`srawi r6, r0, 6; add. r6, r6, r5`), where ours shifts into `r0`, is the sum as two statements on the variable.**
+  Seen here: `cellX = fracX >> 6; cellX += zone->gridPadding;` with `cellX` declared before `iz`, where `cellX = (fracX >> 6) + zone->gridPadding;` left both the shift temps in `r0` and three locals in other registers (WaveZone_SampleSimHeight, 17 masked wrong lines to 0; the declaration move alone gave 4).
 - **`a[i] = c++;` vs `a[i] = c; ... c++;`**: an `mr r0, rC` before the store means the increment is a separate statement (PollPadsAndMapControllers).
 - **A pointer built into a temp and copied to its saved register after a store, where the original adds straight into the saved register**: set the local to the base first and step it with `+=` (MTHPSetBuffer, `cursor = buf; ...; cursor += OSRoundUp32B(n * 4);`).
 - **A value computed early shows in the `subfic` order**: `k = 2 - j;` at the top of the loop, with `k * 2` at the uses, where `(2 - j) * 2` did not match (RewardStateInit).

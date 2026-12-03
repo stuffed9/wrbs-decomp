@@ -1449,15 +1449,12 @@ s32 WaveZone_SampleStaticGrid(WaveZone* zone, s32* grid, s32 x, s32 z, s32 reuse
            12;
 }
 
-// TODO: 25 lines: the original stores the two conversions of fx in the other stack slots (cellX's at 0x18) and
-// masks fracX and fracZ late, next to their uses. Tried: the masks as `&= 0x3F` after `cell` (like
-// WaveZone_SampleStaticGrid), fracX before cellX, iz before cellX (all worse).
 s32 WaveZone_SampleSimHeight(WaveZone* zone, s32 x, s32 z) {
     s32 gx;
     s32 gz;
     f32 fx;
-    s32 iz;
     s32 cellX;
+    s32 iz;
     s32 cellZ;
     s32 fracZ;
     s32 fracX;
@@ -1469,17 +1466,21 @@ s32 WaveZone_SampleSimHeight(WaveZone* zone, s32 x, s32 z) {
     gx = (x - zone->originX) << 6;
     gz = (z - zone->originZ) << 6;
     fx = zone->worldToGridX_X * gx + zone->worldToGridX_Z * gz;
-    cellX = ((s32)fx >> 6) + zone->gridPadding;
+    fracX = fx;
     iz = zone->worldToGridZ_X * gx + zone->worldToGridZ_Z * gz;
-    cellZ = (iz >> 6) + zone->gridPadding;
-    fracX = (s32)fx & 0x3F;
-    fracZ = iz & 0x3F;
+    fracZ = iz;
+    cellX = fracX >> 6;
+    cellX += zone->gridPadding;
+    cellZ = fracZ >> 6;
+    cellZ += zone->gridPadding;
     if (cellX < 0 || cellX > zone->paddedGridWidth - 2) {
         return -10000;
     }
     if (cellZ < 0 || cellZ > zone->paddedGridHeight - 2) {
         return -10000;
     }
+    fracX &= 0x3F;
+    fracZ &= 0x3F;
     cell = (WaveCell*)zone->cells + zone->paddedGridWidth * cellZ + cellX;
     return ((64 - fracZ) * (cell[0].height * (64 - fracX) + cell[1].height * fracX) +
             fracZ * ((64 - fracX) * cell[zone->paddedGridWidth].height) +
@@ -1487,10 +1488,6 @@ s32 WaveZone_SampleSimHeight(WaveZone* zone, s32 x, s32 z) {
            18;
 }
 
-// TODO: 17 lines, all at the two `added = ...; v->y += added;`: MWCC propagates the assignment into the `+=`
-// (its only use in the block), so the original's single int-to-float conversion of h is done twice, and the
-// product is computed into a temp and copied to added (fmr). `v->y += added = ...;` matches (0) but is a
-// fakematch; `added += ...` and `dy = ...; v->y += dy; added = dy;` convert once but add an fadds or an fmr (15).
 static void WavePatch_ApplyWaveZones(WavePatch* patch) {
     u8* c;
     s32 i;
@@ -1525,8 +1522,7 @@ static void WavePatch_ApplyWaveZones(WavePatch* patch) {
                 if (zone->gridPadding != 0) {
                     h = WaveZone_SampleSimHeight(zone, v->x, v->z);
                     if (h > -5000) {
-                        added = h;
-                        v->y += added;
+                        v->y += added = h;
                     }
                 } else {
                     amp = WaveZone_SampleStaticGrid(zone, zone->cellAmplitudes, v->x, v->z, 0);
@@ -1534,8 +1530,7 @@ static void WavePatch_ApplyWaveZones(WavePatch* patch) {
                         phase = zone->phaseIndex + WaveZone_SampleStaticGrid(zone, zone->cellPhaseOffsets, v->x, v->z, 1);
                         phase %= zone->gridIndexMaskMaybe;
                         if (phase < zone->patternOrLimit) {
-                            added = zone->currentWaveHeight * ((1.0f / 1024) * amp * SinTable[(phase * 4) & 0xFFF]);
-                            v->y += added;
+                            v->y += added = zone->currentWaveHeight * ((1.0f / 1024) * amp * SinTable[(phase * 4) & 0xFFF]);
                         }
                     }
                 }
@@ -2630,7 +2625,9 @@ s32 PollAsyncTexPaletteLoadsMaybe_80011350(void) {
 // Untiles an 8-bit texture (8x4 texel tiles) into rows, so the CPU can sample it
 // TODO: same instructions apart from the address of tmp + i, registers differ in the unrolled loop: i is in r23 in
 // the original, r3 here. The row term first in the index sum was better than the other term orders; a while loop,
-// *(data + ...) and a u16 width were not.
+// *(data + ...) and a u16 width were not. No declaration order helps (mwcc_explain: the graph differs, several values
+// created in another order); locals for i / 32, i % 32, x, y or width / 8 were all worse, and every order of the
+// three index terms and of the multiply's operands compiles the same.
 void WaveLinearizeTexData(GXTexObj* texObj) {
     s32 width;
     u8* tmp;
