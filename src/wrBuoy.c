@@ -1220,6 +1220,11 @@ s16 CountPlayersInBitmask(s16 mask) {
 // TODO: the registers of `numVerts` and `size` are swapped. Tried: rewrite_search, `size` declared after
 // numVerts, at function level or initialized, s32 size, u32 numVerts, `sizeof(Vec) * numVerts`, no `size` local,
 // every local at function level in 720 orders of size/geom/numVerts/i/j/scene (all the same score).
+// `numVerts` never survives: expression propagation moves the load into its one read in `size`, and CSE makes
+// it a temp. mwcc_explain: no declaration order fixes it; swapping the numbers of `size` and that temp does, as
+// if numVerts were a live named local and size an expression. Also tried: size from geom->numVerts (before or
+// after numVerts), numVerts assigned after the allocs, numVerts reused for the clr count, an s32 field in
+// scene.h, a 3-minute permuter run.
 void InitDeformableObjects(void) {
     Scene* scene;
     s32 i;
