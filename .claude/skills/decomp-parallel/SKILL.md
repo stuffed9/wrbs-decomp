@@ -1,6 +1,6 @@
 ---
 name: decomp-parallel
-description: Run several decompilation agents at once, one per git worktree (wrbs-decomp-wt1..wtN), each on one cause shared by several queued functions, or on one large function; merge their branches as they finish and record the queue at the end.
+description: Run several decompilation agents at once, one per git worktree (wrbs-decomp-wt1..wtN), taking the queue in its order (fewest attempts first), each on a cause shared by several queued functions, a large function or a batch from one unit; merge their branches as they finish and record the queue at the end.
 disable-model-invocation: true
 ---
 
@@ -12,12 +12,15 @@ The agents decompile; they never touch the queue.
 Arguments: the number of agents (default: every free worktree), and the model and effort if the user names them.
 Run every command from `wrbs-decomp` with `../venv/Scripts/python.exe` and `../venv/Scripts/ninja.exe`.
 
-## Why by cause
+## Why the queue order, and why by cause
+
+The queue's order is the fewest attempts first, and every attempt adds one, so the functions worked on last go to the back and the others get their turn.
+Take the work in that order.
+Don't reorder it by size or by what a fix would gain: that sends agents to the same large functions session after session, where the last attempts found less and less.
 
 Every queued function has had several attempts, and most are left with one compiler decision that no spelling tried reproduces: a CSE the original didn't do, a copy it kept, a scheduler pick, a frame gap, a parameter's colouring.
-A fifth short attempt at such a function rarely finds anything; one rule found for a decision that several functions share fixes all of them.
-So each agent gets one cause, with the functions whose `TODO`s show it, or one large function that still has many lines wrong with registers masked.
-Functions that are registers-only or frame-only, without a cause that other functions share, wait until an agent finds a rule that applies to them.
+One rule found for a decision that several functions share fixes all of them, so when the functions at the front of the queue share a cause, they go to one agent together.
+But a cause is only worth it when the `TODO`s show the same mechanism: most groups formed from notes that looked alike were split by their agent.
 
 ## 1. Prepare the worktrees
 
@@ -30,20 +33,24 @@ Functions that are registers-only or frame-only, without a cause that other func
 ## 2. Pick the work
 
 1. `tools/decomp_queue.py refresh` in the main tree.
-2. Read every row of `tools/decomp_queue.py show`: its `note`, `kind`, `left` and `group`.
-   For the rows whose notes look alike, read their `TODO`s with `tools/show_todos.py UNIT:FUNCTION ...` (or `--group NAME`).
-3. Make each assignment one of these:
-   - **A cause**: 3 to 6 functions, from any units, whose `TODO`s name the same decision or symptom.
+2. `tools/decomp_queue.py pick <3 times the number of agents>` lists the front of the queue in its order (a group counts as one pick).
+   Read the `TODO`s of those picks with `tools/show_todos.py UNIT:FUNCTION ...` (or `--group NAME`).
+3. Go down the picks from the first and make each one an assignment, until every agent has one.
+   A pick already taken into an earlier assignment is skipped.
+   Each assignment is one of these:
+   - **A group**: an existing group comes whole.
+   - **A cause**: the pick with 2 to 5 other queued functions, from any unit, whose `TODO`s show the same mechanism.
+     The others may come from further down the queue, but not with more than one attempt more than the pick, so that a cause doesn't bring back the functions worked on last.
      Look for what `mwcc_whatif.py` named (an IR CSE the original didn't do, a value-numbering copy it kept, a propagation, a scheduler pick), the same frame gap (often a missing inline), the same parameter colouring, or the same code (a shared inline or idiom).
      A note alike is not enough: the `TODO`s must show the same mechanism.
      A shared `mwcc_whatif.py` label alone is not a cause either: reversing that decision often reproduces the asm without being what the original did.
      A cause needs shared code, or the same symptom in the asm or the frame, with or without the label.
-     An existing group is a cause and comes whole.
-   - **A large function**: one function with a large `left` (about 100 lines or more with registers masked), alone or with a sibling that shares its code.
-4. Order the candidates by what a rule would gain: functions times their `left` (or `wrong` for `regs`), and fewer attempts first among equals.
+   - **A large function**: a pick with a large `left` (about 100 lines or more with registers masked) goes alone.
+   - **A batch**: otherwise, the pick with the next picks of the same unit, up to 4 functions, which the agent works through in order.
+     Don't give an agent a whole unit.
    Two agents may share a unit or a header; you resolve the conflicts at merge time.
    No function goes to two agents.
-5. Record each new cause as a group before starting, so that later sessions see it: `tools/decomp_queue.py record keep UNIT:F1 UNIT:F2 ... --no-attempt --group <name>`, with a short kebab-case name for the mechanism (`ir-cse-not-done`, `pose-param-colouring`).
+4. Record each new cause as a group before starting, so that later sessions see it: `tools/decomp_queue.py record keep UNIT:F1 UNIT:F2 ... --no-attempt --group <name>`, with a short kebab-case name for the mechanism (`ir-cse-not-done`, `pose-param-colouring`).
    `keep` and `--no-attempt` leave their status and attempts as they were.
 
 ## 3. Start the agents
@@ -98,10 +105,16 @@ For a large function:
 - `<how to work>`: `Work through the diff in the order the decompile skill gives, biggest cluster first, and take the time it needs: this is the only function you have.`
 - `<report addition>`: nothing.
 
+For a batch:
+
+- `<assignment>`: `Your work is a batch of functions from one unit, in this order: <UNIT:FUNCTION (src/<unit>.c): note>, ...`
+- `<how to work>`: `Work through them in order. Give each a fair try with the tools added since its last attempt (its TODO says what was tried), and when it stalls with no new idea, update its TODO and go to the next.`
+- `<report addition>`: nothing.
+
 Say nothing else about scope: not which work the other agents have, not to avoid other files or shared headers.
 The agent may edit any file its functions need; conflicts that this causes are the coordinator's to resolve at merge time.
 
-Then tell the user which cause or function each worktree has, and why.
+Then tell the user which assignment each worktree has, and why.
 
 While the agents run, the user may ask you to work on something yourself: use the main tree, pick functions no agent has, and commit before the next merge so the tree is clean.
 
@@ -130,4 +143,4 @@ After the last merge:
    `tools/decomp_queue.py record improved wrStatus:UpdateHeadIconGridAnim --note "see TODO"`.
    A function whose count went up from a change kept under "The count is a guide" is `improved` with a note saying what it fixed; one that got worse with no idea left is `stuck`.
    When an agent says that a group's functions don't share a cause, take them out of it with `--group ""`; when it found a rule that applies to other queued functions, add those to the group and set them `open` with `--no-attempt`.
-3. `tools/decomp_queue.py refresh` once more, then commit `decompilation_queue.md` alone: `Queue session: <k> causes in parallel worktrees`, listing the causes and large functions and the counts of matched, improved and stuck.
+3. `tools/decomp_queue.py refresh` once more, then commit `decompilation_queue.md` alone: `Queue session: <k> agents in parallel worktrees`, listing the groups, causes, large functions and batches and the counts of matched, improved and stuck.
