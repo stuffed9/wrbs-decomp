@@ -1871,13 +1871,12 @@ void WaveBG_DrawWaterMeshMaybe(void) {
 
 // The title screen: the ripple grid drawn like WaveBG_DrawWaterMeshMaybe, with the ripples of each cell scaled
 // by a 4-bit mask (two masks per byte) that fades in or out with WaveBGTitleMaskFade.
-// TODO: every instruction matches with registers masked except the scheduling of the inner loop (44 masked lines).
-// Code generation cuts the loop body into blocks once one holds over 100 instructions, and the original's cuts come
-// later than ours: its first block holds all of the first GXTexCoord2s16 (ours cuts before its 16384.0f * tA), and
-// its second ends after the x and 0 stores of the second vertex's position (ours before it). So the original's
-// first vertex has about 2 fewer instructions before optimization, with s and tB after the second GXPosition3s16.
-// Tried, no better: the texcoords written out like VariantB (122 to 164 masked), a refract local for 1.0f / 32768
-// (propagated anyway, 163), s and tA/tB before a or after the position or color (44 to 84), a 2D mask array.
+// TODO: every instruction matches with registers masked; 80 GPR values are in other registers than the original's
+// (159 wrong lines, 4 left with registers masked, all in the inner loop's preheader, whose order follows the
+// registers). The FPRs match. mwcc_explain: x's interference degree is one too high (one neighbour fewer fixes
+// 57 of the 80), and no declaration order or single renumbering gives the rest. Tried, no better: dx before fx
+// (64 wrong, but it swaps their conversion slots), int locals for the height differences, x = col << 6, fx from
+// col, the outer loop's statements in every order, shift/offset assignments swapped, the mask index reordered.
 void WaveBGDrawVariantA(void) {
     Mtx scale;
     Mtx rot;
@@ -1898,11 +1897,10 @@ void WaveBGDrawVariantA(void) {
     s32 t;
     f32 fx;
     f32 k;
-    f32 dx;
-    f32 dy;
-    f32 s;
-    f32 tA;
-    f32 tB;
+    f32 dxA;
+    f32 dyA;
+    f32 dxB;
+    f32 dyB;
     f32 t0;
     f32 t1;
 
@@ -2052,34 +2050,30 @@ void WaveBGDrawVariantA(void) {
             GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, RIPPLE_GRID_W * 2);
             for (col = 0, x = 0; col < RIPPLE_GRID_W; col++, x += 0x40) {
                 fx = (f32)x / 8192.0f;
-                dx = (cell[col - 1].height - cell[col + 1].height) >> 1;
-                dy = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;
+                dxA = (cell[col - 1].height - cell[col + 1].height) >> 1;
+                dyA = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;
                 m = 15 - (((WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF) + offset);
                 k = (16 - MAX_ZERO(m)) / 16.0f;
-                dx *= k;
-                dy *= k;
-                a = 255.0f * (dx + dy) / 1024 - 8.0f;
+                dxA *= k;
+                dyA *= k;
+                a = 255.0f * (dxA + dyA) / 1024 - 8.0f;
                 a = 255 - MAX_ZERO(255 - MAX_ZERO(a));
-                s = fx - (1.0f / 32768) * dx;
-                tA = t0 - (1.0f / 32768) * dy;
                 GXPosition3s16(x, 0, y);
                 GXColor4u8(255, 255, 255, a);
-                GXTexCoord2s16(16384.0f * s, 16384.0f * tA);
-                GXTexCoord2s16(16384.0f * (s + 0.04f * SinTable[(WaveBGWobblePhase[0] + y) & 0xFFF]), 16384.0f * (tA + 0.025f * SinTable[(WaveBGWobblePhase[1] + x) & 0xFFF]));
-                dx = (below[col - 1].height - below[col + 1].height) >> 1;
-                dy = (below[col - RIPPLE_GRID_W].height - below[col + RIPPLE_GRID_W].height) >> 1;
+                GXTexCoord2s16(16384.0f * (fx - (1.0f / 32768) * dxA), 16384.0f * (t0 - (1.0f / 32768) * dyA));
+                GXTexCoord2s16(16384.0f * (fx - (1.0f / 32768) * dxA + 0.04f * SinTable[(WaveBGWobblePhase[0] + y) & 0xFFF]), 16384.0f * (t0 - (1.0f / 32768) * dyA + 0.025f * SinTable[(WaveBGWobblePhase[1] + x) & 0xFFF]));
+                dxB = (below[col - 1].height - below[col + 1].height) >> 1;
+                dyB = (below[col - RIPPLE_GRID_W].height - below[col + RIPPLE_GRID_W].height) >> 1;
                 m = 15 - (((WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF) + offset);
                 k = (16 - MAX_ZERO(m)) / 16.0f;
-                dx *= k;
-                dy *= k;
-                a = 255.0f * (dx + dy) / 1024 - 8.0f;
+                dxB *= k;
+                dyB *= k;
+                a = 255.0f * (dxB + dyB) / 1024 - 8.0f;
                 a = 255 - MAX_ZERO(255 - MAX_ZERO(a));
-                s = fx - (1.0f / 32768) * dx;
-                tB = t1 - (1.0f / 32768) * dy;
                 GXPosition3s16(x, 0, y1);
                 GXColor4u8(255, 255, 255, a);
-                GXTexCoord2s16(16384.0f * s, 16384.0f * tB);
-                GXTexCoord2s16(16384.0f * (s + 0.04f * SinTable[(WaveBGWobblePhase[0] + y1) & 0xFFF]), 16384.0f * (tB + 0.025f * SinTable[(WaveBGWobblePhase[1] + x) & 0xFFF]));
+                GXTexCoord2s16(16384.0f * (fx - (1.0f / 32768) * dxB), 16384.0f * (t1 - (1.0f / 32768) * dyB));
+                GXTexCoord2s16(16384.0f * (fx - (1.0f / 32768) * dxB + 0.04f * SinTable[(WaveBGWobblePhase[0] + y1) & 0xFFF]), 16384.0f * (t1 - (1.0f / 32768) * dyB + 0.025f * SinTable[(WaveBGWobblePhase[1] + x) & 0xFFF]));
             }
         }
     }
