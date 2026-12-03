@@ -591,6 +591,9 @@ void SetupWaterHeightmapDraw(void) {
 // with (u8)s and (u8)(s + 1) written in each call): s then needs a number above the two CSE temps, like a later web
 // or a temp; s = stage as a later web of an int used first for texCoord folds the double zero-extension away (30).
 // The order coord1 before map0 alone, on the code as it is, gives 28. rewrite_search found nothing.
+// GXTevStageID s = stage; with cur = s; and cur = stage + 1; makes s the CSE temp of (int)stage (shared with
+// stage + 1, as in ParseJsrtplusHeader), 16 wrong lines, 10 with coord1 before map0, but that temp is created
+// after the one of (u8)s and still takes r30; an int s or a param of another type is worse.
 void AddWaterClipTevStages(u8 stage, u8 texCoord, u8 texMap) {
     GXTexCoordID coord0 = TexCoordIds[texCoord];
     GXTexMapID map0 = TexMapIds[texMap];
