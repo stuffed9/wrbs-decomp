@@ -114,3 +114,7 @@ By hand.
   IR CSE temps get virtual registers in the reverse order of their creation, which is at each operand's second use in evaluation order, so the radius in `dx * dx + dz * dz < r * r` is created last and coloured first; an inline's parameters are created by the front end, before every CSE temp.
   `mwcc_explain.py`'s creation order search names such a value as created later in the original, "an inline's parameter or local" among its guesses.
   Seen here: `IsPlayerWithin(animal, animal->triggerRadius)`, with the distance test in the helper and the radius as its parameter (AnimalFollowBuoyPath, 4 masked wrong lines to 0); UpdateObjectAnimal's copy of the test still matches with the helper, and swapping the sides of the `<` or the terms of the sum was worse.
+- **Not solved: a load that the original colours before the code generation temps of its own statement is not an IR CSE temp there.**
+  IR temps and named locals get lower virtual registers than every code generation temp, so they are coloured after them.
+  RegisterAnimalPrisms keeps `type = animal->type` in a CSE temp (`lha r3`, then `lwz r0, AnimalDefinitions`), where the original has `lha r0` and `lwz r3`; RegisterAnimalOBBs, written the same way, matches with the CSE temp.
+  Only an extra copy of the type matched (a second local, or a one-use inline returning `animal->type`); its `TODO` lists what else was tried.
