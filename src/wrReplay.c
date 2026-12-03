@@ -883,17 +883,11 @@ void UpdateCameraShotsAndProjection(void) {
 #define SWAP_F32(f) (*(s32*)&(f) = SWAP32(f))
 
 // Loads the replay camera shots and triggers for the course, and the course intro's into the second slot.
-// TODO: 4 lines left: the original reads NumReplayCamTriggers through `addi r9, r5, 2` set at the top of the slot
-// loop, where ours folds the 2 into the lha. The IR never makes `slot + 2` a common subexpression (a register
-// local plus a constant), so the original held &slot->numTriggers in a variable read by the swap and the copy:
-// `s16* numTriggers = &slot->numTriggers;` used by both matches, but nothing explains why numTriggers alone would
-// have one (a numShots pointer too gives 27). Tried: the statement orders, ReplayCamFileSlots[n] instead of slot
-// (also everywhere in the loop), casts on the read, `((s16*)slot)[1]`, an inline swap with a pointer parameter
-// (substituted, no change), a block-local pointer in the swap macros (294), rewrite_search.
 void LoadReplayCameraFiles(void) {
     char path[52];
     DVDFileInfo fileInfo[2];
     ReplayCamFileSlot* slot;
+    s16* numTriggers; // fabricated: the original keeps &slot->numTriggers in a register, but not &slot->numShots
     s16 n;
     s16 i;
     int maxWaterLevel;
@@ -954,10 +948,11 @@ void LoadReplayCameraFiles(void) {
         DVDClose(&fileInfo[1]);
     }
     for (slot = ReplayCamFileSlots, n = 0; NextGameState == 9 ? n < 2 : n < 1; slot++, n++) {
+        numTriggers = &slot->numTriggers;
         SWAP_S16(slot->numShots);
-        SWAP_S16(slot->numTriggers);
+        SWAP_S16(*numTriggers);
         NumReplayCameraShots = slot->numShots;
-        NumReplayCamTriggers = slot->numTriggers;
+        NumReplayCamTriggers = *numTriggers;
         ReplayCamShots = (CameraShot*)slot->data;
         ReplayCamTriggers = (CameraTrigger*)((u8*)ReplayCamShots + OSRoundUp32B(NumReplayCameraShots * sizeof(CameraShot)));
         for (i = 0; i < NumReplayCameraShots; i++) {
