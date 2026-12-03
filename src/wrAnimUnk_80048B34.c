@@ -177,12 +177,6 @@ void ComputeRiderSegmentLengths(s32 playerId) {
     jetSki->riderLinks[20].restLength = jetSki->riderLinks[23].restLength = scale * RiderSkeletonDims.dims[skeleton].footLength;
 }
 
-// TODO: nonmatching (87 masked wrong lines, 47 with registers masked). The cause is the scheduling before colouring:
-// ours computes the second block's x and y together and then z, where the original does x, z, y (and z, x, y in the
-// last block); then the first block's y, footLength and 1 / 127 get f3 to f5 in another order. Two changes that
-// lengthen a dependence chain give the original's schedule: re-reading anim->tracks[BONE_LEFT_FOOT]->frames->dir[1] instead of bone->dir[1] (12 wrong
-// lines, the extra loads) or an s16 `skeleton` (18, an extra extsh at the top). Tried without effect: the order of
-// every declaration, the order of x/y/z in each block, a footLength local, `y +=`, the foot term's operand orders.
 void ComputeRiderRestOffsetsMaybe(s32 playerId) {
     JetSki* jetSki;
     AnimTrack* rootTrack;
@@ -195,7 +189,7 @@ void ComputeRiderRestOffsetsMaybe(s32 playerId) {
     f32 z;
 
     jetSki = &JetSkis[playerId];
-    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
+    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;
     anim = RiderAnimSets[skeleton][0];
     bone = anim->tracks[BONE_LEFT_FOOT]->frames;
     rootTrack = anim->tracks[BONE_JETSKI];
