@@ -125,3 +125,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **Two small fields combined with `slwi` and `or`, where ours has one `rlwimi`, is an `|=` into the variable that holds the other field.**
   The `or` then writes its own operand's register, which `optimize_rlwinm_and_addi` leaves alone: it doesn't merge an `rlwinm` into an `or` whose other operand's known bits (`compute_register_mask`) overlap its own, and an `or` that writes that operand's register makes them overlap.
   Seen here: a cell quadrant as `x >>= 4; z >>= 4; x |= z << 1; switch (x)`, where `switch (((z >> 4) << 1) | (x >> 4))` and `x = (x >> 4) | ...` gave `rlwimi` (UpdateJetSkiWake).
+
+- **A spelling that shifts the `@N` names of the unit's later constants (`"@765"` to `"@764"` in the unmasked diff) creates one compiler object (an inline's parameter, a temp) fewer or more than the original before them.**
+  The original's names are in the target's symbols, so the unmasked count tells such spellings apart where the masked count doesn't.
+  Seen here: DrawSprites's `scale *= scale; scale /= dist2;` in its inline dropped one `@` object; with the level passed as the inline's parameter the names were right again (and the chain stayed in one register).

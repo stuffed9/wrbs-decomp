@@ -715,24 +715,32 @@ static QuadDisplayList SpriteQuadDLs[2] = {
     { SpriteQuadDL1, 0x40 },
 };
 
-// How much a sprite grows with its distance. fabricated: it gives the 12 bytes under the sqrtf slot, which only an
+// How much a sprite grows with its distance. fabricated: it gives the slots under the sqrtf slot, which only an
 // inline expanded after the sqrtf can make.
-static inline f32 SpriteGrowFactor(u16 depth, f32 dist2) {
+static inline f32 SpriteGrowFactor(u16 depth, f32 dist2, s32 level) {
     f32 scale = depth;
 
-    scale = scale * scale / dist2;
+    scale *= scale;
+    scale /= dist2;
     scale *= scale;
     scale *= scale;
     scale *= scale;
     scale *= scale;
-    return scale;
+    return 1.0f + level * scale;
 }
 
-// TODO: 10 lines left (28 unmasked), registers only: the float registers of the distance scale. The original
-// keeps dist2 in dx*dx's f3 and the scale in f4 from the u16 conversion on; ours has dist2 in f4. No dist2 local,
-// dist2 declared first, `scale *= scale; scale /= dist2;`, the level as a local or as a helper parameter, other
-// parameter orders didn't help; `scale / dist2 * scale` gives the original's registers but divides first.
-// The rest of the padding (0x18 bytes above the arrays, 0xC between the sqrtf slot and the Vecs) is unexplained.
+// TODO: 10 lines left, registers only: dist2 (an IR CSE) is coloured after the scale (the helper's local), so the
+// scale takes f3 and dist2 f4, where the original has dist2 in dx*dx's f3 and the scale in f4. mwcc_explain: the
+// scale numbered among the named locals, or dist2 among the code generation temps, would fix it. The sum computed
+// again in the helper from dx and dz (the IR doesn't merge it, value numbering does) gets every register but the
+// fadds operand order when the compare is written `dz * dz + dx * dx`, 4 lines as `dx * dx + dz * dz`. The scale as a
+// local of DrawSprites (no helper), a reused dx, dz or dist2 for it, dist2 from a LenSqXZ inline, the sum written
+// twice and dz declared first didn't help.
+// `scale *= scale; scale /= dist2;` puts the scale in one register, like the original's f4, but alone it drops an @
+// object (the constant labels renumber) and w and h lose their registers; the level as the helper's parameter
+// brings both back. The frame then needs 4 bytes less padding (the level's slot and a slot for the caller's scale
+// replace two IR lowering temps).
+// The rest of the padding (0x18 bytes above the arrays, 0x8 between the sqrtf slot and the Vecs) is unexplained.
 void DrawSprites(void) {
     s32 j;
     s32 m;
@@ -761,7 +769,7 @@ void DrawSprites(void) {
     f32 len;
     f32 w;
     f32 h;
-    PAD_STACK(0xC);
+    PAD_STACK(0x8);
 
     list = SpriteLists[IsDrawingReflection == 0 ? 0 : 1];
     if (list == NULL) {
@@ -876,7 +884,7 @@ void DrawSprites(void) {
             f32 dist2 = dx * dx + dz * dz;
 
             if (dist2 > 1.0f) {
-                f32 scale = 1.0f + ((e->flags & 0x60) >> 5) * SpriteGrowFactor(depths[i], dist2);
+                f32 scale = SpriteGrowFactor(depths[i], dist2, (e->flags & 0x60) >> 5);
 
                 w *= scale;
                 h *= scale;
