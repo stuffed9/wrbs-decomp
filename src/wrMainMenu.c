@@ -1053,6 +1053,8 @@ void AssignCpuCharacters(s32 numHumans) {
 // swapped declarations (no change); no local, the test of inDifficulty first (57, 71), nested ifs or a for loop
 // (no change). An edge between inDifficulty and the address of its own load (mwcc_explain --replay "link") gives
 // every register, so the address outlives the load in the original, or inDifficulty is live before it is set.
+// Also no change: the condition as nested ifs, `*(CourseInMode + course)`; worse: the CourseInMode test or the
+// GameKind.kind test first (18 masked).
 s32 CourseSelectCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;
     s8 inDifficulty;
@@ -3829,6 +3831,9 @@ void MultiplayerCharacterSelectUpdate(void) {
 // mwcc_explain: the labelY[port] value numbered before labelX[port]'s (among the IR's objects) gives both registers,
 // and mwcc_whatif finds no optimizer decision. An inline `(s32 x, s32 y)` wrapper of the call creates y's temp
 // first, but loads it first too (7 lines).
+// Lead: the arguments that contain a call are evaluated before the others, last to first
+// (evaluate_hascall_arguments_reverse in FunctionCalls.c), which would number labelY first, but the asm has no call.
+// A local for labelX (15 masked), for labelY (7), or both (12) don't help.
 // The panel of one player while they pick a character: the portrait, the custom color, the stat bars filling up
 // to the character's values, and the blinking cursor.
 void DrawMultiplayerCharSelectPickPanel(s32 port) {
@@ -3875,24 +3880,31 @@ void DrawMultiplayerCharSelectPickPanel(s32 port) {
     }
 }
 
-// TODO: two differences left (65 masked wrong lines, 26 of them r1 offsets). The swatch x steps by 20 in a
-// register: the original starts it with a plain load of xs[port], ours with xs[port] + i * 20 (`mulli` on i = 0),
-// because the IR optimizer propagates i = 0 into the start of the i * 4 color offset but not into this one: copy
-// propagation skips reads in a call's arguments, and every `xs[port] + i * 20` here is one (see "Start of the
-// pointer" in loop-pointer-steps.md), so the original's first one was not (x assigned in the first branch, before
-// the row test: 39 masked lines, the start right but x's copy kept and the frame still 8 bytes short).
-// `x = xs[port] + i * 20;` at the top of the body starts it right, but its copy into the named x stays and the two
-// steps swap. The original also has 12 more bytes between port and ys (frame 0x90, ours 0x88).
-// Named JetSki pointers and x (the earlier source) gave 88 lines: mwcc_explain numbered them as temps.
-// The named pointers, x and y all get registers, so none of them is the 12 bytes. With `PAD_STACK(12)`, x as a
-// local (`s32 x = xs[port];` and `x += 20;` at the end of the body, or in the `for`) starts the step right and
-// leaves 52 lines, 18 with registers masked, all in the prologue: the original makes port * 2 before port * 4,
-// and steps x after i; without x, `PAD_STACK(12)` leaves 42 lines (40 with registers masked).
+// fabricated: x must be the local of an inline, so that its copy merges with the step by 20 and starts as a
+// plain load of xs[port], and ys[port] must be read after the row tests.
+static inline void DrawMultiplayerSelectedSwatch(s32 port, s32 i, s32* xs, s32* ys) {
+    s32 x = xs[port] + i * 20;
+    f32 scale;
+
+    if (MultiplayerCustomizeCursorRow[port] == 0) {
+        if (MultiplayerCharSelectPlayerState[port] < 2) {
+            scale = 0.7f + 0.3f * MenuArrowTransparencyVal;
+            DrawSpriteScaledCenteredTinted(CurrentMenuSpritePtr, x, ys[port], scale, scale);
+        } else {
+            DrawSpriteTinted(CurrentMenuSpritePtr, x, ys[port]);
+        }
+    } else {
+        DrawSpriteTinted(CurrentMenuSpritePtr, x, ys[port]);
+    }
+}
+
+// The four custom color swatches of one player on the multiplayer character select; the selected one pulses while
+// the player is on the color row.
 void DrawMultiplayerCustomColorSwatches(s32 port) {
     s32 xs[4] = { 194, 504, 194, 504 };
     s32 ys[4] = { 142, 142, 322, 322 };
     s32 i;
-    f32 scale;
+    PAD_STACK(12);
 
     for (i = 0; i < 4; i++) {
         if (i == JetSkis[port].customColorIdx) {
@@ -3902,16 +3914,7 @@ void DrawMultiplayerCustomColorSwatches(s32 port) {
             } else {
                 CurrentMenuSpritePtr->color1 = CustomColorSwatchColors[JetSkis[port].character][i];
             }
-            if (MultiplayerCustomizeCursorRow[port] == 0) {
-                if (MultiplayerCharSelectPlayerState[port] < 2) {
-                    scale = 0.7f + 0.3f * MenuArrowTransparencyVal;
-                    DrawSpriteScaledCenteredTinted(CurrentMenuSpritePtr, xs[port] + i * 20, ys[port], scale, scale);
-                } else {
-                    DrawSpriteTinted(CurrentMenuSpritePtr, xs[port] + i * 20, ys[port]);
-                }
-            } else {
-                DrawSpriteTinted(CurrentMenuSpritePtr, xs[port] + i * 20, ys[port]);
-            }
+            DrawMultiplayerSelectedSwatch(port, i, xs, ys);
         } else {
             CurrentMenuSpritePtr->descriptor = 27;
             if (MultiplayerCharSelectUseSnapshot != 0) {
@@ -4900,18 +4903,18 @@ void CourseSelectFreeRoamUpdate(void) {
     }
 }
 
-// TODO: 14 lines apart from registers: the original keeps &GameKind in a saved register for the whole function,
-// where ours computes it again after MenuMovieStartFadeOut, and it loads 0.0f for lbl_806917C4 before the buttons.
-// The `buttons` pointer explains the reloads of the buttons after each store and the frame (102 to 35 masked).
-// rewrite_search found nothing.
-// The original computes the buttons address after THPMovieUpdate and tests A, B and LEFT/RIGHT on one load.
-// `buttons = ButtonDownBitfield;` after THPMovieUpdate puts the address there (35 to 36 masked), but exprprop
-// (IroPropagate, per basic block) turns the A test's `*buttons` into ButtonDownBitfield[0], so the B test reloads;
-// mwcc_whatif with that exprprop reversed gives 10 masked, the GameKind and 0.0f differences left. Lead: what
-// keeps the A test's read of `buttons` from propagating (assignment in another block than the A test?).
+// TODO: 2 lines left: the original loads the 0.0f for lbl_806917C4 right after THPMovieUpdate, before the A test,
+// and keeps it in f0 to the store. Ours loads it at the store. The IR has a plain float constant there, so the original
+// had something else in that block: a float local is constant-propagated (7 lines), as an f64 too (9).
+// The `kind` pointer is what keeps &GameKind in a register across the joins after MenuMovieStartFadeOut (35 to 7):
+// the multiplayerStunt reads must go through it, the difficulty ones must not (their &GameKind.difficulty is a CSE).
+// `buttons` is assigned after THPMovieUpdate (where the original computes the address) and read only by the inner tests:
+// the outer A, B and LEFT/RIGHT tests read ButtonDownBitfield[0] like the other course select updates, which shares
+// one load between them (7 to 2). Both pointers are used for only some accesses: no other evidence for them.
 void CourseSelectMultiplayerUpdate(void) {
-    CourseSelectDifficultyState* state = &CourseSelectStates[GameKind.difficulty];
-    s32* buttons = ButtonDownBitfield;
+    GameKindInfo* kind = &GameKind;
+    CourseSelectDifficultyState* state = &CourseSelectStates[kind->difficulty];
+    s32* buttons;
 
     if (MenuTransitionState == 0) {
         MenuFadeInUpdate();
@@ -4936,7 +4939,7 @@ void CourseSelectMultiplayerUpdate(void) {
             WentForwardBackwardInMenus = 1;
         }
     } else if (MenuTransitionState == 5) {
-        GameKind.course = CourseMenuOrder[state->courseSelection];
+        kind->course = CourseMenuOrder[state->courseSelection];
         NextGameState = RACE_STATE;
         NextMenu = -1;
     } else if (MenuTransitionState == 6) {
@@ -4949,13 +4952,14 @@ void CourseSelectMultiplayerUpdate(void) {
     } else {
         MenuArrowBlinkUpdate();
         THPMovieUpdate();
-        if ((*buttons & PAD_BUTTON_A) && CourseInDifficulty[CourseMenuOrder[state->courseSelection]] != 0) {
+        buttons = ButtonDownBitfield;
+        if ((ButtonDownBitfield[0] & PAD_BUTTON_A) && CourseInDifficulty[CourseMenuOrder[state->courseSelection]] != 0) {
             PlaySfx(0xCC, 0x7F, 0x40);
-            if (GameKind.multiplayerStunt == 1) {
+            if (kind->multiplayerStunt == 1) {
                 VersusStuntMode = 3;
                 GameKind.difficulty = CourseFirstDifficulty[CourseMenuOrder[state->courseSelection]];
                 CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
-                GameKind.course = CourseMenuOrder[state->courseSelection];
+                kind->course = CourseMenuOrder[state->courseSelection];
                 MenuShakeWaterPending = 1;
                 ScreenTransitionFlags = 0xC0000000;
                 GameStateAfterTransition = 9;
@@ -4965,7 +4969,7 @@ void CourseSelectMultiplayerUpdate(void) {
                 SpriteScale = 1.0f;
                 FadeOutMusic(15);
             } else if (HasUnlockedCourseVariantForWeatherMaybe(CourseMenuOrder[state->courseSelection]) != 0) {
-                GameKind.course = CourseMenuOrder[state->courseSelection];
+                kind->course = CourseMenuOrder[state->courseSelection];
                 MenuShakeWaterPending = 1;
                 ScreenTransitionFlags = 0xC0000000;
                 GameStateAfterTransition = 9;
@@ -4977,7 +4981,7 @@ void CourseSelectMultiplayerUpdate(void) {
             }
             return;
         }
-        if (*buttons & PAD_BUTTON_B) {
+        if (ButtonDownBitfield[0] & PAD_BUTTON_B) {
             PlaySfx(0x17, 0x7F, 0x40);
             MenuTransitionState = 4;
             WentForwardBackwardInMenus = 2;
@@ -4987,7 +4991,7 @@ void CourseSelectMultiplayerUpdate(void) {
             LoadMenuTPL(&NextMenuSpritePtr, "MENUMCHR.TPL");
             return;
         }
-        if (*buttons & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
+        if (ButtonDownBitfield[0] & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
             MenuShakeWaterPending = 1;
             SavedGameStateTimer = GameStateTimer;
             lbl_806917C0 = 1;
@@ -4997,7 +5001,7 @@ void CourseSelectMultiplayerUpdate(void) {
                     MenuShakeWaterPending = 1;
                     WeatherOrRaceIndex = 0;
                     MenuMovieStartFadeOut();
-                    if (GameKind.multiplayerStunt == 1) {
+                    if (kind->multiplayerStunt == 1) {
                         if (CourseMenuOrder[state->courseSelection] == 6) {
                             GameKind.difficulty = 1;
                             CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
@@ -5015,7 +5019,7 @@ void CourseSelectMultiplayerUpdate(void) {
                     MenuShakeWaterPending = 1;
                     WeatherOrRaceIndex = 0;
                     MenuMovieStartFadeOut();
-                    if (GameKind.multiplayerStunt == 1) {
+                    if (kind->multiplayerStunt == 1) {
                         if (CourseMenuOrder[state->courseSelection] == 6) {
                             GameKind.difficulty = 1;
                             CourseSelectStates[GameKind.difficulty].courseSelection = state->courseSelection;
@@ -5036,7 +5040,7 @@ void CourseSelectMultiplayerUpdate(void) {
             LoadTPHMovie(GetCourseMovieFilePath(), 1);
             MenuMovieState = 1;
         }
-        if (GameKind.multiplayerStunt == 0) {
+        if (kind->multiplayerStunt == 0) {
             if (*buttons & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
                 MenuShakeWaterPending = 1;
                 SavedGameStateTimer = GameStateTimer;

@@ -7,7 +7,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 ## Which copies stay
 
 - **A move between two named locals never coalesces, and neither does a move between a local in its first live range and a temp** (`SpillCode_CoalesceCopies` merges two virtual registers only when both are in the coalesce window or one is physical).
-  So `mr rT, rA` in ours where the original writes straight into the value's register means the original's value was a temp there: a CSE result, a later live range, or an inline helper's parameter.
+  So `mr rT, rA` in ours where the original writes straight into the value's register means the original's value was a temp there: a CSE result, a later live range, or an inline helper's parameter or local.
+  Seen here: `x = xs[port] + i * 20;` before the row tests in a loop kept `addi r4, r29, 0x0` from the step by 20 into `x` (a function local, or one in a nested block), where `s32 x = xs[port] + i * 20;` as the local of an inline helper merged with the step, and the step started as a plain load of `xs[port]` (DrawMultiplayerCustomColorSwatches, 65 to 0 with `PAD_STACK(12)`).
   A member of a struct local split into a variable (`Vec v; v.x = ...`) is a temp too, so the other way, a copy that the original keeps and ours merges can be a plain local where ours has a struct member (the sign clamp in [switches-and-ternaries.md](switches-and-ternaries.md)).
   A dead `fmr f1, f0` before the epilogue means two variables: an inner one feeding the returned one.
   Seen here both ways: the legs' own pointer locals (`hip`, `knee`, `foot`, in their first live range) gave the original's `mr r22, r24; mr r21, r23` copies of the address temps, where reusing the arms' `root`, `mid`, `end` coalesced them (LeanRiderPoseBySlipMaybe, about 124 wrong lines to 99, registers only left).
