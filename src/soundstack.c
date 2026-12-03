@@ -98,7 +98,7 @@ extern u8 SoundTestCheatCharacter;
 extern u8 SoundTestCheatEnabled;
 extern s32 lbl_80691288;
 extern u8* lbl_8069128C;
-extern u8 MultiPitCrewLoaded; // the shared pit crew (multiplayer, tutorial) instead of a character's; skips some voices
+extern u8 MultiPitCrewLoaded; // the shared voice bank (multiplayer, tutorial): some voices come from CharacterVoices
 extern char* strchr(const char*, int);
 extern s32 rand(void);
 void LoadCourseSrmFilesToAram(void);

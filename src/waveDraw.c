@@ -148,7 +148,7 @@ extern TEXPalettePtr WaterRainTexPalette;
 extern TEXPalettePtr ProjectedOverlayTexPalette;
 extern TEXPalettePtr WeatherWaterTexPalette;
 extern s32 lbl_80691140;
-extern s8 StrongwaterKeepRingBroken; // set when a small ring is broken in Strongwater Keep
+extern s8 StrongwaterKeepWindowBroken;
 extern void* WaterBumpTexBuffers[2];    // 128x128 IA8 textures
 extern void* WaterGradientTexBuffers[2]; // the two buffers of the radial gradient texture
 extern s8 WaterGradientShownBuffer;      // the buffer that WaterGradientTexObj shows
@@ -1779,7 +1779,7 @@ void SaveOrRestoreStrongwaterKeepOverlayTexPatch(s32 restore) {
 }
 
 // Copies the colors of a 17x14 patch from the second texture of ProjectedOverlayTexPalette into the overlay
-// texture, after a small ring is broken in Strongwater Keep
+// texture, after the window of Strongwater Keep is broken
 void ApplyStrongwaterKeepOverlayTexPatch(void) {
     s16 dx;
     s16 dy;
@@ -1792,7 +1792,7 @@ void ApplyStrongwaterKeepOverlayTexPatch(void) {
     s16 y;
     s16 x;
 
-    if (StrongwaterKeepRingBroken) {
+    if (StrongwaterKeepWindowBroken) {
         TEXGetGXTexObjFromPalette(ProjectedOverlayTexPalette, &texObj, 1);
         src = (u8*)((u32)GXGetTexObjData(&texObj) | 0x80000000);
         srcTilesPerRow = (GXGetTexObjWidth(&texObj) + 3) / 4;
@@ -1811,7 +1811,7 @@ void ApplyStrongwaterKeepOverlayTexPatch(void) {
                 d[33] = s[33];
             }
         }
-        StrongwaterKeepRingBroken = 0;
+        StrongwaterKeepWindowBroken = 0;
         DCStoreRangeNoSync(SmthWaveTexObjDataPtr, SmthWaveTexWidth * SmthWaveTexHeight * 4);
     }
 }
