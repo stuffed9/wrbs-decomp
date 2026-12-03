@@ -103,7 +103,7 @@ def retry(f, tries=6):
 class Compiler:
     """Compiles a unit's text with the unit's flags from build.ninja, each thread in a temp dir of its own."""
 
-    def __init__(self, unit):
+    def __init__(self, unit, mw_version=None):
         text = open(os.path.join(ROOT, "build.ninja"), encoding="utf-8").read().replace("$\n", "")
         target = os.path.join(BUILD, "src", unit.replace("/", os.sep) + ".o")
         for block in re.split(r"\n(?=build )", text):
@@ -122,7 +122,7 @@ class Compiler:
         it = iter(shlex.split(" ".join(props["cflags"].split())))
         for a in it:
             flags += [a, os.path.join(ROOT, next(it))] if a in ("-i", "-ir", "-I") else [a]
-        exe = [os.path.join(ROOT, "build", "compilers", props["mw_version"], "mwcceppc.exe")]
+        exe = [os.path.join(ROOT, "build", "compilers", mw_version or props["mw_version"], "mwcceppc.exe")]
         if "sjis" in rule:
             exe = [os.path.join(ROOT, "build", "tools", "sjiswrap.exe")] + exe
         self.unit, self.argv = unit, exe + flags
@@ -957,7 +957,7 @@ def region_from_lines(compiler, fn, text, spec, scorer):
 class Runner:
     def __init__(self, args):
         self.args = args
-        self.compiler = Compiler(args.unit)
+        self.compiler = Compiler(args.unit, args.mw_version)
         self.scorer = Scorer(args.unit, args.function)
         self.fn = args.function
         self.full = args.full
@@ -1130,6 +1130,7 @@ def main():
     ap.add_argument("--top", type=int, default=15)
     ap.add_argument("--full", action="store_true")
     ap.add_argument("--no-cache", action="store_true")
+    ap.add_argument("--mw-version", help="another compiler in build/compilers, like GC/1.2.5n")
     ap.add_argument("--keep", action="store_true")
     args = ap.parse_args()
     if sum(map(bool, (args.variants, args.decl_orders, args.permute_block))) != 1:

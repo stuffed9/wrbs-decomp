@@ -48,7 +48,7 @@ Contents (read the first six sections in full; the last three are reference for 
 | `m2c_jumptable.py` | m2c draft of a function with a jump table while the unit's `.data` isn't split (plain m2c fails with `Cannot find jtbl target`) | `m2c_jumptable.py <unit> <fn> <table symbol>` |
 | `rewrite_search.py` | Tries the source rewrites from these notes and their combinations, about a minute | `rewrite_search.py <unit> <fn>`, then `--apply <id>`; `--list` names the note behind each kind |
 | `rewrite_batch.py` | `rewrite_search.py` on every function 1 to 40 lines off, about 25 minutes for all units | `rewrite_batch.py [<unit>...]` |
-| `try_variants.py` | Scores your own text replacements, every declaration order, or every legal order of a block of statements, compiled in parallel outside `src/`; see [Trying variants](#trying-variants) | `try_variants.py <unit> <fn> (<variants.py> \| --decl-orders \| --permute-block A B) [--src FILE] [--region A-B] [--keep]` |
+| `try_variants.py` | Scores your own text replacements, every declaration order, or every legal order of a block of statements, compiled in parallel outside `src/`; see [Trying variants](#trying-variants) | `try_variants.py <unit> <fn> (<variants.py> \| --decl-orders \| --permute-block A B) [--src FILE] [--region A-B] [--keep] [--mw-version GC/1.2.5n]` |
 | decomp-permuter | Random rewrites, for registers; setup and reading in [permuter.md](permuter.md) | `permuter_setup.py <unit> <fn>`, then `tools/permuter.sh <fn> -j24 --best-only` |
 | `refs/mwcc` | The compiler's source, see "Where to start" in the core | |
 
@@ -69,6 +69,8 @@ It compiles each variant with the unit's flags from `build.ninja` in a temp dir 
 - **`--src FILE`** takes the variants of another file, compiled as if it were `src/<unit>.c`: an old version from `git show HASH:src/<unit>.c > build/scratchpad/old.c`, or a copy to experiment on.
 - **`--region A-B`** scores the original's instructions A to B too (indices from 0, or byte offsets as `0x...`), and `--region-lines A-B` the ones that our code for those source lines lines up with (through `mwcc_explain.py`'s compiler); a long function's search then ranks by the block it changes, not by noise elsewhere.
 - **`--keep`** writes the best variant into the source file.
+- **`--mw-version GC/1.2.5n`** compiles with another compiler from `build/compilers`, to check whether a spelling that doesn't match would with a nearby version.
+  Seen here: the 15 spellings of RaiseCrouchDip's clamp rank the same with GC/1.0, 1.1, 1.2.5 and 1.2.5n; 1.2.5n adds only its 2-line epilogue difference (`mtlr` after the `addi r1`).
 
 It prints the best variants with two counts and the rank of the current source among them:
 `masked` is `func_diff.py`'s count with symbol names masked, and `left` is `near_misses.py`'s `left`, with registers and `r1` offsets masked too (`addi rX, r1, N` is not masked, so a frame that is off still counts there).
