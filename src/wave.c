@@ -89,7 +89,7 @@ typedef struct WavePatchEdgeRing {
 
 typedef void (*WavePatchFunc)(WavePatch* patch);
 
-#define M_PI 3.14159265358979323846
+#define PI 3.14159f // the original has pi to 6 digits here (0x40490FD0)
 
 // A cell of the 64x128 ocean ripple grid, wrapping around
 #define OCEAN_CELL(x, z) (((x) & 0x3F) + ((((z) + ((x) & ~0x3F) + 0x400) & 0x7F) << 6))
@@ -270,7 +270,7 @@ static void PoolOrderPlaceholder(void) {
     WavePatchArray[0].gridDim = 0;
     WavePatchRowSpans[0].start = 0;
     lbl_803917D8[0].count = 0;
-    lbl_803935EC[0] = 0;
+    *(s32*)lbl_803935EC = 0; // not a float store, which would put 0.0f first in .sdata2
     WavePatchRefractionTexCoordsFunPtr[0] = NULL;
     lbl_803975F4[0] = 0;
     lbl_80397604[0] = NULL;
@@ -293,7 +293,7 @@ void InitOceanWaves(void) {
             cell = &OceanSim.grid[OCEAN_CELL(x, z)];
             amp = 0.5f * ((f32)OceanSim.amplitude * rng / 255.0f);
             rng = rng * 1103515245 + 12345;
-            cell->height = 64.0f * (amp * sinf((f32)M_PI * (0.1f * x)) * sinf((f32)M_PI * (0.05f * z)));
+            cell->height = 64.0f * (amp * sinf(PI * (0.1f * x)) * sinf(PI * (0.05f * z)));
             cell->velocity = 0;
         }
     }
@@ -1043,10 +1043,10 @@ void WaveGenInit(s32 course, s32 weather) {
         zone->field21_0x40 = 0.5f * region->sizeParam2;
         zone->flags = region->flags;
         zone->currentWaveHeight = (zone->flags & 0x100) ? 0.0f : zone->targetWaveHeight;
-        zone->sinAngle1Scaled = 64.0f * sinf((f32)M_PI * zone->angle1 / 180.0f);
-        zone->cosAngle1Scaled = 64.0f * cosf((f32)M_PI * zone->angle1 / 180.0f);
-        zone->sinAngle2Scaled = 64.0f * sinf((f32)M_PI * zone->angle2 / 180.0f);
-        zone->cosAngle2Scaled = 64.0f * cosf((f32)M_PI * zone->angle2 / 180.0f);
+        zone->sinAngle1Scaled = 64.0f * sinf(PI * zone->angle1 / 180.0f);
+        zone->cosAngle1Scaled = 64.0f * cosf(PI * zone->angle1 / 180.0f);
+        zone->sinAngle2Scaled = 64.0f * sinf(PI * zone->angle2 / 180.0f);
+        zone->cosAngle2Scaled = 64.0f * cosf(PI * zone->angle2 / 180.0f);
         zone->phase = 0.0f;
         zone->phaseIndex = 1024.0f * zone->phase;
         zone->gridIndexMaskMaybe = 1024.0f * zone->phaseWrap;
@@ -2128,7 +2128,7 @@ static void BuildWavePatchGrid(WavePatch* patch) {
     dist = 1.0f;
     patch->projCenterX = patch->gridCenterX = CurWavePatchCamera->camPos.x;
     patch->projCenterZ = patch->gridCenterZ = CurWavePatchCamera->camPos.z;
-    halfFov = (f32)M_PI * CurWavePatchCamera->currentFov / 360.0f;
+    halfFov = PI * CurWavePatchCamera->currentFov / 360.0f;
     c = cosf(halfFov);
     tanHalfFov = sinf(halfFov) / c;
     if (CurWavePatchCamera->camForward.y > -straightDown) {
@@ -2627,20 +2627,6 @@ s32 PollAsyncTexPaletteLoadsMaybe_80011350(void) {
     return pending;
 }
 
-static f64 sqrt_800118d0(f64 x) {
-    if (x > 0.0) {
-        f64 guess = __frsqrte(x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        guess = 0.5 * guess * (3.0 - guess * guess * x);
-        return x * guess;
-    } else if (x) {
-        return *__float_nan;
-    }
-    return *__float_huge;
-}
-
 // Untiles an 8-bit texture (8x4 texel tiles) into rows, so the CPU can sample it
 // TODO: same instructions apart from the address of tmp + i, registers differ in the unrolled loop: i is in r23 in
 // the original, r3 here. The row term first in the index sum was better than the other term orders; a while loop,
@@ -2671,4 +2657,19 @@ void WaveLinearizeTexData(GXTexObj* texObj) {
     OSFree(tmp);
 }
 
-
+// TODO: the original's 0.0 of this copy comes right after WavePatchInit's constants in .sdata2, while the copy
+// is the last function of the file. An inline compiled where WavePatchInit calls it without inlining it puts
+// the constant there, but its code too. See "Not solved" in docs/matching/data-and-sections.md.
+static f64 sqrt_800118d0(f64 x) {
+    if (x > 0.0) {
+        f64 guess = __frsqrte(x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        return x * guess;
+    } else if (x) {
+        return *__float_nan;
+    }
+    return *__float_huge;
+}

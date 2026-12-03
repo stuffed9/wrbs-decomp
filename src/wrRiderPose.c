@@ -66,6 +66,27 @@ static inline f32 AbsF(f32 x) {
 inline double fabs(double f) { return __fabs(f); }
 inline float fabsf(float f) { return __fabsf(f); }
 
+// fabricated: the larger of two floats, in the shape of wrWater.c's MinF
+static inline f32 MaxF(f32 a, f32 b) {
+    return a > b ? a : b;
+}
+
+// fabricated: 1 from 20 km/h, down to 0 at rest, where the bones keep only the jet ski's yaw
+static f32 RiderYawBlend(JetSki* jetSki) {
+    f32 speed;
+    f32 minSpeed;
+
+    speed = sqrtf(jetSki->velocity.x * jetSki->velocity.x + jetSki->velocity.z * jetSki->velocity.z);
+    minSpeed = 5.0f * AbsF(jetSki->leftDir.y);
+    speed = MaxF(speed, minSpeed);
+    if (jetSki->crouchFrames != 0) {
+        speed += KMH_TO_UNITS(2.0f) * jetSki->crouchFrames;
+    } else {
+        speed += KMH_TO_UNITS(2.0f) * fabs(jetSki->shoulderLeanCounter);
+    }
+    return speed >= KMH_TO_UNITS(20.0f) ? 1.0f : speed / KMH_TO_UNITS(20.0f);
+}
+
 void ComputeRiderLeanPoseBlendMaybe(s32 playerId, s32* keyA, s32* keyB, f32* blend, s32* extraKey, f32* extraBlend) {
     s32 unusedA;
     s32 unusedB;
@@ -365,30 +386,9 @@ f32 ApplyRiderBobMaybe(s32 playerId, f32 vel) {
 
 #define DIMS RiderSkeletonDims.dims[skeleton]
 
-// fabricated: the larger of two floats, in the shape of wrWater.c's MinF
-static inline f32 MaxF(f32 a, f32 b) {
-    return a > b ? a : b;
-}
-
 // fabricated: the squared length of a vector given as three floats
 static inline f32 LenSq(f32 x, f32 y, f32 z) {
     return x * x + y * y + z * z;
-}
-
-// fabricated: 1 from 20 km/h, down to 0 at rest, where the bones keep only the jet ski's yaw
-static inline f32 RiderYawBlend(JetSki* jetSki) {
-    f32 speed;
-    f32 minSpeed;
-
-    speed = sqrtf(jetSki->velocity.x * jetSki->velocity.x + jetSki->velocity.z * jetSki->velocity.z);
-    minSpeed = 5.0f * AbsF(jetSki->leftDir.y);
-    speed = MaxF(speed, minSpeed);
-    if (jetSki->crouchFrames != 0) {
-        speed += KMH_TO_UNITS(2.0f) * jetSki->crouchFrames;
-    } else {
-        speed += KMH_TO_UNITS(2.0) * fabs(jetSki->shoulderLeanCounter);
-    }
-    return speed >= KMH_TO_UNITS(20.0f) ? 1.0f : speed / KMH_TO_UNITS(20.0f);
 }
 
 // TODO: nonmatching, 244 wrong lines; 52 differ with registers masked, nearly all the order

@@ -1157,7 +1157,7 @@ s16 FindRacingLineBuoyIndexAheadOfPlayer(s16 player, Buoy* fromBuoys, s16 fromNu
 
 // fabricated: the same code in UpdatePlayerRaceProgress and UpdatePlayerStuntModeProgress. The fraction of a
 // frame (in ms) since the player crossed the buoy's line.
-static f32 LineCrossFracMs(Buoy* buoy, f32 fx, f32 fz, JetSki* jetSki) {
+static inline f32 LineCrossFracMs(Buoy* buoy, f32 fx, f32 fz, JetSki* jetSki) {
     f32 d1;
     f32 d2;
 

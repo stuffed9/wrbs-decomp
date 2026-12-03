@@ -242,11 +242,11 @@ u8 MenuJetSkiAlpha;
 // TODO: fabricated. It puts the globals in their order of first use, until the functions that use
 // them first (DrawJetSkis and the others at the start of the file) are written.
 static void PoolOrderPlaceholder(void) {
-    sJetSkiViewPosMtx[0][0][0][0] = 0.0f;
+    *(s32*)sJetSkiViewPosMtx = 0; // integer stores: a float 0 would put 0.0f first in .sdata2
     JetSkiLodPerWindow[0][0] = 0;
     RiderDolphin.type = 0;
-    JetSkiLight0Pos.x = 0.0f;
-    JetSkiLight1Pos.x = 0.0f;
+    *(s32*)&JetSkiLight0Pos = 0;
+    *(s32*)&JetSkiLight1Pos = 0;
     JetSkiGeomAramFiles[0].aramAddr = 0;
     JsrtplusAramFiles[0].aramAddr = 0;
     RiderSkinAramFiles[0].aramAddr = 0;

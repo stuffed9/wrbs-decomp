@@ -93,6 +93,22 @@ AnimFrameHold lbl_802BCE70[8] = {
     { 0, 0, { 1, 1 } }, { 0, 0, { 1, 1 } }, { 0, 0, { 1, 1 } }, { 0, 0, { 1, 1 } },
 };
 
+// TODO: names. Constants of the other rider TUs, wrCollision and wrjetski, which this file doesn't use: they are at
+// the start of its .sdata2.
+const f32 lbl_80692FA8 = 2.0f; // wrRiderPlayer: CAN_START_AIR_TRICK, the minimum velocity.y
+const s32 lbl_80692FAC = 0; // wrRiderPlayer: CAN_START_AIR_TRICK, the minimum numFramesInAir
+const s32 lbl_80692FB0 = 50; // wrRiderPlayer: CAN_START_AIR_TRICK, the minimum height above the wave
+const s32 lbl_80692FB4 = 18; // wrRiderPlayer: CAN_START_AIR_TRICK, the minimum curSpeed
+const s32 lbl_80692FB8 = 30; // wrRiderAnim: a trick crashes when it is interrupted before this frame
+const f32 lbl_80692FBC = 10.0f; // wrRiderPlayer, wrRiderCpu
+const f32 lbl_80692FC0 = -0.9f; // wrCollision: the cosine of a head-on wall hit
+const f32 lbl_80692FC4 = KMH_TO_UNITS(120.0f); // wrRiderPose
+const s32 lbl_80692FC8 = 15; // wrjetski: the frames that PredictWallHitAhead looks ahead
+const f32 lbl_80692FCC = 0.5f; // wrRiderPlayer: a sideSlipMaybe limit
+const f32 lbl_80692FD0 = 0.8f; // wrRiderPlayer, wrRiderCpu: a sideSlipMaybe limit
+const f32 lbl_80692FD4 = 0.5f; // wrRiderPlayer, wrRiderCpu: a sideSlipMaybe limit
+const u16 lbl_80692FD8 = 0; // wrRiderPose: the debug buttons that force the head turn are off
+
 
 // Not decompiled yet: these signatures come from the calls in this file.
 void SetRiderJointModesForAnimFrame(s32 playerId, RiderAnim anim, s32 frame, s32* outBlendA, s32* outBlendB);
@@ -666,6 +682,14 @@ void UpdateRiderSwayAndLeanMaybe(s32 playerId) {
     jetSki->riderForeAftSwayRatio = jetSki->riderForeAftSway / lbl_805A4880[jetSki->character][2].x;
 }
 
+// fabricated: the crouch dip's step up to 1, in UpdateRiderPoseAndJoints. A small static function is compiled
+// where it is defined even when every call is inlined (the linker strips the copy), and the original's 0.01f
+// is here in .sdata2, between UpdateRiderSwayAndLeanMaybe's constants and SolveHandlebarPoleJointsMaybe's.
+static void RaiseCrouchDip(JetSki* jetSki) {
+    // TODO: an assignment in a ternary; as two statements the sum is stored and loaded again (4 lines)
+    jetSki->crouchDipFactor = (jetSki->crouchDipFactor += 0.01f) > 1.0f ? 1.0f : jetSki->crouchDipFactor;
+}
+
 // TODO: 72 lines left with symbols masked, float registers (7 with registers masked: the post-colouring schedule of
 // the m products). The original keeps the steering column's x/y in f0/f1 (dx/dy reuse them) and its z in f27, ax/az
 // and the m products in f28-f31; ours puts the column's x/y/z and the handlebar's z in f28-f31. mwcc_explain: the
@@ -954,7 +978,7 @@ void UpdateRiderPoseAndJoints(s32 playerId) {
     SolveHandlebarPoleJointsMaybe(playerId);
     if (jetSki->crouchDipFactor < 1.0f) {
         if (jetSki->input.held & 0x200) {
-            jetSki->crouchDipFactor = (jetSki->crouchDipFactor += 0.01f) > 1.0f ? 1.0f : jetSki->crouchDipFactor;
+            RaiseCrouchDip(jetSki);
         } else {
             jetSki->crouchDipFactor = 1.0f;
         }

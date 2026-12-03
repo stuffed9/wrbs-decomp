@@ -692,9 +692,9 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
         dz = slot->bones[BONE_PELVIS].pos.z - jetSki->position.z;
         // TODO: the negative lean pushes the pelvis out instead of pulling it in (maybe a bug)
         if (lean > 0.01f) {
-            scale = 1.0 - 0.955 * (lean - 0.01f);
+            scale = 1.0 - 0.005 * (lean - 0.01f);
         } else if (lean < -0.01f) {
-            scale = 1.0 - 0.955 * (0.01f + lean);
+            scale = 1.0 - 0.005 * (0.01f + lean);
         } else {
             scale = 1.0f;
         }

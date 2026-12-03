@@ -99,6 +99,7 @@ wrRaceSfx.c:
 	.rodata     start:0x8016DC28 end:0x8016DD40
 	.data       start:0x8025B438 end:0x8025F458
 	.bss        start:0x805A2F40 end:0x805A3470
+	.sdata2     start:0x806929D0 end:0x80692AB8
 
 wrAmbientSfx.c:
 	.text       start:0x8003CD24 end:0x8003D848
@@ -189,6 +190,7 @@ wrAnimal.c:
 wrRider.c:
 	.text       start:0x8005D1C0 end:0x800600A4
 	.data       start:0x802BC9C0 end:0x802BCFC8
+	.sdata2     start:0x80692FA8 end:0x806930B8
 
 wrAnimData.c:
 	.text       start:0x800600A4 end:0x8006D378
@@ -201,6 +203,7 @@ wrAnimData.c:
 wrRiderPose.c:
 	.text       start:0x8006D378 end:0x80071144
 	.bss        start:0x805B0B98 end:0x805B0F00
+	.sdata2     start:0x80693148 end:0x80693208
 
 wrRiderAnim.c:
 	.text       start:0x80071144 end:0x80072C88
@@ -228,6 +231,7 @@ wrRiderStuntPose.c:
 	.rodata     start:0x8016FB20 end:0x8016FBA8
 	.bss        start:0x805B0F20 end:0x805B11F0
 	.sdata      start:0x80690888 end:0x80690890
+	.sdata2     start:0x80693308 end:0x80693378
 
 wrBuoy.c:
 	.text       start:0x8007B15C end:0x8008018C

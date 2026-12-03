@@ -436,7 +436,7 @@ void UpdateRacerEngineAndImpactSfx(RacerSfxState* s, JetSki* ski, s32 racer) {
     s->flagRisingEdge_0xe = s->flag_0xe & (s->prevFlag_0xe ^ s->flag_0xe);
     s->prevEngineInput = s->engineInput;
     if (RaceControlModeMaybe >= 3 || StartCountdownFramesLeftMaybe <= StartCountdownFramesPerStep) {
-        threshold = 0.21f;
+        threshold = 0.3f * 0.7f;
         s->engineInput = 0.7f * (0.027f * ski->curSpeed);
         if (s->engineInput > 0.7f) {
             s->engineInput = 0.7f;

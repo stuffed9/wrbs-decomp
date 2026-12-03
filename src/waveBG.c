@@ -1217,7 +1217,6 @@ void DrawScreenSpaceWaterOverlay(GXTexObj* tex, s32 x, s32 y, s32 width, s32 hei
     s32 ys1;
     s32 sx;
     s32 a;
-    f32 scale;
     f32 dxA;
     f32 dyA;
     f32 dxB;
@@ -1247,9 +1246,8 @@ void DrawScreenSpaceWaterOverlay(GXTexObj* tex, s32 x, s32 y, s32 width, s32 hei
     if (right == left || bottom == top) {
         return;
     }
-    scale = (1.0f / 16384) * refraction;
-    sRefract = 320.0f * scale / width;
-    tRefract = 240.0f * scale / height;
+    sRefract = 320.0f * ((1.0f / 16384) * refraction) / width;
+    tRefract = 240.0f * ((1.0f / 16384) * refraction) / height;
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     color.r = color.g = color.b = color.a = alpha;
     GXSetTevColor(GX_TEVREG0, color);
@@ -1336,7 +1334,6 @@ void DrawTexQuadOnWater(GXTexObj* tex, s32 alpha, GXColor tint, f32 x, f32 y, f3
     s32 xs;
     s32 sx;
     s32 a;
-    f32 scale;
     f32 dxA;
     f32 dyA;
     f32 dxB;
@@ -1366,9 +1363,8 @@ void DrawTexQuadOnWater(GXTexObj* tex, s32 alpha, GXColor tint, f32 x, f32 y, f3
     if (right == left || bottom == top) {
         return;
     }
-    scale = (1.0f / 16384) * rippleStrength;
-    sRefract = 320.0f * scale / w;
-    tRefract = 240.0f * scale / h;
+    sRefract = 320.0f * ((1.0f / 16384) * rippleStrength) / w;
+    tRefract = 240.0f * ((1.0f / 16384) * rippleStrength) / h;
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     color.r = color.g = color.b = color.a = alpha;
     GXSetTevColor(GX_TEVREG0, color);
@@ -1461,7 +1457,6 @@ void DrawTintedWaterEffectPanel_80016de8(GXTexObj* tex, s32 x, s32 y, s32 width,
     s32 ys0;
     s32 ys1;
     s32 a;
-    f32 scale;
     f32 dxA;
     f32 dyA;
     f32 dxB;
@@ -1491,9 +1486,8 @@ void DrawTintedWaterEffectPanel_80016de8(GXTexObj* tex, s32 x, s32 y, s32 width,
     if (right == left || bottom == top) {
         return;
     }
-    scale = (1.0f / 16384) * refraction;
-    sRefract = 320.0f * scale / width;
-    tRefract = 240.0f * scale / height;
+    sRefract = 320.0f * ((1.0f / 16384) * refraction) / width;
+    tRefract = 240.0f * ((1.0f / 16384) * refraction) / height;
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     color.r = color.g = color.b = color.a = alpha;
     GXSetTevColor(GX_TEVREG0, color);
@@ -1568,7 +1562,6 @@ void DrawScreenSpaceWaterTint(GXTexObj* tex, s32 x, s32 y, s32 width, s32 height
     s32 ys1;
     s32 sx;
     s32 a;
-    f32 scale;
     f32 dxA;
     f32 dyA;
     f32 dxB;
@@ -1598,9 +1591,8 @@ void DrawScreenSpaceWaterTint(GXTexObj* tex, s32 x, s32 y, s32 width, s32 height
     if (right == left || bottom == top) {
         return;
     }
-    scale = (1.0f / 16384) * refraction;
-    sRefract = 320.0f * scale / width;
-    tRefract = 240.0f * scale / height;
+    sRefract = 320.0f * ((1.0f / 16384) * refraction) / width;
+    tRefract = 240.0f * ((1.0f / 16384) * refraction) / height;
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     color.r = color.g = color.b = color.a = alpha;
@@ -1693,7 +1685,6 @@ void DrawRippledTileOverlay(GXTexObj* glyphTex, s32 x, s32 y, s32 width, s32 hei
     s32 ys1;
     s32 sx;
     s32 a;
-    f32 scale;
     f32 dxA;
     f32 dyA;
     f32 dxB;
@@ -1723,9 +1714,8 @@ void DrawRippledTileOverlay(GXTexObj* glyphTex, s32 x, s32 y, s32 width, s32 hei
     if (right == left || bottom == top) {
         return;
     }
-    scale = (1.0f / 16384) * rippleStrength;
-    sRefract = 320.0f * scale / width;
-    tRefract = 240.0f * scale / height;
+    sRefract = 320.0f * ((1.0f / 16384) * rippleStrength) / width;
+    tRefract = 240.0f * ((1.0f / 16384) * rippleStrength) / height;
     MTXScale(tmp, (f32)GXGetTexObjWidth(baseTex) / (f32)GXGetTexObjWidth(glyphTex), (f32)GXGetTexObjHeight(baseTex) / (f32)GXGetTexObjHeight(glyphTex), 1.0f);
     MTXTrans(texMtx, -0.5f, -0.5f, 0.0f);
     PSMTXConcat(tmp, texMtx, texMtx);

@@ -414,7 +414,7 @@ static void BssOrderPlaceholder(void) {
     CustomColorSwatchAnims[0].state = 0;
     MultiplayerCustomColorTaken[0][0] = 0;
     MultiplayerCharSelectStatBarsShown[0][0] = 0;
-    JetSkisMenuSnapshot[0].gravityY = 0.0f;
+    *(s32*)&JetSkisMenuSnapshot[0].gravityY = 0; // integer stores: a float 0 would put 0.0f first in .sdata2
     CourseIconAnims[0].state = 0;
     WeatherIconAnims[0].state = 0;
     CourseTitleAnim.state = 0;
@@ -422,7 +422,7 @@ static void BssOrderPlaceholder(void) {
     ChampionshipCourseRank[0] = 0;
     ChampionshipRaceCourse[0] = 0;
     DirectionRepeatTimers[0][0] = 0;
-    AudioSettingsSpeakerPulse[0] = 0.0f;
+    *(s32*)AudioSettingsSpeakerPulse = 0;
     RumbleRippleTexObj.dummy[0] = 0;
 }
 
@@ -3917,27 +3917,6 @@ void DrawMultiplayerCustomColorSwatches(s32 port) {
     }
 }
 
-void DrawMultiplayerCharSelectDividerLines(void) {
-    GXColor color = { 0x00, 0x00, 0x00, 0xFF };
-
-    color.a = MenuTransitionState == 1 ? color.a : MenuFadeInOutVar;
-    GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
-    GXSetLineWidth(12, GX_TO_ZERO);
-    GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
-    GXSetChanMatColor(GX_COLOR0A0, color);
-    GXClearVtxDesc();
-    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_F32, 0);
-    GXBegin(GX_LINES, GX_VTXFMT0, 2);
-    GXPosition2f32(1.0f, 267.0f);
-    GXPosition2f32(640.0f, 267.0f);
-    GXBegin(GX_LINES, GX_VTXFMT0, 2);
-    GXPosition2f32(320.0f, 87.0f);
-    GXPosition2f32(320.0f, 480.0f);
-    GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
-    GXSetLineWidth(6, GX_TO_ZERO);
-}
-
 // TODO: frame-only, 0x18 bytes short.
 // One player's customize panel on the multiplayer character select: the portrait, the custom color, the three rows
 // with the selected one pulsing, the acceleration and handling markers, and the "ready" sign once A is pressed.
@@ -4040,6 +4019,27 @@ void DrawMultiplayerCharSelectCustomizePanel(s32 port) {
         CurrentMenuSpritePtr->descriptor = 50;
         DrawSpriteUntinted(CurrentMenuSpritePtr, arrowX[port], arrowY[port] + ReadyArrowBobOffsets[MultiplayerReadyArrowFrame[port]]);
     }
+}
+
+void DrawMultiplayerCharSelectDividerLines(void) {
+    GXColor color = { 0x00, 0x00, 0x00, 0xFF };
+
+    color.a = MenuTransitionState == 1 ? color.a : MenuFadeInOutVar;
+    GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
+    GXSetLineWidth(12, GX_TO_ZERO);
+    GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
+    GXSetChanMatColor(GX_COLOR0A0, color);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_F32, 0);
+    GXBegin(GX_LINES, GX_VTXFMT0, 2);
+    GXPosition2f32(1.0f, 267.0f);
+    GXPosition2f32(640.0f, 267.0f);
+    GXBegin(GX_LINES, GX_VTXFMT0, 2);
+    GXPosition2f32(320.0f, 87.0f);
+    GXPosition2f32(320.0f, 480.0f);
+    GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
+    GXSetLineWidth(6, GX_TO_ZERO);
 }
 
 // The multiplayer character select: a panel per player, and an empty frame for each controller that isn't playing.
@@ -6253,6 +6253,27 @@ static inline void GetStuntModeCourseEnv(s16 difficulty, s16* waves, s16* weathe
     *waves = CourseVariantFiles[course][variant].field4_0x3d;
 }
 
+// The weather icon and name of the stunt mode course under the cursor, while the course select is idle.
+// fabricated: a static function that -inline auto expands into its two callers, the idle sibling of
+// DrawStuntModeCourseSelectWeatherFadeIn. Its locals are the dead objects under CopyMovieFrame's in the callers'
+// frames, in the reverse order of the fade-in's (as an inline's locals are laid out); the four course selects
+// that draw the weather this way all match with it.
+// TODO: `color` is a guess at the 4 bytes under waves; PAD_STACK_INLINED stands for the same 0x1a bytes as
+// in the fade-ins.
+static void DrawStuntModeCourseSelectWeather(void) {
+    u32 color = 0xBEF7FEFF;
+    s16 waves;
+    s16 weather;
+    PAD_STACK_INLINED(0x1a);
+
+    GetStuntModeCourseEnv(GameKind.difficulty, &waves, &weather);
+    CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 83.0f, 178.0f);
+    CurrentMenuSpritePtr->color1 = color;
+    CurrentMenuSpritePtr->descriptor = WeatherNameDescriptors[weather];
+    DrawSpriteTinted(CurrentMenuSpritePtr, 64, 246);
+}
+
 // TODO: the frames of the six weather fade functions are 0x20 bytes bigger than ours (the original's float
 // conversion temps are at 0x30), and no local here explains it all: PAD_STACK stands in for the rest.
 // In the fade-ins, `step` (propagated into the index, so it keeps a slot) gives the 4 bytes above waves that
@@ -6888,27 +6909,6 @@ void DrawTimeAttackCourseSelectFadeOut(void) {
         }
     }
     MenuFadeAlpha = 255;
-}
-
-// The weather icon and name of the stunt mode course under the cursor, while the course select is idle.
-// fabricated: a static function that -inline auto expands into its two callers, the idle sibling of
-// DrawStuntModeCourseSelectWeatherFadeIn. Its locals are the dead objects under CopyMovieFrame's in the callers'
-// frames, in the reverse order of the fade-in's (as an inline's locals are laid out); the four course selects
-// that draw the weather this way all match with it.
-// TODO: `color` is a guess at the 4 bytes under waves; PAD_STACK_INLINED stands for the same 0x1a bytes as
-// in the fade-ins.
-static void DrawStuntModeCourseSelectWeather(void) {
-    u32 color = 0xBEF7FEFF;
-    s16 waves;
-    s16 weather;
-    PAD_STACK_INLINED(0x1a);
-
-    GetStuntModeCourseEnv(GameKind.difficulty, &waves, &weather);
-    CurrentMenuSpritePtr->descriptor = WeatherIconDescriptors[weather];
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 83.0f, 178.0f);
-    CurrentMenuSpritePtr->color1 = color;
-    CurrentMenuSpritePtr->descriptor = WeatherNameDescriptors[weather];
-    DrawSpriteTinted(CurrentMenuSpritePtr, 64, 246);
 }
 
 void DrawStuntModeCourseSelect(void) {
@@ -8023,43 +8023,6 @@ void ExitAudioSettingsMenu(void) {
     OSCheckHeap(MainHeap);
 }
 
-void AudioSettingsDraw(void) {
-    u8 _[4]; // TODO: like PAD_STACK, but above color (declared first, highest stack address)
-    GXColor color = { 255, 255, 255, 0 };
-    s32 i;
-
-    WaveBGDraw();
-    Setup2DRenderState();
-    DrawMenuHeaderRect(MenuFadeInOutVar * 186 / 255);
-    CurrentMenuSpritePtr->descriptor = 20;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 23.0f);
-    CurrentMenuSpritePtr->descriptor = 0;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
-    AudioSettingsComputeSpeakerLevels(SoundMode, AudioSettingsSpeakerLevels);
-    color.a = MenuFadeAlpha;
-    AudioVisualizerDraw(NULL, 124, 370, 516, 434, color, 0.0f, 0.0f, 0.0f, 0.0f);
-    CurrentMenuSpritePtr->descriptor = 10;
-    DrawSpriteUntinted(CurrentMenuSpritePtr, 101.0f, 164.0f);
-    AudioSettingsDrawSpeakers();
-    for (i = 0; i < 6; i++) {
-        if (i == RecordsTabSelectionMaybe) {
-            CurrentMenuSpritePtr->color1 = 0x002F0DFF;
-            CurrentMenuSpritePtr->color2 = 0xADFF55FF;
-        } else {
-            CurrentMenuSpritePtr->color1 = 0x002F55FF;
-            CurrentMenuSpritePtr->color2 = 0x5F8AC5FF;
-        }
-        CurrentMenuSpritePtr->descriptor = AudioSettingsRowDescriptors[i];
-        DrawSpriteDuotone(CurrentMenuSpritePtr, 170.0f, AudioSettingsRowY[i]);
-    }
-    AudioSettingsDrawValues();
-    if (AudioSettingsSaveConfirmed == 0) {
-        SaveConfirmPopupDraw(0);
-    } else if (MemCardScreenActive != 0) {
-        DrawSaveMenuScreen();
-    }
-}
-
 /// TODO: frame-only: PAD_STACK stands in for 8 unexplained frame bytes (an unused `u8 volume` fits too).
 // The audio settings screen: the music test track, the music, sound effect and voice volumes, the sound mode and
 // the default settings. The selected track plays while the screen is open; B asks to save changed settings.
@@ -8325,18 +8288,18 @@ void AudioSettingsDrawSpeakers(void) {
     switch (SoundMode) {
     case 0:
         CurrentMenuSpritePtr->descriptor = 2;
-        DrawSpriteScaledCentered(CurrentMenuSpritePtr, 279.0f, 85.0f, 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[2]),
-                                 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[2]));
+        DrawSpriteScaledCentered(CurrentMenuSpritePtr, 279.0f, 85.0f, 0.9 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[2]),
+                                 0.9 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[2]));
         if (shake[2] != 0) {
             ShakeWaveBGWater(320, 119, 34, 120);
         }
         break;
     case 1:
         CurrentMenuSpritePtr->descriptor = 2;
-        DrawSpriteScaledCentered(CurrentMenuSpritePtr, 69.0f, 143.0f, 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[0]),
-                                 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[0]));
-        DrawSpriteScaledCentered(CurrentMenuSpritePtr, 491.0f, 143.0f, 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[1]),
-                                 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[1]));
+        DrawSpriteScaledCentered(CurrentMenuSpritePtr, 69.0f, 143.0f, 0.9 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[0]),
+                                 0.9 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[0]));
+        DrawSpriteScaledCentered(CurrentMenuSpritePtr, 491.0f, 143.0f, 0.9 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[1]),
+                                 0.9 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[1]));
         if (shake[0] != 0) {
             ShakeWaveBGWater(109, 183, 40, 120);
         }
@@ -8346,17 +8309,17 @@ void AudioSettingsDrawSpeakers(void) {
         break;
     case 2:
         CurrentMenuSpritePtr->descriptor = 2;
-        DrawSpriteScaledCentered(CurrentMenuSpritePtr, 279.0f, 85.0f, 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[2]),
-                                 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[2]));
+        DrawSpriteScaledCentered(CurrentMenuSpritePtr, 279.0f, 85.0f, 0.9 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[2]),
+                                 0.9 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[2]));
         CurrentMenuSpritePtr->descriptor = 2;
-        DrawSpriteScaledCentered(CurrentMenuSpritePtr, 69.0f, 143.0f, 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[0]),
-                                 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[0]));
-        DrawSpriteScaledCentered(CurrentMenuSpritePtr, 491.0f, 143.0f, 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[1]),
-                                 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[1]));
-        DrawSpriteScaledCentered(CurrentMenuSpritePtr, 30.0f, 350.0f, 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[3]),
-                                 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[3]));
-        DrawSpriteScaledCentered(CurrentMenuSpritePtr, 530.0f, 350.0f, 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[3]),
-                                 1.85 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[3]));
+        DrawSpriteScaledCentered(CurrentMenuSpritePtr, 69.0f, 143.0f, 0.9 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[0]),
+                                 0.9 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[0]));
+        DrawSpriteScaledCentered(CurrentMenuSpritePtr, 491.0f, 143.0f, 0.9 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[1]),
+                                 0.9 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[1]));
+        DrawSpriteScaledCentered(CurrentMenuSpritePtr, 30.0f, 350.0f, 0.9 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[3]),
+                                 0.9 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[3]));
+        DrawSpriteScaledCentered(CurrentMenuSpritePtr, 530.0f, 350.0f, 0.9 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[3]),
+                                 0.9 + 0.1f * (1.0f - AudioSettingsSpeakerPulse[3]));
         if (shake[2] != 0) {
             ShakeWaveBGWater(320, 119, 34, 120);
         }
@@ -8468,6 +8431,43 @@ void AudioSettingsDrawValues(void) {
         DrawSpriteTinted(CurrentMenuSpritePtr, 304, 307);
         CurrentMenuSpritePtr->descriptor = 12;
         DrawSpriteTinted(CurrentMenuSpritePtr, 420, 307);
+    }
+}
+
+void AudioSettingsDraw(void) {
+    u8 _[4]; // TODO: like PAD_STACK, but above color (declared first, highest stack address)
+    GXColor color = { 255, 255, 255, 0 };
+    s32 i;
+
+    WaveBGDraw();
+    Setup2DRenderState();
+    DrawMenuHeaderRect(MenuFadeInOutVar * 186 / 255);
+    CurrentMenuSpritePtr->descriptor = 20;
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 23.0f);
+    CurrentMenuSpritePtr->descriptor = 0;
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 0.0f, 32.0f);
+    AudioSettingsComputeSpeakerLevels(SoundMode, AudioSettingsSpeakerLevels);
+    color.a = MenuFadeAlpha;
+    AudioVisualizerDraw(NULL, 124, 370, 516, 434, color, 0.0f, 0.0f, 0.0f, 0.0f);
+    CurrentMenuSpritePtr->descriptor = 10;
+    DrawSpriteUntinted(CurrentMenuSpritePtr, 101.0f, 164.0f);
+    AudioSettingsDrawSpeakers();
+    for (i = 0; i < 6; i++) {
+        if (i == RecordsTabSelectionMaybe) {
+            CurrentMenuSpritePtr->color1 = 0x002F0DFF;
+            CurrentMenuSpritePtr->color2 = 0xADFF55FF;
+        } else {
+            CurrentMenuSpritePtr->color1 = 0x002F55FF;
+            CurrentMenuSpritePtr->color2 = 0x5F8AC5FF;
+        }
+        CurrentMenuSpritePtr->descriptor = AudioSettingsRowDescriptors[i];
+        DrawSpriteDuotone(CurrentMenuSpritePtr, 170.0f, AudioSettingsRowY[i]);
+    }
+    AudioSettingsDrawValues();
+    if (AudioSettingsSaveConfirmed == 0) {
+        SaveConfirmPopupDraw(0);
+    } else if (MemCardScreenActive != 0) {
+        DrawSaveMenuScreen();
     }
 }
 

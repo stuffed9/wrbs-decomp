@@ -67,8 +67,20 @@ Check our order with `powerpc-eabi-nm -n` on the `.o`, and the original's with `
 
 - **`.sdata2` constants are created when a function's code is generated, so their order is the order the functions are compiled in**, and an inlined `static` function emits its constants where it is defined.
   So constants before those of the function defined before them belong to a helper defined earlier (`OpeningStateDraw`'s fade constants, wrOpening).
-- **A non-`static` `inline` function is not compiled at its definition** (`CInline.c`): in place if something referenced it earlier, otherwise right after the first function that calls it without inlining it, with its constants there too.
+  `tools/sdata2_order.py <unit>` lists the original's constants and ours side by side, each with the functions that use it, and marks where they differ.
+- **A plain `static` function small enough to inline (15 statements or fewer, `CInline.c`) is compiled at its definition too, even when every call is inlined**; the linker strips the copy that nothing calls.
+  So a constant used only inside a function, but placed among the constants of functions defined earlier, is in a small helper defined there.
+  Seen here: wrRider's crouch dip `0.01f` sits between UpdateRiderSwayAndLeanMaybe's and SolveHandlebarPoleJointsMaybe's constants, and only a `static` helper defined between them put it there; wrRiderPose's `RiderYawBlend` went from `static inline` to `static` for the same reason.
+- **A `static inline` or `inline` function is not compiled at its definition** (`CInline.c`): its constants come with its first inlined use, in the caller's statement order.
+  A non-`static` `inline` function that is called without being inlined is compiled in place if something referenced it earlier, otherwise right after the first function that calls it, with its constants there too.
+- **Within a function, the constants come in the order the code generator meets them**, so the spelling of an expression shows: in waveBG, `320.0f * ((1.0f / 16384) * refraction) / width` gave the original's order, and a `scale` local for the product put `1.0f / 16384` first.
+- **A small file-scope `const` global goes in `.sdata2` at its definition, among the constants of the functions around it.**
+  Constants that other TUs read and the TU itself doesn't are its `const` globals: wrRider's section starts with 13 constants of wrRiderPlayer, wrRiderCpu, wrRiderAnim, wrRiderPose, wrCollision and wrjetski, and its bytes matched once wrRider.c defined them.
+- **A float `0` stored by a placeholder function (`BssOrderPlaceholder`, `PoolOrderPlaceholder`) puts a `0.0f` first in `.sdata2`**: store an integer `0` through a cast instead (wave, wrMainMenu, wrjetskidraw).
+- **objdiff scores a function at 100% with a constant of the wrong value while the unit's `.sdata2` isn't split**, since the target's constants are unnamed: compare the values with `sdata2_order.py`.
+  Found that way: wave's pi to 6 digits (`3.14159f`, not `M_PI`), wrMainMenu's `0.9 + 0.1f *` (we had `1.85`), wrRiderStuntPose's `1.0 - 0.005 * (lean - 0.01f)` (we had folded it to `0.955`), wrRaceSfx's `0.3f * 0.7f` (a float product, not the `0.21f` literal, differs in the last bit), and wrRiderPose's `KMH_TO_UNITS(2.0f)` (we had a double).
 - **Not solved: a constant that only a late function uses, among the constants of functions far before it** (wrBuoy's unsigned int-to-float constant, used only by DrawRaceRankIndicators; LerpAnimFrame's constants in wrjetskidraw): maybe from a function the linker stripped.
+  Also wave's `0.0` of `sqrt_800118d0`, the last function of the file, which comes right after WavePatchInit's constants: an `inline` compiled where WavePatchInit calls it without inlining it puts the constant there, but its code too.
 - **A whole-function `asm` turns off the peephole for every function after it in the TU** (SMS): functions at the end of a TU with no record-form instructions (`rlwinm rX; cmpwi rX, 0` instead of `rlwinm.`) and no `lbzu`/`stbu`.
 
 ## Linking traps
