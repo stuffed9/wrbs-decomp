@@ -207,7 +207,7 @@ extern const s16 ChampionshipQualifyingPoints[3][8];
 extern u8 AssignedPadChanMask;
 extern u8* MusicFileDefaultVolumes;
 extern u8 SoundTestCheatCharacter;
-extern const CharacterVoices lbl_8016DC28[];
+extern const CharacterVoices CharacterVoiceSfx[];
 extern s32 ChampionshipScore[8];
 extern s32 ChampionshipRaceTimes[8];
 extern s8 FirstChampionshipRace;
@@ -603,9 +603,9 @@ void MenuItemsTransitionOutUpdateMaybe(MenuItemAnim* items, s16 count, s16 selec
         frame = frame >= 40 ? 39 : frame;
         for (i = 0; i < count; i++) {
             if (CurrentMenu == 1) {
-                items[i].value = lbl_8017239C[i][frame];
+                items[i].value = CharSelectIconOutScales[i][frame];
             } else {
-                items[i].value = lbl_8017289C[i][frame];
+                items[i].value = CourseIconOutScales[i][frame];
             }
             if (0.1f == items[i].value) {
                 items[i].progress = 0.0f;
@@ -2250,7 +2250,7 @@ void CharacterSelectUpdate(void) {
             if (character >= 8) {
                 character = 0;
             }
-            voice = lbl_8016DC28[character].unk14;
+            voice = CharacterVoiceSfx[character].unk14;
             if (SoundTestCheatEnabled != 0 && JetSkis[0].character == SoundTestCheatCharacter) {
                 voice = 221;
             }
@@ -2399,7 +2399,7 @@ void DrawCharacterSelectIconRow(void) {
         if (CharSelectIconAnims[i].state != 0) {
             CurrentMenuSpritePtr->descriptor = 16;
             DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x, 369, CharSelectIconAnims[i].progress, CharSelectIconAnims[i].value);
-            CurrentMenuSpritePtr->descriptor = lbl_80172DBC[i];
+            CurrentMenuSpritePtr->descriptor = CharSelectIconDescriptors[i];
             DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x, 369, CharSelectIconAnims[i].progress, CharSelectIconAnims[i].value);
         }
         x += 60;
@@ -2410,7 +2410,7 @@ void DrawCharacterSelectIconRow(void) {
         if (CharSelectIconAnims[i].state == 0) {
             CurrentMenuSpritePtr->descriptor = 16;
             DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x, 369, CharSelectIconAnims[i].progress, CharSelectIconAnims[i].value);
-            CurrentMenuSpritePtr->descriptor = lbl_80172DBC[i];
+            CurrentMenuSpritePtr->descriptor = CharSelectIconDescriptors[i];
             DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x, 369, CharSelectIconAnims[i].progress, CharSelectIconAnims[i].value);
             if (CharSelectIconAnims[i].shakeWaterPending) {
                 ShakeWaveBGWater(x + 35, 404, 45, 100);
@@ -2430,7 +2430,7 @@ void DrawCharacterSelectIconRowDimmed(void) {
     for (i = 0; i < 8; i++) {
         CurrentMenuSpritePtr->descriptor = 16;
         DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x, 369, CharSelectIconAnims[i].progress, CharSelectIconAnims[i].value);
-        CurrentMenuSpritePtr->descriptor = lbl_80172DBC[i];
+        CurrentMenuSpritePtr->descriptor = CharSelectIconDescriptors[i];
         DrawSpriteScaledOnWater(CurrentMenuSpritePtr, x, 369, CharSelectIconAnims[i].progress, CharSelectIconAnims[i].value);
         if (CharSelectIconAnims[i].shakeWaterPending) {
             ShakeWaveBGWater(x + 35, 404, 45, 100);
@@ -2492,7 +2492,7 @@ void DrawCharacterSelectCursorCharSprite(void) {
         }
         break;
     }
-    CurrentMenuSpritePtr->descriptor = lbl_80172DCC[CharSelectCursorCharAnim.unk16];
+    CurrentMenuSpritePtr->descriptor = CharSelectNameDescriptors[CharSelectCursorCharAnim.unk16];
     if (CharSelectCursorCharAnim.state != 0) {
         CharSelectCursorCharAnim.value = CharSelectCursorCharAnim.value < 0.1f ? 0.1f : CharSelectCursorCharAnim.value;
         CurrentMenuSpritePtr->alpha = 255.0f * CharSelectCursorCharAnim.value;
@@ -2772,7 +2772,7 @@ void DrawCharacterSelectFadeIn(void) {
     if (CharToCourseTransitionVal > 80.0f) {
         CharSelectCursorCharAnim.progress = 0.1f * (10.0f - t);
         CharSelectCursorCharAnim.value = 0.2f + t / 10.0f;
-        CurrentMenuSpritePtr->descriptor = lbl_80172DCC[CharSelectCursorCharAnim.unk16];
+        CurrentMenuSpritePtr->descriptor = CharSelectNameDescriptors[CharSelectCursorCharAnim.unk16];
         CurrentMenuSpritePtr->alpha = 120;
         DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 109, 290, CharSelectCursorCharAnim.progress, CharSelectCursorCharAnim.value);
         CurrentMenuSpritePtr->alpha = 255;
@@ -2870,7 +2870,7 @@ void DrawCharacterSelectFadeOut(void) {
         }
         CharSelectCursorCharAnim.progress = 0.1f * CharToCourseTransitionVal;
         CharSelectCursorCharAnim.value = (10.0f - CharToCourseTransitionVal) / 10.0f;
-        CurrentMenuSpritePtr->descriptor = lbl_80172DCC[CharSelectCursorCharAnim.unk16];
+        CurrentMenuSpritePtr->descriptor = CharSelectNameDescriptors[CharSelectCursorCharAnim.unk16];
         CharSelectCursorCharAnim.value = CharSelectCursorCharAnim.value < 0.1f ? 0.1f : CharSelectCursorCharAnim.value;
         CurrentMenuSpritePtr->alpha = 255.0f * CharSelectCursorCharAnim.value;
         DrawSpriteScaledOnWater(CurrentMenuSpritePtr, 109, 290, CharSelectCursorCharAnim.progress, CharSelectCursorCharAnim.value);
@@ -3839,7 +3839,7 @@ void DrawMultiplayerCharSelectPickPanel(s32 port) {
     s32 cursorX[4] = { 40, 350, 40, 350 };
     s32 cursorY[4] = { 154, 154, 337, 337 };
 
-    CurrentMenuSpritePtr->descriptor = lbl_80172E2C[JetSkis[port].character];
+    CurrentMenuSpritePtr->descriptor = MultiplayerCharNameDescriptors[JetSkis[port].character];
     DrawSpriteUntinted(CurrentMenuSpritePtr, portraitX[port], portraitY[port]);
     CurrentMenuSpritePtr->descriptor = 24;
     CurrentMenuSpritePtr->color1 = 0xFFC800FF;
@@ -3960,9 +3960,9 @@ void DrawMultiplayerCharSelectCustomizePanel(s32 port) {
     CurrentMenuSpritePtr->descriptor = 31;
     DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);
     if (MultiplayerCharSelectUseSnapshot != 0) {
-        CurrentMenuSpritePtr->descriptor = lbl_80172E2C[JetSkisMenuSnapshot[port].character];
+        CurrentMenuSpritePtr->descriptor = MultiplayerCharNameDescriptors[JetSkisMenuSnapshot[port].character];
     } else {
-        CurrentMenuSpritePtr->descriptor = lbl_80172E2C[JetSkis[port].character];
+        CurrentMenuSpritePtr->descriptor = MultiplayerCharNameDescriptors[JetSkis[port].character];
     }
     DrawSpriteUntinted(CurrentMenuSpritePtr, portraitX[port], portraitY[port]);
     if (MultiplayerCharSelectUseSnapshot != 0) {

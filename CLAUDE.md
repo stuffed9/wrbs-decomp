@@ -163,7 +163,9 @@ These traps have emptied files or silently skipped edits in other projects:
 - Don't edit source files with a `python -c` one-liner. Write a script file.
 - Don't create a large file with the shell, it can fail with a command-too-long error.
 - PowerShell 5 removes embedded `"` from the arguments of native programs, so a replacement with quotes can silently fail to match.
-- Git Bash `sed -i`, and Python text mode with `newline=""`, can change CRLF files to LF.
+- Git Bash `sed -i` and `awk`, and Python text mode with `newline=""`, can change CRLF files to LF.
+  For a shell edit of a CRLF file use `perl -pi -e`, or `sed -b -i`, or `awk -v BINMODE=3`: they keep the `\r`.
+  But the `\r` is then part of the line, so a `$` anchor doesn't match at the end of a line (write `\r?$`), and a line that you insert needs its own `\r\n`.
 - `Set-Content -Encoding utf8` in PowerShell 5 adds a BOM.
 
 After a scripted edit, check the result with `git diff --stat`.

@@ -32,7 +32,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Globals can share a pool, though.
   Seen here: wrCamera's global `Cameras` (other TUs use it) is reached from `...bss.0`, which starts at the `static` `CameraControllers` before it.
   Statics are laid out before globals, so making `CameraControllers` static fixed the order; with two globals, declaration order changed nothing.
-  Seen here: a `.rodata` of only globals pools too: wrRaceSfx's five `const` tables (other TUs use two of them) are reached from `lbl_8016DC28` in UpdateRacerEngineAndImpactSfx, and defined in source order they matched byte for byte.
+  Seen here: a `.rodata` of only globals pools too: wrRaceSfx's five `const` tables (other TUs use two of them) are reached from `CharacterVoiceSfx` in UpdateRacerEngineAndImpactSfx, and defined in source order they matched byte for byte.
   A function that touches only one object may still use that object's own symbol (`LoaderIsQueueEmpty`).
 - **The pool base shows where a TU's `.data` really starts, even far above the code's own data.**
   Seen here: `InitCourseNST` addresses its strings at `base + 0x3E58`, and `base` is a course name 16 KB before them, so the file name tables at the start of that range are wrCourse's, though the code never touches them.

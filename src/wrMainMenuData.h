@@ -16,8 +16,8 @@ static const f32 ReadyArrowBobOffsets[8] = {
     0.0f, -1.0f, -2.0f, -3.0f, -4.0f, -3.0f, -2.0f, -1.0f,
 };
 
-// 0x8017239C
-static const f32 lbl_8017239C[8][40] = {
+// 0x8017239C: by icon and frame of the transition out
+static const f32 CharSelectIconOutScales[8][40] = {
     0.75f, 0.7f, 0.65f, 0.6f, 0.55f, 0.5f, 0.45f, 0.4f,
     0.35f, 0.3f, 0.25f, 0.2f, 0.15f, 0.1f, 0.1f, 0.1f,
     0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f,
@@ -60,8 +60,8 @@ static const f32 lbl_8017239C[8][40] = {
     0.5f, 0.45f, 0.4f, 0.35f, 0.3f, 0.25f, 0.2f, 0.1f,
 };
 
-// 0x8017289C
-static const f32 lbl_8017289C[8][40] = {
+// 0x8017289C: by icon and frame of the transition out
+static const f32 CourseIconOutScales[8][40] = {
     0.75f, 0.75f, 0.75f, 0.75f, 0.75f, 0.75f, 0.75f, 0.75f,
     0.75f, 0.75f, 0.75f, 0.75f, 0.75f, 0.75f, 0.75f, 0.75f,
     0.75f, 0.75f, 0.75f, 0.75f, 0.75f, 0.75f, 0.75f, 0.75f,

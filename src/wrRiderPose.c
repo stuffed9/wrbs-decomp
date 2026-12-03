@@ -17,7 +17,7 @@ extern Camera Cameras[];
 extern s32 NumCharactersInRace;
 extern s8 WallHitPredictedAhead[];
 extern u8 MultiPitCrewLoaded;
-extern const CharacterVoices lbl_8016DC28[];
+extern const CharacterVoices CharacterVoiceSfx[];
 extern f32 SinTable[4096];
 extern const f32 lbl_80692FC4; // TODO: name. KMH_TO_UNITS(120.0f), shared by several TUs
 extern const u16 lbl_80692FD8; // TODO: name. 0: the debug buttons that force the head turn are off
@@ -98,7 +98,7 @@ void ComputeRiderLeanPoseBlendMaybe(s32 playerId, s32* keyA, s32* keyB, f32* ble
             if (MultiPitCrewLoaded == 0) {
                 QueueVoiceSfx(0x1A, 0, 7, 0, 2, 0xC);
             } else {
-                QueueVoiceSfx(lbl_8016DC28[jetSki->character].unk10, 0, 8, 0, 1, 0xC);
+                QueueVoiceSfx(CharacterVoiceSfx[jetSki->character].unk10, 0, 8, 0, 1, 0xC);
             }
         }
     }

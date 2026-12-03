@@ -7,13 +7,13 @@ static const char* const CharMoviesPathArray[8] = {
     "movies/ayumi.mvm", "movies/rob.mvm", "movies/ricky.mvm", "movies/serena.mvm",
 };
 
-// 0x80172DBC
-static const s16 lbl_80172DBC[8] = {
+// 0x80172DBC: the portraits, by character
+static const s16 CharSelectIconDescriptors[8] = {
     17, 18, 19, 20, 21, 22, 23, 24,
 };
 
-// 0x80172DCC: layout unknown
-static const s16 lbl_80172DCC[8] = {
+// 0x80172DCC: the name and crew chief banners, by character
+static const s16 CharSelectNameDescriptors[8] = {
     32, 15, 11, 26, 12, 31, 30, 33,
 };
 
@@ -62,7 +62,7 @@ const s16 MultiplayerDifficultyTitleDescriptors[3] = {
     3, 2, 1,
 };
 
-// 0x80172E2C: layout unknown
-static const s16 lbl_80172E2C[8] = {
+// 0x80172E2C: the name and crew chief banners, by character
+static const s16 MultiplayerCharNameDescriptors[8] = {
     42, 29, 23, 35, 26, 41, 40, 43,
 };

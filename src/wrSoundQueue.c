@@ -35,7 +35,7 @@ extern s32 VoiceVolSetting;
 extern s16 TransitionStateMaybe;
 extern JetSki JetSkis[];
 extern u8 MultiPitCrewLoaded;
-extern const CharacterVoices lbl_8016DC28[];
+extern const CharacterVoices CharacterVoiceSfx[];
 
 VoiceQueue VoiceSfxQueue;
 
@@ -339,7 +339,7 @@ void PlayTurboStartSfx(s32 characterId) {
     if (!MultiPitCrewLoaded) {
         QueueVoiceSfx(0x17, 0, 8, 0, 1, 0xC);
     } else {
-        QueueVoiceSfx(lbl_8016DC28[characterId].turboStartFxId, 0, 8, 0, 1, 0xC);
+        QueueVoiceSfx(CharacterVoiceSfx[characterId].turboStartFxId, 0, 8, 0, 1, 0xC);
     }
 }
 

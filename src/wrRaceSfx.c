@@ -64,7 +64,8 @@ extern u8 MultiPitCrewLoaded;
 extern u16 lbl_8025B438[16]; // impact sfx ids, by impact kind
 
 // The .rodata of this file.
-const CharacterVoices lbl_8016DC28[8] = {
+// The voice sfx ids of each character, by character.
+const CharacterVoices CharacterVoiceSfx[8] = {
     {{0x80000099, 0xC, 0xD}, 0xE, 0xF, 0x800000B7},
     {{0x8000009A, 0x10, 0x11}, 0x12, 0x13, 0x800000B8},
     {{0x80000097, 0x4, 0x5}, 0x6, 0x7, 0x800000B5},
@@ -551,7 +552,7 @@ void UpdateRacerEngineAndImpactSfx(RacerSfxState* s, JetSki* ski, s32 racer) {
             if (MultiPitCrewLoaded == 0) {
                 QueueVoiceSfx(0x16, 0, 7, 0, 2, 0xC);
             } else {
-                QueueVoiceSfx(lbl_8016DC28[JetSkis[racer].character].unk0[2], 0, 8, 0, 1, 0xC);
+                QueueVoiceSfx(CharacterVoiceSfx[JetSkis[racer].character].unk0[2], 0, 8, 0, 1, 0xC);
             }
         } else if (ski->anim == ANIM_FALLEN) {
             if (MultiPitCrewLoaded == 0) {
@@ -562,7 +563,7 @@ void UpdateRacerEngineAndImpactSfx(RacerSfxState* s, JetSki* ski, s32 racer) {
                     QueueVoiceSfx(0x14, 0, 6, 0x1E, 0x1F, 0);
                 }
             } else {
-                QueueVoiceSfx(lbl_8016DC28[JetSkis[racer].character].unk0[1], 0, 8, 0, 1, 0xC);
+                QueueVoiceSfx(CharacterVoiceSfx[JetSkis[racer].character].unk0[1], 0, 8, 0, 1, 0xC);
             }
         }
     }
@@ -1077,7 +1078,7 @@ void UpdateRaceSfx(void) {
         } else {
             i = rand() % (lbl_806912B0 - 1) + 1;
         }
-        QueueVoiceSfx(lbl_8016DC28[JetSkis[lbl_806912B4[i]].character].unk0[0], 0, 8, 0, 1, 4);
+        QueueVoiceSfx(CharacterVoiceSfx[JetSkis[lbl_806912B4[i]].character].unk0[0], 0, 8, 0, 1, 4);
     }
     lbl_806912BC = IsRaceEndLeaderboardCameraActive;
 }
