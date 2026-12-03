@@ -130,9 +130,10 @@ Padding and unexplained gaps:
   Seen here: DrawClassificationRaceTime (16) and DrawLapSplitDiff (24) build a time string, then a pulsing color from three `(s32)` conversions; DrawHudLapTime, with the same code inside one more `if`, has no gap.
   `PAD_STACK` at the low end doesn't fit, and an inline helper for the color changed nothing; what the bytes were is still unknown.
   The same placeholder first fitted 8 bytes above the matrices of DrawWrongWayArrow and DrawStartLights.
-- **Not solved: 0x44 unexplained bytes between an `Mtx` and the float-to-int slots above it, where `u8 _[0x44];` first does not fit.**
-  Seen here: in DrawMultiplayerHUDs, `u8 _[0x44]` anywhere in the declarations, `PAD_STACK(0x44)` and `m` in an inner block all put the space below `m`; only an `Mtx44` declared first and given a dead store (`_[0][0] = 0.0f;`, no code left) kept its place above it (measured, not kept).
-  So an array that the code never touches sinks below the arrays it uses, whatever its declaration order, but one that is only written keeps its place.
+- **Unused bytes on both sides of a stack object can be two pads: one declared before it and one after.**
+  Count the bytes above it and below it apart before you size a pad: one pad of the total goes on one side only.
+  Seen here: DrawMultiplayerHUDs' original has `m` at 0xC, with 0x40 unused bytes above it and 4 below; `PAD_STACK(0x44)` or `u8 _[0x44]` anywhere put all of it on one side, and an unused `Mtx44 proj;` declared first with `PAD_STACK(4)` after the declarations matched (2 masked wrong lines to 0).
+  An unused array declared first keeps its place above the locals declared after it: `u8 _[0x40]`, `f32 _[16]` and `Mtx44` all fitted there.
 - **Float-to-int slots 0x10 higher than ours, with every instruction and register matching, above an inline's `volatile` slot: `PAD_STACK(16)` after the declarations.**
   Seen here: FindRacingLineBuoyIndexAheadOfPlayer (an inlined 4-step `sqrt`, 22 masked wrong lines to 0); what the bytes were is unknown.
   In the course select screens the same `PAD_STACK` gave the frame but not the place: 8 of the bytes were below CopyMovieFrame's `white` (see "Unexplained bytes below an inline's struct local" above).
