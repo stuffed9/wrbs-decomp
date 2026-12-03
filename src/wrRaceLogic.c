@@ -699,6 +699,8 @@ void UpdatePassiveTurboRecharge(void) {
 // simplify passes differ; mwcc_explain finds no declaration order. mwcc_whatif: the original's IR doesn't
 // share INSERT_TIME_RECORDS' two reads of ctx->bestLapTimeMs (232 to 202, registers only), but
 // RaceContexts[0].bestLapTimeMs at either read, or the character stored first, adds a load.
+// No effect: the lap time in a named local (`time = ctx->bestLapTimeMs;`, also in the condition), notificationsDone
+// in the stunt block or as `allDone`/`time` reused; worse: `records->timeMs > ctx->bestLapTimeMs`.
 void UpdateRaceLogic(void) {
     OSTime startTime; // unused, needed for the stack frame size
     s16 i;
@@ -1180,7 +1182,8 @@ static inline f32 LineCrossFracMs(Buoy* buoy, f32 fx, f32 fz, JetSki* jetSki) {
 // buoys later in the lap 3 block; the numLaps clamp copies NumLaps with `mr` (the original merges the
 // copy); the d2 abs of LineCrossFracMs lacks the original's `fmr`. No effect: the LineCrossFracMs body written
 // in place with the function's d1 and d2, a separate `fromBuoys` local in the lap blocks; the arrays passed
-// directly is worse (429).
+// directly is worse (429). Lead: the numLaps clamp as a later web of an s16 used earlier (`type` or `flags`,
+// with `i` counting) merges the copy, as in UpdatePlayerStuntModeProgress, but only 422 to 419 masked here.
 void UpdatePlayerRaceProgress(s16 player) {
     RaceContext* ctx = &RaceContexts[player];
     Buoy* sfb;
@@ -1657,16 +1660,19 @@ void UpdatePlayerRaceProgress(s16 player) {
 
 // TODO: the inline sqrtf slot is at 0x14, the original's at 0x10 (one of the two IR temps under it is not
 // there in the original). The two are LineCrossFracMs's (its comma expansion); with its abs values as `if`s
-// it leaves one slot there, its result, but the branches change (19 structure lines to 35-38). The last argument of the bonus AddStuntScoreNotification is extended with `extsh`
-// in the original (an `s16` parameter broke wrStatus.c; an `s16` local gave 1 line); the held trick points
-// are tested with `extsh.` (an `s16` local gave 1 line); the numLaps clamp copies NumLaps with `mr` (the
-// original merges the copy: numLaps is outside the coalesce window; block scope, `>= 10`, ternaries didn't
-// help); the `0` of NewStuntRecordPlace[player] is shared with the `j` loop; the d2 abs of LineCrossFracMs lacks
-// the original's `fmr`. Registers: the buoy pointer and buoyIdx (CSE temps) are swapped, and the finish
-// block's temps are one register off; no declaration order fixes them.
-// The numLaps copy is of an IR common subexpression of NumLaps, kept outside the coalesce window.
-// Lead, not kept: `i = NumLaps; if (i > 9) {...} for (j = 0; j < i; j++)` lowers the registers (113 to 81 masked,
-// the same 23 lines with registers masked) but keeps the copy, and makes UpdatePlayerRaceProgress worse.
+// it leaves one slot there, its result, but the branches change (19 structure lines to 35-38). The d2 abs of
+// LineCrossFracMs lacks the original's `fmr` (mwcc_whatif: the original keeps that copy, so d2's sum is a named
+// local's first web there; inline locals are temps here; the body written in place with this function's float
+// locals, reused or new, is worse: 75-79 masked). The last argument of the bonus AddStuntScoreNotification is
+// extended with `extsh` in the original (an `s16` parameter broke wrStatus.c; `tmp = ... ? 1 : 0;` passed as
+// the argument, or a `(s16)` cast of the ternary, removes it, 68 to 67 masked, but both read as fakematches).
+// Registers: the buoy pointer and buoyIdx (CSE temps) are swapped, and the bonus block's temps differ; no
+// declaration order fixes them (`RacingLineLap1BuoyArray + buoyIdx`, the index read again, the two swapped: no
+// effect). 68 masked, 4 with registers masked.
+// `tmp` is one s16 scratch for the previous trick state, the held points and the lap count: the lap count clamp
+// merges its NumLaps copy and the held points are tested with `extsh.` only as later webs of a variable used
+// earlier (113 masked to 77), and the record loop's `j` shares the 0 of NewStuntRecordPlace only when `j` also
+// counted the lap sum.
 void UpdatePlayerStuntModeProgress(s16 player) {
     s16* notifDelay = &StuntModeFinishTrickNotifDelay[player];
     s32 fracMs;
@@ -1678,10 +1684,9 @@ void UpdatePlayerStuntModeProgress(s16 player) {
     s32 points;
     int state;
     RaceContext* ctx = &RaceContexts[player];
-    s16 prev;
+    s16 tmp;
     s16 buoyIdx;
     s32 passed;
-    s16 numLaps;
     s16 i;
     s32 within;
     s32 bonus;
@@ -1760,8 +1765,8 @@ void UpdatePlayerStuntModeProgress(s16 player) {
         } else {
             // A ground trick ends: it is worth less when it was already done since the last checkpoint
             airTrick = &StuntModeAirTrickKind[player];
-            if (*airTrick == 0 && (prev = StuntModePrevTrickState[player]) != 0 && state == 0) {
-                switch (prev) {
+            if (*airTrick == 0 && (tmp = StuntModePrevTrickState[player]) != 0 && state == 0) {
+                switch (tmp) {
                 case 22:
                     sinceB = &StuntModeDidCowboySinceCheckpoint[player];
                     points = *sinceB != 0 ? 10 : StuntModePendingTrickPoints[player];
@@ -1816,35 +1821,35 @@ void UpdatePlayerStuntModeProgress(s16 player) {
                     break;
                 }
             } else {
-                prev = StuntModePrevTrickState[player];
-                if (prev == 9 && state == 10) {
+                tmp = StuntModePrevTrickState[player];
+                if (tmp == 9 && state == 10) {
                     since = &StuntModeDidStandingSinceCheckpoint[player];
                     points = *since != 0 ? 10 : StuntPoints.standingComplete + StuntModePendingTrickPoints[player];
                     *since = 1;
                     *airTrick = 0;
                     StuntModeDidStanding[player] = 1;
                     StuntModeDidStandingCompleted[player] = 1;
-                } else if (prev == 12 && state == 13) {
+                } else if (tmp == 12 && state == 13) {
                     sinceB = &StuntModeDidHeelClickerSinceCheckpoint[player];
                     points = *sinceB != 0 ? 10 : StuntModePendingTrickPoints[player];
                     *sinceB = 1;
                     *airTrick = 0;
-                } else if (prev == 14 && state == 15) {
+                } else if (tmp == 14 && state == 15) {
                     sinceB = &StuntModeDidLeftCancanSinceCheckpoint[player];
                     points = *sinceB != 0 ? 10 : StuntModePendingTrickPoints[player];
                     *sinceB = 1;
                     *airTrick = 0;
-                } else if (prev == 16 && state == 17) {
+                } else if (tmp == 16 && state == 17) {
                     sinceB = &StuntModeDidRightCancanSinceCheckpoint[player];
                     points = *sinceB != 0 ? 10 : StuntModePendingTrickPoints[player];
                     *sinceB = 1;
                     *airTrick = 0;
-                } else if (prev == 18 && state == 19) {
+                } else if (tmp == 18 && state == 19) {
                     sinceB = &StuntModeDidNacnacSinceCheckpoint[player];
                     points = *sinceB != 0 ? 10 : StuntModePendingTrickPoints[player];
                     *sinceB = 1;
                     *airTrick = 0;
-                } else if (prev == 20 && state == 21) {
+                } else if (tmp == 20 && state == 21) {
                     sinceB = &StuntModeDidSupermanSinceCheckpoint[player];
                     points = *sinceB != 0 ? 10 : StuntModePendingTrickPoints[player];
                     *sinceB = 1;
@@ -2043,8 +2048,8 @@ void UpdatePlayerStuntModeProgress(s16 player) {
             }
             fracMs = LineCrossFracMs(buoy, buoy->forwardDirXZ.x, buoy->forwardDirXZ.y, &JetSkis[player]);
             ctx->lapCheckpointTimes[ctx->currentLap - 1].timesMs[ctx->nextStuntModeCheckpoint] = ctx->curTotalTimeMs - fracMs;
-            ctx->int_0x324 = 0;
             bonus = ((ctx->stuntModeRemainingTimeMs + fracMs / 2) / 100) * StuntTimeBonusPerTenthSec;
+            ctx->int_0x324 = 0;
             if (bonus > 0) {
                 AddStuntScoreNotification(player, 1, bonus, buoyIdx == StartFinishBuoyIndex ? 1 : 0);
             }
@@ -2070,8 +2075,8 @@ void UpdatePlayerStuntModeProgress(s16 player) {
                 ctx->currentLapTimeMs = fracMs;
                 if (ctx->currentLap >= NumLaps) {
                     ctx->raceFinished = 1;
-                    points = StuntModePendingTrickPoints[player];
-                    if (points > 0) {
+                    tmp = StuntModePendingTrickPoints[player];
+                    if (tmp > 0) {
                         // A trick that is still held at the finish counts
                         switch (state) {
                         case 1:
@@ -2103,23 +2108,23 @@ void UpdatePlayerStuntModeProgress(s16 player) {
                             (state == 11 && StuntModeDidLongDiveSinceCheckpoint[player] != 0)) {
                             StuntModeFinishTrickPoints[player] = 10;
                         } else {
-                            StuntModeFinishTrickPoints[player] = points;
+                            StuntModeFinishTrickPoints[player] = tmp;
                         }
                         *notifDelay = 20;
                         StuntModePendingTrickPoints[player] = 0;
                     } else {
                         StuntModeFinishTrickPoints[player] = 0;
                     }
-                    numLaps = NumLaps;
-                    if (numLaps > 9) {
-                        numLaps = 9;
+                    tmp = NumLaps;
+                    if (tmp > 9) {
+                        tmp = 9;
                     }
                     ctx->curTotalTimeMs = 0;
-                    for (i = 0; i < numLaps; i++) {
-                        ctx->curTotalTimeMs += ctx->lapTimes[i];
+                    for (j = 0; j < tmp; j++) {
+                        ctx->curTotalTimeMs += ctx->lapTimes[j];
                     }
                     NewStuntRecordPlace[player] = 0;
-                    total = StuntModeScorePlayer1[player] + (StuntModeFinishTrickPoints[player] + StuntModeFinishTimeBonus[player]);
+                    total = StuntModeScorePlayer1[player] + StuntModeFinishTrickPoints[player] + StuntModeFinishTimeBonus[player];
                     if (RecordsEnabled != 0) {
                         for (j = 0; j < 3; j++) {
                             switch (GameKind.difficulty) {
@@ -2198,6 +2203,9 @@ void RetirePlayer(RaceContext* ctx) {
 // jetSki->anim here (8 lines to 11 in every branch), and in the cancan branch alone it changes nothing. No effect:
 // a RiderAnim parameter, the cancan test nested, `RIDER_ANIM_LAST_FRAME(...) == frame`; worse: a range test,
 // RiderAnimLastFrame (frame +8), `jetSki->anim` in every test with no `anim = ` (11, it reloads in the ternary).
+// Found: the original's anim is a later web of a variable used earlier (later webs are temps, so the copy
+// coalesces): `anim = jetSki->turboFramesLeft; if (anim > 0) return;` matches 100%, but reusing `anim` for the
+// turbo frames reads as a fakematch, so it is not kept. A dead `anim = jetSki->anim;` before the test does nothing.
 void AwardStuntTurboMaybe(JetSki* jetSki, s32 racer, s32 anim, s32 frame) {
     s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
 
