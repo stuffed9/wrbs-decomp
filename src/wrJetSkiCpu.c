@@ -1039,19 +1039,17 @@ f32 DistPointToLine2D(f32 px, f32 pz, f32 ax, f32 az, f32 bx, f32 bz) {
     return dist / len;
 }
 
-s32 CheckPointOrientation(f32 px, f32 pz, f32 ax, f32 az, f32 bx, f32 bz) {
+int CheckPointOrientation(f32 px, f32 pz, f32 ax, f32 az, f32 bx, f32 bz) {
     f32 dax;
     f32 daz;
     f32 dbx;
     f32 dbz;
-    f32 cross;
 
     dax = ax - px;
     daz = az - pz;
     dbx = bx - px;
     dbz = bz - pz;
-    cross = dax * dbz - dbx * daz;
-    return cross < 0.0f ? 1 : -1;
+    return dax * dbz - dbx * daz < 0.0f ? 1 : -1;
 }
 
 void ComputeSegment2DDirAndLength(CpuSegment2D* seg) {
@@ -1069,11 +1067,11 @@ void CpuUpdateAimPoint(void) {
     CpuComputeAimPoint(CpuRaceStruct->nearTargetNode);
 }
 
-// TODO: the switch's compare tree: the original has no case 4, `case 2: case 3:` for the gate, and `case 5:` to
+// TODO: the switch's compare tree: the original has `case 2: case 3:` for the gate, not `default:`, and `case 5:` to
 // `case 20:` with a body that only the backend's peephole deletes (see switches-and-ternaries.md). With that, a
-// `CpuAimSegment.x1 = CpuAimSegment.x1;` (and z1) body leaves only the slot of sqrtf's `y`, 0x5C against 0x6C:
-// 16 bytes of the frame belong below it, in objects made after the inlines (not a function-level pad or the ternaries).
-// Re-aiming at the node, a dead CheckPointOrientation, or copies through locals there give real code.
+// `CpuAimSegment.x1 = CpuAimSegment.x1;` (and z1) body matches (`+= 0.0f` and `*= 1.0f` too), but no one writes it.
+// Re-aiming at the node, a dead CheckPointOrientation, copies through locals, a dead local, an empty inline or `if`
+// give real code or the wrong tree. The frame needs CheckPointOrientation's `int` return and no `cross` local.
 void CpuComputeAimPoint(s32 nearTarget) {
     f32 before;
     f32 sideways;
