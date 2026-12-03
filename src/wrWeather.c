@@ -1038,6 +1038,12 @@ void UpdateSunVisibility(void) {
 // dist and scl share one pointer), stepped `color` or `id` pointers in either loop (much worse: the colors base is
 // no longer shared with the second loop), `color = &SunFlareColors[i]` in the second loop (4 lines worse), dist/scl
 // stepped in the body, rewrite_search, the permuter (4 min).
+// Also tried (2026-12): every other step order (`i++, scl++, dist++` scores 13 but puts the steps in another order:
+// a wrong structure), dist/scl/alpha declared in the if block, a GXColor pointer stepped in both loops (64), dist or
+// scl alone indexed, alpha as f32 (same) or written in the loop, i as u32/s16/u8, a separate counter j for either
+// loop (same), inline helpers for either loop's body, GC/1.0, 1.1 and 1.2.5n (same). The colouring pushes the
+// named locals first, so the strength-reduced ids/colors pointers are coloured before dist and alpha; the original
+// colours them after, which needs dist and alpha in a later simplify pass (a higher degree) or created as temps.
 // `color = &SunFlareColors[i];` for the GXColor4u8 calls fills the frame without PAD_STACK, with the same instructions.
 static void DrawSunLensFlare(void) {
     Vec sunDir;

@@ -88,6 +88,9 @@ Until 2026-12 it ran ninja on `src/` for each variant and counted a changed line
   `func_diff.py --mask` and every score hide symbol names, so a load of the wrong global, or a wrong `.sdata2` constant, scores 0.
   Read the unmasked diff before calling a function done, and run `check_unit_data.py` once the unit's data is defined.
   Seen here: StuntResultsScreenInit matched with a black `GXColor` where the original's is white, and only `check_unit_data.py` showed it.
+- **A lower masked count with `left` unchanged can be register names lining up by chance, not a better order.**
+  When only registers differ, read the diff of a candidate that reorders instructions: the masked count compares register names, so a wrong order whose names happen to fall on the original's scores lower.
+  Seen here: `for (...; i++, scl++, dist++)` scored 13 against 17 for `dist++, scl++, i++`, with `left` 0 for both, but it stepped the pointers in another order than the original (DrawSunLensFlare).
 - **Two counts that differ mean only symbol names are left**: pooled `...bss.0`/`...data.0` against the original's names, or `"@92"` strings, the normal state of a unit whose data isn't split.
 - **A jump table scores as a difference until the TU has a `.data` range in `splits.txt`**: the original asm has no labels for the targets.
   Use `func_diff_nolabels.py` until then.
