@@ -716,6 +716,9 @@ static inline void ComputeWaveTangents(Vec* nbt) {
 // add before w = -vz's fneg (a tie broken by source order). Also tried for that tie: w = -vz after the two sums,
 // px and py with / -vz and no w, py first, py's sum before w (all worse); and the distortion lines after halfW,
 // centerX or halfH, halfH before centerX or first (worse). No declaration moved up to six places helps.
+// Swapping the factors of scaleY or scaleX gives the same code, and the terms of offsetY or offsetX one line
+// worse. Undoing the CSE of pRenderMode at scaleX (shared with scaleY) gives 77 (47 masked), but nothing in the
+// source between them would stop it.
 void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
     f32 halfW;
     f32 offsetX;
@@ -884,16 +887,20 @@ void CaptureFramebufferForWaterTransparency(void) {
 // Texture coordinates into the reflection texture for each vertex of the patch: the eye vector is reflected on
 // the vertex normal (tilted less with distance, up to 3500), and the reflected point is projected with the
 // camera, or mapped onto the near plane when it is behind it.
-// TODO: 121 wrong lines (71 with registers masked), frame right. Left: the setup after cosf is scheduled
+// TODO: 93 wrong lines (71 with registers masked), frame right. Left: the setup after cosf is scheduled
 // differently (the original loads PlayerWindowToRender for top before the efbHeight conversion), the float
-// registers in the loop, and the order of the projection's products. mwcc_whatif --greedy gets to 52 (34 masked)
-// by keeping the copies that value numbering makes of the setup's PlayerWindowToRender (for the loop's
-// currentFov) and of the conversion constant, plus scheduler picks; no order of the setup statements or of the
-// declarations helps, nor a fov local in the loop. It also names pos.x read in a register of its own (registers
-// only); pos assigned before the -5000 test or as `pos = *v` is worse.
+// registers in the loop, and the order of the projection's products. mwcc_whatif --greedy gets to about 57 (43
+// masked) by keeping the copy that value numbering makes of the setup's PlayerWindowToRender (for the loop's
+// currentFov), loads of the conversion constant and of 1.0f again at scaleX, plus scheduler picks. No order of
+// the setup statements (3000 sampled) or of the declarations helps, nor a fov local in the loop, a Camera
+// pointer (after the calls or before the loop), a GXRenderModeObj pointer local (worse), a Vec for halfW/halfH,
+// left/top or scaleX/scaleY (same code, a bigger frame), scaleY's ratio in a variable first, or other operand
+// orders and casts in the setup. Only scaleY with its factors swapped, `(480.0f / efbHeight) * (1.0f / -(...))`,
+// helps the setup (88, 59 masked), but its fmuls then takes its operands in the other order than the original's.
+// The vertex is read through v (a pos local copied from it kept pos.x in its own register: 121 lines).
 // nx and nz are named locals: the clamp's copy back (`fmr f12, f5`) stays only for a named local, where a Vec
-// member or an inline helper's parameter merges it. PAD_STACK stands for 20 bytes below the spilled locals; a
-// Vec and 8 bytes fit (an inline abs helper's two results give the 8), but nothing tells which.
+// member or an inline helper's parameter merges it. PAD_STACK stands for 32 bytes below the spilled locals; two
+// Vecs and 8 bytes fit (an inline abs helper's two results give the 8), but nothing tells which.
 void WavePatch_ComputeWaterReflectionTexCoords(WavePatch* patch) {
     Vec cam;
     f32 nearZ;
@@ -915,7 +922,6 @@ void WavePatch_ComputeWaterReflectionTexCoords(WavePatch* patch) {
     Vec* v;
     Vec* normal;
     f32* uv;
-    Vec pos;
     f32 depth;
     f32 k;
     f32 nx;
@@ -925,7 +931,7 @@ void WavePatch_ComputeWaterReflectionTexCoords(WavePatch* patch) {
     Vec r;
     Vec view;
     f32 w;
-    PAD_STACK(20);
+    PAD_STACK(32);
 
     if (WaterReflectionEnabled) {
         cam.x = Cameras[PlayerWindowToRender].camPos.x;
@@ -951,14 +957,11 @@ void WavePatch_ComputeWaterReflectionTexCoords(WavePatch* patch) {
                 if (v->y < -5000.0f) {
                     continue;
                 }
-                pos.x = v->x;
-                pos.y = v->y;
-                pos.z = v->z;
                 normal = &patch->nbtCur[(i * n + j) * 3];
                 uv = &patch->tex1Cur[(i * n + j) * 2];
-                view.x = pos.x - cam.x;
-                view.y = pos.y - cam.y;
-                view.z = pos.z - cam.z;
+                view.x = v->x - cam.x;
+                view.y = v->y - cam.y;
+                view.z = v->z - cam.z;
                 depth = -(view.x * WavePatchViewMtx[2][0] + view.y * WavePatchViewMtx[2][1] +
                           view.z * WavePatchViewMtx[2][2]);
                 if (depth < 0.0f) {
@@ -976,9 +979,9 @@ void WavePatch_ComputeWaterReflectionTexCoords(WavePatch* patch) {
                 if (ABS(nz) > 0.03f) {
                     nz = nz < 0.0f ? -0.03f : 0.03f;
                 }
-                d.x = cam.x - pos.x;
-                d.z = cam.z - pos.z;
-                d.y = cam.y - (CurrentWaterLevel + k * (CurrentWaterLevel - pos.y));
+                d.x = cam.x - v->x;
+                d.z = cam.z - v->z;
+                d.y = cam.y - (CurrentWaterLevel + k * (CurrentWaterLevel - v->y));
                 dot = 2.0f * (d.x * nx + d.y * normal->y + d.z * nz);
                 r.x = nx * dot - d.x;
                 r.y = -(normal->y * dot - d.y);
