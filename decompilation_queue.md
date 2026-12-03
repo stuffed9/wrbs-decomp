@@ -47,9 +47,9 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrSetCourse | InitBuoys_800c0688 | 8 | regs |  | 0xA4C | 4 | 2026-11-30 | improved |  | regs only f5/f7 |
 | wrCourse | DrawSprites | 10 | regs |  | 0x98C | 4 | 2026-11-29 | improved |  | registers only: float regs of the distance scale |
 | wrWeather | DrawSunLensFlare | 17 | regs |  | 0x5A8 | 4 | 2026-11-30 | improved |  | loop step order fixed (15 to 17), registers only |
+| waveBG | WaveBGUpdateLoadingScreen | 104 | struct | 22 | 0x72C | 4 | 2026-12-03 | improved |  | ring x folded into index (original keeps it in r24); then clamp regs, see TODO |
 | wrGroundTracks | UpdateJetSkiGroundTracks | 157 | struct | 28 | 0xB08 | 4 | 2026-12-01 | improved |  | frame 0x10 too big, every test's code matches with registers masked |
 | wrStream | AdpDecodeStereo | 38 | regs |  | 0x178 | 4 | 2026-11-30 | improved |  | regs only |
-| waveBG | WaveBGUpdateLoadingScreen | 44 | regs |  | 0x72C | 4 | 2026-12-03 | improved |  | registers only (clamp temps and dy, first scheduling pass) |
 | waveBG | WaveBGDrawVariantA | 232 | struct | 44 | 0x1244 | 4 | 2026-12-02 | improved |  | 44 masked: inner-loop scheduling only, block cuts 2 instrs early in the first vertex (see TODO) |
 | wave | WavePatch_ComputeNormals | 65 | struct | 1 | 0x18C | 4 | 2026-12-01 | stuck |  | registers only; colouring graph differs |
 | waveDraw | AddWaterClipTevStages | 25 | struct | 1 | 0x1D4 | 4 | 2026-12-01 | stuck |  | registers only; s needs a later number than the CSE temps |

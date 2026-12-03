@@ -883,14 +883,19 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
     }
 }
 
-// TODO: only registers differ (44 wrong lines, 0 with registers masked): the brush clamps' temps and dy, from the
-// first scheduling pass, whose order the second pass hides. mwcc_whatif --greedy stops at 32 (2 masked) after two
-// scheduler picks; no CSE, propagation or declaration order helps, nor TitleScreen's ternaries for dx and dy, a
-// ternary for dy alone, the other orders of the clamps, or the ring step split in two (30 but an extra store).
-// The ring's velocity index is spelled unlike its height index on purpose: the original keeps x as a statement
-// (its conversion slot comes before the height's), which needs x read in two index expressions of another shape;
-// with `index` in both stores the structure is 22 masked lines off. The `index` local is read once, but its slot
-// is in the frame.
+// TODO: 104 wrong lines, 22 with registers masked, all in the brush clamps and the ring loop's setup.
+// The original keeps the ring's x in a saved register (r24, its conversion slot 0x38 above the height's 0x28),
+// where ours folds x into the index. Spelling the velocity store's index in another shape than `index`, such as
+// `[((centerY + y) << 7) + (centerX + x)]`, keeps x and leaves only registers (44, 0 masked), but no one writes
+// the same cell two ways on adjacent lines, so it is not kept. Tried without effect (all 104 or worse): a height
+// local, a cell pointer, the dome loop's index shape in either store, dx/dy for the ring, index as the row only,
+// `x += centerX`, the velocity store first. A typo that changes the value is ruled out: both stores share one
+// address computation in the original.
+// With x kept, what is left are the registers of the clamps' temps and dy, from the first scheduling pass, whose
+// order the second pass hides. mwcc_whatif --greedy stops at 32 (2 masked) after two scheduler picks; no CSE,
+// propagation or declaration order helps, nor TitleScreen's ternaries for dx and dy, a ternary for dy alone, the
+// other orders of the clamps, or the ring step split in two (30 but an extra store).
+// The `index` local is read once, but its slot is in the frame.
 void WaveBGUpdateLoadingScreen(void) {
     s32 x;
     s32 y;
@@ -998,7 +1003,7 @@ void WaveBGUpdateLoadingScreen(void) {
         y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);
         index = centerX + ((centerY + y) << 7) + x;
         WaveBGRippleGrid[index].height = 2048.0f * SinTable[WaveBGBrushRingPhase & 0xFFF];
-        WaveBGRippleGrid[((centerY + y) << 7) + (centerX + x)].velocity = 0;
+        WaveBGRippleGrid[index].velocity = 0;
     }
 
     // A dip inside it.
