@@ -75,12 +75,12 @@ def main():
         out.append("// 0x%08X (base + 0x%X)" % (addr, addr - BASE))
         out.append(decl + " = {")
 
-    header(0x80254870, "static CameraShot lbl_80254870[3]")
+    header(0x80254870, "static CameraShot ReplayCStickCamShots[3]")
     out += shots(dol, 0x80254870, 3)
     out += ["};", ""]
     pos = 0x80254870 + 3 * SHOT
 
-    header(pos, "static CameraShot lbl_%08X[5]" % pos)
+    header(pos, "static CameraShot EndOfRaceCamShots[5]")
     out += shots(dol, pos, 5)
     out += ["};", ""]
     pos += 5 * SHOT
@@ -91,7 +91,7 @@ def main():
     out += ["};", ""]
     pos += 8
 
-    header(0x80254EF8, "static CameraShot lbl_80254EF8[10][3]")
+    header(0x80254EF8, "static CameraShot EndOfRaceCourseCamShots[10][3]")
     for c in range(10):
         out.append("    {")
         out += shots(dol, pos + c * 3 * SHOT, 3, "    ")

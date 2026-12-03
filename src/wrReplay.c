@@ -93,16 +93,16 @@ extern GXColor FadeOverlayColor;
 extern char lbl_80691188;
 extern s16 NumReplayCameraShots;
 extern s8 IntroCameraActive;
-extern s8 lbl_8069118B;
-extern u32 lbl_8069118C;
-extern s16 lbl_806911A0[4];
-extern s16 lbl_806911A8[4];
-extern u32 lbl_80691190;
-extern s8 lbl_806911B0;
+extern s8 IntroCamProjOffsetActive; // the course intro's last shot blends into the race camera's projection
+extern u32 ReplayFrame; // of the playback
+extern s16 SavedStuntNumStunts[4];
+extern s16 SavedPassedRings[4];
+extern u32 ReplayNumFrames; // recorded
+extern s8 NextDemoDataFile;
 extern s32 ReplayEntriesPerPlayer;
 extern s16 NumReplayCamTriggers;
 extern s32 someSavedRand;
-extern s32 lbl_8069119C;
+extern s32 SavedFirstChampionshipRace;
 extern s8 ReplayCameraSelection;
 extern CameraTrigger* ReplayCamTriggers;
 extern CameraShot* ReplayCamShots;
@@ -206,10 +206,10 @@ void SetEndOfRacePhase(s8 phase) {
 
     EndOfRacePhase = phase;
     if (phase == 0) {
-        lbl_8069118C = 0;
+        ReplayFrame = 0;
     } else if (phase == 1) {
         IntroCameraActive = GameKind_80690fe6 == 0 && (NextGameState == 5 || NextGameState == 8 || NextGameState == 2) && !IsStuntMode;
-        lbl_80691190 = 0;
+        ReplayNumFrames = 0;
         SaveRaceSnapshot();
     } else if (phase == 3) {
         IntroCameraActive = GameKind_80690fe6 == 0 && (NextGameState == 5 || NextGameState == 8 || NextGameState == 2) && !IsStuntMode;
@@ -232,10 +232,10 @@ void SetEndOfRacePhase(s8 phase) {
             SavedStuntRingScores[i] = StuntModeRingScorePlayer1[i];
             SavedStuntStuntScores[i] = StuntModeStuntScorePlayer1[i];
             SavedStuntTimeScores[i] = StuntModeTimeScorePlayer1[i];
-            lbl_806911A0[i] = StuntModeNumStuntsPlayer[i];
-            lbl_806911A8[i] = PassedRingsPlayer1[i];
+            SavedStuntNumStunts[i] = StuntModeNumStuntsPlayer[i];
+            SavedPassedRings[i] = PassedRingsPlayer1[i];
         }
-        lbl_8069118C = 0;
+        ReplayFrame = 0;
         RestoreRaceSnapshotAndCommitRecords();
     }
 }
@@ -245,10 +245,10 @@ void SetEndOfRaceCameraShot(s16 shot, s16 player) {
     if (shot != -1) {
         if (shot == 4) {
             CurrentShotIndex[player] = 0;
-            CurrentShots[player] = lbl_80254EF8[CourseId][CourseDifficulty];
+            CurrentShots[player] = EndOfRaceCourseCamShots[CourseId][CourseDifficulty];
         } else {
             CurrentShotIndex[player] = shot;
-            CurrentShots[player] = lbl_80254AE0[shot];
+            CurrentShots[player] = EndOfRaceCamShots[shot];
         }
         CameraCutFlag[player] = 1;
     }
@@ -287,7 +287,7 @@ void SaveRaceSnapshot(void) {
             break;
         }
     }
-    lbl_8069119C = FirstChampionshipRace;
+    SavedFirstChampionshipRace = FirstChampionshipRace;
 }
 
 void RestoreRaceSnapshotAndCommitRecords(void) {
@@ -347,7 +347,7 @@ void RestoreRaceSnapshotAndCommitRecords(void) {
                 break;
             }
         }
-        FirstChampionshipRace = lbl_8069119C;
+        FirstChampionshipRace = SavedFirstChampionshipRace;
         if (GameKind.kind == 2) {
             switch (GameKind.difficulty) {
             case 0:
@@ -430,18 +430,18 @@ void RecordOrPlaybackReplayInput(s8 afterInput) {
         return;
     }
     if (EndOfRacePhase == 1 && afterInput == 1) {
-        if (TransitionStateMaybe == -1 && lbl_80691190 + 1 < ReplayEntriesPerPlayer) {
-            lbl_80691190++;
+        if (TransitionStateMaybe == -1 && ReplayNumFrames + 1 < ReplayEntriesPerPlayer) {
+            ReplayNumFrames++;
             for (i = 0; i < NumHumanPlayers; i++) {
-                ReplayPlayerInputs[i][lbl_80691190 - 1] = PadStatus[i];
-                ReplayPlayerInputs[i][lbl_80691190 - 1].button &= ~PAD_BUTTON_START;
+                ReplayPlayerInputs[i][ReplayNumFrames - 1] = PadStatus[i];
+                ReplayPlayerInputs[i][ReplayNumFrames - 1].button &= ~PAD_BUTTON_START;
             }
         }
     } else if (EndOfRacePhase == 3 && afterInput == 0) {
-        if (lbl_8069118C == 15 && RaceMusicTrack >= 0 && (GameKind_80690fe6 == 0 || GameKind_80690fe6 == 1)) {
+        if (ReplayFrame == 15 && RaceMusicTrack >= 0 && (GameKind_80690fe6 == 0 || GameKind_80690fe6 == 1)) {
             RaceMusicTrack = -1;
         }
-        if (((PadStatus[0].button & PAD_BUTTON_A) && ScreenTransitionFlags == 0) || lbl_8069118C + 1 >= lbl_80691190) {
+        if (((PadStatus[0].button & PAD_BUTTON_A) && ScreenTransitionFlags == 0) || ReplayFrame + 1 >= ReplayNumFrames) {
             if (NextGameState == 2) {
                 RaceMusicTrack = -1;
                 FadeOutMusic(15);
@@ -477,12 +477,12 @@ void RecordOrPlaybackReplayInput(s8 afterInput) {
                 StuntModeRingScorePlayer1[i] = SavedStuntRingScores[i];
                 StuntModeStuntScorePlayer1[i] = SavedStuntStuntScores[i];
                 StuntModeTimeScorePlayer1[i] = SavedStuntTimeScores[i];
-                StuntModeNumStuntsPlayer[i] = lbl_806911A0[i];
-                PassedRingsPlayer1[i] = lbl_806911A8[i];
+                StuntModeNumStuntsPlayer[i] = SavedStuntNumStunts[i];
+                PassedRingsPlayer1[i] = SavedPassedRings[i];
             }
             return;
         }
-        if (++lbl_8069118C >= lbl_80691190) {
+        if (++ReplayFrame >= ReplayNumFrames) {
             return;
         }
         if (NextGameState == 8 && !IntroCameraActive) {
@@ -536,7 +536,7 @@ void RecordOrPlaybackReplayInput(s8 afterInput) {
                 }
                 for (; i < 4; i++) {
                     if (PlayerCamOverrideMaybe[i] == -1) {
-                        CurrentShots[i] = lbl_80254870[ReplayCameraSelection];
+                        CurrentShots[i] = ReplayCStickCamShots[ReplayCameraSelection];
                         CurrentShots[i].nextShots[0] = ReplayCamShots[CurrentShotIndex[i]].nextShots[0];
                         CurrentShots[i].nextShots[1] = ReplayCamShots[CurrentShotIndex[i]].nextShots[1];
                         CurrentShots[i].nextShots[2] = ReplayCamShots[CurrentShotIndex[i]].nextShots[2];
@@ -554,7 +554,7 @@ void RecordOrPlaybackReplayInput(s8 afterInput) {
             ReplayPrevPads[i] = PadStatus[i];
         }
         for (i = 0; i < NumHumanPlayers; i++) {
-            PadStatus[i] = ReplayPlayerInputs[i][lbl_8069118C - 1];
+            PadStatus[i] = ReplayPlayerInputs[i][ReplayFrame - 1];
         }
     }
 }
@@ -575,7 +575,7 @@ void InitReplayCameraShotsMaybe_800253d4(void) {
     s16 i;
 
     FadeOverlayColor.a = 0;
-    lbl_8069118B = 0;
+    IntroCamProjOffsetActive = 0;
     ReplayCameraSelection = -1;
     if (GhostModeMaybe == 2 && IsGhostDataLoadedMaybe) {
         ReplayTargetMode = 6;
@@ -642,7 +642,7 @@ void InitReplayCameraShotsMaybe_800253d4(void) {
             CameraCutFlag[i] = 1;
         }
         if (GhostModeMaybe == 2 && IsGhostDataLoadedMaybe) {
-            CurrentShots[2] = lbl_80254870[1];
+            CurrentShots[2] = ReplayCStickCamShots[1];
         }
     }
     if (NextGameState == 9 || KeepCourseDataLoadedMaybe != 1) {
@@ -680,7 +680,7 @@ void InitReplayCameraShotsMaybe_800253d4(void) {
 // rewrite_search found nothing; `fov == 0.0f`, `!= 0` in the intro test and dropping the bare block didn't help.
 // mwcc_whatif.py: the original's IR doesn't reuse the index of the fov check in the projection calls (it
 // converts the shared load of PlayerWindowToRender again); undoing that one CSE matches. A CameraShot* for the
-// fov check, an int-typed index there and a volatile lbl_8069118B didn't reproduce it, nor did the fov check in
+// fov check, an int-typed index there and a volatile IntroCamProjOffsetActive didn't reproduce it, nor did the fov check in
 // the MTXPerspective branch, a ternary, `<= 0.0f`, or an if block instead of the continue.
 // `CurWindowViewports[(int)PlayerWindowToRender]` in both projection calls also matches (with Cameras cast too it
 // doesn't, nor with CurrentShots), so the reversal is one of several IR shapes that give these registers; an `int`
@@ -693,7 +693,7 @@ void UpdateCameraShotsAndProjection(void) {
     int i;
 
     FadeOverlayColor.a = 0;
-    lbl_8069118B = 0;
+    IntroCamProjOffsetActive = 0;
     switch (ReplayTargetMode) {
     case 0:
         // Follow the leader, unless it's close to the jetski followed now
@@ -764,7 +764,7 @@ void UpdateCameraShotsAndProjection(void) {
             if (!CurrentShots[PlayerWindowToRender].fov) {
                 CurrentShots[PlayerWindowToRender].fov = 30.0f;
             }
-            if (IntroCameraActive && NextGameState == 5 && lbl_8069118B) {
+            if (IntroCameraActive && NextGameState == 5 && IntroCamProjOffsetActive) {
                 Camera_MTXPerspectiveOffset(CurrentShots[PlayerWindowToRender].fov,
                                             CurWindowViewports[PlayerWindowToRender].width / CurWindowViewports[PlayerWindowToRender].height,
                                             10.0f, 16138.0f, ((f32*)CurrentShots[PlayerWindowToRender].nextShots)[0],
@@ -1622,7 +1622,7 @@ void UpdateCameraMode12(void) {
         if (NumReplayCameraShots - 1 == CurrentShotIndex[PlayerWindowToRender]) {
             ((f32*)CurrentShots[PlayerWindowToRender].nextShots)[0] = t * Cameras[PlayerWindowToRender].field9_0x60;
             ((f32*)CurrentShots[PlayerWindowToRender].nextShots)[1] = t * Cameras[PlayerWindowToRender].tiltMaybe;
-            lbl_8069118B = 1;
+            IntroCamProjOffsetActive = 1;
         }
     }
     u = 1.0f - t;
@@ -1712,7 +1712,7 @@ void UpdateCameraMode13(void) {
         if (NumReplayCameraShots - 1 == CurrentShotIndex[PlayerWindowToRender]) {
             ((f32*)CurrentShots[PlayerWindowToRender].nextShots)[0] = s * Cameras[PlayerWindowToRender].field9_0x60;
             ((f32*)CurrentShots[PlayerWindowToRender].nextShots)[1] = s * Cameras[PlayerWindowToRender].tiltMaybe;
-            lbl_8069118B = 1;
+            IntroCamProjOffsetActive = 1;
         }
     }
     u = 1.0f - s;
@@ -2028,7 +2028,7 @@ void UpdateCameraMode16(void) {
         if (NumReplayCameraShots - 1 == CurrentShotIndex[PlayerWindowToRender]) {
             ((f32*)CurrentShots[PlayerWindowToRender].nextShots)[0] = s * Cameras[PlayerWindowToRender].field9_0x60;
             ((f32*)CurrentShots[PlayerWindowToRender].nextShots)[1] = s * Cameras[PlayerWindowToRender].tiltMaybe;
-            lbl_8069118B = 1;
+            IntroCamProjOffsetActive = 1;
         }
     }
     u = 1.0f - s;
@@ -2159,7 +2159,7 @@ void UpdateCameraMode17(void) {
         if (NumReplayCameraShots - 1 == CurrentShotIndex[PlayerWindowToRender]) {
             ((f32*)CurrentShots[PlayerWindowToRender].nextShots)[0] = t * Cameras[PlayerWindowToRender].field9_0x60;
             ((f32*)CurrentShots[PlayerWindowToRender].nextShots)[1] = t * Cameras[PlayerWindowToRender].tiltMaybe;
-            lbl_8069118B = 1;
+            IntroCamProjOffsetActive = 1;
         }
     }
     u = 1.0f - t;
@@ -2388,11 +2388,11 @@ void LoadDemoData(void) {
         OSReport("LoadDemoData: failed to allocate 110k!\n");
         return;
     }
-    if (!DVDOpen(DemoDataFiles[lbl_806911B0], &fileInfo)) {
+    if (!DVDOpen(DemoDataFiles[NextDemoDataFile], &fileInfo)) {
         OSReport("LoadDemoData: file does not exist!\n");
         return;
     }
-    lbl_806911B0 = (lbl_806911B0 + 1) % 3;
+    NextDemoDataFile = (NextDemoDataFile + 1) % 3;
     LoadFileInProgress = 0;
     LoadFileInProgress++;
     DVDReadAsyncPrio(&fileInfo, data, fileInfo.length, 0, LoadFileCallback, 2);
@@ -2413,10 +2413,10 @@ void LoadDemoData(void) {
         JetSkis[i].poseSlots[1].bones = NULL;
         JetSkis[i].poseSlots[2].bones = NULL;
     }
-    memcpy(&lbl_80691190, data + offset, sizeof(lbl_80691190));
+    memcpy(&ReplayNumFrames, data + offset, sizeof(ReplayNumFrames));
     offset += 0x20;
-    memcpy(ReplayPlayerInputs[0], data + offset, lbl_80691190 * sizeof(PADStatus));
-    offset += OSRoundUp32B(lbl_80691190 * sizeof(PADStatus));
+    memcpy(ReplayPlayerInputs[0], data + offset, ReplayNumFrames * sizeof(PADStatus));
+    offset += OSRoundUp32B(ReplayNumFrames * sizeof(PADStatus));
     memcpy(&GameKind, data + offset, 0x12); // TODO: GameKindInfo may be 0x12 bytes
     GameKind_80690fe6 = GameKind.kind;
     NumHumanPlayers = GameKind.numPlayers;
