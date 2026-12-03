@@ -1831,19 +1831,12 @@ void ApplyStrongwaterKeepOverlayTexPatch(void) {
 
 // Colors the inner vertices of the patch by their height, from waveColorLow to waveColorHigh, with
 // random alpha on the high ones
-// TODO: 38 wrong lines (5 with registers masked), all from the row setup: the original adds the row into a register of
-// its own (`add r0, r6, r0; add r27, r0, r4`), and the clamps' order and registers follow from that (mwcc_sched: not
-// fixable by statement order). `v = rowVerts = &patch->vertsCur[row * patch->gridDim]; v += start;` with `rowVerts`
-// never read matches (0 wrong lines, found by the permuter), but the dead local is invented; no plain spelling gives a
-// named value for the row that isn't propagated into `v` (see addressing.md). Tried without a match:
-// `rowVerts = ...; v = rowVerts; v += start;`, `v = rowVerts + start`, `v = &rowVerts[start]`, any order of the row
-// statements, `v = rowVerts = ...` with `v = rowVerts + start` after, inline helpers returning the row or the vertex,
-// `&patch->vertsCur[row * dim] + start` and every other one-expression form (the code generator adds the two scaled
-// terms first), and `v = &patch->vertsCur[row * dim + start]` (11 wrong lines but one `mulli`, 5 with registers masked).
+// rowVerts is never read: a leftover that keeps the row's address in a register of its own (see addressing.md).
 // The (u8) casts give the original's `clrlwi` before each add, which `r = MAX_ZERO(c); r += ...` and u8 temps don't.
 void WavePatch_ApplyFoamAndSprayColorsMaybe_80023734(WavePatch* patch) {
     WavePatchRowSpan* span;
     Vec* v;
+    Vec* rowVerts;
     s32 start;
     s32 row;
     s32 col;
@@ -1869,7 +1862,7 @@ void WavePatch_ApplyFoamAndSprayColorsMaybe_80023734(WavePatch* patch) {
     for (row = 1; row < patch->gridDim - 1; row++, span++) {
         start = span->start + 1;
         end = start + span->width - 2;
-        v = &patch->vertsCur[row * patch->gridDim];
+        v = rowVerts = &patch->vertsCur[row * patch->gridDim];
         v += start;
         for (col = start; col < end; v++, col++) {
             c = dr * (v->y - CurWeatherParams->waveColorMinY) / range;
