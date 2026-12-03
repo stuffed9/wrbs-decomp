@@ -6,11 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-111 functions: 2 open, 34 improved, 75 stuck, 0 data-blocked.
+111 functions: 2 open, 31 improved, 78 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| waveBG | WaveBGUpdateLoadingScreen | 143 | struct | 67 | 0x72C | 3 | 2026-11-30 | improved |  | clamp scheduling, ring x propagated, see TODO |
 | waveBG | WaveBG_AddRippleFromTexture | 43 | struct | 2 | 0x210 | 3 | 2026-11-29 | stuck |  | registers only: saved regs claimed in another order |
 | wrStatus | DrawMultiplayerHUDs | 2 | struct | 2 | 0x3F4 | 3 | 2026-11-29 | stuck |  | frame only |
 | wrStatus | DrawTimeAttackRaceHUD | 3 | regs |  | 0x5DC | 3 | 2026-11-29 | stuck | buoy-miss-slide-reload | registers only: index reg of lbl_802E3794 |
@@ -48,9 +47,9 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrSetCourse | InitBuoys_800c0688 | 8 | regs |  | 0xA4C | 4 | 2026-11-30 | improved |  | regs only f5/f7 |
 | wrCourse | DrawSprites | 10 | regs |  | 0x98C | 4 | 2026-11-29 | improved |  | registers only: float regs of the distance scale |
 | wrWeather | DrawSunLensFlare | 17 | regs |  | 0x5A8 | 4 | 2026-11-30 | improved |  | loop step order fixed (15 to 17), registers only |
-| wrMainMenu | DrawChampionshipDayWeatherTableFadeIn | 28 | struct | 21 | 0xA14 | 4 | 2026-12-01 | improved | day-table-fades | preheader scheduling only |
 | wrGroundTracks | UpdateJetSkiGroundTracks | 157 | struct | 28 | 0xB08 | 4 | 2026-12-01 | improved |  | frame 0x10 too big, every test's code matches with registers masked |
 | wrStream | AdpDecodeStereo | 38 | regs |  | 0x178 | 4 | 2026-11-30 | improved |  | regs only |
+| waveBG | WaveBGUpdateLoadingScreen | 44 | regs |  | 0x72C | 4 | 2026-12-03 | improved |  | registers only (clamp temps and dy, first scheduling pass) |
 | waveBG | WaveBGDrawVariantA | 232 | struct | 44 | 0x1244 | 4 | 2026-12-02 | improved |  | 44 masked: inner-loop scheduling only, block cuts 2 instrs early in the first vertex (see TODO) |
 | wave | WavePatch_ComputeNormals | 65 | struct | 1 | 0x18C | 4 | 2026-12-01 | stuck |  | registers only; colouring graph differs |
 | waveDraw | AddWaterClipTevStages | 25 | struct | 1 | 0x1D4 | 4 | 2026-12-01 | stuck |  | registers only; s needs a later number than the CSE temps |
@@ -91,9 +90,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wave | WavePatch_AddOceanHeights | 86 | struct | 4 | 0x400 | 5 | 2026-12-02 | improved |  | registers: patch r29, n r30, base r31; crest tint |
 | wrRaceLogic | UpdateRaceLogic | 232 | struct | 7 | 0x13C8 | 5 | 2026-12-01 | improved |  | frame right (OSTime local); registers only, pool base r31 |
 | wrResult | DrawChampionshipResultsVariant | 20 | regs |  | 0x524 | 5 | 2026-12-01 | improved |  | registers only: two swaps, no declaration order fixes them |
-| wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 28 | struct | 21 | 0xA3C | 5 | 2026-12-01 | improved | day-table-fades | preheader scheduling only |
 | wrAudioVisualizer | AudioVisualizerDrawTexturedSpan | 69 | regs |  | 0x1F0 | 5 | 2026-12-03 | improved |  | registers only (out r3 vs r31), frame right |
-| wrEffects | UpdateJetSkiSprayParticles | 116 | struct | 79 | 0x1D10 | 5 | 2026-12-01 | improved |  | registers + post-colouring schedule; one pre-colouring sched pick (see TODO) |
 | wrCollision | InitWallCollisionGrid | 2 | regs |  | 0x34 | 5 | 2026-11-30 | stuck |  | registers only: one GPR |
 | wrSndArchive | LoadSndFileAsync | 2 | regs |  | 0x134 | 5 | 2026-11-30 | stuck |  | prologue copy of name |
 | wrCourseCull | IsCullCellInFrustum | 6 | struct | 2 | 0x274 | 5 | 2026-12-01 | stuck |  | minX/minZ propagated into maxX/maxZ, 2 fmr; AABB3 bounds removes them but miscolours |
@@ -108,16 +105,19 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrTutorial | SetupTutorialMenuScreenSprites | 14 | regs |  | 0x7F8 | 5 | 2026-11-30 | stuck |  | see TODO |
 | wrCollision | CollideProbeWithCourseOutBuoys | 30 | struct | 16 | 0x2C0 | 5 | 2026-12-01 | stuck |  | fmr on sqrtf paths only; sum needs an earlier web of its variable |
 | wrStatus | DrawTurboHUD | 17 | regs |  | 0x374 | 5 | 2026-11-29 | stuck | turbo-smoothing | StepToward inline; registers only: player r28 vs r29 |
+| wrMainMenu | DrawChampionshipDayWeatherTableFadeIn | 28 | struct | 21 | 0xA14 | 5 | 2026-12-03 | stuck | day-table-fades | preheader: spill-round colouring (address vs x reloads), see TODO |
 | wrRiderStuntPose | BuildStandingPose | 152 | struct | 33 | 0x86C | 5 | 2026-12-01 | stuck |  | track coloured before slot/frame; pelvis-block scheduling |
 | wave | WaveGenInit | 96 | struct | 4 | 0x139C | 6 | 2026-12-03 | improved |  | registers only, first-loop scheduling (corner args inline) |
 | wrAnimData | BuildHoldOnPose | 246 | struct | 12 | 0x2048 | 6 | 2026-12-03 | improved |  | fwd fmr + right-leg lenSq fmr + upDir.z reload + mx/sx sched tie + anim r25/r26; float regs |
-| waveDraw | WavePatch_ComputeWaterReflectionTexCoords | 93 | struct | 71 | 0x4EC | 6 | 2026-12-03 | improved | water-texcoord-setup | setup schedule + loop float regs left; vertex read through v |
-| wrRiderPose | BuildRegularPose | 289 | struct | 100 | 0x319C | 6 | 2026-12-03 | improved |  | colouring drives sched after bob call and hips; PAD_STACK(0x20) at end, inline slots 0x20 low; one mr/addi |
+| wrEffects | UpdateJetSkiSprayParticles | 64 | struct | 27 | 0x1D10 | 6 | 2026-12-03 | improved |  | registers + preheader hoist order; screen box structure right |
 | wrMainMenu | DrawCharacterSelect | 6 | struct | 4 | 0x4B4 | 6 | 2026-12-03 | stuck |  | PAD_STACK(12) = any single-use named local; 1 register |
 | binView | SetAnimatedMaterialTextures | 12 | struct | 6 | 0x5A0 | 6 | 2026-12-03 | stuck |  | lhzx comes from the backend, not the IR; add in saved regs unexplained |
 | wrParticleTypes | DrawTumblingParticles | 26 | struct | 11 | 0x348 | 6 | 2026-12-01 | stuck |  | unknown if-body; original reads particles[i] first in MTXRotRad's args |
+| wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 28 | struct | 21 | 0xA3C | 6 | 2026-12-03 | stuck | day-table-fades | preheader: spill-round colouring (address vs x reloads), see TODO |
 | wrRaceLogic | UpdatePlayerRaceProgress | 422 | struct | 48 | 0x1700 | 6 | 2026-12-03 | stuck |  | frame 0x48 short (kinds known, not which) + registers |
-| waveDraw | WavePatch_ComputeRefractionTexCoordsAndTangents | 88 | struct | 58 | 0x9DC | 6 | 2026-12-03 | stuck | water-texcoord-setup | scheduling only (setup blocks + w's register); whatif: pRenderMode not shared at scaleX |
 | wrEffects | UpdateJetSkiNozzleJet | 108 | struct | 6 | 0x8A0 | 7 | 2026-12-03 | improved |  | volatile FPRs in widening, PAD_STACK(0x14) |
 | wave | BuildWavePatchGrid | 180 | struct | 46 | 0xA20 | 7 | 2026-12-03 | improved |  | scheduling only: setup tie startX/z, first vertex loads, z+=64 vs row++; frame matches |
+| wrRiderPose | BuildRegularPose | 244 | struct | 52 | 0x319C | 7 | 2026-12-03 | improved |  | frame right; colouring drives sched after bob call and hips, 52 masked |
 | wrRiderStuntPose | BuildHandstandPose | 301 | struct | 71 | 0xFCC | 7 | 2026-12-03 | improved |  | elbow-block scheduling and jetSki/handstand/animData/nextFrame regs left |
+| waveDraw | WavePatch_ComputeRefractionTexCoordsAndTangents | 88 | struct | 58 | 0x9DC | 7 | 2026-12-03 | stuck |  | setup after sinf: viewport load on critical path; halfW block regs only; loop tie |
+| waveDraw | WavePatch_ComputeWaterReflectionTexCoords | 93 | struct | 71 | 0x4EC | 7 | 2026-12-03 | stuck |  | setup: window-index lha loses a height tie (needs a coalesced dependent); loop float regs |
