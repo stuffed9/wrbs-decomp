@@ -66,7 +66,8 @@ Each entry below is labelled:
 
 - **[idiomatic]**: a lookup, a call result or a loop variable tested against NULL, 0 or a sentinel, or library code that matches a reference decomp's source. Use it freely.
 - **[file habit]**: arithmetic assigned in an `if` test, kept because the same file does it in several independently matched functions (wrCollision's `impact` and distance tests, the `lenSq != 0.0f` guard before a division in wrAnim and wrMath). Use it in those files, or where a file already shows the habit; a one-off elsewhere is diagnosis only.
-- **[diagnosis only]**: an assignment nested in arithmetic or in a compound assignment. It shows where the copy comes from, but don't commit it: find another spelling or leave the function nonmatching with a `TODO`.
+- **[diagnosis only]**: an assignment nested in arithmetic. It shows where the copy comes from, but don't commit it: find another spelling or leave the function nonmatching with a `TODO`.
+- **[if nothing else matches]**: an assignment nested in a ternary or in a compound assignment. Try the plain spellings first, and keep it only when none of them matches (the crouch dip clamp above).
 
 The reference decomps agree with the `[diagnosis only]` label, though none of them writes it down as a rule (measured 2026-12-02 over their full git histories):
 
@@ -102,7 +103,7 @@ When only a nested assignment matches, melee's cleanup commits found these behin
 - **[accepted by the user] A field assigned inside a compound assignment to another field, in wrAnimal**: `animal->position.x += animal->velocity.x = speed * SinTable[...];` (and `.z`), the same two lines in 7 functions.
   The original adds the product from its register; as separate statements the store to `velocity.x` is loaded back, and an inline helper or a chained `velocity.x = v = ...` did not match either (UpdateTutDolphinAnimal, UpdateFishAnimal, UpdateOrcaAnimal).
   Kept with a `TODO` at each use; the repetition suggests a copy-pasted line or a macro.
-- **[diagnosis only] The same inside an expression statement**: `pen -= (push = pen * k);` computes `push` straight into its register, where `push = pen * k; pen -= push;` gave an `fmuls` into a temp and an `fmr` (CollideProbeWithBreakableSpheres).
+- **[if nothing else matches] The same inside an expression statement**: `pen -= (push = pen * k);` computes `push` straight into its register, where `push = pen * k; pen -= push;` gave an `fmuls` into a temp and an `fmr` (CollideProbeWithBreakableSpheres).
   What matched instead is `push` as a later web of the normalizing `t` (`t = 1.0f / dist; ... t = pen * k; pen -= t; ... px = t * dx;`), with the pushed-away products in named `vx`, `vy`, `vz` declared after `pen` (12 wrong lines to 0); reusing `rr` or `distSq` did the same.
 - **[idiomatic] A search loop's result and a later loop's counter in each other's saved registers**: `if ((firstTrack = anim->tracks[i]) != NULL) break;` (SampleAnimFrameToPoseSlot), where no declaration order helped.
 - **The reverse: a field read again in each test of a loop condition, in place of a variable assigned in the first test**: the CSE temp of the load is created later than the variable's later web, so it is coloured earlier.

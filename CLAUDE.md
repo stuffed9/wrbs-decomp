@@ -86,9 +86,10 @@ If only a fakematch matches, leave the function nonmatching with a `TODO` that s
   Name an unused local only when there is a reason to think it existed (a copy-paste leftover, like `QvInitDynamicNODVDLOAD`'s `DVDFileInfo`).
 - **When two spellings both match, choose the one that invents nothing.** A plain local beats a new helper, and an existing helper beats a new one.
 - **Follow the file's own idioms.** A form that no other function in the file or the game uses is suspect.
-- **An assignment nested in arithmetic or in a compound assignment is a fakematch**: `a -= (b = a * k);`.
+- **An assignment nested in a ternary or in a compound assignment is not a fakematch by itself, but keep it only when no plain spelling matches**: `x = (x += 0.01f) > 1.0f ? 1.0f : x;` (RaiseCrouchDip), `a -= (b = a * k);`.
+  These spellings remove register copies, so they match far more often than the developers wrote them, and a better score is not evidence for them: try the plain spellings first (statements, a later web of a variable, a macro).
+  An assignment nested in other arithmetic is a fakematch.
   Assigning in an `if` or loop condition is fine for a lookup or call tested against NULL or 0, and for arithmetic only where the file already shows the habit; `docs/matching/regalloc-case-log-3.md` (Assignment in a condition) labels each known case.
-  These spellings remove register copies, so a better score is not evidence for them.
 - **Permuter output is a hint, not source.** Take the idea and write it the way a person would (see `docs/matching/permuter.md`).
 - Temporary tricks (`volatile` pads, marker calls, `#pragma dont_inline`) are fine for diagnosis, but remove them before you finish.
 
