@@ -365,6 +365,16 @@ f32 ApplyRiderBobMaybe(s32 playerId, f32 vel) {
 
 #define DIMS RiderSkeletonDims.dims[skeleton]
 
+// fabricated: the larger of two floats, in the shape of wrWater.c's MinF
+static inline f32 MaxF(f32 a, f32 b) {
+    return a > b ? a : b;
+}
+
+// fabricated: the squared length of a vector given as three floats
+static inline f32 LenSq(f32 x, f32 y, f32 z) {
+    return x * x + y * y + z * z;
+}
+
 // fabricated: 1 from 20 km/h, down to 0 at rest, where the bones keep only the jet ski's yaw
 static inline f32 RiderYawBlend(JetSki* jetSki) {
     f32 speed;
@@ -372,7 +382,7 @@ static inline f32 RiderYawBlend(JetSki* jetSki) {
 
     speed = sqrtf(jetSki->velocity.x * jetSki->velocity.x + jetSki->velocity.z * jetSki->velocity.z);
     minSpeed = 5.0f * AbsF(jetSki->leftDir.y);
-    speed = speed > minSpeed ? speed : minSpeed;
+    speed = MaxF(speed, minSpeed);
     if (jetSki->crouchFrames != 0) {
         speed += KMH_TO_UNITS(2.0f) * jetSki->crouchFrames;
     } else {
@@ -381,7 +391,7 @@ static inline f32 RiderYawBlend(JetSki* jetSki) {
     return speed >= KMH_TO_UNITS(20.0f) ? 1.0f : speed / KMH_TO_UNITS(20.0f);
 }
 
-// TODO: nonmatching, 289 wrong lines; 52 differ with registers and stack offsets masked, nearly all the order
+// TODO: nonmatching, 244 wrong lines; 52 differ with registers masked, nearly all the order
 // of the pelvis spring after ApplyRiderBobMaybe and of the hips of the leg IK. mwcc_sched.py: with the
 // original's registers the scheduler gives the original's order in both blocks, so the colouring is the cause.
 // Before the call, rest before gain and invStiffness is the best of all 11340 statement orders, and with
@@ -395,18 +405,15 @@ static inline f32 RiderYawBlend(JetSki* jetSki) {
 // the cross products, the bases and the scaling by hipHalfWidth as separate statements are worse too.
 // hint1 as a Vec like hint0 (with the pelvis in three floats, to keep eight Vecs) took 3 lines off, and
 // lookBlend declared before keep 6.
-// The frame has 0x20 bytes that nothing explains, all at the bottom: the original has 0x50 bytes there that
-// no instruction touches, under the inline slots, where only the objects of inlines can go. PAD_STACK(0x20)
-// stands for them at the end of the function, which puts it under every local but over the inline slots,
-// so these are 0x20 too low. Ours has 0x30 there: the temporaries that lowering the IR makes for the result
-// of an inline that is one return expression, dead after optimization: two for each AbsF, one for fabsf, a
-// double for fabs and one for SlipScale. Every slot over the inline slots lines up.
-// What else fills it is unknown. Measured: a ClampF inline for the cx and cz clamps adds 4 bytes each with the
-// same code (not cy: the original computes -lim * spring after the first compare, so a CLAMP macro is likelier);
-// AbsF or fabs with a named result adds 0x10 or 8 but breaks ComputeRiderLeanPoseBlendMaybe; MinF or MaxF at
-// the if clamps, a Dot for dotUp and dotFwd, and a Mix for the 0.1f and follow blends change the code (an
-// argument that is an expression read once leaves a slot among the sqrtf slots); a helper for the look-at
-// blend or for the stiffness adds nothing.
+// dz declared before dx, with savedBlend after sz (the declaration order search's best), gives 230, not kept:
+// nothing but the count for it. mwcc_whatif.py: the first scheduling issuing dx's sum before dz's 0.9f product
+// (a pick by height) gives 224, 37 with registers masked.
+// The frame matches. The 0x50 bytes under the inline slots that no instruction touches are the dead temporaries
+// of the value inlines (two for each AbsF, one for fabsf, a double for fabs, one for SlipScale, one for each
+// LenSq in the shoulder loop's two ifs) and MaxF's two parameters, nested in RiderYawBlend. Measured: LenSq for
+// the length of cx, cy, cz changes the code (244 to 259), and LenSq on a Vec's fields leaves a slot per field
+// among the inline slots; a ClampF for the cx and cz clamps fills 8 bytes with the same code, but not for cy (the
+// original computes -lim * spring after the first compare, a CLAMP macro or the code written out).
 // The named slots are the eight Vecs and four scalars (stiffness, upScale, restLen, len): the ternaries for
 // stiffness and upScale give the original's registers (upScale as BuildRegularPoseDolphinMode's if/else
 // doesn't), and the unused length of mid2 goes to t (an unusedLen local would be one slot too many).
@@ -675,7 +682,7 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     dx = (slot->bones[BONE_HANDLEBAR].pos.x + cx * t) - slot->bones[BONE_STEERING_COLUMN].pos.x;
     dy = (slot->bones[BONE_HANDLEBAR].pos.y + cy * t) - slot->bones[BONE_STEERING_COLUMN].pos.y;
     dz = (slot->bones[BONE_HANDLEBAR].pos.z + cz * t) - slot->bones[BONE_STEERING_COLUMN].pos.z;
-    t = 1.0f / sqrtf(dx * dx + dy * dy + dz * dz);
+    t = 1.0f / sqrtf(LenSq(dx, dy, dz));
     slot->bones[BONE_STEERING_COLUMN].dir.x = t * dx;
     slot->bones[BONE_STEERING_COLUMN].dir.y = t * dy;
     slot->bones[BONE_STEERING_COLUMN].dir.z = t * dz;
@@ -695,7 +702,7 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     ox = jetSki->upDir.z * dy - jetSki->upDir.y * dz;
     oy = jetSki->upDir.x * dz - jetSki->upDir.z * dx;
     oz = jetSki->upDir.y * dx - jetSki->upDir.x * dy;
-    t = 1.0f / sqrtf(ox * ox + oy * oy + oz * oz);
+    t = 1.0f / sqrtf(LenSq(ox, oy, oz));
     slot->bones[BONE_HANDLEBAR].dir.x = t * ox;
     slot->bones[BONE_HANDLEBAR].dir.y = t * oy;
     slot->bones[BONE_HANDLEBAR].dir.z = t * oz;
@@ -798,8 +805,8 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
         dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_LEFT_HAND].pos.x;
         dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_LEFT_HAND].pos.y;
         dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_LEFT_HAND].pos.z;
-        if (dx * dx + dy * dy + dz * dz > maxLenSq) {
-            t = (DIMS.forearmLength + DIMS.upperArmLength) / sqrtf(dx * dx + dy * dy + dz * dz);
+        if (LenSq(dx, dy, dz) > maxLenSq) {
+            t = (DIMS.forearmLength + DIMS.upperArmLength) / sqrtf(LenSq(dx, dy, dz));
             slot->bones[BONE_LEFT_UPPER_ARM].pos.x = slot->bones[BONE_LEFT_HAND].pos.x + t * dx;
             slot->bones[BONE_LEFT_UPPER_ARM].pos.y = slot->bones[BONE_LEFT_HAND].pos.y + t * dy;
             slot->bones[BONE_LEFT_UPPER_ARM].pos.z = slot->bones[BONE_LEFT_HAND].pos.z + t * dz;
@@ -807,8 +814,8 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
         dx = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - slot->bones[BONE_RIGHT_HAND].pos.x;
         dy = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - slot->bones[BONE_RIGHT_HAND].pos.y;
         dz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - slot->bones[BONE_RIGHT_HAND].pos.z;
-        if (dx * dx + dy * dy + dz * dz > maxLenSq) {
-            t = (DIMS.forearmLength + DIMS.upperArmLength) / sqrtf(dx * dx + dy * dy + dz * dz);
+        if (LenSq(dx, dy, dz) > maxLenSq) {
+            t = (DIMS.forearmLength + DIMS.upperArmLength) / sqrtf(LenSq(dx, dy, dz));
             slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = slot->bones[BONE_RIGHT_HAND].pos.x + t * dx;
             slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_RIGHT_HAND].pos.y + t * dy;
             slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_RIGHT_HAND].pos.z + t * dz;
@@ -816,21 +823,21 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
         dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_CHEST].pos.x;
         dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_CHEST].pos.y;
         dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_CHEST].pos.z;
-        t = DIMS.chestToShoulder / sqrtf(dx * dx + dy * dy + dz * dz);
+        t = DIMS.chestToShoulder / sqrtf(LenSq(dx, dy, dz));
         slot->bones[BONE_LEFT_UPPER_ARM].pos.x = slot->bones[BONE_CHEST].pos.x + t * dx;
         slot->bones[BONE_LEFT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * dy;
         slot->bones[BONE_LEFT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * dz;
         dx = slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - slot->bones[BONE_CHEST].pos.x;
         dy = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - slot->bones[BONE_CHEST].pos.y;
         dz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - slot->bones[BONE_CHEST].pos.z;
-        t = DIMS.chestToShoulder / sqrtf(dx * dx + dy * dy + dz * dz);
+        t = DIMS.chestToShoulder / sqrtf(LenSq(dx, dy, dz));
         slot->bones[BONE_RIGHT_UPPER_ARM].pos.x = slot->bones[BONE_CHEST].pos.x + t * dx;
         slot->bones[BONE_RIGHT_UPPER_ARM].pos.y = slot->bones[BONE_CHEST].pos.y + t * dy;
         slot->bones[BONE_RIGHT_UPPER_ARM].pos.z = slot->bones[BONE_CHEST].pos.z + t * dz;
         dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_RIGHT_UPPER_ARM].pos.x;
         dy = slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_RIGHT_UPPER_ARM].pos.y;
         dz = slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_RIGHT_UPPER_ARM].pos.z;
-        t = DIMS.shoulderHalfWidth / sqrtf(dx * dx + dy * dy + dz * dz);
+        t = DIMS.shoulderHalfWidth / sqrtf(LenSq(dx, dy, dz));
         dx *= t;
         dy *= t;
         dz *= t;
@@ -847,14 +854,14 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     dx = 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.x + slot->bones[BONE_RIGHT_UPPER_ARM].pos.x) - slot->bones[BONE_CHEST].pos.x;
     dy = 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.y + slot->bones[BONE_RIGHT_UPPER_ARM].pos.y) - slot->bones[BONE_CHEST].pos.y;
     dz = 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.z + slot->bones[BONE_RIGHT_UPPER_ARM].pos.z) - slot->bones[BONE_CHEST].pos.z;
-    t = 1.0f / sqrtf(dx * dx + dy * dy + dz * dz);
+    t = 1.0f / sqrtf(LenSq(dx, dy, dz));
     slot->bones[BONE_CHEST].dir.x = t * dx;
     slot->bones[BONE_CHEST].dir.y = t * dy;
     slot->bones[BONE_CHEST].dir.z = t * dz;
     rx = (slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - slot->bones[BONE_CHEST].pos.z) * (slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_CHEST].pos.y) - (slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - slot->bones[BONE_CHEST].pos.y) * (slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_CHEST].pos.z);
     ry = (slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - slot->bones[BONE_CHEST].pos.x) * (slot->bones[BONE_LEFT_UPPER_ARM].pos.z - slot->bones[BONE_CHEST].pos.z) - (slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - slot->bones[BONE_CHEST].pos.z) * (slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_CHEST].pos.x);
     rz = (slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - slot->bones[BONE_CHEST].pos.y) * (slot->bones[BONE_LEFT_UPPER_ARM].pos.x - slot->bones[BONE_CHEST].pos.x) - (slot->bones[BONE_RIGHT_UPPER_ARM].pos.x - slot->bones[BONE_CHEST].pos.x) * (slot->bones[BONE_LEFT_UPPER_ARM].pos.y - slot->bones[BONE_CHEST].pos.y);
-    t = 1.0f / sqrtf(rx * rx + ry * ry + rz * rz);
+    t = 1.0f / sqrtf(LenSq(rx, ry, rz));
     slot->bones[BONE_CHEST].up.x = t * rx;
     slot->bones[BONE_CHEST].up.y = t * ry;
     slot->bones[BONE_CHEST].up.z = t * rz;
@@ -956,5 +963,4 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
         head->dir.z = keep * head->dir.z - lookBlend * side.z;
         OrthonormalizeBoneFrame(head);
     }
-    PAD_STACK(0x20);
 }

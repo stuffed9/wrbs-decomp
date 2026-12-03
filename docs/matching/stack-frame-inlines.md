@@ -77,6 +77,12 @@ Seen here (wrMainMenu, measured, not kept):
   So unexplained bytes under the lowest inline slot point to such an inline, or to one nested in a helper, and a `PAD_STACK` can't go there.
   Seen here: `static inline double SlipScale(JetSki* jetSki, f32 k) { return 1.0 - k * fabsf(jetSki->sideSlipMaybe); }` (fabricated) for the same expression in ApplyRiderBobMaybe and BuildRegularPose put 8 bytes at the bottom of each frame: ApplyRiderBobMaybe matched without its `PAD_STACK(8)`.
   An argument that is an expression read once in the body leaves its own slot among the inline slots, as the expansion's parameter; read twice or more it stays in a register (a `Mix(a, b, t)` for BuildRegularPose's blends, measured).
+- **A `return expr;` inline nested in another inline, with variables for arguments, leaves its parameters' slots under every inline slot too, with its IR temps: 0x10 for two parameters.**
+  Its parameters are copies that propagation empties, so they keep slots, and a nested expansion's objects go under all the outer ones.
+  A helper called in plain statements (`t = 1.0f / sqrtf(LenSq(dx, dy, dz));`) left nothing, and one called in an `if` condition or in the block of that `if` left one 4-byte IR temp per call.
+  The doubles among the IR temps are 8-aligned, so 4 bytes more can move the frame by 0 or 8.
+  Seen here: `speed = MaxF(speed, minSpeed);` in the fabricated `RiderYawBlend` (0x10), with `LenSq(dx, dy, dz)` for the sums of squares (the four calls in the two `if` blocks of the shoulder loop, 0x10), filled BuildRegularPose's last 0x20 bytes with the same code (289 wrong lines to 244, every `r1` offset right), where `PAD_STACK(0x20)` could only go over the inline slots.
+  `LenSq(rest.x, rest.y, rest.z)` on a `Vec`'s fields leaves a parameter slot per field among the inline slots instead: a field read once is an expression argument.
 - **Several `return`s that merge cost nothing**: the result temp is assigned in each branch and stays live at the join, so it gets a register (`if (a > 2) return 2; return a;` in a test file, and StepToward's three `return`s in UpdateHeadIconGridAnim).
 - **What a value inline leaves, measured in a test file with the explain compiler** (`TstI[0] = Get(x);`):
   a body of one `return expr;` leaves one dead IR lowering temp per call;
