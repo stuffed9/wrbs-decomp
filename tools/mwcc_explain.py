@@ -22,6 +22,10 @@ byte-identical to the real compiler's, and summarises its report for one functio
   own: a merged copy's value dropped, a degree one higher or lower, an edge removed; and the annealing search, which
   renumbers the values that matter together with those edits and gives the smallest changes that give every register,
   each with its --replay (from mwcc-tools' trace.force and trace.search, see mwcc_colouring.py),
+- with several colouring rounds (the compiler spilled), all of this for the last round, whose replay is exact too:
+  the searches keep a candidate only if every earlier round, renumbered or edited the same way, spills the same
+  values (mwcc_colouring.spill_change), and say how many they left out; a spill temporary's wrong register is
+  labelled with the value it stands for,
 - the register copies (mr/fmr) that the compiler kept, and why it couldn't merge them,
 - the frame: our size against the original's, and each stack slot with its owner and offset.
 
@@ -323,6 +327,35 @@ def colouring(sections):
     return info
 
 
+def last_round_registers(sections, pre, replays):
+    """pre ({instruction: [(class, register)]} before colouring) with the registers of each class that spilled
+    numbered as its last round has them (from its INTERFERENCE INPUT section): the spill code put a spill temporary
+    in place of a spilled value in the instructions that use it, and added loads and stores that pre lacks.
+    Returns (the new map, {spill load or store: (class, its registers of that class)}, {(class, spill temporary):
+    the spilled value it stands for})."""
+    out = {i: list(r) for i, r in pre.items()}
+    added = {}
+    temp_of = {}
+    for cls, gs in replays.items():
+        if len(gs) < 2:
+            continue
+        body = [b for t, b in sections if t.startswith(f"INTERFERENCE INPUT {cls}:")][-1]
+        for m in re.finditer(r"^  ([0-9A-F]{8}) m\d s-?\d+ ops:([^x\n]*)", body, re.M):
+            nums = [int(x.split(":")[0]) for x in m.group(2).split()]
+            old = out.get(m.group(1))
+            if old is None:
+                added[m.group(1)] = (cls, nums)
+                continue
+            mine = [k for k, (c, _) in enumerate(old) if c == cls]
+            if len(mine) != len(nums):
+                continue
+            for k, n in zip(mine, nums):
+                if old[k][1] != n and n >= gs[0].count:
+                    temp_of[(cls, n)] = old[k][1]
+                old[k] = (cls, n)
+    return out, added, temp_of
+
+
 def root(cls, v):
     seen = set()
     while v in cls["into"] and v not in seen:
@@ -440,21 +473,42 @@ def source_blocks(unit, fn, named):
     return list(groups.values()) + [[v] for v, n in named if not seen[n]]
 
 
+def spill_filter(graphs, cands, change, what, cap=20000):
+    """The candidates that keep every earlier colouring round's spill set (all of them when the class didn't spill);
+    says how many were left out and why the first one was. change(candidate): spill_change's ren or edits."""
+    if len(graphs) < 2:
+        return list(cands)
+    kept, why = [], None
+    for c in cands[:cap]:
+        w = mwcc_colouring.spill_change(graphs, **change(c))
+        if w is None:
+            kept.append(c)
+        elif why is None:
+            why = w
+    if why and what:
+        n = min(len(cands), cap) - len(kept)
+        print(f"    left out: {n} {what} in round {len(graphs)}, which the earlier rounds don't allow (the first:"
+              f" {why})")
+    return kept
+
+
 def solve_declarations(cls_name, cls, graphs, named, target, structure, exhaustive, groups=None):
-    """Search the declaration orders of the named locals of one class with the colouring replay (mwcc_colouring)."""
+    """Search the declaration orders of the named locals of one class with the colouring replay (mwcc_colouring).
+    With several colouring rounds it searches the last, and keeps the orders that leave the earlier rounds' spill
+    sets as they are."""
     print(f"\n  declaration order search ({cls_name}):")
     if not graphs:
         print("    skipped: the report has no spill costs: the explain compiler predates the search, run"
               " `mwcc_explain.py --build`")
         return None
-    if len(graphs) != 1:
-        print(f"    skipped: {len(graphs)} colouring rounds (the compiler spilled), which the replay can't predict")
-        return None
-    g = graphs[0]
-    bad = mwcc_colouring.check_replay(g)
+    g = graphs[-1]
+    bad = mwcc_colouring.check_rounds(graphs)
     if bad:
         print(f"    skipped: {bad}")
         return None
+    if len(graphs) > 1:
+        print(f"    the compiler spilled: the replay reproduces all {len(graphs)} colouring rounds; this searches the"
+              " last, and keeps an order only if every earlier round spills the same values with it")
     if len(named) < 2:
         print("    skipped: fewer than two named locals in registers")
         return "none"
@@ -486,8 +540,13 @@ def solve_declarations(cls_name, cls, graphs, named, target, structure, exhausti
            f"a beam search over moved declarations, of {res['space']}; --exhaustive tries all up to 10! orders")
     print(f"    tried {res['tried']} orders, each local moving only among its block's declarations ({how});"
           " predicted by replaying the colouring, not by compiling")
-    if res["matches"]:
-        m = res["matches"]
+    numbers = sorted(res["current_order"], reverse=True)
+
+    def renamed(o):
+        return {"ren": mwcc_colouring.renaming(numbers, o)}
+
+    m = spill_filter(graphs, res["matches"], renamed, "orders that give every register")
+    if m:
         print(f"    {len(m)} orders give every register; the closest to the current one moves {moved(m[0])}:")
         print(f"      {show(m[0])}")
         cons = mwcc_colouring.common_constraints(m)
@@ -497,20 +556,27 @@ def solve_declarations(cls_name, cls, graphs, named, target, structure, exhausti
             print(f"    every one of them declares {text}{more}")
         print("    compile it to check: the prediction assumes nothing before colouring depends on the order")
         return "fixed"
+    if not res["best"]:     # every order that gives every register changes a spill set
+        print("    so no order that keeps the spill sets is known to give every register")
+        return "none"
     best = res["best"][0]
-    assign, _, _ = mwcc_colouring.simulate(g, mwcc_colouring.renaming(sorted(res["current_order"], reverse=True), best))
+    assign, _, _ = mwcc_colouring.simulate(g, mwcc_colouring.renaming(numbers, best))
     left = [v for v, r in target.items() if assign.get(v) != r]
     print(f"    no order gives every register: the best get {res['best_score']} of {res['total']}, e.g. (moves"
           f" {moved(best)}):")
     print(f"      {show(best)}")
+    why = mwcc_colouring.spill_change(graphs, renamed(best)["ren"])
+    if why:
+        print(f"    (but {why})")
     lst = ", ".join(f"{cls_name}{v} [{cls['graph'].get(v, ('?',))[0]}] {cls_name}{assign.get(v)}->"
                     f"{cls_name}{target[v]}" for v in left[:8])
     print(f"    still wrong with it: {lst}{' ...' if len(left) > 8 else ''}")
     if blocks > 1:
         free = mwcc_colouring.solve(g, named, target, max_exhaustive=limit)
-        if free["matches"]:
-            o = free["matches"][0]
-            print(f"    across blocks, {len(free['matches'])} orders would give every register, e.g. (moves {moved(o)}):")
+        fm = spill_filter(graphs, free["matches"], renamed, None)
+        if fm:
+            o = fm[0]
+            print(f"    across blocks, {len(fm)} orders would give every register, e.g. (moves {moved(o)}):")
             print(f"      {show(o)}")
             print("    a local would need a number among another block's: declared in that block, if its uses allow,"
                   " or a variable the compiler numbers there")
@@ -571,8 +637,9 @@ EDIT_HINTS = {
 }
 
 
-def solve_graph_edits(cls_name, g, target, defs, def_lines, kinds):
+def solve_graph_edits(cls_name, graphs, target, defs, def_lines, kinds):
     """mwcc-tools' single graph edits (trace.search's first step): each one tried alone on the replay."""
+    g = graphs[-1]
     target = {v: r for v, r in target.items() if v in g.nodes}
     base = mwcc_colouring.wrong_with(g, target)
     if not base:
@@ -585,6 +652,9 @@ def solve_graph_edits(cls_name, g, target, defs, def_lines, kinds):
         more = [k for k in mwcc_colouring.KINDS if k not in kinds]
         if more:
             print(f"    --edits {','.join(mwcc_colouring.KINDS)} also tries {', '.join(more)}")
+        return
+    found = spill_filter(graphs, found, lambda ew: {"edits": [ew[0]]}, "of these edits")
+    if not found:
         return
     exact = [ew for ew in found if not ew[1]]
     shown = exact[:6] if exact else found[:6]
@@ -602,12 +672,16 @@ def solve_graph_edits(cls_name, g, target, defs, def_lines, kinds):
           " does it and compile it")
 
 
-def solve_anneal(cls_name, g, target, numbers, defs, def_lines, kinds, iterations, seed):
+def solve_anneal(cls_name, graphs, target, numbers, defs, def_lines, kinds, iterations, seed):
     """mwcc-tools' trace.search: a renumbering and graph edits together, by simulated annealing. The parameters keep
-    their numbers: the source can't create them at another time."""
+    their numbers: the source can't create them at another time; nor can the spill temporaries of a class that
+    spilled."""
     import time
+    g = graphs[-1]
     target = {v: r for v, r in target.items() if v in g.nodes}
     params = {v for kind, c, v, n in numbers if kind == "param" and c == cls_name}
+    if len(graphs) > 1:
+        params |= set(range(graphs[0].count, g.count))
     t0 = time.time()
     try:
         res = mwcc_colouring.anneal_search(g, target, kinds, iterations=iterations, seed=seed, fixed=params)
@@ -635,7 +709,11 @@ def solve_anneal(cls_name, g, target, numbers, defs, def_lines, kinds, iteration
             print(f"      {mwcc_colouring.show_edit(e, cls_name)}: {EDIT_HINTS[key]}")
         print(f"      --replay \"{'; '.join(mwcc_colouring.show_edit(e, cls_name) for e in edits)}\"")
 
-    if res["exact"]:
+    exact = spill_filter(graphs, res["exact"], lambda ce: {"edits": ce[1]}, "of the solutions")
+    if res["exact"] and not exact:
+        print("    so none is a prediction here")
+    elif exact:
+        res["exact"] = exact
         print(f"    {len(res['exact'])} give every register; the smallest change first:")
         for k, (cost, edits) in enumerate(res["exact"][:3], 1):
             moves = sum(1 for e in edits if e[0] == "move")
@@ -650,11 +728,16 @@ def solve_anneal(cls_name, g, target, numbers, defs, def_lines, kinds, iteration
               + (":" if edits else " (no change)"))
         if edits:
             show(edits)
+            why = mwcc_colouring.spill_change(graphs, edits=edits)
+            if why:
+                print(f"      (but {why})")
         print("    try another --seed, more --anneal iterations, or --edits with neighbours,link")
 
 
-def replay_edits(cls_name, g, target, edits, defs, def_lines):
-    """mwcc-tools' trace.replay: the registers that the edits change, and how many stay wrong."""
+def replay_edits(cls_name, graphs, target, edits, defs, def_lines):
+    """mwcc-tools' trace.replay: the registers that the edits change, and how many stay wrong. With several colouring
+    rounds it replays the last, after checking that the edits leave the earlier rounds' spill sets as they are."""
+    g = graphs[-1]
     target = {v: r for v, r in target.items() if v in g.nodes}
     print(f"\n  replay ({cls_name}): {'; '.join(mwcc_colouring.show_edit(e, cls_name) for e in edits)}")
     try:
@@ -667,6 +750,12 @@ def replay_edits(cls_name, g, target, edits, defs, def_lines):
     if spilled:
         print(f"    a node spills ({cls_name}{spilled[0]}): the replay can't predict that")
         return
+    why = mwcc_colouring.spill_change(graphs, edits=edits)
+    if why:
+        print(f"    no prediction: {why}")
+        return
+    if len(graphs) > 1:
+        print(f"    (round {len(graphs)} of {len(graphs)}; the earlier rounds spill the same values with these edits)")
     dropped = {e[1] for e in edits if e[0] == "drop"}
     w0 = [v for v, r in target.items() if before.get(v) != r]
     w1 = [v for v, r in target.items() if v not in dropped and after.get(v) != r]
@@ -680,8 +769,10 @@ def replay_edits(cls_name, g, target, edits, defs, def_lines):
                   f"{cls_name}{after.get(v)}{want}{mark}")
 
 
-def solve_creation_order(cls_name, cls, g, target, numbers, defs, def_lines):
-    """When no declaration order works: which single value, numbered elsewhere, gives every register."""
+def solve_creation_order(cls_name, cls, graphs, target, numbers, defs, def_lines):
+    """When no declaration order works: which single value, numbered elsewhere, gives every register. With several
+    colouring rounds, on the last, keeping the places where the earlier rounds spill the same values."""
+    g = graphs[-1]
     target = {v: r for v, r in target.items() if v in g.nodes}
     base = mwcc_colouring.simulate(g)[0]
     wrong = [v for v, r in target.items() if base.get(v) != r]
@@ -690,19 +781,40 @@ def solve_creation_order(cls_name, cls, g, target, numbers, defs, def_lines):
     params = {v for kind, c, v, n in numbers if kind == "param" and c == cls_name}
     local_nums = sorted(v for kind, c, v, n in numbers if kind == "local" and c == cls_name)
     last_local = local_nums[-1] if local_nums else max(params | {31})
+    temps = set(range(graphs[0].count, g.count)) if len(graphs) > 1 else set()   # numbered by the spill code
     print(f"\n  creation order search ({cls_name}): one value numbered elsewhere, as if the original created it at"
           " another time:")
     # Bound the run time on long functions: the values coloured first matter most, and they are tried first.
     order = {v: i for i, v in enumerate(mwcc_colouring.simulate(g)[1])}
-    wrong = sorted((v for v in wrong if v not in params), key=lambda v: order.get(v, 1 << 30))
+    wrong = sorted((v for v in wrong if v not in params | temps), key=lambda v: order.get(v, 1 << 30))
+    if not wrong and temps and len(g.nodes) > 120:
+        print("    skipped: every wrong value is a parameter or a spill temporary, which the source can't create at"
+              " another time (the annealing search moves the values around them)")
+        return
     if len(wrong) * len(g.nodes) > 6000:
         keep = max(1, 6000 // max(1, len(g.nodes)))
         print(f"    ({len(wrong)} values are wrong: trying the {keep} coloured first)")
         wrong = wrong[:keep]
     res = mwcc_colouring.creation_search(g, target, wrong)
     if not any(valid for valid, _, _ in res.values()) and len(g.nodes) <= 120:
-        rest = [v for v in g.nodes if v >= 32 and v not in params and v not in res]
+        rest = [v for v in g.nodes if v >= 32 and v not in params | temps and v not in res]
         res.update(mwcc_colouring.creation_search(g, target, rest))
+    if temps:
+        lost = 0
+        why = None
+        for v, (valid, best, best_k) in res.items():
+            kept = []
+            for k in valid:
+                w = mwcc_colouring.spill_change(graphs, mwcc_colouring.move_renaming(g.count, v, k))
+                if w is None:
+                    kept.append(k)
+                else:
+                    why = why or w
+            lost += bool(valid) and not kept
+            res[v] = (kept, best, best_k)
+        if lost:
+            print(f"    left out: {lost} value{'s' if lost > 1 else ''} that would give every register in round"
+                  f" {len(graphs)} only where the earlier rounds don't allow it (the first: {why})")
 
     def name(x):
         return g.nodes[x][0] if x in g.nodes else "?"
@@ -732,8 +844,9 @@ def solve_creation_order(cls_name, cls, g, target, numbers, defs, def_lines):
     options.sort()
     if not options:
         swaps = mwcc_colouring.swap_search(g, target, [v for v in wrong if v not in params])
-        pairs = sorted({tuple(sorted((a, b))) for a, bs in swaps.items() for b in bs if b not in params},
+        pairs = sorted({tuple(sorted((a, b))) for a, bs in swaps.items() for b in bs if b not in params | temps},
                        key=lambda ab: sum(1 for x in range(ab[0], ab[1]) if x in g.nodes))
+        pairs = spill_filter(graphs, pairs, lambda ab: {"ren": {ab[0]: ab[1], ab[1]: ab[0]}}, "exchanges")
         if pairs:
             print(f"    no single value moved does, but exchanging the numbers of two values does ({len(pairs)} pairs),"
                   " the closest first:")
@@ -1266,6 +1379,9 @@ def main():
     votes = collections.defaultdict(collections.Counter)  # (class, virtual register) -> the original's registers
     replays = mwcc_colouring.rounds(sections)
     coloured = {c: gs[-1].actual for c, gs in replays.items()}   # the compiler's colour of each virtual register
+    pre, added, temp_of = last_round_registers(sections, pre, replays)
+    for (c, t), v in temp_of.items():
+        defs.setdefault((c, t), f"(spill code for {c}{v})")
     structure = 0
     for tag, a, b, c, d in pair(orig_i, ours_i, targets=(label_targets(orig), label_targets(ours))):
         if tag != "equal":
@@ -1277,6 +1393,11 @@ def main():
                 continue
             pid = final[c + k][0]
             p_regs = pre.get(pid)
+            if p_regs is None and pid in added:     # a spill load or store: one class's registers are known
+                ac, nums = added[pid]
+                if sum(1 for uc, _ in u_regs if uc == ac) == len(nums):
+                    it = iter(nums)
+                    p_regs = [(uc, next(it)) if uc == ac else (uc, un) for uc, un in u_regs]
             if p_regs is None or len(p_regs) != len(u_regs):
                 continue
             for (oc, on), (uc, un), (pc, pn) in zip(o_regs, u_regs, p_regs):
@@ -1295,8 +1416,8 @@ def main():
     numbers = mwcc_colouring.register_numbers(sections)
     hows = {}
     for cls_name, gs in replays.items():
-        if len(gs) == 1 and not mwcc_colouring.check_replay(gs[0]):
-            hows[cls_name] = mwcc_colouring.simulate(gs[0], explain=True)[2]
+        if not mwcc_colouring.check_rounds(gs):
+            hows[cls_name] = mwcc_colouring.simulate(gs[-1], explain=True)[2]
 
     origins = object_origins(sections)
     print(f"structure: {structure} lines differ with registers and symbols masked (--diff shows their source lines)")
@@ -1307,8 +1428,12 @@ def main():
         cls = info[cls_name]
         print(f"\n{label}: virtual registers in other registers than the original's")
         print(f"  {cls['window'].split(': ', 1)[1]}" if ": " in cls["window"] else "")
+        gs = replays.get(cls_name, [])
+        spilled = {v for g in gs[:-1] for v, c in g.actual.items() if c is None and v in g.nodes}
         if cls["rounds"] > 1:
-            print(f"  ({cls['rounds']} colouring rounds: the compiler spilled)")
+            print(f"  ({cls['rounds']} colouring rounds: the compiler spilled {len(spilled)} values; the colouring"
+                  " order and the registers below are the last round's" +
+                  (f", which has {gs[-1].colours} colours)" if gs else ")"))
         order = {v: i + 1 for i, v in enumerate(cls["order"])}
         how = hows.get(cls_name, {})
         for v, c in sorted(rows, key=lambda r: order.get(r[0], 9999)):
@@ -1332,30 +1457,30 @@ def main():
             for v, n in named:
                 rv = root(cls, v)
                 ours = cls["pick"].get(rv, "").rsplit("-> ", 1)[-1].split(" ")[0] if rv in cls["pick"] else "-"
+                if rv in spilled:
+                    ours = "spill"
                 orig = f"{cls_name}{target[rv]}" if rv in target else "?"
                 where = f"#{order[rv]}" if rv in order else "-"
                 mark = "" if ours == orig or orig == "?" else "   <- differs"
                 print(f"    {cls_name}{v:<4} {n:<20} coloured {where:<5} {how.get(rv, ''):<40} ours {ours:<4}"
                       f" original {orig}{mark}")
         if replay and replay[0] == cls_name:
-            gs = replays.get(cls_name, [])
-            if len(gs) != 1 or mwcc_colouring.check_replay(gs[0]):
-                print(f"\n  replay ({cls_name}): skipped, the replay doesn't reproduce this colouring (a spill, or"
-                      " an old explain compiler)")
+            bad = mwcc_colouring.check_rounds(gs) if gs else "an old explain compiler"
+            if bad:
+                print(f"\n  replay ({cls_name}): skipped, the replay doesn't reproduce this colouring ({bad})")
             else:
-                replay_edits(cls_name, gs[0], target, replay[1], defs, def_lines)
+                replay_edits(cls_name, gs, target, replay[1], defs, def_lines)
             replay = None
             continue
         if "--no-solve" not in flags:
-            verdict = solve_declarations(cls_name, cls, replays.get(cls_name, []), named, target, structure,
+            verdict = solve_declarations(cls_name, cls, gs, named, target, structure,
                                          "--exhaustive" in flags, source_blocks(unit, fn, named))
             if verdict == "none":
-                g = replays[cls_name][0]
-                solve_force(cls_name, g, target)
-                solve_creation_order(cls_name, cls, g, target, numbers, defs, def_lines)
-                solve_graph_edits(cls_name, g, target, defs, def_lines, kinds)
+                solve_force(cls_name, gs[-1], target)
+                solve_creation_order(cls_name, cls, gs, target, numbers, defs, def_lines)
+                solve_graph_edits(cls_name, gs, target, defs, def_lines, kinds)
                 if anneal:
-                    solve_anneal(cls_name, g, target, numbers, defs, def_lines, kinds, anneal, seed)
+                    solve_anneal(cls_name, gs, target, numbers, defs, def_lines, kinds, anneal, seed)
     if replay:
         print(f"\nreplay: no {replay[0]} register differs from the original's in this function")
     if fixed:

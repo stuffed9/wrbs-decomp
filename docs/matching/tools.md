@@ -162,7 +162,9 @@ Reading it:
   `mwcc_colouring.py` has no command line: import it in a script to replay a report's graphs (`rounds`, `simulate`) with other numbers or with graph edits (`simulate(g, edits=...)`).
   The replay reproduces the compiler on every colouring round of every unit, and its predictions held on all 32 orders compiled to check it, but compile the order it proposes before you keep it.
   It moves each local only among the declarations of its own block, read from the source; if the source's declarations can't be matched to the locals, it says so and lets every local move anywhere.
-  It is skipped when the compiler spilled (more than one colouring round).
+- When the compiler spilled (several colouring rounds), the summary, the searches and `--replay` work on the last round, which the replay reproduces too.
+  A candidate counts only if every earlier round, renumbered or edited the same way, spills the same values (`spill_change` in `mwcc_colouring.py`): other spilled values mean other spill code and another last-round graph, so the output says how many candidates it left out and why, instead of predicting their registers.
+  The wrong registers of spill temporaries are listed too, as `(spill code for r60)`; the creation order search doesn't move them, since the spill code numbers them after every other value.
 - When no declaration order works, the creation order search names the one value that, numbered elsewhere, would give every register: temporaries are numbered in the order the compiler creates them, so it says which value the original created earlier or later ("created after X and before Y"), or kept in a named local, or computed as an expression instead of a named local.
   When no single value does, it tries exchanging two values' numbers; a named local and a temp exchanged mean the original had the local's value as an expression and the temp's in a local.
   It is a lead, not a prediction like the declaration order search: the rewrite that creates the values in that order can change the code too.
@@ -321,7 +323,7 @@ Reading the output, in its order:
      - the block holds code hoisted out of loops, a loop that the compiler unrolled, statements of different branches or loop bodies, or statements generated in another order than the source's.
        Its input order then follows the IR, not the statements, and a statement order can't express it.
      - the model can't follow the original's order (a `NOT READY` pick in the detail), and no order tried gives it.
-     - only the registers differ and they can't be predicted (spill code, temporaries not numbered in statement order).
+     - only the registers differ and they can't be predicted (temporaries not numbered in statement order, an instruction whose spilled operands don't line up).
      - the block holds one statement: only its operands' order can change.
    "In the model" means a candidate: `--compile K` gives the real counts.
    The verdict also says how the order works: through the first run's order, or with that order unchanged, through the temporaries that it renumbers and the registers the colouring then gives.
@@ -365,7 +367,9 @@ Limits:
 - On BuildRegularPose the predicted block (instructions and registers) was the compiler's for every order compiled: 30 of 30 random orders before the call (35a6dec^), 30 of 30 after it, 30 of 30 of the hips.
 - The model doesn't see what a new order changes before code generation, so it leaves those orders out: a value that another statement would compute first (a common subexpression that moves: the model allows 2 of the 720 orders of the hips' bases and offsets that a brute force compiled), and a load moved across a store through another pointer, which changes what the IR optimizer reuses.
   Search those by compiling (with the model's best as the starting point).
-- No register prediction when a class needed more than one colouring round (spill code), when the block's temporaries aren't numbered in statement order, or when a pass after colouring rewrote an instruction's registers (`mr` into `addi`): the search then scores with our registers or the original's, and says whose.
+- No register prediction when the block's temporaries aren't numbered in statement order, or when a pass after colouring rewrote an instruction's registers (`mr` into `addi`): the search then scores with our registers or the original's, and says whose.
+- Where a class spilled, the header says `round 2 replay EXACT` and the registers come from the last colouring round, with the spill code's operands as that round numbers them; an order is predicted only if it keeps the first run's order and every earlier round's spill set, and the others are scored with ours (following a changed first-run order through the spill rounds would need each earlier round's graph rebuilt, its spill code placed again and the spill temporaries renumbered).
+  `--verify` then compiles only the predicted orders: 3 of 6, 1 of 7 and 1 of 1 matched on three spilling blocks (WavePatch_ComputeWaterReflectionTexCoords B30, WavePatch_ComputeRefractionTexCoordsAndTangents B16, main B33), and the misses checked were orders that the model renumbers otherwise than the compiler (temporaries numbered below a value that an earlier block defines, two kept IR values), not the spill rounds.
 - The second run is reconstructed only for the block it explains; an order can change the registers of other blocks too, which the score doesn't count (the function's count from `--compile` does).
 - `--compile` and `--verify` rewrite only runs of simple statements.
 - The block-shape check reads braces and keywords, not C: a macro that expands to several statements or an unusual layout can make it refuse a block, or accept one it shouldn't.
