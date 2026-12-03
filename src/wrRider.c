@@ -686,7 +686,9 @@ void UpdateRiderSwayAndLeanMaybe(s32 playerId) {
 // where it is defined even when every call is inlined (the linker strips the copy), and the original's 0.01f
 // is here in .sdata2, between UpdateRiderSwayAndLeanMaybe's constants and SolveHandlebarPoleJointsMaybe's.
 static void RaiseCrouchDip(JetSki* jetSki) {
-    // TODO: an assignment in a ternary; as two statements the sum is stored and loaded again (4 lines)
+    // TODO: an assignment in a ternary. The original compares the sum in its register and loads the field again in
+    // the other arm, which only the sum as the test gives (NST tests compound assignments in UpdateBreakables too).
+    // Two statements, an if, a comma, a macro or an inline MinF: 4 to 44 lines.
     jetSki->crouchDipFactor = (jetSki->crouchDipFactor += 0.01f) > 1.0f ? 1.0f : jetSki->crouchDipFactor;
 }
 

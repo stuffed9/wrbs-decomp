@@ -17,7 +17,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 ## Indexed or walked
 
 - **A struct pointer that the original builds with `addi` right before the loop, where ours gets `addi r0; mr`, can be `p = &Array[i];` at the top of the body, or `Array[i].field` with no pointer.**
-  The `mr` is the copy into a named pointer in its first live range, which never coalesces (see [register-allocation.md](register-allocation.md)); the strength-reduced pointer is a temp.
+  The `mr` is the copy into a named pointer in its first live range, which never coalesces (see [copies-and-coalescing.md](copies-and-coalescing.md)); the strength-reduced pointer is a temp.
   This is the most common loop fix: `zone = &WaveZones[i];` instead of `zone = WaveZones; ... zone++` matched LinkBreakablesToWaveZones and gave the original's frame, 8 bytes bigger; the same change matched UpdateCourseOutBuoys, PrepareCourseOutBuoys, CollideHullWithAnimalPrisms, CheckPlayerTurboRings and three loops over `Animals` in wrAnimal (PrepareAnimalsForRender, DrawAnimals, DrawAnimalReflections), and `JetSkis[i].requestedAnimMaybe = ...;` matched PickFinishOrRetireAnimMaybe.
   The 8 bytes it adds to the frame can be a pad you already have: TriggerRivalBumpDodgeMaybe had a `u8 _[8]` that had to go.
   It is not always the whole fix: PrepareBuoys matched only with `TrackBuoyArray[i].field` and no pointer (its frame then 8 bytes short until an unused `Buoy* buoy` was declared), and PrepareBreakables also needed `PAD_STACK(4)` and `Camera* cam = &Cameras[PlayerWindowToRender];` as an initializer.

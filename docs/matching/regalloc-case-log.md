@@ -1,7 +1,7 @@
 # Register allocation: case log
 
 Cases from single functions, grouped by the source change that fixed them, each with one example.
-Read [register-allocation.md](register-allocation.md) first: it has the method, how MWCC colours registers, and declaration order.
+Read [register-allocation.md](register-allocation.md) first: it has the method, how MWCC colours registers, and declaration order; copies that stay or go are in [copies-and-coalescing.md](copies-and-coalescing.md).
 Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
 
 Sections, in the order to try them:

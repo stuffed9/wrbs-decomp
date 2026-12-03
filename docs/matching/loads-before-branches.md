@@ -29,7 +29,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **The outer index of `Table[a][cond ? x : y]` loaded among the ternary's tests, before its branch, is a local assigned before the statement.**
   MWCC lowers a ternary inside an expression to statements ahead of the rest of the expression, so an index written in place loads after the ternary.
   Seen here: `s32 skeleton = JetSkis[playerId].e00_...;` with `RIDER_ANIM_LAST_FRAME(skeleton, jetSki->anim)` (UpdateRiderJointSpringsMaybe).
-  `jetSki->e00_...` there read `jetSki` twice in the first block, which stopped its expression propagation ([register-allocation.md](register-allocation.md)), so the ternary's test load of `jetSki->anim` was CSE'd with every later one.
+  `jetSki->e00_...` there read `jetSki` twice in the first block, which stopped its expression propagation ([copies-and-coalescing.md](copies-and-coalescing.md)), so the ternary's test load of `jetSki->anim` was CSE'd with every later one.
 
 ## Before a call
 
