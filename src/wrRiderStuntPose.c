@@ -33,23 +33,25 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
 
 // The standing stunt: the pelvis leans with the side slip and keeps less of its height along the jetski's up
 // direction with the vertical sway, then the legs and arms are solved again.
-// TODO: nonmatching, about 150 wrong lines: the pelvis block at the top is scheduled and coloured differently
-// (the original keeps oldX, the position and the up direction in f27-f31), and track takes a saved GPR above
-// slot and frame (r26) where the original gives it r20, which shifts slot and frame down by one.
-// No declaration position of track or i changes that, nor a numTracks local, nor the arrays declared last;
-// reusing playerId for track gives the original's slot and frame registers (152 to 118), but isn't plausible.
-// Replaying the colouring: track has 30 neighbours (29 colours), so it leaves in the second simplify pass and is
-// coloured before slot and frame; numbered after the loop's CSE temps (`--replay "move r42 after r67"`) it
-// leaves in the first pass and slot and frame get their registers (nextFrame then shifts). As a later web of
-// track itself (`track = BONE_ABDOMEN;` for the first abdomen block) it is numbered among the first temps and
-// stays in the second pass (152 to 185); a later web of anim, or of an s32 eventFrame, is worse too.
+// TODO: nonmatching, about 150 wrong lines (33 with registers masked), registers only: with the original's
+// registers, the scheduler gives the pelvis block the original's order (`mwcc_sched.py`). The original keeps oldX,
+// the position and the up direction in f27-f31 and gives lean and k volatile registers (f10, f6), where ours
+// gives them f31 and f26; locals for the position, lean and k inline, k as a later web of t, offX/offY/offZ
+// locals as in LeanRiderPoseBySlipMaybe, or a Vec for oldX/oldY/oldZ, dx/dy/dz or moveX/moveY/moveZ didn't fix it.
+// GPRs: track takes a saved GPR above slot and frame (r26) where the original gives it r20, which shifts slot
+// and frame down by one. Track has 30 neighbours (29 colours), so it leaves in the second simplify pass.
+// Replaying the colouring, track gets r20 when it is numbered after the later webs of animFrame and before the
+// CSE temps, and doesn't interfere with the CSE of animData->tracks[track] (`--replay "move <track> after
+// <second animFrame web>; unlink <track> <tracks[track]>"`), with i declared between jetSki and skeleton.
+// Diagnostic spellings that get close and aren't plausible: `s32 track[1]` (scalarized, so numbered after the CSE
+// temps: 152 to 94, and 83 with i declared after jetSki; track and track * 36 then swap r20 and r21, and the
+// arms' two RiderSkeletonDims pointers are off); a fabricated inline helper for the loop body with track as a
+// parameter (98, and 87 with i moved), which made LeanRiderPoseBySlipMaybe's copy of the same loop worse (68 to
+// 187). Reusing playerId or skeleton for track, trackIds[i] at each use (reloaded after each call, also with a
+// const array), an AnimTrack* local for animData->tracks[track] (propagated away), track as a later web from the
+// abdomen blocks (propagated away, or 176 with the structure changed) and an s32 eventFrame didn't help.
 // `mwcc_whatif.py`'s only IR reversal that helps, the event-frame row's address computed again at the end,
 // makes the structure worse (33 to 55 lines with registers masked); the original reuses it there as ours does.
-// trackIds[i] at each use instead of track fixes slot and frame too (146) but reloads it after each call.
-// In the pelvis block the original gives lean and k volatile registers (f10, f6) where ours gives them f31 and
-// f26; locals for the position, lean and k inline, or k as a later web of t didn't fix it.
-// The u8 _[16] is unexplained frame space between the declarations and trackIds: no scalar local declared
-// there fills any of it, and the inline fabsf doesn't change it.
 // `s16 nextFrame` scores better (141) only by adding two extsh that the original doesn't have.
 // `mwcc_whatif.py`: the original issues skeleton * 72 for the leg solve (mulli) before the 0.9 * sway - 0.9 of k,
 // and the load of oldY before jetSki->position.x (scheduler ties on dependent counts).
@@ -57,7 +59,8 @@ s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 track;
     s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
-    u8 _[16]; // TODO: unexplained frame space, like PAD_STACK
+    Vec pelvis; // the pelvis's new position
+    s32 numTracks;
     s32 trackIds[7] = { BONE_CHEST, BONE_NECK, BONE_HEAD, BONE_LEFT_UPPER_ARM, BONE_RIGHT_UPPER_ARM, BONE_LEFT_FOREARM, BONE_RIGHT_FOREARM };
     AnimData* animData = RiderAnimSets[skeleton][ANIM_STANDING];
     BoneFrame full;
@@ -78,9 +81,6 @@ s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     f32 oldY;
     f32 k;
     f32 lean;
-    f32 x;
-    f32 y;
-    f32 z;
     f32 moveX;
     f32 moveY;
     f32 moveZ;
@@ -97,18 +97,18 @@ s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     lean = jetSki->sideSlipMaybe * lbl_802BCC08[jetSki->character];
     k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *
         (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);
-    x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));
-    y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));
-    z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));
-    slot->bones[BONE_PELVIS].pos.x = x;
-    moveX = x - oldX;
-    moveY = y - oldY;
-    moveZ = z - oldZ;
-    slot->bones[BONE_PELVIS].pos.y = y;
-    slot->bones[BONE_PELVIS].pos.z = z;
-    slot->bones[BONE_ABDOMEN].pos.x = x;
-    slot->bones[BONE_ABDOMEN].pos.y = y;
-    slot->bones[BONE_ABDOMEN].pos.z = z;
+    pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));
+    pelvis.y = dy + (lean * jetSki->leftDir.y + (jetSki->position.y + k * jetSki->upDir.y));
+    pelvis.z = dz + (lean * jetSki->leftDir.z + (jetSki->position.z + k * jetSki->upDir.z));
+    slot->bones[BONE_PELVIS].pos.x = pelvis.x;
+    moveX = pelvis.x - oldX;
+    moveY = pelvis.y - oldY;
+    moveZ = pelvis.z - oldZ;
+    slot->bones[BONE_PELVIS].pos.y = pelvis.y;
+    slot->bones[BONE_PELVIS].pos.z = pelvis.z;
+    slot->bones[BONE_ABDOMEN].pos.x = pelvis.x;
+    slot->bones[BONE_ABDOMEN].pos.y = pelvis.y;
+    slot->bones[BONE_ABDOMEN].pos.z = pelvis.z;
     slot->bones[BONE_LEFT_THIGH].pos.x += moveX;
     slot->bones[BONE_LEFT_THIGH].pos.y += moveY;
     slot->bones[BONE_LEFT_THIGH].pos.z += moveZ;
@@ -152,7 +152,8 @@ s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     slot->bones[BONE_ABDOMEN].pos.x += moveX;
     slot->bones[BONE_ABDOMEN].pos.y += moveY;
     slot->bones[BONE_ABDOMEN].pos.z += moveZ;
-    for (i = 0; i < 5; i++) {
+    numTracks = 5;
+    for (i = 0; i < numTracks; i++) {
         track = trackIds[i];
         if (t <= 1.0f && animData->tracks[track] != NULL) {
             animFrame = &animData->tracks[track]->frames[frame];
