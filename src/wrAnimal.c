@@ -765,8 +765,13 @@ void RegisterAnimalOBBs(AnimalStruct* animal) {
 }
 
 // TODO: registers only: the original loads the type into r0 and AnimalDefinitions into r3 (RegisterAnimalOBBs,
-// written the same way, matches). Tried: no type local, s32 type, a def pointer, decl orders, rewrite_search
-// (only u16 type, which changes the lha).
+// written the same way, matches with the type in r3). Ours keeps animal->type in an IR CSE temp, which is always
+// coloured after the AnimalDefinitions load, so the original's type load must be a code generation temp made after
+// that load, yet its type * 56 is still reused after the stores. Tried: no type local (reloads the type), s32/int/
+// u32/enum/s8 type, type assigned in the index, before the outer if, at its declaration, the else branch first,
+// a def pointer, decl orders, mwcc_whatif (also --greedy: no decision helps), rewrite_search (only u16, which
+// changes the lha). Matches but invented: type read through one more copy (`t = animal->type; type = t;`, or a
+// one-use inline `GetAnimalType(animal)` returning animal->type).
 void RegisterAnimalPrisms(AnimalStruct* animal) {
     AnimalPrism* dst;
     AnimalPrism* src;
