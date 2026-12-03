@@ -267,7 +267,7 @@ static s16 ShownBuoyMisses[8]; // 0x1F0, updated when the marker's slide ends
 static s32 lbl_80633190[20]; // 0x200, TODO: placeholder
 static s16 lbl_806331E0[MAX_HUMAN_PLAYERS][5]; // 0x250
 static s32 lbl_80633208[10]; // 0x278, TODO: placeholder
-static s32 BuoyMissSlideFrames[MAX_HUMAN_PLAYERS]; // 0x2A0
+static int BuoyMissSlideFrames[MAX_HUMAN_PLAYERS]; // 0x2A0
 static s32 TurboPipsShown[MAX_HUMAN_PLAYERS]; // 0x2B0, up to 5
 static s32 BuoyMissSlideState[MAX_HUMAN_PLAYERS]; // 0x2C0
 static s32 HudDisplayedTurboMeter[8]; // 0x2D0
@@ -1596,17 +1596,10 @@ void DrawRetireHUD(s32 window) {
 
 // Draws the championship HUD of player `window`: the total time, the lap, the split popup, the buoy miss
 // markers, the rank grid and the rank, the turbo meter and the racers behind.
-// TODO: 3 lines, the same as DrawTimeAttackRaceHUD: the original indexes lbl_802E3794 with the
-// BuoyMissSlideFrames it loads for the `!= 0` check, ours with `frames`. Tried: rewrite_search, indexing
-// with `frames`, comparing the reload with 15, `(frames = ...) != 0`, `15 < frames`, `int` or `s16` `frames`,
-// an `int` array, the permuter (3 minutes, nothing better).
-// The IR optimizer reuses the load of `frames = ...` for the row index, where the original reloads it: the
-// original's store to BuoyMissSlideState between them must kill BuoyMissSlideFrames loads, as one object would
-// (a store written as `BuoyMissSlideFrames[window + 8] = 0` does it: 3 to 11, with the State address in r5 for
-// r4 and no `lfsu`), but InitRaceHudState addresses the two arrays as separate objects.
 void DrawChampionshipRaceHUD(s32 window) {
     RaceContext* ctx = &RaceContexts[window];
-    s32 frames;
+    int* slideFrames;
+    int frames;
     f32 markerX;
     f32 markerY;
     f32 markerW;
@@ -1695,20 +1688,21 @@ void DrawChampionshipRaceHUD(s32 window) {
             SmthStartBoostFloat[window] = -1.0f;
         }
     }
-    if (BuoyMissSlideFrames[window] != 0) {
+    slideFrames = &BuoyMissSlideFrames[window];
+    if (*slideFrames != 0) {
         if (TransitionStateMaybe == -1) {
-            BuoyMissSlideFrames[window]--;
+            (*slideFrames)--;
         }
-        frames = BuoyMissSlideFrames[window];
+        frames = *slideFrames;
         if (frames == 0) {
             BuoyMissSlideState[window] = 0;
         }
-        if (BuoyMissSlideState[window] == 2 && BuoyMissSlideFrames[window] != 0) {
+        if (BuoyMissSlideState[window] == 2 && *slideFrames != 0) {
             if (frames > 15) {
                 markerX = 192.0f;
                 markerY = 120.0f;
-                markerW = lbl_802E3794[BuoyMissSlideFrames[window] - 15][0];
-                markerH = lbl_802E3794[BuoyMissSlideFrames[window] - 15][1];
+                markerW = lbl_802E3794[*slideFrames - 15][0];
+                markerH = lbl_802E3794[*slideFrames - 15][1];
                 MessageSpritePtr->descriptor = 8;
                 DrawSpriteResizedCentered(MessageSpritePtr, markerX, markerY, markerW, markerH);
             } else {
@@ -1764,14 +1758,11 @@ void DrawChampionshipRaceHUD(s32 window) {
 
 // Draws the time attack HUD of player `window`: the lap and the total time, the lap times, the split, the buoy
 // miss markers and the turbo meter.
-// TODO: 3 lines: the original indexes lbl_802E3794 with the BuoyMissSlideFrames it loads for the `!= 0` check,
-// where ours reuses `frames` (as an index or not; without the `frames` local everything moves). Also tried: the
-// index in `i` (set before the row reads, or in the condition), and `i = BuoyMissSlideFrames[window]` (6 to 13).
-// See DrawChampionshipRaceHUD's TODO for why the IR reuses the load.
 void DrawTimeAttackRaceHUD(s32 window) {
     RaceContext* ctx;
     s32 i;
-    s32 frames;
+    int* slideFrames;
+    int frames;
     s16 markerX;
     s16 markerY;
     s16 markerW;
@@ -1835,20 +1826,21 @@ void DrawTimeAttackRaceHUD(s32 window) {
             SmthStartBoostFloat[window] = -1.0f;
         }
     }
-    if (BuoyMissSlideFrames[window] != 0) {
+    slideFrames = &BuoyMissSlideFrames[window];
+    if (*slideFrames != 0) {
         if (TransitionStateMaybe == -1) {
-            BuoyMissSlideFrames[window]--;
+            (*slideFrames)--;
         }
-        frames = BuoyMissSlideFrames[window];
+        frames = *slideFrames;
         if (frames == 0) {
             BuoyMissSlideState[window] = 0;
         }
-        if (BuoyMissSlideState[window] == 2 && BuoyMissSlideFrames[window] != 0) {
+        if (BuoyMissSlideState[window] == 2 && *slideFrames != 0) {
             if (frames > 15) {
                 markerX = 192;
                 markerY = 120;
-                markerW = lbl_802E3794[BuoyMissSlideFrames[window] - 15][0];
-                markerH = lbl_802E3794[BuoyMissSlideFrames[window] - 15][1];
+                markerW = lbl_802E3794[*slideFrames - 15][0];
+                markerH = lbl_802E3794[*slideFrames - 15][1];
                 MessageSpritePtr->descriptor = 8;
                 DrawSpriteResizedCentered(MessageSpritePtr, markerX, markerY, markerW, markerH);
             } else {
@@ -2680,7 +2672,8 @@ void DrawPlayerMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
     s32 yOffset;
     s32 sec;
     s32 frac;
-    s32 frames;
+    int* slideFrames;
+    int frames;
     s16 markerX;
     s16 markerY;
     s16 markerW;
@@ -2810,15 +2803,16 @@ void DrawPlayerMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
                JetSkis[player].turboMeter == 75 && 0.0f == SmthStartBoostFloat[player]) {
         SmthStartBoostFloat[player] = -1.0f;
     }
-    if (BuoyMissSlideFrames[player] != 0) {
+    slideFrames = &BuoyMissSlideFrames[player];
+    if (*slideFrames != 0) {
         if (TransitionStateMaybe == -1) {
-            BuoyMissSlideFrames[player]--;
+            (*slideFrames)--;
         }
-        frames = BuoyMissSlideFrames[player];
+        frames = *slideFrames;
         if (frames == 0) {
             BuoyMissSlideState[player] = 0;
         }
-        if (BuoyMissSlideState[player] == 2 && BuoyMissSlideFrames[player] != 0) {
+        if (BuoyMissSlideState[player] == 2 && *slideFrames != 0) {
             if (frames > 15) {
                 if (NumHumanPlayers == 2) {
                     markerX = 253;

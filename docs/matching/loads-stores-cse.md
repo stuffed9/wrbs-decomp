@@ -33,7 +33,6 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   A store to a plain local does not.
   Use this to find where the original read a field again.
   Seen here: a table indexed by a global, read after `MessageSpritePtr->descriptor = 8;` as call arguments, reloaded the global; read into `f32` locals before that store, it reused the register of the earlier load like the original (DrawChampionshipRaceHUD).
-  Not solved: in DrawTimeAttackRaceHUD and DrawChampionshipRaceHUD, `BuoyMissSlideFrames[window]` is loaded again for an `if` after `frames` was tested, and the original indexes a table with that second load where ours reuses `frames`.
 - **The IR CSE drops a global's value only at a call or a store through a pointer** (`mark_dependent_exprs` in `IroCSE.c`), so a reload of a global where ours reuses it, with neither in between, has another cause.
   Not solved: main in wrMain.c; and without a reload, UpdateCameraShotsAndProjection and UpdateCameraMode13 (wrReplay.c), which `mwcc_whatif.py` matches only when some IR CSEs across an `if` are undone (their `TODO`s).
 - **An element tested in an `if` and used again first thing in its body, where ours loads it again after a struct copy to a stack temp, was tested bare: `if (table[i])`, not `if (table[i] != 0)`.**
@@ -50,6 +49,11 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   A store to a global can't change `Array[i].field`, but it may change `p->field`.
   Seen here: `qv = &AnimalQvStructArray[animalIdx]; scene = qv->scenePtr; CurTexPalette = qv->texPalette; CurScenePtr = qv->scenePtr;` loaded `scenePtr` again like the original (DrawAnimalModel).
   The same goes for a global array read through a pointer: `lwz r3, 0(r31)` with `&Global` in a saved register, again after each store to a scalar global, is `s32* buttons = ButtonDownBitfield;` with `*buttons & PAD_BUTTON_LEFT` (CourseSelectMultiplayerUpdate).
+- **Which earlier load the IR CSE reuses depends on the load's type, and a compare retypes it: `x != 0` on an `s32` (`long`) element loads it as an `int`.**
+  `IroUtil_LinearConstantTreesSame` in `refs/mwcc` compares types exactly, so `frames = Table[i]` (a `long` load) and `Table[i] != 0` (an `int` load) are two expressions, and a later `Table[i] - 15` index reuses the `long` one.
+  `mwcc_whatif.py` shows this as a CSE of the index that the original didn't make, and no single reversal helps when the original reused another load of the same value.
+  Seen here: `slideFrames = &BuoyMissSlideFrames[window];` before the block, with the array, the pointer and `frames` all `int`: the store to `BuoyMissSlideState` then kills the loads through the pointer, the `*slideFrames != 0` after it loads again, and the index reuses that load like the original (DrawChampionshipRaceHUD, DrawTimeAttackRaceHUD, DrawPlayerMultiplayerHUD).
+  With `s32` types the index reused `frames`; with `int` types and no pointer all three loads merged; an `s32*` pointer left the index on its own load (11 lines).
 - **A global index reloaded after a float store into a struct array, where ours keeps it, is a store through a cast pointer.**
   A store through `(f32*)` may alias anything.
   Seen here: `((f32*)CurrentShots[PlayerWindowToRender].nextShots)[0] = ...` reloads `PlayerWindowToRender` and rebuilds `Cameras[...]` like the original; the same store to an `f32` member of an anonymous union didn't (UpdateCameraMode12).
