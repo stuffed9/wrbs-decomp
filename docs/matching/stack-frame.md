@@ -41,7 +41,7 @@ Compare local offsets from the **top** of the frame, not from `r1`.
    Where it has to go first, declare `u8 _[n];` as the first local (DrawPtclObj).
    Give each `u8 _[n];` a `// TODO: unexplained frame space, like PAD_STACK` on its line, so it reads as unknown like `PAD_STACK` does.
    `PAD_STACK` is a block, so its array goes after the locals of the blocks before it: at the end of the function body it goes under the block locals of every macro or loop, where after the declarations it goes over them.
-   Seen here: BuildRegularPose's unknown 0x20 bytes are at the bottom of the original's frame, and `PAD_STACK(0x20)` after the declarations left the six `BLEND_KEY_POSES_YAW` blocks' `BoneFrame`s 0x20 too low (313 masked wrong lines), at the end of the function it put them in place (289).
+   Seen here: BuildRegularPose's 0x20 bytes at the bottom of the original's frame (under the inline slots, where `PAD_STACK` can't go: they were two `return expr;` helpers, see "Return values" in [stack-frame-inlines.md](stack-frame-inlines.md)); `PAD_STACK(0x20)` after the declarations left the six `BLEND_KEY_POSES_YAW` blocks' `BoneFrame`s 0x20 too low (313 masked wrong lines), at the end of the function it put them in place (289) but not the inline slots under them.
    Both are placeholders that say "we don't know": find them with `grep -rn 'PAD_STACK\|u8 _\['`.
    Only name a local when there's a reason to think it existed, with `// unused, needed for the stack frame size`.
 
@@ -155,7 +155,5 @@ Each function's `TODO` lists what was tried.
 
 - **A frame 8 bytes short whose registers match, where every 4 bytes added back rotate the saved GPRs.**
   Seen here: PasswordEntryUpdate without its `DecodePassword` inline; `PAD_STACK(4)`, an unused local, a used local or a second inline all rotated r29-r31 (the inline that fixed it is in [stack-frame-inlines.md](stack-frame-inlines.md)).
-- **Unaccessed bytes below every inline slot, where ours has only the IR's temporaries for the results of `AbsF`, `fabs` and `fabsf`**: BuildRegularPose's 0x28 and probably SolveKneesMaybe's 0x18 (wrAnim, see its `TODO`), both with two or three `AbsF` calls.
-  Other bodies for `AbsF` (a named `s32` local for the bits, a pointer, `u32`) left them as they were.
 - NameEntryUpdate's last 0x14 bytes: `static inline` helpers for its two character conversions inlined with no change to the frame.
 - VerifyAndRepairCardSaveFile and UpdateRaceSfx, loop cases in [stack-frame-floats-loops.md](stack-frame-floats-loops.md).
