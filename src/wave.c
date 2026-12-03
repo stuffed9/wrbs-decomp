@@ -326,7 +326,9 @@ void InitOceanWaves(void) {
 // The loop variables are what the registers need: the row loop reuses the splash loop's counter for x, and the
 // column and row loops share i.
 // Tried in the row loop: prev++ or prev = cur++ or cur = prev + 1 for the steps, the steps in the for header,
-// cur from its own index, i * 64 for i << 6 (all worse); rewrite_search finds nothing.
+// cur from its own index, i * 64 for i << 6, a while loop, x from 0 or counting down, the macro's statements or
+// operands in another order, cell or no local for the wrap's cur (all the same or worse); rewrite_search finds nothing.
+// mwcc_explain: the original numbers that diff before the last copy's pointer step (prev = cur).
 void UpdateOceanRippleSim(void) {
     s32 i;
     s32 x;
@@ -1237,9 +1239,13 @@ void WaveGenInit(s32 course, s32 weather) {
     }
 }
 
-// TODO: registers differ (70 lines, 2 with registers masked): before colouring, the original schedules the `andc`
-// of lap before the `lis` of JetSkis in the zone loop's preheader (maxLap - 1 then stays in its own register), and
-// the load of cellAmplitudes before the load of cells; mwcc_whatif.py with both reversed still leaves 62 lines.
+// TODO: registers differ (45 lines, 2 with registers masked) in the zone loop's preheader and the three loops after
+// the wave pattern loop. Before colouring, the original schedules the `andc` of lap before the `lis` of JetSkis
+// (maxLap - 1 then stays in its own register): reversing that pick alone leaves 40 lines, all registers of the
+// column, row and damping loops (cell/cur/col's induction value in the column loop, row/cell in the damping loop).
+// mwcc_explain: no declaration order gives those, the graph differs; rewrite_search finds nothing. Tried in the
+// column loop: prev/cur or other pairs for cell/cur, cur set in the loop, cur from cells, both stepped, the steps in
+// the for header (all the same or worse).
 // `lap + 8` is written in both shifts: a lapBit local scheduled its `addi` elsewhere (163 lines instead of 83).
 // The 4 bytes of PAD_STACK are below vel (83 to 70, r1 offsets only).
 // A wave zone with flag 0x800 waits for a player to cross its trigger line, then runs one wave from it.
@@ -1247,8 +1253,9 @@ void WaveGenInit(s32 course, s32 weather) {
 void UpdateWaveZones(void) {
     s32 i;
     s32 j;
-    s32 row;
+    WaveCell* cell;
     s32 col;
+    s32 row;
     s32 maxLap;
     WaveZone* zone;
     JetSki* ski;
@@ -1265,7 +1272,6 @@ void UpdateWaveZones(void) {
     f32 target;
     s32* amp;
     s32* ph;
-    WaveCell* cell;
     WaveCell* prev;
     WaveCell* cur;
     s32 p;
@@ -2628,6 +2634,10 @@ s32 PollAsyncTexPaletteLoadsMaybe_80011350(void) {
 // *(data + ...) and a u16 width were not. No declaration order helps (mwcc_explain: the graph differs, several values
 // created in another order); locals for i / 32, i % 32, x, y or width / 8 were all worse, and every order of the
 // three index terms and of the multiply's operands compiles the same.
+// i in callee-saved r23 means the original coloured it late, among the unrolled body's temps (ours colours it fifth,
+// right after width, tmp, data and size). Also the same or worse: *(tmp + i), size > i, ++i, a u8 local for tmp[i],
+// a void* tmp, data fetched before width; rewrite_search only finds narrower or unsigned types for i, which change
+// the instructions.
 void WaveLinearizeTexData(GXTexObj* texObj) {
     s32 width;
     u8* tmp;
