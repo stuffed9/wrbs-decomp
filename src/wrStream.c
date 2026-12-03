@@ -428,33 +428,40 @@ static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) 
     s16 pred = header >> 4;
     s32 sample = AdpPredict(pred, hist->h1, hist->h2);
     s16 out;
+    s16 clamped;
 
     nibble = (s16)(nibble << 12) >> shift;
     sample = (nibble << 6) + sample;
-    out = (volume * AdpClampSample(sample)) >> 8;
+    clamped = AdpClampSample(sample);
+    out = (volume * clamped) >> 8;
     hist->h2 = hist->h1;
     hist->h1 = sample;
     return out;
 }
 
-// TODO: registers only (38 lines). The original colours the left channel's header value last (r18), so its
-// node had fewer neighbours than ours (31, it needs under 29 to be simplified in the first pass), then off before
-// count and frame before i; replaying the colouring (mwcc_colouring.py) shows no declaration order fixes it.
-// The extsb kept on the low nibble is a register effect: the peephole drops it when its result register is dead.
-// Tried: char/s8/u8/s16 header, s16/s32/s8 pred, the orders of shift and pred, the argument order, an out pointer,
-// a two-level helper per data byte, h1/h2 locals; for (off = 0, count = 0; ...) gets 37.
+// TODO: registers only (7 lines). Each header byte loads straight into header (lbz r18; extsb r18, r18) where
+// the original loads into r0 and sign-extends into header (lbz r0; extsb r18, r0), which also swaps r0 and r3
+// on the low nibble's load. Ours generates the load into the named local from the start (not a coalesce, so
+// mwcc_whatif finds nothing); an s8 header gets that load shape but colours the extended value too early (17+).
+// Tried for it: s8/u8/s16/u32 header, s8/char/s16 parameter, u8 frame with (s8) casts, (char), (s16) casts,
+// every declaration order, rewrite_search. Earlier: s16/s32/s8 pred, the orders of shift and pred, the argument
+// order, an out pointer, a two-level helper per data byte, h1/h2 locals, writing the helper out in the loop.
 // Decodes size bytes (32-byte frames of 28 stereo sample pairs) and returns the number of samples
 int AdpDecodeStereo(AdpHistory* hist, u8* src, int size, s16* outL, s16* outR, u8 volume) {
-    int count = 0;
     int off;
+    int count;
+    s8* frame;
     int i;
+    int header;
     s16 buf[28]; // unused, needed for the stack frame size (one frame's samples of a channel?)
 
-    for (off = 0; off < size; off += 32) {
-        s8* frame = (s8*)(src + off);
+    for (off = 0, count = 0; off < size; off += 32) {
+        frame = (s8*)(src + off);
         for (i = 0; i < 28; i++) {
-            outL[count] = AdpDecodeNibble(&hist[0], frame[0], frame[i + 4] & 0xF, volume);
-            outR[count] = AdpDecodeNibble(&hist[1], frame[1], frame[i + 4] >> 4, volume);
+            header = frame[0];
+            outL[count] = AdpDecodeNibble(&hist[0], header, frame[i + 4] & 0xF, volume);
+            header = frame[1];
+            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);
             count++;
         }
     }
