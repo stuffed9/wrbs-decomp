@@ -233,25 +233,24 @@ PoseSlot lbl_80690888 = { 20, lbl_805B0F20 };
 // The handstand: between its first and last event frames, the jetski's tracks are sampled, the elbows lean with
 // the side slip and the vertical sway, and the arms, the spine and the legs are solved again.
 // Then it blends in and out of the plain handstand pose.
-// TODO: nonmatching, about 350 wrong lines, mostly registers and the scheduling of the elbow block and the track
-// loops. The original colours the parameters first (frame r31, slot r30, playerId r29) and jetSki last (r22);
-// ours colours them in the other order. No declaration order changes that; animData as a re-read of
-// RiderAnimSets[skeleton][anim] moves slot and frame to r30/r31 but reloads it in the loops, where the original
-// keeps it in r23.
-// Replaying the GPR colouring (tools/mwcc_colouring.py) on our graph gives every saved register of the original
-// when jetSki is declared last (numbered below i) and playerId still has 29 neighbours after the first simplify
-// pass, as slot and frame do: then frame, slot and playerId are left for a third pass and take r31-r29.
-// slot and frame have two more neighbours, the results of the two SampleAnimFrameToPoseSlot calls at the end, so
-// the original's playerId seems live across those calls, though its asm doesn't read it after them.
-// A dead read of a table indexed by playerId at the end gives that (509 to 346 masked, the same 126 lines with
-// registers masked): the compiler computes liveness before it deletes dead instructions. The notes below predate it.
-// jetSki declared last alone: 509 to 531. JetSkis[playerId].character in the blend block gives the parameters
-// their registers but recomputes the jetski's address there (402, 117 masked). A one-use inline wrapper for the
-// handstand SampleAnimFrameToPoseSlot calls fixes slot and frame (509 to 384) and so does keeping any of several
-// copies (`mwcc_whatif.py` bcopy), but not playerId.
-// k is reused for the squared distance, and the elbow hint reads the bones through shoulder/elbow/hand: both
-// are needed for the original's reloads of the shoulder's y and z and its FPR count. shoulder/elbow/hand
-// declared between the
+// TODO: nonmatching, about 300 wrong lines (71 with registers masked): the scheduling of the left elbow block
+// (lines from dx to the store of y) and the registers of jetSki (r22 in the original), handstand, animData and
+// nextFrame. The elbow positions are stored in the statements that compute them: the original's first elbow block
+// ends after the store of y (its fsubs for ex comes after that store), and the compiler cuts a block only at a
+// statement start once it holds 100 instructions; as separate statements the cut fell before the store (334 and 96
+// masked with this declaration order). The f32 declaration order was found by search (346 to 301 masked).
+// The current statement order beat 2000 sampled orders of the block. `mwcc_whatif.py` still names a copy that the
+// original keeps, the hint's reuse of the shoulder's x loaded for dx (to 256 masked, structure unchanged), with no
+// spelling found. jetSki declared after animData and assigned first gives every GPR (284) but 80 masked: the
+// original computes jetSki straight into r22 and reads skeleton through it, and no placement found does both.
+// The original colours the parameters first (frame r31, slot r30, playerId r29) and jetSki last; the dead read of
+// a table indexed by playerId at the end keeps playerId live across the last calls as in the original (the
+// compiler computes liveness before it deletes dead instructions). JetSkis[playerId].character in the blend block
+// also gives the parameters their registers but recomputes the jetski's address there. A one-use inline wrapper
+// for the handstand SampleAnimFrameToPoseSlot calls fixes slot and frame but not playerId.
+// k is reused for the squared distance, and the elbow hint reads the bones through shoulder/elbow/hand: both are
+// needed for the original's reloads of the shoulder's y and z and its FPR count (the hint through an inline
+// helper with Vec pointers, as KneeOffset in wrAnim.c, is much worse). shoulder/elbow/hand declared between the
 // arrays give the original's 4-byte gap there.
 s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
@@ -274,25 +273,25 @@ s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
     f32 dy;
     f32 dz;
     f32 k;
-    f32 lean;
     f32 offX;
     f32 offY;
-    f32 offZ;
+    f32 ey;
+    f32 ez;
     f32 hint0x;
     f32 hint0y;
-    f32 hint0z;
-    f32 hint1x;
-    f32 hint1y;
-    f32 hint1z;
     f32 x;
     f32 y;
     f32 z;
     f32 ex;
-    f32 ey;
-    f32 ez;
+    f32 offZ;
+    f32 hint0z;
+    f32 hint1x;
+    f32 hint1z;
+    f32 hint1y;
     f32 scale;
     f32 moveX;
     f32 moveY;
+    f32 lean;
     f32 moveZ;
     s32 start;
     f32 range;
@@ -342,14 +341,11 @@ s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
     hint1x = slot->bones[BONE_RIGHT_FOREARM].pos.x - 0.5 * (slot->bones[BONE_RIGHT_UPPER_ARM].pos.x + slot->bones[BONE_RIGHT_HAND].pos.x);
     hint1y = slot->bones[BONE_RIGHT_FOREARM].pos.y - 0.5 * (slot->bones[BONE_RIGHT_UPPER_ARM].pos.y + slot->bones[BONE_RIGHT_HAND].pos.y);
     hint1z = slot->bones[BONE_RIGHT_FOREARM].pos.z - 0.5 * (slot->bones[BONE_RIGHT_UPPER_ARM].pos.z + slot->bones[BONE_RIGHT_HAND].pos.z);
-    x = offX + (jetSki->position.x + dx + k * jetSki->upDir.x);
-    slot->bones[BONE_LEFT_FOREARM].pos.x = x;
+    x = slot->bones[BONE_LEFT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * jetSki->upDir.x);
     ex = x - slot->bones[BONE_LEFT_HAND].pos.x;
-    y = offY + (jetSki->position.y + dy + k * jetSki->upDir.y);
-    slot->bones[BONE_LEFT_FOREARM].pos.y = y;
+    y = slot->bones[BONE_LEFT_FOREARM].pos.y = offY + (jetSki->position.y + dy + k * jetSki->upDir.y);
     ey = y - slot->bones[BONE_LEFT_HAND].pos.y;
-    z = offZ + (jetSki->position.z + dz + k * jetSki->upDir.z);
-    slot->bones[BONE_LEFT_FOREARM].pos.z = z;
+    z = slot->bones[BONE_LEFT_FOREARM].pos.z = offZ + (jetSki->position.z + dz + k * jetSki->upDir.z);
     ez = z - slot->bones[BONE_LEFT_HAND].pos.z;
     k = ex * ex + ey * ey + ez * ez;
     if (k > (DIMS.forearmLength + DIMS.upperArmLength) * (DIMS.forearmLength + DIMS.upperArmLength)) {
@@ -363,14 +359,11 @@ s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
     dy = slot->bones[BONE_RIGHT_UPPER_ARM].pos.y - jetSki->position.y;
     dz = slot->bones[BONE_RIGHT_UPPER_ARM].pos.z - jetSki->position.z;
     k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);
-    x = offX + (jetSki->position.x + dx + k * jetSki->upDir.x);
-    slot->bones[BONE_RIGHT_FOREARM].pos.x = x;
+    x = slot->bones[BONE_RIGHT_FOREARM].pos.x = offX + (jetSki->position.x + dx + k * jetSki->upDir.x);
     ex = x - slot->bones[BONE_RIGHT_HAND].pos.x;
-    y = offY + (jetSki->position.y + dy + k * jetSki->upDir.y);
-    slot->bones[BONE_RIGHT_FOREARM].pos.y = y;
+    y = slot->bones[BONE_RIGHT_FOREARM].pos.y = offY + (jetSki->position.y + dy + k * jetSki->upDir.y);
     ey = y - slot->bones[BONE_RIGHT_HAND].pos.y;
-    z = offZ + (jetSki->position.z + dz + k * jetSki->upDir.z);
-    slot->bones[BONE_RIGHT_FOREARM].pos.z = z;
+    z = slot->bones[BONE_RIGHT_FOREARM].pos.z = offZ + (jetSki->position.z + dz + k * jetSki->upDir.z);
     ez = z - slot->bones[BONE_RIGHT_HAND].pos.z;
     k = ex * ex + ey * ey + ez * ez;
     if (k > (DIMS.forearmLength + DIMS.upperArmLength) * (DIMS.forearmLength + DIMS.upperArmLength)) {
