@@ -241,7 +241,8 @@ PoseSlot lbl_80690888 = { 20, lbl_805B0F20 };
 // masked with this declaration order). The f32 declaration order was found by search (346 to 301 masked).
 // The current statement order beat 2000 sampled orders of the block. `mwcc_whatif.py` still names a copy that the
 // original keeps, the hint's reuse of the shoulder's x loaded for dx (to 256 masked, structure unchanged), with no
-// spelling found; jetSki declared after animData gives 284 but 80 masked.
+// spelling found. jetSki declared after animData and assigned first gives every GPR (284) but 80 masked: the
+// original computes jetSki straight into r22 and reads skeleton through it, and no placement found does both.
 // The original colours the parameters first (frame r31, slot r30, playerId r29) and jetSki last; the dead read of
 // a table indexed by playerId at the end keeps playerId live across the last calls as in the original (the
 // compiler computes liveness before it deletes dead instructions). JetSkis[playerId].character in the blend block
