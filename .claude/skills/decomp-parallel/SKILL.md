@@ -1,12 +1,12 @@
 ---
 name: decomp-parallel
-description: Run several decompilation agents at once, one per git worktree (wrbs-decomp-wt1..wtN), taking the queue in its order (fewest attempts first), each on a cause shared by several queued functions, a large function or a batch from one unit; merge their branches as they finish and record the queue at the end.
+description: Run several decompilation agents at once, one per git worktree (wrbs-decomp-wt1..wtN), taking the queue in its order (fewest attempts first), each on a cause shared by several queued functions, a large function or a batch from one unit; rebase their branches onto main as they finish and record the queue at the end.
 disable-model-invocation: true
 ---
 
 # Parallel decompilation in worktrees
 
-You are the coordinator: you pick the work, start one agent per worktree, merge each branch when its agent reports, and update `decompilation_queue.md` once at the end.
+You are the coordinator: you pick the work, start one agent per worktree, rebase each branch onto main and fast-forward when its agent reports, and update `decompilation_queue.md` once at the end.
 The agents decompile; they never touch the queue.
 
 Arguments: the number of agents (default: every free worktree), and the model and effort if the user names them.
@@ -118,17 +118,20 @@ Then tell the user which assignment each worktree has, and why.
 
 While the agents run, the user may ask you to work on something yourself: use the main tree, pick functions no agent has, and commit before the next merge so the tree is clean.
 
-## 4. Merge each agent as it reports
+## 4. Rebase each agent's branch onto main as it reports
+
+Integrate with a rebase and a fast-forward, never a merge commit: the user wants a linear history on `main`.
 
 A notification that an agent "is waiting on its own background work" is not its report: wait for the hand-back message.
 When the report arrives:
 
-1. Merge the branch as it is, without reviewing its code first; revert on main only what the user asks.
+1. Take the branch as it is, without reviewing its code first; revert on main only what the user asks.
 2. `git diff --stat main...wt/<name>` shows every file the branch changed; note the ones outside its functions' units for the user.
-3. `git merge --no-edit wt/<name>`, then `../venv/Scripts/ninja.exe` and check that it passes.
-   Conflicts are yours to fix, wherever they are (shared headers, other TUs, `config/GWRE01/symbols.txt`, `configure.py`, `docs/matching/` notes): keep both sides' intent, then build and check with `tools/score_unit.py` that the units on both sides still score as their branches did.
+3. `git -C ../wrbs-decomp-<name> rebase main`, then `git merge --ff-only wt/<name>` in the main tree, then `../venv/Scripts/ninja.exe` and check that it passes.
+   Conflicts are yours to fix, in the worktree during the rebase, wherever they are (shared headers, other TUs, `config/GWRE01/symbols.txt`, `configure.py`, `docs/matching/` notes): keep both sides' intent, `git -C ../wrbs-decomp-<name> rebase --continue`, then build and check with `tools/score_unit.py` that the units on both sides still score as their branches did.
+   If the main tree has uncommitted changes (such as the queue file), `--ff-only` still works as long as the branch doesn't touch them.
 4. `git stash list`: an agent may have left an entry despite the tip; check what it holds and tell the user, don't drop it without asking.
-5. Give the user the agent's report as it wrote it, then add the files changed outside its units, the merge conflicts and how you fixed them, the stash entries, and which worktrees are free.
+5. Give the user the agent's report as it wrote it, then add the files changed outside its units, the rebase conflicts and how you fixed them, the stash entries, and which worktrees are free.
 6. Keep the agent's per-function results, and what it said about its cause, for step 5.
 
 When the user asks for another agent on a free worktree, go back to step 1.3 and 2 for that one worktree (fast-forward it to the new main first).
