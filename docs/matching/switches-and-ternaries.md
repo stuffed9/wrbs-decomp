@@ -18,7 +18,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A subtree whose two branches go to the same place (`cmpwi 0x15; bge end; b end`) is a case range with a body that the IR optimizer keeps and only the backend removes.**
   An empty `case 5: ... case 20: break;` gets its label chained to the end in `IRO_DoJumpChaining`, and the two ranges then share a label and give one `bge end`.
   A store of a value just loaded from the same address survives the IR and is deleted by the peephole (`eliminate_redundant_store`), and that gave the original's tree; a dead local, an empty inline, an empty `if` or `if (0)` did not.
-  Not solved: in CpuComputeAimPoint only `CpuAimSegment.x1 = CpuAimSegment.x1;` did it, which no one would write (its `TODO` has the rest).
+  Not solved: in CpuComputeAimPoint only `CpuAimSegment.x1 = CpuAimSegment.x1;` (or `+= 0.0f`, `*= 1.0f`) did it, which no one would write; with it the function matches (its `TODO` has the rest).
 - **A `case` with no `b` to the end, right before the `default` code, is a missing `break`** (BuildCourseOutBuoyGrid's `case 1:` falls into `default:`).
   When m2c lists `default` first for a body shared by several cases, write those labels first in the `switch` (DrawMenuHeaderRect, 16 to 0).
 - **`extsh. r0, rX; beq end` right before a compare tree on the same `rX` is `else if (x != 0) { switch (x) ... }`.**

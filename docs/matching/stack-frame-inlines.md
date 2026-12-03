@@ -91,6 +91,9 @@ Seen here (wrMainMenu, measured, not kept):
   a result assigned in an `if`/`else` leaves one dead "inlined result" object instead.
   The temps have the return type's size, so a `u8` result makes 1-byte temps that share a word.
   Seen here: AudioVisualizerGetTexelFx returning its `u8` texel left DrawTexturedSpan 8 bytes short; returning an `int` through a named `texel` gave the original's frame (74 wrong lines to 69, registers only), and the `int` alone or the local alone did not.
+- **An inlined function's return type changes its IR lowering temps: `int` against `s32` (`long`) left 4 bytes more per call.**
+  The temps sit under the `sqrtf` slots, so the slots above them can be right and the frame still short.
+  Seen here: CheckPointOrientation returning `int` and with no `cross` local (both spellings match it on its own) gave CpuComputeAimPoint's frame, 0x10 for its four inlined calls; `s32` was 0x10 short, and the `cross` local put 0x10 too many above the `sqrtf` slot.
 - **A named result of an inlined call explains 8 bytes of frame.**
   Seen here: `int idx = AddMusicTrack(path); return idx;` matches with no padding, where `return AddMusicTrack(path);` is 8 bytes short (RegisterMusicTrack).
   The frame can come out short only once the statements are in the asm's order (UnknownMenu6Draw, a fabricated `static inline s32 MenuBlinkCounter(void)`).

@@ -29,7 +29,7 @@ void CpuUpdateGroundReferenceDirection(void);
 void Normalize2D(f32* x, f32* z);
 void CpuUpdateNodeLineDistancesAndDirections(void);
 f32 DistPointToLine2D(f32 px, f32 pz, f32 ax, f32 az, f32 bx, f32 bz);
-s32 CheckPointOrientation(f32 px, f32 pz, f32 ax, f32 az, f32 bx, f32 bz);
+int CheckPointOrientation(f32 px, f32 pz, f32 ax, f32 az, f32 bx, f32 bz);
 void ComputeSegment2DDirAndLength(CpuSegment2D* seg);
 void CpuUpdateAimPoint(void);
 void CpuComputeAimPoint(s32 nearTarget);
