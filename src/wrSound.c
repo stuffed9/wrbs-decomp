@@ -70,7 +70,7 @@ u8 lbl_80691240;
 s32 lbl_8069123C;
 s32 lbl_80691238;
 s32 lbl_80691234;
-SfxVolFile* SfxVolFileData;
+void* SfxVolFileData;
 void* BgmVolFileData;
 u32 AramMemArray[1];
 s32 lbl_80691224;
@@ -99,17 +99,13 @@ static char** GetSfxGroupNames(SfxVolFile* file) {
     return (char**)(file->volumes + (((file->numNames + 1) * 2) & ~3));
 }
 
-// TODO: registers only: the original has i in r6 and file in r7. Declaration orders, an s32 i and rewrite_search
-// don't help, nor: no file local, i in an inner block, the loop or the whole parse as an inline taking file, a
-// LoadSndFile wrapper inline, `+=` in the loop. Storing SfxNumFx before lbl_80691294 fixes the registers but loads
-// numFx too early (3 lines).
 void LoadSoundVolumeTables(void) {
     u32 i;
     SfxVolFile* file;
 
     BgmVolFileData = LoadSndFile("bgmvol.dat", NULL, 0);
     SfxVolFileData = LoadSndFile("sfxvol.dat", NULL, 0);
-    file = SfxVolFileData;
+    file = (SfxVolFile*)SfxVolFileData;
     SfxGroupNames = GetSfxGroupNames(file);
     SoundDefaultVolumes = file->volumes;
     for (i = 0; i < file->numNames; i++) {
