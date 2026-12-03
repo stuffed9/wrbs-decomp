@@ -332,7 +332,7 @@ void LoadRaceBuoysFromBlock(s16* block) {
             rec += stride;
         }
         buoys[RacingLineLap1NumBuoys - 1].rawNextIdx = 0;
-        InitBuoys_800c0688(RacingLineLap1BuoyArray, RacingLineLap1NumBuoys);
+        InitBuoyArray(RacingLineLap1BuoyArray, RacingLineLap1NumBuoys);
     }
 
     if (lap2 > 0 && numLaps > 1) {
@@ -364,7 +364,7 @@ void LoadRaceBuoysFromBlock(s16* block) {
             rec += stride;
         }
         buoys[RacingLineLap2NumBuoys - 1].rawNextIdx = 0;
-        InitBuoys_800c0688(RacingLineLap2BuoyArray, RacingLineLap2NumBuoys);
+        InitBuoyArray(RacingLineLap2BuoyArray, RacingLineLap2NumBuoys);
     }
 
     if (lap3 > 0 && numLaps > 2) {
@@ -396,7 +396,7 @@ void LoadRaceBuoysFromBlock(s16* block) {
             rec += stride;
         }
         buoys[RacingLineLap3NumBuoys - 1].rawNextIdx = 0;
-        InitBuoys_800c0688(RacingLineLap3BuoyArray, RacingLineLap3NumBuoys);
+        InitBuoyArray(RacingLineLap3BuoyArray, RacingLineLap3NumBuoys);
     }
 }
 
@@ -480,7 +480,7 @@ void LoadStuntLayoutFromBlock(StuntLayoutBlockHeader* block) {
     if (RacingLineLap1NumBuoys > 0) {
         RacingLineLap1BuoyArray[RacingLineLap1NumBuoys - 1].rawNextIdx = 0;
     }
-    InitBuoys_800c0688(RacingLineLap1BuoyArray, RacingLineLap1NumBuoys);
+    InitBuoyArray(RacingLineLap1BuoyArray, RacingLineLap1NumBuoys);
     LoadObjectsFromBlock(numObjects,
                          (LayoutObjectRecord*)LoadStuntRingsFromBlock(
                              numRings, (StuntRingRecord*)LoadJumpsFromBlock(numJumps, (JumpRecord*)rec)));
@@ -707,7 +707,7 @@ void InitCourseAABBListsAndStartGridSide(void) {
     }
 }
 
-void InitBuoys_800c0688(Buoy* buoys, s16 numBuoys) {
+void InitBuoyArray(Buoy* buoys, s16 numBuoys) {
     int i;
     int j;
     int k;

@@ -384,7 +384,7 @@ void LoadRaceBuoysFromBuiltinTables(void) {
     }
     RacingLineLap1NumBuoys = n;
     last->rawNextIdx = 0;
-    InitBuoys_800c0688(RacingLineLap1BuoyArray, RacingLineLap1NumBuoys);
+    InitBuoyArray(RacingLineLap1BuoyArray, RacingLineLap1NumBuoys);
 
     defs = BuiltinRaceBuoysLap2[CourseId];
     buoy = RacingLineLap2BuoyArray;
@@ -409,7 +409,7 @@ void LoadRaceBuoysFromBuiltinTables(void) {
     }
     RacingLineLap2NumBuoys = n;
     last->rawNextIdx = 0;
-    InitBuoys_800c0688(RacingLineLap2BuoyArray, RacingLineLap2NumBuoys);
+    InitBuoyArray(RacingLineLap2BuoyArray, RacingLineLap2NumBuoys);
 
     defs = BuiltinRaceBuoysLap3[CourseId];
     buoy = RacingLineLap3BuoyArray;
@@ -434,7 +434,7 @@ void LoadRaceBuoysFromBuiltinTables(void) {
     }
     RacingLineLap3NumBuoys = n;
     last->rawNextIdx = 0;
-    InitBuoys_800c0688(RacingLineLap3BuoyArray, RacingLineLap3NumBuoys);
+    InitBuoyArray(RacingLineLap3BuoyArray, RacingLineLap3NumBuoys);
 }
 
 // Copies the collidable buoys of lap 1 to TrackBuoyArray, with their geometry and their OBBs.

@@ -34,9 +34,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 ## Range checks
 
 - **`subi r0, r3, 0x3a; cmplwi r0, 2` is `x == 0x3A || x == 0x3B || x == 0x3C`**: MWCC folds consecutive equalities into one range check, where `x >= 0x3A && x <= 0x3C` gives two compares (VerifyAndRepairCardSaveFile); on an `s16`, `subi; clrlwi 16; cmplwi` (wrhudmap).
-  With an enum-like value, try the separate `==` compares too: `b->type == 0 || b->type == 1` gave `clrlwi; cmplwi 1; bgt`, where `b->type < 2` gave `cmpwi 2; bge` (InitBuoys_800c0688).
+  With an enum-like value, try the separate `==` compares too: `b->type == 0 || b->type == 1` gave `clrlwi; cmplwi 1; bgt`, where `b->type < 2` gave `cmpwi 2; bge` (InitBuoyArray).
 - **The same test written with `&&` and `!=` keeps separate compares**: `!(... && bone != 17 && bone != 18 && bone != 19)` gave the original's three `cmpwi`s where the `||` form got a range check (DrawJetSkiLod0 and DrawJetSkiLod0Night, 8 to 1; UpdateCameraShotsAndProjection).
-- **`cmpwi 4; bge else; cmpwi 0; bge then; b else` is a `switch` with `case 0: case 1: case 2: case 3:` and a `default`**, where `x < 4 && x >= 0` gave `extsh.; blt else` (InitBuoys_800c0688).
+- **`cmpwi 4; bge else; cmpwi 0; bge then; b else` is a `switch` with `case 0: case 1: case 2: case 3:` and a `default`**, where `x < 4 && x >= 0` gave `extsh.; blt else` (InitBuoyArray).
 
 ## Ternaries and clamps
 

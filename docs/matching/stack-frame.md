@@ -79,7 +79,7 @@ Used scalars of 4 bytes or less get a register and no slot; unused locals, struc
 - **Unused locals.**
   Seen here: QvInitDynamicNODVDLOAD has a `DVDFileInfo` and a 4-byte local, left over from copy-paste.
   So deleting a "dead" local from a written function can break its frame: the warning `variable / argument 'x' is not used in function` is not a safe cleanup list.
-  Seen here: removing an unused `Buoy* next` took InitBuoys_800c0688's frame from the original's 0xF8 to 0xF0 (218 wrong lines to 272), and `PAD_STACK(4)` in its place scored 218 again; removing waveBG's unused `s32 sy` cost DrawRippledTileOverlay 665 to 684.
+  Seen here: removing an unused `Buoy* next` took InitBuoyArray's frame from the original's 0xF8 to 0xF0 (218 wrong lines to 272), and `PAD_STACK(4)` in its place scored 218 again; removing waveBG's unused `s32 sy` cost DrawRippledTileOverlay 665 to 684.
 - **A large gap whose size is a natural array of the data can be an unused array.**
   Seen here: AdpDecodeStereo was 0x38 bytes short with every instruction right, no change to its inlined helper moved the frame, and an unused `s16 buf[28]` (28 samples per ADPCM frame) gave the original's frame (43 wrong lines to 38, registers only).
 - **A call whose result the original throws away can be a local assigned from it and never read**: the call stays, the store goes, and the local keeps its slot.

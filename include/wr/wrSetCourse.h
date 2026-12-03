@@ -29,7 +29,7 @@ void AddCourseOutBuoys_ByDifficulty(void);
 void AddCourseOutBuoys_ByType5(void);
 void AddCourseOutBuoys_OuterRed(void);
 void InitCourseAABBListsAndStartGridSide(void);
-void InitBuoys_800c0688(Buoy* buoys, s16 numBuoys);
+void InitBuoyArray(Buoy* buoys, s16 numBuoys);
 void AssignBuoyTypesAndChainGroups(Buoy* buoys, s16 numBuoys);
 void InitBreakables(void);
 void DecodeObjectCode(Breakable* b);
