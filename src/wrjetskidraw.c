@@ -721,7 +721,12 @@ static f32 GetJetSkiDepthAndHiddenMulti(Camera* cam, JetSki* jetSki, volatile s8
 // the slots of the two helpers' results, where ours puts those slots below t. Inlined locals get
 // their slots below the function's own, so m and t as locals of an inline helper that does the
 // reflection (look-at, translation and the part loop) put every slot in its place, but its loop
-// counter then gets other registers than the function's i (16 masked wrong lines).
+// counter then gets other registers than the function's i: with `UpdatePlayer1ReflectionMtxs(Vec*
+// eye, Vec* target, f32 waterY)` declaring t, m, i in that order, every r1 offset is right and 11
+// lines are left, the loop's three registers. mwcc_explain: the original's counter is created after
+// the loop's induction values, as a later web of a reused variable is and an inline's local is not;
+// the counter as a parameter, initialised, in a while loop or in a block, and src/dst parameters
+// for the two arrays, change nothing.
 void UpdateJetSkiLodsAndViewMatrices(void) {
     s32 i;
     s32 j;
@@ -1621,7 +1626,13 @@ void DrawJetSkiLod0(void) {
 
 // The jetski of the close camera: the handlebars in lod 0, the rest in lod 1, and the translucent
 // parts of the rider now or, in most animations, after everything else.
-// TODO: registers only, in the loop of objects 2 to 4.
+// TODO: registers only, in the loop of objects 2 to 4 (18 lines): its induction values (the object
+// offset and the two texture matrix pointers) get r24-r26 and i r27, where the original has i r24,
+// the sub-mesh offset r25 and the others r26-r28. mwcc_explain: no declaration order does it, one
+// neighbour fewer for the spec matrix pointer does. Writing DrawJetSkiCurGeom->setup.setupDL
+// without dl gives every register but loses the addi (3 lines); the same through an inline
+// helper, a block-scope local or a reread of subMeshes[j].dl changes nothing, nor do the orders
+// of the statements before the loops or a firstMtx local in place of j.
 void DrawJetSkiCloseCam(void) {
     s16 i;
     s16 j;
