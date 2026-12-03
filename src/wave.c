@@ -818,13 +818,6 @@ void UpdateJetSkiWake(void) {
 }
 
 
-// TODO: the multiplayer preheader differs (15 lines, 4 with registers masked): the original issues the hoisted
-// index sums as z0 + x0, z1 + x0, z0 + x1, z1 + x1, with z0 in r10, x1 in r4 and the row shift in r16.
-// mwcc_whatif: before colouring, the original issues the z1 + x1 add before z1 + x0's, a tie that ours
-// breaks by source order (14 lines with it). Tried: every order of the index statements and of the sum lines,
-// `grid[x0 + z0]`, the index expressions inline, four index locals, mask and shift locals (a `shift` local
-// declared after cellZ: 11 lines, but worse in GetWaveHeightAt_SingleZone, which has the same code), invFracX
-// in the one-player branch (worse), the permuter and a Vec pointer to the vertex (before the block locals).
 static void WavePatch_SetJetSkiWakeHeights(WavePatch* patch) {
     s32 n = patch->gridDim * patch->gridDim;
     s32 i;
@@ -870,10 +863,10 @@ static void WavePatch_SetJetSkiWakeHeights(WavePatch* patch) {
         s32 fracZ;
         s32 invFracX;
         s32 invFracZ;
-        s32 x0;
-        s32 x1;
-        s32 z0;
-        s32 z1;
+        s32 cell0;
+        s32 cell1;
+        s32 cell2;
+        s32 cell3;
         s32 j;
         s32 sum;
         s32 h;
@@ -888,19 +881,19 @@ static void WavePatch_SetJetSkiWakeHeights(WavePatch* patch) {
                 fracZ = z & 0x1F;
                 invFracX = 32 - fracX;
                 invFracZ = 32 - fracZ;
-                x0 = cellX & JetSkiWakeArray.state.gridMask;
-                z0 = (cellZ & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2;
-                x1 = (cellX + 1) & JetSkiWakeArray.state.gridMask;
-                z1 = ((cellZ + 1) & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2;
+                cell0 = ((cellZ & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2) + (cellX & JetSkiWakeArray.state.gridMask);
+                cell1 = ((cellZ & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2) + ((cellX + 1) & JetSkiWakeArray.state.gridMask);
+                cell2 = (((cellZ + 1) & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2) + (cellX & JetSkiWakeArray.state.gridMask);
+                cell3 = (((cellZ + 1) & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2) + ((cellX + 1) & JetSkiWakeArray.state.gridMask);
                 for (j = sum = 0; j < NumHumanPlayers; j++) {
                     dx = JetSkiWakeArray.state.smoothX[j] - x;
                     dz = JetSkiWakeArray.state.smoothZ[j] - z;
                     grid = JetSkiWakeArray.state.grid[j];
                     if (dx * dx + dz * dz <= 0x400000) {
-                        sum += invFracZ * (invFracX * grid[z0 + x0].height);
-                        sum += invFracZ * (fracX * grid[z0 + x1].height);
-                        sum += fracZ * (invFracX * grid[z1 + x0].height);
-                        sum += fracZ * (fracX * grid[z1 + x1].height);
+                        sum += invFracZ * (invFracX * grid[cell0].height);
+                        sum += invFracZ * (fracX * grid[cell1].height);
+                        sum += fracZ * (invFracX * grid[cell2].height);
+                        sum += fracZ * (fracX * grid[cell3].height);
                     }
                 }
                 sum /= 1024;
@@ -2265,9 +2258,6 @@ static void BuildWavePatchGrid(WavePatch* patch, s16 window) {
     }
 }
 
-// TODO: 25 lines, 10 with registers masked: the multiplayer preheader, like WavePatch_SetJetSkiWakeHeights's
-// (the original issues the hoisted index sums later, into r24 and r25 once the player count and cellX are
-// dead), and the zone loop, where the original keeps `zone` in r23 as a copy of the loop's pointer.
 s32 GetWaveHeightAt_OverlappingZones(s32 x, s32 z) {
     s32 cellX;
     s32 worldX;
@@ -2280,17 +2270,16 @@ s32 GetWaveHeightAt_OverlappingZones(s32 x, s32 z) {
     s32 h;
     s32 dx;
     s32 dz;
-    s32 x0;
-    s32 x1;
-    s32 z0;
-    s32 z1;
-    s32 j;
+    s32 cell0;
+    s32 cell1;
+    s32 cell2;
+    s32 cell3;
     s32 i;
     s32 amp;
     s32 phase;
     s32 count;
-    WaveZone* zone;
     WaveCell* grid;
+    WaveZone* zone;
 
     cellX = x >> OceanSim.cellSizeLog2;
     cellZ = z >> OceanSim.cellSizeLog2;
@@ -2341,19 +2330,19 @@ s32 GetWaveHeightAt_OverlappingZones(s32 x, s32 z) {
         fracZ = z & 0x1F;
         invFracX = 32 - fracX;
         invFracZ = 32 - fracZ;
-        x0 = cellX & JetSkiWakeArray.state.gridMask;
-        z0 = (cellZ & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2;
-        x1 = (cellX + 1) & JetSkiWakeArray.state.gridMask;
-        z1 = ((cellZ + 1) & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2;
-        for (j = JetSkiWakeHeightMaybe = 0; j < NumHumanPlayers; j++) {
-            dx = JetSkiWakeArray.state.smoothX[j] - x;
-            dz = JetSkiWakeArray.state.smoothZ[j] - z;
-            grid = JetSkiWakeArray.state.grid[j];
+        cell0 = ((cellZ & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2) + (cellX & JetSkiWakeArray.state.gridMask);
+        cell1 = ((cellZ & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2) + ((cellX + 1) & JetSkiWakeArray.state.gridMask);
+        cell2 = (((cellZ + 1) & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2) + (cellX & JetSkiWakeArray.state.gridMask);
+        cell3 = (((cellZ + 1) & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2) + ((cellX + 1) & JetSkiWakeArray.state.gridMask);
+        for (i = JetSkiWakeHeightMaybe = 0; i < NumHumanPlayers; i++) {
+            dx = JetSkiWakeArray.state.smoothX[i] - x;
+            dz = JetSkiWakeArray.state.smoothZ[i] - z;
+            grid = JetSkiWakeArray.state.grid[i];
             if (dx * dx + dz * dz <= 0x400000) {
-                h = invFracZ * (invFracX * grid[z0 + x0].height);
-                h += invFracZ * (fracX * grid[z0 + x1].height);
-                h += fracZ * (invFracX * grid[z1 + x0].height);
-                h += fracZ * (fracX * grid[z1 + x1].height);
+                h = invFracZ * (invFracX * grid[cell0].height);
+                h += invFracZ * (fracX * grid[cell1].height);
+                h += fracZ * (invFracX * grid[cell2].height);
+                h += fracZ * (fracX * grid[cell3].height);
                 JetSkiWakeHeightMaybe += h / 1024.0f;
             }
         }
@@ -2392,11 +2381,6 @@ s32 GetWaveHeightAt_OverlappingZones(s32 x, s32 z) {
     return BaseWaveHeightMaybe + JetSkiWakeHeightMaybe + WaveZoneAndWakeHeightMaybe;
 }
 
-// TODO: 24 lines, 12 with registers masked: the multiplayer preheader, like WavePatch_SetJetSkiWakeHeights's
-// (the original issues the hoisted index sums later, into r24 and r25 once the player count and cellX are
-// dead), and the zone loop's start, where the original computes the first zone from `i` and ours from the
-// load of LastWaveZoneIndex, with `i` a copy of it (mwcc_whatif: the IR propagates `i = LastWaveZoneIndex`
-// into it; `i` assigned before `WaveZoneAndWakeHeightMaybe = 0` changed nothing).
 s32 GetWaveHeightAt_SingleZone(s32 x, s32 z) {
     s32 cellX;
     s32 worldX;
@@ -2409,16 +2393,15 @@ s32 GetWaveHeightAt_SingleZone(s32 x, s32 z) {
     s32 h;
     s32 dx;
     s32 dz;
-    s32 x0;
-    s32 x1;
-    s32 z0;
-    s32 z1;
-    s32 j;
+    s32 cell0;
+    s32 cell1;
+    s32 cell2;
+    s32 cell3;
     s32 i;
     s32 amp;
     s32 phase;
-    WaveZone* zone;
     WaveCell* grid;
+    WaveZone* zone;
 
     cellX = x >> OceanSim.cellSizeLog2;
     cellZ = z >> OceanSim.cellSizeLog2;
@@ -2469,19 +2452,19 @@ s32 GetWaveHeightAt_SingleZone(s32 x, s32 z) {
         fracZ = z & 0x1F;
         invFracX = 32 - fracX;
         invFracZ = 32 - fracZ;
-        x0 = cellX & JetSkiWakeArray.state.gridMask;
-        z0 = (cellZ & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2;
-        x1 = (cellX + 1) & JetSkiWakeArray.state.gridMask;
-        z1 = ((cellZ + 1) & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2;
-        for (j = JetSkiWakeHeightMaybe = 0; j < NumHumanPlayers; j++) {
-            dx = JetSkiWakeArray.state.smoothX[j] - x;
-            dz = JetSkiWakeArray.state.smoothZ[j] - z;
-            grid = JetSkiWakeArray.state.grid[j];
+        cell0 = ((cellZ & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2) + (cellX & JetSkiWakeArray.state.gridMask);
+        cell1 = ((cellZ & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2) + ((cellX + 1) & JetSkiWakeArray.state.gridMask);
+        cell2 = (((cellZ + 1) & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2) + (cellX & JetSkiWakeArray.state.gridMask);
+        cell3 = (((cellZ + 1) & JetSkiWakeArray.state.gridMask) << JetSkiWakeArray.state.gridSizeLog2) + ((cellX + 1) & JetSkiWakeArray.state.gridMask);
+        for (i = JetSkiWakeHeightMaybe = 0; i < NumHumanPlayers; i++) {
+            dx = JetSkiWakeArray.state.smoothX[i] - x;
+            dz = JetSkiWakeArray.state.smoothZ[i] - z;
+            grid = JetSkiWakeArray.state.grid[i];
             if (dx * dx + dz * dz <= 0x400000) {
-                h = invFracZ * (invFracX * grid[z0 + x0].height);
-                h += invFracZ * (fracX * grid[z0 + x1].height);
-                h += fracZ * (invFracX * grid[z1 + x0].height);
-                h += fracZ * (fracX * grid[z1 + x1].height);
+                h = invFracZ * (invFracX * grid[cell0].height);
+                h += invFracZ * (fracX * grid[cell1].height);
+                h += fracZ * (invFracX * grid[cell2].height);
+                h += fracZ * (fracX * grid[cell3].height);
                 JetSkiWakeHeightMaybe += h / 1024.0f;
             }
         }

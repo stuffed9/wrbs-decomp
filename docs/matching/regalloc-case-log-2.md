@@ -10,6 +10,8 @@ By hand: `rewrite_search.py` doesn't merge or split counters.
 
 - **One counter for every loop**: a long function often reuses one loop variable for all its loops, and a separate counter for a later loop moves the registers of all of them.
   Seen here: one `u32 i` for every loop of PollPadsAndMapControllers (228 to 34); one `s32 i` for the five loops of LoadCourseFilesAndRaceAssets; a gap-closing loop that starts from the search's `j` (`for (j = j + 1; ...)`, UpdatePositionalSounds), which also gave the original's unroll guard.
+  A counter that starts from a global, `for (i = Last; ...)`, loaded into a temp and copied (`lwz rT; ...; mr rI, rT`) where the original loads straight into the counter, is the same: a counter used by an earlier loop is a later web inside the coalesce window, so the copy merges (`mwcc_whatif.py` names the coalesce).
+  Seen here: GetWaveHeightAt_SingleZone with `i` counting the players' wake grids too, instead of a `j` (5 wrong lines to 0).
 - **The counter of an earlier loop moves the registers of the counters in later loops**, even when its own register is right.
   Seen here: BuildCourseOutBuoyGrid's first loop counts with `k`, the counter of the innermost grid loop, and with `i` there the grid counters rotated (14 to 0); InitRaceSoundGroups swaps which of `i` and `j` is outer between its loops.
   No declaration order fixes this.
