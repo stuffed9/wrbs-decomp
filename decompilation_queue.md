@@ -6,17 +6,14 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-111 functions: 2 open, 31 improved, 78 stuck, 0 data-blocked.
+108 functions: 3 open, 32 improved, 73 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| waveBG | WaveBG_AddRippleFromTexture | 43 | struct | 2 | 0x210 | 3 | 2026-11-29 | stuck |  | registers only: saved regs claimed in another order |
-| wrStatus | DrawMultiplayerHUDs | 2 | struct | 2 | 0x3F4 | 3 | 2026-11-29 | stuck |  | frame only |
 | wrStatus | DrawTimeAttackRaceHUD | 3 | regs |  | 0x5DC | 3 | 2026-11-29 | stuck | buoy-miss-slide-reload | registers only: index reg of lbl_802E3794 |
 | wrStatus | DrawChampionshipRaceHUD | 3 | regs |  | 0x6F0 | 3 | 2026-11-30 | stuck | buoy-miss-slide-reload | IR reuses frames load |
 | wrAnimal | RegisterAnimalPrisms | 4 | regs |  | 0x164 | 3 | 2026-11-29 | stuck |  | registers only; defs local no help |
 | wrMemCard | DrawMemCardMessageBox | 24 | struct | 4 | 0x1FC | 3 | 2026-11-30 | stuck |  | regs only, scheduler tie |
-| wrStatus | DrawCourseOutCountdownHUD | 4 | regs |  | 0x4AC | 3 | 2026-11-30 | stuck |  | y offset load order |
 | wave | WaveLinearizeTexData | 327 | struct | 4 | 0x4B4 | 3 | 2026-11-29 | stuck |  | registers only, i in r23 |
 | wrMainMenu | GetCourseMovieFilePath | 16 | struct | 6 | 0x1C4 | 3 | 2026-11-29 | stuck |  | lwzx vs add+lwz only |
 | wave | WavePatch_ApplyWaveZones | 17 | struct | 7 | 0x36C | 3 | 2026-11-29 | stuck |  | plain added = h converts twice (17); nested assign is a fakematch |
@@ -48,6 +45,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrCourse | DrawSprites | 10 | regs |  | 0x98C | 4 | 2026-11-29 | improved |  | registers only: float regs of the distance scale |
 | wrWeather | DrawSunLensFlare | 17 | regs |  | 0x5A8 | 4 | 2026-11-30 | improved |  | loop step order fixed (15 to 17), registers only |
 | waveBG | WaveBGUpdateLoadingScreen | 104 | struct | 22 | 0x72C | 4 | 2026-12-03 | improved |  | ring x folded into index (original keeps it in r24); then clamp regs, see TODO |
+| waveBG | WaveBG_AddRippleFromTexture | 27 | regs |  | 0x210 | 4 | 2026-12-03 | improved |  | registers only, plus one add operand order (texY must stay unpropagated) |
 | wrGroundTracks | UpdateJetSkiGroundTracks | 157 | struct | 28 | 0xB08 | 4 | 2026-12-01 | improved |  | frame 0x10 too big, every test's code matches with registers masked |
 | wrStream | AdpDecodeStereo | 38 | regs |  | 0x178 | 4 | 2026-11-30 | improved |  | regs only |
 | waveBG | WaveBGDrawVariantA | 232 | struct | 44 | 0x1244 | 4 | 2026-12-02 | improved |  | 44 masked: inner-loop scheduling only, block cuts 2 instrs early in the first vertex (see TODO) |
@@ -56,7 +54,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrRaceLogic | AwardStuntTurboMaybe | 8 | struct | 1 | 0x7DC | 4 | 2026-12-01 | stuck |  | registers only, cancan branch mr |
 | wrMainMenu | CourseSelectCycleCourse | 2 | regs |  | 0x13C | 4 | 2026-11-30 | stuck |  | registers only: inDifficulty interference |
 | binView | loadBinScene | 18 | struct | 2 | 0x2A0 | 4 | 2026-11-30 | stuck |  | registers only: size/string base r30/r29 |
-| wrSpatialSound | UpdateSoundSpatialization | 16 | struct | 2 | 0x354 | 4 | 2026-11-30 | stuck |  | regs only pan/inst |
 | waveJetSkiShadow | DrawJetSkiShadow | 2 | frame |  | 0x84C | 4 | 2026-11-30 | stuck |  | frame only: sqrtf slot 0x38 vs 0x34 |
 | binView | SetMaterialTevStages | 2 | regs |  | 0xE2C | 4 | 2026-11-30 | stuck |  | one scheduling tie: neg vs key&0x80 |
 | wrTutorial | ShowTutorialControlHints | 13 | struct | 3 | 0xFC | 4 | 2026-11-30 | stuck |  | see TODO |
@@ -84,6 +81,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wave | UpdateJetSkiWake | 245 | struct | 44 | 0x1254 | 4 | 2026-12-01 | stuck |  | registers only; first border loop's scheduling follows its registers |
 | wrMain | main | 60 | struct | 56 | 0x600 | 4 | 2026-12-01 | stuck |  | NextGameState reload after the join; no new lead |
 | wave | WavePatchInit | 77 | regs |  | 0x948 | 4 | 2026-12-01 | stuck |  | registers only |
+| wrSound | InitSound | 23 | struct | 3 | 0x1DC | 5 | 2026-12-01 | open |  | registers + ARAM base store order; not the waveBG cause |
 | wrCollision | CheckCollisionWithBreakables | 22 | struct | 1 | 0xC2C | 5 | 2026-12-01 | improved |  | kind 4 saved-register rotation, side fmuls operand swap, one extsh |
 | wrBuoy | UpdateDeformableObjVertHeights | 2 | struct | 2 | 0x510 | 5 | 2026-12-01 | improved |  | 15.0f load scheduled earlier in the original |
 | wrAnimData | BuildFallenPose | 150 | struct | 2 | 0x2500 | 5 | 2026-12-01 | improved |  | registers only (skeleton r30 vs r23, slot r29 vs r30); first lfs order |
@@ -95,7 +93,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrSndArchive | LoadSndFileAsync | 2 | regs |  | 0x134 | 5 | 2026-11-30 | stuck |  | prologue copy of name |
 | wrCourseCull | IsCullCellInFrustum | 6 | struct | 2 | 0x274 | 5 | 2026-12-01 | stuck |  | minX/minZ propagated into maxX/maxZ, 2 fmr; AABB3 bounds removes them but miscolours |
 | wrAmbientSfx | LoadCourseSrmData | 13 | struct | 2 | 0x2D4 | 5 | 2026-12-01 | stuck |  | registers + schedule; pointer loads can't be split by type |
-| wrSound | InitSound | 24 | struct | 4 | 0x1DC | 5 | 2026-12-01 | stuck |  | registers + ARAM base store order; not the waveBG cause |
 | wrjetski | ReseedHullIfMisoriented | 4 | struct | 4 | 0x454 | 5 | 2026-11-30 | stuck |  | 2 loads a slot off, first pass |
 | wrjetski | GetJetSkiStartMatrix | 5 | regs |  | 0x600 | 5 | 2026-11-30 | stuck |  | index/base swapped volatile regs |
 | wrMemCard | VerifyAndRepairCardSaveFile | 46 | struct | 9 | 0xF3C | 5 | 2026-11-30 | stuck |  | registers, extra copy; frame: unrolled loop's i slot |
