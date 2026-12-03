@@ -891,6 +891,11 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
 // local, a cell pointer, the dome loop's index shape in either store, dx/dy for the ring, index as the row only,
 // `x += centerX`, the velocity store first. A typo that changes the value is ruled out: both stores share one
 // address computation in the original.
+// Lead: any extra read of x alone kept as an expression does it too: `(void)x;` or `(void)(centerX + x);`
+// anywhere in the loop body gives 44 (0 masked), like a leftover debug hook that reads x. But `x;`, `if (x) {}`,
+// an `if (0)` OSReport of x and y, an empty inline stub taking x, `dx = x;` or a dead local change nothing or are
+// worse, and so is reading y or index too; the release ASSERTs expand to `(void)0`. Not kept without evidence of
+// such a macro (1080's code might show one).
 // With x kept, what is left are the registers of the clamps' temps and dy, from the first scheduling pass, whose
 // order the second pass hides. mwcc_whatif --greedy stops at 32 (2 masked) after two scheduler picks; no CSE,
 // propagation or declaration order helps, nor TitleScreen's ternaries for dx and dy, a ternary for dy alone, the
