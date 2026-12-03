@@ -967,6 +967,10 @@ static void UpdateTutorialMenu(void) {
 // once the copies of the temp into `n` and the hide loop's `i` are gone, so the count keeps a codegen temp's rank.
 // Also tried: `j` for either loop, `n` before the lesson loop, `n + (n - 1)`, `i < n + n`, `i <= n * 2 - 1`,
 // `n = i`, and continuing the hide loop from the lesson loop's `i`.
+// Also tried: `int` or `u32` for `n`, `i` or `group`, a cast on the lesson loop's bound, a `while` hide loop,
+// `i = n = ...`, the bound without `n`, setting TutorialCurrentLessonGroup first. `i <= n + (n - 1)` (or
+// `n - 1 + n`, `n * 2 - 1`) fixes these registers (7 masked wrong lines) but emits `add; subi` for the bound
+// where the original has `subi; add`, as `n + n - 1` does.
 static void SetupTutorialMenuScreenSprites(s32 screen, s32 cursor) {
     GXColor white = { 255, 255, 255, 255 };
     s32 group;
@@ -1747,16 +1751,17 @@ void DrawTexturedQuad(SpriteDrawEntry* sprite) {
     }
 }
 
-// TODO: registers, and the original builds &sprite->color.a in the fade block (addi) where ours has lbzu.
-// An `alpha` pointer local there with an `s32` sum gets closer (13 to 11) but still has lbzu.
-// In the original `sprite` is r9 and the pointer r4, so they don't share a register; the hint's x is loaded into r4
-// and the index into r3, the reverse of ours. Also tried: a static inline fade helper taking `u8*` (folded back),
-// the pointer declared first or in the block, no `sprite` local, an index local, and a 3-minute permuter run.
-// mwcc_explain/whatif with the `alpha` local: our scheduler issues the `lbz` before the `addi` of `alpha` (critical
-// path), so `sprite` dies there, `alpha` gets its register and the peephole makes the lbzu; with that order
-// reversed the code matches but `sprite`/`alpha` are r4/r9. The original's `sprite` is coloured after `frame` and
-// `phase`. Also tried: a MIN-style ternary, reading the globals instead of `frame`/`phase` (not hoisted),
-// indexing TutorialControlSprites for the stores (much worse), and stepping `hint` through the loop.
+// TODO: 11 masked wrong lines (13 without `alpha`): registers, and ours has lbzu where the original has
+// `addi r4, r9, 0x17; lbz r3, 0x17(r9)`. The addi of the stores' address is evidence for a pointer like `alpha`
+// (addressing.md); the IR folds `*alpha` in the load back to `sprite->color.a`, so the reads score the same.
+// Our scheduler issues the lbz first (critical path), `sprite` dies there and `alpha` takes its register, so the
+// peephole makes the lbzu; reversed, the code matches but `sprite`/`alpha` are r4/r9 where the original has r9/r4.
+// The original also numbers the hint's x load before the index's mulli (x in r4, index in r3).
+// Tried: a static inline fade helper taking `u8*` (folded back), the pointer declared first, at the top, in the
+// block or set before the stores or before the test, `*alpha` in the test and `+=`, a value local without the
+// pointer, a ternary, a `GXColor*` local, `sprite`/`hint`/`frame`/`phase` declared in the inner blocks, no `sprite`
+// local, the stores through TutorialControlSprites[...] (worse), the stores in other orders, an index local,
+// reading the globals instead of `frame`/`phase`, stepping `hint`, a 3-minute permuter run and rewrite_search.
 static void ShowTutorialControlHints(s32 lesson) {
     TutorialControlHint* hint;
     SpriteDrawEntry* sprite;
@@ -1786,10 +1791,12 @@ static void ShowTutorialControlHints(s32 lesson) {
             sprite->y = hint->y;
             sprite->flags = 0;
             if (hint->startFrame <= frame || phase != 0) {
-                if (sprite->color.a + 16 < 255) {
-                    sprite->color.a += 16;
+                u8* alpha = &sprite->color.a;
+                s32 a = *alpha + 16;
+                if (a < 255) {
+                    *alpha = a;
                 } else {
-                    sprite->color.a = 255;
+                    *alpha = 255;
                 }
             }
         }
