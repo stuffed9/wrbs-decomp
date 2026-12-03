@@ -107,7 +107,7 @@ extern s32 ClearEFBOnCopy;
 extern s32 CpuProfile0Character;
 extern s16 ChampionshipWon;
 extern s16 ChampionshipLost;
-extern s16 NormalChampionshipCleared[4];
+extern s16 ChampionshipCleared[4];
 extern s32 ChampionshipScore[];
 extern const s16 ChampionshipPointsPerRank[10];
 extern const s16 ChampionshipQualifyingPoints[3][8];
@@ -338,16 +338,16 @@ void ResultStateInit(void) {
         if (RaceContexts[0].raceFinished && !RaceContexts[0].retireStatus) {
             switch (GameKind.difficulty) {
             case 0:
-                NormalChampionshipCleared[0] = 1;
+                ChampionshipCleared[0] = 1;
                 break;
             case 1:
-                NormalChampionshipCleared[1] = 1;
+                ChampionshipCleared[1] = 1;
                 break;
             case 2:
-                NormalChampionshipCleared[2] = 1;
+                ChampionshipCleared[2] = 1;
                 break;
             }
-            setCardData(NormalChampionshipCleared, 0x3389, sizeof(NormalChampionshipCleared));
+            setCardData(ChampionshipCleared, 0x3389, sizeof(ChampionshipCleared));
         }
         for (i = 0; i < 8; i++) {
             if (i == 0) {

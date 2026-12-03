@@ -72,7 +72,7 @@ TEXPalettePtr NameEntryTexPalette;
 
 extern f32 SinTable[];
 extern u32 ButtonDownBitfield[];
-extern s16 NormalChampionshipCleared[4];
+extern s16 ChampionshipCleared[4];
 void UnpackTexPalette(TEXPalettePtr pal);
 extern Mtx44 ScreenPlaneProjMtx;
 extern Mtx ScreenPlaneViewMtx;
@@ -798,11 +798,11 @@ void PasswordEntryUpdate(void) {
         if (PasswordAcceptedOrDolphinMode != 0) {
             s16 savedCleared[4];
 
-            memcpy(savedCleared, NormalChampionshipCleared, 8);
+            memcpy(savedCleared, ChampionshipCleared, 8);
             ClearCardSaveFileBuffers();
             ResetGameDataToDefaults();
             if (PasswordGameKindBits == 0) {
-                memcpy(NormalChampionshipCleared, savedCleared, 8);
+                memcpy(ChampionshipCleared, savedCleared, 8);
             }
         }
         PasswordVerdictState = 0;

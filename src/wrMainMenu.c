@@ -261,7 +261,7 @@ extern s32 RumbleEnabledOnEntry;
 extern s16 RumbleSaveConfirmed;
 extern s32 RumbleDemoPulseTimer;
 extern s32 DolphinParkCleared;
-extern s16 NormalChampionshipCleared[4];
+extern s16 ChampionshipCleared[4];
 extern s32 GameStateAfterTransition;
 extern u8 DefaultForecast[8];
 extern s16 SaveConfirmPopupAnswer[4];
@@ -1138,9 +1138,9 @@ s32 InitCourseSelectAvailability(void) {
         }
     } else if (GameKind.kind == 4 || (GameKind.kind == 3 && GameKind.multiplayerStunt == 1)) {
         NumCoursesForMode = 8;
-        CourseInDifficulty[8] = NormalChampionshipCleared[0];
-        CourseInDifficulty[6] = NormalChampionshipCleared[1];
-        CourseInDifficulty[3] = NormalChampionshipCleared[2];
+        CourseInDifficulty[8] = ChampionshipCleared[0];
+        CourseInDifficulty[6] = ChampionshipCleared[1];
+        CourseInDifficulty[3] = ChampionshipCleared[2];
     } else {
         switch (GameKind.difficulty) {
         case 0:
@@ -1151,9 +1151,9 @@ s32 InitCourseSelectAvailability(void) {
             } else {
                 NumCoursesForMode = 6;
             }
-            CourseInDifficulty[8] = NormalChampionshipCleared[0];
-            CourseInDifficulty[6] = NormalChampionshipCleared[1];
-            CourseInDifficulty[3] = NormalChampionshipCleared[2];
+            CourseInDifficulty[8] = ChampionshipCleared[0];
+            CourseInDifficulty[6] = ChampionshipCleared[1];
+            CourseInDifficulty[3] = ChampionshipCleared[2];
             break;
         case 1:
             CourseInMode[3] = 0;
@@ -1162,8 +1162,8 @@ s32 InitCourseSelectAvailability(void) {
             } else {
                 NumCoursesForMode = 7;
             }
-            CourseInDifficulty[6] = NormalChampionshipCleared[1];
-            CourseInDifficulty[3] = NormalChampionshipCleared[2];
+            CourseInDifficulty[6] = ChampionshipCleared[1];
+            CourseInDifficulty[3] = ChampionshipCleared[2];
             break;
         case 2:
             if (GameKind.kind == 1 || GameKind.kind == 2 || GameKind.kind == 3) {
@@ -1171,7 +1171,7 @@ s32 InitCourseSelectAvailability(void) {
             } else {
                 NumCoursesForMode = 8;
             }
-            CourseInDifficulty[3] = NormalChampionshipCleared[2];
+            CourseInDifficulty[3] = ChampionshipCleared[2];
             break;
         }
     }

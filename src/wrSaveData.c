@@ -38,7 +38,7 @@ extern s32 RumbleEnabledMaybe;
 extern u8 TutorialLessonCleared[8][8];
 extern s32 SavedChampionshipCareerPoints[4];
 extern s8 BestChampionshipRank[3];
-extern s16 NormalChampionshipCleared[4]; // normal, hard, expert, unknown
+extern s16 ChampionshipCleared[4]; // [difficulty], unlocks Arctic Bay, La Razza Canal, Strongwater Keep outside the championship
 extern s32 ChampionshipCareerPoints[4];
 extern s32 BestTimeLapSplitsMs[10][9];
 extern int StartingGrid[8];
@@ -95,10 +95,10 @@ void ResetGameDataToDefaults(void) {
     ChampionshipPodiumFinishes[2] = 0;
     ChampionshipPodiumFinishes[1] = 0;
     ChampionshipPodiumFinishes[0] = 0;
-    NormalChampionshipCleared[0] = 0;
-    NormalChampionshipCleared[1] = 0;
-    NormalChampionshipCleared[2] = 0;
-    NormalChampionshipCleared[3] = 0;
+    ChampionshipCleared[0] = 0;
+    ChampionshipCleared[1] = 0;
+    ChampionshipCleared[2] = 0;
+    ChampionshipCleared[3] = 0;
     ChampionshipCareerPoints[0] = 0;
     SavedChampionshipCareerPoints[0] = 0;
     ChampionshipCareerPoints[1] = 0;
@@ -163,7 +163,7 @@ void LoadGameDataFromSaveSlot(void) {
     getCardData(TutorialLessonCleared, 0x3336, 0x40);
     getCardData(SavedChampionshipCareerPoints, 0x3376, 0x10);
     getCardData(BestChampionshipRank, 0x3386, 3);
-    getCardData(NormalChampionshipCleared, 0x3389, 8);
+    getCardData(ChampionshipCleared, 0x3389, 8);
 }
 
 void StoreGameDataToSaveSlot(void) {
@@ -196,7 +196,7 @@ void StoreGameDataToSaveSlot(void) {
     setCardData(TutorialLessonCleared, 0x3336, 0x40);
     setCardData(SavedChampionshipCareerPoints, 0x3376, 0x10);
     setCardData(BestChampionshipRank, 0x3386, 3);
-    setCardData(NormalChampionshipCleared, 0x3389, 8);
+    setCardData(ChampionshipCleared, 0x3389, 8);
 }
 
 void SaveGhostToCard(void) {

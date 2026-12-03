@@ -161,7 +161,7 @@ extern f32 PlayerY;
 extern f32 PlayerZ;
 extern f32 NextFinisherScoreMaybe;
 extern f32 NextRetireeScoreMaybe;
-extern s16 lbl_806915BC;
+extern s16 StrongwaterKeepGateIdx; // in BreakableArray: the first object of kind 2
 extern f32 LineCrossingMargin;
 extern s16 StuntModePendingTrickPoints[MAX_HUMAN_PLAYERS];
 extern s16 StuntModeAirTrickKind[MAX_HUMAN_PLAYERS];
@@ -183,7 +183,7 @@ extern s8 RaceResultsFinalized;
 extern s8 RaceProgressHalted; // stops the race timers, the finish and the ranks; never set
 extern s8 RacingLineSwitchPending[MAX_RACERS]; // never set
 extern s8 CurrentLapIdxMaybe;
-extern s8 lbl_80691619;
+extern s8 StrongwaterKeepGateOpening; // when lap 1 ends; Free Roam's layout has no gate
 // The bounding box of the course's buoys, and a radius around the origin that covers it
 extern f32 CourseBoundsRadius;
 extern f32 CourseBoundsSizeZ;
@@ -557,7 +557,7 @@ void InitRaceProgressAndScores(void) {
     RaceResultsFinalized = 0;
     FramesSinceChampionshipFinish = 0;
     LineCrossingMargin = LineCrossingMarginPerCourse[CourseId];
-    lbl_80691619 = 0;
+    StrongwaterKeepGateOpening = 0;
     CurrentLapIdxMaybe = 0;
     memset(RacingLineSwitchPending, 0, sizeof(RacingLineSwitchPending));
     if (CourseId == 3) {
@@ -566,7 +566,7 @@ void InitRaceProgressAndScores(void) {
                 break;
             }
         }
-        lbl_806915BC = i < NumBreakables ? i : 0;
+        StrongwaterKeepGateIdx = i < NumBreakables ? i : 0;
     }
     NextFinisherScoreMaybe = 300000.0f;
     NextRetireeScoreMaybe = -300000.0f;
@@ -1425,11 +1425,11 @@ void UpdatePlayerRaceProgress(s16 player) {
             }
             ctx->buoyCrossSide = -1;
             ctx->buoyCrossArmed = 1;
-            if (CourseId == 3 && lbl_80691619 == 0 && ctx->currentLap >= 2 && buoy->type == 6) {
-                lbl_80691619 = 1;
+            if (CourseId == 3 && StrongwaterKeepGateOpening == 0 && ctx->currentLap >= 2 && buoy->type == 6) {
+                StrongwaterKeepGateOpening = 1;
                 played = 0;
                 for (j = 0; j < NumHumanPlayers; j++) {
-                    breakable = &BreakableArray[lbl_806915BC];
+                    breakable = &BreakableArray[StrongwaterKeepGateIdx];
                     dx = breakable->position.x - Cameras[j].camPos.x;
                     dz = breakable->position.z - Cameras[j].camPos.z;
                     if (dx * dx + dz * dz < 16000000.0f && played == 0) {

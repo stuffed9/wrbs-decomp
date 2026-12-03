@@ -95,7 +95,7 @@ extern Mtx CurViewMtx;
 extern Mtx WaterReflectionViewMtx; // the view matrix of the reflection
 extern GXColor WhiteColor;
 extern GXColor FogColor;
-extern s8 lbl_80691619;
+extern s8 StrongwaterKeepGateOpening; // raises the objects of kind 2
 extern f32 FogEndZ;
 extern f32 FogStartZ;
 extern WeatherParams* CurWeatherParams;
@@ -783,7 +783,7 @@ void UpdateBreakables(void) {
         }
 
         if (b->enum_0x52 != 0) {
-            if (b->kind == 2 && lbl_80691619 != 0) {
+            if (b->kind == 2 && StrongwaterKeepGateOpening != 0) {
                 if (b->position.y < 128.0f) {
                     b->position.y += 6.0f;
                 }
