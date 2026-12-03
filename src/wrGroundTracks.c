@@ -129,10 +129,18 @@ static void StartTrackRun(s16 player) {
     JetSkiGroundTracksRunLen[player][JetSkiGroundTracksRunHead[player]] = 0;
 }
 
-// TODO: 157 lines (28 with registers and r1 offsets masked) and the frame 0x10 too big. Ours has 8 inline result
+// TODO: 155 lines (28 with registers and r1 offsets masked) and the frame 0x10 too big. Ours has 8 inline result
 // slots, jetSki and b7 above sqrtf's `y`; the original has 5 there and one more below `y` (an object made after it).
-// Writing the tests of b0, b1 and b7 (not the other five) as `if`s gives the right size (133 lines) but `y` stays at
-// the bottom, and no one would write that mix; all eight as `if`s leave no result slots (0x18 too small).
+// The slots are the objects left unused after optimization (CodeGen.c gives a slot to every local with no register).
+// The one below `y` can't be a named local, even one declared in the inner block: those all come before the inline
+// objects. So it is an inline's or the optimizer's object from after the sqrtf. Eight `int` result temps alone are
+// 0x20, more than the original's 0x18: a `u16` result gives the right size but tests it with `clrlwi.` (an `s16`
+// result with `s16` flags with `extsh.`), where the original has `cmpwi`. Any 4 of the 8 tests written as `if`/`else`
+// (no result temp) give the right size (133 lines) but `y` stays at the bottom, and no one would write that mix.
+// mwcc_whatif --greedy: with jetSki not propagated into the 0.7f test (the original reads jetSki there), the
+// scheduler issuing `left` before the GameStateFrameCounter load, RunHead reloaded for the RunLen test, and one
+// copy kept, it gets 74 lines (28 masked); no spelling found for the first (jetSki set later, `JetSkis + i`, a
+// pointer stepped by the loop, `left`/`right` set before the test or `points` in it all changed nothing or worse).
 // HullPointLeavesTrack takes a pointer to the index because an inline's argument that reads memory gets a temp
 // (CInline.c) and the original has none: `&points[GroundTrackHullPointIdxMaybe[1]]` as an argument kept the first
 // test's hull point in a register, where the original reads its surface type as `points + (idx * 0x34 + 0x30)`.
@@ -188,7 +196,7 @@ void UpdateJetSkiGroundTracks(void) {
             // Direction the jetski moved, normalized
             dz = jetSki->position.z - jetSki->prevFramePosition.z;
             dx = jetSki->position.x - jetSki->prevFramePosition.x;
-            if (dx != 0.0f || dz != 0.0f) {
+            if (dx || dz) {
                 len = 1.0f / sqrtf(dx * dx + dz * dz);
                 dx *= len;
                 dz *= len;
