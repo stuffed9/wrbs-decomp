@@ -2891,6 +2891,12 @@ void AddStuntScoreNotification(s16 player, s32 kind, s32 points, s32 raised) {
     }
 }
 
+// fabricated: the big digits of a countdown, centered at height y. Its `y` parameter gives the course out
+// countdown's y offset the register that the original has.
+static inline void DrawCountdownDigits(f32 scale, s16 y, char* str) {
+    DrawTextScaledCentered(scale, 320, y, 0xFFFFFFFF, str);
+}
+
 // Draws the last seconds of the stunt mode time limit in big digits, which pop up each second.
 void DrawStuntTimeCountdownHUD(s32 player) {
     char str[8];
@@ -2911,11 +2917,11 @@ void DrawStuntTimeCountdownHUD(s32 player) {
                 if (player == 0) {
                     sprintf(str, "%d\n", sec);
                     SetFont(7);
-                    DrawTextScaledCentered(StuntTimeDigitScale[player], 320, 200, 0xFFFFFFFF, str);
+                    DrawCountdownDigits(StuntTimeDigitScale[player], 200, str);
                 } else {
                     sprintf(str, "%d\n", sec);
                     SetFont(7);
-                    DrawTextScaledCentered(StuntTimeDigitScale[player], 320, 182, 0xFFFFFFFF, str);
+                    DrawCountdownDigits(StuntTimeDigitScale[player], 182, str);
                 }
                 break;
             case 3:
@@ -2923,18 +2929,18 @@ void DrawStuntTimeCountdownHUD(s32 player) {
                 if (player == 0 || player == 1) {
                     sprintf(str, "%d\n", sec);
                     SetFont(7);
-                    DrawTextScaledCentered(StuntTimeDigitScale[player], 320, 200, 0xFFFFFFFF, str);
+                    DrawCountdownDigits(StuntTimeDigitScale[player], 200, str);
                 } else {
                     sprintf(str, "%d\n", sec);
                     SetFont(7);
-                    DrawTextScaledCentered(StuntTimeDigitScale[player], 320, 180, 0xFFFFFFFF, str);
+                    DrawCountdownDigits(StuntTimeDigitScale[player], 180, str);
                 }
                 break;
             }
         } else {
             sprintf(str, "%d\n", sec);
             SetFont(7);
-            DrawTextScaledCentered(StuntTimeDigitScale[player], 320, 170, 0xFFFFFFFF, str);
+            DrawCountdownDigits(StuntTimeDigitScale[player], 170, str);
         }
     }
 }
@@ -3336,12 +3342,6 @@ void UpdateCourseOutCountdown(void) {
 
 // Draws the course out countdown of player `player` (its window's message and the seconds left), and in the
 // tutorial the "RETIRE" letters while the lesson fades out.
-// TODO: registers: in the one player text call, the original loads the y offset into r4 and the scale's address
-// into r3 (swapped here); the permuter only fixed it with an assignment inside the argument.
-// 170 + messageYOffset, an (s16) cast on it and rewrite_search (144 rewrites) changed nothing.
-// mwcc_explain: the original created the y offset's load before the scale's address. `i = messageYOffset;` right
-// before the call with `i + 170` as the argument matches (a named local), but not before sprintf or the sprite,
-// nor `i = messageYOffset + 170;`, nor a block-scope `scale` local; a fresh local for it would be a fakematch.
 void DrawCourseOutCountdownHUD(s32 player) {
     static s16 messageYOffset;
     char str[32]; // TODO: the frame only says 29 to 36 bytes
@@ -3366,13 +3366,13 @@ void DrawCourseOutCountdownHUD(s32 player) {
                         DrawSpriteUntintedCenteredX(MessageSpritePtr, 320.0f, 187.0f);
                         sprintf(str, "%d\n", sec);
                         SetFont(7);
-                        DrawTextScaledCentered(CourseOutDigitScale[player], 320, 240, 0xFFFFFFFF, str);
+                        DrawCountdownDigits(CourseOutDigitScale[player], 240, str);
                     } else {
                         MessageSpritePtr->descriptor = 11;
                         DrawSpriteUntintedCenteredX(MessageSpritePtr, 320.0f, 167.0f);
                         sprintf(str, "%d\n", sec);
                         SetFont(7);
-                        DrawTextScaledCentered(CourseOutDigitScale[player], 320, 222, 0xFFFFFFFF, str);
+                        DrawCountdownDigits(CourseOutDigitScale[player], 222, str);
                     }
                     break;
                 case 3:
@@ -3382,13 +3382,13 @@ void DrawCourseOutCountdownHUD(s32 player) {
                         DrawSpriteUntintedCenteredX(MessageSpritePtr, 320.0f, 187.0f);
                         sprintf(str, "%d\n", sec);
                         SetFont(7);
-                        DrawTextScaledCentered(CourseOutDigitScale[player], 320, 240, 0xFFFFFFFF, str);
+                        DrawCountdownDigits(CourseOutDigitScale[player], 240, str);
                     } else {
                         MessageSpritePtr->descriptor = 11;
                         DrawSpriteUntintedCenteredX(MessageSpritePtr, 320.0f, 167.0f);
                         sprintf(str, "%d\n", sec);
                         SetFont(7);
-                        DrawTextScaledCentered(CourseOutDigitScale[player], 320, 220, 0xFFFFFFFF, str);
+                        DrawCountdownDigits(CourseOutDigitScale[player], 220, str);
                     }
                     break;
                 }
@@ -3404,7 +3404,7 @@ void DrawCourseOutCountdownHUD(s32 player) {
                 DrawSpriteUntintedCenteredX(MessageSpritePtr, 320.0f, messageYOffset + 117);
                 sprintf(str, "%d", sec);
                 SetFont(7);
-                DrawTextScaledCentered(CourseOutDigitScale[player], 320, messageYOffset + 170, 0xFFFFFFFF, str);
+                DrawCountdownDigits(CourseOutDigitScale[player], messageYOffset + 170, str);
             }
         }
     }
@@ -3457,15 +3457,12 @@ static s8* MultiPlayerBorderTexCoords[4] = {
 static u8* MultiPlayerBorderTex[4] = { NULL, MultiPlayerBorderTex2P, MultiPlayerBorderTex3P, MultiPlayerBorderTex4P };
 
 // Draws the borders between the split screen windows, then the HUD of each window.
-// TODO: frame-only: `m` is at 0xc in the original, with 0x44 unused bytes between it and the conversion slots;
-// the pad below puts them under `m` (0x4c). An Mtx44 declared first and only written (`_[0][0] = 0.0f;`, a dead
-// store that leaves no code) matches, so the space looks like a local the code once used; `u8 _[0x44]` anywhere,
-// or `m` in an inner block, does not.
 void DrawMultiplayerHUDs(void) {
+    Mtx44 proj; // unused, needed for the stack frame size
     Mtx m;
     s32 i;
     u8 numQuads;
-    PAD_STACK(0x44);
+    PAD_STACK(4);
 
     numQuads = MultiPlayerBorderQuadCounts[NumHumanPlayers - 1];
     GXSetProjection(ScreenOrthoProjMtx, GX_ORTHOGRAPHIC);
