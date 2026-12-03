@@ -5579,10 +5579,16 @@ void DrawChampionshipDayWeatherTable(void) {
     }
 }
 
-// TODO: 28 lines off, all in the scheduling of the first loop's preheader, the same as the fade-out.
-// The original issues the `lis` of ChampionshipRaceCourse before `&GameKind.difficulty`, which our scheduler takes as the
-// critical path, and the hoisted `x + 136` before the low half of ChampionshipRaceCourse (mwcc_whatif: these and one
-// tie after colouring leave 5).
+// TODO: 28 lines off, all in the first loop's preheader, the same as the fade-out.
+// It is the colouring after the spill round (11 colours): the address of the three DayTableFirst*Y entries is
+// coloured after the reloads of x, so it gets r4 and they r3, where the original has the reverse; with the original's
+// registers the second scheduling gives the original's order (mwcc_sched).
+// A replay of that colouring gives the original's registers when the address interferes with one more value (x + 43,
+// rowY, or a `lis` of the loop's constants defined while it is live) or the reload for x + 42 with one fewer (x + 136
+// computed after it): a scheduling before colouring that issues the hoisted code earlier, as mwcc_whatif's picks say.
+// `total = 0;` after SetFont gives 16 (the same in the fade-out), but the original sets it at the top.
+// Every order of the setup statements, every single move of a declaration, `iconX + x`, literal offsets at any call,
+// the increments in other orders, a for-init, and other types of total, i, weatherY, labelX, pointsX are no better.
 // `x + iconX` at each call, with iconX as in DrawChampionshipDayWeatherTable, took it from 42 to 28 (hoisted
 // sums); `iconX = x + 136` before the loop for any of the three is worse, as are s16 x, the setup statements in
 // other orders and every rewrite_search candidate.
@@ -5746,7 +5752,7 @@ void DrawChampionshipDayWeatherTableFadeIn(void) {
     }
 }
 
-// TODO: 28 lines off, the same preheader scheduling as DrawChampionshipDayWeatherTableFadeIn.
+// TODO: 28 lines off, the same preheader colouring as DrawChampionshipDayWeatherTableFadeIn (see its TODO).
 // `u8 _[4]` stands for the unused 4-byte local above `waves`, as in DrawChampionshipDayWeatherTable.
 // `step = t; if (10 - step < 0)` matches too (t's slot, the two conversions), but DrawWeatherSelectorFadeOut,
 // with the same slide code, has no slot for t.
