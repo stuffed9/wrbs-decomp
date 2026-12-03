@@ -6,7 +6,7 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-115 functions: 2 open, 34 improved, 79 stuck, 0 data-blocked.
+112 functions: 2 open, 32 improved, 78 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -43,7 +43,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrAnim | SolveKneesMaybe | 33 | struct | 4 | 0x5AC | 4 | 2026-12-01 | improved |  | frame right, registers only (bones base r5/r3, first block float regs) |
 | waveBG | WaveBGUpdateTitleScreen | 13 | struct | 4 | 0x754 | 4 | 2026-11-30 | improved |  | pulse step only (needs an assign-in-if) |
 | wrReplay | LoadReplayCameraFiles | 4 | struct | 4 | 0xCB4 | 4 | 2026-12-01 | improved |  | 4 masked: trigger count read via addi r9,r5,2 (address CSE); PAD_STACK(4) |
-| wrAudioVisualizer | AudioVisualizerDrawTexturedSpan | 74 | struct | 5 | 0x1F0 | 4 | 2026-11-30 | improved |  | Fx texel helper; regs + frame 8 short |
 | waveDraw | WavePatch_ApplyFoamAndSprayColorsMaybe_80023734 | 38 | struct | 5 | 0x2F8 | 4 | 2026-11-30 | improved |  | see TODO |
 | wrjetskidraw | UpdateJetSkiLodsAndViewMatrices | 5 | struct | 5 | 0xA0C | 4 | 2026-12-01 | improved |  | frame layout only (m/t r1 offsets) |
 | wrAnim | PinLeftFootToPoseAtLowSpeedMaybe | 6 | regs |  | 0x114 | 4 | 2026-11-30 | improved |  | regs only x/y f7/f8 |
@@ -91,25 +90,21 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrCollision | CheckCollisionWithBreakables | 22 | struct | 1 | 0xC2C | 5 | 2026-12-01 | improved |  | kind 4 saved-register rotation, side fmuls operand swap, one extsh |
 | wrBuoy | UpdateDeformableObjVertHeights | 2 | struct | 2 | 0x510 | 5 | 2026-12-01 | improved |  | 15.0f load scheduled earlier in the original |
 | wrAnimData | BuildFallenPose | 150 | struct | 2 | 0x2500 | 5 | 2026-12-01 | improved |  | registers only (skeleton r30 vs r23, slot r29 vs r30); first lfs order |
-| wave | WavePatch_SetJetSkiWakeHeights | 15 | struct | 4 | 0x348 | 5 | 2026-12-02 | improved | wake-bilinear-scheduling | multiplayer preheader's hoisted index sums order + volatile regs (4 masked) |
 | wave | WavePatch_AddOceanHeights | 86 | struct | 4 | 0x400 | 5 | 2026-12-02 | improved |  | registers: patch r29, n r30, base r31; crest tint |
 | wrRaceLogic | UpdateRaceLogic | 232 | struct | 7 | 0x13C8 | 5 | 2026-12-01 | improved |  | frame right (OSTime local); registers only, pool base r31 |
 | wrResult | DrawChampionshipResultsVariant | 20 | regs |  | 0x524 | 5 | 2026-12-01 | improved |  | registers only: two swaps, no declaration order fixes them |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 28 | struct | 21 | 0xA3C | 5 | 2026-12-01 | improved | day-table-fades | preheader scheduling only |
+| wrAudioVisualizer | AudioVisualizerDrawTexturedSpan | 69 | regs |  | 0x1F0 | 5 | 2026-12-03 | improved |  | registers only (out r3 vs r31), frame right |
 | waveDraw | WavePatch_ComputeWaterReflectionTexCoords | 121 | struct | 71 | 0x4EC | 5 | 2026-12-02 | improved | water-texcoord-setup | frame right, clamp fixed; setup schedule + loop float regs left |
 | wrEffects | UpdateJetSkiSprayParticles | 116 | struct | 79 | 0x1D10 | 5 | 2026-12-01 | improved |  | registers + post-colouring schedule; one pre-colouring sched pick (see TODO) |
-| wave | BuildWavePatchGrid | 336 | struct | 178 | 0xA20 | 5 | 2026-12-01 | improved |  | scheduling only (37 fully masked): block cut 1 instr late at minZ; frame 0x20 short |
-| wrRiderPose | BuildRegularPose | 569 | struct | 373 | 0x319C | 5 | 2026-12-02 | improved |  | scheduling after the bob call and in the hips (55 masked); frame 0x28 short; one mr/addi |
 | wrCollision | InitWallCollisionGrid | 2 | regs |  | 0x34 | 5 | 2026-11-30 | stuck |  | registers only: one GPR |
 | wrSndArchive | LoadSndFileAsync | 2 | regs |  | 0x134 | 5 | 2026-11-30 | stuck |  | prologue copy of name |
 | wrCourseCull | IsCullCellInFrustum | 6 | struct | 2 | 0x274 | 5 | 2026-12-01 | stuck |  | minX/minZ propagated into maxX/maxZ, 2 fmr; AABB3 bounds removes them but miscolours |
 | wrAmbientSfx | LoadCourseSrmData | 13 | struct | 2 | 0x2D4 | 5 | 2026-12-01 | stuck |  | registers + schedule; pointer loads can't be split by type |
 | wrSound | InitSound | 24 | struct | 4 | 0x1DC | 5 | 2026-12-01 | stuck |  | registers + ARAM base store order; not the waveBG cause |
 | wrjetski | ReseedHullIfMisoriented | 4 | struct | 4 | 0x454 | 5 | 2026-11-30 | stuck |  | 2 loads a slot off, first pass |
-| wrMainMenu | DrawCharacterSelect | 6 | struct | 4 | 0x4B4 | 5 | 2026-12-02 | stuck |  | PAD_STACK(12); 4 bytes below white are an inline's result temp, not dead locals; one register left |
 | wrjetski | GetJetSkiStartMatrix | 5 | regs |  | 0x600 | 5 | 2026-11-30 | stuck |  | index/base swapped volatile regs |
 | binView | SetAnimatedMaterialTextures | 12 | struct | 6 | 0x5A0 | 5 | 2026-11-30 | stuck |  | lhzx vs add+lhz, float const order |
-| wave | WaveGenInit | 104 | struct | 6 | 0x139C | 5 | 2026-12-01 | stuck |  | registers only; the cellMask CSE is a renumbering |
 | wrMemCard | VerifyAndRepairCardSaveFile | 46 | struct | 9 | 0xF3C | 5 | 2026-11-30 | stuck |  | registers, extra copy; frame: unrolled loop's i slot |
 | wrReplay | UpdateCameraShotsAndProjection | 12 | regs |  | 0xB18 | 5 | 2026-12-01 | stuck |  | registers only; (int) cast on the window index matches, no natural spelling |
 | wrRaceSfx | EvalSfxCurve | 13 | regs |  | 0x150 | 5 | 2026-11-30 | stuck |  | see TODO |
@@ -117,11 +112,13 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrCollision | CollideProbeWithCourseOutBuoys | 30 | struct | 16 | 0x2C0 | 5 | 2026-12-01 | stuck |  | fmr on sqrtf paths only; sum needs an earlier web of its variable |
 | wrStatus | DrawTurboHUD | 17 | regs |  | 0x374 | 5 | 2026-11-29 | stuck | turbo-smoothing | StepToward inline; registers only: player r28 vs r29 |
 | wrRiderStuntPose | BuildStandingPose | 152 | struct | 33 | 0x86C | 5 | 2026-12-01 | stuck |  | track coloured before slot/frame; pelvis-block scheduling |
-| wrRaceLogic | UpdatePlayerRaceProgress | 422 | struct | 48 | 0x1700 | 5 | 2026-12-01 | stuck |  | frame 0x48 short: 10 unused named locals + 6 inline temps |
 | waveDraw | WavePatch_ComputeRefractionTexCoordsAndTangents | 88 | struct | 58 | 0x9DC | 5 | 2026-12-02 | stuck | water-texcoord-setup | scheduling only (setup blocks + w's register) |
 | wrAnimData | BuildHoldOnPose | 365 | struct | 142 | 0x2048 | 5 | 2026-12-01 | stuck |  | 3 named-local fmr copies (fwd, lenSq16, right-leg lenSq) + upDir.z reload + float regs |
-| wave | GetWaveHeightAt_OverlappingZones | 25 | struct | 10 | 0x61C | 6 | 2026-12-02 | improved | wake-bilinear-scheduling | multiplayer preheader index sums; zone copy of loop pointer (10 masked) |
-| wave | GetWaveHeightAt_SingleZone | 24 | struct | 12 | 0x6E4 | 6 | 2026-12-02 | improved | wake-bilinear-scheduling | multiplayer preheader index sums; first zone from i (12 masked) |
-| wrEffects | UpdateJetSkiNozzleJet | 128 | struct | 6 | 0x8A0 | 6 | 2026-12-01 | stuck |  | 14 words under texCoords: inline/IR temps; Widen helper worse |
+| wave | WaveGenInit | 96 | struct | 4 | 0x139C | 6 | 2026-12-03 | improved |  | registers only, first-loop scheduling (corner args inline) |
+| wrRiderPose | BuildRegularPose | 289 | struct | 100 | 0x319C | 6 | 2026-12-03 | improved |  | colouring drives sched after bob call and hips; PAD_STACK(0x20) at end, inline slots 0x20 low; one mr/addi |
+| wrMainMenu | DrawCharacterSelect | 6 | struct | 4 | 0x4B4 | 6 | 2026-12-03 | stuck |  | PAD_STACK(12) = any single-use named local; 1 register |
 | wrParticleTypes | DrawTumblingParticles | 26 | struct | 11 | 0x348 | 6 | 2026-12-01 | stuck |  | unknown if-body; original reads particles[i] first in MTXRotRad's args |
+| wrRaceLogic | UpdatePlayerRaceProgress | 422 | struct | 48 | 0x1700 | 6 | 2026-12-03 | stuck |  | frame 0x48 short (kinds known, not which) + registers |
 | wrRiderStuntPose | BuildHandstandPose | 346 | struct | 106 | 0xFCC | 6 | 2026-12-01 | stuck |  | dead read of playerId; jetSki/animData regs and elbow-block scheduling left |
+| wave | BuildWavePatchGrid | 336 | struct | 178 | 0xA20 | 6 | 2026-12-03 | stuck |  | scheduling + frame; original has no window param (caller r3/r4 swap) |
+| wrEffects | UpdateJetSkiNozzleJet | 108 | struct | 6 | 0x8A0 | 7 | 2026-12-03 | improved |  | volatile FPRs in widening, PAD_STACK(0x14) |
