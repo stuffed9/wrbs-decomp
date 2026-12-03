@@ -34,6 +34,11 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c` and `ValueNumbering.c` in 
   The spill cost counts each use twice and each definition once, times the block's execution weight (`SpillCode_ComputeSpillCosts`).
   In a long function, values that live across calls are such nodes, and declaration order then does nothing.
   Seen here: in BuildFallenPose no order of the five declarations changed a register; part of the cause was a propagation (the `exprprop` note below), and its `TODO` lists what was tried.
+- **When a class runs out of registers, the compiler spills and colours it again, with 11 GPR colours (14 FPR) in every round after the first** (`Coloring.c`, `Registers.c`).
+  The simplifier gets `Registers_AvailableGPRs()`, the registers not yet claimed, and a round spills only after it has claimed every callee-saved one, so the later rounds count only `r0`, `r3`-`r12` (`f0`-`f13`); `SelectColors` still claims `r31` down to `r14` again.
+  The new round's graph is the first one's plus the spill temporaries, numbered after every other value in instruction order; `mwcc_explain.py` replays every round and searches the last.
+  A declaration order that spills other values in round 1 changes the spill code, so its last round is unknown: in WavePatch_ComputeWaterReflectionTexCoords' FPRs, 977 of 1000 random orders spill other values (by the replay).
+- **Spill slots are allocated by ascending virtual register, round by round** (`InterferenceGraph_SpillRegisters` walks the nodes from 32 up), so the frame offsets of spilled values say how the original numbered them: the declaration order of spilled named locals (see [stack-layout.md](stack-layout.md)), and for temps, the order the compiler created them.
 - **Every compiler temp outranks every named local**, and the named locals rank in the order of their declarations in the text, inner blocks included, so a local of an inner block ranks below the outer locals declared before it.
   Seen here: the locals of the two branch blocks of WavePatch_SetJetSkiWakeHeights are numbered after `n` and `i`, the second block's after the first's (`mwcc_explain.py`'s REGISTER NUMBERS).
   So a value that is a CSE temp in the original and a named local in ours (or the reverse) gets another register with the same instructions.

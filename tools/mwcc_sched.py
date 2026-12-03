@@ -1007,10 +1007,11 @@ class Interference:
     blocks make stay, the block's own are made again, and the copies are coalesced again. ok is False (with why) when
     the rebuild doesn't give back the dumped graph."""
 
-    def __init__(self, sections, cls, template):
+    def __init__(self, sections, cls, template, which=0):
+        """which: the colouring round (an index into the class's rounds, -1 for the last)."""
         self.ok, self.why = False, ""
         self.template = template
-        body = next((b for t, b in sections if t.startswith(f"INTERFERENCE INPUT {cls}:")), None)
+        body = ([b for t, b in sections if t.startswith(f"INTERFERENCE INPUT {cls}:")] or [None])[which]
         if body is None:
             self.why = "no INTERFERENCE INPUT section (an older explain compiler)"
             return
@@ -1026,7 +1027,7 @@ class Interference:
                 extra = [tuple(int(y) for y in x.split("-")) for x in (m.group(5) or "").split()]
                 self.blocks[-1][2].append((m.group(1), m.group(2) == "1", int(m.group(3)), ops, extra))
         self.home = {ins[0]: k for k, (_, _, instrs) in enumerate(self.blocks) for ins in instrs}
-        coal = next(((t, b) for t, b in sections if t.startswith(f"COALESCE {cls}:")), None)
+        coal = ([(t, b) for t, b in sections if t.startswith(f"COALESCE {cls}:")] or [None])[which]
         self.window = (0, -1)
         self.copies = []            # [(ptr, dst, src, side effects)]
         if coal:
@@ -1155,8 +1156,12 @@ class ColourEvaluator:
     colouring depends on the numbers through its scan order and tie-breaks: mwcc_colouring.simulate replays it on the
     dumped graph with the temporaries renumbered. The second run then gets the predicted registers.
 
-    ok is False (with why) where that doesn't hold: a class that needed more than one colouring round (spills), a
-    colouring that the replay doesn't reproduce, or temporaries that aren't numbered in statement order."""
+    A class that spilled is predicted from its last colouring round, with the operands as that round numbers them
+    (spill code included), for the orders that keep the first run's order and every earlier round's spill set
+    (mwcc_colouring.spill_change); following a first-run order that changes, through the spill rounds, isn't built.
+
+    ok is False (with why) where that doesn't hold: a colouring that the replay doesn't reproduce, or temporaries
+    that aren't numbered in statement order."""
 
     def __init__(self, sections, blocks, b0, b1, ob1, target):
         import mwcc_colouring as mc
@@ -1168,18 +1173,19 @@ class ColourEvaluator:
             self.why = "the block isn't scheduled again after colouring"
             return
         rounds = mc.rounds(sections)
-        self.graphs = {}
+        self.graphs, self.rounds, self.last_ops = {}, {}, {}
         for cls, key in (("r", "g"), ("f", "f")):
             rs = rounds.get(cls, [])
-            if len(rs) > 1:
-                self.why = f"the {cls} registers needed {len(rs)} colouring rounds (spill code): no prediction"
-                return
             if rs:
-                bad = mc.check_replay(rs[0])
+                bad = mc.check_rounds(rs)
                 if bad:
                     self.why = f"{cls} registers: {bad}"
                     return
-                self.graphs[key] = rs[0]
+                self.graphs[key], self.rounds[key] = rs[-1], rs
+            if len(rs) > 1:     # the operands of each instruction as the last round numbers them
+                body = [b for t, b in sections if t.startswith(f"INTERFERENCE INPUT {cls}:")][-1]
+                self.last_ops[key] = {m.group(1): [int(x.split(":")[0]) for x in m.group(2).split()]
+                                      for m in re.finditer(r"^  ([0-9A-F]{8}) m\d s-?\d+ ops:([^x\n]*)", body, re.M)}
         named = {("g" if c == "r" else c, v) for _, c, v, _ in mc.register_numbers(sections)}
         floor = {"g": 0, "f": 0}
         for b in blocks:
@@ -1273,6 +1279,10 @@ class ColourEvaluator:
         if nb is None or any(m.ops != n.ops for m, n in zip(nb.nodes, b1.nodes)):
             self.why = "the colouring replay doesn't give back this block's registers"
             return
+        if self.last_ops:   # a changed first-run order would need the spill rounds rebuilt
+            self.ig, self.ig_why, self.graph_cache = None, "a class spilled", {}
+            self.ok = True
+            return
         # the interference graphs rebuilt, for the orders that change the first run's order (the live ranges)
         self.ig = {}
         self.ig_why = ""
@@ -1336,10 +1346,13 @@ class ColourEvaluator:
         return self.graph_cache[key]
 
     def registers(self, gorder, graphs=None):
-        """{(class, virtual register): register} that the colouring gives for the statement order GORDER."""
+        """{(class, virtual register): register} that the colouring gives for the statement order GORDER, or None
+        when it changes the values that an earlier colouring round spills (unknown)."""
         ren = self.renaming(gorder)
         out = {}
         for cls, g in (graphs or self.graphs).items():
+            if self.mc.spill_change(self.rounds[cls], ren.get(cls) or None):
+                return None     # another spill set: the last round's graph would differ
             assign, _, _ = self.mc.simulate(g, ren.get(cls) or None)
 
             def reg(v, depth=0):
@@ -1361,16 +1374,26 @@ class ColourEvaluator:
 
     def _substitute(self, regs):
         """A copy of b1 with the registers REGS, or None when a value has none (spilled)."""
+        if regs is None:
+            return None
         nb = sm.copy_block(self.b1)
         for m in nb.nodes:
             k = self.b0.by_ptr.get(m.ptr)
-            if k is None:
-                continue
-            ops0 = self.b0.nodes[k].ops
-            if len(ops0) != len(m.ops):
+            ops0 = self.b0.nodes[k].ops if k is not None else None
+            if ops0 is not None and len(ops0) != len(m.ops):
+                ops0 = None
+            last = {}       # operand slot: its number in the last round of a class that spilled
+            for key, table in self.last_ops.items():
+                if m.ptr in table:
+                    slots = [j for j, o in enumerate(m.ops) if o[0] == "r" and o[1] == key]
+                    if len(slots) != len(table[m.ptr]):
+                        return None
+                    last.update(zip(slots, table[m.ptr]))
+            if ops0 is None and not last:
                 continue
             new = []
-            for o0, o1 in zip(ops0, m.ops):
+            for j, o1 in enumerate(m.ops):
+                o0 = ("r", o1[1], last[j], 0) if j in last else ops0[j] if ops0 is not None else ("-",)
                 if o0[0] == "r" and o1[0] == "r" and o0[1] == o1[1] and o0[1] in "gf" and o0[2] >= 32:
                     v = o0[2]
                     if o0[1] == "g" and m.ptr in self.rewritten:
@@ -1435,7 +1458,8 @@ class ColourEvaluator:
             return [self.b0.nodes[i].ptr for i, _ in sm.Run(self.b0, sm.build_graph(self.b0, order)).picks]
         o0, o1 = first_run(cur), first_run(new)
         same = o0 == o1
-        r0, r1 = self.registers(cur, self.graphs_for(o0)), self.registers(new, self.graphs_for(o1))
+        r0 = self.registers(cur, self.graphs_for(o0)) or {}
+        r1 = self.registers(new, self.graphs_for(o1)) or {}
         where = {}
         for n in self.b0.nodes:
             for c, v in self._defs(n):
@@ -1611,7 +1635,11 @@ def search_orders(b0, b1, target, cap, src_lines, out, show=5, blocks=None, colo
                       + (f" ({colour.why})" if colour is not None and colour.why else "") + ":"))
     out(f"      the current order: {base[1]} wrong line(s) with registers masked"
         + (f", {base[2]} with other registers than the original's" if with_regs else ""))
-    if with_regs and unknown:
+    if with_regs and unknown and colour.last_ops:
+        out(f"      {unknown} order(s) change the first run's order (which a class that spilled can't follow through"
+            " its colouring rounds yet) or the values that an earlier colouring round spills: their registers can't"
+            " be predicted (scored with ours below the others; --compile tells)")
+    elif with_regs and unknown:
         out(f"      {unknown} order(s) change the first run's order so that the interference graph can't be rebuilt:"
             " their registers can't be predicted (scored with ours below the others; --compile tells)")
 
@@ -1802,7 +1830,11 @@ def verify_orders(unit, fn, src, b0, colour, blocks, k, out, seed=1, layout=None
 
     agree = 0
     tried = 0
+    unknown = 0
     for n, o in enumerate(orders):
+        if colour.last_ops and colour.final(o)[0] is None:
+            unknown += 1    # a class spilled and the model can't follow this order (see ColourEvaluator)
+            continue
         t = rewrite(text, [lines[g] for g in o if lines[g] > 0], [ln for ln in lines if ln > 0], layout)
         if t is None:
             out(f"    verify: the block's statements aren't a run of simple statements: can't rewrite them")
@@ -1822,7 +1854,8 @@ def verify_orders(unit, fn, src, b0, colour, blocks, k, out, seed=1, layout=None
         else:
             out("    verify: the model and the compiler differ for the order of lines "
                 + " ".join(str(lines[g]) for g in o))
-    out(f"    verify: the model's block is the compiler's for {agree} of {tried} random statement orders")
+    out(f"    verify: the model's block is the compiler's for {agree} of {tried} random statement orders"
+        + (f" ({unknown} more that it can't predict, not compiled)" if unknown else ""))
 
 
 # ---------------------------------------------------------------- main
@@ -1867,14 +1900,20 @@ def main():
     import mwcc_colouring as mc
     colour_bad = 0
     for cls, rs in sorted(mc.rounds(sections).items()):
-        why = mc.check_replay(rs[0])
+        why = mc.check_rounds(rs)
         if not why:
-            ig = Interference(sections, cls, rs[0])
+            ig = Interference(sections, cls, rs[-1], -1)
             why = None if ig.ok else ig.why
         colour_bad += why is not None
-        out(f"  {cls} registers: {len(rs)} colouring round(s); " + (
-            "the interference graph rebuilt and the colouring replayed as the compiler's" if why is None else
-            f"NO register prediction: {why}") + ("" if len(rs) == 1 else " (spills: no register prediction)"))
+        if len(rs) == 1:
+            out(f"  {cls} registers: 1 colouring round(s); " + (
+                "the interference graph rebuilt and the colouring replayed as the compiler's" if why is None else
+                f"NO register prediction: {why}"))
+        else:
+            out(f"  {cls} registers: {len(rs)} colouring rounds (spills); " + (
+                f"round {len(rs)} replay EXACT (every round replayed as the compiler's, the last one's interference"
+                " graph rebuilt): registers predicted for the statement orders that keep the first run's order and"
+                " the spill sets" if why is None else f"NO register prediction: {why}"))
     if "--check" in flags:
         return 1 if bad or colour_bad else 0
 

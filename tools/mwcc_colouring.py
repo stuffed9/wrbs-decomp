@@ -9,8 +9,20 @@ colouring depends on the numbers only through Coloring_SimplifyGraph's scan orde
 So replaying Coloring_SimplifyGraph and Coloring_SelectColors (refs/mwcc-stuffed9/src/backend/Coloring.c) on the
 dumped graph with the locals renumbered predicts the registers of any declaration order, without compiling.
 
-The prediction holds when the class needs one colouring round (no spill code was inserted), and as long as
-nothing before colouring depends on the order of the locals (check the result by compiling it).
+The prediction holds as long as nothing before colouring depends on the order of the locals (check the result by
+compiling it).
+
+When a round spills, the compiler inserts the spill code and colours the class again (Coloring.c), until a round
+needs none. The replay reproduces every round: in a later round Registers_AvailableGPRs still counts every
+callee-saved register as taken (the earlier round claimed them all before it spilled), so the simplifier has 11 GPR
+colours (14 FPR) while SelectColors can still claim r14 to r31. The searches run on the last round, whose graph is
+the first round's plus the spill temporaries, numbered after every earlier value in instruction order (so a
+renumbering of the locals leaves them alone). A renumbering or an edit predicts the last round only when every
+earlier round, renumbered or edited the same way, spills the same values (spill_change): other spilled values mean
+other spill code and another last-round graph. Compiled to check: five declaration orders that keep the spill sets
+(WavePatch_ComputeWaterReflectionTexCoords' FPRs, DrawChampionshipDayWeatherTableFadeIn's GPRs) got every register
+of both rounds as predicted; two that change round 1's got its spills as predicted and 38 and 39 registers of round
+2 otherwise.
 
 The graph edits (a value dropped, a degree or an edge changed, values renumbered), force, the single edit search and
 the annealing search are ported from mwcc-tools' trace.replay, trace.force and trace.search (refs/mwcc-tools,
@@ -365,6 +377,50 @@ def check_replay(g):
     bad = [v for v, c in g.actual.items() if v in g.nodes and assign.get(v) != c]
     if bad:
         return f"the replay differs from the compiler on {len(bad)} registers (e.g. {g.cls}{bad[0]})"
+    return None
+
+
+# --- several colouring rounds -----------------------------------------------------------------------------------
+# When a round spills, the compiler inserts the spill code and colours the class again, until no node spills; every
+# round is dumped, and the replay reproduces each one. The searches run on the last round. Its graph is the first
+# round's plus the spill temporaries, numbered after every earlier value (in instruction order, so a renumbering of
+# the locals leaves them alone): a renumbering or an edit of the last round predicts its registers only when it leaves
+# each earlier round's spill set as it is, since another value spilled means other spill code.
+
+def check_rounds(graphs):
+    """None if the replay reproduces every colouring round of a class, else a short reason."""
+    for k, g in enumerate(graphs, 1):
+        bad = check_replay(g)
+        if bad:
+            return bad if len(graphs) == 1 else f"round {k} of {len(graphs)}: {bad}"
+    return None
+
+
+def spill_change(graphs, ren=None, edits=None):
+    """For a renumbering (old -> new) or graph edits of the last of graphs (the rounds of one class, in order): None
+    when each earlier round, renumbered or edited the same way, spills the same values, else why not (the last
+    round's prediction is then unknown)."""
+    if len(graphs) < 2:
+        return None
+    edits = list(edits or ())
+    moved = edits_renaming(graphs[-1], edits) if edits else None
+    if moved is not None:
+        ren = moved
+    other = [e for e in edits if e[0] not in ("move", "order")]
+    for k, g in enumerate(graphs[:-1], 1):
+        if any(max(o, n) >= g.count for o, n in (ren or {}).items()):
+            return f"it renumbers a spill temporary of round {k + 1}, which no source change can"
+        # an edit that names a later round's spill temporary is about that round's spill code: not made here
+        mine = [e for e in other if all(x < g.count for x in e[1:] if isinstance(x, int))]
+        try:
+            assign, _, _ = simulate(g, ren or None, edits=mine)
+        except (ValueError, IndexError, KeyError) as e:
+            return f"it can't be made in round {k}: {e}"
+        now = {v for v, c in assign.items() if c is None and v in g.nodes}
+        was = {v for v, c in g.actual.items() if c is None and v in g.nodes}
+        if now != was:
+            return (f"it changes the values that round {k} spills ({len(now ^ was)} of {len(was | now)} differ):"
+                    f" the spill code would differ, so round {len(graphs)}'s registers are unknown")
     return None
 
 
