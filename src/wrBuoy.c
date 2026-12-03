@@ -546,7 +546,11 @@ void BuildTrackBuoyArray(void) {
 // loop (each alone is enough): the original reads buoy there, not the loop's induction pointer. IroPropagate
 // propagates a copy unless something writes it in between or the read is in a deeper loop, and the `break` arm
 // is outside the inner loop. Also tried: `j = 4` or no `break` (in the loop, 76 to 97), buoy walked as a pointer
-// (33), buoy declared in the loop, TrackBuoyArray[i] in the inner lines, a `next` pointer (40).
+// (33), buoy declared in the loop, TrackBuoyArray[i] in the inner lines, a `next` pointer (40). mwcc_sched: not a
+// scheduling difference. mwcc_whatif also matches with the second `dirZ` read of `lenSq` not CSE'd. Also tried:
+// rewrite_search (nothing), a `next` index (15), the `extras[j].buoyIdx < 0` test as a break in the body (19),
+// `ProgressGates[++NumProgressGates]`, dirX/dirZ stored before x/z, lenSq inlined into sqrtf or as `z*z + x*x`,
+// `len = sqrtf(lenSq); if (len > ...)`, `dirX = dirX / len`.
 void BuildProgressGates(void) {
     ExtraProgressGate* extras;
     Buoy* buoy;
@@ -1217,14 +1221,6 @@ s16 CountPlayersInBitmask(s16 mask) {
     return count;
 }
 
-// TODO: the registers of `numVerts` and `size` are swapped. Tried: rewrite_search, `size` declared after
-// numVerts, at function level or initialized, s32 size, u32 numVerts, `sizeof(Vec) * numVerts`, no `size` local,
-// every local at function level in 720 orders of size/geom/numVerts/i/j/scene (all the same score).
-// `numVerts` never survives: expression propagation moves the load into its one read in `size`, and CSE makes
-// it a temp. mwcc_explain: no declaration order fixes it; swapping the numbers of `size` and that temp does, as
-// if numVerts were a live named local and size an expression. Also tried: size from geom->numVerts (before or
-// after numVerts), numVerts assigned after the allocs, numVerts reused for the clr count, an s32 field in
-// scene.h, a 3-minute permuter run.
 void InitDeformableObjects(void) {
     Scene* scene;
     s32 i;
@@ -1236,24 +1232,25 @@ void InitDeformableObjects(void) {
     DeformableObjHasVtxAlpha = OSAllocFromHeap(__OSCurrHeap, scene->numObjects);
     memset(DeformableObjHasVtxAlpha, 0, scene->numObjects);
     for (i = 0; i < scene->numObjects; i++) {
-        u32 size;
-        GeomStruct* geom = (GeomStruct*)scene->objectPtrArray[i];
-        s32 numVerts = geom->numVerts;
+        s32 numVerts;
+        GeomStruct* geom;
         Vec* update;
         Vec* orig;
-        Vec* src = geom->verts.f32;
+        Vec* src;
         f32 sumX;
         f32 sumZ;
         s32 j;
         GXColor* clr;
 
-        size = numVerts * sizeof(Vec);
-        orig = OSAllocFromHeap(__OSCurrHeap, size);
+        geom = (GeomStruct*)scene->objectPtrArray[i];
+        numVerts = geom->numVerts;
+        src = geom->verts.f32;
+        orig = OSAllocFromHeap(__OSCurrHeap, numVerts * sizeof(Vec));
         if (orig == NULL) {
             OSPanic("wrBuoy.c", 2989, "Couldn't allocate memory for original vertex list of deformable objects");
         }
         geom->tex[7].data = orig;
-        update = OSAllocFromHeap(__OSCurrHeap, size);
+        update = OSAllocFromHeap(__OSCurrHeap, numVerts * sizeof(Vec));
         if (update == NULL) {
             OSPanic("wrBuoy.c", 2998, "Couldn't allocate memory for update vertex list of deformable objects");
         }
@@ -1316,12 +1313,11 @@ void FreeDeformableObjects(void) {
     }
 }
 
-// TODO: 2 wrong lines: the original loads the hoisted 15.0f before playerX and playerZ (scheduling only; mwcc_whatif
-// finds no single decision, and moving the playerX/playerZ loads didn't change it). The frame is 8 bytes short
-// without the pad. The last loop's x and z are assigned in GetWaveHeightAt's arguments: a read in a call's arguments
+// TODO: matches, but the frame is 8 bytes short without the pad, and the last loop's x and z are assigned in
+// GetWaveHeightAt's arguments, which needs a plainer spelling: a read in a call's arguments
 // keeps `j = 0` out of the strength-reduced start (`li j, 0; mulli; add`, as in the original), and the original
 // keeps x and z in registers across the call, so they are not read again after it (see loop-pointer-steps.md);
-// with x and z assigned before the call: 14 wrong lines.
+// with x and z assigned before the call: 89 wrong lines.
 void UpdateDeformableObjVertHeights(void) {
     Scene* scene;
     GeomStruct* geom;
@@ -1332,8 +1328,9 @@ void UpdateDeformableObjVertHeights(void) {
     s8 onWavePatch;
     s8 pushedDown;
     s16 j;
-    f32 playerX = JetSkis[0].collisionProbesMaybe[2].pos.x;
-    f32 playerZ = JetSkis[0].collisionProbesMaybe[2].pos.z;
+    JetSkiCollisionProbes* probe = &JetSkis[0].collisionProbesMaybe[2];
+    f32 playerX = probe->pos.x;
+    f32 playerZ = probe->pos.z;
     f32 dx;
     f32 dz;
     f32 distSq;
