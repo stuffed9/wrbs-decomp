@@ -84,7 +84,7 @@ CourseSslEntry CourseSslTable[13] = {
 
 static SoundInstance SoundInstances[SOUND_MAX_INSTANCES];
 static SoundInstance* ActiveSoundInstances[SOUND_MAX_INSTANCES];
-static s8 SoundVolumeCurve[128 + 4];
+s8 SoundVolumeCurve[128 + 4];
 static s32 NumSoundInstances;
 static f32 SoundZeroXZ[2] = { 0.0f, 0.0f };
 static s32 SoundVolumeCurveBase = 10;

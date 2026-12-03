@@ -2713,6 +2713,8 @@ void WaveBG_AddRippleFromTexture(s32 x, s32 y, s32 width, s32 height, s32 streng
     topRaw = y * RIPPLE_GRID_H / 480;
     rightRaw = ((x + width) << 7) / 640 + 2;
     bottomRaw = (y + height) * RIPPLE_GRID_H / 480 + 2;
+    // TODO: the parameters are reused as the mask's grid spans only because it gives the original's saved
+    // registers (41 to 27 wrong lines); a separate span local (maskSpanX) reads better but doesn't match.
     width = rightRaw - leftRaw - 1;
     height = bottomRaw - topRaw - 1;
     left = 1 + MAX_ZERO(leftRaw - 1);
