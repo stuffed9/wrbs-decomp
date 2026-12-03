@@ -186,6 +186,10 @@ static void FFTComplexMul(FFTComplex* a, FFTComplex* b) {
 // gives toSinIdx f0 and every other value the register below the original's. mwcc_explain's annealing gets them by
 // numbering w.re after step.re and w.im just after toSinIdx; the orders of the w and step initializations and
 // declarations don't do it.
+// The first swap's temp is also at 0x1C in the original, right above the second swap's (a later web, 0x14), where
+// ours has the butterfly's wIm/wRe: so the original's first web is also made after parsing. temp declared in the
+// if or after le, the swaps or the whole loop as an inline, the butterfly in place with temp, or w by pointer
+// (which puts t at 0x1C but the frame 8 short) don't do it.
 void FFTStereo(FFTStereoSample* data, s32* table, s32 n) {
     FFTComplex temp;
     f32 toSinIdx = 4096.0f / (2.0f * Pi);
@@ -494,7 +498,10 @@ void AudioVisualizerUpdate(void) {
     OSRestoreInterrupts(enabled);
 }
 
-// TODO: registers, and the frame is 8 too big, but it saves 3 registers where the original saves 6
+// TODO: registers only (79 wrong lines, 13 with registers masked, all scheduling that follows the registers): the
+// original keeps dx and dy in r0/r5 and the texel temps in r26-r31; mwcc_explain finds no declaration order, and its
+// annealing wants dx and dy numbered after the loop temps. Reusing x1/y1 for dx/dy, dy initialized at its declaration,
+// i declared in each branch, and rewrite_search don't do it.
 void AudioVisualizerDrawLine(s32 x0, s32 y0, s32 x1, s32 y1, s32 color, s32 colorStep) {
     s32 stepY = 1;
     s32 c = color << 14;
@@ -518,7 +525,7 @@ void AudioVisualizerDrawLine(s32 x0, s32 y0, s32 x1, s32 y1, s32 color, s32 colo
     if (dy > dx) {
         inc = dx * 2;
         err = inc - dy;
-        for (i = dy; i != 0; i--) {
+        for (i = 0; i != dy; i++) {
             c += colorStep;
             y0 += stepY;
             if (err > 0) {
@@ -530,12 +537,9 @@ void AudioVisualizerDrawLine(s32 x0, s32 y0, s32 x1, s32 y1, s32 color, s32 colo
             AudioVisualizerSetTexel(x0, y0, c >> 14);
         }
     } else {
-        // TODO: this path shifts again and stores without shifting back, probably a bug in the original
-        c <<= 14;
-        colorStep <<= 14;
         inc = dy * 2;
         err = inc - dx;
-        for (i = dx; i != 0; i--) {
+        for (i = 0; i != dx; i++) {
             c += colorStep;
             x0 += stepX;
             if (err > 0) {
@@ -544,7 +548,8 @@ void AudioVisualizerDrawLine(s32 x0, s32 y0, s32 x1, s32 y1, s32 color, s32 colo
             } else {
                 err += inc;
             }
-            AudioVisualizerSetTexel(x0, y0, c);
+            // TODO: << where the other branch has >>, probably a bug in the original
+            AudioVisualizerSetTexel(x0, y0, c << 14);
         }
     }
 }
@@ -670,8 +675,10 @@ void AudioVisualizerDrawTexturedSpan(s32 x, s32 y, s32 len, s32 u, s32 v, s32 st
 }
 
 // TODO: registers only: the loads of quad[left][0], uvs[left][0] and uvs[right][0] in the setup rotate r17-r19.
-// The compiler spills (two colouring rounds), so mwcc_explain can't search declaration orders. Tried: every order of
-// the six setup differences by side and by component, the rewrites of rewrite_search.
+// The compiler spills (two colouring rounds); mwcc_explain's search of the last round finds no declaration order, and
+// its annealing wants the loads of quad[left][0] and quad[right][0] with one neighbour fewer each: in ours the first
+// is live across first - 1 and the second across leftDX. Tried: all 720 orders of the six setup differences, left
+// and right or the heights in other orders, leftX/leftU/leftV set first and subtracted, the rewrites of rewrite_search.
 void AudioVisualizerDrawTexturedQuad(s32 (*quad)[2], s32 (*uvs)[2], u8* out, s32 stride) {
     s32 minY = quad[0][1];
     s32 first = 0;
@@ -1056,18 +1063,12 @@ void AudioVisualizerFree(void) {
     AudioVisualizerState = NULL;
 }
 
-// TODO: case 1 swaps r3 and r6 (pointer and sample); every other instruction matches. Separate `left`/`right`
-// locals, `samples` as the pointer, a function-level `level` and `s16`/`int` types don't fix it, nor a pointer of
-// its own (block or function level, s16* or StereoSample*), `s[0]`, `s++` in the for, or the sample in a local.
-// The sample loads are CSE temps of VIS_ABS's two reads, coloured before the pointer; mwcc_whatif finds no single
-// decision, and mwcc_explain says the original created the pointer after the loads.
-// It reads n / 2 consecutive samples, not every second one.
 void AudioSettingsComputeSpeakerLevels(s32 mode, u8* levels) {
     s32 sums[4];
     StereoSample* samples;
-    StereoSample* s;
     s32 n;
     int i;
+    int j;
 
     for (i = 0; i < 4; i++) {
         levels[i] = 0;
@@ -1080,31 +1081,26 @@ void AudioSettingsComputeSpeakerLevels(s32 mode, u8* levels) {
     samples = (StereoSample*)AudioVisualizerState->sampleBuffers[AudioVisualizerState->sampleBufWriteIdx ^ 1];
     switch (mode) {
     case 0:
-        s = samples;
-        for (i = 0; i < n; i += 2) {
-            s32 level = VIS_ABS((s->l + s->r) / 2);
+        for (i = 0, j = 0; i < n; i += 2, j++) {
+            s32 level = VIS_ABS((samples[j].l + samples[j].r) / 2);
             sums[2] += level;
-            s++;
         }
         levels[2] = sums[2] / n;
         break;
     case 1:
-        s = samples;
-        for (i = 0; i < n; i += 2) {
-            s32 level = VIS_ABS(s->l);
+        for (i = 0, j = 0; i < n; i += 2, j++) {
+            s32 level = VIS_ABS(samples[j].l);
             sums[1] += level;
-            level = VIS_ABS(s->r);
+            level = VIS_ABS(samples[j].r);
             sums[0] += level;
-            s++;
         }
         levels[1] = sums[1] / n;
         levels[0] = sums[0] / n;
         break;
     case 2:
-        s = samples;
-        for (i = 0; i < n; i += 2) {
-            s16 l = s->l;
-            s16 r = s->r;
+        for (i = 0, j = 0; i < n; i += 2, j++) {
+            s16 l = samples[j].l;
+            s16 r = samples[j].r;
             s16 absL = VIS_ABS(l);
             s16 absR = VIS_ABS(r);
             s16 center = (l + r) - VIS_ABS(absL - absR);
@@ -1120,7 +1116,6 @@ void AudioSettingsComputeSpeakerLevels(s32 mode, u8* levels) {
             leftOnly = absL - absR;
             level = leftOnly < 0 ? 0 : leftOnly;
             sums[1] += level;
-            s++;
         }
         levels[0] = sums[0] / n;
         levels[1] = sums[1] / n;

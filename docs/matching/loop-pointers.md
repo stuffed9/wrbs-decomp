@@ -29,6 +29,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The same as the row pointer in [pointer-locals.md](pointer-locals.md).
   When only registers differ, the sign is the pointer's register among the compiler's temps (the other strength-reduced steps) instead of with the named locals: the stepped pointer is a named local, the reduced `&base[j]` a temp.
   Seen here: `vtx = RetireSplashVerts[f & 1][i]; for (j = 0; j < 4; j++) { vtx[j].x = ...` matched UpdateRetireSplashParticles, where `vtx++` coloured `vtx` below the counters; the base local also took the 4-byte slot that a `u8 _[4]` had filled.
+- **A stepped pointer whose register is the one ours gives the loaded values, and the reverse, with every instruction matching, is `Base[j]` with an index of its own, not `p++`**: the strength-reduced pointer is made after the loop body's loads, so it is coloured after them.
+  Seen here: `for (i = 0, j = 0; i < n; i += 2, j++) { ... samples[j].l ... }` (AudioSettingsComputeSpeakerLevels, 10 to 0), where `s = samples; ... s++` swapped r3 and r6 and its other cases matched both ways.
 - **`mr rP, rBase` before a loop is `Base[i]` with a local base.**
   Seen here: indexing `particles[i]`, `positions[i]` and `colors[i]` gave the original's copies, and pointer locals did not (wrParticleTypes: UpdatePSFireworks, InitSplashParticles).
 - **`addi rT, rEnd, size; subf rT, rBase, rT; divwu rT, rT, size; cmplw rEnd, rBase; mtctr rT` before a loop is a pointer that walks an array backwards**: `for (p = &Array[n - 1]; p >= Array; p--)`, not `for (i = n - 1; i >= 0; i--)` with `p = &Array[i]` (that gives `subic.` and an `addi; mtctr` on the count).
