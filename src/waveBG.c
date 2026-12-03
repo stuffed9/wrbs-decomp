@@ -883,15 +883,14 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
     }
 }
 
-// TODO: the brush clamps are scheduled differently (our `WaveBGBrushY -= dy` store comes first), and the ring
-// loop's conversion slots and most registers differ. mwcc_whatif: the original doesn't propagate the ring's x into
-// `index` (y it does), and computes `WaveBGBrushHalfWidth + 1` again in the X clamp; with those and three scheduler
-// picks reversed, 50 lines still differ with registers masked.
-// `x += centerX; index = ((centerY + y) << 7) + x;` gives the original's slots (266 to 214 in try_variants) but adds
-// centerX first, where the original adds it last: a lead, not kept.
-// Tried, no better: every order of the clamps and the WaveBGBrushRingPhase step, TitleScreen's ternaries for dx and dy,
-// other operand orders of the clamps and of `index`, no `index` local, `angle += 0x400` for y, s16 dx and dy,
-// the ring's y before x.
+// TODO: only registers differ (44 wrong lines, 0 with registers masked): the brush clamps' temps and dy, from the
+// first scheduling pass, whose order the second pass hides. mwcc_whatif --greedy stops at 32 (2 masked) after two
+// scheduler picks; no CSE, propagation or declaration order helps, nor TitleScreen's ternaries for dx and dy, a
+// ternary for dy alone, the other orders of the clamps, or the ring step split in two (30 but an extra store).
+// The ring's velocity index is spelled unlike its height index on purpose: the original keeps x as a statement
+// (its conversion slot comes before the height's), which needs x read in two index expressions of another shape;
+// with `index` in both stores the structure is 22 masked lines off. The `index` local is read once, but its slot
+// is in the frame.
 void WaveBGUpdateLoadingScreen(void) {
     s32 x;
     s32 y;
@@ -980,17 +979,17 @@ void WaveBGUpdateLoadingScreen(void) {
     } else {
         dy = 0;
     }
+    WaveBGBrushY -= dy;
     WaveBGBrushXOrProgScanChoice =
         (WaveBGBrushHalfWidth + 1) + MAX_ZERO(WaveBGBrushXOrProgScanChoice - (WaveBGBrushHalfWidth + 1));
-    WaveBGBrushY -= dy;
-    WaveBGBrushY = (WaveBGBrushHalfHeight + 1) + MAX_ZERO(WaveBGBrushY - (WaveBGBrushHalfHeight + 1));
     WaveBGBrushXOrProgScanChoice = (RIPPLE_GRID_W - 2 - WaveBGBrushHalfWidth) -
                                    MAX_ZERO((RIPPLE_GRID_W - 2 - WaveBGBrushHalfWidth) - WaveBGBrushXOrProgScanChoice);
+    WaveBGBrushRingPhase = (WaveBGBrushRingPhase + 0x80) & 0xFFF;
+    WaveBGBrushY = (WaveBGBrushHalfHeight + 1) + MAX_ZERO(WaveBGBrushY - (WaveBGBrushHalfHeight + 1));
     WaveBGBrushY = (RIPPLE_GRID_H - 2 - WaveBGBrushHalfHeight) -
                    MAX_ZERO((RIPPLE_GRID_H - 2 - WaveBGBrushHalfHeight) - WaveBGBrushY);
 
     // A spinning ring around the brush.
-    WaveBGBrushRingPhase = (WaveBGBrushRingPhase + 0x80) & 0xFFF;
     centerX = WaveBGBrushXOrProgScanChoice;
     centerY = WaveBGBrushY;
     for (i = 0; i < 512; i++) {
@@ -999,7 +998,7 @@ void WaveBGUpdateLoadingScreen(void) {
         y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);
         index = centerX + ((centerY + y) << 7) + x;
         WaveBGRippleGrid[index].height = 2048.0f * SinTable[WaveBGBrushRingPhase & 0xFFF];
-        WaveBGRippleGrid[index].velocity = 0;
+        WaveBGRippleGrid[((centerY + y) << 7) + (centerX + x)].velocity = 0;
     }
 
     // A dip inside it.
@@ -1014,10 +1013,10 @@ void WaveBGUpdateLoadingScreen(void) {
             }
             dome = sqrtf(1.0 - fx - fy);
             height = 64.0f * (-100.0f * dome);
-            WaveBGRippleGrid[centerX + ((centerY - y) << 7) - x].height = height;
-            WaveBGRippleGrid[centerX + ((centerY - y) << 7) + x].height = height;
-            WaveBGRippleGrid[centerX + ((centerY + y) << 7) - x].height = height;
-            WaveBGRippleGrid[centerX + ((centerY + y) << 7) + x].height = height;
+            WaveBGRippleGrid[centerX + ((centerY + y) << 7) + x].height =
+                WaveBGRippleGrid[centerX + ((centerY + y) << 7) - x].height =
+                    WaveBGRippleGrid[centerX + ((centerY - y) << 7) + x].height =
+                        WaveBGRippleGrid[centerX + ((centerY - y) << 7) - x].height = height;
             WaveBGRippleGrid[centerX + ((centerY - y) << 7) - x].velocity = 0;
             WaveBGRippleGrid[centerX + ((centerY - y) << 7) + x].velocity = 0;
             WaveBGRippleGrid[centerX + ((centerY + y) << 7) - x].velocity = 0;
