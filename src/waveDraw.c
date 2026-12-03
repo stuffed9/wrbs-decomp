@@ -719,6 +719,10 @@ static inline void ComputeWaveTangents(Vec* nbt) {
 // Swapping the factors of scaleY or scaleX gives the same code, and the terms of offsetY or offsetX one line
 // worse. Undoing the CSE of pRenderMode at scaleX (shared with scaleY) gives 77 (47 masked), but nothing in the
 // source between them would stop it.
+// mwcc_sched: the halfW/centerX/halfH block is in the original's order once its registers are: the pass after
+// colouring, run with the original's registers, gives it. In the block after sinf, ours issues the viewport height
+// load before the mulli of the Cameras index (both passes) because the load is on the critical path (to scaleX
+// through two fdivs), where the reflection function's setup loses its pick at a tie by height: not the same cause.
 void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
     f32 halfW;
     f32 offsetX;
@@ -897,6 +901,12 @@ void CaptureFramebufferForWaterTransparency(void) {
 // left/top or scaleX/scaleY (same code, a bigger frame), scaleY's ratio in a variable first, or other operand
 // orders and casts in the setup. Only scaleY with its factors swapped, `(480.0f / efbHeight) * (1.0f / -(...))`,
 // helps the setup (88, 59 masked), but its fmuls then takes its operands in the other order than the original's.
+// Why the setup differs (Scheduler.c, MachineSimulation603.c): the 603 model's five-entry completion queue fills
+// behind each fdivs, and where the original issues the lha of PlayerWindowToRender for top before the lhz of
+// efbHeight, neither is on the critical path, each has one dependent waiting only on it, and the lhz wins by height.
+// The original's lha had a second such dependent that its final code doesn't show (a copy coalesced later: the kept
+// value-numbering copy that mwcc_whatif names is one). Not found: an s16 or s32 window local, or a Camera pointer,
+// for top, left or the loop's currentFov in any combination (93 at best, 98 with the pad shrunk to fit them).
 // The vertex is read through v (a pos local copied from it kept pos.x in its own register: 121 lines).
 // nx and nz are named locals: the clamp's copy back (`fmr f12, f5`) stays only for a named local, where a Vec
 // member or an inline helper's parameter merges it. PAD_STACK stands for 32 bytes below the spilled locals; two
