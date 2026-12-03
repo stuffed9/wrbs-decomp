@@ -118,15 +118,16 @@ for unit in units:
                 conflicts.append("%s vs %s at 0x%X" % (name, same[0]["name"], a))
                 continue
             for t in targets:
-                if ours_at.get(t["addr"]) == t["name"] and t["addr"] != a:
-                    continue  # one of ours, which gets our size
+                if t["addr"] in ours_at and t["addr"] != a:
+                    continue  # at one of ours, which gets our name and size
                 if t["name"].startswith("jumptable_") and (t["addr"] < a < t["addr"] + t["size"] or a < t["addr"] < b):
                     conflicts.append("%s cuts %s: our offsets differ" % (name, t["name"]))
                     continue
                 if t["addr"] < a < t["addr"] + t["size"]:
                     if is_auto(t["name"]):
                         prev = local_edits.get(t["i"])
-                        if not (prev and prev[0] == "shrink" and prev[1] <= a - t["addr"]):
+                        # a label that starts inside an earlier object of ours goes, whatever later ones say
+                        if not (prev and (prev[0] == "delete" or prev[0] == "shrink" and prev[1] <= a - t["addr"])):
                             local_edits[t["i"]] = ("shrink", a - t["addr"])
                     else:
                         conflicts.append("%s (0x%X+0x%X) runs into %s" % (t["name"], t["addr"], t["size"], name))

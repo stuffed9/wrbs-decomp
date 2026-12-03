@@ -204,6 +204,9 @@ CourseOutBuoy CourseOutBuoys[MAX_COURSE_OUT_BUOYS];
 s8 CourseOutBuoyVisible[4][MAX_COURSE_OUT_BUOYS];
 Mtx CourseOutBuoyViewMtx[4][MAX_VISIBLE_COURSE_OUT_BUOYS];
 Mtx CourseOutBuoyReflViewMtx[4][MAX_VISIBLE_COURSE_OUT_BUOYS];
+// TODO: unknown, unused. The original's .bss has 0x2400 more bytes after CourseOutBuoyReflViewMtx, before
+// wrCamera.c's, and no code references them (the size of 4 x 48 Mtx, or of two more 0x1200 Mtx arrays).
+u32 lbl_80616BE4[0x900];
 
 // .sbss
 s16 RacingLineLap1NumBuoys;

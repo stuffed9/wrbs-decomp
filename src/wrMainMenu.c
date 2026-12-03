@@ -179,7 +179,6 @@ extern s32 CourseMenuHeapFree;
 extern s32 lbl_80690FE8;
 extern void* FrameBufCopy;
 extern u8 SoundTestCheatEnabled;
-extern s16 MenuMovieDimAlpha;
 extern s16 CharSelectCursor;
 extern u8 MenuJetSkiAlpha;
 extern s32 CharSelectMusicDelay;
@@ -239,7 +238,6 @@ extern f32 MenuArrowTransparencyVal;
 extern s16 MenuFadeInOutVar;
 
 extern s32 CurrentMenu;
-extern s32 NextMenu;
 extern Sprite* CurrentMenuSpritePtr;
 extern Sprite* NextMenuSpritePtr;
 extern s16 MenuTransitionState;
@@ -263,7 +261,6 @@ extern s32 RumbleDemoPulseTimer;
 extern s32 DolphinParkCleared;
 extern s16 ChampionshipCleared[4];
 extern s32 GameStateAfterTransition;
-extern u8 DefaultForecast[8];
 extern s16 SaveConfirmPopupAnswer[4];
 extern s32 MenuMovieState;
 extern s16 MenuMovieFadeTimer;
@@ -298,6 +295,9 @@ static u32 CustomColorSwatchColors[8][4] = {
 // fabricated name: no code in the binary reads it (PickChampionshipWeatherForecast's dead read is a guess); its only
 // long name, "Cloudy-Rainy", comes first in .data.
 static char* WeatherDebugNames[5] = { "Sunny", "Cloudy", "Cloudy-Rainy", "Rainy", "Stormy" };
+
+// The forecast for the modes where the player picks the weather: race i has weather i, up to 4.
+u8 DefaultForecast[8] = { 0, 1, 2, 3, 4, 4, 4, 4 }; // .sdata
 
 // The championship weather forecasts, one weather per race, for each career points bracket.
 static u8 ChampionshipForecastsLow[64][8] = {
@@ -369,7 +369,7 @@ static s16 CourseFrameSlideX[20] = { 42, 43, 45, 48, 53, 60, 70, 83, 98, 118, 14
 static void StrippedPrintWeatherName(s32 weather) {
     OSReport("***** %s\n", WeatherDebugNames[weather]);
 }
-static s16 ExhibitionCourseIconX[1] = { 370 }; // .sdata
+s32 NextMenu = -1; // .sdata
 static s16 ChampionshipSubmenuDescriptors[4] = { 18, 26, 22, 19 }; // .sdata
 static s16 StuntSubmenuDescriptors[3] = { 28, 24, 21 }; // .sdata
 static s16 TimeAttackSubmenuDescriptors[3] = { 28, 24, 21 }; // .sdata
@@ -2019,6 +2019,8 @@ static inline void ResetTopSpeedPoints(void) {
         SmthTopSpeedPoints[i] = 0;
     }
 }
+
+s16 MenuMovieDimAlpha = 255; // .sdata
 
 void GoToCharacterSelectMenu(void) {
     OSCheckHeap(MainHeap);
@@ -5280,6 +5282,8 @@ void DrawChampionshipCourseIcons(void) {
         }
     }
 }
+
+static s16 ExhibitionCourseIconX[1] = { 370 }; // .sdata
 
 // TODO: frame-only: PAD_STACK stands in for 8 unexplained frame bytes.
 // Tried as inlines (no frame change): the choice of `xs` returning a pointer, and the water shake taking (i, x).

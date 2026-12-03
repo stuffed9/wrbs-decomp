@@ -16,30 +16,38 @@ wrMain.c:
 	.text       start:0x80006720 end:0x80008DA8
 	.data       start:0x80173DA0 end:0x80250460
 	.bss        start:0x80345DE0 end:0x803463C4
+	.sdata2     start:0x80692400 end:0x80692440
 
 wave.c:
 	.text       start:0x80008DA8 end:0x80011960
+	.rodata     start:0x801535E0 end:0x801535F0
 	.data       start:0x80250460 end:0x80250888
 	.bss        start:0x803463C8 end:0x80397A1C
 
 waveBG.c:
 	.text       start:0x80011960 end:0x8001D2E0
+	.rodata     start:0x801535F0 end:0x80153618
 	.data       start:0x80250888 end:0x80250AC8
 	.bss        start:0x80397A20 end:0x80399780
 
 waveJetSkiShadow.c:
 	.text       start:0x8001D2E0 end:0x8001DEE4
 	.data       start:0x80253FE8 end:0x802540D8
+	.sdata2     start:0x80692630 end:0x80692680
 
 waveDraw.c:
 	.text       start:0x8001DEE4 end:0x80023A2C
+	.rodata     start:0x80153618 end:0x80153630
 	.data       start:0x802540D8 end:0x80254870
 	.bss        start:0x80399780 end:0x8039E260
+	.sdata2     start:0x80692680 end:0x80692770
 
 wrReplay.c:
 	.text       start:0x80023A2C end:0x8002DC9C
+	.rodata     start:0x8016D5F0 end:0x8016D668
 	.data       start:0x80254870 end:0x8025AE90
 	.bss        start:0x8039E260 end:0x803E7080
+	.sdata2     start:0x80692770 end:0x80692828
 
 wrRainDroplets.c:
 	.text       start:0x8002DC9C end:0x8002EF00
@@ -52,6 +60,8 @@ wrEffects.c:
 	.text       start:0x8002EF00 end:0x8003569C
 	.rodata     start:0x8016D678 end:0x8016DA20
 	.data       start:0x8025AEE0 end:0x8025AF30
+	.bss        start:0x804D7FE0 end:0x80592A00
+	.sdata2     start:0x80692898 end:0x80692988
 
 wrGroundTracks.c:
 	.text       start:0x8003569C end:0x80036AA0
@@ -93,6 +103,7 @@ wrRaceSfx.c:
 wrAmbientSfx.c:
 	.text       start:0x8003CD24 end:0x8003D848
 	.data       start:0x8025F458 end:0x8025F540
+	.sdata2     start:0x80692AB8 end:0x80692AF8
 
 wrSoundQueue.c:
 	.text       start:0x8003D848 end:0x8003E260
@@ -172,6 +183,8 @@ wrAnimal.c:
 	.rodata     start:0x8016F338 end:0x8016F720
 	.data       start:0x8025FD60 end:0x802BC9C0
 	.bss        start:0x805A4E70 end:0x805AFE08
+	.sdata      start:0x80690768 end:0x80690868
+	.sdata2     start:0x80692D80 end:0x80692FA8
 
 wrRider.c:
 	.text       start:0x8005D1C0 end:0x800600A4
@@ -179,12 +192,15 @@ wrRider.c:
 
 wrAnimData.c:
 	.text       start:0x800600A4 end:0x8006D378
+	.rodata     start:0x8016FA90 end:0x8016FAA0
 	.data       start:0x802BCFC8 end:0x802BD378
 	.bss        start:0x805B0158 end:0x805B0858
 	.sbss       start:0x80691440 end:0x80691444
+	.sdata2     start:0x806930B8 end:0x80693148
 
 wrRiderPose.c:
 	.text       start:0x8006D378 end:0x80071144
+	.bss        start:0x805B0B98 end:0x805B0F00
 
 wrRiderAnim.c:
 	.text       start:0x80071144 end:0x80072C88
@@ -209,6 +225,7 @@ wrRiderReward.c:
 
 wrRiderStuntPose.c:
 	.text       start:0x80078450 end:0x8007B15C
+	.rodata     start:0x8016FB20 end:0x8016FBA8
 	.bss        start:0x805B0F20 end:0x805B11F0
 	.sdata      start:0x80690888 end:0x80690890
 
@@ -216,6 +233,7 @@ wrBuoy.c:
 	.text       start:0x8007B15C end:0x8008018C
 	.rodata     start:0x8016FBA8 end:0x80170970
 	.data       start:0x802BD460 end:0x802C8C80
+	.bss        start:0x805B11F0 end:0x80618FE8
 	.sdata      start:0x80690890 end:0x806908A8
 	.sbss       start:0x80691460 end:0x806914F8
 	.sdata2     start:0x80693378 end:0x80693458
@@ -278,6 +296,7 @@ wrjetski.c:
 	.rodata     start:0x80171788 end:0x80172348
 	.data       start:0x802D5E90 end:0x802D5FE0
 	.bss        start:0x80620278 end:0x80629028
+	.sdata2     start:0x80693660 end:0x80693808
 
 wrMath.c:
 	.text       start:0x80099F88 end:0x8009AA94
@@ -291,6 +310,7 @@ wrMainMenu.c:
 	.rodata     start:0x80172348 end:0x80173390
 	.data       start:0x802D67E0 end:0x802D7430
 	.bss        start:0x8062D028 end:0x80631EA0
+	.sdata      start:0x806909E8 end:0x80690A60
 
 wrPause.c:
 	.text       start:0x800B560C end:0x800B7560
@@ -354,6 +374,7 @@ wrStatus.c:
 	.rodata     start:0x801734F8 end:0x80173598
 	.data       start:0x802E36D0 end:0x802E3F60
 	.bss        start:0x80632F90 end:0x806336B4
+	.sdata      start:0x80690AE0 end:0x80690B38
 
 wrIntroMovie.c:
 	.text       start:0x800CD394 end:0x800CD558

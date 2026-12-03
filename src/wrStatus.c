@@ -3425,7 +3425,6 @@ void DrawCourseOutCountdownHUD(s32 player) {
 
 // The borders between the split screen windows, by number of players minus 1: quads of MULTI.TPL's textures, each
 // with 4 vertex positions (GX_S16 x, y), 4 texture coordinates (GX_S8) and a texture index.
-static u8 MultiPlayerBorderQuadCounts[4] = { 0, 1, 4, 5 };
 static s16 MultiPlayerBorderPos2P[4][2] = { { 0, 236 }, { 0, 244 }, { 640, 244 }, { 640, 236 } };
 static s8 MultiPlayerBorderTexCoords2P[4][2] = { { 0, 0 }, { 0, 1 }, { 1, 1 }, { 1, 0 } };
 static s16 MultiPlayerBorderPos3P[16][2] = {
@@ -3448,6 +3447,7 @@ static s8 MultiPlayerBorderTexCoords4P[20][2] = {
 static u8 MultiPlayerBorderTex2P[1] = { 1 };
 static u8 MultiPlayerBorderTex3P[4] = { 2, 0, 0, 0 };
 static u8 MultiPlayerBorderTex4P[5] = { 0, 1, 1, 1, 1 };
+static u8 MultiPlayerBorderQuadCounts[4] = { 0, 1, 4, 5 };
 static s16* MultiPlayerBorderPos[4] = {
     NULL, &MultiPlayerBorderPos2P[0][0], &MultiPlayerBorderPos3P[0][0], &MultiPlayerBorderPos4P[0][0]
 };
