@@ -39,6 +39,7 @@ static s32 CardSaveFileBackupChecksums[3];
 static s32* CardSaveFileBuffers[4];
 static s32 CardSaveFileChecksums[3];
 static u8 lbl_80656768[0x3C]; // TODO: unknown
+// TODO: global in the original, since the linked wrNameEntry.c uses both; making them global may change the .bss order.
 static Mtx44 ScreenPlaneProjMtx; // the 640x480 screen as the y = 0 plane, for 2D sprites
 static Mtx ScreenPlaneViewMtx;
 static CARDFileInfo CardCreateFileInfo;
