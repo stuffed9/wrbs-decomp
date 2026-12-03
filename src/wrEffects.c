@@ -616,14 +616,15 @@ void DrawJetSkiWakes(void) {
     }
 }
 
-// TODO: 116 wrong lines (symbols masked), 72 with registers and r1 offsets masked too: registers and scheduling.
-// The biggest cluster is the screen box block: before colouring, the scheduler issues the load of
-// `viewMtxMaybe[0][2]` before the viewport's `height`, being higher in the dependence graph; mwcc_whatif.py with that
-// one decision reversed gives 77 (37 with registers masked). No source for it found: the order of the statements in
-// the block, and the clip coordinates as new locals or in one statement with the view ones, change nothing or worse.
-// The other clusters follow the colouring: the particle loop's preheader in another order after colouring, the
-// prologue loading the hoisted 3.0f before 25.0f (same slots), and the `w` loop, whose induction start keeps its own
-// `li 0` in the original where value numbering merges ours with `w = 0`.
+// TODO: 64 wrong lines (symbols masked), 27 with registers and r1 offsets masked too: registers and scheduling.
+// The biggest cluster is the particle loop's preheader, where code motion puts the hoisted divisions of `speed`.
+// Before colouring, the original issues 2 * speed before 0.5 * speed, and speed / 15 before speed / 30 before
+// speed / 10; ours issues them in hoisting order (/10, /30, /15). `grow = speed / 30.0f;` after the `t = CLAMP(...)`
+// gives /15 before /30 (56 wrong lines, 33 with registers masked) and mwcc_whatif.py then names /15 before /10
+// (46, 25), but code motion always visits the `climb *=` block before the `CLAMP` one: not kept, no source found.
+// The screen box block has only registers left (`p->pos.z`, `halfH` and the projected `x`, swapped pairs); no
+// declaration order of `z`, `dot`, `halfW`, `halfH`, `x` and `y` changes them. The `w` loop's induction start keeps
+// its own `li 0` in the original, where value numbering merges ours with `w = 0`.
 // The three 4-byte slots under `corners`, `v` and `right` hold locals with no code: `scaleX` and `scaleY` (read
 // once, so propagated) fill two, `PAD_STACK` the third. `div` set in the `if` saves a copy; written before it, 122.
 // `.sdata2` puts 15.0f, 40.0f and 30.0f after the constants of the loop body, so the widening, `spread` and `grow`
@@ -775,16 +776,16 @@ void UpdateJetSkiSprayParticles(void) {
                     }
                     if (z < -1.0f && z > -100.0f && dot <= 0.0f) {
                         halfW = CurWindowViewports[0].width / 2;
-                        halfH = CurWindowViewports[0].height / 2;
                         x = Cameras[0].viewMtxMaybe[0][0] * p->pos.x + Cameras[0].viewMtxMaybe[0][1] * p->pos.y +
                             Cameras[0].viewMtxMaybe[0][2] * p->pos.z + Cameras[0].viewMtxMaybe[0][3];
+                        halfH = CurWindowViewports[0].height / 2;
                         y = Cameras[0].viewMtxMaybe[1][0] * p->pos.x + Cameras[0].viewMtxMaybe[1][1] * p->pos.y +
                             Cameras[0].viewMtxMaybe[1][2] * p->pos.z + Cameras[0].viewMtxMaybe[1][3];
                         half = radius / 2;
                         x = x * projXX + z * projXZ;
+                        y = y * projYY + z * projYZ;
                         scaleX = halfW / -z;
                         sx = CurWindowViewports[0].left + (halfW + (x * scaleX - half));
-                        y = y * projYY + z * projYZ;
                         scaleY = halfH / z;
                         sy = CurWindowViewports[0].top + (halfH + (y * scaleY - half));
                         sx2 = sx + radius;
@@ -875,12 +876,7 @@ void UpdateJetSkiSprayParticles(void) {
                     }
                     p->vel.x += 1.5f * mtx[0][2] * t;
                     p->vel.z += 1.5f * mtx[2][2] * t;
-                    t = 800.0f * turn;
-                    if (t < 0.0f) {
-                        t = 0.0f;
-                    } else if (t > 3.0f) {
-                        t = 3.0f;
-                    }
+                    t = CLAMP(800.0f * turn, 0.0f, 3.0f);
                     t *= 10.0f * (SprayEmitterVel[n].x / (1.0f + 0.5f * speed));
                     p->vel.x += mtx[0][0] * t;
                     p->vel.z += mtx[2][0] * t;
