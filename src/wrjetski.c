@@ -44,7 +44,7 @@ extern s32 WaveBounceFramesLeft[8];
 extern int StartingGrid[MAX_RACERS];
 extern f32 SinTable[4096];
 extern u8 WallHitPredictedAhead[];
-extern u16 lbl_802BCD20[][21];
+extern u16 RiderAnimEventFrames[][21];
 
 extern s32 (*GetWaveHeightAt)(s32 x, s32 z);
 
@@ -1827,9 +1827,9 @@ void UpdateJetSkiAfterMove(s32 racer) {
             } else if (jetSki->anim == ANIM_BACKWARDS) {
                 jetSki->trickState = 2;
             } else if (jetSki->anim == ANIM_STANDING) {
-                if (jetSki->animFrame == lbl_802BCD20[jetSki->character][13] - 1) {
+                if (jetSki->animFrame == RiderAnimEventFrames[jetSki->character][13] - 1) {
                     jetSki->trickState = 10;
-                } else if (jetSki->animFrame == lbl_802BCD20[jetSki->character][11]) {
+                } else if (jetSki->animFrame == RiderAnimEventFrames[jetSki->character][11]) {
                     jetSki->trickState = 0;
                 } else {
                     jetSki->trickState = 9;

@@ -18,10 +18,10 @@ extern s32 NextGameState;
 extern s16 GameKind_80690fe6;
 extern s16 NumHumanPlayers;
 extern s32 RacePhaseMaybe;
-extern s32 lbl_806915EC; // TODO: name. Read like a rank (1 is the best) in time attack
-extern s32 lbl_8061B2F8[]; // TODO: name. Read like a rank (1 is the best) in stunt mode, for [player]
+extern s32 NewTimeRecordPlace; // 1 to 3, 0 for none
+extern s32 NewStuntRecordPlace[]; // [player], 1 to 3, 0 for none
 extern s16* lbl_802BCD10[4]; // the frame lists of ANIM_UNUSED_26 to ANIM_UNUSED_29
-extern u16 lbl_802BCD20[8][21]; // the animation event frames, for [character]
+extern u16 RiderAnimEventFrames[8][21]; // the animation event frames, for [character]
 extern const u32 NoCrashFramesAfterImpactMaybe;
 extern const s32 lbl_80692FB8; // TODO: name. 30: a trick crashes when it is interrupted before this frame
 extern const f32 lbl_8069365C; // TODO: name. 40.0f: the speed in km/h above which a hit by another jetski crashes
@@ -197,21 +197,21 @@ void SmthAnim_8007153c(JetSki* jetSki) {
         }
         break;
     case ANIM_COWBOY:
-        if (jetSki->animFrame == lbl_802BCD20[jetSki->character][14]) {
+        if (jetSki->animFrame == RiderAnimEventFrames[jetSki->character][14]) {
             jetSki->trickState = 22;
         } else {
             jetSki->trickState = 0;
         }
         break;
     case ANIM_BULLET:
-        if (jetSki->animFrame == lbl_802BCD20[jetSki->character][15]) {
+        if (jetSki->animFrame == RiderAnimEventFrames[jetSki->character][15]) {
             jetSki->trickState = 24;
         } else {
             jetSki->trickState = 0;
         }
         break;
     case ANIM_FLIP_SUB:
-        if (jetSki->animFrame == lbl_802BCD20[jetSki->character][16]) {
+        if (jetSki->animFrame == RiderAnimEventFrames[jetSki->character][16]) {
             jetSki->trickState = 25;
         } else {
             jetSki->trickState = 0;
@@ -317,17 +317,17 @@ void PickFinishOrRetireAnimMaybe(JetSki* jetSki, s32 playerId) {
 
     if (RaceContexts[playerId].raceFinished) {
         if (GameKind_80690fe6 == 1) {
-            if (lbl_806915EC == 1) {
+            if (NewTimeRecordPlace == 1) {
                 jetSki->requestedAnimMaybe = still ? ANIM_CELEBRATE_BIG : ANIM_CELEBRATE_SMALL;
-            } else if (lbl_806915EC <= 3) {
+            } else if (NewTimeRecordPlace <= 3) {
                 jetSki->requestedAnimMaybe = still ? ANIM_CELEBRATE : ANIM_CELEBRATE_SMALL;
             } else {
                 jetSki->requestedAnimMaybe = ANIM_SAD;
             }
         } else if (GameKind_80690fe6 == 2) {
-            if (lbl_8061B2F8[playerId] == 1) {
+            if (NewStuntRecordPlace[playerId] == 1) {
                 jetSki->requestedAnimMaybe = still ? ANIM_CELEBRATE_BIG : ANIM_CELEBRATE_SMALL;
-            } else if (lbl_8061B2F8[playerId] <= 3) {
+            } else if (NewStuntRecordPlace[playerId] <= 3) {
                 jetSki->requestedAnimMaybe = still ? ANIM_CELEBRATE : ANIM_CELEBRATE_SMALL;
             } else {
                 jetSki->requestedAnimMaybe = ANIM_SAD;

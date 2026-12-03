@@ -77,7 +77,7 @@ s16 lbl_802BCCDC[20] = { 335, 70, 76, 9, 140, 146, 4, 180, 185, 51, 230, 230, 73
 s16 lbl_802BCD04[6] = { 40, 1, 1, 473, 0, 0 };
 s16* lbl_802BCD10[4] = { lbl_802BCC88, lbl_802BCCAC, lbl_802BCCDC, lbl_802BCD04 };
 // Animation event frames
-u16 lbl_802BCD20[8][21] = {
+u16 RiderAnimEventFrames[8][21] = {
     { 21, 34, 46, 41, 62, 83, 29, 65, 57, 93, 34, 58, 60, 99, 47, 33, 55, 129, 84, 105, 16 },
     { 26, 37, 47, 50, 79, 94, 38, 101, 86, 124, 47, 66, 67, 100, 51, 34, 53, 122, 19, 67, 9 },
     { 22, 34, 43, 37, 63, 76, 30, 70, 64, 97, 29, 56, 58, 98, 34, 30, 50, 105, 29, 89, 9 },
@@ -454,7 +454,7 @@ void UpdateRiderJointSpringsMaybe(s32 playerId) {
         jetSki->anim == ANIM_LEFT_CANCAN || jetSki->anim == ANIM_RIGHT_CANCAN || jetSki->anim == ANIM_NACNAC ||
         jetSki->anim == ANIM_FALLEN || jetSki->anim == ANIM_HOLD_ON ||
         (jetSki->anim == ANIM_HANDSTAND &&
-         (jetSki->animFrame <= lbl_802BCD20[jetSki->character][0] || jetSki->animFrame >= lbl_802BCD20[jetSki->character][2]))) {
+         (jetSki->animFrame <= RiderAnimEventFrames[jetSki->character][0] || jetSki->animFrame >= RiderAnimEventFrames[jetSki->character][2]))) {
         pinned = 1;
     } else {
         pinned = 0;
@@ -570,7 +570,7 @@ void RelaxRiderJointLinks(s32 playerId) {
     f32 dist;
     f32 k;
 
-    if (jetSki->anim == ANIM_HANDSTAND && jetSki->animFrame == lbl_802BCD20[jetSki->character][1]) {
+    if (jetSki->anim == ANIM_HANDSTAND && jetSki->animFrame == RiderAnimEventFrames[jetSki->character][1]) {
         return;
     }
     slack = RiderLinkSlack(jetSki);

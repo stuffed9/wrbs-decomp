@@ -49,8 +49,8 @@ extern s16 NumAnimals;
 extern s16 NumBuoys;
 extern s16 NumBreakables;
 extern f32 CourseOutBuoyRadius;
-extern f32 lbl_806914D8;
-extern f32 lbl_806914DC;
+extern f32 BuoyHeight;
+extern f32 BuoyRadius;
 extern const f32 lbl_80692FC0;
 
 extern u8 WallHitPredictedAhead[];
@@ -105,7 +105,7 @@ void InitStaticCollisionFromEnvFile(void) {
                                   128);
         NumWorldOBBs += NumEnvFileOBBs;
     }
-    JetSkiBuoyCollisionDistSqr = (JETSKI_SPHERE_RADIUS + lbl_806914DC) * (JETSKI_SPHERE_RADIUS + lbl_806914DC);
+    JetSkiBuoyCollisionDistSqr = (JETSKI_SPHERE_RADIUS + BuoyRadius) * (JETSKI_SPHERE_RADIUS + BuoyRadius);
     StartLinePoleHeight = StartLineCollisionInfoPerCourse[CourseId][IsPractice].poleHeight;
     StartLinePoleRadius = StartLineCollisionInfoPerCourse[CourseId][IsPractice].poleRadius;
     LineBuoyPoleHeightMaybe = 270.0f;
@@ -765,7 +765,7 @@ void CollideProbeWithBuoys(JetSki* jetSki, JetSkiCollisionProbes* probe) {
     buoys = TrackBuoyArray;
     for (buoy = &buoys[NumBuoys - 1]; buoy >= buoys; buoy--) {
         if (buoy->isLine == 0) {
-            if (buoy->isCollidable == 0 || y - buoy->position.y > lbl_806914D8) {
+            if (buoy->isCollidable == 0 || y - buoy->position.y > BuoyHeight) {
                 continue;
             }
             dx = x - buoy->position.x;
@@ -779,7 +779,7 @@ void CollideProbeWithBuoys(JetSki* jetSki, JetSkiCollisionProbes* probe) {
             dx *= inv;
             dy = 0.0f;
             dz *= inv;
-            pen = (JETSKI_SPHERE_RADIUS + lbl_806914DC) - dist;
+            pen = (JETSKI_SPHERE_RADIUS + BuoyRadius) - dist;
             share = pen * lbl_806908BC;
             pen -= share;
             px = share * dx;

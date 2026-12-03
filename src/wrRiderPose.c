@@ -16,7 +16,7 @@ extern JetSki JetSkis[];
 extern Camera Cameras[];
 extern s32 NumCharactersInRace;
 extern s8 WallHitPredictedAhead[];
-extern u8 lbl_806912F0;
+extern u8 MultiPitCrewLoaded;
 extern const CharacterVoices lbl_8016DC28[];
 extern f32 SinTable[4096];
 extern const f32 lbl_80692FC4; // TODO: name. KMH_TO_UNITS(120.0f), shared by several TUs
@@ -95,7 +95,7 @@ void ComputeRiderLeanPoseBlendMaybe(s32 playerId, s32* keyA, s32* keyB, f32* ble
         if (WallHitPredictedAhead[playerId] && jetSki->speedLurchPhaseMaybe == 0 && jetSki->crouchBlend < 0.3f &&
             jetSki->avgSpeed > lbl_80692FC4) {
             jetSki->speedLurchPhaseMaybe = 1;
-            if (lbl_806912F0 == 0) {
+            if (MultiPitCrewLoaded == 0) {
                 QueueVoiceSfx(0x1A, 0, 7, 0, 2, 0xC);
             } else {
                 QueueVoiceSfx(lbl_8016DC28[jetSki->character].unk10, 0, 8, 0, 1, 0xC);

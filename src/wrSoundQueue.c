@@ -34,7 +34,7 @@ typedef struct VoiceQueue {
 extern s32 VoiceVolSetting;
 extern s16 TransitionStateMaybe;
 extern JetSki JetSkis[];
-extern u8 lbl_806912F0;
+extern u8 MultiPitCrewLoaded;
 extern const CharacterVoices lbl_8016DC28[];
 
 VoiceQueue VoiceSfxQueue;
@@ -336,7 +336,7 @@ void PlayTurboStartSfx(s32 characterId) {
     if (!JetSkis[0].dolphinMode) {
         PlaySfx(0x60, 0x7F, 0x40);
     }
-    if (!lbl_806912F0) {
+    if (!MultiPitCrewLoaded) {
         QueueVoiceSfx(0x17, 0, 8, 0, 1, 0xC);
     } else {
         QueueVoiceSfx(lbl_8016DC28[characterId].turboStartFxId, 0, 8, 0, 1, 0xC);

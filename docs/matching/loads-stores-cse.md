@@ -61,7 +61,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `bone9->pos.x = bone8->pos.x + t * bone8->dir.x; bone10->pos.x = bone9->pos.x + bone9->dir.x * DIMS.unk4;` (BuildRegularPoseDolphinMode, BuildRegularPose); only `bone10` survives as a register, since it is used later.
 - **A global stored and loaded right back (`li r0, 1; stw r0, G; ...; lwz r0, G`), where ours uses the stored value, can be a global of another type than the value: an enum, or a `char` given an `s8`.**
   The IR copy propagation (`fn_004592e0` in `refs/mwcc/src/optimizer/IroPropagate.c`) only forwards an assignment whose type is exactly the left side's type and whose right side is a constant or a plain variable.
-  Seen here: `static enum TutorialMenuScreenId TutorialMenuScreen;` instead of `s32` reloaded it after `TutorialMenuScreen = 1;`, and `static char lbl_80691C21;` instead of `s8` reloaded it after `lbl_80691C21 = stickY;` (UpdateTutorialMenu, SetupTutorialMenuScreenSprites).
+  Seen here: `static enum TutorialMenuScreenId TutorialMenuScreen;` instead of `s32` reloaded it after `TutorialMenuScreen = 1;`, and `static char TutorialPrevStickY;` instead of `s8` reloaded it after `TutorialPrevStickY = stickY;` (UpdateTutorialMenu, SetupTutorialMenuScreenSprites).
   Named enumerators in the assignments score the same as literals.
 - **A global loaded again for one compare, while the uses around it reuse the register that holds it, is a compare with a global of the other 32-bit type (`int` against `s32`, which is `long`).**
   Seen here: `DrawJetSkiCharIdx != ReplayTargetPlayer` loads the `s32` `DrawJetSkiCharIdx` again for the `cmpw` once `ReplayTargetPlayer` is declared `int` (DrawJetSkisAllWindows, DrawJetSkis).

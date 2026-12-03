@@ -94,10 +94,10 @@ extern f32 SinTable[];
 extern Mtx CurViewMtx;
 extern Mtx WaterReflectionViewMtx; // the view matrix of the reflection
 extern GXColor WhiteColor;
-extern GXColor lbl_80690BA0;
+extern GXColor FogColor;
 extern s8 lbl_80691619;
-extern f32 lbl_80691BC8;
-extern f32 lbl_80691BCC;
+extern f32 FogEndZ;
+extern f32 FogStartZ;
 extern WeatherParams* CurWeatherParams;
 extern QvStruct BuoyGeometryQvStruct;
 extern QvStruct StuntGeometryQvStruct;
@@ -106,7 +106,8 @@ extern QvStruct JumpGeometryQvStruct;
 extern StartLineCollisionInfo StartLineCollisionInfoPerCourse[][2];
 
 // .data
-f32 BuoySmthSizePerCourse2[3][10] = {
+// [0] the buoys' height and [1] radius for collisions, [2] the course-out buoys' radius
+f32 BuoySizesPerCourse[3][10] = {
     {160.0f, 160.0f, 135.0f, 125.0f, 125.0f, 150.0f, 160.0f, 160.0f, 130.0f, 150.0f},
     {50.0f, 50.0f, 50.0f, 50.0f, 50.0f, 50.0f, 40.0f, 50.0f, 50.0f, 50.0f},
     {18.0f, 18.0f, 25.0f, 25.0f, 25.0f, 25.0f, 25.0f, 18.0f, 25.0f, 25.0f},
@@ -217,21 +218,21 @@ s16 NumBreakables;
 s16 NumCourseOutBuoys;
 s16 NumWorldOBBs;
 s16 NumBuoyOBBs;
-f32 lbl_806914DC;
-f32 lbl_806914D8;
+f32 BuoyRadius;
+f32 BuoyHeight;
 f32 CourseOutBuoyRadius;
 s8* DeformableObjHasVtxAlpha;
-GXColor lbl_806914CC; // rank indicator color
-GXTexObj* lbl_806914C8;
-TEXPalettePtr lbl_806914C4;
-s16 lbl_806914C2;
-s16 lbl_806914C0;
-f32 lbl_806914BC;
+GXColor RankIndicatorColor;
+GXTexObj* RankIndicatorTexObjs;
+TEXPalettePtr RankIndicatorTpl;
+s16 RankIndicatorColorStep; // 0 to 2, blending RankIndicatorColors[idx] into [idx + 1]
+s16 RankIndicatorColorIdx; // 0 to 3
+f32 BuoyArrowLowHeight; // close up, the arrow comes down to here
 f32 BuoyArrowHeight;
 s16 HideBuoyArrowsPerPlayer[4];
-s16 lbl_806914AC; // blinks the buoy arrows
-GXTexObj* lbl_806914A8;
-TEXPalettePtr lbl_806914A4;
+s16 BuoyArrowBlink; // toggles every frame
+GXTexObj* BuoyArrowTexObjs;
+TEXPalettePtr BuoyArrowTpl;
 s16 lbl_806914A0; // course-out buoy LOD, from the camera direction
 s16* StuntRingBasePointsMaybe;
 s16 StuntRingChainLength[4];
@@ -241,7 +242,7 @@ s16 VisibleCourseOutBuoyCount[4];
 s16 UnusedBuoyListCount[4];
 s16 VisibleBuoyCount[4];
 s16 DeformableObjsAllocated; // deformable objects are allocated
-s16 lbl_80691468; // visible breakables so far
+s16 BreakableMtxIdx; // the slot in BreakableViewMtx
 s16 IsDrawingReflection;
 s16 IsPractice;
 s16 IsStuntMode;
@@ -283,9 +284,9 @@ void InitBuoysAndCourseObjects(void) {
 
     NumWorldOBBs = 0;
     memset(WorldOBBs, 0, sizeof(WorldOBBs));
-    lbl_806914DC = BuoySmthSizePerCourse2[1][CourseId];
-    lbl_806914D8 = BuoySmthSizePerCourse2[0][CourseId];
-    CourseOutBuoyRadius = BuoySmthSizePerCourse2[2][CourseId];
+    BuoyRadius = BuoySizesPerCourse[1][CourseId];
+    BuoyHeight = BuoySizesPerCourse[0][CourseId];
+    CourseOutBuoyRadius = BuoySizesPerCourse[2][CourseId];
     InitStaticCollisionFromEnvFile();
     InitJumpQv();
     if (IsStuntMode) {
@@ -825,7 +826,7 @@ void PrepareBreakables(void) {
     PAD_STACK(4);
 
     VisibleBreakableCount[PlayerWindowToRender] = 0;
-    lbl_80691468 = 0;
+    BreakableMtxIdx = 0;
     for (i = 0; i < NumBreakables; i++) {
         b = &BreakableArray[i];
         if (b->kind == 1) {
@@ -852,7 +853,7 @@ void PrepareBreakables(void) {
         }
         VisibleBreakableIndices[PlayerWindowToRender][VisibleBreakableCount[PlayerWindowToRender]] = i;
         VisibleBreakableCount[PlayerWindowToRender]++;
-        lbl_80691468 = i;
+        BreakableMtxIdx = i;
         if (b->field12_0x50 == 2) {
             // Billboard: faces the camera
             f32 dx = cam->camPos.x - b->position.x;
@@ -864,17 +865,17 @@ void PrepareBreakables(void) {
             } else {
                 MTXLookAt2(b->matrix, dx, dy, dz, 0.0f, 0.0f, 1.0f, b->position.x, b->position.y, b->position.z);
             }
-            PSMTXConcat(CurViewMtx, b->matrix, BreakableViewMtx[PlayerWindowToRender][lbl_80691468]);
-            PSMTXConcat(WaterReflectionViewMtx, b->matrix, BreakableReflViewMtx[PlayerWindowToRender][lbl_80691468]);
-            lbl_80691468++;
+            PSMTXConcat(CurViewMtx, b->matrix, BreakableViewMtx[PlayerWindowToRender][BreakableMtxIdx]);
+            PSMTXConcat(WaterReflectionViewMtx, b->matrix, BreakableReflViewMtx[PlayerWindowToRender][BreakableMtxIdx]);
+            BreakableMtxIdx++;
         } else if (b->enum_0x52 == 0) {
-            PSMTXConcat(CurViewMtx, b->matrix, BreakableViewMtx[PlayerWindowToRender][lbl_80691468]);
-            PSMTXConcat(WaterReflectionViewMtx, b->matrix, BreakableReflViewMtx[PlayerWindowToRender][lbl_80691468]);
-            lbl_80691468++;
+            PSMTXConcat(CurViewMtx, b->matrix, BreakableViewMtx[PlayerWindowToRender][BreakableMtxIdx]);
+            PSMTXConcat(WaterReflectionViewMtx, b->matrix, BreakableReflViewMtx[PlayerWindowToRender][BreakableMtxIdx]);
+            BreakableMtxIdx++;
         } else {
-            PSMTXConcat(CurViewMtx, b->matrix, BreakableViewMtx[PlayerWindowToRender][lbl_80691468]);
-            PSMTXConcat(WaterReflectionViewMtx, b->matrix, BreakableReflViewMtx[PlayerWindowToRender][lbl_80691468]);
-            lbl_80691468++;
+            PSMTXConcat(CurViewMtx, b->matrix, BreakableViewMtx[PlayerWindowToRender][BreakableMtxIdx]);
+            PSMTXConcat(WaterReflectionViewMtx, b->matrix, BreakableReflViewMtx[PlayerWindowToRender][BreakableMtxIdx]);
+            BreakableMtxIdx++;
         }
     }
 }
@@ -1459,27 +1460,27 @@ void InitBuoyArrows(void) {
     for (i = 0; i < 4; i++) {
         HideBuoyArrowsPerPlayer[i] = 0;
     }
-    BuoyArrowHeight = 50.0f + BuoySmthSizePerCourse2[0][CourseId];
-    lbl_806914BC = BuoyArrowHeight - 50.0f;
+    BuoyArrowHeight = 50.0f + BuoySizesPerCourse[0][CourseId];
+    BuoyArrowLowHeight = BuoyArrowHeight - 50.0f;
 }
 
 void InitBuoyArrowTextures(void) {
     u16 i;
     u16 num;
 
-    lbl_806914A4 = (TEXPalettePtr)BuoyArrowTexPalette;
-    UnpackTexPalette(lbl_806914A4);
-    num = lbl_806914A4->numDescriptors;
-    if (lbl_806914A8 != NULL) {
-        OSFreeToHeap(__OSCurrHeap, lbl_806914A8);
-        lbl_806914A8 = NULL;
+    BuoyArrowTpl = (TEXPalettePtr)BuoyArrowTexPalette;
+    UnpackTexPalette(BuoyArrowTpl);
+    num = BuoyArrowTpl->numDescriptors;
+    if (BuoyArrowTexObjs != NULL) {
+        OSFreeToHeap(__OSCurrHeap, BuoyArrowTexObjs);
+        BuoyArrowTexObjs = NULL;
     }
-    lbl_806914A8 = OSAllocFromHeap(__OSCurrHeap, num * sizeof(GXTexObj));
+    BuoyArrowTexObjs = OSAllocFromHeap(__OSCurrHeap, num * sizeof(GXTexObj));
     for (i = 0; i < num; i++) {
         TEXDescriptorPtr desc;
 
-        TEXGetGXTexObjFromPalette(lbl_806914A4, &lbl_806914A8[i], i);
-        desc = TEXGet(lbl_806914A4, i);
+        TEXGetGXTexObjFromPalette(BuoyArrowTpl, &BuoyArrowTexObjs[i], i);
+        desc = TEXGet(BuoyArrowTpl, i);
         desc->textureHeader->wrapS = GX_CLAMP;
         desc->textureHeader->wrapT = GX_CLAMP;
     }
@@ -1505,7 +1506,7 @@ void PrepareRedYellowBuoyArrows(void) {
     s16 buoyIdx;
 
     if (PlayerWindowToRender == 0 && !(GameStateNonPausedFrameCounter & 7)) {
-        lbl_806914AC ^= 1;
+        BuoyArrowBlink ^= 1;
     }
     HideBuoyArrowsPerPlayer[PlayerWindowToRender] = 0;
     if (ctx->raceFinished || ctx->currentLapForBuoys != ctx->currentLap) {
@@ -1565,7 +1566,7 @@ void PrepareRedYellowBuoyArrows(void) {
         } else if (dist < 750.0f) {
             // Close up, the arrow shrinks and comes down towards the buoy
             scale = dist / 750.0f;
-            y -= (1.0f - scale) * (BuoyArrowHeight - lbl_806914BC);
+            y -= (1.0f - scale) * (BuoyArrowHeight - BuoyArrowLowHeight);
         } else {
             scale = 1.0f;
         }
@@ -1659,9 +1660,9 @@ void DrawBuoyArrows(void) {
     buoyIdx = BuoyArrowBuoyIdx[PlayerWindowToRender][0];
     if (buoys[buoyIdx].isLine == 0 && BuoyArrowVisible[PlayerWindowToRender][0]) {
         if (buoys[buoyIdx].type == RED_BUOY) {
-            GXLoadTexObj(&lbl_806914A8[lbl_806914AC + 2], GX_TEXMAP0);
+            GXLoadTexObj(&BuoyArrowTexObjs[BuoyArrowBlink + 2], GX_TEXMAP0);
         } else {
-            GXLoadTexObj(&lbl_806914A8[lbl_806914AC], GX_TEXMAP0);
+            GXLoadTexObj(&BuoyArrowTexObjs[BuoyArrowBlink], GX_TEXMAP0);
         }
         GXLoadPosMtxImm(BuoyArrowMtx[PlayerWindowToRender][0], GX_PNMTX0);
         DrawArrowQuad();
@@ -1670,9 +1671,9 @@ void DrawBuoyArrows(void) {
         buoyIdx = BuoyArrowBuoyIdx[PlayerWindowToRender][i];
         if (buoys[buoyIdx].isLine == 0 && BuoyArrowVisible[PlayerWindowToRender][i]) {
             if (buoys[buoyIdx].type == RED_BUOY) {
-                GXLoadTexObj(&lbl_806914A8[3], GX_TEXMAP0);
+                GXLoadTexObj(&BuoyArrowTexObjs[3], GX_TEXMAP0);
             } else {
-                GXLoadTexObj(&lbl_806914A8[1], GX_TEXMAP0);
+                GXLoadTexObj(&BuoyArrowTexObjs[1], GX_TEXMAP0);
             }
             GXLoadPosMtxImm(BuoyArrowMtx[PlayerWindowToRender][i], GX_PNMTX0);
             DrawArrowQuad();
@@ -1681,27 +1682,27 @@ void DrawBuoyArrows(void) {
     GXSetChanCtrl(GX_COLOR0, GX_ENABLE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
     GXSetZCompLoc(GX_TRUE);
     GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
-    GXSetFog(CurWeatherParams->fogType, lbl_80691BCC, lbl_80691BC8, Cameras[PlayerWindowToRender].nearZ,
-             Cameras[PlayerWindowToRender].farZ, lbl_80690BA0);
+    GXSetFog(CurWeatherParams->fogType, FogStartZ, FogEndZ, Cameras[PlayerWindowToRender].nearZ,
+             Cameras[PlayerWindowToRender].farZ, FogColor);
 }
 
 void InitRankIndicatorTextures(void) {
     u16 i;
     u16 num;
 
-    lbl_806914C4 = (TEXPalettePtr)RankIndicatorTexPalette;
-    UnpackTexPalette(lbl_806914C4);
-    num = lbl_806914C4->numDescriptors;
-    if (lbl_806914C8 != NULL) {
-        OSFreeToHeap(__OSCurrHeap, lbl_806914C8);
-        lbl_806914C8 = NULL;
+    RankIndicatorTpl = (TEXPalettePtr)RankIndicatorTexPalette;
+    UnpackTexPalette(RankIndicatorTpl);
+    num = RankIndicatorTpl->numDescriptors;
+    if (RankIndicatorTexObjs != NULL) {
+        OSFreeToHeap(__OSCurrHeap, RankIndicatorTexObjs);
+        RankIndicatorTexObjs = NULL;
     }
-    lbl_806914C8 = OSAllocFromHeap(__OSCurrHeap, num * sizeof(GXTexObj));
+    RankIndicatorTexObjs = OSAllocFromHeap(__OSCurrHeap, num * sizeof(GXTexObj));
     for (i = 0; i < num; i++) {
         TEXDescriptorPtr desc;
 
-        TEXGetGXTexObjFromPalette(lbl_806914C4, &lbl_806914C8[i], i);
-        desc = TEXGet(lbl_806914C4, i);
+        TEXGetGXTexObjFromPalette(RankIndicatorTpl, &RankIndicatorTexObjs[i], i);
+        desc = TEXGet(RankIndicatorTpl, i);
         desc->textureHeader->wrapS = GX_CLAMP;
         desc->textureHeader->wrapT = GX_CLAMP;
     }
@@ -1710,10 +1711,10 @@ void InitRankIndicatorTextures(void) {
 void InitRacerAheadIndicator(void) {
     memset(RankIndicatorVisible, 0, sizeof(RankIndicatorVisible));
     memset(RacerAheadFrames, 0, sizeof(RacerAheadFrames));
-    lbl_806914CC.r = 0xFF;
-    lbl_806914CC.g = 0;
-    lbl_806914CC.b = 0;
-    lbl_806914CC.a = 0;
+    RankIndicatorColor.r = 0xFF;
+    RankIndicatorColor.g = 0;
+    RankIndicatorColor.b = 0;
+    RankIndicatorColor.a = 0;
 }
 
 // Picks the racer just ahead of the player, among those in view, and shows their rank above them.
@@ -1845,17 +1846,17 @@ void DrawRaceRankIndicators(void) {
     s16 i;
 
     if (PlayerWindowToRender == 0) {
-        f32 t = (3 - lbl_806914C2) / 3.0f;
+        f32 t = (3 - RankIndicatorColorStep) / 3.0f;
         f32 u = 1.0f - t;
 
-        lbl_806914CC.r = t * RankIndicatorColors[lbl_806914C0].r + u * RankIndicatorColors[lbl_806914C0 + 1].r;
-        lbl_806914CC.g = t * RankIndicatorColors[lbl_806914C0].g + u * RankIndicatorColors[lbl_806914C0 + 1].g;
-        lbl_806914CC.b = t * RankIndicatorColors[lbl_806914C0].b + u * RankIndicatorColors[lbl_806914C0 + 1].b;
-        lbl_806914CC.a = 0;
+        RankIndicatorColor.r = t * RankIndicatorColors[RankIndicatorColorIdx].r + u * RankIndicatorColors[RankIndicatorColorIdx + 1].r;
+        RankIndicatorColor.g = t * RankIndicatorColors[RankIndicatorColorIdx].g + u * RankIndicatorColors[RankIndicatorColorIdx + 1].g;
+        RankIndicatorColor.b = t * RankIndicatorColors[RankIndicatorColorIdx].b + u * RankIndicatorColors[RankIndicatorColorIdx + 1].b;
+        RankIndicatorColor.a = 0;
         if (TransitionStateMaybe == -1) {
-            if (++lbl_806914C2 >= 3) {
-                lbl_806914C2 = 0;
-                lbl_806914C0 = ++lbl_806914C0 & 3;
+            if (++RankIndicatorColorStep >= 3) {
+                RankIndicatorColorStep = 0;
+                RankIndicatorColorIdx = ++RankIndicatorColorIdx & 3;
             }
         }
     }
@@ -1873,7 +1874,7 @@ void DrawRaceRankIndicators(void) {
     GXSetNumTevStages(1);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     GXSetChanCtrl(GX_COLOR0, GX_DISABLE, GX_SRC_VTX, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-    GXSetChanMatColor(GX_COLOR0, lbl_806914CC);
+    GXSetChanMatColor(GX_COLOR0, RankIndicatorColor);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
@@ -1882,7 +1883,7 @@ void DrawRaceRankIndicators(void) {
     for (i = 0; i < NumCharactersInRace; i++) {
         if (RankIndicatorVisible[PlayerWindowToRender][i]) {
             GXLoadPosMtxImm(RankIndicatorMtx[PlayerWindowToRender][i], GX_PNMTX0);
-            GXLoadTexObj(&lbl_806914C8[RaceContexts[i].rank], GX_TEXMAP0);
+            GXLoadTexObj(&RankIndicatorTexObjs[RaceContexts[i].rank], GX_TEXMAP0);
             GXBegin(GX_QUADS, GX_VTXFMT0, 4);
             GXPosition1x16(0);
             GXTexCoord1x16(0);

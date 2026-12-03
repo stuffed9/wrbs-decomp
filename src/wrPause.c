@@ -73,7 +73,7 @@ static const s16 PauseLineY[7] = { 0x95, 0xB1, 0xCD, 0xE9, 0x105, 0x121, 0x135 }
 
 // Every object in .sbss must be global for the layout to match: wrStatus and wrTutorial use some of them
 Sprite* PauseSpritePtr;
-s32 lbl_80691844; // set by wrTutorial; while 1 in the tutorial state, Start doesn't pause
+s32 TutorialPauseDisabled; // set by wrTutorial when a lesson succeeds
 f32 PausePulse; // 0..1
 s16 PausePulseValue; // 50..255
 s16 PausePulseFalling;
@@ -719,7 +719,7 @@ s32 UpdatePauseMenuAndInputsMaybe(void) {
             && RaceContexts[PlayerWindowToRender].totalMisses < 5
             && (ButtonDownBitfield[PlayerWindowToRender] & PAD_BUTTON_START) && TransitionStateMaybe == TRANSITION_DONE
             && RaceControlModeMaybe == 3 && NextGameState != 9 && (ScreenTransitionFlags & 0x80000000) == 0
-            && EndOfRacePhase != 3 && (NextGameState != TUTORIAL_STATE || lbl_80691844 != 1)) {
+            && EndOfRacePhase != 3 && (NextGameState != TUTORIAL_STATE || TutorialPauseDisabled != 1)) {
             RetiredFromPause = 0;
             EnterPauseMenu();
             for (i = 0; i < 4; i++) {

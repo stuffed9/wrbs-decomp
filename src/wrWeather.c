@@ -52,8 +52,8 @@ extern GXColor WeatherClearColor; // copy clear color
 extern TEXPalettePtr ProjectedOverlayTexPalette;
 extern TEXPalettePtr WeatherWaterTexPalette;
 extern WindowViewport* CurWindowViewports;
-extern f32 (*lbl_8033F36C[])[3]; // mist positions per course
-extern u8 lbl_8033F3D8[];   // number of mist positions per course
+extern f32 (*MistPositionsPerCourse[])[3];
+extern u8 MistCountPerCourse[];
 
 static void UpdateLightning(void);
 static void ComputeOneOverDistToVert(S16Vec* verts, int numVerts, u32 refVert, f32* dists);
@@ -138,9 +138,9 @@ s32 WeatherBinARAMAddr;
 WeatherParams* CurWeatherParams;
 ParticleSystem* WeatherParticleSystem;
 f32 RaceProgress; // overall progress of the race, 0 to 1
-f32 lbl_80691BCC; // fog start
-f32 lbl_80691BC8; // fog end
-u8 lbl_80691BC0[8]; // rain tail and head alpha colors
+f32 FogStartZ;
+f32 FogEndZ;
+u8 RainAlphas[8]; // the rain's tail r, g, b, a, then its head's, as alphas
 s16 LightningStrikeAlpha;
 s32 CurFogType;
 u8 LightningBoltFlipU;
@@ -172,7 +172,7 @@ GXColor* DomeVtxColors;
 GXColor* DomeTargetVtxColors;
 TEXPalettePtr WeatherTexPalette;
 
-GXColor lbl_80690BA0 = { 0xFF, 0xFF, 0xFF, 0x00 }; // fog color
+GXColor FogColor = { 0xFF, 0xFF, 0xFF, 0x00 };
 GXColor JetSkiLight0Color[2] = { { 0xFF, 0xFF, 0xFF, 0xFF }, { 0xFF, 0xFF, 0xFF, 0xFF } };
 GXColor JetSkiAmbientColor = { 0xFF, 0xFF, 0xFF, 0xFF };
 GXColor JetSkiMatColor = { 0xFF, 0xFF, 0xFF, 0xFF };
@@ -324,12 +324,12 @@ void SetWeather(s16 course, s16 weather) {
     CurWeatherParams->fogType = CurFogType;
     if (CurWeatherParams->fogType != 0) {
         fog = CurWeatherParams->fogStartPerLap[0];
-        lbl_80691BCC = (1.0f - fog) * Cameras[PlayerWindowToRender].nearZ + fog * Cameras[PlayerWindowToRender].farZ;
+        FogStartZ = (1.0f - fog) * Cameras[PlayerWindowToRender].nearZ + fog * Cameras[PlayerWindowToRender].farZ;
         fog = CurWeatherParams->fogEndPerLap[0];
-        lbl_80691BC8 = (1.0f - fog) * Cameras[PlayerWindowToRender].nearZ + fog * Cameras[PlayerWindowToRender].farZ;
-        lbl_80690BA0.r = CurWeatherParams->fogColorPerLap[0].r;
-        lbl_80690BA0.g = CurWeatherParams->fogColorPerLap[0].g;
-        lbl_80690BA0.b = CurWeatherParams->fogColorPerLap[0].b;
+        FogEndZ = (1.0f - fog) * Cameras[PlayerWindowToRender].nearZ + fog * Cameras[PlayerWindowToRender].farZ;
+        FogColor.r = CurWeatherParams->fogColorPerLap[0].r;
+        FogColor.g = CurWeatherParams->fogColorPerLap[0].g;
+        FogColor.b = CurWeatherParams->fogColorPerLap[0].b;
     }
     WhiteColor = CurWeatherParams->ambientColorPerLap[0];
     WhiteColor.a = 0xFF;
@@ -529,14 +529,14 @@ void UpdateWeatherByLapProgress(void) {
     GXSetChanAmbColor(GX_COLOR0A0, WhiteColor);
 
     if (p->fogType != 0) {
-        lbl_80690BA0.r = BLEND_U8(p->fogColorPerLap[lap].r, p->fogColorPerLap[nextLap].r);
-        lbl_80690BA0.g = BLEND_U8(p->fogColorPerLap[lap].g, p->fogColorPerLap[nextLap].g);
-        lbl_80690BA0.b = BLEND_U8(p->fogColorPerLap[lap].b, p->fogColorPerLap[nextLap].b);
+        FogColor.r = BLEND_U8(p->fogColorPerLap[lap].r, p->fogColorPerLap[nextLap].r);
+        FogColor.g = BLEND_U8(p->fogColorPerLap[lap].g, p->fogColorPerLap[nextLap].g);
+        FogColor.b = BLEND_U8(p->fogColorPerLap[lap].b, p->fogColorPerLap[nextLap].b);
         fog = invProgress * p->fogStartPerLap[lap] + progress * p->fogStartPerLap[nextLap];
-        lbl_80691BCC = (1.0f - fog) * Cameras[0].nearZ + fog * Cameras[0].farZ;
+        FogStartZ = (1.0f - fog) * Cameras[0].nearZ + fog * Cameras[0].farZ;
         fog = invProgress * p->fogEndPerLap[lap] + progress * p->fogEndPerLap[nextLap];
-        lbl_80691BC8 = (1.0f - fog) * Cameras[0].nearZ + fog * Cameras[0].farZ;
-        p->fogType = lbl_80691BCC != lbl_80691BC8 ? p->fogType : 0;
+        FogEndZ = (1.0f - fog) * Cameras[0].nearZ + fog * Cameras[0].farZ;
+        p->fogType = FogStartZ != FogEndZ ? p->fogType : 0;
     }
 
     if (WeatherParticleSystem != NULL) {
@@ -582,14 +582,14 @@ void UpdateWeatherByLapProgress(void) {
         RaceProgress = 1.0f;
     }
     inv = 1.0f - RaceProgress;
-    lbl_80691BC0[0] = LERP_U8(p->rainTailAlphas[0].r, p->rainTailAlphas[1].r);
-    lbl_80691BC0[1] = LERP_U8(p->rainTailAlphas[0].g, p->rainTailAlphas[1].g);
-    lbl_80691BC0[2] = LERP_U8(p->rainTailAlphas[0].b, p->rainTailAlphas[1].b);
-    lbl_80691BC0[3] = LERP_U8(p->rainTailAlphas[0].a, p->rainTailAlphas[1].a);
-    lbl_80691BC0[4] = LERP_U8(p->rainHeadAlphas[0].r, p->rainHeadAlphas[1].r);
-    lbl_80691BC0[5] = LERP_U8(p->rainHeadAlphas[0].g, p->rainHeadAlphas[1].g);
-    lbl_80691BC0[6] = LERP_U8(p->rainHeadAlphas[0].b, p->rainHeadAlphas[1].b);
-    lbl_80691BC0[7] = LERP_U8(p->rainHeadAlphas[0].a, p->rainHeadAlphas[1].a);
+    RainAlphas[0] = LERP_U8(p->rainTailAlphas[0].r, p->rainTailAlphas[1].r);
+    RainAlphas[1] = LERP_U8(p->rainTailAlphas[0].g, p->rainTailAlphas[1].g);
+    RainAlphas[2] = LERP_U8(p->rainTailAlphas[0].b, p->rainTailAlphas[1].b);
+    RainAlphas[3] = LERP_U8(p->rainTailAlphas[0].a, p->rainTailAlphas[1].a);
+    RainAlphas[4] = LERP_U8(p->rainHeadAlphas[0].r, p->rainHeadAlphas[1].r);
+    RainAlphas[5] = LERP_U8(p->rainHeadAlphas[0].g, p->rainHeadAlphas[1].g);
+    RainAlphas[6] = LERP_U8(p->rainHeadAlphas[0].b, p->rainHeadAlphas[1].b);
+    RainAlphas[7] = LERP_U8(p->rainHeadAlphas[0].a, p->rainHeadAlphas[1].a);
     WeatherWind.x = p->windStart.x * inv + p->windEnd.x * RaceProgress;
     WeatherWind.y = p->windStart.y * inv + p->windEnd.y * RaceProgress;
     WeatherWind.z = p->windStart.z * inv + p->windEnd.z * RaceProgress;
@@ -719,18 +719,18 @@ void DrawRace_Sky(void) {
     MTXTrans(trans, Cameras[PlayerWindowToRender].camPos.x, Cameras[PlayerWindowToRender].camPos.y, Cameras[PlayerWindowToRender].camPos.z);
     PSMTXConcat(CurViewMtx, trans, view);
     GXLoadPosMtxImm(view, GX_PNMTX0);
-    tevColor = lbl_80690BA0;
+    tevColor = FogColor;
     if (CurWeatherParams->fogType != 0) {
         f32 farZ = Cameras[PlayerWindowToRender].farZ;
         f32 z;
         f32 fog;
 
-        z = farZ < lbl_80691BCC ? lbl_80691BCC : (farZ > lbl_80691BC8 ? lbl_80691BC8 : farZ);
-        fog = 1.0f - powf(2.0f, -8.0f * ((z - lbl_80691BCC) / (lbl_80691BC8 - lbl_80691BCC)));
+        z = farZ < FogStartZ ? FogStartZ : (farZ > FogEndZ ? FogEndZ : farZ);
+        fog = 1.0f - powf(2.0f, -8.0f * ((z - FogStartZ) / (FogEndZ - FogStartZ)));
         tevColor.a = 0.5f + 255.0f * fog;
     }
     GXSetTevColor(GX_TEVREG2, tevColor);
-    GXSetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, lbl_80690BA0);
+    GXSetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, FogColor);
     GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
     GXSetZCompLoc(GX_TRUE);
     if ((CourseId != 2 || IsDrawingReflection == 0) && SkyFeatures[CurWeatherParams->skyId][0] != 0 && CurWeatherParams->drawDomeBase != 0) {
@@ -833,7 +833,7 @@ void DrawRace_Sky(void) {
         DrawFullscreenFlash(0.5f + (f32)LightningBoltAlpha * LightningFlashIntensity);
     }
     GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
-    GXSetFog(CurWeatherParams->fogType, lbl_80691BCC, lbl_80691BC8, Cameras[PlayerWindowToRender].nearZ, Cameras[PlayerWindowToRender].farZ, lbl_80690BA0);
+    GXSetFog(CurWeatherParams->fogType, FogStartZ, FogEndZ, Cameras[PlayerWindowToRender].nearZ, Cameras[PlayerWindowToRender].farZ, FogColor);
     GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
 }
 
@@ -1229,7 +1229,7 @@ static void DrawLightningBolt_800e1698(void) {
                     LightningStrikeAlpha = 0xFF;
                     LightningStrikeTriggered = 1;
                 }
-                GXSetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, lbl_80690BA0);
+                GXSetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, FogColor);
                 PSMTXTranspose(CurViewMtx, invView);
                 MTXTrans(trans, LightningStrikes[CourseId][idx].x, 1000.0f + LightningStrikes[CourseId][idx].y, LightningStrikes[CourseId][idx].z);
                 PSMTXConcat(trans, invView, mtx);
@@ -1300,7 +1300,7 @@ static void DrawAspenLakeMistMaybe(u8 alpha) {
     GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
     int i;
 
-    GXSetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, lbl_80690BA0);
+    GXSetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, FogColor);
     PSMTXTranspose(CurViewMtx, invView);
     color.a = alpha;
     GXSetTevColor(GX_TEVREG0, color);
@@ -1329,11 +1329,11 @@ static void DrawAspenLakeMistMaybe(u8 alpha) {
     GXSetVtxDesc(GX_VA_TEX1, GX_INDEX8);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX1, GX_TEX_ST, GX_U8, 0);
     GXSetArray(GX_VA_TEX1, MistTexCoords, 2);
-    for (i = 0; i < lbl_8033F3D8[CourseId]; i++) {
-        if ((1 << ((s32)(32768.0f + (lbl_8033F36C[CourseId][i][0] - CourseCenterXZ)) >> 11)) & VisibleCellGrid[PlayerWindowToRender][(s32)(32768.0f + (lbl_8033F36C[CourseId][i][2] - CourseCenterZ)) >> 11]) {
-            invView[0][3] = lbl_8033F36C[CourseId][i][0];
-            invView[1][3] = lbl_8033F36C[CourseId][i][1];
-            invView[2][3] = lbl_8033F36C[CourseId][i][2];
+    for (i = 0; i < MistCountPerCourse[CourseId]; i++) {
+        if ((1 << ((s32)(32768.0f + (MistPositionsPerCourse[CourseId][i][0] - CourseCenterXZ)) >> 11)) & VisibleCellGrid[PlayerWindowToRender][(s32)(32768.0f + (MistPositionsPerCourse[CourseId][i][2] - CourseCenterZ)) >> 11]) {
+            invView[0][3] = MistPositionsPerCourse[CourseId][i][0];
+            invView[1][3] = MistPositionsPerCourse[CourseId][i][1];
+            invView[2][3] = MistPositionsPerCourse[CourseId][i][2];
             PSMTXConcat(CurViewMtx, invView, mtx);
             GXLoadPosMtxImm(mtx, GX_PNMTX0);
             GXBegin(GX_QUADS, GX_VTXFMT0, 4);
@@ -1354,7 +1354,7 @@ static void DrawAspenLakeMistMaybe(u8 alpha) {
     GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_NOOP);
-    GXSetFog(CurWeatherParams->fogType, lbl_80691BCC, lbl_80691BC8, Cameras[PlayerWindowToRender].nearZ, Cameras[PlayerWindowToRender].farZ, lbl_80690BA0);
+    GXSetFog(CurWeatherParams->fogType, FogStartZ, FogEndZ, Cameras[PlayerWindowToRender].nearZ, Cameras[PlayerWindowToRender].farZ, FogColor);
 }
 
 static void DrawBlinkingRedSkyLights(u8 alpha) {

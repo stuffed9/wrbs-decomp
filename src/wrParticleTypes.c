@@ -29,7 +29,7 @@ extern Vec WeatherWind;
 extern QvStruct JetSkiSparkleQvPerWindow[];
 extern Mtx sJetSkiViewPosMtx[][20];
 extern u32 GXPosMtxIds[];
-extern u8 lbl_80691BC0[]; // set by wrWeather
+extern u8 RainAlphas[]; // set by wrWeather
 
 // All 0: DrawTumblingParticles divides by the entry of the course, and doesn't use the result
 static u32 lbl_802DFB80[20] = { 0 };
@@ -221,14 +221,14 @@ void DrawRainParticles(ParticleSystem* ps) {
     int i;
     PAD_STACK(0x4C);
 
-    RainColors[0].a = lbl_80691BC0[0];
-    RainColors[1].a = lbl_80691BC0[4];
-    RainColors[2].a = lbl_80691BC0[1];
-    RainColors[3].a = lbl_80691BC0[5];
-    RainColors[4].a = lbl_80691BC0[2];
-    RainColors[5].a = lbl_80691BC0[6];
-    RainColors[6].a = lbl_80691BC0[3];
-    RainColors[7].a = lbl_80691BC0[7];
+    RainColors[0].a = RainAlphas[0];
+    RainColors[1].a = RainAlphas[4];
+    RainColors[2].a = RainAlphas[1];
+    RainColors[3].a = RainAlphas[5];
+    RainColors[4].a = RainAlphas[2];
+    RainColors[5].a = RainAlphas[6];
+    RainColors[6].a = RainAlphas[3];
+    RainColors[7].a = RainAlphas[7];
     DCStoreRange(RainColors, sizeof(RainColors));
 
     GXSetNumTexGens(1);

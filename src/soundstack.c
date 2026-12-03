@@ -98,7 +98,7 @@ extern u8 SoundTestCheatCharacter;
 extern u8 SoundTestCheatEnabled;
 extern s32 lbl_80691288;
 extern u8* lbl_8069128C;
-extern u8 lbl_806912F0;
+extern u8 MultiPitCrewLoaded; // the shared pit crew (multiplayer, tutorial) instead of a character's; skips some voices
 extern char* strchr(const char*, int);
 extern s32 rand(void);
 void LoadCourseSrmFilesToAram(void);
@@ -394,7 +394,7 @@ void LoadSoundStateStack(u32 kind, s32 arg) {
             character = 0;
         }
         if (GameKind.numPlayers == 1 && NextGameState != 10 && GameKind.kind != 5) {
-            lbl_806912F0 = 0;
+            MultiPitCrewLoaded = 0;
             if (GameKind.kind == 7 || GameKind.kind == 4) {
                 PitCrewVoiceEnabledMaybe = 0;
             } else {
@@ -412,7 +412,7 @@ void LoadSoundStateStack(u32 kind, s32 arg) {
             kind = character >= 1 ? character + 15 : character;
         } else {
             PitCrewVoiceEnabledMaybe = 0;
-            lbl_806912F0 = 1;
+            MultiPitCrewLoaded = 1;
             if (GameKind.kind == 5) {
                 strcpy(name, "tutorial_eng-state.stk");
                 kind = 0x18;

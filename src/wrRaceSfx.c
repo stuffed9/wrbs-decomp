@@ -60,7 +60,7 @@ extern const f32 lbl_80171C68[16][8];
 extern const f32 TipOverMinUpY[8];
 extern const f32 lbl_80693650; // 0.4f
 extern const f32 lbl_80693654; // 1.0f
-extern u8 lbl_806912F0;
+extern u8 MultiPitCrewLoaded;
 extern u16 lbl_8025B438[16]; // impact sfx ids, by impact kind
 
 // The .rodata of this file.
@@ -548,13 +548,13 @@ void UpdateRacerEngineAndImpactSfx(RacerSfxState* s, JetSki* ski, s32 racer) {
     }
     if (ski->anim != s->prevCharState_0xdcc && racer < NumHumanPlayers && RaceControlModeMaybe >= 3) {
         if (ski->anim == ANIM_HOLD_ON) {
-            if (lbl_806912F0 == 0) {
+            if (MultiPitCrewLoaded == 0) {
                 QueueVoiceSfx(0x16, 0, 7, 0, 2, 0xC);
             } else {
                 QueueVoiceSfx(lbl_8016DC28[JetSkis[racer].character].unk0[2], 0, 8, 0, 1, 0xC);
             }
         } else if (ski->anim == ANIM_FALLEN) {
-            if (lbl_806912F0 == 0) {
+            if (MultiPitCrewLoaded == 0) {
                 QueueVoiceSfx(0x15, 0, 7, 0, 2, 0xC);
                 if (PitCrewVoiceEnabledMaybe != 0 &&
                     (GameKind_80690fe6 != 2 || (s->prevCharState_0xdcc != ANIM_JANKY && s->prevCharState_0xdcc != ANIM_REGULAR)) &&

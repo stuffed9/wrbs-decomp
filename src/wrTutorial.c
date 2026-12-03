@@ -52,10 +52,10 @@ extern s32 ButtonDownBitfield[];
 extern GXRenderModeObj* pRenderMode;
 extern Mtx IdentityMtx;
 extern Mtx44 ScreenOrthoProjMtx; // orthographic projection for the HUD
-extern s32 lbl_80691844; // wrPause.c: while 1 in the tutorial state, Start doesn't pause
+extern s32 TutorialPauseDisabled; // set when a lesson succeeds
 extern JetSki JetSkis[];
 extern s16 IsMeterTurboActive[];
-extern u16 lbl_802BCD20[][21];
+extern u16 RiderAnimEventFrames[][21];
 
 // x of the sprite of the selected lesson's description, per frame of its slide-in
 static s16 TutorialSlideInOffsets[8] = { -220, -150, -100, -60, -20, 0, 15, 30 };
@@ -451,15 +451,15 @@ enum TutorialMenuScreenId {
     TUTORIAL_SCREEN_LESSONS // 2 to 6: the lessons of one group
 };
 static enum TutorialMenuScreenId TutorialMenuScreen;
-static char lbl_80691C20; // stick x of the last frame
-static char lbl_80691C21; // stick y (or d-pad) of the last frame
-static s32 lbl_80691C24; // frames the stick was held, signed by direction
+static char TutorialPrevStickX;
+static char TutorialPrevStickY; // or the d-pad; 0 after a long hold, to repeat
+static s32 TutorialStickHoldFrames; // signed by direction
 static SpriteDrawEntry* TutorialCurrentLessonSprites;
 static s32 TutorialMoviePlaying;
-static s32 lbl_80691C30; // the lesson of the last movie
-static s32 lbl_80691C34;
-static s32 lbl_80691C38;
-static s32 lbl_80691C3C;
+static s32 TutorialLastMovieLesson;
+static s32 TutorialAllClearedPending; // the menu plays a jingle and moves the cursor to the new item
+static s32 TutorialMovieSfxPlayed; // lesson 4's movie plays a sound at frame 316
+static s32 TutorialReturnToMenuTimer;
 static s16 TutorialLessonSucceeded;
 static OSTick TutorialSuccessTick;
 static s16 TutorialTrickHistoryPos;
@@ -467,19 +467,19 @@ static s16 TutorialAirHistoryPos;
 static s32 TutorialCurrentLesson;
 static s32 TutorialMovieFrame;
 static s32 TutorialCurrentLessonGroup;
-static s32 lbl_80691C58;
+static s32 TutorialLessonEndState; // 1 while the praise voice plays, then -1
 static GXColor TutorialHighlightColor;
 static f32 TutorialHighlightBlend;
 static f32 TutorialHighlightBlendStep;
-static s8 lbl_80691C68;
+static s8 TutorialMemCardChecked; // the save state machine ran on entering the tutorial
 static s32 TutorialFadeInFrame;
 static s32 TutorialSlideInFrame;
 static s32 lbl_80691C74;
 static s32 TutorialMovieFadeAlpha;
 static s32 lbl_80691C7C;
-static s32 lbl_80691C80;
+static s32 TutorialLessonClearedTimer; // 8 frames after a lesson is first cleared
 static s32 AllTutorialLessonsCleared;
-static s32 lbl_80691C88;
+static s32 TutorialMenuInputLock; // 130 frames after the last lesson is cleared
 s32 TutorialPhaseRequest;
 s32 TutorialReplayDemoFromPause;
 
@@ -542,9 +542,9 @@ void InitTutorial(void) {
     TutorialMenuCursor[6] = 0;
     HideAllTutorialLessonSprites();
     lbl_80691C74 = 0;
-    lbl_80691C80 = 0;
+    TutorialLessonClearedTimer = 0;
     AllTutorialLessonsCleared = 0;
-    lbl_80691C88 = 0;
+    TutorialMenuInputLock = 0;
     for (group = 0, total = 0, cleared = 0; group < 8; group++) {
         for (j = 0; j < TutorialLessonsPerGroup[group]; j++, total++) {
             if (TutorialLessonCleared[group][j] == 1) {
@@ -571,15 +571,15 @@ void InitTutorial(void) {
     }
     SaveConfirmPopupInit();
     GameStateAfterTransition = 15;
-    lbl_80691C68 = 0;
+    TutorialMemCardChecked = 0;
     if (TutorialPhase == 0) {
         SndVolume(0, 0, 4);
     } else {
         SndVolume(127, 0, 4);
     }
-    lbl_80691C34 = 0;
-    lbl_80691C24 = 0;
-    lbl_80691844 = 0;
+    TutorialAllClearedPending = 0;
+    TutorialStickHoldFrames = 0;
+    TutorialPauseDisabled = 0;
 }
 
 void UpdateRaceTutorial(void) {
@@ -587,12 +587,12 @@ void UpdateRaceTutorial(void) {
     s32 n;
     s32 count;
 
-    if (GameStateAfterTransition != 15 && lbl_80691C68 == 0) {
+    if (GameStateAfterTransition != 15 && TutorialMemCardChecked == 0) {
         UpdateMemCardSaveStateMachine();
         if (MemCardScreenActive != 0) {
             return;
         }
-        lbl_80691C68 = 1;
+        TutorialMemCardChecked = 1;
     }
     if (TransitionStateMaybe == 12 || (ScreenTransitionFlags & 0x80000000)) {
         return;
@@ -655,11 +655,11 @@ void UpdateRaceTutorial(void) {
             SetTurboMeter(0, 0);
             KeepCourseDataLoadedMaybe = 0;
             ScreenTransitionFlags = 0x80000001;
-            lbl_80691C58 = 0;
+            TutorialLessonEndState = 0;
             TutorialMoviePlaying = 0;
             TutorialReplayDemoFromPause = 0;
-            lbl_80691C3C = 0;
-            lbl_80691844 = 0;
+            TutorialReturnToMenuTimer = 0;
+            TutorialPauseDisabled = 0;
             for (i = 0; i < 32; i++) {
                 TutorialTrickHistory[i] = -1;
             }
@@ -690,13 +690,13 @@ static void UpdateTutorialMenu(void) {
     f32 blend;
     f32 invBlend;
 
-    if (lbl_80691C80 > 0) {
-        lbl_80691C80--;
-        if (lbl_80691C80 == 2) {
+    if (TutorialLessonClearedTimer > 0) {
+        TutorialLessonClearedTimer--;
+        if (TutorialLessonClearedTimer == 2) {
             SndFXAssignVolGroup2FXId(0x90, 0xFE);
             PlaySfx(0x90, 127, 64);
             SndFXAssignVolGroup2FXId(0x90, 4);
-            if (lbl_80691C34 != 0) {
+            if (TutorialAllClearedPending != 0) {
                 QueueVoiceSfx(0x39, 0, 0xFFFA, 38, 0, 4);
             }
         }
@@ -715,7 +715,7 @@ static void UpdateTutorialMenu(void) {
     }
 
     if (TutorialMenuScreen == 0) {
-        if (stickY > 64 && lbl_80691C21 < 64 && lbl_80691C88 == 0) {
+        if (stickY > 64 && TutorialPrevStickY < 64 && TutorialMenuInputLock == 0) {
             if (TutorialMenuCursor[TutorialMenuScreen] != 0) {
                 PlaySfx(0x92, 127, 64);
             }
@@ -726,8 +726,8 @@ static void UpdateTutorialMenu(void) {
                 TutorialMenuCursor[1] = 1;
                 TutorialMenuCursor[TutorialMenuScreen] = 1;
             }
-            lbl_80691C24 = 1;
-        } else if (stickY < -64 && lbl_80691C21 > -64 && lbl_80691C88 == 0) {
+            TutorialStickHoldFrames = 1;
+        } else if (stickY < -64 && TutorialPrevStickY > -64 && TutorialMenuInputLock == 0) {
             if (AllTutorialLessonsCleared != 0 && TutorialMenuCursor[TutorialMenuScreen] != 2) {
                 PlaySfx(0x92, 127, 64);
             } else if (AllTutorialLessonsCleared == 0 && TutorialMenuCursor[TutorialMenuScreen] != 1) {
@@ -739,8 +739,8 @@ static void UpdateTutorialMenu(void) {
             } else if (TutorialMenuCursor[TutorialMenuScreen] == 1 && AllTutorialLessonsCleared != 0) {
                 TutorialMenuCursor[TutorialMenuScreen] = 2;
             }
-            lbl_80691C24 = -1;
-        } else if ((ButtonDownBitfield[0] & PAD_BUTTON_A) && lbl_80691C88 == 0) {
+            TutorialStickHoldFrames = -1;
+        } else if ((ButtonDownBitfield[0] & PAD_BUTTON_A) && TutorialMenuInputLock == 0) {
             PlaySfx(0x18, 127, 64);
             if (TutorialMenuCursor[0] != 2) {
                 TutorialMenuScreen = 1;
@@ -761,7 +761,7 @@ static void UpdateTutorialMenu(void) {
                 StopSoundQueueHeadEntry();
                 ResetSoundQueue();
             }
-        } else if ((ButtonDownBitfield[0] & PAD_BUTTON_B) && lbl_80691C88 == 0) {
+        } else if ((ButtonDownBitfield[0] & PAD_BUTTON_B) && TutorialMenuInputLock == 0) {
             TransitionStateMaybe = 12;
             ScreenTransitionFlags = 0x40000000;
             GameStateAfterTransition = 4;
@@ -771,31 +771,31 @@ static void UpdateTutorialMenu(void) {
             FadeOutMusic(15);
         }
     } else if (TutorialMenuScreen == 1) {
-        if (stickY > 64 && lbl_80691C21 < 64 && lbl_80691C88 == 0) {
+        if (stickY > 64 && TutorialPrevStickY < 64 && TutorialMenuInputLock == 0) {
             if (TutorialMenuCursor[TutorialMenuScreen] == 2) {
                 PlaySfx(0x92, 127, 64);
                 TutorialMenuCursor[TutorialMenuScreen] = 1;
                 TutorialFadeInFrame = 0;
-                lbl_80691C24 = 1;
+                TutorialStickHoldFrames = 1;
             } else if (TutorialMenuCursor[TutorialMenuScreen] == 1 && TutorialMenuCursor[0] != 1) {
                 PlaySfx(0x92, 127, 64);
                 TutorialMenuCursor[TutorialMenuScreen] = 0;
                 TutorialFadeInFrame = 0;
-                lbl_80691C24 = 1;
+                TutorialStickHoldFrames = 1;
             }
-        } else if (stickY < -64 && lbl_80691C21 > -64 && lbl_80691C88 == 0) {
+        } else if (stickY < -64 && TutorialPrevStickY > -64 && TutorialMenuInputLock == 0) {
             if (TutorialMenuCursor[TutorialMenuScreen] == 0) {
                 PlaySfx(0x92, 127, 64);
                 TutorialMenuCursor[TutorialMenuScreen] = 1;
                 TutorialFadeInFrame = 0;
-                lbl_80691C24 = -1;
+                TutorialStickHoldFrames = -1;
             } else if (TutorialMenuCursor[TutorialMenuScreen] == 1) {
                 PlaySfx(0x92, 127, 64);
                 TutorialMenuCursor[TutorialMenuScreen] = 2;
                 TutorialFadeInFrame = 0;
-                lbl_80691C24 = -1;
+                TutorialStickHoldFrames = -1;
             }
-        } else if ((ButtonDownBitfield[0] & PAD_BUTTON_A) && lbl_80691C88 == 0) {
+        } else if ((ButtonDownBitfield[0] & PAD_BUTTON_A) && TutorialMenuInputLock == 0) {
             PlaySfx(0x18, 127, 64);
             if (TutorialMenuCursor[0] == 0) {
                 if (TutorialMenuCursor[TutorialMenuScreen] == 0) {
@@ -818,27 +818,27 @@ static void UpdateTutorialMenu(void) {
             PlaySfx(0x17, 127, 64);
         }
     } else {
-        if (stickY > 64 && lbl_80691C21 < 64 && TutorialMoviePlaying == 0 && lbl_80691C88 == 0 &&
+        if (stickY > 64 && TutorialPrevStickY < 64 && TutorialMoviePlaying == 0 && TutorialMenuInputLock == 0 &&
             TutorialReplayDemoFromPause == 0) {
             TutorialMenuCursor[TutorialMenuScreen]--;
             if (TutorialMenuCursor[TutorialMenuScreen] < 0) {
                 TutorialMenuCursor[TutorialMenuScreen] = TutorialLessonsPerGroup[TutorialMenuScreen] - 1;
             }
-            lbl_80691C24 = 1;
+            TutorialStickHoldFrames = 1;
             PlaySfx(0x92, 127, 64);
-        } else if (stickY < -64 && lbl_80691C21 > -64 && TutorialMoviePlaying == 0 && lbl_80691C88 == 0 &&
+        } else if (stickY < -64 && TutorialPrevStickY > -64 && TutorialMoviePlaying == 0 && TutorialMenuInputLock == 0 &&
                    TutorialReplayDemoFromPause == 0) {
             TutorialMenuCursor[TutorialMenuScreen]++;
             if (TutorialMenuCursor[TutorialMenuScreen] >= TutorialLessonsPerGroup[TutorialMenuScreen]) {
                 TutorialMenuCursor[TutorialMenuScreen] = 0;
             }
-            lbl_80691C24 = -1;
+            TutorialStickHoldFrames = -1;
             PlaySfx(0x92, 127, 64);
         }
         lesson = GetTutorialLessonIndex(TutorialMenuScreen, TutorialMenuCursor[TutorialMenuScreen]);
         TutorialCurrentLesson = lesson;
         if (((ButtonDownBitfield[0] & PAD_BUTTON_A) || TutorialReplayDemoFromPause != 0) && TutorialMoviePlaying == 0 &&
-            lbl_80691C88 == 0) {
+            TutorialMenuInputLock == 0) {
             SndSilence();
             ResetSoundQueue();
             if (TutorialReplayDemoFromPause == 0) {
@@ -847,23 +847,23 @@ static void UpdateTutorialMenu(void) {
                 TutorialMovieFadeAlpha = 255;
             }
             QueueVoiceSfx(TutorialLessonTitleVoices[lesson], 0, 0xFFFF, 5, 0, 4);
-            lbl_80691C30 = lesson;
+            TutorialLastMovieLesson = lesson;
             QueueVoiceSfx(TutorialLessonInstructionVoices[lesson], 0, 0xFFFE, 40, 0, 0x24);
             StopTHPVideoAndFree();
             LoadTPHMovie(TutorialMovies[lesson], 0);
-            lbl_80691C38 = 0;
+            TutorialMovieSfxPlayed = 0;
             TutorialMoviePlaying = 1;
             TutorialMovieFrame = 0;
             TutorialLessonSucceeded = 0;
             if (TutorialReplayDemoFromPause == 0) {
                 TutorialSlideInFrame = 0;
             }
-        } else if ((ButtonDownBitfield[0] & PAD_BUTTON_A) && lbl_80691C88 == 0) {
+        } else if ((ButtonDownBitfield[0] & PAD_BUTTON_A) && TutorialMenuInputLock == 0) {
             MovieFinished = 1;
             SndSilence();
             ResetSoundQueue();
             PlaySfx(0x18, 127, 64);
-        } else if ((ButtonDownBitfield[0] & PAD_BUTTON_B) && lbl_80691C88 == 0) {
+        } else if ((ButtonDownBitfield[0] & PAD_BUTTON_B) && TutorialMenuInputLock == 0) {
             if (TutorialMoviePlaying != 0) {
                 SndSilence();
                 ResetSoundQueue();
@@ -900,34 +900,34 @@ static void UpdateTutorialMenu(void) {
         }
         SndSilence();
         ResetSoundQueue();
-        if (lbl_80691C30 >= 15) {
+        if (TutorialLastMovieLesson >= 15) {
             QueueVoiceSfx(0x52, rand() % 3, 0xFFFD, 30, 0, 4);
         } else {
             QueueVoiceSfx(0x51, rand() % 3, 0xFFFD, 30, 0, 4);
         }
-    } else if (TutorialMoviePlaying != 0 && lbl_80691C38 == 0 && TutorialCurrentLesson == 4 &&
+    } else if (TutorialMoviePlaying != 0 && TutorialMovieSfxPlayed == 0 && TutorialCurrentLesson == 4 &&
                GetTHPMovieCurrentFrame() >= 316) {
-        lbl_80691C38 = 1;
+        TutorialMovieSfxPlayed = 1;
         SndFXAssignVolGroup2FXId(0x60, 0xFE);
         PlaySfx(0x60, 127, 64);
         SndFXAssignVolGroup2FXId(0x60, 4);
     }
 
-    lbl_80691C20 = PadStatus[0].stickX;
-    lbl_80691C21 = stickY;
-    if (lbl_80691C24 > 0) {
-        if (lbl_80691C21 > 64) {
-            lbl_80691C24++;
+    TutorialPrevStickX = PadStatus[0].stickX;
+    TutorialPrevStickY = stickY;
+    if (TutorialStickHoldFrames > 0) {
+        if (TutorialPrevStickY > 64) {
+            TutorialStickHoldFrames++;
         }
-        if (lbl_80691C24 > 10) {
-            lbl_80691C21 = 0;
+        if (TutorialStickHoldFrames > 10) {
+            TutorialPrevStickY = 0;
         }
     } else {
-        if (lbl_80691C21 < -64) {
-            lbl_80691C24--;
+        if (TutorialPrevStickY < -64) {
+            TutorialStickHoldFrames--;
         }
-        if (lbl_80691C24 < -10) {
-            lbl_80691C21 = 0;
+        if (TutorialStickHoldFrames < -10) {
+            TutorialPrevStickY = 0;
         }
     }
 
@@ -953,8 +953,8 @@ static void UpdateTutorialMenu(void) {
             TutorialMovieFadeAlpha = 0;
         }
     }
-    if (lbl_80691C88 > 0) {
-        lbl_80691C88--;
+    if (TutorialMenuInputLock > 0) {
+        TutorialMenuInputLock--;
     }
 }
 
@@ -984,16 +984,16 @@ static void SetupTutorialMenuScreenSprites(s32 screen, s32 cursor) {
         TutorialMenuSprites[0].flags = 0;
         TutorialMenuSprites[2].flags = 0;
         TutorialMenuSprites[3].flags = 0;
-        if (AllTutorialLessonsCleared == 1 && (lbl_80691C34 == 0 || IsSoundQueueEmpty() == TRUE) && lbl_80691C80 == 0 &&
-            lbl_80691C88 <= 10) {
-            if (lbl_80691C34 == 1) {
+        if (AllTutorialLessonsCleared == 1 && (TutorialAllClearedPending == 0 || IsSoundQueueEmpty() == TRUE) && TutorialLessonClearedTimer == 0 &&
+            TutorialMenuInputLock <= 10) {
+            if (TutorialAllClearedPending == 1) {
                 SndFXAssignVolGroup2FXId(0xCC, 0xFE);
                 PlaySfx(0xCC, 127, 64);
                 SndFXAssignVolGroup2FXId(0xCC, 4);
                 TutorialMenuScreen = 0;
                 TutorialMenuCursor[TutorialMenuScreen] = 2;
             }
-            lbl_80691C34 = 0;
+            TutorialAllClearedPending = 0;
             TutorialMenuSprites[6].flags = 0;
         } else {
             TutorialMenuSprites[4].flags = 0;
@@ -1031,14 +1031,14 @@ static void SetupTutorialMenuScreenSprites(s32 screen, s32 cursor) {
         TutorialMenuSprites[6].flags = SPRITE_HIDDEN;
         TutorialMenuSprites[9].flags = SPRITE_HIDDEN;
         TutorialMenuSprites[11].flags = SPRITE_HIDDEN;
-        if (AllTutorialLessonsCleared == 1 && (lbl_80691C34 == 0 || IsSoundQueueEmpty() == TRUE) && lbl_80691C80 == 0 &&
-            lbl_80691C88 <= 10) {
-            if (lbl_80691C34 == 1) {
+        if (AllTutorialLessonsCleared == 1 && (TutorialAllClearedPending == 0 || IsSoundQueueEmpty() == TRUE) && TutorialLessonClearedTimer == 0 &&
+            TutorialMenuInputLock <= 10) {
+            if (TutorialAllClearedPending == 1) {
                 SndFXAssignVolGroup2FXId(0xCC, 0xFE);
                 PlaySfx(0xCC, 127, 64);
                 SndFXAssignVolGroup2FXId(0xCC, 4);
             }
-            lbl_80691C34 = 0;
+            TutorialAllClearedPending = 0;
             TutorialMenuSprites[7].flags = 0;
         } else {
             TutorialMenuSprites[5].flags = 0;
@@ -1264,7 +1264,7 @@ static void ShowTutorialLessonClearedIcons(s32 screen) {
             TutorialMenuSprites[idx + i].color.a = TutorialFadeInAlphaRamp[TutorialFadeInFrame];
         } else {
             if (i == TutorialMenuCursor[menu]) {
-                if (TutorialLessonCleared[screen][i] == 1 && lbl_80691C80 < 4) {
+                if (TutorialLessonCleared[screen][i] == 1 && TutorialLessonClearedTimer < 4) {
                     idx = 37;
                 } else {
                     idx = 31;
@@ -1322,7 +1322,7 @@ static void TutorialCheckSuccessConditionsMaybe_800e5298(void) {
     jetSki = &JetSkis[0];
     done = 0;
     seconds = OSTicksToSeconds(OSGetTick() - TutorialSuccessTick);
-    if (lbl_80691C3C == 0) {
+    if (TutorialReturnToMenuTimer == 0) {
         switch (TutorialCurrentLesson) {
         case 0:
             if (TutorialLessonSucceeded == 0 && UNITS_TO_KMH(jetSki->curSpeed) > 80.0f) {
@@ -1332,7 +1332,7 @@ static void TutorialCheckSuccessConditionsMaybe_800e5298(void) {
                 TutorialPraiseSprite = rand() % 3 + 28;
                 TutorialMenuSprites[TutorialPraiseSprite].flags = 0;
                 TutorialMenuSprites[TutorialPraiseSprite].color.a = 255;
-                lbl_80691844 = 1;
+                TutorialPauseDisabled = 1;
             } else if (TutorialLessonSucceeded != 0 && (seconds >= 3 || !(PadStatus[0].button & PAD_BUTTON_A))) {
                 done = 1;
             }
@@ -1348,7 +1348,7 @@ static void TutorialCheckSuccessConditionsMaybe_800e5298(void) {
                 TutorialPraiseSprite = rand() % 3 + 28;
                 TutorialMenuSprites[TutorialPraiseSprite].flags = 0;
                 TutorialMenuSprites[TutorialPraiseSprite].color.a = 255;
-                lbl_80691844 = 1;
+                TutorialPauseDisabled = 1;
             } else if (TutorialLessonSucceeded != 0 && (seconds >= 2 || !(PadStatus[0].button & PAD_BUTTON_A))) {
                 done = 1;
             }
@@ -1364,7 +1364,7 @@ static void TutorialCheckSuccessConditionsMaybe_800e5298(void) {
                 TutorialPraiseSprite = rand() % 3 + 28;
                 TutorialMenuSprites[TutorialPraiseSprite].flags = 0;
                 TutorialMenuSprites[TutorialPraiseSprite].color.a = 255;
-                lbl_80691844 = 1;
+                TutorialPauseDisabled = 1;
             } else if (TutorialLessonSucceeded != 0 && (seconds >= 2 || !(PadStatus[0].button & PAD_BUTTON_A))) {
                 done = 1;
             }
@@ -1380,7 +1380,7 @@ static void TutorialCheckSuccessConditionsMaybe_800e5298(void) {
                 TutorialPraiseSprite = rand() % 3 + 28;
                 TutorialMenuSprites[TutorialPraiseSprite].flags = 0;
                 TutorialMenuSprites[TutorialPraiseSprite].color.a = 255;
-                lbl_80691844 = 1;
+                TutorialPauseDisabled = 1;
             } else if (TutorialLessonSucceeded != 0 && (seconds >= 2 || !(PadStatus[0].button & PAD_BUTTON_A))) {
                 done = 1;
             }
@@ -1461,34 +1461,34 @@ static void TutorialCheckSuccessConditionsMaybe_800e5298(void) {
             break;
         case 12:
             if (TutorialLessonSucceeded == 0 && jetSki->trickState == 1 &&
-                JetSkis[0].animFrame == lbl_802BCD20[jetSki->character][1]) {
+                JetSkis[0].animFrame == RiderAnimEventFrames[jetSki->character][1]) {
                 TutorialLessonSucceeded = 1;
                 TutorialSuccessTick = OSGetTick();
             } else if (TutorialLessonSucceeded == 1 && seconds >= 1) {
                 done = 1;
-            } else if (JetSkis[0].animFrame != lbl_802BCD20[jetSki->character][1]) {
+            } else if (JetSkis[0].animFrame != RiderAnimEventFrames[jetSki->character][1]) {
                 TutorialLessonSucceeded = 0;
             }
             break;
         case 13:
             if (TutorialLessonSucceeded == 0 && jetSki->trickState == 9 &&
-                JetSkis[0].animFrame == lbl_802BCD20[jetSki->character][10]) {
+                JetSkis[0].animFrame == RiderAnimEventFrames[jetSki->character][10]) {
                 TutorialLessonSucceeded = 1;
                 TutorialSuccessTick = OSGetTick();
             } else if (TutorialLessonSucceeded == 1 && seconds >= 1) {
                 done = 1;
-            } else if (JetSkis[0].animFrame != lbl_802BCD20[jetSki->character][10]) {
+            } else if (JetSkis[0].animFrame != RiderAnimEventFrames[jetSki->character][10]) {
                 TutorialLessonSucceeded = 0;
             }
             break;
         case 14:
             if (TutorialLessonSucceeded == 0 && jetSki->trickState == 2 &&
-                JetSkis[0].animFrame == lbl_802BCD20[jetSki->character][4]) {
+                JetSkis[0].animFrame == RiderAnimEventFrames[jetSki->character][4]) {
                 TutorialLessonSucceeded = 1;
                 TutorialSuccessTick = OSGetTick();
             } else if (TutorialLessonSucceeded == 1 && seconds >= 1) {
                 done = 1;
-            } else if (JetSkis[0].animFrame != lbl_802BCD20[jetSki->character][4]) {
+            } else if (JetSkis[0].animFrame != RiderAnimEventFrames[jetSki->character][4]) {
                 TutorialLessonSucceeded = 0;
             }
             break;
@@ -1540,23 +1540,23 @@ static void TutorialCheckSuccessConditionsMaybe_800e5298(void) {
         }
     }
 
-    if (done == 1 && lbl_80691C58 == 0) {
+    if (done == 1 && TutorialLessonEndState == 0) {
         if (TutorialCurrentLesson != 0 && TutorialCurrentLesson != 1 && TutorialCurrentLesson != 2 &&
             TutorialCurrentLesson != 3) {
             QueueVoiceSfx(0x8000007C, 0, 0xFFFC, 0, 0, 0x84);
             TutorialPraiseSprite = rand() % 3 + 28;
             TutorialMenuSprites[TutorialPraiseSprite].flags = 0;
             TutorialMenuSprites[TutorialPraiseSprite].color.a = 255;
-            lbl_80691844 = 1;
+            TutorialPauseDisabled = 1;
         }
-        if (lbl_80691C30 >= 15) {
+        if (TutorialLastMovieLesson >= 15) {
             QueueVoiceSfx(0x54, rand() % 3, 0xFFFB, 0, 0, 4);
         } else {
             QueueVoiceSfx(0x53, rand() % 3, 0xFFFB, 0, 0, 4);
         }
-        lbl_80691C58 = 1;
+        TutorialLessonEndState = 1;
         if (TutorialLessonCleared[TutorialMenuScreen][TutorialMenuCursor[TutorialMenuScreen]] == 0) {
-            lbl_80691C80 = 8;
+            TutorialLessonClearedTimer = 8;
             TutorialLessonCleared[TutorialMenuScreen][TutorialMenuCursor[TutorialMenuScreen]] = 1;
             for (i = 0, total = 0, cleared = 0; i < 8; i++) {
                 for (j = 0; j < TutorialLessonsPerGroup[i]; j++, total++) {
@@ -1566,23 +1566,23 @@ static void TutorialCheckSuccessConditionsMaybe_800e5298(void) {
                 }
             }
             if (cleared == total) {
-                lbl_80691C34 = 1;
+                TutorialAllClearedPending = 1;
                 AllTutorialLessonsCleared = 1;
-                lbl_80691C88 = 130;
+                TutorialMenuInputLock = 130;
             }
             setCardData(TutorialLessonCleared, 0x3336, 0x40);
         }
     }
-    if (lbl_80691C58 == 1 && IsSoundQueueEmpty()) {
-        lbl_80691C3C = 31;
-        lbl_80691C58 = -1;
+    if (TutorialLessonEndState == 1 && IsSoundQueueEmpty()) {
+        TutorialReturnToMenuTimer = 31;
+        TutorialLessonEndState = -1;
     }
-    if (lbl_80691C3C > 1) {
-        lbl_80691C3C--;
-    } else if (lbl_80691C3C == 1) {
+    if (TutorialReturnToMenuTimer > 1) {
+        TutorialReturnToMenuTimer--;
+    } else if (TutorialReturnToMenuTimer == 1) {
         SndVolume(0, 850, 4);
         TutorialPhaseRequest = 0;
-        lbl_80691C3C = 0;
+        TutorialReturnToMenuTimer = 0;
         TransitionStateMaybe = 12;
         SndSilence();
     }
@@ -1606,9 +1606,9 @@ void ResetTutorialLessonProgress(void) {
     s32 i;
 
     if (TutorialPhase == 2) {
-        lbl_80691C3C = 0;
+        TutorialReturnToMenuTimer = 0;
         TutorialLessonSucceeded = 0;
-        lbl_80691C58 = 0;
+        TutorialLessonEndState = 0;
         TutorialMenuSprites[TutorialPraiseSprite].color.a = 0;
         TutorialMenuSprites[TutorialPraiseSprite].flags = SPRITE_HIDDEN;
         for (i = 0; i < 32; i++) {
@@ -1649,7 +1649,7 @@ void MarkTutorialLessonCleared(void) {
     }
     if (succeeded == 1) {
         if (TutorialLessonCleared[TutorialMenuScreen][TutorialMenuCursor[TutorialMenuScreen]] == 0) {
-            lbl_80691C80 = 8;
+            TutorialLessonClearedTimer = 8;
             TutorialLessonCleared[TutorialMenuScreen][TutorialMenuCursor[TutorialMenuScreen]] = 1;
             for (i = 0, total = 0, cleared = 0; i < 8; i++) {
                 for (j = 0; j < TutorialLessonsPerGroup[i]; j++, total++) {
@@ -1659,9 +1659,9 @@ void MarkTutorialLessonCleared(void) {
                 }
             }
             if (cleared == total) {
-                lbl_80691C34 = 1;
+                TutorialAllClearedPending = 1;
                 AllTutorialLessonsCleared = 1;
-                lbl_80691C88 = 130;
+                TutorialMenuInputLock = 130;
             }
         }
         setCardData(TutorialLessonCleared, 0x3336, 0x40);

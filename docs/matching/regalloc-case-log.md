@@ -34,7 +34,7 @@ Sections, in the order to try them:
   Seen here: the "back to the menu" transition matched only as `B = 12; C = 0x60000000; A = 4; D = 4;` although the asm stores `A` first (SaveGhostScreenUpdate and two others); try_variants over all orders is the quickest way.
 - **Two values computed from one variable in swapped volatile registers (`addi r0, rJ, 1; slwi r4, rJ, 4` against ours `addi r4; slwi r0`): the one in the lower register comes later in the source.**
   The later value gets the higher virtual register, so it is coloured first and takes the lowest free one.
-  Seen here: `rec = &records[j];` moved above `lbl_806915EC = j + 1;` (UpdateRaceLogic's time records, 246 wrong lines to 234, same instructions).
+  Seen here: `rec = &records[j];` moved above `NewTimeRecordPlace = j + 1;` (UpdateRaceLogic's time records, 246 wrong lines to 234, same instructions).
 - **Loop-hoisted constants in swapped volatile registers (the `/ 255` magic `lis 0x8081` and the int-to-float `lis 0x4330`): the constant used first in the source gets the higher register.**
   A swap shows as a scheduling difference too: the original's magic is loaded first in the function, ours waits for the register it shares with an earlier constant.
   Seen here: `count = count * (...) / 255;` before `spread = 0.25f * (f32)(outerRadius - innerRadius);` (WaveBG_SpawnSplashParticlesMaybe).

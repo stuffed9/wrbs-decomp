@@ -50,7 +50,7 @@ extern s16 CurrentWaterLevel;
 extern u32 StartCountdownFramesLeftMaybe;
 extern u32 StartCountdownFramesPerStep;
 
-extern u16 lbl_802BCD20[][21];
+extern u16 RiderAnimEventFrames[][21];
 extern const f32 lbl_80171E08[];
 extern const f32 lbl_80171E48[];
 
@@ -578,7 +578,7 @@ void CpuUpdateRecoveryAndRacerProximity(void) {
         if (CpuRaceStruct->recoveryPhase == 1) {
             CpuRaceStruct->recoveryPhase = 2;
         }
-        if (CpuRaceStruct->recoveryPhase == 2 && CpuJetSki->animFrame >= lbl_802BCD20[jetSki->character][6]) {
+        if (CpuRaceStruct->recoveryPhase == 2 && CpuJetSki->animFrame >= RiderAnimEventFrames[jetSki->character][6]) {
             CpuRaceStruct->recoveryPhase = 3;
         }
         break;

@@ -89,7 +89,7 @@ extern s16 NumBuoys;
 extern s16 StartFinishBuoyIndex;
 extern s32 NextGameState;
 extern s32 NumCharactersInRace;
-extern u8 lbl_806912F0;
+extern u8 MultiPitCrewLoaded;
 extern s32 (*GetWaveHeightAt)(s32 x, s32 z);
 extern GXRenderModeObj* pRenderMode;
 extern PADStatus PadStatus[PAD_MAX_CONTROLLERS];
@@ -951,7 +951,7 @@ s32 UpdateRacerCatchingUpWarning(s32 player) {
             }
         } else if (UNITS_TO_KMH(JetSkis[player].curSpeed) > 70.0f) {
             if ((CpuRacerStates[j].prevFarBehindP1_b & CpuRacerStates[j].closeBehindP1_b)
-                && JetSkis[player].anim == ANIM_REGULAR && anyCatchingUp == 0 && !lbl_806912F0) {
+                && JetSkis[player].anim == ANIM_REGULAR && anyCatchingUp == 0 && !MultiPitCrewLoaded) {
                 QueueVoiceSfx(0x18, 0, 7, 0, 10, 0);
             }
             if ((CpuRacerStates[j].prevFarBehindP1 & CpuRacerStates[j].closeBehindP1)

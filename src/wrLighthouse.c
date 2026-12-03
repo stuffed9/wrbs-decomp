@@ -20,9 +20,9 @@ extern s16 KeepCourseDataLoadedMaybe;
 extern WeatherParams* CurWeatherParams;
 extern Camera Cameras[];
 extern Mtx CurViewMtx;
-extern GXColor lbl_80690BA0;
-extern f32 lbl_80691BC8;
-extern f32 lbl_80691BCC;
+extern GXColor FogColor;
+extern f32 FogEndZ;
+extern f32 FogStartZ;
 
 // Where the lighthouse of each course stands. Only courses 2, 3 and 7 have one.
 static Vec LighthousePositions[11] = {
@@ -139,8 +139,8 @@ void DrawLighthouse(void) {
         toLight.x = LighthousePositions[CourseId].x - Cameras[PlayerWindowToRender].camPos.x;
         toLight.y = LighthousePositions[CourseId].y - Cameras[PlayerWindowToRender].camPos.y;
         toLight.z = LighthousePositions[CourseId].z - Cameras[PlayerWindowToRender].camPos.z;
-        fogColor = lbl_80690BA0;
-        GXSetFog(GX_FOG_NONE, lbl_80691BCC, lbl_80691BC8, Cameras[PlayerWindowToRender].nearZ,
+        fogColor = FogColor;
+        GXSetFog(GX_FOG_NONE, FogStartZ, FogEndZ, Cameras[PlayerWindowToRender].nearZ,
                  Cameras[PlayerWindowToRender].farZ, fogColor);
         MTXRotRad(rot, 'y', (f32)(M_PI / 180.0) * LighthouseBeamAngle);
         MTXTrans(trans, LighthousePositions[CourseId].x, LighthousePositions[CourseId].y,
@@ -162,8 +162,8 @@ void DrawLighthouse(void) {
             GXLoadPosMtxImm(rot, 0);
             DrawLighthouseGlare();
         }
-        fogColor2 = lbl_80690BA0;
-        GXSetFog(CurWeatherParams->fogType, lbl_80691BCC, lbl_80691BC8, Cameras[PlayerWindowToRender].nearZ,
+        fogColor2 = FogColor;
+        GXSetFog(CurWeatherParams->fogType, FogStartZ, FogEndZ, Cameras[PlayerWindowToRender].nearZ,
                  Cameras[PlayerWindowToRender].farZ, fogColor2);
     }
 }
