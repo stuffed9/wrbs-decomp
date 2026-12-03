@@ -316,7 +316,7 @@ void InitAnimalsFromAnimalBuoys(void) {
         case FOLLOWER_TROUT:
         case 50:
         case SLIDING_PENGUIN:
-        case SHARK:
+        case SWORDFISH:
         case ICEBERG_NORMAL:
         case 68:
         case 69:
