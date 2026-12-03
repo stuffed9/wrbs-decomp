@@ -35,6 +35,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   So a `mr` for a constant that ours writes as `li` can mean the flag temps of an `&&`/`||` chain, a later live range of a reused local, or an inline.
   Seen here: `li r0, 1; mr r5, r0`, then a `li 0` for each group, was `flag = a != 0.0f || b != 0.0f || c != 0.0f;`, where the same logic as two hand-written flags (`hit = flag = 1; if (...) hit = 0; ...`) gave `li r5, 1` (CpuUpdateRecoveryAndRacerProximity).
   And `li r6, 1; li r8, 0; ...; mr r8, r6` was `full = (a != 0 && b != 0) || ABS(stick) > 56.0;`, which a `static inline void` helper with hand-written `full` and `onRamp` flags had faked (CpuUpdatePostFinishThrottle, GetCpuRubberBandSpeedFactor).
+  In an inline, `canBeach = beached = FALSE;` gave two `li`, and `beached = FALSE; canBeach = FALSE;` the original's `li r3, 0; addi r0, r3, 0` (IsBeached in UpdateCourseOutCountdown, 7 wrong lines to 6, registers only left).
   The reverse, two `li` of one constant in the original where ours has `li; addi rB, rA, 0`, means the second variable was a named local in its first web, not a later web of a reused one.
   Seen here: the `switch` path of SetMaterialTevStages counting its TEV stages and texgens in the first path's `numLayers` and `tex` gave the copies; its own `numStages` and `numTexGens` gave the two `li` (32 masked wrong lines to 2, with the declaration order from `mwcc_explain.py`).
   Not solved: the reverse in PrepareSceneObjectsMaybe.

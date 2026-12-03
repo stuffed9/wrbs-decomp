@@ -51,6 +51,7 @@ By hand: `rewrite_search.py` doesn't merge or split counters.
 - **A `(u8)` cast in a loop compare can be a `u8` local set before the loop, declared last** (`u8 weather = WeatherOrRaceIndex;`, HasUnlockedCourseVariantForWeatherMaybe and IsWeatherAvailableForCourse, 20 to 0).
 - **A loop-invariant float cast in the loop body (`(s16)centerX`, converted before the loop by the optimizer) can be an `s16` local set before the loop**: the instructions are the same, the registers of the conversions differ.
   Seen here: `s16 centerX, centerY;` in place of `f32` locals cast at each use (UpdateRainDroplets, 29 masked wrong lines to 17).
+- **An inline helper's return type moves its result's rank**: `static BOOL IsBeached(...)` returning a `BOOL` local, assigned to an `s16`, swapped the saved registers of the result and of the `||` temp that followed it, against `static s16` (UpdateCourseOutCountdown, 6 wrong lines to 0).
 - **A value that sits in `r3`/`f1` from its computation to the `blr` is probably the return value**, even when no caller reads it (`f32 SalNormalizeVector` returns the length, 38 to 0).
 - **Values in `r3`-`r5` before a call with no arguments are not evidence of parameters**: they are free volatile registers (`void MacInit(void)`, 26 to 0).
 - **A parameter's width shows at an inline site**: an `s16` parameter gives `extsh` on the argument, a `u8` gives `clrlwi`; a `u8` parameter folds `x < 0` away, an `s32` keeps `cmpwi` (SetStreamVolume).

@@ -3262,11 +3262,12 @@ void DrawStartLights(void) {
 
 // Whether the jet ski has been beached for over 120 frames, on the courses where it can beach.
 // fabricated
-static s16 IsBeached(JetSki* jetSki) {
+static BOOL IsBeached(JetSki* jetSki) {
     BOOL canBeach;
     BOOL beached;
 
-    canBeach = beached = FALSE;
+    beached = FALSE;
+    canBeach = FALSE;
     if (CourseId != 7 && CourseId != 8) {
         canBeach = TRUE;
     }
@@ -3278,28 +3279,33 @@ static s16 IsBeached(JetSki* jetSki) {
 
 // Starts the course out countdown of each human player who leaves the course or stays beached, and retires them
 // when it runs out (in the tutorial, it fades out and ends the lesson instead).
-// TODO: the original loads the position before the CourseId tests, and keeps the jet ski in r30 and the context
-// in r29 (swapped here); 27 wrong lines. The IsBeached inline gave the frame and the beached copy (34 to 27).
-// x/z locals (also as unused inline parameters), pointer locals, flag types and an out-pointer changed nothing.
 void UpdateCourseOutCountdown(void) {
     s16 i;
+    JetSki* jetSki;
+    RaceContext* ctx;
     s16 beached;
     s16 outside;
+    f32 x;
+    f32 z;
 
     for (i = 0; i < NumHumanPlayers; i++) {
-        if (RaceContexts[i].retireStatus || RaceContexts[i].raceFinished) {
+        jetSki = &JetSkis[i];
+        ctx = &RaceContexts[i];
+        if (ctx->retireStatus || ctx->raceFinished) {
             continue;
         }
-        beached = IsBeached(&JetSkis[i]);
-        outside = CheckPosIsOutOfCourse(JetSkis[i].position.x, JetSkis[i].position.z) || beached;
-        if (RaceContexts[i].isOutOfCourse) {
+        x = jetSki->position.x;
+        z = jetSki->position.z;
+        beached = IsBeached(jetSki);
+        outside = CheckPosIsOutOfCourse(x, z) || beached;
+        if (ctx->isOutOfCourse) {
             if (!outside) {
-                RaceContexts[i].isOutOfCourse = FALSE;
-            } else if (JetSkis[i].anim != ANIM_FALLEN && JetSkis[i].anim != ANIM_GET_UP_FAST &&
-                       JetSkis[i].anim != ANIM_GET_UP_STRUGGLE) {
-                if (RaceContexts[i].courseOutCountdownFrames > 0) {
-                    if (RaceContexts[i].courseOutCountdownFrames <= CourseOutCountdownVisibleFrames) {
-                        if (RaceContexts[i].courseOutCountdownFrames == CourseOutCountdownVisibleFrames) {
+                ctx->isOutOfCourse = FALSE;
+            } else if (jetSki->anim != ANIM_FALLEN && jetSki->anim != ANIM_GET_UP_FAST &&
+                       jetSki->anim != ANIM_GET_UP_STRUGGLE) {
+                if (ctx->courseOutCountdownFrames > 0) {
+                    if (ctx->courseOutCountdownFrames <= CourseOutCountdownVisibleFrames) {
+                        if (ctx->courseOutCountdownFrames == CourseOutCountdownVisibleFrames) {
                             if (beached) {
                                 if (PitCrewVoiceEnabledMaybe) {
                                     QueueVoiceSfx(3, 0, 2, 0, 2, 0);
@@ -3307,14 +3313,14 @@ void UpdateCourseOutCountdown(void) {
                             } else if (PitCrewVoiceEnabledMaybe) {
                                 QueueVoiceSfx(4, 0, 2, 0, 2, 0);
                             }
-                        } else if (RaceContexts[i].courseOutCountdownFrames % 30 == 0) {
+                        } else if (ctx->courseOutCountdownFrames % 30 == 0) {
                             PlaySfx(21, 127, 255);
                         }
                     }
-                    RaceContexts[i].courseOutCountdownFrames--;
-                } else if (RaceContexts[i].courseOutCountdownFrames == 0) {
+                    ctx->courseOutCountdownFrames--;
+                } else if (ctx->courseOutCountdownFrames == 0) {
                     if (GameKind_80690fe6 != 5) {
-                        RetirePlayer(&RaceContexts[i]);
+                        RetirePlayer(ctx);
                         CourseOutDigitScale[i] = 0.1f;
                     } else if (TutorialCourseOutFadeFrames == -1) {
                         TutorialCourseOutFadeFrames = 60;
@@ -3322,9 +3328,9 @@ void UpdateCourseOutCountdown(void) {
                 }
             }
         } else if (outside) {
-            RaceContexts[i].isOutOfCourse = TRUE;
-            RaceContexts[i].courseOutCountdownFrames = CourseOutCountdownVisibleFrames + 30;
-            if (RaceContexts[i].courseOutCountdownFrames % 30 == 0) {
+            ctx->isOutOfCourse = TRUE;
+            ctx->courseOutCountdownFrames = CourseOutCountdownVisibleFrames + 30;
+            if (ctx->courseOutCountdownFrames % 30 == 0) {
                 PlaySfx(21, 127, 255);
             }
         }
