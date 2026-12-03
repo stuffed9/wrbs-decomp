@@ -848,6 +848,13 @@ void ExitCurrentMenu(void) {
 // one return at the end, rewrite_search.
 // Also tried: an inline helper for the three lookups (s16 or int parameters, or a row local in it), an incomplete
 // extern [][5][3], *(row + d), a byte offset cast, a flat [150] or [10][15] table, an s32 difficulty, d[row].
+// In Operands_Add, lwzx needs both operands as plain registers: the only other add;slwi;lwzx in the game,
+// RiderStuntAnimFrame, gets its row from an IR common subexpression (an EASS), so the original's [course][weather]
+// row was probably a register value. Also tried: casts on the row (char**, void*, u32, const char**, char* (*)[3]),
+// a struct { char* p[3]; } element, an inline helper taking the row, a shared `return paths[difficulty];` at the end
+// (the tail isn't duplicated: each path branches to one lwzx), other compiler versions.
+// mwcc_whatif: the original doesn't move `weather` into the stunt path's lookup (16 -> 10 wrong lines, registers
+// only); a difficulty local in that path doesn't change it.
 char* GetCourseMovieFilePath(void) {
     s16 course;
     s16 weather;
@@ -8519,6 +8526,10 @@ void RecordsSetupCourseListMaybe(void) {
 // and the sibling CourseSelectCycleCourse has the local), other types for start/course/tries, `start == sel`.
 // mwcc_whatif: the original keeps the copy of `start` made for the == compare, then its scheduler issues the `lis` of
 // CourseMenuOrder before the `addi` of CourseInMode, and the `add` of CourseInMode + course before the `lbzx`.
+// A named s32 copy of the selection for the compare (`sel = state->courseSelection; if (sel == start)`), or of
+// start, keeps that copy: 25 -> 18 (8 with registers masked, unchanged), but makes start a common subexpression and
+// leaves the setup order and course in r4 (original r0, which puts the add before the lbzx); not kept, as it
+// invents a local. Also tried: for, do-while and while-condition loops, flag types with sel, one flag local.
 s32 RecordsCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;
     s16 start;
