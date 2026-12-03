@@ -102,13 +102,16 @@ void InitSpatialSoundData(void) {
     CourseSslEntry* entry;
     s32 i;
     s32 j;
+    f32 ratio;
+    f32 db;
     u32 buf[3];
     PAD_STACK(0x1C);
 
     SoundVolumeCurve[0] = 0;
     for (i = 1; i < 128; i++) {
-        SoundVolumeCurve[i] =
-            (f32)(127.0 - 127.0 * pow(SoundVolumeCurveBase, (20.0f * log10f((f32)((127 - i) * (127 - i)) / 16129.0f)) / 20.0f));
+        ratio = (f32)((127 - i) * (127 - i)) / 16129.0f;
+        db = 20.0f * log10f(ratio);
+        SoundVolumeCurve[i] = (f32)(127.0 - 127.0 * pow(SoundVolumeCurveBase, db / 20.0f));
     }
 
     for (i = 0; i < 10; i++) {
