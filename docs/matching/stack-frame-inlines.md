@@ -72,6 +72,11 @@ Seen here (wrMainMenu, measured, not kept):
   Seen here: `PausePulseColor` fixed the frames of wrPause's draw lists, and the one with three expansions (`DrawStuntModePauseMenuList`) matched with no padding.
 - **A body of a single `return expr;` can cost only 4 bytes; the result in a named local (`u32 color = expr; return color;`) costs the 8.**
   Seen here: wrMainMenu's `MenuPulseColor` written as `return ...;` left DrawCharacterCustomize 8 bytes short with two expansions (53 wrong lines to 49), and with `color` it matched, as did DrawCharacterCustomizeFadeOut and, with three expansions, DrawMultiplayerCharSelectCustomizePanel (271 to 0).
+- **The result temps of a `return expr;` inline go under every other slot of the frame, the inline slots too.**
+  Lowering the IR makes them (one for the result when it reads memory or calls, one more when an argument is an expression), after all inlining, so they are the last objects made; dead after optimization, they keep their slots.
+  So unexplained bytes under the lowest inline slot point to such an inline, or to one nested in a helper, and a `PAD_STACK` can't go there.
+  Seen here: `static inline double SlipScale(JetSki* jetSki, f32 k) { return 1.0 - k * fabsf(jetSki->sideSlipMaybe); }` (fabricated) for the same expression in ApplyRiderBobMaybe and BuildRegularPose put 8 bytes at the bottom of each frame: ApplyRiderBobMaybe matched without its `PAD_STACK(8)`.
+  An argument that is an expression read once in the body leaves its own slot among the inline slots, as the expansion's parameter; read twice or more it stays in a register (a `Mix(a, b, t)` for BuildRegularPose's blends, measured).
 - **Several `return`s that merge cost nothing**: the result temp is assigned in each branch and stays live at the join, so it gets a register (`if (a > 2) return 2; return a;` in a test file, and StepToward's three `return`s in UpdateHeadIconGridAnim).
 - **A named result of an inlined call explains 8 bytes of frame.**
   Seen here: `int idx = AddMusicTrack(path); return idx;` matches with no padding, where `return AddMusicTrack(path);` is 8 bytes short (RegisterMusicTrack).
