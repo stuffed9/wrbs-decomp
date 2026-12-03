@@ -2035,6 +2035,8 @@ static void WavePatch_FadeEdgeRingsMaybe(WavePatch* patch) {
 // The annealing search of mwcc_explain.py, over several seeds, keeps numbering col and i among the codegen temps,
 // as if they weren't named locals. Also tried: no `i` (worse), the table index as `ix + iz * 64` or with the
 // clamps as statements (same code), a span pointer, the row's statements in other orders (same code).
+// Also worse: `row * dim` written in both row pointers, dim or patch->gridDim in the bound and the index, the end
+// from the span's start, the span's start unshifted with `col = start + 1`.
 static void WavePatch_ComputeNormals(WavePatch* patch) {
     s32 row;
     s32 col;

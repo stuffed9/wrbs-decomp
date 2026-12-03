@@ -771,7 +771,10 @@ void RegisterAnimalOBBs(AnimalStruct* animal) {
 // u32/enum/s8 type, type assigned in the index, before the outer if, at its declaration, the else branch first,
 // a def pointer, decl orders, mwcc_whatif (also --greedy: no decision helps), rewrite_search (only u16, which
 // changes the lha). Matches but invented: type read through one more copy (`t = animal->type; type = t;`, or a
-// one-use inline `GetAnimalType(animal)` returning animal->type).
+// one-use inline `GetAnimalType(animal)` returning animal->type). That copy works because the expression
+// propagation of the first pass leaves t alone (read twice in its block), so the CSE shares `t * 56` with the
+// test, and the second pass moves the load into that temp: the load becomes a code generation temp after the
+// AnimalDefinitions load. animal->type in some of the three indices, with s16/s32/int type, doesn't.
 void RegisterAnimalPrisms(AnimalStruct* animal) {
     AnimalPrism* dst;
     AnimalPrism* src;
