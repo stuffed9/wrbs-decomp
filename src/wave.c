@@ -2104,6 +2104,11 @@ static void WavePatch_ComputeNormals(WavePatch* patch) {
 // at 0xC (the definition without window gives that layout, but UpdateWavePatches passes i in r4: 0 to 4 lines,
 // or 6 with an unprototyped declaration), 8 unexplained bytes sit between them and up, and 0x1C more above dir
 // (more named constants? center and dx/dy/dz as Vecs fill the frame but score worse).
+// Every parameter passed in a register keeps a slot (CodeGen_AllocateArgumentSlots), so the original has no window;
+// the caller's r4 is the extsh for its store to PlayerWindowToRender, and without the argument its r3 and r4 swap
+// (no order of the statements before the call fixes that). By the frame's layout the 8 bytes under up are objects
+// made after it (dead block-scope locals declared after up, or temps of an inline expanded before the first sqrtf),
+// and the 0x1C above dir are named locals that propagation empties.
 // Lead from rewrite_search (registers only): blend's statement before `t = h / -fwd.y;` with h read again
 // there, 565 to 546 raw lines.
 // The thresholds are named locals because the original negates them with fneg at run time: copy propagation

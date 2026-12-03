@@ -73,6 +73,13 @@ Seen here (wrMainMenu, measured, not kept):
 - **A body of a single `return expr;` can cost only 4 bytes; the result in a named local (`u32 color = expr; return color;`) costs the 8.**
   Seen here: wrMainMenu's `MenuPulseColor` written as `return ...;` left DrawCharacterCustomize 8 bytes short with two expansions (53 wrong lines to 49), and with `color` it matched, as did DrawCharacterCustomizeFadeOut and, with three expansions, DrawMultiplayerCharSelectCustomizePanel (271 to 0).
 - **Several `return`s that merge cost nothing**: the result temp is assigned in each branch and stays live at the join, so it gets a register (`if (a > 2) return 2; return a;` in a test file, and StepToward's three `return`s in UpdateHeadIconGridAnim).
+- **What a value inline leaves, measured in a test file with the explain compiler** (`TstI[0] = Get(x);`):
+  a body of one `return expr;` leaves one dead IR lowering temp per call;
+  a body with any other statement (a local with an initializer counts) leaves two for the first call in a statement and one for each further call in the same statement;
+  a named result (`t = expr; return t;`) keeps its own slot on top of those two;
+  a result assigned in an `if`/`else` leaves one dead "inlined result" object instead.
+  The temps have the return type's size, so a `u8` result makes 1-byte temps that share a word.
+  Seen here: AudioVisualizerGetTexelFx returning its `u8` texel left DrawTexturedSpan 8 bytes short; returning an `int` through a named `texel` gave the original's frame (74 wrong lines to 69, registers only), and the `int` alone or the local alone did not.
 - **A named result of an inlined call explains 8 bytes of frame.**
   Seen here: `int idx = AddMusicTrack(path); return idx;` matches with no padding, where `return AddMusicTrack(path);` is 8 bytes short (RegisterMusicTrack).
   The frame can come out short only once the statements are in the asm's order (UnknownMenu6Draw, a fabricated `static inline s32 MenuBlinkCounter(void)`).

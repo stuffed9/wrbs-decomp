@@ -1116,17 +1116,17 @@ void DrawJetSkiSprayParticles(s8 opaque) {
     }
 }
 
-// TODO: 128 wrong lines, 6 with registers masked: float registers and 0x38 bytes of frame are unexplained.
-// The callee-saved FPRs are the original's order rotated by four: 0.8f, 0.5f, 0.6f and `speed` get f31-f28
-// where the original gives them f21-f18. The colouring removes them in its third simplify pass (with z2, y2, z1),
-// where the original's order means its second pass, coloured after the later constants: one more float value
-// interferes with them in ours. Moving each f32 declaration first or last changes nothing.
-// Maybe an inlined helper for the widening (14 words of frame). The 14 words are under texCoords, so they
-// are objects made after the declarations: an inline's temps, the IR lowering temp of a value inline's
-// result, or unused locals declared after texCoords. A `Widen(spread, p, a, b)` inline for each of the nine
-// coordinates made 9 lowering temps there, with the same 7 structure lines but worse registers (128 to 169
-// with PAD_STACK(0x14)). Tried without effect: a fabricated
-// `WidenNozzleTriangle` inline (with `i` or a `JetSki*`), `Vec p0, p1, p2` for x0..z2.
+// TODO: 108 wrong lines, 6 with registers masked: volatile float registers in the widening and 5 words of frame.
+// The three vertices copied into `Vec` locals field by field put 9 of the original's 14 dead words under texCoords
+// (a struct local keeps its slot when its fields live in registers) and gave every callee-saved FPR (128 to 108);
+// as nine f32 locals or with struct copies (`p0 = verts[0];`) they don't.
+// The original loads p1.x before p0.x: mwcc_sched finds only orders no one would write (p0.x moved after p1.z, 99),
+// and every order of the copies by vertex or by component is worse.
+// The 5 words left are dead objects made after the declarations: `push` or the framesInAir clamp written as a
+// ternary into the local each keeps one with no other change (a lowering temp that propagation empties), but
+// nothing tells them from an if; the spread and alpha ternaries change the registers.
+// Tried before: a `Widen(spread, p, a, b)` inline per coordinate (9 lowering temps, worse registers), a
+// `WidenNozzleTriangle` inline (with `i` or a `JetSki*`).
 // The jet of a nozzle is a tube of NUM_NOZZLE_SEGMENTS triangles: each frame, every segment moves one step
 // back along the tube with its velocity, and a new segment starts at the nozzle.
 void UpdateJetSkiNozzleJet(void) {
@@ -1144,16 +1144,10 @@ void UpdateJetSkiNozzleJet(void) {
     GXColor* colors;
     GXColor* prevColors;
     f32 (*texCoords)[2];
-    f32 x0;
-    f32 y0;
-    f32 z0;
-    f32 x1;
-    f32 y1;
-    f32 z1;
-    f32 x2;
-    f32 y2;
-    f32 z2;
-    PAD_STACK(0x38);
+    Vec p0;
+    Vec p1;
+    Vec p2;
+    PAD_STACK(0x14);
 
     head = 9 - GameStateFrameCounter % NUM_NOZZLE_SEGMENTS;
     for (i = 0; i < NumCharactersInRace; i++) {
@@ -1185,24 +1179,24 @@ void UpdateJetSkiNozzleJet(void) {
                 } else {
                     spread = lbl_8016D864[j];
                 }
-                x0 = verts[0].x;
-                y0 = verts[0].y;
-                z0 = verts[0].z;
-                x1 = verts[1].x;
-                y1 = verts[1].y;
-                z1 = verts[1].z;
-                x2 = verts[2].x;
-                y2 = verts[2].y;
-                z2 = verts[2].z;
-                verts[0].x += spread * (x2 + (x1 - x0) - x0) + 0.6f * (JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);
-                verts[0].y += spread * (y2 + (y1 - y0) - y0) + JetSkis[i].position.y - JetSkis[i].prevFramePosition.y;
-                verts[0].z += spread * (z2 + (z1 - z0) - z0) + 0.6f * (JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);
-                verts[1].x += spread * (x2 + (x0 - x1) - x1) + 0.6f * (JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);
-                verts[1].y += spread * (y2 + (y0 - y1) - y1) + JetSkis[i].position.y - JetSkis[i].prevFramePosition.y;
-                verts[1].z += spread * (z2 + (z0 - z1) - z1) + 0.6f * (JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);
-                verts[2].x += spread * (x0 + (x1 - x2) - x2) + 0.6f * (JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);
-                verts[2].y += spread * (y0 + (y1 - y2) - y2) + JetSkis[i].position.y - JetSkis[i].prevFramePosition.y;
-                verts[2].z += spread * (z0 + (z1 - z2) - z2) + 0.6f * (JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);
+                p0.x = verts[0].x;
+                p0.y = verts[0].y;
+                p0.z = verts[0].z;
+                p1.x = verts[1].x;
+                p1.y = verts[1].y;
+                p1.z = verts[1].z;
+                p2.x = verts[2].x;
+                p2.y = verts[2].y;
+                p2.z = verts[2].z;
+                verts[0].x += spread * (p2.x + (p1.x - p0.x) - p0.x) + 0.6f * (JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);
+                verts[0].y += spread * (p2.y + (p1.y - p0.y) - p0.y) + JetSkis[i].position.y - JetSkis[i].prevFramePosition.y;
+                verts[0].z += spread * (p2.z + (p1.z - p0.z) - p0.z) + 0.6f * (JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);
+                verts[1].x += spread * (p2.x + (p0.x - p1.x) - p1.x) + 0.6f * (JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);
+                verts[1].y += spread * (p2.y + (p0.y - p1.y) - p1.y) + JetSkis[i].position.y - JetSkis[i].prevFramePosition.y;
+                verts[1].z += spread * (p2.z + (p0.z - p1.z) - p1.z) + 0.6f * (JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);
+                verts[2].x += spread * (p0.x + (p1.x - p2.x) - p2.x) + 0.6f * (JetSkis[i].position.x - JetSkis[i].prevFramePosition.x);
+                verts[2].y += spread * (p0.y + (p1.y - p2.y) - p2.y) + JetSkis[i].position.y - JetSkis[i].prevFramePosition.y;
+                verts[2].z += spread * (p0.z + (p1.z - p2.z) - p2.z) + 0.6f * (JetSkis[i].position.z - JetSkis[i].prevFramePosition.z);
                 // and fades
                 colors = NozzleColors[GameStateFrameCounter & 1][i][j];
                 prevColors = NozzleColors[(GameStateFrameCounter & 1) ^ 1][i][j - 1];

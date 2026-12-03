@@ -66,6 +66,13 @@ Every local left with no register after optimization gets a slot (`allocate_regi
 Used scalars of 4 bytes or less get a register and no slot; unused locals, structs and scalars alike, get one.
 "Used" means used after optimization, so a local whose uses copy or constant propagation removed keeps a slot too.
 
+- **Where a slot that no instruction touches sits tells what kind of object it was.**
+  `allocate_registers_and_local_slots` lays out the `locals` list from the newest object up, after the parameters, which always have a slot (`CodeGen_AllocateArgumentSlots`), used or not.
+  So from the bottom: the parameters; the IR's objects (loop unrolling temps, then the IR lowering temps of value inlines; a ternary copied into a local leaves the local's slot instead, with the named locals); the temps and locals of inline expansions, later expansions lower and nested ones under all the outer ones; block-scope locals; the function's locals, the first declared highest.
+  Spill slots, strength reduction temps and the conversion slots go above all of them.
+  A dead word between two named locals is a named local, one between inline slots is an inline's object, one under every inline slot is an IR temp or a nested inline's.
+  Seen here: UpdateJetSkiNozzleJet's 14 dead words under its last declared local, where an inline's temps would also fit, were in part (9 words) three `Vec` copies of a triangle declared last (see "Structs and arrays").
+
 - **Unused locals.**
   Seen here: QvInitDynamicNODVDLOAD has a `DVDFileInfo` and a 4-byte local, left over from copy-paste.
   So deleting a "dead" local from a written function can break its frame: the warning `variable / argument 'x' is not used in function` is not a safe cleanup list.
@@ -131,6 +138,7 @@ Used scalars of 4 bytes or less get a register and no slot; unused locals, struc
   The same for BuildAxisAngleRotationMtx's normalized axis made it worse: its frame already matched with `f32` locals.
   A `Vec e` in place of `f32 ex, ey, ez` gave the same instructions and registers and filled a 12-byte gap that a `u8 _[12]` stood in for (BendLegForLeanMaybe).
   `Vec` locals can change the code too: six `Vec` in place of float triples filled 0x48 of the 0x50 bytes that WavePatch_ComputeWaterReflectionTexCoords was short and gave the original's order of two `fdivs`, which `PAD_STACK(0x50)` with the floats didn't (261 wrong lines to 233).
+  They can fix the colouring: `Vec p0, p1, p2` copied field by field from a triangle's vertices (`p0.x = verts[0].x;`...), in place of nine `f32`, filled 9 of UpdateJetSkiNozzleJet's 14 dead words and gave every callee-saved FPR the original's register (128 wrong lines to 108); the struct copies `p0 = verts[0];` changed the code (220).
 - **An array local reserves its slot even when it is scalarized into registers.**
   Seen here: `f32 d[2]` where ours had `f32 dx, dz` fixed a frame 8 bytes too small (UpdateCameraShotTriggers, 40 to 0).
 - **A `GXColor` local passed by value keeps an unused slot where it is declared**, and the argument copy goes at the bottom of the frame.

@@ -84,16 +84,20 @@ static void AudioVisualizerSetTexel(int x, int y, int color) {
 
 // fabricated names. The same with coordinates in 18.14 fixed point: written in the helper, (x >> 14) >> 3 is folded
 // to x >> 17 as in the original, which an `x >> 14` argument to the helpers above isn't.
-// TODO: both callers are 8 bytes of frame short with these (DrawSpectrumBars has a PAD_STACK for it), so the original
-// helpers probably had one more slot; an unused local, a texture or tilesX local and a split offset add none.
-static u8 AudioVisualizerGetTexelFx(s32 x, s32 y) {
+// An int result, returned through a named local, gives DrawTexturedSpan's frame: a u8 return type makes 1-byte result
+// temps, and without the local the frame is 8 bytes short.
+// TODO: DrawSpectrumBars is still 8 bytes short with AudioVisualizerSetTexelFx (its PAD_STACK); an unused local, a
+// texture or tilesX local, a split offset, u8 or s32 parameters and a named SampleY result add none.
+static int AudioVisualizerGetTexelFx(s32 x, s32 y) {
     int tileX = (x >> 14) >> 3;
     int tileY = (y >> 14) >> 2;
     int subX = (x >> 14) & 7;
     int subY = (y >> 14) & 3;
     int offset = (tileX + tileY * AudioVisualizerState->tilesX) << 5;
+    int texel;
     offset += (subY << 3) + subX;
-    return AudioVisualizerState->texture[offset];
+    texel = AudioVisualizerState->texture[offset];
+    return texel;
 }
 
 static void AudioVisualizerSetTexelFx(s32 x, int y, int color) {
@@ -637,8 +641,8 @@ void AudioVisualizerDrawSpectrumBars(StereoSample* samples, u8 (*peaks)[3], u8 (
     DCStoreRange(AudioVisualizerState->texture, size);
 }
 
-// TODO: registers (the original keeps `out` in r3, ours in r31) and the frame is 8 too small, see
-// AudioVisualizerGetTexelFx.
+// TODO: registers only: the original keeps `out` in r3, ours in r31 (coloured after the CSE of AudioVisualizerState
+// takes r3). No declaration order, single renumbered value or graph edit gives them (mwcc_explain).
 void AudioVisualizerDrawTexturedSpan(s32 x, s32 y, s32 len, s32 u, s32 v, s32 stepU, s32 stepV, u8* out, s32 stride) {
     int i;
 

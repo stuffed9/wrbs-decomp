@@ -2537,6 +2537,8 @@ static void CopyMovieFrame(void) {
 // `static s32 ScaleAlpha(s32 alpha) { return (f32)(alpha * MenuMovieDimAlpha) / 255.0f; }` puts its result temp
 // there too (6 to 2), but the sibling's same line only matches written out (28 masked lines with it).
 // Not the course selects' cause: their dead objects were an inlined function's named locals.
+// The 12 bytes are named locals that propagation empties (they sit with the named locals), but any single-use local
+// fits: a named dimmed alpha or arrow alpha each replace 4 bytes of the PAD_STACK with no other change.
 // The last descriptor store uses r5 for r0; no arrow helper signature (x, y, descriptor) changed that.
 void DrawCharacterSelect(void) {
     s32 fadeAlpha;
