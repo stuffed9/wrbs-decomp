@@ -6,24 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-108 functions: 3 open, 32 improved, 73 stuck, 0 data-blocked.
+101 functions: 3 open, 31 improved, 67 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrStatus | DrawTimeAttackRaceHUD | 3 | regs |  | 0x5DC | 3 | 2026-11-29 | stuck | buoy-miss-slide-reload | registers only: index reg of lbl_802E3794 |
-| wrStatus | DrawChampionshipRaceHUD | 3 | regs |  | 0x6F0 | 3 | 2026-11-30 | stuck | buoy-miss-slide-reload | IR reuses frames load |
-| wrAnimal | RegisterAnimalPrisms | 4 | regs |  | 0x164 | 3 | 2026-11-29 | stuck |  | registers only; defs local no help |
-| wrMemCard | DrawMemCardMessageBox | 24 | struct | 4 | 0x1FC | 3 | 2026-11-30 | stuck |  | regs only, scheduler tie |
-| wave | WaveLinearizeTexData | 327 | struct | 4 | 0x4B4 | 3 | 2026-11-29 | stuck |  | registers only, i in r23 |
-| wrMainMenu | GetCourseMovieFilePath | 16 | struct | 6 | 0x1C4 | 3 | 2026-11-29 | stuck |  | lwzx vs add+lwz only |
-| wave | WavePatch_ApplyWaveZones | 17 | struct | 7 | 0x36C | 3 | 2026-11-29 | stuck |  | plain added = h converts twice (17); nested assign is a fakematch |
-| wrMainMenu | RecordsCycleCourse | 25 | struct | 8 | 0xC4 | 3 | 2026-11-29 | stuck |  | registers; whatif: original keeps start's extsh copy |
-| wrStatus | UpdateCourseOutCountdown | 27 | struct | 8 | 0x2B8 | 3 | 2026-11-29 | stuck |  | TODO in the source |
-| wrAnim | ConstrainPoseSegmentLengthMaybe | 79 | struct | 10 | 0x2A8 | 3 | 2026-11-29 | stuck |  | bone pointer locals 79 to 73, not kept |
-| wrBuoy | InitDeformableObjects | 10 | regs |  | 0x360 | 3 | 2026-11-29 | stuck |  | declaration orders all score the same, see TODO |
-| wrjetskishadow | RenderP1JetSkiShadowTexture | 10 | regs |  | 0x794 | 3 | 2026-11-30 | stuck |  | regs only, r28-r30 rotation |
-| wrSound | LoadSoundVolumeTables | 11 | regs |  | 0xE8 | 3 | 2026-11-29 | stuck |  | registers only (i/file r6/r7) |
-| wave | WaveZone_SampleSimHeight | 25 | struct | 14 | 0x1C0 | 3 | 2026-11-29 | stuck |  | frac mask placement |
 | wrjetskidraw | DrawJetSkiCloseCam | 18 | regs |  | 0x734 | 3 | 2026-11-29 | stuck |  | registers only, objects 2-4 loop |
 | wrCourseCull | IsLineOccludedByCullWalls | 20 | regs |  | 0xFC | 3 | 2026-11-30 | stuck |  | float regs only |
 | wrJetSkiCpu | CpuComputeAimPoint | 24 | struct | 24 | 0x554 | 3 | 2026-11-30 | stuck |  | switch compare tree + 16-byte slot shift |
@@ -34,11 +20,9 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wave | UpdateWaveZones | 70 | struct | 2 | 0xA8C | 4 | 2026-11-30 | improved |  | 2 pre-colouring sched picks left, registers |
 | wrRiderStuntPose | LeanRiderPoseBySlipMaybe | 68 | struct | 2 | 0xBA4 | 4 | 2026-11-30 | improved |  | regs only |
 | wrAudioVisualizer | FFTStereo | 66 | struct | 4 | 0x284 | 4 | 2026-11-30 | improved |  | registers only: float regs off by one |
-| wrAnim | SolveKneesMaybe | 33 | struct | 4 | 0x5AC | 4 | 2026-12-01 | improved |  | frame right, registers only (bones base r5/r3, first block float regs) |
 | waveBG | WaveBGUpdateTitleScreen | 13 | struct | 4 | 0x754 | 4 | 2026-11-30 | improved |  | pulse step only (needs an assign-in-if) |
 | waveDraw | WavePatch_ApplyFoamAndSprayColorsMaybe_80023734 | 38 | struct | 5 | 0x2F8 | 4 | 2026-11-30 | improved |  | see TODO |
 | wrjetskidraw | UpdateJetSkiLodsAndViewMatrices | 5 | struct | 5 | 0xA0C | 4 | 2026-12-01 | improved |  | frame layout only (m/t r1 offsets) |
-| wrAnim | PinLeftFootToPoseAtLowSpeedMaybe | 6 | regs |  | 0x114 | 4 | 2026-11-30 | improved |  | regs only x/y f7/f8 |
 | wrAudioVisualizer | AudioVisualizerDrawTexturedQuad | 6 | regs |  | 0x35C | 4 | 2026-11-30 | improved |  | registers only: setup loads r17-r19 |
 | wrStatus | UpdateWrongWayArrow | 9 | struct | 7 | 0x6C0 | 4 | 2026-11-30 | improved |  | only prev/prev2 wraps (cast form matches, not committed) |
 | wrSetCourse | InitBuoys_800c0688 | 8 | regs |  | 0xA4C | 4 | 2026-11-30 | improved |  | regs only f5/f7 |
@@ -59,17 +43,24 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrTutorial | ShowTutorialControlHints | 13 | struct | 3 | 0xFC | 4 | 2026-11-30 | stuck |  | see TODO |
 | wrBuoy | BuildProgressGates | 3 | struct | 3 | 0x23C | 4 | 2026-12-03 | stuck |  | whatif: buoy not copy propagated into the inner break arm |
 | wave | UpdateOceanRippleSim | 3 | regs |  | 0x80C | 4 | 2026-11-30 | stuck |  | registers only: one unrolled diff r27/r28 |
+| wrAnimal | RegisterAnimalPrisms | 4 | regs |  | 0x164 | 4 | 2026-12-04 | stuck |  | registers only: type load is a CSE temp, original's a codegen temp; only an invented extra copy matches |
+| wrMemCard | DrawMemCardMessageBox | 24 | struct | 4 | 0x1FC | 4 | 2026-12-04 | stuck |  | registers only: scheduler tie before colouring (.r truncation before .g product), no source order fixes it |
 | wrMainMenu | DrawMultiplayerCharSelectPickPanel | 4 | regs |  | 0x478 | 4 | 2026-12-01 | stuck |  | registers only, 4 lines |
+| wave | WaveLinearizeTexData | 327 | struct | 4 | 0x4B4 | 4 | 2026-12-04 | stuck |  | registers only, i in r23; register graph differs, no decl order helps |
 | wrjetski | ResetJetSki | 4 | struct | 4 | 0x730 | 4 | 2026-11-30 | stuck |  | scheduling, rescheduled after colouring |
 | wrCourse | InitCourseNST | 4 | struct | 4 | 0xF98 | 4 | 2026-11-30 | stuck |  | spilled-k reload reg, k-loop end scheduling |
 | wrSetCourse | AddCourseOutBuoys_ByDifficulty | 51 | struct | 5 | 0x150 | 4 | 2026-11-30 | stuck |  | see TODO |
 | wrParticleTypes | MoveTumblingParticles | 5 | regs |  | 0x1B4 | 4 | 2026-11-29 | stuck |  | r0/r5 swap only |
 | wrRiderStuntPose | BendLegForLeanMaybe | 5 | regs |  | 0x2A0 | 4 | 2026-11-29 | stuck |  | registers only: dx/e.x swap |
 | wrjetskidraw | ParseJsrtplusHeader | 6 | regs |  | 0x74 | 4 | 2026-12-01 | stuck |  | registers only (n / file->addr swap r7/r8) |
+| wrMainMenu | GetCourseMovieFilePath | 16 | struct | 6 | 0x1C4 | 4 | 2026-12-04 | stuck |  | lwzx vs add+lwz only (3 lookups); likely a register-held row, no spelling found |
 | wrMainMenu | PickWeatherVariantPerCourse | 51 | struct | 7 | 0x1FC | 4 | 2026-11-30 | stuck |  | bcopy lead: race-loop entry copies kept (51 to 19) |
 | wrRider | SolveHandlebarPoleJointsMaybe | 72 | struct | 7 | 0x534 | 4 | 2026-11-30 | stuck |  | float regs, steering column CSE temps |
+| wrMainMenu | RecordsCycleCourse | 25 | struct | 8 | 0xC4 | 4 | 2026-12-04 | stuck |  | registers only; a named copy for the == compare gets 25 to 18, not kept |
 | wrReplay | InitReplayCameraShotsMaybe_800253d4 | 9 | regs |  | 0xAE4 | 4 | 2026-11-30 | stuck |  | registers; pre-colouring scheduler order |
 | wrAudioVisualizer | AudioSettingsComputeSpeakerLevels | 10 | regs |  | 0x2AC | 4 | 2026-11-30 | stuck |  | case 1 r3/r6 |
+| wrBuoy | InitDeformableObjects | 10 | regs |  | 0x360 | 4 | 2026-12-04 | stuck |  | registers only: numVerts/size swapped, numVerts propagated into a CSE temp |
+| wrjetskishadow | RenderP1JetSkiShadowTexture | 10 | regs |  | 0x794 | 4 | 2026-12-04 | stuck |  | registers only (r28-r30 rotation in the last draw loop) |
 | waveBG | WaveBGDrawVariantC | 22 | struct | 10 | 0xECC | 4 | 2026-11-30 | stuck |  | li 0; add. third loop test, plus frame |
 | wrCollision | InitTerrainCollisionGrid | 15 | struct | 13 | 0x50 | 4 | 2026-11-30 | stuck |  | lis scheduled early (block boundary?) |
 | wrCamera | UpdateCameraInputAndTargets | 33 | struct | 17 | 0x650 | 4 | 2026-12-03 | stuck |  | lfsu/CSE of &CamYFollowCurves, not one whatif decision |
@@ -86,6 +77,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrBuoy | UpdateDeformableObjVertHeights | 2 | struct | 2 | 0x510 | 5 | 2026-12-01 | improved |  | 15.0f load scheduled earlier in the original |
 | wrAnimData | BuildFallenPose | 150 | struct | 2 | 0x2500 | 5 | 2026-12-01 | improved |  | registers only (skeleton r30 vs r23, slot r29 vs r30); first lfs order |
 | wave | WavePatch_AddOceanHeights | 86 | struct | 4 | 0x400 | 5 | 2026-12-02 | improved |  | registers: patch r29, n r30, base r31; crest tint |
+| wrAnim | SolveKneesMaybe | 13 | struct | 4 | 0x5AC | 5 | 2026-12-04 | improved |  | 33 to 13: first block only, lengths loaded in another order; frame right |
 | wrRaceLogic | UpdateRaceLogic | 232 | struct | 7 | 0x13C8 | 5 | 2026-12-01 | improved |  | frame right (OSTime local); registers only, pool base r31 |
 | wrResult | DrawChampionshipResultsVariant | 20 | regs |  | 0x524 | 5 | 2026-12-01 | improved |  | registers only: two swaps, no declaration order fixes them |
 | wrAudioVisualizer | AudioVisualizerDrawTexturedSpan | 69 | regs |  | 0x1F0 | 5 | 2026-12-03 | improved |  | registers only (out r3 vs r31), frame right |
@@ -95,6 +87,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrAmbientSfx | LoadCourseSrmData | 13 | struct | 2 | 0x2D4 | 5 | 2026-12-01 | stuck |  | registers + schedule; pointer loads can't be split by type |
 | wrjetski | ReseedHullIfMisoriented | 4 | struct | 4 | 0x454 | 5 | 2026-11-30 | stuck |  | 2 loads a slot off, first pass |
 | wrjetski | GetJetSkiStartMatrix | 5 | regs |  | 0x600 | 5 | 2026-11-30 | stuck |  | index/base swapped volatile regs |
+| wrAnim | PinLeftFootToPoseAtLowSpeedMaybe | 6 | regs |  | 0x114 | 5 | 2026-12-04 | stuck |  | registers only: x/y f7/f8, right-operand-first CSE temp order |
 | wrMemCard | VerifyAndRepairCardSaveFile | 46 | struct | 9 | 0xF3C | 5 | 2026-11-30 | stuck |  | registers, extra copy; frame: unrolled loop's i slot |
 | wrResult | RaceResultsScreenInit | 26 | struct | 10 | 0x680 | 5 | 2026-12-03 | stuck |  | [3u] gives 16; r28 (&ChampionshipCareerPoints across a call) unexplained |
 | wrReplay | UpdateCameraShotsAndProjection | 12 | regs |  | 0xB18 | 5 | 2026-12-01 | stuck |  | registers only; (int) cast on the window index matches, no natural spelling |
