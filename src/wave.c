@@ -104,7 +104,7 @@ static void WavePatch_SetJetSkiWakeHeights(WavePatch* patch);
 static void WavePatch_ApplyWaveZones(WavePatch* patch);
 static void WavePatch_FadeEdgeRingsMaybe(WavePatch* patch);
 static void WavePatch_ComputeNormals(WavePatch* patch);
-static void BuildWavePatchGrid(WavePatch* patch, s16 window);
+static void BuildWavePatchGrid();
 static void DrawWavePatchGridStrips(s32 index);
 static void wavePatchCreateDL(s32 dim);
 static f64 sqrt_800118d0(f64 x);
@@ -1805,7 +1805,7 @@ void UpdateWavePatches(void) {
         WavePatchProjMtx = Cameras[i].projMtx;
         PlayerWindowToRender = i;
         WavePatchViewMtx = Cameras[i].viewMtxMaybe;
-        BuildWavePatchGrid(patch, i);
+        BuildWavePatchGrid(patch, (s16)i);
         WavePatch_AddOceanHeights(patch);
         WavePatch_ApplyWaveZones(patch);
         WavePatch_ComputeNormals(patch);
@@ -2078,35 +2078,28 @@ static void WavePatch_ComputeNormals(WavePatch* patch) {
 
 // Centers the wave patch on the sea in front of the camera, and lays its vertices on a disc that gets
 // sparser away from the center
-// TODO: 336 wrong lines, 37 with registers, symbols and r1 offsets masked, all scheduling: the setup before the
-// row loop, the first vertex's loads, and col++ with the loop count, which the original mixes into the minZ
-// statement. That last one is a block cut: our first vertex generates exactly 100 instructions before minZ, so
-// code generation cuts the block at maxZ; one instruction more cuts it at minZ (mwcc_whatif: patch->projCenterX
-// or minX/maxX read again), but no spelling tried adds one (span pointer, verts/v/x spellings, a shared inline
-// for the vertex, void bound helpers; GROW_MIN/GROW_MAX as inlines that return the value do, but put 8 result
-// temps under the sqrtf slots, where the original has none).
-// The frame is 0x20 bytes short: the original's sqrtf temps are at 0xC and 0x10, where ours has window's slot
-// at 0xC (the definition without window gives that layout, but UpdateWavePatches passes i in r4: 0 to 4 lines,
-// or 6 with an unprototyped declaration), 8 unexplained bytes sit between them and up, and 0x1C more above dir
-// (more named constants? center and dx/dy/dz as Vecs fill the frame but score worse).
-// Every parameter passed in a register keeps a slot (CodeGen_AllocateArgumentSlots), so the original has no window;
-// the caller's r4 is the extsh for its store to PlayerWindowToRender, and without the argument its r3 and r4 swap
-// (no order of the statements before the call fixes that). By the frame's layout the 8 bytes under up are objects
-// made after it (dead block-scope locals declared after up, or temps of an inline expanded before the first sqrtf),
-// and the 0x1C above dir are named locals that propagation empties.
-// Lead from rewrite_search (registers only): blend's statement before `t = h / -fwd.y;` with h read again
-// there, 565 to 546 raw lines.
+// TODO: 180 wrong lines, 46 with registers and symbols masked, all scheduling: the else branch's fneg, the setup
+// before the row loop (the original issues z's conversion of half before startX's, though the temps show that it
+// generated startX's first: a tie that it breaks the other way), the first vertex's loads, and z += 64 against
+// row++. mwcc_whatif: the original keeps the copy of the span's start into col (reversed, 48 to 29 lines with
+// registers masked), but no spelling tried keeps it (a start local, end - 1, a while loop, col++ apart).
+// The prototype has no parameters because the caller passes an s16 (its extsh is in r4) that the definition
+// doesn't take: a register parameter would keep a frame slot, and the original has none.
+// The frame is the original's with two placeholders: 24 bytes of locals declared before fwd (Vec center and
+// Vec delta for centerX/Z and dx/dy/dz fill it too, 2 lines worse) and 8 bytes in up's block, between up and the
+// sqrtf temps (objects made after up: dead block-scope locals or temps of an inline). The frame drives the
+// scheduling here: filling it took 336 lines to 216.
 // The thresholds are named locals because the original negates them with fneg at run time: copy propagation
 // puts the constant in after the front end has folded the literals, and the IR folds `straightDown -
 // blendStart` but not a float negation (`-0.95f`, `-(0.95f)`, `0.0f - 0.95f` fold, `-y < 0.95f` negates y).
-static void BuildWavePatchGrid(WavePatch* patch, s16 window) {
-    f32 dist;
+static void BuildWavePatchGrid(WavePatch* patch) {
     f32 halfFov;
     f32 c;
     f32 straightDown = 0.95f;
     f32 blendStart = 0.1f;
     f32 farStart = 0.75f;
     Vec dir;
+    u8 _[24];
     Vec fwd;
     f32 d;
     f32 h;
@@ -2118,18 +2111,19 @@ static void BuildWavePatchGrid(WavePatch* patch, s16 window) {
     f32 dx;
     f32 dy;
     f32 dz;
+    f32 dist;
     s32 half;
-    s32 row;
-    s32 x;
-    s32 z;
     s32 vx;
     s32 startX;
+    s32 row;
     s32 col;
+    s32 x;
     s32 end;
-    s32 vz;
-    f32 scale;
-    Vec* verts;
+    s32 z;
     Vec* v;
+    s32 vz;
+    Vec* verts;
+    f32 scale;
 
     dist = 1.0f;
     patch->projCenterX = patch->gridCenterX = CurWavePatchCamera->camPos.x;
@@ -2139,6 +2133,8 @@ static void BuildWavePatchGrid(WavePatch* patch, s16 window) {
     tanHalfFov = sinf(halfFov) / c;
     if (CurWavePatchCamera->camForward.y > -straightDown) {
         Vec up = { 0.0f, 1.0f, 0.0f };
+
+        PAD_STACK(8);
 
         fwd.x = CurWavePatchCamera->camForward.x;
         fwd.y = CurWavePatchCamera->camForward.y;
@@ -2165,9 +2161,9 @@ static void BuildWavePatchGrid(WavePatch* patch, s16 window) {
             centerX = CurWavePatchCamera->camPos.x + t * dir.x;
             centerZ = CurWavePatchCamera->camPos.z + t * dir.z;
             if (CurWavePatchCamera->camForward.y < -blendStart) {
-                t = h / -fwd.y;
                 blend = (-CurWavePatchCamera->camForward.y - blendStart) / (straightDown - blendStart);
                 blend = blend * blend;
+                t = h / -fwd.y;
                 centerX += blend * ((CurWavePatchCamera->camPos.x + t * fwd.x) - centerX);
                 centerZ += blend * ((CurWavePatchCamera->camPos.z + t * fwd.z) - centerZ);
             }
@@ -2220,7 +2216,7 @@ static void BuildWavePatchGrid(WavePatch* patch, s16 window) {
     patch->minZ = patch->maxZ = patch->projCenterZ;
     for (row = 0; row < patch->gridDim; row++, z += 64) {
         col = WavePatchRowSpans[row].start;
-        end = col + WavePatchRowSpans[row].width;
+        end = WavePatchRowSpans[row].start + WavePatchRowSpans[row].width;
         x = startX + (col << 6);
         verts = &patch->vertsCur[row * patch->gridDim];
         v = &verts[col];
