@@ -9,7 +9,7 @@
 DSError TRKDoNotifyStopped(u8 cmdId)
 {
     DSError result;
-    u8 _[4];
+    u8 _[4]; // TODO: unexplained frame space, like PAD_STACK
     int reqIdx;
     int bufIdx;
     MessageBuffer* buffer;

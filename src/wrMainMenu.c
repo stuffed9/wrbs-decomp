@@ -3667,7 +3667,7 @@ void MultiplayerCharacterSelectUpdate(void) {
                     }
                 }
                 if (ready >= NumPads) {
-                    u8 _[8];
+                    u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
                     s32 state[4];
 
                     MenuExitDelay = 1;
@@ -3755,7 +3755,7 @@ void MultiplayerCharacterSelectUpdate(void) {
             MultiplayerCharSelectCountdownActive = 1;
         }
         if (ready == GameKind.numPlayers && ready >= 2) {
-            u8 _[8];
+            u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
             s32 state[4];
 
             MenuExitDelay = 1;
@@ -5447,7 +5447,7 @@ void DrawChampionshipDayWeatherTable(void) {
     s16 frameX;
     s32 labelX;
     s32 pointsX;
-    u8 _[4];
+    u8 _[4]; // TODO: unexplained frame space, like PAD_STACK
     s16 waves;
     s16 weather;
     char buf[48];
@@ -5764,7 +5764,7 @@ void DrawChampionshipDayWeatherTableFadeOut(void) {
     s32 labelX;
     s32 pointsX;
     s32 x;
-    u8 _[4];
+    u8 _[4]; // TODO: unexplained frame space, like PAD_STACK
     s16 waves;
     s16 weather;
     char buf[48];
@@ -6348,7 +6348,7 @@ void DrawExhibitionCourseSelectWeatherFadeIn(void) {
 }
 
 void DrawExhibitionCourseSelectWeatherFadeOut(void) {
-    u8 _[4];
+    u8 _[4]; // TODO: unexplained frame space, like PAD_STACK
     s16 waves;
     s16 weather;
     s16 x;
@@ -8014,7 +8014,7 @@ void ExitAudioSettingsMenu(void) {
 }
 
 void AudioSettingsDraw(void) {
-    u8 _[4]; // like PAD_STACK, but above color (declared first, highest stack address)
+    u8 _[4]; // TODO: like PAD_STACK, but above color (declared first, highest stack address)
     GXColor color = { 255, 255, 255, 0 };
     s32 i;
 
@@ -8297,7 +8297,7 @@ void AudioSettingsUpdate(void) {
 // The speaker icons of the audio settings, pulsing with the level of their channel: the center one in mono, left
 // and right in stereo, and all of them in surround.
 void AudioSettingsDrawSpeakers(void) {
-    u8 _[0x18];
+    u8 _[0x18]; // TODO: unexplained frame space, like PAD_STACK
     s32 shake[4];
     s32 i;
     f32 level;

@@ -798,7 +798,7 @@ s32 DrawSpriteDuotone(Sprite* sprite, f32 x, f32 y) {
 // Drawn on the menu's water background, rippling with it
 s32 DrawSpriteOnWater(Sprite* sprite, s32 x, s32 y, f32 strength) {
     GXTexObj texObj;
-    u8 _[4];
+    u8 _[4]; // TODO: unexplained frame space, like PAD_STACK
     s16 descriptor;
     s32 alpha;
     GXColor color;
@@ -835,7 +835,7 @@ s32 DrawSpriteOnWater(Sprite* sprite, s32 x, s32 y, f32 strength) {
 
 s32 DrawSpriteScaledOnWater(Sprite* sprite, s32 x, s32 y, f32 strength, f32 scale) {
     GXTexObj texObj;
-    u8 _[4];
+    u8 _[4]; // TODO: unexplained frame space, like PAD_STACK
     s16 descriptor;
     s32 alpha;
     GXColor color;
@@ -875,7 +875,7 @@ s32 DrawSpriteScaledOnWater(Sprite* sprite, s32 x, s32 y, f32 strength, f32 scal
 
 s32 DrawSpriteScaledTintedOnWater(Sprite* sprite, s32 x, s32 y, f32 strength, f32 scale) {
     GXTexObj texObj;
-    u8 _[4];
+    u8 _[4]; // TODO: unexplained frame space, like PAD_STACK
     s16 descriptor;
     s32 alpha;
     GXColor color;
@@ -915,7 +915,7 @@ s32 DrawSpriteScaledTintedOnWater(Sprite* sprite, s32 x, s32 y, f32 strength, f3
 // TODO: 3 lines differ: the original never stores black's initializer to its slot, ours does at the start
 s32 DrawSpriteTintedOnWater(Sprite* sprite, s32 x, s32 y, f32 strength, f32 scale) {
     GXTexObj texObj;
-    u8 _[4];
+    u8 _[4]; // TODO: unexplained frame space, like PAD_STACK
     s16 descriptor;
     s32 alpha;
     GXColor color;

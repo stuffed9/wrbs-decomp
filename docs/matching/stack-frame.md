@@ -39,6 +39,7 @@ Compare local offsets from the **top** of the frame, not from `r1`.
 4. Look for a cause with other evidence: a `static` helper that would explain other differences too, a sibling function written the same way, a leftover local like QvInitDynamicNODVDLOAD's.
 5. If nothing explains it, write unknown padding as `PAD_STACK(n)` (`include/placeholder.h`, from melee), which goes after the declarations and so gets the lowest address.
    Where it has to go first, declare `u8 _[n];` as the first local (DrawPtclObj).
+   Give each `u8 _[n];` a `// TODO: unexplained frame space, like PAD_STACK` on its line, so it reads as unknown like `PAD_STACK` does.
    `PAD_STACK` is a block, so its array goes after the locals of the blocks before it: at the end of the function body it goes under the block locals of every macro or loop, where after the declarations it goes over them.
    Seen here: BuildRegularPose's unknown 0x20 bytes are at the bottom of the original's frame, and `PAD_STACK(0x20)` after the declarations left the six `BLEND_KEY_POSES_YAW` blocks' `BoneFrame`s 0x20 too low (313 masked wrong lines), at the end of the function it put them in place (289).
    Both are placeholders that say "we don't know": find them with `grep -rn 'PAD_STACK\|u8 _\['`.

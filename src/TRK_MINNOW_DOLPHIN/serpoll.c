@@ -15,7 +15,7 @@ MessageBufferID TRKTestForPacket(void)
     int bytes;
     int batch;
     DSError err;
-    u8 _[8];
+    u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
     int id;
     MessageBuffer* b;
 

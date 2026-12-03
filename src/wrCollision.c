@@ -1742,7 +1742,7 @@ void PredictWallHitAhead(s32 playerId, s32 steps) {
     Vec2 pos;
     Vec2 prevDir;
     Vec2 dir;
-    u8 _[8];
+    u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
     Vec2 start;
     Vec2 end;
 

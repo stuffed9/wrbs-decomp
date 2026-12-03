@@ -178,7 +178,7 @@ void UpdateGhostAnimal(void) {
     Vec up;
     Vec side;
     f32 len;
-    u8 _[0x4C];
+    u8 _[0x4C]; // TODO: unexplained frame space, like PAD_STACK
     Mtx rot;
     s32 i;
     f32 t;

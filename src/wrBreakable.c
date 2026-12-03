@@ -117,7 +117,7 @@ void ApplyImpactVelocityToFragmentsMaybe(f32 velX, f32 velY, f32 velZ, Breakable
 }
 
 void UpdateBreakableFragments(void) {
-    u8 _[8]; // like PAD_STACK, but it has to be declared first
+    u8 _[8]; // TODO: like PAD_STACK, but it has to be declared first
     s16 i;
     s16 numActive;
     Vec pos;

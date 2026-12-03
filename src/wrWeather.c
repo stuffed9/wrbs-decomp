@@ -695,7 +695,7 @@ void DrawRace_Sky(void) {
     Mtx view;
     Mtx trans;
     Mtx model;
-    u8 _[4];
+    u8 _[4]; // TODO: unexplained frame space, like PAD_STACK
     Mtx rot;
     Mtx rotView;
     Vec sunDir;

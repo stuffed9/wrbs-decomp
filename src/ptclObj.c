@@ -41,7 +41,7 @@ s32 PtclObjInit(PtclObj* obj, void* scene) {
 }
 
 void DrawPtclObj(PtclObj* obj, Mtx viewMtx) {
-    u8 _[4]; // like PAD_STACK, but it has to be declared first (highest stack address)
+    u8 _[4]; // TODO: like PAD_STACK, but it has to be declared first (highest stack address)
     Mtx viewT;
     Mtx m;
     Mtx out;

@@ -160,7 +160,7 @@ void BuildHullPairConstraints(JetSki* jetSki, s32 first, s32 last) {
 }
 
 s32 SampleAnimToPoseSlot(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
-    u8 _[8];
+    u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
     JetSki* jetSki = &JetSkis[playerId];
     AnimFrameHold* hold = &lbl_802BCE70[playerId];
     s32 nextFrame;
@@ -266,7 +266,7 @@ s32 SampleAnimToPoseSlot(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame
 
 void SetRiderJointModesForAnim(s32 playerId, RiderAnim anim) {
     JetSki* jetSki = &JetSkis[playerId];
-    u8 _[8];
+    u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
     RiderJoint* joint;
     s32 blendA;
     s32 blendB;

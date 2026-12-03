@@ -1576,7 +1576,7 @@ static inline void* WaveAlloc(u32 size) {
 // The frame layout (sqrtf's y at 0x28 under rings, six 4-byte slots under it) needs the six inline result
 // temps of WaveAlloc and InvSqrtf; the 8 bytes above rings are unexplained.
 void WavePatchInit(s32 player, s32 numPatches) {
-    u8 _[8];
+    u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
     s8 rings[48][48];
     s32 dim;
     s32 size;
@@ -2099,7 +2099,7 @@ static void BuildWavePatchGrid(WavePatch* patch) {
     f32 blendStart = 0.1f;
     f32 farStart = 0.75f;
     Vec dir;
-    u8 _[24];
+    u8 _[24]; // TODO: unexplained frame space, like PAD_STACK
     Vec fwd;
     f32 d;
     f32 h;

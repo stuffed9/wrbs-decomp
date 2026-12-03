@@ -221,7 +221,7 @@ static void RewardOverlayUpdate(void) {
 
 void RewardOverlayDraw(void) {
     GXColor color;
-    u8 _[8];
+    u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
     GXTexObj lostTex;
     GXTexObj podiumTex;
     GXTexObj placeTex;

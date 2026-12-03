@@ -57,7 +57,7 @@ s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 track;
     s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
-    u8 _[16];
+    u8 _[16]; // TODO: unexplained frame space, like PAD_STACK
     s32 trackIds[7] = { BONE_CHEST, BONE_NECK, BONE_HEAD, BONE_LEFT_UPPER_ARM, BONE_RIGHT_UPPER_ARM, BONE_LEFT_FOREARM, BONE_RIGHT_FOREARM };
     AnimData* animData = RiderAnimSets[skeleton][ANIM_STANDING];
     BoneFrame full;

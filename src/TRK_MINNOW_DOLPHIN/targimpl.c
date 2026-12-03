@@ -1022,7 +1022,7 @@ DSError TRKTargetStop(void)
 
 DSError TRKPPCAccessSPR(void* srcDestPtr, u32 spr, bool read)
 {
-    u8 _[8];
+    u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
     // all nop by default
     InstructionType instructionData[] = { INSTR_NOP, INSTR_NOP, INSTR_NOP,
                                           INSTR_NOP, INSTR_NOP };
@@ -1040,7 +1040,7 @@ DSError TRKPPCAccessSPR(void* srcDestPtr, u32 spr, bool read)
 
 DSError TRKPPCAccessPairedSingleRegister(void* srcDestPtr, u32 psr, bool read)
 {
-    u8 _[8];
+    u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
     // all nop by default
     InstructionType instructionData[] = { INSTR_NOP, INSTR_NOP, INSTR_NOP,
                                           INSTR_NOP, INSTR_NOP };
@@ -1061,7 +1061,7 @@ DSError TRKPPCAccessPairedSingleRegister(void* srcDestPtr, u32 psr, bool read)
 
 DSError TRKPPCAccessFPRegister(void* srcDestPtr, u32 fpr, bool read)
 {
-    u8 _[8];
+    u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
     DSError error = kNoError;
     // all nop by default
     InstructionType instructionData1[] = { INSTR_NOP, INSTR_NOP, INSTR_NOP,

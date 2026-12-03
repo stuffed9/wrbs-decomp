@@ -1621,7 +1621,7 @@ static inline void BuildCardFileHeader(void) {
 }
 
 void CreateCardSaveFile(void) {
-    u8 _[0x30];
+    u8 _[0x30]; // TODO: unexplained frame space, like PAD_STACK
     CARDStat stat;
     s32 result;
     s32 i;

@@ -54,7 +54,7 @@ DSError TRKInitializeDispatcher(void)
 DSError TRKDispatchMessage(MessageBuffer* buffer)
 {
     DSError result = kDispatchError;
-    u8 _[4];
+    u8 _[4]; // TODO: unexplained frame space, like PAD_STACK
     u8 command;
     PAD_STACK(4);
 

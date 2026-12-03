@@ -248,7 +248,7 @@ void UpdateRainDroplets(void) {
 }
 
 void DrawRainDropletDistortion(void) {
-    u8 _[8]; // like PAD_STACK, but it has to be declared first (highest stack address)
+    u8 _[8]; // TODO: like PAD_STACK, but it has to be declared first (highest stack address)
     Mtx mtx;
     Mtx44 proj;
     s16 i;

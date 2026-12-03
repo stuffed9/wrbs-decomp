@@ -208,7 +208,7 @@ void MoveRainParticles(ParticleSystem* ps) {
 
 // TODO: the frame padding is a guess: 0x90 bytes above view and 0x4C below the locals are unexplained.
 void DrawRainParticles(ParticleSystem* ps) {
-    u8 _[0x90];
+    u8 _[0x90]; // TODO: unexplained frame space, like PAD_STACK
     Mtx view;
     Vec eye;
     Vec up = { 0.0f, 1.0f, 0.0f };
@@ -506,7 +506,7 @@ void RespawnTumblingParticles(ParticleSystem* ps) {
 // moving the statements above the wind test, every order of the i/p/positions/jetSki declarations, a player local,
 // or 3 minutes of permuter
 void MoveTumblingParticles(ParticleSystem* ps) {
-    u8 _[8];
+    u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
     Vec wind = { 0.0f, 0.0f, 0.0f };
     s32 i;
     PSParticle* p;
@@ -561,7 +561,7 @@ void DrawTumblingParticles(ParticleSystem* ps) {
     Mtx rotY;
     Mtx rotZ;
     Mtx m;
-    u8 _[0x18];
+    u8 _[0x18]; // TODO: unexplained frame space, like PAD_STACK
     Vec corners[4] = {
         { -5.0f, 5.0f, -5.0f }, { -5.0f, 5.0f, -5.0f }, { 5.0f, 5.0f, 0.0f }, { 0.0f, 0.0f, 0.0f },
     };

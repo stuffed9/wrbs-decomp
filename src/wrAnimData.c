@@ -725,7 +725,7 @@ s32 SampleYawOnlyAnimToPoseSlot(s32 playerId, PoseSlot* slot, RiderAnim anim, s3
 
 // The rider on a dolphin: the body follows one frame of the dolphin's animation and the hands another.
 void BuildRegularPoseDolphinMode(s32 playerId, PoseSlot* slot) {
-    u8 _[8];
+    u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
     Vec left;
     Vec offset;
     volatile s8 isArm;

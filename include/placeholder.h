@@ -5,7 +5,8 @@
 
 // Reserves stack space that the original function has but our code doesn't, probably unused locals.
 // Use it after the declarations. When the padding has to be at a given stack position, declare
-// `u8 _[bytes];` among the locals instead (the first local declared gets the highest address).
+// `u8 _[bytes];` among the locals instead (the first local declared gets the highest address),
+// with a `// TODO: unexplained frame space, like PAD_STACK` comment on its line.
 // To find every use, grep for `PAD_STACK\|u8 _\[`.
 #define PAD_STACK(bytes)                                                      \
     do {                                                                      \

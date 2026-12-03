@@ -1249,7 +1249,7 @@ void TranslateHullPoints(f32 x, f32 y, f32 z, JetSki* jetSki) {
 // Once per frame, before the substeps: per-frame tuning (gravity, turn rate, crash thresholds), and the barrel roll and dive input
 // TODO: `_` is 4 unexplained bytes above `roll`
 void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
-    u8 _[4];
+    u8 _[4]; // TODO: unexplained frame space, like PAD_STACK
     JetSki* jetSki = &JetSkis[racer];
     HullPoint* p;
     f32 scale;

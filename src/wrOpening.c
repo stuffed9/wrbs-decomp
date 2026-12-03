@@ -99,7 +99,7 @@ static void SetOpeningVoiceLine(s32 idx, s32 line) {
 }
 
 void OpeningStateInit(void) {
-    u8 _[6];
+    u8 _[6]; // TODO: unexplained frame space, like PAD_STACK
     s16 waves;
     s16 weather;
     u32 character;

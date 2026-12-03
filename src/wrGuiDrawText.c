@@ -728,7 +728,7 @@ void DrawTextScaledCentered(f32 scale, s16 x, s16 y, u32 rgba, char* str) {
     u16 glyphHeight;
     f32 halfWidth;
     f32 halfHeight;
-    u8 _[4];
+    u8 _[4]; // TODO: unexplained frame space, like PAD_STACK
     f32* uv;
     GXColor color;
 

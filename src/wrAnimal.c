@@ -2414,7 +2414,7 @@ void UpdateAnimalCullingAndMatrices_AABBCull(s32 idx) {
 }
 
 void UpdateAnimalBuoyancy(AnimalStruct* animal) {
-    u8 _[8];
+    u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
     Vec edge1;
     Vec edge2;
     Vec normal;

@@ -2140,7 +2140,7 @@ void DrawTranslucentBlackBackground(void) {
 // Draws a time as m'ss"cc, clamped to 9'59"99, pulsing between yellow and gray when `highlight` is set.
 // TODO: the 16 unknown bytes between `str` and the float-to-int slots are unexplained (`char* labels[4]` would fit).
 void DrawClassificationRaceTime(s32 timeMs, s32 x, s32 y, BOOL highlight) {
-    u8 _[16];
+    u8 _[16]; // TODO: unexplained frame space, like PAD_STACK
     char str[9];
     u32 color;
     s32 min;
@@ -2439,7 +2439,7 @@ void DrawHudLapTime(s32 lap) {
 // Draws a lap split as +m'ss"cc or -m'ss"cc, clamped to 9'59"99.
 // TODO: the 24 unknown bytes between `str` and the float-to-int slots are unexplained.
 void DrawLapSplitDiff(s32 timeMs, BOOL behind) {
-    u8 _[24];
+    u8 _[24]; // TODO: unexplained frame space, like PAD_STACK
     char str[10];
     s32 min;
     s32 sec;
@@ -2674,7 +2674,7 @@ void DrawBuoyMissMarkersMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
 void DrawPlayerMultiplayerHUD(s32 player, s32 x, s32 y, s32 layout) {
     char rankStr[8]; // TODO: the sizes of the three buffers are guesses
     char scoreStr[128];
-    u8 _[164];
+    u8 _[164]; // TODO: unexplained frame space, like PAD_STACK
     char timeStr[8];
     RaceContext* ctx;
     s32 yOffset;
@@ -3184,7 +3184,7 @@ void UpdateStartCountdown(void) {
 // TODO: the 8 unknown bytes between the matrices and the int-to-float temps are unexplained (a fade inline for the
 // four lights changed the code, not the frame).
 void DrawStartLights(void) {
-    u8 _[8];
+    u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
     Mtx trans;
     Mtx mv;
     Mtx rot;
@@ -3706,7 +3706,7 @@ void UpdateWrongWayArrow(void) {
 // Draws the 3D wrong way arrow in front of the camera of the window being rendered.
 // TODO: the 8 unknown bytes above `view` are unexplained.
 void DrawWrongWayArrow(void) {
-    u8 _[8];
+    u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
     Mtx view;
     Mtx mtx;
     Mtx rot;

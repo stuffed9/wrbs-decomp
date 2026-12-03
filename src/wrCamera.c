@@ -483,7 +483,7 @@ void UpdateCameras(void) {
 }
 
 void UpdateCameraImpactWobble(s32 player) {
-    u8 _[8];
+    u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
     Camera* cam = &Cameras[player];
     CameraController* ctrl = &CameraControllers[player];
     f32 mag = 0.0f;
@@ -666,7 +666,7 @@ void UpdateCameraInputAndTargets(void) {
 }
 
 void UpdateCameraFollowJetSki(s32 player) {
-    u8 _[8];
+    u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
     CameraController* ctrl = &CameraControllers[player];
     Camera* cam = &Cameras[player];
     CameraFollow* follow = &ctrl->follow;

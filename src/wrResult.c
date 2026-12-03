@@ -1029,7 +1029,7 @@ void RaceResultsScreenUpdate(void) {
 }
 
 void DrawRaceResultsScreen(void) {
-    u8 _[0x110];
+    u8 _[0x110]; // TODO: unexplained frame space, like PAD_STACK
     TimeRecord bestTime;
     TimeRecord bestLap;
     u32 dimColor;
@@ -1095,7 +1095,7 @@ void DrawRaceResultsScreen(void) {
 }
 
 void ChampionshipRaceResultsInit(void) {
-    u8 _[8];
+    u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
     GXColor white = { 0xFF, 0xFF, 0xFF, 0xFF };
     s32 i;
     SpriteDrawEntry* sprite;
@@ -1379,7 +1379,7 @@ void ChampionshipResultsUpdate(void) {
 // DrawNewRecordScreen's identical setup can't be that inline, so it was not kept.
 void DrawChampionshipResultsScreen(void) {
     char str[260];
-    u8 _[4];
+    u8 _[4]; // TODO: unexplained frame space, like PAD_STACK
     char digit[2];
     GXColor tevColor;
     Mtx trans;
@@ -2244,7 +2244,7 @@ static inline s16 GetRecordWeatherType(TimeRecord* record) {
 void DrawNewRecordScreen(void) {
     u32 nameColor = (NewRecordNameColor.r << 24) | (NewRecordNameColor.g << 16) | (NewRecordNameColor.b << 8) | 0xFF;
     char str[256];
-    u8 _[4];
+    u8 _[4]; // TODO: unexplained frame space, like PAD_STACK
     TimeRecord record;
     u8 _2[4];
     GXColor tevColor = { 0xFF, 0xFF, 0xFF, 0xFF };

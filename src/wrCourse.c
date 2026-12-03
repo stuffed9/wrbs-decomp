@@ -423,7 +423,7 @@ void DrawCourseGeometry(void) {
     s32 total;
     s16 hasPortal;
     s16 portalIdx = 0;
-    u8 _[4];
+    u8 _[4]; // TODO: unexplained frame space, like PAD_STACK
     s32 objs[75];
     s32 portalObjs[20];
     u32 drawnCells[32];
@@ -741,7 +741,7 @@ void DrawSprites(void) {
     Mtx faceMtx;
     Mtx yAxisBase;
     Mtx yAxisMtx;
-    u8 _[0x18];
+    u8 _[0x18]; // TODO: unexplained frame space, like PAD_STACK
     u16 order[0x200];
     u16 depths[0x200];
     Vec right;
