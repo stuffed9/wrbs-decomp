@@ -884,8 +884,12 @@ void UpdateCameraShotsAndProjection(void) {
 
 // Loads the replay camera shots and triggers for the course, and the course intro's into the second slot.
 // TODO: 4 lines left: the original reads NumReplayCamTriggers through `addi r9, r5, 2` set at the top of the slot
-// loop (an address common subexpression), where ours folds the 2 into the lha. Tried: the statement orders,
-// ReplayCamFileSlots[n] instead of slot (also assigned in the body), casts on the read, rewrite_search.
+// loop, where ours folds the 2 into the lha. The IR never makes `slot + 2` a common subexpression (a register
+// local plus a constant), so the original held &slot->numTriggers in a variable read by the swap and the copy:
+// `s16* numTriggers = &slot->numTriggers;` used by both matches, but nothing explains why numTriggers alone would
+// have one (a numShots pointer too gives 27). Tried: the statement orders, ReplayCamFileSlots[n] instead of slot
+// (also everywhere in the loop), casts on the read, `((s16*)slot)[1]`, an inline swap with a pointer parameter
+// (substituted, no change), a block-local pointer in the swap macros (294), rewrite_search.
 void LoadReplayCameraFiles(void) {
     char path[52];
     DVDFileInfo fileInfo[2];

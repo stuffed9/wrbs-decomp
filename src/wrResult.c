@@ -794,6 +794,9 @@ void ResultStateDraw(void) {
 // registers masked): the IR CSE needs the two constants of one type, so the original's two [3] were not the same
 // expression (the address reads no variable, so no store or call can stop the reuse, only another path); that
 // still leaves &ChampionshipCareerPoints in r28.
+// Ours reads [3] in the copy through `addi r9, r4, 0xc; lwz 0x0(r9)` because the call's `li r4, 0x3376` overwrites
+// the base before it, so the peephole can't fold the addi there; with [3u] mwcc_whatif finds the original doesn't
+// reuse &[CourseDifficulty] in the copy either (16 to 13, 4 with registers masked).
 void RaceResultsScreenInit(void) {
     s32 i;
     s32 bestLap;

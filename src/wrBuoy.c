@@ -538,6 +538,11 @@ void BuildTrackBuoyArray(void) {
 // Tried: assigning `buoy` after the stores, `TrackBuoyArray[i]` for some of them, `j = 0` before the loop,
 // the stores in other orders, an `s16 n = NumProgressGates` index, a `ProgressGate* gate` for all four stores
 // (all at 0xb10..0xb1c displacements), for x/z only (reloads NumProgressGates) or for dirX/dirZ only (stfsu).
+// mwcc_whatif: the function matches when `buoy` is not copy propagated into the two dirX/dirZ lines of the inner
+// loop (each alone is enough): the original reads buoy there, not the loop's induction pointer. IroPropagate
+// propagates a copy unless something writes it in between or the read is in a deeper loop, and the `break` arm
+// is outside the inner loop. Also tried: `j = 4` or no `break` (in the loop, 76 to 97), buoy walked as a pointer
+// (33), buoy declared in the loop, TrackBuoyArray[i] in the inner lines, a `next` pointer (40).
 void BuildProgressGates(void) {
     ExtraProgressGate* extras;
     Buoy* buoy;
