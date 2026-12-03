@@ -2676,13 +2676,16 @@ void WaveBG_AddRippleRect(s32 x, s32 y, s32 w, s32 h, s32 strength) {
     }
 }
 
-// TODO: registers only. The callee-saved registers are claimed in another order: the original's go texData,
-// maskTex, strength, maskSpanY, maskSpanX (r25 down to r21), ours maskSpanX, texData, maskSpanY, maskTex, strength,
-// and the spans' subi move with them. The 8 bytes of PAD_STACK could be an inline with a return value. Tried with
-// no gain: moving the mask spans or strength <<= 6, any declaration order (a hill climb and grouped orders), the
-// raw locals reused as the spans, a local for the shifted strength, a texel index local (row term first: 82 to 44
-// by try_variants, but the row's * texWidth leaves the outer loop), inline helpers for the texel fetch (same asm),
-// the texture data pointer and the strength clamp (worse), the permuter (3 minutes, noise).
+// TODO: 27 wrong lines, all registers but one operand order: the texel address's add is (row, column), the
+// original's (column, row), and the volatile registers of the loops differ (texHeight, gx, the grid pointer, the
+// row offset and the strength reduction temps). The IR optimizer moves the loop-invariant terms of an address to
+// the front, and texY * texWidth is invariant in the inner loop once texY is propagated into it; the original's
+// order needs texY to stay a variable assigned in the inner loop. Lead: splitting texY's assignment as
+// `texY = texHeight * (gy - topRaw); texY /= height;` gives the original's instructions (still 27, with the
+// registers of the loops as now), and so does a second read of texY (a diagnostic store); no plainer spelling found
+// blocks the propagation: inline helpers, params for the coordinates, casts and pointer forms of the index don't.
+// Tried with no gain: every declaration order, the grid index spellings, a grid cell pointer (sth with offsets),
+// rewrite_search.
 void WaveBG_AddRippleFromTexture(s32 x, s32 y, s32 width, s32 height, s32 strength, GXTexObj* maskTex) {
     s32 texWidth;
     s32 gy;
@@ -2691,16 +2694,15 @@ void WaveBG_AddRippleFromTexture(s32 x, s32 y, s32 width, s32 height, s32 streng
     u8 mask;
     s32 gx;
     s32 left;
-    s32 maskSpanX;
     s32 bottom;
     u8* texData;
     s32 texHeight;
     s32 bottomRaw;
     s32 right;
-    s32 maskSpanY;
     s32 rightRaw;
     s32 top;
-    PAD_STACK(8);
+    s32 texY;
+    s32 texX;
 
     if (strength > 0x80) {
         strength = 0x80;
@@ -2711,6 +2713,8 @@ void WaveBG_AddRippleFromTexture(s32 x, s32 y, s32 width, s32 height, s32 streng
     topRaw = y * RIPPLE_GRID_H / 480;
     rightRaw = ((x + width) << 7) / 640 + 2;
     bottomRaw = (y + height) * RIPPLE_GRID_H / 480 + 2;
+    width = rightRaw - leftRaw - 1;
+    height = bottomRaw - topRaw - 1;
     left = 1 + MAX_ZERO(leftRaw - 1);
     left = 126 - MAX_ZERO(126 - left);
     top = 1 + MAX_ZERO(topRaw - 1);
@@ -2719,8 +2723,6 @@ void WaveBG_AddRippleFromTexture(s32 x, s32 y, s32 width, s32 height, s32 streng
     right = 127 - MAX_ZERO(127 - right);
     bottom = top + MAX_ZERO(bottomRaw - top);
     bottom = 95 - MAX_ZERO(95 - bottom);
-    maskSpanX = rightRaw - leftRaw - 1;
-    maskSpanY = bottomRaw - topRaw - 1;
     strength <<= 6;
     texData = OSPhysicalToCached((u32)GXGetTexObjData(maskTex));
     texWidth = GXGetTexObjWidth(maskTex);
@@ -2728,7 +2730,9 @@ void WaveBG_AddRippleFromTexture(s32 x, s32 y, s32 width, s32 height, s32 streng
     texWidth = (texWidth + 7) & ~7;
     for (gy = top; gy < bottom; gy++) {
         for (gx = left; gx < right; gx++) {
-            mask = texData[texWidth * (gx - leftRaw) / maskSpanX + texHeight * (gy - topRaw) / maskSpanY * texWidth];
+            texX = texWidth * (gx - leftRaw) / width;
+            texY = texHeight * (gy - topRaw) / height;
+            mask = texData[texX + texY * texWidth];
             if (mask != 0) {
                 WaveBGRippleGrid[(gy << 7) + gx].height = strength * mask >> 8;
                 WaveBGRippleGrid[(gy << 7) + gx].velocity = 0;
