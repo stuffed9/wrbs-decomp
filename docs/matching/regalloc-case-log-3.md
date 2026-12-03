@@ -47,6 +47,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   The compare uses the sum in its register and the other arm loads the field again; as two statements MWCC loads the sum back for the compare and reuses that load in the arm (4 lines, the same with a `MIN` macro after the `+=`), and an `if`, a comma or an inline `MinF` are 26 to 44 lines off.
   The test on a compound assignment has the same signature in UpdateBreakables, whose `b->angle3 += 4.0f;` as a statement before `if (b->angle3 >= 360.0f)` loads the sum back (4 lines for each of its two wraps).
   The store of the field to itself in the other arm needs the ternary, and a scan of the original asm found that shape nowhere else.
+  No plain spelling matches with GC/1.0, 1.1, 1.2.5 or 1.2.5n, a `MIN` macro on `x + 0.01f` included, so the user took it as the source: an assignment in a ternary is not a fakematch by itself.
 - **A chained assignment also decides a copy**: `w = a[i] = expr;` computes straight into `w`'s register, `a[i] = w = expr;` copies (DoPanningSetup, confirmed by the debug copy).
 - **A copy scaled in place (`fmr fB, fA; fmuls fB, fB, fK`), where ours multiplies straight from `fA`, is a chained assignment and a compound multiply**: copy propagation removes `b = a; b *= k;` but not the chain.
   Seen here: `lean = climb = ABS(dot); climb *= 20.0f;` (UpdateRacerSfxParamsMaybe); `front = side = 1.0f / dist; side *= ...; front *= ...;`, where `front *= ...` before `side *= ...` was still propagated, and `f32 side; f32 front;` put the copy in the higher register (UpdateRaceSfx).
@@ -65,7 +66,7 @@ Each entry below is labelled:
 
 - **[idiomatic]**: a lookup, a call result or a loop variable tested against NULL, 0 or a sentinel, or library code that matches a reference decomp's source. Use it freely.
 - **[file habit]**: arithmetic assigned in an `if` test, kept because the same file does it in several independently matched functions (wrCollision's `impact` and distance tests, the `lenSq != 0.0f` guard before a division in wrAnim and wrMath). Use it in those files, or where a file already shows the habit; a one-off elsewhere is diagnosis only.
-- **[diagnosis only]**: an assignment nested in a ternary, in arithmetic or in a compound assignment. It shows where the copy comes from, but don't commit it: find another spelling or leave the function nonmatching with a `TODO`.
+- **[diagnosis only]**: an assignment nested in arithmetic or in a compound assignment. It shows where the copy comes from, but don't commit it: find another spelling or leave the function nonmatching with a `TODO`.
 
 The reference decomps agree with the `[diagnosis only]` label, though none of them writes it down as a rule (measured 2026-12-02 over their full git histories):
 
@@ -94,7 +95,7 @@ When only a nested assignment matches, melee's cleanup commits found these behin
   Here there is no copy to see: the first sum lands in a low register, and only the second is in the variable's.
 - **[file habit] The same test where the extended sum gets a new register (`fadds f2, f2, f1` tested, then `fadds f8, f2, f1` tested and passed to `sqrtf`) is two variables, each assigned in its test**: `if ((dist = dx * dx + dz * dz) > rr) continue; dy = ...; if ((distSq = dist + dy * dy) >= rr) continue; dist = sqrtf(distSq);` (CollideProbeWithAnimalSpheres).
   `distSq = dist + dy * dy;` as a statement before the `if` gave an `fadds` into a temp and an `fmr` after the compare, and `distSq += dy * dy;` kept both sums in one register; `f32 distSq;` also had to be declared before the `x`, `y`, `z` locals, which take the next registers.
-- **[diagnosis only] An abs ternary on a value computed just before it, with the value in a temp and an `fmr` after the compare**: `absSide = ((side = ...) >= 0.0f) ? side : -side;` removes the `fmr` (CheckCollisionWithBreakables), but the user rejected it as source no one would write.
+- **An abs ternary on a value computed just before it, with the value in a temp and an `fmr` after the compare**: `absSide = ((side = ...) >= 0.0f) ? side : -side;` removes the `fmr` (CheckCollisionWithBreakables), but a plain spelling matches too, and the source has that one.
   What matched instead is the value in a later web of a variable used earlier in the function, which is a temp and coalesces (register-allocation.md): `dist = ...; absSide = ABS(dist);` for `side`, whose sign is tested after (29 masked wrong lines to 22, structure 3 to 1).
   Where the value is only tested, the macro on the expression in the test is a temp too and gives the same bytes without reusing a variable: `if (ABS(ex * breakable->quat.z + ez * breakable->quat.w) > breakable->sphereRadius) continue;` for `across`, and `if (ABS(breakable->position.y - p->pos.y) > breakable->float_0x44) continue;` for the three `dy` tests.
   In the same function, `if ((impact = -p->vel.x * dx - p->vel.z * dz) < 0.0f) continue;` [file habit] dropped another `fmr` and is kept.
