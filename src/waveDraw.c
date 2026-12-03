@@ -1831,15 +1831,16 @@ void ApplyStrongwaterKeepOverlayTexPatch(void) {
 
 // Colors the inner vertices of the patch by their height, from waveColorLow to waveColorHigh, with
 // random alpha on the high ones
-// TODO: 38 wrong lines (5 with registers masked). The `start` local gives the original's copy into col (`mr` here,
-// `addi r28, r3, 0` there: the same copy, which the peephole's rewrite_as_addi spells by its neighbours) and its two
-// `mulli`; left: the original adds the row base into a temp before v (`add r0, r6, r0; add r27, r0, r4`), patch and
-// r are in r23 and r24 (ours swapped), and the r/g/b clamps are scheduled in another order. `v = &vertsCur[row * dim
-// + start]` scores 25 but has one `mulli` where the original has two; `v = &vertsCur[row * dim] + start`, `v[col]` in
-// the body and a separate `verts` local reassociate to base + (row + start) * 12, and the last two add a stack slot.
-// Declaration moves change nothing. The (u8) casts give the original's `clrlwi` before each add, which
-// `r = MAX_ZERO(c); r += ...` and u8 temps don't; the deltas in this order (and span after them) give the original's
-// setup.
+// TODO: 38 wrong lines (5 with registers masked), all from the row setup: the original adds the row into a register of
+// its own (`add r0, r6, r0; add r27, r0, r4`), and the clamps' order and registers follow from that (mwcc_sched: not
+// fixable by statement order). `v = rowVerts = &patch->vertsCur[row * patch->gridDim]; v += start;` with `rowVerts`
+// never read matches (0 wrong lines, found by the permuter), but the dead local is invented; no plain spelling gives a
+// named value for the row that isn't propagated into `v` (see addressing.md). Tried without a match:
+// `rowVerts = ...; v = rowVerts; v += start;`, `v = rowVerts + start`, `v = &rowVerts[start]`, any order of the row
+// statements, `v = rowVerts = ...` with `v = rowVerts + start` after, inline helpers returning the row or the vertex,
+// `&patch->vertsCur[row * dim] + start` and every other one-expression form (the code generator adds the two scaled
+// terms first), and `v = &patch->vertsCur[row * dim + start]` (11 wrong lines but one `mulli`, 5 with registers masked).
+// The (u8) casts give the original's `clrlwi` before each add, which `r = MAX_ZERO(c); r += ...` and u8 temps don't.
 void WavePatch_ApplyFoamAndSprayColorsMaybe_80023734(WavePatch* patch) {
     WavePatchRowSpan* span;
     Vec* v;

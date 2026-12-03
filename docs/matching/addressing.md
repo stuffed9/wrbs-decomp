@@ -40,6 +40,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **`mulli rR, rRow, size; add rR, rBase, rR`, then `mulli rC, rCol, size; add rV, rR, rC` (the base added to the row first) is `v = &a[row * n]; v += col;`.**
   `a + row * n + col` adds the two scaled terms first and the base last, and `&a[row * n + col]` has one `mulli`.
   Seen here: WavePatch_ApplyFoamAndSprayColorsMaybe_80023734's row setup (the same count with registers masked, the original's order of the `add`s).
+  When the row's sum goes into a register of its own (`add r0, rBase, rR; add rV, r0, rC`) where `v = ...; v += col;` writes both into `v`, only an assignment whose value is used gives it: `v = rowVerts = &a[row * n]; v += col;` matched, with `rowVerts` never read (WavePatch_ApplyFoamAndSprayColorsMaybe_80023734, 38 wrong lines to 0, found by the permuter; not committed, see its `TODO`).
+  Why: `Operands_Add` (`refs/mwcc/src/backend/Operands.c`) keeps `base + row` as an unmaterialized indexed operand and adds the next term to its index, so one expression always gives `base + (row + col)`; and `IroPropagate_PropagateExpressions` moves a plain `rowVerts = ...;` into its single read, but never an assignment whose value is used.
+  `rowVerts = ...; v = rowVerts; v += col;`, `rowVerts = ...; v = rowVerts + col;` and inline helpers that return the row don't give it.
 - **A pointer to the element, not its field**: `add rE, rBase, rJ8; lwz r0, 0x4(rE)` is `entry = &list->entries[j]; entry->data = ...`, while `list->entries[j].data` folds the field offset into the index first (`addi r6, rJ8, 0x4; add r6, rBase, r6; lwz r0, 0x0(r6)`).
   Seen here: 71 wrong lines to 38 in `LoadSongBank`.
 - **`mulli rT, rI, size; addi r0, rT, off; lhax r0, rBase, r0` for each field, with no shared `add rBase, rT`, is an index read into a local first.**
