@@ -42,3 +42,13 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 11. If every function is at 100% and the DOL hash still fails, check whether the TU's split has `extab`/`extabindex`.
    Our default flags have `-Cpp_exceptions off`, which emits none.
    Seen here: all MusyX TUs have them, so `MusyXLib` in configure.py uses `-Cpp_exceptions on` (hw_memory.c: hash failed with it off, passes with it on).
+12. Data can be split before the TU links, and objdiff then counts it: `tools/data_survey.py` lists, for every unit that isn't complete, each data section as `ok`, `pad N`, `diff`, `no-target` (our `.o` has it, splits.txt doesn't) or `no-base`.
+   objdiff counts a data section as matched only when the whole section matches.
+   `pad N`: the only difference is the padding before the next unit, which dtk's last symbol covers; end that symbol where our section ends (in linked units the padding is outside every symbol, as wrCamera's `.data` shows).
+   That took 25 sections to 100% (34.9% to 36.4% of all data).
+   But check that the gap is really at the end: in wrAnimData's `.data`, objdiff shows 4 bytes at the end, but they are a zero word before its first jump table (`gap_07_802BD014_data`), and shrinking the last jump table broke SetRiderJointModesForAnimFrame.
+   `no-target`: the start is the address in symbols.txt of any of our named objects minus its offset in our section, and every named object must agree.
+   This added 17 splits (to 37.7%).
+   dtk rejects a split that ends inside a symbol; when the symbol runs less than 8 bytes past our end, it is padding: shrink it.
+   A split must leave no gap without symbols before the next split, or the linker closes it and the DOL hash fails: wrRaceLogic's `.bss` starts at 0x806198A8, right after wrCamera's, with 16 bytes that our source doesn't have before `PendingTurboMeterGain`.
+   Not split yet: wrRiderPose's `.bss`, where dtk's `lbl_805B0B98` (0x368 bytes) runs 0x18 past our 0x350; wrBuoy's `.bss`, where our objects end at 0x80616BE4 but wrCamera's start at 0x80618FE8, and dtk's `lbl_8060E4FF` is a false label from pointer-like words in the texture blobs at 0x80173DA0 (see step 5); wrEffects' `.bss` (0xBAA20) and every `.sdata2`, which have no named objects in symbols.txt to place them.

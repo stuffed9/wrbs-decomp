@@ -15,14 +15,17 @@ Sections:
 wrMain.c:
 	.text       start:0x80006720 end:0x80008DA8
 	.data       start:0x80173DA0 end:0x80250460
+	.bss        start:0x80345DE0 end:0x803463C4
 
 wave.c:
 	.text       start:0x80008DA8 end:0x80011960
 	.data       start:0x80250460 end:0x80250888
+	.bss        start:0x803463C8 end:0x80397A1C
 
 waveBG.c:
 	.text       start:0x80011960 end:0x8001D2E0
 	.data       start:0x80250888 end:0x80250AC8
+	.bss        start:0x80397A20 end:0x80399780
 
 waveJetSkiShadow.c:
 	.text       start:0x8001D2E0 end:0x8001DEE4
@@ -36,6 +39,7 @@ waveDraw.c:
 wrReplay.c:
 	.text       start:0x80023A2C end:0x8002DC9C
 	.data       start:0x80254870 end:0x8025AE90
+	.bss        start:0x8039E260 end:0x803E7080
 
 wrRainDroplets.c:
 	.text       start:0x8002DC9C end:0x8002EF00
@@ -167,6 +171,7 @@ wrAnimal.c:
 	.text       start:0x80051344 end:0x8005D1C0
 	.rodata     start:0x8016F338 end:0x8016F720
 	.data       start:0x8025FD60 end:0x802BC9C0
+	.bss        start:0x805A4E70 end:0x805AFE08
 
 wrRider.c:
 	.text       start:0x8005D1C0 end:0x800600A4
@@ -175,6 +180,8 @@ wrRider.c:
 wrAnimData.c:
 	.text       start:0x800600A4 end:0x8006D378
 	.data       start:0x802BCFC8 end:0x802BD378
+	.bss        start:0x805B0158 end:0x805B0858
+	.sbss       start:0x80691440 end:0x80691444
 
 wrRiderPose.c:
 	.text       start:0x8006D378 end:0x80071144
@@ -202,12 +209,15 @@ wrRiderReward.c:
 
 wrRiderStuntPose.c:
 	.text       start:0x80078450 end:0x8007B15C
+	.bss        start:0x805B0F20 end:0x805B11F0
+	.sdata      start:0x80690888 end:0x80690890
 
 wrBuoy.c:
 	.text       start:0x8007B15C end:0x8008018C
 	.rodata     start:0x8016FBA8 end:0x80170970
 	.data       start:0x802BD460 end:0x802C8C80
 	.sdata      start:0x80690890 end:0x806908A8
+	.sbss       start:0x80691460 end:0x806914F8
 	.sdata2     start:0x80693378 end:0x80693458
 
 wrCamera.c:
@@ -225,6 +235,7 @@ wrSaveData.c:
 wrRaceLogic.c:
 	.text       start:0x80082AB8 end:0x80088BA8
 	.data       start:0x802C97C0 end:0x802C9968
+	.bss        start:0x806198A8 end:0x8061C210
 
 wrCollision.c:
 	.text       start:0x80088BA8 end:0x8008CEA8
@@ -277,7 +288,9 @@ wrMath.c:
 
 wrMainMenu.c:
 	.text       start:0x8009AA94 end:0x800B560C
+	.rodata     start:0x80172348 end:0x80173390
 	.data       start:0x802D67E0 end:0x802D7430
+	.bss        start:0x8062D028 end:0x80631EA0
 
 wrPause.c:
 	.text       start:0x800B560C end:0x800B7560
@@ -338,7 +351,9 @@ wrSetCourse.c:
 
 wrStatus.c:
 	.text       start:0x800C2414 end:0x800CD394
+	.rodata     start:0x801734F8 end:0x80173598
 	.data       start:0x802E36D0 end:0x802E3F60
+	.bss        start:0x80632F90 end:0x806336B4
 
 wrIntroMovie.c:
 	.text       start:0x800CD394 end:0x800CD558
@@ -461,6 +476,8 @@ wrTransition.c:
 wrjetskidraw.c:
 	.text       start:0x800FA154 end:0x80103A74
 	.data       start:0x8033C940 end:0x8033F028
+	.bss        start:0x8065AA90 end:0x8065D188
+	.sdata      start:0x80690E58 end:0x80690E60
 
 wrjetskishadow.c:
 	.text       start:0x80103A74 end:0x8010439C
