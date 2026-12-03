@@ -43,7 +43,9 @@ void SetFogTypeOnly(GXFogType type) {
 // reading it in all three, or no obj at all, is worse. Check this mix if a better spelling turns up.
 // Tried after that: obj only in the PtclObjInit case, u32 length, rewrite_search, every declaration order, the read
 // assigned in the if, OSRoundUp32B in the call, the relocation as a static inline helper (27), 3 min of permuter,
-// a separate counter for the second loop in every declaration place (no change).
+// a separate counter for the second loop in every declaration place (no change), one for the first loop instead
+// (the second's i then a named local; same count, 1 more structural line), `ret` or `length` as the first loop's
+// counter; mwcc_whatif finds no decision whose reversal brings it closer.
 // The cause is the colouring order: the original colours size after the second loop's i and before scene, which
 // in simplify pass 2 (ascending numbers) needs size numbered between that i and the loop's induction pointer, as
 // a temp would be, or that i numbered between scene and size; a parameter and named locals can't be either.
@@ -494,8 +496,12 @@ void SetMaterialRenderState(s32 idx) {
     }
 }
 
-// TODO: scheduling: the original issues the `neg` of `env` before the `rlwinm` of the `key & 0x80` test (ours has
-// the test higher in the dependence graph), so the `env` bit gets r0 where ours has r4.
+// TODO: registers: the `env` bit gets r4 where the original has r0; the final order is the original's.
+// Cause, from mwcc_whatif (reversing this one pick matches): in the scheduling before colouring, at the cycle where
+// both are ready, ours issues the `rlwinm` of the `key & 0x80` test (height 4: it feeds the `cmpwi` with latency
+// 3) before the `neg` of `env` (height 3: `neg`, `subic`, `subfe`), so the test's value is live beside the bit and
+// can't share r0. The original's graph needs the `env` chain one longer or the test one shorter.
+// An inline `BOOL` helper for `env` fills PAD_STACK(8)'s frame exactly but leaves the register (copy propagated).
 // Tried: the three statements before the test in other orders, `env` and `key` of other types, `env` from
 // CurTevKey, `numLayers` from `mat`, rewrite_search (nothing), `env` as a ternary or `!!` (much worse), `0x100000U`,
 // `key = key & 0xFF`, and the test on `(u8)key`.
