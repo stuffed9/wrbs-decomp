@@ -111,6 +111,7 @@ Until 2026-12 it ran ninja on `src/` for each variant and counted a changed line
 | `dump_data.py` | C initializers for the objects in an address range of the DOL (`--fmt` for the fields of an element), or `--strings` for packed string literals with their offsets |
 | `propose_sdk_data_splits.py` | Proposes data ranges for library TUs from the symbols their code references (`--write dolphin/` writes them) |
 | `gen_result_data.py`, `gen_replay_data.py`, `gen_animal_data.py`, `gen_course_data.py` | Generate the `src/wr*Data.h` tables from the DOL |
+| `tpl.py` | Lists and decodes TPL textures to PNG (`list`, `png`, `sheet`), from a `.tpl`, at an `--offset` in an archive or at an `--addr` in the DOL; `scan` finds the TPLs inside files. To name a table of sprite descriptors, `sheet` its values in order: `tpl.py sheet Menu1Chr.tpl 32 15 11 26 -o out.png`. Decodes every texture in the game; `test_tpl.py` checks the decoders |
 | `cross_game_match.py` | Finds WRBS functions in another DOL, built for 1080 Avalanche (see [1080-avalanche.md](../1080-avalanche.md)) |
 | `extract_ar.py` | Extracts a CodeWarrior `.a` (GNU ar can't read `musyxD.a`) |
 | `lib_diff.py` | Diffs our `.o` against the same functions in a library object (MusyX) |
