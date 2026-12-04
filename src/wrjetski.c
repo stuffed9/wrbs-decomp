@@ -2201,19 +2201,10 @@ void InitJetSkiTuningFromCharacter(JetSki* jetSki) {
     }
 }
 
-// TODO: in the probe block, `upDir.z` is loaded before `position.y`, where the original loads it after (4 lines,
-// scheduling only). Tried: rewrite_search, x, y and z in four orders, the operands swapped, `Vec*` locals for the up
-// direction or the position, no `forward`, a probe pointer, new locals for the probe base, CSE'd sums, the
-// `simulateHandlebar` and `forward` statements moved, other -proc models, x, y and z per axis with their probes, the
-// velocity loop ascending or written out, `upDir.x * 2.0f`, and 3 minutes of the permuter (noise only).
-// The block is scheduled again after colouring (the peephole folds the `addi` of `forward` and of the unrolled loop,
-// which clears its scheduled flag); there `upDir.z` wins by its count of dependents, since the `y` sum still waits for
-// the earlier reader of its register `f2`. The order before that second pass already has the original's load order.
 void ResetJetSki(s32 racer, Mtx m) {
     JetSki* jetSki = &JetSkis[racer];
     s32 i;
     HullPoint* p;
-    Vec* forward;
     f32 x;
     f32 y;
     f32 z;
@@ -2286,25 +2277,25 @@ void ResetJetSki(s32 racer, Mtx m) {
     jetSki->throttleForwardComponent.z = jetSki->forwardDir.z;
     jetSki->smthLeftRightTurnVector.x = jetSki->smthLeftRightTurnVector.y = jetSki->smthLeftRightTurnVector.z = 0.0f;
     jetSki->simulateHandlebar = 1;
-    forward = &jetSki->forwardDir;
     x = jetSki->position.x + 2.0f * jetSki->upDir.x;
     y = jetSki->position.y + 2.0f * jetSki->upDir.y;
     z = jetSki->position.z + 2.0f * jetSki->upDir.z;
-    jetSki->collisionProbesMaybe[0].pos.x = x + 27.0f * forward->x;
-    jetSki->collisionProbesMaybe[0].pos.y = y + 27.0f * forward->y;
-    jetSki->collisionProbesMaybe[0].pos.z = z + 27.0f * forward->z;
-    jetSki->collisionProbesMaybe[1].pos.x = x + 9.0f * forward->x;
-    jetSki->collisionProbesMaybe[1].pos.y = y + 9.0f * forward->y;
-    jetSki->collisionProbesMaybe[1].pos.z = z + 9.0f * forward->z;
-    jetSki->collisionProbesMaybe[2].pos.x = x + -9.0f * forward->x;
-    jetSki->collisionProbesMaybe[2].pos.y = y + -9.0f * forward->y;
-    jetSki->collisionProbesMaybe[2].pos.z = z + -9.0f * forward->z;
-    jetSki->collisionProbesMaybe[3].pos.x = x + -27.0f * forward->x;
-    jetSki->collisionProbesMaybe[3].pos.y = y + -27.0f * forward->y;
-    jetSki->collisionProbesMaybe[3].pos.z = z + -27.0f * forward->z;
-    for (i = 3; i >= 0; i--) {
-        jetSki->collisionProbesMaybe[i].vel.x = jetSki->collisionProbesMaybe[i].vel.y = jetSki->collisionProbesMaybe[i].vel.z = 0.0f;
-    }
+    jetSki->collisionProbesMaybe[0].pos.x = x + 27.0f * jetSki->forwardDir.x;
+    jetSki->collisionProbesMaybe[0].pos.y = y + 27.0f * jetSki->forwardDir.y;
+    jetSki->collisionProbesMaybe[0].pos.z = z + 27.0f * jetSki->forwardDir.z;
+    jetSki->collisionProbesMaybe[1].pos.x = x + 9.0f * jetSki->forwardDir.x;
+    jetSki->collisionProbesMaybe[1].pos.y = y + 9.0f * jetSki->forwardDir.y;
+    jetSki->collisionProbesMaybe[1].pos.z = z + 9.0f * jetSki->forwardDir.z;
+    jetSki->collisionProbesMaybe[2].pos.x = x + -9.0f * jetSki->forwardDir.x;
+    jetSki->collisionProbesMaybe[2].pos.y = y + -9.0f * jetSki->forwardDir.y;
+    jetSki->collisionProbesMaybe[2].pos.z = z + -9.0f * jetSki->forwardDir.z;
+    jetSki->collisionProbesMaybe[3].pos.x = x + -27.0f * jetSki->forwardDir.x;
+    jetSki->collisionProbesMaybe[3].pos.y = y + -27.0f * jetSki->forwardDir.y;
+    jetSki->collisionProbesMaybe[3].pos.z = z + -27.0f * jetSki->forwardDir.z;
+    jetSki->collisionProbesMaybe[3].vel.x = jetSki->collisionProbesMaybe[3].vel.y = jetSki->collisionProbesMaybe[3].vel.z = 0.0f;
+    jetSki->collisionProbesMaybe[2].vel.x = jetSki->collisionProbesMaybe[2].vel.y = jetSki->collisionProbesMaybe[2].vel.z = 0.0f;
+    jetSki->collisionProbesMaybe[1].vel.x = jetSki->collisionProbesMaybe[1].vel.y = jetSki->collisionProbesMaybe[1].vel.z = 0.0f;
+    jetSki->collisionProbesMaybe[0].vel.x = jetSki->collisionProbesMaybe[0].vel.y = jetSki->collisionProbesMaybe[0].vel.z = 0.0f;
     jetSki->anim = ANIM_REGULAR;
     ResetRiderPoseStateMaybe(racer);
     jetSki->stuntHoldBonusCount = 0;
