@@ -6,21 +6,16 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-73 functions: 1 open, 14 improved, 58 stuck, 0 data-blocked.
+73 functions: 1 open, 13 improved, 59 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| waveBG | WaveBGSimulateRippleGrid | 30 | regs |  | 0x7DC | 5 | 2026-12-04 | stuck |  | registers only (row pass); PAD_STACK(8) unexplained |
-| wrReplay | UpdateCameraMode13 | 183 | struct | 44 | 0x92C | 5 | 2026-12-04 | stuck |  | pos/cur weight trees same before CSE, orig reuses only u*u, 3s, b2, b3; cause in Mode13, not GetCubicBezier |
-| wave | WavePatchInit | 77 | regs |  | 0x948 | 5 | 2026-12-04 | stuck |  | registers only; no new idea |
-| wave | UpdateWaveZones | 33 | struct | 2 | 0xA8C | 6 | 2026-12-04 | improved |  | registers: preheader andc sched pick, column and row loops |
 | wrGroundTracks | UpdateJetSkiGroundTracks | 129 | struct | 2 | 0xB08 | 6 | 2026-12-04 | improved |  | frame right; registers only + test 8's li/addi zero copies (mixed if/ternary tests kept for the frame) |
 | wrRaceLogic | UpdatePlayerStuntModeProgress | 39 | struct | 3 | 0x152C | 6 | 2026-12-04 | improved |  | registers; extsh on bonus arg, sqrtf slot one word low; PAD_STACK(16) after inline removed |
-| wave | WaveGenInit | 96 | struct | 4 | 0x139C | 6 | 2026-12-03 | improved |  | registers only, first-loop scheduling (corner args inline) |
 | wrAnimData | BuildHoldOnPose | 246 | struct | 12 | 0x2048 | 6 | 2026-12-03 | improved |  | fwd fmr + right-leg lenSq fmr + upDir.z reload + mx/sx sched tie + anim r25/r26; float regs |
 | wrCollision | CheckCollisionWithBreakables | 19 | regs |  | 0xC2C | 6 | 2026-12-04 | improved |  | registers only (kind 4 px/py/pz/dist rotation); 19 masked, 0 with registers masked |
+| waveBG | WaveBGSimulateRippleGrid | 27 | regs |  | 0x7DC | 6 | 2026-12-04 | improved |  | registers only (row pass): row offset/inner count/counter rotation; i/j counters 30 to 27; PAD_STACK(8) unexplained |
 | wrEffects | UpdateJetSkiSprayParticles | 64 | struct | 27 | 0x1D10 | 6 | 2026-12-03 | improved |  | registers + preheader hoist order; screen box structure right |
-| waveBG | WaveBGUpdateLoadingScreen | 44 | regs |  | 0x72C | 6 | 2026-12-04 | improved |  | registers only: (void)x dead read keeps ring x (104 to 44); clamp temps and dy left |
 | wave | UpdateJetSkiWake | 143 | regs |  | 0x1254 | 6 | 2026-12-04 | improved |  | registers only (0 masked); border loops written differently, counters from score |
 | wave | WavePatch_ComputeNormals | 65 | struct | 1 | 0x18C | 6 | 2026-12-04 | stuck |  | registers only; colouring graph differs |
 | waveDraw | AddWaterClipTevStages | 25 | struct | 1 | 0x1D4 | 6 | 2026-12-04 | stuck |  | registers only: original zero-extends stage at entry (clrlwi r31) where ours copies it |
@@ -72,14 +67,19 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrCamera | UpdateCameraInputAndTargets | 33 | struct | 17 | 0x650 | 6 | 2026-12-04 | stuck |  | orig doesn't IR-CSE &CamYFollowCurves[p][c] across test/low/curve; backend VN shares the base |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeIn | 28 | struct | 21 | 0xA14 | 6 | 2026-12-04 | stuck | day-table-fades | preheader: spill-round colouring (address vs x reloads), first-pass graph differs |
 | wrRiderStuntPose | BuildStandingPose | 152 | struct | 33 | 0x86C | 6 | 2026-12-03 | stuck |  | registers only; frame pad explained (Vec pelvis + numTracks); track needs numbering between animFrame webs and CSE temps |
+| wrReplay | UpdateCameraMode13 | 183 | struct | 44 | 0x92C | 6 | 2026-12-04 | stuck |  | weights CSE: a helper with caller's u matches (fakematch); next needs later web |
 | wrMain | main | 60 | struct | 56 | 0x600 | 6 | 2026-12-04 | stuck |  | NextGameState reload needs an IR kill (call or store through a pointer) with no natural spelling; rest is dtk relocations |
+| wave | WavePatchInit | 77 | regs |  | 0x948 | 6 | 2026-12-04 | stuck |  | registers only; message colour order |
 | waveDraw | WavePatch_ComputeRefractionTexCoordsAndTangents | 96 | struct | 69 | 0x9DC | 7 | 2026-12-03 | open |  | setup after sinf: viewport load on critical path; halfW block regs only; loop tie |
+| wave | WaveGenInit | 91 | struct | 1 | 0x139C | 7 | 2026-12-04 | improved |  | registers only (1 masked: extsh.); first-loop zone/gridPadding swap, cellSize CSE lead |
 | wrEffects | UpdateJetSkiNozzleJet | 108 | struct | 6 | 0x8A0 | 7 | 2026-12-03 | improved |  | volatile FPRs in widening, PAD_STACK(0x14) |
 | wave | BuildWavePatchGrid | 180 | struct | 46 | 0xA20 | 7 | 2026-12-03 | improved |  | scheduling only: setup tie startX/z, first vertex loads, z+=64 vs row++; frame matches |
 | wrRaceLogic | UpdatePlayerRaceProgress | 401 | struct | 47 | 0x1700 | 7 | 2026-12-04 | improved |  | crossing fraction/side products with dx/dz offsets (optimizecomm); frame 0x50 short + registers |
 | wrRiderPose | BuildRegularPose | 244 | struct | 52 | 0x319C | 7 | 2026-12-03 | improved |  | frame right; colouring drives sched after bob call and hips, 52 masked |
 | wrRiderStuntPose | BuildHandstandPose | 301 | struct | 71 | 0xFCC | 7 | 2026-12-03 | improved |  | elbow-block scheduling and jetSki/handstand/animData/nextFrame regs left |
+| wave | UpdateWaveZones | 33 | struct | 2 | 0xA8C | 7 | 2026-12-04 | stuck |  | registers: preheader andc sched pick, column and row loops |
 | wrAudioVisualizer | AudioVisualizerDrawTexturedQuad | 6 | regs |  | 0x35C | 7 | 2026-12-04 | stuck |  | registers only: setup loads r17-r19 rotate; no declaration placement helps |
 | wrResult | RaceResultsScreenInit | 26 | struct | 10 | 0x680 | 7 | 2026-12-04 | stuck |  | [3u] plus a cast gives 13 (4 masked); r28 means the original graph had extra neighbours |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 28 | struct | 21 | 0xA3C | 7 | 2026-12-04 | stuck | day-table-fades | same preheader colouring as FadeIn |
+| waveBG | WaveBGUpdateLoadingScreen | 44 | regs |  | 0x72C | 7 | 2026-12-04 | stuck |  | registers only: clamp temps, dy and ring angle |
 | waveDraw | WavePatch_ComputeWaterReflectionTexCoords | 93 | struct | 71 | 0x4EC | 7 | 2026-12-03 | stuck |  | setup: window-index lha loses a height tie (needs a coalesced dependent); loop float regs |
