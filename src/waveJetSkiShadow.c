@@ -73,6 +73,9 @@ static f32 JetSkiShadowIndTexMtxPerCourse[10][2][3] = {
 // length (with distSq in or out of them) made it worse.
 // The frame is the only evidence for hit and d as Vec (the 0x18 bytes between view and up) and for px and
 // pz (the 8 bytes above m, which they keep because they are propagated away).
+// The j loop hoists the two top-level constant trees of the inner loop's preheader, (16 + 1) + -1 and 16 - 8
+// (IroLoop.c's invariant pass); it would share one temp only for two structurally identical trees, so no
+// spelling of the same inner loop drops one. mwcc_whatif.py found no single decision whose reversal gets closer.
 void DrawJetSkiShadow(s32 window, GXTexObj* tex, Vec* top, Vec* pos, BOOL full, f32 height) {
     WavePatch* patch;
     f32 t;
