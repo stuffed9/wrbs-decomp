@@ -1637,6 +1637,10 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
 // The frontend turns `x + y + z` into `z + (x + y)`, so the z term (direction, then point) is generated first;
 // all six term orders, both groupings and both factor orders give either that tree or 60 to 86 lines, and
 // `HULL_DOT(...) < 0.0f` (68), negated subtractions (56 to 62) and a dot minus a dot (515) are worse.
+// mwcc_sched and mwcc_whatif agree: a pure tie, no CSE or other decision differs. The final `fadds` takes the z term
+// as its left operand, as ours, and emit_binary_fpr_instruction generates the left operand first, so the original's
+// dir.x was generated before the z term by something outside this tree. Also tried: a `Vec pos` copy (216), `+ 0.0f`
+// and a cast on the z term (no change), one term subtracted (26, 98).
 void ReseedHullIfMisoriented(s32 racer) {
     JetSki* jetSki = &JetSkis[racer];
     HullPoint* p = jetSki->hullPoints;
@@ -2017,6 +2021,10 @@ static inline Buoy* GetStartFinishBuoy(void) {
 // is far off (110 to 122). `buoy = RacingLineLap1BuoyArray; buoy += StartFinishBuoyIndex;` with MTXLookAt2's
 // fields read through `GetStartFinishBuoy()` matches the end, but `buoy` then takes r6 in the podium branch
 // (7 lines).
+// emit_add selects a global's address lazily and puts it in a register only after the index, so the original's
+// base was already a value (a variable or a CSE). The reload of 0x90 and 0x94 for MTXLookAt2 comes from the inline:
+// the x and z lines read its temp and MTXLookAt2 reads `buoy`, which CSE doesn't see as the same base. An inline
+// with the array as a parameter is propagated back (no change); with base and index in locals of their own, 53.
 void GetJetSkiStartMatrix(s32 racer, Mtx m) {
     Buoy* buoy;
     f32 side;

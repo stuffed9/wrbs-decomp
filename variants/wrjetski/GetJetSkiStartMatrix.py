@@ -247,7 +247,44 @@ VARIANTS = {'buoy += idx': [('    buoy = GetStartFinishBuoy();\n',
                           ('    buoy = GetStartFinishBuoy();\n',
                            '    buoys = RacingLineLap1BuoyArray;\n'
                            '    grid = StartFinishBuoyIndex;\n'
-                           '    buoy = &buoys[grid];\n')]}
+                           '    buoy = &buoys[grid];\n')],
+ 'inline array param': [('static inline Buoy* GetStartFinishBuoy(void) {\n'
+                         '    return &RacingLineLap1BuoyArray[StartFinishBuoyIndex];\n'
+                         '}\n',
+                         'static inline Buoy* GetBuoy(Buoy* buoys, s32 i) {\n    return &buoys[i];\n}\n'),
+                        ('    buoy = GetStartFinishBuoy();\n',
+                         '    buoy = GetBuoy(RacingLineLap1BuoyArray, StartFinishBuoyIndex);\n')],
+ 'inline array param only': [('static inline Buoy* GetStartFinishBuoy(void) {\n'
+                              '    return &RacingLineLap1BuoyArray[StartFinishBuoyIndex];\n'
+                              '}\n',
+                              'static inline Buoy* GetStartFinishBuoy(Buoy* buoys) {\n'
+                              '    return &buoys[StartFinishBuoyIndex];\n'
+                              '}\n'),
+                             ('    buoy = GetStartFinishBuoy();\n',
+                              '    buoy = GetStartFinishBuoy(RacingLineLap1BuoyArray);\n')],
+ 'inline array param plus': [('static inline Buoy* GetStartFinishBuoy(void) {\n'
+                              '    return &RacingLineLap1BuoyArray[StartFinishBuoyIndex];\n'
+                              '}\n',
+                              'static inline Buoy* GetStartFinishBuoy(Buoy* buoys) {\n'
+                              '    return buoys + StartFinishBuoyIndex;\n'
+                              '}\n'),
+                             ('    buoy = GetStartFinishBuoy();\n',
+                              '    buoy = GetStartFinishBuoy(RacingLineLap1BuoyArray);\n')],
+ 'inline base local plus': [('static inline Buoy* GetStartFinishBuoy(void) {\n'
+                             '    return &RacingLineLap1BuoyArray[StartFinishBuoyIndex];\n'
+                             '}\n',
+                             'static inline Buoy* GetStartFinishBuoy(void) {\n'
+                             '    Buoy* buoys = RacingLineLap1BuoyArray;\n'
+                             '    return buoys + StartFinishBuoyIndex;\n'
+                             '}\n')],
+ 'inline base local, idx local': [('static inline Buoy* GetStartFinishBuoy(void) {\n'
+                                   '    return &RacingLineLap1BuoyArray[StartFinishBuoyIndex];\n'
+                                   '}\n',
+                                   'static inline Buoy* GetStartFinishBuoy(void) {\n'
+                                   '    Buoy* buoys = RacingLineLap1BuoyArray;\n'
+                                   '    s32 i = StartFinishBuoyIndex;\n'
+                                   '    return &buoys[i];\n'
+                                   '}\n')]}
 
 TRIED = {'buoy += idx': "2026-12-04: 22/7 against the source's 5/0; seeded from an earlier agent's scratch file",
  'buoy = &buoy[idx]': "2026-12-04: 22/7 against the source's 5/0; seeded from an earlier agent's scratch file",
@@ -268,4 +305,9 @@ TRIED = {'buoy += idx': "2026-12-04: 22/7 against the source's 5/0; seeded from 
  'buoys at 6': "2026-12-04: 73/52 against the source's 5/0; seeded from an earlier agent's scratch file",
  'buoys at 6, idx grid': "2026-12-04: 73/52 against the source's 5/0; seeded from an earlier agent's scratch file",
  'buoys at 7': "2026-12-04: 73/52 against the source's 5/0; seeded from an earlier agent's scratch file",
- 'buoys at 7, idx grid': "2026-12-04: 73/52 against the source's 5/0; seeded from an earlier agent's scratch file"}
+ 'buoys at 7, idx grid': "2026-12-04: 73/52 against the source's 5/0; seeded from an earlier agent's scratch file",
+ 'inline array param': "2026-12-04: 53/46 against the source's 5/0",
+ 'inline array param only': "2026-12-04: 5/0 against the source's 5/0",
+ 'inline array param plus': "2026-12-04: 5/0 against the source's 5/0",
+ 'inline base local plus': "2026-12-04: 53/46 against the source's 5/0",
+ 'inline base local, idx local': "2026-12-04: 53/48 against the source's 5/0"}
