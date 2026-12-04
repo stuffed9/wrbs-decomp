@@ -518,7 +518,7 @@ config.libs = [
             Object(NonMatching, "wrSetCourse.c"),
             Object(Matching, "wrRace.c"),
             Object(NonMatching, "wrCourse.c"),
-            Object(NonMatching, "wrCourseCull.c"),
+            Object(Matching, "wrCourseCull.c"),
             Object(NonMatching, "wrCollision.c"),
             Object(NonMatching, "image.c"),
             Object(Matching, "wrGuiDrawText.c"),
