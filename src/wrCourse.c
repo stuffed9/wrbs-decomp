@@ -715,32 +715,14 @@ static QuadDisplayList SpriteQuadDLs[2] = {
     { SpriteQuadDL1, 0x40 },
 };
 
-// How much a sprite grows with its distance. fabricated: it gives the slots under the sqrtf slot, which only an
-// inline expanded after the sqrtf can make.
-static inline f32 SpriteGrowFactor(u16 depth, f32 dist2, s32 level) {
-    f32 scale = depth;
-
-    scale *= scale;
-    scale /= dist2;
-    scale *= scale;
-    scale *= scale;
-    scale *= scale;
-    scale *= scale;
-    return 1.0f + level * scale;
+// How much a sprite grows at its level. fabricated: only an inline expanded after the sqrtf can make the slots under
+// the sqrtf slot (the level's and two IR lowering temps); `return 1.0f + level * scale;` makes only the level's.
+static inline f32 SpriteGrowScale(f32 scale, s32 level) {
+    scale = 1.0f + level * scale;
+    return scale;
 }
 
-// TODO: 10 lines left, registers only: dist2 (an IR CSE) is coloured after the scale (the helper's local), so the
-// scale takes f3 and dist2 f4, where the original has dist2 in dx*dx's f3 and the scale in f4. mwcc_explain: the
-// scale numbered among the named locals, or dist2 among the code generation temps, would fix it. The sum computed
-// again in the helper from dx and dz (the IR doesn't merge it, value numbering does) gets every register but the
-// fadds operand order when the compare is written `dz * dz + dx * dx`, 4 lines as `dx * dx + dz * dz`. The scale as a
-// local of DrawSprites (no helper), a reused dx, dz or dist2 for it, dist2 from a LenSqXZ inline, the sum written
-// twice and dz declared first didn't help.
-// `scale *= scale; scale /= dist2;` puts the scale in one register, like the original's f4 (`scale = scale * scale /
-// dist2` also scores 10 but moves it through f2 and f3), but alone it gives 55 lines (w and h lose their registers);
-// the level as the helper's parameter brings them back. The frame then needs 4 bytes less padding (the level's slot and a slot for the caller's scale
-// replace two IR lowering temps).
-// The rest of the padding (0x18 bytes above the arrays, 0x8 between the sqrtf slot and the Vecs) is unexplained.
+// TODO: the frame has 0x18 bytes above the arrays and 0xC between the sqrtf slot and the Vecs that nothing explains.
 void DrawSprites(void) {
     s32 j;
     s32 m;
@@ -767,9 +749,10 @@ void DrawSprites(void) {
     f32 dirX;
     f32 dirZ;
     f32 len;
+    f32 scale;
     f32 w;
     f32 h;
-    PAD_STACK(0x8);
+    PAD_STACK(0xC);
 
     list = SpriteLists[IsDrawingReflection == 0 ? 0 : 1];
     if (list == NULL) {
@@ -884,7 +867,14 @@ void DrawSprites(void) {
             f32 dist2 = dx * dx + dz * dz;
 
             if (dist2 > 1.0f) {
-                f32 scale = SpriteGrowFactor(depths[i], dist2, (e->flags & 0x60) >> 5);
+                scale = depths[i];
+                scale *= scale;
+                scale /= dist2;
+                scale *= scale;
+                scale *= scale;
+                scale *= scale;
+                scale *= scale;
+                scale = SpriteGrowScale(scale, (e->flags & 0x60) >> 5);
 
                 w *= scale;
                 h *= scale;
