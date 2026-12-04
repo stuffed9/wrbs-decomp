@@ -162,6 +162,10 @@ Mtx CurViewMtx;
 // nested switch, < 2, the End store before or inside the if, u32/enum/s16 types for the two globals,
 // defining them in the file, the case body, the if or the test (IsSinglePlayer(), GetNumPlayers())
 // as static inlines, and the four function pointers as a struct.
+// A store through a pointer anywhere in the case before the use (a probe) gives the original's reload
+// (57 lines, 55 masked), so the original's IR saw a kill there; but every store in the case is a
+// direct sda21 store to a separate 4-byte .sbss object (symbols.txt), so no struct can share one with
+// NextGameState. GC/1.0, 1.1 and 1.2.5n compile it the same as 1.2.5.
 void main(void) {
     BootInit();
     WaveRaceHWInit();
