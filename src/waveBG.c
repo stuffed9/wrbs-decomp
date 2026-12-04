@@ -2299,23 +2299,15 @@ void WaveBGDrawVariantB(void) {
     }
 }
 
-// TODO: nonmatching (24 masked wrong lines, 6 with registers masked). The particle loop's first test is cmpwi in
-// the original (ours extsh., so the original compares an int, not the s16 temp), and it tests timer + 0 < 0 once
-// more before t (li r0, 0; add.); the registers of the size computation and of the 0xFF color stores follow.
+// TODO: fakematch, kept to match. The particle loop is written to reproduce the original's code, not as NST
+// would have: the plain loop is `if (timer >= 0 && timer <= duration) { ... }` with the alpha passed straight
+// to GXColor4u8 and particle->size read in GXSetPointSize (24 masked wrong lines, 6 with registers masked).
+// The original tests timer + 0 < 0 a third time (li r0, 0; add.), with a zero the IR could not fold: the one-trip
+// k loop gives it (its counter has a second definition through the back edge until the loop is removed), and the
+// first test as cmpwi. The rest only fixes registers: the tests through particle (set twice), the alpha in fade,
+// and particle->size read into size before frame; each is needed (without them 9 to 38 masked).
 // The progress written out with PAD_STACK(4) gives the original's frame; its division merges with t's (which the
-// original computes twice) unless one reads WaveBGParticles[i] and the other particle-> (with a fabricated
-// SplashParticleProgress inline instead: 22 masked, 10 with registers masked, frame 4 bytes off).
-// Tried: s32 parameters, a SplashParticle* parameter, an s16 timer local or a continue (worse or no change); an s32
-// timer local gains one masked line but leaves the extsh. The `li r0, 0` is not a local zero, nor an inline's
-// zero argument or local: the IR folds all three, and they give extsh. for the test too (95 and 301 in try_variants).
-// Leads (2026-12, not kept, they invent code): the zero survives only as a variable that the IR can't fold: copy
-// propagation skips a read in a loop deeper than the assignment (IroPropagate.c), and constant propagation folds any
-// variable with one reaching definition, so a `k = 0;` before the loop or a reused j folds (and gives extsh.).
-// A one-trip loop's counter has a second definition through the back edge until the loop is removed:
-// `if (WaveBGParticles[i].timer >= 0) for (k = 0; k < 1; k++) { if (timer > duration || timer + k < 0) continue;`
-// keeping PAD_STACK(4) gives the whole structure (cmpwi, li r0, 0, add.): 22 masked, 2 with registers masked; left are
-// the add.'s operand order and timer/duration in r8/r9 swapped (rewrite_search and declaration orders: no fix).
-// A k loop around the whole test (`for (k...) if (timer >= 0 && ... && timer + k >= 0)`) gives 24 masked, 5.
+// original computes twice) unless one reads WaveBGParticles[i] and the other particle->.
 void WaveBGDrawVariantC(void) {
     Mtx scale;
     Mtx rot;
@@ -2330,6 +2322,8 @@ void WaveBGDrawVariantC(void) {
     f32 y;
     f32 arc;
     SplashParticle* particle;
+    s32 k;    // TODO: fakematch, see above
+    s32 size; // TODO: fakematch, see above
     PAD_STACK(4);
 
     GXSetProjection(WaveBGProjMtx, GX_PERSPECTIVE);
@@ -2481,24 +2475,32 @@ void WaveBGDrawVariantC(void) {
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXEnableTexOffsets(GX_TEXCOORD0, GX_FALSE, GX_TRUE);
     for (i = 0; i < 256; i++) {
-        if (WaveBGParticles[i].timer >= 0 && WaveBGParticles[i].timer <= WaveBGParticles[i].duration) {
-            particle = &WaveBGParticles[i];
-            t = 1.0f - (f32)particle->timer / particle->duration;
-            x = 8192.0f * (particle->x0 * (1.0f - t) + particle->x1 * t) / 640.0f;
-            y = 6144.0f * (particle->y0 * (1.0f - t) + particle->y1 * t) / 480.0f;
-            if (particle->timer < 0) {
-                arc = 1.0f;
-            } else {
-                arc = 1.0f - (f32)WaveBGParticles[i].timer / WaveBGParticles[i].duration;
+        particle = &WaveBGParticles[i];
+        if (particle->timer >= 0) {
+            for (k = 0; k < 1; k++) {
+                if (particle->timer > particle->duration || particle->timer + k < 0) {
+                    continue;
+                }
+                particle = &WaveBGParticles[i];
+                t = 1.0f - (f32)particle->timer / particle->duration;
+                x = 8192.0f * (particle->x0 * (1.0f - t) + particle->x1 * t) / 640.0f;
+                y = 6144.0f * (particle->y0 * (1.0f - t) + particle->y1 * t) / 480.0f;
+                if (particle->timer < 0) {
+                    arc = 1.0f;
+                } else {
+                    arc = 1.0f - (f32)WaveBGParticles[i].timer / WaveBGParticles[i].duration;
+                }
+                arc = 2.0f * arc - 1.0f;
+                arc = 1.0f - arc * arc;
+                size = particle->size;
+                frame = ((particle->duration - particle->timer) * 4) / particle->duration;
+                GXSetPointSize((s32)(24.0f + arc * (size * 6)), GX_TO_HALF);
+                GXBegin(GX_POINTS, GX_VTXFMT0, 1);
+                GXPosition3s16(x, 0, y);
+                fade = 128.0f + 127.0f * arc;
+                GXColor4u8(0xFF, 0xFF, 0xFF, fade);
+                GXTexCoord2u8(frame & 1, frame >> 1);
             }
-            arc = 2.0f * arc - 1.0f;
-            arc = 1.0f - arc * arc;
-            frame = ((particle->duration - particle->timer) * 4) / particle->duration;
-            GXSetPointSize((s32)(24.0f + arc * (particle->size * 6)), GX_TO_HALF);
-            GXBegin(GX_POINTS, GX_VTXFMT0, 1);
-            GXPosition3s16(x, 0, y);
-            GXColor4u8(0xFF, 0xFF, 0xFF, 128.0f + 127.0f * arc);
-            GXTexCoord2u8(frame & 1, frame >> 1);
         }
     }
     GXEnableTexOffsets(GX_TEXCOORD0, GX_FALSE, GX_FALSE);

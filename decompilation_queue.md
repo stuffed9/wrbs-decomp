@@ -6,7 +6,7 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-84 functions: 0 open, 17 improved, 67 stuck, 0 data-blocked.
+83 functions: 0 open, 17 improved, 66 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -79,7 +79,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrjetskidraw | UpdateJetSkiLodsAndViewMatrices | 5 | struct | 5 | 0xA0C | 6 | 2026-12-04 | stuck |  | frame layout only; block-scope m/t don't move slots |
 | wrAnim | PinLeftFootToPoseAtLowSpeedMaybe | 6 | regs |  | 0x114 | 6 | 2026-12-04 | stuck |  | registers only: x/y f7/f8, CSE temp creation order |
 | binView | SetAnimatedMaterialTextures | 12 | struct | 6 | 0x5A0 | 6 | 2026-12-03 | stuck |  | lhzx comes from the backend, not the IR; add in saved regs unexplained |
-| waveBG | WaveBGDrawVariantC | 24 | struct | 6 | 0xECC | 6 | 2026-12-04 | stuck |  | extsh. vs cmpwi, missing timer+0<0 test; one-trip k loop gets 22/2 but invents code |
 | wrStream | AdpDecodeStereo | 7 | regs |  | 0x178 | 6 | 2026-12-04 | stuck |  | registers only; orig keeps header byte in an unpropagated s8 local (whatif), no natural spelling |
 | wrRaceLogic | UpdateRaceLogic | 232 | struct | 7 | 0x13C8 | 6 | 2026-12-04 | stuck |  | registers only, pool base r31 |
 | waveBG | WaveBG_AddRippleFromTexture | 8 | regs |  | 0x210 | 6 | 2026-12-04 | stuck |  | registers only: gx and the texel row swap r10/r11 |
