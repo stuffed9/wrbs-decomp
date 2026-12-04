@@ -142,12 +142,13 @@ When the user asks for another agent on a free worktree, go back to step 1.3 and
 After the last merge:
 
 1. `tools/decomp_queue.py refresh`: it removes the functions that match now; mention them.
+   Delete the ledger file of each with `git rm variants/<unit>/<function>.py` (if it has one): a matched function's tried spellings have no further use.
 2. Record every other function that was tried, by you or an agent, with the agent's status and note.
    Write the commands to a script in `build/scratchpad/` and run it, one `record` per function, with `UNIT:FUNCTION` names:
    `tools/decomp_queue.py record improved wrStatus:UpdateHeadIconGridAnim --note "see TODO"`.
    A function whose count went up from a change kept under "The count is a guide" is `improved` with a note saying what it fixed; one that got worse with no idea left is `stuck`.
    When an agent says that a group's functions don't share a cause, take them out of it with `--group ""`; when it found a rule that applies to other queued functions, add those to the group and set them `open` with `--no-attempt`.
-3. `tools/decomp_queue.py refresh` once more, then commit `decompilation_queue.md` alone: `Queue session: <k> agents in parallel worktrees`, listing the groups, causes, large functions and batches and the counts of matched, improved and stuck.
+3. `tools/decomp_queue.py refresh` once more, then commit `decompilation_queue.md` and the deleted ledger files alone: `Queue session: <k> agents in parallel worktrees`, listing the groups, causes, large functions and batches and the counts of matched, improved and stuck.
 
 ## 6. Summarize the session for the user
 
