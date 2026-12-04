@@ -1724,7 +1724,7 @@ void CreateCardSaveFile(void) {
 
 void VerifyAndRepairCardSaveFile(void) {
     s32 result;
-    s32 i;
+    s32 i; // TODO reused variable, but I couldn't find a better spelling
     s32 fileNo;
     s32 checksum;
     CARDStat stat;
