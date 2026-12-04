@@ -30,6 +30,9 @@ Sections, in the order to try them:
   Seen here: `CourseSelectDifficultyState* state = &CourseSelectStates[RecordsDifficulty];` (RecordsDrawCourseTitle).
 - **The pool base in a lower register than the original's `r31` in a loop body: compute the pointer from it first.**
   Seen here: `cell = &OceanSim.grid[...];` moved above `amp = ...; rng = ...;` (whose operands come from base + 0x10000) gave the base `r31`, though the asm computes the address after them (InitOceanWaves).
+- **An address formed from the pool base in its last use takes the base's `r31`, where the original gives `r31` to a later value (a loop's `lis 0x4330`).**
+  `mwcc_explain.py`'s graph edits can show that every register follows if the base stays live past that address, so the original's code used the base once more there before register allocation.
+  Seen here, not solved: DrawTurboHUD's `&TurboPipsShown[player]`; recomputing it for the clamp's store gives every register but one extra `add` (its `TODO`).
 - **A constant stored twice gets the lower register when its first store is later in the source**, and the order of such stores picks the registers of all the constants.
   Seen here: the "back to the menu" transition matched only as `B = 12; C = 0x60000000; A = 4; D = 4;` although the asm stores `A` first (SaveGhostScreenUpdate and two others); try_variants over all orders is the quickest way.
 - **Two values computed from one variable in swapped volatile registers (`addi r0, rJ, 1; slwi r4, rJ, 4` against ours `addi r4; slwi r0`): the one in the lower register comes later in the source.**

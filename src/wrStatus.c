@@ -819,8 +819,10 @@ static s32 StepToward(s32 target, s32 cur, f32 speed) {
 // Draws the turbo meter of player `player`: the gauge, one pip per 15 points of meter that the shown value has
 // (moving 7 points per frame toward the real one), and the "TURBO" sign, which blinks while the turbo is on.
 // TODO: registers only (17 lines): `player` is in r28 in the original (r29 here), and the loop's 0x4330 constant
-// shares r31 with the pool base where ours gives r31 to `&TurboPipsShown[player]`. The same code with
-// DrawTurboMultiplayerHUD's colouring matches there; rewrite_search found nothing.
+// shares r31 with the pool base where ours gives r31 to `&TurboPipsShown[player]`. mwcc_explain: every register
+// follows if the pool base is still live where `&TurboPipsShown[player]` is formed (line 836), and mwcc_whatif gets
+// them by recomputing that address for the clamp's store, at the cost of an extra add that the original doesn't
+// have. No scheduler pick, pointer local, loop or clamp spelling did it (see the ledger); rewrite_search found nothing.
 void DrawTurboHUD(s32 player) {
     static u16 signAlphaFalling = TRUE;
     static u16 signAlpha = 255;
