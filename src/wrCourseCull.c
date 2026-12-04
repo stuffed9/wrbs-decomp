@@ -186,26 +186,14 @@ s16 CheckCullGridCellMaybe(s32 x, s32 z, u8 level) {
     return 0;
 }
 
-// TODO: 6 wrong lines: ours computes minX and minZ in f3/f4 and copies them to f9/f10 with `fmr`. mwcc_whatif.py:
-// the IR optimizer propagates minX's and minZ's expressions into maxX and maxZ (each is read once in the block),
-// and with both propagations reversed the function matches. The 0x30 bytes of frame are unexplained.
-// Tried: `Vec min, max` locals (kept on the stack, 62-78 lines), `f32` arrays for the bounds (62-78), subtracting
-// the 64 after computing max (27), `minX -= 64.0f` as its own statement (8, the base goes straight into f9),
-// locals for the cell's corner (26), an inline returning it (27), one writing the bounds through pointers (same),
-// a dead `sizeX = maxX - minX` (no change), rewrite_search (nothing), maxX before maxZ or each max after its min,
-// `maxX = minX + 2048.0f; maxX += 128.0f;`, minX and minZ declared first (all worse).
-// A second read of minX anywhere in the first block (up to `if (useObjectBounds != 0)`) would block the propagation,
-// but a dead one doesn't (`nx = maxX - minX` changed nothing): the IR optimizer runs two passes, the dead read keeps
-// the first from propagating, its UseDef deletes the read, and the second pass propagates. The original's block 1
-// has no other read of minX, so the second read would have to vanish after the second pass (only invented code does).
-// Also tried: the max written out in full (CSE gives the same copy), `maxX = minX; maxX += ...`, X and Z statements
-// interleaved (14), `Plane p = *plane` (58+), the AABB3 bounds with the plane fields read directly (57),
-// `maxX = (minX = ...) + ...` as a diagnosis (no copies, 18 lines of registers). `minX = <corner>; minX -= 64.0f;`
-// interleaved with Z gives 4 lines, registers only, but puts the corner in minX's register where the original has a temp.
-// The copies go when the bounds are temps: `AABB3 bounds` (its members are scalarized into temps) removes them and
-// fills 0x18 of the frame, but colours the minimums before nz, nx, d (36 lines; the colouring wants maxX, maxZ, then
-// nz, nx, d, then the minimums, so nz, nx, d would have to be temps made between them). The plane loop as an inline
-// with nz, nx, d as its locals gives the minimums f9/f10 but moves maxX/maxZ (47 lines at best, frame 0x58).
+// The inverse of IS_IN_VISIBLE_CELL: the world coordinate of a cell's low edge.
+#define CELL_EDGE(c, center) ((center) + (((c) - 16) << 11))
+#define CELL_MARGIN 64.0f
+
+// TODO: the minimum's margin as its own statement is what keeps minX and minZ out of maxX and maxZ (the IR optimizer
+// propagates an expression read once in its block): with `minX = CELL_EDGE(...) - CELL_MARGIN;` there are 6 wrong
+// lines (two `fmr`). Found by combining two spellings that were each tried alone (variant_ledger.py). The 0x30
+// bytes of frame are unexplained.
 s32 IsCullCellInFrustum(s32 player, s32 x, s32 z, s32 useObjectBounds) {
     f32 maxX;
     f32 maxZ;
@@ -219,10 +207,12 @@ s32 IsCullCellInFrustum(s32 player, s32 x, s32 z, s32 useObjectBounds) {
     s32 c;
     PAD_STACK(0x30);
 
-    minX = CourseCenterXZ + ((x - 16) << 11) - 64.0f;
-    minZ = CourseCenterZ + ((z - 16) << 11) - 64.0f;
-    maxX = minX + 2048.0f + 128.0f;
-    maxZ = minZ + 2048.0f + 128.0f;
+    minX = CELL_EDGE(x, CourseCenterXZ);
+    minX -= CELL_MARGIN;
+    minZ = CELL_EDGE(z, CourseCenterZ);
+    minZ -= CELL_MARGIN;
+    maxX = CELL_EDGE(x, CourseCenterXZ) - CELL_MARGIN + 2048.0f + 2 * CELL_MARGIN;
+    maxZ = CELL_EDGE(z, CourseCenterZ) - CELL_MARGIN + 2048.0f + 2 * CELL_MARGIN;
     if (useObjectBounds != 0) {
         s32 idx = CourseSpatialGrid[0][x + (z << 5)];
 
