@@ -560,11 +560,13 @@ s32 BuildBulletPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
 // TODO: nonmatching, 5 wrong lines: dx and e.x swap f28 and f31 (writing `k * dx` for e.x alone matches, but
 // not for e.y and e.z); the order of the float declarations, a Vec for dx/dy/dz and PSVECAdd for newEnd didn't help,
 // nor f32 ex/ey/ez, e.x as a later web of swing, bend, t or len, nor computing e and newEnd per component.
-// The IR optimizer propagates e.x and makes the temps of dx and e.x in its first pass, and those of y and z in
-// its second (newDir.y/z go through pointer temps); the colouring wants e.x's temp numbered before dx's.
+// The IR optimizer's first pass makes the CSE temps of dx, dy, dz and e.x, in that order, and its second those
+// of e.y and e.z; replaying the colouring, the original's numbers are those of e.x's temp made right after dy's
+// and dx's after e.y's, as if dx's CSE came only in the second pass.
 // Also no help: a Vec d declared last with PAD_STACK(4) (same frame, same 5 lines), a newMid Vec, scaling newDir
 // by len in place, the operand orders of e and newEnd, interleaving the e/newEnd/mid/end statements, the if as
-// a block instead of the early return.
+// a block instead of the early return, nor any of the 1296 legal orders of the dx..newEnd.z statements
+// (try_variants --permute-block), nor len inlined, `dx * k`, `len * newDir.x`, or k in one statement.
 void BendLegForLeanMaybe(JetSki* jetSki, BoneFrame* root, BoneFrame* mid, BoneFrame* end, f32 bend, f32 t) {
     Vec newEnd;
     Vec toEnd;
@@ -632,6 +634,12 @@ void BendLegForLeanMaybe(JetSki* jetSki, BoneFrame* root, BoneFrame* mid, BoneFr
 // Nor did weight computed earlier (after t, used by the first LerpBoneFrame or not), or moveZ/lenSqA declared
 // last; replaying the colouring with lean numbered just below moveZ fixes lean and moveZ but moves lenSqA and
 // lenSqB (9 to 8 wrong float registers).
+// The annealing search's solutions all number lenSqB, moveZ, the arms' lenSqA and the second moveZ below lean,
+// which no local can be: with the parameter renamed and `f32 lean = leanArg;` declared just before moveZ, lean
+// and moveZ take their registers and the entry fmr its place (68 to 47, 45 with lenSqB declared before lenSqA),
+// so the original's lean is coloured like a local numbered between moveX and moveZ; but a plain copy of a
+// parameter is a fakematch, and a cast from another type would add an instruction (frsp for a double).
+// Replaying lean kept to a third simplify pass with moveZ numbered below lenSqB leaves 6 of 9 float registers.
 void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 eventFrame, f32 lean) {
     f32 dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;
     f32 dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;
