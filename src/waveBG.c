@@ -2299,31 +2299,20 @@ void WaveBGDrawVariantB(void) {
     }
 }
 
-// A splash drop's progress from 0 to 1 over its life.
-// fabricated
-static inline f32 SplashParticleProgress(s16 timer, s16 duration) {
-    if (timer < 0) {
-        return 1.0f;
-    }
-    return 1.0f - (f32)timer / duration;
-}
-
-// TODO: nonmatching (22 masked wrong lines). The particle loop's first test is cmpwi in the original (ours extsh.,
-// so the original compares an int, not the s16 temp), and it tests timer + 0 < 0 once more before t (li r0, 0;
-// add.); the registers of the frame and size computations and of the 0xFF color stores follow from that.
-// The argument copies of the two GXSetTevColor calls sit 4 bytes lower in the original: it has no slots for
-// SplashParticleProgress's parameters below them and 4 more bytes above them. Writing the progress out in the
-// loop with PAD_STACK(4) fixes the frame but merges its division with t's, which the original computes twice.
+// TODO: nonmatching (24 masked wrong lines, 6 with registers masked). The particle loop's first test is cmpwi in
+// the original (ours extsh., so the original compares an int, not the s16 temp), and it tests timer + 0 < 0 once
+// more before t (li r0, 0; add.); the registers of the size computation and of the 0xFF color stores follow.
+// The progress written out with PAD_STACK(4) gives the original's frame; its division merges with t's (which the
+// original computes twice) unless one reads WaveBGParticles[i] and the other particle-> (with a fabricated
+// SplashParticleProgress inline instead: 22 masked, 10 with registers masked, frame 4 bytes off).
 // Tried: s32 parameters, a SplashParticle* parameter, an s16 timer local or a continue (worse or no change); an s32
 // timer local gains one masked line but leaves the extsh. The `li r0, 0` is not a local zero, nor an inline's
 // zero argument or local: the IR folds all three, and they give extsh. for the test too (95 and 301 in try_variants).
-// Leads (2026-12, none kept, all invent code): a zero is left unfolded only when it is read in a loop deeper than its
+// Leads (2026-12, not kept, they invent code): a zero is left unfolded only when it is read in a loop deeper than its
 // assignment. `if (timer >= 0) { for (k = 0; k < 1; k++) { if (timer > duration || timer + k < 0) continue; ...`
-// gives the cmpwi, the `li r0, 0` in the duration test's block and the add. (19 masked, frame still off).
-// A local that propagation empties keeps a 4-byte slot where the original has its extra one: `k = 0;` before the
-// loop with `&& timer + k >= 0` (folded there) and the progress written out gives the original's frame without
-// PAD_STACK (23 masked, 5 with registers masked too). Written out, arc's division doesn't merge with t's when one
-// reads WaveBGParticles[i] and the other particle->.
+// gives the cmpwi, the `li r0, 0` in the duration test's block and the add. (19 masked).
+// A dead `k = 0;` before the loop, tested as `&& timer + k >= 0`, in place of PAD_STACK gives 23 masked, 5 with
+// registers masked.
 void WaveBGDrawVariantC(void) {
     Mtx scale;
     Mtx rot;
@@ -2338,6 +2327,7 @@ void WaveBGDrawVariantC(void) {
     f32 y;
     f32 arc;
     SplashParticle* particle;
+    PAD_STACK(4);
 
     GXSetProjection(WaveBGProjMtx, GX_PERSPECTIVE);
     GXLoadPosMtxImm(WaveBGViewMtx, GX_PNMTX0);
@@ -2493,7 +2483,12 @@ void WaveBGDrawVariantC(void) {
             t = 1.0f - (f32)particle->timer / particle->duration;
             x = 8192.0f * (particle->x0 * (1.0f - t) + particle->x1 * t) / 640.0f;
             y = 6144.0f * (particle->y0 * (1.0f - t) + particle->y1 * t) / 480.0f;
-            arc = 2.0f * SplashParticleProgress(particle->timer, particle->duration) - 1.0f;
+            if (particle->timer < 0) {
+                arc = 1.0f;
+            } else {
+                arc = 1.0f - (f32)WaveBGParticles[i].timer / WaveBGParticles[i].duration;
+            }
+            arc = 2.0f * arc - 1.0f;
             arc = 1.0f - arc * arc;
             frame = ((particle->duration - particle->timer) * 4) / particle->duration;
             GXSetPointSize((s32)(24.0f + arc * (particle->size * 6)), GX_TO_HALF);
