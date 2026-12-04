@@ -855,6 +855,11 @@ void ExitCurrentMenu(void) {
 // (the tail isn't duplicated: each path branches to one lwzx), other compiler versions.
 // mwcc_whatif: the original doesn't move `weather` into the stunt path's lookup (16 -> 10 wrong lines, registers
 // only); a difficulty local in that path doesn't change it.
+// A dead read of the whole lookup before each return (`MovieFilePathList[c][w][d];`) gives all three lwzx (16 -> 4,
+// only the top register left): the CSE makes the row a register. But it adds 7 IR temps and renumbers the strings
+// (@347 -> @354), and the original's strings are @347, so the original didn't have those extra temps. No effect:
+// a struct per course, `register char**` row, char* (*)[3] local, pointer arithmetic, &row[0], `(void)` dead read.
+// Defining the table in this TU is far worse (94); it is at 0x802C9D6C, outside this TU's .data anyway.
 char* GetCourseMovieFilePath(void) {
     s16 course;
     s16 weather;
@@ -4906,6 +4911,8 @@ void CourseSelectFreeRoamUpdate(void) {
 // TODO: 2 lines left: the original loads the 0.0f for lbl_806917C4 right after THPMovieUpdate, before the A test,
 // and keeps it in f0 to the store. Ours loads it at the store. The IR has a plain float constant there, so the original
 // had something else in that block: a float local is constant-propagated (7 lines), as an f64 too (9).
+// No change (2): a `const f32` or `static const f32` local, `= 0` for `= 0.0f`. mwcc_whatif finds no decision that
+// moves the load (no reversal gets closer), and no other 0.0f is used after THPMovieUpdate for a CSE to hoist.
 // The `kind` pointer is what keeps &GameKind in a register across the joins after MenuMovieStartFadeOut (35 to 7):
 // the multiplayerStunt reads must go through it, the difficulty ones must not (their &GameKind.difficulty is a CSE).
 // `buttons` is assigned after THPMovieUpdate (where the original computes the address) and read only by the inner tests:
