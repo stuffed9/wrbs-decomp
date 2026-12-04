@@ -14,6 +14,7 @@ By hand: `rewrite_search.py` doesn't merge or split counters.
   Seen here: GetWaveHeightAt_SingleZone with `i` counting the players' wake grids too, instead of a `j` (5 wrong lines to 0).
 - **The counter of an earlier loop moves the registers of the counters in later loops**, even when its own register is right.
   Seen here: BuildCourseOutBuoyGrid's first loop counts with `k`, the counter of the innermost grid loop, and with `i` there the grid counters rotated (14 to 0); InitRaceSoundGroups swaps which of `i` and `j` is outer between its loops.
+  Pointers too: UpdateWaveZones's last loop walks the cells with `cur`, the pointer of the loops before it, and with `cell`, the pointer of the wave pattern loop further up, its registers were swapped (45 to 33).
   No declaration order fixes this.
   Why: the later webs of reused variables are made in the order of the variables' first use (register-allocation.md), so the earlier loop's counter decides which variable's later webs come first.
   Seen here: DrawChampionshipRaceEndClassificationHUD's racer loop with a `player` of its own, so that the `x` of the rank loops (first used in `i = x = 0`) comes before `i` and its later web gets the original's register (24 wrong lines to 0, frame and code unchanged).

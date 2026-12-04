@@ -391,25 +391,19 @@ static inline s32 WaveAmpAt(s32 x, s32 z) {
     return *(OceanSim.waveAmpTexData + z * SmthWaveTexWidth + x) & 0xF;
 }
 
-// TODO: registers differ (86 lines, 4 with registers masked): the original has patch in r29, n in r30 and the
-// pooled base in r31, and the crest tint's registers and two of its instructions differ.
-// No declaration order gives patch its register (mwcc_explain.py), and no single graph edit does.
-// mwcc_whatif: the original loads color before the four tint products; `color = patch->colorsCur[i];` moved
-// before `crest = ...` gave 83 lines (4 masked), with no other reason to write it there.
 static void WavePatch_AddOceanHeights(WavePatch* patch) {
     s32 n = patch->gridDim * patch->gridDim;
     s32 i;
-    s32 z;
     s32 x;
+    s32 z;
     s32 fracX;
     s32 cellX;
     s32 cellZ;
     s32 fracZ;
     s32 h;
     s32 crest;
-    u32 color;
-    s32 g;
     s32 r;
+    s32 g;
     s32 b;
     s32 a;
 
@@ -442,21 +436,20 @@ static void WavePatch_AddOceanHeights(WavePatch* patch) {
         }
         h /= (OceanSim.cellSize * OceanSim.cellSize) << 6;
         if (OceanSim.crestTint[3] != 0 && h > 0) {
-            crest = 255 - h * 255 / (OceanSim.amplitude * 3 >> 2);
-            crest = 255 - MAX_ZERO(crest);
-            r = OceanSim.crestTint[0] * crest >> 8;
-            g = OceanSim.crestTint[1] * crest >> 8;
-            b = OceanSim.crestTint[2] * crest >> 8;
-            a = OceanSim.crestTint[3] * crest >> 8;
-            color = patch->colorsCur[i];
-            r = 255 - ((color >> 24) + r);
-            r = 255 - MAX_ZERO(r);
-            g = 255 - (((color >> 16) & 0xFF) + g);
-            g = 255 - MAX_ZERO(g);
-            b = 255 - (((color >> 8) & 0xFF) + b);
-            b = 255 - MAX_ZERO(b);
-            a = 255 - ((color & 0xFF) + a);
-            a = 255 - MAX_ZERO(a);
+            r = patch->colorsCur[i] >> 24;
+            g = (patch->colorsCur[i] >> 16) & 0xFF;
+            b = (patch->colorsCur[i] >> 8) & 0xFF;
+            a = patch->colorsCur[i] & 0xFF;
+            crest = h * 255 / (OceanSim.amplitude * 3 >> 2);
+            crest = CLAMP_MAX(crest, 255);
+            r += OceanSim.crestTint[0] * crest >> 8;
+            g += OceanSim.crestTint[1] * crest >> 8;
+            b += OceanSim.crestTint[2] * crest >> 8;
+            a += OceanSim.crestTint[3] * crest >> 8;
+            r = CLAMP_MAX(r, 255);
+            g = CLAMP_MAX(g, 255);
+            b = CLAMP_MAX(b, 255);
+            a = CLAMP_MAX(a, 255);
             patch->colorsCur[i] = (r << 24) | (g << 16) | (b << 8) | a;
         }
         patch->vertsCur[i].y += CurrentWaterLevel + h;
@@ -625,6 +618,11 @@ static void InitJetSkiWake(void) {
 // 240 lines) but more differences with registers masked; `dot * 1000.0f` changed nothing, and turn before the
 // three stores or `-(1000.0f * dot - 999.0f)` were worse. The first border loop's scheduling follows from its
 // registers: the original's zero is in r11, and ours in r0 makes false dependences on the r0 index temps.
+// Both runs of the scheduler agree with that: before colouring the block is in the original's order (mwcc_sched),
+// and any register but r0 for the zero gives its final order. j as the first border loop's counter does it (left 44
+// to 3, 245 to 219) by sharing the zero with the next loop's `j = 0`, so that loop loses its `li` (not kept);
+// k, i, line, x, z or others as that counter, with any counter in the second border loop, and the stores as eight
+// statements or one chain, don't. Left: why the original's zero interferes with an r0 temp (a value live across it).
 void UpdateJetSkiWake(void) {
     s32 i;
     s32 j;
@@ -1239,13 +1237,16 @@ void WaveGenInit(s32 course, s32 weather) {
     }
 }
 
-// TODO: registers differ (45 lines, 2 with registers masked) in the zone loop's preheader and the three loops after
-// the wave pattern loop. Before colouring, the original schedules the `andc` of lap before the `lis` of JetSkis
-// (maxLap - 1 then stays in its own register): reversing that pick alone leaves 40 lines, all registers of the
-// column, row and damping loops (cell/cur/col's induction value in the column loop, row/cell in the damping loop).
-// mwcc_explain: no declaration order gives those, the graph differs; rewrite_search finds nothing. Tried in the
-// column loop: prev/cur or other pairs for cell/cur, cur set in the loop, cur from cells, both stepped, the steps in
-// the for header (all the same or worse).
+// TODO: registers differ (33 lines, 2 with registers masked) in the zone loop's preheader and the column and row
+// loops. Before colouring, the original schedules the `andc` of lap before the `lis` of JetSkis (maxLap - 1 then
+// stays in its own register): reversing that pick alone leaves 28 lines, all registers of the column and row loops
+// (cell/cur/col's induction value in the column loop, cur and diff in the row loop). mwcc_sched can't tell, as the
+// preheader holds code hoisted out of the zone loop; `lap = maxLap - 1; lap = MAX_ZERO(lap);`, `maxLap--`, an `if`
+// clamp and other declaration orders of lap and maxLap don't move it.
+// mwcc_explain: no declaration order gives the loops' registers, the graph differs; rewrite_search finds nothing.
+// Tried in the column and row loops: every pair of cell/cur/prev and of row/col/i/j, the pattern loop's pointer as
+// cur or prev, cur set in the loop, cur from cells, both stepped, the steps in the for header (all the same or worse).
+// The damping loop's pointer is cur, the variable of the loops before it (cell there: 45 lines instead of 33).
 // `lap + 8` is written in both shifts: a lapBit local scheduled its `addi` elsewhere (163 lines instead of 83).
 // The 4 bytes of PAD_STACK are below vel (83 to 70, r1 offsets only).
 // A wave zone with flag 0x800 waits for a player to cross its trigger line, then runs one wave from it.
@@ -1408,14 +1409,14 @@ void UpdateWaveZones(void) {
                     }
                 }
             }
-            cell = (WaveCell*)zone->cells + zone->paddedGridWidth + 1;
+            cur = (WaveCell*)zone->cells + zone->paddedGridWidth + 1;
             for (row = 1; row < zone->paddedGridHeight - 1; row++) {
                 for (col = 1; col < zone->paddedGridWidth - 1; col++) {
-                    cell->height += (cell->velocity * 0x2AA) >> 10;
-                    cell->velocity -= cell->velocity >> 7;
-                    cell++;
+                    cur->height += (cur->velocity * 0x2AA) >> 10;
+                    cur->velocity -= cur->velocity >> 7;
+                    cur++;
                 }
-                cell += 2;
+                cur += 2;
             }
         }
     }
