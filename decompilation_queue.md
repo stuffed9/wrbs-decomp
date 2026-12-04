@@ -6,7 +6,7 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-87 functions: 0 open, 20 improved, 67 stuck, 0 data-blocked.
+87 functions: 0 open, 21 improved, 66 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -23,6 +23,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wave | WavePatch_AddOceanHeights | 86 | struct | 4 | 0x400 | 5 | 2026-12-02 | improved |  | registers: patch r29, n r30, base r31; crest tint |
 | wrAnim | SolveKneesMaybe | 13 | struct | 4 | 0x5AC | 5 | 2026-12-04 | improved |  | 33 to 13: first block only, lengths loaded in another order; frame right |
 | wrRaceLogic | UpdatePlayerStuntModeProgress | 68 | struct | 4 | 0x152C | 5 | 2026-12-04 | improved |  | registers; fmr in LineCrossFracMs d2 abs, bonus-arg extsh, sqrtf slot |
+| waveBG | WaveBGDrawVariantC | 24 | struct | 6 | 0xECC | 5 | 2026-12-04 | improved |  | progress written out + PAD_STACK(4): frame right, 6 with registers masked; li 0; add. test and extsh. left |
 | wrStream | AdpDecodeStereo | 7 | regs |  | 0x178 | 5 | 2026-12-04 | improved |  | registers only (header byte loaded into the local, not r0 then extsb) |
 | wrCourse | DrawSprites | 10 | regs |  | 0x98C | 5 | 2026-12-04 | improved |  | registers only: dist2 (IR CSE) coloured after the scale chain |
 | wrResult | DrawChampionshipResultsVariant | 20 | regs |  | 0x524 | 5 | 2026-12-01 | improved |  | registers only: two swaps, no declaration order fixes them |
@@ -63,7 +64,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMemCard | VerifyAndRepairCardSaveFile | 46 | struct | 9 | 0xF3C | 5 | 2026-11-30 | stuck |  | registers, extra copy; frame: unrolled loop's i slot |
 | wrResult | RaceResultsScreenInit | 26 | struct | 10 | 0x680 | 5 | 2026-12-03 | stuck |  | [3u] gives 16; r28 (&ChampionshipCareerPoints across a call) unexplained |
 | wrjetskishadow | RenderP1JetSkiShadowTexture | 10 | regs |  | 0x794 | 5 | 2026-12-04 | stuck |  | registers only (r28-r30 rotation in the last draw loop) |
-| waveBG | WaveBGDrawVariantC | 22 | struct | 10 | 0xECC | 5 | 2026-12-04 | stuck |  | li 0; add. third test (unfolded zero in a deeper loop), plus frame |
 | wrReplay | UpdateCameraShotsAndProjection | 12 | regs |  | 0xB18 | 5 | 2026-12-01 | stuck |  | registers only; (int) cast on the window index matches, no natural spelling |
 | wrCollision | InitTerrainCollisionGrid | 15 | struct | 13 | 0x50 | 5 | 2026-12-04 | stuck |  | lis scheduled early; 15 masked, 13 with registers masked |
 | wrRaceSfx | EvalSfxCurve | 13 | regs |  | 0x150 | 5 | 2026-11-30 | stuck |  | see TODO |
