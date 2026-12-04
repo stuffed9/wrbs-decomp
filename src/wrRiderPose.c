@@ -543,12 +543,12 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     slot->bones[BONE_STEERING_COLUMN].dir.y = dotUp * jetSki->upDir.y + dotFwd * jetSki->forwardDir.y;
     slot->bones[BONE_STEERING_COLUMN].dir.z = dotUp * jetSki->upDir.z + dotFwd * jetSki->forwardDir.z;
     VEC3_SET(slot->bones[BONE_STEERING_COLUMN].up, jetSki->upDir);
-    slot->bones[BONE_STEERING_COLUMN].pos.x = jetSki->position.x + jetSki->forwardDir.x * lbl_805A4880[jetSki->character][3].x +
-                            jetSki->upDir.x * lbl_805A4880[jetSki->character][3].z;
-    slot->bones[BONE_STEERING_COLUMN].pos.y = jetSki->position.y + jetSki->forwardDir.y * lbl_805A4880[jetSki->character][3].x +
-                            jetSki->upDir.y * lbl_805A4880[jetSki->character][3].z;
-    slot->bones[BONE_STEERING_COLUMN].pos.z = jetSki->position.z + jetSki->forwardDir.z * lbl_805A4880[jetSki->character][3].x +
-                            jetSki->upDir.z * lbl_805A4880[jetSki->character][3].z;
+    slot->bones[BONE_STEERING_COLUMN].pos.x = jetSki->position.x + jetSki->forwardDir.x * RiderRestOffsets[jetSki->character][3].x +
+                            jetSki->upDir.x * RiderRestOffsets[jetSki->character][3].z;
+    slot->bones[BONE_STEERING_COLUMN].pos.y = jetSki->position.y + jetSki->forwardDir.y * RiderRestOffsets[jetSki->character][3].x +
+                            jetSki->upDir.y * RiderRestOffsets[jetSki->character][3].z;
+    slot->bones[BONE_STEERING_COLUMN].pos.z = jetSki->position.z + jetSki->forwardDir.z * RiderRestOffsets[jetSki->character][3].x +
+                            jetSki->upDir.z * RiderRestOffsets[jetSki->character][3].z;
     OrthonormalizeBoneFrame(&slot->bones[BONE_STEERING_COLUMN]);
     VEC3_SET(slot->bones[BONE_JETSKI].pos, jetSki->position);
     VEC3_SET(slot->bones[BONE_JETSKI].dir, jetSki->forwardDir);

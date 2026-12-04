@@ -2,10 +2,10 @@
 #include <libc/math.h>
 #include <wr/jetski.h>
 #include <wr/rideranim.h>
-#include <wr/wrAnimUnk_80048B34.h>
+#include <wr/wrRiderSkeleton.h>
 
 // Computes the rider's bone lengths and rest offsets from the first animation of its set.
-// TODO: the name of this file is unknown; it holds the code from 0x80048B34 to OrthonormalizeBoneFrame.
+// The file name is a guess.
 
 extern JetSki JetSkis[];
 
@@ -18,7 +18,7 @@ typedef struct RiderBodyParams {
 } RiderBodyParams;
 
 // read by player slot, but the rows look per character (see ../docs/maybe bugs.md)
-const RiderBodyParams lbl_8016DE48[8] = {
+const RiderBodyParams RiderBodyParamTable[8] = {
     { 25.0f, 3.07f, 8.0f, 0.14f, 9.9f },
     { 25.0f, 3.12f, 8.0f, 0.46f, 9.9f },
     { 25.0f, 2.8f, 6.0f, 0.37f, 10.2f },
@@ -28,10 +28,10 @@ const RiderBodyParams lbl_8016DE48[8] = {
     { 25.0f, 2.35f, 6.0f, 0.06f, 10.6f },
     { 25.0f, 3.09f, 6.3f, 0.75f, 10.3f },
 };
-extern f32 lbl_802BCA60[];
+extern f32 RiderLinkSoftness[];
 
 RiderTables RiderSkeletonDims;
-Vec lbl_805A4880[8][4];
+Vec RiderRestOffsets[8][4];
 
 void ComputeRiderSegmentLengths(s32 playerId) {
     JetSki* jetSki;
@@ -55,11 +55,11 @@ void ComputeRiderSegmentLengths(s32 playerId) {
     jetSki = &JetSkis[playerId];
     skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
     anim = RiderAnimSets[skeleton][0];
-    RiderSkeletonDims.dims[skeleton].headFrontLength = lbl_8016DE48[playerId].headFrontLength;
-    RiderSkeletonDims.dims[skeleton].handLength = lbl_8016DE48[playerId].handLength;
-    RiderSkeletonDims.dims[skeleton].footLength = lbl_8016DE48[playerId].footLength;
-    RiderSkeletonDims.dims[skeleton].gripOffset = lbl_8016DE48[playerId].gripOffset;
-    RiderSkeletonDims.dims[skeleton].gripHalfWidth = lbl_8016DE48[playerId].gripHalfWidth;
+    RiderSkeletonDims.dims[skeleton].headFrontLength = RiderBodyParamTable[playerId].headFrontLength;
+    RiderSkeletonDims.dims[skeleton].handLength = RiderBodyParamTable[playerId].handLength;
+    RiderSkeletonDims.dims[skeleton].footLength = RiderBodyParamTable[playerId].footLength;
+    RiderSkeletonDims.dims[skeleton].gripOffset = RiderBodyParamTable[playerId].gripOffset;
+    RiderSkeletonDims.dims[skeleton].gripHalfWidth = RiderBodyParamTable[playerId].gripHalfWidth;
 
     a = anim->tracks[BONE_HEAD]->frames;
     b = anim->tracks[BONE_NECK]->frames;
@@ -154,7 +154,7 @@ void ComputeRiderSegmentLengths(s32 playerId) {
     len = RiderSkeletonDims.dims[skeleton].chestToShoulderLine;
     RiderSkeletonDims.dims[skeleton].chestToShoulder = sqrtf(halfWidth * halfWidth + len * len);
 
-    scale = 0.5f / (1.0f + 19.0f * lbl_802BCA60[jetSki->character]);
+    scale = 0.5f / (1.0f + 19.0f * RiderLinkSoftness[jetSki->character]);
     jetSki->riderLinks[0].restLength = scale * RiderSkeletonDims.dims[skeleton].headFrontLength;
     jetSki->riderLinks[1].restLength = scale * RiderSkeletonDims.dims[skeleton].neckLength;
     jetSki->riderLinks[2].restLength = jetSki->riderLinks[3].restLength = scale * sqrtf(RiderSkeletonDims.dims[skeleton].shoulderLineToNeck * RiderSkeletonDims.dims[skeleton].shoulderLineToNeck + RiderSkeletonDims.dims[skeleton].shoulderHalfWidth * RiderSkeletonDims.dims[skeleton].shoulderHalfWidth);
@@ -177,7 +177,7 @@ void ComputeRiderSegmentLengths(s32 playerId) {
     jetSki->riderLinks[20].restLength = jetSki->riderLinks[23].restLength = scale * RiderSkeletonDims.dims[skeleton].footLength;
 }
 
-void ComputeRiderRestOffsetsMaybe(s32 playerId) {
+void ComputeRiderRestOffsets(s32 playerId) {
     JetSki* jetSki;
     AnimTrack* rootTrack;
     AnimData* anim;
@@ -197,31 +197,31 @@ void ComputeRiderRestOffsetsMaybe(s32 playerId) {
     x = (1.0f / 16) * (bone->pos[0] - root->pos[0]);
     y = (1.0f / 16) * (bone->pos[1] - root->pos[1]);
     z = (1.0f / 16) * (bone->pos[2] - root->pos[2]);
-    lbl_805A4880[jetSki->character][0].x = z;
-    lbl_805A4880[jetSki->character][0].y = x;
-    lbl_805A4880[jetSki->character][0].z = y + (1.0f / 127) * (bone->dir[1] * RiderSkeletonDims.dims[skeleton].footLength);
+    RiderRestOffsets[jetSki->character][0].x = z;
+    RiderRestOffsets[jetSki->character][0].y = x;
+    RiderRestOffsets[jetSki->character][0].z = y + (1.0f / 127) * (bone->dir[1] * RiderSkeletonDims.dims[skeleton].footLength);
     bone = anim->tracks[BONE_RIGHT_FOOT]->frames;
     root = rootTrack->frames;
     x = (1.0f / 16) * (bone->pos[0] - root->pos[0]);
     y = (1.0f / 16) * (bone->pos[1] - root->pos[1]);
     z = (1.0f / 16) * (bone->pos[2] - root->pos[2]);
-    lbl_805A4880[jetSki->character][1].x = z;
-    lbl_805A4880[jetSki->character][1].y = x;
-    lbl_805A4880[jetSki->character][1].z = y + (1.0f / 127) * (bone->dir[1] * RiderSkeletonDims.dims[skeleton].footLength);
+    RiderRestOffsets[jetSki->character][1].x = z;
+    RiderRestOffsets[jetSki->character][1].y = x;
+    RiderRestOffsets[jetSki->character][1].z = y + (1.0f / 127) * (bone->dir[1] * RiderSkeletonDims.dims[skeleton].footLength);
     bone = anim->tracks[BONE_PELVIS]->frames;
     root = rootTrack->frames;
     x = (1.0f / 16) * (bone->pos[0] - root->pos[0]);
     y = (1.0f / 16) * (bone->pos[1] - root->pos[1]);
     z = (1.0f / 16) * (bone->pos[2] - root->pos[2]);
-    lbl_805A4880[jetSki->character][2].x = z;
-    lbl_805A4880[jetSki->character][2].y = x;
-    lbl_805A4880[jetSki->character][2].z = y;
+    RiderRestOffsets[jetSki->character][2].x = z;
+    RiderRestOffsets[jetSki->character][2].y = x;
+    RiderRestOffsets[jetSki->character][2].z = y;
     bone = anim->tracks[BONE_STEERING_COLUMN]->frames;
     root = rootTrack->frames;
     x = (1.0f / 16) * (bone->pos[0] - root->pos[0]);
     y = (1.0f / 16) * (bone->pos[1] - root->pos[1]);
     z = (1.0f / 16) * (bone->pos[2] - root->pos[2]);
-    lbl_805A4880[jetSki->character][3].x = z;
-    lbl_805A4880[jetSki->character][3].y = x;
-    lbl_805A4880[jetSki->character][3].z = y;
+    RiderRestOffsets[jetSki->character][3].x = z;
+    RiderRestOffsets[jetSki->character][3].y = x;
+    RiderRestOffsets[jetSki->character][3].z = y;
 }

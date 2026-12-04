@@ -69,8 +69,9 @@ static inline s32 RiderAnimLastFrame(s32 skeleton, RiderAnim anim) {
 // The animations 26 to 29 have no data: BuildUnusedAnimPoseStub builds them
 #define IS_UNUSED_ANIM(anim) ((anim) >= ANIM_UNUSED_26 && (anim) <= ANIM_UNUSED_29)
 extern RiderTables RiderSkeletonDims;
-// Rest offsets of the rider for [character]. A separate object: wrjetski addresses it by its own symbol (its own TU,
-// wrAnimUnk_80048B34, reaches it from the pool base RiderSkeletonDims)
-extern Vec lbl_805A4880[8][4];
+// Rest offsets from the jetski root of the left foot, right foot, pelvis and steering column, for [character],
+// with x forward, y sideways and z up. A separate object: wrjetski addresses it by its own symbol (its own TU,
+// wrRiderSkeleton, reaches it from the pool base RiderSkeletonDims)
+extern Vec RiderRestOffsets[8][4];
 
 #endif

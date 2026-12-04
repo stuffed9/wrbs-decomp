@@ -1670,8 +1670,8 @@ void ReseedHullIfMisoriented(s32 racer) {
         f32 oldPos = jetSki->riderAnchorPosMaybe.a;                                                                     \
         f32 oldVel = jetSki->riderAnchorVelMaybe.a;                                                                     \
         f32 pos = jetSki->position.a +                                                                                  \
-                  jetSki->upDir.a * (0.5f * (lbl_805A4880[jetSki->character][0].z + lbl_805A4880[jetSki->character][1].z)) + \
-                  jetSki->forwardDir.a * (0.5f * (lbl_805A4880[jetSki->character][0].x + lbl_805A4880[jetSki->character][1].x)); \
+                  jetSki->upDir.a * (0.5f * (RiderRestOffsets[jetSki->character][0].z + RiderRestOffsets[jetSki->character][1].z)) + \
+                  jetSki->forwardDir.a * (0.5f * (RiderRestOffsets[jetSki->character][0].x + RiderRestOffsets[jetSki->character][1].x)); \
                                                                                                                         \
         jetSki->riderAnchorPosMaybe.a = pos;                                                                            \
         jetSki->riderAnchorAccelMaybe.a = (jetSki->riderAnchorVelMaybe.a = pos - oldPos) - oldVel;                      \
@@ -1984,7 +1984,7 @@ void InitJetSkiForRace(s32 racer, Mtx m) {
     InitJetSkiTuningFromCharacter(jetSki);
     jetSki->sideSlipMaybe = jetSki->sideSlipGain * (jetSki->leftDir.x * jetSki->riderAnchorVelMaybe.x + jetSki->leftDir.y * jetSki->riderAnchorVelMaybe.y +
                                                    jetSki->leftDir.z * jetSki->riderAnchorVelMaybe.z);
-    jetSki->riderForeAftSwayRatio = jetSki->riderForeAftSway / lbl_805A4880[jetSki->character][2].x;
+    jetSki->riderForeAftSwayRatio = jetSki->riderForeAftSway / RiderRestOffsets[jetSki->character][2].x;
     jetSki->field197_0x1084 = anotherRand() & 3;
     jetSki->prevPos.x = jetSki->position.x;
     jetSki->prevPos.y = jetSki->position.y;
@@ -2309,7 +2309,7 @@ void ResetJetSki(s32 racer, Mtx m) {
     ResetRiderPoseStateMaybe(racer);
     jetSki->stuntHoldBonusCount = 0;
     jetSki->stuntHoldBonusTimer = 0.0f;
-    jetSki->riderVertSwayRest = lbl_805A4880[jetSki->character][2].z;
+    jetSki->riderVertSwayRest = RiderRestOffsets[jetSki->character][2].z;
 }
 
 void ResetHullPointVelsAndCenterPosition(JetSki* jetSki) {

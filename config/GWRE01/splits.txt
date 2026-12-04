@@ -160,7 +160,7 @@ ptclObj.c:
 	.sbss       start:0x80691340 end:0x80691348
 	.sdata2     start:0x80692BE0 end:0x80692BF0
 
-wrAnimUnk_80048B34.c:
+wrRiderSkeleton.c:
 	.text       start:0x80048B34 end:0x80049F70
 	.rodata     start:0x8016DE48 end:0x8016DEE8
 	.bss        start:0x805A4640 end:0x805A4A00

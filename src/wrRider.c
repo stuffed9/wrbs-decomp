@@ -6,7 +6,7 @@
 #include <wr/racecontext.h>
 #include <wr/rideranim.h>
 #include <wr/wrAnim.h>
-#include <wr/wrAnimUnk_80048B34.h>
+#include <wr/wrRiderSkeleton.h>
 #include <wr/wrRider.h>
 #include <wr/wrRiderAnim.h>
 
@@ -49,7 +49,8 @@ f32 lbl_802BCA00[2][8] = {
     { KMH_TO_UNITS(60.0f), KMH_TO_UNITS(60.0f), KMH_TO_UNITS(60.0f), KMH_TO_UNITS(60.0f), KMH_TO_UNITS(60.0f), KMH_TO_UNITS(60.0f), KMH_TO_UNITS(60.0f), KMH_TO_UNITS(60.0f) },
 };
 f32 lbl_802BCA40[8] = { KMH_TO_UNITS(4.0f), KMH_TO_UNITS(4.0f), KMH_TO_UNITS(4.0f), KMH_TO_UNITS(4.0f), KMH_TO_UNITS(4.0f), KMH_TO_UNITS(4.0f), KMH_TO_UNITS(4.0f), KMH_TO_UNITS(4.0f) };
-f32 lbl_802BCA60[8] = { 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f };
+// the rider's joint links correct by 0.5 / (1 + 19 * softness) per relaxation step
+f32 RiderLinkSoftness[8] = { 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f };
 f32 lbl_802BCA80[7][8] = {
     { 0.8f, 0.8f, 0.8f, 0.8f, 0.8f, 0.8f, 0.8f, 0.8f },
     { 0.7f, 0.7f, 0.7f, 0.7f, 0.7f, 0.7f, 0.7f, 0.7f },
@@ -552,9 +553,9 @@ void UpdateRiderJointSpringsMaybe(s32 playerId) {
             height = upX * (joint->pos.x - jetSki->position.x) + upY * (joint->pos.y - jetSki->position.y) +
                      upZ * (joint->pos.z - jetSki->position.z);
             if (joint->mode == 4) {
-                minHeight = lbl_805A4880[jetSki->character][0].z;
+                minHeight = RiderRestOffsets[jetSki->character][0].z;
             } else {
-                minHeight = 3.0f + lbl_805A4880[jetSki->character][0].z;
+                minHeight = 3.0f + RiderRestOffsets[jetSki->character][0].z;
             }
             if (height < minHeight) {
                 minHeight -= height;
@@ -567,14 +568,14 @@ void UpdateRiderJointSpringsMaybe(s32 playerId) {
     }
 }
 
-// fabricated name. wrAnimUnk_80048B34 computes the same value
-static inline f32 RiderLinkSlack(JetSki* jetSki) {
-    return 0.5f / (1.0f + 19.0f * lbl_802BCA60[jetSki->character]);
+// fabricated name. wrRiderSkeleton computes the same value
+static inline f32 RiderLinkRelaxGain(JetSki* jetSki) {
+    return 0.5f / (1.0f + 19.0f * RiderLinkSoftness[jetSki->character]);
 }
 
 void RelaxRiderJointLinks(s32 playerId) {
     JetSki* jetSki = &JetSkis[playerId];
-    f32 slack;
+    f32 gain;
     RiderJoint* joint;
     RiderJoint* a;
     RiderJoint* b;
@@ -589,7 +590,7 @@ void RelaxRiderJointLinks(s32 playerId) {
     if (jetSki->anim == ANIM_HANDSTAND && jetSki->animFrame == RiderAnimEventFrames[jetSki->character][1]) {
         return;
     }
-    slack = RiderLinkSlack(jetSki);
+    gain = RiderLinkRelaxGain(jetSki);
     if (playerId < NumHumanPlayers) {
         iterations = 8;
     } else {
@@ -610,7 +611,7 @@ void RelaxRiderJointLinks(s32 playerId) {
             dz = b->pos.z - a->pos.z;
             if ((dist = dx * dx + dy * dy + dz * dz) != 0.0f) {
                 dist = sqrtf(dist);
-                k = link->restLength / dist - slack;
+                k = link->restLength / dist - gain;
                 if (a->mode == 0 || a->mode == 2 || a->mode == 3) {
                     k *= 2.0f;
                     b->delta.x += k * dx;
@@ -672,14 +673,14 @@ void UpdateRiderSwayAndLeanMaybe(s32 playerId) {
     jetSki->riderVertSway = jetSki->riderVertSway < 10.0f ? 10.0f : jetSki->riderVertSway;
     jetSki->riderVertSwayRatio = jetSki->riderVertSway / jetSki->riderVertSwayRest;
 
-    target = lbl_805A4880[jetSki->character][2].x +
+    target = RiderRestOffsets[jetSki->character][2].x +
              5.0f * (jetSki->forwardDir.x * jetSki->riderAnchorAccelMaybe.x + jetSki->forwardDir.y * jetSki->riderAnchorAccelMaybe.y +
                      jetSki->forwardDir.z * jetSki->riderAnchorAccelMaybe.z);
     stickScale = powf(0.75f, jetSki->crouchBlend);
     delta = target - jetSki->riderForeAftSway;
     jetSki->riderForeAftSway += delta * lbl_802BCA80[4][jetSki->character] +
                                 stickScale * (s8)jetSki->input.stickY / 40.0f;
-    jetSki->riderForeAftSwayRatio = jetSki->riderForeAftSway / lbl_805A4880[jetSki->character][2].x;
+    jetSki->riderForeAftSwayRatio = jetSki->riderForeAftSway / RiderRestOffsets[jetSki->character][2].x;
 }
 
 // fabricated: the crouch dip's step up to 1, in UpdateRiderPoseAndJoints. A small static function is compiled
@@ -816,7 +817,7 @@ void InitRiderJointLinks(s32 playerId) {
         link++;
     }
     ComputeRiderSegmentLengths(playerId);
-    ComputeRiderRestOffsetsMaybe(playerId);
+    ComputeRiderRestOffsets(playerId);
     jetSki->crouchBlend = 0.0f;
 }
 

@@ -77,22 +77,22 @@ void ResetRiderPoseStateMaybe(s32 playerId) {
     InitRiderJointsFromPoseMaybe(playerId, &jetSki->poseSlots[jetSki->poseSlotCur], jetSki->riderJoints);
     jetSki->riderAnchorPosMaybe.x =
         jetSki->position.x +
-        jetSki->forwardDir.x * (0.5f * (lbl_805A4880[jetSki->character][0].x + lbl_805A4880[jetSki->character][1].x)) +
-        jetSki->upDir.x * (0.5f * (lbl_805A4880[jetSki->character][0].z + lbl_805A4880[jetSki->character][1].z));
+        jetSki->forwardDir.x * (0.5f * (RiderRestOffsets[jetSki->character][0].x + RiderRestOffsets[jetSki->character][1].x)) +
+        jetSki->upDir.x * (0.5f * (RiderRestOffsets[jetSki->character][0].z + RiderRestOffsets[jetSki->character][1].z));
     jetSki->riderAnchorPosMaybe.y =
         jetSki->position.y +
-        jetSki->forwardDir.y * (0.5f * (lbl_805A4880[jetSki->character][0].x + lbl_805A4880[jetSki->character][1].x)) +
-        jetSki->upDir.y * (0.5f * (lbl_805A4880[jetSki->character][0].z + lbl_805A4880[jetSki->character][1].z));
+        jetSki->forwardDir.y * (0.5f * (RiderRestOffsets[jetSki->character][0].x + RiderRestOffsets[jetSki->character][1].x)) +
+        jetSki->upDir.y * (0.5f * (RiderRestOffsets[jetSki->character][0].z + RiderRestOffsets[jetSki->character][1].z));
     jetSki->riderAnchorPosMaybe.z =
         jetSki->position.z +
-        jetSki->forwardDir.z * (0.5f * (lbl_805A4880[jetSki->character][0].x + lbl_805A4880[jetSki->character][1].x)) +
-        jetSki->upDir.z * (0.5f * (lbl_805A4880[jetSki->character][0].z + lbl_805A4880[jetSki->character][1].z));
+        jetSki->forwardDir.z * (0.5f * (RiderRestOffsets[jetSki->character][0].x + RiderRestOffsets[jetSki->character][1].x)) +
+        jetSki->upDir.z * (0.5f * (RiderRestOffsets[jetSki->character][0].z + RiderRestOffsets[jetSki->character][1].z));
     jetSki->riderAnchorVelMaybe.x = jetSki->riderAnchorVelMaybe.y = jetSki->riderAnchorVelMaybe.z =
         jetSki->riderAnchorAccelMaybe.x = jetSki->riderAnchorAccelMaybe.y = jetSki->riderAnchorAccelMaybe.z = 0.0f;
-    jetSki->field76_0xd7c = lbl_805A4880[jetSki->character][2].y;
-    jetSki->riderVertSway = lbl_805A4880[jetSki->character][2].z;
-    jetSki->riderForeAftSway = lbl_805A4880[jetSki->character][2].x;
-    jetSki->field75_0xd78 = lbl_805A4880[jetSki->character][2].z;
+    jetSki->field76_0xd7c = RiderRestOffsets[jetSki->character][2].y;
+    jetSki->riderVertSway = RiderRestOffsets[jetSki->character][2].z;
+    jetSki->riderForeAftSway = RiderRestOffsets[jetSki->character][2].x;
+    jetSki->field75_0xd78 = RiderRestOffsets[jetSki->character][2].z;
     jetSki->crouchFrames = 0;
     jetSki->crouchBlend = 0.0f;
     jetSki->overtakeWaveState = 0;

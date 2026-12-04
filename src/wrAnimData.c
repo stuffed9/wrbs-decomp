@@ -389,13 +389,13 @@ void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
 
     // The steering column sits at the rider's rest offset and points at the handlebar joint, but always back and
     // never down
-    cx = jetSki->position.x + jetSki->upDir.x * lbl_805A4880[jetSki->character][3].z + jetSki->forwardDir.x * lbl_805A4880[jetSki->character][3].x;
+    cx = jetSki->position.x + jetSki->upDir.x * RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.x * RiderRestOffsets[jetSki->character][3].x;
     dx = -4.0f * jetSki->upDir.x + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.x + 0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.x) - cx;
     slot->bones[BONE_STEERING_COLUMN].pos.x = cx;
-    cy = jetSki->position.y + jetSki->upDir.y * lbl_805A4880[jetSki->character][3].z + jetSki->forwardDir.y * lbl_805A4880[jetSki->character][3].x;
+    cy = jetSki->position.y + jetSki->upDir.y * RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.y * RiderRestOffsets[jetSki->character][3].x;
     dy = -4.0f * jetSki->upDir.y + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y + 0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.y) - cy;
     slot->bones[BONE_STEERING_COLUMN].pos.y = cy;
-    cz = jetSki->position.z + jetSki->upDir.z * lbl_805A4880[jetSki->character][3].z + jetSki->forwardDir.z * lbl_805A4880[jetSki->character][3].x;
+    cz = jetSki->position.z + jetSki->upDir.z * RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.z * RiderRestOffsets[jetSki->character][3].x;
     dz = -4.0f * jetSki->upDir.z + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z + 0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.z) - cz;
     slot->bones[BONE_STEERING_COLUMN].pos.z = cz;
     fwd = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * jetSki->forwardDir.z;
