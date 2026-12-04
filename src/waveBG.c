@@ -577,6 +577,10 @@ void WaveBGSpawnRandomDrops(s32 interval, s32 amplitude) {
 // spread/average declared once at the top (all worse or the same); rewrite_search and mwcc_whatif find nothing. The PAD_STACK bytes are unexplained: our two slots are the
 // iteration counts of the two front-end unrolled passes; stepping `cell` in the body of the last loops makes the front
 // end unroll them too, but with other code.
+// A named local that propagation empties keeps a slot: `row = y * RIPPLE_GRID_W; a = &WaveBGRippleGrid[row];` and a
+// `col = x;` in the column pass fill all 8 bytes with the same instructions, but the row local makes the registers
+// worse (30 to 120 masked); width/height locals for the bounds aren't propagated into the loops and change the code;
+// locals for the last passes' height and velocity change those loops (79 and more).
 void WaveBGSimulateRippleGrid(void) {
     WaveCell* cell;
     s32 x;
@@ -1874,6 +1878,9 @@ void WaveBG_DrawWaterMeshMaybe(void) {
 // 57 of the 80), and no declaration order or single renumbering gives the rest. Tried, no better: dx before fx
 // (64 wrong, but it swaps their conversion slots), int locals for the height differences, x = col << 6, fx from
 // col, the outer loop's statements in every order, shift/offset assignments swapped, the mask index reordered.
+// Lead (rewrite_search, not kept): dxA before fx with `offset, shift, y1` declared in that order gives 49 wrong
+// lines, but 6 with registers masked: the original converts fx first (its slot at 0xF8) and schedules dxA's
+// loads before it, and adds the mask's offset in the other operand order. The declaration order alone: 157.
 void WaveBGDrawVariantA(void) {
     Mtx scale;
     Mtx rot;
@@ -2310,6 +2317,13 @@ static inline f32 SplashParticleProgress(s16 timer, s16 duration) {
 // Tried: s32 parameters, a SplashParticle* parameter, an s16 timer local or a continue (worse or no change); an s32
 // timer local gains one masked line but leaves the extsh. The `li r0, 0` is not a local zero, nor an inline's
 // zero argument or local: the IR folds all three, and they give extsh. for the test too (95 and 301 in try_variants).
+// Leads (2026-12, none kept, all invent code): a zero is left unfolded only when it is read in a loop deeper than its
+// assignment. `if (timer >= 0) { for (k = 0; k < 1; k++) { if (timer > duration || timer + k < 0) continue; ...`
+// gives the cmpwi, the `li r0, 0` in the duration test's block and the add. (19 masked, frame still off).
+// A local that propagation empties keeps a 4-byte slot where the original has its extra one: `k = 0;` before the
+// loop with `&& timer + k >= 0` (folded there) and the progress written out gives the original's frame without
+// PAD_STACK (23 masked, 5 with registers masked too). Written out, arc's division doesn't merge with t's when one
+// reads WaveBGParticles[i] and the other particle->.
 void WaveBGDrawVariantC(void) {
     Mtx scale;
     Mtx rot;
@@ -2671,7 +2685,9 @@ void WaveBG_AddRippleRect(s32 x, s32 y, s32 w, s32 h, s32 strength) {
 // arithmetic on a u32 texData keeps the original's (column, row) add in the inner loop; with a u8* texData,
 // texData + row is hoisted out of the inner loop (8, 2 masked). No other evidence for the u32: check it.
 // The row as one expression (`... / height * texWidth` or `texWidth * (...)`), or `texRow = texWidth * texRow`,
-// multiply in the other operand order (29); the sum's other groupings hoist the row too.
+// multiply in the other operand order (29); the sum's other groupings hoist the row too. A `texY` local for the
+// quotient, in either operand order or declaration place, is propagated into one expression (29); mwcc_whatif finds
+// no decision. The original's quotient and row are two values (r5, r10), ours one variable's web.
 // mwcc_explain: no declaration order gives gx and the row; rewrite_search finds nothing that keeps the structure. Before, with the row in the inner loop: every declaration order, the
 // grid index spellings, a grid cell pointer, inline helpers, params for the coordinates.
 void WaveBG_AddRippleFromTexture(s32 x, s32 y, s32 width, s32 height, s32 strength, GXTexObj* maskTex) {
