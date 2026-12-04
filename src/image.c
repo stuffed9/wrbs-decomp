@@ -184,7 +184,7 @@ static inline void TEXGetPalette_image(TEXPalettePtr* pal, char* name) {
 
 // The files of HudData are 32-byte aligned, after the header
 static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {
-    s32 i;
+    int i;
     u32 offset = HudDataHeaderSize;
 
     for (i = 0; i < index; i++) {
@@ -195,16 +195,13 @@ static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {
 }
 
 // hudIndex >= 0 takes the TPL from the HudData file, otherwise it is read from Menus/path
-// TODO: the original's loop guard compares i, in the register that holds 0 for NewSprite's stores, with hudIndex
-// (`cmpw r31, r30`), and keeps HudDataFile in a register; ours reuses the `hudIndex >= 0` compare.
-// Tried: HudDataFile as a local or a parameter, a sizes pointer, a while loop, `i = 1; i <= index`, the branches
-// swapped, the helper returning the palette, not inline; a 3-minute permuter run gave only noise.
-// The guard is the loop test that MWCC's IR unroller copies before the loop; our second copy and constant
-// propagation pass then replaces i by 0, so in the original `i = 0` did not reach it as a propagatable constant.
-// mwcc_whatif finds no single decision. Also tried: `index > i`, `s32 i = 0` with `for (;`, `u32 i`, `int index`,
-// `if (i < index) do ... while (++i < index)`, the loop written in LoadMenuSprite with i set at the top (worse).
-// IR copy propagation leaves a read of `i = 0` alone only when the read is in a call's arguments, in a deeper loop
-// than the assignment, or of another type (IroPropagate.c), and none of them fits a loop guard here.
+// TODO: the original loads HudDataFile once before the loop guard into r29 and walks the sizes from a copy of it
+// (`addi r11, r29, 0`), which a local `u32* sizes = HudDataFile;` gives, but ours then colours the local first, in
+// r0, and the long-lived values (offset, pal, the walker) in r3-r5 where the original has r12, r10, r11 after the
+// loop temps; the post-colouring schedule of the unrolled body follows (65 masked/16 left without the local,
+// 86/22 with it). The local as a parameter, a `u8*`, or declared or assigned in any order gives the same code.
+// mwcc_explain finds no declaration order or single renumbering; its annealing needs several renumberings and
+// unlinks around pal. `int i` (against the `s32` bound) fixed the guard (`cmpw r31, r30`, see loops.md).
 void LoadMenuSprite(Sprite** sprite, char* path, s32 hudIndex) {
     DVDChangeDir("Menus");
     if (*sprite != NULL) {
