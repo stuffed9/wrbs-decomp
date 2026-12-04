@@ -1634,10 +1634,13 @@ void DrawJetSkiLod0(void) {
 // effect: every declaration order (compiled), a base local for the later idx * 20, an inline
 // helper for every setup call, i and j exchanged in any set of the loops; an inner loop without
 // dl makes a mulli for its first offset.
+// TODO: fakematch, kept to match: `size` exists only to add one web in the loop of objects 2 to 4,
+// which gives every register. The same local at every setup call in the function doesn't match (12).
 void DrawJetSkiCloseCam(void) {
     s16 i;
     s16 j;
     DisplayList* dl;
+    u32 size; // TODO: fakematch, see above
     Mtx texMtx;
 
     CurJetSkiQv = &JetSkis[DrawJetSkiCharIdx].qvStructs[0];
@@ -1657,7 +1660,8 @@ void DrawJetSkiCloseCam(void) {
     for (i = 2; i < 5; i++) {
         DrawJetSkiCurGeom = (GeomStruct*)DrawJetSkiScene->objectPtrArray[i];
         dl = &DrawJetSkiCurGeom->setup;
-        GXCallDisplayList(dl->setupDL, dl->setupDLSize & 0xFFFF);
+        size = dl->setupDLSize;
+        GXCallDisplayList(dl->setupDL, size & 0xFFFF);
         GXLoadTexMtxImm(JetSkiPartMapTexMtxs[i], GX_TEXMTX5, GX_MTX2x4);
         GXLoadTexMtxImm(JetSkiPartSpecTexMtxs[i], GX_TEXMTX6, GX_MTX2x4);
         for (j = 0; j < DrawJetSkiCurGeom->numSubMeshes; j++) {

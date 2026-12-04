@@ -6,7 +6,7 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-85 functions: 0 open, 17 improved, 68 stuck, 0 data-blocked.
+84 functions: 0 open, 17 improved, 67 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -56,7 +56,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrWeather | DrawSunLensFlare | 17 | regs |  | 0x5A8 | 5 | 2026-12-04 | stuck |  | registers only, step order right; strength-reduced ptrs coloured before dist/alpha |
 | wrCamera | UpdateCameraInputAndTargets | 33 | struct | 17 | 0x650 | 5 | 2026-12-04 | stuck |  | lfsu: orig shares &CamYFollowCurves via backend VN, not IR CSE |
 | wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 5 | 2026-12-04 | stuck |  | float registers only; a real generation-order tie, which no single expression can give |
-| wrjetskidraw | DrawJetSkiCloseCam | 18 | regs |  | 0x734 | 5 | 2026-12-04 | stuck |  | registers only, objects 2-4 loop; flips only with web numbering, permuter fixes are fakematch locals |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeIn | 28 | struct | 21 | 0xA14 | 5 | 2026-12-03 | stuck | day-table-fades | preheader: spill-round colouring (address vs x reloads), see TODO |
 | waveBG | WaveBGSimulateRippleGrid | 30 | regs |  | 0x7DC | 5 | 2026-12-04 | stuck |  | registers only (row pass); PAD_STACK(8) unexplained |
 | wrReplay | UpdateCameraMode13 | 183 | struct | 44 | 0x92C | 5 | 2026-12-04 | stuck |  | pos/cur weight trees same before CSE, orig reuses only u*u, 3s, b2, b3; cause in Mode13, not GetCubicBezier |
