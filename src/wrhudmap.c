@@ -97,20 +97,6 @@ static f32 HudMapTexWidth;
 static f32 HudMapTexHeight;
 s32 HudMapFallY; // vertical offset of the map, set by wrStatus
 
-// TODO: float registers only (17 lines), in the arrowX/arrowY math: the original schedules
-// `HudMapTexHeight / 2.0f` before `(position.z - centerZ) * ratio` and colours the temps another
-// way. Same asm with: the `+` operands swapped, `* 0.5f`, any pair of single-use locals (center,
-// half size, position, offset, map coordinate) or none, the statements interleaved. Worse: an
-// inline helper (same code, frame +0x10), `ratio * offset`, the ratios as locals, x/y reused for
-// the arrow, ArrowColor.a set earlier. rewrite_search and a 35-minute permuter run found nothing.
-// mwcc_whatif: before scheduling, the original has each `(position - center) * ratio` product before
-// the half size (two scheduler ties), then only registers differ (14). Lead, not kept (reads worse):
-// the product assigned to arrowX/arrowY first, then `arrowX = x + (HudMapTexWidth / 2.0f + arrowX);`
-// gives that order (17 masked wrong lines to 14); dx/dz locals for the products cost frame space.
-// Why no single expression gives it: the front end puts the cheaper operand of `+` on the left (the half size
-// costs less than the product) and code generation evaluates the left one first; the product comes first only
-// when it is computed in an earlier statement that isn't propagated. offsetX/offsetZ locals in place of
-// centerX/centerZ keep the frame but are propagated (17). Reversing the one tie left gives 15, not a match.
 void DrawMiniMap(void) {
     f32 arrowX;
     f32 arrowY;
@@ -205,8 +191,10 @@ void DrawMiniMap(void) {
     }
     centerX = originX + sizeX / 2.0f;
     centerZ = originZ + sizeZ / 2.0f;
-    arrowX = x + (HudMapTexWidth / 2.0f + (JetSkis[0].position.x - centerX) * (HudMapTexWidth / sizeX));
-    arrowY = y + (HudMapTexHeight / 2.0f + (JetSkis[0].position.z - centerZ) * (HudMapTexHeight / sizeZ));
+    arrowX = JetSkis[0].position.x - centerX;
+    arrowY = JetSkis[0].position.z - centerZ;
+    arrowX = x + (HudMapTexWidth / 2.0f + arrowX * (HudMapTexWidth / sizeX));
+    arrowY = y + (HudMapTexHeight / 2.0f + arrowY * (HudMapTexHeight / sizeZ));
     ArrowColor.a = MenuFadeAlpha;
     GXSetChanMatColor(GX_COLOR0A0, ArrowColor);
     GXLoadTexObj(&ArrowTexObj, GX_TEXMAP0);

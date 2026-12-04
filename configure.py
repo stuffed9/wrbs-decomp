@@ -490,7 +490,7 @@ config.libs = [
             Object(Matching, "wrMath.c"),
             Object(Matching, "wrRumble.c"),
             Object(Matching, "wrWater.c"),
-            Object(NonMatching, "wrhudmap.c"),
+            Object(Matching, "wrhudmap.c"),
             Object(Matching, "wrIntroMovie.c"),
             Object(Matching, "wrBreakable.c"),
             Object(Matching, "wrPad.c"),
