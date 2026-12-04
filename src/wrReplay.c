@@ -573,6 +573,10 @@ void RecordOrPlaybackReplayInput(s8 afterInput) {
 // longer, so the original's graph differs. Indexed loads are pointer accesses even when written as
 // ReplayCamFileSlots[i].numTriggers, so the store to ReplayCamShots always waits on the numTriggers load. Also tried:
 // the data address in a local first, slot from `ReplayCamFileSlots + i` or `slot += i`, i set by if/else.
+// Confirmed: the original has one node more between the reload and the size's `add`. `(s16)(s32)NumReplayCameraShots`
+// in the size matches (an `extsh` that the peephole removes after colouring), but no developer writes it, so it
+// stays out. Not it: `(s16)`, `(s32)` or `(u32)` alone (folded), the count in an `s16`/`s32` local or `i`, an inline
+// size helper, `slot->numShots`, an `s16`-ed store, nested or chained assignments, volatile counts.
 void InitReplayCameraShotsMaybe_800253d4(void) {
     s32 group[4];
     ReplayCamFileSlot* slot;

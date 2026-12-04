@@ -507,6 +507,9 @@ void SetMaterialRenderState(s32 idx) {
 // `key = key & 0xFF`, and the test on `(u8)key`.
 // The scheduler prefers the test because its path to the block's end is longer than the `env` chain
 // (`neg`, `subic`, `subfe`); the original's graph has the `env` chain at least as high.
+// Also tried: `env` as s16/u16/s8/char, casts and no-op probes on `env` and the test, `(u32)(...) > 0`, a separate
+// `mode = key & 0xFF`, the test on CurTevKey, an inline helper for the test; `static inline BOOL HasEnvMap(s32 key)`
+// without PAD_STACK gives the same code and frame as now (a candidate for the frame's 8 bytes, not kept).
 void SetMaterialTevStages(s32 idx, s32 time) {
     Material* mat;
     s32 key;

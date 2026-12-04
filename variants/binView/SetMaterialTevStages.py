@@ -75,7 +75,100 @@ VARIANTS = {'inline_helper': [('void SetMaterialTevStages(s32 idx, s32 time) {\n
                                      '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n',
                                      '    key &= 0xFF;\n'
                                      '    numLayers = MATERIAL_NUM_LAYERS(CurScenePtr->materialArray[idx]->header);\n'
-                                     '    env = (CurTevKey & 0x100000) != 0;\n')]}
+                                     '    env = (CurTevKey & 0x100000) != 0;\n')],
+ 's16 env': [('    s32 env;\n', '    s16 env;\n')],
+ 'u16 env': [('    s32 env;\n', '    u16 env;\n')],
+ 's8 env': [('    s32 env;\n', '    s8 env;\n')],
+ 'char env': [('    s32 env;\n', '    char env;\n')],
+ 'bool expr u8': [('    env = (key & 0x100000) != 0;', '    env = (u8)((key & 0x100000) != 0);')],
+ 'bool expr s16': [('    env = (key & 0x100000) != 0;', '    env = (s16)((key & 0x100000) != 0);')],
+ 'bool shift': [('    env = (key & 0x100000) != 0;', '    env = (key >> 20) & 1;')],
+ 'key u32': [('    s32 key;\n', '    u32 key;\n')],
+ 'gt0': [('    env = (key & 0x100000) != 0;', '    env = (key & 0x100000) > 0;')],
+ 'u gt0': [('    env = (key & 0x100000) != 0;', '    env = (u32)(key & 0x100000) > 0;')],
+ 'ne0 u': [('    env = (key & 0x100000) != 0;', '    env = (u32)(key & 0x100000) != 0;')],
+ 'lt': [('    env = (key & 0x100000) != 0;', '    env = 0 < (key & 0x100000);')],
+ 'ne mask': [('    env = (key & 0x100000) != 0;', '    env = (key & 0x100000) == 0x100000;')],
+ 'not eq0': [('    env = (key & 0x100000) != 0;', '    env = !((key & 0x100000) == 0);')],
+ 'env s16s32': [('    env = (key & 0x100000) != 0;', '    env = (s16)(s32)((key & 0x100000) != 0);')],
+ 'env s8s32': [('    env = (key & 0x100000) != 0;', '    env = (s8)(s32)((key & 0x100000) != 0);')],
+ 'env u8s32': [('    env = (key & 0x100000) != 0;', '    env = (u8)(s32)((key & 0x100000) != 0);')],
+ 'env s16 inner': [('    env = (key & 0x100000) != 0;', '    env = ((s16)(s32)(key & 0x100000)) != 0;')],
+ 'test s16s32': [('    if (key & 0x80) {', '    if ((s16)(s32)(key & 0x80)) {')],
+ 'test u8': [('    if (key & 0x80) {', '    if ((u8)(s32)(key & 0x80)) {')],
+ 'env plus0': [('    env = (key & 0x100000) != 0;', '    env = ((key & 0x100000) != 0) + 0;')],
+ 'env copy': [('    s32 env;\n', '    s32 env;\n    s32 envTmp;\n'),
+              ('    env = (key & 0x100000) != 0;', '    envTmp = (key & 0x100000) != 0;\n    env = envTmp;')],
+ 'mode var': [('    s32 key;\n', '    s32 key;\n    s32 mode;\n'),
+              ('    key &= 0xFF;', '    mode = key & 0xFF;'),
+              ('    if (key & 0x80) {', '    if (mode & 0x80) {'),
+              ('        numBase = key & 7;', '        numBase = mode & 7;'),
+              ('    switch (key) {', '    switch (mode) {')],
+ 'test unmasked': [('    if (key & 0x80) {', '    if (CurTevKey & 0x80) {')],
+ 'mode var test key': [('    s32 key;\n', '    s32 key;\n    s32 mode;\n'),
+                       ('    key &= 0xFF;', '    mode = key & 0xFF;'),
+                       ('        numBase = key & 7;', '        numBase = mode & 7;'),
+                       ('    switch (key) {', '    switch (mode) {')],
+ 'helper nopad': [('void SetMaterialTevStages(s32 idx, s32 time) {',
+                   'static inline BOOL HasEnvMap(s32 key) {\n'
+                   '    return (key & 0x100000) != 0;\n'
+                   '}\n'
+                   '\n'
+                   'void SetMaterialTevStages(s32 idx, s32 time) {'),
+                  ('    env = (key & 0x100000) != 0;', '    env = HasEnvMap(key);'),
+                  ('    PAD_STACK(8);\n', '')],
+ 'helper if': [('void SetMaterialTevStages(s32 idx, s32 time) {',
+                'static inline BOOL HasEnvMap(s32 key) {\n'
+                '    if (key & 0x100000) {\n'
+                '        return TRUE;\n'
+                '    }\n'
+                '    return FALSE;\n'
+                '}\n'
+                '\n'
+                'void SetMaterialTevStages(s32 idx, s32 time) {'),
+               ('    env = (key & 0x100000) != 0;', '    env = HasEnvMap(key);'),
+               ('    PAD_STACK(8);\n', '')],
+ 'helper local': [('void SetMaterialTevStages(s32 idx, s32 time) {',
+                   'static inline BOOL HasEnvMap(s32 key) {\n'
+                   '    BOOL r = (key & 0x100000) != 0;\n'
+                   '    return r;\n'
+                   '}\n'
+                   '\n'
+                   'void SetMaterialTevStages(s32 idx, s32 time) {'),
+                  ('    env = (key & 0x100000) != 0;', '    env = HasEnvMap(key);'),
+                  ('    PAD_STACK(8);\n', '')],
+ 'helper u32': [('void SetMaterialTevStages(s32 idx, s32 time) {',
+                 'static inline BOOL HasEnvMap(u32 key) {\n'
+                 '    return (key & 0x100000) != 0;\n'
+                 '}\n'
+                 '\n'
+                 'void SetMaterialTevStages(s32 idx, s32 time) {'),
+                ('    env = (key & 0x100000) != 0;', '    env = HasEnvMap(key);'),
+                ('    PAD_STACK(8);\n', '')],
+ 'helper mat': [('void SetMaterialTevStages(s32 idx, s32 time) {',
+                 'static inline BOOL HasEnvMap(s32 key) {\n'
+                 '    return (key & 0x100000) != 0;\n'
+                 '}\n'
+                 '\n'
+                 'void SetMaterialTevStages(s32 idx, s32 time) {'),
+                ('    env = (key & 0x100000) != 0;', '    env = HasEnvMap(CurTevKey);'),
+                ('    PAD_STACK(8);\n', '')],
+ 'test helper': [('void SetMaterialTevStages(s32 idx, s32 time) {',
+                  'static inline BOOL IsLayered(s32 key) {\n'
+                  '    return (key & 0x80) != 0;\n'
+                  '}\n'
+                  '\n'
+                  'void SetMaterialTevStages(s32 idx, s32 time) {'),
+                 ('    if (key & 0x80) {', '    if (IsLayered(key)) {'),
+                 ('    PAD_STACK(8);\n', '')],
+ 'test helper int': [('void SetMaterialTevStages(s32 idx, s32 time) {',
+                      'static inline s32 IsLayered(s32 key) {\n'
+                      '    return key & 0x80;\n'
+                      '}\n'
+                      '\n'
+                      'void SetMaterialTevStages(s32 idx, s32 time) {'),
+                     ('    if (key & 0x80) {', '    if (IsLayered(key)) {'),
+                     ('    PAD_STACK(8);\n', '')]}
 
 TRIED = {'inline_helper': "2026-12-04: 96/5 against the source's 2/0; seeded from an earlier agent's scratch file",
  'inline_helper_u32': "2026-12-04: 96/5 against the source's 2/0; seeded from an earlier agent's scratch file",
@@ -98,4 +191,36 @@ TRIED = {'inline_helper': "2026-12-04: 96/5 against the source's 2/0; seeded fro
  'u8 env': "2026-12-04: 6/5 against the source's 2/0; seeded from an earlier agent's scratch file",
  'mask first, CurTevKey': "2026-12-04: 15/11 against the source's 2/0; seeded from an earlier agent's scratch file",
  'mask, numLayers, env CurTevKey': "2026-12-04: 17/12 against the source's 2/0; seeded from an earlier agent's scratch "
-                                   'file'}
+                                   'file',
+ 's16 env': "2026-12-04: 6/5 against the source's 2/0",
+ 'u16 env': "2026-12-04: 6/5 against the source's 2/0",
+ 's8 env': "2026-12-04: 6/5 against the source's 2/0",
+ 'char env': "2026-12-04: 6/5 against the source's 2/0",
+ 'bool expr u8': "2026-12-04: 91/3 against the source's 2/0",
+ 'bool expr s16': "2026-12-04: 91/3 against the source's 2/0",
+ 'bool shift': "2026-12-04: 9/5 against the source's 2/0",
+ 'key u32': "2026-12-04: 3/1 against the source's 2/0",
+ 'gt0': "2026-12-04: 22/10 against the source's 2/0",
+ 'u gt0': "2026-12-04: 2/0 against the source's 2/0",
+ 'ne0 u': "2026-12-04: 2/0 against the source's 2/0",
+ 'lt': "2026-12-04: 22/10 against the source's 2/0",
+ 'ne mask': "2026-12-04: 18/5 against the source's 2/0",
+ 'not eq0': "2026-12-04: 102/9 against the source's 2/0",
+ 'env s16s32': "2026-12-04: 91/3 against the source's 2/0",
+ 'env s8s32': "2026-12-04: 91/3 against the source's 2/0",
+ 'env u8s32': "2026-12-04: 91/3 against the source's 2/0",
+ 'env s16 inner': "2026-12-04: 12/6 against the source's 2/0",
+ 'test s16s32': "2026-12-04: 13/6 against the source's 2/0",
+ 'test u8': "2026-12-04: 12/5 against the source's 2/0",
+ 'env plus0': "2026-12-04: 2/0 against the source's 2/0",
+ 'env copy': "2026-12-04: 7/5 against the source's 2/0",
+ 'mode var': "2026-12-04: 8/3 against the source's 2/0",
+ 'test unmasked': "2026-12-04: 18/6 against the source's 2/0",
+ 'mode var test key': "2026-12-04: 8/3 against the source's 2/0",
+ 'helper nopad': "2026-12-04: 2/0 against the source's 2/0",
+ 'helper if': "2026-12-04: 191/16 against the source's 2/0",
+ 'helper local': "2026-12-04: 7/5 against the source's 2/0",
+ 'helper u32': "2026-12-04: 2/0 against the source's 2/0",
+ 'helper mat': "2026-12-04: 7/5 against the source's 2/0",
+ 'test helper': "2026-12-04: 7/5 against the source's 2/0",
+ 'test helper int': "2026-12-04: 7/5 against the source's 2/0"}
