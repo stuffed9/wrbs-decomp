@@ -736,9 +736,9 @@ static inline f32 SpriteGrowFactor(u16 depth, f32 dist2, s32 level) {
 // fadds operand order when the compare is written `dz * dz + dx * dx`, 4 lines as `dx * dx + dz * dz`. The scale as a
 // local of DrawSprites (no helper), a reused dx, dz or dist2 for it, dist2 from a LenSqXZ inline, the sum written
 // twice and dz declared first didn't help.
-// `scale *= scale; scale /= dist2;` puts the scale in one register, like the original's f4, but alone it drops an @
-// object (the constant labels renumber) and w and h lose their registers; the level as the helper's parameter
-// brings both back. The frame then needs 4 bytes less padding (the level's slot and a slot for the caller's scale
+// `scale *= scale; scale /= dist2;` puts the scale in one register, like the original's f4 (`scale = scale * scale /
+// dist2` also scores 10 but moves it through f2 and f3), but alone it gives 55 lines (w and h lose their registers);
+// the level as the helper's parameter brings them back. The frame then needs 4 bytes less padding (the level's slot and a slot for the caller's scale
 // replace two IR lowering temps).
 // The rest of the padding (0x18 bytes above the arrays, 0x8 between the sqrtf slot and the Vecs) is unexplained.
 void DrawSprites(void) {
