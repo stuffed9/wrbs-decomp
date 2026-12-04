@@ -1,0 +1,227 @@
+# Spellings tried on waveDraw:WavePatch_ComputeRefractionTexCoordsAndTangents, for tools/variant_ledger.py (see its docstring).
+# Old texts are as the source read when each entry was added; replay skips an entry that no longer applies.
+
+VARIANTS = {'Vec view': [('    f32 dx;\n    f32 dy;\n    f32 dz;\n    PAD_STACK(0xC);\n', '    Vec view;\n'),
+              ('                dx = v->x - camX;\n'
+               '                dy = v->y - camY;\n'
+               '                dz = v->z - camZ;\n'
+               '                depth = -(dx * WavePatchViewMtx[2][0] + dy * WavePatchViewMtx[2][1] + dz * '
+               'WavePatchViewMtx[2][2]);\n',
+               '                view.x = v->x - camX;\n'
+               '                view.y = v->y - camY;\n'
+               '                view.z = v->z - camZ;\n'
+               '                depth = -(view.x * WavePatchViewMtx[2][0] + view.y * WavePatchViewMtx[2][1] + view.z * '
+               'WavePatchViewMtx[2][2]);\n')],
+ 'P after nearTop': [('        p00 = WavePatchProjMtx[0][0];\n'
+                      '        p02 = WavePatchProjMtx[0][2];\n'
+                      '        p11 = WavePatchProjMtx[1][1];\n'
+                      '        p12 = WavePatchProjMtx[1][2];\n',
+                      ''),
+                     ('        nearTop = nearH + Cameras[PlayerWindowToRender].tiltMaybe;\n',
+                      '        nearTop = nearH + Cameras[PlayerWindowToRender].tiltMaybe;\n'
+                      '        p00 = WavePatchProjMtx[0][0];\n'
+                      '        p02 = WavePatchProjMtx[0][2];\n'
+                      '        p11 = WavePatchProjMtx[1][1];\n'
+                      '        p12 = WavePatchProjMtx[1][2];\n')],
+ 'P after SY': [('        p00 = WavePatchProjMtx[0][0];\n'
+                 '        p02 = WavePatchProjMtx[0][2];\n'
+                 '        p11 = WavePatchProjMtx[1][1];\n'
+                 '        p12 = WavePatchProjMtx[1][2];\n',
+                 ''),
+                ('        scaleY = (1.0f / -(2.0f * nearH)) * (CurWindowViewports[PlayerWindowToRender].height / '
+                 'pRenderMode->efbHeight);\n'
+                 '        offsetY = -nearTop * scaleY + top / pRenderMode->efbHeight;\n',
+                 '        scaleY = (1.0f / -(2.0f * nearH)) * (CurWindowViewports[PlayerWindowToRender].height / '
+                 'pRenderMode->efbHeight);\n'
+                 '        offsetY = -nearTop * scaleY + top / pRenderMode->efbHeight;\n'
+                 '        p00 = WavePatchProjMtx[0][0];\n'
+                 '        p02 = WavePatchProjMtx[0][2];\n'
+                 '        p11 = WavePatchProjMtx[1][1];\n'
+                 '        p12 = WavePatchProjMtx[1][2];\n')],
+ 'P after fov': [('        p00 = WavePatchProjMtx[0][0];\n'
+                  '        p02 = WavePatchProjMtx[0][2];\n'
+                  '        p11 = WavePatchProjMtx[1][1];\n'
+                  '        p12 = WavePatchProjMtx[1][2];\n',
+                  ''),
+                 ('        fovScale = (NumHumanPlayers > 1 ? 0.0f : 1.0f) * Cameras[PlayerWindowToRender].currentFov / '
+                  '80.0f;\n',
+                  '        fovScale = (NumHumanPlayers > 1 ? 0.0f : 1.0f) * Cameras[PlayerWindowToRender].currentFov / '
+                  '80.0f;\n'
+                  '        p00 = WavePatchProjMtx[0][0];\n'
+                  '        p02 = WavePatchProjMtx[0][2];\n'
+                  '        p11 = WavePatchProjMtx[1][1];\n'
+                  '        p12 = WavePatchProjMtx[1][2];\n')],
+ 'P before nearH': [('        p00 = WavePatchProjMtx[0][0];\n'
+                     '        p02 = WavePatchProjMtx[0][2];\n'
+                     '        p11 = WavePatchProjMtx[1][1];\n'
+                     '        p12 = WavePatchProjMtx[1][2];\n',
+                     ''),
+                    ('        nearH = nearZ * (sinf(halfFov) / cosf(halfFov));\n',
+                     '        p00 = WavePatchProjMtx[0][0];\n'
+                     '        p02 = WavePatchProjMtx[0][2];\n'
+                     '        p11 = WavePatchProjMtx[1][1];\n'
+                     '        p12 = WavePatchProjMtx[1][2];\n'
+                     '        nearH = nearZ * (sinf(halfFov) / cosf(halfFov));\n')],
+ 'fov first': [('        fovScale = (NumHumanPlayers > 1 ? 0.0f : 1.0f) * Cameras[PlayerWindowToRender].currentFov / '
+                '80.0f;\n',
+                ''),
+               ('        p00 = WavePatchProjMtx[0][0];\n'
+                '        p02 = WavePatchProjMtx[0][2];\n'
+                '        p11 = WavePatchProjMtx[1][1];\n'
+                '        p12 = WavePatchProjMtx[1][2];\n',
+                '        fovScale = (NumHumanPlayers > 1 ? 0.0f : 1.0f) * Cameras[PlayerWindowToRender].currentFov / '
+                '80.0f;\n'
+                '        p00 = WavePatchProjMtx[0][0];\n'
+                '        p02 = WavePatchProjMtx[0][2];\n'
+                '        p11 = WavePatchProjMtx[1][1];\n'
+                '        p12 = WavePatchProjMtx[1][2];\n')],
+ 'DZ before DX': [('        distortX = 4.0f * (WavePatchViewMtx[2][0] * distortion);\n'
+                   '        distortZ = 4.0f * (WavePatchViewMtx[2][2] * distortion);\n',
+                   '        distortZ = 4.0f * (WavePatchViewMtx[2][2] * distortion);\n'
+                   '        distortX = 4.0f * (WavePatchViewMtx[2][0] * distortion);\n')],
+ 'centerX after halfH': [('        centerX = halfW + CurWindowViewports[PlayerWindowToRender].left / '
+                          'pRenderMode->fbWidth;\n',
+                          ''),
+                         ('pRenderMode->efbHeight;\n        if (NumHumanPlayers',
+                          'pRenderMode->efbHeight;\n'
+                          '        centerX = halfW + CurWindowViewports[PlayerWindowToRender].left / '
+                          'pRenderMode->fbWidth;\n'
+                          '        if (NumHumanPlayers')],
+ 'halfH first': [('        halfH = 0.5f * CurWindowViewports[PlayerWindowToRender].height / pRenderMode->efbHeight;\n',
+                  ''),
+                 ('        halfW = 0.5f',
+                  '        halfH = 0.5f * CurWindowViewports[PlayerWindowToRender].height / pRenderMode->efbHeight;\n'
+                  '        halfW = 0.5f')],
+ 'cam first, pad': [('    f32 camX;\n    f32 camY;\n    f32 camZ;\n', ''),
+                    ('    f32 halfW;\n    f32 offsetX;\n', '    Vec cam;\n    f32 halfW;\n    f32 offsetX;\n'),
+                    ('        camX = Cameras[PlayerWindowToRender].camPos.x;\n'
+                     '        camY = Cameras[PlayerWindowToRender].camPos.y;\n'
+                     '        camZ = Cameras[PlayerWindowToRender].camPos.z;\n',
+                     '        cam.x = Cameras[PlayerWindowToRender].camPos.x;\n'
+                     '        cam.y = Cameras[PlayerWindowToRender].camPos.y;\n'
+                     '        cam.z = Cameras[PlayerWindowToRender].camPos.z;\n'),
+                    ('                dx = v->x - camX;\n'
+                     '                dy = v->y - camY;\n'
+                     '                dz = v->z - camZ;\n',
+                     '                dx = v->x - cam.x;\n'
+                     '                dy = v->y - cam.y;\n'
+                     '                dz = v->z - cam.z;\n')],
+ 'cam first, nopad': [('    f32 camX;\n    f32 camY;\n    f32 camZ;\n', ''),
+                      ('    f32 halfW;\n    f32 offsetX;\n', '    Vec cam;\n    f32 halfW;\n    f32 offsetX;\n'),
+                      ('        camX = Cameras[PlayerWindowToRender].camPos.x;\n'
+                       '        camY = Cameras[PlayerWindowToRender].camPos.y;\n'
+                       '        camZ = Cameras[PlayerWindowToRender].camPos.z;\n',
+                       '        cam.x = Cameras[PlayerWindowToRender].camPos.x;\n'
+                       '        cam.y = Cameras[PlayerWindowToRender].camPos.y;\n'
+                       '        cam.z = Cameras[PlayerWindowToRender].camPos.z;\n'),
+                      ('                dx = v->x - camX;\n'
+                       '                dy = v->y - camY;\n'
+                       '                dz = v->z - camZ;\n',
+                       '                dx = v->x - cam.x;\n'
+                       '                dy = v->y - cam.y;\n'
+                       '                dz = v->z - cam.z;\n'),
+                      ('    PAD_STACK(0xC);\n', '')],
+ 'cam in place, pad': [('    f32 camX;\n    f32 camY;\n    f32 camZ;\n', '    Vec cam;\n'),
+                       ('        camX = Cameras[PlayerWindowToRender].camPos.x;\n'
+                        '        camY = Cameras[PlayerWindowToRender].camPos.y;\n'
+                        '        camZ = Cameras[PlayerWindowToRender].camPos.z;\n',
+                        '        cam.x = Cameras[PlayerWindowToRender].camPos.x;\n'
+                        '        cam.y = Cameras[PlayerWindowToRender].camPos.y;\n'
+                        '        cam.z = Cameras[PlayerWindowToRender].camPos.z;\n'),
+                       ('                dx = v->x - camX;\n'
+                        '                dy = v->y - camY;\n'
+                        '                dz = v->z - camZ;\n',
+                        '                dx = v->x - cam.x;\n'
+                        '                dy = v->y - cam.y;\n'
+                        '                dz = v->z - cam.z;\n')],
+ 'cam in place, nopad': [('    f32 camX;\n    f32 camY;\n    f32 camZ;\n', '    Vec cam;\n'),
+                         ('        camX = Cameras[PlayerWindowToRender].camPos.x;\n'
+                          '        camY = Cameras[PlayerWindowToRender].camPos.y;\n'
+                          '        camZ = Cameras[PlayerWindowToRender].camPos.z;\n',
+                          '        cam.x = Cameras[PlayerWindowToRender].camPos.x;\n'
+                          '        cam.y = Cameras[PlayerWindowToRender].camPos.y;\n'
+                          '        cam.z = Cameras[PlayerWindowToRender].camPos.z;\n'),
+                         ('                dx = v->x - camX;\n'
+                          '                dy = v->y - camY;\n'
+                          '                dz = v->z - camZ;\n',
+                          '                dx = v->x - cam.x;\n'
+                          '                dy = v->y - cam.y;\n'
+                          '                dz = v->z - cam.z;\n'),
+                         ('    PAD_STACK(0xC);\n', '')],
+ 'no w, px first': [('                    w = -vz;\n'
+                     '                    px = (p00 * vx + p02 * vz) / w;\n'
+                     '                    py = (p11 * vy + p12 * vz) / w;\n',
+                     '                    px = (p00 * vx + p02 * vz) / -vz;\n'
+                     '                    py = (p11 * vy + p12 * vz) / -vz;\n')],
+ 'no w, py first': [('                    w = -vz;\n'
+                     '                    px = (p00 * vx + p02 * vz) / w;\n'
+                     '                    py = (p11 * vy + p12 * vz) / w;\n',
+                     '                    py = (p11 * vy + p12 * vz) / -vz;\n'
+                     '                    px = (p00 * vx + p02 * vz) / -vz;\n')],
+ 'w, py first': [('                    w = -vz;\n'
+                  '                    px = (p00 * vx + p02 * vz) / w;\n'
+                  '                    py = (p11 * vy + p12 * vz) / w;\n',
+                  '                    w = -vz;\n'
+                  '                    py = (p11 * vy + p12 * vz) / w;\n'
+                  '                    px = (p00 * vx + p02 * vz) / w;\n')],
+ 'sums then w': [('                    w = -vz;\n'
+                  '                    px = (p00 * vx + p02 * vz) / w;\n'
+                  '                    py = (p11 * vy + p12 * vz) / w;\n',
+                  '                    px = p00 * vx + p02 * vz;\n'
+                  '                    py = p11 * vy + p12 * vz;\n'
+                  '                    w = -vz;\n'
+                  '                    px /= w;\n'
+                  '                    py /= w;\n')],
+ 'py sum, w, px': [('                    w = -vz;\n'
+                    '                    px = (p00 * vx + p02 * vz) / w;\n'
+                    '                    py = (p11 * vy + p12 * vz) / w;\n',
+                    '                    py = p11 * vy + p12 * vz;\n'
+                    '                    w = -vz;\n'
+                    '                    px = (p00 * vx + p02 * vz) / w;\n'
+                    '                    py /= w;\n')],
+ 'sy': [('        scaleY = (1.0f / -(2.0f * nearH)) * (CurWindowViewports[PlayerWindowToRender].height / '
+         'pRenderMode->efbHeight);\n',
+         '        scaleY = (CurWindowViewports[PlayerWindowToRender].height / pRenderMode->efbHeight) * (1.0f / -(2.0f '
+         '* nearH));\n')],
+ 'sx': [('        scaleX = (1.0f / (2.0f * nearW)) * (CurWindowViewports[PlayerWindowToRender].width / '
+         'pRenderMode->fbWidth);\n',
+         '        scaleX = (CurWindowViewports[PlayerWindowToRender].width / pRenderMode->fbWidth) * (1.0f / (2.0f * '
+         'nearW));\n')],
+ 'sy_sx': [('        scaleY = (1.0f / -(2.0f * nearH)) * (CurWindowViewports[PlayerWindowToRender].height / '
+            'pRenderMode->efbHeight);\n',
+            '        scaleY = (CurWindowViewports[PlayerWindowToRender].height / pRenderMode->efbHeight) * (1.0f / '
+            '-(2.0f * nearH));\n'),
+           ('        scaleX = (1.0f / (2.0f * nearW)) * (CurWindowViewports[PlayerWindowToRender].width / '
+            'pRenderMode->fbWidth);\n',
+            '        scaleX = (CurWindowViewports[PlayerWindowToRender].width / pRenderMode->fbWidth) * (1.0f / (2.0f '
+            '* nearW));\n')],
+ 'oy': [('        offsetY = -nearTop * scaleY + top / pRenderMode->efbHeight;\n',
+         '        offsetY = top / pRenderMode->efbHeight + -nearTop * scaleY;\n')],
+ 'ox': [('        offsetX = -nearLeft * scaleX + CurWindowViewports[PlayerWindowToRender].left / '
+         'pRenderMode->fbWidth;\n',
+         '        offsetX = CurWindowViewports[PlayerWindowToRender].left / pRenderMode->fbWidth + -nearLeft * '
+         'scaleX;\n')]}
+
+TRIED = {'Vec view': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
+ 'P after nearTop': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
+ 'P after SY': "2026-12-04: 92/58 against the source's 88/58; seeded from an earlier agent's scratch file",
+ 'P after fov': "2026-12-04: 124/70 against the source's 88/58; seeded from an earlier agent's scratch file",
+ 'P before nearH': "2026-12-04: 204/137 against the source's 88/58; seeded from an earlier agent's scratch file",
+ 'fov first': "2026-12-04: 416/225 against the source's 88/58; seeded from an earlier agent's scratch file",
+ 'DZ before DX': "2026-12-04: 90/62 against the source's 88/58; seeded from an earlier agent's scratch file",
+ 'centerX after halfH': "2026-12-04: 99/74 against the source's 88/58; seeded from an earlier agent's scratch file",
+ 'halfH first': "2026-12-04: 106/75 against the source's 88/58; seeded from an earlier agent's scratch file",
+ 'cam first, pad': "2026-12-04: 186/124 against the source's 88/58; seeded from an earlier agent's scratch file",
+ 'cam first, nopad': "2026-12-04: 100/71 against the source's 88/58; seeded from an earlier agent's scratch file",
+ 'cam in place, pad': "2026-12-04: 186/124 against the source's 88/58; seeded from an earlier agent's scratch file",
+ 'cam in place, nopad': "2026-12-04: 100/71 against the source's 88/58; seeded from an earlier agent's scratch file",
+ 'no w, px first': "2026-12-04: 200/138 against the source's 88/58; seeded from an earlier agent's scratch file",
+ 'no w, py first': "2026-12-04: 200/138 against the source's 88/58; seeded from an earlier agent's scratch file",
+ 'w, py first': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
+ 'sums then w': "2026-12-04: 176/128 against the source's 88/58; seeded from an earlier agent's scratch file",
+ 'py sum, w, px': "2026-12-04: 111/92 against the source's 88/58; seeded from an earlier agent's scratch file",
+ 'sy': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
+ 'sx': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
+ 'sy_sx': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
+ 'oy': "2026-12-04: 89/58 against the source's 88/58; seeded from an earlier agent's scratch file",
+ 'ox': "2026-12-04: 89/58 against the source's 88/58; seeded from an earlier agent's scratch file"}

@@ -1,0 +1,326 @@
+# Spellings tried on wrEffects:UpdateJetSkiNozzleJet, for tools/variant_ledger.py (see its docstring).
+# Old texts are as the source read when each entry was added; replay skips an entry that no longer applies.
+
+VARIANTS = {'comp_012': [('                p0.x = verts[0].x;\n'
+               '                p0.y = verts[0].y;\n'
+               '                p0.z = verts[0].z;\n'
+               '                p1.x = verts[1].x;\n'
+               '                p1.y = verts[1].y;\n'
+               '                p1.z = verts[1].z;\n'
+               '                p2.x = verts[2].x;\n'
+               '                p2.y = verts[2].y;\n'
+               '                p2.z = verts[2].z;\n',
+               '                p0.x = verts[0].x;\n'
+               '                p1.x = verts[1].x;\n'
+               '                p2.x = verts[2].x;\n'
+               '                p0.y = verts[0].y;\n'
+               '                p1.y = verts[1].y;\n'
+               '                p2.y = verts[2].y;\n'
+               '                p0.z = verts[0].z;\n'
+               '                p1.z = verts[1].z;\n'
+               '                p2.z = verts[2].z;\n')],
+ 'vec_021': [('                p0.x = verts[0].x;\n'
+              '                p0.y = verts[0].y;\n'
+              '                p0.z = verts[0].z;\n'
+              '                p1.x = verts[1].x;\n'
+              '                p1.y = verts[1].y;\n'
+              '                p1.z = verts[1].z;\n'
+              '                p2.x = verts[2].x;\n'
+              '                p2.y = verts[2].y;\n'
+              '                p2.z = verts[2].z;\n',
+              '                p0.x = verts[0].x;\n'
+              '                p0.y = verts[0].y;\n'
+              '                p0.z = verts[0].z;\n'
+              '                p2.x = verts[2].x;\n'
+              '                p2.y = verts[2].y;\n'
+              '                p2.z = verts[2].z;\n'
+              '                p1.x = verts[1].x;\n'
+              '                p1.y = verts[1].y;\n'
+              '                p1.z = verts[1].z;\n')],
+ 'comp_021': [('                p0.x = verts[0].x;\n'
+               '                p0.y = verts[0].y;\n'
+               '                p0.z = verts[0].z;\n'
+               '                p1.x = verts[1].x;\n'
+               '                p1.y = verts[1].y;\n'
+               '                p1.z = verts[1].z;\n'
+               '                p2.x = verts[2].x;\n'
+               '                p2.y = verts[2].y;\n'
+               '                p2.z = verts[2].z;\n',
+               '                p0.x = verts[0].x;\n'
+               '                p2.x = verts[2].x;\n'
+               '                p1.x = verts[1].x;\n'
+               '                p0.y = verts[0].y;\n'
+               '                p2.y = verts[2].y;\n'
+               '                p1.y = verts[1].y;\n'
+               '                p0.z = verts[0].z;\n'
+               '                p2.z = verts[2].z;\n'
+               '                p1.z = verts[1].z;\n')],
+ 'vec_102': [('                p0.x = verts[0].x;\n'
+              '                p0.y = verts[0].y;\n'
+              '                p0.z = verts[0].z;\n'
+              '                p1.x = verts[1].x;\n'
+              '                p1.y = verts[1].y;\n'
+              '                p1.z = verts[1].z;\n'
+              '                p2.x = verts[2].x;\n'
+              '                p2.y = verts[2].y;\n'
+              '                p2.z = verts[2].z;\n',
+              '                p1.x = verts[1].x;\n'
+              '                p1.y = verts[1].y;\n'
+              '                p1.z = verts[1].z;\n'
+              '                p0.x = verts[0].x;\n'
+              '                p0.y = verts[0].y;\n'
+              '                p0.z = verts[0].z;\n'
+              '                p2.x = verts[2].x;\n'
+              '                p2.y = verts[2].y;\n'
+              '                p2.z = verts[2].z;\n')],
+ 'comp_102': [('                p0.x = verts[0].x;\n'
+               '                p0.y = verts[0].y;\n'
+               '                p0.z = verts[0].z;\n'
+               '                p1.x = verts[1].x;\n'
+               '                p1.y = verts[1].y;\n'
+               '                p1.z = verts[1].z;\n'
+               '                p2.x = verts[2].x;\n'
+               '                p2.y = verts[2].y;\n'
+               '                p2.z = verts[2].z;\n',
+               '                p1.x = verts[1].x;\n'
+               '                p0.x = verts[0].x;\n'
+               '                p2.x = verts[2].x;\n'
+               '                p1.y = verts[1].y;\n'
+               '                p0.y = verts[0].y;\n'
+               '                p2.y = verts[2].y;\n'
+               '                p1.z = verts[1].z;\n'
+               '                p0.z = verts[0].z;\n'
+               '                p2.z = verts[2].z;\n')],
+ 'vec_120': [('                p0.x = verts[0].x;\n'
+              '                p0.y = verts[0].y;\n'
+              '                p0.z = verts[0].z;\n'
+              '                p1.x = verts[1].x;\n'
+              '                p1.y = verts[1].y;\n'
+              '                p1.z = verts[1].z;\n'
+              '                p2.x = verts[2].x;\n'
+              '                p2.y = verts[2].y;\n'
+              '                p2.z = verts[2].z;\n',
+              '                p1.x = verts[1].x;\n'
+              '                p1.y = verts[1].y;\n'
+              '                p1.z = verts[1].z;\n'
+              '                p2.x = verts[2].x;\n'
+              '                p2.y = verts[2].y;\n'
+              '                p2.z = verts[2].z;\n'
+              '                p0.x = verts[0].x;\n'
+              '                p0.y = verts[0].y;\n'
+              '                p0.z = verts[0].z;\n')],
+ 'comp_120': [('                p0.x = verts[0].x;\n'
+               '                p0.y = verts[0].y;\n'
+               '                p0.z = verts[0].z;\n'
+               '                p1.x = verts[1].x;\n'
+               '                p1.y = verts[1].y;\n'
+               '                p1.z = verts[1].z;\n'
+               '                p2.x = verts[2].x;\n'
+               '                p2.y = verts[2].y;\n'
+               '                p2.z = verts[2].z;\n',
+               '                p1.x = verts[1].x;\n'
+               '                p2.x = verts[2].x;\n'
+               '                p0.x = verts[0].x;\n'
+               '                p1.y = verts[1].y;\n'
+               '                p2.y = verts[2].y;\n'
+               '                p0.y = verts[0].y;\n'
+               '                p1.z = verts[1].z;\n'
+               '                p2.z = verts[2].z;\n'
+               '                p0.z = verts[0].z;\n')],
+ 'vec_201': [('                p0.x = verts[0].x;\n'
+              '                p0.y = verts[0].y;\n'
+              '                p0.z = verts[0].z;\n'
+              '                p1.x = verts[1].x;\n'
+              '                p1.y = verts[1].y;\n'
+              '                p1.z = verts[1].z;\n'
+              '                p2.x = verts[2].x;\n'
+              '                p2.y = verts[2].y;\n'
+              '                p2.z = verts[2].z;\n',
+              '                p2.x = verts[2].x;\n'
+              '                p2.y = verts[2].y;\n'
+              '                p2.z = verts[2].z;\n'
+              '                p0.x = verts[0].x;\n'
+              '                p0.y = verts[0].y;\n'
+              '                p0.z = verts[0].z;\n'
+              '                p1.x = verts[1].x;\n'
+              '                p1.y = verts[1].y;\n'
+              '                p1.z = verts[1].z;\n')],
+ 'comp_201': [('                p0.x = verts[0].x;\n'
+               '                p0.y = verts[0].y;\n'
+               '                p0.z = verts[0].z;\n'
+               '                p1.x = verts[1].x;\n'
+               '                p1.y = verts[1].y;\n'
+               '                p1.z = verts[1].z;\n'
+               '                p2.x = verts[2].x;\n'
+               '                p2.y = verts[2].y;\n'
+               '                p2.z = verts[2].z;\n',
+               '                p2.x = verts[2].x;\n'
+               '                p0.x = verts[0].x;\n'
+               '                p1.x = verts[1].x;\n'
+               '                p2.y = verts[2].y;\n'
+               '                p0.y = verts[0].y;\n'
+               '                p1.y = verts[1].y;\n'
+               '                p2.z = verts[2].z;\n'
+               '                p0.z = verts[0].z;\n'
+               '                p1.z = verts[1].z;\n')],
+ 'vec_210': [('                p0.x = verts[0].x;\n'
+              '                p0.y = verts[0].y;\n'
+              '                p0.z = verts[0].z;\n'
+              '                p1.x = verts[1].x;\n'
+              '                p1.y = verts[1].y;\n'
+              '                p1.z = verts[1].z;\n'
+              '                p2.x = verts[2].x;\n'
+              '                p2.y = verts[2].y;\n'
+              '                p2.z = verts[2].z;\n',
+              '                p2.x = verts[2].x;\n'
+              '                p2.y = verts[2].y;\n'
+              '                p2.z = verts[2].z;\n'
+              '                p1.x = verts[1].x;\n'
+              '                p1.y = verts[1].y;\n'
+              '                p1.z = verts[1].z;\n'
+              '                p0.x = verts[0].x;\n'
+              '                p0.y = verts[0].y;\n'
+              '                p0.z = verts[0].z;\n')],
+ 'comp_210': [('                p0.x = verts[0].x;\n'
+               '                p0.y = verts[0].y;\n'
+               '                p0.z = verts[0].z;\n'
+               '                p1.x = verts[1].x;\n'
+               '                p1.y = verts[1].y;\n'
+               '                p1.z = verts[1].z;\n'
+               '                p2.x = verts[2].x;\n'
+               '                p2.y = verts[2].y;\n'
+               '                p2.z = verts[2].z;\n',
+               '                p2.x = verts[2].x;\n'
+               '                p1.x = verts[1].x;\n'
+               '                p0.x = verts[0].x;\n'
+               '                p2.y = verts[2].y;\n'
+               '                p1.y = verts[1].y;\n'
+               '                p0.y = verts[0].y;\n'
+               '                p2.z = verts[2].z;\n'
+               '                p1.z = verts[1].z;\n'
+               '                p0.z = verts[0].z;\n')],
+ 'push': [('        if (JetSkiFramesInAir[i] == 0) {\n'
+           '            push = 4.0f;\n'
+           '        } else {\n'
+           '            push = 10.0f;\n'
+           '        }\n',
+           '        push = JetSkiFramesInAir[i] == 0 ? 4.0f : 10.0f;\n'),
+          ('    PAD_STACK(0x14);\n', '    PAD_STACK(16);\n')],
+ 'alpha': [('                if (JetSkis[i].throtte != 0) {\n'
+            '                    alpha = 255.0f;\n'
+            '                } else {\n'
+            '                    alpha = 255.0f * speed / 30.0f;\n'
+            '                }\n',
+            '                alpha = JetSkis[i].throtte != 0 ? 255.0f : 255.0f * speed / 30.0f;\n'),
+           ('    PAD_STACK(0x14);\n', '    PAD_STACK(16);\n')],
+ 'aclamp': [('                if (alpha > 255.0f) {\n                    alpha = 255.0f;\n                }\n',
+             '                alpha = alpha > 255.0f ? 255.0f : alpha;\n'),
+            ('    PAD_STACK(0x14);\n', '    PAD_STACK(16);\n')],
+ 'fclamp': [('                framesInAir = JetSkiFramesInAir[i];\n'
+             '                if (framesInAir > 60) {\n'
+             '                    framesInAir = 60;\n'
+             '                }\n',
+             '                framesInAir = JetSkiFramesInAir[i] > 60 ? 60 : JetSkiFramesInAir[i];\n'),
+            ('    PAD_STACK(0x14);\n', '    PAD_STACK(16);\n')],
+ 'push+alpha': [('        if (JetSkiFramesInAir[i] == 0) {\n'
+                 '            push = 4.0f;\n'
+                 '        } else {\n'
+                 '            push = 10.0f;\n'
+                 '        }\n',
+                 '        push = JetSkiFramesInAir[i] == 0 ? 4.0f : 10.0f;\n'),
+                ('                if (JetSkis[i].throtte != 0) {\n'
+                 '                    alpha = 255.0f;\n'
+                 '                } else {\n'
+                 '                    alpha = 255.0f * speed / 30.0f;\n'
+                 '                }\n',
+                 '                alpha = JetSkis[i].throtte != 0 ? 255.0f : 255.0f * speed / 30.0f;\n'),
+                ('    PAD_STACK(0x14);\n', '    PAD_STACK(12);\n')],
+ 'push+aclamp': [('        if (JetSkiFramesInAir[i] == 0) {\n'
+                  '            push = 4.0f;\n'
+                  '        } else {\n'
+                  '            push = 10.0f;\n'
+                  '        }\n',
+                  '        push = JetSkiFramesInAir[i] == 0 ? 4.0f : 10.0f;\n'),
+                 ('                if (alpha > 255.0f) {\n                    alpha = 255.0f;\n                }\n',
+                  '                alpha = alpha > 255.0f ? 255.0f : alpha;\n'),
+                 ('    PAD_STACK(0x14);\n', '    PAD_STACK(12);\n')],
+ 'push+fclamp': [('        if (JetSkiFramesInAir[i] == 0) {\n'
+                  '            push = 4.0f;\n'
+                  '        } else {\n'
+                  '            push = 10.0f;\n'
+                  '        }\n',
+                  '        push = JetSkiFramesInAir[i] == 0 ? 4.0f : 10.0f;\n'),
+                 ('                framesInAir = JetSkiFramesInAir[i];\n'
+                  '                if (framesInAir > 60) {\n'
+                  '                    framesInAir = 60;\n'
+                  '                }\n',
+                  '                framesInAir = JetSkiFramesInAir[i] > 60 ? 60 : JetSkiFramesInAir[i];\n'),
+                 ('    PAD_STACK(0x14);\n', '    PAD_STACK(12);\n')],
+ 'alpha+aclamp': [('                if (JetSkis[i].throtte != 0) {\n'
+                   '                    alpha = 255.0f;\n'
+                   '                } else {\n'
+                   '                    alpha = 255.0f * speed / 30.0f;\n'
+                   '                }\n',
+                   '                alpha = JetSkis[i].throtte != 0 ? 255.0f : 255.0f * speed / 30.0f;\n'),
+                  ('                if (alpha > 255.0f) {\n                    alpha = 255.0f;\n                }\n',
+                   '                alpha = alpha > 255.0f ? 255.0f : alpha;\n'),
+                  ('    PAD_STACK(0x14);\n', '    PAD_STACK(12);\n')],
+ 'alpha+fclamp': [('                if (JetSkis[i].throtte != 0) {\n'
+                   '                    alpha = 255.0f;\n'
+                   '                } else {\n'
+                   '                    alpha = 255.0f * speed / 30.0f;\n'
+                   '                }\n',
+                   '                alpha = JetSkis[i].throtte != 0 ? 255.0f : 255.0f * speed / 30.0f;\n'),
+                  ('                framesInAir = JetSkiFramesInAir[i];\n'
+                   '                if (framesInAir > 60) {\n'
+                   '                    framesInAir = 60;\n'
+                   '                }\n',
+                   '                framesInAir = JetSkiFramesInAir[i] > 60 ? 60 : JetSkiFramesInAir[i];\n'),
+                  ('    PAD_STACK(0x14);\n', '    PAD_STACK(12);\n')],
+ 'aclamp+fclamp': [('                if (alpha > 255.0f) {\n                    alpha = 255.0f;\n                }\n',
+                    '                alpha = alpha > 255.0f ? 255.0f : alpha;\n'),
+                   ('                framesInAir = JetSkiFramesInAir[i];\n'
+                    '                if (framesInAir > 60) {\n'
+                    '                    framesInAir = 60;\n'
+                    '                }\n',
+                    '                framesInAir = JetSkiFramesInAir[i] > 60 ? 60 : JetSkiFramesInAir[i];\n'),
+                   ('    PAD_STACK(0x14);\n', '    PAD_STACK(12);\n')],
+ 'push+aclamp+fclamp': [('        if (JetSkiFramesInAir[i] == 0) {\n'
+                         '            push = 4.0f;\n'
+                         '        } else {\n'
+                         '            push = 10.0f;\n'
+                         '        }\n',
+                         '        push = JetSkiFramesInAir[i] == 0 ? 4.0f : 10.0f;\n'),
+                        ('                if (alpha > 255.0f) {\n'
+                         '                    alpha = 255.0f;\n'
+                         '                }\n',
+                         '                alpha = alpha > 255.0f ? 255.0f : alpha;\n'),
+                        ('                framesInAir = JetSkiFramesInAir[i];\n'
+                         '                if (framesInAir > 60) {\n'
+                         '                    framesInAir = 60;\n'
+                         '                }\n',
+                         '                framesInAir = JetSkiFramesInAir[i] > 60 ? 60 : JetSkiFramesInAir[i];\n'),
+                        ('    PAD_STACK(0x14);\n', '    PAD_STACK(8);\n')]}
+
+TRIED = {'comp_012': "2026-12-04: 199/6 against the source's 108/6; seeded from an earlier agent's scratch file",
+ 'vec_021': "2026-12-04: 202/6 against the source's 108/6; seeded from an earlier agent's scratch file",
+ 'comp_021': "2026-12-04: 203/6 against the source's 108/6; seeded from an earlier agent's scratch file",
+ 'vec_102': "2026-12-04: 110/12 against the source's 108/6; seeded from an earlier agent's scratch file",
+ 'comp_102': "2026-12-04: 196/12 against the source's 108/6; seeded from an earlier agent's scratch file",
+ 'vec_120': "2026-12-04: 204/12 against the source's 108/6; seeded from an earlier agent's scratch file",
+ 'comp_120': "2026-12-04: 195/12 against the source's 108/6; seeded from an earlier agent's scratch file",
+ 'vec_201': "2026-12-04: 201/11 against the source's 108/6; seeded from an earlier agent's scratch file",
+ 'comp_201': "2026-12-04: 159/11 against the source's 108/6; seeded from an earlier agent's scratch file",
+ 'vec_210': "2026-12-04: 204/10 against the source's 108/6; seeded from an earlier agent's scratch file",
+ 'comp_210': "2026-12-04: 158/10 against the source's 108/6; seeded from an earlier agent's scratch file",
+ 'push': "2026-12-04: 108/6 against the source's 108/6; seeded from an earlier agent's scratch file",
+ 'alpha': "2026-12-04: 166/63 against the source's 108/6; seeded from an earlier agent's scratch file",
+ 'aclamp': "2026-12-04: 172/69 against the source's 108/6; seeded from an earlier agent's scratch file",
+ 'fclamp': "2026-12-04: 108/6 against the source's 108/6; seeded from an earlier agent's scratch file",
+ 'push+alpha': "2026-12-04: 166/63 against the source's 108/6; seeded from an earlier agent's scratch file",
+ 'push+aclamp': "2026-12-04: 172/69 against the source's 108/6; seeded from an earlier agent's scratch file",
+ 'push+fclamp': "2026-12-04: 108/6 against the source's 108/6; seeded from an earlier agent's scratch file",
+ 'alpha+aclamp': "2026-12-04: 162/62 against the source's 108/6; seeded from an earlier agent's scratch file",
+ 'alpha+fclamp': "2026-12-04: 166/63 against the source's 108/6; seeded from an earlier agent's scratch file",
+ 'aclamp+fclamp': "2026-12-04: 172/69 against the source's 108/6; seeded from an earlier agent's scratch file",
+ 'push+aclamp+fclamp': "2026-12-04: 172/69 against the source's 108/6; seeded from an earlier agent's scratch file"}

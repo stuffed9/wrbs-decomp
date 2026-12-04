@@ -1,0 +1,609 @@
+# Spellings tried on wrSound:InitSound, for tools/variant_ledger.py (see its docstring).
+# Old texts are as the source read when each entry was added; replay skips an entry that no longer applies.
+
+VARIANTS = {'ternary_call': [('    s32 outputMode;\n', ''),
+                  ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                  ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                   '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                   '    }\n'
+                   '    SetSoundOutputMode(outputMode);\n',
+                   '    SetSoundOutputMode(OSGetSoundMode() == OS_SOUND_MODE_STEREO ? SND_OUTPUTMODE_STEREO : '
+                   'SND_OUTPUTMODE_MONO);\n')],
+ 'ternary_var': [('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                 ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                  '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                  '    }\n'
+                  '    SetSoundOutputMode(outputMode);\n',
+                  '    outputMode = OSGetSoundMode() == OS_SOUND_MODE_STEREO ? SND_OUTPUTMODE_STEREO : '
+                  'SND_OUTPUTMODE_MONO;\n'
+                  '    SetSoundOutputMode(outputMode);\n')],
+ 'ifelse_call': [('    s32 outputMode;\n', ''),
+                 ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                 ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                  '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                  '    }\n'
+                  '    SetSoundOutputMode(outputMode);\n',
+                  '    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                  '        SetSoundOutputMode(SND_OUTPUTMODE_STEREO);\n'
+                  '    } else {\n'
+                  '        SetSoundOutputMode(SND_OUTPUTMODE_MONO);\n'
+                  '    }\n')],
+ 'u8_ternary_var': [('    s32 outputMode;\n', '    u8 outputMode;\n'),
+                    ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                    ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                     '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                     '    }\n'
+                     '    SetSoundOutputMode(outputMode);\n',
+                     '    outputMode = OSGetSoundMode() == OS_SOUND_MODE_STEREO ? SND_OUTPUTMODE_STEREO : '
+                     'SND_OUTPUTMODE_MONO;\n'
+                     '    SetSoundOutputMode(outputMode);\n')],
+ 'mono_after_sndvol': [('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                       ('    SetMusicAndSfxVolume(-1, -1);\n',
+                        '    SetMusicAndSfxVolume(-1, -1);\n    outputMode = SND_OUTPUTMODE_MONO;\n')],
+ 'ifelse_var': [('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                 '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                 '    }\n'
+                 '    SetSoundOutputMode(outputMode);\n',
+                 '    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                 '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                 '    } else {\n'
+                 '        outputMode = SND_OUTPUTMODE_MONO;\n'
+                 '    }\n'
+                 '    SetSoundOutputMode(outputMode);\n')],
+ 'heap_inline': [('    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n'
+                  '    void* arenaLo;\n'
+                  '    void* arenaHi;\n'
+                  '    s32 outputMode;\n',
+                  '    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n    s32 outputMode;\n'),
+                 ('    arenaLo = OSGetArenaLo();\n'
+                  '    arenaHi = OSGetArenaHi();\n'
+                  '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+                  '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                  '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+                  '    OSSetArenaLo(arenaHi);\n',
+                  '    InitSoundHeap();\n'),
+                 ('void InitSound(void) {\n',
+                  'static void InitSoundHeap(void) {\n'
+                  '    void* arenaLo;\n'
+                  '    void* arenaHi;\n'
+                  '\n'
+                  '    arenaLo = OSGetArenaLo();\n'
+                  '    arenaHi = OSGetArenaHi();\n'
+                  '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+                  '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                  '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+                  '    OSSetArenaLo(arenaHi);\n'
+                  '}\n'
+                  '\n'
+                  'void InitSound(void) {\n')],
+ 'hooks_last': [('    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n'
+                 '    void* arenaLo;\n'
+                 '    void* arenaHi;\n'
+                 '    s32 outputMode;\n',
+                 '    void* arenaLo;\n'
+                 '    void* arenaHi;\n'
+                 '    s32 outputMode;\n'
+                 '    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n')],
+ 'mode_first': [('    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n'
+                 '    void* arenaLo;\n'
+                 '    void* arenaHi;\n'
+                 '    s32 outputMode;\n',
+                 '    s32 outputMode;\n'
+                 '    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n'
+                 '    void* arenaLo;\n'
+                 '    void* arenaHi;\n')],
+ 'mode_first_u8': [('    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n'
+                    '    void* arenaLo;\n'
+                    '    void* arenaHi;\n'
+                    '    s32 outputMode;\n',
+                    '    u8 outputMode;\n'
+                    '    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n'
+                    '    void* arenaLo;\n'
+                    '    void* arenaHi;\n')],
+ 'arena_u32': [('    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n'
+                '    void* arenaLo;\n'
+                '    void* arenaHi;\n'
+                '    s32 outputMode;\n',
+                '    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n'
+                '    u32 arenaLo;\n'
+                '    u32 arenaHi;\n'
+                '    s32 outputMode;\n'),
+               ('    arenaLo = OSGetArenaLo();\n'
+                '    arenaHi = OSGetArenaHi();\n'
+                '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+                '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+                '    OSSetArenaLo(arenaHi);\n',
+                '    arenaLo = (u32)OSGetArenaLo();\n'
+                '    arenaHi = (u32)OSGetArenaHi();\n'
+                '    arenaLo = OSRoundUp32B(arenaLo);\n'
+                '    arenaHi = OSRoundDown32B(arenaHi);\n'
+                '    SoundHeap = OSCreateHeap((void*)arenaLo, (void*)arenaHi);\n'
+                '    OSSetArenaLo((void*)arenaHi);\n')],
+ 'arena_direct': [('    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n'
+                   '    void* arenaLo;\n'
+                   '    void* arenaHi;\n'
+                   '    s32 outputMode;\n',
+                   '    SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };\n'
+                   '    void* arenaLo;\n'
+                   '    void* arenaHi;\n'
+                   '    s32 outputMode;\n'),
+                  ('    arenaLo = OSGetArenaLo();\n'
+                   '    arenaHi = OSGetArenaHi();\n'
+                   '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+                   '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                   '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+                   '    OSSetArenaLo(arenaHi);\n',
+                   '    arenaLo = (void*)OSRoundUp32B(OSGetArenaLo());\n'
+                   '    arenaHi = (void*)OSRoundDown32B(OSGetArenaHi());\n'
+                   '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+                   '    OSSetArenaLo(arenaHi);\n')],
+ 'cmp_call': [('    s32 outputMode;\n', ''),
+              ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+              ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+               '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+               '    }\n'
+               '    SetSoundOutputMode(outputMode);\n',
+               '    SetSoundOutputMode(OSGetSoundMode() == OS_SOUND_MODE_STEREO);\n')],
+ 'cmp_var': [('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+             ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+              '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+              '    }\n'
+              '    SetSoundOutputMode(outputMode);\n',
+              '    outputMode = OSGetSoundMode() == OS_SOUND_MODE_STEREO;\n    SetSoundOutputMode(outputMode);\n')],
+ 'zero_by_mode': [('    AuxReverbStd.tempDisableFX = FALSE;\n', '    AuxReverbStd.tempDisableFX = outputMode;\n')],
+ 'mode_before_sndinit': [('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                         ('    SndInit(64', '    outputMode = SND_OUTPUTMODE_MONO;\n    SndInit(64')],
+ 'mode_top': [('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+              ('    arenaLo = OSGetArenaLo();\n',
+               '    outputMode = SND_OUTPUTMODE_MONO;\n    arenaLo = OSGetArenaLo();\n')],
+ 'inline_void': [('    s32 outputMode;\n', ''),
+                 ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                 ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                  '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                  '    }\n'
+                  '    SetSoundOutputMode(outputMode);\n',
+                  '    InitSoundOutputMode();\n'),
+                 ('void InitSound(void) {\n',
+                  'static void InitSoundOutputMode(void) {\n'
+                  '    s32 outputMode = SND_OUTPUTMODE_MONO;\n'
+                  '\n'
+                  '    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                  '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                  '    }\n'
+                  '    SetSoundOutputMode(outputMode);\n'
+                  '}\n'
+                  '\n'
+                  'void InitSound(void) {\n')],
+ 'inline_ret': [('    s32 outputMode;\n', ''),
+                ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                 '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                 '    }\n'
+                 '    SetSoundOutputMode(outputMode);\n',
+                 '    SetSoundOutputMode(GetDefaultOutputMode());\n'),
+                ('void InitSound(void) {\n',
+                 'static s32 GetDefaultOutputMode(void) {\n'
+                 '    s32 outputMode = SND_OUTPUTMODE_MONO;\n'
+                 '\n'
+                 '    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                 '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                 '    }\n'
+                 '    return outputMode;\n'
+                 '}\n'
+                 '\n'
+                 'void InitSound(void) {\n')],
+ 'inline_ret2': [('    s32 outputMode;\n', ''),
+                 ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                 ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                  '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                  '    }\n'
+                  '    SetSoundOutputMode(outputMode);\n',
+                  '    SetSoundOutputMode(GetDefaultOutputMode());\n'),
+                 ('void InitSound(void) {\n',
+                  'static s32 GetDefaultOutputMode(void) {\n'
+                  '    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                  '        return SND_OUTPUTMODE_STEREO;\n'
+                  '    }\n'
+                  '    return SND_OUTPUTMODE_MONO;\n'
+                  '}\n'
+                  '\n'
+                  'void InitSound(void) {\n')],
+ 'inline_param': [('    s32 outputMode;\n', ''),
+                  ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                  ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                   '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                   '    }\n'
+                   '    SetSoundOutputMode(outputMode);\n',
+                   '    SetDefaultOutputMode(SND_OUTPUTMODE_MONO);\n'),
+                  ('void InitSound(void) {\n',
+                   'static void SetDefaultOutputMode(s32 outputMode) {\n'
+                   '    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                   '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                   '    }\n'
+                   '    SetSoundOutputMode(outputMode);\n'
+                   '}\n'
+                   '\n'
+                   'void InitSound(void) {\n')],
+ 'arena_hi_first': [('    arenaLo = OSGetArenaLo();\n'
+                     '    arenaHi = OSGetArenaHi();\n'
+                     '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+                     '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                     '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+                     '    OSSetArenaLo(arenaHi);\n',
+                     '    arenaLo = OSGetArenaLo();\n'
+                     '    arenaHi = OSGetArenaHi();\n'
+                     '    arenaHi = (void*)OSRoundDown32B(arenaHi);\n'
+                     '    arenaLo = (void*)OSRoundUp32B(arenaLo);\n'
+                     '    SoundHeap = OSCreateHeap(arenaLo, arenaHi);\n'
+                     '    OSSetArenaLo(arenaHi);\n')],
+ 'om after tempDisable': [('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                          ('    AuxReverbStd.tempDisableFX = FALSE;\n',
+                           '    AuxReverbStd.tempDisableFX = FALSE;\n    outputMode = SND_OUTPUTMODE_MONO;\n')],
+ 'om after variation': [('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                        ('    AuxChorus.variation = 0;\n',
+                         '    AuxChorus.variation = 0;\n    outputMode = SND_OUTPUTMODE_MONO;\n')],
+ 'om before callbacks': [('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                         ('    SndSetAuxProcessingCallbacks(0, SndAuxCallbackReverbSTD',
+                          '    outputMode = SND_OUTPUTMODE_MONO;\n'
+                          '    SndSetAuxProcessingCallbacks(0, SndAuxCallbackReverbSTD')],
+ 'om before setmusic': [('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                        ('    SetMusicAndSfxVolume(-1, -1);\n',
+                         '    outputMode = SND_OUTPUTMODE_MONO;\n    SetMusicAndSfxVolume(-1, -1);\n')],
+ 'aramBase local': [('    s32 outputMode;\n', '    s32 outputMode;\n    u32 aramBase;\n'),
+                    ('    SndInit(64, 2, 62, 0, SOUND_ARAM_BASE - ARGetBaseAddress());\n'
+                     '    SndAramAllocPtr = SOUND_ARAM_BASE;\n',
+                     '    aramBase = SOUND_ARAM_BASE;\n'
+                     '    SndInit(64, 2, 62, 0, aramBase - ARGetBaseAddress());\n'
+                     '    SndAramAllocPtr = aramBase;\n')],
+ 'aramBase local + om after setmusic': [('    s32 outputMode;\n', '    s32 outputMode;\n    u32 aramBase;\n'),
+                                        ('    SndInit(64, 2, 62, 0, SOUND_ARAM_BASE - ARGetBaseAddress());\n'
+                                         '    SndAramAllocPtr = SOUND_ARAM_BASE;\n',
+                                         '    aramBase = SOUND_ARAM_BASE;\n'
+                                         '    SndInit(64, 2, 62, 0, aramBase - ARGetBaseAddress());\n'
+                                         '    SndAramAllocPtr = aramBase;\n'),
+                                        ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                                        ('    SetMusicAndSfxVolume(-1, -1);\n',
+                                         '    SetMusicAndSfxVolume(-1, -1);\n    outputMode = SND_OUTPUTMODE_MONO;\n')],
+ 'helper s32': [('void InitSound(void) {\n',
+                 'static inline void SetDefaultOutputMode(s32 mode) {\n'
+                 '    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                 '        mode = SND_OUTPUTMODE_STEREO;\n'
+                 '    }\n'
+                 '    SetSoundOutputMode(mode);\n'
+                 '}\n'
+                 '\n'
+                 'void InitSound(void) {\n'),
+                ('    s32 outputMode;\n', ''),
+                ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                 '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                 '    }\n'
+                 '    SetSoundOutputMode(outputMode);\n',
+                 '    SetDefaultOutputMode(SND_OUTPUTMODE_MONO);\n')],
+ 'helper s32 + aramBase': [('void InitSound(void) {\n',
+                            'static inline void SetDefaultOutputMode(s32 mode) {\n'
+                            '    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                            '        mode = SND_OUTPUTMODE_STEREO;\n'
+                            '    }\n'
+                            '    SetSoundOutputMode(mode);\n'
+                            '}\n'
+                            '\n'
+                            'void InitSound(void) {\n'),
+                           ('    s32 outputMode;\n', ''),
+                           ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                           ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                            '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                            '    }\n'
+                            '    SetSoundOutputMode(outputMode);\n',
+                            '    SetDefaultOutputMode(SND_OUTPUTMODE_MONO);\n'),
+                           ('    void* arenaHi;\n', '    void* arenaHi;\n    u32 aramBase;\n'),
+                           ('    SndInit(64, 2, 62, 0, SOUND_ARAM_BASE - ARGetBaseAddress());\n'
+                            '    SndAramAllocPtr = SOUND_ARAM_BASE;\n',
+                            '    aramBase = SOUND_ARAM_BASE;\n'
+                            '    SndInit(64, 2, 62, 0, aramBase - ARGetBaseAddress());\n'
+                            '    SndAramAllocPtr = aramBase;\n')],
+ 'helper u8': [('void InitSound(void) {\n',
+                'static inline void SetDefaultOutputMode(u8 mode) {\n'
+                '    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                '        mode = SND_OUTPUTMODE_STEREO;\n'
+                '    }\n'
+                '    SetSoundOutputMode(mode);\n'
+                '}\n'
+                '\n'
+                'void InitSound(void) {\n'),
+               ('    s32 outputMode;\n', ''),
+               ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+               ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                '    }\n'
+                '    SetSoundOutputMode(outputMode);\n',
+                '    SetDefaultOutputMode(SND_OUTPUTMODE_MONO);\n')],
+ 'helper u8 + aramBase': [('void InitSound(void) {\n',
+                           'static inline void SetDefaultOutputMode(u8 mode) {\n'
+                           '    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                           '        mode = SND_OUTPUTMODE_STEREO;\n'
+                           '    }\n'
+                           '    SetSoundOutputMode(mode);\n'
+                           '}\n'
+                           '\n'
+                           'void InitSound(void) {\n'),
+                          ('    s32 outputMode;\n', ''),
+                          ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                          ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                           '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                           '    }\n'
+                           '    SetSoundOutputMode(outputMode);\n',
+                           '    SetDefaultOutputMode(SND_OUTPUTMODE_MONO);\n'),
+                          ('    void* arenaHi;\n', '    void* arenaHi;\n    u32 aramBase;\n'),
+                          ('    SndInit(64, 2, 62, 0, SOUND_ARAM_BASE - ARGetBaseAddress());\n'
+                           '    SndAramAllocPtr = SOUND_ARAM_BASE;\n',
+                           '    aramBase = SOUND_ARAM_BASE;\n'
+                           '    SndInit(64, 2, 62, 0, aramBase - ARGetBaseAddress());\n'
+                           '    SndAramAllocPtr = aramBase;\n')],
+ 'helper SND_OUTPUTMODE': [('void InitSound(void) {\n',
+                            'static inline void SetDefaultOutputMode(SND_OUTPUTMODE mode) {\n'
+                            '    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                            '        mode = SND_OUTPUTMODE_STEREO;\n'
+                            '    }\n'
+                            '    SetSoundOutputMode(mode);\n'
+                            '}\n'
+                            '\n'
+                            'void InitSound(void) {\n'),
+                           ('    s32 outputMode;\n', ''),
+                           ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                           ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                            '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                            '    }\n'
+                            '    SetSoundOutputMode(outputMode);\n',
+                            '    SetDefaultOutputMode(SND_OUTPUTMODE_MONO);\n')],
+ 'helper SND_OUTPUTMODE + aramBase': [('void InitSound(void) {\n',
+                                       'static inline void SetDefaultOutputMode(SND_OUTPUTMODE mode) {\n'
+                                       '    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                                       '        mode = SND_OUTPUTMODE_STEREO;\n'
+                                       '    }\n'
+                                       '    SetSoundOutputMode(mode);\n'
+                                       '}\n'
+                                       '\n'
+                                       'void InitSound(void) {\n'),
+                                      ('    s32 outputMode;\n', ''),
+                                      ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                                      ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                                       '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                                       '    }\n'
+                                       '    SetSoundOutputMode(outputMode);\n',
+                                       '    SetDefaultOutputMode(SND_OUTPUTMODE_MONO);\n'),
+                                      ('    void* arenaHi;\n', '    void* arenaHi;\n    u32 aramBase;\n'),
+                                      ('    SndInit(64, 2, 62, 0, SOUND_ARAM_BASE - ARGetBaseAddress());\n'
+                                       '    SndAramAllocPtr = SOUND_ARAM_BASE;\n',
+                                       '    aramBase = SOUND_ARAM_BASE;\n'
+                                       '    SndInit(64, 2, 62, 0, aramBase - ARGetBaseAddress());\n'
+                                       '    SndAramAllocPtr = aramBase;\n')],
+ 'helper int': [('void InitSound(void) {\n',
+                 'static inline void SetDefaultOutputMode(int mode) {\n'
+                 '    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                 '        mode = SND_OUTPUTMODE_STEREO;\n'
+                 '    }\n'
+                 '    SetSoundOutputMode(mode);\n'
+                 '}\n'
+                 '\n'
+                 'void InitSound(void) {\n'),
+                ('    s32 outputMode;\n', ''),
+                ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                 '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                 '    }\n'
+                 '    SetSoundOutputMode(outputMode);\n',
+                 '    SetDefaultOutputMode(SND_OUTPUTMODE_MONO);\n')],
+ 'helper int + aramBase': [('void InitSound(void) {\n',
+                            'static inline void SetDefaultOutputMode(int mode) {\n'
+                            '    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                            '        mode = SND_OUTPUTMODE_STEREO;\n'
+                            '    }\n'
+                            '    SetSoundOutputMode(mode);\n'
+                            '}\n'
+                            '\n'
+                            'void InitSound(void) {\n'),
+                           ('    s32 outputMode;\n', ''),
+                           ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                           ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                            '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                            '    }\n'
+                            '    SetSoundOutputMode(outputMode);\n',
+                            '    SetDefaultOutputMode(SND_OUTPUTMODE_MONO);\n'),
+                           ('    void* arenaHi;\n', '    void* arenaHi;\n    u32 aramBase;\n'),
+                           ('    SndInit(64, 2, 62, 0, SOUND_ARAM_BASE - ARGetBaseAddress());\n'
+                            '    SndAramAllocPtr = SOUND_ARAM_BASE;\n',
+                            '    aramBase = SOUND_ARAM_BASE;\n'
+                            '    SndInit(64, 2, 62, 0, aramBase - ARGetBaseAddress());\n'
+                            '    SndAramAllocPtr = aramBase;\n')],
+ 'aramBase init at top': [('    void* arenaHi;\n', '    void* arenaHi;\n    u32 aramBase = SOUND_ARAM_BASE;\n'),
+                          ('    SndInit(64, 2, 62, 0, SOUND_ARAM_BASE - ARGetBaseAddress());\n'
+                           '    SndAramAllocPtr = SOUND_ARAM_BASE;\n',
+                           '    SndInit(64, 2, 62, 0, aramBase - ARGetBaseAddress());\n'
+                           '    SndAramAllocPtr = aramBase;\n')],
+ 'aramBase init at top, first decl': [('    void* arenaLo;\n',
+                                       '    u32 aramBase = SOUND_ARAM_BASE;\n    void* arenaLo;\n'),
+                                      ('    SndInit(64, 2, 62, 0, SOUND_ARAM_BASE - ARGetBaseAddress());\n'
+                                       '    SndAramAllocPtr = SOUND_ARAM_BASE;\n',
+                                       '    SndInit(64, 2, 62, 0, aramBase - ARGetBaseAddress());\n'
+                                       '    SndAramAllocPtr = aramBase;\n')],
+ 'aramSize local': [('    void* arenaHi;\n', '    void* arenaHi;\n    u32 aramSize;\n'),
+                    ('    SndInit(64, 2, 62, 0, SOUND_ARAM_BASE - ARGetBaseAddress());\n'
+                     '    SndAramAllocPtr = SOUND_ARAM_BASE;\n',
+                     '    aramSize = SOUND_ARAM_BASE - ARGetBaseAddress();\n'
+                     '    SndInit(64, 2, 62, 0, aramSize);\n'
+                     '    SndAramAllocPtr = SOUND_ARAM_BASE;\n')],
+ 'inline with local': [('void InitSound(void) {\n',
+                        'static inline void InitSoundOutputMode(void) {\n'
+                        '    s32 outputMode = SND_OUTPUTMODE_MONO;\n'
+                        '\n'
+                        '    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                        '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                        '    }\n'
+                        '    SetSoundOutputMode(outputMode);\n'
+                        '}\n'
+                        '\n'
+                        'void InitSound(void) {\n'),
+                       ('    s32 outputMode;\n', ''),
+                       ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                       ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                        '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                        '    }\n'
+                        '    SetSoundOutputMode(outputMode);\n',
+                        '    InitSoundOutputMode();\n')],
+ 'inline with local, separate init': [('void InitSound(void) {\n',
+                                       'static inline void InitSoundOutputMode(void) {\n'
+                                       '    s32 outputMode;\n'
+                                       '\n'
+                                       '    outputMode = SND_OUTPUTMODE_MONO;\n'
+                                       '    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                                       '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                                       '    }\n'
+                                       '    SetSoundOutputMode(outputMode);\n'
+                                       '}\n'
+                                       '\n'
+                                       'void InitSound(void) {\n'),
+                                      ('    s32 outputMode;\n', ''),
+                                      ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                                      ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                                       '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                                       '    }\n'
+                                       '    SetSoundOutputMode(outputMode);\n',
+                                       '    InitSoundOutputMode();\n')],
+ 'inline with param': [('void InitSound(void) {\n',
+                        'static inline void InitSoundOutputMode(s32 mode) {\n'
+                        '    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                        '        mode = SND_OUTPUTMODE_STEREO;\n'
+                        '    }\n'
+                        '    SetSoundOutputMode(mode);\n'
+                        '}\n'
+                        '\n'
+                        'void InitSound(void) {\n'),
+                       ('    s32 outputMode;\n', ''),
+                       ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                       ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                        '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                        '    }\n'
+                        '    SetSoundOutputMode(outputMode);\n',
+                        '    InitSoundOutputMode(SND_OUTPUTMODE_MONO);\n')],
+ 'inline returning mode': [('void InitSound(void) {\n',
+                            'static inline s32 GetDefaultOutputMode(void) {\n'
+                            '    s32 mode = SND_OUTPUTMODE_MONO;\n'
+                            '\n'
+                            '    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                            '        mode = SND_OUTPUTMODE_STEREO;\n'
+                            '    }\n'
+                            '    return mode;\n'
+                            '}\n'
+                            '\n'
+                            'void InitSound(void) {\n'),
+                           ('    s32 outputMode;\n', ''),
+                           ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                           ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                            '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                            '    }\n'
+                            '    SetSoundOutputMode(outputMode);\n',
+                            '    SetSoundOutputMode(GetDefaultOutputMode());\n')],
+ 'inline returning mode, kept local': [('void InitSound(void) {\n',
+                                        'static inline s32 GetDefaultOutputMode(void) {\n'
+                                        '    s32 mode = SND_OUTPUTMODE_MONO;\n'
+                                        '\n'
+                                        '    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                                        '        mode = SND_OUTPUTMODE_STEREO;\n'
+                                        '    }\n'
+                                        '    return mode;\n'
+                                        '}\n'
+                                        '\n'
+                                        'void InitSound(void) {\n'),
+                                       ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                                       ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                                        '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                                        '    }\n'
+                                        '    SetSoundOutputMode(outputMode);\n',
+                                        '    outputMode = GetDefaultOutputMode();\n'
+                                        '    SetSoundOutputMode(outputMode);\n')],
+ 'inline param': [('void InitSound(void) {\n',
+                   'static void SetDefaultOutputMode(s32 mode) {\n'
+                   '    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                   '        mode = SND_OUTPUTMODE_STEREO;\n'
+                   '    }\n'
+                   '    SetSoundOutputMode(mode);\n'
+                   '}\n'
+                   '\n'
+                   'void InitSound(void) {\n'),
+                  ('    s32 outputMode;\n', ''),
+                  ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                  ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                   '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                   '    }\n'
+                   '    SetSoundOutputMode(outputMode);\n',
+                   '    SetDefaultOutputMode(SND_OUTPUTMODE_MONO);\n')],
+ 'inline ternary': [('void InitSound(void) {\n',
+                     'static void SetDefaultOutputMode(void) {\n'
+                     '    SetSoundOutputMode(OSGetSoundMode() == OS_SOUND_MODE_STEREO ? SND_OUTPUTMODE_STEREO : '
+                     'SND_OUTPUTMODE_MONO);\n'
+                     '}\n'
+                     '\n'
+                     'void InitSound(void) {\n'),
+                    ('    s32 outputMode;\n', ''),
+                    ('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                    ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                     '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                     '    }\n'
+                     '    SetSoundOutputMode(outputMode);\n',
+                     '    SetDefaultOutputMode();\n')]}
+
+TRIED = {'ternary_call': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'ternary_var': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'ifelse_call': "2026-12-04: 33/13 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'u8_ternary_var': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'mono_after_sndvol': "2026-12-04: 31/10 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'ifelse_var': "2026-12-04: 33/12 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'heap_inline': "2026-12-04: 23/3 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'hooks_last': "2026-12-04: 23/3 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'mode_first': "2026-12-04: 23/3 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'mode_first_u8': "2026-12-04: 23/4 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'arena_u32': "2026-12-04: 23/3 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'arena_direct': "2026-12-04: 25/7 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'cmp_call': "2026-12-04: 36/17 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'cmp_var': "2026-12-04: 36/17 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'zero_by_mode': "2026-12-04: 23/3 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'mode_before_sndinit': "2026-12-04: 23/3 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'mode_top': "2026-12-04: 22/2 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'inline_void': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'inline_ret': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'inline_ret2': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'inline_param': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'arena_hi_first': "2026-12-04: 23/3 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'om after tempDisable': "2026-12-04: 23/3 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'om after variation': "2026-12-04: 23/3 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'om before callbacks': "2026-12-04: 31/10 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'om before setmusic': "2026-12-04: 31/10 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'aramBase local': "2026-12-04: 29/5 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'aramBase local + om after setmusic': "2026-12-04: 35/12 against the source's 23/3; seeded from an earlier agent's "
+                                       'scratch file',
+ 'helper s32': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'helper s32 + aramBase': "2026-12-04: 32/11 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'helper u8': "2026-12-04: 29/10 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'helper u8 + aramBase': "2026-12-04: 33/12 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'helper SND_OUTPUTMODE': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'helper SND_OUTPUTMODE + aramBase': "2026-12-04: 32/11 against the source's 23/3; seeded from an earlier agent's "
+                                     'scratch file',
+ 'helper int': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'helper int + aramBase': "2026-12-04: 32/11 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'aramBase init at top': "2026-12-04: 29/7 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'aramBase init at top, first decl': "2026-12-04: 29/7 against the source's 23/3; seeded from an earlier agent's "
+                                     'scratch file',
+ 'aramSize local': "2026-12-04: 23/3 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'inline with local': "2026-12-04: did not compile against the source's 23/3; seeded from an earlier agent's scratch "
+                      'file',
+ 'inline with local, separate init': "2026-12-04: 23/3 against the source's 23/3; seeded from an earlier agent's "
+                                     'scratch file',
+ 'inline with param': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'inline returning mode': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'inline returning mode, kept local': "2026-12-04: 24/5 against the source's 23/3; seeded from an earlier agent's "
+                                      'scratch file',
+ 'inline param': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'inline ternary': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file"}

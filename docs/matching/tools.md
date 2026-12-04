@@ -49,6 +49,7 @@ Contents (read the first six sections in full; the last three are reference for 
 | `rewrite_search.py` | Tries the source rewrites from these notes and their combinations, about a minute | `rewrite_search.py <unit> <fn>`, then `--apply <id>`; `--list` names the note behind each kind |
 | `rewrite_batch.py` | `rewrite_search.py` on every function 1 to 40 lines off, about 25 minutes for all units | `rewrite_batch.py [<unit>...]` |
 | `try_variants.py` | Scores your own text replacements, every declaration order, or every legal order of a block of statements, compiled in parallel outside `src/`; see [Trying variants](#trying-variants) | `try_variants.py <unit> <fn> (<variants.py> \| --decl-orders \| --permute-block A B) [--src FILE] [--region A-B] [--keep] [--mw-version GC/1.2.5n]` |
+| `variant_ledger.py` | Keeps the spellings tried on each function in `variants/` and scores them again on today's source, alone and in pairs; see [The variant ledger](#the-variant-ledger) | `variant_ledger.py replay <unit> <fn> [--with <variants.py>]`, `variant_ledger.py add <unit> <fn> <variants.py> [--fakematch]` |
 | decomp-permuter | Random rewrites, for registers; setup and reading in [permuter.md](permuter.md) | `permuter_setup.py <unit> <fn>`, then `tools/permuter.sh <fn> -j24 --best-only` |
 | `refs/mwcc` | The compiler's source, see "Where to start" in the core | |
 
@@ -81,6 +82,27 @@ Measured on this 12-core machine: about 165 variants a second for AwardStuntTurb
 The 11340 orders of a block of BuildRegularPose took 5 minutes, and 20 seconds again from the cache.
 `-j` defaults to half the logical CPUs, to leave room for other agents: on a free machine `-j 24` is about a third faster on a large function, and no faster on a small one, because the compiler's start doesn't scale past about 4 processes (one small unit per call: 100 compiles a second at `-j 4`, 73 at `-j 24`).
 Until 2026-12 it ran ninja on `src/` for each variant and counted a changed line twice (`+` and `-`): the counts "on the try_variants scale" in older notes are on that scale.
+
+### The variant ledger
+
+`variants/<unit>/<function>.py` keeps the spellings tried on a function that doesn't match yet, in the variants file format, with a note on each (`TRIED`: the date, and its score against the source of that day).
+A `TODO`'s "tried, no effect" was measured one change at a time on the source of that day, and many matches needed two changes that did nothing alone: MoveTumblingParticles (a statement order and the removal of a pointer local), ResetJetSki (both foldable `addi`s removed), DrawChampionshipResultsVariant (`+=` in both shift blocks), SolveKneesMaybe (a pointer local and the offset in `dx`/`dy`/`dz`).
+The ledger lets a later session try those again in combination without retyping them.
+
+- **`replay <unit> <fn>`** scores every entry that still applies, alone and in pairs, on today's source; a pair marked `+` beats both of its entries alone.
+  With more than `--max-pairs` (3000) pairs, it pairs only the entries that change the code, best first.
+  `--with <variants.py>` adds your new variants: each alone, with every entry, and with each other.
+  Results that use an entry noted as a fakematch are marked `[fakematch]` and left out of the "better" count.
+  Entries whose old text is no longer in the source are listed as stale and skipped.
+- **`add <unit> <fn> <variants.py>`** scores the file's variants and adds them; `--only a,b` picks entries, `--fakematch` notes them as fakematches.
+  An entry that gives the same source as one already there is left out.
+  Add your variants before you leave a function nonmatching, and commit the file with its `TODO`.
+- **`show <unit> <fn> NAME [NAME2]`** prints the source diff of entries applied together.
+- **`list [<unit> [<fn>]]`** lists the ledgers, or one function's entries with their notes.
+
+The ledger was seeded on 2026-12-04 from the variants files that earlier agents left in `build/scratchpad` (matched to their function through the transcripts), keeping only entries whose old texts are all inside the function today and replace at most 400 characters (whole-body rewrites collide with every other entry).
+Seeded entries aren't noted as fakematches: check the function's `TODO` before keeping one.
+A replay result is a candidate like a `rewrite_search` one: check it against Fakematches in `CLAUDE.md`, and read its diff, since a pair can score well by changing a type's width (RegisterAnimalPrisms: an `s8` copy of an `s16` field).
 
 ## Reading the output
 

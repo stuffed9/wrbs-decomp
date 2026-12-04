@@ -1,0 +1,491 @@
+# Spellings tried on wrRiderStuntPose:BuildHandstandPose, for tools/variant_ledger.py (see its docstring).
+# Old texts are as the source read when each entry was added; replay skips an entry that no longer applies.
+
+VARIANTS = {'dist0': [('    if (anim >= 26) {\n', '    dist = 0.0f;\n    if (anim >= 26) {\n')],
+ 'jetSki last': [('s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'
+                  '    JetSki* jetSki = &JetSkis[playerId];\n',
+                  's32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {\n'),
+                 ('    s32 start;\n'
+                  '    f32 range;\n'
+                  '\n'
+                  '    if (anim >= 26) {\n'
+                  '        return -1;\n'
+                  '    }\n'
+                  '    animData = RiderAnimSets[skeleton][anim];',
+                  '    s32 start;\n'
+                  '    f32 range;\n'
+                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                  '\n'
+                  '    if (anim >= 26) {\n'
+                  '        return -1;\n'
+                  '    }\n'
+                  '    animData = RiderAnimSets[skeleton][anim];')],
+ 'label before ey': [('    ey = y - slot->bones[BONE_LEFT_HAND].pos.y;\n',
+                      'split:;\n    ey = y - slot->bones[BONE_LEFT_HAND].pos.y;\n')],
+ 'elbow direct': [('    elbow = &slot->bones[BONE_LEFT_FOREARM];\n', ''),
+                  ('    hint0x = elbow->pos.x - 0.5 * (shoulder->pos.x + hand->pos.x);\n'
+                   '    hint0y = elbow->pos.y - 0.5 * (shoulder->pos.y + hand->pos.y);\n'
+                   '    hint0z = elbow->pos.z - 0.5 * (shoulder->pos.z + hand->pos.z);\n',
+                   '    hint0x = slot->bones[BONE_LEFT_FOREARM].pos.x - 0.5 * (shoulder->pos.x + hand->pos.x);\n'
+                   '    hint0y = slot->bones[BONE_LEFT_FOREARM].pos.y - 0.5 * (shoulder->pos.y + hand->pos.y);\n'
+                   '    hint0z = slot->bones[BONE_LEFT_FOREARM].pos.z - 0.5 * (shoulder->pos.z + hand->pos.z);\n')],
+ 'hand direct': [('    hand = &slot->bones[BONE_LEFT_HAND];\n', ''),
+                 ('    hint0x = elbow->pos.x - 0.5 * (shoulder->pos.x + hand->pos.x);\n'
+                  '    hint0y = elbow->pos.y - 0.5 * (shoulder->pos.y + hand->pos.y);\n'
+                  '    hint0z = elbow->pos.z - 0.5 * (shoulder->pos.z + hand->pos.z);\n',
+                  '    hint0x = elbow->pos.x - 0.5 * (shoulder->pos.x + slot->bones[BONE_LEFT_HAND].pos.x);\n'
+                  '    hint0y = elbow->pos.y - 0.5 * (shoulder->pos.y + slot->bones[BONE_LEFT_HAND].pos.y);\n'
+                  '    hint0z = elbow->pos.z - 0.5 * (shoulder->pos.z + slot->bones[BONE_LEFT_HAND].pos.z);\n')],
+ 'shoulder direct': [('    shoulder = &slot->bones[BONE_LEFT_UPPER_ARM];\n', ''),
+                     ('    hint0x = elbow->pos.x - 0.5 * (shoulder->pos.x + hand->pos.x);\n'
+                      '    hint0y = elbow->pos.y - 0.5 * (shoulder->pos.y + hand->pos.y);\n'
+                      '    hint0z = elbow->pos.z - 0.5 * (shoulder->pos.z + hand->pos.z);\n',
+                      '    hint0x = elbow->pos.x - 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.x + hand->pos.x);\n'
+                      '    hint0y = elbow->pos.y - 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.y + hand->pos.y);\n'
+                      '    hint0z = elbow->pos.z - 0.5 * (slot->bones[BONE_LEFT_UPPER_ARM].pos.z + hand->pos.z);\n')],
+ 'elbow+hand direct': [('    elbow = &slot->bones[BONE_LEFT_FOREARM];\n', ''),
+                       ('    hand = &slot->bones[BONE_LEFT_HAND];\n', ''),
+                       ('    hint0x = elbow->pos.x - 0.5 * (shoulder->pos.x + hand->pos.x);\n'
+                        '    hint0y = elbow->pos.y - 0.5 * (shoulder->pos.y + hand->pos.y);\n'
+                        '    hint0z = elbow->pos.z - 0.5 * (shoulder->pos.z + hand->pos.z);\n',
+                        '    hint0x = slot->bones[BONE_LEFT_FOREARM].pos.x - 0.5 * (shoulder->pos.x + '
+                        'slot->bones[BONE_LEFT_HAND].pos.x);\n'
+                        '    hint0y = slot->bones[BONE_LEFT_FOREARM].pos.y - 0.5 * (shoulder->pos.y + '
+                        'slot->bones[BONE_LEFT_HAND].pos.y);\n'
+                        '    hint0z = slot->bones[BONE_LEFT_FOREARM].pos.z - 0.5 * (shoulder->pos.z + '
+                        'slot->bones[BONE_LEFT_HAND].pos.z);\n')],
+ 'elbow+shoulder direct': [('    elbow = &slot->bones[BONE_LEFT_FOREARM];\n', ''),
+                           ('    shoulder = &slot->bones[BONE_LEFT_UPPER_ARM];\n', ''),
+                           ('    hint0x = elbow->pos.x - 0.5 * (shoulder->pos.x + hand->pos.x);\n'
+                            '    hint0y = elbow->pos.y - 0.5 * (shoulder->pos.y + hand->pos.y);\n'
+                            '    hint0z = elbow->pos.z - 0.5 * (shoulder->pos.z + hand->pos.z);\n',
+                            '    hint0x = slot->bones[BONE_LEFT_FOREARM].pos.x - 0.5 * '
+                            '(slot->bones[BONE_LEFT_UPPER_ARM].pos.x + hand->pos.x);\n'
+                            '    hint0y = slot->bones[BONE_LEFT_FOREARM].pos.y - 0.5 * '
+                            '(slot->bones[BONE_LEFT_UPPER_ARM].pos.y + hand->pos.y);\n'
+                            '    hint0z = slot->bones[BONE_LEFT_FOREARM].pos.z - 0.5 * '
+                            '(slot->bones[BONE_LEFT_UPPER_ARM].pos.z + hand->pos.z);\n')],
+ 'diag const idx': [('    lean = jetSki->sideSlipMaybe * lbl_802BCBC8[jetSki->character];\n',
+                     '    lean = jetSki->sideSlipMaybe * lbl_802BCBC8[0];\n')],
+ 'jetSki after animData, assigned first': [('    JetSki* jetSki = &JetSkis[playerId];\n', ''),
+                                           ('    AnimData* animData;\n',
+                                            '    AnimData* animData;\n    JetSki* jetSki;\n'),
+                                           ('    if (anim >= 26) {\n'
+                                            '        return -1;\n'
+                                            '    }\n'
+                                            '    animData = RiderAnimSets',
+                                            '    jetSki = &JetSkis[playerId];\n'
+                                            '    if (anim >= 26) {\n'
+                                            '        return -1;\n'
+                                            '    }\n'
+                                            '    animData = RiderAnimSets')],
+ 'both as statements': [('    JetSki* jetSki = &JetSkis[playerId];\n', ''),
+                        ('    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                         '    s32 skeleton;\n'),
+                        ('    AnimData* animData;\n', '    AnimData* animData;\n    JetSki* jetSki;\n'),
+                        ('    if (anim >= 26) {\n        return -1;\n    }\n    animData = RiderAnimSets',
+                         '    jetSki = &JetSkis[playerId];\n'
+                         '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                         '    if (anim >= 26) {\n'
+                         '        return -1;\n'
+                         '    }\n'
+                         '    animData = RiderAnimSets')],
+ 'k dot first': [('    k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+                  'jetSki->upDir.z);\n',
+                  '    k = (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z) * '
+                  '(jetSki->riderVertSwayRatio - 1.0f);\n')],
+ 'k zyx': [('    k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+            'jetSki->upDir.z);\n',
+            '    k = (jetSki->riderVertSwayRatio - 1.0f) * (dz * jetSki->upDir.z + dy * jetSki->upDir.y + dx * '
+            'jetSki->upDir.x);\n')],
+ 'k x(y+z)': [('    k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+               'jetSki->upDir.z);\n',
+               '    k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * jetSki->upDir.x + (dy * jetSki->upDir.y + dz * '
+               'jetSki->upDir.z));\n')],
+ 'k u*d': [('    k = (jetSki->riderVertSwayRatio - 1.0f) * (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * '
+            'jetSki->upDir.z);\n',
+            '    k = (jetSki->riderVertSwayRatio - 1.0f) * (jetSki->upDir.x * dx + jetSki->upDir.y * dy + '
+            'jetSki->upDir.z * dz);\n')],
+ 'lean swap': [('    lean = jetSki->sideSlipMaybe * lbl_802BCBC8[jetSki->character];\n',
+                '    lean = lbl_802BCBC8[jetSki->character] * jetSki->sideSlipMaybe;\n')],
+ 'diag x temp': [('    hint0x = elbow->pos.x - 0.5 * (shoulder->pos.x + hand->pos.x);\n',
+                  '    x = shoulder->pos.x;\n    hint0x = elbow->pos.x - 0.5 * (x + hand->pos.x);\n')],
+ 'diag dx split': [('    dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - jetSki->position.x;\n',
+                    '    dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x;\n    dx -= jetSki->position.x;\n')],
+ 'diag x in dx': [('    dx = slot->bones[BONE_LEFT_UPPER_ARM].pos.x - jetSki->position.x;\n',
+                   '    x = slot->bones[BONE_LEFT_UPPER_ARM].pos.x;\n    dx = x - jetSki->position.x;\n'),
+                  ('    hint0x = elbow->pos.x - 0.5 * (shoulder->pos.x + hand->pos.x);\n',
+                   '    hint0x = elbow->pos.x - 0.5 * (x + hand->pos.x);\n')],
+ 'skel via jetSki': [('    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                      '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ 'stmts, skel via jetSki, decl after animData': [('    JetSki* jetSki = &JetSkis[playerId];\n', ''),
+                                                 ('    s32 skeleton = '
+                                                  'JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                                  '    s32 skeleton;\n'),
+                                                 ('    AnimData* animData;\n',
+                                                  '    AnimData* animData;\n    JetSki* jetSki;\n'),
+                                                 ('    if (anim >= 26) {\n'
+                                                  '        return -1;\n'
+                                                  '    }\n'
+                                                  '    animData = RiderAnimSets',
+                                                  '    jetSki = &JetSkis[playerId];\n'
+                                                  '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                                                  '    if (anim >= 26) {\n'
+                                                  '        return -1;\n'
+                                                  '    }\n'
+                                                  '    animData = RiderAnimSets')],
+ 'stmts, skel via jetSki, decl after track': [('    JetSki* jetSki = &JetSkis[playerId];\n', ''),
+                                              ('    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                               '    s32 skeleton;\n'),
+                                              ('    AnimTrack* track;\n',
+                                               '    AnimTrack* track;\n    JetSki* jetSki;\n'),
+                                              ('    if (anim >= 26) {\n'
+                                               '        return -1;\n'
+                                               '    }\n'
+                                               '    animData = RiderAnimSets',
+                                               '    jetSki = &JetSkis[playerId];\n'
+                                               '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                                               '    if (anim >= 26) {\n'
+                                               '        return -1;\n'
+                                               '    }\n'
+                                               '    animData = RiderAnimSets')],
+ 'stmts, skel via JetSkis, decl after track': [('    JetSki* jetSki = &JetSkis[playerId];\n', ''),
+                                               ('    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                                '    s32 skeleton;\n'),
+                                               ('    AnimTrack* track;\n',
+                                                '    AnimTrack* track;\n    JetSki* jetSki;\n'),
+                                               ('    if (anim >= 26) {\n'
+                                                '        return -1;\n'
+                                                '    }\n'
+                                                '    animData = RiderAnimSets',
+                                                '    jetSki = &JetSkis[playerId];\n'
+                                                '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                                '    if (anim >= 26) {\n'
+                                                '        return -1;\n'
+                                                '    }\n'
+                                                '    animData = RiderAnimSets')],
+ 'skel init via jetSki? no; jetSki stmt, decl after track': [('    JetSki* jetSki = &JetSkis[playerId];\n', ''),
+                                                             ('    AnimTrack* track;\n',
+                                                              '    AnimTrack* track;\n    JetSki* jetSki;\n'),
+                                                             ('    if (anim >= 26) {\n'
+                                                              '        return -1;\n'
+                                                              '    }\n'
+                                                              '    animData = RiderAnimSets',
+                                                              '    jetSki = &JetSkis[playerId];\n'
+                                                              '    if (anim >= 26) {\n'
+                                                              '        return -1;\n'
+                                                              '    }\n'
+                                                              '    animData = RiderAnimSets')],
+ 'stmts, skel via jetSki, decl after handstand': [('    JetSki* jetSki = &JetSkis[playerId];\n', ''),
+                                                  ('    s32 skeleton = '
+                                                   'JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                                   '    s32 skeleton;\n'),
+                                                  ('    PoseSlot* handstand = &lbl_80690888;\n',
+                                                   '    PoseSlot* handstand = &lbl_80690888;\n    JetSki* jetSki;\n'),
+                                                  ('    if (anim >= 26) {\n'
+                                                   '        return -1;\n'
+                                                   '    }\n'
+                                                   '    animData = RiderAnimSets',
+                                                   '    jetSki = &JetSkis[playerId];\n'
+                                                   '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                                                   '    if (anim >= 26) {\n'
+                                                   '        return -1;\n'
+                                                   '    }\n'
+                                                   '    animData = RiderAnimSets')],
+ 'stmts, skel via JetSkis, decl after handstand': [('    JetSki* jetSki = &JetSkis[playerId];\n', ''),
+                                                   ('    s32 skeleton = '
+                                                    'JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                                    '    s32 skeleton;\n'),
+                                                   ('    PoseSlot* handstand = &lbl_80690888;\n',
+                                                    '    PoseSlot* handstand = &lbl_80690888;\n    JetSki* jetSki;\n'),
+                                                   ('    if (anim >= 26) {\n'
+                                                    '        return -1;\n'
+                                                    '    }\n'
+                                                    '    animData = RiderAnimSets',
+                                                    '    jetSki = &JetSkis[playerId];\n'
+                                                    '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                                    '    if (anim >= 26) {\n'
+                                                    '        return -1;\n'
+                                                    '    }\n'
+                                                    '    animData = RiderAnimSets')],
+ 'skel init via jetSki? no; jetSki stmt, decl after handstand': [('    JetSki* jetSki = &JetSkis[playerId];\n', ''),
+                                                                 ('    PoseSlot* handstand = &lbl_80690888;\n',
+                                                                  '    PoseSlot* handstand = &lbl_80690888;\n'
+                                                                  '    JetSki* jetSki;\n'),
+                                                                 ('    if (anim >= 26) {\n'
+                                                                  '        return -1;\n'
+                                                                  '    }\n'
+                                                                  '    animData = RiderAnimSets',
+                                                                  '    jetSki = &JetSkis[playerId];\n'
+                                                                  '    if (anim >= 26) {\n'
+                                                                  '        return -1;\n'
+                                                                  '    }\n'
+                                                                  '    animData = RiderAnimSets')],
+ 'stmts, skel via jetSki, decl after nextFrame': [('    JetSki* jetSki = &JetSkis[playerId];\n', ''),
+                                                  ('    s32 skeleton = '
+                                                   'JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                                   '    s32 skeleton;\n'),
+                                                  ('    s32 nextFrame;\n', '    s32 nextFrame;\n    JetSki* jetSki;\n'),
+                                                  ('    if (anim >= 26) {\n'
+                                                   '        return -1;\n'
+                                                   '    }\n'
+                                                   '    animData = RiderAnimSets',
+                                                   '    jetSki = &JetSkis[playerId];\n'
+                                                   '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                                                   '    if (anim >= 26) {\n'
+                                                   '        return -1;\n'
+                                                   '    }\n'
+                                                   '    animData = RiderAnimSets')],
+ 'stmts, skel via JetSkis, decl after nextFrame': [('    JetSki* jetSki = &JetSkis[playerId];\n', ''),
+                                                   ('    s32 skeleton = '
+                                                    'JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                                    '    s32 skeleton;\n'),
+                                                   ('    s32 nextFrame;\n',
+                                                    '    s32 nextFrame;\n    JetSki* jetSki;\n'),
+                                                   ('    if (anim >= 26) {\n'
+                                                    '        return -1;\n'
+                                                    '    }\n'
+                                                    '    animData = RiderAnimSets',
+                                                    '    jetSki = &JetSkis[playerId];\n'
+                                                    '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                                    '    if (anim >= 26) {\n'
+                                                    '        return -1;\n'
+                                                    '    }\n'
+                                                    '    animData = RiderAnimSets')],
+ 'skel init via jetSki? no; jetSki stmt, decl after nextFrame': [('    JetSki* jetSki = &JetSkis[playerId];\n', ''),
+                                                                 ('    s32 nextFrame;\n',
+                                                                  '    s32 nextFrame;\n    JetSki* jetSki;\n'),
+                                                                 ('    if (anim >= 26) {\n'
+                                                                  '        return -1;\n'
+                                                                  '    }\n'
+                                                                  '    animData = RiderAnimSets',
+                                                                  '    jetSki = &JetSkis[playerId];\n'
+                                                                  '    if (anim >= 26) {\n'
+                                                                  '        return -1;\n'
+                                                                  '    }\n'
+                                                                  '    animData = RiderAnimSets')],
+ 'stmts, skel via jetSki, decl after i': [('    JetSki* jetSki = &JetSkis[playerId];\n', ''),
+                                          ('    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                           '    s32 skeleton;\n'),
+                                          ('    s32 i;\n', '    s32 i;\n    JetSki* jetSki;\n'),
+                                          ('    if (anim >= 26) {\n'
+                                           '        return -1;\n'
+                                           '    }\n'
+                                           '    animData = RiderAnimSets',
+                                           '    jetSki = &JetSkis[playerId];\n'
+                                           '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n'
+                                           '    if (anim >= 26) {\n'
+                                           '        return -1;\n'
+                                           '    }\n'
+                                           '    animData = RiderAnimSets')],
+ 'stmts, skel via JetSkis, decl after i': [('    JetSki* jetSki = &JetSkis[playerId];\n', ''),
+                                           ('    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                            '    s32 skeleton;\n'),
+                                           ('    s32 i;\n', '    s32 i;\n    JetSki* jetSki;\n'),
+                                           ('    if (anim >= 26) {\n'
+                                            '        return -1;\n'
+                                            '    }\n'
+                                            '    animData = RiderAnimSets',
+                                            '    jetSki = &JetSkis[playerId];\n'
+                                            '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                                            '    if (anim >= 26) {\n'
+                                            '        return -1;\n'
+                                            '    }\n'
+                                            '    animData = RiderAnimSets')],
+ 'skel init via jetSki? no; jetSki stmt, decl after i': [('    JetSki* jetSki = &JetSkis[playerId];\n', ''),
+                                                         ('    s32 i;\n', '    s32 i;\n    JetSki* jetSki;\n'),
+                                                         ('    if (anim >= 26) {\n'
+                                                          '        return -1;\n'
+                                                          '    }\n'
+                                                          '    animData = RiderAnimSets',
+                                                          '    jetSki = &JetSkis[playerId];\n'
+                                                          '    if (anim >= 26) {\n'
+                                                          '        return -1;\n'
+                                                          '    }\n'
+                                                          '    animData = RiderAnimSets')],
+ 'J+S(jetSki) after animData': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                 '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                 ''),
+                                ('    AnimData* animData;\n',
+                                 '    AnimData* animData;\n'
+                                 '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                 '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ 'J+S(JetSkis) after animData': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  ''),
+                                 ('    AnimData* animData;\n',
+                                  '    AnimData* animData;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n')],
+ 'J after animData, S(jetSki) first': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                        '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'),
+                                       ('    AnimData* animData;\n',
+                                        '    AnimData* animData;\n    JetSki* jetSki = &JetSkis[playerId];\n')],
+ 'J+S(jetSki) after track': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                              '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                              ''),
+                             ('    AnimTrack* track;\n',
+                              '    AnimTrack* track;\n'
+                              '    JetSki* jetSki = &JetSkis[playerId];\n'
+                              '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ 'J+S(JetSkis) after track': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                               '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                               ''),
+                              ('    AnimTrack* track;\n',
+                               '    AnimTrack* track;\n'
+                               '    JetSki* jetSki = &JetSkis[playerId];\n'
+                               '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n')],
+ 'J after track, S(jetSki) first': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                     '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                     '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'),
+                                    ('    AnimTrack* track;\n',
+                                     '    AnimTrack* track;\n    JetSki* jetSki = &JetSkis[playerId];\n')],
+ 'J+S(jetSki) after nextFrame': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  ''),
+                                 ('    s32 nextFrame;\n',
+                                  '    s32 nextFrame;\n'
+                                  '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ 'J+S(JetSkis) after nextFrame': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                   '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                   ''),
+                                  ('    s32 nextFrame;\n',
+                                   '    s32 nextFrame;\n'
+                                   '    JetSki* jetSki = &JetSkis[playerId];\n'
+                                   '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n')],
+ 'J after nextFrame, S(jetSki) first': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                         '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'),
+                                        ('    s32 nextFrame;\n',
+                                         '    s32 nextFrame;\n    JetSki* jetSki = &JetSkis[playerId];\n')],
+ 'J+S(jetSki) after i': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                          '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                          ''),
+                         ('    s32 i;\n',
+                          '    s32 i;\n'
+                          '    JetSki* jetSki = &JetSkis[playerId];\n'
+                          '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ 'J+S(JetSkis) after i': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                           '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                           ''),
+                          ('    s32 i;\n',
+                           '    s32 i;\n'
+                           '    JetSki* jetSki = &JetSkis[playerId];\n'
+                           '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n')],
+ 'J after i, S(jetSki) first': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                 '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                 '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'),
+                                ('    s32 i;\n', '    s32 i;\n    JetSki* jetSki = &JetSkis[playerId];\n')],
+ 'J+S(jetSki) after id': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                           '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                           ''),
+                          ('    s32 id;\n',
+                           '    s32 id;\n'
+                           '    JetSki* jetSki = &JetSkis[playerId];\n'
+                           '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ 'J+S(JetSkis) after id': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                            '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                            ''),
+                           ('    s32 id;\n',
+                            '    s32 id;\n'
+                            '    JetSki* jetSki = &JetSkis[playerId];\n'
+                            '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n')],
+ 'J after id, S(jetSki) first': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                                  '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'),
+                                 ('    s32 id;\n', '    s32 id;\n    JetSki* jetSki = &JetSkis[playerId];\n')],
+ 'J+S(jetSki) after range': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                              '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                              ''),
+                             ('    f32 range;\n',
+                              '    f32 range;\n'
+                              '    JetSki* jetSki = &JetSkis[playerId];\n'
+                              '    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ 'J+S(JetSkis) after range': [('    JetSki* jetSki = &JetSkis[playerId];\n'
+                               '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n',
+                               ''),
+                              ('    f32 range;\n',
+                               '    f32 range;\n'
+                               '    JetSki* jetSki = &JetSkis[playerId];\n'
+                               '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n')]}
+
+TRIED = {'dist0': "2026-12-04: did not compile against the source's 301/71; seeded from an earlier agent's scratch file",
+ 'jetSki last': "2026-12-04: 284/80 against the source's 301/71; seeded from an earlier agent's scratch file",
+ 'label before ey': "2026-12-04: 301/71 against the source's 301/71; seeded from an earlier agent's scratch file",
+ 'elbow direct': "2026-12-04: 313/83 against the source's 301/71; seeded from an earlier agent's scratch file",
+ 'hand direct': "2026-12-04: 269/99 against the source's 301/71; seeded from an earlier agent's scratch file",
+ 'shoulder direct': "2026-12-04: 333/136 against the source's 301/71; seeded from an earlier agent's scratch file",
+ 'elbow+hand direct': "2026-12-04: 294/123 against the source's 301/71; seeded from an earlier agent's scratch file",
+ 'elbow+shoulder direct': "2026-12-04: 373/114 against the source's 301/71; seeded from an earlier agent's scratch "
+                          'file',
+ 'diag const idx': "2026-12-04: 351/77 against the source's 301/71; seeded from an earlier agent's scratch file",
+ 'jetSki after animData, assigned first': "2026-12-04: 284/80 against the source's 301/71; seeded from an earlier "
+                                          "agent's scratch file",
+ 'both as statements': "2026-12-04: 299/91 against the source's 301/71; seeded from an earlier agent's scratch file",
+ 'k dot first': "2026-12-04: 301/71 against the source's 301/71; seeded from an earlier agent's scratch file",
+ 'k zyx': "2026-12-04: 330/84 against the source's 301/71; seeded from an earlier agent's scratch file",
+ 'k x(y+z)': "2026-12-04: 330/84 against the source's 301/71; seeded from an earlier agent's scratch file",
+ 'k u*d': "2026-12-04: 301/71 against the source's 301/71; seeded from an earlier agent's scratch file",
+ 'lean swap': "2026-12-04: 301/71 against the source's 301/71; seeded from an earlier agent's scratch file",
+ 'diag x temp': "2026-12-04: 301/71 against the source's 301/71; seeded from an earlier agent's scratch file",
+ 'diag dx split': "2026-12-04: 414/79 against the source's 301/71; seeded from an earlier agent's scratch file",
+ 'diag x in dx': "2026-12-04: 301/71 against the source's 301/71; seeded from an earlier agent's scratch file",
+ 'skel via jetSki': "2026-12-04: 304/76 against the source's 301/71; seeded from an earlier agent's scratch file",
+ 'stmts, skel via jetSki, decl after animData': "2026-12-04: 316/100 against the source's 301/71; seeded from an "
+                                                "earlier agent's scratch file",
+ 'stmts, skel via jetSki, decl after track': "2026-12-04: 316/100 against the source's 301/71; seeded from an earlier "
+                                             "agent's scratch file",
+ 'stmts, skel via JetSkis, decl after track': "2026-12-04: 299/91 against the source's 301/71; seeded from an earlier "
+                                              "agent's scratch file",
+ 'skel init via jetSki? no; jetSki stmt, decl after track': "2026-12-04: 284/80 against the source's 301/71; seeded "
+                                                            "from an earlier agent's scratch file",
+ 'stmts, skel via jetSki, decl after handstand': "2026-12-04: 344/100 against the source's 301/71; seeded from an "
+                                                 "earlier agent's scratch file",
+ 'stmts, skel via JetSkis, decl after handstand': "2026-12-04: 327/91 against the source's 301/71; seeded from an "
+                                                  "earlier agent's scratch file",
+ 'skel init via jetSki? no; jetSki stmt, decl after handstand': "2026-12-04: 312/80 against the source's 301/71; "
+                                                                "seeded from an earlier agent's scratch file",
+ 'stmts, skel via jetSki, decl after nextFrame': "2026-12-04: 316/100 against the source's 301/71; seeded from an "
+                                                 "earlier agent's scratch file",
+ 'stmts, skel via JetSkis, decl after nextFrame': "2026-12-04: 299/91 against the source's 301/71; seeded from an "
+                                                  "earlier agent's scratch file",
+ 'skel init via jetSki? no; jetSki stmt, decl after nextFrame': "2026-12-04: 284/80 against the source's 301/71; "
+                                                                "seeded from an earlier agent's scratch file",
+ 'stmts, skel via jetSki, decl after i': "2026-12-04: 316/100 against the source's 301/71; seeded from an earlier "
+                                         "agent's scratch file",
+ 'stmts, skel via JetSkis, decl after i': "2026-12-04: 299/91 against the source's 301/71; seeded from an earlier "
+                                          "agent's scratch file",
+ 'skel init via jetSki? no; jetSki stmt, decl after i': "2026-12-04: 284/80 against the source's 301/71; seeded from "
+                                                        "an earlier agent's scratch file",
+ 'J+S(jetSki) after animData': "2026-12-04: 363/100 against the source's 301/71; seeded from an earlier agent's "
+                               'scratch file',
+ 'J+S(JetSkis) after animData': "2026-12-04: 346/91 against the source's 301/71; seeded from an earlier agent's "
+                                'scratch file',
+ 'J after animData, S(jetSki) first': "2026-12-04: 284/80 against the source's 301/71; seeded from an earlier agent's "
+                                      'scratch file',
+ 'J+S(jetSki) after track': "2026-12-04: 363/100 against the source's 301/71; seeded from an earlier agent's scratch "
+                            'file',
+ 'J+S(JetSkis) after track': "2026-12-04: 346/91 against the source's 301/71; seeded from an earlier agent's scratch "
+                             'file',
+ 'J after track, S(jetSki) first': "2026-12-04: 284/80 against the source's 301/71; seeded from an earlier agent's "
+                                   'scratch file',
+ 'J+S(jetSki) after nextFrame': "2026-12-04: 337/100 against the source's 301/71; seeded from an earlier agent's "
+                                'scratch file',
+ 'J+S(JetSkis) after nextFrame': "2026-12-04: 320/91 against the source's 301/71; seeded from an earlier agent's "
+                                 'scratch file',
+ 'J after nextFrame, S(jetSki) first': "2026-12-04: 284/80 against the source's 301/71; seeded from an earlier agent's "
+                                       'scratch file',
+ 'J+S(jetSki) after i': "2026-12-04: 337/100 against the source's 301/71; seeded from an earlier agent's scratch file",
+ 'J+S(JetSkis) after i': "2026-12-04: 320/91 against the source's 301/71; seeded from an earlier agent's scratch file",
+ 'J after i, S(jetSki) first': "2026-12-04: 284/80 against the source's 301/71; seeded from an earlier agent's scratch "
+                               'file',
+ 'J+S(jetSki) after id': "2026-12-04: 337/100 against the source's 301/71; seeded from an earlier agent's scratch file",
+ 'J+S(JetSkis) after id': "2026-12-04: 320/91 against the source's 301/71; seeded from an earlier agent's scratch file",
+ 'J after id, S(jetSki) first': "2026-12-04: 284/80 against the source's 301/71; seeded from an earlier agent's "
+                                'scratch file',
+ 'J+S(jetSki) after range': "2026-12-04: 337/100 against the source's 301/71; seeded from an earlier agent's scratch "
+                            'file',
+ 'J+S(JetSkis) after range': "2026-12-04: 320/91 against the source's 301/71; seeded from an earlier agent's scratch "
+                             'file'}

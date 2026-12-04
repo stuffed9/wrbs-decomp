@@ -16,6 +16,8 @@ Target: $ARGUMENTS
    Don't open the other topic files in `docs/matching/` yet: open one when your diff shows its symptom.
 2. Find the TU in `configure.py` and `config/GWRE01/splits.txt`, and check `todo.md` for notes on it.
    When the target is not one TU (low hanging fruit, near-misses), start with `tools/near_misses.py`: it ranks every function of the nonmatching units by its wrong lines and kind of difference, and lists the missing functions; check the source's `TODO` on each before you work on it, since many record what was already tried.
+   For a function that was tried before, also run `tools/variant_ledger.py replay <unit> <function>`: it scores the spellings earlier sessions tried, alone and in pairs, on today's source.
+   What a `TODO` lists as tried was measured one change at a time on the source of that day, so a change it says did nothing can still be half of a match: combine it with your new changes (`replay --with <variants.py>`) rather than ruling it out.
 3. For structs, look in `include/wr/` first, then in `../headers/types/<Name>.h` (Ghidra's layout with exact offsets; `INDEX.md` there to find a type by description or size), before writing a new one.
    For a type that's missing there or changed since the last export, ask Ghidra through the MCP.
    Turning a Ghidra struct into a project header is in the Headers section of `docs/matching/headers-and-sdk.md`.
@@ -61,6 +63,7 @@ Don't call `decompile_function*` to compare against m2c or to read a function th
 5. When guesses run out: `tools/rewrite_search.py <unit> <function>` first (about a minute; it tries the source rewrites from `docs/matching/` and their combinations, and ranks what lowers the score), then `tools/try_variants.py` for your own ideas (a VARIANTS file of text replacements, every declaration order, or every legal order of a block of statements with `--permute-block`; see "Trying variants" in `docs/matching/tools.md`) instead of a scratch script of your own, then the permuter (`docs/matching/permuter.md` for how long to run it), then `refs/mwcc` to understand a decision that `mwcc_explain.py` reports.
    A rewrite_search result is a candidate, not proof: check its `check:` caveats and the Fakematches section before you keep it, and see `docs/matching/tools.md` for how to read its output.
 6. Stop when a function stalls with no new evidence: leave it nonmatching with a `TODO` that says what is left, and move on.
+   Add the spellings you tried to its ledger, so a later session can combine them: `tools/variant_ledger.py add <unit> <function> <variants.py>` for each variants file you used (`--fakematch` for the ones left out as fakematches), and commit the `variants/` file with the `TODO`.
 
 Before you call a function done, remove probes, markers and pads that you added for diagnosis, and check it against Fakematches and "A high match % is not correct code" in `CLAUDE.md`.
 

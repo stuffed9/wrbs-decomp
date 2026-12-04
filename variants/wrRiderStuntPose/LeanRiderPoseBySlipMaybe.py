@@ -1,0 +1,117 @@
+# Spellings tried on wrRiderStuntPose:LeanRiderPoseBySlipMaybe, for tools/variant_ledger.py (see its docstring).
+# Old texts are as the source read when each entry was added; replay skips an entry that no longer applies.
+
+VARIANTS = {'w_early_used': [('    weight = 0.75f * (1.0f - t);\n', ''),
+                  ('    t = fabsf(eventFrame - frame) / 10.0f;\n',
+                   '    t = fabsf(eventFrame - frame) / 10.0f;\n    weight = 0.75f * (1.0f - t);\n'),
+                  ('&yawOnly, 0.75f * (1.0f - t));', '&yawOnly, weight);')],
+ 'w_early': [('    weight = 0.75f * (1.0f - t);\n', ''),
+             ('    t = fabsf(eventFrame - frame) / 10.0f;\n',
+              '    t = fabsf(eventFrame - frame) / 10.0f;\n    weight = 0.75f * (1.0f - t);\n')],
+ 'w_used_both': [('    weight = 0.75f * (1.0f - t);\n', ''),
+                 ('    t = fabsf(eventFrame - frame) / 10.0f;\n',
+                  '    t = fabsf(eventFrame - frame) / 10.0f;\n    weight = 0.75f * (1.0f - t);\n'),
+                 ('&yawOnly, 0.75f * (1.0f - t));', '&yawOnly, weight);'),
+                 ('&yawOnly2, 0.375f * (1.0f - t));', '&yawOnly2, 0.5f * weight);')],
+ 'w_before_num': [('    weight = 0.75f * (1.0f - t);\n', ''),
+                  ('    numTracks = jetSki->anim', '    weight = 0.75f * (1.0f - t);\n    numTracks = jetSki->anim')],
+ 'w_before_moves': [('    weight = 0.75f * (1.0f - t);\n', ''),
+                    ('    moveX = slot->bones[BONE_PELVIS].pos.x - slot->bones[BONE_ABDOMEN].pos.x;\n',
+                     '    weight = 0.75f * (1.0f - t);\n'
+                     '    moveX = slot->bones[BONE_PELVIS].pos.x - slot->bones[BONE_ABDOMEN].pos.x;\n')],
+ 'moveZ_last': [('    f32 moveZ;\n', ''), ('    f32 hintZ;\n', '    f32 hintZ;\n    f32 moveZ;\n')],
+ 'moveZ_lenSqA_last': [('    f32 moveZ;\n', ''),
+                       ('    f32 lenSqA;\n', ''),
+                       ('    f32 hintZ;\n', '    f32 hintZ;\n    f32 lenSqA;\n    f32 moveZ;\n')],
+ 'lenSqA_moveZ_last': [('    f32 moveZ;\n', ''),
+                       ('    f32 lenSqA;\n', ''),
+                       ('    f32 hintZ;\n', '    f32 hintZ;\n    f32 moveZ;\n    f32 lenSqA;\n')],
+ 'swapAB': [('    f32 lenSqA;\n    f32 lenSqB;\n', '    f32 lenSqB;\n    f32 lenSqA;\n')],
+ 'A last': [('    f32 lenSqA;\n', ''),
+            ('    f32 hintZ;\n    s32 trackIds', '    f32 hintZ;\n    f32 lenSqA;\n    s32 trackIds')],
+ 'AB last': [('    f32 lenSqA;\n    f32 lenSqB;\n', ''),
+             ('    f32 hintZ;\n    s32 trackIds',
+              '    f32 hintZ;\n    f32 lenSqA;\n    f32 lenSqB;\n    s32 trackIds')],
+ 'BA last': [('    f32 lenSqA;\n    f32 lenSqB;\n', ''),
+             ('    f32 hintZ;\n    s32 trackIds',
+              '    f32 hintZ;\n    f32 lenSqB;\n    f32 lenSqA;\n    s32 trackIds')],
+ 'legs A first': [('    lenSqB = RiderSkeletonDims.dims[skeleton].shinLength * '
+                   'RiderSkeletonDims.dims[skeleton].shinLength;\n'
+                   '    lenSqA = RiderSkeletonDims.dims[skeleton].thighLength * '
+                   'RiderSkeletonDims.dims[skeleton].thighLength;\n',
+                   '    lenSqA = RiderSkeletonDims.dims[skeleton].thighLength * '
+                   'RiderSkeletonDims.dims[skeleton].thighLength;\n'
+                   '    lenSqB = RiderSkeletonDims.dims[skeleton].shinLength * '
+                   'RiderSkeletonDims.dims[skeleton].shinLength;\n')],
+ 'u8top': [('void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 eventFrame, '
+            'f32 lean) {\n',
+            'void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 eventFrame, '
+            'f32 lean) {\n'
+            '    u8 _[8];\n')],
+ 'u8top4': [('void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 eventFrame, '
+             'f32 lean) {\n',
+             'void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 eventFrame, '
+             'f32 lean) {\n'
+             '    u8 _[4];\n')],
+ 'rev_ternary': [('    numTracks = jetSki->anim != ANIM_FLIP_SUB ? 7 : 5;\n',
+                  '    if (jetSki->anim != ANIM_FLIP_SUB) {\n'
+                  '        numTracks = 7;\n'
+                  '    } else {\n'
+                  '        numTracks = 5;\n'
+                  '    }\n')],
+ 'rev_i': [('    s32 i;\n    s32 skeleton = jetSki', '    s32 skeleton = jetSki'),
+           ('    s32 numTracks;\n', '    s32 numTracks;\n    s32 i;\n')],
+ 'rev_track': [('    s32 track;\n    BoneFrame* root;\n', '    BoneFrame* root;\n'),
+               ('    s32 numTracks;\n', '    s32 numTracks;\n    s32 track;\n')],
+ 'before dx': [('s32 frame, s32 eventFrame, f32 lean) {\n', 's32 frame, s32 eventFrame, f32 leanArg) {\n'),
+               ('    f32 dx = slot', '    f32 lean = leanArg;\n    f32 dx = slot')],
+ 'before newDist': [('s32 frame, s32 eventFrame, f32 lean) {\n', 's32 frame, s32 eventFrame, f32 leanArg) {\n'),
+                    ('    f32 newDist;\n', '    f32 lean = leanArg;\n    f32 newDist;\n')],
+ 'before scale': [('s32 frame, s32 eventFrame, f32 lean) {\n', 's32 frame, s32 eventFrame, f32 leanArg) {\n'),
+                  ('    f32 scale;\n', '    f32 lean = leanArg;\n    f32 scale;\n')],
+ 'before moveY': [('s32 frame, s32 eventFrame, f32 lean) {\n', 's32 frame, s32 eventFrame, f32 leanArg) {\n'),
+                  ('    f32 moveY;\n', '    f32 lean = leanArg;\n    f32 moveY;\n')],
+ 'before moveX': [('s32 frame, s32 eventFrame, f32 lean) {\n', 's32 frame, s32 eventFrame, f32 leanArg) {\n'),
+                  ('    f32 moveX;\n', '    f32 lean = leanArg;\n    f32 moveX;\n')],
+ 'before moveZ': [('s32 frame, s32 eventFrame, f32 lean) {\n', 's32 frame, s32 eventFrame, f32 leanArg) {\n'),
+                  ('    f32 moveZ;\n', '    f32 lean = leanArg;\n    f32 moveZ;\n')],
+ 'before t': [('s32 frame, s32 eventFrame, f32 lean) {\n', 's32 frame, s32 eventFrame, f32 leanArg) {\n'),
+              ('    f32 t;\n    f32 lenSqA', '    f32 lean = leanArg;\n    f32 t;\n    f32 lenSqA')],
+ 'before lenSqA': [('s32 frame, s32 eventFrame, f32 lean) {\n', 's32 frame, s32 eventFrame, f32 leanArg) {\n'),
+                   ('    f32 lenSqA;\n', '    f32 lean = leanArg;\n    f32 lenSqA;\n')],
+ 'before lenSqB': [('s32 frame, s32 eventFrame, f32 lean) {\n', 's32 frame, s32 eventFrame, f32 leanArg) {\n'),
+                   ('    f32 lenSqB;\n', '    f32 lean = leanArg;\n    f32 lenSqB;\n')],
+ 'before weight': [('s32 frame, s32 eventFrame, f32 lean) {\n', 's32 frame, s32 eventFrame, f32 leanArg) {\n'),
+                   ('    f32 weight;\n', '    f32 lean = leanArg;\n    f32 weight;\n')],
+ 'before hintZ': [('s32 frame, s32 eventFrame, f32 lean) {\n', 's32 frame, s32 eventFrame, f32 leanArg) {\n'),
+                  ('    f32 hintZ;\n', '    f32 lean = leanArg;\n    f32 hintZ;\n')]}
+
+TRIED = {'w_early_used': "2026-12-04: 93/15 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'w_early': "2026-12-04: 94/16 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'w_used_both': "2026-12-04: 119/22 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'w_before_num': "2026-12-04: 62/7 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'w_before_moves': "2026-12-04: 96/12 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'moveZ_last': "2026-12-04: 68/2 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'moveZ_lenSqA_last': "2026-12-04: 71/2 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'lenSqA_moveZ_last': "2026-12-04: 71/2 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'swapAB': "2026-12-04: 71/2 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'A last': "2026-12-04: 71/2 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'AB last': "2026-12-04: 68/2 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'BA last': "2026-12-04: 71/2 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'legs A first': "2026-12-04: 74/6 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'u8top': "2026-12-04: 89/16 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'u8top4': "2026-12-04: 89/16 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'rev_ternary': "2026-12-04: 103/2 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'rev_i': "2026-12-04: 88/2 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'rev_track': "2026-12-04: 122/15 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'before dx': "2026-12-04: 89/10 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'before newDist': "2026-12-04: 75/2 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'before scale': "2026-12-04: 75/2 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'before moveY': "2026-12-04: 75/2 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'before moveX': "2026-12-04: 71/2 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'before moveZ': "2026-12-04: 47/0 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'before t': "2026-12-04: 71/2 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'before lenSqA': "2026-12-04: 71/2 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'before lenSqB': "2026-12-04: 69/2 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'before weight': "2026-12-04: 68/2 against the source's 68/2; seeded from an earlier agent's scratch file",
+ 'before hintZ': "2026-12-04: 68/2 against the source's 68/2; seeded from an earlier agent's scratch file"}

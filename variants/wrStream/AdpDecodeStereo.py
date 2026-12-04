@@ -1,0 +1,83 @@
+# Spellings tried on wrStream:AdpDecodeStereo, for tools/variant_ledger.py (see its docstring).
+# Old texts are as the source read when each entry was added; replay skips an entry that no longer applies.
+
+VARIANTS = {'u8 frame, (s8) casts': [('    s8* frame;\n', '    u8* frame;\n'),
+                          ('        frame = (s8*)(src + off);\n', '        frame = src + off;\n'),
+                          ('            header = frame[0];\n', '            header = (s8)frame[0];\n'),
+                          ('            header = frame[1];\n', '            header = (s8)frame[1];\n'),
+                          ('frame[i + 4] & 0xF', '(s8)frame[i + 4] & 0xF'),
+                          ('frame[i + 4] >> 4', '(s8)frame[i + 4] >> 4')],
+ '(s8) casts': [('            header = frame[0];\n', '            header = (s8)frame[0];\n'),
+                ('            header = frame[1];\n', '            header = (s8)frame[1];\n')],
+ '(int) casts': [('            header = frame[0];\n', '            header = (int)frame[0];\n'),
+                 ('            header = frame[1];\n', '            header = (int)frame[1];\n')],
+ 's16 header cast': [('    int header;\n', '    s16 header;\n')],
+ 'header s32': [('    int header;\n', '    s32 header;\n')],
+ 'header long': [('    int header;\n', '    long header;\n')],
+ 'header u32': [('    int header;\n', '    u32 header;\n')],
+ 'header u16': [('    int header;\n', '    u16 header;\n')],
+ 'header unsigned': [('    int header;\n', '    unsigned int header;\n')],
+ '(s16)': [('            header = frame[0];\n', '            header = (s16)frame[0];\n'),
+           ('            header = frame[1];\n', '            header = (s16)frame[1];\n')],
+ '*(frame+n)': [('            header = frame[0];\n', '            header = *(frame + 0);\n'),
+                ('            header = frame[1];\n', '            header = *(frame + 1);\n')],
+ '(char)': [('            header = frame[0];\n', '            header = (char)frame[0];\n'),
+            ('            header = frame[1];\n', '            header = (char)frame[1];\n')],
+ '(signed char)': [('            header = frame[0];\n', '            header = (signed char)frame[0];\n'),
+                   ('            header = frame[1];\n', '            header = (signed char)frame[1];\n')],
+ 'u8 frame (s8)(u8)': [('            header = frame[0];\n', '            header = (s8)(u8)frame[0];\n'),
+                       ('            header = frame[1];\n', '            header = (s8)(u8)frame[1];\n')],
+ 'src index': [('            header = frame[0];\n', '            header = (s8)src[off + 0];\n'),
+               ('            header = frame[1];\n', '            header = (s8)src[off + 1];\n')],
+ 'count init back': [('    int count;\n', '    int count = 0;\n'), ('for (off = 0, count = 0;', 'for (off = 0;')],
+ 'direct': [('            header = frame[0];\n'
+             '            outL[count] = AdpDecodeNibble(&hist[0], header, frame[i + 4] & 0xF, volume);\n'
+             '            header = frame[1];\n'
+             '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+             '            outL[count] = AdpDecodeNibble(&hist[0], frame[0], frame[i + 4] & 0xF, volume);\n'
+             '            outR[count] = AdpDecodeNibble(&hist[1], frame[1], frame[i + 4] >> 4, volume);\n'),
+            ('    int header;\n', '')],
+ 'data_local': [('            header = frame[0];\n'
+                 '            outL[count] = AdpDecodeNibble(&hist[0], header, frame[i + 4] & 0xF, volume);\n'
+                 '            header = frame[1];\n'
+                 '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                 '            data = frame[i + 4];\n'
+                 '            outL[count] = AdpDecodeNibble(&hist[0], frame[0], data & 0xF, volume);\n'
+                 '            outR[count] = AdpDecodeNibble(&hist[1], frame[1], data >> 4, volume);\n'),
+                ('    int header;\n', '    int data;\n')],
+ 'frame_signed_char': [('    s8* frame;\n', '    signed char* frame;\n'),
+                       ('frame = (s8*)(src + off);', 'frame = (signed char*)(src + off);')],
+ 'b_0': [('    int header;\n', '    int header;\n    s8 b;\n'),
+         ('header = frame[0];', 'b = frame[0];\n            header = b;'),
+         ('header = frame[1];', 'b = frame[1];\n            header = b;')],
+ 'b_1': [('    int header;\n', '    s8 b;\n    int header;\n'),
+         ('header = frame[0];', 'b = frame[0];\n            header = b;'),
+         ('header = frame[1];', 'b = frame[1];\n            header = b;')],
+ 'b_top': [('    int header;\n', ''),
+           ('    int off;\n', '    s8 b;\n    int off;\n'),
+           ('    s16 buf', '    int header;\n    s16 buf'),
+           ('header = frame[0];', 'b = frame[0];\n            header = b;'),
+           ('header = frame[1];', 'b = frame[1];\n            header = b;')]}
+
+TRIED = {'u8 frame, (s8) casts': "2026-12-04: 7/0 against the source's 7/0; seeded from an earlier agent's scratch file",
+ '(s8) casts': "2026-12-04: 7/0 against the source's 7/0; seeded from an earlier agent's scratch file",
+ '(int) casts': "2026-12-04: 7/0 against the source's 7/0; seeded from an earlier agent's scratch file",
+ 's16 header cast': "2026-12-04: 50/0 against the source's 7/0; seeded from an earlier agent's scratch file",
+ 'header s32': "2026-12-04: 7/0 against the source's 7/0; seeded from an earlier agent's scratch file",
+ 'header long': "2026-12-04: 7/0 against the source's 7/0; seeded from an earlier agent's scratch file",
+ 'header u32': "2026-12-04: 7/0 against the source's 7/0; seeded from an earlier agent's scratch file",
+ 'header u16': "2026-12-04: 26/7 against the source's 7/0; seeded from an earlier agent's scratch file",
+ 'header unsigned': "2026-12-04: 7/0 against the source's 7/0; seeded from an earlier agent's scratch file",
+ '(s16)': "2026-12-04: 50/0 against the source's 7/0; seeded from an earlier agent's scratch file",
+ '*(frame+n)': "2026-12-04: 7/0 against the source's 7/0; seeded from an earlier agent's scratch file",
+ '(char)': "2026-12-04: 7/0 against the source's 7/0; seeded from an earlier agent's scratch file",
+ '(signed char)': "2026-12-04: 7/0 against the source's 7/0; seeded from an earlier agent's scratch file",
+ 'u8 frame (s8)(u8)': "2026-12-04: 7/0 against the source's 7/0; seeded from an earlier agent's scratch file",
+ 'src index': "2026-12-04: 19/0 against the source's 7/0; seeded from an earlier agent's scratch file",
+ 'count init back': "2026-12-04: 9/0 against the source's 7/0; seeded from an earlier agent's scratch file",
+ 'direct': "2026-12-04: 35/0 against the source's 7/0; seeded from an earlier agent's scratch file",
+ 'data_local': "2026-12-04: 54/17 against the source's 7/0; seeded from an earlier agent's scratch file",
+ 'frame_signed_char': "2026-12-04: 7/0 against the source's 7/0; seeded from an earlier agent's scratch file",
+ 'b_0': "2026-12-04: 12/5 against the source's 7/0; seeded from an earlier agent's scratch file",
+ 'b_1': "2026-12-04: 12/5 against the source's 7/0; seeded from an earlier agent's scratch file",
+ 'b_top': "2026-12-04: 12/5 against the source's 7/0; seeded from an earlier agent's scratch file"}
