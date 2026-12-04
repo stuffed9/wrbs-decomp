@@ -498,10 +498,15 @@ void AudioVisualizerUpdate(void) {
     OSRestoreInterrupts(enabled);
 }
 
-// TODO: registers only (79 wrong lines, 13 with registers masked, all scheduling that follows the registers): the
-// original keeps dx and dy in r0/r5 and the texel temps in r26-r31; mwcc_explain finds no declaration order, and its
-// annealing wants dx and dy numbered after the loop temps. Reusing x1/y1 for dx/dy, dy initialized at its declaration,
-// i declared in each branch, and rewrite_search don't do it.
+// TODO: registers only (79 wrong lines, 13 with registers masked, all scheduling that follows the registers).
+// In the original the loop count stays live through its loop: no instruction in the dy loop uses r5 (dy) and none in
+// the dx loop uses r0 (dx), yet the texel temps there take r30/r28 instead. mwcc_explain --replay with dy linked to
+// the dy loop's values and dx to the dx loop's, and dx, dy, stepX, stepY, c numbered in that order (declared first to
+// last), gives all but 7 of the 41 wrong registers; neither edit alone does. No source found that keeps the count
+// live: i counting down, `<`, unsigned or short i, dy/dx as the counter (breaks the hoisting of (dx - dy) * 2),
+// while forms, and `int i = 0` shared by both loops (79/9, i's increment is still removed) don't. Earlier: no
+// declaration order, reusing x1/y1 for dx/dy, dy initialized at its declaration, i per branch, rewrite_search, the
+// permuter (only deletes statements).
 void AudioVisualizerDrawLine(s32 x0, s32 y0, s32 x1, s32 y1, s32 color, s32 colorStep) {
     s32 stepY = 1;
     s32 c = color << 14;
