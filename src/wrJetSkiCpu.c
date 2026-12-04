@@ -1067,11 +1067,6 @@ void CpuUpdateAimPoint(void) {
     CpuComputeAimPoint(CpuRaceStruct->nearTargetNode);
 }
 
-// TODO: the switch's compare tree: the original has `case 2: case 3:` for the gate, not `default:`, and `case 5:` to
-// `case 20:` with a body that only the backend's peephole deletes (see switches-and-ternaries.md). With that, a
-// `CpuAimSegment.x1 = CpuAimSegment.x1;` (and z1) body matches (`+= 0.0f` and `*= 1.0f` too), but no one writes it.
-// Re-aiming at the node, a dead CheckPointOrientation, copies through locals, a dead local, an empty inline or `if`
-// give real code or the wrong tree. The frame needs CheckPointOrientation's `int` return and no `cross` local.
 void CpuComputeAimPoint(s32 nearTarget) {
     f32 before;
     f32 sideways;
@@ -1103,7 +1098,8 @@ void CpuComputeAimPoint(s32 nearTarget) {
             CpuAimSegment.z1 += before * CpuTargetNodeSegment.dirZ - sideways * CpuTargetNodeSegment.dirX;
         }
         break;
-    default:
+    case 2:
+    case 3:
         // A gate: aim at the end of its line that is in the way of the line to the next node
         if (CheckPointOrientation(CpuJetSki->position.x, CpuJetSki->position.z,
                                   CpuBuoyArray[CpuRaceStruct->targetNodeIdx].linePoint2.x + 120.0f * CpuBuoyArray[CpuRaceStruct->targetNodeIdx].sideDirXZ.x,
@@ -1140,6 +1136,11 @@ void CpuComputeAimPoint(s32 nearTarget) {
                 CpuAimSegment.z1 = CpuBuoyArray[CpuRaceStruct->targetNodeIdx].linePoint1.z - 120.0f * CpuBuoyArray[CpuRaceStruct->targetNodeIdx].sideDirXZ.x;
             }
         }
+        break;
+    case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12:
+    case 13: case 14: case 15: case 16: case 17: case 18: case 19: case 20:
+        // TODO: only a dead read gives the original's compare tree, so this is probably stripped debug code
+        CpuRaceStruct->targetNodeKind;
         break;
     }
     ComputeSegment2DDirAndLength(&CpuAimSegment);
