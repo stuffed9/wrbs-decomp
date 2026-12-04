@@ -26,7 +26,7 @@ extern Scene* CurScenePtr;
 extern TEXPalettePtr CurTexPalette;
 extern u32 GXPosMtxIds[];
 extern Mtx sJetSkiViewPosMtx[];
-extern s8 JetSkiLodPerWindow[];
+extern s8 JetSkiLodPerWindow[4][8];
 
 GXTexObj JetSkiShadowTplTexObjs[2]; // from shadow.tpl, used by SetupJetSkiShadowDraw
 GXTexObj JetSkiShadowTexObj;
@@ -91,6 +91,8 @@ void FreeJetSkiShadow(void) {
 // in each of the four loops (16 combinations), a new counter and/or a second obj at every declaration position
 // (none below 10 masked). mwcc_explain's annealing (100000 iterations, seeds 2 and 3) gives every register only with
 // the counter numbered next to obj plus one more neighbour for it or for first, which no spelling found gives.
+// Also tried: block-scope declarations (obj, the inner counter or count in the loop or if blocks), first as a
+// ternary, either if/else inverted, JetSkiLodPerWindow as [4][8] like wave.c (no change).
 void RenderP1JetSkiShadowTexture(void) {
     Mtx mv;
     Mtx44 proj;
@@ -186,7 +188,7 @@ void RenderP1JetSkiShadowTexture(void) {
             for (j = 0; j < obj->numSubMeshes; j++) {
                 SetSubMeshVtxDescFmtAndArrays(obj, j);
                 SetMaterialTextures(obj->subMeshes[j].materialIdx, 0);
-                if (JetSkiLodPerWindow[0] % 4 != 2) {
+                if (JetSkiLodPerWindow[0][0] % 4 != 2) {
                     LoadWaterClipTexMtxs(sJetSkiViewPosMtx[i]);
                     AddWaterClipTevStages(1, 1, 1);
                 }
@@ -213,7 +215,7 @@ void RenderP1JetSkiShadowTexture(void) {
         for (i = 0; i < obj->numSubMeshes; i++) {
             SetSubMeshVtxDescFmtAndArrays(obj, i);
             SetMaterialTextures(obj->subMeshes[i].materialIdx, 0);
-            if (JetSkiLodPerWindow[0] % 4 != 2) {
+            if (JetSkiLodPerWindow[0][0] % 4 != 2) {
                 LoadWaterClipTexMtxs(sJetSkiViewPosMtx[first]);
                 AddWaterClipTevStages(1, 1, 1);
             }
