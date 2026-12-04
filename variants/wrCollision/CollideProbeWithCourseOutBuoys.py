@@ -203,7 +203,17 @@ VARIANTS = {'expr': [('        dist = dx * dx + dz * dz;\n'
                     '            jetSki->impactMagWithCourseOutBuoys = dist;\n',
                     '        inv = -dx * apex->vel.x - dy * apex->vel.y - dz * apex->vel.z;\n'
                     '        if (inv > jetSki->impactMagWithCourseOutBuoys) {\n'
-                    '            jetSki->impactMagWithCourseOutBuoys = inv;\n')]}
+                    '            jetSki->impactMagWithCourseOutBuoys = inv;\n')],
+ 'sum2_plain': [('            dist += dy * dy;\n            if (dist > JetSkiCourseOutBuoyCollisionDistSqr) {',
+                 '            dist = dist + dy * dy;\n            if (dist > JetSkiCourseOutBuoyCollisionDistSqr) {')],
+ 'sum_two_steps': [('        dist = dx * dx + dz * dz;\n        if (dist > JetSkiCourseOutBuoyCollisionDistSqr) {',
+                    '        dist = dx * dx;\n'
+                    '        dist += dz * dz;\n'
+                    '        if (dist > JetSkiCourseOutBuoyCollisionDistSqr) {')],
+ 'sum_two_steps_dz': [('        dist = dx * dx + dz * dz;\n        if (dist > JetSkiCourseOutBuoyCollisionDistSqr) {',
+                       '        dist = dz * dz;\n'
+                       '        dist += dx * dx;\n'
+                       '        if (dist > JetSkiCourseOutBuoyCollisionDistSqr) {')]}
 
 TRIED = {'expr': "2026-12-04: 76/10 against the source's 30/16; seeded from an earlier agent's scratch file",
  'expr_keepdist_b': "2026-12-04: 75/9 against the source's 30/16; seeded from an earlier agent's scratch file",
@@ -232,4 +242,10 @@ TRIED = {'expr': "2026-12-04: 76/10 against the source's 30/16; seeded from an e
  'B impact': "2026-12-04: 30/16 against the source's 30/16; seeded from an earlier agent's scratch file",
  'D': "2026-12-04: 30/16 against the source's 30/16; seeded from an earlier agent's scratch file",
  'impact in pen': "2026-12-04: 30/16 against the source's 30/16; seeded from an earlier agent's scratch file",
- 'impact in inv': "2026-12-04: 30/16 against the source's 30/16; seeded from an earlier agent's scratch file"}
+ 'impact in inv': "2026-12-04: 30/16 against the source's 30/16; seeded from an earlier agent's scratch file",
+ 'sum2_plain': "2026-12-04: 30/16 against the source's 30/16; sum as product then +=; sum2 without += (IR keeps sum "
+               'and sum2 one web either way)',
+ 'sum_two_steps': "2026-12-04: 33/16 against the source's 30/16; sum as product then +=; sum2 without += (IR keeps sum "
+                  'and sum2 one web either way)',
+ 'sum_two_steps_dz': "2026-12-04: 31/16 against the source's 30/16; sum as product then +=; sum2 without += (IR keeps "
+                     'sum and sum2 one web either way)'}

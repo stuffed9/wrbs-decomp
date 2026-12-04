@@ -60,7 +60,9 @@ VARIANTS = {'before look: CourseId >= 10': [('    lbl_806908B8 = lbl_802C9968[Co
                    ('    if (header == 0) {\n    }\n    TerrainGrid', '    TerrainGrid')],
  'local_course_noif': [('    lbl_806908B8 = lbl_802C9968[CourseId];\n}',
                         '    {\n        s16 c = CourseId;\n        lbl_806908B8 = lbl_802C9968[c];\n    }\n}'),
-                       ('    if (header == 0) {\n    }\n    TerrainGrid', '    TerrainGrid')]}
+                       ('    if (header == 0) {\n    }\n    TerrainGrid', '    TerrainGrid')],
+ 'pragma scheduling once': [('void InitTerrainCollisionGrid(CollisionGridDesc* grid) {',
+                             '#pragma scheduling once\nvoid InitTerrainCollisionGrid(CollisionGridDesc* grid) {')]}
 
 TRIED = {'before look: CourseId >= 10': "2026-12-04: 21/12 against the source's 15/13; seeded from an earlier agent's scratch "
                                 'file',
@@ -85,4 +87,6 @@ TRIED = {'before look: CourseId >= 10': "2026-12-04: 21/12 against the source's 
  'ptrarith': "2026-12-04: 15/13 against the source's 15/13; seeded from an earlier agent's scratch file",
  'local_course': "2026-12-04: 15/13 against the source's 15/13; seeded from an earlier agent's scratch file",
  'ptrarith_noif': "2026-12-04: 16/16 against the source's 15/13; seeded from an earlier agent's scratch file",
- 'local_course_noif': "2026-12-04: 16/16 against the source's 15/13; seeded from an earlier agent's scratch file"}
+ 'local_course_noif': "2026-12-04: 16/16 against the source's 15/13; seeded from an earlier agent's scratch file",
+ 'pragma scheduling once': "2026-12-04: 19/12 against the source's 15/13; diagnostic: no first scheduling run; 19, the "
+                           'sums then share r0, so the original did run the first scheduler; fakematch'}

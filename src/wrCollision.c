@@ -158,6 +158,10 @@ void InitWallCollisionGrid(CollisionGridDesc* grid) {
 // local static, const or non-static table, `*(table + CourseId)`, a CourseId local, an `if (header == 0) return;`
 // (13 masked, leaves the branch), and the 25 subsets of locals written as `grid->...` in place (13 at best,
 // with no `prims` local, other registers wrong).
+// `#pragma scheduling once` (no first run) gives 19 with the sums all in r0, so the original's first run did
+// schedule the loads and stores. Its `lha` sits before the first `stw`, so the second run saw one block; a lookup
+// block apart only in the first run needs a boundary that Peephole_MergeAdjacentBlocks keeps before scheduling
+// and removes after the epilogue, which only the epilogue block (flag 2) or an entry block (flag 1) gives.
 void InitTerrainCollisionGrid(CollisionGridDesc* grid) {
     u32 header = grid->headerOffset;
     u32 prims = grid->primitivesOffset;
@@ -1048,6 +1052,9 @@ void CollideJetSkiWithCourseOutBuoys(JetSki* jetSki) {
 // and x/y/z f8-f10 (66 lines): the temp then has too few neighbours to be coloured first like the original's.
 // Only the first web of a variable in the code keeps its name, so the sum needs a variable assigned before it, and
 // the loop's first float assignment is this sum; `(dist = ...) > max` in the test changes nothing.
+// The IR's range splitting (mwcc_explain report) puts the sum and `dist += dy * dy` in one web, which keeps the
+// name, and splits off only the impact (`@617`); `dist = dist + dy * dy` and `dist = dx * dx; dist += dz * dz;`
+// change nothing.
 void CollideProbeWithCourseOutBuoys(s32 last, u8* cell, JetSki* jetSki, JetSkiCollisionProbes* probe) {
     s32 i;
     CourseOutBuoy* buoy;
