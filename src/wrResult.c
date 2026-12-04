@@ -1483,13 +1483,6 @@ void DrawChampionshipResultsScreen(void) {
     TextUseCustomTevMaybe = 0;
 }
 
-// TODO: 20 wrong lines, registers only: in the first loop the original swaps the registers of the sprite's
-// offset (index * 0x28) and its saved x, and in the second those of i and offset. mwcc_explain finds no declaration
-// order; its annealing search numbers the offset's CSE after x's and offset's web after i's. Tried: `x` for
-// offset in the second loop, the clamp as a ternary, `+= offset`, `offset + x`; rewrite_search found only `s16 x`
-// as u8/s8. The sprite's x and y are read in WaveBG_AddRippleRect's arguments, with no SpriteDrawEntry* local:
-// a read in a call's arguments keeps `i = 0` out of the start of the strength-reduced &JetSkis[i], which gives
-// the original's `mulli` start (see "Start of the pointer" in loop-pointer-steps.md).
 void DrawChampionshipResultsVariant(void) {
     char str[260];
     char digit[2];
@@ -1544,7 +1537,7 @@ void DrawChampionshipResultsVariant(void) {
         }
         index = JetSkis[i].character;
         x = ResultSpriteTable[index].x;
-        ResultSpriteTable[index].x = x + offset;
+        ResultSpriteTable[index].x += offset;
         ResultSpriteTable[index].color = color;
         if (ResultFadeAlpha[0] >= 0) {
             ResultSpriteTable[index].color.a = ResultFadeAlpha[0];
@@ -1574,7 +1567,7 @@ void DrawChampionshipResultsVariant(void) {
             ResultSpriteTable[index].color = color;
         }
         x = ResultSpriteTable[index].x;
-        ResultSpriteTable[index].x = x + offset;
+        ResultSpriteTable[index].x += offset;
         if (ResultFadeAlpha[0] >= 0) {
             ResultSpriteTable[index].color.a = ResultFadeAlpha[0];
         } else {

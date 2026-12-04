@@ -113,6 +113,8 @@ By hand.
 - **A float constant loaded long before its multiply, into a high register, is a local set to the constant and scaled later** (`threshold = 0.21f; ... threshold *= level;`, UpdateRacerEngineAndImpactSfx).
 - **A field loaded before a constant in a call argument can be a named local for the argument** (`level = s->impactVolume; PlaySfxGroupOneShot(group, 65535.0f * level / 127.0f);`, same function, 8 to 0).
 - **A field saved in a local and read again from the global**: `alpha = Opacity.a; Opacity.a = Opacity.a * fade / 255; ... Opacity.a = alpha;` (DrawCharacterSelectFadeOut, 5 to 0).
+  An array element's field shifted and restored around a draw is `x = t[k].x; t[k].x += offset; ... t[k].x = x;`: with `t[k].x = x + offset;` the load is propagated into the sum and its CSE temp is made before the one of `k * size`, which swaps their saved registers.
+  Seen here: DrawChampionshipResultsVariant's two sprite shifts (20 wrong lines to 0, with the second loop's swap of `i` and `offset` fixed too); `+=` in only one of them moved the swap to the other.
 - **`old = x; x += n; new = x;` keeps the loaded value in place, `x = old + n;` copies `old`** (AddTurboMeter).
 - **`p->x += k * (t - p->x)` and `p->x = p->x + k * (t - p->x)` give the same instructions but other registers.**
   Seen here: four such lerps through a pointer, with constants shared by two statements, got the original's registers only as `s->unk_0x80 = s->unk_0x80 + 0.25f * (...)` (UpdateRacerSfxParamsMaybe, 32 masked wrong lines to 6).
