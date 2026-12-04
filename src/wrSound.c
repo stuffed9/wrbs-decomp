@@ -134,6 +134,12 @@ void LoadSoundVolumeTables(void) {
 // first ready instruction after SndInit is the `li 0`, where ours issues the SndAramAllocPtr store first because
 // it is on the critical path. The copy propagation never keeps a copy for being into a variable in C.
 // Also tried: the output mode block as an inline with a local (no change) or one returning the mode (worse).
+// Value numbering replaces an `li` only into a temp (refs/mwcc ValueNumbering.c), so the original's outputMode was a
+// temp: `SetSoundOutputMode(OSGetSoundMode() == OS_SOUND_MODE_STEREO ? SND_OUTPUTMODE_STEREO : SND_OUTPUTMODE_MONO)`,
+// or outputMode assigned that ternary, gives every instruction of the body (23 -> 28, left 3 -> 9 from the frame),
+// but only two saved registers (frame 0x20 to the original's 0x28). mwcc_explain's graph search then says the
+// arenaLo copy has to interfere with the ARAM base (live across SndInit) for the third claim, which nothing in the
+// original's code shows; kept copies (mwcc_whatif) are stand-ins for that.
 void InitSound(void) {
     SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };
     void* arenaLo;

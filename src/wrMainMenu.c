@@ -7899,6 +7899,8 @@ void PickChampionshipWeatherForecast(void) {
 // s32 pick, s32 n, no variant local, the pick as an inline with an s16 or s32 race parameter, rewrite_search.
 // Lead: mwcc_whatif.py --greedy says the original keeps the copies of the (s32)count CSE and of the
 // CourseVariantFiles base that the race loop's entry makes (51 to 19, first and count then get r31 and r30).
+// Those copies are stand-ins: with them the code still differs in 6 masked lines, the `extsh` of race before the
+// memset and an extra copy of (s32)count, so what is left is where (s32)race is computed, not a copy.
 void PickWeatherVariantPerCourse(void) {
     s16 first;
     s16 count;
@@ -8541,6 +8543,12 @@ void RecordsSetupCourseListMaybe(void) {
 // start, keeps that copy: 25 -> 18 (8 with registers masked, unchanged), but makes start a common subexpression and
 // leaves the setup order and course in r4 (original r0, which puts the add before the lbzx); not kept, as it
 // invents a local. Also tried: for, do-while and while-condition loops, flag types with sel, one flag local.
+// The copy comes from the `extsh` of start for the compare, which becomes an `mr` (start is from an `lha`); copy
+// propagation removes it unless its use is a copy, its source is written before the use, or the use is in a block
+// it doesn't reach on every path, so the kept copy is likely a stand-in for an extra value live through the loop
+// (every long-lived value is one register up in the original). Also tried: start s32, `(s16)` casts in the
+// compare, start set after tries, a for loop with tries++, start read through the array (27) or before the state
+// pointer (21, 4 masked, like the no-state-local form).
 s32 RecordsCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;
     s16 start;
