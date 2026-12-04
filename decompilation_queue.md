@@ -6,16 +6,12 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-75 functions: 0 open, 14 improved, 61 stuck, 0 data-blocked.
+74 functions: 0 open, 14 improved, 60 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrCamera | UpdateCameraInputAndTargets | 33 | struct | 17 | 0x650 | 5 | 2026-12-04 | stuck |  | lfsu: orig shares &CamYFollowCurves via backend VN, not IR CSE |
-| wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 5 | 2026-12-04 | stuck |  | float registers only; a real generation-order tie, which no single expression can give |
-| wrMainMenu | DrawChampionshipDayWeatherTableFadeIn | 28 | struct | 21 | 0xA14 | 5 | 2026-12-03 | stuck | day-table-fades | preheader: spill-round colouring (address vs x reloads), see TODO |
 | waveBG | WaveBGSimulateRippleGrid | 30 | regs |  | 0x7DC | 5 | 2026-12-04 | stuck |  | registers only (row pass); PAD_STACK(8) unexplained |
 | wrReplay | UpdateCameraMode13 | 183 | struct | 44 | 0x92C | 5 | 2026-12-04 | stuck |  | pos/cur weight trees same before CSE, orig reuses only u*u, 3s, b2, b3; cause in Mode13, not GetCubicBezier |
-| wrMain | main | 60 | struct | 56 | 0x600 | 5 | 2026-12-04 | stuck |  | RACE/REPLAY NextGameState reload needs an IR kill with no natural spelling; rest is dtk relocations |
 | wave | WavePatchInit | 77 | regs |  | 0x948 | 5 | 2026-12-04 | stuck |  | registers only; no new idea |
 | wave | UpdateWaveZones | 33 | struct | 2 | 0xA8C | 6 | 2026-12-04 | improved |  | registers: preheader andc sched pick, column and row loops |
 | wrGroundTracks | UpdateJetSkiGroundTracks | 129 | struct | 2 | 0xB08 | 6 | 2026-12-04 | improved |  | frame right; registers only + test 8's li/addi zero copies (mixed if/ternary tests kept for the frame) |
@@ -66,22 +62,25 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | RecordsCycleCourse | 25 | struct | 8 | 0xC4 | 6 | 2026-12-04 | stuck | extra-live-value | registers only; the kept copy of start gets its source's register, so its mr is deleted after colouring |
 | waveBG | WaveBG_AddRippleFromTexture | 8 | regs |  | 0x210 | 6 | 2026-12-04 | stuck |  | registers only: gx and the texel row swap r10/r11 |
 | wrReplay | InitReplayCameraShotsMaybe_800253d4 | 9 | regs |  | 0xAE4 | 6 | 2026-12-04 | stuck |  | registers only; original has one node more on the NumReplayCameraShots reload chain ((s16)(s32) fakematch gives 0) |
-| wrResult | RaceResultsScreenInit | 26 | struct | 10 | 0x680 | 6 | 2026-12-04 | stuck | ir-cse-not-done | [3u] plus a cast on the index gives 13 (4 masked); r28, r0, r5 unexplained |
 | wrjetskishadow | RenderP1JetSkiShadowTexture | 10 | regs |  | 0x794 | 6 | 2026-12-04 | stuck |  | registers only (r28-r30 rotation in the last draw loop) |
 | wrParticleTypes | DrawTumblingParticles | 26 | struct | 11 | 0x348 | 6 | 2026-12-01 | stuck |  | unknown if-body; original reads particles[i] first in MTXRotRad's args |
-| wrReplay | UpdateCameraShotsAndProjection | 12 | regs |  | 0xB18 | 6 | 2026-12-04 | stuck | ir-cse-not-done | registers only; (int) cast on the viewport index matches (an explicit cast splits the CSE), no natural spelling |
 | wrCollision | InitTerrainCollisionGrid | 15 | struct | 13 | 0x50 | 6 | 2026-12-04 | stuck |  | lis scheduled early; lookup in its own block for the first scheduler only |
 | wrTutorial | SetupTutorialMenuScreenSprites | 14 | regs |  | 0x7F8 | 6 | 2026-12-04 | stuck |  | registers only; n + (n - 1) bound fixes regs but gives add;subi |
 | image | LoadMenuSprite | 65 | struct | 16 | 0x2BC | 6 | 2026-12-04 | stuck |  | HudDataFile: a sizes local gives the single load but long-lived values colour first |
 | wrCollision | CollideProbeWithCourseOutBuoys | 30 | struct | 16 | 0x2C0 | 6 | 2026-12-04 | stuck |  | fmr on sqrtf paths only; sum and dist are one web |
 | wrStatus | DrawTurboHUD | 17 | regs |  | 0x374 | 6 | 2026-12-04 | stuck | turbo-smoothing | registers only: player r28 vs r29, pool base must stay live past &TurboPipsShown[player] |
-| wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 28 | struct | 21 | 0xA3C | 6 | 2026-12-03 | stuck | day-table-fades | preheader: spill-round colouring (address vs x reloads), see TODO |
+| wrCamera | UpdateCameraInputAndTargets | 33 | struct | 17 | 0x650 | 6 | 2026-12-04 | stuck |  | orig doesn't IR-CSE &CamYFollowCurves[p][c] across test/low/curve; backend VN shares the base |
+| wrMainMenu | DrawChampionshipDayWeatherTableFadeIn | 28 | struct | 21 | 0xA14 | 6 | 2026-12-04 | stuck | day-table-fades | preheader: spill-round colouring (address vs x reloads), first-pass graph differs |
 | wrRiderStuntPose | BuildStandingPose | 152 | struct | 33 | 0x86C | 6 | 2026-12-03 | stuck |  | registers only; frame pad explained (Vec pelvis + numTracks); track needs numbering between animFrame webs and CSE temps |
+| wrMain | main | 60 | struct | 56 | 0x600 | 6 | 2026-12-04 | stuck |  | NextGameState reload needs an IR kill (call or store through a pointer) with no natural spelling; rest is dtk relocations |
 | wrEffects | UpdateJetSkiNozzleJet | 108 | struct | 6 | 0x8A0 | 7 | 2026-12-03 | improved |  | volatile FPRs in widening, PAD_STACK(0x14) |
 | wave | BuildWavePatchGrid | 180 | struct | 46 | 0xA20 | 7 | 2026-12-03 | improved |  | scheduling only: setup tie startX/z, first vertex loads, z+=64 vs row++; frame matches |
 | wrRaceLogic | UpdatePlayerRaceProgress | 401 | struct | 47 | 0x1700 | 7 | 2026-12-04 | improved |  | crossing fraction/side products with dx/dz offsets (optimizecomm); frame 0x50 short + registers |
 | wrRiderPose | BuildRegularPose | 244 | struct | 52 | 0x319C | 7 | 2026-12-03 | improved |  | frame right; colouring drives sched after bob call and hips, 52 masked |
 | wrRiderStuntPose | BuildHandstandPose | 301 | struct | 71 | 0xFCC | 7 | 2026-12-03 | improved |  | elbow-block scheduling and jetSki/handstand/animData/nextFrame regs left |
 | wrAudioVisualizer | AudioVisualizerDrawTexturedQuad | 6 | regs |  | 0x35C | 7 | 2026-12-04 | stuck |  | registers only: setup loads r17-r19 rotate; no declaration placement helps |
+| wrResult | RaceResultsScreenInit | 26 | struct | 10 | 0x680 | 7 | 2026-12-04 | stuck |  | [3u] plus a cast gives 13 (4 masked); r28 means the original graph had extra neighbours |
+| wrReplay | UpdateCameraShotsAndProjection | 12 | regs |  | 0xB18 | 7 | 2026-12-04 | stuck |  | registers only (r5/r6); only an (int) cast on the viewport index matches, no natural spelling |
+| wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 28 | struct | 21 | 0xA3C | 7 | 2026-12-04 | stuck | day-table-fades | same preheader colouring as FadeIn |
 | waveDraw | WavePatch_ComputeRefractionTexCoordsAndTangents | 88 | struct | 58 | 0x9DC | 7 | 2026-12-03 | stuck |  | setup after sinf: viewport load on critical path; halfW block regs only; loop tie |
 | waveDraw | WavePatch_ComputeWaterReflectionTexCoords | 93 | struct | 71 | 0x4EC | 7 | 2026-12-03 | stuck |  | setup: window-index lha loses a height tie (needs a coalesced dependent); loop float regs |
