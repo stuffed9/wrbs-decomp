@@ -879,20 +879,16 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
     }
 }
 
-// TODO: 104 wrong lines, 22 with registers masked, all in the brush clamps and the ring loop's setup.
+// TODO: 44 wrong lines, 0 with registers masked.
 // The original keeps the ring's x in a saved register (r24, its conversion slot 0x38 above the height's 0x28),
-// where ours folds x into the index. Spelling the velocity store's index in another shape than `index`, such as
-// `[((centerY + y) << 7) + (centerX + x)]`, keeps x and leaves only registers (44, 0 masked), but no one writes
-// the same cell two ways on adjacent lines, so it is not kept. Tried without effect (all 104 or worse): a height
-// local, a cell pointer, the dome loop's index shape in either store, dx/dy for the ring, index as the row only,
-// `x += centerX`, the velocity store first. A typo that changes the value is ruled out: both stores share one
-// address computation in the original.
-// Lead: any extra read of x alone kept as an expression does it too: `(void)x;` or `(void)(centerX + x);`
-// anywhere in the loop body gives 44 (0 masked), like a leftover debug hook that reads x. But `x;`, `if (x) {}`,
-// an `if (0)` OSReport of x and y, an empty inline stub taking x, `dx = x;` or a dead local change nothing or are
-// worse, and so is reading y or index too; the release ASSERTs expand to `(void)0`. Not kept without evidence of
-// such a macro (1080's code might show one).
-// With x kept, what is left are the registers of the clamps' temps and dy, from the first scheduling pass, whose
+// where ours folds x into the index without the ring loop's `(void)x;`, a dead read like the stripped debug code
+// of CpuComputeAimPoint and wrRace (104 wrong lines, 22 masked, without it). `(void)(centerX + x);` works too;
+// `x;`, `if (x) {}`, an `if (0)` OSReport, an empty inline stub taking x, `dx = x;` or a dead local don't, and
+// neither does reading y or index too. Spelling the velocity store's index in another shape than `index` also
+// keeps x, but no one writes the same cell two ways on adjacent lines. Tried without effect (all 104 or worse): a
+// height local, a cell pointer, the dome loop's index shape in either store, dx/dy for the ring, index as the row
+// only, `x += centerX`, the velocity store first.
+// What is left are the registers of the clamps' temps and dy, from the first scheduling pass, whose
 // order the second pass hides. mwcc_whatif --greedy stops at 32 (2 masked) after two scheduler picks; no CSE,
 // propagation or declaration order helps, nor TitleScreen's ternaries for dx and dy, a ternary for dy alone, the
 // other orders of the clamps, or the ring step split in two (30 but an extra store).
@@ -1007,6 +1003,7 @@ void WaveBGUpdateLoadingScreen(void) {
         index = centerX + ((centerY + y) << 7) + x;
         WaveBGRippleGrid[index].height = 2048.0f * SinTable[WaveBGBrushRingPhase & 0xFFF];
         WaveBGRippleGrid[index].velocity = 0;
+        (void)x; // TODO: a dead read, probably stripped debug code (see above)
     }
 
     // A dip inside it.
