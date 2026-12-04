@@ -29,7 +29,7 @@ typedef struct AnimFrameHold {
 
 extern JetSki JetSkis[];
 extern JetSkiBasis SavedJetSkiBasis;
-extern const s8 lbl_8016FA60[24][2]; // TODO: name. The two riderJoints of each riderLink
+extern const s8 RiderLinkJoints[24][2]; // the two riderJoints of each riderLink
 extern RaceContext RaceContexts[];
 extern s16 RaceControlModeMaybe;
 extern s16 GameKind_80690fe6;
@@ -39,7 +39,8 @@ extern s16 NumHumanPlayers;
 extern f64 pow(f64 x, f64 y);
 
 // The tables below are [character] unless noted.
-// TODO: names. Several are used by the other rider TUs (wrRiderPose, wrRiderPlayer, wrRiderCpu, wrRiderStuntPose).
+// Several are used by the other rider TUs (wrRiderPose, wrRiderPlayer, wrRiderCpu, wrRiderStuntPose).
+// TODO: name lbl_802BC9C0 and lbl_802BCA00.
 f32 lbl_802BC9C0[2][8] = {
     { 0.57f, 0.7f, 0.47f, 0.77f, 0.47f, 0.7f, 0.47f, 0.77f },
     { 0.47f, 0.7f, 0.4f, 0.6f, 0.4f, 0.5f, 0.4f, 0.5f },
@@ -48,10 +49,10 @@ f32 lbl_802BCA00[2][8] = {
     { 0.6f, 0.6f, 0.6f, 0.6f, 0.6f, 0.6f, 0.6f, 0.6f },
     { KMH_TO_UNITS(60.0f), KMH_TO_UNITS(60.0f), KMH_TO_UNITS(60.0f), KMH_TO_UNITS(60.0f), KMH_TO_UNITS(60.0f), KMH_TO_UNITS(60.0f), KMH_TO_UNITS(60.0f), KMH_TO_UNITS(60.0f) },
 };
-f32 lbl_802BCA40[8] = { KMH_TO_UNITS(4.0f), KMH_TO_UNITS(4.0f), KMH_TO_UNITS(4.0f), KMH_TO_UNITS(4.0f), KMH_TO_UNITS(4.0f), KMH_TO_UNITS(4.0f), KMH_TO_UNITS(4.0f), KMH_TO_UNITS(4.0f) };
+f32 IdleMaxAvgSpeed[8] = { KMH_TO_UNITS(4.0f), KMH_TO_UNITS(4.0f), KMH_TO_UNITS(4.0f), KMH_TO_UNITS(4.0f), KMH_TO_UNITS(4.0f), KMH_TO_UNITS(4.0f), KMH_TO_UNITS(4.0f), KMH_TO_UNITS(4.0f) };
 // the rider's joint links correct by 0.5 / (1 + 19 * softness) per relaxation step
 f32 RiderLinkSoftness[8] = { 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f };
-f32 lbl_802BCA80[7][8] = {
+f32 RiderSpringGains[7][8] = {
     { 0.8f, 0.8f, 0.8f, 0.8f, 0.8f, 0.8f, 0.8f, 0.8f },
     { 0.7f, 0.7f, 0.7f, 0.7f, 0.7f, 0.7f, 0.7f, 0.7f },
     { 0.4f, 0.4f, 0.4f, 0.4f, 0.4f, 0.4f, 0.4f, 0.4f }, // riderVertSway gain when it drops
@@ -65,18 +66,18 @@ f32 ImpactThresholdAnimScaleMaybe[26] = {
     1.0f, 0.5f, 1.0f, 0.8f, 0.8f, 0.8f, 0.8f, 0.7f, 1.0f, 1.0f, 1.0f, 0.1f, 0.15f,
     0.6f, 0.2f, 0.25f, 0.5f, 0.2f, 0.2f, 0.2f, 0.1f, 0.1f, 0.5f, 0.15f, 0.5f, 1.0f,
 };
-f32 lbl_802BCBC8[8] = { -10.0f, -10.0f, -10.0f, -10.0f, -5.0f, -10.0f, -10.0f, -10.0f };
-f32 lbl_802BCBE8[8] = { -5.0f, -1.0f, -0.0f, -1.0f, -5.0f, -1.0f, -0.0f, -1.0f };
-f32 lbl_802BCC08[8] = { -5.5f, -6.0f, -7.0f, -5.0f, -6.0f, -4.5f, -5.8f, -6.8f };
-f32 lbl_802BCC28[8] = { -2.0f, -3.0f, -2.0f, -2.0f, -2.0f, -1.0f, -2.0f, -2.0f };
-f32 lbl_802BCC48[8] = { -4.0f, -4.0f, -4.0f, -4.0f, -4.0f, -4.0f, -4.0f, -9.0f };
-f32 lbl_802BCC68[8] = { -9.0f, -5.0f, -7.0f, -5.0f, -9.0f, -2.0f, -10.0f, -9.0f };
+f32 HandstandSlipLean[8] = { -10.0f, -10.0f, -10.0f, -10.0f, -5.0f, -10.0f, -10.0f, -10.0f };
+f32 BackwardsSlipLean[8] = { -5.0f, -1.0f, -0.0f, -1.0f, -5.0f, -1.0f, -0.0f, -1.0f };
+f32 StandingSlipLean[8] = { -5.5f, -6.0f, -7.0f, -5.0f, -6.0f, -4.5f, -5.8f, -6.8f };
+f32 CowboySlipLean[8] = { -2.0f, -3.0f, -2.0f, -2.0f, -2.0f, -1.0f, -2.0f, -2.0f };
+f32 BulletSlipLean[8] = { -4.0f, -4.0f, -4.0f, -4.0f, -4.0f, -4.0f, -4.0f, -9.0f };
+f32 FlipSubSlipLean[8] = { -9.0f, -5.0f, -7.0f, -5.0f, -9.0f, -2.0f, -10.0f, -9.0f };
 // The frame lists of the unused animations 26 to 29: a count, then triples
-s16 lbl_802BCC88[18] = { 458, 1, 1, 5, 27, 32, 32, 120, 120, 10, 150, 150, 111, 310, 310, 60, 0, 0 };
-s16 lbl_802BCCAC[24] = { 400, 1, 1, 28, 20, 28, 20, 65, 75, 7, 115, 115, 20, 140, 140, 27, 290, 290, 30, 330, 330, 81, 0, 0 };
-s16 lbl_802BCCDC[20] = { 335, 70, 76, 9, 140, 146, 4, 180, 185, 51, 230, 230, 73, 245, 245, 46, 285, 290, 5, 0 };
-s16 lbl_802BCD04[6] = { 40, 1, 1, 473, 0, 0 };
-s16* lbl_802BCD10[4] = { lbl_802BCC88, lbl_802BCCAC, lbl_802BCCDC, lbl_802BCD04 };
+s16 UnusedAnim26Loops[18] = { 458, 1, 1, 5, 27, 32, 32, 120, 120, 10, 150, 150, 111, 310, 310, 60, 0, 0 };
+s16 UnusedAnim27Loops[24] = { 400, 1, 1, 28, 20, 28, 20, 65, 75, 7, 115, 115, 20, 140, 140, 27, 290, 290, 30, 330, 330, 81, 0, 0 };
+s16 UnusedAnim28Loops[20] = { 335, 70, 76, 9, 140, 146, 4, 180, 185, 51, 230, 230, 73, 245, 245, 46, 285, 290, 5, 0 };
+s16 UnusedAnim29Loops[6] = { 40, 1, 1, 473, 0, 0 };
+s16* UnusedAnimLoops[4] = { UnusedAnim26Loops, UnusedAnim27Loops, UnusedAnim28Loops, UnusedAnim29Loops };
 // Animation event frames
 u16 RiderAnimEventFrames[8][21] = {
     { 21, 34, 46, 41, 62, 83, 29, 65, 57, 93, 34, 58, 60, 99, 47, 33, 55, 129, 84, 105, 16 },
@@ -89,26 +90,26 @@ u16 RiderAnimEventFrames[8][21] = {
     { 25, 36, 44, 38, 63, 82, 36, 86, 47, 99, 35, 58, 60, 99, 45, 39, 56, 140, 65, 89, 9 },
 };
 // [player]
-AnimFrameHold lbl_802BCE70[8] = {
+AnimFrameHold AnimFrameHolds[8] = {
     { 0, 0, { 1, 1 } }, { 0, 0, { 1, 1 } }, { 0, 0, { 1, 1 } }, { 0, 0, { 1, 1 } },
     { 0, 0, { 1, 1 } }, { 0, 0, { 1, 1 } }, { 0, 0, { 1, 1 } }, { 0, 0, { 1, 1 } },
 };
 
-// TODO: names. Constants of the other rider TUs, wrCollision and wrjetski, which this file doesn't use: they are at
+// Constants of the other rider TUs, wrCollision and wrjetski, which this file doesn't use: they are at
 // the start of its .sdata2.
-const f32 lbl_80692FA8 = 2.0f; // wrRiderPlayer: CAN_START_AIR_TRICK, the minimum velocity.y
-const s32 lbl_80692FAC = 0; // wrRiderPlayer: CAN_START_AIR_TRICK, the minimum numFramesInAir
-const s32 lbl_80692FB0 = 50; // wrRiderPlayer: CAN_START_AIR_TRICK, the minimum height above the wave
-const s32 lbl_80692FB4 = 18; // wrRiderPlayer: CAN_START_AIR_TRICK, the minimum curSpeed
-const s32 lbl_80692FB8 = 30; // wrRiderAnim: a trick crashes when it is interrupted before this frame
-const f32 lbl_80692FBC = 10.0f; // wrRiderPlayer, wrRiderCpu
-const f32 lbl_80692FC0 = -0.9f; // wrCollision: the cosine of a head-on wall hit
-const f32 lbl_80692FC4 = KMH_TO_UNITS(120.0f); // wrRiderPose
-const s32 lbl_80692FC8 = 15; // wrjetski: the frames that PredictWallHitAhead looks ahead
-const f32 lbl_80692FCC = 0.5f; // wrRiderPlayer: a sideSlipMaybe limit
-const f32 lbl_80692FD0 = 0.8f; // wrRiderPlayer, wrRiderCpu: a sideSlipMaybe limit
-const f32 lbl_80692FD4 = 0.5f; // wrRiderPlayer, wrRiderCpu: a sideSlipMaybe limit
-const u16 lbl_80692FD8 = 0; // wrRiderPose: the debug buttons that force the head turn are off
+const f32 AirTrickMinRiseSpeed = 2.0f; // wrRiderPlayer: CAN_START_AIR_TRICK, the minimum velocity.y
+const s32 AirTrickMinFramesInAir = 0; // wrRiderPlayer: CAN_START_AIR_TRICK, the minimum numFramesInAir
+const s32 AirTrickMinHeight = 50; // wrRiderPlayer: CAN_START_AIR_TRICK, the minimum height above the wave
+const s32 AirTrickMinSpeed = 18; // wrRiderPlayer: CAN_START_AIR_TRICK, the minimum curSpeed
+const s32 TrickSafeFrame = 30; // wrRiderAnim: a trick crashes when it is interrupted before this frame
+const f32 OvertakeWaveWaitFrames = 10.0f; // wrRiderPlayer, wrRiderCpu
+const f32 HeadOnWallHitCos = -0.9f; // wrCollision: the cosine of a head-on wall hit
+const f32 SpeedLurchMinSpeed = KMH_TO_UNITS(120.0f); // wrRiderPose
+const s32 WallHitLookAheadFrames = 15; // wrjetski: the frames that PredictWallHitAhead looks ahead
+const f32 CelebrateMaxSideSlip = 0.5f; // wrRiderPlayer: a sideSlipMaybe limit
+const f32 OvertakeWaveMaxSideSlip = 0.8f; // wrRiderPlayer, wrRiderCpu: a sideSlipMaybe limit
+const f32 DodgeMaxSideSlip = 0.5f; // wrRiderPlayer, wrRiderCpu: a sideSlipMaybe limit
+const u16 DebugHeadTurnEnabled = 0; // wrRiderPose: the debug buttons that force the head turn are off
 
 
 // Not decompiled yet: these signatures come from the calls in this file.
@@ -179,7 +180,7 @@ void BuildHullPairConstraints(JetSki* jetSki, s32 first, s32 last) {
 s32 SampleAnimToPoseSlot(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
     JetSki* jetSki = &JetSkis[playerId];
-    AnimFrameHold* hold = &lbl_802BCE70[playerId];
+    AnimFrameHold* hold = &AnimFrameHolds[playerId];
     s32 nextFrame;
     s32 blendA;
     s32 blendB;
@@ -510,11 +511,11 @@ void UpdateRiderJointSpringsMaybe(s32 playerId) {
                 joint->pos.z = joint->targetPos.z - dz;
             }
             if ((k = upX * joint->delta.x + upY * joint->delta.y + upZ * joint->delta.z) < 0.0f) {
-                k *= lbl_802BCA80[1][jetSki->character];
+                k *= RiderSpringGains[1][jetSki->character];
             } else {
                 k *= 0.0f;
             }
-            k += (lbl_802BCA80[0][jetSki->character] - 1.0f) * (upX * dx + upY * dy + upZ * dz);
+            k += (RiderSpringGains[0][jetSki->character] - 1.0f) * (upX * dx + upY * dy + upZ * dz);
             if (jetSki->anim != ANIM_REGULAR && jetSki->anim != ANIM_IDLE && jetSki->anim != ANIM_HANDSTAND &&
                 jetSki->anim != ANIM_STANDING) {
                 k *= 0.7f;
@@ -542,11 +543,11 @@ void UpdateRiderJointSpringsMaybe(s32 playerId) {
             dy = joint->targetPos.y - joint->pos.y;
             dz = joint->targetPos.z - joint->pos.z;
             if ((k = upX * joint->delta.x + upY * joint->delta.y + upZ * joint->delta.z) < 0.0f) {
-                k *= lbl_802BCA80[1][jetSki->character];
+                k *= RiderSpringGains[1][jetSki->character];
             } else {
                 k *= 0.0f;
             }
-            k += (lbl_802BCA80[0][jetSki->character] - 1.0f) * (upX * dx + upY * dy + upZ * dz);
+            k += (RiderSpringGains[0][jetSki->character] - 1.0f) * (upX * dx + upY * dy + upZ * dz);
             joint->pos.x += dx + k * upX;
             joint->pos.y += dy + k * upY;
             joint->pos.z += dz + k * upZ;
@@ -666,9 +667,9 @@ void UpdateRiderSwayAndLeanMaybe(s32 playerId) {
                      jetSki->upDir.z * jetSki->riderAnchorAccelMaybe.z) -
             jetSki->riderVertSway;
     if (delta < 0.0f) {
-        jetSki->riderVertSway += delta * lbl_802BCA80[2][jetSki->character];
+        jetSki->riderVertSway += delta * RiderSpringGains[2][jetSki->character];
     } else {
-        jetSki->riderVertSway += delta * lbl_802BCA80[3][jetSki->character];
+        jetSki->riderVertSway += delta * RiderSpringGains[3][jetSki->character];
     }
     jetSki->riderVertSway = jetSki->riderVertSway < 10.0f ? 10.0f : jetSki->riderVertSway;
     jetSki->riderVertSwayRatio = jetSki->riderVertSway / jetSki->riderVertSwayRest;
@@ -678,7 +679,7 @@ void UpdateRiderSwayAndLeanMaybe(s32 playerId) {
                      jetSki->forwardDir.z * jetSki->riderAnchorAccelMaybe.z);
     stickScale = powf(0.75f, jetSki->crouchBlend);
     delta = target - jetSki->riderForeAftSway;
-    jetSki->riderForeAftSway += delta * lbl_802BCA80[4][jetSki->character] +
+    jetSki->riderForeAftSway += delta * RiderSpringGains[4][jetSki->character] +
                                 stickScale * (s8)jetSki->input.stickY / 40.0f;
     jetSki->riderForeAftSwayRatio = jetSki->riderForeAftSway / RiderRestOffsets[jetSki->character][2].x;
 }
@@ -749,7 +750,7 @@ void SolveHandlebarPoleJointsMaybe(s32 playerId) {
         } else {
             k *= 0.0f;
         }
-        k += (lbl_802BCA80[0][jetSki->character] - 1.0f) * (jetSki->upDir.x * dx + jetSki->upDir.y * dy + jetSki->upDir.z * dz);
+        k += (RiderSpringGains[0][jetSki->character] - 1.0f) * (jetSki->upDir.x * dx + jetSki->upDir.y * dy + jetSki->upDir.z * dz);
         if (k < -3.0f) {
             k = -3.0f;
         }
@@ -817,8 +818,8 @@ void InitRiderJointLinks(s32 playerId) {
     int i;
 
     for (i = 0; i < 24; i++) {
-        link->a = &jetSki->riderJoints[lbl_8016FA60[i][0]];
-        link->b = &jetSki->riderJoints[lbl_8016FA60[i][1]];
+        link->a = &jetSki->riderJoints[RiderLinkJoints[i][0]];
+        link->b = &jetSki->riderJoints[RiderLinkJoints[i][1]];
         link++;
     }
     ComputeRiderSegmentLengths(playerId);

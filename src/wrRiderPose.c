@@ -19,26 +19,26 @@ extern s8 WallHitPredictedAhead[];
 extern u8 MultiPitCrewLoaded;
 extern const CharacterVoices CharacterVoiceSfx[];
 extern f32 SinTable[4096];
-extern const f32 lbl_80692FC4; // TODO: name. KMH_TO_UNITS(120.0f), shared by several TUs
-extern const u16 lbl_80692FD8; // TODO: name. 0: the debug buttons that force the head turn are off
+extern const f32 SpeedLurchMinSpeed; // KMH_TO_UNITS(120.0f)
+extern const u16 DebugHeadTurnEnabled; // 0: the debug buttons that force the head turn are off
 
 // The tables below are [character].
-// TODO: names. They are defined by another TU (see todo.md).
-extern const f32 lbl_8016F720[8]; // the lean at which the left lean pose is reached
-extern const f32 lbl_8016F740[8]; // the lean at which the right lean pose is reached
-extern const u16 lbl_8016F760[8]; // the length of the side slip average
-extern const f32 lbl_8016F870[8]; // the bob period, in frames
-extern const f32 lbl_8016F890[8]; // the bob amplitude
-extern const f32 lbl_8016F7B0[8]; // sets the stiffness of the pelvis spring
-extern const f32 lbl_8016F7D0[8];
-extern const f32 lbl_8016F7F0[8];
-extern const f32 lbl_8016F810[8];
-extern const f32 lbl_8016F830[8];
-extern const f32 lbl_8016F850[8];
-extern const f32 lbl_8016F8E0[8];
-extern const u16 lbl_8016F900[8]; // the frames to turn the head towards a racer
-extern const u16 lbl_8016F910[8]; // the frames to hold the head turned
-extern const f32 lbl_8016FAA0[3][8];
+// They are defined by another TU (see todo.md).
+extern const f32 LeftLeanPoseSlip[8]; // the lean at which the left lean pose is reached
+extern const f32 RightLeanPoseSlip[8]; // the lean at which the right lean pose is reached
+extern const u16 SideSlipAvgLength[8]; // the length of the side slip average
+extern const f32 RiderBobPeriod[8]; // the bob period, in frames
+extern const f32 RiderBobAmplitude[8]; // the bob amplitude
+extern const f32 PelvisSpringStiffness[8]; // sets the stiffness of the pelvis spring
+extern const f32 PelvisStretchSoftness[8];
+extern const f32 PelvisCompressSoftness[8];
+extern const f32 PelvisMinLengthScale[8];
+extern const f32 SpeedCrouchPoseScale[8];
+extern const f32 HandlebarPelvisDamping[8];
+extern const f32 LookAtRacerHeadTwist[8];
+extern const u16 LookAtRacerTurnFrames[8]; // the frames to turn the head towards a racer
+extern const u16 LookAtRacerHoldFrames[8]; // the frames to hold the head turned
+extern const f32 PelvisSpringParams[3][8];
 
 void SetRiderJointModesForAnimFrame(s32 playerId, RiderAnim anim, s32 frame, s32* outBlendA, s32* outBlendB);
 int roundToInt(f32 x);
@@ -104,7 +104,7 @@ void ComputeRiderLeanPoseBlendMaybe(s32 playerId, s32* keyA, s32* keyB, f32* ble
         jetSki->sideSlipAvg.avg = jetSki->sideSlipMaybe;
     } else {
         idx = jetSki->sideSlipAvg.writeIdx;
-        len = lbl_8016F760[jetSki->character];
+        len = SideSlipAvgLength[jetSki->character];
         n = len;
         if (len > 30) {
             n = 30;
@@ -114,7 +114,7 @@ void ComputeRiderLeanPoseBlendMaybe(s32 playerId, s32* keyA, s32* keyB, f32* ble
         jetSki->sideSlipAvg.samples[idx++] = sample;
         jetSki->sideSlipAvg.writeIdx = idx % n;
         if (WallHitPredictedAhead[playerId] && jetSki->speedLurchPhaseMaybe == 0 && jetSki->crouchBlend < 0.3f &&
-            jetSki->avgSpeed > lbl_80692FC4) {
+            jetSki->avgSpeed > SpeedLurchMinSpeed) {
             jetSki->speedLurchPhaseMaybe = 1;
             if (MultiPitCrewLoaded == 0) {
                 QueueVoiceSfx(0x1A, 0, 7, 0, 2, 0xC);
@@ -173,7 +173,7 @@ void ComputeRiderLeanPoseBlendMaybe(s32 playerId, s32* keyA, s32* keyB, f32* ble
     }
 
     if (jetSki->sideSlipAvg.avg < 0.0f) {
-        limit = lbl_8016F720[jetSki->character];
+        limit = LeftLeanPoseSlip[jetSki->character];
         if (limit < 0.0001f || limit > 0.9999f) {
             *keyA = 0;
             *keyB = 3;
@@ -183,11 +183,11 @@ void ComputeRiderLeanPoseBlendMaybe(s32 playerId, s32* keyA, s32* keyB, f32* ble
             if (jetSki->sideSlipAvg.avg > -limit) {
                 *keyA = 0;
                 *keyB = 13;
-                *blend = -jetSki->sideSlipAvg.avg / lbl_8016F720[jetSki->character];
+                *blend = -jetSki->sideSlipAvg.avg / LeftLeanPoseSlip[jetSki->character];
             } else {
                 *keyA = 13;
                 *keyB = 3;
-                limit = lbl_8016F720[jetSki->character];
+                limit = LeftLeanPoseSlip[jetSki->character];
                 *blend = -(jetSki->sideSlipAvg.avg + limit) / (1.0f - limit);
             }
         }
@@ -198,7 +198,7 @@ void ComputeRiderLeanPoseBlendMaybe(s32 playerId, s32* keyA, s32* keyB, f32* ble
             jetSki->riderJoints[JOINT_LEFT_TOE].mode = 4;
         }
     } else {
-        limit = lbl_8016F740[jetSki->character];
+        limit = RightLeanPoseSlip[jetSki->character];
         if (limit < 0.0001f || limit > 0.9999f) {
             *keyA = 0;
             *keyB = 2;
@@ -208,11 +208,11 @@ void ComputeRiderLeanPoseBlendMaybe(s32 playerId, s32* keyA, s32* keyB, f32* ble
             if (jetSki->sideSlipAvg.avg < limit) {
                 *keyA = 0;
                 *keyB = 17;
-                *blend = jetSki->sideSlipAvg.avg / lbl_8016F740[jetSki->character];
+                *blend = jetSki->sideSlipAvg.avg / RightLeanPoseSlip[jetSki->character];
             } else {
                 *keyA = 17;
                 *keyB = 2;
-                limit = lbl_8016F740[jetSki->character];
+                limit = RightLeanPoseSlip[jetSki->character];
                 *blend = (jetSki->sideSlipAvg.avg - limit) / (1.0f - limit);
             }
             jetSki->riderJoints[JOINT_RIGHT_ANKLE].mode = 1;
@@ -238,7 +238,7 @@ void ComputeRiderLeanPoseBlendMaybe(s32 playerId, s32* keyA, s32* keyB, f32* ble
         phase = jetSki->speedLurchPhaseMaybe;
         if (phase < 0) {
             jetSki->speedLurchPhaseMaybe = phase + 1;
-        } else if (jetSki->avgSpeed > 0.8f * lbl_80692FC4 && phase < 20) {
+        } else if (jetSki->avgSpeed > 0.8f * SpeedLurchMinSpeed && phase < 20) {
             jetSki->speedLurchPhaseMaybe = phase + 1;
         } else if (phase > 5) {
             jetSki->speedLurchPhaseMaybe = -5;
@@ -261,7 +261,7 @@ void UpdateLookAtNearestRacerMaybe(s32 playerId) {
     if (jetSki->isCpuControlled) {
         return;
     }
-    if (lbl_80692FD8 != 0) {
+    if (DebugHeadTurnEnabled != 0) {
         if ((jetSki->input.held & PAD_BUTTON_X) && (jetSki->input.held & PAD_BUTTON_A) && (jetSki->input.held & PAD_TRIGGER_R)) {
             jetSki->lookAtRacerState = 1;
             jetSki->lookAtRacerTimer = 0;
@@ -295,7 +295,7 @@ void UpdateLookAtNearestRacerMaybe(s32 playerId) {
         }
     } else if (jetSki->lookAtRacerState == -1 || jetSki->lookAtRacerState == 1) {
         jetSki->lookAtRacerTimer++;
-        if (jetSki->lookAtRacerTimer >= lbl_8016F900[jetSki->character] + lbl_8016F910[jetSki->character]) {
+        if (jetSki->lookAtRacerTimer >= LookAtRacerTurnFrames[jetSki->character] + LookAtRacerHoldFrames[jetSki->character]) {
             jetSki->lookAtRacerState *= 2;
         }
     } else if (jetSki->lookAtRacerState == -2 || jetSki->lookAtRacerState == 2) {
@@ -316,8 +316,8 @@ void InitRiderBobMaybe(s32 playerId) {
     JetSki* jetSki = &JetSkis[playerId];
 
     RiderBobPhase[playerId] = 0;
-    RiderBobStep[playerId] = 4096.0f / lbl_8016F870[jetSki->character];
-    RiderBobAmp[playerId] = lbl_8016F890[jetSki->character];
+    RiderBobStep[playerId] = 4096.0f / RiderBobPeriod[jetSki->character];
+    RiderBobAmp[playerId] = RiderBobAmplitude[jetSki->character];
     RiderBobSeed[playerId] = playerId + 0x506;
 }
 
@@ -341,8 +341,8 @@ f32 ApplyRiderBobMaybe(s32 playerId, f32 vel) {
     if (RiderBobPhase[playerId] > 0xFFF) {
         RiderBobPhase[playerId] = 0;
         RiderBobSeed[playerId] = RiderBobSeed[playerId] * 1103515245 + 12345;
-        RiderBobStep[playerId] = 2048.0f / lbl_8016F870[jetSki->character];
-        RiderBobAmp[playerId] = 2.0f * lbl_8016F890[jetSki->character];
+        RiderBobStep[playerId] = 2048.0f / RiderBobPeriod[jetSki->character];
+        RiderBobAmp[playerId] = 2.0f * RiderBobAmplitude[jetSki->character];
         if (RiderBobAmp[playerId] > 2.0f) {
             RiderBobAmp[playerId] = 2.0f;
         }
@@ -420,7 +420,7 @@ static inline f32 LenSq(f32 x, f32 y, f32 z) {
 // The shoulder loop keeps the inline sqrtf's copy only with one named sum (written twice it matches), and the
 // root of the forward and left lengths needs a reused local.
 void BuildRegularPose(s32 playerId, PoseSlot* slot) {
-    const f32 (*pelvisSpring)[8] = lbl_8016FAA0; // the original sets its address up first
+    const f32 (*pelvisSpring)[8] = PelvisSpringParams; // the original sets its address up first
     f32 blend;
     f32 extraBlend;
     s32 keyA;
@@ -507,7 +507,7 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
         } else {
             extraKey = 16;
         }
-        extraBlend = (f32)jetSki->lookAtRacerTimer / (f32)lbl_8016F900[jetSki->character];
+        extraBlend = (f32)jetSki->lookAtRacerTimer / (f32)LookAtRacerTurnFrames[jetSki->character];
         if (extraBlend > 1.0f) {
             extraBlend = 1.0f;
         }
@@ -555,7 +555,7 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     VEC3_SET(slot->bones[BONE_JETSKI].up, jetSki->upDir);
     BLEND_KEY_POSES(BONE_HANDLEBAR);
 
-    stiffness = lbl_8016F7B0[jetSki->character] < 250.0f ? 5.0f * (25.0f + (250.0f - lbl_8016F7B0[jetSki->character])) : 125.0f;
+    stiffness = PelvisSpringStiffness[jetSki->character] < 250.0f ? 5.0f * (25.0f + (250.0f - PelvisSpringStiffness[jetSki->character])) : 125.0f;
 
     // The pelvis relative to the middle of the feet, in three poses
     leftFoot = &slot->bones[BONE_LEFT_FOOT];
@@ -587,7 +587,7 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     if (extraBlend > 1.0f) {
         extraBlend = 1.0f;
     }
-    extraBlend *= lbl_8016F830[jetSki->character];
+    extraBlend *= SpeedCrouchPoseScale[jetSki->character];
     if (extraBlend < savedExtraBlend && savedExtraKey == 9) {
         extraBlend = savedExtraBlend;
     }
@@ -631,14 +631,14 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     t = sqrtf(mid2.x * mid2.x + mid2.y * mid2.y + mid2.z * mid2.z);
     t = len - restLen;
     if (t <= 0.0f) {
-        spring = t * (t * (-0.1f * (1.0f - lbl_8016F7F0[jetSki->character]))) / len;
+        spring = t * (t * (-0.1f * (1.0f - PelvisCompressSoftness[jetSki->character]))) / len;
     } else {
-        spring = t * (t * (0.2f * (1.0f - lbl_8016F7D0[jetSki->character]))) / len;
+        spring = t * (t * (0.2f * (1.0f - PelvisStretchSoftness[jetSki->character]))) / len;
     }
     dx -= spring * rel.x;
     dy -= spring * rel.y;
     dz -= spring * rel.z;
-    t = lbl_8016F810[jetSki->character] * sqrtf(mid1.x * mid1.x + mid1.y * mid1.y + mid1.z * mid1.z);
+    t = PelvisMinLengthScale[jetSki->character] * sqrtf(mid1.x * mid1.x + mid1.y * mid1.y + mid1.z * mid1.z);
     if (len < t) {
         k = len / t;
     } else {
@@ -678,7 +678,7 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
     pelvis->pos.y = prevY + cy;
     pelvis->pos.z = prevZ + cz;
 
-    t = 1.0f - lbl_8016F850[jetSki->character];
+    t = 1.0f - HandlebarPelvisDamping[jetSki->character];
     dx = (slot->bones[BONE_HANDLEBAR].pos.x + cx * t) - slot->bones[BONE_STEERING_COLUMN].pos.x;
     dy = (slot->bones[BONE_HANDLEBAR].pos.y + cy * t) - slot->bones[BONE_STEERING_COLUMN].pos.y;
     dz = (slot->bones[BONE_HANDLEBAR].pos.z + cz * t) - slot->bones[BONE_STEERING_COLUMN].pos.z;
@@ -939,7 +939,7 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
         }
     }
     if (!jetSki->isCpuControlled && jetSki->lookAtRacerState != 0 && jetSki->lookAtRacerState != 4) {
-        lookBlend = (f32)jetSki->lookAtRacerTimer / (f32)lbl_8016F900[jetSki->character];
+        lookBlend = (f32)jetSki->lookAtRacerTimer / (f32)LookAtRacerTurnFrames[jetSki->character];
         if (lookBlend > 1.0f) {
             lookBlend = 1.0f;
         }
@@ -952,11 +952,11 @@ void BuildRegularPose(s32 playerId, PoseSlot* slot) {
         side.y = chest->up.z * chest->dir.x - chest->up.x * chest->dir.z;
         side.z = chest->up.x * chest->dir.y - chest->up.y * chest->dir.x;
         if (jetSki->lookAtRacerState > 0) {
-            side.x -= head->dir.x * lbl_8016F8E0[jetSki->character];
-            side.z -= head->dir.z * lbl_8016F8E0[jetSki->character];
+            side.x -= head->dir.x * LookAtRacerHeadTwist[jetSki->character];
+            side.z -= head->dir.z * LookAtRacerHeadTwist[jetSki->character];
         } else {
-            side.x += head->dir.x * lbl_8016F8E0[jetSki->character];
-            side.z += head->dir.z * lbl_8016F8E0[jetSki->character];
+            side.x += head->dir.x * LookAtRacerHeadTwist[jetSki->character];
+            side.z += head->dir.z * LookAtRacerHeadTwist[jetSki->character];
         }
         head->dir.x = keep * head->dir.x - lookBlend * side.x;
         head->dir.y = keep * head->dir.y - lookBlend * side.y;

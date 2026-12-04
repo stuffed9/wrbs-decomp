@@ -20,25 +20,25 @@ extern s16 NumHumanPlayers;
 extern s32 RacePhaseMaybe;
 extern s32 NewTimeRecordPlace; // 1 to 3, 0 for none
 extern s32 NewStuntRecordPlace[]; // [player], 1 to 3, 0 for none
-extern s16* lbl_802BCD10[4]; // the frame lists of ANIM_UNUSED_26 to ANIM_UNUSED_29
+extern s16* UnusedAnimLoops[4]; // the frame lists of ANIM_UNUSED_26 to ANIM_UNUSED_29
 extern u16 RiderAnimEventFrames[8][21]; // the animation event frames, for [character]
 extern const u32 NoCrashFramesAfterImpactMaybe;
-extern const s32 lbl_80692FB8; // TODO: name. 30: a trick crashes when it is interrupted before this frame
-extern const f32 lbl_8069365C; // TODO: name. 40.0f: the speed in km/h above which a hit by another jetski crashes
+extern const s32 TrickSafeFrame; // 30: a trick crashes when it is interrupted before this frame
+extern const f32 JetSkiHitCrashMinKmh; // 40.0f: the speed in km/h above which a hit by another jetski crashes
 
 // The tables below are indexed by playerId, though they hold 8 values like the [character] tables.
-// TODO: names. The upDir.y below which the rider falls off
+// The upDir.y below which the rider falls off
 extern const f32 TipOverMinUpY[8]; // without the triggers held
-extern const f32 lbl_8016F770[8]; // with a trigger held
+extern const f32 TriggerTipOverMinUpY[8]; // with a trigger held
 extern const f32 StandingFallMinUpY[8]; // in a handstand or standing
 extern const f32 BackwardsFallMinUpY[8]; // riding backwards or in a flip sub
 
-// TODO: names. The frames that the last frame of a trick was held, for each trick (not each player)
-extern s32 lbl_80691448;
-extern s32 lbl_8069144C;
-extern s32 lbl_80691450;
-extern s32 lbl_80691454;
-extern s32 lbl_80691458;
+// The frames that the last frame of a trick was held, for each trick (not each player)
+extern s32 HeelClickerEndHoldFrames;
+extern s32 LeftCancanEndHoldFrames;
+extern s32 RightCancanEndHoldFrames;
+extern s32 NacnacEndHoldFrames;
+extern s32 SupermanEndHoldFrames;
 
 // Not decompiled yet: these signatures come from the calls in this file.
 void InitRiderStateCpu(JetSki* jetSki, s32 playerId);
@@ -124,13 +124,13 @@ void SmthAnim_8007153c(JetSki* jetSki) {
     case ANIM_HEEL_CLICKER:
         if (jetSki->animFrame >= RiderAnimLastFrame(skeleton, jetSki->anim) - 1) {
             if (jetSki->trickState == 12) {
-                if (++lbl_80691448 == 6) {
+                if (++HeelClickerEndHoldFrames == 6) {
                     jetSki->trickState = 13;
-                    lbl_80691448 = 0;
+                    HeelClickerEndHoldFrames = 0;
                 }
             } else {
                 jetSki->trickState = 0;
-                lbl_80691448 = 0;
+                HeelClickerEndHoldFrames = 0;
             }
         } else {
             jetSki->trickState = 12;
@@ -139,13 +139,13 @@ void SmthAnim_8007153c(JetSki* jetSki) {
     case ANIM_LEFT_CANCAN:
         if (jetSki->animFrame >= RiderAnimLastFrame(skeleton, jetSki->anim) - 1) {
             if (jetSki->trickState == 14) {
-                if (++lbl_8069144C == 6) {
+                if (++LeftCancanEndHoldFrames == 6) {
                     jetSki->trickState = 15;
-                    lbl_8069144C = 0;
+                    LeftCancanEndHoldFrames = 0;
                 }
             } else {
                 jetSki->trickState = 0;
-                lbl_8069144C = 0;
+                LeftCancanEndHoldFrames = 0;
             }
         } else {
             jetSki->trickState = 14;
@@ -154,13 +154,13 @@ void SmthAnim_8007153c(JetSki* jetSki) {
     case ANIM_RIGHT_CANCAN:
         if (jetSki->animFrame >= RiderAnimLastFrame(skeleton, jetSki->anim) - 1) {
             if (jetSki->trickState == 16) {
-                if (++lbl_80691450 == 6) {
+                if (++RightCancanEndHoldFrames == 6) {
                     jetSki->trickState = 17;
-                    lbl_80691450 = 0;
+                    RightCancanEndHoldFrames = 0;
                 }
             } else {
                 jetSki->trickState = 0;
-                lbl_80691450 = 0;
+                RightCancanEndHoldFrames = 0;
             }
         } else {
             jetSki->trickState = 16;
@@ -169,13 +169,13 @@ void SmthAnim_8007153c(JetSki* jetSki) {
     case ANIM_NACNAC:
         if (jetSki->animFrame >= RiderAnimLastFrame(skeleton, jetSki->anim) - 1) {
             if (jetSki->trickState == 18) {
-                if (++lbl_80691454 == 6) {
+                if (++NacnacEndHoldFrames == 6) {
                     jetSki->trickState = 19;
-                    lbl_80691454 = 0;
+                    NacnacEndHoldFrames = 0;
                 }
             } else {
                 jetSki->trickState = 0;
-                lbl_80691454 = 0;
+                NacnacEndHoldFrames = 0;
             }
         } else {
             jetSki->trickState = 18;
@@ -184,13 +184,13 @@ void SmthAnim_8007153c(JetSki* jetSki) {
     case ANIM_SUPERMAN:
         if (jetSki->animFrame >= RiderAnimLastFrame(skeleton, jetSki->anim) - 1) {
             if (jetSki->trickState == 20) {
-                if (++lbl_80691458 == 6) {
+                if (++SupermanEndHoldFrames == 6) {
                     jetSki->trickState = 21;
-                    lbl_80691458 = 0;
+                    SupermanEndHoldFrames = 0;
                 }
             } else {
                 jetSki->trickState = 0;
-                lbl_80691458 = 0;
+                SupermanEndHoldFrames = 0;
             }
         } else {
             jetSki->trickState = 20;
@@ -412,7 +412,7 @@ void CheckJetSkiCrash(JetSki* jetSki, s32 playerId) {
     if (!jetSki->isCpuControlled) {
         hitByJetSki = (jetSki->impactMagWithOtherJetSki > jetSki->crashThresholdOtherJetSki &&
                        jetSki->frameNumOnJetSki > NoCrashFramesAfterImpactMaybe) &&
-                      UNITS_TO_KMH(jetSki->curSpeed) > lbl_8069365C;
+                      UNITS_TO_KMH(jetSki->curSpeed) > JetSkiHitCrashMinKmh;
     } else {
         hitByJetSki = jetSki->impactMagWithOtherJetSki > jetSki->crashThresholdOtherJetSki;
     }
@@ -428,7 +428,7 @@ void CheckJetSkiCrash(JetSki* jetSki, s32 playerId) {
                         jetSki->upDir.y < TipOverMinUpY[playerId]) ||
                        ((!IS_AIRBORNE(jetSki) &&
                          ((jetSki->input.held & PAD_TRIGGER_L) || (jetSki->input.held & PAD_TRIGGER_R))) &&
-                        jetSki->upDir.y < lbl_8016F770[playerId]))) ||
+                        jetSki->upDir.y < TriggerTipOverMinUpY[playerId]))) ||
         hitByJetSki ||
         (standingFell =
              ((anim = jetSki->anim) == ANIM_HANDSTAND || anim == ANIM_STANDING) && jetSki->upDir.y < StandingFallMinUpY[playerId]) ||
@@ -455,7 +455,7 @@ void CheckJetSkiCrash(JetSki* jetSki, s32 playerId) {
                  (trickFailed = (jetSki->anim == ANIM_HEEL_CLICKER || jetSki->anim == ANIM_NACNAC ||
                                  jetSki->anim == ANIM_SUPERMAN || jetSki->anim == ANIM_LEFT_CANCAN ||
                                  jetSki->anim == ANIM_RIGHT_CANCAN) &&
-                                jetSki->animFrame < lbl_80692FB8)) &&
+                                jetSki->animFrame < TrickSafeFrame)) &&
                 !jetSki->dolphinMode) {
                 jetSki->crashPendingMaybe = 1;
                 jetSki->setRiderStateFunc(jetSki, 3);
@@ -515,7 +515,7 @@ void OnAnimFinishedMaybe(JetSki* jetSki, s32 playerId) {
         SetRiderAnim(playerId, ANIM_REGULAR, 0, 0, 0.1f);
         jetSki->setRiderStateFunc(jetSki, 0);
     } else if (IS_UNUSED_ANIM(jetSki->anim)) {
-        jetSki->animFrame = lbl_802BCD10[jetSki->anim - ANIM_UNUSED_26][0] - 1;
+        jetSki->animFrame = UnusedAnimLoops[jetSki->anim - ANIM_UNUSED_26][0] - 1;
     } else if (!jetSki->capsizeTimerMaybe) {
         SetRiderAnim(playerId, ANIM_REGULAR, 0, 0, 0.1f);
         jetSki->setRiderStateFunc(jetSki, 0);

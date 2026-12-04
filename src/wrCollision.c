@@ -51,7 +51,7 @@ extern s16 NumBreakables;
 extern f32 CourseOutBuoyRadius;
 extern f32 BuoyHeight;
 extern f32 BuoyRadius;
-extern const f32 lbl_80692FC0;
+extern const f32 HeadOnWallHitCos;
 
 extern u8 WallHitPredictedAhead[];
 u8 WallHitPredictedAhead[8];
@@ -1813,7 +1813,7 @@ void PredictWallHitAhead(s32 playerId, s32 steps) {
             end.x = start.x + wall->length * wall->direction.x;
             end.y = start.y + wall->length * wall->direction.y;
             if (SegmentsIntersect2D(&start, &end, &prevPos, &pos) != 0
-                && wall->normal.x * prevDir.x + wall->normal.y * prevDir.y < lbl_80692FC0) {
+                && wall->normal.x * prevDir.x + wall->normal.y * prevDir.y < HeadOnWallHitCos) {
                 WallHitPredictedAhead[playerId] = 1;
                 return;
             }

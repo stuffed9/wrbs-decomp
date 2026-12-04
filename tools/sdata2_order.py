@@ -56,7 +56,7 @@ for l in open("build/GWRE01/asm/%s.s" % unit):
 if not users:
     sys.exit("no .sdata2 references in build/GWRE01/asm/%s.s" % unit)
 # the biggest cluster of referenced addresses: constants of other units that the code names (shared globals like
-# wrRiderPose's lbl_80692FC4) are elsewhere
+# wrRiderPose's SpeedLurchMinSpeed) are elsewhere
 clusters = [[]]
 for a in sorted(users):
     if clusters[-1] and a - clusters[-1][-1] > 0x40:

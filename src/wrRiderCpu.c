@@ -25,11 +25,11 @@ extern u16 RiderAnimEventFrames[8][21]; // the animation event frames, for [char
 extern f32 lbl_802BCA00[2][8];
 extern const f32 lbl_80171C68[16][8];
 extern s32 lbl_805B0F00[8];
-extern s16 lbl_8069086E;
-extern s16 lbl_80690870[4];
-extern const f32 lbl_80692FBC;
-extern const f32 lbl_80692FD0;
-extern const f32 lbl_80692FD4;
+extern s16 GetUpMinFrames;
+extern s16 GetUpForceFrames[4];
+extern const f32 OvertakeWaveWaitFrames;
+extern const f32 OvertakeWaveMaxSideSlip;
+extern const f32 DodgeMaxSideSlip;
 
 void InitRiderStateCpu(JetSki* jetSki, s32 playerId);
 void SetRiderStateCpu(JetSki* jetSki, s32 state);
@@ -181,9 +181,9 @@ void RiderUpdateNormalCpu(JetSki* jetSki, s32 playerId) {
         return;
     }
     if (jetSki->overtakeWaveState != 0 && jetSki->overtakeWaveState != 3) {
-        if (jetSki->overtakeWaveState < 4.0f * lbl_80692FBC) {
-            if (RaceContexts[playerId].rank == 0 && jetSki->sideSlipMaybe < lbl_80692FD0 &&
-                jetSki->sideSlipMaybe > -lbl_80692FD0 && jetSki->numSubmergedHullPoints > 0 &&
+        if (jetSki->overtakeWaveState < 4.0f * OvertakeWaveWaitFrames) {
+            if (RaceContexts[playerId].rank == 0 && jetSki->sideSlipMaybe < OvertakeWaveMaxSideSlip &&
+                jetSki->sideSlipMaybe > -OvertakeWaveMaxSideSlip && jetSki->numSubmergedHullPoints > 0 &&
                 !(jetSki->input.held & PAD_BUTTON_B)) {
                 blend = 0.2f;
                 jetSki->someCommandMaybe_0xedc = 0;
@@ -201,7 +201,7 @@ void RiderUpdateNormalCpu(JetSki* jetSki, s32 playerId) {
             jetSki->overtakeWaveState = 0;
         }
     } else if (jetSki->dodgeAnimState == 1 || jetSki->dodgeAnimState == 2) {
-        if (jetSki->sideSlipMaybe < lbl_80692FD4 && jetSki->sideSlipMaybe > -lbl_80692FD4 &&
+        if (jetSki->sideSlipMaybe < DodgeMaxSideSlip && jetSki->sideSlipMaybe > -DodgeMaxSideSlip &&
             jetSki->numSubmergedHullPoints > 0 && !(jetSki->input.held & PAD_BUTTON_B)) {
             blend = 0.2f;
             if (jetSki->dodgeAnimState == 1) {
@@ -294,10 +294,10 @@ void RiderUpdateFallenCpu(JetSki* jetSki, s32 playerId) {
     } else {
         jetSki->fallenRecoveryCounter++;
         if (canGetUp = (jetSki->upDir.y > 0.8f &&
-                        (((jetSki->fallenRecoveryCounter >= lbl_8069086E && jetSki->numSubmergedHullPoints >= 8) &&
+                        (((jetSki->fallenRecoveryCounter >= GetUpMinFrames && jetSki->numSubmergedHullPoints >= 8) &&
                           jetSki->curSpeed < KMH_TO_UNITS(15.0f)) ||
-                         jetSki->fallenRecoveryCounter >= lbl_80690870[0])) ||
-                       jetSki->fallenRecoveryCounter >= lbl_80690870[0] * 2) {
+                         jetSki->fallenRecoveryCounter >= GetUpForceFrames[0])) ||
+                       jetSki->fallenRecoveryCounter >= GetUpForceFrames[0] * 2) {
             for (joint = &jetSki->riderJoints[JOINT_RIGHT_TOE]; joint >= jetSki->riderJoints; joint--) {
                 joint->delta.x = joint->delta.y = joint->delta.z = 0.0f;
             }
@@ -435,7 +435,7 @@ void RiderOvertakeWaveAnimFrameCpu(JetSki* jetSki, s32 playerId, s32 frame) {
     if (jetSki->animFrame >= JETSKI_ANIM_LAST_FRAME(jetSki, skeleton, anim)) {
         jetSki->overtakeWaveState = 0;
     }
-    if (jetSki->sideSlipMaybe > lbl_80692FD0 || jetSki->sideSlipMaybe < -lbl_80692FD0 ||
+    if (jetSki->sideSlipMaybe > OvertakeWaveMaxSideSlip || jetSki->sideSlipMaybe < -OvertakeWaveMaxSideSlip ||
         jetSki->numSubmergedHullPoints <= 0) {
         SetRiderAnim(playerId, ANIM_REGULAR, 0, 0, 0.2f);
         jetSki->setRiderStateFunc(jetSki, 0);
@@ -452,7 +452,7 @@ void RiderDodgeAnimFrameCpu(JetSki* jetSki, s32 playerId, s32 frame) {
     if (jetSki->animFrame >= JETSKI_ANIM_LAST_FRAME(jetSki, skeleton, anim)) {
         jetSki->dodgeAnimState = 0;
     }
-    if (jetSki->sideSlipMaybe > lbl_80692FD4 || jetSki->sideSlipMaybe < -lbl_80692FD4 ||
+    if (jetSki->sideSlipMaybe > DodgeMaxSideSlip || jetSki->sideSlipMaybe < -DodgeMaxSideSlip ||
         jetSki->numSubmergedHullPoints <= 0) {
         SetRiderAnim(playerId, ANIM_REGULAR, 0, 0, 0.2f);
         jetSki->setRiderStateFunc(jetSki, 0);

@@ -227,8 +227,8 @@ extern GXRenderModeObj* pRenderMode;
 extern s32 (*GetWaveHeightAt)(s32 x, s32 z);
 extern u16 MenuJetSkiDrawnAfterPick;
 extern u16 MenuJetSkiPickPending[4];
-extern AnimFrame lbl_805B0140;
-extern AnimFrame lbl_805B014C;
+extern AnimFrame DolphinSaddleFrame;
+extern AnimFrame DolphinGripFrame;
 extern GeomStruct* DrawJetSkiCurGeom;
 extern Scene* DrawJetSkiScene;
 extern Scene* CurScenePtr;
@@ -2527,9 +2527,9 @@ void UpdateDolphinModeAnim(void) {
             LerpAnimFrame(frame, &frames[dolphin->animFrame], &frames[(dolphin->animFrame + 1) % numFrames], frac);
         }
         if (i == 0) {
-            memcpy(&lbl_805B014C, frame, sizeof(AnimFrame));
+            memcpy(&DolphinGripFrame, frame, sizeof(AnimFrame));
         } else if (i == 1) {
-            memcpy(&lbl_805B0140, frame, sizeof(AnimFrame));
+            memcpy(&DolphinSaddleFrame, frame, sizeof(AnimFrame));
         }
         m[0][2] = (1.0f / 127) * frame->dir[0];
         m[1][2] = (1.0f / 127) * frame->dir[1];

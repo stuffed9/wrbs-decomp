@@ -20,19 +20,19 @@ extern s16 CourseDifficulty;
 extern u32 GameStateFrameCounter;
 extern s32 SomeRandomVal;
 extern u16 RiderAnimEventFrames[8][21]; // the animation event frames, for [character]
-extern const s16 lbl_8016F8D0[8];
+extern const s16 GetUpButtonBoost[8];
 extern s32 lbl_805B0F00[8];
 
 // The sideways push on hull points 0 and 2 during the winner's stunt at the end of the scene, and the damping of
 // their velocity, for [CourseDifficulty]
-static const f32 lbl_8016FB00[3] = { -0.9f, -0.15f, 0.55f };
-static const f32 lbl_8016FB0C[3] = { 0.95f, 0.95f, 0.99f };
+static const f32 WinnerStuntPush[3] = { -0.9f, -0.15f, 0.55f };
+static const f32 WinnerStuntDamping[3] = { 0.95f, 0.95f, 0.99f };
 
 // The stunts that the winner can play at the end of the scene.
 // The declaration without a size puts this 4-byte table in .rodata (addressed with lis/addi), as in the original;
 // defined with its size first, it goes to .sdata2. So it was probably declared in a header.
-extern const s8 lbl_8016FB18[];
-const s8 lbl_8016FB18[4] = { ANIM_HANDSTAND, ANIM_STANDING, ANIM_BULLET, ANIM_FLIP_SUB };
+extern const s8 WinnerStunts[];
+const s8 WinnerStunts[4] = { ANIM_HANDSTAND, ANIM_STANDING, ANIM_BULLET, ANIM_FLIP_SUB };
 
 void InitRiderStateReward(JetSki* jetSki, s32 playerId);
 void SetRiderStateReward(JetSki* jetSki, s32 state);
@@ -143,7 +143,7 @@ void RiderUpdateRewardCeremony(JetSki* jetSki, s32 playerId) {
             jetSki->setRiderStateFunc(jetSki, 9);
         } else if (GameStateFrameCounter == 2000 && playerId == 0) {
             i = rand() & 3;
-            SetRiderAnim(playerId, lbl_8016FB18[i], 1, 1, 0.1f);
+            SetRiderAnim(playerId, WinnerStunts[i], 1, 1, 0.1f);
             jetSki->setRiderStateFunc(jetSki, 7);
         }
     }
@@ -184,12 +184,12 @@ void RiderStuntAnimFrameReward(JetSki* jetSki, s32 playerId, s32 frame) {
 
     skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
     if (GameStateFrameCounter >= 2035) {
-        push = jetSki->avgSpeed * (0.02f * lbl_8016FB00[CourseDifficulty]);
+        push = jetSki->avgSpeed * (0.02f * WinnerStuntPush[CourseDifficulty]);
         jetSki->hullPoints[0].vel.x -= push * jetSki->leftDir.x;
         jetSki->hullPoints[0].vel.z -= push * jetSki->leftDir.z;
         jetSki->hullPoints[2].vel.x -= push * jetSki->leftDir.x;
         jetSki->hullPoints[2].vel.z -= push * jetSki->leftDir.z;
-        damping = lbl_8016FB0C[CourseDifficulty];
+        damping = WinnerStuntDamping[CourseDifficulty];
         jetSki->hullPoints[0].vel.x *= damping;
         jetSki->hullPoints[0].vel.z *= damping;
         jetSki->hullPoints[2].vel.x *= damping;
@@ -256,7 +256,7 @@ void RiderGetUpAnimFrameReward(JetSki* jetSki, s32 playerId, s32 frame) {
         jetSki->hullStationFactorsModifiedMaybe = 0;
     }
     if ((jetSki->input.pressed | jetSki->input.released) & PAD_BUTTON_A) {
-        jetSki->fallenRecoveryCounter = lbl_8016F8D0[jetSki->character];
+        jetSki->fallenRecoveryCounter = GetUpButtonBoost[jetSki->character];
     }
     jetSki->animFrame = frame;
     if ((jetSki->anim == ANIM_GET_UP_FAST && jetSki->animFrame < RiderAnimEventFrames[jetSki->character][6]) ||

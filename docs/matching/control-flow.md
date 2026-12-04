@@ -58,7 +58,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **An unsigned compare computed as a value inside a flag chain (`subfc r0, r0, r3; subfe rT, rT, rT; neg. r0, rT; bne skip; li rF, 1`) is a negated compare, `!(a < b)`**, where `a >= b` gives `cmplw; blt skip`.
   It shows only when the chain is assigned to a variable: in a plain `if` chain, `!(a < b)` and `a >= b` compiled the same.
   The `rT` of each compare takes a callee-saved register, so a missing `!` also shows as two fewer saved GPRs in the `stmw`.
-  Seen here: `flag = CAN_START_AIR_TRICK(jetSki) && !PUSHED_RECENTLY(jetSki->lastFrameLeft) && ...`, with the macro `(FRAMES_SINCE(frame) < lbl_8069086C)` (RiderUpdateNormal, 146 masked wrong lines to 135, and the `stmw r18`).
+  Seen here: `flag = CAN_START_AIR_TRICK(jetSki) && !PUSHED_RECENTLY(jetSki->lastFrameLeft) && ...`, with the macro `(FRAMES_SINCE(frame) < TrickStickWindowFrames)` (RiderUpdateNormal, 146 masked wrong lines to 135, and the `stmw r18`).
 - **An empty loop that unrolls had a dead read in its body.**
   Seen here: `srwi. r0, r3, 3; mtctr; beq; bdnz; andi. r3, r3, 7; ...; bdnz` with nothing inside comes from a bare `JetSkis[i].character;` in the body; `{}`, `;`, `(void)0`, `if (i) {}` and a dead local keep a plain `bdnz` (InitRaceSessionAndPlayers).
   An `s16` counter unrolled by 8 without `ctr`, with a dead `b L_exit; b L_loop` pair after it, was `defs[i];` (a whole struct element of a pointer local) in the body; an empty body or a read of a `u8` array dropped the pair, and a read of one field gave other code (CountCourseAnimalBuoys).

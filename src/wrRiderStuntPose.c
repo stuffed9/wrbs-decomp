@@ -19,13 +19,13 @@ extern JetSki JetSkis[];
 
 // The tables below are [character], defined in wrRider.c.
 extern u16 RiderAnimEventFrames[8][21]; // the animation event frames
-// TODO: names. How far each stunt leans with the side slip
-extern f32 lbl_802BCBC8[8];
-extern f32 lbl_802BCBE8[8];
-extern f32 lbl_802BCC08[8];
-extern f32 lbl_802BCC28[8];
-extern f32 lbl_802BCC48[8];
-extern f32 lbl_802BCC68[8];
+// How far each stunt leans with the side slip
+extern f32 HandstandSlipLean[8];
+extern f32 BackwardsSlipLean[8];
+extern f32 StandingSlipLean[8];
+extern f32 CowboySlipLean[8];
+extern f32 BulletSlipLean[8];
+extern f32 FlipSubSlipLean[8];
 
 void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 eventFrame, f32 lean);
 
@@ -94,7 +94,7 @@ s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     dx = oldX - jetSki->position.x;
     dy = oldY - jetSki->position.y;
     dz = oldZ - jetSki->position.z;
-    lean = jetSki->sideSlipMaybe * lbl_802BCC08[jetSki->character];
+    lean = jetSki->sideSlipMaybe * StandingSlipLean[jetSki->character];
     k = (0.9f * jetSki->riderVertSwayRatio - 0.9f) *
         (dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z);
     pelvis.x = dx + (lean * jetSki->leftDir.x + (jetSki->position.x + k * jetSki->upDir.x));
@@ -221,15 +221,15 @@ s32 BuildBackwardsPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
         weight = 1.0f - (frame - eventFrame) / 10.0f;
     }
     nextFrame = SampleAnimFrameToPoseSlot(playerId, slot, anim, frame);
-    weight *= jetSki->sideSlipMaybe * lbl_802BCBE8[jetSki->character];
+    weight *= jetSki->sideSlipMaybe * BackwardsSlipLean[jetSki->character];
     LeanRiderPoseBySlipMaybe(jetSki, animData, slot, frame, RiderAnimEventFrames[jetSki->character][4], weight);
     jetSki->riderJoints[JOINT_PELVIS].mode = 1;
     return nextFrame;
 }
 
-// TODO: names. The handstand pose blended in and out around the handstand event frames
-BoneFrame lbl_805B0F20[20];
-PoseSlot lbl_80690888 = { 20, lbl_805B0F20 };
+// The handstand pose blended in and out around the handstand event frames
+BoneFrame HandstandPoseBones[20];
+PoseSlot HandstandPoseSlot = { 20, HandstandPoseBones };
 
 // The handstand: between its first and last event frames, the jetski's tracks are sampled, the elbows lean with
 // the side slip and the vertical sway, and the arms, the spine and the legs are solved again.
@@ -264,7 +264,7 @@ s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
     BoneFrame* hand;
     s32 yawOnlyTracks[9] = { BONE_LEFT_FOOT, BONE_LEFT_SHIN, BONE_LEFT_THIGH, BONE_RIGHT_FOOT, BONE_RIGHT_SHIN,
                              BONE_RIGHT_THIGH, BONE_PELVIS, BONE_ABDOMEN, BONE_HEAD };
-    PoseSlot* handstand = &lbl_80690888;
+    PoseSlot* handstand = &HandstandPoseSlot;
     AnimData* animData;
     AnimTrack* track;
     s32 nextFrame;
@@ -335,7 +335,7 @@ s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
     hint0x = elbow->pos.x - 0.5 * (shoulder->pos.x + hand->pos.x);
     hint0y = elbow->pos.y - 0.5 * (shoulder->pos.y + hand->pos.y);
     hint0z = elbow->pos.z - 0.5 * (shoulder->pos.z + hand->pos.z);
-    lean = jetSki->sideSlipMaybe * lbl_802BCBC8[jetSki->character];
+    lean = jetSki->sideSlipMaybe * HandstandSlipLean[jetSki->character];
     offX = lean * jetSki->leftDir.x;
     offY = lean * jetSki->leftDir.y;
     offZ = lean * jetSki->leftDir.z;
@@ -472,7 +472,7 @@ s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) 
     }
     // TODO: a dead read, probably left by stripped debug output: a dead use of playerId here keeps it live across
     // the calls above, like the original, and any read of a table indexed by playerId matches as well.
-    lbl_802BCBC8[playerId];
+    HandstandSlipLean[playerId];
     return nextFrame;
 }
 
@@ -508,7 +508,7 @@ s32 BuildCowboyPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
         weight = 1.0f - (frame - eventFrame) / 10.0f;
     }
     nextFrame = SampleAnimFrameToPoseSlot(playerId, slot, anim, frame);
-    weight *= jetSki->sideSlipMaybe * lbl_802BCC28[jetSki->character];
+    weight *= jetSki->sideSlipMaybe * CowboySlipLean[jetSki->character];
     if (weight > 4.0f) {
         weight = 4.0f;
     } else if (weight < -4.0f) {
@@ -543,7 +543,7 @@ s32 BuildBulletPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
         weight = 1.0f - (frame - eventFrame) / 10.0f;
     }
     nextFrame = SampleAnimFrameToPoseSlot(playerId, slot, anim, frame);
-    weight *= jetSki->sideSlipMaybe * lbl_802BCC48[jetSki->character];
+    weight *= jetSki->sideSlipMaybe * BulletSlipLean[jetSki->character];
     if (weight > 5.0f) {
         weight = 5.0f;
     } else if (weight < -5.0f) {
@@ -862,7 +862,7 @@ s32 BuildFlipSubPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
         weight = 1.0f - (frame - eventFrame) / 10.0f;
     }
     nextFrame = SampleAnimFrameToPoseSlot(playerId, slot, anim, frame);
-    weight *= jetSki->sideSlipMaybe * lbl_802BCC68[jetSki->character];
+    weight *= jetSki->sideSlipMaybe * FlipSubSlipLean[jetSki->character];
     if (weight > 4.0f) {
         weight = 4.0f;
     } else if (weight < -4.0f) {

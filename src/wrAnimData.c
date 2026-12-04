@@ -20,16 +20,16 @@ extern u32 AramAllocCursor;
 
 AramFile JsranimAramTable[8][26]; // [character][anim]
 AramFile MenuanimAramTable[8][2]; // [character][anim]
-static u8* lbl_80691440; // TODO: name. The animation being copied to main memory
+static u8* CopiedAnim; // The animation being copied to main memory
 
 extern f32 SinTable[4096];
-extern AnimFrame lbl_805B0140; // the dolphin's frame that the body follows, set by the dolphin's drawing
-extern AnimFrame lbl_805B014C; // the dolphin's frame that the hands hold
-extern PoseSlot lbl_80690878; // TODO: name. A second pose to blend with
-extern const Vec lbl_8016F920[8]; // [character], where the body sits in lbl_805B0140's frame
-extern const Vec lbl_8016F980[8]; // [character], the right hand in lbl_805B014C's frame
-extern const Vec lbl_8016F9E0[8]; // [character], the left hand in lbl_805B014C's frame
-extern const f32 lbl_8016FA40[8]; // [character], how far the elbows point out
+extern AnimFrame DolphinSaddleFrame; // the dolphin's frame that the body follows, set by the dolphin's drawing
+extern AnimFrame DolphinGripFrame; // the dolphin's frame that the hands hold
+extern PoseSlot DolphinBlendPoseSlot; // A second pose to blend with
+extern const Vec DolphinRiderBodyOffsets[8]; // [character], where the body sits in DolphinSaddleFrame's frame
+extern const Vec DolphinRiderRightHandOffsets[8]; // [character], the right hand in DolphinGripFrame's frame
+extern const Vec DolphinRiderLeftHandOffsets[8]; // [character], the left hand in DolphinGripFrame's frame
+extern const f32 DolphinRiderElbowOut[8]; // [character], how far the elbows point out
 
 #define DIMS RiderSkeletonDims.dims[skeleton]
 
@@ -764,7 +764,7 @@ void BuildRegularPoseDolphinMode(s32 playerId, PoseSlot* slot) {
     f32 hintz;
 
     jetSki = &JetSkis[playerId];
-    blendSlot = &lbl_80690878;
+    blendSlot = &DolphinBlendPoseSlot;
     skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
     if (jetSki->requestedAnimMaybe >= 0) {
         jetSki->requestedAnimMaybe = -2;
@@ -793,14 +793,14 @@ void BuildRegularPoseDolphinMode(s32 playerId, PoseSlot* slot) {
     BlendPoseSlotsMaybe(slot, slot, blendSlot, blend);
 
     // The body moves with the dolphin, but not the arms
-    JetSkiLocalToWorldForAnimation(jetSki, &lbl_805B0140, &body);
+    JetSkiLocalToWorldForAnimation(jetSki, &DolphinSaddleFrame, &body);
     left.x = body.up.y * body.dir.z - body.up.z * body.dir.y;
     left.y = body.up.z * body.dir.x - body.up.x * body.dir.z;
     left.z = body.up.x * body.dir.y - body.up.y * body.dir.x;
     PSVECNormalize(&left, &left);
-    offset.x = body.pos.x + (left.x * lbl_8016F920[jetSki->character].x + body.up.x * lbl_8016F920[jetSki->character].y + body.dir.x * lbl_8016F920[jetSki->character].z) - slot->bones[BONE_PELVIS].pos.x;
-    offset.y = body.pos.y + (left.y * lbl_8016F920[jetSki->character].x + body.up.y * lbl_8016F920[jetSki->character].y + body.dir.y * lbl_8016F920[jetSki->character].z) - slot->bones[BONE_PELVIS].pos.y;
-    offset.z = body.pos.z + (left.z * lbl_8016F920[jetSki->character].x + body.up.z * lbl_8016F920[jetSki->character].y + body.dir.z * lbl_8016F920[jetSki->character].z) - slot->bones[BONE_PELVIS].pos.z;
+    offset.x = body.pos.x + (left.x * DolphinRiderBodyOffsets[jetSki->character].x + body.up.x * DolphinRiderBodyOffsets[jetSki->character].y + body.dir.x * DolphinRiderBodyOffsets[jetSki->character].z) - slot->bones[BONE_PELVIS].pos.x;
+    offset.y = body.pos.y + (left.y * DolphinRiderBodyOffsets[jetSki->character].x + body.up.y * DolphinRiderBodyOffsets[jetSki->character].y + body.dir.y * DolphinRiderBodyOffsets[jetSki->character].z) - slot->bones[BONE_PELVIS].pos.y;
+    offset.z = body.pos.z + (left.z * DolphinRiderBodyOffsets[jetSki->character].x + body.up.z * DolphinRiderBodyOffsets[jetSki->character].y + body.dir.z * DolphinRiderBodyOffsets[jetSki->character].z) - slot->bones[BONE_PELVIS].pos.z;
     if (PSVECSquareMag(&offset) < 10000.0f) {
         for (i = 0; i < 17; i++) {
             if (!(isArm = i == 11 || i == 14 || i == 12 || i == 15)) {
@@ -812,22 +812,22 @@ void BuildRegularPoseDolphinMode(s32 playerId, PoseSlot* slot) {
     }
 
     // The hands hold the dolphin
-    JetSkiLocalToWorldForAnimation(jetSki, &lbl_805B014C, &grip);
+    JetSkiLocalToWorldForAnimation(jetSki, &DolphinGripFrame, &grip);
     gripLeft.x = grip.up.y * grip.dir.z - grip.up.z * grip.dir.y;
     gripLeft.y = grip.up.z * grip.dir.x - grip.up.x * grip.dir.z;
     gripLeft.z = grip.up.x * grip.dir.y - grip.up.y * grip.dir.x;
     PSVECNormalize(&gripLeft, &gripLeft);
-    slot->bones[BONE_RIGHT_HAND].pos.x = grip.pos.x + (gripLeft.x * lbl_8016F980[jetSki->character].x + grip.up.x * lbl_8016F980[jetSki->character].y + grip.dir.x * lbl_8016F980[jetSki->character].z);
-    slot->bones[BONE_RIGHT_HAND].pos.y = grip.pos.y + (gripLeft.y * lbl_8016F980[jetSki->character].x + grip.up.y * lbl_8016F980[jetSki->character].y + grip.dir.y * lbl_8016F980[jetSki->character].z);
-    slot->bones[BONE_RIGHT_HAND].pos.z = grip.pos.z + (gripLeft.z * lbl_8016F980[jetSki->character].x + grip.up.z * lbl_8016F980[jetSki->character].y + grip.dir.z * lbl_8016F980[jetSki->character].z);
+    slot->bones[BONE_RIGHT_HAND].pos.x = grip.pos.x + (gripLeft.x * DolphinRiderRightHandOffsets[jetSki->character].x + grip.up.x * DolphinRiderRightHandOffsets[jetSki->character].y + grip.dir.x * DolphinRiderRightHandOffsets[jetSki->character].z);
+    slot->bones[BONE_RIGHT_HAND].pos.y = grip.pos.y + (gripLeft.y * DolphinRiderRightHandOffsets[jetSki->character].x + grip.up.y * DolphinRiderRightHandOffsets[jetSki->character].y + grip.dir.y * DolphinRiderRightHandOffsets[jetSki->character].z);
+    slot->bones[BONE_RIGHT_HAND].pos.z = grip.pos.z + (gripLeft.z * DolphinRiderRightHandOffsets[jetSki->character].x + grip.up.z * DolphinRiderRightHandOffsets[jetSki->character].y + grip.dir.z * DolphinRiderRightHandOffsets[jetSki->character].z);
     VEC3_ADD_SCALED(jetSki->riderJoints[JOINT_RIGHT_GRIP].targetPos, slot->bones[BONE_RIGHT_HAND].pos, slot->bones[BONE_RIGHT_HAND].dir, DIMS.handLength);
     jetSki->riderJoints[JOINT_RIGHT_WRIST].mode = 0;
     boneB = &slot->bones[BONE_RIGHT_UPPER_ARM];
     boneA = &slot->bones[BONE_RIGHT_FOREARM];
     boneC = &slot->bones[BONE_RIGHT_HAND];
-    hintx = (-jetSki->forwardDir.x - jetSki->upDir.x) - jetSki->leftDir.x * lbl_8016FA40[jetSki->character];
-    hinty = (-jetSki->forwardDir.y - jetSki->upDir.y) - jetSki->leftDir.y * lbl_8016FA40[jetSki->character];
-    hintz = (-jetSki->forwardDir.z - jetSki->upDir.z) - jetSki->leftDir.z * lbl_8016FA40[jetSki->character];
+    hintx = (-jetSki->forwardDir.x - jetSki->upDir.x) - jetSki->leftDir.x * DolphinRiderElbowOut[jetSki->character];
+    hinty = (-jetSki->forwardDir.y - jetSki->upDir.y) - jetSki->leftDir.y * DolphinRiderElbowOut[jetSki->character];
+    hintz = (-jetSki->forwardDir.z - jetSki->upDir.z) - jetSki->leftDir.z * DolphinRiderElbowOut[jetSki->character];
     SolveTwoBoneIkMaybe(&boneA->pos.x, &boneA->pos.y, &boneA->pos.z, boneB->pos.x, boneB->pos.y, boneB->pos.z,
                         boneC->pos.x, boneC->pos.y, boneC->pos.z, DIMS.upperArmLength * DIMS.upperArmLength, DIMS.forearmLength * DIMS.forearmLength,
                         hintx, hinty, hintz);
@@ -837,17 +837,17 @@ void BuildRegularPoseDolphinMode(s32 playerId, PoseSlot* slot) {
     VEC3_SUB(boneA->dir, boneC->pos, boneA->pos);
     VEC3_SET(boneA->up, jetSki->upDir);
     OrthonormalizeBoneFrame(boneA);
-    slot->bones[BONE_LEFT_HAND].pos.x = grip.pos.x + (gripLeft.x * lbl_8016F9E0[jetSki->character].x + grip.up.x * lbl_8016F9E0[jetSki->character].y + grip.dir.x * lbl_8016F9E0[jetSki->character].z);
-    slot->bones[BONE_LEFT_HAND].pos.y = grip.pos.y + (gripLeft.y * lbl_8016F9E0[jetSki->character].x + grip.up.y * lbl_8016F9E0[jetSki->character].y + grip.dir.y * lbl_8016F9E0[jetSki->character].z);
-    slot->bones[BONE_LEFT_HAND].pos.z = grip.pos.z + (gripLeft.z * lbl_8016F9E0[jetSki->character].x + grip.up.z * lbl_8016F9E0[jetSki->character].y + grip.dir.z * lbl_8016F9E0[jetSki->character].z);
+    slot->bones[BONE_LEFT_HAND].pos.x = grip.pos.x + (gripLeft.x * DolphinRiderLeftHandOffsets[jetSki->character].x + grip.up.x * DolphinRiderLeftHandOffsets[jetSki->character].y + grip.dir.x * DolphinRiderLeftHandOffsets[jetSki->character].z);
+    slot->bones[BONE_LEFT_HAND].pos.y = grip.pos.y + (gripLeft.y * DolphinRiderLeftHandOffsets[jetSki->character].x + grip.up.y * DolphinRiderLeftHandOffsets[jetSki->character].y + grip.dir.y * DolphinRiderLeftHandOffsets[jetSki->character].z);
+    slot->bones[BONE_LEFT_HAND].pos.z = grip.pos.z + (gripLeft.z * DolphinRiderLeftHandOffsets[jetSki->character].x + grip.up.z * DolphinRiderLeftHandOffsets[jetSki->character].y + grip.dir.z * DolphinRiderLeftHandOffsets[jetSki->character].z);
     VEC3_ADD_SCALED(jetSki->riderJoints[JOINT_LEFT_GRIP].targetPos, slot->bones[BONE_LEFT_HAND].pos, slot->bones[BONE_LEFT_HAND].dir, DIMS.handLength);
     jetSki->riderJoints[JOINT_LEFT_WRIST].mode = 0;
     boneB = &slot->bones[BONE_LEFT_UPPER_ARM];
     boneA = &slot->bones[BONE_LEFT_FOREARM];
     boneC = &slot->bones[BONE_LEFT_HAND];
-    hintx = (-jetSki->forwardDir.x - jetSki->upDir.x) + jetSki->leftDir.x * lbl_8016FA40[jetSki->character];
-    hinty = (-jetSki->forwardDir.y - jetSki->upDir.y) + jetSki->leftDir.y * lbl_8016FA40[jetSki->character];
-    hintz = (-jetSki->forwardDir.z - jetSki->upDir.z) + jetSki->leftDir.z * lbl_8016FA40[jetSki->character];
+    hintx = (-jetSki->forwardDir.x - jetSki->upDir.x) + jetSki->leftDir.x * DolphinRiderElbowOut[jetSki->character];
+    hinty = (-jetSki->forwardDir.y - jetSki->upDir.y) + jetSki->leftDir.y * DolphinRiderElbowOut[jetSki->character];
+    hintz = (-jetSki->forwardDir.z - jetSki->upDir.z) + jetSki->leftDir.z * DolphinRiderElbowOut[jetSki->character];
     SolveTwoBoneIkMaybe(&boneA->pos.x, &boneA->pos.y, &boneA->pos.z, boneB->pos.x, boneB->pos.y, boneB->pos.z,
                         boneC->pos.x, boneC->pos.y, boneC->pos.z, DIMS.upperArmLength * DIMS.upperArmLength, DIMS.forearmLength * DIMS.forearmLength,
                         hintx, hinty, hintz);
@@ -1210,28 +1210,28 @@ void CopyAnimFromARAMToSRAM(s32 skeleton, s32 anim, AramFile* file) {
     AnimTrack* track;
     PAD_STACK(4);
 
-    if ((lbl_80691440 = OSAlloc(file->length)) == NULL) {
+    if ((CopiedAnim = OSAlloc(file->length)) == NULL) {
         OSPanic(__FILE__, 785, "CopyAnimFromARAMToSRAM: Can't allocate memory for animation");
     }
-    DCInvalidateRange(lbl_80691440, file->length);
-    ARStartDMARead((u32)lbl_80691440, file->aramAddr, file->length);
+    DCInvalidateRange(CopiedAnim, file->length);
+    ARStartDMARead((u32)CopiedAnim, file->aramAddr, file->length);
     while (ARGetDMAStatus()) {
     }
-    numTracks = ((u16*)lbl_80691440)[2];
-    numFrames = ((u16*)lbl_80691440)[3];
-    lbl_80691440 += 8;
+    numTracks = ((u16*)CopiedAnim)[2];
+    numFrames = ((u16*)CopiedAnim)[3];
+    CopiedAnim += 8;
     tracksOffset = sizeof(AnimData) + numTracks * sizeof(AnimTrack*);
     framesOffset = tracksOffset + numTracks * sizeof(AnimTrack);
     for (i = 0; i < numTracks; i++) {
-        track = (AnimTrack*)(lbl_80691440 + tracksOffset + i * sizeof(AnimTrack));
-        *(AnimTrack**)(lbl_80691440 + sizeof(AnimData) + i * sizeof(AnimTrack*)) = track;
+        track = (AnimTrack*)(CopiedAnim + tracksOffset + i * sizeof(AnimTrack));
+        *(AnimTrack**)(CopiedAnim + sizeof(AnimData) + i * sizeof(AnimTrack*)) = track;
         track->numFrames = numFrames;
-        track->frames = (AnimFrame*)(lbl_80691440 + framesOffset);
+        track->frames = (AnimFrame*)(CopiedAnim + framesOffset);
         framesOffset += numFrames * sizeof(AnimFrame);
     }
-    RiderAnimSets[skeleton][anim] = (AnimData*)lbl_80691440;
+    RiderAnimSets[skeleton][anim] = (AnimData*)CopiedAnim;
     RiderAnimSets[skeleton][anim]->numTracks = numTracks;
-    RiderAnimSets[skeleton][anim]->tracks = (AnimTrack**)(lbl_80691440 + sizeof(AnimData));
+    RiderAnimSets[skeleton][anim]->tracks = (AnimTrack**)(CopiedAnim + sizeof(AnimData));
 }
 
 // Sets the modes of the rider's finger and toe joints and the two arm IK flags of BuildPoseFromAnimWithArmIK,

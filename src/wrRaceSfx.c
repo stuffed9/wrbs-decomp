@@ -54,7 +54,7 @@ extern u8 SoundTestCheatEnabled;
 extern s32 rand(void);
 extern u32 StartCountdownFramesLeftMaybe;
 extern u32 StartCountdownFramesPerStep;
-extern const f32 lbl_8016F790[8];
+extern const f32 PlayerTriggerTipOverMinUpY[8];
 extern const f32 lbl_80171C68[16][8];
 extern const f32 TipOverMinUpY[8];
 extern const f32 lbl_80693650; // 0.4f
@@ -524,8 +524,8 @@ void UpdateRacerEngineAndImpactSfx(RacerSfxState* s, JetSki* ski, s32 racer) {
                 level = 1.0f;
             }
         } else {
-            if (ski->upDir.y >= lbl_8016F790[racer]) {
-                level = 1.0f - (ski->upDir.y - lbl_8016F790[racer]) / (1.0f - lbl_8016F790[racer]);
+            if (ski->upDir.y >= PlayerTriggerTipOverMinUpY[racer]) {
+                level = 1.0f - (ski->upDir.y - PlayerTriggerTipOverMinUpY[racer]) / (1.0f - PlayerTriggerTipOverMinUpY[racer]);
             } else {
                 level = 1.0f;
             }

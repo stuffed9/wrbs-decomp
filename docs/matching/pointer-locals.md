@@ -19,7 +19,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `buoys = TrackBuoyArray; for (buoy = &buoys[NumBuoys - 1]; buoy >= buoys; buoy--)` (CollideProbeWithBuoys, 4 masked wrong lines to 0; wrBuoy.c has the same `buoys` local); `mwcc_explain.py`'s creation order search named it.
   GetPointPenetrationInWorldOBBs matches with `&WorldOBBs[NumWorldOBBs - 1]`, so check the registers before using the local.
 - **A table's address built in the prologue (its `lis` scheduled before the `stwu`) for a table read only late in a long function is a pointer local initialized at its declaration**, as the first local.
-  Seen here: `const f32 (*chestSpring)[8] = lbl_8016FAA0;` (BuildRegularPose); without it the address was built at the first use.
+  Seen here: `const f32 (*chestSpring)[8] = PelvisSpringParams;` (BuildRegularPose); without it the address was built at the first use.
 - **The object pointer copied right after it is computed (`add rT, rBase, rOff; addi rS, rT, 0`), with the first fields read through `rT` and the rest through the copy, is `Array[i]` written once more next to the pointer local**: CSE keeps the address in a temp and the local is its copy.
   Seen here: `JetSki* jetSki = &JetSkis[playerId]; s32 skeleton = JetSkis[playerId].e00_...;` (BuildRegularPose, BuildCowboyPose and three more of wrRiderStuntPose, SampleAnimFrameToPoseSlot).
 - **A callee-saved register shared with a later temp means the value was a temp too**: `CpuBuoyArray[idx].field` at each use instead of `node = &CpuBuoyArray[idx]` (UpdateCpuRacingLineNodes).
