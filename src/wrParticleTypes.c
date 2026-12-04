@@ -500,18 +500,12 @@ void RespawnTumblingParticles(ParticleSystem* ps) {
     }
 }
 
-// TODO: only the registers of the PlayerWindowToRender and PSPosBufferIdx loads differ (r0/r5 swapped);
-// rewrite_search, every order of the jetSki/p/x/z/positions statements, JetSkis[...] without jetSki, the bounds
-// written in the compare, and particles[i] indexing didn't help; nor did bound locals (maxX...) set before the loop,
-// moving the statements above the wind test, every order of the i/p/positions/jetSki declarations, a player local,
-// or 3 minutes of permuter
 void MoveTumblingParticles(ParticleSystem* ps) {
     u8 _[8]; // TODO: unexplained frame space, like PAD_STACK
     Vec wind = { 0.0f, 0.0f, 0.0f };
     s32 i;
     PSParticle* p;
     Vec* positions;
-    JetSki* jetSki;
     f32 x;
     f32 z;
     PAD_STACK(0x10);
@@ -521,11 +515,10 @@ void MoveTumblingParticles(ParticleSystem* ps) {
         wind.y = 0.25f * WeatherWind.y;
         wind.z = 0.25f * WeatherWind.z;
     }
-    jetSki = &JetSkis[PlayerWindowToRender];
-    p = ps->particles;
-    x = jetSki->position.x;
-    z = jetSki->position.z;
     positions = ps->posBufs[PSPosBufferIdx];
+    p = ps->particles;
+    x = JetSkis[PlayerWindowToRender].position.x;
+    z = JetSkis[PlayerWindowToRender].position.z;
     for (i = 0; i < ps->desc.maxParticles; i++) {
         p->velocity.x += 3.4f;
         p->velocity.y += 2.8f;
