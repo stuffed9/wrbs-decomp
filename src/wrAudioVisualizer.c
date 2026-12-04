@@ -189,7 +189,9 @@ static void FFTComplexMul(FFTComplex* a, FFTComplex* b) {
 // The first swap's temp is also at 0x1C in the original, right above the second swap's (a later web, 0x14), where
 // ours has the butterfly's wIm/wRe: so the original's first web is also made after parsing. temp declared in the
 // if or after le, the swaps or the whole loop as an inline, the butterfly in place with temp, or w by pointer
-// (which puts t at 0x1C but the frame 8 short) don't do it.
+// (which puts t at 0x1C but the frame 8 short) don't do it. Swap helpers inlined put their temps under FFTButterfly's
+// objects (inlines are laid out newest first), block-local temps per swap and w or step declared at the top change
+// nothing or worse, and the FFTComplexMul written in place with temp is worse (87 to 103).
 void FFTStereo(FFTStereoSample* data, s32* table, s32 n) {
     FFTComplex temp;
     f32 toSinIdx = 4096.0f / (2.0f * Pi);
@@ -651,8 +653,11 @@ void AudioVisualizerDrawSpectrumBars(StereoSample* samples, u8 (*peaks)[3], u8 (
     DCStoreRange(AudioVisualizerState->texture, size);
 }
 
-// TODO: registers only: the original keeps `out` in r3, ours in r31 (coloured after the CSE of AudioVisualizerState
-// takes r3). No declaration order, single renumbered value or graph edit gives them (mwcc_explain).
+// TODO: one copy left: the original adds x straight into the loop's pointer (r3), ours adds it into `out` and copies
+// it (mwcc_whatif: the copy stays because the two loops of the unrolling don't both see it). Indexing out[i] makes
+// the pointer a late strength-reduction temp, which gives the loop's registers (69 to 3 lines); adding y * stride and
+// x apart gives the original's (out + y * stride) + x (2). Every named pointer, out[x + i], an inline with dst[i],
+// and loops from i = x keep the copy or lose the registers.
 void AudioVisualizerDrawTexturedSpan(s32 x, s32 y, s32 len, s32 u, s32 v, s32 stepU, s32 stepV, u8* out, s32 stride) {
     int i;
 
@@ -670,9 +675,10 @@ void AudioVisualizerDrawTexturedSpan(s32 x, s32 y, s32 len, s32 u, s32 v, s32 st
         len -= x + len - AudioVisualizerState->width;
     }
     if (len > 0) {
-        out += y * stride + x;
+        out += y * stride;
+        out += x;
         for (i = 0; i < len; i++) {
-            *out++ = AudioVisualizerGetTexelFx(u, v);
+            out[i] = AudioVisualizerGetTexelFx(u, v);
             u += stepU;
             v += stepV;
         }
@@ -683,7 +689,9 @@ void AudioVisualizerDrawTexturedSpan(s32 x, s32 y, s32 len, s32 u, s32 v, s32 st
 // The compiler spills (two colouring rounds); mwcc_explain's search of the last round finds no declaration order, and
 // its annealing wants the loads of quad[left][0] and quad[right][0] with one neighbour fewer each: in ours the first
 // is live across first - 1 and the second across leftDX. Tried: all 720 orders of the six setup differences, left
-// and right or the heights in other orders, leftX/leftU/leftV set first and subtracted, the rewrites of rewrite_search.
+// and right or the heights in other orders, leftX/leftU/leftV set first and subtracted, the rewrites of rewrite_search,
+// right before left, (first + 3) & 3, *quad[left]. mwcc_sched: every block is in the original's order, so it is the
+// numbering of the three loads that picks their spill-candidate order, not the schedule.
 void AudioVisualizerDrawTexturedQuad(s32 (*quad)[2], s32 (*uvs)[2], u8* out, s32 stride) {
     s32 minY = quad[0][1];
     s32 first = 0;
