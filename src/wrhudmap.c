@@ -107,6 +107,10 @@ s32 HudMapFallY; // vertical offset of the map, set by wrStatus
 // the half size (two scheduler ties), then only registers differ (14). Lead, not kept (reads worse):
 // the product assigned to arrowX/arrowY first, then `arrowX = x + (HudMapTexWidth / 2.0f + arrowX);`
 // gives that order (17 masked wrong lines to 14); dx/dz locals for the products cost frame space.
+// Why no single expression gives it: the front end puts the cheaper operand of `+` on the left (the half size
+// costs less than the product) and code generation evaluates the left one first; the product comes first only
+// when it is computed in an earlier statement that isn't propagated. offsetX/offsetZ locals in place of
+// centerX/centerZ keep the frame but are propagated (17). Reversing the one tie left gives 15, not a match.
 void DrawMiniMap(void) {
     f32 arrowX;
     f32 arrowY;

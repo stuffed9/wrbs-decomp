@@ -568,6 +568,11 @@ void RecordOrPlaybackReplayInput(s8 afterInput) {
 // slot[i] instead of slot->, sizeof first, a u32 or index form of the trigger pointer, and again every order with
 // ReplayCamFileSlots[i] written out (18 to 37 wrong lines). mwcc_explain: the load of numShots created after the
 // address of data would give every register.
+// That pick can't happen in our dependence graph: the reload wins only if the `addi` of data is issued after it
+// (it is ready 4 cycles earlier with no rival for its unit) or if the block's longest path is exactly one cycle
+// longer, so the original's graph differs. Indexed loads are pointer accesses even when written as
+// ReplayCamFileSlots[i].numTriggers, so the store to ReplayCamShots always waits on the numTriggers load. Also tried:
+// the data address in a local first, slot from `ReplayCamFileSlots + i` or `slot += i`, i set by if/else.
 void InitReplayCameraShotsMaybe_800253d4(void) {
     s32 group[4];
     ReplayCamFileSlot* slot;

@@ -1474,6 +1474,10 @@ void DrawTexturedPanelWithOverlayMaybe_800d5574(s32 x, s32 y, s32 width, s32 hei
 // .g product's add still waits for the highlight0.g load, which waits on that store; no source order changes that.
 // mwcc_sched: the final order already matches, so it has no order to propose. Also tried: if (...) continue,
 // i == highlighted, i <= 1, lines[i] != -1, pulse as s16, alpha as u8, pulse read into a local then ABS, __abs.
+// That pick can't happen in our dependence graph, whatever is issued before it: the .g product is never critical
+// before the truncation, has no dependent until the highlight0.g load (after the .r store) is issued, and the 603's
+// one integer unit always has a ready .r instruction. So the original's graph differs (a node or edge more or
+// less in this block), not the order of a tie. DrawSaveSlotPanel has the same lerp code and it matches.
 void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {
     GXColor textColor = { 0xFF, 0xFF, 0xFF, 0xFF };
     GXColor highlight0 = { 0xFF, 0xDC, 0x00, 0xFF };
