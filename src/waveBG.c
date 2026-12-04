@@ -570,11 +570,14 @@ void WaveBGSpawnRandomDrops(s32 interval, s32 amplitude) {
     }
 }
 
-// TODO: registers only, in the row pass: mwcc_explain says the original created the row offset's induction value
-// (`y * RIPPLE_GRID_W`) later, so the row counters and one unrolled iteration's temporaries are coloured differently.
-// Tried: `WaveBGRippleGrid + y * RIPPLE_GRID_W`, `y << 7`, b from its own index, other counters or names (worse),
-// `b = &a[1]`, `b += 1`, `y <= RIPPLE_GRID_H - 2`, x and y swapped in either pass, separate i/j counters and
-// spread/average declared once at the top (all worse or the same); rewrite_search and mwcc_whatif find nothing. The PAD_STACK bytes are unexplained: our two slots are the
+// TODO: 27 wrong lines, registers only, in the row pass: mwcc_explain says the original created the row offset's
+// induction value (`i * RIPPLE_GRID_W`) and the inner counter later (its annealing search renumbers those two and one
+// unrolled `spread`), so the row counters and one unrolled iteration's temporaries are coloured differently.
+// One outer and one inner counter shared by all four nests (i/j) gives 27 where x/y named by axis gave 30: only
+// the row pass reusing the column pass's outer counter matters.
+// Tried: `WaveBGRippleGrid + i * RIPPLE_GRID_W`, `i << 7`, b from its own index, `b = a + 1` before a, other
+// counters or names (worse), `b = &a[1]`, `b += 1`, `a++` for `a = b`, `i <= RIPPLE_GRID_H - 2`, declaration
+// orders, spread/average declared once at the top (all worse or the same); rewrite_search and mwcc_whatif find nothing. The PAD_STACK bytes are unexplained: our two slots are the
 // iteration counts of the two front-end unrolled passes; stepping `cell` in the body of the last loops makes the front
 // end unroll them too, but with other code.
 // A named local that propagation empties keeps a slot: `row = y * RIPPLE_GRID_W; a = &WaveBGRippleGrid[row];` and a
@@ -583,17 +586,17 @@ void WaveBGSpawnRandomDrops(s32 interval, s32 amplitude) {
 // locals for the last passes' height and velocity change those loops (79 and more).
 void WaveBGSimulateRippleGrid(void) {
     WaveCell* cell;
-    s32 x;
-    s32 y;
+    s32 i;
+    s32 j;
     WaveCell* a;
     WaveCell* b;
     PAD_STACK(8);
 
     // Neighbouring cells pull on each other's velocity, first down the columns...
-    for (x = 1; x < RIPPLE_GRID_W - 1; x++) {
-        a = &WaveBGRippleGrid[x];
+    for (i = 1; i < RIPPLE_GRID_W - 1; i++) {
+        a = &WaveBGRippleGrid[i];
         b = a + RIPPLE_GRID_W;
-        for (y = 1; y < RIPPLE_GRID_H; y++) {
+        for (j = 1; j < RIPPLE_GRID_H; j++) {
             s32 spread;
             s32 average;
 
@@ -606,10 +609,10 @@ void WaveBGSimulateRippleGrid(void) {
         }
     }
     // ...then along the rows.
-    for (y = 1; y < RIPPLE_GRID_H - 1; y++) {
-        a = &WaveBGRippleGrid[y * RIPPLE_GRID_W];
+    for (i = 1; i < RIPPLE_GRID_H - 1; i++) {
+        a = &WaveBGRippleGrid[i * RIPPLE_GRID_W];
         b = a + 1;
-        for (x = 1; x < RIPPLE_GRID_W; x++) {
+        for (j = 1; j < RIPPLE_GRID_W; j++) {
             s32 spread;
             s32 average;
 
@@ -624,8 +627,8 @@ void WaveBGSimulateRippleGrid(void) {
     if (WaveBGGameState == RACE_STATE || WaveBGGameState == TUTORIAL_STATE_MAYBE || WaveBGGameState == DEMO_STATE ||
         (u16)(WaveBGGameState - STATE_7) <= REWARD_STATE - STATE_7) {
         cell = &WaveBGRippleGrid[RIPPLE_GRID_W + 1];
-        for (y = 1; y < RIPPLE_GRID_H - 1; y++) {
-            for (x = 0; x < RIPPLE_GRID_W - 2; x++, cell++) {
+        for (i = 1; i < RIPPLE_GRID_H - 1; i++) {
+            for (j = 0; j < RIPPLE_GRID_W - 2; j++, cell++) {
                 cell->height += cell->velocity;
                 cell->velocity -= cell->velocity >> 7;
             }
@@ -634,8 +637,8 @@ void WaveBGSimulateRippleGrid(void) {
         return;
     }
     cell = &WaveBGRippleGrid[RIPPLE_GRID_W + 1];
-    for (y = 1; y < RIPPLE_GRID_H - 1; y++) {
-        for (x = 0; x < RIPPLE_GRID_W - 2; x++, cell++) {
+    for (i = 1; i < RIPPLE_GRID_H - 1; i++) {
+        for (j = 0; j < RIPPLE_GRID_W - 2; j++, cell++) {
             cell->height += cell->velocity;
             cell->velocity -= cell->velocity >> 7;
             cell->height -= cell->height >> 6;
@@ -899,6 +902,10 @@ void WaveBGUpdateProgressiveScanPrompt(void) {
 // The `index` local is read once, but its slot is in the frame.
 // Also tried: the index's other groupings (104 or 127), block-scoped ring locals, x and y in the other order,
 // angle written into the SinTable indices; rewrite_search finds nothing.
+// mwcc_explain's annealing gives every register when the ring's angle and dy are numbered after the clamps'
+// common subexpressions and the ring phase's three values just after the brush loads, as if angle and dy were
+// temporaries; no statement order of the brush updates (MAX_ZERO taken as pure), `i * 4096` or `i * 8` for the
+// angle, y before x, dy negated or stored later, a local or `%` for the phase does it (44 or worse).
 void WaveBGUpdateLoadingScreen(void) {
     s32 x;
     s32 y;

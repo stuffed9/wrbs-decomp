@@ -666,7 +666,31 @@ VARIANTS = {'swapnames': [('    for (y = 1; y < RIPPLE_GRID_H - 1; y++) {\n'
                    'RIPPLE_GRID_W + x].height) >> 9;\n'
                    '            WaveBGRippleGrid[(y - 1) * RIPPLE_GRID_W + x].velocity += spread - average;\n'
                    '            WaveBGRippleGrid[y * RIPPLE_GRID_W + x].velocity -= spread + average;\n'
-                   '        }\n')]}
+                   '        }\n')],
+ 'ij_shift': [('        a = &WaveBGRippleGrid[i * RIPPLE_GRID_W];\n        b = a + 1;\n',
+               '        a = &WaveBGRippleGrid[i << 7];\n        b = a + 1;\n')],
+ 'ij_plus_shift': [('        a = &WaveBGRippleGrid[i * RIPPLE_GRID_W];\n        b = a + 1;\n',
+                    '        a = WaveBGRippleGrid + (i << 7);\n        b = a + 1;\n')],
+ 'ij_plus': [('        a = &WaveBGRippleGrid[i * RIPPLE_GRID_W];\n        b = a + 1;\n',
+              '        a = WaveBGRippleGrid + i * RIPPLE_GRID_W;\n        b = a + 1;\n')],
+ 'ij_b_first': [('        a = &WaveBGRippleGrid[i * RIPPLE_GRID_W];\n        b = a + 1;\n',
+                 '        b = &WaveBGRippleGrid[i * RIPPLE_GRID_W + 1];\n        a = b - 1;\n')],
+ 'ij_both_idx': [('        a = &WaveBGRippleGrid[i * RIPPLE_GRID_W];\n        b = a + 1;\n',
+                  '        a = &WaveBGRippleGrid[i * RIPPLE_GRID_W];\n'
+                  '        b = &WaveBGRippleGrid[i * RIPPLE_GRID_W + 1];\n')],
+ 'ij_both_idx_shift': [('        a = &WaveBGRippleGrid[i * RIPPLE_GRID_W];\n        b = a + 1;\n',
+                        '        a = &WaveBGRippleGrid[(i << 7)];\n        b = &WaveBGRippleGrid[(i << 7) + 1];\n')],
+ 'ij_col_plus': [('        a = &WaveBGRippleGrid[i];\n        b = a + RIPPLE_GRID_W;\n',
+                  '        a = WaveBGRippleGrid + i;\n        b = a + RIPPLE_GRID_W;\n')],
+ 'ij_col_both_idx': [('        a = &WaveBGRippleGrid[i];\n        b = a + RIPPLE_GRID_W;\n',
+                      '        a = &WaveBGRippleGrid[i];\n        b = &WaveBGRippleGrid[i + RIPPLE_GRID_W];\n')],
+ 'ij_col_b_ab': [('            a = b;\n            b += RIPPLE_GRID_W;\n',
+                  '            a += RIPPLE_GRID_W;\n            b += RIPPLE_GRID_W;\n')],
+ 'ij_decl_ab': [('    s32 i;\n    s32 j;\n    WaveCell* a;\n    WaveCell* b;\n',
+                 '    WaveCell* a;\n    WaveCell* b;\n    s32 i;\n    s32 j;\n')],
+ 'ij_decl_ji': [('    s32 i;\n    s32 j;\n', '    s32 j;\n    s32 i;\n')],
+ 'ij_inner_decl_top': [('            s32 spread;\n            s32 average;\n\n', ''),
+                       ('    PAD_STACK(8);\n', '    s32 spread;\n    s32 average;\n    PAD_STACK(8);\n')]}
 
 TRIED = {'swapnames': "2026-12-04: 27/0 against the source's 30/0; seeded from an earlier agent's scratch file",
  'b_first': "2026-12-04: 121/2 against the source's 30/0; seeded from an earlier agent's scratch file",
@@ -681,8 +705,8 @@ TRIED = {'swapnames': "2026-12-04: 27/0 against the source's 30/0; seeded from a
  'ij_cols_first': "2026-12-04: 128/0 against the source's 30/0; seeded from an earlier agent's scratch file",
  'b_amp': "2026-12-04: 30/0 against the source's 30/0; seeded from an earlier agent's scratch file",
  'b_plus1': "2026-12-04: 30/0 against the source's 30/0; seeded from an earlier agent's scratch file",
- 'b_pre': "2026-12-04: 236/189 against the source's 30/0; seeded from an earlier agent's scratch file",
- 'a_from_b': "2026-12-04: 205/48 against the source's 30/0; seeded from an earlier agent's scratch file",
+ 'b_pre': "2026-12-04: 229/189 against the source's 27/0",
+ 'a_from_b': "2026-12-04: 198/48 against the source's 27/0",
  'a_two': "2026-12-04: 171/2 against the source's 30/0; seeded from an earlier agent's scratch file",
  'row_hdr': "2026-12-04: 204/151 against the source's 30/0; seeded from an earlier agent's scratch file",
  'row_hdr2': "2026-12-04: 204/152 against the source's 30/0; seeded from an earlier agent's scratch file",
@@ -726,4 +750,16 @@ TRIED = {'swapnames': "2026-12-04: 27/0 against the source's 30/0; seeded from a
  'both_idx': "2026-12-04: 366/340 against the source's 30/0",
  'both_ab_in_body': "2026-12-04: 613/687 against the source's 30/0",
  'rowidx_colab': "2026-12-04: 405/515 against the source's 30/0",
- 'rowab_colidx': "2026-12-04: 580/503 against the source's 30/0"}
+ 'rowab_colidx': "2026-12-04: 580/503 against the source's 30/0",
+ 'ij_shift': "2026-12-04: 124/0 against the source's 27/0",
+ 'ij_plus_shift': "2026-12-04: 124/0 against the source's 27/0",
+ 'ij_plus': "2026-12-04: 27/0 against the source's 27/0",
+ 'ij_b_first': "2026-12-04: 125/2 against the source's 27/0",
+ 'ij_both_idx': "2026-12-04: 168/5 against the source's 27/0",
+ 'ij_both_idx_shift': "2026-12-04: 241/5 against the source's 27/0",
+ 'ij_col_plus': "2026-12-04: 27/0 against the source's 27/0",
+ 'ij_col_both_idx': "2026-12-04: 34/3 against the source's 27/0",
+ 'ij_col_b_ab': "2026-12-04: 192/48 against the source's 27/0",
+ 'ij_decl_ab': "2026-12-04: 112/0 against the source's 27/0",
+ 'ij_decl_ji': "2026-12-04: 38/0 against the source's 27/0",
+ 'ij_inner_decl_top': "2026-12-04: 27/0 against the source's 27/0"}

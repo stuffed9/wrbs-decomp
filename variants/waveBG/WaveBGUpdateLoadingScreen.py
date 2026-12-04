@@ -1444,7 +1444,83 @@ VARIANTS = {'void_x_mid': [('        WaveBGRippleGrid[index].height = 2048.0f * 
                '        (WaveBGBrushHalfWidth + 1) + MAX_ZERO(WaveBGBrushXOrProgScanChoice - (WaveBGBrushHalfWidth + '
                '1));\n',
                '    WaveBGBrushXOrProgScanChoice = (WaveBGBrushHalfWidth + 1) + MAX_ZERO(WaveBGBrushXOrProgScanChoice '
-               '- WaveBGBrushHalfWidth - 1);\n')]}
+               '- WaveBGBrushHalfWidth - 1);\n')],
+ 'ang_div_i8': [('        angle = (i << 12) / 512;\n'
+                 '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                 '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+                 '        angle = i * 8;\n'
+                 '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+                 '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n')],
+ 'ang_mul': [('        angle = (i << 12) / 512;\n'
+              '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+              '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n',
+              '        angle = (i * 4096) / 512;\n'
+              '        x = (s32)(WaveBGBrushHalfWidth * SinTable[angle & 0xFFF]);\n'
+              '        y = (s32)(WaveBGBrushHalfHeight * SinTable[(angle + 0x400) & 0xFFF]);\n')],
+ 'dy_neg': [('    if (PadStatus[0].stickY < 0) {\n'
+             '        dy = -1;\n'
+             '    } else if (PadStatus[0].stickY > 0) {\n'
+             '        dy = 1;\n'
+             '    } else {\n'
+             '        dy = 0;\n'
+             '    }\n'
+             '    WaveBGBrushY -= dy;\n',
+             '    if (PadStatus[0].stickY < 0) {\n'
+             '        dy = 1;\n'
+             '    } else if (PadStatus[0].stickY > 0) {\n'
+             '        dy = -1;\n'
+             '    } else {\n'
+             '        dy = 0;\n'
+             '    }\n'
+             '    WaveBGBrushY += dy;\n')],
+ 'dy_late': [('    if (PadStatus[0].stickY < 0) {\n'
+              '        dy = -1;\n'
+              '    } else if (PadStatus[0].stickY > 0) {\n'
+              '        dy = 1;\n'
+              '    } else {\n'
+              '        dy = 0;\n'
+              '    }\n'
+              '    WaveBGBrushY -= dy;\n',
+              '    if (PadStatus[0].stickY < 0) {\n'
+              '        dy = -1;\n'
+              '    } else if (PadStatus[0].stickY > 0) {\n'
+              '        dy = 1;\n'
+              '    } else {\n'
+              '        dy = 0;\n'
+              '    }\n'),
+             ('    WaveBGBrushRingPhase = (WaveBGBrushRingPhase + 0x80) & 0xFFF;\n',
+              '    WaveBGBrushRingPhase = (WaveBGBrushRingPhase + 0x80) & 0xFFF;\n    WaveBGBrushY -= dy;\n')],
+ 'phase_after_clamp': [('    WaveBGBrushRingPhase = (WaveBGBrushRingPhase + 0x80) & 0xFFF;\n', ''),
+                       ('    WaveBGBrushY = (WaveBGBrushHalfHeight + 1) + MAX_ZERO(WaveBGBrushY - '
+                        '(WaveBGBrushHalfHeight + 1));\n'
+                        '    WaveBGBrushY = (RIPPLE_GRID_H - 2 - WaveBGBrushHalfHeight) -\n'
+                        '                   MAX_ZERO((RIPPLE_GRID_H - 2 - WaveBGBrushHalfHeight) - WaveBGBrushY);\n',
+                        '    WaveBGBrushY = (WaveBGBrushHalfHeight + 1) + MAX_ZERO(WaveBGBrushY - '
+                        '(WaveBGBrushHalfHeight + 1));\n'
+                        '    WaveBGBrushY = (RIPPLE_GRID_H - 2 - WaveBGBrushHalfHeight) -\n'
+                        '                   MAX_ZERO((RIPPLE_GRID_H - 2 - WaveBGBrushHalfHeight) - WaveBGBrushY);\n'
+                        '    WaveBGBrushRingPhase = (WaveBGBrushRingPhase + 0x80) & 0xFFF;\n')],
+ 'phase_first': [('    WaveBGBrushRingPhase = (WaveBGBrushRingPhase + 0x80) & 0xFFF;\n', ''),
+                 ('    if (PadStatus[0].stickX < 0) {\n',
+                  '    WaveBGBrushRingPhase = (WaveBGBrushRingPhase + 0x80) & 0xFFF;\n'
+                  '    if (PadStatus[0].stickX < 0) {\n')],
+ 'phase_after_ring_center': [('    WaveBGBrushRingPhase = (WaveBGBrushRingPhase + 0x80) & 0xFFF;\n', ''),
+                             ('    centerY = WaveBGBrushY;\n',
+                              '    centerY = WaveBGBrushY;\n'
+                              '    WaveBGBrushRingPhase = (WaveBGBrushRingPhase + 0x80) & 0xFFF;\n')],
+ 'phase_local': [('    WaveBGBrushRingPhase = (WaveBGBrushRingPhase + 0x80) & 0xFFF;\n',
+                  '    angle = WaveBGBrushRingPhase + 0x80;\n    WaveBGBrushRingPhase = angle & 0xFFF;\n')],
+ 'phase_local_early': [('    WaveBGBrushRingPhase = (WaveBGBrushRingPhase + 0x80) & 0xFFF;\n',
+                        '    WaveBGBrushRingPhase = angle & 0xFFF;\n'),
+                       ('    WaveBGBrushY -= dy;\n',
+                        '    WaveBGBrushY -= dy;\n    angle = WaveBGBrushRingPhase + 0x80;\n')],
+ 'phase_mod': [('    WaveBGBrushRingPhase = (WaveBGBrushRingPhase + 0x80) & 0xFFF;\n',
+                '    WaveBGBrushRingPhase = (WaveBGBrushRingPhase + 0x80) % 0x1000;\n')],
+ 'phase_ring_and': [('    WaveBGBrushRingPhase = (WaveBGBrushRingPhase + 0x80) & 0xFFF;\n',
+                     '    WaveBGBrushRingPhase += 0x80;\n'),
+                    ('SinTable[WaveBGBrushRingPhase & 0xFFF]', 'SinTable[WaveBGBrushRingPhase & 0xFFF]')],
+ 'phase_nested': [('    WaveBGBrushRingPhase = (WaveBGBrushRingPhase + 0x80) & 0xFFF;\n',
+                   '    WaveBGBrushRingPhase = (WaveBGBrushRingPhase += 0x80) & 0xFFF;\n')]}
 
 TRIED = {'void_x_mid': "2026-12-04: 44/0 against the source's 44/0; seeded from an earlier agent's scratch file",
  'bare_x_mid': "2026-12-04: 44/0 against the source's 44/0; seeded from an earlier agent's scratch file",
@@ -1623,4 +1699,16 @@ TRIED = {'void_x_mid': "2026-12-04: 44/0 against the source's 44/0; seeded from 
  'noparen': "2026-12-04: 44/0 against the source's 44/0; seeded from an earlier agent's scratch file",
  'split1': "2026-12-04: 68/45 against the source's 44/0; seeded from an earlier agent's scratch file",
  'minus1': "2026-12-04: 77/50 against the source's 44/0; seeded from an earlier agent's scratch file",
- 'minus1 x': "2026-12-04: 64/14 against the source's 44/0; seeded from an earlier agent's scratch file"}
+ 'minus1 x': "2026-12-04: 64/14 against the source's 44/0; seeded from an earlier agent's scratch file",
+ 'ang_div_i8': "2026-12-04: 143/101 against the source's 44/0",
+ 'ang_mul': "2026-12-04: 44/0 against the source's 44/0",
+ 'dy_neg': "2026-12-04: 44/3 against the source's 44/0",
+ 'dy_late': "2026-12-04: 44/0 against the source's 44/0",
+ 'phase_after_clamp': "2026-12-04: 49/6 against the source's 44/0",
+ 'phase_first': "2026-12-04: 53/24 against the source's 44/0",
+ 'phase_after_ring_center': "2026-12-04: 49/6 against the source's 44/0",
+ 'phase_local': "2026-12-04: 44/0 against the source's 44/0",
+ 'phase_local_early': "2026-12-04: 44/0 against the source's 44/0",
+ 'phase_mod': "2026-12-04: 60/38 against the source's 44/0",
+ 'phase_ring_and': "2026-12-04: 48/19 against the source's 44/0",
+ 'phase_nested': "2026-12-04: 45/1 against the source's 44/0; fakematch"}
