@@ -14,6 +14,11 @@ typedef struct WindowViewport {
     f32 farZ;
 } WindowViewport; // 0x18
 
+// fabricated: added to match UpdateCameraShotsAndProjection, where the cast stops the compiler from reusing the
+// index of an earlier access; also used in WavePatch_ComputeRefractionTexCoordsAndTangents (88 to 96 wrong lines there).
+// TODO: check whether the cast is real; the macro needs CurWindowViewports declared.
+#define WINDOW_ASPECT(w) (CurWindowViewports[(int)(w)].width / CurWindowViewports[(int)(w)].height)
+
 void InitWindowViewportsAndScissors(void);
 void SelectWindowViewportTable(void);
 void SetupWindowViewportAndCamera(void);

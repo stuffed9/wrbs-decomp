@@ -685,15 +685,15 @@ void InitReplayCameraShotsMaybe_800253d4(void) {
 
 // Picks the jetski that the replay follows, runs the camera shot of each window and sets up its view and
 // projection, then fades between the shots of the course intro and the ending.
-// TODO: r5 and r6 are swapped around the fov check (the window index against the shot's base).
+// TODO: matches only through the (int) cast in WINDOW_ASPECT (a fabricated macro, see wrViewport.h).
+// Without it, r5 and r6 are swapped around the fov check (the window index against the shot's base):
+// mwcc_whatif.py says the original's IR doesn't reuse the index of the fov check in the projection calls (it
+// converts the shared load of PlayerWindowToRender again), and the cast stops that reuse.
 // rewrite_search found nothing; `fov == 0.0f`, `!= 0` in the intro test and dropping the bare block didn't help.
-// mwcc_whatif.py: the original's IR doesn't reuse the index of the fov check in the projection calls (it
-// converts the shared load of PlayerWindowToRender again); undoing that one CSE matches. A CameraShot* for the
-// fov check, an int-typed index there and a volatile IntroCamProjOffsetActive didn't reproduce it, nor did the fov check in
-// the MTXPerspective branch, a ternary, `<= 0.0f`, or an if block instead of the continue.
-// `CurWindowViewports[(int)PlayerWindowToRender]` in both projection calls also matches (with Cameras cast too it
-// doesn't, nor with CurrentShots), so the reversal is one of several IR shapes that give these registers; an `int`
-// local for that index or an inline `GetWindowAspect(int window)` didn't, and the cast alone has no reason.
+// A CameraShot* for the fov check, an int-typed index there and a volatile IntroCamProjOffsetActive didn't
+// reproduce it, nor did the fov check in the MTXPerspective branch, a ternary, `<= 0.0f`, or an if block instead
+// of the continue. The cast on Cameras or CurrentShots too doesn't match; an `int` local for that index or an
+// inline `GetWindowAspect(int window)` didn't.
 // Also worse: an `aspect` local or a `WindowViewport* vp` set before the `if`, and inline helpers taking an s32 or s16
 // window or a viewport pointer (the inline's argument variable adds 0x10 to the frame instead of substituting the cast).
 // An `int`, `s32` or `s16` window local assigned before the projection test and read in both calls changes nothing;
@@ -779,12 +779,11 @@ void UpdateCameraShotsAndProjection(void) {
             }
             if (IntroCameraActive && NextGameState == 5 && IntroCamProjOffsetActive) {
                 Camera_MTXPerspectiveOffset(CurrentShots[PlayerWindowToRender].fov,
-                                            CurWindowViewports[PlayerWindowToRender].width / CurWindowViewports[PlayerWindowToRender].height,
-                                            10.0f, 16138.0f, ((f32*)CurrentShots[PlayerWindowToRender].nextShots)[0],
+                                            WINDOW_ASPECT(PlayerWindowToRender), 10.0f, 16138.0f, ((f32*)CurrentShots[PlayerWindowToRender].nextShots)[0],
                                             ((f32*)CurrentShots[PlayerWindowToRender].nextShots)[1], Cameras[PlayerWindowToRender].projMtx);
             } else {
                 MTXPerspective(Cameras[PlayerWindowToRender].projMtx, CurrentShots[PlayerWindowToRender].fov,
-                               CurWindowViewports[PlayerWindowToRender].width / CurWindowViewports[PlayerWindowToRender].height, 10.0f, 16138.0f);
+                               WINDOW_ASPECT(PlayerWindowToRender), 10.0f, 16138.0f);
             }
             PSMTXCopy(CurViewMtx, Cameras[PlayerWindowToRender].viewMtxMaybe);
             if (CameraCutFlag[PlayerWindowToRender]) {

@@ -702,7 +702,9 @@ static inline void ComputeWaveTangents(Vec* nbt) {
 // against its normal (more with distance, up to 5000), with a wobble from RefractionWobble that moves by one row
 // per frame, then projected with the camera; coordinates past the viewport are pulled halfway back.
 // Also computes the tangents for bump mapping.
-// TODO: the setup before the loops is scheduled differently and its registers differ (88 wrong lines, 58 with
+// TODO: nearW now uses WINDOW_ASPECT, whose (int) cast makes UpdateCameraShotsAndProjection match; with it this
+// function is at 96 wrong lines (69 with registers masked). Everything below was measured before, without the cast.
+// The setup before the loops is scheduled differently and its registers differ (88 wrong lines, 58 with
 // registers masked), in the halfW/centerX/halfH/distortion block and in the block after sinf; in the loop
 // only the register of w and the place of the halfW reload differ. Moving the distortion lines, swapping
 // px/py or dropping w didn't help, and the permuter (3 minutes) gave only noise (WavePatchViewMtx[2][0] read
@@ -818,8 +820,7 @@ void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
         nearTop = nearH + Cameras[PlayerWindowToRender].tiltMaybe;
         scaleY = (1.0f / -(2.0f * nearH)) * (CurWindowViewports[PlayerWindowToRender].height / pRenderMode->efbHeight);
         offsetY = -nearTop * scaleY + top / pRenderMode->efbHeight;
-        nearW = nearH *
-                (CurWindowViewports[PlayerWindowToRender].width / CurWindowViewports[PlayerWindowToRender].height);
+        nearW = nearH * WINDOW_ASPECT(PlayerWindowToRender);
         nearLeft = Cameras[PlayerWindowToRender].field9_0x60 - nearW;
         scaleX = (1.0f / (2.0f * nearW)) * (CurWindowViewports[PlayerWindowToRender].width / pRenderMode->fbWidth);
         offsetX = -nearLeft * scaleX + CurWindowViewports[PlayerWindowToRender].left / pRenderMode->fbWidth;
