@@ -5621,6 +5621,12 @@ void DrawChampionshipDayWeatherTable(void) {
 // `x + iconX` at each call, with iconX as in DrawChampionshipDayWeatherTable, took it from 42 to 28 (hoisted
 // sums); `iconX = x + 136` before the loop for any of the three is worse, as are s16 x, the setup statements in
 // other orders and every rewrite_search candidate.
+// mwcc_whatif --greedy gives every register with two first-pass picks reversed: the lis of ChampionshipRaceCourse
+// before the GameKind chain (on the critical path in ours), and x + 136 before ChampionshipRaceCourse's addi at a
+// tie of generation order; the IR always puts the strength-reduced pointers' starts before the hoisted sums, so
+// the original's first-pass graph differs (a longer critical path elsewhere, or a shorter GameKind chain).
+// The sums set before the loop (all three, s16 or s32), `x + iconX - 18` for x + 118, a while loop, the Y loads
+// before the constants and s32 iconX/frameX with total before the loop are no better (variants ledger).
 // `step` gives the original's unused slot above x, as in the weather fade-ins (DrawStuntModeCourseSelectWeatherFadeIn).
 // DrawChampionshipDayWeatherTable while the course select fades in: the left column slides in and the
 // points fade in.
