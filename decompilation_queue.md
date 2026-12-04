@@ -6,12 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-79 functions: 0 open, 15 improved, 64 stuck, 0 data-blocked.
+76 functions: 0 open, 14 improved, 62 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrRaceSfx | EvalSfxCurve | 13 | regs |  | 0x150 | 5 | 2026-11-30 | stuck |  | see TODO |
-| wrAudioVisualizer | AudioVisualizerDrawLine | 79 | struct | 13 | 0x1B8 | 5 | 2026-12-04 | stuck |  | registers only; the loop count stays live through its loop in the original, no spelling found |
 | wrStatus | DrawTurboHUD | 17 | regs |  | 0x374 | 5 | 2026-11-29 | stuck | turbo-smoothing | StepToward inline; registers only: player r28 vs r29 |
 | wrWeather | DrawSunLensFlare | 17 | regs |  | 0x5A8 | 5 | 2026-12-04 | stuck |  | registers only, step order right; strength-reduced ptrs coloured before dist/alpha |
 | wrCamera | UpdateCameraInputAndTargets | 33 | struct | 17 | 0x650 | 5 | 2026-12-04 | stuck |  | lfsu: orig shares &CamYFollowCurves via backend VN, not IR CSE |
@@ -21,7 +19,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrReplay | UpdateCameraMode13 | 183 | struct | 44 | 0x92C | 5 | 2026-12-04 | stuck |  | pos/cur weight trees same before CSE, orig reuses only u*u, 3s, b2, b3; cause in Mode13, not GetCubicBezier |
 | wrMain | main | 60 | struct | 56 | 0x600 | 5 | 2026-12-04 | stuck |  | RACE/REPLAY NextGameState reload needs an IR kill with no natural spelling; rest is dtk relocations |
 | wave | WavePatchInit | 77 | regs |  | 0x948 | 5 | 2026-12-04 | stuck |  | registers only; no new idea |
-| wrAudioVisualizer | AudioVisualizerDrawTexturedSpan | 2 | struct | 1 | 0x1F0 | 6 | 2026-12-04 | improved |  | one copy left: out copied into the loop pointer, original adds x straight in |
 | wave | UpdateWaveZones | 33 | struct | 2 | 0xA8C | 6 | 2026-12-04 | improved |  | registers: preheader andc sched pick, column and row loops |
 | wrGroundTracks | UpdateJetSkiGroundTracks | 129 | struct | 2 | 0xB08 | 6 | 2026-12-04 | improved |  | frame right; registers only + test 8's li/addi zero copies (mixed if/ternary tests kept for the frame) |
 | wrRaceLogic | UpdatePlayerStuntModeProgress | 39 | struct | 3 | 0x152C | 6 | 2026-12-04 | improved |  | registers; extsh on bonus arg, sqrtf slot one word low; PAD_STACK(16) after inline removed |
@@ -63,7 +60,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrjetskidraw | UpdateJetSkiLodsAndViewMatrices | 5 | struct | 5 | 0xA0C | 6 | 2026-12-04 | stuck |  | frame layout only; block-scope m/t don't move slots |
 | wrAnim | PinLeftFootToPoseAtLowSpeedMaybe | 6 | regs |  | 0x114 | 6 | 2026-12-04 | stuck |  | registers only: x/y f7/f8, CSE temp creation order |
 | wrMainMenu | GetCourseMovieFilePath | 16 | struct | 6 | 0x1C4 | 6 | 2026-12-04 | stuck |  | lwzx vs add+lwz (3 lookups) plus one register at the top; a dead read gives lwzx but changes the string numbering |
-| wrAudioVisualizer | AudioVisualizerDrawTexturedQuad | 6 | regs |  | 0x35C | 6 | 2026-12-04 | stuck |  | registers only: setup loads r17-r19; order already right, numbering |
 | binView | SetAnimatedMaterialTextures | 12 | struct | 6 | 0x5A0 | 6 | 2026-12-03 | stuck |  | lhzx comes from the backend, not the IR; add in saved regs unexplained |
 | wrStream | AdpDecodeStereo | 7 | regs |  | 0x178 | 6 | 2026-12-04 | stuck |  | registers only; orig keeps header byte in an unpropagated s8 local (whatif), no natural spelling |
 | wrMainMenu | PickWeatherVariantPerCourse | 51 | struct | 7 | 0x1FC | 6 | 2026-12-04 | stuck |  | extsh of race before the memset; r17/r26 saved but unused in the original |
@@ -87,5 +83,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrRaceLogic | UpdatePlayerRaceProgress | 401 | struct | 47 | 0x1700 | 7 | 2026-12-04 | improved |  | crossing fraction/side products with dx/dz offsets (optimizecomm); frame 0x50 short + registers |
 | wrRiderPose | BuildRegularPose | 244 | struct | 52 | 0x319C | 7 | 2026-12-03 | improved |  | frame right; colouring drives sched after bob call and hips, 52 masked |
 | wrRiderStuntPose | BuildHandstandPose | 301 | struct | 71 | 0xFCC | 7 | 2026-12-03 | improved |  | elbow-block scheduling and jetSki/handstand/animData/nextFrame regs left |
+| wrAudioVisualizer | AudioVisualizerDrawTexturedQuad | 6 | regs |  | 0x35C | 7 | 2026-12-04 | stuck |  | registers only: setup loads r17-r19 rotate; no declaration placement helps |
 | waveDraw | WavePatch_ComputeRefractionTexCoordsAndTangents | 88 | struct | 58 | 0x9DC | 7 | 2026-12-03 | stuck |  | setup after sinf: viewport load on critical path; halfW block regs only; loop tie |
 | waveDraw | WavePatch_ComputeWaterReflectionTexCoords | 93 | struct | 71 | 0x4EC | 7 | 2026-12-03 | stuck |  | setup: window-index lha loses a height tie (needs a coalesced dependent); loop float regs |
