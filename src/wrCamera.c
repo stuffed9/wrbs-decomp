@@ -535,6 +535,18 @@ void UpdateCameraImpactWobble(s32 player) {
     cam->prevImpactMag = mag;
 }
 
+// TODO: 33 wrong lines, 17 with registers masked. The y-follow curve lookup at the end: the original's IR
+// doesn't CSE &CamYFollowCurves[p][c] between the test, the low arm and curve (the backend's value numbering
+// shares r3 = pool + p * 0xA0 + c * 0x10, so the test and low arm load 0x8ac(r3) and 0x8b4(r3), curve is an addi,
+// and minY is loaded again in the last arm); ours CSEs it into one temp, whose first load becomes an lfsu.
+// Reversing that CSE in mwcc_whatif doesn't give the original either (the temp then starts at the offset add).
+// Tried: curve without the (s16) cast, `CamYFollowCurves[p] + CourseId`, a row pointer indexed by CourseId,
+// an f32 pointer to minY (same code) or a cast to f32* (worse), (u16)/(int)/(s32) casts on one of the indexes,
+// the test without the cast or with (u8), an inline helper for the branch (returning the factor, or storing it,
+// with a const or an s16 proximity parameter), curve set before the if, the full expression in every arm, a `t`
+// local for the quotient, a `range` local for high - low, rewrite_search: none better.
+// The rest is scheduling: mwcc_whatif --greedy fixes the prologue (the original hoists the JetSkis address first)
+// and the formula's load order (which follows from the minY reload) with four scheduler picks, 26 lines left.
 void UpdateCameraInputAndTargets(void) {
     s16 i;
     s16 tables = NumHumanPlayers - 1;
@@ -639,18 +651,6 @@ void UpdateCameraInputAndTargets(void) {
         if (CameraControllers[i].follow.followTarget[1] < CamYFollowCurves[(s16)Cameras[i].camProximity][CourseId].minY) {
             CameraControllers[i].follow.yFollowFactor = CamYFollowCurves[(s16)Cameras[i].camProximity][CourseId].low;
         } else {
-            // TODO: the original computes curve here with an addi; our load of minY merges it into an lfsu before the
-            // branch, and the prologue schedules differently (the original hoists the JetSkis address first).
-            // In the original the test, the low arm and curve only share the base register (0x8ac(r3), 0x8b4(r3),
-            // then addi), and minY is loaded again in the last arm, so &CamYFollowCurves[p][c] is not one CSE there;
-            // ours always makes it one, whatever the spelling.
-            // Tried: curve without the (s16) cast, `CamYFollowCurves[p] + CourseId`, an inline helper for this
-            // branch (returning the factor, or storing it, with a const or an s16 proximity parameter), curve set
-            // before the if (108 masked try_variants lines against 56), the full expression in every arm (104),
-            // (int)/(s32) casts on one of the indexes, rewrite_search: none better.
-            // mwcc_whatif --greedy fixes only the prologue and the formula's load order with four scheduler picks
-            // (26 lines left, 13 masked); the lfsu and the CSE of minY stay. Also tried: a `t` local for the
-            // quotient, a `range` local for high - low (72 and 78 against 56).
             CameraYFollowCurve* curve = &CamYFollowCurves[(s16)Cameras[i].camProximity][CourseId];
 
             if (CameraControllers[i].follow.followTarget[1] > curve->maxY) {
