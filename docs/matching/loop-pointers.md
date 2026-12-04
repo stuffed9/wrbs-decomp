@@ -38,8 +38,11 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **`addi rT, rEnd, size; subf rT, rBase, rT; divwu rT, rT, size; cmplw rEnd, rBase; mtctr rT` before a loop is a pointer that walks an array backwards**: `for (p = &Array[n - 1]; p >= Array; p--)`, not `for (i = n - 1; i >= 0; i--)` with `p = &Array[i]` (that gives `subic.` and an `addi; mtctr` on the count).
   Seen here: CollideProbeWithBreakableSpheres.
   With the index still needed in the body, step both: `j = last; for (p = &hullPoints[j]; p >= hullPoints; p--, j--)` (CollideHullWithWorldOBBs).
-- **A table with no `slwi`/`add` of the index, next to one that has them in the same loop, is walked with a pointer.**
-  Seen here: `GXPosMtxIds[i]` has the `slwi`/`add`, and `SunFlareDists` and `SunFlareScales` have only their `addis`/`subi`, which `f32* dist` with `dist++` reproduces, while `SunFlareColors[i]` stays indexed (DrawSunLensFlare; the registers are not solved).
+- **A table with no `slwi`/`add` of the index, next to one that has them in the same loop, is walked with a pointer, or indexed outside a call's arguments.**
+  The IR's strength reduction keeps the counter in the start of a table first indexed in a call's arguments and folds `i = 0` for the others (loop-pointer-steps.md), so both spellings give the bare `addis`/`subi`; the registers tell them apart.
+  The IR's pointers are `@` objects, numbered above the named locals and coloured before them, and a named `p++` pointer is coloured after the IR's pointers of the same loop.
+  Seen here: DrawSunLensFlare's `dist = SunFlareDists[i];` before `MTXTrans` and `scl = SunFlareScales[i];` before `MTXScale`, next to `GXLoadPosMtxImm(mtx, GXPosMtxIds[i])` (the `slwi`/`add`), matched (17 wrong lines to 0, with the alpha written in the loop), where `f32* dist` and `f32* scl` stepped with `dist++` gave the same instructions in other registers.
+  Both reads before `MTXTrans` kept the scale across the call in `f31` (9 wrong lines).
   The same for byte rows: in a 3×3 blur, `addi rB, rWidth, 1; add rB, rRow, rB` before the inner loop and `addi rB, rB, 1` in it, with the other two rows rebuilt from `x` each time, is `u8* below = &row[width + 1];` stepped with `below++`, next to `&row[x]` and `&row[x - width]`.
   MWCC doesn't strength-reduce any of the three rows by itself (UpdateZoomWaveform, UpdateSpectrum).
 - **`addi rN, rN, 1; extsh rT, rN; mulli rT, rT, size; add rP, rBase, rT` in a loop, where ours steps a pointer, is a pre-increment in the index**: `def = &defs[++n];` at the end of the body.

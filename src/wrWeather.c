@@ -1029,22 +1029,6 @@ void UpdateSunVisibility(void) {
     }
 }
 
-// TODO: only registers are left: in the first loop the original has dist r28, ids r26, colors r25, alpha r27
-// (ours r26, r27, r28, r25), and the second loop's ids pointer is r25 (ours r26).
-// `dist++, scl++, i++` puts their steps before the strength-reduced ones like the original (15 wrong lines to 17,
-// 0 with registers masked either way). mwcc_explain.py: no declaration order fixes it; the annealing search wants the
-// first loop's colors pointer and the second loop's ids pointer numbered among the named locals, and alpha before dist.
-// Tried: scl/dist/alpha declaration orders, alpha as int/s16, alpha computed in the loop, indexed arrays (much worse:
-// dist and scl share one pointer), stepped `color` or `id` pointers in either loop (much worse: the colors base is
-// no longer shared with the second loop), `color = &SunFlareColors[i]` in the second loop (4 lines worse), dist/scl
-// stepped in the body, rewrite_search, the permuter (4 min).
-// Also tried (2026-12): every other step order (`i++, scl++, dist++` scores 13 but puts the steps in another order:
-// a wrong structure), dist/scl/alpha declared in the if block, a GXColor pointer stepped in both loops (64), dist or
-// scl alone indexed, alpha as f32 (same) or written in the loop, i as u32/s16/u8, a separate counter j for either
-// loop (same), inline helpers for either loop's body, GC/1.0, 1.1 and 1.2.5n (same). The colouring pushes the
-// named locals first, so the strength-reduced ids/colors pointers are coloured before dist and alpha; the original
-// colours them after, which needs dist and alpha in a later simplify pass (a higher degree) or created as temps.
-// `color = &SunFlareColors[i];` for the GXColor4u8 calls fills the frame without PAD_STACK, with the same instructions.
 static void DrawSunLensFlare(void) {
     Vec sunDir;
     Vec camDir;
@@ -1060,9 +1044,8 @@ static void DrawSunLensFlare(void) {
     f32 dot;
     Camera* cam;
     WindowViewport* vp;
-    f32* dist;
-    f32* scl;
-    u8 alpha;
+    f32 dist;
+    f32 scl;
     int i;
     int w;
     PAD_STACK(4);
@@ -1119,15 +1102,14 @@ static void DrawSunLensFlare(void) {
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U8, 0);
     GXSetArray(GX_VA_TEX0, SunFlareTexCoords, 2);
     if (SunVisible[PlayerWindowToRender] != 0) {
-        alpha = 0.5f + (dot * (dot * (dot * (255.0f * dot * dot))));
-        dist = SunFlareDists;
-        scl = SunFlareScales;
-        for (i = 0; i < 6; dist++, scl++, i++) {
-            MTXTrans(trans, sunScreen.x + toCenter.x * *dist, sunScreen.y + toCenter.y * *dist, 0.0f);
-            MTXScale(scale, *scl, *scl, 1.0f);
+        for (i = 0; i < 6; i++) {
+            dist = SunFlareDists[i];
+            MTXTrans(trans, sunScreen.x + toCenter.x * dist, sunScreen.y + toCenter.y * dist, 0.0f);
+            scl = SunFlareScales[i];
+            MTXScale(scale, scl, scl, 1.0f);
             PSMTXConcat(trans, scale, mtx);
             GXLoadPosMtxImm(mtx, GXPosMtxIds[i]);
-            SunFlareColors[i].a = alpha;
+            SunFlareColors[i].a = 0.5f + (dot * (dot * (dot * (255.0f * dot * dot))));
         }
         for (i = 0; i < 6; i++) {
             GXLoadTexObj(&WeatherTexObjs[SunFlareTexIdx[i]], GX_TEXMAP0);
