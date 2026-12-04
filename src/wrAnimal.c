@@ -775,6 +775,11 @@ void RegisterAnimalOBBs(AnimalStruct* animal) {
 // propagation of the first pass leaves t alone (read twice in its block), so the CSE shares `t * 56` with the
 // test, and the second pass moves the load into that temp: the load becomes a code generation temp after the
 // AnimalDefinitions load. animal->type in some of the three indices, with s16/s32/int type, doesn't.
+// So in the original no type local is left after the IR: its load is propagated into the `type * 56` CSE in the
+// second pass, which needs the first pass's expression propagation (one read in the assigning block) to skip it.
+// Also tried, all 4 lines: an early return for the outer test, type in the inner block, `(s16)animal->type`,
+// the test reading animal->type with type assigned before it or first in the then-branch (s16 or s32); i
+// reused for the type is worse.
 void RegisterAnimalPrisms(AnimalStruct* animal) {
     AnimalPrism* dst;
     AnimalPrism* src;
