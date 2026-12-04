@@ -1,0 +1,31 @@
+# Instruction order: source spellings
+
+Split from [scheduling.md](scheduling.md), which explains how the scheduler orders a block: read it first.
+This file lists the source spellings that gave the original's order of independent instructions in our functions.
+Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
+
+- **Two independent chains interleaved in another order can be steps that the original wrote as separate statements.**
+  Seen here: `x = CLAMP_MAX(x, 31); z = CLAMP_MAX(z, 31); x = MAX_ZERO(x); z = MAX_ZERO(z);` gave the original's interleaving of the two cell clamps, where `x = MAX_ZERO(CLAMP_MAX(x, 31));` for each cell didn't (DrawCourseGeometry, 11 masked wrong lines to 9).
+- **Two `li` of loop initial values follow the order of the statements that set them, and a declaration's initializer comes before the `for`'s own.**
+  Seen here: `s32 j = 0; s32 nearest = -1;` with `for (; j < NumBreakables; ...)` gave the original's `li r5, 0; li r6, -1` (LinkBreakablesToWaveZones).
+  The `for` initializer can list the counter first too: `for (i = 0, best = -1, bestRank = -1; ...)` gave `li r6, 0; li r0, -1; li r9, -1`, where `best = -1; bestRank = -1;` before `for (i = 0; ...)` put the counter's `li` last (PrepareRacerAheadIndicator, 2 to 0).
+- **An argument's `li` after the `addi` of a sum in the original, before it in ours, can be the sum done as a statement before the call.**
+  Seen here: `row += col; DrawNameEntrySpriteDuotone(0x33 + row, 0x64, ...)` (PasswordEntryDraw, 2 to 0); no order of the three terms in the argument did it (`rewrite_search.py` tries this as `sum_stmt`).
+- **Float stack arguments all computed before the first of their `stfs`, where ours computes and stores each in turn, were `f32` locals assigned before the call.**
+  Seen here: `hintx = ...; hinty = ...; hintz = ...;` then `SolveTwoBoneIkMaybe(..., hintx, hinty, hintz)` in both arm calls took BuildRegularPoseDolphinMode from 87 wrong lines to 16, where a `Vec hint` got 53; the same locals in BuildPoseFromAnimWithArmIK's leg calls took it from 308 to 236.
+  The idiom is already in wrRiderPose.c and wrRiderStuntPose.c (`hint0x`...).
+- **An `(s16)` cast on an index written in place (`verts[(s16)((a + b) % n)]`) can be an `s16` local reused for each index, and the scheduling of the whole block follows it.**
+  Seen here: `row = (...) % n; verts = ...; x0 = verts[row][4].x; z0 = verts[row][4].z; row = (...) % n; x1 = ...` reusing the function's `row` took UpdateJetSkiWakes from 52 wrong lines to 2 in `try_variants.py`, where the cast in place, or the same with `verts = ...` before the first `row`, kept the divisions in another order.
+- **The `li` of a constant assigned to a local before a loop, issued earlier than the original's among the loop's hoisted constants, can be a local of a narrower type.**
+  Seen here: `iconX = 118; frameX = 42;` before the second loop, converted to float in it, with `s16 iconX, frameX` like the function's `s16` y coordinates, put the hoisted `lis` of a color constant before them as in the original (DrawChampionshipDayWeatherTable, 5 wrong lines to 0); no order of the setup statements and no `mwcc_whatif.py` reversal did.
+- **Two field loads into locals before a loop, issued ahead of a loop-hoisted constant that the original issues first (a tie that ours breaks by generation order), can be read through a pointer local to their struct.**
+  Seen here: `JetSkiCollisionProbes* probe = &JetSkis[0].collisionProbesMaybe[2]; f32 playerX = probe->pos.x; f32 playerZ = probe->pos.z;` put the hoisted `15.0f` before the two loads (UpdateDeformableObjVertHeights, 2 wrong lines to 0); moving the loads, `mwcc_sched.py` (CAN'T TELL, hoisted code) and `mwcc_whatif.py` hadn't found it, `try_variants.py` did.
+- **Loads of one block in another order, with the registers of a pointer local off too, can be a pointer local to a struct member that the block reads several times.**
+  Seen here: `up = &bones[BONE_JETSKI].up;` read as `up->x`, `up->y`, `up->z` in the test of PinLeftFootToPoseAtLowSpeedMaybe moved its toe loads ahead of the target's last load and gave the toe pointer the original's `r7` (19 wrong lines to 6), where `bones[BONE_JETSKI].up.x` in place did not; `up` had to be declared before `toe` (16).
+- **Independent stores of constants can be reordered freely**: four stores in ResetGameDataToDefaults matched in six source orders, so the first order that matches is not evidence.
+- **Independent loads and subtracts before a loop don't come out in source order: permute the statements with `try_variants.py --permute-block`.**
+  Seen here: the original computes five color deltas as dg, range, dr, da, db, and that source order put dg last; `range, dr, dg, db, da` followed by `span = ...` (of 240 orders) gave the original's order, 99 wrong lines to 61 by try_variants (WavePatch_ApplyFoamAndSprayColorsMaybe_80023734).
+  The wake grid's row and column indices too: the original's mask of `x1` issued before the shift of `z1` (a tie that `mwcc_whatif.py` names) was `x0 = ...; z0 = ...; x1 = ...; z1 = ...;`, where `z0, z1, x0, x1` put the shift first (the GetWaveHeightAt pair, 32 and 33 wrong lines to 24 and 25; WavePatch_SetJetSkiWakeHeights, 20 to 15).
+  Not solved there: the four index sums `(z + x) << 2` hoisted out of the loop that reads them come out in another order than the original's, at ties that ours breaks by source order; the IR hoists invariants in the order of their uses in the loop (`reduce_strength_and_move_loop_invariants` in `IroLoop.c`), and no order of the sum lines changed it; the functions' `TODO`s list what was tried.
+- **Not solved: a parameter's copy scheduled after the other parameters' copies in the prologue, where ours has it in argument order, is copied at an inline call site**: the inliner gives an inline's parameter a temp and an assignment when its body writes the parameter or takes its address (`setup_inline_locals_and_arguments` in `CInline.c`), and the assignment comes after the entry copies.
+  Seen here: LoadSndFileAsync matched only with a junk `char* n = name;` passed to the inlined FindSndFileOffset, and only when `n` is declared after the other locals (declared first: 14 wrong lines), where inliner temps also go; its `TODO` lists what was tried.

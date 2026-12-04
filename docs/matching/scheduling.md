@@ -5,6 +5,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 
 `tools/mwcc_sched.py <unit> <fn>` tries every statement order of a block in its model, with the registers each gives, says first whether one gives the original's order, then explains the picks: run it before any search over statement orders (see "Explaining an instruction order" in [tools.md](tools.md)).
 
+This file is how the scheduler decides; the source spellings that gave the original's order in our functions are in [scheduling-spellings.md](scheduling-spellings.md).
+
 How MWCC orders the instructions of a block (`Scheduler.c`, `MachineSimulation603.c`, `CodeGen.c`, `Peephole.c`):
 
 - **Each block is scheduled once**: blocks without `flags & 3` before register allocation, the others after it.
@@ -70,38 +72,13 @@ How MWCC orders the instructions of a block (`Scheduler.c`, `MachineSimulation60
   An instruction that the peephole removes still delayed its dependents in the scheduling: a store issued one slot later than ours, behind an independent store, can wait for a mask that is gone from the final code.
   Seen here: `lbz; sth PasswordCourse; sth PasswordWeather` matched as `PasswordWeather = PasswordData[1] & 0xFF; PasswordCourse = 0;` with an `s8` array (its `extsb` and `clrlwi` vanish after the `lbz`), where the plain `u8` read stored `PasswordWeather` first (PasswordEntryUpdate; `mwcc_whatif.py` named the tie of the two stores).
   No compiler version or flag gave the original's order.
-- **Two independent chains interleaved in another order can be steps that the original wrote as separate statements.**
-  Seen here: `x = CLAMP_MAX(x, 31); z = CLAMP_MAX(z, 31); x = MAX_ZERO(x); z = MAX_ZERO(z);` gave the original's interleaving of the two cell clamps, where `x = MAX_ZERO(CLAMP_MAX(x, 31));` for each cell didn't (DrawCourseGeometry, 11 masked wrong lines to 9).
-- **Two `li` of loop initial values follow the order of the statements that set them, and a declaration's initializer comes before the `for`'s own.**
-  Seen here: `s32 j = 0; s32 nearest = -1;` with `for (; j < NumBreakables; ...)` gave the original's `li r5, 0; li r6, -1` (LinkBreakablesToWaveZones).
-  The `for` initializer can list the counter first too: `for (i = 0, best = -1, bestRank = -1; ...)` gave `li r6, 0; li r0, -1; li r9, -1`, where `best = -1; bestRank = -1;` before `for (i = 0; ...)` put the counter's `li` last (PrepareRacerAheadIndicator, 2 to 0).
-- **An argument's `li` after the `addi` of a sum in the original, before it in ours, can be the sum done as a statement before the call.**
-  Seen here: `row += col; DrawNameEntrySpriteDuotone(0x33 + row, 0x64, ...)` (PasswordEntryDraw, 2 to 0); no order of the three terms in the argument did it (`rewrite_search.py` tries this as `sum_stmt`).
-- **Float stack arguments all computed before the first of their `stfs`, where ours computes and stores each in turn, were `f32` locals assigned before the call.**
-  Seen here: `hintx = ...; hinty = ...; hintz = ...;` then `SolveTwoBoneIkMaybe(..., hintx, hinty, hintz)` in both arm calls took BuildRegularPoseDolphinMode from 87 wrong lines to 16, where a `Vec hint` got 53; the same locals in BuildPoseFromAnimWithArmIK's leg calls took it from 308 to 236.
-  The idiom is already in wrRiderPose.c and wrRiderStuntPose.c (`hint0x`...).
-- **An `(s16)` cast on an index written in place (`verts[(s16)((a + b) % n)]`) can be an `s16` local reused for each index, and the scheduling of the whole block follows it.**
-  Seen here: `row = (...) % n; verts = ...; x0 = verts[row][4].x; z0 = verts[row][4].z; row = (...) % n; x1 = ...` reusing the function's `row` took UpdateJetSkiWakes from 52 wrong lines to 2 in `try_variants.py`, where the cast in place, or the same with `verts = ...` before the first `row`, kept the divisions in another order.
-- **The `li` of a constant assigned to a local before a loop, issued earlier than the original's among the loop's hoisted constants, can be a local of a narrower type.**
-  Seen here: `iconX = 118; frameX = 42;` before the second loop, converted to float in it, with `s16 iconX, frameX` like the function's `s16` y coordinates, put the hoisted `lis` of a color constant before them as in the original (DrawChampionshipDayWeatherTable, 5 wrong lines to 0); no order of the setup statements and no `mwcc_whatif.py` reversal did.
-- **Two field loads into locals before a loop, issued ahead of a loop-hoisted constant that the original issues first (a tie that ours breaks by generation order), can be read through a pointer local to their struct.**
-  Seen here: `JetSkiCollisionProbes* probe = &JetSkis[0].collisionProbesMaybe[2]; f32 playerX = probe->pos.x; f32 playerZ = probe->pos.z;` put the hoisted `15.0f` before the two loads (UpdateDeformableObjVertHeights, 2 wrong lines to 0); moving the loads, `mwcc_sched.py` (CAN'T TELL, hoisted code) and `mwcc_whatif.py` hadn't found it, `try_variants.py` did.
-- **Loads of one block in another order, with the registers of a pointer local off too, can be a pointer local to a struct member that the block reads several times.**
-  Seen here: `up = &bones[BONE_JETSKI].up;` read as `up->x`, `up->y`, `up->z` in the test of PinLeftFootToPoseAtLowSpeedMaybe moved its toe loads ahead of the target's last load and gave the toe pointer the original's `r7` (19 wrong lines to 6), where `bones[BONE_JETSKI].up.x` in place did not; `up` had to be declared before `toe` (16).
 - **`#pragma scheduling off` before a function shows the order the instructions were generated in**, which is the order the scheduler starts from and keeps at a tie.
   Remove it after: the registers change too, since the other blocks are no longer scheduled before the colouring.
   Seen here: it showed that DrawMiniMap generates `HudMapTexHeight * 0.5f` before the product it is added to, though ours schedules it after.
   `#pragma debug_listing` is accepted but prints nothing: the listing functions are empty in the release compiler (`PCodeListing.c` in refs/mwcc).
-- **Independent stores of constants can be reordered freely**: four stores in ResetGameDataToDefaults matched in six source orders, so the first order that matches is not evidence.
-- **Independent loads and subtracts before a loop don't come out in source order: permute the statements with `try_variants.py --permute-block`.**
-  Seen here: the original computes five color deltas as dg, range, dr, da, db, and that source order put dg last; `range, dr, dg, db, da` followed by `span = ...` (of 240 orders) gave the original's order, 99 wrong lines to 61 by try_variants (WavePatch_ApplyFoamAndSprayColorsMaybe_80023734).
-  The wake grid's row and column indices too: the original's mask of `x1` issued before the shift of `z1` (a tie that `mwcc_whatif.py` names) was `x0 = ...; z0 = ...; x1 = ...; z1 = ...;`, where `z0, z1, x0, x1` put the shift first (the GetWaveHeightAt pair, 32 and 33 wrong lines to 24 and 25; WavePatch_SetJetSkiWakeHeights, 20 to 15).
-  Not solved there: the four index sums `(z + x) << 2` hoisted out of the loop that reads them come out in another order than the original's, at ties that ours breaks by source order; the IR hoists invariants in the order of their uses in the loop (`reduce_strength_and_move_loop_invariants` in `IroLoop.c`), and no order of the sum lines changed it; the functions' `TODO`s list what was tried.
 - **`srawi` and `subfic` set the carry, so the scheduler keeps them in source order: in a run of `MAX_ZERO` clamps, their order in the original is the order of the clamp statements.**
   Every instruction that writes `XER[CA]` depends on the one before it in the dependence graph (`s0` in `mwcc_sched.py`'s log), whatever else moves around them.
   Seen here: the original's `srawi`, `subfic`, `srawi`, `srawi`, `subfic`, `srawi` were the X minimum, the X maximum, then the Y pair, where ours interleaved X and Y; with the X pair first and the ring step between the pairs, WaveBGUpdateLoadingScreen went from 67 masked wrong lines to 22.
-- **Not solved: a parameter's copy scheduled after the other parameters' copies in the prologue, where ours has it in argument order, is copied at an inline call site**: the inliner gives an inline's parameter a temp and an assignment when its body writes the parameter or takes its address (`setup_inline_locals_and_arguments` in `CInline.c`), and the assignment comes after the entry copies.
-  Seen here: LoadSndFileAsync matched only with a junk `char* n = name;` passed to the inlined FindSndFileOffset, and only when `n` is declared after the other locals (declared first: 14 wrong lines), where inliner temps also go; its `TODO` lists what was tried.
 - **Not solved: a setup block after a call, with loop-hoisted code merged into it, where the original issues a short chain (a global index's `lha`, `mulli`, `add`, a field load) before the `lhz` that starts a longer conversion chain (`stw`, `lfd`, `fsubs`, `fdivs`).**
   Ours picks the longer chain by height, and `mwcc_sched.py` can't search statement orders there because of the hoisted code.
   `mwcc_whatif.py --greedy` names stand-ins only: value-numbering copies kept (the global index, the conversion constant, `1.0f` loaded again at the next statement that reads the render mode), an undone CSE of `pRenderMode`, and scheduler picks.

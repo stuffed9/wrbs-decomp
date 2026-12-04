@@ -97,7 +97,7 @@ KINDS = {
                "loads-stores-cse.md: Values stored from the registers of an earlier load"),
     "if_flip": ("`if (c) A else B` becomes `if (!c) B else A`", "control-flow.md"),
     "sum_stmt": ("`f(k + a + b)` becomes `a += b; f(k + a)` for an integer local `a` that is dead afterwards",
-                 "scheduling.md: An argument's `li` after the `addi` of a sum"),
+                 "scheduling-spellings.md: An argument's `li` after the `addi` of a sum"),
     "for_chain_init": ("`v = c; for (i = c; ...)` (or `T v = c;`) becomes `for (i = v = c; ...)`, both orders",
                        "loops.md: Chained initializers"),
     "for_chain_split": ("`for (i = v = c; ...)` becomes `v = c; for (i = c; ...)`", "loops.md: Chained initializers"),
