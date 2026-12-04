@@ -36,6 +36,11 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 
 - **A loop in the function's own body can cost the unroller's two 4-byte temps**, even when its counter lives in a register for a later loop.
   Seen here: five `CourseSrmData->reverb[k] = ... / 16777216.0f;` statements written as `for (i = 0; i < 5; i++)` gave the same instructions and filled 8 bytes of a `PAD_STACK(0x10)` (LoadCourseSrmData); `mwcc_explain.py` labels the slots "loop unrolling".
+- **A partly unrolled loop inside another loop costs two more dead 4-byte slots**: the outer loop hoists the unroller's constant iteration count and bound offset as loop invariants, and constant folding leaves the two temps unused.
+  `mwcc_explain.py` labels them "IR common subexpression", under the two "loop unrolling" slots.
+  Seen here: DrawJetSkiShadow's `for (i = 0; i < 16; i++)` inside `for (j = 0; ...)` has four such slots; with the j loop removed (a probe), only the two unrolling slots were left.
+  A start or bound in a variable doesn't change it: pass 0 propagates the variable before the unroller runs.
+  Not solved: the original seems to have one hoisted slot fewer there, see DrawJetSkiShadow's `TODO`.
 - **A frame 8 bytes too big can be a fully unrolled loop's own counter**: only a counter that is used elsewhere (and so lives in a register) leaves no slot.
   An inline's unrolled loop costs its counter too (see [stack-frame-inlines.md](stack-frame-inlines.md)).
   Not solved: VerifyAndRepairCardSaveFile's icon loop on its own `i` gives 0x180 against 0x178, and the same loop on another local of the function gives 0x178 (46 to 41 wrong lines), but no such reuse reads like real code.

@@ -58,14 +58,19 @@ static f32 JetSkiShadowIndTexMtxPerCourse[10][2][3] = {
 // Draws the jetski reflection texture on a 16x16 piece of the wave patch, around the point halfway
 // between pos and where the segment from top to pos crosses the water.
 // TODO: the parameter names are guesses, and height is never read.
-// TODO: only the sqrtf slot is left (2 wrong lines): it is at 0x34 in the original, 0x38 in ours, so the
-// original has one object fewer under it (ours has the inner loop's two unrolling temps and two hoisted
-// constants of its trip count) and one more above it, beside dist.
+// TODO: only the sqrtf slot is left (2 wrong lines): it is at 0x34 in the original, 0x38 in ours, with every other
+// offset right, so the original has one dead object fewer under it and one more between it and dist.
+// The four under it are the inner loop's two unrolling temps (iteration count, bound offset) and two temps of
+// the j loop, which hoists the unroller's constant count ((16 + 1) - 1) and bound (16 - 8) as loop invariants;
+// all four are dead after constant folding (without the j loop both hoisted temps go).
+// A dead object above it can be any block-scope local read once (it is created before the inline's objects),
+// but nothing found removes one hoist with the same code: inner and outer loop forms (while, do, <= 15, ++i,
+// a bound or start in a variable, which pass 0 propagates before unrolling), a named u = i / 15.0f, or v0/v1
+// for the j terms; an unnamed height keeps its slot.
 // Moving dist's declaration, an unused f32 next to target or dist, an int distSq, sqrtf((s32)(...)) without
 // distSq, and other forms or counter types of the inner loop made it worse.
-// The object above must be created before sqrtf's inline (named locals and inline objects go into the frame
-// in creation order); a copy local or block local for the result changed nothing, and inline helpers
-// for the length or the squared length (with distSq in or out of them) made it worse.
+// A copy local or block local for the result changed nothing, and inline helpers for the length or the squared
+// length (with distSq in or out of them) made it worse.
 // The frame is the only evidence for hit and d as Vec (the 0x18 bytes between view and up) and for px and
 // pz (the 8 bytes above m, which they keep because they are propagated away).
 void DrawJetSkiShadow(s32 window, GXTexObj* tex, Vec* top, Vec* pos, BOOL full, f32 height) {
