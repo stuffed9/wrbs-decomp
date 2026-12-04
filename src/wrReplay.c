@@ -1679,21 +1679,16 @@ void UpdateCameraMode12(void) {
 
 /// Moves along the Bezier curve of ctrlPoints like cameraType 12, but looks along the curve, turned by pitch, yaw and roll.
 // TODO: 183 wrong lines. The CSE of the Bezier weights differs: for cur (s again) the original reuses u*u, 3*s, b2
-// and b3 of the pos call and recomputes (3*s)*u, b0 = u*(u*u) and b1 = u*(3*s*u), where ours reuses all four
-// weights. That is also the frame's 8 extra bytes: cur's unused b0 and b1 keep slots in ours.
-// mwcc_whatif.py: undoing those three CSEs gives 3 wrong lines, and also not propagating next into its test
-// (so next is computed in f1 like the original) matches.
-// GetCubicBezier with a threeT local scored 169 here, but Mode16 needs 3.0f * t; a `u = 1.0f - t` local in it
-// scored 125 but breaks GetCubicBezier itself and four other modes; t reused for next (`t += ...`) changed nothing.
-// No store or call between the two calls can give that split: the reused and the recomputed products read the
-// same variables, so in the original the recomputed trees differed from the pos call's (a type or operand order), or
-// the pos call's were reuses themselves (IRO_CommonSubs never reuses a reuse, nor a subtree of a reused tree).
-// The IR dump (mwcc_explain.py --ir 2) has the pos and cur weight trees identical before the CSE pass, all in one
-// block each and depending only on s, so no kill can split them: in the original cur's b0, b1 and (3*s)*u had no
-// CSE entry or other trees. GetCubicBezier is right (Mode1, 12, 16, 17 and UpdateGhostAnimal match with it), so the
-// cause is in this function. No change: cur's s through a local copy (propagated before the CSE), b0 as
-// u*(u*u), b's declared then assigned; worse: prev and cur swapped (221), weights inline without b locals (228),
-// b's in order b3..b0 (239), b1 as 3t*(u*u) (265), next >= 1 (185).
+// and b3 of the pos call and computes (3*s)*u, b0 = u*(u*u) and b1 again, where ours reuses all four weights
+// (also the frame's 8 extra bytes: cur's b0 and b1 keep slots in ours).
+// Two inlines of the same body can't split like that in the IR CSE, so one of the two evaluations had other trees:
+// b0 = u * ((1-s)*(1-s)) and (3*s)*u with this function's u, the rest with (1.0f - s). An inline helper that takes
+// u, with b0 = (1.0f - t) * (1.0f - t) * u and b1 = 3.0f * t * u * (1.0f - t) (or * u), for either the pos or the
+// cur call, gives every instruction and the frame but next's fmr; with an inline local u instead it gives 53 and the
+// frame is 8 bytes too big, and in GetCubicBezier itself it breaks modes 1, 12, 16 and 17. No developer writes
+// that body (a fakematch, in the ledger); look for a plausible source with the same trees.
+// next: the original computes it straight into f1, a later web of a variable used earlier: `waveY = t + ...` for
+// next matches on top of the helper (180 alone), but would need a generic name for waveY.
 // TODO: t is clamped to at most 1 - 1 / (30 * segDurationSecs0), so the t >= 1.0f branch can only run with a
 // negative segDurationSecs0 (Mode16 tests s > 0.999999f instead): a possible game bug.
 void UpdateCameraMode13(void) {
