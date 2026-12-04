@@ -133,6 +133,11 @@ void* LoadSndFile(char* name, u32* outSize, s32 useCurrHeap) {
 // an initialized declaration and `if (outSize)` don't give it. 1080's version (8002F2E0) takes an extra
 // DVDFileInfo* first, so it doesn't settle it. The body as a static inline called by LoadSndFileAsync, with the
 // same parameters or with the DVDFileInfo* first like 1080's, is far off (104 lines).
+// Codegen emits the parameter copies in order in the entry block, so the original's late copy is a body
+// assignment into a variable made after the locals. The inliner makes an argument temp only for a written or
+// address-taken parameter, or an argument that is an address-taken local. No change: mwcc_whatif (no reversal
+// closer), `const char*` in FindSndFileOffset, `char name[]`, `register`, a `(char*)` cast; the copy as a local
+// of FindSndFileOffset: 7 or 15.
 void* LoadSndFileAsync(char* name, u32* outSize, s32 useCurrHeap, DVDCallback callback, s32 prio) {
     u32 size;
     void* buf;
