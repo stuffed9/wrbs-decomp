@@ -271,7 +271,349 @@ VARIANTS = {'count_ternary': [('    if (JetSkis[0].dolphinMode == 1) {\n'
                              '    if (JetSkis[0].anim != FALLEN) {\n'
                              '        first = 10;\n'
                              '        for (i = 0; i < 10; i++) {\n'
-                             '            GXLoadPosMtxImm(Player1JetSkiReflectionPartMtxs[i], GXPosMtxIds[i]);')]}
+                             '            GXLoadPosMtxImm(Player1JetSkiReflectionPartMtxs[i], GXPosMtxIds[i]);')],
+ 'inl obj mtx both': [('void RenderP1JetSkiShadowTexture(void) {\n',
+                       'static inline void DrawReflectionObject(GeomStruct* obj, Mtx mtx) {\n'
+                       '    s32 i;\n'
+                       '    for (i = 0; i < obj->numSubMeshes; i++) {\n'
+                       '        SetSubMeshVtxDescFmtAndArrays(obj, i);\n'
+                       '        SetMaterialTextures(obj->subMeshes[i].materialIdx, 0);\n'
+                       '        if (JetSkiLodPerWindow[0][0] % 4 != 2) {\n'
+                       '            LoadWaterClipTexMtxs(mtx);\n'
+                       '            AddWaterClipTevStages(1, 1, 1);\n'
+                       '        }\n'
+                       '        GXCallDisplayList(obj->subMeshes[i].dl->data, obj->subMeshes[i].dl->size);\n'
+                       '    }\n'
+                       '}\n'
+                       '\n'
+                       'void RenderP1JetSkiShadowTexture(void) {\n'),
+                      ('        obj = (GeomStruct*)scene->objectPtrArray[first];\n'
+                       '        for (i = 0; i < obj->numSubMeshes; i++) {\n'
+                       '            SetSubMeshVtxDescFmtAndArrays(obj, i);\n'
+                       '            SetMaterialTextures(obj->subMeshes[i].materialIdx, 0);\n'
+                       '            if (JetSkiLodPerWindow[0][0] % 4 != 2) {\n'
+                       '                LoadWaterClipTexMtxs(sJetSkiViewPosMtx[first]);\n'
+                       '                AddWaterClipTevStages(1, 1, 1);\n'
+                       '            }\n'
+                       '            GXCallDisplayList(obj->subMeshes[i].dl->data, obj->subMeshes[i].dl->size);\n'
+                       '        }\n',
+                       '        DrawReflectionObject((GeomStruct*)scene->objectPtrArray[first], '
+                       'sJetSkiViewPosMtx[first]);\n'),
+                      ('            obj = (GeomStruct*)scene->objectPtrArray[i];\n'
+                       '            for (j = 0; j < obj->numSubMeshes; j++) {\n'
+                       '                SetSubMeshVtxDescFmtAndArrays(obj, j);\n'
+                       '                SetMaterialTextures(obj->subMeshes[j].materialIdx, 0);\n'
+                       '                if (JetSkiLodPerWindow[0][0] % 4 != 2) {\n'
+                       '                    LoadWaterClipTexMtxs(sJetSkiViewPosMtx[i]);\n'
+                       '                    AddWaterClipTevStages(1, 1, 1);\n'
+                       '                }\n'
+                       '                GXCallDisplayList(obj->subMeshes[j].dl->data, obj->subMeshes[j].dl->size);\n'
+                       '            }\n',
+                       '            DrawReflectionObject((GeomStruct*)scene->objectPtrArray[i], '
+                       'sJetSkiViewPosMtx[i]);\n')],
+ 'inl obj mtx 4': [('void RenderP1JetSkiShadowTexture(void) {\n',
+                    'static inline void DrawReflectionObject(GeomStruct* obj, Mtx mtx) {\n'
+                    '    s32 i;\n'
+                    '    for (i = 0; i < obj->numSubMeshes; i++) {\n'
+                    '        SetSubMeshVtxDescFmtAndArrays(obj, i);\n'
+                    '        SetMaterialTextures(obj->subMeshes[i].materialIdx, 0);\n'
+                    '        if (JetSkiLodPerWindow[0][0] % 4 != 2) {\n'
+                    '            LoadWaterClipTexMtxs(mtx);\n'
+                    '            AddWaterClipTevStages(1, 1, 1);\n'
+                    '        }\n'
+                    '        GXCallDisplayList(obj->subMeshes[i].dl->data, obj->subMeshes[i].dl->size);\n'
+                    '    }\n'
+                    '}\n'
+                    '\n'
+                    'void RenderP1JetSkiShadowTexture(void) {\n'),
+                   ('        obj = (GeomStruct*)scene->objectPtrArray[first];\n'
+                    '        for (i = 0; i < obj->numSubMeshes; i++) {\n'
+                    '            SetSubMeshVtxDescFmtAndArrays(obj, i);\n'
+                    '            SetMaterialTextures(obj->subMeshes[i].materialIdx, 0);\n'
+                    '            if (JetSkiLodPerWindow[0][0] % 4 != 2) {\n'
+                    '                LoadWaterClipTexMtxs(sJetSkiViewPosMtx[first]);\n'
+                    '                AddWaterClipTevStages(1, 1, 1);\n'
+                    '            }\n'
+                    '            GXCallDisplayList(obj->subMeshes[i].dl->data, obj->subMeshes[i].dl->size);\n'
+                    '        }\n',
+                    '        DrawReflectionObject((GeomStruct*)scene->objectPtrArray[first], '
+                    'sJetSkiViewPosMtx[first]);\n')],
+ 'inl obj idx both': [('void RenderP1JetSkiShadowTexture(void) {\n',
+                       'static inline void DrawReflectionObject(GeomStruct* obj, s32 idx) {\n'
+                       '    s32 i;\n'
+                       '    for (i = 0; i < obj->numSubMeshes; i++) {\n'
+                       '        SetSubMeshVtxDescFmtAndArrays(obj, i);\n'
+                       '        SetMaterialTextures(obj->subMeshes[i].materialIdx, 0);\n'
+                       '        if (JetSkiLodPerWindow[0][0] % 4 != 2) {\n'
+                       '            LoadWaterClipTexMtxs(sJetSkiViewPosMtx[idx]);\n'
+                       '            AddWaterClipTevStages(1, 1, 1);\n'
+                       '        }\n'
+                       '        GXCallDisplayList(obj->subMeshes[i].dl->data, obj->subMeshes[i].dl->size);\n'
+                       '    }\n'
+                       '}\n'
+                       '\n'
+                       'void RenderP1JetSkiShadowTexture(void) {\n'),
+                      ('        obj = (GeomStruct*)scene->objectPtrArray[first];\n'
+                       '        for (i = 0; i < obj->numSubMeshes; i++) {\n'
+                       '            SetSubMeshVtxDescFmtAndArrays(obj, i);\n'
+                       '            SetMaterialTextures(obj->subMeshes[i].materialIdx, 0);\n'
+                       '            if (JetSkiLodPerWindow[0][0] % 4 != 2) {\n'
+                       '                LoadWaterClipTexMtxs(sJetSkiViewPosMtx[first]);\n'
+                       '                AddWaterClipTevStages(1, 1, 1);\n'
+                       '            }\n'
+                       '            GXCallDisplayList(obj->subMeshes[i].dl->data, obj->subMeshes[i].dl->size);\n'
+                       '        }\n',
+                       '        DrawReflectionObject((GeomStruct*)scene->objectPtrArray[first], first);\n'),
+                      ('            obj = (GeomStruct*)scene->objectPtrArray[i];\n'
+                       '            for (j = 0; j < obj->numSubMeshes; j++) {\n'
+                       '                SetSubMeshVtxDescFmtAndArrays(obj, j);\n'
+                       '                SetMaterialTextures(obj->subMeshes[j].materialIdx, 0);\n'
+                       '                if (JetSkiLodPerWindow[0][0] % 4 != 2) {\n'
+                       '                    LoadWaterClipTexMtxs(sJetSkiViewPosMtx[i]);\n'
+                       '                    AddWaterClipTevStages(1, 1, 1);\n'
+                       '                }\n'
+                       '                GXCallDisplayList(obj->subMeshes[j].dl->data, obj->subMeshes[j].dl->size);\n'
+                       '            }\n',
+                       '            DrawReflectionObject((GeomStruct*)scene->objectPtrArray[i], i);\n')],
+ 'inl scene idx both': [('void RenderP1JetSkiShadowTexture(void) {\n',
+                         'static inline void DrawReflectionObject(Scene* scene, s32 idx) {\n'
+                         '    GeomStruct* obj = (GeomStruct*)scene->objectPtrArray[idx];\n'
+                         '    s32 i;\n'
+                         '    for (i = 0; i < obj->numSubMeshes; i++) {\n'
+                         '        SetSubMeshVtxDescFmtAndArrays(obj, i);\n'
+                         '        SetMaterialTextures(obj->subMeshes[i].materialIdx, 0);\n'
+                         '        if (JetSkiLodPerWindow[0][0] % 4 != 2) {\n'
+                         '            LoadWaterClipTexMtxs(sJetSkiViewPosMtx[idx]);\n'
+                         '            AddWaterClipTevStages(1, 1, 1);\n'
+                         '        }\n'
+                         '        GXCallDisplayList(obj->subMeshes[i].dl->data, obj->subMeshes[i].dl->size);\n'
+                         '    }\n'
+                         '}\n'
+                         '\n'
+                         'void RenderP1JetSkiShadowTexture(void) {\n'),
+                        ('        obj = (GeomStruct*)scene->objectPtrArray[first];\n'
+                         '        for (i = 0; i < obj->numSubMeshes; i++) {\n'
+                         '            SetSubMeshVtxDescFmtAndArrays(obj, i);\n'
+                         '            SetMaterialTextures(obj->subMeshes[i].materialIdx, 0);\n'
+                         '            if (JetSkiLodPerWindow[0][0] % 4 != 2) {\n'
+                         '                LoadWaterClipTexMtxs(sJetSkiViewPosMtx[first]);\n'
+                         '                AddWaterClipTevStages(1, 1, 1);\n'
+                         '            }\n'
+                         '            GXCallDisplayList(obj->subMeshes[i].dl->data, obj->subMeshes[i].dl->size);\n'
+                         '        }\n',
+                         '        DrawReflectionObject(scene, first);\n'),
+                        ('            obj = (GeomStruct*)scene->objectPtrArray[i];\n'
+                         '            for (j = 0; j < obj->numSubMeshes; j++) {\n'
+                         '                SetSubMeshVtxDescFmtAndArrays(obj, j);\n'
+                         '                SetMaterialTextures(obj->subMeshes[j].materialIdx, 0);\n'
+                         '                if (JetSkiLodPerWindow[0][0] % 4 != 2) {\n'
+                         '                    LoadWaterClipTexMtxs(sJetSkiViewPosMtx[i]);\n'
+                         '                    AddWaterClipTevStages(1, 1, 1);\n'
+                         '                }\n'
+                         '                GXCallDisplayList(obj->subMeshes[j].dl->data, obj->subMeshes[j].dl->size);\n'
+                         '            }\n',
+                         '            DrawReflectionObject(scene, i);\n')],
+ 'inl sub both': [('void RenderP1JetSkiShadowTexture(void) {\n',
+                   'static inline void DrawReflectionSubMesh(GeomStruct* obj, s32 i, s32 idx) {\n'
+                   '    SetSubMeshVtxDescFmtAndArrays(obj, i);\n'
+                   '    SetMaterialTextures(obj->subMeshes[i].materialIdx, 0);\n'
+                   '    if (JetSkiLodPerWindow[0][0] % 4 != 2) {\n'
+                   '        LoadWaterClipTexMtxs(sJetSkiViewPosMtx[idx]);\n'
+                   '        AddWaterClipTevStages(1, 1, 1);\n'
+                   '    }\n'
+                   '    GXCallDisplayList(obj->subMeshes[i].dl->data, obj->subMeshes[i].dl->size);\n'
+                   '}\n'
+                   '\n'
+                   'void RenderP1JetSkiShadowTexture(void) {\n'),
+                  ('        obj = (GeomStruct*)scene->objectPtrArray[first];\n'
+                   '        for (i = 0; i < obj->numSubMeshes; i++) {\n'
+                   '            SetSubMeshVtxDescFmtAndArrays(obj, i);\n'
+                   '            SetMaterialTextures(obj->subMeshes[i].materialIdx, 0);\n'
+                   '            if (JetSkiLodPerWindow[0][0] % 4 != 2) {\n'
+                   '                LoadWaterClipTexMtxs(sJetSkiViewPosMtx[first]);\n'
+                   '                AddWaterClipTevStages(1, 1, 1);\n'
+                   '            }\n'
+                   '            GXCallDisplayList(obj->subMeshes[i].dl->data, obj->subMeshes[i].dl->size);\n'
+                   '        }\n',
+                   '        obj = (GeomStruct*)scene->objectPtrArray[first];\n'
+                   '                for (i = 0; i < obj->numSubMeshes; i++) {\n'
+                   '            DrawReflectionSubMesh(obj, i, first);\n'
+                   '        }\n'),
+                  ('            obj = (GeomStruct*)scene->objectPtrArray[i];\n'
+                   '            for (j = 0; j < obj->numSubMeshes; j++) {\n'
+                   '                SetSubMeshVtxDescFmtAndArrays(obj, j);\n'
+                   '                SetMaterialTextures(obj->subMeshes[j].materialIdx, 0);\n'
+                   '                if (JetSkiLodPerWindow[0][0] % 4 != 2) {\n'
+                   '                    LoadWaterClipTexMtxs(sJetSkiViewPosMtx[i]);\n'
+                   '                    AddWaterClipTevStages(1, 1, 1);\n'
+                   '                }\n'
+                   '                GXCallDisplayList(obj->subMeshes[j].dl->data, obj->subMeshes[j].dl->size);\n'
+                   '            }\n',
+                   '            obj = (GeomStruct*)scene->objectPtrArray[i];\n'
+                   '                        for (j = 0; j < obj->numSubMeshes; j++) {\n'
+                   '                DrawReflectionSubMesh(obj, j, i);\n'
+                   '            }\n')],
+ 'inl clip both': [('void RenderP1JetSkiShadowTexture(void) {\n',
+                    'static inline void SetupWaterClip(Mtx mtx) {\n'
+                    '    if (JetSkiLodPerWindow[0][0] % 4 != 2) {\n'
+                    '        LoadWaterClipTexMtxs(mtx);\n'
+                    '        AddWaterClipTevStages(1, 1, 1);\n'
+                    '    }\n'
+                    '}\n'
+                    '\n'
+                    'void RenderP1JetSkiShadowTexture(void) {\n'),
+                   ('        obj = (GeomStruct*)scene->objectPtrArray[first];\n'
+                    '        for (i = 0; i < obj->numSubMeshes; i++) {\n'
+                    '            SetSubMeshVtxDescFmtAndArrays(obj, i);\n'
+                    '            SetMaterialTextures(obj->subMeshes[i].materialIdx, 0);\n'
+                    '            if (JetSkiLodPerWindow[0][0] % 4 != 2) {\n'
+                    '                LoadWaterClipTexMtxs(sJetSkiViewPosMtx[first]);\n'
+                    '                AddWaterClipTevStages(1, 1, 1);\n'
+                    '            }\n'
+                    '            GXCallDisplayList(obj->subMeshes[i].dl->data, obj->subMeshes[i].dl->size);\n'
+                    '        }\n',
+                    '        obj = (GeomStruct*)scene->objectPtrArray[first];\n'
+                    '        for (i = 0; i < obj->numSubMeshes; i++) {\n'
+                    '            SetSubMeshVtxDescFmtAndArrays(obj, i);\n'
+                    '            SetMaterialTextures(obj->subMeshes[i].materialIdx, 0);\n'
+                    '            SetupWaterClip(sJetSkiViewPosMtx[first]);\n'
+                    '            GXCallDisplayList(obj->subMeshes[i].dl->data, obj->subMeshes[i].dl->size);\n'
+                    '        }\n'),
+                   ('            obj = (GeomStruct*)scene->objectPtrArray[i];\n'
+                    '            for (j = 0; j < obj->numSubMeshes; j++) {\n'
+                    '                SetSubMeshVtxDescFmtAndArrays(obj, j);\n'
+                    '                SetMaterialTextures(obj->subMeshes[j].materialIdx, 0);\n'
+                    '                if (JetSkiLodPerWindow[0][0] % 4 != 2) {\n'
+                    '                    LoadWaterClipTexMtxs(sJetSkiViewPosMtx[i]);\n'
+                    '                    AddWaterClipTevStages(1, 1, 1);\n'
+                    '                }\n'
+                    '                GXCallDisplayList(obj->subMeshes[j].dl->data, obj->subMeshes[j].dl->size);\n'
+                    '            }\n',
+                    '            obj = (GeomStruct*)scene->objectPtrArray[i];\n'
+                    '            for (j = 0; j < obj->numSubMeshes; j++) {\n'
+                    '                SetSubMeshVtxDescFmtAndArrays(obj, j);\n'
+                    '                SetMaterialTextures(obj->subMeshes[j].materialIdx, 0);\n'
+                    '                SetupWaterClip(sJetSkiViewPosMtx[i]);\n'
+                    '                GXCallDisplayList(obj->subMeshes[j].dl->data, obj->subMeshes[j].dl->size);\n'
+                    '            }\n')],
+ 'count in i, j inner': [('    for (; first < count; first++) {\n'
+                          '        obj = (GeomStruct*)scene->objectPtrArray[first];\n'
+                          '        for (i = 0; i < obj->numSubMeshes; i++) {\n'
+                          '            SetSubMeshVtxDescFmtAndArrays(obj, i);\n'
+                          '            SetMaterialTextures(obj->subMeshes[i].materialIdx, 0);\n',
+                          '    for (; first < count; first++) {\n'
+                          '        obj = (GeomStruct*)scene->objectPtrArray[first];\n'
+                          '        for (j = 0; j < obj->numSubMeshes; j++) {\n'
+                          '            SetSubMeshVtxDescFmtAndArrays(obj, j);\n'
+                          '            SetMaterialTextures(obj->subMeshes[j].materialIdx, 0);\n'),
+                         ('            GXCallDisplayList(obj->subMeshes[i].dl->data, obj->subMeshes[i].dl->size);\n'
+                          '        }\n'
+                          '    }\n',
+                          '            GXCallDisplayList(obj->subMeshes[j].dl->data, obj->subMeshes[j].dl->size);\n'
+                          '        }\n'
+                          '    }\n'),
+                         ('    if (JetSkis[0].dolphinMode == 1) {\n'
+                          '        count = scene->numObjects - 3;\n'
+                          '    } else {\n'
+                          '        count = scene->numObjects;\n'
+                          '    }\n',
+                          '    if (JetSkis[0].dolphinMode == 1) {\n'
+                          '        i = scene->numObjects - 3;\n'
+                          '    } else {\n'
+                          '        i = scene->numObjects;\n'
+                          '    }\n'),
+                         ('    for (; first < count; first++) {', '    for (; first < i; first++) {'),
+                         ('    s32 count;\n', '')],
+ 'count in i, j inner, mtx loop j': [('    for (; first < count; first++) {\n'
+                                      '        obj = (GeomStruct*)scene->objectPtrArray[first];\n'
+                                      '        for (i = 0; i < obj->numSubMeshes; i++) {\n'
+                                      '            SetSubMeshVtxDescFmtAndArrays(obj, i);\n'
+                                      '            SetMaterialTextures(obj->subMeshes[i].materialIdx, 0);\n',
+                                      '    for (; first < count; first++) {\n'
+                                      '        obj = (GeomStruct*)scene->objectPtrArray[first];\n'
+                                      '        for (j = 0; j < obj->numSubMeshes; j++) {\n'
+                                      '            SetSubMeshVtxDescFmtAndArrays(obj, j);\n'
+                                      '            SetMaterialTextures(obj->subMeshes[j].materialIdx, 0);\n'),
+                                     ('            GXCallDisplayList(obj->subMeshes[i].dl->data, '
+                                      'obj->subMeshes[i].dl->size);\n'
+                                      '        }\n'
+                                      '    }\n',
+                                      '            GXCallDisplayList(obj->subMeshes[j].dl->data, '
+                                      'obj->subMeshes[j].dl->size);\n'
+                                      '        }\n'
+                                      '    }\n'),
+                                     ('    if (JetSkis[0].dolphinMode == 1) {\n'
+                                      '        count = scene->numObjects - 3;\n'
+                                      '    } else {\n'
+                                      '        count = scene->numObjects;\n'
+                                      '    }\n',
+                                      '    if (JetSkis[0].dolphinMode == 1) {\n'
+                                      '        i = scene->numObjects - 3;\n'
+                                      '    } else {\n'
+                                      '        i = scene->numObjects;\n'
+                                      '    }\n'),
+                                     ('    for (; first < count; first++) {', '    for (; first < i; first++) {'),
+                                     ('    s32 count;\n', ''),
+                                     ('    for (i = first; i < 20; i++) {\n'
+                                      '        GXLoadPosMtxImm(Player1JetSkiReflectionPartMtxs[i], GXPosMtxIds[i % '
+                                      '10]);',
+                                      '    for (j = first; j < 20; j++) {\n'
+                                      '        GXLoadPosMtxImm(Player1JetSkiReflectionPartMtxs[j], GXPosMtxIds[j % '
+                                      '10]);')],
+ 'mtx loop uses count': [('    for (i = first; i < 20; i++) {\n'
+                          '        GXLoadPosMtxImm(Player1JetSkiReflectionPartMtxs[i], GXPosMtxIds[i % 10]);',
+                          '    for (count = first; count < 20; count++) {\n'
+                          '        GXLoadPosMtxImm(Player1JetSkiReflectionPartMtxs[count], GXPosMtxIds[count % 10]);')],
+ 'inner loop4 uses count? no; mtx loop count + count in i j inner': [('    for (; first < count; first++) {\n'
+                                                                      '        obj = '
+                                                                      '(GeomStruct*)scene->objectPtrArray[first];\n'
+                                                                      '        for (i = 0; i < obj->numSubMeshes; i++) '
+                                                                      '{\n'
+                                                                      '            SetSubMeshVtxDescFmtAndArrays(obj, '
+                                                                      'i);\n'
+                                                                      '            '
+                                                                      'SetMaterialTextures(obj->subMeshes[i].materialIdx, '
+                                                                      '0);\n',
+                                                                      '    for (; first < count; first++) {\n'
+                                                                      '        obj = '
+                                                                      '(GeomStruct*)scene->objectPtrArray[first];\n'
+                                                                      '        for (j = 0; j < obj->numSubMeshes; j++) '
+                                                                      '{\n'
+                                                                      '            SetSubMeshVtxDescFmtAndArrays(obj, '
+                                                                      'j);\n'
+                                                                      '            '
+                                                                      'SetMaterialTextures(obj->subMeshes[j].materialIdx, '
+                                                                      '0);\n'),
+                                                                     ('            '
+                                                                      'GXCallDisplayList(obj->subMeshes[i].dl->data, '
+                                                                      'obj->subMeshes[i].dl->size);\n'
+                                                                      '        }\n'
+                                                                      '    }\n',
+                                                                      '            '
+                                                                      'GXCallDisplayList(obj->subMeshes[j].dl->data, '
+                                                                      'obj->subMeshes[j].dl->size);\n'
+                                                                      '        }\n'
+                                                                      '    }\n'),
+                                                                     ('    if (JetSkis[0].dolphinMode == 1) {\n'
+                                                                      '        count = scene->numObjects - 3;\n'
+                                                                      '    } else {\n'
+                                                                      '        count = scene->numObjects;\n'
+                                                                      '    }\n',
+                                                                      '    if (JetSkis[0].dolphinMode == 1) {\n'
+                                                                      '        i = scene->numObjects - 3;\n'
+                                                                      '    } else {\n'
+                                                                      '        i = scene->numObjects;\n'
+                                                                      '    }\n'),
+                                                                     ('    for (; first < count; first++) {',
+                                                                      '    for (; first < i; first++) {'),
+                                                                     ('    for (i = first; i < 20; i++) {\n'
+                                                                      '        '
+                                                                      'GXLoadPosMtxImm(Player1JetSkiReflectionPartMtxs[i], '
+                                                                      'GXPosMtxIds[i % 10]);',
+                                                                      '    for (count = first; count < 20; count++) {\n'
+                                                                      '        '
+                                                                      'GXLoadPosMtxImm(Player1JetSkiReflectionPartMtxs[count], '
+                                                                      'GXPosMtxIds[count % 10]);')]}
 
 TRIED = {'count_ternary': "2026-12-04: 26/0 against the source's 10/0; seeded from an earlier agent's scratch file",
  'count_u16': "2026-12-04: 27/1 against the source's 10/0; seeded from an earlier agent's scratch file",
@@ -296,4 +638,14 @@ TRIED = {'count_ternary': "2026-12-04: 26/0 against the source's 10/0; seeded fr
  'first ternary': "2026-12-04: 25/2 against the source's 10/0; seeded from an earlier agent's scratch file",
  'first inv': "2026-12-04: 13/3 against the source's 10/0; seeded from an earlier agent's scratch file",
  'both ternary': "2026-12-04: 27/2 against the source's 10/0; seeded from an earlier agent's scratch file",
- 'first in else of loops': "2026-12-04: 67/30 against the source's 10/0; seeded from an earlier agent's scratch file"}
+ 'first in else of loops': "2026-12-04: 67/30 against the source's 10/0; seeded from an earlier agent's scratch file",
+ 'inl obj mtx both': "2026-12-04: 95/36 against the source's 10/0",
+ 'inl obj mtx 4': "2026-12-04: 24/0 against the source's 10/0",
+ 'inl obj idx both': "2026-12-04: 95/36 against the source's 10/0",
+ 'inl scene idx both': "2026-12-04: 95/36 against the source's 10/0",
+ 'inl sub both': "2026-12-04: 10/0 against the source's 10/0",
+ 'inl clip both': "2026-12-04: 10/0 against the source's 10/0",
+ 'count in i, j inner': "2026-12-04: 26/0 against the source's 10/0",
+ 'count in i, j inner, mtx loop j': "2026-12-04: 19/0 against the source's 10/0",
+ 'mtx loop uses count': "2026-12-04: 28/0 against the source's 10/0",
+ 'inner loop4 uses count? no; mtx loop count + count in i j inner': "2026-12-04: 19/0 against the source's 10/0"}

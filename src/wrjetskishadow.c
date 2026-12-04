@@ -93,6 +93,10 @@ void FreeJetSkiShadow(void) {
 // the counter numbered next to obj plus one more neighbour for it or for first, which no spelling found gives.
 // Also tried: block-scope declarations (obj, the inner counter or count in the loop or if blocks), first as a
 // ternary, either if/else inverted, JetSkiLodPerWindow as [4][8] like wave.c (no change).
+// Also tried: static inlines for the water clip block or one submesh (same code), for one object's submesh loop
+// (10 to 24 in the last loop alone, 95 in both), count kept in i with j as the last inner counter, the matrix loop
+// counting in j or in count (19 to 28), and 15 more minutes of permuter. mwcc_explain's annealing with link edits
+// (seed 7) needs the counter numbered just after obj and also live beside the second loop's outer counter.
 void RenderP1JetSkiShadowTexture(void) {
     Mtx mv;
     Mtx44 proj;
