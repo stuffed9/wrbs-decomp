@@ -1,12 +1,12 @@
 ---
 name: decomp-parallel
-description: Run several decompilation agents at once, one per git worktree (wrbs-decomp-wt1..wtN), taking the queue in its order (fewest attempts first), each on a cause shared by several queued functions, a large function or a batch from one unit; rebase their branches onto main as they finish and record the queue at the end.
+description: Run several decompilation agents at once, one per git worktree (wrbs-decomp-wt1..wtN), taking the queue in its order (fewest attempts first), each on a cause shared by several queued functions, a large function or a batch from one unit; rebase their branches onto main as they finish record the queue at the end, and summarize the session with links.
 disable-model-invocation: true
 ---
 
 # Parallel decompilation in worktrees
 
-You are the coordinator: you pick the work, start one agent per worktree, rebase each branch onto main and fast-forward when its agent reports, and update `decompilation_queue.md` once at the end.
+You are the coordinator: you pick the work, start one agent per worktree, rebase each branch onto main and fast-forward when its agent reports, update `decompilation_queue.md` once at the end, and give the user a summary of the session.
 The agents decompile; they never touch the queue.
 
 Arguments: the number of agents (default: every free worktree), and the model and effort if the user names them.
@@ -85,7 +85,7 @@ Practical tips from earlier agents:
 Rules:
 - Do NOT update `decompilation_queue.md` and do NOT run `tools/decomp_queue.py record/refresh`. The coordinator updates the queue after merging.
 - When finished, make sure the full build passes and nothing that matched before regresses, then commit your work on `wt/<name>` (commit message ending with `Co-Authored-By: Claude <yourname> <noreply@anthropic.com>`). Don't merge, push, or switch branches.
-- Report as the `decompile` skill's "End of turn" says, and add the commit hash and, for every function you tried, its status as one of matched / improved / stuck / data-blocked with a one-line note of the kind the queue's `note` column uses (e.g. "registers only"): the coordinator records the queue from these. <report addition>
+- Report as the `decompile` skill's "End of turn" says, and add the commit hash and, for every function you tried, its status as one of matched / improved / stuck / data-blocked with a one-line note of the kind the queue's `note` column uses (e.g. "registers only"): the coordinator records the queue from these. List the hard calls apart (an ambiguous structure, an uncertain name, a change to a shared header, a spelling kept under "The count is a guide", a fakematch you left out), each with its file and line number as `path:line`. <report addition>
 ```
 
 For every agent:
@@ -132,7 +132,7 @@ When the report arrives:
    If the main tree has uncommitted changes (such as the queue file), `--ff-only` still works as long as the branch doesn't touch them.
 4. `git stash list`: an agent may have left an entry despite the tip; check what it holds and tell the user, don't drop it without asking.
 5. Give the user the agent's report as it wrote it, then add the files changed outside its units, the rebase conflicts and how you fixed them, the stash entries, and which worktrees are free.
-6. Keep the agent's per-function results, and what it said about its cause, for step 5.
+6. Keep the agent's per-function results, its hard calls, and what it said about its cause, for steps 5 and 6.
 
 When the user asks for another agent on a free worktree, go back to step 1.3 and 2 for that one worktree (fast-forward it to the new main first).
 
@@ -147,3 +147,15 @@ After the last merge:
    A function whose count went up from a change kept under "The count is a guide" is `improved` with a note saying what it fixed; one that got worse with no idea left is `stuck`.
    When an agent says that a group's functions don't share a cause, take them out of it with `--group ""`; when it found a rule that applies to other queued functions, add those to the group and set them `open` with `--no-attempt`.
 3. `tools/decomp_queue.py refresh` once more, then commit `decompilation_queue.md` alone: `Queue session: <k> agents in parallel worktrees`, listing the groups, causes, large functions and batches and the counts of matched, improved and stuck.
+
+## 6. Summarize the session for the user
+
+End the session with a summary message that has:
+
+1. **The tally**: the counts of matched, improved, stuck and data-blocked functions, then a table of every function tried, with its status, the agent's one-line note, and a link to the function.
+2. **The hard calls**: every hard call that the agents (and you) reported, one per item, with what was decided or left open and a link to the line it is about.
+3. **Other things worth the user's attention**, each with a link: the files changed outside the agents' units, the rebase conflicts and how you fixed them, the rules recorded or ruled out in `docs/matching/`, the causes confirmed or split, the functions found for other groups, possible game bugs added to `../docs/maybe bugs.md`, and stash entries left behind.
+
+Every file, function or line you name gets a markdown link relative to the workspace root, with the line number when there is one: `[waveBG.c:2319](src/waveBG.c#L2319)`.
+Take the line numbers from `main` after the last merge, not from the agents' reports: a rebase or a later merge moves the lines, so look each one up again (`git grep -n` for the function or the `TODO`).
+
