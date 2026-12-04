@@ -2308,11 +2308,14 @@ void WaveBGDrawVariantB(void) {
 // Tried: s32 parameters, a SplashParticle* parameter, an s16 timer local or a continue (worse or no change); an s32
 // timer local gains one masked line but leaves the extsh. The `li r0, 0` is not a local zero, nor an inline's
 // zero argument or local: the IR folds all three, and they give extsh. for the test too (95 and 301 in try_variants).
-// Leads (2026-12, not kept, they invent code): a zero is left unfolded only when it is read in a loop deeper than its
-// assignment. `if (timer >= 0) { for (k = 0; k < 1; k++) { if (timer > duration || timer + k < 0) continue; ...`
-// gives the cmpwi, the `li r0, 0` in the duration test's block and the add. (19 masked).
-// A dead `k = 0;` before the loop, tested as `&& timer + k >= 0`, in place of PAD_STACK gives 23 masked, 5 with
-// registers masked.
+// Leads (2026-12, not kept, they invent code): the zero survives only as a variable that the IR can't fold: copy
+// propagation skips a read in a loop deeper than the assignment (IroPropagate.c), and constant propagation folds any
+// variable with one reaching definition, so a `k = 0;` before the loop or a reused j folds (and gives extsh.).
+// A one-trip loop's counter has a second definition through the back edge until the loop is removed:
+// `if (WaveBGParticles[i].timer >= 0) for (k = 0; k < 1; k++) { if (timer > duration || timer + k < 0) continue;`
+// keeping PAD_STACK(4) gives the whole structure (cmpwi, li r0, 0, add.): 22 masked, 2 with registers masked; left are
+// the add.'s operand order and timer/duration in r8/r9 swapped (rewrite_search and declaration orders: no fix).
+// A k loop around the whole test (`for (k...) if (timer >= 0 && ... && timer + k >= 0)`) gives 24 masked, 5.
 void WaveBGDrawVariantC(void) {
     Mtx scale;
     Mtx rot;
