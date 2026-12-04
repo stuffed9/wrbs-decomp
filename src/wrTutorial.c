@@ -1753,15 +1753,23 @@ void DrawTexturedQuad(SpriteDrawEntry* sprite) {
 
 // TODO: 11 masked wrong lines (13 without `alpha`): registers, and ours has lbzu where the original has
 // `addi r4, r9, 0x17; lbz r3, 0x17(r9)`. The addi of the stores' address is evidence for a pointer like `alpha`
-// (addressing.md); the IR folds `*alpha` in the load back to `sprite->color.a`, so the reads score the same.
-// Our scheduler issues the lbz first (critical path), `sprite` dies there and `alpha` takes its register, so the
-// peephole makes the lbzu; reversed, the code matches but `sprite`/`alpha` are r4/r9 where the original has r9/r4.
-// The original also numbers the hint's x load before the index's mulli (x in r4, index in r3).
-// Tried: a static inline fade helper taking `u8*` (folded back), the pointer declared first, at the top, in the
-// block or set before the stores or before the test, `*alpha` in the test and `+=`, a value local without the
+// (addressing.md). How the original got its order (refs/mwcc): the IR did not propagate `alpha` into the load, so
+// the scheduler saw `addi alpha; lbz 0(alpha)` (dependent, addi first), and after colouring the peephole's
+// fold_addi_or_mr_reaching_def rewrote `lbz r3, 0(r4)` to `lbz r3, 0x17(r9)` (r4 still live), keeping the addi and
+// the order (an in-place edit doesn't reschedule the block). Ours propagates `alpha` (it is read once in its block:
+// mwcc_whatif exprprop on line `s32 a = *alpha + 16`), so lbz goes first by height and then becomes lbzu.
+// Reversing that exprprop alone gives `lbzu` again, because `sprite` and `alpha` then share r4: the original also
+// numbers the hint's x load before the index's mulli (x in r4, index in r3), which pushes `sprite` to r9.
+// No source found that keeps `alpha` unpropagated: a second read in the block (`*alpha = *alpha + 16` reloads),
+// an unreferenced label between def and read (removed), `(void)alpha`, a nested assignment, an inline accessor
+// returning `&sprite->color.a`, an inline fade taking `(u8*, step)` (propagates into the stores too).
+// Tried before: a static inline fade helper taking `u8*` (folded back), the pointer declared first, at the top, in
+// the block or set before the stores or before the test, `*alpha` in the test and `+=`, a value local without the
 // pointer, a ternary, a `GXColor*` local, `sprite`/`hint`/`frame`/`phase` declared in the inner blocks, no `sprite`
 // local, the stores through TutorialControlSprites[...] (worse), the stores in other orders, an index local,
 // reading the globals instead of `frame`/`phase`, stepping `hint`, a 3-minute permuter run and rewrite_search.
+// Also tried: an `s32`/`s16 x` local read before `sprite` (copy-propagated), inline position helpers (worse),
+// other compilers (GC/1.0, 1.1, 1.2.5n same).
 static void ShowTutorialControlHints(s32 lesson) {
     TutorialControlHint* hint;
     SpriteDrawEntry* sprite;
