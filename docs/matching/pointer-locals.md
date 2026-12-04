@@ -9,6 +9,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 
 - **`Array[i].field` lets MWCC strength-reduce the address into a pointer in a saved register with a single `addi`**; a `p = &Array[i]` or `p++` local gives an extra `mr` and other registers.
   Seen here: UpdateBreakableFragments, BuildFallingChunkMatrices and UpdateSunVisibility only matched with plain indexing; MenuItemsHighlightUpdate with `items[i].state` on a pointer parameter.
+  With no `mr`, the local can show only as other values' registers, far from where it is used: `verts = Verts[frame & 1][i]; verts[0].x = ...` swapped two hull point bases and two loop pointers elsewhere in the function, and `Verts[frame & 1][i][0].x = ...` written at each store took UpdateJetSkiGroundTracks from 129 masked wrong lines to 32.
 - **A global's address in a saved register from the prologue is usually the compiler caching it, not a local**: write `Global.field`.
   Spilled address registers (`&CourseSceneQvStruct` at `0xB4(r1)`) mean the same: writing the globals directly instead of through `qv` locals took off about 70 lines (InitCourseNST).
 - **But a global's address in a saved register for only part of a function is a pointer local used there**, and the global everywhere else.

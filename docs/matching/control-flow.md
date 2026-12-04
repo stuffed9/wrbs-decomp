@@ -19,6 +19,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **The same decrement in both arms (`cmpwi rX, 0; ble else; subi; sth; b end; else: subi; sth; ...`) is written in both arms**: `if (t > 0) { t--; } else { t--; anim = ANIM_NONE; }`.
   Seen here: `if (t-- <= 0) anim = ANIM_NONE;` gave one `subi; extsh.; sth; bgt` (BuildRegularPoseDolphinMode, 539 to 453 in `try_variants.py`).
 - **Store then re-read** (`stw; lwz; cmpwi`) means two statements: `x--; if (x == 0)`, not `if (--x == 0)`, which gives `subic.`.
+  For an `s16` global, `if (--G[i] < 0)` gives `subi; extsh.; sth` with no re-read, the same instructions as `s16 head = G[i] - 1; G[i] = head; if (head < 0)`, but the local changed the registers of the code before it (StartTrackRun inlined in UpdateJetSkiGroundTracks, 32 masked wrong lines to 25 without the local).
 - **`li rN, 1` ... `li rN, 0`, then `cmpwi rN, 0; beq`** is a condition compared with 0: `if ((x < -1.0f || x > 1.0f) != 0)` (acos), `if ((negX && !negY) != 0)` (atan2).
   A plain `if (a || b)` branches directly; `== 1` and `!!` don't give the flag, and neither does a named `int` local in atan2 (right code, wrong frame).
   A flag from a compare that is `li 1; b; li 0` is `neg = x < 0.0f ? 1 : 0;`; `neg = x < 0.0f;` gives `mfcr; srwi` instead (atan2).

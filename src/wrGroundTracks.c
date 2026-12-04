@@ -125,27 +125,24 @@ static inline u8 FadeStep(u8 fade) {
 
 // Starts a new run of points: moves the ring buffer head back by one
 static void StartTrackRun(s16 player) {
-    s16 head = JetSkiGroundTracksRunHead[player] - 1;
-
-    JetSkiGroundTracksRunHead[player] = head;
-    if (head < 0) {
+    if (--JetSkiGroundTracksRunHead[player] < 0) {
         JetSkiGroundTracksRunHead[player] = MAX_POINTS - 1;
     }
     JetSkiGroundTracksRunLen[player][JetSkiGroundTracksRunHead[player]] = 0;
 }
 
-// TODO: 129 lines, registers only but for 2 (frame and every r1 offset right). The frame was 0x10 too big with every
-// test a ternary: each inline call in an expression gets a result temp (CInline.c expand_inline_calls), unused after
-// optimization, and every local with no register gets a slot (CodeGen.c). The original has 5 such slots above sqrtf's
-// `y` and one below it. A call that is a whole `if` condition gets no temp, and b7 assigned in an `if`/`else` keeps
-// its register, so 3 ternaries (with b7 one of them) or 4 (b7 in an `if`/`else`) give the 5, with jetSki: which tests
-// are ternaries is a guess (any such set scores the same, b6 as an `if`/`else` changes every register, 258 lines).
-// No uniform spelling found: all `if`/`else` with PAD_STACK(16) gets 258 lines (2 masked). The slot below `y` is an
-// inline's expression result temp (stack-layout.md): FadeStep, or AbsF on one of the two dot products, gives it.
-// Left: test 8's flags start with `li r5, 0; addi r6, r5, 0; addi r7, r5, 0` where ours has `li r0, 0; mr; mr` (value
-// numbering shares the 0 in ours), and the registers around it. mwcc_whatif --greedy: the scheduler issuing `left`
-// before the GameStateFrameCounter load, `jetSki + rightIdx * 52` and a RunHead load computed again, and one copy
-// kept give 57 lines (5 masked); `left`/`right` from `points`, set after `verts`, or `jetSki->hullPoints + idx` don't.
+// TODO: 25 lines, registers only but for 2 (frame and every r1 offset right), all around test 8: the original has b6's
+// temp in r0, so test 8's three flags start with `li r5, 0; addi r6, r5, 0; addi r7, r5, 0` (addi can't copy r0), where
+// ours colours test 8's flags first (same simplify sweep, higher virtual registers) and gives b6 r7. No type of b5-b7 or
+// of mask, no if/ternary mix of the 8 tests (all 256 tried), b7 inside the `|` expression, and no declaration order
+// fixes it. `mask = b0 | ... | b5; mask |= b6; mask |= b7;` gives 12 lines (1 masked) but swaps the operands of the
+// last ORs and adds a clrlwi: the original is one `|` expression.
+// The frame was 0x10 too big with every test a ternary: each inline call in an expression gets a result temp
+// (CInline.c expand_inline_calls), unused after optimization, and every local with no register gets a slot (CodeGen.c).
+// The original has 5 such slots above sqrtf's `y` and one below it. A call that is a whole `if` condition gets no
+// temp, and b7 assigned in an `if`/`else` keeps its register, so 3 ternaries (with b7 one of them) or 4 (b7 in an
+// `if`/`else`) give the 5, with jetSki: which tests are ternaries is a guess. The slot below `y` is an inline's
+// expression result temp (stack-layout.md): FadeStep, or AbsF on one of the two dot products, gives it.
 // HullPointLeavesTrack takes a pointer to the index because an inline's argument that reads memory gets a temp
 // (CInline.c) and the original has none: `&points[GroundTrackHullPointIdxMaybe[1]]` as an argument kept the first
 // test's hull point in a register, where the original reads its surface type as `points + (idx * 0x34 + 0x30)`.
@@ -173,7 +170,6 @@ void UpdateJetSkiGroundTracks(void) {
     u8 source;
     s16 type;
     s16 tex;
-    Vec* verts;
     HullPoint* left;
     HullPoint* right;
     f32 dz;
@@ -303,19 +299,18 @@ void UpdateJetSkiGroundTracks(void) {
                 }
                 left = &jetSki->hullPoints[leftIdx];
                 right = &jetSki->hullPoints[rightIdx];
-                verts = JetSkiGroundTracksVerts[GameStateFrameCounter & 1][i];
-                verts[0].x = left->pos.x;
-                verts[0].y = left->pos.y;
-                verts[0].z = left->pos.z;
-                verts[0].x += left->groundNormalMaybe.x * left->groundDistMaybe;
-                verts[0].y += left->groundNormalMaybe.y * left->groundDistMaybe;
-                verts[0].z += left->groundNormalMaybe.z * left->groundDistMaybe;
-                verts[1].x = right->pos.x;
-                verts[1].y = right->pos.y;
-                verts[1].z = right->pos.z;
-                verts[1].x += right->groundNormalMaybe.x * right->groundDistMaybe;
-                verts[1].y += right->groundNormalMaybe.y * right->groundDistMaybe;
-                verts[1].z += right->groundNormalMaybe.z * right->groundDistMaybe;
+                JetSkiGroundTracksVerts[GameStateFrameCounter & 1][i][0].x = left->pos.x;
+                JetSkiGroundTracksVerts[GameStateFrameCounter & 1][i][0].y = left->pos.y;
+                JetSkiGroundTracksVerts[GameStateFrameCounter & 1][i][0].z = left->pos.z;
+                JetSkiGroundTracksVerts[GameStateFrameCounter & 1][i][0].x += left->groundNormalMaybe.x * left->groundDistMaybe;
+                JetSkiGroundTracksVerts[GameStateFrameCounter & 1][i][0].y += left->groundNormalMaybe.y * left->groundDistMaybe;
+                JetSkiGroundTracksVerts[GameStateFrameCounter & 1][i][0].z += left->groundNormalMaybe.z * left->groundDistMaybe;
+                JetSkiGroundTracksVerts[GameStateFrameCounter & 1][i][1].x = right->pos.x;
+                JetSkiGroundTracksVerts[GameStateFrameCounter & 1][i][1].y = right->pos.y;
+                JetSkiGroundTracksVerts[GameStateFrameCounter & 1][i][1].z = right->pos.z;
+                JetSkiGroundTracksVerts[GameStateFrameCounter & 1][i][1].x += right->groundNormalMaybe.x * right->groundDistMaybe;
+                JetSkiGroundTracksVerts[GameStateFrameCounter & 1][i][1].y += right->groundNormalMaybe.y * right->groundDistMaybe;
+                JetSkiGroundTracksVerts[GameStateFrameCounter & 1][i][1].z += right->groundNormalMaybe.z * right->groundDistMaybe;
                 JetSkiGroundTracksFade[i][0] = 127;
                 JetSkiGroundTracksUvColumn[i][0] = rand() % NUM_UV_COLUMNS;
             }
