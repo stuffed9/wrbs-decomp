@@ -6,6 +6,9 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 
 ## Which copies stay
 
+- **A copy of a global's base register in the middle of a block (`addi r29, r31, 0x0`), with the block's later uses of the global reading the copy and its first uses still reading the base, is a block-scope pointer local set to the global.**
+  The IR optimizer propagates the local into the reads before a loop or call, and the rest keep the local, which is a named local in its first live range, so the copy stays.
+  Seen here: `s32* header = (s32*)CardFileBuffer;` at the top of a state's block, used for the checksum, the inlined `ComputeSaveChecksum`'s argument, `DCStoreRange` and `CARDWriteAsync`, while an inline between them used `CardFileBuffer` itself (VerifyAndRepairCardSaveFile, 46 masked wrong lines to 5; the frame needed the next note in [loops.md](loops.md) too).
 - **A move between two named locals never coalesces, and neither does a move between a local in its first live range and a temp** (`SpillCode_CoalesceCopies` merges two virtual registers only when both are in the coalesce window or one is physical).
   So `mr rT, rA` in ours where the original writes straight into the value's register means the original's value was a temp there: a CSE result, a later live range, or an inline helper's parameter or local.
   Seen here: `x = xs[port] + i * 20;` before the row tests in a loop kept `addi r4, r29, 0x0` from the step by 20 into `x` (a function local, or one in a nested block), where `s32 x = xs[port] + i * 20;` as the local of an inline helper merged with the step, and the step started as a plain load of `xs[port]` (DrawMultiplayerCustomColorSwatches, 65 to 0 with `PAD_STACK(12)`).
