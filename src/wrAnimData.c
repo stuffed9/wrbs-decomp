@@ -150,6 +150,14 @@ static inline void SetJointLength(RiderJoint* joint, RiderJoint* parent, f32 len
 // nothing), skeleton assigned before jetSki, an `anims` local, a pelvis joint pointer, other float locals
 // or no t for the first distance, block-local PUSH_JOINT, SET_JOINT_LENGTH as a macro, the anim lookup and its
 // three calls as an inline helper (no change); the permuter (5 min) gave noise.
+// Replaying the colouring, skeleton has to be numbered after the temp of the anim lookup's `mulli` exactly: just
+// after the @ objects or the lookup's first temps leaves jetSki in r30.
+// `mwcc_whatif.py` (2026-12) finds only the first load's order and recomputing JetSkis@ha for skeleton's line
+// (19 wrong lines, 10 masked: an extra lis).
+// Also not it: skeleton assigned after the anim lookup (696), after the three calls or before the neck (a second
+// load, 10 masked), no skeleton local with DIMS through jetSki (228), the anim lookup written in each call, skeleton
+// as a block local, any mix of jetSki-> and JetSkis[playerId]. in the two lookups, i or playerId reused for it;
+// for the first load, `-position.x + pelvis.x`, `-(position.x - pelvis.x)`, JetSkis[playerId] in either operand.
 void BuildFallenPose(s32 playerId, PoseSlot* slot) {
     AnimData* anim;
     JetSki* jetSki;
