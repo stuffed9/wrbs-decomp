@@ -134,6 +134,8 @@ static GXColor SunFlareColors[7] = {
 };
 
 // Globals are laid out in reverse declaration order.
+// TODO: unknown, unused. The original's .sbss has 8 more bytes after WeatherBinARAMAddr, and no code references them.
+u32 lbl_80691BE0[2];
 s32 WeatherBinARAMAddr;
 WeatherParams* CurWeatherParams;
 ParticleSystem* WeatherParticleSystem;
@@ -196,6 +198,9 @@ static Vec SunPosition;
 Vec SunDirection;
 Vec WeatherWind;
 S16Vec LightningBoltVerts[4];
+// TODO: unknown, unused. The original's .bss has 0x30 more bytes after LightningBoltVerts, before wrFreeRoam.c's,
+// and no code references them.
+u32 lbl_80657998[12];
 
 void InitWeatherParticleTextures(void) {
     int i;
@@ -695,7 +700,7 @@ void DrawRace_Sky(void) {
     Mtx view;
     Mtx trans;
     Mtx model;
-    u8 _[4]; // TODO: unexplained frame space, like PAD_STACK
+    f32 z;
     Mtx rot;
     Mtx rotView;
     Vec sunDir;
@@ -722,11 +727,12 @@ void DrawRace_Sky(void) {
     tevColor = FogColor;
     if (CurWeatherParams->fogType != 0) {
         f32 farZ = Cameras[PlayerWindowToRender].farZ;
-        f32 z;
         f32 fog;
+        f32 exponent;
 
         z = farZ < FogStartZ ? FogStartZ : (farZ > FogEndZ ? FogEndZ : farZ);
-        fog = 1.0f - powf(2.0f, -8.0f * ((z - FogStartZ) / (FogEndZ - FogStartZ)));
+        exponent = -8.0f * ((z - FogStartZ) / (FogEndZ - FogStartZ));
+        fog = 1.0f - powf(2.0f, exponent);
         tevColor.a = 0.5f + 255.0f * fog;
     }
     GXSetTevColor(GX_TEVREG2, tevColor);

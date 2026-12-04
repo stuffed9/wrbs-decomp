@@ -545,7 +545,7 @@ config.libs = [
             Object(NonMatching, "wrMainMenu.c"),
             Object(NonMatching, "wrStatus.c"),
             Object(Matching, "wrNameEntry.c"),
-            Object(NonMatching, "wrWeather.c"),
+            Object(Matching, "wrWeather.c"),
             Object(NonMatching, "wrTutorial.c"),
             Object(NonMatching, "wrResult.c"),
             Object(NonMatching, "wrjetskidraw.c"),

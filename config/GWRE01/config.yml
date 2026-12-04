@@ -17,6 +17,7 @@ block_relocations:
 force_active:
   - lbl_80690A88 # .sdata that nothing references, between wrPause.c and wrParticleTypes.c
   - lbl_80690B88 # .sdata that nothing references, zeros before the first object of wrWeather.c
+  - lbl_80691BE0 # .sbss that nothing references, at the end of wrWeather.c's
   - lbl_80691DF4 # .sbss that nothing references, in MTHPMain.c
   - DefaultStateUpdate
   - DefaultStateDraw
