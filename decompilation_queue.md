@@ -6,12 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-76 functions: 0 open, 14 improved, 62 stuck, 0 data-blocked.
+75 functions: 0 open, 14 improved, 61 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrStatus | DrawTurboHUD | 17 | regs |  | 0x374 | 5 | 2026-11-29 | stuck | turbo-smoothing | StepToward inline; registers only: player r28 vs r29 |
-| wrWeather | DrawSunLensFlare | 17 | regs |  | 0x5A8 | 5 | 2026-12-04 | stuck |  | registers only, step order right; strength-reduced ptrs coloured before dist/alpha |
 | wrCamera | UpdateCameraInputAndTargets | 33 | struct | 17 | 0x650 | 5 | 2026-12-04 | stuck |  | lfsu: orig shares &CamYFollowCurves via backend VN, not IR CSE |
 | wrhudmap | DrawMiniMap | 17 | regs |  | 0x6BC | 5 | 2026-12-04 | stuck |  | float registers only; a real generation-order tie, which no single expression can give |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeIn | 28 | struct | 21 | 0xA14 | 5 | 2026-12-03 | stuck | day-table-fades | preheader: spill-round colouring (address vs x reloads), see TODO |
@@ -76,6 +74,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrTutorial | SetupTutorialMenuScreenSprites | 14 | regs |  | 0x7F8 | 6 | 2026-12-04 | stuck |  | registers only; n + (n - 1) bound fixes regs but gives add;subi |
 | image | LoadMenuSprite | 65 | struct | 16 | 0x2BC | 6 | 2026-12-04 | stuck |  | HudDataFile: a sizes local gives the single load but long-lived values colour first |
 | wrCollision | CollideProbeWithCourseOutBuoys | 30 | struct | 16 | 0x2C0 | 6 | 2026-12-04 | stuck |  | fmr on sqrtf paths only; sum and dist are one web |
+| wrStatus | DrawTurboHUD | 17 | regs |  | 0x374 | 6 | 2026-12-04 | stuck | turbo-smoothing | registers only: player r28 vs r29, pool base must stay live past &TurboPipsShown[player] |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 28 | struct | 21 | 0xA3C | 6 | 2026-12-03 | stuck | day-table-fades | preheader: spill-round colouring (address vs x reloads), see TODO |
 | wrRiderStuntPose | BuildStandingPose | 152 | struct | 33 | 0x86C | 6 | 2026-12-03 | stuck |  | registers only; frame pad explained (Vec pelvis + numTracks); track needs numbering between animFrame webs and CSE temps |
 | wrEffects | UpdateJetSkiNozzleJet | 108 | struct | 6 | 0x8A0 | 7 | 2026-12-03 | improved |  | volatile FPRs in widening, PAD_STACK(0x14) |
