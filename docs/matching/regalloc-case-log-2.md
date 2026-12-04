@@ -17,6 +17,7 @@ By hand: `rewrite_search.py` doesn't merge or split counters.
   No declaration order fixes this.
   Why: the later webs of reused variables are made in the order of the variables' first use (register-allocation.md), so the earlier loop's counter decides which variable's later webs come first.
   Seen here: DrawChampionshipRaceEndClassificationHUD's racer loop with a `player` of its own, so that the `x` of the rank loops (first used in `i = x = 0`) comes before `i` and its later web gets the original's register (24 wrong lines to 0, frame and code unchanged).
+  Not solved: a loop's counter and strength-reduced pointers in a rotation that flips with the numbering of the webs alone, so that one web fewer of `dl` or one more named local used in the loop gives every register, but only through fakematches (DrawJetSkiCloseCam's loop of objects 2 to 4; its `TODO` lists what was tried).
 - **The reverse: a counter shared by several loops can rank too high**, and a separate counter for one loop fixes it (`charIdx` in CreditsStateUpdate).
   The same when the original has a `li rN, 0` before a loop that ours lacks, its counter in a saved register that already held an earlier constant 0 (`mwcc_whatif.py` names a `vn` of the loop's `li`): value numbering reuses the zero for a later live range of a shared counter, not for a counter of its own.
   Seen here: WaveBGDrawVariantC's cloud loop as `for (j = 0; j < 4; j++)` beside `i` for the other loops, which had shared the zero of `color.r = 0;` (56 masked wrong lines to 34).

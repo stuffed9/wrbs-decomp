@@ -726,7 +726,8 @@ static f32 GetJetSkiDepthAndHiddenMulti(Camera* cam, JetSki* jetSki, volatile s8
 // lines are left, the loop's three registers. mwcc_explain: the original's counter is created after
 // the loop's induction values, as a later web of a reused variable is and an inline's local is not;
 // the counter as a parameter, initialised, in a while loop or in a block, and src/dst parameters
-// for the two arrays, change nothing.
+// for the two arrays, change nothing. m and t (and eye, target, waterY) declared in the
+// reflection's block don't move them either: block-scope locals still go above inlined ones.
 void UpdateJetSkiLodsAndViewMatrices(void) {
     s32 i;
     s32 j;
@@ -1626,7 +1627,13 @@ void DrawJetSkiLod0(void) {
 // neighbour fewer for the spec matrix pointer does. Writing DrawJetSkiCurGeom->setup.setupDL
 // without dl gives every register but loses the addi (3 lines); the same through an inline
 // helper, a block-scope local or a reread of subMeshes[j].dl changes nothing, nor do the orders
-// of the statements before the loops or a firstMtx local in place of j.
+// of the statements before the loops or a firstMtx local in place of j. The colouring follows the
+// numbering of the named locals' webs: one dl web fewer (the spelling above) or one more named
+// local used in this loop (the permuter's: a GeomStruct* copy of DrawJetSkiCurGeom for the second
+// call, setupDLSize in a u32 local, a Scene* local) gives every register, all fakematches. No
+// effect: every declaration order (compiled), a base local for the later idx * 20, an inline
+// helper for every setup call, i and j exchanged in any set of the loops; an inner loop without
+// dl makes a mulli for its first offset.
 void DrawJetSkiCloseCam(void) {
     s16 i;
     s16 j;
