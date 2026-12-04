@@ -107,7 +107,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **`clrlwi. rV, r0, 16` (the low half tested at once in the variable's register), where ours has `clrlwi r0, r0, 16; mr. rV, r0`, is `x = arg & 0xFFFF;`, not `x = (u16)arg;`.**
   Seen here: `s32 character = arg & 0xFFFF; if (character < 0) ...` (LoadSoundStateStack, 21 to 18 in `try_variants.py`), in a function that tests the high half as `arg & 0xFFFF0000`.
 - **`cmplw` followed by `divw` on one parameter can be a signed parameter compared with an unsigned field.**
-  Seen here: with `s32 x`, `x <= points[0].x` compares unsigned, and after `x -= x0` the division is signed; with `u32 x` the division was `divwu` (EvalSfxCurve, instruction selection only, its registers still differ).
+  Seen here: with `s32 x`, `x <= points[0].x` compares unsigned, and `(dx << 10) / (x1 - x0)` with `dx = x - x0` is signed; with `u32 x` the division was `divwu` (EvalSfxCurve).
 - **`clrlwi rX, r3, 16` right after a call that returns `u16`, instead of at the use** means the local is `s32`, not `u16`.
   Seen here: wrNameEntry's `DrawNameEntrySpriteDuotone`: `u16 width = GXGetTexObjWidth(..)` delayed the clrlwi and swapped the registers (6 wrong lines); `s32 width` matched.
 - **An inlined `u16` function keeps its `clrlwi` even when the caller truncates the result again**: `x -= GetGlyphStringWidth(glyphs)` with an `s16 x` gives `clrlwi; subf`, the same with GC/1.0, 1.1 and 1.2.5.

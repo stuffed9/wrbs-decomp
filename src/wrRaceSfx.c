@@ -1209,20 +1209,14 @@ void ResumeSfxLoopGroup(SfxGroup* group, u32 input) {
     }
 }
 
-// TODO: registers only: the original writes `x - x0` back into x's register (r4) and x1 into r6, as if `x` were not
-// split into a second web; rewrite_search, declaration orders, a u32 `x`, the order of the four loads, a `dx` local,
-// `(x - x0)` at each use, a `mode` local, a raw `y1` masked in place, dropping any of the four locals and 3 minutes of
-// the permuter (noise only) didn't fix it. Nor did block-scoped x0..y1, a result variable with `break`, an index local,
-// operand swaps in the first case, or a named `dx` or local copy of x (declared above y0 it changes every register).
-// mwcc_whatif: issuing `lis SineTableQ16` before the `divw` in the first case's pre-colouring schedule gives every
-// register outside that case, so the original's first case was probably shaped differently before scheduling.
 u32 EvalSfxCurve(SfxCurve* curve, s32 x) {
     u32 n = curve->numPoints;
     u32 i;
     SfxCurvePoint* points = curve->points;
+    s32 dx;
     s32 x0;
-    s32 x1;
     s32 y0;
+    s32 x1;
     s32 y1;
 
     if (x <= points[0].x) {
@@ -1234,18 +1228,18 @@ u32 EvalSfxCurve(SfxCurve* curve, s32 x) {
     for (i = 0; i < n - 1; i++) {
         if (x < points[i + 1].x) {
             x0 = points[i].x;
-            x1 = points[i + 1].x;
             y0 = points[i].yAndMode & 0x0FFFFFFF;
+            x1 = points[i + 1].x;
             y1 = points[i + 1].yAndMode & 0x0FFFFFFF;
-            x -= x0;
+            dx = x - x0;
             switch (points[i + 1].yAndMode & 0xF0000000) {
             case 0x10000000:
-                return y0 + (((y1 - y0) * SineTableQ16[(x << 10) / (x1 - x0)]) >> 16);
+                return y0 + (((y1 - y0) * SineTableQ16[(dx << 10) / (x1 - x0)]) >> 16);
             case 0x20000000:
-                return y1 - (((y1 - y0) * SineTableQ16[(x << 10) / (x1 - x0) + 1024]) >> 16);
+                return y1 - (((y1 - y0) * SineTableQ16[(dx << 10) / (x1 - x0) + 1024]) >> 16);
             default:
             case 0:
-                return y0 + (x * (y1 - y0)) / (x1 - x0);
+                return y0 + (dx * (y1 - y0)) / (x1 - x0);
             }
         }
     }
