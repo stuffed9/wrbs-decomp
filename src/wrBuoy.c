@@ -550,7 +550,9 @@ void BuildTrackBuoyArray(void) {
 // scheduling difference. mwcc_whatif also matches with the second `dirZ` read of `lenSq` not CSE'd. Also tried:
 // rewrite_search (nothing), a `next` index (15), the `extras[j].buoyIdx < 0` test as a break in the body (19),
 // `ProgressGates[++NumProgressGates]`, dirX/dirZ stored before x/z, lenSq inlined into sqrtf or as `z*z + x*x`,
-// `len = sqrtf(lenSq); if (len > ...)`, `dirX = dirX / len`.
+// `len = sqrtf(lenSq); if (len > ...)`, `dirX = dirX / len`, a `ProgressGate* gate` in the arm for all its accesses
+// or only dirX/dirZ and lenSq, with or without the normalization (78-93). Three unrelated reversals each match, so the
+// difference is likely in the numbering that reaches the peephole's stfsu fold, not in the source of the arm.
 void BuildProgressGates(void) {
     ExtraProgressGate* extras;
     Buoy* buoy;

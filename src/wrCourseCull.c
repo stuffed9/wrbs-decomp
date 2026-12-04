@@ -195,7 +195,13 @@ s16 CheckCullGridCellMaybe(s32 x, s32 z, u8 level) {
 // a dead `sizeX = maxX - minX` (no change), rewrite_search (nothing), maxX before maxZ or each max after its min,
 // `maxX = minX + 2048.0f; maxX += 128.0f;`, minX and minZ declared first (all worse).
 // A second read of minX anywhere in the first block (up to `if (useObjectBounds != 0)`) would block the propagation,
-// but a dead one doesn't (`nx = maxX - minX` changed nothing; the IR optimizer removes it as a dead assignment).
+// but a dead one doesn't (`nx = maxX - minX` changed nothing): the IR optimizer runs two passes, the dead read keeps
+// the first from propagating, its UseDef deletes the read, and the second pass propagates. The original's block 1
+// has no other read of minX, so the second read would have to vanish after the second pass (only invented code does).
+// Also tried: the max written out in full (CSE gives the same copy), `maxX = minX; maxX += ...`, X and Z statements
+// interleaved (14), `Plane p = *plane` (58+), the AABB3 bounds with the plane fields read directly (57),
+// `maxX = (minX = ...) + ...` as a diagnosis (no copies, 18 lines of registers). `minX = <corner>; minX -= 64.0f;`
+// interleaved with Z gives 4 lines, registers only, but puts the corner in minX's register where the original has a temp.
 // The copies go when the bounds are temps: `AABB3 bounds` (its members are scalarized into temps) removes them and
 // fills 0x18 of the frame, but colours the minimums before nz, nx, d (36 lines; the colouring wants maxX, maxZ, then
 // nz, nx, d, then the minimums, so nz, nx, d would have to be temps made between them). The plane loop as an inline
