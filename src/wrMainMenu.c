@@ -3844,6 +3844,8 @@ void MultiplayerCharacterSelectUpdate(void) {
 // Lead: the arguments that contain a call are evaluated before the others, last to first
 // (evaluate_hascall_arguments_reverse in FunctionCalls.c), which would number labelY first, but the asm has no call.
 // A local for labelX (15 masked), for labelY (7), or both (12) don't help.
+// No change either: an inline (xs, ys, port) drawing the label (and the color) sprite, *(labelX + port),
+// port[labelX]; swapping the labelX/labelY declarations moves the arrays but not the registers.
 // The panel of one player while they pick a character: the portrait, the custom color, the stat bars filling up
 // to the character's values, and the blinking cursor.
 void DrawMultiplayerCharSelectPickPanel(s32 port) {
@@ -7906,6 +7908,10 @@ void PickChampionshipWeatherForecast(void) {
 // CourseVariantFiles base that the race loop's entry makes (51 to 19, first and count then get r31 and r30).
 // Those copies are stand-ins: with them the code still differs in 6 masked lines, the `extsh` of race before the
 // memset and an extra copy of (s32)count, so what is left is where (s32)race is computed, not a copy.
+// The original saves r16-r31 but never uses r17 or r26: two values that it had are gone from the final code.
+// Also tried: the whole loop body as an inline returning the variant (s16 or s32 parameters, in two orders: the
+// race argument is copy-propagated, 59 or 66), an s32 race local set first in the body, a pointer to the
+// CourseVariantPerRace slot set first (strength reduction replaces it), the forecast before n = 0 or as a value.
 void PickWeatherVariantPerCourse(void) {
     s16 first;
     s16 count;
