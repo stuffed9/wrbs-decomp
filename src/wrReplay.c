@@ -696,6 +696,8 @@ void InitReplayCameraShotsMaybe_800253d4(void) {
 // local for that index or an inline `GetWindowAspect(int window)` didn't, and the cast alone has no reason.
 // Also worse: an `aspect` local or a `WindowViewport* vp` set before the `if`, and inline helpers taking an s32 or s16
 // window or a viewport pointer (the inline's argument variable adds 0x10 to the frame instead of substituting the cast).
+// An `int`, `s32` or `s16` window local assigned before the projection test and read in both calls changes nothing;
+// initialised at the bare block's start it is much worse (80).
 void UpdateCameraShotsAndProjection(void) {
     f32 len;
     f32 elapsed;

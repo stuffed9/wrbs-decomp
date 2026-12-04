@@ -174,7 +174,100 @@ VARIANTS = {'fov in else': [('            if (!CurrentShots[PlayerWindowToRender
             ('CurWindowViewports[PlayerWindowToRender].width / CurWindowViewports[PlayerWindowToRender].height, 10.0f, '
              '16138.0f);',
              'GetWindowViewport(PlayerWindowToRender)->width / GetWindowViewport(PlayerWindowToRender)->height, 10.0f, '
-             '16138.0f);')]}
+             '16138.0f);')],
+ 'window_int_block': [('        {\n            if (CurrentShots[PlayerWindowToRender].segDurationSecs0 == 0.0f) {',
+                       '        {\n'
+                       '            int window;\n'
+                       '\n'
+                       '            if (CurrentShots[PlayerWindowToRender].segDurationSecs0 == 0.0f) {'),
+                      ('            if (IntroCameraActive && NextGameState == 5 && IntroCamProjOffsetActive) {\n'
+                       '                Camera_MTXPerspectiveOffset',
+                       '            window = PlayerWindowToRender;\n'
+                       '            if (IntroCameraActive && NextGameState == 5 && IntroCamProjOffsetActive) {\n'
+                       '                Camera_MTXPerspectiveOffset'),
+                      ('CurWindowViewports[PlayerWindowToRender].width / '
+                       'CurWindowViewports[PlayerWindowToRender].height,\n'
+                       '                                            10.0f',
+                       'CurWindowViewports[window].width / CurWindowViewports[window].height,\n'
+                       '                                            10.0f'),
+                      ('CurWindowViewports[PlayerWindowToRender].width / '
+                       'CurWindowViewports[PlayerWindowToRender].height, 10.0f, 16138.0f);',
+                       'CurWindowViewports[window].width / CurWindowViewports[window].height, 10.0f, 16138.0f);')],
+ 'window_int_init_block': [('        {\n            if (CurrentShots[PlayerWindowToRender].segDurationSecs0 == 0.0f) {',
+                            '        {\n'
+                            '            int window = PlayerWindowToRender;\n'
+                            '\n'
+                            '            if (CurrentShots[PlayerWindowToRender].segDurationSecs0 == 0.0f) {'),
+                           ('CurWindowViewports[PlayerWindowToRender].width / '
+                            'CurWindowViewports[PlayerWindowToRender].height,\n'
+                            '                                            10.0f',
+                            'CurWindowViewports[window].width / CurWindowViewports[window].height,\n'
+                            '                                            10.0f'),
+                           ('CurWindowViewports[PlayerWindowToRender].width / '
+                            'CurWindowViewports[PlayerWindowToRender].height, 10.0f, 16138.0f);',
+                            'CurWindowViewports[window].width / CurWindowViewports[window].height, 10.0f, 16138.0f);')],
+ 'window_s32_block': [('        {\n            if (CurrentShots[PlayerWindowToRender].segDurationSecs0 == 0.0f) {',
+                       '        {\n'
+                       '            s32 window;\n'
+                       '\n'
+                       '            if (CurrentShots[PlayerWindowToRender].segDurationSecs0 == 0.0f) {'),
+                      ('            if (IntroCameraActive && NextGameState == 5 && IntroCamProjOffsetActive) {\n'
+                       '                Camera_MTXPerspectiveOffset',
+                       '            window = PlayerWindowToRender;\n'
+                       '            if (IntroCameraActive && NextGameState == 5 && IntroCamProjOffsetActive) {\n'
+                       '                Camera_MTXPerspectiveOffset'),
+                      ('CurWindowViewports[PlayerWindowToRender].width / '
+                       'CurWindowViewports[PlayerWindowToRender].height,\n'
+                       '                                            10.0f',
+                       'CurWindowViewports[window].width / CurWindowViewports[window].height,\n'
+                       '                                            10.0f'),
+                      ('CurWindowViewports[PlayerWindowToRender].width / '
+                       'CurWindowViewports[PlayerWindowToRender].height, 10.0f, 16138.0f);',
+                       'CurWindowViewports[window].width / CurWindowViewports[window].height, 10.0f, 16138.0f);')],
+ 'window_s32_init_block': [('        {\n            if (CurrentShots[PlayerWindowToRender].segDurationSecs0 == 0.0f) {',
+                            '        {\n'
+                            '            s32 window = PlayerWindowToRender;\n'
+                            '\n'
+                            '            if (CurrentShots[PlayerWindowToRender].segDurationSecs0 == 0.0f) {'),
+                           ('CurWindowViewports[PlayerWindowToRender].width / '
+                            'CurWindowViewports[PlayerWindowToRender].height,\n'
+                            '                                            10.0f',
+                            'CurWindowViewports[window].width / CurWindowViewports[window].height,\n'
+                            '                                            10.0f'),
+                           ('CurWindowViewports[PlayerWindowToRender].width / '
+                            'CurWindowViewports[PlayerWindowToRender].height, 10.0f, 16138.0f);',
+                            'CurWindowViewports[window].width / CurWindowViewports[window].height, 10.0f, 16138.0f);')],
+ 'window_s16_block': [('        {\n            if (CurrentShots[PlayerWindowToRender].segDurationSecs0 == 0.0f) {',
+                       '        {\n'
+                       '            s16 window;\n'
+                       '\n'
+                       '            if (CurrentShots[PlayerWindowToRender].segDurationSecs0 == 0.0f) {'),
+                      ('            if (IntroCameraActive && NextGameState == 5 && IntroCamProjOffsetActive) {\n'
+                       '                Camera_MTXPerspectiveOffset',
+                       '            window = PlayerWindowToRender;\n'
+                       '            if (IntroCameraActive && NextGameState == 5 && IntroCamProjOffsetActive) {\n'
+                       '                Camera_MTXPerspectiveOffset'),
+                      ('CurWindowViewports[PlayerWindowToRender].width / '
+                       'CurWindowViewports[PlayerWindowToRender].height,\n'
+                       '                                            10.0f',
+                       'CurWindowViewports[window].width / CurWindowViewports[window].height,\n'
+                       '                                            10.0f'),
+                      ('CurWindowViewports[PlayerWindowToRender].width / '
+                       'CurWindowViewports[PlayerWindowToRender].height, 10.0f, 16138.0f);',
+                       'CurWindowViewports[window].width / CurWindowViewports[window].height, 10.0f, 16138.0f);')],
+ 'window_s16_init_block': [('        {\n            if (CurrentShots[PlayerWindowToRender].segDurationSecs0 == 0.0f) {',
+                            '        {\n'
+                            '            s16 window = PlayerWindowToRender;\n'
+                            '\n'
+                            '            if (CurrentShots[PlayerWindowToRender].segDurationSecs0 == 0.0f) {'),
+                           ('CurWindowViewports[PlayerWindowToRender].width / '
+                            'CurWindowViewports[PlayerWindowToRender].height,\n'
+                            '                                            10.0f',
+                            'CurWindowViewports[window].width / CurWindowViewports[window].height,\n'
+                            '                                            10.0f'),
+                           ('CurWindowViewports[PlayerWindowToRender].width / '
+                            'CurWindowViewports[PlayerWindowToRender].height, 10.0f, 16138.0f);',
+                            'CurWindowViewports[window].width / CurWindowViewports[window].height, 10.0f, 16138.0f);')]}
 
 TRIED = {'fov in else': "2026-12-04: 77/33 against the source's 12/0; seeded from an earlier agent's scratch file",
  'ternary fov': "2026-12-04: 101/6 against the source's 12/0; seeded from an earlier agent's scratch file",
@@ -195,4 +288,10 @@ TRIED = {'fov in else': "2026-12-04: 77/33 against the source's 12/0; seeded fro
  'aspect_s32': "2026-12-04: 41/25 against the source's 12/0; seeded from an earlier agent's scratch file",
  'aspect_s16': "2026-12-04: 41/21 against the source's 12/0; seeded from an earlier agent's scratch file",
  'aspect_vp': "2026-12-04: 41/21 against the source's 12/0; seeded from an earlier agent's scratch file",
- 'vp_int': "2026-12-04: 41/33 against the source's 12/0; seeded from an earlier agent's scratch file"}
+ 'vp_int': "2026-12-04: 41/33 against the source's 12/0; seeded from an earlier agent's scratch file",
+ 'window_int_block': "2026-12-04: 12/0 against the source's 12/0",
+ 'window_int_init_block': "2026-12-04: 80/2 against the source's 12/0",
+ 'window_s32_block': "2026-12-04: 12/0 against the source's 12/0",
+ 'window_s32_init_block': "2026-12-04: 80/2 against the source's 12/0",
+ 'window_s16_block': "2026-12-04: 12/0 against the source's 12/0",
+ 'window_s16_init_block': "2026-12-04: 80/2 against the source's 12/0"}
