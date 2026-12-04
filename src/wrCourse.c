@@ -63,6 +63,10 @@ s32 MaxDrawnSubMeshes;
 // The stack objects line up with the 0x48 bytes of padding, which nothing explains. The gap is where named locals
 // declared between k and the last `tmp` would go; GET_MATERIAL_PASS as an inline returning the pass keeps the code
 // but puts its three result temps below the `tmp`s, where the original has none.
+// Spill code gives each instruction its own reload temp (SpillCode_InsertGPRSpillCode): the k++ reload is in r3
+// only because an addi's source can't be r0. So the compare's reload was used by an instruction that excludes r0,
+// or something in r0 lived beside it; either could be an instruction the peephole deletes after colouring (see
+// register-allocation.md).
 void InitCourseNST(u8 course) {
     CourseEnvHeader* header;
     u32* offsets;

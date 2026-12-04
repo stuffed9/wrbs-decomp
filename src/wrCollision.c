@@ -125,6 +125,10 @@ void InitStaticCollisionFromEnvFile(void) {
 // Also no better: the 24 store orders with the check on each local or none, `header != 0`, `(void)(header == 0)`,
 // `||`/`&&` checks (they leave a branch), an `OffsetPtr(base, offset)` inline, a `u8* base` local. In the original,
 // r4 is taken when prims is coloured; `--replay "link"` of prims and the lists sum fixes prims but moves lists to r4.
+// Linking the lists sum to both prims and lists gives every register: a value in r4 lives across both loads and
+// dies before the lists sum, with no instruction in the asm (perhaps one the peephole deletes after colouring,
+// see register-allocation.md). Also no change: an unused second parameter, the loads through a `desc` copy of
+// grid, `u32* offsets` indexed 0/2/4/6.
 void InitWallCollisionGrid(CollisionGridDesc* grid) {
     u32 header = grid->headerOffset;
     u32 prims = grid->primitivesOffset;

@@ -1060,6 +1060,11 @@ void AssignCpuCharacters(s32 numHumans) {
 // every register, so the address outlives the load in the original, or inDifficulty is live before it is set.
 // Also no change: the condition as nested ifs, `*(CourseInMode + course)`; worse: the CourseInMode test or the
 // GameKind.kind test first (18 masked).
+// The extra neighbour can be an instruction that the peephole deletes after colouring: the permuter matched with
+// `course = (ll = CourseMenuOrder[...]);` and a `long long ll` (fakematch: the dead high word's srawi takes r6),
+// and `CourseInDifficulty[course] = inDifficulty;` vanishes too but renumbers the IR temps (29). No plausible
+// source found: casts to s16/s32 in the compares, an inMode local of each type, other types for course/start,
+// dead stores of each type (removed by the IR) change nothing.
 s32 CourseSelectCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;
     s8 inDifficulty;
@@ -8549,6 +8554,9 @@ void RecordsSetupCourseListMaybe(void) {
 // (every long-lived value is one register up in the original). Also tried: start s32, `(s16)` casts in the
 // compare, start set after tries, a for loop with tries++, start read through the array (27) or before the state
 // pointer (21, 4 masked, like the no-state-local form).
+// With that copy kept, `mwcc_whatif --greedy` gets 9 lines (0 masked): the copy gets start's register, so the
+// peephole deletes its mr after colouring, and the original can have had such a copy with no trace in the asm.
+// Also no change: every pair of s8/s16/int/u8/u16/char/u32 for inMode and inDifficulty.
 s32 RecordsCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;
     s16 start;
