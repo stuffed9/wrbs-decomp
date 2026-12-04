@@ -210,7 +210,168 @@ VARIANTS = {'sum_first': [('        for (x = 1; x < 64; x++) {\n            COUP
  '2d': [('        prev = &OceanSim.grid[i << 6];\n', '        prev = OceanSim.grid + (i << 6);\n')],
  'L1 0..127': [('        for (z = 1; z < 128; z++) {', '        for (z = 0; z < 127; z++) {')],
  'both': [('        for (x = 1; x < 64; x++) {', '        for (x = 0; x < 63; x++) {'),
-          ('        for (z = 1; z < 128; z++) {', '        for (z = 0; z < 127; z++) {')]}
+          ('        for (z = 1; z < 128; z++) {', '        for (z = 0; z < 127; z++) {')],
+ 'row_cell_prev': [('        prev = &OceanSim.grid[i << 6];\n'
+                    '        cur = prev + 1;\n'
+                    '        for (x = 1; x < 64; x++) {\n'
+                    '            COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n'
+                    '            prev = cur;\n'
+                    '            cur++;\n'
+                    '        }\n'
+                    '        cur = &OceanSim.grid[((i + 64) & 0x7F) << 6];\n'
+                    '        COUPLE_WAVE_CELLS(prev, cur, 5, 9);',
+                    '        cell = &OceanSim.grid[i << 6];\n'
+                    '        cur = cell + 1;\n'
+                    '        for (x = 1; x < 64; x++) {\n'
+                    '            COUPLE_WAVE_CELLS(cell, cur, 5, 9);\n'
+                    '            cell = cur;\n'
+                    '            cur++;\n'
+                    '        }\n'
+                    '        cur = &OceanSim.grid[((i + 64) & 0x7F) << 6];\n'
+                    '        COUPLE_WAVE_CELLS(cell, cur, 5, 9);')],
+ 'row_cell_cur': [('        prev = &OceanSim.grid[i << 6];\n'
+                   '        cur = prev + 1;\n'
+                   '        for (x = 1; x < 64; x++) {\n'
+                   '            COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n'
+                   '            prev = cur;\n'
+                   '            cur++;\n'
+                   '        }\n'
+                   '        cur = &OceanSim.grid[((i + 64) & 0x7F) << 6];\n'
+                   '        COUPLE_WAVE_CELLS(prev, cur, 5, 9);',
+                   '        prev = &OceanSim.grid[i << 6];\n'
+                   '        cell = prev + 1;\n'
+                   '        for (x = 1; x < 64; x++) {\n'
+                   '            COUPLE_WAVE_CELLS(prev, cell, 5, 9);\n'
+                   '            prev = cell;\n'
+                   '            cell++;\n'
+                   '        }\n'
+                   '        cell = &OceanSim.grid[((i + 64) & 0x7F) << 6];\n'
+                   '        COUPLE_WAVE_CELLS(prev, cell, 5, 9);')],
+ 'col_cell_prev': [('        prev = &OceanSim.grid[i];\n'
+                    '        cur = prev + 64;\n'
+                    '        for (z = 1; z < 128; z++) {\n'
+                    '            COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n'
+                    '            prev = cur;\n'
+                    '            cur += 64;\n'
+                    '        }\n'
+                    '        cur = &OceanSim.grid[i];\n'
+                    '        COUPLE_WAVE_CELLS(prev, cur, 5, 9);',
+                    '        cell = &OceanSim.grid[i];\n'
+                    '        cur = cell + 64;\n'
+                    '        for (z = 1; z < 128; z++) {\n'
+                    '            COUPLE_WAVE_CELLS(cell, cur, 5, 9);\n'
+                    '            cell = cur;\n'
+                    '            cur += 64;\n'
+                    '        }\n'
+                    '        cur = &OceanSim.grid[i];\n'
+                    '        COUPLE_WAVE_CELLS(cell, cur, 5, 9);')],
+ 'col_cell_cur': [('        prev = &OceanSim.grid[i];\n'
+                   '        cur = prev + 64;\n'
+                   '        for (z = 1; z < 128; z++) {\n'
+                   '            COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n'
+                   '            prev = cur;\n'
+                   '            cur += 64;\n'
+                   '        }\n'
+                   '        cur = &OceanSim.grid[i];\n'
+                   '        COUPLE_WAVE_CELLS(prev, cur, 5, 9);',
+                   '        prev = &OceanSim.grid[i];\n'
+                   '        cell = prev + 64;\n'
+                   '        for (z = 1; z < 128; z++) {\n'
+                   '            COUPLE_WAVE_CELLS(prev, cell, 5, 9);\n'
+                   '            prev = cell;\n'
+                   '            cell += 64;\n'
+                   '        }\n'
+                   '        cell = &OceanSim.grid[i];\n'
+                   '        COUPLE_WAVE_CELLS(prev, cell, 5, 9);')],
+ 'decay_prev': [('    for (cell = &OceanSim.grid[0x2000 - 1]; cell >= OceanSim.grid; cell--) {\n'
+                 '        cell->height += (cell->velocity * 0x2AA) >> 10;\n'
+                 '        cell->velocity -= cell->velocity >> 8;\n'
+                 '    }',
+                 '    for (prev = &OceanSim.grid[0x2000 - 1]; prev >= OceanSim.grid; prev--) {\n'
+                 '        prev->height += (prev->velocity * 0x2AA) >> 10;\n'
+                 '        prev->velocity -= prev->velocity >> 8;\n'
+                 '    }')],
+ 'decay_cur': [('    for (cell = &OceanSim.grid[0x2000 - 1]; cell >= OceanSim.grid; cell--) {\n'
+                '        cell->height += (cell->velocity * 0x2AA) >> 10;\n'
+                '        cell->velocity -= cell->velocity >> 8;\n'
+                '    }',
+                '    for (cur = &OceanSim.grid[0x2000 - 1]; cur >= OceanSim.grid; cur--) {\n'
+                '        cur->height += (cur->velocity * 0x2AA) >> 10;\n'
+                '        cur->velocity -= cur->velocity >> 8;\n'
+                '    }')],
+ 'row_z': [('        prev = &OceanSim.grid[i << 6];\n'
+            '        cur = prev + 1;\n'
+            '        for (x = 1; x < 64; x++) {\n'
+            '            COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n'
+            '            prev = cur;\n'
+            '            cur++;\n'
+            '        }\n'
+            '        cur = &OceanSim.grid[((i + 64) & 0x7F) << 6];\n'
+            '        COUPLE_WAVE_CELLS(prev, cur, 5, 9);',
+            '        prev = &OceanSim.grid[i << 6];\n'
+            '        cur = prev + 1;\n'
+            '        for (z = 1; z < 64; z++) {\n'
+            '            COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n'
+            '            prev = cur;\n'
+            '            cur++;\n'
+            '        }\n'
+            '        cur = &OceanSim.grid[((i + 64) & 0x7F) << 6];\n'
+            '        COUPLE_WAVE_CELLS(prev, cur, 5, 9);')],
+ 'row_swap_names': [('        prev = &OceanSim.grid[i << 6];\n'
+                     '        cur = prev + 1;\n'
+                     '        for (x = 1; x < 64; x++) {\n'
+                     '            COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n'
+                     '            prev = cur;\n'
+                     '            cur++;\n'
+                     '        }\n'
+                     '        cur = &OceanSim.grid[((i + 64) & 0x7F) << 6];\n'
+                     '        COUPLE_WAVE_CELLS(prev, cur, 5, 9);',
+                     '        cur = &OceanSim.grid[i << 6];\n'
+                     '        prev = cur + 1;\n'
+                     '        for (x = 1; x < 64; x++) {\n'
+                     '            COUPLE_WAVE_CELLS(cur, prev, 5, 9);\n'
+                     '            cur = prev;\n'
+                     '            prev++;\n'
+                     '        }\n'
+                     '        prev = &OceanSim.grid[((i + 64) & 0x7F) << 6];\n'
+                     '        COUPLE_WAVE_CELLS(cur, prev, 5, 9);')],
+ 'col_swap_names': [('        prev = &OceanSim.grid[i];\n'
+                     '        cur = prev + 64;\n'
+                     '        for (z = 1; z < 128; z++) {\n'
+                     '            COUPLE_WAVE_CELLS(prev, cur, 5, 9);\n'
+                     '            prev = cur;\n'
+                     '            cur += 64;\n'
+                     '        }\n'
+                     '        cur = &OceanSim.grid[i];\n'
+                     '        COUPLE_WAVE_CELLS(prev, cur, 5, 9);',
+                     '        cur = &OceanSim.grid[i];\n'
+                     '        prev = cur + 64;\n'
+                     '        for (z = 1; z < 128; z++) {\n'
+                     '            COUPLE_WAVE_CELLS(cur, prev, 5, 9);\n'
+                     '            cur = prev;\n'
+                     '            prev += 64;\n'
+                     '        }\n'
+                     '        prev = &OceanSim.grid[i];\n'
+                     '        COUPLE_WAVE_CELLS(cur, prev, 5, 9);')],
+ 'macro_locals': [('        s32 diff = ((b)->height - (a)->height) >> (diffShift); \\\n'
+                   '        s32 sum = ((b)->height + (a)->height) >> (sumShift);   \\',
+                   '        s32 ha = (a)->height;                                 \\\n'
+                   '        s32 hb = (b)->height;                                 \\\n'
+                   '        s32 diff = (hb - ha) >> (diffShift);                  \\\n'
+                   '        s32 sum = (hb + ha) >> (sumShift);                    \\')],
+ 'diff and sum at the top (row loop)': [('    WaveCell* cur;\n\n    for (x = 0; x < OceanSim.numSplashSources; x++) {',
+                                         '    WaveCell* cur;\n'
+                                         '    s32 diff;\n'
+                                         '    s32 sum;\n'
+                                         '\n'
+                                         '    for (x = 0; x < OceanSim.numSplashSources; x++) {'),
+                                        ('        for (x = 1; x < 64; x++) {\n'
+                                         '            COUPLE_WAVE_CELLS(prev, cur, 5, 9);',
+                                         '        for (x = 1; x < 64; x++) {\n'
+                                         '            diff = (cur->height - prev->height) >> 5;\n'
+                                         '            sum = (cur->height + prev->height) >> 9;\n'
+                                         '            prev->velocity += diff - sum;\n'
+                                         '            cur->velocity -= diff + sum;')]}
 
 TRIED = {'sum_first': "2026-12-04: 79/48 against the source's 3/0; seeded from an earlier agent's scratch file",
  'b_first': "2026-12-04: 210/106 against the source's 3/0; seeded from an earlier agent's scratch file",
@@ -244,4 +405,15 @@ TRIED = {'sum_first': "2026-12-04: 79/48 against the source's 3/0; seeded from a
  'cur first': "2026-12-04: 7/2 against the source's 3/0; seeded from an earlier agent's scratch file",
  '2d': "2026-12-04: 3/0 against the source's 3/0; seeded from an earlier agent's scratch file",
  'L1 0..127': "2026-12-04: 7/4 against the source's 3/0; seeded from an earlier agent's scratch file",
- 'both': "2026-12-04: 11/8 against the source's 3/0; seeded from an earlier agent's scratch file"}
+ 'both': "2026-12-04: 11/8 against the source's 3/0; seeded from an earlier agent's scratch file",
+ 'row_cell_prev': "2026-12-04: 151/0 against the source's 3/0",
+ 'row_cell_cur': "2026-12-04: 129/0 against the source's 3/0",
+ 'col_cell_prev': "2026-12-04: 181/0 against the source's 3/0",
+ 'col_cell_cur': "2026-12-04: 175/0 against the source's 3/0",
+ 'decay_prev': "2026-12-04: 3/0 against the source's 3/0",
+ 'decay_cur': "2026-12-04: 3/0 against the source's 3/0",
+ 'row_z': "2026-12-04: 141/0 against the source's 3/0",
+ 'row_swap_names': "2026-12-04: 141/0 against the source's 3/0",
+ 'col_swap_names': "2026-12-04: 216/0 against the source's 3/0",
+ 'macro_locals': "2026-12-04: 109/0 against the source's 3/0",
+ 'diff and sum at the top (row loop)': "2026-12-04: 3/0 against the source's 3/0"}

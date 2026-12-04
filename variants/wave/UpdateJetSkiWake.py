@@ -63,7 +63,131 @@ VARIANTS = {'sep_stmts': [('            d->height = c->height = b->height = a->h
                     ('    for (i = 0; i < NumHumanPlayers; i++) {\n        if (NumHumanPlayers < 4 || parity == 0) {',
                      '    for (i = 0; i < NumHumanPlayers; i++) {\n'
                      '        parity = FrameCounterMaybe & 1;\n'
-                     '        if (NumHumanPlayers < 4 || parity == 0) {')]}
+                     '        if (NumHumanPlayers < 4 || parity == 0) {')],
+ 'grid_after_wet': [('        grid = JetSkiWakeArray.cells;\n'
+                     '        if (!JetSkis[i].isWet) {\n'
+                     '            continue;\n'
+                     '        }\n',
+                     '        if (!JetSkis[i].isWet) {\n'
+                     '            continue;\n'
+                     '        }\n'
+                     '        grid = JetSkiWakeArray.cells;\n')],
+ 'grid_in_shared': [('        grid = JetSkiWakeArray.cells;\n'
+                     '        if (!JetSkis[i].isWet) {\n'
+                     '            continue;\n'
+                     '        }\n',
+                     '        if (!JetSkis[i].isWet) {\n            continue;\n        }\n'),
+                    ('            intensity = 0;\n',
+                     '            intensity = 0;\n            grid = JetSkiWakeArray.cells;\n')],
+ 'grid_in_shared_first': [('        grid = JetSkiWakeArray.cells;\n'
+                           '        if (!JetSkis[i].isWet) {\n'
+                           '            continue;\n'
+                           '        }\n',
+                           '        if (!JetSkis[i].isWet) {\n            continue;\n        }\n'),
+                          ('                continue;\n            }\n            intensity = 0;',
+                           '                continue;\n'
+                           '            }\n'
+                           '            grid = JetSkiWakeArray.cells;\n'
+                           '            intensity = 0;')],
+ 'second border loop indexed like the first': [('        for (k = -1; k < 129; k++) {\n'
+                                                '            a = &JetSkiWakeArray.cells[WAKE_CELL(x0 + 128, z0 + k)];\n'
+                                                '            b = &JetSkiWakeArray.cells[WAKE_CELL(x0 - 1, z0 + k)];\n'
+                                                '            c = &JetSkiWakeArray.cells[WAKE_CELL(x0 + k, z0 + 128)];\n'
+                                                '            d = &JetSkiWakeArray.cells[WAKE_CELL(x0 + k, z0 - 1)];\n'
+                                                '            d->height = c->height = b->height = a->height = 0;\n'
+                                                '            d->velocity = c->velocity = b->velocity = a->velocity = '
+                                                '0;\n'
+                                                '        }\n',
+                                                '        for (k = -1; k < 129; k++) {\n'
+                                                '            JetSkiWakeArray.cells[WAKE_CELL(x0 + 128, z0 + k)].height '
+                                                '= 0;\n'
+                                                '            JetSkiWakeArray.cells[WAKE_CELL(x0 - 1, z0 + k)].height = '
+                                                '0;\n'
+                                                '            JetSkiWakeArray.cells[WAKE_CELL(x0 + k, z0 + 128)].height '
+                                                '= 0;\n'
+                                                '            JetSkiWakeArray.cells[WAKE_CELL(x0 + k, z0 - 1)].height = '
+                                                '0;\n'
+                                                '            JetSkiWakeArray.cells[WAKE_CELL(x0 + 128, z0 + '
+                                                'k)].velocity = 0;\n'
+                                                '            JetSkiWakeArray.cells[WAKE_CELL(x0 - 1, z0 + k)].velocity '
+                                                '= 0;\n'
+                                                '            JetSkiWakeArray.cells[WAKE_CELL(x0 + k, z0 + '
+                                                '128)].velocity = 0;\n'
+                                                '            JetSkiWakeArray.cells[WAKE_CELL(x0 + k, z0 - 1)].velocity '
+                                                '= 0;\n'
+                                                '        }\n')],
+ 'second border loop pointers in order bacd': [('        for (k = -1; k < 129; k++) {\n'
+                                                '            a = &JetSkiWakeArray.cells[WAKE_CELL(x0 + 128, z0 + k)];\n'
+                                                '            b = &JetSkiWakeArray.cells[WAKE_CELL(x0 - 1, z0 + k)];\n'
+                                                '            c = &JetSkiWakeArray.cells[WAKE_CELL(x0 + k, z0 + 128)];\n'
+                                                '            d = &JetSkiWakeArray.cells[WAKE_CELL(x0 + k, z0 - 1)];\n'
+                                                '            d->height = c->height = b->height = a->height = 0;\n'
+                                                '            d->velocity = c->velocity = b->velocity = a->velocity = '
+                                                '0;\n'
+                                                '        }\n',
+                                                '        for (k = -1; k < 129; k++) {\n'
+                                                '            b = &JetSkiWakeArray.cells[WAKE_CELL(x0 - 1, z0 + k)];\n'
+                                                '            a = &JetSkiWakeArray.cells[WAKE_CELL(x0 + 128, z0 + k)];\n'
+                                                '            c = &JetSkiWakeArray.cells[WAKE_CELL(x0 + k, z0 + 128)];\n'
+                                                '            d = &JetSkiWakeArray.cells[WAKE_CELL(x0 + k, z0 - 1)];\n'
+                                                '            d->height = c->height = b->height = a->height = 0;\n'
+                                                '            d->velocity = c->velocity = b->velocity = a->velocity = '
+                                                '0;\n'
+                                                '        }\n')],
+ 'second border loop pointers in order bcad': [('        for (k = -1; k < 129; k++) {\n'
+                                                '            a = &JetSkiWakeArray.cells[WAKE_CELL(x0 + 128, z0 + k)];\n'
+                                                '            b = &JetSkiWakeArray.cells[WAKE_CELL(x0 - 1, z0 + k)];\n'
+                                                '            c = &JetSkiWakeArray.cells[WAKE_CELL(x0 + k, z0 + 128)];\n'
+                                                '            d = &JetSkiWakeArray.cells[WAKE_CELL(x0 + k, z0 - 1)];\n'
+                                                '            d->height = c->height = b->height = a->height = 0;\n'
+                                                '            d->velocity = c->velocity = b->velocity = a->velocity = '
+                                                '0;\n'
+                                                '        }\n',
+                                                '        for (k = -1; k < 129; k++) {\n'
+                                                '            b = &JetSkiWakeArray.cells[WAKE_CELL(x0 - 1, z0 + k)];\n'
+                                                '            c = &JetSkiWakeArray.cells[WAKE_CELL(x0 + k, z0 + 128)];\n'
+                                                '            a = &JetSkiWakeArray.cells[WAKE_CELL(x0 + 128, z0 + k)];\n'
+                                                '            d = &JetSkiWakeArray.cells[WAKE_CELL(x0 + k, z0 - 1)];\n'
+                                                '            d->height = c->height = b->height = a->height = 0;\n'
+                                                '            d->velocity = c->velocity = b->velocity = a->velocity = '
+                                                '0;\n'
+                                                '        }\n')],
+ 'second border loop pointers in order cbad': [('        for (k = -1; k < 129; k++) {\n'
+                                                '            a = &JetSkiWakeArray.cells[WAKE_CELL(x0 + 128, z0 + k)];\n'
+                                                '            b = &JetSkiWakeArray.cells[WAKE_CELL(x0 - 1, z0 + k)];\n'
+                                                '            c = &JetSkiWakeArray.cells[WAKE_CELL(x0 + k, z0 + 128)];\n'
+                                                '            d = &JetSkiWakeArray.cells[WAKE_CELL(x0 + k, z0 - 1)];\n'
+                                                '            d->height = c->height = b->height = a->height = 0;\n'
+                                                '            d->velocity = c->velocity = b->velocity = a->velocity = '
+                                                '0;\n'
+                                                '        }\n',
+                                                '        for (k = -1; k < 129; k++) {\n'
+                                                '            c = &JetSkiWakeArray.cells[WAKE_CELL(x0 + k, z0 + 128)];\n'
+                                                '            b = &JetSkiWakeArray.cells[WAKE_CELL(x0 - 1, z0 + k)];\n'
+                                                '            a = &JetSkiWakeArray.cells[WAKE_CELL(x0 + 128, z0 + k)];\n'
+                                                '            d = &JetSkiWakeArray.cells[WAKE_CELL(x0 + k, z0 - 1)];\n'
+                                                '            d->height = c->height = b->height = a->height = 0;\n'
+                                                '            d->velocity = c->velocity = b->velocity = a->velocity = '
+                                                '0;\n'
+                                                '        }\n')],
+ 'second border loop pointers in order acbd': [('        for (k = -1; k < 129; k++) {\n'
+                                                '            a = &JetSkiWakeArray.cells[WAKE_CELL(x0 + 128, z0 + k)];\n'
+                                                '            b = &JetSkiWakeArray.cells[WAKE_CELL(x0 - 1, z0 + k)];\n'
+                                                '            c = &JetSkiWakeArray.cells[WAKE_CELL(x0 + k, z0 + 128)];\n'
+                                                '            d = &JetSkiWakeArray.cells[WAKE_CELL(x0 + k, z0 - 1)];\n'
+                                                '            d->height = c->height = b->height = a->height = 0;\n'
+                                                '            d->velocity = c->velocity = b->velocity = a->velocity = '
+                                                '0;\n'
+                                                '        }\n',
+                                                '        for (k = -1; k < 129; k++) {\n'
+                                                '            a = &JetSkiWakeArray.cells[WAKE_CELL(x0 + 128, z0 + k)];\n'
+                                                '            c = &JetSkiWakeArray.cells[WAKE_CELL(x0 + k, z0 + 128)];\n'
+                                                '            b = &JetSkiWakeArray.cells[WAKE_CELL(x0 - 1, z0 + k)];\n'
+                                                '            d = &JetSkiWakeArray.cells[WAKE_CELL(x0 + k, z0 - 1)];\n'
+                                                '            d->height = c->height = b->height = a->height = 0;\n'
+                                                '            d->velocity = c->velocity = b->velocity = a->velocity = '
+                                                '0;\n'
+                                                '        }\n')]}
 
 TRIED = {'sep_stmts': "2026-12-04: 245/44 against the source's 245/44; seeded from an earlier agent's scratch file",
  'chain_one': "2026-12-04: 245/44 against the source's 245/44; seeded from an earlier agent's scratch file",
@@ -74,4 +198,12 @@ TRIED = {'sep_stmts': "2026-12-04: 245/44 against the source's 245/44; seeded fr
  'turn before z': "2026-12-04: 240/44 against the source's 245/44; seeded from an earlier agent's scratch file",
  '-(1000*dot - 999)': "2026-12-04: 251/50 against the source's 245/44; seeded from an earlier agent's scratch file",
  'no parity var': "2026-12-04: 280/79 against the source's 245/44; seeded from an earlier agent's scratch file",
- 'parity in loop': "2026-12-04: 243/42 against the source's 245/44; seeded from an earlier agent's scratch file"}
+ 'parity in loop': "2026-12-04: 243/42 against the source's 245/44; seeded from an earlier agent's scratch file",
+ 'grid_after_wet': "2026-12-04: 145/4 against the source's 143/0",
+ 'grid_in_shared': "2026-12-04: 372/5 against the source's 143/0",
+ 'grid_in_shared_first': "2026-12-04: 372/5 against the source's 143/0",
+ 'second border loop indexed like the first': "2026-12-04: 180/37 against the source's 143/0",
+ 'second border loop pointers in order bacd': "2026-12-04: 155/0 against the source's 143/0",
+ 'second border loop pointers in order bcad': "2026-12-04: 174/0 against the source's 143/0",
+ 'second border loop pointers in order cbad': "2026-12-04: 176/0 against the source's 143/0",
+ 'second border loop pointers in order acbd': "2026-12-04: 159/0 against the source's 143/0"}
