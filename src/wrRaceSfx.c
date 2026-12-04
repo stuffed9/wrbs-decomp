@@ -39,7 +39,6 @@ extern s32 SfxNumFx;
 extern s32 SfxNumGroupNames;
 extern s32 SoundMode;
 extern u8 SoundVolumeCurve[];
-extern s32 SineTableQ16[];
 extern u32* GroupOffsets;
 
 extern JetSki JetSkis[];
@@ -61,7 +60,6 @@ extern const f32 TipOverMinUpY[8];
 extern const f32 lbl_80693650; // 0.4f
 extern const f32 lbl_80693654; // 1.0f
 extern u8 MultiPitCrewLoaded;
-extern u16 lbl_8025B438[16]; // impact sfx ids, by impact kind
 
 // The .rodata of this file.
 // The voice sfx ids of each character, by character.
@@ -82,6 +80,11 @@ const s32 CharacterNameVoices[8] = {0x23, 0x24, 0x20, 0x25, 0x21, 0x22, 0x26, 0x
 const u8 BuoyHitSfxGroup[12] = {1, 3, 2, 3, 3, 0, 2, 1, 2, 0, 0, 0};
 // Course sfx group of a hit on a course-out object of type 2, by course (+ 0x16).
 const u8 CourseOutHitSfxGroup[12] = {0xE, 0xE, 0x13, 0xE, 0xE, 0xE, 7, 0xE, 0x13, 0xE, 0, 0};
+
+// The .data of this file.
+// The sfx of each impact kind; kind 5's is set before it plays.
+u16 ImpactSfxIds[16] = {0xC, 0x8, 0x67, 0x68, 0x69, -1, 0xA, 0x33, 0xB, 0xD, 0xD, 0x5B, 0xA, 0x36, 0x6A, 0};
+#include "wrRaceSfxSine.h"
 
 static u32 lbl_805A2F40[2][15];
 static SfxGroup* CourseSfxGroups[2][44];
@@ -602,7 +605,7 @@ void UpdateRacerEngineAndImpactSfx(RacerSfxState* s, JetSki* ski, s32 racer) {
             } else {
                 volume = 127.0f;
             }
-            lbl_8025B438[5] = sfx;
+            ImpactSfxIds[5] = sfx;
             kind = 5;
         }
     } else if (ski->impactMagWithWallsMaybe) {
@@ -742,7 +745,7 @@ void UpdateRacerEngineAndImpactSfx(RacerSfxState* s, JetSki* ski, s32 racer) {
         }
         if (volume >= 0.0f) {
             if (restart == 1 || voices[kind] == -1 || SndFXCheck(voices[kind]) == -1) {
-                voices[kind] = PlaySfx(lbl_8025B438[kind], 0x7F, pan);
+                voices[kind] = PlaySfx(ImpactSfxIds[kind], 0x7F, pan);
                 SndFXCtrl(voices[kind], 7, volume);
                 SndFXCtrl14(voices[kind], 0x84, pitch);
                 SndFXCtrl(voices[kind], 0xA, pan);

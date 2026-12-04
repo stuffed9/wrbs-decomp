@@ -529,7 +529,7 @@ config.libs = [
             Object(Matching, "wrRainDroplets.c"),
             Object(NonMatching, "wrEffects.c"),
             Object(Matching, "soundstack.c"),
-            Object(NonMatching, "wrRaceSfx.c"),
+            Object(Matching, "wrRaceSfx.c"),
             Object(NonMatching, "wrAmbientSfx.c"),
             Object(NonMatching, "wrRider.c"),
             Object(NonMatching, "wrAnimData.c"),
