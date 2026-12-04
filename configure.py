@@ -480,7 +480,7 @@ config.libs = [
             Object(NonMatching, "wrAnimal.c"),
             Object(Matching, "wrRiderSkeleton.c"),
             Object(NonMatching, "wrAnim.c"),
-            Object(NonMatching, "wrJetSkiCpu.c"),
+            Object(Matching, "wrJetSkiCpu.c"),
             Object(Matching, "quickView.c"),
             Object(NonMatching, "binView.c"),
             Object(Matching, "editMesh.c"),
