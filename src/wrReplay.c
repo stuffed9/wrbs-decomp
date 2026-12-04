@@ -1681,6 +1681,12 @@ void UpdateCameraMode12(void) {
 // No store or call between the two calls can give that split: the reused and the recomputed products read the
 // same variables, so in the original the recomputed trees differed from the pos call's (a type or operand order), or
 // the pos call's were reuses themselves (IRO_CommonSubs never reuses a reuse, nor a subtree of a reused tree).
+// The IR dump (mwcc_explain.py --ir 2) has the pos and cur weight trees identical before the CSE pass, all in one
+// block each and depending only on s, so no kill can split them: in the original cur's b0, b1 and (3*s)*u had no
+// CSE entry or other trees. GetCubicBezier is right (Mode1, 12, 16, 17 and UpdateGhostAnimal match with it), so the
+// cause is in this function. No change: cur's s through a local copy (propagated before the CSE), b0 as
+// u*(u*u), b's declared then assigned; worse: prev and cur swapped (221), weights inline without b locals (228),
+// b's in order b3..b0 (239), b1 as 3t*(u*u) (265), next >= 1 (185).
 // TODO: t is clamped to at most 1 - 1 / (30 * segDurationSecs0), so the t >= 1.0f branch can only run with a
 // negative segDurationSecs0 (Mode16 tests s > 0.999999f instead): a possible game bug.
 void UpdateCameraMode13(void) {
