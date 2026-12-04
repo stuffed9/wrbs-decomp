@@ -3,7 +3,7 @@
 What to try when only register numbers differ, and how MWCC colours registers.
 How it orders the instructions of a block is in [scheduling.md](scheduling.md).
 Which copies (`mr`, `fmr`, `addi rX, rY, 0`) stay or go, expression propagation and value numbering are in [copies-and-coalescing.md](copies-and-coalescing.md).
-The cases, grouped by the source change that fixed them, are in [regalloc-case-log.md](regalloc-case-log.md), [pointer-locals.md](pointer-locals.md), [regalloc-case-log-2.md](regalloc-case-log-2.md), [regalloc-case-log-3.md](regalloc-case-log-3.md) and [regalloc-parameters.md](regalloc-parameters.md).
+The cases, grouped by the source change that fixed them, are in [regalloc-case-log.md](regalloc-case-log.md), [regalloc-named-locals.md](regalloc-named-locals.md), [pointer-locals.md](pointer-locals.md), [regalloc-case-log-2.md](regalloc-case-log-2.md), [regalloc-case-log-3.md](regalloc-case-log-3.md) and [regalloc-parameters.md](regalloc-parameters.md).
 Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.md).
 
 ## Method
