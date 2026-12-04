@@ -1157,31 +1157,18 @@ s16 FindRacingLineBuoyIndexAheadOfPlayer(s16 player, Buoy* fromBuoys, s16 fromNu
     return found;
 }
 
-// fabricated: the same code in UpdatePlayerRaceProgress and UpdatePlayerStuntModeProgress. The fraction of a
-// frame (in ms) since the player crossed the buoy's line.
-static inline f32 LineCrossFracMs(Buoy* buoy, f32 fx, f32 fz, JetSki* jetSki) {
-    f32 d1;
-    f32 d2;
-
-    d1 = (PlayerX - buoy->position.x) * fx + (PlayerZ - buoy->position.z) * fz;
-    d1 = ABS(d1);
-    d2 = (jetSki->prevFramePosition.x - buoy->position.x) * fx + (jetSki->prevFramePosition.z - buoy->position.z) * fz;
-    d2 = ABS(d2);
-    return 33.0f * (d1 / (d1 + d2));
-}
-
-// TODO: the original frame is 0x48 bigger: its first two sqrtf slots are at 0x3C and 0x38 and the third at
-// 0x1C, so 6 words of inline temps come between them (more inlines in the lap and finish code?), and 11
+// TODO: the original frame is 0x50 bigger: its first two sqrtf slots are at 0x3C and 0x38 and the third at
+// 0x1C, so inline temps come between them (more inlines in the lap and finish code?), and 11
 // words of named locals with slots sit between the sqrtf slots and playerA (0x6C). Read by the frame rules
 // of docs/matching/stack-layout.md: the 11 words are locals declared after otherB that end up unused (each
 // local that copy propagation empties keeps a slot; ours has only dist), the original's word above playerA
 // is one declared before it, and the 6 words are temps of inlines expanded between the second and third
 // sqrtf. An `IsWithinLine(buoy, dirX, dirZ)` inline for the two `side` tests made 4 of them (48 structure
-// lines to 53). LineCrossFracMs makes the two IR lowering temps at the bottom. Registers differ (ctx is
-// r29 in the original, r31 here; no declaration order fixes them). The original loads the `lis` of the from
-// buoys later in the lap 3 block; the numLaps clamp copies NumLaps with `mr` (the original merges the
-// copy); the d2 abs of LineCrossFracMs lacks the original's `fmr`. No effect: the LineCrossFracMs body written
-// in place with the function's d1 and d2, a separate `fromBuoys` local in the lap blocks; the arrays passed
+// lines to 53). A former fabricated LineCrossFracMs inline for the crossing fraction filled 2 words of it (the
+// code in place, with the offsets in locals for the original's `fmuls` operand order, is 422 to 401 masked).
+// Registers differ (ctx is r29 in the original, r31 here; no declaration order fixes them). The original loads
+// the `lis` of the from buoys later in the lap 3 block; the numLaps clamp copies NumLaps with `mr` (the
+// original merges the copy). No effect: a separate `fromBuoys` local in the lap blocks; the arrays passed
 // directly is worse (429). Lead: the numLaps clamp as a later web of an s16 used earlier (`type` or `flags`,
 // with `i` counting) merges the copy, as in UpdatePlayerStuntModeProgress, but only 422 to 419 masked here.
 void UpdatePlayerRaceProgress(s16 player) {
@@ -1316,7 +1303,9 @@ void UpdatePlayerRaceProgress(s16 player) {
                 dx /= dist;
                 dz /= dist;
             }
-            side = (PlayerX - buoy->linePoint2.x) * dx + (PlayerZ - buoy->linePoint2.z) * dz;
+            d1 = PlayerX - buoy->linePoint2.x;
+            d2 = PlayerZ - buoy->linePoint2.z;
+            side = d1 * dx + d2 * dz;
             if (StartGridSideFlippedMaybe == 0) {
                 inside = side <= 2.0f * buoy->halfWidth + LineCrossingMargin;
             } else {
@@ -1448,7 +1437,15 @@ void UpdatePlayerRaceProgress(s16 player) {
         GameKind_80690fe6 != 5) {
         if (buoy->isLine == 1 && ctx->currentLap > 0) {
             // The time is corrected by where the player crossed the line between this frame and the last
-            fracMs = LineCrossFracMs(buoy, fx, fz, &JetSkis[player]);
+            dx = PlayerX - buoy->position.x;
+            dz = PlayerZ - buoy->position.z;
+            dot = dx * fx + dz * fz;
+            dot = ABS(dot);
+            dx = JetSkis[player].prevFramePosition.x - buoy->position.x;
+            dz = JetSkis[player].prevFramePosition.z - buoy->position.z;
+            dist = dx * fx + dz * fz;
+            dist = ABS(dist);
+            fracMs = 33.0f * (dot / (dot + dist));
             if (buoy->type == 3) {
                 ctx->nextStuntModeCheckpoint = 0;
             }
@@ -1602,14 +1599,18 @@ void UpdatePlayerRaceProgress(s16 player) {
     // Crossing the start line backwards and forwards
     buoys = RacingLineLap1BuoyArray;
     sfb = &buoys[StartFinishBuoyIndex];
-    d1 = (PlayerX - sfb->position.x) * sfb->forwardDirXZ.x + (PlayerZ - sfb->position.z) * sfb->forwardDirXZ.y;
+    dx = PlayerX - sfb->position.x;
+    dz = PlayerZ - sfb->position.z;
+    d1 = dx * sfb->forwardDirXZ.x + dz * sfb->forwardDirXZ.y;
     pastStart = d1 > 0.0f;
     if (ABS(d1) < 150.0f) {
         sfb = &buoys[StartFinishBuoyIndex];
         if (sfb->isLine != 1) {
             within = 0;
         } else {
-            side = (PlayerX - sfb->linePoint2.x) * sfb->sideDirXZ.x + (PlayerZ - sfb->linePoint2.z) * sfb->sideDirXZ.y;
+            dx = PlayerX - sfb->linePoint2.x;
+            dz = PlayerZ - sfb->linePoint2.z;
+            side = dx * sfb->sideDirXZ.x + dz * sfb->sideDirXZ.y;
             if (StartGridSideFlippedMaybe == 0) {
                 within = side <= 2.0f * sfb->halfWidth + LineCrossingMargin;
             } else {
@@ -1658,17 +1659,21 @@ void UpdatePlayerRaceProgress(s16 player) {
     }
 }
 
-// TODO: the inline sqrtf slot is at 0x14, the original's at 0x10 (one of the two IR temps under it is not
-// there in the original). The two are LineCrossFracMs's (its comma expansion); with its abs values as `if`s
-// it leaves one slot there, its result, but the branches change (19 structure lines to 35-38). The d2 abs of
-// LineCrossFracMs lacks the original's `fmr` (mwcc_whatif: the original keeps that copy, so d2's sum is a named
-// local's first web there; inline locals are temps here; the body written in place with this function's float
-// locals, reused or new, is worse: 75-79 masked). The last argument of the bonus AddStuntScoreNotification is
+// TODO: the frame: PAD_STACK(16) gives the original's size, but the inline sqrtf slot is at 0xC, the original's
+// at 0x10 (one word under it, maybe an inline's temp; no placement of the pad moves it). A former fabricated
+// LineCrossFracMs inline for the crossing fraction filled the 4 words exactly (its two parameters and two
+// locals), but put the slot at 0x14 and gave the products the wrong operand order and no `fmr` on the second
+// abs. Written in place, the offsets in dx/dz give the original's operand order, and the two distances must be
+// later webs of floats used earlier (dot, cross or side for the first, dist for the second) for the `fmr`;
+// new locals copy both abs values. The last argument of the bonus AddStuntScoreNotification is
 // extended with `extsh` in the original (an `s16` parameter broke wrStatus.c; `tmp = ... ? 1 : 0;` passed as
-// the argument, or a `(s16)` cast of the ternary, removes it, 68 to 67 masked, but both read as fakematches).
-// Registers: the buoy pointer and buoyIdx (CSE temps) are swapped, and the bonus block's temps differ; no
-// declaration order fixes them (`RacingLineLap1BuoyArray + buoyIdx`, the index read again, the two swapped: no
-// effect). 68 masked, 4 with registers masked.
+// the argument, or a `(s16)` cast of the ternary, removes it, but both read as fakematches). Registers: the
+// buoy pointer and buoyIdx (CSE temps) are swapped, the ternary's 0/1 is in r6 (r7 in the original, which
+// extends it into r6), and the 33.0f constant and the quotient of the fraction are in each other's registers;
+// no declaration order fixes them (`RacingLineLap1BuoyArray + buoyIdx`, the index read again, the two
+// swapped: no effect; the quotient stored back into `dot` before the multiply fixes the last, a fakematch).
+// `bonus *= StuntTimeBonusPerTenthSec` as its own statement gives the original's operand order of the mullw.
+// 39 masked, 3 with registers masked.
 // `tmp` is one s16 scratch for the previous trick state, the held points and the lap count: the lap count clamp
 // merges its NumLaps copy and the held points are tested with `extsh.` only as later webs of a variable used
 // earlier (113 masked to 77), and the record loop's `j` shares the 0 of NewStuntRecordPlace only when `j` also
@@ -1698,6 +1703,7 @@ void UpdatePlayerStuntModeProgress(s16 player) {
     f32 dot;
     f32 cross;
     f32 side;
+    PAD_STACK(16);
 
     if (*notifDelay > 0) {
         if (--*notifDelay <= 0) {
@@ -1993,7 +1999,9 @@ void UpdatePlayerStuntModeProgress(s16 player) {
     buoyIdx = ctx->nextLapProgress;
     buoy = &RacingLineLap1BuoyArray[buoyIdx];
     if (buoy->isLine == 1) {
-        side = (PlayerX - buoy->linePoint2.x) * buoy->sideDirXZ.x + (PlayerZ - buoy->linePoint2.z) * buoy->sideDirXZ.y;
+        dx = PlayerX - buoy->linePoint2.x;
+        dz = PlayerZ - buoy->linePoint2.z;
+        side = dx * buoy->sideDirXZ.x + dz * buoy->sideDirXZ.y;
         within = side >= 0.0f && side <= 2.0f * buoy->halfWidth;
     }
     dx = PlayerX - buoy->position.x;
@@ -2046,9 +2054,18 @@ void UpdatePlayerStuntModeProgress(s16 player) {
                 StuntModeDidLeftCancanSinceCheckpoint[player] = 0;
                 StuntModeDidHeelClickerSinceCheckpoint[player] = 0;
             }
-            fracMs = LineCrossFracMs(buoy, buoy->forwardDirXZ.x, buoy->forwardDirXZ.y, &JetSkis[player]);
+            dx = PlayerX - buoy->position.x;
+            dz = PlayerZ - buoy->position.z;
+            dot = dx * buoy->forwardDirXZ.x + dz * buoy->forwardDirXZ.y;
+            dot = ABS(dot);
+            dx = JetSkis[player].prevFramePosition.x - buoy->position.x;
+            dz = JetSkis[player].prevFramePosition.z - buoy->position.z;
+            dist = dx * buoy->forwardDirXZ.x + dz * buoy->forwardDirXZ.y;
+            dist = ABS(dist);
+            fracMs = 33.0f * (dot / (dot + dist));
             ctx->lapCheckpointTimes[ctx->currentLap - 1].timesMs[ctx->nextStuntModeCheckpoint] = ctx->curTotalTimeMs - fracMs;
-            bonus = ((ctx->stuntModeRemainingTimeMs + fracMs / 2) / 100) * StuntTimeBonusPerTenthSec;
+            bonus = (ctx->stuntModeRemainingTimeMs + fracMs / 2) / 100;
+            bonus *= StuntTimeBonusPerTenthSec;
             ctx->int_0x324 = 0;
             if (bonus > 0) {
                 AddStuntScoreNotification(player, 1, bonus, buoyIdx == StartFinishBuoyIndex ? 1 : 0);
@@ -2206,6 +2223,9 @@ void RetirePlayer(RaceContext* ctx) {
 // Found: the original's anim is a later web of a variable used earlier (later webs are temps, so the copy
 // coalesces): `anim = jetSki->turboFramesLeft; if (anim > 0) return;` matches 100%, but reusing `anim` for the
 // turbo frames reads as a fakematch, so it is not kept. A dead `anim = jetSki->anim;` before the test does nothing.
+// No effect either: `anim` as a local of its own with the parameter renamed (declared before or after
+// `skeleton`, as an s32 or a RiderAnim), the early return with the `anim = ` in an else; `skeleton` set
+// after the return is worse (13).
 void AwardStuntTurboMaybe(JetSki* jetSki, s32 racer, s32 anim, s32 frame) {
     s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
 
