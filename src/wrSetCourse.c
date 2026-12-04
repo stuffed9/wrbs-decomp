@@ -580,17 +580,19 @@ void InitCourseOutBuoyArray(void) {
 }
 
 // TODO: 51 lines, 5 with registers masked: the original computes `def` before `buoy`, and the rest is registers.
-// The graph is right: mwcc_explain --replay "move r39 after r70; move r38 after r39" (the CourseDifficulty and
-// CourseId IR CSE temps coloured first, difficulty first) gives every register. Ours colours them after def, buoy
-// and type because those named locals are numbered below them and leave the scan before them (degree 30, K = 29);
-// the original's two values were either created last or kept a degree of 29 or more until def and buoy left.
-// Tried: every declaration order that compiles, also with separate assignments and difficulty and course declared
-// last (the locals are always propagated into the CSE temps), rewrite_search (its leads re-read the first def,
-// which is wrong), the globals read in the def initializer, in the switch or both (54 to 59), int locals, a row
-// pointer, an inline helper taking course and difficulty, 3 minutes of permuter (its best moves buoy++ into the
-// break, which changes the logic), `type` at function scope, the asm's load order with def last (worse),
-// a for loop with `continue` (48 lines, but buoy is then computed first, and the replay leaves 3 registers wrong;
-// with def and buoy assigned before `for (; ...)` it is the same code as this), an index loop (53).
+// The original kept `difficulty` and `course` as named locals declared after `reversed` (numbered below it, so all
+// three outlast the first simplify pass and are coloured first: reversed r0, difficulty r3, course r4). Ours
+// propagates both globals' loads into the `def` initializer (its only read in the first block), the CSE then turns
+// them into IR temps numbered above `reversed`, and those are coloured after the loop's temps. The fakematch
+// `def = CourseOutBuoysByDifficulty[course = CourseId][difficulty = CourseDifficulty];` with the declarations in the
+// order def, buoy, reversed, difficulty, course gives every register (9 lines, only the `def`/`buoy` schedule left;
+// mwcc_whatif: the first scheduler's pick of the `buoy` mulli before the `def` add, by height).
+// Wanted: a natural spelling that reads each global once, with a second read of the local in the first block or
+// none (docs/matching/copies-and-coalescing.md). Tried and propagated anyway: separate assignments in every order,
+// s16/int/s32 locals, `def` from the globals with the locals assigned after, an empty `if`, `while (0)`, a label,
+// `(void)difficulty`, PAD_STACK between, an inline helper (worse), a dead array store (stays in the code), a comma.
+// Tried before: every declaration order, rewrite_search, the globals read in the switch (54 to 59), a row pointer,
+// 3 minutes of permuter, `type` at function scope, a for loop with `continue` (48, buoy first), an index loop (53).
 void AddCourseOutBuoys_ByDifficulty(void) {
     s16 difficulty = CourseDifficulty;
     s16 course = CourseId;
