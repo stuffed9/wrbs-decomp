@@ -35,6 +35,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Not solved there: when the base is a named pointer set just before the loop, its copy into the reduced pointer stays (`mr`), where the original adds straight into it.
 - **`mr rP, rBase` before a loop is `Base[i]` with a local base.**
   Seen here: indexing `particles[i]`, `positions[i]` and `colors[i]` gave the original's copies, and pointer locals did not (wrParticleTypes: UpdatePSFireworks, InitSplashParticles).
+  The reverse also gives it: a pointer to an array at offset 0 of a struct pointer, set before the loop and stepped at the end of the body, is `mr rP, rStruct`, where `s->arr[n]` gives `addi rP, rStruct, 0`.
+  Seen here: `region = cfg->regions; for (n = 0; region->angle1 != -1 && n < 12; n++) { ... region++; }` (WaveGenInit, 96 to 91 wrong lines, 4 to 1 with registers masked); `region++` in the `for` header gave 94.
 - **`addi rT, rEnd, size; subf rT, rBase, rT; divwu rT, rT, size; cmplw rEnd, rBase; mtctr rT` before a loop is a pointer that walks an array backwards**: `for (p = &Array[n - 1]; p >= Array; p--)`, not `for (i = n - 1; i >= 0; i--)` with `p = &Array[i]` (that gives `subic.` and an `addi; mtctr` on the count).
   Seen here: CollideProbeWithBreakableSpheres.
   With the index still needed in the body, step both: `j = last; for (p = &hullPoints[j]; p >= hullPoints; p--, j--)` (CollideHullWithWorldOBBs).

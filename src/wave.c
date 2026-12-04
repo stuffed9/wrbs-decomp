@@ -929,18 +929,19 @@ s32 SegmentsIntersect(f32 x0, f32 z0, f32 x1, f32 z1, f32 x2, f32 z2, f32 x3, f3
     return 1;
 }
 
-// TODO: registers differ (96 lines, 4 with registers masked), and the original tests minOceanAmplitude with extsh.
+// TODO: registers differ (91 lines, 1 with registers masked), and the original tests minOceanAmplitude with extsh.
 // (`!x`, (s16) casts and an s16 local didn't give it); the 4 bytes of PAD_STACK at the bottom of the frame are
-// unexplained. Left: region and the gridPadding temp swap in the first loop; 0.5f and 7.0f are hoisted in the other
-// order; fz shares ampZ's f2 in the original (fz merged into ampZ was far worse). Tried for those: decl orders of
-// the pointers and arrays, region as a pointer local in the first loop, other spellings of the edge fade,
-// rewrite_search; in the first loop, no zone local (WaveZones[n].gridPadding) and a region local before or after
-// zone (200 to 210 and 200).
+// unexplained. Left: in the first loop, zone's induction value and the gridPadding temp swap (r4/r5); 0.5f and
+// 7.0f are hoisted in the other order; fz shares ampZ's f2 in the original (fz merged into ampZ was far worse).
+// The first loop's region pointer, set before the loop and stepped at the end of the body, gives the original's
+// `mr` copy of cfg (96/4 to 91/1); stepped in the for header it was 94/3, and zone walked too 112-114.
+// Tried for the rest: decl orders of the pointers and arrays, other spellings of the edge fade, rewrite_search
+// (nothing after the region change); in the first loop, no zone local and a region local before or after zone.
 // Lead: mwcc_whatif.py says the original computes the address of OceanSim.cellSize again for the cellMask line
-// instead of sharing it with the line before (96 to 80, registers only); no spelling found for that yet.
-// The masked count stays 4 with it, so it may only be a renumbering of the values, not the original's decision:
-// the address reads no variable, so only another expression for one of the two `OceanSim.cellSize` or another
-// path stops the sharing; the same holds for amplitude in the crest tint test and unk8824, which it also lists.
+// instead of sharing it with the line before (91 to 75, registers only); no spelling found for that yet
+// (`-1 + cellSize`, `(1 << cellSizeLog2) - 1` and `~(-1 << cellSizeLog2)` don't): the address reads no variable,
+// so only another expression for one of the two `OceanSim.cellSize` or another path stops the sharing; the same
+// holds for unk8824 in the crest tint test (`unk8824 >= unk8828` was 89 but 6 masked).
 void WaveGenInit(s32 course, s32 weather) {
     WaveGenConfig* cfg;
     WaveRegionConfig* region;
@@ -986,20 +987,22 @@ void WaveGenInit(s32 course, s32 weather) {
     memset(WaveZones, 0, sizeof(WaveZones));
     numCells = 0;
     numPaddedCells = 0;
-    for (n = 0; cfg->regions[n].angle1 != -1 && n < 12; n++) {
+    region = cfg->regions;
+    for (n = 0; region->angle1 != -1 && n < 12; n++) {
         zone = &WaveZones[n];
-        zone->gridPadding = cfg->regions[n].flags & 0xF;
+        zone->gridPadding = region->flags & 0xF;
         if (zone->gridPadding != 0) {
             zone->gridPadding += 8;
         }
         if (zone->gridPadding > 15) {
             zone->gridPadding += 8;
         }
-        numCells += cfg->regions[n].gridWidth * cfg->regions[n].gridHeight;
+        numCells += region->gridWidth * region->gridHeight;
         if (zone->gridPadding != 0) {
-            numPaddedCells += (cfg->regions[n].gridWidth + zone->gridPadding * 2) *
-                              (cfg->regions[n].gridHeight + zone->gridPadding * 2);
+            numPaddedCells += (region->gridWidth + zone->gridPadding * 2) *
+                              (region->gridHeight + zone->gridPadding * 2);
         }
+        region++;
     }
     if (WaveZoneCellPhaseOffsetsBuf != NULL) {
         OSFreeToHeap(__OSCurrHeap, WaveZoneCellPhaseOffsetsBuf);
@@ -1249,6 +1252,8 @@ void WaveGenInit(s32 course, s32 weather) {
 // The damping loop's pointer is cur, the variable of the loops before it (cell there: 45 lines instead of 33).
 // `lap + 8` is written in both shifts: a lapBit local scheduled its `addi` elsewhere (163 lines instead of 83).
 // The 4 bytes of PAD_STACK are below vel (83 to 70, r1 offsets only).
+// A fabricated inline for the coupling loops (taking zone) fills the frame without PAD_STACK, but its loops'
+// registers are worse (50 lines with col before row, 56 without; with the damping loop in it the frame is off).
 // A wave zone with flag 0x800 waits for a player to cross its trigger line, then runs one wave from it.
 // Bit 8 + lap of the flags turns a zone off in that lap.
 void UpdateWaveZones(void) {
@@ -1575,6 +1580,8 @@ static inline void* WaveAlloc(u32 size) {
 // at any declaration position is worse (77 to 79-80), and so was j declared before i (81 to 84, before the
 // chained row span stores). The span loop counted with i, j, col or ring instead of row, and
 // `dz = half - 1 - row`, were worse.
+// A fabricated inline for the inner loop's body (WavePatch* and j) gave the same code, and one for the whole
+// j loop 103 lines (message still coloured early).
 // The frame layout (sqrtf's y at 0x28 under rings, six 4-byte slots under it) needs the six inline result
 // temps of WaveAlloc and InvSqrtf; the 8 bytes above rings are unexplained.
 void WavePatchInit(s32 player, s32 numPatches) {
