@@ -554,10 +554,6 @@ void ConstrainPoseSegmentLengthMaybe(JetSki* jetSki) {
     VEC3_SUB(abdomen->dir, chest->pos, abdomen->pos);
 }
 
-// TODO: 13 wrong lines, 4 with registers masked, frame right: only the first block is left. The original loads the
-// two lengths between off.x and off.y (mwcc_sched: a tie that ours breaks the other way, "can't tell" past it).
-// Tried: every order of skeleton, the lengths and the three off subtractions, off as dx/dy/dz, the squares as
-// `lenSqA *= lenSqA`, DIMS without the skeleton local; none changes it.
 void SolveKneesMaybe(JetSki* jetSki, Vec* root, Vec* hipTargetA, Vec* hipTargetB) {
     Vec* hipA;
     Vec* kneeA;
@@ -566,7 +562,7 @@ void SolveKneesMaybe(JetSki* jetSki, Vec* root, Vec* hipTargetA, Vec* hipTargetB
     Vec* kneeB;
     Vec* ankleB;
     BoneFrame* bone;
-    Vec off;
+    Vec* pelvis;
     f32 lenSqA;
     f32 lenSqB;
     f32 dx;
@@ -574,7 +570,8 @@ void SolveKneesMaybe(JetSki* jetSki, Vec* root, Vec* hipTargetA, Vec* hipTargetB
     f32 dz;
     f32 t;
     f32 invT;
-    Vec hint;
+    Vec hintA;
+    Vec hintB;
     s32 skeleton;
 
     skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
@@ -586,14 +583,17 @@ void SolveKneesMaybe(JetSki* jetSki, Vec* root, Vec* hipTargetA, Vec* hipTargetB
     ankleB = &jetSki->riderJoints[JOINT_RIGHT_ANKLE].pos;
     lenSqA = DIMS.thighLength * DIMS.thighLength;
     lenSqB = DIMS.shinLength * DIMS.shinLength;
-    VEC3_SUB(off, jetSki->riderJoints[JOINT_PELVIS].pos, *root);
+    pelvis = &jetSki->riderJoints[JOINT_PELVIS].pos;
+    dx = pelvis->x - root->x;
+    dy = pelvis->y - root->y;
+    dz = pelvis->z - root->z;
     if (jetSki->anim != ANIM_REGULAR || !(jetSki->curSpeed > KMH_TO_UNITS(20.0f))) {
-        hipA->x = hipTargetA->x + off.x;
-        hipA->y = hipTargetA->y + off.y;
-        hipA->z = hipTargetA->z + off.z;
-        hipB->x = hipTargetB->x + off.x;
-        hipB->y = hipTargetB->y + off.y;
-        hipB->z = hipTargetB->z + off.z;
+        hipA->x = hipTargetA->x + dx;
+        hipA->y = hipTargetA->y + dy;
+        hipA->z = hipTargetA->z + dz;
+        hipB->x = hipTargetB->x + dx;
+        hipB->y = hipTargetB->y + dy;
+        hipB->z = hipTargetB->z + dz;
 
         if (jetSki->anim != ANIM_REGULAR) {
             dx = ankleA->x - hipA->x;
@@ -603,13 +603,13 @@ void SolveKneesMaybe(JetSki* jetSki, Vec* root, Vec* hipTargetA, Vec* hipTargetB
             t = AbsF(dx * bone->up.x + dy * bone->up.y + dz * bone->up.z);
             t /= sqrtf(dx * dx + dy * dy + dz * dz);
             invT = 1.0 - t;
-            hint.x = t * (kneeA->x - 0.5 * (hipA->x + ankleA->x)) + invT * bone->up.x;
-            hint.y = t * (kneeA->y - 0.5 * (hipA->y + ankleA->y)) + invT * bone->up.y;
-            hint.z = t * (kneeA->z - 0.5 * (hipA->z + ankleA->z)) + invT * bone->up.z;
+            hintA.x = t * (kneeA->x - 0.5 * (hipA->x + ankleA->x)) + invT * bone->up.x;
+            hintA.y = t * (kneeA->y - 0.5 * (hipA->y + ankleA->y)) + invT * bone->up.y;
+            hintA.z = t * (kneeA->z - 0.5 * (hipA->z + ankleA->z)) + invT * bone->up.z;
         } else {
-            PoseKneeOffset(&hint, jetSki, BONE_LEFT_THIGH, BONE_LEFT_SHIN, BONE_LEFT_FOOT);
+            PoseKneeOffset(&hintA, jetSki, BONE_LEFT_THIGH, BONE_LEFT_SHIN, BONE_LEFT_FOOT);
         }
-        SolveTwoBoneIkMaybe(&kneeA->x, &kneeA->y, &kneeA->z, hipA->x, hipA->y, hipA->z, ankleA->x, ankleA->y, ankleA->z, lenSqA, lenSqB, hint.x, hint.y, hint.z);
+        SolveTwoBoneIkMaybe(&kneeA->x, &kneeA->y, &kneeA->z, hipA->x, hipA->y, hipA->z, ankleA->x, ankleA->y, ankleA->z, lenSqA, lenSqB, hintA.x, hintA.y, hintA.z);
 
         if (jetSki->anim != ANIM_REGULAR) {
             dx = ankleB->x - hipB->x;
@@ -619,13 +619,13 @@ void SolveKneesMaybe(JetSki* jetSki, Vec* root, Vec* hipTargetA, Vec* hipTargetB
             t = AbsF(dx * bone->up.x + dy * bone->up.y + dz * bone->up.z);
             t /= sqrtf(dx * dx + dy * dy + dz * dz);
             invT = 1.0 - t;
-            hint.x = t * (kneeB->x - 0.5 * (hipB->x + ankleB->x)) + invT * bone->up.x;
-            hint.y = t * (kneeB->y - 0.5 * (hipB->y + ankleB->y)) + invT * bone->up.y;
-            hint.z = t * (kneeB->z - 0.5 * (hipB->z + ankleB->z)) + invT * bone->up.z;
+            hintB.x = t * (kneeB->x - 0.5 * (hipB->x + ankleB->x)) + invT * bone->up.x;
+            hintB.y = t * (kneeB->y - 0.5 * (hipB->y + ankleB->y)) + invT * bone->up.y;
+            hintB.z = t * (kneeB->z - 0.5 * (hipB->z + ankleB->z)) + invT * bone->up.z;
         } else {
-            PoseKneeOffset(&hint, jetSki, BONE_RIGHT_THIGH, BONE_RIGHT_SHIN, BONE_RIGHT_FOOT);
+            PoseKneeOffset(&hintB, jetSki, BONE_RIGHT_THIGH, BONE_RIGHT_SHIN, BONE_RIGHT_FOOT);
         }
-        SolveTwoBoneIkMaybe(&kneeB->x, &kneeB->y, &kneeB->z, hipB->x, hipB->y, hipB->z, ankleB->x, ankleB->y, ankleB->z, lenSqA, lenSqB, hint.x, hint.y, hint.z);
+        SolveTwoBoneIkMaybe(&kneeB->x, &kneeB->y, &kneeB->z, hipB->x, hipB->y, hipB->z, ankleB->x, ankleB->y, ankleB->z, lenSqA, lenSqB, hintB.x, hintB.y, hintB.z);
 
         bone = &jetSki->poseSlots[jetSki->poseSlotPrev].bones[BONE_LEFT_SHIN];
         VEC3_SET(bone->pos, *kneeA);
@@ -702,7 +702,10 @@ void LowerTorsoWhenLegsOverstretchedMaybe(JetSki* jetSki) {
 // operands gives both. The permuter matched only by passing dx through a second variable (`dz = toe->x - x; dx = dz;`).
 // Tried: the up pointer declared after toe (16) or left out (19), no toe pointer (29), a BoneFrame* for the foot or the
 // jet ski bone, a RiderJoint* toe, a Vec for the target or for dx/dy/dz, the target written twice, the target sums
-// in other orders, a dot local or inline, the test as `< 0.0` around the stores, interleaved x/dx statements.
+// in other orders, a dot local or inline, the test as `< 0.0` around the stores, interleaved x/dx statements,
+// pointers to the foot's pos and dir (16) or dir alone (16), pos alone, reach as DIMS inline, slot->bones (all 6),
+// the test without dx/dy/dz (10), `0.0 <= dot` (31). mwcc_whatif: no reversed decision gets closer, so the CSE
+// temps' creation order is all that differs; rewrite_search finds nothing.
 void PinLeftFootToPoseAtLowSpeedMaybe(JetSki* jetSki) {
     BoneFrame* bones;
     PoseSlot* slot;
