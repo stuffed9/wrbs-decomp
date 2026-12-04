@@ -797,6 +797,9 @@ void ResultStateDraw(void) {
 // Ours reads [3] in the copy through `addi r9, r4, 0xc; lwz 0x0(r9)` because the call's `li r4, 0x3376` overwrites
 // the base before it, so the peephole can't fold the addi there; with [3u] mwcc_whatif finds the original doesn't
 // reuse &[CourseDifficulty] in the copy either (16 to 13, 4 with registers masked).
+// Any explicit cast on CourseDifficulty in one of the two lines ((int), (u32), (s16), even (short)) gives those 13 too,
+// but has no reason; a `difficulty = CourseDifficulty` local (s32, int, s16, u32 or u16, in the copy only or in every
+// use) changes nothing, since it is propagated into the uses before the CSE.
 void RaceResultsScreenInit(void) {
     s32 i;
     s32 bestLap;

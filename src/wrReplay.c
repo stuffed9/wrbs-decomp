@@ -690,6 +690,8 @@ void InitReplayCameraShotsMaybe_800253d4(void) {
 // `CurWindowViewports[(int)PlayerWindowToRender]` in both projection calls also matches (with Cameras cast too it
 // doesn't, nor with CurrentShots), so the reversal is one of several IR shapes that give these registers; an `int`
 // local for that index or an inline `GetWindowAspect(int window)` didn't, and the cast alone has no reason.
+// Also worse: an `aspect` local or a `WindowViewport* vp` set before the `if`, and inline helpers taking an s32 or s16
+// window or a viewport pointer (the inline's argument variable adds 0x10 to the frame instead of substituting the cast).
 void UpdateCameraShotsAndProjection(void) {
     f32 len;
     f32 elapsed;
