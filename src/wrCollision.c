@@ -148,6 +148,12 @@ void InitWallCollisionGrid(CollisionGridDesc* grid) {
 // With the `||` check, the lookup sits in its own block before scheduling, which is why its `lis` moves late:
 // a block boundary there that a later pass removes would explain the original. The check forms of
 // InitWallCollisionGrid's TODO, at each place among the stores and the lookup, don't do it.
+// But the only blocks that merge between the two scheduling runs (Peephole_MergeAdjacentBlocks) are the entry
+// block and the epilogue block, which C code can't reach, so the original's first run more likely ordered the
+// lookup late in one block. Also no better: the lookup in a static inline helper (with or without `return`), a
+// local static, const or non-static table, `*(table + CourseId)`, a CourseId local, an `if (header == 0) return;`
+// (13 masked, leaves the branch), and the 25 subsets of locals written as `grid->...` in place (13 at best,
+// with no `prims` local, other registers wrong).
 void InitTerrainCollisionGrid(CollisionGridDesc* grid) {
     u32 header = grid->headerOffset;
     u32 prims = grid->primitivesOffset;
@@ -1151,13 +1157,12 @@ static void BreakBreakable(JetSki* jetSki, Breakable* breakable, HullPoint* p) {
 
 // The breakables (kind 12). Kind 2 is a sphere, 3 a thin wall (crossed segments for the CPU racers), 4 a cylinder.
 // The jet ski breaks them when it is fast enough or in turbo, otherwise they are solid.
-// TODO: 22 masked wrong lines, 1 with registers masked. Kind 4's px, py, pz and impact are in rotated saved
-// registers (orig impact f24 below px f27; ours f29 above): impact in dist, impact, rr, inv, y, pen or dy, impact
-// computed before px, px/py/pz in other orders didn't move it. The kind 3 wall distances are later webs of `dist`
-// (in their own variables, the first web, the IR optimizer propagated them into their abs and kept an fmr; 29 lines).
-// `front = side > 0.0f ? 1 : 0;` gives the original's two extsh but cost more elsewhere before (the if/else has one
-// extsh; s32/s8/u8 front no better). The first distance's two fmuls have swapped operands: quat.x/y read into dx/dz
-// before it, or written first in the product, no better.
+// TODO: 19 masked wrong lines, 0 with registers masked: kind 4's px, py, pz and impact (`dist`) are in rotated
+// saved registers (orig impact f24 below px f27; ours f29 above). mwcc_explain: the colouring matches if the kind 3
+// later web of `dz` that holds quat.y is numbered below kind 4's later webs of px/py/pz, i.e. made after them; later
+// webs are made in the order of their variables' first use, and dz is first used in kind 2 before px. Tried: impact
+// in dist, impact, rr, inv, y, pen or dy, impact computed before px, px/py/pz in other orders; the kind 3 normal in
+// its own nx/nz declared anywhere (80+ lines), or in later webs of ex/ez (33-63).
 void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {
     Breakable* breakable;
     f32 x;
@@ -1184,7 +1189,6 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
     f32 px;
     f32 py;
     f32 pz;
-    f32 absSide;
     f32 half;
     s16 front;
     f32 ex;
@@ -1300,17 +1304,13 @@ void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) 
                         p = probe->hullApexPoint;
                     }
                     half = def->unk8;
-                    dist = (p->pos.x - breakable->position.x) * breakable->quat.x
-                           + (p->pos.z - breakable->position.z) * breakable->quat.y;
-                    absSide = ABS(dist);
-                    if (absSide > half) {
+                    dx = p->pos.x - breakable->position.x;
+                    dz = p->pos.z - breakable->position.z;
+                    dist = dx * breakable->quat.x + dz * breakable->quat.y;
+                    if (ABS(dist) > half) {
                         continue;
                     }
-                    if (dist > 0.0f) {
-                        front = 1;
-                    } else {
-                        front = 0;
-                    }
+                    front = dist > 0.0f ? 1 : 0;
                     if (front) {
                         dx = breakable->quat.x;
                         dz = breakable->quat.y;
