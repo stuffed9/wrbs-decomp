@@ -19,20 +19,28 @@ TABLES = [
     (0x260, "StandingFallMinUpY", "f32", (), "The rider falls below this up y in a handstand or standing"),
     (0x280, "BackwardsFallMinUpY", "f32", (), "The rider falls below this up y riding backwards or in a flip sub"),
     (0x2A0, "DefaultImpactThresholds", "f32", (3, 6), "TODO"),
-    (0x4E0, "lbl_80171C68", "f32", (4,), "Read by wrRiderPlayer, wrRiderCpu and wrRaceSfx"),
-    (0x560, "lbl_80171CE8", "f32", (2,), "Stick limits ([0] when crouching, used by wrRiderPlayer too)"),
-    (0x5A0, "lbl_80171D28", "f32", (4,), "[0]: stick limit, used by wrRiderPlayer too"),
+    (0x4E0, "WetTipOverMinUpY", "f32", (), "The jet ski tips over below this up y while it is wet (wrRiderPlayer, wrRiderCpu, wrRaceSfx)"),
+    (0x500, "AirGravityScale", "f32", (), "Scales the gravity in the air"),
+    (0x520, "TurboAirGravityDrag", "f32", (), "Times the speed, taken off the gravity in the air with a turbo"),
+    (0x560, "CrouchStickLimit", "f32", (), "The stick x limit when crouching, and the full turn with a turbo (wrRiderPlayer too)"),
+    (0x580, "TriggerTurnRange", "f32", (), "The trigger value that gives the whole extra turn past ThrottleStickLimit"),
+    (0x5A0, "ThrottleStickLimit", "f32", (), "The stick x limit with the throttle held, and the full turn (wrRiderPlayer too)"),
+    (0x5C0, "HoldOnThrottleScale", "f32", (), "Scales the throttle force in these rider animations"),
+    (0x5E0, "StandingThrottleScale", "f32", (), "Standing or riding backwards"),
+    (0x600, "HandstandThrottleScale", "f32", (), None),
     (0x620, "PitchTorqueOffAxisFalloff", "f32", (), None),
     (0x640, "PitchTorqueGainFwd", "f32", (), None),
     (0x660, "PitchTorqueGainBack", "f32", (), None),
-    (0x680, "lbl_80171E08", "f32", (2,), "Trick torque of the CPU racers (wrJetSkiCpu)"),
-    (0x6C0, "lbl_80171E48", "f32", (), "Trick torque of the CPU racers (wrJetSkiCpu)"),
+    (0x680, "RampRollTrickTorque", "f32", (), "The torque of a barrel roll from a ramp, and of every CPU roll (wrJetSkiCpu)"),
+    (0x6A0, "RollTrickTorque", "f32", (), "The torque of a barrel roll off a wave"),
+    (0x6C0, "FlipTrickTorque", "f32", (), "The torque of a flip (wrJetSkiCpu too)"),
     (0x6E0, "StationFactorNear", "f32", (), None),
     (0x700, "StationFactorFar", "f32", (), None),
     (0x720, "CpuStationFactorNear", "f32", (), None),
     (0x740, "CpuStationFactorFar", "f32", (), None),
     (0x760, "TurnBoostMaxSpeed", "f32", (), None),
     (0x780, "TurnBoostAmount", "f32", (), None),
+    (0x7A0, "LowSpeedYawGain", "f32", (), "Times the stick x, the yaw force below 30 km/h or against a wall"),
     (0x7C0, "lbl_80171F48", "f32", (), "Copied to JetSki.field147_0xea8"),
     (0x7E0, "TurnTightnessLoose", "f32", (), "The turn tightness goes from Loose to Tight with the handling setting"),
     (0x800, "TurnTightnessTight", "f32", (), None),
@@ -61,13 +69,15 @@ TABLES = [
     (0xAE0, "SideSlipGainMin", "f32", (), None),
     (0xB00, "SideSlipGainMax", "f32", (), None),
     (0xB20, "CpuSideSlipGain", "f32", (), None),
+    (0xB40, "lbl_801722C8", "f32", (), "Times lbl_801722E8, the stun frames per unit of a hit by another jet ski"),
+    (0xB60, "lbl_801722E8", "f32", (), None),
     (0xB80, "lbl_80172308", "s32", (), None),
-    (0xBA0, "lbl_80172328", "f32", (), None),
+    (0xBA0, "AirTrickGravityScale", "f32", (), "Scales the gravity in a roll windup and in dive states 1, 2 and 4"),
 ]
 
 
-GLOBALS = {"TipOverMinUpY", "StandingFallMinUpY", "BackwardsFallMinUpY", "lbl_80171C68", "lbl_80171CE8", "lbl_80171D28",
-           "lbl_80171E08", "lbl_80171E48"}
+GLOBALS = {"TipOverMinUpY", "StandingFallMinUpY", "BackwardsFallMinUpY", "WetTipOverMinUpY", "CrouchStickLimit",
+           "ThrottleStickLimit", "RampRollTrickTorque", "FlipTrickTorque"}
 
 
 def main():

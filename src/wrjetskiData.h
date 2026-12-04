@@ -67,27 +67,34 @@ static const f32 DefaultImpactThresholds[3][6][8] = {
     },
 };
 
-// Read by wrRiderPlayer, wrRiderCpu and wrRaceSfx
-const f32 lbl_80171C68[4][8] = {
-    {0.12f, 0.12f, 0.135f, 0.12f, 0.12f, 0.12f, 0.135f, 0.12f},
-    {1.15f, 1.2f, 1.05f, 1.15f, 1.15f, 1.17f, 1.05f, 1.15f},
-    {0.0005f, 0.0005f, 0.00015f, 0.0005f, 0.0005f, 0.0005f, 0.00015f, 0.0005f},
-    {2.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f},
-};
+// The jet ski tips over below this up y while it is wet (wrRiderPlayer, wrRiderCpu, wrRaceSfx)
+const f32 WetTipOverMinUpY[8] = {0.12f, 0.12f, 0.135f, 0.12f, 0.12f, 0.12f, 0.135f, 0.12f};
 
-// Stick limits ([0] when crouching, used by wrRiderPlayer too)
-const f32 lbl_80171CE8[2][8] = {
-    {27.0f, 30.0f, 27.0f, 25.0f, 27.0f, 30.0f, 27.0f, 25.0f},
-    {100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f},
-};
+// Scales the gravity in the air
+static const f32 AirGravityScale[8] = {1.15f, 1.2f, 1.05f, 1.15f, 1.15f, 1.17f, 1.05f, 1.15f};
 
-// [0]: stick limit, used by wrRiderPlayer too
-const f32 lbl_80171D28[4][8] = {
-    {40.0f, 45.0f, 45.0f, 35.0f, 40.0f, 45.0f, 40.0f, 35.0f},
-    {0.3f, 0.3f, 0.3f, 0.3f, 0.3f, 0.3f, 0.3f, 0.3f},
-    {0.95f, 0.95f, 0.95f, 0.95f, 0.95f, 0.95f, 0.95f, 0.95f},
-    {0.9f, 0.9f, 0.9f, 0.9f, 0.9f, 0.9f, 0.9f, 0.9f},
-};
+// Times the speed, taken off the gravity in the air with a turbo
+static const f32 TurboAirGravityDrag[8] = {0.0005f, 0.0005f, 0.00015f, 0.0005f, 0.0005f, 0.0005f, 0.00015f, 0.0005f};
+
+// Not used by any function found
+static const f32 lbl_80171CC8[8] = {2.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
+
+// The stick x limit when crouching, and the full turn with a turbo (wrRiderPlayer too)
+const f32 CrouchStickLimit[8] = {27.0f, 30.0f, 27.0f, 25.0f, 27.0f, 30.0f, 27.0f, 25.0f};
+
+// The trigger value that gives the whole extra turn past ThrottleStickLimit
+static const f32 TriggerTurnRange[8] = {100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f};
+
+// The stick x limit with the throttle held, and the full turn (wrRiderPlayer too)
+const f32 ThrottleStickLimit[8] = {40.0f, 45.0f, 45.0f, 35.0f, 40.0f, 45.0f, 40.0f, 35.0f};
+
+// Scales the throttle force in these rider animations
+static const f32 HoldOnThrottleScale[8] = {0.3f, 0.3f, 0.3f, 0.3f, 0.3f, 0.3f, 0.3f, 0.3f};
+
+// Standing or riding backwards
+static const f32 StandingThrottleScale[8] = {0.95f, 0.95f, 0.95f, 0.95f, 0.95f, 0.95f, 0.95f, 0.95f};
+
+static const f32 HandstandThrottleScale[8] = {0.9f, 0.9f, 0.9f, 0.9f, 0.9f, 0.9f, 0.9f, 0.9f};
 
 static const f32 PitchTorqueOffAxisFalloff[8] = {0.7f, 0.7f, 0.7f, 0.8f, 0.7f, 0.7f, 0.7f, 0.8f};
 
@@ -95,14 +102,14 @@ static const f32 PitchTorqueGainFwd[8] = {0.002f, 0.002f, 0.002f, 0.0018f, 0.002
 
 static const f32 PitchTorqueGainBack[8] = {0.001f, 0.001f, 0.001f, 0.0008f, 0.001f, 0.001f, 0.001f, 0.0008f};
 
-// Trick torque of the CPU racers (wrJetSkiCpu)
-const f32 lbl_80171E08[2][8] = {
-    {0.6f, 0.7f, 0.6f, 0.5f, 0.6f, 0.7f, 0.6f, 0.5f},
-    {0.8f, 0.9f, 0.8f, 0.7f, 0.8f, 0.9f, 0.8f, 0.7f},
-};
+// The torque of a barrel roll from a ramp, and of every CPU roll (wrJetSkiCpu)
+const f32 RampRollTrickTorque[8] = {0.6f, 0.7f, 0.6f, 0.5f, 0.6f, 0.7f, 0.6f, 0.5f};
 
-// Trick torque of the CPU racers (wrJetSkiCpu)
-const f32 lbl_80171E48[8] = {0.54f, 0.528f, 0.56f, 0.545f, 0.53f, 0.53f, 0.565f, 0.542f};
+// The torque of a barrel roll off a wave
+static const f32 RollTrickTorque[8] = {0.8f, 0.9f, 0.8f, 0.7f, 0.8f, 0.9f, 0.8f, 0.7f};
+
+// The torque of a flip (wrJetSkiCpu too)
+const f32 FlipTrickTorque[8] = {0.54f, 0.528f, 0.56f, 0.545f, 0.53f, 0.53f, 0.565f, 0.542f};
 
 static const f32 StationFactorNear[8] = {0.67f, 0.59f, 0.7f, 0.63f, 0.67f, 0.59f, 0.7f, 0.63f};
 
@@ -116,8 +123,8 @@ static const f32 TurnBoostMaxSpeed[8] = {41.7f, 50.0f, 39.0f, 27.8f, 41.7f, 45.0
 
 static const f32 TurnBoostAmount[8] = {0.3f, 0.47f, 0.2f, 0.05f, 0.3f, 0.2f, 0.2f, 0.05f};
 
-// Not used by any function found
-static const f32 lbl_80171F28[8] = {0.0015f, 0.001f, 0.0017f, 0.0012f, 0.0015f, 0.001f, 0.0017f, 0.0012f};
+// Times the stick x, the yaw force below 30 km/h or against a wall
+static const f32 LowSpeedYawGain[8] = {0.0015f, 0.001f, 0.0017f, 0.0012f, 0.0015f, 0.001f, 0.0017f, 0.0012f};
 
 // Copied to JetSki.field147_0xea8
 static const f32 lbl_80171F48[8] = {10.0f, 15.0f, 7.0f, 10.0f, 10.0f, 15.0f, 7.0f, 10.0f};
@@ -180,10 +187,12 @@ static const f32 SideSlipGainMax[8] = {0.1015f, 0.1015f, 0.1015f, 0.1015f, 0.101
 
 static const f32 CpuSideSlipGain[8] = {0.2022f, 0.11f, 0.2022f, 0.17f, 0.2022f, 0.2022f, 0.15f, 0.17f};
 
+// Times lbl_801722E8, the stun frames per unit of a hit by another jet ski
 static const f32 lbl_801722C8[8] = {0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f};
 
 static const f32 lbl_801722E8[8] = {5.0f, 5.0f, 5.0f, 5.0f, 5.0f, 5.0f, 5.0f, 5.0f};
 
 static const s32 lbl_80172308[8] = {40, 40, 40, 40, 40, 40, 40, 40};
 
-static const f32 lbl_80172328[8] = {1.3f, 1.5f, 1.2f, 1.3f, 1.27f, 1.47f, 1.2f, 1.27f};
+// Scales the gravity in a roll windup and in dive states 1, 2 and 4
+static const f32 AirTrickGravityScale[8] = {1.3f, 1.5f, 1.2f, 1.3f, 1.27f, 1.47f, 1.2f, 1.27f};

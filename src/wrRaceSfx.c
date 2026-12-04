@@ -55,7 +55,7 @@ extern s32 rand(void);
 extern u32 StartCountdownFramesLeftMaybe;
 extern u32 StartCountdownFramesPerStep;
 extern const f32 PlayerTriggerTipOverMinUpY[8];
-extern const f32 lbl_80171C68[16][8];
+extern const f32 WetTipOverMinUpY[8];
 extern const f32 TipOverMinUpY[8];
 extern const f32 lbl_80693650; // 0.4f
 extern const f32 lbl_80693654; // 1.0f
@@ -518,8 +518,8 @@ void UpdateRacerEngineAndImpactSfx(RacerSfxState* s, JetSki* ski, s32 racer) {
     level = 0.0f;
     if (ski->isWet && (ski->riderState == 30 || ski->riderState == 0 || (ski->crashPendingMaybe && ski->riderState == 10))) {
         if (!(ski->input.held & 0x40) && !(ski->input.held & 0x20)) {
-            if (ski->upDir.y >= lbl_80171C68[0][racer]) {
-                level = 1.0f - (ski->upDir.y - TipOverMinUpY[racer]) / (1.0f - lbl_80171C68[0][racer]);
+            if (ski->upDir.y >= WetTipOverMinUpY[racer]) {
+                level = 1.0f - (ski->upDir.y - TipOverMinUpY[racer]) / (1.0f - WetTipOverMinUpY[racer]);
             } else {
                 level = 1.0f;
             }

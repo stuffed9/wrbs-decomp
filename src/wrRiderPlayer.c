@@ -35,9 +35,9 @@ extern f32 lbl_802BCA00[2][8];
 extern f32 IdleMaxAvgSpeed[8];
 extern const f32 PlayerTriggerTipOverMinUpY[8];
 extern const s16 GetUpButtonBoost[8];
-extern const f32 lbl_80171C68[16][8];
-extern const f32 lbl_80171CE8[2][8];
-extern const f32 lbl_80171D28[7][8];
+extern const f32 WetTipOverMinUpY[8];
+extern const f32 CrouchStickLimit[8];
+extern const f32 ThrottleStickLimit[8];
 extern s32 lbl_805B0F00[8];
 extern s16 TrickStickCirclesCW;
 extern s16 TrickStickCirclesCCW;
@@ -278,7 +278,7 @@ void RiderUpdateNormal(JetSki* jetSki, s32 playerId) {
     }
     if ((flag = ((jetSki->curSpeed > KMH_TO_UNITS(40.0f) && !RaceContexts[playerId].raceFinished) &&
                  jetSki->impactMagWithBuoys > ImpactThresholdsYellowRedBuoysAndBreakables[c]) ||
-                (jetSki->isWet && jetSki->upDir.y < lbl_80171C68[0][c]) ||
+                (jetSki->isWet && jetSki->upDir.y < WetTipOverMinUpY[c]) ||
                 ((!IS_AIRBORNE(jetSki) &&
                   ((jetSki->input.held & PAD_TRIGGER_L) || (jetSki->input.held & PAD_TRIGGER_R))) &&
                  jetSki->upDir.y < PlayerTriggerTipOverMinUpY[c])) &&
@@ -331,14 +331,14 @@ void RiderUpdateNormal(JetSki* jetSki, s32 playerId) {
     } else if (CAN_START_AIR_TRICK(jetSki) && !PUSHED_RECENTLY(jetSki->lastFrameUp) &&
                jetSki->input.stickY > -60 && (jetSki->input.held & PAD_BUTTON_B) && jetSki->input.stickY <= 12 &&
                jetSki->input.stickY >= -12 && PUSHED_RECENTLY(jetSki->lastFrameLeft) &&
-               jetSki->input.stickX >= (jetSki->crouchFrames ? lbl_80171CE8[0][jetSki->character]
-                                                             : lbl_80171D28[0][jetSki->character])) {
+               jetSki->input.stickX >= (jetSki->crouchFrames ? CrouchStickLimit[jetSki->character]
+                                                             : ThrottleStickLimit[jetSki->character])) {
         StartTrick(jetSki, playerId, ANIM_RIGHT_CANCAN, 0.35f);
     } else if (CAN_START_AIR_TRICK(jetSki) && !PUSHED_RECENTLY(jetSki->lastFrameUp) &&
                jetSki->input.stickY > -60 && (jetSki->input.held & PAD_BUTTON_B) && jetSki->input.stickY <= 12 &&
                jetSki->input.stickY >= -12 && PUSHED_RECENTLY(jetSki->lastFrameRight) &&
-               jetSki->input.stickX <= -(jetSki->crouchFrames ? lbl_80171CE8[0][jetSki->character]
-                                                              : lbl_80171D28[0][jetSki->character])) {
+               jetSki->input.stickX <= -(jetSki->crouchFrames ? CrouchStickLimit[jetSki->character]
+                                                              : ThrottleStickLimit[jetSki->character])) {
         StartTrick(jetSki, playerId, ANIM_LEFT_CANCAN, 0.35f);
     } else if (jetSki->overtakeWaveState != 0 && jetSki->overtakeWaveState != 3) {
         if (jetSki->overtakeWaveState < 4.0f * OvertakeWaveWaitFrames) {
@@ -552,7 +552,7 @@ void RiderUpdateCrash(JetSki* jetSki, s32 playerId) {
             jetSki->crashPendingMaybe = 0;
             jetSki->hitOtherJetSkiMaybe = 0;
         } else {
-            if (jetSki->upDir.y > lbl_802BCA00[0][jetSki->character] + (1.0f - lbl_802BCA00[0][jetSki->character]) * lbl_80171C68[0][jetSki->committedCharacter]) {
+            if (jetSki->upDir.y > lbl_802BCA00[0][jetSki->character] + (1.0f - lbl_802BCA00[0][jetSki->character]) * WetTipOverMinUpY[jetSki->committedCharacter]) {
                 jetSki->fallOntoGroundMaybe = 0;
                 jetSki->crashPendingMaybe = 0;
                 jetSki->hitOtherJetSkiMaybe = 0;

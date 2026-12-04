@@ -38,7 +38,7 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   Seen here: `InitCourseNST` addresses its strings at `base + 0x3E58`, and `base` is a course name 16 KB before them, so the file name tables at the start of that range are wrCourse's, though the code never touches them.
 - **An offset folded into another TU's relocation (`lis X+0x40@ha; addi X+0x40@l`) is a separate object at that address.**
   Indexing a row of one array (`X[2][c]`) compiles to `addi X@l` and `lfs 0x40(rN)` instead.
-  Seen here: wrJetSkiCpu reads `lbl_80171E08+0x40`, and as `lbl_80171E08[2][c]` CpuFullDrive went from 0 wrong lines to 9; wrjetski.c now defines `lbl_80171E48` there, and splits its other combined tables the same way (`TipOverMinUpY`, `StandingFallMinUpY`, `BackwardsFallMinUpY`, `lbl_80171CE8`, `lbl_80171D28`).
+  Seen here: wrJetSkiCpu reads `lbl_80171E08+0x40` (now `RampRollTrickTorque`), and as `lbl_80171E08[2][c]` CpuFullDrive went from 0 wrong lines to 9; wrjetski.c now defines `FlipTrickTorque` there, and splits its other combined tables the same way (`TipOverMinUpY`, `StandingFallMinUpY`, `BackwardsFallMinUpY`, `CrouchStickLimit`, `ThrottleStickLimit`).
   The owner's own code reaches them all from its pool base, so it can't tell; only the other TUs' references show the boundaries.
 - **Another TU's object can sit inside a pool.**
   Seen here: wrJetSkiCpu addresses its `.rodata` tables from one base up to `base + 0x1274`, and wrReward's announcer table `lbl_8016E870` lies in the middle of that range, so it is defined in wrJetSkiCpu.c and wrReward.c has an `extern`.

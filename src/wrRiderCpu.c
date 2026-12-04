@@ -23,7 +23,7 @@ extern f32 ImpactThresholdsCourseGroundMaybe[];
 extern const u32 NoCrashFramesAfterImpactMaybe;
 extern u16 RiderAnimEventFrames[8][21]; // the animation event frames, for [character]
 extern f32 lbl_802BCA00[2][8];
-extern const f32 lbl_80171C68[16][8];
+extern const f32 WetTipOverMinUpY[8];
 extern s32 lbl_805B0F00[8];
 extern s16 GetUpMinFrames;
 extern s16 GetUpForceFrames[4];
@@ -171,7 +171,7 @@ void RiderUpdateNormalCpu(JetSki* jetSki, s32 playerId) {
     }
     if ((((jetSki->curSpeed > KMH_TO_UNITS(40.0f) && !RaceContexts[playerId].raceFinished) &&
           jetSki->impactMagWithBuoys > ImpactThresholdsYellowRedBuoysAndBreakables[c]) ||
-         (jetSki->isWet && jetSki->upDir.y < lbl_80171C68[0][c])) &&
+         (jetSki->isWet && jetSki->upDir.y < WetTipOverMinUpY[c])) &&
         anim != ANIM_GET_UP_FAST && anim != ANIM_HOLD_ON) {
         jetSki->crashPendingMaybe = 26;
         jetSki->setRiderStateFunc(jetSki, 7);
@@ -252,7 +252,7 @@ void RiderUpdateStartPoseCpu(JetSki* jetSki, s32 playerId) {
     }
     if (((jetSki->curSpeed > KMH_TO_UNITS(40.0f) && !RaceContexts[playerId].raceFinished) &&
          jetSki->impactMagWithBuoys > ImpactThresholdsYellowRedBuoysAndBreakables[c]) ||
-        (jetSki->isWet && jetSki->upDir.y < lbl_80171C68[0][c])) {
+        (jetSki->isWet && jetSki->upDir.y < WetTipOverMinUpY[c])) {
         if (jetSki->anim != ANIM_GET_UP_FAST && jetSki->anim != ANIM_HOLD_ON) {
             jetSki->crashPendingMaybe = 26;
             jetSki->setRiderStateFunc(jetSki, 7);
@@ -341,7 +341,7 @@ void RiderUpdateCrashCpu(JetSki* jetSki, s32 playerId) {
             jetSki->hitOtherJetSkiMaybe = 0;
             jetSki->crashPendingMaybe = 0;
         } else if (jetSki->upDir.y > lbl_802BCA00[0][jetSki->character] + (1.0f - lbl_802BCA00[0][jetSki->character]) *
-                                                                              lbl_80171C68[0][jetSki->committedCharacter]) {
+                                                                              WetTipOverMinUpY[jetSki->committedCharacter]) {
             jetSki->fallOntoGroundMaybe = 0;
             jetSki->crashPendingMaybe = 0;
             jetSki->hitOtherJetSkiMaybe = 0;

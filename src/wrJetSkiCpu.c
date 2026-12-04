@@ -51,8 +51,8 @@ extern u32 StartCountdownFramesLeftMaybe;
 extern u32 StartCountdownFramesPerStep;
 
 extern u16 RiderAnimEventFrames[][21];
-extern const f32 lbl_80171E08[];
-extern const f32 lbl_80171E48[];
+extern const f32 RampRollTrickTorque[];
+extern const f32 FlipTrickTorque[];
 
 #include "wrJetSkiCpuData.h"
 
@@ -284,7 +284,7 @@ void CpuFullDrive(void) {
         if (CpuJetSki->rightRollWindupFrames <= 3) {
             CpuJetSki->someCommandMaybe_0xedc = 0;
             CpuJetSki->diveState = 2;
-            CpuJetSki->trickTorque = -lbl_80171E08[CpuRaceStruct->character];
+            CpuJetSki->trickTorque = -RampRollTrickTorque[CpuRaceStruct->character];
             if (CpuJetSki->airTrickStarted == 0) {
                 CpuJetSki->upsideDownFlipCount = 0;
                 CpuJetSki->numFramesInAir = 0;
@@ -300,7 +300,7 @@ void CpuFullDrive(void) {
         if (CpuJetSki->leftRollWindupFrames <= 3) {
             CpuJetSki->someCommandMaybe_0xedc = 0;
             CpuJetSki->diveState = 1;
-            CpuJetSki->trickTorque = lbl_80171E08[CpuRaceStruct->character];
+            CpuJetSki->trickTorque = RampRollTrickTorque[CpuRaceStruct->character];
             if (CpuJetSki->airTrickStarted == 0) {
                 CpuJetSki->upsideDownFlipCount = 0;
                 CpuJetSki->numFramesInAir = 0;
@@ -315,7 +315,7 @@ void CpuFullDrive(void) {
     case 5:
         CpuJetSki->someCommandMaybe_0xedc = 0;
         CpuJetSki->diveState = 4;
-        CpuJetSki->trickTorque = lbl_80171E48[CpuRaceStruct->character];
+        CpuJetSki->trickTorque = FlipTrickTorque[CpuRaceStruct->character];
         if (CpuJetSki->airTrickStarted == 0) {
             CpuJetSki->upsideDownFlipCount = 0;
             CpuJetSki->numFramesInAir = 0;
