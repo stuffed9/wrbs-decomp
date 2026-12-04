@@ -91,6 +91,9 @@ Seen here (wrMainMenu, measured, not kept):
   a result assigned in an `if`/`else` leaves one dead "inlined result" object instead.
   The temps have the return type's size, so a `u8` result makes 1-byte temps that share a word.
   Seen here: AudioVisualizerGetTexelFx returning its `u8` texel left DrawTexturedSpan 8 bytes short; returning an `int` through a named `texel` gave the original's frame (74 wrong lines to 69, registers only), and the `int` alone or the local alone did not.
+- **A value inline called as the whole condition of an `if` leaves no result object; the same call in a ternary or an assignment leaves one dead "inlined result" slot per call.**
+  `try_inline_statement` (`CInline.c`) expands a call that is the whole statement expression (`if (f(x))`, not `if (!f(x))` or `x = f() ? a : b`) with no result temp, when the body has one `return` at its end; `expand_inline_calls` makes one for every other call.
+  Seen here: UpdateJetSkiGroundTracks's eight `b = HullPointLeavesTrack(...) ? bit : 0;` made its frame 0x10 too big; five of them as `if (HullPointLeavesTrack(...)) { b = bit; } else { b = 0; }` gave the original's frame and every `r1` offset (155 masked wrong lines to 129, registers only), with a fabricated `return expr;` inline for the one slot under `sqrtf`'s (not solved: which tests are which is a guess, its `TODO`).
 - **An inlined function's return type changes its IR lowering temps: `int` against `s32` (`long`) left 4 bytes more per call.**
   The temps sit under the `sqrtf` slots, so the slots above them can be right and the frame still short.
   Seen here: CheckPointOrientation returning `int` and with no `cross` local (both spellings match it on its own) gave CpuComputeAimPoint's frame, 0x10 for its four inlined calls; `s32` was 0x10 short, and the `cross` local put 0x10 too many above the `sqrtf` slot.

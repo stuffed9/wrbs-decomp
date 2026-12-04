@@ -118,6 +118,11 @@ static BOOL HullPointLeavesTrack(HullPoint* points, u16* idx) {
     return result;
 }
 
+// fabricated: UpdateJetSkiGroundTracks's frame has the result temp of an inline that returns an expression
+static inline u8 FadeStep(u8 fade) {
+    return fade == 0 ? 0 : fade - 1;
+}
+
 // Starts a new run of points: moves the ring buffer head back by one
 static void StartTrackRun(s16 player) {
     s16 head = JetSkiGroundTracksRunHead[player] - 1;
@@ -129,25 +134,25 @@ static void StartTrackRun(s16 player) {
     JetSkiGroundTracksRunLen[player][JetSkiGroundTracksRunHead[player]] = 0;
 }
 
-// TODO: 155 lines (28 with registers and r1 offsets masked) and the frame 0x10 too big. Ours has 8 inline result
-// slots, jetSki and b7 above sqrtf's `y`; the original has 5 there and one more below `y` (an object made after it).
-// The slots are the objects left unused after optimization (CodeGen.c gives a slot to every local with no register).
-// The one below `y` can't be a named local, even one declared in the inner block: those all come before the inline
-// objects. So it is an inline's or the optimizer's object from after the sqrtf. Eight `int` result temps alone are
-// 0x20, more than the original's 0x18: a `u16` result gives the right size but tests it with `clrlwi.` (an `s16`
-// result with `s16` flags with `extsh.`), where the original has `cmpwi`. Any 4 of the 8 tests written as `if`/`else`
-// (no result temp) give the right size (133 lines) but `y` stays at the bottom, and no one would write that mix.
-// mwcc_whatif --greedy: with jetSki not propagated into the 0.7f test (the original reads jetSki there), the
-// scheduler issuing `left` before the GameStateFrameCounter load, RunHead reloaded for the RunLen test, and one
-// copy kept, it gets 74 lines (28 masked); no spelling found for the first (jetSki set later, `JetSkis + i`, a
-// pointer stepped by the loop, `left`/`right` set before the test or `points` in it all changed nothing or worse).
+// TODO: 129 lines, registers only but for 2 (frame and every r1 offset right). The frame was 0x10 too big with every
+// test a ternary: each inline call in an expression gets a result temp (CInline.c expand_inline_calls), unused after
+// optimization, and every local with no register gets a slot (CodeGen.c). The original has 5 such slots above sqrtf's
+// `y` and one below it. A call that is a whole `if` condition gets no temp, and b7 assigned in an `if`/`else` keeps
+// its register, so 3 ternaries (with b7 one of them) or 4 (b7 in an `if`/`else`) give the 5, with jetSki: which tests
+// are ternaries is a guess (any such set scores the same, b6 as an `if`/`else` changes every register, 258 lines).
+// No uniform spelling found: all `if`/`else` with PAD_STACK(16) gets 258 lines (2 masked). The slot below `y` is an
+// inline's expression result temp (stack-layout.md): FadeStep, or AbsF on one of the two dot products, gives it.
+// Left: test 8's flags start with `li r5, 0; addi r6, r5, 0; addi r7, r5, 0` where ours has `li r0, 0; mr; mr` (value
+// numbering shares the 0 in ours), and the registers around it. mwcc_whatif --greedy: the scheduler issuing `left`
+// before the GameStateFrameCounter load, `jetSki + rightIdx * 52` and a RunHead load computed again, and one copy
+// kept give 57 lines (5 masked); `left`/`right` from `points`, set after `verts`, or `jetSki->hullPoints + idx` don't.
 // HullPointLeavesTrack takes a pointer to the index because an inline's argument that reads memory gets a temp
 // (CInline.c) and the original has none: `&points[GroundTrackHullPointIdxMaybe[1]]` as an argument kept the first
 // test's hull point in a register, where the original reads its surface type as `points + (idx * 0x34 + 0x30)`.
 // The eight `b` locals give the original's order of the tests and of the ORs (`mask |=` ORs as it goes, one `|`
 // expression hoists the tests in another order), but they are a guess. `points` set again before the surface chain
-// gives the original's `addi r3, r31, 0x90` there, also a guess. Left: b7's flags start from `r5` instead of `r0`,
-// registers. HullPointLeavesTrack's `result, validType, touching` init order is only from the score.
+// gives the original's `addi r3, r31, 0x90` there, also a guess. HullPointLeavesTrack's `result, validType, touching`
+// init order is only from the score (the other orders and chained or initialized declarations are worse).
 void UpdateJetSkiGroundTracks(void) {
     s16 i;
     s16 j;
@@ -182,11 +187,31 @@ void UpdateJetSkiGroundTracks(void) {
         points = jetSki->hullPoints;
         added = FALSE;
 
-        b1 = HullPointLeavesTrack(points, &GroundTrackHullPointIdxMaybe[1]) ? 2 : 0;
-        b0 = HullPointLeavesTrack(points, &GroundTrackHullPointIdxMaybe[0]) ? 1 : 0;
-        b2 = HullPointLeavesTrack(points, &GroundTrackHullPointIdxMaybe[2]) ? 4 : 0;
-        b3 = HullPointLeavesTrack(points, &GroundTrackHullPointIdxMaybe[3]) ? 8 : 0;
-        b4 = HullPointLeavesTrack(points, &GroundTrackHullPointIdxMaybe2[0]) ? 16 : 0;
+        if (HullPointLeavesTrack(points, &GroundTrackHullPointIdxMaybe[1])) {
+            b1 = 2;
+        } else {
+            b1 = 0;
+        }
+        if (HullPointLeavesTrack(points, &GroundTrackHullPointIdxMaybe[0])) {
+            b0 = 1;
+        } else {
+            b0 = 0;
+        }
+        if (HullPointLeavesTrack(points, &GroundTrackHullPointIdxMaybe[2])) {
+            b2 = 4;
+        } else {
+            b2 = 0;
+        }
+        if (HullPointLeavesTrack(points, &GroundTrackHullPointIdxMaybe[3])) {
+            b3 = 8;
+        } else {
+            b3 = 0;
+        }
+        if (HullPointLeavesTrack(points, &GroundTrackHullPointIdxMaybe2[0])) {
+            b4 = 16;
+        } else {
+            b4 = 0;
+        }
         b5 = HullPointLeavesTrack(points, &GroundTrackHullPointIdxMaybe2[1]) ? 32 : 0;
         b6 = HullPointLeavesTrack(points, &GroundTrackHullPointIdxMaybe2[2]) ? 64 : 0;
         b7 = HullPointLeavesTrack(points, &GroundTrackHullPointIdxMaybe2[3]) ? 128 : 0;
@@ -308,7 +333,7 @@ void UpdateJetSkiGroundTracks(void) {
         }
 
         for (j = 0; j < MAX_POINTS; j++) {
-            JetSkiGroundTracksFade[i][j] = JetSkiGroundTracksFade[i][j] == 0 ? 0 : JetSkiGroundTracksFade[i][j] - 1;
+            JetSkiGroundTracksFade[i][j] = FadeStep(JetSkiGroundTracksFade[i][j]);
         }
     }
 }
