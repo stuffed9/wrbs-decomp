@@ -10,7 +10,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrGroundTracks | UpdateJetSkiGroundTracks | 129 | struct | 2 | 0xB08 | 6 | 2026-12-04 | improved |  | frame right; registers only + test 8's li/addi zero copies (mixed if/ternary tests kept for the frame) |
 | wrRaceLogic | UpdatePlayerStuntModeProgress | 39 | struct | 3 | 0x152C | 6 | 2026-12-04 | improved |  | registers; extsh on bonus arg, sqrtf slot one word low; PAD_STACK(16) after inline removed |
 | wrAnimData | BuildHoldOnPose | 246 | struct | 12 | 0x2048 | 6 | 2026-12-03 | improved |  | fwd fmr + right-leg lenSq fmr + upDir.z reload + mx/sx sched tie + anim r25/r26; float regs |
 | wrCollision | CheckCollisionWithBreakables | 19 | regs |  | 0xC2C | 6 | 2026-12-04 | improved | web-numbering-order | registers only (kind 4 px/py/pz/dist rotation); 19 masked, 0 with registers masked |
@@ -72,6 +71,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wave | WavePatchInit | 77 | regs |  | 0x948 | 6 | 2026-12-04 | stuck |  | registers only; message colour order |
 | waveDraw | WavePatch_ComputeRefractionTexCoordsAndTangents | 96 | struct | 69 | 0x9DC | 7 | 2026-12-03 | open |  | setup after sinf: viewport load on critical path; halfW block regs only; loop tie |
 | wave | WaveGenInit | 91 | struct | 1 | 0x139C | 7 | 2026-12-04 | improved |  | registers only (1 masked: extsh.); first-loop zone/gridPadding swap, cellSize CSE lead |
+| wrGroundTracks | UpdateJetSkiGroundTracks | 25 | struct | 2 | 0xB08 | 7 | 2026-12-05 | improved |  | registers only: b6's temp coloured after test 8's inline flags (r7 vs r0), giving mr for addi |
 | wrEffects | UpdateJetSkiNozzleJet | 108 | struct | 6 | 0x8A0 | 7 | 2026-12-03 | improved |  | volatile FPRs in widening, PAD_STACK(0x14) |
 | wave | BuildWavePatchGrid | 180 | struct | 46 | 0xA20 | 7 | 2026-12-03 | improved |  | scheduling only: setup tie startX/z, first vertex loads, z+=64 vs row++; frame matches |
 | wrRaceLogic | UpdatePlayerRaceProgress | 401 | struct | 47 | 0x1700 | 7 | 2026-12-04 | improved |  | crossing fraction/side products with dx/dz offsets (optimizecomm); frame 0x50 short + registers |
