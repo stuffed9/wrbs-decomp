@@ -13,12 +13,12 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrGroundTracks | UpdateJetSkiGroundTracks | 129 | struct | 2 | 0xB08 | 6 | 2026-12-04 | improved |  | frame right; registers only + test 8's li/addi zero copies (mixed if/ternary tests kept for the frame) |
 | wrRaceLogic | UpdatePlayerStuntModeProgress | 39 | struct | 3 | 0x152C | 6 | 2026-12-04 | improved |  | registers; extsh on bonus arg, sqrtf slot one word low; PAD_STACK(16) after inline removed |
 | wrAnimData | BuildHoldOnPose | 246 | struct | 12 | 0x2048 | 6 | 2026-12-03 | improved |  | fwd fmr + right-leg lenSq fmr + upDir.z reload + mx/sx sched tie + anim r25/r26; float regs |
-| wrCollision | CheckCollisionWithBreakables | 19 | regs |  | 0xC2C | 6 | 2026-12-04 | improved |  | registers only (kind 4 px/py/pz/dist rotation); 19 masked, 0 with registers masked |
+| wrCollision | CheckCollisionWithBreakables | 19 | regs |  | 0xC2C | 6 | 2026-12-04 | improved | web-numbering-order | registers only (kind 4 px/py/pz/dist rotation); 19 masked, 0 with registers masked |
 | waveBG | WaveBGSimulateRippleGrid | 27 | regs |  | 0x7DC | 6 | 2026-12-04 | improved |  | registers only (row pass): row offset/inner count/counter rotation; i/j counters 30 to 27; PAD_STACK(8) unexplained |
 | wrEffects | UpdateJetSkiSprayParticles | 64 | struct | 27 | 0x1D10 | 6 | 2026-12-03 | improved |  | registers + preheader hoist order; screen box structure right |
 | wave | UpdateJetSkiWake | 143 | regs |  | 0x1254 | 6 | 2026-12-04 | improved |  | registers only (0 masked); border loops written differently, counters from score |
-| wave | WavePatch_ComputeNormals | 65 | struct | 1 | 0x18C | 6 | 2026-12-04 | stuck |  | registers only; colouring graph differs |
-| waveDraw | AddWaterClipTevStages | 25 | struct | 1 | 0x1D4 | 6 | 2026-12-04 | stuck |  | registers only: original zero-extends stage at entry (clrlwi r31) where ours copies it |
+| wave | WavePatch_ComputeNormals | 65 | struct | 1 | 0x18C | 6 | 2026-12-04 | stuck | web-numbering-order | registers only; colouring graph differs |
+| waveDraw | AddWaterClipTevStages | 25 | struct | 1 | 0x1D4 | 6 | 2026-12-04 | stuck | web-numbering-order | registers only: original zero-extends stage at entry (clrlwi r31) where ours copies it |
 | wrRaceLogic | AwardStuntTurboMaybe | 8 | struct | 1 | 0x7DC | 6 | 2026-12-04 | stuck |  | registers only, cancan mr |
 | wrCollision | InitWallCollisionGrid | 2 | regs |  | 0x34 | 6 | 2026-12-04 | stuck | extra-live-value | registers only: a hidden value in r4 lives across the prims and lists loads |
 | wrTutorial | ShowTutorialControlHints | 11 | struct | 2 | 0xFC | 6 | 2026-12-04 | stuck |  | registers plus lbzu: IR propagates alpha into the load; x/index numbering too |
