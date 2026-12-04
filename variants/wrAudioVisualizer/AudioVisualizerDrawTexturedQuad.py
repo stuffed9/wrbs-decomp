@@ -354,7 +354,184 @@ VARIANTS = {'init_first_same': [('    leftU = rightU = uvs[first][0];\n'
             '    left = (first + 1) & 3;\n    right = (first + 3) & 3;\n')],
  'plus3_rf': [('    left = (first + 1) & 3;\n    right = (first - 1) & 3;\n',
                '    right = (first + 3) & 3;\n    left = (first + 1) & 3;\n')],
- 'minus_neg': [('s32 leftDX = quad[left][0] - quad[first][0];', 's32 leftDX = -(quad[first][0] - quad[left][0]);')]}
+ 'minus_neg': [('s32 leftDX = quad[left][0] - quad[first][0];', 's32 leftDX = -(quad[first][0] - quad[left][0]);')],
+ 'decl_top': [('    {\n'
+               '        s32 leftDX = quad[left][0] - quad[first][0];\n'
+               '        s32 rightDX = quad[right][0] - quad[first][0];\n'
+               '        s32 leftDU = uvs[left][0] - uvs[first][0];\n'
+               '        s32 leftDV = uvs[left][1] - uvs[first][1];\n'
+               '        s32 rightDU = uvs[right][0] - uvs[first][0];\n'
+               '        s32 rightDV = uvs[right][1] - uvs[first][1];\n',
+               '    {\n'
+               '        leftDX = quad[left][0] - quad[first][0];\n'
+               '        rightDX = quad[right][0] - quad[first][0];\n'
+               '        leftDU = uvs[left][0] - uvs[first][0];\n'
+               '        leftDV = uvs[left][1] - uvs[first][1];\n'
+               '        rightDU = uvs[right][0] - uvs[first][0];\n'
+               '        rightDV = uvs[right][1] - uvs[first][1];\n'),
+              ('    s32 minY = quad[0][1];\n',
+               '    s32 leftDX, rightDX, leftDU, leftDV, rightDU, rightDV;\n    s32 minY = quad[0][1];\n')],
+ 'decl_after_first': [('    {\n'
+                       '        s32 leftDX = quad[left][0] - quad[first][0];\n'
+                       '        s32 rightDX = quad[right][0] - quad[first][0];\n'
+                       '        s32 leftDU = uvs[left][0] - uvs[first][0];\n'
+                       '        s32 leftDV = uvs[left][1] - uvs[first][1];\n'
+                       '        s32 rightDU = uvs[right][0] - uvs[first][0];\n'
+                       '        s32 rightDV = uvs[right][1] - uvs[first][1];\n',
+                       '    {\n'
+                       '        leftDX = quad[left][0] - quad[first][0];\n'
+                       '        rightDX = quad[right][0] - quad[first][0];\n'
+                       '        leftDU = uvs[left][0] - uvs[first][0];\n'
+                       '        leftDV = uvs[left][1] - uvs[first][1];\n'
+                       '        rightDU = uvs[right][0] - uvs[first][0];\n'
+                       '        rightDV = uvs[right][1] - uvs[first][1];\n'),
+                      ('    int i;\n', '    s32 leftDX, rightDX, leftDU, leftDV, rightDU, rightDV;\n    int i;\n')],
+ 'decl_before_left': [('    {\n'
+                       '        s32 leftDX = quad[left][0] - quad[first][0];\n'
+                       '        s32 rightDX = quad[right][0] - quad[first][0];\n'
+                       '        s32 leftDU = uvs[left][0] - uvs[first][0];\n'
+                       '        s32 leftDV = uvs[left][1] - uvs[first][1];\n'
+                       '        s32 rightDU = uvs[right][0] - uvs[first][0];\n'
+                       '        s32 rightDV = uvs[right][1] - uvs[first][1];\n',
+                       '    {\n'
+                       '        leftDX = quad[left][0] - quad[first][0];\n'
+                       '        rightDX = quad[right][0] - quad[first][0];\n'
+                       '        leftDU = uvs[left][0] - uvs[first][0];\n'
+                       '        leftDV = uvs[left][1] - uvs[first][1];\n'
+                       '        rightDU = uvs[right][0] - uvs[first][0];\n'
+                       '        rightDV = uvs[right][1] - uvs[first][1];\n'),
+                      ('    s32 left;\n',
+                       '    s32 leftDX, rightDX, leftDU, leftDV, rightDU, rightDV;\n    s32 left;\n')],
+ 'decl_before_lh': [('    {\n'
+                     '        s32 leftDX = quad[left][0] - quad[first][0];\n'
+                     '        s32 rightDX = quad[right][0] - quad[first][0];\n'
+                     '        s32 leftDU = uvs[left][0] - uvs[first][0];\n'
+                     '        s32 leftDV = uvs[left][1] - uvs[first][1];\n'
+                     '        s32 rightDU = uvs[right][0] - uvs[first][0];\n'
+                     '        s32 rightDV = uvs[right][1] - uvs[first][1];\n',
+                     '    {\n'
+                     '        leftDX = quad[left][0] - quad[first][0];\n'
+                     '        rightDX = quad[right][0] - quad[first][0];\n'
+                     '        leftDU = uvs[left][0] - uvs[first][0];\n'
+                     '        leftDV = uvs[left][1] - uvs[first][1];\n'
+                     '        rightDU = uvs[right][0] - uvs[first][0];\n'
+                     '        rightDV = uvs[right][1] - uvs[first][1];\n'),
+                    ('    int leftHeight;\n',
+                     '    s32 leftDX, rightDX, leftDU, leftDV, rightDU, rightDV;\n    int leftHeight;\n')],
+ 'decl_before_lu': [('    {\n'
+                     '        s32 leftDX = quad[left][0] - quad[first][0];\n'
+                     '        s32 rightDX = quad[right][0] - quad[first][0];\n'
+                     '        s32 leftDU = uvs[left][0] - uvs[first][0];\n'
+                     '        s32 leftDV = uvs[left][1] - uvs[first][1];\n'
+                     '        s32 rightDU = uvs[right][0] - uvs[first][0];\n'
+                     '        s32 rightDV = uvs[right][1] - uvs[first][1];\n',
+                     '    {\n'
+                     '        leftDX = quad[left][0] - quad[first][0];\n'
+                     '        rightDX = quad[right][0] - quad[first][0];\n'
+                     '        leftDU = uvs[left][0] - uvs[first][0];\n'
+                     '        leftDV = uvs[left][1] - uvs[first][1];\n'
+                     '        rightDU = uvs[right][0] - uvs[first][0];\n'
+                     '        rightDV = uvs[right][1] - uvs[first][1];\n'),
+                    ('    s32 leftU, leftV, stepLeftU, stepLeftV;\n',
+                     '    s32 leftDX, rightDX, leftDU, leftDV, rightDU, rightDV;\n'
+                     '    s32 leftU, leftV, stepLeftU, stepLeftV;\n')],
+ 'decl_before_ru': [('    {\n'
+                     '        s32 leftDX = quad[left][0] - quad[first][0];\n'
+                     '        s32 rightDX = quad[right][0] - quad[first][0];\n'
+                     '        s32 leftDU = uvs[left][0] - uvs[first][0];\n'
+                     '        s32 leftDV = uvs[left][1] - uvs[first][1];\n'
+                     '        s32 rightDU = uvs[right][0] - uvs[first][0];\n'
+                     '        s32 rightDV = uvs[right][1] - uvs[first][1];\n',
+                     '    {\n'
+                     '        leftDX = quad[left][0] - quad[first][0];\n'
+                     '        rightDX = quad[right][0] - quad[first][0];\n'
+                     '        leftDU = uvs[left][0] - uvs[first][0];\n'
+                     '        leftDV = uvs[left][1] - uvs[first][1];\n'
+                     '        rightDU = uvs[right][0] - uvs[first][0];\n'
+                     '        rightDV = uvs[right][1] - uvs[first][1];\n'),
+                    ('    s32 rightU, rightV, stepRightU, stepRightV;\n',
+                     '    s32 leftDX, rightDX, leftDU, leftDV, rightDU, rightDV;\n'
+                     '    s32 rightU, rightV, stepRightU, stepRightV;\n')],
+ 'decl_before_lx': [('    {\n'
+                     '        s32 leftDX = quad[left][0] - quad[first][0];\n'
+                     '        s32 rightDX = quad[right][0] - quad[first][0];\n'
+                     '        s32 leftDU = uvs[left][0] - uvs[first][0];\n'
+                     '        s32 leftDV = uvs[left][1] - uvs[first][1];\n'
+                     '        s32 rightDU = uvs[right][0] - uvs[first][0];\n'
+                     '        s32 rightDV = uvs[right][1] - uvs[first][1];\n',
+                     '    {\n'
+                     '        leftDX = quad[left][0] - quad[first][0];\n'
+                     '        rightDX = quad[right][0] - quad[first][0];\n'
+                     '        leftDU = uvs[left][0] - uvs[first][0];\n'
+                     '        leftDV = uvs[left][1] - uvs[first][1];\n'
+                     '        rightDU = uvs[right][0] - uvs[first][0];\n'
+                     '        rightDV = uvs[right][1] - uvs[first][1];\n'),
+                    ('    s32 leftX, stepLeftX, rightX, stepRightX;\n',
+                     '    s32 leftDX, rightDX, leftDU, leftDV, rightDU, rightDV;\n'
+                     '    s32 leftX, stepLeftX, rightX, stepRightX;\n')],
+ 'decl_before_y': [('    {\n'
+                    '        s32 leftDX = quad[left][0] - quad[first][0];\n'
+                    '        s32 rightDX = quad[right][0] - quad[first][0];\n'
+                    '        s32 leftDU = uvs[left][0] - uvs[first][0];\n'
+                    '        s32 leftDV = uvs[left][1] - uvs[first][1];\n'
+                    '        s32 rightDU = uvs[right][0] - uvs[first][0];\n'
+                    '        s32 rightDV = uvs[right][1] - uvs[first][1];\n',
+                    '    {\n'
+                    '        leftDX = quad[left][0] - quad[first][0];\n'
+                    '        rightDX = quad[right][0] - quad[first][0];\n'
+                    '        leftDU = uvs[left][0] - uvs[first][0];\n'
+                    '        leftDV = uvs[left][1] - uvs[first][1];\n'
+                    '        rightDU = uvs[right][0] - uvs[first][0];\n'
+                    '        rightDV = uvs[right][1] - uvs[first][1];\n'),
+                   ('    s32 y;\n', '    s32 leftDX, rightDX, leftDU, leftDV, rightDU, rightDV;\n    s32 y;\n')],
+ 'decl_before_dx': [('    {\n'
+                     '        s32 leftDX = quad[left][0] - quad[first][0];\n'
+                     '        s32 rightDX = quad[right][0] - quad[first][0];\n'
+                     '        s32 leftDU = uvs[left][0] - uvs[first][0];\n'
+                     '        s32 leftDV = uvs[left][1] - uvs[first][1];\n'
+                     '        s32 rightDU = uvs[right][0] - uvs[first][0];\n'
+                     '        s32 rightDV = uvs[right][1] - uvs[first][1];\n',
+                     '    {\n'
+                     '        leftDX = quad[left][0] - quad[first][0];\n'
+                     '        rightDX = quad[right][0] - quad[first][0];\n'
+                     '        leftDU = uvs[left][0] - uvs[first][0];\n'
+                     '        leftDV = uvs[left][1] - uvs[first][1];\n'
+                     '        rightDU = uvs[right][0] - uvs[first][0];\n'
+                     '        rightDV = uvs[right][1] - uvs[first][1];\n'),
+                    ('    s32 dx, du, dv;\n',
+                     '    s32 leftDX, rightDX, leftDU, leftDV, rightDU, rightDV;\n    s32 dx, du, dv;\n')],
+ 'decl_before_prev': [('    {\n'
+                       '        s32 leftDX = quad[left][0] - quad[first][0];\n'
+                       '        s32 rightDX = quad[right][0] - quad[first][0];\n'
+                       '        s32 leftDU = uvs[left][0] - uvs[first][0];\n'
+                       '        s32 leftDV = uvs[left][1] - uvs[first][1];\n'
+                       '        s32 rightDU = uvs[right][0] - uvs[first][0];\n'
+                       '        s32 rightDV = uvs[right][1] - uvs[first][1];\n',
+                       '    {\n'
+                       '        leftDX = quad[left][0] - quad[first][0];\n'
+                       '        rightDX = quad[right][0] - quad[first][0];\n'
+                       '        leftDU = uvs[left][0] - uvs[first][0];\n'
+                       '        leftDV = uvs[left][1] - uvs[first][1];\n'
+                       '        rightDU = uvs[right][0] - uvs[first][0];\n'
+                       '        rightDV = uvs[right][1] - uvs[first][1];\n'),
+                      ('    s32 prev;\n',
+                       '    s32 leftDX, rightDX, leftDU, leftDV, rightDU, rightDV;\n    s32 prev;\n')],
+ 'decl_after_prev': [('    {\n'
+                      '        s32 leftDX = quad[left][0] - quad[first][0];\n'
+                      '        s32 rightDX = quad[right][0] - quad[first][0];\n'
+                      '        s32 leftDU = uvs[left][0] - uvs[first][0];\n'
+                      '        s32 leftDV = uvs[left][1] - uvs[first][1];\n'
+                      '        s32 rightDU = uvs[right][0] - uvs[first][0];\n'
+                      '        s32 rightDV = uvs[right][1] - uvs[first][1];\n',
+                      '    {\n'
+                      '        leftDX = quad[left][0] - quad[first][0];\n'
+                      '        rightDX = quad[right][0] - quad[first][0];\n'
+                      '        leftDU = uvs[left][0] - uvs[first][0];\n'
+                      '        leftDV = uvs[left][1] - uvs[first][1];\n'
+                      '        rightDU = uvs[right][0] - uvs[first][0];\n'
+                      '        rightDV = uvs[right][1] - uvs[first][1];\n'),
+                     ('    s32 prev;\n',
+                      '    s32 prev;\n    s32 leftDX, rightDX, leftDU, leftDV, rightDU, rightDV;\n')]}
 
 TRIED = {'init_first_same': "2026-12-04: 85/34 against the source's 6/0; seeded from an earlier agent's scratch file",
  'init_mid_same': "2026-12-04: 89/33 against the source's 6/0; seeded from an earlier agent's scratch file",
@@ -392,4 +569,15 @@ TRIED = {'init_first_same': "2026-12-04: 85/34 against the source's 6/0; seeded 
  'deref': "2026-12-04: 6/0 against the source's 6/0; seeded from an earlier agent's scratch file",
  'plus3': "2026-12-04: 7/1 against the source's 6/0; seeded from an earlier agent's scratch file",
  'plus3_rf': "2026-12-04: 7/1 against the source's 6/0; seeded from an earlier agent's scratch file",
- 'minus_neg': "2026-12-04: 37/22 against the source's 6/0; seeded from an earlier agent's scratch file"}
+ 'minus_neg': "2026-12-04: 37/22 against the source's 6/0; seeded from an earlier agent's scratch file",
+ 'decl_top': "2026-12-04: 6/0 against the source's 6/0",
+ 'decl_after_first': "2026-12-04: 6/0 against the source's 6/0",
+ 'decl_before_left': "2026-12-04: 6/0 against the source's 6/0",
+ 'decl_before_lh': "2026-12-04: 6/0 against the source's 6/0",
+ 'decl_before_lu': "2026-12-04: 6/0 against the source's 6/0",
+ 'decl_before_ru': "2026-12-04: 6/0 against the source's 6/0",
+ 'decl_before_lx': "2026-12-04: 6/0 against the source's 6/0",
+ 'decl_before_y': "2026-12-04: 6/0 against the source's 6/0",
+ 'decl_before_dx': "2026-12-04: 6/0 against the source's 6/0",
+ 'decl_before_prev': "2026-12-04: 6/0 against the source's 6/0",
+ 'decl_after_prev': "2026-12-04: 6/0 against the source's 6/0"}

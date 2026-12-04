@@ -500,24 +500,15 @@ void AudioVisualizerUpdate(void) {
     OSRestoreInterrupts(enabled);
 }
 
-// TODO: registers only (79 wrong lines, 13 with registers masked, all scheduling that follows the registers).
-// In the original the loop count stays live through its loop: no instruction in the dy loop uses r5 (dy) and none in
-// the dx loop uses r0 (dx), yet the texel temps there take r30/r28 instead. mwcc_explain --replay with dy linked to
-// the dy loop's values and dx to the dx loop's, and dx, dy, stepX, stepY, c numbered in that order (declared first to
-// last), gives all but 7 of the 41 wrong registers; neither edit alone does. No source found that keeps the count
-// live: i counting down, `<`, unsigned or short i, dy/dx as the counter (breaks the hoisting of (dx - dy) * 2),
-// while forms, and `int i = 0` shared by both loops (79/9, i's increment is still removed) don't. Earlier: no
-// declaration order, reusing x1/y1 for dx/dy, dy initialized at its declaration, i per branch, rewrite_search, the
-// permuter (only deletes statements).
 void AudioVisualizerDrawLine(s32 x0, s32 y0, s32 x1, s32 y1, s32 color, s32 colorStep) {
+    s32 dx = x1 - x0;
+    s32 dy;
+    s32 stepX = 1;
     s32 stepY = 1;
     s32 c = color << 14;
-    s32 stepX = 1;
-    s32 dy;
-    int i;
-    s32 dx = x1 - x0;
     s32 err;
     s32 inc;
+    s32 inc2;
 
     if (dx < 0) {
         dx = -dx;
@@ -532,12 +523,13 @@ void AudioVisualizerDrawLine(s32 x0, s32 y0, s32 x1, s32 y1, s32 color, s32 colo
     if (dy > dx) {
         inc = dx * 2;
         err = inc - dy;
-        for (i = 0; i != dy; i++) {
+        inc2 = (dx - dy) * 2;
+        while (dy--) {
             c += colorStep;
             y0 += stepY;
             if (err > 0) {
                 x0 += stepX;
-                err += (dx - dy) * 2;
+                err += inc2;
             } else {
                 err += inc;
             }
@@ -546,12 +538,13 @@ void AudioVisualizerDrawLine(s32 x0, s32 y0, s32 x1, s32 y1, s32 color, s32 colo
     } else {
         inc = dy * 2;
         err = inc - dx;
-        for (i = 0; i != dx; i++) {
+        inc2 = (dy - dx) * 2;
+        while (dx--) {
             c += colorStep;
             x0 += stepX;
             if (err > 0) {
                 y0 += stepY;
-                err += (dy - dx) * 2;
+                err += inc2;
             } else {
                 err += inc;
             }
@@ -653,11 +646,6 @@ void AudioVisualizerDrawSpectrumBars(StereoSample* samples, u8 (*peaks)[3], u8 (
     DCStoreRange(AudioVisualizerState->texture, size);
 }
 
-// TODO: one copy left: the original adds x straight into the loop's pointer (r3), ours adds it into `out` and copies
-// it (mwcc_whatif: the copy stays because the two loops of the unrolling don't both see it). Indexing out[i] makes
-// the pointer a late strength-reduction temp, which gives the loop's registers (69 to 3 lines); adding y * stride and
-// x apart gives the original's (out + y * stride) + x (2). Every named pointer, out[x + i], an inline with dst[i],
-// and loops from i = x keep the copy or lose the registers.
 void AudioVisualizerDrawTexturedSpan(s32 x, s32 y, s32 len, s32 u, s32 v, s32 stepU, s32 stepV, u8* out, s32 stride) {
     int i;
 
@@ -676,9 +664,8 @@ void AudioVisualizerDrawTexturedSpan(s32 x, s32 y, s32 len, s32 u, s32 v, s32 st
     }
     if (len > 0) {
         out += y * stride;
-        out += x;
-        for (i = 0; i < len; i++) {
-            out[i] = AudioVisualizerGetTexelFx(u, v);
+        for (i = 0; i < len; i++, x++) {
+            out[x] = AudioVisualizerGetTexelFx(u, v);
             u += stepU;
             v += stepV;
         }
@@ -692,6 +679,8 @@ void AudioVisualizerDrawTexturedSpan(s32 x, s32 y, s32 len, s32 u, s32 v, s32 st
 // and right or the heights in other orders, leftX/leftU/leftV set first and subtracted, the rewrites of rewrite_search,
 // right before left, (first + 3) & 3, *quad[left]. mwcc_sched: every block is in the original's order, so it is the
 // numbering of the three loads that picks their spill-candidate order, not the schedule.
+// The annealing search now wants one neighbour fewer for the loads of quad[left][0] and quad[right][0]. The six
+// differences declared with the function's locals, at each place in the list, change nothing (6).
 void AudioVisualizerDrawTexturedQuad(s32 (*quad)[2], s32 (*uvs)[2], u8* out, s32 stride) {
     s32 minY = quad[0][1];
     s32 first = 0;
