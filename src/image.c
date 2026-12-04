@@ -202,6 +202,10 @@ static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {
 // 86/22 with it). The local as a parameter, a `u8*`, or declared or assigned in any order gives the same code.
 // mwcc_explain finds no declaration order or single renumbering; its annealing needs several renumberings and
 // unlinks around pal. `int i` (against the `s32` bound) fixed the guard (`cmpw r31, r30`, see loops.md).
+// Also tried: the loop from i = 1, a u8* walking pointer, offset += (u32)HudDataFile, a local pal, the inline
+// returning the palette (all worse), GC/1.0, 1.1, 1.2.5n (same). With the local, mwcc_whatif's greedy schedule
+// reversals reach only 68/20, and the colouring has offset, sizes, pal and the walker in the second simplify
+// pass (degree 31-42), where the original's registers need them coloured after the loop temps.
 void LoadMenuSprite(Sprite** sprite, char* path, s32 hudIndex) {
     DVDChangeDir("Menus");
     if (*sprite != NULL) {
