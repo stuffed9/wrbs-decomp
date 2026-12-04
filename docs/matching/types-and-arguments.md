@@ -33,6 +33,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **`lbz; extsb; clrlwi 28` (a sign extension kept before a mask of the low bits) can be a register effect, not another use.**
   The code generator emits the `extsb` either way, and the late peephole drops it only when its result register is dead after the mask (`bypass_extsb_for_low_byte_rotated_mask` in refs/mwcc `Peephole.c`), which it checks on the coloured registers.
   Seen here: in AdpDecodeStereo the same source dropped it when the `extsb` got `r3`, which the next instruction overwrites, and kept it, as the original does, when the colouring gave it `r6`; fix the registers first.
+- **`lbz rT; extsb rX, rT` (the byte loaded into another register than the extended value) means the byte was a register variable; `int x = *(s8*)p` loads in place (`lbz rX; extsb rX, rX`).**
+  The conversion asks for the loaded operand with no target register and extends it into the destination, so a load from memory is forced into the destination itself, and only a byte already held in a variable's register gives two registers (`generate_type_conversion` and `select_indirect_operand` in refs/mwcc `InstrSelection.c`).
+  The IR replaces an `s8` local read once in its block with its load (expression propagation), so `b = frame[0]; x = b;` still loads in place; `mwcc_whatif.py` names that propagation.
+  Not solved: AdpDecodeStereo, whose `TODO` lists what was tried.
 - **`lhz r0; cmpwi r0, N; mr rX, r0; ble L; li rX, N` is a `u16` read into an `s32` local, then a clamp into another local.**
   Seen here: `len = table[c]; n = len; if (len > 30) { n = 30; }` (ComputeRiderLeanPoseBlendMaybe, 11 wrong lines to 6, frame-only); the clamp on the `u16` itself, as a ternary or an `if`, compared it with `cmplwi`, and `(s32)` casts in a ternary gave `cmpwi` with no copy.
 - **`lha r3; cmpwi r3, 0; subi r0, r3, 1; beq L; mr rX, r0`, where ours tests the field with `extsh.`, is an `s16` field read into an `s32` local first.**

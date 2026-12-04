@@ -444,7 +444,13 @@ static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) 
 // on the low nibble's load. Ours generates the load into the named local from the start (not a coalesce, so
 // mwcc_whatif finds nothing); an s8 header gets that load shape but colours the extended value too early (17+).
 // Tried for it: s8/u8/s16/u32 header, s8/char/s16 parameter, u8 frame with (s8) casts, (char), (s16) casts,
-// every declaration order, rewrite_search. Earlier: s16/s32/s8 pred, the orders of shift and pred, the argument
+// every declaration order, rewrite_search. Lead (mwcc_whatif): with an s8 byte local, `b = frame[0]; header = b;`,
+// the IR propagates the load into header because b is read once in its block; reversing just that propagation
+// gives every register, the r0/r3 swap included, and only the frame differs (b's 8 bytes: buf would be [24]).
+// So the original likely kept an s8 value that is read twice before the first call's block ends, then extended
+// it into header. Not found: an s8 helper param read twice (CSE makes a temp coloured too early, 24 lines), an
+// inline s8 getter, a pointer param, shift and pred as params, header passed directly, s32/long/u32 header.
+// Earlier: s16/s32/s8 pred, the orders of shift and pred, the argument
 // order, an out pointer, a two-level helper per data byte, h1/h2 locals, writing the helper out in the loop.
 // Decodes size bytes (32-byte frames of 28 stereo sample pairs) and returns the number of samples
 int AdpDecodeStereo(AdpHistory* hist, u8* src, int size, s16* outL, s16* outR, u8 volume) {
