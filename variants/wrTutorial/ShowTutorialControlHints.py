@@ -223,7 +223,10 @@ VARIANTS = {'sprite_in_loop': [('    TutorialControlHint* hint;\n'
              ('            if (hint->startFrame <= frame || phase != 0) {\n',
               '            if (hint->startFrame <= TutorialMovieFrame || TutorialPhase != 0) {\n')],
  'c1': [('        for (i = 0; i < 5; i++) {\n            hint = &TutorialControlHints[lesson][i];\n',
-         '        hint = TutorialControlHints[lesson];\n        for (i = 0; i < 5; i++, hint++) {\n')]}
+         '        hint = TutorialControlHints[lesson];\n        for (i = 0; i < 5; i++, hint++) {\n')],
+ 'int a': [('                s32 a = *alpha + 16;\n', '                int a = *alpha + 16;\n')],
+ 's32 a assigned apart': [('                s32 a = *alpha + 16;\n',
+                           '                s32 a;\n                a = *alpha + 16;\n')]}
 
 TRIED = {'sprite_in_loop': "2026-12-04: 11/2 against the source's 11/2; seeded from an earlier agent's scratch file",
  'frame_phase_in_if': "2026-12-04: 11/2 against the source's 11/2; seeded from an earlier agent's scratch file",
@@ -253,4 +256,6 @@ TRIED = {'sprite_in_loop': "2026-12-04: 11/2 against the source's 11/2; seeded f
                      'file',
  'idx local': "2026-12-04: 11/2 against the source's 11/2; seeded from an earlier agent's scratch file",
  'globals': "2026-12-04: 18/6 against the source's 11/2; seeded from an earlier agent's scratch file",
- 'c1': "2026-12-04: 11/2 against the source's 11/2; seeded from an earlier agent's scratch file"}
+ 'c1': "2026-12-04: 11/2 against the source's 11/2; seeded from an earlier agent's scratch file",
+ 'int a': "2026-12-05: 11/2 against the source's 11/2",
+ 's32 a assigned apart': "2026-12-05: 11/2 against the source's 11/2"}

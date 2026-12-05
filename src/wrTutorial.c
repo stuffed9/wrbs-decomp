@@ -1769,7 +1769,8 @@ void DrawTexturedQuad(SpriteDrawEntry* sprite) {
 // local, the stores through TutorialControlSprites[...] (worse), the stores in other orders, an index local,
 // reading the globals instead of `frame`/`phase`, stepping `hint`, a 3-minute permuter run and rewrite_search.
 // Also tried: an `s32`/`s16 x` local read before `sprite` (copy-propagated), inline position helpers (worse),
-// other compilers (GC/1.0, 1.1, 1.2.5n same).
+// other compilers (GC/1.0, 1.1, 1.2.5n same). No pointer type keeps alpha: the propagation's type check takes any
+// two pointer types as the same. Reversing the exprprop with mwcc_whatif, no other single decision helps.
 static void ShowTutorialControlHints(s32 lesson) {
     TutorialControlHint* hint;
     SpriteDrawEntry* sprite;

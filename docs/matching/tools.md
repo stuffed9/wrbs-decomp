@@ -273,6 +273,7 @@ Reading it:
   A near miss on a line where our code differs from the original's comes first, marked `*`.
   - `cse`: an expression computed again, the earlier one it matches, and what killed it ("the call to f at line 12 may write g", "the assignment at line 12 writes i", "on the path through lines 10-11, ...", or "the path through lines 10-11 doesn't compute it", for another branch or a loop entry).
   - `exprprop`: a read not replaced by the assigned expression, because the variable is read several times in its block, the types differ, or a write killed it.
+    "The types differ" is usually an `s32` read in `int` arithmetic or a compare, which the front end retypes to `int` (the type note under "read exactly once" in [copies-and-coalescing.md](copies-and-coalescing.md)).
   - `copyprop`: not replaced because the read is in a deeper loop, or the types differ.
     A read in a call's arguments is never replaced and is not listed: the compiler marks those reads before it looks for candidates (see "Start of the pointer" in [loop-pointer-steps.md](loop-pointer-steps.md)).
   - `vn`: a load of the same address as an earlier one, after a store or call that may write it, or once no register holds the value any more.

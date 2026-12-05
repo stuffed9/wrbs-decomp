@@ -348,6 +348,8 @@ void BuildFallenPose(s32 playerId, PoseSlot* slot) {
 // (237 and 5), as for a temp; a later web for either (cx, cz, t...) merges its copies but changes the schedule
 // (the steering block, 254/38; the right leg's reach loads move after the sums in the second scheduling, 289/16).
 // fwd's steering web in `t` gives 202 masked (registers only, the fmr stays): a lead, not kept.
+// `up`'s clamp is propagated the same way in ours and has no fmr, so the original may have propagated fwd too and
+// merged its copy; reversing propagations alone gets to 237 and 9 at best (cx, then lenSq; mwcc_whatif --greedy).
 // Tried before: f32 hint locals for the IK calls (worse); lenSq for the first sum and for both arms; reach before
 // lenSq; `fwd` as a ternary or with the pos.z store moved; fwd and up both computed before the pos.z store (worse);
 // the pos.z store before dz (two upDir.z loads); the leg's sum written twice or as an inline LenSq; both legs in
