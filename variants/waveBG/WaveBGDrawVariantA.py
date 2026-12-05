@@ -997,7 +997,59 @@ VARIANTS = {'masks global local': [('    s32 m;\n', '    s32 m;\n    u8* masks;\
                   '                dxA = (cell[col - 1].height - cell[col + 1].height) >> 1;\n'),
                  ('                dyA = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;\n',
                   '                dyA = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;\n'
-                  '                fx = (f32)x / 8192.0f;\n')]}
+                  '                fx = (f32)x / 8192.0f;\n')],
+ 'dyA plain': [('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;\n'
+                '                dyA = a;\n',
+                '                dyA = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;\n')],
+ 'dyA via m': [('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;\n'
+                '                dyA = a;\n',
+                '                m = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;\n'
+                '                dyA = m;\n')],
+ 'dyA = a = chain': [('                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> '
+                      '1;\n'
+                      '                dyA = a;\n',
+                      '                dyA = a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) '
+                      '>> 1;\n')],
+ 'hx in m, hy in a, before fx': [('                fx = (f32)x / 8192.0f;\n'
+                                  '                dxA = (cell[col - 1].height - cell[col + 1].height) >> 1;\n'
+                                  '                a = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                                  'RIPPLE_GRID_W].height) >> 1;\n'
+                                  '                dyA = a;\n',
+                                  '                m = (cell[col - 1].height - cell[col + 1].height) >> 1;\n'
+                                  '                a = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                                  'RIPPLE_GRID_W].height) >> 1;\n'
+                                  '                fx = (f32)x / 8192.0f;\n'
+                                  '                dxA = m;\n'
+                                  '                dyA = a;\n')],
+ 'mask in one expression': [('                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;\n'
+                             '                m = 15 - (m + offset);\n',
+                             '                m = 15 - (((WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF) + '
+                             'offset);\n')],
+ 'ABS in place': [('            u = (WaveBGFrameCounter & 0x1F) - 16;\n            t = ABS(u);\n',
+                   '            t = ABS((WaveBGFrameCounter & 0x1F) - 16);\n')],
+ 'y1 shift offset decl': [('    s32 offset;\n    s32 shift;\n    s32 y1;\n',
+                           '    s32 y1;\n    s32 shift;\n    s32 offset;\n')],
+ 'fx inline in texcoords': [('                fx = (f32)x / 8192.0f;\n', ''),
+                            ('    f32 fx;\n', ''),
+                            ('(fx - ', '((f32)x / 8192.0f - ')],
+ 'hx hy ints with (void) reads (diagnosis)': [('    s32 m;\n', '    s32 m;\n    s32 hx;\n    s32 hy;\n'),
+                                              ('                fx = (f32)x / 8192.0f;\n'
+                                               '                dxA = (cell[col - 1].height - cell[col + 1].height) >> '
+                                               '1;\n'
+                                               '                a = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                                               'RIPPLE_GRID_W].height) >> 1;\n'
+                                               '                dyA = a;\n',
+                                               '                hx = (cell[col - 1].height - cell[col + 1].height) >> '
+                                               '1;\n'
+                                               '                hy = (cell[col - RIPPLE_GRID_W].height - cell[col + '
+                                               'RIPPLE_GRID_W].height) >> 1;\n'
+                                               '                fx = (f32)x / 8192.0f;\n'
+                                               '                dxA = hx;\n'
+                                               '                dyA = hy;\n'),
+                                              ('                GXPosition3s16(x, 0, y);\n',
+                                               '                (void)hx;\n'
+                                               '                (void)hy;\n'
+                                               '                GXPosition3s16(x, 0, y);\n')]}
 
 TRIED = {'masks global local': "2026-12-04: 231/41 against the source's 159/4; seeded from an earlier agent's scratch file",
  'masks row': "2026-12-04: 105/27 against the source's 159/4; seeded from an earlier agent's scratch file",
@@ -1135,7 +1187,16 @@ TRIED = {'masks global local': "2026-12-04: 231/41 against the source's 159/4; s
  'rs1': "2026-12-04: 49/6 against the source's 159/4; seeded from an earlier agent's scratch file",
  'rs1b': "2026-12-04: 59/6 against the source's 159/4; seeded from an earlier agent's scratch file",
  'rs2': "2026-12-04: 54/6 against the source's 159/4; seeded from an earlier agent's scratch file",
- 'rs3': "2026-12-04: 58/6 against the source's 159/4; seeded from an earlier agent's scratch file",
+ 'rs3': "2026-12-05: 24/6 against the source's 13/0",
  'h_first': "2026-12-04: 286/135 against the source's 159/4; seeded from an earlier agent's scratch file",
  'h_first_nodecl': "2026-12-04: 286/135 against the source's 159/4; seeded from an earlier agent's scratch file",
- 'fx_after_dy': "2026-12-04: 53/10 against the source's 159/4; seeded from an earlier agent's scratch file"}
+ 'fx_after_dy': "2026-12-04: 53/10 against the source's 159/4; seeded from an earlier agent's scratch file",
+ 'dyA plain': "2026-12-05: 155/4 against the source's 13/0",
+ 'dyA via m': "2026-12-05: 13/0 against the source's 13/0",
+ 'dyA = a = chain': "2026-12-05: 13/0 against the source's 13/0",
+ 'hx in m, hy in a, before fx': "2026-12-05: 19/0 against the source's 13/0",
+ 'mask in one expression': "2026-12-05: 14/0 against the source's 13/0",
+ 'ABS in place': "2026-12-05: 17/0 against the source's 13/0",
+ 'y1 shift offset decl': "2026-12-05: 23/0 against the source's 13/0",
+ 'fx inline in texcoords': "2026-12-05: did not compile against the source's 13/0",
+ 'hx hy ints with (void) reads (diagnosis)': "2026-12-05: 19/0 against the source's 13/0; fakematch"}

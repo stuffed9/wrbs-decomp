@@ -1869,15 +1869,14 @@ void WaveBG_DrawWaterMeshMaybe(void) {
 
 // The title screen: the ripple grid drawn like WaveBG_DrawWaterMeshMaybe, with the ripples of each cell scaled
 // by a 4-bit mask (two masks per byte) that fades in or out with WaveBGTitleMaskFade.
-// TODO: every instruction matches with registers masked; 80 GPR values are in other registers than the original's
-// (159 wrong lines, 4 left with registers masked, all in the inner loop's preheader, whose order follows the
-// registers). The FPRs match. mwcc_explain: x's interference degree is one too high (one neighbour fewer fixes
-// 57 of the 80), and no declaration order or single renumbering gives the rest. Tried, no better: dx before fx
-// (64 wrong, but it swaps their conversion slots), int locals for the height differences, x = col << 6, fx from
-// col, the outer loop's statements in every order, shift/offset assignments swapped, the mask index reordered.
-// Lead (rewrite_search, not kept): dxA before fx with `offset, shift, y1` declared in that order gives 49 wrong
-// lines, but 6 with registers masked: the original converts fx first (its slot at 0xF8) and schedules dxA's
-// loads before it, and adds the mask's offset in the other operand order. The declaration order alone: 157.
+// TODO: every instruction and stack slot matches; 13 wrong lines, registers only: r9 and r10 swap between the
+// first row's dyA height difference and its hx load and mask byte, and the second row's mask add.
+// `a = ...; dyA = a;` reuses `a` only because the original's registers and preheader order need dyA's integer
+// in a named local: `a` is read again in the block, so the IR doesn't propagate it into the conversion (159
+// wrong lines, 4 with registers masked, with `dyA = (...) >> 1;`). Like `u` for ABS (17 without it) and the mask
+// nibble in `m`, which puts the nibble before `offset` in the `add` (14 without it), it is a guess at the
+// original's scratch ints. mwcc_explain: no declaration order gives the rest; it wants one interference fewer
+// for `a`'s value.
 void WaveBGDrawVariantA(void) {
     Mtx scale;
     Mtx rot;
@@ -1889,9 +1888,9 @@ void WaveBGDrawVariantA(void) {
     s32 col;
     s32 x;
     s32 y;
-    s32 y1;
-    s32 shift;
     s32 offset;
+    s32 shift;
+    s32 y1;
     s32 m;
     s32 a;
     s32 u;
@@ -2052,8 +2051,10 @@ void WaveBGDrawVariantA(void) {
             for (col = 0, x = 0; col < RIPPLE_GRID_W; col++, x += 0x40) {
                 fx = (f32)x / 8192.0f;
                 dxA = (cell[col - 1].height - cell[col + 1].height) >> 1;
-                dyA = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;
-                m = 15 - (((WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF) + offset);
+                a = (cell[col - RIPPLE_GRID_W].height - cell[col + RIPPLE_GRID_W].height) >> 1;
+                dyA = a;
+                m = (WaveBGTitleMasks[(row << 7) + col] >> shift) & 0xF;
+                m = 15 - (m + offset);
                 k = (16 - MAX_ZERO(m)) / 16.0f;
                 dxA *= k;
                 dyA *= k;
@@ -2065,7 +2066,8 @@ void WaveBGDrawVariantA(void) {
                 GXTexCoord2s16(16384.0f * (fx - (1.0f / 32768) * dxA + 0.04f * SinTable[(WaveBGWobblePhase[0] + y) & 0xFFF]), 16384.0f * (t0 - (1.0f / 32768) * dyA + 0.025f * SinTable[(WaveBGWobblePhase[1] + x) & 0xFFF]));
                 dxB = (below[col - 1].height - below[col + 1].height) >> 1;
                 dyB = (below[col - RIPPLE_GRID_W].height - below[col + RIPPLE_GRID_W].height) >> 1;
-                m = 15 - (((WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF) + offset);
+                m = (WaveBGTitleMasks[((row + 1) << 7) + col] >> shift) & 0xF;
+                m = 15 - (m + offset);
                 k = (16 - MAX_ZERO(m)) / 16.0f;
                 dxB *= k;
                 dyB *= k;
@@ -2090,7 +2092,8 @@ void WaveBGDrawVariantA(void) {
             s32 height;
 
             // The selected answer blinks between yellow and grey.
-            t = ABS((WaveBGFrameCounter & 0x1F) - 16);
+            u = (WaveBGFrameCounter & 0x1F) - 16;
+            t = ABS(u);
             u = 16 - t;
             blink.r = (u * blink.r + t * grey.r) / 16;
             blink.g = (u * blink.g + t * grey.g) / 16;
