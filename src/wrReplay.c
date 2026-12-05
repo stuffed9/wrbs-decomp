@@ -1670,8 +1670,13 @@ void UpdateCameraMode12(void) {
 // cur call, gives every instruction and the frame but next's fmr; with an inline local u instead it gives 53 and the
 // frame is 8 bytes too big, and in GetCubicBezier itself it breaks modes 1, 12, 16 and 17. No developer writes
 // that body (a fakematch, in the ledger); look for a plausible source with the same trees.
+// After the IR optimizer the helper's cur trees read `u` itself next to the CSE temp of (1.0f - s); the two stay
+// apart through both IR passes and merge only in the backend. Not it (in the ledger): the cur or pos evaluation
+// written out with u (u*u*u, 3*s*u*u...), as statements or as a helper; GetCubicBezier with a local u in every
+// weight (125 here, breaks mode 1); 1.0f - u as the argument; u assigned after the pos call or the branch;
+// GC/1.0, 1.1 and 1.2.5n give the same 183.
 // next: the original computes it straight into f1, a later web of a variable used earlier: `waveY = t + ...` for
-// next matches on top of the helper (180 alone), but would need a generic name for waveY.
+// next matches on top of the helper (180 alone), but would need a generic name for waveY (t itself: 184).
 // TODO: t is clamped to at most 1 - 1 / (30 * segDurationSecs0), so the t >= 1.0f branch can only run with a
 // negative segDurationSecs0 (Mode16 tests s > 0.999999f instead): a possible game bug.
 void UpdateCameraMode13(void) {
