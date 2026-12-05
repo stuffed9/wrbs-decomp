@@ -321,16 +321,6 @@ void InitOceanWaves(void) {
         (b)->velocity -= diff + sum;                          \
     }
 
-// TODO: one register differs (3 lines): the original keeps the last unrolled copy's diff of the row loop in r28.
-// mwcc_explain says the compiler made that later web of diff at another time; no reversal of mwcc_whatif helps.
-// The loop variables are what the registers need: the row loop reuses the splash loop's counter for x, and the
-// column and row loops share i.
-// Tried in the row loop: prev++ or prev = cur++ or cur = prev + 1 for the steps, the steps in the for header,
-// cur from its own index, i * 64 for i << 6, a while loop, x from 0 or counting down, the macro's statements or
-// operands in another order, cell or no local for the wrap's cur (all the same or worse); rewrite_search finds nothing.
-// mwcc_explain: the original numbers that diff before the last copy's pointer step (prev = cur).
-// Also tried: every sharing of i, x and z among the four loops' counters, cell for prev or cur in either coupling
-// loop, prev or cur for the last loop's cell, diff and sum declared at the top, the heights in locals first.
 void UpdateOceanRippleSim(void) {
     s32 i;
     s32 x;
@@ -338,6 +328,8 @@ void UpdateOceanRippleSim(void) {
     WaveCell* cell;
     WaveCell* prev;
     WaveCell* cur;
+    WaveCell* left;
+    WaveCell* right;
 
     for (x = 0; x < OceanSim.numSplashSources; x++) {
         if (OceanSim.splashSources[x].framesLeft <= 0) {
@@ -366,15 +358,15 @@ void UpdateOceanRippleSim(void) {
         COUPLE_WAVE_CELLS(prev, cur, 5, 9);
     }
     for (i = 0; i < 128; i++) {
-        prev = &OceanSim.grid[i << 6];
-        cur = prev + 1;
+        left = &OceanSim.grid[i << 6];
+        right = left + 1;
         for (x = 1; x < 64; x++) {
-            COUPLE_WAVE_CELLS(prev, cur, 5, 9);
-            prev = cur;
-            cur++;
+            COUPLE_WAVE_CELLS(left, right, 5, 9);
+            left = right;
+            right++;
         }
-        cur = &OceanSim.grid[((i + 64) & 0x7F) << 6];
-        COUPLE_WAVE_CELLS(prev, cur, 5, 9);
+        right = &OceanSim.grid[((i + 64) & 0x7F) << 6];
+        COUPLE_WAVE_CELLS(left, right, 5, 9);
     }
     for (cell = &OceanSim.grid[0x2000 - 1]; cell >= OceanSim.grid; cell--) {
         cell->height += (cell->velocity * 0x2AA) >> 10;
@@ -612,13 +604,15 @@ static void InitJetSkiWake(void) {
 // A cell of the 256x256 jetski wake grid of single player, wrapping around
 #define WAKE_CELL(x, z) ((((z) & 0xFF) << 8) + ((x) & 0xFF))
 
-// TODO: registers only (152 lines, 0 with registers masked), spread over the whole function: the switch's
-// CSE temps and grid, cellZ, the coupling loops' cur and diff, the 4-player loop's line, j and cur.
+// TODO: registers only (128 lines, 0 with registers masked), spread over the whole function: the switch's
+// CSE temps and grid, cellZ, the border coupling loops' cur and diff, the 4-player loop's line, j and next.
+// The 4-player loops have a pointer pair of their own (143 to 119 masked lines with the border loops' prev/cur);
+// every other sharing of pairs among the four coupling loops and of counters among the 1-player loops is worse.
 // The structure came from three changes: the first border loop indexes the cells (the second keeps its pointers,
 // both loops alike were worse), parity inside the player loop, and the loop counters (a search over which loops
 // share a counter: the first border loop's own, the second border loop's not shared with the 4-player loops).
 // No declaration order gets all the registers and no single value created elsewhere does (mwcc_explain).
-// `turn = ...` between the y and z stores of prevForward gives dot the original's f6 (143 to 138 masked lines),
+// `turn = ...` between the y and z stores of prevForward gives dot the original's f6 (119 to 114 masked lines),
 // but reads oddly: left out. `dot * 1000.0f` changed nothing; turn before the three stores,
 // `-(1000.0f * dot - 999.0f)`, grid set after the isWet test or in the shared branch were worse.
 void UpdateJetSkiWake(void) {
@@ -627,6 +621,8 @@ void UpdateJetSkiWake(void) {
     s32 line;
     WaveCell* prev;
     WaveCell* cur;
+    WaveCell* here;
+    WaveCell* next;
     WaveCell* a;
     WaveCell* b;
     WaveCell* c;
@@ -785,29 +781,29 @@ void UpdateJetSkiWake(void) {
         parity = FrameCounterMaybe & 1;
         if (NumHumanPlayers < 4 || parity == 0) {
             for (line = 0; line < JetSkiWakeArray.state.gridSize; line++) {
-                prev = &JetSkiWakeArray.state.grid[i][line];
-                cur = prev + JetSkiWakeArray.state.gridSize;
+                here = &JetSkiWakeArray.state.grid[i][line];
+                next = here + JetSkiWakeArray.state.gridSize;
                 for (j = 1; j < JetSkiWakeArray.state.gridSize; j++) {
-                    COUPLE_WAVE_CELLS(prev, cur, JetSkiWakeArray.state.diffShift, JetSkiWakeArray.state.sumShift);
-                    prev = cur;
-                    cur += JetSkiWakeArray.state.gridSize;
+                    COUPLE_WAVE_CELLS(here, next, JetSkiWakeArray.state.diffShift, JetSkiWakeArray.state.sumShift);
+                    here = next;
+                    next += JetSkiWakeArray.state.gridSize;
                 }
                 // TODO: this wraps to the grid of player 1 for every player, maybe a bug
-                cur = &JetSkiWakeArray.cells[line];
-                COUPLE_WAVE_CELLS(prev, cur, JetSkiWakeArray.state.diffShift, JetSkiWakeArray.state.sumShift);
+                next = &JetSkiWakeArray.cells[line];
+                COUPLE_WAVE_CELLS(here, next, JetSkiWakeArray.state.diffShift, JetSkiWakeArray.state.sumShift);
             }
         }
         if (NumHumanPlayers < 4 || parity == 1) {
             for (line = 0; line < JetSkiWakeArray.state.gridSize; line++) {
-                prev = &JetSkiWakeArray.state.grid[i][line << JetSkiWakeArray.state.gridSizeLog2];
-                cur = prev + 1;
+                here = &JetSkiWakeArray.state.grid[i][line << JetSkiWakeArray.state.gridSizeLog2];
+                next = here + 1;
                 for (j = 1; j < JetSkiWakeArray.state.gridSize; j++) {
-                    COUPLE_WAVE_CELLS(prev, cur, JetSkiWakeArray.state.diffShift, JetSkiWakeArray.state.sumShift);
-                    prev = cur;
-                    cur++;
+                    COUPLE_WAVE_CELLS(here, next, JetSkiWakeArray.state.diffShift, JetSkiWakeArray.state.sumShift);
+                    here = next;
+                    next++;
                 }
-                cur = &JetSkiWakeArray.state.grid[i][line << JetSkiWakeArray.state.gridSizeLog2];
-                COUPLE_WAVE_CELLS(prev, cur, JetSkiWakeArray.state.diffShift, JetSkiWakeArray.state.sumShift);
+                next = &JetSkiWakeArray.state.grid[i][line << JetSkiWakeArray.state.gridSizeLog2];
+                COUPLE_WAVE_CELLS(here, next, JetSkiWakeArray.state.diffShift, JetSkiWakeArray.state.sumShift);
             }
         }
         for (cur = JetSkiWakeArray.state.grid[i] + JetSkiWakeArray.state.gridSize * JetSkiWakeArray.state.gridSize - 1; cur >= JetSkiWakeArray.state.grid[i]; cur--) {

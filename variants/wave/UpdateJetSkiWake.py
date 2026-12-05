@@ -187,7 +187,90 @@ VARIANTS = {'sep_stmts': [('            d->height = c->height = b->height = a->h
                                                 '            d->height = c->height = b->height = a->height = 0;\n'
                                                 '            d->velocity = c->velocity = b->velocity = a->velocity = '
                                                 '0;\n'
-                                                '        }\n')]}
+                                                '        }\n')],
+ 'second border loop with its own pair': [('        for (j = 0; j < 128; j++) {\n'
+                                           '            cur = &JetSkiWakeArray.cells[WAKE_CELL(x0 - 1, z0 + j)];\n'
+                                           '            for (i = 0; i <= 128; i++) {\n'
+                                           '                prev = cur;\n'
+                                           '                cur = &JetSkiWakeArray.cells[WAKE_CELL(x0 + i, z0 + j)];\n'
+                                           '                COUPLE_WAVE_CELLS(prev, cur, '
+                                           'JetSkiWakeArray.state.diffShift, JetSkiWakeArray.state.sumShift);\n',
+                                           '        for (j = 0; j < 128; j++) {\n'
+                                           '            cur2 = &JetSkiWakeArray.cells[WAKE_CELL(x0 - 1, z0 + j)];\n'
+                                           '            for (i = 0; i <= 128; i++) {\n'
+                                           '                prev2 = cur2;\n'
+                                           '                cur2 = &JetSkiWakeArray.cells[WAKE_CELL(x0 + i, z0 + j)];\n'
+                                           '                COUPLE_WAVE_CELLS(prev2, cur2, '
+                                           'JetSkiWakeArray.state.diffShift, JetSkiWakeArray.state.sumShift);\n'),
+                                          ('    WaveCell* next;\n',
+                                           '    WaveCell* next;\n    WaveCell* prev2;\n    WaveCell* cur2;\n')],
+ '4-player column loop counters by axis': [('                here = &JetSkiWakeArray.state.grid[i][line];\n'
+                                            '                next = here + JetSkiWakeArray.state.gridSize;\n'
+                                            '                for (j = 1; j < JetSkiWakeArray.state.gridSize; j++) {\n'
+                                            '                    COUPLE_WAVE_CELLS(here, next, '
+                                            'JetSkiWakeArray.state.diffShift, JetSkiWakeArray.state.sumShift);\n'
+                                            '                    here = next;\n'
+                                            '                    next += JetSkiWakeArray.state.gridSize;\n',
+                                            '                here = &JetSkiWakeArray.state.grid[i][line];\n'
+                                            '                next = here + JetSkiWakeArray.state.gridSize;\n'
+                                            '                for (z = 1; z < JetSkiWakeArray.state.gridSize; z++) {\n'
+                                            '                    COUPLE_WAVE_CELLS(here, next, '
+                                            'JetSkiWakeArray.state.diffShift, JetSkiWakeArray.state.sumShift);\n'
+                                            '                    here = next;\n'
+                                            '                    next += JetSkiWakeArray.state.gridSize;\n')],
+ 'here/next declared at the top': [('    WaveCell* next;\n', ''),
+                                   ('    WaveCell* here;\n', ''),
+                                   ('void UpdateJetSkiWake(void) {\n',
+                                    'void UpdateJetSkiWake(void) {\n    WaveCell* here;\n    WaveCell* next;\n')],
+ "4-player loops share the border loops' prev/cur": [('    WaveCell* here;\n    WaveCell* next;\n', ''),
+                                                     ('                here = &JetSkiWakeArray.state.grid[i][line];\n'
+                                                      '                next = here + JetSkiWakeArray.state.gridSize;\n',
+                                                      '                prev = &JetSkiWakeArray.state.grid[i][line];\n'
+                                                      '                cur = prev + JetSkiWakeArray.state.gridSize;\n'),
+                                                     ('                    COUPLE_WAVE_CELLS(here, next, '
+                                                      'JetSkiWakeArray.state.diffShift, '
+                                                      'JetSkiWakeArray.state.sumShift);\n'
+                                                      '                    here = next;\n'
+                                                      '                    next += JetSkiWakeArray.state.gridSize;\n',
+                                                      '                    COUPLE_WAVE_CELLS(prev, cur, '
+                                                      'JetSkiWakeArray.state.diffShift, '
+                                                      'JetSkiWakeArray.state.sumShift);\n'
+                                                      '                    prev = cur;\n'
+                                                      '                    cur += JetSkiWakeArray.state.gridSize;\n'),
+                                                     ('                next = &JetSkiWakeArray.cells[line];\n'
+                                                      '                COUPLE_WAVE_CELLS(here, next, '
+                                                      'JetSkiWakeArray.state.diffShift, '
+                                                      'JetSkiWakeArray.state.sumShift);\n',
+                                                      '                cur = &JetSkiWakeArray.cells[line];\n'
+                                                      '                COUPLE_WAVE_CELLS(prev, cur, '
+                                                      'JetSkiWakeArray.state.diffShift, '
+                                                      'JetSkiWakeArray.state.sumShift);\n'),
+                                                     ('                here = &JetSkiWakeArray.state.grid[i][line << '
+                                                      'JetSkiWakeArray.state.gridSizeLog2];\n'
+                                                      '                next = here + 1;\n',
+                                                      '                prev = &JetSkiWakeArray.state.grid[i][line << '
+                                                      'JetSkiWakeArray.state.gridSizeLog2];\n'
+                                                      '                cur = prev + 1;\n'),
+                                                     ('                    COUPLE_WAVE_CELLS(here, next, '
+                                                      'JetSkiWakeArray.state.diffShift, '
+                                                      'JetSkiWakeArray.state.sumShift);\n'
+                                                      '                    here = next;\n'
+                                                      '                    next++;\n',
+                                                      '                    COUPLE_WAVE_CELLS(prev, cur, '
+                                                      'JetSkiWakeArray.state.diffShift, '
+                                                      'JetSkiWakeArray.state.sumShift);\n'
+                                                      '                    prev = cur;\n'
+                                                      '                    cur++;\n'),
+                                                     ('                next = &JetSkiWakeArray.state.grid[i][line << '
+                                                      'JetSkiWakeArray.state.gridSizeLog2];\n'
+                                                      '                COUPLE_WAVE_CELLS(here, next, '
+                                                      'JetSkiWakeArray.state.diffShift, '
+                                                      'JetSkiWakeArray.state.sumShift);\n',
+                                                      '                cur = &JetSkiWakeArray.state.grid[i][line << '
+                                                      'JetSkiWakeArray.state.gridSizeLog2];\n'
+                                                      '                COUPLE_WAVE_CELLS(prev, cur, '
+                                                      'JetSkiWakeArray.state.diffShift, '
+                                                      'JetSkiWakeArray.state.sumShift);\n')]}
 
 TRIED = {'sep_stmts': "2026-12-04: 245/44 against the source's 245/44; seeded from an earlier agent's scratch file",
  'chain_one': "2026-12-04: 245/44 against the source's 245/44; seeded from an earlier agent's scratch file",
@@ -206,4 +289,8 @@ TRIED = {'sep_stmts': "2026-12-04: 245/44 against the source's 245/44; seeded fr
  'second border loop pointers in order bacd': "2026-12-04: 155/0 against the source's 143/0",
  'second border loop pointers in order bcad': "2026-12-04: 174/0 against the source's 143/0",
  'second border loop pointers in order cbad': "2026-12-04: 176/0 against the source's 143/0",
- 'second border loop pointers in order acbd': "2026-12-04: 159/0 against the source's 143/0"}
+ 'second border loop pointers in order acbd': "2026-12-04: 159/0 against the source's 143/0",
+ 'second border loop with its own pair': "2026-12-05: 120/0 against the source's 119/0",
+ '4-player column loop counters by axis': "2026-12-05: 119/0 against the source's 119/0",
+ 'here/next declared at the top': "2026-12-05: 142/0 against the source's 119/0",
+ "4-player loops share the border loops' prev/cur": "2026-12-05: 143/0 against the source's 119/0"}

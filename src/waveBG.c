@@ -570,65 +570,55 @@ void WaveBGSpawnRandomDrops(s32 interval, s32 amplitude) {
     }
 }
 
-// TODO: 27 wrong lines, registers only, in the row pass: mwcc_explain says the original created the row offset's
-// induction value (`i * RIPPLE_GRID_W`) and the inner counter later (its annealing search renumbers those two and one
-// unrolled `spread`), so the row counters and one unrolled iteration's temporaries are coloured differently.
-// One outer and one inner counter shared by all four nests (i/j) gives 27 where x/y named by axis gave 30: only
-// the row pass reusing the column pass's outer counter matters.
-// Tried: `WaveBGRippleGrid + i * RIPPLE_GRID_W`, `i << 7`, b from its own index, `b = a + 1` before a, other
-// counters or names (worse), `b = &a[1]`, `b += 1`, `a++` for `a = b`, `i <= RIPPLE_GRID_H - 2`, declaration
-// orders, spread/average declared once at the top (all worse or the same); rewrite_search and mwcc_whatif find nothing. The PAD_STACK bytes are unexplained: our two slots are the
-// iteration counts of the two front-end unrolled passes; stepping `cell` in the body of the last loops makes the front
-// end unroll them too, but with other code.
-// A named local that propagation empties keeps a slot: `row = y * RIPPLE_GRID_W; a = &WaveBGRippleGrid[row];` and a
-// `col = x;` in the column pass fill all 8 bytes with the same instructions, but the row local makes the registers
-// worse (30 to 120 masked); width/height locals for the bounds aren't propagated into the loops and change the code;
-// locals for the last passes' height and velocity change those loops (79 and more).
 void WaveBGSimulateRippleGrid(void) {
     WaveCell* cell;
-    s32 i;
-    s32 j;
-    WaveCell* a;
-    WaveCell* b;
-    PAD_STACK(8);
+    s32 x;
+    s32 y;
+    WaveCell* above;
+    WaveCell* below;
+    WaveCell* left;
+    WaveCell* right;
+    s32 row;
+    PAD_STACK(4);
 
     // Neighbouring cells pull on each other's velocity, first down the columns...
-    for (i = 1; i < RIPPLE_GRID_W - 1; i++) {
-        a = &WaveBGRippleGrid[i];
-        b = a + RIPPLE_GRID_W;
-        for (j = 1; j < RIPPLE_GRID_H; j++) {
+    for (x = 1; x < RIPPLE_GRID_W - 1; x++) {
+        above = &WaveBGRippleGrid[x];
+        below = above + RIPPLE_GRID_W;
+        for (y = 1; y < RIPPLE_GRID_H; y++) {
             s32 spread;
             s32 average;
 
-            spread = (b->height - a->height) >> 5;
-            average = (b->height + a->height) >> 9;
-            a->velocity += spread - average;
-            b->velocity -= spread + average;
-            a = b;
-            b += RIPPLE_GRID_W;
+            spread = (below->height - above->height) >> 5;
+            average = (below->height + above->height) >> 9;
+            above->velocity += spread - average;
+            below->velocity -= spread + average;
+            above = below;
+            below += RIPPLE_GRID_W;
         }
     }
     // ...then along the rows.
-    for (i = 1; i < RIPPLE_GRID_H - 1; i++) {
-        a = &WaveBGRippleGrid[i * RIPPLE_GRID_W];
-        b = a + 1;
-        for (j = 1; j < RIPPLE_GRID_W; j++) {
+    for (y = 1; y < RIPPLE_GRID_H - 1; y++) {
+        row = y * RIPPLE_GRID_W;
+        left = &WaveBGRippleGrid[row];
+        right = left + 1;
+        for (x = 1; x < RIPPLE_GRID_W; x++) {
             s32 spread;
             s32 average;
 
-            spread = (b->height - a->height) >> 5;
-            average = (b->height + a->height) >> 9;
-            a->velocity += spread - average;
-            b->velocity -= spread + average;
-            a = b;
-            b++;
+            spread = (right->height - left->height) >> 5;
+            average = (right->height + left->height) >> 9;
+            left->velocity += spread - average;
+            right->velocity -= spread + average;
+            left = right;
+            right++;
         }
     }
     if (WaveBGGameState == RACE_STATE || WaveBGGameState == TUTORIAL_STATE_MAYBE || WaveBGGameState == DEMO_STATE ||
         (u16)(WaveBGGameState - STATE_7) <= REWARD_STATE - STATE_7) {
         cell = &WaveBGRippleGrid[RIPPLE_GRID_W + 1];
-        for (i = 1; i < RIPPLE_GRID_H - 1; i++) {
-            for (j = 0; j < RIPPLE_GRID_W - 2; j++, cell++) {
+        for (y = 1; y < RIPPLE_GRID_H - 1; y++) {
+            for (x = 0; x < RIPPLE_GRID_W - 2; x++, cell++) {
                 cell->height += cell->velocity;
                 cell->velocity -= cell->velocity >> 7;
             }
@@ -637,8 +627,8 @@ void WaveBGSimulateRippleGrid(void) {
         return;
     }
     cell = &WaveBGRippleGrid[RIPPLE_GRID_W + 1];
-    for (i = 1; i < RIPPLE_GRID_H - 1; i++) {
-        for (j = 0; j < RIPPLE_GRID_W - 2; j++, cell++) {
+    for (y = 1; y < RIPPLE_GRID_H - 1; y++) {
+        for (x = 0; x < RIPPLE_GRID_W - 2; x++, cell++) {
             cell->height += cell->velocity;
             cell->velocity -= cell->velocity >> 7;
             cell->height -= cell->height >> 6;
