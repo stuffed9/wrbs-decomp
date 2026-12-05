@@ -200,7 +200,26 @@ VARIANTS = {'Vec view': [('    f32 dx;\n    f32 dy;\n    f32 dz;\n    PAD_STACK(
  'ox': [('        offsetX = -nearLeft * scaleX + CurWindowViewports[PlayerWindowToRender].left / '
          'pRenderMode->fbWidth;\n',
          '        offsetX = CurWindowViewports[PlayerWindowToRender].left / pRenderMode->fbWidth + -nearLeft * '
-         'scaleX;\n')]}
+         'scaleX;\n')],
+ 'distortZ back before halfW': [('        distortZ = 4.0f * (WavePatchViewMtx[2][2] * distortion);\n', ''),
+                                ('        halfW = 0.5f',
+                                 '        distortZ = 4.0f * (WavePatchViewMtx[2][2] * distortion);\n'
+                                 '        halfW = 0.5f')],
+ 'nearW back after offsetY': [('        nearW = nearH * WINDOW_ASPECT(PlayerWindowToRender);\n', ''),
+                              ('        nearLeft = Cameras[PlayerWindowToRender].field9_0x60 - nearW;\n',
+                               '        nearW = nearH * WINDOW_ASPECT(PlayerWindowToRender);\n'
+                               '        nearLeft = Cameras[PlayerWindowToRender].field9_0x60 - nearW;\n')],
+ 'aspect first': [('        nearW = nearH * WINDOW_ASPECT(PlayerWindowToRender);\n',
+                   '        nearW = WINDOW_ASPECT(PlayerWindowToRender) * nearH;\n')],
+ 'nearLeft after nearW': [('        nearLeft = Cameras[PlayerWindowToRender].field9_0x60 - nearW;\n', ''),
+                          ('        nearW = nearH * WINDOW_ASPECT(PlayerWindowToRender);\n',
+                           '        nearW = nearH * WINDOW_ASPECT(PlayerWindowToRender);\n'
+                           '        nearLeft = Cameras[PlayerWindowToRender].field9_0x60 - nearW;\n')],
+ 'nearW in ratio': [('        nearW = nearH * WINDOW_ASPECT(PlayerWindowToRender);\n',
+                     '        nearW = nearH * CurWindowViewports[PlayerWindowToRender].width / '
+                     'CurWindowViewports[PlayerWindowToRender].height;\n')],
+ 'tan unparenthesized': [('        nearH = nearZ * (sinf(halfFov) / cosf(halfFov));\n',
+                          '        nearH = nearZ * sinf(halfFov) / cosf(halfFov);\n')]}
 
 TRIED = {'Vec view': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
  'P after nearTop': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
@@ -224,4 +243,10 @@ TRIED = {'Vec view': "2026-12-04: 88/58 against the source's 88/58; seeded from 
  'sx': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
  'sy_sx': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
  'oy': "2026-12-04: 89/58 against the source's 88/58; seeded from an earlier agent's scratch file",
- 'ox': "2026-12-04: 89/58 against the source's 88/58; seeded from an earlier agent's scratch file"}
+ 'ox': "2026-12-04: 89/58 against the source's 88/58; seeded from an earlier agent's scratch file",
+ 'distortZ back before halfW': "2026-12-05: 86/68 against the source's 79/57",
+ 'nearW back after offsetY': "2026-12-05: 89/58 against the source's 79/57",
+ 'aspect first': "2026-12-05: 79/57 against the source's 79/57",
+ 'nearLeft after nearW': "2026-12-05: 79/57 against the source's 79/57",
+ 'nearW in ratio': "2026-12-05: 103/68 against the source's 79/57",
+ 'tan unparenthesized': "2026-12-05: 105/63 against the source's 79/57"}

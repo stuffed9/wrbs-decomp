@@ -448,7 +448,108 @@ VARIANTS = {'nrm vec keep (unused)': [('    Vec view;\n', '    Vec view;\n    Ve
  'inplace_a_before_neg': [('        scaleY = (1.0f / -(2.0f * halfH)) * (480.0f / pRenderMode->efbHeight);\n',
                            '        scaleY = (1.0f / -(2.0f * halfH)) * scaleY;\n'),
                           ('        negNearZ = -nearZ;\n',
-                           '        scaleY = 480.0f / pRenderMode->efbHeight;\n        negNearZ = -nearZ;\n')]}
+                           '        scaleY = 480.0f / pRenderMode->efbHeight;\n        negNearZ = -nearZ;\n')],
+ 'halfW after halfH': [('        halfW = halfH * ((f32)pRenderMode->fbWidth / (f32)pRenderMode->xfbHeight);\n', ''),
+                       ('        halfH = nearZ * (sinf(halfFov) / cosf(halfFov));\n',
+                        '        halfH = nearZ * (sinf(halfFov) / cosf(halfFov));\n'
+                        '        halfW = halfH * ((f32)pRenderMode->fbWidth / (f32)pRenderMode->xfbHeight);\n')],
+ 'halfW+left after halfH': [('        halfW = halfH * ((f32)pRenderMode->fbWidth / (f32)pRenderMode->xfbHeight);\n',
+                             ''),
+                            ('        left = Cameras[PlayerWindowToRender].field9_0x60 - halfW;\n', ''),
+                            ('        halfH = nearZ * (sinf(halfFov) / cosf(halfFov));\n',
+                             '        halfH = nearZ * (sinf(halfFov) / cosf(halfFov));\n'
+                             '        halfW = halfH * ((f32)pRenderMode->fbWidth / (f32)pRenderMode->xfbHeight);\n'
+                             '        left = Cameras[PlayerWindowToRender].field9_0x60 - halfW;\n')],
+ 'halfW after negNearZ': [('        halfW = halfH * ((f32)pRenderMode->fbWidth / (f32)pRenderMode->xfbHeight);\n', ''),
+                          ('        negNearZ = -nearZ;\n',
+                           '        negNearZ = -nearZ;\n'
+                           '        halfW = halfH * ((f32)pRenderMode->fbWidth / (f32)pRenderMode->xfbHeight);\n')],
+ 'halfW after top': [('        halfW = halfH * ((f32)pRenderMode->fbWidth / (f32)pRenderMode->xfbHeight);\n', ''),
+                     ('        top = halfH + Cameras[PlayerWindowToRender].tiltMaybe;\n',
+                      '        top = halfH + Cameras[PlayerWindowToRender].tiltMaybe;\n'
+                      '        halfW = halfH * ((f32)pRenderMode->fbWidth / (f32)pRenderMode->xfbHeight);\n')],
+ 'halfW+left after top': [('        halfW = halfH * ((f32)pRenderMode->fbWidth / (f32)pRenderMode->xfbHeight);\n', ''),
+                          ('        left = Cameras[PlayerWindowToRender].field9_0x60 - halfW;\n', ''),
+                          ('        top = halfH + Cameras[PlayerWindowToRender].tiltMaybe;\n',
+                           '        top = halfH + Cameras[PlayerWindowToRender].tiltMaybe;\n'
+                           '        halfW = halfH * ((f32)pRenderMode->fbWidth / (f32)pRenderMode->xfbHeight);\n'
+                           '        left = Cameras[PlayerWindowToRender].field9_0x60 - halfW;\n')],
+ 'halfW, left, scaleX after halfH': [('        halfW = halfH * ((f32)pRenderMode->fbWidth / '
+                                      '(f32)pRenderMode->xfbHeight);\n',
+                                      ''),
+                                     ('        left = Cameras[PlayerWindowToRender].field9_0x60 - halfW;\n', ''),
+                                     ('        scaleX = (1.0f / (2.0f * halfW)) * ((f32)pRenderMode->fbWidth / '
+                                      '(f32)pRenderMode->fbWidth);\n',
+                                      ''),
+                                     ('        halfH = nearZ * (sinf(halfFov) / cosf(halfFov));\n',
+                                      '        halfH = nearZ * (sinf(halfFov) / cosf(halfFov));\n'
+                                      '        halfW = halfH * ((f32)pRenderMode->fbWidth / '
+                                      '(f32)pRenderMode->xfbHeight);\n'
+                                      '        left = Cameras[PlayerWindowToRender].field9_0x60 - halfW;\n'
+                                      '        scaleX = (1.0f / (2.0f * halfW)) * ((f32)pRenderMode->fbWidth / '
+                                      '(f32)pRenderMode->fbWidth);\n')],
+ 'x before y': [('        halfW = halfH * ((f32)pRenderMode->fbWidth / (f32)pRenderMode->xfbHeight);\n', ''),
+                ('        left = Cameras[PlayerWindowToRender].field9_0x60 - halfW;\n', ''),
+                ('        scaleX = (1.0f / (2.0f * halfW)) * ((f32)pRenderMode->fbWidth / '
+                 '(f32)pRenderMode->fbWidth);\n',
+                 ''),
+                ('        top = halfH + Cameras[PlayerWindowToRender].tiltMaybe;\n',
+                 '        halfW = halfH * ((f32)pRenderMode->fbWidth / (f32)pRenderMode->xfbHeight);\n'
+                 '        left = Cameras[PlayerWindowToRender].field9_0x60 - halfW;\n'
+                 '        scaleX = (1.0f / (2.0f * halfW)) * ((f32)pRenderMode->fbWidth / (f32)pRenderMode->fbWidth);\n'
+                 '        top = halfH + Cameras[PlayerWindowToRender].tiltMaybe;\n')],
+ 'w first': [('                    view.x = p00 * view.x + p02 * view.z;\n'
+              '                    view.y = p11 * view.y + p12 * view.z;\n'
+              '                    w = 1.0f / -view.z;\n'
+              '                    uv[0] = 0.5f * (1.0f + view.x * w);\n'
+              '                    uv[1] = 0.5f * (1.0f - view.y * w);\n',
+              '                    w = 1.0f / -view.z;\n'
+              '                    view.x = p00 * view.x + p02 * view.z;\n'
+              '                    view.y = p11 * view.y + p12 * view.z;\n'
+              '                    uv[0] = 0.5f * (1.0f + view.x * w);\n'
+              '                    uv[1] = 0.5f * (1.0f - view.y * w);\n')],
+ 'w between': [('                    view.x = p00 * view.x + p02 * view.z;\n'
+                '                    view.y = p11 * view.y + p12 * view.z;\n'
+                '                    w = 1.0f / -view.z;\n'
+                '                    uv[0] = 0.5f * (1.0f + view.x * w);\n'
+                '                    uv[1] = 0.5f * (1.0f - view.y * w);\n',
+                '                    view.x = p00 * view.x + p02 * view.z;\n'
+                '                    w = 1.0f / -view.z;\n'
+                '                    view.y = p11 * view.y + p12 * view.z;\n'
+                '                    uv[0] = 0.5f * (1.0f + view.x * w);\n'
+                '                    uv[1] = 0.5f * (1.0f - view.y * w);\n')],
+ 'vy first': [('                    view.x = p00 * view.x + p02 * view.z;\n'
+               '                    view.y = p11 * view.y + p12 * view.z;\n'
+               '                    w = 1.0f / -view.z;\n'
+               '                    uv[0] = 0.5f * (1.0f + view.x * w);\n'
+               '                    uv[1] = 0.5f * (1.0f - view.y * w);\n',
+               '                    view.y = p11 * view.y + p12 * view.z;\n'
+               '                    view.x = p00 * view.x + p02 * view.z;\n'
+               '                    w = 1.0f / -view.z;\n'
+               '                    uv[0] = 0.5f * (1.0f + view.x * w);\n'
+               '                    uv[1] = 0.5f * (1.0f - view.y * w);\n')],
+ 'w first vy first': [('                    view.x = p00 * view.x + p02 * view.z;\n'
+                       '                    view.y = p11 * view.y + p12 * view.z;\n'
+                       '                    w = 1.0f / -view.z;\n'
+                       '                    uv[0] = 0.5f * (1.0f + view.x * w);\n'
+                       '                    uv[1] = 0.5f * (1.0f - view.y * w);\n',
+                       '                    w = 1.0f / -view.z;\n'
+                       '                    view.y = p11 * view.y + p12 * view.z;\n'
+                       '                    view.x = p00 * view.x + p02 * view.z;\n'
+                       '                    uv[0] = 0.5f * (1.0f + view.x * w);\n'
+                       '                    uv[1] = 0.5f * (1.0f - view.y * w);\n')],
+ 'p02 vz first': [('                    view.x = p00 * view.x + p02 * view.z;\n',
+                   '                    view.x = p02 * view.z + p00 * view.x;\n'),
+                  ('                    view.y = p11 * view.y + p12 * view.z;\n',
+                   '                    view.y = p12 * view.z + p11 * view.y;\n')],
+ 'vx p02 first': [('                    view.x = p00 * view.x + p02 * view.z;\n',
+                   '                    view.x = p02 * view.z + p00 * view.x;\n')],
+ 'vy p12 first': [('                    view.y = p11 * view.y + p12 * view.z;\n',
+                   '                    view.y = p12 * view.z + p11 * view.y;\n')],
+ 'w*': [('                    uv[0] = 0.5f * (1.0f + view.x * w);\n',
+         '                    uv[0] = 0.5f * (1.0f + w * view.x);\n'),
+        ('                    uv[1] = 0.5f * (1.0f - view.y * w);\n',
+         '                    uv[1] = 0.5f * (1.0f - w * view.y);\n')]}
 
 TRIED = {'nrm vec keep (unused)': "2026-12-04: 159/124 against the source's 93/71; seeded from an earlier agent's scratch file",
  'PAD': "2026-12-04: did not compile against the source's 93/71; seeded from an earlier agent's scratch file",
@@ -519,4 +620,19 @@ TRIED = {'nrm vec keep (unused)': "2026-12-04: 159/124 against the source's 93/7
  'top_swapped': "2026-12-04: 93/71 against the source's 93/71; seeded from an earlier agent's scratch file",
  'inplace': "2026-12-04: 93/71 against the source's 93/71; seeded from an earlier agent's scratch file",
  'inplace_a_before_top': "2026-12-04: 93/71 against the source's 93/71; seeded from an earlier agent's scratch file",
- 'inplace_a_before_neg': "2026-12-04: 93/71 against the source's 93/71; seeded from an earlier agent's scratch file"}
+ 'inplace_a_before_neg': "2026-12-04: 93/71 against the source's 93/71; seeded from an earlier agent's scratch file",
+ 'halfW after halfH': "2026-12-05: 103/78 against the source's 93/71",
+ 'halfW+left after halfH': "2026-12-05: 103/85 against the source's 93/71",
+ 'halfW after negNearZ': "2026-12-05: 103/78 against the source's 93/71",
+ 'halfW after top': "2026-12-05: 103/78 against the source's 93/71",
+ 'halfW+left after top': "2026-12-05: 103/80 against the source's 93/71",
+ 'halfW, left, scaleX after halfH': "2026-12-05: 101/65 against the source's 93/71",
+ 'x before y': "2026-12-05: 101/65 against the source's 93/71",
+ 'w first': "2026-12-05: 93/71 against the source's 93/71",
+ 'w between': "2026-12-05: 93/71 against the source's 93/71",
+ 'vy first': "2026-12-05: 93/71 against the source's 93/71",
+ 'w first vy first': "2026-12-05: 93/71 against the source's 93/71",
+ 'p02 vz first': "2026-12-05: 100/76 against the source's 93/71",
+ 'vx p02 first': "2026-12-05: 100/76 against the source's 93/71",
+ 'vy p12 first': "2026-12-05: 92/71 against the source's 93/71",
+ 'w*': "2026-12-05: 93/71 against the source's 93/71"}

@@ -597,6 +597,9 @@ void SetupWaterHeightmapDraw(void) {
 // Why: a CSE temp is created at the first statement that reuses it (IRO_CommonSubs), so (u8)s, reused by the
 // second call, is made before (int)stage, reused only by stage + 1; the original needs the reverse order.
 // Also no better: the stage code in an inline helper with a u8 or int stage, a u8 tev[2] array (18-28).
+// Nor (2026-12) anything that reuses (int)stage before the first call, to create its temp first: the second
+// stage computed at the top (u8, int or GXTevStageID next = s + 1 or stage + 1, then cur = next), u8 stage0/stage1
+// locals from s, or & 0xFF masks (16-35). The callers zero-extend the argument, so the parameter is a u8.
 void AddWaterClipTevStages(u8 stage, u8 texCoord, u8 texMap) {
     GXTexCoordID coord0 = TexCoordIds[texCoord];
     GXTexMapID map0 = TexMapIds[texMap];
@@ -705,8 +708,16 @@ static inline void ComputeWaveTangents(Vec* nbt) {
 // against its normal (more with distance, up to 5000), with a wobble from RefractionWobble that moves by one row
 // per frame, then projected with the camera; coordinates past the viewport are pulled halfway back.
 // Also computes the tangents for bump mapping.
-// TODO: nearW now uses WINDOW_ASPECT, whose (int) cast makes UpdateCameraShotsAndProjection match; with it this
-// function is at 96 wrong lines (69 with registers masked). Everything below was measured before, without the cast.
+// TODO: 79 wrong lines (57 with registers masked). Two statement orders took it there from 96 (69): distortZ after
+// halfH (89, 58; every order of that block was tried, and none of the line before) and then nearW right after
+// nearH (79, 57; it was after offsetY; no order of the statements from p00 to offsetX beats it). mwcc_whatif
+// --greedy now gets to 53 (29 masked) with seven scheduler picks only: in the setup after sinf (the efbHeight
+// conversion's store before the 2.0f load, the fbWidth load before the viewport height load, nearLeft's fsubs
+// before a conversion's store, the tiltMaybe load before the conversion constant), in the distortion block (a
+// store of the conversion before the reload of halfW, a tie by generation order) and the loop tie below.
+// mwcc_sched can't tell for the block after sinf (the original's order needs a dependence that ours has: the
+// viewport width load is on our critical path and not on the original's). The rest was measured before this.
+// nearW uses WINDOW_ASPECT, whose (int) cast makes UpdateCameraShotsAndProjection match.
 // The setup before the loops is scheduled differently and its registers differ (88 wrong lines, 58 with
 // registers masked), in the halfW/centerX/halfH/distortion block and in the block after sinf; in the loop
 // only the register of w and the place of the halfW reload differ. Moving the distortion lines, swapping
@@ -799,10 +810,10 @@ void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
         distortion = LERP(CurWeatherParams->refractionDistortion[0], CurWeatherParams->refractionDistortion[1],
                           RaceProgress);
         distortX = 4.0f * (WavePatchViewMtx[2][0] * distortion);
-        distortZ = 4.0f * (WavePatchViewMtx[2][2] * distortion);
         halfW = 0.5f * CurWindowViewports[PlayerWindowToRender].width / pRenderMode->fbWidth;
         centerX = halfW + CurWindowViewports[PlayerWindowToRender].left / pRenderMode->fbWidth;
         halfH = 0.5f * CurWindowViewports[PlayerWindowToRender].height / pRenderMode->efbHeight;
+        distortZ = 4.0f * (WavePatchViewMtx[2][2] * distortion);
         if (NumHumanPlayers == 2 && NextGameState != 8 && NextGameState != 9) {
             top = PlayerWindowToRender == 0 ? -(pRenderMode->xfbHeight >> 2) : pRenderMode->xfbHeight >> 2;
             centerY = PlayerWindowToRender == 0 ? 0.25f : 0.75f;
@@ -816,6 +827,7 @@ void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
         nearZ = Cameras[PlayerWindowToRender].nearZ;
         halfFov = 3.14159f * (0.5f * Cameras[PlayerWindowToRender].currentFov) / 180.0f;
         nearH = nearZ * (sinf(halfFov) / cosf(halfFov));
+        nearW = nearH * WINDOW_ASPECT(PlayerWindowToRender);
         p00 = WavePatchProjMtx[0][0];
         p02 = WavePatchProjMtx[0][2];
         p11 = WavePatchProjMtx[1][1];
@@ -823,7 +835,6 @@ void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
         nearTop = nearH + Cameras[PlayerWindowToRender].tiltMaybe;
         scaleY = (1.0f / -(2.0f * nearH)) * (CurWindowViewports[PlayerWindowToRender].height / pRenderMode->efbHeight);
         offsetY = -nearTop * scaleY + top / pRenderMode->efbHeight;
-        nearW = nearH * WINDOW_ASPECT(PlayerWindowToRender);
         nearLeft = Cameras[PlayerWindowToRender].field9_0x60 - nearW;
         scaleX = (1.0f / (2.0f * nearW)) * (CurWindowViewports[PlayerWindowToRender].width / pRenderMode->fbWidth);
         offsetX = -nearLeft * scaleX + CurWindowViewports[PlayerWindowToRender].left / pRenderMode->fbWidth;
@@ -918,6 +929,9 @@ void CaptureFramebufferForWaterTransparency(void) {
 // nx and nz are named locals: the clamp's copy back (`fmr f12, f5`) stays only for a named local, where a Vec
 // member or an inline helper's parameter merges it. PAD_STACK stands for 32 bytes below the spilled locals; two
 // Vecs and 8 bytes fit (an inline abs helper's two results give the 8), but nothing tells which.
+// Also tried (2026-12): halfW (with left, scaleX) right after halfH, or the x lines before the y ones, which helped
+// the refraction function (101-103 here); w first, view.y first, operand orders of the projection (92-100).
+// mwcc_sched can't judge the setup by statement orders: its block holds code hoisted out of the loop.
 void WavePatch_ComputeWaterReflectionTexCoords(WavePatch* patch) {
     Vec cam;
     f32 nearZ;
