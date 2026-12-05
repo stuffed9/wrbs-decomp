@@ -158,6 +158,13 @@ static inline void SetJointLength(RiderJoint* joint, RiderJoint* parent, f32 len
 // load, 10 masked), no skeleton local with DIMS through jetSki (228), the anim lookup written in each call, skeleton
 // as a block local, any mix of jetSki-> and JetSkis[playerId]. in the two lookups, i or playerId reused for it;
 // for the first load, `-position.x + pelvis.x`, `-(position.x - pelvis.x)`, JetSkis[playerId] in either operand.
+// The anim lookup before skeleton's own read (any order of jetSki, the lookup and skeleton, 696 or 698): the
+// backend's value numbering turns skeleton's load into a copy of the lookup's, and copy propagation then keeps
+// skeleton in the lookup's load temp (named locals aren't protected from it), but that temp is numbered just before
+// the lookup's mulli and takes r31; one number later would give every register.
+// The first load: a float subtraction generates its left operand first unless the right one has a call
+// (emit_binary_fpr_instruction), so the original read position.x before the subtraction; also not it: `dx -=`,
+// position read into dx, dy, dz first, sqrtf or the sum in t (variants/ has them).
 void BuildFallenPose(s32 playerId, PoseSlot* slot) {
     AnimData* anim;
     JetSki* jetSki;

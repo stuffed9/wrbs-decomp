@@ -269,7 +269,69 @@ VARIANTS = {'after_anim': [('    skeleton = JetSkis[playerId].e00_riderOrSkeleto
                  '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
                  '    skeleton = (&JetSkis[playerId])->e00_riderOrSkeletonIndexMaybe;\n'
                  '    jetSki = &JetSkis[playerId];\n'
-                 '    anim = RiderAnimSets[skeleton][1];\n')]}
+                 '    anim = RiderAnimSets[skeleton][1];\n')],
+ 'anim_js_sk': [('    jetSki = &JetSkis[playerId];\n'
+                 '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                 '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
+                 '    anim = RiderAnimSets[JetSkis[playerId].e00_riderOrSkeletonIndexMaybe][1];\n'
+                 '    jetSki = &JetSkis[playerId];\n'
+                 '    skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;\n')],
+ 'anim_sk_js': [('    jetSki = &JetSkis[playerId];\n'
+                 '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                 '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
+                 '    anim = RiderAnimSets[JetSkis[playerId].e00_riderOrSkeletonIndexMaybe][1];\n'
+                 '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                 '    jetSki = &JetSkis[playerId];\n')],
+ 'sk_anim_js': [('    jetSki = &JetSkis[playerId];\n'
+                 '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                 '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
+                 '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                 '    anim = RiderAnimSets[JetSkis[playerId].e00_riderOrSkeletonIndexMaybe][1];\n'
+                 '    jetSki = &JetSkis[playerId];\n')],
+ 'sk_anim_js_b': [('    jetSki = &JetSkis[playerId];\n'
+                   '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                   '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
+                   '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                   '    anim = RiderAnimSets[skeleton][1];\n'
+                   '    jetSki = &JetSkis[playerId];\n')],
+ 'anim_js_sk_JS': [('    jetSki = &JetSkis[playerId];\n'
+                    '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n'
+                    '    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n',
+                    '    anim = RiderAnimSets[JetSkis[playerId].e00_riderOrSkeletonIndexMaybe][1];\n'
+                    '    jetSki = &JetSkis[playerId];\n'
+                    '    skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n')],
+ 'dx_minuseq': [('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n',
+                 '    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x;\n    dx -= jetSki->position.x;\n')],
+ 'all_minuseq': [('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n'
+                  '    dy = jetSki->riderJoints[JOINT_PELVIS].pos.y - jetSki->position.y;\n'
+                  '    dz = jetSki->riderJoints[JOINT_PELVIS].pos.z - jetSki->position.z;\n',
+                  '    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x;\n'
+                  '    dy = jetSki->riderJoints[JOINT_PELVIS].pos.y;\n'
+                  '    dz = jetSki->riderJoints[JOINT_PELVIS].pos.z;\n'
+                  '    dx -= jetSki->position.x;\n'
+                  '    dy -= jetSki->position.y;\n'
+                  '    dz -= jetSki->position.z;\n')],
+ 'all_minuseq_inter': [('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n'
+                        '    dy = jetSki->riderJoints[JOINT_PELVIS].pos.y - jetSki->position.y;\n'
+                        '    dz = jetSki->riderJoints[JOINT_PELVIS].pos.z - jetSki->position.z;\n',
+                        '    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x;\n'
+                        '    dx -= jetSki->position.x;\n'
+                        '    dy = jetSki->riderJoints[JOINT_PELVIS].pos.y;\n'
+                        '    dy -= jetSki->position.y;\n'
+                        '    dz = jetSki->riderJoints[JOINT_PELVIS].pos.z;\n'
+                        '    dz -= jetSki->position.z;\n')],
+ 'pos_first_neg': [('    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - jetSki->position.x;\n'
+                    '    dy = jetSki->riderJoints[JOINT_PELVIS].pos.y - jetSki->position.y;\n'
+                    '    dz = jetSki->riderJoints[JOINT_PELVIS].pos.z - jetSki->position.z;\n',
+                    '    dx = jetSki->position.x;\n'
+                    '    dy = jetSki->position.y;\n'
+                    '    dz = jetSki->position.z;\n'
+                    '    dx = jetSki->riderJoints[JOINT_PELVIS].pos.x - dx;\n'
+                    '    dy = jetSki->riderJoints[JOINT_PELVIS].pos.y - dy;\n'
+                    '    dz = jetSki->riderJoints[JOINT_PELVIS].pos.z - dz;\n')],
+ 'sum_t': [('    t = sqrt(dx * dx + dy * dy + dz * dz);\n',
+            '    t = dx * dx + dy * dy + dz * dz;\n    t = sqrt(t);\n')],
+ 'sqrtf': [('    t = sqrt(dx * dx + dy * dy + dz * dz);\n', '    t = sqrtf(dx * dx + dy * dy + dz * dz);\n')]}
 
 TRIED = {'after_anim': "2026-12-04: 696/2 against the source's 150/2; seeded from an earlier agent's scratch file",
  'after_anim_js': "2026-12-04: 696/2 against the source's 150/2; seeded from an earlier agent's scratch file",
@@ -300,7 +362,7 @@ TRIED = {'after_anim': "2026-12-04: 696/2 against the source's 150/2; seeded fro
  'JS_js_sja': "2026-12-04: 153/3 against the source's 150/2; seeded from an earlier agent's scratch file",
  'JS_JS_jsa': "2026-12-04: 696/2 against the source's 150/2; seeded from an earlier agent's scratch file",
  'JS_JS_sja': "2026-12-04: 698/3 against the source's 150/2; seeded from an earlier agent's scratch file",
- 'JS_JS_jas': "2026-12-04: 696/2 against the source's 150/2; seeded from an earlier agent's scratch file",
+ 'JS_JS_jas': "2026-12-05: 696/2 against the source's 150/2",
  'JS_pJS_jsa': "2026-12-04: 696/2 against the source's 150/2; seeded from an earlier agent's scratch file",
  'JS_pJS_sja': "2026-12-04: 698/3 against the source's 150/2; seeded from an earlier agent's scratch file",
  'JS_pJS_jas': "2026-12-04: 696/2 against the source's 150/2; seeded from an earlier agent's scratch file",
@@ -316,4 +378,15 @@ TRIED = {'after_anim': "2026-12-04: 696/2 against the source's 150/2; seeded fro
  'pJS_pJS_sja': "2026-12-04: 698/3 against the source's 150/2; seeded from an earlier agent's scratch file",
  'pJS_pJS_jas': "2026-12-04: 696/2 against the source's 150/2; seeded from an earlier agent's scratch file",
  'pJS_sk_jsa': "2026-12-04: 696/2 against the source's 150/2; seeded from an earlier agent's scratch file",
- 'pJS_sk_sja': "2026-12-04: 698/3 against the source's 150/2; seeded from an earlier agent's scratch file"}
+ 'pJS_sk_sja': "2026-12-04: 698/3 against the source's 150/2; seeded from an earlier agent's scratch file",
+ 'anim_js_sk': "2026-12-05: 698/3 against the source's 150/2",
+ 'anim_sk_js': "2026-12-05: 698/3 against the source's 150/2",
+ 'sk_anim_js': "2026-12-05: 698/3 against the source's 150/2",
+ 'sk_anim_js_b': "2026-12-05: 698/3 against the source's 150/2",
+ 'anim_js_sk_JS': "2026-12-05: 698/3 against the source's 150/2",
+ 'dx_minuseq': "2026-12-05: 150/2 against the source's 150/2",
+ 'all_minuseq': "2026-12-05: 158/2 against the source's 150/2",
+ 'all_minuseq_inter': "2026-12-05: 158/2 against the source's 150/2",
+ 'pos_first_neg': "2026-12-05: 160/5 against the source's 150/2",
+ 'sum_t': "2026-12-05: 544/392 against the source's 150/2",
+ 'sqrtf': "2026-12-05: 155/7 against the source's 150/2"}
