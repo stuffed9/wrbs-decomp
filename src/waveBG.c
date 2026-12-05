@@ -2732,7 +2732,7 @@ void WaveBG_AddRippleFromTexture(s32 x, s32 y, s32 width, s32 height, s32 streng
         for (gx = left; gx < right; gx++) {
             texX = texWidth * (gx - leftRaw) / width;
             mask = *(u8*)(texData + texX + texRow);
-            (void)texX; // TODO: a dead read, probably stripped debug code (as in WaveBGUpdateLoadingScreen)
+            (void)texX; // fakematch: keeps texX from being propagated into the load; without it, 27 (registers only)
             if (mask != 0) {
                 WaveBGRippleGrid[(gy << 7) + gx].height = strength * mask >> 8;
                 WaveBGRippleGrid[(gy << 7) + gx].velocity = 0;
