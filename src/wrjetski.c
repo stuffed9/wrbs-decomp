@@ -1641,6 +1641,9 @@ void UpdateJetSkiPhysicsParamsAndTricks(s32 racer) {
 // as its left operand, as ours, and emit_binary_fpr_instruction generates the left operand first, so the original's
 // dir.x was generated before the z term by something outside this tree. Also tried: a `Vec pos` copy (216), `+ 0.0f`
 // and a cast on the z term (no change), one term subtracted (26, 98).
+// The swap is optimizecomm (refs/mwcc CExpr.c), which puts the cheaper operand of a float `+` or `*` on the left
+// by Sethi-Ullman cost, so no term or factor order changes the tree; `(&p[i].pos)->x`, `(&jetSki->dir)->x` and
+// `(p + i)->pos.x` give the same code.
 void ReseedHullIfMisoriented(s32 racer) {
     JetSki* jetSki = &JetSkis[racer];
     HullPoint* p = jetSki->hullPoints;
@@ -2003,30 +2006,9 @@ void InitJetSkiForRace(s32 racer, Mtx m) {
     jetSki->barrelRollImpulsePrev.x = jetSki->barrelRollImpulsePrev.y = jetSki->barrelRollImpulsePrev.z = 0.0f;
 }
 
-static inline Buoy* GetStartFinishBuoy(void) {
-    return &RacingLineLap1BuoyArray[StartFinishBuoyIndex];
-}
-
 // Where a racer starts: on the podium line in state 10, else on the grid behind the start buoy.
-// TODO: two registers differ at the end: the original loads StartFinishBuoyIndex into r3 and the base into r5.
-// Tried: no inline, `+` instead of `&[]`, the index or base in a local, an inline with the index as parameter.
-// Also: a separate buoy pointer at each place in the declarations, `grid` reused for the index, the fields read
-// through `RacingLineLap1BuoyArray[StartFinishBuoyIndex]`, `y` set elsewhere, the permuter (3 + 5 minutes).
-// The registers match when the base is computed first, as in `buoy = RacingLineLap1BuoyArray; buoy +=
-// StartFinishBuoyIndex;`, but then the fields aren't loaded again for MTXLookAt2 (44 lines); a separate base local,
-// or an inline with parameters, costs frame slots.
-// For `&Array[i]`, `emit_add` (refs/mwcc InstrSelection.c) builds the array's address only after the index's
-// multiply, so the original had the base in a register first. A `[3][256]` array (the three laps are contiguous
-// in .bss), a struct of the laps, casts and the index as `+` don't change it; a base or index local in the inline
-// is far off (110 to 122). `buoy = RacingLineLap1BuoyArray; buoy += StartFinishBuoyIndex;` with MTXLookAt2's
-// fields read through `GetStartFinishBuoy()` matches the end, but `buoy` then takes r6 in the podium branch
-// (7 lines).
-// emit_add selects a global's address lazily and puts it in a register only after the index, so the original's
-// base was already a value (a variable or a CSE). The reload of 0x90 and 0x94 for MTXLookAt2 comes from the inline:
-// the x and z lines read its temp and MTXLookAt2 reads `buoy`, which CSE doesn't see as the same base. An inline
-// with the array as a parameter is propagated back (no change); with base and index in locals of their own, 53.
 void GetJetSkiStartMatrix(s32 racer, Mtx m) {
-    Buoy* buoy;
+    Buoy* buoys;
     f32 side;
     f32 back;
     f32 x;
@@ -2045,17 +2027,17 @@ void GetJetSkiStartMatrix(s32 racer, Mtx m) {
         }
         switch (racer) {
             case 0:
-                buoy = RacingLineLap1BuoyArray;
+                buoys = RacingLineLap1BuoyArray;
                 break;
             case 1:
-                buoy = RacingLineLap2BuoyArray;
+                buoys = RacingLineLap2BuoyArray;
                 break;
             case 2:
-                buoy = RacingLineLap3BuoyArray;
+                buoys = RacingLineLap3BuoyArray;
                 break;
         }
-        MTXLookAt2(m, buoy->forwardDirXZ.x, 0.0f, buoy->forwardDirXZ.y, 0.0f, 1.0f, 0.0f, buoy->initPosition.x, CurrentWaterLevel,
-                   buoy->initPosition.y);
+        MTXLookAt2(m, buoys[0].forwardDirXZ.x, 0.0f, buoys[0].forwardDirXZ.y, 0.0f, 1.0f, 0.0f, buoys[0].initPosition.x,
+                   CurrentWaterLevel, buoys[0].initPosition.y);
         return;
     }
     if (NumCharactersInRace == 1) {
@@ -2140,11 +2122,14 @@ void GetJetSkiStartMatrix(s32 racer, Mtx m) {
         side = 52.0f + (64.0f - 128.0f * (racer & 1));
         back = -512.0f + 80.0f * racer;
     }
-    buoy = GetStartFinishBuoy();
-    x = back * buoy->forwardDirXZ.x + (buoy->initPosition.x + side * buoy->sideDirXZ.x);
+    buoys = RacingLineLap1BuoyArray;
+    x = back * buoys[StartFinishBuoyIndex].forwardDirXZ.x +
+        (buoys[StartFinishBuoyIndex].initPosition.x + side * buoys[StartFinishBuoyIndex].sideDirXZ.x);
     y = CurrentWaterLevel;
-    z = back * buoy->forwardDirXZ.y + (buoy->initPosition.y + side * buoy->sideDirXZ.y);
-    MTXLookAt2(m, buoy->forwardDirXZ.x, 0.0f, buoy->forwardDirXZ.y, 0.0f, 1.0f, 0.0f, x, y, z);
+    z = back * buoys[StartFinishBuoyIndex].forwardDirXZ.y +
+        (buoys[StartFinishBuoyIndex].initPosition.y + side * buoys[StartFinishBuoyIndex].sideDirXZ.y);
+    MTXLookAt2(m, buoys[StartFinishBuoyIndex].forwardDirXZ.x, 0.0f, buoys[StartFinishBuoyIndex].forwardDirXZ.y, 0.0f, 1.0f,
+               0.0f, x, y, z);
 }
 
 void InitJetSkiTuningFromCharacter(JetSki* jetSki) {
