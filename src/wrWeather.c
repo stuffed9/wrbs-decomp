@@ -188,7 +188,7 @@ static u8 LightningTexCoords[8] = { 0, 0, 0, 1, 1, 1, 1, 0 };
 static u8 MistTexCoords[8] = { 0, 0, 0, 1, 1, 1, 1, 0 };
 static u8 FishSplashTexCoords[8] ATTRIBUTE_ALIGN(32) = { 0, 0, 0, 1, 1, 1, 1, 0 };
 
-static WeatherParams WeatherParamsBuffer;
+static WeatherParams WeatherParamsBuffer ATTRIBUTE_ALIGN(32);
 static GXTexObj WeatherTexObjs[15];
 static QvStruct WeatherDomeQvStruct;
 static GXColor DomeOrigVtxColors[61];
