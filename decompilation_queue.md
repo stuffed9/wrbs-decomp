@@ -6,7 +6,7 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-66 functions: 1 open, 15 improved, 50 stuck, 0 data-blocked.
+66 functions: 1 open, 14 improved, 51 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -24,7 +24,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | waveDraw | WavePatch_ComputeRefractionTexCoordsAndTangents | 96 | struct | 69 | 0x9DC | 7 | 2026-12-03 | open |  | setup after sinf: viewport load on critical path; halfW block regs only; loop tie |
 | wave | WaveGenInit | 91 | struct | 1 | 0x139C | 7 | 2026-12-04 | improved |  | registers only (1 masked: extsh.); first-loop zone/gridPadding swap, cellSize CSE lead |
 | wrMainMenu | DrawCharacterSelect | 2 | regs |  | 0x4B4 | 7 | 2026-12-05 | improved |  | registers only, 1 register (descriptor r5); fabricated arrow helper fills the slot, PAD_STACK(8) |
-| binView | SetAnimatedMaterialTextures | 7 | struct | 2 | 0x5A0 | 7 | 2026-12-05 | improved |  | registers + hoisted float order; dead reads through both keys after GXSetTevColor (user to rule) |
 | wrGroundTracks | UpdateJetSkiGroundTracks | 25 | struct | 2 | 0xB08 | 7 | 2026-12-05 | improved |  | registers only: b6's temp coloured after test 8's inline flags (r7 vs r0), giving mr for addi |
 | wave | WaveLinearizeTexData | 354 | struct | 4 | 0x4B4 | 7 | 2026-12-05 | improved |  | pointer index fixed add operand order (327 to 354, 4 masked kept); sched tie, i r3 vs r23, mullw order needs a row local (+8 frame) |
 | wrEffects | UpdateJetSkiNozzleJet | 108 | struct | 6 | 0x8A0 | 7 | 2026-12-03 | improved |  | volatile FPRs in widening, PAD_STACK(0x14) |
@@ -64,6 +63,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrjetskidraw | UpdateJetSkiLodsAndViewMatrices | 5 | struct | 5 | 0xA0C | 7 | 2026-12-05 | stuck |  | frame layout only: m/t must be inline locals but the counter must be a later web |
 | wrAnim | PinLeftFootToPoseAtLowSpeedMaybe | 6 | regs |  | 0x114 | 7 | 2026-12-05 | stuck | local-propagated-in-pass-2 | registers only: dx propagated into the test only in IR pass 2; only a dead read/copy (fakematch) does it |
 | wrAudioVisualizer | AudioVisualizerDrawTexturedQuad | 6 | regs |  | 0x35C | 7 | 2026-12-04 | stuck |  | registers only: setup loads r17-r19 rotate; no declaration placement helps |
+| binView | SetAnimatedMaterialTextures | 12 | struct | 6 | 0x5A0 | 7 | 2026-12-05 | stuck |  | lhzx vs add;lhz in saved regs: dead key reads after GXSetTevColor give 7, rejected (no evidence) |
 | wrStream | AdpDecodeStereo | 7 | regs |  | 0x178 | 7 | 2026-12-05 | stuck |  | registers only; orig extends an unpropagated s8 local; every type tried is propagated |
 | wrMainMenu | PickWeatherVariantPerCourse | 51 | struct | 7 | 0x1FC | 7 | 2026-12-05 | stuck |  | extsh of race before the memset; structural |
 | wrRider | SolveHandlebarPoleJointsMaybe | 72 | struct | 7 | 0x534 | 7 | 2026-12-05 | stuck |  | float registers; not the pass-delay cause (dead reads give 76-82) |
