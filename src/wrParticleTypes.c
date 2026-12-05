@@ -536,19 +536,11 @@ void MoveTumblingParticles(ParticleSystem* ps) {
     DCStoreRange(ps->posBufs[PSPosBufferIdx], 2 * sizeof(Vec) * ps->desc.maxParticles);
 }
 
-// TODO: the original keeps the i % n compare (divw/mullw/subf.) with no branch: the if survived the IR optimizer and
-// its body became a no-op only in the backend. The body `p = &particles[i];` is a stand-in that does this (a copy of
-// the strength-reduced p into itself); an empty body, a dead store, a self-assignment or `i % n;` drop it all.
-// Left: the preheader computes p's start as particles + i * 0x28 (`li i, 0; mulli; add`); ours folds it to
-// particles. That start is the IR strength reduction's `particles + i * 0x28` with `i = 0` not propagated into it,
-// which happens when the first read of particles[i] in the loop is in a call's arguments (see "Start of the
-// pointer" in loop-pointer-steps.md): `MTXRotRad(rotX, 'x', ... * particles[i].velocity.x)` with no p before it
-// gives the original's start, but our stand-in needs p assigned first. So the original read particles[i] in
-// MTXRotRad's argument, and its if body read neither p nor particles[i] before it; that body is still unknown.
-// The declaration order gives the original's saved registers (23 masked wrong lines without it, 26 with it, the
-// same with registers masked). Also tried: `i = 0;` before n, `p = particles + i;` in the if,
-// `p = &ps->particles[i];`, p stepped with p++ and reset in the if (with or without `p = particles;`); an empty
-// inline call, an inline with a dead local, or `;` as the if body drop the compare too.
+// TODO: the if body is unknown. The original keeps the i % n compare (divw/mullw/subf.) with no branch: the if
+// survived the IR optimizer and its body became a no-op only in the backend. A float self-assignment does that
+// (`deg = deg`, `deg = +deg`, `deg = (f32)deg`); an integer or pointer self-assignment, `deg *= 1.0f`, an empty
+// body, a dead store, an empty inline call or `deg = (f32)(M_PI / 180.0)` (reloads f31) don't. The particles[i]
+// reads in MTXRotRad's arguments (no pointer local before them) give the preheader's unfolded `particles + 0 * 0x28`.
 void DrawTumblingParticles(ParticleSystem* ps) {
     Mtx rotX;
     Mtx rotY;
@@ -559,12 +551,12 @@ void DrawTumblingParticles(ParticleSystem* ps) {
         { -5.0f, 5.0f, -5.0f }, { -5.0f, 5.0f, -5.0f }, { 5.0f, 5.0f, 0.0f }, { 0.0f, 0.0f, 0.0f },
     };
     Vec out[4];
-    PSParticle* p;
     Vec* positions;
     s32 i;
     s32 n;
     PSParticle* particles;
-    PAD_STACK(0x14);
+    f32 deg;
+    PAD_STACK(0x18);
 
     GXSetCullMode(GX_CULL_NONE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
@@ -581,22 +573,22 @@ void DrawTumblingParticles(ParticleSystem* ps) {
     GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U8, 0);
 
-    n = ps->desc.maxParticles / lbl_802DFB80[CourseId];
     particles = ps->particles;
     positions = ps->posBufs[PSPosBufferIdx];
+    n = ps->desc.maxParticles / lbl_802DFB80[CourseId];
+    deg = (f32)(M_PI / 180.0);
     for (i = 0; i < ps->desc.maxParticles; i++) {
-        p = &particles[i];
         if (i % n == 0) {
-            p = &particles[i]; // fabricated: a stand-in for a body that the backend removes, see the TODO
+            deg = deg; // fabricated: a stand-in for a body that the backend removes, see the TODO
         }
-        MTXRotRad(rotX, 'x', (f32)(M_PI / 180.0) * p->velocity.x);
-        MTXRotRad(rotY, 'y', (f32)(M_PI / 180.0) * p->velocity.y);
-        MTXRotRad(rotZ, 'z', (f32)(M_PI / 180.0) * p->velocity.z);
+        MTXRotRad(rotX, 'x', deg * particles[i].velocity.x);
+        MTXRotRad(rotY, 'y', deg * particles[i].velocity.y);
+        MTXRotRad(rotZ, 'z', deg * particles[i].velocity.z);
         PSMTXConcat(rotY, rotX, m);
         PSMTXConcat(rotZ, m, m);
-        m[0][3] = positions[p->vtxIdx].x;
-        m[1][3] = positions[p->vtxIdx].y;
-        m[2][3] = positions[p->vtxIdx].z;
+        m[0][3] = positions[particles[i].vtxIdx].x;
+        m[1][3] = positions[particles[i].vtxIdx].y;
+        m[2][3] = positions[particles[i].vtxIdx].z;
         PSMTXMultVecArray(m, corners, out, 4);
         PSLoadTexObj(GX_TEXMAP0, 1);
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);

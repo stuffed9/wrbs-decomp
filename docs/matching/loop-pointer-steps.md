@@ -75,5 +75,6 @@ A start left as `li rI, 0; mulli rT, rI, size; add rP, rBase, rT` is one where t
   Not solved in UpdateJetSkiSprayParticles' loop over the windows.
 - **Not solved: the start of a loop value `xs[port] + i * 20` as `mulli` on the counter's `li 0`, where the original starts it with the plain load of `xs[port]`.**
   Every use of it is in a call's arguments, so the original's first use was not (the first rule): in DrawMultiplayerCustomColorSwatches, an `x` assigned before the first call gives the start but keeps a copy into `x`; its `TODO` lists what was tried.
-- **Not solved: the `mulli` start of a loop whose body starts with an `if` that the original keeps without its body (DrawTumblingParticles).**
-  The original read `particles[i]` first in `MTXRotRad`'s argument, so our stand-in body `p = &particles[i];` can't be what it had; its `TODO` has the details.
+- **The `mulli` start of a loop whose body starts with an `if` that the original keeps without its body comes from the first `particles[i]` read in a call's argument (the first rule).**
+  Seen here: `if (i % n == 0) { deg = deg; }` then `MTXRotRad(rotX, 'x', deg * particles[i].velocity.x)` with no pointer local (DrawTumblingParticles; the if body is a stand-in, see [control-flow.md](control-flow.md)).
+  A body `p = &particles[i];` with `p` read in the calls folds the start to `particles`.
