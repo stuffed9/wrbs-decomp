@@ -515,6 +515,9 @@ void SetMaterialRenderState(s32 idx) {
 // Also tried: `env` as s16/u16/s8/char, casts and no-op probes on `env` and the test, `(u32)(...) > 0`, a separate
 // `mode = key & 0xFF`, the test on CurTevKey, an inline helper for the test; `static inline BOOL HasEnvMap(s32 key)`
 // without PAD_STACK gives the same code and frame as now (a candidate for the frame's 8 bytes, not kept).
+// Not a form the peephole folds later either (as InitReplayCameraShotsMaybe_800253d4's rounding was): `(key >> 20
+// & 1) != 0` (extrwi), `(key & (1 << 20)) != 0` (same code), `key = (u8)key`, shift spellings of the bit or of
+// `key &= 0xFF` (13 to 18 lines).
 void SetMaterialTevStages(s32 idx, s32 time) {
     Material* mat;
     s32 key;

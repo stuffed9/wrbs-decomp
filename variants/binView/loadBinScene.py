@@ -157,7 +157,8 @@ VARIANTS = {'j_first_after_i': [('    s32 i;\n', '    s32 i;\n    s32 j;\n'),
                                '                    ret = EditMeshInit((GeomStruct*)scene->objectPtrArray[length], '
                                'scene);'),
                               ('                scene->objectPtrArray[i] = NULL;',
-                               '                scene->objectPtrArray[length] = NULL;')]}
+                               '                scene->objectPtrArray[length] = NULL;')],
+ 'div round': [('        rounded = OSRoundUp32B(length);\n', '        rounded = (length + 31) / 32 * 32;\n')]}
 
 TRIED = {'j_first_after_i': "2026-12-04: 18/3 against the source's 18/2; seeded from an earlier agent's scratch file",
  'j_first_before_i': "2026-12-04: 18/3 against the source's 18/2; seeded from an earlier agent's scratch file",
@@ -167,4 +168,5 @@ TRIED = {'j_first_after_i': "2026-12-04: 18/3 against the source's 18/2; seeded 
  'len_first': "2026-12-04: 19/4 against the source's 18/2; seeded from an earlier agent's scratch file",
  'size_copy_j_counter': "2026-12-05: 1/1 against the source's 18/2; fakematch",
  'size_copy_only': "2026-12-05: 18/2 against the source's 18/2; fakematch",
- 'size_copy_length_counter': "2026-12-05: 18/2 against the source's 18/2; fakematch"}
+ 'size_copy_length_counter': "2026-12-05: 18/2 against the source's 18/2; fakematch",
+ 'div round': "2026-12-05: 22/7 against the source's 18/2"}

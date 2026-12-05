@@ -5,7 +5,7 @@ Each rewrite is a spelling that a developer could have written (declaration orde
 moved to the top, ternary vs if or an if/else if chain, split or merged initializers, chained assignments, x++ forms,
 integer types, swapped independent statements, an inlined local, a re-read instead of a local copy,
 a flipped if/else, PAD_STACK removed, a sum done as a statement before its use, a chained initializer
-in a for, an assignment moved into or out of an if condition). Unlike the permuter, it never adds dead code, so a result
+in a for, an assignment moved into or out of an if condition, OSRoundUp32B as a division). Unlike the permuter, it never adds dead code, so a result
 can be committed once its caveat is checked. It tries every single rewrite, then pairs of the most
 promising ones, then (if something improved) another round on top of the best.
 
@@ -107,6 +107,9 @@ KINDS = {
                         "regalloc-case-log-3.md: Assignment in a condition"),
     "byte_mask": ("`b = x >> n;` and `b = (x >> n) & 0xFF;` as each other, one at a time and all at once",
                   "regalloc-case-log-2.md: `(c >> 16) & 0xFF` vs `c >> 16` into a `u8`"),
+    "round_div": ("`OSRoundUp32B(x)` becomes `(x + 31) / 32 * 32` (a `srwi`/`slwi` pair before colouring, "
+                  "one node more on the chain), one at a time and all at once",
+                  "scheduling-spellings.md: A chain one node short before colouring"),
 }
 
 # Higher is more likely to be what a developer wrote; shown so the reader weighs equal scores.
@@ -116,7 +119,7 @@ PLAUSIBILITY = {
     "incdec": "high", "int_type": "medium", "swap_stmts": "medium", "pad_remove": "high",
     "inline_local": "medium", "reread": "medium", "if_flip": "medium", "sum_stmt": "medium",
     "for_chain_init": "medium", "for_chain_split": "high", "assign_in_cond": "low", "assign_out_cond": "high",
-    "byte_mask": "high",
+    "byte_mask": "high", "round_div": "medium",
 }
 
 # Kinds that often match by moving a value into the variable's register in a spelling a person would not
@@ -697,6 +700,39 @@ def gen_byte_mask(fname, lines, ll):
                 {fname: replace_ranges(lines, es)}
 
 
+def gen_round_div(fname, lines, ll):
+    # `OSRoundUp32B(x)` as `(x + 31) / 32 * 32`: the same `clrrwi` in the end, but a shift pair until the
+    # peephole merges it, so the scheduler before colouring sees a chain one longer
+    # (InitReplayCameraShotsMaybe_800253d4)
+    edits = []
+    for l in ll:
+        if l.kind != "stmt" or len(l.raw) != 1 or "OSRoundUp32B(" not in l.raw[0]:
+            continue
+        raw = l.raw[0]
+        out, pos = [], 0
+        while True:
+            i = raw.find("OSRoundUp32B(", pos)
+            if i < 0:
+                break
+            j, depth = i + len("OSRoundUp32B("), 1
+            while j < len(raw) and depth:
+                depth += {"(": 1, ")": -1}.get(raw[j], 0)
+                j += 1
+            if depth:
+                break
+            arg = raw[i + len("OSRoundUp32B("):j - 1].strip()
+            out.append(raw[pos:i] + "((%s + 31) / 32 * 32)" % arg)
+            pos = j
+        if not out:
+            continue
+        new = "".join(out) + raw[pos:]
+        edit = (l.a, l.b, [new])
+        edits.append(edit)
+        yield "round_div", "`OSRoundUp32B` as `/ 32 * 32` in `%s`" % short(l.code, 40),             "only the same where the operand is unsigned (a signed division by 32 is not a shift)",             {fname: replace_ranges(lines, [edit])}
+    if len(edits) > 1:
+        yield "round_div", "every `OSRoundUp32B` (%d) as `/ 32 * 32`" % len(edits),             "only the same where the operands are unsigned", {fname: replace_ranges(lines, edits)}
+
+
 def gen_int_type(fname, lines, ll):
     for l in ll:
         d = l.decl
@@ -1110,7 +1146,7 @@ GENERATORS = [
     ("int_type", gen_int_type), ("swap_stmts", gen_swap), ("pad_remove", gen_pad),
     ("inline_local", gen_inline_local), ("reread", gen_reread), ("if_flip", gen_if_flip),
     ("sum_stmt", gen_sum_stmt), ("for_chain_init", gen_for_chain), ("assign_in_cond", gen_assign_cond),
-    ("byte_mask", gen_byte_mask),
+    ("byte_mask", gen_byte_mask), ("round_div", gen_round_div),
 ]
 
 

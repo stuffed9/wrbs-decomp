@@ -1480,6 +1480,9 @@ void DrawTexturedPanelWithOverlayMaybe_800d5574(s32 x, s32 y, s32 width, s32 hei
 // less in this block), not the order of a tie. DrawSaveSlotPanel has the same lerp code and it matches.
 // Not only registers: the original keeps one copy more (the loop pointer), and that pick still leaves 19 wrong lines.
 // No-op `(u8)(s32)`/`(s16)(s32)` probes on each lerp operand and on pulse (extra nodes before colouring) don't help.
+// The scheduler orders accesses to a local struct per object, not per field, so the .g load could go first only if
+// generated before the .r store or from another object: per-channel locals, a lerp helper (s32 or u8 operands) and
+// a separate base colour are much worse (63 to 94 lines).
 void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {
     GXColor textColor = { 0xFF, 0xFF, 0xFF, 0xFF };
     GXColor highlight0 = { 0xFF, 0xDC, 0x00, 0xFF };

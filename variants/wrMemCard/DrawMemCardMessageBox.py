@@ -117,7 +117,50 @@ VARIANTS = {'swap all': [('    highlight0.r = ((10 - pulse) * highlight0.r + pul
  'r u8 h1': [('    highlight0.r = ((10 - pulse) * highlight0.r + pulse * highlight1.r) / 10;',
               '    highlight0.r = ((10 - pulse) * highlight0.r + pulse * (u8)(s32)highlight1.r) / 10;')],
  'pulse s16': [('    pulse = ABS(MemCardHighlightPulse);', '    pulse = (s16)(s32)ABS(MemCardHighlightPulse);')],
- 'pulse s16b': [('    pulse = ABS(MemCardHighlightPulse);', '    pulse = ABS((s16)(s32)MemCardHighlightPulse);')]}
+ 'pulse s16b': [('    pulse = ABS(MemCardHighlightPulse);', '    pulse = ABS((s16)(s32)MemCardHighlightPulse);')],
+ 'helper s32': [('void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {',
+                 'static inline s32 LerpColorChannel(s32 from, s32 to, s32 t) {\n'
+                 '    return ((10 - t) * from + t * to) / 10;\n'
+                 '}\n'
+                 '\n'
+                 'void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {'),
+                ('    highlight0.r = ((10 - pulse) * highlight0.r + pulse * highlight1.r) / 10;\n'
+                 '    highlight0.g = ((10 - pulse) * highlight0.g + pulse * highlight1.g) / 10;\n'
+                 '    highlight0.b = ((10 - pulse) * highlight0.b + pulse * highlight1.b) / 10;\n',
+                 '    highlight0.r = LerpColorChannel(highlight0.r, highlight1.r, pulse);\n'
+                 '    highlight0.g = LerpColorChannel(highlight0.g, highlight1.g, pulse);\n'
+                 '    highlight0.b = LerpColorChannel(highlight0.b, highlight1.b, pulse);\n')],
+ 'helper u8': [('void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {',
+                'static inline u8 LerpColorChannel(u8 from, u8 to, s32 t) {\n'
+                '    return ((10 - t) * from + t * to) / 10;\n'
+                '}\n'
+                '\n'
+                'void DrawMemCardMessageBox(s32* lines, s32 highlighted, s32 fadeAlpha) {'),
+               ('    highlight0.r = ((10 - pulse) * highlight0.r + pulse * highlight1.r) / 10;\n'
+                '    highlight0.g = ((10 - pulse) * highlight0.g + pulse * highlight1.g) / 10;\n'
+                '    highlight0.b = ((10 - pulse) * highlight0.b + pulse * highlight1.b) / 10;\n',
+                '    highlight0.r = LerpColorChannel(highlight0.r, highlight1.r, pulse);\n'
+                '    highlight0.g = LerpColorChannel(highlight0.g, highlight1.g, pulse);\n'
+                '    highlight0.b = LerpColorChannel(highlight0.b, highlight1.b, pulse);\n')],
+ 'rgb locals': [('    s32 pulse;\n', '    s32 pulse;\n    s32 r, g, b;\n'),
+                ('    highlight0.r = ((10 - pulse) * highlight0.r + pulse * highlight1.r) / 10;\n'
+                 '    highlight0.g = ((10 - pulse) * highlight0.g + pulse * highlight1.g) / 10;\n'
+                 '    highlight0.b = ((10 - pulse) * highlight0.b + pulse * highlight1.b) / 10;\n',
+                 '    r = ((10 - pulse) * highlight0.r + pulse * highlight1.r) / 10;\n'
+                 '    g = ((10 - pulse) * highlight0.g + pulse * highlight1.g) / 10;\n'
+                 '    b = ((10 - pulse) * highlight0.b + pulse * highlight1.b) / 10;\n'
+                 '    highlight0.r = r;\n'
+                 '    highlight0.g = g;\n'
+                 '    highlight0.b = b;\n')],
+ 'base color': [('    GXColor highlight0 = { 0xFF, 0xDC, 0x00, 0xFF };\n',
+                 '    GXColor highlight0;\n    GXColor base = { 0xFF, 0xDC, 0x00, 0xFF };\n'),
+                ('    highlight0.r = ((10 - pulse) * highlight0.r + pulse * highlight1.r) / 10;\n'
+                 '    highlight0.g = ((10 - pulse) * highlight0.g + pulse * highlight1.g) / 10;\n'
+                 '    highlight0.b = ((10 - pulse) * highlight0.b + pulse * highlight1.b) / 10;\n',
+                 '    highlight0.r = ((10 - pulse) * base.r + pulse * highlight1.r) / 10;\n'
+                 '    highlight0.g = ((10 - pulse) * base.g + pulse * highlight1.g) / 10;\n'
+                 '    highlight0.b = ((10 - pulse) * base.b + pulse * highlight1.b) / 10;\n'),
+                ('    highlight0.a = (highlight0.a * alpha) >> 8;\n', '    highlight0.a = (base.a * alpha) >> 8;\n')]}
 
 TRIED = {'swap all': "2026-12-04: 36/8 against the source's 24/4; seeded from an earlier agent's scratch file",
  'rev all': "2026-12-04: 30/4 against the source's 24/4; seeded from an earlier agent's scratch file",
@@ -166,4 +209,8 @@ TRIED = {'swap all': "2026-12-04: 36/8 against the source's 24/4; seeded from an
  'r u8 h0': "2026-12-04: 24/4 against the source's 24/4",
  'r u8 h1': "2026-12-04: 26/6 against the source's 24/4",
  'pulse s16': "2026-12-04: 34/5 against the source's 24/4",
- 'pulse s16b': "2026-12-04: 27/4 against the source's 24/4"}
+ 'pulse s16b': "2026-12-04: 27/4 against the source's 24/4",
+ 'helper s32': "2026-12-05: 63/43 against the source's 24/4",
+ 'helper u8': "2026-12-05: 63/44 against the source's 24/4",
+ 'rgb locals': "2026-12-05: 94/66 against the source's 24/4",
+ 'base color': "2026-12-05: 78/48 against the source's 24/4"}
