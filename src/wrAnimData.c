@@ -337,17 +337,22 @@ void BuildFallenPose(s32 playerId, PoseSlot* slot) {
 // the body follows the joint springs, whose velocities are damped first.
 // The right arm's squared length is in cx, a later web, which coalesces with the sum and the roots: a separate
 // lenSq16 local kept two fmr copies and a `b` (365 masked wrong lines to 246, 14 with registers masked to 12).
-// TODO: 246 wrong lines with symbols masked, 12 with registers masked too: the original has no fmr for fwd before
-// its clamp and for lenSq in the right leg (each a named local's first web, outside the coalesce window), keeps the
-// upDir.z load of the steering column for `up` across the pos.z store where ours loads it again (mwcc_whatif: the
-// store may alias), computes mx before `sx *= t` (a scheduler tie, fixed only by orders no one writes), and has anim
-// for the jet ski bones in r26 (as a temp numbered after the named locals; a block-scoped local didn't change it).
-// The right leg's lenSq as a later web (cx, cy, up, fwd, dx...) drops its copy but the second scheduling pass then
-// moves the reach loads after the sums (246 to 289, 12 to 16), and no order of the leg's statements fixes it.
+// The thighs are placed one axis at a time (scale, then store): with all three scaled first, the scheduler issued
+// `sx *= t` before mx (a tie that the original broke the other way; 246 masked wrong lines to 244, 12 to 10).
+// TODO: 244 wrong lines with symbols masked, 10 with registers masked too: the original has no fmr for fwd before
+// its clamp and for lenSq in the right leg, keeps the upDir.z load of the steering column for `up` across the pos.z
+// store where ours loads it again (mwcc_whatif: the store may alias), and has anim for the jet ski bones in r26 (as a
+// temp numbered after the named locals; a block-scoped local or an inline helper for the three calls didn't change it).
+// mwcc_whatif: the original didn't propagate fwd's and lenSq's expressions into their tests (each read once in its
+// block: reversing both gives 241 and 8), and it merged the copy from lenSq into the inlined sqrtf's argument
+// (237 and 5), as for a temp; a later web for either (cx, cz, t...) merges its copies but changes the schedule
+// (the steering block, 254/38; the right leg's reach loads move after the sums in the second scheduling, 289/16).
 // fwd's steering web in `t` gives 202 masked (registers only, the fmr stays): a lead, not kept.
 // Tried before: f32 hint locals for the IK calls (worse); lenSq for the first sum and for both arms; reach before
 // lenSq; `fwd` as a ternary or with the pos.z store moved; fwd and up both computed before the pos.z store (worse);
-// rewrite_search finds only fakematches that re-read expressions in place of dz, reach and lenSq16.
+// the pos.z store before dz (two upDir.z loads); the leg's sum written twice or as an inline LenSq; both legs in
+// lenSq (variants/ has them); rewrite_search finds only fakematches that re-read expressions in place of dz, reach
+// and lenSq16.
 void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     Vec toHip;
     AnimData* anim;
@@ -633,14 +638,14 @@ void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     sy = slot->bones[BONE_PELVIS].up.z * slot->bones[BONE_PELVIS].dir.x - slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.z;
     sz = slot->bones[BONE_PELVIS].up.x * slot->bones[BONE_PELVIS].dir.y - slot->bones[BONE_PELVIS].up.y * slot->bones[BONE_PELVIS].dir.x;
     t = DIMS.hipHalfWidth / sqrtf(sx * sx + sy * sy + sz * sz);
-    sx *= t;
-    sy *= t;
-    sz *= t;
     mx = slot->bones[BONE_PELVIS].pos.x + slot->bones[BONE_PELVIS].dir.x;
+    sx *= t;
     slot->bones[BONE_LEFT_THIGH].pos.x = mx + sx;
     my = slot->bones[BONE_PELVIS].pos.y + slot->bones[BONE_PELVIS].dir.y;
+    sy *= t;
     slot->bones[BONE_LEFT_THIGH].pos.y = my + sy;
     mz = slot->bones[BONE_PELVIS].pos.z + slot->bones[BONE_PELVIS].dir.z;
+    sz *= t;
     slot->bones[BONE_LEFT_THIGH].pos.z = mz + sz;
     slot->bones[BONE_RIGHT_THIGH].pos.x = mx - sx;
     slot->bones[BONE_RIGHT_THIGH].pos.y = my - sy;

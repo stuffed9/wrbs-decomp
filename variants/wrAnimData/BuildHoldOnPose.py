@@ -221,7 +221,207 @@ VARIANTS = {'right leg t': [('    vz = jetSki->riderJoints[JOINT_RIGHT_ANKLE].ta
               '    }\n'
               '    vx = mx * jetSki->forwardDir.x;\n'
               '    vy = mx * jetSki->forwardDir.y;\n'
-              '    vz = mx * jetSki->forwardDir.z;\n')]}
+              '    vz = mx * jetSki->forwardDir.z;\n')],
+ 'steering store before d: z': [('    cz = jetSki->position.z + jetSki->upDir.z * '
+                                 'RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.z * '
+                                 'RiderRestOffsets[jetSki->character][3].x;\n'
+                                 '    dz = -4.0f * jetSki->upDir.z + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z + '
+                                 '0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.z) - cz;\n'
+                                 '    slot->bones[BONE_STEERING_COLUMN].pos.z = cz;\n',
+                                 '    cz = jetSki->position.z + jetSki->upDir.z * '
+                                 'RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.z * '
+                                 'RiderRestOffsets[jetSki->character][3].x;\n'
+                                 '    slot->bones[BONE_STEERING_COLUMN].pos.z = cz;\n'
+                                 '    dz = -4.0f * jetSki->upDir.z + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z + '
+                                 '0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.z) - cz;\n')],
+ 'steering store before d: xyz': [('    cx = jetSki->position.x + jetSki->upDir.x * '
+                                   'RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.x * '
+                                   'RiderRestOffsets[jetSki->character][3].x;\n'
+                                   '    dx = -4.0f * jetSki->upDir.x + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.x + '
+                                   '0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.x) - cx;\n'
+                                   '    slot->bones[BONE_STEERING_COLUMN].pos.x = cx;\n',
+                                   '    cx = jetSki->position.x + jetSki->upDir.x * '
+                                   'RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.x * '
+                                   'RiderRestOffsets[jetSki->character][3].x;\n'
+                                   '    slot->bones[BONE_STEERING_COLUMN].pos.x = cx;\n'
+                                   '    dx = -4.0f * jetSki->upDir.x + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.x + '
+                                   '0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.x) - cx;\n'),
+                                  ('    cy = jetSki->position.y + jetSki->upDir.y * '
+                                   'RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.y * '
+                                   'RiderRestOffsets[jetSki->character][3].x;\n'
+                                   '    dy = -4.0f * jetSki->upDir.y + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y + '
+                                   '0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.y) - cy;\n'
+                                   '    slot->bones[BONE_STEERING_COLUMN].pos.y = cy;\n',
+                                   '    cy = jetSki->position.y + jetSki->upDir.y * '
+                                   'RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.y * '
+                                   'RiderRestOffsets[jetSki->character][3].x;\n'
+                                   '    slot->bones[BONE_STEERING_COLUMN].pos.y = cy;\n'
+                                   '    dy = -4.0f * jetSki->upDir.y + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y + '
+                                   '0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.y) - cy;\n'),
+                                  ('    cz = jetSki->position.z + jetSki->upDir.z * '
+                                   'RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.z * '
+                                   'RiderRestOffsets[jetSki->character][3].x;\n'
+                                   '    dz = -4.0f * jetSki->upDir.z + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z + '
+                                   '0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.z) - cz;\n'
+                                   '    slot->bones[BONE_STEERING_COLUMN].pos.z = cz;\n',
+                                   '    cz = jetSki->position.z + jetSki->upDir.z * '
+                                   'RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.z * '
+                                   'RiderRestOffsets[jetSki->character][3].x;\n'
+                                   '    slot->bones[BONE_STEERING_COLUMN].pos.z = cz;\n'
+                                   '    dz = -4.0f * jetSki->upDir.z + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z + '
+                                   '0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.z) - cz;\n')],
+ 'steering store before d: yz': [('    cy = jetSki->position.y + jetSki->upDir.y * '
+                                  'RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.y * '
+                                  'RiderRestOffsets[jetSki->character][3].x;\n'
+                                  '    dy = -4.0f * jetSki->upDir.y + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y + '
+                                  '0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.y) - cy;\n'
+                                  '    slot->bones[BONE_STEERING_COLUMN].pos.y = cy;\n',
+                                  '    cy = jetSki->position.y + jetSki->upDir.y * '
+                                  'RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.y * '
+                                  'RiderRestOffsets[jetSki->character][3].x;\n'
+                                  '    slot->bones[BONE_STEERING_COLUMN].pos.y = cy;\n'
+                                  '    dy = -4.0f * jetSki->upDir.y + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.y + '
+                                  '0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.y) - cy;\n'),
+                                 ('    cz = jetSki->position.z + jetSki->upDir.z * '
+                                  'RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.z * '
+                                  'RiderRestOffsets[jetSki->character][3].x;\n'
+                                  '    dz = -4.0f * jetSki->upDir.z + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z + '
+                                  '0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.z) - cz;\n'
+                                  '    slot->bones[BONE_STEERING_COLUMN].pos.z = cz;\n',
+                                  '    cz = jetSki->position.z + jetSki->upDir.z * '
+                                  'RiderRestOffsets[jetSki->character][3].z + jetSki->forwardDir.z * '
+                                  'RiderRestOffsets[jetSki->character][3].x;\n'
+                                  '    slot->bones[BONE_STEERING_COLUMN].pos.z = cz;\n'
+                                  '    dz = -4.0f * jetSki->upDir.z + (jetSki->riderJoints[JOINT_HANDLEBAR].pos.z + '
+                                  '0.94f * jetSki->riderJoints[JOINT_HANDLEBAR].delta.z) - cz;\n')],
+ 'leg cx reach_first': [('    f32 lenSq;\n', ''),
+                        ('    lenSq = vx * vx + vy * vy + vz * vz;\n'
+                         '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                         '    if (lenSq > reach * reach) {\n'
+                         '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(lenSq);\n',
+                         '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                         '    cx = vx * vx + vy * vy + vz * vz;\n'
+                         '    if (cx > reach * reach) {\n'
+                         '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(cx);\n')],
+ 'leg t reach_first': [('    f32 lenSq;\n', ''),
+                       ('    lenSq = vx * vx + vy * vy + vz * vz;\n'
+                        '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                        '    if (lenSq > reach * reach) {\n'
+                        '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(lenSq);\n',
+                        '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                        '    t = vx * vx + vy * vy + vz * vz;\n'
+                        '    if (t > reach * reach) {\n'
+                        '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(t);\n')],
+ 'leg lenSq reach_first': [('    lenSq = vx * vx + vy * vy + vz * vz;\n'
+                            '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                            '    if (lenSq > reach * reach) {\n'
+                            '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(lenSq);\n',
+                            '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                            '    lenSq = vx * vx + vy * vy + vz * vz;\n'
+                            '    if (lenSq > reach * reach) {\n'
+                            '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(lenSq);\n')],
+ 'leg expr twice': [('    f32 lenSq;\n', ''),
+                    ('    lenSq = vx * vx + vy * vy + vz * vz;\n'
+                     '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                     '    if (lenSq > reach * reach) {\n'
+                     '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(lenSq);\n',
+                     '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                     '    if (vx * vx + vy * vy + vz * vz > reach * reach) {\n'
+                     '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(vx * vx + vy * vy + vz * '
+                     'vz);\n')],
+ 'leg expr twice, lenSq kept for sqrt': [('    lenSq = vx * vx + vy * vy + vz * vz;\n'
+                                          '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                                          '    if (lenSq > reach * reach) {\n'
+                                          '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(lenSq);\n',
+                                          '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                                          '    if ((lenSq = vx * vx + vy * vy + vz * vz) > reach * reach) {\n'
+                                          '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(lenSq);\n')],
+ 'leg LenSq inline': [('    f32 lenSq;\n', ''),
+                      ('void BuildHoldOnPose(s32 playerId',
+                       'static inline f32 LenSq(f32 x, f32 y, f32 z) {\n'
+                       '    return x * x + y * y + z * z;\n'
+                       '}\n'
+                       '\n'
+                       'void BuildHoldOnPose(s32 playerId'),
+                      ('    lenSq = vx * vx + vy * vy + vz * vz;\n'
+                       '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                       '    if (lenSq > reach * reach) {\n'
+                       '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(lenSq);\n',
+                       '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                       '    if (LenSq(vx, vy, vz) > reach * reach) {\n'
+                       '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(LenSq(vx, vy, vz));\n')],
+ 'both legs lenSq': [('    t = vx * vx + vy * vy + vz * vz;\n'
+                      '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                      '    if (t > reach * reach) {\n'
+                      '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(t);\n',
+                      '    lenSq = vx * vx + vy * vy + vz * vz;\n'
+                      '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                      '    if (lenSq > reach * reach) {\n'
+                      '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(lenSq);\n')],
+ 'jet ski bones helper anim param': [('void BuildHoldOnPose(s32 playerId',
+                                      'static inline void PlaceJetSkiBones(JetSki* jetSki, PoseSlot* slot, AnimData* '
+                                      'anim) {\n'
+                                      '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_JETSKI]->frames, '
+                                      '&slot->bones[BONE_JETSKI]);\n'
+                                      '    JetSkiLocalToWorldForAnimation(jetSki, '
+                                      'anim->tracks[BONE_STEERING_COLUMN]->frames, '
+                                      '&slot->bones[BONE_STEERING_COLUMN]);\n'
+                                      '    JetSkiLocalToWorldForAnimation(jetSki, '
+                                      'anim->tracks[BONE_HANDLEBAR]->frames, &slot->bones[BONE_HANDLEBAR]);\n'
+                                      '}\n'
+                                      '\n'
+                                      'void BuildHoldOnPose(s32 playerId'),
+                                     ('    anim = RiderAnimSets[skeleton][1];\n'
+                                      '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_JETSKI]->frames, '
+                                      '&slot->bones[BONE_JETSKI]);\n'
+                                      '    JetSkiLocalToWorldForAnimation(jetSki, '
+                                      'anim->tracks[BONE_STEERING_COLUMN]->frames, '
+                                      '&slot->bones[BONE_STEERING_COLUMN]);\n'
+                                      '    JetSkiLocalToWorldForAnimation(jetSki, '
+                                      'anim->tracks[BONE_HANDLEBAR]->frames, &slot->bones[BONE_HANDLEBAR]);\n',
+                                      '    PlaceJetSkiBones(jetSki, slot, RiderAnimSets[skeleton][1]);\n')],
+ 'jet ski bones helper skeleton param': [('void BuildHoldOnPose(s32 playerId',
+                                          'static inline void PlaceJetSkiBones(JetSki* jetSki, PoseSlot* slot, s32 '
+                                          'skeleton) {\n'
+                                          '    AnimData* anim = RiderAnimSets[skeleton][1];\n'
+                                          '\n'
+                                          '    JetSkiLocalToWorldForAnimation(jetSki, '
+                                          'anim->tracks[BONE_JETSKI]->frames, &slot->bones[BONE_JETSKI]);\n'
+                                          '    JetSkiLocalToWorldForAnimation(jetSki, '
+                                          'anim->tracks[BONE_STEERING_COLUMN]->frames, '
+                                          '&slot->bones[BONE_STEERING_COLUMN]);\n'
+                                          '    JetSkiLocalToWorldForAnimation(jetSki, '
+                                          'anim->tracks[BONE_HANDLEBAR]->frames, &slot->bones[BONE_HANDLEBAR]);\n'
+                                          '}\n'
+                                          '\n'
+                                          'void BuildHoldOnPose(s32 playerId'),
+                                         ('    anim = RiderAnimSets[skeleton][1];\n'
+                                          '    JetSkiLocalToWorldForAnimation(jetSki, '
+                                          'anim->tracks[BONE_JETSKI]->frames, &slot->bones[BONE_JETSKI]);\n'
+                                          '    JetSkiLocalToWorldForAnimation(jetSki, '
+                                          'anim->tracks[BONE_STEERING_COLUMN]->frames, '
+                                          '&slot->bones[BONE_STEERING_COLUMN]);\n'
+                                          '    JetSkiLocalToWorldForAnimation(jetSki, '
+                                          'anim->tracks[BONE_HANDLEBAR]->frames, &slot->bones[BONE_HANDLEBAR]);\n',
+                                          '    PlaceJetSkiBones(jetSki, slot, skeleton);\n')],
+ 'anim [0] first, inline [1]': [('    anim = RiderAnimSets[skeleton][1];\n'
+                                 '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_JETSKI]->frames, '
+                                 '&slot->bones[BONE_JETSKI]);\n'
+                                 '    JetSkiLocalToWorldForAnimation(jetSki, '
+                                 'anim->tracks[BONE_STEERING_COLUMN]->frames, &slot->bones[BONE_STEERING_COLUMN]);\n'
+                                 '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_HANDLEBAR]->frames, '
+                                 '&slot->bones[BONE_HANDLEBAR]);\n'
+                                 '    anim = RiderAnimSets[skeleton][0];\n',
+                                 '    anim = RiderAnimSets[skeleton][0];\n'
+                                 '    JetSkiLocalToWorldForAnimation(jetSki, '
+                                 'RiderAnimSets[skeleton][1]->tracks[BONE_JETSKI]->frames, '
+                                 '&slot->bones[BONE_JETSKI]);\n'
+                                 '    JetSkiLocalToWorldForAnimation(jetSki, '
+                                 'RiderAnimSets[skeleton][1]->tracks[BONE_STEERING_COLUMN]->frames, '
+                                 '&slot->bones[BONE_STEERING_COLUMN]);\n'
+                                 '    JetSkiLocalToWorldForAnimation(jetSki, '
+                                 'RiderAnimSets[skeleton][1]->tracks[BONE_HANDLEBAR]->frames, '
+                                 '&slot->bones[BONE_HANDLEBAR]);\n')]}
 
 TRIED = {'right leg t': "2026-12-04: 296/23 against the source's 246/12; seeded from an earlier agent's scratch file",
  'fwd ternary': "2026-12-04: 320/203 against the source's 246/12; seeded from an earlier agent's scratch file",
@@ -249,4 +449,17 @@ TRIED = {'right leg t': "2026-12-04: 296/23 against the source's 246/12; seeded 
  'fwd->lenSq': "2026-12-04: 289/16 against the source's 246/12; seeded from an earlier agent's scratch file",
  'fwd->reach': "2026-12-04: 246/12 against the source's 246/12; seeded from an earlier agent's scratch file",
  'fwd->sx': "2026-12-04: 246/12 against the source's 246/12; seeded from an earlier agent's scratch file",
- 'fwd->mx': "2026-12-04: 248/12 against the source's 246/12; seeded from an earlier agent's scratch file"}
+ 'fwd->mx': "2026-12-04: 248/12 against the source's 246/12; seeded from an earlier agent's scratch file",
+ 'steering store before d: z': "2026-12-05: 234/33 against the source's 244/10",
+ 'steering store before d: xyz': "2026-12-05: 244/82 against the source's 244/10",
+ 'steering store before d: yz': "2026-12-05: 232/44 against the source's 244/10",
+ 'leg cx reach_first': "2026-12-05: 293/11 against the source's 244/10",
+ 'leg t reach_first': "2026-12-05: 293/11 against the source's 244/10",
+ 'leg lenSq reach_first': "2026-12-05: 259/17 against the source's 244/10",
+ 'leg expr twice': "2026-12-05: 247/11 against the source's 244/10",
+ 'leg expr twice, lenSq kept for sqrt': "2026-12-05: 254/16 against the source's 244/10",
+ 'leg LenSq inline': "2026-12-05: 298/61 against the source's 244/10",
+ 'both legs lenSq': "2026-12-05: 257/125 against the source's 244/10",
+ 'jet ski bones helper anim param': "2026-12-05: 244/10 against the source's 244/10",
+ 'jet ski bones helper skeleton param': "2026-12-05: 244/10 against the source's 244/10",
+ 'anim [0] first, inline [1]': "2026-12-05: 252/25 against the source's 244/10"}
