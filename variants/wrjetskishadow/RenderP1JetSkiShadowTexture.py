@@ -613,7 +613,33 @@ VARIANTS = {'count_ternary': [('    if (JetSkis[0].dolphinMode == 1) {\n'
                                                                       '    for (count = first; count < 20; count++) {\n'
                                                                       '        '
                                                                       'GXLoadPosMtxImm(Player1JetSkiReflectionPartMtxs[count], '
-                                                                      'GXPosMtxIds[count % 10]);')]}
+                                                                      'GXPosMtxIds[count % 10]);')],
+ 'scene split': [('    scene = CurScenePtr = JetSkis[0].qvStructs[3].scenePtr;\n',
+                  '    scene = JetSkis[0].qvStructs[3].scenePtr;\n    CurScenePtr = scene;\n')],
+ 'scene from global': [('    scene = CurScenePtr = JetSkis[0].qvStructs[3].scenePtr;\n',
+                        '    CurScenePtr = JetSkis[0].qvStructs[3].scenePtr;\n    scene = CurScenePtr;\n')],
+ 'scene rev assign': [('    scene = CurScenePtr = JetSkis[0].qvStructs[3].scenePtr;\n',
+                       '    CurScenePtr = scene = JetSkis[0].qvStructs[3].scenePtr;\n')],
+ 'color late init': [('    GXColor color = { 255, 255, 255, 64 };\n', '    GXColor color;\n'),
+                     ('    color.a = CurWeatherParams->jetSkiReflectionAlpha;\n',
+                      '    color.r = color.g = color.b = 255;\n'
+                      '    color.a = CurWeatherParams->jetSkiReflectionAlpha;\n')],
+ 'lastj': [('        for (i = 0; i < obj->numSubMeshes; i++) {\n'
+            '            SetSubMeshVtxDescFmtAndArrays(obj, i);\n'
+            '            SetMaterialTextures(obj->subMeshes[i].materialIdx, 0);\n'
+            '            if (JetSkiLodPerWindow[0][0] % 4 != 2) {\n'
+            '                LoadWaterClipTexMtxs(sJetSkiViewPosMtx[first]);\n'
+            '                AddWaterClipTevStages(1, 1, 1);\n'
+            '            }\n'
+            '            GXCallDisplayList(obj->subMeshes[i].dl->data, obj->subMeshes[i].dl->size);',
+            '        for (j = 0; j < obj->numSubMeshes; j++) {\n'
+            '            SetSubMeshVtxDescFmtAndArrays(obj, j);\n'
+            '            SetMaterialTextures(obj->subMeshes[j].materialIdx, 0);\n'
+            '            if (JetSkiLodPerWindow[0][0] % 4 != 2) {\n'
+            '                LoadWaterClipTexMtxs(sJetSkiViewPosMtx[first]);\n'
+            '                AddWaterClipTevStages(1, 1, 1);\n'
+            '            }\n'
+            '            GXCallDisplayList(obj->subMeshes[j].dl->data, obj->subMeshes[j].dl->size);')]}
 
 TRIED = {'count_ternary': "2026-12-04: 26/0 against the source's 10/0; seeded from an earlier agent's scratch file",
  'count_u16': "2026-12-04: 27/1 against the source's 10/0; seeded from an earlier agent's scratch file",
@@ -648,4 +674,9 @@ TRIED = {'count_ternary': "2026-12-04: 26/0 against the source's 10/0; seeded fr
  'count in i, j inner': "2026-12-04: 26/0 against the source's 10/0",
  'count in i, j inner, mtx loop j': "2026-12-04: 19/0 against the source's 10/0",
  'mtx loop uses count': "2026-12-04: 28/0 against the source's 10/0",
- 'inner loop4 uses count? no; mtx loop count + count in i j inner': "2026-12-04: 19/0 against the source's 10/0"}
+ 'inner loop4 uses count? no; mtx loop count + count in i j inner': "2026-12-04: 19/0 against the source's 10/0",
+ 'scene split': "2026-12-05: 78/0 against the source's 10/0",
+ 'scene from global': "2026-12-05: 92/1 against the source's 10/0",
+ 'scene rev assign': "2026-12-05: 91/0 against the source's 10/0",
+ 'color late init': "2026-12-05: 46/11 against the source's 10/0",
+ 'lastj': "2026-12-05: 14/0 against the source's 10/0"}

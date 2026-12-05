@@ -97,6 +97,8 @@ void FreeJetSkiShadow(void) {
 // (10 to 24 in the last loop alone, 95 in both), count kept in i with j as the last inner counter, the matrix loop
 // counting in j or in count (19 to 28), and 15 more minutes of permuter. mwcc_explain's annealing with link edits
 // (seed 7) needs the counter numbered just after obj and also live beside the second loop's outer counter.
+// Also tried: j as the last inner counter with all 720 orders of the six locals, `scene` and CurScenePtr
+// assigned in other orders or statements, color's r/g/b set late (all 10 or worse); rewrite_search again (nothing).
 void RenderP1JetSkiShadowTexture(void) {
     Mtx mv;
     Mtx44 proj;
