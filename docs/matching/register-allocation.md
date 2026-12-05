@@ -35,6 +35,11 @@ From `CodeGen.c`, `Coloring.c`, `InterferenceGraph.c` and `ValueNumbering.c` in 
   The spill cost counts each use twice and each definition once, times the block's execution weight (`SpillCode_ComputeSpillCosts`).
   In a long function, values that live across calls are such nodes, and declaration order then does nothing.
   Seen here: in BuildFallenPose no order of the five declarations changed a register; part of the cause was a propagation (the `exprprop` note in [copies-and-coalescing.md](copies-and-coalescing.md)), and its `TODO` lists what was tried.
+- **A long-lived value (the pool base) in a lower callee-saved register than the original's `r31`, below loop-hoisted constants, can leave the simplify scans one pass too early: the original's value is the last node removed, so it is coloured first.**
+  The scans run in virtual-register order, so of the nodes left for the last scan, the highest-numbered goes last and is coloured first; the pool base is the first value that code generation creates, numbered below every hoisted constant, so only a degree still at K when its scan comes keeps it for one scan more.
+  The degree counts edges to nodes that coalesced into another (`SpillCode_MaterializeGraph`), and those are never removed, so each copy that merges beside the base raises its degree for good: a kept and merged copy, or a value read twice instead of shared, can be what the original has more of.
+  `mwcc_explain.py --replay "degree rN +K"` tests it, and `--section "INTERFERENCE r"` lists the nodes and the colouring order.
+  Seen here, not solved: UpdateRaceLogic's base had degree 25 where 29 keeps it (`degree +4` gives it `r31` and the three constants `r30`-`r28`); its `TODO` lists what was tried.
 - **When a class runs out of registers, the compiler spills and colours it again, with 11 GPR colours (14 FPR) in every round after the first** (`Coloring.c`, `Registers.c`).
   The simplifier gets `Registers_AvailableGPRs()`, the registers not yet claimed, and a round spills only after it has claimed every callee-saved one, so the later rounds count only `r0`, `r3`-`r12` (`f0`-`f13`); `SelectColors` still claims `r31` down to `r14` again.
   The new round's graph is the first one's plus the spill temporaries, numbered after every other value in instruction order; `mwcc_explain.py` replays every round and searches the last.

@@ -701,6 +701,15 @@ void UpdatePassiveTurboRecharge(void) {
 // RaceContexts[0].bestLapTimeMs at either read, or the character stored first, adds a load.
 // No effect: the lap time in a named local (`time = ctx->bestLapTimeMs;`, also in the condition), notificationsDone
 // in the stunt block or as `allDone`/`time` reused; worse: `records->timeMs > ctx->bestLapTimeMs`.
+// The pool base leaves the second simplify scan with degree 25 where 29 would keep it for a third scan and give
+// it r31 (mwcc_explain --replay "degree r228 +4"); coalesced nodes count in the degree, so the original likely has
+// about 4 more merged copies or doubled values beside it. mwcc_whatif: keeping the copies into the lap `records`
+// of cases 1 and 2 does what not sharing bestLapTimeMs does (202, registers only). Wrong apart from the base:
+// the `1` of RaceResultsFinalized in r5 (orig r0; one more neighbour fixes 15 registers), and the notification
+// loop's counter, which the original numbers below notificationsDone, itself below j (a later web of i can't be).
+// Tried 2026-12-05 (ledger): RaceResultsFinalized after ctx or last, the lap flags or weather/character swapped,
+// the flags first, the condition or store as RaceContexts[0] or lapRecords[CourseId], `rec` for the lap record,
+// the stunt case 0 pointer as `records`/`rec = &...[j]` (240, code changes).
 void UpdateRaceLogic(void) {
     OSTime startTime; // unused, needed for the stack frame size
     s16 i;
