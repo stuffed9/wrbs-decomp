@@ -626,6 +626,11 @@ void DrawJetSkiWakes(void) {
 // for the second pass: with `grow` moved too that gives 29 (6), /15 and /30 right but /10 after the two /40s.
 // So the original's body is probably two blocks with no call; a label, `goto`, `do {} while (0)`, an empty `if`,
 // an inline helper, a ternary or `if`/`else` didn't split it (variant ledger).
+// The loop's block list is built by a walk back from the latch that prepends each block (compute_loop_block_sets in
+// LoopDetection.c), so the `climb *=` block is always listed before the CLAMP block below it: in one pass /15
+// can't be hoisted before /10, so the original's /10 must have waited for a later pass.
+// The ledger pair after_t+gat + if_gt (46, 17) moves the `if` after the CLAMP, against the original's order
+// (its compare of speed with 10.0f comes before the `p->player` store), so it is not kept.
 // The screen box block has only registers left (`p->pos.z`, `halfH` and the projected `x`, swapped pairs); no
 // declaration or statement order of `halfW`, `x`, `halfH`, `y`, `half`, `scaleX` and `scaleY` changes them.
 // The three 4-byte slots under `corners`, `v` and `right` hold locals with no code: `scaleX` and `scaleY` (read
@@ -1126,6 +1131,9 @@ void DrawJetSkiSprayParticles(s8 opaque) {
 // nothing tells them from an if; the spread and alpha ternaries change the registers.
 // Tried before: a `Widen(spread, p, a, b)` inline per coordinate (9 lowering temps, worse registers), a
 // `WidenNozzleTriangle` inline (with `i` or a `JetSki*`).
+// p1.x, p0.x, p2.x is the order MWCC loads `p2.x + (p1.x - p0.x) - p0.x` in (inner subtraction first), as if the
+// first expression read verts itself; the nine widenings computed from verts into p0..p2 first, then added, are
+// worse (196).
 // The jet of a nozzle is a tube of NUM_NOZZLE_SEGMENTS triangles: each frame, every segment moves one step
 // back along the tube with its velocity, and a new segment starts at the nozzle.
 void UpdateJetSkiNozzleJet(void) {
