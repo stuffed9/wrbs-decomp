@@ -199,7 +199,33 @@ VARIANTS = {'col_after_vz': [('        v->z = patch->projCenterZ + vz * scale;\n
            '    z = patch->gridCenterZ - half;\n    startX = patch->gridCenterX - half;\n')],
  'pad4': [('PAD_STACK(8);', 'PAD_STACK(4);')],
  'pad16': [('PAD_STACK(8);', 'PAD_STACK(16);')],
- 'nopad': [('        PAD_STACK(8);\n\n', '')]}
+ 'nopad': [('        PAD_STACK(8);\n\n', '')],
+ 'x from start': [('        x = startX + (col << 6);\n', '        x = startX + (start << 6);\n')],
+ 'x before col': [('        col = start;\n        x = startX + (col << 6);\n',
+                   '        x = startX + (start << 6);\n        col = start;\n')],
+ 'verts first in row': [('        start = WavePatchRowSpans[row].start;\n',
+                         '        verts = &patch->vertsCur[row * patch->gridDim];\n'
+                         '        start = WavePatchRowSpans[row].start;\n'),
+                        ('        x = startX + (col << 6);\n        verts = &patch->vertsCur[row * patch->gridDim];\n',
+                         '        x = startX + (col << 6);\n')],
+ 'y store after x': [('        verts[col].y = 0.0f;\n        vx = x', '        vx = x'),
+                     ('        verts[col].z = patch->projCenterZ + vz * scale;\n        vx = verts',
+                      '        verts[col].z = patch->projCenterZ + vz * scale;\n'
+                      '        verts[col].y = 0.0f;\n'
+                      '        vx = verts')],
+ 'col start in loop init': [('        col = start;\n        x = startX + (col << 6);\n',
+                             '        x = startX + (start << 6);\n'),
+                            ('        verts[col].y = 0.0f;\n', '        verts[start].y = 0.0f;\n'),
+                            ('        verts[col].x = patch->projCenterX + vx * scale;\n'
+                             '        verts[col].z = patch->projCenterZ + vz * scale;\n'
+                             '        vx = verts[col].x;\n'
+                             '        vz = verts[col].z;\n',
+                             '        verts[start].x = patch->projCenterX + vx * scale;\n'
+                             '        verts[start].z = patch->projCenterZ + vz * scale;\n'
+                             '        vx = verts[start].x;\n'
+                             '        vz = verts[start].z;\n'),
+                            ('for (col++, x += 64; col < end; col++, x += 64) {',
+                             'for (col = start + 1, x += 64; col < end; col++, x += 64) {')]}
 
 TRIED = {'col_after_vz': "2026-12-04: 182/48 against the source's 180/46; seeded from an earlier agent's scratch file",
  'colx_after_vz': "2026-12-04: 180/51 against the source's 180/46; seeded from an earlier agent's scratch file",
@@ -219,7 +245,7 @@ TRIED = {'col_after_vz': "2026-12-04: 182/48 against the source's 180/46; seeded
  'no v in first': "2026-12-04: 170/36 against the source's 180/46; seeded from an earlier agent's scratch file",
  'verts plus': "2026-12-04: 180/46 against the source's 180/46; seeded from an earlier agent's scratch file",
  'v plus': "2026-12-04: 180/46 against the source's 180/46; seeded from an earlier agent's scratch file",
- 'x after verts': "2026-12-04: 180/46 against the source's 180/46; seeded from an earlier agent's scratch file",
+ 'x after verts': "2026-12-05: 158/36 against the source's 158/36",
  'verts first': "2026-12-04: 180/46 against the source's 180/46; seeded from an earlier agent's scratch file",
  'y after': "2026-12-04: 226/79 against the source's 180/46; seeded from an earlier agent's scratch file",
  'y between': "2026-12-04: 227/91 against the source's 180/46; seeded from an earlier agent's scratch file",
@@ -230,7 +256,7 @@ TRIED = {'col_after_vz': "2026-12-04: 182/48 against the source's 180/46; seeded
  'v from span': "2026-12-04: 180/46 against the source's 180/46; seeded from an earlier agent's scratch file",
  'col++ separate': "2026-12-04: 180/46 against the source's 180/46; seeded from an earlier agent's scratch file",
  'while loop': "2026-12-04: 180/46 against the source's 180/46; seeded from an earlier agent's scratch file",
- 'end-1 last': "2026-12-04: 212/48 against the source's 180/46; seeded from an earlier agent's scratch file",
+ 'end-1 last': "2026-12-05: 189/38 against the source's 158/36",
  'start var': "2026-12-04: 181/46 against the source's 180/46; seeded from an earlier agent's scratch file",
  'start var2': "2026-12-04: 181/46 against the source's 180/46; seeded from an earlier agent's scratch file",
  'dy before dz': "2026-12-04: 175/46 against the source's 180/46; seeded from an earlier agent's scratch file",
@@ -238,4 +264,9 @@ TRIED = {'col_after_vz': "2026-12-04: 182/48 against the source's 180/46; seeded
  'both': "2026-12-04: 177/50 against the source's 180/46; seeded from an earlier agent's scratch file",
  'pad4': "2026-12-04: 293/166 against the source's 180/46; seeded from an earlier agent's scratch file",
  'pad16': "2026-12-04: 307/166 against the source's 180/46; seeded from an earlier agent's scratch file",
- 'nopad': "2026-12-04: 290/180 against the source's 180/46; seeded from an earlier agent's scratch file"}
+ 'nopad': "2026-12-04: 290/180 against the source's 180/46; seeded from an earlier agent's scratch file",
+ 'x from start': "2026-12-05: 158/36 against the source's 158/36",
+ 'x before col': "2026-12-05: 158/36 against the source's 158/36",
+ 'verts first in row': "2026-12-05: 160/35 against the source's 158/36",
+ 'y store after x': "2026-12-05: 213/101 against the source's 158/36",
+ 'col start in loop init': "2026-12-05: 179/47 against the source's 158/36"}

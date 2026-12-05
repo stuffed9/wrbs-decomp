@@ -319,7 +319,24 @@ VARIANTS = {'deref_tmp': [('= tmp[i];', '= *(tmp + i);')],
  'ptr_width_first': [('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
                       '(width / 8)) * 4) * width) = tmp[i];',
                       '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + width * ((i % 32) / 8 + ((i / '
-                      '32) / (width / 8)) * 4)) = tmp[i];')]}
+                      '32) / (width / 8)) * 4)) = tmp[i];')],
+ 'src pointer walk': [('    s32 i;\n', '    s32 i;\n    u8* src;\n'),
+                      ('    for (i = 0; i < size; i++) {\n', '    src = tmp;\n    for (i = 0; i < size; i++) {\n'),
+                      ('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+                       '(width / 8)) * 4) * width) = tmp[i];\n',
+                       '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+                       '(width / 8)) * 4) * width) = *src++;\n')],
+ 'u32 width': [('    s32 width;\n', '    u32 width;\n')],
+ 'tiles local': [('    s32 i;\n', '    s32 i;\n    s32 tiles;\n'),
+                 ('    for (i = 0; i < size; i++) {\n', '    tiles = width / 8;\n    for (i = 0; i < size; i++) {\n'),
+                 ('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                  '8)) * 4) * width) = tmp[i];\n',
+                  '        *(data + (i % 32) % 8 + ((i / 32) % tiles) * 8 + ((i % 32) / 8 + ((i / 32) / tiles) * 4) * '
+                  'width) = tmp[i];\n')],
+ 'row distributed': [('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+                      '(width / 8)) * 4) * width) = tmp[i];\n',
+                      '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8) * width + ((i / '
+                      '32) / (width / 8)) * 4 * width) = tmp[i];\n')]}
 
 TRIED = {'deref_tmp': "2026-12-04: 327/4 against the source's 327/4; seeded from an earlier agent's scratch file",
  'size_gt_i': "2026-12-04: 327/4 against the source's 327/4; seeded from an earlier agent's scratch file",
@@ -395,4 +412,8 @@ TRIED = {'deref_tmp': "2026-12-04: 327/4 against the source's 327/4; seeded from
  'offset_helper': "2026-12-05: 310/239 against the source's 354/4",
  'ptr_ARB': "2026-12-05: 289/93 against the source's 354/4",
  'ptr_BAR': "2026-12-05: 327/4 against the source's 354/4",
- 'ptr_width_first': "2026-12-05: 354/4 against the source's 354/4"}
+ 'ptr_width_first': "2026-12-05: 354/4 against the source's 354/4",
+ 'src pointer walk': "2026-12-05: 423/127 against the source's 354/4",
+ 'u32 width': "2026-12-05: 354/18 against the source's 354/4",
+ 'tiles local': "2026-12-05: 347/19 against the source's 354/4",
+ 'row distributed': "2026-12-05: 413/92 against the source's 354/4"}

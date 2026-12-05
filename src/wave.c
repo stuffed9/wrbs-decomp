@@ -1579,7 +1579,8 @@ static inline void* WaveAlloc(u32 size) {
 // chained row span stores). The span loop counted with i, j, col or ring instead of row, and
 // `dz = half - 1 - row`, were worse.
 // A fabricated inline for the inner loop's body (WavePatch* and j) gave the same code, and one for the whole
-// j loop 103 lines (message still coloured early).
+// j loop 103 lines (message still coloured early). A WavePatch* local in the alloc loop or the vertex loop gave
+// the same code, in the loop of the current pointers 239.
 // The frame layout (sqrtf's y at 0x28 under rings, six 4-byte slots under it) needs the six inline result
 // temps of WaveAlloc and InvSqrtf; the 8 bytes above rings are unexplained.
 void WavePatchInit(s32 player, s32 numPatches) {
@@ -2090,11 +2091,13 @@ static void WavePatch_ComputeNormals(WavePatch* patch) {
 
 // Centers the wave patch on the sea in front of the camera, and lays its vertices on a disc that gets
 // sparser away from the center
-// TODO: 180 wrong lines, 46 with registers and symbols masked, all scheduling: the else branch's fneg, the setup
-// before the row loop (the original issues z's conversion of half before startX's, though the temps show that it
-// generated startX's first: a tie that it breaks the other way), the first vertex's loads, and z += 64 against
-// row++. mwcc_whatif: the original keeps the copy of the span's start into col (reversed, 48 to 29 lines with
-// registers masked), but no spelling tried keeps it (a start local, end - 1, a while loop, col++ apart).
+// TODO: 158 wrong lines, 36 with registers and symbols masked, all scheduling: the setup before the row loop
+// (the original issues z's conversion of half before startX's, though the temps show that it generated startX's
+// first: a tie that it breaks the other way), the first vertex's loads, and z += 64 against row++ (a tie:
+// mwcc_sched says the original generated z += 64 first, but `z += 64, row++` is worse, 159).
+// The start local, the first vertex written through verts[col] and dx, dy, dz in the else branch's order took
+// it from 180 to 158; x from start, verts set earlier or first in the row, x += 64 before col++, end - 1 for the
+// last vertex and y stored after x and z were the same or worse.
 // The prototype has no parameters because the caller passes an s16 (its extsh is in r4) that the definition
 // doesn't take: a register parameter would keep a frame slot, and the original has none.
 // The frame is the original's with two placeholders: 24 bytes of locals declared before fwd (Vec center and
@@ -2131,6 +2134,7 @@ static void BuildWavePatchGrid(WavePatch* patch) {
     s32 col;
     s32 x;
     s32 end;
+    s32 start;
     s32 z;
     Vec* v;
     s32 vz;
@@ -2182,8 +2186,8 @@ static void BuildWavePatchGrid(WavePatch* patch) {
             fwd.y = 0.0f;
             PSVECNormalize(&fwd, &fwd);
             dx = CurWavePatchCamera->camPos.x - centerX;
-            dz = CurWavePatchCamera->camPos.z - centerZ;
             dy = CurWavePatchCamera->camPos.y - CurrentWaterLevel;
+            dz = CurWavePatchCamera->camPos.z - centerZ;
             d = sqrtf(dx * dx + dy * dy + dz * dz);
             dist = d / 400.0f;
             dist *= 1.0f - 0.5f * blend;
@@ -2227,19 +2231,19 @@ static void BuildWavePatchGrid(WavePatch* patch) {
     patch->minX = patch->maxX = patch->projCenterX;
     patch->minZ = patch->maxZ = patch->projCenterZ;
     for (row = 0; row < patch->gridDim; row++, z += 64) {
-        col = WavePatchRowSpans[row].start;
-        end = WavePatchRowSpans[row].start + WavePatchRowSpans[row].width;
+        start = WavePatchRowSpans[row].start;
+        end = start + WavePatchRowSpans[row].width;
+        col = start;
         x = startX + (col << 6);
         verts = &patch->vertsCur[row * patch->gridDim];
-        v = &verts[col];
-        v->y = 0.0f;
+        verts[col].y = 0.0f;
         vx = x - patch->projCenterX;
         vz = z - patch->projCenterZ;
         scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);
-        v->x = patch->projCenterX + vx * scale;
-        v->z = patch->projCenterZ + vz * scale;
-        vx = v->x;
-        vz = v->z;
+        verts[col].x = patch->projCenterX + vx * scale;
+        verts[col].z = patch->projCenterZ + vz * scale;
+        vx = verts[col].x;
+        vz = verts[col].z;
         patch->minX = GROW_MIN(patch->minX, vx);
         patch->maxX = GROW_MAX(patch->maxX, vx);
         patch->minZ = GROW_MIN(patch->minZ, vz);
@@ -2649,7 +2653,8 @@ s32 PollAsyncTexPaletteLoadsMaybe_80011350(void) {
 // local for the row (cost 1) keeps it second, which gives every operand order of the original, but the local costs
 // a frame slot (+8) and leaves i and the tie as they are. No declaration order helps; locals for i / 32, i % 32, x
 // or width / 8, an inline helper (over 100 IR nodes, unrolled by the back end), *(tmp + i), size > i, ++i, a u8 local
-// for tmp[i], a void* tmp, a u16 width and data fetched before width were the same or worse.
+// for tmp[i], a void* tmp, a u16 width and data fetched before width were the same or worse, and so were a u32
+// width, a local for width / 8, width * row, the row term distributed and a src pointer walked with *src++.
 void WaveLinearizeTexData(GXTexObj* texObj) {
     s32 width;
     u8* tmp;
