@@ -455,6 +455,8 @@ static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) 
 // Also propagated (no type keeps b: only an s32 read in int arithmetic is retyped): s32/int/s16/u32 b, and s8/u8/
 // char b read as (s8)b, (char)b or (int)b. `header = b = frame[0]` keeps b and gives the lbz r0 shape, but every
 // register moves (52 masked, 45 at the best declaration order), and the dead b would be a fakematch.
+// A dead read keeps b too: `s8 b;` after header, `b = frame[0]; header = b; (void)b;` gives 5 wrong lines (the
+// left channel's load right, the right channel's still into header); the same for frame[1] gives 52.
 // Decodes size bytes (32-byte frames of 28 stereo sample pairs) and returns the number of samples
 int AdpDecodeStereo(AdpHistory* hist, u8* src, int size, s16* outL, s16* outR, u8 volume) {
     int off;

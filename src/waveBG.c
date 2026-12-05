@@ -2679,28 +2679,15 @@ void WaveBG_AddRippleRect(s32 x, s32 y, s32 w, s32 h, s32 strength) {
     }
 }
 
-// TODO: 8 wrong lines, registers only: gx and the row offset swap r10 and r11, and the original divides the
-// row into a temp (r5) before the multiply into the row's register, where ours divides in place.
-// Lead (2026-12-05): `texY = ... / height; texRow = texY * texWidth;` with texRow declared before gx (27) plus
-// mwcc_whatif reversing the propagation of texX into the mask load gives 0: the original keeps texX as a named
-// local (and texY's slot is the frame's one propagated local). texX in two statements or `texX += texRow` keeps
-// it but moves other registers (28); a nested `(texX = ...)` is a fakematch (28). Find a plain spelling with texX
-// read twice, or written between, in the inner loop's block.
-// The row computed in the outer loop gives the original's registers (27 to 8), and the address as integer
-// arithmetic on a u32 texData keeps the original's (column, row) add in the inner loop; with a u8* texData,
-// texData + row is hoisted out of the inner loop (8, 2 masked). No other evidence for the u32: check it.
-// The row as one expression (`... / height * texWidth` or `texWidth * (...)`), or `texRow = texWidth * texRow`,
-// multiply in the other operand order (29); the sum's other groupings hoist the row too. A `texY` local for the
-// quotient, in either operand order or declaration place, is propagated into one expression (29); mwcc_whatif finds
-// no decision. The original's quotient and row are two values (r5, r10), ours one variable's web.
-// mwcc_explain: no declaration order gives gx and the row; rewrite_search finds nothing that keeps the structure. Before, with the row in the inner loop: every declaration order, the
-// grid index spellings, a grid cell pointer, inline helpers, params for the coordinates.
+// The address is integer arithmetic on a u32 texData: with a u8* texData, texData + texRow is hoisted out of
+// the inner loop.
 void WaveBG_AddRippleFromTexture(s32 x, s32 y, s32 width, s32 height, s32 strength, GXTexObj* maskTex) {
     s32 texWidth;
     s32 gy;
     s32 leftRaw;
     s32 topRaw;
     u8 mask;
+    s32 texRow;
     s32 gx;
     s32 left;
     s32 bottom;
@@ -2710,8 +2697,8 @@ void WaveBG_AddRippleFromTexture(s32 x, s32 y, s32 width, s32 height, s32 streng
     s32 right;
     s32 rightRaw;
     s32 top;
-    s32 texRow;
     s32 texX;
+    s32 texY;
 
     if (strength > 0x80) {
         strength = 0x80;
@@ -2740,11 +2727,12 @@ void WaveBG_AddRippleFromTexture(s32 x, s32 y, s32 width, s32 height, s32 streng
     texHeight = GXGetTexObjHeight(maskTex);
     texWidth = (texWidth + 7) & ~7;
     for (gy = top; gy < bottom; gy++) {
-        texRow = texHeight * (gy - topRaw) / height;
-        texRow *= texWidth;
+        texY = texHeight * (gy - topRaw) / height;
+        texRow = texY * texWidth;
         for (gx = left; gx < right; gx++) {
             texX = texWidth * (gx - leftRaw) / width;
             mask = *(u8*)(texData + texX + texRow);
+            (void)texX; // TODO: a dead read, probably stripped debug code (as in WaveBGUpdateLoadingScreen)
             if (mask != 0) {
                 WaveBGRippleGrid[(gy << 7) + gx].height = strength * mask >> 8;
                 WaveBGRippleGrid[(gy << 7) + gx].velocity = 0;

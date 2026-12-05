@@ -596,7 +596,17 @@ VARIANTS = {'u8 frame, (s8) casts': [('    s8* frame;\n', '    u8* frame;\n'),
                               '    s16 pred = header >> 4;\n')],
  'chain header = b = frame[n]': [('    int header;\n', '    int header;\n    s8 b;\n'),
                                  ('            header = frame[0];\n', '            header = b = frame[0];\n'),
-                                 ('            header = frame[1];\n', '            header = b = frame[1];\n')]}
+                                 ('            header = frame[1];\n', '            header = b = frame[1];\n')],
+ 'b_a_after_buf28': [('    int header;\n', '    int header;\n    s8 b;\n'),
+                     ('            header = frame[0];\n',
+                      '            b = frame[0];\n            header = b;\n            (void)b;\n')],
+ 'b_a_end_buf28': [('    int header;\n', '    int header;\n    s8 b;\n'),
+                   ('            header = frame[0];\n', '            b = frame[0];\n            header = b;\n'),
+                   ('            header = frame[1];\n', '            (void)b;\n            header = frame[1];\n')],
+ 'b_a_after_buf24': [('    int header;\n', '    int header;\n    s8 b;\n'),
+                     ('            header = frame[0];\n',
+                      '            b = frame[0];\n            header = b;\n            (void)b;\n'),
+                     ('    s16 buf[28];', '    s16 buf[24];')]}
 
 TRIED = {'u8 frame, (s8) casts': "2026-12-04: 7/0 against the source's 7/0; seeded from an earlier agent's scratch file",
  '(s8) casts': "2026-12-04: 7/0 against the source's 7/0; seeded from an earlier agent's scratch file",
@@ -714,4 +724,7 @@ TRIED = {'u8 frame, (s8) casts': "2026-12-04: 7/0 against the source's 7/0; seed
  'b unsigned char (s16) frame None': "2026-12-05: 57/7 against the source's 7/0",
  'b unsigned char (s16) frame u8': "2026-12-05: 15/13 against the source's 7/0",
  's8 param helper assigns': "2026-12-05: 58/11 against the source's 7/0",
- 'chain header = b = frame[n]': "2026-12-05: 52/0 against the source's 7/0; fakematch"}
+ 'chain header = b = frame[n]': "2026-12-05: 52/0 against the source's 7/0; fakematch",
+ 'b_a_after_buf28': "2026-12-05: 5/0 against the source's 7/0",
+ 'b_a_end_buf28': "2026-12-05: 5/0 against the source's 7/0",
+ 'b_a_after_buf24': "2026-12-05: 10/5 against the source's 7/0"}
