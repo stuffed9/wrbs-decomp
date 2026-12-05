@@ -474,7 +474,7 @@ config.libs = [
             Object(NonMatching, "waveBG.c"),
             Object(NonMatching, "wrSound.c"),
             Object(Matching, "wrSongBank.c"),
-            Object(NonMatching, "wrSndArchive.c"),
+            Object(Matching, "wrSndArchive.c"),
             Object(Matching, "wrSoundQueue.c"),
             Object(Matching, "wrMusic.c"),
             Object(NonMatching, "wrAnimal.c"),
