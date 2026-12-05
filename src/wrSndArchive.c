@@ -137,7 +137,10 @@ void* LoadSndFile(char* name, u32* outSize, s32 useCurrHeap) {
 // assignment into a variable made after the locals. The inliner makes an argument temp only for a written or
 // address-taken parameter, or an argument that is an address-taken local. No change: mwcc_whatif (no reversal
 // closer), `const char*` in FindSndFileOffset, `char name[]`, `register`, a `(char*)` cast; the copy as a local
-// of FindSndFileOffset: 7 or 15.
+// of FindSndFileOffset: 7 or 15. The junk copy works because name's own copy then merges into r3 and the copy
+// into n, a body statement, comes after the entry copies; in LoadSndFile each copy waits for its stw, which hides
+// the order. Other compilers (GC/1.0, 1.1) don't change it. Same cause as loadBinScene and LeanRiderPoseBySlipMaybe
+// (docs/matching/regalloc-parameters.md).
 void* LoadSndFileAsync(char* name, u32* outSize, s32 useCurrHeap, DVDCallback callback, s32 prio) {
     u32 size;
     void* buf;

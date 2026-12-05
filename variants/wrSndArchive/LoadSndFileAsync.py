@@ -36,8 +36,11 @@ VARIANTS = {'array_param': [('void* LoadSndFileAsync(char* name, u32* outSize',
                '        }\n'
                '        return NULL;\n'
                '    }\n'
-               '    DVDReadAsyncPrio')]}
+               '    DVDReadAsyncPrio')],
+ 'junk_name_copy_last': [('    s32 offset;\n\n    offset = FindSndFileOffset(name, &size);',
+                          '    s32 offset;\n    char* n;\n\n    n = name;\n    offset = FindSndFileOffset(n, &size);')]}
 
 TRIED = {'array_param': "2026-12-04: 2/0 against the source's 2/0; seeded from an earlier agent's scratch file",
  'register_param': "2026-12-04: 2/0 against the source's 2/0; seeded from an earlier agent's scratch file",
- 'cast_arg': "2026-12-04: 2/0 against the source's 2/0; seeded from an earlier agent's scratch file"}
+ 'cast_arg': "2026-12-04: 2/0 against the source's 2/0; seeded from an earlier agent's scratch file",
+ 'junk_name_copy_last': "2026-12-05: 0/0 against the source's 2/0; fakematch"}

@@ -124,7 +124,68 @@ VARIANTS = {'temp_in_if': [('    FFTComplex temp;\n', ''),
                     '    *b = t;\n'
                     '}\n'
                     '\n'
-                    'void FFTStereo(FFTStereoSample* data, s32* table, s32 n) {\n')]}
+                    'void FFTStereo(FFTStereoSample* data, s32* table, s32 n) {\n')],
+ 'mul_re_temp': [('    f32 im = a->re * b->im + a->im * b->re;\n'
+                  '    a->re = a->re * b->re - a->im * b->im;\n'
+                  '    a->im = im;',
+                  '    f32 re = a->re * b->re - a->im * b->im;\n'
+                  '    a->im = a->re * b->im + a->im * b->re;\n'
+                  '    a->re = re;')],
+ 'mul_struct_temp': [('    f32 im = a->re * b->im + a->im * b->re;\n'
+                      '    a->re = a->re * b->re - a->im * b->im;\n'
+                      '    a->im = im;',
+                      '    FFTComplex t;\n'
+                      '    t.re = a->re * b->re - a->im * b->im;\n'
+                      '    t.im = a->re * b->im + a->im * b->re;\n'
+                      '    *a = t;')],
+ 'mul_struct_temp_im_first': [('    f32 im = a->re * b->im + a->im * b->re;\n'
+                               '    a->re = a->re * b->re - a->im * b->im;\n'
+                               '    a->im = im;',
+                               '    FFTComplex t;\n'
+                               '    t.im = a->re * b->im + a->im * b->re;\n'
+                               '    t.re = a->re * b->re - a->im * b->im;\n'
+                               '    *a = t;')],
+ 'mul_both_locals': [('    f32 im = a->re * b->im + a->im * b->re;\n'
+                      '    a->re = a->re * b->re - a->im * b->im;\n'
+                      '    a->im = im;',
+                      '    f32 re = a->re * b->re - a->im * b->im;\n'
+                      '    f32 im = a->re * b->im + a->im * b->re;\n'
+                      '    a->re = re;\n'
+                      '    a->im = im;')],
+ 'temp_as_w': [('        FFTComplex w;\n', ''),
+               ('        w.re = 1.0f;\n        w.im = 0.0f;', '        temp.re = 1.0f;\n        temp.im = 0.0f;'),
+               ('&data[j + le][c], w.re, w.im);', '&data[j + le][c], temp.re, temp.im);'),
+               ('FFTComplexMul(&w, &step);', 'FFTComplexMul(&temp, &step);')],
+ 'temp_as_step': [('        FFTComplex step;\n', ''),
+                  ('step.re = SinTable', 'temp.re = SinTable'),
+                  ('step.im = -SinTable', 'temp.im = -SinTable'),
+                  ('FFTComplexMul(&w, &step);', 'FFTComplexMul(&w, &temp);')],
+ 'angle_reuse': [('            FFTComplexMul(&w, &step);',
+                  '            angle = w.re * step.im + w.im * step.re;\n'
+                  '            w.re = w.re * step.re - w.im * step.im;\n'
+                  '            w.im = angle;')],
+ 'angle_reuse_re': [('            FFTComplexMul(&w, &step);',
+                     '            angle = w.re * step.re - w.im * step.im;\n'
+                     '            w.im = w.re * step.im + w.im * step.re;\n'
+                     '            w.re = angle;')],
+ 'bf_by_value': [('static void FFTButterfly(FFTComplex* a, FFTComplex* b, f32 wRe, f32 wIm) {\n'
+                  '    FFTComplex t;\n'
+                  '    t.re = wRe * b->re - wIm * b->im;\n'
+                  '    t.im = wRe * b->im + wIm * b->re;',
+                  'static void FFTButterfly(FFTComplex* a, FFTComplex* b, FFTComplex w) {\n'
+                  '    FFTComplex t;\n'
+                  '    t.re = w.re * b->re - w.im * b->im;\n'
+                  '    t.im = w.re * b->im + w.im * b->re;'),
+                 ('&data[j + le][c], w.re, w.im);', '&data[j + le][c], w);')],
+ 'bf_by_ptr': [('static void FFTButterfly(FFTComplex* a, FFTComplex* b, f32 wRe, f32 wIm) {\n'
+                '    FFTComplex t;\n'
+                '    t.re = wRe * b->re - wIm * b->im;\n'
+                '    t.im = wRe * b->im + wIm * b->re;',
+                'static void FFTButterfly(FFTComplex* a, FFTComplex* b, FFTComplex* w) {\n'
+                '    FFTComplex t;\n'
+                '    t.re = w->re * b->re - w->im * b->im;\n'
+                '    t.im = w->re * b->im + w->im * b->re;'),
+               ('&data[j + le][c], w.re, w.im);', '&data[j + le][c], &w);')]}
 
 TRIED = {'temp_in_if': "2026-12-04: 66/4 against the source's 66/4; seeded from an earlier agent's scratch file",
  'temp_last': "2026-12-04: 66/4 against the source's 66/4; seeded from an earlier agent's scratch file",
@@ -143,4 +204,14 @@ TRIED = {'temp_in_if': "2026-12-04: 66/4 against the source's 66/4; seeded from 
  'mul_temp3': "2026-12-04: 100/49 against the source's 66/4; seeded from an earlier agent's scratch file",
  'mul_temp4': "2026-12-04: 87/31 against the source's 66/4; seeded from an earlier agent's scratch file",
  'swap_inline': "2026-12-04: 99/19 against the source's 66/4; seeded from an earlier agent's scratch file",
- 'swap_inline_t': "2026-12-04: 99/19 against the source's 66/4; seeded from an earlier agent's scratch file"}
+ 'swap_inline_t': "2026-12-04: 99/19 against the source's 66/4; seeded from an earlier agent's scratch file",
+ 'mul_re_temp': "2026-12-05: 66/6 against the source's 66/4",
+ 'mul_struct_temp': "2026-12-05: 99/49 against the source's 66/4",
+ 'mul_struct_temp_im_first': "2026-12-05: 99/49 against the source's 66/4",
+ 'mul_both_locals': "2026-12-05: 78/20 against the source's 66/4",
+ 'temp_as_w': "2026-12-05: 99/49 against the source's 66/4",
+ 'temp_as_step': "2026-12-05: 119/38 against the source's 66/4",
+ 'angle_reuse': "2026-12-05: 79/21 against the source's 66/4",
+ 'angle_reuse_re': "2026-12-05: 79/23 against the source's 66/4",
+ 'bf_by_value': "2026-12-05: 114/53 against the source's 66/4",
+ 'bf_by_ptr': "2026-12-05: 78/20 against the source's 66/4"}

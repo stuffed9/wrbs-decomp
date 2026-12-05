@@ -192,6 +192,11 @@ static void FFTComplexMul(FFTComplex* a, FFTComplex* b) {
 // (which puts t at 0x1C but the frame 8 short) don't do it. Swap helpers inlined put their temps under FFTButterfly's
 // objects (inlines are laid out newest first), block-local temps per swap and w or step declared at the top change
 // nothing or worse, and the FFTComplexMul written in place with temp is worse (87 to 103).
+// The newest @ object gets the lowest number, so w.im just after toSinIdx is numbered like a later web, and w.re
+// above step.re like something made before the struct splits, such as FFTButterfly's wRe (an inline variable,
+// since a member read is not substituted). Tried with no gain: FFTComplexMul through a `re` local, both locals or
+// a struct temp, angle reused as its temp, temp reused as w or step, FFTButterfly taking w by value or pointer.
+// GC/1.0 and 1.1 compile it the same.
 void FFTStereo(FFTStereoSample* data, s32* table, s32 n) {
     FFTComplex temp;
     f32 toSinIdx = 4096.0f / (2.0f * Pi);

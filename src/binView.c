@@ -49,6 +49,11 @@ void SetFogTypeOnly(GXFogType type) {
 // The cause is the colouring order: the original colours size after the second loop's i and before scene, which
 // in simplify pass 2 (ascending numbers) needs size numbered between that i and the loop's induction pointer, as
 // a temp would be, or that i numbered between scene and size; a parameter and named locals can't be either.
+// Confirmed: `s32 size = bufSize;` declared first with the parameter renamed, and a fresh counter for the second
+// loop, give every register (18 to 1 wrong line; the copy alone or a later web as the counter: 18), but the
+// pointer's `li` is then not shared with the counter's (only a later web's `li` is). So the original's size is an
+// @ object made before i's later web: a later web of size would be (size is used first), but the parameter's
+// value reaches the return when filename is NULL, so it is one web. The copy is a fakematch (variants ledger).
 s32 loadBinScene(char* filename, Scene* scene, s32 size) {
     DVDFileInfo fileInfo;
     s32 length;
