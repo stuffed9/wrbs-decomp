@@ -593,6 +593,8 @@ void InitCourseOutBuoyArray(void) {
 // `(void)difficulty`, PAD_STACK between, an inline helper (worse), a dead array store (stays in the code), a comma.
 // Tried before: every declaration order, rewrite_search, the globals read in the switch (54 to 59), a row pointer,
 // 3 minutes of permuter, `type` at function scope, a for loop with `continue` (48, buoy first), an index loop (53).
+// A dead local read from either or both in the first block (in PAD_STACK(8)'s place, same frame) leaves 51: it
+// only delays the propagation to the second IR pass, and the original never propagates them.
 void AddCourseOutBuoys_ByDifficulty(void) {
     s16 difficulty = CourseDifficulty;
     s16 course = CourseId;

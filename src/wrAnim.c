@@ -706,6 +706,10 @@ void LowerTorsoWhenLegsOverstretchedMaybe(JetSki* jetSki) {
 // pointers to the foot's pos and dir (16) or dir alone (16), pos alone, reach as DIMS inline, slot->bones (all 6),
 // the test without dx/dy/dz (10), `0.0 <= dot` (31). mwcc_whatif: no reversed decision gets closer, so the CSE
 // temps' creation order is all that differs; rewrite_search finds nothing.
+// Cause: the original propagates dx into the test only in the IR's second pass, so the first pass's CSE makes x's
+// temp in dx's assignment, before the test. A dead read of dx in the block (`dead = dx;`, deleted by the first pass)
+// matches, as does the permuter's copy (copy propagation adds a read of dz); both are fakematches. Also no change:
+// an inline dot product (float or Vec* parameters, arguments substituted), `dx = toe->x; dx -= x;` (28).
 void PinLeftFootToPoseAtLowSpeedMaybe(JetSki* jetSki) {
     BoneFrame* bones;
     PoseSlot* slot;

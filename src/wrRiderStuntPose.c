@@ -567,6 +567,10 @@ s32 BuildBulletPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
 // by len in place, the operand orders of e and newEnd, interleaving the e/newEnd/mid/end statements, the if as
 // a block instead of the early return, nor any of the 1296 legal orders of the dx..newEnd.z statements
 // (try_variants --permute-block), nor len inlined, `dx * k`, `len * newDir.x`, or k in one statement.
+// e.y and e.z are propagated only in the IR's second pass (e is scalarized, and only its member at offset 0 reads
+// as a plain variable in the first), e.x in the first. In the match with `k * dx` for e.x alone, dx's CSE temp is
+// made where dx is propagated into newEnd.x, after dy's and dz's, and there is no e.x temp. Dead reads of dx, dy,
+// dz or e.x to delay a propagation by one pass change the frame and the code (48 lines or more).
 void BendLegForLeanMaybe(JetSki* jetSki, BoneFrame* root, BoneFrame* mid, BoneFrame* end, f32 bend, f32 t) {
     Vec newEnd;
     Vec toEnd;

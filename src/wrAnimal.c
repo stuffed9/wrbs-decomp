@@ -780,6 +780,7 @@ void RegisterAnimalOBBs(AnimalStruct* animal) {
 // Also tried, all 4 lines: an early return for the outer test, type in the inner block, `(s16)animal->type`,
 // the test reading animal->type with type assigned before it or first in the then-branch (s16 or s32); i
 // reused for the type is worse.
+// Confirmed: a dead read `dead = type;` after the assignment (a fakematch) matches too, by the same skip.
 void RegisterAnimalPrisms(AnimalStruct* animal) {
     AnimalPrism* dst;
     AnimalPrism* src;

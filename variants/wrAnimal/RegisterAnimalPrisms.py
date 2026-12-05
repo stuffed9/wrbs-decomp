@@ -64,7 +64,10 @@ VARIANTS = {'test reads field': [('        if (AnimalDefinitions[type].collision
                  '\n'
                  '    if (animal->collisionType == 5) {\n'
                  '        t = animal->type;\n'
-                 '        type = t;\n')]}
+                 '        type = t;\n')],
+ 'dead read type': [('    s16 i;\n\n    if (animal->collisionType == 5) {\n',
+                     '    s16 i;\n    s16 dead;\n\n    if (animal->collisionType == 5) {\n'),
+                    ('        type = animal->type;\n', '        type = animal->type;\n        dead = type;\n')]}
 
 TRIED = {'test reads field': "2026-12-04: 4/0 against the source's 4/0; seeded from an earlier agent's scratch file",
  'assign_in_index': "2026-12-04: 4/0 against the source's 4/0; seeded from an earlier agent's scratch file",
@@ -79,4 +82,5 @@ TRIED = {'test reads field': "2026-12-04: 4/0 against the source's 4/0; seeded f
  'u32_type': "2026-12-04: 4/0 against the source's 4/0; seeded from an earlier agent's scratch file",
  's8_type': "2026-12-04: 5/1 against the source's 4/0; seeded from an earlier agent's scratch file",
  'inline_getter': "2026-12-04: 0/0 against the source's 4/0; seeded from an earlier agent's scratch file",
- 'two_locals': "2026-12-04: 0/0 against the source's 4/0; seeded from an earlier agent's scratch file"}
+ 'two_locals': "2026-12-04: 0/0 against the source's 4/0; seeded from an earlier agent's scratch file",
+ 'dead read type': "2026-12-05: 0/0 against the source's 4/0; fakematch"}

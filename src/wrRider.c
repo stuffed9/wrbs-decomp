@@ -709,6 +709,7 @@ static void RaiseCrouchDip(JetSki* jetSki) {
 // m products and get coloured late). Moving the d block after m doesn't help (m is propagated into the `if`).
 // Also no change: locals or Vec* pointers for the column/joints, the dot product in a variable, swapped `if`
 // operands. m written inline in the `if` gives a 0x38 frame with 4 saves (the original's 0x40 once f27 is used).
+// A dead read of any of d, a, b, n or m before the `if` (to delay its propagation by one IR pass) gives 76 to 82.
 void SolveHandlebarPoleJointsMaybe(s32 playerId) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;

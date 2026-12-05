@@ -659,7 +659,66 @@ VARIANTS = {'no dx': [('    dx = toe->x - x;\n'
                       '    z = bones[BONE_LEFT_FOOT].pos.z + bones[BONE_LEFT_FOOT].dir.z * reach;\n'
                       '    toe->x = x;\n'
                       '    toe->y = y;\n'
-                      '    toe->z = z;\n')]}
+                      '    toe->z = z;\n')],
+ 'inline dot floats+vec': [('void PinLeftFootToPoseAtLowSpeedMaybe(JetSki* jetSki) {\n',
+                            'static inline f32 DotWithVec(f32 x, f32 y, f32 z, Vec* v) {\n'
+                            '    return x * v->x + y * v->y + z * v->z;\n'
+                            '}\n'
+                            '\n'
+                            'void PinLeftFootToPoseAtLowSpeedMaybe(JetSki* jetSki) {\n'),
+                           ('    if (dx * up->x + dy * up->y + dz * up->z >= 0.0) {\n',
+                            '    if (DotWithVec(dx, dy, dz, up) >= 0.0) {\n')],
+ 'inline dot vec+floats': [('void PinLeftFootToPoseAtLowSpeedMaybe(JetSki* jetSki) {\n',
+                            'static inline f32 DotWithVec(Vec* v, f32 x, f32 y, f32 z) {\n'
+                            '    return x * v->x + y * v->y + z * v->z;\n'
+                            '}\n'
+                            '\n'
+                            'void PinLeftFootToPoseAtLowSpeedMaybe(JetSki* jetSki) {\n'),
+                           ('    if (dx * up->x + dy * up->y + dz * up->z >= 0.0) {\n',
+                            '    if (DotWithVec(up, dx, dy, dz) >= 0.0) {\n')],
+ 'inline dot 6 floats': [('void PinLeftFootToPoseAtLowSpeedMaybe(JetSki* jetSki) {\n',
+                          'static inline f32 Dot3(f32 ax, f32 ay, f32 az, f32 bx, f32 by, f32 bz) {\n'
+                          '    return ax * bx + ay * by + az * bz;\n'
+                          '}\n'
+                          '\n'
+                          'void PinLeftFootToPoseAtLowSpeedMaybe(JetSki* jetSki) {\n'),
+                         ('    if (dx * up->x + dy * up->y + dz * up->z >= 0.0) {\n',
+                          '    if (Dot3(dx, dy, dz, up->x, up->y, up->z) >= 0.0) {\n')],
+ 'inline dot floats exprs': [('void PinLeftFootToPoseAtLowSpeedMaybe(JetSki* jetSki) {\n',
+                              'static inline f32 DotWithVec(f32 x, f32 y, f32 z, Vec* v) {\n'
+                              '    return x * v->x + y * v->y + z * v->z;\n'
+                              '}\n'
+                              '\n'
+                              'void PinLeftFootToPoseAtLowSpeedMaybe(JetSki* jetSki) {\n'),
+                             ('    if (dx * up->x + dy * up->y + dz * up->z >= 0.0) {\n',
+                              '    if (DotWithVec(toe->x - x, toe->y - y, toe->z - z, up) >= 0.0) {\n')],
+ 'compound each': [('    dx = toe->x - x;\n    dy = toe->y - y;\n    dz = toe->z - z;\n',
+                    '    dx = toe->x;\n'
+                    '    dx -= x;\n'
+                    '    dy = toe->y;\n'
+                    '    dy -= y;\n'
+                    '    dz = toe->z;\n'
+                    '    dz -= z;\n')],
+ 'neg compound': [('    dx = toe->x - x;\n    dy = toe->y - y;\n    dz = toe->z - z;\n',
+                   '    dx = -x;\n'
+                   '    dy = -y;\n'
+                   '    dz = -z;\n'
+                   '    dx += toe->x;\n'
+                   '    dy += toe->y;\n'
+                   '    dz += toe->z;\n')],
+ 'x then sub': [('    dx = toe->x - x;\n    dy = toe->y - y;\n    dz = toe->z - z;\n',
+                 '    dx = x;\n'
+                 '    dy = y;\n'
+                 '    dz = z;\n'
+                 '    dx = toe->x - dx;\n'
+                 '    dy = toe->y - dy;\n'
+                 '    dz = toe->z - dz;\n')],
+ 'dead mag': [('    s32 skeleton;\n', '    s32 skeleton;\n    f32 mag;\n'),
+              ('    if (dx * up->x + dy * up->y + dz * up->z >= 0.0) {\n',
+               '    mag = dx * dx + dy * dy + dz * dz;\n    if (dx * up->x + dy * up->y + dz * up->z >= 0.0) {\n')],
+ 'dead dx only': [('    s32 skeleton;\n', '    s32 skeleton;\n    f32 mag;\n'),
+                  ('    if (dx * up->x + dy * up->y + dz * up->z >= 0.0) {\n',
+                   '    mag = dx;\n    if (dx * up->x + dy * up->y + dz * up->z >= 0.0) {\n')]}
 
 TRIED = {'no dx': "2026-12-04: 10/2 against the source's 6/0; seeded from an earlier agent's scratch file",
  'reach inline': "2026-12-04: 6/0 against the source's 6/0; seeded from an earlier agent's scratch file",
@@ -830,4 +889,13 @@ TRIED = {'no dx': "2026-12-04: 10/2 against the source's 6/0; seeded from an ear
  'vec_d_first': "2026-12-04: 6/0 against the source's 6/0; seeded from an earlier agent's scratch file",
  'nod': "2026-12-04: 10/2 against the source's 6/0; seeded from an earlier agent's scratch file",
  'twice': "2026-12-04: 41/12 against the source's 6/0; seeded from an earlier agent's scratch file",
- 'twice_xyz_after': "2026-12-04: 22/8 against the source's 6/0; seeded from an earlier agent's scratch file"}
+ 'twice_xyz_after': "2026-12-04: 22/8 against the source's 6/0; seeded from an earlier agent's scratch file",
+ 'inline dot floats+vec': "2026-12-05: 6/0 against the source's 6/0",
+ 'inline dot vec+floats': "2026-12-05: 6/0 against the source's 6/0",
+ 'inline dot 6 floats': "2026-12-05: 6/0 against the source's 6/0",
+ 'inline dot floats exprs': "2026-12-05: 6/0 against the source's 6/0",
+ 'compound each': "2026-12-05: 28/7 against the source's 6/0",
+ 'neg compound': "2026-12-05: 28/13 against the source's 6/0",
+ 'x then sub': "2026-12-05: 6/0 against the source's 6/0",
+ 'dead mag': "2026-12-05: 0/0 against the source's 6/0; fakematch",
+ 'dead dx only': "2026-12-05: 0/0 against the source's 6/0; fakematch"}

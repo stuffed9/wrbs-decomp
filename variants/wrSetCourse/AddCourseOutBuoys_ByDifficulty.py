@@ -512,7 +512,86 @@ VARIANTS = {'locals for def, globals in loop': [('            if (difficulty < 1
                                                                                 '    buoy = '
                                                                                 '&CourseOutBuoys[NumCourseOutBuoys];\n'
                                                                                 '    reversed = '
-                                                                                'UnusedReverseDirectionFlagMaybe;\n')]}
+                                                                                'UnusedReverseDirectionFlagMaybe;\n')],
+ 'dead both s16 pad1': [('    s16 reversed = UnusedReverseDirectionFlagMaybe;\n\n    PAD_STACK(8);\n',
+                         '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                         '    s16 dead;\n'
+                         '\n'
+                         '    PAD_STACK(8);\n'
+                         '    dead = difficulty + course;\n')],
+ 'dead both s32 pad1': [('    s16 reversed = UnusedReverseDirectionFlagMaybe;\n\n    PAD_STACK(8);\n',
+                         '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                         '    s32 dead;\n'
+                         '\n'
+                         '    PAD_STACK(8);\n'
+                         '    dead = difficulty + course;\n')],
+ 'dead difficulty s16 pad1': [('    s16 reversed = UnusedReverseDirectionFlagMaybe;\n\n    PAD_STACK(8);\n',
+                               '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                               '    s16 dead;\n'
+                               '\n'
+                               '    PAD_STACK(8);\n'
+                               '    dead = difficulty;\n')],
+ 'dead difficulty s32 pad1': [('    s16 reversed = UnusedReverseDirectionFlagMaybe;\n\n    PAD_STACK(8);\n',
+                               '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                               '    s32 dead;\n'
+                               '\n'
+                               '    PAD_STACK(8);\n'
+                               '    dead = difficulty;\n')],
+ 'dead course s16 pad1': [('    s16 reversed = UnusedReverseDirectionFlagMaybe;\n\n    PAD_STACK(8);\n',
+                           '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                           '    s16 dead;\n'
+                           '\n'
+                           '    PAD_STACK(8);\n'
+                           '    dead = course;\n')],
+ 'dead course s32 pad1': [('    s16 reversed = UnusedReverseDirectionFlagMaybe;\n\n    PAD_STACK(8);\n',
+                           '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                           '    s32 dead;\n'
+                           '\n'
+                           '    PAD_STACK(8);\n'
+                           '    dead = course;\n')],
+ 'dead each s16 pad1': [('    s16 reversed = UnusedReverseDirectionFlagMaybe;\n\n    PAD_STACK(8);\n',
+                         '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                         '    s16 dead;\n'
+                         '\n'
+                         '    PAD_STACK(8);\n'
+                         '    dead = difficulty;\n'
+                         '    dead = course;\n')],
+ 'dead both s16 pad0': [('    s16 reversed = UnusedReverseDirectionFlagMaybe;\n\n    PAD_STACK(8);\n',
+                         '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                         '    s16 dead;\n'
+                         '\n'
+                         '    dead = difficulty + course;\n')],
+ 'dead both s32 pad0': [('    s16 reversed = UnusedReverseDirectionFlagMaybe;\n\n    PAD_STACK(8);\n',
+                         '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                         '    s32 dead;\n'
+                         '\n'
+                         '    dead = difficulty + course;\n')],
+ 'dead difficulty s16 pad0': [('    s16 reversed = UnusedReverseDirectionFlagMaybe;\n\n    PAD_STACK(8);\n',
+                               '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                               '    s16 dead;\n'
+                               '\n'
+                               '    dead = difficulty;\n')],
+ 'dead difficulty s32 pad0': [('    s16 reversed = UnusedReverseDirectionFlagMaybe;\n\n    PAD_STACK(8);\n',
+                               '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                               '    s32 dead;\n'
+                               '\n'
+                               '    dead = difficulty;\n')],
+ 'dead course s16 pad0': [('    s16 reversed = UnusedReverseDirectionFlagMaybe;\n\n    PAD_STACK(8);\n',
+                           '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                           '    s16 dead;\n'
+                           '\n'
+                           '    dead = course;\n')],
+ 'dead course s32 pad0': [('    s16 reversed = UnusedReverseDirectionFlagMaybe;\n\n    PAD_STACK(8);\n',
+                           '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                           '    s32 dead;\n'
+                           '\n'
+                           '    dead = course;\n')],
+ 'dead each s16 pad0': [('    s16 reversed = UnusedReverseDirectionFlagMaybe;\n\n    PAD_STACK(8);\n',
+                         '    s16 reversed = UnusedReverseDirectionFlagMaybe;\n'
+                         '    s16 dead;\n'
+                         '\n'
+                         '    dead = difficulty;\n'
+                         '    dead = course;\n')]}
 
 TRIED = {'locals for def, globals in loop': "2026-12-04: 56/16 against the source's 51/5; seeded from an earlier agent's "
                                     'scratch file',
@@ -550,4 +629,18 @@ TRIED = {'locals for def, globals in loop': "2026-12-04: 56/16 against the sourc
  'array store between': "2026-12-04: 56/16 against the source's 51/5",
  'array store between int': "2026-12-04: 56/16 against the source's 51/5",
  'nested assignments in the index, decl def buoy reversed difficulty course': "2026-12-04: 9/5 against the source's "
-                                                                              '51/5; fakematch'}
+                                                                              '51/5; fakematch',
+ 'dead both s16 pad1': "2026-12-05: 56/16 against the source's 51/5; fakematch",
+ 'dead both s32 pad1': "2026-12-05: 56/16 against the source's 51/5; fakematch",
+ 'dead difficulty s16 pad1': "2026-12-05: 56/16 against the source's 51/5; fakematch",
+ 'dead difficulty s32 pad1': "2026-12-05: 56/16 against the source's 51/5; fakematch",
+ 'dead course s16 pad1': "2026-12-05: 56/16 against the source's 51/5; fakematch",
+ 'dead course s32 pad1': "2026-12-05: 56/16 against the source's 51/5; fakematch",
+ 'dead each s16 pad1': "2026-12-05: 56/16 against the source's 51/5; fakematch",
+ 'dead both s16 pad0': "2026-12-05: 51/5 against the source's 51/5; fakematch",
+ 'dead both s32 pad0': "2026-12-05: 51/5 against the source's 51/5; fakematch",
+ 'dead difficulty s16 pad0': "2026-12-05: 51/5 against the source's 51/5; fakematch",
+ 'dead difficulty s32 pad0': "2026-12-05: 51/5 against the source's 51/5; fakematch",
+ 'dead course s16 pad0': "2026-12-05: 51/5 against the source's 51/5; fakematch",
+ 'dead course s32 pad0': "2026-12-05: 51/5 against the source's 51/5; fakematch",
+ 'dead each s16 pad0': "2026-12-05: 51/5 against the source's 51/5; fakematch"}
