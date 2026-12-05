@@ -321,6 +321,8 @@ Solved cases, from a reversal to the source (measured only; one line each, with 
 - `coalesce` of a loop counter's copy from a global's load, kept outside the window: the counter had counted an earlier loop, so it was a later web (GetWaveHeightAt_SingleZone, 5 to 0; [regalloc-case-log-2.md](regalloc-case-log-2.md), Loop counters).
 - `exprprop` of a local copied from a pointer's fields (`pos.x = v->x;`) into its one read in the block, with the other reads, in later blocks, kept on the local: the original read through the pointer at each use, `view.x = v->x - cam.x;` and `d.x = cam.x - v->x;`, and the IR CSE'd the loads (WavePatch_ComputeWaterReflectionTexCoords, 121 to 93, registers only).
 - `cse` of a global's mask (`WaveBGStateFlags & 0xFF00`) from an `if` into the `switch` after it, with the original computing it again: the original read the global into a local once, `flags = WaveBGStateFlags;`, and masked the local in both (WaveBGUpdateProgressiveScanPrompt, 4 to 0; [loads-stores-cse.md](loads-stores-cse.md), What MWCC keeps).
+- Several unrelated reversals (copy propagations, a CSE) that each match: they only renumbered the virtual registers, and the original had one float local fewer, `len = sqrtf(len);` reusing the sum's variable, which moved a stored float's number off the base's number that stops the peephole's `addi` sinking (BuildProgressGates, 3 to 0; [addressing.md](addressing.md)).
+  When unrelated reversals each match, look for a renumbering, not for a spelling of each.
 
 Not solved yet, from a reversal (one line each, with the function whose `TODO` has the details):
 

@@ -537,22 +537,6 @@ void BuildTrackBuoyArray(void) {
     BuildProgressGates();
 }
 
-// TODO: 3 lines left: the original stores `.x` and `.z` at 0xb10/0xb14 and only then makes `&ProgressGates[n]`
-// (`addi r7, r7, 0xb10`) for `.dirX`/`.dirZ`, where ours folds that `addi` into a `stfsu` on `.x`.
-// Tried: assigning `buoy` after the stores, `TrackBuoyArray[i]` for some of them, `j = 0` before the loop,
-// the stores in other orders, an `s16 n = NumProgressGates` index, a `ProgressGate* gate` for all four stores
-// (all at 0xb10..0xb1c displacements), for x/z only (reloads NumProgressGates) or for dirX/dirZ only (stfsu).
-// mwcc_whatif: the function matches when `buoy` is not copy propagated into the two dirX/dirZ lines of the inner
-// loop (each alone is enough): the original reads buoy there, not the loop's induction pointer. IroPropagate
-// propagates a copy unless something writes it in between or the read is in a deeper loop, and the `break` arm
-// is outside the inner loop. Also tried: `j = 4` or no `break` (in the loop, 76 to 97), buoy walked as a pointer
-// (33), buoy declared in the loop, TrackBuoyArray[i] in the inner lines, a `next` pointer (40). mwcc_sched: not a
-// scheduling difference. mwcc_whatif also matches with the second `dirZ` read of `lenSq` not CSE'd. Also tried:
-// rewrite_search (nothing), a `next` index (15), the `extras[j].buoyIdx < 0` test as a break in the body (19),
-// `ProgressGates[++NumProgressGates]`, dirX/dirZ stored before x/z, lenSq inlined into sqrtf or as `z*z + x*x`,
-// `len = sqrtf(lenSq); if (len > ...)`, `dirX = dirX / len`, a `ProgressGate* gate` in the arm for all its accesses
-// or only dirX/dirZ and lenSq, with or without the normalization (78-93). Three unrelated reversals each match, so the
-// difference is likely in the numbering that reaches the peephole's stfsu fold, not in the source of the arm.
 void BuildProgressGates(void) {
     ExtraProgressGate* extras;
     Buoy* buoy;
@@ -570,16 +554,16 @@ void BuildProgressGates(void) {
         for (j = 0; j < 4 && extras[j].buoyIdx >= 0; j++) {
             if (i == extras[j].buoyIdx) {
                 f32 len;
-                f32 lenSq;
 
                 NumProgressGates++;
                 ProgressGates[NumProgressGates].x = extras[j].x;
                 ProgressGates[NumProgressGates].z = extras[j].z;
                 ProgressGates[NumProgressGates].dirX = TrackBuoyArray[(i + 1) % NumBuoys].position.x - buoy->position.x;
                 ProgressGates[NumProgressGates].dirZ = TrackBuoyArray[(i + 1) % NumBuoys].position.z - buoy->position.z;
-                lenSq = ProgressGates[NumProgressGates].dirX * ProgressGates[NumProgressGates].dirX
-                            + ProgressGates[NumProgressGates].dirZ * ProgressGates[NumProgressGates].dirZ;
-                if ((len = sqrtf(lenSq)) > 0.001f) {
+                len = ProgressGates[NumProgressGates].dirX * ProgressGates[NumProgressGates].dirX
+                      + ProgressGates[NumProgressGates].dirZ * ProgressGates[NumProgressGates].dirZ;
+                len = sqrtf(len);
+                if (len > 0.001f) {
                     ProgressGates[NumProgressGates].dirX /= len;
                     ProgressGates[NumProgressGates].dirZ /= len;
                 }
