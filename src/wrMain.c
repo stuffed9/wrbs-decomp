@@ -153,8 +153,8 @@ Mtx CurViewMtx;
 #define TOTAL_TPL 7
 
 // TODO: in the RACE_STATE and REPLAY_STATE cases, the original reloads NextGameState after the
-// GameKind.numPlayers check, where ours keeps the switch's value in a register (8 lines; the other
-// ~52 wrong lines are dtk's missing relocations, see todo.md). Ours CSEs NextGameState in the IR
+// GameKind.numPlayers check, where ours keeps the switch's value in a register (8 lines, 4 with
+// registers masked; the other 2 are the name of the first .data object). Ours CSEs NextGameState in the IR
 // across the if/else join (mwcc_whatif names only these two CSEs). The original did CSE the straight
 // cases in the IR: with CSE off (a pragma) or a volatile NextGameState every case reloads it. The IR
 // CSE drops an expression only after a call or a store through a pointer (mark_dependent_exprs in
@@ -166,6 +166,10 @@ Mtx CurViewMtx;
 // (57 lines, 55 masked), so the original's IR saw a kill there; but every store in the case is a
 // direct sda21 store to a separate 4-byte .sbss object (symbols.txt), so no struct can share one with
 // NextGameState. GC/1.0, 1.1 and 1.2.5n compile it the same as 1.2.5.
+// A store to a struct member is charged to the struct (IroVars_GetOperandVarRecord), so even a struct
+// of the four pointers only kills expressions of that struct; one that also held NextGameState would
+// kill it in the straight cases too. Also tried: the Init store after the if, local update/draw
+// pointers chosen in the if. 1080 Avalanche's game loop is a different shape and doesn't help.
 void main(void) {
     BootInit();
     WaveRaceHWInit();
