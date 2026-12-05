@@ -206,6 +206,13 @@ static inline void GetHudDataPalette(TEXPalettePtr* pal, s32 index) {
 // returning the palette (all worse), GC/1.0, 1.1, 1.2.5n (same). With the local, mwcc_whatif's greedy schedule
 // reversals reach only 68/20, and the colouring has offset, sizes, pal and the walker in the second simplify
 // pass (degree 31-42), where the original's registers need them coloured after the loop temps.
+// Also tried (ledger): the inline returning the offset with HudDataFile added in the caller (not hoisted, 71/21),
+// a Sprite** parameter (pal is then computed after the loop, unlike the original's early `addi r10, r3, 0x60`),
+// the sizes local in the caller, a common tail or an inverted if, and loop-body spellings (sizes[1 + i],
+// (sizes + 1)[i], offset = offset + ..., s32 offset: identical code). The local assigned before strcpy leaves only
+// 2 lines with registers masked (HudDataFile is then loaded before the call, the original loads it after), but the
+// loop colouring is the same as ours: offset, pal and the walker still take r3-r5, so the colouring is the problem
+// on its own, not where the local lives.
 void LoadMenuSprite(Sprite** sprite, char* path, s32 hudIndex) {
     DVDChangeDir("Menus");
     if (*sprite != NULL) {
