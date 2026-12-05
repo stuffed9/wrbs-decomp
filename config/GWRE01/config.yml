@@ -11,6 +11,167 @@ splits: config/GWRE01/splits.txt
 block_relocations:
   - source: 0x80173DA0
     end: 0x802009C0
+# main() builds its game state table and finds its switch table (@59) from address
+# high halves that it spills to the stack and adds the low half to later; dtk only pairs
+# a lis with the next use of its register, so it leaves these as constants, which don't
+# move when the layout shifts. Found by build/scratchpad/shift_lis_scan.py.
+add_relocations:
+  - source: .text:0x80006740
+    type: ha
+    target: "DefaultStateDraw"
+  - source: .text:0x800068A8
+    type: l
+    target: "DefaultStateDraw"
+  - source: .text:0x80006748
+    type: ha
+    target: "DefaultStateEnd"
+  - source: .text:0x800068EC
+    type: l
+    target: "DefaultStateEnd"
+  - source: .text:0x80006754
+    type: ha
+    target: "OpeningStateInit"
+  - source: .text:0x80006908
+    type: l
+    target: "OpeningStateInit"
+  - source: .text:0x80006760
+    type: ha
+    target: "OpeningStateUpdate"
+  - source: .text:0x80006914
+    type: l
+    target: "OpeningStateUpdate"
+  - source: .text:0x8000676C
+    type: ha
+    target: "OpeningStateDraw"
+  - source: .text:0x80006920
+    type: l
+    target: "OpeningStateDraw"
+  - source: .text:0x80006778
+    type: ha
+    target: "OpeningStateEnd"
+  - source: .text:0x8000692C
+    type: l
+    target: "OpeningStateEnd"
+  - source: .text:0x80006784
+    type: ha
+    target: "GameKind"
+  - source: .text:0x8000693C
+    type: l
+    target: "GameKind"
+  - source: .text:0x80006790
+    type: ha
+    target: "DefaultStateUpdate"
+  - source: .text:0x80006948
+    type: l
+    target: "DefaultStateUpdate"
+  - source: .text:0x8000679C
+    type: ha
+    target: "RaceStateDraw"
+  - source: .text:0x80006954
+    type: l
+    target: "RaceStateDraw"
+  - source: .text:0x800067A8
+    type: ha
+    target: "ResultStateInit"
+  - source: .text:0x80006960
+    type: l
+    target: "ResultStateInit"
+  - source: .text:0x800067B4
+    type: ha
+    target: "ResultStateUpdate"
+  - source: .text:0x8000696C
+    type: l
+    target: "ResultStateUpdate"
+  - source: .text:0x800067C0
+    type: ha
+    target: "ResultStateDraw"
+  - source: .text:0x80006978
+    type: l
+    target: "ResultStateDraw"
+  - source: .text:0x800067CC
+    type: ha
+    target: "ResultStateEnd"
+  - source: .text:0x80006984
+    type: l
+    target: "ResultStateEnd"
+  - source: .text:0x800067D8
+    type: ha
+    target: "InitCourseMenu"
+  - source: .text:0x80006998
+    type: l
+    target: "InitCourseMenu"
+  - source: .text:0x800067E4
+    type: ha
+    target: "MenuUpdate"
+  - source: .text:0x800069A4
+    type: l
+    target: "MenuUpdate"
+  - source: .text:0x800067F0
+    type: ha
+    target: "MenuDraw"
+  - source: .text:0x800069B0
+    type: l
+    target: "MenuDraw"
+  - source: .text:0x800067FC
+    type: ha
+    target: "CourseMenuEnd"
+  - source: .text:0x800069BC
+    type: l
+    target: "CourseMenuEnd"
+  - source: .text:0x80006808
+    type: ha
+    target: "IntroMovieInit"
+  - source: .text:0x800069D0
+    type: l
+    target: "IntroMovieInit"
+  - source: .text:0x80006814
+    type: ha
+    target: "IntroMovieUpdate"
+  - source: .text:0x800069DC
+    type: l
+    target: "IntroMovieUpdate"
+  - source: .text:0x80006820
+    type: ha
+    target: "IntroMovieDraw"
+  - source: .text:0x800069E8
+    type: l
+    target: "IntroMovieDraw"
+  - source: .text:0x8000682C
+    type: ha
+    target: "IntroMovieEnd"
+  - source: .text:0x800069F4
+    type: l
+    target: "IntroMovieEnd"
+  - source: .text:0x80006838
+    type: ha
+    target: "MemCardInit"
+  - source: .text:0x80006A08
+    type: l
+    target: "MemCardInit"
+  - source: .text:0x80006844
+    type: ha
+    target: "MemCardUpdate"
+  - source: .text:0x80006A14
+    type: l
+    target: "MemCardUpdate"
+  - source: .text:0x80006850
+    type: ha
+    target: "MemCardDraw"
+  - source: .text:0x80006A20
+    type: l
+    target: "MemCardDraw"
+  - source: .text:0x8000685C
+    type: ha
+    target: "MemCardEnd"
+  - source: .text:0x80006A2C
+    type: l
+    target: "MemCardEnd"
+  - source: .text:0x80006868
+    type: ha
+    target: "@59!.data:0x802501C8"
+  - source: .text:0x80006A40
+    type: l
+    target: "@59!.data:0x802501C8"
 # main() builds its game state table with raw lis/addi address math that dtk
 # doesn't turn into relocations, so mwld would strip these functions once their
 # TUs are linked. main() reaches some .data around 0x80250100 the same way.
