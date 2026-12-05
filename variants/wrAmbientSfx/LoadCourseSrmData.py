@@ -116,7 +116,76 @@ VARIANTS = {'reverb arg': [('CourseSrmData = ReadFromAram(CourseSrmData, ',
                   'CourseSrmFileTable[idx].size, 1);\n',
                   '                CourseSrmData = (SrmFile*)ReadFromAram(CourseSrmData, '
                   'CourseSrmFileTable[idx].aramAddr, CourseSrmFileTable[idx].size, 1);\n')],
- 'ptr_u32_test': [('            if (CourseSrmData != NULL) {\n', '            if ((u32)CourseSrmData != 0) {\n')]}
+ 'ptr_u32_test': [('            if (CourseSrmData != NULL) {\n', '            if ((u32)CourseSrmData != 0) {\n')],
+ 'no base, no cast': [('                    base = (u8*)CourseSrmData;\n', ''),
+                      ('CreateDgnGroup(base + offset,', 'CreateDgnGroup((u8*)CourseSrmData + offset,'),
+                      ('CourseSrmData->zones[i].sfx.offset != 0) {\n                        for',
+                       'CourseSrmData->zones[i].sfx.offset) {\n                        for')],
+ 'reverb loop j': [('                for (i = 0; i < 5; i++) {\n'
+                    '                    CourseSrmData->reverb[i] = *(s32*)&CourseSrmData->reverb[i] / 16777216.0f;',
+                    '                for (j = 0; j < 5; j++) {\n'
+                    '                    CourseSrmData->reverb[j] = *(s32*)&CourseSrmData->reverb[j] / 16777216.0f;')],
+ 'reverb loop idx-free k': [('    s32 j;\n', '    s32 j;\n    s32 k;\n'),
+                            ('                for (i = 0; i < 5; i++) {\n'
+                             '                    CourseSrmData->reverb[i] = *(s32*)&CourseSrmData->reverb[i] / '
+                             '16777216.0f;',
+                             '                for (k = 0; k < 5; k++) {\n'
+                             '                    CourseSrmData->reverb[k] = *(s32*)&CourseSrmData->reverb[k] / '
+                             '16777216.0f;')],
+ 'file ptr end': [('    u8* base;\n', '    u8* base;\n    AramSndFile* file;\n'),
+                  ('            CourseSrmData = OSAllocFromHeap(',
+                   '            file = &CourseSrmFileTable[idx];\n            CourseSrmData = OSAllocFromHeap('),
+                  ('end = CourseSrmFileTable[idx].size;', 'end = file->size;')],
+ 'end before if': [('                        if (j >= 4) {\n'
+                    '                            end = CourseSrmFileTable[idx].size;\n'
+                    '                        } else {\n'
+                    '                            end = CourseSrmData->zones[j].sfx.offset;\n'
+                    '                        }\n',
+                    '                        end = CourseSrmFileTable[idx].size;\n'
+                    '                        if (j < 4) {\n'
+                    '                            end = CourseSrmData->zones[j].sfx.offset;\n'
+                    '                        }\n')],
+ 'scale local in loop': [('    u8* base;\n', '    u8* base;\n    f32 scale;\n'),
+                         ('                    CourseSrmData->zones[i].reverb = 127.0f * (',
+                          '                    scale = 127.0f;\n'
+                          '                    CourseSrmData->zones[i].reverb = scale * (')],
+ 'scale local before loop': [('    u8* base;\n', '    u8* base;\n    f32 scale;\n'),
+                             ('                for (i = 0; i < 4; i++) {\n                    base',
+                              '                scale = 127.0f;\n'
+                              '                for (i = 0; i < 4; i++) {\n'
+                              '                    base'),
+                             ('                    CourseSrmData->zones[i].reverb = 127.0f * (',
+                              '                    CourseSrmData->zones[i].reverb = scale * (')],
+ 'scale local first decl': [('    s32 idx;\n', '    f32 scale;\n    s32 idx;\n'),
+                            ('                    CourseSrmData->zones[i].reverb = 127.0f * (',
+                             '                    scale = 127.0f;\n'
+                             '                    CourseSrmData->zones[i].reverb = scale * (')],
+ 'f local zone': [('    u32 end;\n', '    u32 end;\n    f32 f;\n'),
+                  ('                    CourseSrmData->zones[i].reverb = 127.0f * '
+                   '(*(s32*)&CourseSrmData->zones[i].reverb / 16777216.0f);\n',
+                   '                    f = *(s32*)&CourseSrmData->zones[i].reverb / 16777216.0f;\n'
+                   '                    CourseSrmData->zones[i].reverb = 127.0f * f;\n')],
+ 'f local zone, scaled': [('    u32 end;\n', '    u32 end;\n    f32 f;\n'),
+                          ('                    CourseSrmData->zones[i].reverb = 127.0f * '
+                           '(*(s32*)&CourseSrmData->zones[i].reverb / 16777216.0f);\n',
+                           '                    f = 127.0f * (*(s32*)&CourseSrmData->zones[i].reverb / 16777216.0f);\n'
+                           '                    CourseSrmData->zones[i].reverb = f;\n')],
+ 'scale reused both loops': [('    u32 end;\n', '    u32 end;\n    f32 scale;\n'),
+                             ('                for (i = 0; i < 5; i++) {\n',
+                              '                scale = 1.0f;\n                for (i = 0; i < 5; i++) {\n'),
+                             ('CourseSrmData->reverb[i] = *(s32*)', 'CourseSrmData->reverb[i] = scale * *(s32*)'),
+                             ('                for (i = 0; i < 4; i++) {\n                    base',
+                              '                scale = 127.0f;\n'
+                              '                for (i = 0; i < 4; i++) {\n'
+                              '                    base'),
+                             ('CourseSrmData->zones[i].reverb = 127.0f * (',
+                              'CourseSrmData->zones[i].reverb = scale * (')],
+ '127 after': [('CourseSrmData->zones[i].reverb = 127.0f * (*(s32*)&CourseSrmData->zones[i].reverb / 16777216.0f);',
+                'CourseSrmData->zones[i].reverb = (*(s32*)&CourseSrmData->zones[i].reverb / 16777216.0f) * 127.0f;')],
+ '127 int': [('CourseSrmData->zones[i].reverb = 127.0f * (', 'CourseSrmData->zones[i].reverb = 127 * (')],
+ 'scale nested (permuter)': [('    u32 end;\n', '    u32 end;\n    f32 scale;\n'),
+                             ('CourseSrmData->zones[i].reverb = 127.0f * (',
+                              'CourseSrmData->zones[i].reverb = (scale = 127.0f) * (')]}
 
 TRIED = {'reverb arg': "2026-12-04: 13/2 against the source's 13/2; seeded from an earlier agent's scratch file",
  'if (CSD)': "2026-12-04: 13/2 against the source's 13/2; seeded from an earlier agent's scratch file",
@@ -142,4 +211,18 @@ TRIED = {'reverb arg': "2026-12-04: 13/2 against the source's 13/2; seeded from 
  'void cast arg': "2026-12-04: 13/2 against the source's 13/2; seeded from an earlier agent's scratch file",
  'u8 cast arg': "2026-12-04: 13/2 against the source's 13/2; seeded from an earlier agent's scratch file",
  'cast result': "2026-12-04: 13/2 against the source's 13/2; seeded from an earlier agent's scratch file",
- 'ptr_u32_test': "2026-12-04: 13/2 against the source's 13/2; seeded from an earlier agent's scratch file"}
+ 'ptr_u32_test': "2026-12-04: 13/2 against the source's 13/2; seeded from an earlier agent's scratch file",
+ 'no base, no cast': "2026-12-05: 21/2 against the source's 13/2",
+ 'reverb loop j': "2026-12-05: 13/2 against the source's 13/2",
+ 'reverb loop idx-free k': "2026-12-05: 13/2 against the source's 13/2",
+ 'file ptr end': "2026-12-05: 27/9 against the source's 13/2",
+ 'end before if': "2026-12-05: 17/6 against the source's 13/2",
+ 'scale local in loop': "2026-12-05: 13/2 against the source's 13/2",
+ 'scale local before loop': "2026-12-05: 13/2 against the source's 13/2",
+ 'scale local first decl': "2026-12-05: 13/2 against the source's 13/2",
+ 'f local zone': "2026-12-05: 13/2 against the source's 13/2",
+ 'f local zone, scaled': "2026-12-05: 13/2 against the source's 13/2",
+ 'scale reused both loops': "2026-12-05: 15/7 against the source's 13/2",
+ '127 after': "2026-12-05: 13/2 against the source's 13/2",
+ '127 int': "2026-12-05: 13/2 against the source's 13/2",
+ 'scale nested (permuter)': "2026-12-05: 7/0 against the source's 13/2; fakematch"}

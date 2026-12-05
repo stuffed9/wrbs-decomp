@@ -183,6 +183,12 @@ void LoadCourseSrmFilesToAram(void) {
 // A cast can't separate the two loads either: the CSE compares the types of the trees, but any two pointer types
 // compare equal (IRO_TypesEqual in IroUtil.c). `if (CourseSrmData)` and `if ((u32)CourseSrmData != 0)` still share it:
 // unlike the integer index of RaceResultsScreenInit, the shared node is the load itself, under any cast.
+// The swapped r4/r5 are the CSE temps of the `base` load and of the offset test's load: the original numbers the
+// test's temp as if created before base's (temps are made at their first reuse, base's in the reverb line). Without
+// `base`, `(u8*)CourseSrmData` at the call is its own load (21). The permuter's `(scale = 127.0f) * (...)` with an
+// `f32 scale` fixes the schedule (7 lines, registers only) but is a fakematch; a plain `scale` local (before or in
+// the loop), a float local for the quotient, `127 *`, `* 127.0f` after, the reverb loop counted with `j` or a new
+// `k`, an `AramSndFile*` for `end` and `end` assigned before its `if` don't help (ledger has them).
 void LoadCourseSrmData(s32 course) {
     s32 idx;
     s32 i;
