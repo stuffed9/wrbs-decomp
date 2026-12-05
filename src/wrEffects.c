@@ -616,15 +616,18 @@ void DrawJetSkiWakes(void) {
     }
 }
 
-// TODO: 64 wrong lines (symbols masked), 27 with registers and r1 offsets masked too: registers and scheduling.
+// TODO: 61 wrong lines (symbols masked), 24 with registers and r1 offsets masked too: registers and scheduling.
 // The biggest cluster is the particle loop's preheader, where code motion puts the hoisted divisions of `speed`.
-// Before colouring, the original issues 2 * speed before 0.5 * speed, and speed / 15 before speed / 30 before
-// speed / 10; ours issues them in hoisting order (/10, /30, /15). `grow = speed / 30.0f;` after the `t = CLAMP(...)`
-// gives /15 before /30 (56 wrong lines, 33 with registers masked) and mwcc_whatif.py then names /15 before /10
-// (46, 25), but code motion always visits the `climb *=` block before the `CLAMP` one: not kept, no source found.
+// The original has speed / 15, speed / 30, speed / 10, then the two divisions by 40; ours hoists /10, /30, /15.
+// `grow = speed / 30.0f;` after the `t = CLAMP(...)` gives /15 before /30 (53, 30) but not the /10.
+// Code motion (move_instructions_to_preheader in CodeMotion.c) hoists in the order of the loop's block list, which
+// puts the `climb *=` block before the CLAMP one; the `.sdata2` order (10.0f before 15.0f) keeps the `if` first.
+// A call after `climb *= speed / 10.0f;` splits the body into two blocks, and its first block, listed first, waits
+// for the second pass: with `grow` moved too that gives 29 (6), /15 and /30 right but /10 after the two /40s.
+// So the original's body is probably two blocks with no call; a label, `goto`, `do {} while (0)`, an empty `if`,
+// an inline helper, a ternary or `if`/`else` didn't split it (variant ledger).
 // The screen box block has only registers left (`p->pos.z`, `halfH` and the projected `x`, swapped pairs); no
-// declaration order of `z`, `dot`, `halfW`, `halfH`, `x` and `y` changes them. The `w` loop's induction start keeps
-// its own `li 0` in the original, where value numbering merges ours with `w = 0`.
+// declaration or statement order of `halfW`, `x`, `halfH`, `y`, `half`, `scaleX` and `scaleY` changes them.
 // The three 4-byte slots under `corners`, `v` and `right` hold locals with no code: `scaleX` and `scaleY` (read
 // once, so propagated) fill two, `PAD_STACK` the third. `div` set in the `if` saves a copy; written before it, 122.
 // `.sdata2` puts 15.0f, 40.0f and 30.0f after the constants of the loop body, so the widening, `spread` and `grow`
@@ -705,12 +708,12 @@ void UpdateJetSkiSprayParticles(void) {
     right.z = cam->camUp.z;
     PSVECCrossProduct(&v, &right, &right);
     PSVECNormalize(&right, &right);
-    for (w = 0; w < NumHumanPlayers; w++) {
+    for (k = 0; k < NumHumanPlayers; k++) {
         for (j = 0; j < 4; j++) {
-            v = corners[w][j];
-            corners[w][j].x = v.x * Cameras[w].viewMtxMaybe[0][0] + v.y * Cameras[w].viewMtxMaybe[1][0];
-            corners[w][j].y = v.x * Cameras[w].viewMtxMaybe[0][1] + v.y * Cameras[w].viewMtxMaybe[1][1];
-            corners[w][j].z = v.x * Cameras[w].viewMtxMaybe[0][2] + v.y * Cameras[w].viewMtxMaybe[1][2];
+            v = corners[k][j];
+            corners[k][j].x = v.x * Cameras[k].viewMtxMaybe[0][0] + v.y * Cameras[k].viewMtxMaybe[1][0];
+            corners[k][j].y = v.x * Cameras[k].viewMtxMaybe[0][1] + v.y * Cameras[k].viewMtxMaybe[1][1];
+            corners[k][j].z = v.x * Cameras[k].viewMtxMaybe[0][2] + v.y * Cameras[k].viewMtxMaybe[1][2];
         }
     }
     for (i = 0; i < NumCharactersInRace; i++) {

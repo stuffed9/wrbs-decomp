@@ -2949,19 +2949,435 @@ VARIANTS = {'grow_before_climb': [('                grow = speed / 30.0f;\n', ''
               '                    } else if (t > 1.0f) {\n'
               '                        t = 1.0f;\n'
               '                    }\n',
-              '                    t = CLAMP(15.0f * turn, 0.0f, 1.0f);\n')]}
+              '                    t = CLAMP(15.0f * turn, 0.0f, 1.0f);\n')],
+ 'tern+gat': [('                grow = speed / 30.0f;\n'
+               '                p->player = n;\n'
+               '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+               '                p->player = n;\n'
+               '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+               '                grow = speed / 30.0f;\n'),
+              ('                if (speed < 10.0f) {\n                    climb *= speed / 10.0f;\n                }\n',
+               '                climb *= speed < 10.0f ? speed / 10.0f : 1.0f;\n')],
+ 'tern_ge': [('                if (speed < 10.0f) {\n                    climb *= speed / 10.0f;\n                }\n',
+              '                climb *= speed >= 10.0f ? 1.0f : speed / 10.0f;\n')],
+ 'tern_ge+gat': [('                grow = speed / 30.0f;\n'
+                  '                p->player = n;\n'
+                  '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                  '                p->player = n;\n'
+                  '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+                  '                grow = speed / 30.0f;\n'),
+                 ('                if (speed < 10.0f) {\n'
+                  '                    climb *= speed / 10.0f;\n'
+                  '                }\n',
+                  '                climb *= speed >= 10.0f ? 1.0f : speed / 10.0f;\n')],
+ 'ifnot_else': [('                if (speed < 10.0f) {\n'
+                 '                    climb *= speed / 10.0f;\n'
+                 '                }\n',
+                 '                if (speed >= 10.0f) {\n'
+                 '                } else {\n'
+                 '                    climb *= speed / 10.0f;\n'
+                 '                }\n')],
+ 'ifnot_else+gat': [('                grow = speed / 30.0f;\n'
+                     '                p->player = n;\n'
+                     '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                     '                p->player = n;\n'
+                     '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+                     '                grow = speed / 30.0f;\n'),
+                    ('                if (speed < 10.0f) {\n'
+                     '                    climb *= speed / 10.0f;\n'
+                     '                }\n',
+                     '                if (speed >= 10.0f) {\n'
+                     '                } else {\n'
+                     '                    climb *= speed / 10.0f;\n'
+                     '                }\n')],
+ 'climb_if+gat': [('                grow = speed / 30.0f;\n'
+                   '                p->player = n;\n'
+                   '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                   '                p->player = n;\n'
+                   '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+                   '                grow = speed / 30.0f;\n'),
+                  ('                climb = ABS(JetSkis[i].position.y - JetSkis[i].prevFramePosition.y);\n',
+                   '                climb = JetSkis[i].position.y - JetSkis[i].prevFramePosition.y;\n'
+                   '                if (climb < 0.0f) {\n'
+                   '                    climb = -climb;\n'
+                   '                }\n')],
+ 'mul_rev': [('                if (speed < 10.0f) {\n                    climb *= speed / 10.0f;\n                }\n',
+              '                if (speed < 10.0f) {\n'
+              '                    climb = speed / 10.0f * climb;\n'
+              '                }\n')],
+ 'mul_rev+gat': [('                grow = speed / 30.0f;\n'
+                  '                p->player = n;\n'
+                  '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                  '                p->player = n;\n'
+                  '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+                  '                grow = speed / 30.0f;\n'),
+                 ('                if (speed < 10.0f) {\n'
+                  '                    climb *= speed / 10.0f;\n'
+                  '                }\n',
+                  '                if (speed < 10.0f) {\n'
+                  '                    climb = speed / 10.0f * climb;\n'
+                  '                }\n')],
+ 'gate_float': [('                if (speed < 10.0f) {\n'
+                 '                    climb *= speed / 10.0f;\n'
+                 '                }\n',
+                 '                if (speed / 10.0f < 1.0f) {\n'
+                 '                    climb *= speed / 10.0f;\n'
+                 '                }\n')],
+ 'gate_float+gat': [('                grow = speed / 30.0f;\n'
+                     '                p->player = n;\n'
+                     '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                     '                p->player = n;\n'
+                     '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+                     '                grow = speed / 30.0f;\n'),
+                    ('                if (speed < 10.0f) {\n'
+                     '                    climb *= speed / 10.0f;\n'
+                     '                }\n',
+                     '                if (speed / 10.0f < 1.0f) {\n'
+                     '                    climb *= speed / 10.0f;\n'
+                     '                }\n')],
+ 'after_t': [('                if (speed < 10.0f) {\n                    climb *= speed / 10.0f;\n                }\n',
+              ''),
+             ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+              '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+              '                if (speed < 10.0f) {\n'
+              '                    climb *= speed / 10.0f;\n'
+              '                }\n')],
+ 'after_vz': [('                if (speed < 10.0f) {\n                    climb *= speed / 10.0f;\n                }\n',
+               ''),
+              ('                v.z = SprayEmitterPos[n].z + (rand() % 16 - 8.0f);\n',
+               '                v.z = SprayEmitterPos[n].z + (rand() % 16 - 8.0f);\n'
+               '                if (speed < 10.0f) {\n'
+               '                    climb *= speed / 10.0f;\n'
+               '                }\n')],
+ 'after_mult': [('                if (speed < 10.0f) {\n'
+                 '                    climb *= speed / 10.0f;\n'
+                 '                }\n',
+                 ''),
+                ('                PSMTXMultVec(mtx, &v, &p->pos);\n',
+                 '                PSMTXMultVec(mtx, &v, &p->pos);\n'
+                 '                if (speed < 10.0f) {\n'
+                 '                    climb *= speed / 10.0f;\n'
+                 '                }\n')],
+ 'before_state1': [('                if (speed < 10.0f) {\n'
+                    '                    climb *= speed / 10.0f;\n'
+                    '                }\n',
+                    ''),
+                   ('                if (state == 1) {\n                    p->pos.x += rand() % 32 - 16;\n',
+                    '                if (speed < 10.0f) {\n'
+                    '                    climb *= speed / 10.0f;\n'
+                    '                }\n'
+                    '                if (state == 1) {\n'
+                    '                    p->pos.x += rand() % 32 - 16;\n')],
+ 'before_spread': [('                if (speed < 10.0f) {\n'
+                    '                    climb *= speed / 10.0f;\n'
+                    '                }\n',
+                    ''),
+                   ('                spread = 0.5f * speed / 40.0f;\n',
+                    '                if (speed < 10.0f) {\n'
+                    '                    climb *= speed / 10.0f;\n'
+                    '                }\n'
+                    '                spread = 0.5f * speed / 40.0f;\n')],
+ 'after_t+gat': [('                if (speed < 10.0f) {\n'
+                  '                    climb *= speed / 10.0f;\n'
+                  '                }\n',
+                  ''),
+                 ('                grow = speed / 30.0f;\n', ''),
+                 ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                  '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n                grow = speed / 30.0f;\n'),
+                 ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n                grow = speed / 30.0f;\n',
+                  '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+                  '                grow = speed / 30.0f;\n'
+                  '                if (speed < 10.0f) {\n'
+                  '                    climb *= speed / 10.0f;\n'
+                  '                }\n')],
+ 'after_vz+gat': [('                if (speed < 10.0f) {\n'
+                   '                    climb *= speed / 10.0f;\n'
+                   '                }\n',
+                   ''),
+                  ('                grow = speed / 30.0f;\n', ''),
+                  ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                   '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n                grow = speed / 30.0f;\n'),
+                  ('                v.z = SprayEmitterPos[n].z + (rand() % 16 - 8.0f);\n',
+                   '                v.z = SprayEmitterPos[n].z + (rand() % 16 - 8.0f);\n'
+                   '                if (speed < 10.0f) {\n'
+                   '                    climb *= speed / 10.0f;\n'
+                   '                }\n')],
+ 'after_mult+gat': [('                if (speed < 10.0f) {\n'
+                     '                    climb *= speed / 10.0f;\n'
+                     '                }\n',
+                     ''),
+                    ('                grow = speed / 30.0f;\n', ''),
+                    ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                     '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n                grow = speed / 30.0f;\n'),
+                    ('                PSMTXMultVec(mtx, &v, &p->pos);\n',
+                     '                PSMTXMultVec(mtx, &v, &p->pos);\n'
+                     '                if (speed < 10.0f) {\n'
+                     '                    climb *= speed / 10.0f;\n'
+                     '                }\n')],
+ 'before_state1+gat': [('                if (speed < 10.0f) {\n'
+                        '                    climb *= speed / 10.0f;\n'
+                        '                }\n',
+                        ''),
+                       ('                grow = speed / 30.0f;\n', ''),
+                       ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                        '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+                        '                grow = speed / 30.0f;\n'),
+                       ('                if (state == 1) {\n                    p->pos.x += rand() % 32 - 16;\n',
+                        '                if (speed < 10.0f) {\n'
+                        '                    climb *= speed / 10.0f;\n'
+                        '                }\n'
+                        '                if (state == 1) {\n'
+                        '                    p->pos.x += rand() % 32 - 16;\n')],
+ 'before_spread+gat': [('                if (speed < 10.0f) {\n'
+                        '                    climb *= speed / 10.0f;\n'
+                        '                }\n',
+                        ''),
+                       ('                grow = speed / 30.0f;\n', ''),
+                       ('                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                        '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+                        '                grow = speed / 30.0f;\n'),
+                       ('                spread = 0.5f * speed / 40.0f;\n',
+                        '                if (speed < 10.0f) {\n'
+                        '                    climb *= speed / 10.0f;\n'
+                        '                }\n'
+                        '                spread = 0.5f * speed / 40.0f;\n')],
+ 'label+gat': [('                grow = speed / 30.0f;\n'
+                '                p->player = n;\n'
+                '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                '                p->player = n;\n'
+                '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+                '                grow = speed / 30.0f;\n'),
+               ('                if (speed < 10.0f) {\n'
+                '                    climb *= speed / 10.0f;\n'
+                '                }\n',
+                '                if (speed < 10.0f) {\n'
+                '                    climb *= speed / 10.0f;\n'
+                '                    goto done;\n'
+                '                }\n'
+                '            done:\n')],
+ 'goto_skip+gat': [('                grow = speed / 30.0f;\n'
+                    '                p->player = n;\n'
+                    '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                    '                p->player = n;\n'
+                    '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+                    '                grow = speed / 30.0f;\n'),
+                   ('                if (speed < 10.0f) {\n'
+                    '                    climb *= speed / 10.0f;\n'
+                    '                }\n',
+                    '                if (speed >= 10.0f) {\n'
+                    '                    goto skip;\n'
+                    '                }\n'
+                    '                climb *= speed / 10.0f;\n'
+                    '            skip:\n')],
+ 'dowhile+gat': [('                grow = speed / 30.0f;\n'
+                  '                p->player = n;\n'
+                  '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                  '                p->player = n;\n'
+                  '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+                  '                grow = speed / 30.0f;\n'),
+                 ('                if (speed < 10.0f) {\n'
+                  '                    climb *= speed / 10.0f;\n'
+                  '                }\n',
+                  '                if (speed < 10.0f) {\n'
+                  '                    do {\n'
+                  '                        climb *= speed / 10.0f;\n'
+                  '                    } while (0);\n'
+                  '                }\n')],
+ 'nested_if_climb+gat': [('                grow = speed / 30.0f;\n'
+                          '                p->player = n;\n'
+                          '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                          '                p->player = n;\n'
+                          '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+                          '                grow = speed / 30.0f;\n'),
+                         ('                if (speed < 10.0f) {\n'
+                          '                    climb *= speed / 10.0f;\n'
+                          '                }\n',
+                          '                if (speed < 10.0f) {\n'
+                          '                    climb *= speed / 10.0f;\n'
+                          '                    if (climb > 0.0f) {\n'
+                          '                    }\n'
+                          '                }\n')],
+ 'tmp_then_if+gat': [('                grow = speed / 30.0f;\n'
+                      '                p->player = n;\n'
+                      '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                      '                p->player = n;\n'
+                      '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+                      '                grow = speed / 30.0f;\n'),
+                     ('                if (speed < 10.0f) {\n'
+                      '                    climb *= speed / 10.0f;\n'
+                      '                }\n',
+                      '                if (speed < 10.0f) {\n'
+                      '                    t = speed / 10.0f;\n'
+                      '                    climb *= t;\n'
+                      '                }\n')],
+ 'inl_div+gat': [('                grow = speed / 30.0f;\n'
+                  '                p->player = n;\n'
+                  '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                  '                p->player = n;\n'
+                  '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+                  '                grow = speed / 30.0f;\n'),
+                 ('void UpdateJetSkiSprayParticles(void) {\n',
+                  'static inline f32 Div10(f32 x) {\n'
+                  '    return x / 10.0f;\n'
+                  '}\n'
+                  'void UpdateJetSkiSprayParticles(void) {\n'),
+                 ('                if (speed < 10.0f) {\n'
+                  '                    climb *= speed / 10.0f;\n'
+                  '                }\n',
+                  '                if (speed < 10.0f) {\n'
+                  '                    climb *= Div10(speed);\n'
+                  '                }\n')],
+ 'inl_scale+gat': [('                grow = speed / 30.0f;\n'
+                    '                p->player = n;\n'
+                    '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                    '                p->player = n;\n'
+                    '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+                    '                grow = speed / 30.0f;\n'),
+                   ('void UpdateJetSkiSprayParticles(void) {\n',
+                    'static inline f32 ScaleBelow(f32 x, f32 v) {\n'
+                    '    if (v < 10.0f) {\n'
+                    '        x *= v / 10.0f;\n'
+                    '    }\n'
+                    '    return x;\n'
+                    '}\n'
+                    'void UpdateJetSkiSprayParticles(void) {\n'),
+                   ('                if (speed < 10.0f) {\n'
+                    '                    climb *= speed / 10.0f;\n'
+                    '                }\n',
+                    '                climb = ScaleBelow(climb, speed);\n')],
+ 'inl_scale_ret+gat': [('                grow = speed / 30.0f;\n'
+                        '                p->player = n;\n'
+                        '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                        '                p->player = n;\n'
+                        '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+                        '                grow = speed / 30.0f;\n'),
+                       ('void UpdateJetSkiSprayParticles(void) {\n',
+                        'static inline f32 ScaleBelow(f32 x, f32 v) {\n'
+                        '    if (v < 10.0f) {\n'
+                        '        return x * (v / 10.0f);\n'
+                        '    }\n'
+                        '    return x;\n'
+                        '}\n'
+                        'void UpdateJetSkiSprayParticles(void) {\n'),
+                       ('                if (speed < 10.0f) {\n'
+                        '                    climb *= speed / 10.0f;\n'
+                        '                }\n',
+                        '                climb = ScaleBelow(climb, speed);\n')],
+ 'inl_void+gat': [('                grow = speed / 30.0f;\n'
+                   '                p->player = n;\n'
+                   '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                   '                p->player = n;\n'
+                   '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+                   '                grow = speed / 30.0f;\n'),
+                  ('void UpdateJetSkiSprayParticles(void) {\n',
+                   'static inline void ScaleBelow(f32* x, f32 v) {\n'
+                   '    if (v < 10.0f) {\n'
+                   '        *x *= v / 10.0f;\n'
+                   '    }\n'
+                   '}\n'
+                   'void UpdateJetSkiSprayParticles(void) {\n'),
+                  ('                if (speed < 10.0f) {\n'
+                   '                    climb *= speed / 10.0f;\n'
+                   '                }\n',
+                   '                ScaleBelow(&climb, speed);\n')],
+ 'for1+gat': [('                grow = speed / 30.0f;\n'
+               '                p->player = n;\n'
+               '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+               '                p->player = n;\n'
+               '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+               '                grow = speed / 30.0f;\n'),
+              ('                if (speed < 10.0f) {\n                    climb *= speed / 10.0f;\n                }\n',
+               '                for (; speed < 10.0f;) {\n'
+               '                    climb *= speed / 10.0f;\n'
+               '                    break;\n'
+               '                }\n')],
+ 'while': [('            for (w = 0; w < NumHumanPlayers; w++) {\n                verts = SprayVerts',
+            '            w = 0;\n            while (w < NumHumanPlayers) {\n                verts = SprayVerts'),
+           ('                }\n            }\n        }\n    }\n    if (NumHumanPlayers == 1 && minX',
+            '                }\n'
+            '                w++;\n'
+            '            }\n'
+            '        }\n'
+            '    }\n'
+            '    if (NumHumanPlayers == 1 && minX')],
+ 'w_before_if': [('            for (w = 0; w < NumHumanPlayers; w++) {\n                verts = SprayVerts',
+                  '            for (; w < NumHumanPlayers; w++) {\n                verts = SprayVerts'),
+                 ('            if (p->life != 0) {\n                p->pos.x += p->vel.x;\n',
+                  '            w = 0;\n            if (p->life != 0) {\n                p->pos.x += p->vel.x;\n')],
+ 'cont_first': [('            } else {\n                continue;\n            }\n', '            }\n'),
+                ('            if (p->life != 0) {\n                p->pos.x += p->vel.x;\n',
+                 '            if (p->life == 0 && n <= 0) {\n'
+                 '                continue;\n'
+                 '            }\n'
+                 '            if (p->life != 0) {\n'
+                 '                p->pos.x += p->vel.x;\n')],
+ 'elseif_to_else': [('            } else {\n                continue;\n            }\n', '            }\n'),
+                    ('            } else if (n > 0) {\n                // spawn from the next emitter\n',
+                     '            } else {\n'
+                     '                if (n <= 0) {\n'
+                     '                    continue;\n'
+                     '                }\n'
+                     '                // spawn from the next emitter\n')],
+ 'marker_after': [('void UpdateJetSkiSprayParticles(void) {\n',
+                   'extern void marker__(void);\nvoid UpdateJetSkiSprayParticles(void) {\n'),
+                  ('                if (speed < 10.0f) {\n'
+                   '                    climb *= speed / 10.0f;\n'
+                   '                }\n',
+                   '                if (speed < 10.0f) {\n'
+                   '                    climb *= speed / 10.0f;\n'
+                   '                    marker__();\n'
+                   '                }\n')],
+ 'marker_after+gat': [('                grow = speed / 30.0f;\n'
+                       '                p->player = n;\n'
+                       '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                       '                p->player = n;\n'
+                       '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+                       '                grow = speed / 30.0f;\n'),
+                      ('void UpdateJetSkiSprayParticles(void) {\n',
+                       'extern void marker__(void);\nvoid UpdateJetSkiSprayParticles(void) {\n'),
+                      ('                if (speed < 10.0f) {\n'
+                       '                    climb *= speed / 10.0f;\n'
+                       '                }\n',
+                       '                if (speed < 10.0f) {\n'
+                       '                    climb *= speed / 10.0f;\n'
+                       '                    marker__();\n'
+                       '                }\n')],
+ 'marker_before': [('void UpdateJetSkiSprayParticles(void) {\n',
+                    'extern void marker__(void);\nvoid UpdateJetSkiSprayParticles(void) {\n'),
+                   ('                if (speed < 10.0f) {\n'
+                    '                    climb *= speed / 10.0f;\n'
+                    '                }\n',
+                    '                if (speed < 10.0f) {\n'
+                    '                    marker__();\n'
+                    '                    climb *= speed / 10.0f;\n'
+                    '                }\n')],
+ 'marker_before+gat': [('                grow = speed / 30.0f;\n'
+                        '                p->player = n;\n'
+                        '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n',
+                        '                p->player = n;\n'
+                        '                t = CLAMP(speed / 15.0f, 1.0f, 1.5f);\n'
+                        '                grow = speed / 30.0f;\n'),
+                       ('void UpdateJetSkiSprayParticles(void) {\n',
+                        'extern void marker__(void);\nvoid UpdateJetSkiSprayParticles(void) {\n'),
+                       ('                if (speed < 10.0f) {\n'
+                        '                    climb *= speed / 10.0f;\n'
+                        '                }\n',
+                        '                if (speed < 10.0f) {\n'
+                        '                    marker__();\n'
+                        '                    climb *= speed / 10.0f;\n'
+                        '                }\n')]}
 
 TRIED = {'grow_before_climb': "2026-12-04: 62/33 against the source's 64/27; seeded from an earlier agent's scratch file",
  'grow_between': "2026-12-04: 62/33 against the source's 64/27; seeded from an earlier agent's scratch file",
  'grow_after_player': "2026-12-04: 64/27 against the source's 64/27; seeded from an earlier agent's scratch file",
- 'grow_after_t': "2026-12-04: 56/33 against the source's 64/27; seeded from an earlier agent's scratch file",
+ 'grow_after_t': "2026-12-05: 53/30 against the source's 61/24",
  'grow_before_state': "2026-12-04: 62/33 against the source's 64/27; seeded from an earlier agent's scratch file",
  'grow_after_state': "2026-12-04: 62/33 against the source's 64/27; seeded from an earlier agent's scratch file",
  'turn_ternary': "2026-12-04: 208/188 against the source's 64/27; seeded from an earlier agent's scratch file",
- 'climb_if': "2026-12-04: 274/235 against the source's 64/27; seeded from an earlier agent's scratch file",
+ 'climb_if': "2026-12-05: 271/232 against the source's 61/24",
  'climb_ifnot': "2026-12-04: 69/29 against the source's 64/27; seeded from an earlier agent's scratch file",
  'if_gt': "2026-12-04: 66/28 against the source's 64/27; seeded from an earlier agent's scratch file",
- 'if_tern': "2026-12-04: 528/497 against the source's 64/27; seeded from an earlier agent's scratch file",
+ 'if_tern': "2026-12-05: 525/494 against the source's 61/24",
  'if_tern2': "2026-12-04: 236/189 against the source's 64/27; seeded from an earlier agent's scratch file",
  'speed_x_half': "2026-12-04: 64/27 against the source's 64/27; seeded from an earlier agent's scratch file",
  't_widen_before_spread': "2026-12-04: 370/326 against the source's 64/27; seeded from an earlier agent's scratch file",
@@ -3689,4 +4105,46 @@ TRIED = {'grow_before_climb': "2026-12-04: 62/33 against the source's 64/27; see
  'y x halfH dot halfW z': "2026-12-04: 64/27 against the source's 64/27; seeded from an earlier agent's scratch file",
  'y x halfH halfW z dot': "2026-12-04: 64/27 against the source's 64/27; seeded from an earlier agent's scratch file",
  'y x halfH halfW dot z': "2026-12-04: 64/27 against the source's 64/27; seeded from an earlier agent's scratch file",
- 'clamp15': "2026-12-04: 64/27 against the source's 64/27; seeded from an earlier agent's scratch file"}
+ 'clamp15': "2026-12-04: 64/27 against the source's 64/27; seeded from an earlier agent's scratch file",
+ 'tern+gat': "2026-12-05: 514/485 against the source's 61/24",
+ 'tern_ge': "2026-12-05: 527/496 against the source's 61/24",
+ 'tern_ge+gat': "2026-12-05: 516/487 against the source's 61/24",
+ 'ifnot_else': "2026-12-05: 63/26 against the source's 61/24",
+ 'ifnot_else+gat': "2026-12-05: 55/32 against the source's 61/24",
+ 'climb_if+gat': "2026-12-05: 263/238 against the source's 61/24",
+ 'mul_rev': "2026-12-05: 69/24 against the source's 61/24",
+ 'mul_rev+gat': "2026-12-05: 61/30 against the source's 61/24",
+ 'gate_float': "2026-12-05: 537/349 against the source's 61/24",
+ 'gate_float+gat': "2026-12-05: 537/347 against the source's 61/24",
+ 'after_t': "2026-12-05: 67/42 against the source's 61/24",
+ 'after_vz': "2026-12-05: 85/48 against the source's 61/24",
+ 'after_mult': "2026-12-05: 75/38 against the source's 61/24",
+ 'before_state1': "2026-12-05: 97/60 against the source's 61/24",
+ 'before_spread': "2026-12-05: 98/61 against the source's 61/24",
+ 'after_t+gat': "2026-12-05: 46/31 against the source's 61/24",
+ 'after_vz+gat': "2026-12-05: 64/37 against the source's 61/24",
+ 'after_mult+gat': "2026-12-05: 54/27 against the source's 61/24",
+ 'before_state1+gat': "2026-12-05: 76/49 against the source's 61/24",
+ 'before_spread+gat': "2026-12-05: 77/50 against the source's 61/24",
+ 'label+gat': "2026-12-05: 53/30 against the source's 61/24",
+ 'goto_skip+gat': "2026-12-05: 55/32 against the source's 61/24",
+ 'dowhile+gat': "2026-12-05: 53/30 against the source's 61/24",
+ 'nested_if_climb+gat': "2026-12-05: 53/30 against the source's 61/24",
+ 'tmp_then_if+gat': "2026-12-05: 53/30 against the source's 61/24",
+ 'inl_div+gat': "2026-12-05: 265/260 against the source's 61/24",
+ 'inl_scale+gat': "2026-12-05: 632/581 against the source's 61/24",
+ 'inl_scale_ret+gat': "2026-12-05: 231/187 against the source's 61/24",
+ 'inl_void+gat': "2026-12-05: 53/30 against the source's 61/24",
+ 'for1+gat': "2026-12-05: 199/177 against the source's 61/24",
+ 'while': "2026-12-05: 61/24 against the source's 61/24",
+ 'w_before_if': "2026-12-05: 127/35 against the source's 61/24",
+ 'cont_first': "2026-12-05: 318/244 against the source's 61/24",
+ 'elseif_to_else': "2026-12-05: 61/24 against the source's 61/24",
+ 'marker_after': "2026-12-05: 44/17 against the source's 61/24; diagnostic: a call after the division splits the if "
+                 'body into two blocks; fakematch',
+ 'marker_after+gat': "2026-12-05: 29/6 against the source's 61/24; diagnostic: a call after the division splits the if "
+                     'body into two blocks; fakematch',
+ 'marker_before': "2026-12-05: 62/25 against the source's 61/24; diagnostic: a call after the division splits the if "
+                  'body into two blocks; fakematch',
+ 'marker_before+gat': "2026-12-05: 54/31 against the source's 61/24; diagnostic: a call after the division splits the "
+                      'if body into two blocks; fakematch'}
