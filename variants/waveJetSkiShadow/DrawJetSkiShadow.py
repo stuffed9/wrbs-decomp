@@ -223,14 +223,131 @@ VARIANTS = {'unused after dist': [('    f32 dist;\n\n    if (pos->y', '    f32 d
                 ('        for (i = 0; i < 16; i++) {\n', '        for (i = k; i < 16; i++) {\n'),
                 ('    if (full) {\n        up.x = 0.0f;\n', '    if (full) {\n        f32 h;\n        up.x = 0.0f;\n'),
                 ('        target.y = 20.0f + JetSkis[window].position.y;\n',
-                 '        h = 20.0f + JetSkis[window].position.y;\n        target.y = h;\n')]}
+                 '        h = 20.0f + JetSkis[window].position.y;\n        target.y = h;\n')],
+ 'u16 i': [('    s32 i;\n', '    u16 i;\n')],
+ 'u8 i': [('    s32 i;\n', '    u8 i;\n')],
+ 's16 ij': [('    s32 i;\n', '    s16 i;\n'), ('    s32 j;\n', '    s16 j;\n')],
+ 'u16 ij': [('    s32 i;\n', '    u16 i;\n'), ('    s32 j;\n', '    u16 j;\n')],
+ 's16 j': [('    s32 j;\n', '    s16 j;\n')],
+ 'unused s16 i': [('    f32 dist;\n\n    if (pos->y', '    f32 dist;\n    f32 unused;\n\n    if (pos->y'),
+                  ('    s32 i;\n', '    s16 i;\n')],
+ 'unused u16 i': [('    f32 dist;\n\n    if (pos->y', '    f32 dist;\n    f32 unused;\n\n    if (pos->y'),
+                  ('    s32 i;\n', '    u16 i;\n')],
+ 'unused u8 i': [('    f32 dist;\n\n    if (pos->y', '    f32 dist;\n    f32 unused;\n\n    if (pos->y'),
+                 ('    s32 i;\n', '    u8 i;\n')],
+ 'unused s16 ij': [('    f32 dist;\n\n    if (pos->y', '    f32 dist;\n    f32 unused;\n\n    if (pos->y'),
+                   ('    s32 i;\n', '    s16 i;\n'),
+                   ('    s32 j;\n', '    s16 j;\n')],
+ 'unused u16 ij': [('    f32 dist;\n\n    if (pos->y', '    f32 dist;\n    f32 unused;\n\n    if (pos->y'),
+                   ('    s32 i;\n', '    u16 i;\n'),
+                   ('    s32 j;\n', '    u16 j;\n')],
+ 'unused s16 j': [('    f32 dist;\n\n    if (pos->y', '    f32 dist;\n    f32 unused;\n\n    if (pos->y'),
+                  ('    s32 j;\n', '    s16 j;\n')],
+ 'sqrtint s32': [('void DrawJetSkiShadow(s32 window',
+                  'static inline f32 SqrtInt(s32 x) {\n    return sqrtf(x);\n}\n\nvoid DrawJetSkiShadow(s32 window'),
+                 ('    distSq = d.x * d.x + d.z * d.z;\n    dist = sqrtf(distSq);\n',
+                  '    distSq = d.x * d.x + d.z * d.z;\n    dist = SqrtInt(distSq);\n')],
+ 'sqrtint s16 i': [('void DrawJetSkiShadow(s32 window',
+                    'static inline f32 SqrtInt(s32 x) {\n    return sqrtf(x);\n}\n\nvoid DrawJetSkiShadow(s32 window'),
+                   ('    distSq = d.x * d.x + d.z * d.z;\n    dist = sqrtf(distSq);\n',
+                    '    distSq = d.x * d.x + d.z * d.z;\n    dist = SqrtInt(distSq);\n'),
+                   ('    s32 i;\n', '    s16 i;\n')],
+ 'sqrtint u16 i': [('void DrawJetSkiShadow(s32 window',
+                    'static inline f32 SqrtInt(s32 x) {\n    return sqrtf(x);\n}\n\nvoid DrawJetSkiShadow(s32 window'),
+                   ('    distSq = d.x * d.x + d.z * d.z;\n    dist = sqrtf(distSq);\n',
+                    '    distSq = d.x * d.x + d.z * d.z;\n    dist = SqrtInt(distSq);\n'),
+                   ('    s32 i;\n', '    u16 i;\n')],
+ 'sqrtint u8 i': [('void DrawJetSkiShadow(s32 window',
+                   'static inline f32 SqrtInt(s32 x) {\n    return sqrtf(x);\n}\n\nvoid DrawJetSkiShadow(s32 window'),
+                  ('    distSq = d.x * d.x + d.z * d.z;\n    dist = sqrtf(distSq);\n',
+                   '    distSq = d.x * d.x + d.z * d.z;\n    dist = SqrtInt(distSq);\n'),
+                  ('    s32 i;\n', '    u8 i;\n')],
+ 'sqrtint s16 ij': [('void DrawJetSkiShadow(s32 window',
+                     'static inline f32 SqrtInt(s32 x) {\n    return sqrtf(x);\n}\n\nvoid DrawJetSkiShadow(s32 window'),
+                    ('    distSq = d.x * d.x + d.z * d.z;\n    dist = sqrtf(distSq);\n',
+                     '    distSq = d.x * d.x + d.z * d.z;\n    dist = SqrtInt(distSq);\n'),
+                    ('    s32 i;\n', '    s16 i;\n'),
+                    ('    s32 j;\n', '    s16 j;\n')],
+ 'sqrtint u16 ij': [('void DrawJetSkiShadow(s32 window',
+                     'static inline f32 SqrtInt(s32 x) {\n    return sqrtf(x);\n}\n\nvoid DrawJetSkiShadow(s32 window'),
+                    ('    distSq = d.x * d.x + d.z * d.z;\n    dist = sqrtf(distSq);\n',
+                     '    distSq = d.x * d.x + d.z * d.z;\n    dist = SqrtInt(distSq);\n'),
+                    ('    s32 i;\n', '    u16 i;\n'),
+                    ('    s32 j;\n', '    u16 j;\n')],
+ 'sqrtint s16 j': [('void DrawJetSkiShadow(s32 window',
+                    'static inline f32 SqrtInt(s32 x) {\n    return sqrtf(x);\n}\n\nvoid DrawJetSkiShadow(s32 window'),
+                   ('    distSq = d.x * d.x + d.z * d.z;\n    dist = sqrtf(distSq);\n',
+                    '    distSq = d.x * d.x + d.z * d.z;\n    dist = SqrtInt(distSq);\n'),
+                   ('    s32 j;\n', '    s16 j;\n')],
+ 'lenxz s16 i': [('void DrawJetSkiShadow(s32 window',
+                  'static inline f32 LengthXZ(f32 x, f32 z) {\n'
+                  '    s32 sq = x * x + z * z;\n'
+                  '    return sqrtf(sq);\n'
+                  '}\n'
+                  '\n'
+                  'void DrawJetSkiShadow(s32 window'),
+                 ('    distSq = d.x * d.x + d.z * d.z;\n    dist = sqrtf(distSq);\n',
+                  '    dist = LengthXZ(d.x, d.z);\n'),
+                 ('    s32 i;\n', '    s16 i;\n')],
+ 'lenxz u16 i': [('void DrawJetSkiShadow(s32 window',
+                  'static inline f32 LengthXZ(f32 x, f32 z) {\n'
+                  '    s32 sq = x * x + z * z;\n'
+                  '    return sqrtf(sq);\n'
+                  '}\n'
+                  '\n'
+                  'void DrawJetSkiShadow(s32 window'),
+                 ('    distSq = d.x * d.x + d.z * d.z;\n    dist = sqrtf(distSq);\n',
+                  '    dist = LengthXZ(d.x, d.z);\n'),
+                 ('    s32 i;\n', '    u16 i;\n')],
+ 'lenxz u8 i': [('void DrawJetSkiShadow(s32 window',
+                 'static inline f32 LengthXZ(f32 x, f32 z) {\n'
+                 '    s32 sq = x * x + z * z;\n'
+                 '    return sqrtf(sq);\n'
+                 '}\n'
+                 '\n'
+                 'void DrawJetSkiShadow(s32 window'),
+                ('    distSq = d.x * d.x + d.z * d.z;\n    dist = sqrtf(distSq);\n',
+                 '    dist = LengthXZ(d.x, d.z);\n'),
+                ('    s32 i;\n', '    u8 i;\n')],
+ 'lenxz s16 ij': [('void DrawJetSkiShadow(s32 window',
+                   'static inline f32 LengthXZ(f32 x, f32 z) {\n'
+                   '    s32 sq = x * x + z * z;\n'
+                   '    return sqrtf(sq);\n'
+                   '}\n'
+                   '\n'
+                   'void DrawJetSkiShadow(s32 window'),
+                  ('    distSq = d.x * d.x + d.z * d.z;\n    dist = sqrtf(distSq);\n',
+                   '    dist = LengthXZ(d.x, d.z);\n'),
+                  ('    s32 i;\n', '    s16 i;\n'),
+                  ('    s32 j;\n', '    s16 j;\n')],
+ 'lenxz u16 ij': [('void DrawJetSkiShadow(s32 window',
+                   'static inline f32 LengthXZ(f32 x, f32 z) {\n'
+                   '    s32 sq = x * x + z * z;\n'
+                   '    return sqrtf(sq);\n'
+                   '}\n'
+                   '\n'
+                   'void DrawJetSkiShadow(s32 window'),
+                  ('    distSq = d.x * d.x + d.z * d.z;\n    dist = sqrtf(distSq);\n',
+                   '    dist = LengthXZ(d.x, d.z);\n'),
+                  ('    s32 i;\n', '    u16 i;\n'),
+                  ('    s32 j;\n', '    u16 j;\n')],
+ 'lenxz s16 j': [('void DrawJetSkiShadow(s32 window',
+                  'static inline f32 LengthXZ(f32 x, f32 z) {\n'
+                  '    s32 sq = x * x + z * z;\n'
+                  '    return sqrtf(sq);\n'
+                  '}\n'
+                  '\n'
+                  'void DrawJetSkiShadow(s32 window'),
+                 ('    distSq = d.x * d.x + d.z * d.z;\n    dist = sqrtf(distSq);\n',
+                  '    dist = LengthXZ(d.x, d.z);\n'),
+                 ('    s32 j;\n', '    s16 j;\n')]}
 
-TRIED = {'unused after dist': "2026-12-04: 50/50 against the source's 2/2; seeded from an earlier agent's scratch file",
+TRIED = {'unused after dist': "2026-12-05: 50/50 against the source's 2/2",
  'unused before dist': "2026-12-04: 50/50 against the source's 2/2; seeded from an earlier agent's scratch file",
  'dist f32 copy': "2026-12-04: 2/2 against the source's 2/2; seeded from an earlier agent's scratch file",
  'sqrt of float local': "2026-12-04: 124/47 against the source's 2/2; seeded from an earlier agent's scratch file",
  'block dist': "2026-12-04: 2/2 against the source's 2/2; seeded from an earlier agent's scratch file",
- 'LengthXZ': "2026-12-04: 237/116 against the source's 2/2; seeded from an earlier agent's scratch file",
+ 'LengthXZ': "2026-12-05: 237/116 against the source's 2/2",
  'IntSqrt': "2026-12-04: 2/2 against the source's 2/2; seeded from an earlier agent's scratch file",
  'DistSqXZ': "2026-12-04: 28/29 against the source's 2/2; seeded from an earlier agent's scratch file",
  'DistSqXZ nested': "2026-12-04: 219/139 against the source's 2/2; seeded from an earlier agent's scratch file",
@@ -244,7 +361,7 @@ TRIED = {'unused after dist': "2026-12-04: 50/50 against the source's 2/2; seede
  'explicit swapped': "2026-12-04: 2/2 against the source's 2/2; seeded from an earlier agent's scratch file",
  'int i': "2026-12-04: 9/9 against the source's 2/2; seeded from an earlier agent's scratch file",
  'int i j': "2026-12-04: 9/9 against the source's 2/2; seeded from an earlier agent's scratch file",
- 's16 i': "2026-12-04: 372/315 against the source's 2/2; seeded from an earlier agent's scratch file",
+ 's16 i': "2026-12-05: 372/315 against the source's 2/2",
  'u32 i': "2026-12-04: 186/98 against the source's 2/2; seeded from an earlier agent's scratch file",
  '16u': "2026-12-04: 346/308 against the source's 2/2; seeded from an earlier agent's scratch file",
  'u after dist': "2026-12-04: 105/53 against the source's 2/2; seeded from an earlier agent's scratch file",
@@ -284,4 +401,28 @@ TRIED = {'unused after dist': "2026-12-04: 50/50 against the source's 2/2; seede
  'k in outer': "2026-12-04: 50/50 against the source's 2/2; seeded from an earlier agent's scratch file",
  'k in outer +h': "2026-12-04: 152/165 against the source's 2/2; seeded from an earlier agent's scratch file",
  'k block': "2026-12-04: 50/50 against the source's 2/2; seeded from an earlier agent's scratch file",
- 'k block +h': "2026-12-04: 152/165 against the source's 2/2; seeded from an earlier agent's scratch file"}
+ 'k block +h': "2026-12-04: 152/165 against the source's 2/2; seeded from an earlier agent's scratch file",
+ 'u16 i': "2026-12-05: 337/269 against the source's 2/2",
+ 'u8 i': "2026-12-05: 372/302 against the source's 2/2",
+ 's16 ij': "2026-12-05: 382/324 against the source's 2/2",
+ 'u16 ij': "2026-12-05: 386/274 against the source's 2/2",
+ 's16 j': "2026-12-05: 19/14 against the source's 2/2",
+ 'unused s16 i': "2026-12-05: 385/329 against the source's 2/2",
+ 'unused u16 i': "2026-12-05: 346/283 against the source's 2/2",
+ 'unused u8 i': "2026-12-05: 337/269 against the source's 2/2",
+ 'unused s16 ij': "2026-12-05: 395/338 against the source's 2/2",
+ 'unused u16 ij': "2026-12-05: 395/288 against the source's 2/2",
+ 'unused s16 j': "2026-12-05: 67/62 against the source's 2/2",
+ 'sqrtint s32': "2026-12-05: 2/2 against the source's 2/2",
+ 'sqrtint s16 i': "2026-12-05: 372/315 against the source's 2/2",
+ 'sqrtint u16 i': "2026-12-05: 337/269 against the source's 2/2",
+ 'sqrtint u8 i': "2026-12-05: 372/302 against the source's 2/2",
+ 'sqrtint s16 ij': "2026-12-05: 382/324 against the source's 2/2",
+ 'sqrtint u16 ij': "2026-12-05: 386/274 against the source's 2/2",
+ 'sqrtint s16 j': "2026-12-05: 19/14 against the source's 2/2",
+ 'lenxz s16 i': "2026-12-05: 510/369 against the source's 2/2",
+ 'lenxz u16 i': "2026-12-05: 477/323 against the source's 2/2",
+ 'lenxz u8 i': "2026-12-05: 487/348 against the source's 2/2",
+ 'lenxz s16 ij': "2026-12-05: 519/375 against the source's 2/2",
+ 'lenxz u16 ij': "2026-12-05: 514/325 against the source's 2/2",
+ 'lenxz s16 j': "2026-12-05: 248/122 against the source's 2/2"}

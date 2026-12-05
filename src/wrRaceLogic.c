@@ -1660,26 +1660,30 @@ void UpdatePlayerRaceProgress(s16 player) {
     }
 }
 
-// TODO: the frame: PAD_STACK(16) gives the original's size, but the inline sqrtf slot is at 0xC, the original's
-// at 0x10. The compiler lays out slots newest lowest and expands inlines after the body, so the original's word
-// under the slot is an object created after the sqrtf expansion and before the loop unrolling's count (an
-// inline after it, or a temp in memory), and no placement of PAD_STACK (12 + 4 after sqrtf) moves it. A former
-// fabricated LineCrossFracMs inline for the crossing fraction filled the 4 words exactly (its two parameters and two
-// locals), but put the slot at 0x14 and gave the products the wrong operand order and no `fmr` on the second
-// abs. Written in place, the offsets in dx/dz give the original's operand order, and the two distances must be
-// later webs of floats used earlier (dot, cross or side for the first, dist for the second) for the `fmr`;
-// new locals copy both abs values. The last argument of the bonus AddStuntScoreNotification is
-// extended with `extsh` in the original (an `s16` parameter broke wrStatus.c; `tmp = ... ? 1 : 0;` passed as
-// the argument, or a `(s16)` cast of the ternary, removes it, and so does a new `s16` local for the flag, 30
-// masked and 2 with registers masked; all read as fakematches. Only this call passes a variable there; the
-// callee compares `raised` without `extsh`, and its header is shared, so an `s16` in a prototype seen only
-// here would explain it too). Registers: the buoy pointer and buoyIdx (CSE temps) are swapped (mwcc_explain:
-// buoy's temp would have to be created after buoyIdx's), and the ternary's 0/1 is in r6 (r7 in the original,
-// which extends it into r6); no declaration order fixes them (`RacingLineLap1BuoyArray + buoyIdx`, the index
-// read again, the two swapped, buoyIdx as an s32 or int, a pointer step: no effect or worse).
-// `bonus *= StuntTimeBonusPerTenthSec` as its own statement gives the original's operand order of the mullw,
-// and `dot /= dot + dist;` the original's registers for the 33.0f constant and the quotient (here and in
-// UpdatePlayerRaceProgress). 36 masked, 3 with registers masked.
+// The time bonus of a checkpoint, in tenths of a second left, rounded at the crossing.
+// fabricated: a `return expr;` inline leaves an IR lowering temp under the inline sqrtf slot, where the original
+// has a word (see docs/matching/stack-frame-inlines.md, "Return values").
+static inline s32 TimeBonusTenths(RaceContext* ctx, s32 fracMs) {
+    return (ctx->stuntModeRemainingTimeMs + fracMs / 2) / 100;
+}
+
+// fabricated: the original extends the flag with `extsh` before the call, as an `s16` parameter does.
+static inline void AddTimeBonusNotification(s16 player, s32 bonus, s16 finish) {
+    AddStuntScoreNotification(player, 1, bonus, finish);
+}
+
+// TODO: registers only (28 masked, 0 with registers masked): the buoy pointer and buoyIdx (CSE temps) are swapped
+// (mwcc_explain: buoy's temp would have to be created after buoyIdx's); no declaration order fixes them
+// (`RacingLineLap1BuoyArray + buoyIdx`, the index read again, the two swapped, buoy declared after buoyIdx,
+// buoyIdx as an s32 or int, a pointer step: no effect or worse), and mwcc_whatif.py finds no decision to reverse.
+// PAD_STACK(8) is the 8 bytes over the sqrtf slot; the two helpers are what put the slot at the original's 0x10
+// and give the `extsh` (an `s16` local or cast for the flag gave the same code, read as fakematches; an `s16`
+// IsFinishBuoy predicate also gives the `extsh`, but used in the other finish tests too it is far worse).
+// Written in place, the offsets in dx/dz give the original's operand order, and the two distances must be later
+// webs of floats used earlier (dot, cross or side for the first, dist for the second) for the `fmr`; new locals
+// copy both abs values. `bonus *= StuntTimeBonusPerTenthSec` as its own statement gives the original's operand
+// order of the mullw, and `dot /= dot + dist;` the original's registers for the 33.0f constant and the quotient
+// (here and in UpdatePlayerRaceProgress).
 // `tmp` is one s16 scratch for the previous trick state, the held points and the lap count: the lap count clamp
 // merges its NumLaps copy and the held points are tested with `extsh.` only as later webs of a variable used
 // earlier (113 masked to 77), and the record loop's `j` shares the 0 of NewStuntRecordPlace only when `j` also
@@ -1709,7 +1713,7 @@ void UpdatePlayerStuntModeProgress(s16 player) {
     f32 dot;
     f32 cross;
     f32 side;
-    PAD_STACK(16);
+    PAD_STACK(8);
 
     if (*notifDelay > 0) {
         if (--*notifDelay <= 0) {
@@ -2071,11 +2075,11 @@ void UpdatePlayerStuntModeProgress(s16 player) {
             dot /= dot + dist;
             fracMs = 33.0f * dot;
             ctx->lapCheckpointTimes[ctx->currentLap - 1].timesMs[ctx->nextStuntModeCheckpoint] = ctx->curTotalTimeMs - fracMs;
-            bonus = (ctx->stuntModeRemainingTimeMs + fracMs / 2) / 100;
+            bonus = TimeBonusTenths(ctx, fracMs);
             bonus *= StuntTimeBonusPerTenthSec;
             ctx->int_0x324 = 0;
             if (bonus > 0) {
-                AddStuntScoreNotification(player, 1, bonus, buoyIdx == StartFinishBuoyIndex ? 1 : 0);
+                AddTimeBonusNotification(player, bonus, buoyIdx == StartFinishBuoyIndex ? 1 : 0);
             }
             if (buoyIdx == StartFinishBuoyIndex) {
                 StuntModeFinishTimeBonus[player] = bonus;

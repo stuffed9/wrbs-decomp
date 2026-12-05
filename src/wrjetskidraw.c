@@ -728,6 +728,9 @@ static f32 GetJetSkiDepthAndHiddenMulti(Camera* cam, JetSki* jetSki, volatile s8
 // the counter as a parameter, initialised, in a while loop or in a block, and src/dst parameters
 // for the two arrays, change nothing. m and t (and eye, target, waterY) declared in the
 // reflection's block don't move them either: block-scope locals still go above inlined ones.
+// The original's counter is a range that split_variable_range makes after all optimizer passes, so a
+// helper's counter has to be the second def-use range of its variable; as a parameter (passed i or 0)
+// it is the parameter copy's only range and gets the same registers as a local.
 void UpdateJetSkiLodsAndViewMatrices(void) {
     s32 i;
     s32 j;

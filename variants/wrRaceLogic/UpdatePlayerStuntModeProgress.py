@@ -105,7 +105,26 @@ VARIANTS = {'cast_tern': [('AddStuntScoreNotification(player, 1, bonus, buoyIdx 
                           '                s16 finish;\n'),
                          ('AddStuntScoreNotification(player, 1, bonus, buoyIdx == StartFinishBuoyIndex ? 1 : 0);',
                           'finish = buoyIdx == StartFinishBuoyIndex ? 1 : 0;\n'
-                          '                AddStuntScoreNotification(player, 1, bonus, finish);')]}
+                          '                AddStuntScoreNotification(player, 1, bonus, finish);')],
+ 'decl buoy after buoyIdx': [('    Buoy* buoy;\n', ''), ('    s16 buoyIdx;\n', '    s16 buoyIdx;\n    Buoy* buoy;\n')],
+ 'IsFinishBuoy s16 predicate': [('static inline void AddTimeBonusNotification(s16 player, s32 bonus, s16 finish) {\n',
+                                 'static inline s16 IsFinishBuoy(s16 idx) {\n'
+                                 '    return idx == StartFinishBuoyIndex ? 1 : 0;\n'
+                                 '}\n'
+                                 '\n'
+                                 'static inline void AddTimeBonusNotification(s16 player, s32 bonus, s16 finish) {\n'),
+                                ('                AddTimeBonusNotification(player, bonus, buoyIdx == '
+                                 'StartFinishBuoyIndex ? 1 : 0);\n',
+                                 '                AddStuntScoreNotification(player, 1, bonus, '
+                                 'IsFinishBuoy(buoyIdx));\n')],
+ 'no notification helper': [('                AddTimeBonusNotification(player, bonus, buoyIdx == StartFinishBuoyIndex '
+                             '? 1 : 0);\n',
+                             '                AddStuntScoreNotification(player, 1, bonus, buoyIdx == '
+                             'StartFinishBuoyIndex ? 1 : 0);\n')],
+ 'flag without ternary': [('                AddTimeBonusNotification(player, bonus, buoyIdx == StartFinishBuoyIndex ? '
+                           '1 : 0);\n',
+                           '                AddTimeBonusNotification(player, bonus, buoyIdx == '
+                           'StartFinishBuoyIndex);\n')]}
 
 TRIED = {'cast_tern': "2026-12-04: 33/2 against the source's 39/3; seeded from an earlier agent's scratch file",
  'cmp': "2026-12-04: 487/9 against the source's 39/3; seeded from an earlier agent's scratch file",
@@ -147,4 +166,8 @@ TRIED = {'cast_tern': "2026-12-04: 33/2 against the source's 39/3; seeded from a
  'finish_local_first': "2026-12-05: 30/2 against the source's 36/3; fakematch",
  'finish_before_if': "2026-12-05: 50/8 against the source's 36/3; fakematch",
  'finish_block': "2026-12-05: 30/2 against the source's 36/3; fakematch",
- 'finish_block_braces': "2026-12-05: 30/2 against the source's 36/3; fakematch"}
+ 'finish_block_braces': "2026-12-05: 30/2 against the source's 36/3; fakematch",
+ 'decl buoy after buoyIdx': "2026-12-05: 28/0 against the source's 28/0",
+ 'IsFinishBuoy s16 predicate': "2026-12-05: 28/0 against the source's 28/0",
+ 'no notification helper': "2026-12-05: 34/1 against the source's 28/0",
+ 'flag without ternary': "2026-12-05: 482/8 against the source's 28/0"}
