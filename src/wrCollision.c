@@ -166,6 +166,9 @@ void InitWallCollisionGrid(CollisionGridDesc* grid) {
 // schedule the loads and stores. Its `lha` sits before the first `stw`, so the second run saw one block; a lookup
 // block apart only in the first run needs a boundary that Peephole_MergeAdjacentBlocks keeps before scheduling
 // and removes after the epilogue, which only the epilogue block (flag 2) or an entry block (flag 1) gives.
+// InitWallCollisionGrid's dead `s32 x = (s32)header / 4;` (and `>> 1`, `% 4`, `/ 2`, `/ 8`) does nothing here
+// (15-16); a dead `x = CourseId / 4` checked with header (`header == 0 || x == 0`) gives 12, with the `lis`
+// late but an extra `cmplwi`.
 void InitTerrainCollisionGrid(CollisionGridDesc* grid) {
     u32 header = grid->headerOffset;
     u32 prims = grid->primitivesOffset;
@@ -1047,18 +1050,6 @@ void CollideJetSkiWithCourseOutBuoys(JetSki* jetSki) {
 }
 
 // Course-out buoys of type 4 are cylinders with their top at the buoy's position, the others are spheres.
-// TODO: float registers only (30 lines): the original merges each inlined sqrtf's result with the sum (no `b; fmr` on
-// the skip path), which needs the sum to be a compiler temp, and only temps coalesce. Here the sum is the first web
-// of `dist`, which keeps the name. Any live assignment of dist before the loop (e.g. `dist = left->vel.x;` stored
-// twice) makes the sum a later web and gives the original's float registers exactly, but no such code is in the asm.
-// A dead store there, a web after the loop body, a separate `impact`, the impact in `pen` or `inv`, and `pen` merged
-// into dist don't help. The sums as expressions (CSE temps) fix the roots but give the sums f7, dx/dy/dz f0/f4/f5
-// and x/y/z f8-f10 (66 lines): the temp then has too few neighbours to be coloured first like the original's.
-// Only the first web of a variable in the code keeps its name, so the sum needs a variable assigned before it, and
-// the loop's first float assignment is this sum; `(dist = ...) > max` in the test changes nothing.
-// The IR's range splitting (mwcc_explain report) puts the sum and `dist += dy * dy` in one web, which keeps the
-// name, and splits off only the impact (`@617`); `dist = dist + dy * dy` and `dist = dx * dx; dist += dz * dz;`
-// change nothing.
 void CollideProbeWithCourseOutBuoys(s32 last, u8* cell, JetSki* jetSki, JetSkiCollisionProbes* probe) {
     s32 i;
     CourseOutBuoy* buoy;
@@ -1069,7 +1060,7 @@ void CollideProbeWithCourseOutBuoys(s32 last, u8* cell, JetSki* jetSki, JetSkiCo
     f32 dx;
     f32 dy;
     f32 dz;
-    f32 inv;
+    f32 t;
     f32 pen;
     f32 px;
     f32 py;
@@ -1085,8 +1076,8 @@ void CollideProbeWithCourseOutBuoys(s32 last, u8* cell, JetSki* jetSki, JetSkiCo
         buoy = &CourseOutBuoys[cell[i]];
         dx = x - buoy->position.x;
         dz = z - buoy->position.z;
-        dist = dx * dx + dz * dz;
-        if (dist > JetSkiCourseOutBuoyCollisionDistSqr) {
+        t = dx * dx + dz * dz;
+        if (t > JetSkiCourseOutBuoyCollisionDistSqr) {
             continue;
         }
         dy = y - buoy->position.y;
@@ -1094,23 +1085,23 @@ void CollideProbeWithCourseOutBuoys(s32 last, u8* cell, JetSki* jetSki, JetSkiCo
             if (dy > 0.0f) {
                 continue;
             }
-            dist = sqrtf(dist);
-            inv = 1.0f / dist;
+            dist = sqrtf(t);
+            t = 1.0f / dist;
             dy = 0.0f;
-            dx *= inv;
-            dz *= inv;
+            dx *= t;
+            dz *= t;
             pen = (JETSKI_SPHERE_RADIUS + CourseOutBuoyRadius) - dist;
         } else {
-            dist += dy * dy;
-            if (dist > JetSkiCourseOutBuoyCollisionDistSqr) {
+            t += dy * dy;
+            if (t > JetSkiCourseOutBuoyCollisionDistSqr) {
                 continue;
             }
-            dist = sqrtf(dist);
-            inv = 1.0f / dist;
-            dx *= inv;
-            dy *= inv;
+            dist = sqrtf(t);
+            t = 1.0f / dist;
+            dx *= t;
+            dy *= t;
             pen = (JETSKI_SPHERE_RADIUS + CourseOutBuoyRadius) - dist;
-            dz *= inv;
+            dz *= t;
         }
         px = pen * dx;
         py = pen * dy;
