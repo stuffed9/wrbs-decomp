@@ -64,7 +64,207 @@ VARIANTS = {'keys before if': [('    GXColor* c1;\n\n    numLayers',
            '            c1 = &CurScenePtr->colorArray[mat->keys[k1].colorIdx];\n'
            '            c0 = &CurScenePtr->colorArray[mat->keys[k0].colorIdx];\n')],
  'decl T S': [('    f32 frac;\n    f32 scaleS;\n    f32 scaleT;\n    u32* texRef;',
-               '    f32 frac;\n    f32 scaleT;\n    f32 scaleS;\n    u32* texRef;')]}
+               '    f32 frac;\n    f32 scaleT;\n    f32 scaleS;\n    u32* texRef;')],
+ 'time8': [('c0 = &CurScenePtr->colorArray[mat->keys[k0].colorIdx];',
+            'c0 = &CurScenePtr->colorArray[mat->keys[k0].time[8]];'),
+           ('c1 = &CurScenePtr->colorArray[mat->keys[k1].colorIdx];',
+            'c1 = &CurScenePtr->colorArray[mat->keys[k1].time[8]];')],
+ 'keysptr': [('c0 = &CurScenePtr->colorArray[mat->keys[k0].colorIdx];',
+              'c0 = &CurScenePtr->colorArray[(mat->keys + k0)->colorIdx];'),
+             ('c1 = &CurScenePtr->colorArray[mat->keys[k1].colorIdx];',
+              'c1 = &CurScenePtr->colorArray[(mat->keys + k1)->colorIdx];')],
+ 'unk_m1': [('c0 = &CurScenePtr->colorArray[mat->keys[k0].colorIdx];',
+             'c0 = &CurScenePtr->colorArray[mat->keys[k0].unk12[-1]];'),
+            ('c1 = &CurScenePtr->colorArray[mat->keys[k1].colorIdx];',
+             'c1 = &CurScenePtr->colorArray[mat->keys[k1].unk12[-1]];')],
+ 'idx_i0': [('c0 = &CurScenePtr->colorArray[mat->keys[k0].colorIdx];',
+             'c0 = &CurScenePtr->colorArray[(&mat->keys[k0].colorIdx)[i]];'),
+            ('c1 = &CurScenePtr->colorArray[mat->keys[k1].colorIdx];',
+             'c1 = &CurScenePtr->colorArray[(&mat->keys[k1].colorIdx)[i]];')],
+ 'keys local color only': [('    GXColor* c1;\n', '    GXColor* c1;\n    AnimMaterialKey* keys;\n'),
+                           ('    numLayers = MATERIAL_NUM_LAYERS(mat->header);\n    for',
+                            '    numLayers = MATERIAL_NUM_LAYERS(mat->header);\n    keys = mat->keys;\n    for'),
+                           ('c0 = &CurScenePtr->colorArray[mat->keys[k0].colorIdx];',
+                            'c0 = &CurScenePtr->colorArray[keys[k0].colorIdx];'),
+                           ('c1 = &CurScenePtr->colorArray[mat->keys[k1].colorIdx];',
+                            'c1 = &CurScenePtr->colorArray[keys[k1].colorIdx];')],
+ 'keys local in if': [('    GXColor* c1;\n', '    GXColor* c1;\n    AnimMaterialKey* keys;\n'),
+                      ('c0 = &CurScenePtr->colorArray[mat->keys[k0].colorIdx];',
+                       'keys = mat->keys;\n            c0 = &CurScenePtr->colorArray[keys[k0].colorIdx];'),
+                      ('c1 = &CurScenePtr->colorArray[mat->keys[k1].colorIdx];',
+                       'c1 = &CurScenePtr->colorArray[keys[k1].colorIdx];')],
+ 'key0 key1 ptrs': [('    GXColor* c1;\n',
+                     '    GXColor* c1;\n    AnimMaterialKey* key0;\n    AnimMaterialKey* key1;\n'),
+                    ('c0 = &CurScenePtr->colorArray[mat->keys[k0].colorIdx];',
+                     'key0 = mat->keys + k0;\n'
+                     '            key1 = mat->keys + k1;\n'
+                     '            c0 = &CurScenePtr->colorArray[key0->colorIdx];'),
+                    ('c1 = &CurScenePtr->colorArray[mat->keys[k1].colorIdx];',
+                     'c1 = &CurScenePtr->colorArray[key1->colorIdx];')],
+ 'byte loop': [('    GXColor* c1;\n', '    GXColor* c1;\n    s32 j;\n'),
+               ('            color.r = (1.0 - frac) * c0->r + frac * c1->r;\n'
+                '            color.g = (1.0 - frac) * c0->g + frac * c1->g;\n'
+                '            color.b = (1.0 - frac) * c0->b + frac * c1->b;\n'
+                '            color.a = (1.0 - frac) * c0->a + frac * c1->a;\n',
+                '            for (j = 0; j < 4; j++) {\n'
+                '                ((u8*)&color)[j] = (1.0 - frac) * ((u8*)c0)[j] + frac * ((u8*)c1)[j];\n'
+                '            }\n')],
+ 'byte loop k': [('            color.r = (1.0 - frac) * c0->r + frac * c1->r;\n'
+                  '            color.g = (1.0 - frac) * c0->g + frac * c1->g;\n'
+                  '            color.b = (1.0 - frac) * c0->b + frac * c1->b;\n'
+                  '            color.a = (1.0 - frac) * c0->a + frac * c1->a;\n',
+                  '            for (k = 0; k < 4; k++) {\n'
+                  '                ((u8*)&color)[k] = (1.0 - frac) * ((u8*)c0)[k] + frac * ((u8*)c1)[k];\n'
+                  '            }\n')],
+ 'if in else-less merged': [('        if (i == 0) {\n            c0', '        if (!i) {\n            c0')],
+ 'dead colorIdx reads': [('            GXSetTevColor(GX_TEVREG0, color);\n',
+                          '            GXSetTevColor(GX_TEVREG0, color);\n'
+                          '            mat->keys[k0].colorIdx;\n'
+                          '            mat->keys[k1].colorIdx;\n')],
+ 'dead colorIdx reads k1 first': [('            GXSetTevColor(GX_TEVREG0, color);\n',
+                                   '            GXSetTevColor(GX_TEVREG0, color);\n'
+                                   '            mat->keys[k1].colorIdx;\n'
+                                   '            mat->keys[k0].colorIdx;\n')],
+ 'dead key reads': [('            GXSetTevColor(GX_TEVREG0, color);\n',
+                     '            GXSetTevColor(GX_TEVREG0, color);\n'
+                     '            mat->keys[k0];\n'
+                     '            mat->keys[k1];\n')],
+ 'keys in if + dead key reads': [('    GXColor* c1;\n',
+                                  '    GXColor* c1;\n    AnimMaterialKey* key0;\n    AnimMaterialKey* key1;\n'),
+                                 ('            c0 = &CurScenePtr->colorArray[mat->keys[k0].colorIdx];\n'
+                                  '            c1 = &CurScenePtr->colorArray[mat->keys[k1].colorIdx];\n',
+                                  '            key0 = &mat->keys[k0];\n'
+                                  '            key1 = &mat->keys[k1];\n'
+                                  '            c0 = &CurScenePtr->colorArray[key0->colorIdx];\n'
+                                  '            c1 = &CurScenePtr->colorArray[key1->colorIdx];\n'),
+                                 ('            GXSetTevColor(GX_TEVREG0, color);\n',
+                                  '            GXSetTevColor(GX_TEVREG0, color);\n'
+                                  '            key0->colorIdx;\n'
+                                  '            key1->colorIdx;\n')],
+ 'keys in if + dead key1 key0': [('    GXColor* c1;\n',
+                                  '    GXColor* c1;\n    AnimMaterialKey* key0;\n    AnimMaterialKey* key1;\n'),
+                                 ('            c0 = &CurScenePtr->colorArray[mat->keys[k0].colorIdx];\n'
+                                  '            c1 = &CurScenePtr->colorArray[mat->keys[k1].colorIdx];\n',
+                                  '            key0 = &mat->keys[k0];\n'
+                                  '            key1 = &mat->keys[k1];\n'
+                                  '            c0 = &CurScenePtr->colorArray[key0->colorIdx];\n'
+                                  '            c1 = &CurScenePtr->colorArray[key1->colorIdx];\n'),
+                                 ('            GXSetTevColor(GX_TEVREG0, color);\n',
+                                  '            GXSetTevColor(GX_TEVREG0, color);\n'
+                                  '            key1->colorIdx;\n'
+                                  '            key0->colorIdx;\n')],
+ 'keys in if + dead bare': [('    GXColor* c1;\n',
+                             '    GXColor* c1;\n    AnimMaterialKey* key0;\n    AnimMaterialKey* key1;\n'),
+                            ('            c0 = &CurScenePtr->colorArray[mat->keys[k0].colorIdx];\n'
+                             '            c1 = &CurScenePtr->colorArray[mat->keys[k1].colorIdx];\n',
+                             '            key0 = &mat->keys[k0];\n'
+                             '            key1 = &mat->keys[k1];\n'
+                             '            c0 = &CurScenePtr->colorArray[key0->colorIdx];\n'
+                             '            c1 = &CurScenePtr->colorArray[key1->colorIdx];\n'),
+                            ('            GXSetTevColor(GX_TEVREG0, color);\n',
+                             '            GXSetTevColor(GX_TEVREG0, color);\n'
+                             '            *key0;\n'
+                             '            *key1;\n')],
+ 'keys in if + dead time': [('    GXColor* c1;\n',
+                             '    GXColor* c1;\n    AnimMaterialKey* key0;\n    AnimMaterialKey* key1;\n'),
+                            ('            c0 = &CurScenePtr->colorArray[mat->keys[k0].colorIdx];\n'
+                             '            c1 = &CurScenePtr->colorArray[mat->keys[k1].colorIdx];\n',
+                             '            key0 = &mat->keys[k0];\n'
+                             '            key1 = &mat->keys[k1];\n'
+                             '            c0 = &CurScenePtr->colorArray[key0->colorIdx];\n'
+                             '            c1 = &CurScenePtr->colorArray[key1->colorIdx];\n'),
+                            ('            GXSetTevColor(GX_TEVREG0, color);\n',
+                             '            GXSetTevColor(GX_TEVREG0, color);\n'
+                             '            key0->time[0];\n'
+                             '            key1->time[0];\n')],
+ 'dead time0 reads': [('            GXSetTevColor(GX_TEVREG0, color);\n',
+                       '            GXSetTevColor(GX_TEVREG0, color);\n'
+                       '            mat->keys[k0].time[0];\n'
+                       '            mat->keys[k1].time[0];\n')],
+ 'keys in if + dead at loop end': [('    GXColor* c1;\n',
+                                    '    GXColor* c1;\n    AnimMaterialKey* key0;\n    AnimMaterialKey* key1;\n'),
+                                   ('            c0 = &CurScenePtr->colorArray[mat->keys[k0].colorIdx];\n'
+                                    '            c1 = &CurScenePtr->colorArray[mat->keys[k1].colorIdx];\n',
+                                    '            key0 = &mat->keys[k0];\n'
+                                    '            key1 = &mat->keys[k1];\n'
+                                    '            c0 = &CurScenePtr->colorArray[key0->colorIdx];\n'
+                                    '            c1 = &CurScenePtr->colorArray[key1->colorIdx];\n'),
+                                   ('        QvLoadTexture(*texRef, i, numLayers, wrap, (mat->header >> (numLayers * 2 '
+                                    '+ 8)) & 3);\n',
+                                    '        QvLoadTexture(*texRef, i, numLayers, wrap, (mat->header >> (numLayers * 2 '
+                                    '+ 8)) & 3);\n'
+                                    '        key0->colorIdx;\n'
+                                    '        key1->colorIdx;\n')],
+ 'dead colorIdx at loop end': [('        QvLoadTexture(*texRef, i, numLayers, wrap, (mat->header >> (numLayers * 2 + '
+                                '8)) & 3);\n',
+                                '        QvLoadTexture(*texRef, i, numLayers, wrap, (mat->header >> (numLayers * 2 + '
+                                '8)) & 3);\n'
+                                '        mat->keys[k0].colorIdx;\n'
+                                '        mat->keys[k1].colorIdx;\n')],
+ 'loop on k1': [('            for (k = 1; k < mat->numKeys; k++) {\n'
+                 '                if (mat->keys[k].time[i] * 16 > t) {\n'
+                 '                    break;\n'
+                 '                }\n'
+                 '            }\n'
+                 '            k0 = k - 1;\n'
+                 '            k1 = k;\n',
+                 '            for (k1 = 1; k1 < mat->numKeys; k1++) {\n'
+                 '                if (mat->keys[k1].time[i] * 16 > t) {\n'
+                 '                    break;\n'
+                 '                }\n'
+                 '            }\n'
+                 '            k0 = k1 - 1;\n')],
+ 'k1 = k first': [('            for (k = 1; k < mat->numKeys; k++) {\n'
+                   '                if (mat->keys[k].time[i] * 16 > t) {\n'
+                   '                    break;\n'
+                   '                }\n'
+                   '            }\n'
+                   '            k0 = k - 1;\n'
+                   '            k1 = k;\n',
+                   '            for (k = 1; k < mat->numKeys; k++) {\n'
+                   '                if (mat->keys[k].time[i] * 16 > t) {\n'
+                   '                    break;\n'
+                   '                }\n'
+                   '            }\n'
+                   '            k1 = k;\n'
+                   '            k0 = k - 1;\n')],
+ 'k0 = k1 - 1': [('            for (k = 1; k < mat->numKeys; k++) {\n'
+                  '                if (mat->keys[k].time[i] * 16 > t) {\n'
+                  '                    break;\n'
+                  '                }\n'
+                  '            }\n'
+                  '            k0 = k - 1;\n'
+                  '            k1 = k;\n',
+                  '            for (k = 1; k < mat->numKeys; k++) {\n'
+                  '                if (mat->keys[k].time[i] * 16 > t) {\n'
+                  '                    break;\n'
+                  '                }\n'
+                  '            }\n'
+                  '            k1 = k;\n'
+                  '            k0 = k1 - 1;\n')],
+ 'one k0 first': [('            k1 = 0;\n            k0 = 0;\n', '            k0 = 0;\n            k1 = 0;\n')],
+ 'one chain': [('            k1 = 0;\n            k0 = 0;\n', '            k0 = k1 = 0;\n')],
+ 'one chain2': [('            k1 = 0;\n            k0 = 0;\n', '            k1 = k0 = 0;\n')],
+ 'c0 c1 as u8*': [('    GXColor* c0;\n    GXColor* c1;\n', '    u8* c0;\n    u8* c1;\n'),
+                  ('            c0 = &CurScenePtr->colorArray[mat->keys[k0].colorIdx];\n'
+                   '            c1 = &CurScenePtr->colorArray[mat->keys[k1].colorIdx];\n',
+                   '            c0 = (u8*)&CurScenePtr->colorArray[mat->keys[k0].colorIdx];\n'
+                   '            c1 = (u8*)&CurScenePtr->colorArray[mat->keys[k1].colorIdx];\n'),
+                  ('c0->r', 'c0[0]'),
+                  ('c1->r', 'c1[0]'),
+                  ('c0->g', 'c0[1]'),
+                  ('c1->g', 'c1[1]'),
+                  ('c0->b', 'c0[2]'),
+                  ('c1->b', 'c1[2]'),
+                  ('c0->a', 'c0[3]'),
+                  ('c1->a', 'c1[3]')],
+ 'idx plus base': [('            c0 = &CurScenePtr->colorArray[mat->keys[k0].colorIdx];\n'
+                    '            c1 = &CurScenePtr->colorArray[mat->keys[k1].colorIdx];\n',
+                    '            c0 = mat->keys[k0].colorIdx + CurScenePtr->colorArray;\n'
+                    '            c1 = mat->keys[k1].colorIdx + CurScenePtr->colorArray;\n')],
+ 'dead k1 first': [('            mat->keys[k0].time[i] * 16;\n            mat->keys[k1].time[i] * 16;\n',
+                    '            mat->keys[k1].time[i] * 16;\n            mat->keys[k0].time[i] * 16;\n')],
+ 'decl c1 c0': [('    GXColor* c0;\n    GXColor* c1;\n', '    GXColor* c1;\n    GXColor* c0;\n')]}
 
 TRIED = {'keys before if': "2026-12-04: 84/41 against the source's 12/6; seeded from an earlier agent's scratch file",
  'keys before if, uv too': "2026-12-04: 84/42 against the source's 12/6; seeded from an earlier agent's scratch file",
@@ -73,5 +273,35 @@ TRIED = {'keys before if': "2026-12-04: 84/41 against the source's 12/6; seeded 
  'keys block': "2026-12-04: 115/89 against the source's 12/6; seeded from an earlier agent's scratch file",
  'idx paren': "2026-12-04: 12/6 against the source's 12/6; seeded from an earlier agent's scratch file",
  'scene plus': "2026-12-04: 12/6 against the source's 12/6; seeded from an earlier agent's scratch file",
- 'swap': "2026-12-04: 19/16 against the source's 12/6; seeded from an earlier agent's scratch file",
- 'decl T S': "2026-12-04: 12/6 against the source's 12/6; seeded from an earlier agent's scratch file"}
+ 'swap': "2026-12-05: 13/5 against the source's 7/2",
+ 'decl T S': "2026-12-04: 12/6 against the source's 12/6; seeded from an earlier agent's scratch file",
+ 'time8': "2026-12-05: 12/6 against the source's 12/6; fakematch",
+ 'keysptr': "2026-12-05: 12/6 against the source's 12/6",
+ 'unk_m1': "2026-12-05: 12/6 against the source's 12/6; fakematch",
+ 'idx_i0': "2026-12-05: 21/9 against the source's 12/6",
+ 'keys local color only': "2026-12-05: 84/9 against the source's 12/6",
+ 'keys local in if': "2026-12-05: 84/9 against the source's 12/6",
+ 'key0 key1 ptrs': "2026-12-05: 115/89 against the source's 12/6",
+ 'byte loop': "2026-12-05: 115/89 against the source's 12/6",
+ 'byte loop k': "2026-12-05: 117/91 against the source's 12/6",
+ 'if in else-less merged': "2026-12-05: 12/6 against the source's 12/6",
+ 'dead colorIdx reads': "2026-12-05: 7/2 against the source's 7/2",
+ 'dead colorIdx reads k1 first': "2026-12-05: 10/2 against the source's 7/2",
+ 'dead key reads': "2026-12-05: 7/2 against the source's 7/2",
+ 'keys in if + dead key reads': "2026-12-05: 15/14 against the source's 7/2",
+ 'keys in if + dead key1 key0': "2026-12-05: 15/14 against the source's 7/2",
+ 'keys in if + dead bare': "2026-12-05: 110/85 against the source's 7/2",
+ 'keys in if + dead time': "2026-12-05: 110/85 against the source's 7/2",
+ 'dead time0 reads': "2026-12-05: 7/2 against the source's 7/2",
+ 'keys in if + dead at loop end': "2026-12-05: 18/12 against the source's 7/2",
+ 'dead colorIdx at loop end': "2026-12-05: 21/9 against the source's 7/2",
+ 'loop on k1': "2026-12-05: 50/42 against the source's 7/2",
+ 'k1 = k first': "2026-12-05: 7/2 against the source's 7/2",
+ 'k0 = k1 - 1': "2026-12-05: 7/2 against the source's 7/2",
+ 'one k0 first': "2026-12-05: 9/2 against the source's 7/2",
+ 'one chain': "2026-12-05: 7/2 against the source's 7/2",
+ 'one chain2': "2026-12-05: 9/2 against the source's 7/2",
+ 'c0 c1 as u8*': "2026-12-05: 7/2 against the source's 7/2",
+ 'idx plus base': "2026-12-05: 7/2 against the source's 7/2",
+ 'dead k1 first': "2026-12-05: 10/2 against the source's 7/2",
+ 'decl c1 c0': "2026-12-05: 18/2 against the source's 7/2"}
