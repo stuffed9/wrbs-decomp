@@ -130,7 +130,7 @@ void* LoadSndFileAsync(char* name, u32* outSize, s32 useCurrHeap, DVDCallback ca
     u32 size;
     void* buf;
     s32 offset;
-    char* n; // fabricated
+    char* n; // fakematch
 
     n = name;
     offset = FindSndFileOffset(n, &size);
