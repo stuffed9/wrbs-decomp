@@ -43,6 +43,10 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
 - **A pointer chosen by an `if`/`else` with `addi r0; mr r29, r0` is a ternary**: `volTab = voltab_index == 0 ? VolTab : DspDLSVolTab;` (SalCalcVolume).
 - **A ternary on a field also saved in another local, with a copy (`mr`) of the local in ours, is the field read again in the ternary's arm**: `committed = jetSki->committedCharacter; c = NextGameState == 10 ? 0 : jetSki->committedCharacter;` (UpdateJetSkiPhysicsParamsAndTricks).
   The test can still use the local, as in the `JETSKI_ANIM_LAST_FRAME` macro of the rider state functions (see "A ternary that tests a local" in [loads-stores-cse.md](loads-stores-cse.md)).
+- **A `c ? K : 0` value coloured after the code that follows it, where the original colours it first, can be an inline's result: `return K;` in a branch of the inline.**
+  A ternary's value is an IR lowering temp, created after every frontend object, so it gets a low virtual register and is coloured late; an inline's result temp is created at its expansion, between the locals of the inlines around it.
+  `mwcc_explain.py` shows it as a creation order search that moves the value next to the locals of the next inline.
+  Seen here: `b6 = HullPointTrackBit(points, idx, 64);`, with `if (result) { return bit; } return 0;` in the inline, where `b6 = HullPointLeavesTrack(points, idx) ? 64 : 0;` gave test 8's flags `r0, r5, r6` instead of `r5, r6, r7` (UpdateJetSkiGroundTracks, 25 to 0).
 - **A clamp whose compare comes after the store of the new value is an assignment inside the ternary**: `x = (x += 0.01f) > 1.0f ? 1.0f : x;` (UpdateRiderPoseAndJoints).
   The compare uses the sum in its register and the other arm loads the field again; as two statements MWCC loads the sum back for the compare and reuses that load in the arm (4 lines, the same with a `MIN` macro after the `+=`), and an `if`, a comma or an inline `MinF` are 26 to 44 lines off.
   The test on a compound assignment has the same signature in UpdateBreakables, whose `b->angle3 += 4.0f;` as a statement before `if (b->angle3 >= 360.0f)` loads the sum back (4 lines for each of its two wraps).

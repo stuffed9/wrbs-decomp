@@ -118,6 +118,32 @@ static BOOL HullPointLeavesTrack(HullPoint* points, u16* idx) {
     return result;
 }
 
+// fabricated: a copy of HullPointLeavesTrack that returns the hull point's bit of the mask.
+// Test 7's value has to be the inline's result temp for the registers to match, and a helper
+// that calls HullPointLeavesTrack is over the size limit for a nested expansion (CInline.c can_inline).
+static s32 HullPointTrackBit(HullPoint* points, u16* idx, s32 bit) {
+    BOOL touching;
+    BOOL validType;
+    BOOL result;
+
+    result = FALSE;
+    validType = FALSE;
+    touching = FALSE;
+    if ((points[*idx].flags & 4) && points[*idx].groundSurfaceType < 17) {
+        touching = TRUE;
+    }
+    if (touching && points[*idx].groundSurfaceType >= 0) {
+        validType = TRUE;
+    }
+    if (validType && lbl_8016DA20[points[*idx].groundSurfaceType][0] != 5) {
+        result = TRUE;
+    }
+    if (result) {
+        return bit;
+    }
+    return 0;
+}
+
 // fabricated: UpdateJetSkiGroundTracks's frame has the result temp of an inline that returns an expression
 static inline u8 FadeStep(u8 fade) {
     return fade == 0 ? 0 : fade - 1;
@@ -131,25 +157,6 @@ static void StartTrackRun(s16 player) {
     JetSkiGroundTracksRunLen[player][JetSkiGroundTracksRunHead[player]] = 0;
 }
 
-// TODO: 25 lines, registers only but for 2 (frame and every r1 offset right), all around test 8: the original has b6's
-// temp in r0, so test 8's three flags start with `li r5, 0; addi r6, r5, 0; addi r7, r5, 0` (addi can't copy r0), where
-// ours colours test 8's flags first (same simplify sweep, higher virtual registers) and gives b6 r7. No type of b5-b7 or
-// of mask, no if/ternary mix of the 8 tests (all 256 tried), b7 inside the `|` expression, and no declaration order
-// fixes it. `mask = b0 | ... | b5; mask |= b6; mask |= b7;` gives 12 lines (1 masked) but swaps the operands of the
-// last ORs and adds a clrlwi: the original is one `|` expression.
-// The frame was 0x10 too big with every test a ternary: each inline call in an expression gets a result temp
-// (CInline.c expand_inline_calls), unused after optimization, and every local with no register gets a slot (CodeGen.c).
-// The original has 5 such slots above sqrtf's `y` and one below it. A call that is a whole `if` condition gets no
-// temp, and b7 assigned in an `if`/`else` keeps its register, so 3 ternaries (with b7 one of them) or 4 (b7 in an
-// `if`/`else`) give the 5, with jetSki: which tests are ternaries is a guess. The slot below `y` is an inline's
-// expression result temp (stack-layout.md): FadeStep, or AbsF on one of the two dot products, gives it.
-// HullPointLeavesTrack takes a pointer to the index because an inline's argument that reads memory gets a temp
-// (CInline.c) and the original has none: `&points[GroundTrackHullPointIdxMaybe[1]]` as an argument kept the first
-// test's hull point in a register, where the original reads its surface type as `points + (idx * 0x34 + 0x30)`.
-// The eight `b` locals give the original's order of the tests and of the ORs (`mask |=` ORs as it goes, one `|`
-// expression hoists the tests in another order), but they are a guess. `points` set again before the surface chain
-// gives the original's `addi r3, r31, 0x90` there, also a guess. HullPointLeavesTrack's `result, validType, touching`
-// init order is only from the score (the other orders and chained or initialized declarations are worse).
 void UpdateJetSkiGroundTracks(void) {
     s16 i;
     s16 j;
@@ -203,14 +210,10 @@ void UpdateJetSkiGroundTracks(void) {
         } else {
             b3 = 0;
         }
-        if (HullPointLeavesTrack(points, &GroundTrackHullPointIdxMaybe2[0])) {
-            b4 = 16;
-        } else {
-            b4 = 0;
-        }
-        b5 = HullPointLeavesTrack(points, &GroundTrackHullPointIdxMaybe2[1]) ? 32 : 0;
-        b6 = HullPointLeavesTrack(points, &GroundTrackHullPointIdxMaybe2[2]) ? 64 : 0;
-        b7 = HullPointLeavesTrack(points, &GroundTrackHullPointIdxMaybe2[3]) ? 128 : 0;
+        b4 = HullPointTrackBit(points, &GroundTrackHullPointIdxMaybe2[0], 16);
+        b5 = HullPointTrackBit(points, &GroundTrackHullPointIdxMaybe2[1], 32);
+        b6 = HullPointTrackBit(points, &GroundTrackHullPointIdxMaybe2[2], 64);
+        b7 = HullPointTrackBit(points, &GroundTrackHullPointIdxMaybe2[3], 128);
         mask = b0 | b1 | b2 | b3 | b4 | b5 | b6 | b7;
 
         if (mask != 0) {

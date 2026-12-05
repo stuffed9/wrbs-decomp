@@ -262,6 +262,8 @@ Linked (`Matching`) TUs have no entry.
   `lbl_8016DA20` (track texture per surface type) and `lbl_8016DA44` (texture coordinates) are `.rodata` that may be shared; not split yet.
   `JetSkiGroundTracksSource` is written but its readers (if any) are not checked.
   The `HullPointLeavesTrack` / `StartTrackRun` helpers are guesses.
+  `HullPointTrackBit` is a fabricated copy of `HullPointLeavesTrack` that returns the bit, used for the four tests on the second index array: the match needs a result temp for test 7, and a wrapper that calls `HullPointLeavesTrack` is too big to expand nested.
+  With one bit helper for all eight tests every instruction matches but the frame is 0x10 too big (four more dead `b` locals).
 - **wrFreeRoam.c**: `.text` and every data section are split.
   `.data`, `.sdata`, `.rodata` and the `.sbss` layout match; `.bss` and `.rodata` are 4 bytes short of the split only because of trailing alignment.
   `FreeRoamMapBoundsArray` is a fabricated name for the 9x4 floats after the path table.
