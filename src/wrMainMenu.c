@@ -842,30 +842,31 @@ void ExitCurrentMenu(void) {
     }
 }
 
-// TODO: the original loads the paths with lwzx (ours: add, lwz 0x0) and one register differs at the top.
-// In refs/mwcc Operands_Add, lwzx needs the row address as a plain register, but ours is reg+0.
-// Tried: a char** row local (copy-propagated away), the definition's [10][15] shape, other element types,
-// one return at the end, rewrite_search.
-// Also tried: an inline helper for the three lookups (s16 or int parameters, or a row local in it), an incomplete
-// extern [][5][3], *(row + d), a byte offset cast, a flat [150] or [10][15] table, an s32 difficulty, d[row].
-// In Operands_Add, lwzx needs both operands as plain registers: the only other add;slwi;lwzx in the game,
-// RiderStuntAnimFrame, gets its row from an IR common subexpression (an EASS), so the original's [course][weather]
-// row was probably a register value. Also tried: casts on the row (char**, void*, u32, const char**, char* (*)[3]),
-// a struct { char* p[3]; } element, an inline helper taking the row, a shared `return paths[difficulty];` at the end
-// (the tail isn't duplicated: each path branches to one lwzx), other compiler versions.
-// mwcc_whatif: the original doesn't move `weather` into the stunt path's lookup (16 -> 10 wrong lines, registers
-// only); a difficulty local in that path doesn't change it.
-// A dead read of the whole lookup before each return (`MovieFilePathList[c][w][d];`) gives all three lwzx (16 -> 4,
-// only the top register left): the CSE makes the row a register. But it adds 7 IR temps and renumbers the strings
-// (@347 -> @354), and the original's strings are @347, so the original didn't have those extra temps. No effect:
-// a struct per course, `register char**` row, char* (*)[3] local, pointer arithmetic, &row[0], `(void)` dead read.
+// TODO: the original loads the paths with lwzx (ours: add, lwz 0x0): 12 lines, 6 with registers masked.
+// The `state` pointer, as in GetCourseSfxEnvIdsMaybe_8009b9e0, gives the registers at the top (16 to 12).
+// In refs/mwcc Operands_Add, lwzx needs both operands as plain registers, but our row is reg+0 (an address
+// expression); the only other add;slwi;lwzx in the game, RiderStuntAnimFrame, gets its row from an IR common
+// subexpression, so the original's [course][weather] row was probably a register value.
+// Tried: a char** row local (copy-propagated away, as are `register` and char* (*)[3] ones), the definition's
+// [10][15] shape, a flat [150] table, other element types, an incomplete extern [][5][3], a struct per course or a
+// struct { char* p[3]; } element, casts on the row or the index, *(row + d), d[row], &row[0], a byte offset cast,
+// an inline helper for the lookups (s16 or int parameters, taking the row or not), one return at the end or a
+// shared `return paths[difficulty];` (the original has a lwzx and blr in each path), an s32 difficulty,
+// other compiler versions, rewrite_search.
+// mwcc_whatif: the original doesn't propagate `weather` into the stunt path's lookup (6 lines, registers only);
+// s32, int or u8 weather, a `variant` local as in GetCourseSfxEnvIdsMaybe_8009b9e0 or a difficulty local don't.
+// A dead read of the whole lookup before each return (`MovieFilePathList[c][w][d];`) gives every line (0 with the
+// state pointer): the CSE makes the row a register, but nobody writes such a statement. It renumbers the strings
+// (@347 -> @354), but those names are ours, from symbols.txt, so that is no evidence either way.
 // Defining the table in this TU is far worse (94); it is at 0x802C9D6C, outside this TU's .data anyway.
 char* GetCourseMovieFilePath(void) {
+    CourseSelectDifficultyState* state;
     s16 course;
     s16 weather;
     s16 difficulty;
 
-    course = CourseMenuOrder[CourseSelectStates[GameKind.difficulty].courseSelection];
+    state = &CourseSelectStates[GameKind.difficulty];
+    course = CourseMenuOrder[state->courseSelection];
     if (IsExhibition) {
         return "Movies/dolphin.mvm";
     }
@@ -2551,20 +2552,32 @@ static void CopyMovieFrame(void) {
     }
 }
 
+// fabricated: the blinking arrow of the character select, with a named color like DrawStuntModeCourseSelectWeather's.
+// Its slot is the original's dead object under CopyMovieFrame's locals in DrawCharacterSelect's frame.
+static void DrawCharacterSelectArrow(void) {
+    u32 color = 0xFFC800FF;
+
+    CurrentMenuSpritePtr->descriptor = 13;
+    CurrentMenuSpritePtr->color1 = color;
+    CurrentMenuSpritePtr->alpha = 255.0f * MenuArrowTransparencyVal;
+    DrawSpriteTinted(CurrentMenuSpritePtr, 67, 311);
+    CurrentMenuSpritePtr->alpha = 255;
+}
+
 // The character select: the rider's movie in the frame, the name, the icon row and the stat bars, which grow or shrink
 // one point per frame towards the selected character's values.
-// TODO: the original's frame is 0x10 bigger: 4 more bytes below white than in DrawCharacterSelectTransitionToCustomize,
-// and 12 between the color's argument copy and the conversion slots, which PAD_STACK(12) stands for (32 to 6).
-// The 4 below white would be a dead object of an inline expanded after CopyMovieFrame: a test inline of the arrow
-// at the end with a folded 4-byte struct or a constant `u32 color` put them there (6 to 2), but the matching
-// course selects draw the same arrow inline, so there is no evidence for it.
+// TODO: 1 register left: the arrow's descriptor 13 is in r5 in the original, r0 in ours, the only arrow of the 14
+// in this unit written with r5, so this arrow's source differs from the others'; mwcc_explain finds no renumbering or
+// graph edit that gives r5 and mwcc_whatif no decision.
+// The arrow helper puts its `color`'s 4 bytes below white, like the original's frame (6 to 2 lines, 4 to 0 with
+// registers masked); a local or parameter for the descriptor or the position (s16, s32, int) changes nothing, and
+// local x/y, alpha or color-first store orders are worse.
 // The other code that differs from DrawCharacterSelectTransitionToCustomize is the dim of the stats: a
 // `static s32 ScaleAlpha(s32 alpha) { return (f32)(alpha * MenuMovieDimAlpha) / 255.0f; }` puts its result temp
-// there too (6 to 2), but the sibling's same line only matches written out (28 masked lines with it).
-// Not the course selects' cause: their dead objects were an inlined function's named locals.
-// The 12 bytes are named locals that propagation empties (they sit with the named locals), but any single-use local
-// fits: a named dimmed alpha or arrow alpha each replace 4 bytes of the PAD_STACK with no other change.
-// The last descriptor store uses r5 for r0; no arrow helper signature (x, y, descriptor) changed that.
+// below white too, but the sibling's same line only matches written out (28 masked lines with it).
+// PAD_STACK(8) stands for 12 bytes between the color's argument copy and the conversion slots: named locals that
+// propagation empties (they sit with the named locals), and a single-use local fits: a named dimmed alpha
+// replaces 4 bytes of it with no other change.
 void DrawCharacterSelect(void) {
     s32 fadeAlpha;
     s32 i;
@@ -2572,7 +2585,7 @@ void DrawCharacterSelect(void) {
     s32 x;
     s32 y;
     s32 step;
-    PAD_STACK(12);
+    PAD_STACK(8);
 
     if (MenuMovieState != 0 && MenuMovieState != 9) {
         u8 alpha = MenuTransitionOpacityR.a;
@@ -2648,11 +2661,7 @@ void DrawCharacterSelect(void) {
     UpdateMenuJetSki();
     DrawMenuJetSki();
     Setup2DRenderState();
-    CurrentMenuSpritePtr->descriptor = 13;
-    CurrentMenuSpritePtr->color1 = 0xFFC800FF;
-    CurrentMenuSpritePtr->alpha = 255.0f * MenuArrowTransparencyVal;
-    DrawSpriteTinted(CurrentMenuSpritePtr, 67, 311);
-    CurrentMenuSpritePtr->alpha = 255;
+    DrawCharacterSelectArrow();
 }
 
 void DrawCharacterSelectTransitionToCustomize(void) {
@@ -4924,6 +4933,9 @@ void CourseSelectFreeRoamUpdate(void) {
 // had something else in that block: a float local is constant-propagated (7 lines), as an f64 too (9).
 // No change (2): a `const f32` or `static const f32` local, `= 0` for `= 0.0f`. mwcc_whatif finds no decision that
 // moves the load (no reversal gets closer), and no other 0.0f is used after THPMovieUpdate for a CSE to hoist.
+// A float constant is never an IR common subexpression (IroSubable), and the backend moves code only out of loops
+// (COptimizer_Level4), so the original's block had a 0.0f value of its own; a `zero` local also assigned for
+// MenuArrowTransparencyVal (two definitions) is still propagated (2). A float local keeps an 8-byte slot (7).
 // The `kind` pointer is what keeps &GameKind in a register across the joins after MenuMovieStartFadeOut (35 to 7):
 // the multiplayerStunt reads must go through it, the difficulty ones must not (their &GameKind.difficulty is a CSE).
 // `buttons` is assigned after THPMovieUpdate (where the original computes the address) and read only by the inner tests:

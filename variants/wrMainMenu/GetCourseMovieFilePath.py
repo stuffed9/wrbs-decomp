@@ -241,7 +241,23 @@ VARIANTS = {'cast_cpp': [('return MovieFilePathList[course][weather][difficulty]
                     '        return path != NULL ? path : NULL;'),
                    ('return MovieFilePathList[course][WeatherForecast[WeatherOrRaceIndex]][GameKind.difficulty];',
                     'path = MovieFilePathList[course][WeatherForecast[WeatherOrRaceIndex]][GameKind.difficulty];\n'
-                    '        return path != NULL ? path : NULL;')]}
+                    '        return path != NULL ? path : NULL;')],
+ 'w_s32': [('    s16 weather;\n', '    s32 weather;\n')],
+ 'w_int': [('    s16 weather;\n', '    int weather;\n')],
+ 'w_u8': [('    s16 weather;\n', '    u8 weather;\n')],
+ 'all_s32': [('    s16 course;\n    s16 weather;\n    s16 difficulty;\n',
+              '    s32 course;\n    s32 weather;\n    s32 difficulty;\n')],
+ 'wd_s32': [('    s16 weather;\n    s16 difficulty;\n', '    s32 weather;\n    s32 difficulty;\n')],
+ 'variant': [('    s16 difficulty;\n', '    s16 difficulty;\n    s16 variant;\n'),
+             ('        weather = '
+              'CourseVariantFiles[course][StuntCourseVariants[course][GameKind.difficulty]].weatherType;\n',
+              '        variant = StuntCourseVariants[course][GameKind.difficulty];\n'
+              '        weather = CourseVariantFiles[course][variant].weatherType;\n')],
+ 'variant_first': [('    s16 course;\n', '    s16 variant;\n    s16 course;\n'),
+                   ('        weather = '
+                    'CourseVariantFiles[course][StuntCourseVariants[course][GameKind.difficulty]].weatherType;\n',
+                    '        variant = StuntCourseVariants[course][GameKind.difficulty];\n'
+                    '        weather = CourseVariantFiles[course][variant].weatherType;\n')]}
 
 TRIED = {'cast_cpp': "2026-12-04: 16/6 against the source's 16/6; seeded from an earlier agent's scratch file",
  'cast_void': "2026-12-04: 16/6 against the source's 16/6; seeded from an earlier agent's scratch file",
@@ -271,4 +287,11 @@ TRIED = {'cast_cpp': "2026-12-04: 16/6 against the source's 16/6; seeded from an
  'local_selfassign': "2026-12-04: 16/6 against the source's 16/6; seeded from an earlier agent's scratch file",
  'dead_full_void': "2026-12-04: 22/18 against the source's 16/6; seeded from an earlier agent's scratch file",
  'local_twice_ret_expr': "2026-12-04: 10/6 against the source's 16/6; seeded from an earlier agent's scratch file",
- 'local_ternary': "2026-12-04: 45/37 against the source's 16/6; seeded from an earlier agent's scratch file"}
+ 'local_ternary': "2026-12-04: 45/37 against the source's 16/6; seeded from an earlier agent's scratch file",
+ 'w_s32': "2026-12-05: 21/11 against the source's 12/6",
+ 'w_int': "2026-12-05: 21/11 against the source's 12/6",
+ 'w_u8': "2026-12-05: 21/11 against the source's 12/6",
+ 'all_s32': "2026-12-05: 28/13 against the source's 12/6",
+ 'wd_s32': "2026-12-05: 28/13 against the source's 12/6",
+ 'variant': "2026-12-05: 12/6 against the source's 12/6",
+ 'variant_first': "2026-12-05: 12/6 against the source's 12/6"}
