@@ -800,6 +800,9 @@ void ResultStateDraw(void) {
 // Any explicit cast on CourseDifficulty in one of the two lines ((int), (u32), (s16), even (short)) gives those 13 too,
 // but has no reason; a `difficulty = CourseDifficulty` local (s32, int, s16, u32 or u16, in the copy only or in every
 // use) changes nothing, since it is propagated into the uses before the CSE.
+// The r28 needs the base live across a call: a later read of the array (`PasswordScore = ChampionshipCareerPoints[1]`
+// after the second setCardData, a probe) gives it, but nothing in the original's code after it reads the array.
+// UpdateCameraInputAndTargets' propagated-local rule doesn't apply: all four lines are in one block.
 void RaceResultsScreenInit(void) {
     s32 i;
     s32 bestLap;

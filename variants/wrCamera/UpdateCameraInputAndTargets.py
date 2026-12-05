@@ -67,7 +67,60 @@ VARIANTS = {'test_nocast': [('if (CameraControllers[i].follow.followTarget[1] < 
                   '        if (CameraControllers[i].follow.followTarget[1] < '
                   'CamYFollowCurves[(s16)Cameras[i].camProximity][CourseId].minY) {\n'
                   '            CameraControllers[i].follow.yFollowFactor = '
-                  'CamYFollowCurves[Cameras[i].camProximity][CourseId].low;\n')]}
+                  'CamYFollowCurves[Cameras[i].camProximity][CourseId].low;\n')],
+ 'curve_local_arms': [('        } else if (CameraControllers[i].follow.followTarget[1] > '
+                       'CamYFollowCurves[proximity][CourseId].maxY) {\n'
+                       '            CameraControllers[i].follow.yFollowFactor = '
+                       'CamYFollowCurves[proximity][CourseId].high;\n'
+                       '        } else {\n'
+                       '            CameraControllers[i].follow.yFollowFactor =\n'
+                       '                CamYFollowCurves[proximity][CourseId].low\n'
+                       '                + (CameraControllers[i].follow.followTarget[1] - '
+                       'CamYFollowCurves[proximity][CourseId].minY)\n'
+                       '                      / (CamYFollowCurves[proximity][CourseId].maxY - '
+                       'CamYFollowCurves[proximity][CourseId].minY)\n'
+                       '                      * (CamYFollowCurves[proximity][CourseId].high - '
+                       'CamYFollowCurves[proximity][CourseId].low);\n'
+                       '        }\n',
+                       '        } else {\n'
+                       '            CameraYFollowCurve* curve = &CamYFollowCurves[proximity][CourseId];\n'
+                       '\n'
+                       '            if (CameraControllers[i].follow.followTarget[1] > curve->maxY) {\n'
+                       '                CameraControllers[i].follow.yFollowFactor = curve->high;\n'
+                       '            } else {\n'
+                       '                CameraControllers[i].follow.yFollowFactor =\n'
+                       '                    curve->low\n'
+                       '                    + (CameraControllers[i].follow.followTarget[1] - curve->minY) / '
+                       '(curve->maxY - curve->minY)\n'
+                       '                          * (curve->high - curve->low);\n'
+                       '            }\n'
+                       '        }\n')],
+ 't_local': [('        } else if (CameraControllers[i].follow.followTarget[1] > '
+              'CamYFollowCurves[proximity][CourseId].maxY) {\n'
+              '            CameraControllers[i].follow.yFollowFactor = CamYFollowCurves[proximity][CourseId].high;\n'
+              '        } else {\n'
+              '            CameraControllers[i].follow.yFollowFactor =\n'
+              '                CamYFollowCurves[proximity][CourseId].low\n'
+              '                + (CameraControllers[i].follow.followTarget[1] - '
+              'CamYFollowCurves[proximity][CourseId].minY)\n'
+              '                      / (CamYFollowCurves[proximity][CourseId].maxY - '
+              'CamYFollowCurves[proximity][CourseId].minY)\n'
+              '                      * (CamYFollowCurves[proximity][CourseId].high - '
+              'CamYFollowCurves[proximity][CourseId].low);\n'
+              '        }\n',
+              '        } else if (CameraControllers[i].follow.followTarget[1] > '
+              'CamYFollowCurves[proximity][CourseId].maxY) {\n'
+              '            CameraControllers[i].follow.yFollowFactor = CamYFollowCurves[proximity][CourseId].high;\n'
+              '        } else {\n'
+              '            f32 t = (CameraControllers[i].follow.followTarget[1] - '
+              'CamYFollowCurves[proximity][CourseId].minY) / (CamYFollowCurves[proximity][CourseId].maxY - '
+              'CamYFollowCurves[proximity][CourseId].minY);\n'
+              '\n'
+              '            CameraControllers[i].follow.yFollowFactor = CamYFollowCurves[proximity][CourseId].low + t * '
+              '(CamYFollowCurves[proximity][CourseId].high - CamYFollowCurves[proximity][CourseId].low);\n'
+              '        }\n')],
+ 'pad_20': [('    PAD_STACK(0x24);\n', '    PAD_STACK(0x20);\n')],
+ 'pad_28': [('    PAD_STACK(0x24);\n', '    PAD_STACK(0x28);\n')]}
 
 TRIED = {'test_nocast': "2026-12-04: 77/50 against the source's 33/17; seeded from an earlier agent's scratch file",
  'curve_u16': "2026-12-04: 60/45 against the source's 33/17; seeded from an earlier agent's scratch file",
@@ -79,4 +132,8 @@ TRIED = {'test_nocast': "2026-12-04: 77/50 against the source's 33/17; seeded fr
  'low via ptr arith': "2026-12-04: 33/17 against the source's 33/17; seeded from an earlier agent's scratch file",
  'curve no cast': "2026-12-04: 75/47 against the source's 33/17; seeded from an earlier agent's scratch file",
  'test no cast': "2026-12-04: 79/52 against the source's 33/17; seeded from an earlier agent's scratch file",
- 'low no cast': "2026-12-04: 45/19 against the source's 33/17; seeded from an earlier agent's scratch file"}
+ 'low no cast': "2026-12-04: 45/19 against the source's 33/17; seeded from an earlier agent's scratch file",
+ 'curve_local_arms': "2026-12-05: 23/12 against the source's 12/12",
+ 't_local': "2026-12-05: 20/19 against the source's 12/12",
+ 'pad_20': "2026-12-05: 41/40 against the source's 12/12",
+ 'pad_28': "2026-12-05: 20/19 against the source's 12/12"}

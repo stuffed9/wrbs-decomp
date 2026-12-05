@@ -938,6 +938,8 @@ s32 SegmentsIntersect(f32 x0, f32 z0, f32 x1, f32 z1, f32 x2, f32 z2, f32 x3, f3
 // (`-1 + cellSize`, `(1 << cellSizeLog2) - 1` and `~(-1 << cellSizeLog2)` don't): the address reads no variable,
 // so only another expression for one of the two `OceanSim.cellSize` or another path stops the sharing; the same
 // holds for unk8824 in the crest tint test (`unk8824 >= unk8828` was 89 but 6 masked).
+// That CSE reversal changes registers only, so it shows a renumbering, not the original's IR: the chain
+// `cellMask = (cellSize = 1 << cellSizeLog2) - 1` renumbers the same way (77, 2 masked) but is left out as a fakematch.
 void WaveGenInit(s32 course, s32 weather) {
     WaveGenConfig* cfg;
     WaveRegionConfig* region;

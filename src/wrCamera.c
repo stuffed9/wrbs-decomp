@@ -535,22 +535,16 @@ void UpdateCameraImpactWobble(s32 player) {
     cam->prevImpactMag = mag;
 }
 
-// TODO: 33 wrong lines, 17 with registers masked. The y-follow curve lookup at the end: the original's IR
-// doesn't CSE &CamYFollowCurves[p][c] between the test, the low arm and curve (the backend's value numbering
-// shares r3 = pool + p * 0xA0 + c * 0x10, so the test and low arm load 0x8ac(r3) and 0x8b4(r3), curve is an addi,
-// and minY is loaded again in the last arm); ours CSEs it into one temp, whose first load becomes an lfsu.
-// Reversing that CSE in mwcc_whatif doesn't give the original either (the temp then starts at the offset add).
-// Tried: curve without the (s16) cast, `CamYFollowCurves[p] + CourseId`, a row pointer indexed by CourseId,
-// an f32 pointer to minY (same code) or a cast to f32* (worse), (u16)/(int)/(s32) casts on one of the indexes,
-// the test without the cast or with (u8), an inline helper for the branch (returning the factor, or storing it,
-// with a const or an s16 proximity parameter), curve set before the if, the full expression in every arm, a `t`
-// local for the quotient, a `range` local for high - low, rewrite_search: none better.
-// The rest is scheduling: mwcc_whatif --greedy fixes the prologue (the original hoists the JetSkis address first)
-// and the formula's load order (which follows from the minY reload) with four scheduler picks, 26 lines left.
+// TODO: 12 wrong lines, 12 with registers masked, all in the hoisted code before the loop: the original issues
+// the hoisted JetSkis address (line 590) and its stack store first, ours after the PadStatus address; the order
+// follows the backend's loop code motion, which no statement order changes (mwcc_sched.py: can't tell).
+// The y-follow lookup matches with proximity read again into the s16 local and the full expression in each arm:
+// the test reads the field through the propagated expression and the arms through proximity, so the IR shares no
+// address between them and only the backend's value numbering shares the row.
 void UpdateCameraInputAndTargets(void) {
     s16 i;
     s16 tables = NumHumanPlayers - 1;
-    PAD_STACK(0x20);
+    PAD_STACK(0x24);
 
     for (i = 0; i < NumHumanPlayers; i++) {
         CameraFollow* follow;
@@ -648,19 +642,17 @@ void UpdateCameraInputAndTargets(void) {
             }
         }
 
-        if (CameraControllers[i].follow.followTarget[1] < CamYFollowCurves[(s16)Cameras[i].camProximity][CourseId].minY) {
-            CameraControllers[i].follow.yFollowFactor = CamYFollowCurves[(s16)Cameras[i].camProximity][CourseId].low;
+        proximity = Cameras[i].camProximity;
+        if (CameraControllers[i].follow.followTarget[1] < CamYFollowCurves[proximity][CourseId].minY) {
+            CameraControllers[i].follow.yFollowFactor = CamYFollowCurves[proximity][CourseId].low;
+        } else if (CameraControllers[i].follow.followTarget[1] > CamYFollowCurves[proximity][CourseId].maxY) {
+            CameraControllers[i].follow.yFollowFactor = CamYFollowCurves[proximity][CourseId].high;
         } else {
-            CameraYFollowCurve* curve = &CamYFollowCurves[(s16)Cameras[i].camProximity][CourseId];
-
-            if (CameraControllers[i].follow.followTarget[1] > curve->maxY) {
-                CameraControllers[i].follow.yFollowFactor = curve->high;
-            } else {
-                CameraControllers[i].follow.yFollowFactor =
-                    curve->low
-                    + (CameraControllers[i].follow.followTarget[1] - curve->minY) / (curve->maxY - curve->minY)
-                          * (curve->high - curve->low);
-            }
+            CameraControllers[i].follow.yFollowFactor =
+                CamYFollowCurves[proximity][CourseId].low
+                + (CameraControllers[i].follow.followTarget[1] - CamYFollowCurves[proximity][CourseId].minY)
+                      / (CamYFollowCurves[proximity][CourseId].maxY - CamYFollowCurves[proximity][CourseId].minY)
+                      * (CamYFollowCurves[proximity][CourseId].high - CamYFollowCurves[proximity][CourseId].low);
         }
     }
 }
