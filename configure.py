@@ -500,7 +500,7 @@ config.libs = [
             Object(Matching, "MTHPMain.c"),
             Object(Matching, "wrTransition.c"),
             Object(Matching, "wrReward.c"),
-            Object(NonMatching, "wrGroundTracks.c"),
+            Object(Matching, "wrGroundTracks.c"),
             Object(Matching, "wrFreeRoam.c"),
             Object(Matching, "wrSpatialSound.c"),
             Object(NonMatching, "wrStream.c"),

@@ -69,9 +69,9 @@ static s16 JetSkiGroundTracksRunTex[MAX_PLAYERS][MAX_POINTS];
 static s16 JetSkiGroundTracksRunHead[MAX_PLAYERS];
 static Vec JetSkiGroundTracksLastPos[MAX_PLAYERS];
 
-TEXPalettePtr JetSkiGroundTracksTexPalette;
 // Which pair of hull points the last point of this player's ribbon came from, or 0xFF if none
 u8 JetSkiGroundTracksSource[MAX_PLAYERS];
+TEXPalettePtr JetSkiGroundTracksTexPalette;
 
 void InitJetSkiGroundTracks(void) {
     s16 i;
