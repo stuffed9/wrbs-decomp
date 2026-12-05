@@ -43,7 +43,45 @@ VARIANTS = {'x_local': [('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[po
  'port_rev': [('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
                '    DrawSpriteUntinted(CurrentMenuSpritePtr, port[labelX], port[labelY]);\n')],
  'swap_decl': [('    s32 labelX[4] = { 189, 499, 189, 499 };\n    s32 labelY[4] = { 97, 97, 280, 280 };\n',
-                '    s32 labelY[4] = { 97, 97, 280, 280 };\n    s32 labelX[4] = { 189, 499, 189, 499 };\n')]}
+                '    s32 labelY[4] = { 97, 97, 280, 280 };\n    s32 labelX[4] = { 189, 499, 189, 499 };\n')],
+ 'inl_f32_xy': [('void DrawMultiplayerCharSelectPickPanel(s32 port) {\n',
+                 'static inline void DrawPanelLabel(f32 x, f32 y) {\n'
+                 '    DrawSpriteUntinted(CurrentMenuSpritePtr, x, y);\n'
+                 '}\n'
+                 '\n'
+                 'void DrawMultiplayerCharSelectPickPanel(s32 port) {\n'),
+                ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                 '    DrawPanelLabel(labelX[port], labelY[port]);\n')],
+ 'inl_yx_params': [('void DrawMultiplayerCharSelectPickPanel(s32 port) {\n',
+                    'static inline void DrawPanelLabel(s32 y, s32 x) {\n'
+                    '    DrawSpriteUntinted(CurrentMenuSpritePtr, x, y);\n'
+                    '}\n'
+                    '\n'
+                    'void DrawMultiplayerCharSelectPickPanel(s32 port) {\n'),
+                   ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                    '    DrawPanelLabel(labelY[port], labelX[port]);\n')],
+ 'inl_sprite_xy': [('void DrawMultiplayerCharSelectPickPanel(s32 port) {\n',
+                    'static inline void DrawPanelLabel(Sprite* s, s32 x, s32 y) {\n'
+                    '    DrawSpriteUntinted(s, x, y);\n'
+                    '}\n'
+                    '\n'
+                    'void DrawMultiplayerCharSelectPickPanel(s32 port) {\n'),
+                   ('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                    '    DrawPanelLabel(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n')],
+ 'inl_desc_xy': [('void DrawMultiplayerCharSelectPickPanel(s32 port) {\n',
+                  'static inline void DrawPanelLabel(s32 desc, s32 x, s32 y) {\n'
+                  '    CurrentMenuSpritePtr->descriptor = desc;\n'
+                  '    DrawSpriteUntinted(CurrentMenuSpritePtr, x, y);\n'
+                  '}\n'
+                  '\n'
+                  'void DrawMultiplayerCharSelectPickPanel(s32 port) {\n'),
+                 ('    CurrentMenuSpritePtr->descriptor = 25;\n'
+                  '    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                  '    DrawPanelLabel(25, labelX[port], labelY[port]);\n')],
+ 'cast_y_only': [('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                  '    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], (f32)labelY[port]);\n')],
+ 'cast_x_only': [('    DrawSpriteUntinted(CurrentMenuSpritePtr, labelX[port], labelY[port]);\n',
+                  '    DrawSpriteUntinted(CurrentMenuSpritePtr, (f32)labelX[port], labelY[port]);\n')]}
 
 TRIED = {'x_local': "2026-12-04: 15/0 against the source's 4/0; seeded from an earlier agent's scratch file",
  'x_local_before_desc': "2026-12-04: 35/8 against the source's 4/0; seeded from an earlier agent's scratch file",
@@ -54,4 +92,10 @@ TRIED = {'x_local': "2026-12-04: 15/0 against the source's 4/0; seeded from an e
  'inl2_label': "2026-12-04: 4/0 against the source's 4/0",
  'ptr_arith': "2026-12-04: 4/0 against the source's 4/0",
  'port_rev': "2026-12-04: 4/0 against the source's 4/0",
- 'swap_decl': "2026-12-04: 6/4 against the source's 4/0"}
+ 'swap_decl': "2026-12-04: 6/4 against the source's 4/0",
+ 'inl_f32_xy': "2026-12-05: 11/6 against the source's 4/0",
+ 'inl_yx_params': "2026-12-05: 4/0 against the source's 4/0",
+ 'inl_sprite_xy': "2026-12-05: 6/8 against the source's 4/0",
+ 'inl_desc_xy': "2026-12-05: 26/13 against the source's 4/0",
+ 'cast_y_only': "2026-12-05: 4/0 against the source's 4/0",
+ 'cast_x_only': "2026-12-05: 4/0 against the source's 4/0"}

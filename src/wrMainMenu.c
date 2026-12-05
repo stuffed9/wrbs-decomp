@@ -2569,6 +2569,9 @@ static void DrawCharacterSelectArrow(void) {
 // PAD_STACK(8) stands for 12 bytes between the color's argument copy and the conversion slots: named locals that
 // propagation empties (they sit with the named locals), and a single-use local fits: a named dimmed alpha
 // replaces 4 bytes of it with no other change.
+// Why: the first scheduling run issues the descriptor's sth and the color's addi in the same cycle, the sth first
+// (its memory chain to the color store makes it higher), so the 13 is dead before the color is set; `--replay
+// "link"` of the two values gives r5. So in the original the color was computed before the descriptor's store.
 void DrawCharacterSelect(void) {
     s32 fadeAlpha;
     s32 i;
@@ -3850,6 +3853,9 @@ void MultiplayerCharacterSelectUpdate(void) {
 // A local for labelX (15 masked), for labelY (7), or both (12) don't help.
 // No change either: an inline (xs, ys, port) drawing the label (and the color) sprite, *(labelX + port),
 // port[labelX]; swapping the labelX/labelY declarations moves the arrays but not the registers.
+// Nor an inline taking (s32 y, s32 x), an f32 cast on only one argument; an inline taking (f32 x, f32 y) (11) or
+// (Sprite*, x, y) (6) is worse. The annealing search moves only labelY's load, numbered right after the
+// 0x43300000 constant or JetSkis[port]'s address, values of the function's first statements.
 // The panel of one player while they pick a character: the portrait, the custom color, the stat bars filling up
 // to the character's values, and the blinking cursor.
 void DrawMultiplayerCharSelectPickPanel(s32 port) {
@@ -4932,6 +4938,9 @@ void CourseSelectFreeRoamUpdate(void) {
 // `buttons` is assigned after THPMovieUpdate (where the original computes the address) and read only by the inner tests:
 // the outer A, B and LEFT/RIGHT tests read ButtonDownBitfield[0] like the other course select updates, which shares
 // one load between them (7 to 2). Both pointers are used for only some accesses: no other evidence for them.
+// A dead expression after THPMovieUpdate whose 0.0f load backend value numbering could reuse at the store, like
+// PickWeatherVariantPerCourse's dead reads, doesn't: compares or sums with 0.0f, alone or as a table index, are
+// deleted by the IR with their constant (2).
 void CourseSelectMultiplayerUpdate(void) {
     GameKindInfo* kind = &GameKind;
     CourseSelectDifficultyState* state = &CourseSelectStates[kind->difficulty];
@@ -7921,20 +7930,21 @@ void PickChampionshipWeatherForecast(void) {
 }
 
 // For each course and race, picks one of the course's weather variants whose weather is the forecast's.
-// TODO: the original sign-extends race before the candidates memset and keeps it in a saved register (frame 0x58
-// to our 0x50); with registers masked that is all that is left (an s16 variant fixed the n == 0 branch and the
-// store: 24 to 51 wrong lines, but it has the original's 151 instructions, where s32 adds an mr and an extsh).
-// Tried: the forecast pointer before the memset, indexing WeatherForecast[race] in the loop, candidates[n++],
-// s32 pick, s32 n, no variant local, the pick as an inline with an s16 or s32 race parameter, rewrite_search.
-// Lead: mwcc_whatif.py --greedy says the original keeps the copies of the (s32)count CSE and of the
-// CourseVariantFiles base that the race loop's entry makes (51 to 19, first and count then get r31 and r30).
-// Those copies are stand-ins: with them the code still differs in 6 masked lines, the `extsh` of race before the
-// memset and an extra copy of (s32)count, so what is left is where (s32)race is computed, not a copy.
-// The original saves r16-r31 but never uses r17 or r26: two values that it had are gone from the final code.
-// Also tried: the whole loop body as an inline returning the variant (s16 or s32 parameters, in two orders: the
-// race argument is copy-propagated, 59 or 66), an s32 race local set first in the body, a pointer to the
-// CourseVariantPerRace slot set first (strength reduction replaces it), the forecast before n = 0 or as a value.
-// Also tried: an s32 copy of race set first in the body, read by the forecast and the store or by one of them.
+// TODO: the two dead reads at the top of the race loop are probably stripped debug output, like
+// PickChampionshipWeatherForecast's. The original sign-extends race before the candidates memset, which only a use
+// of WeatherForecast[race] there gives (51 to 41 lines), and saves r16-r31 with r17 and r26 never used: two dead
+// values live across the memset, which a dead read keeps (the compiler computes liveness before it deletes dead
+// instructions). WeatherDebugNames[...] around the forecast keeps its hoisted base in a saved register (41, frame
+// right but one register short); a read of only WeatherForecast[race], CourseVariantPerRace or any table indexed
+// by a plain load is deleted with no trace. The second read is a guess: any hoisted address that only a dead read
+// uses gives the last saved register; GameKind.difficulty's gives 14 (2 masked: the add of the CourseVariantFiles
+// row after the candidates address), CourseVariantFiles[course][first].weatherType 16. In the original that dead
+// value is coloured after course (r17), so it was probably a local numbered between course and n, not an IR
+// address: a dead read of pick or variant is worse (25 to 56).
+// Before the dead reads, tried: the forecast pointer before the memset, indexing WeatherForecast[race] in the
+// loop, candidates[n++], s32 pick, s32 n, no variant local, the pick or the whole body as an inline, s32 copies of
+// race, a pointer to the CourseVariantPerRace slot, rewrite_search; and mwcc_whatif --greedy's kept copies of the
+// (s32)count CSE and the CourseVariantFiles base were stand-ins for the extra saved values.
 void PickWeatherVariantPerCourse(void) {
     s16 first;
     s16 count;
@@ -7961,6 +7971,8 @@ void PickWeatherVariantPerCourse(void) {
     memset(CourseVariantPerRace, 0, sizeof(CourseVariantPerRace));
     for (course = 0; course < 10; course++) {
         for (race = 0; race < count; race++) {
+            WeatherDebugNames[WeatherForecast[race]];
+            WeatherDebugNames[GameKind.difficulty];
             n = 0;
             memset(candidates, 0, sizeof(candidates));
             forecast = &WeatherForecast[race];

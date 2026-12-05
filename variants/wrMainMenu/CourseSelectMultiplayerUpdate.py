@@ -55,7 +55,35 @@ VARIANTS = {'zero_after': [('    s32* buttons;\n', '    s32* buttons;\n    f32 z
                         '            WentForwardBackwardInMenus = 1;\n'
                         '        }\n'
                         '    } else if (MenuTransitionState == 5) {\n'
-                        '        kind->course')]}
+                        '        kind->course')],
+ 'cmp_c4': [('        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n',
+             '        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n        lbl_806917C4 == 0.0f;\n')],
+ 'cmp_arrow': [('        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n',
+                '        THPMovieUpdate();\n'
+                '        buttons = ButtonDownBitfield;\n'
+                '        MenuArrowTransparencyVal == 0.0f;\n')],
+ 'add_c4': [('        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n',
+             '        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n        lbl_806917C4 + 0.0f;\n')],
+ 'names_c4': [('        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n',
+               '        THPMovieUpdate();\n'
+               '        buttons = ButtonDownBitfield;\n'
+               '        WeatherDebugNames[(s32)lbl_806917C4];\n')],
+ 'conv_zero': [('        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n',
+                '        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n        (s32)0.0f;\n')],
+ 'gt_c4': [('        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n',
+            '        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n        lbl_806917C4 > 0.0f;\n')],
+ 'names_gt': [('        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n',
+               '        THPMovieUpdate();\n'
+               '        buttons = ButtonDownBitfield;\n'
+               '        WeatherDebugNames[lbl_806917C4 > 0.0f];\n')],
+ 'names_eq_arrow': [('        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n',
+                     '        THPMovieUpdate();\n'
+                     '        buttons = ButtonDownBitfield;\n'
+                     '        WeatherDebugNames[MenuArrowTransparencyVal == 0.0f];\n')],
+ 'names_conv_add': [('        THPMovieUpdate();\n        buttons = ButtonDownBitfield;\n',
+                     '        THPMovieUpdate();\n'
+                     '        buttons = ButtonDownBitfield;\n'
+                     '        WeatherDebugNames[(s32)(lbl_806917C4 + 0.0f)];\n')]}
 
 TRIED = {'zero_after': "2026-12-04: 7/7 against the source's 2/2; seeded from an earlier agent's scratch file",
  'zero_before': "2026-12-04: 7/7 against the source's 2/2; seeded from an earlier agent's scratch file",
@@ -67,4 +95,13 @@ TRIED = {'zero_after': "2026-12-04: 7/7 against the source's 2/2; seeded from an
  'zero_before_thp': "2026-12-04: 7/7 against the source's 2/2; seeded from an earlier agent's scratch file",
  'zero_const': "2026-12-04: 2/2 against the source's 2/2; seeded from an earlier agent's scratch file",
  'static_const': "2026-12-04: 2/2 against the source's 2/2; seeded from an earlier agent's scratch file",
- 'zero_both_buttons': "2026-12-05: 2/2 against the source's 2/2"}
+ 'zero_both_buttons': "2026-12-05: 2/2 against the source's 2/2",
+ 'cmp_c4': "2026-12-05: 2/2 against the source's 2/2; fakematch",
+ 'cmp_arrow': "2026-12-05: 2/2 against the source's 2/2; fakematch",
+ 'add_c4': "2026-12-05: 2/2 against the source's 2/2; fakematch",
+ 'names_c4': "2026-12-05: 10/10 against the source's 2/2; fakematch",
+ 'conv_zero': "2026-12-05: 2/2 against the source's 2/2; fakematch",
+ 'gt_c4': "2026-12-05: 2/2 against the source's 2/2; fakematch",
+ 'names_gt': "2026-12-05: 2/2 against the source's 2/2; fakematch",
+ 'names_eq_arrow': "2026-12-05: 2/2 against the source's 2/2; fakematch",
+ 'names_conv_add': "2026-12-05: 10/10 against the source's 2/2; fakematch"}
