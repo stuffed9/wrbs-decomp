@@ -6,15 +6,11 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-65 functions: 1 open, 14 improved, 50 stuck, 0 data-blocked.
+63 functions: 1 open, 14 improved, 48 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrjetskishadow | RenderP1JetSkiShadowTexture | 10 | regs |  | 0x794 | 6 | 2026-12-04 | stuck |  | registers only (r28-r30 rotation in the last draw loop) |
-| wrParticleTypes | DrawTumblingParticles | 26 | struct | 11 | 0x348 | 6 | 2026-12-01 | stuck |  | unknown if-body; original reads particles[i] first in MTXRotRad's args |
-| wrCollision | InitTerrainCollisionGrid | 15 | struct | 13 | 0x50 | 6 | 2026-12-04 | stuck |  | lis scheduled early; lookup in its own block for the first scheduler only |
 | image | LoadMenuSprite | 65 | struct | 16 | 0x2BC | 6 | 2026-12-04 | stuck |  | HudDataFile: a sizes local gives the single load but long-lived values colour first |
-| wrCollision | CollideProbeWithCourseOutBuoys | 30 | struct | 16 | 0x2C0 | 6 | 2026-12-04 | stuck |  | fmr on sqrtf paths only; sum and dist are one web |
 | wrStatus | DrawTurboHUD | 17 | regs |  | 0x374 | 6 | 2026-12-04 | stuck | turbo-smoothing | registers only: player r28 vs r29, pool base must stay live past &TurboPipsShown[player] |
 | wrCamera | UpdateCameraInputAndTargets | 33 | struct | 17 | 0x650 | 6 | 2026-12-04 | stuck |  | orig doesn't IR-CSE &CamYFollowCurves[p][c] across test/low/curve; backend VN shares the base |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeIn | 28 | struct | 21 | 0xA14 | 6 | 2026-12-04 | stuck | day-table-fades | preheader: spill-round colouring (address vs x reloads), first-pass graph differs |
@@ -70,6 +66,8 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrRaceLogic | UpdateRaceLogic | 232 | struct | 7 | 0x13C8 | 7 | 2026-12-05 | stuck |  | registers only: pool base leaves simplify one pass early (degree 25, needs 29) |
 | wrMainMenu | RecordsCycleCourse | 25 | struct | 8 | 0xC4 | 7 | 2026-12-05 | stuck |  | registers + setup order: needs the kept copy of start; lead: a second definition of start |
 | wrResult | RaceResultsScreenInit | 26 | struct | 10 | 0x680 | 7 | 2026-12-04 | stuck |  | [3u] plus a cast gives 13 (4 masked); r28 means the original graph had extra neighbours |
+| wrjetskishadow | RenderP1JetSkiShadowTexture | 10 | regs |  | 0x794 | 7 | 2026-12-05 | stuck |  | registers only: last loop LOD addr/count/counter r29/r28/r30 vs r30/r29/r28; 1440 decl orders with j tried |
+| wrCollision | InitTerrainCollisionGrid | 15 | struct | 13 | 0x50 | 7 | 2026-12-05 | stuck |  | lis scheduled early; dead-divide guess of InitWallCollisionGrid doesn't carry over |
 | wrTutorial | SetupTutorialMenuScreenSprites | 14 | regs |  | 0x7F8 | 7 | 2026-12-05 | stuck |  | matches only with i < (n = LPG[group]) in the loop test; left out pending the user's ruling |
 | wrCollision | CheckCollisionWithBreakables | 19 | regs |  | 0xC2C | 7 | 2026-12-05 | stuck |  | registers only (kind 4 px/py/pz/dist rotation); kind 3 dz web must be a later web of a float first used after kind 2's pz |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 28 | struct | 21 | 0xA3C | 7 | 2026-12-04 | stuck | day-table-fades | same preheader colouring as FadeIn |
