@@ -1442,9 +1442,13 @@ s16 IsPointInsideRect(f32 x, f32 z, f32 minX, f32 minZ, f32 maxX, f32 maxZ) {
     return 1;
 }
 
-// TODO: the original .sdata2 has the unsigned int-to-float constant (used only by DrawRaceRankIndicators)
-// here, between the constants of UpdateDeformableObjVertHeights and InitBuoyArrows: maybe a function that the
-// linker stripped.
+// TODO: a function stripped by the linker. The original .sdata2 has the unsigned int-to-float constant (used
+// otherwise only by DrawRaceRankIndicators) here, between the constants of UpdateDeformableObjVertHeights and
+// InitBuoyArrows, and nothing in .text. This dummy puts it there; what the function did is unknown.
+static f32 StrippedU32ToF32(u32 x) { // fabricated
+    return x;
+}
+
 void InitBuoyArrows(void) {
     s16 i;
 

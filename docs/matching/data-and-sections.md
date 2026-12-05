@@ -86,7 +86,11 @@ Check our order with `powerpc-eabi-nm -n` on the `.o`, and the original's with `
 - **A float `0` stored by a placeholder function (`BssOrderPlaceholder`, `PoolOrderPlaceholder`) puts a `0.0f` first in `.sdata2`**: store an integer `0` through a cast instead (wave, wrMainMenu, wrjetskidraw).
 - **objdiff scores a function at 100% with a constant of the wrong value while the unit's `.sdata2` isn't split**, since the target's constants are unnamed: compare the values with `sdata2_order.py`.
   Found that way: wave's pi to 6 digits (`3.14159f`, not `M_PI`), wrMainMenu's `0.9 + 0.1f *` (we had `1.85`), wrRiderStuntPose's `1.0 - 0.005 * (lean - 0.01f)` (we had folded it to `0.955`), wrRaceSfx's `0.3f * 0.7f` (a float product, not the `0.21f` literal, differs in the last bit), and wrRiderPose's `KMH_TO_UNITS(2.0f)` (we had a double).
-- **Not solved: a constant that only a late function uses, among the constants of functions far before it** (wrBuoy's unsigned int-to-float constant, used only by DrawRaceRankIndicators; LerpAnimFrame's constants in wrjetskidraw): maybe from a function the linker stripped.
+- **A constant that only a late function uses, among the constants of functions far before it, is probably from a function the linker stripped.**
+  wrBuoy's unsigned int-to-float constant, used only by DrawRaceRankIndicators, sits between UpdateDeformableObjVertHeights' and InitBuoyArrows' constants.
+  A `static u8` colour-lerp helper defined there and inlined into DrawRaceRankIndicators puts it there with the same instructions, but every spelling of it grows that function's frame (by 8 to 0x20 bytes), so the original had no such inline.
+  A dummy `static` function with a `u32` to `f32` conversion, defined there and called by nothing, gave the original's `.sdata2` and the linker strips it (as quickView's `StrippedQvInit`): wrBuoy linked with it.
+  Not solved: LerpAnimFrame's constants in wrjetskidraw.
   Also wave's `0.0` of `sqrt_800118d0`, the last function of the file, which comes right after WavePatchInit's constants: an `inline` compiled where WavePatchInit calls it without inlining it puts the constant there, but its code too.
 - **A whole-function `asm` turns off the peephole for every function after it in the TU** (SMS): functions at the end of a TU with no record-form instructions (`rlwinm rX; cmpwi rX, 0` instead of `rlwinm.`) and no `lbzu`/`stbu`.
 
