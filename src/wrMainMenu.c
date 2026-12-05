@@ -842,23 +842,11 @@ void ExitCurrentMenu(void) {
     }
 }
 
-// TODO: the original loads the paths with lwzx (ours: add, lwz 0x0): 12 lines, 6 with registers masked.
-// The `state` pointer, as in GetCourseSfxEnvIdsMaybe_8009b9e0, gives the registers at the top (16 to 12).
-// In refs/mwcc Operands_Add, lwzx needs both operands as plain registers, but our row is reg+0 (an address
-// expression); the only other add;slwi;lwzx in the game, RiderStuntAnimFrame, gets its row from an IR common
-// subexpression, so the original's [course][weather] row was probably a register value.
-// Tried: a char** row local (copy-propagated away, as are `register` and char* (*)[3] ones), the definition's
-// [10][15] shape, a flat [150] table, other element types, an incomplete extern [][5][3], a struct per course or a
-// struct { char* p[3]; } element, casts on the row or the index, *(row + d), d[row], &row[0], a byte offset cast,
-// an inline helper for the lookups (s16 or int parameters, taking the row or not), one return at the end or a
-// shared `return paths[difficulty];` (the original has a lwzx and blr in each path), an s32 difficulty,
-// other compiler versions, rewrite_search.
-// mwcc_whatif: the original doesn't propagate `weather` into the stunt path's lookup (6 lines, registers only);
-// s32, int or u8 weather, a `variant` local as in GetCourseSfxEnvIdsMaybe_8009b9e0 or a difficulty local don't.
-// A dead read of the whole lookup before each return (`MovieFilePathList[c][w][d];`) gives every line (0 with the
-// state pointer): the CSE makes the row a register, but nobody writes such a statement. It renumbers the strings
-// (@347 -> @354), but those names are ours, from symbols.txt, so that is no evidence either way.
-// Defining the table in this TU is far worse (94); it is at 0x802C9D6C, outside this TU's .data anyway.
+// The dead reads before each return are a fakematch: they make the [course][weather] row an IR common
+// subexpression, so it is a register value and the path loads with lwzx, as in the original (otherwise add and
+// lwz 0x0). No plain spelling found does it: row locals of every type are copy-propagated away, and other table
+// shapes, casts, helpers and index types change nothing (see the ledger and docs/matching/addressing.md).
+// The `state` pointer is the spelling of GetCourseSfxEnvIdsMaybe_8009b9e0.
 char* GetCourseMovieFilePath(void) {
     CourseSelectDifficultyState* state;
     s16 course;
@@ -885,12 +873,15 @@ char* GetCourseMovieFilePath(void) {
         } else if (course == 3) {
             difficulty = 2;
         }
+        MovieFilePathList[course][weather][difficulty]; // fakematch
         return MovieFilePathList[course][weather][difficulty];
     }
     if (GameKind.kind == 2 || (GameKind.multiplayerStunt == 1 && GameKind.kind == 3)) {
         weather = CourseVariantFiles[course][StuntCourseVariants[course][GameKind.difficulty]].weatherType;
+        MovieFilePathList[course][weather][GameKind.difficulty]; // fakematch
         return MovieFilePathList[course][weather][GameKind.difficulty];
     }
+    MovieFilePathList[course][WeatherForecast[WeatherOrRaceIndex]][GameKind.difficulty]; // fakematch
     return MovieFilePathList[course][WeatherForecast[WeatherOrRaceIndex]][GameKind.difficulty];
 }
 
