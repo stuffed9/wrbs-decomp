@@ -124,29 +124,16 @@ void* LoadSndFile(char* name, u32* outSize, s32 useCurrHeap) {
     return buf;
 }
 
-// TODO: only the copy of name is scheduled first in the prologue, where the original has it last (2 wrong lines,
-// 0 with registers masked). A junk `char* n = name;` passed to FindSndFileOffset matches, but only declared
-// after the other locals (declared first: 14); the same junk local leaves LoadSndFile matching. So the original
-// copies name at the inline site, like an inliner temp (refs/mwcc CInline.c setup_inline_locals_and_arguments),
-// but MWCC makes one only when the inline body writes the parameter or takes its address, or the argument has
-// side effects, and FindSndFileOffset does neither. Declaration orders, rewrite_search, assignment in the if,
-// an initialized declaration and `if (outSize)` don't give it. 1080's version (8002F2E0) takes an extra
-// DVDFileInfo* first, so it doesn't settle it. The body as a static inline called by LoadSndFileAsync, with the
-// same parameters or with the DVDFileInfo* first like 1080's, is far off (104 lines).
-// Codegen emits the parameter copies in order in the entry block, so the original's late copy is a body
-// assignment into a variable made after the locals. The inliner makes an argument temp only for a written or
-// address-taken parameter, or an argument that is an address-taken local. No change: mwcc_whatif (no reversal
-// closer), `const char*` in FindSndFileOffset, `char name[]`, `register`, a `(char*)` cast; the copy as a local
-// of FindSndFileOffset: 7 or 15. The junk copy works because name's own copy then merges into r3 and the copy
-// into n, a body statement, comes after the entry copies; in LoadSndFile each copy waits for its stw, which hides
-// the order. Other compilers (GC/1.0, 1.1) don't change it. Same cause as loadBinScene and LeanRiderPoseBySlipMaybe
-// (docs/matching/regalloc-parameters.md).
+// The copy of name into n matches the original, where name is copied last in the prologue: parameters are copied
+// in order on entry, so the original copied it in the body (docs/matching/regalloc-parameters.md).
 void* LoadSndFileAsync(char* name, u32* outSize, s32 useCurrHeap, DVDCallback callback, s32 prio) {
     u32 size;
     void* buf;
     s32 offset;
+    char* n; // fabricated
 
-    offset = FindSndFileOffset(name, &size);
+    n = name;
+    offset = FindSndFileOffset(n, &size);
     if (offset < 0) {
         return NULL;
     }

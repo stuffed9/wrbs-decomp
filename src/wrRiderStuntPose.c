@@ -640,8 +640,8 @@ void BendLegForLeanMaybe(JetSki* jetSki, BoneFrame* root, BoneFrame* mid, BoneFr
 // so the original's lean is coloured like a local numbered between moveX and moveZ; but a plain copy of a
 // parameter is a fakematch, and a cast from another type would add an instruction (frsp for a double).
 // Replaying lean kept to a third simplify pass with moveZ numbered below lenSqB leaves 6 of 9 float registers.
-// Same cause as loadBinScene and LoadSndFileAsync, whose parameters also need a body variable (only a junk copy
-// gives one; docs/matching/regalloc-parameters.md). GC/1.0 and 1.1 compile it the same.
+// Same cause as loadBinScene and LoadSndFileAsync, whose parameters also need a body variable (only a copy
+// gives one, kept as fabricated in LoadSndFileAsync; docs/matching/regalloc-parameters.md). GC/1.0 and 1.1 compile it the same.
 void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 eventFrame, f32 lean) {
     f32 dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;
     f32 dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;
