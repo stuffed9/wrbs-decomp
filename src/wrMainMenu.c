@@ -5634,6 +5634,13 @@ void DrawChampionshipDayWeatherTable(void) {
 // the original's first-pass graph differs (a longer critical path elsewhere, or a shorter GameKind chain).
 // The sums set before the loop (all three, s16 or s32), `x + iconX - 18` for x + 118, a while loop, the Y loads
 // before the constants and s32 iconX/frameX with total before the loop are no better (variants ledger).
+// Every first-pass pick that mwcc_whatif --kinds sched --alts finds closer passes over a node of the GameKind chain,
+// the preheader's critical path, never a tie: the original's preheader has the same instructions and data edges, so
+// its first pass had a node or edge that the final code lost (a coalesced copy, a peephole removal).
+// `total = 0;` after SetFont leaves the first pass's order as it is: it only shortens total's live range.
+// `iconX = 118;` before the second loop with `x + iconX`, as in DrawChampionshipDayWeatherTable, compiles the same;
+// its `frameX = 42;` there too breaks the x + frameX CSE (157). x set by a ternary, a default, or the test inverted,
+// and each constant set before SetFont or before the if, are no better.
 // `step` gives the original's unused slot above x, as in the weather fade-ins (DrawStuntModeCourseSelectWeatherFadeIn).
 // DrawChampionshipDayWeatherTable while the course select fades in: the left column slides in and the
 // points fade in.
@@ -5794,7 +5801,9 @@ void DrawChampionshipDayWeatherTableFadeIn(void) {
     }
 }
 
-// TODO: 28 lines off, the same preheader colouring as DrawChampionshipDayWeatherTableFadeIn (see its TODO).
+// TODO: 28 lines off, the same preheader colouring as DrawChampionshipDayWeatherTableFadeIn (see its TODO); the
+// same first-pass pick takes it to 9 masked, and `total = 0;` after SetFont (16) and `iconX = 118;` (no change) do
+// the same here.
 // `u8 _[4]` stands for the unused 4-byte local above `waves`, as in DrawChampionshipDayWeatherTable.
 // `step = t; if (10 - step < 0)` matches too (t's slot, the two conversions), but DrawWeatherSelectorFadeOut,
 // with the same slide code, has no slot for t.

@@ -45,9 +45,19 @@ VARIANTS = {'total after SetFont': [('    total = 0;\n    if (CharToCourseTransi
                     '        } else {\n'
                     '            step = (s32)t;\n'
                     '            x = WeatherIconSlideX[10 - step];\n'
-                    '        }\n')]}
+                    '        }\n')],
+ 'iconX = 118 before loop 2': [('    weatherY = DayTableFirstSelectedWeatherY[GameKind.difficulty];\n'
+                                '    frameY = DayTableFirstFrameY[GameKind.difficulty];\n'
+                                '    rowY = DayTableFirstRowY[GameKind.difficulty];\n',
+                                '    weatherY = DayTableFirstSelectedWeatherY[GameKind.difficulty];\n'
+                                '    frameY = DayTableFirstFrameY[GameKind.difficulty];\n'
+                                '    rowY = DayTableFirstRowY[GameKind.difficulty];\n'
+                                '    iconX = 118;\n'),
+                               ('            DrawSpriteUntinted(CurrentMenuSpritePtr, x + 118, weatherY);\n',
+                                '            DrawSpriteUntinted(CurrentMenuSpritePtr, x + iconX, weatherY);\n')]}
 
 TRIED = {'total after SetFont': "2026-12-04: 16/18 against the source's 28/21; seeded from an earlier agent's scratch file",
  'if (int)': "2026-12-04: 28/21 against the source's 28/21; seeded from an earlier agent's scratch file",
  'step = 10 - (s32)t': "2026-12-04: 61/53 against the source's 28/21; seeded from an earlier agent's scratch file",
- 'if step-first': "2026-12-04: 80/72 against the source's 28/21; seeded from an earlier agent's scratch file"}
+ 'if step-first': "2026-12-04: 80/72 against the source's 28/21; seeded from an earlier agent's scratch file",
+ 'iconX = 118 before loop 2': "2026-12-05: 28/21 against the source's 28/21"}
