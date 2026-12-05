@@ -236,7 +236,74 @@ VARIANTS = {'pips pointer local': [('    static u16 blinkFrames;\n    u32 i;\n',
                                                          '    }\n'),
                                                         ('i < TurboPipsShown[player] && i < 4', 'i < *pips && i < 4'),
                                                         ('if (HudDisplayedTurboMeter[player] >= 75 ||',
-                                                         'if (*meter >= 75 ||')]}
+                                                         'if (*meter >= 75 ||')],
+ 'shown array base local': [('    static u16 blinkFrames;\n    u32 i;\n',
+                             '    static u16 blinkFrames;\n    u32 i;\n    s32* shown = TurboPipsShown;\n'),
+                            ('    TurboPipsShown[player] = HudDisplayedTurboMeter[player] / 15;\n'
+                             '    if (TurboPipsShown[player] > 5) {\n'
+                             '        TurboPipsShown[player] = 5;\n'
+                             '    }\n'
+                             '    MessageSpritePtr->descriptor = 41;\n'
+                             '    for (i = 0; i < TurboPipsShown[player] && i < 4; i++) {\n',
+                             '    shown[player] = HudDisplayedTurboMeter[player] / 15;\n'
+                             '    if (shown[player] > 5) {\n'
+                             '        shown[player] = 5;\n'
+                             '    }\n'
+                             '    MessageSpritePtr->descriptor = 41;\n'
+                             '    for (i = 0; i < shown[player] && i < 4; i++) {\n')],
+ 'meters array base local': [('    static u16 blinkFrames;\n    u32 i;\n',
+                              '    static u16 blinkFrames;\n    u32 i;\n    s32* meters = HudDisplayedTurboMeter;\n'),
+                             ('    TurboPipsShown[player] = HudDisplayedTurboMeter[player] / 15;\n'
+                              '    if (TurboPipsShown[player] > 5) {\n'
+                              '        TurboPipsShown[player] = 5;\n'
+                              '    }\n'
+                              '    MessageSpritePtr->descriptor = 41;\n'
+                              '    for (i = 0; i < TurboPipsShown[player] && i < 4; i++) {\n',
+                              '    TurboPipsShown[player] = meters[player] / 15;\n'
+                              '    if (TurboPipsShown[player] > 5) {\n'
+                              '        TurboPipsShown[player] = 5;\n'
+                              '    }\n'
+                              '    MessageSpritePtr->descriptor = 41;\n'
+                              '    for (i = 0; i < TurboPipsShown[player] && i < 4; i++) {\n'),
+                             ('    if (HudDisplayedTurboMeter[player] >= 75 || JetSkis[player].turboFramesLeft',
+                              '    if (meters[player] >= 75 || JetSkis[player].turboFramesLeft')],
+ 'both array base locals': [('    static u16 blinkFrames;\n    u32 i;\n',
+                             '    static u16 blinkFrames;\n'
+                             '    u32 i;\n'
+                             '    s32* shown = TurboPipsShown;\n'
+                             '    s32* meters = HudDisplayedTurboMeter;\n'),
+                            ('    TurboPipsShown[player] = HudDisplayedTurboMeter[player] / 15;\n'
+                             '    if (TurboPipsShown[player] > 5) {\n'
+                             '        TurboPipsShown[player] = 5;\n'
+                             '    }\n'
+                             '    MessageSpritePtr->descriptor = 41;\n'
+                             '    for (i = 0; i < TurboPipsShown[player] && i < 4; i++) {\n',
+                             '    shown[player] = meters[player] / 15;\n'
+                             '    if (shown[player] > 5) {\n'
+                             '        shown[player] = 5;\n'
+                             '    }\n'
+                             '    MessageSpritePtr->descriptor = 41;\n'
+                             '    for (i = 0; i < shown[player] && i < 4; i++) {\n'),
+                            ('    if (HudDisplayedTurboMeter[player] >= 75 || JetSkis[player].turboFramesLeft',
+                             '    if (meters[player] >= 75 || JetSkis[player].turboFramesLeft')],
+ 'shown base local assigned after if': [('    static u16 blinkFrames;\n    u32 i;\n',
+                                         '    static u16 blinkFrames;\n    u32 i;\n    s32* shown;\n'),
+                                        ('    TurboPipsShown[player] = HudDisplayedTurboMeter[player] / 15;\n'
+                                         '    if (TurboPipsShown[player] > 5) {\n'
+                                         '        TurboPipsShown[player] = 5;\n'
+                                         '    }\n'
+                                         '    MessageSpritePtr->descriptor = 41;\n'
+                                         '    for (i = 0; i < TurboPipsShown[player] && i < 4; i++) {\n',
+                                         '    shown = TurboPipsShown;\n'
+                                         '    shown[player] = HudDisplayedTurboMeter[player] / 15;\n'
+                                         '    if (shown[player] > 5) {\n'
+                                         '        shown[player] = 5;\n'
+                                         '    }\n'
+                                         '    MessageSpritePtr->descriptor = 41;\n'
+                                         '    for (i = 0; i < shown[player] && i < 4; i++) {\n')],
+ 'player local copy': [('void DrawTurboHUD(s32 player) {', 'void DrawTurboHUD(s32 p) {'),
+                       ('    static u16 blinkFrames;\n    u32 i;\n',
+                        '    static u16 blinkFrames;\n    u32 i;\n    s32 player = p;\n')]}
 
 TRIED = {'pips pointer local': "2026-12-04: 17/0 against the source's 17/0",
  'pips pointer local first decl': "2026-12-04: 17/0 against the source's 17/0",
@@ -259,4 +326,9 @@ TRIED = {'pips pointer local': "2026-12-04: 17/0 against the source's 17/0",
  'both pointers decl i pips meter assign pips first': "2026-12-04: 17/0 against the source's 17/0",
  'both pointers decl i pips meter assign meter first': "2026-12-04: 17/0 against the source's 17/0",
  'both pointers decl i meter pips assign pips first': "2026-12-04: 17/0 against the source's 17/0",
- 'both pointers decl i meter pips assign meter first': "2026-12-04: 17/0 against the source's 17/0"}
+ 'both pointers decl i meter pips assign meter first': "2026-12-04: 17/0 against the source's 17/0",
+ 'shown array base local': "2026-12-05: 26/4 against the source's 17/0",
+ 'meters array base local': "2026-12-05: 22/4 against the source's 17/0",
+ 'both array base locals': "2026-12-05: 29/7 against the source's 17/0",
+ 'shown base local assigned after if': "2026-12-05: 20/4 against the source's 17/0",
+ 'player local copy': "2026-12-05: 17/0 against the source's 17/0"}

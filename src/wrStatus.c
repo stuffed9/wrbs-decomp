@@ -820,9 +820,13 @@ static s32 StepToward(s32 target, s32 cur, f32 speed) {
 // (moving 7 points per frame toward the real one), and the "TURBO" sign, which blinks while the turbo is on.
 // TODO: registers only (17 lines): `player` is in r28 in the original (r29 here), and the loop's 0x4330 constant
 // shares r31 with the pool base where ours gives r31 to `&TurboPipsShown[player]`. mwcc_explain: every register
-// follows if the pool base is still live where `&TurboPipsShown[player]` is formed (line 836), and mwcc_whatif gets
+// follows if the pool base is still live where `&TurboPipsShown[player]` is formed, and mwcc_whatif gets
 // them by recomputing that address for the clamp's store, at the cost of an extra add that the original doesn't
 // have. No scheduler pick, pointer local, loop or clamp spelling did it (see the ledger); rewrite_search found nothing.
+// The block of `TurboPipsShown[player] = ...` is scheduled again after colouring, but its first run always issues
+// the meter's address (on the division's chain) before the pips' address, so no order there keeps the base live;
+// the use must be an instruction gone after colouring (a copy merged into the base, a dead carry-writing srawi), and no plausible
+// source for one was found. Array base locals (`s32* shown = TurboPipsShown;`) and a copy of `player` didn't help.
 void DrawTurboHUD(s32 player) {
     static u16 signAlphaFalling = TRUE;
     static u16 signAlpha = 255;
