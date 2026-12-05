@@ -2681,6 +2681,11 @@ void WaveBG_AddRippleRect(s32 x, s32 y, s32 w, s32 h, s32 strength) {
 
 // TODO: 8 wrong lines, registers only: gx and the row offset swap r10 and r11, and the original divides the
 // row into a temp (r5) before the multiply into the row's register, where ours divides in place.
+// Lead (2026-12-05): `texY = ... / height; texRow = texY * texWidth;` with texRow declared before gx (27) plus
+// mwcc_whatif reversing the propagation of texX into the mask load gives 0: the original keeps texX as a named
+// local (and texY's slot is the frame's one propagated local). texX in two statements or `texX += texRow` keeps
+// it but moves other registers (28); a nested `(texX = ...)` is a fakematch (28). Find a plain spelling with texX
+// read twice, or written between, in the inner loop's block.
 // The row computed in the outer loop gives the original's registers (27 to 8), and the address as integer
 // arithmetic on a u32 texData keeps the original's (column, row) add in the inner loop; with a u8* texData,
 // texData + row is hoisted out of the inner loop (8, 2 masked). No other evidence for the u32: check it.

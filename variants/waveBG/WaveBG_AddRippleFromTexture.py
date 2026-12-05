@@ -40,7 +40,44 @@ VARIANTS = {'eq': [('        texRow = texHeight * (gy - topRaw) / height;\n     
  'row_u16': [('    s32 texRow;\n', '    u16 texRow;\n')],
  'texw_u32': [('    s32 texWidth;\n', '    u32 texWidth;\n')],
  'row_div_paren': [('        texRow = texHeight * (gy - topRaw) / height;\n        texRow *= texWidth;\n',
-                    '        texRow = (texHeight * (gy - topRaw)) / height;\n        texRow = texRow * texWidth;\n')]}
+                    '        texRow = (texHeight * (gy - topRaw)) / height;\n        texRow = texRow * texWidth;\n')],
+ 'texY_row_above_gx': [('    u8 mask;\n    s32 gx;\n', '    u8 mask;\n    s32 texRow;\n    s32 gx;\n'),
+                       ('    s32 texRow;\n    s32 texX;\n', '    s32 texX;\n    s32 texY;\n'),
+                       ('        texRow = texHeight * (gy - topRaw) / height;\n        texRow *= texWidth;\n',
+                        '        texY = texHeight * (gy - topRaw) / height;\n        texRow = texY * texWidth;\n')],
+ 'texY_row_above_gx_twostmt': [('    u8 mask;\n    s32 gx;\n', '    u8 mask;\n    s32 texRow;\n    s32 gx;\n'),
+                               ('    s32 texRow;\n    s32 texX;\n', '    s32 texX;\n    s32 texY;\n'),
+                               ('        texRow = texHeight * (gy - topRaw) / height;\n        texRow *= texWidth;\n',
+                                '        texY = texHeight * (gy - topRaw) / height;\n'
+                                '        texRow = texY * texWidth;\n'),
+                               ('            texX = texWidth * (gx - leftRaw) / width;\n'
+                                '            mask = *(u8*)(texData + texX + texRow);\n',
+                                '            texX = texWidth * (gx - leftRaw);\n'
+                                '            texX /= width;\n'
+                                '            mask = *(u8*)(texData + texX + texRow);\n')],
+ 'texY_row_above_gx_pluseq': [('    u8 mask;\n    s32 gx;\n', '    u8 mask;\n    s32 texRow;\n    s32 gx;\n'),
+                              ('    s32 texRow;\n    s32 texX;\n', '    s32 texX;\n    s32 texY;\n'),
+                              ('        texRow = texHeight * (gy - topRaw) / height;\n        texRow *= texWidth;\n',
+                               '        texY = texHeight * (gy - topRaw) / height;\n'
+                               '        texRow = texY * texWidth;\n'),
+                              ('            texX = texWidth * (gx - leftRaw) / width;\n'
+                               '            mask = *(u8*)(texData + texX + texRow);\n',
+                               '            texX = texWidth * (gx - leftRaw) / width;\n'
+                               '            texX += texRow;\n'
+                               '            mask = *(u8*)(texData + texX);\n')],
+ 'row_above_gx_one_a': [('    u8 mask;\n    s32 gx;\n', '    u8 mask;\n    s32 texRow;\n    s32 gx;\n'),
+                        ('    s32 texRow;\n    s32 texX;\n', '    s32 texX;\n'),
+                        ('        texRow = texHeight * (gy - topRaw) / height;\n        texRow *= texWidth;\n',
+                         '        texRow = texHeight * (gy - topRaw) / height * texWidth;\n')],
+ 'texY_row_above_gx_nested': [('    u8 mask;\n    s32 gx;\n', '    u8 mask;\n    s32 texRow;\n    s32 gx;\n'),
+                              ('    s32 texRow;\n    s32 texX;\n', '    s32 texX;\n    s32 texY;\n'),
+                              ('        texRow = texHeight * (gy - topRaw) / height;\n        texRow *= texWidth;\n',
+                               '        texY = texHeight * (gy - topRaw) / height;\n'
+                               '        texRow = texY * texWidth;\n'),
+                              ('            texX = texWidth * (gx - leftRaw) / width;\n'
+                               '            mask = *(u8*)(texData + texX + texRow);\n',
+                               '            mask = *(u8*)(texData + (texX = texWidth * (gx - leftRaw) / width) + '
+                               'texRow);\n')]}
 
 TRIED = {'eq': "2026-12-04: 8/0 against the source's 8/0; seeded from an earlier agent's scratch file",
  'eq2': "2026-12-04: 29/0 against the source's 8/0; seeded from an earlier agent's scratch file",
@@ -61,4 +98,9 @@ TRIED = {'eq': "2026-12-04: 8/0 against the source's 8/0; seeded from an earlier
  'both_u32': "2026-12-04: 8/0 against the source's 8/0; seeded from an earlier agent's scratch file",
  'row_u16': "2026-12-04: 29/2 against the source's 8/0; seeded from an earlier agent's scratch file",
  'texw_u32': "2026-12-04: 9/1 against the source's 8/0; seeded from an earlier agent's scratch file",
- 'row_div_paren': "2026-12-04: 8/0 against the source's 8/0; seeded from an earlier agent's scratch file"}
+ 'row_div_paren': "2026-12-04: 8/0 against the source's 8/0; seeded from an earlier agent's scratch file",
+ 'texY_row_above_gx': "2026-12-05: 27/0 against the source's 8/0",
+ 'texY_row_above_gx_twostmt': "2026-12-05: 28/0 against the source's 8/0",
+ 'texY_row_above_gx_pluseq': "2026-12-05: 28/0 against the source's 8/0",
+ 'row_above_gx_one_a': "2026-12-05: 27/0 against the source's 8/0",
+ 'texY_row_above_gx_nested': "2026-12-05: 28/0 against the source's 8/0; fakematch"}
