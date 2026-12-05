@@ -46,7 +46,7 @@ typedef struct RainDroplet {
     GXTexObj screenTex;    // 0x4020
 } RainDroplet;
 
-static RainDroplet RainDropletSlots[NUM_RAIN_DROPLETS];
+static RainDroplet RainDropletSlots[NUM_RAIN_DROPLETS] ATTRIBUTE_ALIGN(32);
 static GXTexObj RainDropletWarpTexObj;
 // The camera of the last frame, to move the droplets with the view
 static Vec RainPrevCamPos;
