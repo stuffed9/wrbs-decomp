@@ -113,6 +113,9 @@ When only a nested assignment matches, melee's cleanup commits found these behin
 - **[idiomatic] Callee-saved locals rotated with every instruction the same can come from a local assigned inside a call argument**: `if ((result = cmp(key, element = (u8*)base + size * (mid - 1))) == 0)` (SndBSearch).
   This one is MusyX and matches refs/SFA-Decomp's `snd_service.c`, which is the evidence; in game code, an assignment inside a call argument is diagnosis only.
   When all the permuter's matches add a copy of one value, look for an embedded assignment that makes that copy.
+- **[not labelled yet, left out] A loop's count, loaded again in each test, in another register than ours with only volatile registers swapped around the loop, is the load assigned to a local in the test**: `for (i = 0; i < (n = TutorialLessonsPerGroup[group]); i++) {...} for (i = n; i <= n + n - 1; i++)` (SetupTutorialMenuScreenSprites, 14 to 0).
+  The local's register is numbered before the loop body, which colours the count before the body's temps; with `n = TutorialLessonsPerGroup[group];` after the loop, value numbering turns that load into a copy of the last test's load, copy propagation removes it, and the count keeps the late number of the test's load.
+  It compares with the counter, not with 0, so the labels above don't cover it, and the source keeps the plain loop until the user decides.
 - **A call argument computed into a callee-saved FPR and moved with `fmr f1, fN` is a local updated before the call**: `weight *= ...; Lean(..., weight);` (BuildBackwardsPose, BuildCowboyPose).
 
 The inline `sqrtf` has shapes of its own:

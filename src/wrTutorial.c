@@ -959,18 +959,21 @@ static void UpdateTutorialMenu(void) {
 }
 
 // TODO: 14 wrong lines, registers only: r4 and r5 are swapped around the loop that hides the lesson descriptions.
-// In the original the hoisted SPRITE_HIDDEN takes r4 and the loop's temps and the count r5. Tried: the order of the
-// declarations, `n` and `group` declared in the blocks, the loop bound without `n`, the if/else of the loop body
-// flipped, and rewrite_search (a narrower `n` swaps them back but adds an extsh).
-// mwcc_whatif: it matches when the backend keeps the copy of the lesson loop's last count load into the CSE temp
-// for `n` (value numbering turns `n`'s reload into that copy); ours removes it in the second copy propagation pass,
-// once the copies of the temp into `n` and the hide loop's `i` are gone, so the count keeps a codegen temp's rank.
-// Also tried: `j` for either loop, `n` before the lesson loop, `n + (n - 1)`, `i < n + n`, `i <= n * 2 - 1`,
-// `n = i`, and continuing the hide loop from the lesson loop's `i`.
-// Also tried: `int` or `u32` for `n`, `i` or `group`, a cast on the lesson loop's bound, a `while` hide loop,
-// `i = n = ...`, the bound without `n`, setting TutorialCurrentLessonGroup first. `i <= n + (n - 1)` (or
-// `n - 1 + n`, `n * 2 - 1`) fixes these registers (7 masked wrong lines) but emits `add; subi` for the bound
-// where the original has `subi; add`, as `n + n - 1` does.
+// In the original the hoisted SPRITE_HIDDEN takes r4 and the loop's temps and the count r5.
+// mwcc_whatif: it matches when the backend keeps the value numbering copy of the lesson loop's last count load into
+// the CSE temp for `n`, so the count takes the temp's early number; mwcc_explain --replay confirms that the count
+// numbered anywhere before the loop body gives every register. Only one spelling does that and matches:
+// `for (i = 0; i < (n = TutorialLessonsPerGroup[group]); i++)` with the hide loop reading that `n`, an assignment
+// in a loop condition that docs/matching/regalloc-case-log-3.md doesn't allow, so it is left out for the user.
+// Tried: the order of the declarations, `n` and `group` declared in the blocks, the loop bound without `n`, the
+// if/else of the loop body flipped, rewrite_search (a narrower `n` swaps them back but adds an extsh), `j` for
+// either loop, `n` before the lesson loop, `n + (n - 1)`, `i < n + n`, `i <= n * 2 - 1`, `n = i`, continuing the
+// hide loop from the lesson loop's `i`, `int` or `u32` for `n`, `i` or `group`, a cast on the lesson loop's bound,
+// a `while` hide loop, `i = n = ...`, setting TutorialCurrentLessonGroup first, an inline that hides a range of
+// sprites (like the `n + count - 1` loop above), an inline that returns the count,
+// a pointer to the count, a `count` local.
+// `i <= n + (n - 1)` (or `n - 1 + n`, `n * 2 - 1`) fixes these registers (7 masked wrong lines) but emits
+// `add; subi` for the bound where the original has `subi; add`, as `n + n - 1` does.
 static void SetupTutorialMenuScreenSprites(s32 screen, s32 cursor) {
     GXColor white = { 255, 255, 255, 255 };
     s32 group;

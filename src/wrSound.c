@@ -140,6 +140,8 @@ void LoadSoundVolumeTables(void) {
 // but only two saved registers (frame 0x20 to the original's 0x28). mwcc_explain's graph search then says the
 // arenaLo copy has to interfere with the ARAM base (live across SndInit) for the third claim, which nothing in the
 // original's code shows; kept copies (mwcc_whatif) are stand-ins for that.
+// Also tried: the ternary with an aramBase or aramSize local, SndAramAllocPtr set before SndInit and read for its
+// argument.
 void InitSound(void) {
     SND_HOOKS hooks = { AXFXAllocFunction, fn_80036AC8 };
     void* arenaLo;

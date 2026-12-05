@@ -327,6 +327,9 @@ Solved cases, from a reversal to the source (measured only; one line each, with 
 Not solved yet, from a reversal (one line each, with the function whose `TODO` has the details):
 
 - `bcopy` reversals as stand-ins: in InitSound, RecordsCycleCourse and PickWeatherVariantPerCourse the original's code has none of the conditions that keep a copy, and the copy that the reversal keeps only adds a value that claims a register; look for the extra live value, not for a spelling that keeps the copy (their `TODO`s).
+  A kept value-numbering copy into a temp also renumbers: the copy coalesces, and the value then has the temp's number, which is low, since the IR's objects are numbered before the code's values.
+  Try `mwcc_explain.py --replay "move rV after rT"`, with `rV` the copied value and `rT` the copy's destination: if that gives every register, the original created the value early, in a variable.
+  Seen here: in SetupTutorialMenuScreenSprites the count that the lesson loop's test loads again in each pass (the loop stores through a pointer) has to be numbered before the loop body, and only `for (i = 0; i < (n = TutorialLessonsPerGroup[group]); i++)` does it (14 to 0), an assignment in a loop condition that is left out ([regalloc-case-log-3.md](regalloc-case-log-3.md), Assignment in a condition).
 
 ## Explaining an instruction order
 

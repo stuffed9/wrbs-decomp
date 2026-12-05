@@ -553,7 +553,45 @@ VARIANTS = {'ternary_call': [('    s32 outputMode;\n', ''),
                      '        outputMode = SND_OUTPUTMODE_STEREO;\n'
                      '    }\n'
                      '    SetSoundOutputMode(outputMode);\n',
-                     '    SetDefaultOutputMode();\n')]}
+                     '    SetDefaultOutputMode();\n')],
+ 'ternary + aramBase': [('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                        ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                         '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                         '    }\n',
+                         '    outputMode = OSGetSoundMode() == OS_SOUND_MODE_STEREO ? SND_OUTPUTMODE_STEREO : '
+                         'SND_OUTPUTMODE_MONO;\n'),
+                        ('    s32 outputMode;\n', '    s32 outputMode;\n    u32 aramBase;\n'),
+                        ('    SndInit(64, 2, 62, 0, SOUND_ARAM_BASE - ARGetBaseAddress());\n'
+                         '    SndAramAllocPtr = SOUND_ARAM_BASE;\n',
+                         '    aramBase = SOUND_ARAM_BASE;\n'
+                         '    SndInit(64, 2, 62, 0, aramBase - ARGetBaseAddress());\n'
+                         '    SndAramAllocPtr = aramBase;\n')],
+ 'ternary + aramSize': [('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                        ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                         '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                         '    }\n',
+                         '    outputMode = OSGetSoundMode() == OS_SOUND_MODE_STEREO ? SND_OUTPUTMODE_STEREO : '
+                         'SND_OUTPUTMODE_MONO;\n'),
+                        ('    s32 outputMode;\n', '    s32 outputMode;\n    u32 aramBase;\n'),
+                        ('    SndInit(64, 2, 62, 0, SOUND_ARAM_BASE - ARGetBaseAddress());\n'
+                         '    SndAramAllocPtr = SOUND_ARAM_BASE;\n',
+                         '    aramBase = SOUND_ARAM_BASE - ARGetBaseAddress();\n'
+                         '    SndInit(64, 2, 62, 0, aramBase);\n'
+                         '    SndAramAllocPtr = SOUND_ARAM_BASE;\n')],
+ 'alloc first': [('    SndInit(64, 2, 62, 0, SOUND_ARAM_BASE - ARGetBaseAddress());\n'
+                  '    SndAramAllocPtr = SOUND_ARAM_BASE;\n',
+                  '    SndAramAllocPtr = SOUND_ARAM_BASE;\n'
+                  '    SndInit(64, 2, 62, 0, SndAramAllocPtr - ARGetBaseAddress());\n')],
+ 'ternary + alloc first': [('    outputMode = SND_OUTPUTMODE_MONO;\n', ''),
+                           ('    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {\n'
+                            '        outputMode = SND_OUTPUTMODE_STEREO;\n'
+                            '    }\n',
+                            '    outputMode = OSGetSoundMode() == OS_SOUND_MODE_STEREO ? SND_OUTPUTMODE_STEREO : '
+                            'SND_OUTPUTMODE_MONO;\n'),
+                           ('    SndInit(64, 2, 62, 0, SOUND_ARAM_BASE - ARGetBaseAddress());\n'
+                            '    SndAramAllocPtr = SOUND_ARAM_BASE;\n',
+                            '    SndAramAllocPtr = SOUND_ARAM_BASE;\n'
+                            '    SndInit(64, 2, 62, 0, SndAramAllocPtr - ARGetBaseAddress());\n')]}
 
 TRIED = {'ternary_call': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file",
  'ternary_var': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file",
@@ -581,7 +619,7 @@ TRIED = {'ternary_call': "2026-12-04: 28/9 against the source's 23/3; seeded fro
  'om after variation': "2026-12-04: 23/3 against the source's 23/3; seeded from an earlier agent's scratch file",
  'om before callbacks': "2026-12-04: 31/10 against the source's 23/3; seeded from an earlier agent's scratch file",
  'om before setmusic': "2026-12-04: 31/10 against the source's 23/3; seeded from an earlier agent's scratch file",
- 'aramBase local': "2026-12-04: 29/5 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'aramBase local': "2026-12-05: 29/5 against the source's 23/3",
  'aramBase local + om after setmusic': "2026-12-04: 35/12 against the source's 23/3; seeded from an earlier agent's "
                                        'scratch file',
  'helper s32': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file",
@@ -606,4 +644,8 @@ TRIED = {'ternary_call': "2026-12-04: 28/9 against the source's 23/3; seeded fro
  'inline returning mode, kept local': "2026-12-04: 24/5 against the source's 23/3; seeded from an earlier agent's "
                                       'scratch file',
  'inline param': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file",
- 'inline ternary': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file"}
+ 'inline ternary': "2026-12-04: 28/9 against the source's 23/3; seeded from an earlier agent's scratch file",
+ 'ternary + aramBase': "2026-12-05: 32/11 against the source's 23/3",
+ 'ternary + aramSize': "2026-12-05: 28/9 against the source's 23/3",
+ 'alloc first': "2026-12-05: 35/15 against the source's 23/3",
+ 'ternary + alloc first': "2026-12-05: 40/22 against the source's 23/3"}

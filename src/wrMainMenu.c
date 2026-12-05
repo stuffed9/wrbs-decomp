@@ -7925,6 +7925,7 @@ void PickChampionshipWeatherForecast(void) {
 // Also tried: the whole loop body as an inline returning the variant (s16 or s32 parameters, in two orders: the
 // race argument is copy-propagated, 59 or 66), an s32 race local set first in the body, a pointer to the
 // CourseVariantPerRace slot set first (strength reduction replaces it), the forecast before n = 0 or as a value.
+// Also tried: an s32 copy of race set first in the body, read by the forecast and the store or by one of them.
 void PickWeatherVariantPerCourse(void) {
     s16 first;
     s16 count;

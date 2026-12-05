@@ -462,7 +462,32 @@ VARIANTS = {'fc_value': [('    u8* forecast;\n', '    u8 forecast;\n'),
                '            forecast = &WeatherForecast[race];\n',
                '            forecast = &WeatherForecast[race];\n'
                '            n = 0;\n'
-               '            memset(candidates, 0, sizeof(candidates));\n')]}
+               '            memset(candidates, 0, sizeof(candidates));\n')],
+ 's32 r both': [('    s16 i;\n\n', '    s16 i;\n    s32 r;\n\n'),
+                ('            n = 0;\n            memset(candidates',
+                 '            r = race;\n            n = 0;\n            memset(candidates'),
+                ('            forecast = &WeatherForecast[race];\n', '            forecast = &WeatherForecast[r];\n'),
+                ('            CourseVariantPerRace[course][race] = variant;\n',
+                 '            CourseVariantPerRace[course][r] = variant;\n')],
+ 's32 r store only': [('    s16 i;\n\n', '    s16 i;\n    s32 r;\n\n'),
+                      ('            n = 0;\n            memset(candidates',
+                       '            r = race;\n            n = 0;\n            memset(candidates'),
+                      ('            CourseVariantPerRace[course][race] = variant;\n',
+                       '            CourseVariantPerRace[course][r] = variant;\n')],
+ 's32 r forecast only': [('    s16 i;\n\n', '    s16 i;\n    s32 r;\n\n'),
+                         ('            n = 0;\n            memset(candidates',
+                          '            r = race;\n            n = 0;\n            memset(candidates'),
+                         ('            forecast = &WeatherForecast[race];\n',
+                          '            forecast = &WeatherForecast[r];\n')],
+ 's32 r both, after n': [('    s16 i;\n\n', '    s16 i;\n    s32 r;\n\n'),
+                         ('            memset(candidates, 0, sizeof(candidates));\n            forecast',
+                          '            r = race;\n'
+                          '            memset(candidates, 0, sizeof(candidates));\n'
+                          '            forecast'),
+                         ('            forecast = &WeatherForecast[race];\n',
+                          '            forecast = &WeatherForecast[r];\n'),
+                         ('            CourseVariantPerRace[course][race] = variant;\n',
+                          '            CourseVariantPerRace[course][r] = variant;\n')]}
 
 TRIED = {'fc_value': "2026-12-04: 60/9 against the source's 51/7",
  'n_after_memset': "2026-12-04: 58/9 against the source's 51/7",
@@ -481,4 +506,8 @@ TRIED = {'fc_value': "2026-12-04: 60/9 against the source's 51/7",
  'h_race_int_first': "2026-12-04: 59/7 against the source's 51/7",
  'dst_first': "2026-12-04: 53/10 against the source's 51/7",
  'dst_after_n': "2026-12-04: 53/10 against the source's 51/7",
- 'fc_first': "2026-12-04: 56/7 against the source's 51/7"}
+ 'fc_first': "2026-12-04: 56/7 against the source's 51/7",
+ 's32 r both': "2026-12-05: 50/12 against the source's 51/7",
+ 's32 r store only': "2026-12-05: 50/12 against the source's 51/7",
+ 's32 r forecast only': "2026-12-05: 53/10 against the source's 51/7",
+ 's32 r both, after n': "2026-12-05: 50/12 against the source's 51/7"}

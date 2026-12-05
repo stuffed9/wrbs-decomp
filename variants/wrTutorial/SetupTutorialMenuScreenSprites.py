@@ -240,7 +240,108 @@ VARIANTS = {'int_n': [('    s32 group;\n    s32 i;\n    s32 n;\n\n    if (screen
                   '        for (i = n; i <= TutorialLessonsPerGroup[group] + TutorialLessonsPerGroup[group] - 1; i++) '
                   '{\n')],
  'n = i': [('        n = TutorialLessonsPerGroup[group];\n        for (i = n; i <= n + n - 1; i++) {\n',
-            '        n = i;\n        for (i = n; i <= n + n - 1; i++) {\n')]}
+            '        n = i;\n        for (i = n; i <= n + n - 1; i++) {\n')],
+ 'inline hide (n, n)': [('static void SetupTutorialMenuScreenSprites(s32 screen, s32 cursor) {\n',
+                         'static inline void HideLessonSprites(s32 first, s32 count) {\n'
+                         '    s32 i;\n'
+                         '\n'
+                         '    for (i = first; i <= first + count - 1; i++) {\n'
+                         '        TutorialCurrentLessonSprites[i].flags = SPRITE_HIDDEN;\n'
+                         '    }\n'
+                         '}\n'
+                         '\n'
+                         'static void SetupTutorialMenuScreenSprites(s32 screen, s32 cursor) {\n'),
+                        ('        n = TutorialLessonsPerGroup[group];\n'
+                         '        for (i = n; i <= n + n - 1; i++) {\n'
+                         '            TutorialCurrentLessonSprites[i].flags = SPRITE_HIDDEN;\n'
+                         '        }\n',
+                         '        n = TutorialLessonsPerGroup[group];\n        HideLessonSprites(n, n);\n')],
+ 'inline hide both': [('static void SetupTutorialMenuScreenSprites(s32 screen, s32 cursor) {\n',
+                       'static inline void HideLessonSprites(s32 first, s32 count) {\n'
+                       '    s32 i;\n'
+                       '\n'
+                       '    for (i = first; i <= first + count - 1; i++) {\n'
+                       '        TutorialCurrentLessonSprites[i].flags = SPRITE_HIDDEN;\n'
+                       '    }\n'
+                       '}\n'
+                       '\n'
+                       'static void SetupTutorialMenuScreenSprites(s32 screen, s32 cursor) {\n'),
+                      ('        n = TutorialLessonsPerGroup[group];\n'
+                       '        for (i = n; i <= n + n - 1; i++) {\n'
+                       '            TutorialCurrentLessonSprites[i].flags = SPRITE_HIDDEN;\n'
+                       '        }\n',
+                       '        n = TutorialLessonsPerGroup[group];\n        HideLessonSprites(n, n);\n'),
+                      ('            n = TutorialLessonsPerGroup[screen];\n'
+                       '            for (i = n; i <= n + n - 1; i++) {\n'
+                       '                TutorialCurrentLessonSprites[i].flags = SPRITE_HIDDEN;\n'
+                       '            }\n',
+                       '            n = TutorialLessonsPerGroup[screen];\n            HideLessonSprites(n, n);\n')],
+ 'inline hide direct args': [('static void SetupTutorialMenuScreenSprites(s32 screen, s32 cursor) {\n',
+                              'static inline void HideLessonSprites(s32 first, s32 count) {\n'
+                              '    s32 i;\n'
+                              '\n'
+                              '    for (i = first; i <= first + count - 1; i++) {\n'
+                              '        TutorialCurrentLessonSprites[i].flags = SPRITE_HIDDEN;\n'
+                              '    }\n'
+                              '}\n'
+                              '\n'
+                              'static void SetupTutorialMenuScreenSprites(s32 screen, s32 cursor) {\n'),
+                             ('        n = TutorialLessonsPerGroup[group];\n'
+                              '        for (i = n; i <= n + n - 1; i++) {\n'
+                              '            TutorialCurrentLessonSprites[i].flags = SPRITE_HIDDEN;\n'
+                              '        }\n',
+                              '        HideLessonSprites(TutorialLessonsPerGroup[group], '
+                              'TutorialLessonsPerGroup[group]);\n')],
+ 'count local n = count': [('    s32 n;\n\n    if (screen == 0) {\n',
+                            '    s32 n;\n    s32 count;\n\n    if (screen == 0) {\n'),
+                           ('        n = TutorialLessonsPerGroup[group];\n        for (i = n; i <= n + n - 1; i++) {\n',
+                            '        count = TutorialLessonsPerGroup[group];\n'
+                            '        n = count;\n'
+                            '        for (i = n; i <= n + count - 1; i++) {\n')],
+ 'count ptr': [('    s32 n;\n\n    if (screen == 0) {\n', '    s32 n;\n    s32* count;\n\n    if (screen == 0) {\n'),
+               ('        for (i = 0; i < TutorialLessonsPerGroup[group]; i++) {\n'
+                '            if (TutorialReplayDemoFromPause == 0) {\n',
+                '        count = &TutorialLessonsPerGroup[group];\n'
+                '        for (i = 0; i < *count; i++) {\n'
+                '            if (TutorialReplayDemoFromPause == 0) {\n'),
+               ('        n = TutorialLessonsPerGroup[group];\n        for (i = n; i <= n + n - 1; i++) {\n',
+                '        n = *count;\n        for (i = n; i <= n + n - 1; i++) {\n')],
+ 'cond assign n': [('        for (i = 0; i < TutorialLessonsPerGroup[group]; i++) {\n'
+                    '            if (TutorialReplayDemoFromPause == 0) {\n',
+                    '        for (i = 0; i < (n = TutorialLessonsPerGroup[group]); i++) {\n'
+                    '            if (TutorialReplayDemoFromPause == 0) {\n'),
+                   ('        n = TutorialLessonsPerGroup[group];\n        for (i = n; i <= n + n - 1; i++) {\n',
+                    '        for (i = n; i <= n + n - 1; i++) {\n')],
+ 'inline count in cond': [('static void SetupTutorialMenuScreenSprites(s32 screen, s32 cursor) {\n',
+                           'static inline s32 GetLessonCount(s32 group) {\n'
+                           '    return TutorialLessonsPerGroup[group];\n'
+                           '}\n'
+                           '\n'
+                           'static void SetupTutorialMenuScreenSprites(s32 screen, s32 cursor) {\n'),
+                          ('        for (i = 0; i < TutorialLessonsPerGroup[group]; i++) {\n'
+                           '            if (TutorialReplayDemoFromPause == 0) {\n',
+                           '        for (i = 0; i < GetLessonCount(group); i++) {\n'
+                           '            if (TutorialReplayDemoFromPause == 0) {\n')],
+ 'inline count both': [('static void SetupTutorialMenuScreenSprites(s32 screen, s32 cursor) {\n',
+                        'static inline s32 GetLessonCount(s32 group) {\n'
+                        '    return TutorialLessonsPerGroup[group];\n'
+                        '}\n'
+                        '\n'
+                        'static void SetupTutorialMenuScreenSprites(s32 screen, s32 cursor) {\n'),
+                       ('        for (i = 0; i < TutorialLessonsPerGroup[group]; i++) {\n'
+                        '            if (TutorialReplayDemoFromPause == 0) {\n',
+                        '        for (i = 0; i < GetLessonCount(group); i++) {\n'
+                        '            if (TutorialReplayDemoFromPause == 0) {\n'),
+                       ('        n = TutorialLessonsPerGroup[group];\n        for (i = n; i <= n + n - 1; i++) {\n',
+                        '        n = GetLessonCount(group);\n        for (i = n; i <= n + n - 1; i++) {\n')],
+ 'inline count hide': [('static void SetupTutorialMenuScreenSprites(s32 screen, s32 cursor) {\n',
+                        'static inline s32 GetLessonCount(s32 group) {\n'
+                        '    return TutorialLessonsPerGroup[group];\n'
+                        '}\n'
+                        '\n'
+                        'static void SetupTutorialMenuScreenSprites(s32 screen, s32 cursor) {\n'),
+                       ('        n = TutorialLessonsPerGroup[group];\n        for (i = n; i <= n + n - 1; i++) {\n',
+                        '        n = GetLessonCount(group);\n        for (i = n; i <= n + n - 1; i++) {\n')]}
 
 TRIED = {'int_n': "2026-12-04: 14/0 against the source's 14/0; seeded from an earlier agent's scratch file",
  'int_i': "2026-12-04: 14/0 against the source's 14/0; seeded from an earlier agent's scratch file",
@@ -275,4 +376,13 @@ TRIED = {'int_n': "2026-12-04: 14/0 against the source's 14/0; seeded from an ea
  'no n x2': "2026-12-04: 267/260 against the source's 14/0; seeded from an earlier agent's scratch file",
  'n bound only': "2026-12-04: 14/0 against the source's 14/0; seeded from an earlier agent's scratch file",
  'n init only': "2026-12-04: 267/260 against the source's 14/0; seeded from an earlier agent's scratch file",
- 'n = i': "2026-12-04: 7/0 against the source's 14/0; seeded from an earlier agent's scratch file"}
+ 'n = i': "2026-12-04: 7/0 against the source's 14/0; seeded from an earlier agent's scratch file",
+ 'inline hide (n, n)': "2026-12-05: 14/0 against the source's 14/0",
+ 'inline hide both': "2026-12-05: 14/0 against the source's 14/0",
+ 'inline hide direct args': "2026-12-05: 18/4 against the source's 14/0",
+ 'count local n = count': "2026-12-05: 14/0 against the source's 14/0",
+ 'count ptr': "2026-12-05: 7/0 against the source's 14/0",
+ 'cond assign n': "2026-12-05: 0/0 against the source's 14/0; fakematch",
+ 'inline count in cond': "2026-12-05: 18/4 against the source's 14/0",
+ 'inline count both': "2026-12-05: 18/4 against the source's 14/0",
+ 'inline count hide': "2026-12-05: 14/0 against the source's 14/0"}
