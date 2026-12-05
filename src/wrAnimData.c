@@ -164,7 +164,8 @@ static inline void SetJointLength(RiderJoint* joint, RiderJoint* parent, f32 len
 // the lookup's mulli and takes r31; one number later would give every register.
 // The first load: a float subtraction generates its left operand first unless the right one has a call
 // (emit_binary_fpr_instruction), so the original read position.x before the subtraction; also not it: `dx -=`,
-// position read into dx, dy, dz first, sqrtf or the sum in t (variants/ has them).
+// position read into dx, dy, dz first, sqrtf or the sum in t (variants/ has them); `register` on skeleton or jetSki
+// (no change).
 void BuildFallenPose(s32 playerId, PoseSlot* slot) {
     AnimData* anim;
     JetSki* jetSki;
@@ -362,6 +363,10 @@ void BuildFallenPose(s32 playerId, PoseSlot* slot) {
 // the pos.z store before dz (two upDir.z loads); the leg's sum written twice or as an inline LenSq; both legs in
 // lenSq (variants/ has them); rewrite_search finds only fakematches that re-read expressions in place of dz, reach
 // and lenSq16.
+// mwcc_explain: both fmr copies stay because fwd and lenSq are first webs of named locals, outside the coalesce
+// window, so the original's values behave like temps or later webs; yet every later web tried for fwd, up and the
+// leg (cx, cy, cz, dx, t, up, fwd, in all combinations) and the clamps as MinF/MaxF inlines or `>=` were worse.
+// The original loads forwardDir.z again after the pos.z store but not upDir.z: a lead for the order of its source.
 void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {
     Vec toHip;
     AnimData* anim;

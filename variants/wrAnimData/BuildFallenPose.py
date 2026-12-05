@@ -331,7 +331,21 @@ VARIANTS = {'after_anim': [('    skeleton = JetSkis[playerId].e00_riderOrSkeleto
                     '    dz = jetSki->riderJoints[JOINT_PELVIS].pos.z - dz;\n')],
  'sum_t': [('    t = sqrt(dx * dx + dy * dy + dz * dz);\n',
             '    t = dx * dx + dy * dy + dz * dz;\n    t = sqrt(t);\n')],
- 'sqrtf': [('    t = sqrt(dx * dx + dy * dy + dz * dz);\n', '    t = sqrtf(dx * dx + dy * dy + dz * dz);\n')]}
+ 'sqrtf': [('    t = sqrt(dx * dx + dy * dy + dz * dz);\n', '    t = sqrtf(dx * dx + dy * dy + dz * dz);\n')],
+ 'register skeleton': [('    s32 skeleton;\n    int i;\n    f32 dx;',
+                        '    register s32 skeleton;\n    int i;\n    f32 dx;')],
+ 'register skeleton, one read': [('    s32 skeleton;\n    int i;\n    f32 dx;',
+                                  '    register s32 skeleton;\n    int i;\n    f32 dx;'),
+                                 ('    anim = RiderAnimSets[jetSki->e00_riderOrSkeletonIndexMaybe][1];\n'
+                                  '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_JETSKI]',
+                                  '    anim = RiderAnimSets[skeleton][1];\n'
+                                  '    JetSkiLocalToWorldForAnimation(jetSki, anim->tracks[BONE_JETSKI]')],
+ 'register jetSki': [('    JetSki* jetSki;\n    RiderJoint* joint;\n    s32 skeleton;\n    int i;\n    f32 dx;',
+                      '    register JetSki* jetSki;\n'
+                      '    RiderJoint* joint;\n'
+                      '    s32 skeleton;\n'
+                      '    int i;\n'
+                      '    f32 dx;')]}
 
 TRIED = {'after_anim': "2026-12-04: 696/2 against the source's 150/2; seeded from an earlier agent's scratch file",
  'after_anim_js': "2026-12-04: 696/2 against the source's 150/2; seeded from an earlier agent's scratch file",
@@ -389,4 +403,7 @@ TRIED = {'after_anim': "2026-12-04: 696/2 against the source's 150/2; seeded fro
  'all_minuseq_inter': "2026-12-05: 158/2 against the source's 150/2",
  'pos_first_neg': "2026-12-05: 160/5 against the source's 150/2",
  'sum_t': "2026-12-05: 544/392 against the source's 150/2",
- 'sqrtf': "2026-12-05: 155/7 against the source's 150/2"}
+ 'sqrtf': "2026-12-05: 155/7 against the source's 150/2",
+ 'register skeleton': "2026-12-05: 150/2 against the source's 150/2",
+ 'register skeleton, one read': "2026-12-05: 696/2 against the source's 150/2",
+ 'register jetSki': "2026-12-05: 150/2 against the source's 150/2"}

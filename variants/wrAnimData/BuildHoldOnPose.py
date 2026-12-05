@@ -421,7 +421,301 @@ VARIANTS = {'right leg t': [('    vz = jetSki->riderJoints[JOINT_RIGHT_ANKLE].ta
                                  '&slot->bones[BONE_STEERING_COLUMN]);\n'
                                  '    JetSkiLocalToWorldForAnimation(jetSki, '
                                  'RiderAnimSets[skeleton][1]->tracks[BONE_HANDLEBAR]->frames, '
-                                 '&slot->bones[BONE_HANDLEBAR]);\n')]}
+                                 '&slot->bones[BONE_HANDLEBAR]);\n')],
+ 'fwd MinF of dot': [('void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {\n',
+                      '// fabricated\n'
+                      'static inline f32 MinF(f32 a, f32 b) {\n'
+                      '    return a > b ? b : a;\n'
+                      '}\n'
+                      '\n'
+                      '// fabricated\n'
+                      'static inline f32 MaxF(f32 a, f32 b) {\n'
+                      '    return a > b ? a : b;\n'
+                      '}\n'
+                      '\n'
+                      'void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {\n'),
+                     ('    fwd = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * jetSki->forwardDir.z;\n'
+                      '    if (fwd > -0.1f) {\n'
+                      '        fwd = -0.1f;\n'
+                      '    }\n',
+                      '    fwd = MinF(dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * '
+                      'jetSki->forwardDir.z, -0.1f);\n')],
+ 'fwd MinF of fwd': [('void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {\n',
+                      '// fabricated\n'
+                      'static inline f32 MinF(f32 a, f32 b) {\n'
+                      '    return a > b ? b : a;\n'
+                      '}\n'
+                      '\n'
+                      '// fabricated\n'
+                      'static inline f32 MaxF(f32 a, f32 b) {\n'
+                      '    return a > b ? a : b;\n'
+                      '}\n'
+                      '\n'
+                      'void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {\n'),
+                     ('    fwd = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * jetSki->forwardDir.z;\n'
+                      '    if (fwd > -0.1f) {\n'
+                      '        fwd = -0.1f;\n'
+                      '    }\n',
+                      '    fwd = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * jetSki->forwardDir.z;\n'
+                      '    fwd = MinF(fwd, -0.1f);\n')],
+ 'fwd and up MinF MaxF of dot': [('void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {\n',
+                                  '// fabricated\n'
+                                  'static inline f32 MinF(f32 a, f32 b) {\n'
+                                  '    return a > b ? b : a;\n'
+                                  '}\n'
+                                  '\n'
+                                  '// fabricated\n'
+                                  'static inline f32 MaxF(f32 a, f32 b) {\n'
+                                  '    return a > b ? a : b;\n'
+                                  '}\n'
+                                  '\n'
+                                  'void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {\n'),
+                                 ('    fwd = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * '
+                                  'jetSki->forwardDir.z;\n'
+                                  '    if (fwd > -0.1f) {\n'
+                                  '        fwd = -0.1f;\n'
+                                  '    }\n',
+                                  '    fwd = MinF(dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * '
+                                  'jetSki->forwardDir.z, -0.1f);\n'),
+                                 ('    up = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z;\n'
+                                  '    if (up < 0.0f) {\n'
+                                  '        up = 0.0f;\n'
+                                  '    }\n',
+                                  '    up = MaxF(dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z, '
+                                  '0.0f);\n')],
+ 'fwd and up MinF MaxF of var': [('void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {\n',
+                                  '// fabricated\n'
+                                  'static inline f32 MinF(f32 a, f32 b) {\n'
+                                  '    return a > b ? b : a;\n'
+                                  '}\n'
+                                  '\n'
+                                  '// fabricated\n'
+                                  'static inline f32 MaxF(f32 a, f32 b) {\n'
+                                  '    return a > b ? a : b;\n'
+                                  '}\n'
+                                  '\n'
+                                  'void BuildHoldOnPose(s32 playerId, PoseSlot* slot) {\n'),
+                                 ('    fwd = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * '
+                                  'jetSki->forwardDir.z;\n'
+                                  '    if (fwd > -0.1f) {\n'
+                                  '        fwd = -0.1f;\n'
+                                  '    }\n',
+                                  '    fwd = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * '
+                                  'jetSki->forwardDir.z;\n'
+                                  '    fwd = MinF(fwd, -0.1f);\n'),
+                                 ('    up = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z;\n'
+                                  '    if (up < 0.0f) {\n'
+                                  '        up = 0.0f;\n'
+                                  '    }\n',
+                                  '    up = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z;\n'
+                                  '    up = MaxF(up, 0.0f);\n')],
+ 'fwd clamp ge': [('    fwd = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * jetSki->forwardDir.z;\n'
+                   '    if (fwd > -0.1f) {\n'
+                   '        fwd = -0.1f;\n'
+                   '    }\n',
+                   '    fwd = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * jetSki->forwardDir.z;\n'
+                   '    if (fwd >= -0.1f) {\n'
+                   '        fwd = -0.1f;\n'
+                   '    }\n')],
+ 'fwd clamp lt rev': [('    fwd = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * jetSki->forwardDir.z;\n'
+                       '    if (fwd > -0.1f) {\n'
+                       '        fwd = -0.1f;\n'
+                       '    }\n',
+                       '    fwd = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * jetSki->forwardDir.z;\n'
+                       '    if (-0.1f < fwd) {\n'
+                       '        fwd = -0.1f;\n'
+                       '    }\n')],
+ 'leg cx, reach first': [('    lenSq = vx * vx + vy * vy + vz * vz;\n'
+                          '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                          '    if (lenSq > reach * reach) {\n'
+                          '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(lenSq);\n',
+                          '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                          '    cx = vx * vx + vy * vy + vz * vz;\n'
+                          '    if (cx > reach * reach) {\n'
+                          '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(cx);\n')],
+ 'leg cy, reach first': [('    lenSq = vx * vx + vy * vy + vz * vz;\n'
+                          '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                          '    if (lenSq > reach * reach) {\n'
+                          '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(lenSq);\n',
+                          '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                          '    cy = vx * vx + vy * vy + vz * vz;\n'
+                          '    if (cy > reach * reach) {\n'
+                          '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(cy);\n')],
+ 'leg cz, reach first': [('    lenSq = vx * vx + vy * vy + vz * vz;\n'
+                          '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                          '    if (lenSq > reach * reach) {\n'
+                          '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(lenSq);\n',
+                          '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                          '    cz = vx * vx + vy * vy + vz * vz;\n'
+                          '    if (cz > reach * reach) {\n'
+                          '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(cz);\n')],
+ 'leg dx, reach first': [('    lenSq = vx * vx + vy * vy + vz * vz;\n'
+                          '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                          '    if (lenSq > reach * reach) {\n'
+                          '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(lenSq);\n',
+                          '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                          '    dx = vx * vx + vy * vy + vz * vz;\n'
+                          '    if (dx > reach * reach) {\n'
+                          '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(dx);\n')],
+ 'leg up, reach first': [('    lenSq = vx * vx + vy * vy + vz * vz;\n'
+                          '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                          '    if (lenSq > reach * reach) {\n'
+                          '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(lenSq);\n',
+                          '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                          '    up = vx * vx + vy * vy + vz * vz;\n'
+                          '    if (up > reach * reach) {\n'
+                          '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(up);\n')],
+ 'leg fwd, reach first': [('    lenSq = vx * vx + vy * vy + vz * vz;\n'
+                           '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                           '    if (lenSq > reach * reach) {\n'
+                           '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(lenSq);\n',
+                           '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                           '    fwd = vx * vx + vy * vy + vz * vz;\n'
+                           '    if (fwd > reach * reach) {\n'
+                           '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(fwd);\n')],
+ 'leg dx': [('    lenSq = vx * vx + vy * vy + vz * vz;\n'
+             '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+             '    if (lenSq > reach * reach) {\n'
+             '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(lenSq);\n',
+             '    dx = vx * vx + vy * vy + vz * vz;\n'
+             '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+             '    if (dx > reach * reach) {\n'
+             '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(dx);\n')],
+ 'leg cy': [('    lenSq = vx * vx + vy * vy + vz * vz;\n'
+             '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+             '    if (lenSq > reach * reach) {\n'
+             '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(lenSq);\n',
+             '    cy = vx * vx + vy * vy + vz * vz;\n'
+             '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+             '    if (cy > reach * reach) {\n'
+             '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(cy);\n')],
+ 'fwd fwd up up leg cz': [('    lenSq = vx * vx + vy * vy + vz * vz;\n'
+                           '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                           '    if (lenSq > reach * reach) {\n'
+                           '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(lenSq);\n',
+                           '    cz = vx * vx + vy * vy + vz * vz;\n'
+                           '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                           '    if (cz > reach * reach) {\n'
+                           '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(cz);\n')],
+ 'fwd fwd up cx leg lenSq': [('    up = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z;\n'
+                              '    if (up < 0.0f) {\n'
+                              '        up = 0.0f;\n'
+                              '    }\n'
+                              '    vx += up * jetSki->upDir.x;\n'
+                              '    vy += up * jetSki->upDir.y;\n'
+                              '    vz += up * jetSki->upDir.z;\n',
+                              '    cx = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z;\n'
+                              '    if (cx < 0.0f) {\n'
+                              '        cx = 0.0f;\n'
+                              '    }\n'
+                              '    vx += cx * jetSki->upDir.x;\n'
+                              '    vy += cx * jetSki->upDir.y;\n'
+                              '    vz += cx * jetSki->upDir.z;\n')],
+ 'fwd fwd up cz leg lenSq': [('    up = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z;\n'
+                              '    if (up < 0.0f) {\n'
+                              '        up = 0.0f;\n'
+                              '    }\n'
+                              '    vx += up * jetSki->upDir.x;\n'
+                              '    vy += up * jetSki->upDir.y;\n'
+                              '    vz += up * jetSki->upDir.z;\n',
+                              '    cz = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z;\n'
+                              '    if (cz < 0.0f) {\n'
+                              '        cz = 0.0f;\n'
+                              '    }\n'
+                              '    vx += cz * jetSki->upDir.x;\n'
+                              '    vy += cz * jetSki->upDir.y;\n'
+                              '    vz += cz * jetSki->upDir.z;\n')],
+ 'fwd cx up cz leg cy': [('    fwd = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * '
+                          'jetSki->forwardDir.z;\n'
+                          '    if (fwd > -0.1f) {\n'
+                          '        fwd = -0.1f;\n'
+                          '    }\n'
+                          '    vx = fwd * jetSki->forwardDir.x;\n'
+                          '    vy = fwd * jetSki->forwardDir.y;\n'
+                          '    vz = fwd * jetSki->forwardDir.z;\n',
+                          '    cx = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * '
+                          'jetSki->forwardDir.z;\n'
+                          '    if (cx > -0.1f) {\n'
+                          '        cx = -0.1f;\n'
+                          '    }\n'
+                          '    vx = cx * jetSki->forwardDir.x;\n'
+                          '    vy = cx * jetSki->forwardDir.y;\n'
+                          '    vz = cx * jetSki->forwardDir.z;\n'),
+                         ('    up = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z;\n'
+                          '    if (up < 0.0f) {\n'
+                          '        up = 0.0f;\n'
+                          '    }\n'
+                          '    vx += up * jetSki->upDir.x;\n'
+                          '    vy += up * jetSki->upDir.y;\n'
+                          '    vz += up * jetSki->upDir.z;\n',
+                          '    cz = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z;\n'
+                          '    if (cz < 0.0f) {\n'
+                          '        cz = 0.0f;\n'
+                          '    }\n'
+                          '    vx += cz * jetSki->upDir.x;\n'
+                          '    vy += cz * jetSki->upDir.y;\n'
+                          '    vz += cz * jetSki->upDir.z;\n'),
+                         ('    lenSq = vx * vx + vy * vy + vz * vz;\n'
+                          '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                          '    if (lenSq > reach * reach) {\n'
+                          '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(lenSq);\n',
+                          '    cy = vx * vx + vy * vy + vz * vz;\n'
+                          '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                          '    if (cy > reach * reach) {\n'
+                          '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(cy);\n')],
+ 'fwd t up up leg cx': [('    fwd = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * '
+                         'jetSki->forwardDir.z;\n'
+                         '    if (fwd > -0.1f) {\n'
+                         '        fwd = -0.1f;\n'
+                         '    }\n'
+                         '    vx = fwd * jetSki->forwardDir.x;\n'
+                         '    vy = fwd * jetSki->forwardDir.y;\n'
+                         '    vz = fwd * jetSki->forwardDir.z;\n',
+                         '    t = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * jetSki->forwardDir.z;\n'
+                         '    if (t > -0.1f) {\n'
+                         '        t = -0.1f;\n'
+                         '    }\n'
+                         '    vx = t * jetSki->forwardDir.x;\n'
+                         '    vy = t * jetSki->forwardDir.y;\n'
+                         '    vz = t * jetSki->forwardDir.z;\n'),
+                        ('    lenSq = vx * vx + vy * vy + vz * vz;\n'
+                         '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                         '    if (lenSq > reach * reach) {\n'
+                         '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(lenSq);\n',
+                         '    cx = vx * vx + vy * vy + vz * vz;\n'
+                         '    reach = DIMS.thighLength + DIMS.shinLength - 2.0f;\n'
+                         '    if (cx > reach * reach) {\n'
+                         '        t = (DIMS.thighLength + DIMS.shinLength - 2.0f) / sqrtf(cx);\n')],
+ 'fwd t up cx leg lenSq': [('    fwd = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * '
+                            'jetSki->forwardDir.z;\n'
+                            '    if (fwd > -0.1f) {\n'
+                            '        fwd = -0.1f;\n'
+                            '    }\n'
+                            '    vx = fwd * jetSki->forwardDir.x;\n'
+                            '    vy = fwd * jetSki->forwardDir.y;\n'
+                            '    vz = fwd * jetSki->forwardDir.z;\n',
+                            '    t = dx * jetSki->forwardDir.x + dy * jetSki->forwardDir.y + dz * '
+                            'jetSki->forwardDir.z;\n'
+                            '    if (t > -0.1f) {\n'
+                            '        t = -0.1f;\n'
+                            '    }\n'
+                            '    vx = t * jetSki->forwardDir.x;\n'
+                            '    vy = t * jetSki->forwardDir.y;\n'
+                            '    vz = t * jetSki->forwardDir.z;\n'),
+                           ('    up = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z;\n'
+                            '    if (up < 0.0f) {\n'
+                            '        up = 0.0f;\n'
+                            '    }\n'
+                            '    vx += up * jetSki->upDir.x;\n'
+                            '    vy += up * jetSki->upDir.y;\n'
+                            '    vz += up * jetSki->upDir.z;\n',
+                            '    cx = dx * jetSki->upDir.x + dy * jetSki->upDir.y + dz * jetSki->upDir.z;\n'
+                            '    if (cx < 0.0f) {\n'
+                            '        cx = 0.0f;\n'
+                            '    }\n'
+                            '    vx += cx * jetSki->upDir.x;\n'
+                            '    vy += cx * jetSki->upDir.y;\n'
+                            '    vz += cx * jetSki->upDir.z;\n')]}
 
 TRIED = {'right leg t': "2026-12-04: 296/23 against the source's 246/12; seeded from an earlier agent's scratch file",
  'fwd ternary': "2026-12-04: 320/203 against the source's 246/12; seeded from an earlier agent's scratch file",
@@ -443,8 +737,8 @@ TRIED = {'right leg t': "2026-12-04: 296/23 against the source's 246/12; seeded 
  'block jsAnim': "2026-12-04: 246/12 against the source's 246/12; seeded from an earlier agent's scratch file",
  'track decl first': "2026-12-04: 246/12 against the source's 246/12; seeded from an earlier agent's scratch file",
  'fwd->cx': "2026-12-04: 254/38 against the source's 246/12; seeded from an earlier agent's scratch file",
- 'fwd->cy': "2026-12-04: 254/38 against the source's 246/12; seeded from an earlier agent's scratch file",
- 'fwd->cz': "2026-12-04: 254/38 against the source's 246/12; seeded from an earlier agent's scratch file",
+ 'fwd->cy': "2026-12-05: 252/36 against the source's 244/10",
+ 'fwd->cz': "2026-12-05: 252/36 against the source's 244/10",
  'fwd->t': "2026-12-04: 202/12 against the source's 246/12; seeded from an earlier agent's scratch file",
  'fwd->lenSq': "2026-12-04: 289/16 against the source's 246/12; seeded from an earlier agent's scratch file",
  'fwd->reach': "2026-12-04: 246/12 against the source's 246/12; seeded from an earlier agent's scratch file",
@@ -462,4 +756,24 @@ TRIED = {'right leg t': "2026-12-04: 296/23 against the source's 246/12; seeded 
  'both legs lenSq': "2026-12-05: 257/125 against the source's 244/10",
  'jet ski bones helper anim param': "2026-12-05: 244/10 against the source's 244/10",
  'jet ski bones helper skeleton param': "2026-12-05: 244/10 against the source's 244/10",
- 'anim [0] first, inline [1]': "2026-12-05: 252/25 against the source's 244/10"}
+ 'anim [0] first, inline [1]': "2026-12-05: 252/25 against the source's 244/10",
+ 'fwd MinF of dot': "2026-12-05: 368/248 against the source's 244/10",
+ 'fwd MinF of fwd': "2026-12-05: 351/334 against the source's 244/10",
+ 'fwd and up MinF MaxF of dot': "2026-12-05: 370/256 against the source's 244/10",
+ 'fwd and up MinF MaxF of var': "2026-12-05: 366/248 against the source's 244/10",
+ 'fwd clamp ge': "2026-12-05: 245/12 against the source's 244/10",
+ 'fwd clamp lt rev': "2026-12-05: 245/11 against the source's 244/10",
+ 'leg cx, reach first': "2026-12-05: 300/18 against the source's 244/10",
+ 'leg cy, reach first': "2026-12-05: 300/18 against the source's 244/10",
+ 'leg cz, reach first': "2026-12-05: 300/18 against the source's 244/10",
+ 'leg dx, reach first': "2026-12-05: 300/18 against the source's 244/10",
+ 'leg up, reach first': "2026-12-05: 300/18 against the source's 244/10",
+ 'leg fwd, reach first': "2026-12-05: 300/18 against the source's 244/10",
+ 'leg dx': "2026-12-05: 296/21 against the source's 244/10",
+ 'leg cy': "2026-12-05: 296/21 against the source's 244/10",
+ 'fwd fwd up up leg cz': "2026-12-05: 296/21 against the source's 244/10",
+ 'fwd fwd up cx leg lenSq': "2026-12-05: 251/17 against the source's 244/10",
+ 'fwd fwd up cz leg lenSq': "2026-12-05: 251/17 against the source's 244/10",
+ 'fwd cx up cz leg cy': "2026-12-05: 321/60 against the source's 244/10",
+ 'fwd t up up leg cx': "2026-12-05: 252/21 against the source's 244/10",
+ 'fwd t up cx leg lenSq': "2026-12-05: 207/17 against the source's 244/10"}
