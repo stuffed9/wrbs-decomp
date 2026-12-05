@@ -9,7 +9,9 @@ them from the TODO.
 
 The ledger is one file per function, variants/<unit>/<function>.py, in try_variants.py's format:
   VARIANTS = {name: [(old, new), ...]}   text replacements (an old text inside the function is replaced there,
-                                         otherwise at its first place in the file)
+                                         otherwise at its first place in the file, but only if the function
+                                         didn't have it before: in a pair, a text of the second entry that the
+                                         first changed in the function is a collision, not looked for elsewhere)
   TRIED = {name: note}                   when the entry was added, and its score against the source of that day
 An entry whose old text is no longer in the source is skipped by replay and listed as stale.
 
@@ -87,28 +89,18 @@ def read_source(unit, ext):
         return f.read().replace("\r\n", "\n")
 
 
-def try_apply(src, replacements, fn):
-    """try_variants.apply without the exit: the new text, or None when an old text isn't there."""
-    try:
-        a, _, e = tv.function_span(src, fn)
-    except Exception:
-        return None
-    for old, new in replacements:
-        k = src.find(old, a, e)
-        if k < 0:
-            k = src.find(old)
-        if k < 0:
-            return None
-        src = src[:k] + new + src[k + len(old):]
-        if k < e:
-            e += len(new) - len(old)
-    return src
+def try_apply(src, replacements, fn, base=None):
+    """try_variants.apply without the exit: the new text, or None when an old text can't be placed (see
+    try_variants.replace_texts; base is the source before the earlier entries of a chain)."""
+    return tv.replace_texts(src, replacements, fn, base)[0]
 
 
 def apply_chain(base, entries, fn):
+    """The entries applied one after the other, or None. An old text that was in fn in base but that an earlier
+    entry changed makes the chain fail (a collision), instead of landing at its first place in the file."""
     text = base
     for reps in entries:
-        text = try_apply(text, reps, fn)
+        text = try_apply(text, reps, fn, base)
         if text is None:
             return None
     return text

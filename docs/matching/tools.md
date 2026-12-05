@@ -59,6 +59,7 @@ Use `try_variants.py` for any search over source spellings, instead of writing a
 It compiles each variant with the unit's flags from `build.ninja` in a temp dir of its own (in `build/permuter/tmp/try_variants`, with its cache), so `src/` is never touched and several runs can go at once, in one tree or in several.
 
 - **Variants file**: `VARIANTS = {"name": [(old, new), ...]}`, as the docstring shows; an old text inside the function is replaced there, otherwise at its first place in the file.
+  An old text that was in the function before the variant's edits, and that an earlier replacement changed, is an error, not looked for elsewhere: in a unit with duplicated code it would land in another function.
 - **`--decl-orders`**: every order of the declarations at the top of the function, up to 7.
 - **`--permute-block A B`**: every order of the statements from line A to before line B that keeps the meaning; A and B are line numbers or a text on one line of the function.
   It prints each statement's reads and writes, the constraints between them with the reason, and the number of legal orders before compiling anything; `--show-deps` stops there.
@@ -94,6 +95,9 @@ The ledger lets a later session try those again in combination without retyping 
   `--with <variants.py>` adds your new variants: each alone, with every entry, and with each other.
   Results that use an entry noted as a fakematch are marked `[fakematch]` and left out of the "better" count.
   Entries whose old text is no longer in the source are listed as stale and skipped.
+  When the first entry of a pair changes a text of the function that the second replaces, the pair is applied in the other order, and counted as colliding if that fails too: the text is not looked for elsewhere in the file.
+  Until 2026-12-05 the second entry's text was then replaced at its first place in the file, which in a unit with duplicated code is another function: wrStatus's DrawTurboHUD scored "meter pointer local" + "pips pointer local first decl" with the pips edit in DrawTurboMultiplayerHUD and an uninitialised `pips`.
+  Pair scores in older notes can rest on such a pair.
 - **`add <unit> <fn> <variants.py>`** scores the file's variants and adds them; `--only a,b` picks entries, `--fakematch` notes them as fakematches.
   An entry that gives the same source as one already there is left out.
   Add your variants before you leave a function nonmatching, and commit the file with its `TODO`.
@@ -117,7 +121,7 @@ A replay result is a candidate like a `rewrite_search` one: check it against Fak
 - **A jump table scores as a difference until the TU has a `.data` range in `splits.txt`**: the original asm has no labels for the targets.
   Use `func_diff_nolabels.py` until then.
 - **`missing` in `score_unit.py` can be a name mismatch with `symbols.txt`**, for example a `static` function that needs `scope:local`.
-- **`try_variants.py` replaces the text in the function when it is there, otherwise at its first place in the file.**
+- **`try_variants.py` replaces the text in the function when it is there, otherwise at its first place in the file** (unless the function had it before an earlier replacement of the variant changed it: that is an error).
   To change a callee whose text also appears in the function, give a longer anchor: when every variant gets the same score, check that the edit landed in the right function.
 - **`--no-build` diffs whatever `.o` is there**, which can be the last candidate of a tool that restored the source but didn't rebuild.
 - **`dump_data.py` without `--fmt` reads a `double` as two words** (`0.1` came out as `1.4499999f, 0x9999999A`): check `.sdata2` constants with `check_unit_data.py`.

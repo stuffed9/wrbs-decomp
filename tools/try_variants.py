@@ -8,7 +8,8 @@ usage:
 
 <variants.py> defines VARIANTS, a dict of name -> list of (old, new) text replacements applied to the source (each
 old text must be found; write line ends as \\n). An old text found inside the function is replaced there, otherwise
-at its first place in the file. For example:
+at its first place in the file; but one that was in the function before an earlier replacement of the variant changed
+it is an error, not looked for elsewhere (with duplicated code it would land in another function). For example:
   VARIANTS = {
       "s32 idx": [("    s16 idx;\\n", "    s32 idx;\\n")],
       "swap": [("a = 1;\\n    b = 2;\\n", "b = 2;\\n    a = 1;\\n")],
@@ -328,18 +329,50 @@ def decl_order_variants(src, fn):
     return variants
 
 
-def apply(src, replacements, name, span):
-    a, e = span[0], span[2]
+_base_body = [None, None, None]     # base, fn, fn's text in base: a chain passes the same base for every pair
+
+
+def replace_texts(src, replacements, fn, base=None):
+    """(new text, None), or (None, why) when an old text can't be placed.
+
+    An old text inside fn is replaced there. An old text that isn't in fn is replaced at its first place in the file
+    (a declaration at file scope, a macro, a helper), but only if base's fn didn't have it either: base is the source
+    before any edit (src itself by default, or the source before the earlier entries of a chain). A text that was in
+    fn and that an earlier replacement changed is not looked for elsewhere: in a unit with duplicated code it would
+    land in another function (DrawTurboHUD's pips edit in DrawTurboMultiplayerHUD)."""
+    fns = find_functions(src)
+    if fn not in fns:
+        return None, "%s is not defined in the source" % fn
+    a, _, e = fns[fn]
+    if base is None or base is src:
+        body = src[a:e]
+    elif _base_body[:2] == [base, fn]:
+        body = _base_body[2]
+    else:
+        bfns = find_functions(base)
+        body = base[bfns[fn][0]:bfns[fn][2]] if fn in bfns else ""
+        _base_body[:] = [base, fn, body]
     for old, new in replacements:
         k = src.find(old, a, e)
         if k < 0:
+            if old in body:
+                return None, "text no longer in %s after the earlier replacements: %r" % (fn, old)
             k = src.find(old)
         if k < 0:
-            sys.exit(f"variant {name!r}: text not found: {old!r}")
+            return None, "text not found: %r" % old
         src = src[:k] + new + src[k + len(old):]
+        if k < a:
+            a += len(new) - len(old)
         if k < e:
             e += len(new) - len(old)
-    return src
+    return src, None
+
+
+def apply(src, replacements, name, fn):
+    out, why = replace_texts(src, replacements, fn)
+    if out is None:
+        sys.exit(f"variant {name!r}: {why}")
+    return out
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1147,7 +1180,7 @@ def main():
         raw = f.read()
     nl = "\r\n" if "\r\n" in raw else "\n"
     base = raw.replace("\r\n", "\n")
-    span = function_span(base, args.function)
+    function_span(base, args.function)   # exits if it is not defined
 
     names = None
     if args.decl_orders:
@@ -1174,7 +1207,7 @@ def main():
         variants = {" ".join(block.labels[j] for j in o): block.text(o) for o in orders if o != ident}
         names = " ".join(block.labels)
     else:
-        variants = {k: apply(base, v, k, span) for k, v in runpy.run_path(args.variants)["VARIANTS"].items()}
+        variants = {k: apply(base, v, k, args.function) for k, v in runpy.run_path(args.variants)["VARIANTS"].items()}
 
     if args.region:
         a, _, b = args.region.partition("-")
