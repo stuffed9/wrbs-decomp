@@ -6,13 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-66 functions: 1 open, 14 improved, 51 stuck, 0 data-blocked.
+66 functions: 1 open, 15 improved, 50 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| binView | SetAnimatedMaterialTextures | 12 | struct | 6 | 0x5A0 | 6 | 2026-12-03 | stuck |  | lhzx comes from the backend, not the IR; add in saved regs unexplained |
-| wrRaceLogic | UpdateRaceLogic | 232 | struct | 7 | 0x13C8 | 6 | 2026-12-04 | stuck |  | registers only, pool base r31 |
-| waveBG | WaveBG_AddRippleFromTexture | 8 | regs |  | 0x210 | 6 | 2026-12-04 | stuck |  | registers only: gx and the texel row swap r10/r11 |
 | wrjetskishadow | RenderP1JetSkiShadowTexture | 10 | regs |  | 0x794 | 6 | 2026-12-04 | stuck |  | registers only (r28-r30 rotation in the last draw loop) |
 | wrParticleTypes | DrawTumblingParticles | 26 | struct | 11 | 0x348 | 6 | 2026-12-01 | stuck |  | unknown if-body; original reads particles[i] first in MTXRotRad's args |
 | wrCollision | InitTerrainCollisionGrid | 15 | struct | 13 | 0x50 | 6 | 2026-12-04 | stuck |  | lis scheduled early; lookup in its own block for the first scheduler only |
@@ -27,6 +24,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | waveDraw | WavePatch_ComputeRefractionTexCoordsAndTangents | 96 | struct | 69 | 0x9DC | 7 | 2026-12-03 | open |  | setup after sinf: viewport load on critical path; halfW block regs only; loop tie |
 | wave | WaveGenInit | 91 | struct | 1 | 0x139C | 7 | 2026-12-04 | improved |  | registers only (1 masked: extsh.); first-loop zone/gridPadding swap, cellSize CSE lead |
 | wrMainMenu | DrawCharacterSelect | 2 | regs |  | 0x4B4 | 7 | 2026-12-05 | improved |  | registers only, 1 register (descriptor r5); fabricated arrow helper fills the slot, PAD_STACK(8) |
+| binView | SetAnimatedMaterialTextures | 7 | struct | 2 | 0x5A0 | 7 | 2026-12-05 | improved |  | registers + hoisted float order; dead reads through both keys after GXSetTevColor (user to rule) |
 | wrGroundTracks | UpdateJetSkiGroundTracks | 25 | struct | 2 | 0xB08 | 7 | 2026-12-05 | improved |  | registers only: b6's temp coloured after test 8's inline flags (r7 vs r0), giving mr for addi |
 | wave | WaveLinearizeTexData | 354 | struct | 4 | 0x4B4 | 7 | 2026-12-05 | improved |  | pointer index fixed add operand order (327 to 354, 4 masked kept); sched tie, i r3 vs r23, mullw order needs a row local (+8 frame) |
 | wrEffects | UpdateJetSkiNozzleJet | 108 | struct | 6 | 0x8A0 | 7 | 2026-12-03 | improved |  | volatile FPRs in widening, PAD_STACK(0x14) |
@@ -69,7 +67,9 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrStream | AdpDecodeStereo | 7 | regs |  | 0x178 | 7 | 2026-12-05 | stuck |  | registers only; orig extends an unpropagated s8 local; every type tried is propagated |
 | wrMainMenu | PickWeatherVariantPerCourse | 51 | struct | 7 | 0x1FC | 7 | 2026-12-05 | stuck |  | extsh of race before the memset; structural |
 | wrRider | SolveHandlebarPoleJointsMaybe | 72 | struct | 7 | 0x534 | 7 | 2026-12-05 | stuck |  | float registers; not the pass-delay cause (dead reads give 76-82) |
+| wrRaceLogic | UpdateRaceLogic | 232 | struct | 7 | 0x13C8 | 7 | 2026-12-05 | stuck |  | registers only: pool base leaves simplify one pass early (degree 25, needs 29) |
 | wrMainMenu | RecordsCycleCourse | 25 | struct | 8 | 0xC4 | 7 | 2026-12-05 | stuck |  | registers + setup order: needs the kept copy of start; lead: a second definition of start |
+| waveBG | WaveBG_AddRippleFromTexture | 8 | regs |  | 0x210 | 7 | 2026-12-05 | stuck |  | registers only: original keeps texX as a named local (whatif 27 to 0), no plain spelling yet |
 | wrResult | RaceResultsScreenInit | 26 | struct | 10 | 0x680 | 7 | 2026-12-04 | stuck |  | [3u] plus a cast gives 13 (4 masked); r28 means the original graph had extra neighbours |
 | wrTutorial | SetupTutorialMenuScreenSprites | 14 | regs |  | 0x7F8 | 7 | 2026-12-05 | stuck |  | matches only with i < (n = LPG[group]) in the loop test; left out pending the user's ruling |
 | wrCollision | CheckCollisionWithBreakables | 19 | regs |  | 0xC2C | 7 | 2026-12-05 | stuck |  | registers only (kind 4 px/py/pz/dist rotation); kind 3 dz web must be a later web of a float first used after kind 2's pz |
