@@ -264,7 +264,62 @@ VARIANTS = {'deref_tmp': [('= tmp[i];', '= *(tmp + i);')],
               '        texel = i % 32;\n'
               '        y = texel / 8 + (tile / (width / 8)) * 4;\n'
               '        x = texel % 8 + (tile % (width / 8)) * 8;\n'
-              '        data[y * width + x] = tmp[i];\n')]}
+              '        data[y * width + x] = tmp[i];\n')],
+ 'array_RAB': [('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                '8)) * 4) * width) = tmp[i];',
+                '        data[((i % 32) / 8 + ((i / 32) / (width / 8)) * 4) * width + (i % 32) % 8 + ((i / 32) % '
+                '(width / 8)) * 8] = tmp[i];')],
+ 'ptr_y_local': [('    s32 i;\n', '    s32 i;\n    s32 y;\n'),
+                 ('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / '
+                  '8)) * 4) * width) = tmp[i];',
+                  '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                  '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + y * width) = tmp[i];')],
+ 'array_y_local': [('    s32 i;\n', '    s32 i;\n    s32 y;\n'),
+                   ('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width '
+                    '/ 8)) * 4) * width) = tmp[i];',
+                    '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                    '        data[(i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + y * width] = tmp[i];')],
+ 'array_y_local_row_first': [('    s32 i;\n', '    s32 i;\n    s32 y;\n'),
+                             ('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / '
+                              '32) / (width / 8)) * 4) * width) = tmp[i];',
+                              '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                              '        data[y * width + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8] = tmp[i];')],
+ 'array_y_local_x_paren': [('    s32 i;\n', '    s32 i;\n    s32 y;\n'),
+                           ('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) '
+                            '/ (width / 8)) * 4) * width) = tmp[i];',
+                            '        y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+                            '        data[y * width + ((i % 32) % 8 + ((i / 32) % (width / 8)) * 8)] = tmp[i];')],
+ 'block_y': [('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+              '* 4) * width) = tmp[i];',
+              '        s32 y = (i % 32) / 8 + ((i / 32) / (width / 8)) * 4;\n'
+              '        data[(i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + y * width] = tmp[i];')],
+ 'x_local': [('    s32 i;\n', '    s32 i;\n    s32 x;\n'),
+             ('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+              '* 4) * width) = tmp[i];',
+              '        x = (i % 32) % 8 + ((i / 32) % (width / 8)) * 8;\n'
+              '        data[((i % 32) / 8 + ((i / 32) / (width / 8)) * 4) * width + x] = tmp[i];')],
+ 'offset_helper': [('void WaveLinearizeTexData(',
+                    'static inline s32 TexelOffset(s32 x, s32 y, s32 width) {\n'
+                    '    return x + y * width;\n'
+                    '}\n'
+                    '\n'
+                    'void WaveLinearizeTexData('),
+                   ('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width '
+                    '/ 8)) * 4) * width) = tmp[i];',
+                    '        data[TexelOffset((i % 32) % 8 + ((i / 32) % (width / 8)) * 8, (i % 32) / 8 + ((i / 32) / '
+                    '(width / 8)) * 4, width)] = tmp[i];')],
+ 'ptr_ARB': [('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+              '* 4) * width) = tmp[i];',
+              '        *(data + (i % 32) % 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * 4) * width + ((i / 32) % '
+              '(width / 8)) * 8) = tmp[i];')],
+ 'ptr_BAR': [('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+              '* 4) * width) = tmp[i];',
+              '        *(data + ((i / 32) % (width / 8)) * 8 + (i % 32) % 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) '
+              '* 4) * width) = tmp[i];')],
+ 'ptr_width_first': [('        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / '
+                      '(width / 8)) * 4) * width) = tmp[i];',
+                      '        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + width * ((i % 32) / 8 + ((i / '
+                      '32) / (width / 8)) * 4)) = tmp[i];')]}
 
 TRIED = {'deref_tmp': "2026-12-04: 327/4 against the source's 327/4; seeded from an earlier agent's scratch file",
  'size_gt_i': "2026-12-04: 327/4 against the source's 327/4; seeded from an earlier agent's scratch file",
@@ -329,4 +384,15 @@ TRIED = {'deref_tmp': "2026-12-04: 327/4 against the source's 327/4; seeded from
  'xy': "2026-12-04: 310/239 against the source's 327/4; seeded from an earlier agent's scratch file",
  'yx': "2026-12-04: 310/239 against the source's 327/4; seeded from an earlier agent's scratch file",
  'xy_tile': "2026-12-04: 359/9 against the source's 327/4; seeded from an earlier agent's scratch file",
- 'yx_tile': "2026-12-04: 359/9 against the source's 327/4; seeded from an earlier agent's scratch file"}
+ 'yx_tile': "2026-12-04: 359/9 against the source's 327/4; seeded from an earlier agent's scratch file",
+ 'array_RAB': "2026-12-05: 327/4 against the source's 354/4",
+ 'ptr_y_local': "2026-12-05: 359/9 against the source's 354/4",
+ 'array_y_local': "2026-12-05: 359/9 against the source's 354/4",
+ 'array_y_local_row_first': "2026-12-05: 294/98 against the source's 354/4",
+ 'array_y_local_x_paren': "2026-12-05: 381/165 against the source's 354/4",
+ 'block_y': "2026-12-05: 359/9 against the source's 354/4",
+ 'x_local': "2026-12-05: 359/9 against the source's 354/4",
+ 'offset_helper': "2026-12-05: 310/239 against the source's 354/4",
+ 'ptr_ARB': "2026-12-05: 289/93 against the source's 354/4",
+ 'ptr_BAR': "2026-12-05: 327/4 against the source's 354/4",
+ 'ptr_width_first': "2026-12-05: 354/4 against the source's 354/4"}

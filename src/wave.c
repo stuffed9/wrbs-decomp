@@ -2638,15 +2638,16 @@ s32 PollAsyncTexPaletteLoadsMaybe_80011350(void) {
 }
 
 // Untiles an 8-bit texture (8x4 texel tiles) into rows, so the CPU can sample it
-// TODO: same instructions apart from the address of tmp + i, registers differ in the unrolled loop: i is in r23 in
-// the original, r3 here. The row term first in the index sum was better than the other term orders; a while loop,
-// *(data + ...) and a u16 width were not. No declaration order helps (mwcc_explain: the graph differs, several values
-// created in another order); locals for i / 32, i % 32, x, y or width / 8 were all worse, and every order of the
-// three index terms and of the multiply's operands compiles the same.
-// i in callee-saved r23 means the original coloured it late, among the unrolled body's temps (ours colours it fifth,
-// right after width, tmp, data and size). Also the same or worse: *(tmp + i), size > i, ++i, a u8 local for tmp[i],
-// a void* tmp, data fetched before width; rewrite_search only finds narrower or unsigned types for i, which change
-// the instructions.
+// TODO: same instructions apart from the address of tmp + i, which the scheduler places 3 lines early (a tie that
+// it breaks by generation order: the right side of the store is generated first), and registers differ in the
+// unrolled loop: i is in r23 in the original, r3 here (ours colours it fifth, right after width, tmp, data and size).
+// The pointer form *(data + x terms + row * width) gives the original's operand order of both adds, where data[...]
+// in any term order put the * 8 term first (327 wrong lines, 4 with registers masked, to 354 and 4). The mullw still
+// has width first where the original has the row first: the front end swaps the cheaper operand first, so only a
+// local for the row (cost 1) keeps it second, which gives every operand order of the original, but the local costs
+// a frame slot (+8) and leaves i and the tie as they are. No declaration order helps; locals for i / 32, i % 32, x
+// or width / 8, an inline helper (over 100 IR nodes, unrolled by the back end), *(tmp + i), size > i, ++i, a u8 local
+// for tmp[i], a void* tmp, a u16 width and data fetched before width were the same or worse.
 void WaveLinearizeTexData(GXTexObj* texObj) {
     s32 width;
     u8* tmp;
@@ -2668,7 +2669,7 @@ void WaveLinearizeTexData(GXTexObj* texObj) {
     data = (u8*)GXGetTexObjData(texObj) + 0x80000000;
     memcpy(tmp, data, size);
     for (i = 0; i < size; i++) {
-        data[((i % 32) / 8 + ((i / 32) / (width / 8)) * 4) * width + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8] = tmp[i];
+        *(data + (i % 32) % 8 + ((i / 32) % (width / 8)) * 8 + ((i % 32) / 8 + ((i / 32) / (width / 8)) * 4) * width) = tmp[i];
     }
     OSFree(tmp);
 }
