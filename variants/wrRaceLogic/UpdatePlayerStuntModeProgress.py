@@ -62,7 +62,50 @@ VARIANTS = {'cast_tern': [('AddStuntScoreNotification(player, 1, bonus, buoyIdx 
  'p16_aftersqrt': [('    PAD_STACK(16);\n', ''),
                    ('    dist = sqrtf(dx * dx + dz * dz);\n',
                     '    dist = sqrtf(dx * dx + dz * dz);\n    PAD_STACK(16);\n')],
- 'jetSki state': [('state = JetSkis[player].trickState;', 'state = jetSki->trickState;')]}
+ 'jetSki state': [('state = JetSkis[player].trickState;', 'state = jetSki->trickState;')],
+ 'tmp_flag': [('AddStuntScoreNotification(player, 1, bonus, buoyIdx == StartFinishBuoyIndex ? 1 : 0);',
+               'tmp = buoyIdx == StartFinishBuoyIndex ? 1 : 0;\n'
+               '                AddStuntScoreNotification(player, 1, bonus, tmp);')],
+ 'idx_s32': [('    s16 buoyIdx;\n', '    s32 buoyIdx;\n')],
+ 'idx_int': [('    s16 buoyIdx;\n', '    int buoyIdx;\n')],
+ 'buoy_ptr_step': [('    buoyIdx = ctx->nextLapProgress;\n    buoy = &RacingLineLap1BuoyArray[buoyIdx];',
+                    '    buoyIdx = ctx->nextLapProgress;\n    buoy = RacingLineLap1BuoyArray;\n    buoy += buoyIdx;')],
+ 'idx_u16': [('    s16 buoyIdx;\n', '    u16 buoyIdx;\n')],
+ 'pad12_4end': [('    PAD_STACK(16);\n', '    PAD_STACK(12);\n'),
+                ('        ctx->lapProgressBools[buoyIdx] = 1;\n',
+                 '        ctx->lapProgressBools[buoyIdx] = 1;\n        PAD_STACK(4);\n')],
+ 'pad12_4after_s': [('    PAD_STACK(16);\n', '    PAD_STACK(12);\n'),
+                    ('    dist = sqrtf(dx * dx + dz * dz);\n',
+                     '    dist = sqrtf(dx * dx + dz * dz);\n    PAD_STACK_INLINED(4);\n')],
+ 'finish_local_top': [('    s16 tmp;\n', '    s16 tmp;\n    s16 finish;\n'),
+                      ('AddStuntScoreNotification(player, 1, bonus, buoyIdx == StartFinishBuoyIndex ? 1 : 0);',
+                       'finish = buoyIdx == StartFinishBuoyIndex ? 1 : 0;\n'
+                       '                AddStuntScoreNotification(player, 1, bonus, finish);')],
+ 'finish_local_end': [('    f32 side;\n', '    f32 side;\n    s16 finish;\n'),
+                      ('AddStuntScoreNotification(player, 1, bonus, buoyIdx == StartFinishBuoyIndex ? 1 : 0);',
+                       'finish = buoyIdx == StartFinishBuoyIndex ? 1 : 0;\n'
+                       '                AddStuntScoreNotification(player, 1, bonus, finish);')],
+ 'finish_local_first': [('    s16* notifDelay', '    s16 finish;\n    s16* notifDelay'),
+                        ('AddStuntScoreNotification(player, 1, bonus, buoyIdx == StartFinishBuoyIndex ? 1 : 0);',
+                         'finish = buoyIdx == StartFinishBuoyIndex ? 1 : 0;\n'
+                         '                AddStuntScoreNotification(player, 1, bonus, finish);')],
+ 'finish_before_if': [('    s16 tmp;\n', '    s16 tmp;\n    s16 finish;\n'),
+                      ('AddStuntScoreNotification(player, 1, bonus, buoyIdx == StartFinishBuoyIndex ? 1 : 0);',
+                       'AddStuntScoreNotification(player, 1, bonus, finish);'),
+                      ('            ctx->int_0x324 = 0;\n            if (bonus > 0) {\n',
+                       '            ctx->int_0x324 = 0;\n'
+                       '            finish = buoyIdx == StartFinishBuoyIndex ? 1 : 0;\n'
+                       '            if (bonus > 0) {\n')],
+ 'finish_block': [('AddStuntScoreNotification(player, 1, bonus, buoyIdx == StartFinishBuoyIndex ? 1 : 0);',
+                   's16 finish = buoyIdx == StartFinishBuoyIndex ? 1 : 0;\n'
+                   '                AddStuntScoreNotification(player, 1, bonus, finish);')],
+ 'finish_block_braces': [('            ctx->int_0x324 = 0;\n            if (bonus > 0) {\n',
+                          '            ctx->int_0x324 = 0;\n'
+                          '            if (bonus > 0) {\n'
+                          '                s16 finish;\n'),
+                         ('AddStuntScoreNotification(player, 1, bonus, buoyIdx == StartFinishBuoyIndex ? 1 : 0);',
+                          'finish = buoyIdx == StartFinishBuoyIndex ? 1 : 0;\n'
+                          '                AddStuntScoreNotification(player, 1, bonus, finish);')]}
 
 TRIED = {'cast_tern': "2026-12-04: 33/2 against the source's 39/3; seeded from an earlier agent's scratch file",
  'cmp': "2026-12-04: 487/9 against the source's 39/3; seeded from an earlier agent's scratch file",
@@ -71,7 +114,7 @@ TRIED = {'cast_tern': "2026-12-04: 33/2 against the source's 39/3; seeded from a
  'i_flag_if': "2026-12-04: 386/5 against the source's 39/3; seeded from an earlier agent's scratch file",
  'plus': "2026-12-04: 39/3 against the source's 39/3; seeded from an earlier agent's scratch file",
  'direct': "2026-12-04: 39/3 against the source's 39/3; seeded from an earlier agent's scratch file",
- 'swap': "2026-12-04: 53/17 against the source's 39/3; seeded from an earlier agent's scratch file",
+ 'swap': "2026-12-05: 50/17 against the source's 36/3",
  'swap2': "2026-12-04: 86/3 against the source's 39/3; seeded from an earlier agent's scratch file",
  'c_after': "2026-12-04: 39/3 against the source's 39/3; seeded from an earlier agent's scratch file",
  'c_after_paren': "2026-12-04: 39/3 against the source's 39/3; seeded from an earlier agent's scratch file",
@@ -82,13 +125,26 @@ TRIED = {'cast_tern': "2026-12-04: 33/2 against the source's 39/3; seeded from a
  'padtop8': "2026-12-04: did not compile against the source's 39/3; seeded from an earlier agent's scratch file",
  'padtop12': "2026-12-04: did not compile against the source's 39/3; seeded from an earlier agent's scratch file",
  'padtop16': "2026-12-04: did not compile against the source's 39/3; seeded from an earlier agent's scratch file",
- 'p12_p4_aftersqrt': "2026-12-04: 39/3 against the source's 39/3; seeded from an earlier agent's scratch file",
- 'p12_p4_beforesqrt': "2026-12-04: 39/3 against the source's 39/3; seeded from an earlier agent's scratch file",
+ 'p12_p4_aftersqrt': "2026-12-05: 36/3 against the source's 36/3",
+ 'p12_p4_beforesqrt': "2026-12-05: 36/3 against the source's 36/3",
  'p4_p12_aftersqrt': "2026-12-04: 39/3 against the source's 39/3; seeded from an earlier agent's scratch file",
  'p4_p12_beforesqrt': "2026-12-04: 39/3 against the source's 39/3; seeded from an earlier agent's scratch file",
  'u8top': "2026-12-04: 39/3 against the source's 39/3; seeded from an earlier agent's scratch file",
  'u8end': "2026-12-04: 39/3 against the source's 39/3; seeded from an earlier agent's scratch file",
  'u8end16': "2026-12-04: 39/3 against the source's 39/3; seeded from an earlier agent's scratch file",
  'u8top16': "2026-12-04: 39/3 against the source's 39/3; seeded from an earlier agent's scratch file",
- 'p16_aftersqrt': "2026-12-04: 39/3 against the source's 39/3; seeded from an earlier agent's scratch file",
- 'jetSki state': "2026-12-04: 51/14 against the source's 39/3; seeded from an earlier agent's scratch file"}
+ 'p16_aftersqrt': "2026-12-05: 36/3 against the source's 36/3",
+ 'jetSki state': "2026-12-04: 51/14 against the source's 39/3; seeded from an earlier agent's scratch file",
+ 'tmp_flag': "2026-12-05: 30/2 against the source's 36/3; fakematch",
+ 'idx_s32': "2026-12-05: 36/3 against the source's 36/3",
+ 'idx_int': "2026-12-05: 36/3 against the source's 36/3",
+ 'buoy_ptr_step': "2026-12-05: 48/3 against the source's 36/3",
+ 'idx_u16': "2026-12-05: 75/7 against the source's 36/3",
+ 'pad12_4end': "2026-12-05: 36/3 against the source's 36/3",
+ 'pad12_4after_s': "2026-12-05: 36/3 against the source's 36/3",
+ 'finish_local_top': "2026-12-05: 30/2 against the source's 36/3; fakematch",
+ 'finish_local_end': "2026-12-05: 30/2 against the source's 36/3; fakematch",
+ 'finish_local_first': "2026-12-05: 30/2 against the source's 36/3; fakematch",
+ 'finish_before_if': "2026-12-05: 50/8 against the source's 36/3; fakematch",
+ 'finish_block': "2026-12-05: 30/2 against the source's 36/3; fakematch",
+ 'finish_block_braces': "2026-12-05: 30/2 against the source's 36/3; fakematch"}

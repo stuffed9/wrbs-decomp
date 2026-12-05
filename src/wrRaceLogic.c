@@ -1445,7 +1445,8 @@ void UpdatePlayerRaceProgress(s16 player) {
             dz = JetSkis[player].prevFramePosition.z - buoy->position.z;
             dist = dx * fx + dz * fz;
             dist = ABS(dist);
-            fracMs = 33.0f * (dot / (dot + dist));
+            dot /= dot + dist;
+            fracMs = 33.0f * dot;
             if (buoy->type == 3) {
                 ctx->nextStuntModeCheckpoint = 0;
             }
@@ -1660,20 +1661,25 @@ void UpdatePlayerRaceProgress(s16 player) {
 }
 
 // TODO: the frame: PAD_STACK(16) gives the original's size, but the inline sqrtf slot is at 0xC, the original's
-// at 0x10 (one word under it, maybe an inline's temp; no placement of the pad moves it). A former fabricated
-// LineCrossFracMs inline for the crossing fraction filled the 4 words exactly (its two parameters and two
+// at 0x10. The compiler lays out slots newest lowest and expands inlines after the body, so the original's word
+// under the slot is an object created after the sqrtf expansion and before the loop unrolling's count (an
+// inline after it, or a temp in memory), and no placement of PAD_STACK (12 + 4 after sqrtf) moves it. A former
+// fabricated LineCrossFracMs inline for the crossing fraction filled the 4 words exactly (its two parameters and two
 // locals), but put the slot at 0x14 and gave the products the wrong operand order and no `fmr` on the second
 // abs. Written in place, the offsets in dx/dz give the original's operand order, and the two distances must be
 // later webs of floats used earlier (dot, cross or side for the first, dist for the second) for the `fmr`;
 // new locals copy both abs values. The last argument of the bonus AddStuntScoreNotification is
 // extended with `extsh` in the original (an `s16` parameter broke wrStatus.c; `tmp = ... ? 1 : 0;` passed as
-// the argument, or a `(s16)` cast of the ternary, removes it, but both read as fakematches). Registers: the
-// buoy pointer and buoyIdx (CSE temps) are swapped, the ternary's 0/1 is in r6 (r7 in the original, which
-// extends it into r6), and the 33.0f constant and the quotient of the fraction are in each other's registers;
-// no declaration order fixes them (`RacingLineLap1BuoyArray + buoyIdx`, the index read again, the two
-// swapped: no effect; the quotient stored back into `dot` before the multiply fixes the last, a fakematch).
-// `bonus *= StuntTimeBonusPerTenthSec` as its own statement gives the original's operand order of the mullw.
-// 39 masked, 3 with registers masked.
+// the argument, or a `(s16)` cast of the ternary, removes it, and so does a new `s16` local for the flag, 30
+// masked and 2 with registers masked; all read as fakematches. Only this call passes a variable there; the
+// callee compares `raised` without `extsh`, and its header is shared, so an `s16` in a prototype seen only
+// here would explain it too). Registers: the buoy pointer and buoyIdx (CSE temps) are swapped (mwcc_explain:
+// buoy's temp would have to be created after buoyIdx's), and the ternary's 0/1 is in r6 (r7 in the original,
+// which extends it into r6); no declaration order fixes them (`RacingLineLap1BuoyArray + buoyIdx`, the index
+// read again, the two swapped, buoyIdx as an s32 or int, a pointer step: no effect or worse).
+// `bonus *= StuntTimeBonusPerTenthSec` as its own statement gives the original's operand order of the mullw,
+// and `dot /= dot + dist;` the original's registers for the 33.0f constant and the quotient (here and in
+// UpdatePlayerRaceProgress). 36 masked, 3 with registers masked.
 // `tmp` is one s16 scratch for the previous trick state, the held points and the lap count: the lap count clamp
 // merges its NumLaps copy and the held points are tested with `extsh.` only as later webs of a variable used
 // earlier (113 masked to 77), and the record loop's `j` shares the 0 of NewStuntRecordPlace only when `j` also
@@ -2062,7 +2068,8 @@ void UpdatePlayerStuntModeProgress(s16 player) {
             dz = JetSkis[player].prevFramePosition.z - buoy->position.z;
             dist = dx * buoy->forwardDirXZ.x + dz * buoy->forwardDirXZ.y;
             dist = ABS(dist);
-            fracMs = 33.0f * (dot / (dot + dist));
+            dot /= dot + dist;
+            fracMs = 33.0f * dot;
             ctx->lapCheckpointTimes[ctx->currentLap - 1].timesMs[ctx->nextStuntModeCheckpoint] = ctx->curTotalTimeMs - fracMs;
             bonus = (ctx->stuntModeRemainingTimeMs + fracMs / 2) / 100;
             bonus *= StuntTimeBonusPerTenthSec;

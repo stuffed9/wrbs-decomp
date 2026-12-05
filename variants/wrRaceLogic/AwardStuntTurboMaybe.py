@@ -99,7 +99,7 @@ TRIED = {'local_after': "2026-12-04: 8/1 against the source's 8/1; seeded from a
  'field_cancan': "2026-12-04: 82/2 against the source's 8/1; seeded from an earlier agent's scratch file",
  'field_all_cancan': "2026-12-04: 8/1 against the source's 8/1; seeded from an earlier agent's scratch file",
  'probe_paramuse': "2026-12-04: 120/113 against the source's 8/1; seeded from an earlier agent's scratch file",
- 'probe_reuse': "2026-12-04: 0/0 against the source's 8/1; seeded from an earlier agent's scratch file",
+ 'probe_reuse': "2026-12-05: 0/0 against the source's 8/1; fakematch",
  'dead_first': "2026-12-04: 8/1 against the source's 8/1; seeded from an earlier agent's scratch file",
  'frame_reuse_nope': "2026-12-04: 8/1 against the source's 8/1; seeded from an earlier agent's scratch file",
  'local_init (2)': "2026-12-04: 10/3 against the source's 8/1; seeded from an earlier agent's scratch file",
