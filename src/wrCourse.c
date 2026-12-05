@@ -66,7 +66,9 @@ s32 MaxDrawnSubMeshes;
 // Spill code gives each instruction its own reload temp (SpillCode_InsertGPRSpillCode): the k++ reload is in r3
 // only because an addi's source can't be r0. So the compare's reload was used by an instruction that excludes r0,
 // or something in r0 lived beside it; either could be an instruction the peephole deletes after colouring (see
-// register-allocation.md).
+// register-allocation.md). Not a dead carry-writing instruction like InitWallCollisionGrid's: a dead definition
+// interferes only at its own point, and spill code puts the reload just before the compare, so nothing can sit
+// between them; what took r0 lived across the reload (a copy given one register, a store of a value just loaded).
 void InitCourseNST(u8 course) {
     CourseEnvHeader* header;
     u32* offsets;

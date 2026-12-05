@@ -1065,6 +1065,10 @@ void AssignCpuCharacters(s32 numHumans) {
 // and `CourseInDifficulty[course] = inDifficulty;` vanishes too but renumbers the IR temps (29). No plausible
 // source found: casts to s16/s32 in the compares, an inMode local of each type, other types for course/start,
 // dead stores of each type (removed by the IR) change nothing.
+// The srawi survives because it writes the carry (register-allocation.md), but in this loop the IR removes every
+// dead store and empty `if` that could leave one: `x = course / 2`, `>> 1`, `% 2` into s16/s32/int/long long
+// locals, `long long x = course;`, and 20 empty checks on course, inDifficulty, start and tries, at two places,
+// all give the same code.
 s32 CourseSelectCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;
     s8 inDifficulty;
@@ -8569,6 +8573,10 @@ void RecordsSetupCourseListMaybe(void) {
 // With that copy kept, `mwcc_whatif --greedy` gets 9 lines (0 masked): the copy gets start's register, so the
 // peephole deletes its mr after colouring, and the original can have had such a copy with no trace in the asm.
 // Also no change: every pair of s8/s16/int/u8/u16/char/u32 for inMode and inDifficulty.
+// Lead: code motion hoists the compare's `extsh` of start out of the loop, and constant propagation then removes
+// it because start's lha is its only definition (unique_definitions in ConstantPropagation.c); the original's copy
+// could be that extsh left in place by a second definition of start, turned into an mr by the peephole after the
+// last copy propagation. Not the dead carry-writing instruction of InitWallCollisionGrid: this copy is live.
 s32 RecordsCycleCourse(s16 dir) {
     CourseSelectDifficultyState* state;
     s16 start;

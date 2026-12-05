@@ -537,7 +537,476 @@ VARIANTS = {'inMode_first': [('        if ((state->champCourseRaced[course] == 0
                              '    s8 inDifficulty;\n'
                              '    s16 course;\n'
                              '    s16 start;\n'
-                             '    s32 tries;\n')]}
+                             '    s32 tries;\n')],
+ 's32 x=course / 2 ': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                        's32 CourseSelectCycleCourse(s16 dir) {\n    s32 x;\n'),
+                       ('        course = CourseMenuOrder[state->courseSelection];\n',
+                        '        course = CourseMenuOrder[state->courseSelection];\n        x = course / 2;\n')],
+ 's32 x=course / 2 chk': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                           's32 CourseSelectCycleCourse(s16 dir) {\n    s32 x;\n'),
+                          ('        course = CourseMenuOrder[state->courseSelection];\n',
+                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                           '        x = course / 2;\n'
+                           '        if (x == 0) {\n'
+                           '        }\n')],
+ 's32 x=course >> 1 ': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                         's32 CourseSelectCycleCourse(s16 dir) {\n    s32 x;\n'),
+                        ('        course = CourseMenuOrder[state->courseSelection];\n',
+                         '        course = CourseMenuOrder[state->courseSelection];\n        x = course >> 1;\n')],
+ 's32 x=course >> 1 chk': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                            's32 CourseSelectCycleCourse(s16 dir) {\n    s32 x;\n'),
+                           ('        course = CourseMenuOrder[state->courseSelection];\n',
+                            '        course = CourseMenuOrder[state->courseSelection];\n'
+                            '        x = course >> 1;\n'
+                            '        if (x == 0) {\n'
+                            '        }\n')],
+ 's32 x=course >> 15 ': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                          's32 CourseSelectCycleCourse(s16 dir) {\n    s32 x;\n'),
+                         ('        course = CourseMenuOrder[state->courseSelection];\n',
+                          '        course = CourseMenuOrder[state->courseSelection];\n        x = course >> 15;\n')],
+ 's32 x=course >> 15 chk': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                             's32 CourseSelectCycleCourse(s16 dir) {\n    s32 x;\n'),
+                            ('        course = CourseMenuOrder[state->courseSelection];\n',
+                             '        course = CourseMenuOrder[state->courseSelection];\n'
+                             '        x = course >> 15;\n'
+                             '        if (x == 0) {\n'
+                             '        }\n')],
+ 's32 x=course % 2 ': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                        's32 CourseSelectCycleCourse(s16 dir) {\n    s32 x;\n'),
+                       ('        course = CourseMenuOrder[state->courseSelection];\n',
+                        '        course = CourseMenuOrder[state->courseSelection];\n        x = course % 2;\n')],
+ 's32 x=course % 2 chk': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                           's32 CourseSelectCycleCourse(s16 dir) {\n    s32 x;\n'),
+                          ('        course = CourseMenuOrder[state->courseSelection];\n',
+                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                           '        x = course % 2;\n'
+                           '        if (x == 0) {\n'
+                           '        }\n')],
+ 'int x=course / 2 ': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                        's32 CourseSelectCycleCourse(s16 dir) {\n    int x;\n'),
+                       ('        course = CourseMenuOrder[state->courseSelection];\n',
+                        '        course = CourseMenuOrder[state->courseSelection];\n        x = course / 2;\n')],
+ 'int x=course / 2 chk': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                           's32 CourseSelectCycleCourse(s16 dir) {\n    int x;\n'),
+                          ('        course = CourseMenuOrder[state->courseSelection];\n',
+                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                           '        x = course / 2;\n'
+                           '        if (x == 0) {\n'
+                           '        }\n')],
+ 'int x=course >> 1 ': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                         's32 CourseSelectCycleCourse(s16 dir) {\n    int x;\n'),
+                        ('        course = CourseMenuOrder[state->courseSelection];\n',
+                         '        course = CourseMenuOrder[state->courseSelection];\n        x = course >> 1;\n')],
+ 'int x=course >> 1 chk': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                            's32 CourseSelectCycleCourse(s16 dir) {\n    int x;\n'),
+                           ('        course = CourseMenuOrder[state->courseSelection];\n',
+                            '        course = CourseMenuOrder[state->courseSelection];\n'
+                            '        x = course >> 1;\n'
+                            '        if (x == 0) {\n'
+                            '        }\n')],
+ 'int x=course >> 15 ': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                          's32 CourseSelectCycleCourse(s16 dir) {\n    int x;\n'),
+                         ('        course = CourseMenuOrder[state->courseSelection];\n',
+                          '        course = CourseMenuOrder[state->courseSelection];\n        x = course >> 15;\n')],
+ 'int x=course >> 15 chk': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                             's32 CourseSelectCycleCourse(s16 dir) {\n    int x;\n'),
+                            ('        course = CourseMenuOrder[state->courseSelection];\n',
+                             '        course = CourseMenuOrder[state->courseSelection];\n'
+                             '        x = course >> 15;\n'
+                             '        if (x == 0) {\n'
+                             '        }\n')],
+ 'int x=course % 2 ': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                        's32 CourseSelectCycleCourse(s16 dir) {\n    int x;\n'),
+                       ('        course = CourseMenuOrder[state->courseSelection];\n',
+                        '        course = CourseMenuOrder[state->courseSelection];\n        x = course % 2;\n')],
+ 'int x=course % 2 chk': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                           's32 CourseSelectCycleCourse(s16 dir) {\n    int x;\n'),
+                          ('        course = CourseMenuOrder[state->courseSelection];\n',
+                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                           '        x = course % 2;\n'
+                           '        if (x == 0) {\n'
+                           '        }\n')],
+ 's16 x=course / 2 ': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                        's32 CourseSelectCycleCourse(s16 dir) {\n    s16 x;\n'),
+                       ('        course = CourseMenuOrder[state->courseSelection];\n',
+                        '        course = CourseMenuOrder[state->courseSelection];\n        x = course / 2;\n')],
+ 's16 x=course / 2 chk': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                           's32 CourseSelectCycleCourse(s16 dir) {\n    s16 x;\n'),
+                          ('        course = CourseMenuOrder[state->courseSelection];\n',
+                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                           '        x = course / 2;\n'
+                           '        if (x == 0) {\n'
+                           '        }\n')],
+ 's16 x=course >> 1 ': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                         's32 CourseSelectCycleCourse(s16 dir) {\n    s16 x;\n'),
+                        ('        course = CourseMenuOrder[state->courseSelection];\n',
+                         '        course = CourseMenuOrder[state->courseSelection];\n        x = course >> 1;\n')],
+ 's16 x=course >> 1 chk': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                            's32 CourseSelectCycleCourse(s16 dir) {\n    s16 x;\n'),
+                           ('        course = CourseMenuOrder[state->courseSelection];\n',
+                            '        course = CourseMenuOrder[state->courseSelection];\n'
+                            '        x = course >> 1;\n'
+                            '        if (x == 0) {\n'
+                            '        }\n')],
+ 's16 x=course >> 15 ': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                          's32 CourseSelectCycleCourse(s16 dir) {\n    s16 x;\n'),
+                         ('        course = CourseMenuOrder[state->courseSelection];\n',
+                          '        course = CourseMenuOrder[state->courseSelection];\n        x = course >> 15;\n')],
+ 's16 x=course >> 15 chk': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                             's32 CourseSelectCycleCourse(s16 dir) {\n    s16 x;\n'),
+                            ('        course = CourseMenuOrder[state->courseSelection];\n',
+                             '        course = CourseMenuOrder[state->courseSelection];\n'
+                             '        x = course >> 15;\n'
+                             '        if (x == 0) {\n'
+                             '        }\n')],
+ 's16 x=course % 2 ': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                        's32 CourseSelectCycleCourse(s16 dir) {\n    s16 x;\n'),
+                       ('        course = CourseMenuOrder[state->courseSelection];\n',
+                        '        course = CourseMenuOrder[state->courseSelection];\n        x = course % 2;\n')],
+ 's16 x=course % 2 chk': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                           's32 CourseSelectCycleCourse(s16 dir) {\n    s16 x;\n'),
+                          ('        course = CourseMenuOrder[state->courseSelection];\n',
+                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                           '        x = course % 2;\n'
+                           '        if (x == 0) {\n'
+                           '        }\n')],
+ 'long long x=course / 2 ': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                              's32 CourseSelectCycleCourse(s16 dir) {\n    long long x;\n'),
+                             ('        course = CourseMenuOrder[state->courseSelection];\n',
+                              '        course = CourseMenuOrder[state->courseSelection];\n        x = course / 2;\n')],
+ 'long long x=course / 2 chk': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                                 's32 CourseSelectCycleCourse(s16 dir) {\n    long long x;\n'),
+                                ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                 '        course = CourseMenuOrder[state->courseSelection];\n'
+                                 '        x = course / 2;\n'
+                                 '        if (x == 0) {\n'
+                                 '        }\n')],
+ 'long long x=course >> 1 ': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                               's32 CourseSelectCycleCourse(s16 dir) {\n    long long x;\n'),
+                              ('        course = CourseMenuOrder[state->courseSelection];\n',
+                               '        course = CourseMenuOrder[state->courseSelection];\n'
+                               '        x = course >> 1;\n')],
+ 'long long x=course >> 1 chk': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                                  's32 CourseSelectCycleCourse(s16 dir) {\n    long long x;\n'),
+                                 ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                  '        course = CourseMenuOrder[state->courseSelection];\n'
+                                  '        x = course >> 1;\n'
+                                  '        if (x == 0) {\n'
+                                  '        }\n')],
+ 'long long x=course >> 15 ': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                                's32 CourseSelectCycleCourse(s16 dir) {\n    long long x;\n'),
+                               ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        x = course >> 15;\n')],
+ 'long long x=course >> 15 chk': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                                   's32 CourseSelectCycleCourse(s16 dir) {\n    long long x;\n'),
+                                  ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                                   '        x = course >> 15;\n'
+                                   '        if (x == 0) {\n'
+                                   '        }\n')],
+ 'long long x=course % 2 ': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                              's32 CourseSelectCycleCourse(s16 dir) {\n    long long x;\n'),
+                             ('        course = CourseMenuOrder[state->courseSelection];\n',
+                              '        course = CourseMenuOrder[state->courseSelection];\n        x = course % 2;\n')],
+ 'long long x=course % 2 chk': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                                 's32 CourseSelectCycleCourse(s16 dir) {\n    long long x;\n'),
+                                ('        course = CourseMenuOrder[state->courseSelection];\n',
+                                 '        course = CourseMenuOrder[state->courseSelection];\n'
+                                 '        x = course % 2;\n'
+                                 '        if (x == 0) {\n'
+                                 '        }\n')],
+ 's64 x=course / 2 ': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                        's32 CourseSelectCycleCourse(s16 dir) {\n    s64 x;\n'),
+                       ('        course = CourseMenuOrder[state->courseSelection];\n',
+                        '        course = CourseMenuOrder[state->courseSelection];\n        x = course / 2;\n')],
+ 's64 x=course / 2 chk': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                           's32 CourseSelectCycleCourse(s16 dir) {\n    s64 x;\n'),
+                          ('        course = CourseMenuOrder[state->courseSelection];\n',
+                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                           '        x = course / 2;\n'
+                           '        if (x == 0) {\n'
+                           '        }\n')],
+ 's64 x=course >> 1 ': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                         's32 CourseSelectCycleCourse(s16 dir) {\n    s64 x;\n'),
+                        ('        course = CourseMenuOrder[state->courseSelection];\n',
+                         '        course = CourseMenuOrder[state->courseSelection];\n        x = course >> 1;\n')],
+ 's64 x=course >> 1 chk': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                            's32 CourseSelectCycleCourse(s16 dir) {\n    s64 x;\n'),
+                           ('        course = CourseMenuOrder[state->courseSelection];\n',
+                            '        course = CourseMenuOrder[state->courseSelection];\n'
+                            '        x = course >> 1;\n'
+                            '        if (x == 0) {\n'
+                            '        }\n')],
+ 's64 x=course >> 15 ': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                          's32 CourseSelectCycleCourse(s16 dir) {\n    s64 x;\n'),
+                         ('        course = CourseMenuOrder[state->courseSelection];\n',
+                          '        course = CourseMenuOrder[state->courseSelection];\n        x = course >> 15;\n')],
+ 's64 x=course >> 15 chk': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                             's32 CourseSelectCycleCourse(s16 dir) {\n    s64 x;\n'),
+                            ('        course = CourseMenuOrder[state->courseSelection];\n',
+                             '        course = CourseMenuOrder[state->courseSelection];\n'
+                             '        x = course >> 15;\n'
+                             '        if (x == 0) {\n'
+                             '        }\n')],
+ 's64 x=course % 2 ': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                        's32 CourseSelectCycleCourse(s16 dir) {\n    s64 x;\n'),
+                       ('        course = CourseMenuOrder[state->courseSelection];\n',
+                        '        course = CourseMenuOrder[state->courseSelection];\n        x = course % 2;\n')],
+ 's64 x=course % 2 chk': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                           's32 CourseSelectCycleCourse(s16 dir) {\n    s64 x;\n'),
+                          ('        course = CourseMenuOrder[state->courseSelection];\n',
+                           '        course = CourseMenuOrder[state->courseSelection];\n'
+                           '        x = course % 2;\n'
+                           '        if (x == 0) {\n'
+                           '        }\n')],
+ 'll = course': [('s32 CourseSelectCycleCourse(s16 dir) {\n',
+                  's32 CourseSelectCycleCourse(s16 dir) {\n    long long x;\n'),
+                 ('        course = CourseMenuOrder[state->courseSelection];\n',
+                  '        course = CourseMenuOrder[state->courseSelection];\n        x = course;\n')],
+ 's64 = course': [('s32 CourseSelectCycleCourse(s16 dir) {\n', 's32 CourseSelectCycleCourse(s16 dir) {\n    s64 x;\n'),
+                  ('        course = CourseMenuOrder[state->courseSelection];\n',
+                   '        course = CourseMenuOrder[state->courseSelection];\n        x = course;\n')],
+ 'after course: course < 0': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                               '        inDifficulty = CourseInDifficulty[course];\n',
+                               '        course = CourseMenuOrder[state->courseSelection];\n'
+                               '        if (course < 0) {\n'
+                               '        }\n'
+                               '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'after inDiff: course < 0': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                               '        inDifficulty = CourseInDifficulty[course];\n',
+                               '        course = CourseMenuOrder[state->courseSelection];\n'
+                               '        inDifficulty = CourseInDifficulty[course];\n'
+                               '        if (course < 0) {\n'
+                               '        }\n')],
+ 'after course: course >= 10': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                                 '        inDifficulty = CourseInDifficulty[course];\n',
+                                 '        course = CourseMenuOrder[state->courseSelection];\n'
+                                 '        if (course >= 10) {\n'
+                                 '        }\n'
+                                 '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'after inDiff: course >= 10': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                                 '        inDifficulty = CourseInDifficulty[course];\n',
+                                 '        course = CourseMenuOrder[state->courseSelection];\n'
+                                 '        inDifficulty = CourseInDifficulty[course];\n'
+                                 '        if (course >= 10) {\n'
+                                 '        }\n')],
+ 'after course: course > 9': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                               '        inDifficulty = CourseInDifficulty[course];\n',
+                               '        course = CourseMenuOrder[state->courseSelection];\n'
+                               '        if (course > 9) {\n'
+                               '        }\n'
+                               '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'after inDiff: course > 9': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                               '        inDifficulty = CourseInDifficulty[course];\n',
+                               '        course = CourseMenuOrder[state->courseSelection];\n'
+                               '        inDifficulty = CourseInDifficulty[course];\n'
+                               '        if (course > 9) {\n'
+                               '        }\n')],
+ 'after course: course != 0': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        inDifficulty = CourseInDifficulty[course];\n',
+                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        if (course != 0) {\n'
+                                '        }\n'
+                                '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'after inDiff: course != 0': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        inDifficulty = CourseInDifficulty[course];\n',
+                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        inDifficulty = CourseInDifficulty[course];\n'
+                                '        if (course != 0) {\n'
+                                '        }\n')],
+ 'after course: course == 0': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        inDifficulty = CourseInDifficulty[course];\n',
+                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        if (course == 0) {\n'
+                                '        }\n'
+                                '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'after inDiff: course == 0': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        inDifficulty = CourseInDifficulty[course];\n',
+                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        inDifficulty = CourseInDifficulty[course];\n'
+                                '        if (course == 0) {\n'
+                                '        }\n')],
+ 'after course: course < 10': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        inDifficulty = CourseInDifficulty[course];\n',
+                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        if (course < 10) {\n'
+                                '        }\n'
+                                '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'after inDiff: course < 10': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        inDifficulty = CourseInDifficulty[course];\n',
+                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        inDifficulty = CourseInDifficulty[course];\n'
+                                '        if (course < 10) {\n'
+                                '        }\n')],
+ 'after course: course >= 0': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        inDifficulty = CourseInDifficulty[course];\n',
+                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        if (course >= 0) {\n'
+                                '        }\n'
+                                '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'after inDiff: course >= 0': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        inDifficulty = CourseInDifficulty[course];\n',
+                                '        course = CourseMenuOrder[state->courseSelection];\n'
+                                '        inDifficulty = CourseInDifficulty[course];\n'
+                                '        if (course >= 0) {\n'
+                                '        }\n')],
+ 'after course: course > 0': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                               '        inDifficulty = CourseInDifficulty[course];\n',
+                               '        course = CourseMenuOrder[state->courseSelection];\n'
+                               '        if (course > 0) {\n'
+                               '        }\n'
+                               '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'after inDiff: course > 0': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                               '        inDifficulty = CourseInDifficulty[course];\n',
+                               '        course = CourseMenuOrder[state->courseSelection];\n'
+                               '        inDifficulty = CourseInDifficulty[course];\n'
+                               '        if (course > 0) {\n'
+                               '        }\n')],
+ 'after course: (u16)course >= 10': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                                      '        inDifficulty = CourseInDifficulty[course];\n',
+                                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                                      '        if ((u16)course >= 10) {\n'
+                                      '        }\n'
+                                      '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'after inDiff: (u16)course >= 10': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                                      '        inDifficulty = CourseInDifficulty[course];\n',
+                                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                                      '        inDifficulty = CourseInDifficulty[course];\n'
+                                      '        if ((u16)course >= 10) {\n'
+                                      '        }\n')],
+ 'after course: course < 0 || course >= 10': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                                               '        inDifficulty = CourseInDifficulty[course];\n',
+                                               '        course = CourseMenuOrder[state->courseSelection];\n'
+                                               '        if (course < 0 || course >= 10) {\n'
+                                               '        }\n'
+                                               '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'after inDiff: course < 0 || course >= 10': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                                               '        inDifficulty = CourseInDifficulty[course];\n',
+                                               '        course = CourseMenuOrder[state->courseSelection];\n'
+                                               '        inDifficulty = CourseInDifficulty[course];\n'
+                                               '        if (course < 0 || course >= 10) {\n'
+                                               '        }\n')],
+ 'after course: inDifficulty != 0': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                                      '        inDifficulty = CourseInDifficulty[course];\n',
+                                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                                      '        if (inDifficulty != 0) {\n'
+                                      '        }\n'
+                                      '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'after inDiff: inDifficulty != 0': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                                      '        inDifficulty = CourseInDifficulty[course];\n',
+                                      '        course = CourseMenuOrder[state->courseSelection];\n'
+                                      '        inDifficulty = CourseInDifficulty[course];\n'
+                                      '        if (inDifficulty != 0) {\n'
+                                      '        }\n')],
+ 'after course: inDifficulty < 0': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                                     '        inDifficulty = CourseInDifficulty[course];\n',
+                                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                                     '        if (inDifficulty < 0) {\n'
+                                     '        }\n'
+                                     '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'after inDiff: inDifficulty < 0': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                                     '        inDifficulty = CourseInDifficulty[course];\n',
+                                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                                     '        inDifficulty = CourseInDifficulty[course];\n'
+                                     '        if (inDifficulty < 0) {\n'
+                                     '        }\n')],
+ 'after course: inDifficulty > 1': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                                     '        inDifficulty = CourseInDifficulty[course];\n',
+                                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                                     '        if (inDifficulty > 1) {\n'
+                                     '        }\n'
+                                     '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'after inDiff: inDifficulty > 1': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                                     '        inDifficulty = CourseInDifficulty[course];\n',
+                                     '        course = CourseMenuOrder[state->courseSelection];\n'
+                                     '        inDifficulty = CourseInDifficulty[course];\n'
+                                     '        if (inDifficulty > 1) {\n'
+                                     '        }\n')],
+ 'after course: course > start': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                                   '        inDifficulty = CourseInDifficulty[course];\n',
+                                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                                   '        if (course > start) {\n'
+                                   '        }\n'
+                                   '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'after inDiff: course > start': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                                   '        inDifficulty = CourseInDifficulty[course];\n',
+                                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                                   '        inDifficulty = CourseInDifficulty[course];\n'
+                                   '        if (course > start) {\n'
+                                   '        }\n')],
+ 'after course: course != start': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                                    '        inDifficulty = CourseInDifficulty[course];\n',
+                                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                                    '        if (course != start) {\n'
+                                    '        }\n'
+                                    '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'after inDiff: course != start': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                                    '        inDifficulty = CourseInDifficulty[course];\n',
+                                    '        course = CourseMenuOrder[state->courseSelection];\n'
+                                    '        inDifficulty = CourseInDifficulty[course];\n'
+                                    '        if (course != start) {\n'
+                                    '        }\n')],
+ 'after course: course < start': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                                   '        inDifficulty = CourseInDifficulty[course];\n',
+                                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                                   '        if (course < start) {\n'
+                                   '        }\n'
+                                   '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'after inDiff: course < start': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                                   '        inDifficulty = CourseInDifficulty[course];\n',
+                                   '        course = CourseMenuOrder[state->courseSelection];\n'
+                                   '        inDifficulty = CourseInDifficulty[course];\n'
+                                   '        if (course < start) {\n'
+                                   '        }\n')],
+ 'after course: tries != 0': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                               '        inDifficulty = CourseInDifficulty[course];\n',
+                               '        course = CourseMenuOrder[state->courseSelection];\n'
+                               '        if (tries != 0) {\n'
+                               '        }\n'
+                               '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'after inDiff: tries != 0': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                               '        inDifficulty = CourseInDifficulty[course];\n',
+                               '        course = CourseMenuOrder[state->courseSelection];\n'
+                               '        inDifficulty = CourseInDifficulty[course];\n'
+                               '        if (tries != 0) {\n'
+                               '        }\n')],
+ 'after course: tries > 0': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                              '        inDifficulty = CourseInDifficulty[course];\n',
+                              '        course = CourseMenuOrder[state->courseSelection];\n'
+                              '        if (tries > 0) {\n'
+                              '        }\n'
+                              '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'after inDiff: tries > 0': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                              '        inDifficulty = CourseInDifficulty[course];\n',
+                              '        course = CourseMenuOrder[state->courseSelection];\n'
+                              '        inDifficulty = CourseInDifficulty[course];\n'
+                              '        if (tries > 0) {\n'
+                              '        }\n')],
+ 'after course: tries < 0': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                              '        inDifficulty = CourseInDifficulty[course];\n',
+                              '        course = CourseMenuOrder[state->courseSelection];\n'
+                              '        if (tries < 0) {\n'
+                              '        }\n'
+                              '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'after inDiff: tries < 0': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                              '        inDifficulty = CourseInDifficulty[course];\n',
+                              '        course = CourseMenuOrder[state->courseSelection];\n'
+                              '        inDifficulty = CourseInDifficulty[course];\n'
+                              '        if (tries < 0) {\n'
+                              '        }\n')],
+ 'after course: state->courseSelection < 0': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                                               '        inDifficulty = CourseInDifficulty[course];\n',
+                                               '        course = CourseMenuOrder[state->courseSelection];\n'
+                                               '        if (state->courseSelection < 0) {\n'
+                                               '        }\n'
+                                               '        inDifficulty = CourseInDifficulty[course];\n')],
+ 'after inDiff: state->courseSelection < 0': [('        course = CourseMenuOrder[state->courseSelection];\n'
+                                               '        inDifficulty = CourseInDifficulty[course];\n',
+                                               '        course = CourseMenuOrder[state->courseSelection];\n'
+                                               '        inDifficulty = CourseInDifficulty[course];\n'
+                                               '        if (state->courseSelection < 0) {\n'
+                                               '        }\n')]}
 
 TRIED = {'inMode_first': "2026-12-04: 18/17 against the source's 2/0; seeded from an earlier agent's scratch file",
  'nested': "2026-12-04: 2/0 against the source's 2/0; seeded from an earlier agent's scratch file",
@@ -639,4 +1108,86 @@ TRIED = {'inMode_first': "2026-12-04: 18/17 against the source's 2/0; seeded fro
  's32 pos1 after': "2026-12-04: 29/1 against the source's 2/0; seeded from an earlier agent's scratch file",
  's32 pos2 before': "2026-12-04: 30/1 against the source's 2/0; seeded from an earlier agent's scratch file",
  's32 pos2 after': "2026-12-04: 30/1 against the source's 2/0; seeded from an earlier agent's scratch file",
- 'swap course/start decl': "2026-12-04: 2/0 against the source's 2/0; seeded from an earlier agent's scratch file"}
+ 'swap course/start decl': "2026-12-04: 2/0 against the source's 2/0; seeded from an earlier agent's scratch file",
+ 's32 x=course / 2 ': "2026-12-05: 2/0 against the source's 2/0",
+ 's32 x=course / 2 chk': "2026-12-05: 2/0 against the source's 2/0",
+ 's32 x=course >> 1 ': "2026-12-05: 2/0 against the source's 2/0",
+ 's32 x=course >> 1 chk': "2026-12-05: 2/0 against the source's 2/0",
+ 's32 x=course >> 15 ': "2026-12-05: 2/0 against the source's 2/0",
+ 's32 x=course >> 15 chk': "2026-12-05: 2/0 against the source's 2/0",
+ 's32 x=course % 2 ': "2026-12-05: 2/0 against the source's 2/0",
+ 's32 x=course % 2 chk': "2026-12-05: 2/0 against the source's 2/0",
+ 'int x=course / 2 ': "2026-12-05: 2/0 against the source's 2/0",
+ 'int x=course / 2 chk': "2026-12-05: 2/0 against the source's 2/0",
+ 'int x=course >> 1 ': "2026-12-05: 2/0 against the source's 2/0",
+ 'int x=course >> 1 chk': "2026-12-05: 2/0 against the source's 2/0",
+ 'int x=course >> 15 ': "2026-12-05: 2/0 against the source's 2/0",
+ 'int x=course >> 15 chk': "2026-12-05: 2/0 against the source's 2/0",
+ 'int x=course % 2 ': "2026-12-05: 2/0 against the source's 2/0",
+ 'int x=course % 2 chk': "2026-12-05: 2/0 against the source's 2/0",
+ 's16 x=course / 2 ': "2026-12-05: 2/0 against the source's 2/0",
+ 's16 x=course / 2 chk': "2026-12-05: 2/0 against the source's 2/0",
+ 's16 x=course >> 1 ': "2026-12-05: 2/0 against the source's 2/0",
+ 's16 x=course >> 1 chk': "2026-12-05: 2/0 against the source's 2/0",
+ 's16 x=course >> 15 ': "2026-12-05: 2/0 against the source's 2/0",
+ 's16 x=course >> 15 chk': "2026-12-05: 2/0 against the source's 2/0",
+ 's16 x=course % 2 ': "2026-12-05: 2/0 against the source's 2/0",
+ 's16 x=course % 2 chk': "2026-12-05: 2/0 against the source's 2/0",
+ 'long long x=course / 2 ': "2026-12-05: 2/0 against the source's 2/0",
+ 'long long x=course / 2 chk': "2026-12-05: 2/0 against the source's 2/0",
+ 'long long x=course >> 1 ': "2026-12-05: 2/0 against the source's 2/0",
+ 'long long x=course >> 1 chk': "2026-12-05: 2/0 against the source's 2/0",
+ 'long long x=course >> 15 ': "2026-12-05: 2/0 against the source's 2/0",
+ 'long long x=course >> 15 chk': "2026-12-05: 2/0 against the source's 2/0",
+ 'long long x=course % 2 ': "2026-12-05: 2/0 against the source's 2/0",
+ 'long long x=course % 2 chk': "2026-12-05: 2/0 against the source's 2/0",
+ 's64 x=course / 2 ': "2026-12-05: 2/0 against the source's 2/0",
+ 's64 x=course / 2 chk': "2026-12-05: 2/0 against the source's 2/0",
+ 's64 x=course >> 1 ': "2026-12-05: 2/0 against the source's 2/0",
+ 's64 x=course >> 1 chk': "2026-12-05: 2/0 against the source's 2/0",
+ 's64 x=course >> 15 ': "2026-12-05: 2/0 against the source's 2/0",
+ 's64 x=course >> 15 chk': "2026-12-05: 2/0 against the source's 2/0",
+ 's64 x=course % 2 ': "2026-12-05: 2/0 against the source's 2/0",
+ 's64 x=course % 2 chk': "2026-12-05: 2/0 against the source's 2/0",
+ 'll = course': "2026-12-05: 2/0 against the source's 2/0",
+ 's64 = course': "2026-12-05: 2/0 against the source's 2/0",
+ 'after course: course < 0': "2026-12-05: 2/0 against the source's 2/0",
+ 'after inDiff: course < 0': "2026-12-05: 2/0 against the source's 2/0",
+ 'after course: course >= 10': "2026-12-05: 2/0 against the source's 2/0",
+ 'after inDiff: course >= 10': "2026-12-05: 2/0 against the source's 2/0",
+ 'after course: course > 9': "2026-12-05: 2/0 against the source's 2/0",
+ 'after inDiff: course > 9': "2026-12-05: 2/0 against the source's 2/0",
+ 'after course: course != 0': "2026-12-05: 2/0 against the source's 2/0",
+ 'after inDiff: course != 0': "2026-12-05: 2/0 against the source's 2/0",
+ 'after course: course == 0': "2026-12-05: 2/0 against the source's 2/0",
+ 'after inDiff: course == 0': "2026-12-05: 2/0 against the source's 2/0",
+ 'after course: course < 10': "2026-12-05: 2/0 against the source's 2/0",
+ 'after inDiff: course < 10': "2026-12-05: 2/0 against the source's 2/0",
+ 'after course: course >= 0': "2026-12-05: 2/0 against the source's 2/0",
+ 'after inDiff: course >= 0': "2026-12-05: 2/0 against the source's 2/0",
+ 'after course: course > 0': "2026-12-05: 2/0 against the source's 2/0",
+ 'after inDiff: course > 0': "2026-12-05: 2/0 against the source's 2/0",
+ 'after course: (u16)course >= 10': "2026-12-05: 2/0 against the source's 2/0",
+ 'after inDiff: (u16)course >= 10': "2026-12-05: 2/0 against the source's 2/0",
+ 'after course: course < 0 || course >= 10': "2026-12-05: 2/0 against the source's 2/0",
+ 'after inDiff: course < 0 || course >= 10': "2026-12-05: 2/0 against the source's 2/0",
+ 'after course: inDifficulty != 0': "2026-12-05: 2/0 against the source's 2/0",
+ 'after inDiff: inDifficulty != 0': "2026-12-05: 2/0 against the source's 2/0",
+ 'after course: inDifficulty < 0': "2026-12-05: 2/0 against the source's 2/0",
+ 'after inDiff: inDifficulty < 0': "2026-12-05: 2/0 against the source's 2/0",
+ 'after course: inDifficulty > 1': "2026-12-05: 2/0 against the source's 2/0",
+ 'after inDiff: inDifficulty > 1': "2026-12-05: 2/0 against the source's 2/0",
+ 'after course: course > start': "2026-12-05: 2/0 against the source's 2/0",
+ 'after inDiff: course > start': "2026-12-05: 2/0 against the source's 2/0",
+ 'after course: course != start': "2026-12-05: 2/0 against the source's 2/0",
+ 'after inDiff: course != start': "2026-12-05: 2/0 against the source's 2/0",
+ 'after course: course < start': "2026-12-05: 2/0 against the source's 2/0",
+ 'after inDiff: course < start': "2026-12-05: 2/0 against the source's 2/0",
+ 'after course: tries != 0': "2026-12-05: 2/0 against the source's 2/0",
+ 'after inDiff: tries != 0': "2026-12-05: 2/0 against the source's 2/0",
+ 'after course: tries > 0': "2026-12-05: 2/0 against the source's 2/0",
+ 'after inDiff: tries > 0': "2026-12-05: 2/0 against the source's 2/0",
+ 'after course: tries < 0': "2026-12-05: 2/0 against the source's 2/0",
+ 'after inDiff: tries < 0': "2026-12-05: 2/0 against the source's 2/0",
+ 'after course: state->courseSelection < 0': "2026-12-05: 2/0 against the source's 2/0",
+ 'after inDiff: state->courseSelection < 0': "2026-12-05: 2/0 against the source's 2/0"}

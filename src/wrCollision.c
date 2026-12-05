@@ -129,6 +129,10 @@ void InitStaticCollisionFromEnvFile(void) {
 // dies before the lists sum, with no instruction in the asm (perhaps one the peephole deletes after colouring,
 // see register-allocation.md). Also no change: an unused second parameter, the loads through a `desc` copy of
 // grid, `u32* offsets` indexed 0/2/4/6.
+// The hidden value is a dead carry-writing instruction defining a named local declared first or second: a
+// diagnostic `s32 x = (s32)header / 4;` (or `>> 1`, `% 4`) declared after header, checked by `if (x == 0) {}`,
+// matches (0), its dead `srawi` surviving until after colouring. Not kept: nothing calls for such a local, and no
+// other check form, field or declaration position does it (variants/wrCollision/InitWallCollisionGrid.py).
 void InitWallCollisionGrid(CollisionGridDesc* grid) {
     u32 header = grid->headerOffset;
     u32 prims = grid->primitivesOffset;
