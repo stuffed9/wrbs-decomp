@@ -273,7 +273,28 @@ VARIANTS = {'ex_dxk': [('e.x = k * dx;', 'e.x = dx * k;')],
  'dead read ex before newEnd pad8': [('    f32 dz;\n    PAD_STACK(16);\n',
                                       '    f32 dz;\n    f32 dead;\n    PAD_STACK(8);\n'),
                                      ('    newEnd.x = toEnd.x + e.x;\n',
-                                      '    dead = e.x;\n    newEnd.x = toEnd.x + e.x;\n')]}
+                                      '    dead = e.x;\n    newEnd.x = toEnd.x + e.x;\n')],
+ 'mid_from_root': [('    mid->pos.x += dx;\n    mid->pos.y += dy;\n    mid->pos.z += dz;\n',
+                    '    mid->pos.x = root->pos.x + newDir.x * len;\n'
+                    '    mid->pos.y = root->pos.y + newDir.y * len;\n'
+                    '    mid->pos.z = root->pos.z + newDir.z * len;\n')],
+ 'ifblock_end_first': [('    if (PSVECSquareMag(&newEnd) > PSVECSquareMag(&toEnd)) {\n'
+                        '        return;\n'
+                        '    }\n'
+                        '    mid->pos.x += dx;\n'
+                        '    mid->pos.y += dy;\n'
+                        '    mid->pos.z += dz;\n'
+                        '    end->pos.x += e.x;\n'
+                        '    end->pos.y += e.y;\n'
+                        '    end->pos.z += e.z;\n',
+                        '    if (PSVECSquareMag(&newEnd) <= PSVECSquareMag(&toEnd)) {\n'
+                        '    end->pos.x += e.x;\n'
+                        '    end->pos.y += e.y;\n'
+                        '    end->pos.z += e.z;\n'
+                        '    mid->pos.x += dx;\n'
+                        '    mid->pos.y += dy;\n'
+                        '    mid->pos.z += dz;\n'
+                        '    }\n')]}
 
 TRIED = {'ex_dxk': "2026-12-04: 5/0 against the source's 5/0; seeded from an earlier agent's scratch file",
  'all_dxk': "2026-12-04: 7/0 against the source's 5/0; seeded from an earlier agent's scratch file",
@@ -320,4 +341,6 @@ TRIED = {'ex_dxk': "2026-12-04: 5/0 against the source's 5/0; seeded from an ear
  'dead read dxdydz before e pad8': "2026-12-05: 76/50 against the source's 5/0; fakematch",
  'dead read dxdy before e pad8': "2026-12-05: 59/48 against the source's 5/0; fakematch",
  'dead read dxdz before e pad8': "2026-12-05: 78/50 against the source's 5/0; fakematch",
- 'dead read ex before newEnd pad8': "2026-12-05: 54/48 against the source's 5/0; fakematch"}
+ 'dead read ex before newEnd pad8': "2026-12-05: 54/48 against the source's 5/0; fakematch",
+ 'mid_from_root': "2026-12-05: 95/80 against the source's 5/0",
+ 'ifblock_end_first': "2026-12-05: 40/4 against the source's 5/0"}

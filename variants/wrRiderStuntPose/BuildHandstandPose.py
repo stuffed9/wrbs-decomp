@@ -409,7 +409,39 @@ VARIANTS = {'dist0': [('    if (anim >= 26) {\n', '    dist = 0.0f;\n    if (ani
                               ('    f32 range;\n',
                                '    f32 range;\n'
                                '    JetSki* jetSki = &JetSkis[playerId];\n'
-                               '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n')]}
+                               '    s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;\n')],
+ 'no_track_both': [('        track = animData->tracks[id];\n'
+                    '        if (track != NULL) {\n'
+                    '            JetSkiLocalToWorldForAnimation(jetSki, &track->frames[frame], &slot->bones[id]);\n'
+                    '        }',
+                    '        if (animData->tracks[id] != NULL) {\n'
+                    '            JetSkiLocalToWorldForAnimation(jetSki, &animData->tracks[id]->frames[frame], '
+                    '&slot->bones[id]);\n'
+                    '        }'),
+                   ('        track = animData->tracks[id];\n'
+                    '        if (track != NULL) {\n'
+                    '            AnimFrameLocalToWorldYawOnly(jetSki, &track->frames[frame], &slot->bones[id]);\n'
+                    '        }',
+                    '        if (animData->tracks[id] != NULL) {\n'
+                    '            AnimFrameLocalToWorldYawOnly(jetSki, &animData->tracks[id]->frames[frame], '
+                    '&slot->bones[id]);\n'
+                    '        }')],
+ 'no_track_first': [('        track = animData->tracks[id];\n'
+                     '        if (track != NULL) {\n'
+                     '            JetSkiLocalToWorldForAnimation(jetSki, &track->frames[frame], &slot->bones[id]);\n'
+                     '        }',
+                     '        if (animData->tracks[id] != NULL) {\n'
+                     '            JetSkiLocalToWorldForAnimation(jetSki, &animData->tracks[id]->frames[frame], '
+                     '&slot->bones[id]);\n'
+                     '        }')],
+ 'no_track_second': [('        track = animData->tracks[id];\n'
+                      '        if (track != NULL) {\n'
+                      '            AnimFrameLocalToWorldYawOnly(jetSki, &track->frames[frame], &slot->bones[id]);\n'
+                      '        }',
+                      '        if (animData->tracks[id] != NULL) {\n'
+                      '            AnimFrameLocalToWorldYawOnly(jetSki, &animData->tracks[id]->frames[frame], '
+                      '&slot->bones[id]);\n'
+                      '        }')]}
 
 TRIED = {'dist0': "2026-12-04: did not compile against the source's 301/71; seeded from an earlier agent's scratch file",
  'jetSki last': "2026-12-04: 284/80 against the source's 301/71; seeded from an earlier agent's scratch file",
@@ -488,4 +520,7 @@ TRIED = {'dist0': "2026-12-04: did not compile against the source's 301/71; seed
  'J+S(jetSki) after range': "2026-12-04: 337/100 against the source's 301/71; seeded from an earlier agent's scratch "
                             'file',
  'J+S(JetSkis) after range': "2026-12-04: 320/91 against the source's 301/71; seeded from an earlier agent's scratch "
-                             'file'}
+                             'file',
+ 'no_track_both': "2026-12-05: 323/93 against the source's 301/71",
+ 'no_track_first': "2026-12-05: 301/71 against the source's 301/71",
+ 'no_track_second': "2026-12-05: 301/71 against the source's 301/71"}

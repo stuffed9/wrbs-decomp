@@ -55,6 +55,8 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
 // `s16 nextFrame` scores better (141) only by adding two extsh that the original doesn't have.
 // `mwcc_whatif.py`: the original issues skeleton * 72 for the leg solve (mulli) before the 0.9 * sway - 0.9 of k,
 // and the load of oldY before jetSki->position.x (scheduler ties on dependent counts).
+// The pelvis built in steps (position + k * up, then + lean * left, then + dx) gives 148 with the same 33 masked,
+// and lean computed after k 153 with 28 masked; neither helps with the ledger's other entries.
 s32 BuildStandingPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 track;
@@ -253,6 +255,9 @@ PoseSlot HandstandPoseSlot = { 20, HandstandPoseBones };
 // needed for the original's reloads of the shoulder's y and z and its FPR count (the hint through an inline
 // helper with Vec pointers, as KneeOffset in wrAnim.c, is much worse). shoulder/elbow/hand declared between the
 // arrays give the original's 4-byte gap there.
+// In the two track loops, the original computes the frame's address into the register of track before it copies
+// jetSki to r3 (ours copies first, a copy ranking before an add in the scheduler); animData->tracks[id] at each
+// use instead of the track local doesn't change it (in both loops: 323).
 s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;
@@ -571,6 +576,7 @@ s32 BuildBulletPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
 // as a plain variable in the first), e.x in the first. In the match with `k * dx` for e.x alone, dx's CSE temp is
 // made where dx is propagated into newEnd.x, after dy's and dz's, and there is no e.x temp. Dead reads of dx, dy,
 // dz or e.x to delay a propagation by one pass change the frame and the code (48 lines or more).
+// rewrite_search.py finds nothing (432 rewrites); the end updated before the mid, inside the if or not, is worse.
 void BendLegForLeanMaybe(JetSki* jetSki, BoneFrame* root, BoneFrame* mid, BoneFrame* end, f32 bend, f32 t) {
     Vec newEnd;
     Vec toEnd;
@@ -646,6 +652,7 @@ void BendLegForLeanMaybe(JetSki* jetSki, BoneFrame* root, BoneFrame* mid, BoneFr
 // Replaying lean kept to a third simplify pass with moveZ numbered below lenSqB leaves 6 of 9 float registers.
 // Same cause as loadBinScene and LoadSndFileAsync, whose parameters also need a body variable (only a copy
 // gives one, kept as a marked fakematch in LoadSndFileAsync; docs/matching/regalloc-parameters.md). GC/1.0 and 1.1 compile it the same.
+// rewrite_search.py finds nothing (2000 rewrites).
 void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 eventFrame, f32 lean) {
     f32 dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;
     f32 dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;
