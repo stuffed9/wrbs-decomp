@@ -1174,6 +1174,9 @@ static void BreakBreakable(JetSki* jetSki, Breakable* breakable, HullPoint* p) {
 // webs are made in the order of their variables' first use, and dz is first used in kind 2 before px. Tried: impact
 // in dist, impact, rr, inv, y, pen or dy, impact computed before px, px/py/pz in other orders; the kind 3 normal in
 // its own nx/nz declared anywhere (80+ lines), or in later webs of ex/ez (33-63).
+// --replay: the dz web must be numbered below pz's second later web too (after kind 2's pz), so it would have to
+// be a later web of a float first used after kind 2's pz (half, impact, ex, ez, along). Kind 4's push in later
+// webs of x, y, z (dead there, as kind 3 reuses x and z) makes the push webs first but gives 29.
 void CheckCollisionWithBreakables(JetSki* jetSki, JetSkiCollisionProbes* probe) {
     Breakable* breakable;
     f32 x;

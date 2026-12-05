@@ -594,6 +594,9 @@ void SetupWaterHeightmapDraw(void) {
 // GXTevStageID s = stage; with cur = s; and cur = stage + 1; makes s the CSE temp of (int)stage (shared with
 // stage + 1, as in ParseJsrtplusHeader), 16 wrong lines, 10 with coord1 before map0, but that temp is created
 // after the one of (u8)s and still takes r30; an int s or a param of another type is worse.
+// Why: a CSE temp is created at the first statement that reuses it (IRO_CommonSubs), so (u8)s, reused by the
+// second call, is made before (int)stage, reused only by stage + 1; the original needs the reverse order.
+// Also no better: the stage code in an inline helper with a u8 or int stage, a u8 tev[2] array (18-28).
 void AddWaterClipTevStages(u8 stage, u8 texCoord, u8 texMap) {
     GXTexCoordID coord0 = TexCoordIds[texCoord];
     GXTexMapID map0 = TexMapIds[texMap];

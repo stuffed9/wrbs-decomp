@@ -2051,6 +2051,9 @@ static void WavePatch_FadeEdgeRingsMaybe(WavePatch* patch) {
 // clamps as statements (same code), a span pointer, the row's statements in other orders (same code).
 // Also worse: `row * dim` written in both row pointers, dim or patch->gridDim in the bound and the index, the end
 // from the span's start, the span's start unshifted with `col = start + 1`.
+// Not a numbering of one value: mwcc_explain finds no declaration order (8 of 53 registers), no single value or
+// pair renumbered gives them, and mwcc_whatif finds no decision but a scheduler pick.
+// Lead: its best graph edit (45 wrong registers to 13) is the row span pointer not live beside the verts pointer.
 static void WavePatch_ComputeNormals(WavePatch* patch) {
     s32 row;
     s32 col;
