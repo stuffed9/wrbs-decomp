@@ -264,7 +264,24 @@ VARIANTS = {'keys before if': [('    GXColor* c1;\n\n    numLayers',
                     '            c1 = mat->keys[k1].colorIdx + CurScenePtr->colorArray;\n')],
  'dead k1 first': [('            mat->keys[k0].time[i] * 16;\n            mat->keys[k1].time[i] * 16;\n',
                     '            mat->keys[k1].time[i] * 16;\n            mat->keys[k0].time[i] * 16;\n')],
- 'decl c1 c0': [('    GXColor* c0;\n    GXColor* c1;\n', '    GXColor* c1;\n    GXColor* c0;\n')]}
+ 'decl c1 c0': [('    GXColor* c0;\n    GXColor* c1;\n', '    GXColor* c1;\n    GXColor* c0;\n')],
+ 'print colorIdx': [('            DEBUG_PRINT("time %d -> %d\\n", mat->keys[k0].time[i] * 16, mat->keys[k1].time[i] * '
+                     '16);\n',
+                     '            DEBUG_PRINT("color %d -> %d\\n", mat->keys[k0].colorIdx, '
+                     'mat->keys[k1].colorIdx);\n')],
+ 'print raw times': [('            DEBUG_PRINT("time %d -> %d\\n", mat->keys[k0].time[i] * 16, mat->keys[k1].time[i] * '
+                      '16);\n',
+                      '            DEBUG_PRINT("time %d -> %d\\n", mat->keys[k0].time[i], mat->keys[k1].time[i]);\n')],
+ 'print times before GXSetTevColor': [('            DEBUG_PRINT("time %d -> %d\\n", mat->keys[k0].time[i] * 16, '
+                                       'mat->keys[k1].time[i] * 16);\n',
+                                       ''),
+                                      ('            GXSetTevColor(GX_TEVREG0, color);\n',
+                                       '            DEBUG_PRINT("time %d -> %d\\n", mat->keys[k0].time[i] * 16, '
+                                       'mat->keys[k1].time[i] * 16);\n'
+                                       '            GXSetTevColor(GX_TEVREG0, color);\n')],
+ 'no print': [('            DEBUG_PRINT("time %d -> %d\\n", mat->keys[k0].time[i] * 16, mat->keys[k1].time[i] * 16);\n',
+               '')],
+ 't after k1': [('    s32 t;\n    s32 k0;\n    s32 k1;\n', '    s32 k0;\n    s32 k1;\n    s32 t;\n')]}
 
 TRIED = {'keys before if': "2026-12-04: 84/41 against the source's 12/6; seeded from an earlier agent's scratch file",
  'keys before if, uv too': "2026-12-04: 84/42 against the source's 12/6; seeded from an earlier agent's scratch file",
@@ -304,4 +321,9 @@ TRIED = {'keys before if': "2026-12-04: 84/41 against the source's 12/6; seeded 
  'c0 c1 as u8*': "2026-12-05: 7/2 against the source's 7/2",
  'idx plus base': "2026-12-05: 7/2 against the source's 7/2",
  'dead k1 first': "2026-12-05: 10/2 against the source's 7/2; fakematch",
- 'decl c1 c0': "2026-12-05: 18/2 against the source's 7/2"}
+ 'decl c1 c0': "2026-12-05: 18/2 against the source's 7/2",
+ 'print colorIdx': "2026-12-06: 14/2 against the source's 7/2",
+ 'print raw times': "2026-12-06: 14/2 against the source's 7/2",
+ 'print times before GXSetTevColor': "2026-12-06: 24/9 against the source's 7/2",
+ 'no print': "2026-12-06: 12/6 against the source's 7/2",
+ 't after k1': "2026-12-06: 18/2 against the source's 7/2"}

@@ -606,7 +606,35 @@ VARIANTS = {'u8 frame, (s8) casts': [('    s8* frame;\n', '    u8* frame;\n'),
  'b_a_after_buf24': [('    int header;\n', '    int header;\n    s8 b;\n'),
                      ('            header = frame[0];\n',
                       '            b = frame[0];\n            header = b;\n            (void)b;\n'),
-                     ('    s16 buf[28];', '    s16 buf[24];')]}
+                     ('    s16 buf[28];', '    s16 buf[24];')],
+ 'print left only': [('            DEBUG_PRINT("headers %02x %02x\\n", (u8)frame[0], (u8)frame[1]);\n',
+                      '            DEBUG_PRINT("header %02x\\n", (u8)frame[0]);\n')],
+ 'print right before header1': [('            header = frame[1];\n',
+                                 '            DEBUG_PRINT("header %02x\\n", (u8)frame[1]);\n'
+                                 '            header = frame[1];\n')],
+ 'print right after header1': [('            header = frame[1];\n',
+                                '            header = frame[1];\n'
+                                '            DEBUG_PRINT("header %02x\\n", (u8)frame[1]);\n')],
+ 'print header after right': [('            header = frame[1];\n',
+                               '            header = frame[1];\n'
+                               '            DEBUG_PRINT("header %02x\\n", header & 0xFF);\n')],
+ 's8 b left, print (u8)b': [('    int header;\n', '    int header;\n    s8 b;\n'),
+                            ('            DEBUG_PRINT("headers %02x %02x\\n", (u8)frame[0], (u8)frame[1]);\n'
+                             '            header = frame[0];\n',
+                             '            b = frame[0];\n'
+                             '            DEBUG_PRINT("header %02x\\n", (u8)b);\n'
+                             '            header = b;\n')],
+ 's8 c right, print (u8)c': [('    int header;\n', '    int header;\n    s8 c;\n'),
+                             ('            header = frame[1];\n',
+                              '            c = frame[1];\n'
+                              '            DEBUG_PRINT("header %02x\\n", (u8)c);\n'
+                              '            header = c;\n')],
+ 'print scale of frame0': [('            DEBUG_PRINT("headers %02x %02x\\n", (u8)frame[0], (u8)frame[1]);\n',
+                            '            DEBUG_PRINT("scale %d\\n", frame[0] & 0xF);\n')],
+ 'print at frame level': [('            DEBUG_PRINT("headers %02x %02x\\n", (u8)frame[0], (u8)frame[1]);\n', ''),
+                          ('        frame = (s8*)(src + off);\n',
+                           '        frame = (s8*)(src + off);\n'
+                           '        DEBUG_PRINT("headers %02x %02x\\n", (u8)frame[0], (u8)frame[1]);\n')]}
 
 TRIED = {'u8 frame, (s8) casts': "2026-12-04: 7/0 against the source's 7/0; seeded from an earlier agent's scratch file",
  '(s8) casts': "2026-12-04: 7/0 against the source's 7/0; seeded from an earlier agent's scratch file",
@@ -727,4 +755,12 @@ TRIED = {'u8 frame, (s8) casts': "2026-12-04: 7/0 against the source's 7/0; seed
  'chain header = b = frame[n]': "2026-12-05: 52/0 against the source's 7/0; fakematch",
  'b_a_after_buf28': "2026-12-05: 5/0 against the source's 7/0",
  'b_a_end_buf28': "2026-12-05: 5/0 against the source's 7/0",
- 'b_a_after_buf24': "2026-12-05: 10/5 against the source's 7/0"}
+ 'b_a_after_buf24': "2026-12-05: 10/5 against the source's 7/0",
+ 'print left only': "2026-12-06: 5/0 against the source's 5/0",
+ 'print right before header1': "2026-12-06: 52/0 against the source's 5/0",
+ 'print right after header1': "2026-12-06: 52/0 against the source's 5/0",
+ 'print header after right': "2026-12-06: 5/0 against the source's 5/0",
+ 's8 b left, print (u8)b': "2026-12-06: 5/0 against the source's 5/0",
+ 's8 c right, print (u8)c': "2026-12-06: 52/0 against the source's 5/0",
+ 'print scale of frame0': "2026-12-06: 95/2 against the source's 5/0",
+ 'print at frame level': "2026-12-06: 7/0 against the source's 5/0"}

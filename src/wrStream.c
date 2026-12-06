@@ -1,6 +1,7 @@
 #include <dolphin.h>
 #include <string.h>
 #include <musyx.h>
+#include <wr/debugprint.h>
 #include <wr/wrSound.h>
 #include <wr/wrStream.h>
 
@@ -439,24 +440,24 @@ static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) 
     return out;
 }
 
-// TODO: registers only (7 lines). Each header byte loads straight into header (lbz r18; extsb r18, r18) where
-// the original loads into r0 and sign-extends into header (lbz r0; extsb r18, r0), which also swaps r0 and r3
-// on the low nibble's load. Ours generates the load into the named local from the start (not a coalesce, so
-// mwcc_whatif finds nothing); an s8 header gets that load shape but colours the extended value too early (17+).
+// TODO: registers only (5 lines): the right channel's header byte loads straight into header (lbz r23;
+// extsb r23, r23) where the original loads into r0 and sign-extends into header (lbz r0; extsb r23, r0), which
+// also swaps r0 and r3 on the high nibble's load. The print of both headers gives the left channel that shape
+// (7 to 5): its `(u8)frame[0]` makes the load an IR common subexpression with header's, so the load is a value
+// of its own. The same read of frame[1] after the left call (a print before or after `header = frame[1]`), an s8
+// local for it read by a print, or one s8 local for both bytes, makes the right one right but renumbers every
+// saved register (52); so does any second byte local (two s8 locals each read by a print).
+// Before the print: an s8 local b for the left byte, `b = frame[0]; header = b;`, read again by `(void)b` or a
+// print of `(u8)b`, gave the same 5 (the IR propagates the load into header when b is read once in its block).
 // Tried for it: s8/u8/s16/u32 header, s8/char/s16 parameter, u8 frame with (s8) casts, (char), (s16) casts,
-// every declaration order, rewrite_search. Lead (mwcc_whatif): with an s8 byte local, `b = frame[0]; header = b;`,
-// the IR propagates the load into header because b is read once in its block; reversing just that propagation
-// gives every register, the r0/r3 swap included, and only the frame differs (b's 8 bytes: buf would be [24]).
-// So the original likely kept an s8 value that is read twice before the first call's block ends, then extended
-// it into header. Not found: an s8 helper param read twice (CSE makes a temp coloured too early, 24 lines), an
-// inline s8 getter, a pointer param, shift and pred as params, header passed directly, s32/long/u32 header.
+// every declaration order, rewrite_search. Not found: an s8 helper param read twice (CSE makes a temp coloured
+// too early, 24 lines), an inline s8 getter, a pointer param, shift and pred as params, header passed directly,
+// s32/long/u32 header.
 // Earlier: s16/s32/s8 pred, the orders of shift and pred, the argument
 // order, an out pointer, a two-level helper per data byte, h1/h2 locals, writing the helper out in the loop.
 // Also propagated (no type keeps b: only an s32 read in int arithmetic is retyped): s32/int/s16/u32 b, and s8/u8/
 // char b read as (s8)b, (char)b or (int)b. `header = b = frame[0]` keeps b and gives the lbz r0 shape, but every
-// register moves (52 masked, 45 at the best declaration order), and the dead b would be a fakematch.
-// A dead read keeps b too: `s8 b;` after header, `b = frame[0]; header = b; (void)b;` gives 5 wrong lines (the
-// left channel's load right, the right channel's still into header); the same for frame[1] gives 52.
+// register moves (52 masked, 45 at the best declaration order).
 // Decodes size bytes (32-byte frames of 28 stereo sample pairs) and returns the number of samples
 int AdpDecodeStereo(AdpHistory* hist, u8* src, int size, s16* outL, s16* outR, u8 volume) {
     int off;
@@ -469,6 +470,7 @@ int AdpDecodeStereo(AdpHistory* hist, u8* src, int size, s16* outL, s16* outR, u
     for (off = 0, count = 0; off < size; off += 32) {
         frame = (s8*)(src + off);
         for (i = 0; i < 28; i++) {
+            DEBUG_PRINT("headers %02x %02x\n", (u8)frame[0], (u8)frame[1]);
             header = frame[0];
             outL[count] = AdpDecodeNibble(&hist[0], header, frame[i + 4] & 0xF, volume);
             header = frame[1];

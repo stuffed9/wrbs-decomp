@@ -1,6 +1,7 @@
 #include <dolphin.h>
 #include <math.h>
 #include "placeholder.h"
+#include <wr/debugprint.h>
 #include <wr/course.h>
 #include <wr/scene.h>
 #include <wr/quickview.h>
@@ -324,21 +325,15 @@ void SetStaticMaterialTextures(Material* mat) {
     }
 }
 
-// TODO: the color indices: the original has `add r16, mat, k0 * 0x26; lhz 0x34(r16)`, in saved registers r16
-// and r15 though nothing reads them after the call, where ours has `lhzx`; that also swaps the r15/r16 of the
-// two `wrap` tests, coloured after them. Key pointer locals (in the block, at function level, set before the
-// `if` and used for the UV indices too) and a static inline for the color lerp (also one that takes the key
-// pointers and calls GXSetTevColor) are copy propagated back to `lhzx`; `colorIdx[i]` is wrong too (no i term
-// in the original).
-// A key pointer local propagated away keeps a frame slot (the frame grows by 8), so the original has none; key
-// pointers set before the `if` stay in r18/r19 and are reused by the UV indices after the call (98 wrong lines).
-// The saved registers suggest that `mat + k0 * 0x26` lives across GXSetTevColor in the original's graph.
-// Also left: the original loads the u8-to-float magic first of the hoisted float constants (ours loads the
-// degrees-to-radians factor first); mwcc_whatif.py brings it closer by keeping the copies of the magic constant
-// into each u8 conversion, which ours removes.
-// Dead reads through both keys after GXSetTevColor (`mat->keys[k0].time[i] * 16;`) give the saved registers and
-// the `add; lhz` (12 to 7, with `t` declared before k0); left out before DEBUG_PRINT existed, and now a candidate
-// for one (docs/matching/regalloc-named-locals.md).
+// TODO: 7 wrong lines (2 with registers masked). The print of the key times after GXSetTevColor gives the
+// original's `add r16, mat, k0 * 0x26; lhz 0x34(r16)` in saved registers (its reads keep `mat + k0 * 0x26` an IR
+// common subexpression live across the call; 12 to 7, with `t` declared before k0). A print of the keys' colorIdx
+// there gives 14, of the raw times 14; without a print, key pointer locals and a color lerp inline were copy
+// propagated back to `lhzx`.
+// Left: the original loads the u8-to-float magic first of the hoisted float constants (ours loads the
+// degrees-to-radians factor first), and swaps r3/r4 on the `mulli` of k1 and the CurScenePtr load after the call;
+// mwcc_whatif.py brings the constants closer by keeping the copies of the magic constant into each u8
+// conversion, which ours removes.
 void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {
     UVTransform lerped;
     GXColor color;
@@ -347,9 +342,9 @@ void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {
     s32 i;
     s32 numLayers;
     s32 k;
+    s32 t;
     s32 k0;
     s32 k1;
-    s32 t;
     f32 frac;
     f32 scaleS;
     f32 scaleT;
@@ -392,6 +387,7 @@ void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {
             color.b = (1.0 - frac) * c0->b + frac * c1->b;
             color.a = (1.0 - frac) * c0->a + frac * c1->a;
             GXSetTevColor(GX_TEVREG0, color);
+            DEBUG_PRINT("time %d -> %d\n", mat->keys[k0].time[i] * 16, mat->keys[k1].time[i] * 16);
         }
 
         uv0 = &CurScenePtr->uvTransformArray[mat->keys[k0].uvTransformIdx[i]];

@@ -2,6 +2,7 @@
 #include <placeholder.h>
 #include <libc/math.h>
 #include <libc/string.h>
+#include <wr/debugprint.h>
 #include <wr/jetski.h>
 #include <wr/rideranim.h>
 #include <wr/vecmacros.h>
@@ -695,23 +696,6 @@ void LowerTorsoWhenLegsOverstretchedMaybe(JetSki* jetSki) {
     }
 }
 
-// TODO: nonmatching, only x and y swap f7/f8; 6 wrong lines. x, y and z become CSE temps (their expressions are
-// propagated into the test and the stores), created at their first use in the test, which MWCC walks right operand
-// first on equal cost: y's, then x's. `dy * up->y + dx * up->x + ...` gives x's first and the right registers, but
-// loads the test's operands in another order (14 wrong lines); no order or grouping of the test's terms or mul
-// operands gives both. The permuter matched only by passing dx through a second variable (`dz = toe->x - x; dx = dz;`).
-// Tried: the up pointer declared after toe (16) or left out (19), no toe pointer (29), a BoneFrame* for the foot or the
-// jet ski bone, a RiderJoint* toe, a Vec for the target or for dx/dy/dz, the target written twice, the target sums
-// in other orders, a dot local or inline, the test as `< 0.0` around the stores, interleaved x/dx statements,
-// pointers to the foot's pos and dir (16) or dir alone (16), pos alone, reach as DIMS inline, slot->bones (all 6),
-// the test without dx/dy/dz (10), `0.0 <= dot` (31). mwcc_whatif: no reversed decision gets closer, so the CSE
-// temps' creation order is all that differs; rewrite_search finds nothing.
-// Cause: the original propagates dx into the test only in the IR's second pass, so the first pass's CSE makes x's
-// temp in dx's assignment, before the test. A dead read of dx in the block (`dead = dx;`, deleted by the first pass)
-// matches, as does the permuter's copy (copy propagation adds a read of dz); both are fakematches. Also no change:
-// an inline dot product (float or Vec* parameters, arguments substituted), `dx = toe->x; dx -= x;` (28).
-// Not a stripped debug print either: what a zero-argument PRINT macro leaves (`("%f", dx);`, pikmin's DebugLog.h),
-// `dx;` and `(void)dx;` are expression statements, deleted before they delay anything (6, 11); only an assignment does.
 void PinLeftFootToPoseAtLowSpeedMaybe(JetSki* jetSki) {
     BoneFrame* bones;
     PoseSlot* slot;
@@ -743,6 +727,7 @@ void PinLeftFootToPoseAtLowSpeedMaybe(JetSki* jetSki) {
     dx = toe->x - x;
     dy = toe->y - y;
     dz = toe->z - z;
+    DEBUG_PRINT("dot %f\n", dx * up->x + dy * up->y + dz * up->z);
     if (dx * up->x + dy * up->y + dz * up->z >= 0.0) {
         return;
     }

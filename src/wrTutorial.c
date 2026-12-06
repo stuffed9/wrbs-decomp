@@ -1757,6 +1757,11 @@ void DrawTexturedQuad(SpriteDrawEntry* sprite) {
 // Also tried: an `s32`/`s16 x` local read before `sprite` (copy-propagated), inline position helpers (worse),
 // other compilers (GC/1.0, 1.1, 1.2.5n same). No pointer type keeps alpha: the propagation's type check takes any
 // two pointer types as the same. Reversing the exprprop with mwcc_whatif, no other single decision helps.
+// A print that reads alpha in an expression after `a`, `DEBUG_PRINT("alpha %d\n", *alpha + 16);`, does keep
+// alpha unpropagated (a print of `*alpha` alone is reduced to `alpha` and deleted before the IR), but gives the
+// same code as the reversed exprprop: what is left is the numbering. mwcc_explain's annealing then wants
+// `sprite` numbered before the parameter and the x load before the mulli; print_probe and the ledger's
+// spellings on top of that print find nothing.
 static void ShowTutorialControlHints(s32 lesson) {
     TutorialControlHint* hint;
     SpriteDrawEntry* sprite;

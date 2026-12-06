@@ -226,7 +226,40 @@ VARIANTS = {'sprite_in_loop': [('    TutorialControlHint* hint;\n'
          '        hint = TutorialControlHints[lesson];\n        for (i = 0; i < 5; i++, hint++) {\n')],
  'int a': [('                s32 a = *alpha + 16;\n', '                int a = *alpha + 16;\n')],
  's32 a assigned apart': [('                s32 a = *alpha + 16;\n',
-                           '                s32 a;\n                a = *alpha + 16;\n')]}
+                           '                s32 a;\n                a = *alpha + 16;\n')],
+ 'print *alpha+16 after a': [('#include <dolphin.h>\n', '#include <dolphin.h>\n#include <wr/debugprint.h>\n'),
+                             ('                u8* alpha = &sprite->color.a;\n                s32 a = *alpha + 16;\n',
+                              '                u8* alpha;\n'
+                              '                s32 a;\n'
+                              '\n'
+                              '                alpha = &sprite->color.a;\n'
+                              '                a = *alpha + 16;\n'
+                              '                DEBUG_PRINT("alpha %d\\n", *alpha + 16);\n')],
+ 'print *alpha+16 before a': [('#include <dolphin.h>\n', '#include <dolphin.h>\n#include <wr/debugprint.h>\n'),
+                              ('                u8* alpha = &sprite->color.a;\n                s32 a = *alpha + 16;\n',
+                               '                u8* alpha;\n'
+                               '                s32 a;\n'
+                               '\n'
+                               '                alpha = &sprite->color.a;\n'
+                               '                DEBUG_PRINT("alpha %d\\n", *alpha + 16);\n'
+                               '                a = *alpha + 16;\n')],
+ 'print *alpha before a': [('#include <dolphin.h>\n', '#include <dolphin.h>\n#include <wr/debugprint.h>\n'),
+                           ('                u8* alpha = &sprite->color.a;\n                s32 a = *alpha + 16;\n',
+                            '                u8* alpha;\n'
+                            '                s32 a;\n'
+                            '\n'
+                            '                alpha = &sprite->color.a;\n'
+                            '                DEBUG_PRINT("alpha %d\\n", *alpha);\n'
+                            '                a = *alpha + 16;\n')],
+ 'print sprite alpha after a': [('#include <dolphin.h>\n', '#include <dolphin.h>\n#include <wr/debugprint.h>\n'),
+                                ('                u8* alpha = &sprite->color.a;\n'
+                                 '                s32 a = *alpha + 16;\n',
+                                 '                u8* alpha;\n'
+                                 '                s32 a;\n'
+                                 '\n'
+                                 '                alpha = &sprite->color.a;\n'
+                                 '                a = *alpha + 16;\n'
+                                 '                DEBUG_PRINT("alpha %d\\n", sprite->color.a);\n')]}
 
 TRIED = {'sprite_in_loop': "2026-12-04: 11/2 against the source's 11/2; seeded from an earlier agent's scratch file",
  'frame_phase_in_if': "2026-12-04: 11/2 against the source's 11/2; seeded from an earlier agent's scratch file",
@@ -258,4 +291,8 @@ TRIED = {'sprite_in_loop': "2026-12-04: 11/2 against the source's 11/2; seeded f
  'globals': "2026-12-04: 18/6 against the source's 11/2; seeded from an earlier agent's scratch file",
  'c1': "2026-12-04: 11/2 against the source's 11/2; seeded from an earlier agent's scratch file",
  'int a': "2026-12-05: 11/2 against the source's 11/2",
- 's32 a assigned apart': "2026-12-05: 11/2 against the source's 11/2"}
+ 's32 a assigned apart': "2026-12-05: 11/2 against the source's 11/2",
+ 'print *alpha+16 after a': "2026-12-06: 11/2 against the source's 11/2",
+ 'print *alpha+16 before a': "2026-12-06: 11/2 against the source's 11/2",
+ 'print *alpha before a': "2026-12-06: 11/2 against the source's 11/2",
+ 'print sprite alpha after a': "2026-12-06: 11/2 against the source's 11/2"}
