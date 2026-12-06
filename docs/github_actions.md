@@ -1,46 +1,37 @@
 # GitHub Actions
 
-This repository includes [.github.example/workflows/build.yml](/.github.example/workflows/build.yml) as an example CI workflow. To use it for your project, follow the setup instructions below.
+[.github/workflows/build.yml](/.github/workflows/build.yml) builds `GWRE01` on every push and pull request.
+It uploads the objdiff progress report as the artifact `GWRE01_report`, which [ByteMatch](https://bytematch.dev) reads.
+It runs in a private build container, `ghcr.io/stuffed9/wrbs-decomp-build:main`.
 
-- [Build Repository](#build-repository)
-- [Workflow](#workflow)
-- [decomp.dev](#decompdev)
+- [GitHub Actions](#github-actions)
+  - [Build repository](#build-repository)
+  - [Workflow](#workflow)
+  - [ByteMatch](#bytematch)
 
-## Build Repository
+## Build repository
 
-This repository will be used to build and store the CI build container.
+The container is built by the **private** repository `stuffed9/wrbs-decomp-build`, made from the template [`encounter/dtk-template-build`](https://github.com/encounter/dtk-template-build).
 
 > [!CAUTION]
-> This repository should be **private** to avoid exposing the game's assets.
+> That repository must stay **private**, so that the game's files aren't exposed.
 
-1. [Create a **private** repository from `encounter/dtk-template-build`](https://github.com/new?template_name=dtk-template-build&template_owner=encounter). A common name is your project's repository name with `-build` appended. For example, `tww-build`.
+It holds only `orig/GWRE01/sys/main.dol`: the build reads nothing else from the disc.
+Its Dockerfile also downloads binutils and the compilers, which the workflow passes to `configure.py` with `--binutils` and `--compilers`.
+Every push to it rebuilds the image through its own Actions workflow.
 
-2. Once the repository is created, add your game's assets to the `orig/GAMEID` directory. (Replace `GAMEID` with your game's ID, matching the `orig` layout in your main repository.)  
-    **Only include game files necessary for the build**, such as `sys/main.dol` and any `.rel` or `.sel` files.
+The image must give this repository read access.
+In the package settings of `wrbs-decomp-build` on GitHub, under "Manage Actions access", add `wrbs-decomp` with the "Read" role:
 
-3. Once the build container action completes, visit the package settings:  
-    ![GitHub repository packages](images/github_build_repo_packages.png)  
-    ![GitHub package settings](images/github_package_settings.png)
-
-4. Under "Manage Actions access", add your project's main repository with the "Read" role:  
-    ![GitHub package Actions access](images/github_package_settings_access.png)
+![GitHub repository packages](images/github_build_repo_packages.png)
+![GitHub package settings](images/github_package_settings.png)
+![GitHub package Actions access](images/github_package_settings_access.png)
 
 ## Workflow
 
-1. Rename `.github.example` to `.github`.
+The workflow copies `/orig` from the container into the checkout and runs `configure.py --map` and `ninja all_source progress build/GWRE01/report.json`.
+The `progress` target depends on the SHA-1 check, so the job fails, and uploads no report, while the linked `main.dol` doesn't match.
 
-2. In `build.yml`, update the `container:` to point to the new [build image](#build-repository).
+## ByteMatch
 
-3. In `build.yml`, replace `GAMEID` with your game's ID. (Or list of IDs, for multi-version support.)
-
-4. Commit and push the changes to your repository.
-
-If everything is set up correctly, the workflow will build all versions on every push or pull request.
-
-## decomp.dev
-
-Once the build workflow is running on the main branch, you can add your game to <https://decomp.dev>.
-
-Visit <https://decomp.dev/manage/new>, select your GitHub repository and fill out the required fields.
-
-If you have questions or issues, try asking in the [GC/Wii Decompilation Discord](https://discord.gg/hKx3FJJgrV) #decomp.dev channel.
+ByteMatch is an alternative to decomp.dev, which stopped accepting new projects.
