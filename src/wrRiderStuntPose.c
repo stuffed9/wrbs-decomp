@@ -629,23 +629,31 @@ void BendLegForLeanMaybe(JetSki* jetSki, BoneFrame* root, BoneFrame* mid, BoneFr
 // Moves the pelvis sideways by lean, keeping its distance to the jetski, moves the hips with it and lifts one
 // foot, then solves the legs; near eventFrame, the abdomen and the upper body keep part of the jetski's yaw
 // only, and the arms are solved again.
-// TODO: nonmatching, 39 wrong lines (2 with registers masked), registers only: in the right leg, the later webs
-// of root and end take r31 and r23 where the original has r23 and r21; in the arms, the later webs of lenSqA and
-// lenSqB swap f28 and f29; weight and the CSE of 1.0f - t swap f25 and f26.
-// The print of moveZ fixed lean and moveZ (68 to 57): the dead read of the second moveZ keeps it live to the end
-// of its block, which gives lean the original's colour without the copy of the parameter that the annealing
-// search had asked for. Then lenSqB declared before lenSqA (51) and moveZ, moveY, moveX (39).
-// Only a cast to int works there: (f64), (float) or (void) of moveZ, or all three moves, give 65 to 79.
-// The same print of track as in BuildStandingPose makes this function much worse (212); `print_probe.py` finds
-// no second print that helps.
-// `mwcc_explain.py`: no declaration order fixes the rest; the annealing search wants the right leg's end numbered
-// after the parameters. Every order of the right leg's three pointer assignments and hints, the arms' lenSqA and
-// lenSqB assigned the other way round or before the hints, and weight declared or computed elsewhere don't help.
-// `mwcc_whatif.py` names only a scheduler pick in the first arm's call (the elbow's address before the copy of
-// slot to r3), which gives 32 wrong lines but 6 with registers masked.
-// Earlier (see the ledger): reusing offX/hint/dx for the moves, new locals for the pelvis delta of the second
-// half, t declared earlier, weight computed earlier; the parameter renamed with `f32 lean = leanArg;` (a
-// fakematch; no longer needed for lean). GC/1.0 and 1.1 compile it the same.
+// TODO: nonmatching, 68 wrong lines, float and GPR registers only: the original keeps lean in f31 (ours f28) and
+// moveZ in f28 (ours f31), and the arms' later webs of lenSqA and of the bone pointers (r21-r23) differ.
+// The arms' own shoulder/elbow/hand pointers give the original's copies (mr r22, r24; mr r21, r23), and the
+// arrays declared after the scalars give its frame layout; moveY declared before moveX and moveZ gives moveX and
+// moveY their registers (76 to 68).
+// Replaying the colouring: lean coloured first (as a parameter that stays above 31 neighbours into a third
+// simplify pass) gives it f31 but not the others, so more than lean differs in the float graph.
+// Reusing offX/hint/dx for the moves, new or reused locals for the pelvis delta of the second half, and t
+// declared earlier didn't help (the pelvis delta as new locals declared last: 81 to 77).
+// Nor did weight computed earlier (after t, used by the first LerpBoneFrame or not), or moveZ/lenSqA declared
+// last; replaying the colouring with lean numbered just below moveZ fixes lean and moveZ but moves lenSqA and
+// lenSqB (9 to 8 wrong float registers).
+// The annealing search's solutions all number lenSqB, moveZ, the arms' lenSqA and the second moveZ below lean,
+// which no local can be: with the parameter renamed and `f32 lean = leanArg;` declared just before moveZ, lean
+// and moveZ take their registers and the entry fmr its place (68 to 47, 45 with lenSqB declared before lenSqA),
+// so the original's lean is coloured like a local numbered between moveX and moveZ; but a plain copy of a
+// parameter is a fakematch, and a cast from another type would add an instruction (frsp for a double).
+// Replaying lean kept to a third simplify pass with moveZ numbered below lenSqB leaves 6 of 9 float registers.
+// Same cause as loadBinScene and LoadSndFileAsync, whose parameters also need a body variable (only a copy
+// gives one, kept as a marked fakematch in LoadSndFileAsync; docs/matching/regalloc-parameters.md). GC/1.0 and 1.1 compile it the same.
+// rewrite_search.py finds nothing (2000 rewrites).
+// A `DEBUG_PRINT("move z %d\n", (int)moveZ);` after the second moveZ, with lenSqB declared before lenSqA and
+// moveZ, moveY, moveX in that order, gives 39 wrong lines and gives lean and moveZ their registers without the
+// copy, but the cast compiles to an fctiwz and stfd that the original doesn't have, so it is not the source;
+// (void), (float), (f64) or no cast give 79 (see the ledger).
 void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s32 frame, s32 eventFrame, f32 lean) {
     f32 dx = slot->bones[BONE_PELVIS].pos.x - jetSki->position.x;
     f32 dy = slot->bones[BONE_PELVIS].pos.y - jetSki->position.y;
@@ -670,12 +678,12 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
     f32 oldY;
     f32 oldZ;
     f32 scale;
-    f32 moveZ;
     f32 moveY;
     f32 moveX;
+    f32 moveZ;
     f32 t;
-    f32 lenSqB;
     f32 lenSqA;
+    f32 lenSqB;
     f32 weight;
     f32 hintX;
     f32 hintY;
@@ -789,7 +797,6 @@ void LeanRiderPoseBySlipMaybe(JetSki* jetSki, AnimData* anim, PoseSlot* slot, s3
     moveX = slot->bones[BONE_PELVIS].pos.x - slot->bones[BONE_ABDOMEN].pos.x;
     moveY = slot->bones[BONE_PELVIS].pos.y - slot->bones[BONE_ABDOMEN].pos.y;
     moveZ = slot->bones[BONE_PELVIS].pos.z - slot->bones[BONE_ABDOMEN].pos.z;
-    DEBUG_PRINT("move z %d\n", (int)moveZ);
     slot->bones[BONE_ABDOMEN].pos.x += moveX;
     slot->bones[BONE_ABDOMEN].pos.y += moveY;
     slot->bones[BONE_ABDOMEN].pos.z += moveZ;
