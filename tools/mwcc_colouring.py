@@ -36,6 +36,15 @@ import random
 import re
 from concurrent.futures import ProcessPoolExecutor
 
+
+def default_jobs():
+    """Worker processes for a search: $MWCC_COLOURING_JOBS if set (explain_sweep.py runs several mwcc_explain at
+    once and splits the CPUs between them), else every CPU up to 24."""
+    env = os.environ.get("MWCC_COLOURING_JOBS")
+    if env and env.isdigit() and int(env) > 0:
+        return int(env)
+    return min(24, os.cpu_count() or 4)
+
 FLT_MAX = 3.40282347e38
 
 
@@ -501,7 +510,7 @@ def solve(g, locals_, target, max_exhaustive=9, groups=None, jobs=None, beam=24,
               "exhaustive": space <= math.factorial(max_exhaustive), "tried": 0, "space": space}
     if base == total or space < 2:
         return result
-    jobs = jobs or min(24, os.cpu_count() or 4)
+    jobs = jobs or default_jobs()
     scored = []
     if result["exhaustive"]:
         perms = list(_orders_within(current, groups))
@@ -627,7 +636,7 @@ def _score_moves(v):
 def creation_search(g, target, candidates, jobs=None):
     """For each candidate value: the insertion points that give every target register, and the best score.
     Returns {v: (valid insertion points, best score, best point)}."""
-    jobs = jobs or min(24, os.cpu_count() or 4)
+    jobs = jobs or default_jobs()
     results = {}
     if len(candidates) * (g.count - 32) < 3000:
         _init_moves(g, target)
@@ -776,7 +785,7 @@ def edit_search(g, target, kinds=DEFAULT_KINDS, jobs=None):
     """Each candidate edit alone: [(edit, [vregs still wrong])] for those that leave fewer wrong, best first."""
     base = wrong_with(g, target)
     edits = candidate_edits(g, target, kinds)
-    jobs = jobs or min(24, os.cpu_count() or 4)
+    jobs = jobs or default_jobs()
     if len(edits) * len(g.nodes) < 20000:
         _init_moves(g, target)
         scored = _score_edits(edits)
@@ -1084,7 +1093,7 @@ def anneal_search(g, target, kinds=DEFAULT_KINDS, iterations=20000, restarts=10,
         if per * restarts * len(g.nodes) < 200000:
             parts = [_anneal(a) for a in args]
         else:
-            with ProcessPoolExecutor(min(restarts, jobs or os.cpu_count() or 4)) as pool:
+            with ProcessPoolExecutor(min(restarts, jobs or default_jobs())) as pool:
                 parts = list(pool.map(_anneal, args))
         for ex, b in parts:
             for key, value in ex.items():
@@ -1123,7 +1132,7 @@ def _score_swaps(v):
 
 def swap_search(g, target, candidates, jobs=None):
     """For each candidate value: the values whose number it can exchange with to give every target register."""
-    jobs = jobs or min(24, os.cpu_count() or 4)
+    jobs = jobs or default_jobs()
     if len(candidates) * len(g.nodes) < 3000:
         _init_moves(g, target)
         return dict(_score_swaps(v) for v in candidates)

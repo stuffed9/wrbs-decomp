@@ -26,7 +26,8 @@ what a cause group should be formed from) and summary.json. The functions with a
 summary.md as `decomp_queue.py reopen` commands with a draft lead: review them before running any.
 
 --queue (the default) takes every function of decompilation_queue.md; --status limits it (e.g. stuck).
-Functions of one unit run one after the other (mwcc_explain writes per-unit objects); units run in parallel (-j).
+Functions of one unit run one after the other (mwcc_explain writes per-unit objects); units run in parallel (-j),
+each with the CPUs divided by -j for its searches' worker processes (MWCC_COLOURING_JOBS).
 Run from wrbs-decomp, after a build, with ../venv/Scripts/python.exe.
 """
 import argparse
@@ -45,13 +46,15 @@ import decomp_queue  # noqa: E402
 OUT = os.path.join(ROOT, "build", "explain_sweep")
 PY = sys.executable
 ALL_EDITS = "drop,degree,unlink,neighbours,link"
+WORKERS = 4      # each mwcc_explain run's search processes, set from -j in main()
 STRENGTH = ["decl", "move", "swap", "force", "edit", "decl-blocks", "anneal", "none"]
 
 
 def run_explain(unit, fn, edits, anneal, seed):
     cmd = [PY, os.path.join(ROOT, "tools", "mwcc_explain.py"), unit, fn, "--ir", "0", "--edits", edits,
            "--anneal", str(anneal), "--seed", str(seed)]
-    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       env=dict(os.environ, MWCC_COLOURING_JOBS=str(WORKERS)))
     return r.stdout + (("\n[stderr]\n" + r.stderr) if r.returncode else "")
 
 
@@ -248,6 +251,8 @@ def main():
     ap.add_argument("--edits", default=ALL_EDITS)
     ap.add_argument("--resume", action="store_true", help="reuse the summaries of an earlier run")
     args = ap.parse_args()
+    global WORKERS
+    WORKERS = max(1, (os.cpu_count() or 8) // args.jobs)   # mwcc_explain's searches start their own pools
     os.chdir(ROOT)
     os.makedirs(OUT, exist_ok=True)
     queue = decomp_queue.load()
