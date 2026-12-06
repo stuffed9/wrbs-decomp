@@ -696,7 +696,16 @@ VARIANTS = {'halfSq before dim': [('    s32 dim;\n'
                       '        }\n'
                       '    }\n'
                       '\n'),
-                     ('    s32 ring;\n', '    s32 ring;\n    WavePatch* p;\n')]}
+                     ('    s32 ring;\n', '    s32 ring;\n    WavePatch* p;\n')],
+ 'no print': [('    DEBUG_PRINT("WavePatchInit: %d verts per patch\\n", (int)numVerts);\n', '')],
+ 'print dim': [('    DEBUG_PRINT("WavePatchInit: %d verts per patch\\n", (int)numVerts);\n',
+                '    DEBUG_PRINT("WavePatchInit: %d x %d grid\\n", (int)dim, (int)dim);\n')],
+ 'print dim numVerts': [('    DEBUG_PRINT("WavePatchInit: %d verts per patch\\n", (int)numVerts);\n',
+                         '    DEBUG_PRINT("WavePatchInit: %d x %d grid, %d verts\\n", (int)dim, (int)dim, '
+                         '(int)numVerts);\n')],
+ 'print numPatches numVerts': [('    DEBUG_PRINT("WavePatchInit: %d verts per patch\\n", (int)numVerts);\n',
+                                '    DEBUG_PRINT("WavePatchInit: %d patches, %d verts\\n", NumWavePatches, '
+                                '(int)numVerts);\n')]}
 
 TRIED = {'halfSq before dim': "2026-12-04: 80/0 against the source's 77/0; seeded from an earlier agent's scratch file",
  'halfSq before size': "2026-12-04: 80/0 against the source's 77/0; seeded from an earlier agent's scratch file",
@@ -723,4 +732,8 @@ TRIED = {'halfSq before dim': "2026-12-04: 80/0 against the source's 77/0; seede
  'ptr local all': "2026-12-05: 237/153 against the source's 77/0",
  'ptr local alloc': "2026-12-05: 77/0 against the source's 77/0",
  'ptr local cur': "2026-12-05: 239/155 against the source's 77/0",
- 'ptr local verts': "2026-12-05: 77/0 against the source's 77/0"}
+ 'ptr local verts': "2026-12-05: 77/0 against the source's 77/0",
+ 'no print': "2026-12-06: 80/0 against the source's 70/0",
+ 'print dim': "2026-12-06: 80/0 against the source's 70/0",
+ 'print dim numVerts': "2026-12-06: 70/0 against the source's 70/0",
+ 'print numPatches numVerts': "2026-12-06: 70/0 against the source's 70/0"}

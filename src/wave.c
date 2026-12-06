@@ -5,6 +5,7 @@
 #include <charPipeline/texPalette.h>
 #include <placeholder.h>
 #include <wr/camera.h>
+#include <wr/debugprint.h>
 #include <wr/jetski.h>
 #include <wr/weatherparams.h>
 #include <wr/wave.h>
@@ -925,7 +926,7 @@ s32 SegmentsIntersect(f32 x0, f32 z0, f32 x1, f32 z1, f32 x2, f32 z2, f32 x3, f3
     return 1;
 }
 
-// TODO: registers differ (91 lines, 1 with registers masked), and the original tests minOceanAmplitude with extsh.
+// TODO: registers differ (80 lines, 1 with registers masked), and the original tests minOceanAmplitude with extsh.
 // (`!x`, (s16) casts and an s16 local didn't give it); the 4 bytes of PAD_STACK at the bottom of the frame are
 // unexplained. Left: in the first loop, zone's induction value and the gridPadding temp swap (r4/r5); 0.5f and
 // 7.0f are hoisted in the other order; fz shares ampZ's f2 in the original (fz merged into ampZ was far worse).
@@ -940,6 +941,10 @@ s32 SegmentsIntersect(f32 x0, f32 z0, f32 x1, f32 z1, f32 x2, f32 z2, f32 x3, f3
 // holds for unk8824 in the crest tint test (`unk8824 >= unk8828` was 89 but 6 masked).
 // That CSE reversal changes registers only, so it shows a renumbering, not the original's IR: the chain
 // `cellMask = (cellSize = 1 << cellSizeLog2) - 1` renumbers the same way (77, 2 masked) but is left out as a fakematch.
+// The crest tint print took it from 91 to 80: a read through the table, not through tint, of tintR and one more
+// field (one field other than tintR was 82, through tint 91). Lead: a second read of the course's row of the
+// table, `OceanCrestTintConfigTable[CourseId]` (as a pointer, or its [0].tintR), gives 74, 1 masked, but no
+// developer would print that.
 void WaveGenInit(s32 course, s32 weather) {
     WaveGenConfig* cfg;
     WaveRegionConfig* region;
@@ -1175,6 +1180,10 @@ void WaveGenInit(s32 course, s32 weather) {
         OceanSim.crestTint[0] = OceanSim.crestTint[1] = OceanSim.crestTint[2] = OceanSim.crestTint[3] = 0;
         OceanSim.unk8824 = OceanSim.unk8828 = 0;
     } else {
+        DEBUG_PRINT("crest tint %d %d %d %d\n", OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR,
+                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintG,
+                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintB,
+                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA);
         OceanSim.crestTint[0] = tint->tintR;
         OceanSim.crestTint[1] = tint->tintG;
         OceanSim.crestTint[2] = tint->tintB;
@@ -1570,14 +1579,16 @@ static inline void* WaveAlloc(u32 size) {
     return OSAllocFromHeap(__OSCurrHeap, size);
 }
 
-// TODO: registers differ (77 lines, 0 with registers masked): the saved registers of the WavePatchArray pointers,
+// TODO: registers differ (70 lines, 0 with registers masked): the saved registers of the WavePatchArray pointers,
 // numVerts, j, row, half * half and the hoisted address of the OSPanic message are in another order (the message
 // is in r22 in the original, coloured last, and in r30 in ours).
+// The numVerts print and the span loop counted with i took it from 77 to 70 together (74 and 80 alone);
+// print_probe.py found no second print on top of them.
 // No declaration order gives them (mwcc_explain.py), and rewrite_search found nothing. Its annealing search
 // wants half * half and the message's address numbered among the named locals; a local for half * half
 // at any declaration position is worse (77 to 79-80), and so was j declared before i (81 to 84, before the
-// chained row span stores). The span loop counted with i, j, col or ring instead of row, and
-// `dz = half - 1 - row`, were worse.
+// chained row span stores). The span loop counted with col or ring instead of i, and
+// `dz = half - 1 - row` (before the change to i), were worse.
 // A fabricated inline for the inner loop's body (WavePatch* and j) gave the same code, and one for the whole
 // j loop 103 lines (message still coloured early). A WavePatch* local in the alloc loop or the vertex loop gave
 // the same code, in the loop of the current pointers 239.
@@ -1613,6 +1624,7 @@ void WavePatchInit(s32 player, s32 numPatches) {
     }
     dim = size & ~3;
     numVerts = dim * dim;
+    DEBUG_PRINT("WavePatchInit: %d verts per patch\n", (int)numVerts);
     for (i = 0; i < NumWavePatches; i++) {
         WavePatchArray[i].gridDim = dim;
         WavePatchArray[i].numVerts = numVerts;
@@ -1661,11 +1673,11 @@ void WavePatchInit(s32 player, s32 numPatches) {
 
     // The rows of the circular footprint, mirrored around the middle
     half = dim / 2;
-    for (row = half - 1; row >= 0; row--) {
-        dz = half - (row + 1);
+    for (i = half - 1; i >= 0; i--) {
+        dz = half - (i + 1);
         w = 0.5 + sqrt_800118d0(half * half - dz * dz);
-        WavePatchRowSpans[row].start = WavePatchRowSpans[dim - 1 - row].start = half - w;
-        WavePatchRowSpans[row].width = WavePatchRowSpans[dim - 1 - row].width = w * 2;
+        WavePatchRowSpans[i].start = WavePatchRowSpans[dim - 1 - i].start = half - w;
+        WavePatchRowSpans[i].width = WavePatchRowSpans[dim - 1 - i].width = w * 2;
     }
     for (i = 0; i < NumWavePatches; i++) {
         for (j = 0; j < WavePatchArray[i].numVerts; j++) {
@@ -2091,10 +2103,13 @@ static void WavePatch_ComputeNormals(WavePatch* patch) {
 
 // Centers the wave patch on the sea in front of the camera, and lays its vertices on a disc that gets
 // sparser away from the center
-// TODO: 158 wrong lines, 36 with registers and symbols masked, all scheduling: the setup before the row loop
+// TODO: 150 wrong lines, 21 with registers and symbols masked, all scheduling: the setup before the row loop
 // (the original issues z's conversion of half before startX's, though the temps show that it generated startX's
-// first: a tie that it breaks the other way), the first vertex's loads, and z += 64 against row++ (a tie:
+// first: a tie that it breaks the other way), and z += 64 against row++ (a tie:
 // mwcc_sched says the original generated z += 64 first, but `z += 64, row++` is worse, 159).
+// The first vertex's print fixed its loads (158/36 to 150/21; x, z or the whole vertex, after its x or its z
+// store, did the same). On top of it, print_probe.py found nothing better than 149; z before startX was 152/25,
+// startX and z each before its own min/max line 182/19, the min/max lines first 197.
 // The start local, the first vertex written through verts[col] and dx, dy, dz in the else branch's order took
 // it from 180 to 158; x from start, verts set earlier or first in the row, x += 64 before col++, end - 1 for the
 // last vertex and y stored after x and z were the same or worse.
@@ -2242,6 +2257,7 @@ static void BuildWavePatchGrid(WavePatch* patch) {
         scale = WavePatchScaleNear + WavePatchScaleSlope * (vx * vx + vz * vz);
         verts[col].x = patch->projCenterX + vx * scale;
         verts[col].z = patch->projCenterZ + vz * scale;
+        DEBUG_PRINT("first vertex x %f\n", verts[col].x);
         vx = verts[col].x;
         vz = verts[col].z;
         patch->minX = GROW_MIN(patch->minX, vx);

@@ -225,7 +225,42 @@ VARIANTS = {'col_after_vz': [('        v->z = patch->projCenterZ + vz * scale;\n
                              '        vx = verts[start].x;\n'
                              '        vz = verts[start].z;\n'),
                             ('for (col++, x += 64; col < end; col++, x += 64) {',
-                             'for (col = start + 1, x += 64; col < end; col++, x += 64) {')]}
+                             'for (col = start + 1, x += 64; col < end; col++, x += 64) {')],
+ 'minmax first': [('    startX = patch->gridCenterX - half;\n'
+                   '    z = patch->gridCenterZ - half;\n'
+                   '    patch->minX = patch->maxX = patch->projCenterX;\n'
+                   '    patch->minZ = patch->maxZ = patch->projCenterZ;\n',
+                   '    patch->minX = patch->maxX = patch->projCenterX;\n'
+                   '    patch->minZ = patch->maxZ = patch->projCenterZ;\n'
+                   '    startX = patch->gridCenterX - half;\n'
+                   '    z = patch->gridCenterZ - half;\n')],
+ 'minmax before half': [('    half = (patch->gridDim / 2) << 6;\n'
+                         '    startX = patch->gridCenterX - half;\n'
+                         '    z = patch->gridCenterZ - half;\n'
+                         '    patch->minX = patch->maxX = patch->projCenterX;\n'
+                         '    patch->minZ = patch->maxZ = patch->projCenterZ;\n',
+                         '    patch->minX = patch->maxX = patch->projCenterX;\n'
+                         '    patch->minZ = patch->maxZ = patch->projCenterZ;\n'
+                         '    half = (patch->gridDim / 2) << 6;\n'
+                         '    startX = patch->gridCenterX - half;\n'
+                         '    z = patch->gridCenterZ - half;\n')],
+ 'x interleaved': [('    startX = patch->gridCenterX - half;\n'
+                    '    z = patch->gridCenterZ - half;\n'
+                    '    patch->minX = patch->maxX = patch->projCenterX;\n'
+                    '    patch->minZ = patch->maxZ = patch->projCenterZ;\n',
+                    '    startX = patch->gridCenterX - half;\n'
+                    '    patch->minX = patch->maxX = patch->projCenterX;\n'
+                    '    z = patch->gridCenterZ - half;\n'
+                    '    patch->minZ = patch->maxZ = patch->projCenterZ;\n')],
+ 'z in for init': [('    startX = patch->gridCenterX - half;\n'
+                    '    z = patch->gridCenterZ - half;\n'
+                    '    patch->minX = patch->maxX = patch->projCenterX;\n'
+                    '    patch->minZ = patch->maxZ = patch->projCenterZ;\n'
+                    '    for (row = 0; row < patch->gridDim; row++, z += 64) {\n',
+                    '    startX = patch->gridCenterX - half;\n'
+                    '    patch->minX = patch->maxX = patch->projCenterX;\n'
+                    '    patch->minZ = patch->maxZ = patch->projCenterZ;\n'
+                    '    for (row = 0, z = patch->gridCenterZ - half; row < patch->gridDim; row++, z += 64) {\n')]}
 
 TRIED = {'col_after_vz': "2026-12-04: 182/48 against the source's 180/46; seeded from an earlier agent's scratch file",
  'colx_after_vz': "2026-12-04: 180/51 against the source's 180/46; seeded from an earlier agent's scratch file",
@@ -269,4 +304,8 @@ TRIED = {'col_after_vz': "2026-12-04: 182/48 against the source's 180/46; seeded
  'x before col': "2026-12-05: 158/36 against the source's 158/36",
  'verts first in row': "2026-12-05: 160/35 against the source's 158/36",
  'y store after x': "2026-12-05: 213/101 against the source's 158/36",
- 'col start in loop init': "2026-12-05: 179/47 against the source's 158/36"}
+ 'col start in loop init': "2026-12-05: 179/47 against the source's 158/36",
+ 'minmax first': "2026-12-06: 197/49 against the source's 150/21",
+ 'minmax before half': "2026-12-06: 197/37 against the source's 150/21",
+ 'x interleaved': "2026-12-06: 182/19 against the source's 150/21",
+ 'z in for init': "2026-12-06: 164/30 against the source's 150/21"}

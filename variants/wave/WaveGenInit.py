@@ -39,7 +39,139 @@ VARIANTS = {'nopad': [('    f32 ampX;\n    PAD_STACK(4);\n', '    f32 ampX;\n')]
  'size_then_mask_swap_ops': [('    OceanSim.cellMask = OceanSim.cellSize - 1;\n',
                               '    OceanSim.cellMask = OceanSim.cellSize + -1;\n')],
  'chain': [('    OceanSim.cellSize = 1 << OceanSim.cellSizeLog2;\n    OceanSim.cellMask = OceanSim.cellSize - 1;\n',
-            '    OceanSim.cellMask = (OceanSim.cellSize = 1 << OceanSim.cellSizeLog2) - 1;\n')]}
+            '    OceanSim.cellMask = (OceanSim.cellSize = 1 << OceanSim.cellSizeLog2) - 1;\n')],
+ 'crest print none': [('        DEBUG_PRINT("crest tint %d %d %d %d\\n", '
+                       'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR,\n'
+                       '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintG,\n'
+                       '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintB,\n'
+                       '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA);\n',
+                       '')],
+ 'crest print via tint': [('        DEBUG_PRINT("crest tint %d %d %d %d\\n", '
+                           'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR,\n'
+                           '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintG,\n'
+                           '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintB,\n'
+                           '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA);\n',
+                           '        DEBUG_PRINT("crest tint %d %d %d %d\\n", tint->tintR, tint->tintG, tint->tintB, '
+                           'tint->tintA);\n')],
+ 'crest print tbl minAmp': [('        DEBUG_PRINT("crest tint %d %d %d %d\\n", '
+                             'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR,\n'
+                             '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintG,\n'
+                             '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintB,\n'
+                             '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA);\n',
+                             '        DEBUG_PRINT("crest tint min amplitude %d\\n", '
+                             'OceanCrestTintConfigTable[CourseId][WeatherIndex].minOceanAmplitude);\n')],
+ 'crest print tbl tintA': [('        DEBUG_PRINT("crest tint %d %d %d %d\\n", '
+                            'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR,\n'
+                            '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintG,\n'
+                            '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintB,\n'
+                            '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA);\n',
+                            '        DEBUG_PRINT("crest tint %d\\n", '
+                            'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA);\n')],
+ 'crest print tbl gba': [('        DEBUG_PRINT("crest tint %d %d %d %d\\n", '
+                          'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR,\n'
+                          '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintG,\n'
+                          '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintB,\n'
+                          '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA);\n',
+                          '        DEBUG_PRINT("crest tint %d %d %d\\n", '
+                          'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintG, '
+                          'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintB, '
+                          'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA);\n')],
+ 'crest print tbl rgba radii': [('        DEBUG_PRINT("crest tint %d %d %d %d\\n", '
+                                 'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR,\n'
+                                 '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintG,\n'
+                                 '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintB,\n'
+                                 '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA);\n',
+                                 '        DEBUG_PRINT("crest tint %d %d %d %d, radii %d %d\\n", '
+                                 'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR, '
+                                 'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintG, '
+                                 'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintB, '
+                                 'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA, '
+                                 'OceanCrestTintConfigTable[CourseId][WeatherIndex].innerRadiusMaybe, '
+                                 'OceanCrestTintConfigTable[CourseId][WeatherIndex].outerRadiusHalfMaybe);\n')],
+ 'course weather + rgba': [('        DEBUG_PRINT("crest tint %d %d %d %d\\n", '
+                            'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR,\n'
+                            '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintG,\n'
+                            '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintB,\n'
+                            '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA);\n',
+                            '        DEBUG_PRINT("course %d weather %d: crest tint %d %d %d %d\\n", CourseId, '
+                            'WeatherIndex, OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR,\n'
+                            '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintG,\n'
+                            '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintB,\n'
+                            '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA);\n')],
+ 'course + rgba': [('        DEBUG_PRINT("crest tint %d %d %d %d\\n", '
+                    'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR,\n'
+                    '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintG,\n'
+                    '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintB,\n'
+                    '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA);\n',
+                    '        DEBUG_PRINT("course %d: crest tint %d %d %d %d\\n", CourseId, '
+                    'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR,\n'
+                    '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintG,\n'
+                    '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintB,\n'
+                    '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA);\n')],
+ 'row ptr + rgba': [('        DEBUG_PRINT("crest tint %d %d %d %d\\n", '
+                     'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR,\n'
+                     '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintG,\n'
+                     '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintB,\n'
+                     '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA);\n',
+                     '        DEBUG_PRINT("course table %p: crest tint %d %d %d %d\\n", '
+                     'OceanCrestTintConfigTable[CourseId], OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR,\n'
+                     '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintG,\n'
+                     '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintB,\n'
+                     '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA);\n')],
+ 'row ptr print before': [('        DEBUG_PRINT("crest tint %d %d %d %d\\n", '
+                           'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR,\n'
+                           '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintG,\n'
+                           '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintB,\n'
+                           '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA);\n',
+                           '        DEBUG_PRINT("course tints %p\\n", OceanCrestTintConfigTable[CourseId]);\n'
+                           '        DEBUG_PRINT("crest tint %d %d %d %d\\n", '
+                           'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR,\n'
+                           '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintG,\n'
+                           '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintB,\n'
+                           '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA);\n')],
+ 'row0 + rgba': [('        DEBUG_PRINT("crest tint %d %d %d %d\\n", '
+                  'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR,\n'
+                  '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintG,\n'
+                  '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintB,\n'
+                  '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA);\n',
+                  '        DEBUG_PRINT("course %d: crest tint %d %d %d %d\\n", '
+                  'OceanCrestTintConfigTable[CourseId][0].tintR, '
+                  'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR,\n'
+                  '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintG,\n'
+                  '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintB,\n'
+                  '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA);\n')],
+ 'entry addr + rgba': [('        DEBUG_PRINT("crest tint %d %d %d %d\\n", '
+                        'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR,\n'
+                        '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintG,\n'
+                        '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintB,\n'
+                        '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA);\n',
+                        '        DEBUG_PRINT("%p: crest tint %d %d %d %d\\n", '
+                        '&OceanCrestTintConfigTable[CourseId][WeatherIndex], '
+                        'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR,\n'
+                        '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintG,\n'
+                        '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintB,\n'
+                        '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA);\n')],
+ 'row plus weather + rgba': [('        DEBUG_PRINT("crest tint %d %d %d %d\\n", '
+                              'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR,\n'
+                              '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintG,\n'
+                              '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintB,\n'
+                              '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA);\n',
+                              '        DEBUG_PRINT("%p: crest tint %d %d %d %d\\n", '
+                              'OceanCrestTintConfigTable[CourseId] + WeatherIndex, '
+                              'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR,\n'
+                              '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintG,\n'
+                              '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintB,\n'
+                              '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA);\n')],
+ 'sizeof-ish row index': [('        DEBUG_PRINT("crest tint %d %d %d %d\\n", '
+                           'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR,\n'
+                           '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintG,\n'
+                           '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintB,\n'
+                           '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA);\n',
+                           '        DEBUG_PRINT("%p: crest tint %d %d %d %d\\n", &OceanCrestTintConfigTable[CourseId], '
+                           'OceanCrestTintConfigTable[CourseId][WeatherIndex].tintR,\n'
+                           '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintG,\n'
+                           '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintB,\n'
+                           '                    OceanCrestTintConfigTable[CourseId][WeatherIndex].tintA);\n')]}
 
 TRIED = {'nopad': "2026-12-04: 173/96 against the source's 96/4; seeded from an earlier agent's scratch file",
  'zone_walk': "2026-12-04: 112/17 against the source's 91/1",
@@ -54,4 +186,18 @@ TRIED = {'nopad': "2026-12-04: 173/96 against the source's 96/4; seeded from an 
  'r8828_lt': "2026-12-04: 89/6 against the source's 91/1",
  'r8828_plus_first': "2026-12-04: 91/1 against the source's 91/1",
  'size_then_mask_swap_ops': "2026-12-05: 91/1 against the source's 91/1",
- 'chain': "2026-12-05: 77/2 against the source's 91/1; fakematch"}
+ 'chain': "2026-12-05: 77/2 against the source's 91/1; fakematch",
+ 'crest print none': "2026-12-06: 91/1 against the source's 80/1",
+ 'crest print via tint': "2026-12-06: 91/1 against the source's 80/1",
+ 'crest print tbl minAmp': "2026-12-06: 82/1 against the source's 80/1",
+ 'crest print tbl tintA': "2026-12-06: 82/1 against the source's 80/1",
+ 'crest print tbl gba': "2026-12-06: 82/1 against the source's 80/1",
+ 'crest print tbl rgba radii': "2026-12-06: 80/1 against the source's 80/1",
+ 'course weather + rgba': "2026-12-06: 80/1 against the source's 80/1",
+ 'course + rgba': "2026-12-06: 80/1 against the source's 80/1",
+ 'row ptr + rgba': "2026-12-06: 74/1 against the source's 80/1; fakematch",
+ 'row ptr print before': "2026-12-06: 74/1 against the source's 80/1; fakematch",
+ 'row0 + rgba': "2026-12-06: 74/1 against the source's 80/1; fakematch",
+ 'entry addr + rgba': "2026-12-06: 80/1 against the source's 80/1",
+ 'row plus weather + rgba': "2026-12-06: 80/1 against the source's 80/1",
+ 'sizeof-ish row index': "2026-12-06: 74/1 against the source's 80/1; fakematch"}
