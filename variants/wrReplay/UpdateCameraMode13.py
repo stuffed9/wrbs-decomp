@@ -329,7 +329,86 @@ VARIANTS = {'swap prev cur': [('        GetCubicBezier(CurrentShots[PlayerWindow
                      ('    GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
                       '&CurrentShots[PlayerWindowToRender].pos, s);\n',
                       '    GetCubicBezierU(CurrentShots[PlayerWindowToRender].ctrlPoints, '
-                      '&CurrentShots[PlayerWindowToRender].pos, s, u);\n')]}
+                      '&CurrentShots[PlayerWindowToRender].pos, s, u);\n')],
+ 'kill store via cast before cur': [('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, '
+                                     's);\n',
+                                     '        *(s32*)&CurrentShots[PlayerWindowToRender].lookAt.x = 0;\n'
+                                     '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, '
+                                     's);\n')],
+ 'kill call before cur': [('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n',
+                           '        PSMTXIdentity(CurViewMtx);\n'
+                           '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n')],
+ 'kill store via cast before branch': [('    if (t >= 1.0f) {\n',
+                                        '    *(s32*)&CurrentShots[PlayerWindowToRender].lookAt.x = 0;\n'
+                                        '    if (t >= 1.0f) {\n')],
+ 'kill reassign u before cur': [('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n',
+                                 '        u = 1.0f - s;\n'
+                                 '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n')],
+ 'kill reassign s before cur': [('        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n',
+                                 '        s = s;\n'
+                                 '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, &cur, s);\n')],
+ 'next ternary': [('        next = t + 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+                   '        if (next > 1.0f) {\n'
+                   '            next = 1.0f;\n'
+                   '        }\n'
+                   '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                   '&CurrentShots[PlayerWindowToRender].lookAt, CosSmoothstep(next));\n',
+                   '        next = t + 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+                   '        next = next > 1.0f ? 1.0f : next;\n'
+                   '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                   '&CurrentShots[PlayerWindowToRender].lookAt, CosSmoothstep(next));\n')],
+ 'next ternary inline': [('        next = t + 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+                          '        if (next > 1.0f) {\n'
+                          '            next = 1.0f;\n'
+                          '        }\n'
+                          '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                          '&CurrentShots[PlayerWindowToRender].lookAt, CosSmoothstep(next));\n',
+                          '        next = t + 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0) > '
+                          '1.0f ? 1.0f : t + 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+                          '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                          '&CurrentShots[PlayerWindowToRender].lookAt, CosSmoothstep(next));\n')],
+ 'next block local': [('        next = t + 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+                       '        if (next > 1.0f) {\n'
+                       '            next = 1.0f;\n'
+                       '        }\n'
+                       '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                       '&CurrentShots[PlayerWindowToRender].lookAt, CosSmoothstep(next));\n',
+                       '        f32 next = t + 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+                       '        if (next > 1.0f) {\n'
+                       '            next = 1.0f;\n'
+                       '        }\n'
+                       '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                       '&CurrentShots[PlayerWindowToRender].lookAt, CosSmoothstep(next));\n'),
+                      ('    f32 next;\n', '')],
+ 'next if else': [('        next = t + 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+                   '        if (next > 1.0f) {\n'
+                   '            next = 1.0f;\n'
+                   '        }\n'
+                   '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                   '&CurrentShots[PlayerWindowToRender].lookAt, CosSmoothstep(next));\n',
+                   '        if (t + 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0) > 1.0f) {\n'
+                   '            next = 1.0f;\n'
+                   '        } else {\n'
+                   '            next = t + 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+                   '        }\n'
+                   '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                   '&CurrentShots[PlayerWindowToRender].lookAt, CosSmoothstep(next));\n')],
+ 'next decl first': [('    f32 next;\n', ''), ('    Vec up = {', '    f32 next;\n    Vec up = {')],
+ 'next decl after t': [('    f32 next;\n', ''), ('    f32 t;\n', '    f32 t;\n    f32 next;\n')],
+ 'next decl last': [('    f32 next;\n', ''), ('    f32 waveY;\n', '    f32 waveY;\n    f32 next;\n')],
+ 'next in s?': [('        next = t + 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+                 '        if (next > 1.0f) {\n'
+                 '            next = 1.0f;\n'
+                 '        }\n'
+                 '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                 '&CurrentShots[PlayerWindowToRender].lookAt, CosSmoothstep(next));\n',
+                 '        next = t + 1.0f / (30.0f * CurrentShots[PlayerWindowToRender].segDurationSecs0);\n'
+                 '        if (next > 1.0f) {\n'
+                 '            next = 1.0f;\n'
+                 '        }\n'
+                 '        next = CosSmoothstep(next);\n'
+                 '        GetCubicBezier(CurrentShots[PlayerWindowToRender].ctrlPoints, '
+                 '&CurrentShots[PlayerWindowToRender].lookAt, CosSmoothstep(next));\n')]}
 
 TRIED = {'swap prev cur': "2026-12-04: 221/96 against the source's 183/44; seeded from an earlier agent's scratch file",
  'cur CosSmoothstep(t)': "2026-12-04: 231/138 against the source's 183/44; seeded from an earlier agent's scratch file",
@@ -366,4 +445,17 @@ TRIED = {'swap prev cur': "2026-12-04: 221/96 against the source's 183/44; seede
  'inline weights': "2026-12-05: 204/66 against the source's 183/44",
  'b order 3210': "2026-12-05: 239/48 against the source's 183/44",
  'helper allu cur': "2026-12-05: 148/35 against the source's 183/44; fakematch",
- 'helper allu pos': "2026-12-05: 148/35 against the source's 183/44; fakematch"}
+ 'helper allu pos': "2026-12-05: 148/35 against the source's 183/44; fakematch",
+ 'kill store via cast before cur': "2026-12-06: 225/102 against the source's 183/44; fakematch",
+ 'kill call before cur': "2026-12-06: 230/97 against the source's 183/44; fakematch",
+ 'kill store via cast before branch': "2026-12-06: 195/65 against the source's 183/44; fakematch",
+ 'kill reassign u before cur': "2026-12-06: 183/44 against the source's 183/44; fakematch",
+ 'kill reassign s before cur': "2026-12-06: 170/57 against the source's 183/44; fakematch",
+ 'next ternary': "2026-12-06: 204/50 against the source's 183/44",
+ 'next ternary inline': "2026-12-06: 191/51 against the source's 183/44",
+ 'next block local': "2026-12-06: 183/44 against the source's 183/44",
+ 'next if else': "2026-12-06: 189/50 against the source's 183/44",
+ 'next decl first': "2026-12-06: 183/44 against the source's 183/44",
+ 'next decl after t': "2026-12-06: 183/44 against the source's 183/44",
+ 'next decl last': "2026-12-06: 183/44 against the source's 183/44",
+ 'next in s?': "2026-12-06: 191/45 against the source's 183/44"}

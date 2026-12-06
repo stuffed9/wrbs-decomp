@@ -1675,8 +1675,14 @@ void UpdateCameraMode12(void) {
 // written out with u (u*u*u, 3*s*u*u...), as statements or as a helper; GetCubicBezier with a local u in every
 // weight (125 here, breaks mode 1); 1.0f - u as the argument; u assigned after the pos call or the branch;
 // GC/1.0, 1.1 and 1.2.5n give the same 183.
+// Not a kill between the two evaluations: the weights read only s and the temp of 1.0f - s, register locals that a
+// call or a store through a pointer never kills (only an assignment to them does), and u*u (reused) and u*(u*u)
+// (not) depend on the same ones, so no kill can split them. Measured: a cast-pointer store or a call before cur, or
+// u = 1.0f - s again there, leave the weight CSE as it is (in the ledger).
 // next: the original computes it straight into f1, a later web of a variable used earlier: `waveY = t + ...` for
 // next matches on top of the helper (180 alone), but would need a generic name for waveY (t itself: 184).
+// Mode16's same next code matches only because Mode16 spills: the copy from the temp merges in its second colouring
+// round. With the helper, a block-local next, other declaration orders, a ternary or if/else clamp: no better.
 // TODO: t is clamped to at most 1 - 1 / (30 * segDurationSecs0), so the t >= 1.0f branch can only run with a
 // negative segDurationSecs0 (Mode16 tests s > 0.999999f instead): a possible game bug.
 void UpdateCameraMode13(void) {

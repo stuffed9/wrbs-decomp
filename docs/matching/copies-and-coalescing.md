@@ -23,6 +23,8 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
   So a call inside the expression blocks it: put the call in its own statement.
   Seen here: `speed = 30.0f * VECMag(&v) / 36.0f; period = zone->periodNumeratorMaybe / (0.01f + speed); if (period < lo) ... else if (period > hi) ...` gave the copy, where the call inside the division computed straight into `period` (UpdateWaveZones); the speed statement also put the constant `30.0f` before `0.01f` in `.sdata2`, as in the original.
   The second such clamp needed its own variable (`target`): in a later live range of `period` the copy coalesced.
+  A function that spills keeps no such copy into an argument register: each later colouring round coalesces again, and by then the local has merged with `f1`, so the temp merges too.
+  Seen here: `next = t + ...; if (next > 1.0f) next = 1.0f; ... CosSmoothstep(next)` computes straight into `f1` in UpdateCameraMode16, which spills, and keeps `fmr f1, f0` in UpdateCameraMode13, which doesn't (the same IR in both).
   The other way round, to remove the copy, put the value in a later web of a variable used earlier in the function: the copy into a temp coalesces, and a scratch variable like `t` or `dist` reads naturally (CollideProbeWithBreakableSpheres, CheckCollisionWithBreakables, in regalloc-case-log-3.md).
   A parameter that is assigned before any read is still in its first web: its incoming value makes no web of its own, and a dead assignment before the real one doesn't make one either.
   When no earlier variable fits the value's role, an inline helper's parameter is a temp too: the copy into it coalesces with the load, and copies out of it coalesce with other temps.
