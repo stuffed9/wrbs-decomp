@@ -647,8 +647,10 @@ void BendLegForLeanMaybe(JetSki* jetSki, BoneFrame* root, BoneFrame* mid, BoneFr
 // so the original's lean is coloured like a local numbered between moveX and moveZ; but a plain copy of a
 // parameter is a fakematch, and a cast from another type would add an instruction (frsp for a double).
 // Replaying lean kept to a third simplify pass with moveZ numbered below lenSqB leaves 6 of 9 float registers.
-// Same cause as loadBinScene and LoadSndFileAsync, whose parameters also need a body variable (only a copy
-// gives one, kept as a marked fakematch in LoadSndFileAsync; docs/matching/regalloc-parameters.md). GC/1.0 and 1.1 compile it the same.
+// LoadSndFileAsync's parameter also needs a body variable (only a copy gives one, kept there as a marked
+// fakematch; docs/matching/regalloc-parameters.md). loadBinScene's lead, a parameter written by an inline that the
+// function is split into, doesn't fit here: nothing writes lean, and an inline's copy of its parameter is an @
+// object numbered after every named local, not between moveX and moveZ. GC/1.0 and 1.1 compile it the same.
 // rewrite_search.py finds nothing (2000 rewrites).
 // A `DEBUG_PRINT("move z %d\n", (int)moveZ);` after the second moveZ, with lenSqB declared before lenSqA and
 // moveZ, moveY, moveX in that order, gives 39 wrong lines and gives lean and moveZ their registers without the

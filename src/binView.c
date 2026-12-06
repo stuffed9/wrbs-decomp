@@ -54,6 +54,14 @@ void SetFogTypeOnly(GXFogType type) {
 // pointer's `li` is then not shared with the counter's (only a later web's `li` is). So the original's size is an
 // @ object made before i's later web: a later web of size would be (size is used first), but the parameter's
 // value reaches the return when filename is NULL, so it is one web. The copy is a fakematch (variants ledger).
+// Lead: the first two messages say "BinViewLoad" and the others "loadBinScene", so this may be BinViewLoad (the
+// checks) returning a static inline loadBinScene (the rest), which writes its parameter size and so gives it an @
+// object (the symbol renamed in symbols.txt and the header). It gives size, filename, scene and the string
+// base the original's registers, but the inline's result temp coalesces with size, so the DVD error returns write
+// size's register instead of r3 (95 wrong lines, with PAD_STACK(8) in BinViewLoad and a fresh counter j for the
+// second loop; with that coalesce reversed by mwcc_whatif, 22, 7 with registers masked: the second loop's j and
+// pointer swapped, the first loop's volatile registers, and fileInfo 4 bytes lower). No spelling found that keeps
+// the result temp apart: assigning the call to size, a u32 or int inline, GC/1.0 and 1.1 all give the same 95.
 s32 loadBinScene(char* filename, Scene* scene, s32 size) {
     DVDFileInfo fileInfo;
     s32 length;
