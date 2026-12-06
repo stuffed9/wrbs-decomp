@@ -467,6 +467,14 @@ static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) 
 // or its header lives beside one more value. Not found: the header passed directly (21), an s8/char/u8/s16 helper
 // header param (24 at best), a data byte local of s8/int/u8/s16 before or after the right header (10 at best),
 // prints at other places, print_probe (nothing lower).
+// 2026-12-06: on the 52 variant (a print of (u8)frame[1] before `header = frame[1]`), the replay needs only
+// `degree r47 +1` (header's later web, from 58 degree edits reduced one at a time) and the right load numbered
+// after the data byte's extsb. A dead read of header gives the degree: `DEBUG_PRINT("right %02x %d\n",
+// (u8)frame[1], header >> 4);` after `header = frame[1]` (alone, without the 52 variant's print) gets every saved
+// register, and leaves the same 5 as the r0/r3 swap of the two loads, since the right load is then an IR CSE temp,
+// numbered before the codegen temps; (u8)header, header * 2, / 16, % 16 or / 2 do the same. Not found for the
+// numbering: the header passed directly (21; with a print of frame[1] >> 4 before it 10), the inline's parameters
+// in the order (hist, nibble, header, volume) (5 or 21), a print inside AdpDecodeNibble (10).
 // Decodes size bytes (32-byte frames of 28 stereo sample pairs) and returns the number of samples
 int AdpDecodeStereo(AdpHistory* hist, u8* src, int size, s16* outL, s16* outR, u8 volume) {
     int off;

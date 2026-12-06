@@ -985,7 +985,180 @@ VARIANTS = {'u8 frame, (s8) casts': [('    s8* frame;\n', '    u8* frame;\n'),
                                        '            DEBUG_PRINT("header %02x\\n", (u8)frame[1]);\n'
                                        '            data = frame[i + 4];\n'),
                                       ('AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
-                                       'AdpDecodeNibble(&hist[1], header, data >> 4, volume);\n')]}
+                                       'AdpDecodeNibble(&hist[1], header, data >> 4, volume);\n')],
+ 'sep + h/2': [('            header = frame[1];\n',
+                '            DEBUG_PRINT("right %02x\\n", (u8)frame[1]);\n'
+                '            header = frame[1];\n'
+                '            DEBUG_PRINT("%d\\n", header / 2);\n')],
+ 'h/2 only': [('            header = frame[1];\n',
+               '            header = frame[1];\n            DEBUG_PRINT("%d\\n", header / 2);\n')],
+ 'sep + h': [('            header = frame[1];\n',
+              '            DEBUG_PRINT("right %02x\\n", (u8)frame[1]);\n'
+              '            header = frame[1];\n'
+              '            DEBUG_PRINT("%d\\n", header);\n')],
+ 'h only': [('            header = frame[1];\n',
+             '            header = frame[1];\n            DEBUG_PRINT("%d\\n", header);\n')],
+ 'direct + f/2 after': [('            header = frame[1];\n'
+                         '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                         '            outR[count] = AdpDecodeNibble(&hist[1], frame[1], frame[i + 4] >> 4, volume);\n'
+                         '            DEBUG_PRINT("%d\\n", (s32)frame[1] / 2);\n')],
+ 'direct + f/2 before': [('            header = frame[1];\n'
+                          '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                          '            DEBUG_PRINT("%d\\n", (s32)frame[1] / 2);\n'
+                          '            outR[count] = AdpDecodeNibble(&hist[1], frame[1], frame[i + 4] >> 4, '
+                          'volume);\n')],
+ 'direct + pr before': [('            header = frame[1];\n'
+                         '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                         '            DEBUG_PRINT("right %02x\\n", (u8)frame[1]);\n'
+                         '            outR[count] = AdpDecodeNibble(&hist[1], frame[1], frame[i + 4] >> 4, '
+                         'volume);\n')],
+ 'direct + pr before + f/2 after': [('            header = frame[1];\n'
+                                     '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, '
+                                     'volume);\n',
+                                     '            DEBUG_PRINT("right %02x\\n", (u8)frame[1]);\n'
+                                     '            outR[count] = AdpDecodeNibble(&hist[1], frame[1], frame[i + 4] >> 4, '
+                                     'volume);\n'
+                                     '            DEBUG_PRINT("%d\\n", (s32)frame[1] / 2);\n')],
+ 'direct + h/2 before': [('            header = frame[1];\n'
+                          '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                          '            DEBUG_PRINT("%d\\n", header / 2);\n'
+                          '            outR[count] = AdpDecodeNibble(&hist[1], frame[1], frame[i + 4] >> 4, '
+                          'volume);\n')],
+ 'direct + h/2 after': [('            header = frame[1];\n'
+                         '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                         '            outR[count] = AdpDecodeNibble(&hist[1], frame[1], frame[i + 4] >> 4, volume);\n'
+                         '            DEBUG_PRINT("%d\\n", header / 2);\n')],
+ 'header=f1 after call + h/2': [('            header = frame[1];\n'
+                                 '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, '
+                                 'volume);\n',
+                                 '            outR[count] = AdpDecodeNibble(&hist[1], frame[1], frame[i + 4] >> 4, '
+                                 'volume);\n'
+                                 '            header = frame[1];\n'
+                                 '            DEBUG_PRINT("%d\\n", header / 2);\n')],
+ 'top pred,shift': [('    s16 clamped;\n\n', '    s16 clamped;\n\n    DEBUG_PRINT("%d\\n", pred, shift);\n')],
+ 'afterB pred,shift': [('    nibble = (s16)(nibble << 12) >> shift;\n',
+                        '    nibble = (s16)(nibble << 12) >> shift;\n    DEBUG_PRINT("%d\\n", pred, shift);\n')],
+ 'afterC pred,shift': [('    sample = (nibble << 6) + sample;\n',
+                        '    sample = (nibble << 6) + sample;\n    DEBUG_PRINT("%d\\n", pred, shift);\n')],
+ 'beforeD pred,shift': [('    hist->h2 = hist->h1;\n',
+                         '    DEBUG_PRINT("%d\\n", pred, shift);\n    hist->h2 = hist->h1;\n')],
+ 'top shift,pred': [('    s16 clamped;\n\n', '    s16 clamped;\n\n    DEBUG_PRINT("%d\\n", shift, pred);\n')],
+ 'afterB shift,pred': [('    nibble = (s16)(nibble << 12) >> shift;\n',
+                        '    nibble = (s16)(nibble << 12) >> shift;\n    DEBUG_PRINT("%d\\n", shift, pred);\n')],
+ 'afterC shift,pred': [('    sample = (nibble << 6) + sample;\n',
+                        '    sample = (nibble << 6) + sample;\n    DEBUG_PRINT("%d\\n", shift, pred);\n')],
+ 'beforeD shift,pred': [('    hist->h2 = hist->h1;\n',
+                         '    DEBUG_PRINT("%d\\n", shift, pred);\n    hist->h2 = hist->h1;\n')],
+ 'top header': [('    s16 clamped;\n\n', '    s16 clamped;\n\n    DEBUG_PRINT("%d\\n", header);\n')],
+ 'afterB header': [('    nibble = (s16)(nibble << 12) >> shift;\n',
+                    '    nibble = (s16)(nibble << 12) >> shift;\n    DEBUG_PRINT("%d\\n", header);\n')],
+ 'afterC header': [('    sample = (nibble << 6) + sample;\n',
+                    '    sample = (nibble << 6) + sample;\n    DEBUG_PRINT("%d\\n", header);\n')],
+ 'beforeD header': [('    hist->h2 = hist->h1;\n', '    DEBUG_PRINT("%d\\n", header);\n    hist->h2 = hist->h1;\n')],
+ 'top h>>4': [('    s16 clamped;\n\n', '    s16 clamped;\n\n    DEBUG_PRINT("%d\\n", header >> 4);\n')],
+ 'afterB h>>4': [('    nibble = (s16)(nibble << 12) >> shift;\n',
+                  '    nibble = (s16)(nibble << 12) >> shift;\n    DEBUG_PRINT("%d\\n", header >> 4);\n')],
+ 'afterC h>>4': [('    sample = (nibble << 6) + sample;\n',
+                  '    sample = (nibble << 6) + sample;\n    DEBUG_PRINT("%d\\n", header >> 4);\n')],
+ 'beforeD h>>4': [('    hist->h2 = hist->h1;\n', '    DEBUG_PRINT("%d\\n", header >> 4);\n    hist->h2 = hist->h1;\n')],
+ 'top (u8)h': [('    s16 clamped;\n\n', '    s16 clamped;\n\n    DEBUG_PRINT("%d\\n", (u8)header);\n')],
+ 'afterB (u8)h': [('    nibble = (s16)(nibble << 12) >> shift;\n',
+                   '    nibble = (s16)(nibble << 12) >> shift;\n    DEBUG_PRINT("%d\\n", (u8)header);\n')],
+ 'afterC (u8)h': [('    sample = (nibble << 6) + sample;\n',
+                   '    sample = (nibble << 6) + sample;\n    DEBUG_PRINT("%d\\n", (u8)header);\n')],
+ 'beforeD (u8)h': [('    hist->h2 = hist->h1;\n', '    DEBUG_PRINT("%d\\n", (u8)header);\n    hist->h2 = hist->h1;\n')],
+ 'top pred': [('    s16 clamped;\n\n', '    s16 clamped;\n\n    DEBUG_PRINT("%d\\n", pred);\n')],
+ 'afterB pred': [('    nibble = (s16)(nibble << 12) >> shift;\n',
+                  '    nibble = (s16)(nibble << 12) >> shift;\n    DEBUG_PRINT("%d\\n", pred);\n')],
+ 'afterC pred': [('    sample = (nibble << 6) + sample;\n',
+                  '    sample = (nibble << 6) + sample;\n    DEBUG_PRINT("%d\\n", pred);\n')],
+ 'beforeD pred': [('    hist->h2 = hist->h1;\n', '    DEBUG_PRINT("%d\\n", pred);\n    hist->h2 = hist->h1;\n')],
+ 'top shift': [('    s16 clamped;\n\n', '    s16 clamped;\n\n    DEBUG_PRINT("%d\\n", shift);\n')],
+ 'afterB shift': [('    nibble = (s16)(nibble << 12) >> shift;\n',
+                   '    nibble = (s16)(nibble << 12) >> shift;\n    DEBUG_PRINT("%d\\n", shift);\n')],
+ 'afterC shift': [('    sample = (nibble << 6) + sample;\n',
+                   '    sample = (nibble << 6) + sample;\n    DEBUG_PRINT("%d\\n", shift);\n')],
+ 'beforeD shift': [('    hist->h2 = hist->h1;\n', '    DEBUG_PRINT("%d\\n", shift);\n    hist->h2 = hist->h1;\n')],
+ 'top h,nib': [('    s16 clamped;\n\n', '    s16 clamped;\n\n    DEBUG_PRINT("%d\\n", header, nibble);\n')],
+ 'afterB h,nib': [('    nibble = (s16)(nibble << 12) >> shift;\n',
+                   '    nibble = (s16)(nibble << 12) >> shift;\n    DEBUG_PRINT("%d\\n", header, nibble);\n')],
+ 'afterC h,nib': [('    sample = (nibble << 6) + sample;\n',
+                   '    sample = (nibble << 6) + sample;\n    DEBUG_PRINT("%d\\n", header, nibble);\n')],
+ 'beforeD h,nib': [('    hist->h2 = hist->h1;\n',
+                    '    DEBUG_PRINT("%d\\n", header, nibble);\n    hist->h2 = hist->h1;\n')],
+ 'top nib': [('    s16 clamped;\n\n', '    s16 clamped;\n\n    DEBUG_PRINT("%d\\n", nibble);\n')],
+ 'afterB nib': [('    nibble = (s16)(nibble << 12) >> shift;\n',
+                 '    nibble = (s16)(nibble << 12) >> shift;\n    DEBUG_PRINT("%d\\n", nibble);\n')],
+ 'afterC nib': [('    sample = (nibble << 6) + sample;\n',
+                 '    sample = (nibble << 6) + sample;\n    DEBUG_PRINT("%d\\n", nibble);\n')],
+ 'beforeD nib': [('    hist->h2 = hist->h1;\n', '    DEBUG_PRINT("%d\\n", nibble);\n    hist->h2 = hist->h1;\n')],
+ 'top sample': [('    s16 clamped;\n\n', '    s16 clamped;\n\n    DEBUG_PRINT("%d\\n", sample);\n')],
+ 'afterB sample': [('    nibble = (s16)(nibble << 12) >> shift;\n',
+                    '    nibble = (s16)(nibble << 12) >> shift;\n    DEBUG_PRINT("%d\\n", sample);\n')],
+ 'afterC sample': [('    sample = (nibble << 6) + sample;\n',
+                    '    sample = (nibble << 6) + sample;\n    DEBUG_PRINT("%d\\n", sample);\n')],
+ 'beforeD sample': [('    hist->h2 = hist->h1;\n', '    DEBUG_PRINT("%d\\n", sample);\n    hist->h2 = hist->h1;\n')],
+ 'top h1,h2': [('    s16 clamped;\n\n', '    s16 clamped;\n\n    DEBUG_PRINT("%d\\n", hist->h1, hist->h2);\n')],
+ 'afterB h1,h2': [('    nibble = (s16)(nibble << 12) >> shift;\n',
+                   '    nibble = (s16)(nibble << 12) >> shift;\n    DEBUG_PRINT("%d\\n", hist->h1, hist->h2);\n')],
+ 'afterC h1,h2': [('    sample = (nibble << 6) + sample;\n',
+                   '    sample = (nibble << 6) + sample;\n    DEBUG_PRINT("%d\\n", hist->h1, hist->h2);\n')],
+ 'beforeD h1,h2': [('    hist->h2 = hist->h1;\n',
+                    '    DEBUG_PRINT("%d\\n", hist->h1, hist->h2);\n    hist->h2 = hist->h1;\n')],
+ 'swap local': [('static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) {',
+                 'static s16 AdpDecodeNibble(AdpHistory* hist, s16 nibble, int header, u8 volume) {'),
+                ('AdpDecodeNibble(&hist[0], header, frame[i + 4] & 0xF, volume)',
+                 'AdpDecodeNibble(&hist[0], frame[i + 4] & 0xF, header, volume)'),
+                ('            header = frame[1];\n'
+                 '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                 '            header = frame[1];\n'
+                 '            outR[count] = AdpDecodeNibble(&hist[1], frame[i + 4] >> 4, header, volume);\n')],
+ 'swap direct': [('static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) {',
+                  'static s16 AdpDecodeNibble(AdpHistory* hist, s16 nibble, int header, u8 volume) {'),
+                 ('AdpDecodeNibble(&hist[0], header, frame[i + 4] & 0xF, volume)',
+                  'AdpDecodeNibble(&hist[0], frame[i + 4] & 0xF, header, volume)'),
+                 ('            header = frame[1];\n'
+                  '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                  '            outR[count] = AdpDecodeNibble(&hist[1], frame[i + 4] >> 4, frame[1], volume);\n')],
+ 'swap local + pr': [('static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) {',
+                      'static s16 AdpDecodeNibble(AdpHistory* hist, s16 nibble, int header, u8 volume) {'),
+                     ('AdpDecodeNibble(&hist[0], header, frame[i + 4] & 0xF, volume)',
+                      'AdpDecodeNibble(&hist[0], frame[i + 4] & 0xF, header, volume)'),
+                     ('            header = frame[1];\n'
+                      '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                      '            header = frame[1];\n'
+                      '            DEBUG_PRINT("right %02x %d\\n", (u8)frame[1], header >> 4);\n'
+                      '            outR[count] = AdpDecodeNibble(&hist[1], frame[i + 4] >> 4, header, volume);\n')],
+ 'swap direct + prf before': [('static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) {',
+                               'static s16 AdpDecodeNibble(AdpHistory* hist, s16 nibble, int header, u8 volume) {'),
+                              ('AdpDecodeNibble(&hist[0], header, frame[i + 4] & 0xF, volume)',
+                               'AdpDecodeNibble(&hist[0], frame[i + 4] & 0xF, header, volume)'),
+                              ('            header = frame[1];\n'
+                               '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, '
+                               'volume);\n',
+                               '            DEBUG_PRINT("right %02x %d\\n", (u8)frame[1], frame[1] >> 4);\n'
+                               '            outR[count] = AdpDecodeNibble(&hist[1], frame[i + 4] >> 4, frame[1], '
+                               'volume);\n')],
+ 'swap direct + prf after': [('static s16 AdpDecodeNibble(AdpHistory* hist, int header, s16 nibble, u8 volume) {',
+                              'static s16 AdpDecodeNibble(AdpHistory* hist, s16 nibble, int header, u8 volume) {'),
+                             ('AdpDecodeNibble(&hist[0], header, frame[i + 4] & 0xF, volume)',
+                              'AdpDecodeNibble(&hist[0], frame[i + 4] & 0xF, header, volume)'),
+                             ('            header = frame[1];\n'
+                              '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, '
+                              'volume);\n',
+                              '            outR[count] = AdpDecodeNibble(&hist[1], frame[i + 4] >> 4, frame[1], '
+                              'volume);\n'
+                              '            DEBUG_PRINT("right %02x %d\\n", (u8)frame[1], frame[1] >> 4);\n')],
+ 'direct + prf before': [('            header = frame[1];\n'
+                          '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                          '            DEBUG_PRINT("right %02x %d\\n", (u8)frame[1], frame[1] >> 4);\n'
+                          '            outR[count] = AdpDecodeNibble(&hist[1], frame[1], frame[i + 4] >> 4, '
+                          'volume);\n')],
+ 'local + pr': [('            header = frame[1];\n'
+                 '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n',
+                 '            header = frame[1];\n'
+                 '            DEBUG_PRINT("right %02x %d\\n", (u8)frame[1], header >> 4);\n'
+                 '            outR[count] = AdpDecodeNibble(&hist[1], header, frame[i + 4] >> 4, volume);\n')]}
 
 TRIED = {'u8 frame, (s8) casts': "2026-12-04: 7/0 against the source's 7/0; seeded from an earlier agent's scratch file",
  '(s8) casts': "2026-12-04: 7/0 against the source's 7/0; seeded from an earlier agent's scratch file",
@@ -1163,4 +1336,66 @@ TRIED = {'u8 frame, (s8) casts': "2026-12-04: 7/0 against the source's 7/0; seed
  'data s16 right after hdr': "2026-12-06: 10/5 against the source's 5/0",
  'data s16 both +printR': "2026-12-06: 58/24 against the source's 5/0",
  'data s16 right before hdr +printR': "2026-12-06: 57/5 against the source's 5/0",
- 'data s16 right after hdr +printR': "2026-12-06: 57/5 against the source's 5/0"}
+ 'data s16 right after hdr +printR': "2026-12-06: 57/5 against the source's 5/0",
+ 'sep + h/2': "2026-12-06: 5/0 against the source's 5/0",
+ 'h/2 only': "2026-12-06: 23/0 against the source's 5/0",
+ 'sep + h': "2026-12-06: 57/5 against the source's 5/0",
+ 'h only': "2026-12-06: 10/5 against the source's 5/0",
+ 'direct + f/2 after': "2026-12-06: 24/2 against the source's 5/0",
+ 'direct + f/2 before': "2026-12-06: 21/0 against the source's 5/0",
+ 'direct + pr before': "2026-12-06: 54/0 against the source's 5/0",
+ 'direct + pr before + f/2 after': "2026-12-06: 52/2 against the source's 5/0",
+ 'direct + h/2 before': "2026-12-06: 21/0 against the source's 5/0",
+ 'direct + h/2 after': "2026-12-06: 21/0 against the source's 5/0",
+ 'header=f1 after call + h/2': "2026-12-06: 24/2 against the source's 5/0",
+ 'top pred,shift': "2026-12-06: 77/36 against the source's 5/0",
+ 'afterB pred,shift': "2026-12-06: 77/36 against the source's 5/0",
+ 'afterC pred,shift': "2026-12-06: 77/36 against the source's 5/0",
+ 'beforeD pred,shift': "2026-12-06: 77/36 against the source's 5/0",
+ 'top shift,pred': "2026-12-06: 77/36 against the source's 5/0",
+ 'afterB shift,pred': "2026-12-06: 77/36 against the source's 5/0",
+ 'afterC shift,pred': "2026-12-06: 77/36 against the source's 5/0",
+ 'beforeD shift,pred': "2026-12-06: 77/36 against the source's 5/0",
+ 'top header': "2026-12-06: 10/5 against the source's 5/0",
+ 'afterB header': "2026-12-06: 10/5 against the source's 5/0",
+ 'afterC header': "2026-12-06: 10/5 against the source's 5/0",
+ 'beforeD header': "2026-12-06: 10/5 against the source's 5/0",
+ 'top h>>4': "2026-12-06: 10/5 against the source's 5/0",
+ 'afterB h>>4': "2026-12-06: 10/5 against the source's 5/0",
+ 'afterC h>>4': "2026-12-06: 10/5 against the source's 5/0",
+ 'beforeD h>>4': "2026-12-06: 10/5 against the source's 5/0",
+ 'top (u8)h': "2026-12-06: 10/5 against the source's 5/0",
+ 'afterB (u8)h': "2026-12-06: 10/5 against the source's 5/0",
+ 'afterC (u8)h': "2026-12-06: 10/5 against the source's 5/0",
+ 'beforeD (u8)h': "2026-12-06: 10/5 against the source's 5/0",
+ 'top pred': "2026-12-06: 65/25 against the source's 5/0",
+ 'afterB pred': "2026-12-06: 65/25 against the source's 5/0",
+ 'afterC pred': "2026-12-06: 65/25 against the source's 5/0",
+ 'beforeD pred': "2026-12-06: 65/25 against the source's 5/0",
+ 'top shift': "2026-12-06: 71/31 against the source's 5/0",
+ 'afterB shift': "2026-12-06: 71/31 against the source's 5/0",
+ 'afterC shift': "2026-12-06: 71/31 against the source's 5/0",
+ 'beforeD shift': "2026-12-06: 71/31 against the source's 5/0",
+ 'top h,nib': "2026-12-06: 41/22 against the source's 5/0",
+ 'afterB h,nib': "2026-12-06: 41/22 against the source's 5/0",
+ 'afterC h,nib': "2026-12-06: 41/22 against the source's 5/0",
+ 'beforeD h,nib': "2026-12-06: 41/22 against the source's 5/0",
+ 'top nib': "2026-12-06: 41/22 against the source's 5/0",
+ 'afterB nib': "2026-12-06: 41/22 against the source's 5/0",
+ 'afterC nib': "2026-12-06: 41/22 against the source's 5/0",
+ 'beforeD nib': "2026-12-06: 41/22 against the source's 5/0",
+ 'top sample': "2026-12-06: 69/9 against the source's 5/0",
+ 'afterB sample': "2026-12-06: 69/9 against the source's 5/0",
+ 'afterC sample': "2026-12-06: 69/9 against the source's 5/0",
+ 'beforeD sample': "2026-12-06: 69/9 against the source's 5/0",
+ 'top h1,h2': "2026-12-06: 10/5 against the source's 5/0",
+ 'afterB h1,h2': "2026-12-06: 10/5 against the source's 5/0",
+ 'afterC h1,h2': "2026-12-06: 10/5 against the source's 5/0",
+ 'beforeD h1,h2': "2026-12-06: 10/5 against the source's 5/0",
+ 'swap local': "2026-12-06: 5/0 against the source's 5/0",
+ 'swap direct': "2026-12-06: 21/0 against the source's 5/0",
+ 'swap local + pr': "2026-12-06: 5/0 against the source's 5/0",
+ 'swap direct + prf before': "2026-12-06: 10/5 against the source's 5/0",
+ 'swap direct + prf after': "2026-12-06: 24/2 against the source's 5/0",
+ 'direct + prf before': "2026-12-06: 10/5 against the source's 5/0",
+ 'local + pr': "2026-12-06: 5/0 against the source's 5/0"}
