@@ -6,14 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-58 functions: 0 open, 13 improved, 45 stuck, 0 data-blocked.
+58 functions: 0 open, 11 improved, 47 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| wrCamera | UpdateCameraInputAndTargets | 12 | struct | 12 | 0x650 | 7 | 2026-12-05 | improved |  | scheduling only: hoisted JetSkis address issued after PadStatus in the loop preheader; registers match |
-| waveBG | WaveBGDrawVariantA | 13 | regs |  | 0x1244 | 7 | 2026-12-05 | improved |  | registers only, 13 lines (r9/r10 swap); every instruction and slot matches |
-| wrRiderPose | BuildRegularPose | 244 | struct | 52 | 0x319C | 7 | 2026-12-03 | improved |  | frame right; colouring drives sched after bob call and hips, 52 masked |
-| wave | WavePatch_ComputeNormals | 65 | struct | 1 | 0x18C | 7 | 2026-12-05 | stuck |  | registers only; colouring graph differs (span pointer live beside verts), not numbering |
 | wrRaceLogic | AwardStuntTurboMaybe | 8 | struct | 1 | 0x7DC | 7 | 2026-12-05 | stuck |  | registers only, cancan mr; only anim = turboFramesLeft fakematch matches |
 | wrCollision | InitWallCollisionGrid | 2 | regs |  | 0x34 | 7 | 2026-12-05 | stuck | dead-carry-instruction | registers only (2): hidden r4 value is a dead srawi defining a local declared first/second (test local = fakematch) |
 | wrTutorial | ShowTutorialControlHints | 11 | struct | 2 | 0xFC | 7 | 2026-12-05 | stuck |  | registers plus lbzu: alpha exprprop'd, no type or natural second read keeps it |
@@ -47,6 +43,7 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrRiderStuntPose | BuildStandingPose | 83 | struct | 33 | 0x86C | 8 | 2026-12-06 | improved |  | registers only: pelvis-block FPRs (graph differs); 4 GPR CSE temps (83) |
 | wrRaceLogic | UpdatePlayerRaceProgress | 350 | struct | 39 | 0x1700 | 8 | 2026-12-06 | improved |  | registers (saved permuted) + frame 0x50 short; structure nearly done (350, 39) |
 | waveDraw | WavePatch_ComputeRefractionTexCoordsAndTangents | 79 | struct | 57 | 0x9DC | 8 | 2026-12-05 | improved |  | setup after sinf scheduled differently (viewport width load critical); 7 sched picks left (79, 57 masked) |
+| wave | WavePatch_ComputeNormals | 63 | regs |  | 0x18C | 8 | 2026-12-06 | improved |  | registers only (63, 0 masked) with fabricated row inline; colouring order of SR pointers and col |
 | wave | WavePatchInit | 70 | regs |  | 0x948 | 8 | 2026-12-06 | improved |  | registers only; OSPanic message address coloured early (70, 0 regs-masked) |
 | waveDraw | AddWaterClipTevStages | 25 | struct | 1 | 0x1D4 | 8 | 2026-12-05 | stuck |  | registers only; (int)stage CSE temp must be created before the (u8)s one |
 | wrMainMenu | DrawCharacterSelect | 2 | regs |  | 0x4B4 | 8 | 2026-12-05 | stuck |  | registers only, 1 register (descriptor r5): colour computed before the descriptor store in the original |
@@ -59,8 +56,11 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrRiderStuntPose | BendLegForLeanMaybe | 5 | regs |  | 0x2A0 | 8 | 2026-12-05 | stuck |  | registers only: the CSE temps of dx and e.x swap f28/f31; k * dx for x alone matches (fakematch) |
 | wrEffects | UpdateJetSkiNozzleJet | 108 | struct | 6 | 0x8A0 | 8 | 2026-12-05 | stuck |  | volatile FPRs in widening, PAD_STACK(0x14); original loads p1.x, p0.x, p2.x |
 | wrAnimData | BuildHoldOnPose | 244 | struct | 10 | 0x2048 | 8 | 2026-12-05 | stuck |  | 244/10: fwd/lenSq fmr copies (first webs outside the coalesce window), upDir.z reload, anim r26 |
+| wrCamera | UpdateCameraInputAndTargets | 12 | struct | 12 | 0x650 | 8 | 2026-12-06 | stuck |  | scheduling only: JetSkis address hoisted after PadStatus; code motion visits blocks in dominator order, no body spelling fixes it |
+| waveBG | WaveBGDrawVariantA | 13 | regs |  | 0x1244 | 8 | 2026-12-06 | stuck |  | registers only, 13 lines (r9/r10 swap of a's dyA int vs mask byte); no order, decision or spelling found |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 28 | struct | 21 | 0xA3C | 8 | 2026-12-05 | stuck | day-table-fades | same preheader colouring as FadeIn; same first-pass pick gives 11/9 |
 | wrEffects | UpdateJetSkiSprayParticles | 61 | struct | 24 | 0x1D10 | 8 | 2026-12-05 | stuck |  | registers + preheader hoist order: original's speed / 10 waited for a later code motion pass |
+| wrRiderPose | BuildRegularPose | 244 | struct | 52 | 0x319C | 8 | 2026-12-06 | stuck |  | colouring: hips colour bases/offsets before hint1, sy*follow first in sched tie; 52 masked |
 | waveDraw | WavePatch_ComputeWaterReflectionTexCoords | 93 | struct | 71 | 0x4EC | 8 | 2026-12-05 | stuck |  | setup: window-index lha loses a height tie; loop float regs |
 | wrRiderStuntPose | BuildHandstandPose | 301 | struct | 71 | 0xFCC | 8 | 2026-12-05 | stuck |  | elbow-block scheduling and jetSki/handstand/animData/nextFrame regs; lead: &track->frames[frame] before jetSki's copy |
 | wave | UpdateJetSkiWake | 119 | regs |  | 0x1254 | 8 | 2026-12-05 | stuck |  | registers only (119, 0 regs-masked); no decl order or creation-order move |
