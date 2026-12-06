@@ -783,14 +783,6 @@ void ResultStateDraw(void) {
     GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
 }
 
-// TODO: 3 wrong lines, registers only: totalTimeMs is r5 in the original, r3 here.
-// The DEBUG_PRINT of the career points after the first setCardData fixed the rest (26 to 3); after the unlock line
-// instead it leaves the CourseId/WeatherIndex loads of that line in another order (6).
-// mwcc_explain: totalTimeMs's only neighbours are r0, r29 and r31, so in the original something else live beside it
-// took r3 and r4, and no declaration or creation order gives r5; mwcc_whatif and rewrite_search find nothing.
-// Tried with the print: a second print at every statement boundary (print_probe), other reads in the print, an
-// inner or u32 declaration (same code), reusing careerPoints, bestLap or i for totalTimeMs (same code or 14), a
-// ternary, and the ledger's spellings alone and in pairs.
 void RaceResultsScreenInit(void) {
     s32 i;
     s32 bestLap;
@@ -891,6 +883,7 @@ void RaceResultsScreenInit(void) {
         } else {
             totalTimeMs = RaceContexts[0].curTotalTimeMs;
         }
+        DEBUG_PRINT("time %d.%03d\n", totalTimeMs / 1000, totalTimeMs % 1000);
         PasswordTotalTimeMs += totalTimeMs;
     } else if (RaceContexts[0].retireStatus) {
         PasswordTotalTimeMs = 0;

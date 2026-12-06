@@ -1026,7 +1026,125 @@ VARIANTS = {'expand3': [('        ChampionshipCareerPoints[3] += careerPoints;\n
                   '            PasswordTotalTimeMs += 300000;\n'
                   '        } else {\n'
                   '            PasswordTotalTimeMs += RaceContexts[0].curTotalTimeMs;\n'
-                  '        }\n')]}
+                  '        }\n')],
+ 'neg_if': [('        PasswordScore += points;\n'
+             '        if (RaceContexts[0].retireStatus) {\n'
+             '            totalTimeMs = 300000;\n'
+             '        } else {\n'
+             '            totalTimeMs = RaceContexts[0].curTotalTimeMs;\n'
+             '        }\n'
+             '        PasswordTotalTimeMs += totalTimeMs;\n',
+             '        PasswordScore += points;\n'
+             '        if (!RaceContexts[0].retireStatus) {\n'
+             '            totalTimeMs = RaceContexts[0].curTotalTimeMs;\n'
+             '        } else {\n'
+             '            totalTimeMs = 300000;\n'
+             '        }\n'
+             '        PasswordTotalTimeMs += totalTimeMs;\n')],
+ 'init_then_if': [('        PasswordScore += points;\n'
+                   '        if (RaceContexts[0].retireStatus) {\n'
+                   '            totalTimeMs = 300000;\n'
+                   '        } else {\n'
+                   '            totalTimeMs = RaceContexts[0].curTotalTimeMs;\n'
+                   '        }\n'
+                   '        PasswordTotalTimeMs += totalTimeMs;\n',
+                   '        PasswordScore += points;\n'
+                   '        totalTimeMs = 300000;\n'
+                   '        if (!RaceContexts[0].retireStatus) {\n'
+                   '            totalTimeMs = RaceContexts[0].curTotalTimeMs;\n'
+                   '        }\n'
+                   '        PasswordTotalTimeMs += totalTimeMs;\n')],
+ 'score_mid': [('        PasswordScore += points;\n'
+                '        if (RaceContexts[0].retireStatus) {\n'
+                '            totalTimeMs = 300000;\n'
+                '        } else {\n'
+                '            totalTimeMs = RaceContexts[0].curTotalTimeMs;\n'
+                '        }\n'
+                '        PasswordTotalTimeMs += totalTimeMs;\n',
+                '        if (RaceContexts[0].retireStatus) {\n'
+                '            totalTimeMs = 300000;\n'
+                '        } else {\n'
+                '            totalTimeMs = RaceContexts[0].curTotalTimeMs;\n'
+                '        }\n'
+                '        PasswordScore += points;\n'
+                '        PasswordTotalTimeMs += totalTimeMs;\n')],
+ 'score_last': [('        PasswordScore += points;\n'
+                 '        if (RaceContexts[0].retireStatus) {\n'
+                 '            totalTimeMs = 300000;\n'
+                 '        } else {\n'
+                 '            totalTimeMs = RaceContexts[0].curTotalTimeMs;\n'
+                 '        }\n'
+                 '        PasswordTotalTimeMs += totalTimeMs;\n',
+                 '        if (RaceContexts[0].retireStatus) {\n'
+                 '            totalTimeMs = 300000;\n'
+                 '        } else {\n'
+                 '            totalTimeMs = RaceContexts[0].curTotalTimeMs;\n'
+                 '        }\n'
+                 '        PasswordTotalTimeMs += totalTimeMs;\n'
+                 '        PasswordScore += points;\n')],
+ 'ptr_arrow': [('        PasswordScore += points;\n'
+                '        if (RaceContexts[0].retireStatus) {\n'
+                '            totalTimeMs = 300000;\n'
+                '        } else {\n'
+                '            totalTimeMs = RaceContexts[0].curTotalTimeMs;\n'
+                '        }\n'
+                '        PasswordTotalTimeMs += totalTimeMs;\n',
+                '        PasswordScore += points;\n'
+                '        if (RaceContexts[0].retireStatus) {\n'
+                '            totalTimeMs = 300000;\n'
+                '        } else {\n'
+                '            totalTimeMs = RaceContexts->curTotalTimeMs;\n'
+                '        }\n'
+                '        PasswordTotalTimeMs += totalTimeMs;\n')],
+ 'retire_ne0': [('        PasswordScore += points;\n'
+                 '        if (RaceContexts[0].retireStatus) {\n'
+                 '            totalTimeMs = 300000;\n'
+                 '        } else {\n'
+                 '            totalTimeMs = RaceContexts[0].curTotalTimeMs;\n'
+                 '        }\n'
+                 '        PasswordTotalTimeMs += totalTimeMs;\n',
+                 '        PasswordScore += points;\n'
+                 '        if (RaceContexts[0].retireStatus != 0) {\n'
+                 '            totalTimeMs = 300000;\n'
+                 '        } else {\n'
+                 '            totalTimeMs = RaceContexts[0].curTotalTimeMs;\n'
+                 '        }\n'
+                 '        PasswordTotalTimeMs += totalTimeMs;\n')],
+ 'tt_eq_expanded': [('        PasswordScore += points;\n'
+                     '        if (RaceContexts[0].retireStatus) {\n'
+                     '            totalTimeMs = 300000;\n'
+                     '        } else {\n'
+                     '            totalTimeMs = RaceContexts[0].curTotalTimeMs;\n'
+                     '        }\n'
+                     '        PasswordTotalTimeMs += totalTimeMs;\n',
+                     '        PasswordScore += points;\n'
+                     '        if (RaceContexts[0].retireStatus) {\n'
+                     '            totalTimeMs = 300000;\n'
+                     '        } else {\n'
+                     '            totalTimeMs = RaceContexts[0].curTotalTimeMs;\n'
+                     '        }\n'
+                     '        PasswordTotalTimeMs = PasswordTotalTimeMs + totalTimeMs;\n')],
+ 'tt_eq_rev': [('        PasswordScore += points;\n'
+                '        if (RaceContexts[0].retireStatus) {\n'
+                '            totalTimeMs = 300000;\n'
+                '        } else {\n'
+                '            totalTimeMs = RaceContexts[0].curTotalTimeMs;\n'
+                '        }\n'
+                '        PasswordTotalTimeMs += totalTimeMs;\n',
+                '        PasswordScore += points;\n'
+                '        if (RaceContexts[0].retireStatus) {\n'
+                '            totalTimeMs = 300000;\n'
+                '        } else {\n'
+                '            totalTimeMs = RaceContexts[0].curTotalTimeMs;\n'
+                '        }\n'
+                '        PasswordTotalTimeMs = totalTimeMs + PasswordTotalTimeMs;\n')],
+ 'tt_s16': [('    s32 totalTimeMs;\n', '    s16 totalTimeMs;\n')],
+ 'tt_s64_cast': [('    s32 totalTimeMs;\n', '    s64 totalTimeMs;\n'),
+                 ('PasswordTotalTimeMs += totalTimeMs;', 'PasswordTotalTimeMs += (s32)totalTimeMs;')],
+ 'tt_s64': [('    s32 totalTimeMs;\n', '    s64 totalTimeMs;\n')],
+ 'tt_s64_addto': [('    s32 totalTimeMs;\n', '    s64 totalTimeMs;\n'),
+                  ('PasswordTotalTimeMs += totalTimeMs;',
+                   'totalTimeMs += PasswordTotalTimeMs;\n        PasswordTotalTimeMs = totalTimeMs;')]}
 
 TRIED = {'expand3': "2026-12-04: 29/10 against the source's 26/10; seeded from an earlier agent's scratch file",
  'expandboth': "2026-12-04: 26/10 against the source's 26/10; seeded from an earlier agent's scratch file",
@@ -1136,4 +1254,18 @@ TRIED = {'expand3': "2026-12-04: 29/10 against the source's 26/10; seeded from a
  'all_i': "2026-12-06: 14/15 against the source's 3/0",
  'tt_u32': "2026-12-06: 3/0 against the source's 3/0",
  'tt_inner_decl': "2026-12-06: 3/0 against the source's 3/0",
- 'tt_add_each': "2026-12-06: 40/41 against the source's 3/0"}
+ 'tt_add_each': "2026-12-06: 40/41 against the source's 3/0",
+ 'neg_if': "2026-12-06: 8/9 against the source's 3/0; 2026-12-06 wt3",
+ 'init_then_if': "2026-12-06: 30/28 against the source's 3/0; 2026-12-06 wt3",
+ 'score_mid': "2026-12-06: 9/6 against the source's 3/0; 2026-12-06 wt3",
+ 'score_last': "2026-12-06: 9/6 against the source's 3/0; 2026-12-06 wt3",
+ 'ptr_arrow': "2026-12-06: 3/0 against the source's 3/0; 2026-12-06 wt3",
+ 'retire_ne0': "2026-12-06: 3/0 against the source's 3/0; 2026-12-06 wt3",
+ 'tt_eq_expanded': "2026-12-06: 3/0 against the source's 3/0; 2026-12-06 wt3",
+ 'tt_eq_rev': "2026-12-06: 3/0 against the source's 3/0; 2026-12-06 wt3",
+ 'tt_s16': "2026-12-06: 7/4 against the source's 3/0; 2026-12-06 wt3",
+ 'tt_s64_cast': "2026-12-06: 3/0 against the source's 3/0; 2026-12-06 wt3",
+ 'tt_s64': "2026-12-06: 3/3 against the source's 3/0; diagnostic: s64 gives tt r5 (hi word r4) but adds li/srawi and "
+           'addc; fakematch',
+ 'tt_s64_addto': "2026-12-06: 5/3 against the source's 3/0; diagnostic: s64 gives tt r5 (hi word r4) but adds li/srawi "
+                 'and addc; fakematch'}
