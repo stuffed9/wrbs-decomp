@@ -79,6 +79,8 @@ static f32 JetSkiShadowIndTexMtxPerCourse[10][2][3] = {
 // Every object made before the optimizer (inline slots, a `return expr;` inline's lowering temps) goes over the
 // four, so the original has one of them fewer; s16, u16 or u8 counters (two 2-byte unroll temps in one word)
 // change the code, with or without a word added over the slot.
+// The inner loop in an inline (row, nextRow and j or v0/v1 or a count; or patch and j with the GXBegin) is no
+// longer unrolled the same way (about 300 wrong lines); mwcc_whatif.py again found no closer reversal (2026-12-06).
 void DrawJetSkiShadow(s32 window, GXTexObj* tex, Vec* top, Vec* pos, BOOL full, f32 height) {
     WavePatch* patch;
     f32 t;

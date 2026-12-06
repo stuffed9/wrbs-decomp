@@ -340,7 +340,95 @@ VARIANTS = {'unused after dist': [('    f32 dist;\n\n    if (pos->y', '    f32 d
                   'void DrawJetSkiShadow(s32 window'),
                  ('    distSq = d.x * d.x + d.z * d.z;\n    dist = sqrtf(distSq);\n',
                   '    dist = LengthXZ(d.x, d.z);\n'),
-                 ('    s32 j;\n', '    s16 j;\n')]}
+                 ('    s32 j;\n', '    s16 j;\n')],
+ 'strip inline (row, nextRow, j)': [('void DrawJetSkiShadow(s32 window',
+                                     'static inline void DrawShadowStrip(s32 row, s32 nextRow, s32 j) {\n'
+                                     '    s32 i;\n'
+                                     '\n'
+                                     '    for (i = 0; i < 16; i++) {\n'
+                                     '        GXPosition1x16(row + i);\n'
+                                     '        GXTexCoord2f32(i / 15.0f, j / 16.0f);\n'
+                                     '        GXPosition1x16(nextRow + i);\n'
+                                     '        GXTexCoord2f32(i / 15.0f, (j + 1) / 16.0f);\n'
+                                     '    }\n'
+                                     '}\n'
+                                     '\n'
+                                     'void DrawJetSkiShadow(s32 window'),
+                                    ('        for (i = 0; i < 16; i++) {\n'
+                                     '            GXPosition1x16(row + i);\n'
+                                     '            GXTexCoord2f32(i / 15.0f, j / 16.0f);\n'
+                                     '            GXPosition1x16(nextRow + i);\n'
+                                     '            GXTexCoord2f32(i / 15.0f, (j + 1) / 16.0f);\n'
+                                     '        }\n',
+                                     '        DrawShadowStrip(row, nextRow, j);\n')],
+ 'strip inline (row, nextRow, v0, v1)': [('void DrawJetSkiShadow(s32 window',
+                                          'static inline void DrawShadowStrip(s32 row, s32 nextRow, f32 v0, f32 v1) {\n'
+                                          '    s32 i;\n'
+                                          '\n'
+                                          '    for (i = 0; i < 16; i++) {\n'
+                                          '        GXPosition1x16(row + i);\n'
+                                          '        GXTexCoord2f32(i / 15.0f, v0);\n'
+                                          '        GXPosition1x16(nextRow + i);\n'
+                                          '        GXTexCoord2f32(i / 15.0f, v1);\n'
+                                          '    }\n'
+                                          '}\n'
+                                          '\n'
+                                          'void DrawJetSkiShadow(s32 window'),
+                                         ('        for (i = 0; i < 16; i++) {\n'
+                                          '            GXPosition1x16(row + i);\n'
+                                          '            GXTexCoord2f32(i / 15.0f, j / 16.0f);\n'
+                                          '            GXPosition1x16(nextRow + i);\n'
+                                          '            GXTexCoord2f32(i / 15.0f, (j + 1) / 16.0f);\n'
+                                          '        }\n',
+                                          '        DrawShadowStrip(row, nextRow, j / 16.0f, (j + 1) / 16.0f);\n')],
+ 'strip inline (row, nextRow, j, n)': [('void DrawJetSkiShadow(s32 window',
+                                        'static inline void DrawShadowStrip(s32 row, s32 nextRow, s32 j, s32 n) {\n'
+                                        '    s32 i;\n'
+                                        '\n'
+                                        '    for (i = 0; i < n; i++) {\n'
+                                        '        GXPosition1x16(row + i);\n'
+                                        '        GXTexCoord2f32(i / 15.0f, j / 16.0f);\n'
+                                        '        GXPosition1x16(nextRow + i);\n'
+                                        '        GXTexCoord2f32(i / 15.0f, (j + 1) / 16.0f);\n'
+                                        '    }\n'
+                                        '}\n'
+                                        '\n'
+                                        'void DrawJetSkiShadow(s32 window'),
+                                       ('        for (i = 0; i < 16; i++) {\n'
+                                        '            GXPosition1x16(row + i);\n'
+                                        '            GXTexCoord2f32(i / 15.0f, j / 16.0f);\n'
+                                        '            GXPosition1x16(nextRow + i);\n'
+                                        '            GXTexCoord2f32(i / 15.0f, (j + 1) / 16.0f);\n'
+                                        '        }\n',
+                                        '        DrawShadowStrip(row, nextRow, j, 16);\n')],
+ 'strip inline (patch, j)': [('void DrawJetSkiShadow(s32 window',
+                              'static inline void DrawShadowStrip(WavePatch* patch, s32 j) {\n'
+                              '    s32 i;\n'
+                              '    s32 row;\n'
+                              '    s32 nextRow;\n'
+                              '\n'
+                              '    row = patch->gridDim * j;\n'
+                              '    nextRow = patch->gridDim + row;\n'
+                              '    GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 32);\n'
+                              '    for (i = 0; i < 16; i++) {\n'
+                              '        GXPosition1x16(row + i);\n'
+                              '        GXTexCoord2f32(i / 15.0f, j / 16.0f);\n'
+                              '        GXPosition1x16(nextRow + i);\n'
+                              '        GXTexCoord2f32(i / 15.0f, (j + 1) / 16.0f);\n'
+                              '    }\n'
+                              '}\n'
+                              '\n'
+                              'void DrawJetSkiShadow(s32 window'),
+                             ('        row = patch->gridDim * j;\n'
+                              '        nextRow = patch->gridDim + row;\n'
+                              '        GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 32);\n'
+                              '        for (i = 0; i < 16; i++) {\n'
+                              '            GXPosition1x16(row + i);\n'
+                              '            GXTexCoord2f32(i / 15.0f, j / 16.0f);\n'
+                              '            GXPosition1x16(nextRow + i);\n'
+                              '            GXTexCoord2f32(i / 15.0f, (j + 1) / 16.0f);\n'
+                              '        }\n',
+                              '        DrawShadowStrip(patch, j);\n')]}
 
 TRIED = {'unused after dist': "2026-12-05: 50/50 against the source's 2/2",
  'unused before dist': "2026-12-04: 50/50 against the source's 2/2; seeded from an earlier agent's scratch file",
@@ -425,4 +513,8 @@ TRIED = {'unused after dist': "2026-12-05: 50/50 against the source's 2/2",
  'lenxz u8 i': "2026-12-05: 487/348 against the source's 2/2",
  'lenxz s16 ij': "2026-12-05: 519/375 against the source's 2/2",
  'lenxz u16 ij': "2026-12-05: 514/325 against the source's 2/2",
- 'lenxz s16 j': "2026-12-05: 248/122 against the source's 2/2"}
+ 'lenxz s16 j': "2026-12-05: 248/122 against the source's 2/2",
+ 'strip inline (row, nextRow, j)': "2026-12-06: 301/253 against the source's 2/2",
+ 'strip inline (row, nextRow, v0, v1)': "2026-12-06: 301/253 against the source's 2/2",
+ 'strip inline (row, nextRow, j, n)': "2026-12-06: 301/253 against the source's 2/2",
+ 'strip inline (patch, j)': "2026-12-06: 302/233 against the source's 2/2"}
