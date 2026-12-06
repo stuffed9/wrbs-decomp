@@ -6,16 +6,10 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-56 functions: 0 open, 13 improved, 43 stuck, 0 data-blocked.
+56 functions: 0 open, 12 improved, 44 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| binView | SetMaterialTevStages | 2 | regs |  | 0xE2C | 7 | 2026-12-05 | stuck |  | registers only: env bit r4 vs r0; needs one node more on the env chain, no peephole-folded spelling gives it |
-| wrSound | InitSound | 23 | struct | 3 | 0x1DC | 7 | 2026-12-05 | stuck |  | registers only; outputMode is a temp in the original; r29-r31 claim order, not the VN copy |
-| wrMemCard | DrawMemCardMessageBox | 24 | struct | 4 | 0x1FC | 7 | 2026-12-05 | stuck |  | registers plus one kept copy; .g load waits on .r store (sched deps per object, not field) |
-| wrjetski | ReseedHullIfMisoriented | 4 | struct | 4 | 0x454 | 7 | 2026-12-05 | stuck |  | scheduling tie only, 4 lines: optimizecomm fixes the tree |
-| wrMain | main | 8 | struct | 4 | 0x600 | 7 | 2026-12-05 | stuck |  | NextGameState reload in RACE/REPLAY needs an IR kill; 8 lines (4 masked) + 2 for the first .data name |
-| wrCourse | InitCourseNST | 4 | struct | 4 | 0xF98 | 7 | 2026-12-05 | stuck |  | spilled k's reload gets r0; what took r0 was live across the reload, not a dead def |
 | wrjetskidraw | UpdateJetSkiLodsAndViewMatrices | 5 | struct | 5 | 0xA0C | 7 | 2026-12-05 | stuck |  | frame layout only: m/t must be inline locals but the counter must be a later web |
 | wrAudioVisualizer | AudioVisualizerDrawTexturedQuad | 6 | regs |  | 0x35C | 7 | 2026-12-04 | stuck |  | registers only: setup loads r17-r19 rotate; no declaration placement helps |
 | wrRider | SolveHandlebarPoleJointsMaybe | 72 | struct | 7 | 0x534 | 7 | 2026-12-05 | stuck |  | float registers; not the pass-delay cause (dead reads give 76-82) |
@@ -28,7 +22,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | waveBG | WaveBGUpdateLoadingScreen | 44 | regs |  | 0x72C | 7 | 2026-12-04 | stuck |  | registers only: clamp temps, dy and ring angle |
 | wrReplay | UpdateCameraMode13 | 183 | struct | 44 | 0x92C | 7 | 2026-12-05 | stuck |  | Bezier weight CSE needs u in the cur/pos trees; only the fabricated helper matches |
 | wrMainMenu | PickWeatherVariantPerCourse | 14 | struct | 2 | 0x1FC | 8 | 2026-12-05 | improved |  | 14 (2 regs-masked) with two dead debug reads; one more dead value, probably a local (r17) |
-| binView | SetAnimatedMaterialTextures | 7 | struct | 2 | 0x5A0 | 8 | 2026-12-06 | improved |  | 12 to 7 (2 masked): key-times print + t before k0; float const load order, mulli r3/r4 |
 | wrMainMenu | RecordsCycleCourse | 12 | struct | 4 | 0xC4 | 8 | 2026-12-06 | improved |  | setup schedule + course lookup order (12, 4 regs-masked) |
 | wrStream | AdpDecodeStereo | 5 | regs |  | 0x178 | 8 | 2026-12-06 | improved |  | registers only, 7 to 5: (u8) header print fixes left channel; right channel loads into header |
 | wrAmbientSfx | LoadCourseSrmData | 7 | regs |  | 0x2D4 | 8 | 2026-12-06 | improved |  | registers only: two CSE temps r4/r5 swapped (7) |
@@ -41,15 +34,20 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrCollision | InitWallCollisionGrid | 2 | regs |  | 0x34 | 8 | 2026-12-06 | stuck | dead-carry-instruction | registers only (2): carry op in an empty top-level check matches; left out (s32 locals, success-form test) |
 | wrTutorial | ShowTutorialControlHints | 11 | struct | 2 | 0xFC | 8 | 2026-12-06 | stuck |  | registers plus lbzu: print keeps alpha but same code; sprite/x-load numbering left |
 | wrMainMenu | CourseSelectCycleCourse | 2 | regs |  | 0x13C | 8 | 2026-12-06 | stuck | dead-carry-instruction | registers only (r12): DEBUG_PRINT(8 - course) + range check matches, fakematch arithmetic |
-| binView | loadBinScene | 18 | struct | 2 | 0x2A0 | 8 | 2026-12-06 | stuck |  | registers only; lead: BinViewLoad wrapper + inline, blocked by the inline's result temp coalescing (95, 22 reversed) |
 | wrMainMenu | DrawCharacterSelect | 2 | regs |  | 0x4B4 | 8 | 2026-12-05 | stuck |  | registers only, 1 register (descriptor r5): colour computed before the descriptor store in the original |
 | wrMainMenu | CourseSelectMultiplayerUpdate | 2 | struct | 2 | 0x58C | 8 | 2026-12-05 | stuck |  | 2 masked: block after THPMovieUpdate needs its own 0.0f value; zero local is const-propagated |
 | waveJetSkiShadow | DrawJetSkiShadow | 2 | frame |  | 0x84C | 8 | 2026-12-06 | stuck |  | frame only: sqrtf slot, one hoisted unroll temp too many; inner-loop inline ~301 |
 | wave | UpdateWaveZones | 33 | struct | 2 | 0xA8C | 8 | 2026-12-06 | stuck |  | registers only: andc/lis sched tie in preheader (lis chain one longer), colouring order in column/row loops |
+| binView | SetMaterialTevStages | 2 | regs |  | 0xE2C | 8 | 2026-12-06 | stuck |  | registers only: env bit r4 vs r0; scheduler pick (start cycle, conflicts, height), no spelling found |
 | wrAnimData | BuildFallenPose | 150 | struct | 2 | 0x2500 | 8 | 2026-12-05 | stuck |  | registers only: skeleton must be a codegen temp after the lookup's mulli; first lfs order (150, 2 masked) |
+| wrSound | InitSound | 23 | struct | 3 | 0x1DC | 8 | 2026-12-06 | stuck |  | registers only; 3rd saved-register claim needs arena live beside an r31 value; ternary+1080 arena shape 21/6 not kept |
+| wrMemCard | DrawMemCardMessageBox | 24 | struct | 4 | 0x1FC | 8 | 2026-12-06 | stuck |  | registers plus one kept copy; .g/.b loads are pointer ops that wait on the .r store; no spelling found |
 | wrAudioVisualizer | FFTStereo | 66 | struct | 4 | 0x284 | 8 | 2026-12-06 | stuck |  | registers only, float regs one off; (int) print adds fctiwz |
+| wrjetski | ReseedHullIfMisoriented | 4 | struct | 4 | 0x454 | 8 | 2026-12-06 | stuck |  | scheduling tie, 4 lines: dir.x must be generated before the point's z; no plain spelling |
 | wrMainMenu | DrawMultiplayerCharSelectPickPanel | 4 | regs |  | 0x478 | 8 | 2026-12-05 | stuck |  | registers only, 4 lines: labelX/labelY swap |
 | wave | WaveLinearizeTexData | 354 | struct | 4 | 0x4B4 | 8 | 2026-12-05 | stuck |  | unrolled loop registers and sched tie on tmp + i (354, 4 masked) |
+| wrMain | main | 8 | struct | 4 | 0x600 | 8 | 2026-12-06 | stuck |  | NextGameState reload in RACE/REPLAY needs an IR kill; only a pointer-cast store (fakematch) gives it; 8 (4 masked) + 2 .data name |
+| wrCourse | InitCourseNST | 4 | struct | 4 | 0xF98 | 8 | 2026-12-06 | stuck |  | registers only: spilled k reload gets r0, orig r3; needs a hidden r0 neighbour removed by the peephole |
 | wrSetCourse | AddCourseOutBuoys_ByDifficulty | 51 | struct | 5 | 0x150 | 8 | 2026-12-06 | stuck |  | registers only: difficulty/course propagated; def->type print fixes sched only |
 | wrRiderStuntPose | BendLegForLeanMaybe | 5 | regs |  | 0x2A0 | 8 | 2026-12-05 | stuck |  | registers only: the CSE temps of dx and e.x swap f28/f31; k * dx for x alone matches (fakematch) |
 | wrEffects | UpdateJetSkiNozzleJet | 108 | struct | 6 | 0x8A0 | 8 | 2026-12-05 | stuck |  | volatile FPRs in widening, PAD_STACK(0x14); original loads p1.x, p0.x, p2.x |
@@ -65,4 +63,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wave | WaveGenInit | 80 | struct | 1 | 0x139C | 9 | 2026-12-06 | improved |  | registers only, plus the extsh on minOceanAmplitude (80, 1 regs-masked) |
 | wrResult | RaceResultsScreenInit | 3 | regs |  | 0x680 | 9 | 2026-12-06 | improved |  | registers only: totalTimeMs r5 vs r3 (3) |
 | wave | BuildWavePatchGrid | 150 | struct | 21 | 0xA20 | 9 | 2026-12-06 | improved |  | scheduling only: setup startX/z order, z += 64 vs row++ (150, 21 regs-masked) |
+| binView | loadBinScene | 18 | struct | 2 | 0x2A0 | 9 | 2026-12-06 | stuck |  | registers only: size and string base swapped r29/r30 |
+| binView | SetAnimatedMaterialTextures | 7 | struct | 2 | 0x5A0 | 9 | 2026-12-06 | stuck |  | 7 (2 masked): hoisted float const order from loop block walk, mulli r3/r4 |
 | wrRiderStuntPose | LeanRiderPoseBySlipMaybe | 68 | struct | 2 | 0xBA4 | 10 | 2026-12-06 | stuck |  | registers only: lean needs a named local's number; the inline lead doesn't fit |
