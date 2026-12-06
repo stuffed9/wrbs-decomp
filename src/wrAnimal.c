@@ -781,6 +781,8 @@ void RegisterAnimalOBBs(AnimalStruct* animal) {
 // the test reading animal->type with type assigned before it or first in the then-branch (s16 or s32); i
 // reused for the type is worse.
 // Confirmed: a dead read `dead = type;` after the assignment (a fakematch) matches too, by the same skip.
+// What a stripped zero-argument PRINT macro leaves (`("%d", type);`, pikmin's DebugLog.h), `type;` or `(void)type;`
+// doesn't (4): an expression statement is deleted too early, only an assignment delays the propagation.
 void RegisterAnimalPrisms(AnimalStruct* animal) {
     AnimalPrism* dst;
     AnimalPrism* src;

@@ -2246,6 +2246,8 @@ void RetirePlayer(RaceContext* ctx) {
 // No effect either: `anim` as a local of its own with the parameter renamed (declared before or after
 // `skeleton`, as an s32 or a RiderAnim), the early return with the `anim = ` in an else; `skeleton` set
 // after the return is worse (13).
+// The original never reads its anim argument (r5 is overwritten unread) and reloads jetSki->anim. It is an if/else
+// chain: a switch on jetSki->anim, whose value would be a temp without reusing a variable, gives a jump table (198).
 void AwardStuntTurboMaybe(JetSki* jetSki, s32 racer, s32 anim, s32 frame) {
     s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
 

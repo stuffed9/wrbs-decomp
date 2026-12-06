@@ -6,7 +6,7 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `status`: `open` (not tried, or worth another try), `improved` (the last attempt lowered the count), `stuck` (no new idea left), `data-blocked` (only data differs, such as pool offsets or labels, until the unit's data is split).
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-62 functions: 0 open, 8 improved, 54 stuck, 0 data-blocked.
+61 functions: 0 open, 8 improved, 53 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | note |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -43,7 +43,6 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | RecordsCycleCourse | 25 | struct | 8 | 0xC4 | 7 | 2026-12-05 | stuck |  | registers + setup order: needs the kept copy of start; lead: a second definition of start |
 | wrjetskishadow | RenderP1JetSkiShadowTexture | 10 | regs |  | 0x794 | 7 | 2026-12-05 | stuck |  | registers only: last loop LOD addr/count/counter r29/r28/r30 vs r30/r29/r28; 1440 decl orders with j tried |
 | wrCollision | InitTerrainCollisionGrid | 15 | struct | 13 | 0x50 | 7 | 2026-12-05 | stuck |  | lis scheduled early; dead-divide guess of InitWallCollisionGrid doesn't carry over |
-| wrTutorial | SetupTutorialMenuScreenSprites | 14 | regs |  | 0x7F8 | 7 | 2026-12-05 | stuck |  | matches only with i < (n = LPG[group]) in the loop test; left out pending the user's ruling |
 | image | LoadMenuSprite | 65 | struct | 16 | 0x2BC | 7 | 2026-12-05 | stuck |  | HudDataFile local fixes the single load; offset/pal/walker colour first (r3-r5 vs r10-r12) wherever it lives |
 | wrStatus | DrawTurboHUD | 17 | regs |  | 0x374 | 7 | 2026-12-05 | stuck | turbo-smoothing | registers only: pool base must stay live past &TurboPipsShown[player]; no statement order does it |
 | wrCollision | CheckCollisionWithBreakables | 19 | regs |  | 0xC2C | 7 | 2026-12-05 | stuck |  | registers only (kind 4 px/py/pz/dist rotation); kind 3 dz web must be a later web of a float first used after kind 2's pz |

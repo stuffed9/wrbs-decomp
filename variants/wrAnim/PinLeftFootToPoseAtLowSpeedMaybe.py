@@ -718,7 +718,18 @@ VARIANTS = {'no dx': [('    dx = toe->x - x;\n'
                '    mag = dx * dx + dy * dy + dz * dz;\n    if (dx * up->x + dy * up->y + dz * up->z >= 0.0) {\n')],
  'dead dx only': [('    s32 skeleton;\n', '    s32 skeleton;\n    f32 mag;\n'),
                   ('    if (dx * up->x + dy * up->y + dz * up->z >= 0.0) {\n',
-                   '    mag = dx;\n    if (dx * up->x + dy * up->y + dz * up->z >= 0.0) {\n')]}
+                   '    mag = dx;\n    if (dx * up->x + dy * up->y + dz * up->z >= 0.0) {\n')],
+ 'stripped PRINT dx': [('    if (dx * up->x + dy * up->y + dz * up->z >= 0.0) {\n',
+                        '    ("dx %f", dx);\n    if (dx * up->x + dy * up->y + dz * up->z >= 0.0) {\n')],
+ 'stripped PRINT dx dy dz': [('    if (dx * up->x + dy * up->y + dz * up->z >= 0.0) {\n',
+                              '    ("d %f %f %f", dx, dy, dz);\n'
+                              '    if (dx * up->x + dy * up->y + dz * up->z >= 0.0) {\n')],
+ 'stripped PRINT dz dx': [('    if (dx * up->x + dy * up->y + dz * up->z >= 0.0) {\n',
+                           '    ("%f %f", dz, dx);\n    if (dx * up->x + dy * up->y + dz * up->z >= 0.0) {\n')],
+ 'void dx': [('    if (dx * up->x + dy * up->y + dz * up->z >= 0.0) {\n',
+              '    (void)dx;\n    if (dx * up->x + dy * up->y + dz * up->z >= 0.0) {\n')],
+ 'bare dx': [('    if (dx * up->x + dy * up->y + dz * up->z >= 0.0) {\n',
+              '    dx;\n    if (dx * up->x + dy * up->y + dz * up->z >= 0.0) {\n')]}
 
 TRIED = {'no dx': "2026-12-04: 10/2 against the source's 6/0; seeded from an earlier agent's scratch file",
  'reach inline': "2026-12-04: 6/0 against the source's 6/0; seeded from an earlier agent's scratch file",
@@ -898,4 +909,9 @@ TRIED = {'no dx': "2026-12-04: 10/2 against the source's 6/0; seeded from an ear
  'neg compound': "2026-12-05: 28/13 against the source's 6/0",
  'x then sub': "2026-12-05: 6/0 against the source's 6/0",
  'dead mag': "2026-12-05: 0/0 against the source's 6/0; fakematch",
- 'dead dx only': "2026-12-05: 0/0 against the source's 6/0; fakematch"}
+ 'dead dx only': "2026-12-05: 0/0 against the source's 6/0; fakematch",
+ 'stripped PRINT dx': "2026-12-06: 6/0 against the source's 6/0",
+ 'stripped PRINT dx dy dz': "2026-12-06: 6/0 against the source's 6/0",
+ 'stripped PRINT dz dx': "2026-12-06: 6/0 against the source's 6/0",
+ 'void dx': "2026-12-06: 11/0 against the source's 6/0",
+ 'bare dx': "2026-12-06: 6/0 against the source's 6/0"}

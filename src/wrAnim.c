@@ -710,6 +710,8 @@ void LowerTorsoWhenLegsOverstretchedMaybe(JetSki* jetSki) {
 // temp in dx's assignment, before the test. A dead read of dx in the block (`dead = dx;`, deleted by the first pass)
 // matches, as does the permuter's copy (copy propagation adds a read of dz); both are fakematches. Also no change:
 // an inline dot product (float or Vec* parameters, arguments substituted), `dx = toe->x; dx -= x;` (28).
+// Not a stripped debug print either: what a zero-argument PRINT macro leaves (`("%f", dx);`, pikmin's DebugLog.h),
+// `dx;` and `(void)dx;` are expression statements, deleted before they delay anything (6, 11); only an assignment does.
 void PinLeftFootToPoseAtLowSpeedMaybe(JetSki* jetSki) {
     BoneFrame* bones;
     PoseSlot* slot;

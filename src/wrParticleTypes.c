@@ -579,7 +579,7 @@ void DrawTumblingParticles(ParticleSystem* ps) {
     deg = (f32)(M_PI / 180.0);
     for (i = 0; i < ps->desc.maxParticles; i++) {
         if (i % n == 0) {
-            deg = deg; // fabricated: a stand-in for a body that the backend removes, see the TODO
+            deg = deg; // fakematch: a stand-in for a body that the backend removes, see the TODO
         }
         MTXRotRad(rotX, 'x', deg * particles[i].velocity.x);
         MTXRotRad(rotY, 'y', deg * particles[i].velocity.y);
