@@ -2234,29 +2234,11 @@ void RetirePlayer(RaceContext* ctx) {
     }
 }
 
-// Turbo for holding a stunt, and for finishing one. The `anim` argument is overwritten with the jet ski's anim.
-// TODO: registers in the cancan branch: the original writes the RIDER_ANIM_LAST_FRAME ternary into anim's register,
-// ours copies anim first (mr). mwcc_whatif: the copy of anim into the ternary's temp stays because anim, a
-// parameter, is outside the coalesce window; the original merges it (or, per mwcc_explain, colours the temp first,
-// as if created after the address terms). JETSKI_ANIM_LAST_FRAME, which fixed that in the rider functions, reloads
-// jetSki->anim here (8 lines to 11 in every branch), and in the cancan branch alone it changes nothing. No effect:
-// a RiderAnim parameter, the cancan test nested, `RIDER_ANIM_LAST_FRAME(...) == frame`; worse: a range test,
-// RiderAnimLastFrame (frame +8), `jetSki->anim` in every test with no `anim = ` (11, it reloads in the ternary).
-// Found: the original's anim is a later web of a variable used earlier (later webs are temps, so the copy
-// coalesces): `anim = jetSki->turboFramesLeft; if (anim > 0) return;` matches 100%, but reusing `anim` for the
-// turbo frames reads as a fakematch, so it is not kept. A dead `anim = jetSki->anim;` before the test does nothing.
-// No effect either: `anim` as a local of its own with the parameter renamed (declared before or after
-// `skeleton`, as an s32 or a RiderAnim), the early return with the `anim = ` in an else; `skeleton` set
-// after the return is worse (13).
-// The original never reads its anim argument (r5 is overwritten unread) and reloads jetSki->anim. It is an if/else
-// chain: a switch on jetSki->anim, whose value would be a temp without reusing a variable, gives a jump table (198).
-void AwardStuntTurboMaybe(JetSki* jetSki, s32 racer, s32 anim, s32 frame) {
-    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
-
-    if (jetSki->turboFramesLeft > 0) {
-        return;
-    }
-    anim = jetSki->anim;
+// The turbo for one stunt animation: for holding a stunt, and for finishing one.
+// fabricated: a helper whose `anim` parameter takes jetSki->anim. The original reloads jetSki->anim instead of
+// reading its anim argument, and in the cancan test it writes the ternary into anim's register, which needs anim
+// to be a temp (an inline's parameter or a later web of a variable), not a named local or parameter.
+static inline void AwardStuntTurboForAnim(JetSki* jetSki, s32 racer, s32 skeleton, s32 anim, s32 frame) {
     if (anim == ANIM_HANDSTAND) {
         if (jetSki->animFrame == RiderAnimEventFrames[jetSki->character][1]) {
             if (jetSki->lastStuntAnim != ANIM_HANDSTAND) {
@@ -2394,4 +2376,14 @@ void AwardStuntTurboMaybe(JetSki* jetSki, s32 racer, s32 anim, s32 frame) {
             AddTurboMeter(racer, 30);
         }
     }
+}
+
+// Turbo for stunts, unless a turbo is already running. The `anim` argument is not read.
+void AwardStuntTurboMaybe(JetSki* jetSki, s32 racer, s32 anim, s32 frame) {
+    s32 skeleton = jetSki->e00_riderOrSkeletonIndexMaybe;
+
+    if (jetSki->turboFramesLeft > 0) {
+        return;
+    }
+    AwardStuntTurboForAnim(jetSki, racer, skeleton, jetSki->anim, frame);
 }
