@@ -72,4 +72,4 @@ Legend for "Seen here" and "(SMS)" is in [matching-notes.md](../matching-notes.m
    With all of this, 79.1% of all data.
    `.sdata2` constants in another order come from the compile order (see "`.sdata2` constants and compile order" in [data-and-sections.md](data-and-sections.md)); `tools/sdata2_order.py` shows where.
    That put the `.sdata2` of wrRider, wrRiderPose, wrRiderStuntPose and wrRaceSfx in order, and they are split.
-   Left: wrMain's `.data` and wrRaceLogic's hold the jump tables of `main` and UpdatePlayerStuntModeProgress, which don't match yet; the `.sdata2` of wave, waveBG, wrRaceLogic, wrMainMenu, wrStatus and wrjetskidraw still have constants in another order; and wrRaceLogic's `.bss` misses 16 bytes before `PendingTurboMeterGain`.
+   Left: wrMain's `.data` and wrRaceLogic's hold the jump tables of `main` and UpdatePlayerStuntModeProgress, which don't match yet; the `.sdata2` of wave, waveBG, wrRaceLogic, wrMainMenu and wrjetskidraw still have constants in another order; and wrRaceLogic's `.bss` misses 16 bytes before `PendingTurboMeterGain`.

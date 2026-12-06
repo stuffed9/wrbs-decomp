@@ -543,7 +543,7 @@ config.libs = [
             Object(NonMatching, "wrRaceLogic.c"),
             Object(NonMatching, "wrjetski.c"),
             Object(NonMatching, "wrMainMenu.c"),
-            Object(NonMatching, "wrStatus.c"),
+            Object(Matching, "wrStatus.c"),
             Object(Matching, "wrNameEntry.c"),
             Object(Matching, "wrWeather.c"),
             Object(NonMatching, "wrTutorial.c"),

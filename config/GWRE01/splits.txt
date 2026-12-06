@@ -379,6 +379,8 @@ wrStatus.c:
 	.data       start:0x802E36D0 end:0x802E3F60
 	.bss        start:0x80632F90 end:0x806336B4
 	.sdata      start:0x80690AE0 end:0x80690B38
+	.sbss       start:0x806918C8 end:0x80691A08
+	.sdata2     start:0x80693C70 end:0x80693DF8
 
 wrIntroMovie.c:
 	.text       start:0x800CD394 end:0x800CD558

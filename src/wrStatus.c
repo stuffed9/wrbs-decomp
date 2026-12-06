@@ -44,17 +44,12 @@ extern volatile OSHeapHandle __OSCurrHeap;
 extern s32 NextGameState;
 extern s16 PlayerWindowToRender;
 extern s16 TransitionStateMaybe;
-extern f32 HudPulseFactor;
 extern s32 CurrentLapRecordMs;
 extern s16 RaceControlModeMaybe;
 extern s16 NumHumanPlayers;
 extern s16 GameKind_80690fe6;
 extern u8 PitCrewVoiceEnabledMaybe;
-extern s16 CourseOutCountdownVisibleFrames;
-extern s16 TutorialCourseOutFadeFrames;
 extern Camera Cameras[];
-extern s16 StuntTimeLastShownSecond[MAX_HUMAN_PLAYERS];
-extern s16 StuntTimeDigitAnimActive[MAX_HUMAN_PLAYERS];
 extern JetSki JetSkis[];
 extern RaceContext RaceContexts[];
 extern s16 CourseId;
@@ -62,13 +57,7 @@ extern s16 KeepCourseDataLoadedMaybe;
 extern FileContents courseEnvFileContents[];
 extern DVDFileInfo courseEnvFileInfo[];
 
-extern Sprite* ReplaySpritePtr;
-extern Sprite* LapTimeSpritePtr;
-extern Sprite* PlaceSpritePtr;
-extern Sprite* HeadIconSpritePtr;
-extern Sprite* MessageSpritePtr;
 extern Sprite* PauseSpritePtr;
-extern TEXPalettePtr MultiPlayerBorderTexPalette;
 
 extern s16 StuntModeNumStuntsPlayer[MAX_HUMAN_PLAYERS];
 extern s16 PassedRingsPlayer1[MAX_HUMAN_PLAYERS];
@@ -77,51 +66,7 @@ extern s32 StuntModeTimeScorePlayer1[MAX_HUMAN_PLAYERS];
 extern s32 StuntModeStuntScorePlayer1[MAX_HUMAN_PLAYERS];
 extern s32 StuntModeRingScorePlayer1[MAX_HUMAN_PLAYERS];
 
-extern s16 ShownRank;
-extern s16 LastSeenLapP1;
-extern f32 LapBannerTimerP1;
-extern f32 ShownRankScale;
-extern s16 LastSeenLapPerPlayer[MAX_HUMAN_PLAYERS];
-extern s32 ShowLapSplitVsRival;
-extern s32 LapSplitRivalPlayerId;
-extern s32 LapSplitDiffVsRival;
-extern s16 HudPulseFalling;
-extern s16 HudPulseAlpha;
-extern s16 HudSlowPulseFalling;
-extern s16 HudSlowPulseAlpha;
 extern s32 HudMapFallY;
-extern BOOL IsRaceEndLeaderboardCameraActive;
-extern s16 SplitPopupFrames;
-extern s32 SplitPopupKind; // 2 behind the rival
-extern s16 ChampionshipSplitPopupPending;
-extern s16 HudFallActive;
-extern f32 lbl_806919B0;
-extern f32 GameStateTimer;
-extern s16 EndBannerShowsRank; // "FINISH" has faded out and the rank replaces it
-extern s16 RetireMessageDropY;
-extern s16 RetireMissMarkersShown[MAX_HUMAN_PLAYERS];
-extern s16 RetireBannerDelayFrames[MAX_HUMAN_PLAYERS];
-extern s16 EndBannerState[MAX_HUMAN_PLAYERS];
-extern s16 EndBannerIntroFrames[MAX_HUMAN_PLAYERS];
-extern s16 EndBannerHoldFrames[MAX_HUMAN_PLAYERS];
-extern s16 EndBannerAlpha[MAX_HUMAN_PLAYERS];
-extern s16 CourseOutLastShownSecond[MAX_HUMAN_PLAYERS];
-extern s16 CourseOutDigitHoldFrames[MAX_HUMAN_PLAYERS];
-extern s16 CourseOutDigitAnimActive[MAX_HUMAN_PLAYERS];
-extern s16 CourseOutDigitAlpha[MAX_HUMAN_PLAYERS];
-extern s16 StuntTimeDigitHoldFrames[MAX_HUMAN_PLAYERS];
-extern s16 StuntTimeDigitAlpha[MAX_HUMAN_PLAYERS];
-extern s8 ClassificationRowDelay[8];
-extern s8 ClassificationIconPopFrame[8];
-extern s16 lbl_806918CC;
-extern s16 ClassificationFadeAlpha;
-extern s16 TimeExtendBannerFrames;
-extern u32 StartCountdownFramesPerStep;
-extern s32 StartCountdownPhase;
-extern s32 StartCountdownFramesLeftMaybe;
-extern s32 StartLightsRaisedY; // where the start lights board waits above the screen
-extern s32 StartLightsY;
-extern u8 StartLightAlphas[4];
 extern s16 IsStuntMode;
 extern s16 NumBuoys;
 extern Buoy TrackBuoyArray[];
@@ -130,7 +75,6 @@ extern s16 CourseDifficulty;
 extern u32 OpeningStartSfx;
 extern s32 NumCharactersInRace;
 extern s32 RacePhaseMaybe;
-extern s8 StartBoostHandledFlags[8];
 extern u8 RaceTimerHeld;
 extern s16 VersusStuntMode;
 extern TimeRecord BestTimeRecordsNormal[10][3];
@@ -141,7 +85,6 @@ extern GXRenderModeObj* pRenderMode;
 extern s16 MaxBuoyMisses;
 extern s32 MenuFadeAlpha;
 extern u32 ScreenTransitionFlags;
-extern f32 HudSlowPulseFactor;
 extern Mtx44 ScreenOrthoProjMtx; // orthographic projection for the HUD
 
 // Defined later in this file.
@@ -163,11 +106,6 @@ void DrawRacersBehindIndicatorsHUD(void);
 
 extern s32 RetiredFromPause; // wrPause.c: set on retiring
 extern s16 PlayerRetired; // wrRace.c
-extern s32 lbl_80691998;
-extern s32 SplitDeltaMs; // wrRaceLogic.c
-extern s16 SplitPopupRivalCharacter;
-extern s16 ShownRank; // the rank shown by DrawChampionshipRaceHUD
-extern f32 ShownRankScale; // its scale
 
 // The animation of one racer's head icon in the rank grid (UpdateHeadIconGridAnim).
 typedef struct HeadIconGridAnim {
@@ -284,10 +222,74 @@ s16 RacersBehindFar[8]; // 0x6F4
 s16 RacersBehindMid[8]; // 0x704
 s16 RacersBehindNear[8]; // 0x714
 
-s16 NumRacersBehindNear;
-s16 NumRacersBehindMid;
-s16 NumRacersBehindFar;
-extern u8 RacerNearBehindFlags_Unused[8];
+// .sbss: the statics, then the function-local statics, then the globals in reverse declaration order
+
+static s16 SplitPopupFrames;
+static s16 ClassificationFadeAlpha;
+static s16 lbl_806918CC;
+static s32 SplitPopupKind; // 2 behind the rival
+static s8 ClassificationRowDelay[8];
+static s8 ClassificationIconPopFrame[8];
+static s16 TutorialCourseOutFadeFrames;
+static s16 EndBannerAlpha[MAX_HUMAN_PLAYERS];
+static s16 CourseOutDigitAlpha[MAX_HUMAN_PLAYERS];
+static s16 CourseOutDigitAnimActive[MAX_HUMAN_PLAYERS];
+static s16 CourseOutDigitHoldFrames[MAX_HUMAN_PLAYERS];
+static s16 StuntTimeDigitAlpha[MAX_HUMAN_PLAYERS];
+static s16 StuntTimeDigitAnimActive[MAX_HUMAN_PLAYERS];
+static s16 StuntTimeDigitHoldFrames[MAX_HUMAN_PLAYERS];
+static s16 StuntTimeLastShownSecond[MAX_HUMAN_PLAYERS];
+static s16 EndBannerState[MAX_HUMAN_PLAYERS];
+static s16 EndBannerShowsRank; // "FINISH" has faded out and the rank replaces it
+static s16 EndBannerHoldFrames[MAX_HUMAN_PLAYERS];
+static s16 CourseOutLastShownSecond[MAX_HUMAN_PLAYERS];
+static s16 EndBannerIntroFrames[MAX_HUMAN_PLAYERS];
+static s16 RetireMessageDropY;
+static s16 RetireMissMarkersShown[MAX_HUMAN_PLAYERS];
+static s16 RetireBannerDelayFrames[MAX_HUMAN_PLAYERS];
+static u8 RacerNearBehindFlags_Unused[8];
+static s16 HudFallActive;
+static s32 LapSplitDiffVsRival;
+static s32 ShowLapSplitVsRival;
+static s32 LapSplitRivalPlayerId;
+static s16 LastSeenLapP1;
+static s16 LastSeenLapPerPlayer[MAX_HUMAN_PLAYERS];
+static f32 LapBannerTimerP1;
+static s16 ShownRank; // the rank shown by DrawChampionshipRaceHUD
+static f32 ShownRankScale; // its scale
+static s8 StartBoostHandledFlags[8];
+static s32 lbl_80691998;
+static s16 CourseOutCountdownVisibleFrames;
+static s16 HudPulseFalling;
+static s16 HudPulseAlpha;
+static s16 HudSlowPulseFalling;
+static s16 HudSlowPulseAlpha;
+static f32 HudPulseFactor;
+static f32 HudSlowPulseFactor;
+static f32 lbl_806919B0;
+static Sprite* ReplaySpritePtr;
+static Sprite* LapTimeSpritePtr;
+static Sprite* PlaceSpritePtr;
+static Sprite* MessageSpritePtr;
+static Sprite* HeadIconSpritePtr;
+static u8 StartLightAlphas[4];
+static TEXPalettePtr MultiPlayerBorderTexPalette;
+static s16 NumRacersBehindFar;
+static s16 NumRacersBehindMid;
+static s16 NumRacersBehindNear;
+
+BOOL IsRaceEndLeaderboardCameraActive;
+s16 ChampionshipSplitPopupPending;
+s16 SplitPopupRivalCharacter;
+s32 SplitDeltaMs;
+u32 StartCountdownFramesPerStep;
+f32 GameStateTimer;
+u8 lbl_806919EE; // TODO: a placeholder name; only wrRaceLogic.c uses it
+s16 TimeExtendBannerFrames;
+s32 StartCountdownPhase;
+s32 StartCountdownFramesLeftMaybe;
+s32 StartLightsY;
+s32 StartLightsRaisedY; // where the start lights board waits above the screen
 
 void LoadHudSprites(void) {
     LoadMenuSprite(&ReplaySpritePtr, "REPLAY.TPL", 1);
@@ -796,6 +798,14 @@ void DrawRacersBehindIndicatorsHUD(void) {
     }
 }
 
+// TODO: a function stripped by the linker. The original .sdata2 has 464.0f (used otherwise only by the buoy miss
+// marker slides of DrawChampionshipRaceHUD and DrawTimeAttackRaceHUD) and then the int-to-float constant here,
+// between the constants of DrawRacersBehindIndicatorsHUD and StepToward, and nothing in .text.
+// This dummy puts them there; what the function did is unknown.
+static f32 StrippedS32Times464(s32 x) { // fabricated
+    return 464.0f * x;
+}
+
 // Moves `cur` `speed` units toward `target`, and snaps to it when it is closer than that.
 // fabricated name and signature; the snaps reuse the target's register, a copy that MWCC only coalesces for temps.
 static s32 StepToward(s32 target, s32 cur, f32 speed) {
@@ -1035,6 +1045,25 @@ void UpdateRaceHudAnimations(void) {
             }
         }
     }
+}
+
+// TODO: a function stripped by the linker. The original .sdata2 has 248.0f and 41.0f here, right after
+// UpdateRaceHudAnimations' 255.0f and before DrawLapBannerAndRivalSplit's constants, and nothing in .text.
+// They are the green and blue of the pulsing yellow that DrawHeadIconGridHUD and
+// DrawChampionshipRaceEndClassificationHUD write out three times, so this dummy is that code as a function; inlining
+// it at those places adds a copy and grows the frame, so they didn't call it.
+static u32 StrippedPulsingYellowColor(void) { // fabricated
+    s32 r;
+    s32 g;
+    s32 b;
+
+    r = 255.0f * HudPulseFactor;
+    g = 248.0f * HudPulseFactor;
+    b = 41.0f * HudPulseFactor;
+    if (TransitionStateMaybe == -1) {
+        return r << 24 | g << 16 | b << 8 | 0xFF;
+    }
+    return 0xFFF829FF;
 }
 
 // Starts the lap banner when player 0 starts a new lap, with the split against the racer one place ahead, then
