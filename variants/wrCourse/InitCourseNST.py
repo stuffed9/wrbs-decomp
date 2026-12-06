@@ -68,7 +68,27 @@ VARIANTS = {'scene_first': [('        QvLoadMode = 0;\n        scene = CourseSce
                 ('                s32 idx = obj->subMeshes[j].materialIdx;\n'
                  '\n'
                  '                GET_MATERIAL_PASS(pass, idx);\n',
-                 '                pass = GetMaterialPass(scene, obj->subMeshes[j].materialIdx);\n')]}
+                 '                pass = GetMaterialPass(scene, obj->subMeshes[j].materialIdx);\n')],
+ 'cell_top': [('    s32 passA;\n', '    s32 cellX;\n    s32 cellZ;\n    s32 passA;\n'),
+              ('            {\n'
+               '                s32 cellX = (32768.0f + (obj->position.x - CourseCenterXZ)) / 2048.0f;\n'
+               '                s32 cellZ = (32768.0f + (obj->position.z - CourseCenterZ)) / 2048.0f;\n'
+               '\n'
+               '                if (CourseSpatialGrid[k][cellX + (cellZ << 5)] == -1) {\n'
+               '                    CourseSpatialGrid[k][cellX + (cellZ << 5)] = i;\n'
+               '                }\n'
+               '            }\n',
+               '            cellX = (32768.0f + (obj->position.x - CourseCenterXZ)) / 2048.0f;\n'
+               '            cellZ = (32768.0f + (obj->position.z - CourseCenterZ)) / 2048.0f;\n'
+               '            if (CourseSpatialGrid[k][cellX + (cellZ << 5)] == -1) {\n'
+               '                CourseSpatialGrid[k][cellX + (cellZ << 5)] = i;\n'
+               '            }\n')],
+ 'k_ne0': [('        if (k == 1) {\n', '        if (k != 0) {\n')],
+ 'k_cond_ge': [('    for (k = 0; k < 2; k++) {\n', '    for (k = 0; 2 > k; k++) {\n')],
+ 'grid_index': [('                if (CourseSpatialGrid[k][cellX + (cellZ << 5)] == -1) {\n'
+                 '                    CourseSpatialGrid[k][cellX + (cellZ << 5)] = i;\n',
+                 '                if (CourseSpatialGrid[k][cellX + cellZ * 32] == -1) {\n'
+                 '                    CourseSpatialGrid[k][cellX + cellZ * 32] = i;\n')]}
 
 TRIED = {'scene_first': "2026-12-04: 11/11 against the source's 4/4; seeded from an earlier agent's scratch file",
  'while': "2026-12-04: 6/6 against the source's 4/4; seeded from an earlier agent's scratch file",
@@ -76,4 +96,8 @@ TRIED = {'scene_first': "2026-12-04: 11/11 against the source's 4/4; seeded from
  'int_k': "2026-12-04: 4/4 against the source's 4/4; seeded from an earlier agent's scratch file",
  's16_k': "2026-12-04: 177/177 against the source's 4/4; seeded from an earlier agent's scratch file",
  'locals_pad30': "2026-12-04: 54/54 against the source's 4/4; seeded from an earlier agent's scratch file",
- 'expr_pad24': "2026-12-04: 212/134 against the source's 4/4; seeded from an earlier agent's scratch file"}
+ 'expr_pad24': "2026-12-04: 212/134 against the source's 4/4; seeded from an earlier agent's scratch file",
+ 'cell_top': "2026-12-06: 4/4 against the source's 4/4",
+ 'k_ne0': "2026-12-06: 6/6 against the source's 4/4",
+ 'k_cond_ge': "2026-12-06: 4/4 against the source's 4/4",
+ 'grid_index': "2026-12-06: 4/4 against the source's 4/4"}
