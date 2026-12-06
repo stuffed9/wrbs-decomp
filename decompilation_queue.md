@@ -7,24 +7,19 @@ It is written by `tools/decomp_queue.py` (see its docstring and the `decomp-queu
 `lead`: why an open function is worth another try (a new rule, tool or sweep hit, another function's fix); the next attempt clears it.
 The reasons a function doesn't match go in the `TODO` above it in the source, not in `note`.
 
-56 functions: 0 open, 12 improved, 44 stuck, 0 data-blocked.
+54 functions: 5 open, 2 improved, 47 stuck, 0 data-blocked.
 
 | unit | function | wrong | kind | left | size | attempts | last | status | group | lead | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| wave | WaveGenInit | 80 | struct | 1 | 0x139C | 9 | 2026-12-06 | improved |  |  | registers only, plus the extsh on minOceanAmplitude (80, 1 regs-masked) |
-| wrMainMenu | PickWeatherVariantPerCourse | 14 | struct | 2 | 0x1FC | 8 | 2026-12-05 | improved |  |  | 14 (2 regs-masked) with two dead debug reads; one more dead value, probably a local (r17) |
-| wrResult | RaceResultsScreenInit | 3 | regs |  | 0x680 | 9 | 2026-12-06 | improved |  |  | registers only: totalTimeMs r5 vs r3 (3) |
-| wrMainMenu | RecordsCycleCourse | 12 | struct | 4 | 0xC4 | 8 | 2026-12-06 | improved |  |  | setup schedule + course lookup order (12, 4 regs-masked) |
-| wrStream | AdpDecodeStereo | 5 | regs |  | 0x178 | 8 | 2026-12-06 | improved |  |  | registers only, 7 to 5: (u8) header print fixes left channel; right channel loads into header |
-| wrAmbientSfx | LoadCourseSrmData | 7 | regs |  | 0x2D4 | 8 | 2026-12-06 | improved |  |  | registers only: two CSE temps r4/r5 swapped (7) |
-| wave | BuildWavePatchGrid | 150 | struct | 21 | 0xA20 | 9 | 2026-12-06 | improved |  |  | scheduling only: setup startX/z order, z += 64 vs row++ (150, 21 regs-masked) |
-| wrRiderStuntPose | BuildStandingPose | 83 | struct | 33 | 0x86C | 8 | 2026-12-06 | improved |  |  | registers only: pelvis-block FPRs (graph differs); 4 GPR CSE temps (83) |
-| wrRaceLogic | UpdatePlayerRaceProgress | 350 | struct | 39 | 0x1700 | 8 | 2026-12-06 | improved |  |  | registers (saved permuted) + frame 0x50 short; structure nearly done (350, 39) |
-| waveDraw | WavePatch_ComputeRefractionTexCoordsAndTangents | 79 | struct | 57 | 0x9DC | 8 | 2026-12-05 | improved |  |  | setup after sinf scheduled differently (viewport width load critical); 7 sched picks left (79, 57 masked) |
-| wave | WavePatch_ComputeNormals | 63 | regs |  | 0x18C | 8 | 2026-12-06 | improved |  |  | registers only (63, 0 masked) with fabricated row inline; colouring order of SR pointers and col |
-| wave | WavePatchInit | 70 | regs |  | 0x948 | 8 | 2026-12-06 | improved |  |  | registers only; OSPanic message address coloured early (70, 0 regs-masked) |
+| wrCollision | InitWallCollisionGrid | 2 | regs |  | 0x34 | 8 | 2026-12-06 | open | dead-carry-instruction | DEBUG_PRINT of a signed / or % by a non-power-of-two constant leaves a dead srawi that holds a register (RaceResultsScreenInit) | registers only (2): carry op in an empty top-level check matches; left out (s32 locals, success-form test) |
+| wrCourse | InitCourseNST | 4 | struct | 4 | 0xF98 | 8 | 2026-12-06 | open | dead-carry-instruction | hidden r0 neighbour may be a dead srawi from a DEBUG_PRINT of x / 1000 or x % 60 (RaceResultsScreenInit); s64 test to find the value | registers only: spilled k reload gets r0, orig r3; needs a hidden r0 neighbour removed by the peephole |
+| wrRiderStuntPose | BuildStandingPose | 84 | struct | 28 | 0x86C | 9 | 2026-12-06 | open |  | whatif: recomputing track * 36 in the track loop instead of reusing it gives 78 (28 masked) | registers only: lean after k (84, 28 masked); float graph differs; 4 GPR CSE temps |
+| wave | WavePatchInit | 70 | regs |  | 0x948 | 9 | 2026-12-06 | open |  | read how IroLoop numbers a hoisted loop invariant vs named locals: the hoisted message address is all that's left (70 to 43 kept in loop) | registers only (70, 0): hoisted OSPanic message address coloured early; kept in loop gives 43 |
+| wrRiderStuntPose | BuildHandstandPose | 301 | struct | 71 | 0xFCC | 8 | 2026-12-05 | open |  | lean computed after k, from the original's load order in BuildStandingPose, may fix the elbow block | elbow-block scheduling and jetSki/handstand/animData/nextFrame regs; lead: &track->frames[frame] before jetSki's copy |
+| wrMainMenu | PickWeatherVariantPerCourse | 2 | struct | 2 | 0x1FC | 9 | 2026-12-06 | improved |  |  | 2 (2 masked): scheduler tie on the strength-reduction init only |
+| wrRaceLogic | UpdatePlayerRaceProgress | 87 | struct | 39 | 0x1700 | 9 | 2026-12-06 | improved |  |  | registers r20-r23 rotated + 2 volatile pairs, frame 0x50 short (87, 39) |
 | waveDraw | AddWaterClipTevStages | 25 | struct | 1 | 0x1D4 | 8 | 2026-12-05 | stuck |  |  | registers only; (int)stage CSE temp must be created before the (u8)s one |
-| wrCollision | InitWallCollisionGrid | 2 | regs |  | 0x34 | 8 | 2026-12-06 | stuck | dead-carry-instruction |  | registers only (2): carry op in an empty top-level check matches; left out (s32 locals, success-form test) |
+| wave | WaveGenInit | 80 | struct | 1 | 0x139C | 10 | 2026-12-06 | stuck |  |  | registers only (80, 1): extsh test is a register effect; whatif: original keeps OceanSim+0x10000 base copy (59) |
 | wrTutorial | ShowTutorialControlHints | 11 | struct | 2 | 0xFC | 8 | 2026-12-06 | stuck |  |  | registers plus lbzu: print keeps alpha but same code; sprite/x-load numbering left |
 | wrMainMenu | CourseSelectCycleCourse | 2 | regs |  | 0x13C | 8 | 2026-12-06 | stuck | dead-carry-instruction |  | registers only (r12): DEBUG_PRINT(8 - course) + range check matches, fakematch arithmetic |
 | wrMainMenu | DrawCharacterSelect | 2 | regs |  | 0x4B4 | 8 | 2026-12-05 | stuck |  |  | registers only, 1 register (descriptor r5): colour computed before the descriptor store in the original |
@@ -43,10 +38,11 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrMainMenu | DrawMultiplayerCharSelectPickPanel | 4 | regs |  | 0x478 | 8 | 2026-12-05 | stuck |  |  | registers only, 4 lines: labelX/labelY swap |
 | wave | WaveLinearizeTexData | 354 | struct | 4 | 0x4B4 | 8 | 2026-12-05 | stuck |  |  | unrolled loop registers and sched tie on tmp + i (354, 4 masked) |
 | wrMain | main | 8 | struct | 4 | 0x600 | 8 | 2026-12-06 | stuck |  |  | NextGameState reload in RACE/REPLAY needs an IR kill; only a pointer-cast store (fakematch) gives it; 8 (4 masked) + 2 .data name |
-| wrCourse | InitCourseNST | 4 | struct | 4 | 0xF98 | 8 | 2026-12-06 | stuck |  |  | registers only: spilled k reload gets r0, orig r3; needs a hidden r0 neighbour removed by the peephole |
+| wrMainMenu | RecordsCycleCourse | 12 | struct | 4 | 0xC4 | 9 | 2026-12-06 | stuck |  |  | schedule of the setup before the loop and of the course lookup (12, 4) |
 | wrjetskidraw | UpdateJetSkiLodsAndViewMatrices | 5 | struct | 5 | 0xA0C | 7 | 2026-12-05 | stuck |  |  | frame layout only: m/t must be inline locals but the counter must be a later web |
 | wrSetCourse | AddCourseOutBuoys_ByDifficulty | 51 | struct | 5 | 0x150 | 8 | 2026-12-06 | stuck |  |  | registers only: difficulty/course propagated; def->type print fixes sched only |
 | wrRiderStuntPose | BendLegForLeanMaybe | 5 | regs |  | 0x2A0 | 8 | 2026-12-05 | stuck |  |  | registers only: the CSE temps of dx and e.x swap f28/f31; k * dx for x alone matches (fakematch) |
+| wrStream | AdpDecodeStereo | 5 | regs |  | 0x178 | 9 | 2026-12-06 | stuck |  |  | registers only (5): a separate right load drops header's web to the first simplify scan; needs one more neighbour |
 | wrAudioVisualizer | AudioVisualizerDrawTexturedQuad | 6 | regs |  | 0x35C | 7 | 2026-12-04 | stuck |  |  | registers only: setup loads r17-r19 rotate; no declaration placement helps |
 | wrEffects | UpdateJetSkiNozzleJet | 108 | struct | 6 | 0x8A0 | 8 | 2026-12-05 | stuck |  |  | volatile FPRs in widening, PAD_STACK(0x14); original loads p1.x, p0.x, p2.x |
 | wrRider | SolveHandlebarPoleJointsMaybe | 72 | struct | 7 | 0x534 | 7 | 2026-12-05 | stuck |  |  | float registers; not the pass-delay cause (dead reads give 76-82) |
@@ -60,10 +56,12 @@ The reasons a function doesn't match go in the `TODO` above it in the source, no
 | wrCollision | CheckCollisionWithBreakables | 19 | regs |  | 0xC2C | 7 | 2026-12-05 | stuck |  |  | registers only (kind 4 px/py/pz/dist rotation); kind 3 dz web must be a later web of a float first used after kind 2's pz |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeIn | 28 | struct | 21 | 0xA14 | 7 | 2026-12-05 | stuck | day-table-fades |  | preheader spill-round colouring; first pass had a node or edge the final code lost (no tie pick) |
 | wrMainMenu | DrawChampionshipDayWeatherTableFadeOut | 28 | struct | 21 | 0xA3C | 8 | 2026-12-05 | stuck | day-table-fades |  | same preheader colouring as FadeIn; same first-pass pick gives 11/9 |
+| wave | BuildWavePatchGrid | 150 | struct | 21 | 0xA20 | 10 | 2026-12-06 | stuck |  |  | scheduling only (150, 21): setup startX/z tie and z += 64 vs row++ |
 | wrEffects | UpdateJetSkiSprayParticles | 61 | struct | 24 | 0x1D10 | 8 | 2026-12-05 | stuck |  |  | registers + preheader hoist order: original's speed / 10 waited for a later code motion pass |
 | waveBG | WaveBGUpdateLoadingScreen | 44 | regs |  | 0x72C | 7 | 2026-12-04 | stuck |  |  | registers only: clamp temps, dy and ring angle |
 | wrReplay | UpdateCameraMode13 | 183 | struct | 44 | 0x92C | 8 | 2026-12-06 | stuck |  |  | Bezier weight CSE needs u in one evaluation's trees; not a kill (weights read only register locals); only the fabricated helper matches |
 | wrRiderPose | BuildRegularPose | 244 | struct | 52 | 0x319C | 8 | 2026-12-06 | stuck |  |  | colouring: hips colour bases/offsets before hint1, sy*follow first in sched tie; 52 masked |
+| waveDraw | WavePatch_ComputeRefractionTexCoordsAndTangents | 79 | struct | 57 | 0x9DC | 9 | 2026-12-06 | stuck |  |  | setup after sinf: viewport width load stays on our critical path (79, 57) |
+| wave | WavePatch_ComputeNormals | 63 | regs |  | 0x18C | 9 | 2026-12-06 | stuck |  |  | registers only (63, 0): colouring order of SR pointers and col |
 | waveDraw | WavePatch_ComputeWaterReflectionTexCoords | 93 | struct | 71 | 0x4EC | 8 | 2026-12-05 | stuck |  |  | setup: window-index lha loses a height tie; loop float regs |
-| wrRiderStuntPose | BuildHandstandPose | 301 | struct | 71 | 0xFCC | 8 | 2026-12-05 | stuck |  |  | elbow-block scheduling and jetSki/handstand/animData/nextFrame regs; lead: &track->frames[frame] before jetSki's copy |
 | wave | UpdateJetSkiWake | 119 | regs |  | 0x1254 | 8 | 2026-12-05 | stuck |  |  | registers only (119, 0 regs-masked); no decl order or creation-order move |
