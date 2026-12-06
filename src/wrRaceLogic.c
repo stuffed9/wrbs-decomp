@@ -19,6 +19,7 @@
 #include <wr/wrSound.h>
 #include <wr/wrSoundQueue.h>
 #include <wr/wrStatus.h>
+#include <wr/debugprint.h>
 
 // The race rules: the turbo meter, buoys passed and missed, laps and lap times, ranks, retiring, the
 // stunt mode score, and the records that a finished race sets.
@@ -1681,10 +1682,9 @@ static inline void AddTimeBonusNotification(s16 player, s32 bonus, s16 finish) {
     AddStuntScoreNotification(player, 1, bonus, finish);
 }
 
-// TODO: registers only (28 masked, 0 with registers masked): the buoy pointer and buoyIdx (CSE temps) are swapped
-// (mwcc_explain: buoy's temp would have to be created after buoyIdx's); no declaration order fixes them
-// (`RacingLineLap1BuoyArray + buoyIdx`, the index read again, the two swapped, buoy declared after buoyIdx,
-// buoyIdx as an s32 or int, a pointer step: no effect or worse), and mwcc_whatif.py finds no decision to reverse.
+// The DEBUG_PRINT of the speed before RetirePlayer is what swaps the registers of the buoy pointer and buoyIdx
+// (CSE temps) to the original's: without it they were the only difference (28 masked wrong lines), and no
+// declaration order or spelling of the buoy lookup fixed them.
 // PAD_STACK(8) is the 8 bytes over the sqrtf slot; the two helpers are what put the slot at the original's 0x10
 // and give the `extsh` (an `s16` local or cast for the flag gave the same code, read as fakematches; an `s16`
 // IsFinishBuoy predicate also gives the `extsh`, but used in the other finish tests too it is far worse).
@@ -1748,6 +1748,7 @@ void UpdatePlayerStuntModeProgress(s16 player) {
         if (ctx->stuntModeRemainingTimeMs <= 0) {
             ctx->int_0x324++;
             if (2.7f * JetSkis[player].curSpeed < 10.0f || ctx->int_0x324 > 300) {
+                DEBUG_PRINT("retired, speed %f\n", JetSkis[player].curSpeed);
                 RetirePlayer(ctx);
                 return;
             }

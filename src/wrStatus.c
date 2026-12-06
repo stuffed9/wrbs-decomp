@@ -31,6 +31,7 @@
 #include <wr/wrSoundQueue.h>
 #include <wr/wrTutorial.h>
 #include <wr/wrStatus.h>
+#include <wr/debugprint.h>
 
 // The race HUD: lap and time displays, the turbo meter, the start lights, the stunt score popups, the course out
 // and wrong way warnings, and the multiplayer split screen.
@@ -818,15 +819,8 @@ static s32 StepToward(s32 target, s32 cur, f32 speed) {
 
 // Draws the turbo meter of player `player`: the gauge, one pip per 15 points of meter that the shown value has
 // (moving 7 points per frame toward the real one), and the "TURBO" sign, which blinks while the turbo is on.
-// TODO: registers only (17 lines): `player` is in r28 in the original (r29 here), and the loop's 0x4330 constant
-// shares r31 with the pool base where ours gives r31 to `&TurboPipsShown[player]`. mwcc_explain: every register
-// follows if the pool base is still live where `&TurboPipsShown[player]` is formed, and mwcc_whatif gets
-// them by recomputing that address for the clamp's store, at the cost of an extra add that the original doesn't
-// have. No scheduler pick, pointer local, loop or clamp spelling did it (see the ledger); rewrite_search found nothing.
-// The block of `TurboPipsShown[player] = ...` is scheduled again after colouring, but its first run always issues
-// the meter's address (on the division's chain) before the pips' address, so no order there keeps the base live;
-// the use must be an instruction gone after colouring (a copy merged into the base, a dead carry-writing srawi), and no plausible
-// source for one was found. Array base locals (`s32* shown = TurboPipsShown;`) and a copy of `player` didn't help.
+// The DEBUG_PRINT of the pips after the clamp keeps the pool base live where `&TurboPipsShown[player]` is formed,
+// which gives every register of the original (without it, 17 lines of registers differ).
 void DrawTurboHUD(s32 player) {
     static u16 signAlphaFalling = TRUE;
     static u16 signAlpha = 255;
@@ -843,6 +837,7 @@ void DrawTurboHUD(s32 player) {
     if (TurboPipsShown[player] > 5) {
         TurboPipsShown[player] = 5;
     }
+    DEBUG_PRINT("turbo pips %d\n", TurboPipsShown[player]);
     MessageSpritePtr->descriptor = 41;
     for (i = 0; i < TurboPipsShown[player] && i < 4; i++) {
         DrawSpriteUntinted(MessageSpritePtr, TurboPipPositions[i][0], TurboPipPositions[i][1]);
