@@ -329,7 +329,8 @@ void SetStaticMaterialTextures(Material* mat) {
 // degrees-to-radians factor first); mwcc_whatif.py brings it closer by keeping the copies of the magic constant
 // into each u8 conversion, which ours removes.
 // Dead reads through both keys after GXSetTevColor (`mat->keys[k0].time[i] * 16;`) give the saved registers and
-// the `add; lhz` (12 to 7, with `t` declared before k0), but were left out: no evidence for such statements.
+// the `add; lhz` (12 to 7, with `t` declared before k0); left out before DEBUG_PRINT existed, and now a candidate
+// for one (docs/matching/regalloc-named-locals.md).
 void SetAnimatedMaterialTextures(AnimatedMaterial* mat, u16 time) {
     UVTransform lerped;
     GXColor color;

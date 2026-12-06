@@ -2,8 +2,9 @@
 #define WR_DEBUGPRINT_H
 
 // fabricated: a stand-in for a debug print that the developers compiled out of the release build.
-// We can't know what NST really used, or what it printed. This macro lets the functions that need it match, and it
-// documents what the code shows: some functions read values that nothing then uses.
+// We can't know what NST really used, or what it printed. This macro documents what the code shows: some functions
+// read values that nothing then uses. We use it where nothing more likely explains the asm and the code still reads
+// cleanly.
 // It follows Pikmin's PRINT (refs/pikmin/include/DebugLog.h), which expands to nothing in its release builds.
 // `DEBUG_PRINT("fmt", a, b);` then leaves the expression `("fmt", a, b);`. No code is generated for it, and the
 // string is not emitted, but its reads can still count as uses in the compiler's early optimizer passes. A read of

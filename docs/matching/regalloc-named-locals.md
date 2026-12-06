@@ -85,7 +85,10 @@ A named local ranks below every temp, so adding or removing one moves a value's 
   Seen here: `w = PlayerWindowToRender; cam = &Cameras[w]; vp = &CurWindowViewports[w];` with an `int w` (DrawSunLensFlare), where no order of the assignments or declarations, or an `s16 w`, did it.
 - **A pointer kept in a callee-saved register through several calls, where ours reloads it each time, is a named local.**
   Seen here: `anims = RiderAnimSets[skeleton]; anim = anims[1];` before three calls that read `anim->tracks[...]` (BuildHoldOnPose).
-- **Write a dead read that a function needs as `DEBUG_PRINT(...)`** (`include/wr/debugprint.h`, fabricated after pikmin's release `PRINT`; accepted by the user on 2026-12-06 as a stand-in, when it is what makes the function match).
+- **Write a dead read that a function needs as `DEBUG_PRINT(...)`** (`include/wr/debugprint.h`, fabricated after pikmin's release `PRINT`).
+  The user's ruling (2026-12-06): it is an ordinary tool, not a last resort.
+  Use it when nothing more likely explains the asm and the code still reads cleanly, also when it only brings a function closer to a match.
+  Keep it if a later, more plausible spelling doesn't replace it.
   The macro expands to nothing, so `DEBUG_PRINT("fmt", a, b);` leaves the comma expression `("fmt", a, b);`, and the format string is not emitted.
   What survives in it is what survives as a bare statement (measured 2026-12-06): a read of a global, a field or an array element, or a cast of a local (`(int)texX`, `(void)x`), works like the bare read did.
   A plain local as the argument does nothing (`("%f", dx)` in PinLeftFoot), and neither does a volatile read, which changed FadeOutMusic's `Music.state;` (0 to 4).
@@ -99,8 +102,7 @@ A named local ranks below every temp, so adding or removing one moves a value's 
   The same at the end of BuildHandstandPose with `playerId` gave the parameters their saved registers (509 to 346, with the same 126 lines with registers masked).
   A read through a pointer must keep a load inside it: the IR turns a dead `p->field;` into the address alone, which code generation drops, so `mat->keys[k0].time[i];` did nothing where `mat->keys[k0].time[i] * 16;` worked.
   Seen here: the original's `add r16, mat, k0 * 0x26; lhz 0x34(r16)` for `mat->keys[k0].colorIdx` in saved registers across GXSetTevColor, where ours had `lhzx` from volatile ones; dead reads through both keys after the call made `mat + k0 * 0x26` an IR common subexpression live across the call (SetAnimatedMaterialTextures, 12 masked wrong lines to 7, with a declaration order).
-  Left out of the source by the user's ruling: unlike `WeatherDebugNames[diff];`, nothing suggests that such a read was there, so a score alone doesn't justify a dead read.
-  `DEBUG_PRINT` (above) is accepted only where it gives a match, and this one still leaves 7 lines, so it stays out.
+  Left out of the source before `DEBUG_PRINT` existed, because nothing suggested that such a read was there; under the rule above it can go in as a `DEBUG_PRINT` if nothing more likely is found.
   **Saved registers that the original saves but never uses** (`stmw r16` with no `r17` anywhere) are the same thing: dead values live across a call, whose instructions went after the colouring.
   A dead read in a loop keeps its loop-invariant addresses hoisted into saved registers, and its index computed where it stands: `WeatherDebugNames[WeatherForecast[race]];` before the memset gave the original's `extsh` of race there and one of its two unused saved registers (PickWeatherVariantPerCourse, 51 to 41, and to 14 with a second dead read whose hoisted address took the other; not solved).
   A dead `Table[load]` keeps the inner load to the backend, where a dead plain load (`WeatherForecast[race];`, `s->field;`) leaves only the index CSE or nothing.
