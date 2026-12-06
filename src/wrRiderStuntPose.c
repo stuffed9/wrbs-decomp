@@ -267,6 +267,11 @@ PoseSlot HandstandPoseSlot = { 20, HandstandPoseBones };
 // offX/offY/offZ, 353 wrong lines), and
 // `mwcc_sched.py` finds no statement order of the elbow block that gives the original's; jetSki declared after
 // animData still gives every GPR but 76 masked.
+// Also tried (2026-12-06, no gain): ex after the store of y, or ex/ey/ez after the store of z (85 masked);
+// hint1 before lean (78); k as the dot product then k = (sway - 1) * k, and lean as table * slip (same code);
+// jetSki, or jetSki and skeleton, declared with their initializers at each later place (274/76 at best).
+// `mwcc_whatif.py --greedy` stops at 60 masked after one kept copy and seven scheduler picks, so the elbow
+// block's dependence graph differs; joining ey to the y statement, so the cut falls before z, is worse (97).
 s32 BuildHandstandPose(s32 playerId, PoseSlot* slot, RiderAnim anim, s32 frame) {
     JetSki* jetSki = &JetSkis[playerId];
     s32 skeleton = JetSkis[playerId].e00_riderOrSkeletonIndexMaybe;
