@@ -219,7 +219,35 @@ VARIANTS = {'Vec view': [('    f32 dx;\n    f32 dy;\n    f32 dz;\n    PAD_STACK(
                      '        nearW = nearH * CurWindowViewports[PlayerWindowToRender].width / '
                      'CurWindowViewports[PlayerWindowToRender].height;\n')],
  'tan unparenthesized': [('        nearH = nearZ * (sinf(halfFov) / cosf(halfFov));\n',
-                          '        nearH = nearZ * sinf(halfFov) / cosf(halfFov);\n')]}
+                          '        nearH = nearZ * sinf(halfFov) / cosf(halfFov);\n')],
+ 'aspect no int cast': [('nearW = nearH * WINDOW_ASPECT(PlayerWindowToRender);',
+                         'nearW = nearH * (CurWindowViewports[PlayerWindowToRender].width / '
+                         'CurWindowViewports[PlayerWindowToRender].height);')],
+ 'vp pointer': [('    PAD_STACK(0xC);\n', '    WindowViewport* vp;\n    PAD_STACK(0xC);\n'),
+                ('        halfW = 0.5f * CurWindowViewports[PlayerWindowToRender].width',
+                 '        vp = &CurWindowViewports[PlayerWindowToRender];\n        halfW = 0.5f * vp->width'),
+                ('centerX = halfW + CurWindowViewports[PlayerWindowToRender].left', 'centerX = halfW + vp->left'),
+                ('halfH = 0.5f * CurWindowViewports[PlayerWindowToRender].height', 'halfH = 0.5f * vp->height'),
+                ('top = CurWindowViewports[PlayerWindowToRender].top;', 'top = vp->top;'),
+                ('nearW = nearH * WINDOW_ASPECT(PlayerWindowToRender);', 'nearW = nearH * (vp->width / vp->height);'),
+                ('(CurWindowViewports[PlayerWindowToRender].height / pRenderMode->efbHeight);',
+                 '(vp->height / pRenderMode->efbHeight);'),
+                ('(CurWindowViewports[PlayerWindowToRender].width / pRenderMode->fbWidth);',
+                 '(vp->width / pRenderMode->fbWidth);'),
+                ('scaleX + CurWindowViewports[PlayerWindowToRender].left', 'scaleX + vp->left')],
+ 'cam pointer': [('    PAD_STACK(0xC);\n', '    Camera* cam;\n    PAD_STACK(0xC);\n'),
+                 ('        camX = Cameras[PlayerWindowToRender].camPos.x;',
+                  '        cam = &Cameras[PlayerWindowToRender];\n        camX = cam->camPos.x;'),
+                 ('camY = Cameras[PlayerWindowToRender].camPos.y;', 'camY = cam->camPos.y;'),
+                 ('camZ = Cameras[PlayerWindowToRender].camPos.z;', 'camZ = cam->camPos.z;'),
+                 ('nearZ = Cameras[PlayerWindowToRender].nearZ;', 'nearZ = cam->nearZ;'),
+                 ('(0.5f * Cameras[PlayerWindowToRender].currentFov)', '(0.5f * cam->currentFov)'),
+                 ('nearH + Cameras[PlayerWindowToRender].tiltMaybe;', 'nearH + cam->tiltMaybe;'),
+                 ('nearLeft = Cameras[PlayerWindowToRender].field9_0x60', 'nearLeft = cam->field9_0x60'),
+                 ('1.0f) * Cameras[PlayerWindowToRender].currentFov', '1.0f) * cam->currentFov')],
+ 'tan local': [('    PAD_STACK(0xC);\n', '    f32 tanHalf;\n    PAD_STACK(0xC);\n'),
+               ('nearH = nearZ * (sinf(halfFov) / cosf(halfFov));',
+                'tanHalf = sinf(halfFov) / cosf(halfFov);\n        nearH = nearZ * tanHalf;')]}
 
 TRIED = {'Vec view': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
  'P after nearTop': "2026-12-04: 88/58 against the source's 88/58; seeded from an earlier agent's scratch file",
@@ -249,4 +277,8 @@ TRIED = {'Vec view': "2026-12-04: 88/58 against the source's 88/58; seeded from 
  'aspect first': "2026-12-05: 79/57 against the source's 79/57",
  'nearLeft after nearW': "2026-12-05: 79/57 against the source's 79/57",
  'nearW in ratio': "2026-12-05: 103/68 against the source's 79/57",
- 'tan unparenthesized': "2026-12-05: 105/63 against the source's 79/57"}
+ 'tan unparenthesized': "2026-12-05: 105/63 against the source's 79/57",
+ 'aspect no int cast': "2026-12-06: 79/57 against the source's 79/57",
+ 'vp pointer': "2026-12-06: 188/127 against the source's 79/57",
+ 'cam pointer': "2026-12-06: 102/64 against the source's 79/57",
+ 'tan local': "2026-12-06: 79/57 against the source's 79/57"}

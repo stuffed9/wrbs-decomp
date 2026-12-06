@@ -742,6 +742,10 @@ static inline void ComputeWaveTangents(Vec* nbt) {
 // colouring, run with the original's registers, gives it. In the block after sinf, ours issues the viewport height
 // load before the mulli of the Cameras index (both passes) because the load is on the critical path (to scaleX
 // through two fdivs), where the reflection function's setup loses its pick at a tie by height: not the same cause.
+// Also tried (2026-12-06): WINDOW_ASPECT without its (int) cast, a tan local (same code), a Camera pointer (102)
+// and a WindowViewport pointer (188); 3000 sampled orders of nearW..offsetX with nearW free to move (none
+// better); print_probe (no dead read helps). In the original the fmuls of nearH waits for the sinf/cosf fdivs
+// before the viewport width load issues, so that load can't be on its critical path as it is on ours.
 void WavePatch_ComputeRefractionTexCoordsAndTangents(WavePatch* patch) {
     f32 halfW;
     f32 offsetX;
